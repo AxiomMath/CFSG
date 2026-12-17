@@ -21,7 +21,6 @@ import CFSG.RankThree.PartTwo.Sec18.Item181
 import CFSG.RankThree.PartTwo.Sec18.Item181b
 import CFSG.RankThree.PartTwo.KFacts.KS18OuterMain
 import CFSG.RankThree.PartTwo.Sec19.Step1910O2Proof
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.RankThree.Asc83Table.Automizer
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
@@ -33,13 +32,20 @@ public import CFSG.RankThree.PartTwo.Sec14.Item145Bot
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec6.Statements
-public import Certificates.Certificate2202
 public import Certificates.Certificate43
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-import Certificates.Certificate3086
-import Certificates.Certificate3139
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import Certificates.Data.CFSGNative.J2.Certificate
+import Certificates.Data.CFSGNative.Mathieu.M12
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -122,7 +128,7 @@ theorem range_inf_lBar_eq (h : Sec13Data G A c L) (hcL : c ∈ L) {U : Subgroup 
   have hAb27 : Nat.card Ab = 27 := by
     rw [hAb, ← Nat.card_congr (MonoidHom.ofInjective (aBarHom_injective h)).toEquiv,
       h.card_eq]
-  have h1 := Sec6.card_sup_mul_card_inf hAbΛ
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAbΛ
   have h2 : Ab ⊔ Λ = ⊤ := by rw [sup_comm]; exact lBar_sup_range_aBarHom h
   have h3 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute U Λ hUΛ).1
   rw [hUV, hUΛz, Nat.card_zpowers, hzo, hU27] at h3
@@ -201,7 +207,7 @@ theorem exists_EY (h : Sec13Data G A c L) (hcL : c ∈ L) {U : Subgroup (lBarA c
     rw [← hab, ← huv]
     exact Λ.mul_mem ((Subgroup.zpowers_le.mpr hzΛ) huz) hv
   set D := Subgroup.zpowers z ⊔ Subgroup.zpowers u with hD
-  have hDab : CFSG.Assembly.IsElemAbelian 3 D := isElemAbelian_zpowers_sup hz3 hu3 (hzc u)
+  have hDab : CFSG.Assembly.IsElemAbelian 3 D := Sec12.Hering129C.isElemAbelian_zpowers_sup_three hz3 hu3 (hzc u)
   have hD9 : Nat.card D = 9 := Sec4.card_zpowers_sup_zpowers hu3 hzo huz (hzc u).symm
   have hDU : D ≤ U := sup_le (Subgroup.zpowers_le.mpr hzU) (Subgroup.zpowers_le.mpr hu)
   have hvD : v ∉ D := by
@@ -511,7 +517,7 @@ theorem exists_ctx195_of_mem (h131 : Item131) (h1730 : Sec17.Item1730)
     obtain ⟨-, -, e, -, -, hΩ, I, hI, ⟨φI⟩⟩ := hEcl' hET
     have he : Subgroup.zpowers e ∈ omegaA E' := by
       rw [hΩ]
-      exact ⟨1, A.one_mem, (map_conj_one _).symm⟩
+      exact ⟨1, A.one_mem, (LieType.Steinberg.map_conj_one _).symm⟩
     have hIl : I ∈ lA E' e := hI ▸ Set.mem_singleton I
     exact (h1730 G hst hctx.partTwoS_eq E' hEE hET e he I hIl).2.false φI
   obtain ⟨-, M', hM'⟩ := mem_partTwoT_iff.mp hET
@@ -553,7 +559,7 @@ theorem normalizer_le_of_mem (h131 : Item131) (h1730 : Sec17.Item1730)
     rw [← heq]
     exact sup_le (Subgroup.zpowers_le.mpr hcE') (Subgroup.zpowers_le.mpr haE')
   exact (normalizer_le_gamma hBE' (two_le_pRank_of_elemAbelian
-    (isElemAbelian_of_le hctx'.isE27.1 hBE') hB9.ge)).trans hctx'.mem_scriptM.2
+    (Sec5.isElemAbelian_of_le hctx'.isE27.1 hBE') hB9.ge)).trans hctx'.mem_scriptM.2
 
 theorem isSLThreePiTwo_or_exists_hyperplane (h131 : Item131) (h1730 : Sec17.Item1730)
     (hspor : SporadicModels131) (h196 : Step196) (hctx : Ctx195 G A c L E M) :

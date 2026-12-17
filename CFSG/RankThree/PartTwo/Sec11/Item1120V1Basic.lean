@@ -249,17 +249,6 @@ section Normalizer
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem mem_normalizer_closure_of_conj_mem {t : G} {S : Set G}
-    (hS : ∀ w ∈ S, t * w * t⁻¹ ∈ closure S) :
-    t ∈ normalizer ((closure S : Subgroup G) : Set G) := by
-  refine mem_normalizer_fintype fun w hw => ?_
-  have hle : closure S ≤ (closure S).comap (MulAut.conj t).toMonoidHom := by
-    rw [closure_le]
-    intro y hy
-    rw [SetLike.mem_coe, mem_comap]
-    exact hS y hy
-  exact hle hw
-
 end Normalizer
 
 section CenMod

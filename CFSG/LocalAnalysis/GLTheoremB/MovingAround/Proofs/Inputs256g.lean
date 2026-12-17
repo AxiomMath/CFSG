@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311d2
 public import CFSG.ClassicalGroups.UnitaryFlag.GramSURootGen
 public import CFSG.LieType.SeitzGeneration.UnitaryNonabPlane
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Algebra.Basic
 
 public section
 
@@ -324,248 +330,6 @@ variable {ℓ f : ℕ} {K : Type*} [Field K] {hK : UnitaryFieldData ℓ f K} {V 
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] {B : V →ₛₗ[hK.bar] V →ₗ[K] K}
   {x : LinearMap.GeneralLinearGroup K V}
 
-theorem exists_mixing_element_of_selfDual_r (hB : B.IsSymm) (hBl : B.SeparatingLeft)
-    (hx : x ∈ sesqUnitaryGroup B) (hsq : Squarefree (minpoly K (x : Module.End K V)))
-    {a : primaryFactors (x : Module.End K V)} (hself : dualPoly hK.bar (a : K[X]) = a)
-    (hdeg : 2 ≤ (a : K[X]).natDegree) {S₁ S₂ : Submodule K V}
-    (hS₁ : ∀ s ∈ S₁, (x : Module.End K V) s ∈ S₁) (hS₂ : ∀ s ∈ S₂, (x : Module.End K V) s ∈ S₂)
-    (horth : ∀ s ∈ S₁, ∀ t ∈ S₂, B s t = 0) (hnd₁ : (B.domRestrict₁₂ S₁ S₁).SeparatingLeft)
-    (hnd₂ : (B.domRestrict₁₂ S₂ S₂).SeparatingLeft)
-    (hKI : ∀ w ∈ S₂, w ≠ 0 → ∃ w₀ ∈ S₂, B w₀ w₀ = 0 ∧ B w w₀ ≠ 0)
-    {u w : V} (hu : u ∈ S₁) (hua : u ∈ primaryComponent (x : Module.End K V) (a : K[X]))
-    (hu0 : u ≠ 0) (hw : w ∈ S₂) (hwa : w ∈ primaryComponent (x : Module.End K V) (a : K[X]))
-    (hw0 : w ≠ 0) :
-    ∃ g : LinearMap.GeneralLinearGroup K V, g ∈ unitaryCentralizer B x ∧
-      LinearMap.det (g : Module.End K V) = 1 ∧ g ^ ringChar K = 1 ∧ ∃ w₀ ∈ S₂, w₀ ≠ 0 ∧ B w₀ w₀ = 0 ∧
-        ∃ u'' ∈ S₁, ∃ w'' ∈ S₂, u'' ≠ 0 ∧ w'' ≠ 0 ∧ (g : Module.End K V) w₀ = u'' + w'' := by
-  classical
-  have := hK.finite
-  have H : UnitaryPrimaryData hK.bar B x := ⟨hK.bar_bar, hB, hBl, hx, hsq⟩
-  obtain ⟨hodd, hE, hbarE, hadj, Hf, hsymmF, hsep, htrace, -, φ, hφ1, hφdet⟩ :=
-    selfDualPrimaryBlock H a hself
-  have haX : (a : K[X]) ∈ primaryFactors (x : Module.End K V) := a.2
-  have hsymm : ∀ s t : primaryComponent (x : Module.End K V) (a : K[X]),
-      hE.bar (Hf s t) = Hf t s := fun s t => hsymmF.eq s t
-  have hbarne : ∃ s : AdjoinRoot (a : K[X]), hE.bar s ≠ s := hE.exists_bar_ne
-  have hεa : primaryProjection (x : Module.End K V) (a : K[X]) =
-      primaryProjection (x : Module.End K V) (dualPoly hK.bar (a : K[X])) := by
-    rw [hself]
-  have hεadj : ∀ v t : V, B (primaryProjection (x : Module.End K V) (a : K[X]) v) t =
-      B v (primaryProjection (x : Module.End K V) (a : K[X]) t) := by
-    intro v t
-    rw [H.adj_spec, adj_primaryProjection H haX, ← hεa]
-  have hBtr : ∀ s t : primaryComponent (x : Module.End K V) (a : K[X]),
-      B (s : V) (t : V) = Algebra.trace K (AdjoinRoot (a : K[X])) (Hf s t) := fun s t => by
-    simpa using (htrace s t 1).symm
-  have hHorth : ∀ s t : primaryComponent (x : Module.End K V) (a : K[X]), (s : V) ∈ S₁ →
-      (t : V) ∈ S₂ → Hf s t = 0 := by
-    intro s t hs ht
-    refine eq_zero_of_trace_mul_eq_zero (a : K[X]) (Hf s t) fun c => ?_
-    rw [htrace s t c]
-    exact horth _ hs _ (coe_smul_mem_of_stable hS₂ c t ht)
-  have hex : ∀ S : Submodule K V, (∀ s ∈ S, (x : Module.End K V) s ∈ S) →
-      (B.domRestrict₁₂ S S).SeparatingLeft →
-      ∀ v : primaryComponent (x : Module.End K V) (a : K[X]), (v : V) ∈ S → v ≠ 0 →
-        ∃ z : primaryComponent (x : Module.End K V) (a : K[X]), (z : V) ∈ S ∧ Hf z z ≠ 0 := by
-    intro S hS hnd v hvS hv0
-    obtain ⟨s, hs, hBs⟩ : ∃ s ∈ S, B (v : V) s ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      refine hv0 (Subtype.ext ?_)
-      have := hnd ⟨(v : V), hvS⟩ (fun y => by
-        rw [LinearMap.domRestrict₁₂_apply]
-        exact hcon y y.2)
-      have h0 : ((⟨(v : V), hvS⟩ : S) : V) = ((0 : S) : V) := congrArg Subtype.val this
-      simpa using h0
-    set y₁ : primaryComponent (x : Module.End K V) (a : K[X]) :=
-      ⟨primaryProjection (x : Module.End K V) (a : K[X]) s,
-        primaryProjection_mem hsq haX s⟩ with hy₁
-    have hy₁S : (y₁ : V) ∈ S := KCUnitaryMixing.aeval_apply_mem hS _ hs
-    have h1 : B (y₁ : V) (v : V) = B s (v : V) := by
-      rw [hy₁]
-      change B (primaryProjection (x : Module.End K V) (a : K[X]) s) (v : V) = _
-      rw [hεadj, primaryProjection_of_mem hsq haX v.2]
-    have h2 : B (v : V) (y₁ : V) = B (v : V) s := by
-      rw [← hB.eq, h1, hB.eq]
-    have hz : Hf v y₁ ≠ 0 := by
-      intro h0
-      apply hBs
-      rw [← h2, hBtr, h0, map_zero]
-    exact exists_anisotropic_of_pairing Hf hsymm hbarne
-      { carrier := {z | (z : V) ∈ S}
-        add_mem' := fun {a b} ha hb => S.add_mem ha hb
-        zero_mem' := S.zero_mem
-        smul_mem' := fun c z hz => coe_smul_mem_of_stable hS c z hz } hvS hy₁S hz
-  obtain ⟨z₁, hz₁S, hz₁⟩ := hex S₁ hS₁ hnd₁ ⟨u, hua⟩ hu
-    (fun h => hu0 (by simpa using congrArg Subtype.val h))
-  obtain ⟨z₂, hz₂S, hz₂⟩ := hex S₂ hS₂ hnd₂ ⟨w, hwa⟩ hw
-    (fun h => hw0 (by simpa using congrArg Subtype.val h))
-  have hz₁0 : z₁ ≠ 0 := fun h => hz₁ (by rw [h]; simp)
-  have hz₂0 : z₂ ≠ 0 := fun h => hz₂ (by rw [h]; simp)
-  have ht₁ : hE.bar (Hf z₁ z₁) = Hf z₁ z₁ := hsymm z₁ z₁
-  have ht₂ : hE.bar (Hf z₂ z₂) = Hf z₂ z₂ := hsymm z₂ z₂
-  have hmem : (-(Hf z₂ z₂) / Hf z₁ z₁ : AdjoinRoot (a : K[X])) ∈ hE.fixedField := by
-    rw [hE.mem_fixedField, map_div₀, map_neg, ht₁, ht₂]
-  obtain ⟨lam, hlam⟩ := hE.normHom_surjective ⟨_, hmem⟩
-  have hlam' : lam * hE.bar lam = -(Hf z₂ z₂) / Hf z₁ z₁ := by
-    have := congrArg Subtype.val hlam
-    simpa [UnitaryFieldData.norm] using this
-  have hlam0 : lam ≠ 0 := by
-    rintro rfl
-    rw [zero_mul] at hlam'
-    exact (div_ne_zero (neg_ne_zero.mpr hz₂) hz₁) hlam'.symm
-  have hnorm : Hf (lam • z₁) (lam • z₁) = -(Hf z₂ z₂) := by
-    simp only [map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply]
-    calc lam * (hE.bar lam * Hf z₁ z₁) = (lam * hE.bar lam) * Hf z₁ z₁ := by ring
-      _ = -(Hf z₂ z₂) := by rw [hlam']; field_simp
-  have hlz₁S : ((lam • z₁ : primaryComponent (x : Module.End K V) (a : K[X])) : V) ∈ S₁ :=
-    coe_smul_mem_of_stable hS₁ lam z₁ hz₁S
-  have hH12 : Hf (lam • z₁) z₂ = 0 := hHorth _ _ hlz₁S hz₂S
-  have hH21 : Hf z₂ (lam • z₁) = 0 := by
-    rw [← hsymm, hH12, map_zero]
-  have hee : Hf (lam • z₁ + z₂) (lam • z₁ + z₂) = 0 := by
-    simp only [map_add, LinearMap.add_apply, hnorm, hH12, hH21]
-    ring
-  have hz₂V : (z₂ : V) ≠ 0 := fun h => hz₂0 (Subtype.ext h)
-  obtain ⟨w₀, hw₀S, hw₀i, hBw₀⟩ := hKI (z₂ : V) hz₂S hz₂V
-  set ω : primaryComponent (x : Module.End K V) (a : K[X]) :=
-    ⟨primaryProjection (x : Module.End K V) (a : K[X]) w₀, primaryProjection_mem hsq haX w₀⟩
-    with hω
-  have hωS : (ω : V) ∈ S₂ := KCUnitaryMixing.aeval_apply_mem hS₂ _ hw₀S
-  have hBω : B (z₂ : V) (ω : V) = B (z₂ : V) w₀ := by
-    rw [hω]
-    change B (z₂ : V) (primaryProjection (x : Module.End K V) (a : K[X]) w₀) = _
-    rw [← hεadj, primaryProjection_of_mem hsq haX z₂.2]
-  have hh₀ : Hf z₂ ω ≠ 0 := by
-    intro h0
-    apply hBw₀
-    rw [← hBω, hBtr, h0, map_zero]
-  have hH1ω : Hf (lam • z₁) ω = 0 := hHorth _ _ hlz₁S hωS
-  have hHeω : Hf (lam • z₁ + z₂) ω = Hf z₂ ω := by
-    rw [map_add, LinearMap.add_apply, hH1ω, zero_add]
-  have hc : ∃ c₁ c₂ : AdjoinRoot (a : K[X]), hE.bar c₁ = -c₁ ∧ hE.bar c₂ = -c₂ ∧ c₁ ≠ 0 ∧
-      c₂ ≠ 0 ∧ c₁ ≠ c₂ := by
-    have := hE.finite
-    have hq : 3 ≤ ℓ ^ (f * (a : K[X]).natDegree) := by
-      have hℓ2 := hK.prime.two_le
-      have hf1 := hK.one_le
-      calc 3 ≤ 2 ^ 2 := by norm_num
-        _ ≤ ℓ ^ 2 := Nat.pow_le_pow_left hℓ2 2
-        _ ≤ ℓ ^ (f * (a : K[X]).natDegree) :=
-          Nat.pow_le_pow_right (by omega) (by nlinarith)
-    have hcard : 2 < (hE.traceZero : Set (AdjoinRoot (a : K[X]))).ncard := by
-      rw [← Nat.card_coe_set_eq]
-      change 2 < Nat.card hE.traceZero
-      rw [hE.card_traceZero]
-      omega
-    obtain ⟨c₁, c₂, c₃, h₁, h₂, h₃, h12, h13, h23⟩ :=
-      (Set.two_lt_ncard_iff (Set.toFinite _)).1 hcard
-    have hbar : ∀ c ∈ hE.traceZero, hE.bar c = -c := fun c hc => by
-      have := hE.mem_traceZero.mp hc
-      rw [UnitaryFieldData.trace] at this
-      linear_combination this
-    by_cases h0₁ : c₁ = 0
-    · exact ⟨c₂, c₃, hbar _ h₂, hbar _ h₃, fun h => h12 (h0₁.trans h.symm),
-        fun h => h13 (h0₁.trans h.symm), h23⟩
-    · by_cases h0₂ : c₂ = 0
-      · exact ⟨c₁, c₃, hbar _ h₁, hbar _ h₃, h0₁, fun h => h23 (h0₂.trans h.symm), h13⟩
-      · exact ⟨c₁, c₂, hbar _ h₁, hbar _ h₂, h0₁, h0₂, h12⟩
-  obtain ⟨c₁, c₂, hc₁, hc₂, hc₁0, hc₂0, hc12⟩ := hc
-  have hw₀0 : w₀ ≠ 0 := by
-    rintro rfl
-    exact hBw₀ (by simp)
-  have hmain : ∀ c : AdjoinRoot (a : K[X]), hE.bar c = -c → ∃ g : LinearMap.GeneralLinearGroup K V,
-      g ∈ unitaryCentralizer B x ∧ LinearMap.det (g : Module.End K V) = 1 ∧ g ^ ringChar K = 1 ∧
-        (g : Module.End K V) w₀ = w₀ +
-          (((c * Hf z₂ ω) • (lam • z₁ + z₂) : primaryComponent (x : Module.End K V) (a : K[X])) :
-            V) := by
-    intro c hc
-    have hfv : (c • Hf (lam • z₁ + z₂)) (lam • z₁ + z₂) = 0 := by
-      rw [LinearMap.smul_apply, hee, smul_zero]
-    let γ : primaryComponent (x : Module.End K V) (a : K[X]) ≃ₗ[AdjoinRoot (a : K[X])]
-        primaryComponent (x : Module.End K V) (a : K[X]) := LinearEquiv.transvection hfv
-    have hγapply : ∀ y, γ y = y + (c * Hf (lam • z₁ + z₂) y) • (lam • z₁ + z₂) := fun y => rfl
-    have hγiso : ∀ y z, Hf (γ y) (γ z) = Hf y z := fun y z => by
-      rw [hγapply, hγapply]
-      exact transvection_isometry Hf hsymm hee hc y z
-    let γg : blockGL (x : Module.End K V) (a : K[X]) :=
-      LinearMap.GeneralLinearGroup.ofLinearEquiv γ
-    have hγmem : γg ∈ sesqUnitaryGroup Hf := fun y z => hγiso y z
-    have hγdet : LinearMap.det ((γg : blockGL (x : Module.End K V) (a : K[X])) :
-        Module.End (AdjoinRoot (a : K[X])) (primaryComponent (x : Module.End K V) (a : K[X]))) =
-        1 := by
-      have h1 := LinearEquiv.transvection.det_eq_one hfv
-      rw [← Units.val_inj, LinearEquiv.coe_det, Units.val_one] at h1
-      exact h1
-    have hγspec : γg ∈ sesqSpecialUnitaryGroup Hf := mem_sesqSpecialUnitaryGroup.mpr ⟨hγmem, hγdet⟩
-    set g := φ.symm ⟨γg, hγmem⟩ with hg
-    have hcast : ((ringChar K : ℕ) : AdjoinRoot (a : K[X])) = 0 := by
-      rw [← map_natCast (algebraMap K (AdjoinRoot (a : K[X]))), ringChar.Nat.cast_ringChar, map_zero]
-    have hγr : (⟨γg, hγmem⟩ : sesqUnitaryGroup Hf) ^ ringChar K = 1 :=
-      Subtype.ext (by
-        rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-        exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d.ofLinearEquiv_transvection_pow_eq_one
-          hfv hcast)
-    have hgr : g ^ ringChar K = 1 := by rw [hg, ← map_pow, hγr, map_one]
-    refine ⟨(g : LinearMap.GeneralLinearGroup K V), g.2.1, hφdet g ?_, ?_, ?_⟩
-    · rw [hg, MulEquiv.apply_symm_apply]
-      exact hγspec
-    · rw [← SubgroupClass.coe_pow, hgr, OneMemClass.coe_one]
-    · have h1 := apply_of_supported hsq haX g.2 w₀
-      have h3 := hφ1 g (primaryProjection (x : Module.End K V) (a : K[X]) w₀)
-        (primaryProjection_mem hsq haX w₀)
-      have h4 : φ g = ⟨γg, hγmem⟩ := by rw [hg, MulEquiv.apply_symm_apply]
-      rw [h4] at h3
-      have h5 : ((γ ω : primaryComponent (x : Module.End K V) (a : K[X])) : V) =
-          ((g : LinearMap.GeneralLinearGroup K V) : Module.End K V)
-            (primaryProjection (x : Module.End K V) (a : K[X]) w₀) := h3
-      rw [h1, ← h5, hγapply, hHeω]
-      change w₀ + (((ω + (c * Hf z₂ ω) • (lam • z₁ + z₂) :
-        primaryComponent (x : Module.End K V) (a : K[X])) : V) - (ω : V)) = _
-      rw [Submodule.coe_add]
-      abel
-  have hpart : ∀ c : AdjoinRoot (a : K[X]), c ≠ 0 →
-      (((c * Hf z₂ ω) • (lam • z₁) : primaryComponent (x : Module.End K V) (a : K[X])) : V) ∈ S₁ ∧
-      (((c * Hf z₂ ω) • (lam • z₁) : primaryComponent (x : Module.End K V) (a : K[X])) : V) ≠ 0 ∧
-      (((c * Hf z₂ ω) • z₂ : primaryComponent (x : Module.End K V) (a : K[X])) : V) ∈ S₂ := by
-    intro c hc0
-    refine ⟨coe_smul_mem_of_stable hS₁ _ _ hlz₁S, fun h => ?_,
-      coe_smul_mem_of_stable hS₂ _ _ hz₂S⟩
-    exact smul_ne_zero (mul_ne_zero hc0 hh₀) (smul_ne_zero hlam0 hz₁0) (Subtype.ext h)
-  have hsplit : ∀ c : AdjoinRoot (a : K[X]),
-      (((c * Hf z₂ ω) • (lam • z₁ + z₂) : primaryComponent (x : Module.End K V) (a : K[X])) : V) =
-        (((c * Hf z₂ ω) • (lam • z₁) : primaryComponent (x : Module.End K V) (a : K[X])) : V) +
-        (((c * Hf z₂ ω) • z₂ : primaryComponent (x : Module.End K V) (a : K[X])) : V) := by
-    intro c
-    rw [smul_add, Submodule.coe_add]
-  have hfin : ∀ c : AdjoinRoot (a : K[X]), hE.bar c = -c → c ≠ 0 →
-      w₀ + (((c * Hf z₂ ω) • z₂ : primaryComponent (x : Module.End K V) (a : K[X])) : V) ≠ 0 →
-      ∃ g : LinearMap.GeneralLinearGroup K V, g ∈ unitaryCentralizer B x ∧
-        LinearMap.det (g : Module.End K V) = 1 ∧ g ^ ringChar K = 1 ∧ ∃ w₀ ∈ S₂, w₀ ≠ 0 ∧ B w₀ w₀ = 0 ∧
-          ∃ u'' ∈ S₁, ∃ w'' ∈ S₂, u'' ≠ 0 ∧ w'' ≠ 0 ∧
-            (g : Module.End K V) w₀ = u'' + w'' := by
-    intro c hc hc0 hne
-    obtain ⟨g, hg1, hg2, hgr, hg3⟩ := hmain c hc
-    obtain ⟨hp1, hp2, hp3⟩ := hpart c hc0
-    refine ⟨g, hg1, hg2, hgr, w₀, hw₀S, hw₀0, hw₀i, _, hp1, w₀ + _, S₂.add_mem hw₀S hp3, hp2, hne, ?_⟩
-    rw [hg3, hsplit]
-    abel
-  by_cases h1 : w₀ + (((c₁ * Hf z₂ ω) • z₂ : primaryComponent (x : Module.End K V) (a : K[X])) :
-      V) = 0
-  · by_cases h2 : w₀ + (((c₂ * Hf z₂ ω) • z₂ : primaryComponent (x : Module.End K V) (a : K[X])) :
-        V) = 0
-    · exfalso
-      have e1 := eq_neg_of_add_eq_zero_right h1
-      have e2 := eq_neg_of_add_eq_zero_right h2
-      have h0 : (((c₁ - c₂) * Hf z₂ ω) • z₂ : primaryComponent (x : Module.End K V) (a : K[X])) =
-          0 := by
-        apply Subtype.ext
-        rw [sub_mul, sub_smul, Submodule.coe_sub, e1, e2, sub_self]
-        rfl
-      exact smul_ne_zero (mul_ne_zero (sub_ne_zero.mpr hc12) hh₀) hz₂0 h0
-    · exact hfin c₂ hc₂ hc₂0 h2
-  · exact hfin c₁ hc₁ hc₁0 h1
-
 end MixR
 
 section NonPthR
@@ -669,9 +433,9 @@ theorem exists_mixing_of_nonpth_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime)
     show aeval (xl : Module.End K (Fin n → K)) (X ^ p - C α : K[X]) v = 0
     rw [h0]; rfl
   have hS₁' : ∀ s ∈ S₁, (xl : Module.End K (Fin n → K)) s ∈ S₁ := fun s hs => by
-    rw [hxend, Matrix.toLin'_apply]; exact hS₁ s hs
+    rw [hxend, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hS₁ s hs
   have hS₂' : ∀ s ∈ S₂, (xl : Module.End K (Fin n → K)) s ∈ S₂ := fun s hs => by
-    rw [hxend, Matrix.toLin'_apply]; exact hS₂ s hs
+    rw [hxend, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hS₂ s hs
   have horth' : ∀ s ∈ S₁, ∀ t ∈ S₂, B s t = 0 := fun s hs t ht => by
     rw [hBdef, Nonsplit.idForm_eq_herm h]; exact horth s hs t ht
   have hKI' : ∀ w ∈ S₂, w ≠ 0 → ∃ w₀ ∈ S₂, B w₀ w₀ = 0 ∧ B w w₀ ≠ 0 := by
@@ -680,7 +444,7 @@ theorem exists_mixing_of_nonpth_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime)
     exact ⟨w₀, hw₀, by rw [hBdef, Nonsplit.idForm_eq_herm h]; exact h1,
       by rw [hBdef, Nonsplit.idForm_eq_herm h]; exact h2⟩
   obtain ⟨g, hg, hgdet, hgr, w₀, hw₀, hw₀0, hw₀i, u'', hu'', w'', hw'', hu''0, hw''0, hgw⟩ :=
-    exists_mixing_element_of_selfDual_r (a := a) hBsymm (idForm_separatingLeft h n) hxmem hsq hself
+    Inputs2311d.exists_mixing_element_of_selfDual_uni (a := a) hBsymm (idForm_separatingLeft h n) hxmem hsq hself
       hdeg hS₁' hS₂' horth' hnd₁ hnd₂ hKI' hu (hcomp u) hu0 hw (hcomp w) hw0
   have hgsesq := (mem_unitaryCentralizer.mp hg).1
   have hgcomm := (mem_unitaryCentralizer.mp hg).2
@@ -697,17 +461,17 @@ theorem exists_mixing_of_nonpth_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime)
       Matrix.GeneralLinearGroup.toLin_apply _ v
     exact h3.symm.trans h2
   have hgend : (g : Module.End K (Fin n → K)) = Matrix.toLin' (gm : Matrix (Fin n) (Fin n) K) :=
-    LinearMap.ext fun v => by rw [Matrix.toLin'_apply, hgm]
+    LinearMap.ext fun v => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hgm]
   let gS : SUid σ n := ⟨gm, (mem_SUid_iff σ).mpr ⟨by
-      rw [← LinearMap.det_toLin', ← hgend]; exact hgdet,
+      rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← hgend]; exact hgdet,
     fun v w => by
       rw [hgm, hgm, ← Nonsplit.idForm_eq_herm h, ← Nonsplit.idForm_eq_herm h]
       exact hgsesq v w⟩⟩
   have hgS : ∀ v, gS • v = (g : Module.End K (Fin n → K)) v := fun v => hgm v
   refine ⟨gS, ?_, ?_, w₀, hw₀, hw₀0, ?_, u'', hu'', w'', hw'', hu''0, hw''0, ?_⟩
   ·
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
     have := hgcomm.eq
     rw [hgend, hxend] at this
     exact this
@@ -746,7 +510,7 @@ theorem eq_top_of_nonpth_pair_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (h
       herm (unitaryInvolution K ℓ f) u w := fun u w => by
     have := hyB u w
     rw [hBdef, Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   set xT : Module.End K (Fin n → K) := Matrix.toLin' xm with hxT
   set yT : Module.End K (Fin n → K) := Matrix.toLin' ym with hyT
   have hxT3 : xT ^ p = algebraMap K (Module.End K (Fin n → K)) α := by
@@ -764,7 +528,7 @@ theorem eq_top_of_nonpth_pair_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (h
   have hcomm : xT * yT = yT * xT := by
     have h1 : Matrix.toLin' (xm * ym) = Matrix.toLin' (ym * xm) := by
       rw [hxm, hym, ← Units.val_mul, ← Units.val_mul, hxy]
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul] at h1
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul] at h1
     exact h1
   have hsup0 := iSup_eigenspace_eq_top_p hp hpK hζ one_ne_zero hyT3
   simp only [one_mul] at hsup0
@@ -832,7 +596,7 @@ theorem eq_top_of_nonpth_pair_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (h
     apply hy1 (ζ ^ (j₀ : ℕ))
     refine Matrix.ext_of_mulVec_single fun i => ?_
     have := hall (Pi.single i 1)
-    rw [hyT, Matrix.toLin'_apply] at this
+    rw [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     rw [Matrix.smul_mulVec, Matrix.one_mulVec]
     exact this
   obtain ⟨i₀, j₀, hij₀, hi₀, hj₀⟩ := hpair
@@ -841,7 +605,7 @@ theorem eq_top_of_nonpth_pair_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (h
     intro j v hv hvi
     have hyv : ym *ᵥ v = ζ ^ (j : ℕ) • v := by
       have := (hmemV j v).mp hv
-      rwa [hyT, Matrix.toLin'_apply] at this
+      rwa [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     have hl : unitaryInvolution K ℓ f (ζ ^ (j : ℕ)) * ζ ^ (j : ℕ) = 1 := by
       rw [hσb]; exact hbar_pow j
     exact isCenter_of_eigen_matrix_r hσ.invol hHy hyU hvi hl hyv
@@ -859,7 +623,7 @@ theorem eq_top_of_nonpth_pair_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (h
     · exact le_iSup_of_le ⟨j, hj⟩ le_rfl
   have hstab' : ∀ j, ∀ s ∈ V j, xm *ᵥ s ∈ V j := fun j s hs => by
     have := hstab j s hs
-    rwa [hxT, Matrix.toLin'_apply] at this
+    rwa [hxT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   have hmix : ∀ i j : {j : Fin p // V j ≠ ⊥}, i ≠ j → ∃ w₁ ∈ W i, ∃ w₂ ∈ W j,
       w₁ ≠ 0 ∧ w₂ ≠ 0 ∧ Centers.IsCenter H (w₁ + w₂) := by
     intro i j hij
@@ -909,7 +673,7 @@ theorem exists_stable_compl_gl [Finite K] {A : Subgroup (GL (Fin n) K)} (hA : (N
     { toFun := fun g => Matrix.toLin' (((g : A) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
       map_one' := by simp; rfl
       map_mul' := fun a b => by
-        simp only [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul]
+        simp only [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
         rfl }
   let τ : Subrepresentation ρ := ⟨X, fun g v hv => hX g g.2 v hv⟩
   obtain ⟨τ', hτ'⟩ := exists_isCompl τ
@@ -1114,27 +878,6 @@ theorem eq_scalar_of_conj_eq_one (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
     (by rw [primeFormPsi_apply, map_one, mul_one]; exact hA)
   exact h1.2
 
-theorem coe_scalar_gl (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (c : K) • 1 := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_eq_diagonal_mul,
-    Matrix.mul_one]
-
-theorem scalar_mem_primeFormUnitary (h : UnitaryFieldData ℓ f K) {c : Kˣ} (hc : h.norm (c : K) = 1) :
-    Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ primeFormUnitary h (idGram K n) := by
-  rw [mem_primeFormUnitary, coe_scalar_gl]
-  have h1 : (((c : K) • (1 : Matrix (Fin n) (Fin n) K)).map h.bar)ᵀ =
-      h.bar (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp
-    · simp [hij, Ne.symm hij]
-  rw [h1]
-  have hc' : h.bar (c : K) * (c : K) = 1 := by rw [mul_comm]; exact hc
-  simp only [idGram, Units.val_one, Matrix.mul_one, Matrix.smul_mul, Matrix.one_mul, smul_smul,
-    hc', one_smul]
-
 theorem conj_scalar_eq_one (h : UnitaryFieldData ℓ f K) (A : primeFormUnitary h (idGram K n)) {c : Kˣ}
     (hA : (A : GL (Fin n) K) = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
     primeFormConjHom h (idGram K n) A = 1 := by
@@ -1169,7 +912,7 @@ theorem exists_pow_eq_smul_of_conj (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
       ((((A : GL (Fin n) K)) ^ p : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = α • 1 := by
   obtain ⟨c, -, hc⟩ := eq_scalar_of_conj_eq_one h hn (A ^ p) (by rw [map_pow, hA])
   refine ⟨(c : K), c.ne_zero, ?_⟩
-  rw [← coe_scalar_gl, ← hc]
+  rw [← GLTheoremA.T173A.coe_scalar_eq_smul_one, ← hc]
   rfl
 
 theorem exists_smul_comm_of_conj (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
@@ -1186,7 +929,7 @@ theorem exists_smul_comm_of_conj (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   have h2 := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) h1
-  simp only [Units.val_mul, coe_scalar_gl, Matrix.smul_mul, Matrix.one_mul] at h2
+  simp only [Units.val_mul, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul] at h2
   exact h2
 
 end Lifts
@@ -1282,7 +1025,7 @@ theorem exists_isotropic_of_heis (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (
   have hxU : ∀ u w, herm σ (xm *ᵥ u) (xm *ᵥ w) = herm σ u w := fun u w => by
     have := hxB u w
     rw [hBdef, Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hxUk : ∀ k : ℕ, ∀ u w, herm σ (xm ^ k *ᵥ u) (xm ^ k *ᵥ w) = herm σ u w := by
     intro k
     induction k with
@@ -1302,7 +1045,7 @@ theorem exists_isotropic_of_heis (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (
   let V : Fin p → Submodule K (Fin n → K) := fun j => Module.End.eigenspace yT (c ^ (j : ℕ))
   have hsup : ⨆ j, V j = ⊤ := hsup0
   have hmemV : ∀ j v, v ∈ V j ↔ ym *ᵥ v = c ^ (j : ℕ) • v := fun j v => by
-    rw [Module.End.mem_eigenspace_iff, hyT, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hcN : h.bar c * c = 1 := by
     rw [h.bar_apply, ← pow_succ]
     obtain ⟨m, hm⟩ := hpq
@@ -1318,7 +1061,8 @@ theorem exists_isotropic_of_heis (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (
       ym *ᵥ v = c ^ j • v → herm σ u v = 0 := by
     intro i j u v hi hj hij hu hv
     have := NonCube.eigen_orthogonal hyB (hlam_ne i j hi hj hij)
-      (u := u) (v := v) (by rw [Matrix.toLin'_apply]; exact hu) (by rw [Matrix.toLin'_apply]; exact hv)
+      (u := u) (v := v) (by rw [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hu)
+      (by rw [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hv)
     rw [hBdef, Nonsplit.idForm_eq_herm h] at this
     exact this
   have hV_orth : ∀ i j : Fin p, i ≠ j → ∀ u ∈ V i, ∀ v ∈ V j, B u v = 0 := by
@@ -1461,7 +1205,7 @@ theorem natCast_card_lifts_ne_zero (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
     have h1 := congrArg (fun B : primeFormUnitary h (idGram K n) =>
       (((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ⟨0, by omega⟩ ⟨0, by omega⟩)) hAℓ
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one, Units.val_one, Matrix.one_apply_eq] at h1
-    rw [hu, ← map_pow, coe_scalar_gl] at h1
+    rw [hu, ← map_pow, GLTheoremA.T173A.coe_scalar_eq_smul_one] at h1
     simpa using h1
   have hu1 : (u : K) = 1 := by
     have h1 : ((u : K) - 1) ^ ℓ = 0 := by rw [sub_pow_char, one_pow, huℓ, sub_self]
@@ -1472,7 +1216,7 @@ theorem natCast_card_lifts_ne_zero (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
     show (A : GL (Fin n) K) = 1
     rw [hu]
     apply Units.ext
-    rw [coe_scalar_gl, hu1, one_smul, Units.val_one]
+    rw [GLTheoremA.T173A.coe_scalar_eq_smul_one, hu1, one_smul, Units.val_one]
   rw [hg1, orderOf_one] at hg
   exact hℓ.one_lt.ne hg
 
@@ -1499,7 +1243,7 @@ theorem uniPlaneGen_of_isotropic (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠
     intro A x y
     have := mem_sesqUnitaryGroup.mp ((toLin_mem_sesqUnitaryGroup_iff (A : GL (Fin n) K)).mpr A.2) x y
     rw [Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   set Ag : Subgroup (GL (Fin n) K) := (E.comap (primeFormConjHom h (idGram K n))).map
     (primeFormUnitary h (idGram K n)).subtype with hAg
   have hAiso : ∀ g ∈ Ag, ∀ x y, herm σ (((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x)
@@ -1653,13 +1397,13 @@ theorem uniPlaneGen_of_pair (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠ 2) (
         rw [UnitaryFieldData.norm, hu, Units.val_mk0, map_inv₀, ← mul_inv, mul_comm, hμN, inv_one]
       set X' : primeFormUnitary h (idGram K n) :=
         ⟨Matrix.GeneralLinearGroup.scalar (Fin n) u * X,
-          mul_mem (scalar_mem_primeFormUnitary h huN) X.2⟩ with hX'
+          mul_mem (QuasiHigh5.scalar_mem_GU h huN) X.2⟩ with hX'
       have hX'M : ((X' : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
           μ⁻¹ • ((X : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-        simp only [hX', Units.val_mul, coe_scalar_gl, Matrix.smul_mul, Matrix.one_mul, hu,
+        simp only [hX', Units.val_mul, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul, hu,
           Units.val_mk0]
       have hcX' : primeFormConjHom h (idGram K n) X' = primeFormConjHom h (idGram K n) X := by
-        have h1 : X' = ⟨_, scalar_mem_primeFormUnitary h huN⟩ * X := rfl
+        have h1 : X' = ⟨_, QuasiHigh5.scalar_mem_GU h huN⟩ * X := rfl
         rw [h1, map_mul, conj_scalar_eq_one h _ rfl, one_mul]
       have hXM : ((X : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ p = α • 1 := by
         rw [← Units.val_pow_eq_pow_val]; exact hXp
@@ -1702,7 +1446,7 @@ theorem uniPlaneGen_of_pair (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠ 2) (
           rw [hc', zero_smul, Matrix.mul_zero] at h1
           exact zero_ne_one (congrFun (congrFun h1 ⟨0, hn0⟩) ⟨0, hn0⟩)
         have hYs : (Y : GL (Fin n) K) = Matrix.GeneralLinearGroup.scalar (Fin n) (Units.mk0 c' hc'0) :=
-          Units.ext (by rw [coe_scalar_gl, Units.val_mk0, hc'])
+          Units.ext (by rw [GLTheoremA.T173A.coe_scalar_eq_smul_one, Units.val_mk0, hc'])
         exact hp1 (hind 0 1 (by rw [conj_scalar_eq_one h Y hYs]; simp)).2
       have hYp' : ((((Y : GL (Fin n) K)) ^ p : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
         rw [hYp, Units.val_one]
@@ -1756,15 +1500,15 @@ theorem uniPlaneGen_of_pair (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠ 2) (
         obtain ⟨u, -, hu⟩ := eq_scalar_of_conj_eq_one h hn B hB
         refine ⟨fun w hw => ?_, fun w hw => ?_⟩
         · show ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W
-          rw [hu, coe_scalar_gl, Matrix.smul_mulVec, Matrix.one_mulVec]
+          rw [hu, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
           exact W.smul_mem _ hw
         · show ((((B : GL (Fin n) K))⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W
-          rw [hu, ← map_inv, coe_scalar_gl, Matrix.smul_mulVec, Matrix.one_mulVec]
+          rw [hu, ← map_inv, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
           exact W.smul_mem _ hw
       have hXs : X ∈ S := by
         have hXp' : (X : GL (Fin n) K) ^ p =
             Matrix.GeneralLinearGroup.scalar (Fin n) (Units.mk0 α hα) :=
-          Units.ext (by rw [hXp, coe_scalar_gl, Units.val_mk0])
+          Units.ext (by rw [hXp, GLTheoremA.T173A.coe_scalar_eq_smul_one, Units.val_mk0])
         exact ⟨hWX, inv_mulVec_mem_of_pow_scalar hp.pos hXp' hWX⟩
       have hYs : Y ∈ S := by
         have hYp' : (Y : GL (Fin n) K) ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) 1 := by
@@ -2064,7 +1808,7 @@ theorem uniPlaneGen_inndiag (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠ 2) (
   have huN : h.norm (u : K) = 1 := by
     rw [UnitaryFieldData.norm, hu, Units.val_mk0, map_inv₀, ← mul_inv, mul_comm, hνN, inv_one]
   set S : primeFormUnitary h (idGram K n) :=
-    ⟨Matrix.GeneralLinearGroup.scalar (Fin n) u, scalar_mem_primeFormUnitary h huN⟩ with hS
+    ⟨Matrix.GeneralLinearGroup.scalar (Fin n) u, QuasiHigh5.scalar_mem_GU h huN⟩ with hS
   have hcS : primeFormConjHom h (idGram K n) S = 1 := conj_scalar_eq_one h S rfl
   set Y₀ : primeFormUnitary h (idGram K n) := S * (A ^ a * B ^ b) with hY₀
   have hY₀E : primeFormConjHom h (idGram K n) Y₀ ∈ E := by
@@ -2080,7 +1824,7 @@ theorem uniPlaneGen_inndiag (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠ 2) (
       ν⁻¹ • (((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ a *
         ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ b) := by
     simp only [hY₀, hS, Subgroup.coe_mul, SubgroupClass.coe_pow, Units.val_mul,
-      Units.val_pow_eq_pow_val, coe_scalar_gl, hu, Units.val_mk0, Matrix.smul_mul, Matrix.one_mul]
+      Units.val_pow_eq_pow_val, GLTheoremA.T173A.coe_scalar_eq_smul_one, hu, Units.val_mk0, Matrix.smul_mul, Matrix.one_mul]
   have hY₀p : (Y₀ : GL (Fin n) K) ^ p = 1 := by
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, hY₀M, smul_pow, pow_word_p hp hp2 hAM hBM hBA hcp a b, ← hν,
@@ -2091,7 +1835,7 @@ theorem uniPlaneGen_inndiag (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠ 2) (
     have hind : ∀ i j : ℕ, cB ^ i * (primeFormConjHom h (idGram K n) Y₀) ^ j = 1 →
         p ∣ i ∧ p ∣ j := by
       intro i j hij
-      rw [hcY₀, pow_mul_pow_pow_of_comm hcAB a b j] at hij
+      rw [hcY₀, pow_mul_pow_pow hcAB a b j] at hij
       have h1 : cA ^ (a * j) * cB ^ (i + b * j) = 1 := by
         rw [← hij, pow_add]
         calc cA ^ (a * j) * (cB ^ i * cB ^ (b * j)) = cB ^ i * (cA ^ (a * j) * cB ^ (b * j)) := by
@@ -2113,7 +1857,7 @@ theorem uniPlaneGen_inndiag (h : UnitaryFieldData ℓ f K) (hℓ2 : ℓ ≠ 2) (
     have hind : ∀ i j : ℕ, cA ^ i * (primeFormConjHom h (idGram K n) Y₀) ^ j = 1 →
         p ∣ i ∧ p ∣ j := by
       intro i j hij
-      rw [hcY₀, pow_mul_pow_pow_of_comm hcAB a b j, ← mul_assoc, ← pow_add] at hij
+      rw [hcY₀, pow_mul_pow_pow hcAB a b j, ← mul_assoc, ← pow_add] at hij
       obtain ⟨h2, h3⟩ := hindAB _ _ hij
       have hj : p ∣ j := ((Nat.Prime.dvd_mul hp).1 h3).resolve_left hpb
       exact ⟨(Nat.dvd_add_left (dvd_mul_of_dvd_right hj a)).1 h2, hj⟩
@@ -2145,3 +1889,55 @@ end Main
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256g
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311h
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256g
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.RankThree.PartOne.KCUnitaryModel
+open scoped commutatorElement
+variable {ℓ : ℕ} {f : ℕ} {n : ℕ} {K : Type} [Field K]
+
+public theorem lifts_commute_gu (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
+    {E : Subgroup (MulAut (primeFormP h (idGram K n)))} {X Y : primeFormUnitary h (idGram K n)}
+    (hgen : Subgroup.zpowers (primeFormConjHom h (idGram K n) X) ⊔
+      Subgroup.zpowers (primeFormConjHom h (idGram K n) Y) = E)
+    (hXY : X * Y = Y * X) {A B : primeFormUnitary h (idGram K n)}
+    (hA : primeFormConjHom h (idGram K n) A ∈ E) (hB : primeFormConjHom h (idGram K n) B ∈ E) :
+    A * B = B * A := by
+  have hscal : ∀ (S : Set (primeFormUnitary h (idGram K n))) (C : primeFormUnitary h (idGram K n)),
+      primeFormConjHom h (idGram K n) C = 1 → C ∈ Subgroup.centralizer S := by
+    intro S C hC
+    obtain ⟨c, -, hc⟩ := eq_scalar_of_conj_eq_one h hn C hC
+    rw [Subgroup.mem_centralizer_iff]
+    intro z _
+    apply Subtype.ext
+    simp only [Subgroup.coe_mul]
+    rw [hc]
+    exact (commute_scalar c (z : GL (Fin n) K)).eq
+  have hXc : X ∈ Subgroup.centralizer ({X, Y} : Set (primeFormUnitary h (idGram K n))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    rintro z (rfl | rfl)
+    · rfl
+    · exact hXY.symm
+  have hYc : Y ∈ Subgroup.centralizer ({X, Y} : Set (primeFormUnitary h (idGram K n))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    rintro z (rfl | rfl)
+    · exact hXY
+    · rfl
+  have hAc := mem_of_conj_mem_of_sup_eq h hgen (hscal _) hXc hYc hA
+  rw [Subgroup.mem_centralizer_iff] at hAc
+  have hXA : X ∈ Subgroup.centralizer ({A} : Set (primeFormUnitary h (idGram K n))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    rintro z rfl
+    exact (hAc X (Set.mem_insert X _)).symm
+  have hYA : Y ∈ Subgroup.centralizer ({A} : Set (primeFormUnitary h (idGram K n))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    rintro z rfl
+    exact (hAc Y (Set.mem_insert_of_mem X rfl)).symm
+  have hBA := mem_of_conj_mem_of_sup_eq h hgen (hscal _) hXA hYA hB
+  exact Subgroup.mem_centralizer_iff.1 hBA A rfl
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311h

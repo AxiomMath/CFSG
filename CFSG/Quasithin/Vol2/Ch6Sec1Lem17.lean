@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Prop15
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem17Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -16,20 +20,6 @@ theorem le_sup_of_pow_mem {P N S₀ : Subgroup G} (hS : IsSylowTwoOf S₀ P)
     (hN : ∀ p ∈ P, ∃ k : ℕ, p ^ 2 ^ k ∈ N) : P ≤ N ⊔ S₀ :=
   (eq_oTwoUpper_sup_of_isSylowTwoOf' hS).le.trans
     (sup_le_sup_right (oTwoUpper_le_of_pow_mem hN) S₀)
-
-omit [Finite G] in
-theorem isPGroup_of_forall_pow {X : Subgroup G} (h : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k = 1) :
-    IsPGroup 2 X := by
-  intro x
-  obtain ⟨k, hk⟩ := h x x.2
-  exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
-omit [Finite G] in
-theorem comm_mem_swap {W : Subgroup G} {x u : G} (h : x * u * x⁻¹ * u⁻¹ ∈ W) :
-    u * x * u⁻¹ * x⁻¹ ∈ W := by
-  have := W.inv_mem h
-  have e : (x * u * x⁻¹ * u⁻¹)⁻¹ = u * x * u⁻¹ * x⁻¹ := by group
-  rwa [e] at this
 
 omit [Finite G] in
 theorem mem_centralizer_of_odd {V Z : Subgroup G} (hV : IsElemAbelian 2 V) (hZV : Z ≤ V) {c : G}
@@ -60,46 +50,6 @@ theorem mem_centralizer_of_odd {V Z : Subgroup G} (hV : IsElemAbelian 2 V) (hZV 
   have hmem : c ∈ Subgroup.centralizer ({v} : Set G) :=
     (Subgroup.zpowers_le.mpr hc2) (A4.mem_zpowers_pow_of_coprime hcop)
   exact Subgroup.mem_centralizer_iff.mp hmem v rfl
-
-omit [Finite G] in
-theorem pCoreOf_ne_bot_of_charTwo {X : Subgroup G} (hX : CharTwo X) (h1 : X ≠ ⊥) :
-    pCoreOf 2 X ≠ ⊥ := by
-  intro h0
-  apply h1
-  rw [eq_bot_iff]
-  intro x hx
-  have : x ∈ X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
-    refine ⟨hx, ?_⟩
-    rw [h0]
-    exact Subgroup.mem_centralizer_iff.mpr fun y hy => by
-      rw [Subgroup.coe_bot, Set.mem_singleton_iff] at hy
-      rw [hy, one_mul, mul_one]
-  have := hX this
-  rwa [h0] at this
-
-omit [Finite G] in
-theorem exists_pow_mem_of_le_normalizer {X P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPX : P ≤ Subgroup.normalizer (X : Set G)) {y : G} (hy : y ∈ X ⊔ P) :
-    ∃ k : ℕ, y ^ 2 ^ k ∈ X := by
-  have hy' : y ∈ (X : Set G) * (P : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left X P hPX]
-    exact hy
-  obtain ⟨x, hx, p, hp, rfl⟩ := hy'
-  have key : ∀ m : ℕ, ∃ x' ∈ X, (x * p) ^ m = x' * p ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, X.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨x', hx', he⟩ := ih
-      have hpm : p ^ m * x * (p ^ m)⁻¹ ∈ X :=
-        (Subgroup.mem_normalizer_iff.mp (hPX (P.pow_mem hp m)) x).mp hx
-      refine ⟨x' * (p ^ m * x * (p ^ m)⁻¹), X.mul_mem hx' hpm, ?_⟩
-      rw [pow_succ, he, pow_succ]
-      group
-  obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
-  have hpk : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', he⟩ := key (2 ^ k)
-  exact ⟨k, by rw [he, hpk, mul_one]; exact hx'⟩
 
 variable {T M L V H : Subgroup G} {n : ℕ}
 
@@ -380,7 +330,7 @@ theorem pCoreOf_eq_centralizerMod (h432 : Stmt4_3_2) (h : Hyp6116 G T M L V n)
   have hPX : pCoreOf 2 L ≤ Subgroup.normalizer (X : Set G) := hPT.trans (hH.1.1.trans hHX)
   have hXeq : X = oTwoUpper (X ⊔ pCoreOf 2 L) :=
     eq_oTwoUpper_of_pow_mem le_sup_left
-      (fun y hy => exists_pow_mem_of_le_normalizer hP2 hPX hy) (A4.oTwoUpper_oTwoUpper C).symm
+      (fun y hy => exists_two_pow_mem_of_mem_sup hP2 hPX hy) (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' C).symm
   have hLY : L ≤ Subgroup.normalizer ((X ⊔ pCoreOf 2 L : Subgroup G) : Set G) := by
     have hconj : ∀ l ∈ L, ∀ y ∈ X ⊔ pCoreOf 2 L, l * y * l⁻¹ ∈ X ⊔ pCoreOf 2 L := by
       intro l hl y hy

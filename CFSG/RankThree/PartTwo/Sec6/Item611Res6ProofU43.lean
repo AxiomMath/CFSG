@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43RepD
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43T2
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemU43
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofL43
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,15 +15,9 @@ namespace CFSG.RankThree.PartTwo.Sec6.Res611Res6.U43P
 
 open CFSG.LieType.Multipliers.U43
 
-theorem factorization_three_card_X₀ : (Nat.card X₀).factorization 3 = 6 := by
-  have h : (3265920 : ℕ) = 3 ^ 6 * 4480 := by norm_num
-  rw [card_X₀, h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 4480 by norm_num)]
-
 theorem factorization_two_card_X₀ : (Nat.card X₀).factorization 2 = 7 := by
   have h : (3265920 : ℕ) = 2 ^ 7 * 25515 := by norm_num
-  rw [card_X₀, h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [card_X₀, h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 25515 by norm_num)]
 
@@ -142,7 +137,7 @@ theorem classCond_of_orderOf_eq_three {z : X₀} (hz : orderOf z = 3) :
     rw [← hc, ← hke]
     group
   have := classCond_repW hl1 hl4
-  rwa [← e, Res611Res6.card_centralizer_conj] at this
+  rwa [← e, natCard_centralizer_conj] at this
 
 theorem not_dvd_card_centralizer_x :
     ¬ 27 ∣ Nat.card (Subgroup.centralizer ({ev 1} : Set X₀)) := by
@@ -192,7 +187,7 @@ theorem not_dvd_card_centralizer_of_orderOf_eq_two {t : X₀} (ht : orderOf t = 
     rw [show ([1] : List ℕ).getD (1 - 1) 0 = 1 from rfl] at hc
     rw [← hc, ← hke]
     group
-  rw [← Res611Res6.card_centralizer_conj (c * g⁻¹) t, e]
+  rw [← natCard_centralizer_conj (c * g⁻¹) t, e]
   exact not_dvd_card_centralizer_x
 
 end Certs
@@ -207,11 +202,11 @@ theorem kU43ThreeClassData_holds : KU43ThreeClassData := by
   set e := Sec4.Item434RemU43.projSUEquivUX
   refine ⟨fun z hz => ?_, fun t ht => ?_⟩
   · have hz' : orderOf (e z) = 3 := by rw [MulEquiv.orderOf_eq, hz]
-    rw [← card_centralizer_mulEquiv e z]
+    rw [← card_centralizer_equiv e z]
     obtain ⟨a, b, h, hab⟩ := classCond_of_orderOf_eq_three hz'
     exact ⟨a, b, h, hab⟩
   · have ht' : orderOf (e t) = 2 := by rw [MulEquiv.orderOf_eq, ht]
-    rw [← card_centralizer_mulEquiv e t]
+    rw [← card_centralizer_equiv e t]
     exact not_dvd_card_centralizer_of_orderOf_eq_two ht'
 
 theorem kCentCharThreeU43_holds : KCentCharThreeU43 :=

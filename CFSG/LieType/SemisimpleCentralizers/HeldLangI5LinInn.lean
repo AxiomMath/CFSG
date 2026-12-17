@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerived
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
   CFSG.ComponentClassification.OuterAutomorphisms CFSG.ComponentClassification
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem conjAut_toGL_eq (g : Matrix.SpecialLinearGroup (Fin n) K) :
-    conjAut n K (Matrix.SpecialLinearGroup.toGL g) = MulAut.conj (proj n K g) := by
-  ext x
-  obtain ⟨y, rfl⟩ := proj_surjective n K x
-  rw [conjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation]
-  simp [Matrix.SpecialLinearGroup.toGL]
-
-theorem det_inverseTranspose (A : GL (Fin n) K) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.inverseTranspose A) =
-      (Matrix.GeneralLinearGroup.det A)⁻¹ := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_inverseTranspose,
-    Matrix.det_transpose, ← Matrix.GeneralLinearGroup.val_det_apply, map_inv]
 
 theorem conjAut_mem_innAutDerived [Finite K] (A : GL (Fin n) K) (hA3 : (conjAut n K A) ^ 3 = 1) :
     conjAut n K A ∈ innAutDerived (projectiveSL n K) := by
@@ -45,13 +29,13 @@ theorem conjAut_mem_innAutDerived [Finite K] (A : GL (Fin n) K) (hA3 : (conjAut 
   have hdets : Matrix.GeneralLinearGroup.det s = 1 := by
     rw [hsdef]
     simp only [map_mul, map_inv]
-    rw [hBdef, det_inverseTranspose]
+    rw [hBdef, det_inverseTranspose_psl]
     group
   set g : Matrix.SpecialLinearGroup (Fin n) K := ⟨(s : Matrix (Fin n) (Fin n) K), by
     rw [← Matrix.GeneralLinearGroup.val_det_apply, hdets, Units.val_one]⟩ with hgdef
   have hsg : Matrix.SpecialLinearGroup.toGL g = s := Units.ext rfl
   have hS : conjAut n K s ∈ inner (projectiveSL n K) :=
-    ⟨proj n K g, by rw [← conjAut_toGL_eq, hsg]⟩
+    ⟨proj n K g, by rw [← LocalAnalysis.RankFourTheoremC.l212in_conjAut_toGL, hsg]⟩
   have hB : A * B⁻¹ = s * A * A := by rw [hsdef]; group
   have hC' : ⁅X, δ⁆ = conjAut n K s * X * X := by
     rw [hC, hB, map_mul, map_mul]

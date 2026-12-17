@@ -144,17 +144,17 @@ theorem exists_smul_of_mem_normalizer [FiniteDimensional k V] (hV : finrank k V 
     have h2 : n ((n⁻¹ * s * n) (a • n.symm v)) = s (n (a • n.symm v)) := by
       change n (n.symm (s (n (a • n.symm v)))) = s (n (a • n.symm v))
       rw [LinearEquiv.apply_symm_apply]
-    simp only [hM, LinearMap.comp_apply, LinearEquiv.coe_coe, scalarTwo_apply]
+    simp only [hM, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, scalarTwo_apply]
     rw [h1, ← smul_comm_of_mem_specialLinearTwo hs', h2]
   refine ⟨c, fun w => ?_⟩
   have := hc (n w)
-  simp only [hM, LinearMap.comp_apply, LinearEquiv.coe_coe, scalarTwo_apply,
+  simp only [hM, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, scalarTwo_apply,
     LinearEquiv.symm_apply_apply] at this
   exact this
 
 omit [Field k] in
 theorem field_four_two [Field k] [Fintype k] (hk : Fintype.card k = 4) : (1 + 1 : k) = 0 := by
-  have h := FiniteField.cast_card_eq_zero k
+  have h := Nat.cast_card_eq_zero k
   rw [hk] at h
   have h4 : ((4 : ℕ) : k) = (1 + 1) * (1 + 1) := by norm_num
   rw [h4] at h

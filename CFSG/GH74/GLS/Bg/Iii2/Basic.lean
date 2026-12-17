@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.Iii2.QuatBasic
 public import CFSG.GH74.GLS.IVK.Lifted.IIAutC
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -14,21 +16,11 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem rr_pcomp {x : G} {K : Subgroup G} (h : IsRigidRankOneComp x K) :
-    IsPCompIn 2 (centralizer ({x} : Set G)) K := h.1.1.2.2
-
-omit [Finite G] in
 theorem rr_ord {x : G} {K : Subgroup G} (h : IsRigidRankOneComp x K) : orderOf x = 2 := h.1.1.1
-
-theorem isSylowTwoOf_iff' {S H : Subgroup G} :
-    QuasithinUnique.IsSylowTwoOf S H ↔ IsSylowOf 2 S H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff]
-  rfl
 
 theorem rr_sylow {x : G} {K T : Subgroup G} (hK : IsRigidRankOneComp x K)
     (hT : IsSylowOf 2 T (centralizer ({x} : Set G))) : IsSylowOf 2 (T ⊓ K) K := by
-  have hKC := rr_pcomp hK
+  have hKC := IVK.Lifted.rigid_isPCompIn hK
   obtain ⟨Kc, hKcomp, hsub, hmap, hmin⟩ := hKC.2
   have hT' : QuasithinUnique.IsSylowTwoOf T (centralizer ({x} : Set G)) := isSylowTwoOf_iff'.2 hT
   exact isSylowTwoOf_iff'.1 (QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal hT' hKC.1 hsub)
@@ -57,19 +49,9 @@ theorem inf_pPrimeCoreOf_eq_bot {T X : Subgroup G} (hT : IsPGroup 2 ↥T) :
   have : g' = 1 := orderOf_eq_one_iff.1 h4
   simp [this]
 
-omit [Finite G] in
-theorem mem_pPrimeCoreOf_iff {K : Subgroup G} {g : G} :
-    g ∈ pPrimeCoreOf 2 K ↔ ∃ h : g ∈ K, (⟨g, h⟩ : ↥K) ∈ pPrimeCore 2 ↥K := by
-  unfold pPrimeCoreOf
-  constructor
-  · rintro ⟨g', hg', rfl⟩
-    exact ⟨g'.2, hg'⟩
-  · rintro ⟨h, hg⟩
-    exact ⟨⟨g, h⟩, hg, rfl⟩
-
 theorem rr_inv_mem_cSec (h44 : II4_44) (hG : IsKProperSimple G) {x : G} {K : Subgroup G}
     (hK : IsRigidRankOneComp x K) {z : G} (hzK : z ∈ K) (hz2 : orderOf z = 2) : z ∈ cSec K := by
-  have hQ := h44 G hG x (rr_ord hK) K (rr_pcomp hK) hK.2
+  have hQ := h44 G hG x (rr_ord hK) K (IVK.Lifted.rigid_isPCompIn hK) hK.2
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥K) with hπ
   have hzo : orderOf (π ⟨z, hzK⟩) = 2 := by
     have h1 : orderOf (π ⟨z, hzK⟩) ∣ orderOf z := by
@@ -132,7 +114,7 @@ theorem rr_sylow_comm {x : G} {K K' T : Subgroup G} (hK : IsRigidRankOneComp x K
     (hT : IsSylowOf 2 T (centralizer ({x} : Set G))) :
     ∀ p ∈ T ⊓ K, ∀ q ∈ T ⊓ K', p * q = q * p := by
   intro p hp q hq
-  have h1 : K ≤ cSec K' := le_cSec_of_ne (rr_pcomp hK) (rr_pcomp hK') hne
+  have h1 : K ≤ cSec K' := le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn hK) (IVK.Lifted.rigid_isPCompIn hK') hne
   have h2 : p ∈ centralizerSection K' (pPrimeCoreOf 2 K') := h1 hp.2
   obtain ⟨-, -, h3⟩ := h2
   have h3' : ⁅q, p⁆ ∈ pPrimeCoreOf 2 K' := h3 q hq.2
@@ -143,7 +125,6 @@ theorem rr_sylow_comm {x : G} {K K' T : Subgroup G} (hK : IsRigidRankOneComp x K
   exact (commutatorElement_eq_one_iff_mul_comm.1 h5).symm
 
 omit [Finite G] in
-open CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices (quaternion_center) in
 theorem q8_pair_ker {ψ₁ ψ₂ : QuaternionGroup 2 →* G} (h₁ : Function.Injective ψ₁)
     (h₂ : Function.Injective ψ₂) (hc : ∀ a b, ψ₁ a * ψ₂ b = ψ₂ b * ψ₁ a)
     (g : QuaternionGroup 2 × QuaternionGroup 2) (hg : ψ₁ g.1 * ψ₂ g.2 = 1) :
@@ -163,12 +144,12 @@ theorem q8_pair_ker {ψ₁ ψ₂ : QuaternionGroup 2 →* G} (h₁ : Function.In
     have : ψ₁ g.1 * ψ₂ m = ψ₂ m * ψ₁ g.1 := hc g.1 m
     exact ((Commute.inv_left (show Commute (ψ₁ g.1) (ψ₂ m) from this))).eq
   have hne : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-  rcases quaternion_center g.1 hc1 with a1 | a1
+  rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.1 hc1 with a1 | a1
   · left
     have : ψ₂ g.2 = 1 := by rw [a1, map_one, one_mul] at hg; exact hg
     have : g.2 = 1 := h₂ (this.trans (map_one ψ₂).symm)
     exact Prod.ext a1 this
-  · rcases quaternion_center g.2 hc2 with b1 | b1
+  · rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.2 hc2 with b1 | b1
     · exfalso
       rw [a1, b1, map_one, mul_one] at hg
       exact hne (h₁ (hg.trans (map_one ψ₁).symm))
@@ -183,7 +164,7 @@ theorem rr_ncard_le_two (hquat : II4_4_quat) (hG : IsKProperSimple G) (hgen : Ge
   obtain ⟨K₁, K₂, K₃, h1, h2, h3, h12, h13, h23⟩ := (Set.two_lt_ncard_iff hfin).1 hlt
   obtain ⟨T, hT⟩ := exists_isSylowOf (G := G) 2 (centralizer ({x} : Set G))
   have hq : ∀ K, IsRigidRankOneComp x K → ∃ n, IVK.IsQuaternionTwoGroup ↥(T ⊓ K) n :=
-    fun K hK => hquat G hG x hx T K hT (rr_pcomp hK) hK.2
+    fun K hK => hquat G hG x hx T K hT (IVK.Lifted.rigid_isPCompIn hK) hK.2
   obtain ⟨z₁, ψ₁, -, -, -, -, -, hi₁, hr₁, -, -⟩ := quat_data (hq K₁ h1)
   obtain ⟨z₂, ψ₂, -, -, -, -, -, hi₂, hr₂, -, -⟩ := quat_data (hq K₂ h2)
   obtain ⟨z₃, ψ₃, -, -, -, -, -, hi₃, hr₃, -, -⟩ := quat_data (hq K₃ h3)

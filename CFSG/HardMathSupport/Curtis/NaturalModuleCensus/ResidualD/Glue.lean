@@ -44,7 +44,7 @@ theorem fixThreeVoid_d_residual (hGA : CFSG.Open.GriessAllModelsStatement) :
       e'.trans (CFSG.Adapters.RankTwoModelTransports.statedProjCongr
         (CFSG.Adapters.RankTwoModelTransports.glCongr φ)
         (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ
-          (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.statedQuadPlus_comp φ r))
+          (Blueprint.EvenSource.statedQuadPlus_map φ r))
         (CFSG.Adapters.RankTwoModelTransports.glCongr_statedScalars φ))
     exact ResidualD.false_of_fixBarFull_omegaPlus hr4 (by omega) ee hbar
   | _ => exact hPd.elim

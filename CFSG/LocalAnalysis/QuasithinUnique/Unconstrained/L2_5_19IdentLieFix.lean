@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,25 +20,6 @@ section Orders
 theorem IsKType.kOrder {G : Type} [Group G] {K : Subgroup G} (hK : IsKType K) :
     KOrder (Nat.card ↥K) :=
   isKType_card hK
-
-theorem eq_of_two_pow_mul_odd_eq {a c u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ c * v) : a = c := by
-  by_contra hne
-  rcases Nat.lt_or_gt_of_ne hne with hac | hac
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hac
-    have h2 : u = 2 ^ (d + 1) * v := by
-      refine Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 2 ^ a) ?_
-      calc 2 ^ a * u = 2 ^ (a + d + 1) * v := h
-        _ = 2 ^ a * (2 ^ (d + 1) * v) := by ring
-    have hev : Even (2 ^ (d + 1)) := Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero d⟩
-    exact (Nat.not_even_iff_odd.mpr hu) (by rw [h2]; exact hev.mul_right v)
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hac
-    have h2 : v = 2 ^ (d + 1) * u := by
-      refine Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 2 ^ c) ?_
-      calc 2 ^ c * v = 2 ^ (c + d + 1) * u := h.symm
-        _ = 2 ^ c * (2 ^ (d + 1) * u) := by ring
-    have hev : Even (2 ^ (d + 1)) := Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero d⟩
-    exact (Nat.not_even_iff_odd.mpr hv) (by rw [h2]; exact hev.mul_right u)
 
 theorem KOrder.false_of_two_adic {n b m : ℕ} (hn : KOrder n) (hb : 2 ≤ b) (hm : Odd m)
     (h : n = 2 ^ (3 * b) * m) : False := by
@@ -76,7 +60,7 @@ theorem KOrder.false_of_two_adic {n b m : ℕ} (hn : KOrder n) (hb : 2 ≤ b) (h
       have hodd : Odd ((2 * 2 ^ s' + 1) * (2 ^ s' + 1)) := by
         refine Odd.mul (odd_two_mul_add_one _) ?_
         exact (Nat.even_pow.mpr ⟨even_two, by omega⟩ : Even (2 ^ s')).add_one
-      have hsb : 3 * b = s' + 1 := eq_of_two_pow_mul_odd_eq hm hodd (h.symm.trans hn')
+      have hsb : 3 * b = s' + 1 := eq_of_pow_mul_odd hm hodd (h.symm.trans hn')
       have hs' : p = 2 ^ (3 * b) + 1 := by rw [hs, hsb]
       have hdvd : 2 ^ b + 1 ∣ p := by
         rw [hs', pow_mul' 2 3 b]
@@ -107,7 +91,7 @@ theorem KOrder.false_of_two_adic {n b m : ℕ} (hn : KOrder n) (hb : 2 ≤ b) (h
         rcases Nat.even_add_one.mp hev with h
         exact Nat.not_even_iff_odd.mp h
       have hpodd : Odd p := by rw [hp']; exact odd_two_mul_add_one W
-      have hsb : 3 * b = s' + 1 := eq_of_two_pow_mul_odd_eq hm (hpodd.mul hWodd) (h.symm.trans hn')
+      have hsb : 3 * b = s' + 1 := eq_of_pow_mul_odd hm (hpodd.mul hWodd) (h.symm.trans hn')
       have hs' : p + 1 = 2 ^ (3 * b) := by rw [hs, hsb]
       have hdvd : 2 ^ b - 1 ∣ p := by
         have h3 := Nat.sub_dvd_pow_sub_pow (2 ^ b) 1 3
@@ -129,48 +113,20 @@ theorem HasKComponent.of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃
   refine ⟨B.map e.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv e hB, ?_⟩
   rwa [← Nat.card_congr (B.equivMapOfInjective e.toMonoidHom e.injective).toEquiv]
 
-theorem isComponent_eq_top_of_isSimpleGroup {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    {B : Subgroup Q} (hB : CFSG.IsComponent B) : B = ⊤ := by
-  have hsub : ∀ U : Subgroup Q, U.IsSubnormal → U = ⊥ ∨ U = ⊤ := by
-    intro U hU
-    induction hU with
-    | top => exact Or.inr rfl
-    | step A L hAL _ hAn ih =>
-      rcases ih with rfl | rfl
-      · exact Or.inl (le_bot_iff.mp hAL)
-      · have hn : A.Normal := ⟨fun n hn g => by
-          have := hAn.conj_mem ⟨n, trivial⟩ (Subgroup.mem_subgroupOf.mpr hn) ⟨g, trivial⟩
-          exact Subgroup.mem_subgroupOf.mp this⟩
-        have := hn
-        exact IsSimpleGroup.eq_bot_or_eq_top_of_normal A
-  rcases hsub B hB.2 with h | h
-  · exfalso
-    have := CFSG.LocalCores.isQuasisimple_nontrivial hB.1
-    obtain ⟨⟨x, hx⟩, hx1⟩ := (nontrivial_iff_exists_ne (1 : ↥B)).mp this
-    exact hx1 (Subtype.ext (by simpa [h] using hx))
-  · exact h
-
 theorem not_hasKComponent_of_isSimpleGroup {Q : Type*} [Group Q] [IsSimpleGroup Q] {b m : ℕ}
     (hb : 2 ≤ b) (hm : Odd m) (hcard : Nat.card Q = 2 ^ (3 * b) * m) : ¬ HasKComponent Q := by
   rintro ⟨B, hB, hK⟩
-  have h := isComponent_eq_top_of_isSimpleGroup hB
+  have h := OutcomeLocal.isComponent_eq_top_of_isSimpleGroup hB
   subst h
   rw [Subgroup.card_top, hcard] at hK
   exact hK.false_of_two_adic hb hm rfl
-
-theorem le_commutator_of_isQuasisimple {Q : Type*} [Group Q] {B : Subgroup Q}
-    (h : CFSG.IsQuasisimple ↥B) : B ≤ commutator Q := by
-  have h1 : ⁅B, B⁆ = B := Subgroup.isPerfect_iff.mp h.1
-  calc B = ⁅B, B⁆ := h1.symm
-    _ ≤ ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ := Subgroup.commutator_mono le_top le_top
-    _ = commutator Q := (commutator_def Q).symm
 
 theorem not_hasKComponent_of_commutator_simple {Q : Type*} [Group Q]
     [IsSimpleGroup ↥(commutator Q)] (h : ¬ KOrder (Nat.card ↥(commutator Q))) :
     ¬ HasKComponent Q := by
   rintro ⟨B, hB, hK⟩
-  have hBle : B ≤ commutator Q := le_commutator_of_isQuasisimple hB.1
-  have htop := isComponent_eq_top_of_isSimpleGroup (CFSG.LocalCores.component_overgroup hB hBle)
+  have hBle : B ≤ commutator Q := Monster.B.CTIB.commutator_le_of_isQuasisimple hB.1
+  have htop := OutcomeLocal.isComponent_eq_top_of_isSimpleGroup (CFSG.LocalCores.component_overgroup hB hBle)
   have hBeq : B = commutator Q := le_antisymm hBle (Subgroup.subgroupOf_eq_top.mp htop)
   rw [hBeq] at hK
   exact h hK
@@ -242,16 +198,11 @@ theorem IdentSetting.hasKComponent_fix [Finite G] (hs : IdentSetting X K t) :
   rw [hcard]
   exact hs.ktype.kOrder
 
-theorem mulAut_congr_apply_self {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') (a : MulAut H)
-    (y : H) : (MulAut.congr e a) (e y) = e (a y) := by
-  show e (a (e.symm (e y))) = e (a y)
-  rw [MulEquiv.symm_apply_apply]
-
 theorem IdentSetting.hasKComponent_fix_congr [Finite G] (hs : IdentSetting X K t) {Γ : Type*}
     [Group Γ] (e : ↥X ≃* Γ) :
     HasKComponent ↥(fixSubgroup (MulAut.congr e (hs.conjAut : MulAut ↥X))) :=
   hasKComponent_fixSubgroup_of_intertwine e _ _
-    (mulAut_congr_apply_self e _) hs.hasKComponent_fix
+    (mulAut_congr_apply_apply e _) hs.hasKComponent_fix
 
 theorem IdentSetting.conjAut_mem_inner_of_congr_mem (hs : IdentSetting X K t) {Γ : Type*}
     [Group Γ] (e : ↥X ≃* Γ)
@@ -308,17 +259,6 @@ theorem not_hasKComponent_fix_of_inner {Γ : Type*} [Group Γ] (hZ : Subgroup.ce
 end Inner
 
 section Centralizer
-
-theorem centralizer_zpowers_eq {H : Type*} [Group H] (y : H) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup H) : Set H) =
-      Subgroup.centralizer ({y} : Set H) := by
-  refine le_antisymm (Subgroup.centralizer_le (by simp)) ?_
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro h hh
-  rw [SetLike.mem_coe] at hh
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact (Commute.zpow_left (show Commute y z from hz y (Set.mem_singleton y)) n).eq
 
 end Centralizer
 

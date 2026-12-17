@@ -20,10 +20,6 @@ theorem ZDSetup.nonempty_conf16
   · exact (S.false_of_odd_card ht htM hodd).elim
   · exact S.exists_conf16 ⟨t, z, ht, htM, hz, hzM, Nat.not_odd_iff_even.mp hodd⟩
 
-omit [Finite X] in
-theorem card_conjugate_eq (Y : Subgroup X) (g : X) : Nat.card (conjugate Y g) = Nat.card Y :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem IsMaxFixingThree.twoTransitive (hD : DoublyTransitive M) {p : ℕ} (hp : p.Prime)
     {W : Subgroup X} (hW : IsMaxFixingThree M p W) :
     ∀ a ∈ omegaFix M (W : Set X), ∀ b ∈ omegaFix M (W : Set X), a ≠ b →
@@ -77,27 +73,27 @@ theorem ZDSetup.theorem4b_omega
     have := S.invariant.2 s hs g⁻¹
     rwa [inv_inv] at this
   have hs₁M : g * s * g⁻¹ ∈ M := by
-    rwa [mem_conjugate_iff] at hsβ'
+    rwa [Bender.mem_conjugate_iff_mul_inv] at hsβ'
   have hY₁M : conjugate Y g⁻¹ ≤ M := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [Bender.mem_conjugate_iff_mul_inv] at hx
     have h1 := hYβ hx
-    rw [mem_conjugate_iff] at h1
+    rw [Bender.mem_conjugate_iff_mul_inv] at h1
     have e : g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x := by group
     rwa [e] at h1
-  have hsY : conjugate Y s = Y := conjugate_eq_iff_mem_normalizer.mpr hsN
+  have hsY : conjugate Y s = Y := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hsN
   have hs₁N : g * s * g⁻¹ ∈ normalizer ((conjugate Y g⁻¹ : Subgroup X) : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer, conjugate_conjugate]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e : g⁻¹ * (g * s * g⁻¹) = s * g⁻¹ := by group
-    rw [e, ← conjugate_conjugate, hsY]
+    rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hsY]
   have hodd₁ : Odd (Nat.card (conjugate Y g⁻¹)) := by
-    rw [card_conjugate_eq]
+    rw [GLS.Stage1.Thm3.Sec8.conjugate_card]
     exact hY
   rcases S.theorem4.2 (g * s * g⁻¹) hs₁ hs₁M (conjugate Y g⁻¹) hodd₁ hY₁M hs₁N with h | h
   · left
     intro y hy
     have hyY : g * y * g⁻¹ ∈ conjugate Y g⁻¹ := by
-      rw [mem_conjugate_iff]
+      rw [Bender.mem_conjugate_iff_mul_inv]
       have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
       rw [e]
       exact hy
@@ -114,7 +110,7 @@ theorem ZDSetup.theorem4b_omega
       exact ⟨δ, hδ, rfl⟩
     have := h _ hδ'
     have e : δ = conjugate (conjugate δ g⁻¹) g := by
-      rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     rw [e, this]
 
 theorem le_of_isPGroup_of_normal_complement {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

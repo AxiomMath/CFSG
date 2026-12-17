@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B69Comp
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Background.B6Offenders
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,17 +49,10 @@ theorem isSolvable_iSup_of_commute {Ω : Type*} [Group Ω] {ι : Type*} [Fintype
 variable {V : Type} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-theorem conjAut_eq_map (g : MulAut V) (A : Subgroup (MulAut V)) :
-    B1.conjAut g A = A.map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [B1.mem_conjAut, Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite V] in
 theorem conjAut_commutator {F A : Subgroup (MulAut V)} {g : MulAut V}
     (hF : F.map (MulAut.conj g).toMonoidHom = F) :
     B1.conjAut g ⁅F, A⁆ = ⁅F, B1.conjAut g A⁆ := by
-  rw [conjAut_eq_map, conjAut_eq_map, Subgroup.map_commutator, hF]
+  rw [ASVolI.burnsideKF_conjAut_eq, ASVolI.burnsideKF_conjAut_eq, Subgroup.map_commutator, hF]
 
 theorem fitting_comm_eq_bot (hV : ∀ v : V, v ^ 2 = 1) {X T M A : Subgroup (MulAut V)}
     (h : MinParabolic X T M) (hO2 : pCoreOf 2 X = ⊥) (hns : ¬ Group.IsSolvable ↥X)
@@ -90,7 +85,7 @@ theorem fitting_comm_eq_bot (hV : ∀ v : V, v ^ 2 = 1) {X T M A : Subgroup (Mul
         have e2 := congrArg (B1.conjAut g⁻¹) e
         rw [B1.conjAut_inv_conjAut] at e2
         have e3 : B1.conjAut g⁻¹ (⊥ : Subgroup (MulAut V)) = ⊥ := by
-          rw [conjAut_eq_map]
+          rw [ASVolI.burnsideKF_conjAut_eq]
           exact Subgroup.map_bot _
         rw [e3] at e2
         exact e2
@@ -128,7 +123,7 @@ theorem fitting_comm_eq_bot (hV : ∀ v : V, v ^ 2 = 1) {X T M A : Subgroup (Mul
     rcases h.le_kerIn_or_twoResidual_le hNX hNn with hJN | hK
     ·
       have := h.le_pCoreOf_of_isPGroup_of_le_kerIn
-        (B6.isPGroup_two_of_isElemAbelian2 hA.1.2.2.1) (hAN.trans hJN)
+        (IsElemAbelian2.isPGroup hA.1.2.2.1) (hAN.trans hJN)
       rw [hO2] at this
       exact hA.1.2.1 (le_bot_iff.1 this)
     ·
@@ -136,7 +131,7 @@ theorem fitting_comm_eq_bot (hV : ∀ v : V, v ^ 2 = 1) {X T M A : Subgroup (Mul
       have hsolvG : ∀ i, Group.IsSolvable ↥(H i) := fun i => by
         obtain ⟨e⟩ := (h1 i).2
         have hfin : Finite ↥(H i) := Finite.of_equiv _ e.symm.toEquiv
-        have h6 : Nat.card ↥(H i) = 6 := by rw [Nat.card_congr e.toEquiv, card_sl2]
+        have h6 : Nat.card ↥(H i) = 6 := by rw [Nat.card_congr e.toEquiv, FFC.card_sl2_two]
         have hsf : Squarefree (6 : ℕ) := by
           rw [show (6 : ℕ) = 2 * 3 by norm_num]
           exact (Nat.squarefree_mul (by norm_num)).2

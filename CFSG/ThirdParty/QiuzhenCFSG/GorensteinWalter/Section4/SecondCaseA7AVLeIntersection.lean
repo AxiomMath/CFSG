@@ -49,7 +49,7 @@ public theorem secondCase_a7_A_sup_twoCore_le_inter_conjugate
         (theorem_2_6 hmin c)
   have hVnormal : IsNormalIn V c.H := by
     rw [← hVeqH]
-    exact twoCoreOf_isNormalIn c.H
+    exact twoCoreOf_isNormalIn_local c.H
   have hVleM : V ≤ w.M := by
     change twoCoreOf c.Hhat ≤ w.M
     rw [← secondCase_a7_twoCore_inter_eq_twoCore_Hhat

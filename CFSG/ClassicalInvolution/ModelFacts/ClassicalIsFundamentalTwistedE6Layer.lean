@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortTwistedCover
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -17,25 +18,6 @@ section Datum
 
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
-
-theorem isSubnormal_orbitGroupC_totalFixedGroup (J' : Set.range D.classOrbit) :
-    CFSG.Open.IsSubnormal (D.withOrbit J').orbitGroupC D.totalFixedGroup := by
-  have h1 : (D.withOrbit J').orbitGroupC ≤ (D.withOrbit J').fixedGroup :=
-    (D.withOrbit J').orbitGroupC_le_fixedGroup
-  have h2 : (D.withOrbit J').fixedGroup ≤ D.orbitFixedJoin :=
-    D.fixedGroup_withOrbit_le_orbitFixedJoin J'
-  have h3 : D.orbitFixedJoin ≤ D.kernelFixedGroup := D.orbitFixedJoin_le_kernelFixedGroup
-  have h4 : D.kernelFixedGroup ≤ D.totalFixedGroup := D.kernelFixedGroup_le_totalFixedGroup
-  refine CFSG.Open.IsSubnormal.step h1 (D.withOrbit J').orbitGroupC_normal
-    (CFSG.Open.IsSubnormal.step h2 ?_
-      (CFSG.Open.IsSubnormal.step h3 ?_ (CFSG.Open.IsSubnormal.step h4 ?_
-        (CFSG.Open.IsSubnormal.refl _))))
-  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
-      (D.conj_mem_fixedGroup_withOrbit (h3 g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
-  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
-      (D.conj_mem_orbitFixedJoin g.2 (Subgroup.mem_subgroupOf.1 hn))⟩
-  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
-      (D.conj_mem_kernelFixedGroup g.2 (Subgroup.mem_subgroupOf.1 hn))⟩
 
 theorem orbitGroupC_eq_bot_or_isQuasisimple (h3 : 3 < D.q) :
     D.orbitGroupC = ⊥ ∨ CFSG.Open.IsQuasisimple ↥D.orbitGroupC := by
@@ -58,7 +40,7 @@ theorem orbitGroupC_eq_bot_or_isQuasisimple (h3 : 3 < D.q) :
         rw [D.card_orbitField hOm]
         exact h3.trans_le (Nat.le_self_pow (D.orbitCard_pos hOm).ne' _)
     have hq' : CFSG.Open.IsQuasisimple ↥D.orbitGroup := ⟨hq.1.commutator_eq_top, hq.2.1⟩
-    exact (CFSG.ClassicalInvolution.RouteD.Exotic.open_isQuasisimple_congr
+    exact (Open.IsQuasisimple.congr
       (Subgroup.subgroupOfEquivOfLe D.orbitGroup_le_adjointGroup)).2 hq'
   · left
     rw [Set.not_nonempty_iff_eq_empty] at hne
@@ -94,7 +76,7 @@ theorem twistedE6_le_iSup_components (hp2 : p ≠ 2) (he : 1 ≤ e) (hq : 3 < p 
     exact hs
   obtain ⟨-, -, D, w, -, hw, -, -, -, hDe, -, -, hcent⟩ :=
     e6_exists_datum_conj_centralizer p hp2
-      (isAlgebraic_zmod_of_isAlgClosure p (GaloisField p (2 * e))
+      (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p (GaloisField p (2 * e))
         (AlgebraicClosure (GaloisField p (2 * e)))) he (hΦR s) hx2
   obtain ⟨ψ, hker, hXs, hH, hPr⟩ :=
     CFSG.ClassicalInvolution.Balance.Bootstrap.exists_cover_of_conj_centralizer
@@ -118,8 +100,8 @@ theorem twistedE6_le_iSup_components (hp2 : p ≠ 2) (he : 1 ≤ e) (hq : 3 < p 
     rcases hT J' with h | ⟨hs', hq'⟩
     · rw [h]
       exact bot_le
-    · exact hPr _ (CFSG.ClassicalInvolution.Balance.Bootstrap.le_of_isSubnormal_open hs')
-        (CFSG.ClassicalInvolution.Balance.Bootstrap.commutator_eq_of_isQuasisimple hq')
+    · exact hPr _ (Open.IsSubnormal.le hs')
+        (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq')
   have hRX : R.map ψ ≤ D.totalFixedGroup := by
     rintro _ ⟨r', hr', rfl⟩
     exact hH r' (hRs hr')

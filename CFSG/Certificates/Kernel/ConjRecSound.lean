@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
 public import Mathlib
+import CFSG.Init.Core
 
 public section
 
@@ -110,22 +111,12 @@ theorem no_orderOf_ten {H : Subgroup G} {m : ℕ} (hH : Nat.card H = 5 * m) (hm 
 
 end Group
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_iff {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem bIf_iff {c t e : Bool} : Bool.rec (motive := fun _ => Bool) e t c = true ↔
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
 theorem allBlk_true {b : Nat} {f : Nat → Bool} : ∀ {len : Nat}, allBlk b f len = true →
     ∀ l < len, f (b + l) = true
   | 0, _, l, hl => absurd hl (Nat.not_lt_zero l)
   | len + 1, h, l, hl => by
     change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true at h
-    rw [bAnd_iff] at h
+    rw [band_true] at h
     rcases Nat.lt_succ_iff_lt_or_eq.mp hl with hl | rfl
     · exact allBlk_true h.2 l hl
     · exact h.1
@@ -141,36 +132,29 @@ theorem okO_spec {n w cw pb X XI Y YI R T N i : Nat}
           (fldO (r (fldO (r i) cw pb)) 0 cw)) := by
   intro r
   unfold okO okRec at h
-  simp only [strictB_eq, Nat.add_eq, Nat.succ_eq_add_one] at h
-  rw [bAnd_iff] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Nat.add_eq, Nat.succ_eq_add_one] at h
+  rw [band_true] at h
   obtain ⟨h1, h2⟩ := h
-  rw [bAnd_iff] at h2
+  rw [band_true] at h2
   obtain ⟨h2, h3⟩ := h2
   refine ⟨?_, Nat.blt_eq.mp h2, fun hd => ?_, fun hd => ?_⟩
-  · rw [bIf_iff] at h1
+  · rw [CertificateChecks.MonsterExist.ShortKey.bRec_true] at h1
     rcases h1 with ⟨hc, -⟩ | ⟨-, hlt⟩
     · exact Or.inl (Nat.eq_of_beq_eq_true hc)
     · exact Or.inr (Nat.blt_eq.mp hlt)
-  · rw [bIf_iff] at h3
+  · rw [CertificateChecks.MonsterExist.ShortKey.bRec_true] at h3
     rcases h3 with ⟨-, he⟩ | ⟨hc, -⟩
     · exact Nat.eq_of_beq_eq_true he
     · have hd' : fldO (rdO (cw + (pb + 6)) T i) (cw + (pb + 1)) 5 = 0 := hd
       rw [hd'] at hc
       simp at hc
-  · rw [bIf_iff] at h3
+  · rw [CertificateChecks.MonsterExist.ShortKey.bRec_true] at h3
     rcases h3 with ⟨hc, -⟩ | ⟨-, h4⟩
     · exact absurd (Nat.eq_of_beq_eq_true hc) hd
-    · rw [bAnd_iff] at h4
+    · rw [band_true] at h4
       exact ⟨Nat.eq_of_beq_eq_true h4.1, Nat.eq_of_beq_eq_true h4.2⟩
 
 variable {n w : Nat}
-
-theorem tabRep_pcomp {p q : Nat} {a b : Equiv.Perm (Fin n)}
-    (hp : canonK n w (mask w) (n * w) p = true) (hq : canonK n w (mask w) (n * w) q = true)
-    (ha : TabRep (unpack n w p) a) (hb : TabRep (unpack n w q) b) :
-    TabRep (unpack n w (pcomp n w (mask w) p q)) (a * b) := by
-  rw [← CFSG.KC.L34KSnd.comp_unpack' hp hq]
-  exact ha.comp hb
 
 theorem conj_step {s si e : Nat} {a b : Equiv.Perm (Fin n)}
     (hs : canonK n w (mask w) (n * w) s = true) (hsi : canonK n w (mask w) (n * w) si = true)
@@ -181,7 +165,7 @@ theorem conj_step {s si e : Nat} {a b : Equiv.Perm (Fin n)}
   have hc1 := CFSG.KC.BfsPin.canonK_pcomp he hsi
   refine ⟨CFSG.KC.BfsPin.canonK_pcomp hs hc1, ?_⟩
   rw [mul_assoc]
-  exact tabRep_pcomp hs hc1 hsr (tabRep_pcomp he hsi her hsir)
+  exact ChengHeld.tabRep_pcomp hs hc1 hsr (ChengHeld.tabRep_pcomp he hsi her hsir)
 
 theorem conjRec_sound {cw pb X XI Y YI R T N : Nat} {x y t : Equiv.Perm (Fin n)}
     (hcw : cw = n * w)

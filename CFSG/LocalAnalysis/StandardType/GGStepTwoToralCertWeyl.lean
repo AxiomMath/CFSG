@@ -14,10 +14,6 @@ theorem tcCartan_getD (τ : Tag) (i j : Fin τ.rank) :
     tcEnt ((tcCartan τ ()).getD i #[]) j = τ.cartan i j := by
   simp [tcCartan, tcEnt]
 
-theorem tcW_latChar_single (f : Fin τ.rank → ZMod p) (i : Fin τ.rank) :
-    latChar p f (Pi.single i 1) = f i := by
-  simp [latChar, Pi.single_apply]
-
 theorem tcW_latChar_sub (f : Fin τ.rank → ZMod p) (α β : Fin τ.rank → ℤ) :
     latChar p f (α - β) = latChar p f α - latChar p f β := by
   simp [latChar, sub_mul, Finset.sum_sub_distrib]
@@ -44,10 +40,6 @@ theorem latChar_weyl_smul (u : WeylGroup τ) (f : Fin τ.rank → ZMod p) (α : 
   rw [tcW_latChar_sum]
   conv_rhs => rw [latChar]
   simp only [cowAct, inv_inv]
-
-theorem cowAct_one (f : Fin τ.rank → ZMod p) : cowAct (1 : WeylGroup τ) f = f := by
-  funext i
-  simp only [cowAct, inv_one, one_smul, tcW_latChar_single]
 
 theorem cowAct_mul (u v : WeylGroup τ) (f : Fin τ.rank → ZMod p) :
     cowAct (u * v) f = cowAct u (cowAct v f) := by
@@ -125,10 +117,6 @@ theorem tcGenWord_cast (gens : Array (List ℕ)) (w : List ℕ) (f : Array ℤ) 
     rw [tcGenWordElt, cowAct_mul, ← tcWord_cast]
     exact ih _
 
-theorem commutesPi_one (π : Equiv.Perm (Fin τ.rank)) : CommutesPi π (1 : WeylGroup τ) := by
-  intro α
-  simp only [one_smul]
-
 theorem commutesPi_mul {π : Equiv.Perm (Fin τ.rank)} {u v : WeylGroup τ} (hu : CommutesPi π u)
     (hv : CommutesPi π v) : CommutesPi π (u * v) := by
   intro α
@@ -140,11 +128,6 @@ theorem commutesPi_inv {π : Equiv.Perm (Fin τ.rank)} {u : WeylGroup τ} (hu : 
   have h := hu (u⁻¹ • α)
   rw [smul_inv_smul] at h
   rw [← h, inv_smul_smul]
-
-theorem commutesPi_perm_one (u : WeylGroup τ) :
-    CommutesPi (1 : Equiv.Perm (Fin τ.rank)) u := by
-  intro α
-  rfl
 
 theorem commutesPi_genWordElt {π : Equiv.Perm (Fin τ.rank)} {gens : Array (List ℕ)}
     (h : ∀ gi, CommutesPi π (tcWordElt τ (gens.getD gi []))) (w : List ℕ) :

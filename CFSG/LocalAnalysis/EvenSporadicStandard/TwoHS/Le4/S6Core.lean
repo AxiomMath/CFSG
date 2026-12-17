@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Tight
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -178,7 +180,7 @@ theorem tight_core (H : FourHyp G L f) {s : G} (hs : IsTight L s) :
           _ = a * c * (y : G) * (a * c)⁻¹ := by group
       rw [hφdef, normalizerAction_apply ⟨s, hs.mem⟩ y (ŵ * y * ŵ⁻¹) hy]
       simp [MulAut.conj_apply]
-  have hinj := HypOne.conj_injective_of_center_eq_bot H.centerless
+  have hinj := conj_injective_of_center_bot H.centerless
   have hŵw : (ŵ : L ⧸ center L) = w ∨ (ŵ : L ⧸ center L) = w⁻¹ := by
     rcases hφw with h | h
     · left; exact hinj (hφŵ.symm.trans h)

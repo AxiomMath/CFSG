@@ -36,22 +36,11 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
 namespace CFSG.Quasithin.RonanE114
-
-theorem geom_sum_odd {p f : ℕ} (hp : Odd p) (hf : Odd f) :
-    Odd (∑ i ∈ Finset.range f, p ^ i) := by
-  have h : ∀ n : ℕ, (∑ i ∈ Finset.range n, p ^ i) % 2 = n % 2 := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Finset.sum_range_succ, Nat.add_mod, ih, Nat.pow_mod, Nat.odd_iff.mp hp]
-      simp only [one_pow]
-      omega
-  exact Nat.odd_iff.mpr (by rw [h f]; exact Nat.odd_iff.mp hf)
 
 theorem pow_eq_nine_of_pow_sub_one_eq_two_pow {p f k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 2 ≤ f) (hk : p ^ f - 1 = 2 ^ k) : p ^ f = 9 := by
@@ -108,7 +97,7 @@ theorem pow_eq_nine_of_pow_sub_one_eq_two_pow {p f k : ℕ} (hp : p.Prime) (hp2 
   · have hf3 : 3 ≤ f := by
       rcases hfodd with ⟨m, hm⟩
       omega
-    have hS : Odd (∑ i ∈ Finset.range f, p ^ i) := geom_sum_odd hpodd hfodd
+    have hS : Odd (∑ i ∈ Finset.range f, p ^ i) := odd_geomSum hpodd hfodd
     set S := ∑ i ∈ Finset.range f, p ^ i with hSdef
     have hdvd : p - 1 ∣ p ^ f - 1 := by
       simpa using Nat.sub_dvd_pow_sub_pow p 1 f

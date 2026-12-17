@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86AbOdd
 import CFSG.Quasithin.Recognition.Stroth.Str86AbGraph
 import CFSG.Quasithin.Recognition.Stroth.Str86AbGraphEdge
 import CFSG.Quasithin.Background.D15Chief
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -79,14 +80,14 @@ theorem str86_critPath_odd_O2 {L1 L2 S : Subgroup G}
       (2 ^ k) ^ 2 ≤ (Vv (Z2 L1 L2 S) γ ⊓ Subgroup.centralizer (U : Set G)).relIndex
         (Vv (Z2 L1 L2 S) γ) := by
     intro γ U hγ hU hUs hUQ
-    obtain ⟨t, htU, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hUQ
+    obtain ⟨t, htU, htQ⟩ := not_le_iff_exists_mem_notMem.mp hUQ
     have ht2 : t * t = 1 := by
       rw [← pow_two]
       exact hU.2 t htU
     refine (str86_sq_le_relIndex_Vv hM6 hI (by omega) hγ (hUs htU) htQ ht2).trans ?_
     rw [inf_comm, Subgroup.inf_relIndex_right]
     exact Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le (Subgroup.zpowers_le.mpr htU))
-      (D15Proof.relIndex_ne_zero _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   constructor
   · refine lt_of_le_of_ne (le_inf inf_le_left hF3) fun heq => ?_
     have h := key hvb hE1 (hO12.trans (hQstab _ _ hnb')) hF1
@@ -108,7 +109,7 @@ theorem str86_critPath_odd_O3 {L1 L2 S : Subgroup G}
   have hc := hI.critHypN
   obtain ⟨hD41, -⟩ := str86_vertex_basics hI
   obtain ⟨hv1, -, -, hvb, hn01, -, -, -, -⟩ := hP.odd_shape hI hodd hb3
-  obtain ⟨t, ht0, htb⟩ := IsConcreteLE.not_le_iff_exists.mp hP.critical
+  obtain ⟨t, ht0, htb⟩ := not_le_iff_exists_mem_notMem.mp hP.critical
   have ht0' : t ∈ omegaOneCenterOf (pCoreOf 2 (stab (lam 0))) := by
     rw [← hD41 _ hP.linear]
     exact ht0
@@ -129,9 +130,9 @@ theorem str86_critPath_odd_O3 {L1 L2 S : Subgroup G}
     hVQ.trans (str86_pCoreOf_le_pCoreOf_inf hI hn01)
   have hr := (str86_edge_facts hI hv1 hn01).2.2.2.1
   have h1 := Subgroup.relIndex_le_of_le_left (L := Vv (Z2 L1 L2 S) (lam (str86CritB L1 L2 S)))
-    hCt (D15Proof.relIndex_ne_zero _ _)
+    hCt (relIndex_ne_zero_of_finite' _ _)
   rw [Subgroup.inf_relIndex_right] at h1
-  have h2 := Subgroup.relIndex_le_of_le_right hVS (D15Proof.relIndex_ne_zero
+  have h2 := Subgroup.relIndex_le_of_le_right hVS (relIndex_ne_zero_of_finite'
     (pCoreOf 2 (stab (lam 0))) (pCoreOf 2 (stab (lam 1) ⊓ stab (lam 0))))
   rw [hr] at h2
   exact two_mul_le_of_two_pow_sq_le ((hM.trans h1).trans h2)
@@ -148,7 +149,7 @@ theorem str86_two_mul_le_of_critB_odd {L1 L2 S : Subgroup G}
   by_cases hVQ : Vv (Z2 L1 L2 S) (lam (str86CritB L1 L2 S)) ≤ pCoreOf 2 (stab (lam 1))
   · exact str86_critPath_odd_O3 hM6 hI hP hodd hb3 hVQ
   · obtain ⟨μ, hμ, hμQ, hμS, hdisp⟩ := str86_critPath_odd_O5 hI hP hodd hb3 hVQ
-    obtain ⟨t, htμ, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hμQ
+    obtain ⟨t, htμ, htQ⟩ := not_le_iff_exists_mem_notMem.mp hμQ
     have hvμ : vtype μ = false := str86_vtype_of_mem_nbrs hvb hμ
     have htP : t ∈ P1 L1 L2 S := by
       have h' := (pCoreOf_le 2 _ (hμS htμ)).1

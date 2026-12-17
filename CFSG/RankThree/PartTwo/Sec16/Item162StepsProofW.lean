@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire16
 public import CFSG.RankThree.PartTwo.Sec16.Item163ProofR
 import CFSG.RankThree.PartTwo.Sec16.Item162StepsProofTools
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +33,7 @@ theorem not_transOmegaThree_of_le {c : G}
     intro F hF
     obtain ⟨w, hw, rfl⟩ := hall F hF
     rw [Set.mem_singleton_iff]
-    exact Late.map_conj_eq_of_mem_normalizer (hWH hw)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWH hw)
   have hle := Set.ncard_le_ncard hsub (Set.finite_singleton _)
   rw [h3, Set.ncard_singleton] at hle
   omega
@@ -60,7 +61,7 @@ theorem not_normalizer_le_of_conf162 {c : G} {L Y₁ Y₂ S : Subgroup G}
   have hY₂Y₁ : Y₂ ≤ Y₁ :=
     le_of_le_sup_of_isPGroup_two hSY₁ hS2 hle hconf.maxCE.1.mem₂.prop.1.2.1
   have heq : Y₂ = Y₁ := hconf.maxCE.1.mem₂.eq_of_le hconf.maxCE.1.mem₁.prop hY₂Y₁
-  exact hconf.maxCE.1.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one, heq]⟩
+  exact hconf.maxCE.1.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one, heq]⟩
 
 end Proof162
 

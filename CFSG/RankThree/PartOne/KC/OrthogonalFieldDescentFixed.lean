@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentForm
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem exists_descent {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) [Finite
   · rw [coe_descendQuadratic]
     rfl
   ·
-    refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun w hw => ?_
+    refine nondegenerate_polarBilin fun w hw => ?_
     have hperp : ∀ w' : semilinearFixedSubmodule σ a ha,
         QuadraticMap.polar Q (w : V) (w' : V) = 0 := by
       intro w'

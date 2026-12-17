@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.RankThree.PartTwo.KFacts.K71OddCharArith
 import CFSG.ClassicalInvolution.Orders.Symplectic
 import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.NumberTheory.Fermat
 
 public section
 
@@ -26,7 +29,7 @@ theorem not_dvd_prod_sub_one {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {s 
     (hg : ∀ j ∈ s, 1 ≤ g j) : ¬ ℓ ∣ ∏ j ∈ s, ((ℓ ^ f) ^ g j - 1) := by
   rw [(Nat.Prime.prime hℓ).dvd_finsetProd_iff]
   rintro ⟨j, hj, h⟩
-  exact not_dvd_pow_pow_sub_one hℓ hf (hg j hj) h
+  exact not_dvd_pow_sub_one hℓ hf (hg j hj) h
 
 theorem su3Order_lt {q : ℕ} (hq : 2 ≤ q) : q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) < q ^ 8 := by
   obtain ⟨t, rfl⟩ : ∃ t, q = t + 2 := ⟨q - 2, by omega⟩
@@ -34,18 +37,6 @@ theorem su3Order_lt {q : ℕ} (hq : 2 ≤ q) : q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1)
   zify [h1]
   have : (0 : ℤ) < ((t : ℤ) + 2) ^ 8 -
       ((t : ℤ) + 2) ^ 3 * (((t : ℤ) + 2) ^ 2 - 1) * (((t : ℤ) + 2) ^ 3 + 1) := by
-    ring_nf
-    positivity
-  linarith
-
-theorem ordG2_lt {q : ℕ} (hq : 2 ≤ q) : ordG2 q < q ^ 14 := by
-  rw [ordG2]
-  obtain ⟨t, rfl⟩ : ∃ t, q = t + 2 := ⟨q - 2, by omega⟩
-  have h1 : 1 ≤ (t + 2) ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h6 : 1 ≤ (t + 2) ^ 6 := Nat.one_le_pow _ _ (by omega)
-  zify [h1, h6]
-  have : (0 : ℤ) < ((t : ℤ) + 2) ^ 14 -
-      ((t : ℤ) + 2) ^ 6 * (((t : ℤ) + 2) ^ 6 - 1) * (((t : ℤ) + 2) ^ 2 - 1) := by
     ring_nf
     positivity
   linarith
@@ -141,7 +132,7 @@ theorem modelPart_projectiveSL {K : Type} [Field K] [Finite K] {m ℓ f : ℕ} (
   refine ⟨hℓ, ⟨Nat.card (LinearFlag.scalars m K),
     ∏ j ∈ Finset.Icc 2 m, ((ℓ ^ f) ^ j - 1), ?_, ?_, by rw [h, ← pow_mul]⟩, ?_⟩
   · intro hd
-    have := not_dvd_pow_pow_sub_one hℓ hf (j := 1) le_rfl
+    have := not_dvd_pow_sub_one hℓ hf (k := 1) le_rfl
     rw [pow_one] at this
     exact this (hd.trans hdvd)
   · exact not_dvd_prod_sub_one hℓ hf fun j hj => by simp at hj; omega
@@ -177,12 +168,12 @@ theorem modelPart_unitaryPSU {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFiel
   have h2 : 2 ≤ ℓ ^ f := le_trans hℓ.two_le (Nat.le_self_pow (by omega) ℓ)
   refine ⟨hℓ, ⟨Nat.gcd 3 (ℓ ^ f + 1), ((ℓ ^ f) ^ 2 - 1) * ((ℓ ^ f) ^ 3 + 1), ?_, ?_, ?_⟩, ?_⟩
   · intro hd
-    have := not_dvd_pow_pow_add_one hℓ hf (j := 1) le_rfl
+    have := not_dvd_pow_pow_add_one hℓ hf (k := 1) le_rfl
     rw [pow_one] at this
     exact this (hd.trans (Nat.gcd_dvd_right _ _))
   · intro hd
     rcases hℓ.dvd_mul.mp hd with hd | hd
-    · exact not_dvd_pow_pow_sub_one hℓ hf (by norm_num) hd
+    · exact not_dvd_pow_sub_one hℓ hf (by norm_num) hd
     · exact not_dvd_pow_pow_add_one hℓ hf (by norm_num) hd
   · rw [hc]
     ring
@@ -197,7 +188,7 @@ theorem modelPart_unitaryPSU {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFiel
 
 theorem modelPart_unitarySU {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K) :
     ModelPart (Nat.card (unitarySU ℓ f K 3)) ℓ (3 * f) := by
-  have hc := card_unitarySU_three h
+  have hc := GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h
   have hℓ := h.prime
   have hf := h.one_le
   have h2 : 2 ≤ ℓ ^ f := le_trans hℓ.two_le (Nat.le_self_pow (by omega) ℓ)
@@ -205,7 +196,7 @@ theorem modelPart_unitarySU {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryField
     (Nat.dvd_one.mp h1), ?_, ?_⟩, ?_⟩
   · intro hd
     rcases hℓ.dvd_mul.mp hd with hd | hd
-    · exact not_dvd_pow_pow_sub_one hℓ hf (by norm_num) hd
+    · exact not_dvd_pow_sub_one hℓ hf (by norm_num) hd
     · exact not_dvd_pow_pow_add_one hℓ hf (by norm_num) hd
   · rw [mul_one, hc]
     ring
@@ -254,10 +245,10 @@ theorem modelPart_ordG2 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) :
     (Nat.dvd_one.mp h1), ?_, ?_⟩, ?_⟩
   · intro hd
     rcases hℓ.dvd_mul.mp hd with hd | hd
-    · exact not_dvd_pow_pow_sub_one hℓ hf (by norm_num) hd
-    · exact not_dvd_pow_pow_sub_one hℓ hf (by norm_num) hd
+    · exact not_dvd_pow_sub_one hℓ hf (by norm_num) hd
+    · exact not_dvd_pow_sub_one hℓ hf (by norm_num) hd
   · rw [mul_one, ordG2, pow_mul, mul_assoc]
-  · have hle := (ordG2_lt h2).le
+  · have hle := (Sec11.KSListsProof.ordG2_lt_pow h2).le
     rw [← pow_mul] at hle
     exact cube_lt_of_le hℓ.two_le hle (by omega)
 

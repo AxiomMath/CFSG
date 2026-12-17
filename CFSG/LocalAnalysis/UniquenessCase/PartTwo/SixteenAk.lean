@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Milestones.ASVolI.I2
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem isElemAbelian2_barSub {V₀ V X : Subgroup G} (hV : IsElemAbelian 2 V)
     obtain ⟨gb, hgb, rfl⟩ := (mem_barSub V₀ V hV X b).1 hb
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm hX hga hgb)
+    exact Subtype.ext (RankThreeTheoremC.parity_comm hX hga hgb)
   · intro a ha
     obtain ⟨ga, hga, rfl⟩ := (mem_barSub V₀ V hV X a).1 ha
     rw [← map_pow]
@@ -85,7 +86,7 @@ theorem barSub_mem_calABar_of_gammaSet (D : Data G) (hSg : UC6S846.SigmaStd D)
   obtain ⟨hAM, g, hAg, hmA⟩ := id hA
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
   have hAst : A ≤ stabTil V₀ V := hAM.trans hMst
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   refine ⟨barSub_mono V₀ V hV hAM, hA1, isElemAbelian2_barSub hV hAel, ?_⟩
   intro C hC hlt
   have hBA : preBarSub A V₀ V hV C ≤ A := inf_le_left
@@ -114,7 +115,7 @@ theorem barSub_mem_calABar_of_gammaSet (D : Data G) (hSg : UC6S846.SigmaStd D)
     have h1 := mQuot_le_rk_of_le hVg.isPGroup (inf_le_left : conjSubgroup V g ⊓ D.M ≤ _)
     have h2 : rk ↥(conjSubgroup V g) = rk ↥V := by
       unfold rk
-      rw [E3.card_conjSubgroup]
+      rw [S153E.card_conjSubgroup153]
     unfold mSub
     omega
   have hδj : ((E3.mQuot A B + i : ℕ) : ℕ∞) <

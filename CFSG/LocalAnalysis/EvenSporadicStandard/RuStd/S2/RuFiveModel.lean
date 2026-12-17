@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFiveGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,17 +16,9 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem orderOf_conj' (c a : G) : orderOf (c * a * c⁻¹) = orderOf a := by
-  simpa using (MulAut.conj c).orderOf_eq a
-
-theorem centralizer_conj (c a : G) :
-    centralizer ({c * a * c⁻¹} : Set G) =
-      (centralizer ({a} : Set G)).map (MulAut.conj c).toMonoidHom := by
-  simpa using centralizer_singleton_map (MulAut.conj c) a
-
 theorem centralizer_eq_map {f x : G} {c : G} (hz : zpowers (c * x * c⁻¹) = zpowers f) :
     centralizer ({f} : Set G) = (centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom := by
-  rw [← centralizer_eq_of_zpowers_eq hz, centralizer_conj]
+  rw [← centralizer_eq_of_zpowers_eq hz, centralizer_conj_eq]
 
 theorem card_centralizer_eq {f x : G} {c : G} (hz : zpowers (c * x * c⁻¹) = zpowers f) :
     Nat.card (centralizer ({f} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
@@ -85,12 +80,12 @@ theorem exists_conj {f : G} (hf : orderOf f = 5) :
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hP : IsPGroup 5 (zpowers f) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hf]; norm_num)
-  obtain ⟨c, hc⟩ := exists_conj_mem_sylow d.Q hP
+  obtain ⟨c, hc⟩ := EvenSmallLie.OmegaEight.Child8.exists_conj_le_sylow d.Q hP
   have hq : c * f * c⁻¹ ∈ (d.Q : Subgroup G) := hc f (mem_zpowers f)
   have hne : c * f * c⁻¹ ≠ 1 := by
     intro h
     have : orderOf (c * f * c⁻¹) = 1 := by rw [h, orderOf_one]
-    rw [orderOf_conj', hf] at this
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hf] at this
     omega
   have key : ∀ (x : G) (e : G) (k : ℤ), orderOf x = 5 → e * x * e⁻¹ = (c * f * c⁻¹) ^ k →
       zpowers (c⁻¹ * e * x * (c⁻¹ * e)⁻¹) = zpowers f := by
@@ -100,7 +95,7 @@ theorem exists_conj {f : G} (hf : orderOf f = 5) :
         _ = c⁻¹ * (c * f * c⁻¹) ^ k * c := by rw [hk]
         _ = f ^ k := by rw [conj_zpow]; group
     rw [hfk]
-    have hord : orderOf (f ^ k) = 5 := by rw [← hfk, orderOf_conj', hx]
+    have hord : orderOf (f ^ k) = 5 := by rw [← hfk, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx]
     apply Subgroup.eq_of_le_of_card_ge
     · exact zpowers_le.2 (zpow_mem (mem_zpowers f) k)
     · rw [Nat.card_zpowers, Nat.card_zpowers, hord, hf]

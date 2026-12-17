@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Opp
 import CFSG.Fischer.Classification.Symmetric.LocalData
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -114,21 +116,6 @@ theorem IsLeviBlock.center_eq_bot_of_not_isQuasisimple (hX : IsLeviBlock X)
   · exact absurd hqs hq
 
 omit [Finite X] in
-theorem nonempty_quotient_center_quotient_mulEquiv (hX : CFSG.Open.IsQuasisimple X)
-    {Z : Subgroup X} [Z.Normal] (hZ : Z ≤ center X) :
-    Nonempty ((X ⧸ Z) ⧸ center (X ⧸ Z) ≃* X ⧸ center X) := by
-  have hperfect : Group.IsPerfect X := ⟨hX.1⟩
-  have hcenter : (center X).map (QuotientGroup.mk' Z) = center (X ⧸ Z) :=
-    CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel
-      (QuotientGroup.mk' Z) (QuotientGroup.mk'_surjective Z)
-      (by simpa only [QuotientGroup.ker_mk'] using hZ)
-  let equivalence := QuotientGroup.quotientQuotientEquivQuotient Z (center X) hZ
-  let centerEquivalence := QuotientGroup.congr
-    ((center X).map (QuotientGroup.mk' Z)) (center (X ⧸ Z)) (MulEquiv.refl _)
-    (by simpa using hcenter)
-  exact ⟨centerEquivalence.symm.trans equivalence⟩
-
-omit [Finite X] in
 theorem IsLeviBlock.quotient (hX : IsLeviBlock X) {Z : Subgroup X} [Z.Normal]
     (hZ : Z ≤ center X) : IsLeviBlock (X ⧸ Z) := by
   rcases hX with h3 | h6 | ⟨hq, ho, h2⟩
@@ -169,7 +156,7 @@ theorem IsLeviBlock.eq_bot_of_normal_isPGroup_two (hX : IsLeviBlock X) {N : Subg
     have hNmap : (Subgroup.map e.toMonoidHom N).Normal :=
       hN.map e.toMonoidHom e.surjective
     have hmap : Subgroup.map e.toMonoidHom N = ⊥ :=
-      @CFSG.Quasithin.F53Push.perm3_normal_two_group (Subgroup.map e.toMonoidHom N)
+      @normal_isPGroup_perm_three_eq_bot (Subgroup.map e.toMonoidHom N)
         hNmap (h2.map e.toMonoidHom)
     exact (Subgroup.map_eq_bot_iff_of_injective N e.injective).mp hmap
   · obtain ⟨e⟩ := h6
@@ -179,7 +166,7 @@ theorem IsLeviBlock.eq_bot_of_normal_isPGroup_two (hX : IsLeviBlock X) {N : Subg
     exact (Subgroup.map_eq_bot_iff_of_injective N e.injective).mp hmap
   · have hcen : N ≤ center X :=
       CFSG.AGLEmbedding.le_center_of_normal_of_isPGroup_two hq hN h2
-    exact CFSG.HardMathSupport.Solomon.LocalBalance.eq_bot_of_isPGroup_two_of_odd h2 hcen ho
+    exact Quasithin.E3.eq_bot_of_isPGroup_of_odd h2 hcen ho
 
 theorem IsLeviBlock.opp_top (hX : IsLeviBlock X) : Opp 2 (⊤ : Subgroup X) = ⊤ := by
   rcases hX with h3 | h6 | ⟨hq, ho, h2⟩
@@ -204,7 +191,7 @@ theorem IsLeviBlock.opp_top (hX : IsLeviBlock X) : Opp 2 (⊤ : Subgroup X) = �
         (⊤ : Subgroup X).subtype from rfl, Subgroup.map_subgroupOf_eq_of_le le_top] at hmap
       exact hmap
     have hLnorm' : (Opp 2 (⊤ : Subgroup X)).Normal := hLnorm
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (Opp 2 (⊤ : Subgroup X)) with hle | htop
     · exact absurd (hle hxL) hxc
     · exact htop
@@ -246,7 +233,7 @@ theorem IsLeviBlock.exists_pow_two_mem (hX : IsLeviBlock X) {N : Subgroup X} (hN
       simpa [map_pow] using hsq
     exact ⟨1, (Subgroup.mem_map_iff_mem e.injective).mp hsq'⟩
   · have hNtop : N = ⊤ := by
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq N with
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq N with
         hle | htop
       · exact absurd hle hc
       · exact htop
@@ -276,7 +263,7 @@ theorem IsLeviBlock.not_isL2_of_normal (hX : IsLeviBlock X)
       norm_num
     exact not_isL2_of_card_dvd_720 (hXcard ▸ Subgroup.card_subgroup_dvd_card N) hn
   · have hNtop : N = ⊤ ∨ N ≤ center X := by
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq N with
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq N with
         hle | htop
       · exact Or.inr hle
       · exact Or.inl htop

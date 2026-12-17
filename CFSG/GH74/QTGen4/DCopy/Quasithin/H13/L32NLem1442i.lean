@@ -14,12 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique Mat8Cert L1442
 
 namespace L1442
 
-private theorem s7_span_facts :
-    ∀ i : Fin 8, ∃ j : Fin 2, ∃ n : Fin 256,
-      mv8 ((Mat8Cert.colsOf ((if j = 0 then s7g0 else s7g1 : GL (Fin 8) (ZMod 2)) :
-        Matrix (Fin 8) (Fin 8) (ZMod 2)))) n ^^^ n = 2 ^ (i : ℕ) := by
-  decide +kernel
-
 end L1442
 
 namespace L1442
@@ -84,7 +78,7 @@ theorem case4_of_concl8_F4
   have hxI : ∀ i ∈ I, x i ∈ I' := fun i hi => ⟨i, hi, rfl⟩
   have hxI' : ∀ j ∈ I', x j ∈ I := by
     rintro _ ⟨i, hi, rfl⟩
-    rw [LinearEquiv.coe_coe, hxxv]
+    rw [LinearEquiv.coe_toLinearMap, hxxv]
     exact hi
   have hAI' : ∀ a' ∈ A, ∀ j ∈ I', a' j ∈ I' := by
     rintro _ ⟨a₀, ha₀, rfl⟩ _ ⟨i, hi, rfl⟩
@@ -93,7 +87,7 @@ theorem case4_of_concl8_F4
       refine ⟨_, hc, ?_⟩
       simp [hxinv]
     refine ⟨(x * (a₀ : D.V ≃ₗ[ZMod 2] D.V) * x) i, hAI _ hcA i hi, ?_⟩
-    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, Subgroup.coe_subtype, hxxv]
+    simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, Subgroup.coe_subtype, hxxv]
 
   have F : S8Tr.Frame D.B I I' :=
     { alt := hB.alt

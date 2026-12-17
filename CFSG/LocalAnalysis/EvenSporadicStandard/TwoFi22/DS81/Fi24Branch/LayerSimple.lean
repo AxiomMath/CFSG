@@ -10,20 +10,6 @@ open Subgroup
 
 variable {B : Type} [Group B] [Finite B]
 
-private theorem card_mul_le_card_of_inf_eq_bot {A A' Rb : Subgroup B} (hA : A ≤ Rb)
-    (hA' : A' ≤ Rb) (hdis : A ⊓ A' = ⊥) :
-    Nat.card ↥A * Nat.card ↥A' ≤ Nat.card ↥Rb := by
-  have hdisj : Disjoint A A' := disjoint_iff.mpr hdis
-  have hinj : Function.Injective
-      (fun p : ↥A × ↥A' =>
-        (⟨(p.1 : B) * (p.2 : B), Rb.mul_mem (hA p.1.2) (hA' p.2.2)⟩ : ↥Rb)) := by
-    intro p q hpq
-    have hpq' : (p.1 : B) * (p.2 : B) = (q.1 : B) * (q.2 : B) :=
-      congrArg Subtype.val hpq
-    exact Subgroup.mul_injective_of_disjoint hdisj hpq'
-  have h := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_prod] at h
-
 theorem exists_unique_component (hodd : CFSG.pPrimeCore 2 B = ⊥) (h2 : CFSG.pCore 2 B = ⊥)
     {Rb Yb : Subgroup B} (hRsq : ∀ x ∈ Rb, x ^ 2 = 1) (hRcomm : ∀ a ∈ Rb, ∀ b ∈ Rb, a * b = b * a)
     (hRne : Rb ≠ ⊥) (hRc : centralizer (Rb : Set B) ≤ Rb) (hRcard : Nat.card ↥Rb ≤ 2 ^ 12)

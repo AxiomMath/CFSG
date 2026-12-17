@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveCfg2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,15 +28,13 @@ theorem braid_of_cube {N : Type*} [Group N] (Hn : Subgroup N) [Hn.Normal] {a b :
         simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     _ = 1 := hab'
 
-theorem perm4_pow : ∀ σ : Equiv.Perm (Fin 4), σ ^ 3 = 1 ∨ σ ^ 4 = 1 := by decide
-
 section Braid
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} {z : G} {S : Sylow 2 G} {K₁ K₂ H : Subgroup G}
   {t u w₁ v : G} {X₁ Y : Subgroup G}
 
 theorem mem_NN_of_comm {x : G} (hz : x * z = z * x) (hu : x * u = u * x) : x ∈ NN z u := by
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have hle : UU z u ≤ centralizer ({x} : Set G) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
@@ -120,7 +120,7 @@ theorem Cfg4.cube_mem (c : Cfg4 G p f z S K₁ K₂ t u H w₁ X₁ Y v) : (w₁
             rw [hcent]
         _ = z := by group
     exact c.hs.u_ne (e4.symm.trans this)
-  have hφ := perm4_pow (φ (QuotientGroup.mk g))
+  have hφ := perm_four_pow (φ (QuotientGroup.mk g))
   have h4' : (φ (QuotientGroup.mk g)) ^ 4 ≠ 1 := by
     intro h
     apply h4

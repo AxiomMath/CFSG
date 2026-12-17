@@ -47,23 +47,23 @@ theorem stmt8_2_14_fusion_of
     rintro _ ⟨t, ht, rfl⟩
     have ht' : (t : G) ∈ T := ht.1
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply,
+    rw [F95gens_conjAct_apply,
       Subgroup.mem_centralizer_iff.mp hzT t ht', mul_inv_cancel_right]
   have hSH : autOn (T ⊓ L) V ≤ autOn L V := Subgroup.map_mono fun x hx => hx.2
   have hCLp : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (V : Set G)) := by
     rw [hCLV]
-    exact isPGroup_of_isElemAbelian_two hV
+    exact LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV
   have hWbar : vz82 (autOn L V) z' = (ch8Vz V L z).subgroupOf V := vz82_eq_82 hzV' hLN hCLp
   obtain ⟨φ, hφ, hφz, hφW⟩ := hfus ↥V (autOn L V) z' hM hz'1 ⟨_, hSH, hSc, hSz⟩
   obtain ⟨n, hn, rfl⟩ := hφ
   have hn' : (n : G) ∈ L := hn
   refine ⟨(n : G)⁻¹, L.inv_mem hn', ?_, ?_⟩
-  · rw [hWbar, Subgroup.mem_subgroupOf, CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at hφW
+  · rw [hWbar, Subgroup.mem_subgroupOf, F95gens_conjAct_apply] at hφW
     simpa using hφW
   · intro h1
     apply hφz
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     simpa using h1
 
 end CFSG.Quasithin.H13

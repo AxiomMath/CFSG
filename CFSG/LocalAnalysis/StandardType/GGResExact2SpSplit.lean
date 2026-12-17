@@ -68,7 +68,7 @@ theorem GGResHyp.false_of_exact2_L_spSplit_geSix
         have hg' : g = (b : G) := by simpa using hg
         subst g
         exact (Subgroup.mem_centralizer_iff.mp hb j hj).symm
-      exact ggResI_automizer_fix b.2 hJC
+      exact ggResII_automizer_fix b.2 hJC
   have htyped := ggResExact2_typed_dichotomy_L_of_fixed hH hI1 hfix hD
   have hsing := GGResLeviDatumCard.singular_card htyped
   apply hH.false_of_singular_card_nonsingular_L hT hLift _ hsing

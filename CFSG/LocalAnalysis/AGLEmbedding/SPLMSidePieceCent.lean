@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.SPLMSidePieceCentAux
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideOrbit
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroPerf
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

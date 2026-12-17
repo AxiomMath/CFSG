@@ -47,23 +47,6 @@ private theorem s16h_e3_CycThreeCent_three_dvd_of_mbar_fix
   obtain ⟨φ, hφ, hord, hfixu⟩ := hfix X hX Y hY hXY u hu
   exact Sixteen21.dvd_card_cElt_of_mem_mbar hV hφ hord huV (hfixu huV)
 
-theorem s16h_e3_CycThreeCent_three_dvd_of_not_dvd_ctilde
-    (D : Data G) (S : s16h_Std D) (hr3 : CFSG.Open.evenRank G = 3) (hσ : D.sig = D.sig1)
-    {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V) (h : Setting16 D V₀ V L)
-    (hc : Conc4_136 D V₀ V hV L)
-    {p : ℕ} (hp : p.Prime) (hLp : IsCyclicOrd ↥(lBar V₀ V hV L) p)
-    (hχ : ¬ ∀ n ∈ Mbar D.M V₀ V hV,
-      n ∈ normalizer ((lBar V₀ V hV L : Subgroup _) : Set _) →
-        ∀ l ∈ lBar V₀ V hV L, n * l = l * n)
-    (hs3 : s15 D.M V₀ V hV L = 3)
-    (hpσ : p ∉ D.sig) (h3 : D.sig = {3})
-    (hn76 : ¬ (p = 7 ∧ rk ↥(wTil V₀ V hV L) = 6))
-    (hct : ¬ 3 ∣ Nat.card ↥(F11.CTilde D.M V₀ V)) :
-    ∀ X ∈ wConj D.M V₀ V hV L, ∀ Y ∈ wConj D.M V₀ V hV L, X ≠ Y →
-      ∀ u ∈ X ⊔ Y, 3 ∣ Nat.card ↥(F11.CElt D.M V₀ u) :=
-  s16h_e3_CycThreeCent_three_dvd_of_mbar_fix D hV h
-    (s16h_e3_CycThreeCent_exists_three_fix D S hr3 hσ hV h hc hp hLp hχ hs3 hpσ h3 hn76 hct)
-
 theorem s16h_e3_cyclic_three_cent
     (D : Data G) (S : s16h_Std D) (hr3 : CFSG.Open.evenRank G = 3) (hσ : D.sig = D.sig1)
     {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V) (h : Setting16 D V₀ V L)
@@ -79,7 +62,7 @@ theorem s16h_e3_cyclic_three_cent
       ∀ u ∈ X ⊔ Y, 3 ∣ Nat.card ↥(F11.CElt D.M V₀ u) := by
   by_cases hct : 3 ∣ Nat.card ↥(F11.CTilde D.M V₀ V)
   · exact s16h_e3_CycThreeCent_three_dvd_of_ctilde D hV h hct
-  · exact s16h_e3_CycThreeCent_three_dvd_of_not_dvd_ctilde D S hr3 hσ hV h hc hp hLp hχ
+  · exact s16h_e3_CycThreeCentA_three_dvd_cElt D S hr3 hσ hV h hc hp hLp hχ
       hs3 hpσ h3 hn76 hct
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

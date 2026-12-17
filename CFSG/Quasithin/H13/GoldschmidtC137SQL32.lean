@@ -10,13 +10,9 @@ namespace CFSG.Quasithin.H13.U3.GC137.SQ
 
 open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.SectionRank
 
-theorem statedClassicalModel_of_lieModel_psl {Y : Type} [Group Y] {n p f : ℕ} (hn : n ≠ 0)
-    (h : LieModel Y .PSL n p f) : StatedClassicalModel Y .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
 theorem simple_card_of_lieModel_psl_three_two {Y : Type} [Group Y] (h : LieModel Y .PSL 3 2 1) :
     IsSimpleGroup Y ∧ Nat.card Y = 168 := by
-  have hm := statedClassicalModel_of_lieModel_psl (by norm_num) h
+  have hm := CGT.PushingUpLit.CGT6.stated_psl_of_lieModel (by norm_num) h
   refine ⟨?_, ?_⟩
   · obtain ⟨⟨-, -, hn, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := hm
     have e' : Y ≃* StatedProj (StatedSL 3 F) := e

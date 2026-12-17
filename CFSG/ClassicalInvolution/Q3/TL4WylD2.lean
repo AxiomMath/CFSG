@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4WylD
 public import CFSG.ClassicalInvolution.Q3.Q3T7K00
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Main
+import CFSG.ClassicalInvolution.Q3.Q3T8E4A
 
 public section
 
@@ -89,7 +90,7 @@ theorem exists_eq_frame_mul (hT4 : Thm4RBelow r n) (hT : T4Hyp r X Φ) (hn : Nat
   have hout : ∀ {M : Subgroup X}, M ∈ Φ → (¬ ∃ g : X, conjSub g (B 0) = M) → ∃ j, M = B j := by
     intro M hM hnc
     have hne : M ≠ B 0 := fun e => hnc ⟨1, by rw [conjSub_one, e]⟩
-    exact hnb M (mem_omegaNbr_of_commutes hM hne (hT4 X hn Φ hT (B 0) (hB 0) M hM hnc))
+    exact hnb M (C25J.mem_omegaNbr_of_commutes' hM hne (hT4 X hn Φ hT (B 0) (hB 0) M hM hnc))
   by_cases hLc : ∃ g : X, conjSub g (B 0) = L
   · obtain ⟨g, rfl⟩ := hLc
     obtain ⟨j, hj⟩ := exists_eq_frame_mul_of_conj hΦ hu hcen hnb hL' hv hv'
@@ -167,7 +168,7 @@ theorem frattini (hS : TightSecFrameR r n) (hT4 : Thm4RBelow r n) (h : TypeRFam 
         T8.noTwins_of_mem hcl hs.stand.trans hs.noTwins hM
       have hRN : (F.ρ j).R ≤ Subgroup.normalizer ((F.ρ i).K : Set G) := fun y hy =>
         T8.centralizer_le_normalizer_of_noTwins hcl (F.ρ i).hK (hnt _ (F.ρ i).hK) (F.hz i)
-          (rep_le_centralizer_gen c0 (F.ρ j) (F.ρ i) (Or.inr (F.hadj j i (Ne.symm hij)))
+          (Q3T8.Asc77.T8.rep_le_centralizer c0 (F.ρ j) (F.ρ i) (Or.inr (F.hadj j i (Ne.symm hij)))
             (F.hz i) hy)
       intro y hy
       rw [mem_conjSub_iff] at hy
@@ -201,7 +202,7 @@ theorem frattini (hS : TightSecFrameR r n) (hT4 : Thm4RBelow r n) (h : TypeRFam 
     exact Subgroup.mul_mem_sup (mul_mem_vGrp c0 F p q) ⟨w⁻¹ * v, hm, rfl⟩
   have hle : conjSub c (vGrp F) ≤ vGrp F ⊔ oddCoreOf (layerY Ω (z * t)) := by
     unfold vGrp
-    rw [T7A.conjSub_closure_pair, Subgroup.closure_le]
+    rw [Asc77.conjSub_closure_pair, Subgroup.closure_le]
     rintro y (rfl | rfl)
     · exact key 0 1
     · exact key 0 2
@@ -226,7 +227,7 @@ theorem frattini (hS : TightSecFrameR r n) (hT4 : Thm4RBelow r n) (h : TypeRFam 
     intro x hx
     exact (Subgroup.mem_bot).mpr (eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard _) hx.2
       (hV2.to_le (Subgroup.zpowers_le.mpr hx.1)))
-  obtain ⟨o, ho, hoV⟩ := Q3T7M.CentQ.exists_conjSub_of_le_sup_odd hVO
+  obtain ⟨o, ho, hoV⟩ := T7FU.CentQ.exists_conjSub_of_le_sup_odd hVO
     (oddCoreOf_odd_natCard _) hVO0 hV2 hV'2 hcard (by rwa [sup_comm] at hle)
   refine ⟨o⁻¹, (oddCoreOf _).inv_mem ho, ?_⟩
   rw [conjSub_mul, ← hoV, conjSub_inv_conjSub]

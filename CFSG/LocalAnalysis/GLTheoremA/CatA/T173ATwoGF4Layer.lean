@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoSLTrans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerFull
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -44,7 +46,7 @@ private theorem PsiHom_resComEquivFq (h3 : d ^ 3 = 1)
   have hc := (isCompl_fixSp_comSp h3).symm
   apply LinearEquiv.ext
   intro v
-  obtain ⟨a, l, rfl⟩ := exists_decomp hc v
+  obtain ⟨a, l, rfl⟩ := exists_decomp_glue hc v
   rw [map_add, map_add, PsiHom_apply_left, PsiHom_apply_right]
   rw [hfix (l : W) l.2]
   rfl
@@ -66,7 +68,7 @@ private theorem conj_glue_comSp (h3 : d ^ 3 = 1) {k : W ≃ₗ[ZMod 2] W}
       exact LinearEquiv.apply_symm_apply k (u : W))
   apply LinearEquiv.ext
   intro v
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc v
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc v
   simp only [mul_apply_eq_comp, map_add]
   have hu : k⁻¹ (u : W) ∈ comSp d := cent_com hki u.2
   have hu' : k⁻¹ (u' : W) ∈ fixSp d := cent_fix hki u'.2
@@ -80,7 +82,7 @@ private theorem conj_glue_comSp (h3 : d ^ 3 = 1) {k : W ≃ₗ[ZMod 2] W}
   rw [glue_apply_left, glue_apply_right]
   rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, resComEquiv_apply]
   congr 1
-  exact apply_inv_apply k (u' : W)
+  exact Quasithin.SzN31.CntLin.apply_inv_apply k (u' : W)
 
 end Layer
 
@@ -165,7 +167,7 @@ theorem lin_two_gf4_layer {g : V ≃ₗ[ZMod 2] V} (hg3 : g ^ 3 = 1) {m : ℕ}
     obtain ⟨s', hs'⟩ := (mem_range_slToGLF b).2 hdet
     refine ⟨s', ?_⟩
     rw [MonoidHom.comp_apply, hs', ← hconj]
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (MonoidHom.ofInjective hinj)
       (CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple_sl hm2 hcard4)
   · intro f hf l hl

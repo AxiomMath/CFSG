@@ -56,12 +56,12 @@ private def s1611e3_threeCycle : ↥(alternatingGroup (Fin 6)) :=
     rw [Equiv.Perm.mem_alternatingGroup]; decide +kernel⟩
 
 private theorem s1611e3_threeCycle_support :
-    (s1611e3_threeCycle : Perm (Fin 6)).support.card = 3 := by
+    (s1611e3_threeCycle : Perm (Fin 6)).supportFinset.card = 3 := by
   decide +kernel
 
 private theorem s1611e3_alphaAut_threeCycle_support :
     ((s1611e3_alphaAut s1611e3_threeCycle : ↥(alternatingGroup (Fin 6))) :
-      Perm (Fin 6)).support.card = 6 := by
+      Perm (Fin 6)).supportFinset.card = 6 := by
   rw [s1611e3_alphaAut_coe]
   decide +kernel
 
@@ -128,9 +128,9 @@ private theorem s1611e3_alphaAut_notin : s1611e3_alphaAut ∉ s1611e3_inn := by
   obtain ⟨s, hs⟩ := h
   have hc := congrArg (fun f : MulAut ↥(alternatingGroup (Fin 6)) =>
     ((f s1611e3_threeCycle : ↥(alternatingGroup (Fin 6))) :
-      Perm (Fin 6)).support.card) hs
+      Perm (Fin 6)).supportFinset.card) hs
   rw [s1611e3_alphaAut_threeCycle_support] at hc
-  rw [s1611e3_conjHom_apply, Equiv.Perm.card_support_conj,
+  rw [s1611e3_conjHom_apply, Equiv.Perm.card_supportFinset_conj,
     s1611e3_threeCycle_support] at hc
   exact absurd hc (by norm_num)
 

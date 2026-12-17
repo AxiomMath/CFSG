@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He7Seven
 public import CFSG.Quasithin.EmptyFaithful.S152He7Wr
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -238,7 +242,7 @@ theorem iii_shape_reduce (hpure : PureShapeSeven)
       intro h2
       exact hsyl.2.2 (h2.trans (Subgroup.index_map_dvd (T.subgroupOf X) hφ))
     have hS' : IsPGroup 2 (S.subgroupOf X') := hS2.comap_subtype
-    obtain ⟨g', hg'⟩ := exists_conj_le_of_two_sylow hPm2 hPmidx hS'
+    obtain ⟨g', hg'⟩ := exists_conj_le_of_two hPm2 hPmidx hS'
     refine ⟨(g' : MulAut ↥(Ch3z.chiefMod A N)), g'.2, fun s hs => ?_⟩
     have h1 := hg' ⟨s, hSX hs⟩ (Subgroup.mem_subgroupOf.mpr hs)
     obtain ⟨u, hu, hu'⟩ := h1
@@ -331,7 +335,7 @@ theorem iii_shape_reduce (hpure : PureShapeSeven)
     have hmem : πX y ∈ (Lc.subgroupOf X).map πX ⊔ (Lt.subgroupOf X).map πX := by
       rw [← Subgroup.map_sup, ← Subgroup.subgroupOf_sup hLcX hLtX, ← hK]
       exact ⟨y, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
-    obtain ⟨a, ha, b, hb, hab⟩ := He6.mem_sup_of_commute hcommG hmem
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommG hmem
     obtain ⟨l, hl, rfl⟩ := ha
     obtain ⟨l', hl', rfl⟩ := hb
     have h1 : ψ l * ψ l' = 1 := by
@@ -391,7 +395,7 @@ theorem iii_shape_reduce (hpure : PureShapeSeven)
       exact ⟨πX g, Subtype.ext (by
         show φ (πX g) = y
         rw [hφπ, hg])⟩⟩
-  have hSQ' : SQTKGroup ↥X' := sqtkGroup_of_mulEquiv' eX.symm hSQX
+  have hSQ' : SQTKGroup ↥X' := B5.sqtk_of_mulEquiv eX.symm hSQX
   have hno := hpure ↥(Ch3z.chiefMod A N) P Tb Vb τ hAb7 hSQ' hAbX hAb'X hTbX hT2 hconj2 hXKT' hO2
     hτTb hmvt hmvt' hVT hVn hVne hbd
   obtain ⟨eW⟩ := wreath_of_noOuter P hAbX hAb'X hTbX hT2 hXKT' hO2 hτTb hmvt hmvt' hAb7 hno
@@ -412,7 +416,7 @@ theorem _root_.CFSG.Quasithin.insp15227ShapeSeven_of_pure (h : PureShapeSeven) :
   have hTMc : T ≤ Mc := hs.qtfe.t_le_mc
   have hTM : T ≤ M := hs.mf.1.1.2
   have hsyl : ∀ P : Subgroup G, T ≤ P → IsSylowTwoOf T P := fun P hTP =>
-    isSylowTwoOf_of_le151 hs.qtfe.sylow hTP
+    isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTP
   have hQT : pCoreOf 2 Mc ≤ T := pCoreOf_le_of_isSylowTwoOf (hsyl Mc hTMc)
   have hQ2 : IsPGroup 2 (pCoreOf 2 Mc) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Mc
   have hLMc : L ≤ Mc := le_of_mem_cComp hL
@@ -436,8 +440,8 @@ theorem _root_.CFSG.Quasithin.insp15227ShapeSeven_of_pure (h : PureShapeSeven) :
   have hLne : L ≠ Lt := by
     intro h'
     apply htN
-    exact A38.map_conj_eq_iff.mp h'.symm
-  have hconjK : ∀ g ∈ Mc, conjSub g K = K := fun g hg => A38.map_conj_eq_iff.mpr (hMcn hg)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h'.symm
+  have hconjK : ∀ g ∈ Mc, conjSub g K = K := fun g hg => LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hMcn hg)
   have hperm : ∀ g ∈ Mc, (conjSub g L = L ∧ conjSub g Lt = Lt) ∨
       (conjSub g L = Lt ∧ conjSub g Lt = L) := by
     intro g hg
@@ -478,7 +482,7 @@ theorem _root_.CFSG.Quasithin.insp15227ShapeSeven_of_pure (h : PureShapeSeven) :
   have hPMc : pCoreOf 2 Mc ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hs.qtfe.mc_max.1
   have hSQMc : SQTKGroup ↥Mc :=
     sqtkGroup_of_pCoreOf_ne_bot hs.qtfe.qtke hs.qtfe.simple hs.qtfe.nonabelian hPMc
-  have hSQX : SQTKGroup ↥(K ⊔ T) := sqtkGroup_of_le hSQMc hXMc
+  have hSQX : SQTKGroup ↥(K ⊔ T) := InternalSec.sqtkGroup_mono hSQMc hXMc
   have hSQ : SQTKGroup (OTwoQuot (K ⊔ T)) := by
     refine InternalSec.sqtkGroup_of_surjective (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥(K ⊔ T)))
       (QuotientGroup.mk'_surjective _) ?_ hSQX

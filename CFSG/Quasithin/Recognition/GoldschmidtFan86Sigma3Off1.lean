@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,14 +84,10 @@ theorem invCenterIn_char : ((invCenterIn S).subgroupOf S).Characteristic := by
     rw [φ.apply_symm_apply] at h1
     exact congrArg Subtype.val h1
 
-theorem mul_mul_eq_one_of_orderOf {x : H} (hx : orderOf x = 3) : x * x * x = 1 := by
-  have h := (hx ▸ pow_orderOf_eq_one x : x ^ 3 = 1)
-  rwa [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two] at h
-
 theorem x_central_of_inner [Finite H] {x q : H} (hx : orderOf x = 3) (hq : q ∈ oQ H)
     (h5 : ∀ y ∈ oQ H, x * y * x⁻¹ = q⁻¹ * y * q) : ∀ y ∈ oQ H, x * y = y * x := by
   have hQn : (oQ H).Normal := inferInstance
-  have hx3 := mul_mul_eq_one_of_orderOf hx
+  have hx3 := mul_self_mul_self_eq_one hx
   have hqQ : q⁻¹ ∈ oQ H := (oQ H).inv_mem hq
   have hq3 : ∀ y ∈ oQ H, q ^ 3 * y = y * q ^ 3 := by
     intro y hy
@@ -137,7 +134,7 @@ theorem Sig3.central_mem_Q [Finite H] (h : Sig3 H S) {x : H} (hx : orderOf x = 3
   obtain ⟨q, hq, hqeq⟩ := h.inv_mod hx hz hzQ
   have hQn : (oQ H).Normal := inferInstance
   have hQS := h.Q_le_S
-  have hx3 := mul_mul_eq_one_of_orderOf hx
+  have hx3 := mul_self_mul_self_eq_one hx
   have hxx : x * x = x⁻¹ := by rw [eq_inv_iff_mul_eq_one]; exact hx3
   have hxi : x⁻¹ * x⁻¹ = x := by
     rw [← hxx]

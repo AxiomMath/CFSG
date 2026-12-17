@@ -155,7 +155,7 @@ theorem a10_E_base (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G) 
     exact le_inf hOM (hOJ.trans hc.le_cent)
   ·
     intro w hw o ho
-    exact CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.u3_core_conj (hc.cent_le hw.2) ho
+    exact Generic49U3.core_conj_aux (hc.cent_le hw.2) ho
   ·
     exact (Nat.Prime.coprime_iff_not_dvd (by norm_num)).mp (CFSG.AGLEmbedding.glbPrimeCore_coprime 5 J)
   ·

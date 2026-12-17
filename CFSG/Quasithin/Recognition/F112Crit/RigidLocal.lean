@@ -187,7 +187,7 @@ theorem rigidAt_γ₁ (hs : Setting L₁ L₂ S Z) {q i : ℕ} (hK : IsBenderQuo
     have hda : QuotientGroup.mk' (pCore 2 ↥L₂) d =
         QuotientGroup.mk' (pCore 2 ↥L₂) (⟨a, haL⟩ : ↥L₂) := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-      refine (F1.mem_pCore_iff_coe _).mpr ?_
+      refine (A38c8.mem_pCore_iff_coe' _).mpr ?_
       have e : (((d⁻¹ * ⟨a, haL⟩ : ↥L₂)) : G) = o⁻¹ := by
         show (d : G)⁻¹ * a = o⁻¹
         rw [hao]; group
@@ -222,7 +222,7 @@ theorem rigidLocal (hs : Setting L₁ L₂ S Z) {q i : ℕ} (hK : IsBenderQuot (
       rw [BenderLocalOf.stab_γ₀_eq hs]
       exact Subgroup.mem_sup_left (MS93.oddGen_le L₂ hg)
     have hL : conjSub (g : G) (oddGen L₂) = oddGen L₂ :=
-      F1.conjSub_eq_of_mem_normalizer (MS93.le_normalizer_oddGen L₂ (MS93.oddGen_le L₂ hg))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (MS93.le_normalizer_oddGen L₂ (MS93.oddGen_le L₂ hg))
     rw [h0, hL] at h
     exact h
 

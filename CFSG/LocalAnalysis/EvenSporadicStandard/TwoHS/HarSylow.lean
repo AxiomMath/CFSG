@@ -2,6 +2,8 @@ module
 
 public import Certificates.Certificate26131
 public import Certificates.Certificate26134
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import Certificates.Kernel.TwoHS.HarSylGlue
 
 public section
 
@@ -16,14 +18,7 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 
 @[expose] noncomputable def harW0 : Subgroup (Equiv.Perm (Fin 11200)) := genOf 11200 harWgens
 
-theorem hn11200 : (11200 : ℕ) < 2 ^ 32 := by norm_num
-
-theorem harU_length' : harU.length = 3 := rfl
-
 section Parts
-
-theorem harU_perm' : ∀ g ∈ harU, permOK 11200 g = true := fun g hg =>
-  Certificates.certificate26131.1 g (List.mem_append_left _ hg)
 
 theorem harWgens_perm : ∀ g ∈ harWgens, permOK 11200 g = true := fun g hg =>
   Certificates.certificate26131.1 g (List.mem_append_right _ hg)
@@ -90,8 +85,8 @@ theorem harZ1_comm {z : Equiv.Perm (Fin 11200)} (hz : Rep 11200 harZ1 z) :
 
 theorem mem_harT0_of_rep {w : List ℕ} (hw : ∀ l ∈ w, 1 ≤ l ∧ l ≤ 3)
     {x : Equiv.Perm (Fin 11200)} (hx : Rep 11200 (tU w) x) : x ∈ harT0 := by
-  obtain ⟨y, hy, hyrep⟩ := rep_wordTbl hn11200 harU_perm' w (by rwa [harU_length'])
-  rw [rep_unique hx hyrep]
+  obtain ⟨y, hy, hyrep⟩ := rep_wordTbl sy_hn KD.TwoHS.sy_perm_harU w (by rwa [KD.TwoHS.syU_len])
+  rw [TwoFi22.DS81.RouteP.Model.rep_unique hx hyrep]
   exact hy
 
 theorem harC_mem_harT0 {c : Equiv.Perm (Fin 11200)} (hc : Rep 11200 harC0 c) : c ∈ harT0 :=
@@ -114,8 +109,6 @@ end Parts
 
 section WGenerators
 
-theorem harWInvOK_true : harWInvOK = true := Certificates.certificate26134
-
 theorem harW0_eq : harW0 =
     Subgroup.closure ((harT0' : Set (Equiv.Perm (Fin 11200))) ∪ {y | y ∈ harT0 ∧ y ^ 2 = 1}) := by
   apply le_antisymm
@@ -128,7 +121,7 @@ theorem harW0_eq : harW0 =
     rw [harWgens, List.mem_append] at hg'
     rcases hg' with hgC | hgE
     · exact Subgroup.subset_closure (Or.inl (tp_mem_genOf hgC))
-    · have hinv := harWInvOK_true
+    · have hinv := Certificates.harWInvOK_true
       simp only [harWInvOK, Bool.and_eq_true, Bool.not_eq_true'] at hinv
       obtain ⟨⟨⟨hs1, -⟩, hs2⟩, -⟩ := hinv
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hgE
@@ -139,7 +132,7 @@ theorem harW0_eq : harW0 =
         have hmem : tp 11200 g ∈ harT0 := mem_harT0_of_rep (w := [1]) (by decide) hrep'
         have hsq : tp 11200 g ^ 2 = 1 := by
           rw [pow_two]
-          exact (tblEq_iff_eq (Rep.compT hrep' hrep') (Rep.idT hn11200)).1
+          exact (KS.Tbl.tblEq_iff_eq (Rep.compT hrep' hrep') (Rep.idT sy_hn)).1
             (by rw [← h] at hs1 ⊢; exact hs1)
         exact Subgroup.subset_closure (Or.inr ⟨hmem, hsq⟩)
       · have hrep' : Rep 11200 (tU [2, 3, 3]) (tp 11200 g) := by
@@ -148,7 +141,7 @@ theorem harW0_eq : harW0 =
         have hmem : tp 11200 g ∈ harT0 := mem_harT0_of_rep (w := [2, 3, 3]) (by decide) hrep'
         have hsq : tp 11200 g ^ 2 = 1 := by
           rw [pow_two]
-          exact (tblEq_iff_eq (Rep.compT hrep' hrep') (Rep.idT hn11200)).1
+          exact (KS.Tbl.tblEq_iff_eq (Rep.compT hrep' hrep') (Rep.idT sy_hn)).1
             (by rw [← h] at hs2 ⊢; exact hs2)
         exact Subgroup.subset_closure (Or.inr ⟨hmem, hsq⟩)
   · rw [Subgroup.closure_le]

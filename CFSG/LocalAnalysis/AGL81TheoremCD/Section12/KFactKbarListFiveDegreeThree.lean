@@ -26,7 +26,7 @@ theorem false_of_psl_three_prime {K S : Type} [Group K] [Finite K] [Group S] [Fi
   have hm : StatedClassicalModel K .PSL 3 p 1 :=
     ⟨⟨hp, le_rfl, by norm_num, by simp, by simp⟩,
       ZMod p, inferInstance, inferInstance, by simp, ⟨b⟩⟩
-  have : IsSimpleGroup K := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+  have : IsSimpleGroup K := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
   let ψ : S ≃* projectiveSL 3 (ZMod p) :=
     ((equiv_of_centerQuotient hq e).symm.trans a).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 (ZMod p))
@@ -41,7 +41,7 @@ theorem false_of_psu_three_prime {K S : Type} [Group K] [Finite K] [Group S] [Fi
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : CFSG.IsQuasisimple K)
     (e : K ⧸ center K ≃* S) (hK : StatedClassicalModel K .PSU 3 p 1)
     {E : Subgroup (MulAut S)} (hE : IsElemAbelian 3 E) (hc : Nat.card E = 27) : False := by
-  have : IsSimpleGroup K := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hK
+  have : IsSimpleGroup K := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hK
   obtain ⟨-, F, instF, instFin, hF, ⟨a⟩⟩ := hK
   let h : UnitaryFieldData p 1 F := ⟨hp, le_rfl, by simpa using hF⟩
   let ψ : S ≃* unitaryPSU h 3 :=

@@ -24,18 +24,6 @@ theorem natCard_statedSL_two {e : ℕ} (he : e ≠ 0) :
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, GaloisField.card 2 e he,
     pow_mul']
 
-theorem natCard_alternatingGroup_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem permAct_mem_permCore {n : ℕ} (σ : Equiv.Perm (Fin n)) {x : Fin n → ZMod 2}
-    (hx : x ∈ permCore n) : permAct σ x ∈ permCore n := by
-  have h : ∑ i, x i = 0 := hx
-  show ∑ i, permAct σ x i = 0
-  simp only [permAct]
-  rw [Equiv.sum_comp σ⁻¹ x]
-  exact h
-
 theorem centralizer_trivial {Γ L : Subgroup (GLV V)}
     (hend : EndIsField (restrictRange (normalClosure Γ L) (⊤ : Submodule (ZMod 2) V)
       (invariant_top _)) 1) :
@@ -45,7 +33,7 @@ theorem centralizer_trivial {Γ L : Subgroup (GLV V)}
 theorem ten_dvd_of_card_eq {Γ L : Subgroup (GLV V)} (hL : L ≤ Γ)
     (hH : Nat.card ↥(normalClosure Γ L) = 60) : 10 ∣ Nat.card ↥Γ := by
   have hdvd : Nat.card ↥(normalClosure Γ L) ∣ Nat.card ↥Γ :=
-    Subgroup.card_dvd_of_le (normalClosure_le hL)
+    Subgroup.card_dvd_of_le (CGT.Foote82.BridgeG.normalClosure_le hL)
   rw [hH] at hdvd
   exact Dvd.dvd.trans (by norm_num) hdvd
 

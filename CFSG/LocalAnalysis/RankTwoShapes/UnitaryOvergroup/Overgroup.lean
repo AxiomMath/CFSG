@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryOvergroup.NormalizerQuotient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryOvergroup.TwoCore
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,34 +65,6 @@ theorem pCore_normalizer_quotient_eq_bot [Finite G] {p : ℕ} [Fact p.Prime] (Q 
   rw [Subgroup.mem_bot]
   exact (QuotientGroup.eq_one_iff n).mpr hnR
 
-theorem lt_inf_normalizer_of_lt_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {Q S : Subgroup G}
-    (hS : IsPGroup p S) (hQS : Q < S) : Q < S ⊓ Subgroup.normalizer (Q : Set G) := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : Q.subgroupOf S < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hQS.not_ge ?_
-    exact Subgroup.subgroupOf_eq_top.mp h
-  have hnorm := Group.normalizerCondition_of_isNilpotent (G := S) _ hlt
-  obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.exists_of_lt hnorm
-  have hxN : (x : G) ∈ Subgroup.normalizer (Q : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro g
-    have hx' := Subgroup.mem_normalizer_iff.mp hx
-    constructor
-    · intro hg
-      have := (hx' ⟨g, hQS.le hg⟩).mp hg
-      exact this
-    · intro hg
-      have hgS : g ∈ S := by
-        have h1 : x * g * x⁻¹ ∈ S := hQS.le hg
-        have h2 : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) := by group
-        rw [h2]
-        exact S.mul_mem (S.mul_mem (S.inv_mem x.2) h1) x.2
-      exact (hx' ⟨g, hgS⟩).mpr hg
-  refine lt_of_le_of_ne (le_inf hQS.le Subgroup.le_normalizer) fun h => hxQ ?_
-  have : (x : G) ∈ S ⊓ Subgroup.normalizer (Q : Set G) := ⟨x.2, hxN⟩
-  rw [← h] at this
-  exact this
-
 @[expose] def infCentralizerEquivCenter (Q : Subgroup G) :
     (Q ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) ≃ Subgroup.center Q where
   toFun z := ⟨⟨z, z.2.1⟩, Subgroup.mem_center_iff.mpr fun g =>
@@ -116,7 +89,7 @@ theorem unitary_alperin_eq_sylow {G : Type} [Group G] [Finite G] (S : Sylow 2 G)
   by_contra hne
   have hlt : Q < S := lt_of_le_of_ne hQS hne
   have hQp : IsPGroup 2 Q := S.isPGroup.to_le hQS
-  have hQlt := lt_inf_normalizer_of_lt_of_isPGroup S.isPGroup hlt
+  have hQlt := GroupTheory.FT63ChII.lt_inf_normalizer_of_lt S.isPGroup hlt
   have hP₀p : IsPGroup 2 (((S : Subgroup G) ⊓ Subgroup.normalizer (Q : Set G)).subgroupOf
       (Subgroup.normalizer (Q : Set G))) :=
     (S.isPGroup.to_le inf_le_left).of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
@@ -206,7 +179,7 @@ theorem unitary_alperin_eq_sylow {G : Type} [Group G] [Finite G] (S : Sylow 2 G)
       (P' : Subgroup (centricQuotient Q)) := by
     rw [hP']
     refine lt_of_le_of_ne (Subgroup.map_mono hQP) fun h => ?_
-    obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.exists_of_lt hQlt
+    obtain ⟨x, hx, hxQ⟩ := exists_mem_notMem_of_lt hQlt
     have hxP : (⟨x, hx.2⟩ : Subgroup.normalizer (Q : Set G)) ∈
         (P : Subgroup (Subgroup.normalizer (Q : Set G))) := hx
     have hxmap : centricQuotientMk Q ⟨x, hx.2⟩ ∈

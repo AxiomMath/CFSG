@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGammaXGraphLinDefs
 import CFSG.LocalAnalysis.StandardType.GGQTwoReflKill
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
 
 public section
 
@@ -12,83 +14,17 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem ggQ2gc_sub_mem (D : GGQ2WDatum 3) (g : D.V ≃ₗ[ZMod 3] D.V) (hg : g ∈ D.weyl)
-    (v : D.V) : g v - v ∈ D.corootSpan := by
-  refine Subgroup.closure_induction
-    (p := fun g _ => ∀ v : D.V, g v - v ∈ D.corootSpan) ?_ ?_ ?_ ?_ hg v
-  · rintro g ⟨k, rfl⟩ v
-    rw [D.simpleRefl_apply]
-    have hmem : D.coroot k ∈ D.corootSpan := Submodule.subset_span ⟨k, rfl⟩
-    have heq : v - D.root k v • D.coroot k - v = -(D.root k v • D.coroot k) := by abel
-    rw [heq]
-    exact Submodule.neg_mem _ (Submodule.smul_mem _ _ hmem)
-  · intro v
-    simp
-  · intro a b ha hb iha ihb v
-    rw [mul_apply_eq_comp]
-    have heq : a (b v) - v = (a (b v) - b v) + (b v - v) := by abel
-    rw [heq]
-    exact Submodule.add_mem _ (iha (b v)) (ihb v)
-  · intro a ha iha v
-    have h := iha (a⁻¹ v)
-    have h1 : a (a⁻¹ v) = v := by simp
-    rw [h1] at h
-    have heq : a⁻¹ v - v = -(v - a⁻¹ v) := by abel
-    rw [heq]
-    exact Submodule.neg_mem _ h
-
-private theorem ggQ2gc_conj_coroot_mem (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
-    (hS : ∀ j : D.Λ, S * D.simpleRefl j * S⁻¹ ∈ D.weyl) (j : D.Λ) :
-    S (D.coroot j) ∈ D.corootSpan := by
-  let v0 : D.V := (2 : ZMod 3) • D.coroot j
-  have hv0 : D.root j v0 = 1 := by
-    show D.root j ((2 : ZMod 3) • D.coroot j) = 1
-    rw [map_smul, D.pairing, D.isCartan.1 j]
-    decide
-  have hr : D.simpleRefl j v0 = v0 - D.coroot j := by
-    rw [D.simpleRefl_apply, hv0, one_smul]
-  have hvr : v0 - D.simpleRefl j v0 = D.coroot j := by
-    rw [hr]; abel
-  have hmem : (S * D.simpleRefl j * S⁻¹) (S v0) - S v0 ∈ D.corootSpan :=
-    ggQ2gc_sub_mem D _ (hS j) (S v0)
-  have hkey : (S * D.simpleRefl j * S⁻¹) (S v0) = S (D.simpleRefl j v0) := by
-    simp [mul_apply_eq_comp]
-  have heq : S (D.coroot j) = S v0 - (S * D.simpleRefl j * S⁻¹) (S v0) := by
-    rw [hkey, ← map_sub, hvr]
-  rw [heq]
-  simpa only [neg_sub] using Submodule.neg_mem _ hmem
-
-private theorem ggQ2gc_map_le (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
-    (hS : ∀ j : D.Λ, S * D.simpleRefl j * S⁻¹ ∈ D.weyl) :
-    D.corootSpan.map (S : D.V →ₗ[ZMod 3] D.V) ≤ D.corootSpan := by
-  rw [Submodule.map_le_iff_le_comap, GGQ2WDatum.corootSpan, Submodule.span_le]
-  rintro _ ⟨j, rfl⟩
-  exact ggQ2gc_conj_coroot_mem D S hS j
-
-private theorem ggQ2gc_map_eq (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
-    (hS : S ∈ Subgroup.normalizer (D.weyl : Set (D.V ≃ₗ[ZMod 3] D.V))) :
-    D.corootSpan.map (S : D.V →ₗ[ZMod 3] D.V) = D.corootSpan := by
-  have hconj : ∀ j : D.Λ, S * D.simpleRefl j * S⁻¹ ∈ D.weyl := fun j =>
-    (Subgroup.mem_normalizer_iff.mp hS _).mp (D.simpleRefl_mem_weyl j)
-  have hconj' : ∀ j : D.Λ, S⁻¹ * D.simpleRefl j * S ∈ D.weyl := fun j =>
-    (Subgroup.mem_normalizer_iff''.mp hS _).mp (D.simpleRefl_mem_weyl j)
-  refine le_antisymm (ggQ2gc_map_le D S hconj) ?_
-  intro u hu
-  have hmem : S⁻¹ u ∈ D.corootSpan :=
-    ggQ2gc_map_le D S⁻¹ (by simpa using hconj') ⟨u, hu, rfl⟩
-  exact ⟨S⁻¹ u, hmem, by simp⟩
-
 private noncomputable def ggQ2gc_res (D : GGQ2WDatum 3) :
     D.weyl →* (D.corootSpan ≃ₗ[ZMod 3] D.corootSpan) where
   toFun g := LinearEquiv.ofSubmodules (g.1 : D.V ≃ₗ[ZMod 3] D.V) D.corootSpan D.corootSpan
-    (ggQ2gc_map_eq D g.1 (Subgroup.le_normalizer g.2))
+    (ggQ2wdt_map_eq D g.1 (Subgroup.le_normalizer g.2))
   map_one' := by ext; rfl
   map_mul' g h := by ext; rfl
 
 private theorem ggQ2gc_res_apply (D : GGQ2WDatum 3) (g : D.weyl) (v : D.V)
     (hv : v ∈ D.corootSpan) : ((ggQ2gc_res D g) ⟨v, hv⟩ : D.V) = g.1 v :=
   LinearEquiv.ofSubmodules_apply (g.1 : D.V ≃ₗ[ZMod 3] D.V)
-    (ggQ2gc_map_eq D g.1 (Subgroup.le_normalizer g.2)) ⟨v, hv⟩
+    (ggQ2wdt_map_eq D g.1 (Subgroup.le_normalizer g.2)) ⟨v, hv⟩
 
 private def ggQ2gc_h' (D : GGQ2WDatum 3) {n : ℕ} (e : Fin n ≃ D.Λ) : Fin n → D.corootSpan :=
   fun i => ⟨D.coroot (e i), Submodule.subset_span ⟨e i, rfl⟩⟩
@@ -162,17 +98,17 @@ private theorem ggQ2gc_range_res (D : GGQ2WDatum 3) {n : ℕ} (e : Fin n ≃ D.�
 private noncomputable def ggQ2gc_T' (D : GGQ2WDatum 3) (T : D.V ≃ₗ[ZMod 3] D.V)
     (hT : T ∈ Subgroup.normalizer (D.weyl : Set (D.V ≃ₗ[ZMod 3] D.V))) :
     D.corootSpan ≃ₗ[ZMod 3] D.corootSpan :=
-  LinearEquiv.ofSubmodules T D.corootSpan D.corootSpan (ggQ2gc_map_eq D T hT)
+  LinearEquiv.ofSubmodules T D.corootSpan D.corootSpan (ggQ2wdt_map_eq D T hT)
 
 private theorem ggQ2gc_T'_apply (D : GGQ2WDatum 3) (T : D.V ≃ₗ[ZMod 3] D.V)
     (hT : T ∈ Subgroup.normalizer (D.weyl : Set (D.V ≃ₗ[ZMod 3] D.V))) (x : D.corootSpan) :
     ((ggQ2gc_T' D T hT x : D.corootSpan) : D.V) = T x :=
-  LinearEquiv.ofSubmodules_apply T (ggQ2gc_map_eq D T hT) x
+  LinearEquiv.ofSubmodules_apply T (ggQ2wdt_map_eq D T hT) x
 
 private theorem ggQ2gc_T'_inv_apply (D : GGQ2WDatum 3) (T : D.V ≃ₗ[ZMod 3] D.V)
     (hT : T ∈ Subgroup.normalizer (D.weyl : Set (D.V ≃ₗ[ZMod 3] D.V))) (x : D.corootSpan) :
     (((ggQ2gc_T' D T hT)⁻¹ x : D.corootSpan) : D.V) = T⁻¹ x :=
-  LinearEquiv.ofSubmodules_symm_apply (e := T) (ggQ2gc_map_eq D T hT) x
+  LinearEquiv.ofSubmodules_symm_apply (e := T) (ggQ2wdt_map_eq D T hT) x
 
 private theorem ggQ2gc_T'_conj (D : GGQ2WDatum 3) (T : D.V ≃ₗ[ZMod 3] D.V)
     (hT : T ∈ Subgroup.normalizer (D.weyl : Set (D.V ≃ₗ[ZMod 3] D.V))) (g : D.weyl) :
@@ -208,23 +144,6 @@ private theorem ggQ2gc_lift (D : GGQ2WDatum 3) {n : ℕ} (e : Fin n ≃ D.Λ) {x
   · intro u
     rw [← hg]
     exact (ggQ2gc_res_apply D g (u : D.V) u.2).symm
-
-private theorem ggQ2gc_models_of_reindex {n : ℕ} {Λ : Type} {C₀ : Matrix (Fin n) (Fin n) ℤ}
-    (e : Fin n ≃ Λ) {C : Matrix Λ Λ ℤ}
-    (h : C = Matrix.reindex e e C₀ ∨ C = (Matrix.reindex e e C₀).transpose) :
-    (∀ i j, C (e i) (e j) = C₀ i j) ∨ (∀ i j, C (e i) (e j) = C₀ j i) := by
-  rcases h with h | h
-  · left
-    intro i j
-    simp only [h, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-  · right
-    intro i j
-    simp only [h, Matrix.transpose_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-      Equiv.symm_apply_apply]
-
-private theorem ggQ2gc_F4_rev (i j : Fin 4) :
-    CartanMatrix.F₄ (Fin.rev j) (Fin.rev i) = CartanMatrix.F₄ i j := by
-  fin_cases i <;> fin_cases j <;> decide
 
 theorem ggQ2GraphLinCore_of_abs (D : GGQ2WDatum 3) {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
     (e : Fin n ≃ D.Λ) (hC : ∀ i j, D.cartan (e i) (e j) = C i j) (hcore : GGQ2GraphAbsCore n C) :
@@ -541,8 +460,10 @@ theorem ggQ2GraphLinCore_of_abs (D : GGQ2WDatum 3) {n : ℕ} (C : Matrix (Fin n)
       rw [map_smul, map_smul]
       exact Submodule.mem_sup_right (Submodule.smul_mem _ _ hTgd)
 
-theorem ggQ2GraphCoreAll_of_abs (hD : ∀ n, 5 ≤ n → GGQ2GraphAbsCore n (CartanMatrix.D n))
-    (hD4 : GGQ2GraphAbsCore 4 (CartanMatrix.D 4)) (hF4 : GGQ2GraphAbsCore 4 CartanMatrix.F₄) :
+theorem ggQ2GraphCoreAll_of_abs
+    (hD : ∀ n, 5 ≤ n → GGQ2GraphAbsCore n ((CartanMatrix.D n).submatrix Fin.rev Fin.rev))
+    (hD4 : GGQ2GraphAbsCore 4 ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev))
+    (hF4 : GGQ2GraphAbsCore 4 CartanMatrix.F₄) :
     GGQ2GraphCoreAll := by
   intro D lab hlab htag hW
   rcases htag with htag | htag
@@ -560,25 +481,28 @@ theorem ggQ2GraphCoreAll_of_abs (hD : ∀ n, 5 ≤ n → GGQ2GraphAbsCore n (Car
       · rw [htag] at h; exact absurd h (by decide)
     simp only [GGQ2LabelWeyl, htag] at hW
     obtain ⟨e, hcox⟩ := hW
-    have hcart : ∀ i j, D.cartan (e i) (e j) = CartanMatrix.D lab.rank i j := by
+    have hcart : ∀ i j,
+        D.cartan (e i) (e j) = (CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev i j := by
       have hC := D.isCartan
       rw [hcox] at hC
-      rcases ggQ2gc_models_of_reindex (C₀ := CartanMatrix.D lab.rank) e
+      rcases models_of_reindex (C₀ := (CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) e
         (hC.eq_or_eq_transpose ((ggIntCartan_D lab.rank).reindex e)
           ((ggAtMostOneMultipleEdge_D lab.rank).reindex e)) with h | h
       · exact h
       · intro i j
-        exact (h i j).trans (congrFun (congrFun (CartanMatrix.D_transpose lab.rank) i) j)
+        exact (h i j).trans (((CartanMatrix.D_isSymm lab.rank).submatrix Fin.rev).apply i j)
     by_cases h4 : lab.rank = 4
-    · exact ggQ2GraphLinCore_of_abs D (CartanMatrix.D lab.rank) e hcart (h4.symm ▸ hD4)
+    · exact ggQ2GraphLinCore_of_abs D ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) e hcart
+        (h4.symm ▸ hD4)
     · have h5 : 5 ≤ lab.rank := by omega
-      exact ggQ2GraphLinCore_of_abs D (CartanMatrix.D lab.rank) e hcart (hD lab.rank h5)
+      exact ggQ2GraphLinCore_of_abs D ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) e hcart
+        (hD lab.rank h5)
   ·
     simp only [GGQ2LabelWeyl, htag] at hW
     obtain ⟨e, hcox⟩ := hW
     have hC := D.isCartan
     rw [hcox] at hC
-    rcases ggQ2gc_models_of_reindex (C₀ := CartanMatrix.F₄) e
+    rcases models_of_reindex (C₀ := CartanMatrix.F₄) e
       (hC.eq_or_eq_transpose (ggIntCartan_F₄.reindex e)
         (ggAtMostOneMultipleEdge_F₄.reindex e)) with h | h
     · exact ggQ2GraphLinCore_of_abs D CartanMatrix.F₄ e h hF4
@@ -586,7 +510,7 @@ theorem ggQ2GraphCoreAll_of_abs (hD : ∀ n, 5 ≤ n → GGQ2GraphAbsCore n (Car
       intro i j
       have h1 := h (Fin.rev i) (Fin.rev j)
       simp only [Equiv.trans_apply, Fin.revPerm_apply]
-      rw [h1, ggQ2gc_F4_rev]
+      rw [h1, ggResI_F₄_rev]
 
 end CFSG.StandardType
 

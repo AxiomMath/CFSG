@@ -54,11 +54,9 @@ public import Certificates.Certificate1952
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13604
 public import Certificates.Certificate13657
 public import Certificates.Certificate13659
@@ -81,7 +79,8 @@ theorem lup10d_label_L
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J)
     (hp : p = 3) (hxL : x ∉ L) {y : G} {H : Subgroup G} (M : GGQTwoAmbModel p Bs x y L H)
-    (e : Fin 5 ≃ M.ι) (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j)
+    (e : Fin 5 ≃ M.ι)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
     (he0 : M.a = e 0) (hbas : M.toLin.Basis) :
     GGInnerDiagOnLabel (fun _ lab => lab.tag = .D ∧ lab.rank = 4 ∧ lab.n = 1) p Bs L := by
   subst hp

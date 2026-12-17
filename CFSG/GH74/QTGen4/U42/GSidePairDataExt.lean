@@ -102,7 +102,7 @@ theorem pairData_extension (S : A5.Setting G T L V) (hH : H ∈ S.Hz) (D : Data1
   have hZcard : Nat.card Z = 64 := card_I_inf_LT S hH D
   have hZB : Z ≤ B := le_inf (inf_le_left.trans D.I_le) inf_le_right
   have hZN : B ≤ Subgroup.normalizer (Z : Set G) :=
-    F7.le_normalizer_inf (inf_le_left.trans D.I_normal) (inf_le_right.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans D.I_normal) (inf_le_right.trans Subgroup.le_normalizer)
   have hZtwo : IsPGroup 2 Z := IsPGroup.of_card (n := 6) (hZcard.trans (by norm_num))
   have hZT : Z ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hZB hZN hZtwo).trans

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2q
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2e
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2o
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

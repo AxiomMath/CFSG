@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmChars
 import CFSG.GroupTheory.WeirSylow.OrthogonalTori
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentTypeSum
 import CFSG.ClassicalGroups.Orthogonal.PolarPairPlane
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,17 +23,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V} {A : Subgroup (V ≃ₗ[K] V)}
-
-private theorem p9Coord_forall_eq_zero_or_one {K : Type} [Field K] [CharP K 2]
-    (hK : Nat.card K = 2) : ∀ a : K, a = 0 ∨ a = 1 := by
-  obtain ⟨y, hy_ne, hy_unique⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  have hy1 : y = 1 := (hy_unique 1 one_ne_zero).symm
-  intro a
-  by_cases ha : a = 0
-  · exact Or.inl ha
-  · right
-    have hay : a = y := hy_unique a ha
-    rw [hay, hy1]
 
 private theorem p9Coord_eq_zpow_of_commute_zL {K : Type} [Field K] [CharP K 2]
     (hK01 : ∀ a : K, a = 0 ∨ a = 1) (T : (K × K) →ₗ[K] (K × K))
@@ -170,7 +163,7 @@ theorem exists_torC_of_commute (hK : Nat.card K = 2) (C : OmCoord K Q A) {g : V 
     ∃ (f₀ : Fin C.s → ZMod 3) (m : C.W0 →ₗ[K] C.W0),
       ∀ d x, g (C.Φ (d, x)) = C.Φ (torC f₀ d, m x) := by
   classical
-  have hK01 : ∀ a : K, a = 0 ∨ a = 1 := p9Coord_forall_eq_zero_or_one hK
+  have hK01 : ∀ a : K, a = 0 ∨ a = 1 := c8_zero_or_one hK
   have hpres := p9Coord_preserves_plane C hg
   choose f₀ hf₀ using p9Coord_planeMap_zpow hK01 C hg hpres
   obtain ⟨m, hm⟩ := p9Coord_fixedSpace_map C hg
@@ -222,7 +215,7 @@ private theorem p9Coord_binForm_nondegenerate :
     rw [QuadraticMap.polar, binForm_apply, binForm_apply, binForm_apply]
     simp only [Prod.fst_add, Prod.snd_add]
     ring
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have h1 : 2 * v.1 + v.2 = 0 := by
     have := hv (1, 0)
     rw [hpolar] at this
@@ -237,7 +230,7 @@ private theorem p9Coord_binForm_nondegenerate :
 
 private theorem p9Coord_binForm_not_plus (hK : Nat.card K = 2) :
     ¬ IsPlusType (binForm (1 : K) 1) := by
-  have hK01 : ∀ a : K, a = 0 ∨ a = 1 := p9Coord_forall_eq_zero_or_one hK
+  have hK01 : ∀ a : K, a = 0 ∨ a = 1 := c8_zero_or_one hK
   have hirr : ∀ s : K, s ^ 2 + (1 : K) * s + 1 ≠ 0 := by
     intro s
     rcases hK01 s with rfl | rfl
@@ -301,7 +294,7 @@ private theorem p9Coord_plane_perp (i j : Fin C.s) (hij : i ≠ j)
     polar (p9Coord_Qp (K := K) C.s) x y = 0 := by
   obtain ⟨cx, rfl⟩ := LinearMap.mem_range.1 hx
   obtain ⟨cy, rfl⟩ := LinearMap.mem_range.1 hy
-  rw [p9Coord_Qp, CFSG.GroupTheory.WeirSylow.polar_pi]
+  rw [p9Coord_Qp, qtwoDB44_s2_polar_pi]
   refine Finset.sum_eq_zero fun k _ => ?_
   simp only [LinearMap.single_apply]
   by_cases hki : k = i

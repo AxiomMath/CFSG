@@ -6,6 +6,8 @@ public import Certificates.Kernel.Sporadic.L2.Vtx
 public import CFSG.Sporadic.SuzRecog.LevelTwoCheck
 public import CFSG.Sporadic.SuzRecog.ModelGroupsKit
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,8 +18,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.SuzRecog.LevelTw
 open CFSG.Sporadic.SuzRecog.LevelTwoCover CFSG.Sporadic.SuzRecog.LevelTwoCoverData
 open CFSG.Sporadic.SuzRecog CFSG.Sporadic.SuzRecog.ElimCert CFSG.Sporadic.SuzOddCore
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.L2K CertificateChecks.KernelSpor.L2CK
-open CertificateChecks.KernelSpor.L2G (sB band bif_true nbeq nblt nble nblt_f nble_f allN_get
-  nbr_get nbr_size nbr_high)
+open CertificateChecks.KernelSpor.L2G (nbr_get nbr_size nbr_high)
 open CertificateChecks.KernelSpor.SuzTwCF (P p_comp eqA_P pidn_P)
 
 attribute [local irreducible] volt shift nbr vtab
@@ -74,16 +75,6 @@ theorem liftE_val {s : Nat} (hs : s < 2) (u : Fin 8991) : (liftE s hs u).1 = lif
 theorem rep_liftE {s : Nat} (hs : s < 2) : Rep 8991 (liftArr s) (liftE s hs) := fun u => by
   rw [liftArr_eq hs u.2, liftE_val]
 
-theorem isInvA_of_rep {n : Nat} {t r : Array Nat} {g : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hr : Rep n r g⁻¹) : isInvA n t r = true := by
-  unfold isInvA
-  rw [allLt_iff]
-  intro i hi
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-  refine ⟨ht.lt hi, ?_⟩
-  rw [ht.apply hi, hr.apply (g ⟨i, hi⟩).2]
-  simp
-
 @[expose] def LiftH : Prop := ∀ x < 2835, liftK x = true
 
 theorem lift_at (H : LiftH) {s : Nat} (hs : s < 2) {x : Nat} (hx : x < 2835) {k : Nat}
@@ -91,24 +82,24 @@ theorem lift_at (H : LiftH) {s : Nat} (hs : s < 2) {x : Nat} (hx : x < 2835) {k 
       (shK s x + voltK (VK s x) j) % 3 = (voltK x k + shK s (nbK x k)) % 3 := by
   have h := H x hx
   unfold liftK at h
-  rw [band] at h
+  rw [CFSG.KS.bAnd_iff] at h
   have h' : liftG VK shK s x = true := by
     interval_cases s
     · exact h.1
     · exact h.2
   unfold liftG at h'
-  rw [show Nat.blt x 2835 = true from nblt.2 hx] at h'
+  rw [show Nat.blt x 2835 = true from CFSG.blt_eq_true.2 hx] at h'
   change (strictB (VK s x) fun x' => strictB (L2NB.F x) fun B => strictB (L2CV.F x) fun V =>
     strictB (L2NB.F x') fun B' => strictB (L2CV.F x') fun V' => strictB (shK s x) fun h =>
     allN 36 fun k => strictB (pg 12 (mask 12) B k) fun y => strictB (VK s y) fun y' =>
       strictB (Nat.mod (Nat.add (pg 2 (mask 2) V k) (shK s y)) 3) fun t =>
       anyN 36 fun j => bAnd(Nat.beq (pg 12 (mask 12) B' j) y',
         Nat.beq (Nat.mod (Nat.add h (pg 2 (mask 2) V' j)) 3) t)) = true at h'
-  rw [sB, sB, sB, sB, sB, sB] at h'
-  have h2 := allN_get h' hk
-  rw [sB, sB, sB, anyN_iff] at h2
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h'
+  have h2 := CertificateChecks.KernelSpor.Q3AG.allN_get h' hk
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, anyN_iff] at h2
   obtain ⟨j, hj, e⟩ := h2
-  rw [band, nbeq, nbeq] at e
+  rw [CFSG.KS.bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true] at e
   exact ⟨j, hj, e.1, e.2⟩
 
 theorem coverLiftOK_true (HB : BaseH) (H : LiftH) : coverLiftOK = true := by
@@ -116,7 +107,7 @@ theorem coverLiftOK_true (HB : BaseH) (H : LiftH) : coverLiftOK = true := by
   rw [allLt_iff]
   intro s hs
   rw [Bool.and_eq_true]
-  refine ⟨isInvA_of_rep (rep_liftE hs) (CFSG.Sporadic.SuzRecog.ModelGroups.rep_invCand
+  refine ⟨CFSG.KS.Raw.isInvA_of_rep (rep_liftE hs) (Raw.rep_invCand
     (rep_liftE hs)), ?_⟩
   unfold presAdj
   rw [allLt_iff]
@@ -199,17 +190,15 @@ theorem word1782 (h : L2CK.wordK = true) :
     eqA 1782 (powA 1782 (compA 1782 gens[0]! (compA 1782 gens[0]! gens[1]!)) 8) (idA 1782) =
       true := by
   unfold L2CK.wordK at h
-  rw [sB] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   rw [eqA_P (p_powA (p_comp (L2G.pG (by norm_num)) (p_comp (L2G.pG (by norm_num))
     (L2G.pG (by norm_num)))) 8) pidn_P]
   exact h
 
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem letK_eq {s v c : Nat} (hv : v < 4096) :
     letK VK shK s (v + 4096 * c) = VK s v + 4096 * (c + shK s v) := by
   unfold letK
-  rw [sN, sN]
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   have e1 : Nat.land (v + 4096 * c) 4095 = v := by
     change (v + 4096 * c) &&& (2 ^ 12 - 1) = v
     rw [Nat.and_two_pow_sub_one_eq_mod]
@@ -293,7 +282,7 @@ theorem wE_pow (H : WalkH) : wE ^ 8 = deck := by
   change strictB (wst x 8) (fun t => bAnd(Nat.beq (Nat.land t 4095) x,
     Nat.beq (Nat.mod (Nat.shiftRight t 12) 3) 1)) = true at h
   obtain ⟨v, c, hv, e⟩ := wst_form hx 8
-  rw [sB, e, band, nbeq, nbeq] at h
+  rw [CFSG.KS.PF.strictB_eqP, e, CFSG.KS.bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have e1 : Nat.land (v + 4096 * c) 4095 = v := by
     change (v + 4096 * c) &&& (2 ^ 12 - 1) = v

@@ -89,7 +89,7 @@ theorem false_of_mem_fixWstar (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k :
     intro hle
     rw [sup_eq_right.mpr hle, X.h4] at hdim
     omega
-  obtain ⟨p, hp, hpV⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨p, hp, hpV⟩ := not_le_iff_exists_mem_notMem.mp hnot
   apply hpV
   rw [← hint]
   refine ⟨Submodule.mem_sup_left hp, ?_⟩

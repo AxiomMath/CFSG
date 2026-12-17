@@ -32,7 +32,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -40,9 +39,7 @@ public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -114,17 +111,12 @@ section Pairs
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_pair_eq_inf (a b : G) :
-    Subgroup.centralizer ({a, b} : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer {b} :=
-  (centralizer_singleton_inf_singleton a b).symm
-
 theorem map_conj_centralizer_pair (g a b : G) :
     (Subgroup.centralizer ({a, b} : Set G)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({g * a * g⁻¹, g * b * g⁻¹} : Set G) := by
-  rw [centralizer_pair_eq_inf, centralizer_pair_eq_inf,
-    Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, SmallQ3.map_conj_centralizer,
-    SmallQ3.map_conj_centralizer]
+  rw [centralizer_pair, centralizer_pair,
+    Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_cen,
+    map_conj_cen]
 
 theorem gLAPPrimeCoreOf_eq_bot_of_map_conj [Finite G] {S : Subgroup G} (g : G)
     (h : GLAPPrimeCoreOf 3 (S.map (MulAut.conj g).toMonoidHom) = ⊥) : GLAPPrimeCoreOf 3 S = ⊥ := by
@@ -150,7 +142,7 @@ theorem centralizer_pair_le_comb (h2 : (2 : K) = 0) {v w x : Fin 4 → ZMod 3} (
         Set (adjointGroup .E6 K)) ≤
       Subgroup.centralizer {torusE6Two h2 (.ofAdd x)} := by
   intro y hy
-  rw [centralizer_pair_eq_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
+  rw [centralizer_pair, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff] at hy
   rw [Subgroup.mem_centralizer_singleton_iff, hx, torusE6Two_comb]
   have h1 : Commute y (torusE6Two h2 (.ofAdd v)) := hy.1
@@ -164,9 +156,9 @@ theorem centralizer_pair_eq_of_span (h2 : (2 : K) = 0) {v w p q : Fin 4 → ZMod
         Set (adjointGroup .E6 K)) =
       Subgroup.centralizer {torusE6Two h2 (.ofAdd p), torusE6Two h2 (.ofAdd q)} := by
   refine le_antisymm ?_ ?_
-  · rw [centralizer_pair_eq_inf (torusE6Two h2 (.ofAdd p))]
+  · rw [centralizer_pair (torusE6Two h2 (.ofAdd p))]
     exact le_inf (centralizer_pair_le_comb h2 a₁ a₂ hp) (centralizer_pair_le_comb h2 b₁ b₂ hq)
-  · rw [centralizer_pair_eq_inf (torusE6Two h2 (.ofAdd v))]
+  · rw [centralizer_pair (torusE6Two h2 (.ofAdd v))]
     exact le_inf (centralizer_pair_le_comb h2 c₁ c₂ hv) (centralizer_pair_le_comb h2 d₁ d₂ hw)
 
 end Torus
@@ -261,7 +253,7 @@ theorem gLAPPrimeCoreOf_centralizer_u0_phi0 (hK : Nat.card K = 2) {Z : SL(6, K)}
   have hmemD : ∀ g : adjointGroup .E6 K, g ∈ D ↔
       g * uE6Two 0 = uE6Two 0 * g ∧ g * phi0 K Z = phi0 K Z * g := by
     intro g
-    rw [hD, centralizer_pair_eq_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
+    rw [hD, centralizer_pair, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff]
     simp only [commute_iff_eq]
   have hNL : N ≤ (phi0 K).range := by
@@ -365,10 +357,10 @@ theorem gLAPPrimeCoreOf_centralizer_torus_of_four (h2 : (2 : K) = 0) {v w₁ w�
       rw [← torusE6Two_comb] at hab
       exact Multiplicative.ofAdd.injective (torusE6Two_injective h2 (hab.trans (map_one _).symm))))
     ?_ ?_ ?_ ?_
-  · rw [← centralizer_pair_eq_inf]; exact h1
-  · rw [← centralizer_pair_eq_inf]; exact h2'
-  · rw [← centralizer_pair_eq_inf, ← map_mul, ← ofAdd_add]; exact h3
-  · rw [← centralizer_pair_eq_inf, ← map_pow, ← map_mul, ← ofAdd_nsmul, ← ofAdd_add]; exact h4
+  · rw [← centralizer_pair]; exact h1
+  · rw [← centralizer_pair]; exact h2'
+  · rw [← centralizer_pair, ← map_mul, ← ofAdd_add]; exact h3
+  · rw [← centralizer_pair, ← map_pow, ← map_mul, ← ofAdd_nsmul, ← ofAdd_add]; exact h4
 
 section Instances
 
@@ -466,7 +458,7 @@ theorem gLAPPrimeCoreOf_centralizer_one_SL6 :
   have : N.Normal := ⟨fun n hn g => gLAPPrimeCoreOf_conj_mem' g (Subgroup.mem_top g) n hn⟩
   have hQ : CFSG.IsQuasisimple SL(6, K) :=
     CFSG.LieType.Universal.SpecialLinear.isQuasisimple 5 K (by norm_num)
-  rcases SmallQ3.le_center_or_eq_top_of_isQuasisimple hQ N with h | h
+  rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ N with h | h
   · refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨r, hr6, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 (h hx)
     have hr1 : r = 1 := by
@@ -503,7 +495,7 @@ theorem gLAPPrimeCoreOf_centralizer_u0 :
     GLAPPrimeCoreOf 3 (Subgroup.centralizer ({uE6Two 0} : Set (adjointGroup .E6 K))) = ⊥ := by
   have e : Subgroup.centralizer ({uE6Two 0} : Set (adjointGroup .E6 K)) =
       Subgroup.centralizer ({uE6Two 0, phi0 K 1} : Set (adjointGroup .E6 K)) := by
-    rw [map_one, centralizer_pair_eq_inf]
+    rw [map_one, centralizer_pair]
     ext x
     simp [Subgroup.mem_centralizer_singleton_iff]
   rw [e]

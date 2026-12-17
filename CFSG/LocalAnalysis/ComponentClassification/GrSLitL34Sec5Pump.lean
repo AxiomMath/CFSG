@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem le_layerIn_of_commute (hS : SchreierFor Blueprint.Catalog)
     (hJp : IsPComponent 2 (J.subgroupOf (centralizer ({b} : Set G))))
     (hJt : J ≤ centralizer ({t} : Set G)) : J ≤ layerIn (centralizer ({t} : Set G)) := by
   have hgs := gsFixedLayer_eq_of_le hJb hJp hJt
-  have hJbb : conjugate J b = J := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hJb
+  have hJbb : conjugate J b = J := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJb
   have hKe : ∀ k ∈ J ⊔ conjugate J b, k⁻¹ * t⁻¹ * k * t ∈
       (pPrimeCore 2 (centralizer ({b} : Set G))).map (centralizer ({b} : Set G)).subtype := by
     rw [hJbb, sup_idem]
@@ -87,7 +88,7 @@ theorem sup_oddIn_pumpUp {J : Subgroup G} {t : G} (hJt : J ≤ centralizer ({t} 
   have hoO : o ∈ oddIn P := inf_oddIn_le_oddIn hPC (mem_inf.mpr ⟨ho, hoP⟩)
   show o * j ∈ J ⊔ oddIn P
   rw [show o * j = j * (j⁻¹ * o * j) by group]
-  refine mul_mem (mem_sup_left hj) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right ?_)
   have hjN : j⁻¹ ∈ normalizer (oddIn P : Set G) :=
     normalizer_le_normalizer_oddIn P (le_normalizer (inv_mem (hJP hj)))
   simpa using (mem_normalizer_iff.mp hjN o).mp hoO
@@ -181,7 +182,7 @@ theorem gsCorr_pumpUp (hS : SchreierFor Blueprint.Catalog)
   obtain ⟨-, -, h3⟩ := UGSChain.orbit_fixed_component_comparison hb hbt
     (pumpUp_le_centralizer J t) hPp hTK hTpc
   refine ⟨hb, ht, hbt, hJb, hJp, pumpUp_le_centralizer J t, hPp,
-    mem_normalizer_of_commute fun l hl => (mem_centralizer_singleton_iff.mp (hJt hl)).symm,
+    sec35_mem_normalizer_of_comm fun l hl => (mem_centralizer_singleton_iff.mp (hJt hl)).symm,
     fun j hj => ?_, ?_⟩
   · rw [show j⁻¹ * t⁻¹ * j * t = j⁻¹ * t⁻¹ * (j * t) by group,
       mem_centralizer_singleton_iff.mp (hJt hj), show j⁻¹ * t⁻¹ * (t * j) = 1 by group]

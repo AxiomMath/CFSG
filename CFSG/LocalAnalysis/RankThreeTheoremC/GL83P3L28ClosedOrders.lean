@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28ClosedSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -50,7 +54,7 @@ theorem card_sup : Nat.card (P ⊓ K₁ ⊔ P ⊓ K₂ : Subgroup Y) =
     Nat.card (P ⊓ K₁ : Subgroup Y) * Nat.card (P ⊓ K₂ : Subgroup Y) := by
   have hcomm : ∀ a ∈ P ⊓ K₁, ∀ b ∈ P ⊓ K₂, a * b = b * a := fun a ha b hb =>
     (mem_centralizer_iff.mp (htw.le_cent ha.2) b hb.2).symm
-  have h := e9_card_sup_mul_card_inf (GL83P3L28Aux.le_normalizer_of_comm hcomm)
+  have h := nfCard_sup_mul_card_inf (q_normalizes_of_comm hcomm)
   have hinf : P ⊓ K₁ ⊓ (P ⊓ K₂) = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -99,7 +103,7 @@ theorem le_sup_of_cent (h1 : ∀ p ∈ P, p ∈ K₁ ⊔ centralizer (K₁ : Set
   have hdec : ∀ {A : Subgroup Y}, (∀ p ∈ P, p ∈ A ⊔ centralizer (A : Set Y)) → ∀ p ∈ P,
       ∃ a ∈ A, ∃ c ∈ centralizer (A : Set Y), a * c = p := by
     intro A h p hp
-    exact mem_sup_prod (GL83P3L28Aux.le_normalizer_of_comm fun a ha c hc' =>
+    exact mem_sup_prod (q_normalizes_of_comm fun a ha c hc' =>
       (mem_centralizer_iff.mp hc' a ha)) (h p hp)
   intro p hp
   obtain ⟨a, ha, c, hc, hac⟩ := hdec h1 p hp
@@ -151,7 +155,7 @@ theorem factorization_eq (h : Nat.card (P ⊓ K₁ : Subgroup Y) = 3) :
   exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) h3).symm
 
 theorem card_sup_comp : Nat.card (K₁ ⊔ K₂ : Subgroup Y) = Nat.card K₁ * Nat.card K₂ := by
-  have h := e9_card_sup_mul_card_inf (GL83P3L28Aux.le_normalizer_of_comm fun a ha b hb =>
+  have h := nfCard_sup_mul_card_inf (q_normalizes_of_comm fun a ha b hb =>
     (mem_centralizer_iff.mp (htw.le_cent ha) b hb).symm)
   rw [htw.inf_bot, Subgroup.card_bot, mul_one] at h
   exact h
@@ -166,7 +170,7 @@ theorem eq_Q_of_abelian (hd : ClosedData P x k) {Q B : Subgroup Y} (hQP : Q ≤ 
   have hBQ : ¬ B ≤ Q := fun h => hne (Subgroup.eq_of_le_of_card_ge h (by rw [hQc, hBc]))
   have hlt : Q < B ⊔ Q := lt_of_le_of_ne le_sup_right (fun h => hBQ (h ▸ le_sup_left))
   have hsup : B ⊔ Q = P := hQmax _ hlt (sup_le hBP hQP)
-  have hcard := e9_card_sup_mul_card_inf (A := B) (N := Q) (fun b hb => hPQ (hBP hb))
+  have hcard := nfCard_sup_mul_card_inf (A := B) (B := Q) (fun b hb => hPQ (hBP hb))
   rw [hsup, hd.shape.1, hBc, hQc] at hcard
   have h27 : Nat.card (B ⊓ Q : Subgroup Y) = 3 ^ 3 := by
     have : 3 ^ 5 * Nat.card (B ⊓ Q : Subgroup Y) = 3 ^ 5 * 3 ^ 3 := by rw [hcard]; norm_num
@@ -225,14 +229,14 @@ theorem exists_QData (hd : ClosedData P x k) (hC : KFactOutThreeCoprime) {t : Y}
     have hne2 : Nat.card K₂ ≠ 0 := Nat.card_pos.ne'
     have h5 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three
       (Nat.mul_ne_zero hne1 hne2)).mp hdvd
-    rw [Nat.factorization_mul hne1 hne2, Finsupp.add_apply, hf1, hf2] at h5
+    rw [Nat.factorization_mul hne1 hne2, add_apply, hf1, hf2] at h5
     omega
   have hn2' : n = 2 := by omega
   subst hn2'
   have hS1 : Nat.card (P ⊓ K₁ : Subgroup Y) = 3 ^ 2 := hn
   have hS2 : Nat.card (P ⊓ K₂ : Subgroup Y) = 3 ^ 2 := hn2
   have hnrm : P ⊓ K₁ ≤ normalizer ((P ⊓ K₂ : Subgroup Y) : Set Y) :=
-    GL83P3L28Aux.le_normalizer_of_comm fun a ha b hb =>
+    q_normalizes_of_comm fun a ha b hb =>
       (mem_centralizer_iff.mp (htw.le_cent ha.2) b hb.2).symm
   have hBab : ∀ u ∈ P ⊓ K₁ ⊔ P ⊓ K₂, ∀ v ∈ P ⊓ K₁ ⊔ P ⊓ K₂, u * v = v * u := by
     intro u hu v hv
@@ -254,8 +258,8 @@ theorem exists_QData (hd : ClosedData P x k) (hC : KFactOutThreeCoprime) {t : Y}
   have hBQ : P ⊓ K₁ ⊔ P ⊓ K₂ = Q :=
     eq_Q_of_abelian hd hQP hQmax hPQ hQab hQc hle hBab hBc
   obtain ⟨z₁, z₂, hz₁, hz₂, hz₁1, hz₂1, -, -, hV⟩ := htw.exists_Z hd.z_card
-  have hz₁Z : z₁ ∈ L28Z P := hV ▸ mem_sup_left (mem_zpowers z₁)
-  have hz₂Z : z₂ ∈ L28Z P := hV ▸ mem_sup_right (mem_zpowers z₂)
+  have hz₁Z : z₁ ∈ L28Z P := hV ▸ Subgroup.mem_sup_left (mem_zpowers z₁)
+  have hz₂Z : z₂ ∈ L28Z P := hV ▸ Subgroup.mem_sup_right (mem_zpowers z₂)
   have hex : ∀ {A B : Subgroup Y}, TwoData P A B → Nat.card (P ⊓ A : Subgroup Y) = 3 ^ 2 →
       P ⊓ A ≤ Q → (∃ z : Y, z ∈ P ⊓ B ∧ z ≠ 1 ∧ z ∈ L28Z P) →
       ∃ a ∈ P ⊓ A, orderOf a = 9 ∧ P ⊓ A = zpowers a := by

@@ -33,7 +33,7 @@ theorem ggTorusWeylFrameW_E6Two_three
       (fun φ hφ _ => TableBExc.E6Three.recipeID_subset_inn_E6_two hK hφ)
       (ggCenterPrime_recipe_E6_two hK Nat.prime_three)
       ((excPlusFrameModelOn_E6Two_three hK).of_mulEquiv (TableBExc.recipeEquiv .E6 K))
-  rw [FrameRoute.coxeterF4_eq]
+  rw [pnx_hmat_F4]
   exact fun L' _ _ ψ A hA =>
     ggWTEx1_weylFrame_of_excPlusModel Nat.prime_three (by norm_num) hA.2.2.2.2.2.2.2
       (hModel L' ψ A hA)
@@ -81,7 +81,7 @@ theorem ggSecFiveBCoordDExclRestOn_e6Two_neighbour
       GGTorusLift 3 4 R ∧ GGTorusWeylFrameW 3 4 R I CoxeterMatrix.F₄ :=
     largeEvenLabelAll_E6Two_three_liftFrame ⟨hS.2, hS.1⟩
   obtain ⟨R', _, θ', I', F', hBsI', hlift', hFrame'⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas hFrameAll hN
+    exists_datum_of_label hRig hInnK hlab hhas hFrameAll hN
   have hTB : GGTorusTBGroup 3 4 R' I' K (ggQuotHom θ') (ggGamma K hN).range :=
     ggTorusTBGroup_of_nbr hcfg hnb hInnK.1 θ' hN hBsI' hlift'
   have hF : GGWeylFrame 3 (ggGamma K hN).range CoxeterMatrix.F₄ :=

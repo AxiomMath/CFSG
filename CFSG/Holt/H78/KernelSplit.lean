@@ -190,7 +190,7 @@ private theorem exists_sylow_le_stabilizer_of_odd {X Δ : Type*} [Group X]
   obtain ⟨ω₀, hω₀⟩ := fixSet_nonempty_of_odd hΔ Q₀.isPGroup
   obtain ⟨g, rfl⟩ := exists_smul_eq X ω₀ ω
   refine ⟨g • Q₀, fun x hx => ?_⟩
-  have hx' : (g⁻¹ * x * g) • ω₀ = ω₀ := hω₀ _ (mem_smul_sylow_iff.mp hx)
+  have hx' : (g⁻¹ * x * g) • ω₀ = ω₀ := hω₀ _ (Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff.mp hx)
   rw [mem_stabilizer_iff, ← inv_smul_eq_iff, ← mul_smul, ← mul_smul]
   exact hx'
 
@@ -381,12 +381,6 @@ end FactorSplit
 
 section Components
 
-private theorem mem_normalizer_commutator' {X : Type*} [Group X] {L : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (L : Set X)) :
-    g ∈ Subgroup.normalizer ((⁅L, L⁆ : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hg]
-
 variable {G : Type*} [Group G] [Finite G] {Ω : Type} [MulAction G Ω] [Finite Ω]
   [FaithfulSMul G Ω] {α : Ω} {D' : HoltData (orbitGroup G α) (OddOrbits G α)}
 
@@ -409,7 +403,7 @@ theorem le_normalizer_splitL (hG : IsStarGroup G Ω)
     (hint : ¬ IsPretransitive (CFSG.pPrimeCore 2 G) Ω) (i : D'.ι) :
     jHull G Ω ≤ Subgroup.normalizer (splitL D' i : Set G) := fun h hh => by
   have h1 := Subgroup.mem_normalizer_iff_map_conj_eq.mp
-    (mem_normalizer_commutator' (le_normalizer_liftL hG hint i hh))
+    (mem_normalizer_commutator_self (le_normalizer_liftL hG hint i hh))
   have h2 := Subgroup.mem_normalizer_iff_map_conj_eq.mp
     (Subgroup.le_normalizer_of_normal (H := jOddCore G Ω) (Subgroup.mem_top h))
   rw [Subgroup.mem_normalizer_iff_map_conj_eq, splitL, Subgroup.map_sup, h1, h2]
@@ -437,7 +431,7 @@ theorem map_splitL (hG : IsStarGroup G Ω) (hO : CFSG.pPrimeCore 2 G ≠ ⊥)
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
   rcases D'.eq_jOddCore_or_eq_L i (N := ⁅D'.L i, D'.L i⁆) (by rw [hOX]; exact bot_le) hle
-      (fun l hl => mem_normalizer_commutator' (Subgroup.le_normalizer hl)) with h | h
+      (fun l hl => mem_normalizer_commutator_self (Subgroup.le_normalizer hl)) with h | h
   · exact absurd (h.le) ((D'.isJComponent_L i).not_commutator_le)
   · exact h
 

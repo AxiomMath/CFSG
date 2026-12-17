@@ -11,7 +11,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversCycle
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM23DataInputs
 public import Certificates.Certificate4086
 public import Certificates.Certificate9214
-public meta import CFSG.Sporadic.Bridge.M11CheckInputs
 
 public section
 
@@ -87,21 +86,6 @@ theorem closure_gM : Subgroup.closure (Set.range gM) = ⊤ := by
   rw [this]
   exact h
 
-theorem yM_rel1 : wordVal yM m11R1 = 1 :=
-  Certificates.certificate4086.1
-
-theorem yM_rel2 : wordVal yM m11R2 = 1 :=
-  Certificates.certificate4086.2.1
-
-theorem yM_ne_one : yM 0 ≠ 1 :=
-  Certificates.certificate4086.2.2.1
-
-theorem alphaG_fix : alphaG • D23 = D23 :=
-  Certificates.certificate4086.2.2.2.1
-
-theorem betaG_fix : betaG • D23 = D23 :=
-  Certificates.certificate4086.2.2.2.2.1
-
 theorem mem_bfs_orbit : ∀ (n : ℕ) (s : Finset (Fin 23)), s ∈ bfs n → InOrbit M23g D23 s := by
   intro n
   induction n with
@@ -119,24 +103,17 @@ theorem mem_bfs_orbit : ∀ (n : ℕ) (s : Finset (Fin 23)), s ∈ bfs n → InO
     · exact (ih t ht).smul _
     · exact (ih t ht).smul _
 
-theorem orbitCheck_eq : orbitCheck = true :=
-  Certificates.certificate4086.2.2.2.2.2.1
-
 theorem bfs_card : (bfs 22).card = 1288 := by
-  have h := orbitCheck_eq
+  have h := CFSG.KD.LQT.M23D.orbitCheck_eq
   unfold orbitCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1
 
 theorem cellsIn_bfs : cellsIn (bfs 22) = true := by
-  have h := orbitCheck_eq
+  have h := CFSG.KD.LQT.M23D.orbitCheck_eq
   unfold orbitCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.2
-
-theorem cycKeys_even :
-    (List.finRange 7).all (fun k => allEven (cycKeys k)) = true :=
-  Certificates.certificate4086.2.2.2.2.2.2
 
 theorem cyc_orbit (k : Fin 7) : ∀ c ∈ cycWords k, InOrbit M23g D23 c.1 := by
   intro c hc
@@ -153,7 +130,7 @@ theorem cyc_orbit (k : Fin 7) : ∀ c ∈ cycWords k, InOrbit M23g D23 c.1 := by
 theorem cyc_even (k : Fin 7) :
     ∀ e ∈ (cycWords k).flatMap (fun c => wordKeys gM c.2 c.1),
       Even (((cycWords k).flatMap (fun c => wordKeys gM c.2 c.1)).count e) := by
-  have h := cycKeys_even
+  have h := CFSG.KD.LQT.M23D.cycKeys_even
   rw [List.all_eq_true] at h
   have h1 := h k (List.mem_finRange k)
   unfold allEven at h1

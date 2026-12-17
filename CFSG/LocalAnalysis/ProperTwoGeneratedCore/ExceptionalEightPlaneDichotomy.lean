@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneAbelian
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -9,46 +14,6 @@ namespace CFSG.ProperTwoGeneratedCore.ExceptionalEight
 open scoped Pointwise
 
 variable {Y : Type*} [Group Y]
-
-theorem mul_mul_self_of_commute {x y : Y} (hxy : x * y = y * x) :
-    x * y * (x * y) = x * x * (y * y) := by
-  calc x * y * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [hxy]
-    _ = x * x * (y * y) := by group
-
-theorem card_sup_of_le_normalizer_of_inf_eq_bot [Finite Y] (N K : Subgroup Y)
-    (hK : K ≤ Subgroup.normalizer (N : Set Y)) (h : N ⊓ K = ⊥) :
-    Nat.card (N ⊔ K : Subgroup Y) = Nat.card N * Nat.card K := by
-  set H := N ⊔ K with hH
-  have hNH : N ≤ H := le_sup_left
-  have hKH : K ≤ H := le_sup_right
-  have hcompl : (N.subgroupOf H).IsComplement' (K.subgroupOf H) := by
-    refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-    · rw [Subgroup.disjoint_def]
-      intro x hxN hxK
-      have : (x : Y) ∈ N ⊓ K := ⟨hxN, hxK⟩
-      rw [h, Subgroup.mem_bot] at this
-      exact Subtype.ext this
-    · ext x
-      simp only [Set.mem_univ, iff_true]
-      have hx : (x : Y) ∈ ((N ⊔ K : Subgroup Y) : Set Y) := x.2
-      rw [Subgroup.coe_mul_of_right_le_normalizer_left N K hK] at hx
-      obtain ⟨n, hn, k, hk, hnk⟩ := Set.mem_mul.mp hx
-      refine Set.mem_mul.mpr ⟨⟨n, hNH hn⟩, hn, ⟨k, hKH hk⟩, hk, Subtype.ext ?_⟩
-      simpa using hnk
-  rw [← hcompl.card_mul_card, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-
-theorem mem_zpowers_of_orderOf_eq_two {g x : Y} (hg : orderOf g = 2)
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hmod := zpow_mod_orderOf g k
-  rw [hg] at hmod
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← hmod, show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_zero]
-  · right
-    rw [← hmod, show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_one]
 
 namespace PlaneHyp
 
@@ -70,7 +35,7 @@ theorem sq_eq_of_tau_eq {x d : Y} (hx : x ∈ planeD B c₁ c₂) (hd : d ∈ pl
     exact h1.symm
   have hx' : x = d * (d⁻¹ * x) := by group
   rw [hx', mul_mul_self_of_commute (h.planeD_comm hl hd heD),
-    mul_self_eq_one_of_mem (h.le heB), mul_one]
+    QuasithinUnique.Setup.X7Sec.sq_of_mem (h.le heB), mul_one]
 
 theorem sq_dichotomy [Finite Y] :
     (∀ d ∈ planeD B c₁ c₂, d * d = 1) ∨ (∀ d ∈ planeD B c₁ c₂, d * d = planeTau u₀ d) := by
@@ -83,7 +48,7 @@ theorem sq_dichotomy [Finite Y] :
   let β₃ : B := ⟨b₁ * b₂, B.mul_mem h.b₁_mem h.b₂_mem⟩
   have hb₁₂ : b₁ * b₂ ≠ b₁ := fun e => h.b₂_ne_one (left_eq_mul.mp e.symm)
   have hb₁₂' : b₁ * b₂ ≠ b₂ := fun e => h.b₁_ne_one (left_eq_mul.mp
-    ((mul_comm_of_mem hb₁U hb₂U).symm.trans e).symm)
+    ((LargeExtraspecial.DW.MaxEA.comm_of_mem hb₁U hb₂U).symm.trans e).symm)
   have hb₁₂1 : b₁ * b₂ ≠ 1 := by
     intro e
     apply h.b₂_ne_b₁
@@ -149,7 +114,7 @@ theorem sq_dichotomy [Finite Y] :
     have hc₂sq : c₂ * c₂ = 1 := by rw [← hσ₂, hσ]; group
     intro d hd
     obtain ⟨b, hb, hdd⟩ := h.planeD_decomp hl hd
-    have hbb : b * b = 1 := mul_self_eq_one_of_mem (h.le hb)
+    have hbb : b * b = 1 := QuasithinUnique.Setup.X7Sec.sq_of_mem (h.le hb)
     rcases hdd with hdd | hdd | hdd | hdd <;> rw [hdd]
     · exact hbb
     · rw [mul_mul_self_of_commute (hcb c₁ hl.c₁_mem b hb), hσ, hbb, one_mul]
@@ -164,7 +129,7 @@ theorem sq_dichotomy [Finite Y] :
       exact this.symm
     intro d hd
     obtain ⟨b, hb, hdd⟩ := h.planeD_decomp hl hd
-    have hbb : b * b = 1 := mul_self_eq_one_of_mem (h.le hb)
+    have hbb : b * b = 1 := QuasithinUnique.Setup.X7Sec.sq_of_mem (h.le hb)
     have hbC := le_centralizer_of_le h.le hb
     rcases hdd with hdd | hdd | hdd | hdd <;> rw [hdd]
     · rw [hbb, hτb b hb]
@@ -206,7 +171,7 @@ omit [U.Normal] hl hsq in
 theorem orderOf_u₀ : orderOf u₀ = 2 := by
   have _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine orderOf_eq_prime ?_ ?_
-  · rw [pow_two]; exact mul_self_eq_one_of_mem h.u₀_mem
+  · rw [pow_two]; exact QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem
   · intro h1; exact h.u₀_not_mem (h1 ▸ B.one_mem)
 
 omit hsq in
@@ -229,15 +194,15 @@ theorem planeD_sup_zpowers : planeD B c₁ c₂ ⊔ Subgroup.zpowers u₀ =
     rcases h.mem_U_cases hx with hxB | hxB
     · exact Subgroup.mem_sup_left (h.B_le_planeD hl hxB)
     · have hx' : x = u₀ * (u₀ * x) := by
-        rw [← mul_assoc, mul_self_eq_one_of_mem h.u₀_mem, one_mul]
-      rw [hx', mul_comm_of_mem h.u₀_mem (h.le hxB)]
+        rw [← mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem, one_mul]
+      rw [hx', LargeExtraspecial.DW.MaxEA.comm_of_mem h.u₀_mem (h.le hxB)]
       exact Subgroup.mul_mem_sup (h.B_le_planeD hl hxB) (Subgroup.mem_zpowers u₀)
 
 omit hsq in
 theorem planeD_inf_zpowers : planeD B c₁ c₂ ⊓ Subgroup.zpowers u₀ = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hxD, hxZ⟩
-  rcases mem_zpowers_of_orderOf_eq_two h.orderOf_u₀ hxZ with rfl | rfl
+  rcases involution_zpowers_elements h.orderOf_u₀ hxZ with rfl | rfl
   · exact Subgroup.one_mem _
   · exact absurd hxD (h.u₀_not_mem_planeD hl)
 
@@ -249,7 +214,7 @@ theorem eq_mul_u₀_of_not_mem {x : Y} (hxC : x ∈ Subgroup.centralizer (B : Se
   have hyB : y ∉ B := fun hyB => hxD (Subgroup.mul_mem _ hd₀ (h.B_le_planeD hl hyB))
   have hb := (h.not_mem_iff hy).mp hyB
   refine ⟨d₀ * (u₀ * y), Subgroup.mul_mem _ hd₀ (h.B_le_planeD hl hb), ?_⟩
-  rw [mul_assoc, mul_comm_of_mem h.u₀_mem hy, mul_assoc, mul_self_eq_one_of_mem h.u₀_mem,
+  rw [mul_assoc, LargeExtraspecial.DW.MaxEA.comm_of_mem h.u₀_mem hy, mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem,
     mul_one]
 
 theorem outside_mul_self {x : Y} (hxC : x ∈ Subgroup.centralizer (B : Set Y))
@@ -257,7 +222,7 @@ theorem outside_mul_self {x : Y} (hxC : x ∈ Subgroup.centralizer (B : Set Y))
   obtain ⟨d, hd, rfl⟩ := h.eq_mul_u₀_of_not_mem hl hxC hxD
   have hinv := h.u₀_inverts hsq hd
   calc d * u₀ * (d * u₀) = d * (u₀ * d * u₀⁻¹) * (u₀ * u₀) := by group
-    _ = 1 := by rw [hinv, mul_self_eq_one_of_mem h.u₀_mem]; group
+    _ = 1 := by rw [hinv, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem]; group
 
 theorem outside_orderOf {x : Y} (hxC : x ∈ Subgroup.centralizer (B : Set Y))
     (hxD : x ∉ planeD B c₁ c₂) : orderOf x = 2 := by
@@ -299,7 +264,7 @@ theorem outside_inf {x : Y} (hxC : x ∈ Subgroup.centralizer (B : Set Y))
     (hxD : x ∉ planeD B c₁ c₂) : B ⊓ Subgroup.zpowers x = ⊥ := by
   rw [eq_bot_iff]
   rintro y ⟨hyB, hyZ⟩
-  rcases mem_zpowers_of_orderOf_eq_two (h.outside_orderOf hl hsq hxC hxD) hyZ with rfl | rfl
+  rcases involution_zpowers_elements (h.outside_orderOf hl hsq hxC hxD) hyZ with rfl | rfl
   · exact Subgroup.one_mem _
   · exact absurd (h.B_le_planeD hl hyB) hxD
 
@@ -307,7 +272,7 @@ theorem outside_card [Finite Y] {x : Y} (hxC : x ∈ Subgroup.centralizer (B : S
     (hxD : x ∉ planeD B c₁ c₂) :
     Nat.card (Subgroup.centralizer {x} ⊓ Subgroup.centralizer (B : Set Y) : Subgroup Y) = 8 := by
   rw [h.outside_centralizer hl hxC hxD,
-    card_sup_of_le_normalizer_of_inf_eq_bot B _ ?_ (h.outside_inf hl hsq hxC hxD),
+    natCard_sup_of_disjoint B _ ?_ (h.outside_inf hl hsq hxC hxD),
     h.card_B, Nat.card_zpowers, h.outside_orderOf hl hsq hxC hxD]
   rw [Subgroup.zpowers_le]
   exact centralizer_le_normalizer hxC
@@ -338,7 +303,7 @@ omit hl in
 theorem pow_four_eq_one_of_mem {d : Y} (hd : d ∈ planeD B c₁ c₂) : d ^ 4 = 1 := by
   have hτB := h.planeTau_mem (planeD_le_centralizer B c₁ c₂ hd)
   calc d ^ 4 = d * d * (d * d) := by rw [pow_succ, pow_succ, pow_succ, pow_one, mul_assoc]
-    _ = 1 := by rw [hsq d hd]; exact mul_self_eq_one_of_mem (h.le hτB)
+    _ = 1 := by rw [hsq d hd]; exact QuasithinUnique.Setup.X7Sec.sq_of_mem (h.le hτB)
 
 theorem nonempty_planeD_mulEquiv [Finite Y] :
     Nonempty (planeD B c₁ c₂ ≃* Multiplicative (ZMod 4) × Multiplicative (ZMod 4)) := by

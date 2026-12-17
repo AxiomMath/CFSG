@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915C6
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K2a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K2e
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K2f
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -17,12 +18,12 @@ theorem noL3InPSp4_thm : NoL3InPSp4 := by
   intro K _ _ q hqodd hq5 hpsp X _ _ f hf hZodd p n hp hp2 hn hLie
   obtain ⟨F, _, _, hFcard, ⟨e⟩⟩ := hpsp
   obtain ⟨F₃, _, _, hF₃card, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have hF₃odd : Odd (Nat.card F₃) := by
     rw [hF₃card]
     exact (hp.odd_of_ne_two hp2).pow
   have hFodd : Odd (Nat.card F) := hFcard ▸ hqodd
-  have h2F : (2 : F) ≠ 0 := CFSG.ComponentClassification.CatFactsSp4.two_ne_zero_of_odd_card hFodd
+  have h2F : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hFodd
   obtain ⟨x₁, x₂, hx₁, hx₂, hcomm, hne, hne1, hne2, hd1, hd2, hd12⟩ := l3_facts hZodd hF₃odd ι
   let f' : X →* StatedProj (StatedSp 2 F) := e.toMonoidHom.comp f
   have hf' : Function.Injective f' := e.injective.comp hf

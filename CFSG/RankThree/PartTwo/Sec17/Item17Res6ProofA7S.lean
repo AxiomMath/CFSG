@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofA7
 import CFSG.RankThree.PartTwo.Sec17.Item171ProofTools
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -92,18 +96,11 @@ theorem vF_irreducible {R K : Subgroup (Perm (Fin 7))} (hK : K = vOne ∨ K = vT
 variable {G : Type} [Group G] [Finite G] {A L Y₀ : Subgroup G}
   {φ : ↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀ ≃* alternatingGroup (Fin 7)} {g : Perm (Fin 7)}
 
-theorem le_normalizer_of_conj' {X : Type*} [Group X] {B K : Subgroup X}
-    (h : ∀ b ∈ B, ∀ y ∈ K, b * y * b⁻¹ ∈ K) : B ≤ Subgroup.normalizer (K : Set X) := by
-  intro b hb
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨h b hb y, fun hy => ?_⟩
-  have := h b⁻¹ (inv_mem hb) _ hy
-  rwa [show b⁻¹ * (b * y * b⁻¹) * b⁻¹⁻¹ = y by group] at this
-
 omit [Finite G] in
 theorem eNine_le_normalizer_cimgSeven (hP : A7Pic A L Y₀ φ g) {X : Subgroup G}
     (hAX : A ⊓ L ≤ Subgroup.normalizer (X : Set G)) :
     eNine ≤ Subgroup.normalizer (cimgSeven Y₀ φ g X : Set (Perm (Fin 7))) := by
-  refine le_normalizer_of_conj' fun x hx z hz => ?_
+  refine le_normalizer_of_forall_conj fun x hx z hz => ?_
   obtain ⟨a, ha, rfl⟩ := hP.surj x hx
   obtain ⟨y, hy, rfl⟩ := mem_cimgSeven.mp hz
   refine mem_cimgSeven.mpr ⟨a * y * a⁻¹, ?_, ?_⟩
@@ -190,7 +187,7 @@ theorem false_of_inf_L_le {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
   set L₁ := L ⊓ T with hL₁
   have hL₁2 : IsPGroup 2 L₁ := (isPGroup_preSeven isPGroup_vOne).to_le inf_le_right
   have hALT : A ⊓ L ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_conj' fun a ha t ht => ?_
+    refine le_normalizer_of_forall_conj fun a ha t ht => ?_
     have haY : a ∈ Y₀ := hP.L_le ha.2
     have htY : t ∈ Y₀ := preSeven_le ht
     have ht' := (mem_preSeven (φ := φ) (g := g) (V := vOne) ⟨t, htY⟩).mp ht
@@ -203,13 +200,13 @@ theorem false_of_inf_L_le {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
       (⟨a, haY⟩ * ⟨t, htY⟩ * ⟨a, haY⟩⁻¹)).mpr (by rw [hya]; exact hk)
     simpa using hmem
   have hAL₁ : A ≤ Subgroup.normalizer (L₁ : Set G) :=
-    hP.A_norm L₁ inf_le_left (Late.le_normalizer_inf (inf_le_left.trans hD.le_normalizer) hALT)
+    hP.A_norm L₁ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans hD.le_normalizer) hALT)
   have hL₁H : L₁ ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    inf_le_left.trans (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    inf_le_left.trans (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
   have hL₁inv : L₁ ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
     ⟨hL₁H, (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
-      (Proof171.not_three_dvd_of_isPGroup_two hL₁2), hAL₁⟩
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hL₁2), hAL₁⟩
   obtain ⟨Q, hQ, hL₁Q⟩ := exists_le_mem_maxInvariantPiSubgroups hL₁inv
   have hQQ := (h142 c h.zpowers_mem_omegaA Q hQ).1
   have hL₁P : L₁ ∈ scriptQPi A (lB A) L (piOf 2) :=
@@ -245,9 +242,9 @@ theorem cimg_eq {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
   set R := cimgSeven Y₀ φ g (S ⊓ Y₀) with hR
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
   have hR3 : ¬ 3 ∣ Nat.card R := not_three_dvd_card_cimgSeven inf_le_right
-    (Proof171.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left))
+    (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left))
   have hAS : A ≤ Subgroup.normalizer ((S ⊓ Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
   have hER := eNine_le_normalizer_cimgSeven hP (inf_le_left.trans hAS)
   have hR0 : R ≠ ⊥ := by
     intro h0
@@ -284,9 +281,9 @@ theorem le_sup_cQuot_of_a7 {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
     intro h3
     have hd := Subgroup.card_map_dvd (S.subgroupOf M) ψ
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv] at hd
-    exact Proof171.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
+    exact Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
   have hER' : eNine ≤ Subgroup.normalizer (R' : Set (Perm (Fin 7))) := by
-    refine le_normalizer_of_conj' fun x hx z hz => ?_
+    refine le_normalizer_of_forall_conj fun x hx z hz => ?_
     obtain ⟨a, ha, rfl⟩ := hP.surj x hx
     obtain ⟨m, hm, rfl⟩ := (hmemR' z).mp hz
     have haM : (a : G) ∈ M := Y₀.le_normalizer a.2
@@ -330,18 +327,6 @@ theorem le_sup_cQuot_of_a7 {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
   simpa using huC
 
 omit [Finite G] in
-theorem conj_commute_iff {X : Type*} [Group X] (k u v : X) :
-    k * u * k⁻¹ * (k * v * k⁻¹) = k * v * k⁻¹ * (k * u * k⁻¹) ↔ u * v = v * u := by
-  constructor
-  · intro h
-    have := congrArg (fun w => k⁻¹ * w * k) h
-    simpa [mul_assoc] using this
-  · intro h
-    calc k * u * k⁻¹ * (k * v * k⁻¹) = k * (u * v) * k⁻¹ := by group
-      _ = k * (v * u) * k⁻¹ := by rw [h]
-      _ = k * v * k⁻¹ * (k * u * k⁻¹) := by group
-
-omit [Finite G] in
 theorem mk_inclusion_eq_iff [(kerAO2 A Y₀).Normal] (y y' : ↥Y₀) :
     QuotientGroup.mk' (kerAO2 A Y₀) (Subgroup.inclusion (le_sup_right : Y₀ ≤ A ⊔ Y₀) y) =
         QuotientGroup.mk' (kerAO2 A Y₀) (Subgroup.inclusion (le_sup_right : Y₀ ≤ A ⊔ Y₀) y') ↔
@@ -357,19 +342,6 @@ theorem mk_inclusion_commute_iff [(kerAO2 A Y₀).Normal] (y y' : ↥Y₀) :
       projSeven Y₀ φ y * projSeven Y₀ φ y' = projSeven Y₀ φ y' * projSeven Y₀ φ y := by
   rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
   exact mk_inclusion_eq_iff (y * y') (y' * y)
-
-omit [Finite G] in
-theorem mem_imgY0_iff [(kerAO2 A Y₀).Normal] {X : Subgroup G} (hX : X ≤ Y₀)
-    (x : ↥(A ⊔ Y₀) ⧸ kerAO2 A Y₀) :
-    x ∈ imgY0 A Y₀ X ↔ ∃ y : ↥Y₀, (y : G) ∈ X ∧
-      QuotientGroup.mk' (kerAO2 A Y₀) (Subgroup.inclusion (le_sup_right : Y₀ ≤ A ⊔ Y₀) y) =
-        x := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    have hvX : (v : G) ∈ X := Subgroup.mem_subgroupOf.mp hv
-    exact ⟨⟨v, hX hvX⟩, hvX, rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨_, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
 
 theorem oTwoCY0_eq [(kerAO2 A Y₀).Normal] {x₀ y₀ : Perm (Fin 7)} {V : Subgroup (Perm (Fin 7))}
     (hV2 : IsPGroup 2 V) (hVc : ∀ v ∈ V, v * x₀ = x₀ * v)
@@ -393,7 +365,7 @@ theorem oTwoCY0_eq [(kerAO2 A Y₀).Normal] {x₀ y₀ : Perm (Fin 7)} {V : Subg
       g * π y * g⁻¹ * x₀ = x₀ * (g * π y * g⁻¹) := by
     intro y
     rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, hαa, hκapp, hκapp,
-      mk_inclusion_commute_iff, ← hax, conj_commute_iff]
+      mk_inclusion_commute_iff, ← hax, HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff]
   have hmemY : ∀ x, x ∈ imgY0 A Y₀ Y₀ ↔ ∃ y : ↥Y₀, κ y = x := by
     intro x
     rw [mem_imgY0_iff le_rfl]
@@ -418,7 +390,7 @@ theorem oTwoCY0_eq [(kerAO2 A Y₀).Normal] {x₀ y₀ : Perm (Fin 7)} {V : Subg
     have hP'2 : IsPGroup 2 P' :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) H).comap_of_ker_isPGroup κ hκker
     set Q' : Subgroup (Perm (Fin 7)) := P'.map ((MulAut.conj g).toMonoidHom.comp π) with hQ'
-    have hQ'3 : ¬ 3 ∣ Nat.card Q' := Proof171.not_three_dvd_of_isPGroup_two (hP'2.map _)
+    have hQ'3 : ¬ 3 ∣ Nat.card Q' := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hP'2.map _)
     have hbH : κ b ∈ H := by
       refine ⟨(hmemY _).mpr ⟨b, rfl⟩, (hcomm b).mpr ?_⟩
       rw [hby]
@@ -446,7 +418,7 @@ theorem oTwoCY0_eq [(kerAO2 A Y₀).Normal] {x₀ y₀ : Perm (Fin 7)} {V : Subg
     · intro x hx
       obtain ⟨y, hyV, rfl⟩ := (hmemT x).mp hx
       exact ⟨(hmemY _).mpr ⟨y, rfl⟩, (hcomm y).mpr (hVc _ hyV)⟩
-    · refine le_normalizer_of_conj' fun h' hh' t ht => ?_
+    · refine le_normalizer_of_forall_conj fun h' hh' t ht => ?_
       obtain ⟨y', rfl⟩ := (hmemY h').mp hh'.1
       obtain ⟨y, hyV, rfl⟩ := (hmemT t).mp ht
       have hz : g * π y' * g⁻¹ ∈ alternatingGroup (Fin 7) :=
@@ -458,9 +430,6 @@ theorem oTwoCY0_eq [(kerAO2 A Y₀).Normal] {x₀ y₀ : Perm (Fin 7)} {V : Subg
       convert hzV using 1
       group
     · exact ((isPGroup_preSeven hV2).comap_subtype).map _
-
-theorem cOne_ne_one_and_cTwo_ne_one : cOne ≠ 1 ∧ cTwo ≠ 1 := by
-  decide +kernel
 
 theorem oTwoCY0_eq_vOne [(kerAO2 A Y₀).Normal] (hP : A7Pic A L Y₀ φ g) {a : ↥Y₀}
     (ha : (a : G) ∈ A) (hax : g * projSeven Y₀ φ a * g⁻¹ = cOne) :
@@ -517,9 +486,9 @@ theorem item1717One_of_a7 [(kerAO2 A Y₀).Normal] {Y₁ S : Subgroup G} {p : �
         rw [hV]
         exact (mem_preSeven y).mp hy
   rcases cimg_eq h hP h142 with hV | hV
-  · exact key vOne cOne cOne_ne_one_and_cTwo_ne_one.1 cOne_mem_eNine hV
+  · exact key vOne cOne Proof1413Res3.cOne_cTwo_ne_one.1 cOne_mem_eNine hV
       fun a ha hax => oTwoCY0_eq_vOne hP ha hax
-  · exact key vTwo cTwo cOne_ne_one_and_cTwo_ne_one.2 cTwo_mem_eNine hV
+  · exact key vTwo cTwo Proof1413Res3.cOne_cTwo_ne_one.2 cTwo_mem_eNine hV
       fun a ha hax => oTwoCY0_eq_vTwo hP ha hax
 
 end CFSG.RankThree.PartTwo.Sec17.Proof17Res6

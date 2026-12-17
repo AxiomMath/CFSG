@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3YSComp
 public import CFSG.ClassicalInvolution.Q3.Q3YComp
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,12 +20,6 @@ def qu : SL(2, ZMod 3) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
 theorem qw_mul_self : qw * qw = -1 := by decide +kernel
 
 theorem qw_not_comm : qw * qu ≠ qu * qw := by decide +kernel
-
-theorem neg_one_central : ∀ g : SL(2, ZMod 3), g * (-1) = (-1) * g := by decide +kernel
-
-theorem neg_one_ne_one : (-1 : SL(2, ZMod 3)) ≠ 1 := by decide +kernel
-
-theorem neg_one_mul_self : (-1 : SL(2, ZMod 3)) * (-1) = 1 := by decide +kernel
 
 end Quat
 
@@ -160,7 +155,7 @@ theorem exists_quaternion_of_sl23 [Finite X] (D : LieSystemData3 ι X Φ) {i : �
       z₂ ≠ 1 ∧ (∀ g : X, g * z₂ = z₂ * g) ∧ ∃ w ∈ (D.hom i).range, x * w ≠ w * x := by
   have hinj : Function.Injective (D.hom i) := by
     obtain ⟨R, hR, hRΦ⟩ := D.meets i
-    have hRtop : R = ⊤ := Q3Y.eq_top_of_mem_fund_sl23 hi hR
+    have hRtop : R = ⊤ := Q3W.eq_top_of_mem_fund_sl23 hi hR
     have hcard := D.card_eq _ hRΦ
     rw [hRtop, Subgroup.map_top] at hcard
     have hG : Nat.card (D.kind i).G = 24 := by
@@ -179,7 +174,7 @@ theorem exists_quaternion_of_sl23 [Finite X] (D : LieSystemData3 ι X Φ) {i : �
     · rw [← map_mul, qw_mul_self]
     · rw [← map_mul, neg_one_mul_self, map_one]
     · intro h1
-      exact neg_one_ne_one (hφ (by rw [h1, map_one]))
+      exact sl23_neg_one_ne_one (hφ (by rw [h1, map_one]))
     · rintro _ ⟨g, rfl⟩
       rw [← map_mul, ← map_mul, neg_one_central g]
     · intro h1

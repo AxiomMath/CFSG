@@ -15,21 +15,9 @@ open CFSG.RankThree.PartTwo.Sec19.SolEven (NormalizerIsSym)
 open CFSG.RankThree.PartTwo.Sec19.SolEven
 open CFSG.HardMathSupport.Cooperstein.Coordinator
 
-private theorem s16c167_altHeart_add_comm {n : ℕ} (a b : altHeart n) : a + b = b + a := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective b
-  rw [← QuotientAddGroup.mk_add, ← QuotientAddGroup.mk_add, add_comm]
-
-private theorem s16c167_altHeart_add_self {n : ℕ} (a : altHeart n) : a + a = 0 := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  rw [← QuotientAddGroup.mk_add]
-  have : x + x = 0 :=
-    Subtype.ext (funext fun _ => (show ∀ c : ZMod 2, c + c = 0 by decide) _)
-  rw [this, QuotientAddGroup.mk_zero]
-
 private noncomputable instance s16c167_altHeartAddCommGroup {n : ℕ} :
     AddCommGroup (altHeart n) :=
-  { (inferInstance : AddGroup (altHeart n)) with add_comm := s16c167_altHeart_add_comm }
+  { (inferInstance : AddGroup (altHeart n)) with add_comm := HardMathSupport.RichardWeiss.Proving.altHeart_add_comm }
 
 theorem s16c167_normalizerIsSym_five : NormalizerIsSym 5 := by
   intro γ hγ
@@ -55,7 +43,7 @@ theorem s16c167_normalizerIsSym_five : NormalizerIsSym 5 := by
 theorem s16c167_normalizerIsSym {n : ℕ} (hn : 5 ≤ n) : NormalizerIsSym n := by
   rcases (by omega : n = 5 ∨ n = 6 ∨ 7 ≤ n) with rfl | rfl | h7
   · exact s16c167_normalizerIsSym_five
-  · exact normalizerIsSym_six
+  · exact CFSG.RankThree.PartTwo.Sec19.SolEven.Six.normalizerIsSym
   · exact normalizerIsSym_of_seven_le h7
 
 theorem s16c167_altHeart_transvection_eq_swap {n : ℕ} (hn : 5 ≤ n)
@@ -79,14 +67,14 @@ theorem s16c167_altHeart_transvection_eq_swap {n : ℕ} (hn : 5 ≤ n)
       rw [← map_add, htK (u + v) huv]
     have hdiff : t u - u = t v - v := by
       have hneg : ∀ x : altHeart n, -x = x := fun x =>
-        (eq_neg_of_add_eq_zero_left (s16c167_altHeart_add_self x)).symm
+        (eq_neg_of_add_eq_zero_left (s16e_twoAR_altHeart_add_self x)).symm
       rw [sub_eq_add_neg, sub_eq_add_neg, hneg u, hneg v]
       have hrearr : (t u + u) + (t v + v) = (t u + t v) + (u + v) := by abel
       have hA : (t u + u) + (t v + v) = 0 := by
         rw [hrearr, hsum]
-        exact s16c167_altHeart_add_self _
+        exact s16e_twoAR_altHeart_add_self _
       exact (eq_neg_of_add_eq_zero_left hA).trans
-        (eq_neg_of_add_eq_zero_left (s16c167_altHeart_add_self (t v + v))).symm
+        (eq_neg_of_add_eq_zero_left (s16e_twoAR_altHeart_add_self (t v + v))).symm
     simpa only [hπ u, hπ v] using hdiff
   rcases Comb.eq_one_or_isSwap_of_commutator_eq hn hpair with hπ1 | hπswap
   · exfalso

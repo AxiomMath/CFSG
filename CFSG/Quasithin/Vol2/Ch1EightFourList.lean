@@ -18,6 +18,9 @@ import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import CFSG.Quasithin.Vol2.Ch1EightFourChar2
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -98,31 +101,6 @@ theorem gcd_three_eq (x : ℕ) : Nat.gcd 3 x = 1 ∨ (Nat.gcd 3 x = 3 ∧ 3 ∣ 
   · exact Or.inl h
   · exact Or.inr ⟨h, h ▸ Nat.gcd_dvd_right 3 x⟩
 
-theorem card_psl3_mul {K : Type} [Field K] [Finite K] :
-    Nat.card (StatedProj (StatedSL 3 K)) * Nat.gcd 3 (Nat.card K - 1) =
-      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) :=
-  CFSG.Timmesfeld.ClassicalOrders.card_psl_three_mul_gcd
-
-theorem toNat_sq_sub_neg_one {q : ℕ} (hq : 1 ≤ q) :
-    (((q : ℤ) ^ 2 - (-1) ^ 2).toNat) = q ^ 2 - 1 := by
-  have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  rw [show ((-1 : ℤ)) ^ 2 = 1 by norm_num, show ((q : ℤ) ^ 2 - 1) = ((q ^ 2 - 1 : ℕ) : ℤ) by
-    push_cast [this]; ring, Int.toNat_natCast]
-
-theorem toNat_cube_sub_neg_one (q : ℕ) : (((q : ℤ) ^ 3 - (-1) ^ 3).toNat) = q ^ 3 + 1 := by
-  rw [show ((-1 : ℤ)) ^ 3 = -1 by norm_num, show ((q : ℤ) ^ 3 - -1) = ((q ^ 3 + 1 : ℕ) : ℤ) by
-    push_cast; ring, Int.toNat_natCast]
-
-theorem card_psu3_mul {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (hK : Nat.card K = (p ^ f) ^ 2) :
-    Nat.card (StatedProj (StatedSU 3 (p ^ f) K)) * Nat.gcd 3 (p ^ f + 1) =
-      (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) :=
-  CFSG.Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK
-
-theorem card_sl3 {K : Type} [Field K] [Finite K] :
-    Nat.card (StatedSL 3 K) = Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three K
-
 theorem card_su3 {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (hK : Nat.card K = (p ^ f) ^ 2) :
     Nat.card (StatedSU 3 (p ^ f) K) = (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) := by
@@ -165,7 +143,7 @@ theorem listNum_of_c2Shape (h : C2Shape (Nat.card X)) : ListNum (Nat.card X) (NS
 
 theorem listNum_hat7 [Finite X] (h : IsHat X (alternatingGroup (Fin 7))) :
     ListNum (Nat.card X) (NSof X) := by
-  have hc : Nat.card X = 7560 := by rw [card_of_isHat' h, card_alt7 ⟨MulEquiv.refl _⟩]
+  have hc : Nat.card X = 7560 := by rw [card_of_isHat' h, S146zX.card_isAlt_seven ⟨MulEquiv.refl _⟩]
   have hNS := ns_le_three_of_quasisimple h.1 h.2.1.le
   rw [hc]
   exact Or.inl ⟨fixShapeC_hatA7, hNS⟩
@@ -188,7 +166,7 @@ theorem listNum_psl3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsPSL 3 p 1 X
     ListNum (Nat.card X) (NSof X) := by
   have hs := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 3 p 1 h).2
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hc := card_psl3_mul (K := K)
+  have hc := Timmesfeld.ClassicalOrders.card_psl_three_mul_gcd (K := K)
   rw [hK, pow_one, ← Nat.card_congr e.toEquiv] at hc
   have h3 : 3 ≤ p := by have := hp.two_le; omega
   exact Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨p, _, _, hp, h3, hc, Or.inl ⟨rfl, gcd_three_eq _⟩⟩,
@@ -198,7 +176,7 @@ theorem listNum_psu3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsPSU 3 p 1 X
     ListNum (Nat.card X) (NSof X) := by
   have hs := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity X 3 p 1 h).2
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hc := card_psu3_mul hp le_rfl hK
+  have hc := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp le_rfl hK
   rw [← Nat.card_congr e.toEquiv, pow_one] at hc
   have h3 : 3 ≤ p := by have := hp.two_le; omega
   exact Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨p, _, _, hp, h3, hc, Or.inr ⟨rfl, gcd_three_eq _⟩⟩,
@@ -220,7 +198,7 @@ theorem listNum_sl3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsSL3 p X) :
   have hNS := ns_le_three_of_isSL3 h
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
   have hc : Nat.card X * 1 = p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 - 1)) := by
-    rw [mul_one, Nat.card_congr e.toEquiv, card_sl3, hK]
+    rw [mul_one, Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]
   have h3 : 3 ≤ p := by have := hp.two_le; omega
   exact Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨p, 1, _, hp, h3, hc, Or.inl ⟨rfl, Or.inl rfl⟩⟩,
     hNS⟩)))
@@ -257,7 +235,7 @@ theorem listNum_u3_two [Finite X] (hperf : Group.IsPerfect X) {n : ℕ}
     have hn2 : 2 ≤ n := by
       by_contra hlt
       exact hne (by rw [show n = 1 by omega, pow_one])
-    have hm := card_psu3_mul Nat.prime_two hn1 hK
+    have hm := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd Nat.prime_two hn1 hK
     rw [← Nat.card_congr e.toEquiv] at hm
     exact listNum_of_c2Shape (c2Shape_U hn2 (gcd_three_eq _) hm)
   · have hn1 : 1 ≤ n := by
@@ -288,7 +266,7 @@ theorem listNum_rank2
       · exact h1 h
       · exact h2 h
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-    have hm := card_psl3_mul (K := K)
+    have hm := Timmesfeld.ClassicalOrders.card_psl_three_mul_gcd (K := K)
     rw [hK, ← Nat.card_congr e.toEquiv] at hm
     refine listNum_of_c2Shape (c2Shape_L (by omega) ?_ hm)
     rcases gcd_three_eq (2 ^ f - 1) with hd | ⟨hd, h3⟩
@@ -300,10 +278,10 @@ theorem listNum_rank2
       exact (h1 (isPSL_three_two_of_isSL3 h)).elim
     · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
       refine listNum_of_c2Shape (c2Shape_L hf2 (Or.inl rfl) ?_)
-      rw [mul_one, Nat.card_congr e.toEquiv, card_sl3, hK]
+      rw [mul_one, Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]
   ·
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-    have := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hc := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo (K := K) 2
     rw [hK, show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.prod_pair (by norm_num),
       ← Nat.card_congr e.toEquiv] at hc

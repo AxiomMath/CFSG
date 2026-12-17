@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.ChevTwo.OppositeFixedExcTri
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 set_option linter.unusedSectionVars false
 
@@ -54,7 +55,7 @@ theorem oppositeFixed_graphFixedRootGroup_D4_of_nf (hσ3 : σ ^ 3 = 1)
   have hN : ∀ x ∈ Subgroup.normalizer (Q : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)),
       (⟨g, hg⟩ : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))⁻¹ * x * ⟨g, hg⟩ ∈
         parTri K σ J :=
-    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype hx))
+    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
   have hQ : ∀ q ∈ Q, (⟨g, hg⟩ : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))⁻¹ * q *
       ⟨g, hg⟩ ∈ radTri K σ J :=
     fun q hq => Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)

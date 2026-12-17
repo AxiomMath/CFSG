@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYData
-import Certificates.Certificate2236
 import Certificates.Kernel.Sporadic.OddCore.S16J2F27810
 import Certificates.Kernel.Sporadic.OddCore.S16J3F27810
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion

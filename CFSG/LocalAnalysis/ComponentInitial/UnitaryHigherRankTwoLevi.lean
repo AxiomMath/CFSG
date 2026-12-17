@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherRigidity
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_xPt_eq (L : hypIsotropicLines h r ε)
   have hd : finrank K ((L : Submodule K (HypIndex r ε → K)).comap (hypXEmb r ε)) = 1 := by
     rw [finrank_comap_hypXEmb hL]
     exact L.2.1
-  obtain ⟨a, ha, hLa⟩ := ProjectiveGeometry.exists_eq_span_singleton hd
+  obtain ⟨a, ha, hLa⟩ := exists_eq_span_of_finrank_eq_one hd
   refine ⟨Projectivization.mk K a ha, Subtype.ext ?_⟩
   rw [coe_xPt, Projectivization.submodule_mk, ← hLa, map_comap_hypXEmb hL]
 
@@ -600,3 +601,45 @@ theorem unitary_rank_two_opposite_levi (h : UnitaryFieldData p f K) (hε : ε �
       exact ⟨_, ⟨A, rfl⟩, fun U => leviSU_smul_xPt h A U⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public theorem bmDPS_rank_fromBlocks_zero {m n : Type*} [Fintype m] [Fintype n]
+    (F : Type) [Field F] (A : Matrix m m F) (D : Matrix n n F) :
+    (Matrix.fromBlocks A (0 : Matrix m n F) (0 : Matrix n m F) D).rank = A.rank + D.rank := by
+  set B := Matrix.fromBlocks A (0 : Matrix m n F) (0 : Matrix n m F) D with hB
+  have hmap : (LinearMap.range B.mulVecLin).map
+        (LinearEquiv.sumArrowLequivProdArrow m n F F).toLinearMap =
+      (LinearMap.range A.mulVecLin).prod (LinearMap.range D.mulVecLin) := by
+    ext z
+    constructor
+    · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
+      constructor
+      · refine ⟨v ∘ Sum.inl, ?_⟩
+        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+        funext i
+        simp [hB, Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
+      · refine ⟨v ∘ Sum.inr, ?_⟩
+        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+        funext j
+        simp [hB, Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
+    · rintro ⟨hu, hw⟩
+      obtain ⟨u', hu'⟩ := hu
+      obtain ⟨w', hw'⟩ := hw
+      refine ⟨Matrix.mulVec B (Sum.elim u' w'), ⟨⟨Sum.elim u' w', rfl⟩, ?_⟩⟩
+      apply Prod.ext
+      · funext i
+        simpa [LinearEquiv.sumArrowLequivProdArrow_apply_fst, hB, Matrix.fromBlocks,
+          Matrix.mulVec, dotProduct, Fintype.sum_sum_type] using congrFun hu' i
+      · funext j
+        simpa [LinearEquiv.sumArrowLequivProdArrow_apply_snd, hB, Matrix.fromBlocks,
+          Matrix.mulVec, dotProduct, Fintype.sum_sum_type] using congrFun hw' j
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+    ← Matrix.finrank_range_mulVecLin]
+  rw [← LinearEquiv.finrank_map_eq (LinearEquiv.sumArrowLequivProdArrow m n F F)
+    (LinearMap.range B.mulVecLin), hmap]
+  exact bmDPS_finrank_prod F _ _
+
+end CFSG.StandardType.ClassicalPosition

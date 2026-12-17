@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaTransport
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupSwap
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -9,19 +11,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin QuadraticMap
 open scoped Matrix
-
-theorem sec7ns_sq_surj {K : Type} [Field K] [Finite K] [CharP K 2] (t : K) :
-    ∃ μ : K, μ * μ = t := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hinj : Function.Injective fun μ : K => μ * μ := by
-    intro a b h
-    have h' : a * a = b * b := h
-    have hsq : (a + b) * (a + b) = 0 := by
-      linear_combination h' + (a * b + b * b) * h2
-    have hab : a + b = 0 := mul_self_eq_zero.mp hsq
-    linear_combination hab - b * h2
-  obtain ⟨μ, hμ⟩ := Finite.surjective_of_injective hinj t
-  exact ⟨μ, hμ⟩
 
 theorem sec7ns_finrank_perp {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {c₀ : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K}
@@ -59,7 +48,7 @@ theorem sec7ns_singular_lift {K V : Type} [Field K] [Finite K] [CharP K 2] [AddC
     [Module K V] {Q : QuadraticForm K V} {c₀ p : V} (hγ : Q c₀ ≠ 0)
     (hp : polar Q c₀ p = 0) : ∃ μ : K, Q (μ • c₀ + p) = 0 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  obtain ⟨μ, hμ⟩ := sec7ns_sq_surj (Q p / Q c₀)
+  obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (Q p / Q c₀)
   refine ⟨μ, ?_⟩
   have hμQ : μ * μ * Q c₀ = Q p := by
     rw [hμ]
@@ -103,12 +92,12 @@ theorem sec7ns_line_mem {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hδ : polar (quadMinus 2 K b c) x y ≠ 0) (τ : K) : τ • y ∈ X := by
   set Q := quadMinus 2 K b c
   have hγ : Q c₀ ≠ 0 := hc₀
-  obtain ⟨μ, hμ⟩ := sec7ns_sq_surj (τ / (Q c₀ * polar Q x y))
+  obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (τ / (Q c₀ * polar Q x y))
   have hcoef : μ * μ * Q c₀ * polar Q x y = τ := by
     rw [hμ]
     field_simp
   have hcc : polar Q c₀ c₀ = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hc0w : polar Q c₀ (μ • c₀) = 0 := by
     rw [polar_smul_right, hcc, smul_zero]
   have hyc' : polar Q y c₀ = 0 := by
@@ -217,7 +206,7 @@ theorem sec7ns_perp_coord {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     ∃ s t r : K, x = s • c₀ + t • u₁ + r • u₂ := by
   have hc0 : c₀ ≠ 0 := fun h => hc₀ (by rw [h, QuadraticMap.map_zero])
   have hcc : polar (quadMinus 2 K b c) c₀ c₀ = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hu11 : polar (quadMinus 2 K b c) u₁ u₁ = 0 := polar_self_eq_zero hu₁
   have hu22 : polar (quadMinus 2 K b c) u₂ u₂ = 0 := polar_self_eq_zero hu₂
   have h21 : polar (quadMinus 2 K b c) u₂ u₁ = 1 := by
@@ -282,7 +271,7 @@ theorem sec7_om4_nonsingular_stab {K : Type} [Field K] [Finite K] [CharP K 2] {b
   have hc0 : c₀ ≠ 0 := fun h => hc₀ (by rw [h, QuadraticMap.map_zero])
   have hQ := nondegenerate_polarBilin_quadMinus_of_finite 2 K hirr
   have hcc : polar (quadMinus 2 K b c) c₀ c₀ = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   let H : Submodule K (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K) :=
     LinearMap.ker (polarBilin (quadMinus 2 K b c) c₀)
   have hmemH : ∀ x, x ∈ H ↔ polar (quadMinus 2 K b c) c₀ x = 0 := fun x => by
@@ -297,7 +286,7 @@ theorem sec7_om4_nonsingular_stab {K : Type} [Field K] [Finite K] [CharP K 2] {b
       Submodule.finrank_mono hle
     rw [finrank_span_singleton hc0, hHfin] at h1
     omega
-  obtain ⟨p₁, hp₁H, hp₁⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨p₁, hp₁H, hp₁⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hp₁c : polar (quadMinus 2 K b c) c₀ p₁ = 0 := (hmemH p₁).mp hp₁H
   obtain ⟨μ₁, hμ₁⟩ := sec7ns_singular_lift hc₀ hp₁c
   obtain ⟨u₁, hu₁eq⟩ : ∃ u : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K,

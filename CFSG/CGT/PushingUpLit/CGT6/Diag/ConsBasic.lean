@@ -8,28 +8,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6.Diag.Cons
 
 open CFSG.Quasithin
 
-theorem normal_le_center_or_eq_top {G : Type*} [Group G] (hG : CFSG.Open.IsQuasisimple G)
-    (N : Subgroup G) [N.Normal] : N ≤ Subgroup.center G ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple⟩ := hG
-  have hN : (N.map (QuotientGroup.mk' (Subgroup.center G))).Normal :=
-    Subgroup.Normal.map ‹N.Normal› _ (QuotientGroup.mk'_surjective _)
-  rcases hsimple.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center G))) with
-    h | h
-  · left
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · right
-    have h1 : N ⊔ Subgroup.center G = ⊤ := by
-      have h2 : N.map (QuotientGroup.mk' (Subgroup.center G)) =
-          (⊤ : Subgroup G).map (QuotientGroup.mk' (Subgroup.center G)) := by
-        rw [h, Subgroup.map_top, MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective _)]
-      rw [Subgroup.map_eq_map_iff, QuotientGroup.ker_mk'] at h2
-      simpa using h2
-    have h3 := Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (N := N)
-      (H := Subgroup.center G) h1
-    rw [hperf] at h3
-    exact top_le_iff.mp h3
-
 theorem closure_eq_of_conj_invariant {G : Type*} [Group G] {Y : Subgroup G}
     (hY : IsSimpleGroup ↥Y) {S : Set G} (hSY : S ⊆ (Y : Set G)) (hne : ∃ s ∈ S, s ≠ 1)
     (hconj : ∀ s ∈ S, ∀ g ∈ Y, g * s * g⁻¹ ∈ S) : Subgroup.closure S = Y := by
@@ -62,16 +40,7 @@ theorem closure_eq_of_conj_invariant {G : Type*} [Group G] {Y : Subgroup G}
     have : (⟨y, hy⟩ : ↥Y) ∈ (Subgroup.closure S).subgroupOf Y := by rw [h]; trivial
     exact Subgroup.mem_subgroupOf.mp this
 
-theorem orderOf_conj_eq {G : Type*} [Group G] (g s : G) : orderOf (g * s * g⁻¹) = orderOf s := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective s
-  simpa [MulAut.conj_apply] using this
-
 variable {V : Type} [CommGroup V]
-
-theorem exists_apply_ne {g : MulAut V} (hg : g ≠ 1) : ∃ v : V, g v ≠ v := by
-  by_contra hcon
-  push Not at hcon
-  exact hg (MulEquiv.ext fun v => hcon v)
 
 theorem exists_move_of_fixV {K : Subgroup (MulAut V)} (hfix : fixV K = ⊥) {W : Subgroup V}
     (hW : W ≠ ⊥) : ∃ k ∈ K, ∃ w ∈ W, k w ≠ w := by
@@ -80,10 +49,6 @@ theorem exists_move_of_fixV {K : Subgroup (MulAut V)} (hfix : fixV K = ⊥) {W :
   apply hW
   rw [eq_bot_iff, ← hfix]
   exact fun w hw k hk => hcon k hk w hw
-
-theorem apply_comm {a b : MulAut V} (hab : a * b = b * a) (v : V) : a (b v) = b (a v) := by
-  have := congrArg (fun φ : MulAut V => φ v) hab
-  simpa [MulAut.mul_apply] using this
 
 @[expose] def stabV (A : Subgroup V) : Subgroup (MulAut V) where
   carrier := {g | ∀ a : V, g a ∈ A ↔ a ∈ A}
@@ -154,18 +119,5 @@ theorem card_commV_zpowers_conj_le [Finite V] (y g : MulAut V) :
       ≤ Nat.card ↥((commV (Subgroup.zpowers y)).map g.toMonoidHom) :=
         Subgroup.card_le_of_le (commV_zpowers_conj_le y g)
     _ = Nat.card ↥(commV (Subgroup.zpowers y)) := Subgroup.card_map_of_injective g.injective
-
-theorem apply_mem_commV_of_commute {K : Subgroup (MulAut V)} {b : MulAut V}
-    (hcomm : ∀ a ∈ K, a * b = b * a) {w : V} (hw : w ∈ commV K) : b w ∈ commV K := by
-  induction hw using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨x, hx, v, rfl⟩ := hw
-    have h1 : b (x v * v⁻¹) = x (b v) * (b v)⁻¹ := by
-      rw [map_mul, map_inv, apply_comm (hcomm x hx) v]
-    rw [h1]
-    exact Subgroup.subset_closure ⟨x, hx, b v, rfl⟩
-  | one => simp
-  | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
-  | inv a _ ha => rw [map_inv]; exact inv_mem ha
 
 end CFSG.CGT.PushingUpLit.CGT6.Diag.Cons

@@ -26,12 +26,12 @@ theorem isDihedralTwoGroup_of_rot {U R : Subgroup G} (hU : IsDihedralRot U R) :
     · exact sup_le ((zpowers_le).mpr hρR) ((zpowers_le).mpr hsR)
     · intro r hr
       by_cases hrU : r ∈ U
-      · exact mem_sup_left (hρ.symm ▸ hrU)
+      · exact Subgroup.mem_sup_left (hρ.symm ▸ hrU)
       · have hsr : s⁻¹ * r ∈ U := hU.mul_mem_of_not_mem (inv_mem hsR) hr
           (fun h => hsU (by simpa using inv_mem h)) hrU
         have e : r = s * (s⁻¹ * r) := by group
         rw [e]
-        exact mul_mem (mem_sup_right (mem_zpowers s)) (mem_sup_left (hρ.symm ▸ hsr))
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers s)) (Subgroup.mem_sup_left (hρ.symm ▸ hsr))
   have hDG : CFSG.ComponentClassification.AschbacherToolkit.HasDihedralGenerators R := by
     refine ⟨⟨ρ, hρR⟩, ⟨s, hsR⟩, ?_, ?_, ?_, ?_⟩
     · apply Subgroup.map_injective R.subtype_injective

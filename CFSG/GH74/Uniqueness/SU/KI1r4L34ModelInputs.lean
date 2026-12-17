@@ -1,10 +1,12 @@
 
 module
 
-public import CFSG.GH74.KGroups.L34TablesBase
 public meta import CFSG.GH74.KGroups.L34AutBase
 public meta import CFSG.GH74.KGroups.L34Base
 public meta import CFSG.GH74.KGroups.Checks
+public import CFSG.GH74.KGroups.CoverL34Base
+public import CFSG.GH74.KGroups.L34TablesInputs
+public meta import CFSG.GH74.KGroups.L34TablesInputs
 
 public section
 

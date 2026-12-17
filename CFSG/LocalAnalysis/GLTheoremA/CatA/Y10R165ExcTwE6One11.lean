@@ -71,7 +71,7 @@ private theorem e6Isogeny_e6NWord_mem {K : Type} [Field K] [Finite K]
   | cons i ω ih =>
     rw [e6NWord_cons, map_mul, Subgroup.coe_mul]
     rw [show ((e6Isogeny K (e6Data_valid.nm K i) : adjointGroup Tag.E6 K) :
-        ModGL Tag.E6 K) = weylElt Tag.E6 K i 1 from e6Isogeny_nt_eq i 1]
+        ModGL Tag.E6 K) = weylElt Tag.E6 K i 1 from HardMathSupport.Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt i 1]
     exact mul_mem (weylElt_mem_subsystemGroup (hω i List.mem_cons_self) 1)
       (ih fun j hj => hω j (List.mem_cons_of_mem i hj))
 

@@ -17,15 +17,6 @@ theorem sl2D_one : sl2D (1 : Fˣ) = (1 : SL2 F) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-theorem sl2D_mul_sl2U_eq (t : Fˣ) (c : F) :
-    sl2D t * sl2U c = sl2U ((t : F) ^ 2 * c) * sl2D t := by
-  apply sl2_ext
-  have ht : (t : F) ≠ 0 := t.ne_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-  · field_simp
-
 theorem sl2D_mul (t t' : Fˣ) : sl2D (t * t') = (sl2D t * sl2D t' : SL2 F) := by
   apply sl2_ext
   ext i j
@@ -213,7 +204,7 @@ theorem NatPair.exists_coords {F' : Type*} [Field F'] [Finite F] (xB : F' → G)
     rw [hwt t (θ d), ← map_inv₀, ← map_mul]
   · intro t d
     have e1 : φ (sl2D t) * φ (sl2U 1) * (φ (sl2D t))⁻¹ = φ (sl2U ((t : F) ^ 2 * 1)) := by
-      rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, sl2D_mul_sl2U_eq]
+      rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, sl2D_mul_sl2U]
     have e2 := hwt t (θ d)
     have e3 : ⁅φ (sl2U ((t : F) ^ 2)), xB (θ ((t : F)⁻¹ * d))⁆ =
         ⁅φ (sl2U 1), xB (θ (t * d))⁆ := by

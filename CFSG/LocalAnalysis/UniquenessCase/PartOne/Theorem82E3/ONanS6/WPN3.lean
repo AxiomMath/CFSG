@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPN
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CComponents
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -155,7 +156,7 @@ theorem exists_E27_of_onan
     norm_num at h243
   have hnotle : ¬ (⊤ : Subgroup ↥SB) ≤ Subgroup.center ↥SB :=
     fun h => hcenter_ne_top (le_antisymm le_top h)
-  obtain ⟨a, -, haZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨a, -, haZ⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hexpS' : ∀ x : ↥SB, x ^ 3 = 1 := by
     intro x
     apply Subtype.ext
@@ -252,13 +253,13 @@ theorem L_le_sup_Lzero_pCore
     have hPL3' : IsPGroup 3 EL := hPL3.to_le hELleAL
     exact (IsPGroup.disjoint_of_ne 3 2 (by norm_num) EL N hPL3' CFSG.pCore_isPGroup).eq_bot
   have hcardELmap : Nat.card (EL.map π) = 27 := by
-    have h := CFSG.Quasithin.F134.J4E9.card_map_mul_card_inf_ker π EL
+    have h := l2cr_su5t_card_map_mul_card_inf_ker π EL
     rw [show EL ⊓ π.ker = EL ⊓ N from by rw [QuotientGroup.ker_mk'], hELdisj] at h
     rw [hELcard] at h
     simpa using h
   let V0 : Subgroup (c.Lbar ⧸ Z) := (EL.map π).map πZ
   have hV0card : 9 ≤ Nat.card V0 := by
-    have h := CFSG.Quasithin.F134.J4E9.card_map_mul_card_inf_ker πZ (EL.map π)
+    have h := l2cr_su5t_card_map_mul_card_inf_ker πZ (EL.map π)
     have hker : (EL.map π) ⊓ πZ.ker ≤ Z := by
       rw [QuotientGroup.ker_mk']
       exact inf_le_right

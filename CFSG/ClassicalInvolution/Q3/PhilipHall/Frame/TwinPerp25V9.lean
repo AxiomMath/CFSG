@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25E5
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V3
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25YMB01
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -69,7 +70,7 @@ theorem wr_mul_self_of_perm_one {w : Wr 5} (h : w.perm = 1) : w * w = 1 := by
   refine Wr.ext (funext fun i => ?_) ?_
   · rw [Wr.mul_vec, h]
     show w.vec i + w.vec i = 0
-    exact Wr.zmod_two_add_self _
+    exact zmod2_add_self _
   · rw [Wr.mul_perm, h, mul_one]
     rfl
 

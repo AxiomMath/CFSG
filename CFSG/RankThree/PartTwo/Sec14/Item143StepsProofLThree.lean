@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 import CFSG.RankThree.PartTwo.Sec15.Item1423ProofTools
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -67,7 +70,7 @@ theorem inspect142At_of_signalAt {A L : Subgroup G} {c : G} (h : Sec14Std G A c 
   have hCBc : Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({c} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcB)
   set Z := ⁅Y', A⁆ with hZdef
-  have hZY' : Z ≤ Y' := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y' A hAY'
+  have hZY' : Z ≤ Y' := commutator_le_of_normalized Y' A hAY'
   have hZL : Z ≤ L := commutator_le_of_eq_zpowers_sup hAc hcA hAab hLc hY'c (hY'c.trans hCL)
   have hZb : Z ≤ L ⊓ Subgroup.centralizer ({b} : Set G) :=
     le_inf hZL (hZY'.trans (inf_le_right.trans hCBb))
@@ -82,7 +85,7 @@ theorem inspect142At_of_signalAt {A L : Subgroup G} {c : G} (h : Sec14Std G A c 
     · exact (Subgroup.mem_centralizer_singleton_iff.mp hx.2).symm
   have hCB : Subgroup.centralizer (B : Set G) ≤
       Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hCBc.trans hCL) (hCBb.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCBc.trans hCL) (hCBb.trans Subgroup.le_normalizer)
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set π := QuotientGroup.mk' θ with hπ
   set Ebar := (A.subgroupOf L).map π with hEbar
@@ -160,21 +163,21 @@ theorem exists_conj_eq_of_autIn {A L : Subgroup G} {c : G} (hc3 : c ^ 3 = 1) (hc
   obtain ⟨w, hwN, hwL, hw⟩ := Sec4.mem_autIn_iff.mp (hfL q)
   refine ⟨w, hwL, hwN, ?_⟩
   have := congrArg Subtype.val hq
-  rw [← hw, Sec4.normalizerMonoidHom_apply_coe] at this
+  rw [← hw, StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
   exact this
 
 theorem center_eq_bot_of_isLThreePi {X : Type} [Group X] (hX : IsLThreePi X)
     (hXp : Group.IsPerfect X) [Nontrivial X] : Subgroup.center X = ⊥ := by
   obtain ⟨p, e, hp, he, hcase⟩ := hX
   rcases hcase with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-  · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq).2
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq).2
   · by_cases hq2 : 2 < p ^ e
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq hq2).2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq hq2).2
     · exfalso
       have h2 : p ^ e = 2 := by
         have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
         omega
-      obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
       have := isSolvable_projSU_two
       have : Group.IsSolvable X :=
         Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
@@ -186,7 +189,7 @@ theorem step142LThreePi_of (h131 : Item131) (hspor : SporadicModels131)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hD := h.toSec13Data
   have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+    Sec18.quasisimple_of_mem_thetaComponentsIn
       (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
   have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
   have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) := LocalCores.isQuasisimple_nontrivial hLq
@@ -222,7 +225,7 @@ theorem step142LThreePi_of (h131 : Item131) (hspor : SporadicModels131)
       have hE9 : Nat.card Ebar = 9 := by rw [hEbar, card_map_mk_subgroupOf hD.isElemAbelian, h9]
       have hEe : CFSG.Assembly.IsElemAbelian 3 Ebar :=
         CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-          (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L
+          (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L
             hD.isElemAbelian)
       have hpt : ∀ z ∈ Ebar, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
         rintro z ⟨y', hy', rfl⟩ hz1

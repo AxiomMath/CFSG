@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 
@@ -31,26 +33,26 @@ theorem mem_normalizer_jeSub5 {S : Subgroup G} {M : ℕ} {y : G}
     y ∈ normalizer (jeSub5 S M : Set G) := by
   have hle : conjugate (jeSub5 S M) y⁻¹ ≤ jeSub5 S M := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
     have hmap : (jeSub5 S M).map (MulAut.conj y).toMonoidHom ≤ jeSub5 S M := by
       rw [jeSub5, Subgroup.map_iSup]
       refine iSup_le fun E => ?_
       rw [Subgroup.map_iSup]
       refine iSup_le fun hE => ?_
       have hE' : conjugate E y⁻¹ ≤ S := fun x hx => by
-        rw [mem_conjugate_iff, inv_inv] at hx
+        rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
         have h1 := hy E hE.1 hE.2.1 hE.2.2 _ hx
         rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x by group] at h1
       have hEsq' : ∀ e ∈ conjugate E y⁻¹, e * e = 1 := fun e he => by
-        rw [mem_conjugate_iff, inv_inv] at he
+        rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at he
         have h1 := hE.2.1 _ he
         calc e * e = y * ((y⁻¹ * e * y) * (y⁻¹ * e * y)) * y⁻¹ := by group
           _ = 1 := by rw [h1]; group
-      have h2 := le_jeSub5 hE' hEsq' (by rw [card_conjugate_eq_card, hE.2.2])
+      have h2 := le_jeSub5 hE' hEsq' (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE.2.2])
       intro z hz
       obtain ⟨w, hw, rfl⟩ := hz
       refine h2 ?_
-      rw [mem_conjugate_iff, inv_inv, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
       exact hw
     have h1 : y * (y⁻¹ * x * y) * y⁻¹ ∈ (jeSub5 S M).map (MulAut.conj y).toMonoidHom :=
@@ -58,8 +60,8 @@ theorem mem_normalizer_jeSub5 {S : Subgroup G} {M : ℕ} {y : G}
     rw [show y * (y⁻¹ * x * y) * y⁻¹ = x by group] at h1
     exact hmap h1
   have heq : conjugate (jeSub5 S M) y⁻¹ = jeSub5 S M :=
-    eq_of_le_of_card_ge hle (by rw [card_conjugate_eq_card])
-  have h1 := mem_normalizer_of_conjugate_eq heq
+    eq_of_le_of_card_ge hle (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
+  have h1 := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' heq
   simpa using inv_mem h1
 
 namespace Sec5
@@ -110,11 +112,11 @@ theorem mem_jeSub5_of_ext (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S ⊓ L, a * b ≠
     have h1 : x ∈ X ⊓ (S ⊓ L) := mem_inf.mpr ⟨(mem_inf.mp hx).1, hWR (mem_inf.mp hx).2⟩
     rwa [hXR] at h1
   have hcard : Nat.card ↥(X ⊔ W) = M := by
-    rw [card_sup_eq_mul_of_disjoint_of_le_normalizer X W (le_normalizer_of_commute hXW)
+    rw [card_sup_eq_mul_of_disjoint_of_le_normalizer X W (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hXW)
       (disjoint_iff.mpr hbot), hW4, ← hXM, mul_comm]
   have hrW : r ∈ W := (mem_kleinFour_iff hr2 hr'2 hc).mpr (Or.inr (Or.inl rfl))
   exact le_jeSub5 (sup_le hXS (hWR.trans inf_le_left))
-    (fun y hy => sq_eq_one_of_mem_sup hXsq hWsq hXW hy) hcard (mem_sup_right hrW)
+    (fun y hy => sq_eq_one_of_mem_sup hXsq hWsq hXW hy) hcard (Subgroup.mem_sup_right hrW)
 
 theorem R_le_of_involutions {J : Subgroup G} (hJ : ∀ r ∈ S ⊓ L, r * r = 1 → r ∈ J) :
     S ⊓ L ≤ J := by

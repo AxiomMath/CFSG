@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootPsiAdd
 public import CFSG.LieType.Chevalley.E6PinnedAdjoint
+import CFSG.LieType.Chevalley.E6GraphLeviModel
 
 public noncomputable section
 
@@ -41,7 +42,7 @@ theorem psi_pinnedX_degOne
   rw [psi_apply]
   change ((pinnedX TwistTag.E6.tag K δ c : Module.End K (RootModule TwistTag.E6.tag K))
     (rootVec TwistTag.E6.tag K (-e6HighestRoot))) (lab γ) = _
-  rw [hX c, Finsupp.add_apply, Finsupp.smul_apply, rootVec_apply_lab, rootVec_apply_lab,
+  rw [hX c, add_apply, smul_apply, rootVec_apply_lab, rootVec_apply_lab,
     Pi.smul_apply, Pi.single_apply, smul_eq_mul]
   simp only [h1, h2, ite_false]
   split_ifs <;> simp
@@ -52,12 +53,12 @@ theorem psi_pinnedX_highest (c : K) :
   rw [psi_apply, v0_eq, Pi.zero_apply]
   by_contra hne
   obtain ⟨k, hk, hw⟩ := pinnedX_weight_shift (R := K) isRoot_e6HighestRoot c (lab γ) lab0 (by
-    rw [Finsupp.single_apply, ite_eq_right (lab_ne_lab0 γ).symm]
+    rw [Finsupp.single_apply, ite_eq_right (lab_ne_lab0 γ)]
     with_reducible exact hne)
   have h2 := congrFun hw (e6Idx 1)
   have h3 : lblDeg (lab γ) = lblDeg lab0 + k * e6HighestRoot (e6Idx 1) := by
     simpa [lblDeg] using h2
-  rw [lblDeg_lab, lblDeg_lab0, e6HighestRoot_idx_one] at h3
+  rw [lblDeg_lab, lblDeg_lab0, E6GraphLevi.e6HighestRoot_one] at h3
   omega
 
 section Prod
@@ -128,7 +129,7 @@ theorem ker_psi {z : ModGL TwistTag.E6.tag K} (hz : z ∈ Qbar K) (h : psi K z =
     intro hmem
     obtain ⟨γ, -, hγ⟩ := List.mem_map.1 hmem
     have := congrFun hγ (e6Idx 1)
-    rw [degOne_apply γ.2, e6HighestRoot_idx_one] at this
+    rw [degOne_apply γ.2, E6GraphLevi.e6HighestRoot_one] at this
     omega
   have hmem : ∀ α, α ∈ L ↔
       α ∈ parabolicRadicalRoots TwistTag.E6.tag (TwistTag.E6.orbitUnion J0) := by
@@ -156,10 +157,6 @@ theorem ker_psi {z : ModGL TwistTag.E6.tag K} (hz : z ∈ Qbar K) (h : psi K z =
     rw [this, prodD_zero]
   rw [← hc, hP1, mul_one]
   exact Subgroup.subset_closure ⟨c e6HighestRoot, rfl⟩
-
-theorem psi_eq_zero_imp_mem {z : ModGL TwistTag.E6.tag K} (hz : z ∈ Qbar K) (h : psi K z = 0) :
-    z ∈ rootSubgroup TwistTag.E6.tag K e6HighestRoot :=
-  ker_psi hz h
 
 end Kernel
 

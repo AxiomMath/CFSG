@@ -48,13 +48,6 @@ theorem mem_smul_span_monomial {J : Ideal A} {N : ℕ} {r : MvPolynomial σ A}
     rw [smul_monomial, smul_eq_mul, mul_one]]
   exact Submodule.smul_mem_smul (hJ d) (Submodule.subset_span ⟨d, hdN, rfl⟩)
 
-theorem finite_setOf_degree_eq [Finite σ] (N : ℕ) : {d : σ →₀ ℕ | d.degree = N}.Finite := by
-  classical
-  have := Fintype.ofFinite σ
-  refine (Finset.univ.finsuppAntidiag N).finite_toSet.subset fun d hd => ?_
-  rw [Finset.mem_coe, Finset.mem_finsuppAntidiag]
-  exact ⟨by rw [← Finsupp.degree_eq_sum]; exact hd, Finset.subset_univ _⟩
-
 theorem exists_mem_eliminationIdeal_apply_ne_zero [IsAlgClosed k] [Finite σ]
     {S : Set (MvPolynomial σ A)} (hS : ∀ f ∈ S, ∃ n, f.IsHomogeneous n) (y : A →ₐ[k] k)
     (h0 : ∀ v : σ → k, (∀ f ∈ S, eval v (map (y : A →+* k) f) = 0) → v = 0) :
@@ -126,7 +119,7 @@ theorem exists_mem_eliminationIdeal_apply_ne_zero [IsAlgClosed k] [Finite σ]
     split_ifs
     · exact mem_map_C_iff.mp hker m
     · exact Ideal.zero_mem _
-  have hPfg : P.FG := Submodule.fg_span ((finite_setOf_degree_eq N).image _)
+  have hPfg : P.FG := Submodule.fg_span ((Finsupp.finite_of_degree_eq N).image _)
   obtain ⟨r, hr1, hrP⟩ :=
     Submodule.exists_sub_one_mem_and_smul_le_of_fg_of_le_sup hPfg le_rfl hPle
   refine ⟨r, Ideal.subset_span ⟨N, fun d hd => ?_⟩, fun hr => ?_⟩

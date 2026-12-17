@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Quot
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.GroupTheory.LocalCores.Components
 
 public section
 
@@ -9,14 +10,10 @@ namespace CFSG.ComponentClassification.AS76b
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmbedding
 
-theorem layer_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.layer A).map e.toMonoidHom = CFSG.layer B :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem comap_layer_quotient_of_eq_bot {H : Type*} [Group H] (N : Subgroup H) [N.Normal]
     (hN : N = ⊥) : (CFSG.layer (H ⧸ N)).comap (QuotientGroup.mk' N) = CFSG.layer H := by
   subst hN
-  rw [← layer_map_mulEquiv (QuotientGroup.quotientBot (G := H))]
+  rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (QuotientGroup.quotientBot (G := H))]
   ext x
   constructor
   · intro hx
@@ -30,10 +27,7 @@ variable {G : Type} [Group G]
 theorem twoPrimeLayerIn_top_eq_layer (hO : CFSG.Assembly.oddCore (⊤ : Subgroup G) = ⊥) :
     twoPrimeLayerIn (⊤ : Subgroup G) = CFSG.layer G := by
   rw [twoPrimeLayerIn, comap_layer_quotient_of_eq_bot _ hO]
-  exact layer_map_mulEquiv (Subgroup.topEquiv (G := G))
-
-theorem generalizedFitting_normal : (CFSG.generalizedFitting G).Normal :=
-  (CFSG.LocalCores.generalized_fitting_characteristic (G := G)).2
+  exact Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (Subgroup.topEquiv (G := G))
 
 variable [Finite G]
 
@@ -183,3 +177,9 @@ theorem false_of_normalIn_twoPrimeLayerIn_top {K : Subgroup G} (hK : TightlyEmbe
         (even_card_of_isSimpleGroup hc)
 
 end CFSG.ComponentClassification.AS76b
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.HS7
+
+end CFSG.ComponentClassification.HSFLit.HS7

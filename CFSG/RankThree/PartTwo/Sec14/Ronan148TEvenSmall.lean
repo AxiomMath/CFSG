@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YD8
 import CFSG.LocalAnalysis.OddStandard.ONanB2D8
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Small
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutOmega
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -177,7 +179,7 @@ theorem eq_scalar_of_commute_special [CharP F 2] {s t y : GL (Fin 3) F} {a φ b 
   have hNN : N * N = 0 := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       map_zero, LinearMap.zero_apply]
     obtain ⟨c, hc⟩ := exists_eq_smul_of_dotProduct_eq_zero (y := N *ᵥ v) hli hφb hψb
       (by rw [Matrix.dotProduct_mulVec, hφN, zero_dotProduct])
@@ -470,10 +472,6 @@ theorem elat_mul_elat_center {b δ δ' : Fin 3 → F} (h : δ ⬝ᵥ b = 0) :
   rw [mul_add, add_mul, add_mul, one_mul, mul_one, one_mul, vecMulVec_mul_vecMulVec, h, zero_smul,
     vecMulVec_zero, add_zero, vecMulVec_add, add_assoc]
 
-theorem vec_add_self (c : Fin 3 → F) : c + c = 0 := by
-  ext i
-  exact CharTwo.add_self_eq_zero (c i)
-
 noncomputable def axisElatGroup (D : Subgroup (GL (Fin 3) F)) (φ : Fin 3 → F) : Subgroup D where
   carrier := {x | ∃ c : Fin 3 → F, φ ⬝ᵥ c = 0 ∧
     ((x : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 + vecMulVec c φ}
@@ -486,7 +484,7 @@ noncomputable def axisElatGroup (D : Subgroup (GL (Fin 3) F)) (φ : Fin 3 → F)
     rintro x ⟨c, hc, hx⟩
     refine ⟨c, hc, ?_⟩
     have hxx : x * x = 1 := Subtype.ext (Units.ext (by
-      rw [Subgroup.coe_mul, Units.val_mul, hx, elat_mul_elat_axis hc, vec_add_self,
+      rw [Subgroup.coe_mul, Units.val_mul, hx, elat_mul_elat_axis hc, kpgl_add_self,
         zero_vecMulVec, add_zero]
       rfl))
     rw [inv_eq_of_mul_eq_one_right hxx, hx]
@@ -503,7 +501,7 @@ noncomputable def centerElatGroup (D : Subgroup (GL (Fin 3) F)) (b : Fin 3 → F
     rintro x ⟨δ, hδ, hx⟩
     refine ⟨δ, hδ, ?_⟩
     have hxx : x * x = 1 := Subtype.ext (Units.ext (by
-      rw [Subgroup.coe_mul, Units.val_mul, hx, elat_mul_elat_center hδ, vec_add_self,
+      rw [Subgroup.coe_mul, Units.val_mul, hx, elat_mul_elat_center hδ, kpgl_add_self,
         vecMulVec_zero, add_zero]
       rfl))
     rw [inv_eq_of_mul_eq_one_right hxx, hx]
@@ -522,7 +520,7 @@ theorem axisElatGroup_mul_self {D : Subgroup (GL (Fin 3) F)} {φ : Fin 3 → F} 
   obtain ⟨c, hc, hxm⟩ := hx
   apply Subtype.ext
   apply Units.ext
-  rw [Subgroup.coe_mul, Units.val_mul, hxm, elat_mul_elat_axis hc, vec_add_self, zero_vecMulVec,
+  rw [Subgroup.coe_mul, Units.val_mul, hxm, elat_mul_elat_axis hc, kpgl_add_self, zero_vecMulVec,
     add_zero]
   rfl
 
@@ -540,7 +538,7 @@ theorem centerElatGroup_mul_self {D : Subgroup (GL (Fin 3) F)} {b : Fin 3 → F}
   obtain ⟨δ, hδ, hxm⟩ := hx
   apply Subtype.ext
   apply Units.ext
-  rw [Subgroup.coe_mul, Units.val_mul, hxm, elat_mul_elat_center hδ, vec_add_self, vecMulVec_zero,
+  rw [Subgroup.coe_mul, Units.val_mul, hxm, elat_mul_elat_center hδ, kpgl_add_self, vecMulVec_zero,
     add_zero]
   rfl
 
@@ -611,12 +609,12 @@ theorem card_le_four_of_sylow {G : Type*} [Group G] [Finite G] (T : Sylow 2 G)
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G T T'
     apply hst
     have hs' : g * s * g⁻¹ ∈ E := by
-      rw [hEq, ← hg, CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff]
+      rw [hEq, ← hg, CGT.T75B.mem_smul_sylow]
       have e : g⁻¹ * (g * s * g⁻¹) * g = s := by group
       rw [e]
       exact hsT
     have ht' : g * t * g⁻¹ ∈ E := by
-      rw [hEq, ← hg, CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff]
+      rw [hEq, ← hg, CGT.T75B.mem_smul_sylow]
       have e : g⁻¹ * (g * t * g⁻¹) * g = t := by group
       rw [e]
       exact htT
@@ -683,7 +681,7 @@ theorem conj_sq_of_sylow_eight {X : Type*} [Group X] [Finite X] (hs : IsSimpleGr
   rcases hs.eq_bot_or_eq_top_of_normal N with h | h
   · obtain ⟨a', b', hab'⟩ := hnab
     apply hab'
-    refine CFSG.RankThree.PartTwo.Sec16.KL3SubProof.mul_comm_of_forall_sq_eq_one (fun y => ?_) a' b'
+    refine gold_comm_of_sq_eq_one (fun y => ?_) a' b'
     have := hNsq y
     rwa [h, Subgroup.mem_bot] at this
   · exact huN (h ▸ Subgroup.mem_top u)

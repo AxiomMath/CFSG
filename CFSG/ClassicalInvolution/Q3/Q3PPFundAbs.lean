@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundFix
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,27 +13,6 @@ open CFSG.ComponentClassification CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvo
 @[expose] def OutOne (X : Type) [Group X] : Prop :=
   ∀ a b : MulAut X, (∀ g : X, a ≠ MulAut.conj g) → (∀ g : X, b ≠ MulAut.conj g) →
     ∃ g : X, a = MulAut.conj g * b
-
-theorem mulAut_mul_conj {X : Type} [Group X] (b : MulAut X) (m : X) :
-    b * MulAut.conj m = MulAut.conj (b m) * b := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem conj_eq_one_iff_of_center_eq_bot {X : Type} [Group X] (hZ : Subgroup.center X = ⊥)
-    (g : X) : MulAut.conj g = 1 ↔ g = 1 := by
-  constructor
-  · intro hg
-    have hc : g ∈ Subgroup.center X := by
-      rw [Subgroup.mem_center_iff]
-      intro x
-      have := congrArg (fun φ : MulAut X => φ x) hg
-      simp only [MulAut.conj_apply, MulAut.one_apply] at this
-      calc x * g = (g * x * g⁻¹) * g := by rw [this]
-        _ = g * x := by group
-    rw [hZ] at hc
-    exact hc
-  · rintro rfl
-    exact map_one _
 
 theorem OutOne.of_card_dvd_two {X : Type} [Group X]
     (h : Nat.card (OuterAutomorphisms.Outer X) ∣ 2) : OutOne X := by
@@ -56,15 +36,10 @@ theorem OutOne.of_card_dvd_two {X : Type} [Group X]
     rw [hy _ (hnot a ha), hy _ (hnot b hb)]
   obtain ⟨k, hk⟩ := (QuotientGroup.eq.mp hab)
   refine ⟨b (k⁻¹), ?_⟩
-  rw [← mulAut_mul_conj, map_inv]
+  rw [← mulAut_mul_conj_eq, map_inv]
   have : MulAut.conj k = a⁻¹ * b := hk
   calc a = b * (a⁻¹ * b)⁻¹ := by group
     _ = b * (MulAut.conj k)⁻¹ := by rw [this]
-
-theorem congr_conj {A B : Type} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    MulAut.congr e (MulAut.conj a) = MulAut.conj (e a) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem OutOne.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : OutOne A) :
     OutOne B := by
@@ -73,11 +48,11 @@ theorem OutOne.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : 
       ∀ g : A, (MulAut.congr e).symm c ≠ MulAut.conj g := by
     intro c hc g hg
     apply hc (e g)
-    rw [← congr_conj, ← hg, MulEquiv.apply_symm_apply]
+    rw [← congr_conj', ← hg, MulEquiv.apply_symm_apply]
   obtain ⟨g, hg⟩ := h _ _ (hp a ha) (hp b hb)
   refine ⟨e g, ?_⟩
   have h1 := congrArg (MulAut.congr e) hg
-  rwa [MulEquiv.apply_symm_apply, map_mul, congr_conj, MulEquiv.apply_symm_apply] at h1
+  rwa [MulEquiv.apply_symm_apply, map_mul, congr_conj', MulEquiv.apply_symm_apply] at h1
 
 theorem eq_one_or_conj_of_invol {X : Type} [Group X] (hZ : Subgroup.center X = ⊥)
     (hout : OutOne X) {R : Subgroup X} {t : X} (ht : t * t = 1) (ht1 : t ≠ 1)
@@ -150,14 +125,6 @@ theorem eq_one_or_conj_of_invol {X : Type} [Group X] (hZ : Subgroup.center X = �
     rw [hsq] at hρ2
     exact hct1 hρ2
 
-theorem fixedSubgroup_conj_eq {X : Type} [Group X] (s : X) :
-    fixedSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set X) := by
-  ext x
-  rw [mem_fixedSubgroup_iff, Subgroup.mem_centralizer_singleton_iff]
-  change s * x * s⁻¹ = x ↔ x * s = s * x
-  rw [mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 theorem fixedSubgroup_one_eq_top {X : Type} [Group X] : fixedSubgroup (1 : MulAut X) = ⊤ := by
   ext x
   simp [mem_fixedSubgroup_iff]
@@ -215,7 +182,7 @@ theorem inv_classification_transport {A B : Type} [Group A] [Group B] (e : A ≃
       apply hs1
       have := congrArg e h3
       rwa [MulEquiv.apply_symm_apply, map_one] at this
-    · rw [← hback, hs, congr_conj]
+    · rw [← hback, hs, congr_conj']
 
 theorem OutOne.of_center_eq_bot {G : Type} [Group G] (hZ : Subgroup.center G = ⊥)
     (h : OutOne (G ⧸ Subgroup.center G)) : OutOne G := by

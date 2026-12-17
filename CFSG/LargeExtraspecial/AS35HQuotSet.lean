@@ -20,10 +20,6 @@ section Quot
 
 variable {x : G}
 
-theorem pow_three_of_orderOf (hx3 : orderOf x = 3) : x ^ 3 = 1 := by
-  rw [← hx3]
-  exact pow_orderOf_eq_one x
-
 theorem pow_four_of_mem_QG [Finite G] {y : G} (hy : y ∈ S.QG) : y ^ 4 = 1 := by
   rcases S.sq_eq_one_or_z hy with h | h
   · rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h, one_pow]

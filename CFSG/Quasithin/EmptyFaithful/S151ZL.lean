@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZK
 public import CFSG.Quasithin.EmptyFaithful.S151ZE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin.FLc
 
 variable {A : Type} [Group A]
-
-theorem zl_conjSub_eq {K : Subgroup A} {s : A} (hs : s ∈ Subgroup.normalizer (K : Set A)) :
-    conjSub s K = K := by
-  ext x
-  rw [mem_conjSub]
-  have := Subgroup.mem_normalizer_iff.mp (inv_mem hs) x
-  simpa using this.symm
-
-theorem zl_mem_normalizer {K : Subgroup A} {s : A} (h : conjSub s K = K) :
-    s ∈ Subgroup.normalizer (K : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have : s * x * s⁻¹ ∈ conjSub s K ↔ s⁻¹ * (s * x * s⁻¹) * s ∈ K := mem_conjSub
-  rw [h] at this
-  simpa [mul_assoc] using this.symm
-
-theorem zl_conj_le {L K : Subgroup A} {s : A} (hs : s ∈ Subgroup.normalizer (L : Set A))
-    (hKL : K ≤ L) : conjSub s K ≤ L := by
-  intro x hx
-  rw [mem_conjSub] at hx
-  have h1 := hKL hx
-  have := (Subgroup.mem_normalizer_iff.mp hs _).mp h1
-  simpa [mul_assoc] using this
 
 theorem zl_le_conj {B K : Subgroup A} {s : A} (hBs : conjSub s B = B) (hBK : B ≤ K) :
     B ≤ conjSub s K := by
@@ -74,7 +52,7 @@ theorem gen_core [Finite A] {L S B : Subgroup A} {n : ℕ} (hBdef : B = S ⊓ L)
   have hBL : B ≤ L := hBdef ▸ inf_le_right
   have hSB : ∀ s ∈ S, s ∈ Subgroup.normalizer (B : Set A) := fun s hs => by
     rw [hBdef]
-    exact zb_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
   have hdich : ∀ s ∈ S,
       (∀ K : Subgroup A, B ≤ K → K ≤ L → D.cutsOf (conjSub s K) = D.cutsOf K) ∨
       (∀ K : Subgroup A, B ≤ K → K ≤ L → D.cutsOf (conjSub s K) = flipNodes n (D.cutsOf K)) :=

@@ -55,30 +55,6 @@ open CFSG.RankThree.PartOne.KE (twistedFixedPoints mem_twistedFixedPoints froben
   D4TrialityLayer d4Nodes)
 
 
-private theorem lk0xlqd4un_swapLayerFine_generic
-    {τ : Tag} [E6Sub τ] {L : Type} [Field L] [IsAlgClosed L] {ℓ f : ℕ} [Fact ℓ.Prime] [CharP L ℓ]
-    (hf : 1 ≤ f) (σ : Equiv.Perm (Fin Tag.D4.rank))
-    (hE : ∃ n₂ : ModGL Tag.E6 L, Acts n₂ σ ∧ E6Fix (ℓ := ℓ) f n₂ ∧
-      OmegaMinus8Fine ℓ f (fixE6 ℓ f n₂))
-    (π : Equiv.Perm (Fin τ.rank)) (hπσ : ∀ k : Fin Tag.D4.rank, π (d4Id k) = d4Id (σ k))
-    (hπ : ∀ i ∈ d4Set τ, π i ∈ d4Set τ) (hπ' : ∀ i ∈ d4Set τ, π.symm i ∈ d4Set τ)
-    (n : ModGL τ L) (hn : n ∈ monomialSubgroup τ L)
-    (hact : ∃ u ∈ parabolicWeylGroup τ (d4Nodes τ), ∀ α ∈ parabolicRoots τ (d4Nodes τ),
-      weylQuotientHom τ L ⟨n, hn⟩ • α = u • permLattice π α)
-    (P : Subgroup (ModGL τ L)) (hP : P = rootSpan τ L (parabolicRoots τ (d4Nodes τ)) ⊓
-      twistedFixedPoints n (Units.map (entrywiseHom (iterateFrobenius L ℓ f)))) :
-    OmegaMinus8Fine ℓ f P := by
-  obtain ⟨n₂, h₂, -, hfine⟩ := hE
-  obtain ⟨u, hu, hu'⟩ := hact
-  have hact' : ∀ j ∈ d4Set τ, weylQuotientHom τ L ⟨n, hn⟩ • (Pi.single j 1 : Fin τ.rank → ℤ) =
-      u • (Pi.single (π j) 1 : Fin τ.rank → ℤ) := fun j hj => by
-    have := hu' _ (single_mem_parabolicRoots hj)
-    rwa [permLattice_single] at this
-  obtain ⟨n₁, h, hn₁, hh, hgen, hlang⟩ := exists_conj_twistedFixed hf hn hπ hπ' hu hact'
-  have hstd : StdSwap n₁ π σ := ⟨hπ, hπ', hπσ, hgen⟩
-  rw [← subsystemGroup_eq_rootSpan] at hP
-  exact fine_layer_swap hstd h₂ hfine hh hlang hP
-
 private theorem lk0xlqd4un_d4SwapLayerFine_of_leafSwap
     {τ : Tag} [E6Sub τ]
     (hleaf : ∀ i j : Fin τ.rank, (i.val = 1 ∨ i.val = 2 ∨ i.val = 4) →
@@ -96,11 +72,11 @@ private theorem lk0xlqd4un_d4SwapLayerFine_of_leafSwap
   have hj' : j.val = 1 ∨ j.val = 2 ∨ j.val = 4 := by simpa using hj
   obtain ⟨hcases, hπ, hπ'⟩ := hleaf i j hi' hj' hij
   rcases hcases with h1 | h2 | h3
-  · exact lk0xlqd4un_swapLayerFine_generic hf (Equiv.swap 1 3) (exists_fix_swap13_fine hf)
+  · exact E6FourFine.swapLayerFine_generic hf (Equiv.swap 1 3) (exists_fix_swap13_fine hf)
       (Equiv.swap i j) h1 (fun x hx => hπ x hx) (fun x hx => hπ' x hx) n hn hact P hP
-  · exact lk0xlqd4un_swapLayerFine_generic hf (Equiv.swap 0 3) (exists_fix_swap03_fine hf)
+  · exact E6FourFine.swapLayerFine_generic hf (Equiv.swap 0 3) (exists_fix_swap03_fine hf)
       (Equiv.swap i j) h2 (fun x hx => hπ x hx) (fun x hx => hπ' x hx) n hn hact P hP
-  · exact lk0xlqd4un_swapLayerFine_generic hf (Equiv.swap 0 1) (exists_fix_swap01_fine hf)
+  · exact E6FourFine.swapLayerFine_generic hf (Equiv.swap 0 1) (exists_fix_swap01_fine hf)
       (Equiv.swap i j) h3 (fun x hx => hπ x hx) (fun x hx => hπ' x hx) n hn hact P hP
 
 theorem lq_d4SwapLayerFine_E7 :
@@ -117,21 +93,10 @@ private def lk0xlqd4un_RefJ (τ : Tag) : Set (WeylGroup τ) :=
 private def lk0xlqd4un_D4Ev {τ : Tag} (x : Fin τ.rank → ℤ) : Prop :=
   ∀ j ∈ d4Nodes τ, 2 ∣ iform x (Pi.single j 1)
 
-private theorem lk0xlqd4un_iform_expand
-    {τ : Tag} (x γ : Fin τ.rank → ℤ) :
-    iform x γ = ∑ k, γ k * iform x (Pi.single k 1) := by
-  conv_lhs => rw [← Finset.univ_sum_single γ]
-  rw [iform_finset_sum_right]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have h : (Pi.single k (γ k) : Fin τ.rank → ℤ) = γ k • (Pi.single k 1) := by
-    ext j
-    simp [Pi.single_apply]
-  rw [h, iform_smul_right]
-
 private theorem lk0xlqd4un_even_iform
     {τ : Tag} {x γ : Fin τ.rank → ℤ} (hx : lk0xlqd4un_D4Ev x)
     (hγ : ∀ k ∉ d4Nodes τ, γ k = 0) : 2 ∣ iform x γ := by
-  rw [lk0xlqd4un_iform_expand]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   refine Finset.dvd_sum fun k _ => ?_
   by_cases hk : k ∈ d4Nodes τ
   · exact Dvd.dvd.mul_left (hx k hk) _
@@ -487,7 +452,7 @@ theorem lq_d4_untw
         hsq).elim
     · exact (lk0xlqd4un_not_inner_sq_leafThreeCycle hτ h14 h24.symm h12 hv1 hv4 hv2 hu' hu'' fw
         hact hsq).elim
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end CFSG.StandardType.GGK0LQ

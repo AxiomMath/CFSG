@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LangRankOne
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -10,14 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Minu
   CFSG.LieType.Steinberg.TwistedE6
 
 namespace TwE6Lang
-
-theorem mul_rearrange_four {X : Type*} [Group X] {g₀ g₁ g₂ g₃ m₀ m₁ m₂ m₃ : X}
-    (h01 : Commute m₀ g₁) (h02 : Commute m₀ g₂) (h03 : Commute m₀ g₃) (h12 : Commute m₁ g₂)
-    (h13 : Commute m₁ g₃) (h23 : Commute m₂ g₃) :
-    g₀ * m₀ * (g₁ * m₁) * (g₂ * m₂) * (g₃ * m₃) = g₀ * g₁ * g₂ * g₃ * (m₀ * m₁ * m₂ * m₃) := by
-  simp only [mul_assoc]
-  rw [h01.left_comm, h12.left_comm, h02.left_comm, h23.left_comm, h13.left_comm,
-    h03.left_comm]
 
 
 @[expose] def frameWord : Fin 4 → List (Fin (Tag.rank .F4)) :=

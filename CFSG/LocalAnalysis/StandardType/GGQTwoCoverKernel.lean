@@ -41,7 +41,7 @@ theorem pPrimeCore_complement_of_central_quotient
     Subgroup.isNilpotent_of_ker_le_center (QuotientGroup.mk' N)
       (by simpa [QuotientGroup.ker_mk'] using hNZ)
   have hdec : (⊤ : Subgroup C) ≤ pCore p C ⊔ K :=
-    CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (p := p) hCnil
+    GorensteinWalter.top_le_pCore_sup_pPrimeCore (p := p) hCnil
   have hOpP : pCore p C ≤ (P : Subgroup C) :=
     (CFSG.pCore_isPGroup (p := p) (G := C)).le_sylow_of_normal P
   have hsup : K ⊔ (P : Subgroup C) = ⊤ := by

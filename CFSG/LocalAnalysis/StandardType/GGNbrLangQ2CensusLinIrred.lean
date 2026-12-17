@@ -12,24 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem q2cLI_map_ggAutFixedSubgroup {R R' : Type*} [Group R] [Group R']
-    (e : R ≃* R') (σ : MulAut R) :
-    (ggAutFixedSubgroup σ).map e.toMonoidHom =
-      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.congr e σ) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup]
-    have hy' : σ y = y := (mem_ggAutFixedSubgroup σ y).mp hy
-    simp [MulAut.congr_apply, hy']
-  · intro hx
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup] at hx
-    have hx' : e (σ (e.symm x)) = x := by simpa [MulAut.congr_apply] using hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    apply e.injective
-    rw [MulEquiv.apply_symm_apply]
-    exact hx'
-
 theorem q2c_lin_irred {N p : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
     (hp : p.Prime) (hp2 : p ≠ 2) (_hpF : p ∣ Nat.card F - 1) (_h4 : 4 ≤ Nat.card F) (_hN : 2 ≤ N)
     {g : GL (Fin N) F} {c : Fˣ} (hc : ∀ z : Fˣ, z ^ p ≠ c)

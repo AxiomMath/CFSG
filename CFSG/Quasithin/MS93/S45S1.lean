@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S45C1
 import CFSG.Quasithin.MS93.S4A431
 public import CFSG.Quasithin.MS93.S45Gp
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -55,7 +56,7 @@ theorem commutator_vv_le_hloc {δ β : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _
     vi_le_vi _ (by rw [tdist_comm, (SimpleGraph.dist_eq_one_iff_adj).mpr hβ])
   have hHn := c.stab_le_normalizer_hloc δ
   refine (Subgroup.commutator_mono (S4A.vv_le_vi_sup_commutator h c.full hδ hβ) le_rfl).trans ?_
-  refine commutator_sup_left_le ((hVi.trans hVs).trans hHn)
+  refine CFSG.commutator_sup_le_of ((hVi.trans hVs).trans hHn)
     (((c.vcirc_le_vv δ).trans hVs).trans hHn) ?_ ?_
   · rw [Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hcen]
     exact bot_le

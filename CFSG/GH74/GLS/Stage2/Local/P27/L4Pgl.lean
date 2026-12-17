@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic_2
 
 public section
 
@@ -17,100 +19,9 @@ section Join
 
 variable {X : Type*} [Group X] {P : Subgroup X} {y : X}
 
-theorem mem_sup_zpowers_of_sq_one (hy2 : y * y = 1) (hyN : y ∈ normalizer (P : Set X)) {b : X}
-    (hb : b ∈ P ⊔ zpowers y) : b ∈ P ∨ b * y ∈ P := by
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-  have hconj : ∀ p ∈ P, y * p * y ∈ P := by
-    intro p hp
-    have := (Subgroup.mem_normalizer_iff.1 hyN p).1 hp
-    simpa [hyi] using this
-  rw [Subgroup.sup_eq_closure] at hb
-  induction hb using Subgroup.closure_induction with
-  | mem g hg =>
-    rcases hg with hg | hg
-    · exact Or.inl hg
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-      rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-      · left
-        have : y ^ (2 * m) = 1 := by
-          rw [zpow_mul, zpow_two, hy2, one_zpow]
-        rw [this]
-        exact P.one_mem
-      · right
-        have : y ^ (2 * m + 1) * y = 1 := by
-          rw [zpow_add_one, zpow_mul, zpow_two, hy2, one_zpow, one_mul, hy2]
-        rw [this]
-        exact P.one_mem
-  | one => exact Or.inl P.one_mem
-  | mul a b _ _ ha hb =>
-    rcases ha with ha | ha <;> rcases hb with hb | hb
-    · exact Or.inl (P.mul_mem ha hb)
-    · exact Or.inr (by
-        have : a * b * y = a * (b * y) := by group
-        rw [this]
-        exact P.mul_mem ha hb)
-    · refine Or.inr ?_
-      have : a * b * y = (a * y) * (y * b * y) := by
-        calc a * b * y = a * (y * y) * b * y := by rw [hy2, mul_one]
-          _ = (a * y) * (y * b * y) := by group
-      rw [this]
-      exact P.mul_mem ha (hconj b hb)
-    · refine Or.inl ?_
-      have : a * b = (a * y) * (y * (b * y) * y) := by
-        calc a * b = a * (y * y) * b * (y * y) := by rw [hy2]; group
-          _ = (a * y) * (y * (b * y) * y) := by group
-      rw [this]
-      exact P.mul_mem ha (hconj _ hb)
-  | inv a _ ha =>
-    rcases ha with ha | ha
-    · exact Or.inl (P.inv_mem ha)
-    · refine Or.inr ?_
-      have h1 : y * (a * y)⁻¹ * y ∈ P := hconj _ (P.inv_mem ha)
-      have : a⁻¹ * y = y * (a * y)⁻¹ * y := by
-        calc a⁻¹ * y = y⁻¹ * y * a⁻¹ * y := by group
-          _ = y * y * a⁻¹ * y := by rw [hyi]
-          _ = y * (y⁻¹ * a⁻¹) * y := by rw [hyi]; group
-          _ = y * (a * y)⁻¹ * y := by group
-      rw [this]
-      exact h1
-
-theorem card_sup_zpowers [Finite X] (hy2 : y * y = 1) (hyN : y ∈ normalizer (P : Set X)) (hyP : y ∉ P) :
-    Nat.card ↥(P ⊔ zpowers y) = 2 * Nat.card ↥P := by
-  have hPA : P ≤ P ⊔ zpowers y := le_sup_left
-  have hyA : y ∈ P ⊔ zpowers y := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
-  have hidx : (P.subgroupOf (P ⊔ zpowers y)).index = 2 := by
-    rw [Subgroup.index_eq_two_iff]
-    refine ⟨⟨y, hyA⟩, fun b => ?_⟩
-    have hb := mem_sup_zpowers_of_sq_one hy2 hyN b.2
-    have hnot : ¬ ((b : X) ∈ P ∧ (b : X) * y ∈ P) := by
-      rintro ⟨h1, h2⟩
-      apply hyP
-      have := P.mul_mem (P.inv_mem h1) h2
-      simpa using this
-    simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul]
-    rcases hb with hb | hb
-    · exact Or.inr ⟨hb, fun h => hnot ⟨hb, h⟩⟩
-    · exact Or.inl ⟨hb, fun h => hnot ⟨h, hb⟩⟩
-  have h1 := Subgroup.index_mul_card (P.subgroupOf (P ⊔ zpowers y))
-  rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPA).toEquiv] at h1
-  exact h1.symm
-
 end Join
 
 section SL2
-
-theorem card_hasSL2Model {K : Type} [Group K] {q : ℕ} (h : HasSL2Model K (fun s => s = q)) :
-    Nat.card K = q * (q ^ 2 - 1) := by
-  obtain ⟨F, hF, hFin, hFq, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, ← Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv,
-    CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F, hFq]
-
-theorem card_center_le_two {K : Type} [Group K] {P : ℕ → Prop} (h : HasSL2Model K P) :
-    Nat.card (center K) ≤ 2 := by
-  obtain ⟨F, hF, hFin, -, ⟨e⟩⟩ := h
-  rw [Nat.card_congr (Subgroup.centerCongr (e.trans (specialLinearGroupEquivStatedSL 2 F).symm)).toEquiv,
-    Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (i := (0 : Fin 2)) (R := F)).toEquiv]
-  simpa using card_rootsOfUnity F 2
 
 end SL2
 
@@ -127,8 +38,8 @@ theorem exists_dihedral_hom_of_pglOver {X : Type} [Group X] [Finite X] {L P : Su
       IVK.IsDihedralTwoGroup D a := by
   classical
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hLcard : Nat.card ↥L = q * (q ^ 2 - 1) := L4Pgl.card_hasSL2Model hL
-  have hZle : Nat.card ↥(center ↥L) ≤ 2 := L4Pgl.card_center_le_two hL
+  have hLcard : Nat.card ↥L = q * (q ^ 2 - 1) := IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model hL
+  have hZle : Nat.card ↥(center ↥L) ≤ 2 := Final.L26.card_center_le_two_of_hasSL2Model hL
   obtain ⟨hZn, F, iF, fF, hFq, ⟨φ⟩⟩ := h
   set Z : Subgroup X := (center ↥L).map L.subtype with hZdef
   set N : Subgroup X := L ⊔ zpowers y with hNdef
@@ -181,7 +92,7 @@ theorem exists_dihedral_hom_of_pglOver {X : Type} [Group X] [Finite X] {L P : Su
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZA).toEquiv]
     exact hZ2
   have hAcard : Nat.card ↥A = 2 * 2 ^ a := by
-    rw [hAdef, L4Pgl.card_sup_zpowers hy2 hyN hyP, hPcard]
+    rw [hAdef, SeitzReduction.LinearPilot.card_sup_zpowers_eq hy2 hyN hyP, hPcard]
   have hHcard : Nat.card ↥f₀.range = 2 ^ a := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f₀.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange f₀).toEquiv, hkercard, hAcard] at h1

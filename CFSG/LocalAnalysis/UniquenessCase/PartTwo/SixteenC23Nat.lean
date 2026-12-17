@@ -8,14 +8,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Quasithin.H13.Orbit CFSG.Assembly.LowTwoRank
 
-theorem c23_binaryNatural_stable {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)}
-    {U Z : Subgroup V} {d a : ℕ} (h : BinaryNaturalSL H U Z d a) :
-    ∀ φ ∈ H, ∀ u ∈ U, (φ : MulAut V) u ∈ U := by
-  obtain ⟨K, _, _, _, π, hπ⟩ := h
-  obtain ⟨-, -, -, hstable, -, -, -, -⟩ := hπ
-  intro φ hφ u hu
-  exact hstable ⟨φ, hφ⟩ u hu
-
 theorem c23_binaryNatural_transitive {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)}
     {U : Subgroup V} (h : BinaryNaturalSL H U ⊥ 3 1) :
     ∀ u ∈ U, u ≠ 1 → ∀ u' ∈ U, u' ≠ 1 → ∃ φ ∈ H, (φ : MulAut V) u = u' := by

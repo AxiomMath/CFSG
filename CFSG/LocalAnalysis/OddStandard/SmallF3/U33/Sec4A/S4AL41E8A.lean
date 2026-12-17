@@ -15,17 +15,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
 
-omit [Finite G] in
-theorem l41_e8_comm {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have : IsMulCommutative E := hE.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) (⟨b, hb⟩ : E))
-
-omit [Finite G] in
-theorem l41_e8_inv {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) {a : G}
-    (ha : a ∈ E) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hE.2 a ha)
-
 theorem l41_e8_t_mem_S (h : L41GPh1 t L S x₁ x₂ lam rho) : t ∈ S :=
   h.basic.normal_W.1 (Subgroup.mem_sup_left h.hyp.mem_twoCore)
 
@@ -64,7 +53,7 @@ theorem l41_e8_card_S (h : L41GPh5 t L S x₁ x₂ lam rho) : Nat.card S = 2 ^ 6
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp2 : twoCore t = zpowers t := h.p2
   have hord : orderOf t = 2 :=
-    orderOf_eq_prime (by rw [pow_two]; exact t_mul_self h.hyp) (t_ne_one h.hyp)
+    orderOf_eq_prime (by rw [pow_two]; exact S4B.p12a_hyp_t_sq h.hyp) (t_ne_one h.hyp)
   have h1 := h.basic.card_S
   rw [hp2, Nat.card_zpowers, hord] at h1
   rw [h1]
@@ -129,7 +118,7 @@ theorem L41E8Data.inf_S_eq (h : L41GPh2 t L S x₁ x₂ lam rho) {𝒮 E : Subgr
     (d : L41E8Data t S 𝒮 E) : E ⊓ S = fourGrp x₁ x₂ := by
   have htS : t ∈ S := l41_e8_t_mem_S h.toL41GPh1
   have hCE := four_le_card_inf_centralizer d.le_𝒮 d.normal_𝒮 d.elem d.card (d.S_le htS)
-    (t_mul_self h.hyp)
+    (S4B.p12a_hyp_t_sq h.hyp)
   have hE0 := d.cent_eq h.toCtx0.le_invCent
   have hES_A : E ⊓ S ≤ ctxE t x₁ x₂ := by
     have hN : NormalIn (E ⊓ S) S := by
@@ -154,7 +143,7 @@ theorem L41E8Data.inf_S_eq (h : L41GPh2 t L S x₁ x₂ lam rho) {𝒮 E : Subgr
 theorem L41E8Data.le_N (h : L41GPh2 t L S x₁ x₂ lam rho) {𝒮 E : Subgroup G}
     (d : L41E8Data t S 𝒮 E) : E ≤ l41N t x₁ x₂ := by
   have htS : t ∈ S := l41_e8_t_mem_S h.toL41GPh1
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hEF : E ⊓ S = fourGrp x₁ x₂ := d.inf_S_eq h
   have hE0 := d.cent_eq h.toCtx0.le_invCent
@@ -176,7 +165,7 @@ theorem L41E8Data.le_N (h : L41GPh2 t L S x₁ x₂ lam rho) {𝒮 E : Subgroup 
     rw [hu_def]
     calc t * (t * e * t⁻¹) = (t * t) * e * t⁻¹ := by group
       _ = e * t := by rw [ht2, one_mul, htinv]
-  have hcommu : u * e = e * u := l41_e8_comm d.elem huE he
+  have hcommu : u * e = e * u := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian d.elem huE he
   have hcent : e * u ∈ centralizer ({t} : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -193,13 +182,13 @@ theorem L41E8Data.le_N (h : L41GPh2 t L S x₁ x₂ lam rho) {𝒮 E : Subgroup 
     rw [hE0, hEF] at hmem
     exact hmem
   have hconj : e * t * e⁻¹ = (e * u) * t := by
-    have hui : u⁻¹ = u := l41_e8_inv d.elem huE
+    have hui : u⁻¹ = u := Omega.local_u_inv d.elem huE
     calc e * t * e⁻¹ = e * (t * e⁻¹ * t⁻¹) * t := by group
       _ = e * (t * e * t⁻¹)⁻¹ * t := by group
       _ = e * u⁻¹ * t := by rw [← hu_def]
       _ = (e * u) * t := by rw [hui]
   have hfix : ∀ f ∈ fourGrp x₁ x₂, e * f * e⁻¹ = f := fun f hf => by
-    rw [l41_e8_comm d.elem he (hFE hf)]
+    rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian d.elem he (hFE hf)]
     group
   have hconjA : ∀ a ∈ ctxE t x₁ x₂, e * a * e⁻¹ ∈ ctxE t x₁ x₂ := by
     intro a ha
@@ -228,6 +217,6 @@ theorem L41E8Data.le_N (h : L41GPh2 t L S x₁ x₂ lam rho) {𝒮 E : Subgroup 
       have hxi : e * x⁻¹ * e⁻¹ = (e * x * e⁻¹)⁻¹ := by group
       rw [hxi]
       exact (ctxE t x₁ x₂).inv_mem hx
-  exact mem_normalizer_of_conj_mem hconjA
+  exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hconjA
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

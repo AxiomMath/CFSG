@@ -11,6 +11,7 @@ public import CFSG.Certificates.Kernel.Pk442010Sound
 public import CFSG.Certificates.Kernel.OrbRow.PRepFacts
 public import Certificates.Data.OmegaPkFacts
 public import CFSG.Certificates.Kernel.OrbRow.WordRep
+import CFSG.Mathlib.Data.Nat.Init
 
 set_option maxRecDepth 400000
 
@@ -116,14 +117,6 @@ theorem code_mem (A : SL23) : ∃ i < 24, csAt csW i = code A := by
 theorem code_surj {i : ℕ} (hi : i < 24) : ∃ A : SL23, code A = csAt csW i :=
   ⟨_, ((dfacts i hi).2.2).symm⟩
 
-theorem nd (a b : ℕ) : Nat.div a b = a / b := rfl
-
-theorem nm (a b : ℕ) : Nat.mod a b = a % b := rfl
-
-theorem nml (a b : ℕ) : Nat.mul a b = a * b := rfl
-
-theorem na (a b : ℕ) : Nat.add a b = a + b := rfl
-
 theorem digits {a b c d : ℕ} (_ha : a < 3) (hb : b < 3) (hc : c < 3) (hd : d < 3) :
     (27 * a + 9 * b + 3 * c + d) / 27 = a ∧ (27 * a + 9 * b + 3 * c + d) / 9 % 3 = b ∧
       (27 * a + 9 * b + 3 * c + d) / 3 % 3 = c ∧ (27 * a + 9 * b + 3 * c + d) % 3 = d := by
@@ -134,7 +127,7 @@ theorem mulC_code (A B : SL23) : mulC (code A) (code B) = code (A * B) := by
   obtain ⟨a1, a2, a3, a4⟩ := digits (hv (A.1 0 0)) (hv (A.1 0 1)) (hv (A.1 1 0)) (hv (A.1 1 1))
   obtain ⟨b1, b2, b3, b4⟩ := digits (hv (B.1 0 0)) (hv (B.1 0 1)) (hv (B.1 1 0)) (hv (B.1 1 1))
   unfold mulC
-  simp only [PK.strictN_eq, nd, nm, nml, na, Certificates.OmegaPk.code, a1, a2, a3, a4, b1, b2, b3, b4,
+  simp only [PK.strictN_eq, CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.r_mul, CFSG.r_add, Certificates.OmegaPk.code, a1, a2, a3, a4, b1, b2, b3, b4,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, ZMod.val_add,
     ZMod.val_mul]
   omega
@@ -242,10 +235,10 @@ theorem sq_ne_of_ord {t : P45} (h : orderOf t = 2) : t * t = 1 ∧ t ≠ 1 := by
   exact absurd h (by decide)
 
 theorem ordA : orderOf (Certificates.P43Twin.tA ()) = 2 :=
-  (isInvK_iff KernelA45.hn45 htA).1 rho.2.2.2.2.1
+  (isInvK_iff CFSG.KC.Pk442010.hn45' htA).1 rho.2.2.2.2.1
 
 theorem ordB : orderOf (Certificates.P43Twin.tB ()) = 2 :=
-  (isInvK_iff KernelA45.hn45 htB).1 rho.2.2.2.2.2
+  (isInvK_iff CFSG.KC.Pk442010.hn45' htB).1 rho.2.2.2.2.2
 
 theorem cp_facts : ∃ c : ℕ → P45, (∀ i < CP.N, PR (CP.T i) (c i)) ∧ (∀ i < CP.N, c i ∈ pkC) ∧
     (∀ y ∈ pkC, ∃ i < CP.N, c i = y) ∧ (∀ i < CP.N, ∀ j < CP.N, c i = c j → i = j) ∧
@@ -254,7 +247,7 @@ theorem cp_facts : ∃ c : ℕ → P45, (∀ i < CP.N, PR (CP.T i) (c i)) ∧ (�
     rw [ids.1]
     exact prep_pidn (by norm_num) (by norm_num)
   have hgp : ∀ k < 2, PR (CP.G k) (cpg k) ∧ cpg k ∈ pkP := fun k hk => prep_word2 words.1 hk
-  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := cpg) KernelA45.hn45
+  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := cpg) CFSG.KC.Pk442010.hn45'
     (fun k hk => (hgp k hk).1) CP.cl CP.tr (by decide) h0 KernelA45.ps_lt CP.k
   obtain ⟨hcard, hall⟩ := group_of_reps (MonoidHom.id _) (fun _ _ h => h) cpg c
     ⟨0, by decide, hc0⟩ hmem hcl' hinj
@@ -266,7 +259,7 @@ theorem cp_facts : ∃ c : ℕ → P45, (∀ i < CP.N, PR (CP.T i) (c i)) ∧ (�
   have htP : Certificates.P43Twin.tA () ∈ pkP := by
     obtain ⟨i, hi, e⟩ := hitK_spec rho.2.2.2.1
     obtain ⟨m, hm, em⟩ := memRK_spec rho.2.2.1 i hi
-    have h1 : c m = Certificates.P43Twin.tA () := prep_unique (hc m hm) (by rw [em, e]; exact htA)
+    have h1 : c m = Certificates.P43Twin.tA () := Suz27216.suzPrep_eq (hc m hm) (by rw [em, e]; exact htA)
     rw [← h1]
     exact (Subgroup.mem_inf.1 (hle (hmem m hm))).1
   have hC : Nat.card pkC = 576 := by
@@ -291,7 +284,7 @@ theorem cq_facts : ∃ c : ℕ → P45, (∀ i < CQ.N, PR (CQ.T i) (c i)) ∧ (�
     rw [ids.2]
     exact prep_pidn (by norm_num) (by norm_num)
   have hgp : ∀ k < 4, PR (CQ.G k) (cqg k) ∧ cqg k ∈ pkP := fun k hk => prep_word2 words.2.1 hk
-  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := cqg) KernelA45.hn45
+  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := cqg) CFSG.KC.Pk442010.hn45'
     (fun k hk => (hgp k hk).1) CQ.cl CQ.tr (by decide) h0 KernelA45.ps_lt CQ.k
   obtain ⟨hcard, hall⟩ := group_of_reps (MonoidHom.id _) (fun _ _ h => h) cqg c
     ⟨0, by decide, hc0⟩ hmem hcl' hinj
@@ -302,7 +295,7 @@ theorem cq_facts : ∃ c : ℕ → P45, (∀ i < CQ.N, PR (CQ.T i) (c i)) ∧ (�
       (KernelA45.comm_of_eq22 (hgp k hk).1 htB (PK.allN_iff.1 gensC.2 k hk))⟩
   have htP : Certificates.P43Twin.tB () ∈ pkP := by
     obtain ⟨m, hm, em⟩ := memK_spec tBmem
-    have h1 : c m = Certificates.P43Twin.tB () := prep_unique (hc m hm) (by rw [em]; exact htB)
+    have h1 : c m = Certificates.P43Twin.tB () := Suz27216.suzPrep_eq (hc m hm) (by rw [em]; exact htB)
     rw [← h1]
     exact (Subgroup.mem_inf.1 (hle (hmem m hm))).1
   have hA : Nat.card ↥(KernelA45.A ⊓ centralizer ({Certificates.P43Twin.tB ()} : Set P45)) = 192 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Milestones.ASVolI.C1
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC
 open scoped MatrixGroups
-
-theorem burnsideC121_eq_one_of_mulVec {F : Type} [Field F] (g : SL(2, F))
-    (h : ∀ v : Fin 2 → F, (g : Matrix (Fin 2) (Fin 2) F).mulVec v = v) : g = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  have h1 := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.mulVec_single_one, Matrix.col_apply] at h1
-  rw [h1, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply, Pi.single_apply]
 
 theorem burnsideC121_card_commutator_sl2_two {F : Type} [Field F] [Fintype F]
     (hF : Fintype.card F = 2) : Nat.card (commutator SL(2, F)) = 3 := by
@@ -56,7 +50,7 @@ theorem burnsideC121_inf_centralizer_le (α : ↥Y →* SL(2, F))
     Y ⊓ Subgroup.centralizer (W : Set Ω) ≤ pCoreOf 2 Y := by
   rintro y ⟨hyY, hyC⟩
   have h1 : α ⟨y, hyY⟩ = 1 := by
-    apply burnsideC121_eq_one_of_mulVec
+    apply sl2_eq_one_of_mulVec
     intro v
     obtain ⟨u, hu⟩ := hβs (Multiplicative.ofAdd v)
     have hc : (u : Ω) * y = y * u := Subgroup.mem_centralizer_iff.1 hyC u u.2
@@ -93,8 +87,8 @@ theorem burnsideC121_normal_dichotomy [Fintype F] {n : ℕ} (hn : 1 ≤ n)
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have : CharP F 2 := charP_of_card_eq_prime_pow hF
-      have hs : IsSimpleGroup SL(2, F) := CFSG.Quasithin.C126.Nat.isSimpleGroup_sl2 h4
-      have htop : α.range = ⊤ := by rw [hαr, CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+      have hs : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
+      have htop : α.range = ⊤ := by rw [hαr, Vol2.KGNat.commutator_SL2_eq_top h4]
       have hnorm : N'.Normal := ⟨fun x hx g => hN'n g (by rw [htop]; trivial) x hx⟩
       rcases hnorm.eq_bot_or_eq_top with h | h
       · exact Or.inl h

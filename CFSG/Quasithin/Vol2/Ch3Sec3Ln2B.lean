@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2A
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316J
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,8 +16,8 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.Quasithin.H13.L3316 (liftPre liftCore liftCore_le liftCore_eq map_perfectCore_comap
-  mem_normalizer_perfectCore exists_inducedAut mem_normalizer_of_map_le mem_pCoreOf_of_ker
-  mem_lFamilyOf_of_hom le_sup_liftCore isMaxParabolic2_liftPre)
+  mem_normalizer_perfectCore exists_inducedAut mem_pCoreOf_of_ker mem_lFamilyOf_of_hom
+  le_sup_liftCore isMaxParabolic2_liftPre)
 
 section Mult
 
@@ -102,7 +104,7 @@ theorem exists_modO2Surj {T M L D : Subgroup G} (h : Hyp331 G T M L D)
       rw [hqmk, MulEquiv.map_eq_one_iff]
       rfl
     have hqn : q.ker.Normal := MonoidHom.normal_ker q
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq q.ker with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq q.ker with hc | htop
     ·
       have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hqs hc
       have hcard : Nat.card ↥q.ker ∣ 2 := by

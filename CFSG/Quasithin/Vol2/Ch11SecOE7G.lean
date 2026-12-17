@@ -21,7 +21,7 @@ theorem eq_bot_of_normal_of_isPGroup {L N : Subgroup G} (h : AlmostSimple L) (hN
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_bot_iff.mp ?_
   calc N ≤ CFSG.Open.pCore 2 G := CFSG.LieType.BorelTits.le_pCore 2 hN h2
-    _ ≤ CFSG.solvableRadical G := E3.pCore_two_le_solvableRadical
+    _ ≤ CFSG.solvableRadical G := Timmesfeld.Bridge.pCore_le_solvableRadical
     _ = ⊥ := h.solvableRadical_eq_bot
 
 theorem tauOf_le_centralizer {L T A : Subgroup G} (h : AlmostSimple L) {a : G} (ha : a ∈ A) :

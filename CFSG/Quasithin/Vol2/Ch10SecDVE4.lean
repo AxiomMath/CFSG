@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecDVE3
 public import CFSG.Quasithin.Vol2.Ch10SecD32A
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts211b
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +22,7 @@ theorem factVEIrred (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQT
   have hVsup := SecA.fsuVM_eq_sup h37 h38 h ht htn
   have hxz : x ∈ Subgroup.centralizer ({v1 * v2} : Set G) := (oTwoUpper_le _ hxX).2
   have hxv2 : x * v2 * x⁻¹ = v2 := by
-    rw [Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hv2.1) x hxL]
+    rw [Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hv2.1) x hxL]
     group
   have hxv1 : x * v1 * x⁻¹ = v1 := by
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp hxz
@@ -40,15 +42,15 @@ theorem factVEIrred (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQT
       · exact Subgroup.subset_closure (by simp)
   have htV2 : ∀ y ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆, t * y * t⁻¹ ∈ fsuUL T L I := by
     intro y hy
-    rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), SecA.mem_conjugate_iff] at hy
+    rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     exact hy
   have htt : t * t ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (X := T1 T L)
+    A5.le_normalizer_commutator (N := T1 T L)
       (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I)) inf_le_right
       ⟨T.mul_mem ht ht, SecA.mul_self_mem_normalizer h37 h38 h ht htn⟩
   have htV1 : ∀ y ∈ fsuUL T L I, t * y * t⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
     intro y hy
-    rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), SecA.mem_conjugate_iff]
+    rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have := (Subgroup.mem_normalizer_iff.mp htt y).mp hy
     simpa [mul_assoc] using this
   by_contra hcon

@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFactsModel
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaAutFusion
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
 
 public section
 
@@ -47,20 +53,6 @@ theorem exists_fixed_lift (hodd : Odd (Nat.card (center Q))) (α : MulAut Q)
   rw [mul_inv_eq_iff_eq_mul, ← pow_add, show k + 1 + (k + 1) = 2 * k + 1 + 1 by ring, pow_succ,
     hcn, one_mul]
 
-omit [Finite Q] in
-theorem eq_one_of_mem_center_of_pow (hodd : Odd (Nat.card (center Q))) {w : Q}
-    (hw : w ∈ center Q) {n : ℕ} (hn : w ^ 2 ^ n = 1) : w = 1 := by
-  have h1 : orderOf w ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : orderOf w ∣ Nat.card (center Q) := by
-    have := orderOf_dvd_natCard (⟨w, hw⟩ : center Q)
-    rwa [Subgroup.orderOf_mk] at this
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases m with _ | m
-  · rwa [pow_zero, orderOf_eq_one_iff] at hm
-  · exfalso
-    rw [hm, pow_succ] at h2
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (dvd_of_mul_left_dvd h2))
-
 @[expose] def fixedOver (α : MulAut Q) (E : Subgroup (Q ⧸ center Q)) : Subgroup Q where
   carrier := {w | QuotientGroup.mk' (center Q) w ∈ E ∧ α w = w}
   mul_mem' ha hb := ⟨by rw [map_mul]; exact mul_mem ha.1 hb.1, by rw [map_mul, ha.2, hb.2]⟩
@@ -96,7 +88,7 @@ theorem exists_fixed_elementary_lift (hodd : Odd (Nat.card (center Q))) (α : Mu
     have hpZ : (p : Q) ∈ center Q := by
       have := congrArg Subtype.val hp1
       exact (QuotientGroup.eq_one_iff _).mp this
-    refine Subtype.ext (eq_one_of_mem_center_of_pow hodd hpZ (n := n) ?_)
+    refine Subtype.ext (Walter.eq_one_of_mem_center_of_pow hodd hpZ (m := n) ?_)
     have := congrArg (fun y : P => ((y : W) : Q)) hn
     simpa using this
   have hinj : Function.Injective (π.comp (P : Subgroup W).subtype) := by
@@ -260,7 +252,7 @@ theorem exists_fixed_binary_sixQ (α : MulAut (sixQ h)) (hα : α * α = 1) :
     rintro _ ⟨c, rfl⟩
     exact binHom_mul_self h c
   have hα2 : orderOf α = 2 := orderOf_eq_prime (by rw [sq, hα]) h1
-  obtain ⟨ω, hω⟩ := exists_omega h
+  obtain ⟨ω, hω⟩ := UnitaryFourCover.exists_omega h
   obtain ⟨A, hA⟩ := exists_conj_eq_of_orderOf_eq_two h ω hω α hα2
   set c := primeFormConjHom h _ A
   have key : ∀ γ : MulAut (sixQ h), c * α * c⁻¹ = γ →
@@ -305,11 +297,6 @@ theorem exists_fixed_elementary_of_lieModel {X : Type} [Group X] (hX : LieModel 
     rw [← map_mul, hsq b hb, map_one]
   · rwa [card_map_of_injective φ.symm.injective]
 
-theorem mul_comm_of_mul_self {M : Type*} [Group M] {a b : M} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  have h1 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  rw [← h1, mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer) in
 theorem card_le_of_elementary_mulAut {X : Type} [Group X] (hX : LieModel X .PSU 6 2 1)
     (E : Subgroup (MulAut X)) (hsq : ∀ e ∈ E, e * e = 1) : Nat.card E ≤ 2 ^ 9 := by
@@ -335,7 +322,7 @@ theorem card_le_of_elementary_mulAut {X : Type} [Group X] (hX : LieModel X .PSU 
       rfl
     rw [← card_map_of_injective E.subtype_injective, h1, ← h2,
       card_map_of_injective D.conj_injective]
-  have hO : Nat.card (Outer X) = 6 := YamadaEnd.card_outer_of_lieModel_PSU hX
+  have hO : Nat.card (Outer X) = 6 := card_outer_of_lieModel hX
   have hrange : Nat.card f.range ≤ 2 := by
     have : Finite (Outer X) := Nat.finite_of_card_ne_zero (by rw [hO]; norm_num)
     have hp : IsPGroup 2 f.range := by
@@ -366,8 +353,8 @@ theorem card_le_of_elementary_mulAut {X : Type} [Group X] (hX : LieModel X .PSU 
     intro x hx
     apply D.conj_injective
     have hc : e * MulAut.conj x = MulAut.conj x * e :=
-      mul_comm_of_mul_self (hsq e heE) (hsq _ hx) (hsq _ (mul_mem heE hx))
-    rw [← mulAut_mul_conj_mul_inv, hc, mul_inv_cancel_right]
+      comm_of_sq_eq_one (hsq e heE) (hsq _ hx) (hsq _ (mul_mem heE hx))
+    rw [← Fischer.mul_conj_mul_inv, hc, mul_inv_cancel_right]
   calc Nat.card E = Nat.card f.ker * Nat.card f.range := hEq.symm
     _ ≤ 2 ^ 6 * 2 := Nat.mul_le_mul (hker ▸ hB6) hrange
     _ ≤ 2 ^ 9 := by norm_num

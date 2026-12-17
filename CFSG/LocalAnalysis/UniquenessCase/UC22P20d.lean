@@ -133,6 +133,12 @@ public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
 public import TauCeti.RepresentationTheory.Spin.Polarization.TypeD.KostantLattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -159,31 +165,6 @@ theorem uc22p20d_false_of_rank (D : Data G) (hB : ListBNonabelian) (h20_1 : S20_
     have h6 := h2 p hp hp2 (by omega)
     omega
 
-
-open scoped Pointwise in
-theorem uc22p20d_card_sup {X : Type*} [Group X] (A B : Subgroup X)
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hdisj : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have hnormal : B ≤ Subgroup.normalizer (A : Set X) := fun b hb =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun a ha => hcomm a ha b hb)
-  let toSup : A × B → ↑(A ⊔ B) := fun z =>
-    ⟨(z.1 : X) * (z.2 : X), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro z
-    have hz : (z : X) ∈ (A : Set X) * (B : Set X) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup X) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 theorem uc22p20d_card_zpowers {X : Type*} [Group X] (p : ℕ) (hp : p.Prime) (g : X)
     (hg : g ^ p = 1) (hg1 : g ≠ 1) : Nat.card (Subgroup.zpowers g) = p := by
@@ -248,7 +229,7 @@ theorem uc22p20d_card_closure {X : Type*} [Group X] [Finite X] (p n : ℕ) (hp :
       intro a ha b hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (hcx a ha) k).eq
-    rw [hsup, uc22p20d_card_sup _ _ hcommZ hdisj, ih,
+    rw [hsup, commutingProduct_card _ _ hcommZ hdisj, ih,
       uc22p20d_card_zpowers p hp (x i) (hxp i) hx1, Finset.card_insert_of_notMem hi, pow_succ]
 
 theorem uc22p20d_elemAbelian_of_commuting {X : Type*} [Group X] [Finite X] (p n : ℕ) (hp : p.Prime)
@@ -356,7 +337,7 @@ theorem uc22p20d_perfectCore_le_normalizer {X : Type} [Group X] [Finite X] (C : 
     Subgroup.isPerfect_iff.mpr (CFSG.Quasithin.perfectCore_perfect ⊤)
   let ψ : CFSG.Quasithin.perfectCore (⊤ : Subgroup X) →* Equiv.Perm (X ⧸ N) :=
     (MulAction.toPermHom X (X ⧸ N)).comp (Subgroup.subtype _)
-  have h1 : ψ = 1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one ψ
+  have h1 : ψ = 1 := hom_eq_one ψ
   intro x hx
   have h2 : ψ ⟨x, hx⟩ = 1 := by rw [h1]; rfl
   have h3 := Equiv.congr_fun h2 ((1 : X) : X ⧸ N)
@@ -364,21 +345,6 @@ theorem uc22p20d_perfectCore_le_normalizer {X : Type} [Group X] [Finite X] (C : 
     simpa [ψ, MulAction.toPermHom_apply] using h3
   have h5 : x⁻¹ * 1 ∈ N := QuotientGroup.eq.1 h4
   simpa using N.inv_mem h5
-
-theorem uc22p20d_outSolvable_of_isSolvable_outer {X : Type} [Group X]
-    (h : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer X)) :
-    CFSG.Quasithin.OutSolvable X := by
-  obtain ⟨n, hn⟩ := h.solvable
-  refine ⟨n, fun x hx => ?_⟩
-  have hmap := Subgroup.map_derivedSeries_eq
-    (f := QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner X))
-    (QuotientGroup.mk'_surjective _) n
-  have hx' : QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner X) x ∈
-      (Subgroup.derivedSeries (MulAut X) n).map
-        (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner X)) :=
-    ⟨x, hx, rfl⟩
-  rw [hmap, hn] at hx'
-  exact (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp hx')
 
 theorem uc22p20d_outSolvable_component {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.Open.IsKGroup Q)
     (hSch : CFSG.LocalAnalysis.ComponentInitial.SchreierFor CFSG.Assembly.InCatalog)
@@ -396,7 +362,7 @@ theorem uc22p20d_outSolvable_component {Q : Type} [Group Q] [Finite Q] (hQ : CFS
   have : Group.IsSolvable
       (CFSG.ComponentClassification.OuterAutomorphisms.Outer (↥K ⧸ Subgroup.center ↥K)) :=
     hSch _ hnab hcat
-  exact uc22p20d_outSolvable_of_isSolvable_outer
+  exact QuasithinUnique.Vol2Native.outSolvable_of_isSolvable_outer
     (CFSG.ComponentClassification.OuterAutomorphisms.solvable_of_centerQuotient ↥K)
 
 theorem uc22p20d_cj_map {X Q : Type} [Group X] [Group Q] (f : X →* Q) (x : X) (C : Subgroup X) :
@@ -406,15 +372,6 @@ theorem uc22p20d_cj_map {X Q : Type} [Group X] [Group Q] (f : X →* Q) (x : X) 
     simp [MulAut.conj_apply]
   unfold uc22p20bCj
   rw [Subgroup.map_map, Subgroup.map_map, hcomp]
-
-theorem uc22p20d_map_normalizer_le {X Q : Type} [Group X] [Group Q] (f : X →* Q) (C : Subgroup X) :
-    (normalizer (C : Set X)).map f ≤ normalizer ((C.map f : Subgroup Q) : Set Q) := by
-  rintro _ ⟨x, hx, rfl⟩
-  replace hx : x ∈ normalizer (C : Set X) := hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hx ⊢
-  have hx' : uc22p20bCj x C = C := hx
-  show uc22p20bCj (f x) (C.map f) = C.map f
-  rw [uc22p20d_cj_map, hx']
 
 theorem uc22p20d_perfectCore_le_oInftyE {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsKGroup X)
     (hSch : CFSG.LocalAnalysis.ComponentInitial.SchreierFor CFSG.Assembly.InCatalog)
@@ -438,7 +395,7 @@ theorem uc22p20d_perfectCore_le_oInftyE {X : Type} [Group X] [Finite X] (hX : CF
     have h2 := Subgroup.map_mono (f := QuotientGroup.mk' (CFSG.solvableRadical X)) h1
     rw [CFSG.Quasithin.map_perfectCore,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-    exact h2.trans (uc22p20d_map_normalizer_le _ _)
+    exact h2.trans (uc22pwsu3_map_normalizer_le _ _)
   · intro K hK
     exact uc22p20d_outSolvable_component hQK hSch hK
 
@@ -516,20 +473,16 @@ theorem uc22p20d_bar2Equiv {L K : Subgroup G} (hKL : K ≤ L) (hsub : CFSG.Open.
     rw [key2]
     constructor
     · intro h
-      refine uc22p20b_le_pCoreOf (K := K) (P := K ⊓ pCoreOf 2 L) inf_le_left
-        ((uc22p20b_isPGroup_pCoreOf L).to_inf_right) ?_ ⟨x.2, h⟩
+      refine uc22main1_le_pCoreOf (Y := K) (W := K ⊓ pCoreOf 2 L) inf_le_left
+        ((Quasithin.H13.I1277.pcore_isPGroup L).to_inf_right) ?_ ⟨x.2, h⟩
       intro k hk y hy
       exact ⟨K.mul_mem (K.mul_mem hk hy.1) (K.inv_mem hk),
-        uc22p20b_conj_mem_pCoreOf_self (hKL hk) hy.2⟩
+        Quasithin.H13.kzPCoreOfConj_kz3 (hKL hk) hy.2⟩
     · intro h
-      exact uc22p20b_pCoreOf_le_of_subnormal hsub h
+      exact PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hsub h
   refine ⟨((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivRange φ)).trans (MulEquiv.subgroupCongr hrange), fun k => ?_⟩
   rfl
-
-theorem uc22p20d_pCore_solvable (L : Subgroup G) : Group.IsSolvable ↥(CFSG.pCore 2 ↥L) := by
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥L) := (CFSG.pCore_isPGroup (p := 2)).isNilpotent
-  infer_instance
 
 theorem uc22p20d_isComponent_image {L C : Subgroup G} (hL : OTwoE ↥L = ⊤)
     (hC : C ∈ CFSG.Quasithin.cComp L) :
@@ -549,7 +502,7 @@ theorem uc22p20d_isComponent_image {L C : Subgroup G} (hL : OTwoE ↥L = ⊤)
   have hKbar := CFSG.Quasithin.map_mem_cComp_top (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
     (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk']; exact hPs) hK'
   exact ⟨uc22p20b_isQuasisimple_cComp_of_layer hlayer hKbar,
-    CFSG.Quasithin.A3.subnormal_top_iff.mp (CFSG.Quasithin.subnormal_of_mem_cComp hKbar)⟩
+    IsSubnormal.top_iff.mp (CFSG.Quasithin.subnormal_of_mem_cComp hKbar)⟩
 
 theorem uc22p20d_commute_images {L C C' : Subgroup G} (hL : OTwoE ↥L = ⊤)
     (hC : C ∈ CFSG.Quasithin.cComp L) (hC' : C' ∈ CFSG.Quasithin.cComp L) (hne : C ≠ C') :
@@ -877,19 +830,6 @@ theorem uc22p20d_mem_B {C U : Subgroup G} (hU : CFSG.ABGLocalTools.IsSylowOf 2 (
       simpa [mul_assoc] using this
     exact ⟨fun h => absurd (Subgroup.mem_inf.1 h).2 hu, fun h => absurd (Subgroup.mem_inf.1 h).2 h2⟩
 
-theorem uc22p20d_isElemAbelian_map {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (_hf : Function.Injective f) {p : ℕ} {E : Subgroup A} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  refine ⟨?_, ?_⟩
-  · have := hE.1
-    refine IsMulCommutative.of_setLike_mul_comm fun x hx y hy => ?_
-    obtain ⟨a, ha, rfl⟩ := hx
-    obtain ⟨b, hb, rfl⟩ := hy
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (setLike_mul_comm ha hb)
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
-
 
 @[expose] def QuasisimpleDichotomy : Prop :=
   ∀ (X : Type) [Group X] [Finite X], CFSG.Open.IsQuasisimple X →
@@ -942,16 +882,6 @@ theorem uc22p20d_isSylowOf_inf_comp {Y U : Subgroup G}
   have h2 := (Subgroup.normal_subgroupOf_iff_le_normalizer h.1).1 h.2
   rw [show CFSG.Quasithin.cCompSpan Y = Y from hspan] at h2
   exact hU.inf_of_le_normalizer (CFSG.Quasithin.le_of_mem_cComp hC) h2
-
-theorem uc22p20d_not_mem_center_map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') {x : X}
-    (hx : x ∉ Subgroup.center X) : e x ∉ Subgroup.center X' := by
-  intro hcen
-  apply hx
-  rw [Subgroup.mem_center_iff]
-  intro z
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact Subgroup.mem_center_iff.mp hcen (e z)
 
 omit [Finite G] in
 theorem uc22p20d_inCatalog_bar2 (hKP : CFSG.Open.IsKProper G) {K : Subgroup G} (hK : K ≠ ⊤)
@@ -1018,7 +948,7 @@ theorem uc22p20d_rank_data (D : Data G) (hQ : QuasisimpleDichotomy) {H : Subgrou
     have hx₀p : x₀ ^ 3 = 1 := by rw [← hx₀o]; exact pow_orderOf_eq_one x₀
     have hprops := fun i => uc22p20d_image_props (hKiY i) (hKisub i) (p := 3) (c i)
       (by rw [hc i, ← map_pow, hx₀p, map_one])
-      (by rw [hc i]; exact uc22p20d_not_mem_center_map (e i) hx₀z)
+      (by rw [hc i]; exact not_mem_center_map (e i) hx₀z)
     obtain ⟨E₀, -, hE₀, hE₀c⟩ := uc22p20d_elemAbelian_of_commuting
       (X := ↥Y ⧸ CFSG.pCore 2 ↥Y) 3 5 Nat.prime_three A
       (fun i => (QuotientGroup.mk (Subgroup.inclusion (hKiY i) (c i)) : ↥Y ⧸ CFSG.pCore 2 ↥Y))
@@ -1077,7 +1007,7 @@ theorem uc22p20d_rank_data (D : Data G) (hQ : QuasisimpleDichotomy) {H : Subgrou
       infer_instance
     have := hDsolv
     have := hTs
-    have hZs : Group.IsSolvable ↥(D' ⊔ D.T) := CFSG.Quasithin.A3.isSolvable_sup_of_le_normalizer hTn
+    have hZs : Group.IsSolvable ↥(D' ⊔ D.T) := Quasithin.B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTn
     refine ⟨p, hp, hp2, E.map Y.subtype, (hEG.trans hD'Y).trans hYH,
       uc22p20d_isElemAbelian_map Y.subtype Y.subtype_injective hE, ?_,
       Or.inr ⟨D' ⊔ D.T, le_sup_right, sup_le (hD'Y.trans hYH) hH.1, hZs, hEG.trans le_sup_left⟩⟩

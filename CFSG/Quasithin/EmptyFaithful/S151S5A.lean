@@ -39,22 +39,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.Quasithin.S151S5
 
 open scoped Pointwise
-
-theorem mem_mul_of_le_normalizer {Γ : Type*} [Group Γ] {A B : Subgroup Γ}
-    (hB : B ≤ Subgroup.normalizer (A : Set Γ)) {x : Γ} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have h : ((A ⊔ B : Subgroup Γ) : Set Γ) = (A : Set Γ) * (B : Set Γ) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  have hx' : x ∈ ((A ⊔ B : Subgroup Γ) : Set Γ) := hx
-  rw [h] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 theorem mul_pow_mem_of_mem_normalizer {Γ : Type*} [Group Γ] {N : Subgroup Γ} {p s : Γ}
     (hs : s ∈ Subgroup.normalizer (N : Set Γ)) (hp : p ∈ N) (n : ℕ) :
@@ -68,26 +59,6 @@ theorem mul_pow_mem_of_mem_normalizer {Γ : Type*} [Group Γ] {N : Subgroup Γ} 
     refine ⟨q * (s ^ n * p * (s ^ n)⁻¹), N.mul_mem hq h1, ?_⟩
     rw [pow_succ, hqe, pow_succ]
     group
-
-theorem pCore_two_quotient_eq_bot {X : Type*} [Group X] :
-    CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := by
-  set Q := CFSG.pCore 2 X with hQdef
-  set W := CFSG.pCore 2 (X ⧸ Q) with hWdef
-  have hW : IsPGroup 2 W := CFSG.pCore_isPGroup
-  have hQ : IsPGroup 2 Q := CFSG.pCore_isPGroup
-  have hker : IsPGroup 2 (QuotientGroup.mk' Q).ker := by
-    rw [QuotientGroup.ker_mk']
-    exact hQ
-  have hc : IsPGroup 2 (W.comap (QuotientGroup.mk' Q)) := hW.comap_of_ker_isPGroup _ hker
-  have hn : (W.comap (QuotientGroup.mk' Q)).Normal := (CFSG.pCore_normal (p := 2) (G := X ⧸ Q)).comap _
-  have hle : W.comap (QuotientGroup.mk' Q) ≤ Q := le_sSup ⟨hn, hc⟩
-  rw [eq_bot_iff]
-  intro w hw
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective w
-  have hx : x ∈ W.comap (QuotientGroup.mk' Q) := hw
-  have := hle hx
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff x).mpr this
 
 theorem eq_one_of_central_of_commuting_simple {Γ : Type*} [Group Γ]
     (F : Finset (Subgroup Γ))
@@ -111,7 +82,7 @@ theorem eq_one_of_central_of_commuting_simple {Γ : Type*} [Group Γ]
       Subgroup.mem_centralizer_iff.mp (hle hk) a ha
     have hBN : F₀.sup id ≤ Subgroup.normalizer (J : Set Γ) :=
       hle.trans (Subgroup.centralizer_le_normalizer _)
-    obtain ⟨a, ha, k, hk, rfl⟩ := mem_mul_of_le_normalizer hBN hzK
+    obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_sup hBN hzK
     have ha1 : a = 1 := by
       refine hz J (Finset.mem_insert_self J F₀) a ha fun y hy => ?_
       have h1 := hcen y (Subgroup.mem_sup_left hy)
@@ -184,7 +155,7 @@ theorem component_le_or_normal_eq_bot {Γ : Type*} [Group Γ] [Finite Γ] {J S :
     have hγ : γ ∈ K ⊔ S := by
       have : γ ∈ J ⊔ S := hgen ▸ Subgroup.mem_top γ
       exact sup_le_sup_right hJK S this
-    obtain ⟨p, hp, s, hs, rfl⟩ := mem_mul_of_le_normalizer hSN hγ
+    obtain ⟨p, hp, s, hs, rfl⟩ := exists_mul_of_sup hSN hγ
     obtain ⟨m, hm⟩ := hS ⟨s, hs⟩
     have hsm : s ^ 2 ^ m = 1 := by
       have := congrArg Subtype.val hm

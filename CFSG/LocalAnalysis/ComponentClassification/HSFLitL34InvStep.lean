@@ -41,9 +41,9 @@ theorem l34Lemma510InvolutionStep_of_inputs
   have htN : t ∈ normalizer (K₁ : Set G) := hSN htS
   obtain ⟨z, hz, hzt, hΩ, -, -⟩ := h59 G L t S T hset
   have hzΩ : z ∈ omegaOne (S ⊓ coreActionKernel L) := by
-    rw [hΩ]; exact mem_sup_right (mem_zpowers z)
+    rw [hΩ]; exact Subgroup.mem_sup_right (mem_zpowers z)
   have htzΩ : t * z ∈ omegaOne (S ⊓ coreActionKernel L) := by
-    rw [hΩ]; exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (mem_zpowers z))
+    rw [hΩ]; exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (mem_zpowers z))
   have hzS : z ∈ S := (mem_inf.mp (omegaOne_le _ hzΩ)).1
   have hz1 : z ≠ 1 := by rintro rfl; simp at hz
   have htz1 : t * z ≠ 1 := fun h => hzt (by
@@ -63,7 +63,7 @@ theorem l34Lemma510InvolutionStep_of_inputs
   ·
     have hunit := L34Facts.l34UnbalancingUnitaryStep G u t K₁ hT₁ htL
     have houter : ∀ j ∈ K₁, j⁻¹ * t ∉ coreActionKernel K₁ := fun j hj h => hunit.2.2.1 (by
-      have h1 : j * (j⁻¹ * t) ∈ withKernel K₁ := mul_mem (mem_sup_left hj) (mem_sup_right h)
+      have h1 : j * (j⁻¹ * t) ∈ withKernel K₁ := mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right h)
       rwa [mul_inv_cancel_left] at h1)
     obtain ⟨P, hP, hSP, hPZ, heq, h8, hQ8⟩ := exists_sylow_l34 L34Facts.l34UnitaryCentralizerFact
       hperf htL hunit hZodd hSN hSyl hCN htS hZS

@@ -14,6 +14,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item165ProofTools
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface2
 
 public section
 
@@ -36,7 +37,7 @@ theorem le_normalizer_jOf_of_normal {S H : Subgroup G} (hSH : S ≤ H)
     (hN : ((CFSG.higherElemThompson ↥(S.subgroupOf H) 0).map (S.subgroupOf H).subtype).Normal) :
     H ≤ Subgroup.normalizer (jOf S : Set G) := by
   have := hN
-  have h := CFSG.ABGLocalTools.le_normalizer_map_subtype H
+  have h := le_normalizer_map_subtype' H
     ((CFSG.higherElemThompson ↥(S.subgroupOf H) 0).map (S.subgroupOf H).subtype)
   rw [map_map_higherElemThompson_eq_jG hSH 0, ← Sec18.Item187Proof.jOf_eq_jG_zero] at h
   exact h
@@ -46,11 +47,11 @@ theorem le_normalizer_omegaOneZ_jOneOf_of_normal {S H : Subgroup G} (hSH : S ≤
     (hN : ((CFSG.higherElemThompson ↥(S.subgroupOf H) 1).map (S.subgroupOf H).subtype).Normal) :
     H ≤ Subgroup.normalizer (omegaOneZ (jOneOf S) : Set G) := by
   have := hN
-  have h := CFSG.ABGLocalTools.le_normalizer_map_subtype H
+  have h := le_normalizer_map_subtype' H
     ((CFSG.higherElemThompson ↥(S.subgroupOf H) 1).map (S.subgroupOf H).subtype)
   rw [map_map_higherElemThompson_eq_jG hSH 1, ← Sec18.Item187Proof.jOneOf_eq_jG_one hm] at h
   intro x hx
-  exact Sec7.mem_normalizer_of_conj_mem (fun z hz => Sec7.conj_mem_omegaOneZ (h hx) hz)
+  exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun z hz => Sec7.conj_mem_omegaOneZ (h hx) hz)
     (fun z hz => by simpa using Sec7.conj_mem_omegaOneZ (h (H.inv_mem hx)) hz)
 
 omit [Finite G] in
@@ -59,7 +60,7 @@ theorem omegaOneZ_le_centralizer_of_le_center {S H Y : Subgroup G} (hSH : S ≤ 
       Subgroup.center ↥H) :
     omegaOneZ S ≤ Subgroup.centralizer (Y : Set G) := by
   intro z hzS
-  rw [Sec18.Item187Proof.omegaOneZ_eq_omegaG, Sec3.mem_omegaG] at hzS
+  rw [Sec20.SimsYKO3.omegaOneZ_eq_omegaG, Sec3.mem_omegaG] at hzS
   obtain ⟨hzS, hzc, hz2⟩ := hzS
   have hzK : (⟨z, hSH hzS⟩ : ↥H) ∈
       (CFSG.omegaOneCenter (⊤ : Subgroup ↥(S.subgroupOf H))).map
@@ -80,8 +81,8 @@ theorem omegaOneZ_le_centralizer_of_le_center {S H Y : Subgroup G} (hSH : S ≤ 
 theorem two_le_pRank_of_not_le_centralizer {S Y : Subgroup G}
     (hch : CFSG.QuasithinUnique.CharTwo (Y ⊔ S)) (hQS : CFSG.Open.pCoreOf 2 (Y ⊔ S) ≤ S)
     (hZ : ¬ omegaOneZ S ≤ Subgroup.centralizer (Y : Set G)) : 2 ≤ CFSG.pRank 2 ↥S := by
-  obtain ⟨z, hz, hzY⟩ := IsConcreteLE.not_le_iff_exists.mp hZ
-  rw [Sec18.Item187Proof.omegaOneZ_eq_omegaG, Sec3.mem_omegaG] at hz
+  obtain ⟨z, hz, hzY⟩ := not_le_iff_exists_mem_notMem.mp hZ
+  rw [Sec20.SimsYKO3.omegaOneZ_eq_omegaG, Sec3.mem_omegaG] at hz
   obtain ⟨hzS, hzc, hz2⟩ := hz
   have hzH : z ∈ Y ⊔ S := (le_sup_right : S ≤ Y ⊔ S) hzS
   have hzC : z ∈ Subgroup.centralizer (CFSG.Open.pCoreOf 2 (Y ⊔ S) : Set G) := by
@@ -193,7 +194,7 @@ theorem delta_normalizer_le_of_dichotomy (h : Sec17Std G A c L Y₀) (h153 : Ite
       CFSG.QuasithinUnique.charTwo_iff_isCharacteristicP.mpr
         ((isCharacteristicP_iff_generalizedFitting_eq_pCore ↥Y₀ 2).mpr hF0)
     have hch : CFSG.QuasithinUnique.CharTwo (Y₀ ⊔ S) :=
-      Push153.charTwo_sup_of_isPGroup hYc hS2 hSM
+      QuasithinUnique.CharTwo.sup_of_le_normalizer hYc hS2 hSM
     have hQR : CFSG.pCore 2 ↥(Y₀ ⊔ S) ≤ S.subgroupOf (Y₀ ⊔ S) := by
       intro q hq
       rw [Subgroup.mem_subgroupOf]

@@ -36,13 +36,6 @@ theorem e7T3W_transpose_mulVec_ZDVec :
     e7T3W.transpose *ᵥ e7T3ZDVec = e7T3ZAVec - e7T3ZDVec := by
   decide +kernel
 
-private theorem map_mulVec_intCast {p : ℕ} (M : Matrix (Fin Tag.E7.rank) (Fin Tag.E7.rank) ℤ)
-    (v : Fin Tag.E7.rank → ℤ) :
-    (fun i => ((M *ᵥ v) i : ZMod p)) =
-      (M.map (Int.cast : ℤ → ZMod p)) *ᵥ (fun i => (v i : ZMod p)) := by
-  funext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Int.cast_sum, Int.cast_mul]
-
 theorem e7T3ZColumn_eigen {p : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {q : ZMod p}
     (hq : q ^ 2 + (ε : ZMod p) * q + 1 = 0) :
     ((ε • e7T3W).map (Int.cast : ℤ → ZMod p)).transpose *ᵥ e7T3ZColumn ε q =
@@ -179,7 +172,7 @@ private theorem rootDiagUnit_zpow_tuple {L : Type} [Field L] (b : Fin Tag.E7.ran
 private theorem rootChar_inv_tuple {L : Type} [Field L] (b : Fin Tag.E7.rank → Lˣ)
     (u : Fin Tag.E7.rank → ℤ) :
     rootChar (b⁻¹) u = (rootChar b u)⁻¹ := by
-  have h := CTTorus.rootChar_mul b b⁻¹ u
+  have h := ClassicalInvolution.ModelFacts.Levi.rootChar_mul b b⁻¹ u
   rw [mul_inv_cancel, CTTorus.rootChar_one] at h
   exact eq_inv_of_mul_eq_one_right h.symm
 

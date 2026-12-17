@@ -94,7 +94,7 @@ theorem Setting146.kMoves_normal (hgen : A6CoverGen) (S : Setting146 G T M) {K U
     exact this.2
   have hcard : Nat.card (conjSub t U₁) ≤ Nat.card U₁ := by rw [natCard_conjSub_eq]
   have heq : U₁ = conjSub t U₁ := Subgroup.eq_of_le_of_card_ge hle hcard
-  exact htnU (mem_normalizer_of_conjSub_eq heq.symm)
+  exact htnU (SBc13.mem_normalizer_of_conjSub_eq_self heq.symm)
 
 theorem Setting146.kMoves_case2 (S : Setting146 G T M) {K U₁ U₂ : Subgroup G} {s u : G}
     (hK : K ∈ cComp (mcOf T)) (hL3 : KbarIsL3Two K) (hdec : IsDecompUK T M K U₁ U₂ s)
@@ -135,7 +135,7 @@ theorem Setting146.kMoves_case2 (S : Setting146 G T M) {K U₁ U₂ : Subgroup G
   have hKpne : Kp ≠ K := by
     intro h
     apply htnK
-    have : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq h
+    have : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self h
     simpa using Subgroup.inv_mem _ this
   have hcent : ⁅uOfL22 T M, K⁆ ≤ Subgroup.centralizer (Kp : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp (c22.2 Kp hKpc hKpne)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115dC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +34,7 @@ theorem sec11dPhi_pgroup (hR : IsPGroup 2 ↥R) : IsPGroup 2 ↥ρ.range :=
 theorem sec11dPsi_mem_of_mem_sup (hTR : T ≤ R) (hDR : D ≤ R)
     (hTN : ∀ a ∈ T, ∀ n ∈ D, a * n * a⁻¹ ∈ D) (hker : ∀ y : ↥R, (y : G) ∈ D → ρ y = 1)
     {y : ↥R} (hy : (y : G) ∈ T ⊔ D) : ρ y ∈ Sec11dPsi hTR ρ := by
-  obtain ⟨s, hs, d, hd, hsd⟩ := sec11d_mem_sup hTN _ hy
+  obtain ⟨s, hs, d, hd, hsd⟩ := szh1a_mem_sup_mul hTN _ hy
   have e : y = ⟨s, hTR hs⟩ * ⟨d, hDR hd⟩ := Subtype.ext hsd
   rw [e, map_mul, hker ⟨d, hDR hd⟩ hd, mul_one]
   exact sec11dPsi_mem hTR (y := ⟨s, hTR hs⟩) hs
@@ -132,7 +133,7 @@ theorem sec11d_card_T [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z
       intro x hx
       rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
       intro a ha
-      exact sec10A2_elem_comm hA5.1 ha (Subgroup.mem_subgroupOf.mp hx)
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA5.1 ha (Subgroup.mem_subgroupOf.mp hx)
     have h1 : Nat.card ↥((secA t S L).subgroupOf
         (normalizer ((secA t S L : Subgroup G) : Set G))) = 32 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv, hA5.2]

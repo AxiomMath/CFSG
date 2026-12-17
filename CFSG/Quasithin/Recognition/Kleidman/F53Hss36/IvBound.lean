@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Claim5D
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenD
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Star
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,12 +31,12 @@ theorem card_Iv_p2_le_eight : Nat.card (Iv ((critPathOf C.hc).p 2)) ≤ 8 := by
     have := P.isGeodesic.mem_nbrs_succ (i := 1) (by omega)
     rwa [P.p_one] at this
   have hν1 : P.p 3 ∈ nbrs (P.p 2) := P.isGeodesic.mem_nbrs_succ (i := 2) (by omega)
-  have hvν : vtype (P.p 2) = true := vtype_true_of_mem_nbrs_false hν C.vtype_beta
+  have hvν : vtype (P.p 2) = true := Stellmacher.tabE_vtype_of_adj_false hν C.vtype_beta
   obtain ⟨y, hy, hyQ⟩ := Set.not_subset.mp C.not_Vn_alpha'_le
   have hy2 : y ^ 2 = 1 := (isElemAbelian_Vn C.hA C.hb3 α').2 y hy
   have hys : y ∈ stab β := C.Vn_alpha'_le_stab hy
   have hVst : Vn β ≤ stab β :=
-    (C.Vn_le_Qv_self C.vtype_beta).trans (CFSG.Quasithin.F53B3.N37.Qv_le_stab_self β)
+    (C.Vn_le_Qv_self C.vtype_beta).trans (S29.S29Step5.Qv_le_stab_self β)
   have hstabN := CFSG.Quasithin.F53B3.N37.stab_le_normalizer_Cv (H := H) (M := M) β
   have hIcent : Iv (P.p 2) ≤ Subgroup.centralizer {y} := by
     intro z hz
@@ -81,7 +82,7 @@ theorem card_Iv_p2_le_eight : Nat.card (Iv ((critPathOf C.hc).p 2)) ≤ 8 := by
     exact (F53B3.Cv β).mul_mem h1 ((F53B3.Cv β).inv_mem hc)
   have hIF : Iv (P.p 2) ≤ F := by
     intro c hc
-    refine Subgroup.subset_closure ⟨Iv_le_Vn (mem_nbrs_comm hν) hc, fun a ha => ?_⟩
+    refine Subgroup.subset_closure ⟨Iv_le_Vn (S42B1.nbrs_symm hν) hc, fun a ha => ?_⟩
     have hcy : Commute c y := Subgroup.mem_centralizer_singleton_iff.mp (hIcent hc)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     have hck : Commute c (y ^ k) := hcy.zpow_right k
@@ -95,7 +96,7 @@ theorem card_Iv_p2_le_eight : Nat.card (Iv ((critPathOf C.hc).p 2)) ≤ 8 := by
     rw [hF4, C.relIndex_Cv_Vn C.vtype_beta] at h
     omega
   have hINC : Iv (P.p 2) ≤ Subgroup.normalizer ((F53B3.Cv β : Subgroup G) : Set G) := fun x hx =>
-    hstabN (hVst (Iv_le_Vn (mem_nbrs_comm hν) hx))
+    hstabN (hVst (Iv_le_Vn (S42B1.nbrs_symm hν) hx))
   have hrel := relIndex_sup_eq_inf hINC
   have hle : (Iv (P.p 2) ⊔ F53B3.Cv β) ≤ F := sup_le hIF hCF
   have hm := Subgroup.relIndex_mul_relIndex (F53B3.Cv β) (Iv (P.p 2) ⊔ F53B3.Cv β) F
@@ -104,7 +105,7 @@ theorem card_Iv_p2_le_eight : Nat.card (Iv ((critPathOf C.hc).p 2)) ≤ 8 := by
   have hr4 : (Iv (P.p 2) ⊓ F53B3.Cv β).relIndex (Iv (P.p 2)) ≤ 4 := by
     rw [← hrel]
     exact Nat.le_of_dvd (by norm_num) (Dvd.intro _ hm)
-  have hIC : Iv (P.p 2) ⊓ F53B3.Cv β = Zv β := C.Iv_inf_Cv_eq hvν (mem_nbrs_comm hν)
+  have hIC : Iv (P.p 2) ⊓ F53B3.Cv β = Zv β := C.Iv_inf_Cv_eq hvν (S42B1.nbrs_symm hν)
   have hcard := Subgroup.relIndex_mul_card (H := Iv (P.p 2) ⊓ F53B3.Cv β) (K := Iv (P.p 2))
   rw [inf_of_le_left inf_le_left, hIC, C.card_Zv_false C.vtype_beta] at hcard
   rw [hIC] at hr4
@@ -116,9 +117,9 @@ theorem card_Iv_le_eight {ν : Geo H M} (hν : vtype ν = true) : Nat.card (Iv �
   have hβ : P.p 2 ∈ nbrs β := by
     have := P.isGeodesic.mem_nbrs_succ (i := 1) (by omega)
     rwa [P.p_one] at this
-  have hvν : vtype (P.p 2) = true := vtype_true_of_mem_nbrs_false hβ C.vtype_beta
+  have hvν : vtype (P.p 2) = true := Stellmacher.tabE_vtype_of_adj_false hβ C.vtype_beta
   obtain ⟨g, hg⟩ := exists_smul_of_vtype_eq (δ := P.p 2) (δ' := ν) (by rw [hν, hvν])
-  rw [hg, Iv_smul_conj, card_conjSub]
+  rw [hg, Iv_smul, Loc442Q.card_conjSub_eq]
   exact C.card_Iv_p2_le_eight
 
 end Ctx

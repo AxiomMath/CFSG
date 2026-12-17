@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ModuleFaith
 public import CFSG.Quasithin.Background.A1bGroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -121,7 +122,7 @@ theorem faithW [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hm : 5 ≤ m) {K Q : Subg
     (hxo : Odd (orderOf (x : MulAut V))) (hx1 : (x : MulAut V) ≠ 1)
     (hxA : κ x ∈ alternatingGroup (Fin m)) (hxQ : ∀ q ∈ Q, (x : MulAut V) * q = q * x) :
     ∀ k : ↥K, (∀ w ∈ fixV Q, (k : MulAut V) w = w) → κ k = 1 := by
-  have hKW := le_stabSub_fixV hKQ
+  have hKW := FixVLat.le_stabSub_fixV_of_le_normalizer hKQ
   set C : Subgroup ↥K := (centSub (fixV Q)).subgroupOf K with hC
   have hmemC : ∀ k : ↥K, k ∈ C ↔ ∀ w ∈ fixV Q, (k : MulAut V) w = w := fun k =>
     Subgroup.mem_subgroupOf.trans mem_centSub

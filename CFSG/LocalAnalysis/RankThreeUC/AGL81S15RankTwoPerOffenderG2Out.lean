@@ -135,7 +135,7 @@ theorem relIndex_innerPart_le_two_g2
   classical
   have : Fintype F := Fintype.ofFinite F
   have hFc : Fintype.card F = 2 ^ n := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have hchar : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hBc : ∀ b ∈ B, ∀ c ∈ B, b * c = c * b := by
     intro b hb c hc
     have hbc : b * c * (b * c) = 1 := hB2 (b * c) (B.mul_mem hb hc)

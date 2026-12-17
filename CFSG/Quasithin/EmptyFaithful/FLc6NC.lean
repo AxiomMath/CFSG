@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.FLc6MS
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,7 +19,7 @@ theorem uLOf1527_le_L {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} (hc : Ctx15128
     uLOf1527 Z₂ L ≤ L := by
   have hF := facts_of_ctx hc
   refine Subgroup.commutator_le.2 fun u hu l hl => ?_
-  obtain ⟨l', hl', s, hs, rfl⟩ := FLc.mem_sup_prod_of_conj hF.SL u (uOf1527_le_sup hc hu)
+  obtain ⟨l', hl', s, hs, rfl⟩ := mem_sup_prod_of_conj hF.SL u (uOf1527_le_sup hc hu)
   have h1 : l' * s * l * (l' * s)⁻¹ ∈ L := by
     have e : l' * s * l * (l' * s)⁻¹ = l' * (s * l * s⁻¹) * l'⁻¹ := by group
     rw [e]

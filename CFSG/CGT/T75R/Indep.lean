@@ -100,7 +100,7 @@ theorem false_of_three_commutators [Finite G] {T T₁ : Subgroup G} (hP : MaxPai
   have hmem : ∀ n ∈ N, ⁅x, n⁆ ∈ commSub x N := fun n hn =>
     (mem_commSub_iff hN hxa hxN).2 ⟨n, hn, rfl⟩
   have hle : commSub x N ≤ N ⊓ Subgroup.centralizer ({x} : Set G) := commSub_le hN hxa hxN
-  have hEN : IsElemAbelian 2 (commSub x N) := isElemAbelian_of_le hN (hle.trans inf_le_left)
+  have hEN : IsElemAbelian 2 (commSub x N) := Quasithin.S153D.isElemAbelian_mono_152 hN (hle.trans inf_le_left)
   have hE8 : 8 ≤ Nat.card (commSub x N) :=
     eight_le_card_of_indep hEN (hmem n₁ h₁) (hmem n₂ h₂) (hmem n₃ h₃) i1 i2 i3 i12 i13 i23 i123
   refine false_of_commutator_subgroup hP hTc hLc hTx hx hx1 hLnot hEN hE8 ?_ ?_ ?_

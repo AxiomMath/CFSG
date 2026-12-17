@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIM12Spec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIBasic
-public import Certificates.Certificate27220
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.HSStd.M12PinGlue
 
 public section
 
@@ -25,13 +26,13 @@ theorem exists_fusing_of_good_triple_m12 {K : Type} [Group K]
   obtain ⟨g, hg1, hg2⟩ := m12_triple_spec (EM := enumBFS 12 m12Gens 95040)
     (OA := orbitBFS 12 m12Gens (m12Gens.map (invTab 12)) m12a₀T 891)
     (OB := orbitBFS 12 m12Gens (m12Gens.map (invTab 12)) m12b₀T 891)
-    Certificates.certificate27220 (a := φ' a) (b := φ' b) (hord ha) (hord hb)
+    CertificateChecks.KernelHSStd.M12K.hfiM12_true (a := φ' a) (b := φ' b) (hord ha) (hord hb)
     (fun h => hab (φ'.injective h))
     (by rw [← map_mul, ← map_mul, hcomm])
-    (by rw [card_centralizer_singleton_map φ' a]; exact card_centralizer_of_good ea)
-    (by rw [card_centralizer_singleton_map φ' b]; exact card_centralizer_of_good eb)
+    (by rw [card_centralizer_equiv φ' a]; exact card_centralizer_of_good ea)
+    (by rw [card_centralizer_equiv φ' b]; exact card_centralizer_of_good eb)
     (by
-      rw [← map_mul, card_centralizer_singleton_map φ' (a * b)]
+      rw [← map_mul, card_centralizer_equiv φ' (a * b)]
       exact card_centralizer_of_good eab)
   refine ⟨φ'.symm g, ?_, ?_⟩
   · apply φ'.injective

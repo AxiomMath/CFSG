@@ -47,7 +47,7 @@ private theorem labelAll_torusLift_coordB {p n : ℕ} (hp : p.Prime) (hp2 : p �
         Nat.prime_two (le_refl 1) (by rw [hK2, pow_one])
     refine ⟨K, hKf, hKfin, hKn, hQ', ?_⟩
     rw [← hl]
-    exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TwoThree.ggTorusLift_two hK2 (by omega))
 
 variable {G : Type} [Group G] [Finite G]

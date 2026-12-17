@@ -6,7 +6,11 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8AltYCore
 public import CFSG.Sporadic.Recognition.McLCentralizerCert
 public import CFSG.Sporadic.Schreier.PairMcLOut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Ord
-public import Certificates.Certificate5249
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Ivk8McL.Final
+public import Certificates.Data.GH74.Ivk8McL
+public meta import Certificates.Data.GH74.Ivk8McL
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,20 +19,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native CFSG.GroupTheory.TwoWeights CFSG.ComponentClassification.J2Cover
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.ComponentClassification
-
-theorem eq_one_or_of_mem_zpowers_two {G : Type*} [Group G] {x g : G} (hx : orderOf x = 2)
-    (hg : g ∈ zpowers x) : g = 1 ∨ g = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
-  have h := zpow_mod_orderOf x k
-  rw [hx] at h
-  push_cast at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h, h0]
-    simp
-  · right
-    rw [← h, h1]
-    simp
 
 theorem alt8_step_of_hom {X : Type*} [Group X] {τ : X} (hτ2 : orderOf τ = 2)
     (ρ : ↥(centralizer ({τ} : Set X)) →* Equiv.Perm (Fin 8))
@@ -168,7 +158,7 @@ theorem alt8_step {X : Type*} [Group X] {τ : X} (hτ2 : orderOf τ = 2)
   · intro g hg
     have h1 : φ (QuotientGroup.mk' (zpowers τC) g) = 1 := Subtype.ext hg
     have h2 : QuotientGroup.mk' (zpowers τC) g = 1 := φ.injective (by rw [h1, map_one])
-    exact eq_one_or_of_mem_zpowers_two hτ2C ((QuotientGroup.eq_one_iff g).1 h2)
+    exact ProperTwoGeneratedCore.involution_zpowers_elements hτ2C ((QuotientGroup.eq_one_iff g).1 h2)
 
 theorem not_threeCfg_mclP :
     ¬ ThreeCfg (⊤ : Subgroup ↥mclP) := by
@@ -184,7 +174,7 @@ theorem not_threeCfg_mclP :
     · exact mclGen_mem_P 0 (by norm_num)
     · exact mclGen_mem_P 1 (by norm_num)
   obtain ⟨a, u₁, u₂, u₃, x, y, ha, h₁, h₂, h₃, hx, hy, hane, -, D, hcard⟩ :=
-    two_spec hn hgT hgN Certificates.certificate5249
+    two_spec hn hgT hgN CertificateChecks.KernelIvk8McL.mclTwoOK_true
   set B : Subgroup (Equiv.Perm (Fin 275)) := closure {u₁, u₂, u₃, a, x, y} with hB
   have hBle : B ≤ mclP := by
     rw [hB, Subgroup.closure_le]
@@ -222,19 +212,6 @@ theorem not_threeCfg_mclP :
       (T := ↥mclP) ⟨mclPermEquiv.symm⟩ hτ2
   exact alt8_step hτ2 φ hτT hTC hT₀card hE3 hEne hEC hN
 
-theorem center_eq_bot_of_equiv_mcl
-    {Y : Type} [Group Y]
-    (e : Y ≃* NativeSporadic.McL) : center Y = ⊥ := by
-  have hs : IsSimpleGroup Y :=
-    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.McL.isSimpleGroup_McL e
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h | h
-  · exact h
-  · exfalso
-    have hc : IsMulCommutative Y := Subgroup.center_eq_top_iff.mp h
-    have hp : (Nat.card Y).Prime := Group.is_simple_iff_prime_card.mp hs
-    rw [Nat.card_congr (e.trans mclPermEquiv).toEquiv, card_mclP] at hp
-    exact absurd hp (by norm_num)
-
 theorem not_sylCfgOf_McL
     {Y : Type} [Group Y] (hY : NativeSporadic.IsSporadic Y .McL) :
     ¬ SylCfgOf Y := by
@@ -242,10 +219,10 @@ theorem not_sylCfgOf_McL
   have e₀ : Y ≃* NativeSporadic.McL := e
   have e' : Y ≃* mclP := e₀.trans mclPermEquiv
   have : Finite Y := Finite.of_equiv ↥mclP e'.symm.toEquiv
-  have hc : center Y = ⊥ := center_eq_bot_of_equiv_mcl e₀
+  have hc : center Y = ⊥ := Sporadic.Recognition.LyonsSims.center_eq_bot_of_equiv_mcl e₀
   have hout : Nat.card (OuterAutomorphisms.Outer Y) ≤ 2 :=
     outer_card_le_of_equiv McL_outer_card_le_two.1 e₀
-  have hcard : Nat.card (MulAut Y) ≤ 2 * Nat.card Y := card_mulAut_le_of_outer hout
+  have hcard : Nat.card (MulAut Y) ≤ 2 * Nat.card Y := EvenSporadicStandard.HSStd.Zassenhaus.ONan.card_mulAut_le_of_card_outer_le hout
   intro h
   have h1 := threeCfg_of_sylCfgOf_inner hc hcard h
   have h2 := threeCfg_map e' h1

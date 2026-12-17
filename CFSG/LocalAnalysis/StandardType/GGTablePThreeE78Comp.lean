@@ -46,59 +46,6 @@ private theorem e78_index_facts {d : TauCeti.LieTypeIndex} {n : ℕ}
     simp_all [CFSG.Models.NamesTag, TauCeti.LieTypeIndex.characteristic_E7,
       TauCeti.LieTypeIndex.characteristic_E8]
 
-private theorem compE78At_of_mulEquiv {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (h : CompE78At S) : CompE78At S' := by
-  intro b hbmem hb3 hb1 K' hK'
-  set α : MulAut S := MulAut.congr e.symm b with hα
-  have hconj : MulAut.congr e α = b := by
-    rw [hα]
-    ext y
-    simp [MulAut.congr_apply]
-  have hαmem : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.innAutDerived S := by
-    rw [← CFSG.ComponentClassification.OuterAutomorphisms.mem_innAutDerived_congr e, hconj]
-    exact hbmem
-  have hα3 : α ^ 3 = 1 := by
-    apply (MulAut.congr e).injective
-    rw [map_pow, map_one, hconj]
-    exact hb3
-  have hα1 : α ≠ 1 := by
-    intro h1
-    apply hb1
-    rw [← hconj, h1, map_one]
-  set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
-  have hfix : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup b).map
-      (e.symm : S' →* S) = CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
-      Subgroup.map_map]
-    simp
-  have hfix' : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map
-      (e : S →* S') = CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup b := by
-    rw [← hfix, Subgroup.map_map]
-    simp
-  have hKcomp : CFSG.Open.IsComponentOf K
-      (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α) := by
-    rw [← hfix]
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e.symm hK'
-  rcases h α hαmem hα3 hα1 K hKcomp with ⟨K'', hK''c, hK''ne⟩ | ⟨lab, hlab, hlabel, hE78⟩
-  · refine Or.inl ⟨K''.map (e : S →* S'), ?_, ?_⟩
-    · have := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hK''c
-      rwa [hfix'] at this
-    · intro hEq
-      apply hK''ne
-      have h1 : (K''.map (e : S →* S')).map (e.symm : S' →* S) = K'' := by
-        rw [Subgroup.map_map]; simp
-      have h2 : (K''.map (e : S →* S')).map (e.symm : S' →* S) = K := by
-        rw [hEq, hK]
-      exact h1.symm.trans h2
-  · refine Or.inr ⟨lab, hlab, ?_, hE78⟩
-    have hKmap : K.map (e : S →* S') = K' := by
-      rw [hK, Subgroup.map_map]; simp
-    let ε : ↥K ≃* ↥K' :=
-      (K.equivMapOfInjective (e : S →* S') e.injective).trans (MulEquiv.subgroupCongr hKmap)
-    exact largeEvenRawDatum_mono
-      (fun R' _ _ _ ⟨e'⟩ =>
-        ⟨(QuotientGroup.congr _ _ ε (Subgroup.map_center_eq ε)).symm.trans e'⟩) hlabel
-
 private theorem e78_inndiagComm_labelAll
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (h : lab.tag = .E7 ∨ lab.tag = .E8) :
@@ -166,7 +113,7 @@ theorem ggTorsion_e78_comp
   obtain ⟨hdE78, hch⟩ := e78_index_facts hdnames'
   have hIcomp : CompE78At (TauCeti.CFSGIndex.lie d).Group :=
     compE78_cat_of_lang d hch hdE78
-  have hIcomp' : CompE78At R := compE78At_of_mulEquiv e.symm hIcomp
+  have hIcomp' : CompE78At R := CFSG.StandardType.compE78At_of_mulEquiv e.symm hIcomp
   rcases hIcomp' δbar hβ hδbar3 hδbar1 Jbar hC with ⟨K', hK', hK'ne⟩ | ⟨lab', hlab', hlabel', hE78'⟩
   · have hK'Ass : IsComponentOf K' (ggAutFixedSubgroup δbar) := by
       rw [← hfix]

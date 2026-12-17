@@ -10,13 +10,6 @@ namespace CFSG.Timmesfeld.Bridge.Asc72
 
 open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Connectivity CFSG.Timmesfeld.Bridge
 
-theorem isBenderGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.BenderSuzuki.IsBenderGroup Y) : CFSG.BenderSuzuki.IsBenderGroup X := by
-  rcases h with ⟨n, hn, f⟩ | ⟨n, hn, f⟩ | ⟨n, hn, f⟩
-  · exact .isPSL2 n hn (e.trans f)
-  · exact .isSuzuki n hn (e.trans f)
-  · exact .isPSU3 n hn (e.trans f)
-
 variable {G : Type} [Group G] {D : Set G}
 
 theorem Setup.not_isSolvable (hS : Setup G D)
@@ -52,6 +45,6 @@ theorem isBenderGroup_of_noPolar [Finite G] (hS : Setup G D)
     let e₁ : G ≃* N := (Subgroup.topEquiv.symm).trans (MulEquiv.subgroupCongr hNtop.symm)
     let e₂ : N ≃* N ⧸ M.subgroupOf N :=
       (QuotientGroup.quotientBot.symm).trans (QuotientGroup.quotientMulEquivOfEq hsub.symm)
-    exact isBenderGroup_of_mulEquiv (e₁.trans e₂) (isBenderGroup_of_fusionIsBenderGroup hB)
+    exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (e₁.trans e₂) (isBenderGroup_of_fusionIsBenderGroup hB)
 
 end CFSG.Timmesfeld.Bridge.Asc72

@@ -6,6 +6,13 @@ import CFSG.RankThree.PartTwo.Sec11.Item1117Res3ProofCommL3Mat
 import CFSG.RankThree.PartTwo.Sec11.Item1117Res3ProofModel
 public import CFSG.RankThree.PartTwo.Sec11.Item1119StepsProof
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofTriv
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -78,7 +85,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
       apply Subtype.ext
       rw [Subgroup.coe_one, hBe, map_one, mul_one, mul_inv_cancel, map_one]
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff] at h1
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (by rw [pow_one]; exact hdY')
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (by rw [pow_one]; exact hdY')
     have := congrArg Subtype.val h2
     simpa using this
   set Ψ : Y →* ProjGenLinGroup (Fin 3) Kf :=
@@ -143,7 +150,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
       apply (MulAut.congr φ).injective
       simpa only [MonoidHom.comp_apply, map_mul] using h1
     have hτg' : τg = MulAut.conj ((⟨g, hgY⟩ : Y) : Y ⧸ aschbacherSolvableCore 3 Y) :=
-      thetaQuotMulAut_of_mem hgY hgN'
+      KFacts.thetaQuotMulAut_compAction_eq_conj hgY hgN'
     have hαc' : ∀ m, (MulAut.congr φ τc m : ProjGenLinGroup (Fin 3) Kf) =
         ProjGenLinGroup.mk (h₀ * diagE e * h₀⁻¹) * m *
           (ProjGenLinGroup.mk (h₀ * diagE e * h₀⁻¹))⁻¹ := hαc
@@ -151,7 +158,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
         ProjGenLinGroup (Fin 3) Kf) = ProjGenLinGroup.mk sg := hΨG
     have hC : g * c * g⁻¹ * c⁻¹ ∈ Sec4.thetaQuotCentralizer Y := by
       apply hsuff
-      rw [hτg', mulAut_congr_conj]
+      rw [hτg', congr_conj_eq]
       ext m
       simp only [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, hαc',
         hgs]
@@ -175,7 +182,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
     have h1 := eq_one_of_mem_closure_of_mem_centralizer hcN hdY hc3 hd3 hcd hKf hq hq2 φ he3 he1
       hαc hBdet hB3 hB1 (hBe.trans (by rw [hD₀])) hcl hC
     apply h.g_not_mem
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have : g * c * g⁻¹ = c := by
       calc g * c * g⁻¹ = g * c * g⁻¹ * c⁻¹ * c := by group
         _ = c := by rw [h1, one_mul]
@@ -199,7 +206,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
   have hXD : X₀ * D₀ = D₀ * X₀ := hcommD X₀ rfl
   have hBtr : (B : Matrix (Fin 2) (Fin 2) Kf).trace = -1 := by
     have h1 := one_add_add_mul_self_eq_zero hBdet h3 hB3 hB1
-    have h2 := mul_self_eq_trace_smul_sub (B : Matrix (Fin 2) (Fin 2) Kf)
+    have h2 := fin_two_mul_self (B : Matrix (Fin 2) (Fin 2) Kf)
     rw [matDet_eq_one hBdet, one_smul] at h2
     rw [h2] at h1
     have h4 : (1 + (B : Matrix (Fin 2) (Fin 2) Kf).trace) • (B : Matrix (Fin 2) (Fin 2) Kf) =
@@ -273,7 +280,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
       ((Q⁻¹ * U * Q : GL (Fin 3) Kf) : Matrix (Fin 3) (Fin 3) Kf) =
         diagonal (fun i => ((Q⁻¹ * U * Q : GL (Fin 3) Kf) : Matrix (Fin 3) (Fin 3) Kf) i i) := by
     intro U hU
-    apply eq_diagonal_of_commute (injective_cycleTau hτ hτ1)
+    apply eq_diagonal_of_mul_diagonal_eq (injective_cycleTau hτ hτ1)
     apply commute_of_commute_smul hz0
     rw [← hQD, ← Units.val_mul, ← Units.val_mul]
     congr 1
@@ -340,12 +347,12 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
         fun v => ?_, fun w μ hw hw0 => ?_⟩
       · have := diagonal_mul_cyc_mul_cyc v
         simpa using this
-      · rw [hpat, eq_vec_three w] at hw
+      · rw [hpat, eta_vec w] at hw
         obtain ⟨e1, e2, e3⟩ := eq_of_cycE_mul_diagonal hm₀ hm₁ hm₂ hw
         refine ⟨μ, ?_, ?_⟩
         · have : w 0 * (μ ^ 3 - 1) = 0 := by linear_combination -e3 - μ * e2 - μ ^ 2 * e1
           exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hw0)
-        · rw [eq_vec_three w, ← diagonal_smul]
+        · rw [eta_vec w, ← diagonal_smul]
           congr 1
           funext i
           fin_cases i <;> simp [e1, e2] <;> ring
@@ -360,13 +367,13 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
         fun v => ?_, fun w μ hw hw0 => ?_⟩
       · have := diagonal_mul_cyc2_mul_cyc2 v
         simpa using this
-      · rw [hpat, eq_vec_three w] at hw
+      · rw [hpat, eta_vec w] at hw
         obtain ⟨e1, e2, e3⟩ := eq_of_cycE2_mul_diagonal hm₀ hm₁ hm₂ hw
         have hμ3 : μ ^ 3 = 1 := by
           have : w 0 * (μ ^ 3 - 1) = 0 := by linear_combination -e2 - μ * e3 - μ ^ 2 * e1
           exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hw0)
         refine ⟨μ ^ 2, by rw [← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, hμ3, one_pow], ?_⟩
-        rw [eq_vec_three w, ← diagonal_smul]
+        rw [eta_vec w, ← diagonal_smul]
         congr 1
         funext i
         fin_cases i <;> simp [e1, e3]
@@ -421,7 +428,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
   have hxP : x ∈ sec11P R g := Item1119Proof.R_le_P R g (Item1116Proof.mem_R h).2.1
   have hgP : g ∈ sec11P R g := Item1119Proof.g_mem_P R g
   have hX3P : (X3 : G) ∈ sec11P R g := (sec11P R g).pow_mem hxP 3
-  have hdP : d ∈ sec11P R g := Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 hdA)
+  have hdP : d ∈ sec11P R g := Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 hdA)
   have htrX : (X₀ : Matrix (Fin 3) (Fin 3) Kf).trace ≠ 0 := by
     intro h0
     have htrB : (Bx : Matrix (Fin 2) (Fin 2) Kf).trace = -1 := by
@@ -430,7 +437,7 @@ theorem l3_relations (h117 : Item117) (hbig : Sec11Big G A c L a R Y d x s r g)
         trace_blockMat] at h0
       linear_combination h0
     have hBx3 : Bx ^ 3 = 1 := by
-      have h2 := mul_self_eq_trace_smul_sub (Bx : Matrix (Fin 2) (Fin 2) Kf)
+      have h2 := fin_two_mul_self (Bx : Matrix (Fin 2) (Fin 2) Kf)
       rw [matDet_eq_one hBxdet, one_smul, htrB, neg_one_smul] at h2
       apply Units.ext
       rw [Units.val_pow_eq_pow_val, Units.val_one, pow_succ, sq, h2, sub_mul, neg_mul, h2,

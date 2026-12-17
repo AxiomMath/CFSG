@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec3Basic
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,46 +16,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions Subgroup
 
 variable {G : Type} [Group G]
-
-theorem sec32a_mem_normalizer_conj_iff {A : Subgroup G} {s z : G}
-    (hs : s ∈ Subgroup.normalizer (A : Set G)) :
-    s⁻¹ * z * s ∈ Subgroup.normalizer (A : Set G) ↔ z ∈ Subgroup.normalizer (A : Set G) := by
-  have hsA : conjSubgroup s A = A := conjSubgroup_eq_self_iff.mpr hs
-  have hsA' : conjSubgroup s⁻¹ A = A := by
-    conv_lhs => rw [← hsA]
-    rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
-  have hinv : ∀ X : Subgroup G, conjSubgroup s (conjSubgroup s⁻¹ X) = X := by
-    intro X
-    rw [← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
-  have e : conjSubgroup (s⁻¹ * z * s) A = conjSubgroup s⁻¹ (conjSubgroup z A) := by
-    rw [conjSubgroup_mul (s⁻¹ * z) s, hsA, conjSubgroup_mul]
-  rw [← conjSubgroup_eq_self_iff, ← conjSubgroup_eq_self_iff, e]
-  constructor
-  · intro h
-    rw [← hinv (conjSubgroup z A), h, hsA]
-  · intro h
-    rw [h, hsA']
-
-theorem sec32a_le_normalizer_of_forall {X N : Subgroup G}
-    (h : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) :
-    X ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact h x hx n hn
-  · intro hn
-    have := h x⁻¹ (X.inv_mem hx) _ hn
-    simpa [mul_assoc] using this
-
-theorem sec32a_conj_mem_of_sup {P Q N : Subgroup G} {x : G}
-    (hP : ∀ p ∈ P, x * p * x⁻¹ ∈ N) (hQ : ∀ q ∈ Q, x * q * x⁻¹ ∈ N) :
-    ∀ n ∈ P ⊔ Q, x * n * x⁻¹ ∈ N := by
-  intro n hn
-  have hle : P ⊔ Q ≤ N.comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun p hp => by simpa using hP p hp) (fun q hq => by simpa using hQ q hq)
-  simpa using hle hn
 
 theorem sec32a_comm_commutator {x y l : G} (hyl : y * l = l * y)
     (hyw : y * (x⁻¹ * l * x) = (x⁻¹ * l * x) * y) :
@@ -85,24 +50,6 @@ theorem sec32a_isPGroup_of_coe_le {H S : Subgroup G} (hS : IsPGroup 2 S) {K : Su
   have := congrArg (fun t : S => (t : G)) hk
   simpa using this
 
-theorem sec32a_inv_conj_eq_of_comm {s a : G} (h : s * a = a * s) : s⁻¹ * a * s = a := by
-  calc s⁻¹ * a * s = s⁻¹ * (a * s) := by group
-    _ = s⁻¹ * (s * a) := by rw [h]
-    _ = a := by group
-
-theorem sec32a_conj_eq_of_comm {s a : G} (h : s * a = a * s) : s * a * s⁻¹ = a := by
-  calc s * a * s⁻¹ = (a * s) * s⁻¹ := by rw [h]
-    _ = a := by group
-
-theorem sec32a_comm_inv_of_comm {s a : G} (h : s * a = a * s) : a * s⁻¹ = s⁻¹ * a := by
-  calc a * s⁻¹ = s⁻¹ * (s * a) * s⁻¹ := by group
-    _ = s⁻¹ * (a * s) * s⁻¹ := by rw [h]
-    _ = s⁻¹ * a := by group
-
-theorem sec32a_exists_mem_ne_one {H : Subgroup G} (hH : H ≠ ⊥) : ∃ x ∈ H, x ≠ 1 := by
-  obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hH
-  exact ⟨x, hx, fun h => hx1 (Subtype.ext h)⟩
-
 theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab L Lb M)
     {s : G} (hsN : s ∈ Subgroup.normalizer (A : Set G)) (hsA : ∀ a ∈ A, s * a = a * s)
     (hK : ∀ y ∈ Lb, ∀ z ∈ conjSubgroup s Lb, y * z = z * y) :
@@ -119,15 +66,15 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
   have hmemZ : ∀ z : G, z ∈ conjSubgroup s Lb ↔
       z ∈ conjSubgroup s Ab ∧ z ∈ Subgroup.normalizer (A : Set G) := by
     intro z
-    rw [mem_conjSubgroup, mem_conjSubgroup, S.mem_Lb, sec32a_mem_normalizer_conj_iff hsN]
-  have hsL : ∀ l ∈ L, s * l * s⁻¹ = l := fun l hl => sec32a_conj_eq_of_comm (hsA l (hLA hl))
+    rw [mem_conjSubgroup, mem_conjSubgroup, S.mem_Lb, shapeConj_mem_normalizer_conj_iff hsN]
+  have hsL : ∀ l ∈ L, s * l * s⁻¹ = l := fun l hl => conj_of_comm (hsA l (hLA hl))
   have hLZ : ∀ l ∈ L, ∀ z ∈ conjSubgroup s Lb, l * z = z * l := by
     intro l hl z hz
     obtain ⟨y, hy, rfl⟩ : ∃ y ∈ Lb, z = s * y * s⁻¹ :=
       ⟨s⁻¹ * z * s, mem_conjSubgroup.mp hz, by group⟩
     have hl' := hsA l (hLA hl)
     calc l * (s * y * s⁻¹) = s * (s⁻¹ * l * s) * y * s⁻¹ := by group
-      _ = s * (l * y) * s⁻¹ := by rw [sec32a_inv_conj_eq_of_comm hl']; group
+      _ = s * (l * y) * s⁻¹ := by rw [conj_eq_of_commute hl']; group
       _ = s * (y * l) * s⁻¹ := by rw [S.comm_L_Lb hl hy]
       _ = s * y * (l * s⁻¹) := by group
       _ = s * y * (s⁻¹ * l) := by rw [sec32a_comm_inv_of_comm hl']
@@ -148,7 +95,7 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
       _ = (l' * lb) * z := by group
   have hP2 : ∀ u ∈ Ab, ∀ z ∈ conjSubgroup s Lb, u * z * u⁻¹ * z⁻¹ ∈ Lb := by
     intro u hu z hz
-    obtain ⟨y₀, hy₀, hy₀1⟩ := sec32a_exists_mem_ne_one S.Lb_ne_bot
+    obtain ⟨y₀, hy₀, hy₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot S.Lb_ne_bot
     have hzN : z ∈ Subgroup.normalizer (Ab : Set G) :=
       mem_normalizer_of_commute_of_isTI S.ti_Ab (S.Lb_le hy₀) hy₀1 (hK y₀ hy₀ z hz).symm
     have hzu : z * u⁻¹ * z⁻¹ ∈ Ab :=
@@ -159,7 +106,7 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
     have hcomL : ∀ l ∈ L, (u * z * u⁻¹ * z⁻¹) * l = l * (u * z * u⁻¹ * z⁻¹) := by
       intro l hl
       exact sec32a_comm_commutator (hLZ l hl z hz).symm (hzM z hz _ (hwMu u hu l hl))
-    obtain ⟨a₀, ha₀, ha₀1⟩ := sec32a_exists_mem_ne_one S.ne_bot
+    obtain ⟨a₀, ha₀, ha₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot S.ne_bot
     exact S.mem_Lb.mpr
       ⟨hcAb, mem_normalizer_of_commute_of_isTI S.ti (hLA ha₀) ha₀1 (hcomL a₀ ha₀)⟩
   have hconjL : ∀ u ∈ Ab, ∀ l ∈ L, ∃ l' ∈ L, ∃ z' ∈ conjSubgroup s Lb,
@@ -171,7 +118,7 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
       exact hlb
     · calc (s * u * s⁻¹)⁻¹ * l * (s * u * s⁻¹)
           = s * (u⁻¹ * (s⁻¹ * l * s) * u) * s⁻¹ := by group
-        _ = s * (u⁻¹ * l * u) * s⁻¹ := by rw [sec32a_inv_conj_eq_of_comm (hsA l (hLA hl))]
+        _ = s * (u⁻¹ * l * u) * s⁻¹ := by rw [conj_eq_of_commute (hsA l (hLA hl))]
         _ = s * (l'' * lb) * s⁻¹ := by rw [heq]
         _ = (s * l'' * s⁻¹) * (s * lb * s⁻¹) := by group
         _ = l'' * (s * lb * s⁻¹) := by rw [hsL l'' hl'']
@@ -179,7 +126,7 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
     intro x hx y hy
     obtain ⟨u, hu, rfl⟩ : ∃ u ∈ Ab, x = s * u * s⁻¹ :=
       ⟨s⁻¹ * x * s, mem_conjSubgroup.mp hx, by group⟩
-    obtain ⟨y₀, hy₀, hy₀1⟩ := sec32a_exists_mem_ne_one S.Lb_ne_bot
+    obtain ⟨y₀, hy₀, hy₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot S.Lb_ne_bot
     have hz₀L : s * y₀ * s⁻¹ ∈ conjSubgroup s Lb :=
       mem_conjSubgroup.mpr (by rw [show s⁻¹ * (s * y₀ * s⁻¹) * s = y₀ by group]; exact hy₀)
     have hz₀1 : s * y₀ * s⁻¹ ≠ 1 := by
@@ -196,7 +143,7 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
       rw [show (s * u * s⁻¹) * y * (s * u * s⁻¹)⁻¹ * y⁻¹
           = (s * u * s⁻¹) * (y * (s * u * s⁻¹)⁻¹ * y⁻¹) by group]
       exact (conjSubgroup s Ab).mul_mem hx h1
-    obtain ⟨a₀, ha₀, ha₀1⟩ := sec32a_exists_mem_ne_one S.ne_bot
+    obtain ⟨a₀, ha₀, ha₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot S.ne_bot
     have hcomL : ((s * u * s⁻¹) * y * (s * u * s⁻¹)⁻¹ * y⁻¹) * a₀
         = a₀ * ((s * u * s⁻¹) * y * (s * u * s⁻¹)⁻¹ * y⁻¹) := by
       obtain ⟨l', hl', z', hz', hw⟩ := hconjL u hu a₀ ha₀
@@ -223,7 +170,7 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
         = (s * (u * l * u⁻¹ * l⁻¹) * s⁻¹) * l := by
       calc (s * u * s⁻¹) * l * (s * u * s⁻¹)⁻¹
           = s * (u * (s⁻¹ * l * s) * u⁻¹) * s⁻¹ := by group
-        _ = s * (u * l * u⁻¹) * s⁻¹ := by rw [sec32a_inv_conj_eq_of_comm (hsA l (hLA hl))]
+        _ = s * (u * l * u⁻¹) * s⁻¹ := by rw [conj_eq_of_commute (hsA l (hLA hl))]
         _ = s * (u * l * u⁻¹ * l⁻¹) * l * s⁻¹ := by group
         _ = (s * (u * l * u⁻¹ * l⁻¹) * s⁻¹) * (s * l * s⁻¹) := by group
         _ = (s * (u * l * u⁻¹ * l⁻¹) * s⁻¹) * l := by rw [hsL l hl]
@@ -232,8 +179,8 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
   have fwdA : ∀ x ∈ A, ∀ n ∈ L ⊔ Lb ⊔ conjSubgroup s Lb,
       x * n * x⁻¹ ∈ L ⊔ Lb ⊔ conjSubgroup s Lb := by
     intro x hx
-    refine sec32a_conj_mem_of_sup (P := L ⊔ Lb) (Q := conjSubgroup s Lb) ?_ ?_
-    · refine sec32a_conj_mem_of_sup (P := L) (Q := Lb) ?_ ?_
+    refine conj_mem_sup_of_conj_mem (A := L ⊔ Lb) (B := conjSubgroup s Lb) ?_ ?_
+    · refine conj_mem_sup_of_conj_mem (A := L) (B := Lb) ?_ ?_
       · intro l hl
         have e : x * l * x⁻¹ = l := by rw [S.comm_A hx (hLA hl)]; group
         rw [e]; exact hLN hl
@@ -255,13 +202,13 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
           _ = s * x * y * (s⁻¹ * x⁻¹) := by group
           _ = s * x * y * (x⁻¹ * s⁻¹) := by rw [hsx']
           _ = (s * (x * y * x⁻¹ * y⁻¹) * s⁻¹) * (s * y * s⁻¹) := by group
-      rw [e, sec32a_conj_eq_of_comm (hsA _ (S.L_le hc))]
+      rw [e, conj_of_comm (hsA _ (S.L_le hc))]
       exact Subgroup.mul_mem _ (hLN hc) (hZN hz)
   have fwdAb : ∀ x ∈ Ab, ∀ n ∈ L ⊔ Lb ⊔ conjSubgroup s Lb,
       x * n * x⁻¹ ∈ L ⊔ Lb ⊔ conjSubgroup s Lb := by
     intro x hx
-    refine sec32a_conj_mem_of_sup (P := L ⊔ Lb) (Q := conjSubgroup s Lb) ?_ ?_
-    · refine sec32a_conj_mem_of_sup (P := L) (Q := Lb) ?_ ?_
+    refine conj_mem_sup_of_conj_mem (A := L ⊔ Lb) (B := conjSubgroup s Lb) ?_ ?_
+    · refine conj_mem_sup_of_conj_mem (A := L) (B := Lb) ?_ ?_
       · intro l hl
         have e : x * l * x⁻¹ = (x * l * x⁻¹ * l⁻¹) * l := by group
         rw [e]; exact Subgroup.mul_mem _ (hLbN (S.commutator_mem_Lb hx hl)) (hLN hl)
@@ -275,8 +222,8 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
   have fwdAs : ∀ x ∈ conjSubgroup s Ab, ∀ n ∈ L ⊔ Lb ⊔ conjSubgroup s Lb,
       x * n * x⁻¹ ∈ L ⊔ Lb ⊔ conjSubgroup s Lb := by
     intro x hx
-    refine sec32a_conj_mem_of_sup (P := L ⊔ Lb) (Q := conjSubgroup s Lb) ?_ ?_
-    · refine sec32a_conj_mem_of_sup (P := L) (Q := Lb) ?_ ?_
+    refine conj_mem_sup_of_conj_mem (A := L ⊔ Lb) (B := conjSubgroup s Lb) ?_ ?_
+    · refine conj_mem_sup_of_conj_mem (A := L) (B := Lb) ?_ ?_
       · intro l hl; exact hP4 x hx l hl
       · intro y hy
         have e : x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y := by group
@@ -295,8 +242,8 @@ theorem sec32a_core [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab 
       rw [e]; exact hZN hz
   have hY : A ⊔ Ab ⊔ conjSubgroup s Ab ≤
       Subgroup.normalizer ((L ⊔ Lb ⊔ conjSubgroup s Lb : Subgroup G) : Set G) :=
-    sup_le (sup_le (sec32a_le_normalizer_of_forall fwdA)
-      (sec32a_le_normalizer_of_forall fwdAb)) (sec32a_le_normalizer_of_forall fwdAs)
+    sup_le (sup_le (le_normalizer_of_conj fwdA)
+      (le_normalizer_of_conj fwdAb)) (le_normalizer_of_conj fwdAs)
   refine ⟨?_, fun y hy => hY hy, ?_⟩
   · exact sup_le (sup_le (le_trans hLA (le_sup_left.trans le_sup_left))
       (le_trans S.Lb_le (le_sup_right.trans le_sup_left))) (le_trans hZsub le_sup_right)
@@ -353,13 +300,13 @@ theorem sec32a_commute_of_involution [Finite G] {A Abar S₀ B : Subgroup G}
   have hb_conj : ∀ m : G, b⁻¹ * m * b ∈ Section3.Abar0 A Abar ↔
       m ∈ conjSubgroup b Abar ∧ m ∈ Subgroup.normalizer (A : Set G) := by
     intro m
-    rw [S.mem_Lb, mem_conjSubgroup, sec32a_mem_normalizer_conj_iff hbN]
+    rw [S.mem_Lb, mem_conjSubgroup, shapeConj_mem_normalizer_conj_iff hbN]
   have hA_iff : ∀ m : G, m ∈ conjSubgroup b Abar ↔ x₀ * m * x₀⁻¹ ∈ conjSubgroup b Abar :=
     fun m => Subgroup.mem_normalizer_iff.mp hx₀Nj m
   have hN_iff : ∀ m : G, m ∈ Subgroup.normalizer (A : Set G) ↔
       x₀ * m * x₀⁻¹ ∈ Subgroup.normalizer (A : Set G) := by
     intro m
-    have key := sec32a_mem_normalizer_conj_iff (s := x₀⁻¹) (z := m)
+    have key := shapeConj_mem_normalizer_conj_iff (m := x₀⁻¹) (c := m)
       ((Subgroup.normalizer (A : Set G)).inv_mem hx₀A)
     rw [inv_inv] at key
     exact key.symm
@@ -398,7 +345,7 @@ theorem sec32a_commute_of_involution [Finite G] {A Abar S₀ B : Subgroup G}
       have hwc : (w : G) ∈ conjSubgroup (k : G) Abar := by
         rw [hk]; exact S.Lb_le hw
       refine S.mem_Lb.mpr ⟨mem_conjSubgroup.mp hwc, ?_⟩
-      exact (sec32a_mem_normalizer_conj_iff k.2).mpr (hLbN hw)
+      exact (shapeConj_mem_normalizer_conj_iff k.2).mpr (hLbN hw)
   have hT3 : IsPGroup 2 ↥(conjSubgroup 1 T ⊔ conjSubgroup b' T) := by
     apply sec32a_isPGroup_of_coe_le h.isPGroup_s0
     intro w hw
@@ -442,7 +389,7 @@ theorem sec32a_commute_of_involution [Finite G] {A Abar S₀ B : Subgroup G}
   intro y hy z hz
   have hyN : y ∈ Subgroup.normalizer (A : Set G) := hLbN hy
   have hzN : z ∈ Subgroup.normalizer (A : Set G) :=
-    (sec32a_mem_normalizer_conj_iff hbN).mp (hLbN (mem_conjSubgroup.mp hz))
+    (shapeConj_mem_normalizer_conj_iff hbN).mp (hLbN (mem_conjSubgroup.mp hz))
   have hy' : (⟨y, hyN⟩ : ↥(Subgroup.normalizer (A : Set G))) ∈ conjSubgroup 1 T := by
     rw [conjSubgroup_one, hT, Subgroup.mem_subgroupOf]; exact hy
   have hz' : (⟨z, hzN⟩ : ↥(Subgroup.normalizer (A : Set G))) ∈ conjSubgroup b' T := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XLBCaseBGlue2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XLBCaseAG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,12 +40,6 @@ theorem tau_eq_one_of_mem_XiY_glue3 {Λ O W₀ W₁ X : Subgroup G} {W : Type} [
     hequiv y w ⟨(y : G) * (w : G) * (y : G)⁻¹, hw1⟩ rfl
   rw [FunLike.coe_one_eq_id, id_eq, h1, hprod, hadd, hpc, zero_add]
 
-theorem q_one_glue3 {X : Subgroup G} {E : Type} [AddCommGroup E] {q : X → E}
-    (hq_add : ∀ x y : X, q (x * y) = q x + q y) : q 1 = 0 := by
-  have h := hq_add 1 1
-  rw [mul_one] at h
-  simpa using h
-
 section Rep
 
 variable {X Λ : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
@@ -81,7 +76,7 @@ theorem rhoGlue3_zero (hXΛ : X ≤ Λ) (hq : Function.Surjective q)
     (hq_add : ∀ x y : X, q (x * y) = q x + q y)
     (hker : ∀ x y : X, q x = q y ↔ (x : G)⁻¹ * (y : G) ∈ XiY X)
     (hτY : ∀ y : Λ, (y : G) ∈ XiY X → τ y = 1) : rhoGlue3 τ hXΛ hq 0 = 1 := by
-  rw [← q_one_glue3 hq_add, rhoGlue3_q hXΛ hq hker hτY 1]
+  rw [← map_one_of_add hq_add, rhoGlue3_q hXΛ hq hker hτY 1]
   have h1 : (⟨((1 : X) : G), hXΛ (1 : X).2⟩ : Λ) = 1 := Subtype.ext rfl
   rw [h1, map_one]
   rfl

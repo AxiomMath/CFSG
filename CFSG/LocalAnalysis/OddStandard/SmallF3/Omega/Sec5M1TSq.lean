@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,11 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private theorem sec5m1t_sl23_unique_involution {a b : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)}
-    (ha : a * a = 1) (ha1 : a ≠ 1) (hb : b * b = 1) (hb1 : b ≠ 1) : a = b := by
-  revert a b
-  decide +kernel
 
 theorem sec5m1t_sq_eq {G : Type} [Group G] [Finite G] {L K : Subgroup G} {z q : G}
     (hz2 : orderOf z = 2) (hK : Sl23PocketIn L z K) (hq : q ∈ K) (hq4 : orderOf q = 4) :
@@ -47,13 +43,13 @@ theorem sec5m1t_sq_eq {G : Type} [Group G] [Finite G] {L K : Subgroup G} {z q : 
       (CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog.odd_card_oddCore)
       (Subgroup.orderOf_dvd_natCard _ hu)
   have hνa : ν a ≠ 1 := fun h =>
-    CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog.not_mem_oddCore_of_orderOf_eq_two
+    Adapters.not_mem_oddCore_of_orderOf_eq_two
       haord (hker a h)
   have hνc : ν c ≠ 1 := fun h =>
-    CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog.not_mem_oddCore_of_orderOf_eq_two
+    Adapters.not_mem_oddCore_of_orderOf_eq_two
       hcord (hker c h)
   have hνeq : ν a = ν c :=
-    sec5m1t_sl23_unique_involution (by rw [← map_mul, ha2, map_one]) hνa
+    sl2_three_eq_of_mul_self (by rw [← map_mul, ha2, map_one]) hνa
       (by rw [← map_mul, hc2, map_one]) hνc
   have hmem : a⁻¹ * c ∈ CFSG.oddCore ↥K :=
     hker _ (by rw [map_mul, map_inv, hνeq, inv_mul_cancel])

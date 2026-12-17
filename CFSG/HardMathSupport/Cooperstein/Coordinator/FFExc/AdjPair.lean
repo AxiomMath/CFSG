@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.AdjPairAct
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.AdjPairData
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4SylowGlue
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.AdjPairLead
+import CFSG.Mathlib.Algebra.Notation.Pi.Defs
 
 public noncomputable section
 
@@ -64,20 +65,20 @@ theorem exists_mid (γ δ : Fin Tag.E6.rank → ℤ) (hγ : γ ∈ posS fE6) (h�
   have hg := posData_E6.mem γ |>.1 (mem_posS_iff.1 hγ)
   have hd := posData_E6.mem δ |>.1 (mem_posS_iff.1 hδ)
   have hs : List.zipWith (· + ·) (List.ofFn γ) (List.ofFn δ) ∈ Tag.E6.artifactRoots := by
-    rw [zipWith_add_ofFn']; exact isRoot_iff_mem_artifactRoots.1 h
+    rw [zipWith_add_ofFn]; exact isRoot_iff_mem_artifactRoots.1 h
   obtain ⟨m, hm, h1, h2, h3, h4⟩ := exists_mid_aux _ hg _ hd hs
   have hlen : m.length = Tag.E6.rank := length_of_mem_artifactRoots hm
   refine ⟨toVec Tag.E6.rank m, ?_, ?_, ?_, ?_, ?_⟩
   · rw [isRoot_iff_mem_artifactRoots, ofFn_toVec hlen]; exact hm
-  · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn', ofFn_toVec hlen]; exact h1
+  · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn, ofFn_toVec hlen]; exact h1
   · intro h0
     apply h2
     have := congrArg List.ofFn h0
-    rw [← zipWith_add_ofFn', ofFn_toVec hlen] at this
+    rw [← zipWith_add_ofFn, ofFn_toVec hlen] at this
     have hz : List.ofFn (0 : Fin Tag.E6.rank → ℤ) = List.replicate 6 0 := by decide
     exact this.trans hz
-  · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn', ofFn_toVec hlen]; exact h3
-  · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn', ← zipWith_add_ofFn', ofFn_toVec hlen]
+  · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn, ofFn_toVec hlen]; exact h3
+  · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn, ← zipWith_add_ofFn, ofFn_toVec hlen]
     exact h4
 
 end Abelian
@@ -163,10 +164,10 @@ theorem leadSet_abelian {A₀ : Subgroup (Module.End K (RootModule .E6 K))ˣ}
     congr 1
     ring
   have hbμ : rootVec .E6 K μ = Finsupp.single (Sum.inr ⟨μ, hμ⟩ : Label .E6) 1 :=
-    rootVec_eq_single' hμ
+    LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hμ
   have hcoord : ((Ea * Eb - Eb * Ea) (Finsupp.single (Sum.inr ⟨μ, hμ⟩ : Label .E6) 1))
       (Sum.inr ⟨δ + (γ + μ), hn4⟩) ≠ 0 := by
-    rw [← hbμ, hval, Finsupp.smul_apply, rootVec_eq_single' hn4, Finsupp.single_eq_same,
+    rw [← hbμ, hval, smul_apply, LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hn4, Finsupp.single_eq_same,
       smul_eq_mul, mul_one]
     exact neg_ne_zero.2 (mul_ne_zero (mul_ne_zero (mul_ne_zero hc hd) hs) hs2)
   have := hS _ _ hcoord
@@ -188,7 +189,7 @@ theorem finrank_le_card_leadLbl (F : ι → ℤ) (S : Submodule k (ι →₀ k))
     Module.finrank k S ≤ (leadLbl F S).card := by
   classical
   let ψ : S →ₗ[k] (leadLbl F S → k) :=
-    LinearMap.pi fun μ => (Finsupp.lapply (R := k) μ.1).comp S.subtype
+    LinearMap.pi fun μ => (FunLike.evalLinearMap k (ι →₀ k) μ.1).comp S.subtype
   have hker0 : ∀ v : S, (∀ μ : leadLbl F S, (v : ι →₀ k) μ.1 = 0) → v = 0 := by
     intro v hv
     by_contra hne
@@ -204,9 +205,9 @@ theorem finrank_le_card_leadLbl (F : ι → ℤ) (S : Submodule k (ι →₀ k))
     intro v w hvw
     have h1 : ∀ μ : leadLbl F S, ((v : ι →₀ k) - w) μ.1 = 0 := fun μ => by
       have := congrFun hvw μ
-      simp only [ψ, LinearMap.pi_apply, LinearMap.comp_apply, Finsupp.lapply_apply,
+      simp only [ψ, LinearMap.pi_apply, LinearMap.comp_apply, FunLike.evalLinearMap_apply,
         Submodule.subtype_apply] at this
-      rw [Finsupp.sub_apply, this, sub_self]
+      rw [sub_apply, this, sub_self]
     exact sub_eq_zero.1 (hker0 (v - w) h1)
   have := LinearMap.finrank_le_finrank_of_injective hinj
   simpa using this
@@ -239,13 +240,13 @@ theorem pinnedE_lead_label {A₀ : Subgroup (Module.End K (RootModule .E6 K))ˣ}
   have hzero : (c • E + n) v = 0 := by
     rw [← hsp, LinearMap.sub_apply, hv a haA]
     simp
-  rw [rootVec_eq_single' hμ, ← hbμ]
+  rw [LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hμ, ← hbμ]
   ext t
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   by_cases ht : lblDeg fE6 t = lblDeg fE6 bμ + fE6 γ
   · have h1 := congrArg (fun w => w t) hzero
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Finsupp.add_apply, Finsupp.smul_apply,
-      Finsupp.zero_apply, smul_eq_mul] at h1
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, add_apply, smul_apply,
+      zero_apply, smul_eq_mul] at h1
     have hnv : n v t = 0 := by
       rw [End_apply_coord n v t]
       refine Finset.sum_eq_zero fun b _ => ?_

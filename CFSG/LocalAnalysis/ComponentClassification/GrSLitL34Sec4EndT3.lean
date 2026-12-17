@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndT2
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -45,14 +51,14 @@ theorem centralizer_le_sup_oddIn {T : Subgroup G}
       exact (dvd_pow_self 2 k.succ_ne_zero).trans h1
   set L : Subgroup G := normalizer (T : Set G) with hL
   have hXL : X ≤ L := fun x hx =>
-    mem_normalizer_of_forall_commute fun t ht => (mem_centralizer_iff.mp hx t ht).symm
+    normalizer_of_commute fun t ht => (mem_centralizer_iff.mp hx t ht).symm
   set N : Subgroup G := τ.ker.map X.subtype with hN
   have hNL : N ≤ L := (map_subtype_le _).trans hXL
   have hNnorm : (N.subgroupOf L).Normal := ⟨fun n hn l => by
     rw [mem_subgroupOf] at hn ⊢
     obtain ⟨k, hk, hkn⟩ := hn
     have hlX : (l : G) * k * (l : G)⁻¹ ∈ X :=
-      (mem_normalizer_iff.mp (mem_normalizer_centralizer l.2) k).mp k.2
+      (mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer l.2) k).mp k.2
     have hord : orderOf (⟨(l : G) * k * (l : G)⁻¹, hlX⟩ : ↥X) = orderOf k := by
       rw [← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe k]
       exact orderOf_injective (MulAut.conj (l : G)).toMonoidHom (MulAut.conj (l : G)).injective _
@@ -87,7 +93,7 @@ theorem centralizer_le_sup_oddIn {T : Subgroup G}
     have h := congrArg Subtype.val hkp
     simpa using h.symm
   rw [hx']
-  exact mul_mem (mem_sup_right hkO) (mem_sup_left hpT)
+  exact mul_mem (Subgroup.mem_sup_right hkO) (Subgroup.mem_sup_left hpT)
 
 theorem fourCube_of_le_withKernel
     (hTr : L34EightTransvectionFact) {a : G} {J S B T : Subgroup G} (hJper : ⁅J, J⁆ = J)
@@ -120,7 +126,7 @@ theorem fourCube_of_le_withKernel
   have hTsyl' : IsSylowTwoIn T (centralizer (T : Set G)) := isSylowTwoIn_of_le hTsyl hTC hCTB
   have hC := centralizer_le_sup_oddIn hTsyl'
   have hNTB : normalizer (T : Set G) ≤ normalizer (B : Set G) := fun n hn =>
-    mem_normalizer_of_map_le_self (by
+    mem_normalizer_of_map_le (by
       rintro _ ⟨b, hb, rfl⟩
       have h1 : n * b * n⁻¹ ∈ T := (mem_normalizer_iff.mp hn b).mp (hBT hb)
       refine hΩ _ h1 ?_
@@ -179,12 +185,12 @@ theorem fourCube_of_le_withKernel
         have hsup2 := IsPGroup.to_sup_of_normal_right' hy2 hT2 (zpowers_le.mpr hyN)
         have heq := hTsyl.eq_of_le le_sup_right
           (sup_le (zpowers_le.mpr hyB) hTsyl.1) hsup2
-        have hyT : y ∈ zpowers y ⊔ T := mem_sup_left (mem_zpowers y)
+        have hyT : y ∈ zpowers y ⊔ T := Subgroup.mem_sup_left (mem_zpowers y)
         rwa [heq] at hyT
       have e : n ^ (2 * j + 1) * ((n * n) ^ j)⁻¹ = n := by
         rw [← sq, ← pow_mul, pow_succ', mul_inv_cancel_right]
       rw [← e]
-      exact mul_mem (mem_sup_left hy) (inv_mem (hC (pow_mem hsq j)))
+      exact mul_mem (Subgroup.mem_sup_left hy) (inv_mem (hC (pow_mem hsq j)))
     · intro hn'
       have hle : T ⊔ oddIn (normalizer (T : Set G)) ≤ centralizer (B : Set G) := by
         refine sup_le hTsyl.1 ?_
@@ -199,14 +205,14 @@ theorem fourCube_of_le_withKernel
           rw [show o * b * o⁻¹ * b⁻¹ = o * (b * o⁻¹ * b⁻¹) by group]
           exact mul_mem ho h3
         have hbot := eq_bot_of_le_two_group_of_le_odd hT2
-          (GrSLit.odd_card_map_pPrimeCore (normalizer (T : Set G)))
+          (UnbalancedGS.odd_card_map_pPrimeCore_two (normalizer (T : Set G)))
           (inf_le_left : T ⊓ oddIn (normalizer (T : Set G)) ≤ T) inf_le_right
         have h4 : o * b * o⁻¹ * b⁻¹ ∈ T ⊓ oddIn (normalizer (T : Set G)) := mem_inf.mpr ⟨h1, h2⟩
         rw [hbot, mem_bot] at h4
         calc b * o = (o * b * o⁻¹ * b⁻¹)⁻¹ * (o * b) := by group
           _ = o * b := by rw [h4, inv_one, one_mul]
       exact hle hn'
-  obtain ⟨eB⟩ := nonempty_mulAut_equiv_GL (E := ↥B) (fun u v => Subtype.ext (hB8.1.1 _ u.2 _ v.2))
+  obtain ⟨eB⟩ := Quasithin.J4Rad.exists_mulEquiv_GL_of_eight (W := ↥B) (fun u v => Subtype.ext (hB8.1.1 _ u.2 _ v.2))
     (fun u => Subtype.ext (hB8.1.2 _ u.2)) hB8.2
   let ι : ↥(normalizer (T : Set G)) →* ↥(normalizer (B : Set G)) := inclusion hNTB
   let φ : ↥(normalizer (T : Set G)) →* GL (Fin 3) (ZMod 2) :=
@@ -265,7 +271,7 @@ theorem l34EndTStep_of_inputs (hShape : L34EndTShapeStep)
   · left
     obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
     have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-    have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+    have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
     have hZne : S ⊓ zStarIn J ≠ ⊥ := by
       intro hbot
       rw [hbot, card_bot] at hZ4

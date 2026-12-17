@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Struct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -155,7 +157,7 @@ theorem inndiag_of_mem_innerDiag {Y : Type} [Group Y] (hY : CFSG.Open.IsQuasisim
       show Φ (MulAut.conj y) ∈ P.inndiag
       have : Φ (MulAut.conj y) = MulAut.conj (ε (QuotientGroup.mk y)) := by
         simp only [hΦ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-        rw [centerDescend_conj, congr_mulAutConj]
+        rw [RankThree.PartTwo.KFacts.centerDescend_conj, congr_mulAutConj]
       rw [this]
       exact P.inn_le ⟨_, rfl⟩
     · intro β hβ
@@ -175,7 +177,7 @@ theorem mem_diagAut_of_mem_linearAutGroup {Y : Type*} [Group Y] {K : Type} [Fiel
   refine ⟨K, inferInstance, inferInstance, ε.trans (psiO K).symm, A, ?_, ?_⟩
   · intro M
     exact ⟨⟨A * (M : GL (Fin 3) K) * A⁻¹,
-      (Subgroup.mem_normalizer_iff.1 (mem_normalizer_statedSL A) M).1 M.2⟩, rfl⟩
+      (Subgroup.mem_normalizer_iff.1 (LocalAnalysis.GLTheoremA.S267.ModelGen.normalizer_statedSL A) M).1 M.2⟩, rfl⟩
   · apply diagProp_of_congr_eq_conjAut
     have : (ε.trans (psiO K).symm).trans (psiO K) = ε := by
       ext x; simp

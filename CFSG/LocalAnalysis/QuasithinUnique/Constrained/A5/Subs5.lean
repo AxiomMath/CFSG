@@ -56,8 +56,6 @@ theorem D_sq_V : ∀ τ ∈ Dset, τ * τ ∈ Vset := by decide +kernel
 
 theorem D_comm_V : ∀ τ ∈ Dset, ∀ τ' ∈ Dset, τ * τ' * τ⁻¹ * τ'⁻¹ ∈ Vset := by decide +kernel
 
-theorem D_fix4 : ∀ τ ∈ Dset, τ 4 = 4 := Dset_le_S4
-
 @[expose] def isE8 (v : Fin 5 → ZMod 2) : Prop := isEven v ∧ v 4 = 0
 
 instance : DecidablePred isE8 := fun v => by unfold isE8; infer_instance
@@ -102,3 +100,20 @@ theorem g2_even : isEven g2 := by decide +kernel
 theorem g3_even : isEven g3 := by decide +kernel
 
 end CFSG.QuasithinUnique.A5.Delta5
+
+end
+
+namespace CertificateChecks.Batch17037
+open CFSG
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A5
+open CFSG.QuasithinUnique.A5.Delta5
+open CFSG
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A5
+open CFSG.QuasithinUnique.A5.Delta5
+
+public theorem g1_ne_zero'_19 :  g1 ≠ 0  := by
+  decide +kernel
+
+end CertificateChecks.Batch17037

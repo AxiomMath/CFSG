@@ -35,7 +35,7 @@ private theorem a8nr_inducing_mem_normalizer {G : Type} [Group G] {Bs K : Subgro
   let n : ↥K := a8nr_inducing (Bs := Bs) (K := K) φ
   have hn : ∀ b : ↥Bs, (((φ : MulAut ↥Bs) b : ↥Bs) : G) =
       (n : G) * (b : G) * (n : G)⁻¹ := a8nr_inducing_spec (Bs := Bs) (K := K) φ
-  rw [mem_normalizer_iff_map_conj]
+  rw [sz32b_mem_normalizer_iff_map]
   apply le_antisymm
   · rintro x ⟨b, hb, rfl⟩
     change MulAut.conj (n : G) b ∈ Bs
@@ -94,7 +94,7 @@ private theorem a8nr_rho_mem_normalizer {G : Type} [Group G] {Bs K : Subgroup G}
     ρ (a8nr_inducing (Bs := Bs) (K := K) φ) ∈
       Subgroup.normalizer (ggSL9Torus : Set a8nrGL) := by
   let n : ↥K := a8nr_inducing (Bs := Bs) (K := K) φ
-  rw [mem_normalizer_iff_map_conj]
+  rw [sz32b_mem_normalizer_iff_map]
   apply le_antisymm
   · rintro x ⟨y, hy, rfl⟩
     have hy' : y ∈ ((Bs ⊓ K).subgroupOf K).map ρ.toMonoidHom := by

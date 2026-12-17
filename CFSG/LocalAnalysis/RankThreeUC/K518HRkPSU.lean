@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.K518HRkGrp
 public import CFSG.LocalAnalysis.StandardType.GGL45NtGroupLemmas
 public import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentLift
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -169,7 +171,7 @@ theorem hasRankTwoPair_primeFormP {f : ℕ} {F : Type} [Field F] [Finite F]
     apply orderOf_eq_prime
     · rw [← map_pow, ← hqo, pow_orderOf_eq_one, map_one]
     · intro h1
-      have := (mulAutConj_eq_one_iff_mem_center q).mp h1
+      have := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center q).mp h1
       rw [hcenter, Subgroup.mem_bot] at this
       rw [this, orderOf_one] at hqo
       exact hℓ.one_lt.ne hqo

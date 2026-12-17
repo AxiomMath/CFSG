@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13820AutL3a
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 namespace Aut20
 
 variable {F : Type} [Field F]
-
-theorem ne_zero20 {w : Fin 3 → F} (hw : w 0 * w 1 * w 2 = 1) (i : Fin 3) : w i ≠ 0 := by
-  intro h0
-  fin_cases i <;> simp_all
 
 theorem pow_prod20 {w : Fin 3 → F} (hw : w 0 * w 1 * w 2 = 1) :
     w 0 ^ 3 * w 1 ^ 3 * w 2 ^ 3 = 1 := by
@@ -64,7 +61,7 @@ theorem coe_diagSL20_inv (w : Fin 3 → F) (hw : w 0 * w 1 * w 2 = 1) :
     refine inv_eq_of_mul_eq_one_right ?_
     ext i j
     have e1 : (fun i => w i * (w i)⁻¹) = fun _ => 1 :=
-      funext fun i => mul_inv_cancel₀ (ne_zero20 hw i)
+      funext fun i => mul_inv_cancel₀ (sl3Diag_ne_zero hw i)
     rw [Matrix.SpecialLinearGroup.coe_mul, coe_diagSL20, coe_diagSL20, diagonal_mul_diagonal, e1,
       diagonal_one, Matrix.SpecialLinearGroup.coe_one]
   rw [e, coe_diagSL20]
@@ -76,7 +73,7 @@ theorem inv_mul_diagSL20 (w w' : Fin 3 → F) (hw : w 0 * w 1 * w 2 = 1)
   rw [inv_mul_eq_iff_eq_mul]
   ext i j
   have e : (fun i => w i * ((w i)⁻¹ * w' i)) = w' := funext fun i => by
-    rw [← mul_assoc, mul_inv_cancel₀ (ne_zero20 hw i), one_mul]
+    rw [← mul_assoc, mul_inv_cancel₀ (sl3Diag_ne_zero hw i), one_mul]
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_diagSL20, coe_diagSL20, coe_diagSL20,
     diagonal_mul_diagonal, e]
 
@@ -151,16 +148,6 @@ theorem inv_apply_mem20 {G : Type*} [Group G] [Finite G] {H : Subgroup G} (β : 
   rw [← heq] at hx
   obtain ⟨y, hy, rfl⟩ := hx
   simpa using hy
-
-theorem fieldAut_mem20 (σ : F ≃+* F) {u : projectiveSL 3 F} (hu : u ∈ projUnitriangular 3 F) :
-    LinearFlag.fieldAut 3 F σ u ∈ projUnitriangular 3 F := by
-  obtain ⟨U, hU, rfl⟩ := hu
-  rw [fieldAut_proj]
-  refine ⟨_, ?_, rfl⟩
-  obtain ⟨hlow, hdiag⟩ := mem_unitriangular.1 hU
-  refine mem_unitriangular.2 ⟨fun i j hij => ?_, fun i => ?_⟩
-  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hlow i j hij, map_zero]
-  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hdiag i, map_one]
 
 theorem mem_of_conj_mem20 {G : Type*} [Group G] {U : Subgroup G} {h t d : G}
     (hh : h ∈ Subgroup.normalizer (U : Set G)) (htd : t * d * t⁻¹ * d⁻¹ ∈ U)

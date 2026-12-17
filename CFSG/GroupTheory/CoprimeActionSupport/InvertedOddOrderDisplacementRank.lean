@@ -44,7 +44,7 @@ theorem finrank_range_le {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     ext x
     have := LinearEquiv.congr_fun e1 x
     simp only [hA, hB, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, map_sub]
+      LinearEquiv.coe_toLinearMap, map_sub]
     simp only [mul_apply_eq_comp] at this ⊢
     rw [this]
   have hrank : finrank F (LinearMap.range A) = finrank F (LinearMap.range B) := by
@@ -58,7 +58,7 @@ theorem finrank_range_le {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     ext x
     have hh : τ (τ x) = x := LinearEquiv.congr_fun hτ x
     simp only [hA, hB, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, LinearMap.add_apply, mul_apply_eq_comp, hh]
+      LinearEquiv.coe_toLinearMap, LinearMap.add_apply, mul_apply_eq_comp, hh]
     abel
   have hAτ : finrank F (LinearMap.range (A ∘ₗ (τ : V →ₗ[F] V))) = finrank F (LinearMap.range A) := by
     rw [LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range τ)]

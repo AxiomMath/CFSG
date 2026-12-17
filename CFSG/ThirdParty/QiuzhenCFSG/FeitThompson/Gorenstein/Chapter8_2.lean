@@ -6,6 +6,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.CentralizerControl
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.NormalSubgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Commutator.Core
 public import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 namespace CFSG
 end CFSG
@@ -25,106 +29,6 @@ open scoped Pointwise commutatorElement
 section
 
 variable {G : Type*} [Group G]
-
-theorem CFSG.eq_one_of_mem_pGroup_sq_eq_one
-    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
-    (H : Subgroup G) (hHp : IsPGroup p ↥H) {d : G} (hd : d ∈ H) (hdsq : d ^ 2 = 1) :
-    d = 1 := by
-  have hpow : orderOf (⟨d, hd⟩ : H) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact Subtype.ext (by simpa using hdsq)
-  rcases (IsPGroup.iff_orderOf (p := p) (G := H)).1 hHp (⟨d, hd⟩ : H) with ⟨k, hk⟩
-  have hk_dvd : p ^ k ∣ 2 := by simpa [hk] using hpow
-  have hk_zero : k = 0 := by
-    cases k with
-    | zero =>
-        rfl
-    | succ k =>
-        exfalso
-        have hpdvd : p ∣ 2 := by
-          exact dvd_trans (dvd_pow_self p (Nat.succ_ne_zero _)) hk_dvd
-        have hp_eq_two : p = 2 := by
-          exact (Nat.prime_dvd_prime_iff_eq (Fact.out : Nat.Prime p) Nat.prime_two).mp hpdvd
-        exact hpodd hp_eq_two
-  have hord : orderOf (⟨d, hd⟩ : H) = 1 := by
-    simpa [hk_zero] using hk
-  have htriv : (⟨d, hd⟩ : H) = 1 := orderOf_eq_one_iff.mp hord
-  exact congrArg Subtype.val htriv
-
-theorem CFSG.lowerCentralSeries_commutator_le
-    (i j : ℕ) :
-    ⁅(⊤ : Subgroup G).lowerCentralSeries i, (⊤ : Subgroup G).lowerCentralSeries j⁆ ≤
-      (⊤ : Subgroup G).lowerCentralSeries (i + j + 1) := by
-  induction j generalizing i with
-  | zero =>
-      simp [Subgroup.lowerCentralSeries]
-  | succ j ih =>
-      let N : Subgroup G := (⊤ : Subgroup G).lowerCentralSeries (i + j + 2)
-      let q : G →* G ⧸ N := QuotientGroup.mk' N
-      have h1le :
-          ⁅⁅(⊤ : Subgroup G), (⊤ : Subgroup G).lowerCentralSeries i⁆,
-            (⊤ : Subgroup G).lowerCentralSeries j⁆ ≤ N := by
-        dsimp [N]
-        rw [Subgroup.commutator_comm (⊤ : Subgroup G)]
-        change
-          ⁅(⊤ : Subgroup G).lowerCentralSeries (i + 1),
-            (⊤ : Subgroup G).lowerCentralSeries j⁆ ≤
-              (⊤ : Subgroup G).lowerCentralSeries (i + j + 2)
-        simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using (ih (i + 1))
-      have h2le :
-          ⁅⁅(⊤ : Subgroup G).lowerCentralSeries i, (⊤ : Subgroup G).lowerCentralSeries j⁆,
-            (⊤ : Subgroup G)⁆ ≤ N := by
-        dsimp [N]
-        exact Subgroup.commutator_mono (ih i) le_rfl
-      have h1bot :
-          ⁅⁅(⊤ : Subgroup G).map q, ((⊤ : Subgroup G).lowerCentralSeries i).map q⁆,
-            ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆ = ⊥ := by
-        apply le_bot_iff.mp
-        calc
-          ⁅⁅(⊤ : Subgroup G).map q, ((⊤ : Subgroup G).lowerCentralSeries i).map q⁆,
-              ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆ =
-              (⁅⁅(⊤ : Subgroup G), (⊤ : Subgroup G).lowerCentralSeries i⁆,
-                (⊤ : Subgroup G).lowerCentralSeries j⁆).map q := by
-                rw [Subgroup.map_commutator, Subgroup.map_commutator]
-          _ ≤ N.map q := Subgroup.map_mono h1le
-          _ = ⊥ := QuotientGroup.map_mk'_self (N := N)
-      have h2bot :
-          ⁅⁅((⊤ : Subgroup G).lowerCentralSeries i).map q,
-            ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆,
-            (⊤ : Subgroup G).map q⁆ = ⊥ := by
-        apply le_bot_iff.mp
-        calc
-          ⁅⁅((⊤ : Subgroup G).lowerCentralSeries i).map q,
-              ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆,
-              (⊤ : Subgroup G).map q⁆ =
-              (⁅⁅(⊤ : Subgroup G).lowerCentralSeries i,
-                (⊤ : Subgroup G).lowerCentralSeries j⁆, (⊤ : Subgroup G)⁆).map q := by
-                rw [Subgroup.map_commutator, Subgroup.map_commutator]
-          _ ≤ N.map q := Subgroup.map_mono h2le
-          _ = ⊥ := QuotientGroup.map_mk'_self (N := N)
-      have hbotq :
-          ⁅⁅((⊤ : Subgroup G).lowerCentralSeries j).map q, (⊤ : Subgroup G).map q⁆,
-            ((⊤ : Subgroup G).lowerCentralSeries i).map q⁆ = ⊥ := by
-        exact Subgroup.commutator_commutator_eq_bot_of_rotate h1bot h2bot
-      have hleq :
-          (⁅⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆,
-            (⊤ : Subgroup G).lowerCentralSeries i⁆).map q = ⊥ := by
-        simpa [Subgroup.map_commutator] using hbotq
-      have hle :
-          ⁅⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆,
-            (⊤ : Subgroup G).lowerCentralSeries i⁆ ≤ N := by
-        have hker :=
-          (Subgroup.map_eq_bot_iff
-            (f := q)
-            (H := ⁅⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆,
-              (⊤ : Subgroup G).lowerCentralSeries i⁆)).1 hleq
-        simpa [q, QuotientGroup.ker_mk'] using hker
-      dsimp [N] at hle
-      change ⁅(⊤ : Subgroup G).lowerCentralSeries i,
-        ⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆⁆ ≤
-          (⊤ : Subgroup G).lowerCentralSeries (i + j + 2)
-      rw [Subgroup.commutator_comm]
-      exact hle
 
 /-- Gorenstein's iterated commutator chain `[B, A; i]`. -/
 private def CFSG.replacementCommChain (B A : Subgroup G) : ℕ → Subgroup G
@@ -307,34 +211,6 @@ private theorem CFSG.replacementCommChain_exists_positive_abelian
 def CFSG.subgroupCentralizerIn' (U H : Subgroup G) : Subgroup G :=
   Subgroup.centralizer (H : Set G) ⊓ U
 
-private lemma CFSG.normalizer_le_normalizer_centralizer (R : Subgroup G) :
-    Subgroup.normalizer (R : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (R : Set G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc
-    intro r hr
-    have hrn : n⁻¹ * r * n ∈ R := by
-      simpa using
-        (Subgroup.mem_normalizer_iff.mp
-          ((Subgroup.normalizer (R : Set G)).inv_mem hn) _).1 hr
-    have hcomm : (n⁻¹ * r * n) * c = c * (n⁻¹ * r * n) := hc _ hrn
-    have hcomm' := congrArg (fun x : G => n * x * n⁻¹) hcomm
-    simpa [mul_assoc] using hcomm'
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc
-    intro r hr
-    have hrn : n * r * n⁻¹ ∈ R :=
-      (Subgroup.mem_normalizer_iff.mp hn _).1 hr
-    have hcomm :
-        (n * r * n⁻¹) * (n * c * n⁻¹) = (n * c * n⁻¹) * (n * r * n⁻¹) :=
-      hc _ hrn
-    have hcomm' := congrArg (fun x : G => n⁻¹ * x * n) hcomm
-    simpa [mul_assoc] using hcomm'
-
 /-- Gorenstein's `A(P)`: the abelian subgroups of `P` having maximal order. -/
 @[expose]
 public def CFSG.thompsonAbelianSubgroups (P : Subgroup G) : Set (Subgroup G) :=
@@ -430,35 +306,13 @@ private lemma CFSG.thompsonSubgroup_top_map_subtype (P : Subgroup G) :
       _ ≤ (thompsonSubgroup (G := P) (⊤ : Subgroup P)).map P.subtype := by
         exact Subgroup.map_mono (le_sSup hAin)
 
-private lemma CFSG.centerIn_top_map_subtype (P : Subgroup G) (H : Subgroup P) :
-    (centerIn (G := P) H).map P.subtype = centerIn (G := G) (H.map P.subtype) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hyH : y ∈ H := hy.1
-    have hyC : y ∈ Subgroup.centralizer (H : Set P) := hy.2
-    refine ⟨Subgroup.mem_map_of_mem P.subtype hyH, ?_⟩
-    show ∀ h ∈ (H.map P.subtype : Set G), h * P.subtype y = P.subtype y * h
-    intro z hz
-    rcases Subgroup.mem_map.mp hz with ⟨w, hw, rfl⟩
-    exact congrArg P.subtype ((Subgroup.mem_centralizer_iff.mp hyC) _ hw)
-  · intro hx
-    rcases Subgroup.mem_map.mp hx.1 with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨y, ⟨hy, ?_⟩, rfl⟩
-    have hxC : P.subtype y ∈ Subgroup.centralizer (H.map P.subtype : Set G) := hx.2
-    show ∀ h ∈ (H : Set P), h * y = y * h
-    intro z hz
-    have hzmap : P.subtype z ∈ H.map P.subtype := Subgroup.mem_map_of_mem P.subtype hz
-    exact P.subtype_injective <| by
-      simpa using (Subgroup.mem_centralizer_iff.mp hxC) _ hzmap
-
 private lemma CFSG.thompsonCenter_top_map_subtype (P : Subgroup G) :
     (thompsonCenter (G := P) (⊤ : Subgroup P)).map P.subtype = thompsonCenter (G := G) P := by
   calc
     (thompsonCenter (G := P) (⊤ : Subgroup P)).map P.subtype
         = (centerIn (G := P) (thompsonSubgroup (G := P) (⊤ : Subgroup P))).map P.subtype := rfl
     _ = centerIn (G := G) ((thompsonSubgroup (G := P) (⊤ : Subgroup P)).map P.subtype) :=
-      centerIn_top_map_subtype P (thompsonSubgroup (G := P) (⊤ : Subgroup P))
+      Glauberman.centerIn_top_map_subtype P (thompsonSubgroup (G := P) (⊤ : Subgroup P))
     _ = thompsonCenter (G := G) P := by
       rw [thompsonSubgroup_top_map_subtype]
       rfl
@@ -572,7 +426,7 @@ public def CFSG.PStableGroup' : Prop :=
                 exact
                   (Subgroup.normal_subgroupOf_iff_le_normalizer
                     (H := C) (K := N) hCN).2
-                    (normalizer_le_normalizer_centralizer (G := G) Q)
+                    (CFSG.normalizer_le_centralizer_normalizer (G := G) Q)
               ((A.subgroupOf N).map (QuotientGroup.mk' (C.subgroupOf N))) ≤
                 pCore p (N ⧸ C.subgroupOf N)
 
@@ -584,19 +438,6 @@ theorem CFSG.pCore_map_le_pCore_of_surjective {H : Type*} [Group H] [Finite H]
     And.intro
       (Subgroup.Normal.map (H := pCore p G) inferInstance f hf)
       (IsPGroup.map (p := p) (H := pCore p G) (pCore_isPGroup (G := G) (p := p)) f)
-
-omit [Fact (Nat.Prime p)] in
-theorem CFSG.pCore_quotient_pCore_eq_bot :
-    pCore p (G ⧸ pCore p G) = ⊥ := by
-  let q : G →* G ⧸ pCore p G := QuotientGroup.mk' (pCore p G)
-  have hmap :
-      (pCore p G).map q = pCore p (G ⧸ pCore p G) :=
-    pCore_map_mk'_eq_of_normal_isPGroup (G := G) (p := p) (pCore p G)
-      (pCore_isPGroup (G := G) (p := p))
-  have hmap_bot : (pCore p G).map q = ⊥ := by
-    apply (Subgroup.map_eq_bot_iff (f := q) (H := pCore p G)).2
-    simp [q, QuotientGroup.ker_mk']
-  exact hmap.symm.trans hmap_bot
 
 variable [Finite G]
 
@@ -1166,20 +1007,6 @@ private theorem CFSG.thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
         exact A.mul_mem hcomm hba
       simpa [mul_assoc] using this
 
-omit [Finite G] in
-private theorem CFSG.commutator_lt_self_of_isSolvable_local (M : Subgroup G)
-    [Group.IsSolvable (↥M)] [Nontrivial (↥M)] : ⁅M, M⁆ < M := by
-  have hlt : commutator (↥M) < (⊤ : Subgroup (↥M)) :=
-    Group.IsSolvable.commutator_lt_top_of_nontrivial (G := ↥M)
-  have hlt' :
-      (commutator (↥M)).map M.subtype < (⊤ : Subgroup (↥M)).map M.subtype := by
-    exact
-      (Subgroup.map_subtype_lt_map_subtype (G' := M) (H := commutator (↥M))
-        (K := (⊤ : Subgroup (↥M)))).mpr hlt
-  have htop_map : (⊤ : Subgroup (↥M)).map M.subtype = M := by
-    simpa [MonoidHom.range_eq_map] using (M.range_subtype : M.subtype.range = M)
-  simpa [Subgroup.map_subtype_commutator, htop_map] using hlt'
-
 private theorem CFSG.replacementCommChain_two_ne_bot_of_not_normalizer
     {P B A : Subgroup G}
     (hA : A ∈ thompsonAbelianSubgroups (G := G) P) (hB_le_P : B ≤ P)
@@ -1442,7 +1269,7 @@ theorem CFSG.thompsonReplacement_base
               simpa [Subgroup.mem_subgroupOf] using hmemD0)
         have hf_inj : Function.Injective f := by
           intro q1 q2 hq
-          refine Quotient.inductionOn₂' q1 q2 ?_ hq
+          refine Quotient.inductionOn₂ q1 q2 ?_ hq
           intro u v huv
           apply Quotient.sound
           apply QuotientGroup.leftRel_apply.mpr
@@ -1532,7 +1359,7 @@ theorem CFSG.thompsonReplacement_base
             (Subgroup.quotientSubgroupOfEmbeddingOfLE (H := C0) (s := M0) (t := H) le_sup_left)
         have he_surj : Function.Surjective e := by
           intro q
-          refine Quotient.inductionOn' q ?_
+          refine Quotient.inductionOn q ?_
           intro h
           have hh_sup : h ∈ (M0.subgroupOf H) ⊔ K := by
             have hsup_top : (M0.subgroupOf H) ⊔ K = ⊤ := by
@@ -1574,7 +1401,7 @@ theorem CFSG.thompsonReplacement_base
         _ = Nat.card ↥(M0 ⊔ C0) := hcardMC.symm
     exact hB_card_le_A.trans hA_card_le
 
-theorem CFSG.pConstrained_quotient_pPrimeCore
+public theorem CFSG.pConstrained_quotient_pPrimeCore
     (hconstrained : PConstrainedGroup (G := G) p) :
     PConstrainedGroup (G := G ⧸ pPrimeCore p G) p := by
   classical
@@ -1758,7 +1585,7 @@ theorem CFSG.pStable_quotient_pPrimeCore
     exact
       (Subgroup.normal_subgroupOf_iff_le_normalizer
         (H := C) (K := N) hCN).2
-        (normalizer_le_normalizer_centralizer (G := G ⧸ M) Q)
+        (CFSG.normalizer_le_centralizer_normalizer (G := G ⧸ M) Q)
   let Qbar : Subgroup G := Subgroup.comap q Q
   let Abar : Subgroup G := Subgroup.comap q A
   let Nbar : Subgroup G := Subgroup.comap q N
@@ -1993,7 +1820,7 @@ theorem CFSG.pStable_quotient_pPrimeCore
     exact
       (Subgroup.normal_subgroupOf_iff_le_normalizer
         (H := C1) (K := N1) hC1N1).2
-        (normalizer_le_normalizer_centralizer (G := G) Q1)
+        (CFSG.normalizer_le_centralizer_normalizer (G := G) Q1)
   have hMQ1_normal : (M ⊔ Q1).Normal := by
     rw [← hQbar_eq_M_sup_Q1]
     exact hQbar_normal
@@ -2072,7 +1899,7 @@ theorem CFSG.pStable_quotient_pPrimeCore
     (A.subgroupOf N).map (QuotientGroup.mk' (C.subgroupOf N))
   have hφ_surj : Function.Surjective φ := by
     intro y
-    refine Quotient.inductionOn' y ?_
+    refine Quotient.inductionOn y ?_
     intro z
     rcases hqN1_surj z with ⟨x, rfl⟩
     refine ⟨QuotientGroup.mk' (C1.subgroupOf N1) x, ?_⟩
@@ -2290,7 +2117,7 @@ theorem CFSG.theorem_8_1_3
     simpa [N, C] using (centralizer_le_normalizer (G := G) Q)
   let : (C.subgroupOf N).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer (H := C) (K := N) hCN).2 ?_
-    simpa [N, C] using normalizer_le_normalizer_centralizer (G := G) Q
+    simpa [N, C] using CFSG.normalizer_le_centralizer_normalizer (G := G) Q
   have hNmap_top : N.map q = ⊤ := by
     have : Fact (IsPGroup p Q) := Fact.mk hQp
     calc
@@ -2324,7 +2151,7 @@ theorem CFSG.theorem_8_1_3
       simpa [hLmap] using hcmap)
   have hphi_surj : Function.Surjective phi := by
     intro y
-    refine Quotient.inductionOn' y ?_
+    refine Quotient.inductionOn y ?_
     intro z
     rcases hqN_surj z with ⟨n, hnz⟩
     refine ⟨QuotientGroup.mk' (C.subgroupOf N) n, ?_⟩
@@ -2340,7 +2167,7 @@ theorem CFSG.theorem_8_1_3
             exact
               pCore_map_le_pCore_of_surjective (G := N ⧸ C.subgroupOf N)
                 (p := p) phi hphi_surj
-      _ = ⊥ := pCore_quotient_pCore_eq_bot (G := G ⧸ M) (p := p)
+      _ = ⊥ := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := G ⧸ M) (p := p)
   have ha_mem : A.map P.toSubgroup.subtype ≤ A0 := by
     simp [A0]
   intro a ha
@@ -2366,7 +2193,7 @@ theorem CFSG.theorem_8_1_3
     exact (QuotientGroup.eq_one_iff (N := pCore p (G ⧸ M)) (x := q a)).1 this
   simpa [A0, L, Op_p'p, q, M] using haq
 
-theorem CFSG.theorem_8_2_9
+public theorem CFSG.theorem_8_2_9
     (P B : Subgroup G)
     (hrepl :
       ∀ {A : Subgroup G},
@@ -2574,7 +2401,7 @@ theorem CFSG.theorem_8_2_10
             have : Group.IsSolvable B := Group.IsNilpotent.to_isSolvable
             have hBcomm_lt_B : Bcomm < B := by
               dsimp [Bcomm]
-              simpa using (commutator_lt_self_of_isSolvable_local (G := G) B)
+              simpa using (CFSG.commutator_lt_self_of_isSolvable (G := G) B)
             have hBcomm_card_lt_n : Nat.card Bcomm < n := by
               have hBcomm_card_lt : Nat.card Bcomm < Nat.card B :=
                 natCard_lt_of_subgroup_lt hBcomm_lt_B
@@ -2605,7 +2432,7 @@ theorem CFSG.theorem_8_2_10
               exact Subgroup.normalizer_eq_top (H := BbarN)
             _ ≤ Subgroup.normalizer (CbarN : Set (G ⧸ N)) := by
               dsimp [CbarN]
-              exact CFSG.normalizer_le_normalizer_centralizer (G := G ⧸ N) BbarN
+              exact CFSG.normalizer_le_centralizer_normalizer (G := G ⧸ N) BbarN
         let CN : Subgroup G := Subgroup.comap qN CbarN
         have hCN_normal : CN.Normal := by
           dsimp [CN]
@@ -2660,7 +2487,7 @@ theorem CFSG.theorem_8_2_10
                 exact Subgroup.normalizer_eq_top (H := Bcomm)
               _ ≤ Subgroup.normalizer (C : Set G) := by
                 dsimp [C]
-                exact CFSG.normalizer_le_normalizer_centralizer (G := G) Bcomm
+                exact CFSG.normalizer_le_centralizer_normalizer (G := G) Bcomm
           have hB0_le_C : B0 ≤ C := by
             intro z hz
             rw [Subgroup.mem_centralizer_iff]
@@ -3064,10 +2891,10 @@ theorem CFSG.theorem_8_2_10
                         (setLike_mul_comm
                           (s := Asub.map qH) ha1 ha2)
                   have hleft_mem : ⁅b1 * a1, b2⁆ ∈ Dbar 1 := by
-                    rw [commutator_mul_left, hbb2]
+                    rw [commutatorElement_mul_left_eq_conj_mul, hbb2]
                     simpa [hb1_conj_ha1b2, mul_assoc] using ha1b2_mem
                   have hright_mem : ⁅b1 * a1, a2⁆ ∈ Dbar 1 := by
-                    rw [commutator_mul_left, haa2]
+                    rw [commutatorElement_mul_left_eq_conj_mul, haa2]
                     simpa [mul_assoc] using hb1a2_mem
                   have hright_B : ⁅b1 * a1, a2⁆ ∈ Bsub.map qH := hDbar_le_Bbar 1 hright_mem
                   have hright_conj :
@@ -3080,7 +2907,7 @@ theorem CFSG.theorem_8_2_10
                       b2 * ⁅b1 * a1, a2⁆ * b2⁻¹ = (⁅b1 * a1, a2⁆ * b2) * b2⁻¹ := by
                         rw [hcomm]
                       _ = ⁅b1 * a1, a2⁆ := by simp [mul_assoc]
-                  rw [commutator_mul_right]
+                  rw [commutatorElement_mul_right_eq_mul_conj]
                   simpa [hright_conj, mul_assoc] using (Dbar 1).mul_mem hleft_mem hright_mem
                 have hLq_le_Dbar :
                     ∀ i, (⊤ : Subgroup (H ⧸ Nsub)).lowerCentralSeries (i + 1) ≤
@@ -3126,7 +2953,7 @@ theorem CFSG.theorem_8_2_10
                           b * ⁅x, a⁆ * b⁻¹ = (⁅x, a⁆ * b) * b⁻¹ := by
                             rw [hcomm]
                           _ = ⁅x, a⁆ := by simp [mul_assoc]
-                      rw [commutator_mul_right, hxb]
+                      rw [commutatorElement_mul_right_eq_mul_conj, hxb]
                       simpa [hconj, mul_assoc] using hxa_mem
                 have hLmap_le :
                     ∀ i, ((⊤ : Subgroup H).lowerCentralSeries i).map qH ≤
@@ -3198,7 +3025,7 @@ theorem CFSG.theorem_8_2_10
                               (⊤ : Subgroup H).lowerCentralSeries
                                 ((nA - 1) + (nA - 1) + 1) := by
                                 simpa using
-                                  (lowerCentralSeries_commutator_le
+                                  (CFSG.lowerCentralSeries_commutator_le
                                     (G := H) (nA - 1) (nA - 1))
                           _ ≤ (⊤ : Subgroup H).lowerCentralSeries (nA + 2) := by
                                 apply Subgroup.lowerCentralSeries_antitone
@@ -3474,11 +3301,11 @@ theorem CFSG.theorem_8_2_10
                         _ = (qH d1H)⁻¹ * qH aH := by rw [hq_d2_inv]
                     have hleft :
                         ⁅qH xH, qH uH * qH vH⁆ = qH aH * (qH d2H)⁻¹ * qH bH := by
-                      rw [commutator_mul_right, hqa, hqb]
+                      rw [commutatorElement_mul_right_eq_mul_conj, hqa, hqb]
                       simpa [mul_assoc] using hconj_u_b
                     have hright :
                         ⁅qH xH, qH vH * qH uH⁆ = qH bH * (qH d1H)⁻¹ * qH aH := by
-                      rw [commutator_mul_right, hqb, hqa]
+                      rw [commutatorElement_mul_right_eq_mul_conj, hqb, hqa]
                       simpa [mul_assoc] using hconj_v_a
                     have hEq :
                         qH aH * (qH d2H)⁻¹ * qH bH = qH bH * (qH d1H)⁻¹ * qH aH := by
@@ -3551,7 +3378,7 @@ theorem CFSG.theorem_8_2_10
                   have hd2a : Commute d2 a := by
                     exact ((Subgroup.mem_centralizer_iff.mp hd2_cent_D1 a) haD1).symm
                   have hd1_inv_v : ⁅a, v⁻¹⁆ = d1⁻¹ := by
-                    rw [commutator_inv_right]
+                    rw [CFSG.commutatorElement_inv_right']
                     calc
                       v⁻¹ * d1⁻¹ * v = v⁻¹ * (d1⁻¹ * v) := by
                         simp [mul_assoc]
@@ -3559,7 +3386,7 @@ theorem CFSG.theorem_8_2_10
                         rw [(hd1v.inv_left).eq]
                       _ = d1⁻¹ := by simp
                   have hd2_inv_u : ⁅b, u⁻¹⁆ = d2⁻¹ := by
-                    rw [commutator_inv_right]
+                    rw [CFSG.commutatorElement_inv_right']
                     calc
                       u⁻¹ * d2⁻¹ * u = u⁻¹ * (d2⁻¹ * u) := by
                         simp [mul_assoc]
@@ -3617,7 +3444,7 @@ theorem CFSG.theorem_8_2_10
                         ((Subgroup.mem_centralizer_iff.mp (hBcomm_le_cent_A haxBcomm) d1)
                           hd1A).symm
                     have hax_inv : ⁅a, x⁻¹⁆ = ⁅a, x⁆⁻¹ := by
-                      rw [commutator_inv_right]
+                      rw [CFSG.commutatorElement_inv_right']
                       calc
                         x⁻¹ * ⁅a, x⁆⁻¹ * x = x⁻¹ * (x * ⁅a, x⁆⁻¹) := by
                           rw [(hax_x.inv_left).symm.eq, mul_assoc]
@@ -3637,7 +3464,7 @@ theorem CFSG.theorem_8_2_10
                         dsimp [b]
                         simp [commutatorElement_def, mul_assoc]
                       _ = ⁅a, x * v * x⁻¹⁆ * d1⁻¹ := by
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                         calc
                           ⁅a, x * v * x⁻¹⁆ * (x * v * x⁻¹) * ⁅a, v⁻¹⁆ * (x * v * x⁻¹)⁻¹ =
                               ⁅a, x * v * x⁻¹⁆ *
@@ -3647,10 +3474,10 @@ theorem CFSG.theorem_8_2_10
                                 rw [hd1_inv_v, hd1_conj_xv]
                       _ = (⁅a, x⁆ * x * ⁅a, v * x⁻¹⁆ * x⁻¹) * d1⁻¹ := by
                         rw [show x * v * x⁻¹ = x * (v * x⁻¹) by simp [mul_assoc]]
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                       _ = (⁅a, x⁆ * x * (d1 * ⁅a, x⁆⁻¹) * x⁻¹) * d1⁻¹ := by
                         have hinner : ⁅a, v * x⁻¹⁆ = d1 * ⁅a, x⁆⁻¹ := by
-                          rw [commutator_mul_right]
+                          rw [commutatorElement_mul_right_eq_mul_conj]
                           calc
                             ⁅a, v⁆ * v * ⁅a, x⁻¹⁆ * v⁻¹ = ⁅a, v⁆ * (v * ⁅a, x⁻¹⁆ * v⁻¹) := by
                               simp [mul_assoc]
@@ -3682,7 +3509,7 @@ theorem CFSG.theorem_8_2_10
                         ((Subgroup.mem_centralizer_iff.mp (hBcomm_le_cent_A hbxBcomm) d2)
                           hd2A).symm
                     have hbx_inv : ⁅b, x⁻¹⁆ = ⁅b, x⁆⁻¹ := by
-                      rw [commutator_inv_right]
+                      rw [CFSG.commutatorElement_inv_right']
                       calc
                         x⁻¹ * ⁅b, x⁆⁻¹ * x = x⁻¹ * (x * ⁅b, x⁆⁻¹) := by
                           rw [(hbx_x.inv_left).symm.eq, mul_assoc]
@@ -3702,7 +3529,7 @@ theorem CFSG.theorem_8_2_10
                         dsimp [a]
                         simp [commutatorElement_def, mul_assoc]
                       _ = ⁅b, x * u * x⁻¹⁆ * d2⁻¹ := by
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                         calc
                           ⁅b, x * u * x⁻¹⁆ * (x * u * x⁻¹) * ⁅b, u⁻¹⁆ * (x * u * x⁻¹)⁻¹ =
                               ⁅b, x * u * x⁻¹⁆ *
@@ -3712,10 +3539,10 @@ theorem CFSG.theorem_8_2_10
                                 rw [hd2_inv_u, hd2_conj_xu]
                       _ = (⁅b, x⁆ * x * ⁅b, u * x⁻¹⁆ * x⁻¹) * d2⁻¹ := by
                         rw [show x * u * x⁻¹ = x * (u * x⁻¹) by simp [mul_assoc]]
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                       _ = (⁅b, x⁆ * x * (d2 * ⁅b, x⁆⁻¹) * x⁻¹) * d2⁻¹ := by
                         have hinner : ⁅b, u * x⁻¹⁆ = d2 * ⁅b, x⁆⁻¹ := by
-                          rw [commutator_mul_right]
+                          rw [commutatorElement_mul_right_eq_mul_conj]
                           calc
                             ⁅b, u⁆ * u * ⁅b, x⁻¹⁆ * u⁻¹ = ⁅b, u⁆ * (u * ⁅b, x⁻¹⁆ * u⁻¹) := by
                               simp [mul_assoc]
@@ -3741,7 +3568,7 @@ theorem CFSG.theorem_8_2_10
                       ⁅x, d1⁆ = ⁅x, (d1 / d2) * d2⁆ := by
                         simp [div_eq_mul_inv, mul_assoc]
                       _ = ⁅x, d1 / d2⁆ * (d1 / d2) * ⁅x, d2⁆ * (d1 / d2)⁻¹ := by
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                       _ = (d1 / d2) * ⁅x, d2⁆ * (d1 / d2)⁻¹ := by
                         rw [hxdiff_one]
                         simp
@@ -3760,7 +3587,7 @@ theorem CFSG.theorem_8_2_10
                   have habBcomm : ⁅a, b⁆ ∈ Bcomm := by
                     exact Subgroup.commutator_mem_commutator haB hbB
                   exact
-                    eq_one_of_mem_pGroup_sq_eq_one
+                    CFSG.eq_one_of_mem_pGroup_sq_eq_one
                       (G := G) (p := p) hpodd Bcomm hBcomm_p habBcomm hcomm_sq
                 let M : Subgroup G := Subgroup.closure {g : G | ∃ v ∈ A, ⁅x, v⁆ = g}
                 let C : Subgroup G := subgroupCentralizerIn' A M
@@ -4134,7 +3961,7 @@ theorem CFSG.theorem_8_2_10
               exact
                 (Subgroup.normal_subgroupOf_iff_le_normalizer
                   (H := C) (K := N) hCN).2
-                  (by simpa [N, C] using CFSG.normalizer_le_normalizer_centralizer (G := G) B)
+                  (by simpa [N, C] using CFSG.normalizer_le_centralizer_normalizer (G := G) B)
             let phi : N ⧸ C.subgroupOf N →* G ⧸ L :=
               QuotientGroup.lift (C.subgroupOf N) (qL.comp N.subtype) (by
                 intro c hc
@@ -4478,7 +4305,7 @@ theorem CFSG.theorem_8_2_10
             exact
               (Subgroup.normal_subgroupOf_iff_le_normalizer
                 (H := C) (K := N) hCN).2
-                (by simpa [N, C] using CFSG.normalizer_le_normalizer_centralizer (G := G) B)
+                (by simpa [N, C] using CFSG.normalizer_le_centralizer_normalizer (G := G) B)
           let phi : N ⧸ C.subgroupOf N →* G ⧸ L :=
             QuotientGroup.lift (C.subgroupOf N) (qL.comp N.subtype) (by
               intro c hc

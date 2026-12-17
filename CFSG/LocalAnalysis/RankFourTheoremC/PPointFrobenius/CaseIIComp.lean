@@ -12,7 +12,7 @@ open Subgroup
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
 
 open CFSG.RankThreeCoreUniqueness.Helpers
-open CFSG.AGLEmbedding (exists_mem_sylow_inf_component isElemAbelian_zpowers)
+open CFSG.AGLEmbedding (exists_mem_sylow_inf_component)
 open CFSG.LocalAnalysis.RankThreeTheoremC
   (mem_normalizer_of_pow_mem isElemAbelian_iSup_zpowers add_le_pRank_of_commute)
 
@@ -95,14 +95,14 @@ theorem mem_normalizer_of_isComponentOf_of_pow_eq_one_abelian {Y : Type} [Group 
     mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
       (by rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]))
   have hBp : IsPGroup p B := elementary_isPGroup p B hE
-  have hyp : IsPGroup p (zpowers y) := elementary_isPGroup p _ (isElemAbelian_zpowers hy)
+  have hyp : IsPGroup p (zpowers y) := elementary_isPGroup p _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy)
   have hsup : IsPGroup p (zpowers y ⊔ B : Subgroup Y) :=
     hyp.to_sup_of_normal_right' hBp (zpowers_le.mpr hyB)
   obtain ⟨Q, hQ⟩ := hsup.exists_le_sylow
   have hQab := hab Q
-  have hyQ : y ∈ (Q : Subgroup Y) := hQ (mem_sup_left (mem_zpowers y))
+  have hyQ : y ∈ (Q : Subgroup Y) := hQ (Subgroup.mem_sup_left (mem_zpowers y))
   have htQ : t ∈ (Q : Subgroup Y) := by
-    refine hQ (mem_sup_right ?_)
+    refine hQ (Subgroup.mem_sup_right ?_)
     have h0 : tt 0 = t := by simp [htt]
     rw [← h0]
     exact le_iSup₂ (f := fun (j : Fin p) (_ : j ∈ (Finset.univ : Finset (Fin p))) =>

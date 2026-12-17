@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGGraphInvInputModelPlus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -104,29 +106,17 @@ private theorem ggOmW6d_concl_conj {C : Type} [Group C] (β α : MulAut C)
     (h : ggOmW6d_concl α) : ggOmW6d_concl (β * α * β⁻¹) :=
   ⟨h.1, ggOmW6d_clauses_conj β α h.2⟩
 
-private theorem ggOmW6dA_centralizer_singleton {C : Type} [Group C] (β : MulAut C) (b : C) :
-    Subgroup.centralizer ({β b} : Set C) =
-      (Subgroup.centralizer ({b} : Set C)).map β.toMonoidHom := by
-  rw [← Set.image_singleton]
-  exact ggOmW6dA_centralizer_image β {b}
-
 private theorem ggOmW6d_component_conj {C : Type} [Group C] (β : MulAut C) (b : C)
     (h : ∃ L₁ : Subgroup C, IsComponentOf L₁ (Subgroup.centralizer {b})) :
     ∃ L₁ : Subgroup C, IsComponentOf L₁ (Subgroup.centralizer {β b}) := by
   obtain ⟨L, hL⟩ := h
   refine ⟨L.map β.toMonoidHom, ?_, ?_, ?_⟩
-  · rw [ggOmW6dA_centralizer_singleton]
+  · rw [centralizer_mulAut_eq]
     exact Subgroup.map_mono hL.1
   · have hsub := hL.2.1.map β.toMonoidHom
-    rw [← ggOmW6dA_centralizer_singleton] at hsub
+    rw [← centralizer_mulAut_eq] at hsub
     exact hsub
   · exact CFSG.Assembly.IsQuasisimple.of_mulEquiv (MulEquiv.subgroupMap β L).symm hL.2.2
-
-private theorem ggOmW6dA_conj_conj {C : Type} [Group C] (β : MulAut C) (c : C) :
-    β⁻¹ * MulAut.conj c * β = MulAut.conj (β⁻¹ c) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.symm_apply_apply, mul_assoc]
 
 private theorem ggOmW6d_hyps_conj {C : Type} [Group C] (β : MulAut C) (p : ℕ) (b : C)
     (α : MulAut C) (hb : b ≠ 1) (hbp : b ^ p = 1) (hα2 : α * α = 1)
@@ -193,18 +183,9 @@ private theorem ggOmW6dC_inner_sq {G : Type*} [Group G] {ι β : MulAut G}
   rw [h2]
   exact (inner G).inv_mem ((inner G).mul_mem hι ((inner_normal G).conj_mem ι hι β))
 
-private theorem ggOmW6dC_conj_pow_inv {M : Type*} [Group M] {t r : M}
-    (hr : r * r = 1) (hrt : r * t * r = t⁻¹) (k : ℕ) : r * t ^ k * r = (t ^ k)⁻¹ := by
-  have hrinv : r⁻¹ = r := inv_eq_of_mul_eq_one_left hr
-  calc r * t ^ k * r = MulAut.conj r (t ^ k) := by rw [MulAut.conj_apply, hrinv]
-    _ = (MulAut.conj r t) ^ k := map_pow (MulAut.conj r) t k
-    _ = (t⁻¹) ^ k := by
-        rw [show MulAut.conj r t = t⁻¹ by rw [MulAut.conj_apply, hrinv, hrt]]
-    _ = (t ^ k)⁻¹ := by rw [inv_pow]
-
 private theorem ggOmW6dC_mul_inv_pow_of_conj {M : Type*} [Group M] {t r : M}
     (hr : r * r = 1) (hrt : r * t * r = t⁻¹) (k : ℕ) : r * (t ^ k)⁻¹ = t ^ k * r := by
-  have h := ggOmW6dC_conj_pow_inv hr hrt k
+  have h := dihedral_t_pow hr hrt k
   calc r * (t ^ k)⁻¹ = r * (r * t ^ k * r) := by rw [← h]
     _ = (r * r) * (t ^ k * r) := by group
     _ = t ^ k * r := by rw [hr, one_mul]
@@ -302,21 +283,6 @@ private theorem ggOmW6d_plusFour_normalForm {K : Type} [Field K] [Finite K] [Cha
     exact mul_mem
       (Subgroup.mem_sup_left ((inner_normal (Triality.Om8 K)).conj_mem ι hι _))
       (Subgroup.mem_sup_right hrf)
-
-private theorem ggOmW6dB_eq_zero_or_eq_one {K : Type} [Field K]
-    (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · right
-    obtain ⟨y, _, hyu⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-    exact (hyu x hx).trans (hyu 1 one_ne_zero).symm
-
-private theorem ggOmW6dB_ringEquiv_eq_one {K : Type} [Field K]
-    (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  rcases ggOmW6dB_eq_zero_or_eq_one hK x with rfl | rfl
-  · simp
-  · simp
 
 private theorem ggOmW6dB_card_dvd_six_of_decomp {Q : Type} [Group Q]
     (x y : Q) (hx : x ^ 3 = 1) (hy : y ^ 2 = 1) (hyx : y * x * y⁻¹ = x⁻¹)

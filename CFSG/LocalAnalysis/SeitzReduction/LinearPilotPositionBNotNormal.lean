@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionPerfectOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem not_normal_map_oddCore_of_conj_eq_mul (hset : StandardSetting G L)
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have hDt : ((blockSL (K := K) ({a, b}ᶜ : Finset (Fin n))).map e.symm.toMonoidHom).map
       L.subtype ≤ centralizer ({t} : Set G) :=
-    (map_subtype_le _).trans (le_centralizer_of_mem_centralizer htK.1)
+    (map_subtype_le _).trans (le_centralizer_singleton_of_mem htK.1)
   obtain ⟨-, y₁, hy₁D, hy₁, -, P, hP, hPD⟩ :=
     exists_le_centralizer_mulEquiv_of_conj_eq_mul hset hOut hq hn e ht hKt hab hXodd hXJ hyD hy hg
   exact not_normal_map_oddCore_centralizer_of_mulEquiv_of_odd_center htX ht hDX hDq hZD hOutD hDt

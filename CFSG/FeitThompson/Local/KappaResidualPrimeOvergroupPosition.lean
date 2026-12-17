@@ -20,6 +20,13 @@ import CFSG.FeitThompson.Local.AbelianSylowNormalPrimeCentralizerFitting
 import CFSG.FeitThompson.Local.FittingModuleFaithfulAction
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements
+import CFSG.Shared.FeitThompson.Statements.NonconjugateOutsideSigmaStatements
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -36,32 +43,14 @@ universe u
 
 variable {G : Type*} [Group G]
 
-theorem conjBy_eq_prep08_conjSubgroup (Y : Subgroup G) (g : G) :
-    conjBy Y g = Prep08.conjSubgroup Y g := (rfl)
-
 theorem conjSub_eq_prep08_conjSubgroup (Y : Subgroup G) (g : G) :
     conjSub Y g = Prep08.conjSubgroup Y g := (conj_smul_eq_map_conj g⁻¹ Y).symm
-
-theorem prep09_conjSub_eq_prep08_conjSubgroup (Y : Subgroup G) (g : G) :
-    Prep09.conjSub g Y = Prep08.conjSubgroup Y g := (conj_smul_eq_map_conj g⁻¹ Y).symm
 
 theorem natCard_prep08_conjSubgroup (Y : Subgroup G) (g : G) :
     Nat.card ↥(Prep08.conjSubgroup Y g) = Nat.card ↥Y := natCard_conj_smul g⁻¹ Y
 
-theorem sigmaPrimes_prep08_conjSubgroup [Finite G] (M : Subgroup G) (g : G) :
-    sigmaPrimes (Prep08.conjSubgroup M g) = sigmaPrimes M := sigmaPrimes_conj_smul M g⁻¹
-
 theorem prep08_conjSubgroup_eq_self_of_mem {M : Subgroup G} {g : G} (hg : g ∈ M) :
     Prep08.conjSubgroup M g = M := Subgroup.conj_smul_eq_self_of_mem (inv_mem hg)
-
-theorem natCard_eq_mul_of_isDirect [Finite G] {Z K A : Subgroup G} (h : IsDirect Z K A) :
-    Nat.card ↥Z = Nat.card ↥K * Nat.card ↥A := by
-  have hAK : A ≤ normalizer ((K : Subgroup G) : Set G) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
-    exact h.2.2.2.2
-  rw [← h.2.2.1]
-  exact natCard_sup_eq_mul_of_le_normalizer hAK h.2.2.2.1
 
 theorem FTS_kappa_residual_prime_overgroup_position
     (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})
@@ -133,7 +122,7 @@ theorem FTS_kappa_residual_prime_overgroup_position
     have hrσH : r ∈ sigmaPrimes H := by
       rw [mem_sigmaPrimes_iff_exists_subgroup hs.prime_r]
       exact ⟨hcard ▸ hrdvdM, R, hRU.trans hUH, by rw [hRcardM, hcard], hs.normalizer_R_le⟩
-    rw [hHeq, sigmaPrimes_prep08_conjSubgroup] at hrσH
+    rw [hHeq, sigmaPrimes_conjSubgroup] at hrσH
     exact hrπ.2.1 hrσH
   have hKsetup : Prep03.IsKappaSetup G M K A (K ⊔ A) :=
     { ambient := hamb
@@ -162,14 +151,14 @@ theorem FTS_kappa_residual_prime_overgroup_position
       have hbot := hdisjK G hFT Mstar hMsCo hκMs A hAhall7 g hg
       rw [hcentK'] at hbot
       have hKle : K ≤ conjBy Mstar g := by
-        rw [conjBy_eq_prep08_conjSubgroup, ← hHeq]; exact hKH
+        rw [conjBy_eq_conjSubgroup, ← hHeq]; exact hKH
       exact hKbot (le_bot_iff.1 ((le_inf le_rfl hKle).trans hbot.le))
     rw [prep08_conjSubgroup_eq_self_of_mem hgMs] at hHeq
     subst hHeq
     obtain ⟨-, -, hMinter, -⟩ := h₃ G M K A (K ⊔ A) H hKsetup hMsCo hMsEx hMsUniq
     have hUZ : U ≤ (K ⊔ A : Subgroup G) := hMinter ▸ le_inf hUM hUH
     have hrZ : r ∣ Nat.card ↥K * Nat.card ↥A := by
-      rw [← natCard_eq_mul_of_isDirect hZdir]
+      rw [← natCard_of_isDirect hZdir]
       exact hs.r_dvd.trans (Subgroup.card_dvd_of_le hUZ)
     rcases (Nat.Prime.dvd_mul hs.prime_r).1 hrZ with hrK | hrA
     · exact hrπ.2.2 (isPiSubgroup_iff.1 hKhall7.isPiSubgroup r
@@ -195,7 +184,7 @@ theorem FTS_kappa_residual_prime_overgroup_position
   have hpq : p = Nat.card ↥K := (Nat.prime_dvd_prime_iff_eq hp hKprime).1 hpK
   have hsep : sigmaPrimes Mstar ∩ sigmaPrimes H = ∅ :=
     h₈ G hG09 Mstar H hMsCo hs.isCoatom_H
-      (fun g => by rw [prep09_conjSub_eq_prep08_conjSubgroup]; exact hHMs g)
+      (fun g => by rw [FeitThompson.conjSub_eq_conjSubgroup]; exact hHMs g)
   intro hpH
   rw [Set.eq_empty_iff_forall_notMem] at hsep
   exact hsep p ⟨hpq ▸ hqσMs, hpH⟩

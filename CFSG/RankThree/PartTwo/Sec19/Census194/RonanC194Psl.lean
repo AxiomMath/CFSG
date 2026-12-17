@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
 public import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,18 +18,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec19 CFSG.Assembly.LowTwoRank
 section Scalars
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem card_scalars_statedSL_dvd {n : ℕ} (hn : 1 ≤ n) :
-    Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) ∣ n ∧
-      Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) ∣ Nat.card K - 1 := by
-  refine ⟨CFSG.SectionRank.OddCover.card_scalars_dvd hn _ fun x c hc => ?_,
-    CFSG.SectionRank.OddCover.card_scalars_dvd hn _ fun x c _ => ?_⟩
-  · have hdet := CFSG.SectionRank.OddCover.det_of_mem_statedSL x.1.2
-    rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-    exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
-  · rw [← CFSG.SectionRank.OddCover.card_units_eq]
-    exact pow_card_eq_one'
 
 end Scalars
 
@@ -44,13 +33,13 @@ theorem survPSL_holds :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
   have : Group.IsPerfect Y := hR.quasisimple.1
-  have hodd := odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨φ, hφs, hker, hD⟩ :=
     CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map hn2 hodd e
   by_contra hcon
   have hcases : (3 ≤ f ∧ 4 ≤ n) ∨ (f = 2 ∧ 5 ≤ n) ∨ (f = 1 ∧ 8 ≤ n) := by omega
-  have hDn := (card_scalars_statedSL_dvd (K := K) (n := n) (by omega)).1
-  have hDq := (card_scalars_statedSL_dvd (K := K) (n := n) (by omega)).2
+  have hDn := (LocalAnalysis.RankThreeUC.S15.RankChevLinProof.card_scalars_statedSL_dvd (F := K) (m := n) (by omega)).1
+  have hDq := (LocalAnalysis.RankThreeUC.S15.RankChevLinProof.card_scalars_statedSL_dvd (F := K) (m := n) (by omega)).2
   have hkerD : Nat.card φ.ker ∣ Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) :=
     Subgroup.card_dvd_of_le hker
   let eY : StatedSL n K ⧸ φ.ker ≃* Y := QuotientGroup.quotientKerEquivOfSurjective φ hφs
@@ -111,12 +100,12 @@ theorem idPSL_holds :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
   have : Group.IsPerfect Y := hR.quasisimple.1
-  have hodd := odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨φ, hφs, hker, hD⟩ :=
     CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map hn2 hodd e
   obtain ⟨eP⟩ := CFSG.RankThree.PartOne.projSL_of_statedClassicalModel hmodel
-  have hDn := (card_scalars_statedSL_dvd (K := K) (n := n) (by omega)).1
-  have hDq := (card_scalars_statedSL_dvd (K := K) (n := n) (by omega)).2
+  have hDn := (LocalAnalysis.RankThreeUC.S15.RankChevLinProof.card_scalars_statedSL_dvd (F := K) (m := n) (by omega)).1
+  have hDq := (LocalAnalysis.RankThreeUC.S15.RankChevLinProof.card_scalars_statedSL_dvd (F := K) (m := n) (by omega)).2
   rw [hK] at hDq
   have hkerD : Nat.card φ.ker ∣ Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) :=
     Subgroup.card_dvd_of_le hker

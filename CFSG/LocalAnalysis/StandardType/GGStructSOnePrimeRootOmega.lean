@@ -272,7 +272,7 @@ theorem omFix_isChevTwoLayered_of_splitFour {K V : Type} [Field K] [Finite K] [C
         leviFix (elementaryGroup Q) P₃ (flipPair P₄) := by
       refine le_antisymm (fun g hg => ?_) (sup_le hLa hLb)
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_card_le hLa hLb hab hdisj hcard' g hg
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
     rw [hgen]
     refine IsChevTwoLayered.of_commute_sup
       ((leviFix (elementaryGroup Q) P₃ P₄).subgroupOf
@@ -372,7 +372,7 @@ theorem ggRootInvolCentTypedTag_POmegaPlus : GGRootInvolCentTypedTag .POmegaPlus
   obtain ⟨-, -, hn4⟩ := hadm
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hC hr
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

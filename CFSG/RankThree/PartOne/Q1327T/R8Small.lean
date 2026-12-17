@@ -43,7 +43,7 @@ theorem row8_weight_numbers {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
       simpa using this
     have := hβ₀fpf _ h2
     simpa using this
-  have hKchar : CharP K 2 := charP_two_of_card (g := f) hK
+  have hKchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f) hK
   have : IsElementaryAbelian p F := hFel
   obtain ⟨X, c, hc, hX1, hXsep, hXn, hX3, hXc⟩ :=
     exists_weight_set (K := K) (f := f) hK hp5 F β hβrange hβord hβfpf

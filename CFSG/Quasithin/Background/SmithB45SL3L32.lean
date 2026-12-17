@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB45Families
 public import CFSG.Quasithin.Background.SmithB42L2L32
 public import CFSG.Quasithin.Background.F9Tilde
 public import CFSG.Quasithin.Background.D2Tools
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -163,7 +164,7 @@ theorem card_sq_mul_lt_of_not_le {S : Type*} [AddCommGroup S] [Module (ZMod 2) S
   have : Finite S := Module.finite_of_finite (ZMod 2)
   have : Finite ↥C := Module.finite_of_finite (ZMod 2)
   have hS256 : Nat.card S = 256 := by
-    rw [H13.NQTerm.card_eq_two_pow_finrank (M := S), h8]
+    rw [ONan.natCard_space (V := S), h8]
     norm_num
   have : (Y.subgroupOf D).Normal :=
     ⟨fun n hn g => Subgroup.mem_subgroupOf.mpr
@@ -280,7 +281,7 @@ theorem B45L32.finrank_eq_three_or_eight (θ : V ≃* Multiplicative W) [Nontriv
     have h1 := hN (eL ⟨l, hl⟩) u hu
     rw [hρ, MulEquiv.symm_apply_apply] at h1
     exact h1
-  have hW : Nat.card W = 2 ^ Module.finrank (ZMod 2) W := H13.NQTerm.card_eq_two_pow_finrank
+  have hW : Nat.card W = 2 ^ Module.finrank (ZMod 2) W := ONan.natCard_space
   rcases irreducible_binary_GL3_classification ρ hirrρ with h | h | h | h
   · exfalso
     obtain ⟨f, hf⟩ := h
@@ -318,9 +319,9 @@ theorem asB45L32_holds : AsB45L32 := by
   obtain ⟨eL⟩ := exists_gl32_of_model hZ hmodel
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ := exists_binModel_of_binary hV'
-  have hirr := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2
+  have hirr := B42Ln.irr_of_isIrrSec hHyp.2.2.2
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.2.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -330,7 +331,7 @@ theorem asB45L32_holds : AsB45L32 := by
   ·
     obtain ⟨π', -, f, hf⟩ := exists_natural_l32 θ hirr eL h3
     have hV8 : Nat.card V = 2 ^ 3 := by
-      rw [natCard_eq θ, H13.NQTerm.card_eq_two_pow_finrank (M := W), h3]
+      rw [natCard_eq θ, ONan.natCard_space (V := W), h3]
     obtain ⟨B₀, hB₀L, hB₀ne, hB₀el, hB₀rk, hB₀fix⟩ := exists_axis π' f hf
     have hr : rAV B₀ = 1 / 2 := by
       rw [rAV_eq_of_card hV8 hB₀rk hB₀fix]
@@ -349,7 +350,7 @@ theorem asB45L32_holds : AsB45L32 := by
     have : FiniteDimensional (ZMod 2) W := Module.Finite.of_finite
     set Φ := unitsPsi θ with hΦ
     have hcardW : Nat.card V = 2 ^ 8 := by
-      rw [natCard_eq θ, H13.NQTerm.card_eq_two_pow_finrank (M := W), h8]
+      rw [natCard_eq θ, ONan.natCard_space (V := W), h8]
     have hfixeq : Nat.card ↥(LocalAnalysis.CommutingFactor.fixedSub (A.map Φ.toMonoidHom)) =
         Nat.card ↥(fixV A) := natCard_fixedSub_map θ A
     have hcardA : Nat.card (A.map Φ.toMonoidHom) = Nat.card A :=
@@ -381,7 +382,7 @@ theorem asB45L32_holds : AsB45L32 := by
       have hfixW : Nat.card ↥(LocalAnalysis.CommutingFactor.fixedSub (A.map Φ.toMonoidHom)) =
           2 ^ Module.finrank (ZMod 2)
             ↥(LocalAnalysis.CommutingFactor.fixedSub (A.map Φ.toMonoidHom)) :=
-        H13.NQTerm.card_eq_two_pow_finrank
+        ONan.natCard_space
       rw [B1.card_elemAbelian hA.2.2, ← hfixeq, hfixW, hcardW, ← pow_mul, ← pow_add] at hoff
       have hle := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hoff
       rcases hcases with ⟨h3, -⟩ | ⟨-, h | h⟩

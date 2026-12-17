@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofInner
 public import CFSG.RankThree.PartTwo.Sec4.Item413Cases
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,17 +44,6 @@ theorem isElemAbelian_of_isElementaryAbelian {X : Type*} [Group X] {B : Subgroup
   have h := Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hB.exponent_dvd_p ⟨x, hx⟩
   simpa using congrArg Subtype.val h
 
-theorem pRank_le_two_of_card_le_nine {S : Type*} [Group S]
-    (hS : ∀ F : Subgroup S, CFSG.Assembly.IsElemAbelian 3 F → Nat.card F ≤ 9) :
-    CFSG.pRank 3 S ≤ 2 := by
-  refine csSup_le' ?_
-  rintro r ⟨B, hB, hr⟩
-  have h9 := hS B (isElemAbelian_of_isElementaryAbelian hB)
-  rw [hr] at h9
-  by_contra hr2
-  have : 3 ^ 3 ≤ 3 ^ r := Nat.pow_le_pow_right (by norm_num) (by omega)
-  omega
-
 end Item223CensusProof
 
 open Item223CensusProof
@@ -66,7 +57,7 @@ theorem false_of_hom (h : Config223 Y E D Kb m) {M : Type*} [Group M]
     (hinn : ∀ y : Y, φ (MulAut.conj y) ∈ (MulAut.conj : M →* MulAut M).range)
     (hM : ∀ F : Subgroup (MulAut M), CFSG.Assembly.IsElemAbelian 3 F →
       F ≤ (MulAut.conj : M →* MulAut M).range → Nat.card F ≤ 9) : False := by
-  have h1 := hM (E.map φ) (Sec4.isElemAbelian_map φ h.elemAbelian) (by
+  have h1 := hM (E.map φ) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ h.elemAbelian) (by
     rintro _ ⟨σ, hσ, rfl⟩
     obtain ⟨y, rfl⟩ := h.le_inner hσ
     exact hinn y)
@@ -78,7 +69,7 @@ theorem false_of_mulEquiv (h : Config223 Y E D Kb m) {M : Type*} [Group M]
     (hM : ∀ F : Subgroup (MulAut M), CFSG.Assembly.IsElemAbelian 3 F →
       F ≤ (MulAut.conj : M →* MulAut M).range → Nat.card F ≤ 9) : False :=
   h.false_of_hom (MulAut.congr e).toMonoidHom (MulAut.congr e).injective
-    (fun y => ⟨e y, (KFacts.congr_mulAutConj e y).symm⟩) hM
+    (fun y => ⟨e y, (congr_mulAutConj e y).symm⟩) hM
 
 theorem false_of_pRank (h : Config223 Y E D Kb m) {S : Type*} [Group S] [Finite S]
     (e : Y ⧸ Subgroup.center Y ≃* S) (hS : CFSG.pRank 3 S ≤ 2) : False := by
@@ -126,9 +117,9 @@ theorem exists_inner_three (h : Config223 Y E D Kb m) :
   have hd1 : d ≠ 1 := fun h1 => hd1' (Subtype.ext h1)
   obtain ⟨a, rfl⟩ := h.le_inner (h.le_E hdD)
   refine ⟨a, fun ha => hd1 ?_, ?_, fun k hk => ?_⟩
-  · rw [← Sec4.ker_conj_eq_center, MonoidHom.mem_ker] at ha
+  · rw [← conj_ker_eq_center, MonoidHom.mem_ker] at ha
     exact ha
-  · rw [← Sec4.ker_conj_eq_center, MonoidHom.mem_ker, map_pow]
+  · rw [← conj_ker_eq_center, MonoidHom.mem_ker, map_pow]
     exact h.elemAbelian.2 _ (h.le_E hdD)
   · have h1 : a * k * a⁻¹ = k := h.fix _ hdD k hk
     calc a * k = a * k * a⁻¹ * a := by group

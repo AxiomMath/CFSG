@@ -17,6 +17,7 @@ import CFSG.FeitThompson.Local.CentralizerTransitiveOnMaximalsSigmaCoreQ
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson.Proofs
 

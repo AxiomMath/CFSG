@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelConjLU
 public import CFSG.GH74.GLS.Stage2.Final.ModelOdd
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -356,11 +357,6 @@ theorem all_inv_conj_y [Finite F] {M : ModelData F} (hF : LUFacts M) (h2 : (2 : 
   exact h1.trans (isConj_iff.2 ⟨g⁻¹, by group⟩)
 
 
-theorem isConj_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {a b : G}
-    (h : IsConj (e a) (e b)) : IsConj a b := by
-  have := MonoidHom.map_isConj e.symm.toMonoidHom h
-  simpa using this
-
 theorem luFacts_lin (h2 : (2 : F) ≠ 0) : LUFacts (ModelData.lin F) where
   refl_conj a _ ha h1 hm1 := by
     obtain ⟨x, hxdet, hx⟩ := refl_conj_lin h2 ha h1 hm1
@@ -459,7 +455,7 @@ theorem modelOneClass : ModelOneClass := by
   have : Fact p.Prime := ⟨hp⟩
   rcases hcases with ⟨h8, hL⟩ | ⟨h8, hU⟩
   · obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     have e' : Gs ≃* PG (ModelData.lin F) := e
     have hall : ∀ x : PG (ModelData.lin F), orderOf x = 2 → IsConj (yP (ModelData.lin F)) x :=
       fun x hx => all_inv_conj_y (luFacts_lin h2) h2 (hno8_lin h2 (by rw [hF]; exact h8))
@@ -472,7 +468,7 @@ theorem modelOneClass : ModelOneClass := by
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     have e' : Gs ≃* PG (ModelData.uni hF) := e
     have hall : ∀ x : PG (ModelData.uni hF), orderOf x = 2 → IsConj (yP (ModelData.uni hF)) x :=
       fun x hx => all_inv_conj_y (luFacts_uni hF hp2) h2 (hno8_uni hF h2 h8) (hi_uni hF h8)

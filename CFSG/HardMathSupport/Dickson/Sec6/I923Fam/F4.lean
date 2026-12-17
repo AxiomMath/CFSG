@@ -59,7 +59,7 @@ theorem noL2OuterAt_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInp
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.F4 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -73,7 +73,7 @@ theorem noL2OuterAt_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInp
   have hZ : Subgroup.center ↥(adjointGroup Tag.F4 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL2Layer_entrywise_of_model hO ht (by decide) T (Or.inr (Or.inl ⟨rfl, by decide, hM⟩))
-    hsimp (exists_noncomm_of_center_bot hZ) hZ
+    hsimp (exists_ne_comm_of_center_eq_bot hZ) hZ
 
 theorem y923_f4_holds :
     Y923_F4 :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W1
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -105,31 +107,6 @@ theorem exists_unit_orderOf_eq (d : ℕ) (hd : d ∣ Nat.card Fˣ) : ∃ x : Fˣ
   rw [orderOf_pow_of_dvd (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hd)
       (Nat.pos_of_ne_zero hd0)).ne' hdiv, hg, Nat.div_div_self hd hn]
 
-omit [Finite F] in
-theorem unit_sq_eq_one_iff (x : Fˣ) : x ^ 2 = 1 ↔ x = 1 ∨ x = -1 := by
-  constructor
-  · intro hx
-    have h5 : (x : F) * x = 1 := by
-      have := congrArg Units.val hx
-      simpa [sq] using this
-    rcases mul_self_eq_one_iff.mp h5 with h | h
-    · exact Or.inl (Units.ext h)
-    · exact Or.inr (Units.ext (by simp [h]))
-  · rintro (rfl | rfl)
-    · norm_num
-    · rw [pow_two]
-      apply Units.ext
-      simp
-
-omit [Finite F] in
-theorem units_neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : Fˣ) ≠ 1 :=
-  neg_one_ne_one_units h2
-
-omit [Finite F] in
-theorem orderOf_units_neg_one (h2 : (2 : F) ≠ 0) : orderOf (-1 : Fˣ) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; apply Units.ext; simp) (units_neg_one_ne_one h2)
-
 end Squares
 
 section Frob
@@ -200,7 +177,7 @@ theorem ringAut_sq_eq_one [Fact p.Prime] (hF : Nat.card F = p ^ f) (hp2 : p ≠ 
     Finite.of_injective (fun τ : F ≃+* F => (τ : F → F)) DFunLike.coe_injective
   by_cases hσ1 : σ = 1
   · exact Or.inl hσ1
-  · exact Or.inr (CFSG.ClassicalInvolution.Q3.TL4.MF163.eq_of_mul_self_eq_one hσ h2 hσ1 h1)
+  · exact Or.inr (eq_of_mul_self_eq_one_of_isCyclic hσ h2 hσ1 h1)
 
 theorem ringAut_pow_two_pow_eq_one [Fact p.Prime] (hF : Nat.card F = p ^ f) {σ : F ≃+* F} {k : ℕ}
     (hσ : σ ^ 2 ^ k = 1) : σ ^ 2 ^ padicValNat 2 f = 1 := by

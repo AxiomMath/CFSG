@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7Model
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,19 +68,6 @@ theorem eq_one_of_fix_sup {H : Type*} [Group H] (α : MulAut H) (A B : Subgroup 
   exact this (Subgroup.mem_top x)
 
 
-theorem comm_aux {G : Type*} [Group G] {g₁ g₂ c₁ c₂ : G} (h1 : c₁ * g₂ = g₂ * c₁)
-    (h2 : c₂ * g₁ = g₁ * c₂) (h3 : c₁ * c₂ = c₂ * c₁) :
-    ⁅g₁ * c₁, g₂ * c₂⁆ = ⁅g₁, g₂⁆ := by
-  have h2' : c₂ * g₁⁻¹ = g₁⁻¹ * c₂ := (Commute.inv_right (show Commute c₂ g₁ from h2)).eq
-  calc ⁅g₁ * c₁, g₂ * c₂⁆ = g₁ * (c₁ * g₂) * c₂ * c₁⁻¹ * g₁⁻¹ * c₂⁻¹ * g₂⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = g₁ * (g₂ * c₁) * c₂ * c₁⁻¹ * g₁⁻¹ * c₂⁻¹ * g₂⁻¹ := by rw [h1]
-    _ = g₁ * g₂ * (c₁ * c₂ * c₁⁻¹) * g₁⁻¹ * c₂⁻¹ * g₂⁻¹ := by group
-    _ = g₁ * g₂ * c₂ * g₁⁻¹ * c₂⁻¹ * g₂⁻¹ := by rw [h3]; group
-    _ = g₁ * g₂ * (c₂ * g₁⁻¹) * c₂⁻¹ * g₂⁻¹ := by group
-    _ = g₁ * g₂ * (g₁⁻¹ * c₂) * c₂⁻¹ * g₂⁻¹ := by rw [h2']
-    _ = ⁅g₁, g₂⁆ := by simp only [commutatorElement_def]; group
-
 theorem ao_model {M : Type*} [Group M] (R₁ R₂ U : Subgroup M)
     (hR₁2 : IsPGroup 2 R₁) (hR₂2 : IsPGroup 2 R₂)
     (hab₁ : ∀ x ∈ R₁, ∀ y ∈ R₁, x * y = y * x) (hab₂ : ∀ x ∈ R₂, ∀ y ∈ R₂, x * y = y * x)
@@ -99,7 +89,7 @@ theorem ao_model {M : Type*} [Group M] (R₁ R₂ U : Subgroup M)
         ⟨g₂⁻¹ * α g₂, by group, Subgroup.mem_inf.mp (hU g₂ (hU₂ hg₂))⟩
       show α ⁅g₁, g₂⁆ = ⁅g₁, g₂⁆
       rw [map_commutatorElement, hc₁def, hc₂def]
-      exact comm_aux (hab₂ c₁ hc1₂ g₂ hg₂) (hab₁ c₂ hc2₁ g₁ hg₁) (hab₁ c₁ hc1₁ c₂ hc2₁)
+      exact comm_mul_comm (hab₂ c₁ hc1₂ g₂ hg₂) (hab₁ c₂ hc2₁ g₁ hg₁) (hab₁ c₁ hc1₁ c₂ hc2₁)
     exact fun w hw => hcomm (hW hw)
   have hUfix : ∀ u ∈ U, α u = u := fun u hu =>
     fix_of_odd_aux α hm hαm (R₁ ⊓ R₂) (hR₁2.to_le inf_le_left) hWfix u (hU u hu)
@@ -406,22 +396,6 @@ theorem ModelData.symm {M : Type} [Group M] {U R₁ R₂ : Subgroup M} (h : Mode
     obtain ⟨p, hp, hp2, hP, hh, hhn, hhk, hhc⟩ := h.torus
     exact ⟨p, hp, hp2, hP, hh, hhn, hhk, by rw [Subgroup.commutator_comm]; exact hhc⟩
 
-theorem exists_conj_sylow {M : Type} [Group M] [Finite M] {S U : Subgroup M} (hS : IsPGroup 2 S)
-    (hSi : ¬ 2 ∣ S.index) (hU : IsPGroup 2 U) (hUi : ¬ 2 ∣ U.index) :
-    ∃ m : M, ∀ x : M, x ∈ U ↔ m⁻¹ * x * m ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S' : Sylow 2 M := hS.toSylow hSi
-  let U' : Sylow 2 M := hU.toSylow hUi
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M S' U'
-  refine ⟨g, fun x => ?_⟩
-  have hU' : (U : Subgroup M) = MulAut.conj g • (S : Subgroup M) := by
-    have h1 : ((g • S' : Sylow 2 M) : Subgroup M) = MulAut.conj g • (S' : Subgroup M) :=
-      Sylow.coe_subgroup_smul
-    rw [hg] at h1
-    exact h1
-  rw [hU', Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  rfl
-
 theorem center_le_ker {M : Type} [Group M] (hM : ∀ m : M, (∀ y, m * y = y * m) → m = 1)
     {X : Type} [Group X] (π : X →* M) (hπ : Function.Surjective π) (x : X)
     (hx : ∀ y : X, x * y = y * x) : π x = 1 := by
@@ -457,21 +431,6 @@ theorem ker_central_of_quasisimple {X : Type} [Group X] (hq : CFSG.IsQuasisimple
     obtain ⟨b', rfl⟩ := hπ b
     exact hab (by rw [hall a', hall b'])
 
-theorem conj_mem_sup {M : Type} [Group M] {A B : Subgroup M} {q : M}
-    (hA : ∀ x ∈ A, q * x * q⁻¹ ∈ A) (hB : ∀ x ∈ B, q * x * q⁻¹ ∈ B) :
-    ∀ x ∈ A ⊔ B, q * x * q⁻¹ ∈ A ⊔ B := by
-  have h1 : A.map (MulAut.conj q).toMonoidHom ≤ A := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact hA y hy
-  have h2 : B.map (MulAut.conj q).toMonoidHom ≤ B := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact hB y hy
-  have h3 : (A ⊔ B).map (MulAut.conj q).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    exact sup_le_sup h1 h2
-  intro x hx
-  exact h3 ⟨x, hx, rfl⟩
-
 theorem ModelData.ne_norm {M : Type} [Group M] {U R₁ R₂ : Subgroup M}
     (h : ModelData M U R₁ R₂) :
     Subgroup.normalizer (R₁ : Set M) ≠ Subgroup.normalizer (R₂ : Set M) := by
@@ -485,7 +444,7 @@ theorem ModelData.ne_norm {M : Type} [Group M] {U R₁ R₂ : Subgroup M}
         ∀ x ∈ U, q * x * q⁻¹ ∈ U := by
       intro q hq hq2 x hx
       rw [← h.sup] at hx ⊢
-      exact conj_mem_sup (fun y hy => (Subgroup.mem_normalizer_iff.mp hq y).mp hy)
+      exact keyRR_fwd (fun y hy => (Subgroup.mem_normalizer_iff.mp hq y).mp hy)
         (fun y hy => (Subgroup.mem_normalizer_iff.mp hq2 y).mp hy) x hx
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -507,15 +466,6 @@ theorem quotMap_eq_one_iff {G : Type} [Group G] (K : Subgroup G) {M : Type} [Gro
     quotMap K e x = 1 ↔ x ∈ CFSG.pCore 2 ↥K := by
   simp only [quotMap, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, QuotientGroup.mk'_apply]
   rw [e.map_eq_one_iff, QuotientGroup.eq_one_iff]
-
-theorem conj_eq_one_iff {M : Type} [Group M] (m a : M) : m * a * m⁻¹ = 1 ↔ a = 1 := by
-  constructor
-  · intro h
-    have := congrArg (fun t => m⁻¹ * t * m) h
-    simpa [mul_assoc] using this
-  · intro h
-    rw [h]
-    simp
 
 structure Red257 {G : Type} [Group G] (K P K₁ K₂ V V' : Subgroup G) {M : Type} [Group M]
     (π : ↥K →* M) (U R₁ R₂ : Subgroup M) : Prop where
@@ -588,7 +538,7 @@ theorem reduce257 {G : Type} [Group G] [Finite G] {K P K₁ K₂ V V' : Subgroup
     exact ⟨x, by rw [hπx, hx]; group⟩
   have hπ1 : ∀ x : ↥K, π x = 1 ↔ π₀ x = 1 := fun x => by
     rw [hπx]
-    exact conj_eq_one_iff m _
+    exact conj_eq_one_iff' m _
   have hkerπ : π.ker = π₀.ker := by
     ext x
     simp only [MonoidHom.mem_ker]
@@ -661,10 +611,6 @@ theorem inducedAut_apply {X M : Type*} [Group X] [Group M] (π : X →* M)
   rfl
 
 
-theorem pow_mod_eq {G : Type*} [Group G] {a : G} {p : ℕ} (ha : a ^ p = 1) (i : ℕ) :
-    a ^ i = a ^ (i % p) := by
-  conv_lhs => rw [← Nat.mod_add_div i p, pow_add, pow_mul, ha, one_pow, mul_one]
-
 theorem exists_elemAbelian_pair {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {a b : G}
     (hab : a * b = b * a) (ha : a ^ p = 1) (hb : b ^ p = 1)
     (hind : ∀ i j : ℕ, a ^ i * b ^ j = 1 → p ∣ i ∧ p ∣ j) :
@@ -728,19 +674,10 @@ theorem exists_elemAbelian_pair {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {
       refine ⟨(⟨i % p, Nat.mod_lt _ hp0⟩, ⟨j % p, Nat.mod_lt _ hp0⟩), ?_⟩
       apply Subtype.ext
       show a ^ (i % p) * b ^ (j % p) = a ^ i * b ^ j
-      rw [← pow_mod_eq ha, ← pow_mod_eq hb]
+      rw [← pow_mod_of ha, ← pow_mod_of hb]
     have := Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)
     rw [← this, Nat.card_prod, Nat.card_fin, sq]
 
-
-theorem isSylowTwoOf_of_le {M : Type} [Group M] {U N : Subgroup M} (hU : IsSylowTwoOf U ⊤)
-    (hUN : U ≤ N) : IsSylowTwoOf U N := by
-  refine ⟨hUN, hU.2.1, ?_⟩
-  have h1 := hU.2.2
-  change ¬ 2 ∣ U.relIndex ⊤ at h1
-  rw [Subgroup.relIndex_top_right] at h1
-  have h2 := Subgroup.relIndex_mul_index hUN
-  exact fun h => h1 (h.trans (Dvd.intro _ h2))
 
 theorem exists_odd_pow_mem {M : Type} [Group M] [Finite M] {U : Subgroup M}
     (hU : IsSylowTwoOf U ⊤) (g : M) (hg : g ∈ Subgroup.normalizer (U : Set M)) :
@@ -823,14 +760,5 @@ theorem fixes_of_odd {M : Type} [Group M] [Finite M] {U A₁ A₂ : Subgroup M}
   · exact absurd (h.unique_left hfix) hne.symm
   · exact h
 
-
-theorem mem_normalizer_of_conj {G : Type*} [Group G] (H : Subgroup G) {g : G}
-    (h : ∀ v ∈ H, g * v * g⁻¹ ∈ H) (h' : ∀ v ∈ H, g⁻¹ * v * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨h v, fun hv => ?_⟩
-  have := h' _ hv
-  simpa [mul_assoc] using this
 
 end CFSG.QuasithinUnique.Fin257

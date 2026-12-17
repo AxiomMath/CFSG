@@ -105,7 +105,7 @@ private theorem commutator_mem_sup_commutator_map_conj {L Q : Subgroup G} {q : G
   have hQ : b * ⁅a, c⁆ * b⁻¹ ∈ Q :=
     (Subgroup.mem_normalizer_iff.mp (hLQ hb) _).mp hac
   rw [show ⁅a, b⁆ = ⁅a, b * c⁆ * (b * ⁅a, c⁆ * b⁻¹)⁻¹ by
-    rw [CFSG.commutator_mul_right]
+    rw [commutatorElement_mul_right_eq_mul_conj]
     group]
   exact Subgroup.mul_mem_sup hmem (Q.inv_mem hQ)
 
@@ -135,7 +135,7 @@ private theorem commutator_map_conj_le_sup {L Q : Subgroup G} {q : G}
     (Subgroup.mem_normalizer_iff.mp (hLQ hb) _).mp hac
   change ⁅a, q * b * q⁻¹⁆ ∈ L ⊔ Q
   rw [hbc, show ⁅a, b * c⁆ = ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ from
-    CFSG.commutator_mul_right a b c,
+    commutatorElement_mul_right_eq_mul_conj a b c,
     show ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) by group]
   exact Subgroup.mul_mem_sup
     (Subgroup.commutator_le_self L (Subgroup.commutator_mem_commutator ha hb)) hQ
@@ -213,7 +213,7 @@ private theorem le_sup_centralizerPCore_of_mem_centralizer (h : Sec17Std G A c L
     Subgroup.zpowers_le.mpr (hAQ hbA)
   have hPL : Subgroup.zpowers b ≤ Subgroup.normalizer (L : Set G) :=
     Subgroup.zpowers_le.mpr (h.mem_lA.2.1 hbA)
-  have hP : IsPGroup 3 (Subgroup.zpowers b) := Sec6.isPGroup_zpowers_of_pow_three hb3
+  have hP : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_three_zpowers hb3
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLQp : IsPGroup 2 ((L ⊓ Q : Subgroup G)) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀).to_le
@@ -283,7 +283,7 @@ private theorem le_of_commutator_map_conj_le_theta {LB Qb X θX : Subgroup G} {q
     exact Subgroup.normal_subgroupOf_sup_of_le_normalizer hLBQb
   have : (Qb.subgroupOf K).Normal := hQbNormK
   have hHK : ⁅LB.subgroupOf K, LB.subgroupOf K⁆ = LB.subgroupOf K := by
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hLBK hLBK, hLBcomm]
+    rw [qd46_commutator_subgroupOf hLBK hLBK, hLBcomm]
   have hN0Ksolv : Group.IsSolvable
       ↥(⁅LB, LB.map (MulAut.conj q).toMonoidHom⁆.subgroupOf K) := by
     refine Group.isSolvable_of_isSolvable_injective
@@ -386,7 +386,7 @@ private theorem centralizerPCore_le_normalizer (h : Sec17Std G A c L Y₀)
   have hqQ : q ∈ Q := (Subgroup.mem_inf.mp hq).1
   have hqC : q ∈ Subgroup.centralizer ({b} : Set G) := (Subgroup.mem_inf.mp hq).2
   have hXq : X.map (MulAut.conj q).toMonoidHom ∈ thetaComponentsAt 3 b :=
-    CFSG.RankThree.PartTwo.Sec6.map_conj_mem_thetaComponentsAt hqC hX
+    Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hqC hX
   have hXIn : X ∈ thetaComponentsIn (Subgroup.centralizer ({b} : Set G)) := by
     rwa [← thetaComponentsAt_eq_thetaComponentsIn]
   have hXqIn : X.map (MulAut.conj q).toMonoidHom ∈
@@ -469,7 +469,7 @@ private theorem le_of_isPerfect_of_le_sup_of_normal {X Q I : Subgroup G}
   have hIK : I ≤ K := hIXQ
   have hIcomm : ⁅I, I⁆ = I := Sec6.commutator_self_eq_of_isPerfect hI
   have hHcomm : ⁅I.subgroupOf K, I.subgroupOf K⁆ = I.subgroupOf K := by
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hIK hIK, hIcomm]
+    rw [qd46_commutator_subgroupOf hIK hIK, hIcomm]
   have hXnormal : (X.subgroupOf K).Normal := by
     have h := Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := Q) (N := X) hQN
     rw [show Q ⊔ X = K by rw [sup_comm, ← hK]] at h

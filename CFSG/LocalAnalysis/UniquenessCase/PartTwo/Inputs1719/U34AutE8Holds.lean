@@ -8,6 +8,10 @@ import CFSG.Adapters.GeneralizedFitting
 import CFSG.CGT.Timmesfeld75.ListWCSzU3
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.Goldschmidt.Steps.G3bPSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -104,7 +108,7 @@ theorem u34aute8_exists_lift {Y : Type} [Group Y] [Finite Y] (F : Subgroup Y) [F
     apply Subtype.ext
     change x₀⁻¹ * MulAut.conjNormal τ (x₀ * (x₀⁻¹ * MulAut.conjNormal τ (x₀ * (z : ↥F)))) = z
     rw [mul_inv_cancel_left, hcc, inv_mul_cancel_left]
-  obtain ⟨z, hz⟩ := exists_fixed_of_odd_card g hg hZodd
+  obtain ⟨z, hz⟩ := exists_fixedPoint_of_involutive g hg hZodd
   have hz' : MulAut.conjNormal τ (x₀ * (z : ↥F)) = x₀ * z := by
     have h1 : x₀⁻¹ * MulAut.conjNormal τ (x₀ * (z : ↥F)) = z := congrArg Subtype.val hz
     calc MulAut.conjNormal τ (x₀ * (z : ↥F))
@@ -148,7 +152,7 @@ theorem u34aute8_le_normalClosure {Y : Type} [Group Y] (F : Subgroup Y)
     (ha1 : a ≠ 1) : F ≤ normalClosure (A : Set Y) := by
   have hN : ((normalClosure (A : Set Y)).subgroupOf F).Normal :=
     Subgroup.Normal.subgroupOf normalClosure_normal F
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     ((normalClosure (A : Set Y)).subgroupOf F) with h | h
   · exfalso
     have hmem : (⟨a, haF⟩ : ↥F) ∈ (normalClosure (A : Set Y)).subgroupOf F :=
@@ -206,7 +210,7 @@ theorem u34aute8_card_le_eight {Y : Type} [Group Y] [Finite Y]
     (hCF : centralizer (F : Set Y) ≤ F) {e : ℕ} (hB : BenderType (↥F ⧸ center ↥F) 2 3 e)
     {A : Subgroup Y} (hA : ∀ a ∈ A, a ^ 2 = 1) : Nat.card A ≤ 8 := by
   have h := (hB.card_le_of_sq_eq_one_aut (A.map (conjQuot F)) ?_).1
-  · rw [CFSG.Goldschmidt.G76.card_map_eq_of_injOn _
+  · rw [card_map_eq_of_injOn' _
       (u34aute8_conjQuot_injOn F hperf hZ2 hCF hA)] at h
     norm_num at h
     exact h
@@ -226,7 +230,7 @@ theorem u34aute8_card_subgroupOf_le_four {Y : Type} [Group Y]
     have h2 : (s⁻¹ * t) ^ 2 ^ 1 = 1 := Subtype.ext (by simpa using hA _ hst')
     exact inv_mul_eq_one.mp (hZ2 _ hst 1 h2)
   have h := hB.card_le_of_sq_eq_one ((A.subgroupOf F).map (QuotientGroup.mk' (center ↥F))) ?_
-  · rw [CFSG.Goldschmidt.G76.card_map_eq_of_injOn _ hinj] at h
+  · rw [card_map_eq_of_injOn' _ hinj] at h
     norm_num at h
     exact h
   · rintro _ ⟨x, hx, rfl⟩
@@ -256,7 +260,7 @@ theorem u34aute8_card_le_two_mul {Y : Type} [Group Y] [Finite Y]
       rw [← map_mul]
       have : (x * x : A) = 1 := Subtype.ext (by simpa [sq] using hA x x.2)
       rw [this, map_one]
-    have hp : IsPGroup 2 f.range := isPGroup_two_of_mul_self_eq_one hsqr
+    have hp : IsPGroup 2 f.range := isPGroup_of_mul_self hsqr
     obtain ⟨S, hS⟩ := hp.exists_le_sylow
     have hcyc : IsCyclic S := hB.isCyclic_sylow_outer S
     have hcycR : IsCyclic f.range :=
@@ -376,7 +380,7 @@ theorem u34aute8_conj_mem {Y : Type} [Group Y] [Finite Y]
       rw [← map_mul]
       have : x * x = 1 := Subtype.ext (by simpa [sq] using hA _ hx)
       rw [this, map_one]
-    · rw [hc.card_center, CFSG.Goldschmidt.G76.card_map_eq_of_injOn _
+    · rw [hc.card_center, card_map_eq_of_injOn' _
         (fun x hx y hy => hinj x (hAS' hx) y (hAS' hy)), hAF]
       norm_num
   have hwF : s * v * s⁻¹ ∈ F := (inferInstance : F.Normal).conj_mem v hvF s
@@ -406,7 +410,7 @@ theorem u34aute8_iSup_eq_top {Y : Type} [Group Y] [Finite Y]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hY := u34aute8_isPGroup_quotient F hperf hCF (u34aute8_isPGroup_outer hB)
   have hA' : ∀ a ∈ A, a * a = 1 := fun a ha => by rw [← sq]; exact hA a ha
-  obtain ⟨S, hAS⟩ := (isPGroup_two_of_mul_self_eq_one hA').exists_le_sylow
+  obtain ⟨S, hAS⟩ := (isPGroup_of_mul_self hA').exists_le_sylow
   have hSF : (S : Subgroup Y) ⊔ F = ⊤ := CFSG.section10_sylow_sup_normal_of_p_quotient_eq_top hY S
   have hN : (S : Subgroup Y) ≤ normalizer ((A ⊓ F : Subgroup Y) : Set Y) := by
     intro s hs
@@ -429,7 +433,7 @@ theorem u34aute8_iSup_eq_top {Y : Type} [Group Y] [Finite Y]
     rw [← inf_subgroupOf_right, h, bot_subgroupOf, card_bot] at hAF
     omega
   obtain ⟨⟨a₀, ha₀⟩, ha₀1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
-    (CFSG.QuasithinUnique.inf_centralizer_ne_bot_of_normalizes S.isPGroup
+    (inf_centralizer_ne_bot_of_normalized S.isPGroup
       (inf_le_left.trans hAS) hN hne)
   have ha₀1' : a₀ ≠ 1 := fun h => ha₀1 (Subtype.ext h)
   have hSle : (S : Subgroup Y) ≤ centralizer ({a₀} : Set Y) := by
@@ -443,7 +447,7 @@ theorem k_U34AutE8_holds : K_U34AutE8 := by
   intro Y _ _ hq hL A hA hA8
   have : (genFittingFStar Y).Normal := CFSG.ComponentClassification.GeneralizedFitting.normal Y
   have hCF := CFSG.Adapters.generalized_fitting_self_centralizing Y
-  obtain ⟨eU⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel le_rfl
+  obtain ⟨eU⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated le_rfl
     (CFSG.Blueprint.LieModel.statedClassicalModel hL (by decide))
   have hB : BenderType (↥(genFittingFStar Y) ⧸ center ↥(genFittingFStar Y)) 2 3
       ((2 ^ 2 + 1) / Nat.gcd 3 (2 ^ 2 + 1)) :=

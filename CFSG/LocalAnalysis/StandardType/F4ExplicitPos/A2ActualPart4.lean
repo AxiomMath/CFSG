@@ -16,87 +16,6 @@ variable {K : Type} [Field K]
 open scoped MatrixGroups
 open Matrix
 
-theorem f4Short_eq_one_of_Mat_mul_eq_one_actual
-    {t u : ModGL Tag.F4 K}
-    (ht : t ∈ subsystemTorus Tag.F4 K f4ShortSupport)
-    (hu : u ∈ parabolicLeviUnipotent Tag.F4 K f4ShortSupport)
-    (h : f4Short_data.Mat (t * u) = 1) : t = 1 ∧ u = 1 := by
-  obtain ⟨a, b, rfl⟩ := mem_subsystemTorus_f4Short.1 ht
-  obtain ⟨x, -, rfl⟩ := (f4_bijOn_prod_pinnedX_parabolicPosRoots f4ShortPosRoot
-    f4ShortPosRoot_injective range_f4ShortPosRoot).surjOn hu
-  have f10 := f4ShortRootFamily_all_actual (K := K) 1 0 (by decide)
-  have f21 := f4ShortRootFamily_all_actual (K := K) 2 1 (by decide)
-  have f20 := f4ShortRootFamily_all_actual (K := K) 2 0 (by decide)
-  obtain ⟨ε0, h0⟩ := f10
-  obtain ⟨ε1, h1⟩ := f21
-  obtain ⟨ε2, h2⟩ := f20
-  set y : Fin 3 → K := fun m => (![(ε0 : K), (ε1 : K), (ε2 : K)] m) * x m with hy
-  have hlist : ∀ g ∈ List.ofFn fun m => pinnedX Tag.F4 K (f4ShortPosRoot m) (x m),
-      g ∈ subsystemGroup Tag.F4 K f4ShortSupport := by
-    intro g hg
-    obtain ⟨m, rfl⟩ := List.mem_ofFn.1 hg
-    exact f4_pinnedX_mem_f4Short (f4ShortPosRoot_mem m) _
-  have hMu : f4Short_data.Mat (List.ofFn fun m => pinnedX Tag.F4 K (f4ShortPosRoot m) (x m)).prod =
-      symRep K (Matrix.SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) (y 0) *
-        (Matrix.SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 1 by decide) (y 1) *
-          Matrix.SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 0 by decide) (y 2))) := by
-    rw [f4Short_data.Mat_list_prod _ hlist]
-    simp only [List.ofFn_succ, List.ofFn_zero, List.map_cons, List.map_nil, List.prod_cons,
-      List.prod_nil, mul_one]
-    have e0 : f4ShortPosRoot 0 = f4ShortSigma 1 0 := rfl
-    have e1 : f4ShortPosRoot 1 = f4ShortSigma 2 1 := rfl
-    have e2 : f4ShortPosRoot 2 = f4ShortSigma 2 0 := rfl
-    simp only [Fin.isValue, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, e0, e1, e2, h0, h1, h2,
-      map_mul, hy]
-    rfl
-  rw [f4Short_data.Mat_mul (torus2Elt_mem_f4Short a b) (Subgroup.list_prod_mem _ hlist),
-    Mat_torus2_short, hMu, ← map_mul] at h
-  have hDL : f4ShortDiag K a b *
-      (Matrix.SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) (y 0) *
-        (Matrix.SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 1 by decide) (y 1) *
-          Matrix.SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 0 by decide) (y 2))) = 1 :=
-    symRep_injective (by rw [h, map_one])
-  have hmat : Matrix.diagonal ![((a⁻¹ : Kˣ) : K), ((a * b⁻¹ : Kˣ) : K), (b : K)] *
-      (1 + (Matrix.single 1 0 (y 0) + (Matrix.single 2 1 (y 1) + Matrix.single 2 0 (y 2)))) =
-        (1 : Matrix (Fin 3) (Fin 3) K) := by
-    have h' := congrArg (fun A : SL(3, K) => (A : Matrix (Fin 3) (Fin 3) K)) hDL
-    rw [Matrix.SpecialLinearGroup.coe_mul, prod_short_pos, Matrix.SpecialLinearGroup.coe_one]
-      at h'
-    exact h'
-  have e : ∀ p q, (Matrix.diagonal ![((a⁻¹ : Kˣ) : K), ((a * b⁻¹ : Kˣ) : K), (b : K)] *
-      (1 + (Matrix.single 1 0 (y 0) + (Matrix.single 2 1 (y 1) + Matrix.single 2 0 (y 2)))) :
-        Matrix (Fin 3) (Fin 3) K) p q = (1 : Matrix (Fin 3) (Fin 3) K) p q := fun p q => by
-    rw [hmat]
-  have d0 := e 0 0
-  have d1 := e 1 1
-  simp [Matrix.diagonal_mul, Matrix.add_apply] at d0 d1
-  have ha : a = 1 := by
-    have : (a⁻¹ : Kˣ) = 1 := Units.ext (by simpa using d0)
-    simpa using this
-  subst ha
-  have hb : b = 1 := by
-    have : (b⁻¹ : Kˣ) = 1 := Units.ext (by simpa using d1)
-    simpa using this
-  subst hb
-  have o0 := e 1 0
-  have o1 := e 2 1
-  have o2 := e 2 0
-  simp [Matrix.diagonal_mul, Matrix.add_apply] at o0 o1 o2
-  have hy0 : ∀ m, y m = 0 := by
-    intro m
-    fin_cases m
-    exacts [o0, o1, o2]
-  have hx0 : x = 0 := by
-    funext m
-    have h0' := hy0 m
-    rw [hy] at h0'
-    have hne : ((![(ε0 : K), (ε1 : K), (ε2 : K)] : Fin 3 → K) m) ≠ 0 := by
-      fin_cases m <;> simp
-    exact (mul_eq_zero.1 h0').resolve_left hne
-  subst hx0
-  refine ⟨torus2Elt_one _ _, ?_⟩
-  simp only [Pi.zero_apply, pinnedX_zero, List.ofFn_const, List.prod_replicate, one_pow]
-
 theorem f4_mat_eq_one_str
     {n : ℕ} {J : Set (Fin Tag.F4.rank)}
     {w : Fin n → Fin Tag.F4.rank → ℤ} {D : StrNativeData Tag.F4 n J w} {k₀ : Fin n}
@@ -142,7 +61,7 @@ theorem f4_mat_eq_one_str
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_of_isRoot (K := K) w' (D.isRoot j)
     have h0 := B.borel_apply_vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hlt
-    rw [← hn j, ← D.rootVec_w K j, hne, ← hj', D.rootVec_w K j', Finsupp.smul_apply, D.vec_apply,
+    rw [← hn j, ← D.rootVec_w K j, hne, ← hj', D.rootVec_w K j', smul_apply, D.vec_apply,
       ite_eq_left rfl, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w' = 1 := B.eq_one_of_smul_weight hw (B.smul_weight_eq_of_not_lt hw hprec)
@@ -160,35 +79,9 @@ theorem f4_mat_eq_one_str
   have h1 := hrec t ht u hu (by rw [hgbv]; exact hmat)
   rw [← hgbv, h1.1, h1.2, mul_one]
 
-theorem f4ShortRep_injective_actual :
-    Function.Injective (f4ShortRep K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmat : f4Short_data.Mat (g : ModGL Tag.F4 K) = 1 := by
-    rw [Mat_f4ShortRep, hg, map_one]
-  exact Subtype.ext (f4_mat_eq_one_str f4Short_bruhat
-    (f4_subsystem_bruhat_no117_actual f4ShortSupport)
-    (fun t ht u hu => f4Short_eq_one_of_Mat_mul_eq_one_actual ht hu) g.2 hmat)
-
-theorem f4ShortRep_surjective_actual :
-    Function.Surjective (f4ShortRep K) := by
-  rw [← MonoidHom.range_eq_top, eq_top_iff,
-    ← CFSG.LinearGroups.special_linear_elementary_generation, Subgroup.closure_le]
-  rintro _ ⟨i, j, hij, c, rfl⟩
-  obtain ⟨ε, h⟩ := f4ShortRootFamily_all_actual (K := K) i j hij
-  have hmem := f4_pinnedX_mem_f4Short (f4ShortSigma_mem_parabolicRoots hij) (((ε⁻¹ : Kˣ) : K) * c)
-  refine ⟨⟨_, hmem⟩, ?_⟩
-  apply symRep_injective
-  rw [← Mat_f4ShortRep]
-  change f4Short_data.Mat (pinnedX Tag.F4 K (f4ShortSigma i j) (((ε⁻¹ : Kˣ) : K) * c)) =
-    symRep K (Matrix.SpecialLinearGroup.transvection hij c)
-  rw [h]
-  congr 2
-  rw [← mul_assoc, Units.mul_inv, one_mul]
-
 theorem f4ShortRep_bijective_actual :
     Function.Bijective (f4ShortRep K) :=
-  ⟨f4ShortRep_injective_actual, f4ShortRep_surjective_actual⟩
+  ⟨RankThree.PartOne.KF4.f4ShortRep_injective, RankThree.PartOne.KF4.f4ShortRep_surjective⟩
 
 def f4ShortEquiv_actual :
     SL(3, K) ≃* subsystemGroup Tag.F4 K f4ShortSupport :=
@@ -238,9 +131,9 @@ theorem f4rhoShort_transvection_actual
     (i j : Fin 3) (hij : i ≠ j) :
     ∃ ε : Kˣ, ∀ t : K, f4rhoShort_actual (Matrix.SpecialLinearGroup.transvection hij t) =
       pinnedX Tag.F4 K (f4ShortSigma i j) ((ε : K) * t) := by
-  obtain ⟨ε, h⟩ := f4ShortRootFamily_all_actual (K := K) i j hij
+  obtain ⟨ε, h⟩ := RankThree.PartOne.KF4.f4ShortRootFamily_all (K := K) i j hij
   refine ⟨ε⁻¹, fun s => ?_⟩
-  have hmem := f4_pinnedX_mem_f4Short (K := K) (f4ShortSigma_mem_parabolicRoots hij)
+  have hmem := RankThree.PartOne.KF4.pinnedX_mem_f4Short (K := K) (f4ShortSigma_mem_parabolicRoots hij)
     (((ε⁻¹ : Kˣ) : K) * s)
   have hrep : f4ShortRep K ⟨pinnedX Tag.F4 K (f4ShortSigma i j) (((ε⁻¹ : Kˣ) : K) * s), hmem⟩ =
       Matrix.SpecialLinearGroup.transvection hij s := by
@@ -305,7 +198,7 @@ theorem f4Short_frame_actual :
   add i j k := f4ShortSigma_add i j k
   transv i j hij := f4rhoShort_transvection_actual i j hij
   range := by
-    rw [f4rhoShort_range_actual, subsystemGroup_eq_rootSpan]
+    rw [f4rhoShort_range_actual, Chevalley.subsystemGroup_eq_rootSpan]
     congr 1
     ext r
     constructor

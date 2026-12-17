@@ -48,3 +48,14 @@ theorem native_coset_graph_two_distance_two_orbits :
       ncard_sphereFour_mul hM natCard_neighborSet_cv0_eq v (hμ₄ v)⟩⟩
 
 end CFSG.Monster.B.TwoA.Amalgam
+
+end
+
+namespace CFSG.Monster.B.TwoA.Amalgam
+
+public theorem ncard_neighborSet
+    (v : CVert) : (cgraph.neighborSet v).ncard = 3968055 := by
+  obtain ⟨s, hs⟩ := cvMul_transitive cv0 v
+  rw [← Nat.card_coe_set_eq, ← Nat.card_congr (nbrShift hs), natCard_neighborSet_cv0_eq]
+
+end CFSG.Monster.B.TwoA.Amalgam

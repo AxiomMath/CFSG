@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PSp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
 
 public section
 
@@ -41,7 +42,7 @@ theorem p211_two_adic [Finite X] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf 
     obtain ⟨R, hR⟩ := hDsyl
     have h1 := R.card_eq_multiplicity
     rw [hR, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, v2_card_quot,
-      card_sec8J hJt, show p ^ (2 * f) = (p ^ f) ^ 2 by ring, v2_ordA hqodd hq3] at h1
+      Catalog82A10.card_sec8 hJt, show p ^ (2 * f) = (p ^ f) ^ 2 by ring, v2_ordA hqodd hq3] at h1
     rw [← h1]
     exact (Nat.card_congr (subgroupOfEquivOfLe hDJ).toEquiv).symm
   refine ⟨three_le_v2 hqodd hq3, ?_, ?_⟩

@@ -42,7 +42,7 @@ theorem closure_pairCentralizing_eq_top_twistedE6 (hσσ : ∀ c, σ (σ c) = c)
             · exact ⟨hα, hpos⟩
             · rw [Set.mem_singleton_iff] at hβ
               subst hβ
-              exact ⟨hρ, by rw [rhoE6, height_permLattice]; exact hpos⟩) hur
+              exact ⟨hρ, by rw [rhoE6, ToralSign.height_permLattice]; exact hpos⟩) hur
           exact graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _
             (Subgroup.mem_inf.2 ⟨this, huΓ⟩)
         · have : u ∈ negUnipotent TwistTag.E6.tag K := rootSpan_le_negUnipotent (fun β hβ => by
@@ -50,7 +50,7 @@ theorem closure_pairCentralizing_eq_top_twistedE6 (hσσ : ∀ c, σ (σ c) = c)
             · exact ⟨hα, hneg⟩
             · rw [Set.mem_singleton_iff] at hβ
               subst hβ
-              exact ⟨hρ, by rw [rhoE6, height_permLattice]; exact hneg⟩) hur
+              exact ⟨hρ, by rw [rhoE6, ToralSign.height_permLattice]; exact hneg⟩) hur
           exact graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _
             (Subgroup.mem_inf.2 ⟨this, huΓ⟩)
       exact ⟨⟨u, hG⟩, orbit_mem_closure hσσ hσ1 h hmem hα ⟨u, hG⟩ hur, rfl⟩)

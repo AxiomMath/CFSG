@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixMGOne
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -66,20 +70,10 @@ theorem inv_mul_mem_centralizer_of_diag_eq {x x' : G} (hx : x * x = 1) (hx' : x'
     _ = x'⁻¹ * (x' * t * x'⁻¹) * x := by rw [h3]
     _ = t * (x'⁻¹ * x) := by group
 
-theorem conj_t_conj_of_commute {w a : G} (hw : w * t = t * w) :
-    t * (w * a * w⁻¹) * t⁻¹ = w * (t * a * t⁻¹) * w⁻¹ := by
-  calc t * (w * a * w⁻¹) * t⁻¹ = (t * w) * a * (t * w)⁻¹ := by group
-    _ = (w * t) * a * (w * t)⁻¹ := by rw [hw]
-    _ = w * (t * a * t⁻¹) * w⁻¹ := by group
-
 theorem diag_conj {w a : G} (hw : w * t = t * w) :
     (w * a * w⁻¹) * (t * (w * a * w⁻¹) * t⁻¹) = w * (a * (t * a * t⁻¹)) * w⁻¹ := by
   rw [conj_t_conj_of_commute hw]
   group
-
-theorem conj_mem_map_conj_t {A : Subgroup G} {a : G} (ha : a ∈ A) :
-    t * a * t⁻¹ ∈ A.map (MulAut.conj t).toMonoidHom :=
-  ⟨a, ha, rfl⟩
 
 end Lift
 
@@ -103,7 +97,7 @@ theorem swapModuleData_split (hn : 4 ≤ n) (hK : Nat.card K = 2)
       centralizer ({t} : Set G) := fun x hx =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC x (modelToG_le e _ hx))
   have hW : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW2 hv hw
+    comm_of_sq hW2 hv hw
   have hirr : ∀ S : Subgroup G, S ≤ W ⊓ centralizer ({t} : Set G) →
       modelToG e (blockSL (K := K) ({c}ᶜ : Finset (Fin n))) ≤ normalizer (S : Set G) →
       S = ⊥ ∨ S = W ⊓ centralizer ({t} : Set G) := by
@@ -148,11 +142,6 @@ theorem swapModuleData_split (hn : 4 ≤ n) (hK : Nat.card K = 2)
   obtain ⟨h1, h2, h3⟩ :=
     swapFactor_of_decomposition hW hXp hXW htW hWX hXY hXYW hdec hDp hD hfix
   exact ⟨h1, h2, h3, hfix⟩
-
-theorem commutator_top_eq_top_of_perfect {G : Type*} [Group G] {X : Subgroup G}
-    (hXp : ⁅X, X⁆ = X) : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ := by
-  apply Subgroup.map_injective X.subtype_injective
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hXp]
 
 theorem swapModuleData_lift (hset : SeitzSetting G L) (hn : 4 ≤ n) (hK : Nat.card K = 2)
     (e : L ≃* LinearFlag.projectiveSL n K) {t : G} (ht : orderOf t = 2)
@@ -205,7 +194,7 @@ theorem swapModuleData_lift (hset : SeitzSetting G L) (hn : 4 ≤ n) (hK : Nat.c
   have hrange : δ.range ≤ V ⊔ Λ := by
     have hP : ⁅δ.range, δ.range⁆ = δ.range := by
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator,
-        commutator_top_eq_top_of_perfect hXp]
+        top_perfect hXp]
     refine CFSG.SeitzReduction.perfect_le_of_le_sup (K := zpowers t) ?_ ?_ hP ?_
     · rw [zpowers_le]
       exact le_normalizer_of_mul_mul_inv_mem (A := zpowers t) (N := V ⊔ Λ)

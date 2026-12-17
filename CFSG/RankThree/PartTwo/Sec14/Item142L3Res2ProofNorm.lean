@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res2ProofTorus
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofNormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKRepA
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKRepB
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKRepC
 public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -108,7 +111,7 @@ theorem nk_rep_of_natural {θ : GS →* (W ≃ₗ[E] W)} (h3 : 3 ≤ Module.finr
     intro g
     ext i j
     rw [LinearMap.toMatrix_apply, hb]
-    simp only [LinearEquiv.coe_coe, hθι, Matrix.map_apply]
+    simp only [LinearEquiv.coe_toLinearMap, hθι, Matrix.map_apply]
     rw [← hb]
     exact congrFun (b.repr_sum_self (fun i => algebraMap (ZMod 2) E (A g i j))) i
   refine ⟨b, fun g => ⟨⟨A g, hdet g⟩, ?_⟩, fun M => ?_⟩
@@ -120,12 +123,6 @@ end Natural
 
 section Facts
 
-theorem nk_zmod2_unit_eq_one {x : ZMod 2} (hx : IsUnit x) : x = 1 := by
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h x with h0 | h1
-  · subst h0; exact absurd hx not_isUnit_zero
-  · exact h1
-
 theorem nk_det_toMatrix_eq_one (g : GS) :
     (LinearMap.toMatrix' (g : VS →ₗ[ZMod 2] VS)).det = 1 := by
   have h1 : LinearMap.toMatrix' (g : VS →ₗ[ZMod 2] VS) *
@@ -134,18 +131,19 @@ theorem nk_det_toMatrix_eq_one (g : GS) :
     have : (g : VS →ₗ[ZMod 2] VS) ∘ₗ (g.symm : VS →ₗ[ZMod 2] VS) = LinearMap.id := by
       ext v; simp
     rw [this, LinearMap.toMatrix'_id]
-  exact nk_zmod2_unit_eq_one (Matrix.isUnit_det_of_right_inverse h1)
+  exact eq_one_of_isUnit_zmod_two (Matrix.isUnit_det_of_right_inverse h1)
 
 theorem nk_toMatrix_iota (M : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
     LinearMap.toMatrix' ((iota M : GS) : VS →ₗ[ZMod 2] VS) =
       (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
   have : ((iota M : GS) : VS →ₗ[ZMod 2] VS) = Matrix.toLin' (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
-    LinearMap.ext fun v => by rw [LinearEquiv.coe_coe, iota_apply, Matrix.toLin'_apply]
-  rw [this, LinearMap.toMatrix'_toLin']
+    LinearMap.ext fun v => by
+      rw [LinearEquiv.coe_toLinearMap, iota_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+  rw [this, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 theorem nk_apply_eq_mulVec (g : GS) (v : VS) :
     g v = (LinearMap.toMatrix' (g : VS →ₗ[ZMod 2] VS)) *ᵥ v := by
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rfl
 
 @[expose] noncomputable def dualCoord : Module.Dual (ZMod 2) VS ≃ₗ[ZMod 2] VS :=
@@ -161,7 +159,7 @@ theorem dualCoord_comp (g : GS) (φ : Module.Dual (ZMod 2) VS) :
   have hs : ∀ i : Fin 3, (fun j : Fin 3 => if i = j then (1 : ZMod 2) else 0) = Pi.single i 1 := by
     intro i; ext j; simp [Pi.single_apply, eq_comm]
   ext k
-  rw [dualCoord_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, nk_apply_eq_mulVec,
+  rw [dualCoord_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, nk_apply_eq_mulVec,
     Matrix.mulVec_single_one, LinearMap.pi_apply_eq_sum_univ φ]
   simp [Matrix.mulVec, dotProduct, dualCoord_apply, hs, mul_comm]
 
@@ -297,7 +295,7 @@ theorem nk_sl3_transvection_rep {E W : Type} [Field E] [Finite E] [CharP E 2] [A
         exact Subtype.ext (Subtype.ext h1)
     have h4 := nk_card_le_fixed_mul r 4 hrange
     have hU256 : Nat.card U = 256 := by
-      rw [Nat.card_congr f.toEquiv, natCard_eq_two_pow, finrank_traceZeroEnd finrank_V3]
+      rw [Nat.card_congr f.toEquiv, natCard_eq_two_pow, finrank_traceZeroEnd finrank_vec]
       norm_num
     omega
 

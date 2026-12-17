@@ -48,7 +48,7 @@ theorem card_twentyFourFivePoints :
 
 private theorem coordinateFive_support_card :
     ((MulAction.toPermHom FourFiveBase TwentyFourFivePoints)
-      Degree20.coordinateFive).support.card = 5 := by
+      Degree20.coordinateFive).supportFinset.card = 5 := by
   decide
 
 private theorem alternatingGroup_le_of_sylow_five_card_eq_six_hundred_twenty_five
@@ -128,12 +128,12 @@ private theorem alternatingGroup_le_of_sylow_five_card_eq_six_hundred_twenty_fiv
       w₀ ∈ (Q₀ : Subgroup (Equiv.Perm X)) := by
     change w₀ ∈ R₀
     exact ⟨Degree20.coordinateFive, rfl⟩
-  have hw₀support : w₀.support.card = 5 := by
+  have hw₀support : w₀.supportFinset.card = 5 := by
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
           FourFiveBase TwentyFourFivePoints)
-            Degree20.coordinateFive)).support.card = 5
+            Degree20.coordinateFive)).supportFinset.card = 5
     rw [Degree20.card_support_permCongr,
       coordinateFive_support_card]
   obtain ⟨q, hq⟩ :=
@@ -158,14 +158,14 @@ private theorem alternatingGroup_le_of_sylow_five_card_eq_six_hundred_twenty_fiv
   have hwMem : w ∈ P := by
     rw [← hv]
     exact ((S : Subgroup P).subtype v).prop
-  have hwSupport : w.support.card = 5 := by
+  have hwSupport : w.supportFinset.card = 5 := by
     change
-      (q⁻¹ * w₀ * (q⁻¹)⁻¹).support.card = 5
-    rw [Equiv.Perm.card_support_conj,
+      (q⁻¹ * w₀ * (q⁻¹)⁻¹).supportFinset.card = 5
+    rw [Equiv.Perm.card_supportFinset_conj,
       hw₀support]
   have hwNe : w ≠ 1 := by
     intro hw
-    rw [hw, Equiv.Perm.support_one] at hwSupport
+    rw [hw, Equiv.Perm.supportFinset_one] at hwSupport
     norm_num at hwSupport
   exact alternatingGroup_le_of_nontrivial_support_le_seven
     X P hcard h5 hwMem hwNe (by omega)
@@ -229,19 +229,19 @@ private theorem five_cubed_not_dvd_five_point_stabilizer_of_not_alternating
           5 * (5 * (5 * (5 * 992717442773183102976))) by
             norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -306,11 +306,11 @@ theorem five_point_stabilizer_card_dvd_without_five_cubed
       rw [show 75246796800 =
           5 * (5 * 3009871872) by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -320,11 +320,11 @@ theorem five_point_stabilizer_card_dvd_without_five_cubed
   · have horiginal :
         (376233984000 : ℕ).factorization p =
           (75246796800 : ℕ).factorization p := by
-      have hp' : 5 ≠ p := Ne.symm hp
+      have hp' : p ≠ 5 := hp
       rw [show 376233984000 =
           5 * 75246796800 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']

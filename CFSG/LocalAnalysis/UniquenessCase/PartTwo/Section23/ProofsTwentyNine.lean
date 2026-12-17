@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsComp
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySevenPrelim
 import CFSG.Timmesfeld.Bridge.RootSetsConn3
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -140,7 +141,7 @@ private theorem alternative_one_of_isL2_two_mul (D : Data G) (Ch : Choice2011 G)
       by_contra he
       have he2 : 2 ≤ e := by omega
       have hmEq : m = 1 := by omega
-      have hk2 : 2 ≤ 2 * a := s13_two_le_of_isL2 hL2
+      have hk2 : 2 ≤ 2 * a := two_le_of_isL2 hL2
       obtain ⟨t, htK, htT, hnotx⟩ := hnot hmEq hk2
       have hL2e : IsL2 (Bar2 K) (2 ^ e) := by
         have h := hL2
@@ -178,7 +179,7 @@ private theorem alternative_two_of_isL2Odd (D : Data G) (Ch : Choice2011 G) (c :
       ⁅CFSG.Quasithin.opResidual 3 c.B, K⁆ ≤ CFSG.Open.pCoreOf 2 K := by
   have : IsSimpleGroup (Bar2 K) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) hL2q
-  have hcenter : Subgroup.center (Bar2 K) = ⊥ := uc22p21k_center_eq_bot hK.2.2
+  have hcenter : Subgroup.center (Bar2 K) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hK.2.2
   obtain ⟨e⟩ : Nonempty (BarInf K ≃* Bar2 K) :=
     uc22p21k_barInf_equiv_of_center_bot hK.2.2 hcenter
   have hChev : IsChev (BarInf K) q :=

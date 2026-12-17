@@ -69,7 +69,7 @@ theorem stmt5_1_7_two_of_F4 (h331 : Stmt3_3_1_F4) (hR : L2RankOneSylowFact) (hC5
       intro hle
       apply hUJ
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-        (Subgroup.le_centralizer_iff.mp (hle.trans (MinParabolic.pCoreOf_le_centralizer hU)))
+        (Subgroup.le_centralizer_iff.mp (hle.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hU)))
     have hii := hMPH.commutator_lt_iff_le_pCoreOf hJT hTJ
     rw [twoResidual_eq_oTwoUpper'] at hii
     have hle2 : ⁅oTwoUpper H, thompsonJ T⁆ ≤ oTwoUpper H :=

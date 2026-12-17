@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundGrp
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -67,7 +69,7 @@ theorem isQuasisimple_barOf {K : Subgroup G} (hK : K ≤ Cen z) {F : Type} [Fiel
     IsQuasisimple ↥(barOf z K) := by
   have hq : IsQuasisimple ↥K :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-      (IVK.Lifted.isQuasisimple_sl2' (K := F) (by have := five_le_card_of_odd_gt3 hodd h3; omega))
+      (IVK.Lifted.isQuasisimple_sl2' (K := F) (by have := five_le_of_odd_of_three_lt hodd h3; omega))
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (barEquiv hK e hodd h3) hq
 
 omit [Finite G] in
@@ -77,7 +79,7 @@ theorem isSubnormal_of_comm_normal' {Γ : Type} [Group Γ] {A B : Subgroup Γ}
     constructor
     intro n hn g
     obtain ⟨g, hg⟩ := g
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have e : a * b * (n : Γ) * (a * b)⁻¹ = a * n * a⁻¹ := by
       have hbn : b * (n : Γ) = (n : Γ) * b := (hcomm n hn b hb).symm

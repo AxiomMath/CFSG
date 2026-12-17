@@ -6,6 +6,7 @@ import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.LinearAlgebra.Reflection
 import Mathlib.LinearAlgebra.Basis.Defs
 import Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,8 +16,6 @@ open CFSG CFSG.Assembly
 open Module
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggNineDepRowLinAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
 
 private noncomputable def ggNineDepRowLinAux_flipL {d : ℕ} {M : Type} [AddCommGroup M]
     [Module (ZMod 3) M] (fb : Basis (Fin d) (ZMod 3) M) (S : Finset (Fin d)) :
@@ -131,7 +130,7 @@ private lemma ggNineDepRowLinAux_flip_fix_coord {d : ℕ} {M : Type} [AddCommGro
     simpa [sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hh
   have hsum0 : (∑ i ∈ S, (fb.coord i t) • fb i) = 0 := by
     rcases smul_eq_zero.mp h2 with h3 | h3
-    · exact absurd h3 ggNineDepRowLinAux_two_ne_zero
+    · exact absurd h3 two_ne_zero_z3
     · exact h3
   have h3 := congrArg (fb.coord k) hsum0
   rw [map_sum, map_zero] at h3
@@ -194,7 +193,7 @@ private lemma ggNineDepRowLinAux_sup_fix {M : Type} [AddCommGroup M] [Module (ZM
   let Pa : M := (2 : ZMod 3)⁻¹ • (v + a v)
   let w : M := (2 : ZMod 3)⁻¹ • (Pa + b Pa)
   have htwo : (2 : ZMod 3)⁻¹ + (2 : ZMod 3)⁻¹ = 1 := by
-    rw [← two_mul, mul_inv_cancel₀ ggNineDepRowLinAux_two_ne_zero]
+    rw [← two_mul, mul_inv_cancel₀ two_ne_zero_z3]
   have hce_a : (2 : ZMod 3)⁻¹ • v + (2 : ZMod 3)⁻¹ • v = v := by
     rw [← add_smul, htwo, one_smul]
   have hce_Pa : (2 : ZMod 3)⁻¹ • Pa + (2 : ZMod 3)⁻¹ • Pa = Pa := by
@@ -359,7 +358,7 @@ private theorem ggNineDepRowLinAux_main
   have hR_apply : ∀ (a : ↥A) (y : ↥Tr),
       (a : V ≃ₗ[ZMod 3] V) (y : V) = (((ρ a) y : ↥Tr) : V) := by
     intro a y
-    have hh := l04nD2_restrict_apply (V := V) Tr (Subgroup.inclusion X.hA a) y
+    have hh := l6f2_restrict_apply (V := V) Tr (Subgroup.inclusion X.hA a) y
     simpa [ρ, ggLargeRho, Subgroup.coe_inclusion] using hh.symm
   let δ1 : ↥Tr ≃ₗ[ZMod 3] ↥Tr := ggNineDepRowLinAux_flip fb S1
   let δ2 : ↥Tr ≃ₗ[ZMod 3] ↥Tr := ggNineDepRowLinAux_flip fb S2

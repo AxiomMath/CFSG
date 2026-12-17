@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentEven
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryKernelsRootCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -112,16 +118,16 @@ theorem noA7Fix_psl2_odd {X : Type} [Group X] [Finite X] {p : ℕ}
   · exact hnsolv (Group.isSolvable_of_comm fun a b => hcyc.commGroup.mul_comm a b)
   · have : NeZero z := ⟨by omega⟩
     have : Group.IsSolvable (DihedralGroup z) :=
-      CFSG.ProperTwoGeneratedCore.UnitaryKernels.isSolvable_dihedralGroup z
+      isSolvable_dihedralGroup z
     exact hnsolv (Group.isSolvable_of_surjective (f := ed.symm.toMonoidHom) ed.symm.surjective)
   · have := hHcard ▸ Nat.card_congr eA4.toEquiv
-    rw [card_alternatingFour'] at this
+    rw [card_alternatingGroup_four] at this
     omega
   · have := hHcard ▸ Nat.card_congr eS4.toEquiv
-    rw [card_permFour] at this
+    rw [card_perm_four] at this
     omega
   · have := hHcard ▸ Nat.card_congr eA5.toEquiv
-    rw [card_alternatingFive'] at this
+    rw [card_alternatingGroup_fin_five] at this
     omega
   ·
     have hE2 : Group.IsSolvable ↥E := Group.isSolvable_of_comm fun a b => hEel.1.is_comm.comm a b
@@ -154,21 +160,21 @@ theorem noA7Fix_suzuki {X : Type} [Group X] [Finite X] {f : ℕ}
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.LieType.Ree.suzuki_order hcard
   rw [hXcard] at h3
-  exact Id2519.not_three_dvd_suzuki_order a ((show 3 ∣ 2520 by norm_num).trans h3)
+  exact not_three_dvd_suzuki_order a ((show 3 ∣ 2520 by norm_num).trans h3)
 
 theorem noA7Fix_psl3_two
     {X : Type} [Group X] [Finite X]
     (h : Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 1) : NoA7Fix X :=
-  noA7Fix_of_card_le (by rw [Id2519.card_of_psl_three_two h]; norm_num)
+  noA7Fix_of_card_le (by rw [StatedAPI.card_of_statedClassicalModel_psl_three_two h]; norm_num)
 
 theorem noA7Fix_psl33
     {X : Type} [Group X] [Finite X]
     (h : Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 3 1) : NoA7Fix X :=
-  noA7Fix_of_not_dvd (by rw [Unc25G2.A312Sub.card_psl_three_three h]; norm_num)
+  noA7Fix_of_not_dvd (by rw [StatedAPI.card_of_statedClassicalModel_psl_three_three h]; norm_num)
 
 theorem noA7Fix_psu33 {X : Type} [Group X] [Finite X]
     (h : Assembly.LowTwoRank.StatedClassicalModel X .PSU 3 3 1) : NoA7Fix X :=
-  noA7Fix_of_not_dvd (by rw [Id2519.card_psu_three_three h]; norm_num)
+  noA7Fix_of_not_dvd (by rw [StatedAPI.card_of_statedClassicalModel_psu_three_three h]; norm_num)
 
 end E6
 

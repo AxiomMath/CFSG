@@ -120,10 +120,12 @@ theorem torusLocal_of_localData {G R : Subgroup Q} {m lam e : ℕ}
     exact Subgroup.mem_subgroupOf.2 htN.1
   · intro x hx
     have hx' : (x : Q) ∈ R := Subgroup.mem_subgroupOf.1 hx
-    exact Subtype.ext (by simpa using hpow x hx')
+    exact Subtype.ext (by
+      simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow] using hpow x hx')
   · intro x hx
     have hx' : (x : Q) ∈ R := Subgroup.mem_subgroupOf.1 hx
-    exact Subtype.ext (by simpa using hinv x hx')
+    exact Subtype.ext (by
+      simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow] using hinv x hx')
   · intro j hj0 hjm Y₀ hY₀ hcard₀ hn
     have hle : Y₀.map G.subtype ≤ R := by
       rintro _ ⟨y, hy, rfl⟩
@@ -134,7 +136,7 @@ theorem torusLocal_of_localData {G R : Subgroup Q} {m lam e : ℕ}
     refine Subgroup.mem_normalizer_fintype fun n hn' => ?_
     obtain ⟨y, hy, rfl⟩ := hn'
     refine ⟨_, (Subgroup.mem_normalizer_iff.1 hn y).1 hy, ?_⟩
-    simp
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, Subgroup.coe_subtype]
 
 end SubgroupOf
 
@@ -179,5 +181,22 @@ theorem factorization_eq_of_pow_dvd {p k n : ℕ} (hp : p.Prime) (h1 : p ^ k ∣
   have h3 : k ≤ n.factorization p := (hp.pow_dvd_iff_le_factorization h0).1 h1
   have h4 : ¬ k + 1 ≤ n.factorization p := fun h => h2 ((hp.pow_dvd_iff_le_factorization h0).2 h)
   omega
+
+end CFSG.AGLEmbeddingD2
+
+end
+
+namespace CFSG.AGLEmbeddingD2
+open CFSG.PSL3Four.Native
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem hsS_two {a b : Tab} {A B : Equiv.Perm (Fin 100)} (ha : TabRep a A) (hb : TabRep b B) :
+    ∀ j, TabRep ((#[a, b] : Array Tab).getD j (idTab 100)) ([A, B].getD j 1) :=
+  rep_getD_of_forall (L := [a, b]) (P := [A, B]) rfl (by
+    intro i hi
+    have hi' : i < 2 := hi
+    interval_cases i
+    · exact ha
+    · exact hb)
 
 end CFSG.AGLEmbeddingD2

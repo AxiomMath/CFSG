@@ -28,7 +28,7 @@ variable (k : Type) [Field k]
 
 @[expose] noncomputable def diagOmegaMinus :
     (Fin 3 → kˣ) →* GL (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2) k :=
-  TauCeti.diagGL.comp (minusDiagUnits k)
+  Matrix.GeneralLinearGroup.diagonal.comp (minusDiagUnits k)
 
 @[expose] def minusWeight (t : Fin 3 → kˣ) : Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → k :=
   Sum.elim (fun i => ((t i : kˣ) : k)) (Sum.elim (fun i => (((t i)⁻¹ : kˣ) : k)) fun _ => 1)
@@ -47,7 +47,7 @@ variable {k}
 theorem diagOmegaMinus_coe (t : Fin 3 → kˣ) :
     (diagOmegaMinus k t : Matrix (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2)
       (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2) k) = diagonal (minusWeight k t) := by
-  rw [diagOmegaMinus, MonoidHom.comp_apply, TauCeti.diagGL_coe]
+  rw [diagOmegaMinus, MonoidHom.comp_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext a
   rcases a with i | i | j <;> rfl

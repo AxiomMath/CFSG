@@ -18,10 +18,10 @@ theorem closure_sg : closure {g | g ∈ sg} = P0 ⊔ V 0 := by
     intro g hg
     simp only [sg, List.mem_cons, List.mem_nil_iff, or_false, Set.mem_ofPred_eq] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left X_mem_P0
-    · exact mem_sup_left Y_mem_P0
-    · exact mem_sup_right (by rw [← V_eq_closure]; exact subset_closure (Set.mem_insert _ _))
-    · exact mem_sup_right (by rw [← V_eq_closure]; exact subset_closure (Set.mem_insert_of_mem _ rfl))
+    · exact Subgroup.mem_sup_left X_mem_P0
+    · exact Subgroup.mem_sup_left Y_mem_P0
+    · exact Subgroup.mem_sup_right (by rw [← V_eq_closure]; exact subset_closure (Set.mem_insert _ _))
+    · exact Subgroup.mem_sup_right (by rw [← V_eq_closure]; exact subset_closure (Set.mem_insert_of_mem _ rfl))
   · refine sup_le ?_ ?_
     · change closure ({X, Y} : Set G22) ≤ _
       exact closure_mono (by intro g hg; rcases hg with rfl | rfl <;> simp [sg])

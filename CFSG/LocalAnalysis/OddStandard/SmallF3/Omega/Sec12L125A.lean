@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L125Frame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L125Syl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem asc82Lemma125a_of (hp : Asc82Pre11) (h124 : Asc82Lemma124) : Asc82Lemma1
   have hDnorm : ((centralizer (V : Set G)).subgroupOf (secN V)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hDN]
     intro d n hd hn
-    exact Sec125Core.conj_mem_centralizer hn hd
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hd
   have h2 : oddCoreIn (centralizer (V : Set G)) ≤ oddCoreIn (secN V) :=
     oddCoreIn_le_of_normal hDN hDnorm
   have hVN : V ≤ secN V := Subgroup.le_normalizer
@@ -36,7 +37,7 @@ theorem asc82Lemma125a_of (hp : Asc82Pre11) (h124 : Asc82Lemma124) : Asc82Lemma1
   have hV2 : IsPGroup 2 V := hctx.sylowE.2.1.to_le (hcore.V_le)
   have h3 : ∀ p ∈ V, ∀ o ∈ oddCoreIn (secN V), p * o = o * p :=
     commute_of_normal_two_odd hVN (oddCoreIn_normal (secN V)).1 hVnorm
-      (oddCoreIn_normal (secN V)).2 hV2 (odd_card_oddCoreIn (secN V))
+      (oddCoreIn_normal (secN V)).2 hV2 (s888GT3_odd_card_oddCoreIn (secN V))
   have h4 : oddCoreIn (secN V) ≤ centralizer (V : Set G) := by
     intro o ho
     rw [Subgroup.mem_centralizer_iff]

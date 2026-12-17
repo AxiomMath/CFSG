@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Spor.ONPlK
 public import CFSG.Certificates.Kernel.Spor.ONPvSound
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -31,11 +32,6 @@ section Vec
 variable {TT UU : Nat → Nat → Nat} {D E : Nat → Nat} {g : Nat → Equiv.Perm (Fin 245520)}
 
 private theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem nbeq {a b : Nat} (h : Bool.not (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
 
 theorem itemsE_lo (hE : ItemsE E) {j : Nat} (h : j < 71) : Lm 7 (wd (E j)) :=
   Lm_mono (by omega) (hE.1 j h)
@@ -194,7 +190,7 @@ theorem plHd_sound (hR : Rp TT UU g 7) (hI' : ItemsOK D) (hE : ItemsE E)
   obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h2
   have hx : E 141 < 245520 := Nat.blt_eq.mp h3
   have hy : E 142 < 245520 := Nat.blt_eq.mp h5
-  refine ⟨fun e => nbeq h4 ?_, fun e => nbeq h6 ?_⟩
+  refine ⟨fun e => ne_of_not_beq h4 ?_, fun e => ne_of_not_beq h6 ?_⟩
   · refine (iT_eq hq (itemsE_q hE (j := 134) (by omega) (by omega)) ⟨E 141, hx⟩).trans ?_
     rw [e]
     rfl

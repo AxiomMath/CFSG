@@ -126,7 +126,7 @@ theorem e8_false (h36 : A36ForSQTK)
   have hKC : conjClosure K T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
     nf_conjClosure_le_centralizer_Z h36 c.nf.hyp c.nf.inH_H₀ c.nf.K_comp c.nf.nonfaithful
   have hTC : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hRZ : a2R H ≤ Subgroup.normalizer (a2Z T : Set G) := by
     intro x hx
     refine Subgroup.centralizer_le_normalizer _ ?_

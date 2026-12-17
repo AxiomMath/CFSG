@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -21,19 +24,14 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
         (∃ U : Subgroup (MulAut D), U ≤ W ∧ (U.subgroupOf W).Normal ∧ Nat.card U = 13) ∨
         (∃ U : Subgroup (MulAut D), U ≤ W ∧ (U.subgroupOf W).Normal ∧ IsSLType 3 (ZMod 3) ↥U)
 
-private theorem card_mulAut_of_card_eq_27 {D : Type} [Group D] [Finite D]
+public theorem card_mulAut_of_card_eq_27 {D : Type} [Group D] [Finite D]
     (hDc : IsMulCommutative D) (hD3 : ∀ x : D, x ^ 3 = 1) (hD : Nat.card D = 27) :
     Nat.card (MulAut D) = 11232 := by
   have hcard3 : Nat.card D = 3 ^ 3 := by rw [hD]; norm_num
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := 3) (W := D) (n := 3) (fun a b => hDc.is_comm.comm a b) hD3 hcard3
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL (p := 3) e,
       CFSG.SectionRank.Ccomm.card_GL_zmod (p := 3) 3, Fin.prod_univ_three]
-  norm_num
-
-private theorem card_SL_three_zmod_three :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [Matrix.card_SL_field (n := 3) (𝔽 := ZMod 3), ZMod.card, Fin.prod_univ_three]
   norm_num
 
 theorem mem_of_normalizes_card_eq_thirteen {D : Type} [Group D] [Finite D]
@@ -128,7 +126,7 @@ theorem eq_of_normal_isSLType_of_pow_thirteen {D : Type} [Group D] [Finite D]
     (hS : ∀ x ∈ S, x ^ 13 = 1) (hWS : W = Subgroup.closure S) : W = U := by
   obtain ⟨eU⟩ := hU
   have hUcard : Nat.card U = 5616 := by
-    rw [Nat.card_congr eU.toEquiv, card_SL_three_zmod_three]
+    rw [Nat.card_congr eU.toEquiv, card_specialLinearGroup_fin_three_zmod_three]
   have hindex : U.index = 2 := by
     rw [Subgroup.index_eq_card_div, hUcard, card_mulAut_of_card_eq_27 hDc hD3 hD]
   have : U.Normal := Subgroup.normal_of_index_eq_two hindex

@@ -8,17 +8,6 @@ namespace CFSG.ClassicalInvolution.Sp62Rec.I1
 
 open Equiv CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
-theorem card_Wr_six : Nat.card (Wr 6) = 46080 := by
-  have h1 : Nat.card (Wr 6) = Nat.card ((Fin 6 → ZMod 2) × Perm (Fin 6)) :=
-    Nat.card_congr
-      { toFun := fun a => (a.vec, a.perm)
-        invFun := fun p => ⟨p.1, p.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [h1, Nat.card_prod, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fun,
-    Fintype.card_perm, ZMod.card, Fintype.card_fin]
-  decide
-
 private def cyc3 : List (Perm (Fin 6)) :=
   [swap 0 1 * swap 1 2, swap 1 2 * swap 2 3, swap 2 3 * swap 3 4, swap 3 4 * swap 4 5]
 

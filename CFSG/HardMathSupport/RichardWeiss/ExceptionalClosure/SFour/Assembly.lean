@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.CoreGen
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.EOffenderS4
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderOfNatural
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.Offender
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem s_four_false_assembled {S L : Subgroup G}
   have hXL := commute_commutator_of_mem_omegaOneCenter hS2 hperf θ hθS hθV hcen hAlt' hD t ht htJ
   have hZC : ∀ z ∈ omegaOneCenterOf (thompsonJ S), ∀ v ∈ blockV S L, z * v = v * z := by
     intro z hz v hv
-    exact (Subgroup.mem_centralizer_iff.1 (omegaOneCenterOf_le_centerOf _ hz).2 v (hVJ hv)).symm
+    exact (Subgroup.mem_centralizer_iff.1 (Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hz).2 v (hVJ hv)).symm
   have hne := commutator_ne_bot_of_offender hA hSL hr e π θ hπ hAlt hequiv hθV hθS hW
   exact s_four_false_of_centralizes hA hSL hr e π θ hker hAlt hequiv hθS hW hZC
     (fun z hz l hl => by rw [commutatorElement_def]; exact hZL z hz l hl) hXL hne

@@ -171,8 +171,8 @@ theorem false_of_graph_type (hs : ChainFrameSetting p f Ω K J K' z t z') (C : C
       rw [hmodJ, hmodK', hRR]
     rw [himg] at hU1
     have heq := hU1.eq hU2
-    exact hfd.z'_ne_t hΩ (eq_of_oddQuotMk_eq' hz'C htC (isCentralInvolution_of_isClassicalMember
-      hK'cl).sq (isCentralInvolution_of_isClassicalMember hJcl).sq hfd.htz'.symm heq.symm)
+    exact hfd.z'_ne_t hΩ (eq_of_oddQuotMk_eq' hz'C htC (IsClassicalMember.isCentralInvolution
+      hK'cl).sq (IsClassicalMember.isCentralInvolution hJcl).sq hfd.htz'.symm heq.symm)
   have hnc : ¬ ∀ r ∈ R_J, ∀ s ∈ R_K', r * s = s * r := by
     intro hcomm'
     have htK'N : t ∈ Subgroup.normalizer (K' : Set G) :=

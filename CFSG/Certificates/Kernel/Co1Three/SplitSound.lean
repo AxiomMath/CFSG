@@ -15,39 +15,13 @@ namespace CFSG.KC.Co1Leaf
 
 open CFSG.KC.Loop CFSG.KLie.CT CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.KC.Co1Cl
 
-theorem andB_eq_true {a b : Bool} : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.andB]
-
-theorem orB_eq_true {a b : Bool} : CFSG.KLie.CT.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.orB]
-
-theorem notB_eq_true {a : Bool} : CFSG.KLie.CT.notB a = true ↔ a = false := by
-  cases a <;> simp [CFSG.KLie.CT.notB]
-
-theorem allN_eq_true {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => simp [allN]
-  | succ n ih =>
-    change CFSG.KLie.CT.andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact h2 i hi
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
-
-theorem strictN_loop (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem matK_powWK (M : Nat) : ∀ e : Nat, matK (powWK M e) = matK M ^ e
   | 0 => by
     rw [pow_zero]
     exact matK_oneK
   | e + 1 => by
     change matK (CFSG.KC.Loop.strictN (powWK M e) fun a => mulWK a M) = _
-    rw [strictN_loop, matK_mulWK, matK_powWK M e, pow_succ]
+    rw [CFSG.KC.F2W.strictN_eq, matK_mulWK, matK_powWK M e, pow_succ]
 
 theorem matK_pairK (X Y u : Nat) :
     matK (pairK X Y u) = matK X ^ (u % 3) * matK Y ^ (u / 3) := by
@@ -67,7 +41,7 @@ theorem commL_sound {F : List Nat} {X : Nat} (h : commL F X = true) :
   | nil => simp
   | cons f F ih =>
     change CFSG.KLie.CT.andB (Nat.beq (mulWK f X) (mulWK X f)) (commL F X) = true at h
-    rw [andB_eq_true] at h
+    rw [SortTree.andB_true_iff] at h
     intro g hg
     rcases List.mem_cons.1 hg with rfl | hg
     · rw [← matK_mulWK, ← matK_mulWK, Nat.eq_of_beq_eq_true h.1]
@@ -77,10 +51,10 @@ theorem distK_sound {X Y : Nat} (h : distK X Y = true) :
     ∀ u < 9, ∀ v < 9, matK X ^ (u % 3) * matK Y ^ (u / 3) = matK X ^ (v % 3) * matK Y ^ (v / 3) →
       u = v := by
   intro u hu v hv huv
-  have h1 := allN_eq_true.1 (allN_eq_true.1 h u hu) v hv
-  rcases orB_eq_true.1 h1 with h2 | h2
+  have h1 := FixBoundK.Pair.fbkP_allN.1 (FixBoundK.Pair.fbkP_allN.1 h u hu) v hv
+  rcases Sporadic.Co1.Module.Odd.orB73.1 h1 with h2 | h2
   · exact Nat.eq_of_beq_eq_true h2
-  · rw [notB_eq_true] at h2
+  · rw [U45.notB45] at h2
     have e := matK_eq_mod (A := pairK X Y u) (B := pairK X Y v)
       (by rw [matK_pairK, matK_pairK, huv])
     have hp : pw2 (nat_lit 576) = 2 ^ 576 := by
@@ -95,7 +69,7 @@ theorem planeK_sound {F : List Nat} {X Y : Nat} (h : planeK F X Y = true) :
       (∀ f ∈ F, matK f * matK X = matK X * matK f ∧ matK f * matK Y = matK Y * matK f) ∧
       ∀ u < 9, ∀ v < 9,
         matK X ^ (u % 3) * matK Y ^ (u / 3) = matK X ^ (v % 3) * matK Y ^ (v / 3) → u = v := by
-  simp only [planeK, andB_eq_true] at h
+  simp only [planeK, SortTree.andB_true_iff] at h
   obtain ⟨hXY, hX, hY, hFX, hFY, hd⟩ := h
   refine ⟨?_, ?_, ?_, fun f hf => ⟨commL_sound hFX f hf, commL_sound hFY f hf⟩, distK_sound hd⟩
   · rw [← matK_mulWK, ← matK_mulWK, Nat.eq_of_beq_eq_true hXY]

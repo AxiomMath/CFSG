@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixMData
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveFModule
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveMData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 
 public section
 
@@ -30,7 +32,7 @@ theorem LinearTwoSwapModuleData.map_conj {e : L ≃* LinearFlag.projectiveSL n K
     {c : Fin n} {W X : Subgroup G} (h : LinearTwoSwapModuleData e t c W X) (ht : t * t = 1) :
     LinearTwoSwapModuleData e t c W (X.map (MulAut.conj t).toMonoidHom) := by
   obtain ⟨hW2, hWc, hWt, htW, hLW, hXp, hXW, hWX, hXY, hXYW, hD, hne⟩ := h
-  have htt := map_conj_map_conj_eq_of_mul_self ht X
+  have htt := map_conj_conj_of_sq ht X
   have hconj : ∀ g ∈ normalizer (W : Set G), ∀ w ∈ W, g * w * g⁻¹ ∈ W := fun g hg w hw =>
     (mem_normalizer_iff.1 hg w).1 hw
   refine ⟨hW2, hWc, hWt, htW, hLW, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -95,7 +97,7 @@ theorem exists_gOne_of_swapModuleData_of_levi (hset : SeitzSetting G L) (hn : 4 
       centralizer ({t} : Set G) := fun i x hx =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC x (modelToG_le (e i) _ hx))
   have hW : ∀ i, ∀ v ∈ W i, ∀ w ∈ W i, v * w = w * v := fun i v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one (hW2 i) hv hw
+    comm_of_sq (hW2 i) hv hw
   have hirr : ∀ i, ∀ S : Subgroup G, S ≤ W i ⊓ centralizer ({t} : Set G) →
       modelToG (e i) (blockSL (K := K) ({c i}ᶜ : Finset (Fin n))) ≤ normalizer (S : Set G) →
       S = ⊥ ∨ S = W i ⊓ centralizer ({t} : Set G) := by

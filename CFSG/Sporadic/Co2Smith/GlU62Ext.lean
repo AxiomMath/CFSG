@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlU62Psi
 public import CFSG.Sporadic.Co2Smith.GlU62Gen
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,7 +19,7 @@ variable {G : Type} [Group G] {z : G}
 
 theorem relIndex_G0c_G1c :
     G0c.relIndex G1c = 2 := by
-  have h := card_mul_relIndex_of_le G0c_le_G1c
+  have h := ComponentClassification.AutL2Facts.card_mul_relIndex G0c_le_G1c
   rw [card_G0c, card_G1c] at h
   omega
 

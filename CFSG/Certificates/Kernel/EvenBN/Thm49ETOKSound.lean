@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.EvenBN.Thm49ETO
 public import CFSG.Certificates.Kernel.EvenBN.Thm49EF6Sound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -35,7 +37,7 @@ theorem tg_tsetK {w T i v j : Nat} (hv : v < 2 ^ w) :
     change (decide (k < w) && ((T ^^^ (T &&& (mask w <<< (w * i)))) ||| (v <<< (w * i))).testBit
       (w * j + k)) = _
     rw [Nat.testBit_or, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftLeft,
-      Nat.testBit_shiftLeft, CFSG.KS.PF.mask_eq, Nat.testBit_two_pow_sub_one]
+      Nat.testBit_shiftLeft, Orb.mask_eq', Nat.testBit_two_pow_sub_one]
   by_cases hji : j = i
   · subst hji
     rw [ite_eq_left rfl]
@@ -205,9 +207,6 @@ theorem mapFy_eq : ∀ l : List Nat, mapFy l = l.map fy
     rw [mapFy_eq l]
     rfl
 
-theorem getD_eq_idx {α : Type} {l : List α} {i : Nat} {d : α} (h : i < l.length) :
-    l.getD i d = l[i] := (List.getElem_eq_getD d).symm
-
 theorem tg_fzIdxAux : ∀ (l : List Nat) (i : Nat), l.Nodup → i + l.length < 2 ^ 7 →
     ∀ j < l.length, tg 7 ((List.rec (motive := fun _ => Nat → Nat) (fun _ => nat_lit 0)
       (fun y _ ih i => tsetK 7 (ih (Nat.succ i)) y (Nat.succ i)) l) i) (l.getD j 0) = i + j + 1
@@ -228,7 +227,7 @@ theorem tg_fzIdxAux : ∀ (l : List Nat) (i : Nat), l.Nodup → i + l.length < 2
       have hne : l.getD j 0 ≠ y := by
         intro e
         apply hnd.1
-        rw [← e, getD_eq_idx hj']
+        rw [← e, KC.U6Three.getD_lt hj']
         exact List.getElem_mem hj'
       rw [ite_eq_right hne, tg_fzIdxAux l (Nat.succ i) hnd.2 (by
         simp only [List.length_cons] at hb
@@ -246,7 +245,7 @@ theorem lpt_eq (S SI : Nat → Nat) (z : Int) (x : Nat) :
       S (Nat.sub (Nat.shiftRight (CFSG.KS.Mathieu.icode z) (nat_lit 1)) (nat_lit 1)),
       SI (Nat.sub (Nat.shiftRight (CFSG.KS.Mathieu.icode z) (nat_lit 1)) (nat_lit 1)))) x := by
   unfold lpt
-  rw [strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem ap_pmul {P Q x : Nat} (hx : x < 1755) : ap (pmul P Q) x = ap P (ap Q x) :=
   CFSG.KS.PF.pg_pcomp (by norm_num) hx

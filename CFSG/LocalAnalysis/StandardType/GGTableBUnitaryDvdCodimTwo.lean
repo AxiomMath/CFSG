@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimTwoOuter
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimTwoLift
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -110,7 +111,7 @@ theorem endNode_of_frame
   obtain ⟨U, hU1, hU2, hAU⟩ := admissible_alpha hK hn (by omega) hdq hp hpq ψ hψ hker hs hadm
   have hZ : Subgroup.center (LargeEvenProj (unitarySU 2 n K d)) = ⊥ :=
     center_proj_eq_bot hK (by omega) hdq
-  have hkc' := ker_eq_center_of_surjective hψ' hker' hZ
+  have hkc' := ker_eq_center_of_surjective_of_center_eq_bot hψ' hker' hZ
   set ι := indAut ψ' hψ' hkc' with hι
   have hUR : ∃ Ū : Subgroup (MulAut (LargeEvenProj (unitarySU 2 n K d))), Ū ≠ ⊥ ∧
       IsPGroup 2 Ū ∧ TypeA.inducedSub ψ' A ≤

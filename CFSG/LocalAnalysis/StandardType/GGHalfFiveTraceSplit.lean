@@ -65,26 +65,6 @@ private theorem iSup_eigenspace_eq_top_of_pow_three {V : Type*} [AddCommGroup V]
   rw [h2]
   exact iSup₂_le fun a _ => le_iSup (fun μ => Z.eigenspace μ) a
 
-private theorem perfect_hom_eq_one {G M : Type*} [Group G] [CommMonoid M]
-    (hG : Group.IsPerfect G) (f : G →* M) (g : G) : f g = 1 := by
-  have := hG
-  let f' : G →* Mˣ :=
-    { toFun := fun x => ⟨f x, f x⁻¹, by rw [← map_mul, mul_inv_cancel, map_one],
-        by rw [← map_mul, inv_mul_cancel, map_one]⟩,
-      map_one' := Units.ext (map_one f),
-      map_mul' := fun x y => Units.ext (map_mul f x y) }
-  have : IsMulCommutative ↥f'.range :=
-    ⟨⟨fun a b => Subtype.ext (by
-      rw [Subgroup.coe_mul, Subgroup.coe_mul]
-      exact mul_comm (a : Mˣ) (b : Mˣ))⟩⟩
-  have : Group.IsPerfect ↥f'.range := Group.IsPerfect.range (f := f')
-  have : Subsingleton ↥f'.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  have h1 : (⟨f' g, ⟨g, rfl⟩⟩ : f'.range) = ⟨1, ⟨1, map_one f'⟩⟩ := Subsingleton.elim _ _
-  have h2 : f' g = 1 := congrArg Subtype.val h1
-  change (f' g : M) = 1
-  rw [h2]
-  rfl
-
 private theorem fin3_sum_eq_of_f4 (t : Fin 3 → F4) (k : Fin 3) (hk : k ≠ 0)
     (h0 : t 0 = 1) (hj : ∀ j, j ≠ 0 → j ≠ k → t j = 0) :
     t 0 + t 1 + t 2 = 1 + t k := by
@@ -117,7 +97,7 @@ private theorem exists_natural_three_fixed_line_aux
           (1 : Module.End F4 (Fin 4 → F4))
         rw [map_one R]
         show Matrix.toLin' (1 : Matrix (Fin 4) (Fin 4) F4) = 1
-        rw [Matrix.toLin'_one, Module.End.one_eq_id],
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_one, Module.End.one_eq_id],
       map_mul' := by
         intro s t
         show Matrix.toLin' ((R (s * t) : SpecialLinearGroup (Fin 4) F4) :
@@ -128,7 +108,7 @@ private theorem exists_natural_three_fixed_line_aux
         show Matrix.toLin' ((R s : Matrix (Fin 4) (Fin 4) F4) * (R t : Matrix (Fin 4) (Fin 4) F4)) =
           Matrix.toLin' (R s : Matrix (Fin 4) (Fin 4) F4) *
             Matrix.toLin' (R t : Matrix (Fin 4) (Fin 4) F4)
-        rw [Matrix.toLin'_mul]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
         rfl }
   let Z : Module.End F4 (Fin 4 → F4) := ρ z
   have hρ_inj : Function.Injective ρ := by
@@ -288,7 +268,7 @@ private theorem exists_natural_three_fixed_line_aux
       omega
   have hDetZ : LinearMap.det Z = 1 := by
     change LinearMap.det (Matrix.toLin' (R z : Matrix (Fin 4) (Fin 4) F4)) = 1
-    rw [LinearMap.det_toLin', Matrix.SpecialLinearGroup.det_coe]
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.SpecialLinearGroup.det_coe]
   have hne40 : D 1 ≠ 4 := by
     intro h1
     have hNtop1 : N 1 = ⊤ := by
@@ -386,7 +366,7 @@ private theorem exists_natural_three_fixed_line_aux
         rw [show ρW s * ρW t = ρW s ∘ₗ ρW t from rfl]
         exact LinearMap.det_comp (ρW s) (ρW t) }
   have hperf : Group.IsPerfect (SpecialLinearGroup (Fin 3) F4) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (le_refl 3)
   have hdet : ∀ s, (aMatHom s).det = 1 := by
     intro s
     have h1 : dHom s = 1 := perfect_hom_eq_one hperf dHom s
@@ -544,7 +524,7 @@ private theorem exists_natural_three_fixed_line_aux
     have hsumt : t 0 + t 1 + t 2 = 1 + t k := fin3_sum_eq_of_f4 t k hk0 ht0 htj
     have hRtr : Matrix.trace (R s : Matrix (Fin 4) (Fin 4) F4) =
         (LinearMap.trace F4 (Fin 4 → F4)) (ρ s) := by
-      rw [← Matrix.trace_toLin'_eq (R s : Matrix (Fin 4) (Fin 4) F4)]
+      rw [← Matrix.trace_mulVecLin_eq (R s : Matrix (Fin 4) (Fin 4) F4)]
       rfl
     calc Matrix.trace (R s : Matrix (Fin 4) (Fin 4) F4)
         = (LinearMap.trace F4 (Fin 4 → F4)) (ρ s) := hRtr

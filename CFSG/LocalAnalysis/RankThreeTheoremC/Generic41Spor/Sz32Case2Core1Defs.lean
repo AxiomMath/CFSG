@@ -30,3 +30,17 @@ structure Szh1Cyc {Y : Type} [Group Y] (Pb : Subgroup Y) (a c y : Y) (L₁ L₂ 
   y_not : y ∉ L₁ ⊔ L₂
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {L₁ : Subgroup Y} {L₂ : Subgroup Y} {t : Y}
+
+public theorem szh1c_syl_commute (h : Szh1Two Pb L₁ L₂ t) : ∀ x ∈ L₁, ∀ z ∈ L₂, x * z = z * x := by
+  have hc := CFSG.ComponentClassification.LocalComponents.commute_of_ne L₁ L₂ h.comp₁ h.comp₂ h.ne
+  have hle : L₁ ≤ Subgroup.centralizer (L₂ : Set Y) :=
+    Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc
+  intro x hx z hz
+  exact (Subgroup.mem_centralizer_iff.mp (hle hx) z hz).symm
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

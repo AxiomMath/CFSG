@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22Orb
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 public section
 

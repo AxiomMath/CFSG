@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCount
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -107,17 +108,13 @@ theorem wit3_top_of_subgroupOf {Γ : Type*} [Group Γ] {A N : Subgroup Γ} (hNA 
   have := congrArg Subtype.val hk
   simpa using this
 
-theorem card_subgroupOf_eq_of_le {Γ : Type*} [Group Γ] {X Y : Subgroup Γ} (h : X ≤ Y) :
-    Nat.card (X.subgroupOf Y) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem wit3_all_of_sylow_sub {Γ : Type} [Group Γ] (G N P : Subgroup Γ) [Finite G]
     (hNle : N ≤ G) (hNG : ∀ g ∈ G, ∀ y ∈ N, g * y * g⁻¹ ∈ N) (hPG : P ≤ G) (n : ℕ)
     (hP : Nat.card P = 3 ^ n) (hG : ¬ 3 ^ (n + 1) ∣ Nat.card G)
     (h : ∀ σ ∈ P, σ ≠ 1 → σ ^ 3 = 1 → Wit3 N σ) :
     ∀ a ∈ G, a ≠ 1 → a ^ 3 = 1 → Wit3 N a := by
   have hP' : Nat.card (P.subgroupOf G) = 3 ^ n := by
-    rw [card_subgroupOf_eq_of_le hPG, hP]
+    rw [natCard_subgroupOf hPG, hP]
   have key := wit3_all_of_sylow (N.subgroupOf G)
     (fun g y hy => by
       rw [Subgroup.mem_subgroupOf] at hy ⊢

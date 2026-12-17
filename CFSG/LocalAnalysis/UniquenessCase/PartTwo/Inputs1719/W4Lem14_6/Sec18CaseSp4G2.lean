@@ -111,7 +111,7 @@ private theorem bParam_le_two_mul {W : Type} [CommGroup W] [Finite W] {n : ℕ}
     have hbot : fixV (L ⊔ T) = ⊥ := le_bot_iff.mp hlt
     rw [hbot]
     by_cases hT : T = ⊥
-    · rw [hT, B1.fixV_bot]
+    · rw [hT, S146zU.UF0.fixV_bot]
       exact top_ne_bot
     · exact CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.fixV_ne_bot_of_isPGroup' hW
         hTY.isPGroup
@@ -128,7 +128,7 @@ private theorem exists_irrSet_decomposition {W : Type} [CommGroup W] [Finite W]
     ∃ s : Set (Subgroup W), I ∈ s ∧ s ⊆ irrSet L ∧ sSupIndep s ∧ sSup s = ⊤ ∧
       rk ↥(commV L) = s.ncard * rk ↥I := by
   have hfixH : fixV (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = ⊥ := by
-    rw [CFSG.LocalAnalysis.WeakClosure81.iSup_conjSet_eq_biSup_conj, ← hX]
+    rw [Thm14_5.iSup_conjSet_eq, ← hX]
     exact hfix
   have htop : commV L = ⊤ := commV_eq_top_of_basic hW hO2 hB hL hX
   have hsum : IsDirSumOver (CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y) commV :=
@@ -180,7 +180,7 @@ theorem concl146_of_caseI_Sp4
   obtain ⟨s, hIs, hsIrr, hsind, hssup, hrkW⟩ :=
     exists_irrSet_decomposition hW hO2 hB hL hX hfix hsum0 hI
   have hfixH : fixV (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = ⊥ := by
-    rw [CFSG.LocalAnalysis.WeakClosure81.iSup_conjSet_eq_biSup_conj, ← hX]
+    rw [Thm14_5.iSup_conjSet_eq, ← hX]
     exact hfix
   have hIne : I ≠ ⊥ := CFSG.LocalAnalysis.WeakClosure81.ne_bot_of_mem_irrSet hI
   have hrkIpos : 0 < rk ↥I := by
@@ -300,7 +300,7 @@ theorem concl146_of_caseI_Sp4
         rw [CFSG.Quasithin.iSupIndep_fin_two_iff]
         simpa [Jfun] using (disjoint_iff.mpr hdisj)
       have htopsup : ⨆ i, Jfun i = ⊤ := by
-        rw [CFSG.Quasithin.iSup_fin_two_eq]
+        rw [iSup_fin_two]
         simpa [Jfun] using hsupIJ
       have hsum := sumOfNatVia_of_secIsoOn hπI Jfun hisoJ hind htopsup
       refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Or.inl

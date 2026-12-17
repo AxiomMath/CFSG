@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.C48SporSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -60,10 +63,10 @@ theorem M0_inf_centralizer_le (h31 : C31Basic H R M L V K) :
     constructor
     · rintro ⟨hc1, hc2⟩
       exact ⟨(Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hm) c).mp hc1,
-        conj_mem_centralizer hmK hc2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hmK hc2⟩
     · rintro ⟨hc1, hc2⟩
       have h1 := (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hm) c).mpr hc1
-      have h2 := conj_mem_centralizer (Subgroup.inv_mem _ hmK) hc2
+      have h2 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hmK) hc2
       refine ⟨h1, ?_⟩
       have e : m⁻¹ * (m * c * m⁻¹) * m⁻¹⁻¹ = c := by group
       rwa [e] at h2
@@ -128,39 +131,6 @@ theorem img_isSylowTwoOf (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K) :
   exact isSylowTwoOf_img (hC0.trans (M_le_sporX h h31)) h.sylow
 
 omit [Finite G] in
-theorem le_center_or_eq_top_of_normal {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimp⟩ := hQ
-  set π := QuotientGroup.mk' (Subgroup.center Q) with hπ
-  have hNm : (N.map π).Normal := hN.map π (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    intro n hn
-    have h1 : π n ∈ N.map π := Subgroup.mem_map_of_mem π hn
-    rw [h, Subgroup.mem_bot] at h1
-    exact (QuotientGroup.eq_one_iff n).mp h1
-  · right
-    have hdec : ∀ g : Q, ∃ n ∈ N, ∃ z ∈ Subgroup.center Q, g = n * z := by
-      intro g
-      have hg : π g ∈ N.map π := by rw [h]; exact Subgroup.mem_top _
-      obtain ⟨n, hn, hng⟩ := Subgroup.mem_map.mp hg
-      refine ⟨n, hn, n⁻¹ * g, ?_, by group⟩
-      have : π (n⁻¹ * g) = 1 := by rw [map_mul, map_inv, hng, inv_mul_cancel]
-      exact (QuotientGroup.eq_one_iff _).mp this
-    rw [eq_top_iff, ← hperf, _root_.commutator_def, Subgroup.commutator_le]
-    intro g _ g' _
-    obtain ⟨n, hn, z, hz, rfl⟩ := hdec g
-    obtain ⟨n', hn', z', hz', rfl⟩ := hdec g'
-    set ρ := QuotientGroup.mk' N with hρ
-    have h1 : ρ ⁅n * z, n' * z'⁆ = 1 := by
-      rw [map_commutatorElement, map_mul, map_mul,
-        show ρ n = 1 from (QuotientGroup.eq_one_iff n).mpr hn,
-        show ρ n' = 1 from (QuotientGroup.eq_one_iff n').mpr hn', one_mul, one_mul,
-        commutatorElement_eq_one_iff_mul_comm, ← map_mul, ← map_mul,
-        (Subgroup.mem_center_iff.mp hz z').symm]
-    exact (QuotientGroup.eq_one_iff _).mp h1
-
-omit [Finite G] in
 theorem commutator_sup_centerOf_left {W Y : Subgroup G} (hW : W ≤ K) (hY : Y ≤ K) :
     ⁅W ⊔ centerOf K, Y⁆ = ⁅W, Y⁆ := by
   apply le_antisymm
@@ -182,7 +152,7 @@ theorem commutator_sup_centerOf_left {W Y : Subgroup G} (hW : W ≤ K) (hY : Y �
             _ = z⁻¹ * (z * (z * w * z⁻¹) * z⁻¹) * z := by rw [h1]
             _ = z * w * z⁻¹ := by group
         rwa [hw']
-    obtain ⟨w, hw, z, hz, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZW).1 hg
+    obtain ⟨w, hw, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZW).1 hg
     have hzy : z * y = y * z := (Subgroup.mem_centralizer_iff.mp hz.2 y (hY hy)).symm
     have hzw : z * w = w * z := (Subgroup.mem_centralizer_iff.mp hz.2 w (hW hw)).symm
     have : ⁅w * z, y⁆ = ⁅w, y⁆ := by
@@ -200,22 +170,6 @@ theorem commutator_sup_centerOf {Y : Subgroup G} (hY : Y ≤ K) :
   have hYZ : Y ⊔ centerOf K ≤ K := sup_le hY inf_le_left
   rw [commutator_sup_centerOf_left hY hYZ, Subgroup.commutator_comm,
     commutator_sup_centerOf_left hY hY]
-
-omit [Finite G] in
-theorem isSylowTwoOf_map_conj {S T : Subgroup G} (h : IsSylowTwoOf S T) (g : G) :
-    IsSylowTwoOf (S.map (MulAut.conj g).toMonoidHom) (T.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨hST, hS, hidx⟩ := h
-  refine ⟨Subgroup.map_mono hST, hS.map _, ?_⟩
-  have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) S T
-    (MulEquiv.injective (MulAut.conj g))
-  unfold Subgroup.relIndex at this
-  rwa [this]
-
-theorem mem_normalizer_of_map_le {S : Subgroup G} {x : G}
-    (h : S.map (MulAut.conj x).toMonoidHom ≤ S) : x ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge h (le_of_eq ?_)
-  exact (Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj x))).symm
 
 omit [Finite G] in
 theorem map_conj_le_sup_centerOf {Y : Subgroup G} (hYK : Y ≤ K) (hYX : Y ≤ sporX H K)
@@ -336,13 +290,13 @@ theorem normalizer_img_R_le (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K) 
         (Subgroup.mem_sup_right ⟨hc, c₀.2⟩)
     · rintro _ ⟨c, ⟨hcK, hcX⟩, rfl⟩
       refine Subgroup.mem_sup_right ⟨?_, ?_⟩
-      · simpa [hf] using conj_mem_centralizer x.2.2 hcK
+      · simpa [hf] using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer x.2.2 hcK
       · simpa [hf] using (sporX H K).mul_mem ((sporX H K).mul_mem x.2 hcX)
           ((sporX H K).inv_mem x.2)
   have hxT := mem_normalizer_of_map_le hTmap
   have hTeq : T.map f = T := Subgroup.mem_normalizer_iff_map_conj_eq.mp hxT
   have hRT' : IsSylowTwoOf (R.map f) T := by
-    have := isSylowTwoOf_map_conj hRT (x : G)
+    have := H13.A5.isSylowTwoOf_map_conj hRT (x : G)
     rwa [← hf, hTeq] at this
   obtain ⟨t, htT, hteq⟩ := IsSylowTwoOf.exists_conj hRT hRT'
   have hNR : t⁻¹ * (x : G) ∈ H ⊓ Subgroup.normalizer (R : Set G) := by
@@ -387,7 +341,7 @@ theorem not_img_K_le (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure L M (hKM g.2)) n).mp hn
-  rcases le_center_or_eq_top_of_normal hK.2.2 hM0n with hc | ht
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hK.2.2 hM0n with hc | ht
   · refine hVbot fun v hv m hm => ?_
     have := Subgroup.mem_center_iff.mp (hc (show (⟨m, hM0K hm⟩ : ↥K) ∈
       (conjClosure L M).subgroupOf K from hm)) ⟨v, V_le_K h h31 hv⟩
@@ -399,7 +353,7 @@ theorem not_img_K_le (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
       refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       simpa using (Subgroup.mem_normalizer_iff.mp (M0_le_normalizer_V h (hKM0 g.2)) n).mp hn
-    rcases le_center_or_eq_top_of_normal hK.2.2 hVn with hc | ht'
+    rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hK.2.2 hVn with hc | ht'
     · refine hVbot fun v hv m hm => ?_
       have := Subgroup.mem_center_iff.mp (hc (show (⟨v, V_le_K h h31 hv⟩ : ↥K) ∈
         V.subgroupOf K from hv)) ⟨m, hM0K hm⟩

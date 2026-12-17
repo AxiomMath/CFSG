@@ -35,9 +35,6 @@ theorem mem_fixedPoints_zpowers_iff {G α : Type*} [Group G] [MulAction G α] (a
       (Subgroup.zpowers_le (H := MulAction.stabilizer G x)).2 h
     exact hle g.2
 
-theorem mem_fixV_zpowers {a : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem card_fixV_modEq [Finite V] {a : MulAut V} {p : ℕ} [Fact p.Prime] (ha : orderOf a = p) :
     Nat.card V ≡ Nat.card ↥(fixV (Subgroup.zpowers a)) [MOD p] := by
   have hP : IsPGroup p ↥(Subgroup.zpowers a) :=
@@ -48,7 +45,7 @@ theorem card_fixV_modEq [Finite V] {a : MulAut V} {p : ℕ} [Fact p.Prime] (ha :
     apply Nat.card_congr
     apply Equiv.subtypeEquivRight
     intro x
-    rw [mem_fixedPoints_zpowers_iff, mem_fixV_zpowers]
+    rw [mem_fixedPoints_zpowers_iff, mem_fixV_zpowers_iff_apply]
     rfl
   rwa [e] at h
 
@@ -68,11 +65,11 @@ theorem card_orbitIn_modEq [Finite V] {H : Subgroup (MulAut V)} {a : ↥H} {p : 
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     · have hx := (mem_fixedPoints_zpowers_iff a x.1).1 x.2
-      rw [SetLike.mem_coe, mem_fixV_zpowers]
+      rw [SetLike.mem_coe, mem_fixV_zpowers_iff_apply]
       exact congrArg Subtype.val hx
     · rw [mem_fixedPoints_zpowers_iff]
       apply Subtype.ext
-      exact mem_fixV_zpowers.1 w.2.2
+      exact mem_fixV_zpowers_iff_apply.1 w.2.2
   rw [orbitIn_eq_orbit H v] at e ⊢
   rwa [e] at h
 
@@ -84,7 +81,7 @@ theorem card_fixV_ne [Finite V] {H : Subgroup (MulAut V)} {a : ↥H} (ha : a ≠
   apply Subtype.ext
   ext v
   have hv : v ∈ fixV (Subgroup.zpowers (a : MulAut V)) := htop ▸ Subgroup.mem_top v
-  exact mem_fixV_zpowers.1 hv
+  exact mem_fixV_zpowers_iff_apply.1 hv
 
 theorem ncard_ne_one [Finite V] : ({x | x ≠ 1} : Set V).ncard + 1 = Nat.card V := by
   have e : ({x | x ≠ 1} : Set V) = Set.univ \ {1} := by

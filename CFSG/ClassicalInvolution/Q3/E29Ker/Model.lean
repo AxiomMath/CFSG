@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate272901
 public import CFSG.ClassicalInvolution.Q3.AE.E64
+import Certificates.Kernel.WrTwin.E29Props
 
 public section
 
@@ -10,24 +11,8 @@ namespace CFSG.ClassicalInvolution.Q3.E29Ker
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 open CFSG.ClassicalInvolution.Q3.E29Data
 
-theorem mkQ8_eq_iff {x y : Wr 8} : mkQ 8 x = mkQ 8 y ↔ x = y ∨ x = y * allOnes 8 := by
-  have hπ : (allOnes 8)⁻¹ = allOnes 8 := inv_eq_of_mul_eq_one_right (allOnes_mul_self 8)
-  rw [mkQ_eq_iff]
-  constructor
-  · rintro (h | h)
-    · exact Or.inl (inv_mul_eq_one.mp h)
-    · right
-      calc x = y * (x⁻¹ * y)⁻¹ := by group
-        _ = y * allOnes 8 := by rw [h, hπ]
-  · rintro (h | h)
-    · left
-      rw [h]
-      group
-    · right
-      rw [h, mul_inv_rev, hπ, mul_assoc, inv_mul_cancel, mul_one]
-
 theorem eqPi_iff {x y : Wr 8} : eqPi x y = true ↔ mkQ 8 x = mkQ 8 y := by
-  rw [mkQ8_eq_iff]
+  rw [KD.WrTwin.mkQ8_eq_iff']
   simp only [eqPi, Bool.or_eq_true, decide_eq_true_eq]
 
 theorem nC_zero : nC 0 = 1 := by

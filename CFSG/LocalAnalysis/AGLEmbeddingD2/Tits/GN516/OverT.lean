@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenNatCase
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenCases
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.BlockLiftQ
 public import CFSG.Quasithin.Background.C118WeakPair
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem parabolic_or_hardCase (hE : E23NonsolvGen) (hK : KFactChevMinParabolic)
   have hmap' : gnImg T H₁ = conjClosure (pElementSubgroup 2 (conjClosure P
       (gnImg T T ⊓ Subgroup.normalizer (L : Set (X ⧸ gnC T))))) (gnImg T T) ⊔ gnImg T T := hmap
   have hconcl := escape_over_of_concl1Gen (C₁ := C₁) (C₂ := C₂) hK hX hL hch hPb le_rfl
-    inf_le_left ((B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans hTH₁) hmap' hmin.isSylow hF
+    inf_le_left ((Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans hTH₁) hmap' hmin.isSylow hF
   refine cases_weak hE hP.toWeakSelf hmin hF (fun h => Or.inl (hconcl h))
     (fun hVel hred hJ hnat => ?_)
     fun hVel _ hJ hsym => Or.inr ⟨H₁, M₁, hTH₁, hmap', hmin, hF, hJ, hVel, Or.inr hsym⟩

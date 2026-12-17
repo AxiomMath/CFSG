@@ -6,6 +6,9 @@ public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81SevenFourTwoBase
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -29,7 +32,7 @@ theorem layer_eq_of_component (hp : p.Prime) (hp2 : p ≠ 2)
     (hL : IsComponentOf L ⊤) (hnc : ¬ IsCyclic ((P : Subgroup X) ⊓ L : Subgroup X)) :
     CFSG.layer X = L ∧ Open.pRank p ((P : Subgroup X) ⊓ L) = 2 := by
   have h2 : 2 ≤ Open.pRank p ((P : Subgroup X) ⊓ L) :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp hp2 (P.isPGroup.to_le inf_le_left) hnc
+    RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hp2 (P.isPGroup.to_le inf_le_left) hnc
   have hle2 := pRank_inf_layer_le_two hp P hH
   have hLE := le_layer_of_isComponentOf hL
   have hall : ∀ K : Subgroup X, IsComponentOf K ⊤ → K = L := by
@@ -52,15 +55,6 @@ theorem layer_eq_of_component (hp : p.Prime) (hp2 : p ≠ 2)
     rw [CFSG.layer.eq_sSup]
     exact sSup_le fun K hK => (hall K ((CFSG.isComponent_iff_open K).mp hK)).le
   exact ⟨hlayer, le_antisymm (hlayer ▸ hle2) h2⟩
-
-private theorem mem_zpowers_of_isCyclic {C : Subgroup X} [IsCyclic C] {x y : X} (hx : x ∈ C)
-    (hy : y ∈ C) (hxy : orderOf x = orderOf y) : x ∈ Subgroup.zpowers y := by
-  have heq : Subgroup.zpowers (⟨x, hx⟩ : C) = Subgroup.zpowers ⟨y, hy⟩ := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers,
-      Subgroup.orderOf_mk, Subgroup.orderOf_mk, hxy]
-  have hmem : (⟨x, hx⟩ : C) ∈ Subgroup.zpowers ⟨y, hy⟩ := heq ▸ Subgroup.mem_zpowers _
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem normalizer_inf_layer_le_of_forall_isCyclic (hp : p.Prime) (hp2 : p ≠ 2)
     (hcore : primeComplementCore (G := X) p = ⊥) (P : Sylow p X)
@@ -85,8 +79,8 @@ theorem normalizer_inf_layer_le_of_forall_isCyclic (hp : p.Prime) (hp2 : p ≠ 2
   set A : Subgroup X := Subgroup.zpowers t₁ ⊔ Subgroup.zpowers t₂ with hAdef
   have hAQ : A ≤ Q := sup_le (Subgroup.zpowers_le.mpr ht₁Q) (Subgroup.zpowers_le.mpr ht₂Q)
   have hA : IsElemAbelian p A :=
-    elementary_abelian_sup_of_commuting p (isElemAbelian_zpowers (ht₁ ▸ pow_orderOf_eq_one t₁))
-      (isElemAbelian_zpowers (ht₂ ▸ pow_orderOf_eq_one t₂))
+    elementary_abelian_sup_of_commuting p (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (ht₁ ▸ pow_orderOf_eq_one t₁))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (ht₂ ▸ pow_orderOf_eq_one t₂))
       (hz₁.trans (h₁₂.trans (Subgroup.centralizer_le hz₂)))
   have hAc : Nat.card A = p ^ 2 := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (elementary_isPGroup p A hA)
@@ -126,12 +120,12 @@ theorem normalizer_inf_layer_le_of_forall_isCyclic (hp : p.Prime) (hp2 : p ≠ 2
       · rw [h] at hgt
         have := hcyc L₁ h₁
         exact Subgroup.mem_sup_left
-          (mem_zpowers_of_isCyclic hgt ⟨ht₁P, ht₁L⟩ (hord.trans ht₁.symm))
+          (u3_mem_zpowers_of_orderOf_eq hgt ⟨ht₁P, ht₁L⟩ (hord.trans ht₁.symm))
       · rw [h] at hgt
         have := hcyc L₂ h₂
         exact Subgroup.mem_sup_right
-          (mem_zpowers_of_isCyclic hgt ⟨ht₂P, ht₂L⟩ (hord.trans ht₂.symm))
-    apply mem_normalizer_of_conj_map_le
+          (u3_mem_zpowers_of_orderOf_eq hgt ⟨ht₂P, ht₂L⟩ (hord.trans ht₂.symm))
+    apply mem_normalizer_of_map_conj_le
     rw [hAdef, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     exact sup_le (Subgroup.zpowers_le.mpr (hconj h₁ ht₁L ht₁Q ht₁))
       (Subgroup.zpowers_le.mpr (hconj h₂ ht₂L ht₂Q ht₂))

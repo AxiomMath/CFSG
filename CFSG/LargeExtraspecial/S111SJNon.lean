@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S111SJRee
 public import CFSG.Goldschmidt.Steps.GoldType
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,7 +24,7 @@ theorem card_le_eight_of_nonBender
   ·
     have hKcard : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f (by omega)
     have hfodd : Odd f :=
-      ComponentClassification.AschbacherToolkit.Goldschmidt.odd_of_pow_mod_eight hpodd hmod
+      CFSG.odd_of_pow_mod_eight hpodd hmod
     have hp2 : p ≠ 2 := by
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hpodd) even_two

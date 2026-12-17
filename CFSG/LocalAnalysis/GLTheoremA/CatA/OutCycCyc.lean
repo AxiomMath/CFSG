@@ -1,6 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.GLTheoremA.CatA.FP
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInnDiag
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.OutCycGroup
@@ -61,7 +60,7 @@ theorem outCyc_cyc_case
   have hAN : A ≤ Subgroup.normalizer (L : Set G) := hAB.trans hBN
   have hexp : ∀ a ∈ A, a ^ p = 1 := fun a ha => hBel.2 a (hAB ha)
   have hp0 : 0 < p := hp.pos
-  have hMs := FP.canon_marking_and_labelAll_simple' (P' := P'Cyc p)
+  have hMs := I2015.largeEvenMarking_and_all (P' := P'Cyc p)
     (fun lab hlab => hall_P'Cyc hp hp2 lab hlab) M₀
   obtain ⟨hX, lab₁, hlab₁, hraw₁⟩ := hMs
   obtain ⟨R₁, _, I₁, F₁, hQ⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw₁

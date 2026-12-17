@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38F
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.ComponentClassification.AS81
 
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Open
 open CFSG.LargeExtraspecial.S2 (perp mem_perp)
-open CFSG.LargeExtraspecial.OrthoF2 (isRefl_polarBilin zmod2_eq_zero_or_eq_one)
 
 namespace Sec38Hyp
 
@@ -117,7 +117,7 @@ theorem centerIn_U (hZQ : Zs ≤ Q) (hz₂ : z₂ ∈ Zs) (hz₂z : z₂ ∉ zpo
     have h2 : H.xsub.cl u ∈ LinearMap.BilinForm.orthogonal (polarBilin H.xsub.q)
         (LinearMap.BilinForm.orthogonal (polarBilin H.xsub.q) ((ZMod 2) ∙ H.xsub.cl z₂)) := h1
     rwa [LinearMap.BilinForm.orthogonal_orthogonal H.xsub.q_nondegenerate
-      (isRefl_polarBilin H.xsub.q)] at h2
+      (omegaA2_isRefl H.xsub.q)] at h2
   · intro s hs
     refine ⟨hZU hs, mem_centralizer_iff.mpr fun u hu => ?_⟩
     exact (mem_centralizer_iff.mp (mem_inf.mp hu).2 s hs).symm
@@ -158,7 +158,7 @@ theorem exists_mem_centralizer_of_apply (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q)
     rw [H.Zs_eq_clPre hZQ hz₂ hz₂z] at hs'
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hs'.2
     have hfs : f' * s * f'⁻¹ = s := by
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul, eq_comm, H.xsub.cl_eq_zero_iff hs'.1] at hc
         rcases H.xsub.mem_zpowers_z_iff.mp hc with h | h
         · rw [h]; group

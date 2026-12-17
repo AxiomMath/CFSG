@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Unitary.BinaryModel.Weight
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.DoubledWord
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -172,38 +173,6 @@ theorem isFullNode_rotEps_iff (hf : 0 < f) (ε : Fin f → Finset (Fin n))
     exact ⟨fun t => (hsucc t).mp (hs t), h0.mp h0r⟩
   · rintro ⟨hs, hlast⟩
     exact ⟨h0.mpr hlast, fun t => (hsucc t).mpr (hs t)⟩
-
-private theorem sum_digit_eq {f n : ℕ} (ε : Fin f → Finset (Fin n)) (p : Fin n → Prop)
-    [DecidablePred p] :
-    (∑ j : Fin n, if p j then bDigit ε j else 0)
-      = ∑ r : Fin f, 2 ^ (r : ℕ) * ((ε r).filter p).card := by
-  have h1 : (∑ j : Fin n, if p j then bDigit ε j else 0)
-      = ∑ j : Fin n, ∑ r : Fin f, (if p j ∧ j ∈ ε r then 2 ^ (r : ℕ) else 0) := by
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases hp : p j
-    · simp only [hp, ite_true, bDigit]
-      refine Finset.sum_congr rfl fun r _ => ?_
-      by_cases hj : j ∈ ε r <;> simp [hj]
-    · simp [hp]
-  rw [h1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  have h2 : (∑ j : Fin n, if p j ∧ j ∈ ε r then 2 ^ (r : ℕ) else 0)
-      = ∑ j : Fin n, 2 ^ (r : ℕ) * (if p j ∧ j ∈ ε r then 1 else 0) := by
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases h : p j ∧ j ∈ ε r <;> simp [h]
-  rw [h2]
-  have h3 : (∑ j : Fin n, 2 ^ (r : ℕ) * (if p j ∧ j ∈ ε r then 1 else 0))
-      = 2 ^ (r : ℕ) * ∑ j : Fin n, (if j ∈ ε r then (if p j then 1 else 0) else 0) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases hj : j ∈ ε r <;> by_cases hp : p j <;> simp [hj, hp]
-  rw [h3, Finset.sum_ite_mem, Finset.sum_boole]
-  simp
-
-private theorem bExp_eq_sum_bDigit {f n : ℕ} (ε : Fin f → Finset (Fin n)) (a : Fin n) :
-    bExp ε a = ∑ j : Fin n, if a < j then bDigit ε j else 0 := by
-  rw [bExp]
-  exact (sum_digit_eq ε (fun j => a < j)).symm
 
 private def expZero {f n : ℕ} (ε : Fin f → Finset (Fin n)) : ℕ :=
   ∑ r : Fin f, 2 ^ (r : ℕ) * ((ε r).filter fun j => j.val ≠ 0).card
@@ -1328,3 +1297,17 @@ theorem two_mul_le_of_chiEps_pow (hF : Nat.card F = (2 ^ f) ^ 2) (hn : 0 < n) (�
 end CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
+
+public theorem c2suar_labelStar_ne_of_natural {n : ℕ} (hn : 3 ≤ n) (j : Fin n)
+    (hj : (j : ℕ) = 1 ∨ (j : ℕ) + 1 = n) : labelStar j ≠ j := by
+  have hj0 : (j : ℕ) ≠ 0 := by omega
+  intro h
+  have h1 := congrArg Fin.val h
+  rw [labelStar_eq_of_ne_zero hj0] at h1
+  simp only at h1
+  omega
+
+end CFSG.LocalAnalysis.WeakClosure81

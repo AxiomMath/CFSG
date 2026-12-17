@@ -122,7 +122,7 @@ theorem finrank_le_two_of_isotropic (R : Submodule KF (Fin 4 → KF))
       simpa using h4
     simpa using h3
   have hrank : Matrix.rank Mᵀ = d := by
-    rw [Matrix.rank, LinearMap.finrank_range_of_inj hΨ, Module.finrank_fin_fun]
+    rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hΨ, Module.finrank_fin_fun]
   have hM : Matrix.rank M = d := by
     rw [← Matrix.rank_transpose]
     exact hrank
@@ -135,7 +135,8 @@ theorem finrank_le_two_of_isotropic (R : Submodule KF (Fin 4 → KF))
     simpa [Matrix.mulVec, dotProduct, M, dotB, v, mul_comm] using this
   have h1 := Submodule.finrank_mono hR_ker
   have h2 := LinearMap.finrank_range_add_finrank_ker Φ
-  have h3 : Module.finrank KF (LinearMap.range Φ) = d := hM
+  have h3 : Module.finrank KF (LinearMap.range Φ) = d := by
+    exact (Matrix.finrank_range_mulVecLin M).trans hM
   rw [Module.finrank_fin_fun, h3] at h2
   omega
 

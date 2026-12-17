@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapEnd
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2PlusNbrBridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2PlusNbrStd
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_swapParam_anisoTorus (hset : SeitzSetting G L) {n f : ℕ} {K : T
       (modelToG e (anisoTorus (K := K) (by omega) b c) : Set G))) ⟨t, htX⟩) ^ 2 = 1 := by
     rw [← map_pow, sq, LinearPilot.mk_mul_mk_eq_one ht htX, map_one]
   have hS := swapCase_of_neighbourOvergroupOmega hs
-    (commutator_eq_self_of_isQuasisimple_open hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
     (hN htX) hrow
   exact exists_swapParam_of_swapCase htC ht hLt htX hD hDq hXo (hDC.trans inf_le_left)
     (UnitaryPilot.modelToG_le e _) hZD hOutD
@@ -98,7 +99,7 @@ theorem exists_swapParam_plusAnisoTorus (hset : SeitzSetting G L) {m f : ℕ} {K
       (modelToG e' (plusAnisoTorus m hirr) : Set G))) ⟨t, htX⟩) ^ 2 = 1 := by
     rw [← map_pow, sq, LinearPilot.mk_mul_mk_eq_one ht htX, map_one]
   have hS := swapCase_of_neighbourOvergroupOmega hs
-    (commutator_eq_self_of_isQuasisimple_open hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
     (hN htX) hrow
   exact exists_swapParam_of_swapCase htC ht hLt htX hD hDq hXo (hDC.trans inf_le_left)
     (UnitaryPilot.modelToG_le e' _) hZD hOutD

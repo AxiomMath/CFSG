@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Section12Stmts
 public import CFSG.GH74.Uniqueness.Section12Aux
 public import CFSG.GH74.Uniqueness.Bender.SuzukiOdd
 public import CFSG.GH74.Uniqueness.Section7Cor713Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,10 +22,10 @@ theorem mul_comm_of_mem_cenHull {u x : X} (hx : x ∈ cenHull Z u) : u * x = x *
 omit [Finite X] in
 theorem conjugate_fixed_iff {β : Subgroup X} {l u : X} (h : u * l = l * u) :
     conjugate (conjugate β l) u = conjugate β l ↔ conjugate β u = β := by
-  rw [conjugate_conjugate, ← h, ← conjugate_conjugate]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← h, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   constructor
   · intro h'
-    exact conjugate_injective l h'
+    exact OddStandard.SmallF3.Omega.s888_conjugate_injective l h'
   · intro h'
     rw [h']
 
@@ -34,17 +35,8 @@ theorem ZDSetup.semiregular_two (S : ZDSetup X Z M) {u x : X} (hux : u * x = x *
   obtain ⟨γ, -, huniq⟩ := S.prodDisc.existsUnique_fixed_point S.invariant hxZ
   have h1 := huniq β ⟨hβ, hx⟩
   have h2 := huniq (conjugate β u) ⟨conjugate_mem_omega hβ u, by
-    rw [conjugate_conjugate, hux, ← conjugate_conjugate, hx]⟩
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hux, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hx]⟩
   exact hβu (h2.trans h1.symm)
-
-omit [Finite X] in
-theorem eq_one_of_mul_self_of_odd_orderOf {x : X} (hx : x * x = 1) (hodd : Odd (orderOf x)) :
-    x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [pow_two])
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 section Odd
 
@@ -90,7 +82,7 @@ theorem factorization_card_L
     Nat.factorization_mul hne2 hpos.ne']
   have h1 := Nat.factorization_eq_zero_of_not_dvd hnd1
   have h2 := Nat.factorization_eq_zero_of_not_dvd hnd2
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [h1, h2]
   simp
 
@@ -245,9 +237,9 @@ theorem ZDSetup.semiregular_prime
     have hβ' : conjugate β l⁻¹ ∈ omega M := conjugate_mem_omega hβ _
     have hfix : conjugate (conjugate β l⁻¹) (l * x * l⁻¹) = conjugate β l⁻¹ := by
       calc conjugate (conjugate β l⁻¹) (l * x * l⁻¹) = conjugate β (l⁻¹ * (l * x * l⁻¹)) :=
-            conjugate_conjugate _ _ _
+            Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _
         _ = conjugate β (x * l⁻¹) := by group
-        _ = conjugate (conjugate β x) l⁻¹ := (conjugate_conjugate _ _ _).symm
+        _ = conjugate (conjugate β x) l⁻¹ := (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
         _ = conjugate β l⁻¹ := by rw [hx]
     have hmem : conjugate β l⁻¹ ∈ omegaFix M {l * x * l⁻¹} :=
       ⟨hβ', fun g hg => by rw [Set.mem_singleton_iff.mp hg]; exact hfix⟩

@@ -5,6 +5,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6Aut
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.Adapters.LinearSmallCatalog
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -297,12 +300,6 @@ theorem not_autConf_alt5 {ν : MulAut (alternatingGroup (Fin 5))}
 
 end Alt
 
-theorem mul_conj_mul_inv' {M : Type*} [Group M] (φ : MulAut M) (x : M) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) :=
-  MulEquiv.ext fun y => by
-    change φ (x * φ.symm y * x⁻¹) = φ x * y * (φ x)⁻¹
-    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem index_gt_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup G] {F : Subgroup G}
     (hF : F ≠ ⊤) {n : ℕ} (hn : F.index ≤ n) : Nat.card G ≤ n.factorial := by
   have hcore : F.normalCore = ⊥ := by
@@ -328,7 +325,7 @@ theorem not_autConf_alt6 {ν : MulAut (alternatingGroup (Fin 6))}
   have hEF : Pb.comap (MulAut.conj : alternatingGroup (Fin 6) →* _) ≤ F := fun x hx => by
     have hc := h.comm _ (h.le hx)
     have h1 : MulAut.conj (ν x) = MulAut.conj x := by
-      rw [← mul_conj_mul_inv', ← hc, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← hc, mul_inv_cancel_right]
     exact hinj h1
   obtain ⟨S, hS, hSν⟩ := h.sylow
   have hcardA : Nat.card (alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by

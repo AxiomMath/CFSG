@@ -27,7 +27,7 @@ private theorem not_isRoot_nsmul_sub_nsmul {τ : Tag} {α β : Fin τ.rank → �
     (hm : ¬ IsRoot τ (α - β)) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     ¬ IsRoot τ (a • α - b • β) := by
   have h0' : iform α (-β) = 0 := by
-    rw [CFSG.LieType.Chevalley.iform_neg_right, h0, neg_zero]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]
   have hm' : ¬ IsRoot τ (α + -β) := by rwa [sub_eq_add_neg] at hm
   have h := CFSG.LieType.Chevalley.not_isRoot_nsmul_add_nsmul hα
     (CFSG.LieType.Steinberg.TagRoots.isRoot_neg hβ) h0' hm' ha hb

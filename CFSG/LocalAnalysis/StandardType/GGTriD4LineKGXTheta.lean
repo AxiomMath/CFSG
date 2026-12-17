@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXThetaAgree
 import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXThetaConj
 import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXThetaEquiv
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -71,32 +74,6 @@ private lemma thetaTuple_apply_two {K : Type} [Field K] (σ : K →+* K) (a B : 
 private lemma thetaTuple_apply_three {K : Type} [Field K] (σ : K →+* K) (a B : Kˣ) :
     thetaTuple σ a B 3 = (Units.map σ.toMonoidHom (Units.map σ.toMonoidHom a)) ^ 2 * B⁻¹ := rfl
 
-private lemma exists_algebraMap_fixedUnit {K k : Type} [Field K] [Field k] [Algebra k K]
-    [Finite K] (hdeg : Module.finrank k K = 3) (τ : K ≃ₐ[k] K)
-    (hτorder : orderOf τ = 3) (σ : K ≃+* K) (hτ : ∀ c, τ c = σ c)
-    (b : (trialityFixedField K σ.toRingHom)ˣ) :
-    ∃ c : kˣ, trialityFixedUnit K σ b = Units.map (algebraMap k K).toMonoidHom c := by
-  have hb : τ (b : K) = (b : K) := by
-    rw [hτ]
-    exact (mem_trialityFixedField).1 (b : trialityFixedField K σ.toRingHom).2
-  obtain ⟨a, ha⟩ := triD4Line_exists_algebraMap_of_sigma_eq k K hdeg τ hτorder (b : K) hb
-  have ha0 : a ≠ 0 := by
-    intro h
-    refine b.ne_zero (Subtype.ext ?_)
-    change ((b : trialityFixedField K σ.toRingHom) : K) = (0 : K)
-    rw [← ha, h, map_zero]
-  refine ⟨Units.mk0 a ha0, Units.ext ?_⟩
-  change ((b : trialityFixedField K σ.toRingHom) : K) = algebraMap k K a
-  exact ha.symm
-
-private lemma theta_sigma_algebraMap {K k : Type} [Field K] [Field k] [Algebra k K]
-    {n : ℕ} (hk : Nat.card k = 2 ^ n) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n) (x : k) :
-    σ (algebraMap k K x) = algebraMap k K x := by
-  have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  have : Fintype k := Fintype.ofFinite k
-  rw [hσ, ← map_pow,
-    show x ^ 2 ^ n = x by rw [← hk, Nat.card_eq_fintype_card, FiniteField.pow_card]]
-
 private lemma theta_card_fixSubfield {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n) :
     Nat.card (trialityFixedField K σ.toRingHom) = 2 ^ n := by
@@ -105,7 +82,7 @@ private lemma theta_card_fixSubfield {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 3 * n) hK3
   have hσfr : σ = fr ^ n := RingEquiv.ext fun c => by
-    rw [hσ, CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hfr n c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr n c]
   have hσo : orderOf σ = 3 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 3 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
@@ -137,7 +114,7 @@ theorem triD4Line_exists_theta
     (by rw [← Nat.card_eq_fintype_card, hK, pow_mul])
   have hσ3 : σ ^ 3 = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     have hcard : ∀ x : K, x ^ Nat.card K = x := fun x => by
       rw [Nat.card_eq_fintype_card]; exact FiniteField.pow_card x
     rw [hσ, hσ, hσ]
@@ -158,7 +135,7 @@ theorem triD4Line_exists_theta
     change τ (τ (τ c)) = c
     rw [hτ, hτ, hτ]
     have := congrArg (fun e : K ≃+* K => e c) hσ3
-    simpa [ringEquiv_pow_three_apply] using this
+    simpa [iter_three] using this
   have hτne1 : τ ≠ 1 := by
     intro h1
     have hσ1 : σ = 1 := RingEquiv.ext fun c => by
@@ -321,7 +298,7 @@ theorem triD4Line_exists_theta
           (fun i => Units.map (algebraMap K L)
             (thetaTuple σ a (Units.map (algebraMap k K).toMonoidHom c) i)) := by
         rw [triEmb_apply, hyT, trialityTorusHom_apply, trialityOuter_mul_middle_eq, hbc]
-        rw [baseChangeGL_rootDiagUnit]
+        rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
         rfl
       rw [htri]
       refine (triD4Line_rootDiagUnit_mem_Qv_iff L _).2 ⟨?_, ?_⟩

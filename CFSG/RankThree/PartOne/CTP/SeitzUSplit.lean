@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzUPlane
 public import CFSG.RankThree.PartOne.CTP.Spectrum4
+import CFSG.Shared.LieType.Universal.Unitary.Basic
 
 public section
 
@@ -169,15 +170,6 @@ noncomputable abbrev stdB (h : UnitaryFieldData ℓ f K) (n : ℕ) :=
 abbrev mulSU (x : unitarySU ℓ f K n) (v : Fin n → K) : Fin n → K :=
   (((x : unitarySU ℓ f K n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVec v
 
-theorem antidiag_mul_antidiag_self (n : ℕ) :
-    (antidiag n : Matrix (Fin n) (Fin n) K) * antidiag n = 1 := by
-  ext i j
-  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev i)]
-  · simp [antidiag, Matrix.one_apply, Fin.rev_rev, eq_comm]
-  · intro k _ hk
-    simp [antidiag, hk]
-  · simp
-
 theorem exists_frame_of_family [Finite K] [Fact ℓ.Prime] [CharP K ℓ] (h : UnitaryFieldData ℓ f K)
     (E : Subgroup (unitarySU ℓ f K n)) (v : Fin n → (Fin n → K))
     (hgram : ∀ i j, stdB h n (v i) (v j) = if j = Fin.rev i then 1 else 0)
@@ -202,7 +194,7 @@ theorem exists_frame_of_family [Finite K] [Fact ℓ.Prime] [CharP K ℓ] (h : Un
   let Pinv : Matrix (Fin n) (Fin n) K := antidiag n * conjTr σ Pm
   have h1 : Pinv * Pm = 1 := by
     show antidiag n * conjTr σ Pm * Pm = 1
-    rw [Matrix.mul_assoc, hPJ, antidiag_mul_antidiag_self]
+    rw [Matrix.mul_assoc, hPJ, StandardType.RCKRP.antidiag_mul_self_aux]
   have h2 : Pm * Pinv = 1 := mul_eq_one_comm.mp h1
   let P : GL (Fin n) K := ⟨Pm, Pinv, h2, h1⟩
   refine ⟨P, hPJ, fun x hx => ?_⟩

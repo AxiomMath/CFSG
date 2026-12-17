@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95NonAbFactors
 public import CFSG.GroupTheory.ComponentCovering
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveSzFiveAssembly
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveSzFiveLines
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -321,14 +322,14 @@ theorem bar_A₁_sup_bar_A₂ : s.bar s.A₁ ⊔ s.bar s.A₂ = s.bar s.A := by
 
 theorem bar_B_le_normalizer_bar_A₁ :
     s.bar s.B ≤ Subgroup.normalizer ((s.bar s.A₁ : Subgroup s.Q) : Set s.Q) :=
-  CFSG.GroupTheory.map_subgroupOf_le_normalizer (M := s.H) s.π s.B_le_normalizer_A₁
+  J4L4.map_le_normalizer_map (H := s.H) s.π s.B_le_normalizer_A₁
 
 theorem bar_B_le_normalizer_bar_A₂ :
     s.bar s.B ≤ Subgroup.normalizer ((s.bar s.A₂ : Subgroup s.Q) : Set s.Q) :=
-  CFSG.GroupTheory.map_subgroupOf_le_normalizer (M := s.H) s.π s.B_le_normalizer_A₂
+  J4L4.map_le_normalizer_map (H := s.H) s.π s.B_le_normalizer_A₂
 
 theorem bar_commutator : ⁅s.bar s.A, s.bar s.B⁆ = s.bar s.A := by
-  have hsub := CFSG.GroupTheory.commutator_subgroupOf_eq s.A_le_H s.B_le_H
+  have hsub := qd46_commutator_subgroupOf s.A_le_H s.B_le_H
   calc ⁅s.bar s.A, s.bar s.B⁆
       = ⁅s.A.subgroupOf s.H, s.B.subgroupOf s.H⁆.map s.π := by
         rw [Subgroup.map_commutator]
@@ -347,7 +348,7 @@ theorem Rbar_normal : s.Rbar.Normal := by
 
 theorem Rbar_ne_bot : s.Rbar ≠ ⊥ := by
   intro h
-  obtain ⟨r, hrR, hrY⟩ := _root_.IsConcreteLE.exists_of_lt s.hYR
+  obtain ⟨r, hrR, hrY⟩ := _root_.exists_mem_notMem_of_lt s.hYR
   have hmem : s.π ⟨r, s.hRH hrR⟩ ∈ s.Rbar :=
     (s.mem_bar_iff s.hRH).mpr ⟨r, hrR, rfl⟩
   rw [h] at hmem
@@ -613,7 +614,7 @@ theorem SL_ne_bot (hFac : IsFactorization s.Rbar S) (i : Fin r) :
     s.bar D.T ⊓ S i ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hEven : Even (Nat.card ↥(S i)) :=
-    CFSG.LocalAnalysis.ComponentInitial.even_card_of_simple_nonabelian
+    SignalizerFunctorTheorem.CatalogBridge.even_card_of_simple_of_not_comm
       (hFac.simple i) (hFac.nonab i)
   have h2dvd : 2 ∣ Nat.card ↥(S i) := hEven.two_dvd
   obtain ⟨Q, hQ⟩ := SL_isSylow s hFac i

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20b
 public import CFSG.Quasithin.Background.E3Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,24 +18,6 @@ open scoped IsMulCommutative commutatorElement
 namespace S126L20c
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem le_normalizer_of_commutator_le {A B : Subgroup G} (h : ⁅A, B⁆ ≤ A) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  have key : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A := by
-    intro b hb a ha
-    have h1 : ⁅a⁻¹, b⁆ ∈ A := h (Subgroup.commutator_mem_commutator (A.inv_mem ha) hb)
-    have h2 : b * a * b⁻¹ = a * ⁅a⁻¹, b⁆ := by
-      rw [commutatorElement_def]
-      group
-    rw [h2]
-    exact A.mul_mem ha h1
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨key b hb a, fun ha => ?_⟩
-  have h1 := key b⁻¹ (B.inv_mem hb) _ ha
-  rwa [show b⁻¹ * (b * a * b⁻¹) * b⁻¹⁻¹ = a by group] at h1
 
 omit [IsMulCommutative ↥V] in
 theorem normalizer_V_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) [IsMulCommutative ↥V]
@@ -55,7 +38,7 @@ theorem normalizer_V_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) [IsMulCommutativ
   obtain ⟨-, h331B⟩ := h331 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h331B L hyp.maximal hyp.quasisimple
   rw [hyp.conjClosure_eq] at huniq
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (⟨V, hP1, hP2, rfl⟩ : IsTwoLocal _)
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨V, hP1, hP2, rfl⟩ : IsTwoLocal _)
   exact hle.trans (huniq M' hM' (hLT.trans hle)).le
 
 omit [IsMulCommutative ↥V] in
@@ -118,7 +101,7 @@ theorem Hyp4.inv {g : G} (h : Hyp4 V g) : Hyp4 V g⁻¹ where
 omit [Finite G] [IsMulCommutative ↥V] in
 theorem Hyp4.le_normalizer {g : G} (h : Hyp4 V g) :
     conjSubgroup V g ≤ Subgroup.normalizer (V : Set G) :=
-  le_normalizer_of_commutator_le (h.le.trans inf_le_left)
+  le_normalizer_of_commutator_le_self (h.le.trans inf_le_left)
 
 theorem Hyp4.le_M (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (F : Frame126 T L V)
     (hH : Hyp126 G T L V) {g : G} (h : Hyp4 V g) :

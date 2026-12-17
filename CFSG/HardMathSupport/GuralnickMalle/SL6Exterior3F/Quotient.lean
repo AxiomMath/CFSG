@@ -45,21 +45,6 @@ theorem natCard_span_singleton {V : Type*} [AddCommGroup V] [Module K V] {v : V}
   rw [hrange]
   exact (Nat.card_congr (LinearEquiv.ofInjective s hs).toEquiv).symm
 
-theorem isElemAbelian_range {G H : Type*} [Group G] [Group H] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (f : E →* H) : IsElemAbelian p f.range := by
-  refine ⟨?_, ?_⟩
-  · rw [isMulCommutative_iff]
-    intro x y
-    obtain ⟨a, ha⟩ := MonoidHom.mem_range.mp x.2
-    obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp y.2
-    apply Subtype.ext
-    show (x : H) * y = y * x
-    rw [← ha, ← hb, ← map_mul, ← map_mul, isMulCommutative_iff.mp hE.1 a b]
-  · intro x hx
-    obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hx
-    show (f a) ^ p = 1
-    rw [← map_pow, show a ^ p = 1 from Subtype.ext (by simpa using hE.2 a.1 a.2), map_one]
-
 theorem exists_independent_transvections (K : Type) [Field K] [Finite K] [CharP K 2]
     (A : Subgroup (GL (Fin 6) K)) (hAel : CFSG.Open.IsElemAbelian 2 A)
     {e : Fin 6 → K} (he : e ≠ 0)
@@ -183,7 +168,7 @@ theorem exists_independent_transvections (K : Type) [Field K] [Finite K] [CharP 
   let D : Subgroup (GL (Fin 5) K) := qhom.range.map iso.toMonoidHom
   have hDcard : Nat.card D = Nat.card qhom.range :=
     Subgroup.card_map_of_injective (f := iso.toMonoidHom) iso.injective
-  have hDel : IsElemAbelian 2 D := (isElemAbelian_range hAel qhom).map iso.toMonoidHom
+  have hDel : IsElemAbelian 2 D := (LocalAnalysis.RankThreeUC.AGL81C.isElemAbelian_range_gen hAel qhom).map iso.toMonoidHom
   have hDbound : Nat.card D ≤ Nat.card K ^ 6 := by
     have h := card_le_pow_half_sq (K := K) (n := 5) (p := 2) Nat.prime_two hDel
     rwa [show (5 : ℕ) ^ 2 / 4 = 6 from by decide] at h

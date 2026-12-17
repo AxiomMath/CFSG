@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryPolar
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -52,14 +54,6 @@ theorem mem_ySpan_iff {v : Fin r ⊕ Fin r → K} : v ∈ ySpan r K ↔ ∀ i, v
   rcases x with i | i
   · exact h i
   · exact absurd ⟨i, rfl⟩ hx
-
-theorem mem_flag_top_iff {v : Fin r ⊕ Fin r → K} :
-    v ∈ flag r K r ↔ ∀ i, v (Sum.inr i) = 0 := by
-  rw [flag_eq_coordSpan, mem_coordSpan_iff]
-  refine ⟨fun h i => h _ (by simp), fun h x hx => ?_⟩
-  rcases x with i | i
-  · exact absurd ⟨i, i.isLt, rfl⟩ hx
-  · exact h i
 
 variable (r K) in
 @[expose] def splitScale (c : K) : (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K) where
@@ -145,7 +139,7 @@ theorem exists_eq_span_splitScale {v : Fin r ⊕ Fin r → K} (hv0 : v ≠ 0)
       simpa using congrFun h (Sum.inl i))
     have huQ : quadPlus r K (Sum.elim u 0) = 0 := by simp [quadPlus_apply]
     have hfix := hX (spanPoint hu0 huQ) ((span_singleton_le_iff_mem _ _).2
-      (mem_flag_top_iff.2 fun i => rfl))
+      (mem_flag_top.2 fun i => rfl))
     have h := hφ (spanPoint hv0 hv) (spanPoint hu0 huQ)
     rw [hfix, hw] at h
     change PolarOrtho _ (K ∙ v) (K ∙ _) ↔ PolarOrtho _ (K ∙ w) (K ∙ _) at h
@@ -351,21 +345,6 @@ theorem rigScale_test_right {i j j' : Fin r} (h1 : j ≠ j') (h2 : i ≠ j) (h3 
   rw [vi, vj', neg_neg, div_one] at e2
   rw [← e1, e2]
 
-omit hφ hX hY in
-theorem exists_third_index (hr : 3 ≤ r) (i j : Fin r) : ∃ k : Fin r, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  simp only [not_exists, not_and, not_not] at h
-  have key : ∀ m : ℕ, m < r → m = i.val ∨ m = j.val := fun m hm => by
-    by_cases hmi : (⟨m, hm⟩ : Fin r) = i
-    · left
-      rw [← hmi]
-    · right
-      rw [← h _ hmi]
-  have := key 0 (by omega)
-  have := key 1 (by omega)
-  have := key 2 (by omega)
-  omega
-
 theorem rigScale_test_eq (hr : 3 ≤ r) {i j : Fin r} (hij : i ≠ j) {a : K} (ha : a ≠ 0) :
     rigScale φ hφ hX hY (rigTestVec r K i j a) =
       rigScale φ hφ hX hY (rigTestVec r K ⟨0, by omega⟩ ⟨1, by omega⟩ 1) := by
@@ -373,7 +352,7 @@ theorem rigScale_test_eq (hr : 3 ≤ r) {i j : Fin r} (hij : i ≠ j) {a : K} (h
   have hconst : ∀ i j : Fin r, i ≠ j → ∀ a : K, a ≠ 0 →
       rigScale φ hφ hX hY (rigTestVec r K i j a) = S i j := by
     intro i j hij a ha
-    obtain ⟨j', hj'i, hj'j⟩ := exists_third_index hr i j
+    obtain ⟨j', hj'i, hj'j⟩ := exists_ne_ne hr i j
     rw [rigScale_test_right φ hφ hX hY (Ne.symm hj'j) hij (Ne.symm hj'i) ha one_ne_zero, hS]
     exact (rigScale_test_right φ hφ hX hY (Ne.symm hj'j) hij (Ne.symm hj'i) one_ne_zero
       one_ne_zero).symm
@@ -449,7 +428,7 @@ theorem orthogonal_geometry_split_point_rigidity {K : Type*} [Field K] {r : ℕ}
         rfl
       ·
         have hfix := hX (spanPoint hv0 hv) ((span_singleton_le_iff_mem _ _).2
-          (mem_flag_top_iff.2 hy))
+          (mem_flag_top.2 hy))
         rw [hfix]
         have hD : splitScale r K c v = v := funext fun x => by
           rcases x with i | i

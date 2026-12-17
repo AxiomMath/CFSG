@@ -24,16 +24,13 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLoca
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -54,12 +51,6 @@ theorem card_scalars_dvd_dim {n p f : ℕ} (hn : 1 ≤ n) {H : Subgroup (GL (Fin
     rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
     exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
-
-theorem card_scalars_dvd_three {p f : ℕ} {H : Subgroup (GL (Fin 3) F)}
-    (hH : (Nat.card F = p ^ f ∧ H = StatedSL 3 F) ∨
-      (Nat.card F = (p ^ f) ^ 2 ∧ H = StatedSU 3 (p ^ f) F)) :
-    Nat.card ((StatedScalars (Fin 3) F).subgroupOf H) ∣ 3 :=
-  card_scalars_dvd_dim (by norm_num) hH
 
 theorem card_scalars_statedSL_dvd_pred :
     Nat.card ((StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) ∣ Nat.card F - 1 :=
@@ -97,7 +88,7 @@ theorem triple_cover_linear (h3 : Nat.card (Subgroup.center X) = 3) {F : Type} [
   have hodd : Odd (Nat.card (Subgroup.center X)) := by rw [h3]; decide
   obtain ⟨φ, hφ, -, -⟩ := exists_cover_map_of_odd_splitting hodd e hsplit
   obtain ⟨hD, hbij⟩ := bijective_of_scalar_cover e h3
-    (card_scalars_dvd_three (p := p) (f := f) (Or.inl ⟨hF, rfl⟩)) hφ
+    (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (p := p) (f := f) (Or.inl ⟨hF, rfl⟩)) hφ
   refine ⟨?_, ⟨(MulEquiv.ofBijective φ hbij).symm⟩⟩
   have := card_scalars_statedSL_dvd_pred (F := F)
   rwa [hD] at this
@@ -113,7 +104,7 @@ theorem triple_cover_unitary (h3 : Nat.card (Subgroup.center X) = 3) {F : Type} 
   have hq0 : p ^ f ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
   obtain ⟨φ, hφ, -, -⟩ := exists_cover_map_of_odd_splitting hodd e hsplit
   obtain ⟨hD, hbij⟩ := bijective_of_scalar_cover e h3
-    (card_scalars_dvd_three (p := p) (f := f) (Or.inr ⟨hF, rfl⟩)) hφ
+    (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (p := p) (f := f) (Or.inr ⟨hF, rfl⟩)) hφ
   refine ⟨?_, ⟨(MulEquiv.ofBijective φ hbij).symm⟩⟩
   have := card_scalars_statedSU_dvd_succ (F := F) (p := p) (f := f) hF hq0
   rwa [hD] at this
@@ -145,7 +136,7 @@ theorem a36Case2List_of_linear_even
     (h : StatedClassicalModel (X ⧸ Subgroup.center X) .PSL 3 2 f) : A36Case2List X := by
   have : Group.IsPerfect X := hX.1
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-  have : CharP F 2 := CFSG.SectionRank.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨hdvd, ⟨iso⟩⟩ := triple_cover_linear h3 hF e fun E _ _ π hπ hC hodd => by
     obtain ⟨s, hs, -⟩ := CFSG.SectionRank.EvenCover.even_linear_central_odd_extension_splitting_stated
       (by norm_num) hπ hC hodd
@@ -160,7 +151,7 @@ theorem false_of_linear_even_cover
     (h : StatedClassicalModel (X ⧸ Subgroup.center X) .PSL n 2 f) : False := by
   have : Group.IsPerfect X := hX.1
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-  have : CharP F 2 := CFSG.SectionRank.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hodd : Odd (Nat.card (Subgroup.center X)) := by rw [h3]; decide
   obtain ⟨φ, -, -, hD⟩ := exists_cover_map_of_odd_splitting hodd e
     fun E _ _ π hπ hC hodd => by
@@ -181,7 +172,7 @@ theorem a36Case2List_of_unitary_even
   have : Group.IsPerfect X := hX.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-  have : CharP F 2 := CFSG.SectionRank.charP_two_of_card (f := f * 2) (by rw [hF, pow_mul])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f * 2) (by rw [hF, pow_mul])
   obtain ⟨hdvd, ⟨iso⟩⟩ := triple_cover_unitary h3 (p := 2) (f := f) hF e
     fun E _ _ π hπ hC hodd => by
       obtain ⟨s, hs, -⟩ :=

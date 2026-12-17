@@ -10,6 +10,8 @@ import CFSG.Quasithin.Background.F918V5GComp
 import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModG
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.C1GNNotation
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -71,7 +73,7 @@ private theorem exists_central_involution (hX : GNSetting X T) (hL : IsComponent
     calc j * (k : X) = j * (k : X) * j⁻¹ * j := by group
       _ = (k : X) * j := by rw [h']
   have hkΩ : (k : X) ∈ omegaOneCenterOf (thompsonJ T) :=
-    CFSG.AGLEmbeddingD2.Tits.E23.mem_omegaOneCenterOf_thompsonJ
+    Tits.S3AmalgamBound.mem_omegaOneCenter_of_centralizes
       (CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.isElemAbelian_gnV T hX)
       (CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.gnV_le T hX)
       (Subgroup.commutator_le_left _ _ k.2) hcommJ
@@ -85,7 +87,7 @@ private theorem conj_preimage_centralizes (hL : IsComponentOf L ⊤) {b e : X}
     ∀ u ∈ lT T L, (b * u * b⁻¹) * e * (b * u * b⁻¹)⁻¹ = e := by
   have hL₁ : IsComponentOf
       (L.map (MulAut.conj (QuotientGroup.mk' (gnC T) b)).toMonoidHom) ⊤ :=
-    CFSG.Quasithin.F918V5G.isComponentOf_map_conj hL (Subgroup.mem_top _)
+    CGT.Foote82.BranchAAux.isComponentOf_conj hL (Subgroup.mem_top _)
   have hcomm : ∀ l ∈ L,
       ∀ y ∈ L.map (MulAut.conj (QuotientGroup.mk' (gnC T) b)).toMonoidHom, l * y = y * l := by
     rcases CFSG.Quasithin.F918V5G.isComponentOf_eq_or_commute hL hL₁ with h | h
@@ -136,16 +138,16 @@ theorem nT_facts (hX : GNSetting X T) (hbL : baum T ≤ nL T L) :
       omegaOneCenterOf T ≤ omegaOneCenterOf (T ⊓ nL T L) ∧
       IsPGroup 2 ↥(T ⊓ nL T L) := by
   refine ⟨inf_le_left, inf_le_inf_left T (gnC_le_nL T L), ?_, ?_, ?_, ?_⟩
-  · exact le_inf (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow)
+  · exact le_inf (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow)
       ((pCoreOf_le_gnC hX).trans (gnC_le_nL T L))
   · exact (CFSG.Quasithin.baum_eq_of_le (S := T) (R := T ⊓ nL T L)
       (le_inf inf_le_left hbL) inf_le_left).symm
   · intro x hx
-    have hxT : x ∈ T := CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self T hx
+    have hxT : x ∈ T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T hx
     have hxQ : x ∈ pCoreOf 2 (⊤ : Subgroup X) := omegaOneCenterOf_le_pCoreOf hX hx
     have hxC : x ∈ gnC T := pCoreOf_le_gnC hX hxQ
     have hxR : x ∈ T ⊓ nL T L := ⟨hxT, gnC_le_nL T L hxC⟩
-    have hx2 : x ^ 2 = 1 := CFSG.Quasithin.sq_eq_one_of_mem_omegaOneCenterOf hx
+    have hx2 : x ^ 2 = 1 := A4.sq_eq_one_of_mem_omegaOneCenterOf hx
     refine CFSG.Quasithin.mem_omegaOneCenterOf hxR (fun y hy => ?_) hx2
     exact CFSG.Quasithin.mem_centralizer_of_mem_omegaOneCenterOf hx hy.1
   · exact hX.sylow.2.1.to_le inf_le_left

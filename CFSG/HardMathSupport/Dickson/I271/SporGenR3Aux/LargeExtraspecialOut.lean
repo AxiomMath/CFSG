@@ -28,14 +28,6 @@ theorem ker_actQuot {J : Subgroup G} (hperf : commutator ↥J = ⊤) :
     show autCenterQuot ↥J (J.normalizerMonoidHom x) = 1
     rw [h, map_one]
 
-theorem autCenterQuot_conj' {Y : Type*} [Group Y] (y : Y) :
-    autCenterQuot Y (MulAut.conj y) = MulAut.conj (y : Y ⧸ Subgroup.center Y) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    rw [autCenterQuot_mk, MulAut.conj_apply, MulAut.conj_apply]
-    rfl
-
 theorem actQuot_of_mem {J : Subgroup G} {k : G} (hk : k ∈ J) :
     actQuot J ⟨k, Subgroup.le_normalizer hk⟩ =
       MulAut.conj ((⟨k, hk⟩ : ↥J) : ↥J ⧸ Subgroup.center ↥J) := by

@@ -92,7 +92,7 @@ private theorem s16k_eightToSix_ker (m : ↥(G6.coreMod 8)) :
       rwa [s16k_eightToSix_coe, s16k_eightToSixFun, toAdd_ofAdd,
         toAdd_one] at h
     refine Subgroup.mem_inf.mpr ⟨?_, m.2⟩
-    rw [B5FinPerm.mem_zpowers_allOnes_iff]
+    rw [H13.A6.L13825.mem_zpowers_allOnes]
     rcases Tm_ker _ hw hzero with h | h
     · left
       apply Multiplicative.toAdd.injective
@@ -105,7 +105,7 @@ private theorem s16k_eightToSix_ker (m : ↥(G6.coreMod 8)) :
     have hz := (Subgroup.mem_inf.mp hm).1
     rw [Subgroup.mem_bot]
     have hzero : SmallOmegaSix.Tm *ᵥ Multiplicative.toAdd (m : G6.PermMod 8) = 0 := by
-      rcases B5FinPerm.mem_zpowers_allOnes_iff.mp hz with h | h
+      rcases H13.A6.L13825.mem_zpowers_allOnes.mp hz with h | h
       · have hm1 : m = 1 := Subtype.ext (by simpa using h)
         rw [hm1]
         simp

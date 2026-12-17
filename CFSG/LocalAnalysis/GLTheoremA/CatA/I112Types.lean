@@ -30,7 +30,7 @@ theorem i112_types_of_isKGroup (T : Tables112) (TL : TableL2) (TT : Tables112Typ
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
   have hBp : IsPGroup p B := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 g.1 g.2)⟩
   have hQK : CFSG.Open.IsKGroup (↥(⊤ : Subgroup Ω) ⧸ N) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hXK N
+    Open.IsKGroup.quotient hXK N
   have hQcore : GLAPPrimeCore p (↥(⊤ : Subgroup Ω) ⧸ N) = ⊥ :=
     CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCore_quotient_eq_bot hp
   have hBel : IsElemAbelian p (barX p ⊤ B) :=
@@ -72,30 +72,13 @@ theorem i112_types_of_isKGroup (T : Tables112) (TL : TableL2) (TT : Tables112Typ
   · exact Or.inr (Or.inl
       (CFSG.HardMathSupport.Solomon.Coordinator.i112f_isHatSix_of_mulEquiv e.symm h))
   · exact Or.inr (Or.inr (Or.inl
-      (CFSG.HardMathSupport.Solomon.Coordinator.i112f_isHatSeven_of_mulEquiv e.symm h)))
+      (IsHatSeven.of_mulEquiv e.symm h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl
       (CFSG.HardMathSupport.Solomon.Coordinator.i112f_isHatMTwentyTwo_of_mulEquiv e.symm h))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (CFSG.HardMathSupport.Solomon.Coordinator.i112f_isSLThreeExc_of_mulEquiv e.symm h)))))
+      (HardMathSupport.Solomon.Coordinator.isSLThreeExc_of_mulEquiv e.symm h)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (CFSG.HardMathSupport.Solomon.Coordinator.i112f_isSUThreeExc_of_mulEquiv e.symm h)))))
-
-theorem catalogIs_weakExcIndex_of_isL2TwoPowOdd {X : Type} [Group X] (h : IsL2TwoPowOdd X) :
-    catalogIs X weakExcIndex := by
-  obtain ⟨n, hn, hn1, ⟨e⟩⟩ := h
-  have hpos : 0 < n := by omega
-  have hv : (TauCeti.LieTypeIndex.A 1 ⟨2, n, Nat.prime_two, hpos⟩).Valid := by
-    obtain ⟨k, hk⟩ := hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    simp only [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
-      TauCeti.LieTypeIndex.isDuplicateRepresentative_iff, TauCeti.PrimePower.card_def]
-    have h8 : 2 ^ (m + 3) = 8 * 2 ^ m := by ring
-    have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-    omega
-  refine ⟨TauCeti.CFSGIndex.lie ⟨.A 1 ⟨2, n, Nat.prime_two, hpos⟩, hv⟩,
-    Or.inr ⟨rfl, hn, hn1⟩, ⟨?_⟩⟩
-  exact e.trans (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1
-    ⟨2, n, Nat.prime_two, hpos⟩ hv).symm
+      (HardMathSupport.Solomon.Coordinator.isSUThreeExc_of_mulEquiv e.symm h)))))
 
 end CFSG.LocalAnalysis.GLTheoremA
 

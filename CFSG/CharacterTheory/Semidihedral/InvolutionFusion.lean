@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FocalFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +72,7 @@ theorem ambient_involution_isConj_z [Finite G] (n : ℕ) (hn : 4 ≤ n)
       (FocalFusion.ambientHom_injective n (S : Subgroup G) f) (f.symm y)
     change orderOf (f (f.symm y) : G) = orderOf (f.symm y) at hi
     rw [f.apply_symm_apply] at hi
-    exact hi.symm.trans ((conjugate_orderOf_eq hty).symm.trans ht)
+    exact hi.symm.trans ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hty).symm.trans ht)
   exact hty.trans (by
     simpa only [f.apply_symm_apply] using
       supplied_involution_isConj_z n hn S f hG (f.symm y) hy)

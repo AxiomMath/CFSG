@@ -18,7 +18,7 @@ theorem ggK1C_centreless_inner {nf r : ℕ} (_hnf : 1 ≤ nf) (_hr : 1 ≤ r) {K
       ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSpGroup K r))
           (LargeEvenGSpSet K r), ∃ s : LargeEvenProj (LargeEvenSpGroup K r),
         φ = MulAut.conj s := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   refine ⟨?_, ?_⟩
   · intro z hz

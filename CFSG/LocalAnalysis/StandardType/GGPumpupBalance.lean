@@ -64,13 +64,13 @@ theorem ggLayerClosure_eq_map {p : ℕ} [Fact p.Prime] {Y J : Subgroup G} (hJY :
     refine le_iSup_of_le g ?_
     rw [Subgroup.map_iSup]
     refine le_iSup_of_le hg (le_of_eq ?_)
-    rw [GGPumpup.map_conjugate, map_subgroupOf_eq_of_le hJY]
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom, map_subgroupOf_eq_of_le hJY]
     rfl
   · refine iSup_le fun g => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hg => ?_
     refine le_iSup₂_of_le (g : G) (mem_map_of_mem _ hg) (le_of_eq ?_)
-    rw [GGPumpup.map_conjugate, map_subgroupOf_eq_of_le hJY]
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom, map_subgroupOf_eq_of_le hJY]
     rfl
 
 theorem GGPumpup.lBalanceIsPComponent_inf_of_pLayer {p : ℕ} [Fact p.Prime] {X Y J : Subgroup G}
@@ -81,13 +81,13 @@ theorem GGPumpup.lBalanceIsPComponent_inf_of_pLayer {p : ℕ} [Fact p.Prime] {X 
   have hJZ : CFSG.Open.lBalanceIsPComponent p Z J := by
     have : ((CFSG.Open.lBalancePLayer p Z).subgroupOf Z).Normal :=
       lBalancePLayer_subgroupOf_normal p Z
-    exact lBalanceIsPComponent_of_normal (lBalancePLayer_le p Z) (LBalance.subnormal_le hJ.1) hJ
+    exact lBalanceIsPComponent_of_normal (lBalancePLayer_le p Z) (Open.IsSubnormal.le hJ.1) hJ
   have hZXY : Z ≤ X ⊓ Y := inf_le_inf_right Y (lBalancePLayer_le p X)
   have : (Z.subgroupOf (X ⊓ Y)).Normal :=
     GGPumpup.inf_subgroupOf_inf_normal (lBalancePLayer_le p X)
       (lBalancePLayer_subgroupOf_normal p X)
   rw [inf_comm]
-  exact lBalanceIsPComponent_of_normal hZXY (LBalance.subnormal_le hJZ.1) hJZ
+  exact lBalanceIsPComponent_of_normal hZXY (Open.IsSubnormal.le hJZ.1) hJZ
 
 theorem GGPumpup.isPComponent_subgroupOf_centralizer {p : ℕ} [Fact p.Prime] {Y J : Subgroup G}
     {x : G} (hxY : x ∈ Y)
@@ -95,7 +95,7 @@ theorem GGPumpup.isPComponent_subgroupOf_centralizer {p : ℕ} [Fact p.Prime] {Y
     J.subgroupOf Y ≤ centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y) ∧
       IsPComponent p ((J.subgroupOf Y).subgroupOf
         (centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y))) := by
-  have hJle : J ≤ Y ⊓ centralizer ({x} : Set G) := LBalance.subnormal_le hJ.1
+  have hJle : J ≤ Y ⊓ centralizer ({x} : Set G) := Open.IsSubnormal.le hJ.1
   have hC' : (Y ⊓ centralizer ({x} : Set G)).subgroupOf Y =
       centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y) := by
     ext z
@@ -131,7 +131,7 @@ theorem ggPumpupInput_of_lBalance (hL : GGLBalanceInput) : GGPumpupInput := by
     exact centralizer_le_normalizer _
   have hJYX : CFSG.Open.lBalanceIsPComponent p (Y ⊓ X) J :=
     GGPumpup.lBalanceIsPComponent_inf_of_pLayer hJ
-  have hJle : J ≤ Y ⊓ X := LBalance.subnormal_le hJYX.1
+  have hJle : J ≤ Y ⊓ X := Open.IsSubnormal.le hJYX.1
   have hJYX' : J ≤ CFSG.Open.lBalancePLayer p (Y ⊓ X) := le_sSup hJYX
   have hJW : J ≤ CFSG.Open.lBalancePLayer p Y :=
     hJYX'.trans (lBalancePLayer_inf_centralizer_le_of_input hL hp hYK hxY hxp)

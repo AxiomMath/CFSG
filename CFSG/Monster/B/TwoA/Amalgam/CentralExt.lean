@@ -4,13 +4,10 @@ public import CFSG.Monster.B.TwoA.Amalgam.Kernels
 public import CFSG.Monster.B.TwoA.Unitary.Coinv
 public import CFSG.Monster.B.TwoA.Sp8.Par1Center
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
@@ -32,6 +29,7 @@ public import CFSG.Monster.B.TwoA.Sp8.SubgeomFive
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomFiveBase
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomIsoBase
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomStdBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -220,11 +218,8 @@ theorem commutator_N1_P1 :
     rw [e']
     exact Subgroup.mul_mem _ hd hx
 
-theorem cQ_mem_N1 : cQ ∈ N1 :=
-  ⟨cQ_mem_Ehat, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
-
 theorem cQ_mem_Eam :
-    cQ ∈ Eam := Pc_le_Eam 0 (N1_le_P1 cQ_mem_N1)
+    cQ ∈ Eam := Pc_le_Eam 0 (N1_le_P1 CFSG.Monster.B.TwoA.Sp8.cQ_mem_N1)
 
 theorem N1_le_commutator_P1 :
     N1 ≤ ⁅P1, P1⁆ := by
@@ -237,7 +232,7 @@ theorem commutator_P1_le_Eam :
 
 theorem cQ_mem_commutator_Eam :
     cQ ∈ ⁅Eam, Eam⁆ :=
-  commutator_P1_le_Eam (N1_le_commutator_P1 cQ_mem_N1)
+  commutator_P1_le_Eam (N1_le_commutator_P1 CFSG.Monster.B.TwoA.Sp8.cQ_mem_N1)
 
 @[expose] def cE' :
     Eam := ⟨cQ, cQ_mem_Eam⟩

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofKlein
 import CFSG.LieType.TwoRank.GLElementaryAbelian
 import CFSG.Adapters.StatedPSLTwo
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofSL2
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

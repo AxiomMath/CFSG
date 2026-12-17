@@ -79,3 +79,34 @@ theorem reindexMatrixEquiv_scalar (e : ι ≃ Fin d) (a : Kˣ) :
   simp only [e.symm.injective.eq_iff]
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+
+end
+
+namespace CFSG.OddTranspositions.PartFour
+open QuadraticMap
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+
+public theorem nondegenerate_reindexQuadraticForm {ι K : Type} [Field K] {d : ℕ}
+    (e : ι ≃ Fin d) {Q₀ : QuadraticForm K (ι → K)} (hQ₀ : Q₀.polarBilin.Nondegenerate) :
+    (reindexQuadraticForm e Q₀).polarBilin.Nondegenerate := by
+  have hpol : ∀ y z, polar (reindexQuadraticForm e Q₀) y z =
+      polar Q₀ ((reindexVectorEquiv (K := K) e).symm y)
+        ((reindexVectorEquiv (K := K) e).symm z) := by
+    intro y z
+    simp only [polar, reindexQuadraticForm, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      map_add]
+  have hsep : ∀ x : Fin d → K, (∀ y, polar (reindexQuadraticForm e Q₀) x y = 0) → x = 0 := by
+    intro x hx
+    have h0 : (reindexVectorEquiv (K := K) e).symm x = 0 := by
+      apply hQ₀.1
+      intro y
+      have h := hx (reindexVectorEquiv e y)
+      rwa [hpol, LinearEquiv.symm_apply_apply, ← polarBilin_apply_apply] at h
+    exact ((reindexVectorEquiv (K := K) e).symm.map_eq_zero_iff).mp h0
+  refine ⟨fun x hx => hsep x fun y => ?_, fun x hx => hsep x fun y => ?_⟩
+  · rw [← polarBilin_apply_apply]
+    exact hx y
+  · rw [polar_comm, ← polarBilin_apply_apply]
+    exact hx y
+
+end CFSG.OddTranspositions.PartFour

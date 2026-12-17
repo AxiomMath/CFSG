@@ -8,6 +8,8 @@ import CFSG.GroupTheory.SylowIntersectionControl.Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordsLift
 import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.SylowTransport
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -90,8 +92,8 @@ theorem isElemAbelian_sup_zpowers_of_commute_three {G : Type} [Group G] [Finite 
       one_mem' := ⟨one_mem _, one_pow 3⟩
       inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
   have hT : S ⊔ zpowers g ≤ T := by
-    refine sup_le (fun a ha => ⟨mem_sup_left ha, hS3 a ha⟩) ?_
-    rw [zpowers_le]; exact ⟨mem_sup_right (mem_zpowers g), hg3⟩
+    refine sup_le (fun a ha => ⟨Subgroup.mem_sup_left ha, hS3 a ha⟩) ?_
+    rw [zpowers_le]; exact ⟨Subgroup.mem_sup_right (mem_zpowers g), hg3⟩
   exact fun a ha => (hT ha).2
 
 theorem false_of_two_commuting_extraspecial {G : Type} [Group G] [Finite G]
@@ -211,26 +213,13 @@ theorem ChoiceX.centralizes_sylowQ {G : Type} [Group G] [Finite G] {D : Data G}
   rw [h.cex.inf_pCore_eq_bot] at h5
   exact (commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp h5)).symm
 
-private theorem covtwoa_map_conj_map_conj {G : Type} [Group G] (K : Subgroup G) (g h : G) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      K.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem covtwoa_map_conj_one {G : Type} [Group G] (K : Subgroup G) :
-    K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext x
-  simp [Subgroup.mem_map]
-
 private theorem covtwoa_mem_self {G : Type} [Group G] (M L : Subgroup G) : L ∈ MConjSet M L :=
-  ⟨1, M.one_mem, (covtwoa_map_conj_one L).symm⟩
+  ⟨1, M.one_mem, (conj_map_one L).symm⟩
 
 private theorem covtwoa_mem_map {G : Type} [Group G] {M L K : Subgroup G} {m : G} (hm : m ∈ M)
     (hK : K ∈ MConjSet M L) : K.map (MulAut.conj m).toMonoidHom ∈ MConjSet M L := by
   obtain ⟨g, hg, rfl⟩ := hK
-  exact ⟨m * g, M.mul_mem hm hg, covtwoa_map_conj_map_conj L g m⟩
+  exact ⟨m * g, M.mul_mem hm hg, UC22.uc22p22d_map_conj_map_conj L g m⟩
 
 private def covtwoa_perm {G : Type} [Group G] (M L : Subgroup G) :
     ↥M →* Equiv.Perm ↥(MConjSet M L) where
@@ -239,15 +228,15 @@ private def covtwoa_perm {G : Type} [Group G] (M L : Subgroup G) :
       invFun := fun K =>
         ⟨K.1.map (MulAut.conj (m : G)⁻¹).toMonoidHom, covtwoa_mem_map (M.inv_mem m.2) K.2⟩
       left_inv := fun K => Subtype.ext (by
-        simp only [covtwoa_map_conj_map_conj, inv_mul_cancel, covtwoa_map_conj_one])
+        simp only [UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one])
       right_inv := fun K => Subtype.ext (by
-        simp only [covtwoa_map_conj_map_conj, mul_inv_cancel, covtwoa_map_conj_one]) }
+        simp only [UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel, conj_map_one]) }
   map_one' := Equiv.ext fun K => Subtype.ext (by
     simp only [Equiv.coe_fn_mk, OneMemClass.coe_one, Equiv.Perm.coe_one, id_eq,
-      covtwoa_map_conj_one])
+      conj_map_one])
   map_mul' a b := Equiv.ext fun K => Subtype.ext (by
     simp only [Equiv.coe_fn_mk, Equiv.Perm.coe_mul, Function.comp_apply,
-      covtwoa_map_conj_map_conj, Subgroup.coe_mul])
+      UC22.uc22p22d_map_conj_map_conj, Subgroup.coe_mul])
 
 private theorem covtwoa_eq_or {G : Type} [Group G] [Finite G] {M L L' K : Subgroup G}
     (hcard : (MConjSet M L).ncard = 2) (hL' : L' ∈ MConjSet M L) (hne : L' ≠ L)
@@ -312,47 +301,17 @@ theorem exists_other_conj_of_ncard_two {G : Type} [Group G] [Finite G] {D : Data
     fun z hz => covtwoa_mem_normalizer_other hcard hL'S hne (hLM hz) (Subgroup.le_normalizer hz),
     covtwoa_le_normalizer hcard hL'M hperf⟩
 
-private theorem covtwob_map_conj_self {G : Type} [Group G] {M : Subgroup G} {m : G} (hm : m ∈ M) :
-    M.map (MulAut.conj m).toMonoidHom = M :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hm)
-
-private theorem covtwob_map_conj_le {G : Type} [Group G] {M K : Subgroup G} {m : G} (hm : m ∈ M)
-    (hK : K ≤ M) : K.map (MulAut.conj m).toMonoidHom ≤ M :=
-  (Subgroup.map_mono hK).trans_eq (covtwob_map_conj_self hm)
-
-private theorem covtwob_mem_map_conj {G : Type} [Group G] {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 private theorem covtwob_nonempty_bar2 {G : Type} [Group G] (L : Subgroup G) (m : G) :
     Nonempty (Bar2 L ≃* Bar2 (L.map (MulAut.conj m).toMonoidHom)) := by
   set f : L ≃* L.map (MulAut.conj m).toMonoidHom :=
     L.equivMapOfInjective _ (MulAut.conj m).injective
   exact ⟨QuotientGroup.congr _ _ f (CFSG.pCore_map_iso 2 f)⟩
 
-private theorem covtwob_nonempty_quot {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nonempty (X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) :=
-  ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
-
-private theorem covtwob_center_card {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Subgroup.center Y) = Nat.card (Subgroup.center X) := by
-  rw [← Subgroup.map_center_eq e]
-  exact Subgroup.card_map_of_injective e.injective
-
-private theorem covtwob_isQuasisimple {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.IsQuasisimple X) : CFSG.IsQuasisimple Y :=
-  CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr
-    (CFSG.Open.IsQuasisimple.of_mulEquiv e.symm (CFSG.Quasithin.A3.isQuasisimple_iff_open.mp h))
-
 private theorem covtwob_clause2 {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : List857Clause2 X) : List857Clause2 Y := by
-  obtain ⟨e'⟩ := covtwob_nonempty_quot e
-  have hc := covtwob_center_card e
-  have hq := covtwob_isQuasisimple e
+  obtain ⟨e'⟩ := psimple_equiv e
+  have hc := GLTheoremA.Y10F.card_center_congr e
+  have hq := Quasithin.H13.isQuasisimple_of_mulEquiv_kz3 e
   unfold List857Clause2 IsA6Z3 IsA7Z3 IsM22Z3 at h ⊢
   rcases h with ⟨h1, h2, ⟨h3⟩⟩ | ⟨h1, h2, ⟨h3⟩⟩ | ⟨h1, h2, ⟨h3⟩⟩
   · exact Or.inl ⟨hq h1, hc.trans h2, ⟨e'.symm.trans h3⟩⟩
@@ -365,22 +324,9 @@ private theorem covtwob_threeCover {X Y : Type} [Group X] [Group Y] (e : X ≃* 
     (hS : ∀ (A B : Type) [Group A] [Group B], (A ≃* B) → S A → S B)
     (h : ThreeCover S X) : ThreeCover S Y := by
   obtain ⟨hq, hc, hS'⟩ := h
-  obtain ⟨e'⟩ := covtwob_nonempty_quot e
-  exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hq, (covtwob_center_card e).trans hc,
+  obtain ⟨e'⟩ := psimple_equiv e
+  exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hq, (GLTheoremA.Y10F.card_center_congr e).trans hc,
     hS _ _ e' hS'⟩
-
-private theorem covtwob_isSL3PiType {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSL3PiType X) : IsSL3PiType Y := by
-  unfold IsSL3PiType at h ⊢
-  rcases h with ⟨p, f, hp, hm⟩ | ⟨p, f, hp, hm⟩ | ⟨p, f, hp, hc⟩ | ⟨p, f, hp, hc⟩
-  · exact Or.inl ⟨p, f, hp, CFSG.Blueprint.LieModel.of_mulEquiv e hm⟩
-  · exact Or.inr (Or.inl ⟨p, f, hp, CFSG.Blueprint.LieModel.of_mulEquiv e hm⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨p, f, hp, covtwob_threeCover e
-      (S := fun Y _ => CFSG.Blueprint.LieModel Y .PSL 3 p f)
-      (fun _ _ _ _ e' => CFSG.Blueprint.LieModel.of_mulEquiv e') hc⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨p, f, hp, covtwob_threeCover e
-      (S := fun Y _ => CFSG.Blueprint.LieModel Y .PSU 3 p f)
-      (fun _ _ _ _ e' => CFSG.Blueprint.LieModel.of_mulEquiv e') hc⟩))
 
 private theorem covtwob_sylow_inf {G : Type} [Group G] [Finite G] {M P L' : Subgroup G}
     (hP : IsSylowOf 3 P M) (hL'M : L' ≤ M) (hPN : P ≤ normalizer (L' : Set G)) :
@@ -398,14 +344,14 @@ private theorem covtwob_gamma {G : Type} [Group G] [Finite G] {M Q P L : Subgrou
   obtain ⟨k, hk, hkx⟩ := (CFSG.GroupTheory.isSylowOf_map_conj hQ m).exists_mem_conj hS
   have hPQ : P ⊓ L.map (MulAut.conj m).toMonoidHom = Q.map (MulAut.conj (k * m)).toMonoidHom := by
     ext x
-    rw [hkx x, covtwob_mem_map_conj, covtwob_mem_map_conj]
+    rw [hkx x, mem_conj_map, mem_conj_map]
     rw [show (k * m)⁻¹ * x * (k * m) = m⁻¹ * (k⁻¹ * x * k) * m by group]
   calc rankThreeGamma 1 3 (P ⊓ L.map (MulAut.conj m).toMonoidHom)
       = (rankThreeGamma 1 3 Q).map (MulAut.conj (k * m)).toMonoidHom := by
         rw [hPQ]
         exact CFSG.AGLEmbedding.Norton.OrdinaryProofs.GLBCore_map_conj (k * m) Q
     _ ≤ M.map (MulAut.conj (k * m)).toMonoidHom := Subgroup.map_mono hΓ
-    _ = M := covtwob_map_conj_self (M.mul_mem (hL'M hk) hm)
+    _ = M := ggRCS_map_conj_eq_of_mem (M.mul_mem (hL'M hk) hm)
 
 theorem Cex856.conj_other {G : Type} [Group G] [Finite G] {D : Data G} {L Q P L' : Subgroup G}
     (h : Cex856 D L Q P) (hL' : L' ∈ MConjSet D.M L) (hP : P ≤ normalizer (L' : Set G)) :
@@ -416,82 +362,13 @@ theorem Cex856.conj_other {G : Type} [Group G] [Finite G] {D : Data G} {L Q P L'
   have hsyl := covtwob_sylow_inf h.sylowP hL'M hP
   have hmem : L.map (MulAut.conj m).toMonoidHom ∈ calC D.M := by
     refine ⟨?_, ?_, CFSG.Open.IsQuasisimple.of_mulEquiv e.symm h.mem.2.2⟩
-    · simpa only [covtwob_map_conj_self hm] using h.mem.1.map (MulAut.conj m).toMonoidHom
+    · simpa only [ggRCS_map_conj_eq_of_mem hm] using h.mem.1.map (MulAut.conj m).toMonoidHom
     · rw [← Subgroup.map_commutator, h.mem.2.1]
   refine ⟨⟨hmem, ?_, hsyl, covtwob_gamma hm h.sylowQ h.gamma hL'M hsyl, h.notStrong,
-    fun hS => h.notSL3 (covtwob_isSL3PiType e.symm hS), h.sylowP, inf_le_left⟩,
+    fun hS => h.notSL3 (r871_isSL3PiType_of_mulEquiv e.symm hS), h.sylowP, inf_le_left⟩,
     covtwob_clause2 e⟩
   rw [CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.Coords.pRank_map_conj (by norm_num) m L]
   exact h.rank
-
-private theorem covtwoc_three_subgroups_mem {G : Type} [Group G] {N H₁ H₂ H₃ : Subgroup G}
-    (hn₁ : H₁ ≤ normalizer (N : Set G)) (hn₂ : H₂ ≤ normalizer (N : Set G))
-    (hn₃ : H₃ ≤ normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) {x y z : G} (hx : x ∈ H₁) (hy : y ∈ H₂) (hz : z ∈ H₃) :
-    ⁅⁅x, y⁆, z⁆ ∈ N := by
-  have hconj : ∀ g ∈ normalizer (N : Set G), ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have hu : ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ ∈ N := by
-    rw [← commutatorElement_inv]
-    exact N.inv_mem (h2 (Subgroup.commutator_mem_commutator
-      (Subgroup.commutator_mem_commutator (H₃.inv_mem hz) (H₁.inv_mem hx)) hy))
-  have hv : ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ ∈ N := by
-    rw [← commutatorElement_inv]
-    exact N.inv_mem (h1 (Subgroup.commutator_mem_commutator
-      (Subgroup.commutator_mem_commutator (H₂.inv_mem hy) hz) (H₁.inv_mem hx)))
-  have hxz := mul_mem (hn₁ hx) (hn₃ hz)
-  have hxy := mul_mem (hn₁ hx) (hn₂ hy)
-  have e1 : ⁅⁅x, y⁆, z⁆ = (x * y * ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ * (x * y)⁻¹) *
-      (x * z * ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ * (x * z)⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e1]
-  exact mul_mem (hconj _ hxy _ hv) (hconj _ hxz _ hu)
-
-private theorem covtwoc_three_subgroups_le {G : Type} [Group G] {N H₁ H₂ H₃ : Subgroup G}
-    (hn₁ : H₁ ≤ normalizer (N : Set G)) (hn₂ : H₂ ≤ normalizer (N : Set G))
-    (hn₃ : H₃ ≤ normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) : ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
-  have hconj : ∀ g ∈ normalizer (N : Set G), ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have key : ∀ w ∈ ⁅H₁, H₂⁆, w ∈ normalizer (N : Set G) ∧ ∀ z ∈ H₃, ⁅w, z⁆ ∈ N := by
-    intro w hw
-    have hw' : w ∈ Subgroup.closure {g : G | ∃ g₁ ∈ H₁, ∃ g₂ ∈ H₂, ⁅g₁, g₂⁆ = g} := hw
-    clear hw
-    induction hw' using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨x, hx, y, hy, rfl⟩ := hw
-      refine ⟨?_, fun z hz => covtwoc_three_subgroups_mem hn₁ hn₂ hn₃ h1 h2 hx hy hz⟩
-      have hxN := hn₁ hx
-      have hyN := hn₂ hy
-      rw [commutatorElement_def]
-      exact mul_mem (mul_mem (mul_mem hxN hyN) (inv_mem hxN)) (inv_mem hyN)
-    | one => exact ⟨one_mem _, fun z _ => by simp⟩
-    | mul a b _ _ iha ihb =>
-      refine ⟨mul_mem iha.1 ihb.1, fun z hz => ?_⟩
-      have e1 : ⁅a * b, z⁆ = (a * ⁅b, z⁆ * a⁻¹) * ⁅a, z⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      exact mul_mem (hconj _ iha.1 _ (ihb.2 z hz)) (iha.2 z hz)
-    | inv a _ iha =>
-      refine ⟨inv_mem iha.1, fun z hz => ?_⟩
-      have e1 : ⁅a⁻¹, z⁆ = a⁻¹ * (⁅a, z⁆)⁻¹ * a := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      have := hconj _ (inv_mem iha.1) _ (N.inv_mem (iha.2 z hz))
-      simpa using this
-  exact Subgroup.commutator_le.mpr fun w hw z hz => (key w hw).2 z hz
-
-private theorem covtwoc_commutator_le_inf {G : Type} [Group G] {X Y : Subgroup G}
-    (hX : X ≤ normalizer (Y : Set G)) (hY : Y ≤ normalizer (X : Set G)) : ⁅X, Y⁆ ≤ X ⊓ Y := by
-  refine le_inf (Subgroup.commutator_le.mpr fun x hx y hy => ?_)
-    (Subgroup.commutator_le.mpr fun x hx y hy => ?_)
-  · rw [show ⁅x, y⁆ = x * (y * x⁻¹ * y⁻¹) by rw [commutatorElement_def]; group]
-    exact X.mul_mem hx ((Subgroup.mem_normalizer_iff.mp (hY hy) x⁻¹).mp (X.inv_mem hx))
-  · rw [show ⁅x, y⁆ = (x * y * x⁻¹) * y⁻¹ by rw [commutatorElement_def]]
-    exact Y.mul_mem ((Subgroup.mem_normalizer_iff.mp (hX hx) y).mp hy) (Y.inv_mem hy)
 
 private theorem covtwoc_subsingleton {Y : Type} [Group Y] [Finite Y] [Group.IsPerfect Y]
     (h : IsPGroup 2 Y) : Subsingleton Y := by
@@ -525,7 +402,7 @@ private theorem covtwoc_normal_dichotomy {G : Type} [Group G] [Finite G] {L' K :
   have : (K.subgroupOf L').Normal := hKn
   let π : ↥L' →* Bar2 L' := QuotientGroup.mk' (CFSG.pCore 2 ↥L')
   have : ((K.subgroupOf L').map π).Normal := hKn.map π (QuotientGroup.mk'_surjective _)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     ((K.subgroupOf L').map π) with hc | htop
   · right
     refine Subgroup.commutator_le.mpr fun k hk x hx => ?_
@@ -600,7 +477,7 @@ private theorem covtwoc_commutator_le {G : Type} [Group G] [Finite G] {M L L' Q 
     hQN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L')
   have hLQ : ⁅L', Q⁆ ≤ L ⊓ L' := by
     calc ⁅L', Q⁆ ≤ ⁅L', L⁆ := Subgroup.commutator_mono le_rfl hQL
-      _ ≤ L' ⊓ L := covtwoc_commutator_le_inf hL'L hLL'
+      _ ≤ L' ⊓ L := commutator_le_inf_of_le_normalizer hL'L hLL'
       _ = L ⊓ L' := inf_comm _ _
   have h1 : ⁅⁅L', Q⁆, L'⁆ ≤ pCoreOf 2 L' := (Subgroup.commutator_mono hLQ le_rfl).trans hZ
   have h2 : ⁅⁅Q, L'⁆, L'⁆ ≤ pCoreOf 2 L' := by rwa [Subgroup.commutator_comm Q L']

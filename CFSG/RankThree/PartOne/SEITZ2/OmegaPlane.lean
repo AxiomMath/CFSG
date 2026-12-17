@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -93,12 +95,6 @@ theorem polar_planeLin_f' (h : P.Orth P') (v : V) :
   simp only [planeLin_apply, polar_add_left, polar_smul_left_eq, ef', e'f', ff', f'f', planeA₂]
   ring
 
-theorem sl2_mul_apply (g g' : SpecialLinearGroup (Fin 2) K) (i j : Fin 2) :
-    ((g * g' : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) i j =
-      (g : Matrix (Fin 2) (Fin 2) K) i 0 * (g' : Matrix (Fin 2) (Fin 2) K) 0 j +
-        (g : Matrix (Fin 2) (Fin 2) K) i 1 * (g' : Matrix (Fin 2) (Fin 2) K) 1 j := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem planeLin_one : planeLin P P' (1 : SpecialLinearGroup (Fin 2) K) = 1 := by
   apply LinearMap.ext
   intro v
@@ -113,7 +109,7 @@ theorem planeLin_mul (h : P.Orth P') (g g' : SpecialLinearGroup (Fin 2) K) :
   rw [polar_planeLin_f g' h, polar_planeLin_f' g' h, polar_planeLin_e g' h,
     polar_planeLin_e' g' h]
   conv_rhs => rw [planeLin_apply]
-  simp only [planeLin_apply, planeA₁, planeA₂, planeC₁, planeC₂, sl2_mul_apply]
+  simp only [planeLin_apply, planeA₁, planeA₂, planeC₁, planeC₂, sl_mul_apply]
   module
 
 theorem planeLin_isometry [CharP K 2] (h : P.Orth P') (v : V) :

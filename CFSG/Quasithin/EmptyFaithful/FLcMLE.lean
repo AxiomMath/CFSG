@@ -26,7 +26,7 @@ theorem isPSL_quotient_pCore {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2 �
       exact FLc.not_isPGroup_SLt hn (hX.of_equiv e)
   have e1 : X ⧸ CFSG.pCore 2 X ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e1.symm h
+  exact StatedAPI.statedClassicalModel_of_mulEquiv e1.symm h
 
 theorem mle_parabolic_ne {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
     (hc : Ctx15120 T Mc M Z₁ Z₂ V₁ V₂ L) (hE : CompTypeE15120 L) :

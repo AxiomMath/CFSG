@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76K
 public import CFSG.Quasithin.H13.A6S1372L76A
 public import CFSG.Quasithin.H13.A6S1372L76P
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.QuasithinUnique.Bridge
 open scoped Pointwise IsMulCommutative
 
 namespace A6L76L
-
-theorem injective_of_simple {Γ Q : Type*} [Group Γ] [Group Q] [IsSimpleGroup Γ] [Nontrivial Q]
-    (π : Γ →* Q) (hπ : Function.Surjective π) : Function.Injective π := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal π.ker with h | h
-  · exact h
-  · exfalso
-    obtain ⟨q, hq⟩ := exists_ne (1 : Q)
-    obtain ⟨g, rfl⟩ := hπ q
-    exact hq ((MonoidHom.mem_ker).1 (h ▸ Subgroup.mem_top g))
 
 end A6L76L
 
@@ -122,10 +114,10 @@ theorem lem1376_three (hB : Lem1376L1K) (h37 : A37ForSQTK)
         ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) := Group.isSolvable_of_surjective hR.1
     have := S.isPerfect_tilde hH hK
     exact Group.IsPerfect.not_isSolvable _ hsolv
-  have : IsSimpleGroup (FFModel.altDn n).Gam := A6L76A.isSimpleGroup_alt hn5
-  have hπ : Function.Injective π := A6L76L.injective_of_simple π hR.1
+  have : IsSimpleGroup (FFModel.altDn n).Gam := Bridge.alt_isSimple hn5
+  have hπ : Function.Injective π := SQTK.injective_of_isSimpleGroup_of_surjective π hR.1
   have hrad := A6L76A.rad_eq_bot_of_surjective (Γ := (FFModel.altDn n).Gam)
-    (A6L76A.not_isSolvable_alt hn5) π hR.1
+    (not_isSolvable_alt hn5) π hR.1
   have hHK := S.le_normalizer_of_L1_le hH h37 h38 hK hL1K hrad
   have hUK := S.commutator_UH_eq_of_L1_le hKH hHK hL1K
   rcases (show n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ 9 ≤ n by omega) with rfl | rfl | rfl | rfl | h9

@@ -60,10 +60,6 @@ theorem centralizer_conjSub (g : G) (X : Subgroup G) :
       _ = g * ((g⁻¹ * x * g) * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
       _ = x * y := by group
 
-theorem oTwoUpper_conjSub (g : G) (X : Subgroup G) :
-    oTwoUpper (B6.conjSub g X) = B6.conjSub g (oTwoUpper X) :=
-  oTwoUpper_map (MulAut.conj g).toMonoidHom X
-
 omit [Finite G] in
 theorem mem_normalizer_conjSub {g h : G} {X : Subgroup G}
     (hg : h⁻¹ * g * h ∈ Subgroup.normalizer (X : Set G)) :
@@ -188,7 +184,7 @@ theorem charTwo_CE : QuasithinUnique.CharTwo (Subgroup.centralizer (E : Set G)) 
   obtain ⟨S, hS⟩ := exists_sylow_of_quasithinIsSylowTwo c.sylow
   have hNE : QuasithinUnique.CharTwo (Subgroup.normalizer (E : Set G)) :=
     c.even _ hloc ⟨S, hS ▸ c.TE⟩
-  refine CT.CharTwo.of_normal hNE (Subgroup.centralizer_le_normalizer (E : Set G)) ?_
+  refine QuasithinUnique.CharTwo.of_normal hNE (Subgroup.centralizer_le_normalizer (E : Set G)) ?_
   refine ⟨fun a ha b => ?_⟩
   rw [Subgroup.mem_subgroupOf] at ha ⊢
   exact (Subgroup.mem_normalizer_iff.1

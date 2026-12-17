@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec15
 public import CFSG.RankThree.PartOne.S12.Facts
 public import CFSG.RankThree.PartTwo.Late.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -122,17 +123,6 @@ theorem node1515_of_items (h122 : Node122) (h122b : Node122b) (h123 : Node123) (
       exact h1511 G p A c L E h15 hF12 hout A le_rfl (Or.inr ⟨hfive, rfl⟩) M
         (maximalTwoLocalsContaining_mono (fun x hx => (h5 hfive).1 hx) hM)
 
-theorem centralizer_singleton_le_normalizer_zpowers_aux {G : Type} [Group G] (x : G) :
-    Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  intro g hg
-  have hgx : Commute g x := Subgroup.mem_centralizer_singleton_iff.1 hg
-  have hc : g ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    exact ((hgx.zpow_right n).symm).eq
-  exact Subgroup.centralizer_le_normalizer _ hc
-
 theorem node1515'_of_items (h122 : Node122) (h122b : Node122b) (h123 : Node123) (h124 : Node124)
     (h125 : Node125) (h1511 : Node1511) (h1514 : Node1514')
     (h15u5 : Node1515U5) : Node1515' := by
@@ -164,7 +154,7 @@ theorem node1515'_of_items (h122 : Node122) (h122b : Node122b) (h123 : Node123) 
       have hZ1 : Subgroup.zpowers x ≠ ⊥ := by
         rw [Ne, Subgroup.zpowers_eq_bot]; exact hx1
       have hXN : B₂.map (MulAut.conj n).toMonoidHom ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) :=
-        hB₂Y.trans (inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers_aux x))
+        hB₂Y.trans (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers x))
       have hMX : ∀ M ∈ CFSG.maximalTwoLocalsContaining
           ((B₂.map (MulAut.conj n).toMonoidHom : Subgroup G) : Set G), M ≤ lieNormalizer p E :=
         fun M hM => le_of_conj_maximalTwoLocals hn le_rfl hM
@@ -172,7 +162,7 @@ theorem node1515'_of_items (h122 : Node122) (h122b : Node122b) (h123 : Node123) 
       have hN : Subgroup.normalizer (Subgroup.zpowers x : Set G) ≤ lieNormalizer p E :=
         Sec15Final.normalizer_le_of_forall_maximal hZ1 hZ2 hXN hMX
       exact (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxZ)).trans
-        ((centralizer_singleton_le_normalizer_zpowers_aux x).trans hN)
+        ((ggCentralizer_le_normalizer_zpowers x).trans hN)
     · have hfive : Outcome152Five p E A (lieGenerated p E) := hout.five_of_ne hAE
       have hAY := (h5 hfive).1
       have hZ2 : IsPGroup 2 (omegaOneCenterIn T) :=

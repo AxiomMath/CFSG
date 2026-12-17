@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S1565B
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSylow
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -64,19 +67,6 @@ theorem three_dvd_borel_of_model {Y : Type} [Group Y] [Finite Y] {Ks MKs : Subgr
   have := orderOf_dvd_natCard (⟨(y : Y), hmem⟩ : ↥(Ks ⊓ Subgroup.normalizer (S : Set Y)))
   rw [Subgroup.orderOf_mk, hord] at this
   exact this
-
-theorem exists_unit_orderOf_three {K : Type} [Field K] [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : Kˣ, orderOf ω = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact exists_prime_orderOf_dvd_card' 3 (by rw [Nat.card_units]; exact h)
-
-theorem three_dvd_two_pow_sub_one_of_even {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 m
-  rw [one_pow] at h
-  have e : 2 ^ (m + m) = 4 ^ m := by rw [← two_mul, pow_mul]; norm_num
-  rw [e]
-  simpa using h
 
 section Linear
 

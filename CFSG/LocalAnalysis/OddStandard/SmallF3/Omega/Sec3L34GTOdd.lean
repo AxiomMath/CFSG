@@ -6,30 +6,6 @@ public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
-private theorem l34g_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-theorem l34g_exists_odd_lift {A C : Type} [Group A] [Group C] [Finite A] (φ : A →* C)
-    (hφ : Function.Surjective φ) {c : C} (hc : Odd (orderOf c)) :
-    ∃ a : A, φ a = c ∧ Odd (orderOf a) := by
-  classical
-  obtain ⟨d, hd⟩ := hφ c
-  have hd0 : orderOf d ≠ 0 := (orderOf_pos d).ne'
-  obtain ⟨s, m, hm_odd, hs⟩ := Nat.exists_eq_two_pow_mul_odd hd0
-  have hd'pow : (d ^ (2 ^ s)) ^ m = 1 := by
-    rw [← pow_mul, ← hs, pow_orderOf_eq_one]
-  have hd'odd : Odd (orderOf (d ^ (2 ^ s))) :=
-    hm_odd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hd'pow)
-  have hcop : Nat.Coprime (2 ^ s) (orderOf c) :=
-    (Nat.coprime_two_left.mpr hc).pow_left s
-  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨(d ^ (2 ^ s)) ^ k, ?_, ?_⟩
-  · rw [map_pow, map_pow, hd, hk]
-  · exact hd'odd.of_dvd_nat (orderOf_pow_dvd k)
-
 theorem l34g_isSL23Mod_of_odd_ker {A C : Type} [Group A] [Group C] [Finite A] (ψ : A →* C)
     (hψ : Function.Surjective ψ) (hodd : Odd (Nat.card ψ.ker)) (h : IsSL23Mod C) :
     IsSL23Mod A := by
@@ -59,7 +35,7 @@ theorem l34g_isSL23Mod_of_odd_ker {A C : Type} [Group A] [Group C] [Finite A] (�
       exact Nat.card_congr
         (Subgroup.subgroupOfEquivOfLe (MonoidHom.ker_le_comap ψ (oddCore C))).toEquiv
     rw [← Subgroup.card_ker_mul_card_of_surjective hf]
-    exact (hcard.symm ▸ hodd).mul (l34g_odd_card_oddCore C)
+    exact (hcard.symm ▸ hodd).mul (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C)
   have hθker : θ.ker = (oddCore C).comap ψ := by
     dsimp only [θ]
     rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']

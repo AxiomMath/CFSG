@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.DMod.CliffordEx
 public import CFSG.GF2Type.SmithTypeE.DMod.Planes
 public import CFSG.Certificates.Kernel.SmithD6GramSound
 import CFSG.Certificates.Kernel.SmithD6WtSound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -13,10 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.SmithTypeE.DMod
 
 open CFSG.SmithD6 CFSG.KD.SmithD6 Module
-
-theorem getElem!_eq_getD_toList (B : Array ℕ) (m : ℕ) : B[m]! = B.toList.getD m 0 := by
-  rcases B with ⟨l⟩
-  simp [List.getD_eq_getElem?_getD]
 
 theorem exC_lt_two_pow (s : ℕ) : exC s < 2 ^ 64 := by
   apply Nat.lt_pow_two_of_testBit
@@ -100,11 +97,11 @@ theorem planeSpan_eq_annSub_of_planeL {s : ℕ} {B P : Array ℕ} (hs : s < 2 ^ 
     (h : planeL s B.toList P.toList = true) : planeSpan B = annSub (decode64 s) := by
   obtain ⟨hpos, hlB, -, hann, hpiv⟩ := planeL_sound h
   have hmem : ∀ m < 6, B[m]! ∈ B.toList := fun m hm => by
-    rw [getElem!_eq_getD_toList, List.getD_eq_getElem _ _ (by omega)]
+    rw [KC.LQT.BW.Pf.arr_getN, List.getD_eq_getElem _ _ (by omega)]
     exact List.getElem_mem _
   have hB : ∀ m < 6, B[m]! < 4096 := fun m hm => (hann _ (hmem m hm)).1
   have hp : ∀ j < 6, ∀ k < 6, B[k]!.testBit (P.toList.getD j 0) = (k == j) := fun j hj k hk => by
-    rw [getElem!_eq_getD_toList]
+    rw [KC.LQT.BW.Pf.arr_getN]
     exact hpiv j hj k hk
   have hle : planeSpan B ≤ annSub (decode64 s) := by
     unfold planeSpan
@@ -166,7 +163,7 @@ theorem not_disjoint_of_fComb {B : Array ℕ} (hB : B.size = 6) (h : FComb B.toL
     refine add_mem hy ?_
     obtain ⟨m, hm, rfl⟩ := List.getElem_of_mem hb
     have e : (⟨bs⟩ : Array ℕ)[m]! = bs[m] := by
-      rw [getElem!_eq_getD_toList, List.getD_eq_getElem _ _ hm]
+      rw [KC.LQT.BW.Pf.arr_getN, List.getD_eq_getElem _ _ hm]
     rw [← e]
     exact Submodule.subset_span ⟨⟨m, by omega⟩, rfl⟩
   have hxF : dec12 x ∈ planeSpan fBasis := by

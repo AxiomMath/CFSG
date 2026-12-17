@@ -8,55 +8,11 @@ open CFSG CFSG.Assembly CFSG.StandardType CFSG.StandardType.A8Coord Matrix
 
 namespace CFSG.StandardType.A11
 
-private lemma a11nl_fPow_mem {G : Type} [Group G] (f : Fin 4 → G) (w : Fin 4 → ZMod 7) :
-    fPow f w ∈ Subgroup.closure (Set.range f) := by
-  unfold fPow
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _
-    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 0)) _)
-    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 1)) _))
-    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 2)) _))
-    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 3)) _)
-
-private lemma a11nl_fPow_zero {G : Type} [Group G] (f : Fin 4 → G) : fPow f 0 = 1 := by
-  unfold fPow
-  simp
-
-private lemma a11nl_fPow_add {G : Type} [Group G] (f : Fin 4 → G)
-    (hfcomm : ∀ i j, f i * f j = f j * f i) (hford : ∀ i, orderOf (f i) = 7)
-    (u v : Fin 4 → ZMod 7) : fPow f (u + v) = fPow f u * fPow f v := by
-  let Bs := Subgroup.closure (Set.range f)
-  have : IsMulCommutative ↥Bs := Subgroup.isMulCommutative_closure (k := Set.range f) (by
-    intro a ha b hb _
-    rcases ha with ⟨i, rfl⟩
-    rcases hb with ⟨j, rfl⟩
-    exact hfcomm i j)
-  let : CommGroup ↥Bs := IsMulCommutative.instCommGroup
-  have hFG : ∀ w : Fin 4 → ZMod 7,
-      ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (w i).val : ↥Bs) : G) = fPow f w := by
-    intro w
-    rw [Fin.prod_univ_four]
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_pow]
-    rfl
-  have hfinal : (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ ((u + v) i).val : ↥Bs) =
-      (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (u i).val) *
-      (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (v i).val) := by
-    rw [← Finset.prod_mul_distrib (s := Finset.univ)]
-    apply Finset.prod_congr rfl
-    intro i _
-    rw [Pi.add_apply, ← pow_add]
-    rw [pow_eq_pow_iff_modEq, Subgroup.orderOf_mk, hford i, ← ZMod.natCast_eq_natCast_iff]
-    push_cast
-    rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-  calc fPow f (u + v) = ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ ((u + v) i).val : ↥Bs) : G) := (hFG (u + v)).symm
-    _ = ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (u i).val) * (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (v i).val) : ↥Bs) := by rw [hfinal]
-    _ = ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (u i).val : ↥Bs) : G) * ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (v i).val : ↥Bs) : G) := Subgroup.coe_mul ..
-    _ = fPow f u * fPow f v := by rw [hFG u, hFG v]
-
 private noncomputable def a11nl_fPowHom {G : Type} [Group G] (f : Fin 4 → G)
     (hfcomm : ∀ i j, f i * f j = f j * f i) (hford : ∀ i, orderOf (f i) = 7) :
     Multiplicative (Fin 4 → ZMod 7) →* G where
   toFun := fun v => fPow f (Multiplicative.toAdd v)
-  map_one' := a11nl_fPow_zero f
+  map_one' := a11br_fpow_zero f
   map_mul' := fun u v => a11nl_fPow_add f hfcomm hford (Multiplicative.toAdd u) (Multiplicative.toAdd v)
 
 private lemma a11nl_fPowHom_range {G : Type} [Group G] (f : Fin 4 → G)
@@ -104,7 +60,7 @@ private lemma a11nl_fPow_nsmul {G : Type} [Group G] (f : Fin 4 → G)
     (hfcomm : ∀ i j, f i * f j = f j * f i) (hford : ∀ i, orderOf (f i) = 7)
     (k : ℕ) (v : Fin 4 → ZMod 7) : fPow f (k • v) = (fPow f v) ^ k := by
   induction k with
-  | zero => simp [a11nl_fPow_zero]
+  | zero => simp [a11br_fpow_zero]
   | succ k ih => rw [succ_nsmul, a11nl_fPow_add f hfcomm hford, ih, pow_succ]
 
 private lemma a11nl_fPow_one_vec {G : Type} [Group G] (f : Fin 4 → G) :
@@ -284,7 +240,7 @@ theorem a11NbrLineInput_holds : A11NbrLineInput := by
       have h7u : (7 : ℕ) • u = 0 := by
         funext i
         fin_cases i <;> simp [u, nsmul_eq_mul, h70]
-      rw [h7u, a11nl_fPow_zero]
+      rw [h7u, a11br_fpow_zero]
     have hc : c ≠ 1 := by
       intro hc1
       apply hy'_not

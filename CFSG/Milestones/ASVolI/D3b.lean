@@ -13,6 +13,7 @@ public import CFSG.Quasithin.Background.D36GluedA5Holds
 import CFSG.Quasithin.Background.RonanD37Main
 import CFSG.Quasithin.Background.RonanD321
 public import CFSG.Milestones.ASVolI.D2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -168,7 +169,7 @@ section D39
 theorem as_D_3_9
     : D_3_9 := by
   intro W _ _ M Mp T L V hD hqM hcase A hA
-  rcases CFSG.Quasithin.H13.d38_mp_cases CFSG.Quasithin.Vol2.Ch10.SecA.a38ForSQTKCat_proved hD.hyp
+  rcases CFSG.Quasithin.H13.d38_mp_cases H13.A7.a38ForSQTKCat_holds hD.hyp
     with hMp | ⟨t, htT, htn, hMp⟩
   · exact ⟨fun hAf => RonanD39.d39_one_L hD hMp hqM hcase hA hAf,
       fun hnf => RonanD39.d39_two_L hD hMp hqM hcase hA hnf⟩
@@ -282,7 +283,7 @@ private theorem d35_fstar (hD : D3Std M Mp T L V) (hMp : Mp = L) :
 
 private theorem d35_quasi (hD : D3Std M Mp T L V) (hMp : Mp = L) :
     CFSG.IsQuasisimple ↥(autSub L V) :=
-  lred3_isQuasisimple_autSub (le_stabSub_of_forall_memQ2 (d35_inv hD hMp)) hD.hyp.quasi
+  Quasithin.n7_isQuasisimple_autSub (RonanD34.leStab_of_inv (d35_inv hD hMp)) hD.hyp.quasi
     (lred3_exists_ne hD.hyp hMp)
 
 private theorem d35_ff (hD : D3Std M Mp T L V) (hMp : Mp = L)
@@ -291,7 +292,7 @@ private theorem d35_ff (hD : D3Std M Mp T L V) (hMp : Mp = L)
       BinaryNaturalSL L V (V ⊓ fixV L) 5 1 ∨ A7Four L V ⊥) :
     IsFFModule (autSub (Mp ⊔ T) V) := by
   obtain ⟨A, hA, hA1, hAe, hcard⟩ := RonanD35.isFFModule_of_d35List
-    (fun w => by rw [← sq]; exact hD.hyp.exp w) (le_stabSub_of_forall_memQ2 (d35_inv hD hMp)) h5
+    (fun w => by rw [← sq]; exact hD.hyp.exp w) (RonanD34.leStab_of_inv (d35_inv hD hMp)) h5
   exact ⟨A, hA.trans (autSub_mono ((le_of_eq hMp.symm).trans le_sup_left) V), hA1, hAe, hcard⟩
 
 private theorem d35_five (hD : D3Std M Mp T L V) (hMp : Mp = L)
@@ -367,18 +368,6 @@ end
     D3Std M Mp T L V → Mp = L → V ⊓ fixV L ≠ ⊥ → L ≤ ffJ M →
       M ≤ stabSub V ∧ V = orbSup T V ∧ orbSup T V = ⊤
 
-theorem commV_eq_top_of_gen {W : Type} [CommGroup W] {M L : Subgroup (MulAut W)} {V : Subgroup W}
-    (hn : ∀ m ∈ M, ∀ k ∈ L, m * k * m⁻¹ ∈ L) (hcomm : commSub V L = V)
-    (hgen : (⨆ m ∈ M, V.map m.toMonoidHom) = ⊤) : commV L = ⊤ := by
-  rw [eq_top_iff, ← hgen]
-  refine iSup₂_le fun m hm => ?_
-  have h1 : V.map m.toMonoidHom = (commSub V L).map m.toMonoidHom := by rw [hcomm]
-  rw [h1, commSub, MonoidHom.map_closure]
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨_, ⟨x, hx, w, hw, rfl⟩, rfl⟩
-  refine Subgroup.subset_closure ⟨m * x * m⁻¹, hn m hm x hx, m w, ?_⟩
-  simp [MulAut.mul_apply]
-
 section
 
 
@@ -394,7 +383,7 @@ private theorem d320_aux
   have hcommV : commSub V Mp = V := by
     rw [← commOf_eq_commSub]
     exact hD'.irr.2.2.1
-  have hcomm : commV Mp = ⊤ := commV_eq_top_of_gen hn hcommV hD'.gen
+  have hcomm : commV Mp = ⊤ := Z391.commV_eq_top hn hcommV hD'.gen
   have hq : CFSG.IsQuasisimple ↥Mp := hD'.quasi
   have hO2 : pCoreOf 2 M = ⊥ := D31.pCoreOf_eq_bot hD'
   have hJM : ffJ M ≤ M := B6.ffJ_le M
@@ -405,13 +394,13 @@ private theorem d320_aux
     intro h
     rw [h] at hLJ
     exact hMpne (le_bot_iff.mp hLJ)
-  have hJq : IsQuotientOfSQTKTC ↥(ffJ M) := n6_isQuotientOfSQTK_of_le hJM hD'.qsqtk
+  have hJq : IsQuotientOfSQTKTC ↥(ffJ M) := Quasithin.isQuotientOfSQTK_of_le_aux hJM hD'.qsqtk
   have hQJ : pCoreOf 2 (ffJ M) = ⊥ := by
     have := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 (ffJ M) M hJM
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hJM).2 (B6.le_normalizer_ffJ M))
     rw [hO2] at this
     exact le_bot_iff.1 this
-  have hb53 : B53Hyp (ffJ M) := ⟨hQJ, (InternalSec.ffJ_ffJ M).symm, n6_b53_clause hJq⟩
+  have hb53 : B53Hyp (ffJ M) := ⟨hQJ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ M).symm, n6_b53_clause hJq⟩
   have hcases := asB56_holds W hW2 (ffJ M) hJne hb53
   have hF : quasithinGenFitting (ffJ M) = Mp :=
     InternalSec.quasithinGenFitting_eq_of_b56Cases_of_commV hLJ hJn hq hcomm hcases
@@ -422,7 +411,7 @@ private theorem d320_aux
   have hq' := FFC.isQuotientOfSQTKTauCeti_of_b53 hb53
   have hSQ := FFC.sqtk_of_le asA21SQTKSection hq' hLG hqF
   have hB51 : B51Hyp (ffJ M) (quasithinGenFitting (ffJ M)) :=
-    ⟨by rw [sup_eq_left.2 (FFC.centerOf_le_genFitting (ffJ M))], hqF, hSQ, hLG, hb53.1, hb53.2.1⟩
+    ⟨by rw [sup_eq_left.2 (C124.centerOf_le_genFitting' (ffJ M))], hqF, hSQ, hLG, hb53.1, hb53.2.1⟩
   have hconc := B5.asB51_holds W hW2 (ffJ M) (quasithinGenFitting (ffJ M)) hB51
   rw [hF] at hconc
   have hP2 : B51Part2 Mp := hconc.2.1

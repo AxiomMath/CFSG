@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenTwelveRanksNotLe
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Table
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightOdd
 public import CFSG.Quasithin.Background.FFC6P
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,7 +49,7 @@ theorem s168e3_a7Four_spaceData
     rw [hspan] at h
     exact h.symm
   have hst : H ≤ stabSub U₁ :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant
+    Quasithin.le_stabSub_of_forall
       (CFSG.Quasithin.SmithD321.commSub_isInv (⊤ : Subgroup W) H)
   have hrowKeep := hrow
   obtain ⟨α, hreal⟩ := hrow
@@ -73,7 +74,7 @@ theorem s168e3_a7Four_spaceData
     exact ⟨α, hrec⟩
   have hsqU₁ : ∀ v : ↥U₁, v * v = 1 := fun v =>
     Subtype.ext (by
-      have h := s15_Infra_vtil_sq_eq_one V₀ V hV (v : W)
+      have h := s15_LP_vtil_sq_eq_one V₀ V hV (v : W)
       rwa [pow_two] at h)
   have hfixY : fixV (autSub H U₁) = ⊥ :=
     CFSG.Quasithin.H13.A6.A6L76R.fixV_eq_bot_of_a7Four ↥U₁ (autSub H U₁) hsqU₁
@@ -141,9 +142,9 @@ theorem s16h_blockBound_one_of_a7Four_of_five_le_p
   have hcomm : ∀ a b : ↥U₁, a * b = b * a := fun a b => mul_comm a b
   have hsq : ∀ a : ↥U₁, a * a = 1 := fun a => by
     apply Subtype.ext
-    simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV (a : W)
+    simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV (a : W)
   have h20160 : Nat.card (MulAut ↥U₁) = 20160 :=
-    CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.card_mulAut_of_elemAb_sixteen hcomm hsq hcardU
+    card_mulAut_sixteen hcomm hsq hcardU
   have hp2 : ¬ p ^ 2 ∣ Nat.card (MulAut ↥U₁) := by
     rw [h20160]
     intro hdiv
@@ -172,7 +173,7 @@ theorem s16h_blockBound_one_of_a7Four_of_five_le_p
       (k := 1) (by simpa using hp2)
   intro E hE hEab
   have hEstab : E ≤ stabSub U₁ := by
-    refine CFSG.Quasithin.B1.le_stabSub_of_invariant ?_
+    refine Quasithin.le_stabSub_of_forall ?_
     intro g hg w hw
     exact CFSG.Quasithin.SmithD321.commSub_stab (D := (⊤ : Subgroup W)) (K := H) (g := g)
       (hE hg).2 (fun v _ => Subgroup.mem_top v) w hw

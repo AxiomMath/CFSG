@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End43W
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_isSylowTwoIn_le' {H Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsPGroup 2 Q) :
-    ∃ T : Subgroup G, IsSylowTwoIn T H ∧ Q ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (Q.subgroupOf H) := hQ.of_equiv (subgroupOfEquivOfLe hQH).symm
-  obtain ⟨P, hP⟩ := hp.exists_le_sylow
-  refine ⟨(P : Subgroup H).map H.subtype, ⟨map_subtype_le _, P, ?_⟩, ?_⟩
-  · exact (comap_map_eq_self_of_injective H.subtype_injective _).symm
-  · intro q hq
-    exact ⟨⟨q, hQH hq⟩, hP (mem_subgroupOf.mpr hq), rfl⟩
 
 theorem three_le_pRank_of_held
     {K : Subgroup G}

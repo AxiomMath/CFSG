@@ -2,14 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutKernels
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialSporadicBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 
 open Subgroup
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial
-  (SignalizerTrivialOn injective_conj_of_center_eq_bot)
+open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial (SignalizerTrivialOn)
 
 theorem conj_comm_of_fix_uc6 {K : Type} [Group K] (α : MulAut K) (e : K) (h : α e = e) :
     MulAut.conj e * α = α * MulAut.conj e := by
@@ -23,7 +23,7 @@ theorem conj_comm_of_fix_uc6 {K : Type} [Group K] (α : MulAut K) (e : K) (h : �
 theorem SylowAutSelfCent.eq_conj_of_fix {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
     (hA : SylowAutSelfCent K p) (hcen : Subgroup.center K = ⊥) {E : Subgroup K} (hE : Nat.card E = p ^ 2)
     (α : MulAut K) (hα : ∀ e ∈ E, α e = e) : ∃ e ∈ E, α = MulAut.conj e := by
-  have hinj := injective_conj_of_center_eq_bot hcen
+  have hinj := conj_inj_of_center_bot hcen
   set B : Subgroup (MulAut K) := E.map (MulAut.conj : K →* MulAut K) with hB
   have hBcard : Nat.card B = p ^ 2 := by rw [hB, Subgroup.card_map_of_injective hinj, hE]
   obtain ⟨R, hBR⟩ := (IsPGroup.of_card hBcard).exists_le_sylow

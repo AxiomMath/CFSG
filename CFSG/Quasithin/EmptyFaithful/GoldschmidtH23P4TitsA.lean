@@ -55,7 +55,7 @@ theorem CenAt.of_conj {Γ : Type*} [Group Γ] {S T : Subgroup Γ} (m : Γ)
 theorem exists_conj_of_isSylowTwoOf {Γ : Type*} [Group Γ] [Finite Γ] {S T : Subgroup Γ}
     (hS : IsSylowTwoOf S ⊤) (hT : IsSylowTwoOf T ⊤) :
     ∃ m : Γ, ∀ x : Γ, x ∈ S ↔ m⁻¹ * x * m ∈ T := by
-  rw [isSylowTwoOf_top_iff] at hS hT
+  rw [X1512.sylow_top_iff] at hS hT
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let S' : Sylow 2 Γ := hS.1.toSylow hS.2
   let T' : Sylow 2 Γ := hT.1.toSylow hT.2
@@ -80,13 +80,7 @@ theorem CenOvergroup.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y
   rw [cenOvergroup_iff]
   intro S₀ hS
   refine CenAt.of_map e ((cenOvergroup_iff.1 h) _ ?_)
-  rw [isSylowTwoOf_top_iff] at hS ⊢
+  rw [X1512.sylow_top_iff] at hS ⊢
   exact ⟨hS.1.map _, by rw [Subgroup.index_map_equiv]; exact hS.2⟩
-
-theorem center_eq_bot_transport {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  have h1 := Subgroup.map_center_eq e
-  rw [h] at h1
-  exact Subgroup.map_injective e.injective (h1.trans (Subgroup.map_bot _).symm)
 
 end CFSG.Quasithin.H23P4

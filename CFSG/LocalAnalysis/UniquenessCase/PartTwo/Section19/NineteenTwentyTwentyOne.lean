@@ -156,7 +156,7 @@ theorem false_of_A7_or_L32 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : S
     have h4 : ((⟨(e : G) * (x : G) * (e : G)⁻¹, hmemD⟩ : ↥Dsub) / x) ∈
         CFSG.pCore 2 ↥Dsub := QuotientGroup.eq_iff_div_mem.mp h3
     have h5 : (((⟨(e : G) * (x : G) * (e : G)⁻¹, hmemD⟩ : ↥Dsub) / x : ↥Dsub) : G) ∈
-        pCoreOf 2 Dsub := (CFSG.mem_openPCoreOf_iff _).mpr h4
+        pCoreOf 2 Dsub := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr h4
     simpa [div_eq_mul_inv, mul_assoc] using h5
   have hEpcore : E ≤ normalizer (pCoreOf 2 Dsub : Set G) :=
     hEN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Dsub)
@@ -171,9 +171,9 @@ theorem false_of_A7_or_L32 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : S
     have hsm : ((e • y : ↥Dsub) : G) = (e : G) * (y : G) * (e : G)⁻¹ :=
       Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe (A := E) (K := Dsub) e y
     have h1 : (y : ↥Dsub) ∈ N ↔ (y : G) ∈ pCoreOf 2 Dsub :=
-      (CFSG.mem_openPCoreOf_iff y).symm
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff y).symm
     have h2 : e • y ∈ N ↔ ((e • y : ↥Dsub) : G) ∈ pCoreOf 2 Dsub :=
-      (CFSG.mem_openPCoreOf_iff (e • y)).symm
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (e • y)).symm
     rw [h2, h1, hsm]
     exact hiffG
   have hNsolv : Group.IsSolvable ↥N := by
@@ -202,7 +202,7 @@ theorem false_of_A7_or_L32 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : S
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, hxsm, mul_assoc]
       rw [hval]
       exact hcom e x
-    rw [← CFSG.mem_openPCoreOf_iff]
+    rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
     exact hmem
   have hlift := CFSG.SolvableHall.coprime_solvable_kernel_fixed_point_lifting
     (A := ↥E) (G := ↥Dsub) N hinv hNsolv hcop
@@ -224,7 +224,7 @@ theorem false_of_A7_or_L32 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : S
     have hcG : (c : G) ∈ (CFSG.fixedPointSubgroup ↥E ↥Dsub).map Dsub.subtype :=
       Subgroup.mem_map_of_mem _ hc
     have hxG : ((c⁻¹ * (⟨x, hx⟩ : ↥Dsub) : ↥Dsub) : G) ∈ pCoreOf 2 Dsub :=
-      (CFSG.mem_openPCoreOf_iff _).mpr hcx'
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hcx'
     rw [hxval]
     exact Subgroup.mul_mem_sup hcG hxG
   have hCM : (CFSG.fixedPointSubgroup ↥E ↥Dsub).map Dsub.subtype ≤ D.M := by
@@ -328,7 +328,7 @@ theorem p19_19_false (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : Subgrou
       rw [hc]
       have hq : CFSG.EvenSmallLie.CatalogOrders.lieOrd .PSL 2 (2 ^ S17.nOf L) =
           CFSG.Open.ordA 1 (2 ^ S17.nOf L) := rfl
-      rw [hq, CFSG.Quasithin.H13.VolI.ordA_one_two_pow hn1]
+      rw [hq, Quasithin.Vol2.Ch11.SecB.ordA_one_two_pow_eq hn1]
     have hmem0 := hJ0shape (Bar2 Dsub) (barOfInter D.M Dsub) hshape
     obtain ⟨e⟩ := nonempty_bar2_jzero_equiv D.M Dsub
     have hmem1 : Nat.card (Bar2 (S17.oUpperTwo (Opp 2 (Dsub ⊓ D.M)))) ∈
@@ -353,11 +353,11 @@ theorem card_neq_of_p19_16_4 (D : Data G) {Dsub : Subgroup G} (h4 : P19_16_4 D D
         constructor <;> rw [hc] <;> norm_num
       · have hΩ' : IsOmegaPlus (Bar2 Dsub) 6 1 := by simpa [IsOmegaEps2] using hΩ
         have hA8 := s15k_omp6_isAlt8 hΩ'
-        have hc := CFSG.Quasithin.Vol2.Ch11.SecA.card_of_isAlt (k := 8) (by norm_num) hA8
+        have hc := Quasithin.Ch1Four.card_of_isAlt' (k := 8) (by norm_num) hA8
         norm_num at hc
         constructor <;> rw [hc] <;> norm_num
     · have hA8 : IsAlt (Bar2 Dsub) 8 := by simpa using hAlt
-      have hc := CFSG.Quasithin.Vol2.Ch11.SecA.card_of_isAlt (k := 8) (by norm_num) hA8
+      have hc := Quasithin.Ch1Four.card_of_isAlt' (k := 8) (by norm_num) hA8
       norm_num at hc
       constructor <;> rw [hc] <;> norm_num
   · rcases hdata with ⟨ε, hΩ, -⟩ | ⟨hAlt, -⟩
@@ -378,7 +378,7 @@ theorem card_neq_of_p19_16_4 (D : Data G) {Dsub : Subgroup G} (h4 : P19_16_4 D D
         rw [hval] at hc
         constructor <;> rw [hc] <;> norm_num
     · have hA10 : IsAlt (Bar2 Dsub) 10 := by simpa using hAlt
-      have hc := CFSG.Quasithin.Vol2.Ch11.SecA.card_of_isAlt (k := 10) (by norm_num) hA10
+      have hc := Quasithin.Ch1Four.card_of_isAlt' (k := 10) (by norm_num) hA10
       norm_num at hc
       constructor <;> rw [hc] <;> norm_num
 
@@ -400,7 +400,7 @@ theorem nineteen_twenty_one (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : 
     have hshape : Shape19_16_124 (Bar2 Dsub) (barOfInter D.M Dsub) := Or.inl ⟨h1.1, h1.2⟩
     have hJ0le : S17.oUpperTwo (Opp 2 (Dsub ⊓ D.M)) ≤ IOf D p L := h18.1 (Or.inl h1)
     have hcard : Nat.card (Bar2 Dsub) = 1814400 := by
-      have hc := CFSG.Quasithin.Vol2.Ch11.SecA.card_of_isAlt (k := 10) (by norm_num) h1.1
+      have hc := Quasithin.Ch1Four.card_of_isAlt' (k := 10) (by norm_num) h1.1
       norm_num at hc
       exact hc
     exact p19_19_false D h hshape hJ0 h17 h123 h13 hforce (h19.1 (Or.inl h1) hJ0le)
@@ -415,7 +415,7 @@ theorem nineteen_twenty_one (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : 
     have hcard : Nat.card (Bar2 Dsub) = 1080 := by
       obtain ⟨hcover, hZcard⟩ := h2.1
       have hcardq : Nat.card (Bar2 Dsub ⧸ Subgroup.center (Bar2 Dsub)) = 360 := by
-        have hc := CFSG.Quasithin.Vol2.Ch11.SecA.card_of_isAlt (k := 6)
+        have hc := Quasithin.Ch1Four.card_of_isAlt' (k := 6)
           (by norm_num) hcover.2
         norm_num at hc
         exact hc

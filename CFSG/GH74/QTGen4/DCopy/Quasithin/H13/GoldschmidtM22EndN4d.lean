@@ -33,7 +33,7 @@ theorem conj_inf_normalizer_le_CHU_F4 (h6210 : Stmt6_2_10_F4) (h6211 : Stmt6_2_1
     conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G) ≤ CHU T L V := by
   obtain ⟨a, haV, haC, hg⟩ := exists_a_noncomm_F4 hk h P hZ h6210
   obtain ⟨hτ, hNa⟩ := P.swap_norm a haV haC
-  have hτ2 : (P.ψ a).support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hτ
+  have hτ2 : (P.ψ a).supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτ
   intro x hx
   obtain ⟨hxVg, hxN⟩ := Subgroup.mem_inf.mp hx
   have hxH : x ∈ HH T := hk.K_le_HH (Subgroup.mem_sup_right hxVg)
@@ -78,7 +78,7 @@ theorem V1_inf_centralizer_F4 (h6210 : Stmt6_2_10_F4) (h6211 : Stmt6_2_11_F4) :
     omega
   have hZC : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (V : Set G) :=
     fun z hz => Subgroup.mem_centralizer_iff.mpr fun v hv =>
-      B2F.isElemAbelian_comm h.toHyp611.isElemAbelian hv (Z_le_V h hZ hz)
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian hv (Z_le_V h hZ hz)
   refine (Subgroup.eq_of_le_of_card_ge (le_inf ?_ hZC) (by rw [hc, hZ])).symm
   exact (hk.V0_inf_V1 h hZ).symm.le.trans inf_le_right
 

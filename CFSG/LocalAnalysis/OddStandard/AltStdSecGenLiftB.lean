@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenLift
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenOdd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -124,7 +127,7 @@ theorem exists_wreath_lift {O R B : Subgroup N} [O.Normal] (hOodd : Odd (Nat.car
       apply Subtype.ext
       show (k : N ⧸ O) * π g = π g * k
       rw [← hqk, ← map_mul, ← map_mul, hQQz q hq g hgz]
-    rw [center_eq_bot_of_alt (by omega : 4 ≤ m) eK] at hcen
+    rw [center_eq_bot_of_mulEquiv_alt (by omega : 4 ≤ m) eK] at hcen
     have h1 : π g = 1 := congrArg Subtype.val (Subgroup.mem_bot.1 hcen)
     have hgO : g ∈ O := (QuotientGroup.eq_one_iff g).1 h1
     have : g ∈ Q ⊓ O := ⟨hgQ, hgO⟩
@@ -176,7 +179,7 @@ theorem exists_wreath_lift {O R B : Subgroup N} [O.Normal] (hOodd : Odd (Nat.car
         calc (g : N ⧸ O) * k = k * ((k : N ⧸ O)⁻¹ * g) * k := by group
           _ = k * ((g : N ⧸ O) * (k : N ⧸ O)⁻¹) * k := by rw [← h3]
           _ = k * g := by group
-      rw [center_eq_bot_of_alt (by omega : 4 ≤ m) eK] at hcen
+      rw [center_eq_bot_of_mulEquiv_alt (by omega : 4 ≤ m) eK] at hcen
       exact hcen
     have : δ (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, hab, inv_mul_cancel]
     exact inv_mul_eq_one.1 (hker _ this)
@@ -251,7 +254,7 @@ theorem exists_wreath_lift {O R B : Subgroup N} [O.Normal] (hOodd : Odd (Nat.car
     obtain ⟨wa, hwaR, hwa⟩ : ∃ w ∈ R, xh ⟨a, ha⟩ = w * a := ⟨_, hdef ⟨a, ha⟩, hxo ⟨a, ha⟩⟩
     obtain ⟨wc, hwcR, hwc⟩ : ∃ w ∈ R, xh ⟨c, hc⟩ = w * c := ⟨_, hdef ⟨c, hc⟩, hxo ⟨c, hc⟩⟩
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hwa, hwc,
-      comm_mul_central_left (hRc hwaR), comm_mul_central_right (hRc hwcR)]
+      comm_central_left (hRc hwaR), comm_central_right (hRc hwcR)]
   have hxeq : ∀ b : ↥B, xh b = (b : N) := by
     intro b
     obtain ⟨b', hb', hbb⟩ := hT b.2

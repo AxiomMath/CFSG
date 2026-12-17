@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S8.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 public import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeData
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KernelTrivialThreeCo2
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co2
 public import CFSG.RankThree.PartTwo.Census.Sporadic.RankThree46F2
 public import CFSG.RankThree.PartOne.KF.ClsBasic
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt73
@@ -13,6 +12,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma83Inputs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KernelTrivialThreeCo1
 public import CFSG.RankThree.PartTwo.Census.Sporadic.Co1
 public import CFSG.Sporadic.Bridge.Co1Surj
+import Certificates.Kernel.LocalQT.SR.Co2
+public import Certificates.Data.CFSGNative.SectionRank.Co2
+public meta import Certificates.Data.CFSGNative.SectionRank.Co2
 
 public section
 
@@ -111,18 +113,6 @@ theorem isElemAbelian_of_class {Q : Type*} [Group Q] {p : ℕ} {E : Subgroup Q}
     (h : CFSG.IsElementaryAbelian p E) : IsElemAbelian p E :=
   ⟨h.toIsMulCommutative, fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian (A := E) x hx⟩
 
-theorem isElemAbelian_map_equiv {Q R : Type*} [Group Q] [Group R] {p : ℕ} (ψ : Q ≃* R)
-    {E : Subgroup Q} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map ψ.toMonoidHom) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨a', ha', rfl⟩⟩ := a
-    obtain ⟨_, ⟨b', hb', rfl⟩⟩ := b
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul]
-    exact congrArg _ (congrArg Subtype.val (hE.1.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩))
-  · rintro _ ⟨a', ha', rfl⟩
-    rw [← map_pow, hE.2 a' ha', map_one]
-
 theorem exists_elemAbelian_of_equiv {Y X : Type*} [Group Y] [Group X] {k : ℕ}
     (hE : ∃ E : Subgroup Y, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k) (ψ : Y ≃* X) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k := by
@@ -160,12 +150,12 @@ theorem i1016Co2At_holds
   have hZ : Subgroup.center (PQuot 3 L) = ⊥ :=
     CFSG.AGLEmbedding.center_eq_bot_of_kernelTrivialAt
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.kernelTrivialAt_three_Co2 eS
-      (I2611.isPGroup_center_pQuot' hp3 L)
+      (l227_isPGroup_center_pQuot hp3 L)
   let ψ : PQuot 3 L ≃* CFSG.Blueprint.NativeSporadic.Co2 :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eS
   refine ⟨by rw [hZ, Subgroup.card_bot], ?_, ?_⟩
   · obtain ⟨Eb, hEb, hEbc⟩ :=
-      exists_elemAbelian_of_equiv CFSG.SectionRank.Co2_elementary_three_rank_four ψ.symm
+      exists_elemAbelian_of_equiv CertificateChecks.KernelLocalQT.co2_elem ψ.symm
     obtain ⟨W, hWL, hWe, hWc⟩ := lift_elemAbelian hp3 hEb
     exact ⟨W, hWL, hWe, hWc.trans hEbc⟩
   · obtain ⟨U, E, hU2, hU1, hEN, hEe, hEc⟩ := exists_local_of_equiv
@@ -192,7 +182,7 @@ theorem co1_row {X K : Subgroup G} (hK : GLAPComponent 3 X K)
   have hZ : Subgroup.center (PQuot 3 K) = ⊥ :=
     CFSG.AGLEmbedding.center_eq_bot_of_kernelTrivialAt
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.kernelTrivialAt_three_Co1 eS
-      (I2611.isPGroup_center_pQuot' hp3 K)
+      (l227_isPGroup_center_pQuot hp3 K)
   let ψ : PQuot 3 K ≃* CFSG.Blueprint.NativeSporadic.Co1 :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eS
   refine ⟨hZ, ?_⟩
@@ -235,7 +225,7 @@ theorem i1016Co1At_holds (G : Type) [Group G] [Finite G] : S8.L83.I1016Co1At G :
     congr 1
     exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxC) k k.2)
   rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
-  exact S8.L84.eq_one_of_mem_core Nat.prime_three ⟨_, hcen, rfl⟩ (hEe.2 x hxE)
+  exact eq_one_of_mem_glaPPrimeCoreOf' Nat.prime_three ⟨_, hcen, rfl⟩ (hEe.2 x hxE)
 
 theorem i1016At89_co1 (G : Type) [Group G] [Finite G] :
     ∀ X J : Subgroup G, CFSG.Open.IsKGroup ↥X → GLAPComponent 3 X J →

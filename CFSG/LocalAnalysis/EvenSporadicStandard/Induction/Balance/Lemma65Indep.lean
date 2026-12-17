@@ -2,29 +2,13 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Balance
 
 open Subgroup
-
-theorem two_mul_card_le_of_lt {Γ : Type*} [Group Γ] [Finite Γ] {A B : Subgroup Γ} (h : A < B) :
-    2 * Nat.card A ≤ Nat.card B := by
-  obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le h.le
-  have hB : 0 < Nat.card B := Nat.card_pos
-  have hc1 : c ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hc
-    exact h.ne (Subgroup.eq_of_le_of_card_ge h.le (le_of_eq hc))
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hc
-    exact hB.ne' hc
-  have h2c : 2 ≤ c := by omega
-  rw [hc]
-  calc 2 * Nat.card A ≤ c * Nat.card A := Nat.mul_le_mul_right _ h2c
-    _ = Nat.card A * c := mul_comm _ _
 
 theorem pow_card_le_card_closure {Γ : Type*} [Group Γ] [Finite Γ] {S : Set Γ}
     (h : ∀ w ∈ S, w ∉ Subgroup.closure (S \ {w})) (T : Finset Γ) (hT : (T : Set Γ) ⊆ S) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153NDef
 public import CFSG.Quasithin.Background.S1567Z4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,8 +32,8 @@ theorem bridgeD_relIndex (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ 
     have e1 : (M ⊓ Subgroup.normalizer (E : Set G)) ⊓ Subgroup.centralizer (E : Set G) =
         M ⊓ Subgroup.centralizer (E : Set G) := by
       rw [inf_assoc, inf_eq_right.mpr hCN]
-    rw [← e1, S1567.relIndex_inf_eq_relIndex_sup
-      (inf_le_right.trans (S1567.normalizer_le_normalizer_CE E)), ← S1567.normalizer_eq_sup k]
+    rw [← e1, GH74.QTGen4.DSGen4.sylowS_relIndex_inf
+      (inf_le_right.trans (normalizer_le_normalizer_CE E)), ← S1567.normalizer_eq_sup k]
   rw [h1, h2, Subgroup.inf_relIndex_right]
   rfl
 

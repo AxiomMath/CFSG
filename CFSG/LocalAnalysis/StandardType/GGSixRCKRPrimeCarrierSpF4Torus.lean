@@ -12,11 +12,9 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
@@ -45,10 +43,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -64,6 +60,7 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate8117
 public import Certificates.Certificate9
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -97,36 +94,6 @@ theorem rootDiagUnit_conj_eq_of_eqOn
   have hmem : f g = f' g := hle hg
   simpa only [f, f', MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hmem
 
-private theorem single_mem_parabolicRoots_of_mem {τ : Tag} {J : Set (Fin τ.rank)} {k : Fin τ.rank}
-    (hk : k ∈ J) : (Pi.single k 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J := by
-  refine ⟨isRoot_single τ k, fun i hi => ?_⟩
-  have hne : i ≠ k := fun h => hi (by simpa [h] using hk)
-  exact Pi.single_eq_of_ne (i := k) (i' := i) hne 1
-
-private theorem neg_single_mem_parabolicRoots_of_mem {τ : Tag} {J : Set (Fin τ.rank)}
-    {k : Fin τ.rank} (hk : k ∈ J) :
-    (-Pi.single k 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J := by
-  refine ⟨isRoot_neg_single τ k, fun i hi => ?_⟩
-  have hne : i ≠ k := fun h => hi (by simpa [h] using hk)
-  simp [Pi.single_eq_of_ne (i := k) (i' := i) hne]
-
-private theorem torusElt_mem_rootSpan_of_single
-    {τ : Tag} {K : Type} [Field K]
-    {S : Set (Fin τ.rank → ℤ)} {k : Fin τ.rank}
-    (h1 : (Pi.single k 1 : Fin τ.rank → ℤ) ∈ S)
-    (h2 : (-Pi.single k 1 : Fin τ.rank → ℤ) ∈ S) (t : Kˣ) :
-    torusElt τ K k t ∈ rootSpan τ K S := by
-  have hx : ∀ c, xUnit τ K k c ∈ rootSpan τ K S := fun c => by
-    rw [← pinnedX_single]
-    exact pinnedX_mem_rootSpan h1 c
-  have hy : ∀ c, yUnit τ K k c ∈ rootSpan τ K S := fun c => by
-    rw [← pinnedX_neg_single]
-    exact pinnedX_mem_rootSpan h2 c
-  have hw : ∀ s : Kˣ, weylElt τ K k s ∈ rootSpan τ K S := fun s => by
-    rw [CFSG.LieType.Chevalley.weylElt_eq_xUnit_mul]
-    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-  exact mul_mem (hw t) (hw (-1))
-
 private theorem exists_rootDiagUnit_eq_on_f4LeviB3
     {L : Type} [Field L] [IsAlgClosed L]
     (l : Fin Tag.F4.rank → Lˣ) :
@@ -157,12 +124,12 @@ private theorem exists_rootDiagUnit_eq_on_f4LeviB3
   · change torusElt Tag.F4 L 0 u0 * torusElt Tag.F4 L 1 u1 * torusElt Tag.F4 L 2 u2 ∈
       rootSpan Tag.F4 L (parabolicRoots Tag.F4 f4LeviB3)
     exact mul_mem (mul_mem
-      (torusElt_mem_rootSpan_of_single (single_mem_parabolicRoots_of_mem hJ0)
-        (neg_single_mem_parabolicRoots_of_mem hJ0) u0)
-      (torusElt_mem_rootSpan_of_single (single_mem_parabolicRoots_of_mem hJ1)
-        (neg_single_mem_parabolicRoots_of_mem hJ1) u1))
-      (torusElt_mem_rootSpan_of_single (single_mem_parabolicRoots_of_mem hJ2)
-        (neg_single_mem_parabolicRoots_of_mem hJ2) u2)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (LieType.Chevalley.single_mem_parabolicRoots hJ0)
+        (LieType.Ree.neg_single_mem_parabolicRoots hJ0) u0)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (LieType.Chevalley.single_mem_parabolicRoots hJ1)
+        (LieType.Ree.neg_single_mem_parabolicRoots hJ1) u1))
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (LieType.Chevalley.single_mem_parabolicRoots hJ2)
+        (LieType.Ree.neg_single_mem_parabolicRoots hJ2) u2)
   · change torusElt Tag.F4 L 0 u0 * torusElt Tag.F4 L 1 u1 * torusElt Tag.F4 L 2 u2 =
       rootDiagUnit Tag.F4 l'
     rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit,
@@ -235,12 +202,12 @@ private theorem exists_rootDiagUnit_eq_on_f4LeviC3
   · change torusElt Tag.F4 L 1 u1 * torusElt Tag.F4 L 2 u2 * torusElt Tag.F4 L 3 u3 ∈
       rootSpan Tag.F4 L (parabolicRoots Tag.F4 f4LeviC3)
     exact mul_mem (mul_mem
-      (torusElt_mem_rootSpan_of_single (single_mem_parabolicRoots_of_mem hJ1)
-        (neg_single_mem_parabolicRoots_of_mem hJ1) u1)
-      (torusElt_mem_rootSpan_of_single (single_mem_parabolicRoots_of_mem hJ2)
-        (neg_single_mem_parabolicRoots_of_mem hJ2) u2))
-      (torusElt_mem_rootSpan_of_single (single_mem_parabolicRoots_of_mem hJ3)
-        (neg_single_mem_parabolicRoots_of_mem hJ3) u3)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (LieType.Chevalley.single_mem_parabolicRoots hJ1)
+        (LieType.Ree.neg_single_mem_parabolicRoots hJ1) u1)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (LieType.Chevalley.single_mem_parabolicRoots hJ2)
+        (LieType.Ree.neg_single_mem_parabolicRoots hJ2) u2))
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (LieType.Chevalley.single_mem_parabolicRoots hJ3)
+        (LieType.Ree.neg_single_mem_parabolicRoots hJ3) u3)
   · change torusElt Tag.F4 L 1 u1 * torusElt Tag.F4 L 2 u2 * torusElt Tag.F4 L 3 u3 =
       rootDiagUnit Tag.F4 l'
     rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit,
@@ -321,8 +288,8 @@ private theorem exists_rootDiagUnit_eq_on_b2Levi
   refine ⟨t₁, l', ?_, ?_, ?_⟩
   · change torusElt Tag.F4 L 1 u1 * torusElt Tag.F4 L 2 u2 ∈ rootSpan Tag.F4 L b2LeviRoots
     exact mul_mem
-      (torusElt_mem_rootSpan_of_single hS1 hS1' u1)
-      (torusElt_mem_rootSpan_of_single hS2 hS2' u2)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan hS1 hS1' u1)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan hS2 hS2' u2)
   · change torusElt Tag.F4 L 1 u1 * torusElt Tag.F4 L 2 u2 = rootDiagUnit Tag.F4 l'
     rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit, ← rootDiagUnit_mul]
     rfl

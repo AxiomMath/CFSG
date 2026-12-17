@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -15,11 +18,6 @@ open Subgroup Module
 open scoped IsMulCommutative commutatorElement
 
 variable {H : Type*} [Group H] [Finite H]
-
-theorem mulAut_mul_comm_of_isCyclic {Q : Type*} [Group Q] [IsCyclic Q] (φ ψ : MulAut Q) :
-    φ * ψ = ψ * φ := by
-  apply (IsCyclic.mulAutMulEquiv Q).injective
-  rw [map_mul, map_mul, mul_comm]
 
 theorem pRank_le_of_subgroup (p : ℕ) (hp : 1 < p) (K : Subgroup H) :
     CFSG.pRank p K ≤ CFSG.pRank p H := by
@@ -52,7 +50,7 @@ theorem p_sq_le_index_frattini {p : ℕ} (hp : p.Prime) {P : Type*} [Group P] [F
   have hPcyc : IsCyclic P := by
     refine ⟨⟨x, fun y => ?_⟩⟩
     have htop : closure ({x} : Set P) = ⊤ := by
-      apply LocalAnalysis.ComponentInitial.frattini_generator_lifting
+      apply frattini_generators_lift
       rw [Set.image_singleton, hx, eq_top_iff]
       intro z _
       obtain ⟨n, hn⟩ := hg z
@@ -93,7 +91,7 @@ theorem exists_invariant_line_of_trivial {p : ℕ} (hp : p.Prime) {P : Subgroup 
     exact one_mem _
   refine ⟨Y, map_mono hΦY', map_subtype_le _, ?_, ?_, ?_⟩
   · intro n hn
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine F134.LieOdd.mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
     all_goals
       obtain ⟨y', hy', rfl⟩ := hy
     · have hc := htriv y' y'.2 n hn
@@ -320,8 +318,8 @@ theorem rank_two_odd_Fitting_normalizer_dichotomy (hO2 : CFSG.pCore 2 H = ⊥)
       have hYN : N ≤ normalizer (Y : Set H) := by
         refine le_trans (le_inf ?_ ?_) (inf_normalizer_le_normalizer_sup K _)
         · intro n hn
-          exact mem_normalizer_of_conj_mem (hconjK n hn) (hconjK n⁻¹ (N.inv_mem hn))
-        · exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (frattini P)
+          exact F134.LieOdd.mem_normalizer_of_conj (hconjK n hn) (hconjK n⁻¹ (N.inv_mem hn))
+        · exact Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini P)
       rcases hirr.2 Y le_sup_right (sup_le hKP (map_subtype_le _)) hYN with h1 | h1
       · exfalso
         have htriv : ∀ x ∈ P, ∀ n ∈ N, ⁅x, n⁆ ∈ (frattini P).map P.subtype := fun x hx n hn =>
@@ -348,7 +346,7 @@ theorem rank_two_odd_Fitting_normalizer_dichotomy (hO2 : CFSG.pCore 2 H = ⊥)
         rw [hK, commutator_le]
         intro x _ n _
         rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def,
-          mulAut_mul_comm_of_isCyclic (c x) (c n)]
+          mulAut_comm_of_isCyclic (c x) (c n)]
         group
       intro x hx q hq
       have hcx : c x = 1 := hcK (hPK hx)

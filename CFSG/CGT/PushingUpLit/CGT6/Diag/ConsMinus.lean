@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ConsPair
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ConsRestrict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +31,7 @@ theorem diagModMinus_of (hsel : DiagMod_sel) (hs2 : DiagMod_s2) (hb : DiagBoundM
       have : s = g⁻¹ * (g * s * g⁻¹) * g := by group
       rw [this, h1]
       group
-    · rw [orderOf_conj_eq]
+    · rw [Monster.GMS.orderOf_conj_aux]
       exact hsodd
     · exact lt_of_le_of_lt (card_commV_zpowers_conj_le s g) hslt
   obtain ⟨W, hW⟩ := exists_minInv K (top_ne_bot h.toDiagPre)

@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82HConfigNormExport
 public import CFSG.LocalAnalysis.ComponentClassification.GS82L34FixedSqrt
 public import CFSG.LocalAnalysis.ComponentClassification.GS82L34Lift
 public import CFSG.LocalAnalysis.ComponentClassification.GS82HConfigAmbient
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -43,7 +44,7 @@ theorem eq_seven_of_twoGroup_l34
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := pPrimeCore 2 Y with hO
   set π := QuotientGroup.mk' O with hπ
-  have hYO : pPrimeCore 2 (Y ⧸ O) = ⊥ := GH74.GLS.pPrimeCore_quotient_eq_bot Y
+  have hYO : pPrimeCore 2 (Y ⧸ O) = ⊥ := GH74.Uniqueness.pPrimeCore_quotient_pPrimeCore Y
   have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hαO : ∀ a : A, ∀ n ∈ O, α a n ∈ O := by
     intro a n hn
@@ -67,9 +68,9 @@ theorem eq_seven_of_twoGroup_l34
     obtain ⟨e⟩ := nonempty_quot_equiv_of_map_eq_top (map_eq_top_of_surjective hYq hsurj hTF hT)
     have h1 : Nat.card (Y ⧸ O) = q₀ * (q₀ ^ 2 - 1) := by
       rw [← Nat.card_congr e.toEquiv]
-      exact card_of_isSLTwoOver hSL
+      exact OddStandard.SmallF3.HypA2.card_of_isSLTwoOver' hSL
     have h2 : 20160 ∣ Nat.card (Y ⧸ O) := by
-      rw [← card_of_l34 hL, Subgroup.card_eq_card_quotient_mul_card_subgroup (center (Y ⧸ O))]
+      rw [← GSThmB.card_of_lieModel_L34 hL, Subgroup.card_eq_card_quotient_mul_card_subgroup (center (Y ⧸ O))]
       exact dvd_mul_right _ _
     rw [h1] at h2
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq₀
@@ -114,7 +115,7 @@ theorem eq_seven_of_twoGroup_l34
   have hNSL : HarrisLit.IsSLTwoOver q₀ (↥N ⧸ pPrimeCore 2 ↥N) :=
     DPrime.isSLTwoOver_of_coreEquiv eN hSL
   have hwZ' : π w ∈ center (Y ⧸ O) := by
-    rw [Sol78.fusionZStar_eq_comap] at hwZ
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore] at hwZ
     exact hwZ
   have hw2 : orderOf (π w) = 2 := GH74.GLS.TwoThin.orderOf_barMk hw
   exact (hP11 (Y ⧸ O) hYq (Sol78.center_isPGroup_two hYO) hL σ hσσ hσ1 N hNC q₀ hq₀ hNSL (π w)
@@ -154,7 +155,7 @@ theorem exists_sqrt_mod_of_twoGroup_l34
   obtain ⟨eN⟩ := DPrime.nonempty_coreQuotEquiv_of_surjective πT hπT hπTodd
   obtain ⟨Fq, _, _, hFq, ⟨eT⟩⟩ := DPrime.isSLTwoOver_of_coreEquiv eN hSL
   have hwZ' : π w ∈ center (Y ⧸ O) := by
-    rw [Sol78.fusionZStar_eq_comap] at hwZ
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore] at hwZ
     exact hwZ
   have hw' : w ^ 2 = 1 := by
     rw [← hw]

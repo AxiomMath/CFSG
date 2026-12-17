@@ -31,31 +31,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-/-- The normalizer of a conjugate is the conjugate of the normalizer:
-`N_G(P^g) = N_G(P)^g`. -/
-private lemma normalizer_conjugate_eq
-    {G : Type u} [Group G] {P : Subgroup G} (g : G) :
-    Subgroup.normalizer ((conjugateSubgroup P g) : Set G) =
-      conjugateSubgroup (Subgroup.normalizer (P : Set G)) g := by
-  change Subgroup.normalizer ((P.map (MulAut.conj g).toMonoidHom) : Set G) =
-    (Subgroup.normalizer (P : Set G)).map (MulAut.conj g).toMonoidHom
-  exact (Subgroup.map_normalizer_eq_of_bijective P (MulAut.conj g).bijective).symm
-
-/-- A conjugate of an involution is an involution. -/
-private lemma isInvolution_conjugate
-    {G : Type u} [Group G] {g x : G} (hx : IsInvolution x) :
-    IsInvolution (g * x * g⁻¹) := by
-  constructor
-  · intro h1
-    apply hx.1
-    have hc := congrArg (fun y : G => g⁻¹ * y * g) h1
-    simpa [mul_assoc] using hc
-  · calc
-      (g * x * g⁻¹) ^ 2 = g * (x ^ 2) * g⁻¹ := by
-        simp only [pow_two]
-        group
-      _ = 1 := by rw [hx.2]; simp
-
 /-- Conjugating `P` by `n·g` conjugates the conjugate `P^g` by `n`:
 `P^{n·g} = (P^g)^n`. -/
 private lemma conjugate_mul
@@ -102,7 +77,7 @@ public theorem secondCase_equation11_aligned_exists_conjugator_fixing_t
   have htM : c.t ∈ w.M := (componentLayerOf_isNormalIn w.M).1 w.t_mem_componentLayer
   have htgM : g * c.t * g⁻¹ ∈ conjugateSubgroup w.M g := by
     exact Subgroup.mem_map.mpr ⟨c.t, htM, rfl⟩
-  have htgI : IsInvolution (g * c.t * g⁻¹) := isInvolution_conjugate c.t_involution
+  have htgI : IsInvolution (g * c.t * g⁻¹) := isInvolution_conj c.t_involution
   obtain ⟨n, hnMg, hnt⟩ := hclasses (g * c.t * g⁻¹) c.t htgM htgI htMg c.t_involution
   let g' : G := n * g
   refine ⟨g', ?_, ?_⟩

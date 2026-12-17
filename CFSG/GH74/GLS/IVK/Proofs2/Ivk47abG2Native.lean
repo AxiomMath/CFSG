@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
 public import CFSG.RankThree.PartOne.S11c.G2Pgl
 public import CFSG.RankThree.PartOne.S11c.G2Transport
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -26,22 +27,12 @@ theorem a₀_sign (i : Fin Tag.G2.rank) : (a₀ F) i = 1 ∨ (a₀ F) i = -1 := 
 
 theorem hpair : G2SignPair (g2v 1 0) (g2v 1 2) := Or.inr (Or.inl ⟨rfl, rfl⟩)
 
-theorem HSL_neg_one_eq_neg_one : (HSL (-1 : Fˣ) : SL(2, F)) = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
 theorem exists_unit_sq {u : Fˣ} (h : IsSquare (u : F)) : ∃ lam : Fˣ, u = lam ^ 2 := by
   obtain ⟨r, hr⟩ := h
   have hr0 : r ≠ 0 := by
     rintro rfl
     simp at hr
   exact ⟨Units.mk0 r hr0, Units.ext (by simp [hr, sq])⟩
-
-theorem det_toGL_one (B : SL(2, F)) :
-    Matrix.GeneralLinearGroup.det (Matrix.SpecialLinearGroup.toGL B) = 1 :=
-  Units.ext (by
-    rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
-      Matrix.SpecialLinearGroup.det_coe, Units.val_one])
 
 theorem WSL_mul_WSL : (WSL : SL(2, F)) * WSL = HSL (-1) := by
   ext i j
@@ -71,7 +62,7 @@ noncomputable abbrev gν (ν : Fˣ) : GL (Fin 2) F :=
   diagUnitOne ν * Matrix.SpecialLinearGroup.toGL (WSL : SL(2, F))
 
 theorem det_gν (ν : Fˣ) : Matrix.GeneralLinearGroup.det (gν F ν) = ν := by
-  rw [map_mul, det_diagUnitOne, det_toGL_one, mul_one]
+  rw [map_mul, det_diagUnitOne, CFSG.det_toGL, mul_one]
 
 section Certified
 
@@ -121,41 +112,6 @@ theorem dsign_mem : dsign F ∈ adjointGroup .G2 F := by
 theorem dsign_sq : dsign F * dsign F = 1 := by
   rw [← rhoA_neg_one]; exact rootSL2_neg_one_sq _
 
-theorem rootDiagUnit_mem_torus (b : Fin Tag.G2.rank → Fˣ) :
-    rootDiagUnit .G2 b ∈ torusGroup .G2 F := by
-  have c00 : Tag.G2.cartan 0 0 = 2 := by decide
-  have c01 : Tag.G2.cartan 0 1 = -1 := by decide
-  have c10 : Tag.G2.cartan 1 0 = -3 := by decide
-  have c11 : Tag.G2.cartan 1 1 = 2 := by decide
-  obtain ⟨b0, b1, rfl⟩ : ∃ b0 b1 : Fˣ, b = ![b0, b1] :=
-    ⟨b 0, b 1, funext fun i => by fin_cases i <;> rfl⟩
-  have h : rootDiagUnit .G2 (![b0, b1] : Fin Tag.G2.rank → Fˣ) =
-      torusElt .G2 F 0 (b0 ^ 2 * b1 ^ 3) * torusElt .G2 F 1 (b0 * b1 ^ 2) := by
-    rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit, ← rootDiagUnit_mul]
-    congr 1
-    funext j
-    fin_cases j
-    · show b0 = (b0 ^ 2 * b1 ^ 3) ^ Tag.G2.cartan 0 0 * (b0 * b1 ^ 2) ^ Tag.G2.cartan 1 0
-      rw [c00, c10]
-      apply Units.ext
-      simp only [Units.val_mul, Units.val_zpow_eq_zpow_val, Units.val_pow_eq_pow_val]
-      have := b0.ne_zero
-      have := b1.ne_zero
-      field_simp
-    · show b1 = (b0 ^ 2 * b1 ^ 3) ^ Tag.G2.cartan 0 1 * (b0 * b1 ^ 2) ^ Tag.G2.cartan 1 1
-      rw [c01, c11]
-      apply Units.ext
-      simp only [Units.val_mul, Units.val_zpow_eq_zpow_val, Units.val_pow_eq_pow_val]
-      have := b0.ne_zero
-      have := b1.ne_zero
-      field_simp
-  rw [h]
-  exact mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
-
-theorem rootDiagUnit_mem_adjoint (b : Fin Tag.G2.rank → Fˣ) :
-    rootDiagUnit .G2 b ∈ adjointGroup .G2 F :=
-  (torusGroup_le_toralCentralizer (a₀ F) (rootDiagUnit_mem_torus b)).1
-
 theorem rhoA_comm_dsign (A : SL(2, F)) : rhoA F A * dsign F = dsign F * rhoA F A := by
   rw [← rhoB_neg_one]
   exact rhoA_rhoB_comm A _
@@ -165,11 +121,11 @@ theorem rhoB_comm_dsign (B : SL(2, F)) : rhoB F B * dsign F = dsign F * rhoB F B
   exact (rhoA_rhoB_comm _ B).symm
 
 theorem rhoA_neg_one' : rhoA F (-1) = dsign F := by
-  rw [← HSL_neg_one_eq_neg_one]
+  rw [← ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
   exact rhoA_neg_one
 
 theorem rhoB_neg_one' : rhoB F (-1) = dsign F := by
-  rw [← HSL_neg_one_eq_neg_one]
+  rw [← ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
   exact rhoB_neg_one
 
 variable (F) in
@@ -293,7 +249,7 @@ theorem xmod_mem (ν : Fˣ) : xmod F ν ∈ adjointGroup .G2 F :=
 
 theorem xmod_comm_dsign (ν : Fˣ) : xmod F ν * dsign F = dsign F * xmod F ν := by
   have h := rootDiagUnit_mul_comm_of_mem_torusGroup (K := F) (a₀ F)
-    (h := rootDiagUnit .G2 (cν ν)) (rootDiagUnit_mem_torus _)
+    (h := rootDiagUnit .G2 (cν ν)) (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)
   rw [mul_assoc, mzero_comm_dsign, ← mul_assoc, ← h, mul_assoc]
 
 theorem xmod_sq (ν : Fˣ) : xmod F ν * xmod F ν = 1 := by
@@ -361,13 +317,13 @@ theorem g2Mul_range (hodd : Odd (Nat.card F)) :
     (g2Mul hpair F).range = rootSpan .G2 F (rootCharKernel (a₀ F)) := by
   obtain ⟨-, -, -, hp, -⟩ := odd_G2_toral_involution_fixed_p_components F hodd (a₀ F) a₀_sign
   have h := (hp ![1, 0] ![1, 2] (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))).2.2.1
-  rw [h, g2Mul, MonoidHom.noncommCoprod_range, range_rootSL2_of_isRoot isRoot_α,
-    range_rootSL2_of_isRoot isRoot_β]
+  rw [h, g2Mul, MonoidHom.noncommCoprod_range, ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_α,
+    ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_β]
 
 theorem exists_decomp_Y (hodd : Odd (Nat.card F)) (y : Yg F) :
     ∃ (c : Fin Tag.G2.rank → Fˣ) (A B : SL(2, F)),
       toMod F y = rootDiagUnit .G2 c * (rhoA F A * rhoB F B) :=
-  exists_decomp (ringChar_ne_two_of_odd_card hodd) a₀_sign hpair (g2Mul_range hodd)
+  exists_decomp (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd) a₀_sign hpair (g2Mul_range hodd)
     (toMod_mem_toralCentralizer y)
 
 theorem gen_Y (hodd : Odd (Nat.card F)) {ν : Fˣ} (hν : ¬ IsSquare (ν : F)) :
@@ -396,7 +352,7 @@ theorem gen_Y (hodd : Odd (Nat.card F)) {ν : Fˣ} (hν : ¬ IsSquare (ν : F)) 
   · obtain ⟨c', hc'⟩ : ∃ c', c = c' * cν ν := ⟨c * (cν ν)⁻¹, (inv_mul_cancel_right c (cν ν)).symm⟩
     obtain ⟨u, hu0, hu⟩ := exists_mul_sq_of_not_isSquare hν hsq
     have h1 : rootChar c (g2v 1 0) = rootChar c' (g2v 1 0) * ν := by
-      rw [hc', rootChar_mul', rootChar_cν_α]
+      rw [hc', LieType.SeitzGeneration.ExcHigh.rootChar_mul_apply, rootChar_cν_α]
     have h2 : rootChar c' (g2v 1 0) = (Units.mk0 u hu0) ^ 2 := by
       apply Units.ext
       have h3 : ((rootChar c' (g2v 1 0) : Fˣ) : F) * ν = u ^ 2 * ν := by
@@ -413,7 +369,7 @@ theorem gen_Y (hodd : Odd (Nat.card F)) {ν : Fˣ} (hν : ¬ IsSquare (ν : F)) 
     exact mul_mem (mul_mem (mul_mem (hSab _ _) hSx) (inv_mem (hSab _ _))) (hSab _ _)
 
 theorem exists_native_shape (hodd : Odd (Nat.card F)) : ∃ S : Shape (Yg F) F F, S.z = zY F := by
-  have hK : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hK : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   obtain ⟨a, ha⟩ := FiniteField.exists_nonsquare hK
   have ha0 : a ≠ 0 := fun h => ha (h ▸ IsSquare.zero)
   have hν : ¬ IsSquare ((Units.mk0 a ha0 : Fˣ) : F) := ha

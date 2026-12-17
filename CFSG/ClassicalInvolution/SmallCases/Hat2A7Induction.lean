@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Assembly
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Goldschmidt
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,19 +16,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 section Lifting
-
-theorem commutator_mul_central {G : Type*} [Group G] {b₁ b₂ c₁ c₂ : G}
-    (h1 : c₁ ∈ Subgroup.center G) (h2 : c₂ ∈ Subgroup.center G) :
-    ⁅b₁ * c₁, b₂ * c₂⁆ = ⁅b₁, b₂⁆ := by
-  have e1 : ∀ x y : G, c₁ * (x * y) = x * (c₁ * y) := fun x y => by
-    rw [← mul_assoc, ← Subgroup.mem_center_iff.mp h1 x, mul_assoc]
-  have e2 : ∀ x y : G, c₂ * (x * y) = x * (c₂ * y) := fun x y => by
-    rw [← mul_assoc, ← Subgroup.mem_center_iff.mp h2 x, mul_assoc]
-  have e1' : ∀ x y : G, c₁⁻¹ * (x * y) = x * (c₁⁻¹ * y) := fun x y => by
-    have := Subgroup.inv_mem _ h1
-    rw [← mul_assoc, ← Subgroup.mem_center_iff.mp this x, mul_assoc]
-  simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-  rw [e1 b₂, e1 c₂, e1' b₁⁻¹, e1 b₁⁻¹, mul_inv_cancel_left, e2 b₁⁻¹, mul_inv_cancel_left]
 
 theorem eq_of_map_mk_eq_of_le_center {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
     (hN : N ≤ Subgroup.center G) {L M : Subgroup G} (hL : ⁅L, L⁆ = L) (hM : ⁅M, M⁆ = M)
@@ -43,7 +35,7 @@ theorem eq_of_map_mk_eq_of_le_center {G : Type*} [Group G] {N : Subgroup G} [N.N
       refine Subgroup.commutator_le.mpr fun a ha a' ha' => ?_
       obtain ⟨b, hb, c, hc, rfl⟩ := key hAB a ha
       obtain ⟨b', hb', c', hc', rfl⟩ := key hAB a' ha'
-      rw [commutator_mul_central hc hc']
+      rw [commutatorElement_mul_center hc hc']
       exact B.mul_mem (B.mul_mem (B.mul_mem hb hb') (B.inv_mem hb)) (B.inv_mem hb')
     rwa [hA] at this
   exact le_antisymm (hle hL h.le) (hle hM h.ge)
@@ -84,7 +76,7 @@ theorem commutes_of_map_commutes_of_le_center {G : Type*} [Group G] {N : Subgrou
               rw [hc'' ((a : G) * b * (a : G)⁻¹ * b⁻¹)] }
   have hcomm : ∀ x y : ↥L, f x * f y = f y * f x := fun x y =>
     (Subgroup.mem_center_iff.mp (hcen y y.2) (f x)).symm ▸ rfl
-  have h1 := hom_trivial_of_perfect_of_commute hperf f hcomm ⟨a₀, ha₀⟩
+  have h1 := Quasithin.H13.Ch9.KGFF.eq_one_of_perfect hperf f hcomm ⟨a₀, ha₀⟩
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
 end Lifting
@@ -234,7 +226,7 @@ theorem false_of_inductive2A7 (h : CITInductive2A7) {F : Type} [Group F] [Finite
     simp
   have hconj : ConjInvariant2A7 Λ := by
     rintro g _ ⟨a, rfl⟩
-    exact ⟨g * a, by rw [map_map_conj]⟩
+    exact ⟨g * a, by rw [Subgroup.map_conj_map_conj]⟩
   have hgen : ⨆ L ∈ Λ, L = ⊤ := by
     have hKΛ : K ∈ Λ := ⟨1, hK1⟩
     have hN : (⨆ L ∈ Λ, L).Normal := by
@@ -272,7 +264,7 @@ theorem false_of_inductive2A7 (h : CITInductive2A7) {F : Type} [Group F] [Finite
   let e : (F ⧸ classicalInvolutionOddCore F) ≃* F :=
     (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
   have : IsSimpleGroup (F ⧸ classicalInvolutionOddCore F) := e.isSimpleGroup
-  have hXnab := exists_noncomm_of_mulEquiv e.symm hnab
+  have hXnab := exists_noncomm_of_mulEquiv' e.symm hnab
   have hmem : K.map (QuotientGroup.mk' (classicalInvolutionOddCore F)) ∈
       oddQuotientFamily2A7 Λ := ⟨K, ⟨1, hK1⟩, rfl⟩
   rw [D.members] at hmem
@@ -293,27 +285,13 @@ variable {F : Type} [Group F]
 @[expose] def normalClosureIn2A7 (C S : Subgroup F) : Subgroup F :=
   ⨆ c ∈ C, S.map (MulAut.conj c).toMonoidHom
 
-theorem map_conj_eq_of_mem {C : Subgroup F} {c : F} (hc : c ∈ C) :
-    C.map (MulAut.conj c).toMonoidHom = C := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact C.mul_mem (C.mul_mem hc hx) (C.inv_mem hc)
-  · intro hy
-    refine ⟨c⁻¹ * y * c, C.mul_mem (C.mul_mem (C.inv_mem hc) hy) hc, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one (S : Subgroup F) : S.map (MulAut.conj (1 : F)).toMonoidHom = S := by
-  ext x
-  simp
-
 theorem map_conj_le_normalClosureIn2A7 {C S : Subgroup F} {c : F} (hc : c ∈ C) :
     S.map (MulAut.conj c).toMonoidHom ≤ normalClosureIn2A7 C S :=
   le_iSup₂_of_le c hc le_rfl
 
 theorem le_normalClosureIn2A7 {C S : Subgroup F} : S ≤ normalClosureIn2A7 C S := by
   have := map_conj_le_normalClosureIn2A7 (S := S) C.one_mem
-  rwa [map_conj_one] at this
+  rwa [conj_map_one] at this
 
 theorem normalClosureIn2A7_le_of {C S T : Subgroup F}
     (h : ∀ c ∈ C, S.map (MulAut.conj c).toMonoidHom ≤ T) : normalClosureIn2A7 C S ≤ T :=
@@ -322,30 +300,7 @@ theorem normalClosureIn2A7_le_of {C S T : Subgroup F}
 theorem normalClosureIn2A7_le {C S : Subgroup F} (hS : S ≤ C) : normalClosureIn2A7 C S ≤ C := by
   refine iSup₂_le fun c hc => ?_
   calc S.map (MulAut.conj c).toMonoidHom ≤ C.map (MulAut.conj c).toMonoidHom := Subgroup.map_mono hS
-    _ = C := map_conj_eq_of_mem hc
-
-theorem map_conj_subgroupOf {Y₀ H : Subgroup F} (g : ↥Y₀) :
-    (H.subgroupOf Y₀).map (MulAut.conj g).toMonoidHom =
-      (H.map (MulAut.conj (g : F)).toMonoidHom).subgroupOf Y₀ := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨(x : F), hx, ?_⟩
-    simp [MulAut.conj_apply]
-  · rintro ⟨h, hh, hhy⟩
-    have hx : (g : F)⁻¹ * (y : F) * (g : F) ∈ Y₀ :=
-      Y₀.mul_mem (Y₀.mul_mem (Y₀.inv_mem g.2) y.2) g.2
-    refine ⟨⟨(g : F)⁻¹ * (y : F) * (g : F), hx⟩, ?_, ?_⟩
-    · show (g : F)⁻¹ * (y : F) * (g : F) ∈ H
-      have hhy' : (g : F) * h * (g : F)⁻¹ = (y : F) := by
-        simpa [MulAut.conj_apply] using hhy
-      have : (g : F)⁻¹ * (y : F) * (g : F) = h := by
-        rw [← hhy']
-        group
-      rw [this]
-      exact hh
-    · apply Subtype.ext
-      simp [MulAut.conj_apply, mul_assoc]
+    _ = C := ggRCS_map_conj_eq_of_mem hc
 
 theorem IsClassical2A7.subgroupOf {Y L : Subgroup F} {u : F} (h : IsClassical2A7 Y L u)
     {Y₀ : Subgroup F} (hLY₀ : L ≤ Y₀) (hY₀ : Y₀ ≤ Y) :
@@ -357,7 +312,7 @@ theorem IsClassical2A7.subgroupOf {Y L : Subgroup F} {u : F} (h : IsClassical2A7
     exact h.orderOf_eq_two
   · exact h.mem
   · exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  · have h1 := CFSG.ClassicalInvolution.isSubnormal_subgroupOf h.subnormal Y₀
+  · have h1 := ComponentClassification.LBalance.subnormal_subgroupOf h.subnormal Y₀
     have e1 : (Y ⊓ Subgroup.centralizer ({u} : Set F)).subgroupOf Y₀ =
         ⊤ ⊓ Subgroup.centralizer ({(⟨u, hLY₀ h.mem⟩ : ↥Y₀)} : Set ↥Y₀) := by
       ext x
@@ -378,14 +333,6 @@ theorem IsClassical2A7.subgroupOf {Y L : Subgroup F} {u : F} (h : IsClassical2A7
     classicalInvolutionOddCore ↥(normalClosureIn2A7 (Subgroup.centralizer ({x} : Set F)) (L ⊔ M)) ≤
       Subgroup.center ↥(normalClosureIn2A7 (Subgroup.centralizer ({x} : Set F)) (L ⊔ M))
 
-theorem card_lt_of_ne_top' [Finite F] {H : Subgroup F} (h : H ≠ ⊤) : Nat.card H < Nat.card F := by
-  have hmul := Subgroup.card_mul_index H
-  have hidx : H.index ≠ 1 := fun h1 => h (Subgroup.index_eq_one.mp h1)
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hidx0 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have : 2 ≤ H.index := by omega
-  nlinarith
-
 theorem classicalCommuteBelow_of_induction [Finite F] (hB : CITBelow2A7 (Nat.card F))
     (hO : LocalOddCentral2A7 F) : ClassicalCommuteBelow F := by
   intro x hx2 hx L M u v hL hM
@@ -396,7 +343,7 @@ theorem classicalCommuteBelow_of_induction [Finite F] (hB : CITBelow2A7 (Nat.car
   have hLY₀ : L ≤ Y₀ := le_sup_left.trans le_normalClosureIn2A7
   have hMY₀ : M ≤ Y₀ := le_sup_right.trans le_normalClosureIn2A7
   have hY₀ne : Y₀ ≠ ⊤ := fun h => hx (top_le_iff.mp (h ▸ hY₀C))
-  have hlt : Nat.card Y₀ < Nat.card F := card_lt_of_ne_top' hY₀ne
+  have hlt : Nat.card Y₀ < Nat.card F := card_lt_of_ne_top hY₀ne
   have hLc : ∀ c ∈ C, L.map (MulAut.conj c).toMonoidHom ≤ Y₀ := fun c hc =>
     (Subgroup.map_mono le_sup_left).trans (map_conj_le_normalClosureIn2A7 hc)
   have hMc : ∀ c ∈ C, M.map (MulAut.conj c).toMonoidHom ≤ Y₀ := fun c hc =>
@@ -404,17 +351,17 @@ theorem classicalCommuteBelow_of_induction [Finite F] (hB : CITBelow2A7 (Nat.car
   let Λ₀ : Set (Subgroup ↥Y₀) :=
     {N' | ∃ c ∈ C, N' = (L.map (MulAut.conj c).toMonoidHom).subgroupOf Y₀ ∨
       N' = (M.map (MulAut.conj c).toMonoidHom).subgroupOf Y₀}
-  have hL1 : L.map (MulAut.conj (1 : F)).toMonoidHom = L := map_conj_one L
-  have hM1 : M.map (MulAut.conj (1 : F)).toMonoidHom = M := map_conj_one M
+  have hL1 : L.map (MulAut.conj (1 : F)).toMonoidHom = L := conj_map_one L
+  have hM1 : M.map (MulAut.conj (1 : F)).toMonoidHom = M := conj_map_one M
   have hLΛ : L.subgroupOf Y₀ ∈ Λ₀ := ⟨1, C.one_mem, Or.inl (by rw [hL1])⟩
   have hMΛ : M.subgroupOf Y₀ ∈ Λ₀ := ⟨1, C.one_mem, Or.inr (by rw [hM1])⟩
   have hΛ₀ : InClass2A7 Λ₀ := by
     refine ⟨⟨_, hLΛ⟩, ?_, ?_, ?_⟩
     · rintro g _ ⟨c, hc, hN | hN⟩
       · refine ⟨(g : F) * c, C.mul_mem (hY₀C g.2) hc, Or.inl ?_⟩
-        rw [hN, map_conj_subgroupOf, map_map_conj]
+        rw [hN, map_conj_subgroupOf_eq, Subgroup.map_conj_map_conj]
       · refine ⟨(g : F) * c, C.mul_mem (hY₀C g.2) hc, Or.inr ?_⟩
-        rw [hN, map_conj_subgroupOf, map_map_conj]
+        rw [hN, map_conj_subgroupOf_eq, Subgroup.map_conj_map_conj]
     · have hmapG : (⨆ N' ∈ Λ₀, N').map Y₀.subtype = Y₀ := by
         apply le_antisymm (Subgroup.map_subtype_le _)
         apply normalClosureIn2A7_le_of
@@ -433,11 +380,11 @@ theorem classicalCommuteBelow_of_induction [Finite F] (hB : CITBelow2A7 (Nat.car
     · rintro N' ⟨c, hc, hN | hN⟩
       · subst hN
         have h1 := hL.conj c
-        rw [map_conj_eq_of_mem hc] at h1
+        rw [ggRCS_map_conj_eq_of_mem hc] at h1
         exact ⟨_, h1.subgroupOf (hLc c hc) hY₀C⟩
       · subst hN
         have h1 := hM.conj c
-        rw [map_conj_eq_of_mem hc] at h1
+        rw [ggRCS_map_conj_eq_of_mem hc] at h1
         exact ⟨_, h1.subgroupOf (hMc c hc) hY₀C⟩
   obtain ⟨D⟩ := hB ↥Y₀ hlt Λ₀ hΛ₀
   have hOc := hO x hx2 hx L M u v hL hM
@@ -499,7 +446,7 @@ theorem classicalQuasisimple_of_localOddCentral [Finite F]
   have hLY₀ : L ≤ Y₀ := le_sup_left.trans le_normalClosureIn2A7
   have hY₀C : Y₀ ≤ C := normalClosureIn2A7_le (sup_le hLC.le hLC.le)
   have hsub : IsSubnormal L Y₀ := by
-    have h2 := isSubnormal_inf hLC.subnormal Y₀
+    have h2 := IsSubnormal.inf hLC.subnormal Y₀
     have e1 : L ⊓ Y₀ = L := inf_eq_left.mpr hLY₀
     have e2 : (C ⊓ Subgroup.centralizer ({u} : Set F)) ⊓ Y₀ = Y₀ := by
       rw [← hC, inf_idem]
@@ -531,7 +478,7 @@ theorem coreStep2A7_of_inputs (GS : GoldschmidtStronglyClosedExponent) (TW : Twi
   intro G _ _ _ hnab K z hK hB
   have hO := LOC G hnab K z hK hB
   exact false_of_classical2A7 hnab (classicalCommuteBelow_of_induction hB hO)
-    (classicalQuasisimple_of_localOddCentral (center_trivial_of_simple hnab) hO) GS TW hK
+    (classicalQuasisimple_of_localOddCentral (LargeExtraspecial.AS35W.eq_one_of_central hnab) hO) GS TW hK
 
 @[expose] def StepReduction2A7 : Prop := CoreStep2A7 → ∀ n, CITStep2A7 n
 

@@ -6,6 +6,12 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.NearPSL2
 import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -28,10 +34,6 @@ theorem td4n_noSL2_of_card_ge {N : ℕ} {E : Type} [Group E] [Finite E] (h : N ^
   have h3 : Nat.card F ^ 3 ≤ N ^ 3 := Nat.pow_le_pow_left hF 3
   omega
 
-private theorem solvable_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    [Group.IsSolvable Y] : Group.IsSolvable X :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-
 theorem td4n_dickson_card {F : Type} [Field F] [Finite F] [CharP F 2]
     {E : Type} [Group E] [Finite E]
     (ι : E →* Matrix.SpecialLinearGroup (Fin 2) F) (hι : Function.Injective ι)
@@ -48,7 +50,7 @@ theorem td4n_dickson_card {F : Type} [Field F] [Finite F] [CharP F 2]
     ι.range.map eP.symm.toMonoidHom
   let eH : E ≃* ↥H := (MonoidHom.ofInjective hι).trans
     (ι.range.equivMapOfInjective eP.symm.toMonoidHom eP.symm.injective)
-  have hHns : ¬ Group.IsSolvable ↥H := fun h => hns (solvable_of_equiv eH)
+  have hHns : ¬ Group.IsSolvable ↥H := fun h => hns (isSolvable_of_mulEquiv' eH)
   have hcard : Nat.card E = Nat.card ↥H := Nat.card_congr eH.toEquiv
   rw [hcard]
   rcases CFSG.Glauberman.Dickson.huppert_II_8_27_dickson_psl2_subgroup_classification hK H with
@@ -62,18 +64,18 @@ theorem td4n_dickson_card {F : Type} [Field F] [Finite F] [CharP F 2]
       have hpos : 0 < Nat.card ↥H := Nat.card_pos
       rw [hNz, h0] at hpos
       omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
-    exact absurd (solvable_of_equiv eD) hHns
+    have := isSolvable_dihedralGroup z
+    exact absurd (isSolvable_of_mulEquiv' eD) hHns
   · have : Nat.card (alternatingGroup (Fin 4)) = 2 ^ 2 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
       decide
-    have := CFSG.SignalizerFunctorTheorem.CatalogBridge.isSolvable_of_natCard_two_three this
-    exact absurd (solvable_of_equiv e4) hHns
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three this
+    exact absurd (isSolvable_of_mulEquiv' e4) hHns
   · have : Nat.card (Equiv.Perm (Fin 4)) = 2 ^ 3 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
       decide
-    have := CFSG.SignalizerFunctorTheorem.CatalogBridge.isSolvable_of_natCard_two_three this
-    exact absurd (solvable_of_equiv eS) hHns
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three this
+    exact absurd (isSolvable_of_mulEquiv' eS) hHns
   · left
     rw [Nat.card_congr eA.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     decide
@@ -98,35 +100,10 @@ theorem td4n_dickson_card {F : Type} [Field F] [Finite F] [CharP F 2]
       rw [QuotientGroup.ker_mk', Subgroup.range_subtype]))
   · right
     refine ⟨m, hm, ?_⟩
-    rw [Nat.card_congr eP'.toEquiv, CFSG.Walter.psl2_even_card hm]
+    rw [Nat.card_congr eP'.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm]
   · right
     refine ⟨m, hm, ?_⟩
     rw [Nat.card_congr eG.toEquiv, CFSG.GorensteinWalter.pgl2_card_formula, GaloisField.card 2 m hm]
-
-theorem td4n_eq_of_two_pow_mul_odd {m n a b : ℕ} (ha : Odd a) (hb : Odd b)
-    (h : 2 ^ m * a = 2 ^ n * b) : m = n := by
-  have key : ∀ m n a b : ℕ, Odd a → m < n → 2 ^ m * a = 2 ^ n * b → False := by
-    intro m n a b ha hmn h
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hmn
-    have h2 : 2 ^ m * a = 2 ^ m * (2 ^ (k + 1) * b) := by
-      rw [h, pow_add, pow_add]
-      ring
-    have h3 : a = 2 ^ (k + 1) * b := Nat.eq_of_mul_eq_mul_left (pow_pos (by norm_num) m) h2
-    have h4 : Even a := by
-      rw [h3]
-      exact (Nat.even_pow.2 ⟨even_two, by omega⟩).mul_right b
-    exact (Nat.not_even_iff_odd.2 ha) h4
-  rcases lt_trichotomy m n with h1 | h1 | h1
-  · exact (key m n a b ha h1 h).elim
-  · exact h1
-  · exact (key n m b a hb h1 h.symm).elim
-
-theorem td4n_odd_two_pow_sq_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd ((2 ^ k) ^ 2 - 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have h : (2 ^ (j + 1)) ^ 2 = 2 * (2 * (2 ^ j) ^ 2) := by ring
-  have h1 : 1 ≤ (2 ^ j) ^ 2 := Nat.one_le_pow _ _ (Nat.one_le_two_pow)
-  rw [h]
-  exact ⟨2 * (2 ^ j) ^ 2 - 1, by omega⟩
 
 theorem td4n_psl3_card_ne {f : ℕ} (hf : 2 ≤ f) {c n : ℕ}
     (hc : c = (2 ^ f) ^ 3 - 1 ∨ c = (2 ^ f) ^ 3 + 1)
@@ -144,7 +121,7 @@ theorem td4n_psl3_card_ne {f : ℕ} (hf : 2 ≤ f) {c n : ℕ}
   obtain ⟨s, hs⟩ : ∃ s, q ^ 3 = s + 1 := ⟨q ^ 3 - 1, by omega⟩
   have hs63 : 63 ≤ s := by omega
   have hodd1 : Odd (q ^ 2 - 1) := by
-    have := td4n_odd_two_pow_sq_sub_one (k := f) (by omega)
+    have := StandardType.l02qu6_odd_card_sub_one (m := f) (by omega)
     exact this
   have hodd2 : Odd c := by
     have heven : Even (q ^ 3) := by
@@ -169,8 +146,8 @@ theorem td4n_psl3_card_ne {f : ℕ} (hf : 2 ≤ f) {c n : ℕ}
       rw [← h1, hn, h2f3]
       ring
     have hodd3 : Odd (3 * ((2 ^ m) ^ 2 - 1)) :=
-      (by decide : Odd 3).mul (td4n_odd_two_pow_sq_sub_one (by omega))
-    have hm3 : m = 3 * f := td4n_eq_of_two_pow_mul_odd hodd3 (hodd1.mul hodd2) hm1
+      (by decide : Odd 3).mul (StandardType.l02qu6_odd_card_sub_one (by omega))
+    have hm3 : m = 3 * f := eq_of_pow_mul_odd hodd3 (hodd1.mul hodd2) hm1
     subst hm3
     rw [h2f3, hs] at hm1
     have hsq : (s + 1) ^ 2 - 1 = s * (s + 2) := by

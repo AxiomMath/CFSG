@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroOrth
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -213,7 +214,7 @@ private lemma ggCZ_coord_ne_zero {e : Fin m → V} {φ : Fin m → Module.Dual (
   simp only [mul_zero, zero_sub, sub_zero]
   have hc : 2 * (φ i u - ε * φ j u) / ggCZForm φ u u ≠ 0 := by
     rw [div_eq_mul_inv]
-    exact mul_ne_zero (mul_ne_zero (zmod_two_ne_zero hp2) (sub_ne_zero.mpr hne)) (inv_ne_zero hB)
+    exact mul_ne_zero (mul_ne_zero (two_ne_zero_of_ne_two hp2) (sub_ne_zero.mpr hne)) (inv_ne_zero hB)
   exact neg_ne_zero.mpr (mul_ne_zero hc hk)
 
 private lemma ggCZ_t_of_scale {φ : Fin m → Module.Dual (ZMod p) V} {u w : V} {a N : ZMod p}
@@ -273,7 +274,7 @@ private lemma ggCZ_pm_of_two_out {e : Fin m → V} {φ : Fin m → Module.Dual (
   rw [ggCZ_t_alpha_coord hd hil 1 u htu i, ite_eq_left rfl, ite_eq_right hil] at hci
   rw [ggCZ_t_alpha_coord hd hil 1 u htu l, ite_eq_right hil.symm, ite_eq_left rfl] at hcl
   have hc0 : 2 * (φ i u - 1 * φ l u) / ggCZForm φ u u ≠ 0 :=
-    div_ne_zero (mul_ne_zero (zmod_two_ne_zero hp2) (sub_ne_zero.mpr hne)) hB
+    div_ne_zero (mul_ne_zero (two_ne_zero_of_ne_two hp2) (sub_ne_zero.mpr hne)) hB
   have hsum : 2 * (φ i u - 1 * φ l u) / ggCZForm φ u u * (φ i u + φ l u) = 0 := by
     linear_combination -hci - hcl
   linear_combination (mul_eq_zero.mp hsum).resolve_left hc0
@@ -287,7 +288,7 @@ private lemma ggCZ_pm_of_three {e : Fin m → V} {φ : Fin m → Module.Dual (ZM
     (hj : φ j u ≠ 0) (hk : φ k u ≠ 0)
     (hQ : ggCZForm φ u u = φ i u * φ i u + φ j u * φ j u + φ k u * φ k u) :
     φ j u = φ i u ∨ φ j u = -φ i u := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   by_contra hcon
   push Not at hcon
   have hne1 : φ i u ≠ 1 * φ j u := fun h => hcon.1 (by linear_combination -h)
@@ -313,7 +314,7 @@ private lemma ggCZ_Q_four {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p)
   have hne : φ i u ≠ ε * φ j u := by
     rw [hεj]
     intro h
-    exact mul_ne_zero (zmod_two_ne_zero hp2) hi (by linear_combination h)
+    exact mul_ne_zero (two_ne_zero_of_ne_two hp2) hi (by linear_combination h)
   rcases ggCZ_poly_or hp2 hd hB htu hN hij hki hkj hε hne hk with A | B
   · linear_combination A - 2 * φ i u * hεj
   · linear_combination -ε * B - ggCZForm φ u u * hε2 + 2 * (ε * φ j u - 2 * φ i u) * hεj
@@ -324,7 +325,7 @@ private lemma ggCZ_mem_RD_of_two {e : Fin m → V} {φ : Fin m → Module.Dual (
     {i j : Fin m} (hij : i ≠ j) (hzero : ∀ l, l ≠ i → l ≠ j → φ l u = 0) (hi : φ i u ≠ 0)
     {ε : ZMod p} (hε : ε = 1 ∨ ε = -1) (huj : φ j u = -ε * φ i u) :
     t ∈ ggCZRD e φ := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   have hε2 : ε * ε = 1 := by rcases hε with rfl | rfl <;> norm_num
   have hL : ∀ v, ggCZForm φ v u = φ i u * (φ i v - ε * φ j v) := by
     intro v
@@ -476,7 +477,7 @@ theorem ggCZ_core_classify (hp2 : p ≠ 2) (hm : 3 ≤ m) {e : Fin m → V}
           (ggCZ_coord_ne_zero hp2 hd hB htu hij hia.symm hja.symm hne' (hsupp a))
           (ggCZ_coord_ne_zero hp2 hd hB htu hij hib.symm hjb.symm hne' (hsupp b))
           (ggCZ_coord_ne_zero hp2 hd hB htu hij hic.symm hjc.symm hne' (hsupp c))
-      exact mul_ne_zero (zmod_two_ne_zero hp2) (hsupp j) (by linear_combination h_neg - h_eq)
+      exact mul_ne_zero (two_ne_zero_of_ne_two hp2) (hsupp j) (by linear_combination h_neg - h_eq)
     by_cases h5 : 5 ≤ m
     · exact absurd h5 hm5
     ·
@@ -507,7 +508,7 @@ theorem ggCZ_core_classify (hp2 : p ≠ 2) (hm : 3 ≤ m) {e : Fin m → V}
         exact mul_ne_zero (hsupp 0) (hsupp 0) (by linear_combination hQ3 - hQ4 + hb2 + hc2)
       ·
         right; right
-        have h2 := zmod_two_ne_zero hp2
+        have h2 := two_ne_zero_of_ne_two hp2
         have h4 : (4 : ZMod p) ≠ 0 := by
           have h22 : (4 : ZMod p) = 2 * 2 := by norm_num
           rw [h22]

@@ -37,7 +37,7 @@ theorem conj_E₁_w (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S 
   have hE'sq : ∀ x ∈ conjugate E₁ w, x * x = 1 := conj_sq w hE₁sq
   have hE'Y : conjugate E₁ w ≤ Y := by
     intro x hx
-    have h1 : w * x * w⁻¹ ∈ E₁ := mem_conjugate_iff.1 hx
+    have h1 : w * x * w⁻¹ ∈ E₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
     have h2 := hwYinv _ (hE.le₁ h1)
     have e : w⁻¹ * (w * x * w⁻¹) * w = x := by group
     rwa [e] at h2
@@ -46,7 +46,7 @@ theorem conj_E₁_w (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S 
   · exfalso
     have hwE : ∀ e ∈ E₁, w * e * w⁻¹ ∈ E₁ := fun e he => by
       have : e ∈ conjugate E₁ w := by rw [h1]; exact he
-      exact mem_conjugate_iff.1 this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
     have hUE₁ : U ≤ E₁ := hE.inter ▸ inf_le_left
     have hwU := hs.w_comm_U cfg
     obtain ⟨e, he, hez⟩ := Basic.exists_mul_conj_eq (E := E₁) (K := U) (d := w) (k := z)

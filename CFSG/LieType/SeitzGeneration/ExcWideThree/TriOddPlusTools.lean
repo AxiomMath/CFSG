@@ -9,6 +9,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddJ
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTau
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -219,8 +220,8 @@ theorem conj_eq_or_eq_inv_of_mem_normalizer {K : Type} [Field K] [Finite K] (σ 
     have := longSub_le_centralizer_slShort_HSL hσ3 t hnorm hl
     exact (Subgroup.mem_centralizer_singleton_iff.1 this).symm
   have hv3 : v ^ 3 = 1 := by
-    rw [hv, ← map_pow, CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_pow, ht3,
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_one', map_one]
+    rw [hv, ← map_pow, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, ht3,
+      Chevalley.HSL_one, map_one]
   rw [Subgroup.mem_normalizer_iff] at hn
   have hzL : n * v * n⁻¹ ∈ longSub 6 (hexGroup (twistedX σ.toRingHom)) := (hn v).1 hvL
   have hzc : ∀ l ∈ longSub 6 (hexGroup (twistedX σ.toRingHom)),
@@ -238,7 +239,7 @@ theorem conj_eq_or_eq_inv_of_mem_normalizer {K : Type} [Field K] [Finite K] (σ 
     apply hv1
     calc v = n⁻¹ * (n * v * n⁻¹) * n := by group
       _ = 1 := by rw [h1]; group
-  exact CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+  exact eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
     (orderOf_eq_prime hv3 hv1) hz hz1
 
 theorem not_mem_normalizer_of_not_commute {K : Type} [Field K] [Finite K] (σ : K ≃+* K)

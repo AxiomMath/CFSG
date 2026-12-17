@@ -138,7 +138,7 @@ theorem eq_onT_of_solvable
       rw [← hs']
       simpa only [map_mul, map_inv] using congrArg rhoT h'
   have hZM : Z ⊓ onM = onT :=
-    eq_onT_of_le_onM (le_inf hTZ onT_le_onM) inf_le_right
+    eq_onT_of_le_onM (le_inf hTZ PartTwo.Inputs1719.ONPar.onT_le_M) inf_le_right
       (fun h => h3 (h.trans (card_dvd_of_le inf_le_left)))
   set zZ : ↥Z := ⟨onz, hzZ⟩
   have hCz : centralizer {zZ} = onT.subgroupOf Z := by

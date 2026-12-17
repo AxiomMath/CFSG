@@ -7,23 +7,9 @@ public section
 namespace CFSG.CGT.PushingUpLit.SolKAb
 
 open CFSG CFSG.CGT.Timmesfeld75
-open CFSG.RankThree.GF2n (card_conjSubgroup conjSubgroup_eq_self_iff conjSubgroup_eq_of_isTI
-  inf_conjSubgroup_eq_bot_of_isTI isTI_conjSubgroup)
+open CFSG.RankThree.GF2n (conjSubgroup_eq_of_isTI inf_conjSubgroup_eq_bot_of_isTI isTI_conjSubgroup)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem forall_mul_comm_of_isCyclic {A : Subgroup G} (hcyc : IsCyclic ↥A) :
-    ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  intro a ha b hb
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have h1 := congrArg Subtype.val hm
-  have h2 := congrArg Subtype.val hn
-  simp only [Subgroup.coe_zpow] at h1 h2
-  rw [← h1, ← h2]
-  exact (zpow_mul_comm _ m n).symm.symm
 
 theorem eq_of_card_eq_of_le_of_isCyclic {A : Subgroup G} (hcyc : IsCyclic ↥A) {X Y : Subgroup G}
     (hX : X ≤ A) (hY : Y ≤ A) (h : Nat.card ↥X = Nat.card ↥Y) : X = Y := by
@@ -48,7 +34,7 @@ theorem centralizer_le_normalizer_of_isTI {A : Subgroup G} (hA : IsTI A) {a : G}
   have hne : A ⊓ conjSubgroup y A ≠ ⊥ := fun h => ha1 (by
     rw [h] at hmem
     exact Subgroup.mem_bot.mp hmem)
-  exact conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hA hne)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hA hne)
 
 theorem isTI_of_le_cyclic {A : Subgroup G} (hcyc : IsCyclic ↥A) (hTI : IsTI A)
     {K₂ : Subgroup G} (hK₂ : K₂ ≤ A) : IsTI K₂ := by
@@ -56,13 +42,13 @@ theorem isTI_of_le_cyclic {A : Subgroup G} (hcyc : IsCyclic ↥A) (hTI : IsTI A)
   by_cases hh : h ∈ Subgroup.normalizer (A : Set G)
   · right
     have hle : conjSubgroup h K₂ ≤ A :=
-      (Subgroup.map_mono hK₂).trans (conjSubgroup_eq_self_iff.mpr hh).le
+      (Subgroup.map_mono hK₂).trans (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hh).le
     have heq : K₂ = conjSubgroup h K₂ :=
-      eq_of_card_eq_of_le_of_isCyclic hcyc hK₂ hle (by rw [card_conjSubgroup])
+      eq_of_card_eq_of_le_of_isCyclic hcyc hK₂ hle (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
     rw [← heq, inf_idem]
   · left
     have hbot : A ⊓ conjSubgroup h A = ⊥ :=
-      inf_conjSubgroup_eq_bot_of_isTI hTI fun h' => hh (conjSubgroup_eq_self_iff.mp h')
+      inf_conjSubgroup_eq_bot_of_isTI hTI fun h' => hh (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h')
     exact eq_bot_iff.mpr ((inf_le_inf hK₂ (Subgroup.map_mono hK₂)).trans hbot.le)
 
 theorem two_pow_pred_dvd_sq_sub_one_of_two_pow_dvd_pow_four_sub_one (a : ℕ) (ha : 1 ≤ a)
@@ -122,7 +108,7 @@ theorem le_normalizer_conj_and_commute_of_orderOf_four {A : Subgroup G} (hcyc : 
       ∀ r ∈ A, r * u = u * r := by
   have hB : IsTI (conjSubgroup g A) := isTI_conjSubgroup hTI g
   have hAB : A ⊓ conjSubgroup g A = ⊥ :=
-    inf_conjSubgroup_eq_bot_of_isTI hTI fun h => hg (conjSubgroup_eq_self_iff.mp h)
+    inf_conjSubgroup_eq_bot_of_isTI hTI fun h => hg (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
   have htB : u ^ 2 ∈ conjSubgroup g A := (conjSubgroup g A).pow_mem hu 2
   have ht1 : u ^ 2 ≠ 1 := by
     intro h

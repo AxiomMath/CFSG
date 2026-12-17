@@ -26,13 +26,6 @@ private theorem exists_ne_one_Z : ∃ z : G, z ∈ t.Z ∧ z ≠ 1 := by
   obtain ⟨z, hz⟩ := exists_ne (1 : ↥t.Z)
   exact ⟨z, z.2, fun h => hz (Subtype.ext h)⟩
 
-private theorem eq_zpowers_of_mem_Z {z : G} (hzZ : z ∈ t.Z) (hz1 : z ≠ 1) :
-    t.Z = Subgroup.zpowers z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzZ) ?_).symm
-  rw [Nat.card_zpowers,
-    orderOf_eq_prime (t.d.isElemAbelian_AA.2 z (t.Z_le_AA hzZ)) hz1, t.card_Z]
-
 theorem conj_y_not_mem_AA (hOut : PerfectAutInner) {p : ℕ}
     (hp : p ∈ c.sig) (hN : t.PairNormalizerLe p)
     (hZ : Subgroup.centralizer (t.Z : Set G) ≤ c.S.M) (g : G) :

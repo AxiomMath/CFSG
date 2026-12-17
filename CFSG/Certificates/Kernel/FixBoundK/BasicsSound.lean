@@ -2,6 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.FixBoundK.FixSpan
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public noncomputable section
 
@@ -12,37 +19,6 @@ namespace CFSG.KC.FixBoundK
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.VisQuot
   CFSG.Quasithin.H.Mathieu
-
-theorem add_eq_xor_of_and (a b : Nat) (h : a &&& b = 0) : a + b = a ^^^ b := by
-  induction a using Nat.strong_induction_on generalizing b with
-  | _ a ih =>
-  rcases Nat.eq_zero_or_pos a with rfl | ha
-  · simp
-  have h2 : a / 2 &&& b / 2 = 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    have := congrArg (fun x => Nat.testBit x (i + 1)) h
-    simpa only [Nat.testBit_and, Nat.testBit_div_two, Nat.zero_testBit] using this
-  have h0 : ¬ (a % 2 = 1 ∧ b % 2 = 1) := by
-    intro hab
-    have := congrArg (fun x => Nat.testBit x 0) h
-    simp [hab.1, hab.2] at this
-  have hlt : a % 2 + b % 2 < 2 ^ 1 := by
-    rw [Nat.pow_one]
-    omega
-  have e : a + b = 2 ^ 1 * (a / 2 ^^^ b / 2) + (a % 2 + b % 2) := by
-    rw [← ih (a / 2) (by omega) (b / 2) h2, Nat.pow_one]
-    omega
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [e, Nat.testBit_two_pow_mul_add _ hlt]
-  rcases i with _ | i
-  · rw [ite_eq_left Nat.zero_lt_one, Nat.testBit_zero, Nat.testBit_xor, Nat.testBit_zero,
-      Nat.testBit_zero]
-    rcases Nat.mod_two_eq_zero_or_one a with ha2 | ha2 <;>
-      rcases Nat.mod_two_eq_zero_or_one b with hb2 | hb2 <;> simp [ha2, hb2]
-  · rw [ite_eq_right (by omega), Nat.add_sub_cancel, Nat.testBit_xor, Nat.testBit_xor,
-      Nat.testBit_div_two, Nat.testBit_div_two]
 
 theorem testBit_mul_iff (x : Nat) : ∀ y : Nat,
     (∀ i j i' j', x.testBit i = true → y.testBit j = true → x.testBit i' = true →
@@ -113,7 +89,7 @@ theorem testBit_mul_iff (x : Nat) : ∀ y : Nat,
       by_contra hne
       rw [Nat.zero_testBit, Bool.not_eq_false, Nat.testBit_and, Bool.and_eq_true] at hne
       exact hdis k hne
-    rw [e, h1, Nat.mul_one, add_eq_xor_of_and _ _ hand, Nat.testBit_xor]
+    rw [e, h1, Nat.mul_one, ea_add_eq_xor _ _ hand, Nat.testBit_xor]
     constructor
     · intro hxor
       cases hxn : x.testBit n
@@ -138,15 +114,6 @@ theorem testBit_mul_iff (x : Nat) : ∀ y : Nat,
         rw [hxn, hz]
         rfl
 
-theorem grid_inj {W a b c d : Nat} (hc : c < W) (hd : d < W) (h : a * W + c = b * W + d) :
-    a = b ∧ c = d := by
-  have hW : 0 < W := by omega
-  have h1 : (c + a * W) / W = (d + b * W) / W := by rw [Nat.add_comm c, Nat.add_comm d, h]
-  rw [Nat.add_mul_div_right _ _ hW, Nat.add_mul_div_right _ _ hW, Nat.div_eq_of_lt hc,
-    Nat.div_eq_of_lt hd, Nat.zero_add, Nat.zero_add] at h1
-  subst h1
-  exact ⟨rfl, Nat.add_left_cancel h⟩
-
 theorem grid2_inj {m W b j k b' j' k' : Nat} (hW : W = m * m) (hj : j < m) (hk : k < m)
     (hj' : j' < m) (hk' : k' < m) (h : b * W + (m * j + k) = b' * W + (m * j' + k')) :
     b = b' ∧ j = j' ∧ k = k' := by
@@ -161,12 +128,6 @@ theorem grid2_inj {m W b j k b' j' k' : Nat} (hW : W = m * m) (hj : j < m) (hk :
     exact h2
   obtain ⟨rfl, rfl⟩ := grid_inj hk hk' h3
   exact ⟨rfl, rfl, rfl⟩
-
-theorem lt_two_pow_of_testBit {x B : Nat} (h : ∀ p, x.testBit p = true → p < B) : x < 2 ^ B :=
-  Nat.lt_pow_two_of_testBit x fun i hi => by
-    cases hx : x.testBit i
-    · rfl
-    · exact absurd (h i hx) (by omega)
 
 theorem testBit_iff_shr (k t : Nat) : k.testBit t = true ↔ (k >>> t) % 2 = 1 := by
   have := Nat.testBit_shiftRight (i := t) (j := 0) k
@@ -256,7 +217,7 @@ theorem testBit_genD {K t w : Nat} (ht : t < K) (hw : 0 < w) (p : Nat) :
     · rintro ⟨i, hi, rfl⟩
       refine ⟨by rw [Nat.mul_add]; omega, i, hi, by rw [Nat.mul_add]; omega⟩
   have hXlt : dblS 1 w t <<< (w * 2 ^ t) < 2 ^ (w * 2 ^ (t + 1)) := by
-    apply lt_two_pow_of_testBit
+    apply lt_of_bits
     intro p hp
     obtain ⟨i, hi, rfl⟩ := (hX p).1 hp
     apply Nat.mul_lt_mul_of_pos_left _ hw
@@ -313,7 +274,7 @@ theorem sprS_eq (s W : Nat) : sprS s W = sprL W idx12 s := rfl
 theorem sprL_cons (W b : Nat) (l : List Nat) (s : Nat) :
     sprL W (b :: l) s = (if s % 2 = 1 then 2 ^ (b * W) else 0) ||| sprL W l (s / 2) := by
   change Nat.lor (nIf(bitS s, Nat.shiftLeft 1 (Nat.mul b W), 0)) (sprL W l (Nat.shiftRight s 1)) = _
-  rw [nIf_eq, bitS_eq, shiftRight_one]
+  rw [SlpM.chk_nIf, bitS_eq, SlpM.chk_shr]
   simp only [decide_eq_true_eq]
   change (if s % 2 = 1 then 1 <<< (b * W) else 0) ||| _ = _
   rw [Nat.one_shiftLeft]
@@ -616,14 +577,14 @@ theorem basicsOK_bit {B bs : List Nat} (h : basicsOK B bs = true) :
   set K := B.length with hK
   set m := 2 ^ K with hm
   set W := m * m with hW
-  simp only [basicsW, TrivSound.bAnd_eq, Bool.and_eq_true, withN_eq] at h
+  simp only [basicsW, KS.PK.bAnd_eq, Bool.and_eq_true, withN_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hlen : bs.length = m := by
     rw [← TrivSound.lenS_eq]
-    exact (beqT _ _).1 h1
+    exact (nat_beq_iff _ _).1 h1
   have hbs : ∀ b ∈ bs, b < 2 ^ m := by
     intro b hb
-    have h2b := (beqT _ _).1 ((TrivSound.allS_iff _ bs).1 h2 b hb)
+    have h2b := (nat_beq_iff _ _).1 ((TrivSound.allS_iff _ bs).1 h2 b hb)
     have e2 : b &&& (2 ^ m - 1) = b := by
       rw [← Nat.one_shiftLeft]
       exact h2b
@@ -632,7 +593,7 @@ theorem basicsOK_bit {B bs : List Nat} (h : basicsOK B bs = true) :
     exact Nat.mod_lt _ (Nat.two_pow_pos m)
   have hcmp : packS bs m 0 ^^^ orLanes (synMat K m W B 0) W = 2 ^ W - 1 := by
     rw [← Nat.one_shiftLeft]
-    exact (beqT _ _).1 h3
+    exact (nat_beq_iff _ _).1 h3
   refine ⟨hlen, fun j hj k => ?_⟩
   have hjl : j < bs.length := by
     rw [hlen]

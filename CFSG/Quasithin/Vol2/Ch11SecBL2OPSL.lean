@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBNPComp
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -120,16 +121,5 @@ theorem nonempty_mulEquiv_of_two_surjective {K S S' : Type} [Group K] [Group S] 
   obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective_of_isQuasisimple hS hN hQ f hf
   obtain ⟨e'⟩ := nonempty_mulEquiv_of_surjective_of_isQuasisimple hS' hN hQ f' hf'
   exact ⟨e.symm.trans e'⟩
-
-theorem surjective_comp_subtype_of_sup_eq_top {Γ Q : Type} [Group Γ] [Group Q] (φ : Γ →* Q)
-    (hφ : Function.Surjective φ) {A C : Subgroup Γ} (hAC : A ⊔ C = ⊤) (hC : C ≤ φ.ker) :
-    Function.Surjective (φ.comp A.subtype) := by
-  have hCb : C.map φ = ⊥ := (Subgroup.map_eq_bot_iff C).mpr hC
-  have htop : A.map φ = ⊤ := by
-    rw [← Subgroup.map_top_of_surjective φ hφ, ← hAC, Subgroup.map_sup, hCb, sup_bot_eq]
-  intro q
-  have hq : q ∈ A.map φ := by rw [htop]; trivial
-  obtain ⟨a, ha, rfl⟩ := hq
-  exact ⟨⟨a, ha⟩, rfl⟩
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

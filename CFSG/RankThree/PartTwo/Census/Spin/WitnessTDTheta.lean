@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDTheta
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTD
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -72,22 +74,18 @@ theorem gvec_an (i : Fin n) (hi : i ≠ ⟨n - 1, by omega⟩) :
   rw [sub_mul, mul_sub, cr_an (polarizationBasis n) hi.symm, an_an (polarizationBasis n) _ i]
   abel
 
-theorem comm_mul_of_anticomm {A : Type*} [Ring A] {g x y : A} (hx : g * x = -(x * g))
-    (hy : g * y = -(y * g)) : g * (x * y) = x * y * g := by
-  rw [← mul_assoc, hx, neg_mul, mul_assoc, hy, mul_neg, neg_neg, mul_assoc]
-
 theorem graph_commute_theta {K : Type} [Field K]
     {X Y : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ}
     (hX : IsIntOp n (crD n ⟨0, by omega⟩ * crD n ⟨1, by omega⟩) X)
     (hY : IsIntOp n (anD n ⟨1, by omega⟩ * anD n ⟨0, by omega⟩) Y) :
     Commute (intMap K (graphInt n hn)) (intMap K X) ∧
       Commute (intMap K (graphInt n hn)) (intMap K Y) := by
-  have h0 : (⟨0, by omega⟩ : Fin n) ≠ ⟨n - 1, by omega⟩ := fin_ne (by simp only; omega)
-  have h1 : (⟨1, by omega⟩ : Fin n) ≠ ⟨n - 1, by omega⟩ := fin_ne (by simp only; omega)
+  have h0 : (⟨0, by omega⟩ : Fin n) ≠ ⟨n - 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
+  have h1 : (⟨1, by omega⟩ : Fin n) ≠ ⟨n - 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
   exact ⟨intMap_commute_of (isIntOp_gvec n hn) hX
-      (comm_mul_of_anticomm (gvec_cr hn _ h0) (gvec_cr hn _ h1)),
+      (mul_comm_of_anticomm (gvec_cr hn _ h0) (gvec_cr hn _ h1)),
     intMap_commute_of (isIntOp_gvec n hn) hY
-      (comm_mul_of_anticomm (gvec_an hn _ h1) (gvec_an hn _ h0))⟩
+      (mul_comm_of_anticomm (gvec_an hn _ h1) (gvec_an hn _ h0))⟩
 
 theorem graphAutMatrix_eq (K : Type) [Field K] :
     ((graphAutMatrix n hn K : Matrix.GeneralLinearGroup (Fin (dimension n)) K) :
@@ -168,7 +166,7 @@ theorem hasWitness_theta (hodd : d.1.characteristic ≠ 2) :
   have h4 := four_le d
   have h2 := two_ne_zero_closure d hodd
   set R := rootData d.1.rank h4 d.1.Closure with hR
-  have hCM : R.CM = CartanMatrix.D d.1.rank := rfl
+  have hCM : R.CM = (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev := rfl
   let H : Subgroup R.G := fixedSubgroup d.steinberg
   have hF := isTwistedFrobenius d
   set σ := frob d
@@ -189,18 +187,18 @@ theorem hasWitness_theta (hodd : d.1.characteristic ≠ 2) :
   obtain ⟨hxy, hXY⟩ := mem_commutator_of_unit hm1F hm1
   have hz : z.val < d.1.rank - 2 := by simp only [z]; omega
   have ho : o.val < d.1.rank - 2 := by simp only [o]; omega
-  have hzo : z ≠ o := fin_ne (by simp [z, o])
-  have hzfa : z ≠ fa := fin_ne (show 0 ≠ d.1.rank - 2 by omega)
-  have hzfb : z ≠ fb := fin_ne (show 0 ≠ d.1.rank - 1 by omega)
+  have hzo : z ≠ o := Fin.ne_of_val_ne (by simp [z, o])
+  have hzfa : z ≠ fa := Fin.ne_of_val_ne (show 0 ≠ d.1.rank - 2 by omega)
+  have hzfb : z ≠ fb := Fin.ne_of_val_ne (show 0 ≠ d.1.rank - 1 by omega)
   have hzv : z.val = 0 := rfl
   have hov : o.val = 1 := rfl
   have hfav : fa.val = d.1.rank - 2 := rfl
   have hfbv : fb.val = d.1.rank - 1 := rfl
   have hCMza : R.CM z fa = 0 := by
-    rw [hCM, D_apply, hzv, hfav]
+    rw [hCM, D_apply', hzv, hfav]
     d_entry
   have hCMzb : R.CM z fb = 0 := by
-    rw [hCM, D_apply, hzv, hfbv]
+    rw [hCM, D_apply', hzv, hfbv]
     d_entry
   have hF0 : R.IsFrobenius (RingHom.id d.1.Closure) (MonoidHom.id R.G) :=
     ⟨fun _ _ => rfl, fun _ _ => rfl, fun s => by
@@ -220,7 +218,7 @@ theorem hasWitness_theta (hodd : d.1.characteristic ≠ 2) :
         Nat.pow_le_pow_right (by omega) (by
           have : 0 < d.1.fieldExponent := d.1.1.fieldExponent_pos
           omega))
-  have hR0 := R.rootsInCommutator_of_unit hF0 (fun j => CartanMatrix.D_diag _ j)
+  have hR0 := R.rootsInCommutator_of_unit hF0 (fun j => CartanMatrix.D_diag _ j.rev)
     (show (μ : d.1.Closure) ∈ RootData.fixedField (RingHom.id d.1.Closure) from rfl) hμ2
   obtain ⟨Xt, hXt, hXt0⟩ := exists_rootOp_theta (hn := h4) (H := fixedSubgroup (MonoidHom.id R.G))
     fun i u hu => (hR0 i u hu).1
@@ -393,8 +391,8 @@ theorem hasWitness_theta (hodd : d.1.characteristic ≠ 2) :
     h_mem_of_xy (R := R) (fun u hu => (hxy z hz u hu).1) (fun u hu => (hxy z hz u hu).2) hm1F
   have ht2 : R.h z (-1) ^ 2 = 1 := by
     rw [RootData.h, ← map_pow, ← Pi.mulSingle_pow, neg_one_sq, Pi.mulSingle_one, map_one]
-  have hzo' : Odd (CartanMatrix.D d.1.rank z o) := by
-    rw [Int.odd_iff, D_apply, hzv, hov]
+  have hzo' : Odd ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev z o) := by
+    rw [Int.odd_iff, D_apply', hzv, hov]
     d_entry
   have htz : ∃ g ∈ ⁅H, H⁆, R.h z (-1) * g ≠ g * R.h z (-1) := by
     refine ⟨R.x o 1, (hxy o ho 1 (map_one _)).1, fun hc => ?_⟩
@@ -402,12 +400,14 @@ theorem hasWitness_theta (hodd : d.1.characteristic ≠ 2) :
     rw [hc, mul_inv_cancel_right, hCM, hzo'.neg_one_zpow, Units.val_neg, Units.val_one,
       mul_one] at h1
     exact hneg (R.x_injective o h1).symm
-  have hEz : ∀ j : Fin d.1.rank, CartanMatrix.D d.1.rank z j = 0 →
-      Even (CartanMatrix.D d.1.rank z j) := fun j h => by rw [h]; exact ⟨0, rfl⟩
+  have hEz : ∀ j : Fin d.1.rank, (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev z j = 0 →
+      Even ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev z j) := fun j h => by
+    rw [h]; exact ⟨0, rfl⟩
   have ht : ∀ c u, Commute (R.h z (-1)) (ϕ c u) := by
     rintro (_ | _ | _) u
     · have h1 := R.h_conj_x z z (-1) ((Multiplicative.toAdd u : L (Sum.inl ())) : _)
-      rw [hCM, CartanMatrix.D_diag, even_two.neg_one_zpow, Units.val_one, one_mul] at h1
+      rw [hCM, Matrix.submatrix_apply, CartanMatrix.D_diag, even_two.neg_one_zpow, Units.val_one,
+        one_mul] at h1
       exact mul_inv_eq_iff_eq_mul.mp h1
     · exact hXtR.commute_torus (by rw [hprod, hwz, zpow_zero]) _
     · have h1 := R.h_conj_x z fa (-1) ((Multiplicative.toAdd u : L (Sum.inr (Sum.inr ()))) : _)

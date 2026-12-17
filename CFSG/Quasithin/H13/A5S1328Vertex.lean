@@ -4,6 +4,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.A5S1327zc
 public import CFSG.Quasithin.H13.A5S1328Sym4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -80,30 +83,6 @@ theorem mem_normalizer_of_vxConj_le {x : G} {H : Subgroup G} (h1 : vxConj x H �
       exact hh
     exact h2 hmem
 
-theorem le_normalizer_of_forall {X H : Subgroup G}
-    (h : ∀ l ∈ X, ∀ z ∈ H, l * z * l⁻¹ ∈ H) : X ≤ Subgroup.normalizer (H : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    exact h l hl z hz
-  · intro hz
-    have h2 := h l⁻¹ (X.inv_mem hl) _ hz
-    have e : l⁻¹ * (l * z * l⁻¹) * l⁻¹⁻¹ = z := by group
-    rw [e] at h2
-    exact h2
-
-theorem le_normalizer_inf {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro l hl
-  have hA' := Subgroup.mem_normalizer_iff.mp (hA hl)
-  have hB' := Subgroup.mem_normalizer_iff.mp (hB hl)
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA' z, hB' z]
-
 theorem commute_of_inf_eq_bot {L N1 N2 : Subgroup G} (h1 : N1 ≤ L) (h2 : N2 ≤ L)
     (hN1 : L ≤ Subgroup.normalizer (N1 : Set G)) (hN2 : L ≤ Subgroup.normalizer (N2 : Set G))
     (hinf : N1 ⊓ N2 = ⊥) {a b : G} (ha : a ∈ N1) (hb : b ∈ N2) : a * b = b * a := by
@@ -135,7 +114,7 @@ theorem irr_vxConj {L H : Subgroup G}
     rw [e] at h2
     exact h2
   have hJ'L : L ≤ Subgroup.normalizer ((vxConj x⁻¹ J : Subgroup G) : Set G) := by
-    apply le_normalizer_of_forall
+    apply CFSG.le_normalizer_of_conj
     intro l hl z hz
     rw [mem_vxConj, inv_inv] at hz
     rw [mem_vxConj, inv_inv]
@@ -212,7 +191,7 @@ theorem vx_irr_conj (S : Setting G T L V) {x : G} (hx : x ∈ Subgroup.normalize
 theorem vx_L_le_normalizer (S : Setting G T L V) {x : G}
     (hx : x ∈ Subgroup.normalizer (L : Set G)) :
     L ≤ Subgroup.normalizer ((vxConj x V : Subgroup G) : Set G) := by
-  apply le_normalizer_of_forall
+  apply CFSG.le_normalizer_of_conj
   intro l hl z hz
   rw [mem_vxConj] at hz ⊢
   have hl' : x⁻¹ * l * x ∈ L := by
@@ -316,7 +295,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
     refine Subgroup.mem_map.mpr ⟨_, h1, ?_⟩
     simp [commutatorElement_def]
   have hL_ZP : L ≤ Subgroup.normalizer (ZP : Set G) := by
-    apply le_normalizer_of_forall
+    apply CFSG.le_normalizer_of_conj
     intro l hl z hz
     obtain ⟨hzP, hzc⟩ := mem_ZP.mp hz
     have hlN : l ∈ Subgroup.normalizer (P : Set G) := hPN (Subgroup.mem_sup_left hl)
@@ -345,7 +324,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
       exact V.mul_mem h1 (V.inv_mem hv)
     have hU : V ⊓ ZP = ⊥ := by
       rcases S.vx_irr_eq_bot_or_eq (V ⊓ ZP) inf_le_left
-          (le_normalizer_inf S.frame.L_le hL_ZP) with h3 | h3
+          (le_normalizer_inf' S.frame.L_le hL_ZP) with h3 | h3
       · exact h3
       · exfalso
         have hVZ : V ≤ ZP := inf_eq_left.mp h3
@@ -422,7 +401,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
         exact hmem
     have hVV' : V ⊓ V' = ⊥ := by
       rcases S.vx_irr_eq_bot_or_eq (V ⊓ V') inf_le_left
-          (le_normalizer_inf S.frame.L_le hV'L) with h3 | h3
+          (le_normalizer_inf' S.frame.L_le hV'L) with h3 | h3
       · exact h3
       · exfalso
         have hle : V ≤ V' := inf_eq_left.mp h3
@@ -436,7 +415,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
       omega
     have hWP : V ⊔ V' ≤ P := sup_le hVP hV'P
     have hWN_L : L ≤ Subgroup.normalizer ((V ⊔ V' : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup S.frame.L_le hV'L
+      A1a.le_normalizer_sup S.frame.L_le hV'L
     have hB4 : ∀ y ∈ B2, vxConj y V ≤ V ⊔ V' := by
       intro y hy
       by_contra hyW
@@ -449,7 +428,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
       have hUcard : Nat.card ↥(vxConj y V) = 16 := S.vx_card y
       have hVU : V ⊓ vxConj y V = ⊥ := by
         rcases S.vx_irr_eq_bot_or_eq (V ⊓ vxConj y V) inf_le_left
-            (le_normalizer_inf S.frame.L_le hUL) with h3 | h3
+            (le_normalizer_inf' S.frame.L_le hUL) with h3 | h3
         · exact h3
         · exfalso
           have hle : V ≤ vxConj y V := inf_eq_left.mp h3
@@ -457,7 +436,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
             (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [hUcard, S.card_V]))).symm
           exact hyW (by rw [hUV]; exact le_sup_left)
       have hV'U : V' ⊓ vxConj y V = ⊥ := by
-        rcases hV'irr (V' ⊓ vxConj y V) inf_le_left (le_normalizer_inf hV'L hUL) with h3 | h3
+        rcases hV'irr (V' ⊓ vxConj y V) inf_le_left (le_normalizer_inf' hV'L hUL) with h3 | h3
         · exact h3
         · exfalso
           have hle : V' ≤ vxConj y V := inf_eq_left.mp h3
@@ -482,7 +461,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
           exact (hcV'U a ha b hb).symm
       have hWUinf : (V ⊔ V') ⊓ vxConj y V = ⊥ := by
         rcases hirrU ((V ⊔ V') ⊓ vxConj y V) inf_le_right
-            (le_normalizer_inf hWN_L hUL) with h3 | h3
+            (le_normalizer_inf' hWN_L hUL) with h3 | h3
         · exact h3
         · exfalso
           exact hyW (inf_eq_right.mp h3)
@@ -569,7 +548,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
       exact Subgroup.mem_subgroupOf.mp (hC hzc')
     have hZV : ZP ⊓ V = ⊥ := by
       rcases S.vx_irr_eq_bot_or_eq (ZP ⊓ V) inf_le_right
-          (le_normalizer_inf hL_ZP S.frame.L_le) with h3 | h3
+          (le_normalizer_inf' hL_ZP S.frame.L_le) with h3 | h3
       · exact h3
       · exfalso
         have hle : V ≤ ZP := inf_eq_right.mp h3
@@ -594,7 +573,7 @@ theorem vertex_excl (S : Setting G T L V) {B : Subgroup G}
         exact hV'comm b hb a ha
     have hMM' : (ZP ⊔ V) ⊓ V' = ⊥ ∨ (ZP ⊔ V) ⊓ V' = V' :=
       hV'irr ((ZP ⊔ V) ⊓ V') inf_le_right
-        (le_normalizer_inf (F1.le_normalizer_sup hL_ZP S.frame.L_le) hV'L)
+        (le_normalizer_inf' (A1a.le_normalizer_sup hL_ZP S.frame.L_le) hV'L)
     rcases hMM' with h3 | h3
     · have hcomm' := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (ZP ⊔ V) V'
         (fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hVV'C (hMW ha)) b hb).symm)).1

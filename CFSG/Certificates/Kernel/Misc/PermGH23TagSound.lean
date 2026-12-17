@@ -40,7 +40,7 @@ theorem comm_le_of_commAt {A B : Subgroup (Perm (Fin 8))} {nA nB o : ℕ} {EA EB
     rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hb]
   have h' := h _ hi
   unfold commAt at h'
-  rw [P.letB_eq, P.letB_eq, P.letB_eq] at h'
+  rw [E6Std.letB_eq', E6Std.letB_eq', E6Std.letB_eq'] at h'
   obtain ⟨ht, heq⟩ := P.andB_iff.1 h'
   have heq' := Nat.eq_of_beq_eq_true heq
   have hdiv' : Nat.div (a * nA + b) nA = a := hdiv

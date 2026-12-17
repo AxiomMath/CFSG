@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage1.Main.BrFusedSylow
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedPglGen
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedPglLin
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedPglUni
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -112,7 +115,7 @@ theorem fusedPkg_lin [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card F) (hq
   obtain ⟨k, hk⟩ : ∃ k, Nat.card F = 8 * k + 5 := ⟨Nat.card F / 8, by omega⟩
   have hN : ∀ l m : Fˣ, diagGL (sc2 l) (sc2 m) ∈ (ModelData.lin F).K4 →
       l ^ (Nat.card F - 1) = 1 ∧ m ^ (Nat.card F - 1) = 1 :=
-    fun l m _ => ⟨pow_card_sub_one_lin l, pow_card_sub_one_lin m⟩
+    fun l m _ => ⟨GroupTheory.WeirSylow.units_pow_card_sub_one l, GroupTheory.WeirSylow.units_pow_card_sub_one m⟩
   exact fusedPkg_generic hG hF hii (Subgroup.mem_top _) ha₀ (dgen_pow_four hi4 (by simp))
     (det_dgen_ne_sq h2 hii) hd
     (by
@@ -181,7 +184,7 @@ theorem fusedPkg_transfer {Gs : Type} [Group Gs] [Finite Gs] {F : Type} [Field F
   have hΦz : Φ z' = yP M := equiv_center_eq Φ (orderOf_yP M h2) hΦ hz'c hS₀
   have hS : (S₀ : Subgroup (PG M)) = (S' : Subgroup Gs).map Φ.toMonoidHom := hΦ.symm
   have key := FusedPkg.map Φ.symm (S := S₀) (S' := S') (by
-    rw [hS, CFSG.GH74.GLS.Stage2.Final.ModelLUT.map_symm_map]) hdata
+    rw [hS, map_symm_map_mulEquiv]) hdata
   rw [show Φ.symm (yP M) = z' by rw [← hΦz]; simp] at key
   exact ⟨_, _, _, _, _, key⟩
 
@@ -198,7 +201,7 @@ theorem fusedModelLeaf : FusedModelLeaf := by
   constructor
   · rintro ⟨h8, hL⟩
     obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     have h5 : 5 ≤ Nat.card F := by rw [hF]; exact hq
     obtain ⟨S₀, t, u, n, hd⟩ := fusedPkg_lin h2 h5 (by rw [hF]; exact h8)
     rw [hF] at hd
@@ -211,7 +214,7 @@ theorem fusedModelLeaf : FusedModelLeaf := by
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     obtain ⟨S₀, t, u, n, hd⟩ := fusedPkg_uni hF hp2 hq h8
     exact fusedPkg_transfer (show Gs ≃* PG (ModelData.uni hF) from e)
       ((centerIs_iff _ _).1 hd.data.syl.z_cen) h2 S' z' hz' hd

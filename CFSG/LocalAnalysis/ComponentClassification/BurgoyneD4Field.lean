@@ -34,7 +34,7 @@ theorem field_false (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) {wF : Fin (2 * 4) → h
   have := h.finite
   have : CharP K p := h.charP
   have hK : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
-  have hF2 := two_ne_zero_fixedField h hp2
+  have hF2 := GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp2
   have h2F : (2 : h.fixedField) ≠ 0 := Ring.two_ne_zero hF2
   have hw := wK_ne_zero h hwF.1
   obtain ⟨I, hI3, -, hIw⟩ := hwF.2

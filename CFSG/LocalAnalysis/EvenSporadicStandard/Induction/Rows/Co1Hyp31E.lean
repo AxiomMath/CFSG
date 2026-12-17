@@ -53,7 +53,7 @@ theorem hyp31RowFacts_co1 (lit : Sol78Lit) (hmult : OddMultTrivial .Co1) (lo : L
   evenOut := fun s hs => by
     rcases List.mem_singleton.1 hs with rfl
     exact inp.even
-  up := co1_up
+  up := upFacts_nil
   thm24 := co1_thm24 lo
   std_row := fun _ _ _ L K₁ T s hL _ hdata hq hK => co1_std_row hmult L K₁ T s hL hdata hq hK
   four_a := co1_fourA hmult inp.aut_centralizer inp.g24_fixed

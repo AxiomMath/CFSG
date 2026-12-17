@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Config
 public import CFSG.Sporadic.Co3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,7 +13,7 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
 private theorem factorization_495766656000_two : (495766656000 : ℕ).factorization 2 = 10 := by
   have h : (495766656000 : ℕ) = 2 ^ 10 * 484147125 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_pow_self (p := 2) (n := 10) Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 484147125), add_zero]
 
@@ -51,7 +53,7 @@ theorem card_T₀_eq {G : Type} [Group G] [Finite G] {A T₀ : Subgroup G} {z t 
   have hk_eq : k = 10 := by
     have hf := congrArg (fun N : ℕ => Nat.factorization N 2) hkey
     have hm_ne : m ≠ 0 := fun h => Nat.not_odd_zero (h ▸ hm_odd)
-    rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm_ne, Finsupp.add_apply,
+    rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm_ne, add_apply,
       Nat.factorization_pow_self (p := 2) (n := k) Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hm_odd.not_two_dvd_nat, add_zero,
       factorization_495766656000_two] at hf
@@ -91,7 +93,7 @@ theorem exists_sylow_le_centralizer {G : Type} [Group G] [Finite G] {A T₀ P : 
     ring
   obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
   refine ⟨Q, ?_, dvd_trans hcardP (Subgroup.card_dvd_of_le hPQ)⟩
-  have hzT : z ∈ T₀ ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hzT : z ∈ T₀ ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   have hzQ : z ∈ (Q : Subgroup G) := hPQ (hTP hzT)
   have hxQ : x ∈ (Q : Subgroup G) := hPQ hx
   have : Nontrivial ↥Q :=
@@ -128,7 +130,7 @@ theorem exists_sylow_le_centralizer {G : Type} [Group G] [Finite G] {A T₀ P : 
   obtain ⟨m, hmA, c', hc'zp, hc_eq⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer (A := A) (B := zpowers z)
       (Subgroup.zpowers_le.mpr hcfg.z_cent) hc_sup
-  have hc'1_or_z : c' = 1 ∨ c' = z := Fin76b.mem_zpowers_sq_eq_one hcfg.z_sq hc'zp
+  have hc'1_or_z : c' = 1 ∨ c' = z := RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hcfg.z_sq hc'zp
   have hm_form : m = c ∨ m = c * z := by
     rcases hc'1_or_z with h1 | h1
     · left
@@ -148,7 +150,7 @@ theorem exists_sylow_le_centralizer {G : Type} [Group G] [Finite G] {A T₀ P : 
         _ = 1 := by rw [hc_sq, hcfg.z_sq, mul_one]
   have hm_comm_T : ∀ y ∈ T₀, y * m = m * y := by
     intro y hy
-    have hyQ : y ∈ (Q : Subgroup G) := hPQ (hTP (mem_sup_left hy))
+    have hyQ : y ∈ (Q : Subgroup G) := hPQ (hTP (Subgroup.mem_sup_left hy))
     have hyc : y * c = c * y := hc_comm_Q ⟨y, hyQ⟩
     have hyz : y * z = z * y := hcfg.z_comm_of_mem_A (hcfg.T₀_le hy)
     rcases hm_form with h | h
@@ -176,7 +178,7 @@ theorem exists_sylow_le_centralizer {G : Type} [Group G] [Finite G] {A T₀ P : 
     have hcardS : Nat.card (T₀ ⊔ zpowers m : Subgroup G) ≤ Nat.card T₀ :=
       card_le_card_T₀_of_pgroup_le_A hcfg hS_pgroup hSle
     have hEq : T₀ = T₀ ⊔ zpowers m := Subgroup.eq_of_le_of_card_ge le_sup_left hcardS
-    exact hEq.symm ▸ mem_sup_right (mem_zpowers m)
+    exact hEq.symm ▸ Subgroup.mem_sup_right (mem_zpowers m)
   have hc_eq_t : c = t := by
     rcases hm_form with hmc | hmcz
     · rcases hcfg.center_le m hmT hm_comm_T with hm1 | hmt

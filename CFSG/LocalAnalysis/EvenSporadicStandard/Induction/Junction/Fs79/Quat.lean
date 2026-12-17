@@ -3,24 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Cover
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Junction
 
 open Subgroup CFSG.DisconnectedInvolutionGraph.Helpers
-
-theorem two_le_pRank_of_commuting_involutions {X : Type} [Group X] [Finite X] {x y : X}
-    (hx : orderOf x = 2) (hy : orderOf y = 2) (hxy : x * y = y * x) (hne : x ≠ y) :
-    2 ≤ CFSG.pRank 2 X := by
-  obtain ⟨V, -, hV, hVcard⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute hx hy
-      hxy hne
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨V, hV, by rw [hVcard]; norm_num⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num)).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card X := Subgroup.card_le_card_group B
 
 theorem sylow_cyclic_or_quaternion {X : Type} [Group X] [Finite X] (hr : CFSG.pRank 2 X = 1)
     (P : Sylow 2 X) :
@@ -38,7 +27,7 @@ theorem sylow_cyclic_or_quaternion {X : Type} [Group X] [Finite X] (hr : CFSG.pR
       ((second.1 : ↥P) : X) * ((first.1 : ↥P) : X) := congrArg Subtype.val hcomm
   have hne' : ((first.1 : ↥P) : X) ≠ ((second.1 : ↥P) : X) := fun h =>
     hne (Subtype.ext (Subtype.ext h))
-  have := two_le_pRank_of_commuting_involutions hx hy hxy hne'
+  have := GH74.E2.two_le_pRank_of_comm_involutions hx hy hxy hne'
   omega
 
 theorem quaternion_gen (m : ℕ) [NeZero m] :
@@ -81,7 +70,7 @@ theorem mem_center_of_mk_mem_center_oddCore {X : Type} [Group X] [Finite X]
     (hq : CFSG.IsQuasisimple X) {t : X}
     (ht : (QuotientGroup.mk t : X ⧸ CFSG.oddCore X) ∈ Subgroup.center (X ⧸ CFSG.oddCore X)) :
     t ∈ center X := by
-  have hO : CFSG.oddCore X ≤ center X := oddCore_le_center_of_isQuasisimple hq
+  have hO : CFSG.oddCore X ≤ center X := Hyp.oddCore_le_center hq
   let f : X ⧸ CFSG.oddCore X →* X ⧸ center X :=
     QuotientGroup.map (CFSG.oddCore X) (center X) (MonoidHom.id X) hO
   have hf : Function.Surjective f := by

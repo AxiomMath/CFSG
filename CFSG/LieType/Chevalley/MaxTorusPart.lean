@@ -76,17 +76,6 @@ theorem finite_map_conj (E : Subgroup G) [Finite E] (g : G) :
     Finite (E.map (MulAut.conj g).toMonoidHom) :=
   Finite.of_equiv E (E.equivMapOfInjective _ (MulAut.conj g).injective).toEquiv
 
-theorem map_conj_le {E H : Subgroup G} (hE : E ≤ H) {g : G} (hg : g ∈ H) :
-    E.map (MulAut.conj g).toMonoidHom ≤ H := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact H.mul_mem (H.mul_mem hg (hE hx)) (H.inv_mem hg)
-
-theorem map_conj_comm {E : Subgroup G} (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (g : G) :
-    ∀ x ∈ E.map (MulAut.conj g).toMonoidHom, ∀ y ∈ E.map (MulAut.conj g).toMonoidHom,
-      x * y = y * x := by
-  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-  rw [← map_mul, ← map_mul, hcomm x hx y hy]
-
 theorem map_conj_pow_eq_one {E : Subgroup G} {p : ℕ} (hexp : ∀ x ∈ E, x ^ p = 1) (g : G) :
     ∀ x ∈ E.map (MulAut.conj g).toMonoidHom, x ^ p = 1 := by
   rintro _ ⟨x, hx, rfl⟩
@@ -122,7 +111,7 @@ theorem exists_zetaVec_of_mem_torusGroup {ζ : Lˣ} (hζo : orderOf ζ = 3) (hζ
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hu
   have hb3 : b ^ 3 = 1 := by
     have h1 : rootDiagUnit τ (b ^ 3) = rootDiagUnit τ 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, hu3]
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, hu3]
     exact CFSG.LieType.Chevalley.rootDiagUnit_injective h1
   obtain ⟨x, hx⟩ := exists_zetaVec_eq (τ := τ) hζo hζ hb3
   exact ⟨x, by rw [hx]⟩

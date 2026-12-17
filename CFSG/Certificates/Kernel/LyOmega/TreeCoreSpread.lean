@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -44,19 +45,12 @@ namespace CFSG.KS.LyOm.TreeCore
 
 open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KC.Loop CFSG.KS.PackFld
 
-private theorem bAndT {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-private theorem strictN_eqT (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 private theorem picks {MS : List ℕ} : ∀ n, Nat.rec (motive := fun _ => Bool) true
     (fun i ih => bAnd(Nat.beq (pickL MS i) (spMask i), ih)) n = true →
     ∀ i < n, pickL MS i = spMask i
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
-    obtain ⟨hb, hr⟩ := bAndT h
+    obtain ⟨hb, hr⟩ := SporSch.Pf.band_t h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact picks n hr i hi
     · exact Nat.eq_of_beq_eq_true hb
@@ -72,9 +66,9 @@ private theorem accA_succ {MS : List ℕ} (hMS : ∀ i < 16, pickL MS i = spMask
       ((accA MS x i &&& spMask i) <<< (9 * 2 ^ (15 - i))) := by
   show strictN (accA MS x i) (fun a => sp1 a (pickL MS i)
       (Nat.mul (nat_lit 9) (Nat.shiftLeft (nat_lit 1) (Nat.sub (nat_lit 15) i)))) = _
-  rw [strictN_eqT, hMS i hi]
+  rw [Ord.strictN_eqO, hMS i hi]
   unfold sp1
-  rw [strictN_eqT]
+  rw [Ord.strictN_eqO]
   show (accA MS x i ^^^ (accA MS x i &&& spMask i)) |||
       ((accA MS x i &&& spMask i) <<< (9 * (1 <<< (15 - i)))) = _
   rw [Nat.one_shiftLeft]
@@ -197,12 +191,6 @@ private theorem step_iff {A m s : ℕ} {p p' : ℕ → ℕ} {c : ℕ → Prop} [
       rw [hp, ite_eq_right hc, Nat.add_zero, (IH _).2 ⟨e, he, k, hk, rfl, hX⟩, hm e he k hk]
       simp [hc]
 
-private theorem bit_lt {x N q : ℕ} (hx : x < 2 ^ N) (h : x.testBit q = true) : q < N := by
-  by_contra hq
-  rw [Nat.testBit_lt_two_pow
-    (lt_of_lt_of_le hx (Nat.pow_le_pow_right Nat.two_pos (Nat.le_of_not_lt hq)))] at h
-  exact Bool.false_ne_true h
-
 private theorem acc_bits {MS : List ℕ} (hMS : ∀ i < 16, pickL MS i = spMask i) {x : ℕ}
     (hx : x < 2 ^ 196608) : ∀ i ≤ 16, ∀ q, (accA MS x i).testBit q = true ↔
       ∃ e < 65536, ∃ k < 3, q = pos i e + k ∧ x.testBit (3 * e + k) = true := by
@@ -234,7 +222,7 @@ private theorem acc_bits {MS : List ℕ} (hMS : ∀ i < 16, pickL MS i = spMask 
 
 theorem spreadB_eq {MS : List ℕ} (hMS : spMasksOK MS = true) {x : ℕ} (hx : x < 2 ^ 196608) :
     spreadB MS x = ∑ e ∈ Finset.range 65536, x / 2 ^ (3 * e) % 8 * 2 ^ (12 * e) := by
-  obtain ⟨-, hrec⟩ := bAndT hMS
+  obtain ⟨-, hrec⟩ := SporSch.Pf.band_t hMS
   have hP := picks 16 hrec
   have hS : spreadB MS x = accA MS x 16 := rfl
   have hA := acc_bits hP hx 16 le_rfl

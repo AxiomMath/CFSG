@@ -33,7 +33,7 @@ theorem s16h_sl24_conj_row {L : Subgroup (MulAut W)} (σ : MulAut W)
       fixV (L.map (MulAut.conj σ).toMonoidHom)) := by
   have hrow' := s16h_H5RowSL2_conj L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 2 σ hrow
   refine ⟨?_, ?_⟩
-  · rw [s16h_commSub_fixV_conj L σ, s16h_commSub_conj L σ]
+  · rw [s16h_commSub_fixV_conj L σ, WeakClosure81.GF2Reps136.w1369_commSub_top_map_conj L σ]
     exact hrow'
   · rw [s16h_commSub_fixV_conj L σ, Subgroup.card_map_of_injective σ.injective]
     exact hZ4

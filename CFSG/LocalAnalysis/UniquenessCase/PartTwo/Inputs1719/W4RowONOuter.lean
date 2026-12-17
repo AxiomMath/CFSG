@@ -66,7 +66,7 @@ private theorem on_inv_of_field_congr
     rw [h, orderOf_one] at hs2
     omega
   exact on_exists_inv_of_fix_seven hα2 hα1 hx7 hx1
-    (mul_self_eq_one_of_orderOf_eq_two hs2) hs1
+    (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hs2) hs1
     (Subgroup.mem_centralizer_singleton_iff.1 hxc).symm hαx
 
 theorem on_exists_inv_of_outer
@@ -104,7 +104,7 @@ theorem on_exists_inv_of_outer
   have hγord : orderOf γ = 2 := by
     change orderOf (MulAut.congr Θ α) = 2
     rwa [MulEquiv.orderOf_eq]
-  have hγγ : γ * γ = 1 := mul_self_eq_one_of_orderOf_eq_two hγord
+  have hγγ : γ * γ = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hγord
   change α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner Pv at hout
   have hγout : γ ∉ (MulAut.conj : Pv →* MulAut Pv).range := by
     intro hb

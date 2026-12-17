@@ -42,6 +42,8 @@ public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -67,9 +69,9 @@ theorem card_g2Q
     Nat.card (g2Q ψ T) = Nat.card K - 1 := by
   classical
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hAK : A ⊓ centralizer (A : Set G) = ⊥ := by
-    rw [← card_eq_one, RankTwoL3Even.card_inf_centralizer_eq, hZ1, card_bot]
+    rw [← card_eq_one, card_inf_centralizer_eq_card_center, hZ1, card_bot]
   have htinj : Function.Injective (LieType.Chevalley.torusEltHom .G2 K g2ir) := by
     intro t t' h
     have h1 := torus_r_v (K := K) t 1
@@ -115,7 +117,7 @@ theorem psi_injOn_of_center_eq_bot {K : Type} [Field K] {A : Subgroup G}
     (hZ1 : center ↥A = ⊥) {a b : G} (ha : a ∈ A) (hb : b ∈ A)
     (h : ψ ⟨a, le_normalizer ha⟩ = ψ ⟨b, le_normalizer hb⟩) : a = b := by
   have hAK : A ⊓ centralizer (A : Set G) = ⊥ := by
-    rw [← card_eq_one, RankTwoL3Even.card_inf_centralizer_eq, hZ1, card_bot]
+    rw [← card_eq_one, card_inf_centralizer_eq_card_center, hZ1, card_bot]
   have hN := mul_mem (inv_mem (le_normalizer ha)) (le_normalizer hb)
   have h2 : a⁻¹ * b ∈ A ⊓ centralizer (A : Set G) := by
     refine mem_inf.2 ⟨mul_mem (inv_mem ha) hb, (hψ.eq_one_iff ⟨_, hN⟩).1 ?_⟩
@@ -136,7 +138,7 @@ theorem center_layerCentralizer_g2Q
       g2Q ψ T := by
   classical
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hK4 : 4 ≤ Nat.card K := by rw [hK]; norm_num
   have hψinj : ∀ {a b : G} (ha : a ∈ A) (hb : b ∈ A),
       ψ ⟨a, le_normalizer ha⟩ = ψ ⟨b, le_normalizer hb⟩ → a = b :=

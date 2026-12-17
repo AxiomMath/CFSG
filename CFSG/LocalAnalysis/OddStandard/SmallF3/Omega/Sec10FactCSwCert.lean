@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Fact218
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109CInputs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelInv
-public import Certificates.Certificate442017
+import Certificates.Kernel.A45Cls.Glue442017
+public import Certificates.Data.OmegaSwap
 
 public section
 
@@ -34,7 +35,7 @@ theorem swapChk_of_invCent_1440
     {u : P45} (hu : InvCent 1440 u)
     (hc : u * Pk.tA = Pk.tA * u) : Certificates.OmegaTypes.swapChk KAl KBl u = true := by
   have hf := MoInv.fixCnt_of_invCent_1440 hu
-  have h := Certificates.certificate442017
+  have h := CertificateChecks.KernelA45.check442017
   simp only [Certificates.OmegaSwap.check, Certificates.OmegaSwap.swapAll, List.all_eq_true,
     Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq,
     mem_elemsT QA45 QA45_ok] at h
@@ -66,7 +67,7 @@ theorem asc82FactCSw_of_cert :
   have hK2L := PspFrame.le_of_sl23PocketIn hK2
   have hcL : CFSG.conjugate K1 r ≤ L := by
     intro y hy
-    rw [mem_conjugate_iff'] at hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     exact (Subgroup.mem_normalizer_iff.1 hrN y).2 (hK1L hy)
   refine (F.img_inj hcL hK2L).1 ?_
   rw [F.img_conjugate_phi ⟨r, hrN⟩]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133Small
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem i1312_le_pCoreOf {G : Type} [Group G] {p : ℕ} (N K : Subgroup G)
     refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
     have := congrArg (fun y : K => (y : G)) hk
     simpa using this
-  have h1 : K.subgroupOf N ≤ pCore p ↥N := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hnorm hpK
+  have h1 : K.subgroupOf N ≤ pCore p ↥N := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hnorm hpK
   have h2 : (K.subgroupOf N).map N.subtype = K := by
     ext x
     constructor
@@ -42,14 +43,6 @@ theorem i1312_pCoreOf_normalized {G : Type} [Group G] (p : ℕ) (N : Subgroup G)
   refine Subgroup.mem_map.2 ⟨⟨n, hn⟩ * x * ⟨n, hn⟩⁻¹, ?_, ?_⟩
   · exact (inferInstance : (pCore p ↥N).Normal).conj_mem x hx _
   · simp
-
-theorem i1312_isPGroup_subgroupOf {G : Type} [Group G] {p : ℕ} {H K : Subgroup G} (hK : IsPGroup p K) :
-    IsPGroup p (K.subgroupOf H) := by
-  intro x
-  obtain ⟨k, hk⟩ := hK ⟨x.1.1, (Subgroup.mem_subgroupOf).1 x.2⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg (fun y : K => (y : G)) hk
-  simpa using this
 
 theorem i1312_pCore_le_Sbar {G : Type} [Group G] [Finite G] {p : ℕ} {I B S : Subgroup G}
     (hp : p.Prime) (hp3 : 3 ≤ p)
@@ -84,7 +77,7 @@ theorem i1312_pCore_le_Sbar {G : Type} [Group G] [Finite G] {p : ℕ} {I B S : S
   have hSbarn : ∀ n ∈ Nb, ∀ k ∈ Sbar, n * k * n⁻¹ ∈ Sbar := by
     intro n hn k hk
     exact (Subgroup.mem_normalizer_iff.1 hn k).1 hk
-  have hSbarp : IsPGroup 2 Sbar := IsPGroup.map (i1312_isPGroup_subgroupOf hS2) q
+  have hSbarp : IsPGroup 2 Sbar := IsPGroup.map (isPGroup_subgroupOf_of hS2) q
   have hTbarp : IsPGroup 2 Tbar :=
     IsPGroup.map (CFSG.pCore_isPGroup (p := 2) (G := ↥Nb)) Nb.subtype
   have hTbarNb : Tbar ≤ Nb := fun x hx => by
@@ -221,7 +214,7 @@ theorem i1312_pCore_le_Sbar {G : Type} [Group G] [Finite G] {p : ℕ} {I B S : S
     · rintro _ ⟨x, hx, rfl⟩
       exact hTf_inv b.1 b.2 x hx
     · rw [Subgroup.card_map_of_injective (f := (Ψ b).toMonoidHom) (MulEquiv.injective (Ψ b))]
-  have hSp : IsPGroup 2 ↥(S.subgroupOf Tf) := i1312_isPGroup_subgroupOf hS2
+  have hSp : IsPGroup 2 ↥(S.subgroupOf Tf) := isPGroup_subgroupOf_of hS2
   have hSinv : ∀ element : ↥B,
       (S.subgroupOf Tf).map (CFSG.OrderReductions.InvariantSylow.restrictedHomomorphism Ψ Tf hinvT element).toMonoidHom =
         S.subgroupOf Tf := by
@@ -274,7 +267,7 @@ theorem i1312_pCore_le_Sbar {G : Type} [Group G] [Finite G] {p : ℕ} {I B S : S
     exact Sylow.card_eq_multiplicity P₂
   have hTwo : twoPart (Nat.card Tf) = Nat.card Tbar * twoPart (Nat.card O) := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hTbarp
-    rw [hTfcard, i133_twoPart_mul_of_ne (Nat.card_pos.ne') (Nat.card_pos.ne'), hk, twoPart_two_pow]
+    rw [hTfcard, i133_twoPart_mul_of_ne (Nat.card_pos.ne') (Nat.card_pos.ne'), hk, K148Inner.twoPart_two_pow]
   set φ : ↥(S.subgroupOf I) →* PQuot p I := q.comp (S.subgroupOf I).subtype with hφ
   have hφrange : φ.range = Sbar := by
     rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype, hSbar]
@@ -283,7 +276,7 @@ theorem i1312_pCore_le_Sbar {G : Type} [Group G] [Finite G] {p : ℕ} {I B S : S
       Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
   have hSI_card : Nat.card ↥(S.subgroupOf I) = Nat.card S :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSI).toEquiv
-  have hSI2 : IsPGroup 2 ↥(S.subgroupOf I) := i1312_isPGroup_subgroupOf hS2
+  have hSI2 : IsPGroup 2 ↥(S.subgroupOf I) := isPGroup_subgroupOf_of hS2
   have hkerO : Nat.card φ.ker ≤ twoPart (Nat.card O) := by
     have hle : φ.ker.map (I.subtype.comp (S.subgroupOf I).subtype) ≤ O := by
       rintro _ ⟨x, hx, rfl⟩

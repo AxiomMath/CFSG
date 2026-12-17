@@ -78,7 +78,7 @@ theorem baseChangeGL_trialityOpposition {L : Type} [Field L] (ι : K →+* L) :
 
 theorem units_map_entrywiseHom_trialityOpposition (f : K →+* K) :
     Units.map (entrywiseHom f) (trialityOpposition K) = trialityOpposition K := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_trialityOpposition]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_trialityOpposition]
 
 theorem trialityOpposition_apply_mem_bot (b b' : Label TwistTag.D4.tag) :
     ((trialityOpposition K : Module.End K (RootModule TwistTag.D4.tag K))
@@ -274,3 +274,34 @@ theorem triality_prime_field_opposition_involution (K : Type) [Field K] (σ : K 
     units_map_entrywiseHom_trialityOpposition, trialityOpposition_mem_graphFixedRootGroup⟩
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Chevalley
+
+public theorem unz_oppositionWeyl_comm (u : WeylGroup TwistTag.D4.tag) :
+    trialityOppositionWeyl * u = u * trialityOppositionWeyl := by
+  refine ext_single fun i => ?_
+  rw [mul_smul, mul_smul, trialityOppositionWeyl_smul, trialityOppositionWeyl_smul, smul_neg]
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.Chevalley
+variable {K : Type} [Field K]
+
+public theorem un_conj_xUnit (j : Fin TwistTag.D4.tag.rank) :
+    ∃ μ : Kˣ, ∀ c : K, trialityOpposition K * xUnit TwistTag.D4.tag K j c *
+      (trialityOpposition K)⁻¹ = yUnit TwistTag.D4.tag K j ((μ : K) * c) := by
+  obtain ⟨μ, hμ⟩ := conj_pinnedX_of_smul_eq_neg
+    (trialityOpposition_mem_monomialSubgroup (K := K)) weylQuotientHom_trialityOpposition_smul
+    (isRoot_single TwistTag.D4.tag j)
+  refine ⟨μ, fun c => ?_⟩
+  have h := hμ c
+  rwa [pinnedX_single, pinnedX_neg_single] at h
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1

@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,61 +30,7 @@ section Commutator
 
 open scoped commutatorElement
 
-private theorem nonempty_quotient_center_equiv_of_surjective
-    {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (φ : G →* H) (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center G) :
-    Nonempty (G ⧸ Subgroup.center G ≃* H ⧸ Subgroup.center H) := by
-  let ψ : G →* H ⧸ Subgroup.center H := (QuotientGroup.mk' _).comp φ
-  have hψ : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hφ
-  have hkerψ : ψ.ker = Subgroup.center G := by
-    refine le_antisymm ?_ ?_
-    · intro x hx
-      have hx1 : ψ x = 1 := MonoidHom.mem_ker.mp hx
-      have hxH : φ x ∈ Subgroup.center H := by
-        change (QuotientGroup.mk (φ x) : H ⧸ Subgroup.center H) = 1 at hx1
-        exact (QuotientGroup.eq_one_iff (φ x)).mp hx1
-      have hmem : ∀ y : G, ⁅x, y⁆ ∈ Subgroup.center G := by
-        intro y
-        apply hker
-        rw [MonoidHom.mem_ker, map_commutatorElement]
-        exact commutatorElement_eq_one_iff_mul_comm.mpr
-          ((Subgroup.mem_center_iff.mp hxH) (φ y)).symm
-      have hZ2 : Subgroup.upperCentralSeries G 2 = Subgroup.center G := by
-        rw [show (2 : ℕ) = 1 + 1 from rfl,
-          ← Subgroup.comap_upperCentralSeries_quotient_center (G := G) 1,
-          Subgroup.upperCentralSeries_one, Group.IsPerfect.center_quotient_center_eq_bot,
-          MonoidHom.comap_bot, QuotientGroup.ker_mk']
-      have hxZ2 : x ∈ Subgroup.upperCentralSeries G 2 := by
-        rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.mem_upperCentralSeries_succ_iff,
-          Subgroup.upperCentralSeries_one]
-        exact hmem
-      rwa [hZ2] at hxZ2
-    · intro x hx
-      rw [MonoidHom.mem_ker]
-      change (QuotientGroup.mk (φ x) : H ⧸ Subgroup.center H) = 1
-      rw [QuotientGroup.eq_one_iff]
-      exact Subgroup.map_center_le_center hφ (Subgroup.mem_map_of_mem φ hx)
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hkerψ.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
-
 end Commutator
-
-theorem isPerfect_specialLinearGroup
-    (m : ℕ) (E : Type) [Field E] (hm : 2 ≤ m) (hmE : m = 2 → 4 ≤ Nat.card E) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin m) E) := by
-  rcases lt_or_eq_of_le hm with h3 | h2
-  · exact CFSG.LinearGroups.special_linear_isPerfect (by omega) (Or.inl (by omega))
-  · subst m
-    have hcard : 4 ≤ Nat.card E := hmE rfl
-    have : Finite E := Nat.finite_of_card_ne_zero (by omega)
-    let : Fintype E := Fintype.ofFinite E
-    have h4 : ∃ s : Finset E, s.card = 4 := by
-      have h : 4 ≤ (Finset.univ : Finset E).card := by
-        rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-        exact hcard
-      obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq h
-      exact ⟨t, ht⟩
-    exact CFSG.LinearGroups.special_linear_isPerfect le_rfl (Or.inr h4)
 
 private theorem nonempty_specialLinear_centerQuot_equiv_projectiveSL
     (m : ℕ) (E : Type) [Field E] :
@@ -105,7 +52,7 @@ theorem linShape_iso
     Nonempty (J ⧸ Subgroup.center J ≃* PSLg m E) := by
   have : Group.IsPerfect ↥J := Group.IsPerfect.mk hperfJ
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin m) E) :=
-    isPerfect_specialLinearGroup m E hm hmE
+    uniNCComp_isPerfectSL m E hm hmE
   have hproj : ∀ x : X, proj θ x = 1 → x ∈ Subgroup.center X := by
     intro x hx
     have h1 : θ (QuotientGroup.mk x : X ⧸ Subgroup.center X) = 1 := hx
@@ -137,8 +84,8 @@ theorem linShape_iso
     intro y
     apply Subtype.ext
     simpa using (Subgroup.mem_center_iff.mp hxX) (y : X)
-  obtain ⟨eJ⟩ := nonempty_quotient_center_equiv_of_surjective π hπsurj hπker
-  obtain ⟨eSL⟩ := nonempty_quotient_center_equiv_of_surjective f hf hker
+  obtain ⟨eJ⟩ := cqEquiv_of_cover π hπsurj hπker
+  obtain ⟨eSL⟩ := cqEquiv_of_cover f hf hker
   have e3 : Matrix.SpecialLinearGroup (Fin m) E ⧸
       Subgroup.center (Matrix.SpecialLinearGroup (Fin m) E) ≃* PSLg m E :=
     (nonempty_specialLinear_centerQuot_equiv_projectiveSL m E).some.trans

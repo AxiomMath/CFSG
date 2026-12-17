@@ -22,8 +22,8 @@ theorem pieceChevAlt_holds : PieceChevAlt := by
   have hSM : S ≤ M := hopt.ext.pair.isMax.1.1.trans inf_le_right
   have hD2 : IsPGroup 2 (rankThreePrimeCore 3 H) := by
     rw [hvi]
-    exact isPGroup_pCoreOf 2 H
-  have hHtop : H ≠ ⊤ := CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top
+    exact ASVolI.burnsideI25b_pCoreOf_isPGroup 2 H
+  have hHtop : H ≠ ⊤ := RankThreeEvenClassification.Helpers.twoLocal_ne_top
     hyp.setting.nonab H hopt.ext.pair.isTwoLocal
   obtain ⟨X, hX⟩ : ∃ X : Subgroup G, K ⊔ S = X := ⟨_, rfl⟩
   have hKX : K ≤ X := hX ▸ le_sup_left

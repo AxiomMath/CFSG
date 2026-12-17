@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Hmod
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S7Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Iso
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,7 +28,7 @@ theorem HSCtx.of_doubleCover {L : Type} [Group L] [Finite L] (hperf : Group.IsPe
   · rw [Nat.card_congr (centerCongr e).toEquiv]
     exact hZ
   · exact ⟨(QuotientGroup.congr (center HSCover) (center L) e
-      (map_center_eq_of_mulEquiv e)).trans e₀⟩
+      (center_map_mulEquiv e)).trans e₀⟩
 
 end Cover
 
@@ -50,7 +52,7 @@ theorem H1_le_normalizer (hF : FourHyp G L f)
 theorem H1_cases (hF : FourHyp G L f) (hyy : y * y = 1)
     (hN : centralizer ({f ^ 2} : Set G) = (L ⊔ zpowers f) ⊔ zpowers y) {x : G}
     (hx : x ∈ L ⊔ zpowers y) : x ∈ L ∨ ∃ a ∈ L, x = a * y :=
-  mem_or_exists_of_mem_sup_zpowers hyy
+  mem_sup_zpowers_of_sq hyy
     (fun a ha => (mem_normalizer_iff.1 (y_mem_normalizer hF hN) a).1 ha) hx
 
 theorem comm_f_of_mem (hF : FourHyp G L f) {l : G} (hl : l ∈ L) : l * f = f * l :=
@@ -168,7 +170,7 @@ theorem isHSCover_H1 (hF : FourHyp G L f) (hyy : y * y = 1) (hy : y ∉ L ⊔ zp
   · rw [Nat.card_congr (centerCongr hEL).toEquiv]
     exact hF.card_center
   · obtain ⟨e⟩ := hq
-    exact ⟨(QuotientGroup.congr _ _ hEL (map_center_eq_of_mulEquiv hEL)).trans e⟩
+    exact ⟨(QuotientGroup.congr _ _ hEL (center_map_mulEquiv hEL)).trans e⟩
   · intro x hx
     have hxL : (x : G) ∈ centralizer (L : Set G) := by
       rw [mem_centralizer_iff]

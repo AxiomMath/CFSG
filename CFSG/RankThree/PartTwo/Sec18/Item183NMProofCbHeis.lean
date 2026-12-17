@@ -25,7 +25,7 @@ theorem isElemAbelian_sup_zpowers_and_card {Z : Subgroup X}
   have hZab : CFSG.Assembly.IsElemAbelian 3 Z :=
     ⟨⟨⟨fun a b => Subtype.ext (hZc a a.2 b)⟩⟩, hZe⟩
   have hc : ∀ z ∈ Z, ∀ y ∈ Subgroup.zpowers x, z * y = y * z := fun z hz y _ => hZc z hz y
-  refine ⟨Sec13.isElemAbelian_sup hZab (Sec13.isElemAbelian_zpowers hx3) hc, ?_⟩
+  refine ⟨Sec13.isElemAbelian_sup hZab (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx3) hc, ?_⟩
   have hx1 : x ≠ 1 := fun h => hx (h ▸ Z.one_mem)
   have hxo : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]

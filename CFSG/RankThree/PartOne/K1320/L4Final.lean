@@ -51,17 +51,6 @@ open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
         CentrallyLThree f ↥(K₁ ⊔ K₂) ∧ StatedClassicalModel ↥(K₂ ⊔ K₃) .PSU 4 2 f ∧
         CTTorusCondition r F ![K₁, K₂, K₃] ∧ ¬ (F ⊓ K₂ ≤ Subgroup.centralizer (K₃ : Set G))
 
-theorem q8_surj {K : Type} [Field K] [Finite K] [CharP K 2] : Function.Surjective (q8 K) :=
-  (KFOUT3.m8Iso (K := K)).surjective
-
-theorem prime_ne_two_of_dvd_two_pow_sub_one {r f : ℕ} (hf1 : 1 ≤ f) (hrf : r ∣ 2 ^ f - 1) :
-    r ≠ 2 := by
-  rintro rfl
-  have hq1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have : Odd (2 ^ f - 1) :=
-    Nat.Even.sub_odd hq1 (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
-  exact (Nat.not_even_iff_odd.2 this) (even_iff_two_dvd.2 hrf)
-
 variable {G : Type} [Group G] [Finite G]
 
 end CFSG.RankThree.PartOne.K1320

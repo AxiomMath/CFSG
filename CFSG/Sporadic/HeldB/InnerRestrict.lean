@@ -4,8 +4,10 @@ public import CFSG.Sporadic.HeldB.InnerCheck
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.HeldB.CertPChain
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
-public import Certificates.Certificate2112
 public import Certificates.Certificate2114
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.HeT.B2114
+import Certificates.Kernel.SporSch.HeT.X2114
 
 public noncomputable section
 
@@ -87,20 +89,20 @@ theorem rep_heAB
   have hh' : h < 2 := hh
   rw [heABArrs]
   interval_cases h
-  · rw [arr2_get0, arr2_map_get0, list2_getD0]
+  · rw [getElem!_pair_zero, arr2_map_get0, list2_getD0]
     exact ⟨rep_heGen (by norm_num), rep_heGen_inv (k := 0) (by norm_num)⟩
-  · rw [arr2_get1, arr2_map_get1, list2_getD1]
+  · rw [getElem!_pair_one, arr2_map_get1, list2_getD1]
     exact ⟨rep_heGen (by norm_num), rep_heGen_inv (k := 1) (by norm_num)⟩
 
 theorem rep_heT1 :
     Rep 8330 heT1Arr heT1P := by
   rw [heT1Arr, heT1P]
   exact rep_wordA_evalSignedWord (fun h hh => (rep_heAB h hh).1) (fun h hh => (rep_heAB h hh).2)
-    heInner_big.1
+    CertificateChecks.KernelSporSch.HeB14.big.1
 
 theorem rep_heT1_inv :
     Rep 8330 (invCand 8330 heT1Arr) heT1P⁻¹ := by
-  have h := permChk_spec heInner_big.2.1
+  have h := permChk_spec CertificateChecks.KernelSporSch.HeB14.big.2.1
   rw [h.1.unique rep_heT1] at h
   exact h.2
 
@@ -115,28 +117,21 @@ theorem heT1P_mem : heT1P ∈ heP := by
 theorem heT1P_ne_one : heT1P ≠ 1 := by
   intro h
   have h' := (eqA_iff rep_heT1 rep_idA).2 h
-  rw [heInner_big.2.2.2.1] at h'
+  rw [CertificateChecks.KernelSporSch.HeB14.big.2.2.2.1] at h'
   exact absurd h' (by decide)
 
 theorem orderOf_heT1P :
     orderOf heT1P = 2 := by
   refine orderOf_eq_prime ?_ heT1P_ne_one
   rw [sq]
-  exact eq_of_eqA (rep_compA rep_heT1 rep_heT1) rep_idA heInner_big.2.2.1
+  exact eq_of_eqA (rep_compA rep_heT1 rep_heT1) rep_idA CertificateChecks.KernelSporSch.HeB14.big.2.2.1
 
 theorem heA0_ne_one :
     heGenPerm 0 ≠ 1 := by
   intro h
   have h' := (eqA_iff (rep_heGen (k := 0) (by norm_num)) rep_idA).2 h
-  rw [heInner_big.2.2.2.2.2.1] at h'
+  rw [CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.1] at h'
   exact absurd h' (by decide)
-
-theorem orderOf_heA0 :
-    orderOf (heGenPerm 0) = 2 := by
-  refine orderOf_eq_prime ?_ heA0_ne_one
-  rw [sq]
-  exact eq_of_eqA (rep_compA (rep_heGen (by norm_num)) (rep_heGen (by norm_num))) rep_idA
-    heInner_big.2.2.2.2.1
 
 @[expose] def heInnerLettersP0 : List (Equiv.Perm (Fin 8330)) :=
   [heGenPerm 0, heGenPerm 1, heGenPerm 0]
@@ -150,11 +145,11 @@ theorem rep_heInnerLetter0
   have hh' : h < 3 := hh
   rw [heInnerLetters0, heInnerLettersP0]
   interval_cases h
-  · rw [arr3_get0, arr3_map_get0, list3_getD0]
+  · rw [getElem!_triple_zero, arr3_map_get0, list3_getD0]
     exact ⟨rep_heGen (by norm_num), rep_heGen_inv (k := 0) (by norm_num)⟩
-  · rw [arr3_get1, arr3_map_get1, list3_getD1]
+  · rw [getElem!_triple_one, arr3_map_get1, list3_getD1]
     exact ⟨rep_heGen (by norm_num), rep_heGen_inv (k := 1) (by norm_num)⟩
-  · rw [arr3_get2, arr3_map_get2, list3_getD2]
+  · rw [getElem!_triple_two, arr3_map_get2, list3_getD2]
     exact ⟨rep_heGen (by norm_num), rep_heGen_inv (k := 0) (by norm_num)⟩
 
 theorem rep_heInnerLetter1
@@ -164,11 +159,11 @@ theorem rep_heInnerLetter1
   have hh' : h < 3 := hh
   rw [heInnerLetters1, heInnerLettersP1]
   interval_cases h
-  · rw [arr3_get0, arr3_map_get0, list3_getD0]
+  · rw [getElem!_triple_zero, arr3_map_get0, list3_getD0]
     exact ⟨rep_heGen (by norm_num), rep_heGen_inv (k := 0) (by norm_num)⟩
-  · rw [arr3_get1, arr3_map_get1, list3_getD1]
+  · rw [getElem!_triple_one, arr3_map_get1, list3_getD1]
     exact ⟨rep_heGen (by norm_num), rep_heGen_inv (k := 1) (by norm_num)⟩
-  · rw [arr3_get2, arr3_map_get2, list3_getD2]
+  · rw [getElem!_triple_two, arr3_map_get2, list3_getD2]
     exact ⟨rep_heT1, rep_heT1_inv⟩
 
 @[expose, irreducible] def heInnerCP0 (j : ℕ) : Equiv.Perm (Fin 8330) :=
@@ -181,13 +176,13 @@ theorem rep_heInnerC0
     {j : ℕ} (hj : j < 9) : Rep 8330 (heInnerC0 j) (heInnerCP0 j) := by
   rw [heInnerC0, heInnerCP0]
   exact rep_wordA_evalSignedWord (fun h hh => (rep_heInnerLetter0 h hh).1)
-    (fun h hh => (rep_heInnerLetter0 h hh).2) (heInner_big.2.2.2.2.2.2.2.2.1 j hj).1
+    (fun h hh => (rep_heInnerLetter0 h hh).2) (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.1 j hj).1
 
 theorem rep_heInnerC1
     {j : ℕ} (hj : j < 9) : Rep 8330 (heInnerC1 j) (heInnerCP1 j) := by
   rw [heInnerC1, heInnerCP1]
   exact rep_wordA_evalSignedWord (fun h hh => (rep_heInnerLetter1 h hh).1)
-    (fun h hh => (rep_heInnerLetter1 h hh).2) (heInner_big.2.2.2.2.2.2.2.2.2.1 j hj).1
+    (fun h hh => (rep_heInnerLetter1 h hh).2) (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.1 j hj).1
 
 theorem heInnerCP0_mem (j : ℕ) : heInnerCP0 j ∈ heP := by
   rw [heInnerCP0]
@@ -212,21 +207,21 @@ theorem heInnerCP0_comm
     heInnerCP0 j * heGenPerm 0 = heGenPerm 0 * heInnerCP0 j :=
   eq_of_eqA (rep_compA (rep_heInnerC0 hj) (rep_heGen (by norm_num)))
     (rep_compA (rep_heGen (by norm_num)) (rep_heInnerC0 hj))
-    (heInner_big.2.2.2.2.2.2.2.2.1 j hj).2.2.1
+    (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.1 j hj).2.2.1
 
 theorem heInnerCP1_comm
     {j : ℕ} (hj : j < 9) : heInnerCP1 j * heT1P = heT1P * heInnerCP1 j :=
   eq_of_eqA (rep_compA (rep_heInnerC1 hj) rep_heT1) (rep_compA rep_heT1 (rep_heInnerC1 hj))
-    (heInner_big.2.2.2.2.2.2.2.2.2.1 j hj).2.2.1
+    (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.1 j hj).2.2.1
 
 theorem heInnerCP0_zero :
     heInnerCP0 0 = heGenPerm 0 :=
   eq_of_eqA (rep_heInnerC0 (by norm_num)) (rep_heGen (by norm_num))
-    heInner_big.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem heInnerCP1_zero :
     heInnerCP1 0 = heT1P :=
-  eq_of_eqA (rep_heInnerC1 (by norm_num)) rep_heT1 heInner_big.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  eq_of_eqA (rep_heInnerC1 (by norm_num)) rep_heT1 CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 @[expose] def heInnerGrp0 : Subgroup (Equiv.Perm (Fin 8330)) :=
   Subgroup.closure {g | ∃ j < 9, heInnerCP0 j = g}
@@ -255,24 +250,24 @@ theorem heT1P_mem_grp1 :
   Subgroup.subset_closure ⟨0, by norm_num, heInnerCP1_zero⟩
 
 theorem heDelta0_lt : ∀ k < 240, heDelta0[k]! < 8330 := by
-  have h := heInner_big.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.1
   simp only [incListOK, Bool.and_eq_true, allLt_iff, decide_eq_true_eq] at h
   exact h.1.2
 
 theorem heDelta1_lt : ∀ k < 42, heDelta1[k]! < 8330 := by
-  have h := heInner_big.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [incListOK, Bool.and_eq_true, allLt_iff, decide_eq_true_eq] at h
   exact h.1.2
 
 theorem heDelta0_injective :
     Function.Injective (listPt 8330 heDelta0 (m := 240)) := by
-  have h := heInner_big.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.1
   simp only [incListOK, Bool.and_eq_true, allLt_iff, decide_eq_true_eq] at h
   exact listPt_injective_of_inc h.1.2 h.2
 
 theorem heDelta1_injective :
     Function.Injective (listPt 8330 heDelta1 (m := 42)) := by
-  have h := heInner_big.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [incListOK, Bool.and_eq_true, allLt_iff, decide_eq_true_eq] at h
   exact listPt_injective_of_inc h.1.2 h.2
 
@@ -286,15 +281,15 @@ theorem heInnerCP0_agree
     {j : ℕ} (hj : j < 9) (k : Fin 240) :
     heInnerCP0 j (listPt 8330 heDelta0 k) = listPt 8330 heDelta0 (heInnerSigmaP0 j k) :=
   agreeOK_spec_of_lt heDelta0_lt (rep_heInnerC0 hj)
-    (permChk_spec (heInner_big.2.2.2.2.2.2.2.2.1 j hj).2.2.2.1).1
-    (heInner_big.2.2.2.2.2.2.2.2.1 j hj).2.2.2.2 k
+    (permChk_spec (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.1 j hj).2.2.2.1).1
+    (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.1 j hj).2.2.2.2 k
 
 theorem heInnerCP1_agree
     {j : ℕ} (hj : j < 9) (k : Fin 42) :
     heInnerCP1 j (listPt 8330 heDelta1 k) = listPt 8330 heDelta1 (heInnerSigmaP1 j k) :=
   agreeOK_spec_of_lt heDelta1_lt (rep_heInnerC1 hj)
-    (permChk_spec (heInner_big.2.2.2.2.2.2.2.2.2.1 j hj).2.2.2.1).1
-    (heInner_big.2.2.2.2.2.2.2.2.2.1 j hj).2.2.2.2 k
+    (permChk_spec (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.1 j hj).2.2.2.1).1
+    (CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.1 j hj).2.2.2.2 k
 
 theorem heInnerGrp0_stab :
     heInnerGrp0 ≤ MulAction.stabilizer (Equiv.Perm (Fin 8330))
@@ -313,7 +308,7 @@ theorem heInnerGrp1_stab :
 theorem heA0_fix (k : Fin 240) :
     heGenPerm 0 (listPt 8330 heDelta0 k) = listPt 8330 heDelta0 k := by
   apply Fin.ext
-  have h := heInner_big.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [fixesOK, allLt_iff, beq_iff_eq] at h
   rw [← rep_heGen (k := 0) (by norm_num), listPt_val_of_lt heDelta0_lt]
   exact h k k.2
@@ -321,12 +316,10 @@ theorem heA0_fix (k : Fin 240) :
 theorem heT1P_fix
     (k : Fin 42) : heT1P (listPt 8330 heDelta1 k) = listPt 8330 heDelta1 k := by
   apply Fin.ext
-  have h := heInner_big.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSporSch.HeB14.big.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [fixesOK, allLt_iff, beq_iff_eq] at h
   rw [← rep_heT1, listPt_val_of_lt heDelta1_lt]
   exact h k k.2
-
-theorem heInnerSigma0_length : heInnerSigma0.length = 9 := rfl
 
 theorem heX0_eq :
     heX0.originalSubgroup = Subgroup.closure {g | ∃ j < 9, heInnerSigmaP0 j = g} := by
@@ -337,13 +330,11 @@ theorem heX0_eq :
   constructor
   · rintro ⟨a, ha, rfl⟩
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
-    refine ⟨j, heInnerSigma0_length ▸ hj, ?_⟩
+    refine ⟨j, CertificateChecks.KernelSporSch.HeX14.len_X0 ▸ hj, ?_⟩
     rw [heInnerSigmaP0, List.getD_eq_getElem _ _ hj]
   · rintro ⟨j, hj, rfl⟩
-    have hj' : j < heInnerSigma0.length := heInnerSigma0_length ▸ hj
+    have hj' : j < heInnerSigma0.length := CertificateChecks.KernelSporSch.HeX14.len_X0 ▸ hj
     exact ⟨_, List.getElem_mem hj', by rw [heInnerSigmaP0, List.getD_eq_getElem _ _ hj']⟩
-
-theorem heInnerSigma1_length : heInnerSigma1.length = 9 := rfl
 
 theorem heX1_eq :
     heX1.originalSubgroup = Subgroup.closure {g | ∃ j < 9, heInnerSigmaP1 j = g} := by
@@ -354,10 +345,10 @@ theorem heX1_eq :
   constructor
   · rintro ⟨a, ha, rfl⟩
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
-    refine ⟨j, heInnerSigma1_length ▸ hj, ?_⟩
+    refine ⟨j, CertificateChecks.KernelSporSch.HeX14.len_X1 ▸ hj, ?_⟩
     rw [heInnerSigmaP1, List.getD_eq_getElem _ _ hj]
   · rintro ⟨j, hj, rfl⟩
-    have hj' : j < heInnerSigma1.length := heInnerSigma1_length ▸ hj
+    have hj' : j < heInnerSigma1.length := CertificateChecks.KernelSporSch.HeX14.len_X1 ▸ hj
     exact ⟨_, List.getElem_mem hj', by rw [heInnerSigmaP1, List.getD_eq_getElem _ _ hj']⟩
 
 theorem heInnerRes0_range :

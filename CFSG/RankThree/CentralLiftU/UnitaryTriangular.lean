@@ -16,39 +16,11 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (IsLinePerm sl2W sl
   coe_sl2W coe_sl2Diag)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (simpleRefl simpleRefl_inv)
 open CFSG.LieType.Chevalley (uSL vSL coe_uSL coe_vSL)
-open CFSG.RankThree.CentralLift.LinearRoots (uSL_add uSL_zero)
+open CFSG.RankThree.CentralLift.LinearRoots (uSL_add)
 
 variable {ℓ f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K} {r ε : ℕ}
 
 section Unipotent
-
-theorem vSL_add {k : Type} [Field k] (a b : k) : vSL (a + b) = vSL a * vSL b := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_vSL, coe_vSL, coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp
-
-theorem vSL_zero {k : Type} [Field k] : vSL (0 : k) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp
-
-theorem uSL_pow {k : Type} [Field k] (t : k) (n : ℕ) : uSL t ^ n = uSL ((n : k) * t) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, uSL_zero]
-  | succ n ih => rw [pow_succ, ih, ← uSL_add, Nat.cast_succ, add_mul, one_mul]
-
-theorem vSL_pow {k : Type} [Field k] (t : k) (n : ℕ) : vSL t ^ n = vSL ((n : k) * t) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, vSL_zero]
-  | succ n ih => rw [pow_succ, ih, ← vSL_add, Nat.cast_succ, add_mul, one_mul]
-
-theorem uSL_mul_sl2W {k : Type} [Field k] {t : k} (ht : t ≠ 0) :
-    uSL t * (sl2W : SpecialLinearGroup (Fin 2) k) =
-      vSL t⁻¹ * sl2Diag (Units.mk0 t ht) * uSL (-t⁻¹) := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_sl2W, coe_sl2Diag,
-    Units.val_mk0, Units.val_inv_eq_inv_val]
-  fin_cases x <;> fin_cases y <;> simp [ht]
 
 theorem natCast_char_eq_zero (h : UnitaryFieldData ℓ f K) : (ℓ : K) = 0 := by
   have := h.charP
@@ -61,13 +33,13 @@ theorem orderOf_map_uSL [Fact ℓ.Prime] {k : Type} [Field k] (hk : (ℓ : k) = 
     [Group G] (ψ : SpecialLinearGroup (Fin 2) k →* G) (t : k) :
     ∃ n : ℕ, orderOf (ψ (uSL t)) = ℓ ^ n := by
   refine exists_orderOf_eq_pow_of_pow_eq_one (n := 1) ?_
-  rw [pow_one, ← map_pow, uSL_pow, hk, zero_mul, uSL_zero, map_one]
+  rw [pow_one, ← map_pow, ComponentClassification.ExcSelector.uSL_pow, hk, zero_mul, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
 
 theorem orderOf_map_vSL [Fact ℓ.Prime] {k : Type} [Field k] (hk : (ℓ : k) = 0) {G : Type*}
     [Group G] (ψ : SpecialLinearGroup (Fin 2) k →* G) (t : k) :
     ∃ n : ℕ, orderOf (ψ (vSL t)) = ℓ ^ n := by
   refine exists_orderOf_eq_pow_of_pow_eq_one (n := 1) ?_
-  rw [pow_one, ← map_pow, vSL_pow, hk, zero_mul, vSL_zero, map_one]
+  rw [pow_one, ← map_pow, CentralLiftSO.Lift.vSL_pow, hk, zero_mul, CentralLiftSO.Lift.vSL_zero, map_one]
 
 theorem heisUMat_mul (u v u' v' : K) :
     heisUMat h u v * heisUMat h u' v' = heisUMat h (u + u') (v + v' - u * h.bar u') := by
@@ -249,7 +221,7 @@ theorem xPlusEven_mul_sLift {i : Fin r} {x : R} (hx : x ∈ xPlusEven h hc hc0 �
     obtain ⟨t, rfl⟩ := hx
     have ht : t ≠ 0 := by
       rintro rfl
-      exact hx1 (by beta_reduce; rw [uSL_zero, map_one])
+      exact hx1 (by beta_reduce; rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one])
     refine ⟨rhoLift h π (ne_succ_of_lt hi) (vSL t⁻¹), by
         rw [xMinusEven, dite_eq_left hi]
         exact ⟨_, rfl⟩,
@@ -257,13 +229,13 @@ theorem xPlusEven_mul_sLift {i : Fin r} {x : R} (hx : x ∈ xPlusEven h hc hc0 �
       rhoLift h π (ne_succ_of_lt hi) (uSL (-t⁻¹)), by
         rw [xPlusEven, dite_eq_left hi]
         exact ⟨_, rfl⟩, ?_⟩
-    rw [sLift_of_lt h π hc hc0 hi, vRho, ← map_mul, uSL_mul_sl2W ht, map_mul, map_mul]
+    rw [sLift_of_lt h π hc hc0 hi, vRho, ← map_mul, CentralLiftSO.Lift.uSL_mul_sl2W ht, map_mul, map_mul]
     rfl
   · rw [xPlusEven, dite_eq_right hi] at hx
     obtain ⟨t, rfl⟩ := hx
     have ht : t ≠ 0 := by
       rintro rfl
-      exact hx1 (by beta_reduce; rw [uSL_zero, map_one])
+      exact hx1 (by beta_reduce; rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one])
     refine ⟨iotaLift h π hc hc0 i (vSL t⁻¹), by
         rw [xMinusEven, dite_eq_right hi]
         exact ⟨_, rfl⟩,
@@ -271,7 +243,7 @@ theorem xPlusEven_mul_sLift {i : Fin r} {x : R} (hx : x ∈ xPlusEven h hc hc0 �
       iotaLift h π hc hc0 i (uSL (-t⁻¹)), by
         rw [xPlusEven, dite_eq_right hi]
         exact ⟨_, rfl⟩, ?_⟩
-    rw [sLift_of_not_lt h π hc hc0 hi, vIota, ← map_mul, uSL_mul_sl2W ht, map_mul, map_mul]
+    rw [sLift_of_not_lt h π hc hc0 hi, vIota, ← map_mul, CentralLiftSO.Lift.uSL_mul_sl2W ht, map_mul, map_mul]
     rfl
 
 theorem conj_xEven_or {v : R} (hv : v ∈ liftWeylU h π hc hc0 (torusEven h π hc hc0))
@@ -372,7 +344,7 @@ theorem xPlusOdd_mul_sLift {i : Fin r} {x : R} (hx : x ∈ xPlusOdd h π i) (hx1
     obtain ⟨t, rfl⟩ := hx
     have ht : t ≠ 0 := by
       rintro rfl
-      exact hx1 (by beta_reduce; rw [uSL_zero, map_one])
+      exact hx1 (by beta_reduce; rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one])
     refine ⟨rhoLift h π (ne_succ_of_lt hi) (vSL t⁻¹), by
         rw [xMinusOdd, dite_eq_left hi]
         exact ⟨_, rfl⟩,
@@ -380,7 +352,7 @@ theorem xPlusOdd_mul_sLift {i : Fin r} {x : R} (hx : x ∈ xPlusOdd h π i) (hx1
       rhoLift h π (ne_succ_of_lt hi) (uSL (-t⁻¹)), by
         rw [xPlusOdd, dite_eq_left hi]
         exact ⟨_, rfl⟩, ?_⟩
-    rw [sLift_of_lt h π hc hc0 hi, vRho, ← map_mul, uSL_mul_sl2W ht, map_mul, map_mul]
+    rw [sLift_of_lt h π hc hc0 hi, vRho, ← map_mul, CentralLiftSO.Lift.uSL_mul_sl2W ht, map_mul, map_mul]
     rfl
   · rw [xPlusOdd, dite_eq_right hi] at hx
     obtain ⟨X, hX, rfl⟩ := hx

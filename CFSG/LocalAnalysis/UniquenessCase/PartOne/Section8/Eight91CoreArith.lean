@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,33 +13,6 @@ theorem ordTrialityD4_two_pow_eq (n : ℕ) :
     ordTrialityD4 (2 ^ n) = 2 ^ (12 * n) * (2 ^ (8 * n) + 2 ^ (4 * n) + 1) * (2 ^ (6 * n) - 1) *
       (2 ^ (2 * n) - 1) := by
   simp only [ordTrialityD4, ← pow_mul, Nat.mul_comm n]
-
-private theorem pow_two_sub_one_eq (q : ℕ) (hq : 1 ≤ q) :
-    q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  have h : 1 ≤ q ^ 2 := one_le_pow₀ hq
-  apply Nat.cast_injective (R := ℤ)
-  push_cast
-  rw [Nat.cast_sub h, Nat.cast_sub hq]
-  push_cast
-  ring
-
-private theorem pow_three_sub_one_eq (q : ℕ) (hq : 1 ≤ q) :
-    q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
-  have h : 1 ≤ q ^ 3 := one_le_pow₀ hq
-  apply Nat.cast_injective (R := ℤ)
-  push_cast
-  rw [Nat.cast_sub h, Nat.cast_sub hq]
-  push_cast
-  ring
-
-private theorem pow_three_add_one_eq (q : ℕ) (hq : 1 ≤ q) :
-    q ^ 3 + 1 = (q + 1) * (q ^ 2 - q + 1) := by
-  have h : q ≤ q ^ 2 := by nlinarith
-  apply Nat.cast_injective (R := ℤ)
-  push_cast
-  rw [Nat.cast_sub h]
-  push_cast
-  ring
 
 private theorem pow_two_sub_self_eq (q : ℕ) (hq : 1 ≤ q) :
     q ^ 2 - q = q * (q - 1) := by
@@ -168,7 +142,7 @@ theorem factorization_two_ordTrialityD4_two_pow {n : ℕ} (hn : 1 ≤ n) :
   rw [Nat.factorization_mul (Nat.mul_ne_zero (Nat.mul_ne_zero h12ne hAne) hBne) hCne]
   rw [Nat.factorization_mul (Nat.mul_ne_zero h12ne hAne) hBne]
   rw [Nat.factorization_mul h12ne hAne]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.factorization_pow_self (by norm_num : Nat.Prime 2), hAn2, hBn2, hCn2]
   omega
 
@@ -182,8 +156,8 @@ private theorem two_pow_twelve_dvd_sl3_part {n r : ℕ} (hr : Odd r) (hr3 : 3 �
     (h : 2 ^ (12 * n) ∣ r ^ 3 * (r ^ 2 - 1) * (r ^ 3 - 1)) :
     2 ^ (12 * n) ∣ (r - 1) ^ 2 * (r + 1) := by
   have hr1 : 1 ≤ r := by omega
-  have h2 : r ^ 2 - 1 = (r - 1) * (r + 1) := pow_two_sub_one_eq r hr1
-  have h3 : r ^ 3 - 1 = (r - 1) * (r ^ 2 + r + 1) := pow_three_sub_one_eq r hr1
+  have h2 : r ^ 2 - 1 = (r - 1) * (r + 1) := sq_sub_one r hr1
+  have h3 : r ^ 3 - 1 = (r - 1) * (r ^ 2 + r + 1) := cube_sub_one r hr1
   have hcop_r : Nat.Coprime (2 ^ (12 * n)) (r ^ 3) :=
     hr.coprime_two_left.pow (12 * n) 3
   have hsodd : Odd (r ^ 2 + r + 1) := by
@@ -203,8 +177,8 @@ private theorem two_pow_twelve_dvd_su3_part {n r : ℕ} (hr : Odd r) (hr3 : 3 �
     (h : 2 ^ (12 * n) ∣ r ^ 3 * (r ^ 2 - 1) * (r ^ 3 + 1)) :
     2 ^ (12 * n) ∣ (r - 1) * (r + 1) ^ 2 := by
   have hr1 : 1 ≤ r := by omega
-  have h2 : r ^ 2 - 1 = (r - 1) * (r + 1) := pow_two_sub_one_eq r hr1
-  have h3 : r ^ 3 + 1 = (r + 1) * (r ^ 2 - r + 1) := pow_three_add_one_eq r hr1
+  have h2 : r ^ 2 - 1 = (r - 1) * (r + 1) := sq_sub_one r hr1
+  have h3 : r ^ 3 + 1 = (r + 1) * (r ^ 2 - r + 1) := cube_add_one r hr1
   have hcop_r : Nat.Coprime (2 ^ (12 * n)) (r ^ 3) :=
     hr.coprime_two_left.pow (12 * n) 3
   have hsodd : Odd (r ^ 2 - r + 1) := by
@@ -314,11 +288,11 @@ private theorem pow_eight_le_sl3_rhs {r : ℕ} (hr3 : 3 ≤ r) :
   have hr1 : 1 ≤ r := by omega
   have h1 : (r - 1) ^ 3 ≤ r ^ 3 := Nat.pow_le_pow_left (Nat.sub_le r 1) 3
   have h2 : (r - 1) ^ 2 ≤ r ^ 2 - 1 := by
-    rw [pow_two_sub_one_eq r hr1]
+    rw [sq_sub_one r hr1]
     simpa [pow_two] using
       Nat.mul_le_mul_left (r - 1) (by omega : r - 1 ≤ r + 1)
   have h3 : (r - 1) ^ 3 ≤ r ^ 3 - 1 := by
-    rw [pow_three_sub_one_eq r hr1]
+    rw [cube_sub_one r hr1]
     have hle : (r - 1) ^ 2 ≤ r ^ 2 + r + 1 :=
       le_trans (Nat.pow_le_pow_left (Nat.sub_le r 1) 2) (by omega)
     calc (r - 1) ^ 3 = (r - 1) * (r - 1) ^ 2 := by ring
@@ -332,11 +306,11 @@ private theorem pow_eight_le_su3_rhs {r : ℕ} (hr3 : 3 ≤ r) :
   have hr1 : 1 ≤ r := by omega
   have h1 : (r - 1) ^ 3 ≤ r ^ 3 := Nat.pow_le_pow_left (Nat.sub_le r 1) 3
   have h2 : (r - 1) ^ 2 ≤ r ^ 2 - 1 := by
-    rw [pow_two_sub_one_eq r hr1]
+    rw [sq_sub_one r hr1]
     simpa [pow_two] using
       Nat.mul_le_mul_left (r - 1) (by omega : r - 1 ≤ r + 1)
   have h3 : (r - 1) ^ 3 ≤ r ^ 3 + 1 := by
-    rw [pow_three_add_one_eq r hr1]
+    rw [cube_add_one r hr1]
     have hle1 : r - 1 ≤ r + 1 := by omega
     have hle2 : (r - 1) ^ 2 ≤ r ^ 2 - r + 1 := by
       rw [pow_two_sub_self_eq r hr1]

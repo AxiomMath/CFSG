@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.E7.ClsBlocks
 public import CFSG.GF2Type.SmithTypeE.E7.ClsLemmaA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -113,7 +114,7 @@ theorem Tmat_mul {v w : Fin 6 → ZMod 2} (hv : v 5 = 0) (hw : w 5 = 0) :
 theorem Tmat_mul_self {v : Fin 6 → ZMod 2} (hv : v 5 = 0) : Tmat v * Tmat v = 1 := by
   have h2 : v + v = 0 := funext fun i => by
     simp only [Pi.add_apply, Pi.zero_apply]
-    exact zmod2_add_self_eq_zero (v i)
+    exact two_add_self (v i)
   rw [Tmat_mul hv hv, h2, Tmat_zero]
 
 theorem Tmat_conj {N : M6} (hN : IsAlt N) {v : Fin 6 → ZMod 2} (_hv : v 5 = 0) :
@@ -262,21 +263,6 @@ theorem exists_GL_of_isUT {B : M6} (hB : IsUT B) : ∃ g : GL6, g ∈ UTsub ∧ 
   · rw [UTunit_val]
     refine isUT_ext_of_upper (isUT_UTofEntries _) hB fun i j hij => ?_
     exact UTofEntries_up (fun p : UTpos => B p.1.1 p.1.2) ⟨(i, j), hij⟩
-
-theorem card_range_mul_card_ker {G G' : Type*} [Group G] [Group G'] (f : G →* G') :
-    Nat.card G = Nat.card f.range * Nat.card f.ker := by
-  have h1 := Subgroup.card_mul_index f.ker
-  rw [Subgroup.index_ker] at h1
-  rw [← h1, mul_comm]
-
-theorem map_conj_mul_gen {G : Type*} [Group G] (A : Subgroup G) (a b : G) :
-    A.map (MulAut.conj (a * b)).toMonoidHom =
-      (A.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  refine MonoidHom.ext fun x => ?_
-  show (a * b) * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹
-  group
 
 section Stab
 

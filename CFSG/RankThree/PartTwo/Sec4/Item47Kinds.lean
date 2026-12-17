@@ -59,30 +59,6 @@ theorem not_three_dvd_card_outer_of_le_two [Finite X] (h : Nat.card (Outer X) �
   have := Nat.le_of_dvd hpos h3
   omega
 
-theorem card_outer_le_two_of_card_mulAut_le [Finite X] (hZ : Subgroup.center X = ⊥)
-    (h : Nat.card (MulAut X) ≤ 2 * Nat.card X) : Nat.card (Outer X) ≤ 2 := by
-  have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := by
-    intro x y hxy
-    have h1 : x⁻¹ * y ∈ Subgroup.center X := by
-      rw [Subgroup.mem_center_iff]
-      intro z
-      have h2 := congrArg (fun φ : MulAut X => φ z) hxy
-      simp only [MulAut.conj_apply] at h2
-      calc z * (x⁻¹ * y) = x⁻¹ * (x * z * x⁻¹) * y := by group
-        _ = x⁻¹ * (y * z * y⁻¹) * y := by rw [h2]
-        _ = x⁻¹ * y * z := by group
-    rw [hZ, Subgroup.mem_bot] at h1
-    exact (inv_mul_eq_one.mp h1)
-  have hInn : Nat.card (inner X) = Nat.card X :=
-    (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have hcard := (inner X).card_eq_card_quotient_mul_card_subgroup
-  rw [hInn] at hcard
-  have hpos : 0 < Nat.card X := Nat.card_pos
-  have hle : Nat.card (Outer X) * Nat.card X ≤ 2 * Nat.card X := by
-    rw [← hcard]
-    exact h
-  exact Nat.le_of_mul_le_mul_right hle hpos
-
 end Generic
 
 section Induced

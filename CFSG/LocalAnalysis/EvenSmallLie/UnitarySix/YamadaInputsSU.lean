@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsForms
 public import CFSG.LieType.Chevalley.E6GraphLeviUnitary
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -101,15 +105,12 @@ theorem card_slUnitary {p f : ℕ} (h : UnitaryFieldData p f F) {σ : F →+* F}
   exact (CFSG.LinearGroups.unitary_full_group_order h (gramForm_isSymm h hJ)
     (gramForm_separatingLeft h hdet) (Module.finrank_fin_fun F) hn).2.1
 
-theorem unitaryFieldData_of_card_four (hF : Nat.card F = 4) : UnitaryFieldData 2 1 F :=
-  ⟨Nat.prime_two, le_rfl, by rw [hF]; norm_num⟩
-
 theorem det_revGL_ne_zero : (revGL n F : Matrix (Fin n) (Fin n) F).det ≠ 0 :=
   ((Matrix.isUnit_iff_isUnit_det _).mp (revGL n F).isUnit).ne_zero
 
 theorem card_slUnitary_six (hF : Nat.card F = 4) {σ : F →+* F} (hσ : ∀ c, σ c = c ^ 2) :
     Nat.card (slUnitary σ (revGL 6 F : Matrix (Fin 6) (Fin 6) F)) = 27590492160 := by
-  have h := unitaryFieldData_of_card_four hF
+  have h := StandardType.QTwo.qTwoNGB_ufd hF
   have hσ' : ∀ c, σ c = h.bar c := fun c => by rw [hσ, h.bar_apply, pow_one]
   have key := card_slUnitary h hσ' (J := (revGL 6 F : Matrix (Fin 6) (Fin 6) F))
     (by rw [revGL_map, revGL_transpose]) det_revGL_ne_zero (by norm_num)
@@ -121,7 +122,7 @@ theorem card_slUnitary_six (hF : Nat.card F = 4) {σ : F →+* F} (hσ : ∀ c, 
 
 theorem card_slUnitary_four (hF : Nat.card F = 4) {σ : F →+* F} (hσ : ∀ c, σ c = c ^ 2) :
     Nat.card (slUnitary σ (revGL 4 F : Matrix (Fin 4) (Fin 4) F)) = 25920 := by
-  have h := unitaryFieldData_of_card_four hF
+  have h := StandardType.QTwo.qTwoNGB_ufd hF
   have hσ' : ∀ c, σ c = h.bar c := fun c => by rw [hσ, h.bar_apply, pow_one]
   have key := card_slUnitary h hσ' (J := (revGL 4 F : Matrix (Fin 4) (Fin 4) F))
     (by rw [revGL_map, revGL_transpose]) det_revGL_ne_zero (by norm_num)
@@ -135,7 +136,7 @@ theorem exists_witt [Finite F] (hF : Nat.card F = 4) {σ : F ≃+* F} (hσ : ∀
     (n : ℕ) : ∃ Q : GL (Fin n) F,
       ((Q : Matrix (Fin n) (Fin n) F).map σ)ᵀ * Q = revGL n F := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_two_of_card_four hF
+  have : CharP F 2 := MatrixExtension.four_charP hF
   obtain ⟨P, hP⟩ := CFSG.LieType.Universal.Unitary.exists_wittMatrix (p := 2) (f := 1)
     (F := F) (by rw [hF]; norm_num) n
   refine ⟨P, ?_⟩
@@ -151,23 +152,15 @@ theorem slUnitary_six_eq (σ : F →+* F) :
   ext x
   rw [mem_slUnitary, CFSG.LieType.Chevalley.E6GraphLevi.mem_unitarySL_iff, revGL_six_eq_antiId]
 
-theorem commutator_eq_self_of_isPerfect {M : Type*} [Group M] {H : Subgroup M}
-    (hH : Group.IsPerfect H) : ⁅H, H⁆ = H := by
-  have h := Subgroup.map_commutator (⊤ : Subgroup H) ⊤ H.subtype
-  have htop := hH.commutator_eq_top
-  rw [commutator_def] at htop
-  rw [htop, ← MonoidHom.range_eq_map, range_subtype] at h
-  exact h.symm
-
 theorem commutator_slUnitary_six [Finite F] (hF : Nat.card F = 4) {σ : F →+* F}
     (hσ : ∀ c, σ c = c ^ 2) :
     ⁅slUnitary σ (revGL 6 F : Matrix (Fin 6) (Fin 6) F),
       slUnitary σ (revGL 6 F : Matrix (Fin 6) (Fin 6) F)⁆ =
       slUnitary σ (revGL 6 F : Matrix (Fin 6) (Fin 6) F) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_two_of_card_four hF
+  have : CharP F 2 := MatrixExtension.four_charP hF
   rw [slUnitary_six_eq]
-  exact commutator_eq_self_of_isPerfect
+  exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
     (CFSG.LieType.Chevalley.E6GraphLevi.isPerfect_unitarySL (f := 1) (by rw [hF]; norm_num)
       (fun c => by rw [hσ, pow_one]))
 
@@ -176,7 +169,7 @@ theorem center_le_slUnitary [Finite F] (hF : Nat.card F = 4) {σ : F →+* F}
     center SL(n, F) ≤ slUnitary σ J := by
   intro z hz
   obtain ⟨c, -, hc⟩ := exists_scalar_of_mem_center hz
-  have hc3 : (c : F) ^ 3 = 1 := pow_three_eq_one_of_card_four hF c.ne_zero
+  have hc3 : (c : F) ^ 3 = 1 := LinearFieldFour.pow_three_eq_one hF c.ne_zero
   rw [mem_slUnitary, hc, scalar_apply, diagonal_map (map_zero σ), diagonal_transpose,
     ← smul_one_eq_diagonal, ← smul_one_eq_diagonal, Matrix.smul_mul, Matrix.one_mul,
     Matrix.mul_smul, Matrix.mul_one, smul_smul, hσ, ← pow_succ', hc3, one_smul]

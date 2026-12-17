@@ -63,7 +63,7 @@ theorem card_rootU {t : ZMod (2 * n) → V} (ht : IsPolygonApartment Γ n t) (hn
     exact Set.ext_iff.mp (rootU_coe (D := D) (Γ := Γ) (n := n) t ht hn hP hT hM) x
   rw [hcard]
   exact cardU_card_chainProd (rootL (D := D) (Γ := Γ) (n := n) t) (intList 1 (n : ℤ))
-    (chain_intList_nodup 1 (n : ℤ))
+    (GH74.BNPair.intList_nodup 1 (n : ℤ))
     (fun f g hf hg heq => rootL_prod_unique (t := t) ht hn hP hT hM hf hg heq)
 
 theorem exists_card_rootU {t : ZMod (2 * n) → V} (ht : IsPolygonApartment Γ n t) (hn : 3 ≤ n)

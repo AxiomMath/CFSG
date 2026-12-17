@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.RigidModule
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem β_add
     (u u' : Fin 8 → ZMod 2) : c.β (u + u') = c.β u * c.β u' := by
   rw [β, β, β, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun a _ => ?_
-  rw [Pi.add_apply, pow_val_add (c.sq_M _)]
+  rw [Pi.add_apply, zpow_val_add (c.sq_M _)]
 
 theorem β_zero :
     c.β 0 = 1 := by
@@ -72,11 +74,11 @@ theorem pow_val_sum
   classical
   induction s using Finset.induction_on with
   | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, pow_val_add hx, ih]
+  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, zpow_val_add hx, ih]
 
 theorem pow_val_mul
     (x : c.M) (a b : ZMod 2) : x ^ (a * b).val = (x ^ a.val) ^ b.val := by
-  rcases zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · simp
   · rw [mul_one, val_one_two, pow_one]
 

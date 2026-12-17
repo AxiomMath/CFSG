@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -47,16 +51,6 @@ theorem quatToDih_a_m (m : ℕ) : quatToDih m (QuaternionGroup.a (m : ZMod (2 * 
   change DihedralGroup.r _ = DihedralGroup.r 0
   rw [map_natCast, ZMod.natCast_self]
 
-theorem eq_one_of_odd_orderOf_of_pow {G : Type*} [Group G] {x : G} (hodd : Odd (orderOf x))
-    {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · rw [hj, pow_succ] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (even_two.mul_left _))
-
 theorem exists_two_pow_of_mem_center {A : Type*} [Group A] [Finite A]
     (hA : CFSG.oddCore A = ⊥) {x : A} (hx : x ∈ center A) : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
   obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
@@ -72,14 +66,6 @@ theorem exists_two_pow_of_mem_center {A : Type*} [Group A] [Finite A]
   have hle := UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm hodd
   rw [hA, le_bot_iff, zpowers_eq_bot] at hle
   exact hle
-
-theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {x : G} {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers x) := by
-  rintro ⟨g, n, rfl⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  change ((fun n : ℤ => x ^ n) n) ^ 2 ^ k = 1
-  simp only
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
 
 theorem orderOf_a_m {m : ℕ} (hm : 1 ≤ m) :
     orderOf (QuaternionGroup.a (m : ZMod (2 * m))) = 2 := by
@@ -116,7 +102,7 @@ theorem center_eq_zpowers {A : Type*} [Group A] [Finite A] (hA : CFSG.oddCore A 
   apply le_antisymm
   · intro x hx
     obtain ⟨k, hk⟩ := exists_two_pow_of_mem_center hA hx
-    obtain ⟨S, hS⟩ := (isPGroup_zpowers_of_pow hk).exists_le_sylow
+    obtain ⟨S, hS⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk).exists_le_sylow
     have hxS : x ∈ (S : Subgroup A) := hS (mem_zpowers x)
     obtain ⟨r, hr, ⟨e⟩⟩ := hsyl S
     have hm : 2 ≤ 2 ^ (r - 2) := by
@@ -152,7 +138,7 @@ theorem sylow_mulEquiv_map {J : Type*} [Group J] [Finite J] (D : Sylow 2 J) :
     have hk' : (d : J) ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
       rwa [Subgroup.coe_pow, OneMemClass.coe_one] at this
-    exact Subtype.ext (eq_one_of_odd_orderOf_of_pow hodd hk')
+    exact Subtype.ext (eq_one_of_odd_orderOf hodd hk')
   refine ⟨(MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr ?_)⟩
   rw [hfdef, MonoidHom.range_comp, range_subtype]
   rfl

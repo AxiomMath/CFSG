@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec17.Item176ProofTwo
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec16.Item163StepsQProofDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -18,15 +20,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Res10DeltaQ
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_three_dvd_of_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hX
-  rw [hk]
-  intro h3
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)
-  omega
 
 theorem pCoreOf_sup_mem_scriptQ {A : Subgroup G} {c : G} {L : Subgroup G}
     (hR : Sec15R G A c L) (h142 : Concl142 A (lB A)) (h146 : Item146 A (lB A))
@@ -56,19 +49,19 @@ theorem pCoreOf_sup_mem_scriptQ {A : Subgroup G} {c : G} {L : Subgroup G}
     le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (R ⊔ L))
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := hRQ.1.2.2
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    (Sec14.le_normalizer_sup hAR hD.le_normalizer).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAR hD.le_normalizer).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (R ⊔ L))
   have hPO2 : IsPGroup 2 (P ⊔ O : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hP2 hO2 (hPY.trans hNO)
   have hRPO : R ≤ Subgroup.normalizer ((P ⊔ O : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hRP (hRY.trans hNO)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hRP (hRY.trans hNO)
   set S := R ⊔ (P ⊔ O) with hSdef
   have hS2 : IsPGroup 2 S := IsPGroup.to_sup_of_normal_right' hR2 hPO2 hRPO
   have hAS : A ≤ Subgroup.normalizer (S : Set G) :=
-    Sec14.le_normalizer_sup hAR (Sec14.le_normalizer_sup hAP (hAY.trans hNO))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAR (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAP (hAY.trans hNO))
   set T := S ⊓ Y with hTdef
   have hT2 : IsPGroup 2 T := hS2.to_le inf_le_left
-  have hAT : A ≤ Subgroup.normalizer (T : Set G) := Late.le_normalizer_inf hAS hAY
+  have hAT : A ≤ Subgroup.normalizer (T : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS hAY
   have hOT : O ≤ T := le_inf (le_sup_right.trans le_sup_right) hOY
   have hTcov : T = (T ⊓ L) ⊔ O := by
     refine le_antisymm (fun t ht => ?_) (sup_le inf_le_left hOT)
@@ -83,14 +76,14 @@ theorem pCoreOf_sup_mem_scriptQ {A : Subgroup G} {c : G} {L : Subgroup G}
     exact Subgroup.mul_mem_sup ⟨hlT, hl.2⟩ ho
   have hTLQ : T ⊓ L ∈ scriptQ A (lB A) :=
     Sec17.Proof176.mem_scriptQ_of_le_centralizer h142 hD.zpowers_mem_omegaA
-      (not_three_dvd_of_isPGroup_two (hT2.to_le inf_le_left))
-      (Late.le_normalizer_inf hAT hD.le_normalizer) (inf_le_right.trans hD.le_centralizer)
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hT2.to_le inf_le_left))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT hD.le_normalizer) (inf_le_right.trans hD.le_centralizer)
   have hTQ : T ∈ scriptQ A (lB A) := by
     rw [hTcov]
     exact Sec14.sup_mem_scriptQ_of_item146 hE27 h146 hTLQ hQ0
       ((inf_le_left.trans inf_le_right).trans hYO)
   have hRT : R ≤ Subgroup.normalizer (T : Set G) :=
-    Late.le_normalizer_inf (le_sup_left.trans Subgroup.le_normalizer) hRY
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans Subgroup.le_normalizer) hRY
   have hRTQ : R ⊔ T ∈ scriptQ A (lB A) := Sec14.sup_mem_scriptQ_of_item146 hE27 h146 hRQ hTQ hRT
   have hPle : P ≤ R ⊔ T := by
     intro p hp
@@ -144,7 +137,7 @@ theorem step163DeltaQ_of_res10 (h142 : Concl142R) (h1514 : Item1514R) (hMeets : 
   have hLY : L ≤ Y := hL Y hY
   have hcov := cover_of_not_a10 h1514 hMeets hR hO hY hLY hY10
   have hQ0 : CFSG.Open.pCoreOf 2 Y ∈ scriptQ A (lB A) :=
-    ProofVB167.pCoreOf_mem_scriptQ_of_cover hR.toSec14Std (h1444 G A c L hR.toSec14Std)
+    Sec17.Proof17Q0.pCoreOf_mem_scriptQ_of_cover hR.toSec14Std (h1444 G A c L hR.toSec14Std)
       (h146 G A c L hR.toSec14Std) (hbot G A c L hR.toSec14Std) (h142 G A c L hR) hY.prop.1
       (Or.inl hcov)
   exact pCoreOf_sup_mem_scriptQ hR (h142 G A c L hR) (h146 G A c L hR.toSec14Std)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGenC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AFusA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,28 +35,8 @@ private lemma conj_t_eq_t_or_t_mul_z (h : Ctx t L S x₁ x₂ lam rho tau) {n : 
       calc t = n⁻¹ * (n * t * n⁻¹) * n := by group
         _ = n⁻¹ * (n * (x₁ * x₂) ^ 2 * n⁻¹) * n := by rw [h1, hz]
         _ = (x₁ * x₂) ^ 2 := by group
-    exact t_not_mem_L h.hyp (htz ▸ (y_z_mem_L h.toCtx0).2)
+    exact S4B.p12a_hyp_t_not_mem_L h.hyp (htz ▸ (y_z_mem_L h.toCtx0).2)
   · exact Or.inr h1
-
-omit [Finite G] in
-private lemma mem_zpowers_z_cases {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        intro a ha
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
 
 private lemma sylow_inf_invCent_eq (h : Ctx t L S x₁ x₂ lam rho tau) (𝒮 : Sylow 2 G)
     (h𝒮 : S < (𝒮 : Subgroup G)) : invCent t ⊓ (𝒮 : Subgroup G) = S := by
@@ -68,7 +50,7 @@ private lemma exists_conj_swap (h : Ctx t L S x₁ x₂ lam rho tau) (𝒮 : Syl
     ∃ a ∈ normalizer (S : Set G) ⊓ (𝒮 : Subgroup G),
       a * t * a⁻¹ = t * (x₁ * x₂) ^ 2 := by
   obtain ⟨a, haSyl, haN, ha_notS⟩ :=
-    exists_mem_normalizer_not_mem (show IsPGroup 2 (𝒮 : Subgroup G) from 𝒮.isPGroup) h𝒮
+    exists_mem_normalizer_not_mem_of_lt_isPGroup_two (show IsPGroup 2 (𝒮 : Subgroup G) from 𝒮.isPGroup) h𝒮
   refine ⟨a, ⟨haN, haSyl⟩, ?_⟩
   rcases conj_t_eq_t_or_t_mul_z h haN with h1 | h1
   · exfalso
@@ -245,7 +227,7 @@ theorem fusion_tz_of_l42 (h : Ctx t L S x₁ x₂ lam rho tau) (h2 : 2 ∣ S.ind
   · intro hu
     obtain ⟨w, hw, hwu⟩ := Set.mem_smul_set.mp hu
     rw [← hwu]
-    rcases mem_zpowers_z_cases (z_mul_self_ne_one h.toCtx0).1 hw with hw1 | hwz
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (z_mul_self_ne_one h.toCtx0).1 hw with hw1 | hwz
     · rw [hw1]
       exact ⟨1, Subgroup.one_mem _, by simp⟩
     · rw [hwz]

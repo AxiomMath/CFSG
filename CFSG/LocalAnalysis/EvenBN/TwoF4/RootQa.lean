@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAe
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -15,37 +17,6 @@ open scoped commutatorElement
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem exists_pow_eq_mul_pow {Y : Subgroup X} {c : X} (hc : c ∈ normalizer (Y : Set X))
-    {y : X} (hy : y ∈ Y) (n : ℕ) : ∃ y' ∈ Y, (y * c) ^ n = y' * c ^ n := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ n ih =>
-    obtain ⟨y', hy', e⟩ := ih
-    refine ⟨y' * (c ^ n * y * (c ^ n)⁻¹), mul_mem hy' ?_, ?_⟩
-    · have hcn : c ^ n ∈ normalizer (Y : Set X) := pow_mem hc n
-      exact (mem_normalizer_iff.1 hcn y).1 hy
-    · rw [pow_succ, e, pow_succ]
-      group
-
-theorem mem_of_mem_sup_of_pow_two_eq_one {Y H : Subgroup X} (hHY : H ≤ normalizer (Y : Set X))
-    (hH : Odd (Nat.card H)) {g : X} (hg : g ∈ Y ⊔ H) {k : ℕ} (hgk : g ^ 2 ^ k = 1) : g ∈ Y := by
-  rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left Y H hHY, Set.mem_mul] at hg
-  obtain ⟨y, hy, c, hc, rfl⟩ := hg
-  obtain ⟨y', hy', e⟩ := exists_pow_eq_mul_pow (hHY hc) hy (2 ^ k)
-  rw [hgk] at e
-  have hcY : c ^ 2 ^ k ∈ Y := by
-    have : c ^ 2 ^ k = y'⁻¹ := by rw [← mul_left_cancel_iff (a := y'), ← e, mul_inv_cancel]
-    rw [this]
-    exact inv_mem hy'
-  have hcop : (2 ^ k).Coprime (orderOf c) := by
-    have h1 : orderOf c ∣ Nat.card H := by
-      have := orderOf_dvd_natCard (⟨c, hc⟩ : H)
-      rwa [Subgroup.orderOf_mk] at this
-    exact Nat.Coprime.coprime_dvd_right h1 (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hH))
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  have hcY' : c ∈ Y := hm ▸ pow_mem hcY m
-  exact mul_mem hy hcY'
 
 end Generic
 
@@ -157,12 +128,12 @@ theorem mem_R_sup_t_of_comm_mem_R {j : G} (hj : j ∈ h.J) {k : ℕ} (hjk : j ^ 
   obtain ⟨r, hr, m, hm, c', hc', hlrmc⟩ := h.exists_mul_mul_of_mem_L_of_mem_normalizer_R hl hlR
   have hm1 : m = 1 := by
     obtain ⟨hs, hne⟩ := h.isSimpleGroup_N .i1
-    refine eq_one_of_forall_commute_of_isSimpleGroup hs hne hm fun n hn => ?_
+    refine eq_one_of_mem_center hs hne hm fun n hn => ?_
     have hlN : ⁅l, n⁆ ∈ h.R := by
       have hcn : c⁻¹ * n = n * c⁻¹ :=
         (Commute.inv_left (show Commute c n from hcL n (h.N_le_L _ hn))).eq
       have e : ⁅l, n⁆ = ⁅j, n⁆ := by
-        rw [hlj, commutatorElement_mul_left_eq, commutatorElement_eq_one_iff_mul_comm.2 hcn,
+        rw [hlj, commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_iff_mul_comm.2 hcn,
           mul_one, mul_inv_cancel, one_mul]
       rw [e]
       exact hjN n hn
@@ -201,9 +172,9 @@ theorem mem_R_sup_t_of_comm_mem_R {j : G} (hj : j ∈ h.J) {k : ℕ} (hjk : j ^ 
     rwa [h.L_inf_zpowers_t, mem_bot] at hmem
   have hrc'R : r * c' ∈ h.R := mem_of_mem_sup_of_pow_two_eq_one
     (fun x hx => h.H_le_normalizer_R (h.Ht_le_H .i1 hx)) (h.odd_card_Ht .i1)
-    (mul_mem (mem_sup_left hr) (mem_sup_right hc')) hrc'
+    (mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hc')) hrc'
   rw [hjlc, hlrmc]
-  exact mul_mem (mem_sup_left hrc'R) (mem_sup_right hct)
+  exact mul_mem (Subgroup.mem_sup_left hrc'R) (Subgroup.mem_sup_right hct)
 
 end Setup
 

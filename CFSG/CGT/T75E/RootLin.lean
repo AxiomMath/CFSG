@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75E.RootLinCore
 public import CFSG.CGT.Timmesfeld75.ListWCLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem exists_centre_data (hn : 3 ≤ n) (e : K ≃* StatedProj (StatedSL n F))
       ∃ c : Fin n → F, c ≠ 0 ∧ Tb = (tvCenterSL c).map π := by
   obtain ⟨-, hcase, -⟩ := lin_wc hn e hT hT1
   have hback : (Tb.map e.toMonoidHom).map e.symm.toMonoidHom = Tb :=
-    map_symm_map_mulEquiv e.symm Tb
+    StandardType.GGRootNorm.map_map_symm e.symm Tb
   rcases hcase with ⟨c, hc, hTc⟩ | ⟨a, ha, hTa⟩
   · exact ⟨slToK e, slToK_surjective e, c, hc, by
       rw [map_slToK_tvCenterSL, ← hTc, hback]⟩
@@ -80,7 +81,7 @@ theorem rootGroup_lin_of_model {m : ℕ} (hn : 3 ≤ n)
     (hT1 : Tb ≠ ⊥) (hf : 2 ≤ f) (ρ : ↥(Y3 Tb c₁ c₂) →* PSU3Model f)
     (hρ : Function.Surjective ρ) : False := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hG
-  have : CharP F 2 := charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   exact rootGroup_lin hn e hT hT1 hf ρ hρ
 
 end CFSG.CGT.T75E

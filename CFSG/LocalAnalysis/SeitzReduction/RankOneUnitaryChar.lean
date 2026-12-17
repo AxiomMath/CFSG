@@ -42,7 +42,7 @@ theorem le_u3R₁_of_u3R2 {R₂ : Subgroup G} (hR : U3R2 G L (szT₁ L T) R₂ t
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
         have hag := hR.comm a (hR.le ha) g hg
         rw [show g⁻¹ * a * g = a by rw [mul_assoc, hag, inv_mul_cancel_left]]
-        exact mem_sup_left ha
+        exact Subgroup.mem_sup_left ha
       · rw [mem_comap]
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
         have h1 := hR.rho_mem _ (inv_mem hg)
@@ -50,7 +50,7 @@ theorem le_u3R₁_of_u3R2 {R₂ : Subgroup G} (hR : U3R2 G L (szT₁ L T) R₂ t
         have e : g⁻¹ * t * g = (g⁻¹ * t * g * t) * t := by
           rw [mul_assoc (g⁻¹ * t * g) t t, ← sq, hR.t_sq, mul_one]
         rw [e]
-        exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers t))
     have := hle hx
     rw [mem_comap] at this
     simpa using this

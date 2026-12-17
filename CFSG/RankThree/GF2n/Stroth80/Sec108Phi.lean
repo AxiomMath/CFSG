@@ -36,7 +36,7 @@ private theorem B_antisymm (AM : Smith81.Smith23E1.ActionModel M Q Z) (x y : AM.
 omit [Finite G] in
 private theorem B_phi (AM : Smith81.Smith23E1.ActionModel M Q Z) (m : ↥(H0 M Z))
     (e f : AM.M₀.E) : AM.M₀.B (AM.φ m e) (AM.φ m f) = AM.M₀.B e f :=
-  quadModel_B_iso AM.M₀ (AM.φ m) (AM.φ_Qf m) e f
+  LinFour.B_eq_of_Qf_eq AM.M₀ (AM.φ m) (AM.φ_Qf m) e f
 
 theorem Sec108Data.exists_eV (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z) :
     ∃ e : Fin 3 → AM.M₀.E, ∀ i j, AM.M₀.B (e i) (D.bV AM j) = if i = j then 1 else 0 := by
@@ -188,7 +188,7 @@ private theorem coord_phi {r : ↥(H0 M Z)} {A : Matrix (Fin 3) (Fin 3) AM.K}
   simp [map_sum, map_smul, hA, D.B_eV_bV, mul_comm]
 
 omit [Finite G] in
-private theorem phi_phi_inv (r : ↥(H0 M Z)) (x : AM.M₀.E) : AM.φ r (AM.φ r⁻¹ x) = x := by
+public theorem phi_phi_inv (r : ↥(H0 M Z)) (x : AM.M₀.E) : AM.φ r (AM.φ r⁻¹ x) = x := by
   rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
@@ -402,8 +402,8 @@ theorem Sec108Data.comm_t_of_mem_CN (D : Sec108Data hc t Y)
 theorem Sec108Data.conj_mem_CN (D : Sec108Data hc t Y) {r n : G} (hr : r ∈ Rt M (LB M Q B) t)
     (hn : n ∈ hc.CN t) : r * n * r⁻¹ ∈ hc.CN t :=
   mem_CN_conj_of_normalizes hc (hc.Rt_le_M t hr)
-    (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr))
-    (conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt D.good.1.mem_LB hr)) hn
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr))
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt D.good.1.mem_LB hr)) hn
 
 noncomputable def Sec108Data.phiHom (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) :
@@ -423,5 +423,28 @@ theorem Sec108Data.phiHom_apply (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.
     (n : ↥(hc.CN t)) :
     Multiplicative.toAdd (D.phiHom AM n) = D.phiMat AM ⟨n, D.CN_le_H0 n.2⟩ := by
   simp only [Sec108Data.phiHom, MonoidHom.coe_mk, OneHom.coe_mk, toAdd_ofAdd]
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.RankThree.GF2n.Smith81
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} {hc : Ctx M Q Z B} {t : G} {Y : Subgroup G} [(Q.subgroupOf M).Normal]
+
+omit [(Q.subgroupOf M).Normal] in
+public theorem Sec108Data.bV_sum_ne_zero (D : Sec108Data hc t Y)
+    (AM : Smith81.Smith23E1.ActionModel M Q Z) {β : Fin 3 → AM.K} (hβ : β ≠ 0) :
+    (∑ i, β i • (D.bV AM i : AM.M₀.E)) ≠ 0 := by
+  intro h0
+  apply hβ
+  have hsum : (∑ i, β i • D.bV AM i : ↥(AM.Vsp hc t)) = 0 := by
+    apply Subtype.ext
+    have h0' : (∑ i, β i • (D.bV AM i : AM.M₀.E)) = 0 := h0
+    simpa using h0'
+  funext i
+  exact Fintype.linearIndependent_iff.mp (D.bV AM).linearIndependent β hsum i
 
 end CFSG.RankThree.GF2n.Stroth80

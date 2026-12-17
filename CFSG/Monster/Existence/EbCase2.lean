@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Existence.EbCase1
 public import CFSG.Monster.Existence.ELevelOrder4
+import Certificates.Kernel.MonsterExist.Eb.Check
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.B.Rep4371 CFSG.Monster.B CFSG.Monster.VisCert CFSG.Monster.VisQuot
   CFSG.Monster.ScalarKernel CFSG.Monster.B.TwoA.Census
-
-theorem eb_conj_sq {G : Type*} [Group G] {E T : G} (h : E * E = 1) :
-    T * E * T⁻¹ * (T * E * T⁻¹) = 1 := by
-  calc T * E * T⁻¹ * (T * E * T⁻¹) = T * (E * E) * T⁻¹ := by group
-    _ = 1 := by rw [h]; group
 
 theorem eb_conj_to_rep {G : Type*} [Group G] {E T u H K : G} (hK : T * E * T⁻¹ = K)
     (hu : K = u⁻¹ * H * u) : u * T * E * (u * T)⁻¹ = H := by
@@ -61,14 +57,6 @@ structure CosetTwoBCensus : Prop where
     ∃ g ∈ Gmat, g * xmat * g⁻¹ = (f : SpaceB ≃ₗ[ℚ] SpaceB)
   two : ∀ f ∈ cosetInv 2, ∃ g ∈ Gmat, g * xmat * g⁻¹ = (f : SpaceB ≃ₗ[ℚ] SpaceB)
 
-theorem eb_classRep_zero :
-    classRep 0 = cosetRep 1 := by
-  rw [classRep, cosetElt, classEnc_zero]
-  have h : qOfEnc 0 = 1 := by
-    rw [qOfEnc, show pauliDec 0 = (false, 0, 0) from rfl]
-    exact pauliQ_false_zero
-  rw [h, rhoGvis_one, mul_one]
-
 theorem thetaVis_conj_rhoGvis (δ : Pvis) (c : Q) :
     thetaVis δ * rhoGvis c * (thetaVis δ)⁻¹ = rhoGvis (conjQ δ c) :=
   Subtype.ext (Visible.thetaEquiv_conj_rhoEquiv δ c)
@@ -97,7 +85,7 @@ theorem eb_key_class_zero
     refine ⟨hZ, (mem_cosetR_iff_exists 1 _).2 ⟨conjQ δ c, rfl⟩, ?_⟩
     rw [← hZ]
     exact eb_conj_prod_sq (G := Gvis) hEE (rhoGvis_mul_self hcc) hEc
-  obtain ⟨hZt, hIt⟩ := key rStar eb_rStar_mul_self hEt
+  obtain ⟨hZt, hIt⟩ := key rStar CFSG.Monster.B.rStar_mul_self hEt
   obtain ⟨hZu, hIu⟩ := key rTwo eb_rTwo_mul_self hEu
   obtain ⟨hZo, hIo⟩ := key rOneTwo eb_rOneTwo_mul_self hEo
   have conj : ∀ c : Q, thetaVis δ * (E * rhoGvis c) * (thetaVis δ)⁻¹ =
@@ -117,7 +105,7 @@ theorem eb_key_class_zero
           rw [← hab]
           exact isShortCoord_conjQ δ isShortCoord_rOneTwo
         rw [hab] at h3
-        exact class0_sound class0OK_eq_true (isShortCoord_conjQ δ isShortCoord_rStar)
+        exact class0_sound CertificateChecks.MonsterExist.Eb.class0OK_true (isShortCoord_conjQ δ isShortCoord_rStar)
           (isShortCoord_conjQ δ isShortCoord_rTwo) hs3 h1 h2 h3
       · exact ⟨rOneTwo, Or.inr (Or.inr rfl), conj _ hZo hIo h3⟩
     · exact ⟨rTwo, Or.inr (Or.inl rfl), conj _ hZu hIu h2⟩
@@ -174,7 +162,7 @@ theorem eb_case_two
           simp only [map_mul, hEe, visGriess_rhoGvis, rhoGriess_rTwo]
           exact h.symm)
       obtain ⟨c, hc, hconj⟩ := eb_key_class_zero hcen hEE hδ hEt hEu
-      refine ⟨rhoGriess c, eb_rhoGriess_mem_FE_iff.2 (Or.inr hc), ?_⟩
+      refine ⟨rhoGriess c, rhoGriess_mem_FE_iff.2 (Or.inr hc), ?_⟩
       rwa [map_mul, hEe, visGriess_rhoGvis] at hconj
     · exact viaConj (hcen.one _ hKinv hcl)
   · exact viaConj (hcen.two _ hKinv)

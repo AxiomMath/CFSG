@@ -8,6 +8,7 @@ public import CFSG.Sporadic.J2
 import all CFSG.Blueprint.NativeSporadic
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHS
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -21,7 +22,7 @@ open CFSG.Sporadic.Ru.Native (ruData)
 theorem cycOddPerm_j2Grp :
     CycOddPerm ↥CFSG.Sporadic.J2.J fun _ => False := by
   have hS : Nat.card ↥A312J2.j2CtxA.S = 2 ^ 7 :=
-    card_of_isSylowTwoOf_top A312J2.j2A_sylow (m := 4725)
+    ModH.card_eq_pow_of_isSylowTwoOf_top A312J2.j2A_sylow (m := 4725)
       (by rw [CFSG.Sporadic.J2.card_J]; norm_num) (by decide)
   exact cycOddPerm_of_list A312J2.j2A_sylow (E2P.SporB.lat_all _ A312J2.j2A_hL)
     (fun j hj => by rw [hS]; exact A312J2.j2A_card hj) (by decide) (N := 4725)
@@ -44,7 +45,7 @@ theorem cycOddPerm_hsGrp :
 theorem cycOddPerm_hs :
     CycOddPerm (CFSG.Blueprint.NativeSporadic.Carrier .HS) fun _ => False := by
   have e : CFSG.Blueprint.NativeSporadic.Carrier .HS ≃* ↥(J hsData) :=
-    seedEquiv hs_facts.toBaseFacts
+    seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts
   exact @CycOddPerm.of_equiv ↥(J hsData) (CFSG.Blueprint.NativeSporadic.Carrier .HS) _ _ _ _
     e.symm cycOddPerm_hsGrp
 
@@ -52,12 +53,12 @@ theorem cycOddPerm_ruGrp :
     CycOddPerm ↥(J ruData) fun _ => False :=
   cycOddPerm_of_list ru_S_sylow (L := #[1, 15, 21, 3, 3]) ru_complete
     (fun j hj => by rw [ru_card_S]; exact ru_member_card j hj) (by decide) (N := 8906625)
-    (by norm_num [ru_card, ru_card_S]) (by norm_num)
+    (by norm_num [RuK.ru_card, ru_card_S]) (by norm_num)
 
 theorem cycOddPerm_ru :
     CycOddPerm (CFSG.Blueprint.NativeSporadic.Carrier .Ru) fun _ => False := by
   have e : CFSG.Blueprint.NativeSporadic.Carrier .Ru ≃* ↥(J ruData) :=
-    seedEquiv ru_facts.toBaseFacts
+    seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts
   exact @CycOddPerm.of_equiv ↥(J ruData) (CFSG.Blueprint.NativeSporadic.Carrier .Ru) _ _ _ _
     e.symm cycOddPerm_ruGrp
 

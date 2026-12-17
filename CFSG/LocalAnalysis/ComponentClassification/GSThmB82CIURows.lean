@@ -11,9 +11,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
 public import CFSG.LieType.Ree.SmallReeInvolutionComponents
@@ -30,7 +28,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesC
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddE6
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5EndKGEven
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2QPU
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36MType
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitStatement412
@@ -52,20 +49,15 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Co2Schreier.ModelSimple
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SmallOddCore.Co3Catalogue
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import Certificates.Certificate2323
 

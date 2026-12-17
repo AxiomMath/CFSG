@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartOne.N143.JAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -78,8 +83,8 @@ theorem swap_fixed_iff (hp : p.Prime) (hρ : IsPSL3Cover p A J ρ) {m : SL3 K}
   · intro h
     have hd : diagSL v hv ∈ Tor p K := diagSL_mem_Tor v hv1 hv
     have h1 : m * diagSL v hv * m⁻¹ = diagSL v hv :=
-      hρ.eq_of_map_eq hp (by rw [conj_pow, Tor_pow_eq_one hd, mul_one, mul_inv_cancel])
-        (Tor_pow_eq_one hd) h
+      hρ.eq_of_map_eq hp (by rw [conj_pow, KFOUT3.Tor_pow_eq_one hd, mul_one, mul_inv_cancel])
+        (KFOUT3.Tor_pow_eq_one hd) h
     rw [hσ v hv hv1] at h1
     have h2 : ((permVec (Equiv.swap (0 : Fin 3) 1) v 0 : Kˣ) : K) = (v 0 : K) := by
       have := congrArg (fun y : SL3 K => ent y 0 0) h1
@@ -105,7 +110,7 @@ theorem Nt_eq_swap (h : JGood p A c J) (hp : p.Prime) (hρ : IsPSL3Cover p A J �
       m * diagSL v hv * m⁻¹ = diagSL (permVec (Equiv.swap 0 1) v) (prod_permVec _ hv)) :
     Nt A J (A.normalizerMonoidHom ⟨x, hxN⟩) =
       J ⊓ Subgroup.centralizer ({ρ (tNon ζ 2)} : Set G) := by
-  have hpow : (tNon ζ 2 : SL3 K) ^ p = 1 := Tor_pow_eq_one (KFOUT3.tNon_mem hζ 2)
+  have hpow : (tNon ζ 2 : SL3 K) ^ p = 1 := KFOUT3.Tor_pow_eq_one (KFOUT3.tNon_mem hζ 2)
   unfold Nt
   apply le_antisymm
   · apply inf_le_inf_left
@@ -196,15 +201,6 @@ theorem exists_conj_swap (σ : Equiv.Perm (Fin 3)) (h1 : σ ≠ 1) (h3 : σ ^ 3 
   revert σ
   decide
 
-theorem sl2_card (K : Type) [Field K] [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem exists_kt_data (hGA : CFSG.Open.GriessAllModelsStatement)
     {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {J : Subgroup G}
     (h : JGood p A c J) {t : MulAut A} (ht : t ∈ reflectionSet p A) (htJ : t ∈ torusImage A J)
@@ -223,9 +219,9 @@ theorem exists_kt_data (hGA : CFSG.Open.GriessAllModelsStatement)
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA h hf hm
   have hp := h.hyp.prime
   have h5 := Sec12Three.five_le h.hyp
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hf1 : 1 ≤ f := hm.1.2.1
-  have hf3 := three_le_of_dvd_pred h5 hf1 hf
+  have hf3 := three_le_of_dvd h5 hf1 hf
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 2 ^ 3 := by norm_num
@@ -298,7 +294,7 @@ theorem jLemmaKt1_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
     hle⟩ := exists_kt_data hGA h ht htJ hf hm
   have h5 := Sec12Three.five_le h.hyp
   have hf1 : 1 ≤ f := hm.1.2.1
-  have hf3 := three_le_of_dvd_pred h5 hf1 hf
+  have hf3 := three_le_of_dvd h5 hf1 hf
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 2 ^ 3 := by norm_num
@@ -310,7 +306,7 @@ theorem jLemmaKt1_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
   refine ⟨?_, ?_, ?_⟩
   · rw [hrange]
     exact e.symm.isSimpleGroup
-  · rw [hrange, ← Nat.card_congr e.toEquiv, sl2_card, hK, ← pow_mul, mul_comm f 2]
+  · rw [hrange, ← Nat.card_congr e.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hK, ← pow_mul, mul_comm f 2]
   · rw [hrange]
     exact hle
 

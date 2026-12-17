@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.Defs
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.Assembly
 import CFSG.Quasithin.Vol2.Ch11SecA11Comp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Foundations.Basic_3
 
 public section
 
@@ -143,37 +145,11 @@ theorem ms3_of_not_le_normalizer {X S L L₁ : Subgroup G} (hA : Asc81bHyp X S)
   rw [hA.cgs] at h1
   exact (h1 ⟨hL.le (hL₁ hg), hN (Subgroup.mem_sup_left hg)⟩).2
 
-theorem center_eq_bot_of_alt {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 6)) :
-    Subgroup.center Y = ⊥ := by
-  have h := Subgroup.map_center_eq e
-  rw [alternatingGroup.center_eq_bot (by simp)] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
-
 theorem isRankTwoLie2Derived_of_alt {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 6)) :
     IsRankTwoLie2Derived (Y ⧸ Subgroup.center Y) := by
   refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨?_⟩))))
-  exact (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_alt e)).trans
+  exact (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_equiv_alt6 e)).trans
     (QuotientGroup.quotientBot.trans e)
-
-theorem isQuasisimple_of_alt {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 6)) :
-    CFSG.IsQuasisimple Y := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hp : Group.IsPerfect (alternatingGroup (Fin 6)) :=
-    ⟨commutator_alternatingGroup_eq_top (by simp)⟩
-  have hpY : Group.IsPerfect Y :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  have f : (Y ⧸ Subgroup.center Y) ≃* alternatingGroup (Fin 6) :=
-    (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_alt e)).trans
-      (QuotientGroup.quotientBot.trans e)
-  have hnc : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-    by_contra hcon
-    push Not at hcon
-    have h1 : IsMulCommutative (alternatingGroup (Fin 6)) := ⟨⟨fun a b => hcon a b⟩⟩
-    have := alternatingGroup.isMulCommutative_iff_card_le_three.mp h1
-    simp at this
-  obtain ⟨a, b, hab⟩ := hnc
-  refine ⟨hpY, f.isSimpleGroup, f.symm a, f.symm b, fun h => hab ?_⟩
-  simpa using congrArg f h
 
 end Bridges
 

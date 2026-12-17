@@ -126,7 +126,7 @@ theorem id42 : IdL 42 (idLane 42) := idL_of id42_ok
 
 theorem canon_id42 : Canon 42 (idLane 42) := by
   have h := id42_ok
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact canonL_spec h.1
 
 noncomputable abbrev Ys42 : List V :=

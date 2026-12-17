@@ -3,14 +3,16 @@ module
 public import CFSG.Quasithin.H13.A5W1620Tb
 public import CFSG.Quasithin.H13.A5W1620P
 public import CFSG.Quasithin.EmptyFaithful.SBc5Three
+import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
 namespace CFSG.Quasithin.H13.A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top card_range_dvd
-  quotPCore_subgroupOf_equiv pRank_subgroupOf_eq map_oPrimeResidualOf_top)
+open CFSG.Quasithin.Vol2.Ch11.SecA (quotPCore_subgroupOf_equiv pRank_subgroupOf_eq
+  map_oPrimeResidualOf_top)
 
 section Orders
 
@@ -72,12 +74,6 @@ end Orders
 
 section PSL3
 
-theorem center_statedSL_eq_statedScalars (n : ℕ) (K : Type) [Field K] :
-    Subgroup.center (CFSG.Assembly.LowTwoRank.StatedSL n K) =
-      (CFSG.Assembly.LowTwoRank.StatedScalars (Fin n) K).subgroupOf
-        (CFSG.Assembly.LowTwoRank.StatedSL n K) := by
-  rw [← CFSG.Assembly.LowTwoRank.map_center_eq_statedScalars, Subgroup.map_center_eq]
-
 theorem isPSL_quot_center_of_statedSL {X : Type} [Group X] {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 4) (eX : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K)) :
     IsPSL 3 2 2 (X ⧸ Subgroup.center X) := by
@@ -128,7 +124,7 @@ theorem eq_oPrime_or_theta_of_center_three' (hF : A318Facts) (h36 : A36ForSQTK)
   have h3X' : 3 ∣ Nat.card (↥(L.subgroupOf I) ⧸ CFSG.pCore 2 ↥(L.subgroupOf I)) := by
     rw [Nat.card_congr e₀.toEquiv, hcardLb]
     exact dvd_mul_right 3 _
-  obtain ⟨eS⟩ := nonempty_starImage_equiv (L := L.subgroupOf I) hQ' hZ3' h3X'
+  obtain ⟨eS⟩ := lred_starImage_equiv (L := L.subgroupOf I) hQ' hZ3' h3X'
   let eLX : ↥(starImage 3 (L.subgroupOf I)) ≃* Lb := eS.trans e₀
   rcases hconc with h1 | ⟨-, h2⟩ | ⟨-, -, h3a | h3b⟩
   · left
@@ -266,7 +262,7 @@ theorem Lv_le_of_exclusion_big (h1222 : Stmt12_2_2)
         rcases Nat.lt_or_ge q 2 with hlt | hge
         · interval_cases q <;> simp at h1
         · exact hge
-      have h2 := card_statedSU_three_of hK'
+      have h2 := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK'
       rw [← Nat.card_congr eK.toEquiv, hcK] at h2
       rcases hcard with h | h <;> rw [h] at h2
       · exact (sl3_su3_card_big hq2).1 h2.symm
@@ -293,7 +289,7 @@ theorem lemma13620L45_of (h1222 : Stmt12_2_2)
   have hF := hH.hF
   rcases h45 with h4 | h5
   · obtain ⟨e4⟩ := h4
-    have hl := SBc5.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
+    have hl := R3c2.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
     have hX := hKF.l42 _ hl
     have hcard : Nat.card ↥(S.plus K) = 20160 := by
       rw [Nat.card_congr e4.toEquiv, ← Nat.card_congr
@@ -303,7 +299,7 @@ theorem lemma13620L45_of (h1222 : Stmt12_2_2)
     exact S.Lv_le_of_exclusion_big h1222 h517 hF318 h36 h37 h38 hF hK hYz hT hX
       (quotCenterEquivOfEqBot hX.center_eq_bot) (Or.inl hcard)
   · obtain ⟨e5⟩ := h5
-    have hl := SBc5.isPSL_two_of_statedSL (n := 5) (by norm_num) e5
+    have hl := R3c2.isPSL_two_of_statedSL (n := 5) (by norm_num) e5
     have hX := hKF.l52 _ hl
     have hcard : Nat.card ↥(S.plus K) = 9999360 := by
       rw [Nat.card_congr e5.toEquiv, ← Nat.card_congr

@@ -33,7 +33,6 @@ public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
@@ -55,20 +54,6 @@ theorem statedQuadPlus_polar (x y : Fin 4 ⊕ Fin 4 → K) :
       polar (quadPlus 4 K) x y := by
   rw [← coe_quadPlus]
   rfl
-
-theorem isometry_of_mem_statedOmega {g : GL (Fin 4 ⊕ Fin 4) K}
-    (hg : g ∈ StatedOmega (StatedQuadPlus 4 K)) (v : Fin 4 ⊕ Fin 4 → K) :
-    quadPlus 4 K ((g : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) *ᵥ v) = quadPlus 4 K v := by
-  rw [statedOmega_eq_comap (coe_quadPlus 4 K), Subgroup.mem_comap] at hg
-  have hle : ⁅TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K),
-      TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K)⁆ ≤
-        TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) :=
-    Subgroup.commutator_le.mpr fun a ha b hb => by
-      rw [commutatorElement_def]
-      exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-        (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
-  have := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (hle hg) v
-  rwa [MulEquiv.coe_toMonoidHom, toLinEquiv_apply] at this
 
 theorem polar_mulVec_of_isometry {g : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K}
     (hg : ∀ v, quadPlus 4 K (g *ᵥ v) = quadPlus 4 K v) (x y : Fin 4 ⊕ Fin 4 → K) :

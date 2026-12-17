@@ -167,20 +167,6 @@ end Gen
 
 section Case
 
-theorem card_zornR' (F : Type) [Field F] : Nat.card ↥(zornR F) = Nat.card F := by
-  have e : F ≃ ↥(zornR F) :=
-    { toFun := fun c => ⟨Multiplicative.ofAdd (c, 0, 0, c), ⟨c, rfl⟩⟩
-      invFun := fun x => (Multiplicative.toAdd x.1).1
-      left_inv := fun _ => rfl
-      right_inv := fun x => by
-        obtain ⟨y, c, hc⟩ := x
-        apply Subtype.ext
-        show Multiplicative.ofAdd ((Multiplicative.toAdd y).1, 0, 0,
-          (Multiplicative.toAdd y).1) = y
-        rw [hc]
-        exact Multiplicative.toAdd.injective hc.symm }
-  exact (Nat.card_congr e).symm
-
 variable {V : Type} [CommGroup V] [Finite V] {X K : Subgroup (MulAut V)}
 
 theorem g2_case_large (hV : ∀ v : V, v ^ 2 = 1) (h : MS15Hyp X K) {n : ℕ} (hn : 2 ≤ n)
@@ -210,7 +196,7 @@ theorem g2_case_large (hV : ∀ v : V, v ^ 2 = 1) (h : MS15Hyp X K) {n : ℕ} (h
     rw [toAdd_pow, toAdd_one, ← Nat.cast_smul_eq_nsmul F, Nat.cast_ofNat, CharTwo.two_eq_zero,
       zero_smul]
   have hRc : Nat.card ↥((zornR F).subgroupOf (zornO0 F)) = 2 ^ n := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe zornR_le_zornO0).toEquiv, card_zornR', hF]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe zornR_le_zornO0).toEquiv, H13.card_zornR, hF]
   obtain ⟨N, hN, hR⟩ := exists_quotBy_of_realizes hD hkfix (fun m hm => zornO0_gen_g2 m hm)
     hE2 (fun W _ _ hW L Z π' hreal hZ hcommL =>
       le_trans (card_le_of_zornQ_realizesVia hW L ⊤ Z le_top (fun z hz x hx => hZ hz x hx)

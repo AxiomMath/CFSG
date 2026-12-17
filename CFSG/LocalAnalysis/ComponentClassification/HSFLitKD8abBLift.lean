@@ -62,9 +62,9 @@ theorem exists_actsAs {K H : Subgroup X} {g₀ : X} (hH : IsPGroup 2 H)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set W := H ⊔ zpowers g₀ with hW
   set W₁ := actSub W H K hHK with hW₁
-  have hg₀W : g₀ ∈ W := mem_sup_right (mem_zpowers g₀)
+  have hg₀W : g₀ ∈ W := Subgroup.mem_sup_right (mem_zpowers g₀)
   have hW₁W : W₁ ≤ W := fun _ hx => hx.1
-  have hHW₁ : H ≤ W₁ := fun h hh => ⟨mem_sup_left hh, h, hh, ActsAs.refl K h⟩
+  have hHW₁ : H ≤ W₁ := fun h hh => ⟨Subgroup.mem_sup_left hh, h, hh, ActsAs.refl K h⟩
   have hg₀W₁ : g₀ ∉ W₁ := fun ⟨_, h, hh, hg⟩ => h4 h hh hg
   have hn : ∀ w ∈ W₁, g₀ * w * g₀⁻¹ ∈ W₁ := by
     rintro w ⟨hwW, h, hh, hw⟩
@@ -83,7 +83,7 @@ theorem exists_actsAs {K H : Subgroup X} {g₀ : X} (hH : IsPGroup 2 H)
   have hmem : ∀ x ∈ W, x ∈ W₁ ∨ g₀⁻¹ * x ∈ W₁ := by
     intro x hx
     refine Sec8.mem_or_mem_of_mem_sup he2 hn ?_
-    exact (sup_le (hHW₁.trans le_sup_left) (zpowers_le.mpr (mem_sup_right (mem_zpowers g₀))))
+    exact (sup_le (hHW₁.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers g₀))))
       hx
   have hidx : W₁.relIndex W = 2 := by
     rw [relIndex, index_eq_two_iff]
@@ -103,7 +103,7 @@ theorem exists_actsAs {K H : Subgroup X} {g₀ : X} (hH : IsPGroup 2 H)
   set P := (Q : Subgroup W).map W.subtype with hP
   have hPp : IsPGroup 2 P := Q.isPGroup.map _
   have hPW : P ≤ W := map_subtype_le _
-  have hHP : H ≤ P := fun h hh => ⟨⟨h, mem_sup_left hh⟩, hQ hh, rfl⟩
+  have hHP : H ≤ P := fun h hh => ⟨⟨h, Subgroup.mem_sup_left hh⟩, hQ hh, rfl⟩
   have hnot : ¬ P ≤ W₁ := by
     intro hle
     have hmul := relIndex_mul_relIndex P W₁ W hle hW₁W

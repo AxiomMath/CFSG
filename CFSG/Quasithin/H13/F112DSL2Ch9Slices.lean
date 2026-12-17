@@ -13,6 +13,8 @@ public import CFSG.Quasithin.Background.F1VertexCore
 public import CFSG.Quasithin.Vol2.Ch9Lem937
 public import CFSG.Quasithin.Vol2.Ch9Sec3FactsF112
 public import CFSG.Quasithin.Vol2.Ch9Sec3K1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -125,8 +127,8 @@ theorem lem933'_slices (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hM₀N : M₀ ≤ Subgroup.normalizer (Y : Set G) := by
     refine sup_le (sup_le (sup_le ((le_sup_right.trans le_sup_left).trans hYN) ?_) ?_)
       ((le_sup_left.trans le_sup_left).trans hYN)
-    · exact le_normalizer_sup_of_le_of_le (le_normalizer_sup_of_le_of_le hDK hDL) hDR₀
-    · exact le_normalizer_sup_of_le_of_le (le_normalizer_sup_of_le_of_le
+    · exact Ch4.CentK.le_normalizer_sup_centKU5 (Ch4.CentK.le_normalizer_sup_centKU5 hDK hDL) hDR₀
+    · exact Ch4.CentK.le_normalizer_sup_centKU5 (Ch4.CentK.le_normalizer_sup_centKU5
         hT₁K inf_le_right) (inf_le_left.trans hTR₀)
   have hYO : pCoreOf 2 Y = ⊥ := by
     rw [eq_bot_iff, ← hM₀]
@@ -145,7 +147,7 @@ theorem lem933'_slices (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer (hborL.trans (sup_le hDR₀ hTR₀)))
   have hLns : ¬ Group.IsSolvable ↥L := fun _ =>
-    CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hfsu.quasisimple
+    RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hfsu.quasisimple
       inferInstance
   have hKq := isL2Quot_two_of_alt_five hKA
   have hLq := isL2Quot_two_of_alt_five hLA
@@ -240,7 +242,7 @@ theorem lem933_slices (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h3
     exact ⟨j, hj⟩
   have hTKs' : IsSylowTwoOf (T ⊓ K) (K ⊓ (H ⊓ M)) :=
-    Lin2.isSylowTwoOf_of_le_of_le hTKs
+    SmithC27.isSylowTwoOf_of_le_of_le'' hTKs
       (le_inf inf_le_right (le_inf (inf_le_left.trans hTH) (inf_le_left.trans hTM))) inf_le_left
   have hKHM : B ⊔ (T ⊓ K) = K ⊓ (H ⊓ M) := sup_eq_of_isHall_isSylow hBh' hTKs'
   have hbor : K ⊓ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) ≤
@@ -309,7 +311,7 @@ theorem false_of_pCoreOf_eq_bot_slices (h37 : A37ForSQTK)
   have hTHs : IsSylowTwoOf T H := CFSG.Quasithin.isSylowTwoOf_of_quasithinIsSylowTwo hfsu.sylow hTH
   have hTM : T ≤ M := Setup.T_le_fsuM
   have hTL₂eq : T ⊓ L₂ = T₂ :=
-    le_antisymm (KStar.le_of_isSylowTwoOf_of_le hsyl (hT2.to_le inf_le_left)
+    le_antisymm (HardMathSupport.Meierfrankenfeld.AGL81.I56.eq_of_isSylowTwoOf_le hsyl (hT2.to_le inf_le_left)
       (le_inf hT₂T le_sup_right) inf_le_right) (le_inf hT₂T le_sup_right)
   have hborL₂ : borelOf L₂ T = T₂ := by
     have h1 : borelOf L₂ T = borelOf L₂ T₂ := by
@@ -522,7 +524,7 @@ theorem prop931_slices (h36 : A36ForSQTK) (h37 : A37ForSQTK)
       rw [S.omegaOneCenter_T_eq h1]
       exact fun v hv => ⟨hv.1, Subgroup.mem_centralizer_iff.mpr fun t ht =>
         (Subgroup.mem_centralizer_iff.mp (hTV ht) v hv).symm⟩
-    exact fun k hk => mem_normalizer_of_mem_centralizer (Subgroup.centralizer_le hV₁Z (hZK hk))
+    exact fun k hk => mem_normalizer_of_mem_centralizer' (Subgroup.centralizer_le hV₁Z (hZK hk))
   obtain ⟨t, ht, htn, -, A₀, B₀, τ₀, hτ₀, hform₀⟩ :=
     hc.exists_swap_field h37 h38 h37c h38c hD hTV
   by_cases hO : pCoreOf 2 (D ⊔ H) = ⊥

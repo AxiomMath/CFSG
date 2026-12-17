@@ -33,7 +33,6 @@ public import CFSG.RankThree.GF2n.Tim81.Components
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import CFSG.Timmesfeld.RankOne
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
 import CFSG.Combinatorics.AperiodicOppositeComponents
@@ -46,7 +45,6 @@ import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
 import CFSG.RankThree.GF2n.Smith81.InspLinCore
 import CFSG.RankThree.GF2n.Stroth80.Sec1110ModuleDual
 import CFSG.RankThree.GF2n.Stroth80.Sec11Stmt
@@ -55,7 +53,6 @@ import CFSG.RankThree.GF2n.Stroth80.Sec4Stmt
 import CFSG.RankThree.GF2n.Stroth80.Sec5Comm
 import CFSG.RankThree.GF2n.Stroth80.Sec6Stmt
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -106,7 +103,7 @@ theorem factorization_card_Lgen [Finite G]
   have hw := hW.width hc.hyp
   unfold Width at hw
   rw [hcard, hf, Nat.factorization_mul (left_ne_zero_of_mul h0) (right_ne_zero_of_mul h0),
-    Finsupp.add_apply, hw, hf, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two,
+    add_apply, hw, hf, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, Insp.factorization_ordSL_two hf1 n]
   exact factorization_arith hn
 
@@ -133,8 +130,8 @@ theorem conjSubgroup_eq_or_eq_of_inZClass_iff [Finite G] {M Q Z : Subgroup G}
       rwa [show m * (m⁻¹ * v * m) * m⁻¹ = v by group] at h
     exact (hcls v hvQ hv1).mp hcl'
   rcases SubgroupClass.subset_union.mp hsubset with h | h
-  · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [card_conjSubgroup]))
-  · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [card_conjSubgroup, hcard]))
+  · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [Stroth80.natCard_conjSubgroup]))
+  · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [Stroth80.natCard_conjSubgroup, hcard]))
 
 theorem LinSetup.modules_ne {M Q Z B : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
     (hW : LinSetup M Q Z B n V₁ V₂) (hc : Ctx M Q Z B) (hn : 1 ≤ n) : V₁ ≠ V₂ := by
@@ -163,18 +160,18 @@ theorem LinSetup.relIndex_normalizer_eq_two [Finite G] {M Q Z B : Subgroup G} {n
       hcls hm
   refine Subgroup.index_eq_two_iff_exists_notMem_and.mpr ⟨⟨x, hxM⟩, ?_, fun b => ?_⟩
   · intro hxN
-    exact hne (hxW.symm.trans (conjSubgroup_eq_self_iff.mpr (Subgroup.mem_subgroupOf.mp hxN))).symm
+    exact hne (hxW.symm.trans (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_subgroupOf.mp hxN))).symm
   · by_cases hbN : (b : G) ∈ Subgroup.normalizer (V₁ : Set G)
     · exact Or.inr (Subgroup.mem_subgroupOf.mpr hbN)
     · left
       have hbswap : conjSubgroup (b : G) V₁ = V₂ :=
-        (hpair b b.2).resolve_left fun h => hbN (conjSubgroup_eq_self_iff.mp h)
+        (hpair b b.2).resolve_left fun h => hbN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
       have hfix : conjSubgroup ((b : G) * x) V₁ = V₁ := by
         refine (hpair _ (M.mul_mem b.2 hxM)).resolve_right fun h => hne ?_
         rw [conjSubgroup_mul, hxW] at h
         exact Subgroup.map_injective (MulAut.conj (b : G)).injective
           (show conjSubgroup (b : G) V₁ = conjSubgroup (b : G) V₂ by rw [hbswap, h])
-      exact Subgroup.mem_subgroupOf.mpr (conjSubgroup_eq_self_iff.mp hfix)
+      exact Subgroup.mem_subgroupOf.mpr (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hfix)
 
 theorem outerOnFStar_of_lieModel_psl [Finite G]
     {M Q Z B : Subgroup G} {n : ℕ} (hc : Ctx M Q Z B) (hn : 1 ≤ n)
@@ -193,13 +190,13 @@ theorem outerOnFStar_of_lieModel_psl [Finite G]
   rw [hW.relIndex_normalizer_eq_two hc hn hcls] at hcardM
   obtain ⟨-, -, -, -, -, -, hLN, -, -, -⟩ := hW.basic
   have : (Q.subgroupOf M).Normal := hc.normal_Q_in_M
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le (le_inf hLN (Lgen_le_M hc))
+  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le (le_inf hLN (Ctx.Lgen_le_M hc))
   have hdvdG : 2 * Nat.card (Lgen M (LB M Q B)) ∣ Nat.card G :=
     (Dvd.intro k (by rw [← hcardM, hk]; ring)).trans (Subgroup.card_subgroup_dvd_card M)
   have hL0 : Nat.card (Lgen M (LB M Q B)) ≠ 0 := Nat.card_pos.ne'
   have hle := (Nat.factorization_le_iff_dvd (mul_ne_zero two_ne_zero hL0)
     Nat.card_pos.ne').mpr hdvdG 2
-  rw [Nat.factorization_mul two_ne_zero hL0, Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero hL0, add_apply,
     Nat.Prime.factorization_self Nat.prime_two, hG2, hL2] at hle
   omega
 

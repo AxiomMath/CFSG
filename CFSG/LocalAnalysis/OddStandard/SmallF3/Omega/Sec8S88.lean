@@ -28,7 +28,7 @@ theorem asc82Lemma88a_of (h36 : Asc82Lemma36) (h67b : Asc82Lemma67b) (h87 : Asc8
     rw [Subgroup.mem_normalizer_iff]
     intro x
     exact (show x ∈ L ↔ x ∈ CFSG.conjugate L y from by rw [hconj]).trans
-      (mem_conjugate_iff' (H := L) (g := y) (x := x))
+      (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := L) (g := y) (x := x))
   have hyz' : ∀ l ∈ L, l⁻¹ * z * l ≠ y := by
     intro l hl h
     exact hyz ⟨l⁻¹, L.inv_mem hl, by rw [← h]; group⟩

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightPointCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -44,7 +48,7 @@ theorem pt₁_zero : pt₁ hzC hz hb φ he 0 = 1 := by
 omit [Finite G] [FiniteDimensional (ZMod 2) V] in
 theorem pt₁_inv (x : (𝔼 × ZMod 2) × ZMod 2) :
     (pt₁ hzC hz hb φ he x)⁻¹ = pt₁ hzC hz hb φ he x := by
-  rw [inv_eq_iff_mul_eq_one, ← pt₁_add, add_self_eq_zero_zmod_two, pt₁_zero]
+  rw [inv_eq_iff_mul_eq_one, ← pt₁_add, f2_add_self, pt₁_zero]
 
 omit [Finite G] [FiniteDimensional (ZMod 2) V] in
 include hinf in
@@ -79,7 +83,7 @@ theorem mem_ptA_iff_pt₁ (x : (𝔼 × ZMod 2) × ZMod 2) :
   obtain ⟨v, s⟩ := x
   constructor
   · intro h
-    rcases zmod_two_cases s with h0 | h1
+    rcases zmod2_cases s with h0 | h1
     · exact h0
     · exfalso
       subst h1
@@ -105,7 +109,7 @@ include hinf in
 theorem mem_ptI_iff_pt₁ (x : (𝔼 × ZMod 2) × ZMod 2) :
     pt₁ hzC hz hb φ he x ∈ zpowers (ptB₁ hzC hz hb φ he) ↔ x.1.1 = 0 ∧ x.2 = 0 := by
   have hsq : ptB₁ hzC hz hb φ he ^ 2 = 1 := by
-    rw [ptB₁_eq, sq, ← pt₁_add, add_self_eq_zero_zmod_two, pt₁_zero]
+    rw [ptB₁_eq, sq, ← pt₁_add, f2_add_self, pt₁_zero]
   have hne : ptB₁ hzC hz hb φ he ≠ 1 := by
     rw [ptB₁_eq, ← pt₁_zero hzC hz hb φ he]
     intro h
@@ -115,7 +119,7 @@ theorem mem_ptI_iff_pt₁ (x : (𝔼 × ZMod 2) × ZMod 2) :
   have hord : orderOf (ptB₁ hzC hz hb φ he) = 2 := orderOf_eq_prime hsq hne
   constructor
   · intro h
-    rcases eq_one_or_eq_of_mem_zpowers hord h with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hord h with h1 | h1
     · rw [← pt₁_zero hzC hz hb φ he] at h1
       rw [pt₁_injective hzC hinf hz hb φ he h1]
       exact ⟨rfl, rfl⟩
@@ -126,7 +130,7 @@ theorem mem_ptI_iff_pt₁ (x : (𝔼 × ZMod 2) × ZMod 2) :
     obtain ⟨⟨w, t⟩, s⟩ := x
     simp only at h1 h2
     subst h1 h2
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [Prod.mk_zero_zero, Prod.mk_zero_zero, pt₁_zero]
       exact one_mem _
     · exact mem_zpowers _
@@ -155,14 +159,7 @@ theorem trMap_u (a u : 𝔼) :
     ((u, 0), 0) + trMap a (((u, 0), 0) : (𝔼 × ZMod 2) × ZMod 2) = ((0, b u a), 0) := by
   rw [trMap_apply]
   simp only [Prod.mk_add_mk, zero_smul, add_zero, zero_mul, zero_add]
-  rw [add_self_eq_zero_zmod_two]
-
-omit [Finite G] [FiniteDimensional (ZMod 2) V] in
-include hz in
-theorem z_inv_eq : z⁻¹ = z := by
-  have h := pow_orderOf_eq_one z
-  rw [hz, sq] at h
-  exact inv_eq_of_mul_eq_one_right h
+  rw [f2_add_self]
 
 theorem comm_z_pt₁ (d : 𝒟₁) :
     z⁻¹ * (d : G)⁻¹ * z * d = pt₁ hzC hz hb φ he
@@ -188,7 +185,7 @@ theorem sq_mem_ptA (d : 𝒟₁) : (d : G) ^ 2 ∈ 𝒜₁ := by
     have h : d ^ 2 ∈ (τ₁).ker := by
       rw [MonoidHom.mem_ker, map_pow]
       apply Multiplicative.toAdd.injective
-      rw [toAdd_pow, toAdd_one, two_nsmul, add_self_eq_zero_zmod_two]
+      rw [toAdd_pow, toAdd_one, two_nsmul, f2_add_self]
     rw [ker_ptTr, mem_subgroupOf] at h
     exact h
   obtain ⟨⟨⟨w, t⟩, s⟩, hv⟩ := exists_pt₁_eq hzC hz hb φ he hsqB
@@ -202,7 +199,7 @@ theorem sq_mem_ptA (d : 𝒟₁) : (d : G) ^ 2 ∈ 𝒜₁ := by
       rw [ker_ptTr, mem_subgroupOf] at h
       exact h
     obtain ⟨-, hBe, -, -⟩ := ptSub_facts he hb hnd φ hzC hinf hz
-    have h1 : (d : G) ^ 2 = 1 := by rw [sq, mul_self_of_isElementaryAbelian hBe hdB]
+    have h1 : (d : G) ^ 2 = 1 := by rw [sq, Sporadic.LySchreier.ea_sq hBe hdB]
     rw [h1, ← pt₁_zero hzC hz hb φ he] at hv
     have h2 := pt₁_injective hzC hinf hz hb φ he hv
     exact congrArg Prod.snd h2
@@ -212,7 +209,7 @@ theorem sq_mem_ptA (d : 𝒟₁) : (d : G) ^ 2 ∈ 𝒜₁ := by
     have h := congrArg (fun x : (𝔼 × ZMod 2) × ZMod 2 => x.1.1)
       (pt₁_injective hzC hinf hz hb φ he hfix)
     simp only [trMap_apply, add_eq_left] at h
-    rcases zmod_two_cases s with h0 | h1
+    rcases zmod2_cases s with h0 | h1
     · exact h0
     · rw [h1, one_smul] at h
       exact absurd h ha
@@ -225,7 +222,7 @@ theorem commutator_ptD₁ : ⁅𝒟₁, 𝒟₁⁆ = 𝒜₁ := by
   · intro x hx
     obtain ⟨⟨w, t⟩, rfl⟩ := (mem_ptA_iff he hb φ).1 hx
     have hzD : z ∈ 𝒟₁ := ptSub_le_ptD₁ hzC hsup hinf hz hb hnd hV φ he halt
-      (mem_sup_right (mem_zpowers z))
+      (Subgroup.mem_sup_right (mem_zpowers z))
     have hcomm : ∀ d : 𝒟₁, z⁻¹ * (d : G)⁻¹ * z * d ∈ ⁅𝒟₁, 𝒟₁⁆ := fun d => by
       have h := commutator_mem_commutator (inv_mem hzD) (inv_mem d.2)
       rwa [commutatorElement_def, inv_inv, inv_inv] at h
@@ -247,11 +244,11 @@ theorem commutator_ptD₁ : ⁅𝒟₁, 𝒟₁⁆ = 𝒜₁ := by
         ((w, ptQuad e w), 0) + (t + ptQuad e w) • ((0, 1), 0) := by
       simp only [Prod.smul_mk, smul_zero, smul_eq_mul, mul_one, Prod.mk_add_mk, add_zero]
       congr 2
-      rw [add_left_comm, add_self_eq_zero_zmod_two, add_zero]
+      rw [add_left_comm, f2_add_self, add_zero]
     have hfinal : pt₁ hzC hz hb φ he ((w, t), 0) ∈ ⁅𝒟₁, 𝒟₁⁆ := by
       rw [hsplit, pt₁_add, ← h1]
       refine mul_mem (hcomm dw) ?_
-      rcases zmod_two_cases (t + ptQuad e w) with h0 | h0
+      rcases zmod2_cases (t + ptQuad e w) with h0 | h0
       · rw [h0, zero_smul, pt₁_zero]
         exact one_mem _
       · rw [h0, one_smul]

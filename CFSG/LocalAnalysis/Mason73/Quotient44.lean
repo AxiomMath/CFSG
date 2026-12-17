@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.QuaternionAutomorphismLifting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingCentralQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,32 +11,6 @@ namespace CFSG.LocalAnalysis.Mason73
 open Subgroup CFSG.Semidihedral.QuaternionAutomorphismLifting
 
 variable {X : Type*} [Group X]
-
-theorem zpowers_normal_of_mem_center {z : X} (hz : z ∈ center X) : (zpowers z).Normal :=
-  ⟨fun a ha g => by
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
-    have hk : z ^ k ∈ center X := zpow_mem hz k
-    rw [mem_center_iff.1 hk g, mul_inv_cancel_right]
-    exact zpow_mem (mem_zpowers z) k⟩
-
-theorem mem_zpowers_iff_of_orderOf_eq_two {z x : X} (hz : orderOf z = 2) :
-    x ∈ zpowers z ↔ x = 1 ∨ x = z := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-    have h2 : z ^ (2 : ℕ) = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-    rw [zpow_eq_zpow_emod' k h2]
-    have hk : k % (2 : ℕ) = 0 ∨ k % (2 : ℕ) = 1 := by omega
-    rcases hk with hk | hk <;> rw [hk]
-    · exact Or.inl (zpow_zero z)
-    · exact Or.inr (zpow_one z)
-  · rintro (h | h) <;> rw [h]
-    · exact one_mem _
-    · exact mem_zpowers z
-
-theorem card_zpowers_of_orderOf_eq_two {z : X} (hz : orderOf z = 2) :
-    Nat.card (zpowers z) = 2 := by
-  rw [Nat.card_zpowers, hz]
 
 variable {Q₁ Q₂ : Subgroup X} {z : X}
 
@@ -61,7 +36,7 @@ theorem ker_dihedralProjection_comp {Q : Subgroup X} {k : ℕ} (hk : 1 ≤ k)
     rw [MulEquiv.orderOf_eq, orderOf_mk, hz]
   ext a
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, dihedralProjection_ker _ hm,
-    center_iff _ hm, mem_subgroupOf, mem_zpowers_iff_of_orderOf_eq_two hz]
+    center_iff _ hm, mem_subgroupOf, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hz]
   simp only [MulEquiv.coe_toMonoidHom]
   rw [← hez, ← map_one e, e.injective.eq_iff, e.injective.eq_iff, Subtype.ext_iff,
     Subtype.ext_iff]
@@ -125,6 +100,6 @@ theorem oddCore_quotient_zpowers_eq_bot [Finite X] [(zpowers z).Normal]
     (hO : CFSG.Open.classicalInvolutionOddCore X = ⊥) (hz : z ∈ center X) (hz2 : orderOf z = 2) :
     CFSG.Open.classicalInvolutionOddCore (X ⧸ zpowers z) = ⊥ :=
   CFSG.ComponentClassification.AschbacherStrongEmbedding.oddCore_central_quotient_eq_bot hO _
-    ((zpowers_le (H := center X)).2 hz) (card_zpowers_of_orderOf_eq_two hz2)
+    ((zpowers_le (H := center X)).2 hz) (card_zpowers_eq_two hz2)
 
 end CFSG.LocalAnalysis.Mason73

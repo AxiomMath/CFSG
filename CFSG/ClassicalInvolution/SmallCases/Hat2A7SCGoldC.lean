@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCGoldB
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,34 +16,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Normalizer
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_selfNormalizing {T P : Subgroup G} (hT : IsPGroup 2 T) (hPT : P ≤ T)
-    (h : ∀ n ∈ T, n ∈ Subgroup.normalizer (P : Set G) → n ∈ P) : P = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hNC := Group.normalizerCondition_of_isNilpotent (G := ↥T)
-  rw [normalizerCondition_iff_only_full_group_self_normalizing] at hNC
-  have h1 : Subgroup.normalizer ((P.subgroupOf T : Subgroup ↥T) : Set ↥T) = P.subgroupOf T := by
-    refine le_antisymm (fun x hx => ?_) Subgroup.le_normalizer
-    have hxN : (x : G) ∈ Subgroup.normalizer (P : Set G) := by
-      rw [Subgroup.mem_normalizer_iff]
-      intro g
-      by_cases hg : g ∈ T
-      · have h2 := (Subgroup.mem_normalizer_iff.mp hx) ⟨g, hg⟩
-        simpa [Subgroup.mem_subgroupOf] using h2
-      · constructor
-        · intro hgP
-          exact absurd (hPT hgP) hg
-        · intro hP'
-          exfalso
-          apply hg
-          have h3 : (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) ∈ T :=
-            T.mul_mem (T.mul_mem (T.inv_mem x.2) (hPT hP')) x.2
-          have e : (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) = g := by group
-          rwa [e] at h3
-    exact Subgroup.mem_subgroupOf.mpr (h x x.2 hxN)
-  have h2 := hNC _ h1
-  exact le_antisymm hPT (Subgroup.subgroupOf_eq_top.mp h2)
 
 end Normalizer
 
@@ -63,7 +36,7 @@ theorem eq_sylow_of_matching (hs : Pre2A7 Ω K₀)
       Nat.card H ≤ Nat.card P) : P = T := by
   have hΩ : HypOmegaGen Ω := hs.hyp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine eq_of_selfNormalizing hT2 hPT fun n hnT hnN => ?_
+  refine eq_of_normalizer_le hT2 hPT fun n hnT hnN => ?_
   by_contra hnP
   have hzin : z ∈ invIn Ω P := ⟨hzP, K, hK, hz⟩
   have hyP : n * z * n⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hnN z).mp hzP

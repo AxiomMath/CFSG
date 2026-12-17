@@ -84,12 +84,12 @@ theorem not_le_centralizer_Wv (hc : CritAmalgam G₀ G₁ G₂ T Z) {μ : CosetG
     have hcent : (g : G) ∈ Subgroup.centralizer (Vv Z δ₀ : Set G) :=
       Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (Vv_le_Wv hδ₀')) (hLc hgL)
     rw [← hgδ, CosetGeom.Vv_smul hc.normalizes g δ₀]
-    exact F7.conjSub_eq_of_mem_normalizer
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (Subgroup.centralizer_le_normalizer (Vv Z δ₀ : Set G) hcent)
   have hstabμ : stab μ ≤ Subgroup.normalizer (Vv Z δ₀ : Set G) := by
     intro g hg
     obtain ⟨h, hh⟩ := CosetGeom.mem_stab.mp hg
-    apply CosetGeom.mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     have hδ' : (⟨g, h⟩ : ↥G₀) • δ₀ ∈ nbrs μ := by
       have h' := (CosetGeom.smul_adj (⟨g, h⟩ : ↥G₀)).mpr
         (show (graph G₀ G₁ G₂).Adj μ δ₀ from hδ₀)
@@ -103,7 +103,7 @@ theorem not_le_centralizer_Wv (hc : CritAmalgam G₀ G₁ G₂ T Z) {μ : CosetG
   have hVG0 : Vv Z δ₀ ≤ G₀ :=
     ((lemma63_2' hc hδ₀t).2.1.trans (pCoreOf_le 2 _)).trans (CosetGeom.stab_le δ₀)
   have hV0 : Vv Z δ₀ ≤ pCoreOf 2 G₀ :=
-    le_pCoreOf_of_le_normalizer 2 hVG0 hG0 (isPGroup_of_isElemAbelian (lemma63_2' hc hδ₀t).1)
+    le_pCoreOf_of_le_normalizer 2 hVG0 hG0 (G92.isPGroup_two_of_elem (lemma63_2' hc hδ₀t).1)
   rw [hc.amalgam.o2_trivial] at hV0
   obtain ⟨γ, hγ⟩ := CosetGeom.exists_adj δ₀
   have hγ' : γ ∈ nbrs δ₀ := hγ

@@ -83,3 +83,26 @@ theorem octSystemOf_cartan : (octSystemOf hR).B ⊓ (octSystemOf hR).N = octH K 
 end System
 
 end CFSG.Quasithin.H13.F431.TwoF4
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.Quasithin.H13.F431.TwoF4
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem burnsideF4h_ree_mem_sup_iff (y : Gm K a) (r : Gm K a) :
+    y ∈ (octH K a ⊔ Ug K a) ⊔ Subgroup.zpowers r ↔
+      (y : ModGL F4.tag K) ∈ F4.reeFixedBorel K a ⊔ Subgroup.zpowers (r : ModGL F4.tag K) := by
+  have hB : (octH K a ⊔ Ug K a).map (F4.reeGamma K a).subtype = F4.reeFixedBorel K a := by
+    rw [sup_octH_Ug]
+    exact Subgroup.map_subgroupOf_eq_of_le reeFixedBorel_le_reeGamma
+  rw [← Subgroup.mem_map_iff_mem (F4.reeGamma K a).subtype_injective, Subgroup.map_sup, hB,
+    MonoidHom.map_zpowers]
+  rfl
+
+end CFSG.ASVolI

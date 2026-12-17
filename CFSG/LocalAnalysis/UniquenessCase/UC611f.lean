@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.WreathThompson
 public import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,8 +53,8 @@ theorem r6_11Used_of (D : Data G) (hstd : Sigma23Std D) (hs3 : Sigma3Std D) (h61
     intro Y hY hY0
     by_cases hΓP : rankThreeGamma 1 3 P ≤ D.M
     · exact uc611_inU_of_stronglyEmbedded D hstd hpσ hP hΓP
-        ((hY.trans (CFSG.Open.thompsonSubgroup_le_self P)).trans hPM)
-        (hP3.to_le (hY.trans (CFSG.Open.thompsonSubgroup_le_self P))) hY0
+        ((hY.trans (AGLEmbedding.thompsonSubgroup_le_self P)).trans hPM)
+        (hP3.to_le (hY.trans (AGLEmbedding.thompsonSubgroup_le_self P))) hY0
     · have hC : ∀ X : Subgroup G, X ≤ P → Nat.card X = 3 → ¬ X ≤ thompsonSubgroup P →
           ¬ centralizer (X : Set G) ≤ D.M := fun X hXP hX3 hXA =>
         uc611_not_centralizer_le D h61 hpσ hP e hΓ hΓP hXP hX3 hXA
@@ -112,9 +113,9 @@ theorem r6_11Used_of (D : Data G) (hstd : Sigma23Std D) (hs3 : Sigma3Std D) (h61
     refine ⟨n, hn1, hn, ?_, ?_, ?_⟩
     · rw [hZeq]
       exact hA
-    · rw [hZeq, uc611_centralizer_zpowers_eq]
+    · rw [hZeq, centralizer_zpowers']
       exact hB
-    · rw [hZeq, uc611_centralizer_zpowers_eq]
+    · rw [hZeq, centralizer_zpowers']
       exact hC
 
 theorem r6_11Used_dataOfSetup (hS : CFSG.LocalAnalysis.RankThreeUC.Standing G)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanH46Oz
 public import CFSG.Quasithin.Background.RonanH46ZLev
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -151,7 +152,7 @@ theorem part4Orth (hK : Nat.card K = (2 ^ 1) ^ 2) :
       (CFSG.Quasithin.H11Proof.omegaFour (ZMod 2)
         (CFSG.Quasithin.H11Proof.orthMinus (ZMod 2) 1)) := by
   obtain ⟨a, ha0, h⟩ := part4Orth_fq hK
-  obtain ⟨ψ⟩ := exists_ringEquiv_zmod2 (F := Fq 1 K) (by rw [card_Fq (le_refl 1) hK, pow_one])
+  obtain ⟨ψ⟩ := exists_ringEquiv_zmod_two (F := Fq 1 K) (by rw [card_Fq (le_refl 1) hK, pow_one])
   have hψ0 : ψ a ≠ 0 := fun h0 => ha0 (ψ.injective (by rw [h0, map_zero]))
   have ha : ψ a = 1 := by
     have key : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide

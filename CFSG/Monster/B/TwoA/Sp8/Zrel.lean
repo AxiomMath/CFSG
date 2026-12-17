@@ -24,6 +24,7 @@ public import CFSG.Monster.B.TwoA.Base.Space34A
 public import CFSG.Monster.B.TwoA.Sp8.PsiInputs
 public import CFSG.Monster.B.TwoA.Base.PairSpace
 public import CFSG.Monster.B.TwoA.Base.Space34AInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -139,24 +140,12 @@ theorem wAct_rK :
     wAct v0 rK = rowsEnd (cRows 9) := by
   rw [← cGen_nine, wAct_cGen]
 
-theorem rImg_spec : ∀ t < 22, rImg[t]! = (cRows 9)[t]! ^^^ 2 ^ t :=
-  Certificates.certificate3059.1
-
-theorem rImg_comb : ∀ t < 22, Native.actD 6 zBasis
-    ([0, 2, 2, 2, 2, 2, 4, 14, 38, 0, 0, 23, 23, 23, 23, 23, 23, 22, 22, 22, 22, 22].getD t 0) =
-      rImg[t]! :=
-  Certificates.certificate3059.2.1
-
-theorem zBasis_rComb : ∀ t : Fin 6, Native.actD 22 rImg
-    ([133120, 2, 64, 194, 131138, 322].getD t 0) = zBasis[(t : ℕ)]! :=
-  Certificates.certificate3059.2.2
-
 theorem rK_sub_one_qbW
     (t : Fin 22) : (wAct v0 rK - 1)
     (qbW t) = decW
     rImg[(t : ℕ)]! := by
   rw [LinearMap.sub_apply, wAct_rK, rowsEnd_qbW, one_apply_eq_self, ← decW_two_pow,
-    sub_eq_add_neg, ZModModule.neg_eq_self, ← decW_xor, rImg_spec t t.2]
+    sub_eq_add_neg, ZModModule.neg_eq_self, ← decW_xor, CertificateChecks.Batch3059.rImg_spec t t.2]
 
 theorem range_rK_sub_one :
     LinearMap.range
@@ -173,11 +162,11 @@ theorem range_rK_sub_one :
   · rw [Submodule.span_le]
     rintro _ ⟨t, rfl⟩
     show decW rImg[(t : ℕ)]! ∈ Zsp
-    rw [← rImg_comb t t.2]
+    rw [← CertificateChecks.Batch3059.rImg_comb t t.2]
     exact zComb_mem _
   · rw [Zsp, Submodule.span_le]
     rintro _ ⟨t, rfl⟩
-    rw [zVec, ← zBasis_rComb t]
+    rw [zVec, ← CertificateChecks.Batch3059.zBasis_rComb t]
     exact decW_actD_mem_span rImg 22 _
 
 end CFSG.Monster.B.TwoA.Sp8

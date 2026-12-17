@@ -22,14 +22,12 @@ theorem card_T : Nat.card (c.T : Subgroup G) = 2 ^ 21 := by
   have hf : (Nat.card c.G13).factorization 2 = 21 := by
     rw [c.card_G13, show (2 ^ 13 * 3 * (2 ^ 4 * 720) : ℕ) = 2 ^ 21 * 135 by norm_num,
       Nat.factorization_mul (by norm_num : (2 : ℕ) ^ 21 ≠ 0) (by norm_num : (135 : ℕ) ≠ 0),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 135)]
   rw [hf] at h
   have h' : Nat.card ((c.T : Subgroup G).subgroupOf c.G13) = 2 ^ 21 := h
   rw [← h']
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe c.T_le).toEquiv.symm
-
-private theorem T_le_G1 : (c.T : Subgroup G) ≤ c.G1 := c.T_le.trans (c.G13_le_inf.trans inf_le_left)
 
 theorem T_le_G3 : (c.T : Subgroup G) ≤ c.G3 := c.T_le.trans (c.G13_le_inf.trans inf_le_right)
 

@@ -24,12 +24,12 @@ theorem closedInputs
     Sec4.Item4_5 ∧ Sec4.Item4_8 ∧ Sec4.Item4_1LargePrime ∧ Sec4.Item4_22 ∧ Sec4.Item4_6 ∧
       Sec4.Item4_15 ∧ Sec6.GWLBalanceStatement ∧ Item131 ∧ Item134 ∧ Item133 ∧
       Item142AllS14 := by
-  have h45 : Sec4.Item4_5 := Sec11.Close.closed_sec4Item4_5
+  have h45 : Sec4.Item4_5 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
   have h48 : Sec4.Item4_8 := Sec11.Close.closed_sec4Item4_8
   have h41 : Sec4.Item4_1LargePrime := Sec4.diag_item41LargePrime_holds
   have h422 : Sec4.Item4_22 :=
-    KFacts.rank3II_4_22_of_items_noItem41 h45 Sec11.Close.closed_tBLitGriessMultipliersAllModels
-      Sec11.Close.closed_sec4Item4_3
+    KFacts.rank3II_4_22_of_items_noItem41 h45 CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
+      CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
   have h46 : Sec4.Item4_6 := Sec11.Close.closed_sec4Item4_6
   have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
   have hGW : Sec6.GWLBalanceStatement := Sec6.gwlBalanceStatement_holds

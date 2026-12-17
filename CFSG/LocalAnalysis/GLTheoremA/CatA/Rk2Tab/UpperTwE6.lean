@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.TwE6LeviRank
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.FieldBonusIso
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U6Mult
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcFacts
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
 
 public section
 
@@ -118,7 +119,7 @@ theorem exists_twistedE6RootGroup_of_isLabel {K : Type} [Group K] [Finite K] {la
         Nonempty (K ≃* ↥(twistedE6RootGroup F σ)) := by
   obtain ⟨-, -, hM⟩ := rk2_model_of_isLabel hK
   obtain ⟨F, hField, hFin, σ, hcard, hσ, ⟨e3⟩⟩ :=
-    exists_twistedE6RootGroup_of_marked (u6_model_twE6 ht hM)
+    exists_twistedE6RootGroup_of_marked (lieModel_of_markedModel_twE6 ht hM)
   refine ⟨F, hField, hFin, σ, hcard, hσ, ?_⟩
   let eK : K ≃* K ⧸ Subgroup.center K :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq (by rw [hc]))

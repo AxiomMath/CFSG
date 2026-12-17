@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Curtis.Proving.SmallOvergroupOrder
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -107,20 +109,6 @@ theorem exists_sylow_le_quotSub (hpar : IsParabolicTwo Y P) :
       rw [Subgroup.mem_subgroupOf] at ht ⊢
       exact hTP ⟨hTY ht, Subgroup.le_normalizer ht⟩
 
-theorem conj_injective_of_center {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut X => φ g) hab
-    simp only [MulAut.conj_apply] at h1
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ * b * g := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc
-
 theorem quotAut_comm_of_overgroup96 [Finite A] (hY : Open.IsQuasisimple ↥Y)
     (hpar : IsParabolicTwo Y P) (hne : P ≠ Y) (hBY : B ≤ Subgroup.normalizer (Y : Set A))
     (hBP : B ≤ Subgroup.normalizer (P : Set A)) (hB : IsPGroup 3 ↥B)
@@ -136,7 +124,7 @@ theorem quotAut_comm_of_overgroup96 [Finite A] (hY : Open.IsQuasisimple ↥Y)
       (Subgroup.center (↥Y ⧸ Subgroup.center ↥Y)) with h | h
     · exact h
     · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm hab
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hS : IsPGroup 3 ↥(quotAut hBY).range :=
     hB.of_surjective (quotAut hBY).rangeRestrict (quotAut hBY).rangeRestrict_surjective
   have hin : ∀ b : ↥B, ∃ x, MulAut.conj x = quotAut hBY b := fun b => by
@@ -217,7 +205,7 @@ theorem parabCommGroupOn_psu33 :
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hpq, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hpq, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have hM := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hpq, hf] at hM
   obtain ⟨eU⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, hM⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private theorem mem_zpowers_t_eq_one_or (h : Hyp G t L) {p : G} (hp : p ∈ zpowers t) :
-    p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht : t * t = 1 := t_mul_self h
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
-private theorem zpowers_t_sq (h : Hyp G t L) {p : G} (hp : p ∈ zpowers t) : p * p = 1 := by
-  rcases mem_zpowers_t_eq_one_or h hp with rfl | rfl
-  · rw [one_mul]
-  · exact t_mul_self h
 
 private theorem isElemAbelian_sup_zpowers_of_le_invCent {E : Subgroup G}
     (h : Ctx t L S x₁ x₂ lam rho tau) (hEH : E ≤ invCent t)
@@ -38,7 +23,7 @@ private theorem isElemAbelian_sup_zpowers_of_le_invCent {E : Subgroup G}
     rw [← hk]
     exact (hat.zpow_right k).eq
   refine ⟨?_, ?_⟩
-  · exact isMulCommutative_sup_of_commute hcomm hE.1 inferInstance
+  · exact isMulCommutative_sup_of_elementwise_commute hcomm hE.1 inferInstance
   · intro x hx
     obtain ⟨v, hv, p, hp, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hx
     have hv2 : v ^ 2 = 1 := hE.2 v hv
@@ -46,36 +31,12 @@ private theorem isElemAbelian_sup_zpowers_of_le_invCent {E : Subgroup G}
     have hvp : Commute v p := hcomm v hv p hp
     rw [hvp.mul_pow 2, hv2, hp2, mul_one]
 
-private theorem card_sup_zpowers_of_t_not_mem_of_le_invCent {E : Subgroup G}
-    (h : Ctx t L S x₁ x₂ lam rho tau) (hEH : E ≤ invCent t) (htE : t ∉ E) :
-    Nat.card (E ⊔ zpowers t : Subgroup G) = 2 * Nat.card E := by
-  have hcomm : ∀ a ∈ E, ∀ b ∈ zpowers t, a * b = b * a := by
-    intro a ha b hb
-    have hat : Commute a t := mem_invCent_iff.mp (hEH ha)
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
-    rw [← hk]
-    exact (hat.zpow_right k).eq
-  have hinf : E ⊓ zpowers t = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    intro x hx
-    rw [Subgroup.mem_inf] at hx
-    rcases mem_zpowers_t_eq_one_or h.hyp hx.2 with hx1 | hxt
-    · rw [hx1]
-    · exact absurd (hxt ▸ hx.1) htE
-  have hcard := card_sup_of_commute (P := E) (Q := zpowers t) hcomm hinf
-  rw [hcard, Nat.card_zpowers, h.hyp.ord_t, Nat.mul_comm]
-
-private theorem wreathGrp_le_L (h : Ctx t L S x₁ x₂ lam rho tau) :
-    wreathGrp x₁ x₂ lam ≤ L := by
-  rw [← h.toCtx0.inf_eq]
-  exact inf_le_right
-
 private theorem sup_PT_le_centralizer (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
     (hp : p ∈ twoCore t) :
     twoCore t ⊔ wreathGrp x₁ x₂ lam ≤
       centralizer ({p} : Set G) ⊓ centralizer ({t} : Set G) := by
   have : IsCyclic (twoCore t) := h.hyp.isCyclic
-  have hT_le_L : wreathGrp x₁ x₂ lam ≤ L := wreathGrp_le_L h
+  have hT_le_L : wreathGrp x₁ x₂ lam ≤ L := FritzII.fzrAux_wreath_le_L h
   have hT_le_inv : wreathGrp x₁ x₂ lam ≤ invCent t :=
     le_trans hT_le_L (L_le_invCent h.hyp)
   have hP_cent_p : twoCore t ≤ centralizer ({p} : Set G) := by
@@ -99,7 +60,7 @@ private theorem sup_PT_le_centralizer (h : Ctx t L S x₁ x₂ lam rho tau) {p :
 theorem le_PT_of_normal_of_t_not_mem (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
     (hp : p ∈ twoCore t) (hpt : p * p = t) (hτ : tau * p * tau⁻¹ = p⁻¹) {V : Subgroup G}
     (hV : NormalIn V S) (htV : t ∉ V) : V ≤ twoCore t ⊔ wreathGrp x₁ x₂ lam := by
-  have hT_le_L : wreathGrp x₁ x₂ lam ≤ L := wreathGrp_le_L h
+  have hT_le_L : wreathGrp x₁ x₂ lam ≤ L := FritzII.fzrAux_wreath_le_L h
   have hK_le_S : twoCore t ⊔ wreathGrp x₁ x₂ lam ≤ S := by
     refine sup_le ?_ ?_
     · rw [h.S_eq]; exact le_sup_left
@@ -124,7 +85,7 @@ theorem le_PT_of_normal_of_t_not_mem (h : Ctx t L S x₁ x₂ lam rho tau) {p : 
     have hs_cent_t : s * t = t * s :=
       Subgroup.mem_centralizer_singleton_iff.mp (hcent_t hsK)
     have hpS : p ∈ S := hK_le_S (Subgroup.mem_sup_left hp)
-    have ht_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right (t_mul_self h.hyp)
+    have ht_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right (S4B.p12a_hyp_t_sq h.hyp)
     have hcomm_tau_t : Commute tau t :=
       mem_invCent_iff.mp (h.toCtx0.le_invCent h.tau_mem)
     have htau_inv_t : tau⁻¹ * t = t * tau⁻¹ := hcomm_tau_t.inv_left.eq
@@ -154,7 +115,7 @@ theorem false_of_elemAbelian_eight_le_PT (h : Ctx t L S x₁ x₂ lam rho tau) {
     (hEPT : E ≤ twoCore t ⊔ wreathGrp x₁ x₂ lam) (hEe : CFSG.Open.IsElemAbelian 2 E)
     (hEc : Nat.card E = 8) (htE : t ∉ E) : False := by
   have hT_le_inv : wreathGrp x₁ x₂ lam ≤ invCent t :=
-    le_trans (wreathGrp_le_L h) (L_le_invCent h.hyp)
+    le_trans (FritzII.fzrAux_wreath_le_L h) (L_le_invCent h.hyp)
   have hE_le_inv : E ≤ invCent t :=
     le_trans hEPT (sup_le (twoCore_le_invCent t) hT_le_inv)
   have hYe : CFSG.Open.IsElemAbelian 2 (E ⊔ zpowers t) :=

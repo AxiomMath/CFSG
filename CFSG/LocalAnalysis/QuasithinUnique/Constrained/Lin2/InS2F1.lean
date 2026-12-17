@@ -4,6 +4,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -67,7 +70,7 @@ theorem U'_le_normalizer_U : U' ≤ Subgroup.normalizer (U : Set G) := by
 omit [Finite G] in
 theorem mem_R_iff {r : G} : r ∈ R ↔ ∃ u ∈ U, ∃ u' ∈ U', r = u * u' := by
   rw [h.sup_eq]
-  exact mem_sup_iff_of_le_normalizer h.U'_le_normalizer_U
+  exact SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' h.U'_le_normalizer_U
 
 omit [Finite G] in
 theorem U_le_R : U ≤ R := h.sup_eq ▸ le_sup_left

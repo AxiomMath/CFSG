@@ -28,16 +28,6 @@ section Aux
 
 variable {L : Type} [Field L]
 
-theorem rootChar_single' (b : Fin Tag.F4.rank → Lˣ) (i : Fin Tag.F4.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  simp only [rootChar]
-  rw [Finset.prod_eq_single i]
-  · simp
-  · intro j _ hj
-    simp [Pi.single_eq_of_ne hj]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
-
 theorem zpow_eq_zpow_iff_mod {ω : Lˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) (x y : ℤ) :
     ω ^ x = ω ^ y ↔ x % 3 = y % 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -87,7 +77,7 @@ theorem not_inner_shape (S : LangSetup Tag.F4 L p₀) {a : Fin Tag.F4.rank → L
   have hb3 : ∀ i, ∃ n : ℕ, n < 3 ∧ b i = ω ^ n := by
     intro i
     have h1 := hchar (Pi.single i 1)
-    rw [rootChar_single'] at h1
+    rw [StandardType.TableBF4.rootChar_single_F4] at h1
     refine ⟨((lab1 σ κ (Pi.single i 1) + 2 * lab2 σ κ (Pi.single i 1)) % 3).toNat, ?_, ?_⟩
     · omega
     · rw [h1, ← zpow_natCast, zpow_eq_zpow_iff_mod hω3 hω1]
@@ -173,7 +163,7 @@ theorem not_inner_shape (S : LangSetup Tag.F4 L p₀) {a : Fin Tag.F4.rank → L
   have hb1 : b = 1 := by
     funext i
     have h1 := hchar (Pi.single i 1)
-    rw [rootChar_single', (zpow_eq_zpow_iff_mod hω3 hω1 _ 0).2 (by
+    rw [StandardType.TableBF4.rootChar_single_F4, (zpow_eq_zpow_iff_mod hω3 hω1 _ 0).2 (by
       have := hone (Pi.single i 1) (isRoot_single Tag.F4 i)
       omega), zpow_zero] at h1
     exact h1

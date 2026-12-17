@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSpCore
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSpRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem ggAutStructureAt_PSp : GGAutStructureAt .PSp := by
     (AutPSp.projEquiv hker hC').trans (MulEquiv.subgroupCongr hrange)
   obtain ⟨I', C', h1, h2, h3, h4, h5, h6⟩ :=
     AutPSL.autStructure_congr Θ (r := proj n (GaloisField 2 f) (elt ρ 1))
-      ggSix_conj_range_normal le_rfl (by rw [Subgroup.relIndex_self]; exact odd_one)
+      mulAut_conj_range_normal le_rfl (by rw [Subgroup.relIndex_self]; exact odd_one)
       (AutPSp.exists_mul_compl (by omega)) AutPSp.inn_inf_compl
       (fun c hc _ _ e he => AutPSp.goodAut_conj (by omega) ρ hc (AutPSp.compl_core hc) he)
   refine ⟨I', C', h1, h2, h3, h4, h5, fun c hc hc2 hc1 e he => ?_⟩

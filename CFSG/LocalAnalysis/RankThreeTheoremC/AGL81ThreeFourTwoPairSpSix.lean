@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPrime
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -44,7 +45,7 @@ theorem threeFourTwoAt_spSixTwo {q : TauCeti.PrimePower} {d : TauCeti.ValidLieTy
   have h1 : Nat.card (Outer (StatedProj (StatedSp 3 F))) = 1 := Nat.dvd_one.1 (by simpa using hO)
   have : Subsingleton (Outer (StatedProj (StatedSp 3 F))) := (Nat.card_eq_one_iff_unique.1 h1).1
   refine threeFourTwoAt_of_forall hs
-    (CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_three h9)
+    (nonabelian_of_simple_of_sq_dvd Nat.prime_three h9)
     (CFSG.ComponentClassification.OuterAutomorphisms.solvable_of_equiv eF.symm) ?_
   intro Y _ _ K Y₀ E R hp _ hK ⟨e⟩ _ _ _ _ _ _ _ hRY hKY J hJ hJ1 hJp hJs _
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

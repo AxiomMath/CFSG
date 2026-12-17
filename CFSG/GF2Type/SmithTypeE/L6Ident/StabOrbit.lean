@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.T6
 public import Certificates.Certificate38650
+import Certificates.Kernel.SmithL6K.GlueT
 
 public section
 
@@ -11,17 +12,6 @@ open CFSG.SmithL6 CFSG.GF2Type.SmithTypeE.LMod
 
 section Checks
 
-
-theorem stab_reach : CFSG.SmithL6.K.Reach 1953 1953 (fun a => a == stabRep (stabCls a))
-    (fun g u v => tvImg g 0 == 0 && tvImg g u == v && stabCls u == stabCls v) :=
-  Certificates.certificate38650.1
-
-theorem full_reach : CFSG.SmithL6.K.Reach 1953 1953 (· == 0) (fun g u v => tvImg g u == v) :=
-  Certificates.certificate38650.2.1
-
-theorem stabCardCheck_holds : chkStabCard = true := Certificates.certificate38650.2.2.1
-
-theorem stabCommCheck_holds : chkStabComm = true := Certificates.certificate38650.2.2.2
 
 end Checks
 
@@ -33,7 +23,7 @@ theorem stabCls_le (a : ℕ) : stabCls a ≤ 6 := by
   split_ifs <;> omega
 
 theorem exists_mem_T6_apply_zero_eq (a : Fin 1953) : ∃ g ∈ T6, g 0 = a := by
-  refine full_reach (fun j => ∀ hj : j < 1953, ∃ g ∈ T6, g 0 = ⟨j, hj⟩) ?_ ?_ a.val a.2 a.2
+  refine CertificateChecks.KernelSmithL6K.reach_conv (fun j => ∀ hj : j < 1953, ∃ g ∈ T6, g 0 = ⟨j, hj⟩) ?_ ?_ a.val a.2 a.2
   · intro v _ hv _
     have : v = 0 := by simpa using hv
     subst this
@@ -48,7 +38,7 @@ variable {O : Set (Fin 1953)}
 
 theorem rep_mem_of_mem (hO : ∀ g : Fin 1953, tvImg g 0 = 0 → ∀ a ∈ O, tvP g a ∈ O)
     (a : Fin 1953) (ha : a ∈ O) : ∃ r ∈ O, r.val = stabRep (stabCls a) := by
-  refine stab_reach (fun j => ∀ hj : j < 1953, (⟨j, hj⟩ : Fin 1953) ∈ O →
+  refine CertificateChecks.KernelSmithL6K.reach_stab (fun j => ∀ hj : j < 1953, (⟨j, hj⟩ : Fin 1953) ∈ O →
     ∃ r ∈ O, r.val = stabRep (stabCls j)) ?_ ?_ a.val a.2 a.2 ha
   · intro v _ hr hv hvO
     exact ⟨⟨v, hv⟩, hvO, beq_iff_eq.mp hr⟩
@@ -59,13 +49,13 @@ theorem rep_mem_of_mem (hO : ∀ g : Fin 1953, tvImg g 0 = 0 → ∀ a ∈ O, tv
       apply Fin.ext
       rw [tvP_apply]
       calc tvImg g v = tvImg g (tvImg g u) := by rw [hgu]
-        _ = u := tvImg_tvImg hg hu
+        _ = u := CFSG.SmithL6.K.tvImg_tvImg hg hu
     obtain ⟨r, hrO, hr⟩ := hQ hu (hga ▸ hO ⟨g, hg⟩ hg0 _ hvO)
     exact ⟨r, hrO, hr.trans (by rw [hcls])⟩
 
 theorem mem_of_rep_mem (hO : ∀ g : Fin 1953, tvImg g 0 = 0 → ∀ a ∈ O, tvP g a ∈ O)
     (a : Fin 1953) (ha : ∃ r ∈ O, r.val = stabRep (stabCls a)) : a ∈ O := by
-  refine stab_reach (fun j => ∀ hj : j < 1953, (∃ r ∈ O, r.val = stabRep (stabCls j)) →
+  refine CertificateChecks.KernelSmithL6K.reach_stab (fun j => ∀ hj : j < 1953, (∃ r ∈ O, r.val = stabRep (stabCls j)) →
     (⟨j, hj⟩ : Fin 1953) ∈ O) ?_ ?_ a.val a.2 a.2 ha
   · intro v _ hroot hv ⟨r, hrO, hr⟩
     have : (⟨v, hv⟩ : Fin 1953) = r := Fin.ext ((beq_iff_eq.mp hroot).trans hr.symm)
@@ -88,7 +78,7 @@ theorem stabCls_zero : stabCls 0 = 0 := by
 
 theorem card_stabCls {c : ℕ} (hc : c < 7) :
     (Finset.univ.filter fun a : Fin 1953 => stabCls a = c).card = stabSizes[c]! := by
-  have h := stabCardCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.stabCard_holds
   simp only [chkStabCard, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   rw [← h c hc]
   have e : (Finset.univ.filter fun a : Fin 1953 => stabCls a = c).map Fin.valEmbedding =
@@ -185,7 +175,7 @@ section Group
 
 theorem tvImg_comm01 {a b : ℕ} (ha : a < 1953) (hb : b < 1953) (ha1 : stabCls a ≤ 1)
     (hb1 : stabCls b ≤ 1) : tvImg a b = b := by
-  have h := stabCommCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.stabComm_holds
   simp only [chkStabComm, Bool.and_eq_true, List.all_eq_true, List.mem_filter, List.mem_range,
     decide_eq_true_eq, beq_iff_eq] at h
   exact h.1.1.1.1 a ⟨ha, ha1⟩ b ⟨hb, hb1⟩
@@ -193,20 +183,15 @@ theorem tvImg_comm01 {a b : ℕ} (ha : a < 1953) (hb : b < 1953) (ha1 : stabCls 
 theorem tvImg_comm02 {a b : ℕ} (ha : a < 1953) (hb : b < 1953)
     (ha1 : stabCls a = 0 ∨ stabCls a = 2) (hb1 : stabCls b = 0 ∨ stabCls b = 2) :
     tvImg a b = b := by
-  have h := stabCommCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.stabComm_holds
   simp only [chkStabComm, Bool.and_eq_true, List.all_eq_true, List.mem_filter, List.mem_range,
     Bool.or_eq_true, beq_iff_eq] at h
   exact h.1.1.1.2 a ⟨ha, ha1⟩ b ⟨hb, hb1⟩
 
 theorem tvImg_nc : tvImg 1 0 = 0 ∧ tvImg 94 0 = 0 ∧ tvImg 1 94 ≠ 94 := by
-  have h := stabCommCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.stabComm_holds
   simp only [chkStabComm, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   exact ⟨h.1.1.2, h.1.2, h.2⟩
-
-theorem commute_tvP {a b : Fin 1953} (h : tvImg a b = b) : Commute (tvP a) (tvP b) := by
-  have h1 := mul_tvP_mul_inv (tvP_mem a) b
-  rw [show tvP a b = b from Fin.ext (by rw [tvP_apply]; exact h)] at h1
-  exact mul_inv_eq_iff_eq_mul.mp h1
 
 theorem card_stabilizer_mul_ncard_orbit (H : Subgroup (Equiv.Perm (Fin 1953))) :
     Nat.card (MulAction.stabilizer H (0 : Fin 1953)) * (MulAction.orbit H (0 : Fin 1953)).ncard =

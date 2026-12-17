@@ -23,8 +23,8 @@ variable {K : Type} [Field K] {N : ℕ}
 theorem zThreeSL_eq_mul [CharP K 2] : (zThreeSL : SL(2, K)) = sl2Upper 1 * sl2Lower 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_zThreeSL, zThreeMat, CFSG.LieType.Steinberg.Sp.coe_sl2Upper,
-      CFSG.LieType.Steinberg.Sp.coe_sl2Lower, Matrix.mul_apply, Fin.sum_univ_two,
+    simp [coe_zThreeSL, zThreeMat, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper',
+      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower', Matrix.mul_apply, Fin.sum_univ_two,
       CharTwo.neg_eq, CharTwo.add_self_eq_zero]
 
 theorem nsElt_eq_mul [CharP K 2] (k : Fin N) :
@@ -127,7 +127,7 @@ theorem coe_ctuEmbed_longBlock_sl2Upper (k : Fin N) (c : K) :
   rcases w with (p | p) | i <;> rcases w' with (q | q) | j <;>
     simp only [fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂,
       map_apply, Matrix.zero_apply, Matrix.one_apply, CFSG.LieType.Steinberg.Sp.blockMat,
-      of_apply, CFSG.LieType.Steinberg.Sp.coe_sl2Upper, Sum.inl.injEq, Sum.inr.injEq,
+      of_apply, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', Sum.inl.injEq, Sum.inr.injEq,
       reduceCtorEq, false_and, and_false, ite_false, add_zero, zero_add] <;>
     split_ifs <;> aesop
 
@@ -145,7 +145,7 @@ theorem coe_ctuEmbed_longBlock_sl2Lower (k : Fin N) (c : K) :
   rcases w with (p | p) | i <;> rcases w' with (q | q) | j <;>
     simp only [fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂,
       map_apply, Matrix.zero_apply, Matrix.one_apply, CFSG.LieType.Steinberg.Sp.blockMat,
-      of_apply, CFSG.LieType.Steinberg.Sp.coe_sl2Lower, Sum.inl.injEq, Sum.inr.injEq,
+      of_apply, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower', Sum.inl.injEq, Sum.inr.injEq,
       reduceCtorEq, false_and, and_false, ite_false, add_zero, zero_add] <;>
     split_ifs <;> aesop
 

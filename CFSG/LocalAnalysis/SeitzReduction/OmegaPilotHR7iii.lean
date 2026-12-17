@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFusion
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteBSingle
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -86,7 +88,7 @@ theorem not_normal_neighbour_pairTorus_of_twoSided (hset : SeitzSetting G L) {n 
     (hDe : D = ((pairPerp (K := K) k).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨i, j, hij, hik, hjk⟩ := exists_pair_ne_fin (by omega : 3 ≤ n) k
   obtain ⟨hz₀D, hz₀L, hF3, hQz, hMN, hQM, hM, hJ⟩ := plusRootElt_decomp hq hn hij hik hjk
@@ -146,7 +148,7 @@ theorem not_normal_neighbour_pairTorus_of_habel (hset : SeitzSetting G L) {n f :
     (hDe : D = ((pairPerp (K := K) k).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hKt := inf_centralizer_eq_zpowers_plus hset (by omega) hKc e htC ht
   exact not_normal_neighbour_pairTorus_of_twoSided hset hKc hq hn e htC ht
@@ -160,7 +162,7 @@ theorem not_normal_neighbour_pairTorus_of_odd (hset : SeitzSetting G L) {n f : �
     (hDe : D = ((pairPerp (K := K) k).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have hKt := inf_centralizer_eq_zpowers_plus hset (by omega) hKc e htC ht
   exact not_normal_neighbour_pairTorus_of_habel hset hKc hq hn e htC ht
     (habel_plus_of_odd hset hn hf hKc e ht hKt) k hX hDe

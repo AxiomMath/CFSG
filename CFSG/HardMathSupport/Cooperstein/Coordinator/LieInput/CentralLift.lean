@@ -2,6 +2,12 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Defs
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ClassicalRadical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,71 +21,9 @@ section Central
 
 variable {G : Type*} [Group G]
 
-theorem normal_of_le_center {Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) : Z.Normal :=
-  ⟨fun z hz g => by
-    have := Subgroup.mem_center_iff.mp (hZ hz) g
-    rwa [this, mul_inv_cancel_right]⟩
-
-theorem commutatorElement_mul_central_left {a c z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a * z, c⁆ = ⁅a, c⁆ := by
-  have h1 : z * c * z⁻¹ = c := by
-    rw [← Subgroup.mem_center_iff.mp hz c, mul_inv_cancel_right]
-  calc ⁅a * z, c⁆ = a * (z * c * z⁻¹) * a⁻¹ * c⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a, c⁆ := by rw [h1]; rfl
-
-theorem commutatorElement_mul_central_right {a c z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a, c * z⁆ = ⁅a, c⁆ := by
-  have h1 : z * a⁻¹ * z⁻¹ = a⁻¹ := by
-    rw [← Subgroup.mem_center_iff.mp hz a⁻¹, mul_inv_cancel_right]
-  calc ⁅a, c * z⁆ = a * c * (z * a⁻¹ * z⁻¹) * c⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a, c⁆ := by rw [h1]; rfl
-
-theorem commutatorElement_mul_central {a b z z' : G} (hz : z ∈ Subgroup.center G)
-    (hz' : z' ∈ Subgroup.center G) : ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_central_left hz, commutatorElement_mul_central_right hz']
-
-theorem commutator_sup_central_le {V Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) :
-    ⁅V ⊔ Z, V ⊔ Z⁆ ≤ ⁅V, V⁆ := by
-  have : Z.Normal := normal_of_le_center hZ
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  obtain ⟨v, hv, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp ha
-  obtain ⟨w, hw, z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hb
-  rw [commutatorElement_mul_central (hZ hz) (hZ hz')]
-  exact Subgroup.commutator_mem_commutator hv hw
-
-theorem commute_of_commutator_mem_center {P : Subgroup G} (hP : ⁅P, P⁆ = P) {c : G}
-    (h : ∀ d ∈ P, ⁅c, d⁆ ∈ Subgroup.center G) : ∀ d ∈ P, c * d = d * c := by
-  let φ : P →* Subgroup.center G :=
-    { toFun := fun d => ⟨⁅c, (d : G)⁆, h d d.2⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by
-        change ⁅c, (a : G) * b⁆ = ⁅c, (a : G)⁆ * ⁅c, (b : G)⁆
-        have hb := Subgroup.mem_center_iff.1 (h b b.2) a
-        have e : ⁅c, (a : G) * b⁆ = ⁅c, (a : G)⁆ * ((a : G) * ⁅c, (b : G)⁆ * (a : G)⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e, hb, mul_inv_cancel_right]) }
-  have : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hP
-  intro d hd
-  have hker : commutator P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  have h1 : φ ⟨d, hd⟩ = 1 := hker (Subgroup.mem_top _)
-  have h2 : ⁅c, d⁆ = 1 := congrArg Subtype.val h1
-  exact commutatorElement_eq_one_iff_mul_comm.mp h2
-
 end Central
 
 section Transport
-
-theorem isClassicalTwoOrG2_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsClassicalTwoOrG2 Y) : IsClassicalTwoOrG2 Y' := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
 
 variable {P Q : Type*} [Group P] [Group Q]
 
@@ -105,14 +49,14 @@ theorem center_two_le_radical {R : Subgroup G}
     ∀ z ∈ Subgroup.center G, (∃ n : ℕ, z ^ 2 ^ n = 1) → z ∈ R := by
   rintro z hz ⟨n, hn⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnorm := normal_zpowers_of_mem_center hz
+  have hnorm := zpowers_normal_of_mem_center hz
   have hle : Subgroup.zpowers z ≤
       pCoreOf 2 ((⊤ : Subgroup G) ⊓ Subgroup.normalizer (R : Set G)) :=
     le_pCoreOf_of_le_normalizer 2
       (fun x hx => ⟨Subgroup.mem_top _,
         Subgroup.center_le_normalizer (R : Set G) (Subgroup.zpowers_le.mpr hz hx)⟩)
       (by rw [Subgroup.normalizer_eq_top (H := Subgroup.zpowers z)]; exact le_top)
-      (isPGroup_zpowers_two hn)
+      (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hn)
   rw [← hR] at hle
   exact hle (Subgroup.mem_zpowers z)
 
@@ -150,14 +94,6 @@ end Radical
 section Lift
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_le {S : Subgroup G} {x : G} (h1 : ∀ h ∈ S, x * h * x⁻¹ ∈ S)
-    (h2 : ∀ h ∈ S, x⁻¹ * h * x ∈ S) : x ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨h1 h, fun hx => ?_⟩
-  simpa [mul_assoc] using h2 _ hx
 
 theorem leviStructure_lift {R : Subgroup G}
     (hR : R = pCoreOf 2 ((⊤ : Subgroup G) ⊓ Subgroup.normalizer (R : Set G)))
@@ -197,7 +133,7 @@ theorem leviStructure_lift {R : Subgroup G}
     refine le_antisymm (Subgroup.commutator_le_self _) ?_
     calc C i = ⁅(Cb i).comap π, (Cb i).comap π⁆ := hCdef i
       _ = ⁅C i ⊔ Subgroup.center G, C i ⊔ Subgroup.center G⁆ := by rw [Xsup i]
-      _ ≤ ⁅C i, C i⁆ := commutator_sup_central_le le_rfl
+      _ ≤ ⁅C i, C i⁆ := commutator_sup_le_of_le_center le_rfl
   have hperf : ∀ i, Group.IsPerfect ↥(C i) := fun i => Subgroup.isPerfect_iff.mpr (Cperf i)
   have hCY : ∀ i, C i ≤ (⊤ : Subgroup G) ⊓ Subgroup.normalizer (R : Set G) := fun i => by
     rw [← hYpre]
@@ -247,7 +183,7 @@ theorem leviStructure_lift {R : Subgroup G}
             rw [← Subgroup.map_commutator, Cperf]
         _ ≤ ⁅(C i ⊔ R) ⊔ Subgroup.center G, (C i ⊔ R) ⊔ Subgroup.center G⁆ :=
             Subgroup.commutator_mono hS1 hS1
-        _ ≤ ⁅C i ⊔ R, C i ⊔ R⁆ := commutator_sup_central_le le_rfl
+        _ ≤ ⁅C i ⊔ R, C i ⊔ R⁆ := commutator_sup_le_of_le_center le_rfl
         _ ≤ C i ⊔ R := Subgroup.commutator_le_self _
     have hmapsup : (C i ⊔ R).map φ ≤ C i ⊔ R := by
       rw [Subgroup.map_sup]
@@ -266,9 +202,9 @@ theorem leviStructure_lift {R : Subgroup G}
     obtain ⟨ρ, hs, hk, -⟩ := ρC i
     have := hperf i
     refine ⟨hCY i, isQuasisimple_of_perfect_central ρ hs hk (hC i).2.1,
-      isClassicalTwoOrG2_of_mulEquiv (quotCenterEquivOfSurjective ρ hs hk).symm (hC i).2.2.1, ?_⟩
+      AGLEmbedding.isClassicalTwoOrG2_of_iso (quotCenterEquivOfSurjective ρ hs hk).symm (hC i).2.2.1, ?_⟩
     intro x hx
-    exact mem_normalizer_of_conj_le (hconj i x hx)
+    exact mem_normalizer_of_conj' (hconj i x hx)
       (fun h hh => by simpa using hconj i x⁻¹ (inv_mem hx) h hh)
   · intro i j hij c hc
     rw [Subgroup.mem_centralizer_iff]
@@ -280,7 +216,7 @@ theorem leviStructure_lift {R : Subgroup G}
       have hd' : π d ∈ Cb j := by rw [← mapC j]; exact Subgroup.mem_map_of_mem π hd
       have := Subgroup.mem_centralizer_iff.mp (hcomm i j hij hc') (π d) hd'
       exact commutatorElement_eq_one_iff_mul_comm.mpr this.symm
-    exact (commute_of_commutator_mem_center (Cperf j) hπ d hd).symm
+    exact (GH74.Generic.S1.kl5_commute_of_perfect_of_commutator_mem_center (Cperf j) hπ d hd).symm
   · apply le_antisymm
     · intro y hy
       have hy' : π y ∈ Db ⊔ ⨆ i, Cb i := by
@@ -303,10 +239,6 @@ end Lift
 
 section Map
 
-theorem isQuasisimple_of_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q)
-    (h : CFSG.IsQuasisimple P) : CFSG.IsQuasisimple Q :=
-  h.of_mulEquiv e.symm
-
 variable {G Γ : Type} [Group G] [Group Γ]
 
 theorem leviStructure_map (ι : G →* Γ) (hι : Function.Injective ι) {L R : Subgroup G}
@@ -323,12 +255,12 @@ theorem leviStructure_map (ι : G →* Γ) (hι : Function.Injective ι) {L R : 
   · intro i
     obtain ⟨hCY, hq, hcl, hDn⟩ := hC i
     have e := Subgroup.equivMapOfInjective (C i) ι hι
-    refine ⟨?_, isQuasisimple_of_mulEquiv e hq,
-      isClassicalTwoOrG2_of_mulEquiv (quotCenterCongr e) hcl, ?_⟩
+    refine ⟨?_, LocalCores.isQuasisimple_of_mulEquiv e hq,
+      AGLEmbedding.isClassicalTwoOrG2_of_iso (quotCenterCongr e) hcl, ?_⟩
     · rw [← hY']; exact Subgroup.map_mono hCY
     · rw [← Subgroup.map_sup]
       rintro _ ⟨x, hx, rfl⟩
-      exact (CFSG.Quasithin.SBd3T.map_mem_normalizer_iff ι hι _ x).2 (hDn hx)
+      exact (map_mem_normalizer_iff ι hι _ x).2 (hDn hx)
   · intro i j hij
     rintro _ ⟨c, hc, rfl⟩
     rw [Subgroup.mem_centralizer_iff]
@@ -359,7 +291,7 @@ theorem radical_subgroupOf (hR : R = pCoreOf 2 (L ⊓ Subgroup.normalizer (R : S
   have hLtop : (⊤ : Subgroup ↥L).map L.subtype = L := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rw [Subgroup.map_subgroupOf_eq_of_le hRL,
-    ← pCoreOf_map_of_injective' L.subtype L.subtype_injective,
+    ← ASVolI.burnsideF4j_pCoreOf_map L.subtype L.subtype_injective,
     map_inf_normalizer_of_injective L.subtype L.subtype_injective, hLtop,
     Subgroup.map_subgroupOf_eq_of_le hRL]
   exact hR

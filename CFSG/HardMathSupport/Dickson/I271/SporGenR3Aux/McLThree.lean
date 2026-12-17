@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Recognition.LyonsLocalThreeA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ConstrainedGen
 public import CFSG.RankThree.Asc83Table.MatGroup
 public import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,8 +24,8 @@ theorem mcl_card_centralizer_eq_or {y : NativeSporadic.McL} (hy : orderOf y = 3)
       Nat.card ↥(Subgroup.centralizer ({y} : Set NativeSporadic.McL)) = 972 := by
   obtain ⟨x₁, x₂, o₁, o₂, c₁, c₂, -, hall⟩ := mcl_two_classes_order_three_of_certificate
   rcases hall y hy with h | h
-  · left; rw [card_centralizer_eq_of_isConj h]; exact c₁
-  · right; rw [card_centralizer_eq_of_isConj h]; exact c₂
+  · left; rw [natCard_centralizer_eq_of_isConj h]; exact c₁
+  · right; rw [natCard_centralizer_eq_of_isConj h]; exact c₂
 
 theorem mcl_exists_threeCore {y : NativeSporadic.McL} (hy : orderOf y = 3)
     (hc : Nat.card ↥(Subgroup.centralizer ({y} : Set NativeSporadic.McL)) = 29160) :
@@ -51,9 +54,9 @@ theorem mcl_card_dvd_of_centralizes {N R : Subgroup NativeSporadic.McL}
         ({(g : NativeSporadic.McL)} : Set NativeSporadic.McL)) := Subgroup.card_dvd_of_le hRle
     rw [hR] at hdvd
     rcases hall _ hg5 with h | h
-    · rw [card_centralizer_eq_of_isConj h, c₁] at hdvd
+    · rw [natCard_centralizer_eq_of_isConj h, c₁] at hdvd
       omega
-    · rw [card_centralizer_eq_of_isConj h, c₂] at hdvd
+    · rw [natCard_centralizer_eq_of_isConj h, c₂] at hdvd
       omega
   have hcop : Nat.Coprime (Nat.card N) 5 :=
     (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 h5))
@@ -77,7 +80,7 @@ theorem mcl_pConstrained_three (hO : OPrimeCoreTrivialAt 3 NativeSporadic.McL)
       exact Subgroup.card_dvd_of_le inf_le_left
     exact isSolvable_of_card_dvd_two_three hN
   · exact pConstrainedShape_of_solvable Nat.prime_three
-      (isSolvable_of_card_two_pow_mul_three_pow (a := 2) (b := 5) (by rw [h]; norm_num)) hOk
+      (QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 2) (b := 5) (by rw [h]; norm_num)) hOk
 
 theorem mcl_constrainedShape_three (hO : OPrimeCoreTrivialAt 3 NativeSporadic.McL) :
     ConstrainedShape .McL 3 :=

@@ -29,7 +29,7 @@ theorem commute_of_conj_mem_rootSet [Finite G] (hclass : ∃ d₀ : G, D = {g | 
   · exfalso
     have hcomm : Commute d (f * d * f⁻¹) := commute_of_mem_rootSet hd (mem_rootSet_self hd) hfd
     have hsq : d * (f * d * f⁻¹) = (d * f) ^ 2 := by rw [hfinv, pow_two]; group
-    have h1 := (commute_iff_mul_sq_eq_one hd2 (by
+    have h1 := (commute_iff_sq_eq_one hd2 (by
       rw [show f * d * f⁻¹ * (f * d * f⁻¹) = f * (d * d) * f⁻¹ by group, hd2, mul_one,
         mul_inv_cancel])).1 hcomm
     rw [hsq, ← pow_mul] at h1

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneProjectiveEight
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStage
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndings
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -20,13 +23,6 @@ section StageZero
 
 variable {D : Type} [Group D]
 
-private theorem projEight_mem_normalizer_zpowers_of_commute {x t : D} (hxt : x * t = t * x) :
-    x ∈ normalizer ((zpowers t : Subgroup D) : Set D) := by
-  apply centralizer_le_normalizer
-  rw [mem_centralizer_iff]
-  rintro _ ⟨k, rfl⟩
-  exact (Commute.zpow_right hxt k).eq.symm
-
 private theorem projEight_mem_of_forall_conj_eq {R U : Subgroup D}
     (hC : normalizer (R : Set D) ⊓ centralizer (U : Set D) = U ⊔ R) {x : D}
     (hx : ∀ v ∈ U ⊔ R, x * v * x⁻¹ = v) : x ∈ U ⊔ R := by
@@ -35,12 +31,12 @@ private theorem projEight_mem_of_forall_conj_eq {R U : Subgroup D}
   · apply centralizer_le_normalizer
     rw [mem_centralizer_iff]
     intro r hr
-    have h1 := hx r (mem_sup_right hr)
+    have h1 := hx r (Subgroup.mem_sup_right hr)
     calc r * x = x * r * x⁻¹ * x := by rw [h1]
       _ = x * r := by group
   · rw [mem_centralizer_iff]
     intro u hu
-    have h1 := hx u (mem_sup_left hu)
+    have h1 := hx u (Subgroup.mem_sup_left hu)
     calc u * x = x * u * x⁻¹ * x := by rw [h1]
       _ = x * u := by group
 
@@ -129,7 +125,7 @@ theorem normalizer_inf_centralizer_eq_of_gms_projective_eight {J R X U P : Subgr
   have hVN : U ⊔ R ≤ normalizer ((U ⊔ R : Subgroup D) : Set D) := le_normalizer
   obtain ⟨-, -, hnz, -, -, -⟩ := gms_normal_root_partition_and_two_transitivity hdata hS.three_le
   refine le_antisymm (fun y0 hy0 => ?_) (le_inf hVN fun v hv => mem_centralizer_iff.mpr fun u hu =>
-    hcommV u (mem_sup_left hu) v hv)
+    hcommV u (Subgroup.mem_sup_left hu) v hv)
   obtain ⟨hy0N, hy0C⟩ := mem_inf.mp hy0
   set W : Subgroup (normalizer ((U ⊔ R : Subgroup D) : Set D)) :=
     (centralizer (U : Set D)).subgroupOf (normalizer ((U ⊔ R : Subgroup D) : Set D)) with hW
@@ -288,7 +284,7 @@ theorem exists_normal_index_two_of_gms_projective_eight {J R X U P : Subgroup D}
     rw [← sq, hsq v hv]
     exact one_mem U
   have hVcard : Nat.card (U ⊔ R : Subgroup D) = 16 := by
-    rw [SteinbergBT.card_sup_of_centralizes (gms_R_le_centralizer_U hdata) hS.inf_eq_bot,
+    rw [card_sup_of_commute (gms_R_le_centralizer_U hdata) hS.inf_eq_bot,
       hUcard, hS.card]
     norm_num
   have hkerV : Nat.card π.ker = Nat.card (U ⊔ R : Subgroup D) := by
@@ -317,7 +313,7 @@ theorem exists_normal_index_two_of_gms_projective_eight {J R X U P : Subgroup D}
       congr 1
       apply Subtype.ext
       rw [gmsRootConjugateAction_apply]
-      exact map_conj_eq_self_iff.mpr hpR
+      exact ClassicalInvolution.map_conj_eq_iff_mem_normalizer.mpr hpR
     have hpow : π ⟨p, hpN⟩ ^ 2 ^ k = 1 := by
       rw [← map_pow]
       have h1 : (⟨p, hpN⟩ : normalizer ((U ⊔ R : Subgroup D) : Set D)) ^ 2 ^ k = 1 :=
@@ -333,7 +329,7 @@ theorem exists_normal_index_two_of_gms_projective_eight {J R X U P : Subgroup D}
       have hK'R : K.map (MulAut.conj g).toMonoidHom ≤ normalizer (R : Set D) := by
         rintro _ ⟨k, hk, rfl⟩
         rw [hS.eq_zpowers]
-        apply projEight_mem_normalizer_zpowers_of_commute
+        apply CGT.Hall82.Setting.normalizer_zpowers_of_commute
         have hkw : k * w = w * k := mem_centralizer_singleton_iff.mp (hKw hk)
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [← hgw] at hkw
@@ -412,7 +408,7 @@ theorem exists_normal_index_two_of_gms_projective_eight {J R X U P : Subgroup D}
         exact h2.symm
       refine ⟨v, mem_inf.mpr ⟨hCVw v hvV hvw, mem_centralizer_singleton_iff.mpr hvw.symm⟩, ?_⟩
       exact hsw.symm
-    have hcount := card_le_mul_card_inf_centralizer_of_conj_mem S (w : D) _ hI
+    have hcount := card_le_card_mul_of_conj S (w : D) _ hI
     have hIcard : Nat.card ((fun u => (w : D) * u) '' (CU : Set D)) ≤ Nat.card CU :=
       Nat.card_image_le (Set.toFinite _)
     have hCS := hbound (S ⊓ centralizer ({(w : D)} : Set D)) (hS2.to_le inf_le_left) inf_le_right
@@ -439,7 +435,7 @@ theorem le_of_odd_card_gmsPermStabilizer {J R X U P : Subgroup D} {n : ℕ} {t :
     refine ⟨⟨_, rfl⟩, ?_⟩
     apply Subtype.ext
     rw [gmsRootConjugateAction_apply]
-    exact map_conj_eq_self_iff.mpr hpR
+    exact ClassicalInvolution.map_conj_eq_iff_mem_normalizer.mpr hpR
   obtain ⟨k, hk⟩ := gms_isPGroup_P hdata ⟨p, hp⟩
   have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hpow : (⟨_, hstab⟩ : gmsPermStabilizer U R) ^ 2 ^ k = 1 := by
@@ -470,7 +466,7 @@ theorem sq_eq_one_of_commute_of_odd_card_gmsPermStabilizer {J R X U P : Subgroup
   have hsq := gms_sq_V hS.data
   obtain ⟨-, -, -, -, -, -, ⟨-, ⟨TP, hTP⟩, -⟩⟩ := hS.data
   have hxN : x ∈ normalizer (R : Set D) := by
-    rw [hS.eq_zpowers]; exact projEight_mem_normalizer_zpowers_of_commute hxt
+    rw [hS.eq_zpowers]; exact CGT.Hall82.Setting.normalizer_zpowers_of_commute hxt
   have hz : IsPGroup 2 ((zpowers x).subgroupOf (normalizer (R : Set D))) := by
     obtain ⟨k, hk⟩ := hx2
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)

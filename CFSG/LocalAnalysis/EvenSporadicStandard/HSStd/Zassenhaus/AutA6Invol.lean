@@ -103,12 +103,6 @@ theorem card_centralizer_aut_le (a : MulAut (alternatingGroup (Fin 6))) (h2 : a 
     _ ≤ L.length := List.toFinset_card_le L
     _ ≤ 48 := hcheck
 
-theorem mem_PslSub_of_contains {w : AutA6} (h : Core.pslLit.contains (cd w) = true) :
-    w ∈ PslSub := by
-  rw [mem_PslSub, mem_psl29_iff]
-  show cd w ∈ Core.pslLit
-  simpa [List.contains_eq_any_beq] using h
-
 theorem exists_aut_of_mem {c : List ℕ} (hc : c ∈ Core.autL) (hsq : Core.cmul c c = Core.cid) :
     ∃ u : AutA6, cd u = c ∧ u * u = 1 := by
   obtain ⟨u, hu⟩ := exists_of_mem_autL hc
@@ -154,25 +148,20 @@ theorem closure_involutions_aut :
   have hz := hcover (cd z) (cd_mem_autL z)
   simp only [Bool.or_eq_true] at hz
   rcases hz with ((hz | hz) | hz) | hz
-  · exact hpsl (mem_PslSub_of_contains hz)
-  · refine key u (hS u huu) (mem_PslSub_of_contains ?_)
+  · exact hpsl (HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.mem_PslSub_of_cd_mem hz)
+  · refine key u (hS u huu) (HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.mem_PslSub_of_cd_mem ?_)
     rw [cd_mul, hu]
     exact hz
-  · refine key v (hS v hvv) (mem_PslSub_of_contains ?_)
+  · refine key v (hS v hvv) (HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.mem_PslSub_of_cd_mem ?_)
     rw [cd_mul, hv]
     exact hz
-  · refine key (u * v) (K.mul_mem (hS u huu) (hS v hvv)) (mem_PslSub_of_contains ?_)
+  · refine key (u * v) (K.mul_mem (hS u huu) (hS v hvv)) (HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.mem_PslSub_of_cd_mem ?_)
     rw [cd_mul, cd_mul, hu, hv]
     exact hz
 
 end AutA6Invol
 
 open AutA6Invol
-
-theorem card_centralizer_le_of_involution (a : MulAut (alternatingGroup (Fin 6)))
-    (h2 : a * a = 1) (h1 : a ≠ 1) :
-    Nat.card (Subgroup.centralizer ({a} : Set (MulAut (alternatingGroup (Fin 6))))) ≤ 48 :=
-  card_centralizer_aut_le a h2 h1
 
 theorem closure_involutions_eq_top :
     Subgroup.closure {a : MulAut (alternatingGroup (Fin 6)) | a * a = 1} = ⊤ := by

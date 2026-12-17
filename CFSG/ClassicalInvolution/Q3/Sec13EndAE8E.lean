@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13RecogS
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8J
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,17 +45,6 @@ theorem ae8e_hom_trivial {s : Finset (Fin 6)} (hs : 5 ≤ Nat.card s) {A : Type}
   rw [hbot] at hx
   exact (Subgroup.mem_bot).mp hx
 
-theorem ae8e_zmod2_self (x : ZMod 2) (h : x = x + x) : x = 0 := by
-  revert x; decide
-
-theorem ae8e_zmod2_add_self (t : ZMod 2) : t + t = 0 := by
-  revert t
-  decide
-
-theorem ae8e_zmod2_neg (t : ZMod 2) : -t = t := by
-  revert t
-  decide
-
 theorem ae8e_zmod2_swap (a b c : ZMod 2) (h : a = b + c) : c = a + b := by
   revert a b c; decide
 
@@ -70,7 +61,7 @@ theorem H1_alt_six (c : alternatingGroup (Fin 6) → (Fin 6 → ZMod 2))
     have h := hcp 1 1 p
     simp only [mul_one, OneMemClass.coe_one, Equiv.Perm.one_def, Equiv.refl_symm,
       Equiv.refl_apply] at h
-    exact ae8e_zmod2_self _ h
+    exact zmod2_self _ h
   let s : Finset (Fin 6) := Finset.univ.erase 0
   have hs5 : 5 ≤ Nat.card s := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe]
@@ -565,9 +556,6 @@ theorem ae8e_e2_perm (τ : Equiv.Perm (Fin 6)) (a b : Fin 6) :
   simp [ae8e_e2, Equiv.symm_apply_eq]
 
 theorem ae8e_zmod2_alg : ∀ x y p q : ZMod 2, x + y = p + q → x = p + (q + y) := by
-  decide
-
-theorem ae8e_zmod2_alg0 : ∀ t x : ZMod 2, x = t + (t + x) := by
   decide
 
 theorem ae8e_three_points : ∀ a : Fin 6, ∃ b c : Fin 6, a ≠ b ∧ a ≠ c ∧ b ≠ c := by
@@ -1578,7 +1566,7 @@ theorem ae8e_D_sq (_cl : Classes co) {x : G} (hx : x ∈ zGroup Ω) : x * x = 1 
     apply Multiplicative.toAdd.injective
     rw [toAdd_mul, toAdd_one]
     funext i
-    simp [ae8e_zmod2_add_self]
+    simp [two_add_self]
   exact congrArg Subtype.val h
 
 end Points

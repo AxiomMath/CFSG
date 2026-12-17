@@ -144,7 +144,7 @@ theorem false_of_center_preimage_le_center
       ((QuotientGroup.mk' Q).comp (Subgroup.topEquiv (G := Y)).toMonoidHom)
       ((QuotientGroup.mk'_surjective Q).comp htop)
   have hcatY : CFSG.Open.IsCatalogGroup (Y ⧸ Subgroup.center Y) :=
-    CFSG.Open.isCatalogGroup_isoInvariant
+    GLTheoremA.H248.isoInvariant_isCatalogGroup
       (QuotientGroup.quotientMulEquivOfEq hcenterY) hcatQ
   have hZpY : IsPGroup p (Subgroup.center Y) := hcenterY ▸ hQp
   have hZneY : Subgroup.center Y ≠ ⊥ := hcenterY ▸ hQne

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ABGTheoremB.SettingAPI
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowSupplements
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -26,27 +29,11 @@ theorem normalizer_inf_normalizer_le_normalizer_sup (A B : Subgroup G) :
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
   rw [Subgroup.map_sup, hA, hB]
 
-theorem relIndex_sup_right_of_le_normalizer {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have : (N.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have : (N.subgroupOf (H ⊔ N)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv).symm
-
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h2 := Subgroup.relIndex_mul_card A B
-  rw [inf_eq_left.mpr (le_sup_right : A ≤ B ⊔ A), relIndex_sup_right_of_le_normalizer h] at h1
-  rw [sup_comm, ← h1, ← h2]
-  ring
-
 theorem relIndex_sup_eq_relIndex_of_le_normalizer [Finite G] {N P : Subgroup G}
     (h : P ≤ Subgroup.normalizer (N : Set G)) : P.relIndex (N ⊔ P) = P.relIndex N := by
   have h1 := Subgroup.relIndex_mul_card P (N ⊔ P)
   have h3 := Subgroup.relIndex_mul_card P N
-  have h4 := card_sup_mul_card_inf_of_le_normalizer h
+  have h4 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf h
   rw [inf_eq_left.mpr (le_sup_right : P ≤ N ⊔ P)] at h1
   rw [inf_comm] at h3
   have hpos : 0 < Nat.card P * Nat.card (N ⊓ P : Subgroup G) :=
@@ -55,11 +42,6 @@ theorem relIndex_sup_eq_relIndex_of_le_normalizer [Finite G] {N P : Subgroup G}
   calc P.relIndex (N ⊔ P) * (Nat.card P * Nat.card (N ⊓ P : Subgroup G))
       = Nat.card (N ⊔ P : Subgroup G) * Nat.card (N ⊓ P : Subgroup G) := by rw [← h1]; ring
     _ = P.relIndex N * (Nat.card P * Nat.card (N ⊓ P : Subgroup G)) := by rw [h4, ← h3]; ring
-
-theorem odd_card_sup_of_le_normalizer_of_odd {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) (hA : Odd (Nat.card A)) (hB : Odd (Nat.card B)) :
-    Odd (Nat.card (A ⊔ B : Subgroup G)) :=
-  (hA.mul hB).of_dvd_nat (Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer h))
 
 theorem subset_inf_mul_of_subset_mul {X H K M : Subgroup G} (hXM : X ≤ M) (hKM : K ≤ M)
     (h : (X : Set G) ⊆ (H : Set G) * (K : Set G)) :
@@ -105,24 +87,6 @@ theorem exists_isSylowOf_normalized_of_coprime [Finite G] {p r : ℕ} (hp : p.Pr
     A K hA hAK ((Nat.Prime.coprime_iff_not_dvd hp).mpr hK)
   exact ⟨_, ⟨Q, rfl⟩, hQ⟩
 
-theorem exists_isSylowOf_normalized_ge_of_coprime [Finite G] {p r : ℕ} (hp : p.Prime)
-    (hr : r.Prime) {A K P : Subgroup G} (hA : IsPGroup p A)
-    (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hK : ¬ p ∣ Nat.card K) (hPK : P ≤ K)
-    (hP : IsPGroup r P) (hAP : A ≤ Subgroup.normalizer (P : Set G)) :
-    ∃ R : Subgroup G, IsSylowOf r R K ∧ P ≤ R ∧ A ≤ Subgroup.normalizer (R : Set G) := by
-  let _action := CFSG.SignalizerFunctor.Helpers.conjugationAction A K hAK
-  obtain ⟨Q, hPQ, hQ⟩ := CFSG.SignalizerFunctor.Helpers.invariant_sylow_containing p r hp hr hA
-    ((Nat.Prime.coprime_iff_not_dvd hp).mpr hK) (P.subgroupOf K) hP.comap_subtype
-    (CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_subgroup A K P hAK hAP)
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, ?_, ?_⟩
-  · rw [← Subgroup.map_subgroupOf_eq_of_le hPK]
-    exact Subgroup.map_mono hPQ
-  · apply CFSG.SignalizerFunctor.Helpers.invariant_subgroup_map_normalized A K hAK
-    change ∀ a : A, ∀ x ∈ (Q : Subgroup K), a • x ∈ (Q : Subgroup K)
-    intro a x hx
-    have hmem := Subgroup.smul_mem_pointwise_smul x a (Q : Subgroup K) hx
-    rwa [← Sylow.pointwise_smul_def, hQ a] at hmem
-
 theorem exists_conj_eq_of_isSylowOf_normalized_of_coprime [Finite G] {p r : ℕ} (hp : p.Prime)
     (hr : r.Prime) {A K R₁ R₂ : Subgroup G} (hA : IsPGroup p A)
     (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hK : ¬ p ∣ Nat.card K)
@@ -161,7 +125,7 @@ theorem exists_isSylowOf_normalized_ge_of_odd [Finite G] {r : ℕ} (hr : r.Prime
     (hK : Odd (Nat.card K)) (hPK : P ≤ K) (hP : IsPGroup r P)
     (hAP : A ≤ Subgroup.normalizer (P : Set G)) :
     ∃ R : Subgroup G, IsSylowOf r R K ∧ P ≤ R ∧ A ≤ Subgroup.normalizer (R : Set G) :=
-  exists_isSylowOf_normalized_ge_of_coprime Nat.prime_two hr hA hAK hK.not_two_dvd_nat hPK hP hAP
+  ABGLocalTools.exists_invariant_isSylowOf_ge_of_coprime Nat.prime_two hr hA hAK hK.not_two_dvd_nat hPK hP hAP
 
 theorem exists_conj_eq_of_isSylowOf_normalized_of_odd [Finite G] {r : ℕ} (hr : r.Prime)
     {A K R₁ R₂ : Subgroup G} (hA : IsPGroup 2 A) (hAK : A ≤ Subgroup.normalizer (K : Set G))
@@ -253,7 +217,7 @@ theorem ON_inf_le_oddCoreIn_of_sup_eq {H : Subgroup G} (hfac : oddCoreIn H ⊔ (
       ((le_inf (inf_le_left.trans (le_normalizer_oddCoreIn H)) hON).trans
         (normalizer_inf_normalizer_le_normalizer_sup _ _)))
   have hodd : Odd (Nat.card (oddCoreIn H ⊔ (σ.ON ⊓ H) : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer_of_odd (inf_le_right.trans (le_normalizer_oddCoreIn H))
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer (inf_le_right.trans (le_normalizer_oddCoreIn H))
       (odd_card_oddCoreIn H) (σ.odd_card_ON.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
   exact le_sup_right.trans (le_oddCoreIn hXH hnorm hodd)
 

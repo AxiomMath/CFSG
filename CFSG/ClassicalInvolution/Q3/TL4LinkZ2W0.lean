@@ -116,3 +116,223 @@ theorem Z2Set.c264One {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y}
 end Cit3
 
 end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem actsTriv_conjSub_iff {Λ : Subgroup G} {g y : G} :
+    ActsTriv (conjSub g Λ) y ↔ ActsTriv Λ (g⁻¹ * y * g) := by
+  constructor
+  · intro h z hz
+    have h1 := h _ (Generic.conj_mem_conjSub (n := g) hz)
+    rw [Thompson.oddCoreOf_conjSub_eq, mem_conjSub_iff] at h1
+    have e : g⁻¹ * (y * (g * z * g⁻¹) * y⁻¹ * (g * z * g⁻¹)⁻¹) * g =
+        g⁻¹ * y * g * z * (g⁻¹ * y * g)⁻¹ * z⁻¹ := by
+      group
+    rwa [e] at h1
+  · intro h z hz
+    rw [mem_conjSub_iff] at hz
+    rw [Thompson.oddCoreOf_conjSub_eq, mem_conjSub_iff]
+    have e : g⁻¹ * (y * z * y⁻¹ * z⁻¹) * g =
+        g⁻¹ * y * g * (g⁻¹ * z * g) * (g⁻¹ * y * g)⁻¹ * (g⁻¹ * z * g)⁻¹ := by
+      group
+    rw [e]
+    exact h _ hz
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem actsTriv_mul {Λ : Subgroup G} {x y : G}
+    (hxN : x ∈ Subgroup.normalizer (Λ : Set G)) (hx : ActsTriv Λ x) (hy : ActsTriv Λ y) :
+    ActsTriv Λ (x * y) := by
+  intro z hz
+  have hxO := mem_normalizer_oddCore_of_mem_normalizer hxN
+  have h1 : x * (y * z * y⁻¹ * z⁻¹) * x⁻¹ ∈ oddCoreOf Λ :=
+    (Subgroup.mem_normalizer_iff.mp hxO _).mp (hy z hz)
+  have h2 := (oddCoreOf Λ).mul_mem h1 (hx z hz)
+  have e : x * (y * z * y⁻¹ * z⁻¹) * x⁻¹ * (x * z * x⁻¹ * z⁻¹) =
+      x * y * z * (x * y)⁻¹ * z⁻¹ := by
+    group
+  rwa [e] at h2
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem actsTriv_mul_of_comm {Λ : Subgroup G} {x c : G} (hc : ∀ y ∈ Λ, c * y = y * c)
+    (h : ActsTriv Λ x) : ActsTriv Λ (x * c) := by
+  intro y hy
+  have e : x * c * y * (x * c)⁻¹ * y⁻¹ = x * y * x⁻¹ * y⁻¹ := by
+    calc x * c * y * (x * c)⁻¹ * y⁻¹ = x * (c * y) * c⁻¹ * x⁻¹ * y⁻¹ := by group
+      _ = x * (y * c) * c⁻¹ * x⁻¹ * y⁻¹ := by rw [hc y hy]
+      _ = x * y * x⁻¹ * y⁻¹ := by group
+  rw [e]
+  exact h y hy
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem actsTriv_mul_of_actsLike {Λ : Subgroup G} {x w : G} (hwΛ : w ∈ Λ)
+    (hw2 : w * w = 1) (h : ActsLike Λ x w) : ActsTriv Λ (x * w) := by
+  intro y hy
+  have h1 := h _ (Λ.mul_mem (Λ.mul_mem hwΛ hy) (Λ.inv_mem hwΛ))
+  have e1 : w * (w * y * w⁻¹) * w⁻¹ = y := by
+    calc w * (w * y * w⁻¹) * w⁻¹ = (w * w) * y * (w * w)⁻¹ := by group
+      _ = y := by rw [hw2]; group
+  rw [e1] at h1
+  have e2 : x * (w * y * w⁻¹) * x⁻¹ * y⁻¹ = x * w * y * (x * w)⁻¹ * y⁻¹ := by group
+  rwa [e2] at h1
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big.C264
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.TL4
+open CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+public theorem actsTriv_one {Y : Type} [Group Y] (Λ : Subgroup Y) : ActsTriv Λ 1 := by
+  intro z hz
+  simp
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big.C264
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {Y : Type} [Group Y]
+
+public theorem actsTriv_iff {Λ : Subgroup Y} {x : Y} : ActsTriv Λ x ↔ ActsLike Λ x 1 := by
+  constructor
+  · intro h z hz
+    have h1 := h z hz
+    rwa [show x * z * x⁻¹ * z⁻¹ = x * z * x⁻¹ * (1 * z * 1⁻¹)⁻¹ by group] at h1
+  · intro h z hz
+    have h1 := h z hz
+    rwa [show x * z * x⁻¹ * (1 * z * 1⁻¹)⁻¹ = x * z * x⁻¹ * z⁻¹ by group] at h1
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {Y : Type} [Group Y]
+
+public theorem actsLike_conj {Λ : Subgroup Y} {x w : Y} (h : ActsLike Λ x w) (g : Y) :
+    ActsLike (conjSub g Λ) (g * x * g⁻¹) (g * w * g⁻¹) := by
+  intro z hz
+  rw [mem_conjSub_iff] at hz
+  rw [Thompson.oddCoreOf_conjSub_eq, mem_conjSub_iff]
+  rw [show g⁻¹ * (g * x * g⁻¹ * z * (g * x * g⁻¹)⁻¹ * (g * w * g⁻¹ * z * (g * w * g⁻¹)⁻¹)⁻¹) * g =
+    x * (g⁻¹ * z * g) * x⁻¹ * (w * (g⁻¹ * z * g) * w⁻¹)⁻¹ by group]
+  exact h _ hz
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {Y : Type} [Group Y]
+
+public theorem actsLike_trans {Λ : Subgroup Y} {x w v : Y} (h1 : ActsLike Λ x w)
+    (h2 : ActsLike Λ w v) : ActsLike Λ x v := by
+  intro z hz
+  have h3 := Subgroup.mul_mem _ (h1 z hz) (h2 z hz)
+  rwa [show x * z * x⁻¹ * (w * z * w⁻¹)⁻¹ * (w * z * w⁻¹ * (v * z * v⁻¹)⁻¹) =
+    x * z * x⁻¹ * (v * z * v⁻¹)⁻¹ by group] at h3
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.TL4
+open CFSG.ClassicalInvolution.Q3.TL4.Z2W
+variable {Y : Type} [Group Y]
+
+public theorem actsLike_refl (Λ : Subgroup Y) (x : Y) : ActsLike Λ x x := by
+  intro z _
+  rw [mul_inv_cancel]
+  exact Subgroup.one_mem _
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.TL4
+open CFSG.ClassicalInvolution.Q3.TL4.Z2W
+variable {Y : Type} [Group Y]
+
+public theorem actsLike_symm {Λ : Subgroup Y} {x w : Y} (h : ActsLike Λ x w) :
+    ActsLike Λ w x := by
+  intro z hz
+  have h1 := Subgroup.inv_mem _ (h z hz)
+  rwa [mul_inv_rev, inv_inv] at h1
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.TL4
+open CFSG.ClassicalInvolution.Q3.TL4.Z2W
+variable {G : Type} [Group G]
+
+public theorem actsTriv_pow {Λ : Subgroup G} {x : G} (hxN : x ∈ Subgroup.normalizer (Λ : Set G))
+    (hx : ActsTriv Λ x) (m : ℕ) : ActsTriv Λ (x ^ m) := by
+  induction m with
+  | zero =>
+    intro z _
+    simp
+  | succ m ih =>
+    rw [pow_succ]
+    exact Z2W.actsTriv_mul (Subgroup.pow_mem _ hxN m) ih hx
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {Y : Type} [Group Y]
+
+public theorem actsTriv_conj {Λ : Subgroup Y} {x : Y} (h : ActsTriv Λ x) (g : Y) :
+    ActsTriv (conjSub g Λ) (g * x * g⁻¹) := by
+  have h1 := actsLike_conj (actsTriv_iff.mp h) g
+  rw [show g * 1 * g⁻¹ = 1 by group] at h1
+  exact actsTriv_iff.mpr h1
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W

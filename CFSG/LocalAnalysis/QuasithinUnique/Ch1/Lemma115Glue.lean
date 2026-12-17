@@ -68,7 +68,7 @@ theorem invCases_of_inspections {P : ∀ (X : Type) [Group X], Prop} (hS : Simpl
     (hI : InnerCover P) (hA : AltOuterCover) {L : Type} [Group L] [Finite L] {α : L ≃* L}
     (h : InvDatum L α) (hP : P (L ⧸ Subgroup.center L)) : InvCases L α := by
   have hKc : Subgroup.center (L ⧸ Subgroup.center L) = ⊥ :=
-    center_quotient_eq_bot h.quasisimple
+    EvenSporadicStandard.Induction.fi24out_center_bot h.quasisimple
   have hK : InvCases (L ⧸ Subgroup.center L) (quotAut α) := hS _ (quotAut α) h.quotient hKc hP
   let ψ : (L ⧸ Subgroup.center L) ≃* (L ⧸ Subgroup.center L) ⧸
       Subgroup.center (L ⧸ Subgroup.center L) :=

@@ -4,6 +4,10 @@ public import CFSG.LieType.ChevTwo.OppositeFixedExcE78
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
 public import CFSG.RankThree.PartOne.Q1327T.Item7D4W
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,11 +15,6 @@ namespace CFSG.LieType.ChevTwo.Semi
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.EvenOddRadical CFSG.Open CFSG.LieType.BorelTits
-
-theorem eq_one_of_mul_self_of_twoTri {K : Type} [Field K] (h2 : (2 : K) = 0) {ε : K}
-    (h : ε * ε = 1) : ε = 1 := by
-  have h' : (ε - 1) * (ε - 1) = 0 := by linear_combination h + (1 - ε) * h2
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 h')
 
 theorem symm_mem_iff_of_stableTri {ι : Type*} {π : Equiv.Perm ι} {A : Set ι}
     (hA : ∀ i, π i ∈ A ↔ i ∈ A) (i : ι) : π.symm i ∈ A ↔ i ∈ A := by
@@ -49,14 +48,14 @@ theorem permLattice_mem_levelRoots_of_stable {π : Equiv.Perm (Fin τ.rank)}
     (hπ : ∀ i j, τ.cartan (π i) (π j) = τ.cartan i j) {A : Set (Fin τ.rank)}
     (hA : ∀ i, π i ∈ A ↔ i ∈ A) {d : ℤ} {α : Fin τ.rank → ℤ} (hα : α ∈ levelRoots τ A d) :
     permLattice π α ∈ levelRoots τ A d :=
-  ⟨hα.1.permLattice hπ, by rw [height_permLattice]; exact hα.2.1,
+  ⟨hα.1.permLattice hπ, by rw [ToralSign.height_permLattice]; exact hα.2.1,
     by rw [parabolicDegree_permLattice_of_stable hA]; exact hα.2.2⟩
 
 theorem permLattice_mem_layerRoots_of_stable {π : Equiv.Perm (Fin τ.rank)}
     (hπ : ∀ i j, τ.cartan (π i) (π j) = τ.cartan i j) {A : Set (Fin τ.rank)}
     (hA : ∀ i, π i ∈ A ↔ i ∈ A) {d : ℤ} {α : Fin τ.rank → ℤ} (hα : α ∈ layerRoots τ A d) :
     permLattice π α ∈ layerRoots τ A d :=
-  ⟨hα.1.permLattice hπ, by rw [height_permLattice]; exact hα.2.1,
+  ⟨hα.1.permLattice hπ, by rw [ToralSign.height_permLattice]; exact hα.2.1,
     by rw [parabolicDegree_permLattice_of_stable hA]; exact hα.2.2⟩
 
 end Roots
@@ -147,7 +146,7 @@ theorem layerMap_of_basis_hom {τ : Tag} {J : Set (Fin τ.rank)} {n : ℕ}
     obtain ⟨α, hα, rfl⟩ := mem_layerRoots_of_mem_gradedLabels (hx hb)
     have e : Finsupp.single (Sum.inr ⟨α, hα.1⟩ : Label τ) (x (Sum.inr ⟨α, hα.1⟩)) =
         x (Sum.inr ⟨α, hα.1⟩) • rootVec τ K α := by
-      rw [rootVec_of_isRoot hα.1, Finsupp.smul_single, smul_eq_mul, mul_one]
+      rw [Chevalley.rootVec_eq_basisVec_of_isRoot hα.1, Finsupp.smul_single, smul_eq_mul, mul_one]
     rw [e]
     exact hbasis α hα _
   conv_lhs => rw [← Finsupp.sum_single x]
@@ -171,7 +170,7 @@ theorem layerMap_diagramMap (h2 : (2 : K) = 0) {A : Set (Fin t.tag.rank)}
         layerConjTri h1 h1' (layerMap A n (c • rootVec t.tag K α)) := by
     intro α hα c
     obtain ⟨ε, hε, hεc⟩ := diagramMap_conj_pinnedX (K := K) t hα.1
-    have hε1 := eq_one_of_mul_self_of_twoTri h2 hε
+    have hε1 := eq_one_of_sq h2 hε
     rw [map_smul, diagramMap_apply_rootVec,
       layerMap_smul_rootVec A n (permLattice_mem_layerRoots_of_stable t.cartan_perm hA hα) c,
       layerMap_smul_rootVec A n hα c, layerConjTri_mk]
@@ -192,7 +191,7 @@ theorem rootPairing_diagramMap {A : Set (Fin t.tag.rank)} (n : ℕ) {x y : RootM
       permLattice t.perm α + permLattice t.perm (-β) = 0) ↔ (IsRoot t.tag α ∧ α + -β = 0) := by
     rw [isRoot_permLattice_iff t.cartan_perm]
     refine and_congr_right fun _ => ⟨fun h => ?_, fun h => ?_⟩
-    · apply permLattice_injective t.perm
+    · apply ToralSign.permLattice_injective t.perm
       rw [permLattice_add, h]
       rfl
     · rw [← permLattice_add, h]
@@ -756,7 +755,7 @@ theorem exists_conj_into_graphFixedLevi [CharP K 2] (J : Set (Fin TwistTag.D4.fo
     rintro _ ⟨q, hq, rfl⟩
     exact hQ₀P hq
   have hPparN : Ppar ≤ Subgroup.normalizer (Qrad : Set (GamL TwistTag.D4.tag K)) := by
-    refine le_normalizer_of_conj_mem fun s hs y hy => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun s hs y hy => ?_
     obtain ⟨q, hq, rfl⟩ := hy
     rw [conj_inl]
     refine ⟨conjAct TwistTag.D4.tag K s q, ?_, rfl⟩
@@ -1029,7 +1028,7 @@ theorem oppositeFixed_graphFixedRootGroup_D4 {f : ℕ} (hf : 1 ≤ f)
   have hN : ∀ x ∈ Subgroup.normalizer (Q : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)),
       (⟨g, hg⟩ : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))⁻¹ * x * ⟨g, hg⟩ ∈
         parTri K σ J :=
-    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype hx))
+    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
   have hQ : ∀ q ∈ Q, (⟨g, hg⟩ : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))⁻¹ * q *
       ⟨g, hg⟩ ∈ radTri K σ J :=
     fun q hq => Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)

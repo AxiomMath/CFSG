@@ -79,14 +79,6 @@ private theorem qTwoNbrG2_conjNAut_mul_diag {d n : ℕ} {K : Type} [Field K]
   simp only [Units.val_mul] at hm
   simpa only [← hDt] using hm
 
-private theorem qTwoNbrG2_not_solvable {H : Type*} [Group H] (hH : CFSG.IsQuasisimple H) :
-    ¬ Group.IsSolvable H := by
-  obtain ⟨hperf, hsimple, -⟩ := hH
-  have : Nontrivial (H ⧸ Subgroup.center H) := hsimple.toNontrivial
-  have : Nontrivial H := (QuotientGroup.mk'_surjective (Subgroup.center H)).nontrivial
-  have : Group.IsPerfect H := hperf
-  exact Group.IsPerfect.not_isSolvable H
-
 omit [Finite G] in
 theorem qTwoNbr_fourBlock {p : ℕ} {B Bs L D J : Subgroup G} {x : G} {y : G}
     {K : Subgroup G} (hM : QTwoNbrModel p B Bs x L D J y K) :
@@ -190,9 +182,9 @@ theorem qTwoNbr_fourBlock {p : ℕ} {B Bs L D J : Subgroup G} {x : G} {y : G}
     have hsol : Group.IsSolvable ↥((TableBUE.blockSU (K := hM.F0) (n := 1) S).map φ) :=
       WitSU.isSolvable_map_blockSU_two_one hUF φ hS1 hS3
     have hJ'q : CFSG.IsQuasisimple ↥((TableBUE.blockSU (K := hM.F0) (n := 1) S).map φ) := by
-      have h := (TableBSymp.isQuasisimple_iff ↥(hM.Jbar.subgroupOf hM.Kbar)).mp hJ.2.2
+      have h := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥(hM.Jbar.subgroupOf hM.Kbar)).mp hJ.2.2
       rwa [hJ'eq] at h
-    exact qTwoNbrG2_not_solvable hJ'q hsol
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hJ'q hsol
   obtain ⟨I, hIS, hIcard⟩ := Finset.exists_subset_card_eq hcard4
   have hJbar_le_Kbar : hM.Jbar ≤ hM.Kbar := by
     rw [hM.hJbar, hM.hKbar]

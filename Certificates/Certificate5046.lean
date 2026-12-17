@@ -31,15 +31,15 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 
 set_option maxRecDepth 100000
 
-private theorem T5_cent_R_le_chk_0 : allT5.all (fun t => imp (decide (t ∉ Rml))
+public theorem T5_cent_R_le_chk_0 : allT5.all (fun t => imp (decide (t ∉ Rml))
     (decide ((Rml.filter (fun r => decide (r * t = t * r))).length ≤ 4))) = true := by
   decide +kernel
 
-private theorem T5_cent_P_ne_chk_1 : allT5.all (fun t => imp (decide (t ∉ Rml))
+public theorem T5_cent_P_ne_chk_1 : allT5.all (fun t => imp (decide (t ∉ Rml))
     (Pml.any fun p => decide (p ≠ 1 ∧ p * t = t * p))) = true := by
   decide +kernel
 
-private theorem wm_cycles_P_chk_2 : Pml.all (fun p => imp (decide (p ≠ 1)) (Pml.all fun p' =>
+public theorem wm_cycles_P_chk_2 : Pml.all (fun p => imp (decide (p ≠ 1)) (Pml.all fun p' =>
     imp (decide (p' ≠ 1)) (decide (p' = p ∨ p' = wm * p * wm⁻¹ ∨
       p' = wm * (wm * p * wm⁻¹) * wm⁻¹)))) = true := by
   decide +kernel

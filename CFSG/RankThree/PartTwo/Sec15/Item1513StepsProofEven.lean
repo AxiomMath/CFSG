@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item1511Meta
 import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +50,7 @@ theorem not_two_dvd_card_xA {A L : Subgroup G} {c : G} (h : Sec15R G A c L) {w :
   have hA3 : IsPGroup 3 A := isPGroup_of_sec13Data hD
   set R := Subgroup.zpowers w ⊔ A with hR
   have hR3 : IsPGroup 3 R := IsPGroup.to_sup_of_normal_right'
-    (isPGroup_zpowers_of_pow_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
   have hAW : A ≤ Subgroup.normalizer (A : Set G) := Subgroup.le_normalizer
   have hRX : R ≤ Subgroup.normalizer (X : Set G) :=
     (sup_le (Subgroup.zpowers_le.mpr hwA) hAW).trans (normalizer_le_normalizer_xA A)
@@ -162,7 +164,7 @@ theorem type_two_of_point (h131 : Item131) (h133 : Item133) (h134 : Item134) (h4
   have hD := h.toSec13Data
   by_cases hbc : Subgroup.zpowers b = Subgroup.zpowers c
   ·
-    have hLbc : Lb ∈ lA A c := lA_eq_of_zpowers_eq hbc ▸ hLb
+    have hLbc : Lb ∈ lA A c := Sec13.lA_congr hbc ▸ hLb
     obtain ⟨f, hfA, hfL, hfc⟩ := exists_mem_inf_not_mem_of_card_nine hD.card_zpowers
       hctx.card_inf
     have hLbL : Lb = L := eq_of_mem_lA_of_mem hD.mem_thetaComponentsAt hLbc hfA hfL hfc

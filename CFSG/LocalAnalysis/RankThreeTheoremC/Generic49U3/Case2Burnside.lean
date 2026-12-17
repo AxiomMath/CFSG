@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2K0
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Cyclic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,78 +14,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor (PointConfig pointConfig
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
   {J : Subgroup G}
-
-private theorem burnside_normalizer_le_centralizer {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
-    (hp : p.Prime) (Q : Sylow p Y) (hQc : IsCyclic (Q : Subgroup Y)) {x : Y}
-    (hxQ : x ∈ (Q : Subgroup Y)) (hxo : orderOf x = p) (hxc : ∀ y : Y, y * x = x * y) :
-    Subgroup.normalizer ((Q : Subgroup Y) : Set Y) ≤ Subgroup.centralizer ((Q : Subgroup Y) : Set Y) := by
-  have := hQc
-  have : Fact p.Prime := ⟨hp⟩
-  intro g hg
-  set Qs : Subgroup Y := (Q : Subgroup Y) with hQs
-  set φ : Subgroup.normalizer (Qs : Set Y) →* MulAut Qs := Qs.normalizerMonoidHom with hφ
-  set s : ℕ := φ.ker.index with hs
-  have hQN : Qs ≤ Subgroup.normalizer (Qs : Set Y) := Subgroup.le_normalizer
-  have hle : Qs.subgroupOf (Subgroup.normalizer (Qs : Set Y)) ≤ φ.ker := by
-    intro n hn
-    rw [hφ, Subgroup.normalizerMonoidHom_ker]
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact Subgroup.le_centralizer Qs hn
-  have hcop : Nat.Coprime p s := by
-    rw [Nat.Prime.coprime_iff_not_dvd hp]
-    intro hdvd
-    apply Q.not_dvd_index
-    refine hdvd.trans ?_
-    refine (Subgroup.index_dvd_of_le hle).trans ?_
-    exact Subgroup.relIndex_dvd_index_of_le hQN
-  have hgD : ∀ d ∈ Qs, g * d * g⁻¹ ∈ Qs := fun d hd => ((Subgroup.mem_normalizer_iff.mp hg) d).mp hd
-  have hgx : g * x * g⁻¹ = x := by rw [hxc g, mul_assoc, mul_inv_cancel, mul_one]
-  have hDp : ∀ d ∈ Qs, ∃ k : ℕ, d ^ (p ^ k) = 1 := by
-    intro d hd
-    obtain ⟨k, hk⟩ := Q.isPGroup ⟨d, hd⟩
-    exact ⟨k, congrArg Subtype.val hk⟩
-  have hgs : ∀ d ∈ Qs, (g ^ s) * d * (g ^ s)⁻¹ = d := by
-    intro d hd
-    have h1 : (⟨g, hg⟩ : Subgroup.normalizer (Qs : Set Y)) ^ s ∈ φ.ker := Subgroup.pow_index_mem _ _
-    rw [hφ, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at h1
-    have h2 := h1 d hd
-    simp only [Subgroup.coe_pow] at h2
-    rw [mul_inv_eq_iff_eq_mul]
-    exact h2.symm
-  have key := cyclic_coprime_aut_trivial hp (D := Qs) hDp hxQ hxo hgD hgx hcop hgs
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  have := key d hd
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this.symm
-
-private theorem burnside_exists_complement {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
-    (hp : p.Prime) (Q : Sylow p Y)
-    (hQ : Subgroup.normalizer ((Q : Subgroup Y) : Set Y) ≤
-      Subgroup.centralizer ((Q : Subgroup Y) : Set Y)) :
-    ∃ N : Subgroup Y, (∀ n ∈ N, Nat.Coprime p (orderOf n)) ∧
-      (∀ y : Y, Nat.Coprime p (orderOf y) → y ∈ N) ∧
-      (∀ y : Y, ∃ n ∈ N, ∃ d ∈ (Q : Subgroup Y), y = n * d) := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine ⟨(MonoidHom.transferSylow Q hQ).ker, ?_, ?_, ?_⟩
-  · intro n hn
-    have h1 : orderOf n ∣ Nat.card (MonoidHom.transferSylow Q hQ).ker := by
-      have := orderOf_dvd_natCard (⟨n, hn⟩ : (MonoidHom.transferSylow Q hQ).ker)
-      simpa using this
-    exact ((Nat.Prime.coprime_iff_not_dvd hp).mpr
-      (MonoidHom.not_dvd_card_ker_transferSylow Q hQ)).coprime_dvd_right h1
-  · intro y hy
-    rw [MonoidHom.mem_ker]
-    obtain ⟨k, hk⟩ := Q.isPGroup (MonoidHom.transferSylow Q hQ y)
-    have h2 : orderOf (MonoidHom.transferSylow Q hQ y) ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk
-    have h3 : orderOf (MonoidHom.transferSylow Q hQ y) ∣ orderOf y := orderOf_map_dvd _ y
-    have h4 : Nat.Coprime (p ^ k) (orderOf y) := Nat.Coprime.pow_left k hy
-    have h5 : orderOf (MonoidHom.transferSylow Q hQ y) = 1 := Nat.eq_one_of_dvd_coprimes h4 h2 h3
-    exact orderOf_eq_one_iff.mp h5
-  · intro y
-    have hcomp := MonoidHom.ker_transferSylow_isComplement' Q hQ
-    obtain ⟨⟨a, d⟩, h, -⟩ := hcomp.existsUnique y
-    exact ⟨a.1, a.2, d.1, d.2, h.symm⟩
 
 theorem u3_K0_pComplement_core {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : PointConfig Typ G p P M x J)
     (_hP : (P : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G))
@@ -127,7 +57,7 @@ theorem u3_K0_pComplement_core {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (h
     intro y
     apply Subtype.ext
     exact (y.2.1 x (Set.mem_singleton x)).symm
-  have hQN := burnside_normalizer_le_centralizer hp Q hQc hxQ hxo hxc
+  have hQN := GL83P3U3RemarkAux.burnside_normalizer_le_centralizer hp Q hQc hxQ hxo hxc
   obtain ⟨N, hN1, hN2, hN3⟩ := burnside_exists_complement hp Q hQN
   refine ⟨N.map (u3K0 p x J).subtype, Subgroup.map_subtype_le N, ?_, ?_, ?_⟩
   · intro c hcC n hn

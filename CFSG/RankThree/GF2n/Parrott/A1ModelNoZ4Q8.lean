@@ -146,7 +146,7 @@ theorem qp45_no_z4q8_le_centralizer_ut :
   have hTcard : Nat.card T = 32 := by
     rw [hTsyl.card_eq, hC]
     have h : (96 : ℕ) = 2 ^ 5 * 3 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     norm_num

@@ -70,7 +70,7 @@ theorem isClassicalMember3_inf_centralizer_of_cStar {z : G} (hK : Q3.IsClassical
   · rw [Subgroup.orderOf_mk]
     exact hK.orderOf_eq_two
   · have h1 : IsSubnormal (K ⊓ C) (Subgroup.centralizer ({z} : Set G) ⊓ C) :=
-      isSubnormal_inf hK.subnormal C
+      IsSubnormal.inf hK.subnormal C
     have h2 : (Subgroup.centralizer ({z} : Set G) ⊓ C).subgroupOf C =
         Subgroup.centralizer ({(⟨z, hzC⟩ : C)} : Set C) := by
       ext x
@@ -78,7 +78,7 @@ theorem isClassicalMember3_inf_centralizer_of_cStar {z : G} (hK : Q3.IsClassical
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h1 C
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h1 C
   · obtain ⟨e⟩ := hK.nonempty_equiv
     obtain ⟨e'⟩ := nonempty_quotEquiv_inf_centralizer_of_cStar e hB2 hBK
     let ε : (K ⊓ C).subgroupOf C ≃* ↥(K ⊓ C) := Subgroup.subgroupOfEquivOfLe hKC

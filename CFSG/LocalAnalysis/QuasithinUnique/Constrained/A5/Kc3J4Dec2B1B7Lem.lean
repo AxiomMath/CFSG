@@ -15,21 +15,6 @@ namespace CFSG.QuasithinUnique.A5.B7
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
   CFSG.Sporadic.J4.QT2.B7 CFSG.Sporadic.J4.QT2A Matrix
 
-theorem Mx_inv_rows {x : J} {X Xi : Array V2} (hx : Mx x = rowsMatrix X)
-    (h : eqRows (mulRows X Xi) idRows = true) : Mx x⁻¹ = rowsMatrix Xi := by
-  have h1 : rowsMatrix X * rowsMatrix Xi = 1 := by
-    have := congrArg rowsMatrix (eqRows_iff.1 h)
-    rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at this
-  have h2 : Mx x⁻¹ * Mx x = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-  calc Mx x⁻¹ = Mx x⁻¹ * (rowsMatrix X * rowsMatrix Xi) := by rw [h1, mul_one]
-    _ = (Mx x⁻¹ * Mx x) * rowsMatrix Xi := by rw [hx, mul_assoc]
-    _ = rowsMatrix Xi := by rw [h2, one_mul]
-
-theorem smul_toRow_rows {x : J} {Xi : Array V2} (hx : Mx x⁻¹ = rowsMatrix Xi) (v : V2) :
-    x • toRow v.toVec = toRow (frApply (frTable Xi) v).toVec := by
-  rw [← ofRow_inj, smul_row, frApply_toVec_eq_vecMul, ← hx]
-  rfl
-
 theorem smul_fix_of_apply {x : J} {X : Array V2} (hx : Mx x = rowsMatrix X) (v : V2)
     (h : (frApply (frTable X) v).toVec = v.toVec) : x • toRow v.toVec = toRow v.toVec := by
   have h' : v.toVec ᵥ* Mx x = v.toVec := by
@@ -207,32 +192,5 @@ theorem fixedBy_of_fix {t : J} {T0 : Array V2} (hξ : Mx fiveElt = rowsMatrix fi
   have hinv : (vEl t j)⁻¹ = vEl t j := inv_eq_of_mul_eq_one_right (hsq j hj)
   rw [hinv] at h1
   exact h1
-
-theorem normalizer_of_conj_maps {G : Type*} [Group G] [Finite G] (V : Subgroup G) (x : G)
-    (h : ∀ v ∈ V, x * v * x⁻¹ ∈ V) : x ∈ Subgroup.normalizer (V : Set G) := by
-  have hpow : ∀ k : ℕ, ∀ v ∈ V, x ^ k * v * (x ^ k)⁻¹ ∈ V := by
-    intro k
-    induction k with
-    | zero => intro v hv; simp [hv]
-    | succ k ih =>
-      intro v hv
-      have h1 := h _ (ih v hv)
-      have e : x ^ (k + 1) * v * (x ^ (k + 1))⁻¹ = x * (x ^ k * v * (x ^ k)⁻¹) * x⁻¹ := by
-        rw [pow_succ']
-        group
-      rw [e]
-      exact h1
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨h v, fun hv => ?_⟩
-  have hN : 0 < orderOf x := orderOf_pos x
-  have h1 := hpow (orderOf x - 1) _ hv
-  have e : x ^ (orderOf x - 1) * (x * v * x⁻¹) * (x ^ (orderOf x - 1))⁻¹ = v := by
-    have hx : x ^ (orderOf x - 1) * x = 1 := by
-      rw [← pow_succ, Nat.sub_add_cancel hN, pow_orderOf_eq_one]
-    have hx' : x ^ (orderOf x - 1) = x⁻¹ := eq_inv_of_mul_eq_one_left hx
-    rw [hx']
-    group
-  rwa [e] at h1
 
 end CFSG.QuasithinUnique.A5.B7

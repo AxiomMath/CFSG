@@ -21,12 +21,12 @@ theorem eq_of_isComponentOf_le_of_isQuasisimple {G : Type} [Group G] {C Q J : Su
     (CFSG.Assembly.IsSubnormal.iff_subgroupOf hJQ).mp hJQ'
   have hQn : CFSG.IsQuasisimple Q :=
     (AssemblyBPredicates.isQuasisimple_iff_native Q).mp hQ
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQn hsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQn hsub with h | h
   · have htop : J.subgroupOf Q = ⊤ := h
     have hQJ : Q ≤ J := Subgroup.subgroupOf_eq_top.mp htop
     exact le_antisymm hJQ hQJ
   · exfalso
-    refine LinSemisimple.false_of_isQuasisimple_of_commute hJ.2.2 ?_
+    refine RootPlaneA.false_of_isQuasisimple_of_comm hJ.2.2 ?_
     intro x hx y hy
     have hxZ : (⟨x, hJQ hx⟩ : Q) ∈ Subgroup.center Q :=
       h (show (⟨x, hJQ hx⟩ : Q) ∈ J.subgroupOf Q from hx)

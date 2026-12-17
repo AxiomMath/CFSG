@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3Lat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3OuterA
 import CFSG.Quasithin.Background.StabSubBasics
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -289,7 +290,7 @@ theorem s16h_e3_l3_rank_outer (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut 
     have heq : I₀ ⊓ φ.ker = Z := eq_of_le_of_rk_le hW hker_leZ hle
     have hlt : Z < Z := lt_of_le_of_lt (heq ▸ hker_le) hker_lt
     exact lt_irrefl Z hlt
-  have hcard := B1More.card_map_mul_card_inf_ker I₀ φ
+  have hcard := S143.card_map_mul_card_inf_ker_of_hom I₀ φ
   have hcard' : Nat.card ↥A * Nat.card ↥(I₀ ⊓ φ.ker) = Nat.card I₀ := hcard
   obtain ⟨D⟩ := BinaryNaturalSL.toL3Coord hI₀nat
   have hI₀card : Nat.card I₀ = 8 * Nat.card Z := D.card_U

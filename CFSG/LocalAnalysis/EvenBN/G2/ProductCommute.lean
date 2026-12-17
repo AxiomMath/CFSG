@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.ProductWeyl
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCommute
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -62,19 +63,15 @@ theorem roots_le_S (d : G2Data L K) :
   · exact (le_sup_left.trans hY.le).trans (hYX.trans (hXF.trans hFS))
   · exact (show d.rootGroup g2c = d.U from rfl) ▸ hUY.trans (hYX.trans (hXF.trans hFS))
 
-omit [Finite G] [Finite K] [CharP K 2] in
-theorem wa_mem_leviA (d : G2Data L K) : d.wa ∈ d.leviA :=
-  d.emb_mem_image (weylElt_mem_g2RankOne g2ir 1)
-
 omit [Finite G] in
 theorem wa_mem_yamadaK₁ (d : G2Data L K) (hK : 4 ≤ Nat.card K) : d.wa ∈ yamadaK₁ d := by
   rw [yamadaK₁_eq d hK]
-  exact mem_sup_right (wa_mem_leviA d)
+  exact Subgroup.mem_sup_right (ProductWeylAux.wa_mem_leviA d)
 
 omit [Finite G] in
 theorem wb_mem_yamadaK₂ (d : G2Data L K) (hK : 4 ≤ Nat.card K) : d.wb ∈ yamadaK₂ d := by
   rw [yamadaK₂_eq d hK]
-  exact mem_sup_right d.wb_mem_leviB
+  exact Subgroup.mem_sup_right d.wb_mem_leviB
 
 variable {d : G2Data L K} (X : DiagonalPair d t)
 
@@ -164,9 +161,8 @@ namespace DiagonalPair
 
 variable {d : G2Data L K} (X : DiagonalPair d t)
 
-open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductCommuteAux
-  (dg dg_sup eq_of_dg_eq transport_all conjSub_conjSub conjSub_mono conjSub_sup
-    commutator_conjSub conjSub_bot comm_eq_bot_of_le comm_sup_sup_eq_bot)
+open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductCommuteAux (dg dg_sup eq_of_dg_eq
+  transport_all conjSub_sup commutator_conjSub conjSub_bot comm_eq_bot_of_le)
 open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase (map_conj_inv_map_conj_inv)
 open ProductCommuteAux
 
@@ -232,12 +228,12 @@ theorem paths (hK : 4 ≤ Nat.card K) (_htt : t * t = 1) (_htL : t ∈ centraliz
         X.hat (d.rootGroup g2r) := by
       have h : (((((X.hat (d.rootGroup g2r))ᵍ[d.wb])ᵍ[d.wa])ᵍ[d.wb])ᵍ[d.wa])ᵍ[d.wb] =
           X.hat (d.rootGroup g2r) := by rw [p1, p2, p3, p4, p5]
-      simpa only [conjSub_conjSub] using h
-    have h6 := conjSub_mono (A := X.hat (d.rootGroup g2r)) (hat_le X _)
+      simpa only [conjg_conjg] using h
+    have h6 := conjg_mono (Q := X.hat (d.rootGroup g2r)) (hat_le X _)
       (d.wb * d.wa * d.wb * d.wa * d.wb)
     rw [h5] at h6
-    have h7 := conjSub_mono h6 d.wa
-    rw [conjSub_conjSub] at h7
+    have h7 := conjg_mono h6 d.wa
+    rw [conjg_conjg] at h7
     have e : d.wb * d.wa * d.wb * d.wa * d.wb * d.wa = (d.wa * d.wb) ^ 3 := by
       rw [hw]
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -247,12 +243,12 @@ theorem paths (hK : 4 ≤ Nat.card K) (_htt : t * t = 1) (_htL : t ∈ centraliz
         X.hat (d.rootGroup g2a) := by
       have h : (((((X.hat (d.rootGroup g2a))ᵍ[d.wa])ᵍ[d.wb])ᵍ[d.wa])ᵍ[d.wb])ᵍ[d.wa] =
           X.hat (d.rootGroup g2a) := by rw [q1, q2, q3, q4, q5]
-      simpa only [conjSub_conjSub] using h
-    have h6 := conjSub_mono (A := X.hat (d.rootGroup g2a)) (hat_le X _)
+      simpa only [conjg_conjg] using h
+    have h6 := conjg_mono (Q := X.hat (d.rootGroup g2a)) (hat_le X _)
       (d.wa * d.wb * d.wa * d.wb * d.wa)
     rw [h5] at h6
-    have h7 := conjSub_mono h6 d.wb
-    rw [conjSub_conjSub] at h7
+    have h7 := conjg_mono h6 d.wb
+    rw [conjg_conjg] at h7
     have e : d.wa * d.wb * d.wa * d.wb * d.wa * d.wb = (d.wa * d.wb) ^ 3 := by
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     rw [e] at h7
@@ -304,11 +300,11 @@ theorem commutator_cross_eq_bot (hK : 4 ≤ Nat.card K) (htt : t * t = 1)
   have T₂ := transport_all X.comm₂ X.injective₂ X.le₂ (dg₂_P₀ X) a₂ ha₂ (T := X.P₀) le_rfl
   have hPu : X.P₀ᵍ[d.wa] ≤ X.A₁ := T₁.1.2.1
   have hPv : X.P₀ᵍ[d.wb] ≤ X.A₂ := T₂.1.2.1
-  have hP₁ : ⁅X.P₀, X.P₀ᵍ[t]⁆ = ⊥ := comm_eq_bot_of_le X.le₁ (conjSub_mono X.le₁ t) X.comm₁
+  have hP₁ : ⁅X.P₀, X.P₀ᵍ[t]⁆ = ⊥ := comm_eq_bot_of_le X.le₁ (conjg_mono X.le₁ t) X.comm₁
   have hP₂ : ⁅X.P₀, (X.P₀ᵍ[d.wb])ᵍ[t]⁆ = ⊥ :=
-    comm_eq_bot_of_le X.le₂ (conjSub_mono hPv t) X.comm₂
+    comm_eq_bot_of_le X.le₂ (conjg_mono hPv t) X.comm₂
   have hP₃ : ⁅X.P₀ᵍ[d.wa], X.P₀ᵍ[t]⁆ = ⊥ :=
-    comm_eq_bot_of_le hPu (conjSub_mono X.le₁ t) X.comm₁
+    comm_eq_bot_of_le hPu (conjg_mono X.le₁ t) X.comm₁
   have hwL : (d.wa * d.wb) ^ 3 ∈ L :=
     Subgroup.pow_mem L (mul_mem (d.emb_mem _) (d.emb_mem _)) 3
   have hwt : (d.wa * d.wb) ^ 3 * t = t * (d.wa * d.wb) ^ 3 := mem_centralizer_iff.1 htL _ hwL
@@ -316,20 +312,20 @@ theorem commutator_cross_eq_bot (hK : 4 ≤ Nat.card K) (htt : t * t = 1)
     rw [hI4a, hI4b, conjSub_sup]
     have hM₀ : X.hat d.M ≤ X.A₁ := (hat_le X _).trans X.le₁
     have hD₀ : X.hat d.D ≤ X.A₁ := (hat_le X _).trans X.le₁
-    refine comm_sup_sup_eq_bot ?_ ?_ ?_ ?_
-    · exact comm_eq_bot_of_le hŜA (conjSub_mono hM₀ t) X.comm₁
+    refine commutator_sup_sup_eq_bot ?_ ?_ ?_ ?_
+    · exact comm_eq_bot_of_le hŜA (conjg_mono hM₀ t) X.comm₁
     · have h1 : ((X.hat (d.rootGroup g2a))ᵍ[d.wb])ᵍ[t] ≤ (X.P₀ᵍ[t])ᵍ[(d.wa * d.wb) ^ 3] := by
         have h2 : (X.P₀ᵍ[(d.wa * d.wb) ^ 3])ᵍ[t] = (X.P₀ᵍ[t])ᵍ[(d.wa * d.wb) ^ 3] := by
-          rw [conjSub_conjSub, conjSub_conjSub, hwt]
-        exact (conjSub_mono hŜ₂ t).trans h2.le
+          rw [conjg_conjg, conjg_conjg, hwt]
+        exact (conjg_mono hŜ₂ t).trans h2.le
       have h4 : ⁅X.P₀ᵍ[(d.wa * d.wb) ^ 3], (X.P₀ᵍ[t])ᵍ[(d.wa * d.wb) ^ 3]⁆ = ⊥ := by
         rw [commutator_conjSub, hP₁, conjSub_bot]
       exact comm_eq_bot_of_le hŜ₁ h1 h4
-    · exact comm_eq_bot_of_le hD₀ (conjSub_mono hM₀ t) X.comm₁
-    · exact comm_eq_bot_of_le ((hat_le X _).trans X.le₂) (conjSub_mono hŜ'A t) X.comm₂
+    · exact comm_eq_bot_of_le hD₀ (conjg_mono hM₀ t) X.comm₁
+    · exact comm_eq_bot_of_le ((hat_le X _).trans X.le₂) (conjg_mono hŜ'A t) X.comm₂
   have h2 : ⁅X.A₁, X.A₂ᵍ[t]⁆ = ⊥ := by
     rw [hA₁, hA₂, conjSub_sup]
-    exact comm_sup_sup_eq_bot hP₁ hP₂ hP₃ hP₄
+    exact commutator_sup_sup_eq_bot hP₁ hP₂ hP₃ hP₄
   refine ⟨h2, ?_⟩
   have h3 : ⁅X.A₁, X.A₂ᵍ[t]⁆ᵍ[t] = (⊥ : Subgroup G)ᵍ[t] := by rw [h2]
   rw [← commutator_conjSub, conjSub_bot, map_conj_inv_map_conj_inv htt] at h3

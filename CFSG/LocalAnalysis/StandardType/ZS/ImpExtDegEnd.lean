@@ -427,7 +427,7 @@ private lemma zs4j_f_inj {F : Subgroup (U ≃ₗ[ZMod p] U)}
     simpa only [Submodule.coe_smul] using hc.symm)
   have hrepr := congrArg (fun w : HardMathSupport.Kantor79.commutatorSpace (basisStab H e i)
     => g.repr w k₂) hc'
-  simp only [map_smul, Finsupp.smul_apply, Module.Basis.repr_self,
+  simp only [map_smul, smul_apply, Module.Basis.repr_self,
     Finsupp.single_eq_same, Finsupp.single_eq_of_ne (Ne.symm hne), smul_zero] at hrepr
   exact one_ne_zero hrepr
 
@@ -945,8 +945,8 @@ private lemma centralizerSpace_basisStab_inf_le (hp : p ≠ 2) (S : ImpExtStd G 
     simpa using hzero
   have ha0 : a = 0 := by
     have h2 := congrArg (fun w : HardMathSupport.Kantor79.commutatorSpace H => e.repr w i₁) hzero'
-    simp only [map_sub, map_smul, Module.Basis.repr_self, Finsupp.sub_apply,
-      Finsupp.smul_apply, Finsupp.single_eq_same] at h2
+    simp only [map_sub, map_smul, Module.Basis.repr_self, sub_apply,
+      smul_apply, Finsupp.single_eq_same] at h2
     simpa [hi] using h2
   have hv' : v = w₁ := by
     rw [← hxw₁]
@@ -1066,7 +1066,7 @@ private lemma zs4j_exists_monomial_action (S : ImpExtStd G H d e j₀ j₁ ζ) {
     refine ⟨σ, d, ?_⟩
     have h1 := congrArg (fun g : HardMathSupport.Kantor79.commutatorSpace H ≃ₗ[ZMod p]
         HardMathSupport.Kantor79.commutatorSpace H => g (e j)) hgeq
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h1
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply] at h1
     have h2 := congrArg (fun v : HardMathSupport.Kantor79.commutatorSpace H => (v : U)) h1
     simpa [φ, restrictHom_apply, map_smul] using h2
   · have hg : φ ⟨h, hh⟩ ∈ g2mmn p e j₀ j₁ ζ := by rwa [← hmono]
@@ -1074,7 +1074,7 @@ private lemma zs4j_exists_monomial_action (S : ImpExtStd G H d e j₀ j₁ ζ) {
     refine ⟨σ, d, ?_⟩
     have h1 := congrArg (fun g : HardMathSupport.Kantor79.commutatorSpace H ≃ₗ[ZMod p]
         HardMathSupport.Kantor79.commutatorSpace H => g (e j)) hgeq
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h1
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply] at h1
     have h2 := congrArg (fun v : HardMathSupport.Kantor79.commutatorSpace H => (v : U)) h1
     simpa [φ, restrictHom_apply, map_smul] using h2
 

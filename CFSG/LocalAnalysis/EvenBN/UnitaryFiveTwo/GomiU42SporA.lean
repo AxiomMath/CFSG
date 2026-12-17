@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Spor
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMathieu
 public import CFSG.Sporadic.J1
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -26,7 +27,7 @@ theorem m23_u42Free :
       compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd m23_centralizerIn_comps e
         t ht) (outer_comps_of_forall_inner (fun β => ?_) _)
   change β ∈ inner NativeSporadic.M23
-  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m23_center_eq_bot'
+  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
     CFSG.Sporadic.Schreier.m23_mulAut_card]
   trivial
 
@@ -37,7 +38,7 @@ theorem m24_u42Free :
       compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd m24_centralizerIn_comps e
         t ht) (outer_comps_of_forall_inner (fun β => ?_) _)
   change β ∈ inner NativeSporadic.M24
-  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m24_center_eq_bot'
+  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
     CFSG.Sporadic.Schreier.m24_mulAut_card]
   trivial
 

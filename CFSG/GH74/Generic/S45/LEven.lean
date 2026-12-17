@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S45.LBridge
 public import CFSG.GH74.Generic.S45.LEvenOrth
 public import CFSG.GH74.Generic.S45.LEvenRee
 public import CFSG.GH74.Generic.S45.LEvenExc
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,7 +37,7 @@ theorem concl_of_outcome {K : Type} [Group K] [Finite K]
           ⟨MulEquiv.refl _⟩
       let e : K ⧸ Subgroup.center K ≃* K :=
         (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-      exact CFSG.GH74.lieModel_of_mulEquiv e hLie
+      exact LieModel.of_mulEquiv e hLie
   · rintro ⟨k, hk⟩
     exact LAlt.not_inner_of_not_inner y yb hyb (fun s h => hout ⟨s, h.symm⟩) k hk.symm
 
@@ -46,7 +47,7 @@ theorem b_1310_even
   obtain ⟨yb, Lb, q, hyb, hQ, hmodelL⟩ := hyp.quot_data
   have hSs : IsSimpleGroup (K ⧸ Subgroup.center K) := hyp.1.1.2.1
   have hSnab : ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a := hyp.1.1.2.2
-  have hZ : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := center_eq_bot_of_simple_nonab hSs hSnab
+  have hZ : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := center_eq_bot_of_simple' hSs hSnab
   rcases hLie with ⟨t, n, f, hmodel⟩ | ⟨t, f, ht, hmodel⟩ | ⟨t, f, ht, hmodel⟩ | ⟨f, hmodel⟩
   · by_cases htc : t = .PSL ∨ t = .PSU ∨ t = .PSp
     · obtain ⟨hq5, hout, hS⟩ := classical_outcome hSs hSnab htc hmodel hQ

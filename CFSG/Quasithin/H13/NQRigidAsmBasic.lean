@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.NQRigidFitting4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,47 +17,17 @@ open Subgroup CFSG.Open
 open CFSG.QuasithinUnique.Setup.Campbell (NoPQuotient)
 open CFSG.ABGLocalTools (IsSylowOf)
 
-theorem characteristic_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    {D : Subgroup A} [hD : D.Characteristic] : (D.map e.toMonoidHom).Characteristic := by
-  rw [characteristic_iff_map_le]
-  intro φ
-  have h1 := (characteristic_iff_map_le.mp hD) ((e.trans φ).trans e.symm)
-  rw [map_map]
-  calc D.map (φ.toMonoidHom.comp e.toMonoidHom) =
-        (D.map ((e.trans φ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [map_map]
-        congr 1
-        ext x
-        simp
-    _ ≤ D.map e.toMonoidHom := map_mono h1
-
 section Simple
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_ne_top_of_simple [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
-    {v : G} (hv : v ≠ 1) : centralizer ({v} : Set G) ≠ ⊤ := by
-  intro htop
-  have hvc : v ∈ center G := by
-    rw [mem_center_iff]
-    intro g
-    have : g ∈ centralizer ({v} : Set G) := htop ▸ mem_top g
-    exact mem_centralizer_singleton_iff.mp this
-  rcases (center G).normal_of_characteristic.eq_bot_or_eq_top with hc | hc
-  · rw [hc, mem_bot] at hvc
-    exact hv hvc
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ center G := hc ▸ mem_top a
-    exact hab (mem_center_iff.mp ha b).symm
 
 variable {T L M : Subgroup G}
 
 theorem isKGroupCat_centralizer (h : QTNQ T L M) {v : G} (hv : v ≠ 1) :
     CFSG.SectionRank.IsKGroupCat (centralizer ({v} : Set G)) := by
   have := h.simple
-  exact QuasithinUnique.isKGroupCat_of_kProper h.qtke.1
-    (centralizer_ne_top_of_simple h.nonabelian hv)
+  exact EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.qtke.1
+    (centralizer_ne_top h.nonabelian hv)
 
 theorem isSQTKCat_centralizer (h : QTNQ T L M) {v : G} (hv : v ∈ qtnqU L M) (hv1 : v ≠ 1) :
     CFSG.SectionRank.IsSQTKCat (centralizer ({v} : Set G)) :=

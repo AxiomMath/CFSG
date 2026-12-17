@@ -1,31 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.ZStabFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 open Subgroup
-
-private theorem zmod2_eq_one_of_ne_zero {c : ZMod 2} (h : c ≠ 0) : c = 1 := by
-  have hval : c.val ≠ 0 := fun hv => h ((ZMod.val_eq_zero c).1 hv)
-  have h1 : c.val = 1 := by have := ZMod.val_lt c; omega
-  exact (ZMod.val_eq_one (by norm_num : 1 < 2) c).1 h1
-
-private theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  by_cases h : c = 0
-  · exact Or.inl h
-  · exact Or.inr (zmod2_eq_one_of_ne_zero h)
-
-private theorem add_self_eq_zero_V6 (x : V6) : x + x = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (x i)
-
-private theorem add_add_self_V6 (x y : V6) : x + (x + y) = y := by
-  rw [← add_assoc, add_self_eq_zero_V6, zero_add]
-
-private theorem qm_zero : qm (0 : V6) = 0 := by decide
 
 private theorem exists_omega_fix_nonsing_bil_one {w a a' : V6} (hw : qm w = 0) (hw0 : w ≠ 0)
     (ha : qm a = 1) (haw : bil a w = 0) (ha' : qm a' = 1) (ha'w : bil a' w = 0)
@@ -53,7 +35,7 @@ theorem exists_omega_fix_nonsing {w a a' : V6} (hw : qm w = 0) (hw0 : w ≠ 0) (
   · by_cases h1 : bil a a' = 1
     · exact exists_omega_fix_nonsing_bil_one hw hw0 ha haw ha' ha'w h1
     · have h0 : bil a a' = 0 := by
-        rcases zmod2_eq_zero_or_one (bil a a') with h | h
+        rcases zmod2_cases (bil a a') with h | h
         · exact h
         · exact absurd h h1
       obtain ⟨x, hxw, hxq, hax, hxa'⟩ := exists_nonsing_nbr hw hw0 haw ha'w ha ha' h0 heq

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKBMPreds
 import CFSG.Fischer.Classification.Recognition.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -68,14 +70,6 @@ private theorem gkC_subgroupOf_map_quotientPPrimeCoreMap {G G' : Type} [Group G]
     (QuotientGroup.mk' (LargeEvenPPrimeCore p ↥(X.map e.toMonoidHom))))
     (gkC_subgroupOf_map_subgroupEquivMap e (J := J) (X := X))
 
-private theorem gkC_map_map_symm_self {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (X : Subgroup G) : (X.map e.toMonoidHom).map e.symm.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have hcomp : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G := by
-    ext g
-    simp
-  rw [hcomp, Subgroup.map_id]
-
 private theorem gkC_nonempty_subgroupCongr_of_map_eq {A B : Type} [Group A] [Group B]
     (ψ : A ≃* B) {S : Subgroup A} {S' : Subgroup B} (h : S.map ψ.toMonoidHom = S') :
     Nonempty (↥S ≃* ↥S') :=
@@ -85,12 +79,6 @@ private noncomputable def gkC_quotientCenterMulEquiv {L L' : Type} [Group L] [Gr
     (e : L ≃* L') :
     L ⧸ Subgroup.center L ≃* L' ⧸ Subgroup.center L' :=
   QuotientGroup.congr (Subgroup.center L) (Subgroup.center L') e (Subgroup.map_center_eq e)
-
-private theorem gkC_commutator_map_top_of_surjective {L L' : Type} [Group L] [Group L']
-    (f : L →* L') (hf : Function.Surjective f) (h : commutator L = ⊤) :
-    commutator L' = ⊤ := by
-  have hperf : Group.IsPerfect L := Group.isPerfect_def.mpr h
-  exact (Group.IsPerfect.ofSurjective (f := f) hf).commutator_eq_top
 
 private theorem gkC_largeEvenPComponent_map_of {G G' : Type} [Group G] [Finite G] [Group G']
     [Finite G'] (p : ℕ) (e : G ≃* G') (X L : Subgroup G)
@@ -102,7 +90,7 @@ private theorem gkC_largeEvenPComponent_map_of {G G' : Type} [Group G] [Finite G
   · have hIC : CFSG.Open.IsComponentOf
         ((L.subgroupOf X).map (QuotientGroup.mk' (LargeEvenPPrimeCore p ↥X))) ⊤ :=
       CFSG.Assembly.isComponentOf_iff_open.mp hcomp
-    have hIC' := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv
+    have hIC' := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map
       (gkC_quotientPPrimeCoreMap p e X) hIC
     have htop : Subgroup.map (gkC_quotientPPrimeCoreMap p e X).toMonoidHom
         (⊤ : Subgroup (↥X ⧸ LargeEvenPPrimeCore p ↥X)) = ⊤ :=
@@ -163,7 +151,7 @@ theorem largeEvenPComponent_map_mulEquiv {G G' : Type} [Group G] [Finite G] [Gro
   constructor
   · intro h
     have h' := gkC_largeEvenPComponent_map_of p e.symm (X.map e.toMonoidHom) (L.map e.toMonoidHom) h
-    rwa [gkC_map_map_symm_self e X, gkC_map_map_symm_self e L] at h'
+    rwa [map_symm_map_equiv e X, map_symm_map_equiv e L] at h'
   · exact gkC_largeEvenPComponent_map_of p e X L
 
 theorem largeEvenMarking_true_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
@@ -194,7 +182,7 @@ theorem bmPSubquot_mulEquiv {K K' : Type} [Group K] [Finite K] [Group K'] [Finit
   let X : Subgroup K := Subgroup.centralizer ({x} : Set K)
   let X' : Subgroup K' := Subgroup.centralizer ({e x} : Set K')
   have hX : X.map e.toMonoidHom = X' :=
-    CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x
+    Walter.map_centralizer_singleton_mulEquiv e x
   let φ0 : ↥X ≃* ↥(X.map e.toMonoidHom) := gkC_subgroupEquivMap e X
   let φ : ↥X ≃* ↥X' := φ0.trans (MulEquiv.subgroupCongr hX)
   let q : ↥X →* ↥X ⧸ LargeEvenPPrimeCore p ↥X :=

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankModules
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankFrattini
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,18 +23,10 @@ theorem natCast_ne_zero_zmod {q n : ℕ} (hq : q.Prime) (hn : n.Prime) (h : q �
   rw [ZMod.natCast_eq_zero_iff] at h0
   exact h ((Nat.prime_dvd_prime_iff_eq hq hn).1 h0)
 
-theorem isPGroup_zpowers_two {M : Type*} [Group M] {x : M} {n : ℕ} (hx : x ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  refine ⟨n, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem isPGroup_zpowers_map {S M : Type*} [Group S] [Group M] (hS : IsPGroup 2 S)
     (f : S →* M) (s : S) : IsPGroup 2 (Subgroup.zpowers (f s)) := by
   obtain ⟨k, hk⟩ := hS s
-  refine isPGroup_zpowers_two (n := k) ?_
+  refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) ?_
   rw [← map_pow, hk, map_one]
 
 end Helpers
@@ -127,14 +121,6 @@ theorem isElementaryAbelian_of_comm (hexp : ∀ x : P, x ^ q = 1) (E : Subgroup 
     exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
       Subtype.ext (by rw [Subgroup.coe_pow, hexp, Subgroup.coe_one]) }
 
-theorem le_pRank_of_elem {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    (hE : IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
 theorem le_pRank_fixedSub [Finite P] (hq : 1 < q) (hexp : ∀ x : P, x ^ q = 1) (σ : MulAut P)
     {E : Subgroup P} (hE : IsMulCommutative E) (hEσ : ∀ x ∈ E, σ x = x) {k : ℕ}
     (hk : Nat.card E = q ^ k) : k ≤ CFSG.pRank q ↥(fixedSub σ) := by
@@ -149,7 +135,7 @@ theorem le_pRank_fixedSub [Finite P] (hq : 1 < q) (hexp : ∀ x : P, x ^ q = 1) 
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
         Subtype.ext (Subtype.ext (by
           rw [Subgroup.coe_pow, Subgroup.coe_pow, hexp, Subgroup.coe_one, Subgroup.coe_one])) }
-  refine le_pRank_of_elem hq hE' ?_
+  refine GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hq hE' ?_
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hk]
 
 end Ranks

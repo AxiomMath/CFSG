@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import all CFSG.Fischer.F4
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CensusInputs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,12 +18,6 @@ abbrev V₀ : Type := Fin 6 → F4
 
 instance : Finite (V₀ ≃ₗ[F4] V₀) :=
   Finite.of_injective (fun e : V₀ ≃ₗ[F4] V₀ => (e : V₀ → V₀)) DFunLike.coe_injective
-
-theorem F4_eq_of_val {x y : F4} (h : x.code.val = y.code.val) : x = y := by
-  cases x
-  cases y
-  simp only [F4.mk.injEq]
-  exact Fin.ext h
 
 theorem encodeV_lt (v : V₀) : encodeV v < 4096 := by
   have h0 := (v 0).code.isLt
@@ -42,7 +37,7 @@ theorem decodeV_encodeV (v : V₀) : decodeV (encodeV v) = v := by
   have h4 := (v 4).code.isLt
   have h5 := (v 5).code.isLt
   funext i
-  apply F4_eq_of_val
+  apply Quasithin.H.L34Z.f4_eq_of_code
   simp only [decodeV]
   fin_cases i <;> simp only [encodeV, Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
     pow_zero, pow_one, Nat.reducePow] <;> omega
@@ -126,7 +121,7 @@ theorem polar_Q₀ (v w : V₀) : polar Q₀ v w = B₀ v w := by
   ring
 
 theorem Q₀_nondegenerate : (polarBilin Q₀).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have h : ∀ j : Fin 6, B₀ v (Pi.single j 1) = 0 := fun j => by
     rw [← polar_Q₀]
     exact hv _
@@ -186,7 +181,7 @@ theorem card_O : Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q₀) = 19740672
   exact_mod_cast h'
 
 theorem toLin_injective {M : Array ℕ} (h : isomOK M = true) : Function.Injective (toLin M) := by
-  simp only [isomOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, decide_eq_true_eq,
+  simp only [isomOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, decide_eq_true_eq,
     Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨-, hM⟩ := h
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -201,7 +196,7 @@ theorem toLin_injective {M : Array ℕ} (h : isomOK M = true) : Function.Injecti
     rfl
 
 theorem toLin_isometry {M : Array ℕ} (h : isomOK M = true) (v : V₀) : Q₀ (toLin M v) = Q₀ v := by
-  simp only [isomOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, decide_eq_true_eq,
+  simp only [isomOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, decide_eq_true_eq,
     Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨-, hM⟩ := h
   have := (hM (encodeV v) (encodeV_lt v)).1
@@ -320,7 +315,7 @@ theorem bitsV_idx {v : V₀} (hv : v ∈ N0) : bitsV (idx v) = v := by
   have h4 := hv 4
   have h5 := hv 5
   funext i
-  apply F4_eq_of_val
+  apply Quasithin.H.L34Z.f4_eq_of_code
   simp only [bitsV]
   fin_cases i <;> simp only [idx, Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
     pow_zero, pow_one, Nat.reducePow, Nat.div_one] <;> omega
@@ -380,7 +375,7 @@ theorem rep_n0 : Rep n0Tab N0 := by
 
 theorem toLin_mem_N0 {M : Array ℕ} (hM : f2Mat M = true) {v : V₀} (hv : v ∈ N0) :
     toLin M v ∈ N0 := by
-  simp only [f2Mat, isF2, allBelow_eq_true, decide_eq_true_eq] at hM
+  simp only [f2Mat, isF2, KS.BfsReplay.allBelow_iff, decide_eq_true_eq] at hM
   have hF : ∀ k : Fin 6, ∀ i : Fin 6, (decodeV M[k.val]! i).code.val < 2 := fun k i =>
     hM k k.isLt i i.isLt
   have hadd : ∀ a b : F4, a.code.val < 2 → b.code.val < 2 → (a + b).code.val < 2 := by decide
@@ -475,12 +470,6 @@ theorem tabRep_f2perm {M : Array ℕ} (h : isomOK M = true) (hM : f2Mat M = true
   rw [f2perm, getElem!_pos _ _ (by simp), Array.getElem_ofFn]
   change f2point (applyC M (f2code b.val)) = idx (toLin M (bitsV b))
   rw [← encodeV_bitsV, applyC_encodeV, f2point_encodeV (toLin_mem_N0 hM (bitsV_mem b))]
-
-theorem foldl_range_sum (f : ℕ → ℕ) (n : ℕ) :
-    (List.range n).foldl (fun s j => s + f j) 0 = ∑ j ∈ Finset.range n, f j := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]; rfl
 
 abbrev Pos : Type := Σ j : Fin 20, Fin (orbits[j.val]!).tabs.size
 

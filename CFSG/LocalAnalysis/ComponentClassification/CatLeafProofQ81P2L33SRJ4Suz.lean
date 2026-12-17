@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRC
 public import CFSG.Sporadic.Co2Schreier.OddCore
 public import CFSG.Sporadic.Schreier.J4SOutOdd
 public import CFSG.Sporadic.SuzOddCore.SmallAut
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.J4Count.HOrder
 
 public section
 
@@ -23,7 +25,7 @@ theorem j4_eta_centralizer_not_isPGroup :
   obtain ⟨-, -, -, h1, h14, -⟩ := QT_unique_J4_local_normal_module_irreducible
   have c1 := card_H_inf_centralizer (η_mem_N 1) h1
   have c14 := card_H_inf_centralizer (η_mem_N 14) h14
-  rw [card_H] at c1 c14
+  rw [CertificateChecks.KernelJ4Count.card_H'] at c1 c14
   exact ⟨not_isPGroup_of_mul_card_eq inf_le_right c1 (by norm_num) (by norm_num),
     not_isPGroup_of_mul_card_eq inf_le_right c14 (by norm_num) (by norm_num)⟩
 
@@ -54,7 +56,7 @@ theorem sporNoTwoFix_J4 :
       (@CFSG.Sporadic.Co2Schreier.centralizerMap Y _ _ (Subgroup.toGroup _) e' t) h1
   intro α hα
   have hα2 : α ^ 2 = 1 := by rw [← hα]; exact pow_orderOf_eq_one α
-  obtain ⟨t, rfl⟩ := mem_inner_of_odd_outer hodd hα2
+  obtain ⟨t, rfl⟩ := UnbalancedCatalog.mem_inner_of_sq_eq_one_of_odd hodd hα2
   exact not_isPGroup_fixedPoints_conj hZ hC hα
 
 theorem sporNoTwoFix_Suz :

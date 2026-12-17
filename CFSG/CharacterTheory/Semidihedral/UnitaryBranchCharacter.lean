@@ -4,30 +4,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Divisibility
 public import CFSG.CharacterTheory.Blocks.Defs
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 open scoped Classical
 
 namespace CFSG.Semidihedral.UnitaryBranch
-
-theorem exists_int_of_isIntegral_rat {z : ℂ} (hz : IsIntegral ℤ z) {r : ℚ} (hr : z = r) :
-    ∃ n : ℤ, z = n := by
-  have hrat : IsIntegral ℤ r := IsIntegral.tower_bot_of_field (B := ℂ) (by
-    simpa only [← hr, eq_ratCast] using hz)
-  obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp hrat
-  refine ⟨n, ?_⟩
-  rw [hr, ← hn]
-  simp
-
-theorem card_conjClass_eq_index {G : Type*} [Group G] [Finite G] (g : G) :
-    Nat.card (ConjClasses.mk g).carrier = (Subgroup.centralizer {g}).index := by
-  have e : (ConjClasses.mk g).carrier ≃ G ⧸ Subgroup.centralizer {g} :=
-    (Set.equivOfEq (ConjAct.orbit_eq_carrier_conjClasses g).symm).trans
-      ((MulAction.orbitEquivQuotientStabilizer (ConjAct G) g).trans
-        (Subgroup.quotientEquivOfEq (ConjAct.stabilizer_eq_centralizer g)))
-  rw [Nat.card_congr e]
-  rfl
 
 theorem card_centralizer_mul_dvd_of_character_eq_one {G : Type} [Group G] [Finite G]
     {ψ : G → ℂ} (hψ : ψ ∈ CFSG.BlocksIrr G) {d : ℕ} (hd : ψ 1 = (d : ℂ)) {g : G}
@@ -46,7 +30,7 @@ theorem card_centralizer_mul_dvd_of_character_eq_one {G : Type} [Group G] [Finit
     have hpos : 0 < Module.finrank ℂ V := Module.finrank_pos
     rw [Representation.char_one] at hd
     exact hpos.ne' (by exact_mod_cast hd)
-  obtain ⟨m, hm⟩ := exists_int_of_isIntegral_rat hint
+  obtain ⟨m, hm⟩ := exists_int_of_isIntegral hint
     (r := ((Subgroup.centralizer {g}).index : ℚ) / d)
     (by rw [Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast])
   have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast hd0

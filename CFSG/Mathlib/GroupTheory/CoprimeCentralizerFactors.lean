@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem le_of_coprime_centralizer_factors {G : Type*} [Group G] [Finite G]
     (hmixed : ⁅⁅Y,E⁆,F⁆ ≤ O)
     (hOF : ⁅O,F⁆ ≤ H) : Y ≤ H := by
   let Z : Subgroup G := ⁅Y,E⁆
-  have hZ_le_Y : Z ≤ Y := commutator_le_of_normalizing Y E hEY
+  have hZ_le_Y : Z ≤ Y := commutator_le_of_normalized Y E hEY
   have hZcard : Nat.card Z ∣ Nat.card Y := Subgroup.card_dvd_of_le hZ_le_Y
   have hqZ : Nat.Coprime q (Nat.card Z) := Nat.Coprime.of_dvd_right hZcard hqY
   have hFcomm' : F ≤ Subgroup.normalizer (Z : Set G) := hFcomm

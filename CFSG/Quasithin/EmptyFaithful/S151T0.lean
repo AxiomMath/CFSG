@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151U3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -86,7 +88,7 @@ theorem s151t_conj_mod_Z {L L' : Subgroup G} {e : ↥L →* SLt 3}
       obtain ⟨l, hl⟩ := hs.surj g
       have hlL : (l : G) ∈ L := l.2
       have hu' : (l : G) * u * (l : G)⁻¹ ∈ blockU L :=
-        (Subgroup.mem_normalizer_iff.mp (s151v_L_le_normalizer_blockU L hlL) u).mp hu
+        (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hlL) u).mp hu
       let uU' : ↥(blockU L) := ⟨(l : G) * u * (l : G)⁻¹, hu'⟩
       have e1 : Multiplicative.toAdd (β uU') = Multiplicative.toAdd (β uU) := by
         rw [hs.equiv l uU uU' rfl, hl]
@@ -156,17 +158,17 @@ theorem s151t_blocks_commute [Finite G] {L L' : Subgroup G} (h3 : IsLnBlock L 3)
   rw [← hXdef] at hc ⊢
   have hX' : ⁅L', L⁆ = X := by rw [hXdef]; exact Subgroup.commutator_comm L' L
   have hXL : L ≤ Subgroup.normalizer (X : Set G) := fun x hx => by
-    rw [hXdef]; exact normalizer_commutator (Subgroup.le_normalizer hx) (hLN hx)
+    rw [hXdef]; exact mem_normalizer_commutator' (Subgroup.le_normalizer hx) (hLN hx)
   have hXL' : L' ≤ Subgroup.normalizer (X : Set G) := fun x hx => by
-    rw [hXdef]; exact normalizer_commutator (hL'N hx) (Subgroup.le_normalizer hx)
+    rw [hXdef]; exact mem_normalizer_commutator' (hL'N hx) (Subgroup.le_normalizer hx)
   have hN₁L : L ≤ Subgroup.normalizer ((⁅X, L⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hXL hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator' (hXL hx) (Subgroup.le_normalizer hx)
   have hN₁L' : L' ≤ Subgroup.normalizer ((⁅X, L⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hXL' hx) (hL'N hx)
+    mem_normalizer_commutator' (hXL' hx) (hL'N hx)
   have hN₂L : L ≤ Subgroup.normalizer ((⁅X, L'⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hXL hx) (hLN hx)
+    mem_normalizer_commutator' (hXL hx) (hLN hx)
   have hN₂L' : L' ≤ Subgroup.normalizer ((⁅X, L'⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hXL' hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator' (hXL' hx) (Subgroup.le_normalizer hx)
   have hX1 : X ≤ ⁅X, L⁆ := by
     have h := s151v_three_subgroups_le (H₁ := L) (H₂ := L) (H₃ := L') (N := ⁅X, L⁆)
       hN₁L hN₁L hN₁L' (by rw [← hXdef]) (by rw [hX'])

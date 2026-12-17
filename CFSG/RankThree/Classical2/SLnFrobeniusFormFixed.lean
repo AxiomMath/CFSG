@@ -169,7 +169,7 @@ theorem isQuasisimple_eqLocus_conjSLn_frobenius_split {k' : Type} [Field k'] [Fi
   have hQ : CFSG.IsQuasisimple SL(n, K) :=
     CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple n K hn
       (hq.imp_right fun h => by omega) (hq.imp_right fun h => by omega)
-  exact ⟨Finite.of_equiv _ e.toEquiv, CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e hQ⟩
+  exact ⟨Finite.of_equiv _ e.toEquiv, LocalCores.isQuasisimple_of_mulEquiv e hQ⟩
 
 end Split
 
@@ -295,7 +295,7 @@ theorem isQuasisimple_eqLocus_conjSLn_frobenius_unitary {k' : Type} [Field k'] [
   obtain ⟨hQ, -⟩ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU
     (CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hFcard hn hnq)
     (CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F ℓ f hFcard n hn hnq)
-  exact ⟨Finite.of_equiv _ e.toEquiv, CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e hQ⟩
+  exact ⟨Finite.of_equiv _ e.toEquiv, LocalCores.isQuasisimple_of_mulEquiv e hQ⟩
 
 end Unitary
 
@@ -304,11 +304,6 @@ section RankOne
 open CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K]
-
-private theorem sl2Diag_inv_eq (s : Kˣ) : (sl2Diag K s)⁻¹ = sl2Diag K s⁻¹ := by
-  refine (eq_inv_of_mul_eq_one_left ?_).symm
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 private theorem sl2Diag_mul_apply_zero_zero (s : Kˣ) (N : SL(2, K)) :
     ((sl2Diag K s * N : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) 0 0 =

@@ -136,14 +136,6 @@ theorem center_eq_bot_of_natural_sl_two {L : Subgroup (MulAut W)} {U Z : Subgrou
   rw [this, map_one]
   exact Subgroup.one_mem _
 
-theorem card_statedSL_four_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 4 K) = 20160 :=
-  CFSG.Open.StatedAPI.card_statedSL_four_of_card_eq_two hK
-
-theorem card_statedSL_five_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 5 K) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_of_card_eq_two hK
-
 end Exceptional
 
 section KsNe
@@ -327,7 +319,7 @@ theorem not_d310_exceptional {L : Subgroup (MulAut W)} [Finite ↥L]
     have hπb : Function.Bijective π := ⟨natural_realizes_injective _ hπ, hπ.1⟩
     have h1 : Nat.card ↥Ks = Nat.card ↥L := Nat.card_congr (Equiv.ofBijective σ ⟨hσinj, hσ⟩).symm
     have h2 : Nat.card ↥L = Nat.card ↥(StatedSL 4 K) := (Nat.card_congr (Equiv.ofBijective π hπb)).symm
-    have h3 := card_statedSL_four_two (K := K) (by simpa using hK)
+    have h3 := C124.card_statedSL_four_two (K := K) (by simpa using hK)
     exact hne4 (by omega)
   ·
     have hbot := center_eq_bot_of_natural_sl_two hL5
@@ -338,7 +330,7 @@ theorem not_d310_exceptional {L : Subgroup (MulAut W)} [Finite ↥L]
     have hπb : Function.Bijective π := ⟨natural_realizes_injective _ hπ, hπ.1⟩
     have h1 : Nat.card ↥Ks = Nat.card ↥L := Nat.card_congr (Equiv.ofBijective σ ⟨hσinj, hσ⟩).symm
     have h2 : Nat.card ↥L = Nat.card ↥(StatedSL 5 K) := (Nat.card_congr (Equiv.ofBijective π hπb)).symm
-    have h3 := card_statedSL_five_two (K := K) (by simpa using hK)
+    have h3 := C124.card_statedSL_five_two (K := K) (by simpa using hK)
     exact hne5 (by omega)
   ·
     obtain ⟨α, π, hπ⟩ := hA7

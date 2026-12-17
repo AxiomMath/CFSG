@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop115
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
 
 public section
 
@@ -75,9 +76,9 @@ theorem Prop115b.ident_holds : Prop115.Ident := by
   have heA : e ∈ A := (Subgroup.mem_inf.1 he).2
   have hAC : A ≤ Cg e := fun x hx => Subgroup.mem_centralizer_iff.2 fun g hg => by
     rw [Set.mem_singleton_iff.1 hg]
-    exact elemAbelian_comm hAel heA hx
+    exact StandardType.a8nr_comm_of_mem hAel heA hx
   have hapg : IsPGroup p (Subgroup.zpowers a) :=
-    isPGroup_of_isElemAbelian' (isElemAbelian_zpowers_of_mem hAel ha)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (isElemAbelian_zpowers_of_mem hAel ha)
   have hDeq : Cg2 e a = Cg e ⊓ Subgroup.centralizer ({a} : Set G) := by
     ext x
     simp [Cg2, Cg, Subgroup.mem_centralizer_iff]
@@ -93,9 +94,9 @@ theorem Prop115b.ident_holds : Prop115.Ident := by
   have hJK' : barX p (Cg e) J ≤ ⨆ y ∈ barX p (Cg e) A, GLBConj y (barX p (Cg e) K) := by
     have hJle : J ≤ ⨆ g ∈ GLAPLayer p (Cg e), GLBConj g J :=
       le_iSup₂_of_le (1 : G) (GLAPLayer p (Cg e)).one_mem (le_of_eq (gLBConj_one J).symm)
-    exact (barX_mono (p := p) (hJle.trans hJK)).trans (barX_iSup_conj_le p hAC hK.1)
+    exact (Lemma129.barX_mono129 (p := p) (hJle.trans hJK)).trans (barX_iSup_conj_le p hAC hK.1)
   refine glaPComponent_layer_of_le hp hPD ?_ ?_
-  · exact le_inf hJK' ((barX_mono (p := p) hJ.1).trans hcent.le)
+  · exact le_inf hJK' ((Lemma129.barX_mono129 (p := p) hJ.1).trans hcent.le)
   · rw [hcent]
     exact inf_le_right
 

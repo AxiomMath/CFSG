@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res4ProofSp62
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62Check
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLSp6Facts
 public import CFSG.RankThree.PartTwo.Sec8.Hering611RSp62Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -107,7 +108,7 @@ theorem five_dvd_card_sp6 {Y : Type} [Group Y] (hY : StatedClassicalModel Y .PSp
     5 ∣ Nat.card J := by
   obtain ⟨e⟩ := CFSG.RankThree.PartTwo.Sec21.nonempty_mulEquiv_H6_of_stated hY
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    Item434Kit.conj_injective_of_center_eq_bot
+    conj_injective_of_center_bot
       (CFSG.RankThree.PartTwo.Sec8.Hering611.center_eq_bot_of_sp62 hY)
   have hsurj : Function.Surjective (MulAut.conj : Y →* MulAut Y) := fun α => by
     obtain ⟨y, hy⟩ := CFSG.RankThree.PartTwo.Sec21.exists_eq_conj_of_sp6Model hY α

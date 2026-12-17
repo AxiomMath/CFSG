@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Burnside
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -100,14 +101,9 @@ section Commutator
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem map_commutator_mulEquiv (e : A ≃* B) :
-    (commutator A).map e.toMonoidHom = commutator B := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
-
 @[expose] noncomputable def commutatorEquiv (e : A ≃* B) : commutator A ≃* commutator B :=
   ((commutator A).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_commutator_mulEquiv e))
+    (MulEquiv.subgroupCongr (sk_map_commutator e))
 
 end Commutator
 

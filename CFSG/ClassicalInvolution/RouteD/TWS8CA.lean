@@ -51,6 +51,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -155,7 +156,7 @@ theorem twinYNoCentralOn_of_twinPairMax
     intro N hN
     by_contra hnc
     exact hcon ⟨N, hN.1, hN.2.1, hN.2.2, hnc⟩
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField S.odd S.five
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField S.odd S.five
   have hKT : Commutes K T := hT.comm_K T hT.mem hT.ne
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   rcases ca_of_twinPairMax hnab S hrow hshape hT clsT (hMax tY nY hP) hM.1 hcomm with h | h

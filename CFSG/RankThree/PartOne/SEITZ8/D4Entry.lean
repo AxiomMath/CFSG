@@ -70,10 +70,10 @@ theorem ratMod_of_pairing (h : SpanHyp σ k R) {y : RootModule d4 K}
   carrier := {y | RatMod k y}
   add_mem' := fun {x y} hx hy =>
     ⟨fun γ => by rw [coordAt_add]; exact k.add_mem (hx.1 γ) (hy.1 γ),
-      by rw [Finsupp.add_apply]; exact k.add_mem hx.2.1 hy.2.1,
+      by rw [add_apply]; exact k.add_mem hx.2.1 hy.2.1,
       by
         have h1 := k.add_mem hx.2.2 hy.2.2
-        simp only [Finsupp.add_apply]
+        simp only [add_apply]
         convert h1 using 1
         ring⟩
   zero_mem' := ⟨fun γ => by simp [coordAt, k.zero_mem], by simp [k.zero_mem], by simp [k.zero_mem]⟩
@@ -84,11 +84,11 @@ theorem ratMod_of_pairing (h : SpanHyp σ k R) {y : RootModule d4 K}
         exact k.mul_mem a.2 (hx.1 γ),
       by
         have : a • x = (a : K) • x := rfl
-        rw [this, Finsupp.smul_apply, smul_eq_mul]
+        rw [this, smul_apply, smul_eq_mul]
         exact k.mul_mem a.2 hx.2.1,
       by
         have : a • x = (a : K) • x := rfl
-        simp only [this, Finsupp.smul_apply, smul_eq_mul]
+        simp only [this, smul_apply, smul_eq_mul]
         have h1 := k.mul_mem a.2 hx.2.2
         convert h1 using 1
         ring⟩

@@ -38,43 +38,6 @@ theorem isKGroupNative_barQ_centralizer (hG : IsKProperSimple G) {y : G} (hy : y
   have h1 := hG.isKGroupNative_of_ne_top hne
   exact SectionRank.IsKGroupCat.quotient h1 _
 
-theorem eq_one_of_two_pow_of_mem_pPrimeCore {X : Type*} [Group X] [Finite X] {z : X}
-    (hz : z ∈ pPrimeCore 2 X) {n : ℕ} (hzn : z ^ (2 ^ n) = 1) : z = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf z ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hzn
-  have h2 : orderOf z ∣ Nat.card (pPrimeCore 2 X) := Subgroup.orderOf_dvd_natCard _ hz
-  have h3 : orderOf z = 1 :=
-    Nat.eq_one_of_dvd_coprimes ((pPrimeCore_coprime_card (p := 2) (G := X)).pow_left n) h1 h2
-  exact orderOf_eq_one_iff.mp h3
-
-omit [Finite G] in
-theorem mem_of_isSylowOf_of_central {C Q : Subgroup G} (hQ : IsSylowOf 2 Q C) {z : G}
-    (hzC : z ∈ C) (hz2 : orderOf z = 2) (hcen : ∀ c ∈ C, c * z = z * c) : z ∈ Q := by
-  obtain ⟨S, hS⟩ := hQ
-  have hzc : (⟨z, hzC⟩ : ↥C) ∈ Subgroup.center ↥C := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hcen g g.2)
-  have hN : (zpowers (⟨z, hzC⟩ : ↥C)).Normal := normal_of_le_center (zpowers_le.2 hzc)
-  have hz2' : orderOf (⟨z, hzC⟩ : ↥C) = 2 := by
-    rw [Subgroup.orderOf_mk]
-    exact hz2
-  have hp : IsPGroup 2 (zpowers (⟨z, hzC⟩ : ↥C)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2', pow_one])
-  have hle := IsPGroup.le_sylow_of_normal hp S
-  rw [← hS]
-  exact ⟨⟨z, hzC⟩, hle (mem_zpowers _), rfl⟩
-
-theorem barMk_eq_one_of_mem_pPrimeCoreOf {Y' K' : Subgroup G}
-    (hK'Y : K' ≤ Y') (hsub : (K'.subgroupOf Y').IsSubnormal) {o : G}
-    (ho : o ∈ pPrimeCoreOf 2 K') (hoY : o ∈ Y') : barMk ↥Y' ⟨o, hoY⟩ = 1 := by
-  have h1 : o ∈ (pPrimeCoreOf 2 (K'.subgroupOf Y')).map Y'.subtype := by
-    rw [← pPrimeCoreOf_eq_map_subgroupOf hK'Y]
-    exact ho
-  obtain ⟨o', ho', rfl⟩ := h1
-  have h2 : o' ∈ pPrimeCore 2 ↥Y' := pPrimeCoreOf_le_of_subnormal 2 hsub ho'
-  exact (QuotientGroup.eq_one_iff _).mpr h2
-
 theorem barMk_restrict_eq_one {W Y' : Subgroup G} (hWY : W ≤ Y') {z : G} (hz : z ∈ W)
     (h : barMk ↥Y' ⟨z, hWY hz⟩ = 1) : barMk ↥W ⟨z, hz⟩ = 1 := by
   have hmem : (⟨z, hWY hz⟩ : ↥Y') ∈ pPrimeCore 2 ↥Y' := (QuotientGroup.eq_one_iff _).mp h
@@ -114,7 +77,7 @@ theorem conj_barMk_eq_of_mem_CxK {y : G} {K' : Subgroup G} (hK'Y : K' ≤ centra
     simpa [commutatorElement_def, mul_assoc] using this
   have hY : q * (m : G) * q⁻¹ * (m : G)⁻¹ ∈ centralizer ({y} : Set G) :=
     mul_mem (mul_mem (mul_mem hq.1 m.2) (inv_mem hq.1)) (inv_mem m.2)
-  have h1 := barMk_eq_one_of_mem_pPrimeCoreOf hK'Y hsub hqm hY
+  have h1 := C3.Layer1.PumpCalc.barMk_eq_one_of_mem_pPrimeCoreOf hK'Y hsub hqm hY
   have h2 : (⟨q * (m : G) * q⁻¹ * (m : G)⁻¹, hY⟩ : ↥(centralizer ({y} : Set G))) =
       (⟨q, hq.1⟩ * m * ⟨q, hq.1⟩⁻¹) * m⁻¹ := rfl
   rw [h2, map_mul, map_inv, mul_inv_eq_one] at h1
@@ -132,7 +95,7 @@ theorem sylow_clause {u y : G} {I K' : Subgroup G} (hu2 : orderOf u = 2)
   have hΛW1 := hΛW.1
   have hΛY : Λ ≤ Y' := hΛW1.trans inf_le_right
   have hK'sub : (K'.subgroupOf Y').IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hK'2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hK'2.1 Subgroup.IsSubnormal.top
   have hIu : I ≤ centralizer ({u} : Set G) := hIc.1
   have hIc2 := (isPCompIn_two_iff.mp hIc).2
   have hIsub : (I.subgroupOf (centralizer ({u} : Set G))).IsSubnormal :=
@@ -186,7 +149,7 @@ theorem sylow_clause {u y : G} {I K' : Subgroup G} (hu2 : orderOf u = 2)
         mul_mem (mul_mem (mul_mem hq huQs) (inv_mem hq)) (inv_mem huQs)
       obtain ⟨n, hn⟩ := hQsS.isPGroup ⟨q * u * q⁻¹ * u⁻¹, hcQs⟩
       have hn' : (q * u * q⁻¹ * u⁻¹) ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
-      have h1 := eq_one_of_two_pow_of_mem_pPrimeCore hmem (n := n) (Subtype.ext (by simpa using hn'))
+      have h1 := GrSLit.L34HeldCenter.eq_one_of_mem_pPrimeCore hmem (k := n) (Subtype.ext (by simpa using hn'))
       have h1' : q * u * q⁻¹ * u⁻¹ = 1 := congrArg Subtype.val h1
       have hqu : q * u = u * q := by
         calc q * u = (q * u * q⁻¹ * u⁻¹) * (u * q) := by group
@@ -236,14 +199,14 @@ theorem sylow_clause {u y : G} {I K' : Subgroup G} (hu2 : orderOf u = 2)
       have hmI : (m : G) ∈ I := Subgroup.mem_subgroupOf.mp hm
       obtain ⟨l, hl, o, ho, hmlo⟩ := hcovΛ m hmI
       have hlU : l ∈ centralizer ({u} : Set G) := hIu (hΛI hl)
-      have hoU : o ∈ centralizer ({u} : Set G) := hIu (pPrimeCoreOf_le I ho)
+      have hoU : o ∈ centralizer ({u} : Set G) := hIu (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le I ho)
       have hπo : barMk ↥(centralizer ({u} : Set G)) ⟨o, hoU⟩ = 1 :=
-        barMk_eq_one_of_mem_pPrimeCoreOf hIu hIsub ho hoU
+        C3.Layer1.PumpCalc.barMk_eq_one_of_mem_pPrimeCoreOf hIu hIsub ho hoU
       have hcl : q * l * q⁻¹ * l⁻¹ ∈ pPrimeCoreOf 2 I := hlq l hl
       have hclU : q * l * q⁻¹ * l⁻¹ ∈ centralizer ({u} : Set G) :=
         mul_mem (mul_mem (mul_mem hqU hlU) (inv_mem hqU)) (inv_mem hlU)
       have hπc : barMk ↥(centralizer ({u} : Set G)) ⟨q * l * q⁻¹ * l⁻¹, hclU⟩ = 1 :=
-        barMk_eq_one_of_mem_pPrimeCoreOf hIu hIsub hcl hclU
+        C3.Layer1.PumpCalc.barMk_eq_one_of_mem_pPrimeCoreOf hIu hIsub hcl hclU
       have hm' : m = ⟨l, hlU⟩ * ⟨o, hoU⟩ := Subtype.ext hmlo
       have h3 : (⟨q * l * q⁻¹ * l⁻¹, hclU⟩ : ↥(centralizer ({u} : Set G))) =
           (⟨q, hqU⟩ * ⟨l, hlU⟩ * ⟨q, hqU⟩⁻¹) * ⟨l, hlU⟩⁻¹ := rfl

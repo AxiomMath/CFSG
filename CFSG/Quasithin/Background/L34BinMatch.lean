@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.L34BinPair
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aTwist
 public import CFSG.Quasithin.Background.HMathieuBits
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -137,7 +138,7 @@ theorem exists_zmod_intertwiner_of_quot (ρ₁ : SL(3, F4) →* Matrix (Fin n) (
   classical
   have hirrT := ((tensorRep_absolutely_irreducible_and_distinct F4 card_F4 (by norm_num)).1 a b).1
   have hnt : Nontrivial (TIdx 2 a b → F4) :=
-    ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hirrT).1
+    ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hirrT).1
   let T : (Fin n → F4) →ₗ[F4] (Fin m → F4) :=
     Z.toSubmodule.subtype ∘ₗ eZ.symm.toLinearEquiv.toLinearMap ∘ₗ π.toLinearMap
   have hT0 : T ≠ 0 := by

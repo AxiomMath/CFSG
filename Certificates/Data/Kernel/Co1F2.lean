@@ -140,3 +140,34 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2
 end CFSG.KC.Co1F2
 
 end
+
+namespace CFSG.KC.Co1Cl
+open CFSG.KC.Co1F2
+
+public theorem _root_.CFSG.Sporadic.Co1.Module.Odd.getL73 (x : Nat) (L : List Nat) (i : Nat) : getL x L i = L.getD i x := by
+  induction L generalizing i with
+  | nil => rfl
+  | cons a L ih => cases i with
+    | zero => rfl
+    | succ i => exact ih i
+
+end CFSG.KC.Co1Cl
+
+namespace CFSG.KC.Co1Sub
+open CFSG.KC.Co1F2
+
+public theorem lenL_eq_length (L : List Nat) : lenL L = L.length := by
+  induction L with
+  | nil => rfl
+  | cons a L ih => exact congrArg Nat.succ ih
+
+end CFSG.KC.Co1Sub
+
+namespace CFSG.KC.Co1F2
+open CFSG.KC.M1F2
+
+public theorem _root_.CFSG.KC.VecK.powK_succ (d M e : Nat) : powK d M (e + 1) = mulF d (powK d M e) M := by
+  change CFSG.KC.Loop.strictN (powK d M e) (fun a => mulF d a M) = _
+  exact KS.Ord.strictN_eqO _ _
+
+end CFSG.KC.Co1F2

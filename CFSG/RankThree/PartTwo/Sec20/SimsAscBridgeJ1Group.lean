@@ -4,6 +4,10 @@ import CFSG.LargeExtraspecial.S12TriG2
 import CFSG.Sporadic.Schreier.J1Centralizer
 public import CFSG.Sporadic.Schreier.J1Faithful
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -11,37 +15,13 @@ namespace CFSG.RankThree.PartTwo.Sec20
 
 open CFSG.Blueprint CFSG.Sporadic.Schreier
 
-private theorem alt5_pow_six :
-    ∀ g : alternatingGroup (Fin 5), g ^ 6 = 1 → g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
-
 private theorem pow_two_or_pow_three_of_card_sixty {S : Type} [Group S] [Finite S]
     [IsSimpleGroup S] (hS : Nat.card S = 60) {y : S} (hy : y ^ 6 = 1) :
     y ^ 2 = 1 ∨ y ^ 3 = 1 := by
   obtain ⟨f⟩ :=
-    CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hS
-  refine (alt5_pow_six (f y) (by rw [← map_pow, hy, map_one])).imp (fun h => ?_) (fun h => ?_) <;>
+    QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hS
+  refine (alternatingGroup_five_pow_six (f y) (by rw [← map_pow, hy, map_one])).imp (fun h => ?_) (fun h => ?_) <;>
     exact f.injective (by rw [map_pow, h, map_one])
-
-private theorem commute_of_sq_eq_one {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ^ 2 = 1) (hab : (a * b) ^ 2 = 1) : Commute a b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by rw [← sq, ha])
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← sq, hb])
-  have h : a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← sq, hab])
-  rw [mul_inv_rev, ha', hb'] at h
-  exact h
-
-private theorem sq_eq_one_of_pow_two_pow {G : Type*} [Group G]
-    (h4 : ∀ w : G, w ^ 4 = 1 → w ^ 2 = 1) : ∀ (k : ℕ) (g : G), g ^ 2 ^ k = 1 → g ^ 2 = 1
-  | 0, g, hg => by rw [pow_zero, pow_one] at hg; rw [hg, one_pow]
-  | 1, g, hg => by rwa [pow_one] at hg
-  | k + 2, g, hg => by
-    have e4 : (g ^ 2 ^ k) ^ 4 = g ^ 2 ^ (k + 2) := by
-      rw [← pow_mul]
-      congr 1
-      ring
-    have e2 : (g ^ 2 ^ k) ^ 2 = g ^ 2 ^ (k + 1) := by rw [← pow_mul, ← pow_succ]
-    exact sq_eq_one_of_pow_two_pow h4 (k + 1) g (by rw [← e2]; exact h4 _ (by rw [e4]; exact hg))
 
 private theorem exists_simple_index_two
     {u : Equiv.Perm (Fin 3080)} (hu : u ∈ j1P)
@@ -152,6 +132,6 @@ theorem card_le_two_of_commute_J1
     (orderOf_eq_prime (by rw [← map_pow, hsq, map_one]) (hne (Ne.symm hab)))
     (by rw [← map_pow, hsq, map_one]) (hne (Ne.symm hac))
     (fun h => hbc (mul_left_cancel (hψi h)))
-    ((commute_of_sq_eq_one (hsq _) (hsq _) (hsq _)).map ψ) (hxψ _) (hxψ _)
+    ((commute_of_sq_mul_eq_one (hsq _) (hsq _) (hsq _)).map ψ) (hxψ _) (hxψ _)
 
 end CFSG.RankThree.PartTwo.Sec20

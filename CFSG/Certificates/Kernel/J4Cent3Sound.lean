@@ -9,24 +9,21 @@ namespace CFSG.KC.J4Cent3
 
 open CFSG.KC.J4Count CFSG.KC.J4Q CFSG.KC.Loop CFSG.KC.J4Five Equiv
 
-theorem allN_spec' {f : Nat → Bool} {n : Nat} (h : allN n f = true) : ∀ i < n, f i = true :=
-  CFSG.KC.J4Five.allN_spec h
-
 variable {B P : List Nat}
 
 theorem oct6OK_spec {z Fl Tl : List Nat} (h : oct6OK B P z Fl Tl = true) {k : Nat} (hk : k < 6) :
     pcN (octM z Fl Tl k) 24 = 8 ∧ inC B P (octM z Fl Tl k) = true ∧
       ∀ s < 4096, pcN (combo B s) 24 = 8 →
         combo B s &&& maskL (Fl.eraseIdx k) = maskL (Fl.eraseIdx k) → combo B s = octM z Fl Tl k := by
-  have e := allN_spec' h k hk
+  have e := J4Five.allN_spec h k hk
   beta_reduce at e
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at e
+  rw [J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at e
   obtain ⟨⟨h8, hC⟩, hall⟩ := e
   refine ⟨Nat.eq_of_beq_eq_true h8, hC, fun s hs h8' hF => ?_⟩
   have k' := all64_spec hall s (by omega)
   beta_reduce at k'
-  rw [strictB_eq] at k'
-  rw [orB_eq_or, Bool.or_eq_true, notB_eq, andB_eq, h8', Nat.beq_refl] at k'
+  rw [J4NPV.vj_strictB_eq] at k'
+  rw [CertificateChecks.KernelJ4Q.orB_eq'', Bool.or_eq_true, notB_eq, andB_eq, h8', Nat.beq_refl] at k'
   have hF' : Nat.beq (Nat.land (combo B s) (maskL (Fl.eraseIdx k))) (maskL (Fl.eraseIdx k)) =
       true := by
     change Nat.beq (combo B s &&& maskL (Fl.eraseIdx k)) _ = true
@@ -46,7 +43,7 @@ theorem crd16OK_spec {z crd L : List Nat} (h : crd16OK z crd L = true) :
     ∀ x < 24, getN 0 crd x % 16 < 12 ∧
       zPow z (getN 0 crd x / 16) (getN 0 L (getN 0 crd x % 16)) = x := by
   intro x hx
-  have k := allN_spec' h x hx
+  have k := J4Five.allN_spec h x hx
   change andB (Nat.blt (getN 0 crd x % 16) 12)
     (Nat.beq (zPow z (getN 0 crd x / 16) (getN 0 L (getN 0 crd x % 16))) x) = true at k
   rw [andB_eq, Bool.and_eq_true] at k

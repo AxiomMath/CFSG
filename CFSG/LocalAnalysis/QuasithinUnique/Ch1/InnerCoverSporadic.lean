@@ -33,7 +33,7 @@ theorem invCaseF_of_sporadic
 
 theorem InvDatum.invCases_of_quotient_caseF {L : Type} [Group L] [Finite L] {α : L ≃* L}
     (h : InvDatum L α) (hKF : InvCaseF (L ⧸ Subgroup.center L) (quotAut α)) : InvCases L α := by
-  have hKc : Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := center_quotient_eq_bot h.quasisimple
+  have hKc : Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := EvenSporadicStandard.Induction.fi24out_center_bot h.quasisimple
   obtain ⟨⟨s, hs, ⟨e'⟩⟩, hβ⟩ := hKF
   have hi : IsInnerAut α := h.isInnerAut_of_quotAut_inner (by
     obtain ⟨l, hl, -⟩ := hβ
@@ -70,7 +70,7 @@ theorem invCases_of_inspections_nonSporadic (hS : SimpleInspection NonSporadicLi
   · exact invCases_of_inspections hS hI hA h (Or.inr (Or.inl hP))
   · exact invCases_of_inspections hS hI hA h (Or.inr (Or.inr hP))
   · exact h.invCases_of_quotient_caseF
-      (hF _ (quotAut α) h.quotient (center_quotient_eq_bot h.quasisimple) hP)
+      (hF _ (quotAut α) h.quotient (EvenSporadicStandard.Induction.fi24out_center_bot h.quasisimple) hP)
 
 end CFSG.QuasithinUnique.Ch1
 

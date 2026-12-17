@@ -14,6 +14,8 @@ import CFSG.ClassicalInvolution.Asc77.AscT8S26UTopEng
 import CFSG.ClassicalInvolution.Asc77.AscT8S26UActEng
 import CFSG.ClassicalInvolution.Asc77.AscT8S2SecEng
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -33,7 +35,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
 
 theorem muTabCtx (hP : PartIHyp Ω) (hW : W ∈ WSet Ω) : Q3CL.Thompson.Ctx Ω W :=
-  ⟨hP.hyp, hW, Q3CL.thompsonKey hP W hW, hP.aEmpty⟩
+  ⟨hP.hyp, hW, Q3CL.Sec7.l7_1Key hP W hW, hP.aEmpty⟩
 
 noncomputable def mkRep (hP : PartIHyp Ω) (hW : W ∈ WSet Ω) {K R : Subgroup G} (hK : K ∈ Ω)
     (hR : R ∈ DSet Ω W) (hRK : IsSylow2In R K) : Rep Ω W :=
@@ -166,7 +168,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 theorem exists_rep (hP : PartIHyp Ω) (hW : W ∈ WSet Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     ∃ g : G, ∃ ρ : Rep Ω W, ρ.K = conjSub g K := by
-  obtain ⟨R, hR⟩ := exists_sylow2In K
+  obtain ⟨R, hR⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In K
   obtain ⟨g, hg⟩ := exists_rep_of_member_sylow (ι := Unit) hP hW (fun _ => K) (fun _ => R)
     (fun _ => hK) (fun _ => hR) R hR.2.1 (fun _ => le_rfl)
   obtain ⟨ρ, hρ⟩ := hg ()
@@ -202,7 +204,7 @@ theorem s26_exists_third {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G}
   have hK : K ∈ Ω := hs.stand.mem
   have hP : PartIHyp Ω := ⟨hΩ, hs.stand.cls, hs.stand.aEmpty⟩
   have hW : W ∈ WSet Ω := hs.hW.1
-  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.thompsonKey hP W hW, hs.stand.aEmpty⟩
+  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.Sec7.l7_1Key hP W hW, hs.stand.aEmpty⟩
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
@@ -275,7 +277,7 @@ theorem c26_2_of_u (h : C26_2_u) : C26_2 := by
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hP : PartIHyp Ω := ⟨hΩ, hs.stand.cls, hs.stand.aEmpty⟩
   have hW : W ∈ WSet Ω := hs.hW.1
-  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.thompsonKey hP W hW, hs.stand.aEmpty⟩
+  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.Sec7.l7_1Key hP W hW, hs.stand.aEmpty⟩
   obtain ⟨P, hPD, M, hMΩ, hPM, hMK, hMJ, hnot⟩ := s26_exists_third hs φ
   obtain ⟨u, hu⟩ := hΩ.exists_uniqueInvolution hMΩ
   have hcent := h G Ω K J S R T W z t hs hdisc ⟨φ⟩ P hPD M hMΩ hPM.1 hMK hMJ u hu
@@ -381,7 +383,7 @@ theorem eq_image_of_mem_USet_le_sylow {Λ : Set (Subgroup H)}
     rwa [conjSub_inv_conjSub] at this
   have hcard : 2 < Nat.card ↥(conjSub n⁻¹ J ⊓ (S : Subgroup H)) := by
     have h1 := Subgroup.card_le_of_le hle
-    rw [natCard_conjSub_eq] at h1
+    rw [NDB.NDBG.card_conjSub] at h1
     omega
   have hJeq : conjSub n⁻¹ J = J₀ := hK1 _ hJ' hcard
   have hJn : J = conjSub n J₀ := by
@@ -660,7 +662,7 @@ theorem s26_dEdgeless_of_muIsoZ2 (h752 : L7_5_2) {H : Type} [Group H] [Finite H]
     have e2 := e'.trans e
     have h1 : e2 a ≠ 1 := fun h => hTT.ne_one a ha (e2.injective (by rw [h, map_one]))
     have h2 : e2 c ≠ 1 := fun h => hTT.ne_one c hc (e2.injective (by rw [h, map_one]))
-    exact hac (e2.injective (s26_z2_eq _ _ h1 h2))
+    exact hac (e2.injective (eq_of_ne_one _ _ h1 h2))
   intro K hK J hJ hadj
   rcases hadj with h | h
   · exact key K hK J h

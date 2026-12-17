@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item14J2
 public import CFSG.Sporadic.Bridge.J2
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasicCertificate13952Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -60,7 +64,7 @@ theorem mem_of_mem_center_of_isExtOf {Y : Type*} [Group Y] {K : Subgroup Y} [K.N
     intro q
     obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective K q
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hy w]
-  rw [Sec14.center_eq_bot_of_mulEquiv_alternating_six eQ, Subgroup.mem_bot,
+  rw [center_eq_bot_six eQ, Subgroup.mem_bot,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
   exact hcen
 
@@ -111,14 +115,6 @@ section ENine
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem conjugate_conjugate_eq_mul (H : Subgroup X) (x y : X) :
-    conjugate (conjugate H x) y = conjugate H (x * y) := by
-  rw [conjugate, conjugate, conjugate, Subgroup.map_map]
-  congr 1
-  ext g
-  simp [mul_assoc]
-
 theorem j2_inf_centralizer_le_of_card_nine (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* NativeSporadic.J2)) (P : Sylow 3 X) {E : Subgroup X}
     (hEP : E ≤ P) (hE9 : Nat.card E = 9) :
@@ -155,7 +151,7 @@ theorem j2_inf_centralizer_le_of_card_nine (h415 : Sec4.Item4_15)
   rw [hcomm] at hcle
   intro z hz
   have hzc : (⟨z, hz.1⟩ : ↥(P : Subgroup X)) ∈ Subgroup.center ↥(P : Subgroup X) := by
-    rw [← Sec14.map_subtype_center_eq] at hz
+    rw [← map_center] at hz
     obtain ⟨w, hw, hwz⟩ := hz
     have : w = ⟨z, hz.1⟩ := Subtype.ext hwz
     rw [← this]
@@ -186,7 +182,7 @@ theorem j2_exists_conjugate_of_card_nine (h415 : Sec4.Item4_15)
   obtain ⟨Q, hE'Q⟩ := hp'.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P Q
   have hQ : (Q : Subgroup X) = (P : Subgroup X).map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, Sec14.coe_sylow_smul_eq_map]
+    rw [← hg, coe_sylow_smul_eq_map]
   have hle : conjugate E' g ≤ P := by
     rw [conjugate]
     intro x hx
@@ -203,7 +199,7 @@ theorem j2_exists_conjugate_of_card_nine (h415 : Sec4.Item4_15)
   obtain ⟨-, htrans, -⟩ := h415 X hX P _ rfl _ rfl
   obtain ⟨x, -, hx⟩ := htrans E ⟨hEP, hE⟩ (conjugate E' g) ⟨hle, hcard⟩
   refine ⟨x * g⁻¹, ?_⟩
-  rw [← conjugate_conjugate_eq_mul, ← hx, conjugate_conjugate_eq_mul, mul_inv_cancel]
+  rw [← GF2Type.CenterFour.cj_conj_conj, ← hx, GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel]
   ext y
   simp [conjugate]
 

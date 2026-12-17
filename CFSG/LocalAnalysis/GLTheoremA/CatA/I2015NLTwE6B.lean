@@ -5,6 +5,8 @@ import CFSG.RankThree.Chevalley.SteinbergBTOddF4Subfield
 import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6OddField
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalTwistedE6Main
 import CFSG.SignalizerFunctorTheorem.NonLocal.TwistedE6Small
+import CFSG.Mathlib.Algebra.Algebra.Tower
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -50,10 +52,10 @@ theorem nlWitness_twE6_of_nl {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Fini
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 2 * n) hK'
   have hκ : ∀ c, (φ ^ (2 * d)) c = c ^ 2 ^ (2 * d) := fun c =>
-    ringAut_pow_apply_of_frobenius hφ (2 * d) c
-  have hT : ∀ c, (φ ^ d) c = c ^ 2 ^ d := fun c => ringAut_pow_apply_of_frobenius hφ d c
+    pow_apply_eq_pow_of_frobenius hφ (2 * d) c
+  have hT : ∀ c, (φ ^ d) c = c ^ 2 ^ d := fun c => pow_apply_eq_pow_of_frobenius hφ d c
   have hε : ∀ c, (φ ^ (d * (p + 1))) c = c ^ 2 ^ (d * (p + 1)) := fun c =>
-    ringAut_pow_apply_of_frobenius hφ (d * (p + 1)) c
+    pow_apply_eq_pow_of_frobenius hφ (d * (p + 1)) c
   have hκord : orderOf (φ ^ (2 * d)) = p := by
     rw [orderOf_pow' _ (by omega : 2 * d ≠ 0), hφord, h2n, Nat.gcd_eq_right (Dvd.intro p rfl),
       Nat.mul_div_cancel_left p (by omega : 0 < 2 * d)]
@@ -61,7 +63,7 @@ theorem nlWitness_twE6_of_nl {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Fini
     twE6ZpowersEq hφtop (hσ₀ord.trans hκord.symm)
   have hmem : σ₀ ∈ Subgroup.zpowers (φ ^ (2 * d)) := hzp ▸ Subgroup.mem_zpowers σ₀
   have hσ₀fix : ∀ c ∈ fixSubfield (φ ^ (2 * d)), σ₀ c = c := fun c hc =>
-    twE6ApplyEqOfMemZpowers hmem hc
+    fixed_of_mem_zpowers hmem hc
   have hK2 : Nat.card K = 2 ^ (2 * d * p) := by rw [hK', h2n]
   have hσ : ∀ c, σe c = c ^ 2 ^ (d * p) := fun c => by rw [hσe, hnd]
   have hσ₀' : ∀ c : fixSubfield (φ ^ (2 * d)),

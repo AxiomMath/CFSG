@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Co1.Cover.Iota
 public import CFSG.Sporadic.Co1.Cover.Rels
 public import CFSG.Sporadic.Co1.Module.TwoB
 public import CFSG.Monster.Schur.Restriction
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1Cover.C10060
 
 public section
 
@@ -164,7 +166,7 @@ theorem co1DoubleCoverTwoB :
   have := perfect_PM24
   obtain ⟨τ, hτ⟩ := exists_hom_section rho ψ noPerfectDoubleCover_M24 (gen 0) (gen 1)
     closure_gen_pair Amat Bmat rho_gen0 rho_gen1 hC_proof hl_proof x0vec
-    (by rw [rho_gen0]; exact Amat_x0) gen_sq
+    (by rw [rho_gen0]; exact CertificateChecks.KernelCo1Cover.Amat_x0) gen_sq
     (fun l hl h0 => hfox_proof (gen 0) (gen 1) rho Amat Bmat rho_gen0 rho_gen1 hrel_M24 rfl rfl l
       hl h0)
     hψ hzc hz2 hzne hkerψ x₁ hx₁ rfl

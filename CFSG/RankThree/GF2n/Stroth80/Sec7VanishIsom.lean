@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaTransport
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -18,12 +19,6 @@ theorem vanishGeom_isometry_of_mem {ι : Type} [Fintype ι] [DecidableEq ι] {K 
     {A : GL ι K} (hA : A ∈ X) (v : ι → K) : Q' ((A : Matrix ι ι K) *ᵥ v) = Q' v := by
   rw [← E.app ⟨A, hA⟩ v]
   exact vanishGeom_gom_isometry _ v
-
-theorem vanishGeom_matrix_eq_of_mulVec {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] {M N : Matrix ι ι K} (h : ∀ w, M *ᵥ w = N *ᵥ w) : M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single] using this
 
 theorem vanishGeom_isometry_of_normalizer {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {K : Type} [Field K] [CharP K 2] {Q' : QuadraticForm K (ι → K)}
@@ -46,7 +41,7 @@ theorem vanishGeom_isometry_of_normalizer {ι : Type} [Fintype ι] [DecidableEq 
     intro g hg
     obtain ⟨g', hg'X, hg'⟩ := hcomp g hg
     have heq : ((A * g * A⁻¹ : GL ι K) : Matrix ι ι K) = (g' : Matrix ι ι K) := by
-      apply vanishGeom_matrix_eq_of_mulVec
+      apply gl_ext
       intro w
       show (MF * (g : Matrix ι ι K) * MF) *ᵥ w = (g' : Matrix ι ι K) *ᵥ w
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hmul, hmul] at *

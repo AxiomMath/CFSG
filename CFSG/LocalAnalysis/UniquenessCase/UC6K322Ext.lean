@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K322Lin
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,16 +13,6 @@ open Subgroup CFSG.RepresentationTheory
 section Abstract
 
 variable {H : Type*} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem eq_one_of_sq_eq_one_of_mem {Z : Subgroup H} (hZ : Nat.card Z = 3) {z : H} (hz : z ∈ Z)
-    (h2 : z ^ 2 = 1) : z = 1 := by
-  have h3 : z ^ 3 = 1 := by
-    have : (⟨z, hz⟩ : ↥Z) ^ Nat.card ↥Z = 1 := pow_card_eq_one'
-    rw [hZ] at this
-    simpa using congrArg Subtype.val this
-  calc z = z ^ 3 * (z ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h2, h3]; group
 
 omit [Finite H] in
 theorem commutator_mem_center (hex : CFSG.IsExtraspecialPGroup 3 H) (a b : H) :
@@ -87,7 +78,7 @@ theorem eq_or_exponent_three (hcard : Nat.card H = 27) (hex : CFSG.IsExtraspecia
       have : y * (z * z) = y * 1 := by rw [mul_one, ← mul_assoc]; exact h2.symm
       rw [sq]
       exact mul_left_cancel this
-    have hz1 : z = 1 := eq_one_of_sq_eq_one_of_mem hZ hzZ hz2
+    have hz1 : z = 1 := eq_one_of_sq_of_mem hZ hzZ hz2
     rw [hφy, hz1, mul_one]
   by_cases hB : ∀ y : H, y * φ y ∈ center H
   ·
@@ -106,7 +97,7 @@ theorem eq_or_exponent_three (hcard : Nat.card H = 27) (hex : CFSG.IsExtraspecia
       rw [sq]
       calc y ^ 3 * y ^ 3 = y ^ 3 * φ (y ^ 3) := by rw [h1]
         _ = 1 := by rw [h2, mul_inv_cancel]
-    exact eq_one_of_sq_eq_one_of_mem hZ hy3 h6
+    exact eq_one_of_sq_of_mem hZ hy3 h6
   exfalso
   push Not at hC hB
   obtain ⟨y₂, hb⟩ := hC
@@ -151,7 +142,7 @@ theorem eq_or_exponent_three (hcard : Nat.card H = 27) (hex : CFSG.IsExtraspecia
       rw [sq]
       calc c * c = c * φ c := by rw [h1]
         _ = 1 := by rw [h2, mul_inv_cancel]
-    have hc1 := eq_one_of_sq_eq_one_of_mem hZ hcZ hc2
+    have hc1 := eq_one_of_sq_of_mem hZ hcZ hc2
     rw [hcdef] at hc1
     calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
       _ = b * a := by rw [hc1, one_mul]
@@ -322,7 +313,7 @@ theorem exponent_three_of_involution {H : Subgroup (GL (Fin 3) F)}
     set K : Submodule F (Fin 3 → F) :=
       LinearMap.ker (Matrix.toLin' ((t : Matrix (Fin 3) (Fin 3) F) - 1))
     have hmemK : ∀ z, z ∈ K ↔ (t : Matrix (Fin 3) (Fin 3) F) *ᵥ z = z := fun z => by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
         sub_eq_zero]
     have htcomm : ∀ x ∈ H, (t : Matrix (Fin 3) (Fin 3) F) * x = x * t := by
       intro x hx

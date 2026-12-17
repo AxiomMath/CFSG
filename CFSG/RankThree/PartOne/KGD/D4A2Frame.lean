@@ -17,12 +17,9 @@ theorem d4ChainA2_add : ∀ i j k : Fin 3, chainRoot d4ChainA2 i j + chainRoot d
     chainRoot d4ChainA2 i k := by
   decide +kernel
 
-theorem d4A2Rep_bijective (L : Type) [Field L] : Function.Bijective (d4A2Rep L) :=
-  ⟨d4A2Rep_injective, d4A2Rep_surjective⟩
-
 @[expose] def d4A2Equiv (L : Type) [Field L] :
     SL(3, L) ≃* subsystemGroup Tag.D4 L d4SuppA2 :=
-  (MulEquiv.ofBijective (d4A2Rep L) (d4A2Rep_bijective L)).symm
+  (MulEquiv.ofBijective (d4A2Rep L) (HardMathSupport.Solomon.Coordinator.LieSemisimple.d4LRep_bijective L)).symm
 
 @[expose] def d4rhoStd (L : Type) [Field L] : SL(3, L) →* ModGL Tag.D4 L :=
   (subsystemGroup Tag.D4 L d4SuppA2).subtype.comp (d4A2Equiv L).toMonoidHom
@@ -30,11 +27,11 @@ theorem d4A2Rep_bijective (L : Type) [Field L] : Function.Bijective (d4A2Rep L) 
 variable {L : Type} [Field L]
 
 theorem d4A2Rep_d4A2Equiv (X : SL(3, L)) : d4A2Rep L (d4A2Equiv L X) = X :=
-  (MulEquiv.ofBijective (d4A2Rep L) (d4A2Rep_bijective L)).apply_symm_apply X
+  (MulEquiv.ofBijective (d4A2Rep L) (HardMathSupport.Solomon.Coordinator.LieSemisimple.d4LRep_bijective L)).apply_symm_apply X
 
 theorem d4rhoStd_d4A2Rep {g : ModGL Tag.D4 L} (hg : g ∈ subsystemGroup Tag.D4 L d4SuppA2) :
     d4rhoStd L (d4A2Rep L ⟨g, hg⟩) = g := by
-  have h := (MulEquiv.ofBijective (d4A2Rep L) (d4A2Rep_bijective L)).symm_apply_apply
+  have h := (MulEquiv.ofBijective (d4A2Rep L) (HardMathSupport.Solomon.Coordinator.LieSemisimple.d4LRep_bijective L)).symm_apply_apply
     (⟨g, hg⟩ : subsystemGroup Tag.D4 L d4SuppA2)
   exact congrArg Subtype.val h
 

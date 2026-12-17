@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage4.T6SylP
 public import CFSG.GH74.GLS.Stage4.T6SylG
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -78,10 +80,6 @@ theorem F_cent_zu (h : T6Ctx N u p) {f : G} (hf : f ∈ N.F) : f * (N.z * u) = (
     _ = N.z * (u * f) := by rw [F_cent_u h hf]
     _ = (N.z * u) * f := by group
 
-omit [Finite G] in
-theorem conj_eq_of_comm {f t : G} (h : f * t = t * f) : f * t * f⁻¹ = t := by
-  rw [h]; group
-
 theorem twoPart_norm_F (h : T6Ctx N u p) {f : G} (hf : f ∈ N.F) :
     ∀ t ∈ twoPart N.H h.sec5.loc.H_comm, f * t * f⁻¹ ∈ twoPart N.H h.sec5.loc.H_comm := by
   rintro t ⟨htH, k, hk⟩
@@ -98,9 +96,9 @@ theorem twoPart_cent_F (h : T6Ctx N u p) (hΩ : T6Omega1 N u) {f : G} (hf : f �
   · intro t ht ht2
     rcases hΩ t ht.1 ht2 with rfl | rfl | rfl | rfl
     · group
-    · exact conj_eq_of_comm (F_cent_z h hf)
-    · exact conj_eq_of_comm (F_cent_u h hf)
-    · exact conj_eq_of_comm (F_cent_zu h hf)
+    · exact conj_of_comm (F_cent_z h hf)
+    · exact conj_of_comm (F_cent_u h hf)
+    · exact conj_of_comm (F_cent_zu h hf)
 
 theorem U_le_twoPart (h : T6Ctx N u p) : t2U N.z u ≤ twoPart N.H h.sec5.loc.H_comm := by
   obtain ⟨hz2, hu2, hzu, -⟩ := zu_facts h
@@ -119,7 +117,7 @@ theorem twoPart_norm_Pst (h : T6Ctx N u p) (hΩ : T6Omega1 N u) {P₀ : Subgroup
     {t : G} (ht : t ∈ twoPart N.H h.sec5.loc.H_comm) :
     t ∈ Subgroup.normalizer ((R₂ N p ⊔ N.X₁ ⊔ P₀ : Subgroup G) : Set G) := by
   apply Subgroup.mem_normalizer_fintype
-  refine t6_norm_sup (t6_norm_sup (fun r hr => R₂_norm N p (H_le_M₂ h ht.1) hr)
+  refine keyRR_fwd (keyRR_fwd (fun r hr => R₂_norm N p (H_le_M₂ h ht.1) hr)
     (fun x hx => h.sec5.loc.H_norm_X₁ t ht.1 x hx)) (fun f hf => ?_)
   have := twoPart_cent_F h hΩ (hP₀F hf) t ht
   have h2 : t * f = f * t := by

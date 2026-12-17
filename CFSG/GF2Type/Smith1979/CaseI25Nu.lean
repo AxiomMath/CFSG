@@ -152,12 +152,12 @@ theorem exists_nu_extending (f : S.Lbar g →* Multiplicative (ZMod 2))
   have hfixN : ∀ n : NLbar S g, ((n : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
       S.cl (g * S.z * g⁻¹) := fun n => fix_of_mem_normalizer H n.2.2
   have hcomm : ∀ a b : S.Lbar g, a * b = b * a := fun a b =>
-    Subtype.ext (Lbar_comm S H.conj_mem a.2 b.2)
+    Subtype.ext (Setting.Lbar_comm S H.conj_mem a.2 b.2)
   have hsq : ∀ a : S.Lbar g, a * a = 1 := fun a =>
     Subtype.ext (mul_self_of_mem_Lbar S H.conj_mem a.2)
   obtain ⟨ν, hν⟩ := exists_extension_of_invariant (V := S.Qt) (N := NLbar S g) (L := S.Lbar g)
     ((S.O.subtype).comp (NLbar S g).subtype) (Subgroup.inclusion Lbar_le_NLbar) (conjLbar S g)
-    (fun n l => Subtype.ext rfl) hcomm hsq (cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
+    (fun n l => Subtype.ext rfl) hcomm hsq (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
     (S.clSub (S.QG ⊓ S.Qa g))
     (fun n p hp => apply_mem_clSub_of_fix H.conj_mem H.conj_ne n.2.1 (hfixN n) hp) hfixN
     (fun l p hp => Lbar_apply_sub_mem_span' H.conj_mem hp l.2)

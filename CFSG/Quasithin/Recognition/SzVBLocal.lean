@@ -178,7 +178,7 @@ theorem commutator_mem_klein {U : Subgroup G} {z c : G} (hU : IsElemAbelian 2 U)
     exact mul_inv_cancel a
   · right
     rw [h]
-    exact mul_inv_eq_iff_eq_mul.mpr (F7.isElemAbelian_comm hU ha hz)
+    exact mul_inv_eq_iff_eq_mul.mpr (StandardType.a8nr_comm_of_mem hU ha hz)
 
 theorem commutator_mem_closure {P : Subgroup G} {z c : G} (hzz : z * z = 1)
     (hcent : ∀ x ∈ P, x * z = z * x) {s : Set G} (hsP : s ⊆ P)

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -77,7 +79,7 @@ private theorem glue618_map_normalizer (hN : Nat.Coprime 3 (Nat.card N)) {P : Su
     have e : x * a * x⁻¹ = b * (b⁻¹ * (x * a * x⁻¹)) := by group
     change x * a * x⁻¹ ∈ P ⊔ N
     rw [e]
-    exact mul_mem (mem_sup_left hb) (mem_sup_right h2)
+    exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right h2)
   have hsyl : ∀ Q : Subgroup X, Q ≤ P ⊔ N → Nat.card Q = Nat.card P →
       ¬ 3 ∣ (Q.subgroupOf (P ⊔ N)).index := by
     intro Q hQW hQ
@@ -272,24 +274,9 @@ private theorem glue618_commutator_mem {K : Subgroup X} {L : Subgroup (X ⧸ N)}
 
 end Quotient
 
-private theorem glue618_commutator_self {Y : Type} [Group Y] {L : Subgroup Y}
-    (hL : CFSG.Open.IsQuasisimple L) : ⁅L, L⁆ = L := by
-  have h := Subgroup.map_commutator (⊤ : Subgroup L) ⊤ L.subtype
-  rw [← commutator_def, hL.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h.symm
-
 section Ambient
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem glue618_card_subgroupOf {A H : Subgroup G} (h : A ≤ H) :
-    Nat.card (A.subgroupOf H) = Nat.card A :=
-  Nat.card_congr (subgroupOfEquivOfLe h).toEquiv
-
-omit [Finite G] in
-private theorem glue618_isElemAbelian_subgroupOf {A H : Subgroup G} (hA : IsElemAbelian 3 A) :
-    IsElemAbelian 3 (A.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hA H
 
 omit [Finite G] in
 private theorem glue618_le_primeCore (H : Subgroup G) (Q : Subgroup H) (hQn : Q.Normal)
@@ -325,13 +312,6 @@ private theorem glue618_pRank_eq_one {K : Subgroup G} {z : G} (hzK : zpowers z �
     · obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hw
       rw [← zpow_natCast, ← zpow_mul, mul_comm n, zpow_mul, zpow_natCast, hz3, one_zpow]
     · rw [Nat.card_zpowers, orderOf_eq_prime hz3 hz1, pow_one]
-
-omit [Finite G] in
-private theorem glue618_le_normalizer {H : Subgroup G} (K : Subgroup H) [K.Normal] :
-    H ≤ normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  have hsub : (K.map H.subtype).subgroupOf H = K :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective K
-  exact (normal_subgroupOf_iff_le_normalizer (map_subtype_le K)).1 (by rw [hsub]; infer_instance)
 
 omit [Finite G] in
 private theorem glue618_maximal_lift {H O : Subgroup G} [(O.subgroupOf H).Normal]
@@ -402,13 +382,13 @@ theorem exists_prop614Component (hS : Setting G) (hKF1 : KFactSylowNormalizerIrr
   have : ((rankThreePrimeCore 3 H).subgroupOf H).Normal :=
     (normal_subgroupOf_iff_le_normalizer hOH).2 hHO
   have hO3' : Nat.Coprime 3 (Nat.card ((rankThreePrimeCore 3 H).subgroupOf H)) := by
-    rwa [glue618_card_subgroupOf hOH]
+    rwa [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hOH]
   have hz3 : Nat.card (zpowers z) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hz.pow_eq_one hz.ne_one]
   have hKH : CFSG.IsKGroup H :=
     CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_isKGroup
       (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.1 hS.kProper) H
-      (twoLocal_ne_top hS.nonab H hext.pair.isTwoLocal)
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hext.pair.isTwoLocal)
   have hBZ : normalizer (((zpowers x ⊔ zpowers z).subgroupOf H : Subgroup H) : Set H) ≤
       normalizer (((zpowers z).subgroupOf H : Subgroup H) : Set H) := by
     rw [← subgroupOf_normalizer_eq hBH, ← subgroupOf_normalizer_eq hZH]
@@ -421,8 +401,8 @@ theorem exists_prop614Component (hS : Setting G) (hKF1 : KFactSylowNormalizerIrr
   have d := glue618_data (B := (zpowers x ⊔ zpowers z).subgroupOf H)
     (Z := (zpowers z).subgroupOf H) (M := M.subgroupOf H) hKH hO3' (glue618_le_primeCore H)
     (glue618_isElemAbelian_subgroupOf hB.isElemAbelian)
-    (by rw [glue618_card_subgroupOf hBH, hB.card_eq]; norm_num) h0 (comap_mono hZB)
-    (by rw [glue618_card_subgroupOf hZH, hz3]) hBZ hZM (comap_mono h6)
+    (by rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBH, hB.card_eq]; norm_num) h0 (comap_mono hZB)
+    (by rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hZH, hz3]) hBZ hZM (comap_mono h6)
     (fun h => hext.pair.not_le (subgroupOf_eq_top.1 h))
   obtain ⟨L, hLn, hLc, hLs, hLB, hLi, hZL, hLY, c, hc, hcZ, hcL⟩ :=
     exists_normal_component hKF1 hKF2 d
@@ -435,13 +415,13 @@ theorem exists_prop614Component (hS : Setting G) (hKF1 : KFactSylowNormalizerIrr
   have hKL := glue618_map_normalClosure hZL hZne
   have hZ3 : ∀ w ∈ (zpowers z).subgroupOf H, w ^ 3 = 1 := fun w hw =>
     Subtype.ext (by simpa using hB.isElemAbelian.2 _ (hZB (mem_subgroupOf.1 hw)))
-  have hperf := glue618_commutator_eq hO3' hZ3 hKL (glue618_commutator_self hLc.2.2)
+  have hperf := glue618_commutator_eq hO3' hZ3 hKL (QuasithinUnique.L246C127.MAbs.comm_eq_self hLc.2.2)
   set K := normalClosure (((zpowers z).subgroupOf H : Subgroup H) : Set H)
   have hsub : (K.map H.subtype).subgroupOf H = K :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective K
   have hzK : zpowers z ≤ K.map H.subtype :=
     zpowers_le.2 ⟨⟨z, hzH⟩, subset_normalClosure (mem_subgroupOf.2 (mem_zpowers z)), rfl⟩
-  refine ⟨K.map H.subtype, map_subtype_le K, glue618_le_normalizer K, fun h => hLY ?_, hzK,
+  refine ⟨K.map H.subtype, map_subtype_le K, RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype K, fun h => hLY ?_, hzK,
     glue618_pRank_eq_one hzK hz.pow_eq_one hz.ne_one fun E hEK k hEk => ?_,
     by rw [← Subgroup.map_commutator, hperf], lt_of_le_of_ne inf_le_left fun h => ?_,
     glue618_maximal_lift hKL, glue618_centralizes hKL hc hcZ hcL⟩
@@ -449,8 +429,8 @@ theorem exists_prop614Component (hS : Setting G) (hKF1 : KFactSylowNormalizerIrr
     exact Subgroup.map_mono fun k hk => mem_subgroupOf.2 (h ⟨k, hk, rfl⟩)
   · have hEH : E ≤ H := hEK.trans (map_subtype_le K)
     have hE3 : IsPGroup 3 (E.subgroupOf H) :=
-      IsPGroup.of_card (n := k) (by rw [glue618_card_subgroupOf hEH, hEk])
-    rw [← glue618_card_subgroupOf hEH]
+      IsPGroup.of_card (n := k) (by rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hEH, hEk])
+    rw [← UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hEH]
     exact glue618_card_le_three hO3' hKL hLB hLi (hsub ▸ comap_mono hEK) hE3
   · have hzKO : z ∈ K.map H.subtype ⊓ rankThreePrimeCore 3 H := by
       rw [h]

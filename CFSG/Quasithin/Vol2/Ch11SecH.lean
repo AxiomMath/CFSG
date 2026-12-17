@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHEnd3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,10 +27,10 @@ theorem centralizer_VZ_le_of (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) {T L I : 
   have hsyl := SecA.isSylowTwoOf_of_isHStar hyp h31.hstar
   have hKC := SecC.inf_centralizer_VZ_eq h1135 h1136 hyp hV₁ h31 hnot
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (le_normalizer_inf_centralizer (SecC.le_normalizer_VZ T H)) ?_
+    (normalizer_inf_centralizer (le_normalizer_VZ T H)) ?_
   rintro ⟨x, hx⟩
   obtain ⟨e, he⟩ := two_of_sup hyp.fsu.sylow.1 (hsyl.1.trans (le_normalizer_oTwoUpper H)) x
-    ((SecC.oTwoUpper_sup_eq hsyl).ge hx.1)
+    ((C1Pack12.oTwoUpper_sup_eq_of_sylow hsyl).ge hx.1)
   have hmem : x ^ 2 ^ e ∈ pCoreOf 2 (oTwoUpper H) := by
     rw [← hKC]
     exact ⟨he, Subgroup.pow_mem _ hx.2 _⟩

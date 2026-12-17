@@ -44,8 +44,8 @@ theorem no911_linear_two (hs : IsSimpleGroup Y)
   refine no911_of_fitting hs hna fun X _ _ _ hnonab hFY t ht => ?_
   obtain ⟨e⟩ := hFY
   have hmodel : StatedClassicalModel (CFSG.generalizedFitting X) .PSL 2 2 f :=
-    LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   obtain ⟨-, hiff, -⟩ :=
     ComponentClassification.UnbalancedCatalog.even_linear_two_almost_simple_unbalanced_outcome
       hnonab hmodel
@@ -58,8 +58,8 @@ theorem no911_unitary_three_four (hs : IsSimpleGroup Y) (hna : ∃ a b : Y, a * 
   refine no911_of_fitting hs hna fun X _ _ _ hnonab hFY t ht => ?_
   obtain ⟨e⟩ := hFY
   have hmodel : StatedClassicalModel (CFSG.generalizedFitting X) .PSU 3 2 2 :=
-    LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   exact (ComponentClassification.UnbalancedCatalog.even_unitary_almost_simple_odd_core_vanishing
     hnonab hmodel).2 t ht
 

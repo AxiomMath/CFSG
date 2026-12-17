@@ -2,9 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtSp62Base
 public import CFSG.Quasithin.H13.U3S1349F
-public import Certificates.Certificate4195
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import Certificates.Kernel.Sp6Two.X1Final
+public import Certificates.Data.Sp62.Involutions
 
 public section
 
@@ -13,9 +14,6 @@ namespace CFSG.Quasithin.H13.U3
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U CFSG.Blueprint
   CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix
 
-theorem sp62X1_check : sp62X1OK = true :=
-  Certificates.certificate4195
-
 theorem sp62X1_parts :
     sp62AGens.all pairCheck = true ∧ sp62AGens.all (fun cc => sylowT.contains cc.1) = true ∧
       closureOK (sp62AGens.map Prod.fst) sp62ATab 64 = true ∧
@@ -23,7 +21,7 @@ theorem sp62X1_parts :
       sp62PeelOK 62 sp62Invs sp62PeelSeq = true ∧ sp62YOK orbit0 sp62Y0 = true ∧
       sp62YOK orbit1 sp62Y1 = true ∧ sp62YOK orbit2 sp62Y2 = true ∧
       sp62YOK orbit3 sp62Y3 = true := by
-  have h := sp62X1_check
+  have h := KD.Sp62X1.sp62X1OK_ok
   simp only [sp62X1OK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩

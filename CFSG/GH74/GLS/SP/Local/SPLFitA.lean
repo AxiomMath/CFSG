@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Lifted.Alt51Idx
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -110,7 +111,7 @@ theorem odd_abelian_le_xuInn {F : Type} [Field F] [Finite F] (hF : L2Field F)
   have hW'C : W' ≤ centralizer ({u} : Set (MulAut K)) := by
     rintro _ ⟨w, hw, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have h := mul_conj_mul_inv_eq_conj_apply (α w) ū
+    have h := mul_conj_mul_inv (α w) ū
     rw [hα w] at h
     calc α w * u = (α w * u * (α w)⁻¹) * α w := by group
       _ = u * α w := by rw [hu_def, h]
@@ -342,7 +343,7 @@ theorem spl_fit_A1 : ∀ (F : Type) [Field F] [Finite F], L2Field F →
   obtain ⟨k, hk, hkc, hkk⟩ := lift_xu hZ hkb
   refine ⟨k, hk, hkc, ?_⟩
   have hφ : α w * (MulAut.conj k)⁻¹ = 1 := by
-    apply CFSG.GH74.GLS.IVK.Lifted.mulAut_eq_one_of_central_diff hperf
+    apply mulAut_eq_one_of_central_diff hperf
     intro x
     have h1 : (((α w * (MulAut.conj k)⁻¹) x : K) : K ⧸ Subgroup.center K) =
         (x : K ⧸ Subgroup.center K) := by

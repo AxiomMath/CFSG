@@ -9,6 +9,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -94,7 +95,7 @@ theorem card_le_of_odd_psl2_char_two {F : Type} [Field F]
     exact (Nat.le_of_dvd (by omega) ht).trans (by omega)
   · have h2 : 2 ∣ Nat.card C := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.two_dvd_natCard_psl2 _
+      exact two_dvd_card_PSL2 _
     exact absurd h2 hnot2
   · have h2 : 2 ∣ Nat.card C := by
       rw [Nat.card_congr e.toEquiv, CFSG.GorensteinWalter.pgl2_card_formula,

@@ -1,20 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecH
 
 open CFSG.Open
-
-theorem isSylowTwoOf_subgroupOf {X : Type*} [Group X] {A B : Subgroup X}
-    (h : QuasithinUnique.IsSylowTwoOf A B) : QuasithinUnique.IsSylowTwoOf (A.subgroupOf B) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe h.1).symm
-  · rw [show ((A.subgroupOf B).subgroupOf ⊤).index = (A.subgroupOf B).index from
-      Subgroup.relIndex_top_right _]
-    exact h.2.2
 
 theorem isSylowTwoOf_map_equiv {X Y : Type*} [Group X] [Group Y] [Finite X] (e : X ≃* Y)
     {S : Subgroup X} (hS : QuasithinUnique.IsSylowTwoOf S ⊤) :
@@ -35,25 +28,14 @@ theorem isSylowTwoOf_map_equiv {X Y : Type*} [Group X] [Group Y] [Finite X] (e :
     Subgroup.relIndex_top_right _, h3]
   exact h4
 
-theorem map_mem_normalizer {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {A : Subgroup X}
-    {g : X} (hg : g ∈ Subgroup.normalizer (A : Set X)) :
-    e g ∈ Subgroup.normalizer ((A.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro t
-  have hmem : ∀ x : X, e x ∈ A.map e.toMonoidHom ↔ x ∈ A := fun x =>
-    ⟨fun ⟨a, ha, hax⟩ => e.injective hax ▸ ha, fun hx => ⟨x, hx, rfl⟩⟩
-  obtain ⟨s, rfl⟩ := e.surjective t
-  rw [show e g * e s * (e g)⁻¹ = e (g * s * g⁻¹) by simp [map_mul, map_inv], hmem, hmem]
-  exact hg s
-
 variable {X : Type*} [Group X] [Finite X]
 
 theorem sup_eq_of_sylow (hKF5 : FactSL2TwoSylow) {F : Type} [Field F] [Finite F] {n : ℕ}
     (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) {Ks A₁ A₂ : Subgroup X}
     (e : ↥Ks ≃* Matrix.SpecialLinearGroup (Fin 2) F) (h₁ : QuasithinUnique.IsSylowTwoOf A₁ Ks)
     (h₂ : QuasithinUnique.IsSylowTwoOf A₂ Ks) (hne : A₁ ≠ A₂) : A₁ ⊔ A₂ = Ks := by
-  have hS₁ := isSylowTwoOf_map_equiv e (isSylowTwoOf_subgroupOf h₁)
-  have hS₂ := isSylowTwoOf_map_equiv e (isSylowTwoOf_subgroupOf h₂)
+  have hS₁ := isSylowTwoOf_map_equiv e (isSylowTwoOf_subgroupOf_top'' h₁)
+  have hS₂ := isSylowTwoOf_map_equiv e (isSylowTwoOf_subgroupOf_top'' h₂)
   have hne' : (A₁.subgroupOf Ks).map e.toMonoidHom ≠ (A₂.subgroupOf Ks).map e.toMonoidHom := by
     intro heq
     apply hne
@@ -81,7 +63,7 @@ theorem fpf_of_sylow (hKF6 : FactSL2BorelFPF) {F : Type} [Field F] [Finite F] {n
     (e : ↥Ks ≃* Matrix.SpecialLinearGroup (Fin 2) F) (hA : QuasithinUnique.IsSylowTwoOf A Ks)
     {y : X} (hyK : y ∈ Ks) (hyN : y ∈ Subgroup.normalizer (A : Set X)) (hodd : Odd (orderOf y))
     (hy1 : y ≠ 1) {a : X} (ha : a ∈ A) (hya : y * a * y⁻¹ = a) : a = 1 := by
-  have hS := isSylowTwoOf_map_equiv e (isSylowTwoOf_subgroupOf hA)
+  have hS := isSylowTwoOf_map_equiv e (isSylowTwoOf_subgroupOf_top'' hA)
   have hyN' : (⟨y, hyK⟩ : ↥Ks) ∈ Subgroup.normalizer ((A.subgroupOf Ks : Subgroup ↥Ks) :
       Set ↥Ks) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -102,7 +84,7 @@ theorem fpf_of_sylow (hKF6 : FactSL2BorelFPF) {F : Type} [Field F] [Finite F] {n
     rw [← map_inv, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hya
-  have h1 := hKF6 F n hn hF _ hS _ (map_mem_normalizer e hyN') hodd' hy1' _ hmem hcomm
+  have h1 := hKF6 F n hn hF _ hS _ (fi_mem_normalizer_map e hyN') hodd' hy1' _ hmem hcomm
   have := e.injective (h1.trans (map_one e).symm)
   exact congrArg Subtype.val this
 

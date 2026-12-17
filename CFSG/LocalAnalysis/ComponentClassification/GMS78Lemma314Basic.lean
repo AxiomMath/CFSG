@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma313
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,8 +23,8 @@ theorem normalizer_le (h313 : Lemma313 L T q) :
     normalizer (gmsV L T : Set G) ≤ normalizer (gmsA L T : Set G) := by
   intro n hn
   have hc : ∀ g ∈ normalizer (gmsV L T : Set G), ∀ a ∈ gmsA L T, g * a * g⁻¹ ∈ gmsA L T :=
-    fun g hg a ha => h313.stronglyClosed a ha g ((mem_normalizer_iff.mp hg a).mp (mem_sup_left ha))
-  exact mem_normalizer_of_conj_mem (hc n hn) (fun a ha => by simpa using hc n⁻¹ (inv_mem hn) a ha)
+    fun g hg a ha => h313.stronglyClosed a ha g ((mem_normalizer_iff.mp hg a).mp (Subgroup.mem_sup_left ha))
+  exact mem_normalizer_of_conj' (hc n hn) (fun a ha => by simpa using hc n⁻¹ (inv_mem hn) a ha)
 
 omit [Finite G] in
 theorem inf_gmsA_eq_bot (h313 : Lemma313 L T q) {Q : Subgroup G} (hQ : Q ∈ gmsDelta L T) :
@@ -63,13 +66,13 @@ theorem _root_.CFSG.ComponentClassification.GMS78.Lemma313.exists_mul_mem
     congrArg Subtype.val (hVel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hAN : gmsA L T ≤ normalizer (Q : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun d hd =>
-      hcomm d (hQ.2 hd) a (mem_sup_left ha))
-  have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hAN
+      hcomm d (hQ.2 hd) a (Subgroup.mem_sup_left ha))
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hAN
   rw [h313.inf_gmsA_eq_bot hQ, card_bot, mul_one, sup_comm, card_of_mem_delta hQ, hA₁c] at h1
   have hle : gmsA L T ⊔ Q ≤ gmsV L T := sup_le le_sup_left hQ.2
   have heq : gmsA L T ⊔ Q = gmsV L T := eq_of_le_of_card_ge hle (by rw [h1, hVc, mul_comm])
   rw [← heq] at hv
-  obtain ⟨a, ha, d, hd, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hAN hv
+  obtain ⟨a, ha, d, hd, rfl⟩ := gmh_exists_mul_of_mem_sup hAN hv
   exact ⟨a⁻¹, inv_mem ha, by simpa using hd⟩
 
 omit [Finite G] in
@@ -103,7 +106,7 @@ theorem mem_normalizer (hy : IsTorus L T y) : y ∈ normalizer (gmsV L T : Set G
 omit [Finite G] in
 theorem mem_normalizer_gmsA (hy : IsTorus L T y) : y ∈ normalizer (gmsA L T : Set G) := by
   obtain ⟨-, hyN⟩ := mem_inf.mp hy.mem
-  refine mem_normalizer_of_conj_mem (fun a ha => ?_) (fun a ha => ?_)
+  refine mem_normalizer_of_conj' (fun a ha => ?_) (fun a ha => ?_)
   · refine mem_inf.mpr ⟨(mem_normalizer_iff.mp hyN a).mp (mem_inf.mp ha).1,
       mem_centralizer_iff.mpr fun p hp => ?_⟩
     have hp' : y⁻¹ * p * y ∈ T ⊓ L := by simpa using (mem_normalizer_iff.mp (inv_mem hyN) p).mp hp
@@ -271,7 +274,7 @@ theorem aut_pow_eq_one_of_normalizer (hy : IsTorus L T y) (h313 : Lemma313 L T q
         fun t ht => mem_centralizer_iff.mpr fun x hx =>
           mem_centralizer_iff.mp (mem_inf.mp ht).2 x (mem_inf.mp hx).2)).trans
       (Subgroup.centralizer_le_normalizer _) (mem_inf.mp ha).1
-  obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N (hQ.2 hdQ)
+  obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hA₁N (hQ.2 hdQ)
   have hQT₀ := h313.inf_eq_bot Q hQ _ mem_delta_T₀ hQT
   have ha1 : a ≠ 1 := by
     intro h1
@@ -471,8 +474,8 @@ theorem exists_aut_eq_of_prime
         fun t ht => mem_centralizer_iff.mpr fun x hx =>
           mem_centralizer_iff.mp (mem_inf.mp ht).2 x (mem_inf.mp hx).2)).trans
       (Subgroup.centralizer_le_normalizer _) (mem_inf.mp ha).1
-  obtain ⟨w₁, hw₁, t₁, ht₁, hwt₁⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N (hQ₁.2 hd₁)
-  obtain ⟨w₂, hw₂, t₂, ht₂, hwt₂⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N (hQ₁.2 hd₂)
+  obtain ⟨w₁, hw₁, t₁, ht₁, hwt₁⟩ := gmh_exists_mul_of_mem_sup hA₁N (hQ₁.2 hd₁)
+  obtain ⟨w₂, hw₂, t₂, ht₂, hwt₂⟩ := gmh_exists_mul_of_mem_sup hA₁N (hQ₁.2 hd₂)
   have hw₁1 : w₁ ≠ 1 := by
     intro h1
     rw [h1, one_mul] at hwt₁

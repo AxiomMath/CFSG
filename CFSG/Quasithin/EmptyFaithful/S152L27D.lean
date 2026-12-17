@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152L27A
 public import CFSG.Quasithin.EmptyFaithful.S152L27C
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -90,7 +92,7 @@ theorem le_pCore_of_commutes_mod_pCore152 {K N V : Subgroup Y} (hK : K.Normal)
           exact this
       have hyQ : (y : Y) ∈ Q := (QuotientGroup.eq_one_iff _).mp hy1
       have hy3 : orderOf (y : Y) = 3 := by rw [Subgroup.orderOf_coe]; exact hy
-      have := eq_one_of_odd_of_mem_pGroup hQ2 hyQ (by rw [hy3]; decide)
+      have := eq_one_of_odd_of_mem hQ2 hyQ (by rw [hy3]; decide)
       rw [this, orderOf_one] at hy3
       omega
     have := hO3 _ hcn hnd'

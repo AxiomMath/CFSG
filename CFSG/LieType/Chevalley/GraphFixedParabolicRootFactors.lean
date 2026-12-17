@@ -80,3 +80,49 @@ theorem graphFixedParabolicLevi_le
   inf_le_right
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {K : Type} [Field K] (σ : K →+* K)
+
+public theorem twistHom_mem_parabolicLevi {t : TwistTag} {A : Set (Fin t.tag.rank)}
+    (hA : ∀ i ∈ A, t.perm i ∈ A) {g : ModGL t.tag K}
+    (hg : g ∈ parabolicLevi t.tag K A) :
+    twistHom t K σ g ∈ parabolicLevi t.tag K A := by
+  have hM : parabolicLevi t.tag K A = Subgroup.closure
+      (Set.range (fun p : Fin t.tag.rank × Kˣ => torusElt t.tag K p.1 p.2) ∪
+        {g | ∃ j ∈ A, ∃ c : K, g = xUnit t.tag K j c ∨ g = yUnit t.tag K j c}) := by
+    rw [Subgroup.closure_union]
+    rfl
+  rw [hM] at hg ⊢
+  induction hg using Subgroup.closure_induction'' with
+  | mem g hgs =>
+    rcases hgs with ⟨⟨i, u⟩, rfl⟩ | ⟨j, hj, c, rfl | rfl⟩
+    · rw [twistHom_torusElt]
+      exact Subgroup.subset_closure (Or.inl ⟨(t.perm i, Units.map σ.toMonoidHom u), rfl⟩)
+    · rw [twistHom_xUnit]
+      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inl rfl⟩)
+    · rw [twistHom_yUnit]
+      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inr rfl⟩)
+  | inv_mem g hgs =>
+    rw [map_inv]
+    refine Subgroup.inv_mem _ ?_
+    rcases hgs with ⟨⟨i, u⟩, rfl⟩ | ⟨j, hj, c, rfl | rfl⟩
+    · rw [twistHom_torusElt]
+      exact Subgroup.subset_closure (Or.inl ⟨(t.perm i, Units.map σ.toMonoidHom u), rfl⟩)
+    · rw [twistHom_xUnit]
+      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inl rfl⟩)
+    · rw [twistHom_yUnit]
+      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inr rfl⟩)
+  | one => simp
+  | mul g h hg hh ihg ihh =>
+    rw [map_mul]
+    exact Subgroup.mul_mem _ ihg ihh
+
+end CFSG.LocalAnalysis.GLTheoremA

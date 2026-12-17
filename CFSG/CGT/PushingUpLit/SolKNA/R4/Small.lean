@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3C11R
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -69,15 +72,9 @@ theorem SmallLeafR.of_noDatum4 {r : ℕ} {P : ∀ (F : Type) [Group F], Prop}
     (h : ∀ (F : Type) [Group F], P F → NoDatum4 F) : SmallLeafR r P := by
   intro Y _ _ _ hnab hG hPF R S t hd _ _
   exfalso
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   exact h _ hPF Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hG R S t hd
-
-theorem quaternionGroup_a_inv {n : ℕ} (i : ZMod (2 * n)) :
-    (a i : QuaternionGroup n)⁻¹ = a (-i) := rfl
-
-theorem quaternionGroup_xa_inv {n : ℕ} (i : ZMod (2 * n)) :
-    (xa i : QuaternionGroup n)⁻¹ = xa ((n : ZMod (2 * n)) + i) := rfl
+    (ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab) hG R S t hd
 
 theorem quaternionGroup_exists_conj_eq_inv {n : ℕ} [NeZero n] (hn : Even n)
     (g : QuaternionGroup n) : ∃ h : QuaternionGroup n, h * g * h⁻¹ = g⁻¹ := by
@@ -89,12 +86,12 @@ theorem quaternionGroup_exists_conj_eq_inv {n : ℕ} [NeZero n] (hn : Even n)
   cases g with
   | a i =>
     refine ⟨xa 0, ?_⟩
-    rw [quaternionGroup_a_inv, quaternionGroup_xa_inv, xa_mul_a, xa_mul_xa]
+    rw [quaternionGroup_a_inv, inv_xa, xa_mul_a, xa_mul_xa]
     congr 1
     linear_combination h0
   | xa i =>
     refine ⟨a (m : ZMod (2 * n)), ?_⟩
-    rw [quaternionGroup_a_inv, quaternionGroup_xa_inv, a_mul_xa, xa_mul_a]
+    rw [quaternionGroup_a_inv, inv_xa, a_mul_xa, xa_mul_a]
     congr 1
     linear_combination (-1 : ZMod (2 * n)) * h0 + hnc
 

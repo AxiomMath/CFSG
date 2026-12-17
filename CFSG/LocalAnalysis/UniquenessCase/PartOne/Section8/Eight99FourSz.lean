@@ -18,6 +18,7 @@ import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

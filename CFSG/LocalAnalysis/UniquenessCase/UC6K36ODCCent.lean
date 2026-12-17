@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36ODCL227
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Defs
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs273b
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterCoreFree
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,7 +40,7 @@ theorem oddDefCharCentralizer_of_coreFree
   have hp : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
   have : Fact d.1.characteristic.Prime := ⟨hp⟩
   have hZ : center (CatGrp d) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.center_eq_bot_of_simple hsimp hnab
+    sd_center_eq_bot_of_simple hsimp hnab
   have hεo : orderOf ε = d.1.characteristic := orderOf_eq_prime hεp hε1
   have hInnN : (innerAut (CatGrp d)).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
@@ -47,7 +48,7 @@ theorem oddDefCharCentralizer_of_coreFree
   have hRle : R ≤ GLAPPrimeCoreOf d.1.characteristic
       (H ⊓ centralizer ({ε} : Set (MulAut (CatGrp d)))) := by
     refine CFSG.HardMathSupport.Dickson.I271.le_glaPPrimeCoreOf_of_normal' hp
-      (fun r hr => ⟨mem_sup_right hr, mem_centralizer_singleton_iff.2 (hRc r hr)⟩) ?_ ?_
+      (fun r hr => ⟨Subgroup.mem_sup_right hr, mem_centralizer_singleton_iff.2 (hRc r hr)⟩) ?_ ?_
     · refine ⟨fun n hn g => ?_⟩
       rw [mem_subgroupOf] at hn ⊢
       obtain ⟨hgH, hgC⟩ := g.2

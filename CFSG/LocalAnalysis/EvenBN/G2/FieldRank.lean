@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.FieldNatural
 
 import CFSG.LocalAnalysis.EvenBN.Common.RadicalRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

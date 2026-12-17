@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldActive
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldActiveSupport
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecDiag
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_involution_not_mem_zStarIn_of_l34
   obtain ⟨hU, P, hP, htP⟩ := exists_unitary_invariant_sylow hT hL
   have hJ : ⁅J, J⁆ = J := by
     obtain ⟨-, -, -, hJa, hJc, -, -⟩ := hT
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   obtain ⟨hinv, hcard8, -, -, -, -, ⟨D, hDle, hDinf, hDsup⟩, -⟩ :=
     L34Facts.l34UnitaryCentralizerFact G J P t hJ hL hU hP htP
   set C := P ⊓ zStarIn J ⊓ centralizer ({t} : Set G) with hCdef

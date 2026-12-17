@@ -46,11 +46,11 @@ theorem sup_zpowers_eq {B : Subgroup X} {a b : X} (h : b⁻¹ * a ∈ B) :
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
     have : a = b * (b⁻¹ * a) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left h)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left h)
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
     have : b = a * (b⁻¹ * a)⁻¹ := by group
     rw [this]
-    exact mul_mem (mem_sup_right (mem_zpowers a)) (mem_sup_left (inv_mem h))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers a)) (Subgroup.mem_sup_left (inv_mem h))
 
 theorem eq_E_of_elem_le_T (F : S.Frame) {A : Subgroup X} (hA : ElemAbelianTwo A)
     (hAT : A ≤ S.data.T) (hcard : Nat.card A = 16) :
@@ -67,10 +67,10 @@ theorem eq_E_of_elem_le_T (F : S.Frame) {A : Subgroup X} (hA : ElemAbelianTwo A)
   have hle : A ≤ S.B ⊔ zpowers a := by
     intro g hg
     rcases mem_B_or_of_comm haT ha2 haB (hAT hg) (hA.comm g hg a haA) with h | h
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : g = g * a * a⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left h) (inv_mem (mem_sup_right (mem_zpowers a)))
+      exact mul_mem (Subgroup.mem_sup_left h) (inv_mem (Subgroup.mem_sup_right (mem_zpowers a)))
   have heq : A = S.B ⊔ zpowers a := Subgroup.eq_of_le_of_card_ge hle (by
     rw [card_sup_of_not_mem elemAbelianTwo_B ha2 haB hcomm, S.card_B, hcard])
   rcases mem_yB_or F haT ha2 haB with h | h

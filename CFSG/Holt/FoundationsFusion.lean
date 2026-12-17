@@ -46,10 +46,6 @@ theorem index_ne_two_of_forall_monoidHom_eq_one
   rw [htop, Subgroup.index_top] at hN
   exact absurd hN (by norm_num)
 
-theorem subgroup_index_ne_two_of_isSimpleGroup [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) (N : Subgroup G) : N.index ≠ 2 :=
-  index_ne_two_of_forall_monoidHom_eq_one (monoidHom_eq_one_of_isSimpleGroup hnonab) N
-
 end ExponentTwo
 
 end CFSG.Holt

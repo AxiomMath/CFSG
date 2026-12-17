@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartTwo.Sec4.Item447Proof
 public import CFSG.RankThree.PartTwo.KFacts.L34CenterProof
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -44,7 +46,7 @@ theorem quasisimple_of_residual (hres : Item4_52Residual) (hX : SectionFourHyp X
     (h9 : ¬ 9 ∣ Nat.card K) (ψ : X ⧸ K ≃* projSL 3 (GaloisField 2 2)) :
     IsQuasisimple (X ⧸ CFSG.pCore 2 X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (X ⧸ K) := ψ.isSimpleGroup
   have hNn : (CFSG.pCore 2 X).Normal := CFSG.pCore_normal
   have hNK : CFSG.pCore 2 X ≤ K := Census.le_of_isSolvable_of_normal hNn
@@ -75,7 +77,7 @@ theorem rank3II_4_52_of_residual
   obtain ⟨K, _, hKs, h9, ⟨ψ⟩⟩ := exists_solvable_quotient_projSL hA3 hL h3L hAL hZ
   have : Group.IsPerfect L := hL.1
   exact ⟨hL.1, hL.2.1,
-    quasisimple_of_residual hres (sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ⟩
+    quasisimple_of_residual hres (Census.sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ⟩
 
 end Main
 

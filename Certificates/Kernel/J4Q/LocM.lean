@@ -36,8 +36,6 @@ theorem zml_chk : eqLK ZML (fstsK (ptsK OR.s1)) = true := by quickRfl
 theorem zMasks_ZML : zMasks = ZML := by
   rw [zMasks_eq, eqLK_spec zml_chk]
 
-theorem w0_wf : w0.wf = true := by decide
-
 theorem pathM_enc {i : Nat} (hi : i < 6) : WfA (pathRows (repPaths.getD (1 + 1 * i) [])) ∧
     encR (pathRows (repPaths.getD (1 + 1 * i) [])) = getN one MLs i := by
   have hm := allR_spec ml_chk i hi

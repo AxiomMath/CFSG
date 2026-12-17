@@ -69,3 +69,37 @@ structure Lemma24Setup [Finite G] (p : ℕ) (B D : Subgroup G) (b : G) (L : Subg
   ∃ g ∈ B, L' = GLBConj g L
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns
+
+public theorem isExc_of_equiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : IsSLThreeExc Y ∨ IsSUThreeExc Y) : IsSLThreeExc Y' ∨ IsSUThreeExc Y' := by
+  rcases h with ⟨K, _, _, hK, ⟨f⟩⟩ | ⟨K, _, _, q, hK, hq, ⟨f⟩⟩
+  · exact Or.inl ⟨K, inferInstance, inferInstance, hK, ⟨e.symm.trans f⟩⟩
+  · exact Or.inr ⟨K, inferInstance, inferInstance, q, hK, hq, ⟨e.symm.trans f⟩⟩
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.LocalBalance
+
+public theorem isSUThreeExc_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : IsSUThreeExc Y) : IsSUThreeExc Y' := by
+  obtain ⟨K, hK, hf, q, hc, hq, ⟨f⟩⟩ := h
+  exact ⟨K, hK, hf, q, hc, hq, ⟨e.symm.trans f⟩⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.LocalBalance
+
+public theorem isSLThreeExc_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : IsSLThreeExc Y) : IsSLThreeExc Y' := by
+  obtain ⟨K, hK, hf, hc, ⟨f⟩⟩ := h
+  exact ⟨K, hK, hf, hc, ⟨e.symm.trans f⟩⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator

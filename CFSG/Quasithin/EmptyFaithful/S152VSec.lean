@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,26 +31,6 @@ theorem normal_pGroup_le_ker [IsSimpleGroup M] (hM : ¬ IsPGroup 2 M) {A : Type*
     exact ⟨⟨z, hz⟩, rfl⟩
 
 variable {G : Type*} [Group G]
-
-omit [Group M] in
-theorem mem_sup_of_le_normalizer {H N : Subgroup G} (hH : H ≤ Subgroup.normalizer (N : Set G)) {x : G}
-    (hx : x ∈ H ⊔ N) : ∃ h ∈ H, ∃ n ∈ N, x = h * n := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ n ∈ N, x = h * n}
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, n₁, hn₁, rfl⟩ ⟨h₂, hh₂, n₂, hn₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, (h₂⁻¹ * n₁ * h₂) * n₂, N.mul_mem ?_ hn₂, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hH (H.inv_mem hh₂)) n₁).1 hn₁
-        simpa using this
-      one_mem' := ⟨1, H.one_mem, 1, N.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, n, hn, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, h * n⁻¹ * h⁻¹, ?_, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hH hh) n⁻¹).1 (N.inv_mem hn)
-        exact this }
-  have hHS : H ≤ S := fun h hh => ⟨h, hh, 1, N.one_mem, by simp⟩
-  have hNS : N ≤ S := fun n hn => ⟨1, H.one_mem, n, hn, by simp⟩
-  exact (sup_le hHS hNS) hx
 
 theorem exists_hom_of_normalizes (A' H N : Subgroup G) (hAN : A' ≤ Subgroup.normalizer (N : Set G))
     (hHN : H ≤ Subgroup.normalizer (N : Set G)) (f : A' →* M)
@@ -117,7 +98,7 @@ theorem exists_hom_of_normalizes (A' H N : Subgroup G) (hAN : A' ≤ Subgroup.no
         rw [hwd _ _ _ h12 hprod, map_mul] }
   refine ⟨B, g, fun h hh => hh.1, fun m => ?_⟩
   obtain ⟨a, rfl⟩ := hf m
-  obtain ⟨h, hh, n, hn, hhn⟩ := mem_sup_of_le_normalizer hHN (hAH a.2)
+  obtain ⟨h, hh, n, hn, hhn⟩ := mem_sup_of_normalizer hHN (hAH a.2)
   have hBh : h ∈ B := ⟨hh, a, by rw [hhn]; simp [N.inv_mem hn]⟩
   refine ⟨⟨h, hBh⟩, ?_⟩
   have h1 := Classical.choose_spec (hB ⟨h, hBh⟩)
@@ -407,34 +388,6 @@ end Generated
 section Misc
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_commutator_left (A B : Subgroup G) :
-    A ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ a ∈ A, ∀ c ∈ ⁅A, B⁆, a * c * a⁻¹ ∈ ⁅A, B⁆ := by
-    intro a ha c hc
-    have hle : ⁅A, B⁆ ≤ (⁅A, B⁆).comap (MulAut.conj a).toMonoidHom := by
-      rw [Subgroup.commutator_def, Subgroup.closure_le]
-      rintro _ ⟨x, hx, y, hy, rfl⟩
-      show (MulAut.conj a).toMonoidHom ⁅x, y⁆ ∈ ⁅A, B⁆
-      have e : (MulAut.conj a).toMonoidHom ⁅x, y⁆ = ⁅a * x, y⁆ * ⁅a, y⁆⁻¹ := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [e]
-      exact (⁅A, B⁆).mul_mem (Subgroup.commutator_mem_commutator (A.mul_mem ha hx) hy)
-        ((⁅A, B⁆).inv_mem (Subgroup.commutator_mem_commutator ha hy))
-    exact hle hc
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => key a ha c hc, fun hc => ?_⟩
-  have h1 := key a⁻¹ (A.inv_mem ha) _ hc
-  have e : a⁻¹ * (a * c * a⁻¹) * a⁻¹⁻¹ = c := by group
-  rwa [e] at h1
-
-theorem le_normalizer_commutator_right (A B : Subgroup G) :
-    B ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.commutator_comm]
-  exact le_normalizer_commutator_left B A
 
 theorem exists_section_of_le_map {M : Type*} [Group M] (e : G ≃* G) {X B : Subgroup G}
     (hB : B ≤ X.map e.toMonoidHom) (g : B →* M) (hg : Function.Surjective g) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSK
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -185,7 +186,7 @@ theorem Ecomm_fix {g' : N} (hg' : (g' : N ⧸ C') = z2) (hg3 : g' * g' * g' = 1)
     have hxb : d * q' = q' * d := (h.triv1 q' (mem_preimg.1 hq') d hd).symm
     have hxx : d * d' = d' * d := h.D2_comm d hd d' hd'
     have hxa : d' * q = q * d' := (h.triv1 q (mem_preimg.1 hq) d' hd').symm
-    rw [commutator_mul_central hxb hxx hxa, mem_centralizer_singleton_iff]
+    rw [commutator_mul_commuting hxb hxx hxa, mem_centralizer_singleton_iff]
     have c1 : Commute q g' := by
       show q * g' = g' * q
       calc q * g' = (g' * q * g'⁻¹) * g' := by rw [hqc]

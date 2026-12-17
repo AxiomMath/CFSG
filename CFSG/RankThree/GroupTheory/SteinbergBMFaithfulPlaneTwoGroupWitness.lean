@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,10 +28,10 @@ theorem characteristic_two_type_faithful_plane_two_group_witness [Finite G]
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := normalizer (Q : Set G) with hH
-  have hQS : Q ≤ S := le_inSubgroup_pCore_of_normal hQ2 le_normalizer le_rfl
+  have hQS : Q ≤ S := SteinbergBY.le_inSubgroup_pCore hQ2 le_normalizer le_rfl
   have hS1 : S ≠ ⊥ := fun h => hQ1 (le_bot_iff.mp (h ▸ hQS))
   have hS2 : IsPGroup 2 S := (CFSG.pCore_isPGroup (p := 2) (G := H)).map H.subtype
-  have hAS : A ≤ normalizer (S : Set G) := hAQ.trans (le_normalizer_inSubgroup_pCore 2 H)
+  have hAS : A ≤ normalizer (S : Set G) := hAQ.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H)
   have hfaith : A ⊓ centralizer (S : Set G) = ⊥ := by
     rw [eq_bot_iff]
     intro a ⟨haA, haC⟩
@@ -39,7 +42,7 @@ theorem characteristic_two_type_faithful_plane_two_group_witness [Finite G]
     have : a ∈ A ⊓ S := ⟨haA, haS⟩
     rwa [hdisj.eq_bot] at this
   refine ⟨⟨hS1, hS2, hAS⟩, hfaith, ?_⟩
-  have hBe : CFSG.IsElementaryAbelian p B := isElementaryAbelian_of_le hA hBA
+  have hBe : CFSG.IsElementaryAbelian p B := IsElementaryAbelian.of_le hA hBA
   have hpS : ¬ p ∣ Nat.card S := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS2
     rw [hk]
@@ -47,7 +50,7 @@ theorem characteristic_two_type_faithful_plane_two_group_witness [Finite G]
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
   have hBN : ∀ b ∈ B, B ≤ normalizer ((S ⊓ centralizer ({b} : Set G) : Subgroup G) : Set G) := by
     intro b hb
-    refine le_normalizer_of_forall_conj_mem fun c hc x hx => ⟨?_, ?_⟩
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc x hx => ⟨?_, ?_⟩
     · exact (mem_normalizer_iff.mp (hAS (hBA hc)) x).mp hx.1
     · have hcb : c * b = b * c := congrArg Subtype.val (hBe.is_comm.comm ⟨c, hc⟩ ⟨b, hb⟩)
       have hxb : x * b = b * x := mem_centralizer_singleton_iff.mp hx.2

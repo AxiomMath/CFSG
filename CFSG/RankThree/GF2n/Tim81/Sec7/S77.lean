@@ -84,7 +84,7 @@ theorem Sec7Hyp.exists_l2Datum_of_centralizes (hS : Sec7Hyp M V n f)
       _ ≤ conjSubgroup k⁻¹ (cenOf (A₁ ⊔ A₂)) := conjSubgroup_mono hBc
       _ = cenOf (conjSubgroup k⁻¹ (A₁ ⊔ A₂)) :=
             (centralizer_conjSubgroup_eq k⁻¹ (A₁ ⊔ A₂)).symm
-      _ = cenOf (conjSubgroup k⁻¹ A₁ ⊔ conjSubgroup k⁻¹ A₂) := by rw [conjSubgroup_sup]
+      _ = cenOf (conjSubgroup k⁻¹ A₁ ⊔ conjSubgroup k⁻¹ A₂) := by rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup]
   have hnot : conjSubgroup (k⁻¹ * b) V ∉ gammaAt V := by
     intro hmem
     have h1 : conjSubgroup k (conjSubgroup (k⁻¹ * b) V) ∈ gammaAt V :=
@@ -121,7 +121,7 @@ theorem Sec7Hyp.commutator_mem_gammaStab (hS : Sec7Hyp M V n f) (h74 : Sec7.Stmt
     hS.Pc_le_normalizer_sylowRoots h74 h76U hSR hVS
   have hPgNorm : conjSubgroup g (Pc M V) ≤
       Subgroup.normalizer (conjSubgroup g (sylowRoots (gammaL V) (gammaAt V) S) : Set G) := by
-    rw [normalizer_conjSubgroup]
+    rw [Stroth80.normalizer_conj_aux]
     exact conjSubgroup_mono hPnorm
   have hW'ab : ∀ u ∈ conjSubgroup g (sylowRoots (gammaL V) (gammaAt V) S),
       ∀ v ∈ conjSubgroup g (sylowRoots (gammaL V) (gammaAt V) S), u * v = v * u := by

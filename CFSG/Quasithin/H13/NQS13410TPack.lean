@@ -36,8 +36,6 @@ open Equiv CFSG.Permutation.FinPack
     1070130, 83250, 4526115, 5505315, 87075, 1066275, 3280980, 2294100, 1061460, 74580, 2297925,
     3277125, 78405, 1057605]
 
-theorem rd_enc6(g : Perm (Fin 6)) (i : Fin 6) : rd (enc g) i = g i := rd_enc (by norm_num) g i
-
 theorem enc_mul6 (σ τ : Perm (Fin 6)) : mulK 6 (enc σ) (enc τ) = enc (σ * τ) :=
   (enc_mul (by norm_num) σ τ).symm
 
@@ -65,9 +63,9 @@ theorem word_of_check (k : Fin 6) (D P : List (Perm (Fin 6))) (E Dc Pc : List �
     allK_iff.1 hc _ (memK_iff.1 (hE g hs))
   rw [lo6_pc6, hi6_pc6, wordEntry, Bool.or_eq_true, Bool.not_eq_true'] at hm
   have hh : wordHyp k (P.map enc) (enc g) = true := by
-    have e0 : rd (enc g) 0 = (g 0 : ℕ) := rd_enc6 g 0
-    have e4 : rd (enc g) 4 = (g 4 : ℕ) := rd_enc6 g 4
-    have e5 : rd (enc g) 5 = (g 5 : ℕ) := rd_enc6 g 5
+    have e0 : rd (enc g) 0 = (g 0 : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 g 0
+    have e4 : rd (enc g) 4 = (g 4 : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 g 4
+    have e5 : rd (enc g) 5 = (g 5 : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 g 5
     have hm' : memK (enc g) (P.map enc) = false := by
       rw [← Bool.not_eq_true, memK_iff, ← mem_iff_enc (by norm_num)]
       exact hgP

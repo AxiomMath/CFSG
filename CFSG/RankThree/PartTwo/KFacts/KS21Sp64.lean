@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.GH74.KGroups.FieldGF
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -612,7 +613,7 @@ theorem zElt_zero : zElt 0 0 = 1 := mat_injective (by
 theorem card_centralizer_map (α : Sp ≃* Sp) (z : Sp) :
     Nat.card (Subgroup.centralizer ({α z} : Set Sp)) =
       Nat.card (Subgroup.centralizer ({z} : Set Sp)) := by
-  rw [← map_centralizer_singleton, Subgroup.card_map_of_injective α.injective]
+  rw [← lmap_centralizer, Subgroup.card_map_of_injective α.injective]
 
 theorem longRoots_invariant (α : Sp ≃* Sp) (z : Sp) (hz : z ∈ longRoots) : α z ∈ longRoots := by
   obtain ⟨hz2, ⟨S, hzS, hzC⟩, h17⟩ := hz

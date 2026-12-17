@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard03Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -17,7 +19,7 @@ private theorem isKleinFour_subgroupOf_of_le {X A : Subgroup Y} (hAX : A ≤ X)
   · exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAX).toEquiv).trans hA.card_four
   · apply Subtype.ext
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-    exact FooteLit.sq_eq_one_of_isKleinFour hA (Subgroup.mem_subgroupOf.mp hx)
+    exact kleinFour_sq hA (Subgroup.mem_subgroupOf.mp hx)
 
 private theorem ncard_eq_four {B : Subgroup Y} (hB : IsKleinFour B) :
     (B : Set Y).ncard = 4 := by
@@ -81,7 +83,7 @@ private theorem joined_to_X {X : Subgroup Y} {z : Y} (hz2 : orderOf z = 2) (hzc 
     rintro rfl
     simp at hz2
   have hb_sq : b * b = 1 := by
-    have h := FooteLit.sq_eq_one_of_isKleinFour hB hbB
+    have h := kleinFour_sq hB hbB
     rwa [pow_two] at h
   have hzb : Commute z b := (Subgroup.mem_center_iff.mp hzc b).symm
   have hbz' : z ≠ b := fun h => hbz h.symm
@@ -94,7 +96,7 @@ private theorem joined_to_X {X : Subgroup Y} {z : Y} (hz2 : orderOf z = 2) (hzc 
     ⟨hB, hV, le_centralizer_kleinFour hz_sq hb_sq hzb B
       (fun g _ => Subgroup.mem_center_iff.mp hzc g)
       (fun g hg => FooteLit.commute_of_sq_eq_one
-        (fun x hx => FooteLit.sq_eq_one_of_isKleinFour hB hx) hg hbB)⟩
+        (fun x hx => kleinFour_sq hB hx) hg hbB)⟩
   obtain ⟨x, hxX, hxc'⟩ := hcov b
   obtain ⟨c, hcC, hxc⟩ : ∃ c ∈ centralizer (X : Set Y), x * c = b :=
     ⟨x⁻¹ * b, hxc', mul_inv_cancel_left x b⟩

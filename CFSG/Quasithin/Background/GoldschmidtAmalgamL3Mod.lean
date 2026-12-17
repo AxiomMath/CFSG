@@ -44,7 +44,7 @@ theorem conjClosure_le_pCoreOf_left : conjClosure V B ≤ pCoreOf 2 A := by
   have hxU : k * x * k⁻¹ ∈ conjClosure V B := HypF91.conjSub_le_conjClosure hk hx'
   have hmem : k * x * k⁻¹ ∈ A ⊓ B ⊓ Subgroup.centralizer (V : Set D) :=
     ⟨h.gold.pCoreOf_right_le hxQ, Subgroup.mem_centralizer_iff.mpr fun v hv =>
-      isElemAbelian_comm h.abelian (le_conjClosure V B hv) hxU⟩
+      StandardType.a8nr_comm_of_mem h.abelian (le_conjClosure V B hv) hxU⟩
   rwa [inf_inf_centralizer_eq_pCoreOf h.natural] at hmem
 
 theorem pCoreOf_inf_centralizer_eq_coreIn :
@@ -53,7 +53,7 @@ theorem pCoreOf_inf_centralizer_eq_coreIn :
   apply le_antisymm
   · have hBN : B ≤ Subgroup.normalizer
         ((pCoreOf 2 B ⊓ Subgroup.centralizer (conjClosure V B : Set D) : Subgroup D) : Set D) :=
-      le_normalizer_inf (le_normalizer_pCoreOf 2 B)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_pCoreOf 2 B)
         ((le_normalizer_conjClosure V B).trans (normalizer_le_normalizer_centralizer _))
     refine le_coreIn (inf_le_left.trans (pCoreOf_le 2 B)) hBN fun x hx => ⟨?_, hx.1⟩
     have hmem : x ∈ A ⊓ B ⊓ Subgroup.centralizer (V : Set D) :=
@@ -80,7 +80,7 @@ theorem conjClosure_le_coreIn : conjClosure V B ≤ coreIn (pCoreOf 2 A ⊓ pCor
   rw [← h.pCoreOf_inf_centralizer_eq_coreIn]
   intro u hu
   exact ⟨h.conjClosure_le_pCoreOf_right hu, Subgroup.mem_centralizer_iff.mpr fun w hw =>
-    isElemAbelian_comm h.abelian hw hu⟩
+    StandardType.a8nr_comm_of_mem h.abelian hw hu⟩
 
 end GoldHyp3
 

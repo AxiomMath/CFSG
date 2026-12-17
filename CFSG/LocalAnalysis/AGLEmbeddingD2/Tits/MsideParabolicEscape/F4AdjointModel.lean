@@ -12,9 +12,6 @@ open CFSG.Blueprint.Chevalley Module
 
 @[expose] def rt (k : ℕ) : Fin Tag.F4.rank → ℤ := Tag.F4.rootCertificate.root k
 
-theorem certRoots_length : Tag.F4.rootCertificate.roots.length = 48 := by
-  rw [Tag.rootCertificate_length]; rfl
-
 theorem isRoot_rt {k : ℕ} (hk : k < 48) : IsRoot Tag.F4 (rt k) :=
   RootCertificate.isRoot_root Tag.F4.rootCertificate_check k (by rw [certRoots_length]; exact hk)
 
@@ -130,13 +127,13 @@ theorem lab_bijective : Function.Bijective lab :=
 
 theorem toVec_apply_lab (m : ℕ) (q : Fin 52) :
     toVec R m (lab q) = if m.testBit q then 1 else 0 := by
-  rw [toVec, Finsupp.finsetSum_apply, Finset.sum_eq_single q]
+  rw [toVec, sum_apply, Finset.sum_eq_single q]
   · split_ifs <;> simp
   · intro k _ hk
     split_ifs
     · rw [Finsupp.single_apply, ite_eq_right_iff]
       intro h
-      exact absurd (lab_bijective.1 h) hk
+      exact absurd (lab_bijective.1 h).symm hk
     · rfl
   · simp
 

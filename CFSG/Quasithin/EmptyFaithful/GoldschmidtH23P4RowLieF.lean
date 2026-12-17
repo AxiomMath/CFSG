@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Core
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutLie
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -15,7 +16,7 @@ theorem rowOK_of_isPSU33 {X : Type} [Group X] [Finite X] (h : IsPSU 3 3 1 X) : R
   center := CFSG.Quasithin.SBc11.center_eq_bot_of_list (Or.inr (Or.inr h))
   out := CFSG.Quasithin.H23Out.out5Pow_of_isPSU33 h
   idx := NoFiveIndex.of_not_dvd_card (by
-    rw [CFSG.Quasithin.SBc11.card_of_isPSU_three_three h]
+    rw [Vol2.Ch11.SecA.card_of_isPSU_three h]
     norm_num)
 
 end U33

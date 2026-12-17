@@ -129,7 +129,7 @@ theorem mem_V1_of_fix_c (hS : S.Hyp138) (hhat : ¬ IsHatA6 L)
         have e := actH_modMk hV₁ hUV hUN ⟨c, hcH⟩ hu
         rw [← hk] at e
         rw [show modMk hUV (c * u * c⁻¹) hcu = k (modMk hUV u hu) from e.symm]
-        exact G6.mem_commV_of_mem (Subgroup.mem_zpowers k) _
+        exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers k) _
       · have hvU : _ ∈ conjClosure S.V3 H := (hF.V₁_le_Vp.trans (le_conjClosure _ _)) hv
         refine ⟨hvU, ?_⟩
         have : modMk hUV _ hvU = 1 := Subtype.ext ((secMk_eq_one_iff).mpr hv)
@@ -143,9 +143,9 @@ theorem mem_V1_of_fix_c (hS : S.Hyp138) (hhat : ¬ IsHatA6 L)
   have hka : k (modMk hUV a ha) = modMk hUV a ha := by
     rw [hk, actH_modMk hV₁ hUV hUN ⟨c, hcH⟩ ha]
     exact Subtype.ext ((secMk_eq_secMk_iff).mpr hfix)
-  have hbot := G64.commV_inf_fixV_of_pow_three hW2 hk3
+  have hbot := commV_inf_fixV_ch615 hW2 hk3
   have h1 : modMk hUV a ha ∈ commV (Subgroup.zpowers k) ⊓ fixV (Subgroup.zpowers k) :=
-    ⟨hmk a ha, G64.fixV_zpowers_iff.mpr hka⟩
+    ⟨hmk a ha, mem_fixV_zpowers_iff_apply.mpr hka⟩
   rw [hbot, Subgroup.mem_bot] at h1
   exact (secMk_eq_one_iff).mp (congrArg Subtype.val h1)
 

@@ -83,7 +83,7 @@ private theorem exists_sylow_sup_mem {D : Data G} {Ch : Choice2011 G}
   obtain ⟨S, hXS⟩ := hXPq.exists_le_sylow
   let Q₁ : Subgroup G := (S : Subgroup ↥P).map P.subtype
   have hQ₁sylP : CFSG.ABGLocalTools.IsSylowOf d.q Q₁ P := ⟨S, rfl⟩
-  have hPM : P ≤ D.M := sup_le (uc22p21c_pCoreOf_le D.M) d.hQM
+  have hPM : P ≤ D.M := sup_le (uc22p20b_pCoreOf_le D.M) d.hQM
   have hQ₁M : Q₁ ≤ D.M := hQ₁sylP.le.trans hPM
   have hPbar : P = barPreimage D.M d.E := by
     rw [← d.hEQ, barPreimage_barImage_eq_sup_pCore d.hQM]

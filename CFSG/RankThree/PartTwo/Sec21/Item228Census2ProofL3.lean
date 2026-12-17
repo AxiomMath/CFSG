@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofRee
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -56,7 +57,7 @@ theorem not_five_dvd_card_statedProj_statedSU_three' {p f : ℕ} (hp : p.Prime) 
   have hP := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU (K := K) (n := 3) hp hf hK
     (by norm_num)
   have hq1 : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
-  rw [prod_Icc_two_three_unitary _ hq1] at hP
+  rw [prod_toNat_icc _ hq1] at hP
   rw [hP]
   set q := p ^ f
   obtain ⟨h0, h2, -, h3⟩ := not_five_dvd_factors hq

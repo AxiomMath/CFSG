@@ -74,7 +74,7 @@ theorem le_pPrimeCoreOf_sup_of_case2ii {O X : Subgroup G}
   · exact sup_le (hOX.trans (Sec6.normalizer_le_normalizer_theta X))
       (Sec6.le_normalizer_theta X)
   · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (Sec6.theta_solvable_and_not_dvd X).2
+      (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X).2
 
 theorem normalizer_centralizer_facts_of_case2ii {X W Z : Subgroup G}
     {A : Subgroup G} {c d : G} (hA : IsMulCommutative A) (hcA : c ∈ A) (hdA : d ∈ A)

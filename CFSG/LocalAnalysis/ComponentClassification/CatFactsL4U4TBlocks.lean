@@ -233,3 +233,16 @@ theorem eq_of_inv_bd {M : Matrix (Fin 4) (Fin 4) F}
 end TBlocks
 
 end CFSG.ComponentClassification.CatFactsL4U4
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsL4U4.StabU
+open Matrix
+open TBlocks
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem det_jj : (jj : Matrix (Fin 2) (Fin 2) K).det = 1 := by
+  simp [jj, Matrix.det_fin_two]
+
+end CFSG.ComponentClassification.CatFactsL4U4.StabU

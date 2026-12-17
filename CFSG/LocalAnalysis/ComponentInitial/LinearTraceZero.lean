@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -144,10 +145,6 @@ private theorem opQ_tzH : opQ k (tzH k) = (4 : k) • tzF k := by
 private theorem opQ_tzF : opQ k (tzF k) = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [opQ_apply, tzF]
-
-private theorem four_ne_zero_of_two_ne_zero (h2 : (2 : k) ≠ 0) : (4 : k) ≠ 0 := by
-  rw [show (4 : k) = 2 * 2 by norm_num]
-  exact mul_ne_zero h2 h2
 
 private theorem opP_eq_zero (h2 : (2 : k) ≠ 0) {X : traceZeroMatrices k} (h : opP k X = 0) :
     X.1 1 0 = 0 ∧ X.1 0 0 = 0 := by

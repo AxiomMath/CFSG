@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.GammaUSylowK
 public import CFSG.Certificates.Kernel.GammaUSigmaSound
 public import CFSG.GF2Type.Smith1979.GammaU.SylowFacts
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -143,17 +145,6 @@ theorem conjStep_spec {x : Nat} {e : List Nat} (h : conjStep SP SI Y ZP DP n x e
   · rw [hd, _root_.Bool.cond_true, Nat.beq_eq] at h
     exact Or.inl ⟨Nat.eq_of_beq_eq_true hd, h⟩
 
-theorem strict_of_succ {g : Nat → Nat} (h : ∀ x, x + 1 < n → g x < g (x + 1)) :
-    ∀ a b, a < b → b < n → g a < g b := by
-  intro a b
-  induction b with
-  | zero => intro hab; omega
-  | succ b ih =>
-    intro hab hb
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hab with hab | rfl
-    · exact (ih hab (by omega)).trans (h b hb)
-    · exact h a hb
-
 variable {T O PS B : List Nat} {TL WD : List (List Nat)} {TR R : List (List (List Nat))} {k m : Nat}
 
 theorem letter (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 m) {l : Nat} (hl : l < 4) :
@@ -219,13 +210,6 @@ theorem conj_spec (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 m)
   exact fun x hx => key _ x hx rfl
 
 end Conj
-
-theorem factorization_five_eq_one {n m : ℕ} (h : n = 5 * m) (hm : ¬ 5 ∣ m) :
-    n.factorization 5 = 1 := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 5)
-  rw [h, show 5 * m = 5 ^ 1 * m by ring, Nat.factorization_mul (by norm_num) hm0,
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm]
 
 theorem card_normalizer_dvd_of {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 17280)
     (f : Fin 576 → Subgroup G) (hf : Function.Injective f) (hf5 : ∀ x, Nat.card (f x) = 5)

@@ -45,6 +45,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -84,15 +85,6 @@ private theorem decomp_of_indep {F : Type} [Field F] (e₁ e₂ e₃ : Fin 3 →
   obtain ⟨c, hc⟩ : ∃ c : Fin 3 → F, P *ᵥ c = x :=
     ⟨P⁻¹ *ᵥ x, by rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv P hdet, Matrix.one_mulVec]⟩
   exact ⟨c 0, c 1, c 2, by rw [← hc, hcol]⟩
-
-private theorem exists_mulVec_ne_zero_of_ne {F : Type} [Field F] {M : Matrix (Fin 3) (Fin 3) F}
-    (hM : M ≠ 0) : ∃ v : Fin 3 → F, M *ᵥ v ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hM
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
 
 private theorem upper_of_entries {F : Type} [Field F] (M : Matrix (Fin 3) (Fin 3) F)
     (h10 : M 1 0 = 0) (h20 : M 2 0 = 0) (h21 : M 2 1 = 0) :
@@ -164,7 +156,7 @@ theorem exists_triangularizing_of_nilpotent {F : Type} [Field F]
           i j = 0 := by
   by_cases hN2 : N ^ 2 = 0
   ·
-    obtain ⟨v, hv⟩ := exists_mulVec_ne_zero_of_ne hN0
+    obtain ⟨v, hv⟩ := linConj_exists_mulVec_ne_zero hN0
     have hNN : ∀ x : Fin 3 → F, N *ᵥ (N *ᵥ x) = 0 := fun x => by
       rw [Matrix.mulVec_mulVec, ← sq, hN2, Matrix.zero_mulVec]
     obtain ⟨w, hwK, hwS⟩ : ∃ w : Fin 3 → F, N *ᵥ w = 0 ∧ w ∉ Submodule.span F {N *ᵥ v} := by
@@ -172,10 +164,10 @@ theorem exists_triangularizing_of_nilpotent {F : Type} [Field F]
       push Not at hcon
       have hRK : LinearMap.range (Matrix.toLin' N) ≤ LinearMap.ker (Matrix.toLin' N) := by
         rintro _ ⟨x, rfl⟩
-        exact LinearMap.mem_ker.2 (by simpa only [Matrix.toLin'_apply] using hNN x)
+        exact LinearMap.mem_ker.2 (by simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hNN x)
       have hkerle : LinearMap.ker (Matrix.toLin' N) ≤ Submodule.span F {N *ᵥ v} := by
         intro x hx
-        exact hcon x (by simpa only [LinearMap.mem_ker, Matrix.toLin'_apply] using hx)
+        exact hcon x (by simpa only [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hx)
       have hrn := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' N)
       rw [Module.finrank_fin_fun] at hrn
       have h1 : Module.finrank F (Submodule.span F {N *ᵥ v}) = 1 := finrank_span_singleton hv
@@ -223,7 +215,7 @@ theorem exists_triangularizing_of_nilpotent {F : Type} [Field F]
         add_zero, zero_add]
     · rw [hyw, hr, zero_smul, add_zero]
   ·
-    obtain ⟨v, hv⟩ := exists_mulVec_ne_zero_of_ne hN2
+    obtain ⟨v, hv⟩ := linConj_exists_mulVec_ne_zero hN2
     have h22 : N ^ 2 * N ^ 2 = 0 := by
       rw [← pow_add]
       show N ^ (3 + 1) = 0

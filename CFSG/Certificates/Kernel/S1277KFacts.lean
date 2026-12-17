@@ -30,10 +30,6 @@ theorem comb_dec (u : List ℕ) (e : ℕ) :
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ZMod.val_natCast, Nat.mod_mod,
     Fin.val_zero, Fin.val_one, Fin.val_two]
 
-theorem comb_single (u : Fin 3 → ℕ) (i : Fin 3) : comb u (Pi.single i 1) = u i := by
-  have h1 : (1 : ZMod 2).val = 1 := rfl
-  fin_cases i <;> simp [comb, h1]
-
 theorem inSpan_iff {u : List ℕ} {x : ℕ} : InSpan (uF u) x ↔ inSp u x = true := by
   rw [inSp_iff]
   unfold InSpan

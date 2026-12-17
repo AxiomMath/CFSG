@@ -39,11 +39,11 @@ private theorem exists_mem_gam_two_not_le_centralizer {D : Data G} {V₀ V : Sub
     exact iSup₂_le hall
   have hVleCi : V ≤ F12.Ci 2 D.T V := by
     rw [F12.Ci]
-    refine le_inf (TwelveTwentyTwo.le_T_of_hyp125 h) ?_
+    refine le_inf (s15_13A_le_T h) ?_
     intro v hv w hw
     exact (Subgroup.mem_centralizer_iff.1 (hWi hw) v hv).symm
   exact hCi ((Subgroup.centralizer_le hVleCi).trans
-    (centralizer_le_of_inCalV D (hyp123_inCalV h.1)))
+    (centralizer_le_of_inCalV D (inCalV_of_hyp123 h.1)))
 
 
 
@@ -64,7 +64,7 @@ private theorem not_le_conjSubgroup_of_mem_gam {D : Data G} {V₀ V : Subgroup G
     (CFSG.Quasithin.E3.conjSubgroup_le_iff_le_inv (A := V) (B := D.M) g⁻¹).2
       (by simpa using hVMg)
   have hVginvP : IsPGroup 2 (conjSubgroup V g⁻¹) :=
-    (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian h.pairFacts.elemAbelian).map _
+    (G92.isPGroup_two_of_elem h.pairFacts.elemAbelian).map _
   have hsyl : CFSG.Quasithin.IsSylowIn 2 D.T D.M := by
     refine ⟨D.sylowM.le, D.sylowM.isPGroup, ?_⟩
     exact (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM).2.2
@@ -138,7 +138,7 @@ private theorem four_le_mQuot_of_mem_gam {D : Data G} {V₀ V : Subgroup G}
   have hBA : B ≤ A := inf_le_left
   have hBVg : B ≤ conjSubgroup V g := hBA.trans hAg
   have hA2 : IsPGroup 2 A :=
-    CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian
+    G92.isPGroup_two_of_elem
       ((CFSG.Open.IsElemAbelian.mono (E3.isElemAbelian_conjSubgroup h.pairFacts.elemAbelian g)) hAg)
   by_contra hlt
   push Not at hlt
@@ -149,7 +149,7 @@ private theorem four_le_mQuot_of_mem_gam {D : Data G} {V₀ V : Subgroup G}
   have hCB : Subgroup.centralizer (B : Set G) ≤ conjSubgroup D.M g := by
     by_contra hnot
     have hr : rMV (conjSubgroup D.M g) (conjSubgroup V g) = rMV D.M V :=
-      CFSG.LocalAnalysis.WeakClosure81.rMV_conj (by rw [normalizer_eq_of_inCalV D (hyp123_inCalV h.1)]) g
+      CFSG.LocalAnalysis.WeakClosure81.rMV_conj (by rw [normalizer_eq_of_inCalV D (inCalV_of_hyp123 h.1)]) g
     have h6 : (6 : ℕ∞) ≤ rMV (conjSubgroup D.M g) (conjSubgroup V g) := by
       rw [hr]; exact h30
     have hle : rMV (conjSubgroup D.M g) (conjSubgroup V g) ≤
@@ -180,7 +180,7 @@ private theorem gammaOne_le_conj_of_mem_gam {D : Data G} {V₀ V : Subgroup G}
   set B : Subgroup G := A ⊓ Subgroup.centralizer (V : Set G) with hBdef
   have hBA : B ≤ A := inf_le_left
   have hA2 : IsPGroup 2 A :=
-    CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian
+    G92.isPGroup_two_of_elem
       ((CFSG.Open.IsElemAbelian.mono (E3.isElemAbelian_conjSubgroup h.pairFacts.elemAbelian g)) hAg)
   have hCT : F11.CTilde D.M V₀ V = D.M ⊓ Subgroup.centralizer (V : Set G) := by
     rw [hV0]
@@ -207,7 +207,7 @@ private theorem gammaOne_le_conj_of_mem_gam {D : Data G} {V₀ V : Subgroup G}
     have hm' := hmVgB' haA haC
     by_contra hnot
     have hr : rMV (conjSubgroup D.M g) (conjSubgroup V g) = rMV D.M V :=
-      CFSG.LocalAnalysis.WeakClosure81.rMV_conj (by rw [normalizer_eq_of_inCalV D (hyp123_inCalV h.1)]) g
+      CFSG.LocalAnalysis.WeakClosure81.rMV_conj (by rw [normalizer_eq_of_inCalV D (inCalV_of_hyp123 h.1)]) g
     have h6 : (6 : ℕ∞) ≤ rMV (conjSubgroup D.M g) (conjSubgroup V g) := by
       rw [hr]; exact h30
     have hle : rMV (conjSubgroup D.M g) (conjSubgroup V g) ≤
@@ -448,7 +448,7 @@ private theorem seventeen_seventeen_final_contradiction {D : Data G} {V₀ V L :
       (A ⊓ F11.CTilde D.M V₀ V).relIndex A :=
     CFSG.LocalAnalysis.WeakClosure81.card_barSub_eq_relIndex hVel
       hV.pairFacts.le_normalizer hV.pairFacts.le_normalizer₀ hAM
-  have hA2 : IsPGroup 2 ↥A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 ↥A := G92.isPGroup_two_of_elem hAel
   have hrel : (A ⊓ F11.CTilde D.M V₀ V).relIndex A =
       2 ^ E3.mQuot A (A ⊓ F11.CTilde D.M V₀ V) :=
     CFSG.Quasithin.E3.relIndex_eq_two_pow hA2 (A ⊓ F11.CTilde D.M V₀ V)
@@ -482,7 +482,7 @@ private theorem seventeen_seventeen_final_contradiction {D : Data G} {V₀ V L :
     gammaOne_le_conj_of_mem_gam hV hV0 h30 hA hAne hAg hmA hmAB
   have hcomm : ⁅gammaOneABarB D V₀ V A, A⁆ ≤ conjSubgroup V g := by
     have hN : conjSubgroup D.M g = normalizer (conjSubgroup V g : Set G) := by
-      rw [← normalizer_eq_of_inCalV D (hyp123_inCalV hV.1),
+      rw [← normalizer_eq_of_inCalV D (inCalV_of_hyp123 hV.1),
         CFSG.Quasithin.E3.conjSubgroup_normalizer]
     rw [Subgroup.commutator_le]
     intro x hx y hy

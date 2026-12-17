@@ -5,6 +5,7 @@ public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import Certificates.Certificate27811
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYF1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYF1Class
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.EvenSporadicStandard.Fin76b
 theorem s16F1_j3P :
     S16F1 ↥j3P := by
   obtain ⟨e, he, -⟩ := ctuc_j3_full_automorphism_permutation_model
-  obtain ⟨-, -, -, -, -, -, -, -, hrows, hcov, -⟩ := j3_centData
+  obtain ⟨-, -, -, -, -, -, -, -, hrows, hcov, -⟩ := CertificateChecks.KernelSporSch.PJ3C81.concl
   obtain ⟨a, b, ha, hb, haτ, hbτ, ha8, hb2, hba, hcard⟩ :=
     S16.f1_dihedral_of_check j3_groupData Certificates.certificate27811.2
   have hall := S16.hall_of_rows (fun r hr => (hrows r hr).2.2.1) hcov

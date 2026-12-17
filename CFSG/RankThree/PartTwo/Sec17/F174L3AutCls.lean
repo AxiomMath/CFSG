@@ -20,7 +20,7 @@ theorem ringEquiv_pow_eq_one {F : Type} [Field F] [Fintype F] [CharP F 2] {n : �
     have hfg : τ.toRingHom.comp (algebraMap (ZMod 2) F) = algebraMap (ZMod 2) F :=
       RingHom.ext_zmod _ _
     exact congrArg (fun f : ZMod 2 →+* F => f c) hfg
-  let sigma : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv hτ
+  let sigma : F ≃ₐ[ZMod 2] F := AlgEquiv.ofCommutes _ hτ
   have hsigma : sigma ^ n = 1 := by
     have hcard : Nat.card (F ≃ₐ[ZMod 2] F) = n :=
       (IsGalois.card_aut_eq_finrank (ZMod 2) F).trans hfin

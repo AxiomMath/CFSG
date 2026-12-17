@@ -74,20 +74,6 @@ theorem reflTransGen_of_norm {H K : Subgroup G} {g : G} (hg : g ∈ H)
       Or.inl ⟨g * v * g⁻¹, conj_mem_conjSub hv, ?_, hn⟩⟩
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, ho]
 
-theorem mem_normalizer_closure_pair [Finite G] {i j h : G}
-    (hi : h * i * h⁻¹ ∈ Subgroup.closure ({i, j} : Set G))
-    (hj : h * j * h⁻¹ ∈ Subgroup.closure ({i, j} : Set G)) :
-    h ∈ Subgroup.normalizer (Subgroup.closure ({i, j} : Set G) : Set G) := by
-  rw [Asc77.mem_normalizer_iff_conjSub_eq]
-  have hle : conjSub h (Subgroup.closure ({i, j} : Set G)) ≤ Subgroup.closure ({i, j} : Set G) := by
-    unfold conjSub
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨y, hy, rfl⟩
-    rcases hy with rfl | rfl
-    · exact hi
-    · exact hj
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Vtx.natCard_conjSub])
-
 theorem isPGroup_biSup {ι : Type*} [DecidableEq ι] {p : ℕ} [Fact p.Prime] (F : ι → Subgroup G) :
     ∀ s : Finset ι, (∀ i ∈ s, IsPGroup p (F i)) →
     (∀ i ∈ s, ∀ j ∈ s, F i = F j ∨ ∀ x ∈ F i, ∀ y ∈ F j, x * y = y * x) →

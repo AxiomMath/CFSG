@@ -366,3 +366,39 @@ variable (k VJ V₀) in
     ext p <;> simp [diagY]
 
 end CFSG.LinearAlgebra.RootGroupSL
+
+end
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+open Module
+variable {k : Type} {VJ : Type} {V₀ : Type} [Field k] [AddCommGroup VJ] [Module k VJ] [AddCommGroup V₀] [Module k V₀] [Finite k] [Module.Finite k VJ] [Module.Finite k V₀]
+
+omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
+public lemma diagY_inv (y : V₀ ≃ₗ[k] V₀) :
+    (diagY (VJ := VJ) y)⁻¹ = diagY (VJ := VJ) y.symm := by
+  change (diagY (VJ := VJ) y).symm = diagY (VJ := VJ) y.symm
+  rw [diagY, diagY, LinearEquiv.prodCongr_symm, LinearEquiv.refl_symm]
+
+end CFSG.LinearAlgebra.RootGroupSL
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+open Module
+variable {k : Type} {VJ : Type} {V₀ : Type} [Field k] [AddCommGroup VJ] [Module k VJ] [AddCommGroup V₀] [Module k V₀] [Finite k] [Module.Finite k VJ] [Module.Finite k V₀]
+
+omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
+public lemma _root_.CFSG.LinearAlgebra.RootGroupSL.diagY_apply_dual (y : V₀ ≃ₗ[k] V₀) (v : VJ) (w : V₀) :
+    diagY (VJ := VJ) y (v, w) = (v, y w) := by
+  rw [diagY, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
+
+end CFSG.LinearAlgebra.RootGroupSL
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+open Module
+variable {k : Type} {VJ : Type} {V₀ : Type} [Field k] [AddCommGroup VJ] [Module k VJ] [AddCommGroup V₀] [Module k V₀] [Finite k] [Module.Finite k VJ] [Module.Finite k V₀]
+
+omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
+public lemma diagY_symm_apply (y : V₀ ≃ₗ[k] V₀) (v : VJ) (w : V₀) :
+    (diagY (VJ := VJ) y)⁻¹ (v, w) = (v, y.symm w) := by
+  rw [diagY_inv, diagY_apply_dual]
+
+end CFSG.LinearAlgebra.RootGroupSL

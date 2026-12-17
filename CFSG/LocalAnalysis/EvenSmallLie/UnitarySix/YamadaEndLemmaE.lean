@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndNormalizer
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,7 +17,7 @@ variable {G : Type} [Group G]
 
 theorem conj_mem_normalizer_map {X : Subgroup G} {g n : G} (hn : n ∈ normalizer (X : Set G)) :
     g * n * g⁻¹ ∈ normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem (V := zpowers (g * n * g⁻¹)) (fun v hv r hr => ?_)
+  refine le_normalizer_of_conj (T := zpowers (g * n * g⁻¹)) (fun v hv r hr => ?_)
     (mem_zpowers _)
   obtain ⟨k, rfl⟩ := hv
   obtain ⟨x, hx, rfl⟩ := hr
@@ -24,16 +28,6 @@ theorem conj_mem_normalizer_map {X : Subgroup G} {g n : G} (hn : n ∈ normalize
     rw [show g * n * g⁻¹ = MulAut.conj g n from rfl, ← map_zpow]
     rfl
   rw [this]
-  group
-
-theorem map_conj_mul (X : Subgroup G) (a b : G) :
-    X.map (MulAut.conj (a * b)).toMonoidHom =
-      (X.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.coe_comp,
-    Function.comp_apply]
   group
 
 theorem map_conj_le_centralizer {Q : Subgroup G} {g t : G}
@@ -64,7 +58,7 @@ theorem exists_sylow_eq
     exact this
   have : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
   obtain ⟨y, hyN, hyT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyN' : ∀ x ∈ T, (y : G)⁻¹ * x * y ∈ T := by
     intro x hx
     have := (mem_normalizer_iff.mp (inv_mem hyN) ⟨x, hTQ hx⟩).mp hx
@@ -79,7 +73,7 @@ theorem exists_sylow_eq
   have hp : IsPGroup 2 (T ⊔ zpowers (y : G) : Subgroup G) :=
     Q.isPGroup.to_le hsub
   have heq := hT.eq_of_le le_sup_left (sup_le hT.le (by rw [zpowers_le]; exact hyG₀)) hp
-  exact hyT (show ((y : G)) ∈ T from heq ▸ mem_sup_right (mem_zpowers _))
+  exact hyT (show ((y : G)) ∈ T from heq ▸ Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem exists_sylow_normalizer (h : YamadaG0 F L t S A₁ V₁ G₀) :
     ∃ T : Subgroup G, IsSylowOf 2 T (normalizer (G₀ : Set G)) ∧ t ∈ T := by
@@ -122,7 +116,7 @@ theorem false_of_unitary
   set G₂ := G₁.map (MulAut.conj t).toMonoidHom with hG₂
   have ht2 : t * t = 1 := by rw [← sq, ← h.order_t]; exact pow_orderOf_eq_one t
   have hq₂ : CFSG.Open.IsQuasisimple G₂ :=
-    isQuasisimple_of_mulEquiv (G₁.equivMapOfInjective _ (MulAut.conj t).injective) hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (G₁.equivMapOfInjective _ (MulAut.conj t).injective) hq
   have hc' : ⁅G₂, G₁⁆ = ⊥ := by rw [commutator_comm]; exact hc
   have hperm : ∀ x ∈ normalizer (G₀ : Set G),
       G₁.map (MulAut.conj x).toMonoidHom = G₁ ∨ G₁.map (MulAut.conj x).toMonoidHom = G₂ :=
@@ -130,9 +124,9 @@ theorem false_of_unitary
   have hperm₂ : ∀ x ∈ normalizer (G₀ : Set G),
       G₂.map (MulAut.conj x).toMonoidHom = G₂ ∨ G₂.map (MulAut.conj x).toMonoidHom = G₁ :=
     fun x hx => conj_component_eq hq₂ hq hc' (by rw [sup_comm, ← hG₀]; exact hx)
-  have htG₁ : t ∉ normalizer (G₁ : Set G) := fun ht => hne (map_conj_eq_of_mem_normalizer ht)
+  have htG₁ : t ∉ normalizer (G₁ : Set G) := fun ht => hne (map_conj_eq_self ht)
   have hGG : G₂.map (MulAut.conj t).toMonoidHom = G₁ := by
-    rw [hG₂, ← map_conj_mul, ht2, map_one]
+    rw [hG₂, ← conj_map_mul, ht2, map_one]
     ext x
     simp
   obtain ⟨T, hT, htT⟩ := exists_sylow_normalizer h
@@ -145,16 +139,16 @@ theorem false_of_unitary
     rw [mem_subgroupOf, mem_subgroupOf]
     simp only [coe_mul]
     rcases hperm b hbN with hb | hb
-    · have hbM : (b : G) ∈ M := ⟨b.2, mem_normalizer_of_map_conj_eq hb⟩
+    · have hbM : (b : G) ∈ M := ⟨b.2, mem_normalizer_of_map_conj_eq_self hb⟩
       have hbtM : (b : G) * t ∉ M := fun hbt => htG₁ (by
         have := (normalizer (G₁ : Set G)).mul_mem ((normalizer (G₁ : Set G)).inv_mem hbM.2) hbt.2
         simpa using this)
       exact Or.inr ⟨hbM, hbtM⟩
     · have hbM : (b : G) ∉ M := fun hbM => hne (by
         rw [← hb]
-        exact map_conj_eq_of_mem_normalizer hbM.2)
+        exact map_conj_eq_self hbM.2)
       have hbt : G₁.map (MulAut.conj ((b : G) * t)).toMonoidHom = G₁ := by
-        rw [map_conj_mul]
+        rw [conj_map_mul]
         rcases hperm₂ b hbN with hb₂ | hb₂
         · exfalso
           apply hne
@@ -162,7 +156,7 @@ theorem false_of_unitary
             (MulAut.conj (b : G)).injective
           rw [hb₂, hb]
         · exact hb₂
-      exact Or.inl ⟨⟨mul_mem b.2 htT, mem_normalizer_of_map_conj_eq hbt⟩, hbM⟩
+      exact Or.inl ⟨⟨mul_mem b.2 htT, mem_normalizer_of_map_conj_eq_self hbt⟩, hbM⟩
   obtain ⟨g, hg⟩ := CFSG.GH74.GLS.C3.Layer2.exists_conj_mem_of_simple h.setting.simple
     h.setting.nonab P (Q := M) (by rw [hP]; exact inf_le_left) (by rw [hP]; exact hMidx)
     h.order_t
@@ -180,7 +174,7 @@ theorem false_of_unitary
   · rw [h1] at htG
     apply hne
     rw [← hGG]
-    exact (map_conj_eq_of_mem_normalizer htG).symm
+    exact (map_conj_eq_self htG).symm
 
 theorem false_of_yamadaG0
     (h : YamadaG0 F L t S A₁ V₁ G₀) (hA : L64CentralizerInput)

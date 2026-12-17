@@ -55,22 +55,6 @@ section Subfield
 
 variable {k K : Type} [Field k] [Field K]
 
-theorem baseChangeGL_rootDiagUnit_eq_map
-    (f : k →+* K) {τ : Tag}
-    (a : Fin τ.rank → kˣ) :
-    baseChangeGL f (rootDiagUnit τ a) =
-      rootDiagUnit τ fun i => Units.map f.toMonoidHom (a i) := by
-  refine Units.ext (end_ext_single fun b => ?_)
-  rw [baseChangeGL_apply_single]
-  change Finsupp.mapRange f f.map_zero (rootDiag a (Finsupp.single b 1)) =
-    rootDiag (fun i => Units.map f.toMonoidHom (a i)) (Finsupp.single b 1)
-  rcases b with i | α
-  · rw [rootDiag_single_inl, rootDiag_single_inl, Finsupp.mapRange_single, map_one]
-  · rw [rootDiag_single_inr, rootDiag_single_inr, Finsupp.smul_single_one,
-      Finsupp.smul_single_one, Finsupp.mapRange_single]
-    congr 1
-    simp [map_prod, map_zpow₀]
-
 theorem natCard_range_unitsMap (f : k →+* K) :
     Nat.card (Units.map f.toMonoidHom).range = Nat.card kˣ :=
   (Nat.card_congr (MonoidHom.ofInjective (Units.map_injective (f := f.toMonoidHom)

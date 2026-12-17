@@ -8,20 +8,11 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-private theorem fourFive_isElemAbelian_of_map_injective {G : Type*} [Group G] {G' : Type*}
-    [Group G'] {p : ℕ} {f : G →* G'} (hf : Function.Injective f) {A : Subgroup G}
-    (h : IsElemAbelian p (A.map f)) : IsElemAbelian p A := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have := E1.commute_of_isElemAbelian h (Subgroup.mem_map_of_mem f x.2)
-      (Subgroup.mem_map_of_mem f y.2)
-    exact hf (by simpa [map_mul] using this)
-  · exact hf (by simpa [map_pow] using h.2 (f x) (Subgroup.mem_map_of_mem f hx))
-
 theorem fourFive_isInvColl_preimage {Q : Type} [Group Q] {U : Subgroup Q}
     {Ω : Set (Subgroup Q)} (hΩ : E1.IsInvColl ⊤ Ω) :
     E1.IsInvColl (⊤ : Subgroup ↥U) {A' : Subgroup ↥U | A'.map U.subtype ∈ Ω} := by
   refine ⟨fun _ _ => le_top, fun A' hA' => ?_, fun A' hA' x _ => ?_⟩
-  · exact fourFive_isElemAbelian_of_map_injective U.subtype_injective
+  · exact E1.isElemAbelian_of_map_injective U.subtype_injective
       (hΩ.isElemAbelian (A'.map U.subtype) hA')
   · show (CFSG.Quasithin.A1b.conjSub x A').map U.subtype ∈ Ω
     rw [E1.map_conjSub]

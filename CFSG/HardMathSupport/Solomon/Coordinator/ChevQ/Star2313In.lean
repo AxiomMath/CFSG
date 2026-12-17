@@ -5,6 +5,14 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318Out
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.I102Uniq
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.E78Sylow
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E68FieldFix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNoncentralPairActionSuzuki
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.E6.RootLatticeTools
 
 public section
 
@@ -80,24 +88,6 @@ theorem exists_fixed_involution {G : Type*} [Group G] [Finite G] (f : G →* G)
   have hcard1 : Fintype.card fI.fixedPoints = 1 :=
     Fintype.card_eq_one_iff.2 ⟨⟨one, hone⟩, hsub⟩
   omega
-
-theorem mem_of_sq_eq_one_of_odd_index {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
-    (hN : Odd N.index) {t : G} (ht : t ^ 2 = 1) : t ∈ N := by
-  have : Finite (G ⧸ N) := Nat.finite_of_card_ne_zero (by
-    have : Nat.card (G ⧸ N) = N.index := rfl
-    rw [this]
-    exact (Nat.pos_of_ne_zero (by rintro h; rw [h] at hN; exact (Nat.not_odd_zero hN))).ne')
-  have h2 : orderOf (t : G ⧸ N) ∣ 2 := orderOf_dvd_of_pow_eq_one (by
-    rw [← QuotientGroup.mk_pow, ht, QuotientGroup.mk_one])
-  have hc : orderOf (t : G ⧸ N) ∣ N.index := orderOf_dvd_natCard _
-  have hodd : Odd (orderOf (t : G ⧸ N)) := Odd.of_dvd_nat hN hc
-  have h1 : orderOf (t : G ⧸ N) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  have := orderOf_eq_one_iff.1 h1
-  exact (QuotientGroup.eq_one_iff t).1 this
 
 theorem relIndex_centralizer_le {G : Type*} [Group G] (E : Subgroup G) (x : G) (T : Finset G)
     (hT : ∀ e ∈ E, e * x * e⁻¹ ∈ T) :
@@ -350,19 +340,10 @@ theorem card_fixSubfield_frobPow {K : Type} [Field K] [Finite K] [CharP K 2] {f 
             exact hc'.2)
       _ = 2 ^ f := Polynomial.natDegree_X_pow_sub_X hq
   · obtain ⟨k, _, _, _, hk, -, hfix⟩ :=
-      I102UniqAux.exists_fixed_subfield' (2 ^ f) K (frobPow K f) hK (frobPow_apply f) hq
+      E6ThreeF4Close.exists_fixed_subfield_of_sq (2 ^ f) K (frobPow K f) hK (frobPow_apply f) hq
     rw [← hk]
     exact Nat.card_le_card_of_injective (fun c => ⟨algebraMap k K c, hfix c⟩)
       (fun a b h => (algebraMap k K).injective (congrArg Subtype.val h))
-
-theorem three_dvd_four_pow_sub_one (f : ℕ) : 3 ∣ (2 ^ f) ^ 2 - 1 := by
-  have h : 4 ^ f ≡ 1 ^ f [MOD 3] := Nat.ModEq.pow f (by decide)
-  rw [one_pow] at h
-  have e : (2 ^ f) ^ 2 = 4 ^ f := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  rw [e]
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).1 h.symm
 
 end Fields
 
@@ -388,17 +369,6 @@ theorem exists_rootDiagUnit_of_mem_torusGroup {h : ModGL τ K} (hh : h ∈ torus
   obtain ⟨a, ha⟩ := hle hh
   exact ⟨a, ha.symm⟩
 
-theorem canonicalRep_conj_pinnedX_two [CharP K 2] (w : WeylGroup τ) {γ : Fin τ.rank → ℤ}
-    (hγ : IsRoot τ γ) (c : K) :
-    canonicalRep (coxeterSystem τ) K w * pinnedX τ K γ c * (canonicalRep (coxeterSystem τ) K w)⁻¹ =
-      pinnedX τ K (w • γ) c := by
-  obtain ⟨ε, hε, hεc⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hγ
-  have hε1 : ε = 1 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    have : (ε - 1) * (ε - 1) = 0 := by linear_combination hε + (1 - ε) * h2
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
-  rw [hεc, hε1, one_mul]
-
 theorem exists_scalar_of_weyl_fix [CharP K 2] (g : ↥(monomialSubgroup τ K)) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) (hw : weylQuotientHom τ K g • γ = γ) :
     ∃ l : Kˣ, ∀ c : K, (g : ModGL τ K) * pinnedX τ K γ c * (g : ModGL τ K)⁻¹ =
@@ -414,7 +384,7 @@ theorem exists_scalar_of_weyl_fix [CharP K 2] (g : ↥(monomialSubgroup τ K)) {
       (rootDiagUnit τ a * canonicalRep (coxeterSystem τ) K w)⁻¹ =
       rootDiagUnit τ a * (canonicalRep (coxeterSystem τ) K w * pinnedX τ K γ c *
         (canonicalRep (coxeterSystem τ) K w)⁻¹) * (rootDiagUnit τ a)⁻¹ := by group
-  rw [e, canonicalRep_conj_pinnedX_two w hγ c, ← hw', hw, rootDiagUnit_conj_pinnedX a hγ]
+  rw [e, QuasithinUnique.K1.canonicalRep_conj_charTwo w hγ c, ← hw', hw, rootDiagUnit_conj_pinnedX a hγ]
 
 theorem core_centralizes [Finite K] [CharP K 2] (hO : OrbitProp τ) {P₁ : Subgroup (ModGL τ K)}
     (hP₁ : P₁ ≤ monomialSubgroup τ K) (hel : IsElemAbelian 3 P₁) :
@@ -521,14 +491,6 @@ theorem orbitProp_E6 : OrbitProp Tag.E6 := by
     group
   exact ⟨γ, hγ, Gen2318E64InAux.relIndex_stabilizer_le_three hB3 hT' hBT'⟩
 
-theorem toVec_ofFn' {r : ℕ} (v : Fin r → ℤ) : toVec r (List.ofFn v) = v := by
-  funext i
-  simp [toVec, vget]
-
-theorem ofFn_toVec' {r : ℕ} {l : List ℤ} (hl : l.length = r) : List.ofFn (toVec r l) = l := by
-  refine List.ext_getElem (by simp [hl]) fun n h1 h2 => ?_
-  simp [toVec, vget, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2]
-
 theorem orbitProp_of_not_dvd {τ : Tag} (h9 : ¬ 9 ∣ τ.rootCount) : OrbitProp τ := by
   classical
   intro B hB
@@ -538,13 +500,13 @@ theorem orbitProp_of_not_dvd {τ : Tag} (h9 : ¬ 9 ∣ τ.rootCount) : OrbitProp
     rw [hX, List.mem_toFinset, List.mem_map, isRoot_iff_mem_artifactRoots]
     constructor
     · rintro ⟨l, hl, rfl⟩
-      rwa [ofFn_toVec' (length_of_mem_artifactRoots hl)]
+      rwa [RankThree.Lattice.ofFn_toVec (length_of_mem_artifactRoots hl)]
     · intro hv
-      exact ⟨_, hv, toVec_ofFn' v⟩
+      exact ⟨_, hv, RankThree.Lattice.toVec_ofFn v⟩
   have hnd : (τ.artifactRoots.map (toVec τ.rank)).Nodup := by
     refine List.Nodup.map_on ?_ (nodup_artifactRoots τ)
     intro l hl l' hl' h
-    rw [← ofFn_toVec' (length_of_mem_artifactRoots hl), ← ofFn_toVec' (length_of_mem_artifactRoots hl'),
+    rw [← RankThree.Lattice.ofFn_toVec (length_of_mem_artifactRoots hl), ← RankThree.Lattice.ofFn_toVec (length_of_mem_artifactRoots hl'),
       h]
   have hcard : X.card = τ.rootCount := by
     rw [hX, List.toFinset_card_of_nodup hnd, List.length_map, Tag.length_artifactRoots]
@@ -583,11 +545,11 @@ set_option linter.unusedSectionVars false
 
 theorem weylMatrix_gA7 : weylMatrix gA7 = toMat Tag.E7.rank genA7 := by
   rw [gA7, I102UniqAux.weylMatrix_wordProd]
-  exact I102UniqAux.wordMat_eq_toMat' Tag.E7 _ (by decide +kernel)
+  exact CFSG.RankThree.Lattice.wordMat_eq_toMat Tag.E7 _ (by decide +kernel)
 
 theorem weylMatrix_gB7 : weylMatrix gB7 = toMat Tag.E7.rank genB7 := by
   rw [gB7, I102UniqAux.weylMatrix_wordProd]
-  exact I102UniqAux.wordMat_eq_toMat' Tag.E7 _ (by decide +kernel)
+  exact CFSG.RankThree.Lattice.wordMat_eq_toMat Tag.E7 _ (by decide +kernel)
 
 theorem toMat_lmul7 (A B : List (List ℤ)) :
     toMat Tag.E7.rank (lmul 7 A B) = toMat Tag.E7.rank A * toMat Tag.E7.rank B :=
@@ -722,7 +684,7 @@ theorem exists_conj_le_Pw7 {B : Subgroup (WeylGroup Tag.E7)} (hB3 : ∀ b ∈ B,
   have hP : IsPGroup 3 Pw7 := IsPGroup.of_card (n := 4) (by rw [card_Pw7]; norm_num)
   have hidx : ¬ 3 ∣ Pw7.index := by
     have h := Subgroup.card_mul_index Pw7
-    rw [card_Pw7, CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7'] at h
+    rw [card_Pw7, StandardType.NoOffExc.card_weyl_E7] at h
     have : Pw7.index = 35840 := by omega
     rw [this]
     norm_num
@@ -768,9 +730,9 @@ theorem lmulVec_ofFn7 (M : List (List ℤ)) (v : Fin Tag.E7.rank → ℤ) :
   have h' : toVec Tag.E7.rank (lmulVec 7 M (List.ofFn v)) = (toMat Tag.E7.rank M).mulVec v := by
     have h'' : toVec Tag.E7.rank (lmulVec 7 M (List.ofFn v)) =
         (toMat Tag.E7.rank M).mulVec (toVec Tag.E7.rank (List.ofFn v)) := h
-    rw [h'', toVec_ofFn']
+    rw [h'', RankThree.Lattice.toVec_ofFn]
   calc lmulVec 7 M (List.ofFn v) = List.ofFn (toVec Tag.E7.rank (lmulVec 7 M (List.ofFn v))) :=
-        (ofFn_toVec' hlen).symm
+        (RankThree.Lattice.ofFn_toVec hlen).symm
     _ = List.ofFn ((toMat Tag.E7.rank M).mulVec v) := by rw [h']
 
 theorem smul_last7 {u : WeylGroup Tag.E7} (hu : u ∈ Pw7) (v : Fin Tag.E7.rank → ℤ) :
@@ -802,7 +764,7 @@ theorem exists_root_orbit_subset7 {B : Subgroup (WeylGroup Tag.E7)} (hBP : B ≤
     intro l hl
     have hl' := (List.mem_filter.1 hl).1
     have hlen := length_of_mem_artifactRoots hl'
-    exact ⟨isRoot_iff_mem_artifactRoots.2 (by rw [ofFn_toVec' hlen]; exact hl'), hlen⟩
+    exact ⟨isRoot_iff_mem_artifactRoots.2 (by rw [RankThree.Lattice.ofFn_toVec hlen]; exact hl'), hlen⟩
   by_cases hA : ∀ b ∈ B, b • β₀ ∈ T₀
   · refine ⟨β₀, (hroot _ beta0L7_mem).1, T₀, ?_, hA⟩
     refine (List.toFinset_card_le _).trans ?_
@@ -833,7 +795,7 @@ theorem exists_root_orbit_subset7 {B : Subgroup (WeylGroup Tag.E7)} (hBP : B ≤
     have hβl' := List.mem_filter.1 hβl
     obtain ⟨hβroot, hlenβ⟩ := hroot βl hβl'.1
     set β : Fin Tag.E7.rank → ℤ := toVec Tag.E7.rank βl with hβdef
-    have hβofFn : List.ofFn β = βl := ofFn_toVec' hlenβ
+    have hβofFn : List.ofFn β = βl := RankThree.Lattice.ofFn_toVec hlenβ
     have hbβ : b • β = β := by
       rw [hsmul]
       apply List.ofFn_injective
@@ -858,7 +820,7 @@ theorem exists_root_orbit_subset7 {B : Subgroup (WeylGroup Tag.E7)} (hBP : B ≤
           exact (vget_vofFn (u • β) 6).trans hγ6
         · refine decide_eq_true ?_
           rw [lmulVec_ofFn7, ← hsmul, hbγ]
-      exact List.mem_toFinset.2 (List.mem_map.2 ⟨_, hmem, toVec_ofFn' _⟩)
+      exact List.mem_toFinset.2 (List.mem_map.2 ⟨_, hmem, RankThree.Lattice.toVec_ofFn _⟩)
 
 theorem orbitProp_E7 : OrbitProp Tag.E7 := by
   intro B hB
@@ -947,21 +909,10 @@ theorem sigmaStar_sigmaStar (σ : K ≃+* K) (hσ : ∀ c, σ (σ c) = c) (g : M
   have : σ.toRingHom.comp σ.toRingHom = RingHom.id K := RingHom.ext hσ
   rw [this, entrywise_id]
 
-theorem pinnedX_one_sq [CharP K 2] (γ : Fin τ.rank → ℤ) : pinnedX τ K γ 1 ^ 2 = 1 := by
-  have h2 : (1 : K) + 1 = 0 := by
-    rw [← two_mul, mul_one]
-    exact CharTwo.two_eq_zero
-  rw [sq, ← pinnedX_add, h2, pinnedX_zero]
-
-theorem pinnedX_one_ne_one (γ : Fin τ.rank → ℤ) : pinnedX τ K γ 1 ≠ 1 := by
-  intro h
-  rw [← pinnedX_zero τ K γ] at h
-  exact one_ne_zero (pinnedX_injective τ K γ h)
-
 theorem odd_index_fixedFieldImage [Finite K] [CharP K 2] (σ : K ≃+* K) :
     Odd ((fixedFieldImage τ σ).subgroupOf (entrywiseFixedGroup τ σ)).index := by
   classical
-  obtain ⟨-, h⟩ := fixedFieldImage_index_dvd_card (τ := τ) σ
+  obtain ⟨-, h⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := τ) σ
   have : CharP ↥(fixSubfield σ) 2 := inferInstance
   have : Fintype ↥(fixSubfield σ) := Fintype.ofFinite _
   obtain ⟨n, -, hn⟩ := FiniteField.card ↥(fixSubfield σ) 2
@@ -1073,7 +1024,7 @@ theorem sigma_trick [Finite K] [CharP K 2] (hO : OrbitProp τ)
   have htJ : (t' : ModGL τ K) ∈ fixedFieldImage τ σ := by
     have hsq : (⟨(t' : ModGL τ K), htΓ⟩ : ↥(entrywiseFixedGroup τ σ)) ^ 2 = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val ht'2)
-    have h := mem_of_sq_eq_one_of_odd_index (odd_index_fixedFieldImage (τ := τ) σ) hsq
+    have h := ProperTwoGeneratedCore.LocalCriterionNoncentralPairAction.mem_of_sq_eq_one_of_odd_index (odd_index_fixedFieldImage (τ := τ) σ) hsq
     exact Subgroup.mem_subgroupOf.1 h
   obtain ⟨t₀, ht₀C, ht₀⟩ := htJ
   set E : Subgroup (ModGL τ ↥(fixSubfield σ)) := E₂'.comap φ with hE
@@ -1167,7 +1118,7 @@ theorem exists_invCent (hO : OrbitProp τ)
     rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
   have h3 : 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    exact three_dvd_four_pow_sub_one f
+    exact three_dvd_sq_sub_one f
   exact ⟨↥(fixSubfield (frobPow K f)), inferInstance, inferInstance,
     card_fixSubfield_frobPow hf hK,
     invCent_fix hO (h3N K h3) (frobPow K f) (frobPow_frobPow hK)⟩
@@ -1335,7 +1286,7 @@ theorem factorization_three_GL_four (N : ℕ) :
     have h1 := Finset.mem_range.1 hi
     have : 4 ^ i < 4 ^ N := Nat.pow_lt_pow_right (by norm_num) h1
     omega
-  rw [Nat.factorization_prod hne, Finset.sum_apply']
+  rw [Nat.factorization_prod hne, _root_.sum_apply]
   have key : ∀ i ∈ Finset.range N,
       (4 ^ N - 4 ^ i).factorization 3 = 1 + (N - i).factorization 3 := by
     intro i hi
@@ -1345,9 +1296,9 @@ theorem factorization_three_GL_four (N : ℕ) :
     have hpos : 4 ^ (N - i) - 1 ≠ 0 := by
       have : 1 < 4 ^ (N - i) := Nat.one_lt_pow (by omega) (by norm_num)
       omega
-    rw [e, Nat.factorization_mul (by positivity) hpos, Finsupp.add_apply]
+    rw [e, Nat.factorization_mul (by positivity) hpos, add_apply]
     have h4 : (4 ^ i).factorization 3 = 0 := by
-      rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      rw [Nat.factorization_pow, smul_apply, smul_eq_mul,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 4), mul_zero]
     have hlte := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (x := 4) (y := 1)
       (by norm_num) (by norm_num) (by norm_num) (n := N - i) (by omega)
@@ -1360,7 +1311,7 @@ theorem factorization_three_GL_four (N : ℕ) :
     smul_eq_mul, mul_one]
   congr 1
   rw [← Finset.prod_range_add_one_eq_factorial, Nat.factorization_prod (by simp),
-    Finset.sum_apply', ← Finset.sum_range_reflect]
+    _root_.sum_apply, ← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun i hi => ?_
   have := Finset.mem_range.1 hi
   congr 2
@@ -1383,9 +1334,9 @@ theorem not_three_dvd_index_monoSub {F : Type} [Field F] [Finite F] (hF : Nat.ca
   have hMne : Nat.card (monoSub N F) ≠ 0 := Nat.card_pos.ne'
   have hf : (Nat.card (monoSub N F) * (monoSub N F).index).factorization 3 =
       (Nat.card (GL (Fin N) F)).factorization 3 := by rw [h1]
-  rw [Nat.factorization_mul hMne hidx, Finsupp.add_apply, hGL, factorization_three_GL_four, hM,
-    Nat.factorization_mul (Nat.factorial_ne_zero N) (by positivity), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, Nat.Prime.factorization_self hp,
+  rw [Nat.factorization_mul hMne hidx, add_apply, hGL, factorization_three_GL_four, hM,
+    Nat.factorization_mul (Nat.factorial_ne_zero N) (by positivity), add_apply,
+    Nat.factorization_pow, smul_apply, smul_eq_mul, Nat.Prime.factorization_self hp,
     mul_one] at hf
   have h0 : (monoSub N F).index.factorization 3 = 0 := by omega
   intro h3
@@ -1447,26 +1398,6 @@ theorem conjSL_one : conjSL (1 : GL (Fin N) F) = 1 := by
   refine MulEquiv.ext fun x => Subtype.ext ?_
   rw [coe_conjSL_apply, inv_one, Units.val_one, Matrix.one_mul, Matrix.mul_one]
   rfl
-
-theorem map_center_mulAut {G : Type*} [Group G] (φ : MulAut G) :
-    (Subgroup.center G).map φ.toMonoidHom = Subgroup.center G := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y ∈ Subgroup.center G := hy
-    rw [Subgroup.mem_center_iff] at hy'
-    rw [Subgroup.mem_center_iff]
-    intro w
-    obtain ⟨v, rfl⟩ := φ.surjective w
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hy' v]
-  · intro hz
-    refine ⟨φ.symm z, ?_, by simp⟩
-    show φ.symm z ∈ Subgroup.center G
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro w
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz (φ w)]
 
 @[expose] noncomputable def conjPSL (g : GL (Fin N) F) :
     MulAut (Matrix.ProjectiveSpecialLinearGroup (Fin N) F) :=
@@ -1679,18 +1610,6 @@ theorem monoPerm_eq_one_of_conjPSL {N : ℕ} (hN : 2 ≤ N) (z : ↥(monoSub N F
   by_contra h
   exact hne (ite_eq_right (fun h' => h h'.1.symm))
 
-theorem perm_inv_apply_self {α : Type*} (σ : Equiv.Perm α) (x : α) : σ⁻¹ (σ x) = x := by simp
-
-theorem exists_sub_card_pow' {G : Type*} [Group G] [Finite G] {p m k : ℕ} (hp : p.Prime)
-    {A : Subgroup G} (hA : Nat.card A = p ^ m) (hk : k ≤ m) :
-    ∃ E : Subgroup G, E ≤ A ∧ Nat.card E = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨D, hD⟩ := Sylow.exists_subgroup_card_pow_prime p
-    (show p ^ k ∣ Nat.card A by rw [hA]; exact pow_dvd_pow p hk)
-  refine ⟨D.map A.subtype, Subgroup.map_subtype_le D, ?_⟩
-  rw [Subgroup.card_map_of_injective A.subtype_injective]
-  exact hD
-
 theorem exists_intransitive {N : ℕ} (hN : 2 ≤ N) (B : Subgroup (Equiv.Perm (Fin N)))
     (hB : IsElemAbelian 3 B) :
     ∃ B₀ : Subgroup (Equiv.Perm (Fin N)), B₀ ≤ B ∧ B₀.relIndex B ≤ 3 ∧
@@ -1708,7 +1627,7 @@ theorem exists_intransitive {N : ℕ} (hN : 2 ≤ N) (B : Subgroup (Equiv.Perm (
     constructor
     · rintro ⟨c, hc, hci⟩
       refine ⟨b⁻¹ * c, mul_mem (inv_mem hb) hc, ?_⟩
-      rw [Equiv.Perm.mul_apply, hci, perm_inv_apply_self]
+      rw [Equiv.Perm.mul_apply, hci, pinv_apply_self]
     · rintro ⟨c, hc, rfl⟩
       exact ⟨b * c, mul_mem hb hc, rfl⟩
   have orb_ne : ∀ C : Subgroup (Equiv.Perm (Fin N)), (orb C).Nonempty :=
@@ -1733,7 +1652,7 @@ theorem exists_intransitive {N : ℕ} (hN : 2 ≤ N) (B : Subgroup (Equiv.Perm (
       have h0 : ((b : Equiv.Perm (Fin N))⁻¹ * b') 0 = 0 := by
         rw [Equiv.Perm.mul_apply]
         have : (b' : Equiv.Perm (Fin N)) 0 = (b : Equiv.Perm (Fin N)) 0 := h.symm
-        rw [this, perm_inv_apply_self]
+        rw [this, pinv_apply_self]
       have hc : ((b : Equiv.Perm (Fin N))⁻¹ * b') = 1 := by
         refine Equiv.ext fun k => ?_
         obtain ⟨a, ha, rfl⟩ := htr k
@@ -1755,7 +1674,7 @@ theorem exists_intransitive {N : ℕ} (hN : 2 ≤ N) (B : Subgroup (Equiv.Perm (
       have : m = 0 := by omega
       rw [this, pow_zero] at hm
       omega
-    obtain ⟨B₀, hB₀B, hB₀card⟩ := exists_sub_card_pow' Nat.prime_three hm (k := m - 1) (by omega)
+    obtain ⟨B₀, hB₀B, hB₀card⟩ := exists_sub_card_pow Nat.prime_three hm (k := m - 1) (by omega)
     refine ⟨B₀, hB₀B, ?_, orb B₀, orb_ne B₀, ?_, fun b hb i => orb_inv B₀ b hb i⟩
     · have h1 := Subgroup.relIndex_mul_card B₀ B
       rw [inf_of_le_left hB₀B, hm, hB₀card] at h1
@@ -1793,7 +1712,7 @@ theorem starConcl_linear (hAut : LinearAutCube) {F : Type} [Field F] [Finite F] 
     {N : ℕ} (hN : 3 ≤ N) (D : Subgroup (MulAut (ProjectiveSpecialLinearGroup (Fin N) F)))
     (hD : IsElemAbelian 3 D) : StarConcl D := by
   classical
-  have : CharP F 2 := Gen2318E64InAux.charP_two_of_card_four F hF
+  have : CharP F 2 := charTwo_of_card_four F hF
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (MulAut (ProjectiveSpecialLinearGroup (Fin N) F)) := MulEquiv.finite_left
   have hΦ : ∀ α ∈ D, ∃ g : GL (Fin N) F, conjPSLHom g = α := by
@@ -2037,9 +1956,9 @@ theorem star_of_model_inner {S : Type} [Group S] [Finite S] {τ : Tag} {k : Type
     (D : Subgroup (MulAut S)) (hD : IsElemAbelian 3 D) :
     ∃ E : Subgroup (MulAut S), E ≤ D ∧ E.relIndex D ≤ 9 ∧
       ∃ U : Subgroup S, U ≠ ⊥ ∧ IsPGroup 2 ↥U ∧ ∀ φ ∈ E, ∀ u ∈ U, φ u ∈ U :=
-  star_of_inner (E68FieldFixAux.center_eq_bot_of_mulEquiv e center_adjointGroup_eq_bot)
+  star_of_inner (center_bot_of_mulEquiv e center_adjointGroup_eq_bot)
     (hI.of_mulEquiv e.symm) D hD
-    (Gen2318OutAux.transport_mem_range e hinn D (fun x hx => hD.2 x hx))
+    (transport_mem_range e hinn D (fun x hx => hD.2 x hx))
 
 theorem inner_of_cube_E78 (τ : Tag) (hτ : τ = .E7 ∨ τ = .E8) {k : Type} [Field k] [Finite k]
     {f : ℕ} (hf1 : 1 ≤ f) (hf3 : ¬ 3 ∣ f) (hk : Nat.card k = 2 ^ f)
@@ -2097,7 +2016,7 @@ theorem star_outThreePrime {S : Type} [Group S] [Finite S] {τ : Tag} {k : Type}
     (hI : InvCent ↥(adjointGroup τ k)) (D : Subgroup (MulAut S)) (hD : IsElemAbelian 3 D) :
     ∃ E : Subgroup (MulAut S), E ≤ D ∧ E.relIndex D ≤ 9 ∧
       ∃ U : Subgroup S, U ≠ ⊥ ∧ IsPGroup 2 ↥U ∧ ∀ φ ∈ E, ∀ u ∈ U, φ u ∈ U :=
-  star_of_inner (E68FieldFixAux.center_eq_bot_of_mulEquiv e center_adjointGroup_eq_bot)
+  star_of_inner (center_bot_of_mulEquiv e center_adjointGroup_eq_bot)
     (hI.of_mulEquiv e.symm) D hD (gen2318OutThreePrime_holds S d hd ⟨eS⟩ D hD)
 
 theorem star_F4 {S : Type} [Group S] [Finite S] (q : TauCeti.PrimePower)
@@ -2183,7 +2102,7 @@ theorem entrywiseFixedGroup_eq_of_card_two {τ : Tag} {M : Type} [Field M] [Fini
     (h2 : Nat.card (fixSubfield σ) = 2) :
     entrywiseFixedGroup τ σ = fixedFieldImage τ σ := by
   refine le_antisymm ?_ fixedFieldImage_le
-  obtain ⟨-, h⟩ := fixedFieldImage_index_dvd_card (τ := τ) σ
+  obtain ⟨-, h⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := τ) σ
   rw [h2] at h
   have h1 : ((fixedFieldImage τ σ).subgroupOf (entrywiseFixedGroup τ σ)).index = 1 := by
     have h' : (2 - 1 : ℕ) ^ τ.rank = 1 := by simp
@@ -2296,26 +2215,6 @@ theorem card_le_three_mul_inner (τ : Tag) (hτ : τ = .E6 ∨ τ = .E7 ∨ τ =
       Nat.mul_le_mul hk3 hr3
     _ = _ := mul_comm _ _
 
-theorem conj_injective_of_center {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxZ : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun φ : MulAut S => φ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rw [hZ, Subgroup.mem_bot] at hxZ
-  exact hxZ
-
-theorem conj_apply_eq {S : Type*} [Group S] (φ : MulAut S) (g : S) :
-    MulAut.conj (φ g) = φ * MulAut.conj g * φ⁻¹ := by
-  refine MulEquiv.ext fun x => ?_
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem starConcl_field (τ : Tag) (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Type} [Field k]
     [Finite k] (hk : Nat.card k = 2 ^ 3)
     (hI2 : ∀ (k₂ : Type) [Field k₂] [Finite k₂], Nat.card k₂ = 2 → InvCent ↥(adjointGroup τ k₂))
@@ -2331,7 +2230,7 @@ theorem starConcl_field (τ : Tag) (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k
   have hb3 : b ^ 3 = 1 := hD.2 b hbD
   obtain ⟨T, hT2, ⟨F⟩⟩ := exists_fixed_equiv_E τ hτ hk b hb3 hbout
   have hIF : InvCent ↥(fixedSubgroup b) := (hI2 _ hT2).of_mulEquiv F.symm
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hP₀map : ((D ⊓ (MulAut.conj : ↥(adjointGroup τ k) →* MulAut ↥(adjointGroup τ k)).range).comap
       MulAut.conj).map MulAut.conj =
       D ⊓ (MulAut.conj : ↥(adjointGroup τ k) →* MulAut ↥(adjointGroup τ k)).range :=

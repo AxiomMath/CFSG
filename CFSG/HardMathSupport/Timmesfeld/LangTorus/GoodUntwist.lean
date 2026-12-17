@@ -78,7 +78,7 @@ theorem componentRoots_pairChar {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     · exact ⟨hβk, rfl⟩
     · refine ⟨hnk, Quotient.sound (Relation.EqvGen.rel _ _ ?_)⟩
       show (-β : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ β) ≠ 0
-      rw [dotProduct_mulVec_eq_iform, iform_neg_left]
+      rw [dotProduct_mulVec_eq_iform, CrossChar.iform_neg_fst]
       have := iform_self_pos_of_isRoot hβ
       omega
 
@@ -87,12 +87,6 @@ end PairChar
 section Untwist
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
-
-theorem rootReflection_smul_self {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootReflection β • β = -β := by
-  have h := ((exceptional_Lang_root_rank_one_torus_transport τ ℚ hβ).2.2.2.1 β).1
-  rw [h, Int.mul_ediv_cancel 2 (iform_self_pos_of_isRoot hβ).ne']
-  simp [two_smul]
 
 theorem exists_untwist_pair {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (hlen : ∀ α, IsRoot τ α → iform α α = iform β β) {m : ℕ} (hm : 0 < m)
@@ -125,8 +119,8 @@ theorem exists_untwist_pair {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     · exact ⟨1, one_mem _, by rw [one_smul]; exact h, by rw [one_smul, rho_iterate_neg, h]⟩
     · refine ⟨rootReflection β, Subgroup.subset_closure ⟨β, by rw [hcomp]; exact Or.inl rfl, rfl⟩,
         ?_, ?_⟩
-      · rw [h, rootReflection_smul_self hβ]
-      · rw [rho_iterate_neg, h, smul_neg, rootReflection_smul_self hβ]
+      · rw [h, CFSG.LieType.Chevalley.rootReflection_smul_self hβ]
+      · rw [rho_iterate_neg, h, smul_neg, CFSG.LieType.Chevalley.rootReflection_smul_self hβ]
   have hφpin : ∀ γ ∈ componentRoots χ i, ∃ m' : L, m' ≠ 0 ∧
       ∀ c : L, φ (pinnedX τ L γ c) = pinnedX τ L (w • γ) (m' * σ c) := by
     intro γ hγ

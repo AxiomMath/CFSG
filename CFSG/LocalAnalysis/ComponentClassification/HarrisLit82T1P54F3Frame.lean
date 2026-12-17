@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Defs
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -109,11 +110,11 @@ theorem Concl3.of_map (hf : Function.Surjective f) (hk : ¬ 2 ∣ Nat.card f.ker
   rcases hY₂ with ⟨hY₂, τ', n', hlie⟩ | ⟨hY₂, ⟨e₂⟩⟩
   · obtain ⟨J₂, hJ₂, hJY₂, hmem₂, -, ⟨z₂⟩⟩ := Frame.exists_lift_twoComponent hf hk huu hY₂
     refine ⟨u, hu2, huZ, J₁, J₂, hJ₁, hmem₁ u huc hbY, ⟨q₁.trans e₁⟩,
-      .inl ⟨hJ₂, τ', n', GSThmB.OddQuot.lieModel_of_equiv z₂.symm hlie⟩,
+      .inl ⟨hJ₂, τ', n', Blueprint.LieModel.of_mulEquiv z₂.symm hlie⟩,
       fun h => hne (by rw [← hJY₁, ← hJY₂, h]), ?_⟩
     rcases htY with h1 | h1
-    · exact .inl (hmem₂ t htu (exists_orderOf_eq_two_pow ht) h1)
-    · refine .inr (hmem₂ (t * u) (mul_mem htu huc) (exists_orderOf_eq_two_pow htu2) ?_)
+    · exact .inl (hmem₂ t htu (orderOf_two_pow_of_mul_self ht) h1)
+    · refine .inr (hmem₂ (t * u) (mul_mem htu huc) (orderOf_two_pow_of_mul_self htu2) ?_)
       rw [map_mul]
       exact h1
   · obtain ⟨J₂, hJ₂, hJY₂, hmem₂, ⟨q₂⟩⟩ := exists_lift_solvableTwoComponent hf hk huu hY₂

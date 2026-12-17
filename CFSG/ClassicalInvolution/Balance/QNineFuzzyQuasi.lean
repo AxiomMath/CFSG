@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.Theorem5Untouched
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +30,7 @@ theorem isQuasisimple_of_mem_of_single_class
     rw [← conjSub_mul]
     simp
   rw [h]
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (Subgroup.equivMapOfInjective _ (MulAut.conj (g * g₀⁻¹)).toMonoidHom
       (MulAut.conj (g * g₀⁻¹)).injective).symm hq
 
@@ -59,15 +61,15 @@ theorem inf_oddCoreIn_le_center_of_isQuasisimple {a : G} {X : Subgroup G}
       simpa [mul_assoc] using this
   have hN : ((X ⊓ N).subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hnorm
-  rcases Quasisimple.normal_le_center_or_eq_top hXq ((X ⊓ N).subgroupOf X) with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hXq ((X ⊓ N).subgroupOf X) with hle | htop
   · intro u hu y hy
     have hu' : (⟨u, hu.1⟩ : X) ∈ (X ⊓ N).subgroupOf X := Subgroup.mem_subgroupOf.mpr hu
     have := Subgroup.mem_center_iff.mp (hle hu') ⟨y, hy⟩
     exact (congrArg Subtype.val this).symm
   · exfalso
     have hz : (⟨zX, hzX.mem⟩ : X) ∈ (X ⊓ N).subgroupOf X := by rw [htop]; exact Subgroup.mem_top _
-    exact hzX.ne_one (eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn _)
-      (Subgroup.mem_subgroupOf.mp hz).2 (sq_eq_one hzX))
+    exact hzX.ne_one (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn _)
+      (Subgroup.mem_subgroupOf.mp hz).2 (RouteD.mul_self_of_isClassicalMember hzX))
 
 theorem centralizes_of_isQuasisimple_of_comm_mem_oddCoreIn (hΩ : InClass p f Ω)
     (hqs : ∀ J ∈ Ω, CFSG.Open.IsQuasisimple J) {a : G} {X : Subgroup G} (hX : X ∈ Ω)
@@ -136,8 +138,8 @@ theorem centralizes_of_isQuasisimple_of_comm_mem_oddCoreIn (hΩ : InClass p f Ω
           _ = _ := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hcm) hconj
-    exact hzX.ne_one (eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn _) (hle hzX.mem)
-      (sq_eq_one hzX))
+    exact hzX.ne_one (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn _) (hle hzX.mem)
+      (RouteD.mul_self_of_isClassicalMember hzX))
 
 end Lifting
 
@@ -170,10 +172,10 @@ theorem exists_extension_of_untouched_of_isQuasisimple (hp2 : p ≠ 2) (hΩ : In
       (hgen x hx (hAC hx) _ (hi (oddQuotMk_mem_modOdd hk hkC)))
   obtain ⟨z, hz⟩ := hΩ.classical K hK.1
   have hzC : z ∈ Subgroup.centralizer ({a} : Set G) := hK.2 hz.mem
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (sq_eq_one hz)
+  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (RouteD.mul_self_of_isClassicalMember hz)
   obtain ⟨n, hnN, hfix⟩ := exists_conj_fixed_of_isPGroup (A := A)
     (N := oddCoreIn (Subgroup.centralizer ({a} : Set G))) hApg
-    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (sq_eq_one hz)
+    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (RouteD.mul_self_of_isClassicalMember hz)
     (fun m hm => conj_mem_oddCoreIn hzC hm) (by
       intro x hx
       have h1 := (oddCoreIn _).inv_mem (hcommN x hx z hz.mem)
@@ -403,8 +405,8 @@ theorem isQuasisimple_of_member_of_deltaCore_eq_bot [IsSimpleGroup G]
   have hFC : F ≤ C := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hzF x hx).symm
   have hsub : IsSubnormal K (C ⊓ Subgroup.centralizer (F : Set G)) := by
-    have h := isSubnormal_inf hz.subnormal (C ⊓ Subgroup.centralizer (F : Set G))
-    rwa [inf_eq_left.mpr (le_inf (isSubnormal_le hz.subnormal) hKF),
+    have h := IsSubnormal.inf hz.subnormal (C ⊓ Subgroup.centralizer (F : Set G))
+    rwa [inf_eq_left.mpr (le_inf (IsSubnormal.le hz.subnormal) hKF),
       inf_eq_right.mpr inf_le_left] at h
   refine isQuasisimple_of_deltaCore_eq_bot_layer hz.subnormal hmem.perfect hmem.quasisimple hF
     hFC hKF hΔ hsub ?_

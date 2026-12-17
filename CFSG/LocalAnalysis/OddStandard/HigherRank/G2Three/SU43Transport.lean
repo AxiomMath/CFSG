@@ -30,11 +30,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFxDef
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSkel
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.Leaves
 public import CFSG.LocalAnalysis.OddStandard.OddLieHarris82Simple
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.AllFixed
-public import Certificates.Certificate7233Base
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 
@@ -47,7 +46,7 @@ theorem isSU43_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : 
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm h.1, ?_, ?_, ?_⟩
   · rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, h.2.1]
   · exact (MulEquiv.isCyclic (Subgroup.centerCongr e)).2 h.2.2.1
-  · exact CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+  · exact Blueprint.LieModel.of_mulEquiv
       (CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr e).symm h.2.2.2
 
 theorem isSU43_quotient_oddCore_of_mulEquiv {A B : Type} [Group A] [Group B] [Finite A]

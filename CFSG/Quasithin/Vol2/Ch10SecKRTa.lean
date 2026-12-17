@@ -18,7 +18,7 @@ theorem localSQTK (cfg : B0KConfig G T L I H K M₁ J n m) : LocalSQTK G := by
   exact (qtkeCore_of_cat cfg.hyp.fsu.nonabelian cfg.hyp.fsu.qtke).1
 
 theorem T_le (cfg : B0KConfig G T L I H K M₁ J n m) : T ≤ M₁ :=
-  (SecE.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
+  (CGT.PushingUpLit.BHS7.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
 
 theorem sylow (cfg : B0KConfig G T L I H K M₁ J n m) : IsSylowTwoOf T M₁ :=
   ⟨T_le cfg, cfg.hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le cfg.hyp.fsu.sylow (T_le cfg)⟩

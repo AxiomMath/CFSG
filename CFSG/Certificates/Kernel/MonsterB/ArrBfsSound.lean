@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterB.BfsCore
 public import CFSG.Monster.B.Fischer.ArrCert
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
 
 public section
 
@@ -52,7 +54,7 @@ theorem arrBfs_spec {act : ℕ → Array ℕ → Array ℕ} {ngen : ℕ} {valid 
   refine ⟨?_, hmem', hsize, hnd⟩
   simp only [arrCertOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
     List.mem_range]
-  refine ⟨⟨⟨hpos, h0⟩, fun i hi => ?_⟩, pairwise_lt_mergeSort hnd⟩
+  refine ⟨⟨⟨hpos, h0⟩, fun i hi => ?_⟩, KS.SporSch.VOrb.TowerLib.mergeSort_lt hnd⟩
   simp only [arrPointOK, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.all_eq_true, List.mem_range]
   refine ⟨⟨⟨hv _ (hmem i hi), (hr i hi).1⟩, fun k hk => (hr i hi).2 k hk⟩, ?_⟩
@@ -62,3 +64,19 @@ theorem arrBfs_spec {act : ℕ → Array ℕ → Array ℕ} {ngen : ℕ} {valid 
     exact Or.inr ⟨⟨hp, hl⟩, e⟩
 
 end CFSG.KC.Bfs
+
+end
+
+namespace CFSG.KC.BfsPin
+open CFSG.KC.Bfs
+
+public theorem gLoop_doneB {act : Nat → Array Nat → Array Nat} {ngen : Nat}
+    {key : Array Nat → Nat} {N : Nat} (f : Nat) (pts : Array (Array Nat))
+    (edges : Array (Array Nat)) (par lab : Array Nat) (idx : Std.HashMap Nat Nat)
+    (h : pts.size = N) : (gLoop act ngen key f N pts edges par lab idx).1 = pts := by
+  cases f with
+  | zero => rfl
+  | succ f =>
+    rw [gLoop, ite_eq_right (by omega)]
+
+end CFSG.KC.BfsPin

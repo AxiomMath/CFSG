@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitar
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsStatement
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairHullRegularComplementBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndexPointIndex
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -69,7 +70,7 @@ theorem false_of_hulls
       obtain ⟨g, h1, h2⟩ := htwo a b c e hab hce
       exact ⟨g, (LocalCriterionInvariantNormalizer.pointRightCosetMul_eq_translate H a g).trans h1,
         (LocalCriterionInvariantNormalizer.pointRightCosetMul_eq_translate H b g).trans h2⟩)
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two
     (order_two_of_mem_pointClass h.local_datum.distinguished_order ht.1)
   have hcoset : u • (minimalLocalFailurePairActionPointHull H z : Set G) ⊆
       involutionPointClass u := by

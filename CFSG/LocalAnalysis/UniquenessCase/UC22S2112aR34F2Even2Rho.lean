@@ -4,6 +4,7 @@ public import CFSG.Walter.Cited.PSL2Small
 public import TauCeti.GroupTheory.QuotientGroup.MulAut
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -118,23 +119,6 @@ theorem uc22s2112r34_rho_eq_one_iff (hp5 : 5 ≤ p) (hF : Nat.card F = p) (eK : 
     rw [hφ]
     exact h k k.2
 
-private theorem uc22s2112r34_rho_conj_injective_of_center_eq_bot {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro x y hxy
-  have h1 : MulAut.conj (x⁻¹ * y) = 1 := by
-    rw [map_mul, map_inv, hxy]
-    simp
-  have hcomm : ∀ z : G, z * (x⁻¹ * y) = (x⁻¹ * y) * z := by
-    intro z
-    have hz := congrArg (fun f : MulAut G => f z) h1
-    simp only [MulAut.one_apply, MulAut.conj_apply] at hz
-    calc z * (x⁻¹ * y) = ((x⁻¹ * y) * z * (x⁻¹ * y)⁻¹) * (x⁻¹ * y) := by rw [hz]
-      _ = (x⁻¹ * y) * z := by group
-  have hmem : x⁻¹ * y ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr hcomm
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact inv_mul_eq_one.mp hmem
-
 theorem uc22s2112r34_rho_not_isCyclic (hp5 : 5 ≤ p) (hF : Nat.card F = p) (eK : K ≃* SL(2, F))
     {Q : Subgroup X} (hQ : CFSG.ABGLocalTools.IsSylowOf 2 Q K) :
     ¬ IsCyclic ((Q.subgroupOf (normalizer (K : Set X))).map (uc22s2112r34_rho K hp5 hF eK)) := by
@@ -181,7 +165,7 @@ theorem uc22s2112r34_rho_not_isCyclic (hp5 : 5 ≤ p) (hF : Nat.card F = p) (eK 
     change (π.comp (eK.toMonoidHom.comp fQ)).range = (Qbar : Subgroup P)
     rw [MonoidHom.range_comp, MonoidHom.range_comp, hQNmapfQ, hQbar_coe, hQS_coe]
   have hconj_inj : Function.Injective (MulAut.conj : P →* MulAut P) :=
-    uc22s2112r34_rho_conj_injective_of_center_eq_bot (psl2_center_eq_bot F)
+    conj_injective_of_center_bot (psl2_center_eq_bot F)
   have hh_inj : Function.Injective h := by
     intro x y hxy
     exact hconj_inj (iso.injective hxy)

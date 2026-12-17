@@ -4,6 +4,7 @@ public import CFSG.Permutation.SylowTwoNormalizer.Blocks
 public import CFSG.Permutation.SylowTwoNormalizer.Orbits
 public import CFSG.Permutation.SylowTwoNormalizer.Restrict
 public import TauCeti.GroupTheory.GroupAction.Transitive
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -87,7 +88,7 @@ private theorem eq_one_of_mem_normalizer_aux (n : ℕ) :
           exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hσR, hσst⟩
         have hg : ∃ g ∈ R, g • B = Bᶜ := exists_smul_eq_compl htr hBcard hBnonempty hRB
         have hcardR : Nat.card R = 2 ^ (2 ^ a - 1) := by
-          rw [card_eq_of_not_two_dvd_index hR hRi, ha, padicValNat_two_factorial_two_pow]
+          rw [card_eq_of_not_two_dvd_index hR hRi, ha, padicValNat_factorial_two_pow]
         have h2a : 2 ^ a = 2 * 2 ^ (a - 1) := by
           obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
           rw [pow_succ']
@@ -109,7 +110,7 @@ private theorem eq_one_of_mem_normalizer_aux (n : ℕ) :
           omega
         have hsumPadic : padicValNat 2 (Nat.card ↥B).factorial +
             padicValNat 2 (Nat.card ↥Bᶜ).factorial = 2 ^ a - 2 := by
-          rw [hcardB, hcardBc, padicValNat_two_factorial_two_pow]
+          rw [hcardB, hcardBc, padicValNat_factorial_two_pow]
           have hle : 1 ≤ 2 ^ (a - 1) := Nat.one_le_pow (a - 1) 2 (by norm_num)
           rw [h2a]
           omega

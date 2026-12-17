@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62ySetup
 import CFSG.HardMathSupport.Timmesfeld.Proving.ElemAbelianSubgroup
 import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.Open.GorensteinWalterLBalanceMilestoneDefs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1XLayer
+import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zMSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -88,7 +92,7 @@ theorem k631b_rank_three (hInn : KFactInnerAction) {f : ℕ} {E F : Subgroup G}
   have hEJ : E ⊓ J₁ ≤ E ⊓ J := le_inf inf_le_left (hEJ₁.trans hJ₀J)
   obtain ⟨x, hxs, hxf, hx1⟩ := k631b_exists_order_f hf ctx.pgroup hsEJ.1 hs1
   have hBe : IsElemAbelian f (F ⊓ (E ⊓ J₁)) :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le ctx.elem inf_le_left
+    IsElemAbelian.mono ctx.elem inf_le_left
   have hBc : Nat.card (F ⊓ (E ⊓ J₁) : Subgroup G) = f ^ 2 := by
     rw [ctx.card_inf inf_le_left, hr1]
   have hxEJ : x ∈ E ⊓ J := (zpowers_le.mpr hsEJ) hxs
@@ -131,7 +135,7 @@ theorem k631b_round2 (hSch : CatalogueRelativeB.CatalogueSchreier) (hInn : KFact
   set T := k631Triv (GLAPPrimeCoreOf f (centralizer ({u} : Set G))) J₁ with hT
   set A : Subgroup G := F ⊓ (E ⊓ T) with hA
   have hAe : IsElemAbelian f A :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le ctx.elem inf_le_left
+    IsElemAbelian.mono ctx.elem inf_le_left
   have hAc : Nat.card A = f ^ 2 := by rw [hA, ctx.card_inf inf_le_left, hr0]
   have hAF : A ≤ F := inf_le_left
   have hAE : A ≤ E := fun x hx => hx.2.1
@@ -140,7 +144,7 @@ theorem k631b_round2 (hSch : CatalogueRelativeB.CatalogueSchreier) (hInn : KFact
     k631b_mem_triv (CFSG.LocalAnalysis.GLTheoremB.le_normalizer_glaPPrimeCoreOf f _
       (mem_centralizer_singleton_iff.mpr rfl)) hJ₁.1
   have huA : u ∈ A := ⟨huF, ctx.le huF, huT⟩
-  obtain ⟨t₁, -, ht₁2, ht₁1, ht₁A⟩ := k631_involution_centralized hLu hJ₁ hAE hAT
+  obtain ⟨t₁, -, ht₁2, ht₁1, ht₁A⟩ := k631m_involution_centralized hLu hJ₁ hAE hAT
   have hAt₁ : A ≤ centralizer ({t₁} : Set G) := fun x hx =>
     mem_centralizer_singleton_iff.mpr (ht₁A x hx)
   obtain ⟨a, haA, ha1, W, hW1, hW2, hWa, hAW, hWA⟩ :=
@@ -148,20 +152,20 @@ theorem k631b_round2 (hSch : CatalogueRelativeB.CatalogueSchreier) (hInn : KFact
   have haF : a ∈ F := hAF haA
   have hLa := k631b_layerHyp ctx hKG hrank haF ha1
   have hWLa : W ≤ GLAPLayer f (centralizer ({a} : Set G)) :=
-    k631_layer hInn hLa hWa hW2 hAE hWA
+    k631a_layer hInn hLa hWa hW2 hAE hWA
   have hr1' : 2 ≤ CFSG.Open.pRank f (E ⊓ J₁) := hr1.ge
   have hau : a ∉ zpowers u := by
     intro hmem
     have hCle : centralizer ({a} : Set G) ≤ centralizer ({u} : Set G) :=
       sr629_centralizer_singleton_le_of_mem_zpowers hf hu1 hu_f hmem ha1
     have hWu : W ≤ GLAPLayer f (centralizer ({u} : Set G)) :=
-      k631_layer hInn hLu (hWa.trans hCle) hW2 hAE hWA
+      k631a_layer hInn hLu (hWa.trans hCle) hW2 hAE hWA
     exact k631b_key hf hrank hLu hJ₁ hr1' hAe hAc hAE hAT hW1 hW2 hWu hAW hWA
   have hAeq : zpowers u ⊔ zpowers a = A := by
     have hcu : Nat.card (zpowers u) = f ^ 1 := by
       rw [Nat.card_zpowers, orderOf_eq_prime hu_f hu1, pow_one]
     have hZ : zpowers u ≤ E := zpowers_le.mpr (ctx.le huF)
-    obtain ⟨-, hZc⟩ := k631b_sup_zpowers hf (k631b_isElemAbelian_zpowers hu_f) hcu
+    obtain ⟨-, hZc⟩ := k631b_sup_zpowers hf (GLTheoremA.idiag_elemAbelian_zpowers hu_f) hcu
       (ctx.elem.2 a haF) hau (fun b hb => ctx.mul_comm (hZ hb) (ctx.le haF))
     have hle : zpowers u ⊔ zpowers a ≤ A := sup_le (zpowers_le.mpr huA) (zpowers_le.mpr haA)
     exact Subgroup.eq_of_le_of_card_ge hle (by rw [hZc, hAc])

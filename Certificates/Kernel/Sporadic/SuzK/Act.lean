@@ -147,21 +147,6 @@ theorem card_HG : Nat.card HG ≤ 448345497600 := by
   exact (Subgroup.card_le_of_le hle).trans
     ((Nat.card_le_card_of_surjective _ rho.rangeRestrict_surjective).trans card_H)
 
-theorem actN_prod {n : Nat} (ps : List (Equiv.Perm (Fin n))) (x : Nat) :
-    actN ps.prod x = ps.foldr (fun p y => actN p y) x := by
-  induction ps with
-  | nil => rw [List.prod_nil, actN_one, List.foldr_nil]
-  | cons p ps ih => rw [List.prod_cons, actN_mul, ih, List.foldr_cons]
-
-theorem perm_ext {n : Nat} {g h : Equiv.Perm (Fin n)} (e : ∀ x < n, actN g x = actN h x) : g = h := by
-  ext x
-  have := e x x.isLt
-  rwa [actN_of_lt _ x.isLt, actN_of_lt _ x.isLt] at this
-
-theorem TR_congr' {n : Nat} {t : Table} {f g : Nat → Nat} (h : TR n t f) (hfg : ∀ i < n, f i = g i) :
-    TR n t g :=
-  ⟨h.1, fun i hi => by rw [← hfg i hi]; exact h.2 i hi⟩
-
 theorem act_sA {x : Nat} (hx : x < 22880) : actN sA x = r32 AL x := by
   rw [actN_of_lt _ hx, sA_val]
 
@@ -184,12 +169,12 @@ theorem gen_mem (z : Int) : ∃ σ ∈ HG, TR 22880 (genTables orbLit z) (actN �
   unfold genTables at ht ⊢
   by_cases h1 : z = 1 ∨ z = -1
   · simp only [h1, ↓reduceIte] at ht ⊢
-    exact ⟨sA, sA_mem, TR_congr' ht fun x hx => (act_sA hx).symm⟩
+    exact ⟨sA, sA_mem, CFSG.KC.Co2Eleven.Snd.tr_congr ht fun x hx => (act_sA hx).symm⟩
   by_cases h2 : z = 2
   · simp only [h2, ↓reduceIte] at ht ⊢
-    exact ⟨sB, sB_mem, TR_congr' ht fun x hx => (act_sB hx).symm⟩
+    exact ⟨sB, sB_mem, CFSG.KC.Co2Eleven.Snd.tr_congr ht fun x hx => (act_sB hx).symm⟩
   · simp only [h1, h2, ↓reduceIte] at ht ⊢
-    exact ⟨sB⁻¹, Subgroup.inv_mem _ sB_mem, TR_congr' ht fun x hx => (act_sBi hx).symm⟩
+    exact ⟨sB⁻¹, Subgroup.inv_mem _ sB_mem, CFSG.KC.Co2Eleven.Snd.tr_congr ht fun x hx => (act_sBi hx).symm⟩
 
 @[expose] noncomputable def gperm (z : Int) : Equiv.Perm (Fin 22880) := (gen_mem z).choose
 
@@ -198,14 +183,14 @@ theorem word_mem (w : List Int) :
       (w.map gperm).prod ∈ HG := by
   have hT := wordT_TR (n := 22880) (by norm_num) (gens := genTables orbLit)
     (G := fun z => actN (gperm z)) w fun z _ => (gen_mem z).choose_spec.2
-  refine ⟨TR_congr' hT fun x _ => ?_, list_prod_mem fun σ hσ => ?_⟩
-  · rw [actN_prod, List.foldr_map]
+  refine ⟨CFSG.KC.Co2Eleven.Snd.tr_congr hT fun x _ => ?_, list_prod_mem fun σ hσ => ?_⟩
+  · rw [KernelFi22C.actN_prod, List.foldr_map]
   · obtain ⟨z, -, rfl⟩ := List.mem_map.1 hσ
     exact (gen_mem z).choose_spec.1
 
 theorem permOfT_act {t : Table} {σ : Equiv.Perm (Fin 22880)} (ht : TR 22880 t (actN σ)) :
     permOfT 22880 t = σ := by
-  apply perm_ext
+  apply KernelFi22C.perm_ext
   intro x hx
   have hinj : ∀ a < 22880, ∀ b < 22880, ap t a = ap t b → a = b := by
     intro a ha b hb e

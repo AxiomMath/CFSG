@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSL
 public import CFSG.Quasithin.Background.HPair
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -48,10 +49,6 @@ theorem det_dualGL (g : GL (Fin 3) K) :
     ((dualGL g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
       ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det := by
   rw [coe_dualGL, Matrix.det_transpose]
-
-theorem mem_statedSL_iff {g : GL (Fin 3) K} :
-    g ∈ StatedSL 3 K ↔ (g : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
 
 theorem dualGL_mem {g : GL (Fin 3) K} (hg : g ∈ StatedSL 3 K) : dualGL g ∈ StatedSL 3 K := by
   rw [mem_statedSL_iff] at hg ⊢
@@ -124,12 +121,6 @@ theorem transvection_inv' {d : ℕ} (i j : Fin d) (h : i ≠ j) (c : K) :
   have := transvection_mul_transvection_same (i := i) (j := j) (R := K) h (-c) c
   rw [this, neg_add_cancel, transvection_zero]
 
-theorem transvection_transpose' {d : ℕ} (i j : Fin d) (c : K) :
-    (Matrix.transvection i j c)ᵀ = Matrix.transvection j i c := by
-  ext a b
-  simp only [transvection, transpose_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
-  by_cases h1 : b = a <;> by_cases h2 : i = b <;> by_cases h3 : j = a <;> simp_all [eq_comm]
-
 @[expose] noncomputable def tGL (i j : Fin 3) (h : i ≠ j) (c : K) : GL (Fin 3) K :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.transvection i j c)
     (by rw [Matrix.det_transvection_of_ne i j h c]; exact one_ne_zero)
@@ -144,7 +135,7 @@ theorem coe_dualGL_tGL (i j : Fin 3) (h : i ≠ j) (c : K) :
     ((dualGL (tGL i j h c) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       Matrix.transvection j i (-c) := by
   rw [coe_dualGL, Matrix.coe_units_inv, coe_tGL, transvection_inv' i j h c,
-    transvection_transpose']
+    transvection_transpose_eq_transvection]
 
 theorem isInv_V₁ : Pair.IsInv (pairSL K) (V₁ K) := by
   rintro _ ⟨g, -, rfl⟩ x hx

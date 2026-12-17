@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalGenW
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem false_of_coatomW {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime
   have hNE : normalizer ((E'.map φ.toMonoidHom : Subgroup G) : Set G) =
       (normalizer (E' : Set G)).map φ.toMonoidHom := (map_equiv_normalizer_eq E' φ).symm
   have hzt1 : φ z' * φ t' = φ t' * φ z' := by rw [← map_mul, ← map_mul, hzt]
-  have hzt2 : z * φ t' = φ t' * z := commute_of_mem_zpowers hzz1 hzt1
+  have hzt2 : z * φ t' = φ t' * z := mem_zpowers_comm hzz1 hzt1
   have ht21 : φ t' * φ t' = 1 := by rw [← map_mul, ht2, map_one]
   have ht11 : φ t' ≠ 1 := fun h => ht1 (φ.injective (by rw [h, map_one]))
   have hE1 : IsPGroup 2 (E'.map φ.toMonoidHom) := hE'.map φ.toMonoidHom
@@ -70,7 +71,7 @@ theorem false_of_coatomW {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime
       exact Subgroup.mem_map_of_mem _ hzE'
     exact (zpowers_le.mpr h1) hzz1
   have htK : φ t' ∈ K :=
-    hN (mem_normalizer_zpowers_of_commute (x := φ t') (t := z) hzt2.symm)
+    hN (CGT.Hall82.Setting.normalizer_zpowers_of_commute (a := φ t') (b := z) hzt2.symm)
   have hEK : (E'.map φ.toMonoidHom) ⊓ K ≠ ⊥ := by
     intro hbot
     have hmem : φ t' ∈ (E'.map φ.toMonoidHom) ⊓ K :=

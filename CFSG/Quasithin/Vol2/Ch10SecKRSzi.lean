@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSzh
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,12 +44,12 @@ theorem Conf.comp_of_fix_TL (c : Conf T L I t w J) (h1011 : Stmt10_1_1) {k : ℕ
   have h3' : C.E e i 3 = 0 := by
     obtain ⟨l, hlρ, hlC⟩ := Conf.lift_trvE c h1011 C.ρ hker h3 (a := 0) (b := 3) (by decide)
       (by norm_num) (by norm_num) (by rw [hX]; exact trvE_mem_X3 0 (by norm_num) (by decide))
-    exact C.comp_eq_zero_nat hW (j := ⟨l, c.le l.2⟩) (conj_eq_of_mem_centralizer hlC he) _ hlρ
+    exact C.comp_eq_zero_nat hW (j := ⟨l, c.le l.2⟩) (conj_self_eq_of_centralizes hlC he) _ hlρ
       (hall i)
   have h4' : C.E e i 4 = 0 := by
     obtain ⟨l, hlρ, hlC⟩ := Conf.lift_trvE c h1011 C.ρ hker h3 (a := 0) (b := 4) (by decide)
       (by norm_num) (by norm_num) (by rw [hX]; exact trvE04_mem_X3)
-    exact C.comp_eq_zero_nat hW (j := ⟨l, c.le l.2⟩) (conj_eq_of_mem_centralizer hlC he) _ hlρ
+    exact C.comp_eq_zero_nat hW (j := ⟨l, c.le l.2⟩) (conj_self_eq_of_centralizes hlC he) _ hlρ
       (hall i)
   have h1' : C.E e i 1 = 0 := by
     obtain ⟨l, hlT, hlρ⟩ := Conf.exists_TL_of_uniSL c C.ρ hU

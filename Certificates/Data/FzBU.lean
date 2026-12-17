@@ -117,3 +117,15 @@ structure Mod where
   { M0 with tab := (Array.range 1048576).map (fun i => M0.mulA (i / 1024) (i % 1024)) }
 
 end Certificates.FzBU
+
+end
+
+namespace CFSG.KC.FzBMod
+open Certificates.FzBU
+
+public theorem extArr_getElem! (W : Array (List Nat)) (y : Array Nat) {x : Nat} (hx : x < 64) :
+    (extArr W y)[x]! = evalW y W[x]! := by
+  unfold extArr
+  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_map, Array.getElem_range]
+
+end CFSG.KC.FzBMod

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS12ClassOut
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -44,7 +46,7 @@ theorem exists_conj_diagTau_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ 
         (D : Matrix (Fin 3) (Fin 3) K).det = (ζ : K) ^ 3 := by
     intro D hD
     rw [← hD, Units.val_mul, Units.val_mul, det_mul, det_mul, Units.val_mul, det_mul, hdet_d,
-      one_mul, det_scalar_three, mul_comm, ← mul_assoc, ← det_mul, ← Units.val_mul,
+      one_mul, det_scalar_val, mul_comm, ← mul_assoc, ← det_mul, ← Units.val_mul,
       mul_inv_cancel, Units.val_one, det_one, one_mul]
   rcases hcase with hD | ⟨e, he, hD⟩
   ·
@@ -135,7 +137,7 @@ theorem exists_conj_eq_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       rw [← Subgroup.coe_pow, hTe d hdT, Subgroup.coe_one]
     obtain ⟨ζ, hζ3, g, hgS, hg⟩ := exists_conj_diagTau_slPi hK hq hτ hτ1 d.2 hd3 hds
     set s : slPi π 3 (p ^ f) K :=
-      ⟨GeneralLinearGroup.scalar (Fin 3) ζ, scalar_mem_slPi_of_pow_three hK hq hζ3⟩
+      ⟨GeneralLinearGroup.scalar (Fin 3) ζ, HardMathSupport.Solomon.Coordinator.L3Model.scalar_mem_sl hK hq hζ3⟩
     have hsZ : s ∈ Z := Subgroup.mem_center_iff.mpr fun h =>
       Subtype.ext (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar ζ (h : GL (Fin 3) K)).eq
     refine ⟨d * s, T.mul_mem hdT (hZT hsZ), fun hZ => hdZ ?_, ⟨g, hgS⟩, ?_⟩

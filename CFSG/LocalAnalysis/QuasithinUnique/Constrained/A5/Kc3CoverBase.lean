@@ -307,8 +307,8 @@ theorem kc3For_of_simple {P : ∀ (X : Type) [Group X], Prop}
   · exact (le_pre_img K hSN).trans (pre_mono K hSSb)
   · intro hloc
     have hsub : IsSubnormal L (L ⊔ pre K Sb) := hloc.2.1.2.2.1
-    have h1 := Kc3Gen.isSubnormal_subgroupOf (nK K) hsub
-    have h2 := Kc3Gen.isSubnormal_map (psi K) h1
+    have h1 := Quasithin.B15P4.isSubnormal_subgroupOf (nK K) hsub
+    have h2 := IsSubnormal.map (psi K) h1
     have h3 : IsSubnormal (img K L) (img K (L ⊔ pre K Sb)) := h2
     rw [img_sup K hLN (pre_le_nK K Sb), img_pre] at h3
     exact hnsb h3

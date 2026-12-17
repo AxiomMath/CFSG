@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherInvolutionEigen
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -193,9 +194,9 @@ theorem exists_split_centralizer_equiv (hp : p ≠ 2) (hB : B.IsSymm) (hBl : B.S
   obtain ⟨A', hA'⟩ : ∃ A' : Module.End E V,
       A' = ((A : LinearMap.GeneralLinearGroup E V) : Module.End E V) := ⟨_, rfl⟩
   rw [← hA'] at hAA ⊢
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hc : IsCompl (eigenPlus l A') (eigenMinus l A') :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA)
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA)
   have hTB : ∀ v w, B (invSMulOp l A' v) (invSMulOp l A' w) = B v w := fun v w => by
     rw [hA', sesq_invSMulOp, hN, inv_one, one_mul]
   have horth : ∀ v ∈ eigenPlus l A', ∀ w ∈ eigenMinus l A', B v w = 0 :=

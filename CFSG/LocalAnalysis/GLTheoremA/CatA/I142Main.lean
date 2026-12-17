@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142Lift2
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,26 +14,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_subgroupOf_of {X : Type} [Group X] {p : ℕ} {E N : Subgroup X}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf N) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · have ha : (a : X) ∈ E := Subgroup.mem_subgroupOf.1 a.2
-    have hb : (b : X) ∈ E := Subgroup.mem_subgroupOf.1 b.2
-    exact Subtype.ext (Subtype.ext (isElemAbelian_commute hE ha hb))
-  · have hx' : (x : X) ∈ E := Subgroup.mem_subgroupOf.1 hx
-    have := hE.2 x hx'
-    exact Subtype.ext (by simpa using this)
-
-theorem isElemAbelian_map_of {X Y : Type} [Group X] [Group Y] {p : ℕ} {A : Subgroup X}
-    (f : X →* Y) (hA : IsElemAbelian p A) : IsElemAbelian p (A.map f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨z, hz, hzb⟩ := Subgroup.mem_map.1 b.2
-    show (a : Y) * (b : Y) = (b : Y) * (a : Y)
-    rw [← hxa, ← hzb, ← map_mul, ← map_mul, isElemAbelian_commute hA hx hz]
-  · obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 hy
-    rw [← hxy, ← map_pow, hA.2 x hx, map_one]
 
 theorem exists_component_dvd_of_pComp [Finite G] {p : ℕ} [hp : Fact p.Prime] {K E : Subgroup G}
     (_hEN : E ≤ Subgroup.normalizer (K : Set G)) (_hE : IsElemAbelian p E)
@@ -130,7 +111,7 @@ theorem i142At_of_E (h : LieSemisimpleCentE) (G : Type) [Group G] [Finite G] :
   have hsimple : IsSimpleGroup (PSimple p' K) := (chev_pSimple_simple_nonabelian hp hK).1
   have hnc : ∃ a b : PSimple p' K, a * b ≠ b * a := (chev_pSimple_simple_nonabelian hp hK).2
   have hEbar : IsElemAbelian p' (Ebar p' K E) :=
-    isElemAbelian_map_of (chevAut p' K) (isElemAbelian_subgroupOf_of hE)
+    isElemAbelian_map_of (chevAut p' K) (RankThreeTheoremC.thg_isElemAbelian_subgroupOf hE)
   have hS' : ∀ P : Subgroup (PSimple p' K), P ≤ centFix (Ebar p' K E) → ⁅P, P⁆ = P →
       P ≤ GLALayer (centFix (Ebar p' K E)) :=
     h (PSimple p' K) hsimple hnc hS p' hp hp2 (Ebar p' K E) hEbar

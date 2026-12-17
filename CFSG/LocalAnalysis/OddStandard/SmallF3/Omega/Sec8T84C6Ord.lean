@@ -86,7 +86,7 @@ theorem HCtx.card_A_sup_u (S : HCtx E B u A H) : Nat.card ↥(A ⊔ zpowers u) =
   have hnorm : A ≤
       Subgroup.normalizer ((zpowers u : Subgroup (MulAut ↥E)) : Set (MulAut ↥E)) :=
     hcent.trans (Subgroup.centralizer_le_normalizer _)
-  have hmain := card_sup_mul_card_inf_of_le_normalizer (A := A) (B := zpowers u) hnorm
+  have hmain := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := A) (K := zpowers u) hnorm
   rw [Subgroup.card_eq_one.mpr hinf, mul_one, hAcard, hzucard] at hmain
   norm_num at hmain
   exact hmain
@@ -130,7 +130,7 @@ theorem HCtx.card_P_dvd (hA5 : Sec8T84FactA5) (S : HCtx E B u A H) (O : OddNorma
       have h1 := O.norm c⁻¹ (H.inv_mem (hCH hc)) (c * p * c⁻¹) hp
       have h2 : c⁻¹ * (c * p * c⁻¹) * (c⁻¹)⁻¹ = p := by group
       rwa [h2] at h1
-  have hmain := card_sup_mul_card_inf_of_le_normalizer (A := C) (B := P) hPn
+  have hmain := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := C) (K := P) hPn
   have hPC' : C ⊓ P = ⊥ := by rw [inf_comm]; exact hPC
   rw [Subgroup.card_eq_one.mpr hPC', mul_one, hCcard] at hmain
   have hsq : ∀ v : ↥E, v * v = 1 :=

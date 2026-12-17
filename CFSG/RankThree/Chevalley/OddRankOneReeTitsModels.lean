@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.OddRankOneExceptionalModel
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.Torus
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 

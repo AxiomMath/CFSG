@@ -147,36 +147,4 @@ theorem fixV_eq_bot_of_dual_h1 [Finite F] {W : Type} [CommGroup W] [Finite W]
 
 end SLCover
 
-open SLCover in
-theorem asI16Cover_of : AsI16Cover := by
-  intro V _ _ hexp L hirr hcase
-  have hinv : ∀ x ∈ L, ∀ v ∈ commV L, x v ∈ commV L := fun x hx v hv => hirr.2.1 ⟨x, hx⟩ v hv
-  have hcomm : XMod.commOf ↥L (commV L) = commV L := hirr.2.2.1
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases hcase with ⟨n, hn, K, hK, hKfin, hcard, hreal⟩ | ⟨K, hK, hKfin, hcard, hreal⟩ |
-    ⟨K, hK, hKfin, hcard, hreal⟩
-  · let : Field K := hK
-    have : Fintype K := Fintype.ofFinite K
-    have hF : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card]; exact hcard
-    have : CharP K 2 := charP_of_card_eq_prime_pow hF
-    refine fixV_eq_bot_of_dual_h1 3 K hexp L (commV L) hinv hcomm ?_ hreal
-    rw [finrank_H1_SL3 hF (by omega) (binaryNaturalSL_dual 3 K)]
-    simp [show n ≠ 1 by omega]
-  · let : Field K := hK
-    have : Fintype K := Fintype.ofFinite K
-    have hF : Fintype.card K = 2 := by
-      rw [← Nat.card_eq_fintype_card]
-      simpa using hcard
-    have : CharP K 2 := charP_of_card_eq_prime_pow (f := 1) (by simpa using hF)
-    refine fixV_eq_bot_of_dual_h1 4 K hexp L (commV L) hinv hcomm ?_ hreal
-    exact finrank_H1_SL45 (Or.inl rfl) hF (binaryNaturalSL_dual 4 K)
-  · let : Field K := hK
-    have : Fintype K := Fintype.ofFinite K
-    have hF : Fintype.card K = 2 := by
-      rw [← Nat.card_eq_fintype_card]
-      simpa using hcard
-    have : CharP K 2 := charP_of_card_eq_prime_pow (f := 1) (by simpa using hF)
-    refine fixV_eq_bot_of_dual_h1 5 K hexp L (commV L) hinv hcomm ?_ hreal
-    exact finrank_H1_SL45 (Or.inr rfl) hF (binaryNaturalSL_dual 5 K)
-
 end CFSG.Quasithin

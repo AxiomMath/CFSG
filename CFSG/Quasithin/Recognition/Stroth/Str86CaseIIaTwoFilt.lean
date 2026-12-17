@@ -150,7 +150,7 @@ theorem str86H_eq_oTwoUpper_sup_s {L1 L2 S : Subgroup G} {m : ℕ}
     let π : ↥H →* oTwoQuot ↥H := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H)
     have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
     have htop : oTwoUpper (⊤ : Subgroup (oTwoQuot ↥H)) = ⊤ :=
-      C2Nine.oTwoUpper_eq_of_perfect (Subgroup.commutator_eq_self (H := ⊤))
+      H13.A5.oTwoUpper_eq_of_perfect' (Subgroup.commutator_eq_self (H := ⊤))
     have hmap := oTwoUpper_map (G' := oTwoQuot ↥H) π (⊤ : Subgroup ↥H)
     rw [Subgroup.map_top, MonoidHom.range_eq_top_of_surjective π hsurj, htop] at hmap
     have hKtop : Subgroup.map π (oTwoUpper (⊤ : Subgroup ↥H)) = ⊤ := hmap.symm

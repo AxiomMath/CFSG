@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.KGFactC31HeChains
 public import CFSG.Quasithin.Vol2.KGFactC31M24Sx
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 public import CFSG.Quasithin.Vol2.KGFactC31HeR
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.He7223.GlueNorm
+import Certificates.Kernel.He7223.GlueOrd
+import CFSG.Shared.Certificates.Kernel.He7223.GlueOrd
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -102,8 +107,8 @@ theorem ls_alt_data
   · rw [← MonoidHom.range_eq_top]
     apply Subgroup.eq_top_of_card_eq
     have h1 := Subgroup.card_mul_index ψ.ker
-    rw [Subgroup.index_ker, hker, card_ker_lsAct, card_Ls] at h1
-    rw [M24.card_alt6]
+    rw [Subgroup.index_ker, hker, card_ker_lsAct, CertificateChecks.KernelHe7223.card_lGrp] at h1
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     omega
   · have : x ∈ ψ.ker := by
       rw [hker]
@@ -123,7 +128,7 @@ theorem false_w7
     (by rw [hR]; exact hι.comap_le_S Q_le_heP) h.R_ne_bot h.hrad
     (X := n7Grp.comap ι)
     (by rw [hR]; exact comap_le_normalizer (N7_le.trans inf_le_right))
-    (hι.comap_le_S hN7P) (by rw [hι.card_comap hN7P, card_N7]; norm_num)
+    (hι.comap_le_S hN7P) (by rw [hι.card_comap hN7P, CertificateChecks.KernelHe7223.card_n7Grp]; norm_num)
   exact no_o2_16 m hm (by rw [← ho2, hRc])
 
 theorem concl_w5
@@ -143,7 +148,7 @@ theorem concl_w5
     (by rw [hR]; exact hι.comap_le_S E_le_heP) h.R_ne_bot h.hrad
     (X := nsGrp.comap ι)
     ((Subgroup.comap_mono (Ns_le.trans inf_le_right)).trans hEN)
-    (hι.comap_le_S hNsP) (by rw [hι.card_comap hNsP, card_Ns]; norm_num)
+    (hι.comap_le_S hNsP) (by rw [hι.card_comap hNsP, CertificateChecks.KernelHe7223.card_nsGrp]; norm_num)
   have hNc : Nat.card N' = 138240 := by
     rw [hord]
     exact order_of_o2_64 m hm (by rw [← ho2, hRc])
@@ -163,13 +168,13 @@ theorem concl_w5
     le_inf ((Subgroup.comap_mono (Ls_le.trans inf_le_right)).trans hEN) (hι.comap_le_S hLsP)
   have hi : (Ls.comap ι).relIndex N' ≤ 4 := by
     have h1 := (Ls.comap ι).relIndex_mul_card (K := N')
-    rw [inf_eq_left.mpr hLsN, hNc, hι.card_comap hLsP, card_Ls] at h1
+    rw [inf_eq_left.mpr hLsN, hNc, hι.card_comap hLsP, CertificateChecks.KernelHe7223.card_lGrp] at h1
     omega
   have hM₀Ls : M₀ ≤ Ls.comap ι := le_of_perfect_of_relIndex_le hM₀N h.hper hi
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨a, haS, hay⟩ := hι.exists_of_mem (hLsP y5_mem_Ls)
   have haN : a ∈ N' := hLsN (by rw [Subgroup.mem_comap, hay]; exact y5_mem_Ls)
-  have hoa : orderOf a = 5 := by rw [← orderOf_injective ι hι.inj, hay, orderOf_y5]
+  have hoa : orderOf a = 5 := by rw [← orderOf_injective ι hι.inj, hay, CertificateChecks.KernelHe7223.orderOf_y5]
   have hNp : ¬ 5 ^ 2 ∣ Nat.card N' := by rw [hNc]; norm_num
   have haM : a ∈ M₀ := M24.mem_of_sylow haN hoa hNp hM₀N hnorm hy ⟨k, hyk⟩ hy1
   have hLsM : Ls ≤ M₀.map ι := by
@@ -189,7 +194,7 @@ theorem concl_w5
   have hRM₀ : R ≤ M₀ := by
     rw [hR, hM₀eq]
     exact Subgroup.comap_mono E_le_Ls
-  have hcM₀ : Nat.card M₀ = 69120 := by rw [hM₀eq, hι.card_comap hLsP, card_Ls]
+  have hcM₀ : Nat.card M₀ = 69120 := by rw [hM₀eq, hι.card_comap hLsP, CertificateChecks.KernelHe7223.card_lGrp]
   have hLsperf : ⁅Ls, Ls⁆ = Ls := by
     rw [← hmap, ← Subgroup.map_commutator, h.hper]
   obtain ⟨ψ₀, hψs, hψk, hψR⟩ := ls_alt_data hLsperf
@@ -232,7 +237,7 @@ theorem concl_w5
   have hφk : Nat.card φ.ker = 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv,
-      M24.card_alt6, hcq] at h1
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcq] at h1
     omega
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hperfQ : commutator (↥M₀ ⧸ R.subgroupOf M₀) = ⊤ := by
@@ -244,7 +249,7 @@ theorem concl_w5
       (QuotientGroup.mk'_surjective (R.subgroupOf M₀)), ← Subgroup.map_commutator,
       ← commutator_def, hcommM]
   have hhat : CFSG.Quasithin.IsHat (↥M₀ ⧸ R.subgroupOf M₀) ↥(alternatingGroup (Fin 6)) :=
-    isHat_of_surj (H13.alternatingGroup_nonabelian (by norm_num)) hperfQ φ hφs hφk
+    isHat_of_surj (alternatingGroup_nonabelian (by norm_num)) hperfQ φ hφs hφk
   have hO : pCoreOf 2 M₀ = R := pCoreOf_eq_of_surj hRM₀ h.hR2
     (QuotientGroup.mk' (R.subgroupOf M₀)) (QuotientGroup.mk'_surjective _)
     (QuotientGroup.ker_mk' _)

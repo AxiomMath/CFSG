@@ -32,7 +32,7 @@ theorem exists_mem_conj_not_mem {h g : G} {x : G} (hxg : x ∈ conjSubgroup g (n
   by_contra hcon
   push Not at hcon
   have hle : conjSubgroup h (normIn T T₁) ≤ conjSubgroup g (normIn T T₁) := fun u hu => hcon u hu
-  have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup, card_conjSubgroup])
+  have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, RankThree.GF2n.Stroth80.natCard_conjSubgroup])
   exact hxh (heq ▸ hxg)
 
 theorem secA_transitive_hSub (hTO : CFSG.Timmesfeld.Bridge.Asc72.TheoremOne)
@@ -74,8 +74,8 @@ theorem secA_transitive_hSub (hTO : CFSG.Timmesfeld.Bridge.Asc72.TheoremOne)
       have h1 : conjSubgroup h L ≤ conjSubgroup h T := conjSubgroup_mono (normIn_le T T₁)
       rw [mem_normalizer_iff_conjSubgroup_eq.1 hh] at h1
       exact h1 huh
-    have haa : a * a = 1 := elemAbelian_mul_self hP.wc.1 ha
-    have hbb : b * b = 1 := elemAbelian_mul_self hP.wc.1 hb
+    have haa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hP.wc.1 ha
+    have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hP.wc.1 hb
     have hau : a * u ∉ conjSubgroup g L := by
       intro h'
       apply hug

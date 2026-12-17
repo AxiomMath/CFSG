@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36K
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36P
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36S
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,12 +18,12 @@ variable {X : Type} [Group X]
 theorem card_support_coreImage_of_four [Finite X] {J : Subgroup X} {n : ℕ}
     (e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)) {x : X} (hxJ : x ∈ J)
     (hx2 : x * x = 1) (hx1 : x ≠ 1) {D : Finset (Fin n)} (hD : D.card = 4)
-    (hs : ∀ ω ∉ D, coreImage e hxJ ω = ω) : (coreImage e hxJ).support.card = 4 := by
+    (hs : ∀ ω ∉ D, coreImage e hxJ ω = ω) : (coreImage e hxJ).supportFinset.card = 4 := by
   classical
-  have hsub : (coreImage e hxJ).support ⊆ D := by
+  have hsub : (coreImage e hxJ).supportFinset ⊆ D := by
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (hs ω hωD)
+    exact (Perm.mem_supportFinset_iff.mp hω) (hs ω hωD)
   refine le_antisymm ((Finset.card_le_card hsub).trans hD.le) ?_
   refine four_le_card_support_of_mem_alternatingGroup (coreImage_mem e hxJ) ?_ ?_
   · have h1 : (⟨x, hxJ⟩ : ↥J) * ⟨x, hxJ⟩ = 1 := Subtype.ext hx2
@@ -48,7 +51,7 @@ theorem card_support_rho_eq_of_sup [Finite X] {J : Subgroup X} {n : ℕ} (hn : 7
     (hsup : J ⊔ FooteLit.oddCoreIn M = M) {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ) {x : X}
     (hxJ : x ∈ J) :
-    (ρ ⟨x, le_normalizer (hJM hxJ)⟩).support.card = (coreImage e hxJ).support.card := by
+    (ρ ⟨x, le_normalizer (hJM hxJ)⟩).supportFinset.card = (coreImage e hxJ).supportFinset.card := by
   classical
   obtain ⟨θJ, hθJ⟩ := exists_coreQuot_of_sup hJM hsup θ
   obtain ⟨ε, hε⟩ := exists_equiv_of_mulEquiv_alt (Fintype.card_fin n) (Fintype.card_fin n) hn
@@ -62,7 +65,7 @@ theorem card_support_rho_eq_of_sup [Finite X] {J : Subgroup X} {n : ℕ} (hn : 7
     rw [h1, h2, hε]
     ext ω
     simp [coreImage, Perm.mul_apply, Perm.inv_def]
-  rw [h3, Perm.card_support_conj]
+  rw [h3, Perm.card_supportFinset_conj]
 
 variable {M : Subgroup X} {m : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)}
   {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)}
@@ -83,7 +86,7 @@ theorem mem_coreNOf_of_rho_eq_one_of_not_le (hρ : IsPermAction θ ρ) [Finite X
       exact ⟨hwN, ⟨_, hw, rfl⟩⟩
   have hnorm : N ≤ normalizer (U : Set X) := by
     intro k hk
-    refine mem_normalizer_of_map_conj_le' ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨hwN, hw1⟩ := (hmemU w).mp hw
     rw [hmemU]
@@ -103,7 +106,7 @@ theorem mem_coreNOf_of_rho_eq_one_of_not_le (hρ : IsPermAction θ ρ) [Finite X
 
 theorem le_coreActionKernel_of_le_centralizer (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 ≤ m)
     {x : X} (hxN : x ∈ normalizer (M : Set X)) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, hxN⟩).support.card = 4) {L : Subgroup X} (hLN : L ≤ normalizer (M : Set X))
+    (hx4 : (ρ ⟨x, hxN⟩).supportFinset.card = 4) {L : Subgroup X} (hLN : L ≤ normalizer (M : Set X))
     (hLx : L ≤ centralizer ({x} : Set X))
     (θL : ↥L ⧸ pPrimeCore 2 ↥L ≃* alternatingGroup (Fin m)) (hperf : ⁅L, L⁆ = L) :
     L ≤ UnbalancedLayer.coreActionKernel M := by
@@ -116,15 +119,15 @@ theorem le_coreActionKernel_of_le_centralizer (hρ : IsPermAction θ ρ) [Finite
     rintro _ ⟨y, hy, rfl⟩
     have hyo : (y : X) ∈ oddGen L := by rw [oddGen_eq_of_perfect hperf]; exact hy
     exact rho_mem_fixAlt_of_mem_oddGen hxN hx2 hx4.le hLN hLx hyo y.2
-  have hτc : (ρ ⟨x, hxN⟩).support.card ≤ m := by
-    have := Finset.card_le_univ (ρ ⟨x, hxN⟩).support
+  have hτc : (ρ ⟨x, hxN⟩).supportFinset.card ≤ m := by
+    have := Finset.card_le_univ (ρ ⟨x, hxN⟩).supportFinset
     rwa [Fintype.card_fin] at this
   have hK₀card : Nat.card K₀ = (m - 4).factorial / 2 := by
     rw [hK₀def, card_map_of_injective (alternatingGroup (Fin m)).subtype_injective,
       card_fixAlt (by omega), hx4]
   have hAle : Nat.card A ≤ (m - 4).factorial / 2 := hK₀card ▸ Subgroup.card_le_of_le hAK₀
   have hcardL := card_eq_of_alt (by omega) θL
-  have hk₁ := card_eq_card_map_mul_card_inf_ker' ρ (L.subgroupOf (normalizer (M : Set X)))
+  have hk₁ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (L.subgroupOf (normalizer (M : Set X)))
   have hLs : Nat.card (L.subgroupOf (normalizer (M : Set X))) = Nat.card L :=
     Nat.card_congr (subgroupOfEquivOfLe hLN).toEquiv
   have hinf : Nat.card (L.subgroupOf (normalizer (M : Set X)) ⊓ ρ.ker : Subgroup _) ≤

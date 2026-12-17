@@ -360,7 +360,7 @@ lemma add
     (hg : HasLambdaCoords B g) :
     HasLambdaCoords B (f + g) := by
   intro i
-  simp only [HasLambdaCoords, map_add, Finsupp.coe_add, Pi.add_apply] at *
+  simp only [HasLambdaCoords, map_add, FunLike.coe_add, Pi.add_apply] at *
   exact add_mem (hf i) (hg i)
 
 /-- Characters have `Λ`-coordinates in an irreducible-character basis. -/

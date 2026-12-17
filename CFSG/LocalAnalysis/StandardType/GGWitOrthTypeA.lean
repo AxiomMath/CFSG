@@ -20,7 +20,7 @@ theorem owTA_linWeyl_of_typeA {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type
     (hgen : closure (Set.range s) = A) : LinWeyl p A := by
   have : Fact p.Prime := ⟨hp⟩
   have hM : CoxeterMatrix.A n = (CoxeterMatrix.A n).reindex (Equiv.refl (Fin n)) := by
-    ext i j; simp [CoxeterMatrix.reindex_apply]
+    ext i j; simp
   obtain ⟨f, hf⟩ := ggCoxeterIso_of_typeA_odd (e := Equiv.refl (Fin n))
     (M := CoxeterMatrix.A n) hM hn hp2 (C := CartanMatrix.A n)
     (ggIntCartan_A n) h α hP s hs

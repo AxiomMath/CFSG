@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.KFacts.K72SLPiCTorus
 import CFSG.RankThree.PartTwo.KFacts.KS12SLCenter
 import CFSG.RankThree.PartTwo.Sec11.SimsR1OddAutL2Mat
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.RankThree.PartTwo.KFacts.AutKinds
 
 public section
 
@@ -15,30 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
 open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.Sec11.SimsR1.OddAut (isSolvable_of_commutator_le_comm)
 open Matrix
-
-private theorem isSolvable_of_centralizer_comm {Y : Type} [Group Y] {y : Y}
-    (hC : ∀ a b : Y, a * y = y * a → b * y = y * b → a * b = b * a)
-    (hI : ∀ σ τ : MulAut Y, IsInnerAut (σ * τ * σ⁻¹ * τ⁻¹)) (V : Subgroup (MulAut Y))
-    (hV : ∀ α ∈ V, α y = y) : Group.IsSolvable V := by
-  refine isSolvable_of_commutator_le_comm V ((Subgroup.centralizer {y}).map MulAut.conj) ?_ ?_
-  · rintro _ ⟨g₁, hg₁, rfl⟩ _ ⟨g₂, hg₂, rfl⟩
-    have h₁ := Subgroup.mem_centralizer_iff.mp hg₁ y rfl
-    have h₂ := Subgroup.mem_centralizer_iff.mp hg₂ y rfl
-    rw [← map_mul, ← map_mul, hC g₁ g₂ h₁.symm h₂.symm]
-  · intro σ hσ τ hτ
-    obtain ⟨g, hg⟩ := hI σ τ
-    have hc : σ * τ * σ⁻¹ * τ⁻¹ ∈ V :=
-      mul_mem (mul_mem (mul_mem hσ hτ) (inv_mem hσ)) (inv_mem hτ)
-    have hgy : g * y * g⁻¹ = y := by
-      have := hV _ hc
-      rw [← hg] at this
-      simpa using this
-    refine ⟨g, Subgroup.mem_centralizer_iff.mpr ?_, hg⟩
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    calc y * g = (g * y * g⁻¹) * g := by rw [hgy]
-      _ = g * y := by group
 
 private theorem commute_of_commute_matrix {K : Type} [Field K] (h3 : (3 : K) ≠ 0)
     (hK : ∀ c : K, c ^ 3 = 1 → c = 1) {W A B : Matrix (Fin 3) (Fin 3) K} (hW3 : W ^ 3 = 1)
@@ -144,7 +122,7 @@ theorem res1AutSolv_projSL_three {n : ℕ} (hn : Odd n) :
   have : NeZero n := ⟨hn0⟩
   have hK : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n hn0]
-    exact CFSG.two_pow_mod_three_of_odd hn
+    exact LocalAnalysis.GLTheoremA.T123C.two_pow_mod_three hn
   have h3 : (3 : GaloisField 2 n) ≠ 0 := by
     have h2 : (2 : GaloisField 2 n) = 0 := CharP.cast_eq_zero (GaloisField 2 n) 2
     intro h
@@ -167,7 +145,7 @@ theorem res1AutSolv_projSL_three {n : ℕ} (hn : Odd n) :
   have hy1 : y ≠ 1 := by
     rintro rfl
     simp at hy
-  exact commute_of_commute_sl h3 (fun c hc => eq_one_of_pow_three_eq_one_of_card_mod_three hK hc)
+  exact commute_of_commute_sl h3 (fun c hc => cube_eq_one_imp hK hc)
     hy3 hy1 ha hb
 
 end CFSG.RankThree.PartTwo.Sec15.Sylow155R1

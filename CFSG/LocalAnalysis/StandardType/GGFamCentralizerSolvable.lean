@@ -13,6 +13,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidDescent
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Quotient
 public import CFSG.GroupTheory.QuasisimplePSolvable
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -132,7 +133,7 @@ theorem isSolvable_familyToral
       rcases hTameR O with hq | hs
       · exfalso
         have hperfR : ⁅R O, R O⁆ = R O :=
-          CFSG.HardMathSupport.Timmesfeld.LangTorus.commutator_self_eq_of_commutator_top
+          commutator_self_eq_of_commutator_eq_top
             hq.1.commutator_eq_top
         have hRH : R O ≤ H := hRleH O
         have hRcomm : R O ≤ ⁅H, H⁆ := by
@@ -218,7 +219,7 @@ theorem isSolvable_familyToral
       · obtain ⟨-, -, -, -, hq, -⟩ := famTrivial_Γ_data (Or.inr (Or.inr rfl)) S
         exact hq
     have hperfΓ : ⁅S.Γ, S.Γ⁆ = S.Γ :=
-      CFSG.HardMathSupport.Timmesfeld.LangTorus.commutator_self_eq_of_commutator_top hqΓ.1
+      commutator_self_eq_of_commutator_eq_top hqΓ.1
     have hcompΓ : CFSG.Open.IsComponentOf S.Γ H := by
       rw [hH]
       exact ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, hqΓ⟩

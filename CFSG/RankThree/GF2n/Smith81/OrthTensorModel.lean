@@ -8,6 +8,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec41iiTensorSetup
 public import CFSG.RankThree.GF2n.Stroth80.Sec7EndClassical
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaSingular
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -198,7 +199,7 @@ theorem scalar_on_W (f : E →ₗ[K] E) (hcomm : ∀ x ∈ GX, ∀ e, x (f e) = 
   have hf' : ∀ u, ν (f' u) = f (ν u) := by
     intro u
     have h1 : e (f' u) = ⟨f (ν u), hW u⟩ := by
-      simp only [f', LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [f', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       exact e.apply_symm_apply _
     have h2 := congrArg Subtype.val h1
     simpa [he] using h2
@@ -799,29 +800,15 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
     refine LinearEquiv.ext fun v => ?_
     show (ρ (g * h : ↥(bar M Q (H0 M Z)))).toAdd v = (ρ g).toAdd ((ρ h).toAdd v)
     rw [Subgroup.coe_mul]
-    exact act_mul_apply ρ g h v
+    exact Stroth80.toAdd_mul_apply ρ g h v
 
 theorem orthLinAct_apply (hS : IsTensorSetup hc n M₀ ρ b) (g : ↥(bar M Q (H0 M Z))) (e : M₀.E) :
     orthLinAct hS g e = (ρ g).toAdd e := rfl
 
-omit [Finite G] in
-theorem orth_exists_mk_of_mem_bar {S : Subgroup G} {ℓ : Mbar M Q} (hℓ : ℓ ∈ bar M Q S) :
-    ∃ t : ↥M, (t : G) ∈ S ∧ (QuotientGroup.mk t : Mbar M Q) = ℓ := by
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hℓ
-  exact ⟨x, Subgroup.mem_subgroupOf.mp hx, rfl⟩
-
-omit [Finite G] in
-theorem orth_conj_of_mem_H0 {t : G} (ht : t ∈ H0 M Z) : ∀ z ∈ Z, t * z * t⁻¹ = z := by
-  intro z hz
-  have hm : t ∈ M ⊓ Subgroup.centralizer (Z : Set G) := ht
-  have h1 := Subgroup.mem_centralizer_iff.mp hm.2 z hz
-  rw [← h1]
-  group
-
 theorem orthLinAct_isom (hS : IsTensorSetup hc n M₀ ρ b) (g : ↥(bar M Q (H0 M Z))) (e : M₀.E) :
     M₀.Qf (orthLinAct hS g e) = M₀.Qf e := by
-  obtain ⟨t, ht, hgt⟩ := orth_exists_mk_of_mem_bar g.2
-  obtain ⟨T, hT1, hT2, -⟩ := hS.model.linear_of_centralizes t.2 (orth_conj_of_mem_H0 ht)
+  obtain ⟨t, ht, hgt⟩ := S714.exists_of_mem_bar g.2
+  obtain ⟨T, hT1, hT2, -⟩ := hS.model.linear_of_centralizes t.2 (Stroth80.tsm_conj_of_H0 ht)
   have hρ : ∀ e, (ρ (QuotientGroup.mk t)).toAdd e = T e := fun e =>
     congrFun (eq_of_pi_conj_eq (M₀ := M₀) (g := (t : G)) (S₁ := fun e => (ρ (QuotientGroup.mk t)).toAdd e)
       (S₂ := fun e => T e) (fun x hx => hS.conj t x hx) (fun x hx => hT1 x hx)) e
@@ -830,7 +817,7 @@ theorem orthLinAct_isom (hS : IsTensorSetup hc n M₀ ρ b) (g : ↥(bar M Q (H0
 theorem orthLinAct_injective (hS : IsTensorSetup hc n M₀ ρ b) : Function.Injective (orthLinAct hS) := by
   rw [injective_iff_map_eq_one]
   intro g hg
-  obtain ⟨t, ht, hgt⟩ := orth_exists_mk_of_mem_bar g.2
+  obtain ⟨t, ht, hgt⟩ := S714.exists_of_mem_bar g.2
   have h1 : (t : G) ∈ Q := by
     refine mem_Q_of_pi_conj_eq (M₀ := M₀) hc.hyp t.2 fun x hx => ?_
     rw [hS.conj t x hx]
@@ -1019,10 +1006,6 @@ end PartD
 section PartE
 
 section ClaimA
-
-theorem orth_card_eq_ker_mul_range {G G' : Type*} [Group G] [Group G'] (f : G →* G') :
-    Nat.card G = Nat.card f.ker * Nat.card f.range := by
-  rw [← Subgroup.card_mul_index f.ker, Subgroup.index_ker]
 
 variable {Γ A B Y : Type} [Group Γ] [Finite Γ] [Group A] [Group B] [Group Y]
 
@@ -1473,7 +1456,7 @@ theorem orth_tensor_glue [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ}
     obtain ⟨n', hn', y, hy, hxny⟩ := hRX x hx
     obtain ⟨b, rfl⟩ := hy
     have h1 : (ρ x).toAdd v = (ρ n').toAdd ((ρ (ψ₀ (1, b))).toAdd v) := by
-      rw [hxny]; exact act_mul_apply ρ n' _ v
+      rw [hxny]; exact Stroth80.toAdd_mul_apply ρ n' _ v
     have h2 : (ρ (ψ₀ (1, b))).toAdd v ∈ S := hSinv (ΦX b) ⟨b, rfl⟩ v hv
     rw [h1, hc.act_CN hS ht n' hn' _ (hSle h2)]
     exact h2
@@ -1607,14 +1590,14 @@ theorem orth_tensor_glue [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ}
       rw [← map_mul, ← hab]; simp
     rw [hconj, hsab]
     have e1 : (ρ (ψ₀ (a, 1) * ψ₀ (1, b))).toAdd (M₀.π x) = ΦA a (ΦX b (M₀.π x)) := by
-      rw [act_mul_apply]; rfl
+      rw [Stroth80.toAdd_mul_apply]; rfl
     rw [e1, hgA (ΦX b (M₀.π x)), hoX (M₀.π x)]
     rfl
   · intro g hg
     obtain ⟨_, ⟨a, rfl⟩, hga⟩ := hφA2 g hg
     have hmem : ψ₀ (a, 1) ∈ bar M Q (Lgen M (LB M Q B)) := by
       rw [← hψ₀r]; exact ⟨(a, 1), rfl⟩
-    obtain ⟨s, hsL, hsa⟩ := orth_exists_mk_of_mem_bar hmem
+    obtain ⟨s, hsL, hsa⟩ := S714.exists_of_mem_bar hmem
     refine ⟨(s : G), hsL, fun x hx => ?_⟩
     have hconj := hS.conj s x hx
     rw [hconj, hsa]
@@ -1631,7 +1614,7 @@ theorem orth_tensor_glue [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ}
     obtain ⟨_, ⟨b, rfl⟩, hxb⟩ := hφX2 _ hoΩ
     have hmem : ψ₀ (1, b) ∈ bar M Q (Lgen M (LB M Q B)) := by
       rw [← hψ₀r]; exact ⟨(1, b), rfl⟩
-    obtain ⟨s, hsL, hsa⟩ := orth_exists_mk_of_mem_bar hmem
+    obtain ⟨s, hsL, hsa⟩ := S714.exists_of_mem_bar hmem
     refine ⟨(s : G), hsL, fun x hx => ?_⟩
     have hconj := hS.conj s x hx
     rw [hconj, hsa]
@@ -1699,15 +1682,6 @@ theorem OrthBLine.of_pure {G : Type} [Group G] {Q Z : Subgroup G}
 
 section Plus
 
-theorem card_statedOmega_plus_eq {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
-    (hm : 3 ≤ m) :
-    (Nat.card ↥(StatedOmega (StatedQuadPlus m K)) : ℤ) =
-      (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m - 1) *
-        ∏ i ∈ Finset.Icc 1 (m - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
-  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadPlus_eq_map hm,
-    Subgroup.card_map_of_injective (MulEquiv.injective _)]
-  exact CFSG.SeitzReduction.OmegaPilot.card_elementaryGroup_quadPlus_of_three_le hm
-
 theorem card_statedSL_two_lt_omega_plus {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (hm : 3 ≤ m) (hq : 4 ≤ Nat.card K) :
     Nat.card K * (Nat.card K ^ 2 - 1) < Nat.card ↥(StatedOmega (StatedQuadPlus m K)) := by
@@ -1735,7 +1709,7 @@ theorem card_statedSL_two_lt_omega_plus {K : Type} [Field K] [Finite K] [CharP K
       _ ≤ _ := by
         apply mul_le_mul (mul_le_mul le_rfl h2 (by norm_num) hp) h3 (by norm_num) (by positivity)
   have h5 : (Nat.card K : ℤ) * ((Nat.card K : ℤ) ^ 2 - 1) < (Nat.card K : ℤ) ^ 3 := by nlinarith
-  have := card_statedOmega_plus_eq (K := K) hm
+  have := Stroth80.endgJ_card_plus (K := K) hm
   have h6 : ((Nat.card K * (Nat.card K ^ 2 - 1) : ℕ) : ℤ) <
       (Nat.card ↥(StatedOmega (StatedQuadPlus m K)) : ℤ) := by
     rw [this]
@@ -1802,8 +1776,8 @@ theorem smith24E2Plus_tensorB (h34 : Stroth34Statement)
     hnat' hsing
     (P₂ := IsOmegaPlus m (Nat.card Z)) (fun X _ ⟨K'', hK''f, hK''fin, hK''card, ⟨e⟩⟩ => by
       have : CharP K'' 2 := charP_two_of_card_eq_two_pow (hK''card.trans hZ2)
-      have h1 := card_statedOmega_plus_eq (K := K'') hm
-      have h2 := card_statedOmega_plus_eq (K := K') hm
+      have h1 := Stroth80.endgJ_card_plus (K := K'') hm
+      have h2 := Stroth80.endgJ_card_plus (K := K') hm
       rw [hK''card] at h1
       rw [hK'card] at h2
       have h3 : (Nat.card ↥(StatedOmega (StatedQuadPlus m K'')) : ℤ) =
@@ -1819,30 +1793,6 @@ end Plus
 
 section Minus
 
-theorem card_orth_three_minus {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) =
-      2 * Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
-        TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆ := by
-  have hmin := CFSG.ClassicalGroups.Orthogonal.isMinus_quadMinus (K := K) (m := 3)
-    (by norm_num) hirr
-  obtain ⟨-, -, -, hidx, -, -, -⟩ :=
-    CFSG.RankThree.PartOne.even_minus_four_six_actual_derived_extraction
-      (quadMinus 3 K b c) hmin.nondeg (Or.inr (by rw [hmin.finrank_eq]))
-      (fun U hU => hmin.noTS U (by rw [hmin.finrank_eq] at hU; omega))
-  have hle : ⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
-      TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆ ≤
-        TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c) := by
-    rw [Subgroup.commutator_le]
-    intro g hg h hh
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
-  have hcard := ((⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
-      TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆).subgroupOf
-        (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c))).card_mul_index
-  rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at hcard
-  omega
-
 theorem card_statedOmega_minus_eq {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (hm : 3 ≤ m) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     (Nat.card ↥(StatedOmega (StatedQuadMinus m K b c)) : ℤ) =
@@ -1856,7 +1806,7 @@ theorem card_statedOmega_minus_eq {K : Type} [Field K] [Finite K] [CharP K 2] {m
     have h2 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) : ℤ) =
         2 * (Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
           TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆ : ℤ) := by
-      exact_mod_cast card_orth_three_minus hirr
+      exact_mod_cast Stroth80.omegaSign_card_orth_three hirr
     have hO : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) : ℤ) =
         2 * (Nat.card K : ℤ) ^ (3 * (3 - 1)) * ((Nat.card K : ℤ) ^ 3 + 1) *
           ∏ i ∈ Finset.Icc 1 (3 - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) :=

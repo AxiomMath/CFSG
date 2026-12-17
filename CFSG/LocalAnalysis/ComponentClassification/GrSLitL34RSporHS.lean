@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabJ2
 public import CFSG.Sporadic.SmallOddCore.HSLocal
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem hs_card_centralizer
   have hmap : (Sporadic.Schreier.hsP ⊓
       centralizer ({r} : Set (Equiv.Perm (Fin 3850)))).map (MulAut.conj g).toMonoidHom =
       Sporadic.Schreier.hsP ⊓ centralizer ({g * r * g⁻¹} : Set (Equiv.Perm (Fin 3850))) := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, Sporadic.SmallOddCore.map_conj_self hg,
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_self_of_mem hg,
       Sporadic.SmallOddCore.map_conj_centralizer, Set.image_singleton]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   rw [hcard, hgr, ← hmap, Subgroup.card_map_of_injective (MulAut.conj g).injective]

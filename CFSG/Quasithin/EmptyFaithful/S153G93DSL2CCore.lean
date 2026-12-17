@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc17SL2Defs
 import CFSG.Quasithin.Background.HOm4Aut
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 
 public section
 
@@ -14,8 +15,6 @@ namespace SL2C
 open SBc17
 
 variable {F : Type} [Field F]
-
-theorem coe_uElt (x : F) : (uElt x : Matrix (Fin 2) (Fin 2) F) = !![1, x; 0, 1] := rfl
 
 theorem map_coe_uElt (τ : F ≃+* F) (t : F) :
     (uElt t : Matrix (Fin 2) (Fin 2) F).map τ = !![1, τ t; 0, 1] := by

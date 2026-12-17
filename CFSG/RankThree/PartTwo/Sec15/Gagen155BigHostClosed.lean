@@ -27,22 +27,22 @@ theorem step155HostE0WRes1RPtBig_of_res1OpenF
     {Pt : ∀ (G : Type) [Group G] [Finite G], Subgroup G → G → Subgroup G → Prop}
     (hF : Step155HostE0WRes1TypeFPtBig Pt Res1OpenType) : Step155HostE0WRes1RPtBig Pt :=
   have h143 : Y1SecondFormExcl :=
-    y1SecondFormExcl_of_k143Excl Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    y1SecondFormExcl_of_k143Excl CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       Sylow155R1.coverInputs46_closed
       (Sylow155L143.k143Excl_of_inputs Sec11.Close.closed_sec4Item4_1ThreeCover
-        Sec11.Close.closed_sec4Item4_3 Sylow155R1.coverInputs46_closed)
+        CFSG.RankThree.PartTwo.Sec4.diag_item43_holds Sylow155R1.coverInputs46_closed)
   step155HostE0WRes1RPtBig_of_types
-    (Sylow155R1.res1TypeFact_of Sec11.Close.closed_sec4Item4_1LargePrime)
+    (Sylow155R1.res1TypeFact_of CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds)
     Sylow155R1.step155HostE0WRes1Type_oddL2 Sylow155R1.step155HostE0WRes1Type_oddL3
     Sylow155R1.step155HostE0WRes1Type_j1 Sylow155R1.step155HostE0WRes1Type_small
     Sylow155R1.step155HostE0WRes1Type_l2Odd
-    (Sylow155R1.step155HostE0WRes1Type_mid Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (Sylow155R1.step155HostE0WRes1Type_mid CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       Sylow155R1.coverInputs46_closed h143 Ronan148M.concl142S14_holds
       Ronan149.item1444S14_holds)
-    (step155HostE0WRes1TypePtBig_open_of_field Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (step155HostE0WRes1TypePtBig_open_of_field CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       Sylow155R1.coverInputs46_closed h143 Ronan148M.concl142S14_holds Ronan149.item1444S14_holds
       KFacts.kpSz CFSG.LocalAnalysis.UniquenessCase.UCK.szOrder3Aut_holds hF)
 
@@ -57,14 +57,14 @@ theorem routeHostGoodBig_of_res1Pt
     · exact ⟨hbL, h9⟩
     · exact ⟨hbL, h9⟩
     · exact absurd hbad.2.1 hpgl
-  exact step155HostE0WBig_of_y1 Sec11.Close.closed_sec4Item4_1LargePrime
-    Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+  exact step155HostE0WBig_of_y1 CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+    Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
     Sylow155R1.coverInputs46_closed Ronan148M.concl142S14_holds Ronan149.item1444S14_holds
-    (y1SecondFormExcl_of_k143Excl Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (y1SecondFormExcl_of_k143Excl CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       Sylow155R1.coverInputs46_closed
       (Sylow155L143.k143Excl_of_inputs Sec11.Close.closed_sec4Item4_1ThreeCover
-        Sec11.Close.closed_sec4Item4_3 Sylow155R1.coverInputs46_closed))
+        CFSG.RankThree.PartTwo.Sec4.diag_item43_holds Sylow155R1.coverInputs46_closed))
     hb hW hbL.2 hbL.1 (hres G A b Lb hb (Or.inl ⟨h9Ω, hpgl, hm12, hj2⟩) hW)
 
 theorem routeHostJ2LtBig_of_res1Pt
@@ -75,14 +75,14 @@ theorem routeHostJ2LtBig_of_res1Pt
   have hW := normalizer_le_of_omegaA_eq
     (Gagen155Y1.omegaA_eq_singleton_of_j2_of_ncard_lt item134_holds Sec11.Close.closed_sec4Item4_8
       hb hJb h3)
-  exact step155HostE0WBig_of_y1 Sec11.Close.closed_sec4Item4_1LargePrime
-    Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+  exact step155HostE0WBig_of_y1 CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+    Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
     Sylow155R1.coverInputs46_closed Ronan148M.concl142S14_holds Ronan149.item1444S14_holds
-    (y1SecondFormExcl_of_k143Excl Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (y1SecondFormExcl_of_k143Excl CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       Sylow155R1.coverInputs46_closed
       (Sylow155L143.k143Excl_of_inputs Sec11.Close.closed_sec4Item4_1ThreeCover
-        Sec11.Close.closed_sec4Item4_3 Sylow155R1.coverInputs46_closed))
+        CFSG.RankThree.PartTwo.Sec4.diag_item43_holds Sylow155R1.coverInputs46_closed))
     hb hW h9 hbL (hres G A b Lb hb (Or.inr ⟨h3, hJb⟩) hW)
 
 theorem routeHostJ2SmallBig_of_lt
@@ -111,10 +111,10 @@ theorem item155wJ2R_of_bigHost
     Sec4.Census.rank3II_4_4_of_griess_noItem41
     (step152CompR_of_item148R h149 h148 h134 h48 Sec4.Sporadic.rank3II_4_15 KFacts.kpSz)
     (step152ExclR_of (step152ExclSL2_of_item148HJ h134 h48
-      (item148HJS14_of_wired Ronan148M.item148S14_holds)))
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)))
   have hE0 : Step155HostE0WRBig := step155HostE0WRBig_of_t52_switch
-    Sec11.Close.closed_sec4Item4_1LargePrime Sec11.Close.closed_sec4Item4_1ThreeCover
-    Sec11.Close.closed_sec4Item4_3 Sylow155R1.coverInputs46_closed h131
+    CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds Sec11.Close.closed_sec4Item4_1ThreeCover
+    CFSG.RankThree.PartTwo.Sec4.diag_item43_holds Sylow155R1.coverInputs46_closed h131
     (rank3II_13_2_of h131 item4_22_holds Sec4.rank3II_4_5) h134 h48 Ronan148M.concl142S14_holds
     h1444 Ronan137H.item137_holds (claim1515M12_of (hK := KFacts.ks1515M12Cover) (h131 := h131))
     (item1511StarR_of_item1511R (Res1H1.item1511R_of_item316 h316))
@@ -150,7 +150,7 @@ theorem item155wJ2R_of_l3Pt
     (step152CompR_of_item148R Ronan149.item149S14_holds Ronan148M.item148R_holds item134_holds
       Sec11.Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15 KFacts.kpSz)
     (step152ExclR_of (step152ExclSL2_of_item148HJ item134_holds Sec11.Close.closed_sec4Item4_8
-      (item148HJS14_of_wired Ronan148M.item148S14_holds)))
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)))
   have h154 : Item154R := item154R_of_item154PiR
     (Ronan154Big.item154PiR_of_item159R (Ronan154Big.item159R_of_big154 item135_holds h316 h152))
   have hres : Step155HostE0WRes1RPtBig Res1RoutePt := step155HostE0WRes1RPtBig_of_res1OpenF
@@ -172,7 +172,7 @@ theorem res1J2Item156_of_155w
     Sec4.Census.rank3II_4_4_of_griess_noItem41
     (step152CompR_of_item148R h149 h148 h134 h48 h415 KFacts.kpSz)
     (step152ExclR_of (step152ExclSL2_of_item148HJ h134 h48
-      (item148HJS14_of_wired Ronan148M.item148S14_holds)))
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)))
   have h153 : Item153MainJ2R := Ronan153Big.item153MainJ2R_of_item153BigR
     (Ronan153Big.item153BigR_of_closed item135_holds h316 h152)
   exact Gagen155R1HJ.res1J2Item156_of h148 h134 h48 h415 item142AllS14_holds item1411_1R_holds
@@ -181,7 +181,7 @@ theorem res1J2Item156_of_155w
       KFacts.kpSz item135_holds Ronan137H.item137_holds item142AllS14_holds
       Ronan148M.concl142S14_holds Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
       Ronan149.item1444S14_holds Ronan149.item145BotS14_holds
-      (item148HJS14_of_wired Ronan148M.item148S14_holds))
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier))
     (claim153ObsR_of_155w h155 claim1411LocalR_holds h152 h153 h316 h149 h148 h134 h48 h415
       KFacts.kpSz)
 
@@ -198,7 +198,7 @@ theorem step155HostE0WRes1TypeFPt_j2_of_l3Pt
     (step152CompR_of_item148R Ronan149.item149S14_holds Ronan148M.item148R_holds item134_holds
       Sec11.Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15 KFacts.kpSz)
     (step152ExclR_of (step152ExclSL2_of_item148HJ item134_holds Sec11.Close.closed_sec4Item4_8
-      (item148HJS14_of_wired Ronan148M.item148S14_holds)))
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)))
   exact Gagen155R1HJ.step155HostE0WRes1TypeFPt_j2_of_156
     (item154R_of_item154PiR (Ronan154Big.item154PiR_of_item159R
       (Ronan154Big.item159R_of_big154 item135_holds h316 h152)))

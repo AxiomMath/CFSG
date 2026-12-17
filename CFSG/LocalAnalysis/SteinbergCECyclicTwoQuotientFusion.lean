@@ -1,33 +1,13 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis
 
 open Subgroup MulAction
-
-theorem eq_of_sq_eq_one_of_isCyclic {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q] {a b : Q}
-    (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  let := Fintype.ofFinite Q
-  by_contra hab
-  have h := IsCyclic.card_pow_eq_one_le (α := Q) (n := 2) two_pos
-  have hsub : ({1, a, b} : Finset Q) ⊆ Finset.univ.filter (fun c => c ^ 2 = 1) := by
-    intro c hc
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hc with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact ha
-    · exact hb
-  have hcard : ({1, a, b} : Finset Q).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm ha1, Ne.symm hb1⟩
-  have := Finset.card_le_card hsub
-  omega
 
 theorem exists_normal_index_two_of_ne_one {G A : Type*} [Group G] [CommGroup A] [Finite A]
     (hA : IsPGroup 2 A) (T : G →* A) {x : G} (hx : T x ≠ 1) :

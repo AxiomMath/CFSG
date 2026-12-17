@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M11Std.Case2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -104,23 +105,6 @@ theorem E1_map_le {K : Subgroup G} (f : G →* G) (h1 : f H.t ∈ K) (h2 : f (H.
     · exact h3
   exact hle (H.E1_le_closure he)
 
-theorem mem_normalizer_of_forall {K : Subgroup G} {y : G} (h : ∀ e ∈ K, y * e * y⁻¹ ∈ K) :
-    y ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro e
-  refine ⟨fun he => h e he, fun he => ?_⟩
-  let f : K → K := fun k => ⟨y * k * y⁻¹, h k k.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨k, hk⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨y * e * y⁻¹, he⟩
-  have := congrArg Subtype.val hk
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact k.2
-
 @[expose] def cj (x : G) : G →* G := (MulAut.conj x).toMonoidHom
 
 omit [Finite G] in
@@ -164,14 +148,14 @@ theorem exists_y {P : Subgroup G} (hP : IsPGroup 2 P) (hcard : Nat.card P = 64) 
   have hxn := H.mem_normalizer_of_mem_P hcard hSP hxP
   have htz := H.conj_eq_tz hP hcard hSP hxP hxS
   rcases H.conj_E1 hxn htz with h | h
-  · exact ⟨x, hxP, hxS, mem_normalizer_of_forall h⟩
+  · exact ⟨x, hxP, hxS, mem_normalizer_of_forall_conj_mem h⟩
   · refine ⟨H.a⁻¹ * x, P.mul_mem (P.inv_mem (hSP H.a_mem_S)) hxP, ?_, ?_⟩
     · intro hy
       apply hxS
       have : x = H.a * (H.a⁻¹ * x) := by group
       rw [this]
       exact H.S.mul_mem H.a_mem_S hy
-    · apply mem_normalizer_of_forall
+    · apply mem_normalizer_of_forall_conj_mem
       intro e he
       obtain ⟨m, hm, hme⟩ := h e he
       have : H.a⁻¹ * x * e * (H.a⁻¹ * x)⁻¹ = (H.psi SMod.aa)⁻¹ * H.psi m * H.psi SMod.aa := by
@@ -180,7 +164,7 @@ theorem exists_y {P : Subgroup G} (hP : IsPGroup 2 P) (hcard : Nat.card P = 64) 
       exact ⟨_, SMod.conj_a_E2 m hm, rfl⟩
 
 theorem g_mem_normalizer : H.g ∈ Subgroup.normalizer (H.E1 : Set G) := by
-  apply mem_normalizer_of_forall
+  apply mem_normalizer_of_forall_conj_mem
   refine H.E1_map_le (K := H.E1) (cj H.g) ?_ ?_ ?_
   · rw [cj_apply]
     have : H.g * H.t * H.g⁻¹ = H.t := by
@@ -194,7 +178,7 @@ theorem g_mem_normalizer : H.g ∈ Subgroup.normalizer (H.E1 : Set G) := by
 
 theorem H0_le_normalizer : H.H0 ≤ Subgroup.normalizer (H.E1 : Set G) := by
   rintro _ ⟨m, hm, rfl⟩
-  apply mem_normalizer_of_forall
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨m', hm', rfl⟩
   rw [H.psi_conj]
   exact ⟨_, SMod.inH_normalizes_E1 m m' hm hm', rfl⟩

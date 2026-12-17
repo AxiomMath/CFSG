@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -108,10 +109,6 @@ private theorem commEgen_mem_normalizer {Q Z0 : Subgroup G} (hQZ0 : Q ≤ Z0) {y
     rw [e] at h3
     exact h3
 
-private theorem commEgen_normalizer_conj {Z0 : Subgroup G} {x n : G}
-    (hx : x ∈ Subgroup.normalizer (Z0 : Set G)) (hn : n ∈ Z0) : x * n * x⁻¹ ∈ Z0 :=
-  (Subgroup.mem_normalizer_iff.mp hx n).mp hn
-
 private theorem commEgen_le_of_forall {M Q Z0 H : Subgroup G}
     (h : ∀ g ∈ M, (∀ z ∈ Z0, ∀ y ∈ conjSubgroup g Z0, ⁅z, y⁆ ∈ Q) → conjSubgroup g Z0 ≤ H) :
     Egen M Q Z0 ≤ H := by
@@ -146,7 +143,7 @@ private def commEgenC1 (M Q Z0 : Subgroup G)
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact mul_mem (commEgen_normalizer_conj (hN ha1) (hb2 g hg hΓ y hy)) (ha2 g hg hΓ y hy)
+    exact mul_mem (conj_mem_of_mem_normalizer' (hN ha1) (hb2 g hg hΓ y hy)) (ha2 g hg hΓ y hy)
   one_mem' := by
     show _ ∧ _
     refine ⟨one_mem _, fun g _ _ y _ => ?_⟩
@@ -161,7 +158,7 @@ private def commEgenC1 (M Q Z0 : Subgroup G)
       simp only [commutatorElement_def]
       group
     rw [e]
-    have h3 := commEgen_normalizer_conj (inv_mem (hN ha1)) (inv_mem (ha2 g hg hΓ y hy))
+    have h3 := conj_mem_of_mem_normalizer' (inv_mem (hN ha1)) (inv_mem (ha2 g hg hΓ y hy))
     rw [inv_inv] at h3
     exact h3
 
@@ -178,7 +175,7 @@ private def commEgenC2 (M Q Z0 : Subgroup G)
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact mul_mem (ha2 x hx) (commEgen_normalizer_conj (hN ha1) (hb2 x hx))
+    exact mul_mem (ha2 x hx) (conj_mem_of_mem_normalizer' (hN ha1) (hb2 x hx))
   one_mem' := by
     show _ ∧ _
     refine ⟨one_mem _, fun x _ => ?_⟩
@@ -193,7 +190,7 @@ private def commEgenC2 (M Q Z0 : Subgroup G)
       simp only [commutatorElement_def]
       group
     rw [e]
-    have h3 := commEgen_normalizer_conj (inv_mem (hN ha1)) (inv_mem (ha2 x hx))
+    have h3 := conj_mem_of_mem_normalizer' (inv_mem (hN ha1)) (inv_mem (ha2 x hx))
     rw [inv_inv] at h3
     exact h3
 
@@ -261,7 +258,7 @@ theorem exists_sylow_two_of_normalizer_le {H T : Subgroup X} (hT : IsPGroup 2 T)
       rw [htop]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hmem
-  obtain ⟨y, hyN, hyK⟩ := _root_.IsConcreteLE.exists_of_lt (hNC _ hK)
+  obtain ⟨y, hyN, hyK⟩ := _root_.exists_mem_notMem_of_lt (hNC _ hK)
   have hyT : (y : X) ∉ T := fun h => hyK (Subgroup.mem_subgroupOf.mpr h)
   have hyP : (y : X) ∈ P.toSubgroup := y.2
   have hyNorm : (y : X) ∈ Subgroup.normalizer (T : Set X) := by

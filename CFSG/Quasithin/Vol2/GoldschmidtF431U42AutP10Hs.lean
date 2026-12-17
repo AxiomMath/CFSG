@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP10Nrm
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7NOrbD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_A2h_rep {a : PL} (ha : a ∈ Al2) :
 
 theorem mem_p10Nh_of_norm {g : Ah} {l : PL}
     (hl : RepL l (g : P45)) (h : NormA2 l) : g ∈ p10Nh := by
-  refine normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   obtain ⟨la, hla, hrs⟩ := hs
   obtain ⟨a', ha', heq⟩ := h la hla
   obtain ⟨b, hb, hrb⟩ := exists_A2h_rep ha'
@@ -137,23 +139,12 @@ theorem p10hA_not_mem_Kh : p10hA ∉ p10Kh := fun h => by
   have h1 : p10hA * fhatA = fhatA * p10hA := Subgroup.mem_centralizer_singleton_iff.1 h.2
   exact p10_K_check.2.2.2.2.1 (comp_comm_of_comm (v := fhatA) repL_p10fL repL_p10hA h1)
 
-theorem card_le_half {X : Type*} [Group X] [Finite X] {K N : Subgroup X} (hKN : K ≤ N) {x : X}
-    (hx : x ∈ N) (hxK : x ∉ K) : 2 * Nat.card K ≤ Nat.card N := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hKN
-  have hpos : 0 < Nat.card N := Nat.card_pos
-  have hm0 : m ≠ 0 := by rintro rfl; omega
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    exact hxK ((Subgroup.eq_of_le_of_card_ge hKN (by omega)) ▸ hx)
-  calc 2 * Nat.card K ≤ m * Nat.card K := Nat.mul_le_mul_right _ (by omega)
-    _ = Nat.card N := by rw [hm, mul_comm]
-
 theorem card_Nh_Kh :
     Nat.card p10Nh = 192 ∧ Nat.card p10Kh = 96 := by
   have h1 : 96 ≤ Nat.card p10Kh := by
     have := length_le_card_of_nodup p10Kh p10_K_check.1 (fun l hl => exists_Kh_rep hl)
     rwa [p10_K_check.2.1] at this
-  have h2 := card_le_half p10Kh_le_Nh p10hA_mem_Nh p10hA_not_mem_Kh
+  have h2 := two_mul_card_le_of_not_mem p10Kh_le_Nh p10hA_mem_Nh p10hA_not_mem_Kh
   have h3 := card_Nh_le
   constructor <;> omega
 

@@ -16,7 +16,7 @@ variable {G : Type} [Group G] {X J : Subgroup G}
 
 theorem mem_cComp_self (hJ : J ∈ cComp X) : J ∈ cComp J :=
   ⟨hJ.1, hJ.2.1, IsSubnormal.refl J, fun K hKJ hK hKp hsub =>
-    hJ.2.2.2 K hKJ hK hKp (A3.subnormal_trans hsub (subnormal_of_mem_cComp hJ))⟩
+    hJ.2.2.2 K hKJ hK hKp (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsub (subnormal_of_mem_cComp hJ))⟩
 
 theorem top_mem_cComp_quot [Finite G] (hJ : J ∈ cComp X) :
     (⊤ : Subgroup (↥J ⧸ CFSG.pCore 2 ↥J)) ∈ cComp ⊤ := by
@@ -51,7 +51,7 @@ theorem false_of_four {Y : Type} [Group Y] [Finite Y] (h36 : A36Statement Y)
   let ψ : Y →* Matrix.SpecialLinearGroup (Fin 2) (ZMod p) :=
     e.toMonoidHom.comp ((QuotientGroup.mk' (CFSG.oddCore ↥(⊤ : Subgroup Y))).comp
       (Subgroup.topEquiv (G := Y)).symm.toMonoidHom)
-  have hodd := A312.odd_card_oddCore ↥(⊤ : Subgroup Y)
+  have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥(⊤ : Subgroup Y)
   have key : ∀ y : Y, y ^ 2 = 1 → y ≠ 1 → ψ y = -1 := by
     intro y hy hy1
     refine sl2_eq_neg_one hp2 _ (by rw [← map_pow, hy, map_one]) fun h => ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,8 +14,8 @@ theorem fstdSymp_small_exp {m N : ℕ} (hm : m = 360 ∨ m = 25920) (h : ∃ r, 
     N = 3 ∨ N = 6 := by
   obtain ⟨r, hr, hmr⟩ := h
   rcases hm with rfl | rfl
-  · exact Or.inl (eq_of_two_pow_mul_odd hr (by decide : Odd 45) (hmr.symm.trans (by norm_num)))
-  · exact Or.inr (eq_of_two_pow_mul_odd hr (by decide : Odd 405) (hmr.symm.trans (by norm_num)))
+  · exact Or.inl (eq_of_pow_mul_odd hr (by decide : Odd 45) (hmr.symm.trans (by norm_num)))
+  · exact Or.inr (eq_of_pow_mul_odd hr (by decide : Odd 405) (hmr.symm.trans (by norm_num)))
 
 theorem fstdSymp_ordA_ne {n f : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f) (h2 : (n, 2 ^ f) ≠ (2, 2))
     (h3 : (n, 2 ^ f) ≠ (2, 3)) :

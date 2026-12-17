@@ -110,25 +110,9 @@ theorem burnsideF48d_top_orbit (_p : Fin 26572) :
   obtain ⟨z, hz⟩ := burnsideF48d_trans q
   exact (burnsideF48d_orbit_iff (Y := ⊤) 0 q).2 ⟨z, Subgroup.mem_top _, hz⟩
 
-theorem burnsideF48d_card_P1 : Nat.card ↥burnsideF48d_P1 = 773778096 := by
-  have h := card_eq_orbit_mul (⊤ : Subgroup ↥burnsideF48d_X) burnsideF48d_P1 (0 : Fin 26572)
-    le_top (fun l hl => Fin.ext (by
-      have := (burnsideF48d_mem_P1 l).1 hl
-      exact congrArg Fin.val this))
-    (fun h _ hh => (burnsideF48d_mem_P1 h).2 hh)
-  rw [Subgroup.card_top, burnsideF48d_card_X, burnsideF48d_top_orbit 0, Nat.card_univ,
-    Nat.card_eq_fintype_card, Fintype.card_fin] at h
-  omega
-
 theorem burnsideF48d_card_orbit_P1_6 :
     Nat.card (MulAction.orbit ↥burnsideF48d_P1 (6 : Fin 26572)) = 84 :=
   burnsideF48d_orb_P1.1
-
-theorem burnsideF48d_card_P1_6 :
-    Nat.card ↥(burnsideF48d_P1 ⊓ MulAction.stabilizer ↥burnsideF48d_X (6 : Fin 26572)) = 9211644 := by
-  have h := card_eq_orbit_mul_inf burnsideF48d_P1 (6 : Fin 26572)
-  rw [burnsideF48d_card_P1, burnsideF48d_card_orbit_P1_6] at h
-  omega
 
 noncomputable abbrev burnsideF48d_Q : Subgroup ↥burnsideF48d_X := burnsideF48d_P1 ⊓ burnsideF48d_SL
 
@@ -156,7 +140,7 @@ theorem burnsideF48d_card_Q_le : Nat.card ↥burnsideF48d_Q ≤ 27634932 := by
       _ = 3 := by rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]; decide
   have h2 : Nat.card ↥(burnsideF48d_Q ⊓ MulAction.stabilizer ↥burnsideF48d_X (6 : Fin 26572)) ≤
       9211644 := by
-    rw [← burnsideF48d_card_P1_6]
+    rw [← CertificateChecks.KernelD43.C7803.card_P1_6]
     exact Subgroup.card_le_of_le (inf_le_inf_right _ inf_le_left)
   rw [h]
   calc _ ≤ 3 * 9211644 := Nat.mul_le_mul h1 h2
@@ -182,7 +166,7 @@ theorem burnsideF48d_B'_le_P2 : burnsideF48d_B' ≤ burnsideF48d_P2 := by
     omega, rfl⟩
 
 theorem burnsideF48d_card_B'_ge : 27634932 ≤ Nat.card ↥burnsideF48d_B' := by
-  have h := burnsideF48d_lvH_prod_le burnsideF48d_chain_cert.2 burnsideF48d_nestedB 0
+  have h := burnsideF48d_lvH_prod_le Certificates.certificate7802.2 burnsideF48d_nestedB 0
     (Nat.zero_le _)
   have e : ∏ l ∈ Finset.Ico 0 burnsideF48d_chainBL.length,
       (burnsideF48d_chainBL.getD l burnsideF48d_lv0).2.2 = 27634932 := by

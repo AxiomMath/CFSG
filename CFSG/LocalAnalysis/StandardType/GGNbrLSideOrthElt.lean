@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ClsOrthBlock
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualEichler
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Defs
 import CFSG.Quasithin.Vol2.Ch12Sec6P31Lie
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,7 +33,7 @@ theorem ggNbrLSideDichElt_of_mulEquiv {lab : LargeEvenLabel} {R R' : Type} [Grou
   intro a b ha1 ha3 hb3 hab J hJ q hq4 hq3 hF α hα
   have hJ' : CFSG.Open.IsComponentOf (J.map e.toMonoidHom)
       (Subgroup.centralizer ({e a} : Set R')) := by
-    rw [← SpFour.map_centralizer_singleton e a]
+    rw [← map_centralizer_singleton_eq e a]
     exact CFSG.Assembly.isComponentOf_iff_open.1
       ((SpFour.isComponentOf_map_iff e).2 (CFSG.Assembly.isComponentOf_iff_open.2 hJ))
   let eJ : ↥J ≃* ↥(J.map e.toMonoidHom) :=
@@ -76,14 +78,6 @@ private theorem ggNbrLSideOrth_exists_ne_zero {K : Type} [Field K] {V : Type} [A
   rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, hcon, hcon, hcon]
   simp
 
-private theorem ggNbrLSideOrth_one_le {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hcard : Nat.card K = 2 ^ f) : 1 ≤ f := by
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rcases Nat.eq_zero_or_pos f with h0 | h0
-  · rw [h0, pow_zero] at hcard
-    omega
-  · exact h0
-
 private theorem ggNbrLSideOrth_elt_T {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -92,9 +86,9 @@ private theorem ggNbrLSideOrth_elt_T {K : Type} [Field K] [Finite K] {V : Type} 
     (hDet : GGNbrLSideClsDet) (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)
     (lab : LargeEvenLabel) : GGNbrLSideDichElt lab (ProjOrthDerived Q) := by
   classical
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hchar : ringChar K = 2 := ringChar.eq K 2
-  have hf : 1 ≤ f := ggNbrLSideOrth_one_le hcard
+  have hf : 1 ≤ f := one_le_of_card_field hcard
   have hinj := CFSG.LocalAnalysis.GLTheoremA.K155XOr.orth_mk'_injective
     (ggNbrLSideOrth_exists_ne_zero hQ hT) (Q := Q)
   intro a b ha1 ha3 hb3 hab J hJ q hq4 hq3 hF α hα

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FNotL2
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6CUniqAux2
 public import CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -22,7 +23,7 @@ theorem card_sylow_three_lThreeFour {X : Type} [Group X] (h : IsLThreeFour X) (P
   rw [Sylow.card_eq_multiplicity, hX]
   have : (20160 : ℕ) = 3 ^ 2 * 2240 := by norm_num
   rw [this, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.Prime.factorization_pow Nat.prime_three]
   have : (2240 : ℕ).factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)
@@ -57,7 +58,7 @@ variable {K : Type} [Field K] [Finite K]
 
 private theorem rSL_not_comm (hK : Nat.card K = 4) :
     ∃ p : Kˣ × Kˣ, (rSL : Matrix.SpecialLinearGroup (Fin 3) K) * dHom p ≠ dHom p * rSL := by
-  have h3 : Nat.card Kˣ = 3 := LinearThreeFourOuter.card_units_eq_three hK
+  have h3 : Nat.card Kˣ = 3 := nat_card_units_of_card_four hK
   have : Nontrivial Kˣ := Finite.one_lt_card_iff_nontrivial.1 (by omega)
   obtain ⟨u, hu⟩ := exists_ne (1 : Kˣ)
   refine ⟨(u, 1), fun hc => hu ?_⟩
@@ -84,7 +85,7 @@ theorem inputSL34Facts_proved : InputSL34Facts := by
     rw [hQ'card, hX]
     have : (60480 : ℕ) = 3 ^ 3 * 2240 := by norm_num
     rw [this, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [Nat.Prime.factorization_pow Nat.prime_three]
     have : (2240 : ℕ).factorization 3 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)

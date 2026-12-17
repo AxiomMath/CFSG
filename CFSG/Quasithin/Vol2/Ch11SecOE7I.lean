@@ -24,7 +24,7 @@ theorem nParam_le_of_psu3 {T : Subgroup G} {K : Type} [Field K] [Finite K]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT' : IsSylowIn 2 T ⊤ := ⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩
   have hTD : T ≤ Subgroup.normalizer ((T ⊓ CFSG.generalizedFitting G : Subgroup G) : Set G) :=
-    SecE3.le_normalizer_inf
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal
   have hDs := isSolvable_normalizer_inf_psu3 J hJ hf hcard hfixed h hT e
   have hDE : InEFor f (Subgroup.normalizer
       ((T ⊓ CFSG.generalizedFitting G : Subgroup G) : Set G)) T := by

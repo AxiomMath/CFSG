@@ -13,29 +13,16 @@ public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartOne.KF.F128Cls
 public import CFSG.RankThree.PartOne.KF.RankGL
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Universal.Symplectic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s16k_charP_two_of_card_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-
-private theorem s16k_center_statedSp_eq_bot_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (n : ℕ) : Subgroup.center (StatedSp n K) = ⊥ := by
-  have : CharP K 2 := s16k_charP_two_of_card_two hK
-  rw [CFSG.LieType.Universal.Symplectic.center_eq,
-    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
-
-private theorem s16k_center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y]
-    (φ : X ≃* Y) (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ :=
-  (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center X) φ.injective).1 <| by
-    rw [Subgroup.map_center_eq φ, h]
 
 private theorem s16k_card_generic_exceptional_psp_three_one :
     Nat.card (CFSG.Blueprint.Multiplier.generic .PSp 3 2 1 ×
@@ -48,7 +35,7 @@ private theorem s16k_card_generic_exceptional_psp_three_one :
 private theorem s16k_statedClassicalModel_statedSp_three {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) :
     StatedClassicalModel (StatedSp 3 K) .PSp 3 2 1 := by
-  have : CharP K 2 := s16k_charP_two_of_card_two hK
+  have : CharP K 2 := charP_two_of_card_two hK
   have hbot := CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot (K := K) (n := 3)
   have hproj : StatedProj (StatedSp 3 K) ≃* StatedSp 3 K :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
@@ -65,23 +52,6 @@ private theorem s16k_div_le_one_of_three_le {e : ℕ} (he : 3 ≤ e) :
     omega
   · exact Nat.div_le_of_le_mul (by omega)
 
-private theorem s16k_three_le_orderOf_two_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hp3 : p ≠ 3) : 3 ≤ orderOf (2 : ZMod p) := by
-  have : Fact p.Prime := ⟨hp⟩
-  change 3 ≤ orderOf ((2 : ℕ) : ZMod p)
-  rw [← CFSG.GroupTheory.WeirSylow.ordMod_natCast p 2]
-  refine CFSG.GroupTheory.WeirSylow.three_le_ordMod_of_not_dvd_sq_sub_one ?_ ?_
-  · intro h
-    have h' : p ∣ 2 := by exact_mod_cast h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h')
-  · intro h
-    have h' : (p : ℤ) ∣ (3 : ℤ) := by
-      have := h
-      norm_num at this
-      exact this
-    have h'' : p ∣ 3 := by exact_mod_cast h'
-    exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h'')
-
 theorem s16k_sp6_center_mult (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type} [Group X]
     [Finite X] (h : IsSpn X 6 1) :
     Nat.card (Subgroup.center X) = 1 ∧ Nat.card (CFSG.Open.griessHopfMultiplier X) = 2 := by
@@ -91,14 +61,14 @@ theorem s16k_sp6_center_mult (hGA : CFSG.Open.GriessAllModelsStatement) {X : Typ
   let : Finite K := hKfinite
   have : Fintype K := Fintype.ofFinite K
   have hK2 : Nat.card K = 2 := by rw [hcard]; norm_num
-  have hbot : Subgroup.center (StatedSp 3 K) = ⊥ := s16k_center_statedSp_eq_bot_two hK2 3
+  have hbot : Subgroup.center (StatedSp 3 K) = ⊥ := HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.center_statedSp_eq_bot hK2 3
   have hclass : StatedClassicalModel X .PSp 3 2 1 :=
     CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
       (s16k_statedClassicalModel_statedSp_three hK2)
   have hmodel : CFSG.Models.LieModel X .PSp 3 2 1 := ⟨hclass.1, Or.inl hclass⟩
   obtain ⟨-, ⟨m⟩⟩ := hGA X .PSp 3 2 1 hmodel
   refine ⟨?_, ?_⟩
-  · rw [s16k_center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
+  · rw [GorensteinWalter.center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
   · rw [Nat.card_congr m.toEquiv]
     exact s16k_card_generic_exceptional_psp_three_one
 
@@ -112,9 +82,9 @@ theorem s16k_pRank_aut_sp6 {X : Type} [Group X] [Finite X] (h : IsSpn X 6 1) {p 
   let : Finite K := hKfinite
   have : Fintype K := Fintype.ofFinite K
   have hK2 : Nat.card K = 2 := by rw [hcard]; norm_num
-  have : CharP K 2 := s16k_charP_two_of_card_two hK2
-  have hbot : Subgroup.center (StatedSp 3 K) = ⊥ := s16k_center_statedSp_eq_bot_two hK2 3
-  have hcentX : Subgroup.center X = ⊥ := s16k_center_eq_bot_of_mulEquiv e hbot
+  have : CharP K 2 := charP_two_of_card_two hK2
+  have hbot : Subgroup.center (StatedSp 3 K) = ⊥ := HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.center_statedSp_eq_bot hK2 3
+  have hcentX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hbot
   have hconj_bij : Function.Bijective (MulAut.conj : X →* MulAut X) := by
     refine ⟨?_, fun α => ?_⟩
     · intro x y hxy
@@ -179,7 +149,7 @@ theorem s16k_pRank_aut_sp6 {X : Type} [Group X] [Finite X] (h : IsSpn X 6 1) {p 
     have hdiv : (if Even (orderOf (Nat.card K : ZMod p)) then 2 * 3 else 3) /
         orderOf (Nat.card K : ZMod p) ≤ 1 := by
       rw [hK2]
-      exact s16k_div_le_one_of_three_le (s16k_three_le_orderOf_two_zmod hp hp2 hp3)
+      exact s16k_div_le_one_of_three_le (s16h_three_le_orderOf_two_zmod hp hp2 hp3)
     have hSp : CFSG.pRank p ↥(StatedSp 3 K) ≤ 1 :=
       CFSG.RankThree.PartOne.pRank_statedSp_le_one (K := K) (n := 3) hp hp2 hpK hdiv
     rwa [CFSG.SectionRank.pRank_eq_open_pRank_top p (StatedSp 3 K)] at hSp

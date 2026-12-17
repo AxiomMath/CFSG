@@ -71,7 +71,7 @@ theorem exists_radical_normalizer (h : CoreSetup X K L T Y n)
     have hle := CFSG.LieType.BorelTits.le_pCore 2 hn (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 ⊤)
     rwa [pCore_quotient_eq_bot, le_bot_iff] at hle
   have hcore : CFSG.pCore 2 ↥Ls = ⊥ := by
-    have hle := CFSG.LocalAnalysis.GLTheoremB.pCoreOf_le_of_isSubnormal 2 hsubs
+    have hle := Quasithin.B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal 2 hsubs
     rw [htop, le_bot_iff] at hle
     exact (map_eq_bot_iff_of_injective _ Ls.subtype_injective).mp hle
   obtain ⟨e₀⟩ := CFSG.Quasithin.Stellmacher.CD.L3YC.modO2_modO2Image_equiv (H := P) hLP

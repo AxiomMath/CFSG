@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2FusedCenterFourImage
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCCenterFourSevenGenerated
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -42,7 +45,7 @@ theorem exists_odd_local_elementary_of_le_twoLocalOddRank [Finite G] {n : ℕ} (
     rw [Set.not_nonempty_iff_eq_empty] at h
     have h0 : CFSG.twoLocalOddRank G = 0 := by
       rw [CFSG.twoLocalOddRank, h]
-      exact csSup_empty
+      exact sSup_empty
     omega
   obtain ⟨K, ⟨T, hT1, hT2, rfl⟩, p, hp, hp2, -, hrank⟩ := Nat.sSup_mem hne hbdd
   rw [hbridge] at hrank
@@ -65,10 +68,6 @@ theorem exists_two_subgroup_large_frattini
   refine ⟨CFSG.inSubgroup (CFSG.pCore 2) (normalizer (T : Set G)), CFSG.pCore_isPGroup.map _, ?_⟩
   rw [hd]
   exact Nat.pow_le_pow_right (by norm_num) ((Nat.mul_le_mul hf hr).trans hdr)
-
-theorem map_commutator_mulEquiv {A C : Type*} [Group A] [Group C] (e : A ≃* C) :
-    (commutator A).map e.toMonoidHom = commutator C := by
-  rw [commutator_def, commutator_def, map_commutator, map_top_of_surjective _ e.surjective]
 
 theorem core_section_bound_of_card_sixty_four [Finite G] {M Q : Subgroup G}
     (hQ : Q = CFSG.inSubgroup (CFSG.pCore 2) M) (hQ64 : Nat.card Q = 64)
@@ -115,7 +114,7 @@ theorem core_section_bound_of_card_sixty_four [Finite G] {M Q : Subgroup G}
       apply map_injective Q.subtype_injective
       rw [map_subtype_commutator, hQ', MonoidHom.map_zpowers]
       rfl
-    rw [← map_commutator_mulEquiv e.symm, h1, MonoidHom.map_zpowers]
+    rw [← sk_map_commutator e.symm, h1, MonoidHom.map_zpowers]
     rfl
   have hfrat₀ : frattini (CFSG.pCore 2 M) = zpowers (e.symm ⟨z, hzQ⟩) := by
     have h1 : frattini Q = zpowers (⟨z, hzQ⟩ : Q) := by
@@ -165,7 +164,7 @@ theorem frattini_card_le_of_sylow_section_bound [Finite G] {M : Subgroup G}
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G (hS2.toSylow hSidx) P'
   have hRM : CFSG.conjugate Q₀ g ≤ M := by
     intro x hx
-    rw [mem_conjugate_iff_conj_mem] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have h1 := hP' hx
     rw [← hg, Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem,
       IsPGroup.toSylow_coe] at h1
@@ -216,7 +215,7 @@ theorem gf2_center_four_width_at_least_three_at_rank_four
     have : (2 : ℕ) ^ 8 ≤ 2 ^ 7 := h8.trans h7
     norm_num at this
   have hfin : Module.finrank (ZMod 2) (Additive (Q ⧸ center Q)) = 2 * w := by
-    have h1 := natCard_eq_two_pow_finrank (Additive (Q ⧸ center Q))
+    have h1 := Quasithin.H.SL3Rep.natCard_eq_two_pow (Additive (Q ⧸ center Q))
     rw [Nat.card_congr Additive.toMul, hVcard] at h1
     exact (Nat.pow_right_injective (le_refl 2) h1).symm
   refine ⟨hZcyc, hZcard, hQ'G.trans hΦ.symm, ?_, ?_, hVel, w, ⟨hv3, hQcard, hfin⟩,

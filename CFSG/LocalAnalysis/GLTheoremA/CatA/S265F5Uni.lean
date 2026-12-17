@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265F5UniBlk
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265F3Lin
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -124,33 +125,6 @@ section Subfield
 variable {ℓ f e : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K) {k : Subfield K}
   {h₀ : UnitaryFieldData ℓ e k} (hbar : ∀ c : k, (h₀.bar c : K) = h.bar c)
 
-include hbar in
-private theorem subfieldGL_mem_primeFormUnitary_aux {n : ℕ} {g : GL (Fin n) k}
-    (hg : g ∈ primeFormUnitary h₀ (idGram k n)) :
-    subfieldGL k n g ∈ primeFormUnitary h (idGram K n) := by
-  rw [mem_primeFormUnitary] at hg ⊢
-  simp only [idGram, Units.val_one, Matrix.mul_one] at hg ⊢
-  rw [coe_subfieldGL, map_subtype_map_bar h h₀ hbar, ← transpose_map, ← Matrix.map_mul, hg,
-    Matrix.map_one _ (map_zero _) (map_one _)]
-
-include hbar in
-private theorem mem_primeFormUnitary_of_subfieldGL_aux {n : ℕ} {g : GL (Fin n) k}
-    (hg : subfieldGL k n g ∈ primeFormUnitary h (idGram K n)) :
-    g ∈ primeFormUnitary h₀ (idGram k n) := by
-  rw [mem_primeFormUnitary] at hg ⊢
-  simp only [idGram, Units.val_one, Matrix.mul_one] at hg ⊢
-  rw [coe_subfieldGL, map_subtype_map_bar h h₀ hbar, ← transpose_map, ← Matrix.map_mul] at hg
-  refine Matrix.map_injective (f := (k.subtype : k → K)) Subtype.val_injective ?_
-  change (((g : Matrix (Fin n) (Fin n) k).map h₀.bar)ᵀ * g).map k.subtype =
-    (1 : Matrix (Fin n) (Fin n) k).map k.subtype
-  rw [hg, Matrix.map_one _ (map_zero _) (map_one _)]
-
-omit h in
-private theorem glAut_subfieldGL_aux (σ : K ≃+* K) (n : ℕ) (g : GL (Fin n) (fixSubfield σ)) :
-    glAut σ (subfieldGL (fixSubfield σ) n g) = subfieldGL (fixSubfield σ) n g := by
-  refine Units.ext (Matrix.ext fun i j => ?_)
-  exact (((g : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
-
 end Subfield
 
 section Reduction
@@ -204,7 +178,7 @@ theorem glaPLayer_ne_bot_of_fieldHom_conjHom_prime (h : UnitaryFieldData 2 f K) 
     rw [hK₀card', hy, hsq, Nat.add_sub_cancel]
     rw [hy] at hpe
     exact Dvd.dvd.mul_left hpe y
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.CTP.exists_primitiveRoot_of_dvd (F := K₀) hp hpK₀
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := K₀) hp hpK₀
   have hζK : IsPrimitiveRoot (ζ : K) p := hζ.map_of_injective K₀.subtype.injective
   have hμp : ∀ x : K, x ^ p = 1 → σ x = x := by
     intro x hx
@@ -275,7 +249,7 @@ theorem glaPLayer_ne_bot_of_fieldHom_conjHom_prime (h : UnitaryFieldData 2 f K) 
     rw [hσA, hlam1, map_one, mul_one]
   obtain ⟨M₀, hM₀⟩ := exists_subfieldGL_eq_of_fixed p hσA'
   have hM₀U : M₀ ∈ primeFormUnitary h₀ (idGram K₀ p) :=
-    mem_primeFormUnitary_of_subfieldGL_aux h hbar₀ (by rw [hM₀]; exact A'.2)
+    HDescUniRes.mem_primeFormUnitary_of_subfieldGL' h hbar₀ (by rw [hM₀]; exact A'.2)
   have hM₀p : M₀ ^ p = 1 :=
     subfieldGL_injective K₀ p (by rw [map_pow, hM₀, hA'pg, map_one])
   set A₀ : primeFormUnitary h₀ (idGram K₀ p) := ⟨M₀, hM₀U⟩ with hA₀
@@ -291,7 +265,7 @@ theorem glaPLayer_ne_bot_of_fieldHom_conjHom_prime (h : UnitaryFieldData 2 f K) 
     exact Matrix.diagonal_map (map_zero _)
   obtain ⟨Q, hQ⟩ : ∃ Q : primeFormUnitary h (idGram K p),
       (Q : GL (Fin p) K) = subfieldGL K₀ p R₀ :=
-    ⟨⟨_, subfieldGL_mem_primeFormUnitary_aux h hbar₀ hR₀U⟩, rfl⟩
+    ⟨⟨_, HDescUniRes.subfieldGL_mem_primeFormUnitary' h hbar₀ hR₀U⟩, rfl⟩
   have hX : (((Q * A' * Q⁻¹ : primeFormUnitary h (idGram K p)) : GL (Fin p) K) :
       Matrix (Fin p) (Fin p) K) = diagonal (fun l => (ν l : K)) := by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hQ]
@@ -325,7 +299,7 @@ theorem glaPLayer_ne_bot_of_fieldHom_conjHom_prime (h : UnitaryFieldData 2 f K) 
   have hcore := glaPLayer_ne_bot_of_unitary_diagonal_block h hp hp2 h₀ hbar₀ he2 hpe hX haa'
     hda hdc
   have hσQ : primeFormFieldU h (isPrimeFormGram_idGram (K := K) (n := p)) σ Q = Q :=
-    Subtype.ext (by rw [coe_primeFormFieldU, hQ]; exact glAut_subfieldGL_aux σ p R₀)
+    Subtype.ext (by rw [coe_primeFormFieldU, hQ]; exact HDescUniRes.glAut_subfieldGL' σ p R₀)
   have e2 : primeFormFieldHom h (isPrimeFormGram_idGram (K := K) (n := p)) σ *
       primeFormConjHom h (idGram K p) Q *
       (primeFormFieldHom h (isPrimeFormGram_idGram (K := K) (n := p)) σ)⁻¹ =
@@ -387,7 +361,7 @@ theorem glaPLayer_ne_bot_of_field_unitary_prime {f : ℕ} (h : UnitaryFieldData 
   have hσo : orderOf σ = p := orderOf_eq_prime hσp hσ1
   have hxo : orderOf x = p := orderOf_eq_prime hxp (fun h0 => hxD (h0 ▸ Subgroup.one_mem _))
   obtain ⟨-, -, -, -, -, N, hN⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hp3 hne
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hp3 hne
       hp hp2 x hxo σ hσdef hσo
   obtain ⟨M, rfl⟩ := hcD
   obtain ⟨g, hg⟩ : ∃ g : MulAut (primeFormP h (idGram K p)),

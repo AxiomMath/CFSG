@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431AGTrans
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E16Shape
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E17Trans
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E14Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,42 +19,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.A4 CFSG.Quasithin.H13
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L B Tp VB K : Subgroup G}
-
-omit [Finite G] in
-private theorem centralizer_singleton_map_subtype (K : Subgroup G) (z : ↥K) :
-    (Subgroup.centralizer ({z} : Set ↥K)).map K.subtype =
-      K ⊓ Subgroup.centralizer ({(z : G)} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, ?_⟩
-    change (c : G) ∈ Subgroup.centralizer ({(z : G)} : Set G)
-    change c ∈ Subgroup.centralizer ({z} : Set ↥K) at hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro y hy
-    have hyz : y = (z : G) := by simpa using hy
-    rw [hyz]
-    exact congrArg Subtype.val (hc z (by simp))
-  · rintro ⟨hxK, hxC⟩
-    refine ⟨⟨x, hxK⟩, ?_, rfl⟩
-    change (⟨x, hxK⟩ : ↥K) ∈ Subgroup.centralizer ({z} : Set ↥K)
-    change x ∈ Subgroup.centralizer ({(z : G)} : Set G) at hxC
-    rw [Subgroup.mem_centralizer_iff] at hxC ⊢
-    intro y hy
-    have hyz : y = z := by simpa using hy
-    rw [hyz]
-    exact Subtype.ext (hxC z (by simp))
-
-omit [Finite G] in
-private theorem isSylowTwoOf_subgroupOf {S L K : Subgroup G} (hS : IsSylowTwoOf S L)
-    (hLK : L ≤ K) : IsSylowTwoOf (S.subgroupOf K) (L.subgroupOf K) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    exact Subgroup.mem_subgroupOf.mpr (hS.1 (Subgroup.mem_subgroupOf.mp hx))
-  · exact hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe (hS.1.trans hLK)).symm
-  · change ¬ 2 ∣ (S.subgroupOf K).relIndex (L.subgroupOf K)
-    rw [Subgroup.relIndex_subgroupOf hLK]
-    exact hS.2.2
 
 omit [Finite G] in
 private theorem autOn_congr {H V V' : Subgroup G} (h : V = V') :
@@ -135,7 +100,7 @@ theorem concl443BWith_of_conclKWith (h : Hyp G T M L B Tp VB K) {b b' : Prop} (h
           have hFFk' : IsFFModule (V := ↥(VB.subgroupOf K))
               (autOn (Subgroup.normalizer (VB.subgroupOf K : Set ↥K))
                 (VB.subgroupOf K)) := hFFk
-          have hFFmap := CFSG.Quasithin.E3.isFFModule_map_congr
+          have hFFmap := SimsD1.TransMod.isFFModule_map_congr
             (Subgroup.subgroupOfEquivOfLe h.VB_le) hFFk'
           rw [autOn_map_subtype_eq (K := K)
             (H := Subgroup.normalizer (VB.subgroupOf K : Set ↥K)) (VB := VB) h.VB_le] at hFFmap
@@ -145,13 +110,13 @@ theorem concl443BWith_of_conclKWith (h : Hyp G T M L B Tp VB K) {b b' : Prop} (h
             obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hx
             have hn' : (n : G) ∈
                 Subgroup.normalizer ((Vk.map K.subtype : Subgroup G) : Set G) :=
-              (CFSG.Quasithin.H13.F431.AG.mem_normalizer_map_iff K.subtype
+              (map_mem_normalizer_iff K.subtype
                 K.subtype_injective Vk n).mpr hn
             rwa [hVBmap] at hn'
           have hle : (Subgroup.normalizer (VB.subgroupOf K : Set ↥K)).map K.subtype ≤
               M ⊓ Subgroup.normalizer (VB : Set G) :=
             le_inf (hNle.trans (h.setting.normalizer_VB_le h.unique)) hNle
-          exact E443.isFFModule_of_le (E443.autOn_mono' hle) hFFmap
+          exact B1Red.isFFModule_mono (SBc17.autOn_mono_left hle) hFFmap
         · intro hLie
           have hLiek : CFSG.Blueprint.LieModel (↥Lk ⧸ CFSG.pCore 2 ↥Lk) .PSL 3 2 1 :=
             E443.lieModel_of_mulEquiv' ψ hLie
@@ -186,7 +151,7 @@ theorem concl443BWith_of_conclKWith (h : Hyp G T M L B Tp VB K) {b b' : Prop} (h
             exact hcard
           let S : Subgroup ↥K := (T ⊓ LB).subgroupOf K
           have hS : IsSylowTwoOf S Lk :=
-            isSylowTwoOf_subgroupOf (isSylowTwoOf_inf h) h.LB_le
+            AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf (isSylowTwoOf_inf h) h.LB_le
           obtain ⟨V₃, hV₃V, hV₃card, hV₃norm, hV₃not⟩ := hPSUfun hPSUk hcardk S hS
           refine ⟨V₃.map K.subtype, ?_, ?_, ?_, ?_⟩
           · rw [← hVBmap]
@@ -202,7 +167,7 @@ theorem concl443BWith_of_conclKWith (h : Hyp G T M L B Tp VB K) {b b' : Prop} (h
                   Subgroup.normalizer (V₃ : Set ↥K) := hV₃norm hxS
               have hxN' : x ∈ Subgroup.normalizer
                   ((V₃.map K.subtype : Subgroup G) : Set G) :=
-                (CFSG.Quasithin.H13.F431.AG.mem_normalizer_map_iff K.subtype
+                (map_mem_normalizer_iff K.subtype
                   K.subtype_injective V₃ ⟨x, hxK⟩).mpr hxN
               simpa using hxN'
             · have hQle : pCoreOf 2 (conjClosure L T) ≤
@@ -259,7 +224,7 @@ theorem concl443BWith_of_conclKWith (h : Hyp G T M L B Tp VB K) {b b' : Prop} (h
     · exact hJ.1
     · rcases hJ.2 with hM24 | hPSL5
       · left
-        exact CFSG.Quasithin.IsSporadic.of_mulEquiv ψ hM24
+        exact Quasithin.isSporadic_congr ψ hM24
       · right
         exact E443.lieModel_of_mulEquiv' ψ.symm hPSL5
 
@@ -313,7 +278,7 @@ private theorem not_le_pCoreOf_of_conclK (h : Hyp G T M L B Tp VB K)
   let zK : ↥K := ⟨z, hzK⟩
   let S : Subgroup ↥K := (T ⊓ LB).subgroupOf K
   have hS : IsSylowTwoOf S Lk :=
-    isSylowTwoOf_subgroupOf (isSylowTwoOf_inf h) h.LB_le
+    AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf (isSylowTwoOf_inf h) h.LB_le
   have hzVk : zK ∈ Vk := Subgroup.mem_subgroupOf.mpr hzVB
   have hzCk : zK ∈ Subgroup.centralizer (S : Set ↥K) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -330,11 +295,11 @@ private theorem not_le_pCoreOf_of_conclK (h : Hyp G T M L B Tp VB K)
   apply hnot
   have hCmap : (Subgroup.centralizer ({zK} : Set ↥K)).map K.subtype =
       K ⊓ Subgroup.centralizer ({z} : Set G) := by
-    simpa using centralizer_singleton_map_subtype K zK
+    simpa using fi24OutR_map_centralizer K zK
   have hle : Vk.map K.subtype ≤
       (pCoreOf 2 (Subgroup.centralizer ({zK} : Set ↥K))).map K.subtype := by
     rw [hVBmap]
-    rw [← hCmap, CFSG.Quasithin.H13.F431.AG.pCoreOf_map_injective
+    rw [← hCmap, ASVolI.burnsideB46_pCoreOf_map
       K.subtype K.subtype_injective
       (Subgroup.centralizer ({zK} : Set ↥K))] at hVB
     exact hVB

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.SteinbergBICommonNormalizerTools
 public import CFSG.Quasithin.Background.SL3SmallNat
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -86,7 +87,7 @@ private lemma ztriv_irreducible_eq_bot {W : Type} [CommGroup W] [Finite W]
         exact congrArg (fun e : U' ≃ₗ[ZMod 2] U' => e.toLinearMap)
           (map_mul (Layer.binPsi θ) (actL l₁) (actL l₂)) }
   have hρLirr : ρL.IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+    rw [SL2Modules.isIrreducible_iff]
     refine ⟨hnt', fun V hV => ?_⟩
     refine CFSG.Quasithin.B42L2.irr_map (θ := θ) hirrU V ?_
     rintro x hx u hu
@@ -95,7 +96,7 @@ private lemma ztriv_irreducible_eq_bot {W : Type} [CommGroup W] [Finite W]
     exact hV l u hu
   let ρ : Representation (ZMod 2) SL(3, K) U' := ρL.comp α
   have hρirr : ρ.IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff] at hρLirr ⊢
+    rw [SL2Modules.isIrreducible_iff] at hρLirr ⊢
     refine ⟨hρLirr.1, fun V hV => hρLirr.2 V (fun l u hu => ?_)⟩
     obtain ⟨g, rfl⟩ := hα l
     exact hV g u hu

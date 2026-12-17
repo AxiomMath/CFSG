@@ -88,3 +88,17 @@ theorem card_omegaOne (h : E0Data Δ₀ P ω) {a : Fin N} (ha : a ∉ Δ₀) :
 end E0Data
 
 end CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.MS2
+open Equiv
+open Equiv.Perm
+open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
+open scoped Pointwise
+variable {N : ℕ} {Δ₀ : Finset (Fin N)} {ω : Perm (Fin N)}
+
+public theorem mem_omegaOne_iff {a x : Fin N} : x ∈ omegaOne Δ₀ ω a ↔ x = a ∨ x = ω a ∨ x ∈ Δ₀ := by
+  simp [omegaOne]
+
+end CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.MS2

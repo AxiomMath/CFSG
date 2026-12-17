@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFrontExt
 import CFSG.Quasithin.Background.BlueprintB2Bridge
 import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Frob
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,12 +70,6 @@ theorem uc22p22w_card_fixSub (hV : M ≤ normalizer (V : Set G)) (e : ↥V ≃* 
     simp
 
 omit [Finite G] in
-theorem uc22p22w_card_subgroupOf (H K : Subgroup G) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥(K ⊓ H) := by
-  rw [inf_comm, ← Subgroup.subgroupOf_map_subtype H K]
-  exact (Subgroup.card_subtype K _).symm
-
-omit [Finite G] in
 theorem uc22p22w_card_mul (hV : M ≤ normalizer (V : Set G)) {B : Subgroup G} (hBM : B ≤ M) :
     Nat.card ↥(mbarImage M V B) * Nat.card ↥(B ⊓ centralizer (V : Set G)) = Nat.card ↥B := by
   have h1 := uc22br4_card_mbarImage M V B hV hBM
@@ -92,7 +87,7 @@ theorem uc22p22w_inequality (D : Data G) {A B : Subgroup G} (hAT : A ≤ D.T)
     Nat.card ↥B * Nat.card ↥(D.U ⊓ centralizer (B : Set G)) ≤
       Nat.card ↥A * Nat.card ↥(D.U ⊓ centralizer (A : Set G)) := by
   obtain ⟨hU1, hUel⟩ := uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM
-  have hUT : D.U ≤ D.T := (hU1.trans inf_le_left).trans (uc22p22e_pCoreOf_le_T D)
+  have hUT : D.U ≤ D.T := (hU1.trans inf_le_left).trans (uc22p22c_pCoreOf_le_T D)
   set C : Subgroup G := D.U ⊓ centralizer (B : Set G) with hC
   have hBel : IsElemAbelian 2 B := hAel.mono hBA
   have hCel : IsElemAbelian 2 C := hUel.mono inf_le_left
@@ -107,7 +102,7 @@ theorem uc22p22w_inequality (D : Data G) {A B : Subgroup G} (hAT : A ≤ D.T)
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
     exact (hcomm b hb c hc).symm
-  have hprod := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hBN
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hBN
   have hinf : Nat.card ↥(B ⊓ C) ≤ Nat.card ↥(D.U ⊓ centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le ?_
     intro x hx
@@ -182,8 +177,8 @@ theorem uc22p22w_image_calP (D : Data G) {Umod : Type} [AddCommGroup Umod] [Modu
     mbarImage D.M D.U A' = ⊥ ∨ mbarImage D.M D.U A' ∈ calP ρ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hA'M, hA'el, hA'max⟩ := hA'
-  obtain ⟨k, hk, hkA⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf D.sylowM
-    hA'M (uc22p22e_isPGroup_of_elem hA'el)
+  obtain ⟨k, hk, hkA⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM
+    hA'M (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA'el)
   set A : Subgroup G := A'.map (MulAut.conj (k⁻¹ : G)).toMonoidHom with hA
   have hAT : A ≤ D.T := by
     rintro _ ⟨x, hx, rfl⟩

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernelSemilinear
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,9 +91,9 @@ theorem singerNormalizerCyclic : SingerNormalizerCyclic := by
   have hDC_mem : ∀ k ∈ D ⊔ C, ∃ c ∈ C, ∃ d ∈ D, k = c * d := by
     intro k hk
     have hle : D ≤ normalizer (C : Set G) :=
-      le_normalizer_of_conj_mem fun g hg y hy => hNC g (hDN hg) y hy
+      le_normalizer_of_forall_conj fun g hg y hy => hNC g (hDN hg) y hy
     rw [sup_comm] at hk
-    exact (mem_sup_iff_of_le_normalizer hle).mp hk
+    exact (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hle).mp hk
   have hDcomm : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((IsCyclic.commGroup (α := D)).mul_comm ⟨a, ha⟩ ⟨b, hb⟩)
   obtain ⟨⟨z₀, hz₀⟩, hz₀1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZ1

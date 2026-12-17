@@ -208,7 +208,7 @@ theorem validConj_of_lt {x : ℕ} (hx : x < 2 ^ 484) : validConj x = true := by
   have e : encL (rowsOf x).toList = x := by
     refine eq_of_rowOf 22 _ _ (by simpa [hl] using encL_lt (rowsOf x).toList) hx fun t ht => ?_
     rw [rowOf_encL _ _ (by simp [hl, ht]), hl, map_range_get _ ht,
-      Nat.mod_eq_of_lt (rowOf_lt22 x t)]
+      Nat.mod_eq_of_lt (CFSG.Monster.B.TwoA.Co2Inv.rowOf_lt x t)]
   simp [validConj, e]
 
 theorem facts : natCertOK actConj 24 validConj rootConj conjCert = true ∧

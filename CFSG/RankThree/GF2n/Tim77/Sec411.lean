@@ -15,6 +15,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailAssemblyFixed
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailBarFrattini
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmts
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,9 +26,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Timmesfeld.RootInvolutions CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem sec411_inv_eq_self {x : G} (h : x ^ 2 = 1) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact h)
-
 theorem sec411_conj_le {S T : Subgroup G} {g : G} (hg : g ∈ S) (hT : T ≤ S) :
     conjSubgroup g T ≤ S := by
   intro x hx
@@ -34,11 +33,6 @@ theorem sec411_conj_le {S T : Subgroup G} {g : G} (hg : g ∈ S) (hT : T ≤ S) 
   have hx' : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
   rw [hx']
   exact S.mul_mem (S.mul_mem hg (hT hx)) (S.inv_mem hg)
-
-theorem sec411_orderOf_pow_two {S : Subgroup G} (hS : IsPGroup 2 ↥S) {r : G} (hr : r ∈ S) :
-    ∃ n : ℕ, orderOf r = 2 ^ n := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_orderOf.mp hS) ⟨r, hr⟩
-  exact ⟨n, by rw [← Subgroup.orderOf_mk r hr]; exact hn⟩
 
 theorem sec411_comm_of_exists [Finite G] {A : Subgroup G}
     (hA : IsElemAbelian 2 A) (hTI : IsTI A) {g₁ g₂ : G}
@@ -64,7 +58,7 @@ theorem sec411_orderOf_four [Finite G] {A S₀ : Subgroup G}
     (hNC : ∀ u ∈ conjSubgroup g₂ A, u ≠ 1 → v * u ≠ u * v)
     {w : G} (hw : w ∈ conjSubgroup g₂ A) (hw1 : w ≠ 1) (h4 : (v * w) ^ 4 = 1) :
     ∀ u ∈ conjSubgroup g₂ A, u ≠ 1 → orderOf (v * u) = 4 := by
-  have hvi : v⁻¹ = v := sec411_inv_eq_self hv2
+  have hvi : v⁻¹ = v := sq_eq_one_inv hv2
   have hCel : IsElemAbelian 2 (conjSubgroup g₂ A) := isElemAbelian_conj hA g₂
   have hCTI : IsTI (conjSubgroup g₂ A) := isTI_conjSubgroup hTI g₂
   have hw2 : w ^ 2 = 1 := hCel.2 w hw
@@ -89,7 +83,7 @@ theorem sec411_orderOf_four [Finite G] {A S₀ : Subgroup G}
     exact h4
   have hinv2 : ((v * w) ^ 2)⁻¹ = (v * w) ^ 2 := inv_eq_of_mul_eq_one_right hq
   have hwv : w * v = (v * w)⁻¹ := by
-    rw [mul_inv_rev, sec411_inv_eq_self hw2, hvi]
+    rw [mul_inv_rev, sq_eq_one_inv hw2, hvi]
   have hsq : (w * v) ^ 2 = (v * w) ^ 2 := by
     rw [hwv, inv_pow, hinv2]
   have hcomm_wz : w * (v * w * v⁻¹) = (v * w * v⁻¹) * w := by
@@ -109,7 +103,7 @@ theorem sec411_orderOf_four [Finite G] {A S₀ : Subgroup G}
   have hkey := commute_of_isPGroup hA hTI hP hN
   intro u hu hu1
   have hu2 : u ^ 2 = 1 := hCel.2 u hu
-  have hui : u⁻¹ = u := sec411_inv_eq_self hu2
+  have hui : u⁻¹ = u := sq_eq_one_inv hu2
   have hz'mem : v * u * v⁻¹ ∈ conjSubgroup (v * g₂) A := by
     rw [← hZ, mem_conjSubgroup, show v⁻¹ * (v * u * v⁻¹) * v = u by group]
     exact hu
@@ -171,12 +165,12 @@ theorem sec411_false_of_four [Finite G] {A S₀ : Subgroup G}
     have hv2 : v ^ 2 = 1 := (isElemAbelian_conj hA g₁).2 v hv
     have hux4 : (u * x) ^ 4 = 1 := by
       have e : u * x = (x * u)⁻¹ := by
-        rw [mul_inv_rev, sec411_inv_eq_self hx2, sec411_inv_eq_self hu2]
+        rw [mul_inv_rev, sq_eq_one_inv hx2, sq_eq_one_inv hu2]
       rw [e, inv_pow, hxu4, inv_one]
     have h := sec411_orderOf_four hA hTI hS₀ hB (hC hu) hu2
       (fun v' hv' hv'1 h' => hNC v' hv' hv'1 u hu hu1 h'.symm) hx hx1 hux4 v hv hv1
     have e : v * u = (u * v)⁻¹ := by
-      rw [mul_inv_rev, sec411_inv_eq_self hu2, sec411_inv_eq_self hv2]
+      rw [mul_inv_rev, sq_eq_one_inv hu2, sq_eq_one_inv hv2]
     rw [e, orderOf_inv]
     exact h
   have hall := h48 (conjSubgroup g₁ A) (conjSubgroup g₂ A) ⟨g₁, rfl⟩ ⟨g₂, rfl⟩
@@ -186,8 +180,8 @@ theorem sec411_false_of_four [Finite G] {A S₀ : Subgroup G}
 theorem sec411_reduce {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) {m : ℕ}
     (hr : orderOf (x * y) = 2 ^ (m + 3)) :
     orderOf (x * ((x * y) ^ 2 ^ m * x * ((x * y) ^ 2 ^ m)⁻¹)) = 4 := by
-  have hxi : x⁻¹ = x := sec411_inv_eq_self hx
-  have hyi : y⁻¹ = y := sec411_inv_eq_self hy
+  have hxi : x⁻¹ = x := sq_eq_one_inv hx
+  have hyi : y⁻¹ = y := sq_eq_one_inv hy
   have hxrx : x * (x * y) * x = (x * y)⁻¹ := by
     rw [mul_inv_rev, hxi, hyi]
     calc x * (x * y) * x = (x * x) * y * x := by simp only [mul_assoc]
@@ -240,10 +234,10 @@ theorem sec411_comm [Finite G] {A S₀ : Subgroup G}
     hxy (sec411_comm_of_exists hA hTI hP ha ha1 hb hb1 hab x hx y hy)
   have hx2 : x ^ 2 = 1 := (isElemAbelian_conj hA g₁).2 x hx
   have hy2 : y ^ 2 = 1 := (isElemAbelian_conj hA g₂).2 y hy
-  have hxi : x⁻¹ = x := sec411_inv_eq_self hx2
-  have hyi : y⁻¹ = y := sec411_inv_eq_self hy2
+  have hxi : x⁻¹ = x := sq_eq_one_inv hx2
+  have hyi : y⁻¹ = y := sq_eq_one_inv hy2
   have hr_mem : x * y ∈ S₀ := S₀.mul_mem (hB hx) (hC hy)
-  obtain ⟨n, hn⟩ := sec411_orderOf_pow_two hS₀ hr_mem
+  obtain ⟨n, hn⟩ := orderOf_eq_two_pow_of_isPGroup hS₀ hr_mem
   rcases Nat.lt_or_ge n 3 with hlt | hge
   · interval_cases n
     ·

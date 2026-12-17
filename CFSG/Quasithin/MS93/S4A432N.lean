@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.MS93.S4A432T
 public import CFSG.Quasithin.MS93.S4A432S
 public import CFSG.Quasithin.MS93.S4A433
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -103,7 +109,7 @@ theorem usup_le_commutator_uloc_of_card {α β : Vtx (puAmalgam h.le)} (hα : Is
   intro u hu
   have hUn : stab (puAmalgam h.le) α ≤
       Subgroup.normalizer (Uloc h.le L α : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
   rw [usup_eq_commutator_uloc h hfull hα hαβ] at hu
   have huU : u ∈ Uloc h.le L α :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hQs.trans hUn) hu
@@ -214,7 +220,7 @@ theorem not_critR0_le_bloc {α α' : Vtx (puAmalgam h.le)} (hs : Star (puAmalgam
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPV : ⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Vv _ α := sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hVn) (zm_le_vv h hα)
@@ -262,7 +268,7 @@ theorem critR0_le_of_normal {α α' : Vtx (puAmalgam h.le)} (hs : Star (puAmalga
   have hZ's : ZM (puAmalgam h.le) α' ≤ stab _ α := zm_le_stab_right _ h20 hb0 hC hc'
   have hUn : stab (puAmalgam h.le) α ≤
       Subgroup.normalizer (Uloc h.le L α : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
   have hZs : ZM (puAmalgam h.le) α ≤ stab _ α := (zm_le_vv h hα).trans hVs
   obtain ⟨-, -, -, hT⟩ := concl433_edge h hfull h42 h431A h431B hH hC hs hc'.1
     (adj_geo_one_of_isCritical _ hb0 hc')
@@ -389,7 +395,7 @@ theorem false_of_kindAt_far (h17 : MS17i) (hb : 4 < critDist (puAmalgam h.le))
   have hεgα : (puAmalgam h.le).treeGraph.Adj ε (g • α) := by
     rw [← hgβ]
     exact (adj_smul _ g β α).mpr hαβ.symm
-  have hgαM : IsMVtx (puAmalgam h.le) (g • α) := (isMVtx_smul _ g α).mpr hα
+  have hgαM : IsMVtx (puAmalgam h.le) (g • α) := (PU.isMVtx_smul _ g α).mpr hα
   have hVgα : Vv (puAmalgam h.le) γ' ≤ Qv _ (g • α) := by
     refine vv_le_qv_of_dist h hγ' ?_
     have := dist_triangle (puAmalgam h.le) γ' ε (g • α)
@@ -534,8 +540,8 @@ theorem false_of_kindAt_near (h17 : MS17i) (hb : 4 < critDist (puAmalgam h.le))
     rcases hdich z hzQ with h1 | h1
     · exact absurd (h1 x' hx'U) hx'z
     · exact h1
-  have hfin : Finite ↥(stab (puAmalgam h.le) α) := finite_stab h hα
-  have hfinγ' : Finite ↥(stab (puAmalgam h.le) γ') := finite_stab h hγ'
+  have hfin : Finite ↥(stab (puAmalgam h.le) α) := S310.finite_stab_of_isMVtx h hα
+  have hfinγ' : Finite ↥(stab (puAmalgam h.le) γ') := S310.finite_stab_of_isMVtx h hγ'
   have hVγ'st : Vv (puAmalgam h.le) γ' ≤ stab _ γ' := (vv_le_qv h hb2 hγ').trans (qv_le_stab _ γ')
   have hfinV : Finite ↥(Vv (puAmalgam h.le) γ') :=
     Finite.of_injective _ (Subgroup.inclusion_injective hVγ'st)
@@ -553,10 +559,10 @@ theorem false_of_kindAt_near (h17 : MS17i) (hb : 4 < critDist (puAmalgam h.le))
       map_mul' := fun u v => by
         have hu : (u : (puAmalgam h.le).Universal) ∈ Vv (puAmalgam h.le) γ' := hU'V u.2.1
         have hv : (v : (puAmalgam h.le).Universal) ∈ Vv (puAmalgam h.le) γ' := hU'V v.2.1
-        have hcu := commutatorElement_mem_of_normalizer hu hzn
-        have hcv := commutatorElement_mem_of_normalizer hv hzn
+        have hcu := comm_mem_of_normalizer hu hzn
+        have hcv := comm_mem_of_normalizer hv hzn
         simp only [Subgroup.coe_mul]
-        rw [commutatorElement_mul_left_of_comm (hcommV _ hu _ hcv)]
+        rw [tim77_commutator_mul_left (hcommV _ hu _ hcv)]
         exact hcommV _ hcv _ hcu }
   have hfu : ∀ u, f u = ⁅((u : ↥(U' ⊓ Qv (puAmalgam h.le) α)) : (puAmalgam h.le).Universal), z⁆ :=
     fun _ => rfl
@@ -583,7 +589,7 @@ theorem false_of_kindAt_near (h17 : MS17i) (hb : 4 < critDist (puAmalgam h.le))
       Subgroup.normalizer (Bloc h.le L γ' : Set (puAmalgam h.le).Universal) :=
     stab_le_normalizer_of_smul (F := fun δ => Bloc h.le L δ) _ (fun g δ => bloc_smul h g δ) γ'
   have hU'B3 : (Bloc h.le L γ').relIndex U' = Fintype.card F ^ 3 := by
-    rw [← relIndex_sup_of_le_normalizer ((hU'V.trans hVγ'st).trans hBn'), hU'B,
+    rw [← C5.relIndex_sup_eq_of_le_normalizer ((hU'V.trans hVγ'st).trans hBn'), hU'B,
       relIndex_bloc_vv h hfull hb2 hγ' hcγ']
   have hU'Q : (Qv (puAmalgam h.le) α).relIndex U' ≤ Fintype.card F :=
     (Subgroup.relIndex_le_of_le_right hU'V

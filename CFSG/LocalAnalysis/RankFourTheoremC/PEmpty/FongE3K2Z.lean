@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwoZ
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongE3Sections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -34,7 +36,7 @@ theorem dispatchE3 (hAlt : KDI278Alt) (hChevP : KDI278ChevP) (hL2 : KDI278L2p2) 
       W = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
-  have hsimple := isSimpleGroup_of_center_eq_bot hK hcenK
+  have hsimple := RankThreeTheoremC.isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hcenK
   have hcatK : IsCatalogGroup ↥K := hcat.simple_subgroup K hsimple.1 hsimple.2
   have hK2' : Open.pRank p (K : Subgroup Z) = 2 :=
     le_antisymm ((SU1.pRank_mono hp.one_lt le_top).trans hrk)
@@ -72,7 +74,7 @@ theorem dispatchE3 (hAlt : KDI278Alt) (hChevP : KDI278ChevP) (hL2 : KDI278L2p2) 
           have hrkS : 2 ≤ Open.pRank r (S.map K.subtype) := by
             rw [pRank_map_subtype hp.one_lt]
             exact hS2
-          exact normalizer_subgroupOf_le S (fun x hx => hΓ2 _ hSZ hrkS hx.1))
+          exact am_normalizer_le S (fun x hx => hΓ2 _ hSZ hrkS hx.1))
         apply hKY
         intro k hk
         have : (⟨k, hk⟩ : ↥K) ∈ Y.subgroupOf K := by

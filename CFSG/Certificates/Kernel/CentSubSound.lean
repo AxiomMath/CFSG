@@ -25,11 +25,11 @@ theorem centSubK_sound {CN ZN x : Nat} {CP ZP : Nat → Nat}
   have hall : (allN CN fun c => commPt n w x (CP c)) = true :=
     CFSG.KS.Raw.Orb.allN_iff.2 fun c hc' => (commPt_iff hx (hc c hc')).2 (hcomm c hc')
   unfold centSubK at h
-  rw [orB_eq, notB_eq, notB_eq, hall] at h
+  rw [HeAutK.oB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, hall] at h
   by_contra hne
   have hz : (allN ZN fun k => CFSG.KLie.CT.notB (Nat.beq x (ZP k))) = true := by
     refine CFSG.KS.Raw.Orb.allN_iff.2 fun k hk => ?_
-    rw [notB_eq]
+    rw [O8.PA.ctNotB_eq]
     cases hb : Nat.beq x (ZP k)
     · rfl
     · exact absurd ⟨k, hk, Nat.eq_of_beq_eq_true hb⟩ hne

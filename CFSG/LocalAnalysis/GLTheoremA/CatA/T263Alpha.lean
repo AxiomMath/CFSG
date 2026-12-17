@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263I263
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CaseAlphaEnd
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.RankTwoDownAux
 public import CFSG.Foundations.KCoreClosure
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -66,10 +68,10 @@ theorem isKGroup_sup_of_i263a {G : Type} [Group G] [Finite G] (hsimp : IsSimpleG
     obtain ⟨i, -, ⟨f⟩⟩ := hcat
     have hcatG : IsCatalogGroup G := ⟨i, ⟨e.symm.trans f⟩⟩
     have hGK : CFSG.Open.IsKGroup G :=
-      (CFSG.KCore.KProperNonab.kGroupAllSimple_of_isSimpleGroup CFSG.Open.isCatalogGroup_isoInvariant
+      (CFSG.KCore.KProperNonab.kGroupAllSimple_of_isSimpleGroup H248.isoInvariant_isCatalogGroup
         CFSG.Assembly.inCatalog_containsAbelianSimple hcatG hKp).kGroupNonab
     exact hGK.subgroup (K ⊔ B')
-  · have hZ : Subgroup.center G = ⊥ := CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hnab
+  · have hZ : Subgroup.center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
     have hBC : B' ≤ Subgroup.centralizer ({y} : Set G) := isElemAbelian_le_centralizer hBel hyB
     have hKB : K ⊔ B' ≠ ⊤ := by
       intro htop

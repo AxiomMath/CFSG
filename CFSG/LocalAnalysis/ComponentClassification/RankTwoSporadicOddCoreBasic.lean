@@ -5,6 +5,10 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCoreQuotient
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -16,14 +20,6 @@ variable {G : Type*} [Group G]
 
 instance standardComponentOddCore_normal : (standardComponentOddCore G).Normal :=
   sSup_normal _ fun _ hN => hN.1
-
-theorem odd_card_standardComponentOddCore [Finite G] :
-    Odd (Nat.card (standardComponentOddCore G)) :=
-  DisconnectedInvolutionGraph.Helpers.oddCore_odd
-
-theorem le_standardComponentOddCore {N : Subgroup G} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
-    N ≤ standardComponentOddCore G :=
-  le_sSup ⟨hN, hodd⟩
 
 theorem standardComponentOddCore_quotient_eq_bot [Finite G] :
     standardComponentOddCore (G ⧸ standardComponentOddCore G) = ⊥ :=
@@ -78,38 +74,13 @@ theorem le_centralizer_of_odd_of_normal [Finite G] {A M : Subgroup G} (hA : Open
     have hnt : Nontrivial (↥A ⧸ center ↥A) := hsimp.toNontrivial
     exact Group.IsPerfect.not_isSolvable (↥A ⧸ center ↥A) hsolv
 
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem exists_four_le_of_two_le_pRank [Finite G] {K : Subgroup G}
-    (hK : 2 ≤ Open.pRank 2 K) : ∃ U : Subgroup G, U ≤ K ∧ IsElemAbelian 2 U ∧ Nat.card U = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set S := {k : ℕ | ∃ E : Subgroup G, E ≤ K ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ k}
-  have hne : S.Nonempty := by
-    by_contra hS
-    rw [Set.not_nonempty_iff_eq_empty] at hS
-    have : Open.pRank 2 K = 0 := by
-      change sSup S = 0
-      rw [hS, csSup_empty]
-      rfl
-    omega
-  obtain ⟨k, ⟨E, hEK, hE, hEc⟩, hk⟩ := exists_lt_of_lt_csSup hne (by omega : 1 < Open.pRank 2 K)
-  have h4 : 2 ^ 2 ∣ Nat.card E := by
-    rw [hEc]
-    exact pow_dvd_pow 2 hk
-  obtain ⟨U', hU'⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥E) 2 h4
-  refine ⟨U'.map E.subtype, (map_subtype_le U').trans hEK,
-    isElemAbelian_of_le hE (map_subtype_le U'), ?_⟩
-  rw [card_map_of_injective E.subtype_injective, hU']
-  norm_num
-
 theorem standardComponentOddCore_le_centralizer [Finite G] {A : Subgroup G}
     (hA : standardComponentIsStandard A) (hrank : 2 ≤ Open.pRank 2 (centralizer (A : Set G))) :
     standardComponentOddCore G ≤ centralizer (A : Set G) := by
   set N := standardComponentOddCore G
-  have hNodd : Odd (Nat.card N) := odd_card_standardComponentOddCore
-  obtain ⟨U, hUK, hUab, hU4⟩ := exists_four_le_of_two_le_pRank hrank
-  have hK := tightlyEmbedded_centralizer_of_standard hA
+  have hNodd : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
+  obtain ⟨U, hUK, hUab, hU4⟩ := Asc75.exists_card_four hrank
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane 2
     Nat.prime_two U N (fun u => Subtype.ext (by simpa using hUab.2 u u.2)) (by rw [hU4]; rfl)
     (fun h => (Nat.not_even_iff_odd.mpr hNodd) (even_iff_two_dvd.mpr h))

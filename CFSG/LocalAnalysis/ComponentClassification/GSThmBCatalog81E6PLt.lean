@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PSp
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -89,7 +90,7 @@ theorem v2_cube_sub_one {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have h0 : q - 1 ≠ 0 := by omega
   have hp : q ^ 2 + q + 1 ≠ 0 := by positivity
   have hv2 : multiplicity 2 (q ^ 2 + q + 1) = 0 := by
-    simpa only [Nat.padicValNat_def] using v2_odd hodd
+    simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd hodd
   simp only [Nat.padicValNat_def]
   rw [h1, Nat.multiplicity_mul (p := 2) (a := q - 1) (b := q ^ 2 + q + 1) h0 hp, hv2,
     add_zero]
@@ -134,7 +135,7 @@ theorem v2_ordA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 ≠ 1) 
     rw [h, zero_mul] at hx
     exact Nat.mul_ne_zero (by positivity) (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4) hx.symm
   have hv2q : multiplicity 2 q = 0 := by
-    simpa only [Nat.padicValNat_def] using v2_odd hq
+    simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd hq
   have hv2cube : multiplicity 2 (q ^ 3 - 1) = multiplicity 2 (q - 1) := by
     simpa only [Nat.padicValNat_def] using v2_cube_sub_one hq hq3
   have hv2four : multiplicity 2 (q ^ 4 - 1) = multiplicity 2 (q ^ 2 - 1) + 1 := by
@@ -159,7 +160,7 @@ theorem v2_ordA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 ≠ 1) 
       rw [hq1, show (4 : ℕ) = 2 * 2 by rfl, Nat.gcd_mul_left,
         Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr ⟨j, rfl⟩)]
     have hodd : multiplicity 2 (2 * j + 1) = 0 := by
-      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+      simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd (x := 2 * j + 1) ⟨j, rfl⟩
     have hv1 : multiplicity 2 (2 * (2 * j + 1) + 1 - 1) = 1 := by
       rw [hq1, Nat.multiplicity_mul (p := 2) (a := 2) (b := 2 * j + 1) (by norm_num)
           (by omega),
@@ -175,14 +176,14 @@ theorem v2_ordA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 ≠ 1) 
       rw [hq1]
       exact Nat.gcd_mul_right_right _ 4
     have hodd : multiplicity 2 (2 * j + 1) = 0 := by
-      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+      simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd (x := 2 * j + 1) ⟨j, rfl⟩
     have hv1 : multiplicity 2 (2 * (4 * j + 2) + 1 - 1) = 2 := by
       rw [hq1, Nat.multiplicity_mul (p := 2) (a := 4) (b := 2 * j + 1) (by norm_num)
           (by omega),
         hodd, h4']
     have hoddmul : multiplicity 2 ((2 * j + 1) * (4 * j + 3)) = 0 := by
       simpa only [Nat.padicValNat_def] using
-        v2_odd (q := (2 * j + 1) * (4 * j + 3))
+        padicValNat_two_of_odd (x := (2 * j + 1) * (4 * j + 3))
           (Nat.odd_mul.mpr ⟨⟨j, rfl⟩, ⟨2 * j + 1, by ring⟩⟩)
     have hn : multiplicity 2 ((2 * (4 * j + 2) + 1) ^ 2 - 1) = 3 := by
       rw [show (2 * (4 * j + 2) + 1) ^ 2 - 1 = 8 * ((2 * j + 1) * (4 * j + 3)) by

@@ -13,6 +13,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7L23a
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5c
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5u
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod3B
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem twistedESixTwoInput_holds :
     exact QuotientGroup.ker_mk' (Subgroup.center L)
   have hEcard : 3 ^ 5 ≤ Nat.card E := by
     have hker : q.ker = (MulAut.conj : ↥L →* MulAut ↥L).ker := by
-      rw [hqker, CFSG.mulAut_conj_ker]
+      rw [hqker, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     have hcard := CFSG.Quasithin.Lift3.card_map_eq_of_ker_eq q
       (MulAut.conj : ↥L →* MulAut ↥L) hker (Bs.subgroupOf L)
     rw [show E = (Bs.subgroupOf L).map q from rfl, hcard]
@@ -81,7 +82,7 @@ theorem twistedESixTwoInput_holds :
         CFSG.Open.IsElemAbelian.subgroupOf hS.1.1.2.1.2.1 L
       have hE_elem : IsElemAbelian 3 E := CFSG.Open.IsElemAbelian.map hU_elem q
       have hz_elem : IsElemAbelian 3 (Subgroup.zpowers r) :=
-        CFSG.Open.isElemAbelian_zpowers hr3
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one hr3
       refine CFSG.Open.IsElemAbelian.sup_of_commute hE_elem hz_elem ?_
       intro a ha b hb
       have har : a * r = r * a := by
@@ -126,7 +127,7 @@ theorem twistedESixTwoInput_holds :
           (by simpa using hK) σ hσ
         simpa using h.1
       have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-        CFSG.mulAut_conj_injective hZ
+        conj_injective_of_center_bot hZ
       have hA_elem : IsElemAbelian 3 A := by
         have hU_top : IsElemAbelian 3 (Bs.subgroupOf Bs) :=
           CFSG.Open.IsElemAbelian.subgroupOf hS.1.1.2.1.2.1 Bs

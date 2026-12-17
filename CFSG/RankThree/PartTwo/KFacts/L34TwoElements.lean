@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourKernelGraph
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -132,7 +135,7 @@ theorem sylowGen_props (hk : Nat.card k = 4) (hu : u ≠ 1) :
       ⁅conjAut 3 k (diagGL u), MulAut.conj (bP : projectiveSL 3 k)⁆ ≠ 1 := by
   set x := conjAut 3 k (diagGL u)
   set y := (MulAut.conj (bP : projectiveSL 3 k) : MulAut (projectiveSL 3 k))
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have hx3 : x ^ 3 = 1 := by
     rw [← map_pow, pow_three, LinearThreeFourOuter.diagGL_mul, LinearThreeFourOuter.diagGL_mul,
       ← pow_three, h3, LinearThreeFourOuter.diagGL_one, map_one]
@@ -141,7 +144,7 @@ theorem sylowGen_props (hk : Nat.card k = 4) (hu : u ≠ 1) :
   have hab : aP u * bP = bP * aP u := commute_of_mem_eZero hk aP_mem_eZero bP_mem_eZero
   have hxa : x (aP u)⁻¹ = (aP u)⁻¹ := by rw [map_inv, conjAut_diagGL_aP]
   have hz : ⁅x, y⁆ = MulAut.conj (aP u)⁻¹ := by
-    rw [commutatorElement_def, CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv,
+    rw [commutatorElement_def, Fischer.mul_conj_mul_inv,
       conjAut_diagGL_bP hk hu, ← map_inv, ← map_mul]
     congr 1
     calc bP * (aP u)⁻¹ * bP⁻¹ = bP * ((aP u)⁻¹ * bP⁻¹) := by group
@@ -152,7 +155,7 @@ theorem sylowGen_props (hk : Nat.card k = 4) (hu : u ≠ 1) :
   refine ⟨hx3, hy3, hz, ?_, ?_, ?_⟩
   · rw [hz]
     show MulAut.conj (aP u)⁻¹ * x = x * MulAut.conj (aP u)⁻¹
-    have := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv x (aP u)⁻¹
+    have := Fischer.mul_conj_mul_inv x (aP u)⁻¹
     rw [hxa] at this
     calc MulAut.conj (aP u)⁻¹ * x = x * MulAut.conj (aP u)⁻¹ * x⁻¹ * x := by rw [this]
       _ = x * MulAut.conj (aP u)⁻¹ := by group
@@ -200,7 +203,7 @@ theorem conj_tInv_yInn [CharP k 2] (hk : Nat.card k = 4) :
   have hb : tInv * bP * tInv⁻¹ = (bP : projectiveSL 3 k)⁻¹ := by
     rw [inv_eq_of_mul_eq_one_right htt, tInv, bP, ← map_mul, ← map_mul,
       jMat_mul_rSL_mul_jMat, map_inv]
-  rw [yInn, CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, MulAut.conj_apply, hb,
+  rw [yInn, Fischer.mul_conj_mul_inv, MulAut.conj_apply, hb,
     map_inv]
 
 theorem conj_tInv_commutator [CharP k 2] (hk : Nat.card k = 4) (hu : u ≠ 1) :
@@ -258,7 +261,7 @@ theorem pglSylow_transposition [CharP k 2] (hk : Nat.card k = 4) (hu : u ≠ 1) 
   have hτy : τ y = y⁻¹ := conj_tInv_yInn hk
   have hz' : z = x * y * x⁻¹ * y⁻¹ := commutatorElement_def x y
   have hτz : τ z = z⁻¹ := conj_tInv_commutator hk hu
-  have hy2 : y⁻¹ = y ^ 2 := (sq_eq_inv_of_pow_three hy).symm
+  have hy2 : y⁻¹ = y ^ 2 := (pow_two_eq_inv hy).symm
   have hy1 : (y ^ 2)⁻¹ = y := by
     rw [← hy2, inv_inv]
   have key : ∀ (a b : MulAut (projectiveSL 3 k)) (H : Subgroup (MulAut (projectiveSL 3 k))),

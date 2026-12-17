@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Defs
 public import CFSG.Quasithin.Background.F6ResL28
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Defs
 
 public section
 
@@ -89,14 +90,8 @@ section Transport
 
 variable {K : Type} [Group K]
 
-theorem l28m_equiv_psl (hK : IsRankThreeL28 K) :
-    Nonempty (K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3)) := by
-  obtain ⟨hv, ⟨e⟩⟩ := hK
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨e.trans (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 _ hv)⟩
-
 theorem l28m_equiv (hK : IsRankThreeL28 K) : Nonempty (K ≃* G8) := by
-  obtain ⟨e⟩ := l28m_equiv_psl hK
+  obtain ⟨e⟩ := l28_equiv_psl hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card (GaloisField 2 3) = 8 := by
     rw [GaloisField.card 2 3 (by norm_num)]
@@ -110,7 +105,7 @@ theorem l28m_card (hK : IsRankThreeL28 K) : Nat.card K = 504 := by
   rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.F6.L28Res.card_G8]
 
 theorem l28m_simple (hK : IsRankThreeL28 K) : IsSimpleGroup K := by
-  obtain ⟨e⟩ := l28m_equiv_psl hK
+  obtain ⟨e⟩ := l28_equiv_psl hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h4 : 4 ≤ Nat.card (GaloisField 2 3) := by
     rw [GaloisField.card 2 3 (by norm_num)]

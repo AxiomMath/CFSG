@@ -318,7 +318,7 @@ theorem assemble {m : ℕ} (Orth : Subgroup (GLV V) → Submodule (ZMod 2) V →
         have hBi : Bf F i = {i} := by simp [Bf, hJ]
         rw [hBi] at hc2
         simp at hc2
-      obtain ⟨i', hi'⟩ := Finset.nonempty_iff_ne_empty.2 hJne
+      obtain ⟨i', hi'⟩ := Finset.ne_empty_iff_nonempty.1 hJne
       obtain ⟨hJi, -, hpi, hpi'⟩ := partner_pair F hx1 hdim hP hi'
       have hii' : i' ≠ i := ((mem_JW F).1 hi').1
       have hBi : Bf F i = {i, i'} := by simp [Bf, hJi]

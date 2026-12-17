@@ -19,18 +19,6 @@ set_option linter.unusedSectionVars false
 
 section Prod
 
-theorem prod_zpow_prod_comm {ι κ : Type*} {L : Type} [Field L] (s : Finset ι) (t : Finset κ)
-    (a : ι → Lˣ) (M : ι → κ → ℤ) (γ : κ → ℤ) :
-    ∏ k ∈ t, (∏ i ∈ s, a i ^ M i k) ^ γ k = ∏ i ∈ s, a i ^ ∑ k ∈ t, M i k * γ k := by
-  calc ∏ k ∈ t, (∏ i ∈ s, a i ^ M i k) ^ γ k
-      = ∏ k ∈ t, ∏ i ∈ s, (a i ^ M i k) ^ γ k :=
-        Finset.prod_congr rfl fun k _ => (Finset.prod_zpow _ _ _).symm
-    _ = ∏ i ∈ s, ∏ k ∈ t, (a i ^ M i k) ^ γ k := Finset.prod_comm
-    _ = ∏ i ∈ s, a i ^ ∑ k ∈ t, M i k * γ k := by
-        refine Finset.prod_congr rfl fun i _ => ?_
-        rw [← prod_zpow_eq_zpow_sum]
-        exact Finset.prod_congr rfl fun k _ => (zpow_mul _ _ _).symm
-
 end Prod
 
 section Torus
@@ -52,7 +40,7 @@ theorem supportedTorusHom_eq_rootDiagUnit (J : Set (Fin Tag.E6.rank)) [Fintype J
       rw [Finset.sum_eq_single l (fun k _ hk => by rw [Pi.single_eq_of_ne hk, mul_zero])
         (fun h => absurd (Finset.mem_univ l) h), Pi.single_eq_same, mul_one]
     simp only [hs] at h1
-    rw [← T1b.rootChar_single b l]
+    rw [← RankThree.PartOne.KE.CTTorus.rootChar_single b l]
     exact Units.ext h1
   rw [hb, hbl]
 

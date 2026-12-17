@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.LAData
+import CFSG.Shared.Mathlib.LinearAlgebra.Dual.Lemmas
 
 public noncomputable section
 
@@ -9,41 +10,13 @@ namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredF4Aux
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
 
-theorem sep {L M : Type*} [Field L] [AddCommGroup M] [Module L M] (N : Submodule L M)
-    (A : Finset L) (d : ℕ) (hA : d < A.card) (w : ℕ → M)
-    (h : ∀ a ∈ A, ∑ k ∈ Finset.range (d + 1), a ^ k • w k ∈ N) : ∀ k ≤ d, w k ∈ N := by
-  classical
-  intro k hk
-  have key : ∀ φ : Module.Dual L (M ⧸ N), φ (N.mkQ (w k)) = 0 := by
-    intro φ
-    have hpoly : ∑ j ∈ Finset.range (d + 1),
-        Polynomial.C (φ (N.mkQ (w j))) * Polynomial.X ^ j = 0 := by
-      refine Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' _ A (fun a ha => ?_) ?_
-      · have h1 : N.mkQ (∑ j ∈ Finset.range (d + 1), a ^ j • w j) = 0 := by
-          rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-          exact h a ha
-        have h2 := congrArg φ h1
-        simp only [map_sum, map_smul, smul_eq_mul, map_zero] at h2
-        rw [Polynomial.eval_finsetSum]
-        refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_) h2
-        rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
-          mul_comm]
-      · refine lt_of_le_of_lt (Polynomial.natDegree_sum_le_of_forall_le _ _ fun j hj => ?_) hA
-        exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
-          (Nat.lt_add_one_iff.1 (Finset.mem_range.1 hj))
-    have hk' : k < d + 1 := Nat.lt_add_one_iff.2 hk
-    have := congrArg (fun p : Polynomial L => p.coeff k) hpoly
-    simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, hk'] using this
-  have := (Module.forall_dual_apply_eq_zero_iff L (N.mkQ (w k))).1 key
-  rwa [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at this
-
 theorem sep_inj {L M ι : Type*} [Field L] [AddCommGroup M] [Module L M] [Fintype ι]
     (N : Submodule L M) (A : Finset L) (d : ℕ) (hA : d < A.card) (ex : ι → ℕ)
     (hex : Function.Injective ex) (hd : ∀ i, ex i ≤ d) (z : ι → M)
     (h : ∀ a ∈ A, ∑ i, a ^ ex i • z i ∈ N) : ∀ i, z i ∈ N := by
   classical
   intro i
-  have hw := sep N A d hA (fun k => ∑ j, if ex j = k then z j else 0) (fun a ha => ?_) (ex i) (hd i)
+  have hw := IrredE6Aux.sep N A d hA (fun k => ∑ j, if ex j = k then z j else 0) (fun a ha => ?_) (ex i) (hd i)
   · have hzi : (∑ j, if ex j = ex i then z j else 0) = z i := by
       rw [Finset.sum_eq_single i]
       · simp
@@ -181,45 +154,6 @@ theorem algebraize_pair {L : Type} [Field L]
     exact N.add_mem (N.add_mem hv (N.smul_mem _ (hA₁ v hv))) (N.smul_mem _ (hB₁ v hv))
   · rw [actFun_eq]
     exact N.add_mem (N.add_mem hv (N.smul_mem _ (hA₂ v hv))) (N.smul_mem _ (hB₂ v hv))
-
-theorem mem_of_mem_span_map {K L X : Type} [Field K] [Field L] [Algebra K L]
-    (W : Submodule K (X → K)) {u : X → K}
-    (h : (fun x => algebraMap K L (u x)) ∈
-      Submodule.span L ((fun w : X → K => fun x => algebraMap K L (w x)) '' (W : Set (X → K)))) :
-    u ∈ W := by
-  obtain ⟨φ, hφ⟩ := LinearMap.exists_leftInverse_of_injective (Algebra.linearMap K L)
-    (LinearMap.ker_eq_bot.2 (algebraMap K L).injective)
-  have hφ1 : ∀ k : K, φ (algebraMap K L k) = k := fun k => by
-    simpa using LinearMap.congr_fun hφ k
-  let S : Submodule L (X → L) :=
-    { carrier := {c | ∀ ψ : L →ₗ[K] K, (fun x => ψ (c x)) ∈ W}
-      zero_mem' := fun ψ => by
-        have e : (fun x => ψ ((0 : X → L) x)) = 0 := by
-          funext x; simp
-        show (fun x => ψ ((0 : X → L) x)) ∈ W
-        rw [e]
-        exact W.zero_mem
-      add_mem' := fun {c c'} hc hc' ψ => by
-        have e : (fun x => ψ ((c + c') x)) = (fun x => ψ (c x)) + (fun x => ψ (c' x)) := by
-          funext x; simp
-        show (fun x => ψ ((c + c') x)) ∈ W
-        rw [e]
-        exact W.add_mem (hc ψ) (hc' ψ)
-      smul_mem' := fun s c hc ψ => by
-        have := hc (ψ ∘ₗ LinearMap.mulLeft K s)
-        simpa using this }
-  have hS : Submodule.span L
-      ((fun w : X → K => fun x => algebraMap K L (w x)) '' (W : Set (X → K))) ≤ S := by
-    refine Submodule.span_le.2 ?_
-    rintro _ ⟨w, hw, rfl⟩ ψ
-    have e : (fun x => ψ (algebraMap K L (w x))) = (ψ 1) • w := by
-      funext x
-      simp [Algebra.algebraMap_eq_smul_one, mul_comm]
-    show (fun x => ψ (algebraMap K L (w x))) ∈ W
-    rw [e]
-    exact W.smul_mem _ hw
-  have := hS h φ
-  simpa [hφ1] using this
 
 theorem exists_two_indep {L : Type} [Field L] (q : ℕ) (hq : 2 ≤ q) (e : L) (he : e ≠ 0)
     (A : Finset L) (hA : q < A.card) :

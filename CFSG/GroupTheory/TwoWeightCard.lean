@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ElementaryAbelianWeights
 public import CFSG.GroupTheory.TwoWeightData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

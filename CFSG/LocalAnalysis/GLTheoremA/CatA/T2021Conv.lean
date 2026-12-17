@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Transport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,24 +14,8 @@ section Conv
 
 variable {G : Type} [Group G]
 
-theorem glaPLayer_eq_sSup {p : ℕ} (X : Subgroup G) :
-    GLAPLayer p X = sSup {L | GLAPComponent p X L} := rfl
-
 theorem glaPPrimeCoreOf_eq_map {p : ℕ} (H : Subgroup G) :
     GLAPPrimeCoreOf p H = (GLAPPrimeCore p ↥H).map H.subtype := rfl
-
-theorem subgroupOf_map_subtype_self {J : Subgroup G} (Y : Subgroup ↥J) :
-    (Y.map J.subtype).subgroupOf J = Y := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · intro hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx
-    have : y = x := Subtype.ext hyx
-    rw [← this]
-    exact hy
-  · intro hx
-    exact Subgroup.mem_map.2 ⟨x, hx, rfl⟩
 
 theorem glaPComponent_of_subgroupOf {p : ℕ} {J A : Subgroup G} {Y : Subgroup ↥J} (hAJ : A ≤ J)
     (h : GLAPComponent p (A.subgroupOf J) Y) : GLAPComponent p A (Y.map J.subtype) := by
@@ -54,7 +39,7 @@ theorem glaPComponent_of_subgroupOf {p : ℕ} {J A : Subgroup G} {Y : Subgroup �
     have h1 : Y.map J.subtype ≤ (A.subgroupOf J).map J.subtype := Subgroup.map_mono hYX
     rwa [Subgroup.map_subgroupOf_eq_of_le hAJ] at h1
   refine ⟨hYA, ?_, ?_, ?_⟩
-  · rw [isSubnormal_subgroupOf_iff hYA hAJ, subgroupOf_map_subtype_self]
+  · rw [isSubnormal_subgroupOf_iff hYA hAJ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
     exact hsub
   · have h1 := (isComponentOf_top_iff_map Q _).1 hcomp
     rw [hcomp_map Y] at h1
@@ -86,7 +71,7 @@ theorem glaPComponent_of_subgroupOf {p : ℕ} {J A : Subgroup G} {Y : Subgroup �
 
 theorem map_glaPLayer_subgroupOf_le {p : ℕ} {J A : Subgroup G} (hAJ : A ≤ J) :
     (GLAPLayer p (A.subgroupOf J)).map J.subtype ≤ GLAPLayer p A := by
-  rw [glaPLayer_eq_sSup, glaPLayer_eq_sSup, Subgroup.map_le_iff_le_comap]
+  rw [FR.ipart_eq_sSup, FR.ipart_eq_sSup, Subgroup.map_le_iff_le_comap]
   refine sSup_le (fun Y hY => ?_)
   rw [← Subgroup.map_le_iff_le_comap]
   exact le_sSup (glaPComponent_of_subgroupOf hAJ hY)

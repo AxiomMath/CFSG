@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSUCompBasic
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSU
 public import CFSG.LocalAnalysis.StandardType.GGLinearSemisimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,22 +70,6 @@ theorem conjSU_frameDiag_eq_self_iff {Q : GL (Fin (m + 1)) F} {e : Fin (m + 1) �
       _ = (w : GL (Fin (m + 1)) F) := by group
 
 omit [CharP F 2] in
-theorem commutatorElement_central_mul {H : Type*} [Group H] {z z' : H}
-    (hz : z ∈ Subgroup.center H) (hz' : z' ∈ Subgroup.center H) (u v : H) :
-    ⁅z * u, z' * v⁆ = ⁅u, v⁆ := by
-  have h1 := Subgroup.mem_center_iff.mp hz
-  have h2 := Subgroup.mem_center_iff.mp hz'
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * u * (z' * v) * (z * u)⁻¹ * (z' * v)⁻¹ =
-      z * (u * (z' * v) * u⁻¹) * z⁻¹ * v⁻¹ * z'⁻¹ := by group
-    _ = (u * (z' * v) * u⁻¹) * z * z⁻¹ * v⁻¹ * z'⁻¹ := by rw [h1]
-    _ = u * (z' * v) * u⁻¹ * v⁻¹ * z'⁻¹ := by group
-    _ = u * (v * z') * u⁻¹ * v⁻¹ * z'⁻¹ := by rw [h2 v]
-    _ = u * v * (z' * (u⁻¹ * v⁻¹)) * z'⁻¹ := by group
-    _ = u * v * ((u⁻¹ * v⁻¹) * z') * z'⁻¹ := by rw [h2]
-    _ = u * v * u⁻¹ * v⁻¹ := by group
-
-omit [CharP F 2] in
 theorem conjSU_mul_inv_mem_center {ψ : SU σ (m + 1) →* G}
     (hker : ψ.ker ≤ Subgroup.center (SU σ (m + 1))) {g : G} {A : GL (Fin (m + 1)) F}
     (hA : IsJUnitary σ A) (hg : ∀ u, g * ψ u * g⁻¹ = ψ (conjSU A hA u)) {u : SU σ (m + 1)}
@@ -114,7 +101,7 @@ theorem commutator_le_map_frameCent (hker : ψ.ker ≤ Subgroup.center (SU σ (m
       (conjSU (LinFusion.ggFrameDiag Q e) hA u * u⁻¹) * u by group,
     show conjSU (LinFusion.ggFrameDiag Q e) hA v =
       (conjSU (LinFusion.ggFrameDiag Q e) hA v * v⁻¹) * v by group]
-  exact commutatorElement_central_mul hu hv u v
+  exact commutatorElement_mul_central' hu hv u v
 
 omit [CharP F 2] in
 theorem map_frameCent_le (hS : S ⊆ uFrameTorus ψ Q) :
@@ -355,10 +342,10 @@ theorem exists_le_uClass_of_isComponentOf [Finite G]
     (hL : IsComponentOf L₁ (ψ.range ⊓ Subgroup.centralizer S)) :
     ∃ a : Fin (m + 1), L₁ ≤ uFrameBlock ψ Q (uClass ψ Q S a) := by
   have hLC₀ : L₁ ≤ (frameCent Q (inducedDiag ψ Q S)).map ψ := by
-    rw [← LinSemisimple.commutator_eq_self_of_isQuasisimple hL.2.2]
+    rw [← commutator_self_eq_of_isQuasisimple hL.2.2]
     exact (Subgroup.commutator_mono hL.1 hL.1).trans (commutator_le_map_frameCent hker)
   have hcomp : IsComponentOf L₁ ((frameCent Q (inducedDiag ψ Q S)).map ψ) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hL hLC₀ (map_frameCent_le hS)
+    IsComponentOf.of_le_of_le hL hLC₀ (map_frameCent_le hS)
   by_cases hex : ∃ a, L₁ ≤ uFrameBlock ψ Q (uClass ψ Q S a)
   · obtain ⟨a, ha⟩ := hex
     exact ⟨a, ha⟩
@@ -374,7 +361,7 @@ theorem exists_le_uClass_of_isComponentOf [Finite G]
       have h1 := Subgroup.commutator_mem_commutator hwL hsN
       rw [hcomm a, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
       exact h1
-    apply LinSemisimple.false_of_isQuasisimple_of_commute hL.2.2
+    apply RootPlaneA.false_of_isQuasisimple_of_comm hL.2.2
     intro x hx y hy
     obtain ⟨u, hu, rfl⟩ := hLC₀ hx
     obtain ⟨v, hv, rfl⟩ := hLC₀ hy

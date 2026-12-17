@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2L6
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2L6Aux
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2Abs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2Comp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Stage2.Local.Bar
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -59,17 +63,13 @@ theorem three_basic {r₁ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
       rw [hprod.1]
       exact hFL (zBar_mem_generalizedFitting z)
     exact (central_le_inf hr₁ hr₂ m₁ m₂ hprod.2.1 hprod.2.2 hzL
-      (fun y _ => zBar_central z y)).2
+      (fun y _ => Stage1.Main.zbar_central z y)).2
 
 end ThreeFacts
 
 section Claim1
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
-
-omit [Finite G] in
-theorem card_quat_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem orderOf_zBar (hz : orderOf z = 2) : orderOf (zBar z) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -88,7 +88,7 @@ theorem WBar_card_pow_four {r₁ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)
     Nat.card ↥(WBar z) = 8 ∧ ∀ w ∈ WBar z, w ^ 4 = 1 := by
   obtain ⟨-, -, -, -, -, -, -, h3, -, -, -, -⟩ := hsh
   obtain ⟨⟨e⟩, -⟩ := h3 rfl
-  refine ⟨by rw [Nat.card_congr e.toEquiv, card_quat_two], fun w hw => ?_⟩
+  refine ⟨by rw [Nat.card_congr e.toEquiv, card_quaternion_two], fun w hw => ?_⟩
   have hq4 : ∀ q : QuaternionGroup 2, q ^ 4 = 1 := by decide
   have : (⟨w, hw⟩ : ↥(WBar z)) ^ 4 = 1 := e.injective (by rw [map_pow, map_one]; exact hq4 _)
   simpa using congrArg Subtype.val this
@@ -145,14 +145,6 @@ section XLevel
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
 
-theorem eq_of_toBar_eq {Q : Subgroup ↥(Cen z)} (hQ : IsPGroup 2 ↥Q) {q q' : ↥(Cen z)}
-    (hq : q ∈ Q) (hq' : q' ∈ Q) (h : toBar z q = toBar z q') : q = q' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hd : q⁻¹ * q' ∈ pPrimeCore 2 ↥(Cen z) := QuotientGroup.eq.1 h
-  obtain ⟨k, hk⟩ := hQ ⟨q⁻¹ * q', mul_mem (inv_mem hq) hq'⟩
-  have hk' : (q⁻¹ * q') ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  exact inv_mul_eq_one.1 (eq_one_of_mem_pPrimeCore_of_two_pow hd hk')
-
 theorem exists_lift (Q : Sylow 2 ↥(Cen z)) {w : ↥(Cen z)} (hw : w ∈ O22Res ↥(Cen z)) :
     ∃ q ∈ (Q : Subgroup ↥(Cen z)), q ∈ O22Res ↥(Cen z) ∧ toBar z q = toBar z w := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -161,7 +153,7 @@ theorem exists_lift (Q : Sylow 2 ↥(Cen z)) {w : ↥(Cen z)} (hw : w ∈ O22Res
     obtain ⟨a, ha⟩ := WBar_two_pow z w hw
     exact ⟨a, Subtype.ext ha⟩
   have := WBar_normal z
-  have hle : WBar z ≤ ((Sylow.mapSurjective (toBar_surjective z) Q : Sylow 2 (CentralizerBar z)) :
+  have hle : WBar z ≤ ((Sylow.mapSurjective (Stage1.Thm6.Prod.toBar_surj z) Q : Sylow 2 (CentralizerBar z)) :
       Subgroup (CentralizerBar z)) := hWp.le_sylow_of_normal _
   have hwb : toBar z w ∈ WBar z := by
     rw [WBar_eq_map_O22Res]
@@ -182,7 +174,7 @@ theorem O22Res_eq_sup (Q : Sylow 2 ↥(Cen z)) :
     have hA : q⁻¹ * w ∈ pPrimeCore 2 ↥(Cen z) := QuotientGroup.eq.1 hq
     have hwq : w = q * (q⁻¹ * w) := by group
     rw [hwq]
-    exact mul_mem (mem_sup_right ⟨hqQ, hqW⟩) (mem_sup_left hA)
+    exact mul_mem (Subgroup.mem_sup_right ⟨hqQ, hqW⟩) (Subgroup.mem_sup_left hA)
   · exact sup_le pPrimeCore_le_O22Res inf_le_right
 
 theorem nonempty_equiv_quat (Q : Sylow 2 ↥(Cen z))
@@ -197,7 +189,7 @@ theorem nonempty_equiv_quat (Q : Sylow 2 ↥(Cen z))
   have hinj : Function.Injective f := by
     intro q q' h
     apply Subtype.ext
-    exact eq_of_toBar_eq Q.isPGroup q.2.1 q'.2.1 (congrArg Subtype.val h)
+    exact Odd87.P85.toBar_inj_on_pgroup Q.isPGroup q.2.1 q'.2.1 (congrArg Subtype.val h)
   have hsurj : Function.Surjective f := by
     rintro ⟨b, hb⟩
     rw [WBar_eq_map_O22Res] at hb
@@ -258,7 +250,7 @@ theorem inf_centralizer_eq {r₁ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)
     set N : Subgroup ↥(Cen z) :=
       O22Res ↥(Cen z) ⊓ centralizer (pPrimeCore 2 ↥(Cen z) : Set ↥(Cen z)) with hN
     have hNb : (N.map (toBar z)).Normal :=
-      Subgroup.Normal.map inferInstance (toBar z) (toBar_surjective z)
+      Subgroup.Normal.map inferInstance (toBar z) (Stage1.Thm6.Prod.toBar_surj z)
     have hzNb : zBar z ∈ N.map (toBar z) := ⟨zElt z, hzN, rfl⟩
     have hNW : N.map (toBar z) ≤ WBar z := by
       rw [WBar_eq_map_O22Res]

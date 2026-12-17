@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S13K.Sp6Lin
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
 public import CFSG.RankThree.PartOne.KF.U4Model
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem nonempty_sp1Equiv : Nonempty (↥(Sp1 K) ≃* ↥(StatedSp 1 K)) := by
     (Pi.basisFun K (Fin 1 ⊕ Fin 1))
   have hmem : ∀ g : (stdSympSpace K 1).isom, M g.1 ∈ StatedSp 1 K := fun g => by
     rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.map_isometryGroup_eq_statedSp]
-    exact Subgroup.mem_map_of_mem _ (LinearMap.BilinForm.mem_isometryGroup_iff.2 g.2)
+    exact Subgroup.mem_map_of_mem _ (LinearMap.mem_isometryGroup_iff.2 g.2)
   let ψ₀ : (stdSympSpace K 1).isom →* StatedSp 1 K :=
     { toFun := fun g => ⟨M g.1, hmem g⟩
       map_one' := Subtype.ext (map_one M)
@@ -56,7 +57,7 @@ theorem nonempty_sp1Equiv : Nonempty (↥(Sp1 K) ≃* ↥(StatedSp 1 K)) := by
     obtain ⟨g, hg, hgA⟩ := hA'
     refine ⟨⟨g, ?_⟩, Subtype.ext hgA⟩
     intro x y
-    exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
+    exact LinearMap.mem_isometryGroup_iff.1 hg x y
   have hbij : Function.Bijective (ψ₀.comp e₁.toMonoidHom) :=
     ⟨hinj.comp e₁.injective, hsurj.comp e₁.surjective⟩
   exact ⟨MulEquiv.ofBijective _ hbij⟩
@@ -234,7 +235,7 @@ theorem sBlk_model {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.KFU.nonempty_SL2_mulEquiv_statedProj (F := K)
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
       (CFSG.RankThree.Classical.isQuasisimple_SL2 h4),
-    by rw [← Subgroup.map_center_eq e.symm, CFSG.RankThree.PartOne.KFU.center_SL2_eq_bot,
+    by rw [← Subgroup.map_center_eq e.symm, center_SL2_eq_bot',
       Subgroup.map_bot], ⟨Nat.prime_two, by omega, le_rfl, ?_, ?_⟩, K, inferInstance, inferInstance,
     hK, ⟨e.trans e'⟩⟩
   · intro hc

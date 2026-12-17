@@ -20,7 +20,7 @@ theorem labelRaises_pinnedX_sub_one_gradeBy
     (hε : 0 ≤ ε) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hm : ε ≤ φ α) (c : K) :
     LabelRaises (gradeBy φ) ε ((pinnedX τ K α c : Module.End K (RootModule τ K)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hab'⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   simp only [gradeBy]
@@ -149,11 +149,6 @@ theorem exists_longest (τ : Tag) :
     rw [hδ, hδ, hij]
   exact single_injective_one (smul_left_cancel w₀ h)
 
-theorem eq_sum_smul_single (v : Fin τ.rank → ℤ) :
-    v = ∑ j, v j • (Pi.single j 1 : Fin τ.rank → ℤ) := by
-  funext k
-  simp [Finset.sum_apply, Pi.single_apply]
-
 open _root_.Classical in
 theorem parabolicDegree_smul_single (J : Set (Fin τ.rank)) (c : ℤ) (k : Fin τ.rank) :
     parabolicDegree τ J (c • Pi.single k 1) = if k ∈ J then 0 else c := by
@@ -180,7 +175,7 @@ theorem parabolicDegree_longest {w₀ : WeylGroup τ} {δ : Fin τ.rank → Fin 
     (J : Set (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
     parabolicDegree τ (δ '' J) (w₀ • v) = -parabolicDegree τ J v := by
   classical
-  conv_rhs => rw [eq_sum_smul_single v]
+  conv_rhs => rw [HardMathSupport.Timmesfeld.Tables.T1b.eq_sum_single v]
   rw [smul_eq_sum_smul_single, parabolicDegree_sum, parabolicDegree_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [hδ, smul_neg, ← neg_smul, parabolicDegree_smul_single, parabolicDegree_smul_single,

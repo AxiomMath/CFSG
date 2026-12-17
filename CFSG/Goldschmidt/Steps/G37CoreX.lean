@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G37CoreSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,19 +17,15 @@ section XStructure
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem oddFit_le (X : Subgroup G) : oddCoreOf (CFSG.fittingSubgroupOf X) ≤ X :=
-  (Subgroup.map_subtype_le _).trans (Subgroup.map_subtype_le _)
-
 theorem odd_card_oddFit (X : Subgroup G) :
     Odd (Nat.card (oddCoreOf (CFSG.fittingSubgroupOf X))) := by
   rw [oddCoreOf, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact CFSG.Goldschmidt.SStarTransport.odd_card_goldschmidtOddCore _
+  exact CGT.Timmesfeld75.odd_card_goldschmidtOddCore _
 
 theorem isNilpotent_oddFit (X : Subgroup G) :
     Group.IsNilpotent (oddCoreOf (CFSG.fittingSubgroupOf X)) := by
   set F := CFSG.fittingSubgroupOf X
-  have hF : Group.IsNilpotent F := CFSG.fittingSubgroupOf_isNilpotent X
+  have hF : Group.IsNilpotent F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent X
   have hYF : oddCoreOf F ≤ F := Subgroup.map_subtype_le _
   have : Group.IsNilpotent ((oddCoreOf F).subgroupOf F) := inferInstance
   exact Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hYF)
@@ -34,17 +34,17 @@ omit [Finite G] in
 theorem normalizer_le_normalizer_fitting (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤
       Subgroup.normalizer (CFSG.fittingSubgroupOf X : Set G) :=
-  CFSG.Walter.normalizer_le_normalizer_map_of_characteristic (CFSG.fittingSubgroup X)
+  fit3_normalizer_le_of_characteristic (CFSG.fittingSubgroup X)
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_oddFit (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤
       Subgroup.normalizer (oddCoreOf (CFSG.fittingSubgroupOf X) : Set G) := by
   have : (goldschmidtOddCore (CFSG.fittingSubgroupOf X)).Characteristic := by
-    rw [goldschmidtOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     infer_instance
   exact (normalizer_le_normalizer_fitting X).trans
-    (CFSG.Walter.normalizer_le_normalizer_map_of_characteristic _)
+    (fit3_normalizer_le_of_characteristic _)
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_componentLayerOf (X : Subgroup G) :
@@ -55,27 +55,12 @@ theorem normalizer_le_normalizer_componentLayerOf (X : Subgroup G) :
     (fun _ hK => CFSG.Walter.isComponentOf_map_conj hK (Subgroup.inv_mem _ hg))
 
 omit [Finite G] in
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
-
-omit [Finite G] in
 theorem isPerfect_componentLayerOf (X : Subgroup G) : Group.IsPerfect (componentLayerOf X) := by
   rw [Subgroup.isPerfect_iff]
-  refine le_antisymm (commutator_self_le _) (sSup_le fun K hK => ?_)
+  refine le_antisymm (sd_commutator_self_le _) (sSup_le fun K hK => ?_)
   have hK' : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hK.2.2.2.1)
   rw [← hK']
   exact Subgroup.commutator_mono (le_sSup hK) (le_sSup hK)
-
-theorem inf_eq_bot_of_odd_of_isPGroup {Y R : Subgroup G} (hY : Odd (Nat.card Y))
-    (hR : IsPGroup 2 R) : Y ⊓ R = ⊥ := by
-  obtain ⟨k, hk⟩ := hR.exists_card_eq
-  have hcop : Nat.Coprime (Nat.card Y) (Nat.card R) := by
-    rw [hk]
-    exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hY)
-  exact disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard hcop)
 
 variable {X : Subgroup G}
 
@@ -112,7 +97,7 @@ theorem le_centralizer_of_isPGroup_X
         exact Y.mul_mem hy this
       · have : y * r * y⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (hXR (hYX hy)) r).mp hr
         exact R.mul_mem this (R.inv_mem hr)
-    rw [inf_eq_bot_of_odd_of_isPGroup (odd_card_oddFit X) hR, le_bot_iff] at h1
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd (odd_card_oddFit X) hR, le_bot_iff] at h1
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
   have h2 := sup_le hE hY
   rwa [← hXE] at h2
@@ -184,7 +169,7 @@ theorem le_centralizer_fitting (hO : goldschmidtOddCore M = ⊥) {a : M}
           exact Y.mul_mem hy this
         · exact F.mul_mem (hFn.conj_mem q (Subgroup.mem_inf.mp hq).1 y)
             (F.inv_mem (Subgroup.mem_inf.mp hq).1)
-      rw [inf_eq_bot_of_odd_of_isPGroup (odd_card_oddFit X) hF2, le_bot_iff] at h1
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd (odd_card_oddFit X) hF2, le_bot_iff] at h1
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
     have h2 := sup_le hE hY
     rwa [← hXE] at h2
@@ -219,10 +204,10 @@ theorem le_centralizer_fitting (hO : goldschmidtOddCore M = ⊥) {a : M}
     rw [Subgroup.commutator_comm]
     apply Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
     intro x hx
-    rw [CFSG.Walter.centralizer_zpowers_eq', Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp (hXQ₀ hx) z hzQ₀).symm
   have hCBK : ⁅F ⊓ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup M) : Set M), X⁆ = ⊥ := by
-    rw [CFSG.Walter.centralizer_zpowers_eq']
+    rw [centralizer_zpowers_om]
     have hQ : F ⊓ Subgroup.centralizer ({z} : Set M) = Q₀ := by
       ext m
       constructor
@@ -242,22 +227,6 @@ section Normalizes
 
 variable {M : Type} [Group M] [Finite M]
 
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {L : Subgroup G} {g : G}
-    (h : L.map (MulAut.conj g).toMonoidHom = L) : g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-      exact mul_left_cancel (mul_right_cancel hyx)
-    rwa [← this]
-
 theorem centralizer_le_normalizer_component {A L : Subgroup M} (hL : IsComponentOf L ⊤)
     (hAL : ¬ A ⊓ L ≤ Subgroup.centralizer (L : Set M)) :
     Subgroup.centralizer (A : Set M) ≤ Subgroup.normalizer (L : Set M) := by
@@ -267,7 +236,7 @@ theorem centralizer_le_normalizer_component {A L : Subgroup M} (hL : IsComponent
   have hLg := CFSG.Walter.isComponentOf_map_conj hL (Subgroup.mem_top (G := M)
     (x := g) |> fun h => by rw [Subgroup.normalizer_eq_top_iff.mpr Subgroup.normal_top]; exact h)
   rcases CFSG.Walter.isComponentOf_eq_or_commutator_eq_bot hLg hL with h | h
-  · exact mem_normalizer_of_map_conj_eq h
+  · exact mem_normalizer_of_map_conj_eq' h
   · exfalso
     apply hbC
     have hbg : b ∈ L.map (MulAut.conj g).toMonoidHom := by

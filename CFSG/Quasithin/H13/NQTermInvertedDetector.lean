@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Quasithin.Background.A1bGL2
 public import CFSG.RankThree.CentralExtension.InvariantComplement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -121,11 +122,11 @@ theorem card_le_four_of_faithful_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       have := pow_gcd_eq_one.mpr ⟨h2, hk'⟩
       rwa [hcop, pow_one] at this
     exact hφ (h1.trans (map_one φ).symm)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := p)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := p)
     (fun a b => hVcomm.is_comm.comm a b) hVpow hVd
   set θ := (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp ψ
   have hθ : Function.Injective θ := (MulEquiv.injective _).comp hψ
-  have h2F : (2 : ZMod p) ≠ 0 := CFSG.Quasithin.A1b.GL2.two_ne_zero_zmod hp2
+  have h2F : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   rcases (show d = 0 ∨ d = 1 ∨ d = 2 by omega) with rfl | rfl | rfl
   · have : Subsingleton (GL (Fin 0) (ZMod p)) := by
       constructor

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622P65
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291P65SC
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291SCField
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem s622KFactP65Single_of_delta (hδ : S622DeltaNPC) : S622KFactP65Single :=
   have hzX : z ∈ X := hPX (hBP (Subgroup.mem_sup_right (mem_zpowers z)))
   have hpl63 := plane63_of_plane65 hpl hxX hzX
   obtain ⟨L, hL, hLu⟩ :=
-    unique_component_of_uniquePComponent (primeComplementCore_quotient_eq_bot p) hU
+    I291.unique_of_uniquePComponent (primeComplementCore_quotient_eq_bot p) hU
   by_cases hlu : IsLinearOrUnitaryAt p (↥L ⧸ center ↥L)
   · exact absurd (hδ A p P X x z hpl hN L hL hLu hlu) hnpc
   · have hW'cop : Nat.Coprime p (Nat.card (W.subgroupOf X)) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A771e
 public import CFSG.Quasithin.H13.L32A771a
 public import CFSG.Quasithin.H13.L32A773o
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,12 +23,6 @@ theorem relIndex_inf_centralizer_mul {x : G} {N P : Subgroup G} (hNP : N ≤ P)
     le_antisymm (le_inf hC inf_le_right) (inf_le_inf_right _ hNP)
   rw [e, ← Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left hNP, mul_comm]
 
-omit [Finite G] in
-theorem mem_normalizer_inf_of {g : G} {A B : Subgroup G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [← conjSub_eq_self_iff, conjSub_inf, conjSub_eq_self_iff.mpr hA, conjSub_eq_self_iff.mpr hB]
-
 namespace Ctx72
 
 variable {T L V : Subgroup G} {l₀ : G} (C : Ctx72 G T L V l₀)
@@ -44,8 +39,8 @@ theorem fsuU_le_QH : fsuU T V ≤ pCoreOf 2 (hz T V) := by
 theorem hz_le_normalizer_X : hz T V ≤ Subgroup.normalizer
     ((pCoreOf 2 (hz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G) : Subgroup G) : Set G) := by
   intro k hk
-  rw [← conjSub_eq_self_iff, conjSub_inf, conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hk),
-    ← conjSub_centralizer, conjSub_eq_self_iff.mpr (C.hz_le_normalizer_fsuU' hk)]
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_inf, ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hk),
+    ← conjSub_centralizer, ASVolI.burnsideF437_conjSub_eq_iff.mpr (C.hz_le_normalizer_fsuU' hk)]
 
 variable {x : G} (hxL1 : x ∈ L₁Of L (fsuV1 T V)) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
 include hxL1 hx3 hx1
@@ -57,7 +52,7 @@ theorem inf_centralizer_R1_le :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨φ, hs, hk⟩ := exists_phi C.hyp C.h63
   have hφ1 : ∀ y : ↥(hz T V), φ y = 1 ↔ (y : G) ∈ pCoreOf 2 (hz T V) := fun y => by
-    rw [← MonoidHom.mem_ker, hk, ← mem_pCoreOf_iff']
+    rw [← MonoidHom.mem_ker, hk, ← Stroth.mem_pCoreOf_iff_mem_pCore]
   have hTH : T ≤ hz T V := C.hF.T_le_H
   have hL1H : L₁Of L (fsuV1 T V) ≤ hz T V := le_sup_left.trans C.hF.L₁T_le_H
   have hxH : x ∈ hz T V := hL1H hxL1
@@ -79,13 +74,13 @@ theorem inf_centralizer_R1_le :
   have hxC : x ∈ Subgroup.normalizer
       ((pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ⊓ Subgroup.centralizer ({x} : Set G) :
         Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem (fun w hw => ?_) (fun w hw => ?_)
+    refine normalizer_of_both (fun w hw => ?_) (fun w hw => ?_)
     · have hc := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hw).2
       rwa [show x * w * x⁻¹ = w by rw [← hc]; group]
     · have hc := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hw).2
       rwa [show x⁻¹ * w * x = w by rw [show x⁻¹ * w * x = x⁻¹ * (w * x) by group, hc]; group]
   have hxD : x ∈ Subgroup.normalizer (D : Set G) :=
-    le_normalizer_sup_of (K := Subgroup.zpowers x) (Subgroup.zpowers_le.mpr hxC)
+    Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.zpowers x) (Subgroup.zpowers_le.mpr hxC)
       (Subgroup.zpowers_le.mpr (hQHn hxH)) (Subgroup.mem_zpowers x)
   have hφx3 : φ ⟨x, hxH⟩ ^ 3 = 1 := by
     rw [← map_pow]
@@ -129,7 +124,7 @@ theorem inf_centralizer_R1_le :
   rw [inf_eq_left.mpr (le_sup_right : pCoreOf 2 (hz T V) ≤ D)] at hc2
   rw [← hc1, ← hc2] at hmod
   have h3 : ¬ 3 ∣ Nat.card ↥(pCoreOf 2 (hz T V)) :=
-    not_dvd_card_of_isPGroup_two (pCoreOf_isPGroup 2 _) Nat.prime_three (by norm_num)
+    LocalAnalysis.UniquenessCase.UC22.P2251c.not_dvd_card_of_isPGroup_two (pCoreOf_isPGroup 2 _) Nat.prime_three (by norm_num)
   have hcop : Nat.Coprime 3 (Nat.card ↥(pCoreOf 2 (hz T V))) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3
   have hm := Nat.ModEq.cancel_right_of_coprime hcop hmod
@@ -181,12 +176,12 @@ theorem relIndex_centralizer_QH (hu0 : u0 T V = fsuV1 T V)
     rwa [hu0] at this
   have hUX : fsuU T V ≤ pCoreOf 2 (hz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G) :=
     le_inf C.fsuU_le_QH fun u hu => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      F7.isElemAbelian_comm hUe hw hu
+      StandardType.a8nr_comm_of_mem hUe hw hu
   have hXU : pCoreOf 2 (hz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G) ≤
       Subgroup.normalizer (fsuU T V : Set G) :=
     (inf_le_left.trans (pCoreOf_le 2 _)).trans C.hz_le_normalizer_fsuU'
   have hp3U : ¬ 3 ∣ Nat.card ↥(fsuU T V) :=
-    not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le C.fsuU_le_QH) Nat.prime_three
+    LocalAnalysis.UniquenessCase.UC22.P2251c.not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le C.fsuU_le_QH) Nat.prime_three
       (by norm_num)
   have hcX := relIndex_inf_centralizer_eq hx3 hUX hXU (C.hz_le_normalizer_fsuU' hxH) hp3U
     (fun g hg => by

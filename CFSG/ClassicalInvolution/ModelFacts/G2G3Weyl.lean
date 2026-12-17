@@ -18,11 +18,6 @@ section SL2
 
 variable {F : Type} [Field F]
 
-theorem WSL_eq_vSL_uSL_vSL : (WSL : SL2 F) = vSL (-1) * uSL 1 * vSL (-1) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, coe_vSL, coe_WSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
-      Fin.sum_univ_two]
-
 theorem glConjSL_antiGL_neg_one_WSL : glConjSL (antiGL (-1 : Fˣ)) (WSL : SL2 F) = WSL := by
   refine SL2_ext ?_ ?_ ?_ ?_ <;>
     simp [glConjSL_coe, antiGL, coe_WSL, Matrix.mul_apply, Fin.sum_univ_two]
@@ -63,7 +58,7 @@ theorem e0_sign (hK2 : ringChar F ≠ 2) :
     have e' : m * Φ (vSL (-1) * uSL 1 * vSL (-1)) * m⁻¹ =
         Φ (uSL (-η') * vSL η * uSL (-η')) := by
       rw [e, hu1', hv1', ← map_mul, ← map_mul]
-    rwa [← WSL_eq_vSL_uSL_vSL] at e'
+    rwa [← HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.WSL_eq_vuv] at e'
   have hmat : vSL η * uSL (-η') * vSL η = uSL (-η') * vSL η * uSL (-η') :=
     hinj (h1.symm.trans h2)
   have e01 := congrArg (fun A : SL2 F => (A : Matrix (Fin 2) (Fin 2) F) 0 1) hmat

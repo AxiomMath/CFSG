@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListE3
 public import CFSG.RankThree.PartTwo.Sec4.Census.TripleCoverResidual
 public import CFSG.RankThree.PartOne.S11d.OutPCyclicThetaClosed
 public import CFSG.RankThree.PartOne.S11c.Co1Cover
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -15,26 +17,6 @@ open CFSG.Blueprint.NativeSporadic (Carrier)
 open CFSG.RankThree.PartOne (ActualCoverETypeRankThreeOnlyE6FieldTwo)
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 open scoped commutatorElement
-
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
 
 section OffList
 
@@ -131,7 +113,7 @@ theorem kFactAlphaListM3_of_inputs (hGA : GriessMultipliersAllModels)
     (hE : ActualCoverETypeRankThreeOnlyE6FieldTwo) (hL : KFactAlphaLifts) :
     KFactAlphaListM3 := by
   intro K _ _ hq hK he hcat hZ hZ3 hcyc hrk
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open' hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.B1Red.isQuasisimple_of_open hq
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3dvd : 3 ∣ Nat.card (Subgroup.center K) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hZ3

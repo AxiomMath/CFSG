@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A11Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -112,7 +114,7 @@ theorem row427_a11
   have hcardL : Nat.card (↥L ⧸ Subgroup.center ↥L) = 19958400 :=
     (Nat.card_congr (e.trans eS).toEquiv).trans card_a11
   have hZ : Subgroup.center ↥L = ⊥ :=
-    center_eq_bot_of_card (sectionFourHyp_subgroup hG L) hL.1 hZ3 hcardL a11_orderChecks.1
+    center_eq_bot_of_card (Census.sectionFourHyp_subgroup hG L) hL.1 hZ3 hcardL a11_orderChecks.1
       a11_orderChecks.2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num)
   let eL : ↥L ≃* A11 := (quotCenterEquivOfEqBot hZ).trans (e.trans eS)
@@ -174,13 +176,13 @@ theorem row427_a11
     rw [← hmn]
     simpa using hm
   have hnG : ((eL.symm n : ↥L) : G) ∈ Subgroup.normalizer (A : Set G) :=
-    mem_normalizer_of_subgroupOf hAL hnL
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hAL hnL
   have hnd' := hN hnG
   apply hnd
   have h1 : eL.symm n ∈ Subgroup.normalizer
       (((Subgroup.zpowers d).subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-    mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hdL) hnd'
-  rw [zpowers_subgroupOf hdL] at h1
+    Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hdL) hnd'
+  rw [main_subgroupOf_zpowers hdL] at h1
   have h2 := Subgroup.map_equiv_normalizer_eq (Subgroup.zpowers (⟨d, hdL⟩ : ↥L)) eL
   rw [MonoidHom.map_zpowers] at h2
   have h3 : eL (eL.symm n) ∈ (Subgroup.normalizer

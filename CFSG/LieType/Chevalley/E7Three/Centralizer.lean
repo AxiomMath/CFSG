@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E7Three.CentralizerFrame
 public import CFSG.LieType.Chevalley.E7Three.CentralizerMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -525,20 +526,6 @@ theorem kronSL2_injective : Function.Injective (kronSL2 K) := by
 theorem cubeSL2_injective {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 3) : Function.Injective (cubeSL2 K) :=
   (a5Frame_injective hζ).comp kronSL2_injective
 
-theorem center_sl2_eq_bot : Subgroup.center SL(2, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨r, hr, hzr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hr1 : r = 1 := by
-    have h : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hzr, hr1, map_one]
-  rfl
-
 theorem range_cubeSL2_inf_cubeE {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 3) :
     (cubeSL2 K).range ⊓ cubeE ζ hζ.pow_eq_one = ⊥ := by
   rw [eq_bot_iff]
@@ -550,7 +537,7 @@ theorem range_cubeSL2_inf_cubeE {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 3) :
     rw [map_mul, map_mul]
     have := (range_cubeSL2_le_cubeCent ζ hζ.pow_eq_one ⟨M', rfl⟩).2
     exact (Subgroup.mem_centralizer_iff.1 this _ hM).symm
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at hc
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at hc
   rw [hc, map_one]
   exact Subgroup.one_mem _
 

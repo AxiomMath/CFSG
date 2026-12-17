@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.AmalgamInnerElem
+import CFSG.Init.Prelude
+import Certificates.Kernel.Co1B.C21159
 
 public section
 
@@ -14,9 +16,6 @@ open Subgroup CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1Schreier CFSG.LargeExtrasp
 open CFSG.Blueprint (NativeSporadic.Co1)
 
 local macro "CA" : term => `(centralizer ({aNC} : Set NativeSporadic.Co1))
-
-theorem imp_of_not_or {a b : Bool} (h : (!a || b) = true) (ha : a = true) : b = true := by
-  cases a <;> cases b <;> simp_all
 
 theorem of_bne_or {X Y : Native.Rows} {c : Bool} (h : (X != Y || c) = true) (e : X = Y) :
     c = true := by
@@ -38,10 +37,10 @@ theorem rep_of_mem_vRows : ∀ W ∈ vRows, ∃ v ∈ vSub, MRep W (centEmb v) :
   intro W hW
   simp only [vRows, List.mem_cons, List.not_mem_nil, or_false] at hW
   rcases hW with rfl | rfl | rfl | rfl
-  · exact ⟨1, one_mem _, rep_one'⟩
-  · exact ⟨_, mem_vSub.2 (Or.inr (Or.inl rfl)), rep_z'⟩
-  · exact ⟨_, mem_vSub.2 (Or.inr (Or.inr (Or.inl rfl))), rep_w'⟩
-  · exact ⟨_, mem_vSub.2 (Or.inr (Or.inr (Or.inr rfl))), rep_wz'⟩
+  · exact ⟨1, one_mem _, TwistNative.rep_one_row⟩
+  · exact ⟨_, mem_vSub.2 (Or.inr (Or.inl rfl)), TwistNative.rep_z_row⟩
+  · exact ⟨_, mem_vSub.2 (Or.inr (Or.inr (Or.inl rfl))), TwistNative.rep_w_row⟩
+  · exact ⟨_, mem_vSub.2 (Or.inr (Or.inr (Or.inr rfl))), TwistNative.rep_wz_row⟩
 
 theorem innerGenOK_parts :
     (∀ p ∈ aList, ∃ S < 64, ∃ W ∈ vRows, Native.mul (tSub 0 S) W = aRowOf p) ∧
@@ -50,7 +49,7 @@ theorem innerGenOK_parts :
     ∀ i < 12, ∀ j < 12,
       (vRows.any fun v => Native.mul (tRow i) (tRow j) ==
         Native.mul v (Native.mul (tRow j) (tRow i))) = true := by
-  have h := inner_gen_check
+  have h := CertificateChecks.KernelCo1B.inner_gen
   simp only [innerGenOK, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.mem_map,
     List.mem_range, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -96,7 +95,7 @@ theorem innerLoopOK_parts : ∀ c < 64, ∀ p ∈ aList,
     loopAt ((List.range 12).map tRow) (kWordR (stabWords.getD 0 []))
       (kWordR (stabWords.getD 1 [])) (kRow 1) c p (Native.mul (hprodRow c) (aRowOf p)) = true := by
   intro c hc p hp
-  have h := inner_loop_check
+  have h := CertificateChecks.KernelCo1B.inner_loop
   rw [innerLoopOK] at h
   have h1 := List.all_eq_true.1 h c (List.mem_range.2 hc)
   exact List.all_eq_true.1 h1 (p, aRowOf p) (List.mem_map.2 ⟨p, hp, rfl⟩)
@@ -132,7 +131,7 @@ theorem exists_rows {r : CA} (hr : r ∈ R₀) :
         (kWordR (stabWords.getD 1 [])) (kRow 1) c p
         (Native.mul (hprodRow c) (aRowOf p)) = true := by
   obtain ⟨c, hc, p, hp, rfl⟩ := mem_R₀_iff.1 hr
-  refine ⟨c, hc, p, hp, rfl, ?_, valid_mul (valid_hprodRow c) (valid_aRowOf (mem_aList.1 hp).1),
+  refine ⟨c, hc, p, hp, rfl, ?_, validRows_mul (valid_hprodRow c) (valid_aRowOf (mem_aList.1 hp).1),
     innerLoopOK_parts c hc p hp⟩
   rw [map_mul]
   exact (rep_hcH c).mul (rep_aElt p)
@@ -149,7 +148,7 @@ theorem mem_vSub_of_comm {r : CA} (hr : r ∈ R₀) (h : ∀ j < 12, r * tE j = 
     r ∈ vSub := by
   obtain ⟨c, -, p, hp, rfl, hR, vR, hL⟩ := exists_rows hr
   simp only [loopAt, Bool.and_eq_true] at hL
-  refine mem_vSub_of_isVPar hp (imp_of_not_or hL.1.1 ?_)
+  refine mem_vSub_of_isVPar hp (imp_of_or hL.1.1 ?_)
   rw [List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 ht
@@ -158,21 +157,21 @@ theorem mem_vSub_of_comm {r : CA} (hr : r ∈ R₀) (h : ∀ j < 12, r * tE j = 
       (centEmb (hcH c * aElt p * tE j)) := by rw [map_mul]; exact hR.mul (rep_tE j)
   have htr : MRep (Native.mul (tRow j) (Native.mul (hprodRow c) (aRowOf p)))
       (centEmb (tE j * (hcH c * aElt p))) := by rw [map_mul]; exact (rep_tE j).mul hR
-  exact (rows_beq_iff hrt htr (valid_mul vR (valid_tRow j)) (valid_mul (valid_tRow j) vR)).2
+  exact (rows_beq_iff hrt htr (validRows_mul vR (valid_tRow j)) (validRows_mul (valid_tRow j) vR)).2
     (congrArg centEmb (h j hj'))
 
 theorem mem_vSub_of_fix {r : CA} (hr : r ∈ R₀) (h : ∃ v ∈ vSub, r * kH 1 = v * (kH 1 * r)) :
     r ∈ vSub := by
   obtain ⟨c, -, p, hp, rfl, hR, vR, hL⟩ := exists_rows hr
   simp only [loopAt, Bool.and_eq_true] at hL
-  refine mem_vSub_of_isVPar hp (imp_of_not_or hL.1.2 ?_)
+  refine mem_vSub_of_isVPar hp (imp_of_or hL.1.2 ?_)
   have hk := rep_kH (j := 1) (by norm_num)
   have vk := (innerElemOK_parts.1 1 (by norm_num)).1
   have hrx : MRep (Native.mul (Native.mul (hprodRow c) (aRowOf p)) (kRow 1))
       (centEmb (hcH c * aElt p * kH 1)) := by rw [map_mul]; exact hR.mul hk
   have hxr : MRep (Native.mul (kRow 1) (Native.mul (hprodRow c) (aRowOf p)))
       (centEmb (kH 1 * (hcH c * aElt p))) := by rw [map_mul]; exact hk.mul hR
-  exact any_of_exists hrx hxr (valid_mul vR vk) (valid_mul vk vR) h
+  exact any_of_exists hrx hxr (validRows_mul vR vk) (validRows_mul vk vR) h
 
 theorem stab_uniq {r : CA} (hr : r ∈ R₀)
     (h₁ : ∃ v ∈ vSub, kW (stabWords.getD 0 []) * r = v * (r * kW (stabWords.getD 0 [])))
@@ -183,7 +182,7 @@ theorem stab_uniq {r : CA} (hr : r ∈ R₀)
   simp only [loopAt, Bool.and_eq_true] at hL
   have hw0 : ∀ j ∈ stabWords.getD 0 [], j < 2 := by decide
   have hw1 : ∀ j ∈ stabWords.getD 1 [], j < 2 := by decide
-  have hs := imp_of_not_or hL.2 (by
+  have hs := imp_of_or hL.2 (by
     rw [Bool.and_eq_true]
     exact ⟨stabR_of_stab (rep_kW hw0) hR (valid_kWordR hw0) vR h₁,
       stabR_of_stab (rep_kW hw1) hR (valid_kWordR hw1) vR h₂⟩)
@@ -191,11 +190,11 @@ theorem stab_uniq {r : CA} (hr : r ∈ R₀)
   have hrr : MRep (Native.mul (Native.mul (hprodRow c) (aRowOf p))
       (Native.mul (hprodRow c) (aRowOf p))) (centEmb ((hcH c * aElt p) * (hcH c * aElt p))) := by
     rw [map_mul]; exact hR.mul hR
-  have vrr := valid_mul vR vR
+  have vrr := validRows_mul vR vR
   refine ⟨fun e => ?_, fun e => ?_⟩
-  · have e' := (rows_eq_iff hrr rep_z' vrr dagOK_parts.2.1).2 (congrArg centEmb e)
+  · have e' := (rows_eq_iff hrr TwistNative.rep_z_row vrr dagOK_parts.2.1).2 (congrArg centEmb e)
     exact exists_of_any (Y := rxRow) hR rep_rx (of_bne_or hs.1 e')
-  · have e' := (rows_eq_iff hrr rep_w' vrr (dagOK_parts.2.2.1 0 (by norm_num))).2
+  · have e' := (rows_eq_iff hrr TwistNative.rep_w_row vrr (dagOK_parts.2.2.1 0 (by norm_num))).2
       (congrArg centEmb e)
     exact exists_of_any (Y := ryRow) hR rep_ry (of_bne_or hs.2 e')
 

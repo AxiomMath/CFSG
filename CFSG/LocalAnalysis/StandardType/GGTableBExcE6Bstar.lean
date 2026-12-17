@@ -23,7 +23,7 @@ theorem ggBstarBound_E6_of_input [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.c
   set N := (MulAut.conj : RecipeGroup .E6 K →* MulAut (RecipeGroup .E6 K)).range with hN
   have h1 := card_le_mul_card_inf_inn_recipe_E6 hf hK hp hp2 hp3 hEh
   obtain ⟨A', hA', hA'c⟩ := TableBSymp.exists_of_subset_inn hZ
-    (fun φ hφ => (inf_le_right : Eh ⊓ N ≤ N) hφ) (TableB.isElemAbelian_mono hEh inf_le_left)
+    (fun φ hφ => (inf_le_right : Eh ⊓ N ≤ N) hφ) (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left)
   have hV : Nat.card (torusPow .E6 K p) = p ^ Tag.E6.rank := card_torusPow_E6 hp hp3 hpq
   have h2 : Nat.card A' ≤ p ^ 6 := by
     have h3 := hT.card_le hV (E := A'.map (recipeEquiv .E6 K).toMonoidHom)

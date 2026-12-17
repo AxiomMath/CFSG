@@ -55,6 +55,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K332RowsRest
 import CFSG.LocalAnalysis.UniquenessCase.UC22R847E3NNTwo
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8100U2DProof
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34LFThree
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -113,7 +115,7 @@ theorem notTIStage1930_of_steps77Three
     have hSEZ := PartOne.Section7.stronglyEmbeddedFiveZ_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have hSg := UC6S846.sigmaStd_dataOfSetup hS S
     have hr66 := PartTwo.Three.r6_6_dataOfSetup hS hUC hC S
@@ -130,7 +132,7 @@ theorem notTIStage1930_of_steps77Three
     have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
       PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     have hSS := hSQ.toStronglyEmbeddedSolvable
     have h869N := PartTwo.Three.r869N_dataOfSetup_of_rest3 hSS hSE5 hSE3 hS hUC hC S hSt.r8_69NRest3
@@ -139,7 +141,7 @@ theorem notTIStage1930_of_steps77Three
     have h15T := s21_15Two_of_certificate113 _ _ h211 hSg (uc22r899e3_dataOfSetup hS hUC S)
     have h5 := s21_5_dataOfSetup hSQ hSE5 hSE3 KBridge.kThinSimple_holds hS S hSt.r8_2 h15T
     have h3NN4 : S21_3RestNN4 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) :=
-      s21_3RestNN4_of_tables CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      s21_3RestNN4_of_tables CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
         CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput
         CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
         (CFSG.RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M22) UCK.k32_holds
@@ -150,11 +152,11 @@ theorem notTIStage1930_of_steps77Three
     have h8107 := R8107Out.r8107_dataOfSetup hSE5 KBridge.kThinSimple_holds hS S hSg hSt.r8_2
       (R847O3.r847OrderThree_dataOfSetup hSE5 hSEZ KBridge.kThinSimple_holds hS S hSg) h76 h614
     have h920J1 := PartOne.Section9.r920J1_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds hS S hSt.r8_2 h614
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier hS S hSt.r8_2 h614
     have h920odd := PartOne.Section9.r920odd_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       UCK.Zass.zassenhausPerfect_holds hS S hSt.r8_2 h614
     have h7 : 7 ∉ (PartTwo.Three.dataOfSetup hS S).sig →
         CFSG.Open.pRank 7 (PartTwo.Three.dataOfSetup hS S).M ≤ 2 := fun h7σ =>
@@ -165,7 +167,7 @@ theorem notTIStage1930_of_steps77Three
       hGy.cyclicSylowThreeOutAbelian hG3 CFSG.AGLEmbedding.kFactReeInvolution hSE3 hS S
     have hKF7 := kf7Use_dataOfSetup hSQ hSE5 hSE3 hS S
     have hR34 := s21_12aFR34_dataOfSetup_of_l3P_q35_even hKF1 hKS hKC
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hS hUC S hKF7 hn3 h5
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hS hUC S hKF7 hn3 h5
       hSt.r8_2 h211 (fun _ _ _ => trivial) hSt.s21_12aR34L3P hSt.s21_12aR34F2Q35
       hSt.s21_12aR34F2Even
     have h12 : S21_12R3 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) :=
@@ -202,10 +204,10 @@ theorem notTIStage1930_of_steps77Three
       uc22p22p_s22_3_1_of _ _ (UC6.r6_40_2_holds hGy.u2 hGy.s25 _) fun _ c =>
         (uc22p22n_inCalV1_of_not_isTI _ hs.dataExt hs.r6_1 (uc22p22e_inCalV_U _) c.hU).2
     have h33 := uc22p22wj_s22_3_of_sp4 hGy.k148 _ _ hs.dataExt hs.r6_1 h31 h119 h16 h8
-    have h92D := F09.r92_of_inputs UCK.k32_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    have h92D := F09.r92_of_inputs UCK.k32_holds AGLEmbedding.kFactCatalogSchreier
       (PartTwo.Three.dataOfSetup hS S)
     have h923 : F09.R923 (PartTwo.Three.dataOfSetup hS S) :=
-      F09.r923_holds_of_r913A5S hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      F09.r923_holds_of_r913A5S hG3 AGLEmbedding.kFactCatalogSchreier
         F09.kFactShape92NoFaithfulA5_holds hK332
         (CFSG.CGT.PushingUpLit.CGT6.aschbacherSixThreeCore_of_embeddingK
           CFSG.HardMathSupport.Foote.Coordinator.aschbacherEmbeddingK_proved)
@@ -217,7 +219,7 @@ theorem notTIStage1930_of_steps77Three
       uc22sp207_strongParab207
     exact hSt.toSteps76Three hs.dataExt hs.r6_1 h119 h17 h211 h212 h31 h33.2 hn3 hSg h847L3 h920odd
       h923 h8107 h16 h2014 hKF1 hKS hKC
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hUC hKF7 h5
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hUC hKF7 h5
       (fun _ _ _ => trivial)
 
   have steps75 : ∀ S : RankThreeUC.Setup G, S.InMSigma →
@@ -261,7 +263,7 @@ theorem notTIStage1930_of_steps77Three
     have hSEZ := PartOne.Section7.stronglyEmbeddedFiveZ_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have hSg := UC6S846.sigmaStd_dataOfSetup hS S
     have hr66 := PartTwo.Three.r6_6_dataOfSetup hS hUC hC S
@@ -278,14 +280,14 @@ theorem notTIStage1930_of_steps77Three
     have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
       PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     have hSS := hSQ.toStronglyEmbeddedSolvable
     have h869N := PartTwo.Three.r869N_dataOfSetup_of_rest3 hSS hSE5 hSE3 hS hUC hC S hSt.r8_69NRest3
     have h15T := s21_15Two_of_certificate113 _ _ h211 hSg (uc22r899e3_dataOfSetup hS hUC S)
     have h5 := s21_5_dataOfSetup hSQ hSE5 hSE3 KBridge.kThinSimple_holds hS S hSt.r8_2 h15T
     have h3NN4 : S21_3RestNN4 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) :=
-      s21_3RestNN4_of_tables CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      s21_3RestNN4_of_tables CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
         CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput
         CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
         (CFSG.RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M22) UCK.k32_holds
@@ -296,11 +298,11 @@ theorem notTIStage1930_of_steps77Three
     have h8107 := R8107Out.r8107_dataOfSetup hSE5 KBridge.kThinSimple_holds hS S hSg hSt.r8_2
       (R847O3.r847OrderThree_dataOfSetup hSE5 hSEZ KBridge.kThinSimple_holds hS S hSg) h76 h614
     have h920J1 := PartOne.Section9.r920J1_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds hS S hSt.r8_2 h614
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier hS S hSt.r8_2 h614
     have h920odd := PartOne.Section9.r920odd_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       UCK.Zass.zassenhausPerfect_holds hS S hSt.r8_2 h614
     have h7 : 7 ∉ (PartTwo.Three.dataOfSetup hS S).sig →
         CFSG.Open.pRank 7 (PartTwo.Three.dataOfSetup hS S).M ≤ 2 := fun h7σ =>
@@ -316,7 +318,7 @@ theorem notTIStage1930_of_steps77Three
         (Choice214U (PartTwo.Three.dataOfSetup hS S)) :=
       s21_12aFR34L3_dataOfSetup_of_l3P hS S hSt.s21_12aR34L3P
     have hR34 := s21_12aFR34_of_rest
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hSt.r8_2 h211
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hSt.r8_2 h211
       (fun _ _ _ => trivial) hL3 hSt.s21_12aR34F2 hF3
     have h12 : S21_12R3 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) :=
       s21_12R3_dataOfSetup_of_s21_12aF hSQ hSE5 hSEZ hSE3 KBridge.kThinSimple_holds
@@ -347,7 +349,7 @@ theorem notTIStage1930_of_steps77Three
     have h78 := PartTwo.Three.r7_8R3p3_dataOfSetup hG3 CFSG.AGLEmbedding.kFactReeInvolution hSE3 hS
       hUC hC S
     have hs := Standing22.ofSetup hS hUC hC hGy.k36 S hMS
-    exact hSt.toSteps75Three CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement h211
+    exact hSt.toSteps75Three CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement h211
       (fun _ _ _ => trivial) hL3 hF3 h3NN4 hs (UCK.u3Center_of_griess hGy.griess) h846 h219 h17
       (s21_21U3_three_of_r847E3 hSE5 PartTwo.thinList13_holds hGy.cyclicSylowThreeOutAbelian hS hUC
         S h78 hSt.r8_2 h846 h847T h847S h211 h16 h18 h2119 h219)
@@ -394,7 +396,7 @@ theorem notTIStage1930_of_steps77Three
     have hSEZ := PartOne.Section7.stronglyEmbeddedFiveZ_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have hSg := UC6S846.sigmaStd_dataOfSetup hS S
     have hr66 := PartTwo.Three.r6_6_dataOfSetup hS hUC hC S
@@ -411,7 +413,7 @@ theorem notTIStage1930_of_steps77Three
     have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
       PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     have hSS := hSQ.toStronglyEmbeddedSolvable
     have h869N := PartTwo.Three.r869N_dataOfSetup_of_rest3 hSS hSE5 hSE3 hS hUC hC S h75.r8_69NRest3
@@ -425,11 +427,11 @@ theorem notTIStage1930_of_steps77Three
     have h8107 := R8107Out.r8107_dataOfSetup hSE5 KBridge.kThinSimple_holds hS S hSg h75.r8_2
       (R847O3.r847OrderThree_dataOfSetup hSE5 hSEZ KBridge.kThinSimple_holds hS S hSg) h76 h614
     have h920J1 := PartOne.Section9.r920J1_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds hS S h75.r8_2 h614
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier hS S h75.r8_2 h614
     have h920odd := PartOne.Section9.r920odd_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       UCK.Zass.zassenhausPerfect_holds hS S h75.r8_2 h614
     have h7 : 7 ∉ (PartTwo.Three.dataOfSetup hS S).sig →
         CFSG.Open.pRank 7 (PartTwo.Three.dataOfSetup hS S).M ≤ 2 := fun h7σ =>
@@ -473,10 +475,10 @@ theorem notTIStage1930_of_steps77Three
       uc22p22p_s22_3_1_of _ _ (UC6.r6_40_2_holds hGy.u2 hGy.s25 _) fun _ c =>
         (uc22p22n_inCalV1_of_not_isTI _ hs.dataExt hs.r6_1 (uc22p22e_inCalV_U _) c.hU).2
     have h33 := uc22p22wj_s22_3_of_sp4 hGy.k148 _ _ hs.dataExt hs.r6_1 h31 h119 h16 h8
-    have h92D := F09.r92_of_inputs UCK.k32_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    have h92D := F09.r92_of_inputs UCK.k32_holds AGLEmbedding.kFactCatalogSchreier
       (PartTwo.Three.dataOfSetup hS S)
     have h923 : F09.R923 (PartTwo.Three.dataOfSetup hS S) :=
-      F09.r923_holds_of_r913A5S hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      F09.r923_holds_of_r913A5S hG3 AGLEmbedding.kFactCatalogSchreier
         F09.kFactShape92NoFaithfulA5_holds hK332
         (CFSG.CGT.PushingUpLit.CGT6.aschbacherSixThreeCore_of_embeddingK
           CFSG.HardMathSupport.Foote.Coordinator.aschbacherEmbeddingK_proved)
@@ -529,7 +531,7 @@ theorem notTIStage1930_of_steps77Three
     have hSEZ := PartOne.Section7.stronglyEmbeddedFiveZ_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have hSg := UC6S846.sigmaStd_dataOfSetup hS S
     have hr66 := PartTwo.Three.r6_6_dataOfSetup hS hUC hC S
@@ -546,7 +548,7 @@ theorem notTIStage1930_of_steps77Three
     have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
       PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     have hSS := hSQ.toStronglyEmbeddedSolvable
     have h869N := PartTwo.Three.r869N_dataOfSetup_of_rest3 hSS hSE5 hSE3 hS hUC hC S h74.r8_69NRest3
@@ -559,11 +561,11 @@ theorem notTIStage1930_of_steps77Three
     have h8107 := R8107Out.r8107_dataOfSetup hSE5 KBridge.kThinSimple_holds hS S hSg h74.r8_2
       (R847O3.r847OrderThree_dataOfSetup hSE5 hSEZ KBridge.kThinSimple_holds hS S hSg) h76 h614
     have h920J1 := PartOne.Section9.r920J1_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds hS S h74.r8_2 h614
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier hS S h74.r8_2 h614
     have h920odd := PartOne.Section9.r920odd_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       UCK.Zass.zassenhausPerfect_holds hS S h74.r8_2 h614
     have h7 : 7 ∉ (PartTwo.Three.dataOfSetup hS S).sig →
         CFSG.Open.pRank 7 (PartTwo.Three.dataOfSetup hS S).M ≤ 2 := fun h7σ =>
@@ -608,10 +610,10 @@ theorem notTIStage1930_of_steps77Three
       uc22p22p_s22_3_1_of _ _ (UC6.r6_40_2_holds hGy.u2 hGy.s25 _) fun _ c =>
         (uc22p22n_inCalV1_of_not_isTI _ hs.dataExt hs.r6_1 (uc22p22e_inCalV_U _) c.hU).2
     have h33 := uc22p22wj_s22_3_of_sp4 hGy.k148 _ _ hs.dataExt hs.r6_1 h31 h119 h16 h8
-    have h92D := F09.r92_of_inputs UCK.k32_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    have h92D := F09.r92_of_inputs UCK.k32_holds AGLEmbedding.kFactCatalogSchreier
       (PartTwo.Three.dataOfSetup hS S)
     have h923 : F09.R923K1 (PartTwo.Three.dataOfSetup hS S) :=
-      F09.r923K1_holds_of_r913A5S hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      F09.r923K1_holds_of_r913A5S hG3 AGLEmbedding.kFactCatalogSchreier
         F09.kFactShape92NoFaithfulA5_holds
         (CFSG.CGT.PushingUpLit.CGT6.aschbacherSixThreeCore_of_embeddingK
           CFSG.HardMathSupport.Foote.Coordinator.aschbacherEmbeddingK_proved)
@@ -663,7 +665,7 @@ theorem notTIStage1930_of_steps77Three
     have hSEZ := PartOne.Section7.stronglyEmbeddedFiveZ_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have hSg := UC6S846.sigmaStd_dataOfSetup hS S
     have h614 := UC6G.uc_theorem_6_14_three hS hUC hC hGy.k36 S
@@ -707,7 +709,7 @@ theorem notTIStage1930_of_steps77Three
     have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have h614 := UC6G.uc_theorem_6_14_three hS hUC hC hGy.k36 S
     have h76 := PartTwo.Three.r76Sig_dataOfSetup hSE5 hSE3 hS S
@@ -743,7 +745,7 @@ theorem notTIStage1930_of_steps77Three
     have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have h71 := steps71 S hMS
     have hSg := UC6S846.sigmaStd_dataOfSetup hS S
@@ -801,7 +803,7 @@ theorem notTIStage1930_of_steps77Three
     have hSEZ := PartOne.Section7.stronglyEmbeddedFiveZ_holds
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
     have h70 := steps70 S hMS
     have hSg := UC6S846.sigmaStd_dataOfSetup hS S
@@ -818,7 +820,7 @@ theorem notTIStage1930_of_steps77Three
     have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
       PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     have h15T := s21_15Two_of_certificate113 _ _ h211 hSg (uc22r899e3_dataOfSetup hS hUC S)
     have h5 := s21_5_dataOfSetup hSQ hSE5 hSE3 KBridge.kThinSimple_holds hS S h70.r8_2 h15T
@@ -829,12 +831,12 @@ theorem notTIStage1930_of_steps77Three
       (R847O3.r847OrderThree_dataOfSetup hSE5 hSEZ KBridge.kThinSimple_holds hS S hSg) h76 h614
     have h920J1 := PartOne.Section9.r920J1_dataOfSetup hSQ hSE5 hSE3 (UCK.K332Route.k332Cyc_of_rows UCK.K332Route.k33_holds
         (UCK.K332Route.k332Rows_of_rest UCK.K332Route.k332RowsRest_holds)) UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds hS S h70.r8_2 h614
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier hS S h70.r8_2 h614
     have h920odd := PartOne.Section9.r920odd_dataOfSetup hSQ hSE5 hSE3 (UCK.K332Route.k332Cyc_of_rows UCK.K332Route.k33_holds
         (UCK.K332Route.k332Rows_of_rest UCK.K332Route.k332RowsRest_holds)) UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       UCK.Zass.zassenhausPerfect_holds hS S h70.r8_2 h614
     have h7 : 7 ∉ (PartTwo.Three.dataOfSetup hS S).sig →
         CFSG.Open.pRank 7 (PartTwo.Three.dataOfSetup hS S).M ≤ 2 := fun h7σ =>
@@ -905,7 +907,7 @@ theorem notTIStage1930_of_steps77Three
     have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
         RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
         PartOne.Section7.KIB3Small_holds)
@@ -924,7 +926,7 @@ theorem notTIStage1930_of_steps77Three
     have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
       PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     exact h61.toSteps66Three
       (s21_5_dataOfSetup hSQ hSE5 hSE3 KBridge.kThinSimple_holds hS S h61.r8_2
@@ -954,7 +956,7 @@ theorem notTIStage1930_of_steps77Three
     have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
     have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
         RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
         PartOne.Section7.KIB3Small_holds)
@@ -973,7 +975,7 @@ theorem notTIStage1930_of_steps77Three
     have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
       PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     exact h61.toSteps65Three
       (s21_5_dataOfSetup hSQ hSE5 hSE3 KBridge.kThinSimple_holds hS S h61.r8_2

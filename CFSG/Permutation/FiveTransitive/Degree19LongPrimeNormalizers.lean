@@ -34,11 +34,11 @@ theorem sylow_long_prime_card_eq_prime
         Nat.mul_assoc,
         Nat.factorization_mul (by norm_num)
           (Nat.mul_ne_zero (by norm_num) hh),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 17 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) hh,
-        Finsupp.add_apply,
+        add_apply,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num),
         Nat.factorization_eq_zero_of_not_dvd hnot]
       norm_num
@@ -60,11 +60,11 @@ theorem sylow_long_prime_card_eq_prime
         Nat.mul_assoc,
         Nat.factorization_mul (by norm_num)
           (Nat.mul_ne_zero (by norm_num) hh),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 19 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) hh,
-        Finsupp.add_apply,
+        add_apply,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num),
         Nat.factorization_eq_zero_of_not_dvd hnot]
       norm_num

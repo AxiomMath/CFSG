@@ -9,42 +9,6 @@ public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Liebeck1515
 
-private theorem exists_hom_ker_eq {Γ : Type*} [Group Γ] [Finite Γ] {U V : Subgroup Γ}
-    (hP : Sec14.Res9Pair.IsPair U V) : ∃ π : Γ →* alternatingGroup (Fin 6), π.ker = V := by
-  have := hP.normal_left
-  have := hP.normal_right
-  obtain ⟨-, ⟨e⟩⟩ := hP.cover_left
-  let φ : ↥U →* Γ ⧸ V := (QuotientGroup.mk' V).comp U.subtype
-  have hker : φ.ker = Subgroup.center ↥U := by
-    ext u
-    rw [MonoidHom.mem_ker]
-    change QuotientGroup.mk' V (u : Γ) = 1 ↔ u ∈ Subgroup.center ↥U
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    have h1 : (u : Γ) ∈ V ↔ (u : Γ) ∈ U ⊓ V := ⟨fun h => ⟨u.2, h⟩, fun h => h.2⟩
-    rw [h1, hP.inf_eq]
-    constructor
-    · intro h
-      obtain ⟨_, h'⟩ := Sec14.Item148PtRes.mem_centerIn_iff.mp h
-      exact h'
-    · intro h
-      exact Sec14.Item148PtRes.mem_centerIn_iff.mpr ⟨u.2, h⟩
-  have hsurj : Function.Surjective φ := by
-    intro x
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective V x
-    obtain ⟨y, hy, v, hv, rfl⟩ := Sec14.Item148PtRes.exists_mul_eq hP.sup_eq g
-    refine ⟨⟨y, hy⟩, ?_⟩
-    change QuotientGroup.mk' V y = QuotientGroup.mk' V (y * v)
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    simpa using hv
-  let χ : Γ ⧸ V ≃* alternatingGroup (Fin 6) :=
-    ((QuotientGroup.quotientKerEquivOfSurjective φ hsurj).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq hker)).trans e
-  refine ⟨χ.toMonoidHom.comp (QuotientGroup.mk' V), ?_⟩
-  ext x
-  rw [MonoidHom.mem_ker]
-  change χ (QuotientGroup.mk' V x) = 1 ↔ x ∈ V
-  rw [χ.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 private theorem le_of_isPerfect_le_normalizer_of_not_le {Γ : Type*} [Group Γ] [Finite Γ]
     {U V F W : Subgroup Γ} (hP : Sec14.Res9Pair.IsPair U V) (hF : Group.IsPerfect ↥F)
     (hW : IsPGroup 2 W) (hWV : ¬ W ≤ V) (hFW : F ≤ Subgroup.normalizer (W : Set Γ)) :
@@ -71,7 +35,7 @@ theorem card_le_of_isPerfect_le_normalizer {Q : Type*} [Group Q] [Finite Q]
   · have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
       rw [nat_card_alternatingGroup]
       simp [Nat.factorial]
-    have hQc := KFacts.card_of_isTripleCover hT
+    have hQc := card_of_isTripleCover hT
     exact (Subgroup.card_le_card_group F).trans (by omega)
   · obtain ⟨U, C, hP⟩ := Sec14.Res9Pair.exists_isPair hC
     have hnot : ¬ (V ≤ U ∧ V ≤ C) := by

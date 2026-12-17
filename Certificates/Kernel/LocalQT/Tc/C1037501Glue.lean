@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.LocalQTTcKSound
 import Certificates.Kernel.T46K.Letters
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIICoverU62Cert
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Defs
+import Certificates.Kernel.U62Pair.Glue
 
 public section
 
@@ -25,10 +26,6 @@ theorem u62L_mem (z : ℤ) :
   split_ifs
   · exact T46.one_mem
   · exact t46G_mem z
-
-theorem rp_unique {n w P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : RP n w P g) (hh : RP n w P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
 
 theorem rp_idn : RP 693 12 (pidn 693 12) 1 :=
   CFSG.KS.Raw.Orb.prep_pidn (by norm_num) (by norm_num)
@@ -107,7 +104,7 @@ theorem wordU_rp (hG : G.length = 46 ∧ ∀ j < 46, G.getD j 0 = tT (2 * j)) :
   | z :: w => by
     change RP 693 12 (strictN (wordU G w)
       (fun q => pcomp 693 12 (mask 12) (letG (pidn 693 12) G G z) q)) _
-    rw [sN]
+    rw [CFSG.KS.PF.strictN_eqP]
     have e : wordG u62L (z :: w) = u62L z * wordG u62L w := by
       simp [wordG]
     rw [e]
@@ -121,7 +118,7 @@ theorem phi_rp {Phi : ℕ} (h : phiU Phi = true) :
   obtain ⟨-, h⟩ := bAnd_true h
   intro x
   have hx := CFSG.KS.Raw.Orb.allN_iff.1 h x x.isLt
-  rw [sB] at hx
+  rw [CFSG.KS.PF.strictB_eqP] at hx
   obtain ⟨h1, h2⟩ := bAnd_true hx
   have hy : pg 12 (mask 12) Phi x < 693 := by
     rw [Nat.blt_eq] at h1
@@ -217,7 +214,7 @@ theorem class_facts {G : List ℕ}
   have hT' := tcK_sound hT
   obtain ⟨hg, hp⟩ := tcK_parts hT
   obtain ⟨τ, hτP, hτR, -⟩ := of_permOK hp
-  have hτ : τ = wordG u62L tw * u62Phi := rp_unique hτR hRr
+  have hτ : τ = wordG u62L tw * u62Phi := CFSG.KC.LQT.TCP.rp_unique hτR hRr
   have hτi : τ = τ⁻¹ := CFSG.Monster.B.Co2.Rep.unique hτP.1 hτP.2
   obtain ⟨hl, hz⟩ := gensTc_sound G G hg
   have hK : CFSG.QuasithinUnique.Setup.X1.RegIn 693 T46
@@ -229,7 +226,7 @@ theorem class_facts {G : List ℕ}
     obtain ⟨j, hj, hgj⟩ := List.getElem_of_mem (List.of_mem_zip hp).1
     have hj' := getD_rp hGs j
     rw [List.getD_eq_getElem _ _ hj, hgj] at hj'
-    rw [rp_unique h2 hj']
+    rw [CFSG.KC.LQT.TCP.rp_unique h2 hj']
     exact t46G_mem _
   obtain ⟨gs, hlen, hgs, htarg⟩ :=
     CFSG.QuasithinUnique.Setup.X1.threeConj_sound hK hτP hT'
@@ -268,7 +265,7 @@ theorem gs03AlphaU6_of_facts
   obtain ⟨rfl, rfl, rfl⟩ := hR
   have : S.Normal := hS
   obtain ⟨e⟩ := CFSG.LieType.Multipliers.U62.nonempty_mulEquiv_T46 hlie
-  have hF : U62Facts := u62_facts
+  have hF : U62Facts := KernelU62P.facts
   obtain ⟨T, hTcard, hTconj, hTgen⟩ := gs03_of_autGenBound
     (gs03_u62_autGenBound hF (gs03_u62_hgen hF hf)) S hC e hx
     (fun _ => gs03_action_not_inner S hC e hxS)

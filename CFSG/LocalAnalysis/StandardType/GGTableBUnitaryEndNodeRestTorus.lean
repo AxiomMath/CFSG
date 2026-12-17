@@ -3,6 +3,9 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
+import CFSG.Init.Core
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -147,33 +150,22 @@ theorem card_torusThree_le [Finite K] (hK : 3 ∣ Nat.card K - 1) (m : ℕ) :
     | last => exact hl
     | cast i => exact hc i
   have hle := Nat.card_le_card_of_injective f hf
-  rwa [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd Nat.prime_three hK,
+  rwa [Nat.card_fun, card_rootsOfUnity_prime Nat.prime_three hK,
     Nat.card_eq_fintype_card (α := Fin m), Fintype.card_fin] at hle
 
 section Four
 
 variable [Finite K]
 
-omit [Finite K] in
-theorem card_units_of_four (hK : Nat.card K = 4) : Nat.card Kˣ = 3 := by
-  rw [Nat.card_units, hK]
-
-theorem exists_omega (hK : Nat.card K = 4) : ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' 3 (by rw [card_units_of_four hK])
-  refine ⟨ω, by rw [← hω, pow_orderOf_eq_one], fun h => ?_⟩
-  rw [h, orderOf_one] at hω
-  exact absurd hω (by norm_num)
-
 theorem mem_powers_omega (hK : Nat.card K = 4) {ω : Kˣ} (hω1 : ω ≠ 1) (c : Kˣ) :
     ∃ k : ℕ, ω ^ k = c := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hω3 : ω ^ 3 = 1 := by
     have := pow_card_eq_one' (x := ω)
-    rwa [card_units_of_four hK] at this
+    rwa [card_units_four hK] at this
   have hord : orderOf ω = 3 := orderOf_eq_prime hω3 hω1
   have htop : Subgroup.zpowers ω = ⊤ :=
-    Subgroup.eq_top_of_card_eq _ (by rw [Nat.card_zpowers, hord, card_units_of_four hK])
+    Subgroup.eq_top_of_card_eq _ (by rw [Nat.card_zpowers, hord, card_units_four hK])
   have hc : c ∈ Subgroup.zpowers ω := htop ▸ Subgroup.mem_top c
   rw [← mem_powers_iff_mem_zpowers] at hc
   exact hc
@@ -260,8 +252,6 @@ variable {K : Type} [Field K]
 
 theorem smv_apply_ne (ω : Kˣ) {d : ℕ} {m k : Fin d} (h : k ≠ m) : smv ω m k = ω := by
   simp [smv, h]
-
-theorem exists_ne_ne_five : ∀ i j : Fin 5, ∃ m : Fin 5, m ≠ i ∧ m ≠ j := by decide
 
 theorem omega_facts {ω : Kˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
     ω * ω ≠ 1 ∧ ω ≠ ω⁻¹ ∧ ω⁻¹ ^ 2 = ω ∧ ω⁻¹ * ω⁻¹ = ω ∧ ω⁻¹ * (ω * ω) = ω := by

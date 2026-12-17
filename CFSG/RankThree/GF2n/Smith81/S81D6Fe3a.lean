@@ -56,22 +56,13 @@ theorem exists_word_perp_to_theta4 {β : Fin (Tag.rank .E7) → ℤ} (hβ : β �
   exact ⟨wordTable4.getD k [], (wordTable4_correct ⟨k, hk126⟩ h0).1,
     (wordTable4_correct ⟨k, hk126⟩ h0).2⟩
 
-private theorem reflect_neg_E7 (j : Fin (Tag.rank .E7)) (v : Fin (Tag.rank .E7) → ℤ) :
-    reflect .E7 j (-v) = -reflect .E7 j v := by
-  have hs : ∑ l, Tag.cartan .E7 j l * (-v) l = -∑ l, Tag.cartan .E7 j l * v l := by
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun l _ => mul_neg _ _
-  unfold reflect
-  rw [hs, neg_smul]
-  abel
-
 theorem applyWord_neg (ω : List ℕ) (v : Fin (Tag.rank .E7) → ℤ) :
     applyWord ω (-v) = -applyWord ω v := by
   induction ω generalizing v with
   | nil => rfl
   | cons i ω ih =>
     show applyWord ω (reflect .E7 (letter i) (-v)) = -applyWord ω (reflect .E7 (letter i) v)
-    rw [reflect_neg_E7, ih]
+    rw [E7X.mon_reflect_neg, ih]
 
 @[expose] def nWord (K : Type) [Field K] : List ℕ → ↥(e7Data_valid.minGroup K)
   | [] => 1
@@ -150,7 +141,7 @@ theorem exists_conj_to_theta4_Lam [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} 
   · have h := nWord_conj_xm ω β hR c
     rw [hωβ] at h
     exact h
-  · have h := nWord_conj_xm ω (-β) (isRoot_neg hR) c
+  · have h := nWord_conj_xm ω (-β) (GF2Type.SmithTypeE.E8.F.isRoot_neg hR) c
     rw [applyWord_neg, hωβ] at h
     exact h
 

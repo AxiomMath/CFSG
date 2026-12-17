@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S14SMEDefs
 public import CFSG.LargeExtraspecial.S14C12SmQ
 public import CFSG.LargeExtraspecial.S14C12SmDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,24 +18,8 @@ open Subgroup CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem mem_Qa_iff (S : Setting G) (h x : G) : x ∈ S.Qa h ↔ h⁻¹ * x * h ∈ S.QG := by
-  rw [Setting.Qa_eq_map, mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    convert hy using 1
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  · intro hx
-    refine ⟨h⁻¹ * x * h, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem inv_eq_of_isConj (S : Setting G) {x : G} (hx : IsConj S.z x) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (SmithQ.mul_self_eq_one_of_isConj S hx)
-
-theorem ne_one_of_isConj (S : Setting G) {x : G} (hx : IsConj S.z x) : x ≠ 1 := by
-  rintro rfl
-  exact S.z_ne_one (isConj_one_left.mp hx)
+  inv_eq_of_mul_eq_one_right (Setting.mul_self_of_isConj S hx)
 
 theorem exists_conj_eq_mul_z [Finite G] (S : Setting G) {c : G} (hc : c ∈ S.QG) (h1 : c ≠ 1)
     (hz : c ≠ S.z) : ∃ q ∈ S.QG, q * c * q⁻¹ = c * S.z := by
@@ -76,7 +61,7 @@ theorem sq_eq_one_of_mem_commutator (h34a : SmithE34a) [Finite G] [IsSimpleGroup
     (hg : g ∈ (⁅zpowers x, S.QG⁆ : Subgroup G)) : g ^ 2 = 1 := by
   have hx2 : x ^ 2 = 1 := by
     rw [_root_.sq]
-    exact SmithQ.mul_self_eq_one_of_isConj S hx
+    exact Setting.mul_self_of_isConj S hx
   have hfix : S.fixQt x = S.clSub (S.QG ⊓ centralizer ({x} : Set G)) := by
     by_contra hne
     obtain ⟨y, -, hy⟩ := S.lemma_3_2_1 hxM hne
@@ -128,12 +113,6 @@ theorem orderOf_mem_of_pow_three {g : G} (h : g ^ 3 = 1) :
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
   omega
 
-theorem sq_ne_one_of_orderOf_eq_four {g : G} (h : orderOf g = 4) : g ^ 2 ≠ 1 := by
-  intro h2
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [h] at this
-  norm_num at this
-
 theorem local_of_mem_QG (h34a : SmithE34a) (h24 : SmithE24) [Finite G] [IsSimpleGroup G]
     (S : Setting G) (hw : S.width = 10) (hU : Nonempty (Mbar0 S ≃* timmesfeldPSU 6)) {x y : G}
     (hx : IsConj S.z x) (hy : IsConj S.z y) (hxM : x ∈ S.M) (hxQ : x ∉ S.QG) (hyQ : y ∈ S.QG) :
@@ -150,7 +129,7 @@ theorem local_of_mem_QG (h34a : SmithE34a) (h24 : SmithE24) [Finite G] [IsSimple
   refine ⟨orderOf_mem_of_sq_sq hsq, fun h4 => ?_⟩
   have hne := sq_ne_one_of_orderOf_eq_four h4
   obtain ⟨h, rfl⟩ := isConj_iff.mp hy
-  have hy' := (mem_Qa_iff S h _).mp (h24 G S hw hU x h hx hxM hxQ hyQ)
+  have hy' := (Quasithin.H13.AS91.mem_Qa_iff_conj S h _).mp (h24 G S hw hU x h hx hxM hxQ hyQ)
   obtain ⟨y', hy'd⟩ : ∃ y', y' = x * (h * S.z * h⁻¹) * x⁻¹ := ⟨_, rfl⟩
   rw [← hy'd] at hy'
   have hy'c : IsConj S.z y' := hy.trans (isConj_iff.mpr ⟨x, hy'd.symm⟩)
@@ -160,7 +139,7 @@ theorem local_of_mem_QG (h34a : SmithE34a) (h24 : SmithE24) [Finite G] [IsSimple
     intro heq
     apply hne
     rw [he', heq]
-    exact SmithQ.mul_self_eq_one_of_isConj S hy
+    exact Setting.mul_self_of_isConj S hy
   have hback : y' = h * (h⁻¹ * y' * h) * h⁻¹ := by group
   have hy''1 : h⁻¹ * y' * h ≠ 1 := by
     intro h1
@@ -224,7 +203,7 @@ theorem local_of_not_mem_QG (h34a : SmithE34a) (h34b : SmithE34b) (h23 : SmithE2
     refine ⟨orderOf_mem_of_sq_sq hsq, fun h4 => ?_⟩
     obtain ⟨c, hc, hcQ, hcl'⟩ := (h25 G S hw hU x y hx hy hxM hyM hxQ hyQ h1).1 h2 _ hcl
     exact isConj_of_cl_eq S hc hcQ h2 (sq_ne_one_of_orderOf_eq_four h4) hcl'
-  · have hxx := SmithQ.mul_self_eq_one_of_isConj S hx
+  · have hxx := Setting.mul_self_of_isConj S hx
     have hc1 : IsConj S.z (x * (x * y) ^ 3) := by
       have h : (y * x) * y * (y * x)⁻¹ = x * (x * y) ^ 3 := by
         rw [mul_inv_rev, hxi, hyi, pow_succ, pow_succ, pow_one]

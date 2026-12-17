@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtTDE68Wrap
 public import CFSG.Quasithin.Background.GoldschmidtTDE68A7Model
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,7 +13,7 @@ open Subgroup CFSG.Quasithin.E6.Bar CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch
 variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y}
 
 theorem card_G7 : Nat.card A7.G7 = 8 * 315 := by
-  rw [A7.card_alt7]
+  rw [card_alt7]
 
 theorem altRank_caseD {A R : Subgroup Y} {z : Y} (hD : Lemma115CaseD L z)
     (h : E68BaseHyp L A R) :

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Timmesfeld.ARS.BasicTwoGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,27 +58,6 @@ theorem exists_mem_iSup_conjSub_eq_of_opposite_opposite (hR : IsRootClass R) {A 
       le_rfl hb
   · exact le_iSup₂_of_le (f := fun (E : Subgroup G) (_ : E ∈ {E | E ∈ R ∧ E ≤ A ⊔ B ⊔ C ∧
       Commuting B E}) => E) E ⟨hE, hEle, hBE⟩ le_rfl he
-
-theorem card_mul_card_le_card_sup [Finite G] {H K : Subgroup G} (h : H ⊓ K = ⊥) :
-    Nat.card H * Nat.card K ≤ Nat.card ↥(H ⊔ K) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective (fun p : H × K => (⟨p.1 * p.2, Subgroup.mul_mem _
-    (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ : ↥(H ⊔ K))) ?_
-  rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ heq
-  have heq' : (h₁ : G) * k₁ = h₂ * k₂ := congrArg Subtype.val heq
-  have hmem : (h₂ : G)⁻¹ * h₁ ∈ H ⊓ K := by
-    refine ⟨H.mul_mem (H.inv_mem h₂.2) h₁.2, ?_⟩
-    have e : (h₂ : G)⁻¹ * h₁ = k₂ * (k₁ : G)⁻¹ := by
-      calc (h₂ : G)⁻¹ * h₁ = (h₂ : G)⁻¹ * (h₁ * k₁) * (k₁ : G)⁻¹ := by group
-        _ = (h₂ : G)⁻¹ * (h₂ * k₂) * (k₁ : G)⁻¹ := by rw [heq']
-        _ = k₂ * (k₁ : G)⁻¹ := by group
-    rw [e]
-    exact K.mul_mem k₂.2 (K.inv_mem k₁.2)
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-  have hk : (k₁ : G) = k₂ := by
-    rw [← hmem] at heq'
-    exact mul_left_cancel heq'
-  exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hk)
 
 theorem card_sup_le_of_commuting [Finite G] {H K : Subgroup G} (h : Commuting H K) :
     Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
@@ -192,7 +175,7 @@ theorem existsUnique_mem_psiSet_of_le [Finite G] (hR : IsRootClass R) (hiso : No
         D₁ ⊔ D₂ ≤ D₁ ⊔ B ⊔ D₂) this
     have hmem : a * b ∈ D₁ ⊔ B ⊔ D₂ :=
       Subgroup.mul_mem _ haP (Subgroup.mem_sup_left (Subgroup.mem_sup_right hb))
-    have h1 := eq_one_of_odd_orderOf_of_isPGroup hP hmem hodd
+    have h1 := eq_one_of_odd_of_mem hP hmem hodd
     have : a ∈ A ⊓ B := ⟨ha, by rw [eq_inv_of_mul_eq_one_left h1]; exact B.inv_mem hb⟩
     rw [hAB.inf_eq_bot, Subgroup.mem_bot] at this
     exact ha1 this

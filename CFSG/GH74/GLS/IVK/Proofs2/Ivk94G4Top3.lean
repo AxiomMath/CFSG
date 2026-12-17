@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abOPrime
+import CFSG.Shared.GH74.GLS.IVK.Proofs2.Ivk47abShape
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_2
 
 public section
 
@@ -10,12 +12,6 @@ open CFSG.GH74.GLS Subgroup
 open scoped MatrixGroups
 
 section SL2Three
-
-theorem zmod3_eq_neg_one_of_not_isSquare : ∀ x : ZMod 3, ¬IsSquare x → x = -1 := by decide
-
-theorem zmod3_mul_adj : ∀ p q r s : ZMod 3, p * s - q * r = -1 →
-    (!![p, q; r, s] : Matrix (Fin 2) (Fin 2) (ZMod 3)) * !![-s, q; r, -p] = 1 := by
-  decide
 
 theorem zmod3_twisted_pow_four :
     ∀ u : SL(2, ZMod 3), ∀ p q r s : ZMod 3, p * s - q * r = -1 →
@@ -27,7 +23,7 @@ theorem conjSLAut_zmod3_twisted_pow_four {g : GL (Fin 2) (ZMod 3)}
     (hg : ¬IsSquare ((Matrix.GeneralLinearGroup.det g : (ZMod 3)ˣ) : ZMod 3)) (u : SL(2, ZMod 3)) :
     (conjSLAut g u * u) ^ 4 = 1 := by
   have hdet : ((Matrix.GeneralLinearGroup.det g : (ZMod 3)ˣ) : ZMod 3) = -1 :=
-    zmod3_eq_neg_one_of_not_isSquare _ hg
+    kl_eq_neg_one_of_not_isSquare _ hg
   rw [Matrix.GeneralLinearGroup.val_det_apply] at hdet
   obtain ⟨p, q, r, s, hM⟩ : ∃ p q r s : ZMod 3,
       (g : Matrix (Fin 2) (Fin 2) (ZMod 3)) = !![p, q; r, s] :=
@@ -35,7 +31,7 @@ theorem conjSLAut_zmod3_twisted_pow_four {g : GL (Fin 2) (ZMod 3)}
   rw [hM, Matrix.det_fin_two_of] at hdet
   have hN : ((g⁻¹ : GL (Fin 2) (ZMod 3)) : Matrix (Fin 2) (Fin 2) (ZMod 3)) = !![-s, q; r, -p] := by
     rw [Matrix.coe_units_inv, hM]
-    exact Matrix.inv_eq_right_inv (zmod3_mul_adj p q r s hdet)
+    exact Matrix.inv_eq_right_inv (kl_mul_adj p q r s hdet)
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul, conjSLAut_coe, hN, hM,
     Matrix.SpecialLinearGroup.coe_one]

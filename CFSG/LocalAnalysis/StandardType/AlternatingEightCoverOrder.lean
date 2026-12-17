@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.AlternatingEightCoverElements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -8,16 +9,12 @@ namespace CFSG.StandardType
 
 variable {J : Type*} [Group J] [Finite J]
 
-theorem card_alternatingGroup_fin_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num [Nat.factorial]
-
 omit [Finite J] in
 theorem IsAlternatingEightCover.card_eq (hJ : IsAlternatingEightCover J) :
     Nat.card J = 20160 * Nat.card (Subgroup.center J) := by
   obtain ⟨-, ⟨e⟩, -⟩ := hJ
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center J)
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_eight] at h
+  rw [Nat.card_congr e.toEquiv, card_alt8] at h
   rw [h, mul_comm]
 
 theorem IsAlternatingEightCover.nontrivial (hJ : IsAlternatingEightCover J) : Nontrivial J := by

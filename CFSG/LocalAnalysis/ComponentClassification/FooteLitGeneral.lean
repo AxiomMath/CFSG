@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankSmallSources
 public import CFSG.LieType.CurtisTits.Conclusion
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,36 +58,19 @@ variable {G : Type} [Group G]
     ∀ (t : G) (L : Subgroup G), IsTwoComponentAt t L → FootePointedMaximal t L →
       FooteFamilyType L → 2 ≤ CFSG.pRank 2 ↥L → FooteConclusion t L (conjClosure L (pLayer G 2))
 
-theorem statedClassicalModel_of_lieModel_psl_two {X : Type} [Group X] {p f : ℕ}
-    (h : Blueprint.LieModel X .PSL 2 p f) :
-    Assembly.LowTwoRank.StatedClassicalModel X .PSL 2 p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem isSimpleGroup_of_lieModel_psl_two {X : Type} [Group X] {p f : ℕ}
-    (hL : Blueprint.LieModel X .PSL 2 p f) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL
-
 theorem isSimpleGroup_of_footeType {X : Type} [Group X] {L : Subgroup X} (h : FooteType L) :
     IsSimpleGroup (L ⧸ pPrimeCore 2 L) := by
   rcases h with ⟨⟨e⟩⟩ | ⟨p, f, -, -, -, -, hL⟩
   · have : IsSimpleGroup (alternatingGroup (Fin 7)) :=
       alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 7))
     exact e.isSimpleGroup
-  · exact isSimpleGroup_of_lieModel_psl_two hL
-
-theorem center_eq_bot_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
-    (hS : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases (center S).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hS
-    exact hab (mem_center_iff.mp (h ▸ mem_top b) a)
+  · exact Blueprint.LieModel.isSimpleGroup_psl_two hL
 
 theorem fusionZStar_eq_pPrimeCore {X : Type*} [Group X] (L : Subgroup X)
     [IsSimpleGroup (L ⧸ pPrimeCore 2 L)] (hna : ∃ a b : L ⧸ pPrimeCore 2 L, a * b ≠ b * a) :
     Open.fusionZStar L = pPrimeCore 2 L := by
-  have hO := UnbalancingLocal.fusionOddCore_eq_pPrimeCore L
-  have hZ : center (L ⧸ pPrimeCore 2 L) = ⊥ := center_eq_bot_of_isSimpleGroup hna
+  have hO := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore L
+  have hZ : center (L ⧸ pPrimeCore 2 L) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   let e : L ⧸ Open.fusionOddCore L ≃* L ⧸ pPrimeCore 2 L := QuotientGroup.quotientMulEquivOfEq hO
   ext g
   constructor
@@ -112,27 +97,20 @@ theorem footeFamilyType_of_footeType {X : Type} [Group X] {L : Subgroup X} (h : 
   unfold FooteFamilyType
   rcases h with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
   · exact Or.inl ⟨e.trans e7⟩
-  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hL⟩
+  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e.symm hL⟩
 
 theorem two_le_pRank_of_footeType {X : Type} [Group X] {L : Subgroup X} [Finite L]
     (hLq : IsQuasisimple (L ⧸ pPrimeCore 2 L)) (h : FooteType L) : 2 ≤ CFSG.pRank 2 ↥L := by
   let e : L ⧸ CFSG.oddCore L ≃* L ⧸ pPrimeCore 2 L :=
-    QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two L)
+    QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two L)
   have hA : IsQuasisimple (L ⧸ CFSG.oddCore L) := LocalCores.isQuasisimple_of_mulEquiv e.symm hLq
   rcases h with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, -, hL⟩
   · exact UnbalancedGS.small_source_models_force_rank_at_least_two hA
       (Or.inr (Or.inl ⟨e.trans e7⟩))
   · exact UnbalancedGS.small_source_models_force_rank_at_least_two hA
       (Or.inl ⟨p, f, hp, hp.odd_of_ne_two hp2, hf,
-        LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
+        Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
           (statedClassicalModel_of_lieModel_psl_two hL)⟩)
-
-theorem exists_mul_ne_mul_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
 
 theorem pRank_two_le_one_of_card_sylow_le {H : Type*} [Group H] [Finite H] (P : Sylow 2 H)
     (hP : Nat.card P ≤ 2) : CFSG.pRank 2 H ≤ 1 := by
@@ -147,16 +125,6 @@ theorem pRank_two_le_one_of_card_sylow_le {H : Type*} [Group H] [Finite H] (P : 
     rw [← hcard, pow_one]
     exact (Subgroup.card_le_of_le hAQ).trans (hQ.le.trans hP)
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
-
-theorem pPrimeCore_two_eq_bot_of_isSimpleGroup {S : Type*} [Group S] [Finite S]
-    [IsSimpleGroup S] {x : S} (hx : orderOf x = 2) : pPrimeCore 2 S = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 S) with h | h
-  · exact h
-  · exfalso
-    have hc := pPrimeCore_coprime_card (p := 2) (G := S)
-    rw [h, Subgroup.card_top] at hc
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 hc (hx ▸ orderOf_dvd_natCard x)
 
 theorem pLayer_two_eq_top_of_isSimpleGroup {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) {x : S} (hx : orderOf x = 2) : pLayer S 2 = ⊤ := by
@@ -192,9 +160,6 @@ theorem conjClosure_top_eq_top [IsSimpleGroup G] {Y : Subgroup G} (hY : Y ≠ �
     exact absurd (eq_bot_iff.2 (hYle.trans h.le)) hY
   · exact h
 
-theorem conjugate_bot (g : G) : conjugate (⊥ : Subgroup G) g = ⊥ :=
-  Subgroup.map_bot _
-
 theorem conjugate_top (g : G) : conjugate (⊤ : Subgroup G) g = ⊤ :=
   Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective
 
@@ -214,7 +179,7 @@ theorem footeMaximalInput_of_general (hgen : FooteGeneralStatement)
     FooteMaximalInput := by
   intro X _ _ _ hna hK x hx L hLx hL hmax htype
   have hLq := isQuasisimple_quotient_of_isPComponent hLx hL
-  have hLna := exists_mul_ne_mul_of_isQuasisimple hLq
+  have hLna := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLq
   have hconc := hgen X hK (hcore X hna hK) x L ⟨hx, hLx, hL⟩ (hmax.pointed ⟨hx, hLx, hL⟩)
     (footeFamilyType_of_footeType htype hLna) (two_le_pRank_of_footeType hLq htype)
   have hLne : L ≠ ⊥ := by
@@ -249,7 +214,7 @@ theorem footeMaximalInput_of_general (hgen : FooteGeneralStatement)
   ·
     exfalso
     obtain ⟨-, -, hsub, -, -⟩ := hK
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hXq.1 hsub with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hXq.1 hsub with h | h
     · exact hne (by rw [h, conjugate_top])
     · rw [hXq.2, le_bot_iff] at h
       exact hne (by rw [h, conjugate_bot])
@@ -264,7 +229,7 @@ theorem footeMaximalInput_of_general (hgen : FooteGeneralStatement)
     right; left
     obtain ⟨P, hPx⟩ := hP
     have hxD : x ∈ (⊤ ⊔ zpowers x) ⊓ coreActionKernel L :=
-      ⟨mem_sup_left (mem_top x), mem_coreActionKernel_of_le_centralizer hLx⟩
+      ⟨Subgroup.mem_sup_left (mem_top x), mem_coreActionKernel_of_le_centralizer hLx⟩
     have hPc : Nat.card P ≤ 2 := by
       rw [hPx, Nat.card_congr (subgroupOfEquivOfLe (zpowers_le.mpr hxD)).toEquiv,
         Nat.card_zpowers, hx]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Exclusion
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiNormalizer
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,7 +50,7 @@ theorem false_of_Suzuki
   have hm : m ≤ f := by
     obtain ⟨hAN, hAel, hAcard, hirr⟩ := exists_mulaut_data
       (fun γ hγ l hl => h.H_normal γ hγ l hl) h.A_le h.A_elem h.A_card h.H_irr
-    have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+    have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
     have hq := isQuasisimple_toMulSub h.L_comp.2.2
     have α := cqEquiv_toMulSub_comp e
     have hKc' : Nat.card K = 2 ^ (2 * a + 1) := hfa ▸ hKc
@@ -59,7 +60,7 @@ theorem false_of_Suzuki
     have hsq : ∀ x ∈ toMulSub A, x * x = 1 := fun x hx => by
       rw [← pow_two]; exact hAel.2 x hx
     have hAL : toMulSub A ≤ toMulSub L :=
-      hP2 _ (isPGroup_two_of_mul_self_eq_one _ hsq) hAN
+      hP2 _ (isPGroup_two_of_forall_sq _ hsq) hAN
     have hc := card_le_two_pow_of_le hW hirr hAL hAel α (r := f)
       (fun B _ hB2 => hfa ▸ suzuki_exponent_two_card_le hKc' B hB2)
     rw [hAcard] at hc

@@ -14,10 +14,6 @@ theorem card_mulAut_le_mul_card_outer (G : Type*) [Group G] [Finite G] :
   exact Nat.mul_le_mul le_rfl (Nat.card_le_card_of_surjective _
     (MonoidHom.rangeRestrict_surjective (MulAut.conj : G →* MulAut G)))
 
-theorem card_mulAut_le_of_card_outer_le {G : Type*} [Group G] [Finite G] {k : ℕ}
-    (hout : Nat.card (Outer G) ≤ k) : Nat.card (MulAut G) ≤ k * Nat.card G :=
-  (card_mulAut_le_mul_card_outer G).trans (Nat.mul_le_mul_right _ hout)
-
 theorem card_mulAut_le_of_mulEquiv {G H : Type*} [Group G] [Group H] {k : ℕ} (e : G ≃* H)
     (h : Nat.card (MulAut H) ≤ k * Nat.card H) : Nat.card (MulAut G) ≤ k * Nat.card G := by
   rw [Nat.card_congr (MulAut.congr e).toEquiv, Nat.card_congr e.toEquiv]

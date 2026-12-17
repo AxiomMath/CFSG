@@ -6,7 +6,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.GaloisSeve
 public import CFSG.Sporadic.ON
 public import CFSG.Sporadic.ONOddCore.OuterOrder
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONCoverCert
-public import Certificates.Certificate129009
+import Certificates.Kernel.SlpRelC.ONGlue
 
 public section
 
@@ -16,11 +16,6 @@ open CFSG.Blueprint CFSG.F3.Native CFSG.Sporadic.ON CFSG.Sporadic.ON.Native
   CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.Quasithin CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Setup.Family
 open CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
-
-theorem on_heisCfg :
-    ∃ x y z g : NativeSporadic.ON,
-      HeisCfg 7 1 (fun _ => x) (fun _ => y) z ∧ y ^ 7 = 1 ∧ g * z * g⁻¹ = z⁻¹ :=
-  Certificates.certificate129009
 
 theorem on_index_inner_dvd :
     (inner NativeSporadic.ON).index ∣ 4 :=
@@ -41,7 +36,7 @@ theorem on_center_dvd
 theorem noIrrFFOffender_ONan_native :
     NoIrrFFOffender NativeSporadic.ON := by
   intro W _ _ hW L E hq hirr ⟨e⟩ hEN hE hel _
-  obtain ⟨_, y, _, _, h, hy, hg⟩ := on_heisCfg
+  obtain ⟨_, y, _, _, h, hy, hg⟩ := CertificateChecks.KernelSlpRel.on_heisCfg_exists
   have hy' : ∀ _ : Fin 1, y ^ 7 = 1 := fun _ => hy
   have hOut := fun (B : Subgroup (MulAut NativeSporadic.ON)) (_ : ∀ x ∈ B, ∀ y ∈ B,
       x * y = y * x) (_ : ∀ x ∈ B, x * x = 1) =>
@@ -50,12 +45,12 @@ theorem noIrrFFOffender_ONan_native :
   rcases (Nat.dvd_prime Nat.prime_three).1 hZ3 with h1 | h3
   · refine exclusion_of_heisCfg_of_outer_of_inv_seven hW hq hirr hEN hE hel e hOut
       (by rw [h1]; norm_num) h hy' hg ?_
-    rw [h1, card_ON]
+    rw [h1, CFSG.Sporadic.ON.card_ON_eq]
     norm_num
   · have hb := two_pow_le_card_of_heisCfg_centerQuotient_of_inv_seven_of_three hW hirr e
       (by rw [h3]; norm_num) (by rw [h3]) h hy' hg
     refine exclusion_of_card_lt_of_outer hW hq hirr hEN hE hel e hOut (lt_of_lt_of_le ?_ hb)
-    rw [h3, card_ON]
+    rw [h3, CFSG.Sporadic.ON.card_ON_eq]
     norm_num
 
 theorem noIrrFFOffender_ONan :

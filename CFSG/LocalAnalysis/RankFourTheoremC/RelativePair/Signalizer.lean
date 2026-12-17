@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.RankThreeTheoremC.HasPrimeConstraintBridge
 public import CFSG.LocalAnalysis.RankFourTheoremC.RelativePair.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_PCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -37,7 +40,7 @@ theorem KFactSetting.exists_normal_coprime_signalizer {n : ℕ} (hS : KFactSetti
         hN₀M)
   have hDN₀ : D ≤ N₀ := by
     intro x hx
-    refine centralizer_singleton_le_normalizer_zpowers z ?_
+    refine ggCentralizer_le_normalizer_zpowers z ?_
     rw [mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hDab.is_comm.comm ⟨x, hx⟩ ⟨z, hzD⟩)
   have hcontains : ∀ x : G, x ∈ N₀ → x ∈ centralizer (D : Set G) → orderOf x = p → x ∈ D :=
@@ -50,7 +53,7 @@ theorem KFactSetting.exists_normal_coprime_signalizer {n : ℕ} (hS : KFactSetti
     mem_normalizer_iff_map_conj_eq.mp (inv_mem hgN)
   set K₀ := (primeComplementCore (G := N₀) p).map N₀.subtype with hK₀
   have hK₀N : K₀ ≤ N₀ := Subgroup.map_subtype_le _
-  have hK₀norm : N₀ ≤ normalizer (K₀ : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype N₀ _
+  have hK₀norm : N₀ ≤ normalizer (K₀ : Set G) := le_normalizer_map_subtype' N₀ _
   have hNd : normalizer ((zpowers d : Subgroup G) : Set G) =
       N₀.map (MulAut.conj g).toMonoidHom := by
     rw [hgz, hN₀, Subgroup.map_equiv_normalizer_eq]
@@ -150,15 +153,15 @@ theorem KFactSetting.pCore_quotient_eq_bot {n : ℕ} (hS : KFactSetting n G)
     h13 hdD hd1
   set Kg : Subgroup G := K'.map H.subtype with hKg
   have hKgH : Kg ≤ H := Subgroup.map_subtype_le _
-  have hKgN : H ≤ normalizer (Kg : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hKgN : H ≤ normalizer (Kg : Set G) := le_normalizer_map_subtype' H _
   have hKgc : p.Coprime (Nat.card Kg) := by
     rw [hKg, card_map_of_injective H.subtype_injective]
     exact primeComplementCore_coprime p
   have hDzp : D ≤ normalizer ((zpowers (δ : G) : Subgroup G) : Set G) := fun x hx =>
-    centralizer_singleton_le_normalizer_zpowers (δ : G) (mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers (δ : G) (mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hDab.is_comm.comm ⟨x, hx⟩ ⟨(δ : G), hdD⟩)))
   have hDC : D ≤ normalizer ((centralizer ({(δ : G)} : Set G) : Subgroup G) : Set G) := by
-    have h := hDzp.trans (RankThreeTheoremC.normalizer_le_normalizer_centralizer (zpowers (δ : G)))
+    have h := hDzp.trans (normalizer_le_normalizer_CE (zpowers (δ : G)))
     rwa [zpowers_eq_closure, Subgroup.centralizer_closure] at h
   have hall : ∀ A : Subgroup G, A ≤ H → IsPGroup 2 A → D ≤ normalizer (A : Set G) →
       A ≤ Kg ⊔ (Kd ⊓ H) := by
@@ -183,7 +186,7 @@ theorem KFactSetting.pCore_quotient_eq_bot {n : ℕ} (hS : KFactSetting n G)
       obtain ⟨k, hk⟩ := hA2 ⟨(c : G), hcA⟩
       have hkG : (c : G) ^ (2 ^ k) = 1 := congrArg Subtype.val hk
       have hk' : c ^ (2 ^ k) = 1 := Subtype.ext (by simpa using hkG)
-      have hπc : π c = 1 := eq_one_of_mem_isPGroup_of_pow_two_pow_eq_one hprime hodd
+      have hπc : π c = 1 := eq_one_of_isPGroup_of_pow_two hprime hodd
         (CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup p) hcQ (k := k)
         (by rw [← map_pow, hk', map_one])
       have : π ⟨r, hAH hr⟩ * π δ * (π ⟨r, hAH hr⟩)⁻¹ * (π δ)⁻¹ = 1 := by
@@ -205,8 +208,8 @@ theorem KFactSetting.pCore_quotient_eq_bot {n : ℕ} (hS : KFactSetting n G)
       rw [hn]
       exact ((Nat.coprime_primes hprime Nat.prime_two).mpr hodd).pow_right n
     have hr₀Kd : (r₀ : G) ∈ Kd :=
-      hKdall _ (inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers (δ : G))) hYc
-        (common_normalizer_le_normalizer_inf D A _ hDA hDC) ⟨hr₀A, hr₀C⟩
+      hKdall _ (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers (δ : G))) hYc
+        (SignalizerFunctor.Helpers.normalizer_inf_of_le D A _ hDA hDC) ⟨hr₀A, hr₀C⟩
     have hmemKg : (r₀ : G)⁻¹ * r ∈ Kg := by
       have h : H.subtype (r₀⁻¹ * ⟨r, hAH hr⟩) ∈ K'.map H.subtype :=
         Subgroup.mem_map_of_mem H.subtype hr₀K

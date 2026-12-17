@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpERed
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpHNLeaf
 public import CFSG.Sporadic.HNOddCore.AlmostSimple
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedStdReduction
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -29,45 +33,23 @@ theorem lt_card_of_hnFixedComponents (h : HNFixedComponents) {S : Type} [Group S
     360 < Nat.card (↥T ⧸ Open.fusionZStar ↥T) := by
   rcases h S ⟨e⟩ Q hQ2 hQc T hTF hT with h1 | h1 | h1 <;> rw [h1] <;> norm_num
 
-private theorem card_quotient_fusionZStar_eq {K : Type*} [Group K] (hK : pPrimeCore 2 K = ⊥) :
-    Nat.card (K ⧸ Open.fusionZStar K) = Nat.card (K ⧸ center K) :=
-  Nat.card_congr ((Sol78.coreQuotientCenterEquiv K).symm.trans (Sol78.centerQuotCongr
-    ((QuotientGroup.quotientMulEquivOfEq hK).trans QuotientGroup.quotientBot))).toEquiv
-
-private theorem pPrimeCore_eq_bot_of_isSubnormal {X : Type*} [Group X] [Finite X]
-    (hX : pPrimeCore 2 X = ⊥) {N : Subgroup X} (hN : N.IsSubnormal) : pPrimeCore 2 N = ⊥ := by
-  have h := UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hN
-  rw [hX, inf_bot_eq] at h
-  exact (map_eq_bot_iff_of_injective _ N.subtype_injective).mp h
-
-private theorem isSimpleGroup_of_hn
-    {S : Type} [Group S]
-    (e : S ≃* Blueprint.NativeSporadic.Carrier .HN) :
-    IsSimpleGroup S ∧ ∃ a b : S, a * b ≠ b * a := by
-  have : IsSimpleGroup (Blueprint.NativeSporadic.Carrier .HN) :=
-    Sporadic.HNSchreier.fam_hn_certified_simplicity.2
-  have hS : IsSimpleGroup S := e.isSimpleGroup
-  refine ⟨hS, CatFC.nonabelian_of_simple_of_card_ne_prime ?_⟩
-  rw [Nat.card_congr e.toEquiv, EvenPump.card_carrier_HN]
-  norm_num
-
 private theorem pPrimeCore_fixedSubgroup_eq_bot
     {S : Type} [Group S] [Finite S] (e : S ≃* Blueprint.NativeSporadic.Carrier .HN)
     (hS : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a) {σ : MulAut S}
     (hσ : orderOf σ = 2) : pPrimeCore 2 (fixedSubgroup σ) = ⊥ := by
   rcases CatLeaf.exists_conj_or_not_mem_range σ with ⟨u, rfl⟩ | hout
-  · have hu : orderOf u = 2 := SeitzReduction.OmegaPilot.orderOf_eq_two_of_conj hS hna hσ
-    have hZ : center S = ⊥ := BMCase.center_eq_bot_of_isSimpleGroup hna
+  · have hu : orderOf u = 2 := SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
+    have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
     have h := (Sporadic.HNOddCore.ctuc_hn_almost_simple_involution_centralizer_odd_core_trivial
       (⊤ : Subgroup S) ⟨Subgroup.topEquiv.trans e⟩
       (by rw [Subgroup.coe_top, Subgroup.centralizer_univ, hZ])).2 u hu
-    rw [SeitzReduction.F4Pilot.fixedSubgroup_conj, ← Sol78.oddCore_eq_pPrimeCore]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer, ← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact h
   · obtain ⟨φ⟩ := Sporadic.HNOddCore.hn_outer_involution_fixSub e σ hσ hout
     let ψ : fixedSubgroup σ ≃* Equiv.Perm (Fin 10) :=
       (MulEquiv.subgroupCongr (SeitzReduction.SporadicRefine.fixedSubgroup_eq_fixSub σ)).trans φ
     have h10 : pPrimeCore 2 (Equiv.Perm (Fin 10)) = ⊥ := by
-      rw [← Sol78.oddCore_eq_pPrimeCore]
+      rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact (SmallLocal.symmetric_group_odd_core (Fin 10)).2 (by simp)
     have h1 := pPrimeCore_map_iso 2 ψ
     rw [h10] at h1
@@ -82,11 +64,11 @@ private theorem card_of_fixedSubgroup
       Nat.card (↥T ⧸ Open.fusionZStar ↥T) = 1814400 := by
   have hO := pPrimeCore_fixedSubgroup_eq_bot e hS hna hσ
   have hD : IsComponent (T.subgroupOf (fixedSubgroup σ)) :=
-    RestrictedStd.isComponent_of_isPComponent_two hO hT
+    OddStandard.Solomon75.sk_isComponent_of_pc hO hT
   have hc : Nat.card (↥T ⧸ Open.fusionZStar ↥T) =
       Nat.card (↥(T.subgroupOf (fixedSubgroup σ)) ⧸
         center ↥(T.subgroupOf (fixedSubgroup σ))) := by
-    rw [← card_quotient_fusionZStar_eq (pPrimeCore_eq_bot_of_isSubnormal hO hD.2)]
+    rw [← CFSG.ComponentClassification.GSThmB.A10T.card_quotient_fusionZStar_eq (HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hO hD.2)]
     exact Nat.card_congr (Sol78.fusionZStarQuotCongr (subgroupOfEquivOfLe hTF).symm).toEquiv
   obtain ⟨hin, hout⟩ := CatFC.sporadic_rows_hn hS hna e hσ hD
   rw [hc]
@@ -118,21 +100,21 @@ theorem hnFixedComponents_holds :
       · exact h
       · exfalso
         have hc := pPrimeCore_coprime_card (p := 2) (G := S)
-        rw [h, Subgroup.card_top, Nat.card_congr e.toEquiv, EvenPump.card_carrier_HN] at hc
+        rw [h, Subgroup.card_top, Nat.card_congr e.toEquiv, RankThree.PartOne.SPOR.hn_card] at hc
         exact absurd hc (by norm_num)
     have hTp : IsPComponent 2 T :=
       (CatalogueBPrimeJoin.pComponent_subnormal_overgroup_iff 2 T (EvenPump.autFixed Q) hTF
         (by rw [hFtop]; exact Subgroup.IsSubnormal.top)).mp hT
-    have hTc : IsComponent T := RestrictedStd.isComponent_of_isPComponent_two hO hTp
+    have hTc : IsComponent T := OddStandard.Solomon75.sk_isComponent_of_pc hO hTp
     have hTtop : T = ⊤ := by
       refine (hTc.2.eq_bot_or_top_of_isSimpleGroup hS).resolve_left fun hbot => ?_
       have : Nontrivial (↥T ⧸ center ↥T) := hTc.1.2.1.toNontrivial
       exact (Subgroup.nontrivial_iff_ne_bot T).mp
         (QuotientGroup.mk'_surjective (center ↥T)).nontrivial hbot
     let eT : ↥T ≃* S := (MulEquiv.subgroupCongr hTtop).trans Subgroup.topEquiv
-    rw [Nat.card_congr (Sol78.fusionZStarQuotCongr eT).toEquiv, card_quotient_fusionZStar_eq hO,
-      CatFC.card_quotient_center_of_simple hna, Nat.card_congr e.toEquiv,
-      EvenPump.card_carrier_HN]
+    rw [Nat.card_congr (Sol78.fusionZStarQuotCongr eT).toEquiv, CFSG.ComponentClassification.GSThmB.A10T.card_quotient_fusionZStar_eq hO,
+      Sol76.Sig.card_quot_center_eq_of_isSimpleGroup hna, Nat.card_congr e.toEquiv,
+      RankThree.PartOne.SPOR.hn_card]
   ·
     right
     obtain ⟨⟨σ, hσQ⟩, hq₀, huniq⟩ := (Nat.card_eq_two_iff' (1 : Q)).mp hQ2'
@@ -140,7 +122,7 @@ theorem hnFixedComponents_holds :
     have hσ : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hQ2 σ hσQ) hσ1
     have hF : EvenPump.autFixed Q = fixedSubgroup σ := by
       ext x
-      rw [EvenPump.mem_autFixed, LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
+      rw [EvenPump.mem_autFixed, CatFC.nfdc_mem_fixedSubgroup]
       refine ⟨fun h => h σ hσQ, fun h q hq => ?_⟩
       by_cases hq1 : (⟨q, hq⟩ : ↥Q) = 1
       · rw [show q = 1 from congrArg Subtype.val hq1]

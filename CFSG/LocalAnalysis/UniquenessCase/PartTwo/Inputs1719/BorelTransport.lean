@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXU3P
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofTen
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -88,7 +89,7 @@ theorem isSylowTwoOf_map_borelQuotPi {L U : Subgroup G}
     (hSyl : CFSG.QuasithinUnique.IsSylowTwoOf U L) :
     CFSG.QuasithinUnique.IsSylowTwoOf (borelQuotU L U) (borelQuotL L) :=
   CFSG.Quasithin.SmithC27.isSylowTwoOf_map' (borelQuotPi L)
-    (CFSG.Quasithin.SmithC27.isSylowTwoOf_subgroupOf hSyl
+    (AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf hSyl
       (Subgroup.le_normalizer (H := L)))
 
 omit [Finite G] in
@@ -112,7 +113,7 @@ theorem exists_powerMap_lift_bar2 {L U : Subgroup G}
     ∃ j : ℕ, ∀ b ∈ L ⊓ Subgroup.normalizer (U : Set G),
       t * b * t⁻¹ * (b ^ 2 ^ j)⁻¹ ∈ U := by
   have hK : pCoreOf 2 L ≤ U :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hSyl
+    Quasithin.pCoreOf_le_of_isSylowTwoOf hSyl
   let tN : ↥(borelQuotN L) := ⟨t, ht.1⟩
   have htL : tN ∈ Subgroup.normalizer
       ((L.subgroupOf (borelQuotN L) : Subgroup ↥(borelQuotN L)) : Set ↥(borelQuotN L)) :=
@@ -174,7 +175,7 @@ theorem powerMap_of_isL2_bar2
     {t : G} (ht : t ∈ borelQuotN L ⊓ Subgroup.normalizer (U : Set G)) :
     ∃ j : ℕ, ∀ b ∈ L ⊓ Subgroup.normalizer (U : Set G),
       t * b * t⁻¹ * (b ^ 2 ^ j)⁻¹ ∈ U := by
-  have hn2 : 2 ≤ n := s13_two_le_of_isL2 hL2
+  have hn2 : 2 ≤ n := UC22.two_le_of_isL2 hL2
   have hL2bar : IsL2 (borelQuotL L) n := isL2_LBar hL2
   have hPSL : CFSG.Quasithin.IsPSL 2 2 n (borelQuotL L) :=
     (CFSG.Blueprint.LieModel.classical_iff (by decide)).1 hL2bar
@@ -190,7 +191,7 @@ theorem map_inf_normalizer_bar2 {L U : Subgroup G}
     ((L ⊓ Subgroup.normalizer (U : Set G)).subgroupOf (borelQuotN L)).map (borelQuotPi L) =
       borelQuotL L ⊓ Subgroup.normalizer (borelQuotU L U : Set (borelQuotY L)) := by
   have hK : pCoreOf 2 L ≤ U :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hSyl
+    Quasithin.pCoreOf_le_of_isSylowTwoOf hSyl
   have hker : (borelQuotPi L).ker ≤ U.subgroupOf (borelQuotN L) := by
     rw [show (borelQuotPi L).ker = borelQuotK L from QuotientGroup.ker_mk' (borelQuotK L)]
     intro x hx
@@ -226,8 +227,8 @@ theorem map_inf_normalizer_bar2 {L U : Subgroup G}
         rw [hc]
       exact hcomap ▸ hyU
     have hnN : (n : G) ∈ Subgroup.normalizer (U : Set G) :=
-      CFSG.RankThree.PartTwo.Sec10.Sec10XProof.mem_normalizer_of_mem_normalizer_subgroupOf
-        (K := U) (H := borelQuotN L) (hSyl.1.trans (Subgroup.le_normalizer (H := L))) hnUnorm
+      ggMem_normalizer_of_mem_normalizer_subgroupOf
+        (U := U) (H := borelQuotN L) (hSyl.1.trans (Subgroup.le_normalizer (H := L))) hnUnorm
     exact Subgroup.mem_map.mpr ⟨n,
       Subgroup.mem_subgroupOf.mpr ⟨Subgroup.mem_subgroupOf.mp hnL, hnN⟩, rfl⟩
 

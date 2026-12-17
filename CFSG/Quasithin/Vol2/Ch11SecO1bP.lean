@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.Quasithin.Background.JonesParshallSL3
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -29,17 +31,17 @@ theorem exists_stab3_e0 {x : Fin 3 → K} (hx : ¬ (x 1 = 0 ∧ x 2 = 0)) :
     refine ⟨⟨!![1, x 0, 0; 0, 0, -(x 2)⁻¹; 0, x 2, 0], by simp [Matrix.det_fin_three, h2]⟩,
       ?_, ?_⟩
     · change !![1, x 0, 0; 0, 0, -(x 2)⁻¹; 0, x 2, 0] *ᵥ JonesParshall.e0 = JonesParshall.e0
-      refine JonesParshall.vec3_ext ?_ ?_ ?_ <;> rw [JonesParshall.mulVec3] <;>
+      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec_three] <;>
         simp [JonesParshall.e0]
     · change !![1, x 0, 0; 0, 0, -(x 2)⁻¹; 0, x 2, 0] *ᵥ ![0, 1, 0] = x
-      refine JonesParshall.vec3_ext ?_ ?_ ?_ <;> rw [JonesParshall.mulVec3] <;> simp [h1]
+      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec_three] <;> simp [h1]
   · refine ⟨⟨!![1, x 0, 0; 0, x 1, 0; 0, x 2, (x 1)⁻¹], by simp [Matrix.det_fin_three, h1]⟩,
       ?_, ?_⟩
     · change !![1, x 0, 0; 0, x 1, 0; 0, x 2, (x 1)⁻¹] *ᵥ JonesParshall.e0 = JonesParshall.e0
-      refine JonesParshall.vec3_ext ?_ ?_ ?_ <;> rw [JonesParshall.mulVec3] <;>
+      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec_three] <;>
         simp [JonesParshall.e0]
     · change !![1, x 0, 0; 0, x 1, 0; 0, x 2, (x 1)⁻¹] *ᵥ ![0, 1, 0] = x
-      refine JonesParshall.vec3_ext ?_ ?_ ?_ <;> rw [JonesParshall.mulVec3] <;> simp
+      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec_three] <;> simp
 
 theorem exists_stab3_smul_eq {u x y : Fin 3 → K} (hu : u ≠ 0) (hx : ∀ c : K, x ≠ c • u)
     (hy : ∀ c : K, y ≠ c • u) :
@@ -50,7 +52,7 @@ theorem exists_stab3_smul_eq {u x y : Fin 3 → K} (hu : u ≠ 0) (hx : ∀ c : 
     apply hz ((A⁻¹ • z) 0)
     have h : A⁻¹ • z = (A⁻¹ • z) 0 • JonesParshall.e0 := by
       generalize A⁻¹ • z = w at h1 h2 ⊢
-      refine JonesParshall.vec3_ext ?_ ?_ ?_ <;> simp [JonesParshall.e0, h1, h2]
+      refine vec3_ext ?_ ?_ ?_ <;> simp [JonesParshall.e0, h1, h2]
     calc z = A • (A⁻¹ • z) := (smul_inv_smul A z).symm
       _ = A • ((A⁻¹ • z) 0 • JonesParshall.e0) := congrArg (A • ·) h
       _ = (A⁻¹ • z) 0 • u := by rw [sl3_smul_comm, hA]

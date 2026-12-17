@@ -113,7 +113,7 @@ theorem le_sSup_of_isZ3LThreeTwo
     rw [hAb, hπ, card_map_mk_subgroupOf hD.isElemAbelian, h9]
   have hEab : CFSG.Assembly.IsElemAbelian 3 Ab :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π _
-      (isElemAbelian_subgroupOf hD.isElemAbelian)
+      (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hD.isElemAbelian)
   have hnot22 : ¬ Sec4.IsoLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) 2 2 := by
     rintro (⟨-, ⟨φ⟩⟩ | ⟨h3, -⟩)
     · exact h34.false (ψ.trans (MulEquiv.prodCongr (MulEquiv.refl _) (η.symm.trans φ)))

@@ -5,20 +5,13 @@ public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import CFSG.Shared.Mathlib.Algebra.Ring.Nat_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.ThStd
 
 open Matrix
-
-theorem two_pow_mod_fifteen (v : ℕ) : 2 ^ v % 15 = 1 ∨ 2 ^ v % 15 = 2 ∨ 2 ^ v % 15 = 4 ∨
-    2 ^ v % 15 = 8 := by
-  induction v with
-  | zero => simp
-  | succ v ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h | h | h <;> simp [h]
 
 section
 

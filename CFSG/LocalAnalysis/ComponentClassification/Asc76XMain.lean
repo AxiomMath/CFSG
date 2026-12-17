@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc75Theorem3
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Lemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22PartFour
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 

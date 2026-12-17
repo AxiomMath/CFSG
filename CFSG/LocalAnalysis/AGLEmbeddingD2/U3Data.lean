@@ -61,18 +61,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M A H R : Su
   {Rbar : Sylow p (H ⧸ primeComplementCore (G := H) p)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
 
-theorem eq_of_mk_eq_of_mem [Fact p.Prime] {U : Subgroup G} (hU : IsPGroup p U) {a b : H}
-    (ha : (a : G) ∈ U) (hb : (b : G) ∈ U)
-    (hab : QuotientGroup.mk' (primeComplementCore (G := H) p) a =
-      QuotientGroup.mk' (primeComplementCore (G := H) p) b) : a = b := by
-  have hN : ((a⁻¹ * b : H) : G) ∈ GLBPrimeCore p H := by
-    rw [mem_glbPrimeCore_iff_mk_eq_one, map_mul, map_inv, hab, inv_mul_cancel]
-  have hmem : ((a⁻¹ * b : H) : G) ∈ U ⊓ GLBPrimeCore p H :=
-    ⟨by simpa using U.mul_mem (U.inv_mem ha) hb, hN⟩
-  rw [inf_eq_bot_of_isPGroup (Fact.out : p.Prime) hU (glbPrimeCore_coprime p H),
-    Subgroup.mem_bot] at hmem
-  exact inv_mul_eq_one.mp (Subtype.ext hmem)
-
 theorem le_of_map_mk_le [Fact p.Prime] {U B C : Subgroup G} (hUH : U ≤ H) (hU : IsPGroup p U)
     (hBU : B ≤ U) (hCU : C ≤ U)
     (hle : (B.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p)) ≤

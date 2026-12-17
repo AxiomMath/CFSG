@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.F
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.FiberLe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.CBridgeB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,23 +14,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
-
-private lemma sq_eq_one_of_isConj {G : Type*} [Group G] {a c : G} (ha : orderOf a = 2)
-    (hc : IsConj a c) : c ^ 2 = 1 := by
-  have ha2 : a ^ 2 = 1 := by
-    have h := pow_orderOf_eq_one a
-    rwa [ha] at h
-  have h1 : IsConj (a ^ 2) (c ^ 2) := hc.pow 2
-  rw [ha2] at h1
-  exact isConj_one_right.mp h1
-
-private lemma barOf_sq_eq_one {G : Type} [Group G] {z c : G} (hc : c ∈ Gx z)
-    (hc2 : c ^ 2 = 1) : (barOf z (⟨c, hc⟩ : ↥(Gx z))) ^ 2 = 1 := by
-  have hc' : (⟨c, hc⟩ : ↥(Gx z)) ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa using hc2
-  change (QuotientGroup.mk (⟨c, hc⟩ : ↥(Gx z))) ^ 2 = 1
-  rw [← QuotientGroup.mk_pow, hc', QuotientGroup.mk_one]
 
 theorem barOf_not_mem_commutator (_hI : TwoHSInterface) (hC : CSideFacts) {G : Type} [Group G]
     [Finite G] {a z : G} (h : IsF5Type a z) (_hF1 : Vert Fusion1Facts a z)
@@ -43,11 +27,11 @@ theorem barOf_not_mem_commutator (_hI : TwoHSInterface) (hC : CSideFacts) {G : T
   have hOrb' : GzOrbitFacts a z := hOrb.self
   have hIrr : CIrreducible ↥(Gx z) Q := cIrreducible_pCore h hOrb'
   obtain ⟨e⟩ := nonempty_mulEquiv_Gbar h
-  have hc2 : c ^ 2 = 1 := sq_eq_one_of_isConj h.orderOf_a hcA
+  have hc2 : c ^ 2 = 1 := CFSG.sq_eq_one_of_isConj_orderOf_two h.orderOf_a hcA
   have hc'2 : (⟨c, hcz⟩ : ↥(Gx z)) ^ 2 = 1 := by
     apply Subtype.ext
     simpa using hc2
-  have hcbar2 : (barOf z (⟨c, hcz⟩ : ↥(Gx z))) ^ 2 = 1 := barOf_sq_eq_one hcz hc2
+  have hcbar2 : (barOf z (⟨c, hcz⟩ : ↥(Gx z))) ^ 2 = 1 := Section4.barOf_sq_eq_one hcz hc2
   have hcbar1 : barOf z (⟨c, hcz⟩ : ↥(Gx z)) ≠ 1 := by
     intro h1
     exact hcQ (by simpa using (barOf_eq_one_iff (⟨c, hcz⟩ : ↥(Gx z))).mp h1)
@@ -114,8 +98,8 @@ theorem exists_outer_lift (hI : TwoHSInterface) (hC : CSideFacts) {G : Type} [Gr
     ∃ y : ↥(Gx z), IsConj a (y : G) ∧ barOf z y = v := by
   classical
   obtain ⟨c, hcz, hcQ, hcA⟩ := exists_mem_Gx_not_mem_Qz hF1.self hF2.self
-  have hc2 : c ^ 2 = 1 := sq_eq_one_of_isConj h.orderOf_a hcA
-  have hcbar2 : (barOf z (⟨c, hcz⟩ : ↥(Gx z))) ^ 2 = 1 := barOf_sq_eq_one hcz hc2
+  have hc2 : c ^ 2 = 1 := CFSG.sq_eq_one_of_isConj_orderOf_two h.orderOf_a hcA
+  have hcbar2 : (barOf z (⟨c, hcz⟩ : ↥(Gx z))) ^ 2 = 1 := Section4.barOf_sq_eq_one hcz hc2
   have hout : barOf z (⟨c, hcz⟩ : ↥(Gx z)) ∉ _root_.commutator (Gbar z) :=
     barOf_not_mem_commutator hI hC h hF1 hF2 hF3 hOrb hcz hcQ hcA
   obtain ⟨e⟩ := nonempty_mulEquiv_Gbar h

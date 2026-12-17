@@ -1,10 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81A8Model
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
-public import Certificates.Certificate2019
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -68,7 +72,7 @@ theorem map_JB_inf_centralizer (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentrali
       QL8.originalSubgroup ⊓ centralizer ({psi M ⟨d.tau, le_normalizer d.tau_K⟩} : Set P8) := by
   set τM : ↥h.M3 := ⟨d.tau, d.tau_mem.2⟩ with hτM
   have hτ2 : τM * τM = 1 := Subtype.ext d.tau_sq
-  have key := OddQuot.map_inf_centralizer (rhoHat H₁ M) (isPGroup_zpowers_of_mul_self hτ2)
+  have key := OddQuot.map_inf_centralizer (rhoHat H₁ M) (isPGroup_two_zpowers_of_mul_self hτ2)
     (zpowers_le.mpr (tau_mem_normalizer_JB (d := d)))
     (OddQuot.not_two_dvd_card_ker_domRestrict _ (not_two_dvd_card_ker_rhoHat hCF1 hCF2) _)
   rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq,
@@ -85,9 +89,9 @@ theorem mem_sup_of_mem_four {e₁ e₂ u : P8} (hu : u ∈ four e₁ e₂) :
   simp only [four, List.mem_cons, List.not_mem_nil, or_false] at hu
   rcases hu with rfl | rfl | rfl | rfl
   · exact one_mem _
-  · exact mem_sup_left (mem_zpowers _)
-  · exact mem_sup_right (mem_zpowers _)
-  · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+  · exact Subgroup.mem_sup_left (mem_zpowers _)
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
+  · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem mem_normalizer_sup {G : Type} [Group G] [Finite G] {e₁ e₂ c : G} (he₁ : e₁ * e₁ = 1)
     (he₂ : e₂ * e₂ = 1) (hc : e₁ * e₂ = e₂ * e₁) (h1 : c * e₁ * c⁻¹ ∈ zpowers e₁ ⊔ zpowers e₂)
@@ -98,16 +102,16 @@ theorem mem_normalizer_sup {G : Type} [Group G] [Finite G] {e₁ e₂ c : G} (he
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
     exact (Commute.zpow_zpow hc i j).eq
-  have h3 := Eight.mem_normalizer_of_conj_mem (C := zpowers e₁ ⊔ zpowers e₂) (s := c⁻¹)
+  have h3 := StandardType.mem_normalizer_of_forall_conj_mem (W := zpowers e₁ ⊔ zpowers e₂) (g := c⁻¹)
     fun x hx => by
       rw [inv_inv]
-      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hcomm hx
+      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
       rw [show c * (x₁ * x₂) * c⁻¹ = (c * x₁ * c⁻¹) * (c * x₂ * c⁻¹) by group]
       refine mul_mem ?_ ?_
-      · rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self he₁ hx₁ with rfl | rfl
+      · rcases mem_zpowers_involution he₁ hx₁ with rfl | rfl
         · rw [mul_one, mul_inv_cancel]; exact one_mem _
         · exact h1
-      · rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self he₂ hx₂ with rfl | rfl
+      · rcases mem_zpowers_involution he₂ hx₂ with rfl | rfl
         · rw [mul_one, mul_inv_cancel]; exact one_mem _
         · exact h2
   simpa using inv_mem h3
@@ -136,9 +140,9 @@ theorem exists_theta0 (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
   have hEh2 : IsPGroup 2 Eh := IsPGroup.of_card (n := 2) (by rw [hEh4]; norm_num)
   set D' : Subgroup ↥h.M3 := h.D.subgroupOf h.M3 with hD'
   have hD2 : IsPGroup 2 D' :=
-    ((Six.isPGroup_S h.toHyp52).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((Hyp52.isPGroup_S_aux h.toHyp52).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   have hcD : Nat.card (D'.map (rhoHat H₁ M)) = 8 := by
-    rw [Eight.card_map_of_isPGroup hker hD2, hD', Six.card_subgroupOf_eq,
+    rw [Eight.card_map_of_isPGroup hker hD2, hD', natCard_subgroupOf_eq_inf,
       inf_eq_left.mpr H₁.kloc.D_le_M3, card_D hCF1 hCF2 F hA hΦ]
   have hDC : D'.map (rhoHat H₁ M) ≤ C4 := by
     rintro _ ⟨m, hm, rfl⟩
@@ -161,8 +165,8 @@ theorem exists_theta0 (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
       eq_of_le_of_card_ge le_sup_left (by rw [hn, hcD]; exact Nat.le_of_dvd (by norm_num) h8)
     rw [heq]
     exact le_sup_right
-  obtain ⟨m₁, hm₁, hm₁e⟩ := mem_map.mp (hEhD (mem_sup_left (mem_zpowers eh₁)))
-  obtain ⟨m₂, hm₂, hm₂e⟩ := mem_map.mp (hEhD (mem_sup_right (mem_zpowers eh₂)))
+  obtain ⟨m₁, hm₁, hm₁e⟩ := mem_map.mp (hEhD (Subgroup.mem_sup_left (mem_zpowers eh₁)))
+  obtain ⟨m₂, hm₂, hm₂e⟩ := mem_map.mp (hEhD (Subgroup.mem_sup_right (mem_zpowers eh₂)))
   have hinj := Eight.injOn_of_isPGroup hker hD2
   have hm₁₁ : m₁ * m₁ = 1 :=
     hinj (mul_mem hm₁ hm₁) (one_mem _) (by rw [map_mul, hm₁e, he₁₁, map_one])
@@ -208,9 +212,9 @@ theorem exists_theta0 (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
       φ₁ (x * f * x⁻¹) = rhoHat H₁ M m → ((x * f * x⁻¹ : ↥G₁) : ↥h.M3) = m :=
     fun f hf m hm hfm => hinj (hconj f hf) hm hfm
   have hφx : φ₁ x = θh := hxθ
-  have hx₁ := hxD f₁ (mem_sup_left (mem_zpowers _)) m₂ hm₂ (by
+  have hx₁ := hxD f₁ (Subgroup.mem_sup_left (mem_zpowers _)) m₂ hm₂ (by
     rw [map_mul, map_mul, map_inv, hφx, hφ₁, MonoidHom.domRestrict_apply, hm₁e, hm₂e, hθ₁])
-  have hx₂ := hxD f₂ (mem_sup_right (mem_zpowers _)) (m₁ * m₂) (mul_mem hm₁ hm₂) (by
+  have hx₂ := hxD f₂ (Subgroup.mem_sup_right (mem_zpowers _)) (m₁ * m₂) (mul_mem hm₁ hm₂) (by
     rw [map_mul, map_mul, map_inv, hφx, hφ₁, MonoidHom.domRestrict_apply, map_mul, hm₁e, hm₂e,
       hθ₂])
   refine ⟨(m₁ : H), (m₂ : H), (((x : ↥h.M3) : H)), hm₁, hm₂, congrArg Subtype.val hm₁₁,

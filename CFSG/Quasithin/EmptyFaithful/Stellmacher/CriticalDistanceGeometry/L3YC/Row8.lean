@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.L3YC.RowEight
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.L3YC.BarSplit
 import CFSG.LieType.Simplicity.Classical
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 

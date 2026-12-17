@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,13 +15,6 @@ section Fix
 variable {F : Type} [Field F] [Finite F] {X : Type} [AddCommGroup X] [Module F X]
   [Module.Finite F X] {T : Type} [Group T]
 
-theorem even_natCard_of_charP_two [CharP F 2] : 2 ∣ Nat.card F := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.ne_zero
-
 theorem exists_fixed_ne_zero [CharP F 2] (hT : IsPGroup 2 T) (ρ : T →* Module.End F X)
     (hX : Nontrivial X) : ∃ x : X, x ≠ 0 ∧ ∀ t, ρ t x = x := by
   classical
@@ -31,7 +25,7 @@ theorem exists_fixed_ne_zero [CharP F 2] (hT : IsPGroup 2 T) (ρ : T →* Module
   have hpos : 0 < finrank F X := Module.finrank_pos
   have hXeven : 2 ∣ Nat.card X := by
     rw [Module.natCard_eq_pow_finrank (K := F)]
-    exact (even_natCard_of_charP_two (F := F)).trans
+    exact (two_dvd_card (K := F)).trans
       (dvd_pow_self _ hpos.ne')
   have hfix : Nat.card (MulAction.fixedPoints T X) % 2 = 0 := by
     have h := hmod

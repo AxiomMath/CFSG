@@ -89,7 +89,7 @@ theorem s2019_A (hFull : S2019Full) {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   let eKS : PSimple p K ≃* PSimple p S := QuotientGroup.congr _ _ eK (Subgroup.map_center_eq eK)
   have hChevS : IsChevSimple q (PSimple p S) :=
     chev_isChevSimple_of_mulEquiv eKS.symm hChev
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hBel
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel
   have hDp : IsPGroup p D := hBp.to_le hDB
   have hBbel : IsElemAbelian p (B.map π) := CFSG.SectionRank.isElemAbelian_map hBel π
   have hcB : Nat.card (B.map π) = Nat.card B := card_map_of_isPGroup hp π hker hBp

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Formula
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Quad
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,9 +15,6 @@ variable {N : ℕ} {W : Type*} [AddCommGroup W] {M : Type*} [Group M]
 variable {θ : M →* Perm (Fin N)} {ρ : M →* AddMonoid.End W} {U : AddSubgroup W}
   {π : U →+ altHeart N} {L S : Subgroup M} {P : Subgroup (Perm (Fin N))} {ω : Perm (Fin N)}
   {Δ₀ : Finset (Fin N)} {Y : AddSubgroup W}
-
-theorem perm_inv_apply_self {α : Type*} (σ : Perm α) (x : α) : σ⁻¹ (σ x) = x :=
-  σ.symm_apply_apply x
 
 namespace E0Frame
 
@@ -35,7 +33,7 @@ theorem support_of_noDet (hD : ∀ y ∈ Y, ∀ x, x ∉ Δ₀ → ¬ E.Det y x)
   have hPP : PairPerm ω Δ₀ (p⁻¹ * θ s) := by
     refine ⟨fun y' hy' => ?_, fun x hx => ?_⟩
     · rw [Perm.mul_apply, hpx y' hy']
-      exact perm_inv_apply_self p y'
+      exact pinv_apply_self p y'
     · have hnot : ∀ w, w ∉ Δ₀ → p⁻¹ w = w := fun w hw => E.shape.Pfix _ (inv_mem hp) w hw
       rw [Perm.mul_apply]
       rcases hpair x hx with h1 | h1

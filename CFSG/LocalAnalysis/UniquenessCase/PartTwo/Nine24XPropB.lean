@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront09R912A5
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R98W
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 

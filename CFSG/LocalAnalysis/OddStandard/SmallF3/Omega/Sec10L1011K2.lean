@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011K1b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.GroupTheory.PGroup.EqBotOfNormalIsPGroupSymFive
 
 public section
 
@@ -63,7 +64,7 @@ theorem Sec1011A1.KB_onto (h : Sec1011A1 B t K φ) :
   have hUperm : ∀ σ ∈ alternatingGroup (Fin 5), ∀ u ∈ U, permVec σ u ∈ U := by
     intro σ hσ u hu
     obtain ⟨hu_even, α, hαKB, hαt⟩ := hu
-    exact ⟨isEvenVec_permVec σ hu_even, KB_image_stable h hu_even α hαKB hαt σ hσ⟩
+    exact ⟨permVec_even σ hu_even, KB_image_stable h hu_even α hαKB hαt σ hσ⟩
   by_cases hne : ∃ u ∈ U, u ≠ 0
   · intro b hb
     obtain ⟨w, hw_even, hφw⟩ := (h.core.mem_B b).1 hb
@@ -235,7 +236,7 @@ theorem sec1011_alt1_core (h : Sec1011A1 B t K φ) :
           (Subgroup.subgroupOfEquivOfLe (show Kt ≤ K from inf_le_left)).trans e
         exact (Subgroup.map_eq_bot_iff_of_injective
           (H := P.subgroupOf Z) (f := eZ.toMonoidHom) eZ.injective).mp
-          (sec1011_perm5_normal_two _ (hQnorm.map eZ.toMonoidHom eZ.surjective)
+          (eq_bot_of_normal_isPGroup_sym_five _ (hQnorm.map eZ.toMonoidHom eZ.surjective)
             (hQp.map eZ.toMonoidHom))
     have hsupZ : (sec1011_KB B K).subgroupOf K ⊔ Z = ⊤ := by
       change (sec1011_KB B K).subgroupOf K ⊔ Kt.subgroupOf K = ⊤

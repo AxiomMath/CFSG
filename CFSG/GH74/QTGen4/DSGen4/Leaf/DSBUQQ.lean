@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -185,10 +187,6 @@ theorem perm3_facts : (finRotate 3) ^ 3 = 1 ∧ (finRotate 3) ≠ 1 ∧
     (finRotate 3) ^ 2 ≠ 1 ∧ (finRotate 3) ^ 4 ≠ 1 := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-theorem card_perm3 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 theorem exists_s3_elt [Finite G] {L1 L2 S : Subgroup G}
     (hs3 : Nonempty (oTwoQuot ↥L2 ≃* Equiv.Perm (Fin 3)))
     (hO : pCoreOf 2 L2 ≤ S) (hS2 : IsPGroup 2 S)
@@ -271,11 +269,11 @@ theorem exists_s3_elt [Finite G] {L1 L2 S : Subgroup G}
     exact h2.trans this
   have hdvd6 : Nat.card H ∣ 6 := by
     have := Subgroup.card_subgroup_dvd_card H
-    rwa [card_perm3] at this
+    rwa [card_perm_three] at this
   have hne6 : Nat.card H ≠ 6 := by
     intro h6
     apply hHtop
-    exact Subgroup.eq_top_of_card_eq H (by rw [h6, card_perm3])
+    exact Subgroup.eq_top_of_card_eq H (by rw [h6, card_perm_three])
   have hcard2 : Nat.card H = 2 := by
     have hmem : Nat.card H ∈ Nat.divisors 6 := Nat.mem_divisors.2 ⟨hdvd6, by norm_num⟩
     have hdiv : Nat.divisors 6 = {1, 2, 3, 6} := by decide
@@ -310,10 +308,6 @@ theorem exists_s3_elt [Finite G] {L1 L2 S : Subgroup G}
     rw [← pow_mul] at h4
     exact perm3_facts.2.2.2 (by simpa using h4)
 
-theorem comm_of_elemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (isMulCommutative_iff.1 hE.1 ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem sq_of_elemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {a : G} (ha : a ∈ E) :
     a ^ 2 = 1 :=
   hE.2 a ha
@@ -321,7 +315,7 @@ theorem sq_of_elemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {a : G} (ha 
 theorem cj_commute {E : Subgroup G} (hE : IsElemAbelian 2 E) (u : G) {a b : G}
     (ha : a ∈ cj u E) (hb : b ∈ cj u E) : a * b = b * a := by
   rw [mem_cj] at ha hb
-  have h := comm_of_elemAbelian hE ha hb
+  have h := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE ha hb
   calc a * b = u * ((u⁻¹ * a * u) * (u⁻¹ * b * u)) * u⁻¹ := by group
     _ = u * ((u⁻¹ * b * u) * (u⁻¹ * a * u)) * u⁻¹ := by rw [h]
     _ = b * a := by group
@@ -351,7 +345,7 @@ theorem not_comm_cj [Finite G] {L1 L2 S : Subgroup G} (h : Hyp111R L1 L2 S)
     intro a ha b hb
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
     rcases ha with ha | ha <;> rcases hb with hb | hb
-    · exact comm_of_elemAbelian hEel ha hb
+    · exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hEel ha hb
     · exact hcomm a ha b hb
     · exact (hcomm b hb a ha).symm
     · exact hXcomm a ha b hb
@@ -427,18 +421,6 @@ theorem cj_centralizer_of_normalizes {S : Subgroup G} {b : G}
     calc s * (b⁻¹ * x * b) = b⁻¹ * (b * s * b⁻¹ * x) * b := by group
       _ = b⁻¹ * (x * (b * s * b⁻¹)) * b := by rw [this]
       _ = b⁻¹ * x * b * s := by group
-
-theorem comm_mem_inf {E X : Subgroup G} (hEX : E ≤ Subgroup.normalizer (X : Set G))
-    (hXE : X ≤ Subgroup.normalizer (E : Set G)) {a b : G} (ha : a ∈ E) (hb : b ∈ X) :
-    ⁅a, b⁆ ∈ E ⊓ X := by
-  constructor
-  · have e1 : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-    rw [e1]
-    refine E.mul_mem ha ?_
-    exact (Subgroup.mem_normalizer_iff.mp (hXE hb) a⁻¹).mp (E.inv_mem ha)
-  · have e2 : ⁅a, b⁆ = (a * b * a⁻¹) * b⁻¹ := by rw [commutatorElement_def]
-    rw [e2]
-    exact X.mul_mem ((Subgroup.mem_normalizer_iff.mp (hEX ha) b).mp hb) (X.inv_mem hb)
 
 theorem cj_mono (g : G) {K M : Subgroup G} (h : K ≤ M) : cj g K ≤ cj g M :=
   Subgroup.map_mono h
@@ -668,7 +650,7 @@ theorem caseC [Finite G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
       ⁅a, b⁆ ∈ E ⊓ cj y E := by
     intro a ha b hb
     rcases ha with ha | ha <;> rcases hb with hb | hb
-    · rw [commutatorElement_eq_one_iff_mul_comm.mpr (comm_of_elemAbelian hEel ha hb)]
+    · rw [commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hEel ha hb)]
       exact (E ⊓ cj y E).one_mem
     · exact comm_mem_inf hXN (hcjNE y hyP2) ha hb
     · have e1 : ⁅a, b⁆ = (⁅b, a⁆)⁻¹ := by simp only [commutatorElement_def]; group
@@ -686,7 +668,7 @@ theorem caseC [Finite G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
   have hkZc : ∀ a ∈ (E : Set G) ∪ cj y E, ∀ z' ∈ E ⊓ cj y E, a * z' = z' * a := by
     intro a ha z' hz'
     rcases ha with ha | ha
-    · exact comm_of_elemAbelian hEel ha (Subgroup.mem_inf.mp hz').1
+    · exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hEel ha (Subgroup.mem_inf.mp hz').1
     · exact hXcomm a ha z' (Subgroup.mem_inf.mp hz').2
   have hWeq : Subgroup.closure ((E : Set G) ∪ cj y E) = E ⊔ cj y E := by
     apply le_antisymm
@@ -775,7 +757,7 @@ theorem caseC [Finite G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
     intro w hw a ha b hb
     by_cases hwB : w ∈ bigB L1 L2 S
     · rw [cj_eq_self_of_mem_normalizer (hP1E (hBP1 hwB))] at hb
-      rw [commutatorElement_eq_one_iff_mul_comm.mpr (comm_of_elemAbelian hEel ha hb)]
+      rw [commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hEel ha hb)]
       exact Z0.one_mem
     · rw [← htr w hw hwB]
       exact comm_mem_inf (hEN w hw) (hcjNE w hw) ha hb
@@ -986,7 +968,7 @@ theorem leafDSBUQQ (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex)
     (le_sup_right : bigB L1 L2 S ≤ L2 ⊔ bigB L1 L2 S).trans hP2Q2
   have hBN : bigB L1 L2 S ≤ Subgroup.normalizer
       ((pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ⊔ pCoreOf 2 (L2 ⊔ bigB L1 L2 S) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hBP1Q1 hBP2Q2
+    A1a.le_normalizer_sup hBP1Q1 hBP2Q2
   have hXN : L1 ⊓ Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer
       ((pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ⊔ pCoreOf 2 (L2 ⊔ bigB L1 L2 S) : Subgroup G) : Set G) := by
     intro x hx

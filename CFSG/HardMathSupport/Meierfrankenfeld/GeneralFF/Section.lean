@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.Bridge
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.Transport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorSection
 public import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -112,7 +113,7 @@ theorem isComp_imgBin {K : Subgroup X} (hKH : K ≤ H) (hKq : CFSG.IsQuasisimple
     (hKU : ¬ K ≤ cenOn ρ K U) (hK : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K) :
     CFSG.QuasithinUnique.Setup.Family.IsComp (imgBin ρ H U hU K) (imgBin ρ H U hU H) :=
   ⟨imgBin_mono hKH, imgBin_isSubnormal hKH hK,
-    CFSG.Quasithin.B1Red.isQuasisimple_to_open (imgBin_isQuasisimple hKH hKq hKU)⟩
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (imgBin_isQuasisimple hKH hKq hKU)⟩
 
 end Transfer
 

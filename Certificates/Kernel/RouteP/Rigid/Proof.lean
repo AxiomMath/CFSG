@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.RouteP.RigidTwin
 public import CFSG.Certificates.Kernel.RouteP.TabComplete
 public import CFSG.Certificates.Kernel.Spor.PK.NatChain
 public import Certificates.Kernel.RouteP.Text.PlaneFacts
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -13,14 +18,6 @@ namespace CertificateChecks.KernelRouteP
 open CFSG.KC.RouteP CFSG.KD.RouteP CFSG.KS.RouteP CFSG.KS.PK CFSG.Sporadic.Th.Native
   CFSG.Perm.Native CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Native
   CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Rigid.Native
-
-theorem bit_test (m q : Nat) : Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 q)) = m.testBit q := by
-  rw [Nat.land_eq, Nat.shiftLeft_eq', Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow]
-  cases m.testBit q
-  · simp only [Bool.toNat_false, Nat.zero_mul]
-    rfl
-  · simp only [Bool.toNat_true, Nat.one_mul]
-    exact Nat.blt_eq.mpr (Nat.two_pow_pos q)
 
 theorem testBit_lor_bit (m x q : Nat) :
     (Nat.lor m (Nat.shiftLeft 1 x)).testBit q = (m.testBit q || decide (q = x)) := by
@@ -54,7 +51,7 @@ theorem letterM_ok (F : Nat → Nat → Nat) (h p l : Nat) {st : BS × Nat} (hs 
     MaskOK (letterM F h p st l) ∧ (letterM F h p st l).1 = BS.letter F h p st.1 l := by
   unfold letterM BS.letter
   simp only [rgSnoc_eq]
-  rw [bit_test, hs]
+  rw [CFSG.KC.CoPair.blt_land_shiftLeft, hs]
   by_cases hm : F l p ∈ st.1.pts
   · rw [decide_eq_true hm, ite_eq_left hm]
     exact ⟨hs, rfl⟩
@@ -182,7 +179,7 @@ theorem foldl_obStep_ok (F : Nat → Nat → Nat) (m n : Nat) :
     rw [List.foldl_cons, List.foldl_cons]
     apply foldl_obStep_ok F m n rs
     unfold obStep
-    rw [bit_test, h.1 r]
+    rw [CFSG.KC.CoPair.blt_land_shiftLeft, h.1 r]
     by_cases hr : r ∈ st.1
     · have hc : st.1.contains r = true := List.contains_iff_mem.mpr hr
       simp only [hr, decide_true, hc, ite_true]
@@ -228,7 +225,7 @@ theorem rg_parts :
   rw [rgRunK_eq] at h4 h5 h6 h7
   refine ⟨beq_iff_eq.1 h1, beq_iff_eq.1 h2, fun v hv => ?_, beq_iff_eq.1 h4,
     beq_iff_eq.1 h5, beq_iff_eq.1 h6, beq_iff_eq.1 h7, bne_iff_ne.1 h8,
-    fun s hs => ball_range rg_nodup s hs⟩
+    fun s hs => CFSG.all_range rg_nodup s hs⟩
   have hb := cover_of_mask h3 hv
   simp only [rgMask_bit, Bool.or_eq_true, decide_eq_true_eq] at hb
   unfold rgRuns
@@ -398,10 +395,10 @@ theorem invOK_twin {l : Nat} (hl : l < 13) :
     exact pge_inj hl hi hj e
   obtain ⟨-, hval⟩ := invT_loop _ hlt hinj 891 (Nat.le_refl _)
   unfold invOK
-  rw [allIn_iff']
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro i _ hi
   unfold ap
-  rw [invT_eq_foldl, hval i hi, toNat_ofNat_of_lt (by omega)]
+  rw [invT_eq_foldl, hval i hi, CFSG.toNat_ofNat_lt (by omega)]
   simp
 
 theorem tablesOK_true : tablesOK 891 (planeDTabs ()) = true := by
@@ -503,7 +500,7 @@ theorem allIn_false {lo hi : Nat} {p : Nat → Bool} {i : Nat} (h1 : lo ≤ i) (
     (h : p i = false) : allIn lo hi p = false := by
   rw [Bool.eq_false_iff]
   intro ha
-  rw [allIn_iff'.1 ha i h1 h2] at h
+  rw [CFSG.KS.PK.mth_allIn_iff.1 ha i h1 h2] at h
   exact Bool.noConfusion h
 
 theorem rigidOK_planeDTabs : rigidOK 891 (planeDTabs ()) (planeInterCount (planeXData ())) = true := by
@@ -528,7 +525,7 @@ theorem rigidOK_planeDTabs : rigidOK 891 (planeDTabs ()) (planeInterCount (plane
     obtain ⟨r, hr, e2⟩ := mem_rgRuns hs
     rw [← e1, e2]
     exact treeOK_rg hr
-  · rw [allIn_iff']
+  · rw [CFSG.KS.PK.mth_allIn_iff]
     intro v _ hv
     obtain ⟨s, hs, hm⟩ := hcov v hv
     obtain ⟨r, hr, e⟩ := mem_rgRuns hs

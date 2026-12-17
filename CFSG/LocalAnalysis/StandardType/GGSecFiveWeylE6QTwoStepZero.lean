@@ -5,6 +5,7 @@ public import CFSG.Open.LocalVocabulary
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoStepZeroAux
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoStepZeroAux2
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -264,7 +265,7 @@ theorem relPPrimeCore_le_and_not_two_dvd_index (hK : Nat.card K = 4) {ω : K}
     have ht_ord : orderOf (t : ↥Cbs) ∣ 2 ^ n := by
       have h := (orderOf_dvd_iff_pow_eq_one).mpr hn
       rwa [Subgroup.orderOf_mk] at h
-    have htb : (t : G) ∈ Cb := centralizer_Bstar_le_centralizer_b hbBs t.2
+    have htb : (t : G) ∈ Cb := cent_le_cent_of_mem hbBs t.2
     have htN : (t : G) ∈ Subgroup.normalizer (L : Set G) :=
       centralizer_b_le_normalizer hLb hN htb
     have htfix : ∀ z ∈ Bs ⊓ L, (t : G) * z * (t : G)⁻¹ = z := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item226Struct
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterSmall
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -11,18 +12,15 @@ namespace CFSG.RankThree.PartTwo.Sec21
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo Matrix
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 
-theorem natCard_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 :=
-  CFSG.ProperTwoGeneratedCore.Lemma37.UnitaryOuter.card_galoisField_two_zero
-
 theorem card_projSL_two_galoisField_zero : Nat.card (projSL 2 (GaloisField 2 0)) = 6 := by
   rw [Nat.card_congr (projSLTwoEquivSL (GaloisField 2 0)).toEquiv,
-    CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, natCard_galoisField_two_zero]
+    CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, card_galoisField_two_zero]
   norm_num
 
 theorem card_projSU_four_zero_dvd : Nat.card (projSU 4 2 0) ∣ 20160 := by
   classical
   let F := GaloisField 2 (2 * 0)
-  have hF : Nat.card F = 2 := natCard_galoisField_two_zero
+  have hF : Nat.card F = 2 := card_galoisField_two_zero
   let := Fintype.ofFinite F
   have hGL : Nat.card (GL (Fin 4) F) = 20160 := by
     rw [Matrix.card_GL_field, Fin.prod_univ_four, Fintype.card_eq_nat_card, hF]

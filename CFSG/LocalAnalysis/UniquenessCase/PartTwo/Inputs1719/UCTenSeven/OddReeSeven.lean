@@ -6,15 +6,10 @@ import CFSG.Walter.ReeOrder.JT.Section2
 import CFSG.Walter.ReeOrder.JT.Section7C
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 import CFSG.Monster.B.GSide.HInnerFusion
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
@@ -25,6 +20,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S218X
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21b
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 

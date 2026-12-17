@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiUCoords
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -78,11 +80,11 @@ theorem mem_szR_of_forall_map_conj_eq (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ 
     mem_centralizer_iff.mpr fun b hb => hS.t_comm b (szA₁_le T₁ hb)
   have hAΔ := szA_mem_gmsRootConjugates T₁ R₂ t
   have hnA : n ∈ normalizer ((szA₁ T₁ ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_of_map_conj_eq (hfix _ hAΔ)
+    mem_normalizer_of_map_conj_eq' (hfix _ hAΔ)
   have htA : n * t * n⁻¹ ∈ szA₁ T₁ ⊔ zpowers t :=
-    (mem_normalizer_iff.mp hnA t).mp (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.mp hnA t).mp (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨b, hb, z, hz, hbz⟩ := exists_mul_eq_of_mem_sup_zpowers htA₁ htA
-  rcases mem_zpowers_involution_eq_one_or_eq hS.t_sq hz with hz1 | hz1
+  rcases mem_zpowers_of_sq hS.t_sq hz with hz1 | hz1
   · exfalso
     apply h.conj_t_not_mem_szA₁ hc ha hK hCt n⁻¹
     rw [inv_inv, ← hbz, hz1, mul_one]
@@ -153,7 +155,7 @@ theorem mem_szR_of_forall_map_conj_eq (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ 
         have h1 := hfixφ _ hxR hxC
         have hmy : m * y * m⁻¹ ∈ T₁ ⊔ R₂ :=
           (mem_normalizer_iff.mp (h.normalizer_le_normalizer_sup ha hK hγ hmY) y).mp
-            (mem_sup_left hy)
+            (Subgroup.mem_sup_left hy)
         have hmr : m * r₀ * m⁻¹ ∈ R₂ :=
           (mem_normalizer_iff.mp (h.normalizer_le_normalizer_R₂ hS ha hK hγ hmY) r₀).mp hr₀
         rw [show m * (y * r₀ * t) * m⁻¹ = (m * y * m⁻¹) * (m * r₀ * m⁻¹) * (m * t * m⁻¹) by group,
@@ -171,7 +173,7 @@ theorem mem_szR_of_forall_map_conj_eq (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ 
         exact h3
       have hsnd : (φ (m * y * m⁻¹)).2.1 = 0 := by
         rw [h.snd_conj_T₁ hS ha hK hγ hmY hy, hmt, h.of_t]
-        simp [zero_pow (SzRadical.two_pow_ne_zero _)]
+        simp [zero_pow (two_pow_ne_zero _)]
       have hv := h.v_conj_sq_T₁ ha hK hγ hmY hy
       rw [hsnd, mul_zero, add_zero, hT y hy, hy2] at hv
       have hmb : m * b * m⁻¹ ∈ szA₁ T₁ := (mem_normalizer_iff.mp hmA₁ b).mp hb

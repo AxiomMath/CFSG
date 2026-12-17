@@ -3,11 +3,11 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFFModel
 public import CFSG.RankThree.PartTwo.Sec21.FF81Defs
 public import CFSG.LieType.CurtisTits.Conclusion
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 public import Certificates.Certificate43
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -36,22 +36,6 @@ theorem eq_or_eq_inv_of_mem_zpowers {b x : G} (hb : orderOf b = 3) (hx : x ∈ S
     rw [← hb]
     exact pow_orderOf_eq_one b
 
-theorem mem_nor_of_conj_mem [Finite G] {B : Subgroup G} {n : G}
-    (h : ∀ x ∈ B, n * x * n⁻¹ ∈ B) : n ∈ Nor B := by
-  have hle : conjBy n B ≤ B := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : conjBy n B = B := Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective])
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := by
-    have := hyx
-    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply] at this
-    exact mul_left_cancel (mul_right_cancel this)
-  exact this ▸ hy
-
 theorem inv_conj_mem_of_conj_mem [Finite G] {K : Subgroup G} {n : G}
     (h : ∀ k ∈ K, n * k * n⁻¹ ∈ K) {k : G} (hk : k ∈ K) : n⁻¹ * k * n ∈ K := by
   have hn : n ∈ Nor K := mem_nor_of_conj_mem h
@@ -67,28 +51,6 @@ def conjAut [Finite G] {K : Subgroup G} {n : G} (hn : ∀ k ∈ K, n * k * n⁻�
 
 theorem conjAut_apply [Finite G] {K : Subgroup G} {n : G} (hn : ∀ k ∈ K, n * k * n⁻¹ ∈ K)
     (y : K) : ((conjAut hn y : K) : G) = n * y * n⁻¹ := rfl
-
-theorem mem_nor_of_closure [Finite G] {S : Set G} {n : G}
-    (h : ∀ s ∈ S, n * s * n⁻¹ ∈ Subgroup.closure S) : n ∈ Nor (Subgroup.closure S) := by
-  refine mem_nor_of_conj_mem fun x hx => ?_
-  have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj n).toMonoidHom :=
-    (Subgroup.closure_le _).mpr fun s hs => by
-      simpa only [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.toMonoidHom_eq_coe,
-        _root_.MonoidHom.coe_ofClass, MulAut.conj_apply] using h s hs
-  simpa only [Subgroup.mem_comap, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass,
-    MulAut.conj_apply] using hle hx
-
-theorem mem_conjBy {g x : G} {H : Subgroup G} : x ∈ conjBy g H ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : g⁻¹ * ((MulAut.conj g).toMonoidHom y) * g = y := by
-      simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
-      group
-    rwa [e]
-  · intro hx
-    refine ⟨_, hx, ?_⟩
-    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply]
-    group
 
 theorem card_le_three_of_cyclic {P : Subgroup G} [IsCyclic P]
     (hP : CFSG.Assembly.IsElemAbelian 3 P) : Nat.card P ≤ 3 := by
@@ -202,7 +164,7 @@ theorem zs_mem_Bt (b : G) (z : Fin 3 → K) (i : Fin 3) : zs z i ∈ Bt b z :=
   tor_le_Bt b z (Subgroup.subset_closure ⟨i, rfl⟩)
 
 theorem isElemAbelian_Bt (h : SettingCore b K z) : CFSG.Assembly.IsElemAbelian 3 (Bt b z) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers h.b_cube)
+  CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.b_cube)
     (isElemAbelian_tor h.zs_pow h.zs_comm) (fun x hx y hy => by
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       exact (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp (h.tor_le_cen hy)) j
@@ -334,8 +296,8 @@ theorem mem_zpowers_of_cube (h : SettingCore b K z) {d : G} (hdb : d ∈ Cen b) 
     (hd3 : d ^ 3 = 1) : d ∈ Subgroup.zpowers b := by
   set P := Subgroup.zpowers d ⊔ Subgroup.zpowers b
   have hP : CFSG.Assembly.IsElemAbelian 3 P :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hd3)
-      (CFSG.Open.isElemAbelian_zpowers h.b_cube) (fun x hx y hy => by
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.b_cube) (fun x hx y hy => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
         exact (Commute.zpow_zpow (Subgroup.mem_centralizer_singleton_iff.mp hdb) i j).eq)
@@ -628,3 +590,16 @@ end Setting
 end CFSG.StandardType.GGFF
 
 end
+
+namespace CFSG.StandardType.FF81.PropOne
+
+public theorem conjAut_pow_apply {G : Type} [Group G] [Finite G] {K : Subgroup G} {n : G}
+    (hn : ∀ k ∈ K, n * k * n⁻¹ ∈ K) (m : ℕ) (k : K) :
+    (((GGFF.conjAut hn) ^ m) k : G) = n ^ m * (k : G) * (n ^ m)⁻¹ := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [pow_succ', MulAut.mul_apply, GGFF.conjAut_apply, ih, pow_succ']
+    group
+
+end CFSG.StandardType.FF81.PropOne

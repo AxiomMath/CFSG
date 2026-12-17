@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Fig8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.CubeConj
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -68,10 +69,10 @@ theorem exists_two_four_of_cube (hI : TwoHSInterface) {G : Type} [Group G] {a z 
       (hF2.of_isConj hx (IsConj.refl z)) (hA8 x z hx (IsConj.refl z)) y hy_orb φ s h22
     obtain ⟨_, hxtZ, hytZ, hxytZ⟩ := hfig
     rw [hs] at hxtZ hytZ hxytZ
-    have hnot_xt : ¬ IsConj a (x * t) := fun hc => not_isConj_of_isF5Type hI h (hc.trans hxtZ.symm)
-    have hnot_yt : ¬ IsConj a (y * t) := fun hc => not_isConj_of_isF5Type hI h (hc.trans hytZ.symm)
+    have hnot_xt : ¬ IsConj a (x * t) := fun hc => not_isConj_of_isF5Type' hI h (hc.trans hxtZ.symm)
+    have hnot_yt : ¬ IsConj a (y * t) := fun hc => not_isConj_of_isF5Type' hI h (hc.trans hytZ.symm)
     have hnot_xyt : ¬ IsConj a (x * y * t) :=
-      fun hc => not_isConj_of_isF5Type hI h (hc.trans hxytZ.symm)
+      fun hc => not_isConj_of_isF5Type' hI h (hc.trans hxytZ.symm)
     have hsub : {e : G | e ∈ E ∧ IsConj a e} ⊆ ({x, y, x*y, t} : Set G) := by
       intro e he
       obtain ⟨heE, heA⟩ := he

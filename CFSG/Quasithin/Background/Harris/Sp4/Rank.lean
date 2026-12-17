@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.Sp4.Setup
 public import CFSG.Quasithin.Background.Harris.Interfaces
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -124,7 +125,7 @@ theorem offender_of_setting [Finite V] {Γ A L : Subgroup (GLV V)} {m : ℕ}
     simp [piOf_apply]
   have : Fact (CFSG.Quasithin.B42Sp4.repOf (piOf L φ)).IsIrreducible :=
     ⟨repOf_piOf_isIrreducible φ hs.L_irr⟩
-  obtain ⟨hnontriv, hirr⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp
+  obtain ⟨hnontriv, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp
     (Fact.out : (CFSG.Quasithin.B42Sp4.repOf (piOf L φ)).IsIrreducible)
   have hnt : ∃ g, CFSG.Quasithin.B42Sp4.repOf (piOf L φ) g ≠ 1 :=
     ⟨invX F, fun h1 => invX_ne_one (piOf_injective L φ (LinearEquiv.toLinearMap_injective

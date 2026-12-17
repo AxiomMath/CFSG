@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecABasicV
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Vol2.Ch10StatementsB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -102,7 +103,7 @@ theorem map_modSub_conj (hV : IsElemAbelian 2 (fsuVM T L I)) {t : G} (htM : t �
     exact SecA.conj_mem_conjugate t hw'
   · intro hw
     have hw2 : w.val ∈ CFSG.conjugate ⁅fsuVM T L I, L⁆ t := by rw [hc]; exact hw
-    rw [SecA.mem_conjugate_iff] at hw2
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hw2
     refine ⟨convI hV ⟨t, htN⟩ w, ?_, ?_⟩
     · show (convI hV ⟨t, htN⟩ w).val ∈ ⁅fsuVM T L I, L⁆
       rw [convI_apply_val]
@@ -141,10 +142,10 @@ theorem six_facts (hF : Fact10_2_7Six) (h37 : Vol2Native.A37ForSQTKCat)
   have hW := modSub_sup_eq_top hV (commutator_le_fsuVM (I := I) hLM)
     (commutator_le_fsuVM (I := I) hLtM) hsup
   have hN1 : L ≤ Subgroup.normalizer ((⁅fsuVM T L I, L⁆ : Subgroup G) : Set G) :=
-    SecA.le_normalizer_commutator (hLM.trans hMN) Subgroup.le_normalizer
+    A5.le_normalizer_commutator (hLM.trans hMN) Subgroup.le_normalizer
   have hN2 : CFSG.conjugate L t ≤
       Subgroup.normalizer ((⁅fsuVM T L I, CFSG.conjugate L t⁆ : Subgroup G) : Set G) :=
-    SecA.le_normalizer_commutator (hLtM.trans hMN) Subgroup.le_normalizer
+    A5.le_normalizer_commutator (hLtM.trans hMN) Subgroup.le_normalizer
   have hC2 := Subgroup.le_centralizer_iff.mp hV2
   have hC1 := Subgroup.le_centralizer_iff.mp hV1
   have hnorm : autI hV (fsuM T L) ≤ Subgroup.normalizer

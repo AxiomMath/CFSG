@@ -1,7 +1,10 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29JBMu
-public import CFSG.GH74.Generic.BProg.B3.S3Sec29D6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -31,7 +34,7 @@ theorem part_b_of_MuL (hKS : S3Sec29C.S16cKG) {L : Subgroup G} (hMu : MuPkgL K A
   intro hyP
   have hZ := B1.PilotS3.center_trivial_of_shape3 hM h3
   have h1 : y = 1 := S3Ctx29.eq_one_of_mem_cSec hZ (Subgroup.zpowers_le.2 hyM)
-    (S3Sec29D6.isPGroup_zpowers_of_orderOf_two hy) (Subgroup.mem_zpowers y) (hcore hyP)
+    (isPGroup_zpowers_of_two hy) (Subgroup.mem_zpowers y) (hcore hyP)
   rw [h1, orderOf_one] at hy
   omega
 
@@ -45,17 +48,17 @@ theorem piC_y_eq_central_L (hKS : S3Sec29C.S16cKG) (h : Ctx29w G x K A B Q y y D
     {z : ↥(S3.imgBar y J)} (hz : SL2Data ↥(S3.imgBar y J) z) :
     (z : CentralizerBar y) = piC y y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJ := S3Sec29D2.J_comp h
+  have hJ := S3Sec29Cw.J_comp h
   set JS := Jss y L with hJS
-  have hy2 : y * y = 1 := S3Sec29D6.mul_self_of_orderOf_two h.y_ord
+  have hy2 : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two h.y_ord
   have hyC : y ∈ centralizer ({y} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hBy := S3Sec29D2.B_le_centralizer_y h
-  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := S3Sec29D2.exists_E h
+  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := Ctx29w.exists_E h
   obtain ⟨hxB0, -⟩ := S3Sec29D2.B_decomp h ⟨hEK, hAE, hEel, hE4⟩
   have hxB : x ∈ B := (Subgroup.mem_inf.1 hxB0).1
   have hxQ : x ∈ Q := h.B0_le_Q hxB0
   have hx2' : orderOf x = 2 := h.circ.1.1.1.1
-  have hx2 : x * x = 1 := S3Sec29D6.mul_self_of_orderOf_two hx2'
+  have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2'
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have hxC : x ∈ centralizer ({y} : Set G) := hBy hxB
   have hxL : x ∈ normalizer ((L : Subgroup G) : Set G) := hBL hxB

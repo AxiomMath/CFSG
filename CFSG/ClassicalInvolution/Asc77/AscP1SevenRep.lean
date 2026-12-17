@@ -131,3 +131,18 @@ theorem exists_mem_closure_of_mem_closure_piG {L : Set G}
 end Thompson
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.T8YY
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77.Thompson
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.Thompson.Ctx.mem_W_of_isUniqueInvolution (c : Ctx p f Ω W) (σ : Rep Ω W) {v : G}
+    (hv : IsUniqueInvolution σ.K v) : v ∈ W :=
+  (uniqueInvolution_mem_W c.hp c.hq c.hΩ c.hW σ.hK σ.hR σ.hRK hv).2
+
+end CFSG.ClassicalInvolution.Asc77.T8YY

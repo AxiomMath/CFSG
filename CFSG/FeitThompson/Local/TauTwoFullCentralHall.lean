@@ -22,6 +22,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -36,14 +38,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem coprime_of_forall_prime_not_dvd {a b : ℕ}
-    (h : ∀ q : ℕ, q.Prime → q ∣ a → ¬ q ∣ b) : a.Coprime b := by
-  rw [Nat.Coprime]
-  by_contra hne
-  have hp := Nat.minFac_prime hne
-  exact h _ hp ((Nat.minFac_dvd _).trans (Nat.gcd_dvd_left a b))
-    ((Nat.minFac_dvd _).trans (Nat.gcd_dvd_right a b))
-
 theorem not_dvd_index_of_pow_factorization_dvd {X : Type*} [Group X] [Finite X] {q : ℕ}
     (hq : q.Prime) {K : Subgroup X}
     (hdvd : q ^ (Nat.card X).factorization q ∣ Nat.card ↥K) : ¬ q ∣ K.index := by
@@ -57,7 +51,7 @@ theorem not_dvd_index_of_pow_factorization_dvd {X : Type*} [Group X] [Finite X] 
   have hfac := Nat.factorization_mul (a := Nat.card ↥K) (b := K.index) Nat.card_pos.ne' hidx0
   rw [hmul] at hfac
   have h2 := congrArg (fun f => f q) hfac
-  simp only [Finsupp.coe_add, Pi.add_apply] at h2
+  simp only [FunLike.coe_add, Pi.add_apply] at h2
   omega
 
 theorem pow_factorization_dvd_natCard_of_isHallPiSubgroup {X : Type*} [Group X] [Finite X]
@@ -70,14 +64,10 @@ theorem pow_factorization_dvd_natCard_of_isHallPiSubgroup {X : Type*} [Group X] 
   have hfac := Nat.factorization_mul (a := Nat.card ↥K) (b := K.index) Nat.card_pos.ne' hidx0
   rw [hmul] at hfac
   have h2 := congrArg (fun f => f q) hfac
-  simp only [Finsupp.coe_add, Pi.add_apply] at h2
+  simp only [FunLike.coe_add, Pi.add_apply] at h2
   rw [Nat.factorization_eq_zero_of_not_dvd hnd] at h2
   refine (Nat.Prime.pow_dvd_iff_le_factorization hq Nat.card_pos.ne').2 ?_
   omega
-
-theorem natCard_subgroupOf_eq_natCard_of_le {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H :=
-  Nat.card_congr (subgroupOfEquivOfLe h).toEquiv
 
 theorem centerIn_fittingIn_eq_centreIn_mixedFitting [Finite G] (E : Subgroup G) :
     centerIn (fittingIn E) = centreIn (mixedFitting E) := by
@@ -131,7 +121,7 @@ theorem FBG_tau_two_full_central_hall
   have hZab : IsMulCommutative ↥Z := isMulCommutative_centreIn _
   have hEnormZ : E ≤ normalizer ((Z : Subgroup G) : Set G) := by
     rw [hZdef, centreIn_eq]
-    refine le_normalizer_inf_centralizer_self_of_le_normalizer ?_
+    refine RankThree.PartTwo.Sec15.Sylow155T.le_normalizer_inf_centralizer ?_
     rw [mixedFitting_eq]
     exact le_normalizer_map_subtype_of_characteristic _ le_normalizer
   have hZnormal : (Z.subgroupOf E).Normal := (normal_subgroupOf_iff_le_normalizer hZE).2 hEnormZ
@@ -177,7 +167,7 @@ theorem FBG_tau_two_full_central_hall
   have hE₂Z : E₂ ≤ Z := by
     have hn := hZnormal
     have hcop : (Nat.card ↥(E₂.subgroupOf E)).Coprime (Z.subgroupOf E).index := by
-      refine coprime_of_forall_prime_not_dvd fun r hr hrdvd => ?_
+      refine Nat.coprime_of_dvd fun r hr hrdvd => ?_
       refine hZidx r (hE₂π r (Nat.mem_primeFactors.2 ⟨hr, ?_, Nat.card_pos.ne'⟩))
       rwa [natCard_subgroupOf_eq_natCard_of_le hE₂E] at hrdvd
     have hle : E₂.subgroupOf E ≤ Z.subgroupOf E := le_of_coprime_natCard_index hcop

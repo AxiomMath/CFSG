@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.GroupTheory.PerfectCoverProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem commute_of_commute_map_of_conj_inv {Γ X : Type*} [Group Γ] [Group X]
         (Subgroup.mem_center_iff.mp (hcen hk1) a⁻¹).symm,
       show (t * b * t⁻¹ * b⁻¹) * b = b * (t * b * t⁻¹ * b⁻¹) from
         (Subgroup.mem_center_iff.mp (hcen hk2) b).symm,
-      PerfectCover.commutatorElement_mul_mul_of_mem_center (hcen hk1) (hcen hk2), hcinv]
+      CFSG.commutatorElement_mul_center (hcen hk1) (hcen hk2), hcinv]
   have h2 : ⁅a, b⁆ ^ 2 = 1 := by
     have hzc : t * ⁅a, b⁆ * t⁻¹ = ⁅a, b⁆ := by
       have hc : t * ⁅a, b⁆ = ⁅a, b⁆ * t := Subgroup.mem_center_iff.mp hcZ t

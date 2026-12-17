@@ -14,6 +14,7 @@ import CFSG.RankThree.PartOne.SPOR.MonsterOrder
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Monster.Generated.FiniteSimple
 public import CFSG.YGroups.Y433.TwoCentral
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -22,22 +23,9 @@ open CFSG.Monster.Generated (Gmat)
 
 namespace CFSG.RankThree.PartOne.SPOR
 
-theorem allInner_Gmat :
-    ∀ α : MulAut Gmat, ∃ g : Gmat, α = MulAut.conj g :=
-  CFSG.ComponentClassification.BMCase.gmat_automorphisms_inner
-    (CFSG.Monster.Existence.Hmat_perfect_and_inner_of_Co1_inner
-      (Sporadic.Co1Schreier.full_automorphisms_inner_of_inputs
-          Sporadic.Co2Schreier.CTUC_Co2_full_automorphisms_inner)).2
-
-theorem fM_terminal_order' :
-    CFSG.YGroups.Q343N ≤ Nat.card (CFSG.YGroups.y443H.map CFSG.YGroups.Y443.fM) :=
-  terminal_order' CFSG.YGroups.Y443.fM CFSG.YGroups.Y443.fM_C_ne_one
-    ⟨CFSG.YGroups.Y443.fM (CFSG.YGroups.Y443.axElt CFSG.YGroups.Y443.y443U11),
-      ⟨_, CFSG.YGroups.Y443.axElt_U11_mem_H, rfl⟩, CFSG.YGroups.Y443.orderOf_fM_b1⟩
-
 theorem fM_surjective :
     Function.Surjective CFSG.YGroups.Y443.fM :=
-  CFSG.YGroups.Y443.fM_surjective_of_order fM_terminal_order'
+  CFSG.YGroups.Y443.fM_surjective_of_order CFSG.YGroups.Y443.fM_terminal_order
 
 theorem mulEquiv_Gmat_of_simple
     {T : Type*} [Group T] [IsSimpleGroup T] (e : T ≃* NativeSporadic.Carrier .M) :

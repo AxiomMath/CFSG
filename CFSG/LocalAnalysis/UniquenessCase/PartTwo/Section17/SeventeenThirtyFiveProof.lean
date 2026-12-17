@@ -16,6 +16,8 @@ public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirtyFive
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22uc
 
 public section
 
@@ -107,7 +109,7 @@ theorem seventeen_thirtyfive_one_at_of_fixV (D : Data G) {V₀ V : Subgroup G}
     have h := h34.2.1 L n c
     change E3.mParam (Mbar D.M V₀ V hV) ≤ 2 * n + D.k at h
     omega
-  have hWsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hWsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   rcases Nat.lt_or_ge n 3 with hn3 | hn3
   · obtain rfl : n = 2 := by omega
     have hm5 : E3.mParam (Mbar D.M V₀ V hV) < 2 * 2 + 2 := by
@@ -211,11 +213,11 @@ theorem seventeen_thirtyfive_one
         intro u hu
         exact mem_fixV.2 fun x hx => mem_fixV.1 hu x (hKleH hx)
       obtain ⟨W', hW'disj, hW'sup⟩ :=
-        CFSG.Quasithin.B3.exists_complement (s15_Infra_vtil_sq_eq_one V₀ V hV) (fixV H)
+        CFSG.Quasithin.B3.exists_complement (s15_LP_vtil_sq_eq_one V₀ V hV) (fixV H)
       have hW'sup' : W' ⊔ fixV H = ⊤ := by rw [sup_comm]; exact hW'sup
       have hW'disj' : W' ⊓ fixV H = ⊥ := by rw [inf_comm]; exact hW'disj
       obtain ⟨W'', -, hdisj, hsup, hWeq, hnatW⟩ :=
-        hH1 (Vtil V₀ V hV) (s15_Infra_vtil_sq_eq_one V₀ V hV) Kbar n hSU hn2
+        hH1 (Vtil V₀ V hV) (s15_LP_vtil_sq_eq_one V₀ V hV) Kbar n hSU hn2
           (fixV H) W' hZstab hZfix hW'sup' hW'disj' hnat
       refine ⟨?_, hm⟩
       rw [hWeq] at hnatW
@@ -341,7 +343,7 @@ theorem factorization_three_card_of_isSU3_bar2 {L : Subgroup G}
     Nat.factorization_eq_zero_of_not_dvd (fun hd => by
       exact absurd (Nat.prime_three.dvd_of_dvd_pow hd) (by norm_num))
   have h62400 : (62400 : ℕ).factorization 3 = 1 := by decide +kernel
-  rw [hk, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply, h3pow,
+  rw [hk, Nat.factorization_mul (by positivity) (by norm_num), add_apply, h3pow,
     zero_add, h62400]
 
 theorem card_sylow_three_of_isSU3_bar2 {L P : Subgroup G}
@@ -362,7 +364,7 @@ theorem not_nine_dvd_card_of_isSU3_bar2 {L : Subgroup G}
     exact Nat.card_pos.ne' hm
   have h9fac : (3 ^ 2 : ℕ).factorization 3 = 2 := by decide +kernel
   rw [hm, show 9 * m = 3 ^ 2 * m by norm_num, Nat.factorization_mul (by norm_num) hm0,
-    Finsupp.add_apply, h9fac] at hfac
+    add_apply, h9fac] at hfac
   omega
 
 theorem card_le_three_of_isPGroup_three_le {L X : Subgroup G}
@@ -503,51 +505,6 @@ theorem isStronglyPEmbedded_three_of_three_conj (D : Data G) (h82 : F08.R82 D)
       Or.inr ⟨a, b, c, hcalc a (by simp), hcalc b (by simp), hcalc c (by simp),
         hrk a (by simp), hrk b (by simp), hrk c (by simp),
         hle a (by simp), hle b (by simp), hle c (by simp), hset⟩⟩
-
-theorem le_centralizer_of_isPGroup_three_card_three
-    {R P : Subgroup G}
-    (hR : IsPGroup 3 R) (hPR : P ≤ R) (hPN : R ≤ Subgroup.normalizer (P : Set G))
-    (hPcard : Nat.card P = 3) :
-    P ≤ Subgroup.centralizer (R : Set G) := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hPn : (P.subgroupOf R).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hPR).2 hPN
-  have hcardSub : Nat.card ↥(P.subgroupOf R) = 3 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPR).toEquiv, hPcard]
-  have hcyc : IsCyclic ↥(P.subgroupOf R) := isCyclic_of_prime_card hcardSub
-  have hAut : Nat.card (MulAut ↥(P.subgroupOf R)) = 2 := by
-    rw [IsCyclic.card_mulAut, hcardSub, Nat.totient_prime Nat.prime_three]
-  have hRcard : ∃ k : ℕ, Nat.card R = 3 ^ k := hR.exists_card_eq
-  intro p hp
-  rw [Subgroup.mem_centralizer_iff]
-  intro r hr
-  let rR : ↥R := ⟨r, hr⟩
-  let φ : MulAut ↥(P.subgroupOf R) := MulAut.conjNormal rR
-  have hφdvd : orderOf φ ∣ orderOf rR := orderOf_map_dvd _ rR
-  have hr3 : orderOf rR ∣ Nat.card R := by simpa [rR] using Subgroup.orderOf_dvd_natCard R hr
-  have hφ3 : orderOf φ ∣ 3 ^ (Classical.choose hRcard) := by
-    rw [← Classical.choose_spec hRcard]
-    exact hφdvd.trans hr3
-  have hφ2 : orderOf φ ∣ 2 := by
-    have h := Subgroup.orderOf_dvd_natCard
-      (⊤ : Subgroup (MulAut ↥(P.subgroupOf R))) (Subgroup.mem_top φ)
-    rwa [Subgroup.card_top, hAut] at h
-  have hcop : Nat.Coprime 2 (3 ^ Classical.choose hRcard) := by
-    have h23 : Nat.Coprime 2 3 := by norm_num
-    simpa using h23.pow_right (Classical.choose hRcard)
-  have hgcd : Nat.gcd 2 (3 ^ Classical.choose hRcard) = 1 := hcop.gcd_eq_one
-  have h1 : orderOf φ = 1 := by
-    have h := Nat.dvd_gcd hφ2 hφ3
-    rw [hgcd] at h
-    exact Nat.dvd_one.mp h
-  have hφ1 : φ = 1 := orderOf_eq_one_iff.mp h1
-  let pS : ↥(P.subgroupOf R) := ⟨⟨p, hPR hp⟩, by simpa [Subgroup.mem_subgroupOf] using hp⟩
-  have hval : ((φ pS : ↥(P.subgroupOf R)) : ↥R) = (⟨p, hPR hp⟩ : ↥R) := by rw [hφ1]; rfl
-  have hval' : r * p * r⁻¹ = p := by
-    simpa [φ, rR, MulAut.conjNormal_apply, pS] using congrArg Subtype.val hval
-  calc r * p = (r * p * r⁻¹) * r := by group
-    _ = p * r := by rw [hval']
 
 theorem two_le_pRank_five_centralizer_of_isSU3_pair (D : Data G) {L K P₀ P₁ R : Subgroup G}
     (hL : L ∈ calC D.M) (hK : K ∈ calC D.M) (hne : K ≠ L)
@@ -827,8 +784,8 @@ theorem two_le_pRank_five_centralizer_of_isSU3_pair (D : Data G) {L K P₀ P₁ 
   have hQbel : IsElemAbelian 5 Qb := by
     unfold Qb
     exact IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers (by simpa [hq0Bord] using pow_orderOf_eq_one q0B))
-      (CFSG.Open.isElemAbelian_zpowers (by simpa [hq1Bord] using pow_orderOf_eq_one q1B)) hcommQ
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hq0Bord] using pow_orderOf_eq_one q0B))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hq1Bord] using pow_orderOf_eq_one q1B)) hcommQ
   have hQb5 : IsPGroup 5 Qb := hQbel.isPGroup
   have hdisjQ : Disjoint (Subgroup.zpowers q0B) (Subgroup.zpowers q1B) := by
     rw [Subgroup.disjoint_def]
@@ -916,7 +873,7 @@ theorem two_le_pRank_five_centralizer_of_isSU3_pair (D : Data G) {L K P₀ P₁ 
   have hQcard : Nat.card ↥(Q.map gGD) = 5 ^ 2 := by
     rw [Subgroup.card_map_of_injective hgGDinj]
     have h1 : Nat.card ↥Q = Nat.card ↥(Q.map f) :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker f Q hQdisj).symm
+      (RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint f Q hQdisj).symm
     rw [h1, hQmap,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQbC_le).toEquiv, hQbcard]
     norm_num
@@ -1047,8 +1004,8 @@ theorem seventeen_thirtyfive_two_L0 (D : Data G) {V₀ V : Subgroup G}
       have hfac := congrArg (fun t : ℕ => t.factorization 3) hcardProd
       rw [show K ⊔ L = L0 by rw [sup_comm]] at hfac
       rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply, h3L, h3K, h3I] at hfac
+        add_apply, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
+        add_apply, h3L, h3K, h3I] at hfac
       omega
     obtain ⟨P0, hP0syl⟩ := CFSG.ABGLocalTools.exists_isSylowOf 3 L
     have hP0card : Nat.card P0 = 3 :=
@@ -1057,7 +1014,7 @@ theorem seventeen_thirtyfive_two_L0 (D : Data G) {V₀ V : Subgroup G}
     have hP0M : P0 ≤ D.M := hP0L.trans c.mem_calC.1.le
     have hP0p : IsPGroup 3 P0 := hP0syl.isPGroup
     obtain ⟨R, hRsyl, hP0R⟩ :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge (K := D.M) hP0M hP0p
+      RankThreeTheoremC.zje_exists_isSylowOf_ge (K := D.M) hP0M hP0p
     have hpairL : ∀ r ∈ R, L.map (MulAut.conj r).toMonoidHom = L ∨
         L.map (MulAut.conj r).toMonoidHom = K := by
       intro r hr
@@ -1106,7 +1063,7 @@ theorem seventeen_thirtyfive_two_L0 (D : Data G) {V₀ V : Subgroup G}
     have hKL0rel_ne : K.relIndex L0 ≠ 0 := Subgroup.relIndex_ne_zero
     have hfacKL0 : (K.relIndex L0).factorization 3 = 1 := by
       have hfac := congrArg (fun t : ℕ => t.factorization 3) hrelcard
-      rw [Nat.factorization_mul hKL0rel_ne (Nat.card_pos.ne'), Finsupp.add_apply,
+      rw [Nat.factorization_mul hKL0rel_ne (Nat.card_pos.ne'), add_apply,
         hL0fac, h3K] at hfac
       omega
     have hleDK : (R ⊓ L0) ⊔ K ≤ L0 := sup_le inf_le_right hKleL0
@@ -1173,10 +1130,10 @@ theorem seventeen_thirtyfive_two_L0 (D : Data G) {V₀ V : Subgroup G}
     have hP1card' : Nat.card P1 = 3 := hP1card
     have hP0cent : P0 ≤ Subgroup.centralizer (R : Set G) := by
       rw [hP0eqR]
-      exact le_centralizer_of_isPGroup_three_card_three hRsyl.isPGroup inf_le_left
+      exact le_centralizer_of_normal_of_card hRsyl.isPGroup inf_le_left
         hRnormP0 (by rw [← hP0eqR]; exact hP0card)
     have hP1cent : P1 ≤ Subgroup.centralizer (R : Set G) :=
-      le_centralizer_of_isPGroup_three_card_three hRsyl.isPGroup inf_le_left hRnormP1
+      le_centralizer_of_normal_of_card hRsyl.isPGroup inf_le_left hRnormP1
         hP1card'
     have hcommPP : ∀ a ∈ P0, ∀ b ∈ P1, a * b = b * a := by
       intro a ha b hb

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Helpers
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.LayerLemma
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt6
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt69
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -103,15 +105,6 @@ end Prelim
 section Cor
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_le_left_of_normalizes {X Y : Subgroup G} (hY : Y ≤ normalizer (X : Set G)) : ⁅X, Y⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have h1 : y * x⁻¹ * y⁻¹ ∈ X := (mem_normalizer_iff.mp (hY hy) x⁻¹).mp (X.inv_mem hx)
-  have : ⁅x, y⁆ = x * (y * x⁻¹ * y⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [this]
-  exact X.mul_mem hx h1
 
 omit [Finite G] in
 theorem conj_mem_commutator {P Y : Subgroup G} {c : G} (hP : c ∈ normalizer (P : Set G))
@@ -214,16 +207,16 @@ theorem prop6_5_of (h62 : Prop6_2) : Prop6_5 := by
 theorem prop6_6_of (h61 : Prop6_1) (h65 : Prop6_5) : Prop6_6 := by
   intro G _ _ z k S M p hC X hXE hX0 hXz
   have hp := hC.prime
-  have hzP : z ∈ normalizer ((Op p M : Subgroup G) : Set G) := le_normalizer_Op p M hC.z_mem
+  have hzP : z ∈ normalizer ((Op p M : Subgroup G) : Set G) := Thm2.le_normalizer_Op' p M hC.z_mem
   have hAP : ⁅Op p M, zpowers z⁆ ≤ Op p M :=
-    commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzP)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzP)
   have hA0 : ⁅Op p M, zpowers z⁆ ≠ ⊥ := by
     intro h
     apply hC.not_cen
     have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
     exact this.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers z)))
   have hAC : Cen z ≤ normalizer ((⁅Op p M, zpowers z⁆ : Subgroup G) : Set G) := fun c hc =>
-    le_normalizer_commutator_zpowers (le_normalizer_Op p M (hC.cen_le hc)) hc
+    le_normalizer_commutator_zpowers (Thm2.le_normalizer_Op' p M (hC.cen_le hc)) hc
   have hAz : z ∈ normalizer ((⁅Op p M, zpowers z⁆ : Subgroup G) : Set G) := hAC (mem_Cen_self z)
   have hAc : ⁅⁅Op p M, zpowers z⁆, zpowers z⁆ = ⁅Op p M, zpowers z⁆ :=
     commutator_zpowers_idem (A := Op p M) hC.orderOf_z hp hC.p_ne_two (isPGroup_Op p hp M) hzP

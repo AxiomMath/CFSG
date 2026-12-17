@@ -71,7 +71,7 @@ theorem exists_stabilizer_alternating {C : Type} [Group C] [Finite C] {Q : Subgr
       have hcalc : ⁅t * (t⁻¹ * (g : C)), q⁆ = t * ⁅t⁻¹ * (g : C), q⁆ * t⁻¹ := by
         rw [commutatorElement_mul_left_eq_conj_mul, hcommt, mul_one]
       rw [hcalc]
-      exact conj_mem_centerOf hcommy t
+      exact fiberLe_conj_mem_centerOf hcommy t
   have hmemdesc : ∀ x : ↥(baseSub Q e) ⧸ Q',
       x ∈ K.comap (psiBase Q e) ↔ ∃ g : ↥(baseSub Q e),
         (g : ↥(baseSub Q e) ⧸ Q') = x ∧ ⁅g, q'⁆ ∈ centerOf Q' := by

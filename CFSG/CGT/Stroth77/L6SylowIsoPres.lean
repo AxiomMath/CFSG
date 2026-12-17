@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.Tactic.Group
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -237,15 +238,6 @@ theorem conj_mem_closure_cab201 {g : H} (hg : g * g = 1)
     · simpa [hginv] using h2
     · simpa [hginv] using h3
   simpa [MulAut.conj_apply] using hle hd
-
-theorem mem_closure_cab201_c : c ∈ Subgroup.closure ({c, a, b} : Set H) :=
-  Subgroup.subset_closure (by simp)
-
-theorem mem_closure_cab201_a : a ∈ Subgroup.closure ({c, a, b} : Set H) :=
-  Subgroup.subset_closure (by simp)
-
-theorem mem_closure_cab201_b : b ∈ Subgroup.closure ({c, a, b} : Set H) :=
-  Subgroup.subset_closure (by simp)
 
 theorem Rel201.conj_mem (h : Rel201 m c a b uv t u f) {g : H} (hg : g = uv ∨ g = t ∨ g = u ∨ g = f)
     {d : H} (hd : d ∈ Subgroup.closure ({c, a, b} : Set H)) :

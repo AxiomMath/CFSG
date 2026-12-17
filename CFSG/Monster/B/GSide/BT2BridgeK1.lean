@@ -16,10 +16,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8
 
 theorem k1Bad_root : K1Bad k1Root := ⟨by decide, by decide⟩
 
-theorem k1_reach : ∀ v : Fin 8 → ZMod 2, K1Bad v →
-    v = k1Root ∨ K1Edge k1Root v ∨ ∃ m, K1Bad m ∧ K1Edge k1Root m ∧ K1Edge m v :=
-  Certificates.certificate3130
-
 theorem ne_zero_of_k1Bad {v : Fin 8 → ZMod 2} (hv : K1Bad v) : (0 : Fin 8 → ZMod 2) ≠ v := by
   rintro rfl
   have h := hv.2
@@ -96,7 +92,7 @@ theorem triRel_of_k1Edge
 theorem triRel_sigma_root
     {v : Fin 8 → ZMod 2} (hv : K1Bad v) :
     TriRel cgraph IsType1782 cv0 cw0 (sigVert k1Root) (sigVert v) := by
-  rcases k1_reach v hv with rfl | he | ⟨m, hm, he₁, he₂⟩
+  rcases Certificates.certificate3130 v hv with rfl | he | ⟨m, hm, he₁, he₂⟩
   · exact TriRel.refl _ _ _
   · exact triRel_of_k1Edge k1Bad_root hv he
   · exact (triRel_of_k1Edge k1Bad_root hm he₁).trans (adj_cw0_sigVert hm)

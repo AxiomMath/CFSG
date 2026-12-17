@@ -36,12 +36,12 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
 import CFSG.Quasithin.Vol2.Ch11StatementsC
 import CFSG.RankThree.PartTwo.Sec8.Steps
+import Certificates.Certificate7014
 
 public section
 
@@ -96,7 +96,7 @@ theorem ggNbrLSideNoPSL3_twF4
     (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroupCongrEquiv eR φ).trans
       ((MulEquiv.subgroupCongr (by rw [hyconj])).trans
         ((MulEquiv.subgroupCongr
-          (CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj y)).trans eSU))
+          (HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj y)).trans eSU))
   have hCq : CFSG.IsQuasisimple ↥(fixSubgroup φ) :=
     CFSG.IsQuasisimple.of_mulEquiv E hq
   have : Finite ↥(ReeTag.F4.reeGamma K' a) := Subtype.finite

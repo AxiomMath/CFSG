@@ -142,7 +142,7 @@ theorem exists_elation91 (h34 : Stroth34Statement) {n : ℕ} {C B₁ A₁ : Subg
     have hf0 : f₂ ⟨M₀.π b, hyW⟩ = 0 := by rw [hyv, map_smul, hf₂B, smul_zero]
     rw [hf0, zero_smul, add_zero] at hy
     have hπ : M₀.π (l * b * l⁻¹) = M₀.π b := by rw [hS' b hbQ]; exact hy
-    have hlbQ : l * b * l⁻¹ ∈ Q := conj_mem_Q91 hcC hlM hbQ
+    have hlbQ : l * b * l⁻¹ ∈ Q := HS93.norm_Q hcC hlM hbQ
     have hz := (M₀.pi_eq_iff hlbQ hbQ).mp hπ
     have e : ⁅l, b⁆ = (l * b * l⁻¹) * ((l * b * l⁻¹)⁻¹ * b)⁻¹ * (l * b * l⁻¹)⁻¹ := by
       simp only [commutatorElement_def]; group
@@ -159,7 +159,7 @@ theorem exists_elation91 (h34 : Stroth34Statement) {n : ℕ} {C B₁ A₁ : Subg
       have hπ : M₀.π (l * a₀ * l⁻¹) = M₀.π a₀ + b₂ := by rw [hS' a₀ ha₀Q]; exact hy
       have hπ' : M₀.π (a₀ * c₁) = M₀.π (l * a₀ * l⁻¹) := by
         rw [M₀.π_mul _ ha₀Q _ hc₁Q, hπ, hc₁π]
-      exact (M₀.pi_eq_iff (Q.mul_mem ha₀Q hc₁Q) (conj_mem_Q91 hcC hlM ha₀Q)).mp hπ'
+      exact (M₀.pi_eq_iff (Q.mul_mem ha₀Q hc₁Q) (HS93.norm_Q hcC hlM ha₀Q)).mp hπ'
 
 end HS9
 

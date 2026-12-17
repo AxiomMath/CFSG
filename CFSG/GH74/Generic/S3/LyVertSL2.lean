@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
 public import CFSG.ClassicalInvolution.SL2Facts
 public import CFSG.LocalAnalysis.ComponentInitial.SwappedQuasisimple
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -199,28 +200,6 @@ theorem commute_of_commute_nonscalar {G A B : Matrix (Fin 2) (Fin 2) F}
   · simp only [Fin.mk_one, Fin.isValue, Matrix.mul_apply, Fin.sum_univ_two]
     linear_combination -c1
 
-theorem eq_of_inv_mul_mem_center {P Q : Type*} [Group P] [Group Q] (hP : Group.IsPerfect P)
-    (f g : P →* Q) (h : ∀ b, (f b)⁻¹ * g b ∈ Subgroup.center Q) : f = g := by
-  have hcomm : commutator P ≤ f.eqLocus g := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have hga : g a = f a * ((f a)⁻¹ * g a) := by group
-    have hgb : g b = f b * ((f b)⁻¹ * g b) := by group
-    have hc1 := h a
-    have hc2 := h b
-    change f ⁅a, b⁆ = g ⁅a, b⁆
-    rw [map_commutatorElement, map_commutatorElement, hga, hgb]
-    have hz1 : Commute ((f a)⁻¹ * g a) (f b) := (Subgroup.mem_center_iff.mp hc1 (f b)).symm
-    have hz2 : Commute ((f a)⁻¹ * g a) ((f b)⁻¹ * g b) := (Subgroup.mem_center_iff.mp hc1 _).symm
-    have hz3 : Commute ((f b)⁻¹ * g b) (f a) := (Subgroup.mem_center_iff.mp hc2 (f a)).symm
-    exact (CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_mul_of_commute hz1 hz2 hz3).symm
-  have htop : f.eqLocus g = ⊤ := by
-    rw [eq_top_iff, ← hP.commutator_eq_top]
-    exact hcomm
-  ext b
-  have : b ∈ f.eqLocus g := by rw [htop]; exact Subgroup.mem_top b
-  exact this
-
 theorem fix_glConj_abelian {G : GL (Fin 2) F}
     (hG : ¬ ∃ r : F, (G : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) r)
     {a b : SL(2, F)} (ha : glConj G a = a) (hb : glConj G b = b) : a * b = b * a := by
@@ -321,7 +300,7 @@ theorem sl2_involution_normal_form [Finite F] (hodd : Odd (Nat.card F)) (h3 : 3 
     (β : MulAut SL(2, F)) (hβ : β * β = 1) (hout : β ∉ (glConjHom (F := F)).range) :
     ∃ (σ : F ≃+* F) (P : GL (Fin 2) F), σ ≠ 1 ∧ (∀ x, σ (σ x) = x) ∧
       ∀ a : SL(2, F), β a = glConj P (sl2Map σ (glConj P⁻¹ a)) := by
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have h2F : (2 : F) ≠ 0 := Ring.two_ne_zero hF2
   have hK : IsOddPrimePower (Nat.card F) := isOddPrimePower_card_of_odd hodd
   obtain ⟨f, -, hKcard⟩ := card_eq_ringChar_pow (F := F)
@@ -386,7 +365,7 @@ theorem sl2_involution_normal_form [Finite F] (hodd : Odd (Nat.card F)) (h3 : 3 
       · rw [Fintype.card_fin, inv_pow, hu2, inv_one]
       · rw [Matrix.SpecialLinearGroup.coe_mul, hYX, Matrix.mul_smul, hXiX, Matrix.scalar_apply,
           Matrix.smul_one_eq_diagonal]
-    have := eq_of_inv_mul_mem_center (CFSG.ClassicalInvolution.sl2_isPerfect h4) β.toMonoidHom
+    have := hom_eq_of_central_diff (CFSG.ClassicalInvolution.sl2_isPerfect h4) β.toMonoidHom
       ((sl2Map σ).trans (glConj G)).toMonoidHom hcen
     intro b
     exact DFunLike.congr_fun this b

@@ -118,3 +118,31 @@ end Track
 end CFSG.Quasithin.Stroth.Rq
 
 end
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+public theorem _root_.CFSG.Quasithin.Stroth.Rq.Track.exists_arcLMax {Y : Subgroup G}
+    (hY : t.ArcL Y) (hY2 : IsPGroup 2 Y) :
+    ∃ X : Subgroup G, t.ArcLMax X ∧ t.MX Y 1 ≤ t.MX X 1 := by
+  classical
+  have : Finite (Subgroup G) :=
+    Finite.of_injective (fun H : Subgroup G => (H : Set G))
+      (fun _ _ h => SetLike.coe_injective h)
+  let s : Set (Subgroup G) :=
+    {Z | t.ArcL Z ∧ IsPGroup 2 Z ∧ t.MX Y 1 ≤ t.MX Z 1}
+  have hsne : s.Nonempty := ⟨Y, hY, hY2, le_rfl⟩
+  obtain ⟨X, hXs, hXmax⟩ :=
+    Set.Finite.exists_maximalFor (f := fun Z : Subgroup G => t.MX Z 1) s
+      (Set.toFinite s) hsne
+  have hXs' : t.ArcL X ∧ IsPGroup 2 X ∧ t.MX Y 1 ≤ t.MX X 1 := by
+    simpa [s] using hXs
+  refine ⟨X, ⟨hXs'.1, hXs'.2.1, ?_⟩, hXs'.2.2⟩
+  intro W hW hW2 hXW
+  have hWs : W ∈ s := ⟨hW, hW2, hXs'.2.2.trans hXW⟩
+  exact hXmax hWs hXW
+
+end CFSG.Quasithin.Stroth.Rq.Track

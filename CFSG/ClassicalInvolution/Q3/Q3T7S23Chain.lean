@@ -41,7 +41,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 theorem phan23Residual3_of_chains
     (hB : B3Chain23) (hD : D4Chain23) : Phan23Residual3 := by
   intro G _ _ _ Ω K K' W z u e g h hgen hE hY
-  have hnab : ∃ a b : G, a * b ≠ b * a := Q3T8.Asc77.T7Y.exists_noncomm h.std.1.stand
+  have hnab : ∃ a b : G, a * b ≠ b * a := Q3T8.Asc77.T7C.exists_not_commute_of_stand h.std.1.stand
   rcases hY with hY | hY
   · exact Or.inl (Q3T7.conclusionD_of_b3PhanChain3 hnab (hB G Ω K K' W z u e g h hgen hE hY))
   · exact Or.inl (Q3T7.conclusionD_of_td4Chain3 hnab (hD G Ω K K' W z u e g h hgen hE hY))

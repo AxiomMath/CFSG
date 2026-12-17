@@ -23,7 +23,7 @@ theorem c23ne_false_of_ns (D : Data G) (h126 : R126 D) (h63 : R16_63 D)
     (hns : C23NeNs D V₀ V L hV x K₁ K₂) : False := by
   have hP := c23ne_pair_of_ns D h154 hns
   have hN : normalizer (V : Set G) = D.M :=
-    normalizer_eq_of_inCalV D (hyp123_inCalV h154.hyp151.hyp125.1)
+    normalizer_eq_of_inCalV D (inCalV_of_hyp123 h154.hyp151.hyp125.1)
   have hk := TwelveSeven.k_le_two D
   rcases trichotomy_of_lt D h126 h154.hyp151.hyp125 (c23ne_lt_rParam hk hP hN)
       (c23ne_lt_betaN hk hP (c23ne_twoElt_of_ns hns)) with h1 | h2 | ⟨_, g, rfl, hg⟩

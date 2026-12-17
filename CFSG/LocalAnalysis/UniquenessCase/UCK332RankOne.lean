@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
+import CFSG.Shared.Open.Defs_5
 
 public section
 
@@ -443,8 +444,8 @@ theorem exists_elt_of_k332 (h332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332Thr
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact (Commute.zpow_zpow (show Commute e ((y : ↥S) : G) from hey) i j).eq
       have hXel : IsElemAbelian 3 (Subgroup.zpowers e ⊔ Subgroup.zpowers ((y : ↥S) : G)) :=
-        (CFSG.Open.isElemAbelian_zpowers he3').sup_of_commute
-          (CFSG.Open.isElemAbelian_zpowers hy3) hcommX
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he3').sup_of_commute
+          (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcommX
       have hinfX : Subgroup.zpowers e ⊓ Subgroup.zpowers ((y : ↥S) : G) = ⊥ := by
         rw [eq_bot_iff, ← hEKbot]
         exact inf_le_inf (Subgroup.zpowers_le.mpr heE) (Subgroup.zpowers_le.mpr hyK)

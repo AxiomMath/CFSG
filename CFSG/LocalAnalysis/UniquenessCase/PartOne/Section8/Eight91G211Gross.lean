@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.Gross82.OrderThree
 import CFSG.GroupTheory.ComponentCovering
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Cover
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open CFSG.Open Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
-
-private theorem k891ggrossb_center_quotient_eq_bot {G : Type*} [Group G]
-    (hq : CFSG.Open.IsQuasisimple G) : Subgroup.center (G ⧸ Subgroup.center G) = ⊥ := by
-  have hsimple : IsSimpleGroup (G ⧸ Subgroup.center G) := hq.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (G ⧸ Subgroup.center G)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ :=
-      CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian G hq
-    apply hab
-    have ha : a ∈ Subgroup.center (G ⧸ Subgroup.center G) := h ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
 
 open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 in
 private noncomputable def k891ggrossb_quotAutOfHom {G : Type*} [Group G] (L : Subgroup G) :
@@ -48,7 +36,7 @@ theorem r891g211_gross_component (hGross : Gross82.R891GrossCoreOrderThree) {J0 
   have hsimple : IsSimpleGroup Jb := hq.2
   have hnonab : ∃ a b : Jb, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian ↥J hq
-  have hcenter : Subgroup.center Jb = ⊥ := k891ggrossb_center_quotient_eq_bot hq
+  have hcenter : Subgroup.center Jb = ⊥ := HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hq
   have hcat : IsCatalogGroup Jb := hK.isCatalogGroup_of_surjective J hnonab π hπ
   let γb : MulAut Jb := quotAutOf J hcN
   have hγb3 : γb ^ 3 = 1 := by

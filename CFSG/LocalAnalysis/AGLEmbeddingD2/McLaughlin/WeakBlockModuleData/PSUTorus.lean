@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSULift
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,7 +19,7 @@ theorem exists_torus_pair (hF : Nat.card F = (2 ^ 1) ^ 2) {n : ℕ} (hn : 6 ≤ 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set σ := unitaryInvolution F 2 1 with hσdef
   have hσ : ∀ c, σ (σ c) = c := unitaryInvolution_involutive hF
-  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_primitive_cube_root_of_card_four hF
+  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_omega_eightU hF
   have hn2 : 3 ≤ n / 2 := by omega
   set k₀ : Fin (n / 2) := ⟨0, by omega⟩ with hk₀
   set k₁ : Fin (n / 2) := ⟨1, by omega⟩ with hk₁

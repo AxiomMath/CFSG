@@ -5,6 +5,8 @@ public import Certificates.Kernel.SmithD6Nc.Glue
 public import CFSG.Certificates.Kernel.SmithD6StabTreeSound
 import all Certificates.Data.SmithD6Model
 import all Certificates.Data.SmithD6Stab
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -28,7 +30,7 @@ theorem st_recs : ∀ i < 365211,
     split_ifs at hlen with h <;> omega
   have h := stTreeChunks_ok (i / 2048) hc179
   rw [stTreeOK, nthC_eq] at h
-  have h2 := stTreeGo_sound _ _ _ h (i % 2048) (by rw [getD_eq hc]; exact hj)
+  have h2 := stTreeGo_sound _ _ _ h (i % 2048) (by rw [CFSG.KC.U6Three.getD_lt hc]; exact hj)
   rw [stPkSlice_eq _ _ _ (Nat.mod_lt i (by decide)),
     stPkSlice_eq _ _ _ (Nat.mod_lt i (by decide))] at h2
   have hfi := hf (i % 2048) hj
@@ -36,8 +38,8 @@ theorem st_recs : ∀ i < 365211,
   rw [hi'] at hfi
   obtain ⟨hv, hx⟩ := lineKeys_facts.2.2.2 _ _ hfi
   have key : J.lineKeysC.flatten[i]! = (J.lineKeysC.getD (i / 2048) []).getD (i % 2048) 0 := by
-    rw [getElem!_pos _ i hv, hx, getD_eq hc]
-    exact (getD_eq hj).symm
+    rw [getElem!_pos _ i hv, hx, CFSG.KC.U6Three.getD_lt hc]
+    exact (CFSG.KC.U6Three.getD_lt hj).symm
   rw [hi'] at h2
   rw [key]
   exact h2
@@ -80,9 +82,9 @@ theorem stabGens_get {g : Nat} (hg : g < 42) : stabGens.size = 42 ∧
     simp only [List.size_toArray, List.length_map]
   have hgl : g < stabKeys.length := by omega
   refine ⟨by rw [stabGens_eq hK hL, hs, hlen], ?_, ?_⟩
-  · rw [stabGens_eq hK hL, getElem!_pos _ g (by rw [hs]; exact hgl), stKeysL_eq, getD_eq hgl]
+  · rw [stabGens_eq hK hL, getElem!_pos _ g (by rw [hs]; exact hgl), stKeysL_eq, CFSG.KC.U6Three.getD_lt hgl]
     simp only [List.getElem_toArray, List.getElem_map]
-  · rw [stKeysL_eq, getD_eq hgl]
+  · rw [stKeysL_eq, CFSG.KC.U6Three.getD_lt hgl]
     exact List.getElem_mem hgl
 
 theorem stabGens_facts_of_pinned :

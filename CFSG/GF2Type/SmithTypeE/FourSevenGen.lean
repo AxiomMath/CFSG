@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35DFourSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -43,7 +44,7 @@ theorem z_mem_of_normal_gen {X : Set G} (hX2 : ∀ x ∈ X, x * x = 1)
         exact absurd hk' (by norm_num)
       apply hk1
       apply hfix k k.2
-      have hinv := conj_eq_inv_of_fixedPointFree (fun k hk => hNn.conj_mem k hk S.z) S.z_mul_z
+      have hinv := conj_eq_inv_of_trivial_inf (fun k hk => hNn.conj_mem k hk S.z) S.z_mul_z
         hfix k.2
       have hki : (k : G)⁻¹ = k := inv_eq_of_mul_eq_one_right hk2
       rw [hki] at hinv

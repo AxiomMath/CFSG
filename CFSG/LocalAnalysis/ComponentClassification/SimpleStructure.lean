@@ -20,11 +20,6 @@ theorem radical_free (G : Type*) [Group G] [IsSimpleGroup G]
       (f := equivalence.toMonoidHom) equivalence.surjective
     exact (Group.IsPerfect.not_isSolvable G hsolvableG).elim
 
-theorem quasisimple (G : Type*) [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ left right : G, left * right ≠ right * left) : IsQuasisimple G := by
-  let : Group.IsPerfect G := ⟨Helpers.commutator_eq_top G hnonab⟩
-  exact Quasisimple.simple_of_perfect G
-
 theorem fitting_eq_bot (G : Type*) [Group G] [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ left right : G, left * right ≠ right * left) : Fitting.subgroup G = ⊥ :=
   radical_free G hnonab _ (Fitting.normal G) (Fitting.solvable G)
@@ -33,7 +28,7 @@ theorem layer_eq_top (G : Type*) [Group G] [IsSimpleGroup G]
     (hnonab : ∃ left right : G, left * right ≠ right * left) : Layer.subgroup G = ⊤ := by
   apply top_unique
   apply Layer.component_le
-  exact ⟨le_rfl, .refl ⊤, Components.quasisimple_of_equiv Subgroup.topEquiv (quasisimple G hnonab)⟩
+  exact ⟨le_rfl, .refl ⊤, Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv (PreuniquenessRankFour.Helpers.nonabelian_simple_isQuasisimple G hnonab)⟩
 
 theorem generalizedFitting_eq_top (G : Type*) [Group G] [IsSimpleGroup G]
     (hnonab : ∃ left right : G, left * right ≠ right * left) : GeneralizedFitting.subgroup G = ⊤ := by

@@ -6,6 +6,10 @@ public import CFSG.Certificates.Kernel.MaxD2.Sound
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34OuterDefs
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -36,14 +40,6 @@ theorem wordVal_mem_of {L : List G} {H : Subgroup G} {k : ℕ} (hL : ∀ j < k, 
 theorem wordVal_cons_pos (L : List G) {z : ℤ} (hz : 0 < z) (w : List ℤ) :
     wordVal L (z :: w) = L.getD (z.toNat - 1) 1 * wordVal L w := by
   rw [wordVal, ite_eq_left hz]
-
-theorem mem_normalizer_zpowers' [Finite G] {h y : G} (hy : h * y * h⁻¹ ∈ Subgroup.zpowers y) :
-    h ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  apply Subgroup.mem_normalizer_fintype
-  intro n hn
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-  rw [← conj_zpow]
-  exact Subgroup.zpow_mem _ hy k
 
 omit [Group G] in
 theorem ncard_three_le (a b c : G) : Nat.card ({a, b, c} : Set G) ≤ 3 := by
@@ -100,7 +96,7 @@ theorem outer_cover [Finite G] {S T R : Subgroup G} {g1 g2 g3 g4 g5 g6 : G}
     by_cases h56a : a ∈ ({g5, g6} : Set G)
     · obtain ⟨hai, haa⟩ := hgen a h56a
       rw [hT] at ht ⊢
-      refine conj_mem_closure (fun s hs => ?_) ht
+      refine CFSG.conj_mem_closure_of (fun s hs => ?_) ht
       by_cases hs4 : s = g4
       · rw [hs4, hai, mul_assoc, haa]
         exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
@@ -213,11 +209,11 @@ theorem rp_beq {p q : Nat} {x y : Equiv.Perm (Fin 42)} (hp : Rp p x) (hq : Rp q 
   exact ⟨Nat.eq_of_beq_eq_true, fun e => e ▸ Nat.beq_refl p⟩
 
 theorem rp_one : Rp (pidn 42 6) 1 :=
-  ⟨pidn_canon ch19768_sz, by rw [← id_u ch19768_sz]; exact TabRep.idTab⟩
+  ⟨pidn_canon CFSG.KC.L34Scan.hsz42, by rw [← PEnum.idTab_unpack CFSG.KC.L34Scan.hsz42]; exact TabRep.idTab⟩
 
 theorem rp_inv {p q : Nat} {x : Equiv.Perm (Fin 42)}
     (h : permOK 42 6 (mask 6) (42 * 6) p q = true) (hp : Rp p x) : Rp q x⁻¹ :=
-  ⟨(perm_canon h ch19768_sz).2, hp.2.inv (size_u (n := 42) (w := 6) q) (inv_comp h)⟩
+  ⟨(perm_canon h CFSG.KC.L34Scan.hsz42).2, hp.2.inv (size_u (n := 42) (w := 6) q) (inv_comp h)⟩
 
 theorem rp_unique {p : Nat} {x y : Equiv.Perm (Fin 42)} (hx : Rp p x) (hy : Rp p y) : x = y :=
   hx.2.perm_eq hy.2
@@ -257,7 +253,7 @@ theorem gp_perm {j : Nat} (hj : j < 6) : permOK 42 6 (mask 6) (42 * 6) (GP j) (G
   (PK.allN_iff.1 ch19768_gp) j hj
 
 theorem gp_canon {j : Nat} (hj : j < 6) : canonK 42 6 (mask 6) (42 * 6) (GP j) = true :=
-  (perm_canon (gp_perm hj) ch19768_sz).1
+  (perm_canon (gp_perm hj) CFSG.KC.L34Scan.hsz42).1
 
 theorem g1_bind : g₁T = unpack 42 6 (GP 0) := by decide +kernel
 theorem g2_bind : g₂T = unpack 42 6 (GP 1) := by decide +kernel
@@ -350,7 +346,7 @@ theorem enum_facts {k cnt cap : Nat} {G GI T PL POS SRT SRI : Nat → Nat} (hk :
     interval_cases j
     · exact ⟨rfl, hx.1⟩
     · exact ⟨rfl, hy.1⟩
-  have hok := (penumK_left_sound ch19768_sz hg hh hp).2
+  have hok := (penumK_left_sound CFSG.KC.L34Scan.hsz42 hg hh hp).2
   have hE : Enumerates (Subgroup.closure ({x, y} : Set (Equiv.Perm (Fin 42))))
       (penumRec 42 6 cnt T PL).tabs.toList := by
     refine enumerates_closure (gens := gs) (fun a ha => ?_) (fun j hj => ?_) hok
@@ -362,13 +358,13 @@ theorem enum_facts {k cnt cap : Nat} {G GI T PL POS SRT SRI : Nat → Nat} (hk :
       interval_cases j
       · exact ⟨x, by simp, hx.2⟩
       · exact ⟨y, by simp, hy.2⟩
-  refine ⟨by rw [hE.card, Array.length_toList, rec_size], fun i hi => ?_, fun g hg' => ?_⟩
-  · obtain ⟨g, hg1, hg2⟩ := hE.exists_elt (by rw [rec_size]; exact hi)
-    rw [rec_get hi] at hg2
+  refine ⟨by rw [hE.card, Array.length_toList, CFSG.KD.LQT.TL.penumRec_size], fun i hi => ?_, fun g hg' => ?_⟩
+  · obtain ⟨g, hg1, hg2⟩ := hE.exists_elt (by rw [CFSG.KD.LQT.TL.penumRec_size]; exact hi)
+    rw [CFSG.KD.LQT.TL.penumRec_get hi] at hg2
     exact ⟨g, hg1, penumPt_canon (hp i hi), hg2⟩
   · obtain ⟨i, hi, hr⟩ := hE.exists_pos hg'
-    rw [rec_size] at hi
-    rw [rec_get hi] at hr
+    rw [CFSG.KD.LQT.TL.penumRec_size] at hi
+    rw [CFSG.KD.LQT.TL.penumRec_get hi] at hr
     exact ⟨i, hi, penumPt_canon (hp i hi), hr⟩
 
 theorem pgc (j : Nat) (hj : j < 2) : canonK 42 6 (mask 6) (42 * 6) (PE.G j) = true :=
@@ -494,21 +490,21 @@ theorem center : ∀ g ∈ Psub l34OuterData, (∀ p ∈ Psub l34OuterData, g * 
   rw [PK.strictB_eq] at h
   by_cases c1 : Nat.beq (PE.T i) (pidn 42 6) = true
   · exact Or.inl ((rp_beq hr rp_one).1 c1)
-  have h := bif_f (Bool.eq_false_iff.2 c1) h
+  have h := CFSG.bif_f (Bool.eq_false_iff.2 c1) h
   by_cases c2 : Nat.beq (PE.T i) (E0.G 0) = true
   · exact Or.inr (Or.inl ((rp_beq hr rp_z).1 c2))
-  have h := bif_f (Bool.eq_false_iff.2 c2) h
+  have h := CFSG.bif_f (Bool.eq_false_iff.2 c2) h
   by_cases c3 : Nat.beq (PE.T i) (pcomp 42 6 (mask 6) (E0.G 0) (E0.G 0)) = true
   · exact Or.inr (Or.inr ((rp_beq hr (rp_mul rp_z rp_z)).1 c3))
-  have h := bif_f (Bool.eq_false_iff.2 c3) h
+  have h := CFSG.bif_f (Bool.eq_false_iff.2 c3) h
   have hca := hc (wordVal g4 l34OuterData.a) (by
     rw [psub_eq]
     exact Subgroup.subset_closure (by simp))
   have hcb := hc (wordVal g4 l34OuterData.b) (by
     rw [psub_eq]
     exact Subgroup.subset_closure (by simp))
-  have h := bif_t ((rp_beq (rp_mul hr rp_a) (rp_mul rp_a hr)).2 hca) h
-  have h := bif_t ((rp_beq (rp_mul hr rp_b) (rp_mul rp_b hr)).2 hcb) h
+  have h := Raw.bIf_of_true ((rp_beq (rp_mul hr rp_a) (rp_mul rp_a hr)).2 hca) h
+  have h := Raw.bIf_of_true ((rp_beq (rp_mul hr rp_b) (rp_mul rp_b hr)).2 hcb) h
   exact absurd h (by decide)
 
 theorem pairs : ∀ x ∈ Psub l34OuterData, ∀ y ∈ Psub l34OuterData,
@@ -561,7 +557,7 @@ theorem hp_perm {e j : Nat} (he : e < 3) (hj : j < 2) :
 theorem rp_h {e j : Nat} (he : e < 3) (hj : j < 2) :
     Rp (HP (Nat.add (Nat.mul 2 e) j)) (wordVal g4 ((l34OuterData.es[Nat.succ e]!).hs[j]!)) :=
   rp_w4 (band_e ((PK.allN_iff.1 ((PK.allN_iff.1 ch19768_hw) e he)) j hj)).1
-    (perm_canon (hp_perm he hj) ch19768_sz).1
+    (perm_canon (hp_perm he hj) CFSG.KC.L34Scan.hsz42).1
 
 theorem exhibit_h {e j : Nat} (he : e < 3) (hj : j < 2) :
     ∃ y ∈ Esub l34OuterData.es[Nat.succ e]!, y ≠ 1 ∧
@@ -577,7 +573,7 @@ theorem exhibit_h {e j : Nat} (he : e < 3) (hj : j < 2) :
   refine ⟨y, hy, fun h1' => ?_, ?_⟩
   · rw [(rp_beq hr rp_one).2 h1'] at h3
     exact absurd h3 (by decide)
-  · apply mem_normalizer_zpowers'
+  · apply CFSG.normalizer_zpowers_of_conj_mem
     have hc := (rp_beq (rp_mul (rp_h he hj) hr) (rp_mul hr (rp_h he hj))).1 h4
     rw [hc, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers y
@@ -637,7 +633,7 @@ theorem x_norm {j : Nat} (hj : j < 3) : wordVal g6 (xW[j]!) ∈
   unfold xK at h
   have h3 := (band_e (band_e h).2).2
   have hc := (rp_beq (rp_mul (rp_x hj) rp_z) (rp_mul (rp_mul rp_z rp_z) (rp_x hj))).1 h3
-  apply mem_normalizer_zpowers'
+  apply CFSG.normalizer_zpowers_of_conj_mem
   rw [hc, mul_inv_cancel_right]
   exact Subgroup.mul_mem _ (Subgroup.mem_zpowers _) (Subgroup.mem_zpowers _)
 

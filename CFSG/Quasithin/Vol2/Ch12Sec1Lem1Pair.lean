@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Par
 public import CFSG.Quasithin.Vol2.KGFactH91
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -38,7 +39,7 @@ theorem graph_inv_mulVec_mulVec (s : SpecialLinearGroup (Fin n) (ZMod 2)) (y : F
     (slGraphAut n (ZMod 2) s⁻¹ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
       ((slGraphAut n (ZMod 2) s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ y) = y := by
   rw [map_inv]
-  exact VecStab.inv_mulVec_mulVec _ y
+  exact sl_mulVec_inv_self _ y
 
 theorem map_conj (s : SpecialLinearGroup (Fin n) (ZMod 2)) (x y : Fin n → ZMod 2) :
     (pairStab x y).map (MulAut.conj s).toMonoidHom =
@@ -53,7 +54,7 @@ theorem map_conj (s : SpecialLinearGroup (Fin n) (ZMod 2)) (x y : Fin n → ZMod
     · change ((s * a * s⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) :
         Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ ((s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = _
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        ← mulVec_mulVec, VecStab.inv_mulVec_mulVec, ← mulVec_mulVec, ha₁']
+        ← mulVec_mulVec, sl_mulVec_inv_self, ← mulVec_mulVec, ha₁']
     · change (slGraphAut n (ZMod 2) (s * a * s⁻¹) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
         ((slGraphAut n (ZMod 2) s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ y) = _
       rw [map_mul, map_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
@@ -69,7 +70,7 @@ theorem map_conj (s : SpecialLinearGroup (Fin n) (ZMod 2)) (x y : Fin n → ZMod
     · change ((s⁻¹ * g * s : SpecialLinearGroup (Fin n) (ZMod 2)) :
         Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x = x
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        ← mulVec_mulVec, ← mulVec_mulVec, hg₁', VecStab.inv_mulVec_mulVec]
+        ← mulVec_mulVec, ← mulVec_mulVec, hg₁', sl_mulVec_inv_self]
     · change (slGraphAut n (ZMod 2) (s⁻¹ * g * s) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ y = y
       rw [map_mul, map_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
         ← mulVec_mulVec, ← mulVec_mulVec, hg₂', graph_inv_mulVec_mulVec]
@@ -337,14 +338,6 @@ theorem exists_dual (h : 1 + m = n) (hm : 1 ≤ m) {x₀ y₀ y y' : Fin n → Z
     exact ⟨levE h E, ⟨E, rfl⟩, rfl⟩
   · rw [map_mul, map_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       ← mulVec_mulVec, ← mulVec_mulVec, hη, graph_levE_mulVec_emb, hD, ← hη', hback]
-
-theorem eq_of_mulVec_eq {g h : SpecialLinearGroup (Fin n) (ZMod 2)}
-    (hgh : ∀ ξ, (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ ξ =
-      (h : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ ξ) : g = h := by
-  apply Subtype.ext
-  ext i j
-  have := congrFun (hgh (Pi.single j 1)) i
-  simpa [mulVec_single_one] using this
 
 theorem levE_injective (h : 1 + m = n) : Function.Injective (levE h) := by
   intro D D' hD

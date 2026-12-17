@@ -165,10 +165,10 @@ theorem s828_rho {T L I H : Subgroup G} {h : G} {k : ℕ} [IsMulCommutative ↥(
     obtain ⟨b₂', hb₂', hγ₂⟩ := hγ b₂
     have hb₁'G : ((b₁' : ↥V) : G) = (y₀ : G) * ((b₁ : ↥V) : G) * (y₀ : G)⁻¹ := by
       rw [hb₁']
-      exact CFSG.QuasithinUnique.Setup.coe_conjAct_apply y₀ (b₁ : ↥V)
+      exact F95gens_conjAct_apply y₀ (b₁ : ↥V)
     have hb₂'G : ((b₂' : ↥V) : G) = (y₀ : G) * ((b₂ : ↥V) : G) * (y₀ : G)⁻¹ := by
       rw [hb₂']
-      exact CFSG.QuasithinUnique.Setup.coe_conjAct_apply y₀ (b₂ : ↥V)
+      exact F95gens_conjAct_apply y₀ (b₂ : ↥V)
     have hb₂B : ((b₂ : ↥V) : G) ∈ B := Subgroup.mem_subgroupOf.mp b₂.2
     have hb₁'B : ((b₁' : ↥V) : G) ∈ B := Subgroup.mem_subgroupOf.mp b₁'.2
     have hcong : PtCong V B U h

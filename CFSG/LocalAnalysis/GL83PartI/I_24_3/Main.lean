@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I_24_3.CoverTransfer
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListDefs
 public import CFSG.LieType.SeitzGeneration.Defs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointTypes
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -133,24 +134,6 @@ theorem Cfg.false_of_lie (h : Cfg p R B K z)
 
 end Cases
 
-theorem mem_of_pow_mem_of_pow_eq_one {G : Type*} [Group G] {H : Subgroup G} {x : G} {m n : ℕ}
-    (hmn : Nat.Coprime m n) (hm : x ^ m ∈ H) (hn : x ^ n = 1) : x ∈ H := by
-  rcases Nat.lt_or_ge 1 n with hn1 | hn1
-  · obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hmn hn1
-    have h := Nat.div_add_mod (m * u) n
-    rw [hu] at h
-    have hx : x = (x ^ m) ^ u := by
-      rw [← pow_mul, ← h, pow_add, pow_mul, hn, one_pow, one_mul, pow_one]
-    rw [hx]
-    exact H.pow_mem hm u
-  · interval_cases n
-    · rw [Nat.coprime_zero_right] at hmn
-      subst hmn
-      simpa using hm
-    · simp at hn
-      rw [hn]
-      exact H.one_mem
-
 theorem inner_of_kOutTwoGroup {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {K B : Subgroup X}
     (hBel : IsElemAbelian p B) (hBN : B ≤ Subgroup.normalizer (K : Set X))
@@ -167,7 +150,7 @@ theorem inner_of_kOutTwoGroup {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.
     rw [← map_pow, h1, map_one]
   have hcop : Nat.Coprime (2 ^ k₁) p :=
     Nat.Coprime.pow_left k₁ ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have hmem := mem_of_pow_mem_of_pow_eq_one (H := (MulAut.conj : ↥K →* MulAut ↥K).range) hcop hk₁
+  have hmem := Quasithin.CommMod.mem_of_pow_mem (N := (MulAut.conj : ↥K →* MulAut ↥K).range) hcop hk₁
     hφp
   obtain ⟨k, hk⟩ := hmem
   refine ⟨(k : X), k.2, fun y hy => ?_⟩

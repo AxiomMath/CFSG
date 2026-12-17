@@ -79,7 +79,7 @@ theorem six_hermitian_isometry_iff_matrix (A : Matrix (Fin 4) (Fin 4) (extension
     exact (six_hermitian_isometry_iff_matrix delta A.val.val).mpr A.property.1 x y⟩, by
     rw [mem_specialIsometry_iff]
     change LinearMap.det (Matrix.toLin' A.val.val) = 1
-    rw [← LinearMap.det_toMatrix', LinearMap.toMatrix'_toLin']
+    rw [← LinearMap.det_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     exact A.property.2⟩
   invFun g := ⟨SpecialLinearGroup.toGL (sixSpecialIsometryMatrix delta g), by
     constructor
@@ -93,17 +93,17 @@ theorem six_hermitian_isometry_iff_matrix (A : Matrix (Fin 4) (Fin 4) (extension
   left_inv A := by
     apply Subtype.ext
     apply Units.ext
-    exact LinearMap.toMatrix'_toLin' A.val.val
+    exact Matrix.toMatrix'_mulVecLin A.val.val
   right_inv g := by
     apply Subtype.ext
     apply Subtype.ext
     apply LinearEquiv.toLinearMap_injective
-    exact Matrix.toLin'_toMatrix' g.val.val.toLinearMap
+    exact LinearMap.mulVecLin_toMatrix' g.val.val.toLinearMap
   map_mul' A B := by
     apply Subtype.ext
     apply Subtype.ext
     apply LinearEquiv.toLinearMap_injective
-    exact Matrix.toLin'_mul A.val.val B.val.val
+    exact Matrix.mulVecLin_mul A.val.val B.val.val
 
 theorem sixSpecialUnitarySpaceEquiv_apply (A : sixSpecialUnitary delta)
     (x : Fin 4 → extension delta) :
@@ -136,6 +136,6 @@ theorem sixSpecialUnitary_quasisimple (h2 : (2 : K) ≠ 0) :
     (conjugation_square delta) (conjugation_ne_one delta h2) 4 (by decide)
     (by intro h; have hh := congrArg Prod.fst h; norm_num at hh)
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv e (CatalogueBAlternating.quasisimple_iff_native.mp hG))
+    (Open.IsQuasisimple.of_mulEquiv e (CatalogueBAlternating.quasisimple_iff_native.mp hG))
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSix

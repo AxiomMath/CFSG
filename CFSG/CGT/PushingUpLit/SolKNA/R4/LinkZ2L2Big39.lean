@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big36
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big37
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem z2BigT2_of_xplus_split (hX : Z2BigXPlusA r n) (hSplit : Z2BigSplit r n) 
   obtain ⟨y, hy⟩ : ∃ y : Y, y = g⁻¹ * c * g := ⟨_, rfl⟩
   have hg' : g⁻¹ * c * g ∈ (P : Subgroup Y) := hg
   rw [← hy] at hg hyA
-  have hypow : ∀ m : ℕ, y ^ m = g⁻¹ * c ^ m * g := fun m => by rw [hy, conj_pow']
+  have hypow : ∀ m : ℕ, y ^ m = g⁻¹ * c ^ m * g := fun m => by rw [hy, conj_pow_inv]
   have hsqpow : ∀ m : ℕ, (y * y) ^ m = y ^ (2 * m) := fun m => by rw [pow_mul, sq]
   have hy1 : y ≠ 1 := fun h => hyA (by rw [h]; exact Subgroup.one_mem _)
   have hy2 : y * y ≠ 1 := fun h => hno ⟨y, hg, hyA, h⟩

@@ -22,14 +22,6 @@ local notation "s2A" => (⟨sigma2, sigma2_mem_A⟩ : A45)
 variable {G : Type} [Group G] [Finite G] {z : G}
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
 
-private theorem conjZ_sigma1Nine_mul_sigma2_inv_eq_one (h : Tim79a.ParrottHyp z)
-    {σ₂ : ↥(H z)} (hq₂ : qH (z := z) D σ₂ = s2A) :
-    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-  rw [map_mul, map_inv, conjZ_sigma1Nine (z := z) h D]
-  have h2 : conjZ z σ₂ = 1 :=
-    conjZ_eq_one_of_qH_mem_QP45 (z := z) D h σ₂ (by rw [hq₂]; exact sigma2_mem_Q)
-  rw [h2, inv_one, mul_one]
-
 private theorem pow_three_sigma1Nine_mul_sigma2_inv_eq_one
     {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)
     (hc₂ : σ₂ * sigma1Nine (z := z) D = sigma1Nine (z := z) D * σ₂) :
@@ -51,7 +43,7 @@ theorem exists_conj_eq_mul_z_of_not_mem_centerIn (h : Tim79a.ParrottHyp z)
     (hnZ : n ∉ centerIn (J z)) :
     ∃ q ∈ J z ⊓ centralizer ({((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)} : Set G),
       q * n * q⁻¹ = n * z := by
-  have hZσ := conjZ_sigma1Nine_mul_sigma2_inv_eq_one (z := z) D h hq₂
+  have hZσ := conjZ_sigma1Nine_mul_inv (z := z) D h hq₂
   have hσ3 := pow_three_sigma1Nine_mul_sigma2_inv_eq_one (z := z) D hσ₂ hc₂
   have hcenter : centerIn (J z ⊓ centralizer
       ({((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)} : Set G)) = centerIn (J z) :=
@@ -83,7 +75,7 @@ theorem exists_conj_eq_mul_z_of_not_mem_centerIn (h : Tim79a.ParrottHyp z)
       simpa [mul_assoc] using h3
     calc q * n = (q * n * q⁻¹) * q := by group
       _ = n * q := by rw [h2]
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hc with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.1 hc with h1 | h1
   · exact absurd h1 hcne
   · calc q * n * q⁻¹ = (q * n * q⁻¹ * n⁻¹) * n := by group
       _ = z * n := by rw [h1]

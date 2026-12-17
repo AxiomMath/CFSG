@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2DBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -167,7 +168,7 @@ theorem not_comm : a * (x * a * x⁻¹) ≠ (x * a * x⁻¹) * a := by
   have hcl₁ : g₁ ∈ Subgroup.closure ({a, z, x * a * x⁻¹, x * x * a * (x * x)⁻¹} : Set D) := by
     have := g.conj_V_mem_closure B.one_mem hg₁
     simpa using this
-  exact commutatorElement_eq_one_iff_mul_comm.mpr (B2Setup.closure_comm hS hcl₁ hcl₂)
+  exact commutatorElement_eq_one_iff_mul_comm.mpr (closure_comm hS hcl₁ hcl₂)
 
 end Gen0
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSKap2
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSKap
+import CFSG.Shared.Mathlib.Data.List.GetD_3
 
 public section
 
@@ -67,11 +68,6 @@ theorem mem_stabL {Γ : List B6} {c₀ : Nat} {B : B6} :
   rw [List.mem_filter]
   simp
 
-theorem getD_idxOf {l : List B6} {B : B6} (hB : B ∈ l) : l.getD (l.idxOf B) B6.id = B := by
-  have hlt : l.idxOf B < l.length := List.idxOf_lt_length_iff.2 hB
-  rw [List.getD_eq_getElem _ _ hlt]
-  exact List.getElem_idxOf hlt
-
 theorem idxOf_getD {l : List B6} (hnd : l.Nodup) {i : Nat} (hi : i < l.length) :
     l.idxOf (l.getD i B6.id) = i := by
   rw [List.getD_eq_getElem _ _ hi]
@@ -88,7 +84,7 @@ theorem bpart_mem_stabL (S : SplitHyp V M M₀) (C : Coding ↥V) {Γ : List B6}
   have h1 := cd_conj C ⟨m, S.hMV hmM⟩ ⟨z, hz⟩
   have h2 : (conjAct V ⟨m, S.hMV hmM⟩ ⟨z, hz⟩ : ↥V) = ⟨z, hz⟩ := by
     apply Subtype.ext
-    rw [conjAct_val]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     calc m * z * m⁻¹ = z * m * m⁻¹ := by rw [hmz]
       _ = z := by group
   rw [h2, hzc] at h1
@@ -174,7 +170,7 @@ theorem kCod_of_split (S : SplitHyp V M M₀) (C : Coding ↥V) {Γ : List B6} {
         apply C.cd_injective
         rw [h1, hzc]
       have := congrArg Subtype.val h2
-      rw [conjAct_val] at this
+      rw [Ch4.G2Ru.conjAct_apply_coe] at this
       exact this
     have hmz : m ∈ Subgroup.centralizer ({z} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]

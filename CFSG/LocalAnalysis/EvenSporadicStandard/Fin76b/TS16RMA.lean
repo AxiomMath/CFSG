@@ -36,10 +36,10 @@ theorem mem_normalizer_sup_of_inv {G : Type} [Group G] {D E : Subgroup G} {n : G
       refine sup_le (fun d hd => ?_) (fun e he => ?_)
       · show (MulAut.conj n).toMonoidHom d ∈ D ⊔ E
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left (hD d hd)
+        exact Subgroup.mem_sup_left (hD d hd)
       · show (MulAut.conj n).toMonoidHom e ∈ D ⊔ E
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_right (hE e he)
+        exact Subgroup.mem_sup_right (hE e he)
     intro w hw
     have := hle hw
     simpa [MulAut.conj_apply] using this

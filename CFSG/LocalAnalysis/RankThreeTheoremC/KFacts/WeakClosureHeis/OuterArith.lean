@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -60,12 +61,6 @@ private theorem pow_dvd_pow_add_one {p x m : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) 
   rw [Nat.factorization_def m hp]
   exact (multiplicity_dvd_iff_le hne).2 (by omega)
 
-private theorem dvd_sq_sub_one {p q : ℕ} (hpq : p ∣ q + 1) : p ∣ q ^ 2 - 1 := by
-  have h := Nat.pow_two_sub_pow_two q 1
-  rw [one_pow] at h
-  rw [h]
-  exact Dvd.dvd.mul_right hpq _
-
 private theorem dvd_pow_sub_one_of_dvd_sub_one {p q i : ℕ} (h : p ∣ q - 1) : p ∣ q ^ i - 1 := by
   have := Nat.sub_dvd_pow_sub_pow q 1 i
   rw [one_pow] at this
@@ -76,7 +71,7 @@ private theorem dvd_psu_factor {p q i : ℕ} (hpq : p ∣ q + 1) :
   by_cases he : Even i
   · rw [ite_eq_left he]
     obtain ⟨m, hm⟩ := he
-    have h := dvd_pow_sub_one_of_dvd_sub_one (i := m) (dvd_sq_sub_one hpq)
+    have h := dvd_pow_sub_one_of_dvd_sub_one (i := m) (dvd_sq_sub_one_of_dvd_add_one hpq)
     rwa [← pow_mul, show 2 * m = i by omega] at h
   · rw [ite_eq_right he]
     have h := Odd.nat_add_dvd_pow_add_pow q 1 (Nat.not_even_iff_odd.mp he)
@@ -92,12 +87,12 @@ private theorem pow_dvd_psu_factor {p q n : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (
     have hm0 : m ≠ 0 := by omega
     have hn2 : n = 2 * m := by omega
     have h := pow_dvd_pow_sub_one hp h5 (x := q ^ 2) (m := m) (by nlinarith) hm0
-      (dvd_sq_sub_one hpq)
+      (dvd_sq_sub_one_of_dvd_add_one hpq)
     have h2 : ¬ p ∣ 2 := fun h2 => by
       have := Nat.le_of_dvd (by norm_num) h2
       omega
     have hfac : n.factorization p = m.factorization p := by
-      rw [hn2, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+      rw [hn2, Nat.factorization_mul (by norm_num) hm0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd h2, zero_add]
     rw [hfac, hn2, pow_mul]
     exact h
@@ -171,7 +166,7 @@ private theorem four_le_of_pow_dvd {p N g M : ℕ} (hp : p.Prime) (hM : N * g = 
   have hN0 : N ≠ 0 := left_ne_zero_of_mul hM0
   have hg0 : g ≠ 0 := right_ne_zero_of_mul hM0
   have h := (hp.pow_dvd_iff_le_factorization hM0).1 hpow
-  rw [Nat.factorization_mul hN0 hg0, Finsupp.add_apply] at h
+  rw [Nat.factorization_mul hN0 hg0, add_apply] at h
   omega
 
 theorem four_le_factorization_of_dvd_lieOrderDivisor {t : StatedLieTag} {n q p N : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)

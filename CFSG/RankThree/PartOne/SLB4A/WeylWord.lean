@@ -24,7 +24,7 @@ theorem end_ext' {f g : Module.End K (RootModule τ K)}
   · exact hh j
   · obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq τ.rootCertificate_check hα
     have := hr k hk
-    rwa [rootVec_eq_single_of_isRoot hα] at this
+    rwa [Chevalley.rootVec_eq_basisVec_of_isRoot hα] at this
 
 @[expose] noncomputable def wElt (ω : List (Fin τ.rank)) : adjointGroup τ K :=
   ⟨(ω.map fun i => weylElt τ K i 1).prod, Subgroup.list_prod_mem _ fun g hg => by
@@ -58,10 +58,6 @@ theorem wElt_mul_wElt_eq_one {ω : List (Fin τ.rank)} (h : WSq τ ω) :
     rw [h.1 k hk, pow_zero, one_smul] at this
     exact this
 
-theorem torus_apply_hVecSum (i : Fin τ.rank) (t : Kˣ) (c : Fin τ.rank → ℤ) :
-    (torusElt τ K i t : Module.End K (RootModule τ K)) (hVecSum K c) = hVecSum K c := by
-  simp only [hVecSum, map_sum, map_smul, torusElt_hVec]
-
 theorem neg_one_zpow_parity {m m' : ℤ} (h : m % 2 = m' % 2) :
     (((-1 : Kˣ) ^ m : Kˣ) : K) = (((-1 : Kˣ) ^ m' : Kˣ) : K) := by
   have key : ∀ n : ℤ, (((-1 : Kˣ) ^ n : Kˣ) : K) = if n % 2 = 0 then 1 else -1 := by
@@ -87,7 +83,7 @@ theorem wElt_comm_dElt (ω : List (Fin τ.rank)) (i : Fin τ.rank)
         ((torusElt τ K i (-1) : Module.End K (RootModule τ K)) (hVec τ K j)) =
       (torusElt τ K i (-1) : Module.End K (RootModule τ K))
         ((((wElt ω : adjointGroup τ K) : (Module.End K (RootModule τ K))ˣ) : Module.End K (RootModule τ K)) (hVec τ K j))
-    rw [torusElt_hVec, coe_wElt, h1, torus_apply_hVecSum]
+    rw [torusElt_hVec, coe_wElt, h1, LieType.Simplicity.torusElt_hVecSum]
   · have hr := isRoot_rootCertificate_root (τ := τ) hk
     have hr' := isRoot_rootCertificate_root (τ := τ) (walk_fst_lt ω hk)
     have h1 := prod_weylElt_rootVec_root K ω hk

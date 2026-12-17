@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthFCArith
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Comp
 import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Image
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,7 +87,7 @@ theorem uniAut_ne_one {G : ∀ (S : Type) [Group S], MulAut S → Prop} {Y : Typ
     [Finite Y] {K B A : Subgroup Y} (ctx : Bal207PlusCtx G 3 K B A) {S : Type} [Group S]
     (e : (↥K ⧸ Subgroup.center ↥K) ≃* S) {a : Y} (haA : a ∈ A) (ha1 : a ≠ 1) :
     uniAut e ⟨a, ctx.norm (ctx.le haA)⟩ ≠ 1 := fun h1 =>
-  not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1
+  not_mem_centralizer_of_faithful ctx.disj haA ha1
     (mem_centralizer_of_uniAut_eq_one e ctx.comp.2.2.1 (ctx.norm (ctx.le haA)) h1)
 
 theorem card_componentImage_dvd {F : Type} [Field F] [CharP F 2] {V : Type} [AddCommGroup V]
@@ -184,7 +185,7 @@ theorem orthFC_inner (hC : OrthInnerCases) (hD : OrthBlockFrame)
     rw [hat', hx]
     exact hlay
   obtain ⟨-, hJc, -⟩ := uni_component e Nat.prime_three hKq hZ (hBK haB) hlay' hJ
-  rw [hat', OrthFix.fixSubgroup_conj_eq_centralizer] at hJc
+  rw [hat', Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJc
   rcases hC F hF d hd Q hQ hT n hdn h4 hV x hx3 _ hJc with ⟨hmem, hm2, hL⟩ | ⟨i, hi, ⟨eL⟩⟩
   · by_cases hbad :
       primaryMultiplicity (x : (Fin d → F) ≃ₗ[F] (Fin d → F)).toLinearMap (X ^ 2 + X + 1) = 2 ∨

@@ -57,7 +57,7 @@ theorem exists_coset_involution :
     group
   refine ⟨s * p, mul_mem hs hpT, ?_, ?_⟩
   · rw [inv_mul_cancel_left]
-    exact mem_sup_left hpJ
+    exact Subgroup.mem_sup_left hpJ
   · refine GrS4.mem_coreActionKernel_of_realization_eq_one hJ (mul_mem hyN hyN) hQs.ker
       fun e' => ?_
     rw [betaHat_mul J hyN hyN, hy, hy]

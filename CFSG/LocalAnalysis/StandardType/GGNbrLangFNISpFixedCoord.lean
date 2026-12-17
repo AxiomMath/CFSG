@@ -29,7 +29,7 @@ theorem kgfniSpFix_toLin'_symm_coe {W : Type} [AddCommGroup W] [Module K W]
     ((Matrix.GeneralLinearGroup.toLin' b).symm g) (b j)
   rw [MulEquiv.apply_symm_apply, Module.Basis.equivFun_apply] at h
   have hsingle : b.equivFun (b j) = Pi.single j 1 := by
-    rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
+    rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.coe_single]
   have hi := congrFun h i
   rw [LinearMap.toMatrix_apply, hi, hsingle, Matrix.mulVec_single_one, Matrix.col_apply]
 
@@ -76,19 +76,19 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
   have hBWalt : BW.IsAlt := fun x => hB₀alt.self_eq_zero (x : V)
   have hpow : (Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) ^
       orderOf u = 1 := by
-    rw [← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, pow_orderOf_eq_one, Units.val_one,
-      Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, pow_orderOf_eq_one, Units.val_one,
+      Matrix.mulVecLin_one]
     rfl
   have hiso : ∀ x y, B₀ (Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) x)
       (Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) y) = B₀ x y := by
     intro x y
     have h := (CFSG.ComponentClassification.CatalogueBSymplecticB.mem_statedSp_iff_isometry u).mp hu
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at h
+    rw [LinearMap.mem_isometryGroup_iff] at h
     have hcoe : ((ggJS1_matrixLinIso u : V ≃ₗ[K] V) : V →ₗ[K] V) =
         Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) := by
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact CFSG.ComponentClassification.CatalogueBSymplecticB.matrixLinIso_apply u v
     change ggJS1_B n K (Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) x)
       (Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) y) = ggJS1_B n K x y
@@ -138,8 +138,8 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
     intro g
     have hiso := (CFSG.ComponentClassification.CatalogueBSymplecticB.mem_statedSp_iff_isometry
       ((g : StatedSp n K).val)).mp (g : StatedSp n K).property
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at hiso
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.mem_isometryGroup_iff] at hiso
+    rw [LinearMap.mem_isometryGroup_iff]
     intro x y
     change B₀ (((restrict g) x : W) : V) (((restrict g) y : W) : V) =
       B₀ (x : V) (y : V)
@@ -168,7 +168,7 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
   have hcomplWZ : IsCompl W Z := by
     have hp : IsIdempotentElem p := by
       rw [isIdempotentElem_iff]
-      rw [show p = Matrix.toLin' ε from rfl, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
+      rw [show p = Matrix.toLin' ε from rfl, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
         hε.2.1.eq]
     exact LinearMap.IsIdempotentElem.isCompl hp
   have hfixZ : ∀ g : ↥G, ∀ z : Z, ggJS1_matrixLinIso ((g : StatedSp n K).val) (z : V) = z := by
@@ -178,7 +178,7 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
     have hz : (z : V) ∈ (Matrix.toLin' (1 - ε)).range := by
       have hp : IsIdempotentElem p := by
         rw [isIdempotentElem_iff]
-        rw [show p = Matrix.toLin' ε from rfl, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
+        rw [show p = Matrix.toLin' ε from rfl, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
           hε.2.1.eq]
       have hz' : (z : V) ∈ (1 - p).range := by
         rw [← LinearMap.IsIdempotentElem.ker_eq_range_one_sub hp]
@@ -186,16 +186,17 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
       have hsub : Matrix.toLin' (1 - ε) = 1 - p := by
         apply LinearMap.ext
         intro v
-        rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-          one_apply_eq_self, Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
+          one_apply_eq_self, show p = Matrix.toLin' ε from rfl, Matrix.toLin'_apply',
+          Matrix.mulVecLin_apply]
       rwa [hsub]
     obtain ⟨v, hv⟩ := hz
     rw [← hv]
     change Matrix.toLin' (((g : StatedSp n K).val) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) (Matrix.toLin' (1 - ε) v) =
       Matrix.toLin' (1 - ε) v
-    rw [← Matrix.toLin'_mul_apply (((g : StatedSp n K).val) :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) (1 - ε) v, hgl]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec, hgl]
   have hinj : Function.Injective toIso := by
     intro g h hgh
     apply Subtype.ext
@@ -311,7 +312,7 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
       ggJS1_matrixLinIso x v =
         Matrix.toLin' (x : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) v := by
     intro x v
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact CFSG.ComponentClassification.CatalogueBSymplecticB.matrixLinIso_apply x v
   refine ⟨m, eG, B, hB, ?_⟩
   intro g g' hgg'
@@ -340,7 +341,7 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
       simpa only [Matrix.GeneralLinearGroup.val_map_apply] using
         congrArg (fun w : GL (Fin n ⊕ Fin n) K =>
           (w : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) hgg'
-    rw [hmat, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [hmat, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact map_mulVec_eq_vecMap σ
       (((g : StatedSp n K).val) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) v.1
   have hsq := toLin'_symm_conj_semilin b SW hSWsmul

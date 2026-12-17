@@ -13,6 +13,12 @@ import CFSG.Adapters.LieModelOrders
 import CFSG.Adapters.StatedPSLTwo
 import all CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,51 +66,6 @@ theorem iSup_map_conj_eq_self_iff {A : Type*} [Group A] {L Y : Subgroup A} (hLY 
       simpa [MulAut.conj_apply] using (Subgroup.mem_normalizer_iff.mp (h hg) x).mp hx
     · exact ⟨x, hx, by simp⟩
 
-private theorem commutator_eq_self {G : Type*} [Group G] {L : Subgroup G}
-    (hL : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hL.1
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
-private theorem exists_ne_of_isQuasisimple {X : Type*} [Group X]
-    (hX : CFSG.Open.IsQuasisimple X) : ∃ a b : X, a * b ≠ b * a := by
-  have := MinDegLow.nontrivial_of_isQuasisimple hX
-  by_contra h
-  push Not at h
-  have hcomm : commutator X = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact h y x
-  obtain ⟨x, hx⟩ := exists_ne (1 : X)
-  have hxt : x ∈ commutator X := hX.1 ▸ Subgroup.mem_top x
-  rw [hcomm, Subgroup.mem_bot] at hxt
-  exact hx hxt
-
-private theorem center_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases (inferInstance : (center X).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hX
-    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-
-private theorem pCore_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : CFSG.pCore 2 X = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases (CFSG.pCore_normal (p := 2) (G := X)).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hP : IsPGroup 2 X :=
-      (CFSG.pCore_isPGroup (p := 2) (G := X)).of_equiv
-        ((MulEquiv.subgroupCongr h).trans Subgroup.topEquiv)
-    have : Nontrivial X := IsSimpleGroup.toNontrivial
-    have hnt := hP.center_nontrivial
-    rw [center_eq_bot_of_isSimpleGroup hX] at hnt
-    obtain ⟨a, b, hab⟩ := hnt
-    exact hab (Subsingleton.elim a b)
-
 private theorem nonempty_bar2_equiv {G : Type} [Group G] {L : Subgroup G}
     (h : CFSG.pCore 2 ↥L = ⊥) : Nonempty (Bar2 L ≃* ↥L) :=
   ⟨(QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot⟩
@@ -122,45 +83,9 @@ private theorem pCore_eq_bot_of_o2Trivial {W : Type} [CommGroup W] [Finite W]
   rw [hY, le_bot_iff, pCoreOf] at hLle
   exact (Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).mp hLle
 
-private theorem hinf_eq_bot_of_isSolvable {G : Type} [Group G] {H : Subgroup G}
-    (h : Group.IsSolvable ↥H) : Hinf H = ⊥ := by
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥H)
-  unfold Hinf CFSG.inSubgroup
-  rw [Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective, ← le_bot_iff]
-  exact (iInf_le (fun k => Subgroup.derivedSeries ↥H k) n).trans hn.le
-
 theorem hinf_eq_self {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hL : CFSG.Open.IsQuasisimple ↥L) : Hinf L = L :=
-  le_antisymm (uc22p21c_Hinf_le L) (uc22p21c_le_Hinf le_rfl (commutator_eq_self hL))
-
-private theorem le_normalizer_sup {G : Type*} [Group G] {A B X : Subgroup G}
-    (hA : X ≤ normalizer (A : Set G)) (hB : X ≤ normalizer (B : Set G)) :
-    X ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ y ∈ X, ∀ z ∈ A ⊔ B, y * z * y⁻¹ ∈ A ⊔ B := by
-    intro y hy z hz
-    have hmap : (A ⊔ B).map (MulAut.conj y).toMonoidHom ≤ A ⊔ B := by
-      rw [Subgroup.map_sup]
-      refine sup_le_sup ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        simpa [MulAut.conj_apply] using (Subgroup.mem_normalizer_iff.mp (hA hy) a).mp ha
-      · rintro _ ⟨b, hb, rfl⟩
-        simpa [MulAut.conj_apply] using (Subgroup.mem_normalizer_iff.mp (hB hy) b).mp hb
-    simpa [MulAut.conj_apply] using hmap (Subgroup.mem_map_of_mem _ hz)
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨key x hx z, fun h => ?_⟩
-  have := key x⁻¹ (X.inv_mem hx) _ h
-  simpa [mul_assoc] using this
-
-private theorem le_normalizer_inf {G : Type*} [Group G] {A B X : Subgroup G}
-    (hA : X ≤ normalizer (A : Set G)) (hB : X ≤ normalizer (B : Set G)) :
-    X ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hA hx) z,
-    Subgroup.mem_normalizer_iff.mp (hB hx) z]
+  le_antisymm (UC22.uc22s209_hinf_le L) (uc22p21c_le_Hinf le_rfl (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hL))
 
 private theorem shape_bar2 {G : Type} [Group G] [Finite G] {L : Subgroup G} {e : ℕ}
     (hL : CFSG.Open.IsQuasisimple ↥L) (hO : CFSG.pCore 2 ↥L = ⊥)
@@ -174,7 +99,7 @@ private theorem shape_bar2 {G : Type} [Group G] [Finite G] {L : Subgroup G} {e :
   · exact Or.inr (Or.inl (LieModel.of_mulEquiv φ.symm h))
   · exact Or.inl (LieModel.of_mulEquiv φ.symm h)
   · have := uc22p22r_lieModel_isSimple_classical (Or.inr (Or.inl rfl)) h
-    have hZ : center ↥L = ⊥ := center_eq_bot_of_isSimpleGroup (exists_ne_of_isQuasisimple hL)
+    have hZ : center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hL)
     let χ : ↥L ⧸ center ↥L ≃* ↥L :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
     exact Or.inr (Or.inr ⟨hq, LieModel.of_mulEquiv (ψ.trans χ).symm h⟩)
@@ -194,16 +119,16 @@ theorem eq_of_rankOne {W : Type} [CommGroup W] [Finite W] {Y L T P : Subgroup (M
     rw [normIn, inf_assoc, inf_eq_right.mpr Subgroup.le_normalizer]
   have hTLT' : T ⊓ L ≤ normIn T L := fun x hx => ⟨hx.1, Subgroup.le_normalizer hx.2⟩
   have hT'TL : normIn T L ≤ normalizer ((T ⊓ L : Subgroup (MulAut W)) : Set (MulAut W)) :=
-    le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) inf_le_right
+    H13.QRC.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) inf_le_right
   have hdich := kRankOneBorel_holds (normIn T L) L (P ⊔ (T ⊓ L))
-    (hT.isPGroup.to_le inf_le_left) inf_le_right (hT'L ▸ hTL) (commutator_eq_self hq)
+    (hT.isPGroup.to_le inf_le_left) inf_le_right (hT'L ▸ hTL) (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq)
     (Or.inl ⟨e, shape_bar2 hq hO hshape⟩) (hT'L ▸ le_sup_right) (sup_le hPL inf_le_right)
-    (le_normalizer_sup hnorm hT'TL)
+    (chapter2_claim9_le_normalizer_sup_of_normalizes hnorm hT'TL)
   rcases hdich with hJN | hJL
   ·
     exfalso
     apply hinf
-    apply hinf_eq_bot_of_isSolvable
+    apply UC22.Hinf_eq_bot_of_isSolvable
     rw [hT'L] at hJN
     let S : Sylow 2 ↥L := hTL.toSylow
     have hPS : P.subgroupOf L ≤ normalizer ((S : Subgroup ↥L) : Set ↥L) := by
@@ -214,7 +139,7 @@ theorem eq_of_rankOne {W : Type} [CommGroup W] [Finite W] {Y L T P : Subgroup (M
       simp only [S, IsSylowIn.coe_toSylow, Subgroup.mem_subgroupOf, Subgroup.coe_mul,
         Subgroup.coe_inv]
       exact hpN
-    have := CFSG.GH74.GLS.C3.Layer1.U1a.isSolvable_normalizer_sylow_two S
+    have := GH74.Generic.S1.isSolvable_normalizer_sylow S
     have : Group.IsSolvable ↥(P.subgroupOf L) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hPS)
     exact Group.isSolvable_of_surjective (f := (Subgroup.subgroupOfEquivOfLe hPL).toMonoidHom)
@@ -232,7 +157,7 @@ theorem eq_of_rankOne {W : Type} [CommGroup W] [Finite W] {Y L T P : Subgroup (M
     rcases MinDegLow.le_center_or_eq_top_of_isSubnormal (Or.inr hq) hsub with hcen | htop
     · exfalso
       apply hinf
-      apply hinf_eq_bot_of_isSolvable
+      apply UC22.Hinf_eq_bot_of_isSolvable
       have hcomm : ∀ a b : ↥(P.subgroupOf L), a * b = b * a := fun a b =>
         Subtype.ext ((Subgroup.mem_center_iff.mp (hcen a.2) (b : ↥L)).symm)
       have : Group.IsSolvable ↥(P.subgroupOf L) := Group.isSolvable_of_comm hcomm
@@ -241,19 +166,6 @@ theorem eq_of_rankOne {W : Type} [CommGroup W] [Finite W] {Y L T P : Subgroup (M
     · refine le_antisymm hPL fun x hx => ?_
       have : (⟨x, hx⟩ : ↥L) ∈ P.subgroupOf L := htop ▸ Subgroup.mem_top _
       exact this
-
-theorem isL2_param_unique {X : Type} [Group X] [Finite X] {e f : ℕ} (he : IsL2 X e)
-    (hf : IsL2 X f) : e = f := by
-  have h1 := CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) he
-  have h2 := CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) hf
-  have he1 : 1 ≤ e := (CFSG.Blueprint.LieModel.admissible he).2.1
-  have hf1 : 1 ≤ f := (CFSG.Blueprint.LieModel.admissible hf).2.1
-  have p1 := CFSG.Timmesfeld.Orders.profile_ordA (n := 1) le_rfl he1
-  have p2 := CFSG.Timmesfeld.Orders.profile_ordA (n := 1) le_rfl hf1
-  have heq : ordA 1 (2 ^ e) = ordA 1 (2 ^ f) := h1.symm.trans h2
-  rw [heq] at p1
-  have := (p1.transfer p2).1
-  simpa using this
 
 private theorem eq_of_mem_calC {G : Type} [Group G] [Finite G] {L K : Subgroup G}
     (hL : CFSG.Open.IsQuasisimple ↥L) (hK : K ∈ calC L) : K = L := by
@@ -272,7 +184,7 @@ private theorem eq_of_mem_calC {G : Type} [Group G] [Finite G] {L K : Subgroup G
       rw [← inf_eq_left.mpr hKL, ← Subgroup.subgroupOf_map_subtype, hbot, Subgroup.map_bot]
     have hq := hK.2.2
     subst hK0
-    have := MinDegLow.nontrivial_of_isQuasisimple hq
+    have := CGT.Foote82.nontrivial_of_isQuasisimple_inh hq
     have : Subsingleton (Bar2 (⊥ : Subgroup G)) :=
       (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥(⊥ : Subgroup G))).subsingleton
     exact not_nontrivial (Bar2 (⊥ : Subgroup G)) ‹_›
@@ -286,9 +198,9 @@ theorem nParam_eq_of_isL2
     (hL : CFSG.Open.IsQuasisimple ↥L) (he : IsL2 ↥L e) (hn : NParam L n) : n = e := by
   classical
   have : IsSimpleGroup ↥L := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two he
-  have hab := exists_ne_of_isQuasisimple hL
-  have hZ : center ↥L = ⊥ := center_eq_bot_of_isSimpleGroup hab
-  obtain ⟨φ⟩ := nonempty_bar2_equiv (pCore_eq_bot_of_isSimpleGroup hab)
+  have hab := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hL
+  have hZ : center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hab
+  obtain ⟨φ⟩ := nonempty_bar2_equiv (J4Fam.pCore_eq_bot_of_simple hab)
   let ψ : Bar2 L ⧸ center (Bar2 L) ≃* ↥L :=
     (QuotientGroup.congr _ _ φ (Subgroup.map_center_eq φ)).trans
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)

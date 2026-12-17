@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.O4PairF25Model
 public import CFSG.OddTranspositions.O4PairFixedField
 public import CFSG.Dihedral.Glauberman.DicksonMaxSubfield
 public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.FieldTheory.Fixed
 
 public section
 
@@ -74,7 +75,7 @@ noncomputable def fixedSubfield : Subfield K25 :=
   FixedPoints.subfield (Subgroup.zpowers frob25) K25
 
 theorem mem_fixedSubfield {x : K25} : x ∈ fixedSubfield ↔ frob25 x = x := by
-  have h := CFSG.Walter.mem_fixedSubfield_iff frob25 x
+  have h := mem_fixedSubfield_iff frob25 x
   simpa [fixedSubfield] using h
 
 theorem card_fixedSubfield : Nat.card fixedSubfield = 5 := by

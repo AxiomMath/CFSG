@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.GSide.EdgeQCertV
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -23,21 +25,16 @@ theorem exists_OmegaW_bV_one
     have hs' : s ∈ Unitary.OmegaW := by rw [Unitary.OmegaW_eq]; exact hs
     have h := hall s hs'
     show bV s v = 0
-    rcases Fischer.zmod2_cases (bV s v) with h0 | h0
+    rcases zmod2_cases (bV s v) with h0 | h0
     · exact h0
     · exact absurd h0 h
   rw [Co2.span_wvec] at hker
   exact bV_nondegenerate.2 _ fun x => hker (Submodule.mem_top (x := x))
 
-theorem xhat_ne_one' : xhat ≠ 1 := fun h => by
-  have h2 := orderOf_xhat
-  rw [h, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
-
 theorem qV_eq_zero_of_mul_self
     (e : Ehat) (h : (e : Dfull) * e = 1) : qV (psiW e) = 0 := by
   by_contra hq
-  have hq1 : qV (psiW e) = 1 := zmod2_eq_one_of_ne_zero hq
+  have hq1 : qV (psiW e) = 1 := zmod_two_eq_one hq
   have hv : psiW e ≠ 0 := fun h0 => by
     rw [h0, map_zero] at hq1
     exact zero_ne_one hq1
@@ -71,10 +68,10 @@ theorem qV_eq_zero_of_mul_self
   · have e1 : (f : Dfull) * g = e := by
       have := congrArg Subtype.val (inv_mul_eq_one.1 h1)
       exact this.symm
-    apply xhat_ne_one'
+    apply CFSG.Monster.B.TwoA.xhat_ne_one
     rw [← hfg, e1, h]
   · have e1 : (f : Dfull) * g = e * xhat := congrArg Subtype.val (inv_mul_eq_iff_eq_mul.1 h1)
-    apply xhat_ne_one'
+    apply CFSG.Monster.B.TwoA.xhat_ne_one
     calc xhat = (e * xhat) * (e * xhat) := by rw [← e1, hfg]
       _ = (e * e) * (xhat * xhat) := by
           calc (e * xhat) * (e * xhat) = (e : Dfull) * (xhat * e) * xhat := by group
@@ -112,7 +109,7 @@ theorem not_mem_cEdgeFix_iff_of_edgeQ
   rw [key]
   constructor
   · intro hn
-    exact zmod2_eq_one_of_ne_zero hn
+    exact zmod_two_eq_one hn
   · intro h1 h0
     rw [h0] at h1
     exact zero_ne_one h1

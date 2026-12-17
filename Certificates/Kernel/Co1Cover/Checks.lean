@@ -8,7 +8,6 @@ public import CFSG.Sporadic.Co1.Module.FormsInputs
 public import CFSG.Certificates.Kernel.Bounds.M24Alt.Binding
 public import Certificates.Kernel.Sporadic.RawGen
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.Co1.Module.InvDataBase
 public import CFSG.Sporadic.Co1.Module.InvRepsBase
 
 public section

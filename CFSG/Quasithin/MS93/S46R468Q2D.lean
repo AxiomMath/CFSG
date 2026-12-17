@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S46R468Q2C
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +52,7 @@ theorem mem_bzero_of_forall_line (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.l
           (Subgroup.inv_mem _ ha)) _).mp (Subgroup.inv_mem _ ha') }
   suffices hVS : Vv (puAmalgam c.pu.le) x ≤ S from ⟨hw, fun v hv => (hVS hv).2⟩
   rw [vv_eq_iSup_vv hx]
-  exact iSup₂_le fun k hxk v hv => ⟨I466b.vv_le_vv_of_adj c.pu hx hxk hv, h k hxk v hv⟩
+  exact iSup₂_le fun k hxk v hv => ⟨I467.vv_adj_le_vv c.pu hx hxk hv, h k hxk v hv⟩
 
 theorem commutator_mul_bzero_mem_zloc (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
     {y b v : (puAmalgam c.pu.le).Universal} (hy : y ∈ Vv (puAmalgam c.pu.le) x)
@@ -83,7 +85,7 @@ theorem inv_mul_mem_zh_of_not_mem (h465 : I465) (c : Hyp46 M T L φ) (hq : Finty
     w₁⁻¹ * w₂ ∈ ZH (puAmalgam c.pu.le) β := by
   have h2 : (ZH (puAmalgam c.pu.le) β).relIndex (ZM _ γ) = 2 := by
     rw [(h465 G M T L F φ c γ β hγ hγβ).2.1, hq]
-  rcases mem_or_inv_mul_mem_of_relIndex_two h2 hw₁ hw₁β hw₂ with h | h
+  rcases mem_or_inv_mul_mem h2 hw₁ hw₁β hw₂ with h | h
   · exact absurd h hw₂β
   · exact h
 
@@ -132,11 +134,11 @@ theorem false_of_two_active (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp
     rw [hPe, ← zh_inf_zh_eq h464 h465 c hα hαβ hαk]
     exact commutator_vv_vv_le_zh_inf h464 c hβ hk (hd2 hαk)
       (Subgroup.commutator_mem_commutator (zm_le_vv_of_adj hγβ.symm hγ hz) hu)
-  have hyV : y ∈ Vv (puAmalgam c.pu.le) α := I466b.vv_le_vv_of_adj c.pu hα hαm hy
-  have hy'V : y' ∈ Vv (puAmalgam c.pu.le) α := I466b.vv_le_vv_of_adj c.pu hα hαm' hy'
+  have hyV : y ∈ Vv (puAmalgam c.pu.le) α := I467.vv_adj_le_vv c.pu hα hαm hy
+  have hy'V : y' ∈ Vv (puAmalgam c.pu.le) α := I467.vv_adj_le_vv c.pu hα hαm' hy'
   have hq₀ : ∀ v ∈ Vv (puAmalgam c.pu.le) α, v ∉ Qv (puAmalgam c.pu.le) γ →
       y⁻¹ * v ∈ Qv (puAmalgam c.pu.le) γ := fun v hv hvγ =>
-    (mem_or_inv_mul_mem_of_relIndex_two hidx (Subgroup.mem_sup_left hyV) hyγ
+    (mem_or_inv_mul_mem hidx (Subgroup.mem_sup_left hyV) hyγ
       (Subgroup.mem_sup_left hv)).resolve_left hvγ
   have hcomm : ∀ z ∈ ZM (puAmalgam c.pu.le) γ, ∀ t ∈ Qv (puAmalgam c.pu.le) γ, ⁅z, t⁆ = 1 :=
     fun z hz t ht => commutatorElement_eq_one_iff_mul_comm.mpr
@@ -149,7 +151,7 @@ theorem false_of_two_active (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp
           mul_one]
   have hδc : Nat.card δ = 2 := by rw [card_of_isPtOn h464 h465 c hα hαβ hδ, hq]
   have hδc' : Nat.card δ' = 2 := by rw [card_of_isPtOn h464 h465 c hα hαβ hδ', hq]
-  have hUU := usup_le_uloc' c.pu hfull hα hαβ
+  have hUU := S46.usup_le_uloc c.pu hfull hα hαβ
   have hzZ : ∀ z ∈ ZM (puAmalgam c.pu.le) γ, ⁅z, y⁆ ∈ Zloc c.pu.le L α := fun z hz => by
     have h1 := hcen hδ hαm hδm hy hyγ z hz
     have h2 : ⁅z, y⁆ ∈ δ' ⊔ Zloc c.pu.le L α := by
@@ -158,7 +160,7 @@ theorem false_of_two_active (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp
       (inf_eq_bot_of_card_two hδc hδc' hne) ⟨h1, h2⟩
   apply hZ
   intro z hz
-  refine ⟨I466b.vv_le_vv_of_adj c.pu hα hαβ (zm_le_vv_of_adj hγβ.symm hγ hz), fun v hv => ?_⟩
+  refine ⟨I467.vv_adj_le_vv c.pu hα hαβ (zm_le_vv_of_adj hγβ.symm hγ hz), fun v hv => ?_⟩
   by_cases hvγ : v ∈ Qv (puAmalgam c.pu.le) γ
   · rw [hcomm z hz v hvγ]; exact Subgroup.one_mem _
   · rw [hshift z hz v hv hvγ]; exact hzZ z hz
@@ -190,7 +192,7 @@ theorem le_usup_smul_of_qv (h464 : I464) (c : Hyp46 M T L φ) {α β m : Vtx (pu
     rw [hcH a (hdH ha), mul_assoc, mul_inv_cancel, mul_one]
   · rw [hU]
     intro he
-    rw [← map_conj_eq_of_mem_normalizer hnH] at he
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hnH] at he
     exact hmH (Subgroup.map_injective (MulAut.conj t).injective he)
 
 theorem false_of_inactive_mem_ptQ (h464 : I464) (h465 : I465) (h466a : I466a)

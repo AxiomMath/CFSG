@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltSevenNotLie
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -172,7 +174,7 @@ theorem w183_psl2_pomegaOdd_ne {p e n M : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   have hcof_eq : (p ^ (n ^ 2)) ^ 2 - 1 = ∏ i ∈ Finset.Icc 1 n, (p ^ (2 * i) - 1) :=
     Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos _) heq
   have hcof_le : (∏ i ∈ Finset.Icc 1 n, (p ^ (2 * i) - 1)) ≤ p ^ (n * (n + 1)) :=
-    CFSG.OddStandard.AltStdSec.cof_prod_two_mul_le p n
+    prod_two_mul_le p n
   have hlt : p ^ (n * (n + 1)) < (p ^ (n ^ 2)) ^ 2 - 1 := by
     rw [show (p ^ (n ^ 2)) ^ 2 = p ^ (2 * n ^ 2) by rw [← pow_mul]; ring]
     have h := w183_pow_add_one_lt_pow hp3 (a := n * (n + 1)) (b := 2 * n ^ 2)
@@ -220,7 +222,7 @@ theorem w183_psl2_pomegaPlus_ne {p e n M : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     rw [hcof]
     calc (p ^ n - 1) * ∏ i ∈ Finset.Icc 1 (n - 1), (p ^ (2 * i) - 1)
         ≤ p ^ n * p ^ ((n - 1) * ((n - 1) + 1)) :=
-          Nat.mul_le_mul (Nat.sub_le _ _) (CFSG.OddStandard.AltStdSec.cof_prod_two_mul_le p (n - 1))
+          Nat.mul_le_mul (Nat.sub_le _ _) (prod_two_mul_le p (n - 1))
       _ = p ^ (n + (n - 1) * ((n - 1) + 1)) := (pow_add _ _ _).symm
       _ ≤ p ^ (n ^ 2) := by
         refine Nat.pow_le_pow_right (by omega) ?_
@@ -281,8 +283,8 @@ theorem w183_psl2_pomegaMinus_ne {p e n M : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     rw [hcof]
     calc (p ^ n + 1) * ∏ i ∈ Finset.Icc 1 (n - 1), (p ^ (2 * i) - 1)
         ≤ p ^ (n + 1) * p ^ ((n - 1) * ((n - 1) + 1)) :=
-          Nat.mul_le_mul (CFSG.OddStandard.AltStdSec.cof_pow_add_one_le (by omega) n)
-            (CFSG.OddStandard.AltStdSec.cof_prod_two_mul_le p (n - 1))
+          Nat.mul_le_mul (pow_add_one_le (by omega) n)
+            (prod_two_mul_le p (n - 1))
       _ = p ^ (n + 1 + (n - 1) * ((n - 1) + 1)) := (pow_add _ _ _).symm
       _ ≤ p ^ (n ^ 2 + 1) := by
         refine Nat.pow_le_pow_right (by omega) ?_
@@ -322,18 +324,6 @@ theorem w183_three_ne_sq {n : ℕ} (h : n ^ 2 = 3) : False := by
     have h4' : 4 ≤ n ^ 2 := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ n ^ 2 := Nat.pow_le_pow_left h4 2
-    omega
-  interval_cases n <;> omega
-
-theorem w183_three_ne_rect {n : ℕ} (h : n * (n - 1) = 3) : False := by
-  have hn : n ≤ 3 := by
-    by_contra hlt
-    push Not at hlt
-    have h4 : 4 ≤ n := by omega
-    have h12 : 12 ≤ n * (n - 1) := by
-      have : 3 ≤ n - 1 := by omega
-      calc 12 = 4 * 3 := by norm_num
-        _ ≤ n * (n - 1) := Nat.mul_le_mul h4 this
     omega
   interval_cases n <;> omega
 

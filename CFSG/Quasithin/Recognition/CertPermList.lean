@@ -86,3 +86,15 @@ theorem ne_of_repL_ne {n : ℕ} {l l' : List ℕ} {σ τ : Equiv.Perm (Fin n)} (
   exact h (repL_unique hσ hτ)
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.KC.F48S
+open CFSG.Quasithin
+
+public theorem compL_getD {a b : List ℕ} {i : ℕ} (hi : i < b.length) :
+    (compL a b).getD i 0 = a.getD (b.getD i 0) 0 := by
+  simp only [compL, List.getD_eq_getElem _ _ hi,
+    List.getD_eq_getElem _ _ (by simpa using hi : i < (b.map _).length), List.getElem_map]
+
+end CFSG.KC.F48S

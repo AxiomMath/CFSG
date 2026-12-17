@@ -8,12 +8,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-private theorem s16h_mem_fixV_zpowers_iff {W : Type} [CommGroup W] (g : MulAut W) (v : W) :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v := by
-  refine ⟨fun h => h g (Subgroup.mem_zpowers g), fun h x hx => ?_⟩
-  exact MulAction.mem_stabilizer_iff.mp
-    ((Subgroup.zpowers_le.mpr (MulAction.mem_stabilizer_iff.mpr h)) hx)
-
 private theorem s16h_card_eq_one_or_64_of_dvd_and_mod {N : ℕ} (hdvd : N ∣ 64)
     (hmod : 9 ∣ N - 1) : N = 1 ∨ N = 64 := by
   have h64 : (64 : ℕ) = 2 ^ 6 := by norm_num

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5S1327e
 public import CFSG.Quasithin.Background.F6Cat
 public import CFSG.Quasithin.H13.A5S1324b
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 

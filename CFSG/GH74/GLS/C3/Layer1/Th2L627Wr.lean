@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,13 +36,13 @@ theorem wr_core
     simpa using this
   have hQaT : conjugate Q a ≤ T := by
     intro y hy
-    have h1 : a * y * a⁻¹ ∈ T := hQT (Back.mem_conjugate_iff'.1 hy)
+    have h1 : a * y * a⁻¹ ∈ T := hQT (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy)
     have := ha_inv_norm _ h1
     have e : a⁻¹ * (a * y * a⁻¹) * a = y := by group
     rwa [e] at this
   have hQan : ∀ τ ∈ T, ∀ y ∈ conjugate Q a, τ * y * τ⁻¹ ∈ conjugate Q a := by
     intro τ hτ y hy
-    rw [Back.mem_conjugate_iff'] at hy ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy ⊢
     have h1 := hQn (a * τ * a⁻¹) (ha_norm τ hτ) _ hy
     have e : a * τ * a⁻¹ * (a * y * a⁻¹) * (a * τ * a⁻¹)⁻¹ = a * (τ * y * τ⁻¹) * a⁻¹ := by group
     rwa [e] at h1
@@ -49,11 +50,11 @@ theorem wr_core
     comm_of_normal_disjoint hQT hQaT hQn hQan hdisj hq hy
   have hQ8a : IsD8 (conjugate Q a) := hQ8.conjugate a
   have hcard64 : Nat.card ↥(Q ⊔ conjugate Q a) = 64 := by
-    rw [card_sup_of_commute_of_disjoint hcomm hdisj, Back.card_conjugate', hQ8.card_eq]
+    rw [card_sup_of_commute_of_inf hcomm hdisj, Stage1.Thm3.Sec8.conjugate_card, hQ8.card_eq]
   have hTeq : T = Q ⊔ conjugate Q a :=
     (Subgroup.eq_of_le_of_card_ge (sup_le hQT hQaT) (by rw [hcard64]; exact hT64)).symm
   have hxQa : x ∈ conjugate Q a := by
-    rw [Back.mem_conjugate_iff', hax]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hax]
     exact htQ
   have hx1 : x ≠ 1 := by
     intro h1
@@ -66,7 +67,7 @@ theorem wr_core
     group
   have hxcQa : ∀ g ∈ conjugate Q a, g * x = x * g := by
     intro g hg
-    have hga : a * g * a⁻¹ ∈ Q := Back.mem_conjugate_iff'.1 hg
+    have hga : a * g * a⁻¹ ∈ Q := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hg
     have h1 := htc _ hga
     calc g * x = a⁻¹ * ((a * g * a⁻¹) * t) * a := by rw [hx]; group
       _ = a⁻¹ * (t * (a * g * a⁻¹)) * a := by rw [h1]
@@ -74,7 +75,7 @@ theorem wr_core
   have hxT : ∀ τ ∈ T, x * τ = τ * x := by
     intro τ hτ
     rw [hTeq] at hτ
-    obtain ⟨q, hq, g, hg, rfl⟩ := mem_sup_of_commute hcomm hτ
+    obtain ⟨q, hq, g, hg, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hτ
     calc x * (q * g) = (x * q) * g := by group
       _ = (q * x) * g := by rw [hcomm q hq x hxQa]
       _ = q * (x * g) := by group
@@ -97,7 +98,7 @@ theorem wr_core
   have hRn' : ∀ g ∈ conjugate Q a, ∀ r ∈ R, g * r * g⁻¹ ∈ R := by
     have hrel : R.relIndex (conjugate Q a) = 2 := by
       have h1 := Subgroup.relIndex_mul_card (H := R) (K := conjugate Q a)
-      rw [inf_of_le_left hRQa, hRcard, Back.card_conjugate', hQ8.card_eq] at h1
+      rw [inf_of_le_left hRQa, hRcard, Stage1.Thm3.Sec8.conjugate_card, hQ8.card_eq] at h1
       omega
     have : (R.subgroupOf (conjugate Q a)).Normal := Subgroup.normal_of_index_eq_two hrel
     intro g hg r hr
@@ -107,7 +108,7 @@ theorem wr_core
   have hRn : ∀ τ ∈ T, ∀ r ∈ R, τ * r * τ⁻¹ ∈ R := by
     intro τ hτ r hr
     rw [hTeq] at hτ
-    obtain ⟨q, hq, g, hg, rfl⟩ := mem_sup_of_commute hcomm hτ
+    obtain ⟨q, hq, g, hg, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hτ
     have h1 : g * r * g⁻¹ ∈ R := hRn' g hg r hr
     have h2 : q * (g * r * g⁻¹) * q⁻¹ = g * r * g⁻¹ := by
       have := hcomm q hq (g * r * g⁻¹) (hRQa h1)
@@ -156,7 +157,7 @@ theorem wr_core
     apply haT
     rw [h]
     exact haS
-  refine ⟨hS_cases, le_antisymm (card_le_of_subset_union hS_cases)
+  refine ⟨hS_cases, le_antisymm (ClassicalInvolution.Q3.TC.Thin.card_le_two_mul_of_mem_or hS_cases)
     (two_mul_card_le hS hTS hTS'), ?_⟩
   have htx : t ≠ x := by
     intro h

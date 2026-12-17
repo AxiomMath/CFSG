@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step24
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -106,7 +109,7 @@ theorem mem_of_conj_mul_inv_mem_sec2P {y : G} (hyA : y ∈ A)
     (hpy : p⁻¹ * (y * p * y⁻¹) ∈ E) : p ∈ E := by
   obtain ⟨hD, T, hT⟩ := exists_pointsData h11 hE16 hF hL hodd
   have hCE := mem_of_mem_centralizer_of_frame hF hL hodd
-  have hPR := sec2P_inf_normalizer_eq hD hT hCE (isPGroup_two_of_isElemAbelian hF.elemE)
+  have hPR := sec2P_inf_normalizer_eq hD hT hCE (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE)
   have hpN := Sec2.sec2P_le E hp
   obtain ⟨r, hr, hr1⟩ : ∃ r ∈ R, r ≠ 1 := by
     have hne : R ≠ ⊥ := fun h => by
@@ -163,7 +166,7 @@ theorem sec2W_facts {y : G} (hyA : y ∈ A) (hyE : y ∈ normalizer (E : Set G))
   have hR := hF.sylowR
   have hRA : R ≤ centralizer (A : Set G) := hR.le
   have hRA1 : R ⊓ A = ⊥ := inf_eq_bot_of_odd_center hRA hR.isPGroup hodd
-  have hEP : E ≤ sec2P E := Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer
+  have hEP : E ≤ sec2P E := Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer
     le_rfl
   have hUP : E ⊓ A ≤ sec2P E := inf_le_left.trans hEP
   have hyP : y ∈ normalizer (sec2P E : Set G) := Sec2.normalizer_le_normalizer_sec2P E hyE
@@ -237,7 +240,7 @@ theorem sec2W_facts {y : G} (hyA : y ∈ A) (hyE : y ∈ normalizer (E : Set G))
   refine ⟨hmemW, hUW, hWP, ?_, ?_, ?_, ?_, ?_⟩
   ·
     refine le_antisymm (fun e he => ?_) (le_inf hUW inf_le_left)
-    obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_E hF.E_le he.2
+    obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hF.R_le_E hF.E_le he.2
     have hcr : cP ⟨r, hEP (hF.R_le_E hr)⟩ = ⟨r, hEP (hF.R_le_E hr)⟩ := Subtype.ext (by
       rw [hcP]
       show y * r * y⁻¹ = r
@@ -265,10 +268,10 @@ theorem sec2W_facts {y : G} (hyA : y ∈ A) (hyE : y ∈ normalizer (E : Set G))
     have hpe : p = ((x * v⁻¹ : ↥(sec2P E)) : G) * (v : G) := by
       simp only [coe_mul, coe_inv, inv_mul_cancel_right, x]
     rw [hpe]
-    exact mul_mem (mem_sup_left hxv) (mem_sup_right (hvE x))
+    exact mul_mem (Subgroup.mem_sup_left hxv) (Subgroup.mem_sup_right (hvE x))
   ·
     intro q hq
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨w, hw, rfl⟩
     have hk := commutator_mem_inf_of_mem_sec2P h11 hE16 hF hL hodd hq (hWP hw)
     have : (MulAut.conj q).toMonoidHom w = (q * w * q⁻¹ * w⁻¹) * w := by
@@ -276,7 +279,7 @@ theorem sec2W_facts {y : G} (hyA : y ∈ A) (hyE : y ∈ normalizer (E : Set G))
     rw [this]
     exact mul_mem (hUW hk) hw
   ·
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨w, hw, rfl⟩
     rw [hW] at hw ⊢
     obtain ⟨x, hx, rfl⟩ := hw

@@ -45,9 +45,9 @@ theorem DelModel.card_image_sylow (M : DelModel ctx i)
   have hQ' : IsSylowOf 2 ((T ⊓ blockB H (Lc i)).subgroupOf (blockB H (Lc i))) ⊤ := by
     refine (isSylowOf_map_subtype_iff (p := 2) (blockB H (Lc i))
       (A := (T ⊓ blockB H (Lc i)).subgroupOf (blockB H (Lc i))) (B := ⊤)).1 ?_
-    rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right, map_top_subtype]
+    rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     exact isSylowOf_two_of hQ
-  have h2 := isSylowOf_map hQ' M.ψ.toMonoidHom
+  have h2 := Quasithin.H13.NQBlock.isSylowOf_map' hQ' M.ψ.toMonoidHom
   rw [Subgroup.map_top, MonoidHom.range_eq_top.2 M.ψ.surjective] at h2
   exact card_sylow_sym_five h5 h2
 

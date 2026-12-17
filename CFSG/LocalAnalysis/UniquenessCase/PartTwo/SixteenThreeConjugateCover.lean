@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNaturalThreeCover
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Good
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3OmegaE
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABDA1A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -376,7 +377,7 @@ theorem s168e3_exists_normal_orbit_cover_prime_free
     have hle : B0 ⊓ B1 ≤ B0 ⊓
         Subgroup.centralizer (B0 : Set (MulAut (Vtil V₀ V hV))) :=
       inf_le_inf_left B0 hcent
-    rw [s16h_inf_centralizer_eq_bot_of_center_eq_bot hcenterH] at hle
+    rw [inf_centralizer_eq_bot_of_center_eq_bot hcenterH] at hle
     exact le_bot_iff.mp hle
   have hBsup2 : (B0 ⊔ B1) ⊓ B2 = ⊥ := by
     have hcent0 : B0 ≤ Subgroup.centralizer (B2 : Set (MulAut (Vtil V₀ V hV))) :=
@@ -391,7 +392,7 @@ theorem s168e3_exists_normal_orbit_cover_prime_free
           inf_le_inf_right B2 hcent
         _ = B2 ⊓ Subgroup.centralizer (B2 : Set (MulAut (Vtil V₀ V hV))) :=
           inf_comm _ _
-        _ = ⊥ := s16h_inf_centralizer_eq_bot_of_center_eq_bot hcenterB2
+        _ = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hcenterB2
     exact le_bot_iff.mp hle
   have himg01 : P0.map f ⊓ P1.map f = ⊥ := by
     rw [hP0map, hP1map, hB01bot]
@@ -425,8 +426,8 @@ theorem s168e3_exists_normal_orbit_cover_prime_free
   have hY2stab : Y2 ≤ stabTil V₀ V := fun z hz => hms (hY2M hz)
   have hbarC_triple : barSub V₀ V hV C = B0 ⊔ B1 ⊔ B2 := by
     change barSub V₀ V hV (Y0 ⊔ Y1 ⊔ Y2) = B0 ⊔ B1 ⊔ B2
-    rw [s16c7_barSub_sup V₀ V hV (sup_le hY0stab hY1stab) hY2stab,
-      s16c7_barSub_sup V₀ V hV hY0stab hY1stab]
+    rw [s16h_uelem_barSub_sup V₀ V hV (sup_le hY0stab hY1stab) hY2stab,
+      s16h_uelem_barSub_sup V₀ V hV hY0stab hY1stab]
     rw [hY0bar, hY1bar, hY2bar]
   have htriple_eq_set : B0 ⊔ B1 ⊔ B2 = ⨆ Z ∈ S, Z := by
     rw [← hSeq]

@@ -52,7 +52,7 @@ theorem degree64_middle_subgroup_full [Finite G] {D₂ : Subgroup G}
     exact (mem_normalizer_iff.1 (hD₂N d.2) r).1 hr⟩
   set θ := radLabelOf φ he hzC hz hinf hRD₂ with hθ
   have hθv : ∀ x, ((θ.symm x : D₂) : G) = radHom φ he hzC hz x := fun x => rfl
-  have hzD : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
+  have hzD : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
   have hact : ∀ d : D₂, ∃ C : binarySymMatrices 3, ∀ B : binarySymMatrices 3,
       d⁻¹ * (θ.symm (.ofAdd (B, 1)) : D₂) * d = θ.symm (.ofAdd (symThreeAffine κ₂ C B, 1)) := by
     intro d
@@ -109,7 +109,7 @@ theorem degree64_middle_subgroup_full [Finite G] {D₂ : Subgroup G}
       ((radSub φ z e).subgroupOf D₂) θ κ₂ hact hsurj hfaith' (leviAct he φ hzC hz hD₂n) hρact
       ⟨z, hzD⟩ hzθ (Subgroup.subgroupOf 𝒜₂ D₂) ((altSub φ he).subgroupOf D₂) hA hI
   have hmemF : ∀ {x : G}, x ∈ F.map D₂.subtype ↔ ∃ h : x ∈ D₂, (⟨x, h⟩ : D₂) ∈ F :=
-    mem_map_subtype_iff
+    mem_map_subtype_iff_exists_mem
   have hEc' : IsMulCommutative (E.map D₂.subtype) := by
     have := hEc
     infer_instance

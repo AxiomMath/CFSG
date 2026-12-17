@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableL3Core
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableBoundGen
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -29,42 +31,6 @@ theorem k32_zeta_one {A Ainv u : Matrix (Fin 3) (Fin 3) F} {a b c ζ : F} (hA : 
     linear_combination h2
   rw [h3] at h1 h2'
   linear_combination h1 - h2'
-
-theorem k32_l3_comm_of_fix {A : GL (Fin 3) F} {u : Matrix.SpecialLinearGroup (Fin 3) F}
-    (hu : u ∈ unitriangular 3 F) (hfix : LinearFlag.conjAut 3 F A (LinearFlag.proj 3 F u) = LinearFlag.proj 3 F u) :
-    (A : Matrix (Fin 3) (Fin 3) F) * (u : Matrix (Fin 3) (Fin 3) F) =
-      (u : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) := by
-  rw [LinearFlag.conjAut_proj] at hfix
-  obtain ⟨ζ, -, hmat⟩ := proj_eq_proj_iff.mp hfix
-  set g := CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A u with hg
-  have hgu : (u : Matrix (Fin 3) (Fin 3) F) = (g : Matrix (Fin 3) (Fin 3) F) * ((ζ : F) • 1) := by
-    have h1 : (u : Matrix (Fin 3) (Fin 3) F) = (g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ * u :
-        Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
-      rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel_left]
-    rw [h1, hmat, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-  have hgmat : (g : Matrix (Fin 3) (Fin 3) F) =
-      (A : Matrix (Fin 3) (Fin 3) F) * (u : Matrix (Fin 3) (Fin 3) F) *
-        ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := coe_slConjugation A u
-  have hA : (A : Matrix (Fin 3) (Fin 3) F) * ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hA' : ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) =
-      1 := by
-    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-  have hz : (u : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) =
-      (ζ : F) • ((A : Matrix (Fin 3) (Fin 3) F) * (u : Matrix (Fin 3) (Fin 3) F)) := by
-    calc (u : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F)
-        = ((g : Matrix (Fin 3) (Fin 3) F) * ((ζ : F) • 1)) * (A : Matrix (Fin 3) (Fin 3) F) := by
-          rw [← hgu]
-      _ = (ζ : F) • ((A : Matrix (Fin 3) (Fin 3) F) * (u : Matrix (Fin 3) (Fin 3) F) *
-            ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F)) := by
-          rw [hgmat, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
-      _ = (ζ : F) • ((A : Matrix (Fin 3) (Fin 3) F) * (u : Matrix (Fin 3) (Fin 3) F)) := by
-          rw [Matrix.mul_assoc _ ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F), hA',
-            Matrix.mul_one]
-  have hζ := k32_zeta_one hA hA' (k32_l3_unitri_eq hu) hz
-  rw [hζ, one_smul] at hz
-  exact hz.symm
 
 end Group
 
@@ -97,13 +63,6 @@ theorem k32_l3_lift_Ubar {W : Subgroup (projectiveSL 3 F)} (hW : W ≤ projUnitr
       exact ⟨⟨x, hxV⟩, Subtype.ext hxw⟩
   exact Nat.card_congr (Equiv.ofBijective f hf)
 
-theorem k32_gl_cube {A : GL (Fin 3) F} {c : Fˣ}
-    (hA3 : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) c) :
-    (A : Matrix (Fin 3) (Fin 3) F) ^ 3 = (c : F) • (1 : Matrix (Fin 3) (Fin 3) F) := by
-  have h := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) hA3
-  simp only [Units.val_pow_eq_pow_val, Matrix.GeneralLinearGroup.coe_scalar] at h
-  rw [h, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem k32_gl_not_scalar {A : GL (Fin 3) F}
     (hns : ¬ ∃ x : Fˣ, Matrix.GeneralLinearGroup.scalar (Fin 3) x = A) :
     ¬ ∃ x : F, (A : Matrix (Fin 3) (Fin 3) F) = x • (1 : Matrix (Fin 3) (Fin 3) F) := by
@@ -126,8 +85,8 @@ theorem k32_l3_bound_Ubar [CharP F 2] [Finite F] {A : GL (Fin 3) F} {c : Fˣ}
     (hfix : ∀ w ∈ W, LinearFlag.conjAut 3 F A w = w) : Nat.card W ≤ Nat.card F := by
   obtain ⟨V, hVU, hVmap, hVcard⟩ := k32_l3_lift_Ubar hW
   rw [← hVcard]
-  refine k32_l3_core c.ne_zero (k32_gl_cube hA3) (k32_gl_not_scalar hns) hVU fun u hu => ?_
-  exact k32_l3_comm_of_fix (hVU hu) (hfix _ (hVmap ▸ Subgroup.mem_map_of_mem _ hu))
+  refine k32_l3_core c.ne_zero (coe_pow_three_eq_smul hA3) (k32_gl_not_scalar hns) hVU fun u hu => ?_
+  exact Quasithin.SBd19F.comm_of_conjAut_fixes (hVU hu) (hfix _ (hVmap ▸ Subgroup.mem_map_of_mem _ hu))
 
 theorem k32_l3_bound_Ubar_four [CharP F 2] (hK : ∀ x : F, x ^ 4 = x) {A : GL (Fin 3) F} {c : Fˣ}
     (hdet : (A : Matrix (Fin 3) (Fin 3) F).det = 1)
@@ -136,8 +95,8 @@ theorem k32_l3_bound_Ubar_four [CharP F 2] (hK : ∀ x : F, x ^ 4 = x) {A : GL (
     {W : Subgroup (projectiveSL 3 F)} (hW : W ≤ projUnitriangular 3 F)
     (hfix : ∀ w ∈ W, LinearFlag.conjAut 3 F A w = w) : W = ⊥ := by
   obtain ⟨V, hVU, hVmap, hVcard⟩ := k32_l3_lift_Ubar hW
-  have hV : V = ⊥ := k32_l3_core_four hK hdet c.ne_zero (k32_gl_cube hA3) (k32_gl_not_scalar hns)
-    hVU fun u hu => k32_l3_comm_of_fix (hVU hu) (hfix _ (hVmap ▸ Subgroup.mem_map_of_mem _ hu))
+  have hV : V = ⊥ := k32_l3_core_four hK hdet c.ne_zero (coe_pow_three_eq_smul hA3) (k32_gl_not_scalar hns)
+    hVU fun u hu => Quasithin.SBd19F.comm_of_conjAut_fixes (hVU hu) (hfix _ (hVmap ▸ Subgroup.mem_map_of_mem _ hu))
   rw [← hVmap, hV, Subgroup.map_bot]
 
 end Bound
@@ -146,13 +105,6 @@ end Bound
 section Conj
 
 variable {F : Type} [Field F] [CharP F 2] [Finite F]
-
-omit [CharP F 2] [Finite F] in
-theorem k32_gl_scalar_comm (c : Fˣ) (g : GL (Fin 3) F) :
-    g * Matrix.GeneralLinearGroup.scalar (Fin 3) c = Matrix.GeneralLinearGroup.scalar (Fin 3) c * g := by
-  refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  exact (Matrix.scalar_commute _ (fun r => Commute.all _ r) _).symm
 
 theorem k32_l3_conj_reduce {A : GL (Fin 3) F} {c : Fˣ}
     (hA3 : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) c)
@@ -166,7 +118,7 @@ theorem k32_l3_conj_reduce {A : GL (Fin 3) F} {c : Fˣ}
       W' ≤ projUnitriangular 3 F ∧ (∀ w ∈ W', LinearFlag.conjAut 3 F A' w = w) ∧
       Nat.card W' = Nat.card W := by
   obtain ⟨P₂, hP₂⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
-  obtain ⟨x, hx⟩ := k32_exists_conj_le_sylow P₂ hW
+  obtain ⟨x, hx⟩ := exists_conj_le_sylow_two P₂ hW
   obtain ⟨h, rfl⟩ := LinearFlag.proj_surjective 3 F x
   set g : GL (Fin 3) F := Matrix.SpecialLinearGroup.toGL h with hg
   have hconj : MulAut.conj (LinearFlag.proj 3 F h) = LinearFlag.conjAut 3 F g :=
@@ -177,7 +129,7 @@ theorem k32_l3_conj_reduce {A : GL (Fin 3) F} {c : Fˣ}
   · have : (g * A * g⁻¹) ^ 3 = g * A ^ 3 * g⁻¹ := by
       have h1 := map_pow (MulAut.conj g) A 3
       simpa only [MulAut.conj_apply] using h1.symm
-    rw [this, hA3, k32_gl_scalar_comm c g, mul_assoc, mul_inv_cancel, mul_one]
+    rw [this, hA3, glScalar_comm c g, mul_assoc, mul_inv_cancel, mul_one]
   · rintro ⟨x, hxA⟩
     apply hns
     refine ⟨x, ?_⟩
@@ -186,7 +138,7 @@ theorem k32_l3_conj_reduce {A : GL (Fin 3) F} {c : Fˣ}
         = Matrix.GeneralLinearGroup.scalar (Fin 3) x * (g⁻¹ * g) := by rw [inv_mul_cancel, mul_one]
       _ = (Matrix.GeneralLinearGroup.scalar (Fin 3) x * g⁻¹) * g := by rw [mul_assoc]
       _ = g⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin 3) x * g := by
-          rw [k32_gl_scalar_comm x g⁻¹]
+          rw [glScalar_comm x g⁻¹]
       _ = A := h1.symm
   · rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul]
     have h1 : (g : Matrix (Fin 3) (Fin 3) F).det *

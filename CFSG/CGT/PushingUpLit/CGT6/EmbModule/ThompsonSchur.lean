@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.CommVCommute
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,21 +15,6 @@ open CFSG.Quasithin
 section Schur
 
 variable {V : Type*} [CommGroup V]
-
-theorem aut_mul_mul_inv' (q : MulAut V) (a b : V) :
-    q (a * b) * (a * b)⁻¹ = (q a * a⁻¹) * (q b * b⁻¹) := by
-  rw [map_mul, mul_inv]
-  exact mul_mul_mul_comm _ _ _ _
-
-theorem aut_psi_sq (hV : ∀ v : V, v ^ 2 = 1) (q : MulAut V) (v : V) :
-    q (q v * v⁻¹) * (q v * v⁻¹)⁻¹ = (q ^ 2) v * v⁻¹ := by
-  have h1 : (q v)⁻¹ = q v := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hV _)
-  have h2 : v⁻¹ = v := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hV _)
-  have h3 : (q ^ 2) v = q (q v) := by rw [pow_two]; rfl
-  rw [map_mul, map_inv, mul_inv_rev, inv_inv, h3, h1, h2]
-  have h4 : q v * q v = 1 := by rw [← sq]; exact hV _
-  calc q (q v) * q v * (v * q v) = q (q v) * (q v * q v) * v := by ac_rfl
-    _ = q (q v) * v := by rw [h4, mul_one]
 
 theorem aut_psi_iterate (hV : ∀ v : V, v ^ 2 = 1) (q : MulAut V) (j : ℕ) (v : V) :
     (fun w => q w * w⁻¹)^[2 ^ j] v = (q ^ 2 ^ j) v * v⁻¹ := by
@@ -44,10 +30,6 @@ theorem aut_psi_iterate_eq_one (hV : ∀ v : V, v ^ 2 = 1) {q : MulAut V} {k : �
     (hk : q ^ 2 ^ k = 1) (v : V) : (fun w => q w * w⁻¹)^[2 ^ k] v = 1 := by
   rw [aut_psi_iterate hV, hk]
   exact mul_inv_cancel v
-
-theorem apply_mem_commV_of_comm {Y : Subgroup (MulAut V)} {h : MulAut V}
-    (hch : ∀ b ∈ Y, b * h = h * b) : ∀ w ∈ commV Y, h w ∈ commV Y :=
-  fun _ hw => CFSG.Quasithin.apply_mem_commV_of_forall_commute (fun b hb => (hch b hb).symm) hw
 
 theorem apply_mem_commV_of_mem {Y : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ Y) :
     ∀ w ∈ commV Y, g w ∈ commV Y := by
@@ -87,7 +69,7 @@ theorem commV_le_fixV_of_irreducible (hV : ∀ v : V, v ^ 2 = 1) {Y Q : Subgroup
   have hcy : ∀ y ∈ Y, y * q = q * y := fun y hy => (hqc y hy).symm
   have hqy : ∀ y ∈ Y, ∀ v : V, q (y v) = y (q v) := fun y hy v =>
     congrArg (fun g : MulAut V => g v) (hqc y hy)
-  have hqU : ∀ w ∈ commV Y, q w ∈ commV Y := apply_mem_commV_of_comm hcy
+  have hqU : ∀ w ∈ commV Y, q w ∈ commV Y := smul_mem_commV_of_commute hcy
   have hψU : ∀ w ∈ commV Y, q w * w⁻¹ ∈ commV Y := fun w hw =>
     mul_mem (hqU w hw) (inv_mem hw)
   have hψC : ∀ w ∈ commV Y ⊓ fixV Y, q w * w⁻¹ ∈ commV Y ⊓ fixV Y := by
@@ -98,7 +80,7 @@ theorem commV_le_fixV_of_irreducible (hV : ∀ v : V, v ^ 2 = 1) {Y Q : Subgroup
     { carrier := {w | w ∈ commV Y ∧ q w * w⁻¹ ∈ commV Y ⊓ fixV Y}
       one_mem' := ⟨one_mem _, by simp⟩
       mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, by
-        rw [aut_mul_mul_inv']
+        rw [aut_mul_mul_inv]
         exact mul_mem ha.2 hb.2⟩
       inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by
         rw [aut_psi_inv]
@@ -151,7 +133,7 @@ theorem commV_le_fixV_of_irreducible (hV : ∀ v : V, v ^ 2 = 1) {Y Q : Subgroup
       show q (g w * w⁻¹) = g w * w⁻¹
       have hc := hall w hw
       have h1 : q (g w * w⁻¹) * (g w * w⁻¹)⁻¹ = 1 := by
-        rw [aut_mul_mul_inv', aut_psi_inv, show q (g w) * (g w)⁻¹ = g (q w * w⁻¹) by
+        rw [aut_mul_mul_inv, aut_psi_inv, show q (g w) * (g w)⁻¹ = g (q w * w⁻¹) by
           rw [map_mul, map_inv, hqy g hg w], hc.2 g hg]
         exact mul_inv_cancel _
       exact mul_inv_eq_one.mp h1

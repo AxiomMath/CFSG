@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRankOneTorus
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -36,10 +37,10 @@ theorem ggRootKer_torusElt_commute {K : Type*} [Group K] {D : UniversalRootDatum
   have hw : ∀ r : kˣ, h * weylElement x a r * h⁻¹ = weylElement x a (χ * r) := by
     intro r
     have e1 : h * x (Pi.single a 1) r * h⁻¹ = x (Pi.single a 1) ((χ * r : kˣ) : k) := by
-      rw [PsiDiag.torusElt_conj hE b t (single_mem_roots a), ← hχ, Units.val_mul]
+      rw [PsiDiag.torusElt_conj hE b t (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem a), ← hχ, Units.val_mul]
     have e2 : h * x (-Pi.single a 1) (-((r⁻¹ : kˣ) : k)) * h⁻¹ =
         x (-Pi.single a 1) (-(((χ * r)⁻¹ : kˣ) : k)) := by
-      rw [PsiDiag.torusElt_conj hE b t (neg_single_mem_roots a), map_neg, zpow_neg, ← hχ,
+      rw [PsiDiag.torusElt_conj hE b t (SeitzReduction.F4Pilot.neg_single_mem_roots a), map_neg, zpow_neg, ← hχ,
         mul_inv, Units.val_mul]
       ring
     calc h * weylElement x a r * h⁻¹ = (h * x (Pi.single a 1) r * h⁻¹) *
@@ -107,7 +108,7 @@ theorem ggRootKer_exists_gen {K : Type*} [Group K] {D : UniversalRootDatum K} {k
     intro β hβ c
     rw [PsiDiag.torusProd_conj hE _ hβ c]
     simp only [← zpow_mul]
-    rw [PsiDiag.prod_zpow_eq_zpow_sum]
+    rw [prod_zpow_eq_zpow_finsetSum]
   refine ⟨_, ggRootKer_mem_ggTorus_of_scalar hE fun β hβ => ⟨_, hact β hβ⟩, ?_, hact⟩
   refine ggRootKer_list_prod_pow_eq_one _ ?_ ?_
   · simp only [List.mem_map, List.mem_finRange, true_and]

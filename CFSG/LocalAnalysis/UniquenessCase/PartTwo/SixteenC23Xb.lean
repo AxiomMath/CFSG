@@ -84,7 +84,7 @@ theorem c23_exists_fixed_sylow (h : C23Core Y₁ Y₂ A₁ A₂ Mb) {u₀ : U}
     have h1 := hS.card_eq
     have hfac : (168 * 168 : ℕ).factorization 2 = 6 := by
       have hsplit : (168 * 168 : ℕ) = 2 ^ 6 * 441 := by norm_num
-      rw [hsplit, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [hsplit, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 441)]
     rw [c23_core_card_sup h, hfac] at h1

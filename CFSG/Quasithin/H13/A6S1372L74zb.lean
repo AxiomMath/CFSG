@@ -6,6 +6,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -69,7 +72,7 @@ theorem b42_cases_60
   · left
     obtain ⟨F, hF1, hF2, hF, π, hπ⟩ := h
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hc] at h1
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hc] at h1
     have h4 : Nat.card F = 4 := eq_four_of_sl2_card h1.symm
     exact ⟨F, hF1, hF2, by rw [h4]; norm_num, π, hπ⟩
   · exfalso
@@ -87,14 +90,14 @@ theorem b42_cases_60
   · exfalso
     obtain ⟨F, _, _, hF, π, hπ⟩ := h
     have hcard : Nat.card ↥K = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-      have := FFC.charP_two_of_card_pow hF
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       exact (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hF, hc] at hcard
     exact g2_card_ne_60 hcard.symm
   · exfalso
     obtain ⟨F, _, _, hF, π, hπ⟩ := h
-    have hcP := FFC.charP_two_of_card_pow hF
+    have hcP := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have hΓ : ⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ ≤ CFSG.Open.quasithinG2 F := by
       rw [Subgroup.commutator_le]
       intro a ha b hb
@@ -103,7 +106,7 @@ theorem b42_cases_60
           ((CFSG.Open.quasithinG2 F).inv_mem ha)) ((CFSG.Open.quasithinG2 F).inv_mem hb)
     have hcard : Nat.card ↥K = Nat.card ↥⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ :=
       (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ hΓ) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ hΓ) hπ, hπ.1⟩)).symm
     rw [S1549D.card_commutator_quasithinG2_two (by simpa using hF), hc] at hcard
     omega
   · exact Or.inr h
@@ -111,19 +114,19 @@ theorem b42_cases_60
     obtain ⟨π, hπ⟩ := h
     have hcard : Nat.card ↥K = Nat.card ↥(alternatingGroup (Fin 6)) :=
       (Nat.card_congr (FFC.equivOfRealizes (FFC.altDn_faithful (by norm_num)) hπ).toEquiv).symm
-    rw [card_alternatingGroup1527d 6 (by norm_num), hc] at hcard
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num), hc] at hcard
     norm_num [Nat.factorial] at hcard
   · exfalso
     obtain ⟨π, hπ⟩ := h
     have hcard : Nat.card ↥K = Nat.card ↥(alternatingGroup (Fin 7)) :=
       (Nat.card_congr (FFC.equivOfRealizes (FFC.altDn_faithful (by norm_num)) hπ).toEquiv).symm
-    rw [card_alternatingGroup1527d 7 (by norm_num), hc] at hcard
+    rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num), hc] at hcard
     norm_num [Nat.factorial] at hcard
   · exfalso
     obtain ⟨α, π, hπ⟩ := h
     have hcard : Nat.card ↥K = Nat.card ↥(alternatingGroup (Fin 7)) :=
       (Nat.card_congr (FFC.equivOfRealizes (FFC.a7Four_faithful α) hπ).toEquiv).symm
-    rw [card_alternatingGroup1527d 7 (by norm_num), hc] at hcard
+    rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num), hc] at hcard
     norm_num [Nat.factorial] at hcard
   · exfalso
     obtain ⟨F, _, _, Γ₀, hF, -, hhat, -, π, hπ⟩ := h
@@ -131,33 +134,33 @@ theorem b42_cases_60
       (Nat.card_congr (FFC.equivOfRealizes (FFModel.nat_faithful Γ₀) hπ).toEquiv).symm
     have h2 : Nat.card ↥Γ₀ = 1080 :=
       card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
     omega
   · exfalso
     obtain ⟨π, hπ⟩ := FFC.BinaryNaturalSL.exists_zmod h
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [hc, card_statedSL1527d (by omega), Nat.card_zmod] at h1
+    rw [hc, Open.StatedAPI.card_statedSL_eq_prod (by omega), Nat.card_zmod] at h1
     revert h1
     decide
   · exfalso
     obtain ⟨π, hπ⟩ := FFC.BinaryNaturalSL.exists_zmod h
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [hc, card_statedSL1527d (by omega), Nat.card_zmod] at h1
+    rw [hc, Open.StatedAPI.card_statedSL_eq_prod (by omega), Nat.card_zmod] at h1
     revert h1
     decide
   · exfalso
     obtain ⟨π, hπ⟩ := h
     have hcard : Nat.card ↥K = Nat.card ↥(StatedSL 4 (ZMod 2)) :=
       (Nat.card_congr (FFC.equivOfRealizes (FFC.extSq_faithful (by omega)) hπ).toEquiv).symm
-    rw [hc, card_statedSL1527d (by omega), Nat.card_zmod] at hcard
+    rw [hc, Open.StatedAPI.card_statedSL_eq_prod (by omega), Nat.card_zmod] at hcard
     revert hcard
     decide
   · exfalso
     obtain ⟨π, hπ⟩ := h
     have hcard : Nat.card ↥K = Nat.card ↥(StatedSL 5 (ZMod 2)) :=
       (Nat.card_congr (FFC.equivOfRealizes (FFC.extSq_faithful (by omega)) hπ).toEquiv).symm
-    rw [hc, card_statedSL1527d (by omega), Nat.card_zmod] at hcard
+    rw [hc, Open.StatedAPI.card_statedSL_eq_prod (by omega), Nat.card_zmod] at hcard
     revert hcard
     decide
 
@@ -265,17 +268,12 @@ theorem eq_one_of_mem_zpowers_allOnes {x : G6.PermMod 5}
   rw [e, toAdd_one, hk]
   rfl
 
-theorem altDn5_ker : (FFModel.altDn 5).ker = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  exact Subgroup.mem_bot.mpr (eq_one_of_mem_zpowers_allOnes hx.1 hx.2)
-
 theorem false_of_altDn5_of_omega {K : Subgroup (MulAut V)} {U Z : Subgroup V}
     {π : ↥(alternatingGroup (Fin 5)) →* ↥K}
     (hπ : (FFModel.altDn 5).RealizesVia K U Z π) {ω : MulAut V}
     (hωU : ∀ u ∈ U, ω u ∈ U) (hωZ : ∀ z ∈ Z, ω z ∈ Z) (hωZ' : ∀ z ∈ Z, ω⁻¹ z ∈ Z)
     (hωK : ∀ k ∈ K, ω * k = k * ω) (hωf : ∀ u ∈ U, ω u * u⁻¹ ∈ Z → u ∈ Z) : False := by
-  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap altDn5_ker hπ
+  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap altDn5_ker_828 hπ
   have hZU : Z ≤ U := hπ.2.1
   let g : ↥U →* G6.PermMod 5 := (FFModel.altDn 5).sec.subtype.comp f
   have hg1 : ∀ u : ↥U, g u = 1 ↔ (u : V) ∈ Z := fun u => by

@@ -7,6 +7,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec14.Item1446
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +69,7 @@ theorem commutator_inf_centralizer_mem {A D R : Subgroup G}
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hx⟩ ⟨b, hbA⟩))
   have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_inf hAR (hAb.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hAR (hAb.trans Subgroup.le_normalizer)
   have hDX : D ≤ Subgroup.normalizer (X : Set G) := hDA.trans hAX
   have hAD : A ≤ Subgroup.normalizer (D : Set G) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
@@ -78,13 +80,13 @@ theorem commutator_inf_centralizer_mem {A D R : Subgroup G}
   have hTX : ⁅X, D⁆ ≤ X := Subgroup.le_normalizer_iff_commutator_le_left.mp hDX
   have hcop : Nat.Coprime (Nat.card D) (Nat.card X) := by
     obtain ⟨m, hm⟩ :=
-      (isPGroup_three_of_isElemAbelian (Sec5.isElemAbelian_of_le hA hDA)).exists_card_eq
+      (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' (Sec5.isElemAbelian_of_le hA hDA)).exists_card_eq
     obtain ⟨n, hn⟩ := (hR2.to_le (inf_le_left : X ≤ R)).exists_card_eq
     rw [hm, hn]
     exact Nat.Coprime.pow m n (by norm_num)
   refine ⟨⟨hTX.trans inf_le_right, ?_, ?_⟩, ?_, hTX.trans inf_le_left⟩
   · exact (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hR2.to_le (hTX.trans inf_le_left))
-  · exact Sec14.le_normalizer_commutator hAX hAD
+  · exact le_normalizer_commutator_of hAX hAD
   · exact (CFSG.BenderSuzuki.ig1114_commutator_idempotent_of_coprime X D hcop hDX).symm
 
 theorem exists_commutator_ne_bot_of_le {A B D R : Subgroup G}

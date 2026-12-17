@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.DLWeakAgree
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

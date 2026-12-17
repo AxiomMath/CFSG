@@ -58,7 +58,7 @@ private theorem qtwoDB12_const_of_mem_centralizer (hbase : QTwoUnitBase p B Bs x
       subst hx
       exact hj
   have hu_mem : u ∈ coordBlockSU F0 2 1 (Finset.univ.erase c) :=
-    qTwoS34_coordBlockSU_mono hsub hu_pair
+    ggQTwoDUnitSix_coordBlockSU_mono hsub hu_pair
   obtain ⟨u', hu'mat, hu'ψ⟩ := hs_ind u
   have hJ : ψ u ∈ ((coordBlockSU F0 2 1 (Finset.univ.erase c)).map ψ : Subgroup G) :=
     Subgroup.mem_map.mpr ⟨u, hu_mem, rfl⟩
@@ -227,7 +227,7 @@ theorem ggQTwoDUnit_common (hEA : GGQTwoEdgeAmbientInput) (hcfg : GGQTwoDCfg p B
   have hshared := ggQTwoDUnit_shared hEA hcfg e' hm hM hbase hcoords hab hα hgN hg
     (T := T) hcardT3 haT hbT
   have hP1 : (coordBlockSU F0 2 1 T).map ψ ≤ (coordBlockSU F0 2 1 S).map ψ :=
-    Subgroup.map_mono (qTwoS34_coordBlockSU_mono hTS)
+    Subgroup.map_mono (ggQTwoDUnitSix_coordBlockSU_mono hTS)
   refine ⟨hP1, ?_, ?_, ?_⟩
   · exact hshared ▸ Subgroup.map_mono hP1
   · have : Group.IsPerfect ↥((coordBlockSU F0 2 1 T).map ψ) := by
@@ -239,7 +239,7 @@ theorem ggQTwoDUnit_common (hEA : GGQTwoEdgeAmbientInput) (hcfg : GGQTwoDCfg p B
     exact Subgroup.commutator_eq_self
   · obtain ⟨s, hsT, hscard⟩ := Finset.exists_subset_card_eq (show 3 ≤ T.card by rw [hcardT]; omega)
     have hle : (coordBlockSU F0 2 1 s).map ψ ≤ (coordBlockSU F0 2 1 T).map ψ :=
-      Subgroup.map_mono (qTwoS34_coordBlockSU_mono hsT)
+      Subgroup.map_mono (ggQTwoDUnitSix_coordBlockSU_mono hsT)
     have hdvd : 3 ∣ Nat.card ↥((coordBlockSU F0 2 1 s).map ψ) := by
       obtain ⟨a', b', c', hab', hac', hbc', rfl⟩ := Finset.card_eq_three.mp hscard
       rw [qtwoDB12_card_map_coordBlockSU_three hbase (by omega) hab' hbc' hac']

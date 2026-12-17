@@ -147,22 +147,13 @@ private theorem iform_root {zs : List ℕ} {c : ℕ} (h : e6KerEntryOK zs c = tr
     rw [h2, ite_eq_right hkl.ne', Nat.min_eq_right hkl.le, Nat.max_eq_left hkl.le]
     split_ifs at this ⊢ <;> omega
 
-private theorem iform_add_left' {τ : Tag} (x x' y : Fin τ.rank → ℤ) :
-    iform (x + x') y = iform x y + iform x' y := by
-  simp only [iform, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-private theorem iform_smul_left' {τ : Tag} (c : ℤ) (x y : Fin τ.rank → ℤ) :
-    iform (c • x) y = c * iform x y := by
-  simp only [iform, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
 private theorem linIndep_of_gram {v : Fin 5 → Fin Tag.E6.rank → ℤ} {t : ℕ} (ht : t < 4)
     (hG : ∀ k l : Fin 5, iform (v k) (v l) = gramT t k l) : LinearIndependent ℤ v := by
   rw [Fintype.linearIndependent_iff]
   intro g hg
   have hp (m : Fin 5) : ∑ k, g k * gramT t k m = 0 := by
     have h0 : iform (0 : Fin Tag.E6.rank → ℤ) (v m) = 0 := by simp [iform]
-    simpa only [Fin.sum_univ_five, iform_add_left', iform_smul_left', hG, h0] using
+    simpa only [Fin.sum_univ_five, LieType.Steinberg.Adjoint.iform_add_left, LieType.Steinberg.Adjoint.iform_smul_left, hG, h0] using
       congrArg (iform · (v m)) hg
   obtain ⟨h0, h1, h2, h3, h4⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ := ⟨hp 0, hp 1, hp 2, hp 3, hp 4⟩
   have hall : g 0 = 0 ∧ g 1 = 0 ∧ g 2 = 0 ∧ g 3 = 0 ∧ g 4 = 0 := by

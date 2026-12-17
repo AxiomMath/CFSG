@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RVertex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,14 +26,6 @@ theorem eq_of_card_two_of_mem {X Y : Subgroup D} (hX : Nat.card X = 2) (hY : Nat
   have hYz : Subgroup.zpowers c = Y :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hcY) (by omega)
   rw [← hXz, ← hYz]
-
-omit [Finite D] in
-theorem exists_ne_one_of_card_two {X : Subgroup D} (hX : Nat.card X = 2) : ∃ c ∈ X, c ≠ 1 := by
-  have hne : X ≠ ⊥ := fun e => by
-    rw [e, Subgroup.card_bot] at hX
-    omega
-  obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  exact ⟨(a : D), a.2, fun e => ha (Subtype.ext e)⟩
 
 namespace GoldHyp3
 

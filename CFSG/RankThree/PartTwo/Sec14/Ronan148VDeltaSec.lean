@@ -142,7 +142,7 @@ theorem not_isSec_j2_deltaQ
         have hy' : y ∈ ((lB A B ⊔ inSubgroup (aschbacherSolvableCore 3) X : Subgroup G) : Set G) :=
           hXeq ▸ hy
         rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _
-          (hle0.trans (le_normalizer_theta X))] at hy'
+          (hle0.trans (Sec17.Proof171Steps.le_normalizer_theta X))] at hy'
         obtain ⟨l, hl, t, ht, rfl⟩ := hy'
         refine ⟨⟨l, hl⟩, ?_⟩
         simp only [MonoidHom.coe_comp, Function.comp_apply, QuotientGroup.mk'_apply]
@@ -187,7 +187,7 @@ theorem not_isSec_j2_deltaQ
         rw [Item148HJ.lB_eq_residual hS hB hc] at hsecL
         obtain ⟨hdL, -, -, -, -, h6, -⟩ := Item148HJ.resProj_facts hS hB hc
         set φ := Item148HJ.resProj Lb' d'
-        have hrange : Nat.card φ.range = 1080 := HJRes2.card_of_isTripleCover_six h6
+        have hrange : Nat.card φ.range = 1080 := Res7DescFix.card_eq_of_isTripleCover_a6 h6
         have hkers : Group.IsSolvable φ.ker := by
           have hθL := (solvable_prime_complement_core_characterization (H := ↥Lb')
             Nat.prime_three).1
@@ -220,9 +220,9 @@ theorem not_isSec_j2_deltaQ
       rcases htype with hON | hA6 | hcp
       · obtain ⟨hcZ, ⟨e⟩⟩ := hON
         rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center _), hcZ,
-          Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON] at hdvd
+          Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON_eq] at hdvd
         norm_num at hdvd
-      · rw [HJRes2.card_of_isTripleCover_six hA6] at hdvd
+      · rw [Res7DescFix.card_eq_of_isTripleCover_a6 hA6] at hdvd
         norm_num at hdvd
       · rw [card_of_isCentralProductA6Covers hcp] at hdvd
         norm_num at hdvd

@@ -51,6 +51,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -186,7 +187,7 @@ theorem pattern_b3 (c : TCtx p f .POmegaOdd 3 Ω K z) {β : Subgroup G} {t : G}
       simp [map_mul, map_inv]
     rw [hu1, ← hαθ, hαs]
   have hn2z : N₀ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hN₀Ω c.hz.mem (commutes_symm hKN)
+    mem_centralizingMembers_of_commutes hN₀Ω c.hz.mem (Commutes.symm hKN)
   have hr0 : rankOne (modelUniv .POmegaOdd 3 p f Fact.out).D.rootGroup (⟨0, by norm_num⟩ : Fin 3) =
       rootSL2 (oddFrame 3 (GaloisField p f)).toHypFrame 0 1 (by omega) (by omega) (by omega)
         true false :=

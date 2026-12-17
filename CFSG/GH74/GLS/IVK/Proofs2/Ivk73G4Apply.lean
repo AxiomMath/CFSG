@@ -168,7 +168,7 @@ theorem ivk73_apply_g4
     rw [← hσ, Subgroup.map_map]
     rfl
   · exfalso
-    have h1 := GLS.card_eq_of_lieModel_L34 hL34
+    have h1 := ComponentClassification.SolMax.FiveCat.card_L3_4 hL34
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center (↥K ⧸ pPrimeCore 2 ↥K))
     rw [h1, hcen, Subgroup.card_bot, mul_one, hcardKb, hcardK] at h2
     rcases hn with rfl | rfl <;> simp [Nat.factorial] at h2

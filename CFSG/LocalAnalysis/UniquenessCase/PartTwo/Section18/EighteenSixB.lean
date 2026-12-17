@@ -105,7 +105,7 @@ theorem r18_6b (D : Data G) (V₀ V : Subgroup G) (p : ℕ) (L : Subgroup G)
   rw [← hn] at hcase1
   have hcase2 := fixV_or_commPset_of_hyp18 D h640 hFF h hUL hLb
   have hW4c := hW4 (Vtil V₀ V h.hyp125.isElemAbelian)
-    (s15_Infra_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
+    (s15_LP_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
     (Mbar D.M V₀ V h.hyp125.isElemAbelian)
     (barSub V₀ V h.hyp125.isElemAbelian L)
     (barSub V₀ V h.hyp125.isElemAbelian (UC22.conjClosure D.M L)) n

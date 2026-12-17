@@ -13,24 +13,12 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem triD4Line_map_centralizer_singleton {G H : Type*} [Group G] [Group H]
-    (φ : G ≃* H) (z : G) :
-    (Subgroup.centralizer {z}).map φ.toMonoidHom = Subgroup.centralizer {φ z} := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    simpa using h.map φ
-  · intro h
-    simpa using h.map φ.symm
-
 private theorem triD4Line_card_commutator_centralizer {G H : Type*} [Group G] [Group H]
     (φ : G ≃* H) (z : G) :
     Nat.card (commutator (Subgroup.centralizer {φ z})) =
       Nat.card (commutator (Subgroup.centralizer {z})) := by
   let ψ : Subgroup.centralizer {z} ≃* Subgroup.centralizer {φ z} :=
-    (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (triD4Line_map_centralizer_singleton φ z))
+    (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ z))
   have h := map_commutator_eq ψ.toMonoidHom
   rw [MonoidHom.range_eq_top.mpr ψ.surjective, ← commutator_def] at h
   rw [← h, Subgroup.card_map_of_injective ψ.injective]
@@ -53,7 +41,7 @@ theorem triD4Line_conj_z0_of_torus
     (by rw [MulEquiv.orderOf_eq, hz3]) (by rw [MulEquiv.orderOf_eq, he])
     (by rwa [triD4Line_card_commutator_centralizer φ z₀]) (T.map φ.toMonoidHom)
     (by
-      rw [← triD4Line_map_centralizer_singleton φ e]
+      rw [← map_centralizer_singleton_eq φ e]
       exact Subgroup.map_mono hT)
     ⟨(T.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans hTiso.some⟩
   refine ⟨φ.symm g, φ.injective ?_⟩

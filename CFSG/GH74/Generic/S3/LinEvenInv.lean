@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.KGroups.LinEvenAut
 public import CFSG.GH74.Generic.S3.V1InnerLib
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -17,11 +19,11 @@ theorem exists_invDataB4_lin {K : Type} [Group K] [Finite K] {p f : ℕ} (hp : p
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hX
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h5' : 5 ≤ Nat.card F := by rw [hF]; exact h5
   have hex2 : e w * e w = 1 := by rw [← map_mul, hw2, map_one]
   have hex1 : e w ≠ 1 := fun h => hw1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := singleInv_projectiveSL h2 (e w) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
+  obtain ⟨g, hg⟩ := BProg.B3.LocBalL3Lin.singleInv_proj h2 (e w) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
   let e' : K ≃* projectiveSL 3 F := e.trans (MulAut.conj g)
   have he' : e' w = tInv := by
     show MulAut.conj g (e w) = tInv

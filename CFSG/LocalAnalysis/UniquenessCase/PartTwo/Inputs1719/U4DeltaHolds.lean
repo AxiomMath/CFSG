@@ -38,7 +38,7 @@ private theorem isSylowIn_hypUnitriangular :
   obtain ⟨P, hP⟩ :=
     (unitary_order_and_Sylow (r := 2) (ε := 0) h (by norm_num) (by norm_num)).2.1
   rw [← hP]
-  exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+  exact H13.L32A.C.SkPf.isSylowTwoOf_sylow P
 
 private theorem isMaxParabolicOver_parP_map {Y : Type} [Group Y]
     (φ : hypSU h 2 0 ≃* Y) :

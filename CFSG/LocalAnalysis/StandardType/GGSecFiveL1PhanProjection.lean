@@ -9,10 +9,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeBasic
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
@@ -22,7 +20,8 @@ import CFSG.Quasithin.Background.A3Structure312Facts
 import CFSG.Quasithin.Vol2.Ch4Sec4L443E3Conj
 import CFSG.Quasithin.Vol2.Ch4Sec4L443EIn
 import CFSG.Quasithin.Vol2.Ch4Sec4W446
-import Certificates.Certificate8026Base
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

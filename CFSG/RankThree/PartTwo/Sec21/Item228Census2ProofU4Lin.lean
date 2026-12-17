@@ -43,6 +43,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -52,15 +54,6 @@ open Module
 
 variable {L : Type*} [Field L] [CharP L 2] {σ : L →+* L}
   {V : Type*} [AddCommGroup V] [Module L V]
-
-omit [CharP L 2] in
-theorem two_smul_eq_zero_charTwo [CharP L 2] (x : V) : (2 : L) • x = 0 := by
-  rw [CharTwo.two_eq_zero, zero_smul]
-
-omit [CharP L 2] in
-theorem add_self_eq_zero_charTwo (F : Type*) [Field F] [CharP F 2] {W : Type*} [AddCommGroup W]
-    [Module F W] (x : W) : x + x = 0 := by
-  rw [← two_smul F x, CharTwo.two_eq_zero, zero_smul]
 
 @[expose] def phi5End (c : Module.End L V) : Module.End L V := 1 + c + c ^ 2 + c ^ 3 + c ^ 4
 
@@ -79,7 +72,7 @@ theorem phi5End_apply_of_fixed {c : Module.End L V} {y : V} (hy : c y = y) : phi
   have h3 : (c ^ 3) y = y := by rw [pow_succ, mul_apply_eq_comp, hy, h2]
   have h4 : (c ^ 4) y = y := by rw [pow_succ, mul_apply_eq_comp, hy, h3]
   simp only [phi5End, LinearMap.add_apply, one_apply_eq_self, hy, h2, h3, h4]
-  rw [add_self_eq_zero_charTwo L, zero_add, add_self_eq_zero_charTwo L, zero_add]
+  rw [add_self_eq_zero_mod L, zero_add, add_self_eq_zero_mod L, zero_add]
 
 theorem decomp_phi5End (c : Module.End L V) (y : V) :
     y = phi5End c y + (c - 1) ((c + c ^ 3) y) := by
@@ -145,12 +138,6 @@ theorem nondeg_map (hc : ∀ x y, h (c x) (c y) = h x y) (hc5 : c ^ 5 = 1) {E : 
     rw [pow_succ, mul_apply_eq_comp, pow_two, mul_apply_eq_comp]
     exact hEc _ (hEc _ (hEc y hy))
   rw [sesq_fixed_map_eq_zero h hc hfix hx, hxF _ ⟨_, hmem, rfl⟩, add_zero]
-
-omit [CharP L 2] in
-theorem pow_apply_of_eigen' {x : V} {μ : L} (hμ : c x = μ • x) (k : ℕ) : (c ^ k) x = μ ^ k • x := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hμ, smul_smul, pow_succ]
 
 theorem not_eigen_of_mem_map (hc5 : c ^ 5 = 1) (h5 : ∀ μ : L, μ ^ 5 = 1 → μ = 1)
     {E : Submodule L V} {x : V} (hx : x ∈ E.map (c - 1)) (hx0 : x ≠ 0) (μ : L) :
@@ -294,7 +281,7 @@ theorem map_eq_span_pair [FiniteDimensional L V] (hc5 : c ^ 5 = 1)
   have hF3 : finrank L (E.map (c - 1)) = 3 := by
     have := Submodule.finrank_lt_finrank_of_lt hlt
     omega
-  obtain ⟨w, hwF, hwP⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwF, hwP⟩ := exists_mem_notMem_of_lt hlt
   have hw0 : w ≠ 0 := fun h0 => hwP (h0 ▸ Submodule.zero_mem _)
   obtain ⟨hQF, hQ2, hQc⟩ := hplane w hwF hw0
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq (Submodule.span L (Set.range ![v, c v]))

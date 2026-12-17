@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGResLeviLE3Bridge
 public import CFSG.Monster.B.Geometry.InitialIsometryParabolic
 public import TauCeti.GroupTheory.Coxeter.Matrix
 public import TauCeti.Combinatorics.SimpleGraph.BranchComponents
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -18,152 +20,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Monster.B.Geometry
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l6sc_cartan_eq_zero_iff {Λ : Type} {M : CoxeterMatrix Λ} {C : Matrix Λ Λ ℤ}
-    (hC : GGIntCartan M C) {i j : Λ} (hij : i ≠ j) : C i j = 0 ↔ M.M i j = 2 := by
-  constructor
-  · intro h
-    rcases hC.2 i j hij with ⟨hm, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
-    · exact hm
-    · rw [h] at h1; exact absurd h1 (by norm_num)
-    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
-    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
-  · intro h
-    rcases hC.2 i j hij with ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
-    · exact h1
-    · exact absurd (hm.symm.trans h) (by norm_num)
-    · exact absurd (hm.symm.trans h) (by norm_num)
-    · exact absurd (hm.symm.trans h) (by norm_num)
-
-private theorem l6sc_weylFixed {ι : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M) :
-    GGIsWeylMatrixFixed M := h
-
-private theorem l6sc_nonempty {ι : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M) :
-    Nonempty ι := by
-  rcases h with ⟨n, e, hn, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-
-private theorem l6sc_graph_adj {Λ : Type} [Fintype Λ] {M : CoxeterMatrix Λ}
-    {C : Matrix Λ Λ ℤ} (hWM : GGIsWeylMatrix M) (hC : GGIntCartan M C) (i j : Λ) :
-    (TauCeti.diagramGraph C).Adj i j ↔ i ≠ j ∧ M.M i j ≠ 2 := by
-  have hFT : TauCeti.IsFiniteType C :=
-    isFiniteType_of_ggIsWeylMatrixFixed (l6sc_weylFixed hWM) hC
-  rw [TauCeti.IsFiniteType.diagramGraph_adj_iff hFT]
-  constructor
-  · rintro ⟨hij, hCij⟩
-    exact ⟨hij, fun hM => hCij ((l6sc_cartan_eq_zero_iff hC hij).2 hM)⟩
-  · rintro ⟨hij, hMij⟩
-    exact ⟨hij, fun h0 => hMij ((l6sc_cartan_eq_zero_iff hC hij).1 h0)⟩
-
-private theorem l6sc_rtg_mono {α : Type} {r p : α → α → Prop} (h : ∀ a b, r a b → p a b)
-    {a b : α} (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (h _ _ hbc)
-
-private theorem l6sc_reindex_trans {ι κ ν : Type} (M : CoxeterMatrix ι) (e : ι ≃ κ)
-    (f : κ ≃ ν) : (M.reindex e).reindex f = M.reindex (e.trans f) := by
-  apply CoxeterMatrix.ext
-  funext x y
-  simp only [CoxeterMatrix.reindex_apply, Equiv.symm_trans_apply]
-
-private theorem l6sc_weyl_reindex {ι κ : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M)
-    (f : ι ≃ κ) : GGIsWeylMatrix (M.reindex f) := by
-  rcases h with ⟨n, e, hn, h | ⟨hn, h⟩ | ⟨hn, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
-  · exact Or.inl ⟨n, e.trans f, hn, Or.inl (by rw [h, l6sc_reindex_trans])⟩
-  · exact Or.inl ⟨n, e.trans f, by omega, Or.inr (Or.inl ⟨hn, by rw [h, l6sc_reindex_trans]⟩)⟩
-  · exact Or.inl ⟨n, e.trans f, by omega,
-      Or.inr (Or.inr ⟨hn, by rw [h, l6sc_reindex_trans]⟩)⟩
-  · exact Or.inr (Or.inl ⟨e.trans f, by rw [h, l6sc_reindex_trans]⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l6sc_reindex_trans]⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l6sc_reindex_trans]⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f,
-      by rw [h, l6sc_reindex_trans]⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans f,
-      by rw [h, l6sc_reindex_trans]⟩))))
-
-private theorem l6sc_intCartan_reindex {Γ Δ : Type} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (h : GGIntCartan M C) (e : Δ ≃ Γ) :
-    GGIntCartan (M.reindex e.symm) (fun o o' => C (e o) (e o')) := by
-  constructor
-  · intro o
-    simpa using h.1 (e o)
-  · intro o o' hne
-    have hene : e o ≠ e o' := fun hh => hne (e.injective hh)
-    have hh := h.2 (e o) (e o') hene
-    simpa only [CoxeterMatrix.reindex_apply, Equiv.symm_symm] using hh
-
-private theorem l6sc_rtg_map {α β : Type} {r : α → α → Prop} {p : β → β → Prop}
-    (f : α → β) (h : ∀ a b, r a b → p (f a) (f b)) {a b : α}
-    (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p (f a) (f b) := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (h _ _ hbc)
-
-private theorem l6sc_isTree {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
-    [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
-    (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C) :
-    (TauCeti.diagramGraph C).IsTree := by
-  classical
-  have hadj := l6sc_graph_adj (M := M) (C := C) hW hC
-  have hFT : TauCeti.IsFiniteType C :=
-    isFiniteType_of_ggIsWeylMatrixFixed (l6sc_weylFixed hW) hC
-  have hpre : (TauCeti.diagramGraph C).Preconnected := by
-    intro i j
-    rw [SimpleGraph.reachable_iff_reflTransGen]
-    exact l6sc_rtg_mono (fun u v huv => (hadj u v).2 huv) (ggRC_weyl_connected hW i j)
-  have hconn : (TauCeti.diagramGraph C).Connected :=
-    (SimpleGraph.connected_iff _).2 ⟨hpre, l6sc_nonempty hW⟩
-  exact TauCeti.IsFiniteType.isTree_diagramGraph hFT hconn
-
-private theorem l6sc_reach_J {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
-    [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
-    (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C) (a : Λa) {i j : Jn}
-    (h : Relation.ReflTransGen (fun u v : Jn => u ≠ v ∧ M.M (Sum.inl u) (Sum.inl v) ≠ 2) i j) :
-    ((TauCeti.diagramGraph C).induce ({Sum.inr a}ᶜ : Set (Jn ⊕ Λa))).Reachable
-      ⟨Sum.inl i, by simp⟩ ⟨Sum.inl j, by simp⟩ := by
-  rw [SimpleGraph.reachable_iff_reflTransGen]
-  refine l6sc_rtg_map
-    (fun u : Jn => (⟨Sum.inl u, by simp⟩ :
-      {x : Jn ⊕ Λa // x ∈ ({Sum.inr a}ᶜ : Set (Jn ⊕ Λa))})) ?_ h
-  intro u v huv
-  rw [SimpleGraph.induce_adj]
-  exact (l6sc_graph_adj (M := M) (C := C) hW hC (Sum.inl u) (Sum.inl v)).2
-    ⟨fun h => huv.1 (Sum.inl.inj h), huv.2⟩
-
-private theorem l6sc_J_unique {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
-    [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
-    (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C)
-    (hJ : ∀ i j : Jn, Relation.ReflTransGen
-      (fun u v : Jn => u ≠ v ∧ M.M (Sum.inl u) (Sum.inl v) ≠ 2) i j)
-    (a : Λa) (j j' : Jn) (hj : M.M (Sum.inr a) (Sum.inl j) ≠ 2)
-    (hj' : M.M (Sum.inr a) (Sum.inl j') ≠ 2) : j = j' := by
-  classical
-  have htree := l6sc_isTree (M := M) (C := C) hW hC
-  have hadj := l6sc_graph_adj (M := M) (C := C) hW hC
-  have hnb1 : (TauCeti.diagramGraph C).Adj (Sum.inr a) (Sum.inl j) :=
-    (hadj _ _).2 ⟨Sum.inr_ne_inl, hj⟩
-  have hnb2 : (TauCeti.diagramGraph C).Adj (Sum.inr a) (Sum.inl j') :=
-    (hadj _ _).2 ⟨Sum.inr_ne_inl, hj'⟩
-  let x : ↥((TauCeti.diagramGraph C).neighborSet (Sum.inr a)) :=
-    ⟨Sum.inl j, (SimpleGraph.mem_neighborSet _ _ _).2 hnb1⟩
-  let y : ↥((TauCeti.diagramGraph C).neighborSet (Sum.inr a)) :=
-    ⟨Sum.inl j', (SimpleGraph.mem_neighborSet _ _ _).2 hnb2⟩
-  have heq : (TauCeti.IsTree.neighborSetEquivConnectedComponentCompl htree (Sum.inr a)) x =
-      (TauCeti.IsTree.neighborSetEquivConnectedComponentCompl htree (Sum.inr a)) y := by
-    rw [TauCeti.IsTree.neighborSetEquivConnectedComponentCompl_apply,
-      TauCeti.IsTree.neighborSetEquivConnectedComponentCompl_apply]
-    exact SimpleGraph.ConnectedComponent.sound
-      (l6sc_reach_J (M := M) (C := C) hW hC a (hJ j j'))
-  have hval : (x : Jn ⊕ Λa) = (y : Jn ⊕ Λa) :=
-    congrArg Subtype.val ((TauCeti.IsTree.neighborSetEquivConnectedComponentCompl htree
-      (Sum.inr a)).injective heq)
-  exact Sum.inl.inj hval
 
 private theorem l6sc_first_step {Jn Λa : Type} {M : CoxeterMatrix (Jn ⊕ Λa)}
     (a₀ : Λa) (huniq : ∀ a : Λa, a = a₀) {j₀ : Jn}
@@ -298,12 +154,12 @@ theorem ggJoint_oneNode_sideClause_selected {G : Type} [Group G] [Finite G]
   have hJ_MK : ∀ i j : Jn, Relation.ReflTransGen
       (fun u v : Jn => u ≠ v ∧ MK.M (Sum.inl u) (Sum.inl v) ≠ 2) i j := by
     intro i j
-    exact l6sc_rtg_mono (fun u v huv => ⟨huv.1, by rw [hJM u v]; exact huv.2⟩) (hconn i j)
+    exact tenLinAux_reflTransGen_imp (fun u v huv => ⟨huv.1, by rw [hJM u v]; exact huv.2⟩) (hconn i j)
   have hJpath : ∀ j j' : Jn, Relation.ReflTransGen
       (fun u v : {x : Jn ⊕ Λa // x ∉ S0} => u ≠ v ∧ MK.M u v ≠ 2)
       (incs j) (incs j') := by
     intro j j'
-    refine l6sc_rtg_map incs ?_ (hJ_MK j j')
+    refine tenLinAux_reflTransGen_lift incs ?_ (hJ_MK j j')
     intro u v huv
     refine ⟨?_, ?_⟩
     · intro h
@@ -357,14 +213,14 @@ theorem ggJoint_oneNode_sideClause_selected {G : Type} [Group G] [Finite G]
   let MK' : CoxeterMatrix (Option ↥S) := (parMatrix MK Jset).reindex eJsub.symm
   let CK' : Matrix (Option ↥S) (Option ↥S) ℤ :=
     fun o o' => CK (eJsub o).1 (eJsub o').1
-  have hW' : GGIsWeylMatrix MK' := l6sc_weyl_reindex hWpar' eJsub.symm
+  have hW' : GGIsWeylMatrix MK' := l05nTn_weyl_reindex hWpar' eJsub.symm
   have hCpar : GGIntCartan (parMatrix MK Jset) (fun i j => CK i.1 j.1) := by
     constructor
     · intro i
       simpa [parMatrix] using hCK.1 i.1
     · intro i j hij
       simpa [parMatrix] using hCK.2 i.1 j.1 (fun h => hij (Subtype.ext h))
-  have hC' : GGIntCartan MK' CK' := l6sc_intCartan_reindex hCpar eJsub
+  have hC' : GGIntCartan MK' CK' := l05nTA_intCartan_reindex hCpar eJsub
   refine ⟨S, MK', CK', ?_, ?_, hW', hC', ?_, ?_, ?_⟩
   · intro i
     simp [S]
@@ -380,14 +236,14 @@ theorem ggJoint_oneNode_sideClause_selected {G : Type} [Group G] [Finite G]
   · refine ⟨eJ.symm j₁, ?_⟩
     intro j
     have hne : CK' none (some j) ≠ 0 ↔ MK'.M none (some j) ≠ 2 :=
-      not_congr (l6sc_cartan_eq_zero_iff hC' (show none ≠ some j by simp))
+      not_congr (l05nTn_cartan_eq_zero_iff hC' (show none ≠ some j by simp))
     rw [hne]
     constructor
     · intro hj
       have hj' : MK.M (Sum.inr a₀) (Sum.inl (eJ j)) ≠ 2 := by
         simpa [MK', parMatrix, CoxeterMatrix.reindex_apply, eJsub, eJ, Jset] using hj
       have hj₁' : MK.M (Sum.inr a₀) (Sum.inl j₁) ≠ 2 := hj₁
-      have heq : eJ j = j₁ := l6sc_J_unique hWMK hCK hJ_MK a₀ (eJ j) j₁ hj' hj₁'
+      have heq : eJ j = j₁ := l05nTB_J_unique hWMK hCK hJ_MK a₀ (eJ j) j₁ hj' hj₁'
       apply eJ.injective
       rw [Equiv.apply_symm_apply]
       exact heq

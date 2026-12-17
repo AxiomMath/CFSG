@@ -19,14 +19,14 @@ variable {G : Type*} [Group G] {H : Subgroup G}
 
 theorem commutatorElement_mem_perfectCore_left {p x : G} (hp : p ∈ perfectCore H)
     (hx : x ∈ H) : ⁅p, x⁆ ∈ perfectCore H := by
-  have h := mul_mem hp (conj_mem_perfectCore hx (inv_mem hp))
+  have h := mul_mem hp (conj_mem_perfectCore' hx (inv_mem hp))
   rw [commutatorElement_def]
   simpa only [mul_assoc] using h
 
 theorem commutatorElement_mem_perfectCore_right {p x : G} (hp : p ∈ perfectCore H)
     (hx : x ∈ H) : ⁅x, p⁆ ∈ perfectCore H := by
   rw [commutatorElement_def]
-  exact mul_mem (conj_mem_perfectCore hx hp) (inv_mem hp)
+  exact mul_mem (conj_mem_perfectCore' hx hp) (inv_mem hp)
 
 theorem perfectCore_le_ker_of_isSolvable_codomain [Finite G] {S : Type*} [Group S] [Finite S]
     [Group.IsSolvable S] (C : Subgroup G) (φ : C →* S) :
@@ -221,7 +221,7 @@ theorem rootRadicalBar_sup_stabPairsBar_le_perfectCore (hi : IsHypCoord Q a a')
   have hRC : ∀ X : orthDerived Q, (X : (Fin d → K) ≃ₗ[K] (Fin d → K)) ∈
       rootRadical Q hi.hypPair hj.hypPair → projHom Q X ∈ C := fun X hX => by
     rw [hC, hCeq]
-    exact mem_sup_left ⟨X, mem_subgroupOf.mpr hX, rfl⟩
+    exact Subgroup.mem_sup_left ⟨X, mem_subgroupOf.mpr hX, rfl⟩
   have hBC : stabPairsBar Q a a' b b' ≤ perfectCore C := by
     refine le_perfectCore_of_perfect ?_ hS
     rw [hC, hCeq]
@@ -507,8 +507,8 @@ theorem perfectCore_centralizer_rootPairElt_le_two (hK : Nat.card K = 2)
   have hx' : (x : matrixProjectiveDerived Q) = projHom Q X := (ψ.apply_symm_apply x).symm
   change (x : matrixProjectiveDerived Q) ∈ _
   rw [hx', hXeq, map_mul]
-  exact mul_mem (mem_sup_left ⟨⟨q, hqΩ⟩, mem_subgroupOf.mpr hqR, rfl⟩)
-    (mem_sup_right ⟨_, mem_subgroupOf.mpr hm, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨⟨q, hqΩ⟩, mem_subgroupOf.mpr hqR, rfl⟩)
+    (Subgroup.mem_sup_right ⟨_, mem_subgroupOf.mpr hm, rfl⟩)
 
 end Upper
 

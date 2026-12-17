@@ -22,13 +22,8 @@ theorem isSylow2Of_iff_ci [Finite G] {P A : Subgroup G} :
     obtain ⟨T, rfl⟩ := CFSG.ClassicalInvolution.IsSylow2Of.exists_sylow h
     exact isSylow2Of_map_sylow T
 
-theorem exists_isSylow2Of_ge [Finite G] {P H : Subgroup G} (hP : IsPGroup 2 P) (hPH : P ≤ H) :
-    ∃ Q : Subgroup G, IsSylow2Of Q H ∧ P ≤ Q := by
-  obtain ⟨Q, hQ, hle⟩ := CFSG.ClassicalInvolution.exists_isSylow2Of_ge hP hPH
-  exact ⟨Q, isSylow2Of_iff_ci.2 hQ, hle⟩
-
 theorem exists_isSylow2Of [Finite G] (H : Subgroup G) : ∃ Q : Subgroup G, IsSylow2Of Q H := by
-  obtain ⟨Q, hQ, -⟩ := exists_isSylow2Of_ge (IsPGroup.of_bot (G := G) (p := 2)) (bot_le : ⊥ ≤ H)
+  obtain ⟨Q, hQ, -⟩ := sec68_exists_sylow_ge (IsPGroup.of_bot (G := G) (p := 2)) (bot_le : ⊥ ≤ H)
   exact ⟨Q, hQ⟩
 
 theorem IsSylow2Of.eq_of_le [Finite G] {P Q H : Subgroup G} (hP : IsSylow2Of P H)
@@ -41,14 +36,5 @@ theorem IsSylow2Of.exists_conj_mem [Finite G] {P Q H : Subgroup G} (hP : IsSylow
     CFSG.ClassicalInvolution.IsSylow2Of.exists_conj (isSylow2Of_iff_ci.1 hP)
       (isSylow2Of_iff_ci.1 hQ)
   exact ⟨a, ha, fun x => by rw [hQP]; exact CFSG.ClassicalInvolution.mem_conjSubgroup_iff⟩
-
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -38,9 +38,9 @@ namespace CertificateChecks.Batch45
 
 open CFSG CFSG.LieType CFSG.LieType.Chevalley CFSG.LieType.Chevalley.RootOps
 
-private theorem d4_repsCheck : repsCheck .D4 d4Reps = true := by decide +kernel
+public theorem d4_repsCheck : repsCheck .D4 d4Reps = true := by decide +kernel
 
-private theorem d4_coverCheck : coverCheck .D4 d4Reps d4Cover = true := by decide +kernel
+public theorem d4_coverCheck : coverCheck .D4 d4Reps d4Cover = true := by decide +kernel
 
 end CertificateChecks.Batch45
 

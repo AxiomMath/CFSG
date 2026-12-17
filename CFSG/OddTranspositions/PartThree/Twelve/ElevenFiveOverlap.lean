@@ -2,8 +2,8 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveChart
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveForm
-import CFSG.Mathlib.GroupTheory.ClosureSubgroupOf
 public import CFSG.OddTranspositions.PartThree.Twelve.TenFiveLiftModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -222,7 +222,7 @@ theorem mem_closure_commSet_inter_iff_of_fiveLocalModel {D : Set G} {v : G} {k :
       exact ⟨x, hx, hxr⟩
   have hL : (h : G) ∈ Subgroup.closure S ↔ h ∈ Subgroup.closure S_H := by
     rw [show Subgroup.closure S_H = (Subgroup.closure S).subgroupOf Hv from
-      (Subgroup.closure_subgroupOf hS).symm, Subgroup.mem_subgroupOf]
+      (closure_subgroupOf hS).symm, Subgroup.mem_subgroupOf]
   have hR : h ∈ Subgroup.closure S_H ↔
       (cv.toMulEquiv h : GL (Fin (k + 1)) (ZMod 5)) ∈
         fiveReflectionGroupIn k ε π (fiveOrth k ε (Submodule.span (ZMod 5) {a})) := by

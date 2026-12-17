@@ -157,26 +157,6 @@ theorem not_isDiagramNontrivial_of_bar {H K T : Subgroup G} (hKH : K ≤ H) (hTH
     have := hT' t⁻¹ (T.inv_mem ht) _ hg
     simpa [mul_assoc] using this
 
-theorem coe_mem_pCoreOf {H : Subgroup G} (y : ↥H) (hy : y ∈ CFSG.pCore 2 ↥H) :
-    (y : G) ∈ pCoreOf 2 H := by
-  refine ⟨y, ?_, rfl⟩
-  exact hy
-
-theorem modO2Image_inf {H T K : Subgroup G} (hO : pCoreOf 2 H ≤ T) :
-    modO2Image H (T ⊓ K) = modO2Image H T ⊓ modO2Image H K := by
-  refine le_antisymm (le_inf (Subgroup.map_mono fun x hx => hx.1)
-    (Subgroup.map_mono fun x hx => hx.2)) fun y hy => ?_
-  obtain ⟨h1, hh1, rfl⟩ := mem_modO2Image_iff.mp hy.1
-  obtain ⟨h2, hh2, h12⟩ := mem_modO2Image_iff.mp hy.2
-  have h3 : h1⁻¹ * h2 ∈ CFSG.pCore 2 ↥H := by
-    have := QuotientGroup.eq.mp h12.symm
-    exact this
-  have h4 : ((h1⁻¹ * h2 : ↥H) : G) ∈ T := hO (coe_mem_pCoreOf _ h3)
-  have h5 : (h2 : G) ∈ T := by
-    have := T.mul_mem hh1 h4
-    simpa using this
-  exact mem_modO2Image_iff.mpr ⟨h2, ⟨h5, hh2⟩, h12⟩
-
 theorem modO2Image_le_normalizer {H T K : Subgroup G}
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
     modO2Image H T ≤ Subgroup.normalizer ((modO2Image H K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :

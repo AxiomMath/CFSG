@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalU62Plane
+import CFSG.Init.Core
 
 public section
 
@@ -17,12 +18,8 @@ variable (h : UnitaryFieldData 2 1 K)
 
 include h
 
-theorem u62lb_phi_cube_of_ne {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have := congrArg (fun u : Kˣ => (u : K)) (u62lb_units_pow_three h (Units.mk0 c hc))
-  simpa using this
-
 theorem u62lb_phi_norm_of_ne {c : K} (hc : c ≠ 0) : h.bar c * c = 1 := by
-  rw [u62lb_bar h, ← u62lb_phi_cube_of_ne h hc]
+  rw [UnitaryFourCover.bar_apply_two h, ← LocalAnalysis.GLTheoremA.HDescUniRes.u6cPow3 h hc]
   ring
 
 theorem u62lb_phi_norm_self_zero {c : K} (hc : h.bar c * c = 0) : c = 0 := by
@@ -31,20 +28,20 @@ theorem u62lb_phi_norm_self_zero {c : K} (hc : h.bar c * c = 0) : c = 0 := by
   exact one_ne_zero hc
 
 theorem u62lb_phi_bar_eq_zero {c : K} (hc : h.bar c = 0) : c = 0 := by
-  rw [u62lb_bar h] at hc
+  rw [UnitaryFourCover.bar_apply_two h] at hc
   exact (pow_eq_zero_iff two_ne_zero).1 hc
 
 theorem u62lb_phi_pow_inj {k : ℕ} (hk : Nat.Coprime 3 k) {a b : Kˣ} (hab : a ^ k = b ^ k) :
     a = b := by
   have h1 : (a * b⁻¹) ^ k = 1 := by
     rw [mul_pow, inv_pow, hab, mul_inv_cancel]
-  have h3 : (a * b⁻¹) ^ 3 = 1 := u62lb_units_pow_three h _
+  have h3 : (a * b⁻¹) ^ 3 = 1 := Foote.E27.Uni.unit_cube h _
   have := (pow_gcd_eq_one (a := a * b⁻¹) (m := 3) (n := k)).2 ⟨h3, h1⟩
   rw [hk, pow_one] at this
   exact mul_inv_eq_one.1 this
 
 theorem u62lb_phi_unit_pow_four {ω : Kˣ} (h4 : ω ^ 4 = 1) : ω = 1 := by
-  have h3 := u62lb_units_pow_three h ω
+  have h3 := Foote.E27.Uni.unit_cube h ω
   calc ω = ω ^ 4 := by rw [pow_succ, h3, one_mul]
     _ = 1 := h4
 
@@ -124,15 +121,11 @@ theorem u62lb_phi_prod_entry (σ : Equiv.Perm (Fin 6)) (hσ : ∀ a, σ (σ a) =
   · intro h0
     exact absurd (Finset.mem_univ _) h0
 
-theorem u62lb_phi_exists_fifth (a b c d : Fin 6) : ∃ l : Fin 6, l ≠ a ∧ l ≠ b ∧ l ≠ c ∧ l ≠ d := by
-  revert a b c d
-  decide +kernel
-
 theorem u62lb_phi_cl_common {v w w' : Fin 6} (hvw : v ≠ w) (hvw' : v ≠ w') (hww' : w ≠ w') :
     ∃ i j n : Fin 6, i ≠ j ∧ i ≠ n ∧ j ≠ n ∧ ∀ α β : Kˣ,
       planeVec i j n α β v = planeVec i j n α β w →
         planeVec i j n α β v = planeVec i j n α β w' → α = 1 ∧ β = 1 := by
-  obtain ⟨n0, hn0v, hn0w, hn0w'⟩ := exists_fourth v w w'
+  obtain ⟨n0, hn0v, hn0w, hn0w'⟩ := exists_ne_ne_ne v w w'
   refine ⟨w, w', n0, hww', hn0w.symm, hn0w'.symm, fun α β h1 h2 => ?_⟩
   rw [planeVec_other hvw hvw' hn0v.symm, planeVec_i hww' hn0w.symm] at h1
   rw [planeVec_other hvw hvw' hn0v.symm, planeVec_j hww' hn0w'.symm] at h2

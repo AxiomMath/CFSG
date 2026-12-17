@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.FoldedTorus
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
 public import CFSG.RankThree.CentralCover.SteinbergBNReflectionNormalizers
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -56,7 +58,7 @@ theorem cartanRankLarge_twistedE6_of_model {K : Type} [Group K] [Finite K] {f : 
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ 2 ^ f - 1 ∧
       3 < CFSG.Open.pRank r (⊤ : Subgroup (normalizerQuotient S)) := by
   classical
-  have : CharP L 2 := uc22pwex_charP_two (m := f * 2) (by rw [hK, ← pow_mul])
+  have : CharP L 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f * 2) (by rw [hK, ← pow_mul])
   have hσs : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   let φ : K →* ↥(graphFixedRootGroup TwistTag.E6 L σ) :=
     e₀.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))
@@ -69,7 +71,7 @@ theorem cartanRankLarge_twistedE6_of_model {K : Type} [Group K] [Finite K] {f : 
     by_contra hf
     interval_cases f <;> norm_num at hq
   obtain ⟨r, hr, hr2, -, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have : NeZero r := ⟨hr.ne_zero⟩
   obtain ⟨ζ, hζo, hζ, hσζ⟩ := twistedE6_exists_fixed_prime_order hr hrdvd hK σ hσ
   let D : Subgroup ↥(graphFixedRootGroup TwistTag.E6 L σ) :=
@@ -79,10 +81,10 @@ theorem cartanRankLarge_twistedE6_of_model {K : Type} [Group K] [Finite K] {f : 
       (fun s hs h => e6_foldedTorus_kernel hs h)
   have hDr : ∀ x ∈ D, x ^ r = 1 := by
     rintro _ ⟨v, rfl⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   obtain ⟨hDab, hDcard⟩ := uc22pwex_elemAbelian_range (foldedTorusHom TwistTag.E6 σ ζ hζ hσζ)
-    hinj (fun a b => mul_comm a b) (fun a => pow_eq_one_of_zmod a)
-    (card_multiplicative_fin_zmod 4)
+    hinj (fun a b => mul_comm a b) (fun a => pow_eq_one_zmod a)
+    (SectionRank.OddCover.card_multiplicative_zmod 4)
   have hDU : D ≤ Subgroup.normalizer (((graphFixedPosUnipotent TwistTag.E6 L σ).subgroupOf
       (graphFixedRootGroup TwistTag.E6 L σ) : Subgroup ↥(graphFixedRootGroup TwistTag.E6 L σ)) :
         Set ↥(graphFixedRootGroup TwistTag.E6 L σ)) :=

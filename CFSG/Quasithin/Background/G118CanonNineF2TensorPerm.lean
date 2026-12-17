@@ -17,21 +17,12 @@ namespace F2Tensor
 
 open scoped TensorProduct
 
-theorem permAct_mul' {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (x : Fin n → ZMod 2) :
-    permAct (σ * τ) x = permAct σ (permAct τ x) := by
-  funext i
-  simp [permAct, mul_inv_rev, Equiv.Perm.mul_apply]
-
-theorem permAct_one' {n : ℕ} (x : Fin n → ZMod 2) : permAct (1 : Equiv.Perm (Fin n)) x = x := by
-  funext i
-  simp [permAct]
-
 theorem permActCore_one (n : ℕ) (x : ↥(permCore n)) : permActCore n 1 x = x :=
-  Subtype.ext (permAct_one' _)
+  Subtype.ext (P4InspEnd.p4inspend_permAct_one _)
 
 theorem permActCore_mul (n : ℕ) (σ τ : Equiv.Perm (Fin n)) (x : ↥(permCore n)) :
     permActCore n (σ * τ) x = permActCore n σ (permActCore n τ x) :=
-  Subtype.ext (permAct_mul' _ _ _)
+  Subtype.ext (P4InspEnd.p4inspend_permAct_mul _ _ _)
 
 theorem permActCore_add (n : ℕ) (σ : Equiv.Perm (Fin n)) (x y : ↥(permCore n)) :
     permActCore n σ (x + y) = permActCore n σ x + permActCore n σ y :=

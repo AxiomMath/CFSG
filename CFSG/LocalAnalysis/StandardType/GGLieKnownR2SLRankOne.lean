@@ -3,19 +3,13 @@ module
 public import CFSG.LieType.Universal.SpecialLinear
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.Open.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
 namespace CFSG.StandardType.LieKnownR2.SpecialLinearNC
 
 open CFSG.Open CFSG.LieType.Universal
-
-private theorem fin_two_cases {i j : Fin 2} (hij : i ≠ j) :
-    (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) := by
-  fin_cases i <;> fin_cases j <;> simp_all
-
-private theorem fin_two_eq_or {i j : Fin 2} (hij : i ≠ j) (p : Fin 2) : p = i ∨ p = j := by
-  fin_cases i <;> fin_cases j <;> fin_cases p <;> simp_all
 
 private theorem pow_mulVec_of_mulVec_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [CommRing F]
     {A : Matrix ι ι F} {v : ι → F} {l : F} (h : A.mulVec v = l • v) (n : ℕ) :
@@ -33,8 +27,8 @@ theorem pCoreOf_normalizer_rootSubgroup_le {F : Type} [Field F] [CharP F 2] {i j
       ((SpecialLinear.rootSubgroup 1 F hij : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) :
         Set (Matrix.SpecialLinearGroup (Fin 2) F))) ≤ SpecialLinear.rootSubgroup 1 F hij := by
   intro x hx
-  have hxN := GGRootNorm.pCoreOf_le _ hx
-  obtain ⟨k, hk⟩ := GGRootNorm.isPGroup_pCoreOf _ ⟨x, hx⟩
+  have hxN := RCKC1.rckGL1_pCoreOf_le _ hx
+  obtain ⟨k, hk⟩ := ASVolI.burnsideI23x_pCoreOf_isPGroup _ ⟨x, hx⟩
   have hxk : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   obtain ⟨c, hc⟩ := (SpecialLinear.mem_rootSubgroup hij _).1
     ((Subgroup.mem_normalizer_iff.1 hxN _).1 (SpecialLinear.transvection_mem_rootSubgroup hij 1))
@@ -49,7 +43,7 @@ theorem pCoreOf_normalizer_rootSubgroup_le {F : Type} [Field F] [CharP F 2] {i j
       (x : Matrix (Fin 2) (Fin 2) F) i i • (Pi.single i 1 : Fin 2 → F) := by
     funext p
     rw [Matrix.mulVec_single_one]
-    rcases fin_two_eq_or hij p with h | h
+    rcases mem_planes hij p with h | h
     · subst h
       simp
     · subst h
@@ -68,13 +62,13 @@ theorem pCoreOf_normalizer_rootSubgroup_le {F : Type} [Field F] [CharP F 2] {i j
       (x : Matrix (Fin 2) (Fin 2) F) i j * (x : Matrix (Fin 2) (Fin 2) F) j i = 1 := by
     have := Matrix.SpecialLinearGroup.det_coe x
     rw [Matrix.det_fin_two] at this
-    rcases fin_two_cases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> linear_combination this
+    rcases fk3_fin2_ne hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> linear_combination this
   have hjj : (x : Matrix (Fin 2) (Fin 2) F) j j = 1 := by
     simpa [hii, hji] using hdet
   rw [SpecialLinear.mem_rootSubgroup hij]
   refine ⟨(x : Matrix (Fin 2) (Fin 2) F) i j, ?_⟩
   refine Matrix.SpecialLinearGroup.ext _ _ fun p q => ?_
-  rcases fin_two_eq_or hij p with hp | hp <;> rcases fin_two_eq_or hij q with hq | hq <;>
+  rcases mem_planes hij p with hp | hp <;> rcases mem_planes hij q with hq | hq <;>
     subst hp <;> subst hq <;>
     simp [Matrix.SpecialLinearGroup.transvection_coe, hii,
       hjj, hji, hij, hij.symm]

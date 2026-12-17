@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Walter.Bender1970.S2.OddFitting
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -8,21 +13,6 @@ namespace CFSG.Walter
 
 open CFSG.GorensteinWalter
 open scoped Pointwise commutatorElement MatrixGroups
-
-theorem isCyclic_of_odd_card_dihedralGroup {n : ℕ} (R : Subgroup (DihedralGroup n))
-    (hR : Odd (Nat.card R)) : IsCyclic R := by
-  have hle : R ≤ Subgroup.zpowers (DihedralGroup.r 1) := by
-    intro x hx
-    rcases x with i | i
-    · obtain ⟨k, rfl⟩ := ZMod.intCast_surjective i
-      exact ⟨k, DihedralGroup.r_one_zpow k⟩
-    · exfalso
-      have h1 : orderOf (⟨DihedralGroup.sr i, hx⟩ : R) ∣ Nat.card R := orderOf_dvd_natCard _
-      rw [Subgroup.orderOf_mk, DihedralGroup.orderOf_sr] at h1
-      exact (Nat.not_even_iff_odd.mpr hR) (even_iff_two_dvd.mpr h1)
-  have : IsCyclic (R.subgroupOf (Subgroup.zpowers (DihedralGroup.r 1))) := Subgroup.isCyclic _
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hle).toMonoidHom
-    (MulEquiv.surjective _)
 
 theorem odd_normal_subgroup_centralizer {L : Type} [Group L] [Finite L] [IsSimpleGroup L]
     (h2L : 2 ∣ Nat.card L) (hL : IsTypeL2 L ∨ IsTypeJR L) {ℓ : L} (hℓ : ℓ ^ 2 = 1)
@@ -147,16 +137,6 @@ theorem odd_normal_subgroup_centralizer {L : Type} [Group L] [Finite L] [IsSimpl
     exact isCyclic_of_surjective ψ.toMonoidHom ψ.surjective
   · exact (hbot (hJR hJ)).1
 
-theorem normal_centralizer_subgroupOf {G : Type*} [Group G] {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    ((Subgroup.centralizer (B : Set G)).subgroupOf A).Normal := by
-  constructor
-  intro x hx a
-  rw [Subgroup.mem_subgroupOf] at hx ⊢
-  have hC : (a : G) ∈ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer_subgroup B (h a.2)
-  simpa using (Subgroup.mem_normalizer_iff.mp hC x).mp hx
-
 theorem isCyclic_quotient_centralizer_of_le_fstar {Y : Type} [Group Y] [Finite Y]
     {L : Subgroup Y} (hL : IsComponentOf L ⊤) (hZL : Subgroup.center L = ⊥)
     (hLt : IsTypeL2 L ∨ IsTypeJR L) {t : Y} (ht : t ^ 2 = 1)
@@ -266,7 +246,7 @@ theorem isCyclic_quotient_centralizer_of_le_fstar {Y : Type} [Group Y] [Finite Y
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.2.2.2.2
   have : IsSimpleGroup L :=
     ((QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-  obtain ⟨hcyc, hR1⟩ := odd_normal_subgroup_centralizer (IsQuasisimple.two_dvd_card hL.2.2) hLt
+  obtain ⟨hcyc, hR1⟩ := odd_normal_subgroup_centralizer (GorensteinWalter.quasisimple_even_card hL.2.2) hLt
     hℓ2 hRodd hRC hCR
   refine ⟨?_, fun h => ?_⟩
   · intro _
@@ -360,7 +340,7 @@ theorem IsAStar.isCyclic_quotient_centralizer (hX : IsAStar X) {t : X} (ht : ord
     rw [MonoidHom.map_zpowers] at hC
     have hC1 : Subgroup.centralizer ({q t} : Set (X ⧸ O)) =
         (Subgroup.centralizer ({t} : Set X)).map q := by
-      rw [← centralizer_zpowers_eq', ← centralizer_zpowers_eq']
+      rw [← centralizer_zpowers_om, ← centralizer_zpowers_om]
       exact hC
     rw [hC1]
     exact (Subgroup.map_mono hCU).trans (Subgroup.le_normalizer_map q)
@@ -371,8 +351,8 @@ theorem IsAStar.isCyclic_quotient_centralizer (hX : IsAStar X) {t : X} (ht : ord
     fun u hu => hX.mem_centralizer_iff_mk hE (hUN hu)
   have hUbN : Ub ≤ Subgroup.normalizer (Eb : Set (X ⧸ O)) :=
     (Subgroup.map_mono hUN).trans (Subgroup.le_normalizer_map q)
-  have hUbn := normal_centralizer_subgroupOf hUbN
-  refine ⟨hUN, normal_centralizer_subgroupOf hUN, ?_, fun h => ?_⟩
+  have hUbn := off_normal_centralizer hUbN
+  refine ⟨hUN, off_normal_centralizer hUN, ?_, fun h => ?_⟩
   · intro _
     set π : U →* Ub ⧸ (Subgroup.centralizer (Eb : Set (X ⧸ O))).subgroupOf Ub :=
       (QuotientGroup.mk' _).comp (q.subgroupMap U) with hπ
@@ -407,8 +387,8 @@ theorem oddFitting_centralizer_properties (t : X) :
   set FC := CFSG.fittingSubgroupOf C with hFC
   refine ⟨odd_card_oddCoreOf FC, (Subgroup.map_subtype_le _).trans (Subgroup.map_subtype_le _),
     ?_⟩
-  exact (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn C)).trans
-    (normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 FC))
+  exact (GorensteinWalter.le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn C)).trans
+    (fit3_normalizer_le_of_characteristic (pPrimeCore 2 FC))
 
 theorem bender1970_2_5_of_inf_centralizer_le (hX : IsAStar X) {t : X} (ht : orderOf t = 2)
     (T : Sylow 2 X) (htT : t ∈ (T : Subgroup X)) {U : Subgroup X}

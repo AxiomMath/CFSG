@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -197,9 +198,9 @@ theorem exists_normalizer_lift {p : ℕ} (hp : p.Prime) {Bs : Subgroup G} {x : G
     rw [inf_eq_left.mpr hQV, hQcard, ← hidx] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
   have hPp : IsPGroup p (Bs.subgroupOf V) :=
-    (isPGroup_of_isElemAbelian hBs).of_equiv (Subgroup.subgroupOfEquivOfLe hBsV).symm
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBs).of_equiv (Subgroup.subgroupOfEquivOfLe hBsV).symm
   have hQp : IsPGroup p (Q.subgroupOf V) :=
-    ((isPGroup_of_isElemAbelian hBs).map (MulAut.conj (l : G)).toMonoidHom).of_equiv
+    ((LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBs).map (MulAut.conj (l : G)).toMonoidHom).of_equiv
       (Subgroup.subgroupOfEquivOfLe hQV).symm
   have hpidxQ : ¬ p ∣ (Q.subgroupOf V).index := by
     change ¬ p ∣ Q.relIndex V
@@ -218,7 +219,7 @@ theorem exists_normalizer_lift {p : ℕ} (hp : p.Prime) {Bs : Subgroup G} {x : G
   set n : G := (v : G) * (l : G) with hn
   have hnN : n ∈ NL := mul_mem (hVN v.2) hlN
   have hnBs : n ∈ Subgroup.normalizer (Bs : Set G) := by
-    rw [mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨b, hb, rfl⟩
       have e : (MulAut.conj n).toMonoidHom b =
@@ -269,7 +270,7 @@ theorem not_normalizer_le_of_noInvariantLineTorus {p r : ℕ} {B Bs : Subgroup G
   have : Finite R := Finite.of_equiv _ θ.toEquiv
   set β := ggBeta L θ hBsN with hβdef
   have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEBs.trans hBsN
-  have hEA : IsElemAbelian p E := isElemAbelian_mono hBs.2.1 hEBs
+  have hEA : IsElemAbelian p E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs.2.1 hEBs
   have hΛcard : Nat.card (ggBeta L θ hEN).range = p := by
     have h1 := card_range_ggBeta_mul_of hp hEA hxE hS.2.2.1 hS.2.2.2.1.1 hS.2.2.2.2 hL θ hEN
     rw [hE, pow_two] at h1

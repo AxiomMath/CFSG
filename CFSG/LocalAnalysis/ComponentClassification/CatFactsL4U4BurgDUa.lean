@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBCoverU
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSU4Lift
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_su4_transport {J : Type} [Group J] [Finite J] {K : Subgroup J} [K
     obtain ⟨r, hr⟩ := hgs
     have hgm : ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = (r : F) • 1 := by
       rw [← hr, GeneralLinearGroup.coe_scalar, scalar_apply, smul_one_eq_diagonal]
-    have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU g.2
+    have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated g.2
     rw [hgm, det_smul, det_one, mul_one, Fintype.card_fin] at hdet
     have hr4' : ((r : F) ^ 2 - 1) * ((r : F) ^ 2 + 1) = 0 := by linear_combination hdet
     rcases mul_eq_zero.1 hr4' with h1 | h1
@@ -135,7 +136,7 @@ theorem exists_su4_transport {J : Type} [Group J] [Finite J] {K : Subgroup J} [K
   have heα : ∀ g, e g = α g := fun g => rfl
   refine ⟨e, ψ', hψ', hInn', hψ't, hcα, fun j g => ?_⟩
   apply hinj
-  rw [key, ← PSL.mul_conj_mul_inv, key, ← heα, e.apply_symm_apply, heα, liftHom_conj, map_mul,
+  rw [key, ← Fischer.mul_conj_mul_inv, key, ← heα, e.apply_symm_apply, heα, liftHom_conj, map_mul,
     map_mul, map_inv]
 
 end CFSG.ComponentClassification.CatFactsL4U4.BurgD

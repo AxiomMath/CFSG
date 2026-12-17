@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.RankThree.PartOne.AUTSL.OmegaFamily
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedASetup
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusData
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.
 theorem orthMinus_sixteen_dvd {n f : ℕ} (hn : 4 ≤ n) (hf : 1 ≤ f) :
     16 ∣ CFSG.Open.ordTwistedD n (2 ^ f) := by
   rw [CFSG.Open.ordTwistedD, CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one
-    (CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hf (by omega)), Nat.div_one]
+    (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (by omega)), Nat.div_one]
   refine Dvd.dvd.mul_right (Dvd.dvd.mul_right ?_ _) _
   rw [← pow_mul]
   calc (16 : ℕ) = 2 ^ 4 := by norm_num
@@ -41,7 +42,7 @@ theorem exists_mulEquiv_orthElementary_of_twistedD (hZ : OddCenterRest) {Y : Typ
       hq2 e
     rw [hq2] at hmodel
     obtain ⟨⟨-, hf, hn⟩, K, hKf, hKfin, hK, b, c, hirr, ⟨e'⟩⟩ := hmodel
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     refine ⟨n - 1, K, hKf, hKfin, inferInstance, b, c, by omega, hirr, fun n₁ q₁ h₁ => ?_, ?_⟩
     · injection h₁ with h₂ h₃
       rw [← h₃, hK, TauCeti.PrimePower.card_def, hq2]

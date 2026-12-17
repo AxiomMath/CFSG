@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S13K.Pair134
 public import CFSG.RankThree.PartOne.S13K.CommDistinct
 public import CFSG.RankThree.PartOne.S12.Sec141Row
 public import CFSG.RankThree.PartOne.K1320X.TwoSubModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,19 +49,6 @@ theorem centralizes_of_distinct_components {G : Type} [Group G] [Finite G] {p : 
   have hxy : ⁅x, y⁆ ∈ ⁅K₁, K₂⁆ := Subgroup.commutator_mem_commutator hx hy
   rw [h3, Subgroup.mem_bot, commutatorElement_def] at hxy
   exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hxy)).symm
-
-theorem inf_eq_bot_of_centralizes {G : Type} [Group G] {K₁ K₂ : Subgroup G}
-    (hc : K₁ ≤ Subgroup.centralizer (K₂ : Set G)) (hcen : Subgroup.center ↥K₁ = ⊥) :
-    K₁ ⊓ K₂ = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hmem : (⟨x, hx.1⟩ : ↥K₁) ∈ Subgroup.center ↥K₁ := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.mp (hc y.2) x hx.2).symm
-  rw [hcen, Subgroup.mem_bot] at hmem
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val hmem)
 
 @[expose] def KFCommSame : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (A : Subgroup G) (c : G) (L E : Subgroup G),
@@ -139,7 +127,7 @@ theorem kfCommAll_of_inputs (hS : SchreierFor InCatalog) (hRe : Sec13Reinst) (hL
     have hc : kZero p E s ≤ Subgroup.centralizer (kZero p E t : Set G) :=
       hDist G p A c L E h hF hF13 hT s hs t ht hLs' hLt' hspl hcomm e
         (Subgroup.mem_inf.mpr ⟨hesE, hetE⟩) he1 I₁ hI₁ I₂ hI₂ hne hK₁ hK₂
-    exact ⟨hc, inf_eq_bot_of_centralizes hc hcs⟩
+    exact ⟨hc, inf_eq_bot_of_centralizes' hc hcs⟩
   · obtain ⟨B, c', hB, hc'B, hc'1, hJ12, hJF, hJ13, hJT⟩ := hRe G p A c L E h hF13 hT J hJ
     exact hSame G p B c' J E hJ12 hJF hJ13 hJT (hcase_of_reinst h hB hcase) s hs
       (Sec12Three.mem_torusImage_iff.mpr ⟨ks, hKsJ hksK, hks, hks_eq⟩) t ht
@@ -177,8 +165,8 @@ theorem kfCommSame_of_rows (hRow1 : KF123Row 1) (h107 : InSec10Seven) (h109 : In
     have hm1 : RowModel p L 1 := hall L (Sec12Three.L_mem_zeroStar h)
     obtain ⟨-, hweyl, -⟩ := Sec141Row.rowOne_data hRow1 h107 h109 h122 h hm1
     obtain ⟨ψ⟩ := hweyl
-    have hs2 : s * s = 1 := RefFacts.mul_self_eq_one hs.1
-    have ht2 : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+    have hs2 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hs.1
+    have ht2 : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
     have hs1 : s ≠ 1 := fun h1 => by
       have := hs.1.1
       rw [h1, orderOf_one] at this

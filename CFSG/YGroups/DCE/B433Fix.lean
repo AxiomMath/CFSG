@@ -4,6 +4,10 @@ public import CFSG.YGroups.DCE.B433Y333
 public import CFSG.YGroups.DCE.FixUpper
 public import CFSG.YGroups.DCE.FixForest
 public import CFSG.YGroups.DCE.SiftChain
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.B433Alt.Bound
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -456,7 +460,7 @@ theorem nodeFix_spec
     exact Subgroup.mem_map_of_mem _ hed'
   have hsift := siftB_of_mem (by norm_num) hgen hinv hrec hcardK hlsize hlget hmemK hrep
   show pass[r]! = true
-  rw [hpass, BigOmega.getElem!_map_lt (by simpa using hr), BigOmega.getElem!_range_lt hr]
+  rw [hpass, BigOmega.getElem!_map_lt (by simpa using hr), KS.PK.getElem!_range_of_lt hr]
   simp [hrr, hsift]
 
 end Node
@@ -472,7 +476,7 @@ theorem card_centralizer_psi_le
     Nat.card ((Subgroup.centralizer {psi dY}).subgroupOf psi.range) ≤ 129123503308800 := by
   classical
   have := finite_y432
-  have := B433_finite_card_le.1
+  have := CertificateChecks.KernelB433.B433_finite_card_le.1
   have hker : psi.ker = rho432F.ker := by
     symm
     refine Subgroup.eq_of_le_of_card_ge ker_rho432F_le_ker_psi ?_

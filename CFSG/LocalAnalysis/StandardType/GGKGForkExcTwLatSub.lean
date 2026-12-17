@@ -45,44 +45,6 @@ private theorem ggKGTs_w0_isLongest :
   exact (IsRoot.height_neg_iff (IsRoot.smul hα (ggKGEp_w0 TwistTag.E6.tag))).1
     (ggKGEp_w0_reversesSigns_E6 α hα ((IsRoot.height_pos_iff hα).2 hnn))
 
-private theorem ggKGTs_conj_injective
-    {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ} {p : ℕ}
-    {E : Subgroup (twistedE6RootGroup K σ)}
-    (F : TwE6Frame K σ n p E) :
-    Function.Injective (fun x : twistedE6RootGroup K σ =>
-      F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-        (x : ModGL TwistTag.E6.tag K) * F.g0) := by
-  intro x y h
-  have h' : baseChangeGL (algebraMap K (AlgebraicClosure K))
-        (x : ModGL TwistTag.E6.tag K) =
-      baseChangeGL (algebraMap K (AlgebraicClosure K))
-        (y : ModGL TwistTag.E6.tag K) := by
-    have := congrArg (fun z => F.g0 * z * F.g0⁻¹) h
-    simpa [mul_assoc] using this
-  exact Subtype.ext (baseChangeGL_injective (f := algebraMap K (AlgebraicClosure K)) h')
-
-private theorem ggKGTs_conj_mul
-    {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ} {p : ℕ}
-    {E : Subgroup (twistedE6RootGroup K σ)}
-    (F : TwE6Frame K σ n p E) (a b : twistedE6RootGroup K σ) :
-    F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-        ((a * b : twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) * F.g0 =
-      (F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-          (a : ModGL TwistTag.E6.tag K) * F.g0) *
-        (F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-          (b : ModGL TwistTag.E6.tag K) * F.g0) := by
-  rw [Subgroup.coe_mul, map_mul]
-  group
-
-private theorem ggKGTs_conj_one
-    {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ} {p : ℕ}
-    {E : Subgroup (twistedE6RootGroup K σ)}
-    (F : TwE6Frame K σ n p E) :
-    F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-        ((1 : twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) * F.g0 = 1 := by
-  rw [Subgroup.coe_one, map_one]
-  group
-
 private theorem ggKGTs_hact_w_one
     {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ} {p : ℕ}
     {E : Subgroup (twistedE6RootGroup K σ)}
@@ -138,7 +100,7 @@ private noncomputable def ggKGTs_pi
       Additive.ofMul (1 : ↥E)
     apply congrArg Additive.ofMul
     apply Subtype.ext
-    apply ggKGTs_conj_injective F
+    apply ggKGTl_conj_injective F
     dsimp only
     rw [ggKGTs_pick_spec, Subgroup.coe_one, ggKGTs_conj_one]
     simp only [Pi.zero_apply, zpow_zero]
@@ -149,7 +111,7 @@ private noncomputable def ggKGTs_pi
         ggKGTs_pick hK hσ hp hp5 hpq F hv ζ hζ y')
     apply congrArg Additive.ofMul
     apply Subtype.ext
-    apply ggKGTs_conj_injective F
+    apply ggKGTl_conj_injective F
     dsimp only
     rw [ggKGTs_pick_spec, Subgroup.coe_mul, ggKGTs_conj_mul, ggKGTs_pick_spec, ggKGTs_pick_spec]
     rw [← rootDiagUnit_mul]
@@ -221,7 +183,7 @@ private theorem ggKGTs_pi_surjective
   refine ⟨y, ?_⟩
   apply Additive.toMul.injective
   apply Subtype.ext
-  apply ggKGTs_conj_injective F
+  apply ggKGTl_conj_injective F
   dsimp only
   rw [ggKGTs_pi_spec, hb]
   congr 1
@@ -247,7 +209,7 @@ private theorem ggKGTs_normalizer_data
           ((Additive.toMul (ggKGTs_pi hK hσ hp hp5 hpq F hv ζ hζ
             ((ggKGEp_mat4 v).mulVec y)) : ↥E) : twistedE6RootGroup K σ) := by
   obtain ⟨u, hcomm, hconj⟩ :=
-    ggKGTwE6_normalizer_weyl hK hσ hp hp5 F (Or.inl ⟨hpq, hv⟩) hrefl.1
+    ggKGTn_normalizer_weyl hK hσ hp hp5 F (Or.inl ⟨hpq, hv⟩) hrefl.1
   let nu : ModGL TwistTag.E6.tag (AlgebraicClosure K) :=
     canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) u
   let yhat : twistedE6RootGroup K σ → ModGL TwistTag.E6.tag (AlgebraicClosure K) := fun e =>
@@ -264,7 +226,7 @@ private theorem ggKGTs_normalizer_data
         _ = nu * yhat (w₀ * e * w₀⁻¹) * nu⁻¹ := by rw [← hconj e he]
         _ = yhat (w₀ * (w₀ * e * w₀⁻¹) * w₀⁻¹) := (hconj (w₀ * e * w₀⁻¹) hmem).symm
         _ = yhat e := by rw [hrefl.2.1 e he]
-    refine ggKGTwE6_normalizer_faithful hK hσ hp hp5 F (Or.inl ⟨hpq, hv⟩) fun e he => ?_
+    refine ggKGTn_normalizer_faithful hK hσ hp hp5 F (Or.inl ⟨hpq, hv⟩) fun e he => ?_
     obtain ⟨k, hk, hk_eq⟩ := canonicalRep_mul_mem (R := AlgebraicClosure K) u u
     have hT : yhat e ∈ torusGroup TwistTag.E6.tag (AlgebraicClosure K) :=
       ((F.mem_iff e).1 he).2 |>.1
@@ -296,7 +258,7 @@ private theorem ggKGTs_normalizer_data
     change _ = rootDiagUnit TwistTag.E6.tag
       (fun i => ζ ^ ((ggKGEp_mat4 u).mulVec y) (ggKGTs_iota i)) at h1
     rw [← ggKGTs_pi_spec hK hσ hp hp5 hpq F hv ζ hζ] at h1
-    exact ggKGTs_conj_injective F h1
+    exact ggKGTl_conj_injective F h1
 
 private def ggKGTs_liftZ
     {p : ℕ} (x : Fin 4 → ZMod p) : Fin 4 → ℤ :=
@@ -334,7 +296,7 @@ private theorem ggKGTs_pi_eq_one_iff
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd (y i) p).mpr ((hζ.zpow_eq_one_iff_dvd (y i)).1 h4)
   · intro h
     apply Subtype.ext
-    apply ggKGTs_conj_injective F
+    apply ggKGTl_conj_injective F
     dsimp only
     rw [ggKGTs_pi_spec hK hσ hp hp5 hpq F hv ζ hζ, Subgroup.coe_one, ggKGTs_conj_one]
     rw [← rootDiagUnit_one]

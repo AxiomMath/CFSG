@@ -29,7 +29,7 @@ theorem card_mul_card_inf_le_of_section {N : Type*} [Group N] {P₀ P₁ Y C : S
     rw [MonoidHom.range_eq_top_of_surjective π hπ, Subgroup.card_top, hker, hP₀] at this
     exact this
   have h2 : Nat.card ↥(P₁ ⊓ C) ≤ Nat.card F * Nat.card P₀ := by
-    have e := B1More.card_map_mul_card_inf_ker (C.subgroupOf P₁) π
+    have e := S143.card_map_mul_card_inf_ker_of_hom (C.subgroupOf P₁) π
     have hle : (C.subgroupOf P₁).map π ≤ F := by
       rintro _ ⟨u, hu, rfl⟩
       exact hCF u (Subgroup.mem_subgroupOf.1 hu)
@@ -81,7 +81,7 @@ theorem card_mul_card_inf_fixV_le {m : ℕ} {P₀ P₁ Y : Subgroup X} (h01 : P�
 theorem card_fixV_le_card_ker_mul_card_range (φ : X →* X) {A : Subgroup (MulAut X)}
     (hφA : ∀ a ∈ A, ∀ v, φ (a v) = a (φ v)) :
     Nat.card (fixV A) ≤ Nat.card ↥(φ.ker ⊓ fixV A) * Nat.card ↥(φ.range ⊓ fixV A) := by
-  have e := B1More.card_map_mul_card_inf_ker (fixV A) φ
+  have e := S143.card_map_mul_card_inf_ker_of_hom (fixV A) φ
   have hle : (fixV A).map φ ≤ φ.range ⊓ fixV A := by
     rintro _ ⟨v, hv, rfl⟩
     refine ⟨⟨v, rfl⟩, fun a ha => ?_⟩

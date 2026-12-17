@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveAlt5
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveGeneral
 public import CFSG.Mathlib.GroupTheory.Focal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -21,7 +24,7 @@ theorem exists_klein_sylow {L : Subgroup G} (e : L ≃* alternatingGroup (Fin 5)
   have : Finite L := Finite.of_equiv _ e.symm.toEquiv
   obtain ⟨P⟩ : Nonempty (Sylow 2 L) := inferInstance
   have hcard : Nat.card (P : Subgroup L) = 4 := by
-    rw [Sylow.card_eq_multiplicity, Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+    rw [Sylow.card_eq_multiplicity, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     decide +kernel
   refine ⟨(P : Subgroup L).map L.subtype, map_subtype_le _, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective L.subtype_injective, hcard]
@@ -105,7 +108,7 @@ theorem AltCase.card_H (hc : AltCase L S t e) :
       exact congrArg Subtype.val hl
   have hker := ker_rhoH L t hc.H_le_M e
   have h1 := card_eq_card_range_mul_card_ker (rhoH L t hc.H_le_M e)
-  rw [hrange, hker, card_alternatingGroup_five] at h1
+  rw [hrange, hker, card_alternatingGroup_fin_five] at h1
   rw [h1]
   congr 1
   rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right :
@@ -128,7 +131,7 @@ theorem AltCase.false (hc : AltCase L S t e) : False := by
     rw [hc.trivial_inter, mem_bot] at h1
     exact mem_bot.mpr h1
   have hPcomm : ∀ p ∈ P₀, ∀ q ∈ P₀, p * q = q * p := fun p hp q hq =>
-    comm_of_mul_self_eq_one (hP₀sq p hp) (hP₀sq q hq) (hP₀sq _ (Subgroup.mul_mem _ hp hq))
+    comm_of_sq_eq_one (hP₀sq p hp) (hP₀sq q hq) (hP₀sq _ (Subgroup.mul_mem _ hp hq))
   have hPnS : P₀ ≤ normalizer ((sg L S : Subgroup G) : Set G) := fun p hp =>
     centralizer_le_normalizer _
       (mem_centralizer_iff.mpr fun u hu => (hPC p hp u hu).symm)
@@ -166,7 +169,7 @@ theorem AltCase.false (hc : AltCase L S t e) : False := by
   have hfacH : (Nat.card (centralizer ({t} : Set G))).factorization 2 =
       2 + (Nat.card (centralizer (L : Set G) ⊓ centralizer ({t} : Set G) :
         Subgroup G)).factorization 2 := by
-    rw [hcardH, Nat.factorization_mul (by norm_num) hRpos, Finsupp.add_apply]
+    rw [hcardH, Nat.factorization_mul (by norm_num) hRpos, add_apply]
     congr 1
     decide +kernel
   have hTsyl : Nat.card (P₀ ⊔ sg L S : Subgroup G) =
@@ -181,7 +184,7 @@ theorem AltCase.false (hc : AltCase L S t e) : False := by
     intro n hn
     obtain ⟨w, hw, hwt⟩ := exists_sq_eq_t hs hc.four_le
     have hnw : n * w * n⁻¹ ∈ P₀ ⊔ sg L S :=
-      (mem_normalizer_iff.mp hn w).mp (mem_sup_right hw)
+      (mem_normalizer_iff.mp hn w).mp (Subgroup.mem_sup_right hw)
     obtain ⟨p', hp', u', hu', hv⟩ := (hTmem _).1 hnw
     have hsq : n * t * n⁻¹ = u' * u' := by
       have h1 : n * t * n⁻¹ = (n * w * n⁻¹) * (n * w * n⁻¹) := by rw [← hwt]; group
@@ -252,7 +255,7 @@ theorem AltCase.false (hc : AltCase L S t e) : False := by
       intro u hu
       have hT' : r⁻¹ * u * r ∈ P₀ ⊔ sg L S := by
         rw [← h2 u hu]
-        exact hconjT u (mem_sup_right hu)
+        exact hconjT u (Subgroup.mem_sup_right hu)
       obtain ⟨p', hp', u', hu', hv⟩ := (hTmem _).1 hT'
       have hvC : r⁻¹ * u * r ∈ centralizer (L : Set G) :=
         Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hrC) (sg_le_centralizer hu)) hrC
@@ -273,7 +276,7 @@ theorem AltCase.false (hc : AltCase L S t e) : False := by
     have h5 : l⁻¹ * p * l ∈ P₀ := by
       have hT' : l⁻¹ * p * l ∈ P₀ ⊔ sg L S := by
         rw [← h1]
-        exact hconjT p (mem_sup_left hp)
+        exact hconjT p (Subgroup.mem_sup_left hp)
       obtain ⟨p', hp', u', hu', hv⟩ := (hTmem _).1 hT'
       have hu'L : u' ∈ L := by
         have : u' = p'⁻¹ * (l⁻¹ * p * l) := by rw [hv]; group
@@ -307,7 +310,7 @@ theorem AltCase.false (hc : AltCase L S t e) : False := by
     rw [hTsylcoe, hc.perfect, top_inf_eq] at h1
     exact h1.symm
   have hTP : P₀ ⊔ sg L S ≤ P₀ := hperf ▸ hfoc
-  have htT : t ∈ P₀ ⊔ sg L S := mem_sup_right (t_mem_sg hs)
+  have htT : t ∈ P₀ ⊔ sg L S := Subgroup.mem_sup_right (t_mem_sg hs)
   have h6 : t ∈ L ⊓ centralizer (L : Set G) := ⟨hP₀L (hTP htT), t_mem_centralizer hs⟩
   rw [hc.trivial_inter, mem_bot] at h6
   have h2 := hs.t_order

@@ -2,7 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import TauCeti.GroupTheory.OrderOfElement.PPart
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 
@@ -268,14 +268,14 @@ theorem lemma438_card_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
     have hle : R.map f ≤ R := by
       rintro _ ⟨r, hr, rfl⟩
       rw [← hPΘ]
-      exact ⟨hgP r (mem_sup_left hr), hΘn g hg r (hRΘ hr)⟩
+      exact ⟨hgP r (Subgroup.mem_sup_left hr), hΘn g hg r (hRΘ hr)⟩
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
       (MulAut.conj g).injective]
   have hconj : ∀ x ∈ X, g * x * g⁻¹ ∈ zpowers (θ * j) := by
     intro x hx
     refine lemma438_centralizer_le_zpowers R P hR hRne θ j hθ hθZ hj hy hcyc hP _
-      (hgP x (mem_sup_right hx)) ?_
+      (hgP x (Subgroup.mem_sup_right hx)) ?_
     intro r hr
     rw [← hfR] at hr
     obtain ⟨r', hr', rfl⟩ := hr

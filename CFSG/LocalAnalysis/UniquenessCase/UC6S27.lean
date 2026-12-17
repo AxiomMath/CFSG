@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S28
 public import CFSG.Holt.TwoGroupsFocal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -94,7 +95,7 @@ theorem exists_sylow_eq_R : ∃ S : Sylow c.r G, (S : Subgroup G) = c.R := by
   have hNR : normalizer (c.R : Set G) ≤ c.M :=
     c.d.normalizer_le_of_le_pGroup c.hC le_rfl (E_ne_bot c) c.E_le_R hRp
   have hN : c.R < (S : Subgroup G) ⊓ normalizer (c.R : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.pGroup_proper_subgroup_lt_internal_normalizer c.r
+    pgroup_normalizer_strict_growth c.r
       c.d.prime (S : Subgroup G) c.R S.isPGroup hlt
   have hNM : (S : Subgroup G) ⊓ normalizer (c.R : Set G) ≤ c.M := fun x hx => hNR hx.2
   have hNp : IsPGroup c.r ((S : Subgroup G) ⊓ normalizer (c.R : Set G) : Subgroup G) :=

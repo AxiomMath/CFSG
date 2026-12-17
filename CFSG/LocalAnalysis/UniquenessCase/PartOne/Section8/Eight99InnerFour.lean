@@ -97,7 +97,7 @@ theorem r899_exists_centralizesBar_of_inner {K : Subgroup G} {p : ℕ} (_hp : p.
     ∃ C : Subgroup G, C ≤ B ∧ (∀ c ∈ C, CentralizesBar c K) ∧ Nat.card B ≤ p * Nat.card C := by
   let φ : ↥B →* MulAut (Bar2 K) := (UC6S846.rhoL K).comp (Subgroup.inclusion hBN)
   have hinj : Function.Injective (MulAut.conj : Bar2 K →* MulAut (Bar2 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hpow : ∀ b : ↥B, φ b ^ p = 1 := by
     intro b
     rw [← map_pow]

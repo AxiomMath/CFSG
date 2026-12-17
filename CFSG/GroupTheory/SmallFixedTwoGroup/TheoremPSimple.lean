@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalOrder504Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Lemma65Count
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.Data.Finite.Perm
 
 public section
 

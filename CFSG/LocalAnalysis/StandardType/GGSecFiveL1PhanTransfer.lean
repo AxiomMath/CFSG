@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGOneFiveNormalizer
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
 import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,30 +26,6 @@ open scoped MatrixGroups
 section Local
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem ggL1_card_eq {F : Type} [Field F] [Finite F] {θ : SL(2, F) →* G}
-    (hθinj : Function.Injective θ) {S : Subgroup G} (hθrange : θ.range = S) :
-    Nat.card ↥S = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [← hθrange, ← ggSL2_card F]
-  exact Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv.symm
-
-private theorem ggL1_four_le_card {F : Type} [Field F] [Finite F] [CharP F 2]
-    (h6 : Nat.card F * (Nat.card F ^ 2 - 1) ≠ 6) : 4 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn] at h6 ⊢
-  rcases Nat.lt_or_ge (n : ℕ) 2 with h | h
-  · have hn1 : (n : ℕ) = 1 := by have := n.pos; omega
-    rw [hn1] at h6
-    norm_num at h6
-  · calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) h
-
-omit [Finite G] in
-private theorem ggL1_perfect_of_quasisimple {S : Subgroup G} (hq : CFSG.Assembly.IsQuasisimple ↥S) :
-    ⁅S, S⁆ = S := by
-  rw [← Subgroup.map_subtype_commutator, hq.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 omit [Finite G] in
 private theorem ggL1_hyperplane_le (Bs : Subgroup G) (r : MulAut ↥Bs) : ggHyperplane Bs r ≤ Bs :=
@@ -94,7 +71,7 @@ theorem ggL1_seed_of_concl (ha₀ : GGLNoncyclicInput)
   obtain ⟨F, _, _, θ, hchar, hinj, hrange, ⟨n, hnS, hnN, hnact⟩, -, -, -⟩ := id hRkL
   obtain ⟨hSq, -⟩ := ggRankOneIn_isQuasisimple_of_concl hRkL h6
   have hSperf : ⁅ggRankOneIn L Bs r, ggRankOneIn L Bs r⁆ = ggRankOneIn L Bs r :=
-    ggL1_perfect_of_quasisimple hSq
+    gg6C_commutator_eq_self hSq
   have hSL : ggRankOneIn L Bs r ≤ L := (ggOTwoPrime_le _).trans inf_le_left
   have hxBs : x ∈ Bs := SecFiveL1Odd.le_bstar hcfg hcfg.1.1.2.2.1.2.2.2.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hcfg.1.1.1.2.2.2.2.2.2.1.2.2.2.1.1
@@ -106,7 +83,7 @@ theorem ggL1_seed_of_concl (ha₀ : GGLNoncyclicInput)
     fun g hg => mem_normalizer_of_sstar hcfg.1.1.1.2.2.2.2.2.2.1
       (ha₀ G p B x L hcfg.1.1.1) (hMx hg)
   have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
   have hHBs : ggHyperplane Bs r ≤ Bs := ggL1_hyperplane_le Bs r
   have hHN : ggHyperplane Bs r ≤ Subgroup.normalizer (L : Set G) := hHBs.trans hBsN
   have hPN : ggRankOnePerf Bs r ≤ Subgroup.normalizer (L : Set G) :=
@@ -189,9 +166,9 @@ private theorem ggL1_absorb_nbr_aux
       ((ggRankOnePerf Bs r₀).equivMapOfInjective (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective).symm hP₀q
   have hcard₀ : Nat.card ↥(ggRankOneIn L Bs r₀) = Nat.card F₀ * (Nat.card F₀ ^ 2 - 1) :=
-    ggL1_card_eq hinj₀ hrange₀
+    rk1_card_eq hinj₀ hrange₀
   have := hchar₀
-  have h4₀ : 4 ≤ Nat.card F₀ := ggL1_four_le_card (hcard₀ ▸ h6₀)
+  have h4₀ : 4 ≤ Nat.card F₀ := rk1_four_le_card (hcard₀ ▸ h6₀)
   have h60 : 60 ≤ Nat.card ↥(ggRankOnePerf Bs r) := by
     have h1 : Nat.card ↥(ggRankOnePerf Bs r) = Nat.card ↥(ggRankOnePerf Bs r₀) := by
       rw [← hPconj]
@@ -205,7 +182,7 @@ private theorem ggL1_absorb_nbr_aux
       _ ≤ Nat.card F₀ * (Nat.card F₀ ^ 2 - 1) := Nat.mul_le_mul h4₀ h15
   obtain ⟨b', hb'⟩ := ggExists_moved_of_isReflection hpp hrefl
   have hBsN₀ : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
   set b : ↥Bs := a⁻¹ b' with hbdef
   have hab : a b = b' := by simp [hbdef]
   have hrb : r b' = a (r₀ b) := by
@@ -304,7 +281,7 @@ theorem ggL1_transfer_nbr
   have h6X := ggL1_absorb_nbr_ne_six hcfg hns hpres h3 hr₀A hr₀C h6₀ hseed hX hrA hrC hRkL
     hnS hnN hnact
   obtain ⟨hSXq, -⟩ := ggRankOneIn_isQuasisimple_of_concl hRkX h6X
-  exact (ggRankOnePerf_eq_iff_rankOneIn_perfect hPS).mpr (ggL1_perfect_of_quasisimple hSXq)
+  exact (ggRankOnePerf_eq_iff_rankOneIn_perfect hPS).mpr (gg6C_commutator_eq_self hSXq)
 
 theorem ggL1_transfer (hRk1 : GGSecFiveRk1PhanInput)
     (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦) (hns : ¬ GGSplitLie p L)

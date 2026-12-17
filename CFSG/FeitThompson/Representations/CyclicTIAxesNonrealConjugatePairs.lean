@@ -69,12 +69,6 @@ theorem odd_card_Irr_left (hW : IsCyclicTIPair W W1 W2) : Odd (Nat.card (Irr ↥
 theorem odd_card_Irr_right (hW : IsCyclicTIPair W W1 W2) : Odd (Nat.card (Irr ↥W2)) := by
   rw [hW.card_Irr_right]; exact hW.odd_natCard_right
 
-theorem three_le_card_Irr_left (hW : IsCyclicTIPair W W1 W2) : 3 ≤ Nat.card (Irr ↥W1) := by
-  rw [hW.card_Irr_left]; exact hW.three_le_natCard_left
-
-theorem three_le_card_Irr_right (hW : IsCyclicTIPair W W1 W2) : 3 ≤ Nat.card (Irr ↥W2) := by
-  rw [hW.card_Irr_right]; exact hW.three_le_natCard_right
-
 theorem exists_conj_index_left (hW : IsCyclicTIPair W W1 W2) {i : Irr ↥W1}
     (hi : i ≠ principalIrr ↥W1) :
     ∃ k : Irr ↥W1, (k : ↥W1 → ℂ) = (fun x => conj ((i : ↥W1 → ℂ) x)) ∧

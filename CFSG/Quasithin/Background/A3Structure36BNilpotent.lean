@@ -3,6 +3,7 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure36BSetupBase
 public import CFSG.Quasithin.Background.A1aFitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,10 +13,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Quasithin.A36B
 
 variable {X : Type} [Group X]
-
-theorem map_pCore_le (K : Subgroup X) [K.Normal] (p : ℕ) :
-    (CFSG.pCore p ↥K).map K.subtype ≤ CFSG.pCore p X :=
-  le_sSup ⟨inferInstance, (CFSG.pCore_isPGroup (p := p) (G := ↥K)).map K.subtype⟩
 
 theorem isNilpotent_kernel (h : A36BHyp X) {K : Subgroup X} (hK : KernelSetup X K) :
     Group.IsNilpotent ↥K := by
@@ -29,7 +26,7 @@ theorem isNilpotent_kernel (h : A36BHyp X) {K : Subgroup X} (hK : KernelSetup X 
   intro p hp _
   have hfp : Fact p.Prime := ⟨hp⟩
   have hNn : (Subgroup.centralizer (CFSG.Open.pCore p ↥K : Set ↥K)).Normal := by
-    exact A1a.normal_centralizer_of_normal _
+    exact normal_centralizer_of_normal _
   apply pResidual_le (N := Subgroup.centralizer (CFSG.Open.pCore p ↥K : Set ↥K))
   intro y
   obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos y).ne' p hp.ne_one
@@ -42,7 +39,7 @@ theorem isNilpotent_kernel (h : A36BHyp X) {K : Subgroup X} (hK : KernelSetup X 
   intro u hu
   have hu' : u ∈ CFSG.pCore p ↥K := by
     exact hu
-  have huR : (u : X) ∈ CFSG.pCore p X := map_pCore_le K p ⟨u, hu', rfl⟩
+  have huR : (u : X) ∈ CFSG.pCore p X := GH74.GLS.Stage2.Signalizer.pCore_map_le K p ⟨u, hu', rfl⟩
   by_cases hπ : IsPi X p
   · obtain ⟨D, hDK⟩ := hK.prime p hp hπ
     set z : ↥K := y ^ p ^ a with hz

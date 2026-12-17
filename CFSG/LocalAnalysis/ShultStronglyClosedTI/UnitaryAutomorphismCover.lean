@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineBasic
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryPerfectFamily
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_10_13
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -79,14 +80,6 @@ theorem center_psu_eq_bot [Finite K] (q : ℕ) (hq : 2 < q) (hcard : Nat.card K 
 end CharTwo
 
 variable {C : Subgroup J.specialSubgroup} [C.Normal]
-
-theorem map_mem_center_of_surjective {G H : Type*} [Group G] [Group H] {φ : G →* H}
-    (hφ : Function.Surjective φ) {x : G} (hx : x ∈ Subgroup.center G) :
-    φ x ∈ Subgroup.center H := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨z, rfl⟩ := hφ y
-  rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hx z)]
 
 theorem center_eq_ker_coverToPSU (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
     (hC : C ≤ scalarCenter J)

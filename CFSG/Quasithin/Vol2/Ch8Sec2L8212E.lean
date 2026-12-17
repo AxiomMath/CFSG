@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210D
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -58,7 +59,7 @@ theorem card_eq_two_mul_inf_centralizer_82 {E : Subgroup G} {z : G} (hz1 : z ≠
     refine ⟨⟨b, hbE⟩ ^ k, Subtype.ext ?_⟩
     rw [map_zpow, Subgroup.coe_zpow, commHom82_apply, hab]
     exact hk
-  have h1 := card_eq_card_map_mul_82 f ⊤
+  have h1 := card_eq_card_map_mul_card_inf f ⊤
   rw [Subgroup.map_top_of_surjective _ hsurj, Subgroup.card_top, Subgroup.card_top, hz2',
     top_inf_eq] at h1
   have hker : Nat.card ↥f.ker = Nat.card ↥(E ⊓ Subgroup.centralizer ({a} : Set G)) := by
@@ -368,7 +369,7 @@ theorem extraspecial_d8_82 {z : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) {e : ℕ} (
         hz2']
     have hmemZ : ∀ x : ↥E, x ∈ Z ↔ (x : G) ∈ Subgroup.zpowers z := fun x =>
       Subgroup.mem_subgroupOf
-    refine CFSG.RankThree.PartOne.PlaneCommuting.isExtraspecialPGroup_of_pairing hEp hZc ?_ ?_ ?_
+    refine RonanF95.isExtraspecial_of_pairing hEp hZc ?_ ?_ ?_
       ?_ ?_
     · intro x hx
       rw [hmemZ] at hx

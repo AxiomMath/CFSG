@@ -57,7 +57,7 @@ theorem oTwoUpper_le_of_mem {X H K : Subgroup G}
   set N := oTwoUpper X with hN
   set P := (pCoreOf 2 N).subgroupOf N with hP
   have hPn : P.Normal := by
-    rw [hP, subgroupOf_pCoreOf_eq_pCore]
+    rw [hP, subgroupOf_pCoreOf_eq]
     exact CFSG.pCore_normal
   have hcard : Nat.card (↥N ⧸ P) = 3 := h3
   have hu1 : (QuotientGroup.mk (⟨u, hu⟩ : ↥N) : ↥N ⧸ P) ≠ 1 := by
@@ -103,13 +103,6 @@ theorem isSolvable_of_isTwoThree {X : Type*} [Group X] [Finite X] (h : IsTwoThre
   have := Fintype.ofFinite X
   exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
     Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, hab])
-
-omit [Finite G] in
-theorem relIndex_sup_eq {A B : Subgroup G} (h : B ≤ Subgroup.normalizer (A : Set G)) :
-    A.relIndex (B ⊔ A) = A.relIndex B := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient B A h).toEquiv.symm
 
 omit [Finite G] in
 theorem card_sup_eq {A B : Subgroup G} (h : B ≤ Subgroup.normalizer (A : Set G)) :
@@ -171,8 +164,8 @@ variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
 theorem T_le_normalizer_l1 (h1332 : Stmt13_3_2) (S : Setting147 G T L V H) :
     T ≤ Subgroup.normalizer (l1 T L V : Set G) := by
-  have hTL : T ≤ Subgroup.normalizer (L : Set G) := S.hyp.normalizes (stmt13_3_2_two_of h1332)
-  have h := A5.le_normalizer_oTwoRes_of_le_normalizer (F7.le_normalizer_inf hTL
+  have hTL : T ≤ Subgroup.normalizer (L : Set G) := S.hyp.normalizes (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332)
+  have h := A5.le_normalizer_oTwoRes_of_le_normalizer (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTL
     ((U3.T_le_normalizer_fsuV1 T V).trans Subgroup.le_normalizer))
   rwa [oTwoRes_eq_oTwoUpper] at h
 
@@ -222,7 +215,7 @@ theorem lemma14_7_47_l32_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hl1H : l1 T L V ≤ H := le_sup_left.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hL3 := relIndex_l1 h1222 h1332 h1334 S.hyp
   have hTl1 := T_le_normalizer_l1 h1332 S
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP

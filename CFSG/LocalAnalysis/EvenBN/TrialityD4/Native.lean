@@ -8,6 +8,7 @@ public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
 public import CFSG.RankThree.PartOne.Q1327T.Item7D4W
 public import CFSG.LieType.Chevalley.DiagonalFieldActorData
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -92,11 +93,6 @@ section Relations
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : σ.toRingHom ^ 3 = 1)
 
-omit [Finite K] [CharP K 2] in
-include hσ in
-theorem cube (c : K) : σ (σ (σ c)) = c :=
-  ringHom_apply_apply_apply_of_pow_three hσ c
-
 theorem val_eq_of_eq {α : Type*} {p : α → Prop} {a b : Subtype p} (h : a = b) : a.val = b.val :=
   congrArg Subtype.val h
 
@@ -150,12 +146,12 @@ theorem cx₆_injective
 
 theorem cx_comm₁₄
     (s t : K) :
-    ⁅cx₁ σ hσ s, cx₄ σ hσ t⁆ = cx₅ σ hσ (fixedTrace (cube σ hσ) (s * t)) :=
+    ⁅cx₁ σ hσ s, cx₄ σ hσ t⁆ = cx₅ σ hσ (fixedTrace (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (s * t)) :=
   Subtype.ext (val_eq_of_eq ((even_triality_trace_commutators K σ.toRingHom hσ).1 s t) :)
 
 theorem cx_comm₃₄
     (s t : K) :
-    ⁅cx₃ σ hσ s, cx₄ σ hσ t⁆ = cx₆ σ hσ (fixedTrace (cube σ hσ) (s * t)) :=
+    ⁅cx₃ σ hσ s, cx₄ σ hσ t⁆ = cx₆ σ hσ (fixedTrace (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (s * t)) :=
   Subtype.ext (val_eq_of_eq ((even_triality_trace_commutators K σ.toRingHom hσ).2.1 s t) :)
 
 theorem cx_comm₂₅
@@ -167,14 +163,14 @@ theorem cx_comm₂₅
 theorem cx_comm₁₃
     (s t : K) :
     ⁅cx₁ σ hσ s, cx₃ σ hσ t⁆ = cx₄ σ hσ (σ s * σ (σ t) + σ (σ s) * σ t) *
-      cx₅ σ hσ (fixedTrace (cube σ hσ) (s * σ s * σ (σ t))) *
-        cx₆ σ hσ (fixedTrace (cube σ hσ) (s * σ t * σ (σ t))) :=
+      cx₅ σ hσ (fixedTrace (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (s * σ s * σ (σ t))) *
+        cx₆ σ hσ (fixedTrace (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (s * σ t * σ (σ t))) :=
   Subtype.ext (CFSG.Quasithin.B42D4.ox₁_comm_ox₃ σ hσ s t)
 
 theorem cx_comm₂₁
     (β : fixedSubfield σ) (s : K) :
     ⁅cx₂ σ hσ β, cx₁ σ hσ s⁆ = cx₃ σ hσ (β * s) * cx₄ σ hσ (β * (σ s * σ (σ s))) *
-      cx₅ σ hσ (β * fixedNorm (cube σ hσ) s) * cx₆ σ hσ (β * β * fixedNorm (cube σ hσ) s) :=
+      cx₅ σ hσ (β * fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) s) * cx₆ σ hσ (β * β * fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) s) :=
   Subtype.ext (CFSG.Quasithin.B42D4.ox₂_comm_ox₁_gen σ hσ β s)
 
 theorem cx_commute₁₅
@@ -238,10 +234,10 @@ theorem fixed_add_self (a : fixedSubfield σ) : a + a = 0 :=
 omit [Finite K] in
 include hσ in
 theorem norm_add_trace_eq_zero (β : fixedSubfield σ) (s : K) :
-    β * β * fixedNorm (cube σ hσ) s +
-      fixedTrace (cube σ hσ) (β * s * (β * (σ s * σ (σ s)))) = 0 := by
+    β * β * fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) s +
+      fixedTrace (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (β * s * (β * (σ s * σ (σ s)))) = 0 := by
   have hβ : σ (β : K) = β := β.2
-  have h3 := cube σ hσ s
+  have h3 := Quasithin.B42D4.sigma_sigma_sigma σ hσ s
   apply Subtype.ext
   change (β : K) * β * (s * σ s * σ (σ s)) +
     ((β * s * (β * (σ s * σ (σ s)))) + σ (β * s * (β * (σ s * σ (σ s)))) +
@@ -258,12 +254,12 @@ theorem cx_commute₆₆
 theorem cx_comm₁₂
     (s : K) (β : fixedSubfield σ) :
     ⁅cx₁ σ hσ s, cx₂ σ hσ β⁆ = cx₃ σ hσ (s * β) * cx₄ σ hσ (σ s * σ (σ s) * β) *
-      cx₅ σ hσ (fixedNorm (cube σ hσ) s * β) := by
+      cx₅ σ hσ (fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) s * β) := by
   have h2K : ∀ a : K, a + a = 0 := fun a => CharTwo.add_self_eq_zero a
   have hinv := inv_four_eq (a₃ := cx₃ σ hσ (β * s)) (a₄ := cx₄ σ hσ (β * (σ s * σ (σ s))))
-    (a₅ := cx₅ σ hσ (β * fixedNorm (cube σ hσ) s))
-    (a₆ := cx₆ σ hσ (β * β * fixedNorm (cube σ hσ) s))
-    (z := cx₆ σ hσ (fixedTrace (cube σ hσ) (β * s * (β * (σ s * σ (σ s))))))
+    (a₅ := cx₅ σ hσ (β * fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) s))
+    (a₆ := cx₆ σ hσ (β * β * fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) s))
+    (z := cx₆ σ hσ (fixedTrace (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (β * s * (β * (σ s * σ (σ s))))))
     (mul_self_of_add (cx₃_add σ hσ) h2K _) (mul_self_of_add (cx₄_add σ hσ) h2K _)
     (mul_self_of_add (cx₅_add σ hσ) (fixed_add_self σ) _)
     (mul_self_of_add (cx₆_add σ hσ) (fixed_add_self σ) _)
@@ -466,11 +462,11 @@ theorem ctorus_x₄
 theorem ctorus_x₅
     (h : (fixedSubfield σ)ˣ × Kˣ) (a : fixedSubfield σ) :
     ctorus σ hσ h * cx₅ σ hσ a * (ctorus σ hσ h)⁻¹ =
-      cx₅ σ hσ ((h.1 : fixedSubfield σ) * fixedNorm (cube σ hσ) (h.2 : K) * a) := by
+      cx₅ σ hσ ((h.1 : fixedSubfield σ) * fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (h.2 : K) * a) := by
   obtain ⟨c₀, c₁, c₂, c₃, hF, hc, h0, h2⟩ := ctorus_eq σ hσ h
   apply Subtype.ext
   change ((ctorus σ hσ h : C₀) : GL) * ox₅ σ a * ((ctorus σ hσ h : C₀) : GL)⁻¹ =
-    ox₅ σ ((h.1 : fixedSubfield σ) * fixedNorm (cube σ hσ) (h.2 : K) * a)
+    ox₅ σ ((h.1 : fixedSubfield σ) * fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (h.2 : K) * a)
   rw [hc]
   refine (torus_ox₅ hF a).trans (congrArg (ox₅ σ) (Subtype.ext ?_))
   change ((c₀ : K) * c₁ * c₂ * c₃) * (a : K) =
@@ -482,12 +478,12 @@ theorem ctorus_x₆
     (h : (fixedSubfield σ)ˣ × Kˣ) (a : fixedSubfield σ) :
     ctorus σ hσ h * cx₆ σ hσ a * (ctorus σ hσ h)⁻¹ =
       cx₆ σ hσ ((h.1 : fixedSubfield σ) * (h.1 : fixedSubfield σ) *
-        fixedNorm (cube σ hσ) (h.2 : K) * a) := by
+        fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (h.2 : K) * a) := by
   obtain ⟨c₀, c₁, c₂, c₃, hF, hc, h0, h2⟩ := ctorus_eq σ hσ h
   apply Subtype.ext
   change ((ctorus σ hσ h : C₀) : GL) * ox₆ σ a * ((ctorus σ hσ h : C₀) : GL)⁻¹ =
     ox₆ σ ((h.1 : fixedSubfield σ) * (h.1 : fixedSubfield σ) *
-      fixedNorm (cube σ hσ) (h.2 : K) * a)
+      fixedNorm (Quasithin.B42D4.sigma_sigma_sigma σ hσ) (h.2 : K) * a)
   rw [hc]
   refine (torus_ox₆ hF a).trans (congrArg (ox₆ σ) (Subtype.ext ?_))
   change ((c₀ : K) * c₁ * (c₂ : K) ^ 2 * c₃) * (a : K) =
@@ -683,7 +679,7 @@ omit [Finite K] in
 theorem nA_ox₁_mem_neg
     (c : K) : nA K * ox₁ σ c * (nA K)⁻¹ ∈ negUnipotent TwistTag.D4.tag K := by
   obtain ⟨h0, h1, h3⟩ := rA_outer
-  rw [CFSG.Quasithin.B42D4.coe_ox₁_eq, CFSG.Quasithin.B42D4.conj_mul3,
+  rw [CFSG.Quasithin.B42D4.coe_ox₁_eq, conj_mul3,
     CFSG.Quasithin.B42D4.nA_conj (by decide +kernel),
     CFSG.Quasithin.B42D4.nA_conj (by decide +kernel),
     CFSG.Quasithin.B42D4.nA_conj (by decide +kernel), h0, h1, h3]
@@ -990,13 +986,6 @@ theorem orderOf_frob {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 3) : orderOf (frob K
   have := Nat.pow_right_injective le_rfl hc
   omega
 
-omit [Finite K] [CharP K 2] in
-theorem units_map_pinnedX
-    (δ : K ≃+* K) (α : Fin TwistTag.D4.tag.rank → ℤ) (c : K) :
-    Units.map (entrywiseHom δ.toRingHom) (pinnedX TwistTag.D4.tag K α c) =
-      pinnedX TwistTag.D4.tag K α (δ c) :=
-  Units.ext (entrywise_pinnedX δ.toRingHom α c)
-
 theorem cφ_x₁
     (a : K) : fieldActor σ (frob K) (cx₁ σ hσ a) = cx₁ σ hσ (a ^ 2) := by
   apply Subtype.ext
@@ -1164,7 +1153,7 @@ open Model in
   card_Γ := hK
   σ := σ
   σ_apply := hσq
-  σ_cube := cube σ hσ
+  σ_cube := Quasithin.B42D4.sigma_sigma_sigma σ hσ
   card_Γ₀ := hk
   x₁ := cx₁ σ hσ
   x₂ := cx₂ σ hσ

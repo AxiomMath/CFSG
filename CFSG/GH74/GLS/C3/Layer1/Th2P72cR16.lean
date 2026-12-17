@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85Bar
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.GH74.GLS.C3.Layer1.PumpCalc CFSG.GH74.GLS.C3.Layer1.PumpRigid
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pPrimeCoreOf_le_of_isPCompIn {H J : Subgroup G} (hJ : IsPCompIn 2 H J) :
-    pPrimeCoreOf 2 J ≤ pPrimeCoreOf 2 H := by
-  obtain ⟨K, -, hsub, -⟩ := hJ.2
-  exact Th2.pPrimeCoreOf_le_of_subnormal ⟨hJ.1, hsub⟩
 
 theorem exists_theta {x t : G} {K J : Subgroup G} (hlt : PumpUpLT 2 x K t J)
     (hxJ : x ∈ normalizer (J : Set G)) (e : kBar J ≃* kBar K) :
@@ -36,7 +32,7 @@ theorem exists_theta {x t : G} {K J : Subgroup G} (hlt : PumpUpLT 2 x K t J)
     hφs.bijective_of_nat_card_le (Nat.card_congr eΛ.toEquiv).ge
   have hJH : J ≤ centralizer ({t} : Set G) := hJc.1
   have hOH : pPrimeCoreOf 2 J ≤ pPrimeCoreOf 2 (centralizer ({t} : Set G)) :=
-    pPrimeCoreOf_le_of_isPCompIn hJc
+    Bal.pPrimeCoreOf_le_of_pCompIn hJc
   let ι₀ : ↥J →* ↥(bar t J) := P85.toImgM hJH
   have hι₀s : Function.Surjective ι₀ := P85.toImgM_surjective hJH
   have hι₀k : ι₀.ker = pPrimeCore 2 ↥J := P85.ker_toImgM_eq hJH hOH
@@ -63,7 +59,7 @@ theorem exists_theta {x t : G} {K J : Subgroup G} (hlt : PumpUpLT 2 x K t J)
   obtain ⟨⟨a, ha⟩, rfl⟩ := QuotientGroup.mk_surjective c
   have hgY : g ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 htg
   have hgX : g ∈ normalizer ((K ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf hgK (Subgroup.le_normalizer hgY)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgK (Subgroup.le_normalizer hgY)
   have hmem : TwoThin.barMk ↥(centralizer ({t} : Set G)) ⟨a, hJH ha⟩ ∈ bar t Λ := by
     rw [hvert]
     exact ⟨⟨a, hJH ha⟩, Subgroup.mem_subgroupOf.2 ha, rfl⟩

@@ -74,12 +74,6 @@ theorem sylow_trivial_of_regular (ρ : G →* LGL 2 V) {S : Sylow 2 G} {T : Subg
     group
   rw [← hxw, ← key, hwfix _ hconj]
 
-theorem odd_orderOf_of_odd_card {T : Subgroup G} (hT : Odd (Nat.card T)) {x : G} (hx : x ∈ T) :
-    Odd (orderOf x) := by
-  have h1 : orderOf (⟨x, hx⟩ : T) ∣ Nat.card T := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h1
-  exact hT.of_dvd_nat h1
-
 omit [Finite V] in
 theorem eq_zero_of_fixed_of_odd_mem_borel (ρ : G →* LGL 2 V) {S : Sylow 2 G}
     {B T : Subgroup G} {Z : Submodule (ZMod 2) V} (hTB : T ≤ B)

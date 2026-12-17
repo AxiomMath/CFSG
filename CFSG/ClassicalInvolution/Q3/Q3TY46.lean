@@ -34,7 +34,7 @@ theorem false_of_two_linear_pairs_six3
     (hcomm : ∀ i i', i ≠ i' → ∀ j j', Commutes (R i j) (R i' j')) : False := by
   classical
   have cq := ctx_centralQuot3 (by norm_num : 4 ≤ 6)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Vm 6 (GaloisField 3 1)) := by
     rw [finrank_minus 3 1 6 (by omega)]
     omega
@@ -78,10 +78,10 @@ theorem false_of_two_linear_pairs_six3
     by_cases hii : i = i'
     · subst hii
       have hkk : k ≠ k' := fun h => hne (by rw [h])
-      exact TwinSmall.hypPair_orth_of_mem (planeOf_orth (hpd i) k k' hkk) (hPe i k) (hPf i k)
+      exact Frame.orth_of_mem (planeOf_orth (hpd i) k k' hkk) (hPe i k) (hPf i k)
         (hPe i k') (hPf i k')
-    · exact TwinSmall.hypPair_orth_of_mem (S := negSpace (ι i (planeSide k)))
-        (T := negSpace (ι i' (planeSide k'))) (horth i i' hii _ _)
+    · exact Frame.orth_of_mem (U := negSpace (ι i (planeSide k)))
+        (U' := negSpace (ι i' (planeSide k'))) (horth i i' hii _ _)
         (planeOf_le_negSpace (ι i) k (hPe i k)) (planeOf_le_negSpace (ι i) k (hPf i k))
         (planeOf_le_negSpace (ι i') k' (hPe i' k')) (planeOf_le_negSpace (ι i') k' (hPf i' k'))
   let e : Fin 2 × Fin 3 ≃ Fin 6 := finProdFinEquiv
@@ -139,7 +139,7 @@ theorem hpair_data3 (hodd : Odd (Nat.card F)) (hdim : 9 ≤ Module.finrank F V)
   · intro v hv w hw
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hv
     have horth := polar_negSpace_eq_zero_of_commutes_adj hodd hi hi' hi₁ cm hadjV.1 hadjV.2.1
-      ((cq.commutes_iff hR₁).mpr (commutes_symm hc)) ((cq.commutes_iff hR₁).mpr (commutes_symm hc'))
+      ((cq.commutes_iff hR₁).mpr (Commutes.symm hc)) ((cq.commutes_iff hR₁).mpr (Commutes.symm hc'))
     rw [polar_add_left, horth.1 a ha w hw, horth.2 b hb w hw, add_zero]
 
 end Pair
@@ -187,7 +187,7 @@ theorem exists_leaf_subgroup_norm3 {m : ℕ} (hm : 4 ≤ m)
       (∀ r r', InvOf R r → InvOf (rootSL2 (minusHyp m (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)
         i.val j.val i.isLt j.isLt (fun h => hij (Fin.ext h)) s t) r' → r * r' = r' * r) := by
   have cq := ctx_centralQuot3 hm
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨F_N, hv₀, hα, hperp, hcomm, hfin, hncomm, hne⟩ :=
     TwinSmall.exists_leaf_frame (minusCoeffs_irr 3 1) hodd hij s t
   have h2 : (2 : GaloisField 3 1) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
@@ -238,9 +238,9 @@ theorem exists_leaf_subgroup_norm3 {m : ℕ} (hm : 4 ≤ m)
     simp only [Frame.incl_apply, polar_add_right, polar_smul_right]
     simp [HypFrame.toFrame, h1, h2']
   · intro hc
-    have := (cq.commutes_iff hR).mpr (commutes_symm hc)
+    have := (cq.commutes_iff hR).mpr (Commutes.symm hc)
     rw [hRmap, hDmap] at this
-    exact hncomm (commutes_symm this)
+    exact hncomm (Commutes.symm this)
   · intro h
     have := congrArg (Subgroup.map (spinAction (quadMinus m (GaloisField 3 1) (minusCoeffs 3 1).1
       (minusCoeffs 3 1).2))) h

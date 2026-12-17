@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15OuterC
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15OuterA
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15OuterB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +41,7 @@ theorem false_of_outer_stage2 (h : Lv2513 N t zK) (F : K33Facts N.K) (L : L33Fac
     N.center_K_trivial hsimple hx hc
   have hz1 := zK_ne_one N hf
   have hz2 := zK_mul_self N hf
-  have ht2 := t_mul_self N hf
+  have ht2 := Notation25.t_mul_self' N hf
   have htK : ∀ k ∈ N.K, k * t = t * k := fun k hk =>
     Subgroup.mem_centralizer_iff.mp (N.SC_le_centralizer hf.t_mem) k (N.K_le_K0 hk)
   have hxz : x'⁻¹ * zK * x' = zK := by
@@ -136,11 +145,11 @@ theorem false_of_outer_stage2 (h : Lv2513 N t zK) (F : K33Facts N.K) (L : L33Fac
   set Q : Subgroup G := Fe ⊔ Subgroup.zpowers t with hQdef
   have hFH : Fe ≤ N.H := hFA.trans hAH
   have hFE : Fe ≤ Subgroup.normalizer (E : Set G) := fun f hf' =>
-    BenderBranch.mem_normalizer_of_forall_commute fun k hk =>
-      isElemAbelian_mul_comm hFel hf' (hEF hk)
+    mem_normalizer_of_commutes fun k hk =>
+      IsElemAbelian.comm hFel hf' (hEF hk)
   have htH : t ∈ N.H := N.S_le_H (N.SC_le_S hf.t_mem)
   have htE : t ∈ Subgroup.normalizer (E : Set G) :=
-    BenderBranch.mem_normalizer_of_forall_commute fun k hk => (htK k (hEK hk)).symm
+    mem_normalizer_of_commutes fun k hk => (htK k (hEK hk)).symm
   have hQHU : Q ≤ HU := by
     rw [hHU]
     exact sup_le (le_inf hFH hFE) (Subgroup.zpowers_le.mpr ⟨htH, htE⟩)
@@ -158,16 +167,16 @@ theorem false_of_outer_stage2 (h : Lv2513 N t zK) (F : K33Facts N.K) (L : L33Fac
     have haT : a ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
       rw [normalizer_zpowers_eq_centralizer ht2]
       exact hAGt ha
-    have haQ : a ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_sup haF haT
+    have haQ : a ∈ Subgroup.normalizer (Q : Set G) := conj_sup_mem haF haT
     have hcQ : c ∈ Subgroup.normalizer (Q : Set G) := by
-      apply mem_normalizer_sup
-      · refine BenderBranch.mem_normalizer_of_forall_commute fun f hf' => ?_
+      apply conj_sup_mem
+      · refine mem_normalizer_of_commutes fun f hf' => ?_
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
         exact (Commute.zpow_left (show Commute t f from (hAt f (hFA hf')).symm) m).eq
       · exact Subgroup.le_normalizer hc
     exact (Subgroup.normalizer (Q : Set G)).mul_mem hcQ haQ
   have hzQ : N.z ∈ Q := Subgroup.mem_sup_left (hEF hzE)
-  have hQ2 : IsPGroup 2 ↥Q := isPGroup_two_of_sq fun x hx => hQ.1.2 x hx
+  have hQ2 : IsPGroup 2 ↥Q := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq fun x hx => hQ.1.2 x hx
   obtain ⟨-, hUsyl⟩ := ((h.concl2512 hKH).1 U HU hpair hUS).2 Q hQ2 hzQ hQHU hHUQ
   have he8' : ∀ F' : Subgroup G, F' ≤ A → CFSG.Assembly.IsElemAbelian 2 F' → Nat.card F' = 8 →
       ∃ a ∈ A, CFSG.conjugate Fe a = F' := fun F' hle hel hc =>
@@ -269,7 +278,7 @@ theorem false_of_outer_stage2 (h : Lv2513 N t zK) (F : K33Facts N.K) (L : L33Fac
     constructor
     · rintro ⟨n, hn, rfl⟩
       have hoQ : n * t * n⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hn t).mp htQ
-      obtain ⟨f, hf', c, hc, hfc⟩ := mem_sup_of_commute hcommFt hoQ
+      obtain ⟨f, hf', c, hc, hfc⟩ := mem_sup_of_comm hcommFt hoQ
       rcases mem_zpowers_involution ht2 hc with h1 | h1
       · exfalso
         rw [h1, mul_one] at hfc

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Steps
 public import CFSG.RankThree.PartTwo.KFacts.K74Normal
 public import CFSG.RankThree.PartTwo.Sec12.Item123
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -13,29 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section Core
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_zpowers_of_conj_mem {g x : G} (h : g * x * g⁻¹ ∈ Subgroup.zpowers x) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  have hle : (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom ≤ Subgroup.zpowers x := by
-    rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
-    exact h
-  have heq : (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← heq]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have hzy' : z = y := by
-      have h1 : g * z * g⁻¹ = g * y * g⁻¹ := hzy
-      exact mul_left_cancel (mul_right_cancel h1)
-    rw [← hzy']
-    exact hz
 
 theorem rank3II_10_8_of {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (h27 : Nat.card A = 27) {c d : G} (hcA : c ∈ A) (hdA : d ∈ A) (hd : d ≠ 1) {L : Subgroup G}
@@ -52,20 +30,20 @@ theorem rank3II_10_8_of {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
   have hc : ∀ σ ∈ Sec4.autIn ⊤ A, σ ⟨c, hcA⟩ ∉ Subgroup.zpowers ⟨d, hdA⟩ := by
     intro σ hσ hσc
     obtain ⟨g, hg, -, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
-    rw [Sec12.mem_zpowers_subtype_iff, Sec4.normalizerMonoidHom_apply_coe] at hσc
+    rw [Sec12.mem_zpowers_subtype_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom] at hσc
     exact h103 g (hdL' hσc)
   have hH : ∀ σ ∈ Sec4.autIn ⊤ A, σ ⟨c, hcA⟩ ∈ Subgroup.zpowers ⟨c, hcA⟩ →
       σ ⟨d, hdA⟩ ∈ Subgroup.zpowers ⟨d, hdA⟩ := by
     intro σ hσ hσc
     obtain ⟨g, hg, -, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
-    rw [Sec12.mem_zpowers_subtype_iff, Sec4.normalizerMonoidHom_apply_coe] at hσc ⊢
-    have hgd := hHW ⟨mem_normalizer_zpowers_of_conj_mem hσc, hg⟩
+    rw [Sec12.mem_zpowers_subtype_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom] at hσc ⊢
+    have hgd := hHW ⟨mem_normalizer_zpowers hσc, hg⟩
     exact (Subgroup.mem_normalizer_iff.mp hgd d).mp (Subgroup.mem_zpowers d)
   have key := KFacts.mem_zpowers_of_transvectionGroup_le hA h27 hd' h107 hc hH
   intro g hg
   have h1 := key _ (Sec4.mem_autIn_iff.mpr ⟨g, hg, Subgroup.mem_top g, rfl⟩)
-  rw [Sec12.mem_zpowers_subtype_iff, Sec4.normalizerMonoidHom_apply_coe] at h1
-  exact mem_normalizer_zpowers_of_conj_mem h1
+  rw [Sec12.mem_zpowers_subtype_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
+  exact mem_normalizer_zpowers h1
 
 end Core
 

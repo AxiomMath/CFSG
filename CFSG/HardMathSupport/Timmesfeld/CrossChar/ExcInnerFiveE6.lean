@@ -42,7 +42,7 @@ theorem factorization_sq_sub_one_of_dvd_add_one {p q : ℕ} (hp : p.Prime) (hp2 
     have h2 : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub h h1
     rw [show q + 1 - (q - 1) = 2 by omega] at h2
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-  rw [hsq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+  rw [hsq, Nat.factorization_mul (by omega) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hpq, add_zero]
 
 theorem factorization_sq_sub_one_of_dvd_sub_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -55,7 +55,7 @@ theorem factorization_sq_sub_one_of_dvd_sub_one {p q : ℕ} (hp : p.Prime) (hp2 
     have h2 : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub h1 h
     rw [show q + 1 - (q - 1) = 2 by omega] at h2
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-  rw [hsq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+  rw [hsq, Nat.factorization_mul (by omega) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hpq, zero_add]
 
 noncomputable abbrev e6PhiTwoWeyl :

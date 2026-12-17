@@ -46,7 +46,7 @@ theorem exists_conj_complement (hc : Ctx M Q Z B) (hw : Width Q Z n) (hn : 3 ≤
         ⟨QuotientGroup.subsingleton_quotient_top, ⟨1⟩⟩
     rw [hq1] at hcardq
     have hpow : 1 < Nat.card K ^ n :=
-      one_lt_pow' (by omega : 1 < Nat.card K) (by omega : n ≠ 0)
+      one_lt_pow (by omega : 1 < Nat.card K) (by omega : n ≠ 0)
     omega
   have hex : ∃ x ∈ M, conjSubgroup x X₂ ≠ X₂ := by
     by_contra h
@@ -70,7 +70,7 @@ theorem exists_conj_complement (hc : Ctx M Q Z B) (hw : Width Q Z n) (hn : 3 ≤
     calc Z = conjSubgroup x Z := (hc.conj_Z_eq hxM).symm
       _ ≤ conjSubgroup x X₂ := Subgroup.map_mono hZ
       _ = W := rfl
-  have hcardW : Nat.card W = Nat.card X₂ := card_conjSubgroup x X₂
+  have hcardW : Nat.card W = Nat.card X₂ := natCard_conjSubgroup x X₂
   let A : Subgroup G := X₂ ⊓ W
   have hZ_le_A : Z ≤ A := by
     intro z hz

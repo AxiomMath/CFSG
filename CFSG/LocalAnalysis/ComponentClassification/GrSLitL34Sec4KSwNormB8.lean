@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGoldschmidt
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma412Inner
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_isExtremalIn_conj {T : Subgroup G} (hT2 : IsPGroup 2 T) (hTidx : 
   set f : G →* G := (MulAut.conj c⁻¹).toMonoidHom with hf
   have hfinj : Function.Injective f := (MulAut.conj c⁻¹).injective
   have hCy : centralizer ({c⁻¹ * b * c} : Set G) = (centralizer ({b} : Set G)).map f :=
-    GH74.GLS.Bg.Thompson.centralizer_conj_eq b c
+    centralizer_conj_singleton b c
   have hD'le : D.map f ≤ T ⊓ centralizer ({c⁻¹ * b * c} : Set G) := by
     rintro z ⟨d, hd, rfl⟩
     refine ⟨?_, ?_⟩
@@ -56,11 +57,11 @@ theorem mem_withKernel_conjugate_iff {K : Subgroup G} {g y : G} :
     y ∈ withKernel (conjugate K g) ↔ g * y * g⁻¹ ∈ withKernel K := by
   have hC : coreActionKernel (conjugate K g) = conjugate (coreActionKernel K) g := by
     ext x
-    rw [mem_conjugate_iff, FooteLit.mem_coreActionKernel_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj, FooteLit.mem_coreActionKernel_conjugate_iff]
   have h : withKernel (conjugate K g) = conjugate (withKernel K) g := by
     rw [withKernel, withKernel, hC]
     exact (Subgroup.map_sup _ _ _).symm
-  rw [h, mem_conjugate_iff]
+  rw [h, SolAltLit.mem_conjugate_iff_conj]
 
 omit [Finite G] in
 theorem conj_sq_not_mem_withKernel {W K T : Subgroup G} {t : G} (htT : t ∈ T)
@@ -92,10 +93,10 @@ theorem conj_mem_withKernel_of_mem_sup {W K : Subgroup G} {t : G}
     · rw [h]
       exact hKtK.trans le_sup_right
   have h1 : m⁻¹ * y * m ∈ conjugate (K ⊔ conjugate K t) m := by
-    rw [mem_conjugate_iff, show m * (m⁻¹ * y * m) * m⁻¹ = y by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show m * (m⁻¹ * y * m) * m⁻¹ = y by group]
     exact hy
   have h2 : conjugate (K ⊔ conjugate K t) m = conjugate K m ⊔ conjugate K (t * m) := by
-    rw [← conjugate_conjugate]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact Subgroup.map_sup _ _ _
   rw [h2] at h1
   exact (sup_le (hle m hm) (hle (t * m) (mul_mem htM hm))) h1

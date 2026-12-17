@@ -35,7 +35,7 @@ theorem rckBridgeFrame_exists
     have hc := largeEvenMarking_mono
       (P' := fun _ _ _ _ _ _ => ∀ b ∈ A, GGPsiInnerDiag (ggU t n f).D ψ b)
       (fun _ _ _ _ _ _ hPQ b hb => hPQ.2 b (hAnorm hb) (hPQ.1 b hb)) hMp
-    exact largeEvenMarking_elim_const hc
+    exact GGDichotomy.marking_elim_const hc
   have hHyp : GGLieBridgeHyp t n f p ψ G₀ A :=
     ⟨hrange, hker, hGG.2.2.2, hAnorm, hdiag, hAel, hAc⟩
   obtain ⟨θ, A', hθker, hθrange, hA'le, hA'el, hA'card, h1, h2, -⟩ :=

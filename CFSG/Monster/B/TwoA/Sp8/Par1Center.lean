@@ -5,13 +5,10 @@ public import CFSG.Monster.B.Short.InvolutionCentralizer
 public import CFSG.Monster.B.Cbar.LocalStructure
 public import CFSG.Monster.B.Recog.GenericParity
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
@@ -21,6 +18,8 @@ public import Certificates.Certificate3175
 public import Certificates.Certificate16016
 public import Certificates.Certificate16022
 public import Certificates.Certificate16951
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -35,27 +34,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B.TwoA
 
 local notation "PSU6" => CFSG.ClassicalGroups.UnitaryFlag.unitaryPSU Unitary.hF4 6
-
-theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : CFSG.IsExtraspecialPGroup p G) : CFSG.IsExtraspecialPGroup p H := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (Subgroup.center G).map (e : G →* H) = Subgroup.center H := Subgroup.map_center_eq e
-  have hcomm' : (commutator G).map (e : G →* H) = commutator H := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      MonoidHom.range_eq_top.2 e.surjective]
-  have hfrat' : (frattini G).map (e : G →* H) = frattini H := by
-    apply le_antisymm
-    · rw [Subgroup.map_le_iff_le_comap]
-      exact frattini_le_comap_frattini_of_surjective e.surjective
-    · intro x hx
-      refine ⟨e.symm x, frattini_le_comap_frattini_of_surjective
-        (φ := (e.symm : H →* G)) e.symm.surjective hx, ?_⟩
-      exact e.apply_symm_apply x
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hcomm', ← hc, hcomm]
-  · rw [← hfrat', ← hc, hfrat]
-  · rw [← hc, ← hcard]
-    exact (Nat.card_congr (Subgroup.equivMapOfInjective _ _ e.injective).toEquiv).symm
 
 theorem center_eq_bot_of_not_prime {N : Type*} [Group N] [IsSimpleGroup N] [Finite N]
     (h : ¬ (Nat.card N).Prime) : Subgroup.center N = ⊥ := by
@@ -73,14 +51,11 @@ theorem center_PSU6 : Subgroup.center PSU6 = ⊥ := by
   have : Finite PSU6 := Nat.finite_of_card_ne_zero (by rw [Unitary.natCard_unitaryPSU]; norm_num)
   exact center_eq_bot_of_not_prime (by rw [Unitary.natCard_unitaryPSU]; norm_num)
 
-theorem mul_self_C2 : ∀ x : Multiplicative (ZMod 2), x * x = 1 := by
-  decide
-
 theorem PSU62_sq_of_center {w : Unitary.PSU62} (hw : w ∈ Subgroup.center Unitary.PSU62) :
     w * w = 1 := by
   have hr : (w * w).right = 1 := by
     rw [SemidirectProduct.mul_right]
-    exact mul_self_C2 _
+    exact z2_mul_self _
   have hww : w * w = SemidirectProduct.inl (w * w).left :=
     SemidirectProduct.ext (by rw [SemidirectProduct.left_inl])
       (by rw [hr, SemidirectProduct.right_inl])
@@ -110,7 +85,7 @@ theorem center_Usig :
   have hmod := CFSG.Monster.B.Recog.card_modEq_card_fixedBy (α := Fin 891) hzz
   rw [Nat.card_fin] at hmod
   have hne : (MulAction.fixedBy (Fin 891) z).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro he
     rw [he, Nat.card_of_isEmpty] at hmod
     exact absurd hmod (by decide)
@@ -131,7 +106,7 @@ theorem center_Usig :
   exact congrArg Fin.val (hfix j)
 
 theorem Ehat_extraspecial : CFSG.IsExtraspecialPGroup 2 Ehat :=
-  isExtraspecialPGroup_of_mulEquiv ehatEquiv Ebar_extraspecial.1
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv ehatEquiv Ebar_extraspecial.1
 
 theorem center_Ehat :
     Subgroup.center Ehat = Subgroup.zpowers xhatE := by
@@ -210,7 +185,7 @@ theorem invCentEquiv_rD : invCentEquiv (rD cE) = cN1 := Subtype.ext rfl
 
 theorem N1_quot_extraspecial :
     CFSG.IsExtraspecialPGroup 2 (N1 ⧸ Subgroup.zpowers cN1) :=
-  isExtraspecialPGroup_of_mulEquiv n1QuotEquiv invCent_quot_extraspecial
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv n1QuotEquiv invCent_quot_extraspecial
 
 theorem natCard_N1_quot_c :
     Nat.card (N1 ⧸ Subgroup.zpowers cN1) = 2 ^ 21 := by

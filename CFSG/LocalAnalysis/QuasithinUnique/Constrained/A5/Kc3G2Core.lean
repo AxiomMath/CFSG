@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C58Sub
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Can
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3G2Abs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -68,22 +70,22 @@ theorem kc3ForS'_of_rt2 {P : ∀ (X : Type) [Group X], Prop}
     have hL : Group.IsSolvable ↥L :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion (le_sup_left : L ≤ M))
         (Subgroup.inclusion_injective _)
-    exact not_isSolvable_alt5 (Group.isSolvable_of_surjective hα)
+    exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hα)
   obtain ⟨P'', Q'', hF, hPP'', hP''K, hlat⟩ :=
     hLat (S₁ ⊓ Pp) Pp hU₁K inf_le_right (nKW_le_left K W) hPK
   have hper : perfectCore M = perfectCore P'' := hlat M le_sup_right hMP hMns
   have hLD : L ≤ perfectCore M := le_perfectCore_of_perfect le_sup_left hperf
   have hDM : perfectCore M ≤ M := perfectCore_le M
   have hMY : M ≤ L ⊔ S₁ := sup_le_sup_left inf_le_left L
-  have h1 : (L.subgroupOf (L ⊔ S₁)).IsSubnormal := (isSubnormal_iff_subgroupOf le_sup_left).1 hsub
+  have h1 : (L.subgroupOf (L ⊔ S₁)).IsSubnormal := (IsSubnormal.iff_subgroupOf le_sup_left).1 hsub
   have h2 : (L.subgroupOf (perfectCore M)).IsSubnormal :=
-    C58.isSubnormal_subgroupOf_of_le (hDM.trans hMY) h1
+    subgroupOf_isSubnormal_of_le (hDM.trans hMY) h1
   have hDn : ((perfectCore M).subgroupOf P'').Normal := by
     rw [hper] at *
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (perfectCore_le P'')).2
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore P''))
   have h3 : (L.subgroupOf P'').IsSubnormal := by
-    refine C58.isSubnormal_subgroupOf_trans hLD h2 ?_
+    refine Walter.isSubnormal_subgroupOf_trans hLD h2 ?_
     exact hDn.isSubnormal
   exact ParabolicFacts.no_d5 hF (hLW.trans hPP'') h3 hperf hD5
 

@@ -109,19 +109,6 @@ theorem mem_center_of_commutator_mem_center {H : Type} [Group H]
       exact h4.symm
   exact (QuotientGroup.eq_one_iff s).mp hone
 
-theorem mem_of_pow_eq_one_of_mem_normalizer {K : Type*} [Group K] (P : Sylow 2 K) {g : K}
-    (hg : g ∈ Subgroup.normalizer ((P : Subgroup K) : Set K)) {k : ℕ} (hk : g ^ 2 ^ k = 1) :
-    g ∈ (P : Subgroup K) := by
-  have hpg : IsPGroup 2 (Subgroup.zpowers g) := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-    exact IsPGroup.of_card ((Nat.card_zpowers g).trans hj)
-  have hHN : Subgroup.zpowers g ≤ Subgroup.normalizer ((P : Subgroup K) : Set K) :=
-    (Subgroup.zpowers_le (H := Subgroup.normalizer ((P : Subgroup K) : Set K))).mpr hg
-  have h := P.maximal_isPGroup.eq_of_ge (hpg.to_sup_of_normal_right' P.isPGroup hHN) le_sup_right
-  have hmem : g ∈ Subgroup.zpowers g ⊔ (P : Subgroup K) :=
-    Subgroup.mem_sup_left (Subgroup.mem_zpowers g)
-  rwa [h] at hmem
-
 theorem le_center_of_normal_isPGroup {H : Type*} [Group H] [Finite H]
     (hq : CFSG.Open.IsQuasisimple H) (hZ : IsPGroup 2 (Subgroup.center H))
     {N : Subgroup H} [N.Normal] (hN : IsPGroup 2 N) : N ≤ Subgroup.center H := by

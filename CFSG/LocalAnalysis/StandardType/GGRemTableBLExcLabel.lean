@@ -24,6 +24,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvRes
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvSix
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvSixQ2Descent
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvSixQ2Odd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -82,22 +83,6 @@ macro "ggRemExc_unfold" : tactic =>
       ¬ GGTwE6FieldLabel p lab) ∧ ¬ GGE6ThreeFieldLabel p lab) ∧
       ¬ GGOrthLTwDFieldLabel p lab) ∧ ¬ GGUnitCopFieldLabel p lab) ∧
       ¬ GGUnitDvd63FieldLabel p lab
-
-theorem ggRemTableBLExc_ne_two {p n : ℕ} (hn : 1 ≤ n) (h : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1) :
-    p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  rcases h with h | h <;> omega
-
-theorem ggRemTableBLExc_ne_two_of_split {p : ℕ} {lab : LargeEvenLabel}
-    (hΛ : LargeEvenInLambda2 lab) (hS : LargeEvenSplit p lab) : p ≠ 2 := by
-  obtain ⟨hn, -⟩ := hΛ
-  rcases hS with ⟨-, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, rfl⟩
-  · exact ggRemTableBLExc_ne_two hn (Or.inl h)
-  · exact ggRemTableBLExc_ne_two hn (Or.inr h)
-  · exact ggRemTableBLExc_ne_two hn (Or.inl h)
-  · norm_num
 
 theorem ggRemTableBLExc_dvd_sq_sub {p n : ℕ} (h : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1) :
     p ∣ (2 ^ n) ^ 2 - 1 := by

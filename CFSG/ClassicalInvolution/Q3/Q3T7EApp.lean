@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7EStmt
 public import CFSG.ClassicalInvolution.Asc77.AscT7AEStand
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64A
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen69
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +46,7 @@ theorem centralizersSylowPairs_of_stdCent3 (hΩ : HypOmegaGen Ω) {K H : Subgrou
       have h2 := Sec6Gen.eight_le_of_mem_RSet hΩ hR₁
       omega
     have hc : Commutes R₁ R₂ := hcomm.resolve_right hne
-    obtain ⟨x, hx, y, hy, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc ha
+    obtain ⟨x, hx, y, hy, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc ha
     have hcxy : x * y = y * x := hc x hx y hy
     have hsq : (x * x) * (y * y) = 1 := by
       calc (x * x) * (y * y) = x * (x * y) * y := by group

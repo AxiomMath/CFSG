@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.C1PackS15205D
 public import CFSG.Quasithin.Background.C1PackS15205C
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -21,7 +25,7 @@ theorem card_autOn_dvd {A V V' : Subgroup G} (hA : A ≤ Subgroup.normalizer (V 
     (hA' : A ≤ Subgroup.normalizer (V' : Set G))
     (h : A ⊓ Subgroup.centralizer (V : Set G) ≤ A ⊓ Subgroup.centralizer (V' : Set G)) :
     Nat.card (autOn A V') ∣ Nat.card (autOn A V) := by
-  rw [card_autOn_eq_relIndex hA', card_autOn_eq_relIndex hA]
+  rw [AutOn.card_autOn_eq_relIndex hA', AutOn.card_autOn_eq_relIndex hA]
   exact Subgroup.relIndex_dvd_of_le_left A h
 
 omit [Finite G] in
@@ -44,7 +48,7 @@ theorem Ctr5.le_centralizer_VZ₁ (c : Ctr5 T Mc M M₁) {W : Subgroup G} (hWT :
     rw [hmz]
     have hw' : a⁻¹ * w * a ∈ W := (Subgroup.mem_normalizer_iff''.mp (hWH ha) w).mp hw
     have hzc : (a⁻¹ * w * a) * z = z * (a⁻¹ * w * a) :=
-      Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz).2 _ (hWT hw')
+      Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 _ (hWT hw')
     calc a * z * a⁻¹ * w = a * (z * (a⁻¹ * w * a)) * a⁻¹ := by group
       _ = a * ((a⁻¹ * w * a) * z) * a⁻¹ := by rw [hzc]
       _ = w * (a * z * a⁻¹) := by group
@@ -106,15 +110,15 @@ theorem QD5.exists_mul_preOn_T (c : Ctr5 T Mc M M₁) (hQ : QD5 T Mc M M₁ Q) {
   have hhM : h ∈ M := hh.2
   have hhN : h ∈ Subgroup.normalizer (V154 T Mc M : Set G) := hd.hMV hhM
   have h1 : conjAct _ ⟨h, hhN⟩ ∈ autOn (M₁ ⊓ M) (V154 T Mc M) :=
-    mem_autOn_iff_exists.mpr ⟨h, hhN, hh, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨h, hhN, hh, rfl⟩
   rw [hQ.eq] at h1
   have hTbN : autOn T (V154 T Mc M) ≤ Subgroup.normalizer (Q : Set (MulAut (V154 T Mc M))) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    obtain ⟨t, htN, htT, rfl⟩ := mem_autOn_iff_exists.mp hg
+    obtain ⟨t, htN, htT, rfl⟩ := FLc.mem_autOn_iff.mp hg
     have htM : t ∈ M := c.T_le_M htT
-    have hmem : conjAct _ ⟨t, htN⟩ ∈ autOn M (V154 T Mc M) := mem_autOn_iff_exists.mpr ⟨t, htN, htM, rfl⟩
+    have hmem : conjAct _ ⟨t, htN⟩ ∈ autOn M (V154 T Mc M) := FLc.mem_autOn_iff.mpr ⟨t, htN, htM, rfl⟩
     exact ⟨fun hx => hQ.norm _ hmem x hx, fun hx => by
       have hmem' : (conjAct _ ⟨t, htN⟩)⁻¹ ∈ autOn M (V154 T Mc M) := (autOn M _).inv_mem hmem
       have := hQ.norm _ hmem' _ hx
@@ -122,7 +126,7 @@ theorem QD5.exists_mul_preOn_T (c : Ctr5 T Mc M M₁) (hQ : QD5 T Mc M M₁ Q) {
   have h2 : (conjAct _ ⟨h, hhN⟩ : MulAut (V154 T Mc M)) ∈ ((Q ⊔ autOn T (V154 T Mc M) : Subgroup _) : Set _) := h1
   rw [Subgroup.coe_mul_of_right_le_normalizer_left Q _ hTbN] at h2
   obtain ⟨q, hq, tb, htb, hqt⟩ := Set.mem_mul.mp h2
-  obtain ⟨t, htN, htT, rfl⟩ := mem_autOn_iff_exists.mp htb
+  obtain ⟨t, htN, htT, rfl⟩ := FLc.mem_autOn_iff.mp htb
   have htM : t ∈ M := c.T_le_M htT
   refine ⟨h * t⁻¹, ?_, ?_, t, htT, by group⟩
   · refine mem_preOn.mpr ⟨M.mul_mem hhM (M.inv_mem htM), (Subgroup.normalizer _).mul_mem hhN
@@ -185,38 +189,6 @@ section Six
 
 variable {G : Type} [Group G] [Finite G] {T Mc M M₁ : Subgroup G}
 
-omit [Finite G] in
-theorem autOn_commutator {V X R : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
-    (hR : R ≤ Subgroup.normalizer (V : Set G)) :
-    autOn ⁅X, R⁆ V = ⁅autOn X V, autOn R V⁆ := by
-  unfold autOn
-  rw [S152Y.commutator_subgroupOf_eq hX hR, Subgroup.map_commutator]
-
-omit [Finite G] in
-theorem isPGroup_autOn' {P V : Subgroup G} (hP : IsPGroup 2 P)
-    (hPV : P ≤ Subgroup.normalizer (V : Set G)) : IsPGroup 2 (autOn P V) :=
-  (hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPV).symm).map (conjAct V)
-
-omit [Finite G] in
-theorem le_normalizer_of_conj' {A : Type*} [Group A] {S Q : Subgroup A}
-    (h : ∀ g ∈ S, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) : S ≤ Subgroup.normalizer (Q : Set A) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => h g hg x hx, fun hx => by
-    have := h g⁻¹ (S.inv_mem hg) _ hx
-    simpa [mul_assoc] using this⟩
-
-omit [Finite G] in
-theorem eq_one_of_pow_two_pow_of_pow_three {A : Type*} [Group A] {z : A} {k : ℕ}
-    (h2 : z ^ 2 ^ k = 1) (h3 : z ^ 3 = 1) : z = 1 := by
-  have h : orderOf z ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  have hc : Nat.gcd (2 ^ k) 3 = 1 :=
-    Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)
-  rw [hc] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
-
 theorem inf_eq_bot_of_two_group_card_three {A : Type*} [Group A] {P Q : Subgroup A}
     (hP : IsPGroup 2 P) [Finite Q] (hQ : Nat.card Q = 3) : P ⊓ Q = ⊥ := by
   refine eq_bot_iff.mpr fun z hz => ?_
@@ -243,7 +215,7 @@ theorem yd5_of_Six (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) (hSix : Case15
   have hCV_le : M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) ≤ M ⊓ Mc := fun x hx =>
     ⟨hx.1, c.std.c1515.centralizer_le hx.2⟩
   have hcard : Nat.card (autOn M (V154 T Mc M)) = Nat.card (autOn (M ⊓ Mc) (V154 T Mc M)) * 3 := by
-    rw [card_autOn_eq_relIndex hd.hMV, card_autOn_eq_relIndex hMcV]
+    rw [AutOn.card_autOn_eq_relIndex hd.hMV, AutOn.card_autOn_eq_relIndex hMcV]
     have e : (M ⊓ Mc) ⊓ Subgroup.centralizer (V154 T Mc M : Set G) =
         M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
       le_antisymm (fun x hx => ⟨hx.1.1, hx.2⟩) (fun x hx => ⟨hCV_le hx, hx.2⟩)
@@ -287,7 +259,7 @@ theorem yd5_of_Six (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) (hSix : Case15
   have hQcM : Qc ≤ autOn M (V154 T Mc M) := by
     rw [hA]; exact hQcP.trans (oTwoUpper_le _)
   have hQcN : Qc ≤ Subgroup.normalizer (Q : Set (MulAut (V154 T Mc M))) :=
-    le_normalizer_of_conj' fun g hg q hq => hQ.norm g (hQcM hg) q hq
+    le_normalizer_of_forall_conj fun g hg q hq => hQ.norm g (hQcM hg) q hq
   have hP : ∀ x ∈ oTwoUpper (mBar0 T Mc M), ∃ q ∈ Q, ∃ q' ∈ Qc, x = q * q' := by
     intro x hx
     rw [← hsupP] at hx
@@ -302,16 +274,16 @@ theorem yd5_of_Six (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) (hSix : Case15
   have hRbN : ∀ g ∈ autOn (M ⊓ Mc) (V154 T Mc M), ∀ r ∈ autOn (rcOf Mc M) (V154 T Mc M),
       g * r * g⁻¹ ∈ autOn (rcOf Mc M) (V154 T Mc M) := by
     intro g hg r hr
-    obtain ⟨a, haN, haM, rfl⟩ := mem_autOn_iff_exists.mp hg
-    obtain ⟨ρ, hρN, hρR, rfl⟩ := mem_autOn_iff_exists.mp hr
+    obtain ⟨a, haN, haM, rfl⟩ := FLc.mem_autOn_iff.mp hg
+    obtain ⟨ρ, hρN, hρR, rfl⟩ := FLc.mem_autOn_iff.mp hr
     have haρ : a * ρ * a⁻¹ ∈ rcOf Mc M :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (Mc ⊓ M) ⟨haM.2, haM.1⟩) ρ).mp hρR
     have haρN : a * ρ * a⁻¹ ∈ Subgroup.normalizer (V154 T Mc M : Set G) :=
       hd.hMV (hd.rc_le_M haρ)
     rw [← conjAct_conj haN hρN haρN]
-    exact mem_autOn_iff_exists.mpr ⟨_, haρN, haρ, rfl⟩
+    exact FLc.mem_autOn_iff.mpr ⟨_, haρN, haρ, rfl⟩
   have hRb2 : IsPGroup 2 (autOn (rcOf Mc M) (V154 T Mc M)) :=
-    isPGroup_autOn' (pCoreOf_isPGroup 2 _) (hd.rc_le_M.trans hd.hMV)
+    isPGroup_autOn (pCoreOf_isPGroup 2 _) (hd.rc_le_M.trans hd.hMV)
   have hMbA : ∀ g ∈ autOn M (V154 T Mc M), g ∈ mBar0 T Mc M := fun g hg => hA ▸ hg
   have hRbMb : autOn (rcOf Mc M) (V154 T Mc M) ≤ autOn M (V154 T Mc M) :=
     A4.autOn_mono hd.rc_le_M
@@ -369,7 +341,7 @@ theorem yd5_of_Six (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) (hSix : Case15
     · exact hiii.2.2.2.2.1
   have hYN : M ≤ Subgroup.normalizer (yOf152 T Mc M : Set G) := c3.normal
   have hYM : yOf152 T Mc M ≤ M := hd.yOf_le_M
-  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 c.qtfe.sylow c.T_le_M
+  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo c.qtfe.sylow c.T_le_M
   have hPT : pCoreOf 2 M ≤ T := pCoreOf_le_of_isSylowTwoOf hSyl
   have hTH : T ≤ M₁ ⊓ M := c.T_le_H
   have hrcT : rcOf Mc M ≤ T := hd.rc_le_T
@@ -378,7 +350,7 @@ theorem yd5_of_Six (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) (hSix : Case15
     intro y hy
     have hyM : y ∈ M := hYM hy
     have hyN := hd.hMV hyM
-    have hmem : conjAct _ ⟨y, hyN⟩ ∈ Q := hYQeq ▸ mem_autOn_iff_exists.mpr ⟨y, hyN, hy, rfl⟩
+    have hmem : conjAct _ ⟨y, hyN⟩ ∈ Q := hYQeq ▸ FLc.mem_autOn_iff.mpr ⟨y, hyN, hy, rfl⟩
     exact exists_mul_of_conjAct_mem hd.hMV (inf_le_right : M₁ ⊓ M ≤ M) hyM (hQ.le_Hb hmem)
   have hHcomm : ∀ a b, a ∈ M₁ ⊓ M → b ∈ M₁ ⊓ M → ⁅a, b⁆ ∈ M₁ ⊓ M := fun a b ha hb => by
     rw [commutatorElement_def]
@@ -413,9 +385,9 @@ theorem yd5_of_Six (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) (hSix : Case15
     have hyM := hYM hy
     have hyN := hd.hMV hyM
     have hmem : conjAct _ ⟨y, hyN⟩ ∈ autOn ⁅yOf152 T Mc M, rcOf Mc M⁆ (V154 T Mc M) := by
-      rw [autOn_commutator (hYM.trans hd.hMV) (hd.rc_le_M.trans hd.hMV), ← c3.comm_eq]
-      exact mem_autOn_iff_exists.mpr ⟨y, hyN, hy, rfl⟩
-    obtain ⟨w, hwN, hwC, hwy⟩ := mem_autOn_iff_exists.mp hmem
+      rw [CGT.PushingUpLit.BHS7.autOn_commutator_eq (hYM.trans hd.hMV) (hd.rc_le_M.trans hd.hMV), ← c3.comm_eq]
+      exact FLc.mem_autOn_iff.mpr ⟨y, hyN, hy, rfl⟩
+    obtain ⟨w, hwN, hwC, hwy⟩ := FLc.mem_autOn_iff.mp hmem
     have h2 : conjAct (V154 T Mc M) ((⟨w, hwN⟩ : Subgroup.normalizer (V154 T Mc M : Set G))⁻¹ *
         ⟨y, hyN⟩) = 1 := by
       rw [map_mul, map_inv, hwy]
@@ -453,8 +425,8 @@ theorem yd5_of_Six (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) (hSix : Case15
     apply hY_not_Mc
     exact fun y hy => ⟨hYM hy, c.C₁_le_Mc ⟨(hYH hy).1, hcent hy⟩⟩
   have hC1 : yOf152 T Mc M ⊓ Subgroup.centralizer (VZ T M₁ : Set G) ≤ pCoreOf 2 M := by
-    have e1 := card_autOn_eq_relIndex hYNV
-    have e2 := card_autOn_eq_relIndex hYN₁
+    have e1 := AutOn.card_autOn_eq_relIndex hYNV
+    have e2 := AutOn.card_autOn_eq_relIndex hYN₁
     rw [hYQeq, hQ.card] at e1
     rw [hcard3] at e2
     have e3 := Subgroup.relIndex_mul_relIndex

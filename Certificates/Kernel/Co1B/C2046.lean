@@ -5,7 +5,6 @@ public import CFSG.Sporadic.Co1Block.TwoBExtraCheckInputs
 public meta import CFSG.Sporadic.Co1Block.ConjBData
 public meta import CFSG.Sporadic.Co1Block.TwoBData
 public meta import CFSG.Sporadic.Co1Block.TwoBCheckDefs
-public meta import CFSG.Sporadic.Co1.Module.InvDataBase
 public meta import CFSG.Sporadic.Co1.Module.FormsBase
 public meta import CFSG.Sporadic.Co1.Module.OrbitsBase
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
@@ -41,13 +40,11 @@ theorem conj2046_chk : Nat.beq (mulWK (getL oneK CRS 10) R0) (mulWK SBK (getL on
 
 theorem wordB_lt : ∀ l ∈ CFSG.Sporadic.Co1.Module.wordB, l < 2 := by decide +kernel
 
-theorem idRows_eq : idRows 24 = unpackR 24 oneK := one_eq.symm
-
 theorem wordRows_eq (w : List Bool) :
     CFSG.Sporadic.Co1.Module.wordRows w = unpackR 24 (wordABFrom R0 R1 w oneK) := by
   have hl : CFSG.Sporadic.Co1.Module.letterRows = fun b =>
       if b then CFSG.Sporadic.Co1Schreier.Native.aR else CFSG.Sporadic.Co1Schreier.Native.bR := rfl
-  rw [CFSG.Sporadic.Co1.Module.wordRows, idRows_eq]
+  rw [CFSG.Sporadic.Co1.Module.wordRows, CFSG.KC.Co1BSpin.idRows_eq']
   simp only [hl]
   exact foldl_wordAB aR_eq bR_eq w oneK
 
@@ -64,7 +61,7 @@ theorem rowsSB_eq : CFSG.Sporadic.Co1.Module.rowsSB = unpackR 24 SBK := by
       rw [wordRows_eq, Nat.eq_of_beq_eq_true h.2.1]
       rfl
     · simp at hl
-  rw [CFSG.Sporadic.Co1.Module.rowsSB, genWordRows_eq hG wordB_lt idRows_eq, powRows_eq _ idRows_eq,
+  rw [CFSG.Sporadic.Co1.Module.rowsSB, genWordRows_eq hG wordB_lt CFSG.KC.Co1BSpin.idRows_eq', powRows_eq _ CFSG.KC.Co1BSpin.idRows_eq',
     Nat.eq_of_beq_eq_true h.2.2]
 
 theorem conjB_ok : CFSG.Sporadic.Co1Block.conjBCheckOf [CFSG.Sporadic.Co1Schreier.Native.aR,
@@ -74,7 +71,7 @@ theorem conjB_ok : CFSG.Sporadic.Co1Block.conjBCheckOf [CFSG.Sporadic.Co1Schreie
   rw [List.map_cons, List.map_cons, List.map_nil] at hd
   rw [CFSG.Sporadic.Co1Block.conjBCheckOf, aR_eq, bR_eq, rowsSB_eq, hd]
   dsimp only
-  rw [← one_eq, getD_map_u, List.getD_cons_zero, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
+  rw [← one_eq, CFSG.KC.Co1BSpin.getD_map_unpack, List.getD_cons_zero, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
   change (true && (unpackR 24 (mulWK (getL oneK CRS 10) R0) == unpackR 24 (mulWK SBK (getL oneK CRS 10)))) = true
   rw [Nat.eq_of_beq_eq_true conj2046_chk, beq_self_eq_true, Bool.true_and]
 

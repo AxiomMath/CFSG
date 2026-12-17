@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
 public import CFSG.LieType.Chevalley.OddDiagramFrobeniusFixedDerived
 public import CFSG.LieType.Chevalley.GraphFixedOddComponents
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -110,7 +111,7 @@ theorem twistedFixedGroup_D4_eq_map_baseChangeGL
         rw [hc, ← hcomm, hc, hl']))
     have heq : rootDiagUnit TwistTag.D4.tag l =
         baseChangeGL ι (rootDiagUnit TwistTag.D4.tag fun j => Units.mk0 (c j) (hc0 j)) := by
-      rw [baseChangeGL_rootDiagUnit]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       congr 1
       funext i
       exact Units.ext (hc i).symm
@@ -408,3 +409,18 @@ theorem triality_both_field_orientations_simple_full_ambient_fixed_group
   exact ⟨hord, hGS, twistedFixedGroup_eq_graphFixedRootGroup_triality σE hσ3E hpar, hsimple⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
+
+include hσ in
+public theorem burnsideF4gD4Inv_Gamma_eq :
+    twistedFixedGroup TwistTag.D4 K σ.toRingHom = graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
+  twistedFixedGroup_eq_graphFixedRootGroup_triality σ hσ (Or.inl (ringChar.eq K 2))
+
+end CFSG.ASVolI

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Swap
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

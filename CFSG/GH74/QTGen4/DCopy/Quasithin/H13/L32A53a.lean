@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32A53a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14Gen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -112,7 +114,7 @@ theorem centralizes_V2_of_normalizes_F4 (hN : Y ≤ Subgroup.normalizer (V₂ : 
   have : IsMulCommutative ↥V := C.isMulCommutative_V_F4
   have S := C.set14_F4
   have hZY : Y ≤ Subgroup.centralizer (fsuV1 T V : Set G) := by
-    rw [← L32A.normalizer_eq_centralizer_of_card_two S.card_V1_F4]
+    rw [← CFSG.normalizer_eq_centralizer_of_card_two S.card_V1_F4]
     exact C.hYG1
 
   have hodd : ∀ y ∈ Y, Odd (orderOf y) → y ∈ Subgroup.centralizer (V₂ : Set G) := by
@@ -186,7 +188,7 @@ theorem not_le_normalizer_F4 :
   have : IsMulCommutative ↥V := C.isMulCommutative_V_F4
   have S := C.set14_F4
   have hZY : Y ≤ Subgroup.centralizer (fsuV1 T V : Set G) := by
-    rw [← L32A.normalizer_eq_centralizer_of_card_two S.card_V1_F4]
+    rw [← CFSG.normalizer_eq_centralizer_of_card_two S.card_V1_F4]
     exact C.hYG1
 
   have hYV2 : Y ≤ Subgroup.normalizer (V₂ : Set G) := by

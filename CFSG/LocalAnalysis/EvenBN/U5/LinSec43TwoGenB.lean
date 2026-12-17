@@ -34,7 +34,7 @@ private theorem conj_mul_sub_one_eq_zero {k : Type*} [Field k]
 private theorem upperElt_sub_one_mul_eq_zero {k : Type*} [Field k] (s t : k) :
     (((upperElt k s : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) - 1) *
       (((upperElt k t : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) - 1) = 0 := by
-  rw [coe_upperElt, coe_upperElt]
+  rw [Timmesfeld.ARS.CaseH.val_upperElt, Timmesfeld.ARS.CaseH.val_upperElt]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -98,7 +98,7 @@ theorem sylow_mul_sub_one_eq_zero [Finite G] {k : Type*} [Field k] [Finite k] {m
     ((φ ⟨p', hp'R⟩ : SL(2, k)) - 1 : Matrix (Fin 2) (Fin 2) k) *
       ((φ ⟨p, hpR⟩ : SL(2, k)) - 1 : Matrix (Fin 2) (Fin 2) k) = 0 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hxR, hPx⟩ := Prelim.exists_conj_of_isSylowOf
+  obtain ⟨x, hxR, hPx⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj
     (Prelim.isSylowOf_ofSL_upperUnipotent hk hm φ) hP₀
   have hroot : ∀ q ∈ P₀, ∀ hqR : q ∈ R, ∃ t : k,
       φ ⟨q, hqR⟩ = φ ⟨x, hxR⟩ * upperElt k t * (φ ⟨x, hxR⟩)⁻¹ := by
@@ -150,16 +150,16 @@ theorem comm_mem_centralizer_of_isSylowOf [Finite G] {k : Type*} [Field k] [Fini
     exact Set.mem_range_self _
   have hf' : f ∈ ((A ⊔ A' : Subgroup G) : Set G) := hf
   rw [(CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A A'
-    (fun a ha b hb => hcomm a (mem_sup_left ha) b (mem_sup_right hb))).2] at hf'
+    (fun a ha b hb => hcomm a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb))).2] at hf'
   obtain ⟨a, ha, a', ha', rfl⟩ := hf'
   obtain ⟨v, rfl⟩ : a ∈ Set.range θ := by rw [hA]; exact ha
   obtain ⟨v', rfl⟩ : a' ∈ Set.range θ' := by rw [hA']; exact ha'
   have haA : θ v ∈ A := ha
   have ha'A : θ' v' ∈ A' := ha'
   have hac : Commute (θ v) (θ' v') :=
-    hcomm _ (mem_sup_left haA) _ (mem_sup_right ha'A)
+    hcomm _ (Subgroup.mem_sup_left haA) _ (Subgroup.mem_sup_right ha'A)
   have hY : Commute (θ v) (p * θ' v' * p⁻¹) :=
-    hcomm _ (mem_sup_left haA) _ (mem_sup_right (hYA' v'))
+    hcomm _ (Subgroup.mem_sup_left haA) _ (Subgroup.mem_sup_right (hYA' v'))
   have hC : Commute p' ((p * θ v * p⁻¹ * (θ v)⁻¹) * (p * θ' v' * p⁻¹ * (θ' v')⁻¹)) :=
     (hcomm_mod θ hθ v).mul_right (hcomm_mod θ' hθ' v')
   rw [comm_prod_eq hac hY]

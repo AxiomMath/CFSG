@@ -31,7 +31,7 @@ theorem fieldSixteen_exists_pow_ne_self (hK : Nat.card K = 16) {n : ℕ} (hn : 2
       omega)
   have h := congrArg (fun P => P.coeff n) hP
   have hn1 : n ≠ 1 := by omega
-  simp [coeff_X, hn1.symm] at h
+  simp [coeff_X, hn1] at h
 
 theorem fieldSixteen_pow_sixty_four (hK : Nat.card K = 16) (a : K) : a ^ 64 = a ^ 4 := by
   rw [show (64 : ℕ) = 16 * 4 by norm_num, pow_mul, pow_sixteen_eq_self hK]
@@ -591,3 +591,17 @@ end Core
 end
 
 end CFSG.RankTwoShapes
+
+end
+
+namespace CFSG.GH74.Uniqueness
+open Subgroup
+variable {X : Type*} [Group X]
+
+public theorem isStronglyEmbeddedOrder_of_isStronglyEmbedded {M : Subgroup X}
+    (h : IsStronglyEmbedded M) : CFSG.BenderSuzuki.IsStronglyEmbeddedOrder M := by
+  refine ⟨h.1, h.2.1, fun g hg => ?_⟩
+  have := h.2.2 g⁻¹ (fun hginv => hg (M.inv_mem_iff.mp hginv))
+  simpa only [CFSG.conjugate, inv_inv] using this
+
+end CFSG.GH74.Uniqueness

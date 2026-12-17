@@ -22,7 +22,7 @@ local notation "Q₄" => quadPlus 4 (GaloisField 3 1)
 
 theorem fh_simFamO_one_one : FHSimFamO 1 1 := by
   intro φ hsim hφ2 β _ hβ
-  have hK : Nat.card 𝔽₃ = 3 := TG3.natCard_galoisField_three
+  have hK : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   obtain ⟨h3, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   have hφO : φ ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
@@ -92,7 +92,7 @@ theorem fh_simFamO_one_one : FHSimFamO 1 1 := by
     apply Subtype.ext
     rw [statedPointAction_mk_submodule, pointMk_submodule]
     simp only [MulEquiv.apply_symm_apply]
-    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe,
+    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
       T.eich_fix hE hp₀ hq₀ ha₀]
   · intro W hW hts hall
     refine T.no_invariant_ts h2 hQ (U := W) (by rw [hW, finrank_d4]) ?_ ?_

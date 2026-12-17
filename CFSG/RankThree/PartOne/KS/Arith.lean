@@ -42,7 +42,7 @@ theorem not_sq_dvd_card_mulAut_of_outer_le {T : Type} [Group T] [Finite T] [IsSi
     (hnab : ∃ a b : T, a * b ≠ b * a) {A : Type} [Group A] (e : T ≃* A) {N k p : ℕ}
     (hN : Nat.card A = N) (hk : Nat.card (Outer A) ≤ k) (hp : p.Prime) (hpk : k < p)
     (hpN : ¬ p ^ 2 ∣ N) : ¬ p ^ 2 ∣ Nat.card (MulAut T) := by
-  have hc : center T = ⊥ := center_eq_bot_of_simple hnab
+  have hc : center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have : Finite (MulAut T) := Finite.of_injective (fun f : MulAut T => (f : T → T))
     fun f g h => MulEquiv.ext (congrFun h)
   rw [card_mulAut_eq_mul_card_outer hc]

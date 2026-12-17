@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelClasses
 public import CFSG.GH74.GLS.Stage2.Final.ModelSPMain
 public import CFSG.GH74.GLS.Stage2.Final.ModelMinusUni
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

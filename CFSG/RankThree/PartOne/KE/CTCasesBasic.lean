@@ -61,3 +61,19 @@ theorem annihilator_of_quotient_charpoly (M : Matrix (Fin n) (Fin n) ℤ)
   exact hsat
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.StandardType.ExcFrames
+open CFSG.Blueprint.Chevalley
+open CFSG.Open
+
+public theorem isElemAbelian_top_f4 :
+    IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin Tag.F4.rank → ZMod 3))) := by
+  refine ⟨inferInstance, fun x _ => ?_⟩
+  apply Multiplicative.toAdd.injective
+  rw [toAdd_pow, toAdd_one]
+  funext i
+  rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
+
+end CFSG.StandardType.ExcFrames

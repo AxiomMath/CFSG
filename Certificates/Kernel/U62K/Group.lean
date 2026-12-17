@@ -97,32 +97,6 @@ theorem mul_card_centralizer_le (X : Set G) {m : ℕ} (g : Fin m → G)
   calc m * Nat.card C ≤ C.index * Nat.card C := Nat.mul_le_mul_right _ hm
     _ = Nat.card G := by rw [mul_comm]; exact C.card_mul_index
 
-omit [Finite G] in
-theorem closure_comm {X : Set G} (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) :
-    ∀ u ∈ closure X, ∀ v ∈ closure X, u * v = v * u := by
-  have h1 : closure X ≤ centralizer X :=
-    (closure_le _).2 fun x hx => mem_centralizer_iff.2 fun y hy => hX y hy x hx
-  intro u hu v hv
-  have h2 : closure X ≤ centralizer {u} :=
-    (closure_le _).2 fun x hx => by
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      exact mem_centralizer_iff.1 (h1 hu) x hx
-  have h3 := h2 hv
-  rw [mem_centralizer_singleton_iff] at h3
-  exact h3.symm
-
-omit [Finite G] in
-theorem closure_sq {X : Set G} (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x)
-    (hX2 : ∀ x ∈ X, x * x = 1) : ∀ u ∈ closure X, u * u = 1 := by
-  intro u hu
-  induction hu using Subgroup.closure_induction with
-  | mem x hx => exact hX2 x hx
-  | one => exact mul_one 1
-  | mul a b ha hb iha ihb =>
-    rw [show a * b * (a * b) = a * (b * a) * b by group, ← closure_comm hX a ha b hb,
-      show a * (a * b) * b = a * a * (b * b) by group, iha, ihb, one_mul]
-  | inv a _ iha => rw [← mul_inv_rev, iha, inv_one]
-
 theorem largeCentralizer_eq (n : ℕ) (E : Subgroup G) (X : Set G)
     (hEl : ∀ x, IsLargeInvAt n x → x ∈ E) (hEc : ∀ u ∈ E, ∀ v ∈ E, u * v = v * u)
     (hXl : ∀ x ∈ X, IsLargeInvAt n x) (hcard : Nat.card (centralizer X) ≤ Nat.card E) :

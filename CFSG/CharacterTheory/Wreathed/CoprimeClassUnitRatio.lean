@@ -156,19 +156,21 @@ theorem principal_block_coprime_class_size_character_unit_ratio
         at e'
       rw [e', hprin]
     rw [hqdef, map_mul, e, ← hc, ← map_mul, Units.inv_mul, map_one]
+  have h10 : (1 : ComplexAlgebraicIntegers ⧸ ideal) ≠ 0 :=
+    (Ideal.Quotient.zero_ne_one_iff.mpr ‹ideal.IsMaximal›.ne_top).symm
   have hunit : IsUnit q :=
-    (localizedComplexIntegerResidue_isUnit_iff ideal q).mpr (by rw [hres]; exact one_ne_zero)
+    (localizedComplexIntegerResidue_isUnit_iff ideal q).mpr (by rw [hres]; exact h10)
   have hne : (basis.representation χ).character g ≠ 0 := by
     intro h0
     have hq0 : q = 0 := Subtype.ext (by rw [hq, h0, zero_div]; rfl)
     rw [hq0, map_zero] at hres
-    exact zero_ne_one hres
+    exact h10 hres.symm
   refine ⟨⟨q, hq, hres, hunit⟩, hne, fun n m hn hm => ?_⟩
   have hm0 : m ≠ 0 := by
     rintro rfl
     have hq0 : q = 0 := Subtype.ext (by rw [hq, hm, Nat.cast_zero, div_zero]; rfl)
     rw [hq0, map_zero] at hres
-    exact zero_ne_one hres
+    exact h10 hres.symm
   have hn0 : n.natAbs ≠ 0 := by
     rw [Int.natAbs_ne_zero]
     rintro rfl
@@ -178,12 +180,12 @@ theorem principal_block_coprime_class_size_character_unit_ratio
     field_simp
   rcases Int.natAbs_eq n with hpos | hneg
   · refine (padicValNat_eq_of_residue_ne_zero ideal p (x := q)
-      (by rw [hres]; exact one_ne_zero) hm0 hn0 ?_).symm
+      (by rw [hres]; exact h10) hm0 hn0 ?_).symm
     rw [hqm]
     conv_lhs => rw [hpos]
     rw [Int.cast_natCast]
   · refine (padicValNat_eq_of_residue_ne_zero ideal p (x := -q)
-      (by rw [map_neg, hres]; exact neg_ne_zero.mpr one_ne_zero) hm0 hn0 ?_).symm
+      (by rw [map_neg, hres]; exact neg_ne_zero.mpr h10) hm0 hn0 ?_).symm
     rw [Subring.coe_neg, neg_mul, hqm]
     conv_lhs => rw [hneg]
     rw [Int.cast_neg, Int.cast_natCast, neg_neg]

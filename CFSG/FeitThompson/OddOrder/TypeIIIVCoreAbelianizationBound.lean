@@ -8,6 +8,9 @@ import CFSG.FeitThompson.Local.FixedOrderMultiplicativityNormal
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
 public import CFSG.FeitThompson.Local.QuadraticActionsDescendSections
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -36,14 +39,6 @@ theorem two_mul_le_sub_one_of_odd {a e : ℕ} (ha : Odd a) (he : Odd e) (h1 : 1 
 
 variable {A V : Type*} [Group A] [Group V]
 
-theorem mulAut_zpow_apply_eq_self {X : Type*} [Group X] {f : MulAut X} {x : X} (h : f x = x)
-    (n : ℤ) : (f ^ n) x = x := by
-  have hs : f ∈ MulAction.stabilizer (MulAut X) x := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]; exact h
-  have h2 := zpow_mem hs n
-  rw [MulAction.mem_stabilizer_iff, MulAut.smul_def] at h2
-  exact h2
-
 theorem natCard_dvd_natCard_sub_one_of_mulAut {X : Type*} [Group X] [Finite A] [Finite X]
     (ρ : A →* MulAut X) (h : ∀ x : X, x ≠ 1 → ∀ a : A, ρ a x = x → a = 1) :
     Nat.card A ∣ Nat.card X - 1 := by
@@ -69,7 +64,7 @@ theorem natCard_dvd_index_commutator_sub_one [Finite A] [Finite V] [Group.IsSolv
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 b.2
     have hb : (B.subtype b : A) = a ^ n := hn.symm
     simp only [MonoidHom.comp_apply, hb, map_zpow]
-    exact mulAut_zpow_apply_eq_self ha n
+    exact CFSG.zpow_apply_eq_self ha n
   obtain ⟨v, hv, hvx⟩ := exists_mem_fixedPoints_range_mk_eq (hN.comp B.subtype)
     (hcop.coprime_dvd_left (Subgroup.card_subgroup_dvd_card B)) hfixall
   have hva : ρ a v = v := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec48B
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -47,7 +48,7 @@ private theorem Z_zero_le_centralizer_Z_six (C : X.Comm48 s r d) (h12 : r = 12) 
       (hasB_zero_six C h12)
   have hZ6G0 : X.Z 6 ≤ X.Gi 0 := hB6.Z_le_Gi (by omega)
   have hZ6L0 : X.Z 6 ≤ X.L 0 :=
-    le_oTwoPrime_of_isPGroup ((pCoreOf_isPGroup' (X.Gi 6)).to_le (X.Z_le_Q 6)) hZ6G0
+    le_oTwoPrime_of_isPGroup ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 6)).to_le (X.Z_le_Q 6)) hZ6G0
   intro z hz
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
@@ -143,7 +144,7 @@ private theorem R48_le_Vk_four (C : X.Comm48 s r d)
     exact le_sup_right.trans le_sup_right
   have hZmG4 : X.Z (-1) ≤ X.Gi 4 := hBm1.Z_le_Gi (by omega)
   have hZmP : IsPGroup 2 (X.Z (-1)) :=
-    (pCoreOf_isPGroup' (X.Gi (-1))).to_le (X.Z_le_Q (-1))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-1))).to_le (X.Z_le_Q (-1))
   have hZmL4 : X.Z (-1) ≤ X.L 4 :=
     le_oTwoPrime_of_isPGroup hZmP hZmG4
   rw [R48_eq_commutator C h12]
@@ -170,7 +171,7 @@ private theorem R48_eq_Z_two (C : X.Comm48 s r d)
   have hRne : X.R48 d ≠ ⊥ := (X.s48_9 C hH).1
   obtain ⟨-, -, -, -, -, -, hRZ1⟩ := X.s48_8 C hH
   have hR2 : IsPGroup 2 (X.R48 d) :=
-    ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le hRZ1
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le hRZ1
   have hpR : X.R48 d = pCoreOf 2 (X.arcStab (-4) 8) := by
     have harc' : X.R48 d ≤ X.arcStab (-4) ((-4 : ℤ) + (r : ℤ)) := by
       simpa [show (-4 : ℤ) + (r : ℤ) = 8 by omega] using R48_le_arcStab C hH h12
@@ -422,7 +423,7 @@ private theorem mem_L_six_and_notMem_Q_six (C : X.Comm48 s r d) (h12 : r = 12) {
   have hx0G6 : x0 ∈ X.Gi 6 := hB0.1 6 (by norm_num) hx0
   have hx0L6 : x0 ∈ X.L 6 := by
     have hx0P : IsPGroup 2 (Subgroup.zpowers x0) :=
-      ((pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)).to_le
+      ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)).to_le
         (Subgroup.zpowers_le.mpr hx0)
     exact le_oTwoPrime_of_isPGroup hx0P (Subgroup.zpowers_le.mpr hx0G6)
       (Subgroup.mem_zpowers x0)
@@ -451,7 +452,7 @@ private theorem Z_four_inf_Z_six (C : X.Comm48 s r d) (h12 : r = 12) :
     (hasB_zero_six C h12)
   have hZ46bot : X.Z 4 ⊓ X.Z 6 = ⊥ := by
     have hU2 : IsPGroup 2 ↥(X.Z 4 ⊓ X.Z 6) :=
-      ((pCoreOf_isPGroup' (X.Gi 4)).to_le (X.Z_le_Q 4)).to_le inf_le_left
+      ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 4)).to_le (X.Z_le_Q 4)).to_le inf_le_left
     have hfix : X.Z 4 ⊓ X.Z 6 ≤ X.arcStab (-2 : ℤ) ((-2 : ℤ) + 14) := by
       rw [show (-2 : ℤ) + 14 = 12 by norm_num, X.arcStab_eq_inf (by norm_num)]
       refine le_inf ?_ ?_
@@ -466,7 +467,7 @@ private theorem not_fixes_seven_of_mem_Z_zero (C : X.Comm48 s r d) (h12 : r = 12
     (hz0 : z ∈ X.Z 0) (hz1 : z ≠ 1) : z • X.vert 7 ≠ X.vert 7 := by
   have hB0 := hasB_zero_six C h12
   have hZ0P : IsPGroup 2 (X.Z 0) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)
   have hz_not7 : z • X.vert 7 ≠ X.vert 7 := by
     intro hz7
     have hU2 : IsPGroup 2 (Subgroup.zpowers z) :=
@@ -492,7 +493,7 @@ private theorem L_six_not_isPGroup (C : X.Comm48 s r d) :
   have : Finite ↥(X.L 6) := finite_of_le_stabilizer X.hyp (H := X.L 6) (X.L_le_Gi 6)
   have htop : CFSG.pCore 2 ↥(X.L 6) = ⊤ := by
     refine le_antisymm le_top ?_
-    exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup Subgroup.normal_top (hL.to_subgroup (⊤ : Subgroup ↥(X.L 6)))
+    exact SteinbergCC.le_pCore_of_normal_of_isPGroup Subgroup.normal_top (hL.to_subgroup (⊤ : Subgroup ↥(X.L 6)))
   have h1 : Nat.card (oTwoQuot ↥(X.L 6)) = 1 := by
     have : Subsingleton (↥(X.L 6) ⧸ ⊤) := QuotientGroup.subsingleton_quotient_top
     show Nat.card (↥(X.L 6) ⧸ CFSG.pCore 2 ↥(X.L 6)) = 1
@@ -625,7 +626,7 @@ private theorem not_conjSub_edgeSylow_six_le (C : X.Comm48 s r d)
   have hT'' : IsSylowTwoOf (conjSub x0 (X.edgeSylow 6)) (X.L 6) := by
     have h := B6.isSylowTwoOf_conjSub hT6 x0
     change IsSylowTwoOf (conjSub x0 (X.edgeSylow 6)) (conjSub x0 (X.L 6)) at h
-    rwa [conjSub_eq_of_mem hx0L6] at h
+    rwa [F7.conjSub_eq_of_mem hx0L6] at h
   have : Finite ↥(X.edgeSylow 6) :=
     finite_of_le_stabilizer X.hyp (H := X.edgeSylow 6) (hT6.1.trans (X.L_le_Gi 6))
   have : Finite ↥(conjSub x0 (X.edgeSylow 6)) :=
@@ -653,7 +654,7 @@ private theorem exists_decomp_relCent_zpowers (C : X.Comm48 s r d)
   have hT'' : IsSylowTwoOf (conjSub x0 (X.edgeSylow 6)) (X.L 6) := by
     have h := B6.isSylowTwoOf_conjSub hT6 x0
     change IsSylowTwoOf (conjSub x0 (X.edgeSylow 6)) (conjSub x0 (X.L 6)) at h
-    rwa [conjSub_eq_of_mem hx0L6] at h
+    rwa [F7.conjSub_eq_of_mem hx0L6] at h
   have hlines56 := hNat.lines_inf (X.edgeSylow 5) (X.edgeSylow 6) hT5 hT6
     (not_edgeSylow_five_le_edgeSylow_six C hH h12)
   have hlines6 := hNat.lines_inf (X.edgeSylow 6) (conjSub x0 (X.edgeSylow 6)) hT6 hT''
@@ -755,7 +756,7 @@ private theorem Z_five_inf_Z_eight (C : X.Comm48 s r d) (h12 : r = 12) :
     (X.hasB_iff_of_even (i := 8) (j := 0) (by norm_num) 6).mpr
       (hasB_zero_six C h12)
   have hZ5P : IsPGroup 2 (X.Z 5) :=
-    (pCoreOf_isPGroup' (X.Gi 5)).to_le (X.Z_le_Q 5)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 5)).to_le (X.Z_le_Q 5)
   have hZ5Z8bot : X.Z 5 ⊓ X.Z 8 = ⊥ := by
     by_contra hne
     let U : Subgroup G := X.Z 5 ⊓ X.Z 8
@@ -796,7 +797,7 @@ private theorem Z_zero_le_centralizer_Z_five
       rwa [show (0 : ℤ) + 2 * 2 = 4 by norm_num] at this
     rw [hZ4, hL4, h, centerOf_conjSub]
   have hZ0L4 : X.Z 0 ≤ X.L 4 :=
-    le_oTwoPrime_of_isPGroup ((pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0))
+    le_oTwoPrime_of_isPGroup ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0))
       (hB0.1 4 (by norm_num))
   have hZ0Z4 : X.Z 0 ≤ Subgroup.centralizer (X.Z 4 : Set G) := by
     intro z0 hz0
@@ -862,7 +863,7 @@ private theorem card_Z_six (C : X.Comm48 s r d)
   have hZ6conj : X.Z 6 = conjSub (X.τ ^ (3 : ℤ)) (X.Z 0) := by
     have := X.Z_add 3 0
     rwa [show (0 : ℤ) + 2 * 3 = 6 by norm_num] at this
-  rw [hZ6conj, card_conjSub]
+  rw [hZ6conj, Loc442Q.card_conjSub_eq]
   exact hcardZ0
 
 private theorem card_Z_five (C : X.Comm48 s r d)
@@ -871,7 +872,7 @@ private theorem card_Z_five (C : X.Comm48 s r d)
   have hZ5conj : X.Z 5 = conjSub (X.τ ^ (2 : ℤ)) (X.Z 1) := by
     have := X.Z_add 2 1
     rwa [show (1 : ℤ) + 2 * 2 = 5 by norm_num] at this
-  rw [hZ5conj, card_conjSub]
+  rw [hZ5conj, Loc442Q.card_conjSub_eq]
   exact hcardZ1
 
 private theorem relIndex_relCent_sylow (C : X.Comm48 s r d)
@@ -1153,7 +1154,7 @@ private theorem not_fixes_three_of_mem_Z_ten (C : X.Comm48 s r d) (h12 : r = 12)
     (X.hasB_iff_of_even (i := 10) (j := 0) (by norm_num) 6).mpr
       (hasB_zero_six C h12)
   have hZ10P : IsPGroup 2 (X.Z 10) :=
-    (pCoreOf_isPGroup' (X.Gi 10)).to_le (X.Z_le_Q 10)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 10)).to_le (X.Z_le_Q 10)
   have hz'_not3 : z' • X.vert 3 ≠ X.vert 3 := by
     intro hz3
     have hU2 : IsPGroup 2 (Subgroup.zpowers z') :=
@@ -1429,7 +1430,7 @@ theorem s48_r_ne_12 (C : X.Comm48 s r d)
     have := X.Z_add 5 0
     rwa [show (0 : ℤ) + 2 * 5 = 10 by norm_num] at this
   have hcardZ10 : Nat.card (X.Z 10) = 2 ^ X.n 0 := by
-    rw [hZ10conj, card_conjSub]; exact hcardZ0
+    rw [hZ10conj, Loc442Q.card_conjSub_eq]; exact hcardZ0
   have hZ10ne : X.Z 10 ≠ ⊥ := by
     intro h
     have := hcardZ10

@@ -4,6 +4,8 @@ public import CFSG.CGT.T75H.PartBCase2Core
 public import CFSG.CGT.T75H.Endgame
 public import CFSG.CGT.T75H.LocalAG
 public import CFSG.CGT.T75H.PartBOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -65,7 +67,7 @@ theorem wSub_le_centralizer {Q : Subgroup G} {ε : G} (hQ : ∀ q ∈ Q, ε * q 
 theorem wSub_conj_mem {Q : Subgroup G} {u : G} (hQu : ∀ q ∈ Q, u * q * u⁻¹ ∈ Q)
     (hTu : ∀ t ∈ T₁, u * t * u⁻¹ ∈ T₁) {x : G} (hx : x ∈ wSub T₁ Q) :
     u * x * u⁻¹ ∈ wSub T₁ Q := by
-  refine conj_mem_closure_of (fun s hs => ?_) hx
+  refine fiveInv_conj_closure (fun s hs => ?_) hx
   obtain ⟨q, hq, t, ht, rfl⟩ := hs
   have e : u * (q⁻¹ * t * q) * u⁻¹ = (u * q * u⁻¹)⁻¹ * (u * t * u⁻¹) * (u * q * u⁻¹) := by group
   rw [e]
@@ -257,12 +259,12 @@ theorem case2_false [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b
   have hTa : ∀ t ∈ T₁, a * t * a⁻¹ ∈ T₁ := fun t ht =>
     Timmesfeld75.conj_mem_of_mem_normalizer D.haN ht
   have hQe₁ : ∀ q ∈ Q, e₁ * q * e₁⁻¹ ∈ Q := fun q hq =>
-    conj_mem_closure_of (fun s hs => by
+    fiveInv_conj_closure (fun s hs => by
       rcases hs with rfl | rfl
       · rw [h₁m₁]; exact hm₁Q
       · rw [h₁m₂]; exact Q.inv_mem hm₂Q) hq
   have hQe₂ : ∀ q ∈ Q, e₂ * q * e₂⁻¹ ∈ Q := fun q hq =>
-    conj_mem_closure_of (fun s hs => by
+    fiveInv_conj_closure (fun s hs => by
       rcases hs with rfl | rfl
       · rw [h₂m₁]; exact Q.inv_mem hm₁Q
       · rw [h₂m₂]; exact hm₂Q) hq
@@ -289,7 +291,7 @@ theorem case2_false [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b
   have hcomm_a : ∀ m ∈ N, a * m * a⁻¹ = m := fun m hm => by
     have h := Subgroup.mem_centralizer_iff.1 (hN.le_centralizer hm) a D.haT
     rw [h]; group
-  have hT₁card : Nat.card T₁ = 4 := by rw [hx₁, card_conjSubgroup, hc4]
+  have hT₁card : Nat.card T₁ = 4 := by rw [hx₁, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hc4]
   have h4 : Nat.card (T₁.subgroupOf W) = 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT₁W).toEquiv, hT₁card]
   have hQ' : ∀ x ∈ Subgroup.closure ({m₁', m₂'} : Set W), ∃ k : ℕ, x ^ (3 ^ k) = 1 := by

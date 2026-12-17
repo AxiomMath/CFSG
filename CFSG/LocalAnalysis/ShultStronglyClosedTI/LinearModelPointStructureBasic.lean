@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2AffineCoordinates
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonBorelMatrices
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearCoverRootCentralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 

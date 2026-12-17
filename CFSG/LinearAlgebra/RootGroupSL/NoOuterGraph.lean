@@ -61,11 +61,11 @@ theorem false_of_graph_form
     have htriv : ∀ v : DSpace E X,
         (SpecialLinearGroup.toLinearEquiv h) v - v ∈ flagK k E X := by
       intro v
-      rw [mem_flagK_iff]
+      rw [flagK_coord]
       simp [h, blockSL_apply]
     obtain ⟨c, hcW, _hcK⟩ := action_flagW_and_second α hC hN
     have hw0 : ((1 : E), (0 : X), (0 : E)) ∈ flagW k E X := by
-      rw [mem_flagW_iff]
+      rw [flagW_coord]
       simp
     have hw0h : h ((1 : E), (0 : X), (0 : E)) = (s, 0, 0) := by
       simp [h, blockSL_apply, ha_apply]
@@ -158,11 +158,11 @@ theorem false_of_graph_form
     have htriv : ∀ v : DSpace E X,
         (SpecialLinearGroup.toLinearEquiv h) v - v ∈ flagK k E X := by
       intro v
-      rw [mem_flagK_iff]
+      rw [flagK_coord]
       simp [h, blockSL_apply]
     obtain ⟨c, hcW, hcK⟩ := action_flagW_and_second α hC hN
     have hw0 : ((1 : E), (0 : X), (0 : E)) ∈ flagW k E X := by
-      rw [mem_flagW_iff]
+      rw [flagW_coord]
       simp
     have hw0h : h ((1 : E), (0 : X), (0 : E)) = (sE, 0, 0) := by
       simp [h, blockSL_apply, ha_apply]
@@ -189,7 +189,7 @@ theorem false_of_graph_form
     have hfW : f ∈ AnnW k E X := by
       rw [Submodule.mem_dualAnnihilator]
       intro v hv
-      simp [f, (mem_flagW_iff v).mp hv |>.1]
+      simp [f, (flagW_coord v).mp hv |>.1]
     have hfK : f ∉ AnnK k E X := by
       have hx_exists : ∃ x : X, f1 x ≠ 0 := by
         by_contra h
@@ -198,7 +198,7 @@ theorem false_of_graph_form
       obtain ⟨x, hx⟩ := hx_exists
       intro hf
       have hzero := ((Submodule.mem_dualAnnihilator f).mp hf) ((0 : E), x, (0 : E))
-        (by rw [mem_flagK_iff])
+        (by rw [flagK_coord])
       exact hx (by simpa [f] using hzero)
     have hvK : T f ∈ flagK k E X :=
       T_mem_flagK_of_mem_dualAnnW α hR T hα hfW
@@ -221,7 +221,7 @@ theorem false_of_graph_form
       exact LinearMap.congr_fun hf1fix v.2.1
     have hfixv : α h (T f) = T f := by
       rw [hα h f, hfixf]
-    have hvKb : (T f).2.2 = 0 := (mem_flagK_iff _).mp hvK
+    have hvKb : (T f).2.2 = 0 := (flagK_coord _).mp hvK
     have hv_apply : h (T f) = (a (T f).1, g (T f).2.1, (0 : E)) := by
       simp [h, blockSL_apply, hvKb]
     have hsec := hcK _ hvK
@@ -236,7 +236,7 @@ theorem false_of_graph_form
     have hxzero : (T f).2.1 = 0 := hgev _ hgs
     have hxne : (T f).2.1 ≠ 0 := by
       intro hx
-      exact hvW ((mem_flagW_iff _).mpr ⟨hx, hvKb⟩)
+      exact hvW ((flagW_coord _).mpr ⟨hx, hvKb⟩)
     exact hxne hxzero
 
 

@@ -89,33 +89,12 @@ theorem permWord_pair {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ mog22plus) {x : F
   · rw [h0, h1, hx]
   · rw [h0, h1, add_comm, hx]
 
-theorem lift22_κC22_cases {x : Fin 24 → ZMod 2} (hx : x ∈ C) (hx01 : x 0 + x 1 = 0) :
-    lift22 (κC22 x) = x ∨ lift22 (κC22 x) = x + Ω := by
-  have hd : lift22 (κC22 x) + x ∈ C := C.add_mem (lift22_mem _) hx
-  have hd01 : (lift22 (κC22 x) + x) 0 + (lift22 (κC22 x) + x) 1 = 0 := by
-    simp only [Pi.add_apply]
-    have := lift22_pair (κC22 x)
-    linear_combination this + hx01
-  have hk : κC22 (lift22 (κC22 x) + x) = 0 := by
-    rw [map_add, κC22_lift22]
-    funext i
-    exact CharTwo.add_self_eq_zero _
-  rcases (κC22_eq_zero_iff hd hd01).1 hk with h | h
-  · left
-    funext i
-    exact (zmod2_eq_of_add_eq_zero (congrFun h i)).symm
-  · right
-    funext i
-    have := congrFun h i
-    simp only [Pi.add_apply] at this ⊢
-    exact zmod2_eq_add_one_of_add_eq_one this
-
 theorem κC22_permWord_lift22 {σ : Equiv.Perm (Fin 24)} {x : Fin 24 → ZMod 2} (hx : x ∈ C)
     (hx01 : x 0 + x 1 = 0) :
     κC22 (permWord σ (lift22 (κC22 x))) = κC22 (permWord σ x) := by
-  rcases lift22_κC22_cases hx hx01 with h | h
+  rcases lift22_κC22 hx hx01 with h | h
   · rw [h]
-  · rw [h, permWord_add, permWord_Ω, map_add, κC22_Ω, add_zero]
+  · rw [h, permWord_add, Monster.Visible.permWord_Ω, map_add, κC22_Ω, add_zero]
 
 theorem permWord_eq_of_rhoC10 {σ : ↥mog22plus} {x : Fin 24 → ZMod 2} (hx : x ∈ C)
     (hx01 : x 0 + x 1 = 0) (hw : hammingNorm x = 8)
@@ -135,7 +114,7 @@ theorem permWord_eq_of_rhoC10 {σ : ↥mog22plus} {x : Fin 24 → ZMod 2} (hx : 
     exact CharTwo.add_self_eq_zero _
   rcases (κC22_eq_zero_iff hd hd01).1 hk with h | h
   · funext i
-    exact (zmod2_eq_of_add_eq_zero (congrFun h i)).symm
+    exact (ASVolI.ChH.ncc_z2_eq (congrFun h i)).symm
   · exfalso
     have hyw : hammingNorm (permWord σ x) = 8 := (hammingNorm_comp_perm x _).trans hw
     have heq : permWord σ x = x + Ω := by

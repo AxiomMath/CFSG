@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightUPKey
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightUFinal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightUPRoot
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,25 +21,6 @@ open CFSG.SeitzReduction.UnitaryPilot (modelToG)
 section Torus
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [CharP F 2] in
-theorem exists_omega_eightU (hF : Nat.card F = (2 ^ 1) ^ 2) :
-    ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 3 = 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hF4 : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, hF]; norm_num
-  obtain ⟨ω, hω⟩ : ∃ ω : F, ω ∉ ({0, 1} : Finset F) := by
-    by_contra h
-    push Not at h
-    have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := fun x _ => h x
-    have h1 := Finset.card_le_card hsub
-    rw [Finset.card_univ, hF4] at h1
-    have h2 : ({0, 1} : Finset F).card ≤ 2 := Finset.card_le_two
-    omega
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
-  refine ⟨ω, hω.1, hω.2, ?_⟩
-  have h := FiniteField.pow_card_sub_one_eq_one ω hω.1
-  rwa [hF4] at h
 
 @[expose] noncomputable def torusEightU (hF : Nat.card F = (2 ^ 1) ^ 2)
     (j : Fin ((2 * 4 + 0) / 2)) (hj : j.val + 1 < (2 * 4 + 0) / 2) (ω : F) :

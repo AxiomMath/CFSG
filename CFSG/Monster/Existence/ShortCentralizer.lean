@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.B.TwoA.Base.FullCent
 public import CFSG.Monster.B.Cbar.Simple
 public import CFSG.Monster.Existence.Monolith
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -154,12 +156,12 @@ theorem centralizer_xhatA : Subgroup.centralizer {xhatA} = JhatA :=
   le_antisymm centralizer_xhatA_le_JhatA JhatA_le_centralizer_xhatA
 
 theorem center_EhatA : (Subgroup.center EhatA).map EhatA.subtype = Subgroup.zpowers xhatA := by
-  rw [map_center_eq_inf_centralizer, EhatA, ← map_inf_centralizer iotaA_injective,
-    ← map_center_eq_inf_centralizer, map_center_Ebar, MonoidHom.map_zpowers, iotaA_xbar]
+  rw [center_map_subtype_eq_inf_centralizer, EhatA, ← map_inf_centralizer_of_injective iotaA_injective,
+    ← center_map_subtype_eq_inf_centralizer, map_center_Ebar, MonoidHom.map_zpowers, iotaA_xbar]
 
 theorem centralizer_EhatA :
     JhatA ⊓ Subgroup.centralizer (EhatA : Set DA) = Subgroup.zpowers xhatA := by
-  rw [JhatA_eq_map, EhatA, ← map_inf_centralizer iotaA_injective, centralizer_Ebar,
+  rw [JhatA_eq_map, EhatA, ← map_inf_centralizer_of_injective iotaA_injective, centralizer_Ebar,
     MonoidHom.map_zpowers, iotaA_xbar]
 
 theorem EhatA_le_JhatA : EhatA ≤ JhatA := by

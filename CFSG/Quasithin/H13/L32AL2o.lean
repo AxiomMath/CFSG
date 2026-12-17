@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL2l
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -105,7 +106,7 @@ theorem four_le_card_range (Y : WrData H' P₁ P₂) {s : MulAut W'} (hs2 : s * 
     · exact Or.inl hv
     · right
       have hv' : commHom s v ≠ 1 := by rw [commHom_apply, Ne, mul_inv_eq_one]; exact hv
-      have he := eq_of_card_le_two (Z := (commHom s).range) (by rw [hk]; norm_num)
+      have he := eq_of_card_le_two (K := (commHom s).range) (by rw [hk]; norm_num)
         ⟨v, rfl⟩ ⟨w, rfl⟩ hv' hw
       rw [commHom_apply, commHom_apply] at he
       calc s v = s v * v⁻¹ * v := by rw [inv_mul_cancel_right]

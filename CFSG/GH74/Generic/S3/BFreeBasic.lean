@@ -71,7 +71,7 @@ theorem two_le_pRank_of_commuting_involutions {P : Type*} [Group P] [Finite P] {
     have hle2 : 2 ^ m ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
     rw [hm] at h2 hne2
     omega
-  exact hm2.trans (le_pRank_of_card' one_lt_two _ hE hm)
+  exact hm2.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hE hm)
 
 theorem exists_twoComponent_over {G : Type} [Group G] [Finite G] {x : G}
     {K : Subgroup (CentralizerBar x)} (hK : IsComponent K) :
@@ -112,7 +112,7 @@ theorem onlyInvX_of_pRank_CxK {G : Type} [Group G] [Finite G] {x : G} (hx : orde
     have hcomm : y * u = u * y := Subgroup.mem_centralizer_iff.1 hu y hyK
     calc u * y * u⁻¹ = y * u * u⁻¹ := by rw [hcomm]
       _ = y := by group
-  have hxC : x ∈ CxK x M := C3.Layer1.PumpRigid.x_mem_CxK hM.1
+  have hxC : x ∈ CxK x M := BProg.mem_CxK_self hM.1
   by_cases hwx : w = x
   · subst hwx
     rw [← hwu]
@@ -229,7 +229,7 @@ theorem liftCentralAt_of_quasisimple {G : Type} [Group G] [Finite G] {x : G} (_h
     exact hm
   have hQsolv : Group.IsSolvable (↥Pre ⧸ N₀) := Group.isSolvable_of_surjective hgs
   set P : Subgroup ↥C := S1.liftL x K with hP
-  have hPperf : ⁅P, P⁆ = P := S1.perfectResidualOf_perfect _
+  have hPperf : ⁅P, P⁆ = P := QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf _
   have hPPre : P ≤ Pre := S1.liftL_le x K
   have hPMc : P ≤ Mc := by
     let h : ↥P →* ↥Pre ⧸ N₀ := (QuotientGroup.mk' N₀).comp (Subgroup.inclusion hPPre)

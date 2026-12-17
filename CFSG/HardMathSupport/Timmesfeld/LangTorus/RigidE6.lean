@@ -43,9 +43,9 @@ theorem setupRigid_of_descends_E6 (S : LangSetup .E6 L p) (hd : S.Descends)
     refine ⟨(g : ModGL .E6 K) * rootDiagUnit .E6 a * exactQ .E6 K ε, σ, ?_, fun h => ?_⟩
     · have hga : baseChangeGL (algebraMap K L) ((g : ModGL .E6 K) * rootDiagUnit .E6 a) ∈
           adjointGroup .E6 L := by
-        rw [map_mul, baseChangeGL_rootDiagUnit]
+        rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
         exact mul_mem (LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
-          (torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _))
+          (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _))
       have hg0 := S.D.g0_mem
       have hP : ∀ x ∈ adjointGroup .E6 L,
           graphP L * x * (graphP L)⁻¹ ∈ adjointGroup .E6 L :=

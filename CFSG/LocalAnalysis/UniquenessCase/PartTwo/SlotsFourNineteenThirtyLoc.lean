@@ -134,6 +134,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SpUCitedHolds
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPCited
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKUnitaryHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2114R4Defs
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -324,12 +326,12 @@ theorem theorem1930Four_of_loc :
     Inputs1719.k_FunCommute_of_funHypOmega Inputs1719.k_FunHypOmega_holds
   have hKS : ∀ r : ℕ, Inputs1719.K_SporadicThreePermutingLe r :=
     Inputs1719.k_SporadicThreePermutingLe_holds
-  have hTim : CFSG.CGT.Timmesfeld75.NodeStatement := CFSG.RankThree.GF2n.nodeStatement_proved
+  have hTim : CFSG.CGT.Timmesfeld75.NodeStatement := RankThree.PartTwo.Sec19.SolSeven.nodeStatement_holds
   have hSE : PartOne.Section7.StronglyEmbeddedFive :=
     PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 : PartOne.Section7.StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hB : PartOne.Section7.BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have h78 : ∀ (G : Type) [Group G] [Finite G] (hS : Standing4 G) (hU : uniqueFourUnique G)

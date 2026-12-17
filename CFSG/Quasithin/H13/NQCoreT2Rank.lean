@@ -6,41 +6,16 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5aAut
 public import CFSG.Quasithin.H13.NQCoreEscapingResidual
 public import CFSG.Quasithin.H13.NQCoreHYPair
 public import CFSG.Quasithin.H13.NQCoreHYTools
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.Quasithin.H13.NQCore
 
 open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem center_eq_bot_of_isSimpleGroup_of_isPerfect {S : Type*} [Group S] [IsSimpleGroup S]
-    (hS : Group.IsPerfect S) : center S = ⊥ := by
-  rcases (inferInstance : (center S).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hc : commutator S = ⊥ := by
-      rw [_root_.commutator_def, commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [mem_centralizer_iff]
-      intro y _
-      exact mem_center_iff.mp (h ▸ mem_top x) y
-    rw [hS.commutator_eq_top] at hc
-    exact top_ne_bot hc
-
-theorem center_eq_bot_of_conj_injective {S : Type*} [Group S]
-    (h : Function.Injective (MulAut.conj : S →* MulAut S)) : center S = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [mem_bot]
-  apply h
-  rw [map_one]
-  ext x
-  rw [MulAut.conj_apply, MulAut.one_apply, ← mem_center_iff.mp hz x, mul_inv_cancel_right]
-
-theorem center_eq_bot_of_mulEquiv {S S' : Type*} [Group S] [Group S'] (e : S ≃* S')
-    (h : center S' = ⊥) : center S = ⊥ := by
-  rw [← map_center_mulEquiv e] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
 
 theorem conjNormal_injective_of_two_quotient {B : Type*} [Group B] {Yb : Subgroup B}
     [Yb.Normal] (hZ : center ↥Yb = ⊥) (h2 : ∀ b : B, ∃ k : ℕ, b ^ 2 ^ k ∈ Yb)
@@ -158,7 +133,7 @@ theorem pRank_quotient_pCore_le_two_of_models {Q : Type} [Group Q] [Finite Q]
     rw [hφ, MonoidHom.comp_apply, hq, MulAut.conjNormal_val]
   have hU : ¬ CFSG.Blueprint.LieModel (↥Y ⧸ CFSG.pCore 2 ↥Y) .PSU 3 3 1 := by
     intro hU
-    have hU' := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eY.symm hU
+    have hU' := Blueprint.LieModel.of_mulEquiv eY.symm hU
     obtain ⟨D₁, D₂, hP₁, hP₂, hD₁, hD₂, hgen⟩ :=
       Setup.X5.unitary_three_at_three_overgroups_not_minimal hU' hInn
         (isSylowTwoOf_map_range_of_top hT φ)
@@ -186,7 +161,7 @@ theorem pRank_quotient_pCore_le_two_of_models {Q : Type} [Group Q] [Finite Q]
     rcases hE with h5 | hL | hU'
     · obtain ⟨e5⟩ := h5
       exact Or.inl ⟨eY.trans e5⟩
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eY.symm hL)
+    · exact Or.inr (Blueprint.LieModel.of_mulEquiv eY.symm hL)
     · exact absurd hU' hU
   have hZ : center ↥Yb = ⊥ := by
     rcases hE' with h5 | hL
@@ -194,9 +169,9 @@ theorem pRank_quotient_pCore_le_two_of_models {Q : Type} [Group Q] [Finite Q]
       have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
         alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup ↥Yb := e5.isSimpleGroup
-      exact center_eq_bot_of_isSimpleGroup_of_isPerfect hperf
+      exact center_eq_bot_of_simple_perfect hperf
     · obtain ⟨e3⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL
-      exact center_eq_bot_of_mulEquiv e3
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e3
         (center_eq_bot_of_conj_injective CFSG.LieType.SteinbergBR.AutGL32.conj_injective)
   have hθ := conjNormal_injective_of_two_quotient hZ h2
     CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
@@ -228,8 +203,8 @@ theorem stmtEscapingSingleTwoRank_holds :
     rcases hmodels with h5 | hL | hU
     · obtain ⟨e5⟩ := h5
       exact Or.inl ⟨e.trans e5⟩
-    · exact Or.inr (Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hL))
-    · exact Or.inr (Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hU))
+    · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e.symm hL))
+    · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv e.symm hU))
   exact (pRank_quotient_pCore_le_two_of_models hT'syl hXlt hmax hYT hYp hE).1
 
 end CFSG.Quasithin.H13.NQCore

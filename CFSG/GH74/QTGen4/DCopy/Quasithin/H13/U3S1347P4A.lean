@@ -28,7 +28,7 @@ theorem s1347_a6_of_K2_F4 (h1332 : Stmt13_3_2_F4)
   have hcN : c ∈ normalizer (V : Set G) := S.frame.L_le (o2Z_le_L hcZ)
   have hcH : c ∈ H₂ := by
     have hcL2 : c ∈ l2Of S := by
-      refine A6.oTwoRes_mono (fun y hy => mem_inf.2 ⟨o2Z_le_L hy, ?_⟩) hcl0
+      refine ASVolI.burnsideF4j_oTwoRes_mono (fun y hy => mem_inf.2 ⟨o2Z_le_L hy, ?_⟩) hcl0
       exact centralizer_le_normalizer _ (centralizer_le
         (SetLike.coe_subset_coe.2 (S.pre_le_V _)) (s134_o2Z_le_centralizer S hy))
     rw [← hK₂] at hcL2
@@ -49,7 +49,7 @@ theorem s1347_a6_of_K2_F4 (h1332 : Stmt13_3_2_F4)
   rw [h3] at hm
   rcases (Nat.dvd_prime Nat.prime_three).1 (Dvd.intro _ hm) with h1 | h1
   ·
-    have hcT : c ∈ T := relIndex_eq_one.1 h1 (mem_sup_right (mem_zpowers c))
+    have hcT : c ∈ T := relIndex_eq_one.1 h1 (Subgroup.mem_sup_right (mem_zpowers c))
     apply hcO
     have hco : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one hc3
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp S.h13.sylow.1) ⟨c, hcT⟩

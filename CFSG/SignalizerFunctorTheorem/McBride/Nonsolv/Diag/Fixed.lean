@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,11 +55,6 @@ theorem isSemisimple_of_isDirectProduct_lcal [Finite G] {K : Subgroup G}
   rw [hsc]
   exact hK
 
-theorem centralizer_zpowers (a : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
-      Subgroup.centralizer {a} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem projIn_inf_centralizer_eq_self [Finite G] {p : ℕ} (hp : p.Prime) {K : Subgroup G}
     (hK : IsDirectProduct (lcal K) K) {a : G} (haK : a ∈ Subgroup.normalizer (K : Set G))
     (hap : a ^ p = 1) {J : Subgroup G} (hJ : J ∈ lcal K)
@@ -68,7 +65,7 @@ theorem projIn_inf_centralizer_eq_self [Finite G] {p : ℕ} (hp : p.Prime) {K : 
       J.map (MulAut.conj b).toMonoidHom ∈ lcal K :=
     fun b hb _ hJ' => map_conj_mem_lcal hJ' (hZ hb)
   have h1 := projIn_centralizer_eq hK hper hJ
-  rw [centralizer_zpowers, zpowers_inf_eq_bot hp hap haJ] at h1
+  rw [centralizer_zpowers_om, zpowers_inf_eq_bot hp hap haJ] at h1
   rw [h1]
   refine le_antisymm inf_le_left fun x hx => Subgroup.mem_inf.mpr ⟨hx, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
@@ -147,25 +144,25 @@ theorem sameBlock_map_conj_of_ne {p : ℕ} (hp : p.Prime) {S : Set (Subgroup G)}
     SameBlock S Y J (J.map (MulAut.conj a).toMonoidHom) := by
   let R : Subgroup G :=
     { carrier := {c | c ∈ A ∧ SameBlock S Y J (J.map (MulAut.conj c).toMonoidHom)}
-      one_mem' := ⟨one_mem A, by rw [map_conj_one]; exact SameBlock.refl _ _ _⟩
+      one_mem' := ⟨one_mem A, by rw [map_conj_one']; exact SameBlock.refl _ _ _⟩
       mul_mem' := by
         rintro c d ⟨hcA, hc⟩ ⟨hdA, hd⟩
         refine ⟨mul_mem hcA hdA, ?_⟩
         have h1 := SameBlock.map_conj (hAS c hcA) (hAS c⁻¹ (inv_mem hcA)) (hAY hcA) hd
-        rw [L514.map_conj_map_conj] at h1
+        rw [Subgroup.map_conj_map_conj] at h1
         exact hc.trans h1
       inv_mem' := by
         rintro c ⟨hcA, hc⟩
         refine ⟨inv_mem hcA, ?_⟩
         have h1 := SameBlock.map_conj (hAS c⁻¹ (inv_mem hcA))
           (hAS c⁻¹⁻¹ (inv_mem (inv_mem hcA))) (hAY (inv_mem hcA)) hc
-        rw [L514.map_conj_map_conj, inv_mul_cancel, map_conj_one] at h1
+        rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at h1
         exact h1.symm }
   have hgR : g ∈ R := ⟨Subgroup.zpowers_le.mpr haA hg, hJg⟩
   by_contra hcon
   have haR : a ∉ R := fun h => hcon h.2
   have h1 : g ∈ Subgroup.zpowers a ⊓ R := ⟨hg, hgR⟩
   rw [zpowers_inf_eq_bot hp hap haR, Subgroup.mem_bot] at h1
-  exact hgJ (by rw [h1, map_conj_one])
+  exact hgJ (by rw [h1, map_conj_one'])
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag

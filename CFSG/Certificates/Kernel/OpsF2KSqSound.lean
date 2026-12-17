@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.OpsF2KSq
 public import Certificates.Data.CFSGNative.SectionRank.F2
 import all CFSG.Certificates.Kernel.OpsF2KSound
 import all CFSG.Certificates.Kernel.LocalCompCubSound
+import CFSG.Init.Core
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
 
 public section
 
@@ -51,7 +54,7 @@ private theorem normalFormOK2_of_K {d r t X Y : Nat} (ht : t < d)
     exact appBase_unpackR d r [X, Y] j (pw2 t)
   rw [hvi, hvj]
   refine vne_of_beq (appBaseK_lt d r [X, Y] i _ hu) (appBaseK_lt d r [X, Y] j _ hu) ?_
-  rw [CFSG.KC.LocalComp.Cub.nat_beq_false.mpr hpair]
+  rw [beqF_iff.mpr hpair]
   rfl
 
 private theorem lt16 {e : Nat} (h : e < 65536) : e < 2 ^ 16 := h.trans_eq (by norm_num)
@@ -76,13 +79,13 @@ theorem squareCheck_of_K {d A B : Nat} {csA csB : List Char} {D : SqData}
   generalize getR d (runK d A B D.nregs D.prog) D.rh = H at *
   have e1 : (ops2 d).eq ((ops2 d).pow (unpackR d X) D.r) (ops2 d).one = true := by
     rw [← unpackR_powK (lt16 hr16), ← unpackR_idF_eq_one]
-    exact eq_of_beq hX
+    exact Ops2.eq_unpack hX
   have e2 : (ops2 d).eq ((ops2 d).pow (unpackR d Y) D.r) (ops2 d).one = true := by
     rw [← unpackR_powK (lt16 hr16), ← unpackR_idF_eq_one]
-    exact eq_of_beq hY
+    exact Ops2.eq_unpack hY
   have e3 : (ops2 d).eq ((ops2 d).pow (unpackR d H) D.oh) (ops2 d).one = true := by
     rw [← unpackR_powK (lt16 hoh16), ← unpackR_idF_eq_one]
-    exact eq_of_beq hH
+    exact Ops2.eq_unpack hH
   have e4 : (ops2 d).eq ((ops2 d).mul (unpackR d X) (unpackR d Y))
       ((ops2 d).mul (unpackR d Y) (unpackR d X)) = true := commOK_of_commK hXY
   have e5 : (ops2 d).conjOK (unpackR d H) (unpackR d X)

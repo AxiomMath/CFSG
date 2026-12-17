@@ -11,8 +11,6 @@ open CFSG.Sporadic.Schreier.Native CFSG.Certificates
 
 variable {n : ℕ}
 
-theorem size_compT (P Q : Table) : (compT n P Q).size = n := Array.size_ofFn
-
 theorem beq_iff_of_rep {A B : Table} {g h : Equiv.Perm (Fin n)} (hA : Rep n A g)
     (hB : Rep n B h) (hsA : A.size = n) (hsB : B.size = n) : (A == B) = true ↔ g = h := by
   rw [beq_iff_eq]

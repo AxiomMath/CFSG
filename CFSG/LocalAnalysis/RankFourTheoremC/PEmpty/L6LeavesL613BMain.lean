@@ -44,7 +44,6 @@ public import CFSG.LieType.Seitz.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
@@ -97,16 +96,15 @@ public import CFSG.RankThree.PartTwo.KFacts.K71OddChar
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
 public import Certificates.Certificate8160
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs_2
 
 public section
 
@@ -209,7 +207,7 @@ theorem kGL613b_of_facts
     obtain ⟨L₀, hL₀, -⟩ := CFSG.AGLEmbedding.isKProper_not_hasPrimeConstraint_catalog_component
       hS.toGlobal.d1Global.kProper M hx.ne_top p hp
       (fun h => hpc (CFSG.LocalAnalysis.RankThreeTheoremC.isPConstrained_of_hasPrimeConstraint h))
-    exact hNPC (L613B.hasNormalPComplement_of_unique h291 (L613B.plane65_of_situation hS hx hz)
+    exact hNPC (L613B.hasNormalPComplement_of_unique h291 (p65_plane65 hS hx hz)
       (normalizer_plane_le hS hx hz) L₀ hL₀ (fun K' hK' => hno K' L₀ hK' hL₀))
   have hβs := hβ p ↥M _ _ _ hpl hcomp2
   obtain ⟨C₀, hC₀⟩ := exists_component_of_section hYM hzY hzord hsec hβs.centreless
@@ -289,13 +287,13 @@ theorem kGL613b_of_facts
       rw [← hyo]
       exact (Subgroup.orderOf_coe (⟨y, hyM⟩ : ↥M)).symm
     have h3 := hr ↥M p f hp hf hf5 hlt hKM
-      (fun C => ⟨L613.isSimpleGroup_of_component C.2 (hβs.centreless C), hfC C⟩)
+      (fun C => ⟨RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot C.2 (hβs.centreless C), hfC C⟩)
       (le_of_eq hβs.card_components.symm)
       (fun C D => by
         obtain ⟨k, hk⟩ := hβs.transitive C D
         exact ⟨(⟨x, hxM⟩ : ↥M) ^ k, by rw [map_pow]; exact congrArg Subtype.val hk⟩)
       (P.subtype hS.sylow_le) hnab hcent ⟨y, hyM⟩ hyo'
-    rw [← pRank_map_subtype hf.one_lt, L613.map_centralizer_subtype hyM] at h3
+    rw [← pRank_map_subtype hf.one_lt, RankThree.PartOne.KFU.map_centralizer_subtype hyM] at h3
     exact h3
 
 end Facts

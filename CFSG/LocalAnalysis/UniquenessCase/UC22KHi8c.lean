@@ -15,6 +15,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.LocalAnalysis.UniquenessCase.UCR638
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -40,7 +44,7 @@ theorem isMax_inf_sup (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D Ch) (h51 
   set Ii : Subgroup G := proofIi D (preN D (Nb i)) with hIidef
   have hIU : Ii ≤ D.U := P22x.proofIi_le D (preN_le_M D (Nb i))
   have hIel : IsElemAbelian 2 Ii := (uc22p22xf_hel D).mono hIU
-  have hIT : Ii ≤ D.T := hIU.trans (uc22p22xf_UleT D)
+  have hIT : Ii ≤ D.T := hIU.trans (Data.u_le_T D)
   have hAJ : A ≤ jOf D.T := le_jOf_of_isMax hA
   have hAN : A ≤ proofN D := hAJ.trans (uc22p22e_jOf_le D.sylowM)
   obtain ⟨hAT, hAel, hAmax⟩ := hA
@@ -180,7 +184,7 @@ theorem KLift.commutator_omegaZJ22_le (D : Data G) (Ch : Choice2011 G) (h2 : S22
   have hJQ : jOf D.T ≤ normalizer (Q : Set G) := by
     intro a ha
     have haS := P22s.jOf_le_proofS D ha
-    exact mem_normalizer_commutator (uc22p22x_S_normalizes D Ch h2 h3 h51 hH c m Nb hNb i haS).2.2
+    exact mem_normalizer_commutator_of_mem (uc22p22x_S_normalizes D Ch h2 h3 h51 hH c m Nb hNb i haS).2.2
       (Subgroup.le_normalizer ha)
   let Yg : Subgroup G :=
     { carrier := {a | a ∈ normalizer (Q : Set G) ∧ ∀ w ∈ W, ⁅w, a⁆ ∈ Q}
@@ -225,7 +229,7 @@ theorem KLift.commutator_omegaZJ22_le (D : Data G) (Ch : Choice2011 G) (h2 : S22
           rw [hWel.comm hy.1 hx']
           group
         rwa [this] at hx
-    obtain ⟨x, hx, y, hy, rfl⟩ := P22s.exists_mul_of_mem_sup hDN hw
+    obtain ⟨x, hx, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hDN hw
     have hya : y * a = a * y := (Subgroup.mem_centralizer_iff.1 hy.2 a ha).symm
     have e : ⁅x * y, a⁆ = ⁅x, a⁆ := by
       simp only [commutatorElement_def]

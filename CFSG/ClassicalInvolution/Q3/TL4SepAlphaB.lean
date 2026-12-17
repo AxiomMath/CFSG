@@ -47,7 +47,7 @@ theorem nbrGen_le_centralizer_of_alpha (hd : TightDatum R S t)
   obtain ⟨u, hu⟩ := hF.inv J hJ.2.1
   obtain ⟨-, -, P, hP, hPJ, hPN⟩ := hJ.2
   exact le_centralizer_of_alpha_sep (hd.isUniqueInvolution_core.conj g) hu (hF.twoGroup J hJ.2.1)
-    (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hd.hypOmegaGen hJ.2.1 hP hPJ) hPN
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hd.hypOmegaGen hJ.2.1 hP hPJ) hPN
     (hF.tight J hJ.2.1 u hu) (hα.at_conj hd g hJ.2 hu)
 
 section Cit3

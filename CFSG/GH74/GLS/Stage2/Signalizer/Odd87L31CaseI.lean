@@ -8,6 +8,7 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpLift
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Dih
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2CyclicFour
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveTwoGroups
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,11 +24,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
       ∃ T₁ : Subgroup G, T₁ ≤ T ∧ (T ⊓ Jx x) ⊔ T₁ = T ∧ T₁ ⊓ Jx x = ⊥ ∧ IsDihedral ↥T₁
 
 section Basic
-
-theorem l31_isDihedral_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : IsDihedral B) :
-    IsDihedral A := by
-  obtain ⟨m, k, hm, hk, ⟨f⟩⟩ := h
-  exact ⟨m, k, hm, hk, ⟨e.trans f⟩⟩
 
 theorem l31_dihTwo_of_isDihedral {Y : Type} [Group Y] (hD : IsDihedral Y) (h2 : IsPGroup 2 Y) :
     ∃ n : ℕ, 2 ≤ n ∧ Nonempty (Y ≃* DihedralGroup (2 ^ (n - 1))) := by
@@ -55,39 +51,19 @@ theorem l31_eq_one_of_sq_of_odd {K : Type} [Group K] (N : Subgroup K)
   · rw [h] at hodd
     exact absurd hodd (by decide)
 
-theorem l31_exists_involution {G : Type} [Group G] [Finite G] {Q : Subgroup G}
-    (hQ : IsPGroup 2 ↥Q) (hne : Q ≠ ⊥) : ∃ r ∈ Q, orderOf r = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hQ.exists_card_eq
-  have hn1 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.eq_bot_of_card_eq Q (by simpa using hn))
-  have h2 : 2 ∣ Nat.card ↥Q := by
-    rw [hn]
-    exact dvd_pow_self 2 hn1
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥Q) 2 h2
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
 end Basic
 
 section Sylow
 
 variable {G : Type} [Group G]
 
-theorem l31_exists_sylow_ge {K A : Subgroup G} (hAK : A ≤ K) (hA : IsPGroup 2 ↥A) :
-    ∃ T : Subgroup G, CFSG.ABGLocalTools.IsSylowOf 2 T K ∧ A ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hA.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨Q.map K.subtype, ⟨Q, rfl⟩, fun a ha => ?_⟩
-  exact ⟨⟨a, hAK ha⟩, hQ ha, rfl⟩
-
 theorem l31_exists_dihedral_ge {X₀ A : Subgroup G}
     (hF : ∀ P : Sylow 2 ↥X₀, IsDihedral ↥P) (hAX : A ≤ X₀) (hA : IsPGroup 2 ↥A) :
     ∃ D : Subgroup G, A ≤ D ∧ D ≤ X₀ ∧ IsPGroup 2 ↥D ∧ IsDihedral ↥D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T, ⟨Q, rfl⟩, hAT⟩ := l31_exists_sylow_ge hAX hA
+  obtain ⟨T, ⟨Q, rfl⟩, hAT⟩ := P27.exists_isSylowOf_ge_of_le' hAX hA
   refine ⟨_, hAT, map_subtype_le _, Q.isPGroup.map X₀.subtype, ?_⟩
-  exact l31_isDihedral_of_equiv
+  exact isDihedral_congr
     (Subgroup.equivMapOfInjective (Q : Subgroup ↥X₀) X₀.subtype X₀.subtype_injective).symm (hF Q)
 
 end Sylow
@@ -131,7 +107,7 @@ theorem l31_inf_eq_bot
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hQne
-  obtain ⟨r, hrQ, hr2⟩ := l31_exists_involution hQ hQne
+  obtain ⟨r, hrQ, hr2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hQ hQne
   set N : Subgroup ↥J₀ := pPrimeCore 2 ↥J₀ with hNdef
   have hNn : N.Normal := pPrimeCore_normal
   have hNodd : Odd (Nat.card N) :=
@@ -161,16 +137,16 @@ theorem l31_inf_eq_bot
     have e : ↥(PG.subgroupOf D₀) ≃* ↥PG := Subgroup.subgroupOfEquivOfLe hPD₀
     rcases subgroup_of_dihedral hD₀d (PG.subgroupOf D₀) with h | h
     · exact absurd (e.isCyclic.mp h) hPGnc
-    · exact l31_isDihedral_of_equiv e.symm h
+    · exact isDihedral_congr e.symm h
   have hP'dih : IsDihedral ↥(P.map (QuotientGroup.mk' N)) :=
-    l31_isDihedral_of_equiv (eP.symm.trans ePG) hPGdih
+    isDihedral_congr (eP.symm.trans ePG) hPGdih
   have hcenter : Odd (Nat.card ↥(center (↥J₀ ⧸ N))) := by
     obtain ⟨n, hn, ⟨e⟩⟩ := l31_dihTwo_of_isDihedral hP'dih
       (P.isPGroup.map (QuotientGroup.mk' N))
     exact odd_card_center_of_quasisimple_dihedral
       ⟨hperf.commutator_eq_top, hsimp⟩ ⟨P.mapSurjective hπ, n, hn, ⟨e⟩⟩
   have hPGne : PG ≠ ⊥ := fun h => hPGnc (by rw [h]; infer_instance)
-  obtain ⟨a₀, ha₀PG, ha₀2⟩ := l31_exists_involution hPG2 hPGne
+  obtain ⟨a₀, ha₀PG, ha₀2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hPG2 hPGne
   have ha₀1 : a₀ ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at ha₀2
@@ -293,7 +269,7 @@ theorem l31_embed {T J R T₁ : Subgroup G} (hTn : T ≤ normalizer (J : Set G))
   have hψ : Function.Injective ψ := e.symm.injective.comp hg₂inj
   rcases subgroup_of_dihedral hd ψ.range with h | h
   · exact Or.inl ((MonoidHom.ofInjective hψ).isCyclic.mpr h)
-  · exact Or.inr (l31_isDihedral_of_equiv (MonoidHom.ofInjective hψ) h)
+  · exact Or.inr (isDihedral_congr (MonoidHom.ofInjective hψ) h)
 
 end Embed
 
@@ -325,7 +301,7 @@ theorem l31_a_nonCentral
   have _ := hsR
   have hRC : R ≤ centralizer ({s} : Set G) := fun r hr =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hsZ r hr)
-  obtain ⟨T, hT, hRT⟩ := l31_exists_sylow_ge hRC hR
+  obtain ⟨T, hT, hRT⟩ := P27.exists_isSylowOf_ge_of_le' hRC hR
   obtain ⟨T₁, hT₁T, hsup, hinf, hdih⟩ := hT1 G z k S hctx hk s hs T hT
   have hbot : R ⊓ Jx s = ⊥ :=
     l31_inf_eq_bot (hNCD G z k S hctx s hs) hJ₀ (inf_le_right.trans (l31_Jx_le_O2Of s))

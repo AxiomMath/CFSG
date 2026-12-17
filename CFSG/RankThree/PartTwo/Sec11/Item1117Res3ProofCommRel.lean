@@ -2,6 +2,8 @@ module
 
 import CFSG.RankThree.PartTwo.Sec11.Item1117ProofField
 public import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,18 +28,6 @@ theorem not_dvd_of_cube_eq_one {k : ℤ} (h1 : (9 : ℤ) ∣ k ^ 3 - 1) (h2 : (9
   generalize (k : ZMod 9) = t at e1 e2
   revert t
   decide
-
-theorem inv_mul_zpow_mul {G : Type*} [Group G] (g y : G) (m : ℤ) :
-    g⁻¹ * y ^ m * g = (g⁻¹ * y * g) ^ m := by
-  have e := map_zpow (MulAut.conj g⁻¹) y m
-  simp only [MulAut.conj_apply, inv_inv] at e
-  exact e
-
-theorem inv_mul_pow_mul {G : Type*} [Group G] (g y : G) (m : ℕ) :
-    g⁻¹ * y ^ m * g = (g⁻¹ * y * g) ^ m := by
-  have e := map_pow (MulAut.conj g⁻¹) y m
-  simp only [MulAut.conj_apply, inv_inv] at e
-  exact e
 
 end Arith
 
@@ -98,7 +88,7 @@ theorem step1119Comm_concl_of_relations (hbig : Sec11Big G A c L a R Y d x s r g
   set N := Subgroup.closure ({x ^ 9, v ^ 3} : Set G) with hN
   have hcube : ∀ w ∈ Subgroup.closure ({y, v} : Set G), w ^ 3 ∈ N := by
     intro w hw
-    obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hyv.eq hw
+    obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hyv.eq hw
     rw [((hyv.zpow_zpow i j)).mul_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul,
       mul_comm i, mul_comm j, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, ← hx9]
     exact N.mul_mem (N.zpow_mem (Subgroup.subset_closure (by simp)) _)
@@ -111,7 +101,7 @@ theorem step1119Comm_concl_of_relations (hbig : Sec11Big G A c L a R Y d x s r g
   refine ⟨v, ?_, ?_, ?_, 1, N.one_mem, by rw [mul_one, hv, hy']; group⟩
   ·
     intro hvN
-    obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcomm9 hvN
+    obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcomm9 hvN
     obtain ⟨n, hn⟩ := hP3 ⟨v, hvP⟩
     have hvn : v ^ 3 ^ n = 1 := by simpa using congrArg Subtype.val hn
     have hvy : v ∈ Subgroup.zpowers y := by

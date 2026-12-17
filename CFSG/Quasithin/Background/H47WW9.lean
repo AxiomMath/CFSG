@@ -63,9 +63,6 @@ theorem rho9G_sig9_outer {p : ℕ} (hp : 64 ≤ p) (hp' : p < 128) :
   rw [rho9G_apply, hr, sig9_left, toGL_uSL]
   congr 1
 
-theorem actsBy_cols9_sig9 {p : ℕ} (hp : p < 128) :
-    ActsBy (MaskCoords.std 9) (rho9G (sig9 p)) (cols9 p) := actsBy_cols9 hp
-
 theorem isInvN_of_actsBy {s : MulAut W9} {cs : List ℕ} (hA : ActsBy (MaskCoords.std 9) s cs)
     (hs2 : s * s = 1) (hcs : AllLt 9 cs = true) : isInvN 9 cs = true := by
   unfold isInvN
@@ -86,7 +83,7 @@ theorem rk_fixV_inner_le {p : ℕ} (hp : p < 64) (hp0 : p ≠ 0) {s : MulAut W9}
     rk ↥(fixV (Subgroup.zpowers s)) ≤ 5 := by
   have hA : ActsBy (MaskCoords.std 9) s (cols9 p) := by
     rw [hs]
-    exact actsBy_cols9_sig9 (by omega)
+    exact CFSG.Quasithin.H13.Ch9.L34M.actsBy_cols9 (by omega)
   have hinv := isInvN_of_actsBy hA hs2 (allLt_cols9 (by omega : p < 128))
   have hc := List.all_eq_true.1 chkIn9 p (List.mem_range.2 hp)
   simp only [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at hc
@@ -111,7 +108,7 @@ theorem rk_fixV_outer_eq {p : ℕ} (hp64 : 64 ≤ p) (hp' : p < 128) {s : MulAut
     rk ↥(fixV (Subgroup.zpowers s)) = 6 := by
   have hA : ActsBy (MaskCoords.std 9) s (cols9 p) := by
     rw [hs]
-    exact actsBy_cols9_sig9 hp'
+    exact CFSG.Quasithin.H13.Ch9.L34M.actsBy_cols9 hp'
   have hinv := isInvN_of_actsBy hA hs2 (allLt_cols9 hp')
   have hmem : p ∈ outW9.map Prod.fst := by
     have hc := List.all_eq_true.1 chkOutCover (p - 64) (List.mem_range.2 (by omega))
@@ -203,7 +200,7 @@ theorem w9_outer_of_rank {t : MulAut W9} (ht : t * t = 1) (hN : t ∈ rho9G.rang
       h * t * h⁻¹ = rho9 (Matrix.SpecialLinearGroup.toGL u) * fld9 := by
   obtain ⟨h, hh, p, hp, hsh⟩ := exists_sylow_w9 ht hN
   have hsum : rk ↥(commV (Subgroup.zpowers t)) + rk ↥(fixV (Subgroup.zpowers t)) = 9 :=
-    (rk_commV_zpowers_eq_sub t).trans rk_W9
+    (rk_commV_add_rk_fixV t).trans rk_W9
   have hc : rk ↥(fixV (Subgroup.zpowers (h * t * h⁻¹))) = rk ↥(fixV (Subgroup.zpowers t)) :=
     rk_fixV_zpowers_conj h t
   have hfix : rk ↥(fixV (Subgroup.zpowers (rho9G (sig9 p)))) = 6 := by
@@ -263,7 +260,7 @@ theorem w9_rank_of_fld {t : MulAut W9} (ht : t * t = 1) {l : MulAut W9} (hl : l 
       rw [hfld]
       exact img9.mul_mem (img9.inv_mem hl) ht_img
   have hsum : rk ↥(commV (Subgroup.zpowers t)) + rk ↥(fixV (Subgroup.zpowers t)) = 9 :=
-    (rk_commV_zpowers_eq_sub t).trans rk_W9
+    (rk_commV_add_rk_fixV t).trans rk_W9
   omega
 
 end CFSG.Quasithin.H47W

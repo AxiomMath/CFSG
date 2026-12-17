@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.CentConfig
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.HeLat
 public import CFSG.Quasithin.Vol2.KGFactC31HeSx
+import Certificates.Kernel.He7223.GlueNorm
+import Certificates.Kernel.He7223.GlueOrd
+import Certificates.Kernel.SchreierFam.He725F
+import CFSG.Shared.Certificates.Kernel.He7223.GlueOrd
 
 public section
 
@@ -105,7 +109,7 @@ theorem KConfig.he_not_w7
     rw [hC, hNdef]
     exact He.Emb.normalizer_comap hι Q_le_heP
   have hNc : Nat.card ↥N = 21504 := by
-    rw [hNdef, hι.card_comap (Y := heP ⊓ eNorm basis_Q) inf_le_left, heP_inf_eNorm_Q, card_N7]
+    rw [hNdef, hι.card_comap (Y := heP ⊓ eNorm basis_Q) inf_le_left, heP_inf_eNorm_Q, CertificateChecks.KernelHe7223.card_n7Grp]
   have hLN : L ≤ N := by
     rw [← hN]
     exact h.le_normalizer_centralizer
@@ -142,7 +146,7 @@ theorem KConfig.he_not_w7
     rcases hw with hw | hw
     · rw [hw, ← hay]
       exact Subgroup.mem_map_of_mem ι haL
-    · rw [hw, elt_l7Gen]
+    · rw [hw, CertificateChecks.KernelSchreierFam.He725.w1_elt]
       have h : ι (b * a * b⁻¹) = elt c7W * elt x7W * (elt c7W)⁻¹ := by
         rw [map_mul, map_mul, map_inv, hb, hay]
       rw [← h]
@@ -179,7 +183,7 @@ theorem KConfig.he_eq_w5
     rw [hC, hNdef]
     exact He.Emb.normalizer_comap hι E_le_heP
   have hNc : Nat.card ↥N = 138240 := by
-    rw [hNdef, hι.card_comap (Y := heP ⊓ eNorm basis_E) inf_le_left, heP_inf_eNorm_E, card_Ns]
+    rw [hNdef, hι.card_comap (Y := heP ⊓ eNorm basis_E) inf_le_left, heP_inf_eNorm_E, CertificateChecks.KernelHe7223.card_nsGrp]
   have hLN : L ≤ N := by
     rw [← hN]
     exact h.le_normalizer_centralizer
@@ -200,7 +204,7 @@ theorem KConfig.he_eq_w5
     exact Subgroup.comap_mono Ls_le
   have hi : (lGrp.comap ι).relIndex N ≤ 4 := by
     have h1 := (lGrp.comap ι).relIndex_mul_card (K := N)
-    rw [inf_eq_left.mpr hLsN, hNc, hι.card_comap hLsP, card_Ls] at h1
+    rw [inf_eq_left.mpr hLsN, hNc, hι.card_comap hLsP, CertificateChecks.KernelHe7223.card_lGrp] at h1
     omega
   have hL_le : L ≤ lGrp.comap ι :=
     le_of_perfect_of_relIndex_le hLN h.perfect hi
@@ -210,7 +214,7 @@ theorem KConfig.he_eq_w5
     rw [hNdef, Subgroup.mem_comap, hay]
     exact Ls_le y5_mem_Ls
   have hoa : orderOf a = 5 := by
-    rw [← orderOf_injective ι hι.inj, hay, orderOf_y5]
+    rw [← orderOf_injective ι hι.inj, hay, CertificateChecks.KernelHe7223.orderOf_y5]
   have hNp : ¬ 5 ^ 2 ∣ Nat.card N := by rw [hNc]; norm_num
   have haL : a ∈ L := M24.mem_of_sylow haN hoa hNp hLN hNL hy ⟨k, hyk⟩ hy1
   have hLsM : lGrp ≤ L.map ι := by

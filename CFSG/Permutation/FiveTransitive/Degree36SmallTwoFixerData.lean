@@ -112,7 +112,7 @@ theorem order_three_fixed_cases
   obtain ⟨k,hk⟩ := Equiv.Perm.cycleType_prime_order (σ := z.val) (by rw [hzv]; norm_num)
   have hsum := z.val.sum_cycleType
   rw [hk,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hzv] at hsum
-  have hle : z.val.support.card ≤ 36 := hcard ▸ Finset.card_le_univ z.val.support
+  have hle : z.val.supportFinset.card ≤ 36 := hcard ▸ Finset.card_le_univ z.val.supportFinset
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.val.sum_cycleType,hcard] at hlt ⊢
   omega
 

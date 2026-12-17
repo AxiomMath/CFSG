@@ -21,8 +21,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -246,7 +247,7 @@ theorem BenderType.card_le_of_sq_eq_one
     {K : Type*} [Group K] [Finite K] {n i e : ℕ}
     (h : BenderType K n i e) (E : Subgroup K) (hsq : ∀ x ∈ E, x * x = 1) :
     Nat.card E ≤ 2 ^ n := by
-  have hEp : IsPGroup 2 E := isPGroup_two_of_mul_self_eq_one hsq
+  have hEp : IsPGroup 2 E := isPGroup_of_mul_self hsq
   obtain ⟨Q, hEQ⟩ := hEp.exists_le_sylow
   obtain ⟨t, hc⟩ := h.exists_benderCore Q
   have hEZ : E ≤ rootCenter (Q : Subgroup K) := hc.elemAbelian_le_rootCenter hEQ hsq
@@ -255,7 +256,7 @@ theorem BenderType.card_le_of_sq_eq_one
 
 theorem card_le_of_sq_eq_one_psl2 {m : ℕ} (hm : 1 ≤ m) (E : Subgroup (PSL2Model m))
     (hsq : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 2 ^ m := by
-  have hEp : IsPGroup 2 E := isPGroup_two_of_mul_self_eq_one hsq
+  have hEp : IsPGroup 2 E := isPGroup_of_mul_self hsq
   obtain ⟨k, hk⟩ := hEp.exists_card_eq
   have hdvd : Nat.card E ∣ Nat.card (PSL2Model m) := Subgroup.card_subgroup_dvd_card E
   rw [show Nat.card (PSL2Model m) = 2 ^ m * ((2 ^ m) ^ 2 - 1) from card_psl2_even m hm,
@@ -324,7 +325,7 @@ theorem BenderType.card_le_of_sq_eq_one_aut
       rw [← map_mul]
       have : (x * x : E) = 1 := Subtype.ext (hsq x x.2)
       rw [this, map_one]
-    have hp : IsPGroup 2 f.range := isPGroup_two_of_mul_self_eq_one hsqr
+    have hp : IsPGroup 2 f.range := isPGroup_of_mul_self hsqr
     obtain ⟨S, hS⟩ := hp.exists_le_sylow
     have hcyc : IsCyclic S := h.isCyclic_sylow_outer S
     have hcycR : IsCyclic f.range :=

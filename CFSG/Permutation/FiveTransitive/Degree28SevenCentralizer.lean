@@ -59,17 +59,17 @@ theorem card_le_three
   let _ := hCempty
   have hm := hQ.card_modEq_card_fixedPoints C
   rw [Nat.card_eq_zero.mpr (Or.inl hCempty)] at hm
-  have hCcard : Nat.card C = 28 - z.val.support.card := by
+  have hCcard : Nat.card C = 28 - z.val.supportFinset.card := by
     change Nat.card (Function.fixedPoints z.val) = _
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.val.sum_cycleType,hcard]
-  have hthree : (28 - z.val.support.card) % 3 = 0 := by
+  have hthree : (28 - z.val.supportFinset.card) % 3 = 0 := by
     change Nat.card C % 3 = 0 % 3 at hm
     simpa only [hCcard,Nat.zero_mod] using hm
   have hp : Nat.Prime (orderOf z.val) := by rw [hzperm]; norm_num
   obtain ⟨m,hmcycle⟩ := Equiv.Perm.cycleType_prime_order hp
   have hsum := z.val.sum_cycleType
   rw [hmcycle,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hzperm] at hsum
-  have hsle := Finset.card_le_univ z.val.support
+  have hsle := Finset.card_le_univ z.val.supportFinset
   rw [hcard] at hsle
   have hmfour : m + 1 = 4 := by omega
   have hcycle : z.val.cycleType = {7,7,7,7} := by rw [hmcycle,hmfour,hzperm]; rfl

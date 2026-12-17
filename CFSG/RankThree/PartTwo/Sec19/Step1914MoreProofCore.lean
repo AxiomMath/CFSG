@@ -19,6 +19,9 @@ import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,33 +54,9 @@ theorem conj_mem_oUpperThreePrime {X : Subgroup Y} {x : Y} (hx : x ∈ X) {σ : 
     rw [e]
     exact inv_mem ha
 
-theorem isExtOf_of_mulEquiv' {X Z S T : Type*} [Group X] [Group Z] [Group S] [Group T]
-    (e : X ≃* Z) (h : Sec4.IsExtOf Z S T) : Sec4.IsExtOf X S T := by
-  obtain ⟨K, hK, ⟨eK⟩, ⟨eQ⟩⟩ := h
-  have hmap : (K.comap e.toMonoidHom).map e.toMonoidHom = K :=
-    Subgroup.map_comap_eq_self_of_surjective e.surjective K
-  refine ⟨K.comap e.toMonoidHom, hK.comap _, ⟨?_⟩, ⟨?_⟩⟩
-  · exact ((K.comap e.toMonoidHom).equivMapOfInjective e.toMonoidHom e.injective).trans
-      ((MulEquiv.subgroupCongr hmap).trans eK)
-  · exact (QuotientGroup.congr _ _ e hmap).trans eQ
-
-theorem inv_eq_sq_of_pow_three {x : Y} (hx : x ^ 3 = 1) : x⁻¹ = x ^ 2 := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [← pow_succ', hx]
-
 end General
 
 section MatGen
-
-theorem conj_pow_mem {M : Type*} [Group M] {O : Subgroup M} {q : M}
-    (hq : ∀ x ∈ O, q * x * q⁻¹ ∈ O) (n : ℕ) : ∀ x ∈ O, q ^ n * x * (q ^ n)⁻¹ ∈ O := by
-  induction n with
-  | zero => intro x hx; simpa using hx
-  | succ n ih =>
-    intro x hx
-    have e : q ^ (n + 1) * x * (q ^ (n + 1))⁻¹ = q * (q ^ n * x * (q ^ n)⁻¹) * q⁻¹ := by group
-    rw [e]
-    exact hq _ (ih x hx)
 
 theorem mem_of_blk_eq {O : Subgroup GL33} (hT : ∀ a b : ZMod 3, tMat a b ∈ O) {N D : yStd}
     (hN : (N : GL33) ∈ O) (hb : blk D = blk N) : (D : GL33) ∈ O := by
@@ -374,12 +353,12 @@ theorem glHom_M₁ (hf : IsAdapted f X₁ X₂ c) :
   rw [coe_qHatOne]
   have hX₂3 : X₂ ^ 3 = 1 := h.pow_three (h.le_E h.X₂_mem)
   refine glHom_eq_of_cols f _ 0 2 0 1 0 0 0 0 1 ?_ ?_ ?_
-  · rw [Sec13.normalizerMonoidHom_apply_val, f_zero hf, h.r1, coords_apply hf,
-      inv_eq_sq_of_pow_three hX₂3]
+  · rw [normalizerMonoidHom_apply_val, f_zero hf, h.r1, coords_apply hf,
+      inv_eq_sq hX₂3]
     simp [show (2 : ZMod 3).val = 2 from rfl]
-  · rw [Sec13.normalizerMonoidHom_apply_val, f_one hf, h.r2, coords_apply hf]
+  · rw [normalizerMonoidHom_apply_val, f_one hf, h.r2, coords_apply hf]
     simp [show (1 : ZMod 3).val = 1 from rfl]
-  · rw [Sec13.normalizerMonoidHom_apply_val, f_two hf, h.comm₁, mul_inv_cancel_right,
+  · rw [normalizerMonoidHom_apply_val, f_two hf, h.comm₁, mul_inv_cancel_right,
       coords_apply hf]
     simp [show (1 : ZMod 3).val = 1 from rfl]
 
@@ -390,17 +369,17 @@ theorem glHom_M₂ (hf : IsAdapted f X₁ X₂ c) :
   have hX₁3 : X₁ ^ 3 = 1 := h.pow_three (h.le_E h.X₁_mem)
   have hX₂3 : X₂ ^ 3 = 1 := h.pow_three (h.le_E h.X₂_mem)
   refine glHom_eq_of_cols f _ 2 2 0 2 1 0 0 0 1 ?_ ?_ ?_
-  · rw [Sec13.normalizerMonoidHom_apply_val, f_zero hf, h.r3, coords_apply hf,
-      inv_eq_sq_of_pow_three hX₂3, inv_eq_sq_of_pow_three hX₁3]
+  · rw [normalizerMonoidHom_apply_val, f_zero hf, h.r3, coords_apply hf,
+      inv_eq_sq hX₂3, inv_eq_sq hX₁3]
     simp only [show (2 : ZMod 3).val = 2 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_zero,
       mul_one]
     have hc : Commute X₂ X₁ := h.comm₁₂.symm
     exact (hc.pow_pow 2 2).eq
-  · rw [Sec13.normalizerMonoidHom_apply_val, f_one hf, h.r4, coords_apply hf]
+  · rw [normalizerMonoidHom_apply_val, f_one hf, h.r4, coords_apply hf]
     simp only [show (2 : ZMod 3).val = 2 from rfl, show (1 : ZMod 3).val = 1 from rfl,
       show (0 : ZMod 3).val = 0 from rfl, pow_zero, pow_one, mul_one]
     rw [mul_assoc, ← h.comm₁₂, ← mul_assoc, ← sq]
-  · rw [Sec13.normalizerMonoidHom_apply_val, f_two hf, h.comm₂, mul_inv_cancel_right,
+  · rw [normalizerMonoidHom_apply_val, f_two hf, h.comm₂, mul_inv_cancel_right,
       coords_apply hf]
     simp [show (1 : ZMod 3).val = 1 from rfl]
 
@@ -445,9 +424,9 @@ theorem isIrreducibleOn_K :
         Subgroup.centralizer ({M₁ ^ 4} : Set G) := by
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
       · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Sec13.Item138Proof.commute_of_conj_eq (hW Q1)).symm
+          (commute_of_conj_eq (hW Q1)).symm
       · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Sec13.Item138Proof.commute_of_conj_eq (hW Q2)).symm
+          (commute_of_conj_eq (hW Q2)).symm
     have hy := Subgroup.mem_centralizer_singleton_iff.mp (hle (h.eq_B.le y.2))
     rw [← hy, mul_inv_cancel_right]
   have : Finite B := inferInstance
@@ -461,7 +440,7 @@ theorem map_le_yStd (hf : IsAdapted f X₁ X₂ c) :
   rintro _ ⟨σ, ⟨hσX, k, hk⟩, rfl⟩
   obtain ⟨w, hwN, hwB, rfl⟩ := Sec4.mem_autIn_iff.mp hσX
   have hrow := h.row_two_eq_zero hf (σ := E.normalizerMonoidHom ⟨w, hwN⟩) fun x hx => by
-    rw [Sec13.normalizerMonoidHom_apply_val]
+    rw [normalizerMonoidHom_apply_val]
     exact (Subgroup.mem_normalizer_iff.mp hwB x).mp hx
   exact mem_yStd_of_pow hrow.1 hrow.2 (k := k) (by rw [← map_pow, hk, map_one])
 
@@ -495,7 +474,7 @@ theorem tMat_mem_of_le (hf : IsAdapted f X₁ X₂ c)
   · have e := hwT.1 (f (Multiplicative.ofAdd (Pi.single 1 1)))
       (by rw [f_one hf]; exact h.X₂_mem)
     rw [e, ← single_one]
-  · rw [hσ, Sec13.normalizerMonoidHom_apply_val, f_two hf, hwc, coords_apply hf]
+  · rw [hσ, normalizerMonoidHom_apply_val, f_two hf, hwc, coords_apply hf]
     simp only [show (1 : ZMod 3).val = 1 from rfl, pow_one]
     exact h.comm h.mem_c (h.le_E hb₀B)
 
@@ -548,16 +527,16 @@ theorem dOne_dTwo_mem_of_le (hf : IsAdapted f X₁ X₂ c)
     intro h1
     have hS' := eq_tMat_of_blk_eq_one _ h1
     obtain ⟨h₀, h₁⟩ := fixes_of_glHom_eq_tMat hf hS'
-    rw [hσ, Sec13.normalizerMonoidHom_apply_val, f_zero hf] at h₀
-    rw [hσ, Sec13.normalizerMonoidHom_apply_val, f_one hf] at h₁
+    rw [hσ, normalizerMonoidHom_apply_val, f_zero hf] at h₀
+    rw [hσ, normalizerMonoidHom_apply_val, f_one hf] at h₁
     apply hb₁
     have hle : Subgroup.zpowers X₁ ⊔ Subgroup.zpowers X₂ ≤
         Subgroup.centralizer ({y} : Set G) := by
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
       · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Sec13.Item138Proof.commute_of_conj_eq h₀).symm
+          (commute_of_conj_eq h₀).symm
       · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Sec13.Item138Proof.commute_of_conj_eq h₁).symm
+          (commute_of_conj_eq h₁).symm
     have hyb := Subgroup.mem_centralizer_singleton_iff.mp (hle (h.eq_B.le hb₁B))
     rw [← hyb, mul_inv_cancel_right]
   exact dOne_dTwo_mem hOY hT hn₁ hn₂ hSO hu3 hu1
@@ -611,10 +590,10 @@ theorem mem_map_of_not_le
         G) ∈ B := by
       rw [h.mem_B_iff hf, ← glHom_entry f _ 2 1, hσM]
       exact (mem_yStd_iff.mp hMY).2.1
-    rw [Sec13.normalizerMonoidHom_apply_val, f_zero hf] at h₀
-    rw [Sec13.normalizerMonoidHom_apply_val, f_one hf] at h₁
+    rw [normalizerMonoidHom_apply_val, f_zero hf] at h₀
+    rw [normalizerMonoidHom_apply_val, f_one hf] at h₁
     rw [h.eq_B] at h₀ h₁ ⊢
-    exact Sec13.Item138Proof.mem_normalizer_sup_zpowers h₀ h₁
+    exact Sec13.Item131bProof.mem_normalizer_sup h₀ h₁
   have hσX : E.normalizerMonoidHom ⟨w, hw⟩ ∈ Sec4.autIn (Subgroup.normalizer (B : Set G)) E :=
     Sec4.mem_autIn_iff.mpr ⟨w, hw, hwB, rfl⟩
   have hσ3 : E.normalizerMonoidHom ⟨w, hw⟩ ^ 3 = 1 :=

@@ -88,7 +88,7 @@ theorem hermL_surjective {v : Fin 3 → Fin 6 → F} (hv : ιMulti F 3 v ≠ 0) 
     apply hv
     apply (cubeBasis F).ext_elem
     intro I
-    rw [map_zero, Finsupp.zero_apply]
+    rw [map_zero, zero_apply]
     by_contra h
     exact hcon ⟨I, h⟩
   rw [coord_ιMulti] at hI

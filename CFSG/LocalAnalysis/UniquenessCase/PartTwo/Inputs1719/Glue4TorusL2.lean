@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Glue4TorusRed
 import CFSG.GH74.GLS.Stage4.LocalSL2
 import CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall_2
 
 public section
 
@@ -34,7 +35,7 @@ private theorem g4l2_pow_entries (x : SL2 F) (hx : (x : Matrix (Fin 2) (Fin 2) F
 private theorem g4l2_entry_ne_zero (x : SL2 F) (hx : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
     (x : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
   intro h
-  have hdet := sl2_entries x
+  have hdet := GH74.GLS.Stage4.Rest.T2.t2A_det x
   rw [h, hx] at hdet
   simp at hdet
 
@@ -46,7 +47,7 @@ private theorem g4l2_pow_mem_upperSub [Finite F] (x : SL2 F)
     rw [Nat.card_units] at h
     simpa using congrArg Units.val h
   rw [h1] at h00
-  have hdet := sl2_entries (x ^ (Nat.card F - 1))
+  have hdet := GH74.GLS.Stage4.Rest.T2.t2A_det (x ^ (Nat.card F - 1))
   rw [h10, h00] at hdet
   refine (mem_upperSub_iff _).2
     ⟨((x ^ (Nat.card F - 1) : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 1, sl2_ext ?_⟩
@@ -56,7 +57,7 @@ private theorem g4l2_pow_mem_upperSub [Finite F] (x : SL2 F)
 
 private theorem g4l2_mem_diagSub_sup (x : SL2 F) (hx : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
     x ∈ diagSub F ⊔ upperSub F := by
-  have hdet := sl2_entries x
+  have hdet := GH74.GLS.Stage4.Rest.T2.t2A_det x
   rw [hx, mul_zero, sub_zero] at hdet
   have ha := g4l2_entry_ne_zero x hx
   have hx' : x = sl2D (Units.mk0 _ ha) *
@@ -69,10 +70,6 @@ private theorem g4l2_mem_diagSub_sup (x : SL2 F) (hx : (x : Matrix (Fin 2) (Fin 
     · exact (inv_eq_of_mul_eq_one_right hdet).symm
   rw [hx']
   exact mul_mem_sup ((mem_diagSub_iff _).2 ⟨_, rfl⟩) ((mem_upperSub_iff _).2 ⟨_, rfl⟩)
-
-private theorem g4l2_sl2W_pow_four : sl2W F ^ 4 = 1 := by
-  apply sl2_ext
-  simp [pow_succ, Matrix.SpecialLinearGroup.coe_mul, Matrix.one_fin_two]
 
 private theorem g4l2_sl2W_conj (t : Fˣ) : sl2W F * sl2D t * (sl2W F)⁻¹ = (sl2D t)⁻¹ := by
   apply sl2_ext
@@ -117,21 +114,10 @@ private theorem g4l2_cartanAt_upperSub [Finite F] {n : ℕ} (hF : Nat.card F = 2
 
 end Model
 
-private theorem g4l2_exists_sl2 {Y : Type} [Group Y] {n : ℕ} (h : IsL2 Y n) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ n ∧
-      Nonempty (Y ≃* Matrix.SpecialLinearGroup (Fin 2) F) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 :=
-    charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact ⟨K, inferInstance, inferInstance, hK,
-    ⟨e.trans (CFSG.QuasithinUnique.Setup.Family.statedProjSL_two_equiv K)⟩⟩
-
 theorem cartanAt_of_isL2 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (h : IsL2 Y n) :
     ∃ U : Subgroup Y, CFSG.ABGLocalTools.IsSylowOf 2 U ⊤ ∧
       CartanAt U n (Multiplicative (ZMod (2 ^ n - 1))) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := g4l2_exists_sl2 h
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := K148.exists_mulEquiv_sl2_of_isL2 h
   exact ⟨_, isSylowOf_map_equiv (g4l2_isSylowOf_upperSub hF) e.symm,
     (g4l2_cartanAt_upperSub hF).map e.symm⟩
 

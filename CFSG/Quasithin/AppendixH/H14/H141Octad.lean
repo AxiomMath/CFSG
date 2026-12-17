@@ -10,6 +10,7 @@ public import CFSG.Quasithin.AppendixH.Common.OctadCentralizer
 public import CFSG.Quasithin.AppendixH.Common.OctadOrbit
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.Quasithin.Background.H16TwoM22
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -75,11 +76,6 @@ theorem natHom_injective (n : ℕ) : Function.Injective (natHom n (ZMod 2)) := b
     toAdd_ofAdd, MulAut.one_apply, Matrix.mulVec_single_one] at h1
   simpa [Matrix.one_apply, Pi.single_apply, eq_comm] using h1
 
-theorem card_GL_four : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field]
-  rw [Fin.prod_univ_four]
-  norm_num [ZMod.card]
-
 theorem exists_mulEquiv_elemAbelian_two {G : Type*} [Group G] [Finite G] (E : Subgroup G)
     (hE : IsElemAbelian 2 E) (n : ℕ) (hcard : Nat.card ↥E = 2 ^ n) :
     Nonempty (↥E ≃* Multiplicative (Fin n → ZMod 2)) := by
@@ -120,7 +116,7 @@ theorem octad_conjIsoModel {O : Finset (Fin 24)}
       have : k ∈ KY M24g O := by rwa [hK_eq]
       exact this
     have hmem : g * k * g⁻¹ ∈ pCoreOf 2 (MY M24g O) :=
-      (Subgroup.normal_subgroupOf_iff (pCoreOf_le 2 (MY M24g O))).mp
+      (Subgroup.normal_subgroupOf_iff (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (MY M24g O))).mp
         (normal_subgroupOf_pCoreOf 2 (MY M24g O)) k g hk' hg
     have hmem' : g * k * g⁻¹ ∈ KY M24g O := hmem
     rwa [hK_eq] at hmem'
@@ -158,7 +154,7 @@ theorem octad_conjIsoModel {O : Finset (Fin 24)}
     omega
   have hNatSub : Nat.card (natSub 4 (ZMod 2) ⊤) = 20160 := by
     rw [natSub, Subgroup.card_map_of_injective (natHom_injective 4), Subgroup.card_top]
-    exact card_GL_four
+    exact card_GL_four_two
   have hrange_le : π.range ≤ natSub 4 (ZMod 2) ⊤ := by
     rintro γ ⟨g, rfl⟩
     exact h1 g

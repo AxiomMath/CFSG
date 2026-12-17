@@ -11,19 +11,19 @@ namespace CertificateChecks.Batch15065
 
 open CFSG
 
-private theorem e8ZxX_check_0 :
+public theorem e8ZxX_check_0 :
     CFSG.ComponentClassification.RankTwoExceptional.E8.e8ZxCheckX = true := by
   decide +kernel
 
-private theorem e8ZxY_check_0 :
+public theorem e8ZxY_check_0 :
     CFSG.ComponentClassification.RankTwoExceptional.E8.e8ZxCheckY = true := by
   decide +kernel
 
-private theorem e8ZxZ_check_0 :
+public theorem e8ZxZ_check_0 :
     CFSG.ComponentClassification.RankTwoExceptional.E8.e8ZxCheckZ = true := by
   decide +kernel
 
-private theorem e8ZxU_check_0 :
+public theorem e8ZxU_check_0 :
     CFSG.ComponentClassification.RankTwoExceptional.E8.e8ZxCheckU = true := by
   decide +kernel
 

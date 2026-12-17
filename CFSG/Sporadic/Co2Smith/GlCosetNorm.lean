@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlCosetU
 public import CFSG.Sporadic.Co2Smith.GlClosure
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -69,7 +70,7 @@ theorem u_mem_of_ρ_mem {k : K} (hk : k ∈ C0c) (hkG : S.ρ ⟨k, hk⟩ ∈ S.G
     have e : co2PermHom k glP0 = co2PermHom (a * uK) glP0 := by
       rw [hax]
       exact Fin.ext hkx
-    rw [map_mul, map_inv, Equiv.Perm.mul_apply, e, CFSG.Certificates.perm_inv_apply_self]
+    rw [map_mul, map_inv, Equiv.Perm.mul_apply, e, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
   have e : (⟨k, hk⟩ : C0c) = ⟨a, ha.1⟩ * ⟨uK, uK_mem_C0c⟩ * ⟨_, hb0⟩ :=
     Subtype.ext (by simp only [Subgroup.coe_mul]; group)
   have hu : S.u = (S.ρ ⟨a, ha.1⟩)⁻¹ * S.ρ ⟨k, hk⟩ * (S.ρ ⟨_, hb0⟩)⁻¹ := by

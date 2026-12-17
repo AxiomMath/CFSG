@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGFiveMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
 import CFSG.Walter.PSL2Facts.Even
 import CFSG.CharacterTheory.Burnside
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -65,7 +66,7 @@ theorem kfact282_holds : KFact282 := by
   obtain ⟨Y, hY, hYM⟩ := CFSG.CGT.PushingUpLit.AschbacherLocalFactorization.relative
     CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
     (CFSG.AGLEmbedding.LocalCGT.kProper_of_isKGroup hK)
-    (CFSG.AGLEmbedding.LocalCGT.isCharacteristicP_of_charTwo hF)
+    (GH74.QTGen4.U42.VertexGen4.isCharP_of_charTwo hF)
     (CFSG.AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hTS)
     ((CFSG.AGLEmbedding.LocalCGT.centralizer_inf_le_cgsIn hTS.2.1 hT1).trans
       ((KGFive.cgsIn_le_aschbacherC X T).trans le_sup_right))

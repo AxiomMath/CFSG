@@ -56,7 +56,7 @@ private theorem exists_sylow_conj (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     calc a * a = c * (c⁻¹ * a * c) * (c⁻¹ * a * c) * c⁻¹ := by group
       _ = c * ((c⁻¹ * a * c) * (c⁻¹ * a * c)) * c⁻¹ := by group
       _ = 1 := by rw [hA.1 _ ha]; group
-  · rw [hconj, card_conjSubgroup]
+  · rw [hconj, Stroth80.natCard_conjSubgroup]
     exact hA.2.1.trans hl
   · rw [fixedSub_repW hW ψ (conjSubgroup_le_of_le_of_mem hS.Pc_le hy),
       h.xOf_inf_centralizer_conj_Pc hy]

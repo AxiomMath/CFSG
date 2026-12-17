@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs2
 import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedInf
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 

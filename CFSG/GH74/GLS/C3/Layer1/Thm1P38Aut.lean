@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1GlueAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,10 +59,10 @@ theorem autLevelC'_of_L2
     exact (Commute.zpow_right (show Commute v σ from (hσc v (hV₄P hv)).symm) j).eq
   set E : Subgroup (MulAut Kb) := V₄ ⊔ zpowers σ with hEdef
   have hE : IsElementaryAbelian 2 ↥E := by
-    refine isElementaryAbelian_two E ?_ ?_
+    refine Layer2.L5.isElementaryAbelian_of_comm_sq E ?_ ?_
     · intro x hx y hy
-      obtain ⟨v₁, hv₁, c₁, hc₁, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hV₄σ hx
-      obtain ⟨v₂, hv₂, c₂, hc₂, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hV₄σ hy
+      obtain ⟨v₁, hv₁, c₁, hc₁, rfl⟩ := exists_mul_of_mem_sup_of_comm hV₄σ hx
+      obtain ⟨v₂, hv₂, c₂, hc₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hV₄σ hy
       have h12 : c₁ * c₂ = c₂ * c₁ := by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hc₁
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hc₂
@@ -73,9 +75,9 @@ theorem autLevelC'_of_L2
         _ = v₂ * (c₂ * v₁) * c₁ := by rw [hV₄σ v₁ hv₁ c₂ hc₂]
         _ = v₂ * c₂ * (v₁ * c₁) := by group
     · intro x hx
-      obtain ⟨v, hv, c, hc, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hV₄σ hx
+      obtain ⟨v, hv, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm hV₄σ hx
       have hcc : c * c = 1 := by
-        rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hσσ hc with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hσσ hc with rfl | rfl
         · simp
         · exact hσσ
       calc v * c * (v * c) = v * (c * v) * c := by group
@@ -104,7 +106,7 @@ theorem autLevelC'_of_L2
     ((zpowers_le).2 hσcent).trans (Subgroup.centralizer_le_normalizer _)
   have hB : IsPGroup 2 ↥(Pb ⊔ zpowers σ) :=
     hSyl.isPGroup.to_sup_of_normal_left'
-      (Thm1.isPGroup_zpowers_of_pow_eq_one ⟨1, by simpa [sq] using hσσ⟩) hN
+      (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers ⟨1, by simpa [sq] using hσσ⟩) hN
   have hBinn : (Pb ⊔ zpowers σ) ⊓ innAut Kb = Pb :=
     hSyl.eq_of_le (le_inf le_sup_left hSyl.le) inf_le_right hB.to_inf_left
   have hSylB : IsSylowOf 2 ((Pb ⊔ zpowers σ) ⊓ innAut Kb) (innAut Kb) := by
@@ -130,7 +132,7 @@ theorem autLevelC'_of_L2
       ∃ ε ∈ Ef, ζ * ε = ε * ζ ∧ w = ζ * ε := by
     intro w hw
     rw [hcent] at hw
-    obtain ⟨ζ, hζ, ε, hε, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hZE hw
+    obtain ⟨ζ, hζ, ε, hε, rfl⟩ := exists_mul_of_mem_sup_of_comm hZE hw
     have hcomm := hZE ζ hζ ε hε
     obtain ⟨ζ', hζ', rfl⟩ := hζ
     refine ⟨ζ', ζ'.2, hzu' ζ' ζ'.2 (fun q hq => ?_), ε, hε, hcomm, rfl⟩

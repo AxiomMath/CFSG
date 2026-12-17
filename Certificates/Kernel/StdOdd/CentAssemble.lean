@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.StdOdd.CentChecks
 public import Certificates.Kernel.StdOdd.CentForm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 set_option maxRecDepth 20000
 
@@ -170,12 +172,6 @@ theorem prof_K {X : ℕ} {M : M78} (hX : Rep X M) {U : List ℕ} (hl : lenN U = 
   refine forall₂_congr fun l _ => ?_
   rw [rhoB_eq hl (lenN_mapRows _ _), ptK_mapRows hl (rep_powB hX _)]
 
-theorem testBit_lt_of {x w : ℕ} (h : ∀ i, x.testBit i = true → i < w) : x < 2 ^ w :=
-  Nat.lt_pow_two_of_testBit x fun i hi => by
-    cases e : x.testBit i
-    · rfl
-    · exact absurd (h i e) (by omega)
-
 theorem ptK_eq_iff_vecB {U : List ℕ} {i v : ℕ} : ptB U i = vecB v ↔ ptK U i = vecK v :=
   ⟨ptK_eq_vecK, fun h => by rw [← flat_ptK, h, flat_vecK]⟩
 
@@ -343,7 +339,7 @@ theorem refFact_of_refOK (D : CentData) {A B : ℕ} (hA : Rep A (toMat nativeAB.
     obtain ⟨k, hk, hke⟩ := Finset.mem_image.1 hmem
     have hb : ((memMask (Tl m) (D.FL m) (D.nf m) (m + 1)) &&& (1 <<< m)).testBit m = false :=
       (congrArg (fun x => x.testBit m) (Nat.eq_of_beq_eq_true hend)).trans (Nat.zero_testBit m)
-    rw [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.sub_self, one_testBit] at hb
+    rw [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.sub_self, tbUT_one] at hb
     simp only [ge_iff_le, le_refl, decide_true, Bool.and_true] at hb
     have hFL : lenN (D.FL m) = 156 := lenN_splitPl _ _ _ _
     have hmm := (memMask_sound (hlen m) hFL (D.nf m) (m + 1) m).2
@@ -397,7 +393,7 @@ theorem segF_sound (D : CentData) {A B ck m k : ℕ} (hA : Rep A (toMat nativeAB
   obtain ⟨V, hk, hV, hpt⟩ := walkAB_sound hA hB (lenN_ckP D ck k) h
   obtain ⟨g, hg, hge⟩ := hpt i
   refine ⟨g, hg, fun hm => ?_, fun hm hi => ?_⟩
-  · have hb : Nat.beq (Nat.succ k) m = false := beq_false_of_ne' hm
+  · have hb : Nat.beq (Nat.succ k) m = false := nbeqF hm
     rw [hb] at hk
     rw [← hge]
     exact (ptK_of_neqMask hV (lenN_ckP D ck _) hk i).symm
@@ -471,7 +467,7 @@ theorem cand_of_csegs (D : CentData) {A B cc g m : ℕ} (hm : 0 < m)
     have hs := h k (by omega)
     unfold CentData.csegF at hs
     obtain ⟨V, hkV, hV, hpt⟩ := walkK_sound _ _ (lenN_ccP D cc k) hs
-    rw [beq_false_of_ne' (by omega : Nat.succ k ≠ m)] at hkV
+    rw [nbeqF (by omega : Nat.succ k ≠ m)] at hkV
     exact ⟨_, (ptB_of_neqMask hV (lenN_ccP D cc _) hkV j).symm.trans (hpt j)⟩
   have hch : ∀ k, k < m → ∀ j, ∃ S, ptB (D.ccP cc k) j =
       walkElt (D.hLet A B) S j *ᵥ ptB D.CL j := by
@@ -515,7 +511,7 @@ theorem lev_of_lsegs (D : CentData) {j cc g m : ℕ} (hm : 0 < m)
     have hs := h k (by omega)
     unfold CentData.lsegF at hs
     obtain ⟨V, hkV, hV, hpt⟩ := walkK_sound _ _ (lenN_lcP D j cc k) hs
-    rw [beq_false_of_ne' (by omega : Nat.succ k ≠ m)] at hkV
+    rw [nbeqF (by omega : Nat.succ k ≠ m)] at hkV
     exact ⟨_, (ptB_of_neqMask hV (lenN_lcP D j cc _) hkV i).symm.trans (hpt i)⟩
   have hch : ∀ k, k < m → ∀ i, ∃ S, ptB (D.lcP j cc k) i =
       walkElt ((D.RI j).map (nthV D.V)) S i *ᵥ ptB (D.lcP j cc 0) i := by
@@ -755,7 +751,7 @@ theorem centFacts_of_count (D : CentData) {PL : List ℕ} {A B r N : ℕ}
   · exact sort_inj hCl hsort j hj j' hj' (ptK_inj e)
   · obtain ⟨g, hg, hge⟩ := hHw j
     exact ⟨g, hg, hge.symm⟩
-  · have hm := popK_sound _ _ D.s hpop (testBit_lt_of fun i hi => ((eqMaskV_sound hVf _ _ i).1 hi).1)
+  · have hm := popK_sound _ _ D.s hpop (lt_of_bits fun i hi => ((eqMaskV_sound hVf _ _ i).1 hi).1)
     refine Eq.trans (congrArg Finset.card (Finset.filter_congr fun j hj => ?_)) hm
     rw [eqMaskV_sound hVf, ptK_eq_iff_vecB, hbv]
     exact ⟨fun h => ⟨Finset.mem_range.1 hj, h⟩, fun h => h.2⟩
@@ -823,7 +819,7 @@ theorem centFacts_of_walks (D : CentData) {PL : List ℕ} {A B r N : ℕ}
     have hUl : lenN U = 156 := by rw [hU, lenN_chunkPl, hPLl]
     have hpr := prof_K hX hUl w D.K1 hts1
     have hlt : profAll (D.xB A B) (D.K1.map Prod.fst) (D.K1.map Prod.snd) U w Form.fmPk Form.brPk <
-        2 ^ w := testBit_lt_of fun i hi => ((hpr i).1 hi).1
+        2 ^ w := lt_of_bits fun i hi => ((hpr i).1 hi).1
     have hc := popK_sound _ _ w h hlt
     rw [← hw', ← hc]
     congr 1

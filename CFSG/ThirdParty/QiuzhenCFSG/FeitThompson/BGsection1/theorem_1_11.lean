@@ -520,7 +520,7 @@ theorem CFSG.theorem_1_11_direct {G : Type uG} {A : Type uA} [Group G] [Finite G
               simp [hgfix a]
             let : Group.IsNilpotent H := (Fact.out : IsPGroup p H).isNilpotent
             have hsolv : Group.IsSolvable H := by infer_instance
-            exact proposition_1_6_c (G := H) (A := A) hsolv hHcop hcomm2
+            exact CFSG.actsTrivially_of_commutatorAction₂_eq_bot_of_solvable_coprime (G := H) (A := A) hsolv hHcop hcomm2
         · have hD_card_lt : Nat.card D < Nat.card H := by
             have hle : Nat.card D ≤ Nat.card H := Subgroup.card_le_card_group (H := D)
             have hne : Nat.card D ≠ Nat.card H := by
@@ -544,7 +544,7 @@ theorem CFSG.theorem_1_11_direct {G : Type uG} {A : Type uA} [Group G] [Finite G
             intro a
             exact congrArg Subtype.val (htrivD a ⟨x, hx⟩)
           let : Group.IsNilpotent H := (Fact.out : IsPGroup p H).isNilpotent
-          exact proposition_1_10 (G := H) (A := A) inferInstance hHcop (by simpa [C, D] using hD_le_C)
+          exact CFSG.actsTrivially_of_nilpotent_coprime_and_centralizer_fixedPointSubgroup (G := H) (A := A) inferInstance hHcop (by simpa [C, D] using hD_le_C)
   exact hP (Nat.card G) (H := G) rfl hcoprime hΩ
 
 
@@ -557,13 +557,6 @@ Let $G$ be a $p$-group.
 Let $A$ be a $p'$-group of operators on $G$ that acts trivially on $\Omega_1(G)$.
 Then $A$ acts trivially on $G$.
 -/
-
-public theorem CFSG.theorem_1_11 {G A : Type*} [Group G] [Finite G] [Group A] [Finite A]
-    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) [Fact (IsPGroup p G)]
-    [MulDistribMulAction A G] (hcoprime : Nat.Coprime (Nat.card A) (Nat.card G))
-    (hΩ : ActsTriviallyOnSubgroup (A := A) (G := G) (omega₁ (G := G) (p := p))) :
-    ActsTrivially (A := A) (G := G) := by
-  simpa using theorem_1_11_direct (G := G) (A := A) (p := p) hpodd hcoprime hΩ
 
 
 end

@@ -85,7 +85,7 @@ theorem exists_label_fixed
         p * heGenPerm 0 * p⁻¹ = heGenPerm 0 * ((nfM hjL x : ↥hjJ) : Equiv.Perm (Fin 8330)) := by
   obtain ⟨y, hyR, hy⟩ := exists_realization hjQ hjQ_mem_S hjQ_surj β (fun e => by
     rw [ker_hjQ]
-    exact mulEquiv_mem_center_iff β e)
+    exact CFSG.ComponentClassification.GrSLit.L34Facts.mulEquiv_mem_center_iff β e)
   have hyN : ∀ t ∈ T0, y * t * y⁻¹ ∈ T0 := by
     intro t ht
     obtain ⟨e, he⟩ := hjQ_surj t (T0_le_S ht)

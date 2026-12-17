@@ -59,7 +59,7 @@ theorem conj_mem_nineJ_sup_of_mem_dQ
     obtain ⟨j, hj, o, ho, rfl⟩ := Set.mem_mul.mp hmem
     have hoL : o ∈ L := by simpa using L.mul_mem (L.inv_mem (hJL hj)) hl
     exact Subgroup.mul_mem_sup hj
-      (CFSG.LocalAnalysis.GLTheoremA.L62.inf_glaPPrimeCoreOf_le Nat.prime_three hON ⟨hoL, ho⟩)
+      (Sec7L710.le_glaPPrimeCoreOf_of_inf Nat.prime_three hON ⟨hoL, ho⟩)
   obtain ⟨-, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.cover_facts Nat.prime_three hJL hsup
   have iso : Nonempty (↥(nineJ K (B.b 2)) ≃* (↥L ⧸ GLAPPrimeCore 3 ↥L)) :=
     ⟨((QuotientGroup.quotientMulEquivOfEq (nineJ_primeCore_eq_bot hstd hB hrec)).trans

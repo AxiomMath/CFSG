@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestInvLin
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,31 +20,6 @@ open scoped commutatorElement
 @[expose] def l1Root (i : Fin 16) : Fin Tag.E6.rank → ℤ :=
   (mu1List ++ mu2List).getD (i : ℕ) 0
 
-private lemma e6iq_zmod_two (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x; decide
-
-private lemma e6iq_F2_two (x : F2) : x = 0 ∨ x = 1 := by
-  rcases e6iq_zmod_two (GaloisField.equivZmodP (p := 2) x) with h | h
-  · left
-    apply (GaloisField.equivZmodP (p := 2)).injective
-    rw [h, map_zero]
-  · right
-    apply (GaloisField.equivZmodP (p := 2)).injective
-    rw [h, map_one]
-
-private lemma e6iq_subgroupOf_closure_image {G : Type*} [Group G] {C : Subgroup G} (S : Set C) :
-    (Subgroup.closure (C.subtype '' S)).subgroupOf C = Subgroup.closure S := by
-  rw [← MonoidHom.map_closure]
-  exact Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
-
-private lemma e6iq_subgroupOf_sup_of_le {G : Type*} [Group G] {C : Subgroup G}
-    {A B : Subgroup G} (hA : A ≤ C) (hB : B ≤ C) :
-    (A ⊔ B).subgroupOf C = A.subgroupOf C ⊔ B.subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, Subgroup.map_sup, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (sup_le hA hB), inf_eq_left.2 hA,
-    inf_eq_left.2 hB]
-
 private lemma e6iq_rootSpan_eq_closure_xr
     (S : Set (Fin Tag.E6.rank → ℤ)) :
     rootSpan .E6 F2 S = Subgroup.closure {g | ∃ β ∈ S, pinnedX .E6 F2 β 1 = g} := by
@@ -48,7 +27,7 @@ private lemma e6iq_rootSpan_eq_closure_xr
   refine le_antisymm ?_ ?_
   · refine (Subgroup.closure_le _).mpr ?_
     rintro g ⟨β, hβ, c, rfl⟩
-    rcases e6iq_F2_two c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · rw [pinnedX_zero]; exact Subgroup.one_mem _
     · exact Subgroup.subset_closure ⟨β, hβ, rfl⟩
   · refine (Subgroup.closure_le _).mpr ?_
@@ -67,11 +46,11 @@ private lemma e6iq_closure_xr_eq
       exact ⟨β, hβ, rfl⟩
     · rintro ⟨β, hβ, rfl⟩
       exact ⟨xr β, ⟨β, hβ, rfl⟩, rfl⟩
-  rw [← e6iq_subgroupOf_closure_image (C := adjointGroup .E6 F2)
+  rw [← subgroupOf_closure_image (C := adjointGroup .E6 F2)
       (S := {x : EC | ∃ β ∈ S, xr β = x}), himg,
     ← e6iq_rootSpan_eq_closure_xr]
 
-private lemma e6iq_qE_eq_closure :
+public lemma e6iq_qE_eq_closure :
     qE = Subgroup.closure {x : EC | ∃ β ∈ qRoots, xr β = x} := by
   rw [qE, e6iq_closure_xr_eq]
 
@@ -92,7 +71,7 @@ private lemma e6iq_subgroupOf_closure_xr_eq
       exact hy
     · intro hx
       exact ⟨⟨x, hle (Subgroup.subset_closure hx)⟩, hx, rfl⟩
-  have h := e6iq_subgroupOf_closure_image (C := qE)
+  have h := subgroupOf_closure_image (C := qE)
     (S := {x : ↥qE | ∃ β ∈ S, xr β = (x : EC)})
   rw [himg] at h
   exact h
@@ -117,7 +96,7 @@ private lemma e6iq_l1Root_facts
   · rw [← mem_rootFinset]; fin_cases i <;> decide +kernel
   · fin_cases i <;> decide +kernel
 
-private lemma e6iq_mu1_mem :
+public lemma e6iq_mu1_mem :
     ∀ β ∈ mu1List.toFinset, β ∈ rootFinset Tag.E6 ∧ iform β lamE = 1 := by
   decide +kernel
 
@@ -131,10 +110,6 @@ private lemma e6iq_levelOne_mem :
 
 private lemma e6iq_level_cases :
     ∀ β ∈ rootFinset Tag.E6, 0 < iform β lamE → iform β lamE = 1 ∨ iform β lamE = 2 := by
-  decide +kernel
-
-private lemma e6iq_yLamAS_le_two :
-    ∀ β ∈ rootFinset Tag.E6, iform β E6Pilot.yLamAS ≤ 2 := by
   decide +kernel
 
 private lemma e6iq_l1Root_mem_mu1 :
@@ -198,7 +173,7 @@ private lemma e6iq_xr_mem_uMu2
   rw [uMu2]
   exact Subgroup.mem_subgroupOf.2 (pinnedX_mem_rootSpan (by simpa using hβ) 1)
 
-private lemma e6iq_uMu1_le_qE :
+public lemma e6iq_uMu1_le_qE :
     uMu1 ≤ qE := by
   have hsub : ({β : Fin Tag.E6.rank → ℤ | β ∈ mu1List} : Set _) ⊆ qRoots := by
     intro β hβ
@@ -211,7 +186,7 @@ private lemma e6iq_uMu1_le_qE :
       rintro g ⟨β, hβ, rfl⟩
       exact ⟨β, hsub hβ, rfl⟩))
 
-private lemma e6iq_uMu2_le_qE :
+public lemma e6iq_uMu2_le_qE :
     uMu2 ≤ qE := by
   have hsub : ({β : Fin Tag.E6.rank → ℤ | β ∈ mu2List} : Set _) ⊆ qRoots := by
     intro β hβ
@@ -285,7 +260,7 @@ private lemma e6iq_commutator_l1
       rcases hsign with h | h
       · rw [h]; norm_num
       · rw [h, Int.cast_neg, Int.cast_one]
-        exact CFSG.LieType.Chevalley.E6GraphLevi.neg_eq_self_of_two CharTwo.two_eq_zero (1 : F2)
+        exact sixTorus_neg_eq CharTwo.two_eq_zero (1 : F2)
     have hc : ⁅pinnedX .E6 F2 β 1, pinnedX .E6 F2 γ 1⁆ = pinnedX .E6 F2 (β + γ) 1 := by
       have h := hformula F2 (1 : F2) (1 : F2)
       rwa [show (commConst .E6 β γ (1, 1) : F2) * 1 * 1 = 1 from by
@@ -350,7 +325,7 @@ private lemma e6iq_card_z0E :
         rw [← Nat.cast_smul_eq_nsmul ℤ a α, ← Nat.cast_smul_eq_nsmul ℤ b β,
           iform_add_left, iform_smul_left, iform_smul_left, hα.2, hβ.2]
       have h2 : iform (a • α + b • β) E6Pilot.yLamAS ≤ 2 :=
-        e6iq_yLamAS_le_two _ (mem_rootFinset.2 hr)
+        e6rz_level_le_two _ (mem_rootFinset.2 hr)
       have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
       have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
       nlinarith
@@ -368,14 +343,6 @@ private lemma e6iq_card_z0E :
       _ = 2 ^ 8 := hstd
   rw [z0E_eq_map_z0Std, Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj nQ))]
   exact hzstd
-
-private lemma e6iq_xr_mul_self
-    (β : Fin Tag.E6.rank → ℤ) : xr β * xr β = 1 := by
-  apply Subtype.ext
-  simp only [xr]
-  change pinnedX .E6 F2 β 1 * pinnedX .E6 F2 β 1 = (1 : ModGL .E6 F2)
-  rw [← pinnedX_add, show (1 : F2) + 1 = 0 from by
-    rw [show (1 : F2) + 1 = (2 : F2) from by norm_num, CharTwo.two_eq_zero], pinnedX_zero]
 
 private lemma e6iq_exists_piHom {G : Type*} [Group G] (g : Fin 16 → G)
     (hg2 : ∀ i, g i * g i = 1) (hcomm : ∀ i j, Commute (g i) (g j)) :
@@ -447,7 +414,7 @@ private lemma e6iq_sum_single_eq (v : e6TwoRestQV) :
   by_cases hj : j ∈ Finset.univ.filter (fun i : Fin 16 => v i = 1)
   · rw [ite_eq_left hj]; exact ((Finset.mem_filter.1 hj).2).symm
   · rw [ite_eq_right hj]
-    rcases e6iq_zmod_two (v j) with h | h
+    rcases zmod2_cases (v j) with h | h
     · exact h.symm
     · exact absurd h (fun hv => hj (Finset.mem_filter.2 ⟨Finset.mem_univ j, hv⟩))
 
@@ -657,7 +624,7 @@ theorem qcoord_mem_U1_iff
       (Subgroup.mem_sup_right hyu)
   · intro hq
     have hsub : (z0E ⊔ uMu1).subgroupOf qE ≤ Subgroup.comap c (e6iq_mulSubgroup invU1) := by
-      rw [e6iq_subgroupOf_sup_of_le z0E_le_qE e6iq_uMu1_le_qE]
+      rw [sup_subgroupOf z0E_le_qE e6iq_uMu1_le_qE]
       refine sup_le ?_ ?_
       · intro x hx
         rw [Subgroup.mem_comap]
@@ -751,7 +718,7 @@ theorem qcoord_mem_U2_iff
       (Subgroup.mem_sup_right hyu)
   · intro hq
     have hsub : (z0E ⊔ uMu2).subgroupOf qE ≤ Subgroup.comap c (e6iq_mulSubgroup invU2) := by
-      rw [e6iq_subgroupOf_sup_of_le z0E_le_qE e6iq_uMu2_le_qE]
+      rw [sup_subgroupOf z0E_le_qE e6iq_uMu2_le_qE]
       refine sup_le ?_ ?_
       · intro x hx
         rw [Subgroup.mem_comap]

@@ -33,7 +33,6 @@ import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -78,7 +77,6 @@ import CFSG.Quasithin.Vol2.Ch11SecSI3
 import CFSG.Quasithin.Vol2.Ch11SecSObl
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -104,20 +102,11 @@ private theorem tzTorus_prod_zpow_eq_zpow_sum {L : Type} [Field L] (ζ : Lˣ)
     | empty => intro e; simp
     | insert a s ha ih => intro e; rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
   simpa using h Finset.univ e
-private theorem tzTorus_iform_eq_sum_single (β v : Fin Tag.E6.rank → ℤ) :
-    iform β v = ∑ j, v j * iform β (Pi.single j 1) := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
 private theorem tzTorus_rootChar_hPar {L : Type} [Field L]
     (ξ : Lˣ) (κ v : Fin Tag.E6.rank → ℤ) :
     rootChar (tzTorus_hPar ξ κ) v = ξ ^ iform v κ := by
   have hsum : iform v κ = ∑ i, v i * iform (Pi.single i 1) κ := by
-    rw [iform_comm, tzTorus_iform_eq_sum_single]
+    rw [iform_comm, SmallExc.E6Node.iform_eq_sum_single_right]
     exact Finset.sum_congr rfl fun i _ => by rw [iform_comm]
   simp only [tzTorus_hPar, rootChar]
   calc (∏ i, (ξ ^ iform (Pi.single i 1) κ) ^ v i)
@@ -126,17 +115,10 @@ private theorem tzTorus_rootChar_hPar {L : Type} [Field L]
         rw [← zpow_mul, mul_comm]
     _ = ξ ^ (∑ i, v i * iform (Pi.single i 1) κ) := tzTorus_prod_zpow_eq_zpow_sum ξ _
     _ = ξ ^ iform v κ := by rw [hsum]
-private theorem tzTorus_symmetrizer_E6_self (i : Fin Tag.E6.rank) : Tag.E6.symmetrizer i i = 1 := by
-  have h1 : Tag.E6.symmetrizer = (1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) := rfl
-  rw [h1]; simp
-private theorem tzTorus_symmetrizedCartan_eq_cartan_E6
-    (i j : Fin Tag.E6.rank) :
-    Tag.E6.symmetrizedCartan i j = Tag.E6.cartan i j := by
-  rw [symmetrizedCartan_apply, tzTorus_symmetrizer_E6_self, one_mul]
 private theorem tzTorus_symmetrizedCartan_e6g
     (i j : Fin Tag.E6.rank) :
     Tag.E6.symmetrizedCartan (tzTorus_e6g i) (tzTorus_e6g j) = Tag.E6.symmetrizedCartan i j := by
-  rw [tzTorus_symmetrizedCartan_eq_cartan_E6, tzTorus_symmetrizedCartan_eq_cartan_E6]
+  rw [KC.TcRes.e6_sym, KC.TcRes.e6_sym]
   fin_cases i <;> fin_cases j <;> decide +kernel
 private theorem tzTorus_iform_permLattice_e6g
     (u v : Fin Tag.E6.rank → ℤ) :
@@ -152,7 +134,7 @@ private theorem tzTorus_iform_permLattice_perm_symm
     (x y : Fin Tag.E6.rank → ℤ) :
     iform (permLattice tzTorus_e6g.symm x) y = iform x (permLattice tzTorus_e6g y) := by
   have h2 : permLattice tzTorus_e6g (permLattice tzTorus_e6g.symm x) = x := by
-    simpa using CFSG.LieType.Chevalley.ToralSign.permLattice_symm_permLattice tzTorus_e6g.symm x
+    simpa using LieType.Chevalley.permLattice_symm_permLattice tzTorus_e6g.symm x
   have h := tzTorus_iform_permLattice_e6g (permLattice tzTorus_e6g.symm x) y
   rw [h2] at h
   exact h.symm
@@ -202,7 +184,7 @@ private theorem tzTorus_e6RootParams_hPar {L : Type} [Field L]
     (ζ : Lˣ) (m : Fin Tag.E6.rank → ℤ) :
     e6RootParams (fun l => ζ ^ m l) = tzTorus_hPar ζ m := by
   funext j
-  rw [e6RootParams, tzTorus_hPar, iform_single_left, tzTorus_symmetrizer_E6_self, one_mul]
+  rw [e6RootParams, tzTorus_hPar, iform_single_left, e6_symmetrizer_one, one_mul]
   calc (∏ l, (ζ ^ m l) ^ Tag.E6.cartan l j)
       = ∏ l, ζ ^ (m l * Tag.E6.cartan l j) := by
         refine Finset.prod_congr rfl fun l _ => ?_
@@ -211,17 +193,12 @@ private theorem tzTorus_e6RootParams_hPar {L : Type} [Field L]
     _ = ζ ^ (∑ l, Tag.E6.cartan j l * m l) := by
         congr 1
         refine Finset.sum_congr rfl fun l _ => ?_
-        rw [CFSG.StandardType.KGCentE6.cartan_symmetric_E6, mul_comm]
+        rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm, mul_comm]
 private theorem tzTorus_frobRootMap_map_zero {L : Type} [Field L]
     (D : LangDatum Tag.E6 L)
     {ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)} (h : FrobRootMap D ρ) : ρ 0 = 0 := by
   have h0 : ρ 0 = ρ 0 + ρ 0 := by simpa using frobRootMap_map_add D h 0 0
   exact (add_left_cancel (show ρ 0 + 0 = ρ 0 + ρ 0 by rw [add_zero]; exact h0)).symm
-private theorem tzTorus_rootChar_pow_three {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
-    (hap : ∀ j, a j ^ 3 = 1) (v : Fin Tag.E6.rank → ℤ) : rootChar a v ^ 3 = 1 := by
-  rw [rootChar, ← Finset.prod_pow]
-  refine Finset.prod_eq_one fun j _ => ?_
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hap j, one_zpow]
 private theorem tzTorus_e6g_cartan (i j : Fin Tag.E6.rank) :
     Tag.E6.cartan (tzTorus_e6g i) (tzTorus_e6g j) = Tag.E6.cartan i j := by
   fin_cases i <;> fin_cases j <;> decide +kernel
@@ -310,7 +287,7 @@ theorem tableZ_norm_torus
   have hκcongr : ∀ j, (iform (Pi.single j 1) (S.ρ κ + κ) : ZMod 3) = 0 := by
     obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ :=
       CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.glue_of_check2
-        CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.noG2_E6 73
+        CFSG.LieType.Steinberg.Adjoint.noG2_E6 73
         CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.okE6 (by norm_num)
         CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.rdCheck2_E6 a hap i h6
     have h3L : ((3 : ℕ) : L) ≠ 0 := by
@@ -326,8 +303,8 @@ theorem tableZ_norm_torus
       intro j
       rw [hmdef, iform_add_right, iform_smul_right,
         CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.a2Exp_eq_iform
-          (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two hP.1)
-          (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two hP.2.1) j,
+          (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hP.1)
+          (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hP.2.1) j,
         iform_comm γ₁ (Pi.single j 1), iform_comm γ₂ (Pi.single j 1)]
     have ha : a = tzTorus_hPar ω (ε • m) := by
       funext j
@@ -343,7 +320,7 @@ theorem tableZ_norm_torus
             rw [Equiv.apply_symm_apply]; exact hγ)
         have heq := S.frob.rootChar_eq a hT (S.ρ.symm (Pi.single j 1)) hγ'
         rw [Equiv.apply_symm_apply] at heq
-        have hx3 : (rootChar a (S.ρ.symm (Pi.single j 1))) ^ 3 = 1 := tzTorus_rootChar_pow_three hap _
+        have hx3 : (rootChar a (S.ρ.symm (Pi.single j 1))) ^ 3 = 1 := LocalAnalysis.GLTheoremA.T158.rootChar_pow_three' hap _
         have hq1 : (rootChar a (S.ρ.symm (Pi.single j 1))) ^ (S.D.q + 1) = 1 := by
           obtain ⟨k, hk⟩ := h3q
           rw [hk, pow_mul, hx3, one_pow]
@@ -377,7 +354,7 @@ theorem tableZ_norm_torus
           exact (iform_add_right (Pi.single j 1) (S.ρ m) m).symm
         rwa [hsplit] at hdvd
       intro v
-      rw [iform_comm, tzTorus_iform_eq_sum_single]
+      rw [iform_comm, SmallExc.E6Node.iform_eq_sum_single_right]
       refine Finset.dvd_sum fun i _ => ?_
       rw [iform_comm]
       exact dvd_mul_of_dvd_right (hbasis i) (v i)
@@ -394,20 +371,20 @@ theorem tableZ_norm_torus
         Set (Fin Tag.E6.rank → ℤ)) from hΨ.symm.trans hΨeq] at hmem
       simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hmem
     have hxy : iform (σ' 0 1) (σ' 1 2) = -1 := by
-      have h02 := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two
+      have h02 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self
         (hψ.isRoot 0 2 (by decide))
-      have h11 := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two
+      have h11 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self
         (hψ.isRoot 0 1 (by decide))
-      have h22 := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two
+      have h22 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self
         (hψ.isRoot 1 2 (by decide))
       rw [← hψ.add 0 1 2, iform_add_left, iform_add_right, iform_add_right,
         iform_comm (σ' 1 2) (σ' 0 1), h11, h22] at h02
       omega
     obtain ⟨η, hη, hsign⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.exists_sign_three_dvd
-        (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two hP.1)
-        (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two hP.2.1)
-        (by have h11 := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.iform_self_eq_two hP.1
+        (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hP.1)
+        (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hP.2.1)
+        (by have h11 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hP.1
             have h := hP.2.2.2; omega)
         hx_mem hy_mem hxy
     have hB : ∀ v : Fin Tag.E6.rank → ℤ, (3 : ℤ) ∣ iform (κ - η • m) v := by

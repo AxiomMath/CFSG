@@ -29,7 +29,6 @@ theorem code_mul : ∀ a b : F9, code (a * b) = mulN (code a) (code b) := by dec
 theorem code_add : ∀ a b : F9, code (a + b) = addN (code a) (code b) := by decide
 theorem code_inv : ∀ a : F9, code a⁻¹ = invN (code a) := by decide
 theorem code_barF : ∀ a : F9, code (barF a) = barN (code a) := by decide
-theorem code_eq_zero : ∀ a : F9, code a = 0 ↔ a = 0 := by decide
 theorem code_one : code 1 = 3 := by decide
 theorem code_zero : code 0 = 0 := by decide
 

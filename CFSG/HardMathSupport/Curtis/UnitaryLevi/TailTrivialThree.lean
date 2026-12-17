@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.LinePiece
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalShearHermGram
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 

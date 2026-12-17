@@ -1,20 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Inn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private theorem mem_normalizer_of_conjugate_eq {A : Type} [Group A] {S : Subgroup A} {x : A}
-    (h : CFSG.conjugate S x = S) : x ∈ normalizer (S : Set A) := by
-  have h' : x⁻¹ ∈ normalizer (S : Set A) := by
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    show CFSG.conjugate S x = S
-    exact h
-  simpa using (Subgroup.inv_mem _ h')
 
 private theorem l34g_pk2_central {A : Type} [Group A] [Finite A] {S : Subgroup A}
     (hS : SimpleFStarQuotient ↥S) {x g : A} (hcent : S ≤ centralizer ({x} : Set A))
@@ -117,8 +112,8 @@ private theorem l34g_pk2_aut_eq_one (hC3 : Asc82FactCent3) {S : Type} [Group S] 
   have hg''3 : orderOf g'' = 3 := hpow.1
   have hcomm : g'' * a = a * g'' := hpow.2
   let Inn : Subgroup (MulAut S) := (MulAut.conj : S →* MulAut S).range
-  have hInnNormal : Inn.Normal := l34g_inn_normal S
-  have hInnCent : centralizer (Inn : Set (MulAut S)) = ⊥ := l34g_inn_centralizer hc0
+  have hInnNormal : Inn.Normal := ggInn_normal S
+  have hInnCent : centralizer (Inn : Set (MulAut S)) = ⊥ := LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hc0
   have hInnSimple : SimpleFStarQuotient Inn := l34g_inn_simpleFStar hS
   have hcentral : ∀ c ∈ Inn ⊓ centralizer ({a} : Set (MulAut S)),
       Odd (orderOf c) → g'' * c = c * g'' := by
@@ -131,7 +126,7 @@ private theorem l34g_pk2_aut_eq_one (hC3 : Asc82FactCent3) {S : Type} [Group S] 
       Subgroup.mem_centralizer_singleton_iff.mp hcCent
     have hfix_t : a t = t := (l34g_inn_commute_iff hc0 a t).mp hca
     have hodd_t : Odd (orderOf t) := by
-      rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (l34g_conj_injective hc0) t]
+      rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_inj_of_center_bot hc0) t]
       exact hodd
     have hg't : g' t = t := hfix t hfix_t hodd_t
     have hcomm_t : MulAut.conj t * g' = g' * MulAut.conj t :=
@@ -147,8 +142,8 @@ private theorem l34g_pk2_noncentral (hC3 : Asc82FactCent3) {A : Type} [Group A] 
     (hcent : ¬ S ≤ centralizer ({x} : Set A)) :
     ∀ s ∈ S, g * s = s * g := by
   have hc0 : center ↥S = ⊥ := (l34g_simple_of_simpleFStar hS).2
-  have hxN : x ∈ normalizer (S : Set A) := mem_normalizer_of_conjugate_eq hxS
-  have hgN : g ∈ normalizer (S : Set A) := mem_normalizer_of_conjugate_eq hgS
+  have hxN : x ∈ normalizer (S : Set A) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hxS
+  have hgN : g ∈ normalizer (S : Set A) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hgS
   have ha2 : orderOf (S.normalizerMonoidHom ⟨x, hxN⟩) = 2 := l34g_pk2_orderOf_x hx hxN hcent
   have hga : S.normalizerMonoidHom ⟨g, hgN⟩ * S.normalizerMonoidHom ⟨x, hxN⟩ =
       S.normalizerMonoidHom ⟨x, hxN⟩ * S.normalizerMonoidHom ⟨g, hgN⟩ := by

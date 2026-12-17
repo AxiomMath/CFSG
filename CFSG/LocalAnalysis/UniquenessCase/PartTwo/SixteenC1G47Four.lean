@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,8 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 namespace S16C1G47Four
 
 open Polynomial Matrix
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 private theorem selfRecip_dvd {p : (ZMod 2)[X]} (hm : p.Monic) (hd : p.natDegree ≤ 4)
     (hr : p.reverse = p) : ∃ k, 1 ≤ k ∧ k ≤ 6 ∧ p ∣ X ^ k - 1 := by

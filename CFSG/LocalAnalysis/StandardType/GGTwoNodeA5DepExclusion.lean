@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGDepARefl
 public import CFSG.LocalAnalysis.StandardType.GGFLWTree
 public import CFSG.LocalAnalysis.StandardType.GGRCLinRefl
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,27 +14,19 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma ggDepA_h2_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h2
-  have hdiv : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h2
-  have hp_le_2 : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdiv
-  have hp_ge_2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-  have hp_eq_2 : p = 2 := by omega
-  exact hp2 hp_eq_2
-
 private lemma ggDepA_h_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {ι : Type} {h : ι → V}
     {α : ι → Module.Dual (ZMod p) V} (hdiag : ∀ i, α i (h i) = 2) (i : ι) : h i ≠ 0 := by
   intro h0
   have h_hi : α i (h i) = 2 := hdiag i
   rw [h0, map_zero] at h_hi
-  exact ggDepA_h2_ne_zero hp2 h_hi.symm
+  exact two_ne_zero_of_ne_two hp2 h_hi.symm
 
 private lemma ggDepA_r_mem_span_of_commute {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {r s : V ≃ₗ[ZMod p] V} {c : V}
     {β : Module.Dual (ZMod p) V} (hs : ∀ v, s v = v - β v • c) (hβc : β c = 2)
     (hcomm : s * r = r * s) : ∃ lam : ZMod p, r c = lam • c := by
-  have h2unit : (2 : ZMod p) ≠ 0 := ggDepA_h2_ne_zero hp2
+  have h2unit : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have h_sc : s c = -c := by
     rw [hs c, hβc, two_smul]
     abel
@@ -173,7 +166,7 @@ private lemma ggWeyl_key_lemma {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Typ
     (hnt : ∀ g ∈ H, ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ∀ w, g (g w - w) = g w - w))
     (hsmem : s ∈ H) (hs'mem : s' ∈ H) :
     s = s' := by
-  have h2unit : (2 : ZMod p) ≠ 0 := ggDepA_h2_ne_zero hp2
+  have h2unit : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hc_ne_zero : c ≠ 0 := by
     intro hc0
     rw [hc0, map_zero] at hβc
@@ -302,7 +295,7 @@ theorem ggWeyl_rootLine_false {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
   have hci_ne_zero : ci ≠ 0 := by
     intro hci0
     rw [hci0, map_zero] at hβi_ci
-    exact ggDepA_h2_ne_zero hp2 hβi_ci.symm
+    exact two_ne_zero_of_ne_two hp2 hβi_ci.symm
   have hci_span_eq : Submodule.span (ZMod p) {ci} = Submodule.span (ZMod p) {ι (Additive.ofMul z)} := by
     apply le_antisymm
     · rw [Submodule.span_singleton_le_iff_mem]

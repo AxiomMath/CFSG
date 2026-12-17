@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KA
 public import CFSG.Quasithin.EmptyFaithful.S143IF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -96,7 +98,7 @@ theorem Counter.trace_eq_one {x : G} (hxI : x ∈ iTwo T M) (hx3 : x * x * x = 1
   have hA : ∀ {γ y : G}, γ ∈ iTwo T M → y ∈ c.Ac hrW hrV hr2 → γ * y * γ⁻¹ ∈ c.Ac hrW hrV hr2 :=
     fun hγ hy => c.Ac_conj_mem hrW hrV hr2 hγ hy
   have hcomm : ∀ a ∈ c.Ac hrW hrV hr2, ∀ b ∈ c.Ac hrW hrV hr2, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
+    comm_of_sq (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
   have h1 : x * e * x⁻¹ ∈ c.Ac hrW hrV hr2 := hA hxI he
   have h2 : x * x * e * (x * x)⁻¹ ∈ c.Ac hrW hrV hr2 := by
     have := hA hxI h1
@@ -128,7 +130,7 @@ theorem Counter.not_conj_eq {x : G} (hxI : x ∈ iTwo T M) (hx3 : x * x * x = 1)
   have hwA : x * e * x⁻¹ ∈ c.Ac hrW hrV hr2 := c.VZ_le_Ac hrW hrV hr2 hwV
   have hrA : r ∈ c.Ac hrW hrV hr2 := c.r_mem_Ac hrW hrV hr2
   have hcomm : ∀ a ∈ c.Ac hrW hrV hr2, ∀ b ∈ c.Ac hrW hrV hr2, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
+    comm_of_sq (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
   have htr := c.trace_eq_one hrW hrV hr2 hxI hx3 hfpf heA
   have hx2 : x * x * e * (x * x)⁻¹ = x * (x * e * x⁻¹) * x⁻¹ := by group
   rw [hx2] at htr
@@ -221,7 +223,7 @@ theorem Counter.exists_setup (c18a : Concl18a T M g) :
   have hxinvN : x⁻¹ ∈ Subgroup.normalizer (VZ T M : Set G) := (Subgroup.normalizer _).inv_mem hxN
   refine ⟨x, z, x * z * x⁻¹, x * r * x⁻¹, ⟨hxL, hx3, hfpf, hzZ, hz1, rfl, rfl, ?_, hV4⟩⟩
   refine isBasis_of_conditions hzA haA hrA hr1A
-    (fun a ha b hb => mul_comm_of_sq_eq_one (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb)
+    (fun a ha b hb => comm_of_sq (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb)
     (fun y hy => c.sq_Ac hrW hrV hr2 hy) (c.card_Ac hrW hrV hr2) hz1 ?_ ?_ ?_
   · intro b0
     cases b0

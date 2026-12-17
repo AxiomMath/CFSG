@@ -22,7 +22,7 @@ theorem eqNL_eq : ∀ (L M : List Nat), eqNL L M = true → L = M
   | _ :: _, [], h => by simp [eqNL] at h
   | a :: L, b :: M, h => by
     have h' : andB (Nat.beq a b) (eqNL L M) = true := h
-    obtain ⟨h1, h2⟩ := cwS_andB h'
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h'
     rw [Nat.eq_of_beq_eq_true h1, eqNL_eq _ _ h2]
 
 theorem eq_map_tri {Nc Nd : Nat} : ∀ {st : List (Nat × Nat × Nat)}, TriInv Nc Nd st →
@@ -56,13 +56,13 @@ theorem walkS_append {Nc Nd P K Tc Td : Nat} :
     | cons top rest =>
       rw [hdr] at h1
       dsimp only at h1 ⊢
-      rw [cwS_strictBN] at h1
-      rw [cwS_strictBN] at h1
-      rw [cwS_strictBN] at h1
-      rw [cwS_strictBN]
-      rw [cwS_strictBN]
-      rw [cwS_strictBN]
-      obtain ⟨hl, hr⟩ := cwS_andB h1
+      rw [strictBN_eq] at h1
+      rw [strictBN_eq] at h1
+      rw [strictBN_eq] at h1
+      rw [strictBN_eq]
+      rw [strictBN_eq]
+      rw [strictBN_eq]
+      obtain ⟨hl, hr⟩ := KS.Fi24FreeK.and_t h1
       have hmem : ∀ t ∈ top :: rest, t ∈ st := fun t ht => List.mem_of_mem_drop (hdr ▸ ht)
       have hpop : ∀ t ∈ popG e.2.2 (top :: rest), t ∈ top :: rest := by
         unfold popG
@@ -102,8 +102,8 @@ theorem walkSFrom_cut {Nc Nd P K Tc Td M₀ : Nat} {es : List (Nat × Nat × Nat
     walkSFrom Nc Nd P K Tc Td M₀ es = true := by
   unfold walkSFromTo at h1
   unfold walkSFrom
-  rw [cwS_strictBN] at h1
-  rw [cwS_strictBN]
+  rw [strictBN_eq] at h1
+  rw [strictBN_eq]
   have hI : TriInv Nc Nd [(saltOf M₀, net2 Nc (saltOf M₀), net2 Nd (saltOf M₀))] := by
     intro t ht
     rcases List.mem_singleton.1 ht with rfl

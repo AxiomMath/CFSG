@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item17ParaS
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -117,7 +118,7 @@ theorem pPrimeCore_eq_pCore_of_quot {Y : Type} [Group Y] [Finite Y]
   have hperf : Group.IsPerfect (Y ⧸ P) := hq.1
   have hZbot : Z = ⊥ := by
     rcases htype with ⟨p, f, _, hf, hL⟩ | ⟨⟨φ⟩⟩
-    · exact eq_bot_of_isLThreeEpsAt (Y ⧸ P) Z hperf hZc hZ6 hf (IsLThreeEpsAt.of_mulEquiv e.symm hL)
+    · exact eq_bot_of_isLThreeEpsAt (Y ⧸ P) Z hperf hZc hZ6 hf (Main148.isLThreeEpsAt_congr148 e.symm hL)
     · exact KFacts.KS14.ks18Mult_sporadic (Y ⧸ P) Z hperf hZc hZ6 (Or.inr (Or.inl ⟨e.trans φ⟩))
   refine le_antisymm ?_ hPR
   have h1 : R ≤ π.ker := (Subgroup.map_eq_bot_iff R).mp hZbot
@@ -128,10 +129,6 @@ end Mult
 section Dec
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem factorization_three_mul' {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (a * b).factorization 3 = a.factorization 3 + b.factorization 3 := by
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
 
 theorem factorization_three_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
     a.factorization 3 ≤ b.factorization 3 :=
@@ -170,7 +167,7 @@ theorem factorization_three_le_inf (h142 : Item142R) {A L : Subgroup G} {c : G}
       ac_rfl
     have hCAH : Subgroup.centralizer (A : Set G) ≤ H :=
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hD.mem_A)).trans
-        (centralizer_singleton_le_normalizer_zpowers c)
+        (ggCentralizer_le_normalizer_zpowers c)
     have hON : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤
         Subgroup.normalizer (pPrimeCoreOf 3 H : Set G) :=
       (pPrimeCoreOf_le 3 _).trans (hCAH.trans (le_normalizer_pPrimeCoreOf 3 H))
@@ -185,21 +182,21 @@ theorem factorization_three_le_inf (h142 : Item142R) {A L : Subgroup G} {c : G}
     have hN₀L : N₀ ≤ Subgroup.normalizer (L : Set G) :=
       sup_le ((pPrimeCoreOf_le 3 _).trans (hCAH.trans hHL)) ((pPrimeCoreOf_le 3 H).trans hHL)
     have hDL : D ≤ Subgroup.normalizer (L : Set G) := hDH.trans hHL
-    have h1 := Sec6.card_sup_mul_card_inf hN₀L
-    have h2 := Sec6.card_sup_mul_card_inf hDL
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN₀L
+    have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hDL
     have hDLK : D ⊔ L ≤ N₀ ⊔ L := sup_le (hKeq' ▸ hDK) le_sup_right
     have h3 := factorization_three_card_le hDLK
     have hN₀v : (Nat.card N₀).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd hN₀3
     have e1 : (Nat.card (N₀ ⊔ L : Subgroup G)).factorization 3 +
         (Nat.card (N₀ ⊓ L : Subgroup G)).factorization 3 =
           (Nat.card N₀).factorization 3 + (Nat.card L).factorization 3 := by
-      rw [← factorization_three_mul' Nat.card_pos.ne' Nat.card_pos.ne',
-        ← factorization_three_mul' Nat.card_pos.ne' Nat.card_pos.ne', h1]
+      rw [← fac_mul Nat.card_pos.ne' Nat.card_pos.ne',
+        ← fac_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
     have e2 : (Nat.card (D ⊔ L : Subgroup G)).factorization 3 +
         (Nat.card (D ⊓ L : Subgroup G)).factorization 3 =
           (Nat.card D).factorization 3 + (Nat.card L).factorization 3 := by
-      rw [← factorization_three_mul' Nat.card_pos.ne' Nat.card_pos.ne',
-        ← factorization_three_mul' Nat.card_pos.ne' Nat.card_pos.ne', h2]
+      rw [← fac_mul Nat.card_pos.ne' Nat.card_pos.ne',
+        ← fac_mul Nat.card_pos.ne' Nat.card_pos.ne', h2]
     omega
 
 theorem eq_inf_sup_of_dec (h142 : Item142R) {A L : Subgroup G} {c : G} (h : Sec15R G A c L)
@@ -228,19 +225,19 @@ theorem eq_inf_sup_of_dec (h142 : Item142R) {A L : Subgroup G} {c : G} (h : Sec1
   have hYR : Y ≤ Subgroup.normalizer (R : Set G) := le_normalizer_pPrimeCoreOf 3 Y
   have hDLY : D ≤ Subgroup.normalizer ((L ⊓ Y : Subgroup G) : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hDL hx, Subgroup.le_normalizer (hDY hx)⟩
-  have hDM : D ≤ Subgroup.normalizer (M : Set G) := le_normalizer_sup hDLY (hDY.trans hYR)
+  have hDM : D ≤ Subgroup.normalizer (M : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hDLY (hDY.trans hYR)
   have hYMD : Y = D ⊔ M := by
     refine le_antisymm ?_ (sup_le hDY hMY)
     conv_lhs => rw [hdec]
     exact sup_le (le_sup_right.trans le_sup_right) le_sup_left
-  have hcardY := Sec6.card_sup_mul_card_inf hDM
+  have hcardY := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hDM
   rw [← hYMD] at hcardY
   have hDLM : D ⊓ L ≤ D ⊓ M :=
     le_inf inf_le_left fun x hx => Subgroup.mem_sup_left ⟨hx.2, hDY hx.1⟩
   have e1 : (Nat.card Y).factorization 3 + (Nat.card (D ⊓ M : Subgroup G)).factorization 3 =
       (Nat.card D).factorization 3 + (Nat.card M).factorization 3 := by
-    rw [← factorization_three_mul' Nat.card_pos.ne' Nat.card_pos.ne',
-      ← factorization_three_mul' Nat.card_pos.ne' Nat.card_pos.ne', hcardY]
+    rw [← fac_mul Nat.card_pos.ne' Nat.card_pos.ne',
+      ← fac_mul Nat.card_pos.ne' Nat.card_pos.ne', hcardY]
   have h4 := factorization_three_card_le hDLM
   have h5 := factorization_three_card_le hMY
   have hvYM : (Nat.card Y).factorization 3 = (Nat.card M).factorization 3 := by omega
@@ -310,7 +307,7 @@ theorem step1511List_of
   · have e₀ : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y :=
       QuotientGroup.quotientMulEquivOfEq hcore.symm
     rcases htype with ⟨n, f, hf, hnf, hL⟩ | ⟨⟨φ⟩⟩
-    · exact Or.inl ⟨n, f, hf, hnf, IsLThreeEpsAt.of_mulEquiv e₀.symm hL⟩
+    · exact Or.inl ⟨n, f, hf, hnf, Main148.isLThreeEpsAt_congr148 e₀.symm hL⟩
     · exact Or.inr ⟨e₀.trans φ⟩
 
 end CFSG.RankThree.PartTwo.Sec15

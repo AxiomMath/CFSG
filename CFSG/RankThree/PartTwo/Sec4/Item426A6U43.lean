@@ -82,10 +82,10 @@ theorem eq_one_of_commute_of_unitary [IsAlgClosed L] {A B : Matrix (Fin 4) (Fin 
     set W := LinearMap.ker (Matrix.toLin' Q) with hW
     have hinv : ∀ y ∈ W, Matrix.toLin' B y ∈ W := by
       intro y hy
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
-      rw [Matrix.toLin'_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
     have hmem : (B - 1) *ᵥ u ∈ W := by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, mulVec_mulVec, hQB, h5, sub_self, zero_mulVec]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQB, h5, sub_self, zero_mulVec]
     have hne : W ≠ ⊥ := fun h => hu' (by rw [h] at hmem; exact (Submodule.mem_bot L).mp hmem)
     have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hne
     obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((Matrix.toLin' B).restrict hinv)
@@ -93,7 +93,7 @@ theorem eq_one_of_commute_of_unitary [IsAlgClosed L] {A B : Matrix (Fin 4) (Fin 
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
     have hBy : B *ᵥ (y : Fin 4 → L) = μ • (y : Fin 4 → L) := by
       have := congrArg Subtype.val hy.1
-      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hy0 : (y : Fin 4 → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
     refine ⟨μ, y, hy0, hBy, ?_⟩
     rintro rfl
@@ -109,7 +109,7 @@ theorem eq_one_of_commute_of_unitary [IsAlgClosed L] {A B : Matrix (Fin 4) (Fin 
         show (5 : L) = 1 + 1 + 1 + 1 + 1 by norm_num, add_smul, add_smul, add_smul, add_smul,
         one_smul]
     have hy' := y.2
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, hQy] at hy'
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hQy] at hy'
     have h5ne : (5 : L) ≠ 0 := by
       intro h
       have h' : ((5 : ℕ) : L) = 0 := by exact_mod_cast h
@@ -149,7 +149,7 @@ theorem eq_one_of_commute_of_unitary [IsAlgClosed L] {A B : Matrix (Fin 4) (Fin 
     exact Fin.ext (by omega)
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlam vec fun i => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨hvec i, hvec0 i⟩
   have hcard : Fintype.card (Fin 4) = Module.finrank L (Fin 4 → L) := by simp
   set bs := basisOfLinearIndependentOfCardEqFinrank hli hcard with hbs_def
@@ -201,7 +201,9 @@ theorem eq_one_of_commute_of_unitary [IsAlgClosed L] {A B : Matrix (Fin 4) (Fin 
   have hlin : Matrix.toLin' A = Matrix.toLin' (1 : Matrix (Fin 4) (Fin 4) L) := by
     apply bs.ext
     intro i
-    rw [hbs, Matrix.toLin'_apply, Matrix.toLin'_apply, hAvec, one_mulVec]
+    rw [hbs, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, hAvec, one_mulVec]
+
   exact Matrix.toLin'.injective hlin
 
 end Linear

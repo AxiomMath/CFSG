@@ -27,7 +27,7 @@ theorem noL34Layer_of_graphType_three {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨K₃, _, _, Fr, hK₃, hFr, φ, hφ3, hφout, ⟨e⟩⟩ :=
     exists_dual_fixEquiv hf K hK α hα3 g a hε hαeq
-  have := TriD4Aux.finite_graphFixedRootGroup_D4 Fr
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   have : CharP K₃ 3 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_three (by omega) (by rw [hK₃, ← pow_mul, mul_comm] : Nat.card K₃ = 3 ^ (3 * f))
   exact noL34Layer_of_fixEquiv e (noL34Layer_three_D4_outer_three hf hK₃ Fr hFr φ hφ3 hφout)

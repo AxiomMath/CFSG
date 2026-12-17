@@ -1,16 +1,15 @@
 module
 
-public import CFSG.Sporadic.Schreier.TitsActionCheck
 public import Certificates.Data.CFSGNative.SectionRank.TitsChain
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+public import CFSG.Sporadic.Schreier.TitsActionCheckInputs
+public meta import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 
 public section
 

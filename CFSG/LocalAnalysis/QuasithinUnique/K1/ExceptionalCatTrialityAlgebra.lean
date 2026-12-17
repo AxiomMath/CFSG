@@ -2,6 +2,9 @@ module
 
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.SetLike
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,9 +15,6 @@ namespace CFSG.QuasithinUnique.K1.ExceptionalCat
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem mul_eq_of_comm' {g h c : G} (hc : ⁅g, h⁆ = c) : g * h = c * h * g := by
-  rw [← hc, commutatorElement_def]; group
 
 theorem mul_eq_of_comm_inv {g h c : G} (hc : ⁅g, h⁆ = c) : h * g = c⁻¹ * g * h := by
   rw [← hc, commutatorElement_def]; group
@@ -40,17 +40,6 @@ theorem step_right {g w y c : G} (hg : g * y = c * y * g) (hw : Commute w y) :
 theorem eq_one_of_central {z y c : G} (h : z * y = c * y * z) (hc : z * y = y * z) : c = 1 := by
   have : c * (y * z) = y * z := by rw [← mul_assoc, ← h, hc]
   simpa using this
-
-theorem comm_self_of_add {M : Type*} [AddCommGroup M] (x : M → G)
-    (add : ∀ c d, x (c + d) = x c * x d) (c d : M) : Commute (x c) (x d) := by
-  show x c * x d = x d * x c
-  rw [← add, ← add, add_comm]
-
-theorem zero_of_add {M : Type*} [AddCommGroup M] (x : M → G)
-    (add : ∀ c d, x (c + d) = x c * x d) : x 0 = 1 := by
-  have h := add 0 0
-  rw [add_zero] at h
-  simpa using h
 
 end Helpers
 
@@ -106,7 +95,7 @@ theorem triality_center_aux
   have hb : b = 0 := by
     have hw : Commute (x₃ c * (x₄ d * (x₅ e * x₆ f))) (x₅ one) :=
       Commute.mul_left (c35 c one) (Commute.mul_left (c45 d one)
-        (Commute.mul_left (comm_self_of_add x₅ a₅ e one) (c56 one f).symm))
+        (Commute.mul_left (commute_of_add x₅ a₅ e one) (c56 one f).symm))
     have hq : (x₂ b * (x₃ c * (x₄ d * (x₅ e * x₆ f)))) * x₅ one =
         x₆ (m b one) * x₅ one * (x₂ b * (x₃ c * (x₄ d * (x₅ e * x₆ f)))) :=
       step_right (mul_eq_of_comm' (k25 b one)) hw
@@ -122,7 +111,7 @@ theorem triality_center_aux
     have hz' : x₁ a * x₂ 0 * x₃ c * x₄ d * x₅ e * x₆ f =
         x₁ a * (x₃ c * (x₄ d * (x₅ e * x₆ f))) := by simp [z2, mul_assoc]
     have hw : Commute (x₄ d * (x₅ e * x₆ f)) (x₄ t) :=
-      Commute.mul_left (comm_self_of_add x₄ a₄ d t)
+      Commute.mul_left (commute_of_add x₄ a₄ d t)
         (Commute.mul_left (c45 t e).symm (c46 t f).symm)
     have hq : (x₃ c * (x₄ d * (x₅ e * x₆ f))) * x₄ t =
         x₆ (tr c t) * x₄ t * (x₃ c * (x₄ d * (x₅ e * x₆ f))) :=

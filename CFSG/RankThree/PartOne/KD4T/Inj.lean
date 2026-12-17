@@ -117,10 +117,10 @@ theorem coeff_torus_mul_unitriangular {h u : ModGL τ K} (hh : h ∈ torusGroup 
   have hdiag := torusGroup_le_diagonalGroup hh
   obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hdiag (Sum.inr ⟨α, hα⟩ : Label τ)
   have hcv : (h : Module.End K (RootModule τ K)) (rootVec τ K α) = (c : K) • rootVec τ K α := by
-    rw [rootVec_eq_single_of_isRoot hα]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
     exact hc
   have hχ : torusRootChar h α = c := torusRootChar_eq_of_apply hα hcv
-  rw [Units.val_mul, mul_apply_eq_comp, rootVec_eq_single_of_isRoot hα,
+  rw [Units.val_mul, mul_apply_eq_comp, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα,
     apply_apply_of_mem_diagonalGroup hdiag _ hc, hu.1, mul_one, hχ]
 
 end Torus
@@ -267,7 +267,7 @@ theorem nuQ_injective : Function.Injective (nuQ τ K) := by
       rw [← coeff_torus_mul_unitriangular hhT huU hα, hgeq]
       have hv : rootVec τ K (Pi.single (e6Idx k) 1) = e6Emb τ K (rootVec Tag.E6 K (Pi.single k 1)) := by
         rw [e6Emb_rootVec, e6Lat_single]
-      rw [hv, hgfix, ← hv, rootVec_eq_single_of_isRoot hα, Finsupp.single_eq_same]
+      rw [hv, hgfix, ← hv, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, Finsupp.single_eq_same]
     · exact torusRootChar_single_of_le hh (not_lt.1 hi)
   have hh1 : h = 1 := eq_one_of_torusRootChar_single hh hχ
   subst hh1

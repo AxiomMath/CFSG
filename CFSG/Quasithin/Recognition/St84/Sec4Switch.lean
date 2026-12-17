@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec45
 public import CFSG.Quasithin.Recognition.St84.Sec46
 public import CFSG.Quasithin.Recognition.St84.Sec6S5
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Recognition.St84.Basic
 
 public section
 
@@ -19,12 +21,6 @@ namespace Setup
 
 variable (X : Setup Γ G)
 variable {r : ℕ}
-
-private theorem le_normalizer_Z_of_le_Gi {U : Subgroup G} {i : ℤ} (h : U ≤ X.Gi i) :
-    U ≤ Subgroup.normalizer (X.Z i : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact X.Z_normal i g (h hg)
 
 private theorem hasB_succ_of_odd (_H : X.Sec4Hyp s r) {d : ℕ} (hd : X.HasB 1 d)
     (hodd : Odd (d + 1)) : X.HasB ((d : ℤ) + 1) d := by
@@ -77,7 +73,7 @@ private theorem Z_succ_sup_Q_one_eq_edgeSylow (_H : X.Sec4Hyp s r) {d : ℕ}
     (hdZb : X.HasB ((d : ℤ) + 1) d) : X.Z ((d : ℤ) + 1) ⊔ X.Q 1 = X.edgeSylow 1 := by
   have hd1 : 1 ≤ d := X.one_le_of_hasB hdZb
   have hZb2 : IsPGroup 2 (X.Z ((d : ℤ) + 1)) :=
-    (pCoreOf_isPGroup' (X.Gi ((d : ℤ) + 1))).to_le (X.Z_le_Q ((d : ℤ) + 1))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((d : ℤ) + 1))).to_le (X.Z_le_Q ((d : ℤ) + 1))
   have hZbEdge1 : X.Z ((d : ℤ) + 1) ≤ X.edgeSylow 1 :=
     X.le_edgeSylow_of_le_inf 1 hZb2
       (le_inf (hdZb.Z_le_Gi (by omega)) (hdZb.Z_le_Gi (by omega)))
@@ -124,7 +120,7 @@ private theorem s47_1 (H : X.Sec4Hyp s r) {d₀ d : ℕ} (hd₀ : X.HasB 0 d₀)
   have hZ1eq : X.Z 1 = centerOf (X.L 1) := Z_eq_centerOf_L_of_le_centralizer X H 1 hZ1centS1
   set b : ℤ := (d : ℤ) + 1 with hbdef
   have hZ1EdgeD : X.Z 1 ≤ X.edgeSylow (b - 1) :=
-    X.le_edgeSylow_of_le_inf (b - 1) ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1))
+    X.le_edgeSylow_of_le_inf (b - 1) ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1))
       (le_inf (hd.Z_le_Gi (by omega)) (hd.Z_le_Gi (by omega)))
   have hZ1NotQD : ¬ X.Z 1 ≤ X.Q b := by
     rw [hbdef]
@@ -174,7 +170,7 @@ private theorem r_add_one_eq_s_of_hasB_succ (H : X.Sec4Hyp s r) {d : ℕ} (hd : 
     have hQ : X.Q ((d : ℤ) + 1) ≠ ⊥ := X.Q_ne_bot H.char ((d : ℤ) + 1)
     exact X.Z_ne_bot_of ((d : ℤ) + 1) hQ
   have hZb2 : IsPGroup 2 (X.Z ((d : ℤ) + 1)) :=
-    (pCoreOf_isPGroup' (X.Gi ((d : ℤ) + 1))).to_le (X.Z_le_Q ((d : ℤ) + 1))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((d : ℤ) + 1))).to_le (X.Z_le_Q ((d : ℤ) + 1))
   have hfixZb : X.Z ((d : ℤ) + 1) ≤ X.arcStab 1 (1 + (r : ℤ)) := by
     refine X.le_arcStab_of_fixSet ?_
     intro j hj
@@ -268,7 +264,7 @@ private theorem relIndex_sup_eq_relIndex_inf {A B : Subgroup G}
   have h2 : C.relIndex B * B.relIndex (A ⊔ B) = C.relIndex (A ⊔ B) :=
     Subgroup.relIndex_mul_relIndex C B (A ⊔ B) inf_le_right le_sup_right
   have h3 : B.relIndex (A ⊔ B) = C.relIndex A := by
-    have h := CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer (D := B) (T := A) hB
+    have h := Lin2.relIndex_sup_of_le_normalizer (B := B) (A := A) hB
     rw [h]
     simpa [C, inf_comm] using (Subgroup.inf_relIndex_right B A).symm
   have h4 : 0 < C.relIndex A := by
@@ -310,7 +306,7 @@ private theorem Z2_sup_Q (H : X.Sec4Hyp s r) {d₀ d : ℕ} (b : ℤ) (hb : b = 
     rw [← hb0]
     simp
   have hZ22 : IsPGroup 2 (X.Z 2) :=
-    (pCoreOf_isPGroup' (X.Gi 2)).to_le (X.Z_le_Q 2)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le (X.Z_le_Q 2)
   have hKZ2 : X.K ≤ Subgroup.normalizer (X.Z 2 : Set G) :=
     le_normalizer_Z_of_le_Gi X (X.K_le_Gi 2)
   have hZ2NotQb : ¬ X.Z 2 ≤ X.Q b := by
@@ -343,7 +339,7 @@ private theorem Zr2_le_edgeSylow (H : X.Sec4Hyp s r) {d₀ d : ℕ} (b : ℤ) (h
     rw [h2]
     omega
   have hZr22 : IsPGroup 2 (X.Z ((r : ℤ) - 2)) :=
-    (pCoreOf_isPGroup' (X.Gi ((r : ℤ) - 2))).to_le (X.Z_le_Q _)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((r : ℤ) - 2))).to_le (X.Z_le_Q _)
   exact X.le_edgeSylow_of_le_inf b hZr22 (le_inf hZr2Gb hZr2Gb1)
 
 private theorem Zr2_sup_Q (H : X.Sec4Hyp s r) {d₀ d : ℕ} (b : ℤ) (hb : b = (d : ℤ) + 1)
@@ -364,7 +360,7 @@ private theorem le_of_odd_card {T E L : Subgroup G} (hT : Odd (Nat.card ↥T))
     (hdvd : E.relIndex L ∣ 2 ^ j) : T ≤ E := by
   have h1 : E.relIndex (T ⊔ E) ∣ E.relIndex L :=
     Dvd.intro _ (Subgroup.relIndex_mul_relIndex E (T ⊔ E) L le_sup_right (sup_le hTL hEL))
-  rw [CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hTE] at h1
+  rw [Lin2.relIndex_sup_of_le_normalizer hTE] at h1
   have hcop : Nat.Coprime (Nat.card ↥T) (2 ^ j) := (Nat.coprime_two_right.mpr hT).pow_right j
   exact Subgroup.relIndex_eq_one.mp
     ((hcop.coprime_dvd_left (Subgroup.relIndex_dvd_card E T)).eq_one_of_dvd (h1.trans hdvd))
@@ -389,9 +385,9 @@ private theorem Ki_le_E (H : X.Sec4Hyp s r) {d₀ d : ℕ} (hd₀ : X.HasB 0 d�
     rw [h1]
     omega
   have hZ22 : IsPGroup 2 (X.Z 2) :=
-    (pCoreOf_isPGroup' (X.Gi 2)).to_le (X.Z_le_Q 2)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le (X.Z_le_Q 2)
   have hZr22 : IsPGroup 2 (X.Z ((r : ℤ) - 2)) :=
-    (pCoreOf_isPGroup' (X.Gi ((r : ℤ) - 2))).to_le (X.Z_le_Q _)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((r : ℤ) - 2))).to_le (X.Z_le_Q _)
   have hKZ2 : X.K ≤ Subgroup.normalizer (X.Z 2 : Set G) :=
     le_normalizer_Z_of_le_Gi X (X.K_le_Gi 2)
   have hKZr2 : X.K ≤ Subgroup.normalizer (X.Z ((r : ℤ) - 2) : Set G) :=
@@ -430,7 +426,7 @@ private theorem Ki_le_E (H : X.Sec4Hyp s r) {d₀ d : ℕ} (hd₀ : X.HasB 0 d�
     exact Nat.Even.sub_odd Nat.one_le_two_pow
       (even_two.pow_of_ne_zero (by have := H.two_le_n b; omega)) odd_one
   have hQfin : Finite ↥(X.Q b) := finite_of_le_stabilizer X.hyp (X.Q_le_Gi b)
-  have hQ2 : IsPGroup 2 ↥(X.Q b) := pCoreOf_isPGroup' (X.Gi b)
+  have hQ2 : IsPGroup 2 ↥(X.Q b) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi b)
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hQ2
   have hdvd' : (X.Z 2 ⊔ X.Z ((r : ℤ) - 2)).relIndex (X.L b) ∣ 2 ^ j := by
     rw [← hj]
@@ -482,7 +478,7 @@ private theorem S_eq_Qg_sup_Q_zero (H : X.Sec4Hyp s r) : X.S = X.Qg r ⊔ X.Q 0 
     (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.arcStab 0 r)).trans
       (X.arcStab_le_Gi_of_between (by norm_num) (by omega))
   have hQgEdge0 : X.Qg r ≤ X.edgeSylow 0 :=
-    X.le_edgeSylow_of_le_inf 0 (pCoreOf_isPGroup' (X.arcStab 0 r))
+    X.le_edgeSylow_of_le_inf 0 (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.arcStab 0 r))
       (le_inf hQg_le_G0 (by simpa using hG1))
   rw [← X.edgeSylow_zero]
   exact (X.sup_Q_eq_edgeSylow_of_left_gen 0 (inf_le_left.trans hKQg) hQgEdge0 hnotQ0).symm

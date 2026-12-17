@@ -221,7 +221,7 @@ theorem c2_13 (hC129 : ASC129Statement G) (hC111 : ASC111Statement G) (hC19 : AS
     have hHset₂ : ∀ g ∈ H, conjByElt g (conjByElt t L) = L ∨
         conjByElt g (conjByElt t L) = conjByElt t L := by
       intro g hg
-      rw [← C2Eleven.conjByElt_mul]
+      rw [← GoldMLA.conjByElt_mul']
       exact hHset (g * t) (H.mul_mem hg htH)
     have hpair : ∀ g ∈ H, conjByElt g (L ⊔ conjByElt t L) = L ⊔ conjByElt t L := fun g hg =>
       C2Thirteen.conjByElt_sup_pair hne (hHset g hg) (hHset₂ g hg)
@@ -252,7 +252,7 @@ theorem c2_13 (hC129 : ASC129Statement G) (hC111 : ASC111Statement G) (hC19 : AS
     have hb := b.2
     have h1 : b * ⟨t, htH⟩ ∈ M.subgroupOf H ↔ conjByElt (b : G) (conjByElt t L) = L := by
       rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, hmemM _ (H.mul_mem hb htH),
-        C2Eleven.conjByElt_mul]
+        GoldMLA.conjByElt_mul']
     have h2 : b ∈ M.subgroupOf H ↔ conjByElt (b : G) L = L := by
       rw [Subgroup.mem_subgroupOf, hmemM _ hb]
     rw [h1, h2]

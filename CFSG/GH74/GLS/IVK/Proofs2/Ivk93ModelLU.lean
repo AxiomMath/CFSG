@@ -17,7 +17,7 @@ public import CFSG.GroupTheory.Fitting.CoprimeAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCSemidihedralKernel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
-public import CFSG.Walter.J1
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -33,7 +33,7 @@ theorem jmlu_sylow_center_psl {K : Type} [Group K] [Finite K] {p f : ℕ} (hp : 
       (center ↥(T : Subgroup K)).map (T : Subgroup K).subtype = zpowers z₁ := by
   have hqodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
   have h5' : 5 ≤ Nat.card F := by rw [hF]; exact h5
   have hcases : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5 ∨ p ^ f % 8 = 7 := by
     obtain ⟨k, hk⟩ := hqodd
@@ -97,7 +97,7 @@ theorem jmlu_card_inf_of_comps {K : Type} [Group K] [Finite K] {q : ℕ} {z : K}
   have hsyl' := hsyl.inf_of_le_normalizer hE_le hnorm
   rw [hsyl'.card_eq]
   have hcard : Nat.card ↥(E₁ ⊔ E₂) * 2 = (q * (q ^ 2 - 1)) ^ 2 := by
-    rw [hc.card_sup hz2, card_of_hasSL2Model hc.sl₁, card_of_hasSL2Model hc.sl₂]
+    rw [hc.card_sup hz2, card_eq_of_hasSL2Model hc.sl₁, card_eq_of_hasSL2Model hc.sl₂]
     exact (sq _).symm
   unfold nuQ
   rw [← hcard, Nat.mul_div_cancel _ (by norm_num)]

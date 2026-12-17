@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.F2Fixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -214,26 +215,12 @@ section SubgroupOf
 
 variable {G₀ : Type*} [Group G₀]
 
-theorem zpowers_subgroupOf {E : Subgroup G₀} {x : G₀} (hx : x ∈ E) :
-    (Subgroup.zpowers x).subgroupOf E = Subgroup.zpowers (⟨x, hx⟩ : E) := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨n, hn⟩
-    exact ⟨n, Subtype.ext (by simpa using hn)⟩
-  · rintro ⟨n, hn⟩
-    exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-
 theorem closure_subgroupOf_union_singleton {E H₁ : Subgroup G₀} {x : G₀} (hH₁ : H₁ ≤ E)
     (hx : x ∈ E) (h : H₁ ⊔ Subgroup.zpowers x = E) :
     Subgroup.closure ((H₁.subgroupOf E : Set E) ∪ {⟨x, hx⟩}) = ⊤ := by
   rw [Subgroup.closure_union, Subgroup.closure_eq, ← Subgroup.zpowers_eq_closure,
-    ← zpowers_subgroupOf hx, ← Subgroup.subgroupOf_sup hH₁ (Subgroup.zpowers_le.mpr hx), h,
+    ← zpowers_subgroupOf_eq hx, ← Subgroup.subgroupOf_sup hH₁ (Subgroup.zpowers_le.mpr hx), h,
     Subgroup.subgroupOf_self]
-
-theorem sup_subgroupOf_eq_top {E A A' : Subgroup G₀} (hA : A ≤ E) (hA' : A' ≤ E)
-    (h : A ⊔ A' = E) : A.subgroupOf E ⊔ A'.subgroupOf E = ⊤ := by
-  rw [← Subgroup.subgroupOf_sup hA hA', h, Subgroup.subgroupOf_self]
 
 end SubgroupOf
 

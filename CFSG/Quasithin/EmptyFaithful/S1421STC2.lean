@@ -17,10 +17,6 @@ namespace S1421
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
-theorem K1_le_mcOf (st : Setting1427 T M H K1) : K1 ≤ mcOf T :=
-  st.notation_.le_K.trans ((oTwoUpper_le H).trans
-    (st.hyp.isUniqueM_centralizer st.hStar.1 st.hStar.2.1).1.2)
-
 theorem not_le_mcOf_of_normal (st : Setting1427 T M H K1) {G0 L : Subgroup G}
     (hYG0 : yOfL22 T M ≤ G0) (hLG0 : L ≤ G0) (hLn : (L.subgroupOf G0).Normal) (hKL : K1 ≤ L) :
     ¬ L ≤ mcOf T := by

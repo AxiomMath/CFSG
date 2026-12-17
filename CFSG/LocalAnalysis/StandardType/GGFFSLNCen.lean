@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFFModelNDefs
 public import CFSG.LocalAnalysis.StandardType.GGFFSLNDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -128,9 +130,6 @@ theorem cen_SL6 : ∀ k : SL(6, ZMod 2), (∀ i, k * W6.T i = W6.T i * k) → �
     · simpa [candM6, blkIdx6, Matrix.of_apply] using congrFun (hcol1 2) m
   obtain ⟨v, hv⟩ := cand_check6 (ai 0) (ai 1) (ai 2) (hne 0) (hne 1) (hne 2)
   exact ⟨v, Subtype.ext (by rw [← hK, hKm, hv])⟩
-
-private theorem T1_inv6 : (W6.T 1)⁻¹ = W6.T 1 ^ 2 :=
-  inv_eq_of_mul_eq_one_left (by rw [← pow_succ]; exact W6.pow_T 1)
 
 private theorem pow_mul_pow_mem_rOne {H : Type} [Group H] (z : Fin 3 → H) (pi : H) (a b c : ℕ) :
     (z 0 * (z 1)⁻¹) ^ a * zetaOf z ^ b * pi ^ c ∈ rOne z pi := by
@@ -262,33 +261,33 @@ theorem sqrt_SL6 : ∀ v : Fin 3 → ZMod 3,
     rw [q0_inv]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl | rfl
-    · rw [T1_inv6, q0_check.2.1, ← T1_inv6]
+    · rw [CFSG.StandardType.GGFF.T1_inv6, q0_check.2.1, ← T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 2 0 2
-    · rw [q0_check.2.2.1, ← T1_inv6]
+    · rw [q0_check.2.2.1, ← CFSG.StandardType.GGFF.T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 0 1 0
-    · rw [q0_check.2.2.2, ← T1_inv6]
+    · rw [q0_check.2.2.2, ← CFSG.StandardType.GGFF.T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 2 0 1
   · refine ⟨⟨![1, 1, 1], by decide, by decide +kernel⟩, q1, q1_check.1, ?_⟩
     intro y hy
     rw [q1_inv]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl | rfl
-    · rw [T1_inv6, q1_check.2.1, ← T1_inv6]
+    · rw [CFSG.StandardType.GGFF.T1_inv6, q1_check.2.1, ← T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 1 1 2
-    · rw [q1_check.2.2.1, ← T1_inv6]
+    · rw [q1_check.2.2.1, ← CFSG.StandardType.GGFF.T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 0 1 0
-    · rw [q1_check.2.2.2, ← T1_inv6]
+    · rw [q1_check.2.2.2, ← CFSG.StandardType.GGFF.T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 2 0 2
   · refine ⟨⟨![2, 2, 2], by decide, by decide +kernel⟩, q2, q2_check.1, ?_⟩
     intro y hy
     rw [q2_inv]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl | rfl
-    · rw [T1_inv6, q2_check.2.1, ← T1_inv6]
+    · rw [CFSG.StandardType.GGFF.T1_inv6, q2_check.2.1, ← T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 0 2 2
-    · rw [q2_check.2.2.1, ← T1_inv6]
+    · rw [q2_check.2.2.1, ← CFSG.StandardType.GGFF.T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 0 1 0
-    · rw [q2_check.2.2.2, ← T1_inv6]
+    · rw [q2_check.2.2.2, ← CFSG.StandardType.GGFF.T1_inv6]
       exact pow_mul_pow_mem_rOne W6.T W6.tw 1 0 0
 
 private abbrev M7 := Matrix (Fin 7) (Fin 7) (ZMod 2)
@@ -317,9 +316,6 @@ private def candM7 (a b c : Fin 4) : M7 :=
     else (Pi.single 6 1 : Fin 7 → ZMod 2) m
 
 private abbrev mvec7 (v : Fin 3 → ZMod 3) : M7 := ((vecElt W7.T v : SL(7, ZMod 2)) : M7)
-
-private theorem eq_one_of_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by
-  decide
 
 private theorem proj7 (i : Fin 3) :
     ((1 : M7) + tv7 i + tv7 i ^ 2) = Matrix.diagonal (compl7 i) := by
@@ -395,7 +391,7 @@ theorem cen_SL7 : ∀ k : SL(7, ZMod 2), (∀ i, k * W7.T i = W7.T i * k) → �
   have hmem : ∀ m : Fin 7, m ≠ 6 → ∃ i : Fin 3, blkOf7 m = Fin.castSucc i := by
     decide
   have h66 : K 6 6 = 1 := by
-    refine eq_one_of_ne_zero _ ?_
+    refine zmod2_eq_one _ ?_
     intro h0
     have hcolzero : ∀ m : Fin 7, K m 6 = 0 := by
       intro m
@@ -449,9 +445,6 @@ private def extM (A : M6) : M7 :=
   Matrix.of fun i j =>
     if h : i.val < 6 then (if h' : j.val < 6 then A ⟨i.val, h⟩ ⟨j.val, h'⟩ else 0)
     else (if j.val < 6 then 0 else 1)
-
-private theorem T1_inv7 : (W7.T 1)⁻¹ = W7.T 1 ^ 2 :=
-  inv_eq_of_mul_eq_one_left (by rw [← pow_succ]; exact W7.pow_T 1)
 
 private theorem invol7 : ∀ v : Fin 3 → ZMod 3,
     N7.x0 * vecElt W7.T v * (N7.x0 * vecElt W7.T v) = 1 →
@@ -521,33 +514,33 @@ theorem sqrt_SL7 : ∀ v : Fin 3 → ZMod 3,
     rw [q0'_inv]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl | rfl
-    · rw [T1_inv7, q0'_check.2.1, ← T1_inv7]
+    · rw [CFSG.StandardType.GGFF.T1_inv7, q0'_check.2.1, ← T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 2 0 2
-    · rw [q0'_check.2.2.1, ← T1_inv7]
+    · rw [q0'_check.2.2.1, ← CFSG.StandardType.GGFF.T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 0 1 0
-    · rw [q0'_check.2.2.2, ← T1_inv7]
+    · rw [q0'_check.2.2.2, ← CFSG.StandardType.GGFF.T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 2 0 1
   · refine ⟨⟨![1, 1, 1], by decide, by decide +kernel⟩, q1', q1'_check.1, ?_⟩
     intro y hy
     rw [q1'_inv]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl | rfl
-    · rw [T1_inv7, q1'_check.2.1, ← T1_inv7]
+    · rw [CFSG.StandardType.GGFF.T1_inv7, q1'_check.2.1, ← T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 1 1 2
-    · rw [q1'_check.2.2.1, ← T1_inv7]
+    · rw [q1'_check.2.2.1, ← CFSG.StandardType.GGFF.T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 0 1 0
-    · rw [q1'_check.2.2.2, ← T1_inv7]
+    · rw [q1'_check.2.2.2, ← CFSG.StandardType.GGFF.T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 2 0 2
   · refine ⟨⟨![2, 2, 2], by decide, by decide +kernel⟩, q2', q2'_check.1, ?_⟩
     intro y hy
     rw [q2'_inv]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl | rfl
-    · rw [T1_inv7, q2'_check.2.1, ← T1_inv7]
+    · rw [CFSG.StandardType.GGFF.T1_inv7, q2'_check.2.1, ← T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 0 2 2
-    · rw [q2'_check.2.2.1, ← T1_inv7]
+    · rw [q2'_check.2.2.1, ← CFSG.StandardType.GGFF.T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 0 1 0
-    · rw [q2'_check.2.2.2, ← T1_inv7]
+    · rw [q2'_check.2.2.2, ← CFSG.StandardType.GGFF.T1_inv7]
       exact pow_mul_pow_mem_rOne W7.T W7.tw 1 0 0
 
 end CFSG.StandardType.GGFF

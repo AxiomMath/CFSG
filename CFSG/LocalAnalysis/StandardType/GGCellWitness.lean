@@ -36,9 +36,9 @@ theorem GGRealized.conj {G : Type} [Group G] [Finite G] {p : ℕ} {Bs : Subgroup
   obtain ⟨Jt, hind, hJC, hpc⟩ := ht
   have hf : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   refine ⟨Jt.map (MulAut.conj g).toMonoidHom, mem_ggInduced_map_conj hg hind, ?_, ?_⟩
-  · rw [ggFixG_conj hg, centralizer_map_conj]
+  · rw [ggFixG_conj hg, centralizer_map_conj_eq]
     exact Subgroup.map_mono hJC
-  · rw [ggFixG_conj hg, centralizer_map_conj]
+  · rw [ggFixG_conj hg, centralizer_map_conj_eq]
     exact (CFSG.ComponentClassification.Burgoyne.isPComponent_subgroupOf_map_iff p hp hf).mp hpc
 
 theorem GGRealized.mem_ggInduced_top {G : Type} [Group G] [Finite G] {p : ℕ} {Bs : Subgroup G}

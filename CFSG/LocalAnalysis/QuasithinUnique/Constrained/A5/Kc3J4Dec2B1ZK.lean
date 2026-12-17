@@ -5,14 +5,12 @@ public import CFSG.Sporadic.J4.QT2LocCntProof
 public import CFSG.Sporadic.J4.QTRankProof
 public import CFSG.Sporadic.J4.QTCheck
 public meta import CFSG.Sporadic.J4.QT2LocNative
-public import Certificates.Certificate4002
 public import Certificates.Certificate4008
 public import Certificates.Certificate4017
-public import Certificates.Certificate4117
 public import Certificates.Certificate3084
-public import CFSG.Sporadic.J4.QT2LocMainBase
 public import CFSG.Sporadic.J4.QTOutChar
-public import CFSG.Sporadic.J4Base
+import Certificates.Kernel.J4Q.C4002
+import Certificates.Kernel.J4Q.C4117
 
 public section
 
@@ -99,7 +97,7 @@ theorem mem_tFin {x : J} : x ∈ tFin ↔ ∃ c ∈ tMasks, eta uJ 11 c = x := b
 
 theorem tMasks_facts :
     tMasks.length = 276 ∧ tMasks.Nodup ∧ ∀ c ∈ tMasks, c < 2048 :=
-  Certificates.certificate4117.1
+  CertificateChecks.KernelJ4Q.c4117.1
 
 theorem card_tFin (hM : MatFacts) : tFin.card = 276 := by
   obtain ⟨h1, h2, h3⟩ := tMasks_facts
@@ -115,46 +113,15 @@ theorem tFin_conj (hM : MatFacts) :
   obtain ⟨c', hc', e⟩ := (tSet_conj hM h hh).1 (eta uJ 11 c) ⟨c, hc, rfl⟩
   exact mem_tFin.2 ⟨c', hc', e.symm⟩
 
-theorem exists_conj_eta_one_of_mem_tMasks_hroot :
-    (orbits.getD 0 (1, [], [])).1 = 1 :=
-  Certificates.certificate4117.2
-
-theorem exists_conj_eta_one_of_mem_tMasks (hM : MatFacts) {c : ℕ} (hc : c ∈ tMasks) :
-    ∃ g ∈ Hj, g * eta uJ 11 1 * g⁻¹ = eta uJ 11 c := by
-  have hroot : (orbits.getD 0 (1, [], [])).1 = 1 := exists_conj_eta_one_of_mem_tMasks_hroot
-  have hoo : orbits.getD 0 (1, [], []) ∈ orbits := by
-    by_contra hnot
-    have hdef : orbits.getD 0 (1, [], []) = (1, [], []) := by
-      rw [List.getD_eq_getElem?_getD]
-      cases h : orbits[0]? with
-      | none => rfl
-      | some y =>
-        exact absurd (List.mem_of_getElem? h) (by simpa [List.getD_eq_getElem?_getD, h] using hnot)
-    have hz : tMasks = [] := by
-      simp only [tMasks, hdef]
-      rfl
-    rw [hz] at hc
-    simp at hc
-  obtain ⟨p, hp, rfl⟩ : ∃ p ∈ (orbits.getD 0 (1, [], [])).2.1, p.1 = c := by
-    simpa [tMasks] using hc
-  obtain ⟨hlet, hfold⟩ := orbit_words _ hoo p hp
-  rw [hroot] at hfold
-  refine ⟨(p.2.map XJ).prod, ?_, ?_⟩
-  · refine Subgroup.list_prod_mem Hj ?_
-    intro x hx
-    obtain ⟨ℓ, hℓ, rfl⟩ := List.mem_map.1 hx
-    exact XJ_mem (hlet ℓ hℓ)
-  · rw [word_conj XJ act p.2 (fun ℓ hℓ => hX_all hM (hlet ℓ hℓ)), hfold]
-
 theorem tFin_trans (hM : MatFacts) : ∀ x ∈ tFin, ∃ h ∈ Hj, h * eta uJ 11 1 * h⁻¹ = x := by
   intro x hx
   obtain ⟨c, hc, rfl⟩ := mem_tFin.1 hx
-  exact exists_conj_eta_one_of_mem_tMasks hM hc
+  exact EvenSporadicStandard.J4Std.DataLocal.exists_conj_eta_one hM hc
 
 theorem card_centralizer_eta_one :
     Nat.card ↥(Subgroup.centralizer ({eta uJ 11 1} : Set J)) = 1816657920 := by
   have hM := j4Facts.mat
-  have hz : eta uJ 11 1 ∈ tFin := mem_tFin.2 ⟨1, one_mem_tMasks, rfl⟩
+  have hz : eta uJ 11 1 ∈ tFin := mem_tFin.2 ⟨1, CertificateChecks.KernelJ4Q.one_mem, rfl⟩
   have hHM := card_eq_card_mul_centralizer Hj (eta uJ 11 1) tFin hz (tFin_conj hM)
     (fun x hx => tFin_trans hM x hx)
   have hle : Subgroup.centralizer ({eta uJ 11 1} : Set J) ≤ Hj := by
@@ -164,7 +131,7 @@ theorem card_centralizer_eta_one :
     exact centralizer_eta_one_le_Hj h2
   have hinf : Subgroup.centralizer ({eta uJ 11 1} : Set J) ⊓ Hj =
       Subgroup.centralizer ({eta uJ 11 1} : Set J) := le_antisymm inf_le_left (le_inf le_rfl hle)
-  rw [hinf, card_Hj j4Facts, card_tFin hM] at hHM
+  rw [hinf, J4Facts.cardHj j4Facts, card_tFin hM] at hHM
   omega
 
 end CFSG.QuasithinUnique.A5

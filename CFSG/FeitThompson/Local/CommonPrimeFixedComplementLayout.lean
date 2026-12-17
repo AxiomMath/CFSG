@@ -3,6 +3,9 @@ module
 public import CFSG.FeitThompson.Local.CommonPrimeFixedNormalSylow
 import CFSG.FeitThompson.OddOrder.CommutingSubgroupsJoinProduct
 import CFSG.FeitThompson.Foundations.PGroupNilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 namespace CFSG.FeitThompson
 
@@ -16,11 +19,6 @@ open Pointwise Subgroup
 universe u
 
 variable {X : Type u} [Group X] {q : ℕ} {S K Z D : Subgroup X}
-
-theorem exists_eq_pow_of_isPiNumber_singleton {q n : ℕ} (hn : n ≠ 0)
-    (h : IsPiNumber ({q} : Set ℕ) n) : ∃ a, n = q ^ a :=
-  ⟨n.primeFactorsList.length, Nat.eq_prime_pow_of_unique_prime_dvd hn
-    (fun hd hdvd => isPiNumber_iff.1 h _ (Nat.mem_primeFactors.2 ⟨hd, hdvd, hn⟩))⟩
 
 theorem not_dvd_of_isPiNumber_compl_singleton {q n : ℕ} (hq : q.Prime) (hn : n ≠ 0)
     (h : IsPiNumber ({q}ᶜ : Set ℕ) n) : ¬ q ∣ n :=
@@ -133,7 +131,7 @@ theorem inf_D_K_eq_bot : D ⊓ K = ⊥ :=
 
 omit [Finite X] hDhall in
 theorem natCard_sup_D_K : Nat.card ↥(D ⊔ K) = Nat.card ↥D * Nat.card ↥K :=
-  natCard_sup_eq_mul_of_le_normalizer hDK (h.inf_D_K_eq_bot hDS)
+  inv_card_sup hDK (h.inf_D_K_eq_bot hDS)
 
 omit hDhall in
 theorem isComplement'_subgroupOf_sup :
@@ -145,10 +143,6 @@ theorem isComplement'_subgroupOf_sup :
   · have he : D.subgroupOf (D ⊔ K) ⊓ K.subgroupOf (D ⊔ K) = (D ⊓ K).subgroupOf (D ⊔ K) :=
       (Subgroup.comap_inf _ _ _).symm
     rw [disjoint_iff, he, h.inf_D_K_eq_bot hDS, Subgroup.bot_subgroupOf]
-
-omit h [Finite X] hDS hDhall in
-theorem normal_subgroupOf_sup : (D.subgroupOf (D ⊔ K)).Normal :=
-  normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hDK)
 
 theorem coprime_natCard_pCoreIn_sup :
     (Nat.card ↥(pCoreIn q S)).Coprime (Nat.card ↥(D ⊔ K)) := by
@@ -178,8 +172,8 @@ theorem le_normalizer_inf_centralizer :
   have := h.normal_pCoreIn
   refine le_trans (sup_le ?_ ?_) Subgroup.inf_normalizer_le_normalizer_inf
   · exact le_inf le_normalizer_of_normal
-      (Subgroup.le_normalizer.trans (normalizer_le_normalizer_centralizer D))
-  · exact le_inf le_normalizer_of_normal (hDK.trans (normalizer_le_normalizer_centralizer D))
+      (Subgroup.le_normalizer.trans (normalizer_le_centralizer_normalizer D))
+  · exact le_inf le_normalizer_of_normal (hDK.trans (normalizer_le_centralizer_normalizer D))
 
 end Invariant
 
@@ -215,7 +209,7 @@ theorem common_prime_fixed_complement_layout {X : Type u} [Group X] {q : ℕ}
   ⟨h.ne_bot_of_isHallSubgroup hDS hDhall, h.isNilpotent_of_isHallSubgroup hDS hDhall,
     ⟨h.sup_pCoreIn_eq' hDS hDhall, h.inf_pCoreIn_eq_bot' hDS hDhall⟩,
     h.isComplement'_pCoreIn_sup hDS hDhall hDK,
-    IsCommonPrimeFixedSetup.normal_subgroupOf_sup hDK,
+    normal_subgroupOf_sup hDK,
     h.isComplement'_subgroupOf_sup hDS hDK,
     h.coprime_natCard_pCoreIn_sup hDS hDhall hDK,
     fun k hk hk1 => h.inf_centralizer_eq_bot_of_mem hDS hDhall k hk hk1,

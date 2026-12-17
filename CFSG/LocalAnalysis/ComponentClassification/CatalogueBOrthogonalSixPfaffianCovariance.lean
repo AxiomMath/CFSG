@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixPfaffian
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -15,29 +16,11 @@ theorem congruence_skew (g X : Matrix (Fin 4) (Fin 4) F) (hX : X.transpose = -X)
   rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hX]
   simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
 
-private theorem det_four_expansion (g : Matrix (Fin 4) (Fin 4) F) :
-    g.det =
-      g 0 0 * ((g 1 1 * g 2 2 * g 3 3 - g 1 1 * g 2 3 * g 3 2 -
-        g 1 2 * g 2 1 * g 3 3 + g 1 2 * g 2 3 * g 3 1 +
-        g 1 3 * g 2 1 * g 3 2 - g 1 3 * g 2 2 * g 3 1)) -
-      g 0 1 * ((g 1 0 * g 2 2 * g 3 3 - g 1 0 * g 2 3 * g 3 2 -
-        g 1 2 * g 2 0 * g 3 3 + g 1 2 * g 2 3 * g 3 0 +
-        g 1 3 * g 2 0 * g 3 2 - g 1 3 * g 2 2 * g 3 0)) +
-      g 0 2 * ((g 1 0 * g 2 1 * g 3 3 - g 1 0 * g 2 3 * g 3 1 -
-        g 1 1 * g 2 0 * g 3 3 + g 1 1 * g 2 3 * g 3 0 +
-        g 1 3 * g 2 0 * g 3 1 - g 1 3 * g 2 1 * g 3 0)) -
-      g 0 3 * ((g 1 0 * g 2 1 * g 3 2 - g 1 0 * g 2 2 * g 3 1 -
-        g 1 1 * g 2 0 * g 3 2 + g 1 1 * g 2 2 * g 3 0 +
-        g 1 2 * g 2 0 * g 3 1 - g 1 2 * g 2 1 * g 3 0)) := by
-  rw [Matrix.det_succ_row_zero]
-  simp [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix, Fin.succAbove]
-  ring
-
 theorem pfaffian_congruence_skewMatrix (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     pfaffian (g * skewMatrix a b c d e f * g.transpose) =
       g.det * pfaffian (skewMatrix a b c d e f) := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [pfaffian, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
   ring
 
@@ -45,7 +28,7 @@ private theorem sharp_congruence_entry_00 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 0 0 =
       (g.det • sharp (skewMatrix a b c d e f)) 0 0 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -53,7 +36,7 @@ private theorem sharp_congruence_entry_01 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 0 1 =
       (g.det • sharp (skewMatrix a b c d e f)) 0 1 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -61,7 +44,7 @@ private theorem sharp_congruence_entry_02 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 0 2 =
       (g.det • sharp (skewMatrix a b c d e f)) 0 2 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -69,7 +52,7 @@ private theorem sharp_congruence_entry_03 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 0 3 =
       (g.det • sharp (skewMatrix a b c d e f)) 0 3 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -77,7 +60,7 @@ private theorem sharp_congruence_entry_10 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 1 0 =
       (g.det • sharp (skewMatrix a b c d e f)) 1 0 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -85,7 +68,7 @@ private theorem sharp_congruence_entry_11 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 1 1 =
       (g.det • sharp (skewMatrix a b c d e f)) 1 1 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -93,7 +76,7 @@ private theorem sharp_congruence_entry_12 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 1 2 =
       (g.det • sharp (skewMatrix a b c d e f)) 1 2 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -101,7 +84,7 @@ private theorem sharp_congruence_entry_13 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 1 3 =
       (g.det • sharp (skewMatrix a b c d e f)) 1 3 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -109,7 +92,7 @@ private theorem sharp_congruence_entry_20 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 2 0 =
       (g.det • sharp (skewMatrix a b c d e f)) 2 0 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -117,7 +100,7 @@ private theorem sharp_congruence_entry_21 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 2 1 =
       (g.det • sharp (skewMatrix a b c d e f)) 2 1 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -125,7 +108,7 @@ private theorem sharp_congruence_entry_22 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 2 2 =
       (g.det • sharp (skewMatrix a b c d e f)) 2 2 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -133,7 +116,7 @@ private theorem sharp_congruence_entry_23 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 2 3 =
       (g.det • sharp (skewMatrix a b c d e f)) 2 3 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -141,7 +124,7 @@ private theorem sharp_congruence_entry_30 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 3 0 =
       (g.det • sharp (skewMatrix a b c d e f)) 3 0 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -149,7 +132,7 @@ private theorem sharp_congruence_entry_31 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 3 1 =
       (g.det • sharp (skewMatrix a b c d e f)) 3 1 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -157,7 +140,7 @@ private theorem sharp_congruence_entry_32 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 3 2 =
       (g.det • sharp (skewMatrix a b c d e f)) 3 2 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -165,7 +148,7 @@ private theorem sharp_congruence_entry_33 (g : Matrix (Fin 4) (Fin 4) F)
     (a b c d e f : F) :
     (g.transpose * sharp (g * skewMatrix a b c d e f * g.transpose) * g) 3 3 =
       (g.det • sharp (skewMatrix a b c d e f)) 3 3 := by
-  rw [det_four_expansion]
+  rw [det_four]
   simp [sharp, skewMatrix, Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
   ring
 
@@ -240,3 +223,22 @@ theorem skew_four_pfaffian_identities (h2 : (2 : K) ≠ 0)
 end Field
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSix
+
+end
+
+namespace CFSG.StandardType
+open Matrix
+
+public theorem entry_eq_zero_of_commute_diagonal {d : ℕ} {K : Type} [Field K] {t : Fin d → K}
+    {M : Matrix (Fin d) (Fin d) K} (h : M * diagonal t = diagonal t * M) {i j : Fin d}
+    (hij : t i ≠ t j) : M i j = 0 := by
+  have h1 := congrFun (congrFun h i) j
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
+  have h2 : M i j * (t j - t i) = 0 := by
+    rw [mul_sub, h1]
+    ring
+  rcases mul_eq_zero.mp h2 with h3 | h3
+  · exact h3
+  · exact absurd (sub_eq_zero.mp h3).symm hij
+
+end CFSG.StandardType

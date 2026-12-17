@@ -23,7 +23,7 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
 
 theorem prep_gen {l : Nat} (hl : l < 8) :
     Orb.PRep 360 9 (CertificateChecks.KernelO8.AP.S l) (CFSG.EvenSmallLie.OmegaEight.gen l) := by
-  have hp := allN_spec (CertificateChecks.KernelAE6F.perm_head CertificateChecks.KernelO8.AP.head)
+  have hp := allN_spec (CFSG.KC.O8.perm_head CertificateChecks.KernelO8.AP.head)
     l (lt_of_lt_of_le hl (by norm_num))
   have hr := rep_permOfArr (Orb.isInvA_unpack hp)
   unfold CFSG.EvenSmallLie.OmegaEight.gen
@@ -75,7 +75,7 @@ theorem extract_getM {i : Nat} (hi : i < 5) : (SM.extract 0 5)[i]! = SM[i]! := b
   interval_cases i <;> rfl
 
 theorem permsM : allN 8 (fun j => permOK 360 9 (mask 9) (360 * 9) (MQ.S j) (MQ.SI j)) = true :=
-  CertificateChecks.KernelAE6F.perm_head MQ.head
+  CFSG.KC.O8.perm_head MQ.head
 
 theorem genM : ∀ k < 5, permOfArr 360 SM[k]! = gP (ml.getD k 0) := by
   have hl : ml.length = 5 := shapes.2.2.2.2.1
@@ -104,7 +104,7 @@ theorem prodM : (rawOrbitSizes 360 SM baseMA).prod = 12288 := by
   ring
 
 theorem cardM : Nat.card (lsub gP 93) = 12288 := by
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 360) (O := SM.extract 0 5)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 360) (O := SM.extract 0 5)
     (S := SM) (base := baseML) (W := CFSG.Sporadic.Schreier.Co3.Native.wordsArr 5 8 mDerive)
     (chunks := 1) (by norm_num) (by decide) (by norm_num) (by rw [extract_sizeM]; simp [SM])
     (fun i hi => (extract_getM (extract_sizeM ▸ hi)).symm) (by rw [extract_sizeM]; exact rawOKM)

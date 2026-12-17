@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,17 +21,11 @@ open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G] {A L K : Subgroup G} {c d : G}
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {y : G} {k : ℕ} (hy : y ^ 3 ^ k = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hy)
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
 theorem commute_of_pow (H : Base A c L d K) {y : G}
     (hy : y ∈ Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (Subgroup.zpowers d : Set G))
     {k : ℕ} (hyk : y ^ 3 ^ k = 1) : y * c = c * y ∧ y * d = d * y := by
-  obtain ⟨P, hP, hyP⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hy)
-    (isPGroup_zpowers_of_pow hyk)
+  obtain ⟨P, hP, hyP⟩ := Sec14.Ronan148D.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hy)
+    (a6vi_isPGroup_zpowers hyk)
   have hB := H.le_center P hP
   have hPc := le_centralizer_of_mem_center_map
     (hB (Subgroup.mem_sup_left (Subgroup.mem_zpowers c)))
@@ -42,8 +39,8 @@ theorem conj_mem_zpowers_of_pow {S T : Subgroup G} (hTD : TData A c L d S T) {y 
     (hy : y ∈ Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (Subgroup.zpowers d : Set G))
     {k : ℕ} (hyk : y ^ 3 ^ k = 1) {e : G} (he : e ∈ A) :
     y * e * y⁻¹ * e⁻¹ ∈ Subgroup.zpowers d := by
-  obtain ⟨P, hP, hyP⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hy)
-    (isPGroup_zpowers_of_pow hyk)
+  obtain ⟨P, hP, hyP⟩ := Sec14.Ronan148D.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hy)
+    (a6vi_isPGroup_zpowers hyk)
   obtain ⟨m, hm, hPm⟩ := exists_conj_of_isSylowOf hTD.isSylowOf hP
   have hyT : y ∈ T.map (MulAut.conj m).toMonoidHom := hPm ▸ hyP (Subgroup.mem_zpowers y)
   obtain ⟨τ, hτ, hτy⟩ := hyT
@@ -85,7 +82,7 @@ theorem isSylowOf_centralizer_normalizer
     have : (⟨x, hx⟩ : Q) ∈ T.subgroupOf Q := htop ▸ Subgroup.mem_top _
     exact this
   have : Group.IsNilpotent Q := hQ.isNilpotent
-  obtain ⟨y, hyN, hyT⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyT⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
   have hyNT : (y : G) ∈ Subgroup.normalizer (T : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun t ht => ?_
@@ -96,7 +93,7 @@ theorem isSylowOf_centralizer_normalizer
   obtain ⟨k, hk⟩ := hQ y
   have hyk : (y : G) ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hyc := H.commute_c_of_pow hSD hTD hyNT hyd hyk
-  have hY3 := isPGroup_zpowers_of_pow hyk
+  have hY3 := a6vi_isPGroup_zpowers hyk
   have hsup : IsPGroup 3 ↥(T ⊔ Subgroup.zpowers (y : G)) :=
     hTp.to_sup_of_normal_left' hY3 (Subgroup.zpowers_le.mpr hyNT)
   have hle : T ⊔ Subgroup.zpowers (y : G) ≤
@@ -116,8 +113,8 @@ theorem commute_c_of_mem
       Subgroup.normalizer ((Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) : Set G))
     {k : ℕ} (hyk : y ^ 3 ^ k = 1) : y * c = c * y := by
   have hTsyl := isSylowOf_centralizer_normalizer H hSD hTD
-  obtain ⟨P, hP, hyP⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hy)
-    (isPGroup_zpowers_of_pow hyk)
+  obtain ⟨P, hP, hyP⟩ := Sec14.Ronan148D.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hy)
+    (a6vi_isPGroup_zpowers hyk)
   obtain ⟨m, hm, hPm⟩ := exists_conj_of_isSylowOf hTsyl hP
   have hyT : y ∈ T.map (MulAut.conj m).toMonoidHom := hPm ▸ hyP (Subgroup.mem_zpowers y)
   obtain ⟨τ, hτ, hτy⟩ := hyT
@@ -173,16 +170,6 @@ theorem false_of_conj_eq_mul
   have hcop : Nat.gcd 3 m = 1 := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hm3
   rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at h1
   exact h1
-
-theorem mem_normalizer_B {g : G}
-    (hc : g * c * g⁻¹ ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers d)
-    (hd : g * d * g⁻¹ ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers d) :
-    g ∈ Subgroup.normalizer
-      ((Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) : Set G) := by
-  set B := Subgroup.zpowers c ⊔ Subgroup.zpowers d with hB
-  have hle : B ≤ B.comap (MulAut.conj g).toMonoidHom :=
-    sup_le (Subgroup.zpowers_le.mpr hc) (Subgroup.zpowers_le.mpr hd)
-  exact Subgroup.mem_normalizer_fintype fun b hb => hle hb
 
 theorem zpowers_sup_eq_of_mem (H : Base A c L d K) {a : G} (haA : a ∈ A)
     (haB : a ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers d) (had : a ∉ Subgroup.zpowers d) :
@@ -265,7 +252,7 @@ theorem false_of_inverts
   refine false_of_conj_eq_mul H hSD hTD (g := g) ?_ ?_ hee hee1 hgc
   · calc g * d = g * d * g⁻¹ * g := by group
       _ = d * g := by rw [hgd]
-  · refine mem_normalizer_B ?_ ?_
+  · refine mem_normalizer_of_conj_gens ?_ ?_
     · rw [hgc]
       exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_zpowers c))
         (Subgroup.mem_sup_right hee)

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecKIK4k
 public import CFSG.Quasithin.EmptyFaithful.T1515dA
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5f
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Foundations.Basic_3
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,20 +20,11 @@ variable {G : Type} [Group G]
 theorem autOn_conj_mem {H J W : Subgroup G} (hHJ : H ≤ Subgroup.normalizer (J : Set G)) :
     ∀ y ∈ autOn H W, ∀ k ∈ autOn J W, y * k * y⁻¹ ∈ autOn J W := by
   intro y hy k hk
-  obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hy
-  obtain ⟨l, hl, rfl⟩ := Setup.mem_autOn_iff.1 hk
+  obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hy
+  obtain ⟨l, hl, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hk
   have hgl : (g : G) * l * (g : G)⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (hHJ hg) l).mp hl
   rw [← map_inv, ← map_mul, ← map_mul]
-  exact Setup.mem_autOn_iff.2 ⟨g * l * g⁻¹, hgl, rfl⟩
-
-theorem autOn_two_pow {H J W : Subgroup G} (h2 : ∀ h ∈ H, ∃ e : ℕ, h ^ 2 ^ e ∈ J) :
-    ∀ y ∈ autOn H W, ∃ e : ℕ, y ^ 2 ^ e ∈ autOn J W := by
-  intro y hy
-  obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hy
-  obtain ⟨e, he⟩ := h2 g hg
-  refine ⟨e, ?_⟩
-  rw [← map_pow]
-  exact Setup.mem_autOn_iff.2 ⟨g ^ 2 ^ e, by simpa using he, rfl⟩
+  exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g * l * g⁻¹, hgl, rfl⟩
 
 variable [Finite G] {H R J W : Subgroup G} [IsMulCommutative ↥W]
 
@@ -43,14 +37,14 @@ theorem b4Hyp_autOn (hred : IsTwoReducedIn H W) (hJH : J ≤ H)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJN : J ≤ Subgroup.normalizer (W : Set G) := hJH.trans hred.2.1
   have hn := autOn_conj_mem (W := W) hHJ
-  have h2' := autOn_two_pow (W := W) h2
+  have h2' := autOn_two_pow (V := W) h2
   have hle : autOn J W ≤ autOn H W := A4.autOn_mono hJH
   have hker : IsPGroup 2 ↥(J ⊓ Subgroup.centralizer (W : Set G)) := by
     rw [hCJ]
     exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J
   have hSQJ := InternalSec.sqtkGroup_autOn hJN hSQ hker
   refine ⟨InternalSec.sqtkGroup_of_two_pow hle hn h2' hSQJ,
-    (InternalSec.quasithinGenFitting_eq_of_two_pow hle hn (B1Red.isQuasisimple_to_open hq) h2'
+    (InternalSec.quasithinGenFitting_eq_of_two_pow hle hn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) h2'
       (Setup.pCoreOf_autOn_eq_bot hred)).symm, hq, ⟨bot_lt_top, fun J' hJ' _ _ => ?_⟩⟩
   have h := InternalSec.irr_autOn (U := W) (L := J) (Cg := ⊥) hJN
     (fun X h1 h2 h3 => by
@@ -100,7 +94,7 @@ theorem exists_swap (h42 : AsB42) (hW : IsElemAbelian 2 W) (hred : IsTwoReducedI
   have e' : ↥(autOn J W) ≃* ↥(alternatingGroup (Fin 7)) := e
   have hX : Nat.card ↥(autOn J W) = 2520 := (Nat.card_congr e'.toEquiv).trans card_alt7
   have hq : CFSG.IsQuasisimple ↥(autOn J W) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv e'.symm isQuasisimple_alt7
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv e'.symm EmptyFaithfulMultiple.F618Comp.isQuasisimple_alternating_seven
   have hnt : Nontrivial ↥W := Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
   have hV2 : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa [sq] using hW.2 v v.2)
   have hB4 := b4Hyp_autOn hred hJH hHJ h2 hSQ hCJ hq hirr hnt
@@ -117,14 +111,14 @@ theorem exists_swap (h42 : AsB42) (hW : IsElemAbelian 2 W) (hred : IsTwoReducedI
     apply hoff.2.1
     rw [eq_bot_iff]
     intro x hx
-    have hx' : (⟨x, B6.le_ffJ hoff hx⟩ : ↥(ffJ (autOn H W))) ∈ (autOn A W).subgroupOf _ :=
+    have hx' : (⟨x, B19.le_ffJ hoff hx⟩ : ↥(ffJ (autOn H W))) ∈ (autOn A W).subgroupOf _ :=
       Subgroup.mem_subgroupOf.2 hx
     rw [hAT, Subgroup.mem_bot] at hx'
     exact Subgroup.mem_bot.2 (congrArg Subtype.val hx')
   have hmem : π t ∈ (autOn A W).subgroupOf (ffJ (autOn H W)) := by
     rw [hAT]
     exact Subgroup.mem_map_of_mem π (Subgroup.subset_closure ht)
-  obtain ⟨g, hgA, hg⟩ := Setup.mem_autOn_iff.1 (Subgroup.mem_subgroupOf.1 hmem)
+  obtain ⟨g, hgA, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (Subgroup.mem_subgroupOf.1 hmem)
   exact ⟨t, hT t ht, g, hAmax.1 hgA, hg.symm⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

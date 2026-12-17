@@ -15,6 +15,10 @@ public import CFSG.RankThree.PartOne.KLR.SectorTori
 public import CFSG.RankThree.PartOne.KLR.StarRad
 public import CFSG.RankThree.PartOne.TCF.Pow2
 public import CFSG.RankThree.PartOne.TCX.Ree.Perm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -32,13 +36,6 @@ open CFSG.LieType.Ree.ReeTag (reeFixedEquivReeGamma)
 open scoped Pointwise commutatorElement
 
 set_option linter.unusedSectionVars false
-
-theorem isSolvable_of_card_eq_pow_mul_pow {G : Type*} [Group G] [Finite G] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rwa [← Nat.card_eq_fintype_card])
 
 section Layer
 
@@ -58,12 +55,12 @@ theorem solvable_parabolic_fixed_zero (ha0 : a = 0) (hK : Nat.card K = 2 ^ (2 * 
   subst ha0
   have hK2 : Nat.card K = 2 := by simpa using hK
   have hSL2 : Group.IsSolvable (SL2 K) := by
-    refine isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 1)
+    refine SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
       Nat.prime_two Nat.prime_three (by norm_num) ?_
-    rw [CFSG.RankThree.PartOne.TCX.card_SL2', hK2]
+    rw [card_specialLinearGroup_two, hK2]
     norm_num
   have hSz : Group.IsSolvable ↥(suzukiGroup 0 K) := by
-    refine isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 5) (a := 2) (b := 1)
+    refine SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 2) (b := 1)
       Nat.prime_two Nat.prime_five (by norm_num) ?_
     rw [CFSG.LieType.Ree.suzuki_order hK]
     norm_num
@@ -307,7 +304,7 @@ theorem oddRadConcl_titsD (β : MulAut ↥titsD) (hβ : orderOf β = 5) : OddRad
     exact (QuotientGroup.eq_one_iff β).1 h1
   obtain ⟨t, rfl⟩ := hβinn
   have htord : orderOf t = 5 := by
-    rw [← orderOf_conj_eq titsD_center t]
+    rw [← LocalAnalysis.UniquenessCase.UC22.orderOf_conj_eq_of_center_eq_bot titsD_center t]
     exact hβ
   let ιf : ↥titsD →* ↥(ReeTag.F4.reeGamma (ZMod 2) 0) :=
     (((reeFixedEquivReeGamma (ZMod 2) 0).toMonoidHom.comp
@@ -329,7 +326,7 @@ theorem oddRadConcl_titsD (β : MulAut ↥titsD) (hβ : orderOf β = 5) : OddRad
       (Subgroup.inclusion_injective _)
   have h1 := card_radical_residual_of_embedding ιf hι t
   unfold OddRadConcl
-  rw [eqLocus_conj_eq_centralizer t, h1, radical_perfectResidual_eq_bot_of_isSolvable hY]
+  rw [eqLocus_mulAut_conj t, h1, radical_perfectResidual_eq_bot_of_isSolvable hY]
   simp
 
 theorem oddRadAt_smallModel_tits : OddRadAt (SmallModel .Tits) := by

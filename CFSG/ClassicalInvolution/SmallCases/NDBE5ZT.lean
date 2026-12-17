@@ -64,6 +64,7 @@ import CFSG.ClassicalInvolution.Asc77.AscThmABasic
 import CFSG.ClassicalInvolution.Asc77.WP2Thm7c
 import CFSG.ClassicalInvolution.Asc77.WP3ChainVGen3
 import CFSG.ClassicalInvolution.Asc77.WP3S28WTag
+import CFSG.ClassicalInvolution.RouteD.TwinSL4BridgeBase
 
 public section
 
@@ -117,7 +118,7 @@ theorem involution_eq_of_noFuzzy (hnab : ∃ x y : G, x * y ≠ y * x) (hp2 : p 
     Cover.mem_trivialOnQuot_K (Cover.toXCtx hnab hp2 hq hz hBelow D) ⟨hJ, hzJ⟩ ht hJK
   have hwK : w ∈ Bootstrap.trivialOnQuot K :=
     Cover.mem_trivialOnQuot_K (Cover.toXCtx hnab hp2 hq hz hBelow D) ⟨hN, hzN⟩ hw hNK
-  have e := Cover.conjClass_eq_of_mem hJ
+  have e := RouteD.conjClass_eq_of_mem hJ
   obtain ⟨D'⟩ := Cover.nonempty_lieSystem hnab hp2 hq ht hBelow
   have hwJ : w ∈ Bootstrap.trivialOnQuot J :=
     Cover.mem_trivialOnQuot_K (Cover.toXCtx hnab hp2 hq ht hBelow D') ⟨e ▸ hN, htN⟩ hw hNJ

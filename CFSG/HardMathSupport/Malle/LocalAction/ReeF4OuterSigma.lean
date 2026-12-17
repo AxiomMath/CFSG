@@ -247,7 +247,7 @@ theorem exists_plane_fixed_reeGamma
     exact hγ
   refine ⟨(Subgroup.closure {x, y}).map ψ,
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 5 ψ _
-      (CFSG.SectionRank.isElemAbelian_closure_pair hx hy hxy), ?_, ?_⟩
+      (AGLEmbedding.CoreD2.isElemAbelian_closure_pair hx hy hxy), ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hψinj, hcard]
   · rintro _ ⟨d, -, rfl⟩
     exact hψfix d

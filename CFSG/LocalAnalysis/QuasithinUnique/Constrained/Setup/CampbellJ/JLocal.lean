@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Defs
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.JBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -55,7 +56,7 @@ namespace PartnerCoreJ
 variable {P Fp Zp : Subgroup G}
 
 theorem adm (hp : PartnerCoreJ P Fp Zp) : Adm P Fp := by
-  obtain ⟨A, hA⟩ := exists_maxElem P
+  obtain ⟨A, hA⟩ := Quasithin.exists_isMaxElemAbelian P
   exact ⟨_, hp.sup_max A hA, le_sup_left⟩
 
 theorem isElemAbelian_fp (hp : PartnerCoreJ P Fp Zp) : CFSG.Open.IsElemAbelian 2 Fp :=
@@ -71,7 +72,7 @@ theorem zp_le_fp (hp : PartnerCoreJ P Fp Zp) : Zp ≤ Fp := by
 
 theorem fp_le_thompsonJ (hp : PartnerCoreJ P Fp Zp) : Fp ≤ CFSG.Quasithin.thompsonJ P := by
   obtain ⟨A, hA, hFA⟩ := hp.adm
-  exact hFA.trans (maxElem_le_thompsonJ hA)
+  exact hFA.trans (Quasithin.B6.le_thompsonJ hA)
 
 theorem zp_le_thompsonJ (hp : PartnerCoreJ P Fp Zp) : Zp ≤ CFSG.Quasithin.thompsonJ P := by
   rw [← hp.commJ, Subgroup.commutator_le]
@@ -81,7 +82,7 @@ theorem zp_le_thompsonJ (hp : PartnerCoreJ P Fp Zp) : Zp ≤ CFSG.Quasithin.thom
   exact mul_mem (hp.fp_le_thompsonJ (hp.normal j hj f hf)) (inv_mem hfJ)
 
 theorem isElemAbelian_zp (hp : PartnerCoreJ P Fp Zp) : CFSG.Open.IsElemAbelian 2 Zp :=
-  isElemAbelian_mono hp.isElemAbelian_fp hp.zp_le_fp
+  RankThree.S4Free.isElemAbelian_of_le hp.isElemAbelian_fp hp.zp_le_fp
 
 omit [Finite G] in
 theorem commA_le (hp : PartnerCoreJ P Fp Zp) {A : Subgroup G}
@@ -117,13 +118,13 @@ theorem zp_le_Fcore (h : IsSeed S ρ (Ecore G) ψ) (hp : PartnerCoreJ (S : Subgr
     Zp ≤ Fcore G := fun z hz =>
   mem_Fcore_of_JS_central_involution h (hp.zp_le_thompsonJ hz)
     (fun t ht => (hp.zcentral t ht z hz).symm)
-    ((isElemAbelian_iff.mp hp.isElemAbelian_zp).2 z hz)
+    ((Quasithin.B6.isElemAbelian_iff.mp hp.isElemAbelian_zp).2 z hz)
 
 theorem fp_le_thompsonJ_core (h : IsSeed S ρ (Ecore G) ψ)
     (hp : PartnerCoreJ (S : Subgroup G) Fp Zp) (hFQ : Fp ≤ CFSG.pCore 2 G) :
     Fp ≤ CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) := by
   obtain ⟨A, hA, hle⟩ := h.adm_core_of_adm hp.adm hFQ
-  exact hle.trans (maxElem_le_thompsonJ hA)
+  exact hle.trans (Quasithin.B6.le_thompsonJ hA)
 
 end PartnerCoreJ
 

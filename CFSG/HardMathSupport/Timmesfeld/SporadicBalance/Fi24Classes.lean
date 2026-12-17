@@ -6,7 +6,6 @@ public import Certificates.Certificate13693
 public import Certificates.Data.CFSGNative.Timmesfeld.Fi24Cl
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import Certificates.Certificate1016Base
 
 public section
 
@@ -99,15 +98,9 @@ section Enumeration
 variable {G : Array Table} {P : Array (ℕ × ℕ)} {img : Array ℕ}
   {N : ℕ}
 
-theorem letters_size_eq : (LET).size = 26 := by
-  rw [letters_size, actionFacts.words_size]
-
 end Enumeration
 
 section Main
-
-theorem fi24ThreeClasses_holds : Fi24ThreeClasses :=
-  Certificates.certificate13693
 
 end Main
 

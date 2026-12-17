@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.EtaA8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.ExtendCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.TypingA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XNonempty
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -13,7 +14,7 @@ open Section3
 
 variable {G G' : Type} [Group G] [Group G'] {a z : G} {a' z' : G'}
 
-private theorem exists_iso_cent (h : F5Std a z) (h' : F5Std a' z') :
+public theorem exists_iso_cent (h : F5Std a z) (h' : F5Std a' z') :
     ∃ α : G → G', IsIsoOn (Gx a) (Gx a') α := by
   obtain ⟨E, hE⟩ := h.typ.cent_a
   obtain ⟨E', hE'⟩ := h'.typ.cent_a
@@ -97,7 +98,7 @@ theorem typing_2B (h : F5Std a z) (h' : F5Std a' z') {α : G → G'}
     omega
   · exact h3
   · exfalso
-    exact (not_isConj_of_isF5Type h'.iface h'.typ) (hA.trans h4.1.symm)
+    exact (Section3.not_isConj_of_isF5Type' h'.iface h'.typ) (hA.trans h4.1.symm)
   · exfalso
     have := card_Gxy_2BB h' h5
     omega

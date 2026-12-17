@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL4546Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -82,7 +87,7 @@ theorem comm_mem_of_pow_prime_pow_eq_one [Finite G] {p : ℕ} [Fact p.Prime] {B�
   have hN : B₁ ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-      exact (Commute.zpow_left (mul_comm_of_isElemAbelian hBs hx (hB₁Bs hb)) k).eq)
+      exact (Commute.zpow_left (Open.IsElemAbelian.comm hBs hx (hB₁Bs hb)) k).eq)
   have hwx : w * x * w⁻¹ ∈ ((B₁ ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by
     rw [← hsplit]
     exact hwN x hx
@@ -90,7 +95,7 @@ theorem comm_mem_of_pow_prime_pow_eq_one [Finite G] {p : ℕ} [Fact p.Prime] {B�
   obtain ⟨b, hb, z, hz, hbz⟩ := hwx
   obtain ⟨k, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hz)
   have hbx : Commute b (x ^ k) :=
-    mul_comm_of_isElemAbelian hBs (hB₁Bs hb) (Bs.pow_mem hx k)
+    Open.IsElemAbelian.comm hBs (hB₁Bs hb) (Bs.pow_mem hx k)
   have hiter : ∀ j : ℕ, ∃ b' ∈ B₁, w ^ j * x * (w ^ j)⁻¹ = b' * x ^ (k ^ j) := by
     intro j
     induction j with
@@ -132,20 +137,6 @@ theorem comm_mem_of_pow_prime_pow_eq_one [Finite G] {p : ℕ} [Fact p.Prime] {B�
   rw [← hbz, hxk, mul_inv_cancel_right]
   exact hb
 
-theorem pow_conj_eq_pow_mul {w x c : G} (h : w * x * w⁻¹ = c * x) (hwc : w * c = c * w) :
-    ∀ k : ℕ, w ^ k * x * (w ^ k)⁻¹ = c ^ k * x := by
-  intro k
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hwck : w * c ^ k * w⁻¹ = c ^ k := by
-      rw [(Commute.pow_right hwc k).eq, mul_inv_cancel_right]
-    calc w ^ (k + 1) * x * (w ^ (k + 1))⁻¹ = w * (w ^ k * x * (w ^ k)⁻¹) * w⁻¹ := by
-          rw [pow_succ']
-          group
-      _ = (w * c ^ k * w⁻¹) * (w * x * w⁻¹) := by rw [ih]; group
-      _ = c ^ (k + 1) * x := by rw [hwck, h, pow_succ, mul_assoc]
-
 end General
 
 section Core
@@ -173,8 +164,8 @@ theorem ggL46_conj_mem_pow (hS : GGFieldCaseSetup p B Bs x L D J X B₂ d y K U 
   have hnX : n ∈ Subgroup.normalizer (X : Set G) := Subgroup.le_normalizer_iff.mpr hconj hn
   have hnB₁ : n ∈ Subgroup.normalizer
       ((Bs ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hn, ggNormalizer_le_normalizer_centralizer X hnX⟩
-  have hnC := ggNormalizer_le_normalizer_centralizer _ hnB₁
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hn, normalizer_le_centralizer_normalizer X hnX⟩
+  have hnC := normalizer_le_centralizer_normalizer _ hnB₁
   have hsetup := hS.2.2.2.2.2.2.1
   obtain ⟨c, hc, hcU⟩ :=
     exists_mul_mem_normalizer_of_maxPSubgroup hnC hsetup.2.1 hsetup.1 hsetup.2.2.1
@@ -247,7 +238,7 @@ theorem ggL46_card_le_of_cyclic (hS : GGFieldCaseSetup p B Bs x L D J X B₂ d y
   have hcN : c ∈ Subgroup.normalizer (Ω : Set G) := by
     apply mem_normalizer_of_forall_conj_mem
     intro t ht
-    have htc : t * c = c * t := mul_comm_of_isElemAbelian hBs (hΩB₁ ht).1 hc.1
+    have htc : t * c = c * t := Open.IsElemAbelian.comm hBs (hΩB₁ ht).1 hc.1
     rw [mul_assoc, htc, inv_mul_cancel_left]
     exact ht
   have hzN : Subgroup.zpowers g₀ ≤ Subgroup.normalizer (U₁ : Set G) :=
@@ -289,9 +280,9 @@ theorem ggL46_card_le_of_cyclic (hS : GGFieldCaseSetup p B Bs x L D J X B₂ d y
   have hUX : U ≤ Subgroup.normalizer (X : Set G) :=
     hUNs.trans (Subgroup.le_normalizer_iff.mpr hconjX)
   have hUZ : U ≤ Subgroup.normalizer (Subgroup.centralizer (Bs : Set G) : Set G) :=
-    fun w hw => ggNormalizer_le_normalizer_centralizer Bs (hUNs hw)
+    fun w hw => normalizer_le_centralizer_normalizer Bs (hUNs hw)
   have hXZ : X ≤ Subgroup.normalizer (Subgroup.centralizer (Bs : Set G) : Set G) :=
-    fun g hg => ggNormalizer_le_normalizer_centralizer Bs (hXN hg)
+    fun g hg => normalizer_le_centralizer_normalizer Bs (hXN hg)
   have hsetup := hS.2.2.2.2.2.2.1
   have hcover := exists_inv_mul_mem_of_maxPSubgroup hsetup.2.1 hsetup.1 hsetup.2.2.1 hXC
     hUX hUZ hXZ hXp
@@ -316,7 +307,7 @@ theorem ggL46_card_le_of_cyclic (hS : GGFieldCaseSetup p B Bs x L D J X B₂ d y
   have hBsB₁ : Nat.card Bs ≤ Nat.card B₁ * p := by
     have hxN : x ∈ Subgroup.normalizer (B₁ : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
-        mul_comm_of_isElemAbelian hBs hb.1 hxBs)
+        Open.IsElemAbelian.comm hBs hb.1 hxBs)
     have h := card_le_card_inf_mul_of_le_sup hxBs hxN
       (by rw [hL43.2, sup_comm]) hp.pos (by rw [hxp]; exact B₁.one_mem)
     rwa [inf_eq_right.mpr (inf_le_left : B₁ ≤ Bs)] at h
@@ -373,10 +364,10 @@ theorem ggL46_card_le_of_cyclic (hS : GGFieldCaseSetup p B Bs x L D J X B₂ d y
         exact (Subgroup.mem_bot).mpr (hT1 t ⟨ht.2, ht.1.2⟩)
       have hAN : A ≤ Subgroup.normalizer (Ω : Set G) := fun b hb =>
         mem_normalizer_of_forall_conj_mem fun t ht => by
-          have h := mul_comm_of_isElemAbelian hBs (hΩB₁ ht).1 hb.1.1
+          have h := Open.IsElemAbelian.comm hBs (hΩB₁ ht).1 hb.1.1
           rw [mul_assoc, h, inv_mul_cancel_left]
           exact ht
-      have hcardAΩ := card_sup_eq_mul_of_inf_eq_bot hAN hAΩ
+      have hcardAΩ := card_sup_mul hAN hAΩ
       have hAcard : Nat.card A ≤ p := by
         have h1 : Nat.card A * Nat.card Ω ≤ p * Nat.card Ω := by
           rw [← hcardAΩ]
@@ -397,7 +388,7 @@ theorem ggL46_card_le_of_cyclic (hS : GGFieldCaseSetup p B Bs x L D J X B₂ d y
         Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => by
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
           exact (Commute.zpow_left
-            (mul_comm_of_isElemAbelian hBs hxBs (hΩB₁ ht.1).1) k).eq)
+            (Open.IsElemAbelian.comm hBs hxBs (hΩB₁ ht.1).1) k).eq)
       have hle : B₂ ⊓ B₁ ≤ Ω := by
         intro b hb
         have hb' : b ∈ ((T ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by

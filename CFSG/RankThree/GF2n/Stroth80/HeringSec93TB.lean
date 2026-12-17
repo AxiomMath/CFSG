@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec79Split
 public import CFSG.RankThree.GF2n.Stroth80.Sec123Order
 public import CFSG.Quasithin.H13.L32NSp4Over
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec93TGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,7 +57,7 @@ theorem not_le_sup_Z_of_ne (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M)
   have hpM : p ∈ M := hc.hyp.Q_normal.1 hpQ
   apply hne
   have h1 : conjSubgroup p (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (sec39_Q_le_LB hpQ))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (sec39_Q_le_LB hpQ))
   calc LB M Q B = conjSubgroup p (LB M Q B) := h1.symm
     _ = LB M Q (conjSubgroup p B) := (hc.LB_conj hpM).symm
     _ = LB M Q (conjSubgroup h B) := by rw [hpB]
@@ -93,7 +94,7 @@ theorem exists_mem_inf_CN_not_mem_Q (h34 : Stroth34Statement) {hc : Ctx M Q Z B}
   rw [hrel, inf_comm] at h1
   have hHn : H' ≤ Subgroup.normalizer ((LB M Q B ⊓ hc.CN t : Subgroup G) : Set G) :=
     fun x hx => LB_le_normalizer_inf_CN hc ht (hHL hx)
-  have hA := card_sup_mul_card_inf_of_le_normalizer hHn
+  have hA := nfCard_sup_mul_card_inf hHn
   rw [hH] at hA
   have hesmall : Nat.card ↥(H' ⊓ (LB M Q B ⊓ hc.CN t)) ≤ Nat.card ↥Q := by
     apply Subgroup.card_le_of_le
@@ -200,7 +201,7 @@ theorem exists_comm_not_mem_sup_Z (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {
     hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hc.le hb))
   obtain ⟨b, hb, z, hz, hbz⟩ := exists_mul_of_mem_sup_of_le_normalizer hBZ hmem
   have hbV : b ∈ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht hb
-  have hzV : z ∈ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt hz
+  have hzV : z ∈ Vt M (LB M Q B) B Z t := aux_Z_le_Vt hz
   have hvec2 : secVec ψ (⟨_, hcmV⟩ : ↥(Vt M (LB M Q B) B Z t)) = secVec ψ ⟨b, hbV⟩ := by
     have : (⟨_, hcmV⟩ : ↥(Vt M (LB M Q B) B Z t)) = ⟨b, hbV⟩ * ⟨z, hzV⟩ := by
       apply Subtype.ext

@@ -6,7 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKQuotMap
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKExcRank
 public import CFSG.RankThree.FFModules.BinaryTransport
 public import CFSG.Quasithin.Background.F918E1
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 

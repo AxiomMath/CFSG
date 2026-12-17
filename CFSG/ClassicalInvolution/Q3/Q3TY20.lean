@@ -75,7 +75,7 @@ theorem PartnerPatternMinus3.of_conj {m : ℕ} {Ω : Set (Subgroup G)} (hΩ : Co
       v hv,
     fun a b hab hb => by
       obtain ⟨W, hW⟩ := hjp a b hab hb
-      exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW y⟩,
+      exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩,
     fun a b ha hb => by
       obtain ⟨W, hW⟩ := hjtw a b ha hb
       exact ⟨_, twistedB2BlockPair_map _ hW (MulAut.conj y).toMonoidHom (MulAut.conj y).injective⟩,

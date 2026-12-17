@@ -133,13 +133,13 @@ theorem layerFactor_zero
 theorem layerMap_add
     (J : Set (Fin τ.rank)) (n : ℕ) (x y : RootModule τ K) :
     layerMap J n (x + y) = layerMap J n x * layerMap J n y := by
-  simp only [layerMap, Finsupp.add_apply, layerFactor_add]
+  simp only [layerMap, add_apply, layerFactor_add]
   exact Finset.prod_mul_distrib
 
 theorem layerMap_zero
     (J : Set (Fin τ.rank)) (n : ℕ) :
     layerMap J n (0 : RootModule τ K) = 1 := by
-  simp only [layerMap, Finsupp.coe_zero, Pi.zero_apply, layerFactor_zero]
+  simp only [layerMap, FunLike.coe_zero, Pi.zero_apply, layerFactor_zero]
   exact Finset.prod_const_one
 
 theorem layerMap_neg
@@ -163,10 +163,10 @@ theorem layerMap_smul_rootVec
       QuotientGroup.mk (⟨pinnedX τ K β c, pinnedX_mem_levelRadical
         (layerRoots_subset J (n + 1) hβ) c⟩ : levelRadical τ K J (n + 1)) := by
   rw [layerMap, Finset.prod_eq_single (⟨β, hβ.1⟩ : {v // IsRoot τ v})]
-  · rw [rootVec_of_isRoot hβ.1, Finsupp.smul_single, smul_eq_mul, mul_one,
+  · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ.1, Finsupp.smul_single, smul_eq_mul, mul_one,
       Finsupp.single_eq_same, layerFactor, dite_eq_left hβ]
   · intro γ _ hγ
-    rw [rootVec_of_isRoot hβ.1, Finsupp.smul_single, smul_eq_mul, mul_one,
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ.1, Finsupp.smul_single, smul_eq_mul, mul_one,
       Finsupp.single_eq_of_ne (fun h => hγ (Sum.inr_injective h)), layerFactor_zero]
   · intro h
     exact absurd (Finset.mem_univ _) h
@@ -176,7 +176,7 @@ theorem layerMap_smul_rootVec_of_ne
     (hβ : IsRoot τ β) (hne : parabolicDegree τ J β ≠ n + 1) (c : K) :
     layerMap J n (c • rootVec τ K β) = 1 := by
   refine Finset.prod_eq_one fun γ _ => ?_
-  rw [rootVec_of_isRoot hβ, Finsupp.smul_single, smul_eq_mul, mul_one]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, Finsupp.smul_single, smul_eq_mul, mul_one]
   by_cases hγ : (Sum.inr γ : Label τ) = Sum.inr ⟨β, hβ⟩
   · rw [hγ, Finsupp.single_eq_same, layerFactor, dite_eq_right]
     intro h
@@ -189,7 +189,7 @@ theorem layerMap_smul_rootVec_of_ne
 theorem layerMap_smul_rootVec_of_not
     (J : Set (Fin τ.rank)) (n : ℕ) {β : Fin τ.rank → ℤ}
     (hβ : ¬IsRoot τ β) (c : K) : layerMap J n (c • rootVec τ K β) = 1 := by
-  rw [rootVec_of_not hβ, smul_zero, layerMap_zero]
+  rw [Blueprint.Chevalley.rootVec_of_not_isRoot hβ, smul_zero, layerMap_zero]
 
 theorem rootVec_mem_parabolicGraded {J : Set (Fin τ.rank)} {d : ℤ} {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (hd : parabolicDegree τ J β = d) :

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLOrdBr
 public import CFSG.GH74.GLS.SP.Local.SPLOrdL2
 public import CFSG.GH74.GLS.SP.Local.SPLOrdG6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -43,7 +45,7 @@ theorem sigma_count (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) {s : �
     exact I_normalized D hc g (hYCt g.2) n hn⟩
   have hY : ∀ y : ↥Y, ∃ i ∈ D.I.subgroupOf Y, ∃ k : ℤ, y = i * x' ^ k := by
     intro y
-    obtain ⟨i, hi, w, hw, hiw⟩ := mem_sup_of_le_normalizer (x_le_normalizer_I D hc) y.2
+    obtain ⟨i, hi, w, hw, hiw⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (x_le_normalizer_I D hc) y.2
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
     refine ⟨⟨i, hIY hi⟩, hi, k, Subtype.ext ?_⟩
     simpa [x'] using hiw

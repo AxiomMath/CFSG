@@ -212,7 +212,7 @@ private theorem onan_pair_sylow_fusion_of_seed
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
         _ = Nat.card ↥(A₀ ⊓ centralizer ({b} : Set G)) := hn.symm
-    refine le_trans (hCe.three_le_pRank hC8) (Sol78.pRank_le_of_le ?_)
+    refine le_trans (hCe.three_le_pRank hC8) (GH74.GLS.C3.Layer1.Back.pRank_mono' ?_)
     exact le_inf (inf_le_left.trans hA₀S) inf_le_right
   refine ⟨CFSG.ComponentClassification.AschbacherStrongEmbedding.Lemma34.odd_index_of_sylow_le
     (S := Q) (H := M) (by rw [hQ]; exact hSyl.1), ?_⟩
@@ -288,7 +288,7 @@ private theorem isSylowTwoIn_inf_oddIn_eq_bot {G : Type} [Group G] [Finite G]
     S ⊓ oddIn M = ⊥ := by
   have hOodd : Nat.Coprime 2 (Nat.card (oddIn M)) := by
     rw [oddIn, Subgroup.card_map_of_injective M.subtype_injective]
-    exact CFSG.coprime_card_pPrimeCore 2 ↥M
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 2 ↥M
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxS, hxO⟩ := Subgroup.mem_inf.mp hx

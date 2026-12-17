@@ -50,16 +50,6 @@ private theorem natSUn_of_autSub {L : Subgroup (MulAut W)} {I : Subgroup W}
   obtain ⟨K, hK, hKf, hcard, hreal⟩ := h
   exact ⟨K, hK, hKf, hcard, realizes_of_autSub hLI hinj hreal⟩
 
-private theorem isSpn_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSpn X n a) : IsSpn Y n a := by
-  obtain ⟨hn, K, hK, hKf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩
-
-private theorem isSUn_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSUn X n a) : IsSUn Y n a := by
-  obtain ⟨K, hK, hKf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩
-
 theorem isNaturalClassicalModule_of_autSub_top {L : Subgroup (MulAut W)} {k : ℕ}
     (h : IsNaturalClassicalModule (autSub L (⊤ : Subgroup W)) k) :
     IsNaturalClassicalModule L k := by
@@ -71,23 +61,23 @@ theorem isNaturalClassicalModule_of_autSub_top {L : Subgroup (MulAut W)} {k : �
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨a, ha, h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Or.inl ⟨CFSG.Blueprint.LieModel.of_mulEquiv e h1, binaryNaturalSL_of_autSub hLI hinj h2⟩
-  · exact Or.inr <| Or.inl ⟨IsOmegaMinus.of_mulEquiv e h1, natOmegaMinus_of_autSub hLI hinj h2⟩
+  · exact Or.inr <| Or.inl ⟨s15_Three_isOmegaMinus_of_mulEquiv e h1, natOmegaMinus_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inl
-      ⟨IsOmegaPlus.of_mulEquiv e h1, natOmegaPlus_of_autSub hLI hinj h2⟩
+      ⟨s15_Three_isOmegaPlus_of_mulEquiv e h1, natOmegaPlus_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inl
       ⟨CFSG.Blueprint.LieModel.of_mulEquiv e h1, natSpn_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl
-      ⟨IsSLn.of_mulEquiv e h1, binaryNaturalSL_of_autSub hLI hinj h2⟩
+      ⟨KAdjE.isSLn_of_mulEquiv_A01 e h1, binaryNaturalSL_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl
       ⟨a, ha, isSUn_of_mulEquiv e h1, natSUn_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl
-      ⟨IsOmegaMinus.of_mulEquiv e h1, natOmegaMinus_of_autSub hLI hinj h2⟩
+      ⟨s15_Three_isOmegaMinus_of_mulEquiv e h1, natOmegaMinus_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl
-      ⟨IsSLn.of_mulEquiv e h1, binaryNaturalSL_of_autSub hLI hinj h2⟩
+      ⟨KAdjE.isSLn_of_mulEquiv_A01 e h1, binaryNaturalSL_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-      Or.inl ⟨IsOmegaPlus.of_mulEquiv e h1, natOmegaPlus_of_autSub hLI hinj h2⟩
+      Or.inl ⟨s15_Three_isOmegaPlus_of_mulEquiv e h1, natOmegaPlus_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-      Or.inr <| Or.inl ⟨isSpn_of_mulEquiv e h1, natSpn_of_autSub hLI hinj h2⟩
+      Or.inr <| Or.inl ⟨UC22.isSpn_of_mulEquiv e h1, natSpn_of_autSub hLI hinj h2⟩
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
       Or.inr <| Or.inr
         ⟨CFSG.Blueprint.LieModel.of_mulEquiv e h1, natOmegaMinus_of_autSub hLI hinj h2⟩

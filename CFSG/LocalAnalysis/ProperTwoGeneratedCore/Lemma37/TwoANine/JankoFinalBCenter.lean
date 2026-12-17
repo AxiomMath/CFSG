@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalBSwap
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,27 +15,13 @@ open Subgroup JankoTwelve JankoFinal
 
 variable {G : Type} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers_two {g x : G} (hg : orderOf g = 2) (hx : x ∈ zpowers g) :
-    x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hg]
-  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hk with hk | hk <;> simp [hk]
-
-theorem ne_inv_of_orderOf_eq_three {a : G} (ha : orderOf a = 3) : a ≠ a⁻¹ := by
-  intro h
-  have h2 : a ^ 2 = 1 := by rw [sq]; nth_rw 2 [h]; exact mul_inv_cancel a
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [ha] at this
-  exact absurd this (by norm_num)
-
 theorem odd_orderOf_of_mem {K : Subgroup G} {n : ℕ} (hK : Nat.card K = 3 ^ n) {g : G}
     (hg : g ∈ K) : Odd (orderOf g) :=
   Odd.of_dvd_nat (Odd.pow (by decide)) (hK ▸ K.orderOf_dvd_natCard hg)
 
 theorem comm_of_conj_eq_inv {g a : G} (hodd : Odd (orderOf g)) (h : g * a * g⁻¹ = a⁻¹) :
     g * a = a * g := by
-  refine comm_of_comm_sq hodd ?_
+  refine comm_of_sq_comm hodd ?_
   have h1 : g * a = a⁻¹ * g := mul_inv_eq_iff_eq_mul.mp h
   have h2 : g * a⁻¹ = a * g := by
     have h3 : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
@@ -53,7 +43,7 @@ theorem I_le_W (hW : JankoFinalW fr m W s) : fr.I ≤ W :=
   hW.W_inf_N ▸ inf_le_left
 
 theorem R_le_UK (hW : JankoFinalW fr m W s) : fr.R m ≤ fr.U ⊔ fr.K :=
-  sup_le le_sup_left (zpowers_le.mpr (mem_sup_right hW.choiceM.mem_K))
+  sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right hW.choiceM.mem_K))
 
 variable [Finite G]
 
@@ -62,7 +52,7 @@ theorem P3bar_le_W (h : Hyp fr) (hW : JankoFinalW fr m W s) : fr.P3bar ≤ W :=
 
 theorem s_mem_W (h : Hyp fr) (hW : JankoFinalW fr m W s) : s ∈ W := by
   rw [hW.W_eq]
-  exact mem_sup_left ⟨h.N_le_U (h.E_le_N hW.s_mem_E), mem_centralizer_singleton_iff.mpr rfl⟩
+  exact Subgroup.mem_sup_left ⟨h.N_le_U (h.E_le_N hW.s_mem_E), mem_centralizer_singleton_iff.mpr rfl⟩
 
 theorem s_mem_center (h : Hyp fr) (hW : JankoFinalW fr m W s) :
     s ∈ W ⊓ centralizer (W : Set G) :=
@@ -80,7 +70,7 @@ theorem center_le_I (p12 : JankoProp12 fr) (hW : JankoFinalW fr m W s) :
 
 theorem center_le_normalizer_S (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFinalW fr m W s) :
     W ⊓ centralizer (W : Set G) ≤ normalizer (fr.S : Set G) :=
-  le_normalizer_of_commute fun x hx y hy =>
+  q_normalizes_of_comm fun x hx y hy =>
     h.p11.I_comm x (center_le_I p12 hW hx) y (S_le_I h hy)
 
 theorem card_centralizer_eq_of_mem (h : Hyp fr) (p12 : JankoProp12 fr)
@@ -88,7 +78,7 @@ theorem card_centralizer_eq_of_mem (h : Hyp fr) (p12 : JankoProp12 fr)
     (hb1 : b ≠ 1) :
     Nat.card (centralizer ({b} : Set G) ⊓ centralizer ({z} : Set G) : Subgroup G) = 162 := by
   obtain ⟨hbZS, hbE⟩ := mem_inf.mp hb
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup (center_le_normalizer_S h p12 hW) hbZS
+  obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_prod (center_le_normalizer_S h p12 hW) hbZS
   have hxI : x ∈ fr.I := center_le_I p12 hW hx
   have hxS : x ∉ fr.S := fun hxS => by
     have : x * y ∈ fr.E ⊓ fr.S := mem_inf.mpr ⟨hbE, mul_mem hxS hy⟩
@@ -105,7 +95,7 @@ theorem card_centralizer_eq_of_mem (h : Hyp fr) (p12 : JankoProp12 fr)
     · rintro _ ⟨w, hw, rfl⟩
       have hwx : w * x = x * w := mem_centralizer_iff.mp hx.2 w hw
       refine mem_inf.mpr ⟨?_, mem_centralizer_singleton_iff.mpr ?_⟩
-      · have hu' : u ∈ fr.U ⊔ fr.K := mem_sup_left hu
+      · have hu' : u ∈ fr.U ⊔ fr.K := Subgroup.mem_sup_left hu
         exact mul_mem (mul_mem hu' (R_le_UK hW (W_le_R hW hw))) (inv_mem hu')
       · rw [← hex, ← hue]
         change u * w * u⁻¹ * (u * x * u⁻¹) = u * x * u⁻¹ * (u * w * u⁻¹)
@@ -138,7 +128,7 @@ theorem card_proj_le (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFinalW fr m 
 theorem proj_eq (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFinalW fr m W s) :
     (W ⊓ centralizer (W : Set G) ⊔ fr.S) ⊓ fr.E = zpowers s := by
   refine (eq_of_le_of_card_ge ?_ ?_).symm
-  · exact zpowers_le.mpr (mem_inf.mpr ⟨mem_sup_left (s_mem_center h hW), hW.s_mem_E⟩)
+  · exact zpowers_le.mpr (mem_inf.mpr ⟨Subgroup.mem_sup_left (s_mem_center h hW), hW.s_mem_E⟩)
   · rw [Nat.card_zpowers, hW.orderOf_s]
     exact card_proj_le h p12 hW
 
@@ -147,7 +137,7 @@ theorem center_W_eq (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFinalW fr m W
   refine le_antisymm (fun x hx => ?_)
     (sup_le (zpowers_le.mpr (s_mem_center h hW)) (P3bar_le_center h hW))
   by_cases hxS : x ∈ fr.S
-  · refine mem_sup_right ?_
+  · refine Subgroup.mem_sup_right ?_
     rw [← hW.S_inf_centralizer_W]
     exact mem_inf.mpr ⟨hxS, hx.2⟩
   obtain ⟨e, heE, -, heS, -⟩ := hW.exists_conj_mem_E x (center_le_I p12 hW hx) hxS
@@ -155,7 +145,7 @@ theorem center_W_eq (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFinalW fr m W
     refine mem_inf.mpr ⟨?_, heE⟩
     have he : e = x * (e⁻¹ * x)⁻¹ := by group
     rw [he]
-    exact mul_mem (mem_sup_left hx) (mem_sup_right (inv_mem heS))
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (inv_mem heS))
   rw [proj_eq h p12 hW] at heB
   have heZ : e ∈ W ⊓ centralizer (W : Set G) := zpowers_le.mpr (s_mem_center h hW) heB
   have hP : e⁻¹ * x ∈ fr.P3bar := by
@@ -163,7 +153,7 @@ theorem center_W_eq (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFinalW fr m W
     exact mem_inf.mpr ⟨heS, (mul_mem (inv_mem heZ) hx).2⟩
   have hx' : x = e * (e⁻¹ * x) := by group
   rw [hx']
-  exact mul_mem (mem_sup_left heB) (mem_sup_right hP)
+  exact mul_mem (Subgroup.mem_sup_left heB) (Subgroup.mem_sup_right hP)
 
 theorem V_le_normalizer_R (h : Hyp fr) (hW : JankoFinalW fr m W s) :
     fr.V ≤ normalizer (fr.R m : Set G) := by
@@ -178,14 +168,14 @@ theorem mem_V (h : Hyp fr) {v : G} (hv : v ∈ fr.V) :
   have hle : fr.V ≤ zpowers fr.t ⊔ zpowers z := by
     rw [fr.V_eq, closure_le]
     rintro x (rfl | rfl)
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   have hn : zpowers fr.t ≤ normalizer (zpowers z : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => by
+    q_normalizes_of_comm fun a ha b hb => by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
       exact (Commute.zpow_zpow htz i j).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hn (hle hv)
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_prod hn (hle hv)
   rcases eq_one_or_eq_of_mem_zpowers_two fr.orderOf_t ha with rfl | rfl <;>
     rcases eq_one_or_eq_of_mem_zpowers_two h.set.orderOf_z hb with hb | hb <;> simp [hb]
 
@@ -197,7 +187,7 @@ theorem z_not_mem_centralizer_P3bar (h : Hyp fr) : z ∉ centralizer (fr.P3bar :
   have h2 : z * p * z⁻¹ = p⁻¹ :=
     h.z_inv_of_mem_S ((le_sup_left : fr.P3bar ≤ fr.P3bar ⊔ fr.P3bbar) hpP)
   rw [← h1, mul_inv_cancel_right] at h2
-  exact ne_inv_of_orderOf_eq_three hp3 h2
+  exact ne_inv_of_orderOf_three hp3 h2
 
 theorem mem_W_of_comm (h : Hyp fr) (hW : JankoFinalW fr m W s) {g : G} (hgs : g * s = s * g)
     (hgP : g ∈ centralizer (fr.P3bar : Set G)) : g ∈ W := by
@@ -205,7 +195,7 @@ theorem mem_W_of_comm (h : Hyp fr) (hW : JankoFinalW fr m W s) {g : G} (hgs : g 
   have hN : g ∈ fr.V ⊔ fr.R m := by
     rw [sup_comm, ← hm.normalizer_P3bar]
     exact centralizer_le_normalizer _ hgP
-  obtain ⟨v, hv, r, hr, rfl⟩ := exists_mul_of_mem_sup (V_le_normalizer_R h hW) hN
+  obtain ⟨v, hv, r, hr, rfl⟩ := mem_sup_prod (V_le_normalizer_R h hW) hN
   have hrP := h.R_le_centralizer_P3bar hm.mem_centralizer hr
   have hvP : v ∈ centralizer (fr.P3bar : Set G) := by
     have hv' : v = v * r * r⁻¹ := by group
@@ -230,7 +220,7 @@ theorem mem_W_of_comm (h : Hyp fr) (hW : JankoFinalW fr m W s) {g : G} (hgs : g 
     have hodd := odd_orderOf_of_mem (h.card_R hm.mem_K hm.orderOf_m) hr
     have hc := comm_of_conj_eq_inv hodd hrs
     rw [hc, mul_inv_cancel_right] at hrs
-    exact ne_inv_of_orderOf_eq_three hW.orderOf_s hrs
+    exact ne_inv_of_orderOf_three hW.orderOf_s hrs
   · exact absurd hvP (z_not_mem_centralizer_P3bar h)
   · refine absurd ?_ (z_not_mem_centralizer_P3bar h)
     have hz := mul_mem (inv_mem htP) hvP

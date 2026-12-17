@@ -31,7 +31,6 @@ theorem coefficientAlgebra_identity {G : Type*} [Group G] [Fintype G] :
   rw [coefficientAlgebra_coeff]
   change (if element = 1 then (1 : ℂ) else 0) = (MonoidAlgebra.single 1 1).coeff element
   rw [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  by_cases hequal : element = 1 <;> simp [hequal, Ne.symm]
 
 theorem coefficientAlgebra_power {G : Type*} [Group G] [Fintype G]
     (coefficients : G → ℂ) (exponent : ℕ) :
@@ -54,8 +53,8 @@ theorem localCoefficientAlgebra_coeff {G : Type*} [Group G] [Fintype G]
     (localCoefficientAlgebra m hm coefficients hcoefficients).coeff element =
       ⟨coefficients element, hcoefficients element⟩ := by
   classical
-  simp only [localCoefficientAlgebra, MonoidAlgebra.coeff_sum, Finset.sum_apply',
-    MonoidAlgebra.coeff_single, Finsupp.single_apply, Fintype.sum_ite_eq']
+  simp only [localCoefficientAlgebra, MonoidAlgebra.coeff_sum, sum_apply,
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, Fintype.sum_ite_eq]
 
 theorem localCoefficientAlgebra_complex {G : Type*} [Group G] [Fintype G]
     (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) (coefficients : G → ℂ)

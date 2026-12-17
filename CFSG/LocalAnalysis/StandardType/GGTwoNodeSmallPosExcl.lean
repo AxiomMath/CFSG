@@ -3,23 +3,15 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosK
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosModelExcl
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosCycle
-public import Certificates.Certificate708602
+import Certificates.Kernel.TwoNodeSmall.ExclAssembly
+public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosClosed
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
 namespace CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem pge_getD_eq_getElem {α : Type*} {l : List α} {i : ℕ} {d : α}
-    (h : i < l.length) : l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
-private theorem pge_getD_mem {α : Type*} {l : List α} {i : ℕ} {d : α}
-    (h : i < l.length) : l.getD i d ∈ l := by
-  rw [pge_getD_eq_getElem h]
-  exact List.mem_iff_getElem.mpr ⟨i, h, rfl⟩
 
 private noncomputable def pge_conjMulEquiv {p : ℕ} [Fact p.Prime] {V W : Type*}
     [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup W] [Module (ZMod p) W]
@@ -56,16 +48,6 @@ private theorem pge_conj_refl {p : ℕ} [Fact p.Prime] {V W : Type*}
     _ = e (e.symm w - α (e.symm w) • h) := by rw [hg]
     _ = w - α (e.symm w) • e h := by
         rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
-private theorem pge_conj_sub_id {p : ℕ} [Fact p.Prime] {V W : Type*}
-    [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup W] [Module (ZMod p) W]
-    (e : V ≃ₗ[ZMod p] W) (g : V ≃ₗ[ZMod p] V) :
-    ((e.symm.trans (g.trans e) : W ≃ₗ[ZMod p] W) : W →ₗ[ZMod p] W) - LinearMap.id =
-      e.toLinearMap.comp (((g : V →ₗ[ZMod p] V) - LinearMap.id).comp e.symm.toLinearMap) := by
-  ext w
-  simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, map_sub,
-    LinearEquiv.apply_symm_apply]
 
 private theorem pge_move_conj {p : ℕ} [Fact p.Prime] {V W : Type*}
     [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup W] [Module (ZMod p) W]
@@ -136,13 +118,13 @@ private theorem pge_transv_of_models {P : Pt} [Fact P.p.Prime] {V : Type} [AddCo
     exact Nat.lt_succ_of_lt i.isLt
   have hgen_mem : ∀ i : Fin n, pge_conjMulEquiv e (r i) ∈ P.genSet := by
     intro i
-    refine ⟨P.gens.getD (i : ℕ) ⟨[], []⟩, pge_getD_mem (hgetD_lt i), ?_⟩
+    refine ⟨P.gens.getD (i : ℕ) ⟨[], []⟩, getD_mem_of_lt (hgetD_lt i), ?_⟩
     intro w
     rw [pge_conj_refl e (r i) (h i) (α i) (hr i)]
     rw [hgen_α i (e.symm w), hgen_h i, LinearEquiv.apply_symm_apply]
   have ht_mem : pge_conjMulEquiv e t ∈ P.genSet := by
     refine ⟨P.gens.getD n ⟨[], []⟩, ?_, ?_⟩
-    · apply pge_getD_mem
+    · apply getD_mem_of_lt
       rw [hlen]
       exact Nat.lt_succ_self n
     · intro w
@@ -164,7 +146,7 @@ private theorem pge_transv_of_models {P : Pt} [Fact P.p.Prime] {V : Type} [AddCo
       intro w
       rw [pge_conj_refl e (r ⟨j, hjlt⟩) (h ⟨j, hjlt⟩) (α ⟨j, hjlt⟩) (hr ⟨j, hjlt⟩)]
       have hgetD : P.gens.getD j ⟨[], []⟩ = r' := by
-        rw [pge_getD_eq_getElem hj, hjeq]
+        rw [pcy_getD_eq_getElem hj, hjeq]
       rw [hgen_α ⟨j, hjlt⟩ (e.symm w), hgen_h ⟨j, hjlt⟩,
         LinearEquiv.apply_symm_apply, hgetD]
       exact (hr'formula w).symm
@@ -267,6 +249,6 @@ end CFSG.TwoNodeSmall
 namespace CFSG.StandardType
 
 theorem lr6SmallRankExcl_of_certificate : LR6SmallRankExcl :=
-  CFSG.TwoNodeSmall.lr6SmallRankExcl_of_closed Certificates.certificate708602
+  CFSG.TwoNodeSmall.lr6SmallRankExcl_of_closed KD.TNS708602.excl_closed_all
 
 end CFSG.StandardType

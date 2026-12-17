@@ -140,7 +140,7 @@ theorem R_not_le (c : Core49 A T S Q H) : ¬ S ⊓ A ≤ centerOf A := by
     · exact absurd Nat.prime_two h1
     · exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h1)
     · exact absurd h1 Nat.card_pos.ne'
-  obtain ⟨E, hET, hE4, hEel⟩ := exists_four_le c.pRank_lt
+  obtain ⟨E, hET, hE4, hEel⟩ := Asc76.L26.exists_four_le c.pRank_lt
   apply c.not_le
   apply le_of_centralizers_le hE4 hEel (hET.trans c.frame.le_normalizer) hodd
   intro e he he1

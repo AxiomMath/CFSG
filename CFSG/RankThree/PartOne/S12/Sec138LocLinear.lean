@@ -5,6 +5,7 @@ import CFSG.LinearAlgebra.RankOneReflection
 public import CFSG.RankThree.PartOne.S12.LinAlg
 public import CFSG.RankThree.PartOne.S12.Sec138Local
 public import CFSG.Permutation.SymmetricCoxeter
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -173,22 +174,6 @@ variable {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {E : Subgroup 
   {n : ℕ} (f : Multiplicative (Fin n → ZMod p) ≃* E)
 
 omit [Finite G] in
-theorem two_ne_zero_of_five_le (hp : 5 ≤ p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  have hd := (ZMod.natCast_eq_zero_iff 2 p).1 h'
-  have := Nat.le_of_dvd (by norm_num) hd
-  omega
-
-omit [Finite G] in
-theorem three_ne_zero_of_five_le (hp : 5 ≤ p) : (3 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  have hd := (ZMod.natCast_eq_zero_iff 3 p).1 h'
-  have := Nat.le_of_dvd (by norm_num) hd
-  omega
-
-omit [Finite G] in
 theorem coordHom_reflData (hp : 5 ≤ p) {s : MulAut E} (hs : IsAutReflection p E s) :
     ∃ (r : Fin n → ZMod p) (φ : (Fin n → ZMod p) →ₗ[ZMod p] ZMod p),
       ReflData (LinAlg.coordHom f s) r φ := by
@@ -350,7 +335,7 @@ theorem uspan_dstar (hp5 : 5 ≤ p) (hirr : torusIrreducible E)
       (mem_dstar f).2 ⟨_, hs', rfl⟩, ?_⟩
     refine ⟨(LinAlg.coordLin f φ) z, ?_⟩
     rw [map_mul, map_mul, map_inv, nop_conj]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     have : (LinAlg.coordHom f φ)⁻¹ ((LinAlg.coordLin f φ) z) = z := by
       show (LinAlg.coordLin f φ).symm ((LinAlg.coordLin f φ) z) = z
       exact (LinAlg.coordLin f φ).symm_apply_apply z

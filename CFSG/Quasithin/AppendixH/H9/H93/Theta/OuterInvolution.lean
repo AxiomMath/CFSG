@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.ASVolI.ChH
 open CFSG.Quasithin CFSG.Open
 
 variable {n : ℕ}
-
-theorem mem_zpowers_involution {G : Type*} [Group G] {t : G} (ht : t * t = 1) {x : G}
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : t ^ (2 : ℕ) = 1 := by rw [pow_two]; exact ht
-  rw [zpow_eq_zpow_emod' k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> simp [h]
-
-theorem mem_fixV_zpowers_iff_of_involution {V : Type*} [CommGroup V] {t : MulAut V}
-    (ht : t * t = 1) {v : V} : v ∈ fixV (Subgroup.zpowers t) ↔ t v = v := by
-  refine ⟨fun h => mem_fixV.mp h t (Subgroup.mem_zpowers t), fun h => mem_fixV.mpr fun x hx => ?_⟩
-  rcases mem_zpowers_involution ht hx with rfl | rfl
-  · rfl
-  · exact h
 
 theorem outer_apply_pairVec (A : GL (Fin n) (ZMod 2)) (a b : Fin n → ZMod 2) :
     (pairActN n A * swapN n) (pairVec a b) =
@@ -86,7 +74,7 @@ theorem thetaIso_of_outer_form {t : MulAut (PairN n)} (A : GL (Fin n) (ZMod 2))
     · refine (Subgroup.closure_le _).mpr ?_
       rintro y ⟨x, hx, v, rfl⟩
       refine (mem_fixV_zpowers_iff_of_involution htt).mpr ?_
-      rcases mem_zpowers_involution htt hx with rfl | rfl
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hx with rfl | rfl
       · have h1 : ∀ v : PairN n, t (v * v⁻¹) = v * v⁻¹ := fun v => by
           have e : v * v⁻¹ = 1 := mul_inv_cancel v
           rw [e, map_one]

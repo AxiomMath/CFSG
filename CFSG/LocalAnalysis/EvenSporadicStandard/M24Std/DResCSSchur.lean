@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,14 +37,6 @@ instance firstSub6_normal (f : Q →* alternatingGroup (Fin 6) × alternatingGro
 instance secondSub6_normal (f : Q →* alternatingGroup (Fin 6) × alternatingGroup (Fin 6)) :
     (secondSub6 f).Normal := MonoidHom.normal_ker _
 
-theorem commutatorElement_mul_central6 {y y' k k' : Q} (hk : k ∈ center Q) (hk' : k' ∈ center Q) :
-    ⁅y * k, y' * k'⁆ = ⁅y, y'⁆ := by
-  have hc : ∀ g : Q, Commute k g := fun g => (Subgroup.mem_center_iff.1 hk g).symm
-  have hc' : ∀ g : Q, Commute k' g := fun g => (Subgroup.mem_center_iff.1 hk' g).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, (hc _).commutator_eq, mul_one, mul_inv_cancel,
-    one_mul, commutatorElement_mul_right_eq_mul_conj, ((hc' _).symm).commutator_eq, mul_one,
-    mul_inv_cancel_right]
-
 variable {f : Q →* alternatingGroup (Fin 6) × alternatingGroup (Fin 6)}
 
 theorem exists_mem_commutator_firstSub6 (hf : Function.Surjective f)
@@ -57,7 +51,7 @@ theorem exists_mem_commutator_firstSub6 (hf : Function.Surjective f)
   have h3 : ⁅(MonoidHom.inl (alternatingGroup (Fin 6)) (alternatingGroup (Fin 6))).range,
       (MonoidHom.inl (alternatingGroup (Fin 6)) (alternatingGroup (Fin 6))).range⁆ =
       (MonoidHom.inl (alternatingGroup (Fin 6)) (alternatingGroup (Fin 6))).range := by
-    rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, alt6_commutator]
+    rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, commutator_alt_six]
   rw [h3] at h2
   obtain ⟨y, hy, hyc⟩ := h2 ⟨c, rfl⟩
   exact ⟨y, hy, hyc⟩
@@ -76,7 +70,7 @@ theorem commutator_firstSub_perfect6 (hf : Function.Surjective f) (hker : f.ker 
     group
   obtain ⟨y, hy, k, hk, rfl⟩ := hdec a ha
   obtain ⟨y', hy', k', hk', rfl⟩ := hdec b hb
-  rw [commutatorElement_mul_central6 hk hk']
+  rw [sd_commutator_mul_central hk hk']
   exact commutator_mem_commutator hy hy'
 
 theorem card_inf_ker_dvd_three6 (hf : Function.Surjective f)
@@ -233,7 +227,7 @@ theorem commute_schur (hf : Function.Surjective f) (hker : f.ker ≤ center Q) :
       have e3 : a * ⁅b1, b2⁆ * a⁻¹ = ⁅a * b1 * a⁻¹, a * b2 * a⁻¹⁆ := by
         simp only [commutatorElement_def]; group
       rw [e3, e1, e2]
-      exact commutatorElement_mul_central6 hc1 hc2
+      exact sd_commutator_mul_central hc1 hc2
     calc ⁅b1, b2⁆ * a = a * ⁅b1, b2⁆ * a⁻¹ * a := by rw [key]
       _ = a * ⁅b1, b2⁆ := by group
   have := hle hb
@@ -257,7 +251,7 @@ theorem sup_schur (hQ : commutator Q = ⊤) (hf : Function.Surjective f)
   intro x _ y _
   obtain ⟨q, hq, k, hk, rfl⟩ := hclaimA x
   obtain ⟨q', hq', k', hk', rfl⟩ := hclaimA y
-  rw [commutatorElement_mul_central6 (hker hk) (hker hk')]
+  rw [sd_commutator_mul_central (hker hk) (hker hk')]
   simp only [commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hq hq') (inv_mem hq)) (inv_mem hq')
 

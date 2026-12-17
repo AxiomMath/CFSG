@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.DegreeTwelveSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.ThreeCentralizerSymmetricLocal
 public import CFSG.CharacterTheory.PermutationCharacterOrbits
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,12 +18,6 @@ theorem card_orderOf_eq_one (A : Type*) [Group A] :
   rw [Nat.card_eq_one_iff_unique]
   refine ⟨⟨fun x y => Subtype.ext ?_⟩, ⟨⟨1, orderOf_one⟩⟩⟩
   rw [orderOf_eq_one_iff.mp x.2, orderOf_eq_one_iff.mp y.2]
-
-theorem card_orderOf_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) (d : ℕ) :
-    Nat.card {x : A // orderOf x = d} = Nat.card {y : B // orderOf y = d} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    show orderOf x = d ↔ orderOf (e x) = d
-    rw [MulEquiv.orderOf_eq])
 
 theorem degree_twelve_character_thirteen_point_action_core {G : Type} [Group G] [Fintype G]
     (hG : Nat.card G = 5616) (t : G) (ht : orderOf t = 2)

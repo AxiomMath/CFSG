@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.A7Top
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +22,7 @@ theorem four_normalized_of_abs {C T P Q Rd : Subgroup G} {ρ : G → S₇} {Tp :
     ∀ t ∈ T, ∀ v ∈ V, t * v * t⁻¹ ∈ V := by
   have hidx : (V.subgroupOf P).index = 2 := by
     have h1 := (V.subgroupOf P).index_mul_card
-    rw [A7.card_subgroupOf hVP, hV.2] at h1
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVP, hV.2] at h1
     have h2 : Nat.card ↥P = 8 := h.card_P
     omega
   have hN : (V.subgroupOf P).Normal := Subgroup.normal_of_index_eq_two hidx

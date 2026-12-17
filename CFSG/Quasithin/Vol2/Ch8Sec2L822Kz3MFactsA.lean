@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Facts
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Quot
 public import CFSG.Quasithin.AppendixH.H12.OvergroupsLat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,11 +14,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
 open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
 open CFSG.Quasithin.AppendixH.H12 (card_Ugrp)
-
-private lemma sizes_getD_eq_5760_kz3 {j : ℕ} (hj : j < 6) (h : cert.sizes.getD j 0 = 5760) :
-    j = 3 := by
-  rw [show cert.sizes = [128, 384, 1920, 5760, 443520, 384] from rfl] at h
-  interval_cases j <;> simp_all
 
 theorem mgrp_sub5760_model_kz3 (Y : Subgroup ↥Mgrp) (hY : Ugrp ≤ Y)
     (hcard : Nat.card Y = 5760) :
@@ -29,7 +27,7 @@ theorem mgrp_sub5760_model_kz3 (Y : Subgroup ↥Mgrp) (hY : Ugrp ≤ Y)
     rw [hYeq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLM).toEquiv, hcardj]
   have hlen : (cert.tGens :: cert.lat).length = 6 := by simp [cert, lat]
   have hj6 : j < 6 := by rwa [hlen] at hj
-  have hj3 : j = 3 := sizes_getD_eq_5760_kz3 hj6 (by rw [← hYc]; exact hcard)
+  have hj3 : j = 3 := AppendixH.H12.sizes_getD_eq_5760 hj6 (by rw [← hYc]; exact hcard)
   subst hj3
   have h5760 : cert.sizes.getD 3 0 = 5760 := rfl
   have ha := List.all_eq_true.mp incl6 3 (by simp)
@@ -72,12 +70,6 @@ theorem mgrp_sub5760_model_kz3 (Y : Subgroup ↥Mgrp) (hY : Ugrp ≤ Y)
     rw [map_pow, map_one]
     simpa [pow_two] using hVsq _ h2
 
-private theorem exists_conj_map_eq_of_sylow_kz3 {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (P Q : Sylow p G) :
-    ∃ g : G, (Q : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  exact ⟨g, by rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]; rfl⟩
-
 theorem sub5760_conj_kz3 {Q : Type} [Group Q] [Finite Q]
     (ι : Q ≃* ↥Mgrp) (W : Subgroup Q) (hW : Nat.card W = 5760) :
     ∃ Y : Subgroup ↥Mgrp, Ugrp ≤ Y ∧ Nat.card Y = 5760 ∧ Nonempty (↥W ≃* ↥Y) := by
@@ -106,7 +98,7 @@ theorem sub5760_conj_kz3 {Q : Type} [Group Q] [Finite Q]
     have h := Subgroup.card_mul_index Ugrp
     rw [card_Ugrp, hMgrp] at h; omega
   let S : Sylow 2 ↥Mgrp := IsPGroup.toSylow (P := Ugrp) hPU (by rw [hidxU]; norm_num)
-  obtain ⟨g, hg⟩ := exists_conj_map_eq_of_sylow_kz3 P S
+  obtain ⟨g, hg⟩ := sylow_eq_map_conj P S
   have hS : (S : Subgroup ↥Mgrp) = Ugrp := rfl
   have hP : (P : Subgroup ↥Mgrp) = K := rfl
   rw [hS, hP] at hg
@@ -118,13 +110,6 @@ theorem sub5760_conj_kz3 {Q : Type} [Group Q] [Finite Q]
       (MulAut.conj g).injective).toEquiv]
     exact hW'card
 
-private theorem card_alt6_kz3 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  have hperm : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-    simp [Nat.factorial]
-  omega
-
 private theorem pCore_alt6_eq_bot_kz3 : CFSG.pCore 2 (alternatingGroup (Fin 6)) = ⊥ := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 (alternatingGroup (Fin 6))) with
@@ -134,7 +119,7 @@ private theorem pCore_alt6_eq_bot_kz3 : CFSG.pCore 2 (alternatingGroup (Fin 6)) 
     have hp : IsPGroup 2 (CFSG.pCore 2 (alternatingGroup (Fin 6))) := CFSG.pCore_isPGroup
     rw [h] at hp
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp hp
-    have h360 : 2 ^ n = 360 := by rw [← hn, Subgroup.card_top, card_alt6_kz3]
+    have h360 : 2 ^ n = 360 := by rw [← hn, Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have h3 : 3 ∣ 2 ^ n := by rw [h360]; norm_num
     have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega

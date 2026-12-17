@@ -8,6 +8,8 @@ public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -21,38 +23,9 @@ abbrev Cn (n w p : Nat) : Prop := canonK n w (mask w) (n * w) p = true
 theorem band_e {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true ∧ b = true := (bAnd_iff a b).1 h
 
-theorem bif_t {c t e : Bool} (hc : c = true) (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    t = true := by
-  subst hc
-  exact h
-
-theorem bif_f {c t e : Bool} (hc : c = false) (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    e = true := by
-  subst hc
-  exact h
-
-theorem bor_e {c x : Bool} (h : Bool.rec (motive := fun _ => Bool) x true c = true) :
-    c = true ∨ x = true := by
-  cases c
-  · exact Or.inr h
-  · exact Or.inl rfl
-
-theorem bnot_e {c : Bool} (h : Bool.rec (motive := fun _ => Bool) true false c = true) :
-    c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
-
 section
 
 variable {n w : Nat}
-
-theorem size_u (p : Nat) : (unpack n w p).size = n := by simp [unpack]
-
-theorem get_u {p i : Nat} (hi : i < n) : (unpack n w p)[i]! = pg w (mask w) p i := by
-  simp only [unpack]
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
 
 theorem tab_ext {a b : Tab} (ha : a.size = n) (hb : b.size = n) (h : ∀ i < n, a[i]! = b[i]!) :
     a = b := by
@@ -60,11 +33,6 @@ theorem tab_ext {a b : Tab} (ha : a.size = n) (hb : b.size = n) (h : ∀ i < n, 
   intro i h1 h2
   have e := h i (by omega)
   rwa [getElem!_pos a i h1, getElem!_pos b i h2] at e
-
-theorem comp_get {a b : Tab} {i : Nat} (hi : i < n) : (comp n a b)[i]! = a[b[i]!]! := by
-  unfold comp
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
 
 theorem comp_size (a b : Tab) : (comp n a b).size = n := by simp [comp]
 
@@ -83,7 +51,7 @@ theorem u_inj {p q : Nat} (hp : Cn n w p) (hq : Cn n w q) (h : unpack n w p = un
   obtain ⟨-, hw, hp1, -⟩ := CFSG.KS.PF.canon_facts hp
   obtain ⟨-, -, hq1, -⟩ := CFSG.KS.PF.canon_facts hq
   refine CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp1 hq1 fun i hi => ?_
-  rw [← get_u hi, ← get_u hi, h]
+  rw [← SporSch.unpack_getT hi, ← SporSch.unpack_getT hi, h]
 
 theorem eq_u {p q : Nat} (hp : Cn n w p) (hq : Cn n w q) :
     (unpack n w p == unpack n w q) = Nat.beq p q := by
@@ -94,14 +62,6 @@ theorem eq_u {p q : Nat} (hp : Cn n w p) (hq : Cn n w q) :
     rw [this, Nat.beq_refl] at h
     exact absurd h (by simp)
   · rw [Nat.eq_of_beq_eq_true h, beq_self_eq_true]
-
-theorem id_u (hn : szOK n w = true) : idTab n = unpack n w (pidn n w) := by
-  obtain ⟨h1, h2⟩ := CFSG.KS.Raw.Orb.szOK_facts hn
-  refine tab_ext (by simp [idTab]) (size_u _) fun i hi => ?_
-  rw [get_u hi, CFSG.KS.PF.pg_pidn h1 h2 hi]
-  unfold idTab
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
 
 theorem perm_spec {p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
     (∀ i < n, pg w (mask w) p i < n ∧ pg w (mask w) q (pg w (mask w) p i) = i) ∧
@@ -147,7 +107,7 @@ theorem inv_u {p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
 theorem inv_comp {p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
     comp n (unpack n w q) (unpack n w p) = idTab n := by
   refine tab_ext (comp_size _ _) (by simp [idTab]) fun i hi => ?_
-  rw [comp_get hi, get_u hi, get_u ((perm_spec h).1 i hi).1, ((perm_spec h).1 i hi).2]
+  rw [KC.SuzI301Lin.comp_get hi, SporSch.unpack_getT hi, SporSch.unpack_getT ((perm_spec h).1 i hi).1, ((perm_spec h).1 i hi).2]
   unfold idTab
   rw [getElem!_pos _ i (by simpa using hi)]
   simp
@@ -155,7 +115,7 @@ theorem inv_comp {p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
 theorem comp_inv {p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
     comp n (unpack n w p) (unpack n w q) = idTab n := by
   refine tab_ext (comp_size _ _) (by simp [idTab]) fun i hi => ?_
-  rw [comp_get hi, get_u hi, get_u ((perm_spec h).2 i hi).1, ((perm_spec h).2 i hi).2]
+  rw [KC.SuzI301Lin.comp_get hi, SporSch.unpack_getT hi, SporSch.unpack_getT ((perm_spec h).2 i hi).1, ((perm_spec h).2 i hi).2]
   unfold idTab
   rw [getElem!_pos _ i (by simpa using hi)]
   simp
@@ -185,7 +145,7 @@ theorem pw_canon (hn : szOK n w = true) {p : Nat} (hp : Cn n w p) : ∀ e, Cn n 
 
 theorem powT_u (hn : szOK n w = true) {p : Nat} (hp : Cn n w p) :
     ∀ e, Certificates.FusD2Perm.powT n (unpack n w p) e = unpack n w (pw n w p e)
-  | 0 => id_u hn
+  | 0 => PEnum.idTab_unpack hn
   | e + 1 => by
     change comp n (unpack n w p) (Certificates.FusD2Perm.powT n (unpack n w p) e) = _
     rw [powT_u hn hp e, comp_u hp (pw_canon hn hp e)]
@@ -209,16 +169,6 @@ theorem pt_spec {m nw k cnt i : Nat} {conj : Bool} {G GI T PL POS SRT SRI : Nat 
 
 end
 
-theorem allBelow_iff' {m : Nat} {f : Nat → Bool} : allBelow m f = true ↔ ∀ i < m, f i = true := by
-  unfold allBelow
-  rw [List.all_eq_true]
-  simp
-
-theorem anyBelow_iff {m : Nat} {f : Nat → Bool} : anyBelow m f = true ↔ ∃ i < m, f i = true := by
-  unfold anyBelow
-  rw [List.any_eq_true]
-  simp
-
 theorem countBelow_eq {m : Nat} {f g : Nat → Bool} (h : ∀ i < m, f i = g i) :
     countBelow m f = countBelow m g := by
   unfold countBelow
@@ -226,10 +176,6 @@ theorem countBelow_eq {m : Nat} {f g : Nat → Bool} (h : ∀ i < m, f i = g i) 
   apply List.filter_congr
   intro x hx
   exact h x (List.mem_range.1 hx)
-
-theorem found_iff (A : Array Tab) (x : Tab) :
-    found (indexOf A) A x = true ↔ ∃ i < A.size, A[i]! = x :=
-  found_indexOf_iff A x
 
 theorem memFp_iff {pts : List Nat} {T : Array Tab}
     (hinj : ∀ a < T.size, ∀ b < T.size, fpTab pts T[a]! = fpTab pts T[b]! → a = b) (y : Tab) :
@@ -268,7 +214,7 @@ theorem fpOK_of {pts : List Nat} {T : Array Tab}
     exact hinj a ha b hb e
   obtain ⟨h1, -⟩ := CFSG.KS.BfsReplay.indexOf_spec hinj'
   unfold fpOK
-  simp only [allBelow_iff', beq_iff_eq]
+  simp only [BfsReplay.allBelow_iff, beq_iff_eq]
   intro k hk
   unfold posOf
   exact h1 k hk

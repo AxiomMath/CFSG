@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSec31TwoAux
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,44 +16,11 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S2
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm4 CFSG.GH74.GLS.Bg
 open CFSG.ComponentClassification.UnbalancedLayer (pComponent_eq_of_map_eq)
-open CFSG.LocalAnalysis.ComponentInitial (isPComponent_two_of_isComponent)
-open CFSG.GH74.GLS.Stage2.Signalizer.Odd87 (le_normalizer_of_commute)
 open CFSG.GH74.GLS.Stage2.Final.L26 (WBar_eq_map_O22Res)
 
 section Generic
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem isComponent_map_pPrimeCore {J : Subgroup X} (hJ : IsComponent J) :
-    IsComponent (J.map (QuotientGroup.mk' (pPrimeCore 2 X))) := by
-  obtain ⟨K, hK, -, hmap, -⟩ := isPComponent_two_of_isComponent hJ
-  rw [hmap]
-  exact hK
-
-theorem eq_of_isComponent_of_map_eq {J J' : Subgroup X} (hJ : IsComponent J)
-    (hJ' : IsComponent J')
-    (h : J.map (QuotientGroup.mk' (pPrimeCore 2 X)) = J'.map (QuotientGroup.mk' (pPrimeCore 2 X))) :
-    J = J' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact pComponent_eq_of_map_eq (isPComponent_two_of_isComponent hJ)
-    (isPComponent_two_of_isComponent hJ') h
-
-omit [Finite X] in
-theorem exists_isComponent_of_layer_ne_bot (h : layer X ≠ ⊥) : ∃ J : Subgroup X, IsComponent J := by
-  by_contra hno
-  push Not at hno
-  apply h
-  have : {K : Subgroup X | IsComponent K} = ∅ := Set.eq_empty_iff_forall_notMem.2 hno
-  simp only [CFSG.layer.eq_sSup]
-  rw [this, sSup_empty]
-
-omit [Finite X] in
-theorem layer_eq_of_forall_eq {J : Subgroup X} (hJ : IsComponent J)
-    (hu : ∀ J' : Subgroup X, IsComponent J' → J' = J) : layer X = J := by
-  have : {K : Subgroup X | IsComponent K} = {J} :=
-    Set.ext fun K => ⟨fun h => hu K h, fun h => by rw [Set.mem_singleton_iff.1 h]; exact hJ⟩
-  simp only [CFSG.layer.eq_sSup]
-  rw [this, sSup_singleton]
 
 theorem pLayer_eq_layer_of_images
     (h : ∀ K : Subgroup (X ⧸ pPrimeCore 2 X), IsComponent K →
@@ -61,7 +31,7 @@ theorem pLayer_eq_layer_of_images
   obtain ⟨K, hK, -, hmap, -⟩ := id hL
   obtain ⟨J, hJ, hJK⟩ := h K hK
   have hLJ : L = J :=
-    pComponent_eq_of_map_eq hL (isPComponent_two_of_isComponent hJ) (hmap.trans hJK.symm)
+    pComponent_eq_of_map_eq hL (E2.isPComponent_two_of_component hJ) (hmap.trans hJK.symm)
   rw [hLJ]
   exact le_sSup hJ
 
@@ -84,13 +54,6 @@ section Cen
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem zBar_central (z : G) (g : CentralizerBar z) : g * zBar z = zBar z * g := by
-  obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective g
-  show QuotientGroup.mk (c * zElt z) = QuotientGroup.mk (zElt z * c)
-  congr 1
-  exact Subtype.ext (mem_centralizer_singleton_iff.1 c.2)
-
 theorem zBar_ne_one {z : G} (hz : orderOf z = 2) : zBar z ≠ 1 := by
   intro h
   have hmem : zElt z ∈ pPrimeCore 2 ↥(Cen z) := (QuotientGroup.eq_one_iff _).1 h
@@ -105,7 +68,7 @@ theorem zBar_mem_generalizedFitting (z : G) : zBar z ∈ generalizedFitting (Cen
   centralizer_generalizedFitting_le (CentralizerBar z) (by
     rw [mem_centralizer_iff]
     intro h _
-    exact zBar_central z h)
+    exact Stage1.Main.zbar_central z h)
 
 omit [Finite G] in
 theorem zBar_mem_barOf (z : G) : zBar z ∈ barOf z (zpowers z) :=
@@ -170,7 +133,7 @@ theorem thm4Concl_of_images {z : G} {k : Kind} {S : Subgroup G} (hz : orderOf z 
     (hW : WBar z ≤ barOf z (zpowers z)) : Thm4Concl z k S (Cen z) := by
   refine ⟨?_, fun h => absurd h (lt_irrefl _), thm4c_of_WBar_le hz hS hW⟩
   show pLayerOf 2 (Cen z) = Em (Cen z)
-  rw [pLayerOf_eq_map, Em_eq, pLayer_eq_layer_of_images hI]
+  rw [P34.pLayerOf_eq_map_P34, Em_eq, pLayer_eq_layer_of_images hI]
 
 end Cen
 
@@ -203,7 +166,7 @@ theorem central_le_inf {A B : Subgroup Y} {a b : ℕ} (ha : Odd a) (hb : Odd b)
   have hcomm' : ∀ x ∈ B, ∀ y ∈ A, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
   have hca : ∀ c ∈ A, c * a₀ = a₀ * c := by
     intro c hc
-    have h1 := hxc c (mem_sup_left hc)
+    have h1 := hxc c (Subgroup.mem_sup_left hc)
     have h2 : c * a₀ * b₀ = a₀ * c * b₀ := by
       calc c * a₀ * b₀ = c * (a₀ * b₀) := by rw [mul_assoc]
         _ = a₀ * b₀ * c := h1
@@ -213,7 +176,7 @@ theorem central_le_inf {A B : Subgroup Y} {a b : ℕ} (ha : Odd a) (hb : Odd b)
     exact mul_right_cancel h2
   have hcb : ∀ c ∈ B, c * b₀ = b₀ * c := by
     intro c hc
-    have h1 := hxc c (mem_sup_right hc)
+    have h1 := hxc c (Subgroup.mem_sup_right hc)
     have h2 : a₀ * (c * b₀) = a₀ * (b₀ * c) := by
       calc a₀ * (c * b₀) = (a₀ * c) * b₀ := by rw [mul_assoc]
         _ = (c * a₀) * b₀ := by rw [hcomm' c hc a₀ ha₀]
@@ -231,7 +194,7 @@ theorem isSubnormal_of_commute {A B T : Subgroup Y} (hT : T.Normal) (hAB : A ⊔
   refine Subgroup.IsSubnormal.step A T hAT hT.isSubnormal ?_
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hAT]
   rw [← hAB]
-  exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute hcomm)
+  exact sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm)
 
 end SL2Pair
 

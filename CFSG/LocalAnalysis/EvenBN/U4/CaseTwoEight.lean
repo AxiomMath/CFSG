@@ -1,6 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -8,8 +18,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups Pointwise commutatorElement
 
 section Generic
@@ -130,7 +139,7 @@ theorem prodFactor_M2_simple_perfect (hS : Setting h L η t Q T) {k₂ : Type} [
   have h4 : 4 ≤ Nat.card k₂ := by rw [Nat.card_eq_fintype_card, hk₂]; exact hS.four_le
   have : IsSimpleGroup SL(2, k₂) := Common.sl2_isSimpleGroup_of_charTwo h4
   have hP : Group.IsPerfect SL(2, k₂) :=
-    LinearGroups.special_linear_dimension_two_perfect (Common.exists_finset_card_four h4)
+    LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four_of_le h4)
   refine ⟨(Common.prodFactorTwoEquiv ψ₂).isSimpleGroup, ?_,
     (Common.prodFactorOneEquiv ψ₂).isSimpleGroup, ?_⟩
   · have : Group.IsPerfect (prodFactorTwo ψ₂) :=
@@ -168,7 +177,7 @@ theorem V2_inf_W'_eq [Fintype k] (hS : Setting h L η t Q T)
   have hle : 𝓥 ⊓ 𝓦' ≤ 𝓥 ⊓ prodFactorOne ψ₂ := by
     intro v hv
     have hvV : v ∈ (𝓥 ⊓ prodFactorOne ψ₂) ⊔ (𝓥 ⊓ prodFactorTwo ψ₂) := hV ▸ (mem_inf.1 hv).1
-    obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun x hx y hy => (mem_centralizer_iff.1 (Common.prodFactorTwo_le_centralizer ψ₂
         (mem_inf.1 hy).2) x (mem_inf.1 hx).2)) hvV
     have hvj : s₁ * s₂ * j = j * (s₁ * s₂) :=
@@ -194,11 +203,11 @@ theorem V2_inf_W'_eq [Fintype k] (hS : Setting h L η t Q T)
   have hN : 𝓥 ⊓ 𝓦'ᵗ ≤ normalizer ((𝓥 ⊓ 𝓦' : Subgroup G) : Set G) := fun y hy =>
     mem_normalizer_of_mem_centralizer' (centralizer_le (SetLike.coe_subset_coe.2 inf_le_right)
       (hC (mem_inf.1 hy).2))
-  have h2 := card_sup_mul_card_inf_eq hN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have hinf2 : (𝓥 ⊓ 𝓦') ⊓ (𝓥 ⊓ 𝓦'ᵗ) = ⊥ :=
     eq_bot_iff.2 (hinf ▸ inf_le_inf inf_le_right inf_le_right)
   have htV : Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t)) (𝓥 : Subgroup G) = 𝓥 :=
-    mem_normalizer_iff_map_conj_eq.1 hS.t_mem_normalizer_V2
+    mem_normalizer_iff_map.1 hS.t_mem_normalizer_V2
   have e : Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t)) (𝓥 ⊓ 𝓦') = 𝓥 ⊓ 𝓦'ᵗ := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj t).injective, htV]
   have hcardt : Nat.card (𝓥 ⊓ 𝓦'ᵗ : Subgroup G) = Nat.card (𝓥 ⊓ 𝓦' : Subgroup G) := by
@@ -231,9 +240,9 @@ theorem W'_eq_sup [Fintype k] (hS : Setting h L η t Q T)
       normalizer ((𝓦' ⊓ miyamotoF2G h L η t Q : Subgroup G) : Set G) := by
     intro x hx
     have hx' : x ∈ 𝓥 ⊓ 𝓦' := by rw [hSW]; exact hx
-    exact mem_normalizer_inf (le_normalizer (mem_inf.1 hx').2)
+    exact mem_normalizer_inf_of_mem (le_normalizer (mem_inf.1 hx').2)
       (hS.RG_le_normalizer_F2 (mem_inf.1 (mem_inf.1 hx).1).1)
-  have h2 := card_sup_mul_card_inf_eq hN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have hinf : (𝓦' ⊓ miyamotoF2G h L η t Q) ⊓ (𝓥 ⊓ prodFactorOne ψ₂) = ⊥ := by
     rw [eq_bot_iff, ← hS.F2_inf_centralizer_I2]
     exact inf_le_inf inf_le_right (inf_le_left.trans inf_le_right)
@@ -258,7 +267,7 @@ theorem mem_W2E_of_commutator [Fintype k] (hS : Setting h L η t Q T)
       a * b = b * a := fun a ha b hb => mem_centralizer_iff.1 (hC (mem_inf.1 hb).1) a
         (mem_inf.1 ha).1
   rw [hF2] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   have hbd : ∀ d ∈ 𝓦'ᵗ ⊓ miyamotoF2G h L η t Q, b * d = d * b := by
     intro d hd
     have hdF : d ∈ miyamotoF2G h L η t Q := (mem_inf.1 hd).2
@@ -282,13 +291,13 @@ theorem mem_W2E_of_commutator [Fintype k] (hS : Setting h L η t Q T)
     rw [← hS.centerIn_F2]
     refine mem_inf.2 ⟨(mem_inf.1 hb).2, mem_centralizer_iff.2 fun y hy => ?_⟩
     rw [hF2] at hy
-    obtain ⟨c, hc', d, hd, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hy
+    obtain ⟨c, hc', d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
     calc c * d * b = c * (d * b) := mul_assoc _ _ _
       _ = c * (b * d) := by rw [hbd d hd]
       _ = (c * b) * d := (mul_assoc _ _ _).symm
       _ = (b * c) * d := by rw [hcomm c hc' b hb]
       _ = b * (c * d) := mul_assoc _ _ _
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hbE)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hbE)
 
 theorem M2_le_normalizer_W2E [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {α : miyamotoN1G h L η ≃* SL(2, k)}
@@ -311,7 +320,7 @@ theorem M2_le_normalizer_W2E [Fintype k] (hS : Setting h L η t Q T)
   have hcomm : ∀ x ∈ (𝓦' ⊓ miyamotoF2G h L η t Q) ⊔ miyamotoEG h L η Q,
       ∀ z ∈ miyamotoF2G h L η t Q, x * z * x⁻¹ * z⁻¹ ∈ miyamotoEG h L η Q ⊓ 𝓦' := by
     intro x hx z hz
-    obtain ⟨w, hw, e, he, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨w, hw, e, he, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => (hEc b hb a (mem_inf.1 ha).2).symm) hx
     have hez := hEc e he z hz
     have e1 : w * e * z * (w * e)⁻¹ * z⁻¹ = w * z * w⁻¹ * z⁻¹ := by
@@ -321,7 +330,7 @@ theorem M2_le_normalizer_W2E [Fintype k] (hS : Setting h L η t Q T)
     rw [e1]
     refine mem_inf.2 ⟨(hS.F2_mod_E).2 w (mem_inf.1 hw).2 z hz, ?_⟩
     rw [hF2] at hz
-    obtain ⟨c, hc, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨c, hc, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => mem_centralizer_iff.1 (hC (mem_inf.1 hb).1) a (mem_inf.1 ha).1) hz
     have hwd : w * d = d * w := mem_centralizer_iff.1 (hC (mem_inf.1 hd).1) w (mem_inf.1 hw).1
     have e2 : w * (c * d) * w⁻¹ * (c * d)⁻¹ = w * c * w⁻¹ * c⁻¹ := by
@@ -333,7 +342,7 @@ theorem M2_le_normalizer_W2E [Fintype k] (hS : Setting h L η t Q T)
     exact mul_mem (mul_mem (mul_mem (mem_inf.1 hw).1 (mem_inf.1 hc).1) (inv_mem (mem_inf.1 hw).1))
       (inv_mem (mem_inf.1 hc).1)
   intro m hm
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   have hmF2 : m ∈ normalizer (miyamotoF2G h L η t Q : Set G) :=
     (hS.sec3_12_two.1.trans inf_le_left) hm
   have hmE : m ∈ centralizer (miyamotoEG h L η Q : Set G) := hS.M2G_le_centralizer_E hm

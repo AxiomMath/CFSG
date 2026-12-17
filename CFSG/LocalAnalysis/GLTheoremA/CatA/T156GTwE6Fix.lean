@@ -47,12 +47,6 @@ theorem ggFixSub_eq_of_zpowers_eq {G : Type*} [Group G] {x y : MulAut G}
     exact mem_ggFixSub.2 (hle hy)
   exact le_antisymm (key (h ▸ Subgroup.mem_zpowers y)) (key (h.symm ▸ Subgroup.mem_zpowers x))
 
-theorem pow_pow_eq_self_of_pow_eq {M : Type*} [Monoid M] {c : M} {m : ℕ} (h : c ^ m = c)
-    (j : ℕ) : c ^ (m ^ j) = c := by
-  induction j with
-  | zero => rw [pow_zero, pow_one]
-  | succ j ih => rw [pow_succ, pow_mul, ih, h]
-
 section TwE6
 
 
@@ -74,7 +68,7 @@ theorem twE6_theta_eq_one_of_mem_markID (σ : K ≃+* K)
     rw [Subgroup.closure_le]
     rintro φ (⟨r, rfl⟩ | ⟨a, hN1, -, hrel⟩)
     · show Θ (MulAut.congr (centerQuotEquivOfBot hZ) (MulAut.conj r)) = 1
-      rw [mulAut_congr_conj]
+      rw [congr_conj_eq]
       exact hΘ _ (centerQuotEquivOfBot hZ r) 1 1 (by rw [map_one, fieldActor_one, mul_one, mul_one])
     · have hnorm : ∀ g ∈ graphFixedRootGroup TwistTag.E6 K σ.toRingHom,
           rootDiagUnit TwistTag.E6.tag a * g * (rootDiagUnit TwistTag.E6.tag a)⁻¹ ∈

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ActionPlaneGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -82,7 +83,7 @@ theorem solvable_centralizer_generation_of_rank_three_actor
     intro hplaneCard
     rw [actionSubgroupFixed_map_conjugation_eq actor subgroup hnormalizes plane]
     have hcardMap : Nat.card (plane.map actor.subtype) = prime ^ 2 :=
-      (card_map_eq_of_injOn actor.subtype plane actor.subtype_injective.injOn).trans hplaneCard
+      (card_subgroup_map_eq_of_injOn actor.subtype plane actor.subtype_injective.injOn).trans hplaneCard
     exact le_iSup_of_le (plane.map actor.subtype)
       (le_iSup_of_le (Subgroup.map_subtype_le plane) (le_iSup_of_le hcardMap le_rfl))
   rw [htop] at hmapLe

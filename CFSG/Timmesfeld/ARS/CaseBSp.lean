@@ -140,8 +140,8 @@ theorem pmT₀_conj_xU' (t : F) :
     · exact (hc (a := 3) (b := 0) (by decide) (by decide) _ hu x hx).symm
   have hmem : Ψ (pm σT₀) ∈ xg Ψ 0 3 ⊔ xg Ψ 3 0 ⊔ (xg Ψ 1 2 ⊔ xg Ψ 2 1) := by
     rw [← pm_mul, map_mul]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (pm_swap_mem_sup ne03))
-      (Subgroup.mem_sup_right (pm_swap_mem_sup ne12))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (pm_swap_mem_sup zsna_zero_ne_three))
+      (Subgroup.mem_sup_right (pm_swap_mem_sup zsna_one_ne_two))
   rw [Subgroup.mem_centralizer_singleton_iff.1 (hle hmem)]
   group
 

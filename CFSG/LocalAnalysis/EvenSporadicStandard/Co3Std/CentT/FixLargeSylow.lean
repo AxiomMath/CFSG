@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,16 +11,11 @@ open Subgroup
 open scoped Pointwise
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem mulAut_apply_apply_of_mul_self {G : Type*} [Group G] {σ : MulAut G} (hσ : σ * σ = 1)
-    (x : G) : σ (σ x) = x := by
-  have h := congrArg (fun e : MulAut G => e x) hσ
-  simpa using h
-
 theorem card_le_card_fixedSubgroup_sq {G : Type*} [Group G] [Finite G] (σ : MulAut G)
     (hσ : σ * σ = 1) (A : Subgroup G) (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (hsq : ∀ x ∈ A, x * x = 1) (hinv : ∀ x ∈ A, σ x ∈ A) :
     Nat.card A ≤ Nat.card (fixedSubgroup σ) ^ 2 := by
-  have hσσ : ∀ x, σ (σ x) = x := mulAut_apply_apply_of_mul_self hσ
+  have hσσ : ∀ x, σ (σ x) = x := apply_apply_of_mul_self_eq_one hσ
   let φ : A →* A :=
     { toFun := fun x => ⟨(x : G) * σ x, A.mul_mem x.2 (hinv x x.2)⟩
       map_one' := by

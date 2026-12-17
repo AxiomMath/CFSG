@@ -53,7 +53,7 @@ theorem outerFalseNS_unitary (hp2 : p ≠ 2) (hn : 3 ≤ n) {i₀ i₁ i₂ : Fi
     rw [← hαeq] at this
     exact this
   obtain ⟨hpf, hcard, -, -, -, M, hM⟩ :=
-    unitary_prime_descent_char h hn hq h.prime hp2 a' ha' φ hσa hφord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq h.prime hp2 a' ha' φ hσa hφord
   have hαh : α = uConjAut h hn1 M * uFieldAut h hn1 φ * (uConjAut h hn1 M)⁻¹ := by
     have h1 : a' = primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M *
         primeFormFieldHom h isPrimeFormGram_one φ *

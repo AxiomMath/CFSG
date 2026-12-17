@@ -164,7 +164,7 @@ theorem weylLin_apply (w : WeylGroup τ) (γ : Fin τ.rank → ℤ) :
     rw [Finset.smul_sum]
     exact Finset.sum_congr rfl fun j _ => smul_comm w (γ j) _
   funext i
-  rw [weylLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hw]
+  rw [weylLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, hw]
   simp only [Matrix.of_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum,
     Int.cast_mul]
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _

@@ -159,7 +159,7 @@ theorem GGConfig.cornerSplit_of_planeFrame [Finite G] {B Bs : Subgroup G} {x : G
       obtain ⟨g, hg⟩ := (κ.mem_range).1 hy
       exact ⟨g, Subtype.ext hg⟩
     have h := Subgroup.map_center_eq (MulEquiv.ofBijective ψ hψ)
-    rw [CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := r + 1)
+    rw [Timmesfeld.Transvection.center_statedSp_eq_bot (n := r + 1)
       (by omega), Subgroup.map_bot] at h
     exact h.symm
   refine ⟨?_, ?_⟩

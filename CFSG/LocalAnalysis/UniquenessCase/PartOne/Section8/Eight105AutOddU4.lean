@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Aut
 import CFSG.ClassicalInvolution.RouteD.TypeF4PatternPlane
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -13,13 +16,12 @@ open CFSG.LieType.Universal.Unitary (SU mem_SU conjTr antidiag)
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_apply
   unitaryInvolution_involutive)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
-open CFSG.ClassicalInvolution.RouteD.SpAdapt (map_fin_two)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 open CFSG.ClassicalGroups.UnitaryFlag (gramSU mem_gramSU)
 open CFSG.RankThree.PartOne.KFU (D8Mod d8Vec d8Vec_mem_SU d8Comb_four)
 open CFSG.RankThree.PartTwo.Sec21.U4Lines (torusD torusD_apply shortSL iotaS blkS coe_iotaS
-  coe_torusD shortSL_le_SU entry_eq_zero_of_commute card_rootsOfUnity_three
-  eq_one_or_eq_or_eq_inv unitaryInvolution_rootsOfUnity antidiag_four)
+  coe_torusD shortSL_le_SU card_rootsOfUnity_three eq_one_or_eq_or_eq_inv
+  unitaryInvolution_rootsOfUnity)
 
 variable {F : Type} [Field F]
 
@@ -258,14 +260,14 @@ theorem offDiagBlocks_eq_zero_of_commute_torusD {ω : rootsOfUnity 3 F} (hω : �
     have h := hT
     rw [ht₀map, ht₀coe] at h
     exact h
-  exact ⟨entry_eq_zero_of_commute hst (by simpa using hainv),
-    entry_eq_zero_of_commute hst (by simpa using hainv),
-    entry_eq_zero_of_commute hst (by simpa using hainv),
-    entry_eq_zero_of_commute hst (by simpa using hainv),
-    entry_eq_zero_of_commute hst (by simpa using hainv.symm),
-    entry_eq_zero_of_commute hst (by simpa using hainv.symm),
-    entry_eq_zero_of_commute hst (by simpa using hainv.symm),
-    entry_eq_zero_of_commute hst (by simpa using hainv.symm)⟩
+  exact ⟨eq_zero_of_mul_diagonal_eq hst (by simpa using hainv),
+    eq_zero_of_mul_diagonal_eq hst (by simpa using hainv),
+    eq_zero_of_mul_diagonal_eq hst (by simpa using hainv),
+    eq_zero_of_mul_diagonal_eq hst (by simpa using hainv),
+    eq_zero_of_mul_diagonal_eq hst (by simpa using hainv.symm),
+    eq_zero_of_mul_diagonal_eq hst (by simpa using hainv.symm),
+    eq_zero_of_mul_diagonal_eq hst (by simpa using hainv.symm),
+    eq_zero_of_mul_diagonal_eq hst (by simpa using hainv.symm)⟩
 
 theorem upperBlocks_eq_zero_of_commute_torusD_inv {ω : rootsOfUnity 3 F}
     (hω : ω ≠ 1) {ψ : F ≃+* F} {S : Matrix (Fin 4) (Fin 4) F}
@@ -320,19 +322,8 @@ theorem diagonal_pow_card_sub_one {lam mu : F} (hlam0 : lam ≠ 0) (hmu0 : mu �
 variable [CharP F 2] {b : ℕ}
 
 omit [CharP F 2] in
-theorem one_le_of_card_eq_two_pow_sq (hF : Nat.card F = (2 ^ b) ^ 2) : 1 ≤ b := by
-  rcases Nat.eq_zero_or_pos b with hb | hb
-  · subst hb
-    exfalso
-    have : Fintype F := Fintype.ofFinite F
-    have h2 : 1 < Fintype.card F := Fintype.one_lt_card
-    rw [← Nat.card_eq_fintype_card, hF] at h2
-    simp at h2
-  · exact hb
-
-omit [CharP F 2] in
 theorem odd_card_sub_one (hF : Nat.card F = (2 ^ b) ^ 2) : Odd (Nat.card F - 1) := by
-  have hb1 : 1 ≤ b := one_le_of_card_eq_two_pow_sq hF
+  have hb1 : 1 ≤ b := StandardType.ClassicalPosition.fePSU_f_pos hF
   rw [hF, ← pow_mul, Nat.mul_comm b 2]
   have hpos : 0 < 2 ^ (2 * b - 1) := pow_pos (by norm_num) _
   have h2 : 2 ^ (2 * b) = 2 * 2 ^ (2 * b - 1) := by
@@ -352,7 +343,7 @@ theorem su_eq_gramSU_miyamotoJ4 (hdata : UnitaryFieldData 2 b F) :
     ext i j
     simp only [Matrix.map_apply, hdata.bar_apply, unitaryInvolution_apply]
   have hJ : (antidiag 4 : Matrix (Fin 4) (Fin 4) F) = CFSG.LocalAnalysis.miyamotoJ4 F := by
-    rw [antidiag_four, CFSG.LocalAnalysis.miyamotoJ4]
+    rw [CGT.PushingUpLit.A78.antidiag_four, CFSG.LocalAnalysis.miyamotoJ4]
   ext g
   rw [mem_SU, mem_gramSU, hJ]
   simp only [conjTr, hbar]
@@ -581,7 +572,7 @@ theorem eq_one_of_fix_shortSL_torusD (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^
   obtain ⟨k, hk⟩ := hα
   have hdata : UnitaryFieldData 2 b F :=
     { prime := Nat.prime_two
-      one_le := one_le_of_card_eq_two_pow_sq hF
+      one_le := StandardType.ClassicalPosition.fePSU_f_pos hF
       card := by rw [hF, ← pow_mul, Nat.mul_comm b 2] }
   have hSU := su_eq_gramSU_miyamotoJ4 hdata
   let e : ↥(SU (unitaryInvolution F 2 b) 4) ≃*

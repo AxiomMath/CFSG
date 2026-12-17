@@ -201,7 +201,7 @@ theorem suzukiZ0_sup_szZ_eq_top {a : ℕ} {K : Type} [Field K] [Finite K]
       rw [eq_bot_iff]
       intro x hx
       obtain ⟨hxH, hxZ⟩ := Subgroup.mem_inf.mp hx
-      rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two horder).mp hxZ with
+      rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two horder).mp hxZ with
         rfl | rfl
       · exact Subgroup.mem_bot.mpr rfl
       · exact absurd hxH hW

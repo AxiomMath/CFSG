@@ -162,7 +162,7 @@ private theorem cls_zero {b f : Perm (Fin 10)}
     rw [hbz, hfC z hz4]
 
 theorem classify_comm_tZero {b : Perm (Fin 10)} (hb2 : b ^ 2 = 1) (hbc : b * tZero = tZero * b)
-    (hb4 : b.support.card = 4) (hab4 : (tZero * b).support.card = 4) (hne : b ≠ tZero) :
+    (hb4 : b.supportFinset.card = 4) (hab4 : (tZero * b).supportFinset.card = 4) (hne : b ≠ tZero) :
     b = taA ∨ b = swap 0 3 * swap 1 2 ∨
       ∃ x y : Fin 10, 4 ≤ x.val ∧ 4 ≤ y.val ∧ x ≠ y ∧
         (b = swap 0 1 * swap x y ∨ b = swap 2 3 * swap x y) := by
@@ -173,10 +173,10 @@ theorem classify_comm_tZero {b : Perm (Fin 10)} (hb2 : b ^ 2 = 1) (hbc : b * tZe
     exact hb2
   have hinv : ∀ z, b (b z) = z := fun z => by
     simpa [Equiv.Perm.mul_apply] using DFunLike.congr_fun hb2' z
-  have hSup : ∀ g : Perm (Fin 10), g.support = Finset.univ.filter (fun z => g z ≠ z) := by
+  have hSup : ∀ g : Perm (Fin 10), g.supportFinset = Finset.univ.filter (fun z => g z ≠ z) := by
     intro g
     ext z
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   rw [hSup b] at hb4
   rw [hSup (tZero * b)] at hab4
   have hAA : ∀ z : Fin 10, z.val < 4 → (b z).val < 4 := by

@@ -14,6 +14,7 @@ import Mathlib.Data.List.Sort
 import Init.Data.Nat.Fold
 import Init.Data.Range.Basic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -48,12 +49,6 @@ theorem kE : pe16OK 42 6 inP invs = true := by
   rw [List.drop_zero] at h
   exact h
 
-theorem canon_parts : l34SG.toList.all (canon1 42 6) = true ∧
-    l34CS.pts.toList.all (canon1 42 6) = true := by
-  have h := kCanon
-  simp only [canonP, Bool.and_eq_true] at h
-  exact ⟨h.1.1.1, h.1.2⟩
-
 theorem l34CheckWE16_eq_true : l34CheckWE16 ⟨l34Prog, l34SG, l34CS⟩ = true := by
   obtain ⟨hsg, hcs⟩ := canon_parts
   unfold l34CheckWE16
@@ -73,7 +68,7 @@ theorem l34CheckWE16_eq_true : l34CheckWE16 ⟨l34Prog, l34SG, l34CS⟩ = true :
     rw [Array.size_map] at hk
     have h := List.all_eq_true.1 kG k (List.mem_range.2 hk)
     simp only [Bool.and_eq_true] at h
-    rw [getElem!_map_lt _ _ hk, ← pinXL_slpRegs_proved (by norm_num) (by norm_num) kGc kGv h.1, regs_eq]
+    rw [CFSG.getElem!_map_lt _ _ hk, ← pinXL_slpRegs_proved (by norm_num) (by norm_num) kGc kGv h.1, regs_eq]
     exact h.2
   · simp only [ArrCertP.toMain, Array.size_map]
     decide +kernel

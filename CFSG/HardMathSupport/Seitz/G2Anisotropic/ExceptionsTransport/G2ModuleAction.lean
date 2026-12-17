@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.G2QuotientSetup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 set_option linter.unusedSectionVars false
 
@@ -27,7 +29,7 @@ theorem isQRoot_c : IsQRoot gC := Or.inr (Or.inr (Or.inr (Or.inr rfl)))
 
 theorem Xr_normalizes (t : K) :
     ∀ q ∈ Qg K, pinnedX .G2 K gR t * q * (pinnedX .G2 K gR t)⁻¹ ∈ Qg K := by
-  refine conj_mem_closure (S := genSet K) ?_
+  refine EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens (S := genSet K) ?_
   rintro _ ⟨γ, hγ, c, rfl⟩
   have key : ∀ (x : ModGL .G2 K), pinnedX .G2 K gR t * x * (pinnedX .G2 K gR t)⁻¹ =
       (pinnedX .G2 K gR t * x * (pinnedX .G2 K gR t)⁻¹ * x⁻¹) * x := fun x => conj_eq_comm_mul _ _
@@ -50,14 +52,14 @@ theorem Xr_normalizes (t : K) :
     rw [commutatorElement_def] at this
     rw [this]
     exact Subgroup.mul_mem _ (hQ isQRoot_b _) (hQ isQRoot_v _)
-  · rw [conj_eq_of_mul_comm (commute_r_b t c).eq]
+  · rw [conj_eq_of_comm (commute_r_b t c).eq]
     exact hQ isQRoot_b _
-  · rw [conj_eq_of_mul_comm (commute_r_c t c).eq]
+  · rw [conj_eq_of_comm (commute_r_c t c).eq]
     exact hQ isQRoot_c _
 
 theorem nR_normalizes :
     ∀ q ∈ Qg K, weylElt .G2 K iR 1 * q * (weylElt .G2 K iR 1)⁻¹ ∈ Qg K := by
-  refine conj_mem_closure (S := genSet K) ?_
+  refine EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens (S := genSet K) ?_
   rintro _ ⟨γ, hγ, c, rfl⟩
   have hQ := fun {{δ}} (hδ : IsQRoot δ) (d : K) => X_mem_Qg (K := K) hδ d
   rcases hγ with rfl | rfl | rfl | rfl | rfl
@@ -70,7 +72,7 @@ theorem nR_normalizes :
 theorem Xr_Z (t : K) : ∀ z ∈ Zg K, pinnedX .G2 K gR t * z * (pinnedX .G2 K gR t)⁻¹ ∈ Zg K := by
   intro z hz
   obtain ⟨c, rfl⟩ := mem_Zg.1 hz
-  rw [conj_eq_of_mul_comm (commute_r_c t c).eq]
+  rw [conj_eq_of_comm (commute_r_c t c).eq]
   exact X_mem_Zg _
 
 theorem nR_Z : ∀ z ∈ Zg K, weylElt .G2 K iR 1 * z * (weylElt .G2 K iR 1)⁻¹ ∈ Zg K := by
@@ -161,7 +163,7 @@ theorem cx_v (t s : K) :
 
 theorem cx_b (t s : K) :
     cx t (clsT (pinnedX .G2 K gB s)) = clsT (pinnedX .G2 K gB s) := by
-  rw [cx_clsT t (X_mem_Qg (K := K) isQRoot_b s), conj_eq_of_mul_comm (commute_r_b t s).eq]
+  rw [cx_clsT t (X_mem_Qg (K := K) isQRoot_b s), conj_eq_of_comm (commute_r_b t s).eq]
 
 theorem cn_a (s : K) : cn (clsT (pinnedX .G2 K gA s)) = clsT (pinnedX .G2 K gB s) := by
   rw [cn_clsT (X_mem_Qg (K := K) isQRoot_a s), nR_a]

@@ -35,7 +35,7 @@ theorem ggTorusTorW_unitary_coprime_weak {K : Type} [Field K] [Finite K] {n p N 
       ∀ l : L', φ (ψ l) = ψ (a l))
     (hsc : GGTorusSelfCent p A) :
     GGTorusTorData (2 ^ n + 1) N (CartanMatrix.A N) (CoxeterMatrix.A N) L' A := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   obtain ⟨φ, hφs, hφker, hdiag⟩ :=
     LineU.exists_diagModel_coprime hK hn (by omega) hp hpq hpd hU hψ hker hperf hAe hAI
   have hM : UnitTB.Model φ := ⟨TableBU.unitaryFieldData_of_card hK hn, hφs, hφker⟩

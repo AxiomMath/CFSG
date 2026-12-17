@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3Crd
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13bGL
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -116,17 +118,13 @@ theorem bpow_mem_J {k : ZMod 3} (hk : b ^ k.val ∈ J) : k = 0 := by
         _ = b ^ (2 * 2) := by rw [← pow_succ]
     rw [this]; exact J.pow_mem h2 2
 
-omit [Finite G] C in
-theorem pow_val_add' {x : G} (hx : x ^ 3 = 1) (a c : ZMod 3) :
-    x ^ (a + c).val = x ^ a.val * x ^ c.val := pow_val_add hx a c
-
 @[expose] def Bs (C : Ctx b J B u v r₁ r₂ w) : Subgroup G where
   carrier := {x | ∃ k : ZMod 3, ∃ p : Z3, x = b ^ k.val * ψ u v p}
   one_mem' := ⟨0, 0, by simp [ψ_zero]⟩
   mul_mem' := by
     rintro _ _ ⟨k, p, rfl⟩ ⟨l, q, rfl⟩
     refine ⟨k + l, p + q, ?_⟩
-    rw [Ctx.pow_val_add' C.b3, ψ_add C.E]
+    rw [pow_val_add_eq C.b3, ψ_add C.E]
     have : ψ u v p * b ^ l.val = b ^ l.val * ψ u v p :=
       ((Commute.pow_left (C.comm_bR (ψ_mem C.E p)) l.val).eq).symm
     calc b ^ k.val * ψ u v p * (b ^ l.val * ψ u v q)
@@ -136,7 +134,7 @@ theorem pow_val_add' {x : G} (hx : x ^ 3 = 1) (a c : ZMod 3) :
     rintro _ ⟨k, p, rfl⟩
     refine ⟨-k, -p, ?_⟩
     have h1 : b ^ k.val * b ^ (-k).val = 1 := by
-      rw [← Ctx.pow_val_add' C.b3, add_neg_cancel]; simp
+      rw [← pow_val_add_eq C.b3, add_neg_cancel]; simp
     have h2 : ψ u v p * ψ u v (-p) = 1 := by
       rw [← ψ_add C.E, add_neg_cancel, ψ_zero]
     rw [inv_eq_iff_mul_eq_one]
@@ -169,7 +167,7 @@ theorem B_eq {k l : ZMod 3} {p q : Z3} (h : b ^ k.val * ψ u v p = b ^ l.val * �
     k = l ∧ p = q := by
   have hk : b ^ (k - l).val ∈ J := by
     have e1 : b ^ (k - l).val * b ^ l.val = b ^ k.val := by
-      rw [← Ctx.pow_val_add' C.b3, sub_add_cancel]
+      rw [← pow_val_add_eq C.b3, sub_add_cancel]
     have : b ^ (k - l).val = ψ u v q * (ψ u v p)⁻¹ := by
       have hc := (Commute.pow_left (C.comm_bR (ψ_mem C.E q)) l.val).eq
       calc b ^ (k - l).val = b ^ (k - l).val * b ^ l.val * ψ u v p * (ψ u v p)⁻¹ *
@@ -187,19 +185,6 @@ theorem B_eq {k l : ZMod 3} {p q : Z3} (h : b ^ k.val * ψ u v p = b ^ l.val * �
   subst hkl
   exact ⟨rfl, ψ_inj C.E (mul_left_cancel h)⟩
 
-omit [Finite G] C in
-theorem card_zpowers_three {x : G} (hx : x ^ 3 = 1) (h1 : x ≠ 1) :
-    Nat.card (Subgroup.zpowers x) = 3 := by
-  rw [Nat.card_zpowers]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime hx h1
-
-omit [Finite G] C in
-theorem conjBy_zpowers (g x : G) :
-    conjBy g (Subgroup.zpowers x) = Subgroup.zpowers (g * x * g⁻¹) := by
-  show (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom = _
-  rw [MonoidHom.map_zpowers]; rfl
-
 omit [Finite G] in
 theorem conj_b_not_mem {n : G} (hn : n ∈ Nor B) : n * b * n⁻¹ ∉ J := by
   intro hJ
@@ -209,8 +194,8 @@ theorem conj_b_not_mem {n : G} (hn : n ∈ Nor B) : n * b * n⁻¹ ∉ J := by
     rw [this, h]; simp)
   have h3 : (n * b * n⁻¹) ^ 3 = 1 := C.pow3_B hB
   have hD := (C.orbit (Subgroup.zpowers (n * b * n⁻¹))
-    (by rw [Subgroup.zpowers_le]; exact hB) (CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.card_zpowers_three h3 h1)).mp
-    ⟨n, hn, CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.conjBy_zpowers n b⟩
+    (by rw [Subgroup.zpowers_le]; exact hB) (Sec13.card_zpowers_of_pow_three h3 h1)).mp
+    ⟨n, hn, FF81.S36.conjBy_zp n b⟩
   exact hD (by rw [Subgroup.zpowers_le]; exact hJ)
 
 omit [Finite G] in
@@ -228,14 +213,14 @@ theorem nor0 {n : G} (hn : n ∈ Nor B) {x : G} (hx : x ∈ R u v) : n * x * n�
   have hx3 : x ^ 3 = 1 := C.pow3_R hx
   have hy3 : y ^ 3 = 1 := by rw [hy, conj_pow, hx3]; group
   obtain ⟨g, hg, hgD⟩ := (C.orbit (Subgroup.zpowers y) (by rw [Subgroup.zpowers_le]; exact hyB)
-    (CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.card_zpowers_three hy3 hy1)).mpr (fun h => hyJ (h (Subgroup.mem_zpowers y)))
+    (Sec13.card_zpowers_of_pow_three hy3 hy1)).mpr (fun h => hyJ (h (Subgroup.mem_zpowers y)))
   have hxB : x ∈ B := C.R_le_B hx
   have hn' : n⁻¹ * g ∈ Nor B := Subgroup.mul_mem _ (Subgroup.inv_mem _ hn) hg
   have hD2 : conjBy (n⁻¹ * g) (Subgroup.zpowers b) = Subgroup.zpowers x := by
-    rw [← L41.conjBy_conjBy, hgD, CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.conjBy_zpowers]
+    rw [← L41.conjBy_conjBy, hgD, FF81.S36.conjBy_zp]
     congr 1; rw [hy]; group
   have := (C.orbit (Subgroup.zpowers x) (by rw [Subgroup.zpowers_le]; exact hxB)
-    (CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.card_zpowers_three hx3 h1)).mp ⟨_, hn', hD2⟩
+    (Sec13.card_zpowers_of_pow_three hx3 h1)).mp ⟨_, hn', hD2⟩
   exact this (by rw [Subgroup.zpowers_le]; exact C.R_le_J hx)
 
 omit [Finite G] in
@@ -336,7 +321,7 @@ theorem cenB_le_T : CenS B ≤ T b B (R u v) := by
   have hxb : x * b * x⁻¹ = b := by
     rw [(Subgroup.mem_centralizer_iff.mp hx b C.bB).symm]; group
   refine ⟨?_, ?_, ?_⟩
-  · exact L13b.mem_nor_of_forall fun y hy => by
+  · exact StandardType.GGFF.mem_nor_of_conj_mem fun y hy => by
       rw [(Subgroup.mem_centralizer_iff.mp hx y hy).symm]; group; exact hy
   · rw [Subgroup.mem_centralizer_iff]
     intro y hy

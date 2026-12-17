@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracPerf
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneSmall
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneZ
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,11 +46,11 @@ theorem mem_centralizerSection_of_piece {M : Subgroup X}
     exact mem_QOf_iff.2 ⟨Subgroup.le_normalizer huM, hc⟩
   have hτ2 : C.ρ ū * C.ρ ū = 1 := by
     rw [← map_mul, hū, ← map_mul, huM2, map_one, map_one]
-  obtain ⟨k, hk⟩ := exists_support_card_of_mul_self hτ2
+  obtain ⟨k, hk⟩ := involution_support_even hτ2
   have hk1 : 1 ≤ k := by
     by_contra h0
     have hk0 : k = 0 := by omega
-    rw [hk0, mul_zero, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hk
+    rw [hk0, mul_zero, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff] at hk
     exact hnc hk
   have hind := C.induces_conj ū
   obtain ⟨hkn, g, hg, hind'⟩ := hind.exists_std hτ2 hk
@@ -70,14 +72,14 @@ theorem mem_centralizerSection_of_piece {M : Subgroup X}
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 pPrimeCore_coprime_card
   have hXq : X₁.map q = F := by
     rw [hFeq]
-    have hT : IsPGroup 2 ↥(Subgroup.zpowers uM) := isPGroup_zpowers_of_mul_self huM2
+    have hT : IsPGroup 2 ↥(Subgroup.zpowers uM) := isPGroup_two_zpowers_of_mul_self huM2
     have : Fact (IsPGroup 2 ↥(Subgroup.zpowers uM)) := ⟨hT⟩
     have h := centralizer_map_quotient_eq_map_centralizer 2 (Subgroup.zpowers uM) O
       pPrimeCore_normal pPrimeCore_coprime_card
     simp only at h
     rw [Subgroup.zpowers_eq_closure, MonoidHom.map_closure, Set.image_singleton] at h
     simp only [Subgroup.centralizer_closure] at h
-    rw [hX₁, ← centralizer_singleton_subgroup huM]
+    rw [hX₁, ← StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huM]
     exact h.symm
   have hĒ : IsPComponent 2 ((E₁.map q).subgroupOf F) := by
     have := ComponentClassification.GSThmB.OddQuot.isPComponent_map q hker hE₁X hE₁comp

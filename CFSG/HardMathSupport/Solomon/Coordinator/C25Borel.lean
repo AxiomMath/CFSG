@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25ON
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
 
 public section
 
@@ -144,7 +146,7 @@ theorem c25_mem_normalizer_pre_of_mem_dQ {K : Subgroup G} (U : Subgroup (barOf 3
     (hg : g ∈ dQ K) : g ∈ Subgroup.normalizer (c25Pre K U : Set G) := by
   have hgN : g ∈ Subgroup.normalizer (K : Set G) := (mem_dQ.1 hg).1
   have hb1 : barAut 3 K ⟨g, hgN⟩ = 1 :=
-    (LocalBalance.Lemma54Ns.mem_centralizerQuot_iff_barAut' 3 (J := K) ⟨g, hgN⟩).1 hg
+    (LocalBalance.mem_centralizerQuot_iff_barAut 3 (J := K) ⟨g, hgN⟩).1 hg
   have hconj : ∀ (h : G) (hh : h ∈ K) (hgh : g * h * g⁻¹ ∈ K),
       (QuotientGroup.mk (⟨g * h * g⁻¹, hgh⟩ : ↥K) : barOf 3 K) = QuotientGroup.mk (⟨h, hh⟩ : ↥K) := by
     intro h hh hgh
@@ -228,7 +230,7 @@ theorem c25_five_le_twoLocalRank {X K : Subgroup G} {b : G} (hKX : K ≤ X) (hbX
       have h1 := (mem_dQ.1 hbd).2.2 ((k : G)⁻¹) (K.inv_mem k.2)
       have h2 : b⁻¹ * ((k : G)⁻¹ * b * ((k : G)⁻¹)⁻¹ * b⁻¹) * b⁻¹⁻¹ ∈ GLAPPrimeCoreOf 3 K :=
         (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer _).inv_mem hbnN) _).1 h1
-      obtain ⟨hk1, h3⟩ := mem_glaPPrimeCoreOf_iff.1 h2
+      obtain ⟨hk1, h3⟩ := LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 h2
       show QuotientGroup.mk (k * ⟨b, hbK⟩) = QuotientGroup.mk (⟨b, hbK⟩ * k)
       rw [QuotientGroup.eq]
       have : (k * ⟨b, hbK⟩)⁻¹ * (⟨b, hbK⟩ * k) =
@@ -264,7 +266,7 @@ theorem c25_five_le_twoLocalRank {X K : Subgroup G} {b : G} (hKX : K ≤ X) (hbX
   have hfs : Function.Surjective f := by
     intro y
     obtain ⟨k, hk, hkC, hkm⟩ := c25_exists_centralized hzN hz3 (y := y) (fun e he => by
-      have := (LocalBalance.Lemma54Ns.mem_centralizerQuot_iff_barAut' 3 (J := K)
+      have := (LocalBalance.mem_centralizerQuot_iff_barAut 3 (J := K)
         ⟨e, hzN he⟩).1 (hzd he)
       rw [this]
       rfl)

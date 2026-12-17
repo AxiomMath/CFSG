@@ -9,28 +9,19 @@ public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Bridge.BGlue9201
 public import Certificates.Certificate9201
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import Certificates.Certificate3027
@@ -38,6 +29,7 @@ public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import Certificates.Kernel.BabyMonster.Five.Facts
 
 public section
 
@@ -116,15 +108,6 @@ theorem rep_wordN {G : Type*} [Group G] {n : ℕ} {f : G →* Matrix (Fin n) (Fi
     have := key w (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) _ _
       (hl l (hw l List.mem_cons_self))
     simpa [wordN, wordProd] using this
-
-theorem wordProd_flatten_replicate {G : Type*} [Group G] (g : ℕ → G) (base : List (ℕ × Bool))
-    (k : ℕ) : wordProd g (List.replicate k base).flatten = wordProd g base ^ k := by
-  induction k with
-  | zero => simp [wordProd]
-  | succ k ih =>
-    rw [List.replicate_succ, List.flatten_cons]
-    simp only [wordProd, List.map_append, List.prod_append] at ih ⊢
-    rw [ih, pow_succ']
 
 theorem rels_of_relsOK {G : Type*} [Group G] {f : G →* Matrix (Fin 4370) (Fin 4370) (ZMod 2)}
     (hf : Function.Injective f) {T : Array Mat} {g : ℕ → G}
@@ -253,12 +236,6 @@ theorem wA_lt : wA.gensLt 11 = true := by decide +kernel
 
 theorem wB_lt : wB.gensLt 11 = true := by decide +kernel
 
-theorem bGL_injective : Function.Injective bGL := by
-  intro x y h
-  apply bMat_injective
-  have := congrArg (fun g : GL (Fin 4370) (ZMod 2) => (g : Matrix (Fin 4370) (Fin 4370) (ZMod 2))) h
-  simpa [coe_bGL] using this
-
 theorem range_bGL :
     bGL.range = Subgroup.closure ({glA₁, glA₂} : Set (GL (Fin 4370) (ZMod 2))) := by
   rw [MonoidHom.range_eq_map, ← closure_bA_eq_top, MonoidHom.map_closure, Set.image_pair,
@@ -290,7 +267,7 @@ theorem range_eq_top :
     rw [heq]
     exact ⟨x, rfl⟩
   obtain ⟨y, hy, hyx⟩ := hx
-  rwa [← bGL_injective hyx]
+  rwa [← CertificateChecks.KernelBM.Five.bGL_injective hyx]
 
 theorem φ_surjective :
     Function.Surjective φ := MonoidHom.range_eq_top.1 range_eq_top

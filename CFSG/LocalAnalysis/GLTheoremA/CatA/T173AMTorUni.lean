@@ -124,7 +124,7 @@ theorem tor_uni_frame {p n d : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] 
         (a : F) • (A : Matrix (Fin d) (Fin d) F) := by
       dsimp only [B]
       rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-      exact CFSG.StandardType.TableBUD.scalar_mul_eq_smul (a : F)
+      exact scalar_mul_eq_smul_mat (a : F)
         (A : Matrix (Fin d) (Fin d) F)
     have hB : B ∈ primeFormUnitary hUF (idGram F d) :=
       CFSG.StandardType.TableBUD.mem_primeFormUnitary_of_pow_eq_one hUF hpq hd
@@ -467,12 +467,6 @@ private lemma matrix_pow_mulVec {d : ℕ} {F : Type} [Field F]
     rw [pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_smul, ih, smul_smul, pow_succ,
       mul_comm]
 
-private lemma scalar_mulVec {d : ℕ} {F : Type} [Field F] (c : F) (v : Fin d → F) :
-    (Matrix.scalar (Fin d) c) *ᵥ v = c • v := by
-  rw [Matrix.scalar_apply]
-  ext i
-  rw [Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-
 private theorem lam_cube_eq {F : Type} [Field F]
     {A : GL (Fin 6) F} {lam : F} {κ : Fˣ} {r : Fin 6 → F}
     (hlamr : (A : Matrix (Fin 6) (Fin 6) F) *ᵥ r = lam • r)
@@ -483,7 +477,7 @@ private theorem lam_cube_eq {F : Type} [Field F]
     rw [Units.val_pow_eq_pow_val, matrix_pow_mulVec (A : Matrix (Fin 6) (Fin 6) F) hlamr 3]
   have hκ2 : (((A : GL (Fin 6) F) ^ 3 : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) *ᵥ r =
       (κ : F) • r := by
-    rw [hA3, Matrix.GeneralLinearGroup.coe_scalar, scalar_mulVec]
+    rw [hA3, Matrix.GeneralLinearGroup.coe_scalar, UnitaryHigher.scalar_fin_mulVec]
   have h2 : ((κ : F) - lam ^ 3) • r = 0 := by
     rw [sub_smul, ← hκ2, hpow2, sub_self]
   have h3 : (κ : F) - lam ^ 3 = 0 := by
@@ -520,7 +514,7 @@ private theorem nu_cube_eq {F : Type} [Field F] {R : Submodule F (Fin 6 → F)}
   have hmem : ((A : Matrix (Fin 6) (Fin 6) F) ^ 3) *ᵥ x - ν ^ 3 • x ∈ R :=
     pow_sub_smul_mem hAR hR 3 x
   have hκx : ((A : Matrix (Fin 6) (Fin 6) F) ^ 3) *ᵥ x = (κ : F) • x := by
-    rw [← Units.val_pow_eq_pow_val, hA3, Matrix.GeneralLinearGroup.coe_scalar, scalar_mulVec]
+    rw [← Units.val_pow_eq_pow_val, hA3, Matrix.GeneralLinearGroup.coe_scalar, UnitaryHigher.scalar_fin_mulVec]
   have hmem2 : ((κ : F) - ν ^ 3) • x ∈ R := by
     convert hmem using 1
     rw [hκx, sub_smul]
@@ -584,7 +578,7 @@ private theorem eq_scalar_of_sub_smul_mem {F : Type} [Field F] [CharP F 2]
   have hBs : (B : Matrix (Fin 6) (Fin 6) F) = lam⁻¹ • (A : Matrix (Fin 6) (Fin 6) F) := by
     dsimp only [B]
     rw [Units.val_mul, ← map_inv, Matrix.GeneralLinearGroup.coe_scalar,
-      Units.val_inv_eq_inv_val, Units.val_mk0, CFSG.StandardType.TableBUD.scalar_mul_eq_smul]
+      Units.val_inv_eq_inv_val, Units.val_mk0, scalar_mul_eq_smul_mat]
   have hN : ∀ x, N *ᵥ x ∈ R := by
     intro x
     have h1 : N *ᵥ x = lam⁻¹ • ((A : Matrix (Fin 6) (Fin 6) F) *ᵥ x - lam • x) := by
@@ -827,10 +821,6 @@ private lemma rankThreeHom_scalar {F : Type} [Field F] [Finite F] [CharP F 2]
   change (LinearMap.toMatrixAlgEquiv e) ((c : F) • (1 : Module.End F R)) =
     Matrix.scalar (Fin 3) (c : F)
   rw [toMatrixAlgEquiv_smul_one]
-
-private lemma coe_scalar_eq_smul_one {d : ℕ} {F : Type} [Field F] (c : Fˣ) :
-    (Matrix.GeneralLinearGroup.scalar (Fin d) c : Matrix (Fin d) (Fin d) F) = (c : F) • 1 := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]
 
 private lemma rankThreeHom_apply {F : Type} [Field F] [Finite F] [CharP F 2]
     (R : Submodule F (Fin 6 → F)) (G : Subgroup (GL (Fin 6) F))

@@ -7,8 +7,6 @@ public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 public import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
 public import CFSG.LieType.CurtisTits.Conclusion
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
@@ -19,14 +17,15 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81Sec57Defs
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 
 @[expose] public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF81.GL6
 
 open Matrix
-
-theorem sp_J0_transpose : J0ᵀ = J0 := by decide
 
 theorem sp_J0_mul_self : J0 * J0 = 1 := by decide
 
@@ -40,11 +39,6 @@ theorem sp_vecMulVec_mulVec (a b y : Fin 6 → ZMod 2) :
   ext i
   simp [mulVec, dotProduct, vecMulVec_apply, Finset.mul_sum, mul_comm,
     mul_left_comm]
-
-theorem sp_matrix_add_self (M : Matrix (Fin 6) (Fin 6) (ZMod 2)) : M + M = 0 := by
-  ext i j
-  have h : ∀ c : ZMod 2, c + c = 0 := by decide
-  exact h _
 
 def tvM (v : Fin 6 → ZMod 2) : Matrix (Fin 6) (Fin 6) (ZMod 2) :=
   1 + Matrix.vecMulVec v (v ᵥ* J0)
@@ -99,23 +93,6 @@ def tvG (v : Fin 6 → ZMod 2) : G6 :=
 
 theorem tvG_mem_sp0 (v : Fin 6 → ZMod 2) : tvG v ∈ Sp0 :=
   sp_tvM_mem v
-
-theorem sp_rank_vecMulVec_eq_one {K : Type} [Field K] {n : ℕ} {a b : Fin n → K} (ha : a ≠ 0)
-    (hb : b ≠ 0) : (vecMulVec a b).rank = 1 := by
-  apply le_antisymm (rank_vecMulVec_le a b)
-  obtain ⟨j, hj⟩ := Function.ne_iff.1 hb
-  rw [Nat.one_le_iff_ne_zero]
-  intro h0
-  rw [rank_eq_finrank_span_cols, Submodule.finrank_eq_zero] at h0
-  have hcol : (vecMulVec a b).col j ∈ Submodule.span K (Set.range (vecMulVec a b).col) :=
-    Submodule.subset_span ⟨j, rfl⟩
-  rw [h0, Submodule.mem_bot] at hcol
-  apply ha
-  have h1 : b j • a = 0 := by
-    rw [← hcol]
-    ext i
-    simp [vecMulVec_apply, mul_comm]
-  exact (smul_eq_zero.1 h1).resolve_left hj
 
 theorem rank_tvG_sub_one {v : Fin 6 → ZMod 2} (hv : v ≠ 0) :
     ((tvG v : Matrix (Fin 6) (Fin 6) (ZMod 2)) - 1).rank = 1 := by
@@ -217,7 +194,7 @@ theorem sp_Sp0_eq_map : Sp0 = (CFSG.Open.StatedSp 3 (ZMod 2)).map sp_reindexGL.t
 
 theorem card_sp0 : Nat.card Sp0 = 1451520 := by
   rw [sp_Sp0_eq_map, Subgroup.card_map_of_injective (f := sp_reindexGL.toMonoidHom)
-    sp_reindexGL.injective, CFSG.ClassicalInvolution.Solomon73.Yamaki.card_sp62]
+    sp_reindexGL.injective, LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_three]
 
 noncomputable def sp_psi : CFSG.Open.StatedSp 3 (ZMod 2) →* G6 :=
   sp_reindexGL.toMonoidHom.comp (CFSG.Open.StatedSp 3 (ZMod 2)).subtype

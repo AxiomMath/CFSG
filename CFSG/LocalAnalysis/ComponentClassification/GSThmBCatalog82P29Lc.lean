@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29Lb
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -68,11 +69,11 @@ variable {x y : F} (hxy : x ^ 2 + y ^ 2 = -1)
 
 theorem coe_sT_inv : (((sT hxy)⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
     tiM x y :=
-  coe_inv_eq' (tM_mul_tiM hxy)
+  coe_inv_eq (tM_mul_tiM hxy)
 
 theorem coe_sW_inv : (((sW : SpecialLinearGroup (Fin 4) F)⁻¹ : SpecialLinearGroup (Fin 4) F) :
     Matrix (Fin 4) (Fin 4) F) = -wK :=
-  coe_inv_eq' (by
+  coe_inv_eq (by
     change wK * -wK = 1
     rw [Matrix.mul_neg, wK_mul_wK, neg_neg])
 

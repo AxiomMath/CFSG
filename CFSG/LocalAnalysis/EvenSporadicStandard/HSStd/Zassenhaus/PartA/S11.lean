@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S11Reflect
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -58,7 +59,7 @@ theorem s11 : StepS11 := by
   have hOle := S11_O_le_T hb a hX hx3 hxy
   have hxX : x ∈ X := hX.mem_x hx3
   have hOT : ∀ o ∈ S11_O a, ∃ c ∈ X, ∃ b ∈ conjSub t X, o = c * b := fun o ho =>
-    s11_exists_mul_of_mem_sup (hX.comm hb) (hOle ho)
+    y_mem_sup_of_commute (hX.comm hb) (hOle ho)
   have hOinv : ∀ o ∈ S11_O a, t * o * t⁻¹ * o ∈ zpowers (x * (t * x * t⁻¹)) := by
     intro o ho
     have := a.O_inv o ho

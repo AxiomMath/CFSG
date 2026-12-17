@@ -135,9 +135,9 @@ theorem a3_E0_data (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) (hσ : ∀ c, 
       rw [hS]
       exact ⟨hμ, hμα, hμβ⟩
     have hnα : iform (τ := Tag.E6) (-μ) α = 0 := by
-      rw [iform_neg_left (τ := Tag.E6) μ α, hμα, neg_zero]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6) μ α, hμα, neg_zero]
     have hnβ : iform (τ := Tag.E6) (-μ) β = 0 := by
-      rw [iform_neg_left (τ := Tag.E6) μ β, hμβ, neg_zero]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6) μ β, hμβ, neg_zero]
     have hnμS : -μ ∈ famKernel {zetaVec ζ hζ (kgExpVec α), zetaVec ζ hζ (kgExpVec β)} := by
       rw [hS]
       exact ⟨IsRoot.neg hμ, hnα, hnβ⟩

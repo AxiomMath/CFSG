@@ -84,7 +84,7 @@ private theorem exists_indep {φ u : Fin 3 → F} (hφ : φ ≠ 0) (hu : u ≠ 0
     · have := congrArg (fun T : Submodule F (Fin 3 → F) => Module.finrank F T) h
       simp only [finrank_span_singleton hu, finrank_dotOrth_span_singleton hφ] at this
       omega
-  obtain ⟨v, hv, hvu⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v, hv, hvu⟩ := _root_.exists_mem_notMem_of_lt hlt
   refine ⟨v, mem_dotOrth_span_singleton.mp hv, fun a b hab => ?_⟩
   have hb : b = 0 := by
     by_contra hb
@@ -141,9 +141,9 @@ private theorem exists_tv_of_involution {t : SL(3, F)} (ht : t * t = 1) (ht1 : t
   · refine LinearMap.ext fun x => ?_
     rw [subOne_apply, hNx x, h0, zero_dotProduct, zero_smul, LinearMap.zero_apply]
   · apply Subtype.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun x => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, A2Mod.tv_mulVec hφu, ← hNx x]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, A2Mod.tv_mulVec hφu, ← hNx x]
     abel
 
 omit [CharP F 2] in
@@ -281,7 +281,7 @@ omit [CharP F 2] in
 theorem transvectionGroup_sup_eq_top {S S' : Submodule F (Fin 3 → F)}
     (hS : Module.finrank F S = 1) (hS' : Module.finrank F S' = 2) (hSS' : ¬ S ≤ S') :
     transvectionGroup S ⊔ transvectionGroup S' = ⊤ := by
-  obtain ⟨s₀, hsS, hsS'⟩ := IsConcreteLE.not_le_iff_exists.mp hSS'
+  obtain ⟨s₀, hsS, hsS'⟩ := not_le_iff_exists_mem_notMem.mp hSS'
   obtain ⟨ψ₀, hψS', hψs⟩ := exists_dotProduct_ne_zero hsS'
   set ψ := (ψ₀ ⬝ᵥ s₀)⁻¹ • ψ₀ with hψdef
   have hψs1 : ψ ⬝ᵥ s₀ = 1 := by rw [hψdef, smul_dotProduct, smul_eq_mul, inv_mul_cancel₀ hψs]

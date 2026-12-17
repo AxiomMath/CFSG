@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F411.SwapCard
 public import CFSG.Milestones.ASVolI.F45.BNSix
 public import CFSG.Milestones.ASVolI.F4TISets
 public import CFSG.Milestones.ASVolI.F45.D4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -114,7 +115,7 @@ theorem burnsideF411_relIndex_ne_D4tw {p f : ℕ} {E : Type} [Group E] {Gp M₁ 
       ⟨RingEquiv.ofBijective sigma ⟨sigma.injective,
         Finite.surjective_of_injective sigma.injective⟩, rfl⟩
     have hσ' : ∀ c, σ.toRingHom c = c ^ (p ^ f) := hσ
-    have hq : 2 ≤ p ^ f := burnsideF45_two_le_q hp hd
+    have hq : 2 ≤ p ^ f := triOdd_two_le_pow hp hd
     obtain ⟨f₀, hf₀, hrange, -⟩ := burnsideF4h_tri_exists_embedding hp hd hK σ hσ
     let e₁ : CFSG.Blueprint.DerivedCentralQuotient
         (CFSG.Blueprint.twistedFixedGroup TwistTag.D4 K σ.toRingHom) ≃*

@@ -7,6 +7,17 @@ public import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofE27
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SU
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1Gen
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsU4Odd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.RankThree.PartOne.S12.Sec125Moved
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -44,21 +55,6 @@ theorem OnFree.of_map (f : X →* Y) (hf : Function.Injective f) {C : Subgroup X
       rw [heC]
   rwa [heq] at hmap
 
-theorem exists_ne_comm_of_isQuasisimple {K : Type*} [Group K] (hK : IsQuasisimple K) :
-    ∃ a b : K, a * b ≠ b * a := by
-  have : Group.IsPerfect K := hK.1
-  have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative K := ⟨⟨hcon⟩⟩
-  exact Group.IsPerfect.not_isMulCommutative K inferInstance
-
-theorem ne_bot_of_isQuasisimple {K : Subgroup X} (hK : IsQuasisimple K) : K ≠ ⊥ := by
-  have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK
-  intro h
-  have : Subsingleton K := by rw [h]; infer_instance
-  exact not_subsingleton K inferInstance
-
 variable [Finite X]
 
 theorem good427_onFree_of_simple_qs {C : Subgroup X} {y : X} (hy1 : y ≠ 1)
@@ -68,10 +64,10 @@ theorem good427_onFree_of_simple_qs {C : Subgroup X} {y : X} (hy1 : y ≠ 1)
   refine ⟨fun K hKC hKq hKs hA5 => ?_, fun K hKC hKq hKs hyK _ => ?_⟩
   · obtain ⟨hs, h60⟩ := hsimp K hKC hKq hKs
     have := hs
-    exact not_isA5Type_of_simple (exists_ne_comm_of_isQuasisimple hKq) h60 hA5
+    exact not_isA5Type_of_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq) h60 hA5
   · obtain ⟨hs, -⟩ := hsimp K hKC hKq hKs
     have hZ : Subgroup.center K = ⊥ :=
-      RonanK429.center_eq_bot_of_isSimpleGroup hs (exists_ne_comm_of_isQuasisimple hKq)
+      center_eq_bot_of_simple' hs (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq)
     have hc : (⟨y, hyK⟩ : K) ∈ Subgroup.center K :=
       Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hyC g (hKC g.2))
     rw [hZ, Subgroup.mem_bot] at hc
@@ -83,7 +79,7 @@ theorem good427_onFree_of_perfect_le_simple {C S : Subgroup X} {y : X} (hy1 : y 
   refine good427_onFree_of_simple_qs hy1 hyC fun K hKC hKq hKs => ?_
   have hKS := hle K hKC hKq.1
   have hKeq : K = S := RonanK429Lie.eq_of_subnormal_of_le_simple hKS hSC hKs hS
-    (ne_bot_of_isQuasisimple hKq)
+    (Quasithin.S152V.ne_bot_of_quasisimple hKq)
   subst hKeq
   exact ⟨hS, h60⟩
 
@@ -99,7 +95,7 @@ theorem good427_onFree_of_perfect_le_qs {C R : Subgroup X} {y : X}
     intro K hKC hKq hKs
     have hKR := hle K hKC hKq.1
     exact hqs K hKR hKq (isSubnormal_subgroupOf_of_le hRC hKR hKs)
-  have hP : CFSG.pCore 2 R = ⊥ := pCore_two_eq_bot_of_odd_center' hRq hodd
+  have hP : CFSG.pCore 2 R = ⊥ := G2.pCore_two_eq_bot_of_odd_center hRq hodd
   have hcard : Nat.card R = Nat.card (R ⧸ CFSG.pCore 2 R) := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 R)
     have h2 : Nat.card (CFSG.pCore 2 R) = 1 := by rw [hP, Subgroup.card_bot]
@@ -113,14 +109,14 @@ theorem good427_onFree_of_perfect_le_qs {C R : Subgroup X} {y : X}
     obtain ⟨N, _, ⟨eN⟩, ⟨eQ⟩⟩ := hext
     apply hON
     rw [hcard, Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.card_congr eQ.toEquiv,
-      CFSG.Sporadic.ON.card_ON, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
+      CFSG.Sporadic.ON.card_ON_eq, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
       Fintype.card_multiplicative, ZMod.card]
 
 omit [Finite X] in
 theorem good427_onFree_of_perfect_eq_bot {C : Subgroup X} {y : X}
     (hle : ∀ K : Subgroup X, K ≤ C → Group.IsPerfect K → K = ⊥) : Good427 C ∧ OnFree C y :=
-  ⟨fun K hKC hKq _ _ => ne_bot_of_isQuasisimple hKq (hle K hKC hKq.1),
-    fun K hKC hKq _ _ _ => ne_bot_of_isQuasisimple hKq (hle K hKC hKq.1)⟩
+  ⟨fun K hKC hKq _ _ => Quasithin.S152V.ne_bot_of_quasisimple hKq (hle K hKC hKq.1),
+    fun K hKC hKq _ _ _ => Quasithin.S152V.ne_bot_of_quasisimple hKq (hle K hKC hKq.1)⟩
 
 theorem eq_bot_of_perfect_le_two_three {K B : Subgroup X} (hKB : K ≤ B) (hp : Group.IsPerfect K)
     {a b : ℕ} (hB : Nat.card B ∣ 2 ^ a * 3 ^ b) : K = ⊥ := by
@@ -140,8 +136,8 @@ open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec4.RonanK429Lie
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartTwo.Sec21.Item224Res6Proof (uS)
 open CFSG.RankThree.PartOne.KFU (diagU diagU_val apply_eq_zero_of_commute_diagU)
-open CFSG.RankThree.PartTwo.Sec21.Item2130Res4Proof (blk3SU blk3SUEquiv mem_blk3SU_of
-  blk3SU_le_uS blk3SU_le_centralizer pattern_of_commute statedSU_eq_uS)
+open CFSG.RankThree.PartTwo.Sec21.Item2130Res4Proof (blk3SU blk3SUEquiv mem_blk3SU_of blk3SU_le_uS
+  blk3SU_le_centralizer statedSU_eq_uS)
 open CFSG.RankThree.PartTwo.Sec21.U4OddLines (blk2 blkGL2 coe_blkGL2 blkSU2 dvecD0
   blkSU2_le_centralizer nonempty_blkSU2_mulEquiv mem_blkSU2_of)
 open CFSG.RankThree.PartTwo.Sec4.Item419Res3 (blk2L blkGL2L coe_blkGL2L blkSU2L dvecC centC
@@ -314,10 +310,10 @@ theorem u4_caseB [Finite L] {n : ℕ} (h : UnitaryFieldData 2 n L) (hodd : Odd n
     obtain ⟨hq, hcard⟩ := (sl2_block_facts h (nonempty_blkSU2_mulEquiv h)).1 hn2
     have hZ : Subgroup.center (blkSU2 n L) = ⊥ := by
       have : CharP h.fixedField 2 :=
-        CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq h.card_fixedField
+        HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' h.card_fixedField
       obtain ⟨φ⟩ := nonempty_blkSU2_mulEquiv h
-      exact center_eq_bot_of_mulEquiv φ Sec19.Item19Res2Proof.center_sl2_eq_bot
-    have : IsSimpleGroup (blkSU2 n L) := RonanEps.isSimpleGroup_of_isQuasisimple_center hq hZ
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv φ center_SL2_eq_bot'
+    have : IsSimpleGroup (blkSU2 n L) := Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq hZ
     refine good427_onFree_of_perfect_le_simple (diagU_ne_one (i := 2) (by simpa [dvecD0] using hω1))
       (fun c hc => Subgroup.mem_centralizer_singleton_iff.mp hc.2) ?_ (blkSU2_le_centralizer h ω)
       hle
@@ -356,7 +352,7 @@ theorem u4_caseC [Finite L] {n : ℕ} (h : UnitaryFieldData 2 n L) (hodd : Odd n
     (hω1 : ω ≠ 1) (hω2 : ω ≠ ω⁻¹) :
     Good427 (centC n L ω) ∧ OnFree (centC n L ω) (diagU (dvecC ω)) := by
   have : CharP h.fixedField 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq h.card_fixedField
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' h.card_fixedField
   have hM : blkSU2 n L ⊔ blkSU2L n L ≤ centC n L ω :=
     sup_le (blkSU2_le_centC h ω) (blkSU2L_le_centC h ω)
   have hle : ∀ K : Subgroup (GL (Fin 4) L), K ≤ centC n L ω → Group.IsPerfect K →
@@ -420,13 +416,13 @@ theorem u4_caseC [Finite L] {n : ℕ} (h : UnitaryFieldData 2 n L) (hodd : Odd n
     obtain ⟨hqN₂, hcardN₂⟩ := (sl2_block_facts h (nonempty_blkSU2L_mulEquiv h)).1 hn2
     have hZ₁ : Subgroup.center (blkSU2 n L) = ⊥ := by
       obtain ⟨φ⟩ := nonempty_blkSU2_mulEquiv h
-      exact center_eq_bot_of_mulEquiv φ Sec19.Item19Res2Proof.center_sl2_eq_bot
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv φ center_SL2_eq_bot'
     have hZ₂ : Subgroup.center (blkSU2L n L) = ⊥ := by
       obtain ⟨φ⟩ := nonempty_blkSU2L_mulEquiv h
-      exact center_eq_bot_of_mulEquiv φ Sec19.Item19Res2Proof.center_sl2_eq_bot
-    have hX : IsSimpleGroup (blkSU2 n L) := RonanEps.isSimpleGroup_of_isQuasisimple_center hqN₁ hZ₁
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv φ center_SL2_eq_bot'
+    have hX : IsSimpleGroup (blkSU2 n L) := Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hqN₁ hZ₁
     have hY : IsSimpleGroup (blkSU2L n L) :=
-      RonanEps.isSimpleGroup_of_isQuasisimple_center hqN₂ hZ₂
+      Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hqN₂ hZ₂
     have h60 : 2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 60 := by
       intro h60
       have h8 : 8 ≤ 2 ^ n := by
@@ -455,7 +451,7 @@ theorem u4_caseC [Finite L] {n : ℕ} (h : UnitaryFieldData 2 n L) (hodd : Odd n
       exact h2
     have hHne : H ≠ ⊥ := by
       intro hb
-      apply ne_bot_of_isQuasisimple hKq
+      apply Quasithin.S152V.ne_bot_of_quasisimple hKq
       rw [← hmapK, hb, Subgroup.map_bot]
     let eH : ↥H ≃* ↥K :=
       (Subgroup.equivMapOfInjective H Φ hΦinj).trans (MulEquiv.subgroupCongr hmapK)
@@ -465,7 +461,7 @@ theorem u4_caseC [Finite L] {n : ℕ} (h : UnitaryFieldData 2 n L) (hodd : Odd n
       have eK : K ≃* (↥(blkSU2 n L) × ↥(blkSU2L n L)) :=
         eH.symm.trans ((MulEquiv.subgroupCongr hTop).trans Subgroup.topEquiv)
       have : Nontrivial (blkSU2L n L) := CFSG.LocalCores.isQuasisimple_nontrivial hqN₂
-      exact not_isQuasisimple_prod (exists_ne_comm_of_isQuasisimple hqN₁)
+      exact not_isQuasisimple_prod (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hqN₁)
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv eK hKq)
     · obtain ⟨eX⟩ := hXH
       have eK : K ≃* ↥(blkSU2 n L) := eH.symm.trans eX
@@ -506,7 +502,7 @@ theorem u4Odd_transport {n : ℕ} (hodd : Odd n) {S : Type} [Group S] [Finite S]
   have hU : UnitaryFieldData 2 n Lf :=
     ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have := hU.finite
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hodd
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hodd
   have hFexp : ∀ y ∈ Subgroup.zpowers x, y ^ 3 = 1 := by
     intro y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -529,9 +525,9 @@ theorem u4Odd_transport {n : ℕ} (hodd : Odd n) {S : Type} [Group S] [Finite S]
     rw [← ψ.apply_symm_apply x, h1, map_one]
   have hdvd : 3 ∣ Nat.card Lf - 1 := by
     rw [hU.card]
-    have h4 := Res419Two.three_dvd_two_pow_sq_sub_one n
+    have h4 := three_dvd_sq_sub_one n
     rwa [← pow_mul, mul_comm] at h4
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   obtain ⟨π, ω, hω3, hω1, hnf⟩ := Item419Res3.exists_perm_normal_form hζ hv3 hvp hv1
   set P : GL (Fin 4) Lf := permGL π with hP
   have hPU : P ∈ unitarySU 2 n Lf 4 := permGL_mem_unitarySU hU π
@@ -678,11 +674,11 @@ theorem noCfgS427_su4 {n : ℕ} (hn1 : 1 ≤ n) (hn2 : n ≠ 2) : NoCfgS427 (pro
   have hZ : Subgroup.center (projSU 4 2 n) = ⊥ := Sec4.RonanK432.center_projSU_four_two_eq_bot hn1
   by_cases hin : KFacts.IsInnerAut α
   · obtain ⟨x, rfl, hx3, hx1⟩ := RonanKChevTwo.exists_conj_of_isInnerAut
-      (RonanKChevTwo.conj_injective_of_center_eq_bot hZ) hord hin
-    rw [autFix_conj]
+      (conj_injective_of_center_bot hZ) hord hin
+    rw [RonanK429H.autFix_conj]
     exact (good427_onFree_inner hn1 hn2 (MulEquiv.refl _) hx3 hx1).1
   · obtain ⟨k, -, -, F, _, h₀, ⟨eα⟩⟩ := exists_autFix_mulEquiv_unitarySU_four hn1 hα3 hin
-    have := RonanEps.isSimpleGroup_unitarySU_four' h₀
+    have := RonanK429Lie.isSimpleGroup_unitarySU_four h₀
     have : IsSimpleGroup (Sec4.autFix α) := eα.isSimpleGroup
     have h60 : Nat.card (Sec4.autFix α) ≠ 60 := by
       rw [Nat.card_congr eα.toEquiv]

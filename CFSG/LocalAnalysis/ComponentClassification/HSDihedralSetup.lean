@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitAction
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitPSL
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitReach
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem le_normalizer [Finite X] (h : Config t L p f) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Cx := centralizer ({t} : Set X) with hCx
   by_contra hN
-  obtain ⟨c, hc, hcN⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+  obtain ⟨c, hc, hcN⟩ := not_le_iff_exists_mem_notMem.mp hN
   set φ : X ≃* X := MulAut.conj c⁻¹ with hφ
   have hφx : φ t = t := by
     rw [hφ, MulAut.conj_apply, inv_inv]
@@ -70,14 +72,14 @@ theorem le_normalizer [Finite X] (h : Config t L p f) :
   have hne : L.subgroupOf Cx ≠ L'.subgroupOf Cx := by
     intro heq
     rw [subgroupOf_inj, inf_of_le_left h.le_centralizer, inf_of_le_left hL'x] at heq
-    exact hcN (mem_normalizer_of_conjugate_eq heq.symm)
+    exact hcN (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq.symm)
   obtain ⟨hN1, -, hcomm, -⟩ :=
     (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two _ _
       h.isPComponent hL').2 hne
   have hL'C : L' ≤ coreActionKernel L := by
     intro g hg
     have hg' : (⟨g, hL'x hg⟩ : Cx) ∈ L'.subgroupOf Cx := hg
-    refine ⟨mem_normalizer_of_subgroupOf h.le_centralizer (hN1 hg'), fun j hj => ?_⟩
+    refine ⟨AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf h.le_centralizer (hN1 hg'), fun j hj => ?_⟩
     have hj' : (⟨j, h.le_centralizer hj⟩ : Cx) ∈ L.subgroupOf Cx := hj
     have h1 := hcomm (commutator_mem_commutator (inv_mem hj') (inv_mem hg'))
     have h2 := mem_map_of_mem Cx.subtype (mem_inf.mp h1).1

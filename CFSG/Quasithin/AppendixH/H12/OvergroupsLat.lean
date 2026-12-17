@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -164,11 +165,6 @@ private lemma lat3_le_sup : Subgroup.closure {g | g ∈ cert.lat[3]} ≤
   · rw [wordj2]; exact hU ▸ evalW_mem_closure _ _
   · rw [wordj3]; exact hU ▸ evalW_mem_closure _ _
 
-private lemma le_of_subgroupOf_le {G : Type*} [Group G] {M H K : Subgroup G}
-    (hH : H ≤ M) (hK : K ≤ M) (h : H.subgroupOf M ≤ K.subgroupOf M) : H ≤ K := by
-  have h' := Subgroup.map_mono (f := M.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hH, Subgroup.map_subgroupOf_eq_of_le hK] at h'
-
 private lemma cons_lat_0 : (cert.tGens :: cert.lat)[0] = cert.tGens := by simp
 private lemma cons_lat_1 : (cert.tGens :: cert.lat)[1] = cert.lat[0] := by simp
 private lemma cons_lat_2 : (cert.tGens :: cert.lat)[2] = cert.lat[1] := by simp
@@ -181,7 +177,7 @@ private lemma sizes_getD_eq_1920 {j : ℕ} (hj : j < 6)
   rw [show cert.sizes = [128, 384, 1920, 5760, 443520, 384] from rfl] at h
   interval_cases j <;> simp_all
 
-private lemma sizes_getD_eq_5760 {j : ℕ} (hj : j < 6)
+public lemma sizes_getD_eq_5760 {j : ℕ} (hj : j < 6)
     (h : cert.sizes.getD j 0 = 5760) : j = 3 := by
   rw [show cert.sizes = [128, 384, 1920, 5760, 443520, 384] from rfl] at h
   interval_cases j <;> simp_all
@@ -270,7 +266,7 @@ theorem mgrp_overgroups :
   have hnotAB : ¬ A ≤ B := by
     intro h
     have hL1L2 : Subgroup.closure {g | g ∈ cert.lat[1]} ≤ Subgroup.closure {g | g ∈ cert.lat[2]} :=
-      le_of_subgroupOf_le lat1_le_Mgrp lat2_le_Mgrp h
+      FeitThompson.Proofs.le_of_subgroupOf_le lat1_le_Mgrp lat2_le_Mgrp h
     have hL3L2 : Subgroup.closure {g | g ∈ cert.lat[3]} ≤ Subgroup.closure {g | g ∈ cert.lat[2]} :=
       lat3_le_sup.trans (sup_le hL1L2 le_rfl)
     have := Nat.card_le_card_of_injective (Subgroup.inclusion hL3L2)

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Tower.L3Q
 public import CFSG.Certificates.Kernel.Tower.Cls14Sound
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerFactsIso
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -50,7 +52,7 @@ theorem l3q_mem_of_count {N : Nat} {p : Nat → Bool} {f : Nat → Nat} (hcnt : 
 theorem hOK_mem (M : IsModel (⊤ : Subgroup X) n mul dec) {t HL : Nat} (ht : t < n)
     (h : hOK n mul t HL = true) :
     ∀ x : X, x * dec t = dec t * x → ∃ j < 128, dec (hL HL j) = x := by
-  simp only [hOK, Bool.and_eq_true, allB_eq_true] at h
+  simp only [hOK, Bool.and_eq_true, allB_true_iff] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   intro x hx
   have hc := M.code_lt (mem_top x)
@@ -66,7 +68,7 @@ theorem hOK_mem (M : IsModel (⊤ : Subgroup X) n mul dec) {t HL : Nat} (ht : t 
 theorem hOK16_mem (M : IsModel (⊤ : Subgroup X) n mul dec) {t HL : Nat}
     (h : hOK16 n mul t HL = true) :
     ∀ x : X, x * dec t = dec t * x → ∃ m < 256, dec (l16 HL m) = x := by
-  simp only [hOK16, Bool.and_eq_true, allB_eq_true] at h
+  simp only [hOK16, Bool.and_eq_true, allB_true_iff] at h
   obtain ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩ := h
   have ht : t < n := Nat.le_of_ble_eq_true h0
   intro x hx
@@ -101,13 +103,13 @@ theorem icB_sound (M : IsModel (⊤ : Subgroup X) n mul dec) (hn : n = 16384) {G
     have h' : w * (w⁻¹ * x * w⁻¹⁻¹) * w⁻¹ = w * 1 * w⁻¹ := by rw [h]
     simpa [mul_assoc] using h'
   have hoe := (cls16_oe_one M hord hr).2 ((M.dec_sq_iff hr).1 hr2)
-  have hi := allB_eq_true.1 hic _ hl
+  have hi := allB_true_iff.1 hic _ hl
   rw [hR, hoe] at hi
   simp only [Nat.beq_refl, Bool.not_true, Bool.false_or] at hi
   have h64 := Nat.le_of_ble_eq_true hi
   have ho := cls16_card M (by omega) hT hlab hcz hc
   rw [hxc] at ho
-  have hcm := card_cent_mul x
+  have hcm := CFSG.card_cent_mul x
   rw [hX, ho] at hcm
   by_contra hlt
   have hle : Nat.card (centralizer {x} : Subgroup X) ≤ 255 := by omega

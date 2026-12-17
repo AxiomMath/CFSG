@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.Thm2Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,7 +18,7 @@ theorem theorem2ClassB_of (hT1 : Harris82Theorem1KProper) (hID : IdentGenInput) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz₁2 : orderOf z₁ = 2 := orderOf_eq_prime (by rw [sq]; exact hW2 z₁ hz₁W) hz₁1
   have hz₂n : z₂ ∉ zpowers z₁ := fun h =>
-    (T23.eq_one_or_eq_of_mem_zpowers (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
+    (CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
   obtain ⟨-, hz₂2, hz₂M, hCW⟩ := L35.centralizer_eq_inf hW2 hW4 hz₁W hz₁1 hz₂W hz₂n
   have hL₁' : IsTwoComponentIn L₁ (centralizer {z₁} ⊓ centralizer {z₂}) := hCW ▸ hL₁
   have hL₂' : IsTwoComponentIn L₂ (centralizer {z₁} ⊓ centralizer {z₂}) := hCW ▸ hL₂
@@ -37,7 +39,7 @@ theorem theorem2ClassB_of (hT1 : Harris82Theorem1KProper) (hID : IdentGenInput) 
   have hKM : ¬ IsMTypeSchur 3 ↥(K₀.map M.subtype) :=
     not_isMTypeSchur_of_kProper hT1 hnonab hK hcat hz₁2 hKc hz₁K Nat.prime_three (by norm_num)
   have hKv : (K₀.map M.subtype).map (MulAut.conj z₂).toMonoidHom = K₀.map M.subtype := by
-    have h := T23.map_subtype_map_conj K₀ z₂'
+    have h := map_subtype_map_conj K₀ z₂'
     rw [hfix] at h
     exact h.symm
   exact hID G hnonab hK hcat z₁ z₂ hz₁2 (hW2 z₂ hz₂W) hz₂n hz₂M L₁ hL₁' hM hS hz₁L

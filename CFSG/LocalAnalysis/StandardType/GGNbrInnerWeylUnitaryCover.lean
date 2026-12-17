@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 public import CFSG.LieType.Steinberg.CentralExt.PSUMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryTwoMultiplier
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +65,7 @@ theorem surjective_of_cover {S Q L' : Type} [Group S] [Group Q] [Group L'] (proj
       rw [MonoidHom.mem_ker, map_mul, map_inv, hφ, hs', mul_inv_cancel]
     have hx : x = (x * (φ s)⁻¹) * φ s := by group
     have hy : y = (y * (φ s')⁻¹) * φ s' := by group
-    rw [hx, hy, comm_mul_central hz hz']
+    rw [hx, hy, commutator_central_mul hz hz']
     exact ⟨⁅s, s'⁆, by rw [map_commutatorElement]⟩
   have htop : (⁅(⊤ : Subgroup L'), (⊤ : Subgroup L')⁆ : Subgroup L') = ⊤ := hperf
   rw [htop] at hcomm

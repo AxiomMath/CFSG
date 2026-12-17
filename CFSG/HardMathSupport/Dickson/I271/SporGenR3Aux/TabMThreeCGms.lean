@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeCTh
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterTwoA
 public import CFSG.Monster.Existence.TwoPoint.Classes
 public import CFSG.RankThree.PartOne.CTP.SporadicOrders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,7 +26,7 @@ variable {d₀ : NativeSporadic.B} {G : Type} [Group G] [Finite G] {a z₀ : G}
 theorem card_inf_centralizer_of_involutionFacts {K : Type*} [Group K] {H : Subgroup K} {N : ℕ}
     (hF : InvolutionFacts ↥H N) {t : K} (ht : t ∈ H) (ho : orderOf t = 2) :
     Nat.card ↥(H ⊓ Subgroup.centralizer ({t} : Set K)) = N := by
-  rw [← card_centralizer_subtype (⟨t, ht⟩ : ↥H)]
+  rw [← card_centralizer_singleton (⟨t, ht⟩ : ↥H)]
   exact hF.1 ⟨t, ht⟩ (by rw [← Subgroup.orderOf_coe]; exact ho)
 
 
@@ -73,7 +75,7 @@ theorem card_centralizer_le_of_gms (I : GMSInterfaces d₀ G) (hG : GMSF1Type d�
       inferInstance inferInstance e.symm 92897280 involutionFacts_Th
   obtain ⟨j, hj, -⟩ := s348_type I.sls I.tableV I.leech I.leechOddPair I.tableIV hG hαA hnbr
   obtain ⟨w, hwB, hY⟩ := oddNbr.exists_isOddPair hαA hnbr
-  have hw2 : orderOf w = 2 := (CFSG.Monster.GMS.orderOf_eq_of_isConj hwB).symm.trans hG.2.1
+  have hw2 : orderOf w = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hwB).symm.trans hG.2.1
   have hwH : w ∈ Subgroup.centralizer ({α} : Set G) ⊓ Subgroup.centralizer ({k} : Set G) := by
     rw [← hHeq]
     exact hY.mem_inf
@@ -110,7 +112,7 @@ theorem card_centralizer_le_of_gms (I : GMSInterfaces d₀ G) (hG : GMSF1Type d�
   have hHcard : Nat.card ↥(Subgroup.centralizer ({α} : Set G) ⊓
       Subgroup.centralizer ({k} : Set G)) = 90745943887872000 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.RankThree.PartOne.CTP.card_Th
+    exact CFSG.Sporadic.Th.card_nativeTh_kernel
   rw [hHcard] at hbound
   exact hbound
 

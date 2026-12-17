@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.RF4.FinalKFacts
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixedEmbed
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -24,7 +25,7 @@ theorem reeGamma_card_centralizer (hK : Nat.card K = 2 ^ (2 * a + 1))
   have hU : UnitaryFieldData 2 (2 * a + 1) (GaloisField 2 (2 * (2 * a + 1))) :=
     ⟨Nat.prime_two, by omega, GaloisField.card 2 _ (by omega)⟩
   rw [Nat.card_congr e.toEquiv]
-  exact KFacts.card_unitarySU_three hU
+  exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU
 
 theorem reeGamma_isQuasisimple_centralizer (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (y : ReeTag.F4.reeGamma K a) (hy : orderOf y = 3) :

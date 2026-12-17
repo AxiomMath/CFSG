@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Lemma610
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutWitt
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem commute_of_perfect_of_map_commute {S X : Type} [Group S] [Group X] (ψ :
       group
     have e2 : ⁅a * g₁ * a⁻¹, a * g₂ * a⁻¹⁆ = ⁅g₁, g₂⁆ := by
       rw [hconj g₁ hg₁, hconj g₂ hg₂]
-      exact RouteD.Gaps.commutator_mul_central g₁ g₂ _ _ (hk g₁ hg₁) (hk g₂ hg₂)
+      exact l3ao_comm_mul_central g₁ g₂ _ _ (hk g₁ hg₁) (hk g₂ hg₂)
     have : a * ⁅g₁, g₂⁆ * a⁻¹ = ⁅g₁, g₂⁆ := e.trans e2
     exact (mul_inv_eq_iff_eq_mul.mp this).symm
   intro r hr

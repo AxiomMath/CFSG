@@ -1,6 +1,6 @@
 module
 
-public import TauCeti.FieldTheory.Finite.MinpolyOrbit
+public import TauCeti.FieldTheory.Finite.Minpoly.Orbit
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat

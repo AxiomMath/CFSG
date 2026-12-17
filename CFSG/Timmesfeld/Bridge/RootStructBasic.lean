@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.RootInduction
 public import CFSG.Timmesfeld.Exceptional.Polar
 public import CFSG.Timmesfeld.Closure.LS
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -138,7 +139,7 @@ theorem mem_center_nCore_iff {d x : G} (hx : x ∈ nCore D d) :
 theorem not_opposite_of_mem_twoCore [Finite G] {d x y : G} (hxQ : x ∈ Moufang.twoCore d)
     (hyQ : y ∈ Moufang.twoCore d) : ¬ (¬ Commute x y ∧ Odd (orderOf (x * y))) := by
   rintro ⟨hxy, hodd⟩
-  have h1 := Special.eq_one_of_mem_of_isPGroup (Moufang.isPGroup_twoCore d)
+  have h1 := eq_one_of_odd_of_mem (Moufang.isPGroup_twoCore d)
     ((Moufang.twoCore d).mul_mem hxQ hyQ) hodd
   apply hxy
   rw [eq_inv_of_mul_eq_one_right h1]
@@ -151,7 +152,7 @@ theorem not_opposite_of_mem_twoCore_of_commute [Finite G] (hD : IsRootInvolution
   have hmem : s * (c * s * c⁻¹) ∈ Moufang.twoCore d :=
     (Moufang.twoCore d).mul_mem hsQ (Moufang.conj_mem_twoCore hcd hsQ)
   rw [hD.inv_eq hc, show s * (c * s * c) = (s * c) ^ 2 by rw [sq]; simp only [mul_assoc]] at hmem
-  have h1 := Special.eq_one_of_mem_of_isPGroup (Moufang.isPGroup_twoCore d) hmem
+  have h1 := eq_one_of_odd_of_mem (Moufang.isPGroup_twoCore d) hmem
     (Odd.of_dvd_nat hodd (orderOf_pow_dvd 2))
   have h2 : orderOf (s * c) = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h1) with h | h
@@ -169,7 +170,7 @@ theorem eq_one_of_mem_twoCore_of_inv [Finite G] {u a r : G} (ha : a ∈ Moufang.
   rw [show a * (r * a * r⁻¹)⁻¹ = a * r * a⁻¹ * r⁻¹ by group, hinv, ← sq] at hmem
   have hodd' : Odd (orderOf (r⁻¹ ^ 2)) :=
     Odd.of_dvd_nat (by rwa [orderOf_inv]) (orderOf_pow_dvd 2)
-  have h1 := Special.eq_one_of_mem_of_isPGroup (Moufang.isPGroup_twoCore u) hmem hodd'
+  have h1 := eq_one_of_odd_of_mem (Moufang.isPGroup_twoCore u) hmem hodd'
   rw [inv_pow, inv_eq_one] at h1
   rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h1) with h | h
   · exact orderOf_eq_one_iff.1 h
@@ -189,7 +190,7 @@ theorem commutatorElement_eq_one_or_mem_twoCore [Finite G] (hD : IsRootInvolutio
     rw [commutatorElement_def, hD.inv_eq hs, hD.inv_eq ht, sq, ← mul_assoc]]
   rcases commute_or_orderOf_mul_eq_four_or_odd hD hs ht with h | h | ⟨h, h'⟩
   · exact Or.inl
-      ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hs) (hD.mul_self_eq_one ht)).1 h)
+      ((commute_iff_sq_eq_one (hD.mul_self_eq_one hs) (hD.mul_self_eq_one ht)).1 h)
   · exact Or.inr (mul_sq_mem_twoCore hD hs ht hsQ htQ h)
   · exact absurd ⟨h', h⟩ (not_opposite_of_mem_twoCore hsQ htQ)
 

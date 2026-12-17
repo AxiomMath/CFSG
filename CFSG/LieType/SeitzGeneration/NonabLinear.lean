@@ -5,6 +5,10 @@ public import CFSG.LieType.SeitzGeneration.Inner
 public import CFSG.LieType.SeitzGeneration.NonabLift
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -23,29 +27,6 @@ open CFSG.Open CFSG.AGLEmbeddingD2
 section Field
 
 variable {F : Type*} [Field F] [Finite F]
-
-theorem natCast_ne_zero_of_dvd_card_sub_one {p : ℕ} (hp : p.Prime) (h : p ∣ Nat.card F - 1) :
-    (p : F) ≠ 0 := by
-  intro h0
-  have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP F p := (CharP.charP_iff_prime_eq_zero hp).2 h0
-  have := Fintype.ofFinite F
-  obtain ⟨k, -, hk⟩ := FiniteField.card F p
-  have hpq : p ∣ Nat.card F := by
-    rw [Nat.card_eq_fintype_card, hk]
-    exact dvd_pow_self p k.ne_zero
-  have hq : 0 < Nat.card F := Nat.card_pos
-  have h1 : p ∣ 1 := by
-    have := Nat.dvd_sub hpq h
-    rwa [Nat.sub_sub_self (by omega : 1 ≤ Nat.card F)] at this
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-
-theorem exists_primitiveRoot_of_dvd_card_sub_one {p : ℕ} (hp : p.Prime)
-    (h : p ∣ Nat.card F - 1) : ∃ ζ : F, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd : p ∣ Nat.card Fˣ := by rwa [Nat.card_units]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  exact ⟨(x : F), IsPrimitiveRoot.coe_units_iff.mpr (hx ▸ IsPrimitiveRoot.orderOf x)⟩
 
 theorem natCast_card_center_ne_zero {n : ℕ} (hn : 0 < n) :
     (Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F)) : F) ≠ 0 := by
@@ -91,7 +72,7 @@ theorem closure_centralizers_psl_nonab (hH : LinearHeisenbergPlanes) {F : Type} 
       hexp hcard hW0 hWt hWE
   · push Not at hred
     obtain ⟨hnp, hnc⟩ := irreducible_plane_dim hp (by omega) hn hpn hpq
-      (exists_primitiveRoot_of_dvd_card_sub_one hp hpq) E hcomm hexp hcard
+      (RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpq) E hcomm hexp hcard
       (fun W hW => by
         by_contra h
         push Not at h

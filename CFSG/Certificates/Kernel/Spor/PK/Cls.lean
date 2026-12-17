@@ -4,20 +4,13 @@ public import CFSG.Certificates.Kernel.Spor.PK.Ord
 public import Certificates.Data.Kernel.Spor.M11Class
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Comp
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Make
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KS.PK
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Mathieu CFSG.KS.M11 CFSG.KS.MEnum CFSG.KS.M11Class
-
-theorem lenN_eq (l : List Nat) : CFSG.KS.Mathieu.lenN l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    show Nat.succ (CFSG.KS.Mathieu.lenN l) = (x :: l).length
-    rw [ih]
-    rfl
 
 theorem cntL_eq (p : Nat → Bool) (L : List Nat) : cntL p L = L.countP p := by
   induction L with
@@ -29,7 +22,7 @@ theorem cntL_eq (p : Nat → Bool) (L : List Nat) : cntL p L = L.countP p := by
 
 theorem allL_iff (p : Nat → Bool) (L : List Nat) : allL p L = true ↔ ∀ x ∈ L, p x = true := by
   unfold allL
-  rw [Nat.beq_eq, cntL_eq, lenN_eq, List.countP_eq_length]
+  rw [Nat.beq_eq, cntL_eq, SporSch.MOC.lenN_eq', List.countP_eq_length]
 
 theorem cntP_eq (p : Nat → Nat → Bool) (L : List (Nat × Nat)) :
     cntP p L = L.countP fun q => p q.1 q.2 := by
@@ -127,10 +120,6 @@ private theorem ordC11 (z : Nat) :
     ordC (nat_lit 11) (nat_lit 4) (nat_lit 15) z = ordF 11 (fd 4 z) :=
   ordC_eq 11 4 z
 
-private theorem nbeq (a b : Nat) : Nat.beq a b = (a == b) := by
-  apply Bool.eq_iff_iff.2
-  simp [Nat.beq_eq]
-
 theorem pairOK_eq {x xi y yi : Nat} (hx : invPair (pidn 11 4) x xi = true)
     (hy : invPair (pidn 11 4) y yi = true) :
     CFSG.KS.M11.pairOK x xi y yi =
@@ -154,7 +143,7 @@ theorem pairOK_eq {x xi y yi : Nat} (hx : invPair (pidn 11 4) x xi = true)
     rw [key i hi]
     exact hxp.1 _ (hyp.1 _ (finv_spec hxp (finv_spec hyp hi).1).1)
   unfold CFSG.KS.M11.pairOK
-  rw [bAnd_eq, ordC11, ordC11, e1, e2, nbeq, nbeq]
+  rw [bAnd_eq, ordC11, ordC11, e1, e2, nbeq_eq, nbeq_eq]
 
 end CFSG.KS.PK
 

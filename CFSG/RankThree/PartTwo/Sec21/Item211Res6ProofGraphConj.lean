@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofLinBasics
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,21 +22,6 @@ open Matrix
 section GraphConj
 
 variable {K : Type} [Field K]
-
-theorem ringZpow_apply_eq_self {ρ : K ≃+* K} {x : K} (hx : ρ x = x) (m : ℤ) : (ρ ^ m) x = x := by
-  have hn : ∀ n : ℕ, (ρ ^ n) x = x := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [pow_succ]
-      change (ρ ^ n) (ρ x) = x
-      rw [hx, ih]
-  rcases Int.eq_nat_or_neg m with ⟨n, rfl | rfl⟩
-  · rw [zpow_natCast, hn]
-  · rw [_root_.zpow_neg, zpow_natCast]
-    conv_lhs => rw [← hn n]
-    exact (ρ ^ n).symm_apply_apply x
 
 @[expose] def fixSub (ρ : K ≃+* K) : Subfield K :=
   RingHom.eqLocusField (ρ : K →+* K) (RingHom.id K)
@@ -88,13 +75,13 @@ theorem exists_graph_conj [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 :
   have hρM : ∀ a b, ρ (M a b) = ν * M a b := by
     intro a b
     have e := congrArg (fun B : GL (Fin 3) K => (B : Matrix (Fin 3) (Fin 3) K) a b) hν
-    simp only [Units.val_mul, coe_scalar_three, Matrix.smul_mul, Matrix.one_mul,
+    simp only [Units.val_mul, coe_scalar_eq_smul, Matrix.smul_mul, Matrix.one_mul,
       Matrix.smul_apply, smul_eq_mul] at e
     rw [hM]
     exact e
   have hσM : ∀ a b, M a b = μ * σ (M b a) := by
     have e := congrArg (fun B : GL (Fin 3) K => (B : Matrix (Fin 3) (Fin 3) K)) hμ
-    simp only [Units.val_mul, coe_scalar_three] at e
+    simp only [Units.val_mul, coe_scalar_eq_smul] at e
     have hmapσ : ∀ X : GL (Fin 3) K, ((GeneralLinearGroup.map (σ : K →+* K) X : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K) = (X : Matrix (Fin 3) (Fin 3) K).map σ := fun _ => rfl
     rw [hmapσ, GeneralLinearGroup.coe_inverseTranspose, ← hMi, ← hM] at e
@@ -172,7 +159,7 @@ theorem exists_graph_conj [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 :
     have hk : k * GeneralLinearGroup.map (σ : K →+* K) (GeneralLinearGroup.inverseTranspose k⁻¹) =
         GeneralLinearGroup.scalar (Fin 3) (Units.mk0 (c * y) hcy) * A := by
       apply Units.ext
-      rw [Units.val_mul, Units.val_mul, coe_scalar_three]
+      rw [Units.val_mul, Units.val_mul, coe_scalar_eq_smul]
       change (k : Matrix (Fin 3) (Fin 3) K) *
         (((GeneralLinearGroup.inverseTranspose k⁻¹ : GL (Fin 3) K) :
           Matrix (Fin 3) (Fin 3) K)).map σ = _

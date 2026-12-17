@@ -25,7 +25,7 @@ theorem trace_eq_finrank_nsmul_trace {K F M : Type*} [Field K] [Field F] [Algebr
     intro i j
     simp only [Matrix.diag, LinearMap.toMatrix_apply, Module.Basis.smulTower_apply, hT,
       Module.Basis.smulTower_repr_mk, Algebra.leftMulMatrix_eq_repr_mul, smul_smul, map_smul,
-      Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+      Module.Basis.repr_self, _root_.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   simp only [h, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
 
 theorem even_finrank_and_two_mul_trace {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
@@ -147,7 +147,7 @@ theorem IsSRGWith.exists_restrict_sumZero (h : G.IsSRGWith n k ℓ μ) (hn : 0 <
   set B : Matrix V V ℚ := A - ((k : ℚ) / n) • J with hB
   have hBW : ∀ u, Matrix.toLin' B u ∈ W := by
     intro u
-    rw [hmemW, Matrix.toLin'_apply, hB, sub_mulVec, smul_mulVec, hJu]
+    rw [hmemW, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hB, sub_mulVec, smul_mulVec, hJu]
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_sub_distrib, hAsum,
       Finset.sum_const, Finset.card_univ, h.card, nsmul_eq_mul]
     field_simp
@@ -159,7 +159,7 @@ theorem IsSRGWith.exists_restrict_sumZero (h : G.IsSRGWith n k ℓ μ) (hn : 0 <
   let T : W →ₗ[ℚ] W := (Matrix.toLin' B).restrict fun u _ => hBW u
   have hTv : ∀ u : W, (T u : V → ℚ) = A *ᵥ u := fun u => hBA u u.2
   refine ⟨W, T, hW, ?_, fun u => ?_⟩
-  · rw [LinearMap.trace_restrict_eq_of_forall_mem W _ hBW, Matrix.trace_toLin'_eq, hB,
+  · rw [LinearMap.trace_restrict_eq_of_forall_mem W _ hBW, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, hB,
       trace_sub, trace_smul, hA, trace_adjMatrix]
     simp [hJ, Matrix.trace, h.card]
     field_simp

@@ -2,7 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Kit
-public import Certificates.Certificate9520
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.LyE81.Facts
+public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporLyE81Data
 
 public section
 
@@ -14,14 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 open Certificates.certificate3085 (lySeed)
 
 namespace Item434SporLy
-
-theorem factorization_J : (Nat.card (J lySeed)).factorization 3 = 7 := by
-  rw [card_J, show (51765179004000000 : ℕ) = 3 ^ 7 * 23669492000000 by norm_num,
-    Item434AltPerm.factorization_three_pow_mul 7 (by norm_num)]
-
-theorem card_outer_congr_sub {W : Type*} [Group W] (J : Subgroup W) {X : Type*} [Group X]
-    (e : X ≃* J) : Nat.card (Outer X) = Nat.card (Outer J) :=
-  Nat.card_congr (equivalence e).toEquiv
 
 theorem rp_A : Rp CFSG.Sporadic.Ly.Native.matA (gA lySeed) := by
   show CFSG.Sporadic.He.Native.toMat 5 111 CFSG.Sporadic.Ly.Native.matA = _
@@ -53,7 +47,7 @@ theorem item434Spor_Ly_27 :
     · exact hZ
   have : IsSimpleGroup (J lySeed) := isSimpleGroup_J
   have hcen : Subgroup.center (J lySeed) = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [card_J]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [card_J]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer (J lySeed)) := by
     have e' : NativeSporadic.Ly ≃* J lySeed := lyEquivJ lySeed
     have hq : Nat.card (Outer NativeSporadic.Ly) = Nat.card (Outer (J lySeed)) :=
@@ -66,8 +60,8 @@ theorem item434Spor_Ly_27 :
   have hgB : gB lySeed ∈ J lySeed := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   exact (Item434SporE81.false_of_e27 hc e hcen hout
     (fun P hP hP27 => Item434SporLy.exists_e81_of_lyE81Check Item434SporLy.lyE81
-      Item434SporLy.rp_A Item434SporLy.rp_B (J := J lySeed) hgA hgB Item434SporLy.factorization_J
-      Certificates.certificate9520 hP hP27) hZ h27).elim
+      Item434SporLy.rp_A Item434SporLy.rp_B (J := J lySeed) hgA hgB HardMathSupport.Foote.E27.factorization_J
+      CertificateChecks.KernelLyE81.lyE81Check_true hP hP27) hZ h27).elim
 
 end Families
 

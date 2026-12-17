@@ -147,7 +147,7 @@ theorem mem_span_of_mulVec_eq_zero {K : Type*} [Field K] {N : Matrix (Fin 2) (Fi
     intro hf
     exact hN (Matrix.toLin'.injective (hf.trans (map_zero _).symm))
   have hvker : v ∈ LinearMap.ker (Matrix.toLin' N) := by
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hNv
   have hker1 : Module.finrank K (LinearMap.ker (Matrix.toLin' N)) = 1 := by
     have h1 : 1 ≤ Module.finrank K (LinearMap.ker (Matrix.toLin' N)) := by
@@ -157,7 +157,7 @@ theorem mem_span_of_mulVec_eq_zero {K : Type*} [Field K] {N : Matrix (Fin 2) (Fi
       exact hv hvker
     omega
   rw [← eq_span_singleton_of_mem_of_finrank_eq_one hker1 hvker hv, LinearMap.mem_ker,
-    Matrix.toLin'_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact hNu
 
 theorem map_toLin'_eq_self_iff {K : Type*} [Field K] {M : Matrix (Fin 2) (Fin 2) K}
@@ -178,7 +178,7 @@ theorem map_toLin'_eq_self_iff {K : Type*} [Field K] {M : Matrix (Fin 2) (Fin 2)
     simpa using Submodule.mem_map_of_mem (f := Matrix.toLin' M) hu
   · intro h
     have h2 := eq_span_singleton_of_mem_of_finrank_eq_one hL h hMu0
-    rw [hLu, Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply, ← hLu]
+    rw [hLu, Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← hLu]
     exact h2.symm
 
 theorem finrank_map_toLin' {K : Type*} [Field K] {M : Matrix (Fin 2) (Fin 2) K}
@@ -197,7 +197,7 @@ theorem finrank_map_toLin' {K : Type*} [Field K] {M : Matrix (Fin 2) (Fin 2) K}
       _ = M⁻¹ *ᵥ (M *ᵥ u) := (Matrix.mulVec_mulVec _ _ _).symm
       _ = 0 := by rw [h, Matrix.mulVec_zero]
   rw [eq_span_singleton_of_mem_of_finrank_eq_one hL hu hu0, Submodule.map_span,
-    Set.image_singleton, Matrix.toLin'_apply]
+    Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact finrank_span_singleton hMu0
 
 theorem exists_two_invariant_lines {K : Type*} [Field K] [IsAlgClosed K] [CharP K 2]
@@ -310,13 +310,14 @@ theorem sq_eq_one_of_trace_eq_zero {k : Type*} [CommRing k] [CharP k 2]
 
 theorem sl2LinAlgClosure_mul {k : Type*} [Field k] (g h : Matrix.SpecialLinearGroup (Fin 2) k) :
     sl2LinAlgClosure (g * h) = sl2LinAlgClosure g ∘ₗ sl2LinAlgClosure h := by
-  rw [sl2LinAlgClosure, sl2LinAlgClosure, sl2LinAlgClosure, ← Matrix.toLin'_mul,
+  rw [sl2LinAlgClosure, sl2LinAlgClosure, sl2LinAlgClosure, Matrix.toLin'_apply',
+    Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.map_mul]
 
 theorem sl2LinAlgClosure_one {k : Type*} [Field k] :
     sl2LinAlgClosure (1 : Matrix.SpecialLinearGroup (Fin 2) k) = LinearMap.id := by
   rw [sl2LinAlgClosure, Matrix.SpecialLinearGroup.coe_one, Matrix.map_one _ (map_zero _)
-    (map_one _), Matrix.toLin'_one]
+    (map_one _), Matrix.toLin'_apply', Matrix.mulVecLin_one]
 
 theorem trace_eq_zero_of_mulVec_eq_self {K : Type*} [Field K] [CharP K 2]
     {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det = 1) {v : Fin 2 → K} (hv : v ≠ 0)
@@ -430,7 +431,7 @@ theorem char_two_sl2_odd_subgroup_cyclic {k : Type*} [Field k] [CharP k 2]
       apply Submodule.mem_span_singleton.1
       rw [← hL₁v]
       have hmem := Submodule.mem_map_of_mem (f := sl2LinAlgClosure h) hv
-      rw [hfixall h, hMlin, Matrix.toLin'_apply] at hmem
+      rw [hfixall h, hMlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hmem
       exact hmem
     choose α hα using hα
     have hαmul : ∀ g h : H, α (g * h) = α g * α h := by

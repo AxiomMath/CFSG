@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYTwentyFive
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -37,7 +42,7 @@ theorem yamadaW₃_facts (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
   have hV₃p : IsPGroup 2 (yamadaV₃ d t) :=
     (h.isPGroup_yamadaRstar d).to_le (hV₃R₃.trans hR₃R)
   have hW₂V₃ : yamadaW₂ d t ≤ yamadaV₃ d t := le_sup_left.trans hV₂V₃
-  have htV₃ : t ∈ yamadaV₃ d t := hV₂V₃ (mem_sup_right (mem_zpowers t))
+  have htV₃ : t ∈ yamadaV₃ d t := hV₂V₃ (Subgroup.mem_sup_right (mem_zpowers t))
   have hJW₂ : d.J ≤ normalizer (yamadaW₂ d t : Set G) :=
     hJV₂.trans (h.normalizer_yamadaV₂_le hW d hK hD).1
   have hW₃V₃ : yamadaW₃ d t ≤ yamadaV₃ d t := by
@@ -48,7 +53,7 @@ theorem yamadaW₃_facts (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
   have hV₃N : yamadaV₃ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
     le_normalizer_commutator_left _ _
   have hJN : d.J ≤ normalizer (yamadaW₃ d t : Set G) := fun j hj =>
-    mem_normalizer_commutator (hJV₃ hj) (Subgroup.le_normalizer hj)
+    EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator (hJV₃ hj) (Subgroup.le_normalizer hj)
   have hcomm : ∀ v ∈ yamadaV₃ d t, ∀ j ∈ d.J, v⁻¹ * (j * v * j⁻¹) ∈ yamadaW₃ d t :=
     fun v hv j hj => by
       rw [show v⁻¹ * (j * v * j⁻¹) = ⁅v⁻¹, j⁆ by simp only [commutatorElement_def]; group]
@@ -73,8 +78,8 @@ theorem yamadaW₃_facts (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
     have : Group.IsNilpotent (yamadaW₂ d t) := hWp.isNilpotent
     obtain ⟨c, hc, n, hn, rfl⟩ := Common.exists_mem_inf_centralizer_mul_of_coprime
       (M := yamadaW₂ d t) (N := yamadaW₂ d t ⊓ yamadaW₃ d t) (S := d.J) inf_le_left
-      (fun x hx => Common.mem_normalizer_inf (Subgroup.le_normalizer hx) (hV₃N (hW₂V₃ hx)))
-      hJW₂ (fun j hj => Common.mem_normalizer_inf (hJW₂ hj) (hJN hj)) inferInstance
+      (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hV₃N (hW₂V₃ hx)))
+      hJW₂ (fun j hj => mem_normalizer_inf_of_mem (hJW₂ hj) (hJN hj)) inferInstance
       (coprime_card_J d hWp) hw fun j hj => Subgroup.mem_inf.2
         ⟨mul_mem (inv_mem hw) ((mem_normalizer_iff.1 (hJW₂ hj) w).1 hw),
           hcomm w (hW₂V₃ hw) j hj⟩
@@ -96,7 +101,7 @@ theorem yamadaW₃_facts (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
     have hcV₂ : c ∈ yamadaV₂ d t := hV₃L₂.le (Subgroup.mem_inf.2 ⟨hcV, hcL₂⟩)
     have hV₂le : yamadaV₂ d t ≤ yamadaW₃ d t ⊔ zpowers t :=
       sup_le (hW₂W₃.trans le_sup_left) le_sup_right
-    exact mul_mem (hV₂le hcV₂) (mem_sup_left hn)
+    exact mul_mem (hV₂le hcV₂) (Subgroup.mem_sup_left hn)
   have hW₃c : Nat.card (yamadaW₃ d t) = Nat.card K ^ 6 := by
     have h1 := h.card_sup_zpowers (hV₃N htV₃) htW₃
     rw [hV₃eq, hV₃c] at h1
@@ -108,7 +113,7 @@ theorem t_not_mem_yamadaW₃_sup (hW : CFSG.Walter.WalterOrderForm) (h : Setup G
     (hW₃X : yamadaW₃ d t ≤ normalizer (X : Set G)) (hWX : yamadaW₂ d t ≤ X) (htX : t ∉ X)
     (hVX : yamadaV₃ d t ⊓ X ≤ yamadaV₂ d t) : t ∉ yamadaW₃ d t ⊔ X := by
   obtain ⟨hW₃V₃, -, -, hW₂W₃, htW₃, hV₃eq, -⟩ := h.yamadaW₃_facts hW d hK hD
-  have htV₃ : t ∈ yamadaV₃ d t := hV₃eq.le (mem_sup_right (mem_zpowers t))
+  have htV₃ : t ∈ yamadaV₃ d t := hV₃eq.le (Subgroup.mem_sup_right (mem_zpowers t))
   intro ht
   obtain ⟨w, hw, x, hx, e⟩ := Common.exists_mul_of_le_normalizer' hW₃X t ht
   have hxV₃ : x ∈ yamadaV₃ d t := by
@@ -133,11 +138,11 @@ theorem yamadaR₃_le_normalizers (hW : CFSG.Walter.WalterOrderForm) (h : Setup 
   obtain ⟨-, -, -, hR₃V₂, -⟩ := h.yamadaL₃_facts hW d hK hD
   obtain ⟨hRE, hEF, -⟩ := h.normalizer_yamadaR₂_le d hK hD
   have hLM : normalizer (yamadaL₂ d t : Set G) ≤ normalizer (yamadaM₂ d t : Set G) := by
-    have := normalizer_le_normalizer_thompsonSubgroup (yamadaL₂ d t)
+    have := TrialityD4.normalizer_le_normalizer_thompsonSubgroup_D4 (yamadaL₂ d t)
     rwa [h.yamada_5_13_2 d hK hD] at this
   have hRS : normalizer (yamadaR₂ d t : Set G) ≤ normalizer (yamadaS₂ d t : Set G) := by
     have := (h.yamada_5_15_6 d hK hD).2.2.2
-    have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       ((yamadaS₂ d t).subgroupOf (yamadaR₂ d t))
     rwa [subgroupOf_map_subtype, inf_of_le_left (h.yamada_5_13_3 d hK hD).2.1] at h1
   exact ⟨(hR₃R₂.trans hRE).trans hEF,
@@ -165,7 +170,7 @@ theorem yamada_5_30_2 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
   obtain ⟨-, hS₂R₂, -, htS₂, hR₂S₂⟩ := h.yamada_5_13_3 d hK hD
   have hV₃R₃ : yamadaV₃ d t ≤ yamadaR₃ d t := hV₃E₃.trans (inf_le_left.trans le_sup_left)
   have hW₃R₃ : yamadaW₃ d t ≤ yamadaR₃ d t := hW₃V₃.trans hV₃R₃
-  have htV₃ : t ∈ yamadaV₃ d t := hV₃eq.le (mem_sup_right (mem_zpowers t))
+  have htV₃ : t ∈ yamadaV₃ d t := hV₃eq.le (Subgroup.mem_sup_right (mem_zpowers t))
   have hL₂eq := h.yamadaL₂_eq_sup d hK hD
   have hM₂L₂ : yamadaM₂ d t ≤ yamadaL₂ d t := le_sup_left.trans hL₂eq.ge
   have hM₂S₂ : yamadaM₂ d t ≤ yamadaS₂ d t := sup_le_sup_right hMS _
@@ -203,21 +208,21 @@ theorem yamada_5_30_2 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
       (hM₂S₂.trans (le_sup_right.trans le_sup_left))) le_sup_right)
       ((le_sup_left.trans le_sup_right).trans le_sup_left)
   have htC₃ : t ∈ yamadaC₃ d t := by
-    have htC₂ : t ∈ yamadaC₂ d t := mem_sup_right (mem_zpowers t)
+    have htC₂ : t ∈ yamadaC₂ d t := Subgroup.mem_sup_right (mem_zpowers t)
     rw [← (h.yamada_5_30_1_R₃ hW d hK hD).2.2.1] at htC₂
     exact (Subgroup.mem_inf.1 htC₂).1
   have htS₃N : t ∈ normalizer (yamadaS₃ d t : Set G) :=
-    mem_normalizer_sup (hV₃N htV₃) (hR₂S₂ ((le_sup_left : yamadaL₂ d t ≤ yamadaR₂ d t)
-      (h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t)))))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hV₃N htV₃) (hR₂S₂ ((le_sup_left : yamadaL₂ d t ≤ yamadaR₂ d t)
+      (h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t)))))
   have hC : yamadaD₃ d t ⊔ zpowers t = yamadaC₃ d t := by
     refine le_antisymm (sup_le inf_le_right ((zpowers_le).2 htC₃)) fun x hx => ?_
     have hxR : x ∈ yamadaS₃ d t ⊔ zpowers t := hR.ge (Subgroup.mem_inf.1 hx).1
     rcases (mem_sup_zpowers_iff_of h.t_mul_t htS₃N).1 hxR with hxS | ⟨s, hs, rfl⟩
-    · exact mem_sup_left (Subgroup.mem_inf.2 ⟨hxS, hx⟩)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hxS, hx⟩)
     · have hsC : s ∈ yamadaC₃ d t := by
         have := mul_mem hx (inv_mem htC₃)
         rwa [mul_inv_cancel_right] at this
-      exact mul_mem (mem_sup_left (Subgroup.mem_inf.2 ⟨hs, hsC⟩)) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hs, hsC⟩)) (Subgroup.mem_sup_right (mem_zpowers t))
   refine ⟨⟨hsetF, hsetM, hsetS⟩, ⟨hV₃N, hV₃eq, htW₃, lt_of_le_of_ne hW₂W₃ fun e => ?_⟩,
     ⟨hE, htF₃⟩, ⟨hL, htM₃⟩, ⟨hR, htS₃⟩, ⟨hC, fun ht => htS₃ (Subgroup.mem_inf.1 ht).1⟩⟩
   have h56 := hW₃c
@@ -266,20 +271,20 @@ theorem yamadaM₃_eq_commutator_sup (hW : CFSG.Walter.WalterOrderForm) (h : Set
   obtain ⟨-, -, hJW₃, -⟩ := h.yamadaW₃_facts hW d hK hD
   have hJC := h.J_le_centralizer_inf_normalizer_S d
   have hLM : normalizer (yamadaL₂ d t : Set G) ≤ normalizer (yamadaM₂ d t : Set G) := by
-    have := normalizer_le_normalizer_thompsonSubgroup (yamadaL₂ d t)
+    have := TrialityD4.normalizer_le_normalizer_thompsonSubgroup_D4 (yamadaL₂ d t)
     rwa [h.yamada_5_13_2 d hK hD] at this
   have hJM₂ : d.J ≤ normalizer (yamadaM₂ d t : Set G) := fun j hj => hLM
     (le_normalizer_yamadaL₂ d t ((h.centralizer_inf_normalizer_S_le_normalizer_yamadaR₂ d hK
-      hD).2 (mem_sup_right (hJC hj))))
+      hD).2 (Subgroup.mem_sup_right (hJC hj))))
   have hL₃R₃ : yamadaL₃ d t ≤ yamadaR₃ d t := le_sup_left
   have hL₃p : IsPGroup 2 (yamadaL₃ d t) := (h.isPGroup_yamadaRstar d).to_le (hL₃R₃.trans hR₃R)
   have hL₃M₂ : yamadaL₃ d t ≤ normalizer (yamadaM₂ d t : Set G) := hL₃R₃.trans hRM
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   have htM₃N : t ∈ normalizer (yamadaM₃ d t : Set G) :=
-    mem_normalizer_sup (hV₃N ((h.yamadaV₃_facts hW d hK hD).1 (mem_sup_right (mem_zpowers t))))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hV₃N ((h.yamadaV₃_facts hW d hK hD).1 (Subgroup.mem_sup_right (mem_zpowers t))))
       (hL₃M₂ (hL₂L₃ htL₂))
   have hkM₃ : ∀ k ∈ d.J₄, k ∈ normalizer (yamadaM₃ d t : Set G) := fun k hk =>
-    mem_normalizer_sup (hJW₃ (hJ₄J hk)) (hJM₂ (hJ₄J hk))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hJW₃ (hJ₄J hk)) (hJM₂ (hJ₄J hk))
   have hCM₃ : ⁅yamadaL₃ d t, d.J₄⁆ ≤ yamadaM₃ d t := (Subgroup.commutator_le).2 fun l hl k hk => by
     have hkt : k * t = t * k := mem_centralizer_singleton_iff.1
       (Subgroup.mem_inf.1 (hJC (hJ₄J hk))).1
@@ -296,9 +301,9 @@ theorem yamadaM₃_eq_commutator_sup (hW : CFSG.Walter.WalterOrderForm) (h : Set
   have hNM₃ : N ≤ yamadaM₃ d t := sup_le hCM₃ le_sup_right
   have hM₃L₃ : yamadaM₃ d t ≤ yamadaL₃ d t := le_sup_left.trans hL.le
   have hL₃N : yamadaL₃ d t ≤ normalizer (N : Set G) := fun l hl =>
-    mem_normalizer_sup (le_normalizer_commutator_left _ _ hl) (hL₃M₂ hl)
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (le_normalizer_commutator_left _ _ hl) (hL₃M₂ hl)
   have hJ₄N : d.J₄ ≤ normalizer (N : Set G) := fun k hk =>
-    mem_normalizer_sup (mem_normalizer_commutator (hJL₃ (hJC (hJ₄J hk)))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator (hJL₃ (hJC (hJ₄J hk)))
       (Subgroup.le_normalizer hk)) (hJM₂ (hJ₄J hk))
   have hJ₄odd : Odd (Nat.card d.J₄) := (odd_card_J d).of_dvd_nat (Subgroup.card_dvd_of_le hJ₄J)
   have hcop : Nat.Coprime (Nat.card d.J₄) (Nat.card (yamadaL₃ d t)) := by
@@ -312,12 +317,12 @@ theorem yamadaM₃_eq_commutator_sup (hW : CFSG.Walter.WalterOrderForm) (h : Set
       (M := yamadaL₃ d t) (N := N) (S := d.J₄) (hNM₃.trans hM₃L₃) hL₃N
       (fun k hk => hJL₃ (hJC (hJ₄J hk))) hJ₄N inferInstance hcop hl fun k hk => by
         rw [show l⁻¹ * (k * l * k⁻¹) = ⁅l⁻¹, k⁆ by simp only [commutatorElement_def]; group]
-        exact mem_sup_left (commutator_mem_commutator (inv_mem hl) hk)
+        exact Subgroup.mem_sup_left (commutator_mem_commutator (inv_mem hl) hk)
     obtain ⟨hcL₃, hcJ⟩ := Subgroup.mem_inf.1 hc
     have hcL₂ : c ∈ yamadaL₂ d t := h.mem_yamadaL₂_of_forall_J₄ hW d hK hD hcL₃ fun k hk => by
       rw [mem_centralizer_iff.1 hcJ k hk, mul_inv_cancel_right, inv_mul_cancel]
       exact one_mem _
-    have := mul_mem (mem_sup_right hcL₂ : c ∈ N ⊔ yamadaL₂ d t) (mem_sup_left hn)
+    have := mul_mem (Subgroup.mem_sup_right hcL₂ : c ∈ N ⊔ yamadaL₂ d t) (Subgroup.mem_sup_left hn)
     exact this
   have hq : 0 < Nat.card K := Nat.card_pos
   have hL₂eq := h.yamadaL₂_eq_sup d hK hD
@@ -331,7 +336,7 @@ theorem yamadaM₃_eq_commutator_sup (hW : CFSG.Walter.WalterOrderForm) (h : Set
     rw [hL, (h.card_yamadaL₃_R₃ hW d hK hD).1] at h1
     exact (Nat.eq_of_mul_eq_mul_left (show 0 < 2 by norm_num) h1).symm
   have hNc : Nat.card K ^ 8 ≤ Nat.card N := by
-    have h1 := Common.card_sup_mul_card_inf_eq (A := N) (B := yamadaL₂ d t)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := N) (B := yamadaL₂ d t)
       (hL₂L₃.trans hL₃N)
     rw [hsup, (h.card_yamadaL₃_R₃ hW d hK hD).1, h.card_yamadaL₂ d hK] at h1
     have h2 : Nat.card K ^ 7 ≤ Nat.card (N ⊓ yamadaL₂ d t : Subgroup G) := by
@@ -350,7 +355,7 @@ theorem yamada_5_30_3 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
   obtain ⟨hNY, -, -, hJB, -⟩ := d.yamada_3_13_3_G
   obtain ⟨-, -, -, -, -, -, hFM, -⟩ := d.inclusions
   have hLM : normalizer (yamadaL₂ d t : Set G) ≤ normalizer (yamadaM₂ d t : Set G) := by
-    have := normalizer_le_normalizer_thompsonSubgroup (yamadaL₂ d t)
+    have := TrialityD4.normalizer_le_normalizer_thompsonSubgroup_D4 (yamadaL₂ d t)
     rwa [h.yamada_5_13_2 d hK hD] at this
   have hNtY : L ⊓ normalizer (d.Y : Set G) ≤ normalizer ((d.Y ⊔ zpowers t : Subgroup G) : Set G) :=
     fun g hg => h.centralizer_inf_normalizer_Y_le d (Subgroup.mem_inf.2
@@ -362,14 +367,14 @@ theorem yamada_5_30_3 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
     (hNtY.trans (le_normalizer_yamadaL₂ d t)).trans hLM
   have hle : d.M ⊔ (d.leviB ⊔ d.J₄) ≤ L ⊓ normalizer (d.Y : Set G) := hNY.ge
   rw [h.yamadaM₃_eq_commutator_sup hW d hK hD, hNY]
-  refine sup_le (fun m hm => Subgroup.le_normalizer (mem_sup_right
-    (mem_sup_left hm : m ∈ yamadaM₂ d t))) (sup_le (fun b hb => ?_) fun k hk => ?_)
-  · have hbN := hle (mem_sup_right (mem_sup_left hb))
-    refine mem_normalizer_sup (mem_normalizer_commutator (hNL₃ hbN)
+  refine sup_le (fun m hm => Subgroup.le_normalizer (Subgroup.mem_sup_right
+    (Subgroup.mem_sup_left hm : m ∈ yamadaM₂ d t))) (sup_le (fun b hb => ?_) fun k hk => ?_)
+  · have hbN := hle (Subgroup.mem_sup_right (Subgroup.mem_sup_left hb))
+    refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator (hNL₃ hbN)
       (Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun k hk =>
         (mem_centralizer_iff.1 (hJB hk) b hb).symm))) (hNM₂ hbN)
-  · have hkN := hle (mem_sup_right (mem_sup_right hk))
-    exact mem_normalizer_sup (mem_normalizer_commutator (hNL₃ hkN) (Subgroup.le_normalizer hk))
+  · have hkN := hle (Subgroup.mem_sup_right (Subgroup.mem_sup_right hk))
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator (hNL₃ hkN) (Subgroup.le_normalizer hk))
       (hNM₂ hkN)
 
 end Local

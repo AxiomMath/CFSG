@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoLeviSection
 public import CFSG.Quasithin.Background.PSL3TwoOrderFour
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.Quasithin.H13.U4ParTwoElem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem char2_branch_false_of_u4Sq
       intro a _ b _
       rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_commute]
       exact hcomm a b
-    have htop := commutator_eq_top_of_surjective (QuotientGroup.mk' Q)
+    have htop := perfect_map_of_surjective (QuotientGroup.mk' Q)
       (QuotientGroup.mk'_surjective Q) hperf
     rw [htop] at hcomm'
     obtain ⟨x, hx⟩ := exists_ne (1 : L ⧸ Q)
@@ -91,7 +92,7 @@ theorem char2_branch_false_of_u4Sq
     by_contra hab
     exact h ⟨a, b, hab⟩
   have hcard : Nat.card (L ⧸ Q) = 20160 :=
-    CFSG.Quasithin.H13.A5.card_of_isPSL34 hPSL
+    Quasithin.Ch1Four.card_of_isPSL_three_four hPSL
   have hH2 : ∃ g : L ⧸ Q, (∃ k : ℕ, g ^ 2 ^ k = 1) ∧ g ^ 2 ≠ 1 := by
     obtain ⟨g, hg4, hg2⟩ := CFSG.Quasithin.exists_sq_ne_one_of_isPSL_three_two hPSL
     exact ⟨g, ⟨2, hg4⟩, hg2⟩
@@ -157,13 +158,5 @@ theorem char2_branch_false_of_u4Sq
     rw [hU54] at h7S
     norm_num at h7S
   · exact hlevi (by simp [CFSG.Quasithin.H13.K1262Two.Char2LeviFamily]) hLM
-
-theorem char2_branch_false_of_levi
-    {S : Type} [Group S] [Finite S] (hC : Char2Rank2List S)
-    {L : Type} [Group L] [Finite L] (j : L →* S) (hj : Function.Injective j)
-    (Q : Subgroup L) [Q.Normal] (hQ : IsPGroup 2 ↥Q)
-    (hperf : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤)
-    (hPSL : CFSG.Quasithin.IsPSL 3 2 2 (L ⧸ Q)) (hnt : ⁅Q, (⊤ : Subgroup L)⁆ ≠ ⊥) : False :=
-  char2_branch_false_of_u4Sq hC j hj Q hQ hperf hPSL hnt
 
 end CFSG.SectionRank.QTK

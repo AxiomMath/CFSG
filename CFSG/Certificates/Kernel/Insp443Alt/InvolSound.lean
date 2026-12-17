@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Insp443Alt.Invol
 public import CFSG.Certificates.Kernel.PermCent.AllPermsCSound
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -86,15 +87,12 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem pow_eq_pow_mod {c : G} {p : ℕ} (hc : c ^ p = 1) (m : ℕ) : c ^ m = c ^ (m % p) := by
-  conv_lhs => rw [← Nat.div_add_mod m p, pow_add, pow_mul, hc, one_pow, one_mul]
-
 theorem conj_pow_eq {c : G} {p : ℕ} (hp : 0 < p) (hc : c ^ p = 1) (s : G) (k j : ℕ) :
     (c ^ k) ^ j * s * ((c ^ k) ^ j)⁻¹ = c ^ (k * j % p) * s * c ^ (p - k * j % p) := by
   have hr : k * j % p ≤ p := (Nat.mod_lt _ hp).le
   have hinv : (c ^ (k * j % p))⁻¹ = c ^ (p - k * j % p) :=
     inv_eq_of_mul_eq_one_right (by rw [← pow_add, Nat.add_sub_cancel' hr, hc])
-  rw [← pow_mul, pow_eq_pow_mod hc (k * j), hinv]
+  rw [← pow_mul, pow_mod_of hc (k * j), hinv]
 
 theorem badG_iff {c : G} {p : ℕ} (hp : 0 < p) (hc : c ^ p = 1) (s : G) {k : ℕ} (hk : k < p) :
     BadG p (c ^ k) s ↔ c ^ k * s * c ^ (p - k) ≠ s ∧ ∀ j < p,

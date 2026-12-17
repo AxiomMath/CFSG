@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceFromYS
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.CrossCharOdd
 public import CFSG.HardMathSupport.Solomon.Coordinator.WeakHolds
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -76,7 +78,7 @@ theorem innerAut_le_map_modelHom (ε : (Y ⧸ Subgroup.center Y) ≃* M) :
   obtain ⟨q, rfl⟩ := ε.surjective m
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
   refine ⟨MulAut.conj y, ⟨y, rfl⟩, ?_⟩
-  rw [modelHom_apply, Lemma123.autQ_conj, Inputs123a.congr_conj]
+  rw [modelHom_apply, Lemma123.autQ_conj, congr_conj_eq]
 
 theorem not_balanced_modelHom [Finite Y] [Finite M] {p : ℕ} (hY : commutator Y = ⊤)
     (ε : (Y ⧸ Subgroup.center Y) ≃* M) {B : Subgroup (MulAut Y)} (h : ¬ IsLocallyOTwoBalanced p 2 B) :
@@ -156,7 +158,7 @@ theorem unitary_heis_core {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDa
     hΔ (le_bot_iff.1 ((BalanceFromYS.localDeltaTwoIn_le_localDeltaIn hp hp2 H D).trans h0.le))
   by_cases h8 : p = 3 ∧ ℓ ^ f = 8
   · obtain ⟨rfl, h8'⟩ := h8
-    obtain ⟨hl2, hf3⟩ := CFSG.HardMathSupport.Solomon.Coordinator.w3_pp_eq_eight h.prime h8'
+    obtain ⟨hl2, hf3⟩ := prime_pow_eq_eight h.prime h8'
     exact (hΔ' (CFSG.HardMathSupport.Solomon.Coordinator.u38_isLocallyBalancedAbs' h hl2 hf3 D hD hDc H hH
       hDH)).elim
   have hDl : D ≤ primeFormD h (idGram K p) := by
@@ -195,9 +197,6 @@ end Cores
 
 section Glue
 
-theorem congr_apply_apply {G H : Type*} [Group G] [Group H] (ϕ : G ≃* H) (f : MulAut G) (x : H) :
-    MulAut.congr ϕ f x = ϕ (f (ϕ.symm x)) := rfl
-
 variable {n : ℕ} {F : Type} [Field F]
 
 @[expose] noncomputable def statedProjEquivProjectiveSL (n : ℕ) (F : Type) [Field F] :
@@ -228,29 +227,18 @@ theorem conjAut_statedProjEquiv (g : GL (Fin n) F) (A A' : StatedSL n F)
   simp only [Units.val_mul, CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe] at h1
   exact h1.symm
 
-theorem mem_normalizer_statedSL (g : GL (Fin n) F) :
-    g ∈ Subgroup.normalizer (StatedSL n F : Set (GL (Fin n) F)) := by
-  have hN : (StatedSL n F).Normal := by
-    rw [CFSG.Open.StatedAPI.statedSL_eq_ker_det]
-    exact MonoidHom.normal_ker _
-  rw [Subgroup.mem_normalizer_iff]
-  intro A
-  refine ⟨fun hA => hN.conj_mem A hA g, fun hA => ?_⟩
-  have := hN.conj_mem _ hA g⁻¹
-  simpa [mul_assoc] using this
-
 theorem actsAsConj_linear {Y : Type*} [Group Y] (θ : (Y ⧸ Subgroup.center Y) ≃* StatedProj (StatedSL n F))
     (b : MulAut Y) (g : GL (Fin n) F)
     (hb : modelHom (θ.trans (statedProjEquivProjectiveSL n F)) b = conjAut n F g) :
     Prop1116Design.ActsAsConj (StatedSL n F) θ g b := by
-  refine ⟨MulAut.congr θ (Lemma123.autQ Y b), ⟨mem_normalizer_statedSL g, fun A A' hA => ?_⟩,
+  refine ⟨MulAut.congr θ (Lemma123.autQ Y b), ⟨GLTheoremA.S267.ModelGen.normalizer_statedSL g, fun A A' hA => ?_⟩,
     fun y => ?_⟩
   · have h1 := conjAut_statedProjEquiv g A A' hA
-    rw [← hb, modelHom_apply, congr_apply_apply, MulEquiv.symm_trans_apply, MulEquiv.symm_apply_apply,
+    rw [← hb, modelHom_apply, congr_apply', MulEquiv.symm_trans_apply, MulEquiv.symm_apply_apply,
       MulEquiv.trans_apply] at h1
-    rw [congr_apply_apply]
+    rw [congr_apply']
     exact (statedProjEquivProjectiveSL n F).injective h1
-  · rw [congr_apply_apply, MulEquiv.symm_apply_apply, Lemma123.autQ_mk]
+  · rw [congr_apply', MulEquiv.symm_apply_apply, Lemma123.autQ_mk]
 
 variable {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
 
@@ -318,11 +306,11 @@ theorem actsAsConj_unitary {n : ℕ} (hn : 1 ≤ n) {Y : Type*} [Group Y]
   refine ⟨MulAut.congr θ (Lemma123.autQ Y b), ⟨mem_normalizer_statedSU h g, fun A A' hA => ?_⟩,
     fun y => ?_⟩
   · have h1 := primeFormConjHom_statedProjEquiv h hn g A A' hA
-    rw [← hb, modelHom_apply, congr_apply_apply, MulEquiv.symm_trans_apply, MulEquiv.symm_apply_apply,
+    rw [← hb, modelHom_apply, congr_apply', MulEquiv.symm_trans_apply, MulEquiv.symm_apply_apply,
       MulEquiv.trans_apply] at h1
-    rw [congr_apply_apply]
+    rw [congr_apply']
     exact (statedProjEquivPrimeFormP h hn).injective h1
-  · rw [congr_apply_apply, MulEquiv.symm_apply_apply, Lemma123.autQ_mk]
+  · rw [congr_apply', MulEquiv.symm_apply_apply, Lemma123.autQ_mk]
 
 end Glue
 
@@ -529,7 +517,7 @@ theorem input19_7_3Lp_holds : BalanceFromYS.Input19_7_3Lp := by
     have : Fact Q.p.Prime := ⟨Q.prime_p⟩
     have hX : CFSG.Blueprint.LieModel (Y ⧸ Subgroup.center Y) .PSU (m + 1) Q.p Q.exponent :=
       CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-        (CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+        (Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA m Q hv e))
     obtain rfl : Q.p = q := char_eq_of_model hp hp2 hq2 hchev _ e hX
       (Or.inr ⟨rfl, by rw [← TauCeti.PrimePower.card_def]; exact hQ⟩)

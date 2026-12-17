@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyEight
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -145,7 +146,7 @@ theorem exists_mul_centralizer_of_pow_five {Q : Type} [Group Q] [Finite Q]
   have ha' : MulAut.conj a = MulAut.conjNormal (H := A) g := by simpa [f] using ha
   have hinj : Function.Injective (MulAut.conj : ↥A →* MulAut ↥A) := by
     rw [← MonoidHom.ker_eq_bot_iff,
-      CFSG.ComponentClassification.InnerActionOrder.conjugation_kernel]
+      conj_ker_eq_center]
     exact center_eq_bot_of_isA5xA5 hA
   have ha_pow : a ^ 5 ^ k = 1 := by
     apply hinj

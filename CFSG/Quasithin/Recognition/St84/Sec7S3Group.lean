@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.W67.CentralExt
 public import CFSG.Quasithin.Recognition.St84.EdgeStabB
 public import CFSG.Quasithin.EmptyFaithful.S1421L2Two
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -205,9 +206,9 @@ theorem exists_commutator_mul_of_fixedPointFree {U R : Subgroup G} [Finite ↥U]
   let φ : ↥U ⧸ N → ↥U ⧸ N := Quotient.map' f hf_rel
   have hφ_inj : Function.Injective φ := by
     intro qa qb hq
-    induction qa using Quotient.inductionOn' with
+    induction qa using Quotient.inductionOn with
     | _ a =>
-    induction qb using Quotient.inductionOn' with
+    induction qb using Quotient.inductionOn with
     | _ b =>
     have hrel : (QuotientGroup.leftRel N) (f a) (f b) := Quotient.exact hq
     rw [QuotientGroup.leftRel_apply] at hrel
@@ -229,7 +230,7 @@ theorem exists_commutator_mul_of_fixedPointFree {U R : Subgroup G} [Finite ↥U]
   intro u hu
   let uu : ↥U := ⟨u, hu⟩
   obtain ⟨v, hv⟩ := hφ_surj (uu : ↥U ⧸ N)
-  induction v using Quotient.inductionOn' with
+  induction v using Quotient.inductionOn with
   | _ v =>
     have hv' : (f v : ↥U ⧸ N) = (uu : ↥U ⧸ N) := hv
     have hdiv : ((f v) / uu : ↥U) ∈ N := QuotientGroup.eq_iff_div_mem.mp hv'
@@ -340,7 +341,7 @@ theorem Hyp30.exists_odd_transitive (h : Hyp30 Γ G) {v : V}
       rw [← inf_kernelOnNeighbors_eq_pCoreOf h hN]
       exact Subgroup.mem_inf.mpr ⟨hxL', mem_kernelOnNeighbors.mpr ⟨hLle hxL', hc⟩⟩
     have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
-      (pCoreOf_isPGroup' (MulAction.stabilizer G v)).to_le (Subgroup.zpowers_le.mpr hxQ)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (MulAction.stabilizer G v)).to_le (Subgroup.zpowers_le.mpr hxQ)
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hx2) ⟨x, Subgroup.mem_zpowers x⟩
     rw [← Subgroup.orderOf_coe] at hk
     have hk' : p = 2 ^ k := by rw [← hxord, hk]

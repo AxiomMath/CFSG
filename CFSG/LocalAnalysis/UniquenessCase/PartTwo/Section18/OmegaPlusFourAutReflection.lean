@@ -10,6 +10,9 @@ public import CFSG.Quasithin.Background.F918Z5ATensor
 public import CFSG.Quasithin.Background.SimsG4OrthPlusModel
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOKronFix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyEvenOrthogonal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 public section
 
@@ -25,12 +28,6 @@ open Matrix
 open scoped Matrix MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Field K] [Finite K] [CharP K 2] in
-theorem o4p_toMat_injective : Function.Injective (OmegaModel.toMat (K := K)) := by
-  intro x y h
-  have := congrArg (OmegaModel.ofMat) h
-  simpa only [OmegaModel.ofMat_toMat] using this
 
 omit [Finite K] in
 theorem o4p_quadPlus_eq_det (v : Fin 2 ⊕ Fin 2 → K) :
@@ -59,11 +56,11 @@ theorem exists_normalized_reflection
     rw [h] at hc
     exact he (by simpa using hc.symm)
   refine ⟨c⁻¹ • e, ?_, ?_⟩
-  · rw [quadPlus_smul, ← hc]
+  · rw [RankThree.GF2n.Smith81.Smith23E1.statedQuadPlus_hom, ← hc]
     field_simp
   · intro v
     have hQ' : StatedQuadPlus 2 K (c⁻¹ • e) = 1 := by
-      rw [quadPlus_smul, ← hc]
+      rw [RankThree.GF2n.Smith81.Smith23E1.statedQuadPlus_hom, ← hc]
       field_simp
     rw [hQ', div_one, polQ_smul_right, ← hc, smul_smul, div_eq_mul_inv]
     congr 1
@@ -101,30 +98,12 @@ theorem adjugate_eq_inv_of_det_eq_one' {S : Matrix (Fin 2) (Fin 2) K} (hS : S.de
   exact (Matrix.inv_eq_right_inv h1).symm
 
 omit [Finite K] [CharP K 2] in
-theorem adjugate_coe_sl2 (x : Matrix.SpecialLinearGroup (Fin 2) K) :
-    ((x : Matrix (Fin 2) (Fin 2) K).adjugate) =
-      ((x⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
-  simp only [Matrix.SpecialLinearGroup.coe_inv]
-
-omit [Finite K] [CharP K 2] in
-theorem adjugate_coe_sl2_inv (x : Matrix.SpecialLinearGroup (Fin 2) K) :
-    (((x⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).adjugate) =
-      ((x : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
-  rw [adjugate_coe_sl2, inv_inv]
-
-omit [Finite K] [CharP K 2] in
-theorem o4p_coe_inv_sl2 (x : Matrix.SpecialLinearGroup (Fin 2) K) :
-    ((x⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      ((x : Matrix (Fin 2) (Fin 2) K))⁻¹ := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, adjugate_eq_inv_of_det_eq_one' x.2]
-
-omit [Finite K] [CharP K 2] in
 theorem coe_mul_inv_sl2 (S x : Matrix.SpecialLinearGroup (Fin 2) K) :
     ((S * x * S⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) =
       (S : Matrix (Fin 2) (Fin 2) K) * (x : Matrix (Fin 2) (Fin 2) K) *
         (S : Matrix (Fin 2) (Fin 2) K)⁻¹ := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, o4p_coe_inv_sl2]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv]
 
 omit [Finite K] [CharP K 2] in
 theorem coe_inv_mul_sl2 (S x : Matrix.SpecialLinearGroup (Fin 2) K) :
@@ -132,7 +111,7 @@ theorem coe_inv_mul_sl2 (S x : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) =
       (S : Matrix (Fin 2) (Fin 2) K)⁻¹ * (x : Matrix (Fin 2) (Fin 2) K) *
         (S : Matrix (Fin 2) (Fin 2) K) := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, o4p_coe_inv_sl2]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv]
 
 omit [Finite K] [CharP K 2] in
 theorem o4p_reflection_mul_self {r : MulAut (StdMod (Fin 2 ⊕ Fin 2) K)}
@@ -147,7 +126,7 @@ theorem o4p_reflection_mul_self {r : MulAut (StdMod (Fin 2 ⊕ Fin 2) K)}
   apply toAddMap_injective
   intro v
   rw [toAddMap_mul, toAddMap_one]
-  apply o4p_toMat_injective
+  apply OmegaModel.toMat_injective
   rw [hR, hR]
   rw [Matrix.adjugate_mul_distrib, Matrix.adjugate_mul_distrib, hSadj,
     CFSG.Quasithin.SimsG4.OrthPlus.adjugate_adjugate_two]
@@ -232,12 +211,12 @@ theorem omegaReflEquiv_reflection (h4 : 4 ≤ Nat.card K)
     intro b a X
     simp only [Matrix.adjugate_mul_distrib, hSadj,
       CFSG.Quasithin.SimsG4.OrthPlus.adjugate_adjugate_two]
-    rw [adjugate_eq_inv_of_det_eq_one' b.2, adjugate_coe_sl2_inv a, o4p_coe_inv_sl2 b]
+    rw [adjugate_eq_inv_of_det_eq_one' b.2, SimsG4.OrthPlus.adjugate_coe_inv a, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv b]
     simp only [Matrix.mul_assoc]
   have hainv : (((a'⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
       Matrix (Fin 2) (Fin 2) K)) =
       S⁻¹ * ((omegaReflEquiv (K := K) h4 γ).1 : Matrix (Fin 2) (Fin 2) K)⁻¹ * S := by
-    rw [o4p_coe_inv_sl2]
+    rw [OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv]
     change (S⁻¹ * ((omegaReflEquiv (K := K) h4 γ).1 : Matrix (Fin 2) (Fin 2) K) * S)⁻¹ =
       S⁻¹ * ((omegaReflEquiv (K := K) h4 γ).1 : Matrix (Fin 2) (Fin 2) K)⁻¹ * S
     rw [Matrix.mul_inv_rev, Matrix.mul_inv_rev, Matrix.nonsing_inv_nonsing_inv S hSunit]
@@ -250,11 +229,11 @@ theorem omegaReflEquiv_reflection (h4 : 4 ≤ Nat.card K)
     rw [hrinv]
     rw [toAddMap_mul, toAddMap_mul, hR]
     rw [toMat_natAut_omegaReflEquiv h4 γ (toAddMap r v), hR v]
-    rw [hmain, hb', hainv, o4p_coe_inv_sl2 (omegaReflEquiv (K := K) h4 γ).1]
+    rw [hmain, hb', hainv, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv (omegaReflEquiv (K := K) h4 γ).1]
   have haction : ∀ v, toAddMap (natAut (StatedOmega (StatedQuadPlus 2 K)) δ) v =
       toAddMap (r * natAut (StatedOmega (StatedQuadPlus 2 K)) γ * r⁻¹) v := by
     intro v
-    apply o4p_toMat_injective
+    apply OmegaModel.toMat_injective
     rw [toMat_natAut_omegaReflEquiv h4 δ v, hδ]
     exact (hmatrix v).symm
   refine ⟨δ, b', a', hδ, hb', ha', ?_⟩
@@ -280,7 +259,7 @@ theorem toMat_semilinearAut (h4 : 4 ≤ Nat.card K)
   have htrans : (((Matrix.SpecialLinearGroup.transpose g₂⁻¹ :
       Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K))ᵀ =
       ((g₂ : Matrix (Fin 2) (Fin 2) K))⁻¹ := by
-    rw [Matrix.SpecialLinearGroup.coe_transpose, Matrix.transpose_transpose, o4p_coe_inv_sl2]
+    rw [Matrix.SpecialLinearGroup.coe_transpose, Matrix.transpose_transpose, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv]
   have hB : ∀ X : Matrix (Fin 2) (Fin 2) K,
       Multiplicative.toAdd (B (Multiplicative.ofAdd X)) =
         (g₁ : Matrix (Fin 2) (Fin 2) K) * X.map σ *
@@ -314,10 +293,10 @@ theorem toMat_semilinearAut_sigma_inv (h4 : 4 ≤ Nat.card K)
   have h := toMat_semilinearAut h4 g₁ g₂ σ (toAddMap A⁻¹ v)
   rw [toAddMap_inv_apply] at h
   have hg₁ : ((g₁ : Matrix (Fin 2) (Fin 2) K))⁻¹ * (g₁ : Matrix (Fin 2) (Fin 2) K) = 1 := by
-    rw [← o4p_coe_inv_sl2, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]
+    rw [← OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]
     rfl
   have hg₂ : ((g₂ : Matrix (Fin 2) (Fin 2) K))⁻¹ * (g₂ : Matrix (Fin 2) (Fin 2) K) = 1 := by
-    rw [← o4p_coe_inv_sl2, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]
+    rw [← OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]
     rfl
   rw [h]
   symm
@@ -345,7 +324,7 @@ theorem coe_conj_slFieldAut (p : Matrix.SpecialLinearGroup (Fin 2) K) (σ : K �
       (p : Matrix (Fin 2) (Fin 2) K) * (x : Matrix (Fin 2) (Fin 2) K).map σ *
         (p : Matrix (Fin 2) (Fin 2) K)⁻¹ := by
   rw [MulAut.mul_apply, MulAut.conj_apply, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul, o4p_coe_inv_sl2, o4p_coe_slFieldAut]
+    Matrix.SpecialLinearGroup.coe_mul, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv, o4p_coe_slFieldAut]
 
 omit [Finite K] [CharP K 2] in
 theorem map_coe_inv_sl2 (σ : K ≃+* K) (x : Matrix.SpecialLinearGroup (Fin 2) K) :
@@ -359,7 +338,7 @@ theorem map_coe_inv_sl2 (σ : K ≃+* K) (x : Matrix.SpecialLinearGroup (Fin 2) 
   have hdet : ((x : Matrix (Fin 2) (Fin 2) K).map σ).det = 1 := by
     simp only [Matrix.det_fin_two, Matrix.map_apply]
     rw [← map_mul, ← map_mul, ← map_sub, hxdet, map_one]
-  rw [o4p_coe_inv_sl2 x, ← adjugate_eq_inv_of_det_eq_one' x.2,
+  rw [OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv x, ← adjugate_eq_inv_of_det_eq_one' x.2,
     ← adjugate_eq_inv_of_det_eq_one' hdet]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -376,7 +355,7 @@ theorem coe_inv_conj_slFieldAut (q : Matrix.SpecialLinearGroup (Fin 2) K) (σ : 
   have hqunit : IsUnit ((q : Matrix (Fin 2) (Fin 2) K).det) := by
     rw [q.2]
     exact isUnit_one
-  rw [o4p_coe_inv_sl2, coe_conj_slFieldAut q σ a]
+  rw [OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv, coe_conj_slFieldAut q σ a]
   change (((q : Matrix (Fin 2) (Fin 2) K) *
       (a : Matrix (Fin 2) (Fin 2) K).map σ *
       (q : Matrix (Fin 2) (Fin 2) K)⁻¹)⁻¹) =
@@ -432,7 +411,7 @@ theorem semilinearAut_conj_coords (h4 : 4 ≤ Nat.card K)
   have haction : ∀ v, toAddMap (natAut (StatedOmega (StatedQuadPlus 2 K)) δ) v =
       toAddMap (A * natAut (StatedOmega (StatedQuadPlus 2 K)) γ * A⁻¹) v := by
     intro v
-    apply o4p_toMat_injective
+    apply OmegaModel.toMat_injective
     rw [toMat_natAut_omegaReflEquiv h4 δ v, hδ]
     exact (hmain v).symm
   refine ⟨δ, hδ, ?_⟩
@@ -472,7 +451,7 @@ theorem trace_coe_conj_slFieldAut (g : Matrix.SpecialLinearGroup (Fin 2) K) (σ 
     ((((MulAut.conj g * slFieldAut σ) x : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K)).trace = σ ((x : Matrix (Fin 2) (Fin 2) K).trace) := by
   rw [coe_conj_slFieldAut, trace_conj_det_one g.2]
-  exact CFSG.ComponentClassification.Burgoyne.O.trace_map_ringEquiv σ (x : Matrix (Fin 2) (Fin 2) K)
+  exact trace_map_ringEquiv σ (x : Matrix (Fin 2) (Fin 2) K)
 
 def reflCoords (S : Matrix.SpecialLinearGroup (Fin 2) K)
     (x : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K) :
@@ -495,9 +474,9 @@ theorem omegaReflEquiv_reflection_sl (h4 : 4 ≤ Nat.card K)
   have hpair : (b', a') = reflCoords S (omegaReflEquiv (K := K) h4 γ) := by
     apply Prod.ext
     · apply Subtype.ext
-      simpa [reflCoords, o4p_coe_inv_sl2 S] using hb'
+      simpa [reflCoords, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv S] using hb'
     · apply Subtype.ext
-      simpa [reflCoords, o4p_coe_inv_sl2 S] using ha'
+      simpa [reflCoords, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv S] using ha'
   exact ⟨δ, hδ.trans hpair, hnat⟩
 
 theorem reflCoords_relation (h4 : 4 ≤ Nat.card K)
@@ -628,7 +607,7 @@ theorem exists_semilinear_of_conj_reflections (hK : Nat.card K = 4)
     have hmem : a ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) :=
       Subgroup.mem_center_iff.mpr (fun g => (ha g).symm)
     have hbot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-      CFSG.Quasithin.H13.U4Par.center_sl2_eq_bot_of_charTwo (F := K)
+      center_specialLinear_two_eq_bot (K := K)
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hmem
   have hnt : ∃ s : Matrix.SpecialLinearGroup (Fin 2) K, s ≠ 1 := by

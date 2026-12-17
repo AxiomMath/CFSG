@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.NumMoved
 public import CFSG.RankThree.PartTwo.Sec10.Item10Std
 public import CFSG.GH74.GLS.C3.Layer1.BkW5Odd
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -147,7 +148,7 @@ theorem map_le_of_sylow {n : ℕ} (H : Subgroup (M ⧸ pPrimeCore 2 M))
   have hSyl : IsSylowOf 2 (S.map (piO M)) ⊤ := by
     have := CFSG.RankThree.PartTwo.Sec12.IsSylowOf.map hS (piO M)
     rwa [Subgroup.map_top_of_surjective _ hsurj] at this
-  have hinf := CFSG.RankThree.PartTwo.Sec10.IsSylowOf.inf_of_isSubnormal hSyl hH
+  have hinf := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal hSyl hH
   have hcardH : Nat.card H = Nat.card (alternatingGroup (Fin (n + 4))) := Nat.card_congr e.toEquiv
   have hinfcard : Nat.card ↥(S.map (piO M) ⊓ H) = 2 ^ k := by rw [hinf.card_eq, hcardH]
   have hSb : Nat.card (S.map (piO M)) ≤ 2 ^ k :=

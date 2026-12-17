@@ -52,7 +52,7 @@ theorem tri_innDiagOn_of_i144Inner {Ω : Type} [Group Ω] [Finite Ω] {X : Subgr
       inv_mem' := fun ha => hinv _ ha }
   refine ⟨φ ^ k, show φ ^ k ∈ I from S.zpow_mem hφI k, ?_⟩
   refine (MI.induces_indRel_iff (Subgroup.zpow_mem _ hxN k) θ).2 ?_
-  rw [FP.indAut_zpow hxN k, map_zpow, (MI.induces_indRel_iff hxN θ).1 hind]
+  rw [F151.sympTrans_indAut_zpow hxN k, map_zpow, (MI.induces_indRel_iff hxN θ).1 hind]
 
 end CFSG.LocalAnalysis.GLTheoremA.I167
 

@@ -64,3 +64,23 @@ theorem isL2OddNonSquare_of_W {J : Subgroup G} (h : IsA7Bar J ∨ IsL2OddW J)
 end Passages
 
 end CFSG.GH74.Generic.BProg.B3
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.S3Sec29Cw
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg
+open CFSG.GH74.Generic.BProg.B3
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {x : G} {y : G} {K : Subgroup G} {A : Subgroup G} {B : Subgroup G} {Q : Subgroup G} {D : Subgroup G} {J : Subgroup G}
+
+public theorem J_comp (h : Ctx29w G x K A B Q y y D J) : IsPCompIn 2 (centralizer ({y} : Set G)) J := by
+  rcases h.obs with h1 | ⟨-, h2, -⟩
+  · exact h1.comp
+  · exact h2.comp
+
+end CFSG.GH74.Generic.BProg.B3.S3Sec29Cw

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNormalizer
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem two_dvd_card_projectiveSL [Finite K] [CharP K 2] (hd : 2 ≤ d) :
     intro h
     obtain ⟨c, -, hc⟩ := mem_scalars.mp (proj_eq_one_iff.mp h)
     have h1 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M ⟨0, by omega⟩ ⟨1, by omega⟩) hc
-    simp [ht, CFSG.LinearGroups.coe_transvection] at h1
+    simp [ht] at h1
   have ht2 : proj d K t ^ 2 = 1 := by
     rw [← map_pow, ht, CFSG.RankThree.CALinearPlane.transvection_pow, Nat.cast_ofNat,
       CharTwo.two_eq_zero, zero_mul]
@@ -114,7 +115,7 @@ theorem ggTorusLift_of_diagonal [Finite K] [CharP K 2] (hd : 2 ≤ d) (hsec : SL
     rw [hbot, Subgroup.mem_bot] at hmem
     obtain ⟨c, -, hc⟩ := mem_scalars.mp (hkerφ _ hmem)
     have h1 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M ⟨0, by omega⟩ ⟨1, by omega⟩) hc
-    simp [CFSG.LinearGroups.coe_transvection] at h1
+    simp at h1
   · refine IsPGroup.map (fun x => ⟨1, ?_⟩) φ
     obtain ⟨y, c, hc⟩ := x
     have h2 : y ^ 2 = 1 := by
@@ -205,12 +206,6 @@ theorem diagonal_of_mem_map_diagSL (T : Subgroup (piProd p d K).ker) :
 
 end Tori
 
-theorem card_rootsOfUnity_of_dvd [Finite K] (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) :
-    Nat.card (rootsOfUnity p K) = p := by
-  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot hp hpK
-  have : NeZero p := ⟨hp.ne_zero⟩
-  exact hζ.card_rootsOfUnity
-
 theorem piProd_surjective (hd : 0 < d) : Function.Surjective (piProd p d K) := by
   classical
   intro v
@@ -220,7 +215,7 @@ theorem piProd_surjective (hd : 0 < d) : Function.Surjective (piProd p d K) := b
 theorem card_ker_piProd [Finite K] (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (hd : 0 < d) :
     Nat.card (piProd p d K).ker = p ^ (d - 1) := by
   have h1 := Subgroup.card_ker_mul_card_of_surjective (f := piProd p d K) (piProd_surjective hd)
-  rw [card_rootsOfUnity_of_dvd hp hpK, Nat.card_fun, card_rootsOfUnity_of_dvd hp hpK,
+  rw [card_rootsOfUnity_prime hp hpK, Nat.card_fun, card_rootsOfUnity_prime hp hpK,
     Nat.card_fin, show p ^ d = p ^ (d - 1) * p by rw [← pow_succ, Nat.sub_add_cancel hd]] at h1
   exact Nat.eq_of_mul_eq_mul_right hp.pos h1
 
@@ -246,7 +241,7 @@ theorem card_ker_evalOne [Finite K] (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) 
     Nat.card (evalOne (p := p) (K := K) hd).ker = p ^ (d - 2) := by
   have h1 := Subgroup.card_ker_mul_card_of_surjective (f := evalOne (p := p) (K := K) hd)
     (evalOne_surjective hd)
-  rw [card_rootsOfUnity_of_dvd hp hpK, card_ker_piProd hp hpK (by omega),
+  rw [card_rootsOfUnity_prime hp hpK, card_ker_piProd hp hpK (by omega),
     show p ^ (d - 1) = p ^ (d - 2) * p by rw [← pow_succ]; congr 1; omega] at h1
   exact Nat.eq_of_mul_eq_mul_right hp.pos h1
 
@@ -278,3 +273,50 @@ theorem ggTorusLift_sub_two [Finite K] [CharP K 2] (hp : p.Prime) (hpK : p ∣ N
     rfl
 
 end CFSG.StandardType.TypeA
+
+end
+
+namespace CFSG.StandardType.SCFourCover
+open Matrix
+open CFSG
+open CFSG.Assembly
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem ggTorusLift_of_normalizes_scalarFree [CharP K 2] {d p r : ℕ}
+    (hsec : TypeA.SLHasSections d K) {E₀ U₀ : Subgroup (SpecialLinearGroup (Fin d) K)}
+    (hE₀ : IsElemAbelian p E₀) (hcard : Nat.card E₀ = p ^ r)
+    (hscal : ∀ g ∈ E₀, g ∈ scalars d K → g = 1) (hU₀ : U₀ ≠ ⊥) (hU₂ : IsPGroup 2 U₀)
+    (hN : E₀ ≤ Subgroup.normalizer (U₀ : Set (SpecialLinearGroup (Fin d) K))) :
+    GGTorusLift p r (projectiveSL d K) := by
+  intro L' _ _ ψ hψ hker hperf
+  obtain ⟨φ, -, hφ⟩ := TypeA.exists_sl_cover hsec ψ hψ hker hperf
+  have hkerφ : ∀ g, φ g = 1 → g ∈ scalars d K := fun g hg =>
+    proj_eq_one_iff.mp (by rw [← hφ, hg, map_one])
+  have hinjE : ∀ g ∈ E₀, ∀ h ∈ E₀, φ g = φ h → g = h := by
+    intro g hg h hh hgh
+    have h1 : φ (g⁻¹ * h) = 1 := by rw [map_mul, map_inv, hgh, inv_mul_cancel]
+    exact inv_mul_eq_one.mp (hscal _ (E₀.mul_mem (E₀.inv_mem hg) hh) (hkerφ _ h1))
+  refine ⟨U₀.map φ, E₀.map φ, ?_, hU₂.map φ,
+    (Subgroup.map_mono hN).trans (Subgroup.le_normalizer_map φ), TableB.isElemAbelian_map hE₀ φ,
+    ?_, ?_⟩
+  · obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU₀
+    obtain ⟨k, hk⟩ := hU₂ u
+    intro hbot
+    have hφu : φ u ∈ U₀.map φ := Subgroup.mem_map_of_mem φ u.2
+    rw [hbot, Subgroup.mem_bot] at hφu
+    refine hu1 (Subtype.ext (slScalar_eq_one_of_pow_two_pow (k := k) (hkerφ _ hφu) ?_))
+    rw [← Subgroup.coe_pow, hk, Subgroup.coe_one]
+  · rw [← hcard]
+    symm
+    refine Nat.card_congr (Equiv.ofBijective (fun g : E₀ => (⟨φ g, g, g.2, rfl⟩ : E₀.map φ))
+      ⟨fun g h hgh => Subtype.ext (hinjE g g.2 h h.2 (congrArg Subtype.val hgh)), ?_⟩)
+    rintro ⟨_, g, hg, rfl⟩
+    exact ⟨⟨g, hg⟩, rfl⟩
+  · rw [eq_bot_iff]
+    rintro x ⟨⟨g, hg, rfl⟩, hx⟩
+    have h1 : proj d K g = 1 := by rw [← hφ]; exact hx
+    rw [hscal g hg (proj_eq_one_iff.mp h1), map_one]
+    exact Subgroup.one_mem _
+
+end CFSG.StandardType.SCFourCover

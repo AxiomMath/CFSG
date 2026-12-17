@@ -39,15 +39,9 @@ section General
 
 variable {X : Type*} [Group X]
 
-theorem mem_centerOf {K : Subgroup X} {x : X} :
-    x ∈ centerOf K ↔ x ∈ K ∧ ∀ y ∈ K, y * x = x * y := by
-  simp only [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-
-theorem centerOf_le (K : Subgroup X) : centerOf K ≤ K := fun _ hx => (mem_centerOf.1 hx).1
-
 theorem le_centralizer_centerOf (K : Subgroup X) :
     K ≤ Subgroup.centralizer (centerOf K : Set X) :=
-  fun p hp => Subgroup.mem_centralizer_iff.2 fun _ hz => ((mem_centerOf.1 hz).2 p hp).symm
+  fun p hp => Subgroup.mem_centralizer_iff.2 fun _ hz => ((A1c.mem_centerOf_iff.1 hz).2 p hp).symm
 
 theorem normalizer_eq_of_le [IsSimpleGroup X] {H K : Subgroup X} (hH : IsCoatom H)
     (hKH : K ≤ H) (hK : K ≠ ⊥) (hle : H ≤ Subgroup.normalizer (K : Set X)) :
@@ -188,7 +182,7 @@ theorem center_elem (D : LocalData H t₁ t₂ s Z w₁ w₂) :
     CFSG.Open.IsElemAbelian 3 (centerOf (Subgroup.closure ({t₁, t₂} : Set X))) ∧
       Nat.card (centerOf (Subgroup.closure ({t₁, t₂} : Set X))) = 9 := by
   refine ⟨⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩, D.card_center⟩
-  · exact (mem_centerOf.1 b.2).2 a (mem_centerOf.1 a.2).1
+  · exact (A1c.mem_centerOf_iff.1 b.2).2 a (A1c.mem_centerOf_iff.1 a.2).1
   · obtain ⟨i, rfl⟩ := (D.Z_mem x).1 hx
     exact D.Z_cube i
 
@@ -202,7 +196,7 @@ theorem mem_normalizer_center [Finite X] (D : LocalData H t₁ t₂ s Z w₁ w�
 theorem normalizer_center_eq [Finite X] [IsSimpleGroup X] (hH : IsCoatom H)
     (D : LocalData H t₁ t₂ s Z w₁ w₂) :
     Subgroup.normalizer (centerOf (Subgroup.closure ({t₁, t₂} : Set X)) : Set X) = H := by
-  refine normalizer_eq_of_le hH ((centerOf_le _).trans D.closure_le) (fun h => ?_)
+  refine normalizer_eq_of_le hH ((A4.centerOf_le _).trans D.closure_le) (fun h => ?_)
     (D.le_of_mem ((le_centralizer_centerOf _).trans (Subgroup.centralizer_le_normalizer _))
       D.mem_normalizer_center)
   have := D.card_center
@@ -221,7 +215,7 @@ theorem centralizer_center_le [Finite X] [IsSimpleGroup X] (hH : IsCoatom H)
   · obtain ⟨i, hi⟩ := D.Z_cent k hk0 hk
     have hZi : Z i ∈ centerOf (Subgroup.closure ({t₁, t₂} : Set X)) := (D.Z_mem _).2 ⟨i, rfl⟩
     have h1 : Z i * (s ^ k * p) = s ^ k * p * Z i := Subgroup.mem_centralizer_iff.1 hy _ hZi
-    have h2 : p * Z i = Z i * p := (mem_centerOf.1 hZi).2 p hp
+    have h2 : p * Z i = Z i * p := (A1c.mem_centerOf_iff.1 hZi).2 p hp
     refine absurd (mul_right_cancel (b := p) ?_) hi
     rw [mul_assoc, ← h2, ← mul_assoc, ← h1, ← mul_assoc]
 

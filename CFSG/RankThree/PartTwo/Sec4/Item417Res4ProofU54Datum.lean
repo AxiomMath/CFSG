@@ -7,8 +7,12 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Transport
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78T2.K2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -85,17 +87,6 @@ theorem normalizer_cj (k : G) (H : Subgroup G) :
     rw [mem_cj_iff, hn, mem_cj_iff]
     have e1 : k⁻¹ * n * k * (k⁻¹ * x * k) * (k⁻¹ * n * k)⁻¹ = k⁻¹ * (n * x * n⁻¹) * k := by group
     rw [e1]
-
-omit [Finite G] in
-theorem two_mul_lt_two_pow {e : ℕ} (he : 3 ≤ e) : 2 * e < 2 ^ e := by
-  induction e with
-  | zero => omega
-  | succ n ih =>
-    rcases Nat.lt_or_ge n 3 with hn | hn
-    · interval_cases n <;> omega
-    · have := ih hn
-      rw [pow_succ]
-      omega
 
 theorem isSylowOf_cj_top {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (g : G) :
     IsSylowOf 2 (cj g S) ⊤ := by
@@ -233,7 +224,7 @@ theorem T2Loc.strongClosure (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {a : G}
       at h2
   have hYU' : cj k Z ≤ U' := hYY ▸ hY'U'
   set K := Subgroup.normalizer ((cj k Z : Subgroup G) : Set G) with hK
-  have hU'K : U' ≤ K := fun u hu => mem_normalizer_of_conj_mem fun x hx => by
+  have hU'K : U' ≤ K := fun u hu => mem_normalizer_of_forall_conj_mem fun x hx => by
     have hux : u * x = x * u := (hU'el u hu x (hYU' hx)).1
     rw [show u * x * u⁻¹ = x by rw [hux]; group]
     exact hx

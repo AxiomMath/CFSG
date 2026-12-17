@@ -5,6 +5,8 @@ public import CFSG.LieType.SeitzGeneration.OrthDfourBig
 public import CFSG.LieType.SeitzGeneration.ExcTorusF4
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutMain
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 set_option linter.unusedSectionVars false
 
@@ -15,17 +17,6 @@ namespace CFSG.HardMathSupport.Lang.AnisoF4
 section Descent
 
 open scoped commutatorElement
-
-theorem commutator_mul_central {G : Type*} [Group G] (c1 c2 z1 z2 : G) (h1 : ∀ g, g * z1 = z1 * g)
-    (h2 : ∀ g, g * z2 = z2 * g) : ⁅c1 * z1, c2 * z2⁆ = ⁅c1, c2⁆ := by
-  have hz1 : ∀ g, z1 * g * z1⁻¹ = g := fun g => by rw [← h1 g, mul_inv_cancel_right]
-  have hz2 : ∀ g, z2 * g * z2⁻¹ = g := fun g => by rw [← h2 g, mul_inv_cancel_right]
-  simp only [commutatorElement_def]
-  calc c1 * z1 * (c2 * z2) * (c1 * z1)⁻¹ * (c2 * z2)⁻¹
-      = c1 * (z1 * (c2 * z2) * z1⁻¹) * c1⁻¹ * (c2 * z2)⁻¹ := by group
-    _ = c1 * (c2 * z2) * c1⁻¹ * (c2 * z2)⁻¹ := by rw [hz1]
-    _ = c1 * c2 * (z2 * c1⁻¹ * z2⁻¹) * c2⁻¹ := by group
-    _ = c1 * c2 * c1⁻¹ * c2⁻¹ := by rw [hz2]
 
 variable {G Q : Type*} [Group G] [Group Q] {p : ℕ} [Fact p.Prime]
 
@@ -87,7 +78,7 @@ theorem closure_centralizers_of_quotient [Finite G] (π : G →* Q) (hπ : Funct
   intro a _ b _
   obtain ⟨c1, hc1, z1, hz1, rfl⟩ := hCZ a
   obtain ⟨c2, hc2, z2, hz2, rfl⟩ := hCZ b
-  rw [commutator_mul_central c1 c2 z1 z2 (Subgroup.mem_center_iff.mp hz1)
+  rw [commutatorElement_mul_of_central c1 c2 z1 z2 (Subgroup.mem_center_iff.mp hz1)
     (Subgroup.mem_center_iff.mp hz2)]
   rw [commutatorElement_def]
   exact C.mul_mem (C.mul_mem (C.mul_mem hc1 hc2) (C.inv_mem hc1)) (C.inv_mem hc2)
@@ -140,18 +131,6 @@ open CFSG.Open CFSG.LieType.SeitzGeneration
 
 variable {G Q H : Type*} [Group G] [Group Q] [Group H] {p : ℕ} [Fact p.Prime]
 
-theorem card_map_eq_of_disjoint {A B : Type*} [Group A] [Group B] (φ : A →* B) {E : Subgroup A}
-    (h : Disjoint E φ.ker) : Nat.card (E.map φ) = Nat.card E := by
-  have hinj : Function.Injective (φ.comp E.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have hx' : (x : A) ∈ φ.ker := hx
-    exact Subtype.ext (Subgroup.disjoint_def.mp h x.2 hx')
-  have hrange : (φ.comp E.subtype).range = E.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem disjoint_ker_of_exponent [Finite G] (φ : G →* Q) (hcop : ¬ p ∣ Nat.card φ.ker)
     {E : Subgroup G} (hE : ∀ x ∈ E, x ^ p = 1) : Disjoint E φ.ker := by
   rw [Subgroup.disjoint_def]
@@ -192,9 +171,9 @@ theorem rankLE2_of_cover [Finite G] (π : G →* Q) (hπ : Function.Surjective �
   obtain ⟨E', hmap, hdis, hE'⟩ := exists_lift_elemAbelian π hπ hπc hF
   have h1 : Nat.card F = Nat.card E' := by
     rw [← hmap]
-    exact card_map_eq_of_disjoint π hdis
+    exact card_map_of_disjoint_ker π hdis
   have h2 : Nat.card (E'.map Ψ) = Nat.card E' :=
-    card_map_eq_of_disjoint Ψ (disjoint_ker_of_exponent Ψ hΨc hE'.2)
+    card_map_of_disjoint_ker Ψ (disjoint_ker_of_exponent Ψ hΨc hE'.2)
   rw [h1, ← h2]
   exact hH _ (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE' Ψ)
 
@@ -288,12 +267,12 @@ theorem iSup_b4Chain_le_closure_centralizers {K : Type} [Field K] [Finite K] (h2
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← card_map_eq_of_disjoint Ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, card_map_eq_of_disjoint π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
+    rw [hEbar, card_map_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := orthogonalOddLow_of_residual orthSelfDualTwoBlocks (r := 4) (by norm_num) hp hp2
     hpK h2 hrk Ebar hEbarea hcardEbar
   have hG := closure_centralizers_of_quotient π hπsurj hZ.le hπcop hperf E' hE'ea.2 hmodel

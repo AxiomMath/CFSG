@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.E2.Cases
 public import CFSG.GH74.AS16.Pairs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -51,7 +53,7 @@ theorem false_of_elemAb27 {G : Type} [Group G] [Finite G] (he : Assembly.evenRan
     rw [Nat.card_zpowers, hr]
     norm_num
   have hAP : A ≤ normalizer (zpowers r : Set G) := by
-    rw [CFSG.GH74.AS16.normalizer_zpowers_eq_centralizer hr]
+    rw [normalizer_zpowers_eq hr]
     exact hAc
   have h3 := three_le_evenRank (p := 3) (by norm_num) (by norm_num) hP hP2 hA
     (by rw [hcard]; norm_num) hAP

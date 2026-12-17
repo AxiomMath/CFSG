@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Th.Spec.DceCore
 public import CFSG.Certificates.Kernel.DceTwWalk
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,10 +25,10 @@ structure RecGood (el : Bool) (ND NO R : ℕ) : Prop where
 theorem recOK_spec {el : Bool} {ND NO R : ℕ} (h : DceS.recOK ND NO el R = true) :
     RecGood el ND NO R := by
   unfold DceS.recOK at h
-  obtain ⟨e1, r⟩ := andB_iff.1 h
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, e5⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 h
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, e5⟩ := stAndB.1 r
   refine ⟨Nat.blt_eq.mp e1, Nat.blt_eq.mp e2, Nat.le_of_ble_eq_true e3,
     Nat.eq_of_beq_eq_true e4, fun hel => ?_⟩
   rw [hel] at e5
@@ -103,7 +105,7 @@ theorem stepU_shape {HB GB TB : ℕ → ℕ} {nT W Wi : ℕ} {isU : Bool} {R dir
   cases h1 : andB (Nat.blt 0 (rJ R)) (Nat.blt e nT)
   · rw [h1] at h
     exact absurd rfl h
-  obtain ⟨h1a, h1b⟩ := andB_iff.1 h1
+  obtain ⟨h1a, h1b⟩ := stAndB.1 h1
   rw [h1] at h
   refine ⟨Nat.blt_eq.mp h1a, Nat.blt_eq.mp h1b, ?_⟩
   dsimp only at h ⊢
@@ -115,7 +117,7 @@ theorem stepU_shape {HB GB TB : ℕ → ℕ} {nT W Wi : ℕ} {isU : Bool} {R dir
           (sPi S)))
     · rw [h3] at h
       exact absurd rfl h
-    · obtain ⟨h3a, h3b⟩ := andB_iff.1 h3
+    · obtain ⟨h3a, h3b⟩ := stAndB.1 h3
       exact Or.inl ⟨rfl, Nat.eq_of_beq_eq_true h3a, Nat.eq_of_beq_eq_true h3b, rfl⟩
   · rw [h2] at h
     dsimp only at h ⊢
@@ -124,7 +126,7 @@ theorem stepU_shape {HB GB TB : ℕ → ℕ} {nT W Wi : ℕ} {isU : Bool} {R dir
           (mul24 (mul24 (mat HB (lo20 (e40 GB (Nat.sub (rJ R) 1)))) (rFI R)) (sPi S)))
     · rw [h3] at h
       exact absurd rfl h
-    · obtain ⟨h3a, h3b⟩ := andB_iff.1 h3
+    · obtain ⟨h3a, h3b⟩ := stAndB.1 h3
       exact Or.inr ⟨rfl, Nat.eq_of_beq_eq_true h3a, Nat.eq_of_beq_eq_true h3b, rfl⟩
 
 theorem stepL_shape {HB GB TB : ℕ → ℕ} {TL VL nT W Wi c R dir e S : ℕ} (hTV : TL ≠ VL)
@@ -575,7 +577,7 @@ theorem walkGo_spec (FB HB GB TB : ℕ → ℕ) (sh wd LT TL VL NL nT W Wi : ℕ
       cases hc : orB (Nat.beq (n - (k + 1)) ft) (Nat.blt (bits J 1 20) i)
       · exact Or.inl rfl
       · dsimp only
-        rw [strictN_eq]
+        rw [KS.Ord.strictN_eqO]
         apply ext _ _ _ _ (ih _ _ _)
         refine Or.inr ⟨hN, _, _, _, rfl, ?_, ?_⟩
         · cases el <;> rfl
@@ -589,15 +591,10 @@ theorem walkGo_spec (FB HB GB TB : ℕ → ℕ) (sh wd LT TL VL NL nT W Wi : ℕ
       dsimp only [notB]
       exact ext _ _ (Or.inl ⟨hN, rfl, rfl⟩) _ (ih _ _ _)
 
-theorem lor_shl_eq {a b k : ℕ} (ha : a < 2 ^ k) :
-    Nat.lor a (Nat.shiftLeft b k) = a + b * 2 ^ k := by
-  change a ||| b <<< k = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt ha, Nat.shiftLeft_eq, Nat.add_comm]
-
 theorem lor_dec {a b a' b' : ℕ} (ha : a < 2 ^ 584) (ha' : a' < 2 ^ 584)
     (h : Nat.lor a (Nat.shiftLeft b 584) = Nat.lor a' (Nat.shiftLeft b' 584)) :
     a = a' ∧ b = b' := by
-  rw [lor_shl_eq ha, lor_shl_eq ha'] at h
+  rw [lor_shl ha, lor_shl ha'] at h
   have h1 : a = a' := by
     have := congrArg (· % 2 ^ 584) h
     simp only [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt ha'] at this
@@ -607,7 +604,7 @@ theorem lor_dec {a b a' b' : ℕ} (ha : a < 2 ^ 584) (ha' : a' < 2 ^ 584)
 
 theorem lor_ge {a b : ℕ} (ha : a < 2 ^ 584) (hb : 0 < b) :
     2 ^ 584 ≤ Nat.lor a (Nat.shiftLeft b 584) := by
-  rw [lor_shl_eq ha]
+  rw [lor_shl ha]
   exact Nat.le_trans (Nat.le_mul_of_pos_left _ hb) (Nat.le_add_left _ _)
 
 theorem mkSt_lt {D p : ℕ} (hD : D < 256) (hp : p < 2 ^ 576) : mkSt D p < 2 ^ 584 := by
@@ -648,12 +645,12 @@ theorem walkOK_spec {FB HB GB TB WD : ℕ → ℕ} {sh wd LT TL VL NL ND nH nT n
         Nat.lor (mkSt D0 (mul24 (mat HB a) (mat HB b))) (Nat.shiftLeft ident24 584) := by
   unfold walkOK at h
   beta_reduce at h
-  obtain ⟨e1, r⟩ := andB_iff.1 h
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, r⟩ := andB_iff.1 r
-  obtain ⟨e5, r⟩ := andB_iff.1 r
-  obtain ⟨e6, e7⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 h
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, r⟩ := stAndB.1 r
+  obtain ⟨e5, r⟩ := stAndB.1 r
+  obtain ⟨e6, e7⟩ := stAndB.1 r
   exact ⟨_, Nat.blt_eq.mp e1, _, Nat.blt_eq.mp e2, _, Nat.blt_eq.mp e3, _, Nat.blt_eq.mp e4,
     _, _, _, Nat.blt_eq.mp e5, notB_iff.1 e6, Nat.eq_of_beq_eq_true e7⟩
 
@@ -1057,11 +1054,11 @@ theorem treeOK_spec {HB GB : ℕ → ℕ} {el : Bool} {nx R : ℕ} (h : DceS.tre
     0 < rJ R ∧ rDp R = nx ∧ rD R < nx ∧ rPi R = ident24 ∧ (el = true → rN R = ident24) ∧
       (nx = 1 → gm HB GB (rJ R - 1) = ident24) := by
   unfold DceS.treeOK at h
-  obtain ⟨e1, r⟩ := andB_iff.1 h
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, r⟩ := andB_iff.1 r
-  obtain ⟨e5, e6⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 h
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, r⟩ := stAndB.1 r
+  obtain ⟨e5, e6⟩ := stAndB.1 r
   refine ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2, Nat.blt_eq.mp e3, Nat.eq_of_beq_eq_true e4,
     fun hel => ?_, fun hnx => ?_⟩
   · rw [hel] at e5
@@ -1076,12 +1073,12 @@ theorem axiomOK_spec {HB : ℕ → ℕ} {nH Jf R : ℕ} {el : Bool}
       (el = true → rN R = rFI R) := by
   unfold DceS.axiomOK at h
   beta_reduce at h
-  obtain ⟨e1, r⟩ := andB_iff.1 h
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, r⟩ := andB_iff.1 r
-  obtain ⟨e5, r⟩ := andB_iff.1 r
-  obtain ⟨e6, e7⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 h
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, r⟩ := stAndB.1 r
+  obtain ⟨e5, r⟩ := stAndB.1 r
+  obtain ⟨e6, e7⟩ := stAndB.1 r
   refine ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3, _,
     Nat.blt_eq.mp e4, _, Nat.blt_eq.mp e5, Nat.eq_of_beq_eq_true e6, fun hel => ?_⟩
   rw [hel] at e7
@@ -1117,7 +1114,7 @@ theorem exists_w {nxf : ℕ → ℕ}
     · exact h
     · omega
     · omega
-  refine exists_tree NF (fun i => nxf (i + 1) = nxf i + 1) (fun i => rD (rec FB sh wd i))
+  refine exists_tree_w NF (fun i => nxf (i + 1) = nxf i + 1) (fun i => rD (rec FB sh wd i))
     (fun i => rDp (rec FB sh wd i)) (fun i => uv φ HB GB (x TL) (rJ (rec FB sh wd i)))
     (fun i hi ht => ?_) (fun i hi i' hi' ht ht' e => ?_)
   · obtain ⟨-, h2, h3, -⟩ := treeOK_spec (htree i hi ht)

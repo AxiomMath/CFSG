@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.FiveStdKList
 public import CFSG.Certificates.Kernel.FiveStdKDiagSound
+import CFSG.Init.Core
 
 public section
 
@@ -25,7 +26,7 @@ theorem commE_codeE (x y : E) :
     commE x y = Nat.beq (mulK (codeE x) (codeE y)) (mulK (codeE y) (codeE x)) := by
   rw [← codeE_mulE, ← codeE_mulE]
   unfold commE
-  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq']
+  rw [Bool.eq_iff_iff, beq_iff_eq, nat_beq_iff]
   exact codeE_injective.eq_iff.symm
 
 theorem nodupL_codeE (L : List E) : nodupL L = true ↔ (L.map codeE).Nodup := by

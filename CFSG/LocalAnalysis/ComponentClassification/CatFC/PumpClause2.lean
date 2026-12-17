@@ -13,16 +13,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer (alt_degree_unique card_eq_of_alt_equiv)
 open CFSG.OddStandard.AltStdSec (not_oddLieType_alt not_evenLieType_alt)
 
-theorem oddLieType_transport {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : OddLieType X) : OddLieType Y := by
-  obtain ⟨t, n, p, f, hp, hp2, hadm, hm⟩ := h
-  exact ⟨t, n, p, f, hp, hp2, hadm, CFSG.Blueprint.LieModel.of_mulEquiv e hm⟩
-
-theorem evenLieType_transport {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : EvenLieType X) : EvenLieType Y := by
-  obtain ⟨t, n, f, hadm, hm⟩ := h
-  exact ⟨t, n, f, hadm, CFSG.Blueprint.LieModel.of_mulEquiv e hm⟩
-
 theorem sporOrd_pos_lt (s : TauCeti.SporadicName) :
     0 < AGLEmbedding.sporOrd s ∧ AGLEmbedding.sporOrd s < 10 ^ 54 := by
   cases s <;> norm_num [AGLEmbedding.sporOrd]
@@ -69,7 +59,7 @@ theorem clause2_of_inputs (I : ArmInputs) [IsSimpleGroup S] (hna : ∃ a b : S, 
     rcases hD' with hO | hL
     · obtain ⟨eA⟩ := hA
       exact not_oddLieType_alt I.order (m := 2 * j) (by omega)
-        (oddLieType_transport eA hO)
+        (RankTwoOddLie.oddLieType_of_equiv eA hO)
     · have hadmL : StatedLieAdmissible .PSL 2 2 3 :=
         ⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩
       obtain ⟨-, h1, -⟩ := I.order _ .PSL 2 2 3 hadmL hL

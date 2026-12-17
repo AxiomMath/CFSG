@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79Model
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Chain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -22,7 +24,7 @@ theorem sec63_no_om5_om6p [Finite G] (hP : Asc82Tab6P) (hHyp : Asc82Hyp62 G) {Z 
   obtain ⟨x, y, hx, hy, -, hZc, hYc, hZY, hcomm⟩ := h
   have hL : IsOm6P Y := ⟨hYc.isQuasisimple, hY⟩
   have hH : Hyp62At Y := hHyp Y ⟨y, hy, hYc⟩ hY
-  have hxN : x ∈ normalizer (Y : Set G) := sec63_mem_normalizer_of_comm hcomm
+  have hxN : x ∈ normalizer (Y : Set G) := z_mem_normalizer_of_comm hcomm
   have hZin : IsComponentIn Z (Y ⊓ centralizer ({x} : Set G)) :=
     hZc.mono (le_inf hZY hZc.le) inf_le_right
   have hZle : Z ≤ layerCent Y x := hZin.le_layerCent
@@ -39,7 +41,7 @@ theorem sec63_no_om5_om6p [Finite G] (hP : Asc82Tab6P) (hHyp : Asc82Hyp62 G) {Z 
       intro a ha
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp hc a ha)
-    have hbot' := commutator_zpowers_eq_bot_of_le_centralizer hYx
+    have hbot' := commutator_zpowers_eq_bot_of_le hYx
     rw [hcomm] at hbot'
     exact hYc.ne_bot hbot'
   · exact hbot ((hP.layer_trivial G Y hL x hx hxN).mpr (Or.inl h4))

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCtX
 public import CFSG.GH74.GLS.SP.Local.SPLCtStage2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -109,7 +113,7 @@ theorem SPLCtT.y_norm_T₀T₁ {T T₀ T₁ : Subgroup G} {y : G} (hT : SPLCtT D
     zpowers y ≤ normalizer ((T₀ ⊔ T₁ : Subgroup G) : Set G) := by
   have hnorm : ∀ g ∈ T, ∀ a ∈ T₀ ⊔ T₁, g * a * g⁻¹ ∈ T₀ ⊔ T₁ := by
     intro g hg a ha
-    obtain ⟨a₀, ha₀, a₁, ha₁, rfl⟩ := mem_sup_of_commute hT.T₀_T₁ ha
+    obtain ⟨a₀, ha₀, a₁, ha₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hT.T₀_T₁ ha
     have : g * (a₀ * a₁) * g⁻¹ = (g * a₀ * g⁻¹) * (g * a₁ * g⁻¹) := by group
     rw [this]
     exact Subgroup.mul_mem_sup (hT.T₀_norm g hg a₀ ha₀) (hT.T₁_norm g hg a₁ ha₁)
@@ -306,7 +310,7 @@ theorem ct_Ax (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) {u : G} (hud : SPLCtUD
     obtain ⟨k, hk⟩ := h4
     have hjh : q' ^ j = h ^ k := by
       rw [hk, zpow_mul, hh]; norm_cast
-    rcases zpow_cases_two' hh2 k with h5 | h5
+    rcases zpow_eq_one_or_self_of_orderOf_eq_two hh2 k with h5 | h5
     · exfalso
       apply htu₁ne
       rw [← hj, hjh, h5]
@@ -314,7 +318,7 @@ theorem ct_Ax (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) {u : G} (hud : SPLCtUD
   have hq'T : q' ∈ T := hQ'T hq'Q'
   have hq'notin : q' ∉ T₀ ⊔ T₁ := by
     intro hmem
-    obtain ⟨t₀, ht₀, t₁, ht₁, hq'e⟩ := mem_sup_of_commute hT.T₀_T₁ hmem
+    obtain ⟨t₀, ht₀, t₁, ht₁, hq'e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hT.T₀_T₁ hmem
     have h1 := dihedral_pow_exp hn3 T₀ hT.T₀_dih t₀ ht₀
     have h2 := dihedral_pow_exp hn3 T₁ hT.T₁_dih t₁ ht₁
     have : q' ^ (2 ^ (D.n - 2)) = 1 := by
@@ -323,7 +327,7 @@ theorem ct_Ax (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) {u : G} (hud : SPLCtUD
     exact htu₁ne this
   have hTeq : T = (T₀ ⊔ T₁) ⊔ zpowers y := hT.T_eq
   have hq'T' : q' ∈ (T₀ ⊔ T₁) ⊔ zpowers y := hTeq ▸ hq'T
-  obtain ⟨w₁, hw₁, k, hk, hq'wk⟩ := sup_decomp_of_le_normalizer hT.y_norm_T₀T₁ hq'T'
+  obtain ⟨w₁, hw₁, k, hk, hq'wk⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hT.y_norm_T₀T₁ hq'T'
   have hy2 : orderOf y = 2 := by
     refine orderOf_eq_prime (by rw [pow_two]; exact hT.y_sq) ?_
     intro h1
@@ -331,12 +335,12 @@ theorem ct_Ax (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) {u : G} (hud : SPLCtUD
     rw [h1]; exact one_mem _
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hk
   have hq'wy : q' = w₁ * y := by
-    rcases zpow_cases_two' hy2 j with h | h
+    rcases zpow_eq_one_or_self_of_orderOf_eq_two hy2 j with h | h
     · exfalso
       apply hq'notin
       rw [hq'wk, h, mul_one]; exact hw₁
     · rw [hq'wk, h]
-  obtain ⟨t₀, ht₀, t₁, ht₁, hw₁e⟩ := mem_sup_of_commute hT.T₀_T₁ hw₁
+  obtain ⟨t₀, ht₀, t₁, ht₁, hw₁e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hT.T₀_T₁ hw₁
   have ht₁I : t₁ ∈ D.Ict := by
     have : t₁ ∈ T ⊓ D.Ict := hT.T₁_eq ▸ ht₁
     exact this.2

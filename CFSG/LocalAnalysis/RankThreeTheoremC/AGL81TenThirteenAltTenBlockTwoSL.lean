@@ -25,6 +25,8 @@ public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.Background.F1Models
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -84,23 +86,6 @@ theorem sq_centralizes_of_card_three {Y : Type*} [Group Y] {Z : Subgroup Y} (hZ 
   intro z hz
   obtain ⟨m, rfl⟩ := hmem z hz
   rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, hfix]
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      simpa using h1
-    exact this ▸ hy
 
 omit [Finite G] in
 theorem map_subgroupOf_eq_range {N I : Subgroup G} (hIN : I ≤ N) {Q : Type*} [Group Q]
@@ -167,7 +152,7 @@ theorem mem_normalizer_and_inner_of_map {N I₀ : Subgroup G} {Q : Type*} [Group
       rw [hxv]
       group
   have hI : I₁ = I₀ := eq_of_map_eq_of_isPGroup_ker ψ hψ h₁N hIN h₁s hIs h₁p hIp he
-  have hsI : s ∈ normalizer (I₀ : Set G) := mem_normalizer_of_map_conj_eq hI
+  have hsI : s ∈ normalizer (I₀ : Set G) := mem_normalizer_of_map_conj_eq_self hI
   obtain ⟨⟨j, hj⟩, hjc⟩ := hc
   refine ⟨hsI, j, hj, fun x hx => ?_⟩
   have hsx : s * x * s⁻¹ ∈ I₀ := (mem_normalizer_iff.mp hsI x).mp hx
@@ -220,18 +205,6 @@ theorem inf_centralizer_map_conj {Y : Type*} [Group Y] (A : Subgroup Y) (g : Y) 
 section SLThree
 
 variable {K : Type} [Field K]
-
-theorem card_center_slThree [Finite K] (hK : Nat.card K = 4) :
-    Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) K)) = 3 := by
-  classical
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 3)).toEquiv]
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have htop : rootsOfUnity (Fintype.card (Fin 3)) K = ⊤ := by
-    rw [eq_top_iff]
-    intro u _
-    rw [mem_rootsOfUnity, Fintype.card_fin, ← h3]
-    exact pow_card_eq_one'
-  rw [htop, Subgroup.card_top, h3]
 
 theorem card_inf_centralizer_of_bijective [Finite K] (hK : Nat.card K = 4) {Y : Type*} [Group Y]
     {A : Subgroup Y} (ρ : SpecialLinearGroup (Fin 3) K →* ↥A) (hρ : Function.Bijective ρ) :
@@ -330,7 +303,7 @@ theorem sq_facts_of_slThree {X L : Subgroup G} (hL : IsTwoPrimeComponent X L) {t
   set L' := L.map (MulAut.conj t).toMonoidHom with hL'
   have hL'c := isTwoPrimeComponent_map_conj hL htX
   have hLb' : barM X L' = (barM X L).map (MulAut.conj tb).toMonoidHom := barM_map_conj hL.le htX
-  have h12 := hcomm_of (CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hL.component
+  have h12 := hcomm_of (UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hL.component
     hL'c.component (barM_map_conj_ne hL htX htL))
   have hZb' : barM X L' ⊓ centralizer (barM X L' : Set (↥X ⧸ CFSG.pCore 2 ↥X)) =
       Zb.map (MulAut.conj tb).toMonoidHom := by
@@ -366,7 +339,7 @@ theorem sq_facts_of_slThree {X L : Subgroup G} (hL : IsTwoPrimeComponent X L) {t
   set L'' := L.map (MulAut.conj (t ^ 2)).toMonoidHom with hL''
   have hLb'' : barM X L'' = (barM X L).map (MulAut.conj (tb ^ 2)).toMonoidHom := by
     rw [hL'', barM_map_conj hL.le ht2X, htb2]
-  have h13 := hcomm_of (CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hL.component
+  have h13 := hcomm_of (UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hL.component
     (isTwoPrimeComponent_map_conj hL ht2X).component (barM_map_conj_ne hL ht2X hne))
   have hL'L'' : L'.map (MulAut.conj t).toMonoidHom = L'' := by
     rw [hL', hL'', Subgroup.map_map]
@@ -377,7 +350,7 @@ theorem sq_facts_of_slThree {X L : Subgroup G} (hL : IsTwoPrimeComponent X L) {t
     group
   have hne' : L'.map (MulAut.conj t).toMonoidHom ≠ L' := fun h =>
     htL (Subgroup.map_injective (MulAut.conj t).injective h)
-  have h23 := hcomm_of (CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hL'c.component
+  have h23 := hcomm_of (UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hL'c.component
     (isTwoPrimeComponent_map_conj hL'c htX).component (barM_map_conj_ne hL'c htX hne'))
   rw [hL'L''] at h23
   have hZb'' : barM X L'' ⊓ centralizer (barM X L'' : Set (↥X ⧸ CFSG.pCore 2 ↥X)) =
@@ -524,7 +497,7 @@ theorem exists_mem_conj_of_slThree {Y : Type} [Group Y] [Finite Y] {Lb Pb : Subg
     rw [hγ, hw] at h2
     simpa using h2
   refine ⟨(ρ g : Y), ?_, hconj⟩
-  apply mem_of_mem_normalizer_of_isParabolicTwo hpar (ρ g).2
+  apply HardMathSupport.Curtis.UnitaryLevi.mem_of_mem_normalizer_of_isParabolicTwo_d hpar (ρ g).2
   rw [mem_normalizer_iff]
   intro x
   constructor
@@ -641,7 +614,7 @@ theorem kFactBlockAFive_two_nineThreeTwo (hOF : KFactCompParabOneFive)
     ⟨⟨le_top, hCs, hCq⟩, hCA5⟩
   have hCP : CompParab (barM X L) (barM X (normalizer (S : Set G) ⊓ L)) :=
     ⟨hL.component, h2.1,
-      odd_card_center_of_pCore_eq_bot (pCore_barM_eq_bot hL.toIsTwoPrimeComponent),
+      GroupTheory.odd_card_center_of_pCore (pCore_barM_eq_bot hL.toIsTwoPrimeComponent),
       h2.2.1, barM_inf_normalizer_ne hA hL, ne_borel_of_alt5 hPL hCA5⟩
   rcases hOF _ _ _ hCP _ hC5 with ⟨E, hEL, hE, hE9, hEC⟩ | ⟨ρ, -, i, hρb, -, hi, hflag⟩
   · have := four_le_pRank_of_two_blocks hL.toIsTwoPrimeComponent htX htL hEL hE hE9 hEC
@@ -652,7 +625,7 @@ theorem kFactBlockAFive_two_nineThreeTwo (hOF : KFactCompParabOneFive)
   have htb2 : (QuotientGroup.mk (⟨t ^ 2, ht2X⟩ : ↥X) : ↥X ⧸ CFSG.pCore 2 ↥X) = tb ^ 2 := by
     rw [htb, ← QuotientGroup.mk_pow]
     rfl
-  have ht2L : t ^ 2 ∈ normalizer (L : Set G) := mem_normalizer_of_map_conj_eq hLt
+  have ht2L : t ^ 2 ∈ normalizer (L : Set G) := mem_normalizer_of_map_conj_eq_self hLt
   have ht2S : t ^ 2 ∈ normalizer (S : Set G) := pow_mem htS 2
   have ht2N : t ^ 2 ∈ normalizer ((normalizer (S : Set G) ⊓ L : Subgroup G) : Set G) := by
     rw [mem_normalizer_iff]

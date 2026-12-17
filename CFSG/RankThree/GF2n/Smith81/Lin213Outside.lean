@@ -4,6 +4,10 @@ public import CFSG.RankThree.GF2n.Smith81.TiRootLines
 public import CFSG.CGT.Timmesfeld75.SLTransvectionOrder
 public import CFSG.RankThree.GF2n.Smith81.Sec220DihLin
 public import CFSG.RankThree.GF2n.Smith81.Lin213Elem
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,19 +15,6 @@ namespace CFSG.RankThree.GF2n.Smith81
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80
 open scoped commutatorElement Matrix Pointwise MatrixGroups
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {x t : G} (hx : x * x = 1)
-    (ht : t ∈ Subgroup.zpowers x) : t = 1 ∨ t = x := by
-  obtain ⟨k, rfl⟩ := ht
-  have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  have e : x ^ k = x ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, hx2, one_zpow, mul_one]
-  simp only at e ⊢
-  rw [e]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
 
 theorem sqZero_mul_eq_zero {K : Type*} [Field K] {n : ℕ} {N₁ N₂ : Matrix (Fin n) (Fin n) K}
     (h₁ : N₁ * N₁ = 0) (h₂ : N₂ * N₂ = 0)
@@ -38,10 +29,10 @@ theorem sqZero_mul_eq_zero {K : Type*} [Field K] {n : ℕ} {N₁ N₂ : Matrix (
       LinearMap.range B.mulVecLin ≤ LinearMap.ker A.mulVecLin → A * B = 0 := by
     intro A B hB
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, map_zero]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, map_zero]
     refine LinearMap.ext fun v => ?_
     have h := hB ⟨v, rfl⟩
-    simpa [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.toLin'_apply] using h
+    simpa [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   rcases h with h | h
   · exact ⟨key (h ▸ hsq h₁), key (h.symm ▸ hsq h₂)⟩
   · exact ⟨key (h ▸ hsq h₂), key (h.symm ▸ hsq h₁)⟩
@@ -78,7 +69,7 @@ theorem sq_isTransvection_of_orderOf_eq_four {F : Type*} [Field F] [CharP F 2] [
     ring
   have hsq : ∀ y, sact ((u₁ * u₂) ^ 2) y = y + N (N y) := by
     intro y
-    have h := vec_add_self (N y)
+    have h := add_self_of_char_two (N y)
     rw [pow_two, sact_mul, hw y, hw (y + N y), hNadd y (N y)]
     calc y + N y + (N y + N (N y)) = y + (N y + N y) + N (N y) := by abel
       _ = y + N (N y) := by rw [h, add_zero]
@@ -133,7 +124,7 @@ theorem ker_sup_ker_eq_top {K : Type*} [Field K] {n : ℕ} {N₁ N₂ : Matrix (
       Module.finrank K (LinearMap.ker N.mulVecLin) + 1 = n := by
     intro N hN
     have := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
-    rw [show Module.finrank K (LinearMap.range N.mulVecLin) = N.rank from rfl, hN,
+    rw [Matrix.finrank_range_mulVecLin N, hN,
       Module.finrank_fin_fun] at this
     omega
   have e₁ := hk h₁
@@ -155,8 +146,8 @@ theorem range_inf_range_eq_bot {K : Type*} [Field K] {n : ℕ} {N₁ N₂ : Matr
     LinearMap.range N₁.mulVecLin ⊓ LinearMap.range N₂.mulVecLin = ⊥ := by
   set R₁ := LinearMap.range N₁.mulVecLin
   set R₂ := LinearMap.range N₂.mulVecLin
-  have e₁ : Module.finrank K R₁ = 1 := h₁
-  have e₂ : Module.finrank K R₂ = 1 := h₂
+  have e₁ : Module.finrank K R₁ = 1 := (Matrix.finrank_range_mulVecLin N₁).trans h₁
+  have e₂ : Module.finrank K R₂ = 1 := (Matrix.finrank_range_mulVecLin N₂).trans h₂
   by_contra hb
   have hpos : Module.finrank K ↥(R₁ ⊓ R₂) ≠ 0 := fun h0 =>
     hb (Submodule.finrank_eq_zero.mp h0)
@@ -588,7 +579,7 @@ theorem isTransvection_of_eq_dihTv {K : Type} [Field K] {n : ℕ} (A : SL(n, K))
     simp [Matrix.vecMulVec_apply] at this
     tauto
   · rw [Matrix.SpecialLinearGroup.toLin'_apply, LinearEquiv.transvection.apply, hA,
-      Matrix.toLin'_apply, dihTv_mulVec]
+      dihTv_mulVec]
     rfl
 
 omit [Finite G] in
@@ -806,7 +797,7 @@ omit [Finite G] in
 theorem mem_CQt_of_comm {Q Z : Subgroup G} {x a : G} (hx : x * x = 1) (ha : a ∈ Q)
     (h : ⁅x, a⁆ ∈ Z) : a ∈ CQt Q Z (Subgroup.zpowers x) := by
   refine ⟨ha, fun t ht => ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers hx ht with rfl | rfl
+  rcases mem_zpowers_involution hx ht with rfl | rfl
   · simp [commutatorElement_def, Z.one_mem]
   · exact h
 
@@ -1197,7 +1188,7 @@ theorem lin213OutsideStatement_of (h212 : Lin212Statement) :
   obtain ⟨K, hK, hfin, hcard, φ, hr, hker, hZ₁, hV₁Q, hZ₂, hV₂Q, hI, hU, hs₁, hs₂, -, -⟩ := hS'
   have H := hc.hyp
   obtain ⟨m, -, hZm, -⟩ := H.cp
-  have : CharP K 2 := charP_two_of_natCard_pow_two (hcard.trans hZm)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hcard.trans hZm)
   obtain ⟨X, hsx⟩ := exists_sit H hx hxM hxQ
   obtain ⟨-, -, -, -, -, -, -, C, hCM, hCQ, hCQM, q, hq, hqC⟩ := h212' X x hsx
   have hqM : q ∈ M := cqt_Q_le_M H hq

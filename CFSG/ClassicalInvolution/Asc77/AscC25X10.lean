@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25X9
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinSpin
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem Ortho6.polar_eq (h : Ortho6 Q p) (i j : Fin 6) :
     polar Q (p i) (p j) = if i = j then 2 else 0 := by
   by_cases hij : i = j
   · subst hij
-    simp only [ite_true, polar_self_eq_two_mul, h.q]
+    simp only [ite_true, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.q]
     ring
   · simp only [hij, ite_false]
     exact h.orth i j hij

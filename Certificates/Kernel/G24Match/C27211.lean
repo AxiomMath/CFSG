@@ -40,17 +40,11 @@ theorem can {j : Nat} (hj : j < 16) : canonK 1365 11 (mask 11) (1365 * 11) (PG j
 theorem ap_lt {j : Nat} (hj : j < 16) {k : Nat} (hk : k < 1365) : ap (PG j) k < 1365 := by
   exact (CFSG.KS.PF.canon_facts (can hj)).2.2.2 k hk
 
-theorem m11_bIf_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem m11_strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem f_spec {i v : Nat} (h : f27211 i v = true) :
     (5866 ≤ i → i < 27706 → v = ap (PG ((i - 5866) / 1365)) ((i - 5866) % 1365)) ∧
       (27706 ≤ i → v = Nat.land (Nat.shiftRight wdN (4 * (i - 27706))) 15) := by
   unfold f27211 at h
-  simp only [m11_bIf_eq, m11_strictB_eq, Nat.blt_eq] at h
+  simp only [Orb.bIf_eq, CFSG.KS.PF.strictB_eqP, Nat.blt_eq] at h
   refine ⟨fun h1 h2 => ?_, fun h1 => ?_⟩
   · rw [ite_eq_right (by omega), ite_eq_left h2] at h
     exact Nat.eq_of_beq_eq_true h
@@ -152,11 +146,6 @@ theorem xa_eq' : CFSG.EvenSporadicStandard.G24Aut.xa = unpack 1365 11 (LC.S 0) :
   rw [h, CertificateChecks.KernelCo1B.Tri2045.strong_facts.2 0 (by norm_num),
     Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec kSR 0 (by norm_num))]
 
-theorem ya_eq' : CFSG.EvenSporadicStandard.G24Aut.ya = unpack 1365 11 (LC.S 1) := by
-  have h : CFSG.EvenSporadicStandard.G24Aut.ya = twoBStrong[1]! := rfl
-  rw [h, CertificateChecks.KernelCo1B.Tri2045.strong_facts.2 1 (by norm_num),
-    Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec kSR 1 (by norm_num))]
-
 theorem matchOK_true : matchOK = true := by
   obtain ⟨hwa, hwb⟩ := wb_eq
   have pa := (prodA_unpack [5, 1, 5, 1, 5] (by decide)).1
@@ -166,8 +155,8 @@ theorem matchOK_true : matchOK = true := by
   have eb : [15, 3, 11, 13, 10].foldr (fun l acc => pcomp 1365 11 (mask 11) (PG l) acc)
       (pidn 1365 11) = LC.S 1 := Nat.eq_of_beq_eq_true kWb
   unfold matchOK
-  rw [hwa, hwb, pa, pb, ea, eb, ← xa_eq', ← ya_eq',
-    CertificateChecks.KernelCo1B.Tri2045.eqA_refl, CertificateChecks.KernelCo1B.Tri2045.eqA_refl]
+  rw [hwa, hwb, pa, pb, ea, eb, ← xa_eq', ← Cls27203.ya_eq,
+    CFSG.KC.B0SuzK.eqA_self, CFSG.KC.B0SuzK.eqA_self]
   rfl
 
 end CertificateChecks.KernelG24.Match27211

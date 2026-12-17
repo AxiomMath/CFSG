@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFrameRouteFSInputs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -39,34 +41,6 @@ theorem fs81Sp_comm {G : Type} [Group G] [Finite G] {b₀ : G} {K : Subgroup G} 
   intro k hk d hd
   have hdCent : d ∈ Subgroup.centralizer (K : Set G) := hd.2
   exact Subgroup.mem_centralizer_iff.mp hdCent k hk
-
-theorem fs81Sp_mem_sup_of_commute {G : Type} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hyA | hyB
-    · exact ⟨y, hyA, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hyB, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y z hy hz ihy ihz =>
-    rcases ihy with ⟨a1, ha1, b1, hb1, rfl⟩
-    rcases ihz with ⟨a2, ha2, b2, hb2, rfl⟩
-    have hcomm_b1_a2 : b1 * a2 = a2 * b1 := (hcomm a2 ha2 b1 hb1).symm
-    refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-    calc
-      a1 * b1 * (a2 * b2) = a1 * (b1 * a2) * b2 := by group
-      _ = a1 * (a2 * b1) * b2 := by rw [hcomm_b1_a2]
-      _ = a1 * a2 * (b1 * b2) := by group
-  | inv y hy ihy =>
-    rcases ihy with ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    calc
-      (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        rw [← inv_inj]
-        simpa [mul_inv_rev] using hcomm a ha b hb
 
 theorem fs81Sp_phi_apply_mem_K {G : Type} [Group G] [Finite G] {b₀ : G} {K : Subgroup G}
     (hKC : K ≤ Subgroup.centralizer ({b₀} : Set G))
@@ -149,7 +123,7 @@ theorem fs81Sp_no_three_index {G : Type} [Group G] [Finite G] {b₀ : G} {K : Su
       exact hmul
     · intro hx
       rw [Subgroup.mem_subgroupOf] at hx
-      obtain ⟨a, ha, b, hb, hx_eq⟩ := fs81Sp_mem_sup_of_commute (fs81Sp_comm) hx
+      obtain ⟨a, ha, b, hb, hx_eq⟩ := exists_mul_of_mem_sup_of_comm (fs81Sp_comm) hx
       rw [MonoidHom.mem_ker]
       have hx_inner : φ x ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner K := by
         have hx_eq_C : x = Subgroup.inclusion hKC ⟨a, ha⟩ * ⟨b, hb.1⟩ := by
@@ -182,27 +156,11 @@ theorem fs81Sp_no_three_index {G : Type} [Group G] [Finite G] {b₀ : G} {K : Su
   apply hOut
   exact dvd_trans h3 (hindex_eq ▸ hcard_dvd)
 
-theorem fs81Sp_exists_sylow_le_of_not_dvd_index {G : Type} [Group G] [Finite G]
-    {p : ℕ} [Fact p.Prime] {S : Subgroup G}
-    (hS : ¬ p ∣ S.index) :
-    ∃ P : Sylow p G, (P : Subgroup G) ≤ S := by
-  let PS : Sylow p S := Classical.choice Sylow.nonempty
-  let Pmap : Subgroup G := (PS : Subgroup S).map S.subtype
-  have hPmap_p : IsPGroup p (↥Pmap) := by
-    exact IsPGroup.map (p := p) (H := (PS : Subgroup S)) PS.isPGroup S.subtype
-  have hPmap_not_dvd : ¬ p ∣ Pmap.index := by
-    have hPS_not_dvd : ¬ p ∣ (PS : Subgroup S).index := PS.not_dvd_index
-    rw [show Pmap = (PS : Subgroup S).map S.subtype by rfl]
-    rw [Subgroup.index_map_subtype (H := S) (K := (PS : Subgroup S))]
-    exact Nat.Prime.not_dvd_mul (Fact.out : Nat.Prime p) hPS_not_dvd hS
-  refine ⟨hPmap_p.toSylow hPmap_not_dvd, ?_⟩
-  simpa [Pmap] using (Subgroup.map_subtype_le (H := S) (K := (PS : Subgroup S)))
-
 theorem fs81Sp_sylow_le_normal {G : Type} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] {S : Subgroup G} [hS_normal : S.Normal]
     (hS : ¬ p ∣ S.index) (P : Sylow p G) :
     (P : Subgroup G) ≤ S := by
-  obtain ⟨Q, hQ_le⟩ := fs81Sp_exists_sylow_le_of_not_dvd_index (p := p) hS
+  obtain ⟨Q, hQ_le⟩ := L613KG.exists_sylow_le_of_not_dvd (p := p) hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
   have hmap : (Q : Subgroup G).map (MulAut.conj g).toMonoidHom =
       ((g • Q : Sylow p G) : Subgroup G) := by

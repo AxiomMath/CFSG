@@ -160,7 +160,7 @@ theorem ncard_triples_eq_mul (U : Set X) (Q : X → Subgroup X → Subgroup X �
       obtain ⟨⟨-, h1, h2, h3, h4⟩, h5⟩ := ha
       refine ⟨⟨hu, conjugate_mem_omega h1 _, conjugate_mem_omega h2 _, ?_, ?_⟩, rfl⟩
       · intro h
-        exact h3 (conjugate_injective _ h)
+        exact h3 (OddStandard.SmallF3.Omega.s888_conjugate_injective _ h)
       · have := (hQ a.1 a.2.1 a.2.2 g⁻¹).mpr h4
         have e : (g⁻¹)⁻¹ * a.1 * g⁻¹ = u := by rw [h5, hg]; group
         rwa [e] at this
@@ -169,7 +169,7 @@ theorem ncard_triples_eq_mul (U : Set X) (Q : X → Subgroup X → Subgroup X �
       simp only [Prod.mk.injEq] at h
       obtain ⟨-, h1, h2⟩ := h
       exact Prod.ext (ha.2.trans hb.2.symm)
-        (Prod.ext (conjugate_injective _ h1) (conjugate_injective _ h2))
+        (Prod.ext (OddStandard.SmallF3.Omega.s888_conjugate_injective _ h1) (OddStandard.SmallF3.Omega.s888_conjugate_injective _ h2))
     · intro b hb
       rw [Finset.mem_filter, hTmem] at hb
       obtain ⟨⟨-, h1, h2, h3, h4⟩, h5⟩ := hb
@@ -178,14 +178,14 @@ theorem ncard_triples_eq_mul (U : Set X) (Q : X → Subgroup X → Subgroup X �
       · rw [Finset.mem_filter, hTmem]
         refine ⟨⟨(hUmem v).mp hv, conjugate_mem_omega h1 _, conjugate_mem_omega h2 _, ?_, ?_⟩, rfl⟩
         · intro h
-          exact h3 (conjugate_injective _ h)
+          exact h3 (OddStandard.SmallF3.Omega.s888_conjugate_injective _ h)
         · have := (hQ b.1 b.2.1 b.2.2 g).mpr h4
           rwa [h5', ← hg] at this
       · refine Prod.ext (by rw [h5']) (Prod.ext ?_ ?_)
         · show conjugate (conjugate b.2.1 g) g⁻¹ = b.2.1
-          rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
         · show conjugate (conjugate b.2.2 g) g⁻¹ = b.2.2
-          rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   have hmaps : ∀ a ∈ Tf, a.1 ∈ Uf := fun a ha => (hUmem _).mpr ((hTmem a).mp ha).1
   have hfin := card_eq_mul_of_fiber_const Tf (fun a => a.1) Uf u hmaps hconst
   have hFu : {p : Subgroup X × Subgroup X | p.1 ∈ omega M ∧ p.2 ∈ omega M ∧ p.1 ≠ p.2 ∧

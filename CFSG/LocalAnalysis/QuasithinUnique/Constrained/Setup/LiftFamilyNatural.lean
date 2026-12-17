@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyB
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyPerm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,18 +19,6 @@ universe v
 section Root
 
 variable {F : Type*} [Field F]
-
-theorem sl_mulVec_inv (h : SL(2, F)) (v : Fin 2 → F) :
-    ((h⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec
-      ((h : Matrix (Fin 2) (Fin 2) F).mulVec v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-theorem sl_mulVec_inv' (h : SL(2, F)) (v : Fin 2 → F) :
-    (h : Matrix (Fin 2) (Fin 2) F).mulVec
-      (((h⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
 
 theorem root_conj_iff (ℓ₀ : Submodule F (Fin 2 → F)) (g₀ g : SL(2, F)) :
     ((∀ v ∈ ℓ₀, ((g₀⁻¹ * g * g₀ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec v = v) ∧

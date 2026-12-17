@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CV
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.RankThree.GF2n.Stroth80.Sec54Order
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -51,13 +52,13 @@ theorem sec54_proj_Wt (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   obtain ⟨jj, kk, hZ2, -⟩ := hc.hyp.cp
   have hchar : CharP K 2 := charP_two_of_card_eq_two_pow (hKcard.trans hZ2)
   have hV' : SpMNat hc t m := ⟨K, hK, hKf, hKcard, hrep⟩
-  have hVW : V ≤ W := sec7ctr_Vt_le_Wt h34 hc hs
+  have hVW : V ≤ W := HS6.Vt_le_Wt h34 hc hs
   have hWQ : W ≤ Q := inf_le_left
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hWW : ∀ x ∈ W, ∀ y ∈ W, ⁅x, y⁆ ∈ Z := fun x hx y hy =>
     hc.hyp.toHyp79.comm_mem_V (hWQ hx) (hWQ hy)
   have hinvV : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r V = V := fun r hr =>
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hr)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hr)
   have hUinv : ∀ (A : Subgroup G), (∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A = A) →
       ∀ r ∈ Rt M (LB M Q B) t, ∀ u ∈ V ⊓ A, r * u * r⁻¹ ∈ V ⊓ A := by
     intro A hA r hr u hu
@@ -226,8 +227,8 @@ theorem stroth54FC_contra (h34 : Stroth34Statement) (hRoot : Stroth310RootStatem
   have hV' : SpMNat hc t m := ⟨K, hK, hKf, hKcard, hrep'⟩
   have hsp : SpNat hc t := ⟨K, hK, hKf, hKcard, m, hm, hrep'⟩
   have hKq : 2 < Nat.card K := by rw [hKcard]; have := hc.hyp.q4; omega
-  have hZV : Z ≤ V := sec39_Z_le_Vt
-  have hVP : V ≤ W := sec7ctr_Vt_le_Wt h34 hc hs
+  have hZV : Z ≤ V := aux_Z_le_Vt
+  have hVP : V ≤ W := HS6.Vt_le_Wt h34 hc hs
   have hWQ : W ≤ Q := inf_le_left
   have hsec : SecHyp R W Z := by
     refine ⟨hZV.trans hVP, ?_, ?_, ?_, ?_⟩

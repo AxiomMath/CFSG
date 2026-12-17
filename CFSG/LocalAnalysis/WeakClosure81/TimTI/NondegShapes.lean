@@ -6,6 +6,7 @@ public import CFSG.ClassicalGroups.Linear.CentreGroupsDual
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2KFactsG
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NTwoDA
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem linearShape (h : Hyp X S)
     SevenElevenLinearShape X S := by
   have hLc := hL
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hL
-  have : CharP K 2 := CFSG.CGT.Timmesfeld75.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hSne : S.map (QuotientGroup.mk' (Subgroup.center X)) ≠ ⊥ := by
     intro hbot
     have h1 : Nat.card (S.map (QuotientGroup.mk' (Subgroup.center X))) = 1 := by

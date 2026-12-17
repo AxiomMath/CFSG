@@ -18,6 +18,8 @@ public import CFSG.Certificates.Kernel.Fi22Cls.Sound
 public import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22WitnessBase
 import all CFSG.Certificates.Kernel.Fi22S0.Sound
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Sporadic.Fi22.Setup
 
 @[expose] public section
 
@@ -42,7 +44,7 @@ open CFSG.KC.Fi22S0 CFSG.KC.Fi22Cls CFSG.KD.Fi22S0 CFSG.KD.Fi22Cls CFSG.Sporadic
   CertificateChecks.KernelFi22Cls.ch13620orb
 
 open CFSG.Sporadic.Fi22 (J orb gs)
-open CFSG.Sporadic.Th (Rep allIn_eq_true)
+open CFSG.Sporadic.Th (Rep)
 open CFSG.Sporadic.Th.Native (Table compT)
 open CFSG.Sporadic.Fi22.Native (chainLetters orbL orbitData)
 open CFSG.KS.Fi22ClsParse (wlist)
@@ -53,7 +55,7 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Native (classifyOK clas
 
 theorem parG : ∀ i < nS, ((par ())[i]!).1 = pp i ∧ ((par ())[i]!).2 = pj i := by
   intro i hi
-  rw [par_eq, CFSG.KS.LyS0K.ofFnG (fun i => (pp i, pj i)) (by unfold nS at hi; exact hi)]
+  rw [par_eq, CFSG.KS.SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) (by unfold nS at hi; exact hi)]
   exact ⟨rfl, rfl⟩
 
 theorem glob_eq : ∀ k < 4, globRep[k]! = glob k := by
@@ -65,12 +67,8 @@ theorem glob_lt : ∀ k < 4, glob k < nS := by
   rw [← glob_eq k hk]
   exact CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three.globRep_lt k hk
 
-theorem orb_eq : orb = orbL := by
-  unfold orb
-  exact CertificateChecks.KernelFi22C.orbitData_eq
-
 theorem letters_size : (chainLetters orb).size = 32 := by
-  rw [orb_eq]
+  rw [KernelFi22S.orb_eq]
   exact CertificateChecks.KernelFi22.Letters.letters.1
 
 theorem keyAll : ∀ i < nS, key i = keyOf (tabElt gJ (par ()) i) :=
@@ -79,9 +77,9 @@ theorem keyAll : ∀ i < nS, key i = keyOf (tabElt gJ (par ()) i) :=
 theorem letRep : ∀ z < 32, RepE (LJT z) (pairG gs z) := by
   intro z hz x hx
   have h1 := ((CertificateChecks.KernelFi22.Letters.letters.2.1 z hz).2 x hx).1
-  have h2 := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three.rep_chainLetters z
+  have h2 := CFSG.Sporadic.Fi22.rep_pairG_all z
     (by rw [letters_size]; exact hz) x hx
-  rw [orb_eq] at h2
+  rw [KernelFi22S.orb_eq] at h2
   unfold LJT
   rw [ent_letT, ← h1]
   exact h2
@@ -96,7 +94,7 @@ theorem conjAll (l : ℕ) (hl : l < 126) :
 theorem eqT_of_rep {T T' : Table} {g h : J} (hT : Rep 3510 T g)
     (hT' : Rep 3510 T' h) (e : g = h) : eqT T T' = true := by
   unfold eqT
-  rw [allIn_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [hT i hi, hT' i hi, e, beq_self_eq_true]
 
@@ -105,7 +103,7 @@ theorem conjW_get {l : ℕ} (hl : l < 126) : (conjW ())[l]! = wlist wo wd l := b
   simp [List.getElem_range']
 
 theorem getOfFn {f : ℕ → ℕ} {m l : ℕ} (hl : l < m) : (Array.ofFn (n := m) fun i => f i.val)[l]! = f l :=
-  CFSG.KS.LyS0K.ofFnG f hl
+  CFSG.KS.SporSch.LyLoop.ofFn_getP f hl
 
 theorem repFacts (k : ℕ) (hk : k < 4) :
     glob k ≠ 0 ∧ tabMul (par ()) (L ()) (glob k) (tabMul (par ()) (L ()) (glob k) (glob k)) = 0 ∧

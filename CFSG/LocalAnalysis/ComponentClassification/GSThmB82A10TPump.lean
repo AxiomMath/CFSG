@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpETwo
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpHNMain
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -108,7 +111,7 @@ private theorem isPComponent_map_center {L : Type} [Group L] [Finite L]
   have hT1 : IsPComponent 2 ((Tb.map π).subgroupOf ((EvenPump.autFixed Q).map π)) := by
     have h := CatalogueBCentralQuotient.pComponent_map 2 (π.subgroupMap (EvenPump.autFixed Q))
       (π.subgroupMap_surjective _) ?_ (Tb.subgroupOf (EvenPump.autFixed Q)) hTb
-    · rwa [GSThmB.OddQuot.map_subgroupOf_subgroupMap π hTbF] at h
+    · rwa [map_subgroupMap_subgroupOf π hTbF] at h
     · intro x hx
       have h1 : (x : L) ∈ center L := by
         rw [← hπk, MonoidHom.mem_ker]
@@ -264,7 +267,7 @@ theorem pumpStep (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPumpInput
   obtain ⟨L, _, _, hLK, hLq, hLO, ⟨eL⟩, Q, hQ2, hQc, Tb, hTbF, hTb, ⟨eTb⟩⟩ :=
     EvenPump.exists_reduced_pump hK hM hE hEN (fun e he => sq_mem_of_card_le_two_mul hEk he) hEk
       hTM hTE hT
-  have hQ : IsPGroup 2 Q := EvenPump.isPGroup_of_mul_self hQ2
+  have hQ : IsPGroup 2 Q := isPGroup_of_mul_self hQ2
   have : Finite (MulAut L) := Finite.of_injective (fun e : MulAut L => e.toEquiv)
     fun _ _ h => MulEquiv.ext fun x => congrArg (fun f : L ≃ L => f x) h
   let eLM : L ⧸ center L ≃* ↥M ⧸ Open.fusionZStar ↥M :=
@@ -284,7 +287,7 @@ theorem pumpStep (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPumpInput
       (CatalogueBPrimeJoin.pComponent_subnormal_overgroup_iff 2 Tb (EvenPump.autFixed Q) hTbF
         (by rw [hFtop]; exact Subgroup.Normal.isSubnormal inferInstance)).mp hTb
     have hTbtop : Tb = ⊤ := by
-      rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hLq
+      rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hLq
         ((CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 Tb).mp hTbp).1 with
         h | h
       · exact h
@@ -516,7 +519,7 @@ theorem center_eq_bot_of_autFixed_alt' {L : Type} [Group L] [Finite L] (hq : IsQ
   have hT1 : IsPComponent 2 ((T.map π).subgroupOf ((EvenPump.autFixed Q).map π)) := by
     have h := CatalogueBCentralQuotient.pComponent_map 2 (π.subgroupMap (EvenPump.autFixed Q))
       (π.subgroupMap_surjective _) ?_ (T.subgroupOf (EvenPump.autFixed Q)) hT
-    · rwa [GSThmB.OddQuot.map_subgroupOf_subgroupMap π hTF] at h
+    · rwa [map_subgroupMap_subgroupOf π hTF] at h
     · intro x hx
       have h1 : (x : L) ∈ center L := by
         rw [← hπk, MonoidHom.mem_ker]
@@ -658,7 +661,7 @@ theorem exists_autFixed_pComponent_image {H : Type} [Group H] [Finite H] {M : Su
           IsPComponent 2 (Tb.subgroupOf (EvenPump.autFixed Q)) ∧
           Nat.card (↥Tb ⧸ Open.fusionZStar ↥Tb) ≤ Nat.card (↥T ⧸ Open.fusionZStar ↥T) := by
   obtain ⟨L, _, _, -, -, ⟨eL⟩, ψ, Tb, hTbF, hTb, ⟨eTb⟩⟩ :=
-    exists_reduced_pump_hom hM (EvenPump.isPGroup_of_mul_self hE2) hEN hTM hTE hT
+    exists_reduced_pump_hom hM (isPGroup_of_mul_self hE2) hEN hTM hTE hT
   have : Finite (MulAut L) := Finite.of_injective (fun e : MulAut L => e.toEquiv)
     fun _ _ h => MulEquiv.ext fun x => congrArg (fun f : L ≃ L => f x) h
   obtain ⟨hTF', hTp'⟩ := isPComponent_map_center hTbF hTb

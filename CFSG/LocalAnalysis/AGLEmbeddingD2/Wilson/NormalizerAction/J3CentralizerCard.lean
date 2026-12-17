@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSpor
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,9 +36,9 @@ theorem card_centralizer_of_equiv_J3 {Q : Type*} [Group Q] (e : Q ≃* NativeSpo
     (h5 : 5 ∣ Nat.card (centralizer ({e q} : Set NativeSporadic.J3))) :
     Nat.card (centralizer ({q} : Set Q)) = 1080 := by
   have h5c : 5 ∣ Nat.card (centralizer ({e q} : Set (NativeSporadic.Carrier .J3))) := h5
-  have hcard1 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard1 := card_centralizer_of_mulEquiv
     Item228CensusProof.j3CarrierEquiv (e q)
-  have hcard2 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard2 := card_centralizer_of_mulEquiv
     (e.trans Item228CensusProof.j3CarrierEquiv) q
   obtain ⟨y, hyy⟩ : ∃ y : Equiv.Perm (Fin 6156),
       y = ((e.trans Item228CensusProof.j3CarrierEquiv) q : ↥j3P) := ⟨_, rfl⟩
@@ -66,27 +67,10 @@ theorem card_centralizer_of_equiv_J3 {Q : Type*} [Group Q] (e : Q ≃* NativeSpo
   rw [hcard2, ← hyy]
   exact this
 
-theorem card_centralizer_j3P_dichotomy {y : Equiv.Perm (Fin 6156)} (hy : y ∈ j3P)
-    (hy3 : orderOf y = 3) :
-    Nat.card (centralizer ({y} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P :
-      Subgroup (Equiv.Perm (Fin 6156))) = 1080 ∨
-    Nat.card (centralizer ({y} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P :
-      Subgroup (Equiv.Perm (Fin 6156))) = 243 := by
-  obtain ⟨k0, hk0, c, hc, e', he', hyeq⟩ := j3t_fusion hy hy3
-  rcases hc with rfl | rfl
-  · have hA3 : j3tXA ^ 3 = 1 := (j3tReps_spec (c := 0) (by norm_num)).2
-    left
-    rw [hyeq, CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_conj hk0 hA3 he',
-      ← j3t_caseA.1, j3t_caseA.2]
-  · have hB3 : j3tXB ^ 3 = 1 := (j3tReps_spec (c := 1) (by norm_num)).2
-    right
-    rw [hyeq, CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_conj hk0 hB3 he',
-      ← j3t_caseB.1, j3t_caseB.2]
-
 theorem card_centralizer_of_equiv_J3_dichotomy {Q : Type*} [Group Q]
     (e : Q ≃* NativeSporadic.J3) {q : Q} (hq3 : q ^ 3 = 1) (hq1 : q ≠ 1) :
     Nat.card (centralizer ({q} : Set Q)) = 1080 ∨ Nat.card (centralizer ({q} : Set Q)) = 243 := by
-  have hcard2 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard2 := card_centralizer_of_mulEquiv
     (e.trans Item228CensusProof.j3CarrierEquiv) q
   obtain ⟨y, hyy⟩ : ∃ y : Equiv.Perm (Fin 6156),
       y = ((e.trans Item228CensusProof.j3CarrierEquiv) q : ↥j3P) := ⟨_, rfl⟩
@@ -106,7 +90,7 @@ theorem card_centralizer_of_equiv_J3_dichotomy {Q : Type*} [Group Q]
       exact ((map_eq_one_iff _ (e.trans Item228CensusProof.j3CarrierEquiv).injective).1 this)
     exact orderOf_eq_prime h3 h1
   rw [hcard2, ← hyy]
-  exact card_centralizer_j3P_dichotomy hyj hy3
+  exact Item228CensusProof.card_centralizer_j3P hyj hy3
 
 theorem factorization_card_J3_three : (Nat.card NativeSporadic.J3).factorization 3 = 5 := by
   have h : Nat.card NativeSporadic.J3 = Nat.card j3P :=
@@ -141,9 +125,9 @@ theorem five_dvd_centralizer_of_nonCentral {Q : Type*} [Group Q] [Finite Q]
     (hnc : ∀ S : Sylow 3 Q, q ∉ (Subgroup.center ↥(S : Subgroup Q)).map (S : Subgroup Q).subtype) :
     5 ∣ Nat.card (centralizer ({e q} : Set NativeSporadic.J3)) := by
   have h1080 := card_centralizer_of_nonCentral e hq3 hq1 hnc
-  have hcard1 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard1 := card_centralizer_of_mulEquiv
     Item228CensusProof.j3CarrierEquiv (e q)
-  have hcard2 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard2 := card_centralizer_of_mulEquiv
     (e.trans Item228CensusProof.j3CarrierEquiv) q
   have hC : Nat.card (centralizer ({e q} : Set NativeSporadic.J3)) = 1080 := by
     have h3 : Nat.card (centralizer ({e q} : Set (NativeSporadic.Carrier .J3))) =

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Main
 public import CFSG.RankThree.GF2n.Stroth80.Sec8Inv
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,7 +21,7 @@ theorem vone_le_Q {C V : Subgroup G} (hV : V ≤ Q) : Vone Q B C V ≤ Q := by
 omit [Finite G] in
 theorem Z_le_vone {C : Subgroup G} {t : G} :
     Z ≤ Vone Q B C (Vt M (LB M Q B) B Z t) :=
-  le_inf (sec39_Z_le_Vt.trans le_sup_right) (sec39_Z_le_Vt.trans le_sup_right)
+  le_inf (aux_Z_le_Vt.trans le_sup_right) (aux_Z_le_Vt.trans le_sup_right)
 
 theorem Ctx.Q_le_normalizer_vone (hc : Ctx M Q Z B) (t : G) {C : Subgroup G} :
     Q ≤ Subgroup.normalizer (Vone Q B C (Vt M (LB M Q B) B Z t) : Set G) := by
@@ -37,9 +38,9 @@ theorem Ctx.QB_inf_M_le_normalizer_vone (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     QB B ⊓ M ≤
       Subgroup.normalizer (Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t) : Set G) := by
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  refine sec8_le_normalizer_of_conj fun g hg y hy => ?_
+  refine le_normalizer_of_conj fun g hg y hy => ?_
   have hgR : g ∈ Rt M (LB M Q B) t := le_Rt (LB M Q B) hs.mem (le_sup_right (a := Q) hg)
-  exact sec8_conj_mem_of_QB hc (hc.B_le_Vt hs.mem) hVQ sec39_Z_le_Vt
+  exact sec8_conj_mem_of_QB hc (hc.B_le_Vt hs.mem) hVQ aux_Z_le_Vt
     (le_inf le_sup_right le_sup_right) hg.1 (hc.Rt_normalizes_Vt hs.mem hgR) hy.1 hy
 
 theorem Ctx.QBC_inf_M_le_normalizer_vone (hc : Ctx M Q Z B) {n : ℕ} {t : G}
@@ -51,7 +52,7 @@ theorem Ctx.QBC_inf_M_le_normalizer_vone (hc : Ctx M Q Z B) {n : ℕ} {t : G}
   have hcC : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
   have hCV : conjSubgroup r B ≤ Vt M (LB M Q B) B Z t := fun x hx =>
     (hc.conj_Rt_le_Vt hs.mem hr) (Subgroup.mem_sup_left hx)
-  refine sec8_le_normalizer_of_conj fun g hg y hy => ?_
+  refine le_normalizer_of_conj fun g hg y hy => ?_
   have hgR : g ∈ Rt M (LB M Q B) t := by
     rw [QB_conj] at hg
     have hsB : r⁻¹ * g * r ∈ QB B := mem_conjSubgroup.mp hg.1
@@ -62,7 +63,7 @@ theorem Ctx.QBC_inf_M_le_normalizer_vone (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     rw [e]
     exact (Rt M (LB M Q B) t).mul_mem
       ((Rt M (LB M Q B) t).mul_mem hr hsR) ((Rt M (LB M Q B) t).inv_mem hr)
-  exact sec8_conj_mem_of_QB hcC hCV hVQ sec39_Z_le_Vt
+  exact sec8_conj_mem_of_QB hcC hCV hVQ aux_Z_le_Vt
     (le_inf le_sup_right le_sup_right) hg.1 (hc.Rt_normalizes_Vt hs.mem hgR) hy.2 hy
 
 theorem Ctx.comm_LB_A1_le_vone (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc n t)
@@ -80,7 +81,7 @@ theorem Ctx.comm_LB_A1_le_vone (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hy
   refine Subgroup.commutator_le.mpr fun l hl x hx => ?_
   obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hAN hx
   have hla : ⁅l, a⁆ ∈ Sec8V1 M Q Z B t r :=
-    ((sup_le sec39_Z_le_Vt (hc.B_le_Vt hs.mem)).trans
+    ((sup_le aux_Z_le_Vt (hc.B_le_Vt hs.mem)).trans
       (le_inf le_sup_right le_sup_right))
       (hc.comm_LB_inf_QB_mem_sup hl ⟨hWQ ha.2, ha.1⟩)
   have hlv' : l * v * l⁻¹ ∈ Sec8V1 M Q Z B t r :=
@@ -116,7 +117,7 @@ theorem Ctx.comm_LBC_A2_le_vone (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5H
   refine Subgroup.commutator_le.mpr fun l hl x hx => ?_
   obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hAN hx
   have hla : ⁅l, a⁆ ∈ Sec8V1 M Q Z B t r :=
-    ((sup_le sec39_Z_le_Vt hCV).trans (le_inf le_sup_right le_sup_right))
+    ((sup_le aux_Z_le_Vt hCV).trans (le_inf le_sup_right le_sup_right))
       (hcC.comm_LB_inf_QB_mem_sup hl ⟨hWQ ha.2, ha.1⟩)
   have hlv' : l * v * l⁻¹ ∈ Sec8V1 M Q Z B t r :=
     (Subgroup.mem_normalizer_iff.mp (hLN hl) v).mp hv

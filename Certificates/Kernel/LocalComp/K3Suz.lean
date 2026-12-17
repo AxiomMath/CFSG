@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.LocalComp.K3SuzData
-public import CFSG.Certificates.Kernel.K3Sound
 public import Certificates.Kernel.LocalComp.BlockGen
 public import Certificates.Kernel.LocalComp.K3SuzP0
 public import Certificates.Kernel.LocalComp.K3SuzP1
@@ -67,6 +66,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 import all CFSG.Sporadic.SuzOddCore.Arrays
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+public import CFSG.Certificates.Kernel.K3ProgProved
+public import CFSG.Certificates.Kernel.K3Proved
 
 public section
 
@@ -160,7 +161,7 @@ theorem aM : ∀ t < 2187, fM t = true := by
 theorem prog_eq : suzK3.prog = (List.range K.N).map (instrOf K) := by
   change parseProg suzK3Prog = _
   rw [SuzT.eq]
-  exact progK_sound kProg aS
+  exact CFSG.KC.K3.progK_sound_proved kProg aS
 
 theorem gens_eq : ∀ i < K.g, suzK3.gens[i]! = tblOf K (K.GP i) := by
   intro i hi
@@ -181,7 +182,7 @@ theorem gens_eq : ∀ i < K.g, suzK3.gens[i]! = tblOf K (K.GP i) := by
     simp only [suzK3, List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
 
 theorem check_ok : check suzK3 = true :=
-  k3_sound (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
+  CFSG.KC.K3.k3_sound_proved (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
     aS
     (cover_of_blocks (B := 74) (nb := 1) (by omega) (by decide) BF.all)
     aE

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxInputsSwap
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafL34Swap
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCoverBasic
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
 
 public section
 
@@ -13,29 +16,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup
 
 variable {X : Type} [Group X]
-
-theorem subgroupOf_map_subtype_self {H : Subgroup X} (K : Subgroup ↥H) :
-    (K.map H.subtype).subgroupOf H = K :=
-  comap_map_eq_self_of_injective H.subtype_injective K
-
-theorem mem_normalizer_map_subtype' {H : Subgroup X} {K : Subgroup ↥H} {h : ↥H}
-    (hh : h ∈ normalizer (K : Set ↥H)) :
-    (h : X) ∈ normalizer ((K.map H.subtype : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hh ⊢
-  have h1 := map_subtype_map_conj K h
-  have hh' : K.map (MulAut.conj h).toMonoidHom = K := hh
-  rw [hh'] at h1
-  exact h1.symm
-
-theorem fusionZStar_eq_of_alt {L : Type*} [Group L] {m : ℕ} (hm : 4 ≤ m)
-    (φ : L ⧸ pPrimeCore 2 L ≃* alternatingGroup (Fin m)) :
-    Open.fusionZStar L = pPrimeCore 2 L := by
-  rw [Sol78.fusionZStar_eq_iff]
-  have h1 : (center (L ⧸ pPrimeCore 2 L)).map φ.toMonoidHom = ⊥ := by
-    have h2 := map_center_eq φ
-    rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; omega)] at h2
-    exact h2
-  exact (map_eq_bot_iff_of_injective _ φ.injective).mp h1
 
 namespace Sig36
 
@@ -76,7 +56,7 @@ theorem exists_fixed_or_cover_swap (h33 : Sol78.BalanceLemmaInput) (h35 : Signal
     rw [mem_centralizer_singleton_iff]
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (S.pair.1.2.1 (mem_subgroupOf.mp hx)))
   have hJ'pc : IsPComponent 2 (J'.subgroupOf (centralizer ({t'} : Set ↥H))) := by
-    rw [ht'def, centralizer_mk_eq htH, inf_of_le_left hCH,
+    rw [ht'def, FooteLit.centralizer_mk_eq htH, inf_of_le_left hCH,
       UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hCH 2 Nat.prime_two]
     exact S.pair.1.2.2.1
   have hJ'E : J' ≤ pLayer ↥H 2 :=
@@ -85,8 +65,8 @@ theorem exists_fixed_or_cover_swap (h33 : Sol78.BalanceLemmaInput) (h35 : Signal
     UnbalancedLayer.two_layer_fixed_component_orbit_location ht' hJ'C hJ'pc hJ'E
   by_cases hfix : conjugate M' t' = M'
   · refine ⟨M'.map H.subtype, map_subtype_le M', ?_, Or.inl ⟨?_, ?_⟩⟩
-    · rwa [subgroupOf_map_subtype_self]
-    · exact mem_normalizer_map_subtype' (mem_normalizer_of_conjugate_eq' hfix)
+    · rwa [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
+    · exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hfix)
     · rw [hfix, sup_idem] at hJM'
       intro x hx
       exact ⟨⟨x, hJH hx⟩, hJM' (show (⟨x, hJH hx⟩ : ↥H) ∈ J' from hx), rfl⟩
@@ -94,16 +74,16 @@ theorem exists_fixed_or_cover_swap (h33 : Sol78.BalanceLemmaInput) (h35 : Signal
   let eJ' : ↥J' ⧸ pPrimeCore 2 ↥J' ≃* alternatingGroup (Fin n) :=
     (Sol78.coreQuotCongr (subgroupOfEquivOfLe hJH)).trans e
   have hZJ' : Open.fusionZStar ↥J' = pPrimeCore 2 ↥J' :=
-    fusionZStar_eq_of_alt (by have := S.nine_le; omega) eJ'
+    EvenPump.fusionZStar_eq_of_alt (by have := S.nine_le; omega) eJ'
   let ψ' : ↥M' ⧸ Open.fusionZStar ↥M' ≃* alternatingGroup (Fin n) :=
     φ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hZJ').trans eJ')
   set M := M'.map H.subtype with hMdef
   set Mt := (conjugate M' t').map H.subtype with hMtdef
-  have hMpc : IsPComponent 2 (M.subgroupOf H) := by rwa [hMdef, subgroupOf_map_subtype_self]
+  have hMpc : IsPComponent 2 (M.subgroupOf H) := by rwa [hMdef, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
   let eM : ↥M' ≃* ↥M := M'.equivMapOfInjective H.subtype H.subtype_injective
   have hMne : Mt ≠ M := fun h => hfix (map_injective H.subtype_injective h)
   have hMtconj : M.map (MulAut.conj t).toMonoidHom = Mt := by
-    have h1 := map_subtype_map_conj M' t'
+    have h1 := map_subtype_conj M' t'
     have h2 : M'.map (MulAut.conj t').toMonoidHom = conjugate M' t' := by
       change _ = M'.map (MulAut.conj t'⁻¹).toMonoidHom
       rw [htinv]

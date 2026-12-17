@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.J4SOuter
 public import CFSG.Quasithin.Background.A318PQuotes
+import Certificates.Kernel.J4Count.HOrder
 
 public section
 
@@ -72,8 +73,8 @@ theorem not_dvd_card_outer_J_three
       rw [← Subgroup.coe_pow, ← hβ, pow_orderOf_eq_one, Subgroup.coe_one]
     have h1 : (β : MulAut J) = 1 :=
       pointwise_kernel_element_trivial_three stabilizer_root H_isCoatom N_le_H K_le_H
-        conj_mem_N_of_mem_H N_comm (by rw [inf_comm, K_inf_N]) (fun _ hh => exists_mul_of_mem_H hh)
-        isPGroup_N (by rw [card_N]; norm_num) card_H (horb_J 28336 (by simp)) h3 β.2 hβ3
+        conj_mem_N_of_mem_H N_comm (by rw [inf_comm, K_inf_N]) (fun _ hh => CertificateChecks.KernelJ4Count.exists_mul_of_mem_H' hh)
+        isPGroup_N (by rw [card_N]; norm_num) CertificateChecks.KernelJ4Count.card_H' (horb_J 28336 (by simp)) h3 β.2 hβ3
     have h2 : β = 1 := Subtype.ext h1
     rw [h2, orderOf_one] at hβ
     omega
@@ -84,7 +85,7 @@ theorem not_dvd_card_outer_J_three
 
 theorem qSporOutTwo_of_orderThreeCentralizerBound
     (h3 : J4OrderThreeCentralizerBound) : QSporOutTwo := by
-  have hcard := @card_outer_congr (CFSG.Blueprint.NativeSporadic.Carrier .J4) J _ (Subgroup.toGroup J)
+  have hcard := @RankThree.PartOne.card_outer_eq_of_mulEquiv (CFSG.Blueprint.NativeSporadic.Carrier .J4) J _ (Subgroup.toGroup J)
     (seedEquiv j4Facts.mat)
   unfold QSporOutTwo
   rw [hcard]

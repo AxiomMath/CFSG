@@ -37,7 +37,7 @@ theorem le_szR_mid (T₁ R₂ : Subgroup G) (t : G) : R₂ ≤ szR T₁ R₂ t :
   le_sup_right.trans le_sup_left
 
 theorem mem_szR_right (T₁ R₂ : Subgroup G) (t : G) : t ∈ szR T₁ R₂ t :=
-  mem_sup_right (mem_zpowers t)
+  Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem sup_le_szR (T₁ R₂ : Subgroup G) (t : G) : T₁ ⊔ R₂ ≤ szR T₁ R₂ t := le_sup_left
 

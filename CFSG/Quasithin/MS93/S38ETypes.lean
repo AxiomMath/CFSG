@@ -5,6 +5,9 @@ public import CFSG.Quasithin.MS93.S32Types
 public import CFSG.Quasithin.MS93.SkItems
 public import CFSG.Quasithin.EmptyFaithful.S151S9P2A
 public import CFSG.Quasithin.MS93.S32U
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.MS93.S32Types
 
 public section
 
@@ -35,9 +38,9 @@ theorem card_lstar_of_surjective (h : PUHyp M T L) {Q : Type} [Group Q] (f : ↥
 theorem pCore_centralizes_of_le_Xq (h : PUHyp M T L) {U : Subgroup G} (hU : U ≤ Xq M)
     {o : ↥L} (ho : o ∈ CFSG.pCore 2 ↥L) {u : G} (hu : u ∈ U) : (o : G) * u * (o : G)⁻¹ = u := by
   have hoM : (o : G) ∈ pCoreOf 2 M :=
-    pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (mem_pCoreOf_of_mem_pCore_two ho)
+    pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho)
   have hc := Subgroup.mem_centralizer_iff.mp
-    (((PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right) (hU hu)) _ hoM
+    (((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right) (hU hu)) _ hoM
   rw [hc, mul_inv_cancel_right]
 
 omit [Finite G] in
@@ -86,7 +89,7 @@ theorem card_lstar_of_isAltSix (h : PUHyp M T L)
         rw [ht] at h2
         have h2' : IsPGroup 2 ↥(alternatingGroup (Fin 6)) :=
           h2.of_equiv Subgroup.topEquiv
-        have hcard := H13.card_alternatingGroup_fin 6 (by norm_num)
+        have hcard := Vol2.Ch10.SecA.card_alt 6 (by norm_num)
         obtain ⟨n, hn⟩ := h2'.exists_card_eq
         rw [hcard] at hn
         have h5 : (5 : ℕ) ∣ 2 ^ n := by
@@ -97,7 +100,7 @@ theorem card_lstar_of_isAltSix (h : PUHyp M T L)
         omega
     have hnt : Nontrivial ↥(alternatingGroup (Fin 6)) :=
       Finite.one_lt_card_iff_nontrivial.mp (by
-        rw [H13.card_alternatingGroup_fin 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num)
     rw [card_lstar_of_surjective h α hα hO (exists_ne 1)]
     exact card_quot_of_equiv_alt6 (MulEquiv.refl _)
@@ -123,7 +126,7 @@ theorem card_lstar_of_nat (h : PUHyp M T L) {F : Type} [Field F] [Finite F] {n :
         Quotient.instSubsingletonQuotient _
       exact Nat.card_unique
     have h3 : 8 ≤ CFSG.Open.ordA 2 (2 ^ n) := by
-      obtain ⟨r, hr, hr'⟩ := two_part_ordA_two hn
+      obtain ⟨r, hr, hr'⟩ := H13.L1295B.two_part_ordA_two hn
       rw [hr']
       have : 2 ^ 3 ≤ 2 ^ (n * 3) := Nat.pow_le_pow_right (by norm_num) (by omega)
       have : 1 ≤ r := hr.pos
@@ -183,13 +186,6 @@ section Module
 
 variable {F : Type} [CommGroup F] {ρ : ↥M →* MulAut F}
 
-theorem IsIrrRep.card_quot_center (hρ : IsIrrRep L ρ) (h : PUHyp M T L) :
-    Nat.card (↥(IsIrrRep.imL L ρ) ⧸ Subgroup.center ↥(IsIrrRep.imL L ρ)) =
-      Nat.card (S32.Lstar L) :=
-  (Nat.card_congr (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple h.quasisimple
-    (hρ.quotHom_surjective h) (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple
-      h.quasisimple (hρ.quotHom_ne_one h))).toEquiv).symm
-
 variable (hρ : IsIrrRep L ρ) (h : PUHyp M T L)
 include hρ h
 
@@ -221,11 +217,11 @@ theorem card_lstar_of_ffCaseG2 (hT : S32.TypeFacts)
     (∃ n, 2 ≤ n ∧ Nat.card (S32.Lstar L) = CFSG.Open.ordG2 (2 ^ n)) ∨
       Nat.card (S32.Lstar L) = 6048 := by
   rcases hK with ⟨n, hn, F', _, _, hF, π, hπ⟩ | ⟨⟨F', _, _, hF, π, hπ⟩, -, -⟩
-  · have : CharP F' 2 := FFC.charP_two_of_card_pow hF
+  · have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     left
     exact ⟨n, hn, (hρ.card_quot_center h).symm.trans
       (hT.g2 _ F' n hF hn (FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ))⟩
-  · have : CharP F' 2 := FFC.charP_two_of_card_pow hF
+  · have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     right
     exact (hρ.card_quot_center h).symm.trans (hT.g2d _ F' (hF.trans (pow_one 2))
       (FFC.equivOfRealizes (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ))
@@ -254,7 +250,7 @@ theorem ordBC_two_ne_ordA_two {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
     have hm' : m = 4 * k := by omega
     subst hm'
     have hk : 1 ≤ k := by omega
-    rw [ordBC_two_two_pow hn, ordA_two_eq] at he
+    rw [GroupTheory.ordBC_two_two_pow hn, Vol2.Ch11.SecB.ordA_two_eq_formula] at he
     obtain ⟨hD1, hD3⟩ := gcd_three_le (2 ^ (4 * k))
     set a : ℕ := 2 ^ (2 * k) with ha
     have ha4 : 4 ≤ a := by
@@ -279,7 +275,7 @@ theorem ordBC_two_ne_ordA_two {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
       mul_nonneg (mul_nonneg hpos hpos) (show (0:ℤ) ≤ (a : ℤ) ^ 3 * ((a : ℤ) - 3) by
         have : (0 : ℤ) ≤ (a : ℤ) ^ 3 := by positivity
         nlinarith)]
-  · exact ne_of_two_part (two_part_ordBC_two hn) (two_part_ordA_two hm) h43
+  · exact ne_of_two_part (GroupTheory.two_part_ordBC_two hn) (H13.L1295B.two_part_ordA_two hm) h43
 
 theorem ordG2_ne_ordA_two {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
     CFSG.Open.ordG2 (2 ^ n) ≠ CFSG.Open.ordA 2 (2 ^ m) := by
@@ -288,7 +284,7 @@ theorem ordG2_ne_ordA_two {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
     have hm' : m = 2 * n := by omega
     subst hm'
     unfold CFSG.Open.ordG2 at he
-    rw [ordA_two_eq] at he
+    rw [Vol2.Ch11.SecB.ordA_two_eq_formula] at he
     obtain ⟨hD1, hD3⟩ := gcd_three_le (2 ^ (2 * n))
     set a : ℕ := 2 ^ n with ha
     have ha2 : 2 ≤ a := by
@@ -323,7 +319,7 @@ theorem ordG2_ne_ordA_two {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
         (a : ℤ) ^ 6 * ((a : ℤ) ^ 6 - 1) * ((a : ℤ) ^ 2 - 1) * ((a : ℤ) ^ 2 + 1) := by ring
     rw [e]
     nlinarith
-  · exact ne_of_two_part (two_part_ordG2 hn) (two_part_ordA_two hm) h63
+  · exact ne_of_two_part (H13.L1295B.two_part_ordG2 hn) (H13.L1295B.two_part_ordA_two hm) h63
 
 end Orders
 

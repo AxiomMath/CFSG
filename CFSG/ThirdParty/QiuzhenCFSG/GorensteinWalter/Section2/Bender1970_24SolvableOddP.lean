@@ -9,6 +9,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection9.theorem_9_1
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 namespace CFSG
 end CFSG
@@ -74,7 +76,7 @@ public theorem bender1970_2_4_coreFree_selfCommutator_eq_bot
     Subgroup.le_normalizer_of_normal
   have hUnormCU : U ≤
       Subgroup.normalizer (Subgroup.centralizer (U : Set X) : Set X) :=
-    U.le_normalizer.trans (normalizer_le_normalizer_centralizer_subgroup U)
+    U.le_normalizer.trans (normalizer_le_centralizer_normalizer U)
   have hUnormD : U ≤ Subgroup.normalizer (D : Set X) := by
     simpa [D] using
       ((le_inf hUnormF hUnormCU).trans

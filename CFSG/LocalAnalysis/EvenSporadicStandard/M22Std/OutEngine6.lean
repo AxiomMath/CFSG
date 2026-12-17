@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutEngineGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsExtra2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ open scoped Pointwise
 theorem AutS6Quot.map_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {F : Subgroup X}
     (h : AutS6Quot X F) : AutS6Quot Y (F.map e.toMonoidHom) := by
   have h1 := NormQuot.map (φ := (MulAut.congr e).toMonoidHom) (MulAut.congr e).injective h
-  rwa [Subgroup.map_equiv_normalizer_eq, innerImage_map' e (MulAut.congr e) (congr_conj e)] at h1
+  rwa [Subgroup.map_equiv_normalizer_eq, innerImage_map' e (MulAut.congr e) (congr_conj' e)] at h1
 
 structure EngineData6 (Y : Type) [Group Y] (F : Subgroup Y) : Prop where
   engine : EngineData Y F

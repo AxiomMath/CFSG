@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Fi22F.Walks
 public import CFSG.Certificates.Kernel.HOrbSound
 public import Certificates.Kernel.Co2.Words
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -10,9 +11,6 @@ namespace CertificateChecks.KernelFi22F
 
 open CFSG.KC CFSG.KC.LceS CFSG.Certificates CFSG.Certificates.LCE CFSG.KC.Fi22F.Walks
   CFSG.Sporadic.Presentation.Fi22Exact CertificateChecks.KernelCo2
-
-theorem andB_eq' (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
 
 theorem digits_cons (c : ℕ) (l : List ℕ) : digits (c :: l) = c + digits l * 256 ^ 1 := by
   change c + 256 * digits l = _
@@ -80,7 +78,7 @@ theorem relsBind_spec {RT : ℕ → ℕ} {ws : List (List (Fin 6 × Bool))} {k�
   | nil => intro k hk; cases hk
   | cons w ws ih =>
     have h' : andB (Nat.beq (RT k₀) (entL (w.map code))) (relsBind RT ws (Nat.succ k₀)) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
     intro k hk
     cases k with
     | zero => exact Nat.eq_of_beq_eq_true h1
@@ -95,7 +93,7 @@ theorem posBind_spec {ST : ℕ → ℕ} {ws : List (List ℕ)} {k₀ : ℕ}
   | nil => intro k hk; cases hk
   | cons w ws ih =>
     have h' : andB (Nat.beq (ST k₀) (entL (pos w))) (posBind ST ws (Nat.succ k₀)) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
     intro k hk
     cases k with
     | zero => exact Nat.eq_of_beq_eq_true h1
@@ -111,7 +109,7 @@ theorem pairsOK_spec {blk : ℕ → ℕ} {nf : ℕ} {cs : List (List ℕ)} {XRs 
   | nil => intro k hk; cases hk
   | cons p prs ih =>
     have h' : andB (pairOK blk nf cs (XRs k₀) p) (pairsOK blk nf cs XRs prs (Nat.succ k₀)) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
     intro k hk
     cases k with
     | zero => exact h1
@@ -126,7 +124,7 @@ theorem hgOK_spec {blk : ℕ → ℕ} {nf : ℕ} {cs : List (List ℕ)} {hs : Li
   | nil => intro x hx; cases hx
   | cons y hs ih =>
     have h' : andB (hgOne blk nf cs y) (hgOK blk nf cs hs) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h1
@@ -137,7 +135,7 @@ theorem lt6_spec {l : List ℕ} (h : lt6 l = true) : ∀ g ∈ l, g < 6 := by
   | nil => intro g hg; cases hg
   | cons c l ih =>
     have h' : andB (Nat.blt c 6) (lt6 l) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
     intro g hg
     rcases List.mem_cons.1 hg with rfl | hg
     · exact Nat.le_of_ble_eq_true h1
@@ -148,7 +146,7 @@ theorem csOK_spec {cs : List (List ℕ)} (h : csOK cs = true) : ∀ c ∈ cs, �
   | nil => intro c hc; cases hc
   | cons c cs ih =>
     have h' : andB (lt6 c) (csOK cs) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
     intro d hd
     rcases List.mem_cons.1 hd with rfl | hd
     · exact lt6_spec h1

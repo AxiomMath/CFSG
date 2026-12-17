@@ -36,6 +36,11 @@ public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -121,7 +126,7 @@ theorem le_sigmaCore_of_isFittingOverlapSetup (hG : IsFBGAmbient G)
     X ≤ sigmaCore M := by
   have hXM : X ≤ M := hsetup.le.trans (mixedFitting_le M)
   have hpiX : IsPiSubgroup (sigmaPrimes M) (X.subgroupOf M) := by
-    rw [isPiSubgroup_iff, natCard_subgroupOf_of_le' hXM]
+    rw [isPiSubgroup_iff, natCard_subgroupOf hXM]
     exact fun p hp =>
       mem_sigmaPrimes_of_mem_primeFactors_of_isFittingOverlapSetup hG hsetup hprod hYcyc hp
   have hle := Subgroup.map_mono (f := M.subtype) (hHall.le_of_isPiSubgroup hpiX)
@@ -148,7 +153,7 @@ theorem betaPrimes_eq_empty_of_isFittingOverlapSetup (hG : IsFBGAmbient G)
   have hQcard : Nat.card ↥((Qr : Subgroup ↥(sigmaCore M)).map (sigmaCore M).subtype)
       = r ^ (Nat.card ↥M).factorization r := by
     rw [Subgroup.card_map_of_injective (sigmaCore M).subtype_injective, Qr.card_eq_multiplicity,
-      ← natCard_subgroupOf_of_le' (sigmaCore_le M),
+      ← natCard_subgroupOf (sigmaCore_le M),
       _root_.CFSG.FeitThompson.Proofs.factorization_natCard_eq_of_isHallPiSubgroup hrp hHall hrσ]
   have hQnorm : M ≤ normalizer
       (((Qr : Subgroup ↥(sigmaCore M)).map (sigmaCore M).subtype : Subgroup G) : Set G) := by
@@ -156,7 +161,7 @@ theorem betaPrimes_eq_empty_of_isFittingOverlapSetup (hG : IsFBGAmbient G)
     exact le_normalizer_map_subtype_of_characteristic _ (le_normalizer_sigmaCore M)
   have hQnormal :
       (((Qr : Subgroup ↥(sigmaCore M)).map (sigmaCore M).subtype).subgroupOf M).Normal :=
-    normal_subgroupOf_of_le_normalizer hQM hQnorm
+    resX_normal hQM hQnorm
   have h1lt : 1 < Nat.card ↥X :=
     lt_of_le_of_ne Nat.card_pos (Ne.symm fun h => hsetup.ne_bot (Subgroup.card_eq_one.1 h))
   obtain ⟨p, hp⟩ := Nat.nonempty_primeFactors.2 h1lt
@@ -209,7 +214,7 @@ theorem commutator_le_mixedFitting_of_betaPrimes_eq_empty
     Group.nilpotent_of_mulEquiv (_h := h1) QuotientGroup.quotientBot
   rw [mixedFitting_eq]
   exact le_map_fittingRaw_of_le_normalizer (Subgroup.commutator_le_self M)
-    (_root_.CFSG.FeitThompson.Proofs.le_normalizer_commutator_self M) hnil
+    (CFSG.le_normalizer_commutator_self M) hnil
 
 end
 

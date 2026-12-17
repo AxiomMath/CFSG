@@ -29,7 +29,7 @@ theorem exists_cComp_of_quasisimple627 {H : Subgroup G} (ρ : ↥H →* Γ)
   have hq' : CFSG.IsQuasisimple ↥L' :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLX).symm hq
   have hL'c : L' ∈ cComp (⊤ : Subgroup ↥ρ.range) :=
-    mem_cComp_top_of_isComponent ⟨hq', SBc3.isSubnormal_subgroupOf hsn⟩
+    mem_cComp_top_of_isComponent ⟨hq', ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hsn⟩
   obtain ⟨K₁, hK₁, hK₁L⟩ := map_surjOn_cComp_top f hfs hfk hL'c
   refine ⟨K₁.map H.subtype, map_subtype_mem_cComp hK₁, ?_⟩
   have h1 : (K₁.map H.subtype).subgroupOf H = K₁ :=
@@ -99,8 +99,8 @@ theorem b53Hyp_ffJ627 {H : Subgroup G} (ρ : ↥H →* MulAut Q) (hS : SQTKGroup
       exact hj
     · apply Subtype.ext
       exact hh
-  refine ⟨hQ, (InternalSec.ffJ_ffJ _).symm, ↥H', inferInstance, inferInstance, f.ker,
-    inferInstance, InternalSec.sqtkGroup_subgroup hS H',
+  refine ⟨hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm, ↥H', inferInstance, inferInstance, f.ker,
+    inferInstance, SBd19F.sqtkGroup_subgroup hS H',
     ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
 
 end B53

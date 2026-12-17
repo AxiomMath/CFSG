@@ -95,7 +95,7 @@ theorem conjSub_mem_planeOf (hΔ : IsRootClass Δ) (hD : D ∈ planeOf Δ A B C)
   have hY : conjSub (conjSub X g⁻¹) g = X := by
     rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
   rw [← hY] at hXA hXB hXC ⊢
-  rw [Aux.commuting_conjSub_iff] at hXA hXB hXC ⊢
+  rw [ARS.commuting_conjSub_iff'] at hXA hXB hXC ⊢
   exact hD.2 _ (hΔ.conjSub_mem hX g⁻¹) hXA hXB hXC
 
 theorem image_conjSub_planeOf (hΔ : IsRootClass Δ) (g : G) :
@@ -105,7 +105,7 @@ theorem image_conjSub_planeOf (hΔ : IsRootClass Δ) (g : G) :
   · rintro _ ⟨D, hD, rfl⟩
     exact conjSub_mem_planeOf hΔ hD g
   · have h := conjSub_mem_planeOf hΔ hE g⁻¹
-    simp only [Aux.conjSub_conjSub_inv] at h
+    simp only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h
     refine ⟨conjSub E g⁻¹, h, ?_⟩
     simp only [← conjSub_mul, mul_inv_cancel, conjSub_one]
 
@@ -126,7 +126,7 @@ theorem image_conjSub_planeOf_eq (hΔ : IsRootClass Δ) {y : G}
     rw [image_conjSub_planeOf hΔ y]
     exact planeOf_subset_of_mem hA hB hC
   refine Set.eq_of_subset_of_ncard_le hsub ?_ (Set.toFinite _)
-  rw [Set.ncard_image_of_injective _ (conjSub_injective y)]
+  rw [Set.ncard_image_of_injective _ (CaseH.conjSub_injective y)]
 
 theorem conjSub_planeGroup_eq (hΔ : IsRootClass Δ) {y : G}
     (hA : conjSub A y ∈ planeOf Δ A B C) (hB : conjSub B y ∈ planeOf Δ A B C)

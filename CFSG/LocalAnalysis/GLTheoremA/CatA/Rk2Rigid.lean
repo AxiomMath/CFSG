@@ -264,7 +264,7 @@ theorem rk2_E6two_unique {G : Type} [Group G] [Finite G] {K : Subgroup G} {lab :
       simp only at h2
       simp_all
     subst hr hn
-    have h360 := card_of_B2der hM₁
+    have h360 := StandardType.TableCRes.tcDict_card_B2der hM₁
     have : (360 : ℕ) = ordE6 (2 ^ 1) := h360.symm.trans e₂
     norm_num [ordE6] at this
   ·
@@ -274,7 +274,7 @@ theorem rk2_E6two_unique {G : Type} [Group G] [Finite G] {K : Subgroup G} {lab :
       simp only at h2
       simp_all
     subst hr hn
-    have h6048 := card_of_G2der hM₁
+    have h6048 := StandardType.TableCRes.tcDict_card_G2der hM₁
     have : (6048 : ℕ) = ordE6 (2 ^ 1) := h6048.symm.trans e₂
     norm_num [ordE6] at this
   ·

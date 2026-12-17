@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLinear
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalReduce
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSplit
 public import CFSG.ClassicalInvolution.RouteD.TypeABridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -34,7 +37,7 @@ theorem open_isQuasisimple_sl [Finite F] {a : ℕ} (ha : 2 ≤ a) (hF : 4 ≤ Na
   · obtain rfl : a = 2 := by omega
     exact isQuasisimple_specialLinearGroup_two hF
   · obtain ⟨m, rfl⟩ : ∃ m, a = m + 1 := ⟨a - 1, by omega⟩
-    exact open_isQuasisimple (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega))
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega))
 
 end Factors
 
@@ -67,7 +70,7 @@ theorem isLongRootSL2_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n
   have hD' : (-D) * (-D) = 1 := by rw [Matrix.neg_mul, Matrix.mul_neg, neg_neg, hD]
   have hz1 : z ≠ 1 := h.ne_one
   have hLC : ∀ x ∈ L, (x : Matrix (Fin n) (Fin n) F) * D = D * x := fun x hx => by
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
     have h2' := congrArg Subtype.val h1
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h2'
     exact h2'
@@ -105,7 +108,7 @@ theorem isLongRootSL2_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n
     have : Subsingleton Am := eAm.surjective.subsingleton
     exact hz1 (congrArg Subtype.val (Subsingleton.elim (⟨z, hzAm⟩ : Am) 1))
   have hAmq : CFSG.Open.IsQuasisimple ↥Am :=
-    Components.quasisimple_of_equiv eAm.symm (open_isQuasisimple_sl (F := F) ha2 (by omega))
+    Open.IsQuasisimple.of_mulEquiv eAm.symm (open_isQuasisimple_sl (F := F) ha2 (by omega))
   have hAmC : Am ≤ Subgroup.centralizer ({z} : Set SL(n, F)) := fun x hx => by
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
@@ -113,7 +116,7 @@ theorem isLongRootSL2_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n
     exact hx.1
   have hBq : Ap = ⊥ ∨ CFSG.Open.IsQuasisimple ↥Ap := by
     by_cases hb2 : 2 ≤ b
-    · exact Or.inr (Components.quasisimple_of_equiv eAp.symm
+    · exact Or.inr (Open.IsQuasisimple.of_mulEquiv eAp.symm
         (open_isQuasisimple_sl (F := F) hb2 (by omega)))
     · left
       have hsub : Subsingleton SL(b, F) := subsingleton_sl_of_le_one (by omega)
@@ -136,7 +139,7 @@ theorem isLongRootSL2_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n
       funext j
       simp
     have hPP : (P : Matrix (Fin n) (Fin n) F) * ((P⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F) =
-        1 := coe_mul_coe_inv P
+        1 := sl_coe_mul_inv P
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_rootInv, hdiag,
       ← hP, Matrix.mul_assoc, hPP, Matrix.mul_one]

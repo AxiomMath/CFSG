@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81GL6Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -15,12 +16,6 @@ private theorem gen_vecMul_J0 (v : Fin 6 → ZMod 2) :
   funext k
   fin_cases k <;> simp [vecMul, dotProduct, J0, Fin.sum_univ_six]
 
-private theorem gen_J0_transpose : J0ᵀ = J0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem gen_char2 : ∀ a : ZMod 2, a + a = 0 := by decide
-
 private theorem gen_alt (v : Fin 6 → ZMod 2) : (v ᵥ* J0) ⬝ᵥ v = 0 := by
   have h2 : (2 : ZMod 2) = 0 := by decide
   rw [gen_vecMul_J0, dotProduct, Fin.sum_univ_six]
@@ -31,7 +26,7 @@ private theorem gen_add_self (w v : Fin 6 → ZMod 2) :
     vecMulVec w v + vecMulVec w v = 0 := by
   ext i j
   simp only [Matrix.add_apply, Matrix.zero_apply, vecMulVec_apply]
-  exact gen_char2 _
+  exact two_add_self _
 
 theorem tvM'_mul_self (v : Fin 6 → ZMod 2) : tvM' v * tvM' v = 1 := by
   have hAA : vecMulVec v (v ᵥ* J0) * vecMulVec v (v ᵥ* J0) = 0 := by
@@ -61,7 +56,7 @@ private theorem gen_T_eq (x v : Fin 6 → ZMod 2) : tvM' x *ᵥ v = gen_T x v :=
 private theorem gen_sp (v : Fin 6 → ZMod 2) : (tvM' v)ᵀ * J0 * tvM' v = J0 := by
   have hJv : J0 *ᵥ v = v ᵥ* J0 := by
     have h := mulVec_transpose J0 v
-    rwa [gen_J0_transpose] at h
+    rwa [sp_J0_transpose] at h
   have h1 : vecMulVec (v ᵥ* J0) v * J0 = vecMulVec (v ᵥ* J0) (v ᵥ* J0) := by
     rw [vecMulVec_mul]
   have h2 : J0 * vecMulVec v (v ᵥ* J0) = vecMulVec (v ᵥ* J0) (v ᵥ* J0) := by

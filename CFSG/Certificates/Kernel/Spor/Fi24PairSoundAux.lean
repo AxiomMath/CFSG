@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.Fi24Pair
 public import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -61,7 +62,7 @@ private theorem testBit_sub_pow_set {q b : Nat} (h : q.testBit b = true) :
   rw [this, decide_eq_false hc, Bool.false_or]
 
 private theorem trS_eq (t : Nat) : trS t = 2 ^ (t + 12) - 2 ^ t := by
-  simp only [trS, nsub, nshl, nadd, Nat.one_shiftLeft]
+  simp only [trS, nsub, CFSG.r_shl, nadd, Nat.one_shiftLeft]
 
 private theorem W24_eq : W24 = 2 ^ 24 := rfl
 
@@ -69,7 +70,7 @@ private theorem testBit_trM {t : Nat} (ht : t < 12) (q : Nat) :
     (trM t).testBit q = (decide (q < 2 ^ 24) && q.testBit t && !q.testBit (t + 12)) := by
   unfold trM
   rw [W24_eq]
-  simp only [nland, nxor, nadd, Nat.testBit_and, Nat.testBit_xor, ones_eq,
+  simp only [nland, CFSG.raw_xor, nadd, Nat.testBit_and, Nat.testBit_xor, ones_eq,
     Nat.testBit_two_pow_sub_one]
   rw [idPlane_testBit (by omega), idPlane_testBit (by omega)]
   cases decide (q < 2 ^ 24) <;> cases q.testBit t <;> cases q.testBit (t + 12) <;> rfl
@@ -239,7 +240,13 @@ private theorem testBit_tr (X : Nat) {i j : Nat} (hi : i < 4096) (hj : j < 4096)
     (tr X).testBit (4096 * i + j) = X.testBit (4096 * j + i) := by
   rw [testBit_tr_comp, compF_tr_swap hi hj]
 
-private theorem R24_eq : R24 = maskN (4096 * 4096) / M4096 := rfl
+private theorem R24_eq : R24 = maskN (4096 * 4096) / M4096 := by
+  have h : W24 = 4096 * 4096 := Nat.eq_of_beq_eq_true rfl
+  unfold R24
+  rw [h]
+  generalize maskN (4096 * 4096) = m
+  generalize M4096 = n
+  rfl
 
 private theorem stageDist_eq : ∀ s < 23, stageDist s = stageShift 12 s := by decide
 

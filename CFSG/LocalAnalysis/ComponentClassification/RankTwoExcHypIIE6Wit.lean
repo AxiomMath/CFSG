@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExcHypIIXi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExcHypIIE6SL2
 public import CFSG.LieType.Chevalley.E6SecondGraphFixedSubgroup
 public import CFSG.LieType.Chevalley.E6CanonicalFieldGraphFixed
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,16 +29,16 @@ theorem exists_pullback_of_witness (hZ : center C = ⊥) {ξ : MulAut C}
       (∀ a ∈ E₁, a ^ 2 = 1) ∧ (∀ a ∈ E₁, ξ a = a) ∧
       (∀ c : C, ξ c = c → ∀ a ∈ E₁, c * a * c⁻¹ ∈ E₁) ∧
       ∀ x ∈ E₁, x ≠ 1 → ∀ w : C, w * x = x * w → w * (ξ w)⁻¹ ∈ E₁ := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hcξ : ∀ g : C, MulAut.conj g ∈ centralizer {ξ} ↔ ξ g = g := by
     intro g
     rw [mem_centralizer_singleton_iff]
     constructor
     · intro h
       apply hinj
-      rw [conj_apply_eq_mul_conj_mul_inv, ← h, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← h, mul_inv_cancel_right]
     · intro h
-      have e := conj_apply_eq_mul_conj_mul_inv ξ g
+      have e := conj_apply_eq ξ g
       rw [h] at e
       have := congrArg (· * ξ) e
       rw [commute_iff_eq]
@@ -65,7 +68,7 @@ theorem exists_pullback_of_witness (hZ : center C = ⊥) {ξ : MulAut C}
     change MulAut.conj (w * (ξ w)⁻¹) ∈ E₀
     have e : MulAut.conj (w * (ξ w)⁻¹) =
         MulAut.conj w * ξ * (MulAut.conj w)⁻¹ * ξ⁻¹ := by
-      rw [map_mul, map_inv, conj_apply_eq_mul_conj_mul_inv]
+      rw [map_mul, map_inv, conj_apply_eq]
       group
     rw [e]
     exact h

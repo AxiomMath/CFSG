@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T25
 public import CFSG.ClassicalInvolution.SmallCases.A7Q1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -80,7 +82,7 @@ theorem pSpan_kPerp_le_centralizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, Is
     pSpan (KPerp Ω K) ≤ Subgroup.centralizer ({z} : Set G) := by
   refine pSpan_le fun L hL => ?_
   rcases Set.mem_insert_iff.mp hL with rfl | hL'
-  · exact fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (isUniqueInvolution_comm hz hx)
+  · exact fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (Sec13.comm_uniqueInvolution hz hx)
   · exact fun y hy => Subgroup.mem_centralizer_singleton_iff.mpr
       (comm_of_mem_omegaNbr hΩ h2 hK hL' z hz.mem y hy).symm
 
@@ -180,7 +182,7 @@ theorem sepHyp_of_d1Gen (hD : ThmDHyp r Ω) (hZ : Subgroup.center G = ⊥)
   refine ⟨hJ.1, (TC.mem_omegaNbr_iff hD.hyp hD.two).mpr ⟨hJ''.1, ?_, ?_⟩⟩
   · intro h
     exact hnc ⟨1, Subgroup.one_mem _, by rw [conjSub_one, h]⟩
-  · exact le_normalizer_of_comm fun x hx y hy => (hJJ' y hy x hx).symm
+  · exact q_normalizes_of_comm fun x hx y hy => (hJJ' y hy x hx).symm
 
 theorem graphFam_of_d1Gen (hD : ThmDHyp r Ω) (hZ : Subgroup.center G = ⊥)
     (h1 : ThmD1GenBelow r (Nat.card G)) (hconn : Disconnected.DConnected Ω) {K : Subgroup G}
@@ -189,3 +191,20 @@ theorem graphFam_of_d1Gen (hD : ThmDHyp r Ω) (hZ : Subgroup.center G = ⊥)
     hconn
 
 end CFSG.ClassicalInvolution.Q3.TC.Thin
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3.TC.Thin
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem pc_comm_of_omegaNbr (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω)
+    {M X : Subgroup G} (hM : M ∈ Ω) (hX : X ∈ omegaNbr Ω M) : Commutes M X :=
+  TC.Thin.comm_of_mem_omegaNbr hΩ h2 hM hX
+
+end CFSG.ClassicalInvolution.Q3.Sec13

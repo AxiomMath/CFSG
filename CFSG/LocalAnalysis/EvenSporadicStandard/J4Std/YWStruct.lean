@@ -43,22 +43,6 @@ open Subgroup
 
 variable {G : Type} [Group G] {L U T0 : Subgroup G} {z : G}
 
-theorem sq_mem_U (hS : Setting L z) (hD : LocalData L U T0)
-    (htrans : ∀ u ∈ U, ∃ n ∈ Nsub U z, n * z * n⁻¹ = z * u) {w : G} (hw : w ∈ Csub U z) :
-    w * w ∈ U := by
-  have hUL : U ≤ L := hD.U_le_T0.trans hD.T0_le_L
-  have hww : w * w ∈ Csub U z := mul_mem hw hw
-  have hphi : phiVal z (w * w) = 1 := by
-    rw [phiVal_mul hS hD hw hw]
-    exact hD.U_sq _ (phiVal_mem hS hD (mem_Csub.1 hw).1)
-  obtain ⟨u, hu, hcase⟩ := (mem_Vsub_iff hS hUL).1
-    (Csub_comm_mem_V hS hD hww ((phiVal_eq_one_iff hS).1 hphi))
-  rcases hcase with h | h
-  · rw [h]; exact hu
-  · exfalso
-    obtain ⟨n, -, hn⟩ := htrans u hu
-    exact hS.not_isConj_of_sq ⟨w, rfl⟩ (isConj_iff.2 ⟨n, by rw [hn, h]⟩)
-
 theorem V_le_centralizer (hS : Setting L z) (hUL : U ≤ L) :
     Vsub U z ≤ centralizer ({z} : Set G) := by
   refine sup_le (fun u hu => ?_) ?_

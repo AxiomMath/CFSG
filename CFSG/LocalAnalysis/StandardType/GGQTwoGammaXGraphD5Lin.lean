@@ -42,7 +42,8 @@ theorem ggQ2gx_D5_parab_pred (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
   exact (key w hw).1 v hv
 
 theorem ggQ2gx_D5_one_false (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
-    (hcart : ∀ i j, D.cartan (e i) (e j) = CartanMatrix.D 5 i j) (hbas : D.Basis)
+    (hcart : ∀ i j, D.cartan (e i) (e j) =
+        (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) (hbas : D.Basis)
     (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) (hA : D.weyl ≤ A) (y x : D.V) (b₀ a₀ : D.ι)
     (hb₀ : b₀ = e 0) (ha₀ : a₀ = e 1)
     (hV : Submodule.span (ZMod 3) (insert y (Set.range fun i : {k // k ≠ b₀} => D.coroot i)) = ⊤)

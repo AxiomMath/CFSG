@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiA
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiHyp
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3M0
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +21,7 @@ theorem R_exists_Q32 (hA9 : A9CentralizerStmt) {b t b₁ b₂ : G} {L B : Subgro
   have htc' : ∀ x ∈ L, t * x = x * t := fun x hx =>
     (Subgroup.mem_centralizer_iff.1 d.htL x hx).symm
   obtain ⟨n, -, hnb, hnk, hnj⟩ := d.sec.mono.2.2.2.2.1
-  have htt : t * t = 1 := by rw [← sq]; exact S36_sq_of_orderOf_two d.ht
+  have htt : t * t = 1 := by rw [← sq]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf d.ht
   obtain ⟨hsq', hcb, hcb₁, hcb₂⟩ :=
     S36_monomial_conj htt d.htb (htc' b₁ hb1L) (htc' b₂ hb2L) hnb hnk hnj
   have ht'b : n * t * n⁻¹ ∈ Cen b := by

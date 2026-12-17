@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.KC.Apply
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointSignalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -47,15 +51,6 @@ theorem pt_pGroup_abelian [Fact p.Prime] (hl : PtPoint p P M x) :
   have h := hSab.is_comm.comm ⟨a, hQS a.2⟩ ⟨b, hQS b.2⟩
   have h2 := congrArg Subtype.val h
   exact h2
-
-theorem pt_pRank_bot {X : Type*} [Group X] [Finite X] {q : ℕ} (hq : q.Prime) :
-    Open.pRank q (⊥ : Subgroup X) = 0 := by
-  obtain ⟨E, hE, -, hEcard⟩ :=
-    CFSG.PreuniquenessRankFour.Helpers.pRank_attained q hq (⊥ : Subgroup X)
-  rw [le_bot_iff.mp hE, Subgroup.card_bot] at hEcard
-  by_contra hne
-  have := Nat.one_lt_pow hne hq.one_lt
-  omega
 
 theorem pt_data_abelian [Fact p.Prime] (hIA : KFactInnerAction) (h715 : GL83.I_7_13_1)
     (hKe : KEStatement) (hG : FrobGlobal G) (hl : PtPoint p P M x) :
@@ -136,10 +131,10 @@ theorem pt_data_abelian [Fact p.Prime] (hIA : KFactInnerAction) (h715 : GL83.I_7
     CFSG.PreuniquenessRankFour.Helpers.pRank_sylow_eq_globalRank p hp S
   have hSne : (S : Subgroup ↥K) ≠ ⊥ := by
     intro hbot
-    rw [hbot, pt_pRank_bot hp] at hSrank
+    rw [hbot, AGLEmbedding.pRank_bot_eq_zero hp] at hSrank
     omega
   have hψinj : Function.Injective (MulAut.conj : ↥K →* MulAut ↥K) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hS3 : 3 ≤ Open.pRank p (S : Subgroup ↥K) := by
     obtain ⟨E, hER, hEel, hEcard⟩ :=
       CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp (R : Subgroup (RedCent p x))
@@ -152,7 +147,7 @@ theorem pt_data_abelian [Fact p.Prime] (hIA : KFactInnerAction) (h715 : GL83.I_7
       exact mem_ker_conjNormal
     rw [hker] at himg
     have h1 : Open.pRank p (centralizer (K : Set (RedCent p x))) ≤ 1 :=
-      pRank_le_one_of_isCyclic hp hcyc
+      SectionRank.pRank_le_one_of_isCyclic hp hcyc
     have hle : E.map (MulAut.conjNormal : RedCent p x →* MulAut ↥K) ≤
         (S : Subgroup ↥K).map (MulAut.conj : ↥K →* MulAut ↥K) := by
       rintro _ ⟨r, hrE, rfl⟩
@@ -170,7 +165,7 @@ theorem pt_data_abelian [Fact p.Prime] (hIA : KFactInnerAction) (h715 : GL83.I_7
   have hnc : ¬ IsCyclic ((R : Subgroup (RedCent p x)) ⊓ K : Subgroup (RedCent p x)) := by
     rw [← hSmap]
     intro hc
-    have h1 := pRank_le_one_of_isCyclic hp hc
+    have h1 := SectionRank.pRank_le_one_of_isCyclic hp hc
     rw [CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp K.subtype
       K.subtype_injective] at h1
     omega
@@ -178,7 +173,7 @@ theorem pt_data_abelian [Fact p.Prime] (hIA : KFactInnerAction) (h715 : GL83.I_7
   have hzK : QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) p)
       ⟨x, mem_centralizer_singleton_iff.2 rfl⟩ ∉ K := by
     intro hzK
-    have hz1 := GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer hZ hzK
+    have hz1 := thc_eq_one hZ hzK
       (mem_centralizer_iff.mpr fun k _ => mem_center_iff.mp hzc k)
     rw [hz1, orderOf_one] at hzp
     exact hp.one_lt.ne hzp
@@ -200,7 +195,7 @@ theorem pt_data_abelian [Fact p.Prime] (hIA : KFactInnerAction) (h715 : GL83.I_7
         intro hbot
         have hQbot : Q = ⊥ :=
           (Subgroup.map_eq_bot_iff_of_injective Q K.subtype_injective).mp hbot
-        rw [hQbot, pt_pRank_bot hp] at hQ1
+        rw [hQbot, AGLEmbedding.pRank_bot_eq_zero hp] at hQ1
         omega
       have hnorm : (n : RedCent p x) ∈ K ⊓ normalizer
           ((Q.map K.subtype : Subgroup (RedCent p x)) : Set (RedCent p x)) :=

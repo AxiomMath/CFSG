@@ -54,7 +54,7 @@ theorem exists_injective_conj_relIndex [Finite Y] (B L : Subgroup Y) :
       Subgroup.normalizer (L : Set Y) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change L.map (MulAut.conj (_ * _)).toMonoidHom = L
-    rw [map_conj_mul_eq, hij, ← map_conj_mul_eq, inv_mul_cancel]
+    rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, hij, ← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, inv_mul_cancel]
     ext x
     simp
   have hmem : (Quotient.out (e j))⁻¹ * Quotient.out (e i) ∈ NB :=
@@ -124,15 +124,5 @@ theorem relIndex_centralizer_dvd_card [Finite Y] {L U : Subgroup Y}
   exact Subgroup.card_dvd_of_le h4
 
 end Perfect
-
-theorem commutator_barM_eq_self {G : Type} [Group G] {M W : Subgroup G} (hWM : W ≤ M)
-    (hW : ⁅W, W⁆ = W) : ⁅barM M W, barM M W⁆ = barM M W := by
-  have : Group.IsPerfect W := Subgroup.isPerfect_iff.mpr hW
-  have : Group.IsPerfect (W.subgroupOf M) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hWM).symm.toMonoidHom)
-      (MulEquiv.surjective _)
-  have : Group.IsPerfect (barM M W) :=
-    Group.IsPerfect.map (H := W.subgroupOf M) (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
-  exact Subgroup.isPerfect_iff.mp this
 
 end CFSG.AGLEmbedding

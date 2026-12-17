@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Foundations.NormalNilpotentInFitting
 import CFSG.FeitThompson.Foundations.NilpotentHomImageNilpotent
 import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Definitions.RawFittingSubgroupConstruction
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 namespace CFSG.FeitThompson
 
@@ -27,9 +28,9 @@ theorem commutator_le_of_isChiefFactor_of_isSolvable [Finite G] {L X Y : Subgrou
   have := hnil
   have hsurj : Function.Surjective (mk' Y) := mk'_surjective Y
   have hMnormal : (X.map (mk' Y)).Normal := h.normal_num.map _ hsurj
-  have : Group.IsSolvable (X.map (mk' Y)) := isSolvable_map (mk' Y) X
+  have : Group.IsSolvable (X.map (mk' Y)) := LieType.SteinbergBR.isSolvable_map (mk' Y) X
   have hMne : X.map (mk' Y) ≠ ⊥ := by
-    obtain ⟨x, hxX, hxY⟩ := _root_.IsConcreteLE.exists_of_lt h.lt
+    obtain ⟨x, hxX, hxY⟩ := _root_.exists_mem_notMem_of_lt h.lt
     intro hbot
     have hmem : (mk' Y) x ∈ X.map (mk' Y) := ⟨x, hxX, rfl⟩
     rw [hbot, Subgroup.mem_bot] at hmem

@@ -10,9 +10,6 @@ namespace CFSG.AGLEmbedding.BlockCyc
 
 open CFSG.Open CFSG.Assembly.LowTwoRank
 
-theorem isElemAbelian_of_le {A : Type*} [Group A] {p : ℕ} {E F : Subgroup A}
-    (hF : IsElemAbelian p F) (h : E ≤ F) : IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF h
-
 theorem hasE9_of_isElemAbelian_pow {A : Type*} [Group A] {E : Subgroup A} {n : ℕ}
     (hE : IsElemAbelian 3 E) (hc : Nat.card E = 3 ^ n) (hn : 2 ≤ n) : HasE9 A := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -20,7 +17,7 @@ theorem hasE9_of_isElemAbelian_pow {A : Type*} [Group A] {E : Subgroup A} {n : �
   obtain ⟨S, hS⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) 3
     (show 3 ^ 2 ∣ Nat.card E from hc ▸ pow_dvd_pow 3 hn)
   have hle : S.map E.subtype ≤ E := Subgroup.map_subtype_le S
-  exact ⟨S.map E.subtype, isElemAbelian_of_le hE hle,
+  exact ⟨S.map E.subtype, RankThree.PartTwo.Sec5.isElemAbelian_of_le hE hle,
     by rw [Subgroup.card_map_of_injective E.subtype_injective, hS]⟩
 
 theorem hasE9_of_model_psp {Y : Type} [Group Y] {n f : ℕ}

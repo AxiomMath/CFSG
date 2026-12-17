@@ -158,7 +158,7 @@ theorem IsNormal.comapOfSurjective_of_forall_iso {k : Type u} [Field k] [IsAlgCl
       · exact IsNormal.le_conjugate hI g
     simpa only [TauCeti.HopfIdeal.conjugate_eq_comapOfSurjective, c,
       _root_.CommHopfAlgCat.isoMk_hom, _root_.CommHopfAlgCat.hom_ofHom,
-      BialgEquiv.toBialgHom_eq_coe] using hconj
+      BialgEquiv.toBialgHom_eq_ofClass] using hconj
   let e := TauCeti.CommHopfAlgCat.quotientIsoOfComapEq c I hstable
   have hcomm :=
     TauCeti.CommHopfAlgCat.mkQuotient_comp_quotientIsoOfComapEq_hom c I hstable
@@ -171,7 +171,7 @@ theorem IsNormal.comapOfSurjective_of_forall_iso {k : Type u} [Field k] [IsAlgCl
   simp only [_root_.CommHopfAlgCat.hom_comp, BialgHom.comp_apply] at heval
   rw [heval] at hpreserved
   simpa only [c, _root_.CommHopfAlgCat.isoMk_hom, _root_.CommHopfAlgCat.hom_ofHom,
-    BialgHom.coe_coe, BialgHom.coe_toAlgHom, BialgEquiv.coe_coe,
+    BialgHom.coe_ofClass, BialgHom.coe_toAlgHom,
     ← TauCeti.HopfAlgebra.pointConjugationBialgEquiv_toAlgHom] using hpreserved
 
 end HopfIdeal

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.U5LIFT.Row12
 public import CFSG.RankThree.PartOne.U5LIFT.Hopf
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -114,7 +115,7 @@ theorem exists_ctx_row11 (hGA : CFSG.Open.GriessAllModelsStatement)
       rw [← hzc]
       exact (congrArg Subtype.val this).symm
   refine ⟨f, K, hKf, hf1, h5, hmod', ⟨?_⟩⟩
-  refine ⟨h, hE4, R, hU, two_le_of_five_dvd h5, h5, L.subtype.comp ψ.toMonoidHom,
+  refine ⟨h, hE4, R, hU, two_le_of_dvd_five h5, h5, L.subtype.comp ψ.toMonoidHom,
     fun g => (ψ g).2, fun l hl => ⟨ψ.symm ⟨l, hl⟩, ?_⟩, fun g hg => ?_, hT⟩
   · show ((ψ (ψ.symm ⟨l, hl⟩) : ↥L) : G) = l
     rw [MulEquiv.apply_symm_apply]

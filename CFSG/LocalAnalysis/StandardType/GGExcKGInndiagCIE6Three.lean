@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGExcKGInndiagCIE6
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeFrameOn
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutOutdiagE6Toral
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -15,31 +16,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Open (IsElemAbelian)
 open TableBExc.E6Three
-
-private theorem e6t_map_conj_map_conj {A : Type*} [Group A] (S : Subgroup A) (a b : A) :
-    (S.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      S.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-  group
-
-private theorem e6t_map_conj_one {A : Type*} [Group A] (S : Subgroup A) :
-    S.map (MulAut.conj (1 : A)).toMonoidHom = S := by
-  have h : (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-private theorem e6t_fixCard_one {p : ℕ} (_hp : p.Prime) (R : ℕ) :
-    GGFixCard p (1 : Equiv.Perm (Fin R)) = p ^ R := by
-  have : NeZero p := ⟨_hp.ne_zero⟩
-  unfold GGFixCard
-  have h : Nat.card {z : Fin R → ZMod p // ∀ i, z ((1 : Equiv.Perm (Fin R)) i) = z i} =
-      Nat.card (Fin R → ZMod p) :=
-    Nat.card_congr (Equiv.subtypeUnivEquiv fun z i => rfl)
-  rw [h, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 private theorem e6t_mem_normalizer
     {n f : ℕ} (hN : ((ggPsiU .E6 n f).range).Normal)
@@ -110,7 +86,7 @@ theorem ggKGInndiagCIa_E6_three
     exact hΦdiag b (hdiag b hb)
   have hbound := (card_le_and_normalizes_of_le_hatAut h3K (IsElemAbelian.map hE Φ) hXI).1
   rw [Subgroup.card_map_of_injective hΦinj] at hbound
-  rw [e6t_fixCard_one Nat.prime_three]
+  rw [ciaFixCard_one Nat.prime_three]
   exact hbound
 
 theorem ggKGInndiagCId_E6_three
@@ -132,7 +108,7 @@ theorem ggKGInndiagCId_E6_three
   have hζ : ζ ^ 3 = 1 := by
     rw [← hζo]
     exact pow_orderOf_eq_one ζ
-  rw [e6t_fixCard_one Nat.prime_three] at hcE hcE'
+  rw [ciaFixCard_one Nat.prime_three] at hcE hcE'
   have key : ∀ F : Subgroup (GGAutU .E6 n f), IsElemAbelian 3 F →
       (∀ b ∈ F, GGInnDiagU .E6 n f b) → Nat.card F = 3 ^ 6 →
       ∃ g : adjointGroup .E6 (GaloisField 2 f),
@@ -164,7 +140,7 @@ theorem ggKGInndiagCId_E6_three
     simp [MulAut.conj_apply, map_mul, map_inv]
   have e1 : MulAut.conj (g'⁻¹ * g) = (MulAut.conj g')⁻¹ * MulAut.conj g := by
     rw [map_mul, map_inv]
-  rw [h1, hκ, e1, ← e6t_map_conj_map_conj (E.map Φ), hg, ← hg', e6t_map_conj_map_conj,
-    inv_mul_cancel, e6t_map_conj_one]
+  rw [h1, hκ, e1, ← szz_map_conj_mul (E.map Φ), hg, ← hg', szz_map_conj_mul,
+    inv_mul_cancel, map_conj_one']
 
 end CFSG.StandardType

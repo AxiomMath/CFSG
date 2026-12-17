@@ -23,11 +23,8 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 @[expose] noncomputable def frameInv : Set (SpaceB ≃ₗ[ℚ] SpaceB) :=
   rhoEquiv '' {r : Q | Multiplicative.toAdd (phi (QuotientGroup.mk r)) ∈ frameDelta}
 
-private theorem rho_one : rhoEquiv 1 = 1 :=
-  (congrArg thetaEquiv (map_one rhoPair)).trans thetaEquiv_one
-
 private theorem rho_eq_one_iff {r : Q} : rhoEquiv r = 1 ↔ r = 1 :=
-  ⟨fun h => rhoEquiv_injective (h.trans rho_one.symm), fun h => h ▸ rho_one⟩
+  ⟨fun h => rhoEquiv_injective (h.trans Short.rhoEquiv_one.symm), fun h => h ▸ Short.rhoEquiv_one⟩
 
 private theorem rho_mul_self (r : Q) : rhoEquiv r * rhoEquiv r = rhoEquiv (r * r) :=
   (rhoEquiv_mul r r).symm
@@ -49,25 +46,18 @@ theorem mul_self_eq_one_iff_qL (r : Q) : r * r = 1 ↔ qL (phi0 (coordOf r)) = 0
     calc r * r = spinEquiv (spinEquiv.symm r ^ 2) := by rw [map_pow, hx, pow_two]
       _ = 1 := by rw [h2, map_one]
 
-theorem coordOf_one : coordOf (1 : Q) = 0 := by
-  rw [coordOf, map_one]
-  rfl
-
 theorem coordOf_zQ : coordOf zQ = 0 := by
   rw [coordOf, zQ, MulEquiv.symm_apply_apply]
   rfl
 
 theorem eq_one_or_zQ_of_coordOf_eq_zero {r : Q} (h : coordOf r = 0) : r = 1 ∨ r = zQ := by
-  rcases Short.eq_or_eq_zQ_mul_of_coordOf_eq (h.trans coordOf_one.symm) with h1 | h1
+  rcases Short.eq_or_eq_zQ_mul_of_coordOf_eq (h.trans CFSG.Monster.Parity.coordOf_one'.symm) with h1 | h1
   · exact .inl h1
   · exact .inr (h1.trans (mul_one zQ))
 
-theorem toAdd_phi_eq (r : Q) :
-    Multiplicative.toAdd (phi (QuotientGroup.mk r)) = phi0 (coordOf r) := toAdd_phi_mk r
-
 theorem mem_frameDelta_phi_iff (r : Q) :
     Multiplicative.toAdd (phi (QuotientGroup.mk r)) ∈ frameDelta ↔ phi0 (coordOf r) ∈ frameDelta :=
-  iff_of_eq (congrArg (· ∈ frameDelta) (toAdd_phi_eq r))
+  iff_of_eq (congrArg (· ∈ frameDelta) (CFSG.Monster.Griess.toAdd_phi_mk r))
 
 theorem not_mem_center_of_phi0_ne_zero {s : Q} (hs : phi0 (coordOf s) ≠ 0) :
     s ∉ Subgroup.center Q := by
@@ -75,7 +65,7 @@ theorem not_mem_center_of_phi0_ne_zero {s : Q} (hs : phi0 (coordOf s) ≠ 0) :
   rw [center_Q] at hc
   rcases (mem_zpowers_iff_of_orderOf_eq_two orderOf_zQ).1 hc with h | h
   · apply hs
-    rw [h, coordOf_one, map_zero]
+    rw [h, CFSG.Monster.Parity.coordOf_one', map_zero]
   · apply hs
     rw [h, coordOf_zQ, map_zero]
 
@@ -107,14 +97,14 @@ theorem rho_mem_involQmat_iff (r : Q) :
     exact rho_eq_one_iff.1 h2
   · rintro ⟨h1, h2⟩
     refine ⟨rhoEquiv_mem_rhoQ r, fun h => h1 (rho_eq_one_iff.1 h), ?_⟩
-    rw [rho_mul_self, (mul_self_eq_one_iff_qL r).2 h2, rho_one]
+    rw [rho_mul_self, (mul_self_eq_one_iff_qL r).2 h2, Short.rhoEquiv_one]
 
 theorem shortInv_subset : shortInv ⊆ involQmat := by
   rintro _ ⟨r, hr, rfl⟩
   have hr' : IsShortCoord (coordOf r) := hr
   refine (rho_mem_involQmat_iff r).2 ⟨fun h => ?_, ?_⟩
   · subst h
-    rw [coordOf_one] at hr'
+    rw [CFSG.Monster.Parity.coordOf_one'] at hr'
     exact not_isShortCoord_zero hr'
   · obtain ⟨u, hu, hcl⟩ := hr'
     rw [← hcl]
@@ -125,7 +115,7 @@ theorem frameInv_subset : frameInv ⊆ involQmat := by
   have hr := (mem_frameDelta_phi_iff r).1 hr0
   refine (rho_mem_involQmat_iff r).2 ⟨fun h => ?_, hr.2.1⟩
   apply hr.1
-  rw [h, coordOf_one, map_zero]
+  rw [h, CFSG.Monster.Parity.coordOf_one', map_zero]
 
 theorem involQmat_eq : involQmat = {xmat} ∪ shortInv ∪ frameInv := by
   ext g
@@ -174,7 +164,7 @@ theorem disjoint_shortInv_frameInv : Disjoint shortInv frameInv := by
 theorem Gvis_conj_rho {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gvis) (r : Q) :
     ∃ p : Pvis, g * rhoEquiv r * g⁻¹ = rhoEquiv (conjQ p r) ∧ thetaEquiv p = g := by
   obtain ⟨p, rfl⟩ := mem_Gvis.1 hg
-  exact ⟨p, Short.thetaEquiv_conj_rhoEquiv p r, rfl⟩
+  exact ⟨p, Visible.thetaEquiv_conj_rhoEquiv p r, rfl⟩
 
 theorem Gvis_conj_xmat {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gvis) : g * xmat * g⁻¹ = xmat := by
   obtain ⟨p, hp, -⟩ := Gvis_conj_rho hg zQ
@@ -216,7 +206,7 @@ theorem frameInv_transitive
   obtain ⟨s', hs'⟩ := mem_PvisLat.1 hgP
   obtain ⟨p', hp'⟩ := exists_conjQ_eq_of_noncentral (not_mem_center_of_phi0_ne_zero hr'.1)
     ⟨(s', g), hs'⟩ hkx
-  exact ⟨thetaEquiv p', thetaEquiv_mem_Gvis p', by rw [Short.thetaEquiv_conj_rhoEquiv, hp']⟩
+  exact ⟨thetaEquiv p', thetaEquiv_mem_Gvis p', by rw [Visible.thetaEquiv_conj_rhoEquiv, hp']⟩
 
 noncomputable def shortLiftEquiv : {r : Q | IsShortCoord (coordOf r)} ≃ ZMod 2 × ShortIdx where
   toFun r := (centralCoord r.1, ⟨coordOf r.1, r.2⟩)
@@ -327,7 +317,7 @@ theorem rho_wQ_mem_frameInv : rhoEquiv wQ ∈ frameInv := by
   refine ⟨wQ, ?_, rfl⟩
   rw [Set.mem_ofPred_eq, phi_wQ]
   have e : classOf (fun _ : Fin 24 => (2 : ℤ)) = twoΩCls := by
-    rw [classOf_of_mem' two_omega_mem]
+    rw [ScalarKernel.classOf_of_mem two_omega_mem]
     rfl
   rw [e]
   exact twoΩCls_mem_frameDelta
@@ -420,3 +410,19 @@ theorem spin_involution_visible_orbits_and_fusion :
     · exact xF_conj h1 h2
 
 end CFSG.Monster.B
+
+end
+
+namespace CFSG.Monster.B.CTIB
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.B.Short
+open scoped IsMulCommutative
+
+public theorem tStar_mem_shortInv' : tStar ∈ shortInv := ⟨rStar, isShortCoord_rStar, rfl⟩
+
+end CFSG.Monster.B.CTIB

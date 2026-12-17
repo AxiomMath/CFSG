@@ -46,7 +46,7 @@ theorem nCore_le_lineN_sup (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
     have hmap : (lineN D a d ⊔ X).map (MulAut.conj g).toMonoidHom = lineN D a d ⊔ X := by
       rw [Subgroup.map_sup, RankOne.map_conj_eq_self_iff.2 (hXN hg), RankOne.map_conj_of_mem hg]
     rw [← hmap]
-    exact RankOne.conj_mem_map_conj g hn
+    exact LargeExtraspecial.DW.Sm77.conj_mem_map_conj g hn
   have hp1 : p ≠ 1 := hD.ne_one hp
   by_cases hpa : p ∈ rootGroup D a
   · rw [hL.nCore_eq_of_mem_rootSet ha

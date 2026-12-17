@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.C2E6RootRestrictionA
 public import CFSG.LieType.Chevalley.C2E6ExteriorCubeKernel
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem linearIndependent_vecA : LinearIndependent K (vecA K) := by
     (fun j j' h => rootA_injective (by simpa using h))
   convert h using 1
   funext j
-  simp [vecA, C2E6Std.rootVec_eq_single (isRoot_rootA j)]
+  simp [vecA, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootA j)]
 
 variable (K) in
 @[expose] def basisA : Module.Basis (Fin 20) K (moduleA K) :=
@@ -130,7 +131,7 @@ theorem phiA_xOp
   have key : (phiA K).toLinearMap ∘ₗ (xOp Tag.E6 K (jA t) c).restrict (xOp_mem_moduleA t c) =
       exteriorPower.map 3 (transvLin t.castSucc t.succ c) ∘ₗ (phiA K).toLinearMap := by
     refine (basisA K).ext fun j => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, basisA_apply, LinearMap.restrict_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, basisA_apply, LinearMap.restrict_apply]
     have hadj : (t.castSucc).val + 1 = (t.succ).val ∨ (t.succ).val + 1 = (t.castSucc).val :=
       Or.inl (by simp)
     rw [phiA_vecA, map_transvection_wedgeBasis hadj]
@@ -166,7 +167,7 @@ theorem phiA_yOp
   have key : (phiA K).toLinearMap ∘ₗ (yOp Tag.E6 K (jA t) c).restrict (yOp_mem_moduleA t c) =
       exteriorPower.map 3 (transvLin t.succ t.castSucc c) ∘ₗ (phiA K).toLinearMap := by
     refine (basisA K).ext fun j => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, basisA_apply, LinearMap.restrict_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, basisA_apply, LinearMap.restrict_apply]
     have hadj : (t.succ).val + 1 = (t.castSucc).val ∨ (t.castSucc).val + 1 = (t.succ).val :=
       Or.inr (by simp)
     rw [phiA_vecA, map_transvection_wedgeBasis hadj]
@@ -253,18 +254,13 @@ theorem psiA_eq_one_iff
       Subtype.ext (h _ ((phiA K).symm x).2)
     rw [this, LinearEquiv.apply_symm_apply]
 
-theorem jA_mem_setA (t : Fin 5) : jA t ∈ setA := by
-  fin_cases t
-  exacts [Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr (Or.inl rfl)),
-    Or.inr (Or.inr (Or.inr (Or.inl rfl))), Or.inr (Or.inr (Or.inr (Or.inr rfl)))]
-
 theorem xUnit_mem_groupA
     (t : Fin 5) (c : K) : xUnit Tag.E6 K (jA t) c ∈ groupA K :=
-  Subgroup.subset_closure ⟨jA t, jA_mem_setA t, c, Or.inl rfl⟩
+  Subgroup.subset_closure ⟨jA t, C2E6Std.jA_mem_setA t, c, Or.inl rfl⟩
 
 theorem yUnit_mem_groupA
     (t : Fin 5) (c : K) : yUnit Tag.E6 K (jA t) c ∈ groupA K :=
-  Subgroup.subset_closure ⟨jA t, jA_mem_setA t, c, Or.inr rfl⟩
+  Subgroup.subset_closure ⟨jA t, C2E6Std.jA_mem_setA t, c, Or.inr rfl⟩
 
 variable (K) in
 abbrev upAdj (t : Fin 5) (c : K) : SpecialLinearGroup (Fin 6) K :=
@@ -299,12 +295,6 @@ variable (K) in
 variable (K) in
 @[expose] def upAdjSet : Set (SpecialLinearGroup (Fin 6) K) :=
   {g | ∃ (t : Fin 5) (c : K), g = upAdj K t c}
-
-theorem commutator_mem_closure {G : Type*} [Group G] {S : Set G} {a b : G}
-    (ha : a ∈ Subgroup.closure S) (hb : b ∈ Subgroup.closure S) :
-    ⁅a, b⁆ ∈ Subgroup.closure S := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem upper_mem_closure_upAdjSet : ∀ (d : ℕ) {i j : Fin 6} (hij : i < j),
     j.val = i.val + d + 1 → ∀ c : K,

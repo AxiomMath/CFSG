@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSpKlein
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,7 +12,7 @@ open QuadraticAlgebra CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.LieType.Universal.Symplectic.SpExtras CFSG.Assembly.LowTwoRank CFSG.LieType.Steinberg.Sp
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.FrameVertex
 open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 coe_r0 exists_conj_r0 sl2_sq_cases
-  mem_sup_of_comm isQuasisimple_sl2 sup_le_normalizer_of_comm exists_sq_add_sq)
+  exists_sq_add_sq)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterSp4 (twin_std_sp)
@@ -57,7 +58,7 @@ theorem alphaOf_twin_psp_core [Finite F] [Group.IsPerfect (StatedSp 2 F)] (h2 : 
       hker (by rw [MonoidHom.mem_ker, map_mul, hsu', hu2])
     have e : (g * w * g⁻¹) * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := by group
     rw [e] at h1
-    exact InnerL4.mem_center_of_conj_mem_center h1
+    exact mem_center_of_conj h1
   rcases classify_w h2 hw hww with rfl | rfl | rfl | rfl | ⟨h, hh, rfl⟩
   · exact absurd (by simpa using hsu'.symm) hu1
   · exact absurd (by rw [hxg]; exact hsu'.symm) huz

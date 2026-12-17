@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DStmt
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC7
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -50,7 +53,7 @@ theorem c20_7Three : C20_7Three := by
     have hu5 : u ∈ centralizerModOdd (S : Subgroup G)
         (K ⊔ K' ⊔ sec20O2 (sec20X (CoreAssembly.conjClass K) z K K')) := by
       rw [hL]
-      refine ⟨huS, mem_normalizer_sup huOX huM, ?_, ?_⟩
+      refine ⟨huS, mem_normalizer_sup_of_mem huOX huM, ?_, ?_⟩
       · rw [hOL]
         exact huOX
       · intro l hl
@@ -58,7 +61,7 @@ theorem c20_7Three : C20_7Three := by
         rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _
           (fun m hm => sec20X_le_normalizer_oddCore (le_sec20X_pair hm))] at hl
         obtain ⟨a, ha, b, hb, rfl⟩ := hl
-        rw [commutatorElement_mul_right']
+        rw [cmE_mul_right]
         refine (oddCoreOf _).mul_mem ?_ ((oddCoreOf _).mul_mem
           ((oddCoreOf _).mul_mem ha (hOM (hucomm b hb))) ((oddCoreOf _).inv_mem ha))
         have h1 := mem_normalizer_oddCoreOf_of_mem_normalizer huX ha

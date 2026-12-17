@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K159H.O3Wpart
 public import CFSG.RankThree.PartOne.K159H.O3Reduce
 public import CFSG.RankThree.PartOne.K159H.O3Norm
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -40,7 +41,7 @@ theorem derived_Csub_le (hreg : (polarBilin qA).Nondegenerate) (hani : qA.Anisot
     ⁅Csub qA S, Csub qA S⁆ ≤ Rts qA S := by
   have hr3 : 3 ≤ r := by omega
   have h1 := Subgroup.commutator_mono (Csub_le_sup hreg hani hdim hr hnt) (Csub_le_sup hreg hani hdim hr hnt)
-  refine h1.trans (commutator_sup_le (sup_le Tor_le_normalizer_Rts Rot_le_normalizer_Rts) ?_)
+  refine h1.trans (commutator_sup_le_of_comm (sup_le Tor_le_normalizer_Rts Rot_le_normalizer_Rts) ?_)
   exact A_comm hreg hr3 hdim
 
 end CFSG.RankThree.PartOne.K159H

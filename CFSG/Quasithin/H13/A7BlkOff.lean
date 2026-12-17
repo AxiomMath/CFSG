@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A7BlkV
 public import CFSG.Quasithin.H13.A7BlkFin
 public import CFSG.Quasithin.Background.B3Two
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +46,7 @@ variable {G : Type} [Group G] [Finite G] {K : Subgroup G} (D : AltData K) (hshor
 omit [Finite G] in
 include hshort in
 theorem isElemAbelian_blockV : IsElemAbelian 2 (blockV K) :=
-  ⟨⟨⟨fun a b => Subtype.ext (comm_blockU hshort (blockV_le_blockU a.2) (blockV_le_blockU b.2))⟩⟩,
+  ⟨⟨⟨fun a b => Subtype.ext (AppC.blockU_comm_blockU hshort (blockV_le_blockU a.2) (blockV_le_blockU b.2))⟩⟩,
     fun _ hx => sq_blockU hshort (blockV_le_blockU hx)⟩
 
 @[expose] noncomputable def thetaI :
@@ -116,12 +117,6 @@ theorem autI_map_congrHom {M : Subgroup G} (hH : M ≤ Subgroup.normalizer (K : 
     rw [← congrHom_convI D hshort g]
     exact ⟨_, convI_mem_autI _ hgH _, rfl⟩
 
-omit [Finite G] in
-theorem isFFStarOffender_map_congrHom {V W : Type*} [CommGroup V] [CommGroup W] (e : V ≃* W)
-    {X A : Subgroup (MulAut V)} (h : IsFFStarOffender X A) :
-    IsFFStarOffender (X.map (H.congrHom e)) (A.map (H.congrHom e)) :=
-  isFFStarOffender_map_congr_equiv e h
-
 theorem exists_offender_perm {M : Subgroup G} (hH : M ≤ Subgroup.normalizer (K : Set G))
     {B : Subgroup (MulAut (IntMod (blockV K) (isElemAbelian_blockV hshort)))}
     (hB : IsFFStarOffender (autI (isElemAbelian_blockV hshort) M) B) :
@@ -139,7 +134,7 @@ theorem exists_offender_perm {M : Subgroup G} (hH : M ≤ Subgroup.normalizer (K
     obtain ⟨τ, hτ, hτσ⟩ := hBle hσ
     rw [← B3.act_injective (n := 7) (by norm_num) B3.Mod.u0 hτσ]
     exact hτ
-  · have h1 := isFFStarOffender_map_congrHom (phi D hshort) hB
+  · have h1 := L3321.isFFStarOffender_map_congr (phi D hshort) hB
     rw [autI_map_congrHom D hshort hH, ← heq] at h1
     exact ⟨Subgroup.map_mono le_top, h1.2⟩
 
@@ -229,7 +224,7 @@ theorem StdPos.blockQ_le (hT : StdPos D T) : blockQ K ≤ T := by
 include hshort in
 omit [Finite G] in
 theorem StdPos.blockV_le (hT : StdPos D T) : blockV K ≤ T :=
-  blockV_le_blockU.trans ((blockU_le_blockQ hshort).trans hT.blockQ_le)
+  blockV_le_blockU.trans ((s151v_blockU_le_blockQ hshort).trans hT.blockQ_le)
 
 omit [Finite G] in
 theorem StdPos.le_normalizer_blockV (hT : StdPos D T) :
@@ -457,7 +452,7 @@ theorem StdPos.img_baum (hT : StdPos D T) :
     exact B3.act_injective (n := 7) (by norm_num) B3.Mod.u0 (h1.symm.trans (map_one _).symm)
   · right
     have hJd := hT.img_thompsonJ_eq hshort hJ
-    refine le_antisymm ?_ (hJd ▸ img_mono D (B2F.thompsonJ_le_baum T))
+    refine le_antisymm ?_ (hJd ▸ img_mono D (C5.thompsonJ_le_baum' T))
     intro σ hσ
     obtain ⟨x, hxB, rfl⟩ := (mem_img D).mp hσ
     have hfix : ∀ i : Fin 3, permWeight 7 (D.act x) (ePair i) = ePair i := by

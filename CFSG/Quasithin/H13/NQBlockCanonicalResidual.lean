@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQBlockOddResidual
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -178,17 +179,6 @@ theorem witness_map_eq
       rw [card_map_of_injective Q.subtype_injective]
       exact hker
     exact eq_of_le_of_card_ge hD0D (hDcard.trans hcard)
-
-theorem odd_orderOf_pow_two_part {G : Type*} [Group G] [Finite G] (x : G) :
-    Odd (orderOf (x ^ 2 ^ (orderOf x).factorization 2)) := by
-  have hpos : 0 < orderOf x := orderOf_pos x
-  have h1 : orderOf (x ^ 2 ^ (orderOf x).factorization 2) =
-      orderOf x / 2 ^ (orderOf x).factorization 2 :=
-    orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) (Nat.ordProj_dvd _ _)
-  rw [h1]
-  have h3 := Nat.coprime_ordCompl Nat.prime_two hpos.ne'
-  exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp ((Nat.Prime.coprime_iff_not_dvd
-    Nat.prime_two).mp h3))
 
 theorem witness_eq_closure {L : Type*} [Group L] [Finite L] {p : ℕ} [Fact p.Prime]
     {X : Subgroup L} (hX : IsOddResidualWitness p X) :

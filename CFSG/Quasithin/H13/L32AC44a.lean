@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.H13.L32AC43d
 public import CFSG.Quasithin.Background.B69Iso
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -33,14 +39,14 @@ theorem d310Two_psl34 {W : Type} [CommGroup W] [Finite W] {T L : Subgroup (MulAu
   ·
     obtain ⟨K, _, _, hK, π, hπ⟩ := hn
     have hn := one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX0 : Nat.card L = Nat.card ↥(StatedSL 3 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
     have hX : Nat.card L = 2 ^ (n * 3) * ((2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1)) := by
       rw [hX0, card_statedSL_three1527d, hK, ← pow_mul, ← pow_mul]
     have h3 : n * 3 = 6 := by
-      rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one_of_pos (by omega)).mul
-        (odd_two_pow_sub_one_of_pos (by omega)))] at hv
+      rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one' (by omega)).mul
+        (odd_two_pow_sub_one' (by omega)))] at hv
       exact hv
     obtain rfl : n = 2 := by omega
     refine ⟨?_, K, inferInstance, inferInstance, hK, π, hπ⟩
@@ -50,7 +56,7 @@ theorem d310Two_psl34 {W : Type} [CommGroup W] [Finite W] {T L : Subgroup (MulAu
   ·
     exfalso
     have hn := one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
     have hX0 : Nat.card L = Nat.card ↥(StatedSp 2 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
@@ -58,21 +64,21 @@ theorem d310Two_psl34 {W : Type} [CommGroup W] [Finite W] {T L : Subgroup (MulAu
       rw [hX0, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK, hI,
         Finset.prod_pair (by norm_num), ← pow_mul, ← pow_mul, ← pow_mul]
       norm_num
-    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one_of_pos (by omega)).mul
-      (odd_two_pow_sub_one_of_pos (by omega)))] at hv
+    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one' (by omega)).mul
+      (odd_two_pow_sub_one' (by omega)))] at hv
     omega
   ·
     exfalso
     have h1 := Nat.card_le_card_of_surjective (α := ↥(alternatingGroup (Fin 6))) π hπ.1
-    rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     exfalso
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     let φ : ↥(StatedSL 4 K) ≃* ↥L := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
     have h4 : Nat.card ↥(StatedSL 4 K) = 20160 := by
-      rw [card_statedSL1527d (d := 4) (by norm_num), hK]
+      rw [Open.StatedAPI.card_statedSL_eq_prod (d := 4) (by norm_num), hK]
       norm_num [Finset.prod_Icc_succ_top]
     have hX : Nat.card L = 20160 := by rw [← Nat.card_congr φ.toEquiv, h4]
     have hzz : z = 1 := by omega
@@ -90,17 +96,17 @@ theorem d310Two_psl34 {W : Type} [CommGroup W] [Finite W] {T L : Subgroup (MulAu
       (by rw [hF]; norm_num) (e0.trans (φ.symm.trans (MulEquiv.ofBijective _ hbij))) e3
   ·
     exfalso
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX : Nat.card L = Nat.card ↥(StatedSL 5 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
-    rw [hX, card_statedSL1527d (d := 5) (by norm_num), hK] at hc
+    rw [hX, Open.StatedAPI.card_statedSL_eq_prod (d := 5) (by norm_num), hK] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
     omega
   ·
     exfalso
     have h1 := Nat.card_le_card_of_surjective (α := ↥(alternatingGroup (Fin 7))) π hπ.1
     have h2 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-      rw [card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num [Nat.factorial]
     omega
 

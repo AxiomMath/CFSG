@@ -11,11 +11,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near
 
 variable {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} {A G : Subgroup Γ}
 
-theorem thm211a
-    (h : NearAsolvAction p A G) (hss : IsSemisimple G) :
-    scalJoin G A (cenIn G A) = mOf A G ∧ Group.IsSolvable (scalJoin G A (cenIn G A)) :=
-  Thm211.scalJoin_semisimple h hss
-
 theorem thm211b
     (h : NearAsolvAction p A G) {X : Subgroup Γ} (hXG : X ≤ G)
     (hX : Admits (cenIn G A ⊔ A) X) :

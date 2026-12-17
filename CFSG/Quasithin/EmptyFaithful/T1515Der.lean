@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515B
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.LieType.BorelT
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem opResidual_two_oTwoUpper1516 (X : Subgroup G) : opResidual 2 (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (opResidual_le 2 _) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_opResidual_of_coprime (Subgroup.subset_closure hx) (Nat.coprime_two_right.mpr hx.2)
 
 theorem Setting1516.V_le_g1 {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G} (hq : quasithinQTFE14Cat G T Mc)
     (hM : IsMf T Mc M) (h : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) : V154 T Mc M ≤ g1_1516 Z₁ := by
@@ -39,12 +35,12 @@ theorem lemma_15_1_19_one {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G} (hq : quasit
     (hM : IsMf T Mc M) (hS : Setting1516 T Mc M Z₁ Z₂ V₁ V₂)
     (h18 : Lemma15118Concl T Mc M Z₁) : oddCoreIn (g1_1516 Z₁) = ⊥ := by
   have hVab := hS.V_isElemAbelian hq hM
-  have hV2el : IsElemAbelian 2 V₂ := isElemAbelian_mono151 hS.v2_le hVab
+  have hV2el : IsElemAbelian 2 V₂ := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hS.v2_le hVab
   have hpc : pCoreOf 2 (g1_1516 Z₁) ≠ ⊥ := hS.pCore_g1_ne_bot hq hM
   have hX : oTwoUpper (M ⊓ g1_1516 Z₁) ≤ g1_1516 Z₁ := (oTwoUpper_le _).trans inf_le_right
   have hV2G : V₂ ≤ g1_1516 Z₁ := hS.v2_le.trans (hS.V_le_g1 hq hM)
   have hV2C : V₂ ≤ Subgroup.centralizer (fusionOddCoreOf (g1_1516 Z₁) : Set G) :=
-    a126_one hX (opResidual_two_oTwoUpper1516 _) hV2G (isPGroup_of_isElemAbelian hV2el) hS.v2_comm
+    a126_one hX (opResidual_two_oTwoUpper152 _) hV2G (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV2el) hS.v2_comm
       (pRank_pCoreOf_le_two1516 hq hpc) (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hV2el)
   obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hq.omegaOneCenter_ne_bot
   have hzZ : (a : G) ∈ quasithinOmegaOneCenter T := a.2
@@ -81,7 +77,7 @@ theorem lemma_15_1_19_four {Mc Z₁ : Subgroup G}
     ∀ H : Subgroup G, mZ1516 Mc Z₁ ≤ H → H ≤ g1_1516 Z₁ → oTwoFstarIn H ≤ mZ1516 Mc Z₁ →
       H = mZ1516 Mc Z₁ := by
   intro H hMH hHG hF
-  have hX : oTwoFstarIn H ≤ H ⊓ mZ1516 Mc Z₁ := le_inf (oTwoFstarIn_le H) hF
+  have hX : oTwoFstarIn H ≤ H ⊓ mZ1516 Mc Z₁ := le_inf (C2ThirteenStep.oTwoFstarIn_le H) hF
   have h441 := a4_4_1 (pCoreOf_le_oTwoFstarIn H) hX (a44Hyp_oTwoFstarIn H)
   rw [inf_eq_right.mpr hMH] at h441
   refine le_antisymm ?_ hMH

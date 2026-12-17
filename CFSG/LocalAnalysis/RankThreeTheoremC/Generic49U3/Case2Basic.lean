@@ -292,3 +292,109 @@ theorem central_form (h : Case2Data p P T D F x) {u : Y} (hu : u ∈ P)
 end Case2Data
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux.Case2Data3
+open Subgroup
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+open scoped commutatorElement
+variable {Y : Type} [Group Y] [Finite Y] {T : Subgroup Y}
+
+omit [Finite Y] in
+public theorem cc_mem_zOf {z : Y} : z ∈ zOf T ↔ z ∈ T ∧ ∀ g ∈ T, g * z = z * g := by
+  unfold zOf
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
+  rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux.Case2Data3
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {p : ℕ}
+
+omit [Finite G] in
+public theorem comm_mem_zOf {p : ℕ} [hp : Fact p.Prime] {T : Subgroup G}
+    (hcard : Nat.card T = p ^ 3) (hnc : ¬ IsMulCommutative T) :
+    ∀ a ∈ T, ∀ b ∈ T, a * b * a⁻¹ * b⁻¹ ∈ zOf T := by
+  have hZ : Nat.card (Subgroup.center T) = p := card_center_of_nonabelian_card_p_cube hcard hnc
+  have hq : Nat.card (T ⧸ Subgroup.center T) = p ^ 2 := by
+    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center T)
+    rw [hcard, hZ] at h
+    apply Nat.eq_of_mul_eq_mul_right hp.out.pos
+    rw [← h]
+    ring
+  have hcomm : IsMulCommutative (T ⧸ Subgroup.center T) :=
+    IsPGroup.isMulCommutative_of_card_eq_prime_sq hq
+  intro a ha b hb
+  have key : ((⟨a, ha⟩ : T) * ⟨b, hb⟩ * (⟨a, ha⟩ : T)⁻¹ * (⟨b, hb⟩ : T)⁻¹ : T) ∈
+      Subgroup.center T := by
+    rw [← QuotientGroup.eq_one_iff]
+    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
+    rw [IsMulCommutative.is_comm.comm ((⟨a, ha⟩ : T) : T ⧸ Subgroup.center T)
+      ((⟨b, hb⟩ : T) : T ⧸ Subgroup.center T)]
+    group
+  refine ⟨T.mul_mem (T.mul_mem (T.mul_mem ha hb) (T.inv_mem ha)) (T.inv_mem hb),
+    Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
+  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp key ⟨t, ht⟩)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem zOf_conj_mem {T : Subgroup G} {f : G} (hf : f ∈ Subgroup.normalizer (T : Set G))
+    {z : G} (hz : z ∈ zOf T) : f * z * f⁻¹ ∈ zOf T := by
+  refine ⟨(Subgroup.mem_normalizer_iff.mp hf z).mp hz.1,
+    Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
+  have ht' : f⁻¹ * t * f ∈ T := by
+    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hf) t).mp ht
+    simpa using this
+  have hc' := Subgroup.mem_centralizer_iff.mp hz.2 _ ht'
+  calc t * (f * z * f⁻¹) = f * ((f⁻¹ * t * f) * z) * f⁻¹ := by group
+    _ = f * (z * (f⁻¹ * t * f)) * f⁻¹ := by rw [hc']
+    _ = f * z * f⁻¹ * t := by group
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+
+public theorem zOf_subgroupOf {G : Type*} [Group G] {T : Subgroup G} (M : Subgroup G)
+    (hTM : T ≤ M) :
+    zOf (T.subgroupOf M) = (zOf T).subgroupOf M := by
+  ext a
+  simp only [zOf, Subgroup.mem_inf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
+  constructor
+  · rintro ⟨haT, hac⟩
+    refine ⟨haT, fun t ht => ?_⟩
+    exact congrArg Subtype.val (hac ⟨t, hTM ht⟩ ht)
+  · rintro ⟨haT, hac⟩
+    refine ⟨haT, fun t ht => ?_⟩
+    exact Subtype.ext (hac t ht)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+
+public theorem zOf_map_of_injOn {H Y : Type*} [Group H] [Group Y] (φ : H →* Y) {T : Subgroup H}
+    (hinj : Set.InjOn φ (T : Set H)) : zOf (T.map φ) = (zOf T).map φ := by
+  ext y
+  constructor
+  · rintro ⟨⟨t₀, ht₀, rfl⟩, hy⟩
+    refine ⟨t₀, ⟨ht₀, Subgroup.mem_centralizer_iff.mpr ?_⟩, rfl⟩
+    intro t ht
+    have := Subgroup.mem_centralizer_iff.mp hy (φ t) (Subgroup.mem_map_of_mem φ ht)
+    rw [← map_mul, ← map_mul] at this
+    exact hinj (T.mul_mem ht ht₀) (T.mul_mem ht₀ ht) this
+  · rintro ⟨z, ⟨hzT, hzc⟩, rfl⟩
+    refine ⟨Subgroup.mem_map_of_mem φ hzT, Subgroup.mem_centralizer_iff.mpr ?_⟩
+    rintro _ ⟨t, ht, rfl⟩
+    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hzc t ht]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux

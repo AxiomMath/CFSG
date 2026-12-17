@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.TwoRankLowerBound.CentralNormalizerProjection
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalPCentralResidueVanishing
 public import CFSG.CharacterTheory.TwoRankLowerBound.BlockDefectExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -33,8 +34,8 @@ theorem class_meets_centralizer_iff_subconjugate {group : Type*} [Group group] [
         have hforward := (Subgroup.map_mono (hcontains.trans (sylow_image_le _ sylow))
           (f := (MulAut.conj conjugator⁻¹).toMonoidHom)).trans
             (conjugation_centralizer_singleton_le representative conjugator⁻¹)
-        simpa only [conjugation_subgroup_map_mul, inv_mul_cancel,
-          conjugation_subgroup_map_one, inv_inv] using hforward
+        simpa only [Subgroup.map_conj_map_conj, inv_mul_cancel,
+          map_conj_one', inv_inv] using hforward
       apply Subgroup.mem_centralizer_iff.mpr
       intro member hmember
       exact Subgroup.mem_centralizer_singleton_iff.mp (hcentralizer hmember)

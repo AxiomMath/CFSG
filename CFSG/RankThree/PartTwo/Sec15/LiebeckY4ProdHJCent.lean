@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofPGL
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -36,7 +38,7 @@ theorem ProdSetting.symm (h : ProdSetting U V E) : ProdSetting V U E where
 theorem mem_left_of_centralizes_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
     (eV : ↥V ≃* alternatingGroup (Fin 5)) {x : Γ} (hx : x ∈ U ⊔ V)
     (hxV : ∀ v ∈ V, x * v = v * x) : x ∈ U := by
-  obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_eq_of_mem_sup hc hx
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have hvc : ∀ w ∈ V, w * v = v * w := by
     intro w hw
     apply mul_left_cancel (a := u)
@@ -261,9 +263,9 @@ theorem not_isSolvable_delta_of_prodTypeHJ (hCore : Step148Core) (hPoint : Step1
   have hJY1' : J ∈ thetaComponentsIn Y1 :=
     Sec6.mem_thetaComponentsIn_of hJY1 (isPerfect_of_mem_thetaComponentsIn hJM)
       (Sec18.isSubnormal_subgroupOf_of_le (mem_thetaComponentsIn_iff.mp hJM).2.2.1 hY1M)
-      (isQuasisimple_theta_of_mem_thetaComponentsIn hJM)
-  exact not_isSolvable_oPrimeResidual_delta_of
-    (le_of_map_le_of_nonabelian hJY1' hJ' hKJ' (map_le_of_forall_exists_mem hJY1 hKJ) hKnc)
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hJM)
+  exact not_isSolvable_oPrimeResidual_delta
+    (le_of_map_le_of_not_isMulCommutative hJY1' hJ' hKJ' (map_le_of_forall_exists_mem hJY1 hKJ) hKnc)
     hKΔ hKns
 
 end Main

@@ -31,7 +31,7 @@ theorem sylow_structure_of_map_eq {U Z : Subgroup G} (hUH : U ≤ H) (hUp : IsPG
   have hUN : U ⊓ GLBPrimeCore p H = ⊥ := inf_eq_bot_of_isPGroup hp hUp (glbPrimeCore_coprime p H)
   have hinj : ∀ {A B : Subgroup G}, A ≤ U → B ≤ U →
       (A.subgroupOf H).map π ≤ (B.subgroupOf H).map π → A ≤ B :=
-    fun hAU hBU hAB => le_of_map_mk_le_of_isPGroup hUH hUp hAU hBU hAB
+    fun hAU hBU hAB => le_of_map_le_of_isPGroup hUH hUp hAU hBU hAB
   have hCU : ((U ⊓ Subgroup.centralizer (U : Set G)).subgroupOf H).map π =
       (T₁ ⊓ Subgroup.centralizer (T₁ : Set L)).map L.subtype := by
     rw [map_inf_centralizer_eq hUH hUp, hUmap]

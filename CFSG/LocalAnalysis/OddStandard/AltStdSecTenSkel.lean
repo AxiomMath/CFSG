@@ -54,12 +54,12 @@ theorem card_cycleType_eq_five_of_central (h : Setting G L 10) (d : Cyc L Q z)
         _ = 1 := by rw [d.mul_self]; group
     exact permOf_mul_self h d e haC hb2'
   obtain ⟨τ, hτ⟩ : ((permOf h d e haC).cycleFactorsFinset).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, Ne, cycleFactorsFinset_eq_empty_iff]
+    rw [← Finset.ne_empty_iff_nonempty, Ne, cycleFactorsFinset_eq_empty_iff]
     intro h1
     rw [h1, cycleType_one] at hk2'
     simp at hk2'
   have hτsw : τ.IsSwap :=
-    card_support_eq_two.1 (card_supp_eq_two_of_mem_cycleFactorsFinset hσ2 hτ)
+    card_supportFinset_eq_two.1 (card_supp_eq_two_of_mem_cycleFactorsFinset hσ2 hτ)
   have hτσ : τ * permOf h d e haC = permOf h d e haC * τ := (self_mem_cycle_factors_commute hτ).eq
   have key : ∃ (y : G) (hy : y ∈ centralizer ({z} : Set G)), permOf h d e hy = τ ∧ y * y = 1 ∧
       centralizer ({y} : Set G) ≤ centralizer ({z} : Set G) := by
@@ -107,7 +107,7 @@ theorem false_of_central_of_wreathOutcome (h : Setting G L 10) (d : Cyc L Q z)
       _ = 1 := by rw [d.mul_self]; group
   have hπ2 := permOf_mul_self h d e hb hb2
   have hsupp := card_support_eq_two_mul_card_cycleType hπ2
-  have hadd := card_fixFin_add_card_support (permOf h d e hb)
+  have hadd := AltStdCycTwo.StageF.card_fixFin_add_card_support (permOf h d e hb)
   have h5 := card_cycleType_eq_five_of_central h d T e hcen hb hbz (by omega)
   omega
 

@@ -12,15 +12,6 @@ open scoped IsMulCommutative
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem le_pRank_of_isElementaryAbelian {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H]
-    {E : Subgroup H} (hE : IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
 theorem mem_fixedPointSubgroup_zpowers {A P : Type*} [Group A] [Group P]
     [MulDistribMulAction A P] {a : A} {x : P} (h : a • x = x) :
     x ∈ CFSG.fixedPointSubgroup (Subgroup.zpowers a) P := by
@@ -101,7 +92,7 @@ theorem class_two_involution_fixed_rank_bound {p : ℕ} [hpF : Fact p.Prime] (ho
         Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
     refine ⟨a, ha1, ?_⟩
     rw [Nat.add_sub_cancel]
-    exact le_pRank_of_isElementaryAbelian hpF.out.one_lt ⟨hEexp⟩ hEcard
+    exact GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hpF.out.one_lt ⟨hEexp⟩ hEcard
   refine ⟨?_, key⟩
   rcases Nat.eq_zero_or_pos n with h0 | hpos
   · omega

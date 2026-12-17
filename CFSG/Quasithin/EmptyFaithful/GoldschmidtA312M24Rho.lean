@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Gen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Mem
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 

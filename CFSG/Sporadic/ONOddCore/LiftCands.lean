@@ -1,8 +1,13 @@
 module
 
-public import CFSG.Sporadic.ONOddCore.LiftCheck
 public import CFSG.Sporadic.ONOddCore.LiftBasics
 public import CFSG.Sporadic.ONOddCore.QuotTauIso
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.OddCore.ON2119B
+import Certificates.Kernel.Sporadic.OddCore.ON2120K
+public import CFSG.Sporadic.ONOddCore.LiftCheckInputs
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -24,11 +29,6 @@ theorem hGen_val
   · exact mGen_val _
   · exact mGen_val _
   · exact mGen_val _
-
-theorem hA_size :
-    (wordArrs Data.MWords).size = 3 := by
-  rw [wordArrs_size]
-  exact onMgens_length
 
 theorem prep_hA
     {i : ℕ} (hi : i < 3) :
@@ -52,8 +52,8 @@ theorem prep_posArr_h
   rw [List.length_map, hGens_length] at h2
   have hl3 : l - 1 < 3 := by omega
   have e1 : (wordArrs Data.MWords).getD (l - 1) (pid nPts) = (wordArrs Data.MWords)[l - 1]! := by
-    rw [Array.getD_eq_getD_getElem?, getElem!_pos _ _ (by rw [hA_size]; exact hl3),
-      getElem?_pos _ _ (by rw [hA_size]; exact hl3), Option.getD_some]
+    rw [Array.getD_eq_getD_getElem?, getElem!_pos _ _ (by rw [CertificateChecks.KernelSpor.ON2119.mwords_size]; exact hl3),
+      getElem?_pos _ _ (by rw [CertificateChecks.KernelSpor.ON2119.mwords_size]; exact hl3), Option.getD_some]
   have e2 : (hGens.map onM.subtype).getD (l - 1) 1 = (hGen (l - 1) : Equiv.Perm (Fin N)) := by
     rw [List.getD_eq_getElem _ _ (by rw [List.length_map, hGens_length]; exact hl3),
       List.getElem_map, hGen, List.getD_eq_getElem _ _ (by rw [hGens_length]; exact hl3)]
@@ -87,7 +87,7 @@ theorem cand_facts :
           (posArr 120 #[qgArr 0, qgArr 1] piWords[i]!) = true) ∧
       ∀ k < 12, candCheck (wordArrs Data.MWords) (localCert.records.getD k default)
         (liftData.lw.getD k []) (liftData.cands.getD k []) = true := by
-  have h := cand_cert
+  have h := CertificateChecks.KernelSpor.ON2120.facts2120
   simp only [candidatesCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq,
     List.mem_range] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h4⟩, -⟩, -⟩, h7⟩ := h
@@ -232,11 +232,11 @@ theorem hA_getD
     PRep N ((wordArrs Data.MWords).getD i #[]) (hGen i : Equiv.Perm (Fin N)) ∧
       ((wordArrs Data.MWords).getD i #[]).size = N := by
   have e : (wordArrs Data.MWords).getD i #[] = (wordArrs Data.MWords)[i]! := by
-    rw [Array.getD_eq_getD_getElem?, getElem!_pos _ _ (by rw [hA_size]; exact hi),
-      getElem?_pos _ _ (by rw [hA_size]; exact hi), Option.getD_some]
+    rw [Array.getD_eq_getD_getElem?, getElem!_pos _ _ (by rw [CertificateChecks.KernelSpor.ON2119.mwords_size]; exact hi),
+      getElem?_pos _ _ (by rw [CertificateChecks.KernelSpor.ON2119.mwords_size]; exact hi), Option.getD_some]
   rw [e]
   refine ⟨prep_hA hi, ?_⟩
-  rw [wordArrs, pwords_eq, getElem!_map' _ _ (by
+  rw [wordArrs, KS.PW.pwords_eq, getElem!_map_of_lt _ _ (by
     rw [show Data.MWords.size = 3 by decide]; exact hi)]
   exact pword_size _ _ _ _
 

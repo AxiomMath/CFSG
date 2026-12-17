@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Par
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,11 +25,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
   ∀ Q : W → ZMod 2, IsPlusQuadF2 Q → QuadInvariant Q H →
     (∀ w : W, w ≠ 1 → Q w = 0 → IsE64L3 ↥(ptCent H w)) ∧
       ∀ w : W, Q w ≠ 0 → IsG2Two ↥(ptCent H w)
-
-private lemma spinAt_congr_apply {W₁ W₂ : Type} [CommGroup W₁] [CommGroup W₂]
-    (φ : W₁ ≃* W₂) (c : MulAut W₁) (w : W₁) :
-    MulAut.congr φ c (φ w) = φ (c w) := by
-  simp [MulAut.congr, MulEquiv.trans_apply]
 
 private lemma spinAt_polarQ_comp {W₁ W₂ : Type} [CommGroup W₁] [CommGroup W₂]
     (Q : W₂ → ZMod 2) (φ : W₁ ≃* W₂) (x y : W₁) :

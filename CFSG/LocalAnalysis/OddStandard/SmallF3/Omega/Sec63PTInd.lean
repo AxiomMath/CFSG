@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutCover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,28 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
-
-theorem sec63PT_exists_induced_aut {Y P : Type} [Group Y] [Group P] {ρ : Y →* P}
-    (hρ : Function.Surjective ρ) {σ : MulAut Y} (hσ : σ * σ = 1)
-    (hker : ∀ n ∈ ρ.ker, σ n ∈ ρ.ker) :
-    ∃ α : MulAut P, (∀ y, ρ (σ y) = α (ρ y)) ∧ α * α = 1 := by
-  have hk : ρ.ker ≤ (ρ.comp σ.toMonoidHom).ker := fun n hn => hker n hn
-  let α₀ : P →* P := ρ.liftOfSurjective hρ ⟨ρ.comp σ.toMonoidHom, hk⟩
-  have hα₀ : ∀ y, α₀ (ρ y) = ρ (σ y) := fun y =>
-    MonoidHom.liftOfRightInverse_comp_apply ρ _ _ ⟨ρ.comp σ.toMonoidHom, hk⟩ y
-  have hα₀₀ : ∀ p, α₀ (α₀ p) = p := by
-    intro p
-    obtain ⟨y, rfl⟩ := hρ p
-    rw [hα₀, hα₀, aut_apply_apply hσ]
-  let α : MulAut P :=
-    { toFun := α₀
-      invFun := α₀
-      left_inv := hα₀₀
-      right_inv := hα₀₀
-      map_mul' := map_mul α₀ }
-  refine ⟨α, fun y => (hα₀ y).symm, ?_⟩
-  ext p
-  exact hα₀₀ p
 
 theorem sec63PT_exists_induced_aut_quotient {A P : Type} [Group A] [Finite A] [Group P]
     (e : A ⧸ oddCore A ≃* P) {σ : MulAut A} (hσ : σ * σ = 1) :
@@ -51,7 +30,7 @@ theorem sec63PT_exists_induced_aut_quotient {A P : Type} [Group A] [Finite A] [G
     intro n hn
     rw [hker_eq] at hn ⊢
     exact map_oddCore_le σ (Subgroup.mem_map_of_mem σ.toMonoidHom hn)
-  obtain ⟨α, hα, hα2⟩ := sec63PT_exists_induced_aut hρsurj hσ hker
+  obtain ⟨α, hα, hα2⟩ := exists_induced_aut hρsurj hσ hker
   exact ⟨α, fun a => hα a, hα2⟩
 
 theorem sec63PT_eq_one_of_induced_eq_one {A P : Type} [Group A] [Group P] {ρ : A →* P}

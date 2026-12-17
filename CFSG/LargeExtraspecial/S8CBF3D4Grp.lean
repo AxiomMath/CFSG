@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S8CBFSL2N
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFour
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -60,14 +61,14 @@ theorem sl2_eq_bot_of_isPGroup_of_normal (hK : 4 ≤ Nat.card K)
 omit [CharP K 2] in
 theorem sixty_lt_card_sl2 (hK : 8 ≤ Nat.card K) :
     60 < Nat.card (SpecialLinearGroup (Fin 2) K) := by
-  rw [RankThree.PartOne.KCOrthogonal.card_sl2]
+  rw [card_specialLinearGroup_two]
   have h1 : 64 ≤ Nat.card K ^ 2 := by nlinarith
   have h2 : 63 ≤ Nat.card K ^ 2 - 1 := by omega
   nlinarith
 
 theorem sl2_card_normal_ne_sixty (hK : 8 ≤ Nat.card K)
     (N : Subgroup (SpecialLinearGroup (Fin 2) K)) (hN : N.Normal) : Nat.card N ≠ 60 := by
-  have := RankThree.PartOne.KCOrthogonal.sl2_isSimpleGroup (F := K) (by omega)
+  have := Quasithin.H.Om4.sl2_isSimple (K := K) (by omega)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with rfl | rfl
   · rw [card_bot]
     norm_num

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Lat1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12
 open Subgroup
 
 variable {P : Type} [Group P] [Finite P]
-
-theorem elemAb_card_le_two {G : Type*} [Group G] [Finite G] {S : Subgroup G} {σ : G}
-    (hσ : σ * σ = 1) (h : ∀ x ∈ S, x = 1 ∨ x = σ) : Nat.card ↥S ≤ 2 := by
-  have hle : S ≤ zpowers σ := by
-    intro x hx
-    rcases h x hx with rfl | rfl
-    · exact one_mem _
-    · exact mem_zpowers _
-  have h2 : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hσ)
-  calc Nat.card ↥S ≤ Nat.card ↥(zpowers σ) := Subgroup.card_le_of_le hle
-    _ = orderOf σ := Nat.card_zpowers σ
-    _ ≤ 2 := Nat.le_of_dvd two_pos h2
 
 theorem elemAb_perm3_card_le_two (S : Subgroup (Equiv.Perm (Fin 3)))
     (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (h2 : ∀ a ∈ S, a * a = 1) : Nat.card ↥S ≤ 2 := by

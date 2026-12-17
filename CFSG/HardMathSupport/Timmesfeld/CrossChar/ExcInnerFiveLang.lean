@@ -156,7 +156,7 @@ theorem exists_langFrame_untwisted {τ : Tag} (d : ℕ)
   have hcard : Nat.card (twistedTorusOf (canonicalRep (coxeterSystem τ) L w)
       (Units.map (entrywiseHom Fr))) = (M.charpoly.eval (Nat.card K : ℤ)).natAbs := by
     show Nat.card (twistedTorus (canonicalRep (coxeterSystem τ) L w) Fr) = _
-    rw [hT0, Subgroup.card_map_of_injective rootDiagUnit_injective,
+    rw [hT0, Subgroup.card_map_of_injective C14W1.rootDiagUnit_injective',
       natCard_fixedCharTuples M Fr hFr hBne hcop, hdetB]
   have : Finite (twistedTorusOf (canonicalRep (coxeterSystem τ) L w)
       (Units.map (entrywiseHom Fr))) :=
@@ -253,7 +253,7 @@ theorem exists_langFrame_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ 
   have hcop := not_dvd_natAbs_det_sub hℓ (dvd_pow_self ℓ (by omega) : ℓ ∣ ℓ ^ f) M hn0 hpow
   have hcard : Nat.card (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)
       (twistHom TwistTag.E6 L Fr)) = (M.charpoly.eval ((ℓ ^ f : ℕ) : ℤ)).natAbs := by
-    rw [hT0, Subgroup.card_map_of_injective rootDiagUnit_injective,
+    rw [hT0, Subgroup.card_map_of_injective C14W1.rootDiagUnit_injective',
       natCard_fixedCharTuples M Fr hFr hBne hcop, hdetB]
   have : Finite (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)
       (twistHom TwistTag.E6 L Fr)) :=

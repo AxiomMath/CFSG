@@ -165,12 +165,6 @@ theorem ne_one_of_eqA_pow {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht
   rw [← Bool.not_eq_true, eqA_iff (rep_co3PowA ht e) rep_idA] at h
   exact h hg
 
-theorem ne_one_of_eqA {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (h : eqA n t (idA n) = false) : g ≠ 1 := by
-  intro hg
-  rw [← Bool.not_eq_true, eqA_iff ht rep_idA] at h
-  exact h hg
-
 theorem rep_co3C0' :
     Rep 276 co3CoprimeArrs[0]! co3C0 := by
   rw [← co3CoprimePerm_zero]; exact rep_co3CoprimePerm (by norm_num)
@@ -183,7 +177,7 @@ theorem orderOf_co3C0 :
     orderOf co3C0 = 3 := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   exact orderOf_eq_prime (eq_one_of_eqA_pow rep_co3C0' co3Orders_check.2.2.2.2.1)
-    (ne_one_of_eqA rep_co3C0' co3Orders_check.2.2.2.2.2.1)
+    (QuasithinUnique.Vol2Native.L239.RuPairs.ne_one_of_eqA_false rep_co3C0' co3Orders_check.2.2.2.2.2.1)
 
 theorem orderOf_co3C1 :
     orderOf co3C1 = 4 := by
@@ -196,7 +190,7 @@ theorem orderOf_co3C0C1 :
   have : Fact (Nat.Prime 23) := ⟨by norm_num⟩
   exact orderOf_eq_prime
     (eq_one_of_eqA_pow (rep_compA rep_co3C0' rep_co3C1') co3Orders_check.2.2.2.2.2.2.2.2.1)
-    (ne_one_of_eqA (rep_compA rep_co3C0' rep_co3C1') co3Orders_check.2.2.2.2.2.2.2.2.2)
+    (QuasithinUnique.Vol2Native.L239.RuPairs.ne_one_of_eqA_false (rep_compA rep_co3C0' rep_co3C1') co3Orders_check.2.2.2.2.2.2.2.2.2)
 
 theorem card_Co3_of_perm :
     Nat.card Blueprint.NativeSporadic.Co3 = 495766656000 := by

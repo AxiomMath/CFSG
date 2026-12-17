@@ -25,9 +25,6 @@ theorem getD_set! {α : Type*} (a : Array α) (i j : ℕ) (v d : α) :
     · simp [h2]
   · simp [h1]
 
-theorem size_set! {α : Type*} (a : Array α) (i : ℕ) (v : α) : (a.set! i v).size = a.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
 theorem getD_replicate {α : Type*} (n i : ℕ) (v : α) : (Array.replicate n v).getD i v = v := by
   rw [Array.getD_eq_getD_getElem?, Array.getElem?_replicate]
   split <;> rfl

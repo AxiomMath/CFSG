@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma36Cent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.R37Mixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,25 +31,6 @@ theorem le_normalizer_conjR {R X : Subgroup G} {g : G} (hg : g ∈ normalizer (R
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp (hR hr') (g * y * g⁻¹)
 
-theorem mem_normalizer_of_conj_mem {A : Subgroup G} {y : G} (h : ∀ a ∈ A, y * a * y⁻¹ ∈ A) :
-    y ∈ normalizer (A : Set G) := by
-  have hle : A.map (MulAut.conj y).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have heq : A.map (MulAut.conj y).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj y).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨h a, fun ha => ?_⟩
-  have : y * a * y⁻¹ ∈ A.map (MulAut.conj y).toMonoidHom := by rw [heq]; exact ha
-  obtain ⟨a', ha', hae⟩ := this
-  have : a' = a := by
-    have h1 : y * a' * y⁻¹ = y * a * y⁻¹ := hae
-    simpa using h1
-  rw [← this]
-  exact ha'
-
 section TR
 
 variable (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3) (hK : A3A3K T M H S L s x z₁ z₂ K)
@@ -55,7 +41,7 @@ theorem A3A3K.comm_mod_baum : ∀ g ∈ T, ∀ h ∈ T, g⁻¹ * h⁻¹ * g * h 
   have hB := basic31 hD h27_1 hK.toA3A3
   have hRT : baum S ≤ T := (inf_le_left : baum S ≤ S).trans hcs.le_T
   have hTN : T ≤ normalizer (baum S : Set G) := fun g hg =>
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hcs.le_T hB.idx_T hg)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hcs.le_T hB.idx_T hg)
   have hnorm : ((baum S).subgroupOf T).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRT).mpr hTN
   have hcard : Nat.card (↥T ⧸ (baum S).subgroupOf T) = 2 ^ 2 := by
@@ -86,7 +72,7 @@ include hD h27_1 hK
 
 theorem A3A3K.sq_x_mem : x * x ∈ baum S := by
   have hidx := hK.relIndex_baum_sOne hD h27_1
-  have hxS₁ : x ∈ sOne S x := mem_sup_right (Subgroup.mem_zpowers x)
+  have hxS₁ : x ∈ sOne S x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   have hxR : x ∉ baum S := fun h => hK.x_not_mem ((inf_le_left : baum S ≤ S) h)
   exact mul_self_mem_of_relIndex_two hidx hxS₁ hxR
 
@@ -127,7 +113,7 @@ theorem A3A3K.baum_le_normalizer_blockUx :
 
 theorem A3A3K.baum_le_normalizer_blockA1 :
     baum S ≤ normalizer (blockA1 L s x : Set G) := fun _ hr =>
-  C1.mem_normalizer_sup (hK.baum_le_normalizer_blockU2 hr)
+  mem_normalizer_sup' (hK.baum_le_normalizer_blockU2 hr)
     (hK.baum_le_normalizer_blockUx hD h27_1 hr)
 
 theorem A3A3K.mul_xs_mem_normalizer_blockA1
@@ -157,13 +143,13 @@ theorem A3A3K.mul_xs_mem_normalizer_blockA1
         x * ((x⁻¹ * s * x * s) * c * (x⁻¹ * s * x * s)⁻¹) * x⁻¹ := by group
     rw [e]
     exact hxu
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro a haA
-  obtain ⟨v, hv, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm haA
+  obtain ⟨v, hv, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm haA
   have e : x * s * (v * c) * (x * s)⁻¹ =
       (x * s * v * (x * s)⁻¹) * (x * s * c * (x * s)⁻¹) := by group
   rw [e]
-  exact mul_mem (mem_sup_right (ha v hv)) (mem_sup_left (hb c hc))
+  exact mul_mem (Subgroup.mem_sup_right (ha v hv)) (Subgroup.mem_sup_left (hb c hc))
 
 theorem A3A3K.blockA1_card
     (hbot : (baum S ⊓ K) ⊓ conjR (baum S ⊓ K) s = ⊥)
@@ -173,10 +159,10 @@ theorem A3A3K.blockA1_card
   have hU2 := hK.blockU2_le_rKs
   have hc : ∀ a ∈ blockU2 L s, ∀ b ∈ conjR (blockU L) x, a * b = b * a := fun a ha b hb =>
     (hcomm b (hUx hb) a (hU2 ha)).symm
-  have hAb := isElemAbelian_sup_of_commute hK.isA4s.isElemAbelian_U
+  have hAb := S151S8.isElemAbelian_sup_of_comm hK.isA4s.isElemAbelian_U
     (isElemAbelian_conjR hK.isA4.isElemAbelian_U x) hc
   refine ⟨hAb, ?_⟩
-  have hN : blockU2 L s ≤ normalizer (conjR (blockU L) x : Set G) := C5.le_normalizer_of_commute hc
+  have hN : blockU2 L s ≤ normalizer (conjR (blockU L) x : Set G) := shift_le_normalizer_of_comm hc
   have hinf : blockU2 L s ⊓ conjR (blockU L) x = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -200,7 +186,7 @@ theorem A3A3K.z_mem_blockA1 : z₁ * z₂ ∈ blockA1 L s x := by
         _ = z₁ := by group
     rw [this]
     exact hK.toA3A3x.z₁_mem.1
-  exact mul_mem (mem_sup_right hz₁) (mem_sup_left hz₂)
+  exact mul_mem (Subgroup.mem_sup_right hz₁) (Subgroup.mem_sup_left hz₂)
 
 theorem A3A3K.Ls_le_normalizer_blockA1
     (hcomm : ∀ a ∈ baum S ⊓ K, ∀ b ∈ conjR (baum S ⊓ K) s, a * b = b * a) :
@@ -226,16 +212,16 @@ theorem A3A3K.Ls_le_normalizer_blockA1
         _ = l * (u * l⁻¹ * u⁻¹) * c := by rw [h1]
         _ = (l * u * l⁻¹ * u⁻¹) * c := by group
     rw [e]
-    exact mul_mem (mem_sup_left hmem) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right hc)
   have hc : ∀ a ∈ blockU2 L s, ∀ b ∈ conjR (blockU L) x, a * b = b * a := fun a ha b hb =>
     (hcomm b (hUx hb) a (hU2 ha)).symm
   intro l hl
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro a ha
-  obtain ⟨v, hv, c, hc', rfl⟩ := exists_mul_of_mem_sup_of_commute hc ha
+  obtain ⟨v, hv, c, hc', rfl⟩ := exists_mul_of_mem_sup_of_comm hc ha
   have e : l * (v * c) * l⁻¹ = (l * v * l⁻¹) * (l * c * l⁻¹) := by group
   rw [e]
-  refine mul_mem (mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hAs.le_normalizer hl) v).mp hv))
+  refine mul_mem (Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hAs.le_normalizer hl) v).mp hv))
     (key l hl c hc')
 
 end A1

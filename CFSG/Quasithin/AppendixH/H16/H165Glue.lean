@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.AppendixH.H16.ConjNat
 public import CFSG.Quasithin.AppendixH.H16.SextetO23
+import CFSG.GroupTheory.PCore.OpenTransport
 
 public section
 
@@ -57,11 +58,7 @@ theorem conjSubg_le_of_mem {τ : S24} (hτ : τ ∈ Γ) {A : Subgroup S24} (hA :
   rwa [e] at h
 
 theorem KY_le {α : Type*} [MulAction S24 α] (Γ : Subgroup S24) (Y : α) : KY Γ Y ≤ Γ :=
-  (pCoreOf_le_subgroup 2 _).trans inf_le_left
-
-theorem h165_card_conjSubg {X : Type*} [Group X] (g : X) (A : Subgroup X) :
-    Nat.card (conjSubg g A) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
+  (openPCoreOf_le 2 _).trans inf_le_left
 
 theorem isElemAbelian_conjSubg {X : Type*} [Group X] {A : Subgroup X} (h : IsElemAbelian 2 A)
     (g : X) : IsElemAbelian 2 (conjSubg g A) := by

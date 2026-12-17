@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,49 +20,6 @@ open CFSG.Open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open CFSG.RankThree.PerfectCover
 open CFSG.LieType.Steinberg
 open Subgroup
-
-private theorem card_center_dvd_griess_perfect {S Q : Type} [Group S] [Group Q]
-    (hQ : Group.IsPerfect Q) (e : Q ⧸ Subgroup.center Q ≃* S) :
-    Nat.card (Subgroup.center Q) ∣ Nat.card (CFSG.Open.griessHopfMultiplier S) := by
-  have := hQ
-  let q : Q →* S := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center Q))
-  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : q.ker = Subgroup.center Q := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change e (QuotientGroup.mk' (Subgroup.center Q) x) = 1 ↔ _
-    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  have hmap := map_hopfMultiplier_hopfLift q hq hker.le
-  rw [Nat.card_congr (hopfMultiplierEquivGriess S).toEquiv, ← hker, ← hmap]
-  exact Subgroup.card_map_dvd (H := hopfMultiplier S) (hopfLift q hq hker.le)
-
-private theorem isPerfect_commutator_of_central_quotient {G Q : Type*} [Group G] [Group Q]
-    [Group.IsPerfect Q] (φ : G →* Q) (hφ : Function.Surjective φ)
-    (hZ : φ.ker ≤ Subgroup.center G) : Group.IsPerfect (commutator G) := by
-  rw [Subgroup.isPerfect_iff]
-  refine le_antisymm ?_ ?_
-  · exact Subgroup.commutator_le_self (commutator G)
-  · have hsup : commutator G ⊔ φ.ker = ⊤ := by
-      have hmap : (commutator G).map φ = ⊤ := by
-        rw [_root_.commutator_def, Subgroup.map_commutator,
-          Subgroup.map_top_of_surjective φ hφ]
-        exact Group.IsPerfect.commutator_eq_top
-      have h := Subgroup.comap_map_eq (f := φ) (commutator G)
-      rw [hmap, Subgroup.comap_top] at h
-      exact h.symm
-    rw [_root_.commutator_def]
-    refine (Subgroup.commutator_le (H₁ := ⊤) (H₂ := ⊤)
-      (H₃ := ⁅commutator G, commutator G⁆)).mpr ?_
-    intro g _ h _
-    have hg' : g ∈ (↑(commutator G ⊔ φ.ker) : Set G) := by rw [hsup]; trivial
-    rw [Subgroup.mul_normal, Set.mem_mul] at hg'
-    obtain ⟨c₁, hc₁, z₁, hz₁, rfl⟩ := hg'
-    have hh' : h ∈ (↑(commutator G ⊔ φ.ker) : Set G) := by rw [hsup]; trivial
-    rw [Subgroup.mul_normal, Set.mem_mul] at hh'
-    obtain ⟨c₂, hc₂, z₂, hz₂, rfl⟩ := hh'
-    rw [Subgroup.mem_center_iff.mp (hZ hz₁) c₁, Subgroup.mem_center_iff.mp (hZ hz₂) c₂,
-      commutatorElement_mul_mul_of_mem_center (hZ hz₁) (hZ hz₂)]
-    exact Subgroup.commutator_mem_commutator (H₁ := commutator G) (H₂ := commutator G) hc₁ hc₂
 
 private theorem cover_exact_aux {S U R : Type} [Group S] [Finite S] [Group U] [Finite U]
     [Group R] (hSperf : Group.IsPerfect S) (hSodd : Odd (Nat.card (Subgroup.center S)))
@@ -100,7 +59,7 @@ private theorem cover_exact_aux {S U R : Type} [Group S] [Finite S] [Group U] [F
     · exact Subgroup.mem_center_iff.mp hx2 (y : U × S).2
   let M : Subgroup W := commutator W
   have hMperf : Group.IsPerfect M :=
-    isPerfect_commutator_of_central_quotient (π.comp prU) (hπ.comp hprU) hZW
+    ComponentClassification.CentralExtensions.derived_perfect (π.comp prU) (hπ.comp hprU) hZW
   let qM : M →* R := (π.comp prU).comp M.subtype
   have hqM : Function.Surjective qM := by
     have hmap : M.map (π.comp prU) = ⊤ := by
@@ -133,7 +92,7 @@ private theorem cover_exact_aux {S U R : Type} [Group S] [Finite S] [Group U] [F
     (QuotientGroup.quotientMulEquivOfEq hker_eq).trans
       (QuotientGroup.quotientKerEquivOfSurjective qM hqM)
   have hApvd : Nat.card (Subgroup.center M) ∣ Nat.card (CFSG.Open.griessHopfMultiplier R) :=
-    card_center_dvd_griess_perfect hMperf eM
+    AGLEmbedding.KlingenSpFour.card_center_dvd_griess hMperf eM
   have hAodd : Odd (Nat.card (Subgroup.center M)) := by
     let Z : Subgroup (U × S) := (Subgroup.center M).map (W.subtype.comp M.subtype)
     have hZcen : Z ≤ π.ker.prod (Subgroup.center S) := by
@@ -158,9 +117,9 @@ private theorem cover_exact_aux {S U R : Type} [Group S] [Finite S] [Group U] [F
       Nat.Coprime.pow_right k hAodd.coprime_two_right
     exact (hcop.dvd_mul_right).mp hA2
   have hMcard : Nat.card M = Nat.card R * Nat.card (Subgroup.center M) := by
-    rw [card_eq_card_mul_card_ker qM hqM, ← hker_eq]
+    rw [card_eq_mul_card_ker qM hqM, ← hker_eq]
   have hUcard : Nat.card U = Nat.card R * Nat.card π.ker :=
-    card_eq_card_mul_card_ker π hπ
+    card_eq_mul_card_ker π hπ
   have hle : Nat.card M ≤ Nat.card U := by
     rw [hMcard, hUcard]
     exact Nat.mul_le_mul_left _ (Nat.le_of_dvd Nat.card_pos hA_dvd)
@@ -190,7 +149,7 @@ theorem cover_center_dvd {S R : Type} [Group S] [Finite S] [Group R]
     [Finite (CFSG.Open.griessHopfMultiplier R)] :
     Nat.card (Subgroup.center S) ∣ Nat.card (CFSG.Open.griessHopfMultiplier R) := by
   have hperf : Group.IsPerfect S := ⟨hS.1⟩
-  exact card_center_dvd_griess_perfect hperf θ
+  exact AGLEmbedding.KlingenSpFour.card_center_dvd_griess hperf θ
 
 theorem cover_exact {S U R : Type} [Group S] [Finite S] [Group U] [Finite U] [Group R]
     (hS : CFSG.Open.IsQuasisimple S) (hSodd : Odd (Nat.card (Subgroup.center S)))

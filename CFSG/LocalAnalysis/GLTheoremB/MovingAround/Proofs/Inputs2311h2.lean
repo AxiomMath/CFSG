@@ -10,6 +10,12 @@ public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Native
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.NormalizerSmall
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4ConjEven
 public import CFSG.RankThree.Chevalley.SteinbergBNF4Block
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -244,7 +250,7 @@ theorem g2UniNative_even (hmax : MaxSL2SL2G2) (X : Type) [Field X] [Finite X]
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
     omega
   have hpq2 : p ∣ Nat.card X ^ 2 - 1 := by
-    rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ hq1]
+    rw [sq_sub_one _ hq1]
     exact Dvd.dvd.mul_left hpq _
   have hΦ : Function.Injective (a1a1Hom X) := a1a1Hom_injective
   have hcardM : Nat.card (stdA1A1 X) = (Nat.card X * (Nat.card X ^ 2 - 1)) ^ 2 := card_stdA1A1
@@ -615,7 +621,7 @@ theorem uniClosure_eq_top_of_twoFrames_even (ψA : M₁ →* G) (ψB : M₂ →*
   have heE' := heE
   rw [hEg] at heE'
   obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ :=
-    CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.exists_mul_of_mem_sup_of_commute hzc heE'
+    s16c1610_mem_sup_of_commute hzc heE'
   simp only at hi0 hj0
   rw [← hi0, ← hj0] at hce
   have hi : orderOf (a ^ i) = p := by
@@ -904,7 +910,7 @@ theorem iSup_b4Chain_le_uniClosure_of_sp {K : Type} [Field K] [Finite K] {p : �
   have hcardE1 : Nat.card E1 = p ^ 2 := by
     rw [hE1def, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv, hEc]
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← hcardE1, ← hmapE', card_map_eq_of_disjoint_ker Ψ' hdisE']
+    rw [← hcardE1, ← hmapE', card_map_of_disjoint_ker Ψ' hdisE']
   have : CFSG.IsElementaryAbelian p E' :=
     { toIsMulCommutative := hE'ea.1
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x =>
@@ -1119,13 +1125,13 @@ theorem iSup_d8Chain_le_uniClosure_even {K : Type} [Field K] [Finite K] [CharP K
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE',
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE',
       hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π
+    rw [hEbar, card_map_of_disjoint_ker π
       (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311e.orthSq_plusPlanes (r := 8)
     (by norm_num) hp hp5 hpK Ebar hEbarea hcardEbar
@@ -1286,7 +1292,7 @@ theorem e8TwoUniNative_five_even (K : Type) [Field K] [Finite K]
         apply hu
         rw [eq_inv_of_mul_eq_one_right h1, inv_smul_eq_iff, hw₀, neg_neg]
       · intro x hx a ha v
-        rw [mul_smul, hw₀, ← neg_one_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul, zpow_neg_one,
+        rw [mul_smul, hw₀, ← neg_one_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one,
           E8FiveSq.rootChar_smul_eq_pow_of_mem D hx ha v]
         obtain ⟨m, hm⟩ := hpq
         have h5 := E8FiveSq.rootChar_pow_five_of_mem hE₀p D hx ha v
@@ -1350,7 +1356,7 @@ theorem closure_uniCen_prod_of_plane {A B : Type*} [Group A] [Group B] {p r : �
       intro x hx hx1
       by_contra hne
       exact hcon x hx hne (MonoidHom.mem_ker.1 hx1)
-    have hcard := CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker
+    have hcard := card_map_of_disjoint_ker
       (MonoidHom.fst A B) hdis
     have hle := hA _ (hF.map (MonoidHom.fst A B))
     rw [hcard, hc] at hle
@@ -1389,7 +1395,7 @@ theorem closure_uniCen_prod_of_plane {A B : Type*} [Group A] [Group B] {p r : �
         exact hx x hx' hne (MonoidHom.mem_ker.1 hx1)
       have hFB : IsElemAbelian p (F.map (MonoidHom.snd A B)) := hF.map _
       have hcardFB : Nat.card (F.map (MonoidHom.snd A B)) = p ^ 2 := by
-        rw [CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker _ hdis, hc]
+        rw [card_map_of_disjoint_ker _ hdis, hc]
       have htop := hB _ hFB hcardFB
       intro b
       have hb : b ∈ Subgroup.closure {b : B | ∃ f ∈ F.map (MonoidHom.snd A B), f ≠ 1 ∧
@@ -1434,7 +1440,7 @@ theorem range_le_uniClosure_of_cover {H G : Type*} [Group H] [Group G] [Finite H
     rw [← hFc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← hcardF1, ← hmapE', CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker ψ' hdisE']
+    rw [← hcardF1, ← hmapE', card_map_of_disjoint_ker ψ' hdisE']
   have htop := hH E' hE'ea hcardE'
   intro g hg
   obtain ⟨h, rfl⟩ := hg
@@ -1517,7 +1523,7 @@ theorem closure_uniCen_spinPlus_even {K : Type} [Field K] [Finite K] [CharP K 2]
     (isPerfect_spinGroup_quadPlus hn3).commutator_eq_top
   have hEbarea : IsElemAbelian p (F.map π) := hF.map π
   have hcardEbar : Nat.card (F.map π) = p ^ 2 := by
-    rw [CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π
+    rw [card_map_of_disjoint_ker π
       (disjoint_ker_of_exponent π hπcop hF.2), hc]
   have hmodel := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311e.orthSq_plusPlanes (r := n)
     hn hp hp5 hpK (F.map π) hEbarea hcardEbar
@@ -1528,15 +1534,6 @@ theorem closure_uniCen_spinPlus_even {K : Type} [Field K] [Finite K] [CharP K 2]
   rintro g ⟨x, hx, hx1, hg, hgr⟩
   rw [hring] at hgr
   exact ⟨x, hx, hx1, hg, 2, hgr⟩
-
-theorem not_seven_dvd_two_pow_add_one_even (f : ℕ) : ¬ 7 ∣ 2 ^ f + 1 := by
-  have h : 2 ^ f % 7 = 1 ∨ 2 ^ f % 7 = 2 ∨ 2 ^ f % 7 = 4 := by
-    induction f with
-    | zero => norm_num
-    | succ n ih => rw [pow_succ]; omega
-  intro hd
-  generalize 2 ^ f = x at h hd
-  omega
 
 theorem e7A1D6_le_uniClosure_even {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card K + 1)
@@ -1659,7 +1656,7 @@ theorem e7TwoUniNative_even (K : Type) [Field K] [Finite K] [CharP K 2] (p : ℕ
       obtain ⟨f, -, hf⟩ := FiniteField.card K 2
       have hK : Nat.card K = 2 ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hf
       rw [hK] at hpq
-      exact not_seven_dvd_two_pow_add_one_even f hpq
+      exact not_seven_dvd_two_pow_add_one f hpq
     · subst h; exact absurd hpF.out (by norm_num)
     · subst h; exact absurd hpF.out (by norm_num)
     · subst h; exact absurd hpF.out (by norm_num)
@@ -1678,20 +1675,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open Ta
   CFSG.LieType.SeitzGeneration.ExcHigh CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame
 
 set_option linter.unusedSectionVars false
-
-theorem dvd_sub_one_of_orderOf_eq_one_even {p q : ℕ} (hq : 1 ≤ q)
-    (h : orderOf ((q : ℕ) : ZMod p) = 1) : p ∣ q - 1 := by
-  have h1 : ((q : ℕ) : ZMod p) = 1 := orderOf_eq_one_iff.1 h
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hq, h1, Nat.cast_one, sub_self]
-
-theorem dvd_add_one_of_orderOf_eq_two_even {p q : ℕ} (hp : p.Prime)
-    (h : orderOf ((q : ℕ) : ZMod p) = 2) : p ∣ q + 1 := by
-  have := Fact.mk hp
-  have h2 : ((q : ℕ) : ZMod p) ^ 2 = 1 := by rw [← h]; exact pow_orderOf_eq_one _
-  have h1 : ((q : ℕ) : ZMod p) ≠ 1 := fun h1 => by rw [h1, orderOf_one] at h; omega
-  have hm : (((q : ℕ) : ZMod p) - 1) * (((q : ℕ) : ZMod p) + 1) = 0 := by linear_combination h2
-  have hz : ((q : ℕ) : ZMod p) + 1 = 0 := (mul_eq_zero.1 hm).resolve_left (sub_ne_zero.2 h1)
-  exact (ZMod.natCast_eq_zero_iff (q + 1) p).1 (by push_cast; exact hz)
 
 theorem prime_eq_of_orderOf_two {p : ℕ} (hp : p.Prime) :
     (orderOf ((2 : ℕ) : ZMod p) = 3 → p = 7) ∧ (orderOf ((2 : ℕ) : ZMod p) = 4 → p ∣ 15) := by
@@ -1757,7 +1740,7 @@ theorem uniPlaneGen_cat_even {τ : Tag} {c : PrimePower → LieTypeIndex}
   rw [hchar, hq2]
   refine CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311f.uniPlaneGen_of_native_uniClosure
     (p := p) (r := 2) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => hnat K hKq e E₀ h1 h2 h3) hE hc hin ?_
   rintro ⟨R, hR1, hRp, hRn⟩
   exact hn ⟨R, hR1, by rw [hchar, hq2]; exact hRp, hRn⟩
@@ -1803,7 +1786,7 @@ theorem uniSeitzPlanes_G2_inner_even :
   · exfalso
     have hK1 : 1 ≤ Nat.card K := Nat.card_pos
     have hnd : ¬ p ∣ Nat.card K ^ 2 - 1 := by
-      rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ hK1]
+      rw [sq_sub_one _ hK1]
       intro h
       rcases (Nat.Prime.dvd_mul hp).1 h with h | h
       · exact hpq1 (by rwa [← hKq])
@@ -1814,7 +1797,7 @@ theorem uniSeitzPlanes_G2_inner_even :
       rw [hE₀c] at h1
       exact (dvd_pow_self p two_ne_zero).trans h1
     have h1 := CFSG.RankThree.PartOne.K128.pRank_le_one_G2 K hp hp5 hm q.exponent_pos hdvd hnd
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₀
+    have h2 := RankThree.PartOne.le_pRank_of_elementaryAbelian hp.one_lt E₀
       (isElementaryAbelian_of_exponent_card hE₀p hE₀c) hE₀c
     omega
 
@@ -1854,11 +1837,11 @@ theorem uniSeitzPlanes_F4_inner_even :
         _ ≤ 2 ^ q.exponent := Nat.pow_le_pow_right (by norm_num) h1
   rcases degCount_F4_two_le (e := e) (by omega) with h1 | h2 | h3 | h4 | h6
   · exact absurd (normalizesRSubgroup_F4_of_dvd_sub_one q hv hp hp5
-      (dvd_sub_one_of_orderOf_eq_one_even hq1 (he ▸ h1)) (IsPGroup.of_card hc) hin) hn
+      (dvd_sub_one_of_orderOf_eq_one' hq1 (he ▸ h1)) (IsPGroup.of_card hc) hin) hn
   · refine uniPlaneGen_cat_even CFSG.TauCetiBridge.Even.chevalleyBridgesAll.f4
       LieTypeIndex.characteristic_F4 hv hq2 ?_ hE hc hin hn
     intro K _ _ _ hKq _ E₀ hE₀p hE₀c _
-    exact f4TwoUniNative_even K p hp5 (by rw [hKq]; exact dvd_add_one_of_orderOf_eq_two_even hp (he ▸ h2))
+    exact f4TwoUniNative_even K p hp5 (by rw [hKq]; exact dvd_add_one_of_orderOf_eq_two hp (he ▸ h2))
       E₀ hE₀p hE₀c
   · have hq4' : 4 ≤ q.card := hq4 fun h => hq57 ⟨h, Or.inr
       ((prime_eq_of_orderOf_two hp).1 (by rw [← h]; exact he ▸ h3))⟩
@@ -1877,7 +1860,7 @@ theorem uniSeitzPlanes_F4_inner_even :
       LieTypeIndex.characteristic_F4 hv hq2 ?_ hE hc hin hn
     intro K _ _ _ hKq _ E₀ hE₀p hE₀c _
     exact f4FourUniNative_even K (by rw [hKq]; exact hq4') p hp5
-      (by rw [hKq]; exact CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp (he ▸ h4))
+      (by rw [hKq]; exact dvd_sq_add_one_of_orderOf hp (he ▸ h4))
       E₀ hE₀p hE₀c
   · refine uniPlaneGen_cat_even CFSG.TauCetiBridge.Even.chevalleyBridgesAll.f4
       LieTypeIndex.characteristic_F4 hv hq2 ?_ hE hc hin hn
@@ -1904,7 +1887,7 @@ theorem uniSeitzPlanes_E8_inner_even :
   · exact (false_of_inner_plane_of_rankLE1 hp (conj_injective_cat_E8 q hv)
       (rankLE1_cat_E8 q hv hp hpq hcnt) hE hc hin).elim
   rcases degCount_E8_two_le (e := e) (by omega) with h1 | h2 | h3 | h4 | h5 | h6 | h8 | h10 | h12
-  · have hpq1 := dvd_sub_one_of_orderOf_eq_one_even hq1 (he ▸ h1)
+  · have hpq1 := dvd_sub_one_of_orderOf_eq_one' hq1 (he ▸ h1)
     rcases (by omega : p = 5 ∨ p = 6 ∨ 7 ≤ p) with rfl | rfl | hp7
     · refine uniPlaneGen_cat_even CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e8
         LieTypeIndex.characteristic_E8 hv hq2 ?_ hE hc hin hn
@@ -1915,7 +1898,7 @@ theorem uniSeitzPlanes_E8_inner_even :
       rwa [hrc] at h
     · exact absurd hp (by norm_num)
     · exact absurd (normalizesRSubgroup_E8_of_dvd_sub_one q hv hp hp7 hpq1 (IsPGroup.of_card hc) hin) hn
-  · have hpq1 := dvd_add_one_of_orderOf_eq_two_even hp (he ▸ h2)
+  · have hpq1 := dvd_add_one_of_orderOf_eq_two hp (he ▸ h2)
     refine uniPlaneGen_cat_even CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e8
       LieTypeIndex.characteristic_E8 hv hq2 ?_ hE hc hin hn
     intro K _ _ _ hKq _ E₀ hE₀p hE₀c hN
@@ -1975,13 +1958,13 @@ theorem uniSeitzPlanes_E6_inner_even :
   rcases degCount_E6_two_le (e := e) (by omega) with h1 | h2 | h3 | h4 | h6
   · refine absurd (normalizesRSubgroup_E6_of_dvd_sq_sub_one q hv hp hp5 ?_ (IsPGroup.of_card hc) hin) hn
     rw [hsq]
-    exact Dvd.dvd.mul_right (dvd_sub_one_of_orderOf_eq_one_even hq1 (he ▸ h1)) _
+    exact Dvd.dvd.mul_right (dvd_sub_one_of_orderOf_eq_one' hq1 (he ▸ h1)) _
   · refine absurd (normalizesRSubgroup_E6_of_dvd_sq_sub_one q hv hp hp5 ?_ (IsPGroup.of_card hc) hin) hn
     rw [hsq]
-    exact Dvd.dvd.mul_left (dvd_add_one_of_orderOf_eq_two_even hp (he ▸ h2)) _
+    exact Dvd.dvd.mul_left (dvd_add_one_of_orderOf_eq_two hp (he ▸ h2)) _
   · exact absurd (he ▸ h3) hcls
   · exact absurd (CFSG.LieType.SeitzGeneration.normalizesRSubgroup_E6_phi4 q hv hp
-      (CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp (he ▸ h4))
+      (dvd_sq_add_one_of_orderOf hp (he ▸ h4))
       (IsPGroup.of_card hc) hin) hn
   · refine uniPlaneGen_cat_even CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e6
       LieTypeIndex.characteristic_E6 hv hq2 ?_ hE hc hin hn
@@ -2044,28 +2027,13 @@ theorem uniSeitzPlanes_E7_inner_even :
       LieTypeIndex.characteristic_E7 hv hq2 ?_ hE hc hin hn
     intro K _ _ _ hKq _ E₀ hE₀p hE₀c hN
     exact e7TwoUniNative_even K p hp5
-      (by rw [hKq]; exact dvd_add_one_of_orderOf_eq_two_even hp (he ▸ h2)) E₀ hE₀p hE₀c hN
+      (by rw [hKq]; exact dvd_add_one_of_orderOf_eq_two hp (he ▸ h2)) E₀ hE₀p hE₀c hN
   · exact absurd (normalizesRSubgroup_E7_of_not_dvd_index q hv hp
       (not_dvd_index_E7_of_orderOf_eq_three hp hp5 (he ▸ h3)) (IsPGroup.of_card hc) hin) hn
   · exact absurd (CFSG.LieType.SeitzGeneration.normalizesRSubgroup_E7_phi4 q hv hp hp2
-      (CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp (he ▸ h4))
+      (dvd_sq_add_one_of_orderOf hp (he ▸ h4))
       (IsPGroup.of_card hc) hin) hn
   · exact absurd (he ▸ h6) hcls
-
-theorem uniSeitzPlanes_twE6_inner_vacuous_even :
-    UniSeitzPlanes fun d p E => InnerPlane d p E ∧ 5 ≤ p ∧
-      (∃ q : PrimePower, d.1 = .twistedE6 q ∧ (p ∣ q.card - 1 ∨
-        CFSG.LieType.SeitzGeneration.degCountTw (orderOf ((q.card : ℕ) : ZMod p)) ≤ 1)) ∧
-      ¬ NormalizesRSubgroup d E := by
-  rintro ⟨d, hv⟩ p hp hp2 hpd _ E hE hc ⟨hin, hp5, ⟨q, hq, hcls⟩, hn⟩
-  obtain rfl : d = .twistedE6 q := hq
-  have : Fact p.Prime := ⟨hp⟩
-  have hpq : p ≠ q.p := fun h => hpd (by rw [LieTypeIndex.characteristic_twistedE6]; exact h)
-  exfalso
-  rcases hcls with h1 | hcnt
-  · exact hn (normalizesRSubgroup_twistedE6_of_dvd_sub_one q hv hp hp5 h1 (IsPGroup.of_card hc) hin)
-  · exact false_of_inner_plane_of_rankLE1 hp (conj_injective_cat_twistedE6 q hv)
-      (rankLE1_cat_twistedE6 q hv hp hpq hcnt) hE hc hin
 
 end ExcCat
 
@@ -2111,7 +2079,7 @@ theorem trialityUni_qplus_even (hmax : Max3D4A1A1Big) {q : PrimePower} (hq : q.p
     rw [Nat.card_congr eB.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF₁f]
   have hcardM : Nat.card ↥(A ⊔ B) = (q.card ^ 3 * ((q.card ^ 3) ^ 2 - 1)) *
       (q.card * (q.card ^ 2 - 1)) := by
-    rw [card_sup_pair hAB hcomm, hcardA, hcardB]
+    rw [kd291_card_sup_of_commute hAB hcomm, hcardA, hcardB]
   have hidx : (A ⊔ B).index = q.card ^ 8 * (q.card ^ 8 + q.card ^ 4 + 1) := by
     have h1 := Subgroup.index_mul_card (A ⊔ B)
     rw [hcardM, hKcard] at h1
@@ -2131,13 +2099,13 @@ theorem trialityUni_qplus_even (hmax : Max3D4A1A1Big) {q : PrimePower} (hq : q.p
   obtain ⟨hnd, hmod⟩ := d4_index_arith hp hp5 hpq
   rw [← hidx] at hnd hmod
   have hQpq : p ∣ q.card ^ 2 - 1 := by
-    rw [sq_sub_one_eq_mul (by omega)]
+    rw [sq_sub_one_eq_3a (by omega)]
     exact Dvd.dvd.mul_right hpq _
   have hQ3 : p ∣ q.card ^ 3 + 1 := by
     have h := Odd.nat_add_dvd_pow_add_pow q.card 1 (by decide : Odd 3)
     simpa using hpq.trans h
   have hpA : p ∣ Nat.card A := by
-    rw [hcardA, sq_sub_one_eq_mul (Nat.one_le_pow _ _ (by omega))]
+    rw [hcardA, sq_sub_one_eq_3a (Nat.one_le_pow _ _ (by omega))]
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_right hQ3 _) _
   have hpB : p ∣ Nat.card B := by
     rw [hcardB]
@@ -2163,19 +2131,6 @@ theorem trialityUni_qplus_even (hmax : Max3D4A1A1Big) {q : PrimePower} (hq : q.p
   exact closure_uniCen_eq_top_of_pair A B hAB hcomm hpA hpB hshape (hgenSub A F₃ eA)
     (hgenSub B F₁ eB) hmaxAB hnd hmod E₁ hE₁p hE₁c
 
-theorem trialityBorel_le_normalizer_posUnipotent {K : Type} [Field K] (σ : K →+* K) :
-    (graphFixedRootBorel TwistTag.D4 K σ).subgroupOf (graphFixedRootGroup TwistTag.D4 K σ) ≤
-      Subgroup.normalizer (((graphFixedPosUnipotent TwistTag.D4 K σ).subgroupOf
-        (graphFixedRootGroup TwistTag.D4 K σ) : Subgroup (graphFixedRootGroup TwistTag.D4 K σ)) :
-          Set (graphFixedRootGroup TwistTag.D4 K σ)) := by
-  intro b hb
-  have hbN := graphFixedRootBorel_le_normalizer_graphFixedPosUnipotent (t := TwistTag.D4) (K := K)
-    (σ := σ) (Subgroup.mem_subgroupOf.1 hb)
-  rw [Subgroup.mem_normalizer_iff] at hbN ⊢
-  intro w
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using hbN (w : CFSG.Blueprint.Chevalley.ModGL TwistTag.D4.tag K)
-
 theorem normalizesRSubgroup_trialityD4_of_dvd_pred (q : PrimePower)
     (hv : (LieTypeIndex.trialityD4 q).Valid) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ q.card - 1) {E : Subgroup (MulAut (Cat ⟨.trialityD4 q, hv⟩))}
@@ -2193,7 +2148,7 @@ theorem normalizesRSubgroup_trialityD4_of_dvd_pred (q : PrimePower)
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj := conj_injective_of_mulEquiv e
-    (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   have hpq' : p ∣ q.p ^ q.exponent - 1 := by rw [← PrimePower.card_def]; exact hpq
   have hidx := CFSG.RankThree.PartOne.CTP.not_dvd_index_borel_D4 q.p q.exponent q.prime_p
     q.exponent_pos K hK σ hσ p hp hp5 hpq'
@@ -2358,8 +2313,8 @@ theorem normalizesRSubgroup_reeF4_of_dvd_pred {m : ℕ} (hv : (LieTypeIndex.reeF
   have hQr : IsPGroup 2 ((F4.reeFixedPosUnipotent X m).subgroupOf (F4.reeGamma X m)) :=
     IsPGroup.of_card (n := (2 * m + 1) * 12) (by rw [hcardQ, ← pow_mul])
   have hZ := large_Ree_fixed_group_center_trivial m X hX
-  have hinj := CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv e
-    (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   obtain ⟨R, hR0, hRr, hR⟩ := CFSG.LieType.SeitzGeneration.exists_normalized_of_inner e hP hPQ hQ0
     hQr hinj hEp hin
   refine ⟨R, hR0, ?_, hR⟩
@@ -2376,8 +2331,8 @@ theorem uniSeitzPlanes_reeF4_inner_vacuous_even :
   rcases hcls with h1 | hnd
   · exact hn (normalizesRSubgroup_reeF4_of_dvd_pred hv hp hp5 h1 (IsPGroup.of_card hc) hin)
   · obtain ⟨X, _, _, _, -, hX, -, ⟨e⟩⟩ := exists_reeGamma_equiv_cat hv
-    have hinj := CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv e
-      (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    have hinj := conj_injective_of_mulEquiv e
+      (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
         (large_Ree_fixed_group_center_trivial m X hX))
     exact CFSG.LieType.SeitzGeneration.false_of_inner_plane_of_rankLE1 hp hinj
       (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE1_cat_reeF4 hv hp hp2 hnd) hE hc hin
@@ -2442,7 +2397,7 @@ theorem input23_11TwoRest2_of_rest3 (h : Input23_11TwoRest3) : Inputs2311e.Input
     by_cases hcl : ¬ p ∣ q.card - 1 ∧
         2 ≤ CFSG.LieType.SeitzGeneration.degCountTw (orderOf ((q.card : ℕ) : ZMod p))
     · exact hres (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨q, rfl, hcl⟩)))))
-    · refine uniSeitzPlanes_twE6_inner_vacuous_even ⟨_, hv⟩ p hp hp2 hpd hex E hE hc
+    · refine Inputs2311g.uniSeitzPlanes_twE6_inner_five_vacuous ⟨_, hv⟩ p hp hp2 hpd hex E hE hc
         ⟨hin, hp5, ⟨q, rfl, ?_⟩, hn⟩
       by_cases h1 : p ∣ q.card - 1
       · exact Or.inl h1

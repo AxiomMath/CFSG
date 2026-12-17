@@ -87,7 +87,7 @@ theorem x2e6TorusComponentP_selA : X2E6TorusComponentP SelA := by
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
       rfl
     exact h1.trans h2.le
-  have hcard0 := ncard_frameRoots hψ (κ := 1) one_ne_zero hnorm
+  have hcard0 := StandardType.u3main_frameRoots_ncard hψ (κ := 1) one_ne_zero hnorm
   have hcard : compRank (componentRoots (rootCharHom a) i) *
       (compRank (componentRoots (rootCharHom a) i) + 1) = ν * (ν - 1) :=
     hn.symm.trans (hΨ ▸ hcard0)

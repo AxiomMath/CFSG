@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3No3
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartOne.S11c.CentralWitness
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -123,13 +128,13 @@ theorem exists_twoLocal_three_le_pRank {G : Type} [Group G] [Finite G] {Pi S : S
     calc ι y * t = (t : G) * ι y * (t : G)⁻¹ * t := by rw [h1]
       _ = t * ι y := by group
   refine ⟨Subgroup.normalizer (Subgroup.zpowers (t : G) : Set G),
-    ⟨_, ?_, TwoStarProof.isPGroup_zpowers_of_pow htk', rfl⟩, ?_⟩
+    ⟨_, ?_, GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two htk', rfl⟩, ?_⟩
   · intro h1
     apply ht1
     have : (t : G) ∈ Subgroup.zpowers (t : G) := Subgroup.mem_zpowers _
     rwa [h1, Subgroup.mem_bot] at this
-  · have h1 := Sec5.le_pRank_of_elemAbelian hp
-      (hEt.trans (TwoStarProof.centralizer_le_normalizer_zpowers _)) hEe
+  · have h1 := HardMathSupport.Solomon.Proving.le_pRank_of hp
+      (hEt.trans (ggCentralizer_le_normalizer_zpowers _)) hEe
       (by rw [Subgroup.card_map_of_injective hιinj, hEcard])
     omega
 

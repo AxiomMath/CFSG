@@ -136,15 +136,6 @@ section Sylow
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {Q K : Subgroup G} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ R : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p R K ∧ Q ≤ R := by
-  have hQ' : IsPGroup p (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨S, hS⟩ := hQ'.exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun x hx => ?_⟩
-  have hx' : (⟨x, hQK hx⟩ : K) ∈ Q.subgroupOf K := Subgroup.mem_subgroupOf.mpr hx
-  exact Subgroup.mem_map.mpr ⟨⟨x, hQK hx⟩, hS hx', rfl⟩
-
 theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {Q R K : Subgroup G}
     (hR : CFSG.ABGLocalTools.IsSylowOf p R K) (hQK : Q ≤ K) (hQ : IsPGroup p Q) :
     ∃ k ∈ K, ∀ q ∈ Q, k⁻¹ * q * k ∈ R := by

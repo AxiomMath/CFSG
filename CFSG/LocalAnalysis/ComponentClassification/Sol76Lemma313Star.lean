@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76Props313
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Props33C
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma316
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,12 +83,6 @@ theorem le_of_mem_coreActionKernel {J C M : Subgroup G} (hJ : IsTwoComponentIn J
   have h1 := hle (mem_top (⟨j, hj⟩ : ↥J))
   rwa [mem_subgroupOf] at h1
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {y : G} {k : ℕ} (hy : y ^ (2 ^ k) = 1) :
-    IsPGroup 2 (zpowers y) := by
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hy)
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
 theorem le_solomonKStarOf_centralizer {K Y : Subgroup G} (hKY : IsTwoComponentIn K Y)
     (hKs : K ∈ solomonKStar G) {a : G} (ha : IsPGroup 2 (zpowers a)) (ha1 : a ≠ 1)
     (haK : K ≤ centralizer ({a} : Set G)) : K ≤ solomonKStarOf (centralizer ({a} : Set G)) := by
@@ -97,17 +95,6 @@ theorem le_solomonKStarOf_centralizer {K Y : Subgroup G} (hKY : IsTwoComponentIn
   have hCU : centralizer ((zpowers a : Subgroup G) : Set G) = centralizer ({a} : Set G) := by
     rw [zpowers_eq_closure, centralizer_closure]
   rwa [hCU, inf_eq_left.mpr haK, twoLayerIn_eq_self_of_isTwoComponentIn hKY] at h
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {a : G} (ha : orderOf a = 2) :
-    IsPGroup 2 (zpowers a) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
-
-omit [Finite G] in
-theorem ne_one_of_orderOf_eq_two {a : G} (ha : orderOf a = 2) : a ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at ha
-  norm_num at ha
 
 omit [Finite G] in
 theorem lemma33CentralInputFor_of_lemma33InputFor (h33 : Lemma33InputFor 𝒜) :
@@ -140,8 +127,8 @@ theorem twoLayerIn_centralizer_le_normalizer (h33 : Lemma33CentralInputFor 𝒜)
   have hka : ∀ k ∈ K, a * k = k * a := fun k hk =>
     (mem_centralizer_singleton_iff.mp (haK hk)).symm
   have hKL : K ≤ twoLayerIn C :=
-    (le_solomonKStarOf_centralizer hK.1 hK.2 (isPGroup_zpowers_of_orderOf_eq_two ha)
-      (ne_one_of_orderOf_eq_two ha) haK).trans (solomonKStarOf_le_twoLayerIn C)
+    (le_solomonKStarOf_centralizer hK.1 hK.2 (isPGroup_zpowers_of_two ha)
+      (OddStandard.Solomon75.sca_ne_one ha) haK).trans (solomonKStarOf_le_twoLayerIn C)
   obtain ⟨b, hbK, hb2⟩ := exists_orderOf_eq_two_of_mem_solomonKStar hK.2
   have haN : a ∈ normalizer (D : Set G) :=
     hCb K hK b hbK hb2 (mem_centralizer_singleton_iff.mpr (hka b hbK))
@@ -195,7 +182,7 @@ theorem twoLayerIn_centralizer_le_normalizer_of_pow (h33 : Lemma33CentralInputFo
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp haT
     rw [mem_centralizer_singleton_iff]
     exact (Commute.zpow_right (Commute.refl t) n).eq
-  have hT2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_pow htk
+  have hT2 : IsPGroup 2 (zpowers t) := HSFLit.Sec8.isPGroup_zpowers_of_pow htk
   have h2 := GrSLit.pLayer_inf_centralizer_le (Y := centralizer ({a} : Set G)) (A := zpowers t)
     (zpowers_le.mpr htC) hT2
   have hCz : centralizer ((zpowers t : Subgroup G) : Set G) = centralizer ({t} : Set G) := by
@@ -230,7 +217,7 @@ theorem kStarComponents_centralizer (h32 : Lemma32InputFor 𝒜) (h315a : Lemma3
       isTwoComponentIn_of_le hJDc (le_inf hJD hJC) inf_le_left
     have hYn : ((D ⊓ C).subgroupOf C).IsSubnormal :=
       Normal.isSubnormal ((normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun c hc =>
-        mem_normalizer_inf (hCD hc) (le_normalizer hc))
+        mem_normalizer_inf_of_mem (hCD hc) (le_normalizer hc))
     exact ⟨hJC, GrSLit.isPComponent_subgroupOf_of_isSubnormal hJY.1 inf_le_right hYn hJY.2⟩
 
 end CFSG.ComponentClassification.Sol76

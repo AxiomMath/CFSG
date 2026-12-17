@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHCore
 public import CFSG.RankThree.PartTwo.KFacts.K71Residual
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieL3
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCfgForward
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -87,7 +89,7 @@ theorem CfgSEps.nontrivial (hc : CfgSEps S A σ K) : Nontrivial K := by
 
 theorem CfgSEps.eq_of_le_quasisimple (hc : CfgSEps S A σ K) {N : Subgroup S} (hKN : K ≤ N)
     (hNC : N ≤ autFix σ) (hN : IsQuasisimple N) : K = N :=
-  Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hKN hN hc.isPerfect hc.nontrivial
+  Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hKN hN hc.isPerfect hc.nontrivial
     (RonanK429H.isSubnormal_subgroupOf_of_le hNC hKN hc.isSubnormal)
 
 theorem CfgSEps.false_of_le_quasisimple_central (hc : CfgSEps S A σ K) {N : Subgroup S}
@@ -122,7 +124,7 @@ theorem CfgSEps.isTypeEpsCube_of_le (hc : CfgSEps S A σ K) {N : Subgroup S} (hK
   have hKeq := hc.eq_of_le_quasisimple hKN hNC hN
   subst hKeq
   have hO2 : CFSG.pCore 2 K = ⊥ :=
-    eq_bot_iff.mpr (hZ ▸ pCore_two_le_center hN)
+    eq_bot_iff.mpr (hZ ▸ GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hN)
   have e : K ⧸ CFSG.pCore 2 K ≃* K :=
     (QuotientGroup.quotientMulEquivOfEq hO2).trans QuotientGroup.quotientBot
   exact isTypeEpsCube_of_mulEquiv e.symm (isTypeEpsCube_of_cfgSEps hc)
@@ -143,13 +145,13 @@ theorem card_of_isTypeEpsCube_prime {X : Type} [Group X] (h : IsTypeEpsCube X) :
   · have hpp : p.Prime := hp.out
     have hg : 1 ≤ g := by omega
     have hqr : p ^ (3 * g) = (p ^ g) ^ 3 := by rw [← pow_mul, mul_comm]
-    have hr3 : (p ^ g) % 3 = 2 := by rw [← cube_mod_three, ← hqr, hq]
+    have hr3 : (p ^ g) % 3 = 2 := by rw [← pow_three_mod_three, ← hqr, hq]
     have hc := KS14.card_projSL_three_mul_gcd (GaloisField p (3 * g))
     rw [GaloisField.card p (3 * g) (by omega), ← Nat.card_congr ψ.toEquiv, hqr] at hc
     have hgcd : Nat.gcd 3 ((p ^ g) ^ 3 - 1) = 1 := by
       have h1 : 1 ≤ (p ^ g) ^ 3 := Nat.one_le_pow _ _ (pow_pos hpp.pos _)
       have h2 : ((p ^ g) ^ 3 - 1) % 3 = 1 := by
-        have := cube_mod_three (p ^ g)
+        have := pow_three_mod_three (p ^ g)
         omega
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
     rw [hgcd, mul_one] at hc
@@ -159,39 +161,18 @@ theorem card_of_isTypeEpsCube_prime {X : Type} [Group X] (h : IsTypeEpsCube X) :
   · have hpp : p.Prime := hp.out
     have hg : 1 ≤ g := by omega
     have hqr : p ^ (3 * g) = (p ^ g) ^ 3 := by rw [← pow_mul, mul_comm]
-    have hr3 : (p ^ g) % 3 = 1 := by rw [← cube_mod_three, ← hqr, hq]
+    have hr3 : (p ^ g) % 3 = 1 := by rw [← pow_three_mod_three, ← hqr, hq]
     have hc := KS14.card_projSU_three_mul_gcd p (3 * g) hf
     rw [← Nat.card_congr ψ.toEquiv, hqr] at hc
     have hgcd : Nat.gcd 3 ((p ^ g) ^ 3 + 1) = 1 := by
       have h2 : ((p ^ g) ^ 3 + 1) % 3 = 2 := by
-        have := cube_mod_three (p ^ g)
+        have := pow_three_mod_three (p ^ g)
         omega
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
     rw [hgcd, mul_one] at hc
     refine ⟨p, g, hpp, hp3, hg, Or.inr ⟨hr3, ?_⟩⟩
     rw [hc]
     ring_nf
-
-theorem eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b ∧ u = v := by
-  have key : ∀ {a b u v : ℕ}, Odd u → Odd v → 2 ^ a * u = 2 ^ b * v → a ≤ b := by
-    intro a b u v hu hv h
-    by_contra hab
-    push Not at hab
-    obtain ⟨c, rfl⟩ : ∃ c, a = b + c + 1 := ⟨a - b - 1, by omega⟩
-    have h' : 2 ^ b * (2 ^ (c + 1) * u) = 2 ^ b * v := by
-      rw [← h, ← mul_assoc, ← pow_add]
-      ring_nf
-    have hv' : v = 2 ^ (c + 1) * u := (Nat.eq_of_mul_eq_mul_left (by positivity) h').symm
-    rw [hv', pow_succ] at hv
-    exact (Nat.not_even_iff_odd.mpr hv) (by
-      rw [mul_comm (2 ^ c) 2, mul_assoc]
-      exact even_two_mul _)
-  have hab := key hu hv h
-  have hba := key hv hu h.symm
-  have hab' : a = b := le_antisymm hab hba
-  subst hab'
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
 theorem two_pow_le_of_dvd_cube_odd_minus {r a : ℕ} (hr : Odd r) (h2 : 2 ≤ r)
     (h : 2 ^ a ∣ r ^ 9 * ((r ^ 6 - 1) * (r ^ 9 - 1))) : 2 ^ a ≤ (r ^ 2 - 1) * (r + 1) := by
@@ -281,10 +262,10 @@ theorem not_isTypeEpsCube_of_two_adic {X : Type} [Group X] {a u : ℕ} (hu : Odd
     have hoddp : Odd (2 ^ (9 * g) + 1) := (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
     rcases hcase with ⟨-, hc⟩ | ⟨-, hc⟩
     · rw [h6, h9, hX] at hc
-      obtain ⟨ha, hu'⟩ := eq_of_two_pow_mul_odd hu (hodd6.mul hoddm) hc
+      obtain ⟨ha, hu'⟩ := two_pow_mul_odd_eq hu (hodd6.mul hoddm) hc
       exact (hne g hg ha).1 hu'
     · rw [h6, h9, hX] at hc
-      obtain ⟨ha, hu'⟩ := eq_of_two_pow_mul_odd hu (hodd6.mul hoddp) hc
+      obtain ⟨ha, hu'⟩ := two_pow_mul_odd_eq hu (hodd6.mul hoddp) hc
       exact (hne g hg ha).2 hu'
   ·
     set r := p ^ g with hr
@@ -331,11 +312,6 @@ theorem not_isTypeEpsCube_of_two_adic {X : Type} [Group X] {a u : ℕ} (hu : Odd
             _ ≤ (r ^ 6 - 1) * (r ^ 9 - 1) := Nat.mul_le_mul_right _ h6
         _ ≤ Nat.card X := hmin
     omega
-
-theorem card_SL_two (F : Type) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num : 1 ≤ 2)]
-  simp
 
 theorem not_isTypeEpsCube_of_card_sl2_even {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1)) : ¬ IsTypeEpsCube X := by

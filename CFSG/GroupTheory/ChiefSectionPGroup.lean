@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.Commutator.ThreeSubgroupsModNormal
 public import CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup
 public import CFSG.GroupTheory.HuppertProduct.Quotient
 public import CFSG.GroupTheory.SteinbergCBFTPSolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -129,7 +132,7 @@ theorem sup_pow_closure_lt_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ
     simp
   have hfratt : Vx ⊔ frattini Xg = ⊤ :=
     top_le_iff.mp (htop ▸ sup_le_sup le_rfl hT)
-  have hVx : Vx = ⊤ := CFSG.lemma_1_7_a (R := Xg) (p := p) Vx hfratt
+  have hVx : Vx = ⊤ := frattini_nongenerating_of_isPGroup (R := Xg) (p := p) Vx hfratt
   have hVeqX : V = X := by
     refine le_antisymm hVX ?_
     intro x hx
@@ -163,7 +166,7 @@ theorem exists_section_of_not_commutator_le {G : Type*} [Group G] [Finite G] {p 
       ¬ ⁅X, L⁆ ≤ Y := by
   classical
   obtain ⟨X, ⟨hVX, hXP, hHX, hXL⟩, hXmin⟩ :=
-    CoprimeActionSupport.FiniteMinimalSubgroup.exists_minimal_subgroup
+    RankThree.S4Free.Stell.exists_minimal_subgroup
       (fun W => V ≤ W ∧ W ≤ P ∧ H ≤ Subgroup.normalizer (W : Set G) ∧ ¬ ⁅W, L⁆ ≤ V)
       ⟨P, hVP, le_rfl, hHP, hPL⟩
   have hXQ : X ≤ Q := hXP.trans hPQ
@@ -188,7 +191,7 @@ theorem exists_section_of_not_commutator_le {G : Type*} [Group G] [Finite G] {p 
   have hYP : Y ≤ P := hYX.trans hXP
   have hVY : V ≤ Y := (le_sup_right : V ≤ Y1).trans (le_sup_left : Y1 ≤ Y)
   have hHcomm : H ≤ Subgroup.normalizer ((⁅X, Q⁆ : Subgroup G) : Set G) :=
-    FT63ChII.le_normalizer_commutator hHX hHQ
+    le_normalizer_commutator_of_le_normalizer₂ hHX hHQ
   have hHY1 : H ≤ Subgroup.normalizer (Y1 : Set G) :=
     HuppertProduct.le_normalizer_sup (A := ⁅X, Q⁆) (B := V) hHcomm hHV
   have hHPX : H ≤ Subgroup.normalizer (PX : Set G) := by

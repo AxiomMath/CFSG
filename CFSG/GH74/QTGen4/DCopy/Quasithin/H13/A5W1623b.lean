@@ -6,6 +6,12 @@ public import CFSG.Quasithin.H13.A5W1622s
 public import CFSG.Quasithin.H13.A5W1622u
 public import CFSG.Quasithin.H13.A5W1623a
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -34,7 +40,7 @@ theorem exists_slHom_plus_F4 (h1222 : Stmt12_2_2_F4)
       α.ker = CFSG.pCore 2 ↥K ∧
       ∀ k : ↥K, α k = 1 ↔ (k : G) ∈ Subgroup.centralizer (S.WK K : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK2 : Nat.card (ZMod 2) = 2 := Ln2P.card_zmod_two
+  have hK2 : Nat.card (ZMod 2) = 2 := Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have hR := S.isTwoReducedIn_WK_F4 h1222 h517 hF hKG hT
   have hKH : K ≤ S.HK K := le_sup_left.trans le_sup_left
   have hKW : K ≤ Subgroup.normalizer (S.WK K : Set G) := hKH.trans hR.2.1
@@ -81,7 +87,7 @@ theorem exists_slHom_plus_F4 (h1222 : Stmt12_2_2_F4)
       rw [hqmk]
       exact MulEquiv.map_eq_one_iff e₂
     have hqn : q.ker.Normal := MonoidHom.normal_ker q
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq q.ker with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq q.ker with hc | htop
     ·
       have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hqs hc
       have hcard : Nat.card ↥q.ker ∣ 2 := by
@@ -216,7 +222,7 @@ theorem false_of_sl_inner_F4
     (hinner : ∀ t ∈ S.Tv, ∃ u ∈ unitriangular m (ZMod 2), ∀ (l : ↥K) (h : t * l * t⁻¹ ∈ K),
       α ⟨t * l * t⁻¹, h⟩ = u * α l * u⁻¹) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK2 : Nat.card (ZMod 2) = 2 := Ln2P.card_zmod_two
+  have hK2 : Nat.card (ZMod 2) = 2 := Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have hF := hH.hF
 
   obtain ⟨a, ha3, haj, hja, hJ, hno, hJa, hJb⟩ := Ln2P.exists_block (by omega) hj hjm
@@ -230,8 +236,8 @@ theorem false_of_sl_inner_F4
   have hTP : S.Tv ≤ Subgroup.normalizer (liftPre α Q : Set G) := by
     intro t ht
     obtain ⟨u, hu, hcu⟩ := hinner t ht
-    have huQ : u ∈ Q := unitriangular_le_flagStabilizer J hu
-    apply L3316.mem_normalizer_of_map_le
+    have huQ : u ∈ Q := KG1297.unitriangular_le_flag J hu
+    apply mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨l, hl, rfl⟩, rfl⟩
     have hlK : t * (l : G) * t⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hT ht) l).mp l.2
     refine ⟨⟨t * l * t⁻¹, hlK⟩, ?_, rfl⟩
@@ -284,7 +290,7 @@ theorem false_of_sl_inner_F4
       mem_normalizer_perfectCore (Subgroup.le_normalizer hnH)
     obtain ⟨e, he⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥K)) ⟨_, hn⟩
     have hne : (w⁻¹ * y) ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-    have h1 := Ln2P.mul_pow_mul_inv_mem hw hnN (2 ^ e)
+    have h1 := pow_mul_inv_mem hw hnN (2 ^ e)
     rw [hne, inv_one, mul_one, mul_inv_cancel_left] at h1
     have h2 := Ln2P.mem_of_pow_two_pow_mem hm' hym h1
     rw [hK₁def, liftCore_eq]
@@ -300,12 +306,12 @@ theorem false_of_sl_inner_F4
       QuotientGroup.quotientBot)
   have hl : IsPSL 3 2 1 (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ∨ IsAlt 6 (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ∨
       IsPSU 3 3 1 (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) :=
-    Or.inl (L3316.isPSL3_of_equiv le_rfl (by rw [hK2, pow_one])
+    Or.inl (B42ListF.isPSL3_of_equiv le_rfl (by rw [hK2, pow_one])
       (e₂.trans (slEquivStatedProj hK2 3)))
   have hRk₁ := SBc11.isRankTwoLie2Derived_of_list
     (isList_of_mulEquiv (quotCenterEquivOfEqBot (SBc11.center_eq_bot_of_list hl)).symm hl)
   have h64₁ : ¬ 64 ∣ Nat.card (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) := by
-    rw [Nat.card_congr e₂.toEquiv, Ln2P.card_sl3_two]
+    rw [Nat.card_congr e₂.toEquiv, E9P2.FinL3.card_sl3]
     norm_num
   exact S.false_of_msPair_F4 h1222 h517 h132two h132fsu h132A5 h331 h1327 h37 h39 h132 h134 hres hH
     ⟨hK₁G, hK₁L, hTK₁, hz₁, hLvK₁, hchar₁⟩ hRk₁ h64₁

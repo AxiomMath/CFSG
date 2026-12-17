@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.SYMB.FiveConj
 public import CFSG.CGT.PushingUpLit.SYMB.FiveInj
 public import CFSG.CGT.PushingUpLit.SYMB.FiveTable
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,7 +51,7 @@ theorem Pts.table {a b c d : Fin 5} (h : Pts G T φ a b c d) {P : Subgroup (Equi
 
 theorem member_good (hV : V1Iso S V₁) {a b c d : Fin 5} (h : Pts G T φ a b c d) {A : Subgroup Γ}
     (hA : IsMaxElemAbelian T A) : Good a b c d (imgG G φ A) := by
-  have hAB : A ≤ baum T := (B6.le_thompsonJ hA).trans (B6.thompsonJ_le_baum T)
+  have hAB : A ≤ baum T := (B6.le_thompsonJ hA).trans (C5.thompsonJ_le_baum' T)
   have hle : imgG G φ A ≤ Subgroup.zpowers (swap a b) ⊔ Subgroup.zpowers (swap c d) := by
     rw [← h.hY]
     exact imgG_mono G φ hAB
@@ -75,7 +78,7 @@ theorem swap_ab_not_mem_cd (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) :
     swap a b ∉ Subgroup.zpowers (swap c d) := by
   intro h
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 h
-  rcases zpow_of_mul_self (swap_mul_self c d) j with h' | h'
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (swap_mul_self c d) j with h' | h'
   · rw [h'] at hj
     exact swap_ne_one hab hj.symm
   · rw [h'] at hj
@@ -85,7 +88,7 @@ theorem prod_not_mem_ab (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c) (had : a
     swap a b * swap c d ∉ Subgroup.zpowers (swap a b) := by
   intro h
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 h
-  rcases zpow_of_mul_self (swap_mul_self a b) j with h' | h'
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (swap_mul_self a b) j with h' | h'
   · rw [h'] at hj
     exact swap_mul_swap_ne_one hab hac had hj.symm
   · rw [h'] at hj
@@ -95,7 +98,7 @@ theorem prod_not_mem_cd (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) :
     swap a b * swap c d ∉ Subgroup.zpowers (swap c d) := by
   intro h
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 h
-  rcases zpow_of_mul_self (swap_mul_self c d) j with h' | h'
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (swap_mul_self c d) j with h' | h'
   · rw [h'] at hj
     exact swap_mul_swap_ne_one hab hac had hj.symm
   · rw [h'] at hj

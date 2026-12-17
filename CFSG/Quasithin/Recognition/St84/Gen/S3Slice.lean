@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RY9
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RLeaves
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112SliceSolv
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique
 section Small
 
 open scoped MatrixGroups
-
-private theorem card_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 := by
-  open Polynomial in
-  have : IsSplittingField (ZMod 2) (GaloisField 2 0) (X ^ 2 ^ 0 - X : (ZMod 2)[X]) :=
-    inferInstanceAs (IsSplittingField (ZMod 2) (SplittingField (X ^ 2 ^ 0 - X : (ZMod 2)[X])) _)
-  have hadj := Polynomial.IsSplittingField.adjoin_rootSet (GaloisField 2 0)
-    (Polynomial.X ^ 2 ^ 0 - Polynomial.X : (ZMod 2)[X])
-  have h : (Polynomial.X ^ 2 ^ 0 - Polynomial.X : (ZMod 2)[X]) = 0 := by simp
-  rw [h, Polynomial.rootSet_zero, Algebra.adjoin_empty] at hadj
-  have hsurj : Function.Surjective (algebraMap (ZMod 2) (GaloisField 2 0)) := fun x =>
-    Algebra.mem_bot.mp (hadj ▸ Algebra.mem_top)
-  rw [← Nat.card_congr (Equiv.ofBijective _ ⟨(algebraMap (ZMod 2) _).injective, hsurj⟩),
-    Nat.card_zmod]
 
 private theorem isSolvable_psl_galoisField_two_zero :
     Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 0)) := by

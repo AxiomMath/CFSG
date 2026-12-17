@@ -22,6 +22,9 @@ meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem
 meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 meta import CFSG.Walter.JRFacts
+import CFSG.Certificates.Kernel.BenesSound
+import Certificates.Kernel.Sporadic.OddCore.J2LocF
+import CFSG.Init.Prelude
 
 public section
 
@@ -155,10 +158,6 @@ theorem k_base : bAnd(cK uK, bAnd(cK tK, bAnd(cK bK, bAnd(cK vK, bAnd(cK xK,
     true := by
   quickRfl
 
-theorem s16and {a b : Bool} (ha : a = true) (hb : b = true) : bAnd(a, b) = true := by
-  rw [ha]
-  exact hb
-
 theorem k_siftsH (X : Bool) (hX : X = true) :
     bAnd(j3W tW tK, bAnd(j3W bW bK, bAnd(j3W vW vK, bAnd(j3W xW xK, X)))) = true := by
   subst hX
@@ -224,28 +223,9 @@ theorem k_sifts : bAnd(j3W tW tK, bAnd(j3W bW bK, bAnd(j3W vW vK, bAnd(j3W xW xK
     bAnd(allN 8 (fun j => j3W (sW.getD j []) (S (Nat.add 3 j))),
       j3W ruW (pc rK uK)))))) = true :=
   k_siftsH (bAnd(allN 8 (fun j => j3W (sW.getD j []) (S (Nat.add 3 j))), j3W ruW (pc rK uK)))
-    (s16and (a := allN 8 (fun j => j3W (sW.getD j []) (S (Nat.add 3 j))))
+    (CFSG.oBandI (a := allN 8 (fun j => j3W (sW.getD j []) (S (Nat.add 3 j))))
       (b := j3W ruW (pc rK uK))
       (CFSG.KS.Raw.Orb.allN_iff.2 s16siftA) k_siftsU)
-
-theorem s16slK_all {cnt : Nat} {P : Nat → Bool} (h : slK cnt P 0 cnt = true) :
-    ∀ i < cnt, P i = true := by
-  intro i hi
-  have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
-  rw [CFSG.KS.Raw.Orb.strictB_eq] at h1
-  have e : Nat.add 0 i = i := Nat.zero_add i
-  rw [e, Eq.mpr Nat.blt_eq hi] at h1
-  exact h1
-
-theorem s16slK_of_all {cnt : Nat} {P : Nat → Bool} (h : ∀ i < cnt, P i = true) :
-    slK cnt P 0 cnt = true := by
-  unfold slK
-  rw [CFSG.KS.Raw.Orb.allN_iff]
-  intro d hd
-  rw [CFSG.KS.Raw.Orb.strictB_eq]
-  have e : Nat.add 0 d = d := Nat.zero_add d
-  rw [e, Eq.mpr Nat.blt_eq hd]
-  exact h d hd
 
 open CertificateChecks.KernelJ3Ref CFSG.KS.PEnumB in
 theorem s16rec_of_B {k cnt : Nat} {G GI GJ T PL POS SRT SRI CL : Nat → Nat}
@@ -256,15 +236,10 @@ theorem s16rec_of_B {k cnt : Nat} {G GI GJ T PL POS SRT SRI CL : Nat → Nat}
     penumSlK 6156 13 (mask 13) (6156 * 13) true G GI k cnt T PL POS SRT SRI 0 cnt = true ∧
       slK (Nat.mul cnt k) (findPtK cnt T (prodQK 6156 13 (mask 13) k T GJ) CL) 0
         (Nat.mul cnt k) = true := by
-  have hb' := s16slK_all hb
+  have hb' := J2Loc.sl_all hb
   have hT := penumB_mem mj_faith hGI hh hb'
-  refine ⟨s16slK_of_all (penumPtK_of_B mj_faith hGI hG hh hb'), s16slK_of_all fun c hc' => ?_⟩
-  exact findPtK_prod_of_B mj_faith hT hGJ hc' (s16slK_all hc c hc')
-
-theorem s16andE {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
+  refine ⟨CFSG.KD.HN1408.slK_of_forall (penumPtK_of_B mj_faith hGI hG hh hb'), CFSG.KD.HN1408.slK_of_forall fun c hc' => ?_⟩
+  exact findPtK_prod_of_B mj_faith hT hGJ hc' (J2Loc.sl_all hc c hc')
 
 theorem s16rFacts : allN 4 (fun j => bAnd(Nat.beq (S16J3R.G j) idK,
     bAnd(Nat.beq (S16J3R.GI j) (S (Nat.add 3 j)), bAnd(cK (S16J3R.GI j), bAnd(cK (S16J3RI j),
@@ -287,10 +262,10 @@ theorem s16rF : slK (Nat.mul S16J3R.cnt 4) (CFSG.KS.PEnumB.findProdB S16J3R.cnt 
 open CertificateChecks.KernelJ3Ref in
 theorem s16rMJ {j : Nat} (hj : j < 4) : MJ (S16J3R.GI j) ∧ MJ (S16J3RI j) ∧
     S16J3R.G j = pidn 6156 13 := by
-  obtain ⟨hG, h⟩ := s16andE (CFSG.KS.Raw.Orb.allN_iff.1 s16rFacts j hj)
-  obtain ⟨hS, h⟩ := s16andE h
-  obtain ⟨hc, h⟩ := s16andE h
-  obtain ⟨hci, hi⟩ := s16andE h
+  obtain ⟨hG, h⟩ := CFSG.KC.Benes.andB_true (CFSG.KS.Raw.Orb.allN_iff.1 s16rFacts j hj)
+  obtain ⟨hS, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hc, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hci, hi⟩ := CFSG.KC.Benes.andB_true h
   have hw : j3W (sW.getD j []) (S (Nat.add 3 j)) = true := s16siftA j (Nat.lt_of_lt_of_le hj (by decide))
   rw [← Nat.eq_of_beq_eq_true hS] at hw
   have hm : MJ (S16J3R.GI j) := mj_of_word hc hw
@@ -378,7 +353,7 @@ theorem s16rInv {ρ : Equiv.Perm (Fin 6156)} (hρ : PRep 6156 13 rK ρ) : PRep 6
   simp only [CFSG.KS.bAnd_iff] at h
   have hr := rep_permOfArr (invEqK_sound h.2.1).2
   have e : permOfArr 6156 (unpack 6156 13 rK) = ρ :=
-    Equiv.ext fun x => Fin.ext ((hr.1 x).symm.trans ((unpack_get x.2).trans (hρ x)))
+    Equiv.ext fun x => Fin.ext ((hr.1 x).symm.trans ((SporSch.unpack_getT x.2).trans (hρ x)))
   rw [e] at hr
   exact prep_of_rep hr.2
 
@@ -559,10 +534,10 @@ theorem s16rec_of_F {M : Nat → Prop} (hF : BaseFaith 6156 13 bsJ M) {k cnt : N
     penumSlK 6156 13 (mask 13) (6156 * 13) true G GI k cnt T PL POS SRT SRI 0 cnt = true ∧
       slK (Nat.mul cnt k) (findPtK cnt T (prodQK 6156 13 (mask 13) k T GJ) CL) 0
         (Nat.mul cnt k) = true := by
-  have hb' := s16slK_all hb
+  have hb' := J2Loc.sl_all hb
   have hT := penumB_mem hF hGI hh hb'
-  refine ⟨s16slK_of_all (penumPtK_of_B hF hGI hG hh hb'), s16slK_of_all fun c hc' => ?_⟩
-  exact findPtK_prod_of_B hF hT hGJ hc' (s16slK_all hc c hc')
+  refine ⟨CFSG.KD.HN1408.slK_of_forall (penumPtK_of_B hF hGI hG hh hb'), CFSG.KD.HN1408.slK_of_forall fun c hc' => ?_⟩
+  exact findPtK_prod_of_B hF hT hGJ hc' (J2Loc.sl_all hc c hc')
 
 theorem s16gens {k : Nat} {G GI GJ : Nat → Nat} (hm : ∀ j < k, s16M (GI j))
     (h : allN k (fun j => bAnd(Nat.beq (G j) idK, bAnd(cK (GI j), bAnd(cK (GJ j),
@@ -710,7 +685,7 @@ theorem s16cnt_congr {cnt hi : Nat} {q q' : Nat → Bool} (h : ∀ i < cnt, q i 
 
 theorem s16rT : ∀ i < S16J3R.cnt, s16M (S16J3R.T i) := fun i hi =>
   s16M_of (CFSG.KS.PEnumB.penumB_mem CertificateChecks.KernelJ3Ref.mj_faith
-    (fun _ hj => (s16rMJ hj).1) s16rHd (s16slK_all s16rB) i hi)
+    (fun _ hj => (s16rMJ hj).1) s16rHd (J2Loc.sl_all s16rB) i hi)
 
 theorem s16rC : cntBelowK S16J3R.cnt (fun i => commK (S16J3R.T i) rK) 1 =
     cntBelowK S16J3R.cnt (fun i => s16cmB (S16J3R.T i) rK) 1 :=
@@ -747,7 +722,7 @@ theorem k_facts : bAnd(Nat.beq (pc rK rK) idK, bAnd(Nat.beq (pc (pc rK tK) rK) t
     bAnd(allN 4 (fun j => commK (S16J3C.GI j) xK),
     bAnd(J2Cn.atK S16J3C.cnt S16J3C.T S16J3CP 0 tK,
       J2Cn.atK S16J3C.cnt S16J3C.T S16J3CP 1 xK)))))))))
-    (s16and (a := Nat.beq (cntBelowK S16J3R.cnt (fun i => commK (S16J3R.T i) rK) 1) 8)
+    (CFSG.oBandI (a := Nat.beq (cntBelowK S16J3R.cnt (fun i => commK (S16J3R.T i) rK) 1) 8)
       (b := bAnd(J2Cn.atK S16J3R.cnt S16J3R.T S16J3RP 0 (pc vK vK),
         bAnd(J2Cn.atK S16J3R.cnt S16J3R.T S16J3RP 1 (pc vK xK),
         bAnd(commK (pc vK vK) rK, bAnd(commK (pc vK xK) rK,

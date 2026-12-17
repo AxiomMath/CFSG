@@ -5,6 +5,9 @@ public import CFSG.LieType.SeitzGeneration.QuasiHigh5Rest
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighUnitaryGUTwo
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneHilbertNinety
 public import CFSG.LieType.SeitzGeneration.QuasiHigh3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -474,7 +477,7 @@ theorem suSub_le_comap_seitzHyperGamma
     exact hσ1
   set B := Ē ⊓ primeFormD h (idGram Kf n) with hBdef
   have hBc : Nat.card B = p ^ 2 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.card_inf_eq_sq_of_decomp hp hĒa hĒc
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.card_inf_eq_sq_of_decomp hp hĒa hĒc
       hσE hσD (fun x hx =>
         CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.exists_zpow_mul_mem_primeFormD h
           hn hne hp hσ hĒa hx)
@@ -624,7 +627,7 @@ theorem seitzHyperGamma_eq_top_of_not_le_primeFormD_cover
   have hσD : fσ ∉ primeFormD h (idGram Kf n) := by
     rw [← ker_primeFormFieldFactor h hC hn hne, MonoidHom.mem_ker, hισ]
     exact hσ1
-  have hBc := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.card_inf_eq_sq_of_decomp hp
+  have hBc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.card_inf_eq_sq_of_decomp hp
     hE'a hE'c hfσE hσD (fun x hx =>
       CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.exists_zpow_mul_mem_primeFormD h
         hn hne hp hσord hE'a hx)

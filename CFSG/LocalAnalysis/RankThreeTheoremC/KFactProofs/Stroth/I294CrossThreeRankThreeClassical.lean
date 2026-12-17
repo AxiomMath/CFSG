@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossT
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeArith
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeAbelian
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.AbelianTransfer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -91,7 +92,7 @@ theorem I294Cross.rankThree_of_classical_model
     exact hS' (h S)
   obtain ⟨hadm, hrest⟩ := id hm
   obtain ⟨hp, hf, hadm⟩ := hadm
-  have hq3 : ¬ 3 ∣ p ^ f := I294Cross.not_three_dvd_pow hp hp3
+  have hq3 : ¬ 3 ∣ p ^ f := not_three_dvd_pow hp hp3
   cases t with
   | PSL =>
     have hn : 2 ≤ n := hadm.1

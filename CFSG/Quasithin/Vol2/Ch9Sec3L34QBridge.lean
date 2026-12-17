@@ -14,6 +14,8 @@ public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import CFSG.Fischer.F4
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 section
 
@@ -235,13 +237,6 @@ theorem xor_add_four {a b m n : ℕ} (ha : a < 4) (hb : b < 4) :
   · exact (Nat.testBit_xor _ _ _).symm
   · exact (Nat.testBit_xor _ _ _).symm
 
-theorem code_val_add (x y : F4) : (x + y).code.val = x.code.val ^^^ y.code.val := by
-  have hx := x.code.isLt
-  have hy := y.code.isLt
-  show (x.code ^^^ y.code).val = _
-  rw [Fin.xor_val]
-  exact Nat.mod_eq_of_lt (Nat.xor_lt_two_pow (n := 2) (by simp [hx]) (by simp [hy]))
-
 theorem code_add (X Y : M2) : code (X + Y) = code X ^^^ code Y := by
   unfold code
   simp only [Matrix.add_apply, code_val_add]
@@ -253,9 +248,6 @@ theorem decode_xor {u v : ℕ} (hu : u < 256) (hv : v < 256) :
     decode (u ^^^ v) = decode u + decode v := by
   rw [← decode_code (decode u + decode v), code_add, code_decode hu, code_decode hv]
 
-theorem testBit_one_shiftLeft (w v : ℕ) : (1 <<< w).testBit v = decide (w = v) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem testBit_foldl_mask (P : ℕ → Bool) (l : List ℕ) (m v : ℕ) :
     (l.foldl (fun m w => if P w then m ||| (1 <<< w) else m) m).testBit v =
       (m.testBit v || (decide (v ∈ l) && P v)) := by
@@ -265,7 +257,7 @@ theorem testBit_foldl_mask (P : ℕ → Bool) (l : List ℕ) (m v : ℕ) :
     rw [List.foldl_cons, ih]
     by_cases hP : P w = true
     · simp only [hP, ↓reduceIte]
-      rw [Nat.testBit_lor, testBit_one_shiftLeft]
+      rw [Nat.testBit_lor, testBit_shl1]
       by_cases hvw : w = v
       · subst hvw; simp [hP]
       · simp [hvw, Ne.symm hvw]
@@ -286,7 +278,7 @@ theorem testBit_foldl_or (f : ℕ → ℕ) (l : List ℕ) (m v : ℕ) :
   induction l generalizing m with
   | nil => simp
   | cons w l ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_lor, testBit_one_shiftLeft]
+    rw [List.foldl_cons, ih, Nat.testBit_lor, testBit_shl1]
     by_cases h : f w = v
     · simp [h]
     · simp [h]
@@ -319,25 +311,6 @@ theorem testBit_tr1 (m : ℕ) {k v : ℕ} (hk : k < 8) (hv : v < 256) :
     have hlt' : v ^^^ 2 ^ k < 256 := h5 ▸ hlt
     simp [h3, h5, hb, hlt']
 
-theorem mod_two_pow_succ_eq (w j : ℕ) :
-    w % 2 ^ (j + 1) = (w % 2 ^ j) ^^^ (if w.testBit j then 2 ^ j else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_xor, Nat.testBit_mod_two_pow]
-  by_cases hw : w.testBit j = true
-  · simp only [hw, ↓reduceIte]
-    rw [Nat.testBit_two_pow]
-    rcases lt_trichotomy i j with h | h | h
-    · simp [h, Nat.lt_succ_of_lt h, Nat.ne_of_gt h]
-    · subst h; simp [hw]
-    · simp [Nat.not_lt.mpr h.le, Nat.ne_of_lt h, show ¬ i < j + 1 by omega]
-  · simp only [hw, Bool.false_eq_true, ↓reduceIte]
-    rw [Nat.zero_testBit, Bool.xor_false]
-    rcases lt_trichotomy i j with h | h | h
-    · simp [h, Nat.lt_succ_of_lt h]
-    · subst h; simp at hw; simp [hw]
-    · simp [Nat.not_lt.mpr h.le, show ¬ i < j + 1 by omega]
-
 theorem testBit_transB (m w : ℕ) {j v : ℕ} (hj : j ≤ 8) (hv : v < 256) :
     (transB m w j).testBit v = m.testBit (v ^^^ (w % 2 ^ j)) := by
   induction j generalizing v with
@@ -348,7 +321,7 @@ theorem testBit_transB (m w : ℕ) {j v : ℕ} (hj : j ≤ 8) (hv : v < 256) :
       Nat.xor_lt_two_pow (n := 8) (by simpa using hv)
         (by calc 2 ^ j < 2 ^ 8 := Nat.pow_lt_pow_right (by norm_num) hj'
           _ = 2 ^ 8 := rfl)
-    rw [mod_two_pow_succ_eq]
+    rw [mod_two_pow_succ_xor]
     unfold transB
     by_cases hw : w.testBit j = true
     · simp only [hw, ↓reduceIte]

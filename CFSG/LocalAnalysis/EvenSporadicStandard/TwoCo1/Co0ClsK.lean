@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ConjCCard
 public import CFSG.Sporadic.Co1Block.TwoACent
 public import CFSG.Sporadic.Co1Block.TwoCCent
 public import CFSG.Sporadic.Co1Block.TwoBCentBase2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,15 +23,15 @@ theorem card_centralizer_involution_GA
       Nat.card (Subgroup.centralizer ({t} : Set GA)) = 2012774400 := by
   rcases involution_classes.1 t ht with h | h | h
   · left
-    rw [card_centralizer_eq_of_isConj h, card_centralizer_GA, coe_aC]
+    rw [natCard_centralizer_eq_of_isConj h, card_centralizer_GA, coe_aC]
     exact card_cent_aG
   · right
     left
-    rw [card_centralizer_eq_of_isConj h, card_centralizer_GA, coe_cC]
+    rw [natCard_centralizer_eq_of_isConj h, card_centralizer_GA, coe_cC]
     exact card_cent_cG
   · right
     right
-    rw [card_centralizer_eq_of_isConj h]
+    rw [natCard_centralizer_eq_of_isConj h]
     exact card_cent_a₁
 
 theorem card_centralizer_involution_of_isSporadic_co1

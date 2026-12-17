@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TwinLemmaSL2
 public import CFSG.ClassicalInvolution.Q3.TwinLemmaBasic
 import CFSG.ClassicalInvolution.Q3.Subnormal
 import CFSG.ClassicalInvolution.Q3.TwinLemmaFrattini
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,10 +33,10 @@ theorem commutator_eq_quatIn {J : Subgroup Y} (e : ↥J ≃* SL(2, ZMod 3)) (hJ 
   have hpg : IsPGroup 3 (Subgroup.zpowers s) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
   have hJtop : CFSG.Open.IsSubnormal J ⊤ :=
-    ComponentClassification.Components.chain_of_mathlib_subnormal hJ
+    Open.IsSubnormal.of_mathlib hJ
   have hle : ⁅U, Subgroup.zpowers s⁆ ≤ J :=
     commutator_le_of_isSubnormal Nat.prime_three hJtop le_top
-      (inferInstance : (U.subgroupOf ⊤).Normal) (not_three_dvd_card_of_isPGroup_two hU)
+      (inferInstance : (U.subgroupOf ⊤).Normal) (not_three_dvd_of_isPGroup_two hU)
       (Subgroup.zpowers_le.mpr hs) hpg
   have hleU : ⁅U, Subgroup.zpowers s⁆ ≤ U := Subgroup.commutator_le_left _ _
   refine le_antisymm ?_ ?_

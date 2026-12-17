@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverE6RankMain
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -134,8 +135,8 @@ theorem exists_inverter_data_twisted_mem {K k : Type} [Field K] [Field k] [Finit
     intro i A B hAB
     have hsimple : Function.Injective (simpleRootSL2 TwistTag.E6.tag K (e6Idx 1)) := by
       have := rootSL2_injective_of_field (τ := TwistTag.E6.tag) (K := K) (Pi.single (e6Idx 1) 1)
-      rwa [rootSL2_single (τ := TwistTag.E6.tag) (K := K) (e6Idx 1)] at this
-    exact map_injective_SL2 ι (hsimple ((MulAut.conj _).injective hAB))
+      rwa [Timmesfeld.CrossChar.rootSL2_single (τ := TwistTag.E6.tag) (L := K) (e6Idx 1)] at this
+    exact sl2_map_injective ι (hsimple ((MulAut.conj _).injective hAB))
   let ψ' : Fin 4 → Matrix.SpecialLinearGroup (Fin 2) k →* ↥(graphFixedRootGroup TwistTag.E6 K σ) :=
     fun i => (ψ i).codRestrict _ (hψC i)
   have hψ' : ∀ i A, (ψ' i A).1 = ψ i A := fun i A => rfl

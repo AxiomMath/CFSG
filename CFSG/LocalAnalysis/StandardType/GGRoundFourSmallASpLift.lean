@@ -8,6 +8,7 @@ public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LieType.Steinberg.CentralExt.PSpMultiplier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSmallFieldPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_spLift_of_mulEquiv [Finite K] [Finite L]
     obtain ⟨g₂, hg₂⟩ := hdecomp b
     have ea : a = φ g₁ * ((φ g₁)⁻¹ * a) := by group
     have eb : b = φ g₂ * ((φ g₂)⁻¹ * b) := by group
-    rw [ea, eb, commutatorElement_mul_mem_center hg₁ hg₂, ← map_commutatorElement]
+    rw [ea, eb, CFSG.commutatorElement_mul_center hg₁ hg₂, ← map_commutatorElement]
     exact ⟨_, rfl⟩
   intro l
   exact (hle (hL ▸ Subgroup.mem_top l) : l ∈ φ.range)

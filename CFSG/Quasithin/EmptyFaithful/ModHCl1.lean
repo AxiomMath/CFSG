@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c15Cl
 public import CFSG.Quasithin.EmptyFaithful.ModHEl
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.Quasithin.EmptyFaithful.ModHPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,14 +39,14 @@ theorem NoTwoKlein.of_equiv {X X' : Type} [Group X] [Group X'] [Finite X] (e : X
     (h : NoTwoKlein X') : NoTwoKlein X := by
   intro T V₁ V₂ hT hV₁T hV₂T h4₁ h4₂ h2₁ h2₂ hN₁ hN₂ hinf
   have hT' : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ :=
-    CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map e hT
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
   have hcard : ∀ V : Subgroup X, Nat.card ↥(V.map e.toMonoidHom) = Nat.card ↥V := fun V =>
     (Nat.card_congr (V.equivMapOfInjective e.toMonoidHom e.injective).toEquiv).symm
   have hnorm : ∀ V : Subgroup X, T ≤ Subgroup.normalizer (V : Set X) →
       T.map e.toMonoidHom ≤ Subgroup.normalizer ((V.map e.toMonoidHom : Subgroup X') : Set X') := by
     intro V hV t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff e V t₀).mpr (hV ht₀)
+    exact (mem_normalizer_map_mulEquiv e V t₀).mpr (hV ht₀)
   have hsq : ∀ V : Subgroup X, (∀ v ∈ V, v * v = 1) → ∀ v ∈ V.map e.toMonoidHom, v * v = 1 := by
     rintro V hV _ ⟨v, hv, rfl⟩
     show e v * e v = 1
@@ -172,7 +173,7 @@ theorem l_cl_case1_gen {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G} (h113 : St
   have hZ' : a⁻¹ * b ∈ Subgroup.center ↥L := by
     have := (QuotientGroup.eq (a := a) (b := b)).mp hab'
     exact this
-  have hz : ((a : G))⁻¹ * (b : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hZ'
+  have hz : ((a : G))⁻¹ * (b : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hZ'
   have hb1 : (b : G) = 1 :=
     eq_one_of_central_quot hh.decomp.inf hYN₁ hYN₂ hfix₂ hYL (Subgroup.mem_subgroupOf.mp ha)
       (Subgroup.mem_subgroupOf.mp hb) hz

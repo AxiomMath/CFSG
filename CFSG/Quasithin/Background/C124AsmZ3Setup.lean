@@ -97,7 +97,7 @@ theorem fixV_J_le_R₁ {v : IntMod V hV} (hv : v ∈ fixV (autI hV (thompsonJ R)
   have hQv : pCoreOf 2 X ≤ Subgroup.centralizer ({v.val} : Set G) := by
     intro q hq
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_iff.1 (pCoreOf_le_centralizer E.red hq) v.val v.val_mem).symm
+    exact (Subgroup.mem_centralizer_iff.1 (H13.U3.pCoreOf_le_centralizer_of_reduced E.red hq) v.val v.val_mem).symm
   have hSv : baum R ≤ Subgroup.centralizer ({v.val} : Set G) := by
     intro s hs
     rw [Subgroup.mem_centralizer_singleton_iff]

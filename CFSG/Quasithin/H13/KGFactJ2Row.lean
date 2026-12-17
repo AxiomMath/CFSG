@@ -16,39 +16,13 @@ open scoped commutatorElement
 
 namespace KGJ2
 
-theorem carrier_j2_not_comm :
-    ¬ ∀ a b : NativeSporadic.Carrier .J2, a * b = b * a := by
-  intro hc
-  have hs : IsSimpleGroup (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.fam_j2_simplicity.2.2
-  have hf : Finite (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.fam_j2_simplicity.1
-  let _ : CommGroup (NativeSporadic.Carrier .J2) :=
-    { (inferInstance : Group (NativeSporadic.Carrier .J2)) with mul_comm := hc }
-  have hp := IsSimpleGroup.prime_card (α := NativeSporadic.Carrier .J2)
-  have hcard : Nat.card (NativeSporadic.Carrier .J2) = 604800 := CFSG.Sporadic.J2.card_J2
-  rw [hcard] at hp
-  norm_num at hp
-
-theorem isPerfect_carrier_j2 :
-    Group.IsPerfect (NativeSporadic.Carrier .J2) := by
-  have hs : IsSimpleGroup (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.fam_j2_simplicity.2.2
-  rw [Group.isPerfect_def]
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator (NativeSporadic.Carrier .J2)) with h | h
-  · exfalso
-    apply carrier_j2_not_comm
-    intro a b
-    have h1 : ⁅a, b⁆ ∈ commutator (NativeSporadic.Carrier .J2) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    exact commutatorElement_eq_one_iff_mul_comm.1 h1
-  · exact h
-
 theorem center_carrier_j2 :
     Subgroup.center (NativeSporadic.Carrier .J2) = ⊥ := by
   have hs : IsSimpleGroup (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.fam_j2_simplicity.2.2
   rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center (NativeSporadic.Carrier .J2)) with h | h
   · exact h
   · exfalso
-    apply carrier_j2_not_comm
+    apply ComponentClassification.RankTwoClassical.carrier_j2_not_comm
     intro a b
     have ha : a ∈ Subgroup.center (NativeSporadic.Carrier .J2) := h ▸ Subgroup.mem_top a
     exact (Subgroup.mem_center_iff.1 ha b).symm
@@ -228,7 +202,7 @@ theorem isIrrOn_of_card_j2
     have h3 : ((l : MulAut V) x)⁻¹ * x ∈ U := h2
     have h4 := U.inv_mem h3
     rwa [mul_inv_rev, inv_inv] at h4
-  apply carrier_j2_not_comm
+  apply ComponentClassification.RankTwoClassical.carrier_j2_not_comm
   intro a b
   apply eL.symm.injective
   rw [map_mul, map_mul]
@@ -261,7 +235,7 @@ theorem factJ2Row1321_holds :
   obtain ⟨eL⟩ := hsp
   obtain ⟨hV, hcard⟩ := j2Twelve_facts hJ
   have hirr : IsIrrOn L := isIrrOn_of_card_j2 hV hcard eL
-  have : Group.IsPerfect (NativeSporadic.Carrier .J2) := isPerfect_carrier_j2
+  have : Group.IsPerfect (NativeSporadic.Carrier .J2) := ComponentClassification.RankTwoClassical.isPerfect_carrier_j2
   have hperf : Group.IsPerfect ↥L := Group.IsPerfect.ofSurjective (f := eL.symm.toMonoidHom)
     eL.symm.surjective
   have hcent : Subgroup.center ↥L = ⊥ := by
@@ -279,7 +253,7 @@ theorem factJ2Row1321_holds :
     (QuotientGroup.quotientMulEquivOfEq hcent).trans (QuotientGroup.quotientBot.trans eL)
   have hL : L ≠ ⊥ := by
     intro h
-    apply carrier_j2_not_comm
+    apply ComponentClassification.RankTwoClassical.carrier_j2_not_comm
     intro a b
     have hall : ∀ y : ↥L, y = 1 := by
       rintro ⟨y, hy⟩

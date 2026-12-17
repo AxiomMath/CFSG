@@ -129,7 +129,7 @@ theorem ng_growth {G : Type*} [Group G] [Finite G] {q : ℕ} [Fact q.Prime] (P X
     (Group.normalizerCondition_of_isNilpotent) H
   have hlt : H < Subgroup.normalizer H := lt_of_le_of_ne Subgroup.le_normalizer
     (fun h => hH (hnc h.symm))
-  obtain ⟨g, hgN, hgH⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨g, hgN, hgH⟩ := exists_mem_notMem_of_lt hlt
   have hgX : ∀ h ∈ X, (g : G) * h * (g : G)⁻¹ ∈ X := by
     intro h hh
     have hhP : (⟨h, hXP hh⟩ : P) ∈ H := Subgroup.mem_subgroupOf.mpr hh

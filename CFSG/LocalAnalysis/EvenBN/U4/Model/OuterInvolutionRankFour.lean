@@ -31,7 +31,7 @@ theorem range_diagonalHom_eq_L (hS : Setting h L η t Q T) {A : Subgroup G} (hA 
     (hcomm : ⁅A, A.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥) :
     (Common.diagonalHom A t hcomm).range = L := by
   set δ := Common.diagonalHom A t hcomm with hδ
-  have hAp : Group.IsPerfect A := (Common.isPerfect_subgroup_iff_commutator_eq A).2 hA
+  have hAp : Group.IsPerfect A := (isPerfect_iff_commutator_eq A).2 hA
   have hle : δ.range ≤ L := by
     refine hS.perfect_le ?_ (Common.range_diagonalHom_le hcomm hS.t_mul_t)
     rw [MonoidHom.range_eq_map, ← map_commutator, ← _root_.commutator_def,
@@ -53,7 +53,7 @@ theorem factorization_card_eq {A : Subgroup G} (ψ : A ⧸ center A ≃* gramSU 
     (hZ : Odd (Nat.card (center A))) :
     (Nat.card A).factorization 2 = (Nat.card L).factorization 2 := by
   rw [card_eq_card_L_mul_of_mulEquiv (η := η) ψ, Nat.factorization_mul Nat.card_pos.ne'
-    Nat.card_pos.ne', Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+    Nat.card_pos.ne', add_apply, Nat.factorization_eq_zero_of_not_dvd
     (fun h2 => (Nat.not_even_iff_odd.2 hZ) (even_iff_two_dvd.2 h2)), add_zero]
 
 theorem exists_isSylowOf_map_diagonalHom_eq (hS : Setting h L η t Q T) {A : Subgroup G}
@@ -88,7 +88,7 @@ theorem exists_isSylowOf_map_diagonalHom_eq (hS : Setting h L η t Q T) {A : Sub
       Sylow.card_eq_multiplicity, hfac]
   have hVL : V ≤ L := hrange ▸ map_le_range δ _
   have hVsyl : IsSylowOf 2 V L := isSylowOf_of_card hVL hVcard
-  obtain ⟨c, hcL, hc⟩ := exists_conj_le_of_isSylowOf hS.isSylowOf_P hVL hVsyl.isPGroup
+  obtain ⟨c, hcL, hc⟩ := TrialityD4.exists_conj_le_of_isSylowOf_D4 hS.isSylowOf_P hVL hVsyl.isPGroup
   have hVP : V.map (MulAut.conj c⁻¹).toMonoidHom = miyamotoPG h L η := by
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨v, hv, rfl⟩
@@ -138,7 +138,7 @@ theorem sup_le_of_swap (hS : Setting h L η t Q T) {A : Subgroup G} (hA : ⁅A, 
     (hcomm : ⁅A, A.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥) {N₀ : Subgroup G} (hLN : L ≤ N₀)
     (hQN : normalizer (Q : Set G) ≤ N₀) :
     A ⊔ A.map (MulAut.conj t⁻¹).toMonoidHom ≤ N₀ := by
-  have hAp : Group.IsPerfect A := (Common.isPerfect_subgroup_iff_commutator_eq A).2 hA
+  have hAp : Group.IsPerfect A := (isPerfect_iff_commutator_eq A).2 hA
   set δ := Common.diagonalHom A t hcomm with hδ
   have hrange := hS.range_diagonalHom_eq_L hA ψ hcomm
   obtain ⟨U, hUsyl, hUP⟩ := hS.exists_isSylowOf_map_diagonalHom_eq hA ψ hZ hcomm

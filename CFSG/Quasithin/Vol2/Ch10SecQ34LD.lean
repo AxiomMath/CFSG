@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
 public import CFSG.Assembly.Defs
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,19 +21,6 @@ theorem sq_eq_one_of_comm_sr {n : ℕ} (x : DihedralGroup n)
       rw [← neg_add_cancel i, h]
     rw [sq, DihedralGroup.r_mul_r, h2, DihedralGroup.r_zero]
   · rw [sq, DihedralGroup.sr_mul_sr, sub_self, DihedralGroup.r_zero]
-
-theorem perm_four_eq_one : ∀ x : Equiv.Perm (Fin 4),
-    x * Equiv.swap 0 1 = Equiv.swap 0 1 * x →
-    x * (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3) =
-      (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3) * x → x = 1 := by
-  decide
-
-theorem mem_center_of_mulEquiv {H Q : Type*} [Group H] [Group Q] (f : H ≃* Q) {x : H}
-    (hx : ∀ h : H, h * x = x * h) : f x ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro q
-  obtain ⟨h, rfl⟩ := f.surjective q
-  rw [← map_mul, ← map_mul, hx h]
 
 theorem isCyclic_centralizer {A : Type*} [Group A] [Finite A]
     {p : ℕ} [hp : Fact p.Prime] (e : A ≃* PSL(2, ZMod p)) {g : A} (hg3 : 3 ≤ orderOf g)

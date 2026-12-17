@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreIntrinsicAction
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -63,12 +64,12 @@ theorem stmtOriginalRadicalEscape_of
       L.subtype L.subtype_injective).toMonoidHom) (MulEquiv.surjective _)
   have hTN : T ≤ normalizer (N : Set G) :=
     h.t_le.trans (h.eq_normalizer.le.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _))
   have hTsolv : Group.IsSolvable ↥T := by
     have : Group.IsNilpotent ↥T := h.sylow.1.isNilpotent
     infer_instance
   have hSsolv : Group.IsSolvable ↥(N ⊔ T) :=
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hTN hNsolv hTsolv
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTN hNsolv hTsolv
   have hSM : N ⊔ T ≤ M := sup_le (hNL.trans h.l_le) h.t_le
   have hO2M : pCoreOf 2 M ≠ ⊥ := by
     have h1 := NQRigid.pCore_map_ne_bot_of_qtnq h

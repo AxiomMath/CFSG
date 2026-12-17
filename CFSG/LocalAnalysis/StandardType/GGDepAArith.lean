@@ -4,6 +4,7 @@ public import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.NormNum.NatFactorial
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -27,21 +28,6 @@ private lemma l05nDAA_lin (k : ℕ) (hk : 8 ≤ k) : k + 4 ≤ 5 ^ k := by
   have e1 : k - 8 + 12 = k + 4 := by omega
   have e2 : k - 8 + 8 = k := by omega
   rwa [e1, e2] at h
-
-private lemma l05nDAA_exp (m : ℕ) (hm : 3 ≤ m) :
-    (m - 1) * (m - 2) / 2 = (m - 2) * (m - 3) / 2 + (m - 2) := by
-  have h1 : (m - 1).choose 2 = (m - 1) * (m - 2) / 2 := by
-    rw [Nat.choose_two_right, show m - 1 - 1 = m - 2 by omega]
-  have h2 : (m - 2).choose 2 = (m - 2) * (m - 3) / 2 := by
-    rw [Nat.choose_two_right, show m - 2 - 1 = m - 3 by omega]
-  have hkey : (m - 1).choose 2 = (m - 2).choose 2 + (m - 2) := by
-    have h := Nat.choose_succ_succ (m - 2) 1
-    have e : m - 2 + 1 = m - 1 := by omega
-    simp only [Nat.succ_eq_add_one, Nat.reduceAdd] at h
-    rw [e, Nat.choose_one_right] at h
-    rw [h]
-    exact Nat.add_comm _ _
-  rw [← h1, ← h2, hkey]
 
 theorem ggDepA_order_ineq {p N : ℕ} (hp : 5 ≤ p) (hN : 11 ≤ N) :
     8 * (p ^ N * (6 * (p - 1) * Nat.factorial N)) < p ^ ((N - 2) * (N - 3) / 2) := by
@@ -72,7 +58,7 @@ theorem ggDepA_order_ineq {p N : ℕ} (hp : 5 ≤ p) (hN : 11 ≤ N) :
       _ = p ^ 36 := by rw [← pow_add]
   · intro m hm ih
     have hexp : (m - 1) * (m - 2) / 2 = (m - 2) * (m - 3) / 2 + (m - 2) :=
-      l05nDAA_exp m (by omega)
+      l05nOB_exp m (by omega)
     have hbound : p * (m + 1) ≤ p ^ (m - 2) := by
       have hk8 : 8 ≤ m - 3 := by omega
       have hlin : m + 1 ≤ p ^ (m - 3) := by

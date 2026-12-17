@@ -25,12 +25,12 @@ theorem eq_one_of_commute_eigenbasis [CharP K 2] {n : ℕ} (b : Module.Basis (Fi
   classical
   have hdiag : LinearMap.toMatrix b b T = diagonal μ := by
     ext i j
-    rw [LinearMap.toMatrix_apply, hT, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    rw [LinearMap.toMatrix_apply, hT, map_smul, Module.Basis.repr_self, smul_apply,
       Finsupp.single_apply, diagonal_apply]
     by_cases hij : i = j
     · subst hij
       simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij, smul_zero]
+    · rw [ite_eq_right hij, ite_eq_right hij, smul_zero]
   have hcomm : diagonal μ * LinearMap.toMatrix b b U = LinearMap.toMatrix b b U * diagonal μ := by
     rw [← hdiag, ← LinearMap.toMatrix_mul, ← LinearMap.toMatrix_mul, hTU]
   have hsq : LinearMap.toMatrix b b U * LinearMap.toMatrix b b U = 1 := by
@@ -143,18 +143,19 @@ theorem noGoodTwoLocal_primeFormP_three (h : UnitaryFieldData ℓ f K) [CharP K 
         Matrix.toLin' ((U : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
           ((toLinU h 3 Y : LinearMap.GeneralLinearGroup K (Fin 3 → K)) :
             Module.End K (Fin 3 → K)) := by
-      rw [hTY, Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
-        ← Matrix.toLin'_mul, ← Units.val_mul, ← Units.val_mul, hYU]
+      rw [hTY, Module.End.mul_eq_comp, Module.End.mul_eq_comp]
+      simp only [Matrix.toLin'_apply']
+      rw [← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, ← Units.val_mul, ← Units.val_mul, hYU]
     have hUU : Matrix.toLin' ((U : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         Matrix.toLin' ((U : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by
-      rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Units.val_mul, hU2', Units.val_one,
-        Matrix.toLin'_one]
+      rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, hU2', Units.val_one,
+        Matrix.mulVecLin_one]
       rfl
     have h1 := eq_one_of_commute_eigenbasis bs hinj hAe hTU hUU
     apply Units.ext
     rw [Units.val_one]
     apply Matrix.toLin'.injective
-    rw [h1, Matrix.toLin'_one]
+    rw [h1, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   · rw [Function.Injective] at hinj
     push Not at hinj

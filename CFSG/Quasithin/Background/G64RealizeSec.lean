@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RealizesFaithful
 public import CFSG.Quasithin.Background.B4ModelsApi
 public import CFSG.Quasithin.Background.G6Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -36,11 +37,6 @@ theorem RealizesVia.exists_moved {D : FFModel} (hD : D.Faithful) {H : Subgroup (
   have h4 : m⁻¹ * D.act γ m ∈ D.ker := h3
   rw [mul_comm]
   exact h4
-
-theorem RealizesVia.injective_of_faithful' {D : FFModel} (hD : D.Faithful)
-    {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) :
-    Function.Injective π :=
-  CFSG.Quasithin.FFModel.RealizesVia.injective_of_faithful_on hD h
 
 theorem RealizesVia.exists_secMap {D : FFModel} (hker : D.ker = ⊥) {H : Subgroup (MulAut V)}
     {U Z : Subgroup V} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) :
@@ -77,17 +73,6 @@ theorem RealizesVia.exists_secMap {D : FFModel} (hker : D.ker = ⊥) {H : Subgro
       rw [MulEquiv.symm_apply_eq]
       rfl
     rw [this]
-
-theorem eq_one_or_eq_of_mem_zpowers' {M : Type*} [Group M] {w x : M} (hw : w ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers w) : x = 1 ∨ x = w := by
-  obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h2 : w ^ (2 : ℤ) = 1 := by exact_mod_cast hw
-  rcases Int.emod_two_eq_zero_or_one z with h0 | h1
-  · left
-    rw [(Int.mul_ediv_add_emod z 2).symm, h0, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [(Int.mul_ediv_add_emod z 2).symm, h1, zpow_add, zpow_mul, h2, one_zpow, one_mul,
-      zpow_one]
 
 theorem card_le_two_of_rankOne (hV2 : ∀ v : V, v ^ 2 = 1) {ι : Type} [Fintype ι] [DecidableEq ι]
     {F : Type} [Field F] {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)} {H : Subgroup (MulAut V)}
@@ -151,12 +136,12 @@ theorem card_le_two_of_rankOne (hV2 : ∀ v : V, v ^ 2 = 1) {ι : Type} [Fintype
     intro u
     obtain ⟨z, hz, x, hx, hzx⟩ := Subgroup.mem_sup.1 (hw u u.2)
     obtain ⟨z₁, hz₁, x₁, hx₁, hzx₁⟩ := Subgroup.mem_sup.1 (hw u₁ hu₁)
-    rcases eq_one_or_eq_of_mem_zpowers' hw2 hx with hx' | hx'
+    rcases mem_zpowers_of_sq hw2 hx with hx' | hx'
     · left
       rw [hg_zero, hcomm_coe, ← hzx, hx', mul_one]
       exact hz
     · right
-      rcases eq_one_or_eq_of_mem_zpowers' hw2 hx₁ with hx₁' | hx₁'
+      rcases mem_zpowers_of_sq hw2 hx₁ with hx₁' | hx₁'
       · exfalso
         apply hmv
         rw [← hzx₁, hx₁', mul_one]
@@ -202,7 +187,7 @@ theorem false_of_two_moved {h : MulAut V} (hcard : Nat.card (commV (Subgroup.zpo
   have hne : h u₁ * u₁⁻¹ ≠ h u₂ * u₂⁻¹ := by
     intro e
     exact hm₁ (h12 ⟨hx₁, e ▸ hx₂⟩)
-  exact G6.false_of_card_two hcard (G6.mem_commV_of_mem (Subgroup.mem_zpowers h) u₁)
-    (G6.mem_commV_of_mem (Subgroup.mem_zpowers h) u₂) h1 h2 hne
+  exact G6.false_of_card_two hcard (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers h) u₁)
+    (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers h) u₂) h1 h2 hne
 
 end CFSG.Quasithin.G64

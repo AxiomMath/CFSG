@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35c
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,21 +15,6 @@ variable {G : Type} [Group G]
 @[expose] def fzbsX (t x₁ x₂ : G) : Subgroup G := zpowers t ⊔ baseGrp x₁ x₂
 
 variable [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private theorem fzbs_prod_sup_equiv {H₁ H₂ : Subgroup G}
-    (hcomm : ∀ x ∈ H₁, ∀ y ∈ H₂, Commute x y) (hdisj : H₁ ⊓ H₂ = ⊥) :
-    Nonempty ((H₁ × H₂) ≃* (H₁ ⊔ H₂ : Subgroup G)) := by
-  have hc : ∀ (x : H₁) (y : H₂), Commute (H₁.subtype x) (H₂.subtype y) :=
-    fun x y => hcomm x x.2 y y.2
-  have hf : Function.Injective (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H₁.subtype_injective, H₂.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hdisj
-  have hrange : (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc).range = H₁ ⊔ H₂ := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  exact ⟨(MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr hrange)⟩
 
 theorem fzbs_exists_gen (h : Ctx t L S x₁ x₂ lam rho tau) :
     ∃ q : G, zpowers q = twoCore t := by
@@ -124,9 +111,9 @@ theorem fzbs_X_equiv (h : Ctx t L S x₁ x₂ lam rho tau) :
       rw [Nat.card_zpowers, h.wreath.ord_x₂, Nat.card_eq_fintype_card,
         Fintype.card_multiplicative, ZMod.card])
   let eE : ↥(zpowers x₁) × ↥(zpowers x₂) ≃* ↥(baseGrp x₁ x₂) :=
-    (fzbs_prod_sup_equiv hcommE h.wreath.inf_eq_bot).some.trans (MulEquiv.subgroupCongr hE.symm)
+    (fzl_prod_sup_equiv hcommE h.wreath.inf_eq_bot).some.trans (MulEquiv.subgroupCongr hE.symm)
   let eX : ↥(zpowers t) × ↥(baseGrp x₁ x₂) ≃* ↥(fzbsX t x₁ x₂) :=
-    (fzbs_prod_sup_equiv hcommX hinfX).some.trans (MulEquiv.subgroupCongr (by rw [fzbsX]))
+    (fzl_prod_sup_equiv hcommX hinfX).some.trans (MulEquiv.subgroupCongr (by rw [fzbsX]))
   let e3 : ↥(zpowers t) × (↥(zpowers x₁) × ↥(zpowers x₂)) ≃* ↥(fzbsX t x₁ x₂) :=
     (MulEquiv.prodCongr (MulEquiv.refl _) eE).trans eX
   let pM1 : FzZ244 ≃* (Multiplicative (ZMod 2) × Multiplicative (ZMod 4 × ZMod 4)) :=
@@ -177,7 +164,7 @@ theorem fzbs_mem_X_iff (h : Ctx t L S x₁ x₂ lam rho tau) {w : G} (hw : w ∈
     have hc : Commute p e := S4A.pt_comm_base h.toCtx0 p
       (Subgroup.zpowers_le.mpr h.hyp.mem_twoCore hp) e he
     have hp2 : p ^ 2 = 1 := by
-      rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
       · rw [h1]; simp
       · rw [h1]; simpa [h.hyp.ord_t] using pow_orderOf_eq_one t
     rw [hc.mul_pow, hp2, one_mul]
@@ -237,7 +224,7 @@ theorem fzbs_W_cases (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCo
         congrArg Subtype.val (isMulCommutative_iff.mp h.abelian_W ⟨q, hqW⟩ ⟨w, hw⟩)
       obtain hw2Z | ⟨z, hz, hw2z⟩ := fzbs_W_sq h hK hw
       · exact absurd hw2Z hw2notZ
-      · rw [hcomm.mul_pow, hq2, hw2z, ← mul_assoc, S4A.t_mul_self h.hyp, one_mul]
+      · rw [hcomm.mul_pow, hq2, hw2z, ← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
         exact hz
 
 end CFSG.OddStandard.SmallF3.FritzII

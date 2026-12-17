@@ -336,7 +336,7 @@ theorem noNormalPPrime_three_sesqUnitaryGroup :
   refine noNormalPPrime_top_of_ker (CFSG.LinearGroups.unitaryDet Hf) ⟨1, ?_⟩ ?_
   · rw [hcard, hf]
     norm_num
-  · rw [hker, ← noNormalPPrime_map_iff (sesqUnitaryGroup Hf).subtype
+  · rw [hker, ← AQ2.noNormalPPrime_map_iff (sesqUnitaryGroup Hf).subtype
       (sesqUnitaryGroup Hf).subtype_injective, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.2 (sesqSpecialUnitaryGroup_le Hf)]
     exact noNormalPPrime_three_sesqSpecialUnitaryGroup hE hf hHf hHfl

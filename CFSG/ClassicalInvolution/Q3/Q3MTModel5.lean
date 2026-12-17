@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3MTModel4
 public import CFSG.ClassicalInvolution.Q3.Q3WAMBase
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabEdge
 public import CFSG.ClassicalInvolution.Q3.Q3MTModel2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +31,7 @@ theorem mem_omegaStarNbr_of_cyclic3 {K J T : Subgroup G} (hJ : J ∈ Ω) (hJcard
   obtain ⟨R, -, hRJ, hTR⟩ := exists_mem_RSet_ge hJ hT2 hTJ
   have hRcard : Nat.card R = 8 := by
     rw [natCard_isSylow2In_of_card hRJ, hJcard]
-    exact two_pow_factorization_24
+    exact CFSG.ClassicalInvolution.Uniform.two_pow_factorization_24
   have hU : T ∈ USet Ω := mem_USet_of_natCard hJ hRJ hTR hTc (by rw [hRcard, hT4])
   exact ⟨hJ, hne, T, hU, hTJ, hTN⟩
 
@@ -47,7 +50,7 @@ theorem dstarAdj_of_torus3 (M : Ih8Model 3 1 Ω t k e) (hΩ : HypOmegaModU (.sl2
   exact ⟨M.map_mem hR₂, Or.inl (mem_omegaStarNbr_of_cyclic3 (M.map_mem hR₂)
     (card_map3 M hΩ hG2 hD4 hR₂) hne' (Subgroup.zpowers_le.mpr (Subgroup.mem_map_of_mem _ hv))
     hT2 inferInstance hcardT
-    (Subgroup.zpowers_le.mpr (muTab_mem_normalizer_map M.ψ hvN)))⟩
+    (Subgroup.zpowers_le.mpr (ka_map_mem_normalizer M.ψ hvN)))⟩
 
 theorem unitary_ne_nc3 (M : Ih8Model 3 1 Ω t k e) (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4)
     {R₁ R₂ : Subgroup (modelUniv t k 3 e Fact.out).K} (hR₁ : R₁ ∈ M.cls) (hR₂ : R₂ ∈ M.cls)
@@ -88,9 +91,9 @@ theorem dstarAdj_unitary3 (M : Ih8Model 3 1 Ω t k e) (hΩ : HypOmegaModU (.sl2 
   have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 2 (by norm_num)]; norm_num
   obtain ⟨hne, -⟩ := unitary_ne_nc3 M hG2 hD4 hR₁ hR₂ hW
-  obtain ⟨u, hu⟩ := MuTab.exists_orderOf_two_part
+  obtain ⟨u, hu⟩ := exists_orderOf_two_part
     (normOne (unitaryInvolution (GaloisField 3 2) 3 1))
-  obtain ⟨v, hvV, hvN, hvo⟩ := UnitaryBlockStandardPair.muTab_exists_torus_elt hK hW u
+  obtain ⟨v, hvV, hvN, hvo⟩ := UnitaryBlockStandardPair.exists_torus_elt hK hW u
   have hcardN : Nat.card (normOne (unitaryInvolution (GaloisField 3 2) 3 1)) = 4 := by
     rw [Phan.card_normOne hK]
     norm_num
@@ -111,7 +114,7 @@ theorem edge_of_commuting3 (M : Ih8Model 3 1 Ω t k e) (hΩ : HypOmegaModU (.sl2
   have hS' := M.fund_subset_cls hne hG2 hD4 hS
   refine edge3 M hΩ hG2 hD4 ⟨R, hR', S, hS', ?_, hc⟩
   intro hRS
-  exact ne_of_commutes_members hΩ (M.map_mem hR') (ih8_commutes_map M.ψ hc) (by rw [hRS])
+  exact ne_of_commutes_members hΩ (M.map_mem hR') (RouteD.commutes_map M.ψ hc) (by rw [hRS])
 
 end StarEdge
 

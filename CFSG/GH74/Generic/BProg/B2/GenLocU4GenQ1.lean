@@ -22,7 +22,7 @@ theorem q1_in_frame {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K 
     (hX : ∀ g : ↥(StatedSU 4 (p ^ f) K), (g : GL (Fin 4) K) * x = x * g → g ∈ Γ)
     (hY : ∀ g : ↥(StatedSU 4 (p ^ f) K), (g : GL (Fin 4) K) * y = y * g → g ∈ Γ) : Γ = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hge : 1 < p ^ f := by
     have h1 : 1 < Nat.card K := Finite.one_lt_card
     rw [hK] at h1

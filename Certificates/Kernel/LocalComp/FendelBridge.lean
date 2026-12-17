@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.FendelDataInputs
 public import Certificates.Data.Kernel.Fendel
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.KC.Fendel
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.Monster.B.Co2.Native
 open CFSG.Certificates.Native CFSG.Sporadic.Schreier.Co3 CFSG.EvenSmallLie.SympSix
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem lget_eq (L : List Nat) (j : Nat) : lget L j = L.getD j 0 := by
-  induction L generalizing j with
-  | nil => rfl
-  | cons x xs ih =>
-    cases j with
-    | zero => rfl
-    | succ j => exact ih j
-
-theorem bIf_true {c e : Bool} (h : Bool.rec (motive := fun _ => Bool) e true c = true) :
-    c = true ∨ e = true := by
-  cases c
-  · exact Or.inr h
-  · exact Or.inl rfl
 
 @[expose] def TrBind (lv : Array Level) (LR TR : Nat → Nat) (nl : Nat) : Prop :=
   ∀ i < nl, ∀ k < rcnt (LR i), (lv[i]!).tr[k]! = unpack 276 9 (trAt LR TR i k)
@@ -76,7 +60,7 @@ theorem hOK_sound {LRt TRt LRm TRm TRIm : Nat → Nat} {BPm A Z T : Nat} {W : Li
       eqA 276 (compA 276 (fendelWitConj wv) (unpack 276 9 X))
         (compA 276 (unpack 276 9 Y) (fendelWitConj wv)) = true := by
   unfold hOK at h
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hinv, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hhi, h⟩ := (bAnd_iff _ _).1 h
@@ -100,26 +84,26 @@ theorem witOK_of_witK {LRt TRt LRm TRm TRIm : Nat → Nat} {BPm A Z T : Nat} {W 
     (h : witK LRt TRt LRm TRm TRIm BPm A Z T (lget W ((a * 4 + b) * 2 + c)) a b c = true) :
     fendelWitOK a b c = true := by
   unfold witK at h
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   have hx : fendelTArr a b c = unpack 276 9 (prod3 LRt TRt a b c) := prod3_eq le_rfl D.trT h3
   have hw : fendelWit[(a * 4 + b) * 2 + c]! = lget W ((a * 4 + b) * 2 + c) := D.w _
   unfold fendelWitOK
   dsimp only
   rw [hx, hw]
-  rcases bIf_true h with h | h
+  rcases MaxD2.bor_e h with h | h
   · rw [← D.id, eqK_sound (n := 276) (w := 9) h]
     rfl
-  rcases bIf_true h with h | h
+  rcases MaxD2.bor_e h with h | h
   · obtain ⟨hp, hn⟩ := (bAnd_iff _ _).1 h
     rw [prodOK_eq hp, neIdK_sound hn]
     simp
-  rcases bIf_true h with h | h
+  rcases MaxD2.bor_e h with h | h
   · obtain ⟨hk, hz⟩ := (bAnd_iff _ _).1 h
     have hk' : lget W ((a * 4 + b) * 2 + c) / 16 ^ 7 = 0 := Nat.eq_of_beq_eq_true hk
     rw [D.z, eqK_sound (n := 276) (w := 9) hz, hk']
     simp
-  rcases bIf_true h with h | h
+  rcases MaxD2.bor_e h with h | h
   · obtain ⟨hk, hh⟩ := (bAnd_iff _ _).1 h
     have hk' : lget W ((a * 4 + b) * 2 + c) / 16 ^ 7 = 1 := Nat.eq_of_beq_eq_true hk
     obtain ⟨e1, e2, e3⟩ := hOK_sound D hh

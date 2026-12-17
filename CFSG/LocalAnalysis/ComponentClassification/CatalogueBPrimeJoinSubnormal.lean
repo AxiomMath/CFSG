@@ -105,7 +105,7 @@ theorem contains_or_normalizes_core {G : Type*} [Group G] [Finite G]
   have hcoprime : p.Coprime (Nat.card q.ker) := by
     rw [hkernel]
     exact pPrimeCore_coprime_card
-  have himageN := Components.chain_of_mathlib_subnormal
+  have himageN := Open.IsSubnormal.of_mathlib
     (hN.map (QuotientGroup.mk'_surjective core))
   have himageL := (CatalogueBAlternating.pComponent_iff_minimal_image p L).mp hL |>.2.1
   rcases LocalComponents.subnormal_contains_or_commutes (L.map q) (N.map q)

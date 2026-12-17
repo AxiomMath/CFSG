@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918T0
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,7 +26,7 @@ theorem center_statedSL5 {γ : ↥(StatedSL 5 (ZMod 2))} (h : ∀ δ, γ * δ = 
     apply e.injective
     rw [map_mul, map_mul, e.apply_symm_apply]
     exact (h (e g)).symm
-  rw [Bridge.center_sl_zmod2 5, Subgroup.mem_bot] at hA
+  rw [center_sl_zmodTwo_eq_bot 5, Subgroup.mem_bot] at hA
   rw [← e.apply_symm_apply γ, hA, map_one]
 
 private def altKer : Subgroup ↥(StatedSL 5 (ZMod 2)) where

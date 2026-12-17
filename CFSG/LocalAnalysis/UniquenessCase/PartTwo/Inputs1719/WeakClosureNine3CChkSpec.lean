@@ -11,7 +11,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -48,7 +47,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -66,6 +64,9 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Data.List.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -163,7 +164,7 @@ theorem SubData.exists_descN {D : SubData} (hD : SubData.okN n D = true) {S : Se
 
 theorem getD_codeN_mem {gens : List PN} {gc : List (List ℕ)} (hgc : gens.map (codeN n) = gc)
     (i : ℕ) : ∃ g ∈ closure {g | g ∈ gens}, codeN n g = gc.getD i (List.range n) := by
-  rcases getD_mem_or_default' gc i (List.range n) with h | h
+  rcases getD_mem_or gc i (List.range n) with h | h
   · rw [← hgc] at h ⊢
     obtain ⟨g, hg, hgc'⟩ := List.mem_map.mp h
     exact ⟨g, subset_closure hg, hgc'⟩
@@ -292,11 +293,6 @@ theorem mem_e8N_iff {a b c x : PN} : codeN n x ∈ e8N n (codeN n a) (codeN n b)
   simp only [e8N, List.mem_cons, List.not_mem_nil, or_false, ← codeN_one, ← codeN_mul,
     codeN_injective.eq_iff]
 
-theorem setEq_memN {E F : List (List ℕ)} (h : setEq E F = true) (c : List ℕ) :
-    c ∈ E ↔ c ∈ F := by
-  simp only [setEq, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem] at h
-  exact ⟨h.1 c, h.2 c⟩
-
 theorem exists_two_neN {A : Subgroup PN} (h : 3 ≤ Nat.card A) :
     ∃ a ∈ A, a ≠ 1 ∧ ∃ b ∈ A, b ≠ 1 ∧ b ≠ a := by
   by_cases h1 : ∃ a ∈ A, a ≠ 1
@@ -360,7 +356,7 @@ theorem seed_specN {T₀ : Subgroup PN} {TL : List (List ℕ)} (hT : DescN T₀ 
   · exact absurd (codeN_injective h2).symm hba
   by_cases hall : ∀ x ∈ A, codeN n x ∈ e4N n (codeN n a) (codeN n b)
   · refine ⟨E, hE, fun x => ?_⟩
-    rw [← setEq_memN hEeq]
+    rw [← CFSG.LocalAnalysis.WeakClosure81.NFA6.setEq_mem hEeq]
     refine ⟨hall x, fun hx => ?_⟩
     rcases mem_e4N_iff.mp hx with rfl | rfl | rfl | rfl
     · exact one_mem A
@@ -375,7 +371,7 @@ theorem seed_specN {T₀ : Subgroup PN} {TL : List (List ℕ)} (hT : DescN T₀ 
     rcases hX (codeN n c) (hW c hc hc1) with h3 | ⟨⟨E', hE', hE'eq⟩, hY⟩
     · exact absurd (List.contains_iff_mem.mp h3) hc4
     refine ⟨E', hE', fun x => ?_⟩
-    rw [← setEq_memN hE'eq]
+    rw [← CFSG.LocalAnalysis.WeakClosure81.NFA6.setEq_mem hE'eq]
     constructor
     · intro hx
       by_cases hx1 : x = 1
@@ -429,7 +425,7 @@ theorem seedAll_specN {T₀ : Subgroup PN} {TL : List (List ℕ)} (hT : DescN T�
     rw [List.any_eq_true] at h1
     obtain ⟨E, hE, hEeq⟩ := h1
     refine ⟨E, hE, fun x => ?_⟩
-    rw [← setEq_memN hEeq]
+    rw [← CFSG.LocalAnalysis.WeakClosure81.NFA6.setEq_mem hEeq]
     have hAx : ∀ x, x ∈ A ↔ x = 1 ∨ x = a := by
       intro x
       constructor

@@ -11,40 +11,27 @@ open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    rwa [show g * (g⁻¹ * h * g) * g⁻¹ = h by group]
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
 theorem isElemTwo_conjugate {H : Subgroup G} (hH : IsElemTwo H) (g : G) :
     IsElemTwo (conjugate H g) := by
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
-  · have h1 := hH.1 _ (mem_conjugate_iff.1 hx) _ (mem_conjugate_iff.1 hy)
+  · have h1 := hH.1 _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy)
     calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
       _ = y * x := by group
-  · have h1 := hH.2 _ (mem_conjugate_iff.1 hx)
+  · have h1 := hH.2 _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)
     calc x * x = g⁻¹ * ((g * x * g⁻¹) * (g * x * g⁻¹)) * g := by group
       _ = 1 := by rw [h1]; group
 
-theorem card_conjugate (H : Subgroup G) (g : G) : Nat.card (conjugate H g) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem conjugate_le {H J : Subgroup G} (hH : H ≤ J) {g : G} (hg : g ∈ J) :
     conjugate H g ≤ J := fun x hx => by
-  have h1 := hH (mem_conjugate_iff.1 hx)
+  have h1 := hH (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)
   have := J.mul_mem (J.mul_mem (J.inv_mem hg) h1) hg
   rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
 
 theorem comm_conjugate {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (g : G) :
     ∀ x ∈ conjugate X g, ∀ y ∈ conjugate Y g, x * y = y * x := by
   intro x hx y hy
-  have h1 := hc _ (mem_conjugate_iff.1 hx) _ (mem_conjugate_iff.1 hy)
+  have h1 := hc _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy)
   calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
     _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
     _ = y * x := by group

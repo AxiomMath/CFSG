@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.BNPair.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 
 public section
 
@@ -312,19 +313,11 @@ section Parity
 variable {G : SimpleGraph V} {col : V → Bool} (hcol : ∀ u v, G.Adj u v → col u ≠ col v)
 include hcol
 
-theorem col_eq_iff_even_length : ∀ {u v : V} (p : G.Walk u v), (col u = col v ↔ Even p.length)
-  | _, _, .nil => by simp
-  | u, v, .cons (v := w) hadj q => by
-    have ih := col_eq_iff_even_length q
-    have h1 := hcol u w hadj
-    rw [SimpleGraph.Walk.length_cons, Nat.even_add_one, ← ih]
-    cases hu : col u <;> cases hw : col w <;> cases hv : col v <;> simp_all
-
 theorem col_eq_iff_even_dist {u v : V} (h : G.Reachable u v) :
     (col u = col v ↔ Even (G.dist u v)) := by
   obtain ⟨p, hp⟩ := h.exists_walk_length_eq_dist
   rw [← hp]
-  exact col_eq_iff_even_length hcol p
+  exact walk_even_iff hcol p
 
 end Parity
 

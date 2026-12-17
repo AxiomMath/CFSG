@@ -4,6 +4,7 @@ public import CFSG.Permutation.FiveTransitive.OrbitBounds
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 public section
 
@@ -58,20 +59,20 @@ private theorem support_viaEmbedding
     {α β : Type} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β]
     (e : α ↪ β) (g : Equiv.Perm α) :
-    (g.viaEmbedding e).support =
-      g.support.map e := by
+    (g.viaEmbedding e).supportFinset =
+      g.supportFinset.map e := by
   classical
   ext x
   by_cases hx : x ∈ Set.range e
   · obtain ⟨a, rfl⟩ := hx
-    simp [Equiv.Perm.mem_support,
+    simp [Equiv.Perm.mem_supportFinset_iff,
       Equiv.Perm.viaEmbedding_apply, e.injective.eq_iff]
-  · have hnotMap : x ∉ g.support.map e := by
+  · have hnotMap : x ∉ g.supportFinset.map e := by
       intro h
       obtain ⟨a, _ha, hax⟩ := Finset.mem_map.mp h
       exact hx ⟨a, hax⟩
     simp only [hnotMap, iff_false,
-      Equiv.Perm.mem_support]
+      Equiv.Perm.mem_supportFinset_iff]
     intro hne
     exact hne
       (Equiv.Perm.viaEmbedding_apply_of_notMem g e x hx)
@@ -80,7 +81,7 @@ theorem support_card_viaEmbedding
     {α β : Type} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β]
     (e : α ↪ β) (g : Equiv.Perm α) :
-    (g.viaEmbedding e).support.card = g.support.card := by
+    (g.viaEmbedding e).supportFinset.card = g.supportFinset.card := by
   rw [support_viaEmbedding, Finset.card_map]
 
 @[expose] def sevenCycle8 : Equiv.Perm (Fin 8) :=
@@ -100,11 +101,11 @@ theorem small_mem_closure_viaEmbedding
     (hsmall :
       ∃ w ∈ Subgroup.closure
           ({g, h} : Set (Equiv.Perm α)),
-        w ≠ 1 ∧ w.support.card ≤ 5) :
+        w ≠ 1 ∧ w.supportFinset.card ≤ 5) :
     ∃ w ∈ Subgroup.closure
         ({g.viaEmbedding e, h.viaEmbedding e} :
           Set (Equiv.Perm β)),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   classical
   obtain ⟨w, hw, hwNe, hwcard⟩ := hsmall
   let φ := Equiv.Perm.viaEmbeddingHom e

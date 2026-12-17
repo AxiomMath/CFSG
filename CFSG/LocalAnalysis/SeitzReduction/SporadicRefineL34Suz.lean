@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSuz
 public import CFSG.Sporadic.SuzOddCore.CTIComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem suz_inner_fixedSubgroup_cases {S : Type} [Group S] (e : S ≃* NativeSpo
     suzM.subtype_injective.comp f.injective
   let g1 : fixedSubgroup (MulAut.conj s) ≃*
       (suzM ⊓ Subgroup.centralizer {a'} : Subgroup (Equiv.Perm (Fin 1782))) :=
-    (MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)).trans
+    (MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)).trans
       (((Subgroup.centralizer ({s} : Set S)).equivMapOfInjective _ hinj).trans
       (MulEquiv.subgroupCongr (centralizer_map_equiv f s)))
   obtain ⟨c, hc, h01⟩ := suzM_involution_class (f s).2 ha'
@@ -75,7 +76,7 @@ theorem suz_l34_outer_card {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S
     obtain ⟨s, rfl⟩ := hin
     have hs : orderOf s = 2 := by
       rw [← orderOf_injective _
-        (ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna) s]
+        (conj_injective_of_simple hna) s]
       exact hσ
     rcases hσD with ⟨-, hsmall⟩ | hfree
     · exact suz_inner_not_twoSmall e hs hD hsmall

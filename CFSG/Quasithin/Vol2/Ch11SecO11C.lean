@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,13 +24,6 @@ theorem eq_perfectCore_sup [Finite Q] {S B : Subgroup Q} (hS : IsPGroup 2 S) (hB
 theorem eq_of_sup_eq [Finite Q] {S B₁ B₂ : Subgroup Q} (hS : IsPGroup 2 S) (h₁ : IsL24Sub S B₁)
     (h₂ : IsL24Sub S B₂) (h : B₁ ⊔ S = B₂ ⊔ S) : B₁ = B₂ := by
   rw [← eq_perfectCore_sup hS h₁, ← eq_perfectCore_sup hS h₂, h]
-
-theorem card_sl2_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 60 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF' : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, hF]
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, hF']
-  norm_num
 
 theorem card_of_l24 [Finite Q] {S B : Subgroup Q} (hB : IsL24Sub S B) :
     ∃ a, Nat.card B = 15 * 2 ^ a := by
@@ -110,21 +104,9 @@ theorem L24Unique.map_equiv {Q' : Type} [Group Q'] [Finite Q] {S : Subgroup Q}
   have := h _ _ h₁' h₂'
   exact Subgroup.map_injective e.symm.injective this
 
-theorem exists_conj_of_sylow [Finite Q] {U T : Subgroup Q}
-    (hU : QuasithinUnique.IsSylowTwoOf U ⊤) (hT : QuasithinUnique.IsSylowTwoOf T ⊤) :
-    ∃ g : Q, U.map (MulAut.conj g).toMonoidHom = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hi : ∀ V : Subgroup Q, QuasithinUnique.IsSylowTwoOf V ⊤ → ¬ 2 ∣ V.index := fun V hV => by
-    have h1 : (V.subgroupOf (⊤ : Subgroup Q)).index = V.index := Subgroup.relIndex_top_right V
-    rw [← h1]
-    exact hV.2.2
-  obtain ⟨g, hg⟩ :=
-    MulAction.exists_smul_eq Q (hU.2.1.toSylow (hi U hU)) (hT.2.1.toSylow (hi T hT))
-  exact ⟨g, congrArg (fun P : Sylow 2 Q => (P : Subgroup Q)) hg⟩
-
 theorem l24Unique_of_sylow [Finite Q] {S₀ : Subgroup Q} (hS₀ : QuasithinUnique.IsSylowTwoOf S₀ ⊤)
     (h : L24Unique S₀) {S : Subgroup Q} (hS : QuasithinUnique.IsSylowTwoOf S ⊤) : L24Unique S := by
-  obtain ⟨g, rfl⟩ := exists_conj_of_sylow hS₀ hS
+  obtain ⟨g, rfl⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS₀ hS
   exact h.map_equiv (MulAut.conj g)
 
 end CFSG.Quasithin.Vol2.Ch11.SecS.O11

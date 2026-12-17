@@ -21,10 +21,6 @@ section Normalizer
 
 variable {V : Type} [CommGroup V]
 
-theorem fixV_invariant_of_normalizer {L : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut V))) {z : V} (hz : z ∈ fixV L) : g z ∈ fixV L :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hg hz
-
 end Normalizer
 
 variable {V : Type} [CommGroup V] [Finite V]
@@ -42,14 +38,14 @@ theorem false_of_simple_outer
   obtain ⟨hLG, hB53⟩ := FFL.b53Hyp_ffJ hQ hq hZ hC hLΓ hn hoff
   have hL1 : L ≠ ⊥ := by
     intro h
-    have : Nontrivial ↥L := FFL.nontrivial_of_isQuasisimple hq
+    have : Nontrivial ↥L := LocalCores.isQuasisimple_nontrivial hq
     rw [h] at this
     exact (Subgroup.nontrivial_iff_ne_bot _).mp this rfl
   have hG1 : ffJ Γ ≠ ⊥ := fun h => hL1 (le_bot_iff.mp (h ▸ hLG))
   have hΓL := FFL.le_normalizer_of_normal hLΓ hn
   have hdich : ∀ H ≤ ffJ Γ, ffJ Γ ≤ Subgroup.normalizer (H : Set (MulAut V)) → L ≤ H ∨ H = ⊥ :=
-    fun H hH hGH => FFL.le_or_eq_bot hq hZ hC (hH.trans (FFL.ffJ_le Γ)) (hLG.trans hGH)
-      ((hH.trans (FFL.ffJ_le Γ)).trans hΓL)
+    fun H hH hGH => FFL.le_or_eq_bot hq hZ hC (hH.trans (Bridge.TypeList.ffJ_le_self Γ)) (hLG.trans hGH)
+      ((hH.trans (Bridge.TypeList.ffJ_le_self Γ)).trans hΓL)
   have hV2 : ∀ v : V, v ^ 2 = 1 := fun v => by rw [sq]; exact hV v
   have hcard6 : 6 < Nat.card ↥L := by rcases hc with h | h <;> omega
   rcases h56 V hV2 (ffJ Γ) hG1 hB53 with ⟨hqF, ⟨h1, -⟩, -⟩ | h2 | h3 | h4 | h5
@@ -59,9 +55,9 @@ theorem false_of_simple_outer
       have hGF : ffJ Γ ≤ Subgroup.normalizer (quasithinGenFitting (ffJ Γ) : Set (MulAut V)) :=
         Subgroup.le_normalizer.trans (normalizer_le_normalizer_quasithinGenFitting _)
       rcases hdich _ hF hGF with hLF | hb
-      · exact FFL.eq_of_isQuasisimple hq hqF hLF ((hF.trans (FFL.ffJ_le Γ)).trans hΓL)
+      · exact FFL.eq_of_isQuasisimple hq hqF hLF ((hF.trans (Bridge.TypeList.ffJ_le_self Γ)).trans hΓL)
       · exfalso
-        have := FFL.nontrivial_of_isQuasisimple hqF
+        have := LocalCores.isQuasisimple_nontrivial hqF
         rw [hb] at this
         exact (Subgroup.nontrivial_iff_ne_bot _).mp this rfl
     rw [hFL] at h1
@@ -72,9 +68,9 @@ theorem false_of_simple_outer
     have hU' : ∀ u ∈ commV L, s⁻¹ u ∈ commV L := fun u hu =>
       LRed4.commV_invariant_of_normalizer hsN' hu
     have hZ1 : ∀ z ∈ fixV L ⊓ commV L, s z ∈ fixV L ⊓ commV L := fun z hz =>
-      ⟨fixV_invariant_of_normalizer hsN hz.1, hU z hz.2⟩
+      ⟨RonanF918.apply_mem_fixV_of_mem_normalizer hsN hz.1, hU z hz.2⟩
     have hZ1' : ∀ z ∈ fixV L ⊓ commV L, s⁻¹ z ∈ fixV L ⊓ commV L := fun z hz =>
-      ⟨fixV_invariant_of_normalizer hsN' hz.1, hU' z hz.2⟩
+      ⟨RonanF918.apply_mem_fixV_of_mem_normalizer hsN' hz.1, hU' z hz.2⟩
     rcases b51_cases hc h1 with ⟨h168', hnat | hsum⟩ | ⟨h360', π, hπ⟩
     · obtain ⟨π, hπ⟩ := hnat
       exact h168 h168' (inner_of_natural_section hπ hU hU' hZ1 hZ1' hL)
@@ -86,7 +82,7 @@ theorem false_of_simple_outer
         rw [hz, map_one]
         exact one_mem _
     · obtain ⟨y, hyL, hy3, hy1, hfuse⟩ := h360 h360'
-      exact alt6_false hπ (FFC.injective_of_faithful_sec (G64.altDn_faithful (by norm_num)) hπ)
+      exact alt6_false hπ (FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le (by norm_num)) hπ)
         hU hU' hZ1 hZ1' hL hyL hy3 hy1 hfuse
   · exact (FFL.false_of_case2 hLG hcard6 h2).elim
   · exact (FFL.false_of_case3 hL1 hdich h3).elim

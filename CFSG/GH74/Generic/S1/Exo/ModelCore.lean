@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.ModelOpsLin
 public import CFSG.GH74.Generic.S1.Exo.LayerFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,11 +46,11 @@ end ModelCore
     ModelCore (StatedSL 4 F) where
   z0 := linZ0 F
   z0_sq := linZ0_mul_self
-  z0_ne := linZ0_ne_one (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega)))
+  z0_ne := linZ0_ne_one (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega)))
   neg := linNeg F
   neg_center := linNeg_center hF
   neg_sq := linNeg_mul_self
-  neg_ne := linNeg_ne_one (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega)))
+  neg_ne := linNeg_ne_one (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega)))
   norm := fun s hs2 hs1 hsn => exists_conj_linZ0 hF s hs2 hs1 hsn
   swap := ⟨linSwap F, linSwap_conj⟩
 
@@ -61,7 +62,7 @@ theorem iso_xbar_eq_neg_core (mc : ModelCore S) {y : G} (D : LayerData y S) (hy 
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (xbar_comm y (g : CentralizerBar y))
-  have h1 := (mem_center_iff_of_mulEquiv D.iso _).2 hz
+  have h1 := (mem_center_iff_equiv D.iso _).2 hz
   rcases (mc.neg_center _).1 h1 with h | h
   · exfalso
     have : (⟨xbar y, hxK⟩ : ↥D.K) = 1 := D.iso.injective (by rw [h, map_one])

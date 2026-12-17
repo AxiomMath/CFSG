@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCBlockField
 public import CFSG.LocalAnalysis.StandardType.GGSixTCLiftGroup
 public import CFSG.LieType.Universal.Unitary.Extras
 public import CFSG.LieType.BorelTits.UnitaryForm
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -121,21 +123,6 @@ theorem PSULiftHyp.exists_lift (hH : PSULiftHyp n g ψ p B) {b : X} (hb : b ∈ 
   obtain ⟨s, hs, hsl⟩ := exists_isGLLift_PSU (card_PSUF g) n hH.three_le ψ hH.ker (hH.norm hb)
     (hH.diag b hb)
   exact ⟨s, hs, hsl⟩
-
-private theorem psu_odd_card_sub_one {F : Type} {f : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) : Odd (Nat.card F - 1) := by
-  have hpowF : Nat.card F = 2 * 2 ^ (2 * f - 1) := by
-    calc Nat.card F = (2 ^ f) ^ 2 := hc
-      _ = 2 ^ (f * 2) := by rw [pow_mul]
-      _ = 2 ^ (2 * f) := by rw [mul_comm f 2]
-      _ = 2 * 2 ^ (2 * f - 1) := by
-            conv_lhs => rw [show 2 * f = (2 * f - 1) + 1 by omega]
-            rw [pow_add, pow_one]
-            ring
-  rw [hpowF]
-  refine ⟨2 ^ (2 * f - 1) - 1, ?_⟩
-  have hX : 1 ≤ 2 ^ (2 * f - 1) := Nat.one_le_two_pow
-  omega
 
 theorem PSULiftHyp.lift_pow_scalar_odd (hH : PSULiftHyp n g ψ p B) {b : X} (hb : b ∈ B)
     {s : GL (Fin n) (PSUF g)} (hs : IsGLLift (PSUj n g) ψ s b) :

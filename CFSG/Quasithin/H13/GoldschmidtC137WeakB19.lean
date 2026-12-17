@@ -122,7 +122,7 @@ theorem B2_19' [Finite G] {V L R : Subgroup G} (hV : IsElemAbelian 2 V) (hVN : V
     have hdec := L_decomp hV hN hL hB hLI₀
     have hRQ : R ≤ Subgroup.normalizer
         ((R ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hRN)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hRN)
     have hLRN : L ⊔ R ≤ Subgroup.normalizer
         ((R ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := sup_le hA₃ hRQ
     have hfacts := alpha_facts' hV hVR hRN hC

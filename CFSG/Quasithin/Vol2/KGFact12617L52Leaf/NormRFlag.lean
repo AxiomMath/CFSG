@@ -44,7 +44,7 @@ theorem card_sylow_two_statedSL_five {F : Type} [Field F] (hF : Nat.card F = 2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Sylow.card_eq_multiplicity, CFSG.Open.StatedAPI.card_statedSL_five_of_card_eq_two hF]
   have h : (9999360 : ℕ) = 2 ^ 10 * 9765 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 

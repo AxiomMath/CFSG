@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBOddLA
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -36,12 +37,6 @@ theorem lowerBlock2_mul_of_presA {n m : ℕ} (h : n = m + 2)
     rw [hz, zero_mul]
   rw [Finset.sum_eq_zero (fun c _ => hA c), zero_add]
   exact Finset.sum_congr rfl (fun k _ => rfl)
-
-private theorem transvection_mulVec_nsbg {m : ℕ} (i j : Fin m) (w : Fin m → ZMod 2) :
-    (Matrix.transvection i j (1 : ZMod 2)).mulVec w = w + Pi.single i (w j) := by
-  funext l
-  simp [Matrix.transvection, Matrix.add_mulVec, Matrix.single_mulVec, Pi.single_apply,
-    Function.update_apply]
 
 theorem exists_gl_lower_transvection {n m : ℕ} (h : n = m + 2) :
     ∃ g : GL (Fin n) (ZMod 2), FixesA m (g : Matrix (Fin n) (Fin n) (ZMod 2)) ∧

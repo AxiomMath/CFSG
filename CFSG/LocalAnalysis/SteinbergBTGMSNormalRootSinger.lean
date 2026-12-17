@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SteinbergBNGMSNormalRootData
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXStrictRankStrongClosure
 public import CFSG.LocalAnalysis.SteinbergBTSingerAdjoinField
 public import CFSG.Quasithin.SteinbergOuterPrimeControl
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -113,65 +115,6 @@ theorem exists_mul_eq_of_mem_sup {U R : Subgroup D} (hRU : R ≤ centralizer (U 
   obtain ⟨u, hu, r, hr, huv⟩ := Set.mem_mul.1 hv'
   exact ⟨u, hu, r, hr, huv⟩
 
-theorem isElementaryAbelian_sup_of_centralizes {p : ℕ} {U R : Subgroup D}
-    (hU : IsElementaryAbelian p U) (hR : IsElementaryAbelian p R)
-    (hRU : R ≤ centralizer (U : Set D)) : IsElementaryAbelian p ↥(U ⊔ R) := by
-  have hUc : ∀ a ∈ U, ∀ b ∈ U, Commute a b := fun a ha b hb =>
-    congrArg Subtype.val (hU.toIsMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hRc : ∀ a ∈ R, ∀ b ∈ R, Commute a b := fun a ha b hb =>
-    congrArg Subtype.val (hR.toIsMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hUR : ∀ a ∈ U, ∀ b ∈ R, Commute a b := fun a ha b hb => mem_centralizer_iff.1 (hRU hb) a ha
-  have hUp : ∀ a ∈ U, a ^ p = 1 := fun a ha => by
-    have := hU
-    exact elemPow_eq_one_of_isElementaryAbelian a ha
-  have hRp : ∀ a ∈ R, a ^ p = 1 := fun a ha => by
-    have := hR
-    exact elemPow_eq_one_of_isElementaryAbelian a ha
-  exact
-    { is_comm := ⟨fun x y => by
-        obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_eq_of_mem_sup hRU x.2
-        obtain ⟨a', ha', b', hb', hy⟩ := exists_mul_eq_of_mem_sup hRU y.2
-        apply Subtype.ext
-        rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy]
-        exact (((hUc a ha a' ha').mul_right (hUR a ha b' hb')).mul_left
-          (((hUR a' ha' b hb).symm).mul_right (hRc b hb b' hb'))).eq⟩
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
-        obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_eq_of_mem_sup hRU x.2
-        apply Subtype.ext
-        rw [Subgroup.coe_pow, ← hx, (hUR a ha b hb).mul_pow, hUp a ha, hRp b hb, one_mul,
-          Subgroup.coe_one] }
-
-theorem card_sup_of_centralizes {U R : Subgroup D} (hRU : R ≤ centralizer (U : Set D))
-    (hdisj : U ⊓ R = ⊥) : Nat.card ↥(U ⊔ R) = Nat.card U * Nat.card R := by
-  let g : U × R → D := fun p => (p.1 : D) * p.2
-  have hg : Function.Injective g := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h' : (a : D) * b = a' * b' := h
-    have hmem : (a' : D)⁻¹ * a ∈ U ⊓ R := by
-      refine mem_inf.2 ⟨mul_mem (inv_mem a'.2) a.2, ?_⟩
-      have : (a' : D)⁻¹ * a = b' * (b : D)⁻¹ := by
-        calc (a' : D)⁻¹ * a = (a' : D)⁻¹ * ((a : D) * b) * (b : D)⁻¹ := by group
-          _ = (a' : D)⁻¹ * ((a' : D) * b') * (b : D)⁻¹ := by rw [h']
-          _ = b' * (b : D)⁻¹ := by group
-      rw [this]
-      exact mul_mem b'.2 (inv_mem b.2)
-    rw [hdisj, mem_bot, inv_mul_eq_one] at hmem
-    have hb : (b : D) = b' := by
-      have := h'
-      rw [← hmem] at this
-      exact mul_left_cancel this
-    exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hb)
-  have hrange : Set.range g = ((U ⊔ R : Subgroup D) : Set D) := by
-    ext v
-    constructor
-    · rintro ⟨⟨a, b⟩, rfl⟩
-      exact mul_mem_sup a.2 b.2
-    · intro hv
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup hRU hv
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod, ← Nat.card_range_of_injective hg, hrange]
-  rfl
-
 theorem card_sup_inf_centralizer_le [Finite D] {U R : Subgroup D} {x : D}
     (hRU : R ≤ centralizer (U : Set D)) (hdisj : U ⊓ R = ⊥) (hxU : x ∈ normalizer (U : Set D))
     (hxR : x ∈ normalizer (R : Set D)) :
@@ -223,7 +166,7 @@ theorem rank_gap_of_card_sq_le [Finite D] {U R : Subgroup D} {x : D} {n : ℕ}
     (hsq : Nat.card ↥(U ⊓ centralizer {x}) ^ 2 ≤ 2 ^ n) :
     (n + 1) / 2 + CFSG.pRank 2 ↥((U ⊔ R) ⊓ centralizer {x}) ≤ CFSG.pRank 2 ↥(U ⊔ R) := by
   have hVel := isElementaryAbelian_sup_of_centralizes hUel hRel hRU
-  have hVcard := card_sup_of_centralizes hRU hdisj
+  have hVcard := card_sup_of_commute hRU hdisj
   obtain ⟨r, hr⟩ := (IsElementaryAbelian.isPGroup 2 R).exists_card_eq
   obtain ⟨d, hd⟩ := ((IsElementaryAbelian.isPGroup 2 U).to_le inf_le_left :
     IsPGroup 2 ↥(U ⊓ centralizer {x})).exists_card_eq

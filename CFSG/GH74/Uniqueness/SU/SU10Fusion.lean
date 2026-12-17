@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU4Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneInvolutions
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -26,10 +27,10 @@ theorem two_le_pRank_of_commuting_involutions {Q : Subgroup G} {a b : G} (ha : a
     have hc : Commute a b := hab
     exact (hc.zpow_zpow i j).eq
   have hel : Open.IsElemAbelian 2 (zpowers a ⊔ zpowers b) :=
-    SU1.IsElemAbelian.sup (SU1.isElemAbelian_zpowers haa) (SU1.isElemAbelian_zpowers hbb) hcomm
+    Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one haa) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hbb) hcomm
   have hEQ : zpowers a ⊔ zpowers b ≤ Q :=
     sup_le (Subgroup.zpowers_le.2 ha) (Subgroup.zpowers_le.2 hb)
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hel
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hel
   have hbE : b ∈ zpowers a ⊔ zpowers b := Subgroup.mem_sup_right (Subgroup.mem_zpowers b)
   have hk2 : 2 ≤ k := by
     by_contra hlt

@@ -8,8 +8,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
 -- `B`, `B1`, `B2` are not `@[expose]`d; `swap_B_eq` needs their bodies.
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
-import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.FinalTheorem
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.TheoremBProof
+import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.TheoremC
 
 namespace CFSG
 end CFSG
@@ -22,67 +23,6 @@ open scoped commutatorElement
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem centralizerSetup_U_isNormalIn_H
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) : IsNormalIn c.U c.H := by
-  refine ⟨Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H), ?_⟩
-  intro h hh x hx
-  rcases (Subgroup.mem_map).1 hx with ⟨p, hp, rfl⟩
-  have hconj : (⟨h, hh⟩ : c.H) * p * (⟨h, hh⟩ : c.H)⁻¹ ∈
-      pPrimeCore 2 c.H :=
-    (pPrimeCore_normal (p := 2) (G := c.H)).conj_mem p hp ⟨h, hh⟩
-  exact Subgroup.mem_map.mpr
-    ⟨(⟨h, hh⟩ : c.H) * p * (⟨h, hh⟩ : c.H)⁻¹, hconj, by simp⟩
-
-private theorem commutator_double_eq_self_of_coprime_solvable
-    {G : Type u} [Group G] [Finite G]
-    (P K : Subgroup G) (hPK : P ≤ Subgroup.normalizer (K : Set G))
-    (hcop : Nat.Coprime (Nat.card P) (Nat.card K))
-    (hsolv : Group.IsSolvable K) :
-    ⁅⁅K, P⁆, P⁆ = ⁅K, P⁆ := by
-  classical
-  let : Subgroup.Normalizes P K := ⟨hPK⟩
-  let : MulDistribMulAction P K :=
-    Subgroup.conjMulDistribMulActionOfLeNormalizer P K hPK
-  let C : Subgroup K := commutatorAction (A := P) (G := K)
-  have hCmap : C.map K.subtype = ⁅K, P⁆ :=
-    commutatorAction_subgroup_conj_map_eq_commutator K P hPK
-  have hC2eq : commutatorAction₂ (A := P) (G := K) = C :=
-    commutatorAction₂_eq_commutatorAction_of_solvable_coprime
-      (G := K) (A := P) hsolv hcop
-  have hXle : ⁅⁅K, P⁆, P⁆ ≤ ⁅K, P⁆ :=
-    (Subgroup.le_normalizer_iff_commutator_le_left).mp
-      (Subgroup.normalizer_commutator_ge_right K P)
-  have hcomm₂_le :
-      (commutatorAction₂ (A := P) (G := K)).map K.subtype ≤
-        ⁅⁅K, P⁆, P⁆ := by
-    let S : Set K := {x : K | ∃ a : P, ∃ k : K,
-      k ∈ C ∧ x = k⁻¹ * (a • k)}
-    calc
-      (commutatorAction₂ (A := P) (G := K)).map K.subtype =
-          (Subgroup.closure S).map K.subtype := by rfl
-      _ = Subgroup.closure (K.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := K.subtype) S)
-      _ ≤ ⁅⁅K, P⁆, P⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅K, P⁆, P⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, k, hkC, rfl⟩
-        have hkX : (k : G) ∈ ⁅K, P⁆ := by
-          rw [← hCmap]
-          exact Subgroup.mem_map.mpr ⟨k, hkC, rfl⟩
-        have hgen : ⁅((k : K) : G)⁻¹, (a : G)⁆ ∈ ⁅⁅K, P⁆, P⁆ :=
-          Subgroup.commutator_mem_commutator
-            (Subgroup.inv_mem (H := ⁅K, P⁆) hkX) a.2
-        simpa [commutatorElement_def,
-          Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
-          mul_assoc] using hgen
-  apply le_antisymm hXle
-  intro x hx
-  have hx₂ : x ∈ (commutatorAction₂ (A := P) (G := K)).map K.subtype := by
-    rw [hC2eq, hCmap]
-    exact hx
-  exact hcomm₂_le hx₂
 
 private theorem exists_primeCore_not_centralized
     {G : Type u} [Group G] [Finite G]
@@ -107,11 +47,11 @@ private theorem exists_primeCore_not_centralized
     exact (Nat.prime_two.coprime_pow_of_not_dvd hnotTwoU).symm
   have hS0normU : c.S0 ≤ Subgroup.normalizer (c.U : Set G) :=
     (c.S0_le_S.trans (centralizerSetup_S_le_H c)).trans
-      (le_normalizer_of_isNormalIn (centralizerSetup_U_isNormalIn_H c))
+      (le_normalizer_of_isNormalIn_local (U_isNormalIn_H c))
   have hUsolv : Group.IsSolvable c.U := by
     exact odd_order_theorem c.U (Nat.coprime_two_left.mp hUodd)
   have hdouble : ⁅⁅c.U, c.S0⁆, c.S0⁆ = ⁅c.U, c.S0⁆ :=
-    commutator_double_eq_self_of_coprime_solvable
+    GL83.commutator_double_eq_self
       c.S0 c.U hS0normU hcop hUsolv
   have hex : ∃ q : (Nat.card c.U).primeFactors.attach,
       ¬ c.S0 ≤ Subgroup.centralizer
@@ -142,7 +82,7 @@ private theorem exists_primeCore_not_centralized
   obtain ⟨q, hq⟩ := hex
   exact ⟨q.1.1, Nat.prime_of_mem_primeFactors q.1.2, hq⟩
 
-private theorem hallSubgroup_subgroupPrimeSet_of_isHallIn
+public theorem hallSubgroup_subgroupPrimeSet_of_isHallIn
     {G : Type u} [Group G] [Finite G]
     {K H : Subgroup G} (hHall : IsHallIn K H) :
     IsHallSubgroup (subgroupPrimeSet K) (K.subgroupOf H) := by
@@ -168,7 +108,7 @@ private theorem primeCore_le_or_disjoint_invertedHall
   classical
   let : Fact p.Prime := ⟨hp⟩
   have hPleFU : qCoreOf c.U p ≤ c.FU :=
-    fstar_qCoreOf_le_fittingSubgroupOf c.U p hp
+    qCoreOf_le_fittingSubgroupOf c.U p hp
   by_cases hpI : p ∣ Nat.card I
   · left
     have hHallSub :
@@ -180,12 +120,12 @@ private theorem primeCore_le_or_disjoint_invertedHall
     have : ((qCoreOf c.U p).subgroupOf c.FU).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hPleFU]
       exact (fittingSubgroupOf_le (G := G) c.U).trans
-        (le_normalizer_of_isNormalIn (qCoreOf_normal_in c.U p))
+        (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in c.U p))
     have hPgroup : IsPGroup p ((qCoreOf c.U p).subgroupOf c.FU) :=
       (qCoreOf_isPGroup c.U p).of_equiv
         (Subgroup.subgroupOfEquivOfLe hPleFU).symm
     have hle :=
-      section12_normal_pSubgroup_le_of_isHallSubgroup_of_prime_mem
+      normal_pSubgroup_le_of_isHallSubgroup_of_prime_mem
         hPgroup hHallSub hpMem
     intro x hx
     have hxFU : x ∈ c.FU := hPleFU hx
@@ -209,7 +149,7 @@ private theorem reflection_centralizes_primeCore_of_disjoint_invertedHall
     centralizerSetup_reflection_isInvolution c hr
   have hrH : r ∈ c.H := centralizerSetup_S_le_H c hr.1
   have hrNormU : r ∈ Subgroup.normalizer (c.U : Set G) :=
-    (le_normalizer_of_isNormalIn (centralizerSetup_U_isNormalIn_H c)) hrH
+    (le_normalizer_of_isNormalIn_local (U_isNormalIn_H c)) hrH
   have hrP : ∀ x : G, x ∈ qCoreOf c.U p →
       r * x * r⁻¹ ∈ qCoreOf c.U p := by
     intro x hx
@@ -229,7 +169,7 @@ private theorem reflection_centralizes_primeCore_of_disjoint_invertedHall
       ⟨(Subgroup.normalizerMonoidHom c.U rU) xU, hxComap, by
         simp [rU, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
   have hPleU : qCoreOf c.U p ≤ c.U :=
-    (fstar_qCoreOf_le_fittingSubgroupOf c.U p hp).trans
+    (qCoreOf_le_fittingSubgroupOf c.U p hp).trans
       (fittingSubgroupOf_le (G := G) c.U)
   have hUodd : Nat.Coprime 2 (Nat.card c.U) := by
     change Nat.Coprime 2

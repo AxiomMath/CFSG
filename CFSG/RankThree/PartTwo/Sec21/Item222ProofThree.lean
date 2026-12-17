@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item222ProofStar
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec21.Item22Refl
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -42,7 +46,7 @@ theorem exists_mem_eq_inf_centralizer_zpowers [Finite G] {A L : Subgroup G}
   obtain ⟨d, hd, hd1⟩ := exists_ne_one_mem_inf (by rw [h27]; norm_num) hB9 hC9
   have hdc : d ∉ Subgroup.zpowers c' := by
     intro h
-    rcases Sec13.eq_of_mem_zpowers_of_pow_three (hA3 c') h with h | h | h
+    rcases mem_zpowers_cube (hA3 c') h with h | h | h
     · exact hd1 h
     · exact hcC (h ▸ hd.2)
     · apply hcC
@@ -52,12 +56,12 @@ theorem exists_mem_eq_inf_centralizer_zpowers [Finite G] {A L : Subgroup G}
           _ = d * d := by rw [h]
       rw [e]
       exact C.mul_mem hd.2 hd.2
-  have hc'B : c' ∈ fixedSubgroupOf φ := Item2131One.apply_eq_of_mem_starOf hcA hLC hφL
+  have hc'B : c' ∈ fixedSubgroupOf φ := Item2113Res2Proof.apply_eq_of_mem_starOf hcA hLC hφL
   have hBeq := eq_sup_zpowers hA3 hB9 hc'B hd.1 hc'1 hdc
   refine ⟨(d : G), hCL hd.2, ?_, ?_⟩
   · rw [Nat.card_zpowers]
     exact orderOf_eq_prime (hAe.2 d d.2) fun h => hd1 (Subtype.ext h)
-  · rw [centralizer_zpowers_eq]
+  · rw [centralizer_zpowers']
     exact inf_centralizer_eq hBeq hLC
 
 theorem exists_mem_eq_inf_centralizer_singleton [Finite G] {A L : Subgroup G}
@@ -96,7 +100,7 @@ theorem exists_mem_eq_inf_centralizer_singleton [Finite G] {A L : Subgroup G}
     have hcx : x * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp (hLC hxL)
     rw [Subgroup.coe_zpow]
     exact (Commute.zpow_right hcx k).eq
-  have hc'B : c' ∈ B := Item2131One.apply_eq_of_mem_starOf hcA hLC hφL
+  have hc'B : c' ∈ B := Item2113Res2Proof.apply_eq_of_mem_starOf hcA hLC hφL
   have hBeq := eq_sup_zpowers hA3 hB9 hc'B hbB hc'1 hbc
   refine ⟨(b : G), b.2, ⟨x, hxL, hxb⟩, ?_, inf_centralizer_eq hBeq hLC⟩
   obtain ⟨t, htL, htφ⟩ := hφL
@@ -173,7 +177,7 @@ theorem star_three_cases [Finite G] (h211 : Item211) (h2131 : Item2131One) {A E 
     refine ⟨hWf ⟨σ, starOf_le_wStar A L hσ, rfl⟩, ?_⟩
     apply coord_injective f
     rw [← apply_coord, hfv]
-    exact Item2131One.apply_eq_of_mem_starOf hcA hLC hσ
+    exact Item2113Res2Proof.apply_eq_of_mem_starOf hcA hLC hσ
   have hle8 := card_le_eight f hv hS
   have hcard : ∀ {X : Type} [Group X], Nonempty (starOf A L ≃* X) → Nat.card X ≤ 8 := by
     rintro X _ ⟨e⟩
@@ -201,9 +205,9 @@ theorem star_three_cases [Finite G] (h211 : Item211) (h2131 : Item2131One) {A E 
           (hne1 q3) (h41 q4)))
     · exact absurd (hcard he) (by rw [Item2131One.card_semidihedral_four]; norm_num)
     · exact absurd (hcard he) (by rw [DihedralGroup.nat_card]; norm_num)
-    · exact absurd (hcard he) (by rw [Item2131One.card_GL_two_three]; norm_num)
+    · exact absurd (hcard he) (by rw [card_GL_two_three]; norm_num)
     · exact Or.inl ⟨he, Or.inl hJ⟩
-    · exact absurd (hcard he) (by rw [Item2131One.card_GL_two_three]; norm_num)
+    · exact absurd (hcard he) (by rw [card_GL_two_three]; norm_num)
     · exact Or.inl ⟨he, Or.inr hn⟩
     · exact absurd (hcard he) (by rw [DihedralGroup.nat_card]; norm_num)
     · exact Or.inr ⟨he, Or.inl h9⟩

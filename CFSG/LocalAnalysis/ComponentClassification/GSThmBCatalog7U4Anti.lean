@@ -213,7 +213,7 @@ theorem antiblock_sq {A : Matrix (Fin 4) (Fin 4) K} (h00 : A 0 0 = 0) (h01 : A 0
 @[expose] def Mmat (s : K) : Matrix (Fin 4) (Fin 4) K := bd (s • jj) jj
 
 theorem det_Mmat (s : K) : (Mmat s).det = s ^ 2 := by
-  rw [Mmat, det_bd, det_smul, Fintype.card_fin, Catalog7L4.det_jj, mul_one, mul_one]
+  rw [Mmat, det_bd, det_smul, Fintype.card_fin, CatFactsL4U4.StabU.det_jj, mul_one, mul_one]
 
 theorem unitary_Mmat {s : K} (hs : h.bar s * s = 1) : uStar h (Mmat s) * Mmat s = 1 := by
   rw [uStar]

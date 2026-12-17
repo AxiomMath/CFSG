@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bModelW2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,11 +42,11 @@ theorem zmod2_sq_add_sq : ∀ l : ZMod 2, l * l + l * l = 0 := by decide
   left_inv x := by
     show (x + bM x u • u) + bM (x + bM x u • u) u • u = x
     rw [bM_add_left, bM_smul_left, bM_self_eq_zero, mul_zero, add_zero, add_assoc, ← add_smul,
-      zmod2_self_add_self, zero_smul, add_zero]
+      two_add_self, zero_smul, add_zero]
   right_inv x := by
     show (x + bM x u • u) + bM (x + bM x u • u) u • u = x
     rw [bM_add_left, bM_smul_left, bM_self_eq_zero, mul_zero, add_zero, add_assoc, ← add_smul,
-      zmod2_self_add_self, zero_smul, add_zero]
+      two_add_self, zero_smul, add_zero]
 
 theorem trv_mem_GM {u : VM} (hu : qM u = 1) : trv u ∈ GM := by
   intro x

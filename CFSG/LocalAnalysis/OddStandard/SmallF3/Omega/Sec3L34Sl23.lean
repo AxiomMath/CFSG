@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -64,14 +65,11 @@ private lemma slQ8_normal : slQ8.Normal := by
   have h : g * n * g⁻¹ = (MulAut.conj g) n := by simp [MulAut.conj_apply]
   rw [h, ← map_pow, hn, map_one]
 
-private lemma card_quaternionGroup_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 private lemma slQ8_card : Nat.card slQ8 = 8 := by
   have hrange : Nat.card quatToSl.range = 8 :=
     (Nat.card_congr
         (MonoidHom.ofInjective (f := quatToSl) quatToSlFun_injective).toEquiv).symm.trans
-      card_quaternionGroup_two
+      card_quaternion_two
   rw [← quatToSl_range_eq_slQ8]
   exact hrange
 

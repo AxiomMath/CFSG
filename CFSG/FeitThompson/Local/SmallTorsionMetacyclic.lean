@@ -7,6 +7,10 @@ import CFSG.FeitThompson.Local.NormalSubgroupCentralPrimeTorsion
 import CFSG.FeitThompson.Local.FixedLineCharacteristicChainPrimeFactors
 import CFSG.FeitThompson.Local.PGroupCyclicAbelianizationCyclic
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 namespace CFSG.FeitThompson
 
@@ -119,48 +123,14 @@ theorem commutatorElement_mem_zpowers_of_closurePair {J : Subgroup R} [J.Normal]
     exact hle (htop ▸ mem_top _)
   simpa [hH, hgapp] using hmem
 
-theorem mem_normalizer_of_forall_conj_mem {C : Subgroup R} [Finite C] {g : R}
-    (h : ∀ x ∈ C, g * x * g⁻¹ ∈ C) : g ∈ normalizer (C : Set R) := by
-  have hmap : C.map (MulAut.conj g).toMonoidHom ≤ C := by
-    rintro _ ⟨x, hx, rfl⟩; exact h x hx
-  have hcard : Nat.card ↥(C.map (MulAut.conj g).toMonoidHom) = Nat.card ↥C :=
-    Nat.card_congr (C.equivMapOfInjective _ (MulAut.conj g).injective).symm.toEquiv
-  have heq : C.map (MulAut.conj g).toMonoidHom = C := Subgroup.eq_of_le_of_card_ge hmap hcard.ge
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  obtain ⟨y, hy, hxy⟩ : g * x * g⁻¹ ∈ C.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  have hyx : y = x := by
-    refine mul_left_cancel (a := g) ?_
-    have h2 := congrArg (fun t => t * g) (show g * y * g⁻¹ = g * x * g⁻¹ from hxy)
-    simp only [mul_assoc, inv_mul_cancel, mul_one] at h2
-    exact h2
-  rw [← hyx]; exact hy
-
 theorem normal_of_forall_conj_mem_of_closure_eq_top {C : Subgroup R} [Finite C] {s : Set R}
     (hs : closure s = ⊤) (h : ∀ g ∈ s, ∀ x ∈ C, g * x * g⁻¹ ∈ C) : C.Normal := by
   rw [← normalizer_eq_top_iff, eq_top_iff, ← hs, closure_le]
-  exact fun g hg => mem_normalizer_of_forall_conj_mem (h g hg)
+  exact fun g hg => StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (h g hg)
 
 theorem conj_mem_zpowers_of_conj_mem {g c : R} (h : g * c * g⁻¹ ∈ zpowers c) :
     ∀ x ∈ zpowers c, g * x * g⁻¹ ∈ zpowers c := fun x hx =>
   (zpowers_le.2 h) ((MonoidHom.map_zpowers (MulAut.conj g).toMonoidHom c) ▸ ⟨x, hx, rfl⟩)
-
-theorem forall_mul_comm_of_closure_eq_top {s : Set R} (hs : closure s = ⊤)
-    (h : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x) : ∀ x y : R, x * y = y * x := by
-  have hc := isMulCommutative_closure fun x hx y hy _ => h x hx y hy
-  intro x y
-  exact congrArg Subtype.val
-    (hc.is_comm.comm (⟨x, hs ▸ mem_top x⟩ : ↥(closure s)) ⟨y, hs ▸ mem_top y⟩)
-
-theorem commutator_le_of_forall_mul_comm_quotient (N : Subgroup R) [N.Normal]
-    (h : ∀ x y : R ⧸ N, x * y = y * x) : commutator R ≤ N := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  have hq : (QuotientGroup.mk' N) ⁅x, y⁆ = 1 := by
-    rw [map_commutatorElement]; simp [commutatorElement_def, h]
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hq
-  exact hq
 
 theorem commutator_eq_zpowers_commutatorElement [Finite R] {J : Subgroup R} [J.Normal]
     [IsMulCommutative ↥J] {a z b : R} (hJ : J = closure {a, z}) (hz : z ∈ center R)
@@ -185,10 +155,10 @@ theorem commutator_eq_zpowers_commutatorElement [Finite R] {J : Subgroup R} [J.N
         rw [hJcomm _ _ hgJ (zpow_mem hcJ m)]; group
       rw [heq]; exact ⟨m, rfl⟩
   have := hnormal
-  refine le_antisymm (commutator_le_of_forall_mul_comm_quotient _ ?_) (by
+  refine le_antisymm (commutator_le_of_quotient_comm _ ?_) (by
     rw [zpowers_le]; exact Subgroup.commutator_mem_commutator (mem_top a) (mem_top b))
   set π := QuotientGroup.mk' (zpowers c) with hπ
-  refine forall_mul_comm_of_closure_eq_top (s := π '' (({b} : Set R) ∪ (J : Set R))) ?_ ?_
+  refine forall_mul_comm_of_closure_eq_top (S := π '' (({b} : Set R) ∪ (J : Set R))) ?_ ?_
   · rw [← MonoidHom.map_closure, hsclos,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   · rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
@@ -354,7 +324,7 @@ private theorem isCyclic_commutator_aux (hp : p.Prime) (hp3 : 3 < p) (n : ℕ) :
     obtain ⟨z, -, hz⟩ := exists_zpowers_eq_of_natCard_eq_prime hp hTcard
     have hTcen : T ≤ center R := hTle.trans inf_le_right
     have hzc : z ∈ center R := hTcen (by rw [← hz]; exact mem_zpowers z)
-    have hTnormal : T.Normal := normal_of_le_center hTcen
+    have hTnormal : T.Normal := Subgroup.normal_of_le_center hTcen
     have := hTnormal
     have hTbot : T ≠ ⊥ := by
       intro h; rw [h, Subgroup.card_bot] at hTcard; exact hp.one_lt.ne hTcard

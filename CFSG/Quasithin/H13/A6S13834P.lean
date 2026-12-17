@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13834N
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,12 +13,6 @@ open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.LieType.BorelTits CFSG.Quasithin.F7
 open scoped commutatorElement
 
-
-theorem sum_zero_of_mem_ev {r : Fin 6 → ZMod 2} (hr : r ∈ evenWeight 6) : ∑ i, r i = 0 := by
-  simpa [evenWeight] using hr
-
-theorem mem_ev_of_sum_zero {r : Fin 6 → ZMod 2} (hr : ∑ i, r i = 0) : r ∈ evenWeight 6 := by
-  simpa [evenWeight] using hr
 
 namespace Setting4
 
@@ -66,7 +63,7 @@ theorem exists_repRel {ρ : ↥S.G1 →* Perm (Fin 6)} (hβ : UHCoords S ρ) :
       rw [this, map_inv, toAdd_inv, ← e, ← QuotientAddGroup.mk_neg]
       congr 1
       apply Subtype.ext
-      exact (neg_eq_of_add_eq_zero_left (vadd_self r)).symm
+      exact (neg_eq_of_add_eq_zero_left (w6_add_self r)).symm
     · rintro h u r ⟨hu, hr, e⟩
       refine ⟨hUN h u hu, (permWeight 6 (ρ h) ⟨r, hr⟩).2, ?_⟩
       exact hβe h ⟨u, hu⟩ ⟨_, hUN h u hu⟩ rfl ⟨r, hr⟩ e
@@ -109,7 +106,7 @@ theorem exists_repRel {ρ : ↥S.G1 →* Perm (Fin 6)} (hβ : UHCoords S ρ) :
       have : (⟨u⁻¹, (conjClosure S.V3 S.G1).inv_mem hu⟩ : ↥(conjClosure S.V3 S.G1)) =
           (⟨u, hu⟩)⁻¹ := rfl
       rw [this, map_inv, toAdd_inv]
-      exact neg_eq_of_add_eq_zero_left (vadd_self _)
+      exact neg_eq_of_add_eq_zero_left (w6_add_self _)
     · rintro h u r ⟨hu, rfl⟩
       refine ⟨hUN h u hu, ?_⟩
       rw [hβe h ⟨u, hu⟩ ⟨_, hUN h u hu⟩ rfl]
@@ -224,7 +221,7 @@ theorem rho_tv_of_centralizes (hab : IsElemAbelian 2 (conjClosure S.V3 S.G1)) {x
   set c := (x : G) * ua * (x : G)⁻¹ * ua⁻¹ with hc
   have hcU : c ∈ U := U.mul_mem (hUN _ huaU) (U.inv_mem huaU)
   have hcomm : ua * c * ua⁻¹ = c := by
-    rw [isElemAbelian_comm hab huaU hcU]
+    rw [StandardType.a8nr_comm_of_mem hab huaU hcU]
     group
   calc (x : G) * (ua * ub) * (x : G)⁻¹ * (ua * ub)⁻¹ =
       c * (ua * ((x : G) * ub * (x : G)⁻¹ * ub⁻¹) * ua⁻¹) := by rw [hc]; group
@@ -468,7 +465,7 @@ theorem relIndex_conj_inf {c : G} (hc : c ∈ S.G1) (X : Subgroup G) :
     (conjSub c X ⊓ pCoreOf 2 S.G1).relIndex (conjSub c X) =
       (X ⊓ pCoreOf 2 S.G1).relIndex X := by
   have : conjSub c X ⊓ pCoreOf 2 S.G1 = conjSub c (X ⊓ pCoreOf 2 S.G1) := by
-    rw [conjSub_inf, F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 S.G1 hc)]
+    rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 S.G1 hc)]
   rw [this]
   exact Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj c).injective
 
@@ -541,7 +538,7 @@ theorem lemma13_8_34_two (hNS : ¬ LieModel G .PSp 3 2 1)
   have hBH : B ≤ S.G1 := hconjH _ (hF.Uγ_le_H s)
   have hBW : B ≤ W := conjSub_mono _ hF.Uγ_le_Vγ
   have hBab : IsElemAbelian 2 B := isElemAbelian_conjSub hF.isElemAbelian_Uγ
-  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => isElemAbelian_comm hBab ha hb
+  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hBab ha hb
   have hUQ : U ≤ Q := hF.conjClosure_Vp_le_pCoreOf
   have hVQ : conjClosure V S.G1 ≤ Q := S.VH_le_pCore hF
   have hBU : ∀ b ∈ B, ∀ u ∈ U, b * u * b⁻¹ * u⁻¹ ∈ U ⊓ B := fun b hb u hu =>
@@ -550,7 +547,7 @@ theorem lemma13_8_34_two (hNS : ¬ LieModel G .PSp 3 2 1)
     fun b hb y hy => S.comm_mem_conj hF s (Or.inr rfl) (Or.inl rfl) hc hb hy
   have hidx : 4 ≤ (B ⊓ Q).relIndex B := by
     rw [hBdef, S.relIndex_conj_inf hc, ← hF.Dγ_eq_inf_pCoreOf s,
-      HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ)]
+      HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ)]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hm2
   set fB := ρ'.comp (Subgroup.inclusion hBH) with hfB
@@ -633,7 +630,7 @@ theorem lemma13_8_34_two (hNS : ¬ LieModel G .PSp 3 2 1)
     intro t s hcov ht he₁ he₂
     have hle := S.card_UH_le hR hρ' hBU hx₁B hx₂B he₁ he₂ hcov
     have hcard : Nat.card B = Nat.card U :=
-      (CosetGeom.card_conjSub _ _).trans (CosetGeom.card_conjSub _ _)
+      (Loc442Q.card_conjSub_eq _ _).trans (Loc442Q.card_conjSub_eq _ _)
     refine S.false_of_transv hN' h13315 hNS h1356two hG1 h13314 hKT honto' hKA' hker' hQT hVle
       hVH hVab (x := x₁) (by rw [he₁]; exact ht) ?_
     intro y hy y' hy' h1 h2

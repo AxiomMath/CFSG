@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatCovers
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -31,10 +32,10 @@ theorem catSp2mCovers : CatSp2mCovers := by
   intro K _ _ hK τ hτ m f D hD hDm
   have : Group.IsPerfect K := hK.1
   have hZD : center D = ⊥ :=
-    F4Pilot.center_eq_bot_of_isQuasisimple hD.1 (F4Pilot.isSimpleGroup_of_lieModel_PSp hDm)
+    GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD.1 (ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm)
   obtain ⟨hD', ⟨e⟩⟩ := F4Pilot.isComponent_map_fixedProjection hD hZD
   refine ⟨orderOf_centerQuotientAut hτ, centerQuotientAut_mem_range,
-    D.map (centerFixedProjection τ), hD', LieType.CurtisTits.lieModel_of_mulEquiv e hDm,
+    D.map (centerFixedProjection τ), hD', LieModel.of_mulEquiv e hDm,
     fun hodd => ⟨odd_card_center_of_twoFree hτ hodd, twoFree_centerQuotientAut hD hτ hodd⟩,
     fun hin hsmall => ?_⟩
   have hZ := odd_card_center_of_twoSmall_inner hτ hin hsmall

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45MatM12
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case0M12Rep
+import CFSG.Shared.Quasithin.Background.FFC4Real
 
 public section
 
@@ -68,26 +69,6 @@ theorem nonempty_nativeCoords_of_realizes (h : m12NativeModel.Realizes L ⊤ ⊥
   rw [harg, hβ]
   rfl
 
-private theorem mem_zpowers_of_sq_eq_one {G : Type*} [Group G] {a x : G} (ha : a ^ 2 = 1) :
-    x ∈ Subgroup.zpowers a ↔ x = 1 ∨ x = a := by
-  constructor
-  · intro hx
-    rw [Subgroup.mem_zpowers_iff] at hx
-    obtain ⟨k, rfl⟩ := hx
-    obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-    · left
-      have h2 : a ^ (2 : ℤ) = 1 := by simpa [zpow_natCast] using ha
-      rw [hm, _root_.zpow_mul, h2, _root_.one_zpow]
-    · right
-      have h2 : a ^ (2 : ℤ) = 1 := by simpa [zpow_natCast] using ha
-      have h2m : a ^ ((2 : ℤ) * m) = 1 := by
-        rw [_root_.zpow_mul, h2, _root_.one_zpow]
-      rw [hm, _root_.zpow_add_one, h2m]
-      simp
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
 private theorem allOnes_sq : G6.allOnes 12 ^ 2 = 1 := by
   apply Multiplicative.toAdd.injective
   rw [toAdd_one, pow_two, toAdd_mul, G6.allOnes, toAdd_ofAdd]
@@ -118,7 +99,7 @@ theorem m12QuotHom_ker :
   constructor
   · intro h
     have hx : (u : G6.PermMod 12) = 1 ∨ (u : G6.PermMod 12) = G6.allOnes 12 :=
-      (mem_zpowers_of_sq_eq_one allOnes_sq).1 h
+      (Subgroup.mem_zpowers_iff_of_sq_eq_one allOnes_sq).1 h
     rcases hx with h1 | h1
     · rw [m12QuotHom_apply, h1, toAdd_one, Matrix.mulVec_zero, ofAdd_zero]
     · rw [m12QuotHom_apply, h1, G6.allOnes, toAdd_ofAdd, Case0M12.m12M_ones, ofAdd_zero]

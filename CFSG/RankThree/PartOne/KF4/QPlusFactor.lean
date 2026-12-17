@@ -119,10 +119,10 @@ theorem qp_Fn_rootSpan_mem [CharP L 2] (Fr : L →+* L) {S : Set (Fin Tag.F4.ran
     rw [SetLike.mem_coe, Subgroup.mem_comap]
     have h1 : Fn (pinnedX Tag.F4 L α c) = pinnedX Tag.F4 L (-α) (Fr c) := by
       simp only [hFn, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      rw [units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_pinnedX,
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_pinnedX,
         qpRep_conj_pinnedX (hS α hα)]
     rw [h1]
-    exact rootSubgroup_le_rootSpan (hSn α hα) (Subgroup.subset_closure ⟨Fr c, rfl⟩)
+    exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hSn α hα) (Subgroup.subset_closure ⟨Fr c, rfl⟩)
   have := hle hu
   rw [Subgroup.mem_comap] at this
   simpa [hFn, MulAut.conj_apply] using this

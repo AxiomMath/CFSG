@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 import CFSG.LocalAnalysis.UniquenessCase.UC6Grp
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -165,7 +167,7 @@ private theorem point_eq_zpowers_mul {p : ℕ} (hp : p.Prime) {E A Z : Subgroup 
   have hc : ∀ x ∈ A, ∀ y ∈ Z, x * y = y * x := by
     intro x hx y hy
     exact hcommE (hAE hx) (hZE hy)
-  obtain ⟨a', ha', z, hz, hxz⟩ := exists_mul_of_mem_sup_of_commute hc hx0sup
+  obtain ⟨a', ha', z, hz, hxz⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx0sup
   refine ⟨a'⁻¹, A.inv_mem ha', ?_⟩
   have hz_eq : z = x0 * a'⁻¹ := by
     have h1 : z = a'⁻¹ * x0 := by rw [hxz]; group

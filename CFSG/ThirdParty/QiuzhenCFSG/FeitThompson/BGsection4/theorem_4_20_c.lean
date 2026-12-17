@@ -50,58 +50,6 @@ private noncomputable def CFSG.topQuotientSubgroupOfEquivQuotient
   exact (quotientSubgroupRangeEquiv (⊤ : Subgroup G) K).trans
     ((MulEquiv.subgroupCongr htop_map).trans Subgroup.topEquiv)
 
-public theorem CFSG.inf_eq_bot_of_pSubgroup_and_pPrime_card
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {H K : Subgroup G} (hHp : IsPGroup p H) (hKcop : Nat.Coprime p (Nat.card K)) :
-    H ⊓ K = ⊥ := by
-  have hHKsub_p : IsPGroup p ↥((H ⊓ K).subgroupOf H) :=
-    IsPGroup.to_subgroup (H := (H ⊓ K).subgroupOf H) hHp
-  have hHKp : IsPGroup p ↥(H ⊓ K) := by
-    exact hHKsub_p.of_equiv
-      (Subgroup.subgroupOfEquivOfLe (H := H ⊓ K) (K := H) inf_le_left)
-  have hHKcard_dvd : Nat.card ↥(H ⊓ K) ∣ Nat.card K := by
-    have hsub_dvd : Nat.card ↥((H ⊓ K).subgroupOf K) ∣ Nat.card K :=
-      Subgroup.card_subgroup_dvd_card ((H ⊓ K).subgroupOf K)
-    have hcard_eq : Nat.card ↥((H ⊓ K).subgroupOf K) = Nat.card ↥(H ⊓ K) := by
-      exact Nat.card_congr
-        (Subgroup.subgroupOfEquivOfLe (H := H ⊓ K) (K := K) inf_le_right).toEquiv
-    rwa [hcard_eq] at hsub_dvd
-  have hHKcop : Nat.Coprime p (Nat.card ↥(H ⊓ K)) :=
-    Nat.Coprime.of_dvd_right hHKcard_dvd hKcop
-  have hcard_one : Nat.card ↥(H ⊓ K) = 1 := by
-    rcases hHKp.card_eq_or_dvd with h1 | hpdiv
-    · exact h1
-    · exfalso
-      exact ((Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)).1 hHKcop) hpdiv
-  exact Subgroup.card_eq_one.mp hcard_one
-
-private theorem CFSG.sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hcomp : HasNormalPComplement p G) (S : Sylow p G) :
-    (S : Subgroup G).map (QuotientGroup.mk' (pPrimeCore p G)) = ⊤ := by
-  classical
-  let M : Subgroup G := pPrimeCore p G
-  let q : G →* G ⧸ M := QuotientGroup.mk' M
-  let Q := G ⧸ M
-  have hQp : IsPGroup p Q :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) (H := G) hcomp
-  let Tmap : Sylow p Q := S.mapSurjective (f := q) (QuotientGroup.mk'_surjective M)
-  have htop_p : IsPGroup p (⊤ : Subgroup Q) := by
-    simpa using hQp.to_subgroup (⊤ : Subgroup Q)
-  let Ttop : Sylow p Q :=
-    IsPGroup.toSylow (G := Q) (p := p) htop_p (by
-      simpa using (Fact.out : Nat.Prime p).not_dvd_one)
-  have hTtop_normal : (Ttop : Subgroup Q).Normal := by
-    have hTtop_eq : (Ttop : Subgroup Q) = ⊤ := by
-      dsimp [Ttop]
-    rw [hTtop_eq]
-    infer_instance
-  have : Unique (Sylow p Q) := Sylow.unique_of_normal Ttop hTtop_normal
-  have hSylow_eq : Tmap = Ttop := Subsingleton.elim _ _
-  change (Tmap : Subgroup Q) = ⊤
-  simpa [Tmap, Ttop, IsPGroup.toSylow_coe, q, M, Q] using
-    congrArg (fun P : Sylow p Q => (P : Subgroup Q)) hSylow_eq
-
 private noncomputable def CFSG.quotientPPrimeCoreEquivSylowOfHasNormalPComplement
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hcomp : HasNormalPComplement p G) (S : Sylow p G) :
@@ -111,7 +59,7 @@ private noncomputable def CFSG.quotientPPrimeCoreEquivSylowOfHasNormalPComplemen
   let q : G →* G ⧸ M := QuotientGroup.mk' M
   have hSmap_top : (S : Subgroup G).map q = ⊤ := by
     simpa [q, M] using
-      sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement
+      BenderSuzuki.External.sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement
         (G := G) (p := p) hcomp S
   let qS : ↥(S : Subgroup G) →* (S : Subgroup G).map q := q.subgroupMap (S : Subgroup G)
   have hqS_surj : Function.Surjective qS := MonoidHom.subgroupMap_surjective q (S : Subgroup G)
@@ -121,7 +69,7 @@ private noncomputable def CFSG.quotientPPrimeCoreEquivSylowOfHasNormalPComplemen
   have hM_cop : Nat.Coprime p (Nat.card M) := by
     simpa [M] using (pPrimeCore_coprime_card (G := G) (p := p))
   have hS_inf_M : (S : Subgroup G) ⊓ M = ⊥ :=
-    inf_eq_bot_of_pSubgroup_and_pPrime_card (G := G) (p := p) S.isPGroup hM_cop
+    CFSG.inf_eq_bot_of_isPGroup_and_coprime_card (G := G) (p := p) S.isPGroup hM_cop
   have hqS_ker : qS.ker = ⊥ := by
     have hker : qS.ker = M.subgroupOf (S : Subgroup G) := by
       simpa [qS, q, M, QuotientGroup.ker_mk'] using
@@ -405,7 +353,7 @@ private theorem CFSG.pSubgroup_le_ker_of_le_comap_pPrimeCore
     exact hP_le hx
   have hPmap_inf :
       (P.map q) ⊓ pPrimeCore p Q = ⊥ :=
-    inf_eq_bot_of_pSubgroup_and_pPrime_card (G := Q) (p := p)
+    CFSG.inf_eq_bot_of_isPGroup_and_coprime_card (G := Q) (p := p)
       hPmap_p (pPrimeCore_coprime_card (G := Q) (p := p))
   have hPmap_bot : P.map q = ⊥ := by
     have hinf : (P.map q) ⊓ pPrimeCore p Q = P.map q := inf_eq_left.mpr hPmap_le_core
@@ -556,67 +504,6 @@ private theorem CFSG.theorem_4_20_intermediate_primeRank_le_two
     exact hF_le_two
   exact hle_ker.trans hker_le_two
 
-private theorem CFSG.isPGroup_quotient_map_subtype_of_extension
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (H : Subgroup G) [H.Normal] (K : Subgroup H) [K.Characteristic]
-    (hHKp : IsPGroup p (H ⧸ K)) (hGHp : IsPGroup p (G ⧸ H)) :
-    IsPGroup p (G ⧸ K.map H.subtype) := by
-  classical
-  let N : Subgroup G := K.map H.subtype
-  have hN_le_H : N ≤ H := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨k, _hk, rfl⟩
-    exact k.property
-  have : N.Normal := by
-    dsimp [N]
-    infer_instance
-  let qN : G →* G ⧸ N := QuotientGroup.mk' N
-  let Hbar : Subgroup (G ⧸ N) := H.map qN
-  have : Hbar.Normal := by
-    exact Subgroup.Normal.map (inferInstance : H.Normal) qN (QuotientGroup.mk'_surjective N)
-  have hHbar_p : IsPGroup p Hbar := by
-    let eHN : H ⧸ N.subgroupOf H ≃* H ⧸ K :=
-      QuotientGroup.quotientMulEquivOfEq (by
-        simpa [N] using (subgroupOf_map_subtype_eq (K := H) K))
-    let eRange : H ⧸ N.subgroupOf H ≃* Hbar := quotientSubgroupRangeEquiv H N
-    exact hHKp.of_equiv (eHN.symm.trans eRange)
-  have hquot_p : IsPGroup p ((G ⧸ N) ⧸ Hbar) := by
-    let e : (G ⧸ N) ⧸ Hbar ≃* G ⧸ H :=
-      QuotientGroup.quotientQuotientEquivQuotient (N := N) (M := H) hN_le_H
-    exact hGHp.of_equiv e.symm
-  obtain ⟨a, ha⟩ := hquot_p.exists_card_eq
-  obtain ⟨b, hb⟩ := hHbar_p.exists_card_eq
-  have hcard :
-      Nat.card (G ⧸ N) = Nat.card ((G ⧸ N) ⧸ Hbar) * Nat.card Hbar := by
-    simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (s := Hbar))
-  refine IsPGroup.of_card (p := p) (G := G ⧸ N) (n := a + b) ?_
-  rw [hcard, ha, hb, Nat.pow_add]
-
-private theorem CFSG.hasNormalPComplement_of_characteristic_subgroup_and_pgroup_quotient
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (H : Subgroup G) [H.Normal] (hGHp : IsPGroup p (G ⧸ H))
-    (hHcomp : HasNormalPComplement p H) :
-    HasNormalPComplement p G := by
-  classical
-  let K : Subgroup H := pPrimeCore p H
-  let N : Subgroup G := K.map H.subtype
-  have : K.Characteristic := pPrimeCore_characteristic (p := p) (G := H)
-  have hNnorm : N.Normal := by
-    dsimp [N, K]
-    infer_instance
-  have hNcop : Nat.Coprime p (Nat.card N) := by
-    have hcard : Nat.card N = Nat.card K := by
-      simpa [N] using
-        (Subgroup.card_map_of_injective (K := K) (f := H.subtype) H.subtype_injective)
-    rw [hcard]
-    exact pPrimeCore_coprime_card (G := H) (p := p)
-  have hHKp : IsPGroup p (H ⧸ K) :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) (H := H) hHcomp
-  have hGNp : IsPGroup p (G ⧸ N) :=
-    isPGroup_quotient_map_subtype_of_extension (G := G) (p := p)
-      H K hHKp hGHp
-  exact ⟨N, hNnorm, hNcop, hGNp⟩
-
 private theorem CFSG.hasNormalPComplement_minFac_of_fitting_rank_le_two
     {G : Type*} [Group G] [Finite G] [Nontrivial G]
     (hsolv : Group.IsSolvable G) (hodd : Odd (Nat.card G))
@@ -658,7 +545,7 @@ private theorem CFSG.hasNormalPComplement_minFac_of_fitting_rank_le_two
       exact hp_small.2.2 r hr (hrdvdH.trans (Subgroup.card_subgroup_dvd_card H))
     have hHcomp : HasNormalPComplement p H :=
       theorem_4_18_b (G := H) (p := p) hHsolv hHodd hpH hHrank (Or.inr hp_small_H)
-    exact hasNormalPComplement_of_characteristic_subgroup_and_pgroup_quotient
+    exact BenderSuzuki.External.hkt_hasNormalPComplement_of_normal_subgroup_and_pgroup_quotient
       (G := G) (p := p) H hGHp hHcomp
   · have hHcop : Nat.Coprime p (Nat.card H) :=
       (hp_small.1.coprime_iff_not_dvd).2 hpH

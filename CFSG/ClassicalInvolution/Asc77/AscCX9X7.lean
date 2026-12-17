@@ -52,7 +52,7 @@ theorem theta_block0_injective :
     rw [← hker]
     exact hb
   obtain ⟨c, -, hc⟩ := mem_scalars.mp hb'
-  rw [WeakCT.coe_blockSL, blockMat_four_zero] at hc
+  rw [WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero] at hc
   have e33 := congrFun (congrFun hc 3) 3
   have e00 := congrFun (congrFun hc 0) 0
   have e01 := congrFun (congrFun hc 0) 1

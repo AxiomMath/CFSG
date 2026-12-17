@@ -31,17 +31,6 @@ theorem track_moves (F : FanTree Γ G) (h40 : Fan40 F) (h62 : Fan62 F) {T : Trac
   · rw [SimpleGraph.dist_comm, Line.dist_eq F.isTree T.line (show a - 4 ≤ c by omega)]
     omega
 
-theorem exists_track_edge (F : FanTree Γ G) (T : Track Γ G) :
-    ∃ c : ℤ, valence Γ (T.line.vert c) = 5 := by
-  by_cases h0 : valence Γ (T.line.vert 0) = 5
-  · exact ⟨0, h0⟩
-  · refine ⟨1, ?_⟩
-    have h1 : valence Γ (T.line.vert 0) ≠ valence Γ (T.line.vert 1) :=
-      F.alternating _ _ (by simpa using T.line.adj 0)
-    have h2 : valence Γ (T.line.vert 1) = 3 ∨ valence Γ (T.line.vert 1) = 5 := F.valence _
-    have h3 : valence Γ (T.line.vert 0) = 3 ∨ valence Γ (T.line.vert 0) = 5 := F.valence _
-    omega
-
 end P74
 
 end CFSG.Quasithin.Fan86

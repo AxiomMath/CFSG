@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Choice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -153,15 +154,15 @@ theorem z_swap {g : G} (hg : EscapeChoice A₁ A₂ a t g)
   c.hyp.choice_swap c.not_le₁₂ c.not_le₂₁ hg (Or.inl c.inf_mem.1) c.ne_one hzT
 
 theorem rightConjugate_ne {g : G} : rightConjugate A₁ g ≠ rightConjugate A₂ g := fun heq =>
-  c.not_le₁₂ ((rightConjugate_le_rightConjugate_iff g).mp (le_of_eq heq))
+  c.not_le₁₂ ((AS81.rightConjugate_le_iff g).mp (le_of_eq heq))
 
 theorem mem_pairStabilizer {g y : G} (hyT : y ∈ rightConjugate (S : Subgroup G) g) :
     y ∈ pairStabilizer (rightConjugate A₁ g) (rightConjugate A₂ g) := by
   have hB := c.hyp.conj g
   have hB12 : ¬ rightConjugate A₁ g ≤ rightConjugate A₂ g := by
-    rw [rightConjugate_le_rightConjugate_iff]; exact c.not_le₁₂
+    rw [AS81.rightConjugate_le_iff]; exact c.not_le₁₂
   have hB21 : ¬ rightConjugate A₂ g ≤ rightConjugate A₁ g := by
-    rw [rightConjugate_le_rightConjugate_iff]; exact c.not_le₂₁
+    rw [AS81.rightConjugate_le_iff]; exact c.not_le₂₁
   exact hB.sylow_le_pairStabilizer hB12 hB21 (by rw [coe_conjSylow]; exact hyT)
 
 theorem twist_mul_self {v : G} (hv : v ∈ A₁) (hv2 : v * v ∈ A₂) :

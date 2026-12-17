@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5FinPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,15 +34,13 @@ theorem sum_pv : ∀ a b : Fin 8, ∑ i, pv a b i = 0 := by decide +kernel
 
 @[expose] def pclass (a b : Fin 8) : Mod8 := QuotientGroup.mk (pelt a b)
 
-theorem vec_add_self : ∀ u : Fin 8 → ZMod 2, u + u = 0 := by decide +kernel
-
 theorem mk_eq_mk_iff (x y : ↥(G6.coreMod 8)) :
     (QuotientGroup.mk x : Mod8) = QuotientGroup.mk y ↔
       (Multiplicative.toAdd x.1 + Multiplicative.toAdd y.1 = 0 ∨
         Multiplicative.toAdd x.1 + Multiplicative.toAdd y.1 = fun _ => 1) := by
   rw [QuotientGroup.eq]
   change x.1⁻¹ * y.1 ∈ Subgroup.zpowers (G6.allOnes 8) ⊓ G6.coreMod 8 ↔ _
-  rw [Subgroup.mem_inf, B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [Subgroup.mem_inf, H13.A6.L13825.mem_zpowers_allOnes]
   have hcore : x.1⁻¹ * y.1 ∈ G6.coreMod 8 := (x⁻¹ * y).2
   have hneg : ∀ u : Fin 8 → ZMod 2, -u = u := by decide +kernel
   have e1 : Multiplicative.toAdd (x.1⁻¹ * y.1) =
@@ -180,7 +179,7 @@ theorem k8 (μ : Mod8 →* Mod8) (hinj : Function.Injective μ)
     · rw [← hx, pclass, mk_eq_mk_iff]
       right
       change Multiplicative.toAdd x.1 + pv 0 1 = fun _ => 1
-      rw [h, add_right_comm, vec_add_self, zero_add]
+      rw [h, add_right_comm, add_self8, zero_add]
   have hq : ∀ i : Fin 8, i ≠ 0 →
       μ (QuotientGroup.mk (pelt 0 i)) = (QuotientGroup.mk (pelt 0 i) : Mod8) := by
     intro i hi

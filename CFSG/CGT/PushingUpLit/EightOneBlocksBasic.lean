@@ -25,12 +25,12 @@ theorem InClassX.not_isPGroup {X : Subgroup G} (hX : InClassX ↥X) : ¬ IsPGrou
 theorem InClassX.commutator_ne_bot {X : Subgroup G} (hX : InClassX ↥X) : ⁅X, X⁆ ≠ ⊥ := by
   intro h
   refine blockU_ne_bot_of_short hX.1 (le_bot_iff.1 ?_)
-  calc blockU X ≤ ⁅X, X⁆ := Subgroup.commutator_mono (oTwoIn_le X) le_rfl
+  calc blockU X ≤ ⁅X, X⁆ := Subgroup.commutator_mono (SixThree.oTwoIn_le X) le_rfl
     _ = ⊥ := h
 
 theorem isBlockOfInX_conjugate {N L : Subgroup G} (hL : IsBlockOfInX N L) {g : G} (hg : g ∈ N) :
     IsBlockOfInX N (conjugate L g) :=
-  ⟨CFSG.GroupTheory.conjugate_le_of_mem hL.1 hg, isSubnormal_conjugate hL.2.1 hg,
+  ⟨ASVolI.burnsideJ4_conjugate_le hL.1 hg, isSubnormal_conjugate hL.2.1 hg,
     inClassX_conjugate hL.2.2 g⟩
 
 theorem unique_block_above {N X L₁ L₂ : Subgroup G} (hN : IsCharacteristicP 2 ↥N)
@@ -46,7 +46,7 @@ theorem conjugate_block_eq {N X L : Subgroup G} (hN : IsCharacteristicP 2 ↥N) 
     (hL : IsBlockOfInX N L) (hXL : X ≤ L) {g : G} (hgN : g ∈ N)
     (hgX : g ∈ Subgroup.normalizer (X : Set G)) : conjugate L g = L := by
   refine unique_block_above hN hX (isBlockOfInX_conjugate hL hgN) hL ?_ hXL
-  have h := CFSG.GroupTheory.conjugate_mono g hXL
-  rwa [ThreeFromEight.conjugate_eq_self_of_mem_normalizer hgX] at h
+  have h := ComponentClassification.LiteratureLocal.conjugate_mono' g hXL
+  rwa [CGT6.Nine7.conjugate_eq_of_mem_normalizer hgX] at h
 
 end CFSG.CGT.PushingUpLit

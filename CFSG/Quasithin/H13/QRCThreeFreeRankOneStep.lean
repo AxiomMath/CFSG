@@ -7,6 +7,12 @@ import CFSG.RankThree.GroupTheory.SteinbergBKTwoStageAutomorphismKernel
 import CFSG.Quasithin.SteinbergCDSolvableFFThreeFitting
 import CFSG.GroupTheory.SteinbergBKChiefFactorModule
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,17 +23,9 @@ open scoped commutatorElement
 
 variable {H : Type*} [Group H]
 
-theorem mem_omegaOneCenter_iff {J : Subgroup H} {z : H} :
-    z ∈ omegaOneCenter J ↔ z ∈ J ∧ (∀ w ∈ J, w * z = z * w) ∧ z ^ 2 = 1 := by
-  constructor
-  · rintro ⟨⟨y, hy, rfl⟩, hz⟩
-    exact ⟨y.2, fun w hw => congrArg Subtype.val (mem_center_iff.1 hy ⟨w, hw⟩), hz⟩
-  · rintro ⟨hz, hc, hz2⟩
-    exact ⟨⟨⟨z, hz⟩, mem_center_iff.2 fun w => Subtype.ext (hc w w.2), rfl⟩, hz2⟩
-
 theorem isElementaryAbelian_omegaOneCenter (J : Subgroup H) :
     IsElementaryAbelian 2 (omegaOneCenter J) :=
-  Quasithin.BlueprintB2.isElementaryAbelian_iff.2
+  RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2
     ⟨fun _ ha b hb => ((mem_omegaOneCenter_iff.1 ha).2.1 b (mem_omegaOneCenter_iff.1 hb).1).symm,
       fun _ ha => (mem_omegaOneCenter_iff.1 ha).2.2⟩
 
@@ -43,58 +41,6 @@ theorem omegaOneCenter_normal {J : Subgroup H} (hJ : J.Normal) : (omegaOneCenter
       _ = g * (z * (g⁻¹ * w * g)) * g⁻¹ := by rw [h]
       _ = g * z * g⁻¹ * w := by group
   · rw [conj_pow, hz2, mul_one, mul_inv_cancel]
-
-theorem pCore_range_eq_bot_of_irreducible {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [Finite V] {G : Type*} [Group G] (ρ : G →* (V ≃ₗ[ZMod 2] V)) {d : ℕ}
-    (hV : Nat.card V = 2 ^ d) (hd : 1 ≤ d)
-    (hirr : ∀ W : Submodule (ZMod 2) V, (∀ g : G, ∀ w ∈ W, ρ g w ∈ W) → W = ⊥ ∨ W = ⊤) :
-    pCore 2 ρ.range = ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := pCore 2 ρ.range with hPdef
-  let W : Submodule (ZMod 2) V :=
-    { carrier := {v | ∀ g ∈ P, ((g : ρ.range) : V ≃ₗ[ZMod 2] V) v = v}
-      add_mem' := fun {a b} ha hb g hg => by rw [map_add, ha g hg, hb g hg]
-      zero_mem' := fun g _ => map_zero _
-      smul_mem' := fun c v hv g hg => by rw [map_smul, hv g hg] }
-  have hWinv : ∀ g : G, ∀ w ∈ W, ρ g w ∈ W := by
-    intro g' w hw g hg
-    have hconj : (⟨ρ g', g', rfl⟩ : ρ.range)⁻¹ * g * ⟨ρ g', g', rfl⟩ ∈ P := by
-      have := (pCore_normal (p := 2) (G := ρ.range)).conj_mem g hg (⟨ρ g', g', rfl⟩ : ρ.range)⁻¹
-      simpa using this
-    have h := hw _ hconj
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] at h
-    have h' := congrArg (ρ g') h
-    rw [← mul_apply_eq_comp, mul_inv_cancel] at h'
-    exact h'
-  have hWne : W ≠ ⊥ := by
-    have hmod := IsPGroup.card_modEq_card_fixedPoints (pCore_isPGroup (p := 2) (G := ρ.range)) V
-    rw [hV] at hmod
-    have h0 : (0 : V) ∈ MulAction.fixedPoints P V := fun g => smul_zero _
-    have hpos : 0 < Nat.card (MulAction.fixedPoints P V) :=
-      Nat.card_pos_iff.2 ⟨⟨_, h0⟩, inferInstance⟩
-    have heven : 2 ∣ Nat.card (MulAction.fixedPoints P V) := by
-      have h1 : 2 ∣ 2 ^ d := dvd_pow_self 2 (by omega)
-      exact (Nat.modEq_zero_iff_dvd.1 (hmod.symm.trans (Nat.modEq_zero_iff_dvd.2 h1)))
-    have h2 : 1 < Nat.card (MulAction.fixedPoints P V) := by
-      obtain ⟨k, hk⟩ := heven
-      omega
-    have := Finite.one_lt_card_iff_nontrivial.1 h2
-    obtain ⟨⟨v, hv⟩, hv0⟩ := exists_ne (⟨0, h0⟩ : ↥(MulAction.fixedPoints P V))
-    intro hbot
-    have hvW : v ∈ W := fun g hg => hv ⟨g, hg⟩
-    rw [hbot, Submodule.mem_bot] at hvW
-    exact hv0 (Subtype.ext hvW)
-  rcases hirr W hWinv with h | h
-  · exact absurd h hWne
-  rw [eq_bot_iff]
-  intro g hg
-  rw [mem_bot]
-  apply Subtype.ext
-  apply LinearEquiv.ext
-  intro v
-  have hv : v ∈ W := h ▸ Submodule.mem_top
-  exact hv g hg
 
 theorem commutator_le_of_chief_factor [Finite H] [Group.IsSolvable H] (h3 : ¬ 3 ∣ Nat.card H)
     {S A X Y : Subgroup H} (hS2 : IsPGroup 2 S) (hgen : normalClosure (A : Set H) ⊔ S = ⊤)
@@ -119,7 +65,7 @@ theorem commutator_le_of_chief_factor [Finite H] [Group.IsSolvable H] (h3 : ¬ 3
   let _ : Module (ZMod 2) (Additive (GroupTheory.SteinbergBK.chiefQuot X Y)) :=
     GroupTheory.SteinbergBK.elemModule 2 hc hpp
   obtain ⟨ρ, hρ, hirr, htriv⟩ := hrest
-  have hO2 : pCore 2 ρ.range = ⊥ := pCore_range_eq_bot_of_irreducible ρ hcard hd hirr
+  have hO2 : pCore 2 ρ.range = ⊥ := LocalAnalysis.WeakClosure81.pCore_range_eq_bot_of_irreducible_aux ρ hcard hd hirr
   have hsolv : Group.IsSolvable ρ.range := Group.isSolvable_of_surjective ρ.rangeRestrict_surjective
   have h3' : ¬ 3 ∣ Nat.card ρ.range := by
     intro h
@@ -149,7 +95,7 @@ theorem commutator_le_of_chief_factor [Finite H] [Group.IsSolvable H] (h3 : ¬ 3
     have hord : orderOf (ρ a) = 2 := orderOf_eq_prime hsq hne
     have hA'le : zpowers (ρ a) ≤ ρ.range := zpowers_le.2 ⟨a, rfl⟩
     have hA'ea : IsElementaryAbelian 2 (zpowers (ρ a)) := by
-      refine Quasithin.BlueprintB2.isElementaryAbelian_iff.2 ⟨fun b hb c hc => ?_, fun b hb => ?_⟩
+      refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2 ⟨fun b hb c hc => ?_, fun b hb => ?_⟩
       · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hb
         obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hc
         rw [← zpow_add, ← zpow_add, add_comm]
@@ -257,7 +203,7 @@ theorem odd_centralizes_of_normal_le [Finite H] [Group.IsSolvable H] (h3 : ¬ 3 
   · intro x hx
     rw [hX1, mem_bot] at hx
     rw [hx, mul_one, one_mul]
-  obtain ⟨Y, ⟨hYn, hYX⟩, hYmax⟩ := QuasithinUnique.C5.exists_max_card
+  obtain ⟨Y, ⟨hYn, hYX⟩, hYmax⟩ := exists_max_card
     (fun Y : Subgroup H => Y.Normal ∧ Y < X) ⟨normal_bot, bot_lt_iff_ne_bot.2 hX1⟩
   have hchief : ∀ Z : Subgroup H, Z.Normal → ¬ (Y < Z ∧ Z < X) := by
     rintro Z hZn ⟨hYZ, hZX⟩
@@ -284,17 +230,17 @@ theorem odd_centralizes_of_normal_le [Finite H] [Group.IsSolvable H] (h3 : ¬ 3 
 theorem isElementaryAbelian_sup_of_commute {A B : Subgroup H} (hA : IsElementaryAbelian 2 A)
     (hB : IsElementaryAbelian 2 B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     IsElementaryAbelian 2 (A ⊔ B : Subgroup H) := by
-  obtain ⟨hAc, hA2⟩ := Quasithin.BlueprintB2.isElementaryAbelian_iff.1 hA
-  obtain ⟨hBc, hB2⟩ := Quasithin.BlueprintB2.isElementaryAbelian_iff.1 hB
-  refine Quasithin.BlueprintB2.isElementaryAbelian_iff.2 ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
-  · obtain ⟨a, ha, b, hb, rfl⟩ := QuasithinUnique.C5.mem_sup_of_commute hc hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := QuasithinUnique.C5.mem_sup_of_commute hc hy
+  obtain ⟨hAc, hA2⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hA
+  obtain ⟨hBc, hB2⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hB
+  refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2 ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
+  · obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hy
     have h1 : Commute a a' := hAc a ha a' ha'
     have h2 : Commute b b' := hBc b hb b' hb'
     have h3 : Commute a b' := hc a ha b' hb'
     have h4 : Commute b a' := (hc a' ha' b hb).symm
     exact (h1.mul_right h3).mul_left (h4.mul_right h2)
-  · obtain ⟨a, ha, b, hb, rfl⟩ := QuasithinUnique.C5.mem_sup_of_commute hc hx
+  · obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
     rw [(show Commute a b from hc a ha b hb).mul_pow, hA2 a ha, hB2 b hb, one_mul]
 
 theorem pRank_sylow_eq [Finite H] (S : Sylow 2 H) : pRank 2 (S : Subgroup H) = pRank 2 H := by
@@ -316,7 +262,7 @@ theorem pRank_sylow_eq [Finite H] (S : Sylow 2 H) : pRank 2 (S : Subgroup H) = p
       (Y := ((g • S' : Sylow 2 H) : Subgroup H))
       (Quasithin.BlueprintB2.isElementaryAbelian_map hA₀ (MulAut.conj g).toMonoidHom)
     have h := Quasithin.BlueprintB2.card_le_pow_pRank hea
-    rw [Quasithin.BlueprintB2.card_subgroupOf_eq hA₁,
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hA₁,
       card_map_of_injective (MulAut.conj g).injective, hA₀c] at h
     exact (Nat.pow_le_pow_iff_right one_lt_two).1 h
 
@@ -340,7 +286,7 @@ theorem three_free_solvable_rank_one_step_normalizes_near_maximal_Thompson_cente
   have hQ2 : IsPGroup 2 Q := pCore_isPGroup
   have hQn : Q.Normal := pCore_normal
   have hQS : Q ≤ S := hQ2.le_sylow_of_normal S
-  obtain ⟨hAc, hA2⟩ := Quasithin.BlueprintB2.isElementaryAbelian_iff.1 hA
+  obtain ⟨hAc, hA2⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hA
   have hAQcard : Nat.card ↥(A ⊓ Q) = 2 ^ (m - 1) := by
     have h := relIndex_mul_card (A ⊓ Q) A
     rw [hAQ, inf_eq_left.2 inf_le_left, hAm] at h
@@ -394,7 +340,7 @@ theorem three_free_solvable_rank_one_step_normalizes_near_maximal_Thompson_cente
       · exact Or.inl (pow_zero x)
       · exact Or.inr (pow_one x)
     have hZea : IsElementaryAbelian 2 (zpowers x) := by
-      refine Quasithin.BlueprintB2.isElementaryAbelian_iff.2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+      refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
       · rcases hZ a ha with rfl | rfl <;> rcases hZ b hb with rfl | rfl <;> simp
       · rcases hZ a ha with rfl | rfl
         · exact one_pow 2
@@ -413,7 +359,7 @@ theorem three_free_solvable_rank_one_step_normalizes_near_maximal_Thompson_cente
       · exact absurd (hPAQ hz.1) hxB
     have hVcard : Nat.card ↥(B'.map (A ⊓ Q).subtype ⊔ zpowers x) = 2 ^ (m - 1) := by
       have h := QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer
-        (QuasithinUnique.C5.le_normalizer_of_commute hcomm)
+        (shift_le_normalizer_of_comm hcomm)
       rw [hPZ, card_bot, mul_one, hPcard, Nat.card_zpowers, hord, ← pow_succ] at h
       rw [h]
       congr 1
@@ -422,7 +368,7 @@ theorem three_free_solvable_rank_one_step_normalizes_near_maximal_Thompson_cente
         IsElementaryAbelian 2 B ∧ Nat.card B = 2 ^ (m - 1)} :=
       ⟨sup_le (hPAQ.trans inf_le_right) (zpowers_le.2 hxQ),
         isElementaryAbelian_sup_of_commute hPea hZea hcomm, hVcard⟩
-    exact le_sSup hVF (mem_sup_right (mem_zpowers x))
+    exact le_sSup hVF (Subgroup.mem_sup_right (mem_zpowers x))
   obtain ⟨hHTchar, hHTint, -⟩ :=
     Quasithin.SteinbergBK.higher_elementary_thompson_intersections_and_central_involutions hS2
   obtain ⟨-, -, -, hJ1, -, -, -, hE1ne⟩ := hHTint 1 1 le_rfl (by omega)
@@ -437,7 +383,7 @@ theorem three_free_solvable_rank_one_step_normalizes_near_maximal_Thompson_cente
       hB.2.1
     have hBrank : pRank 2 (B.subgroupOf S) = m - 1 :=
       pRank_eq_of_card_eq_pow one_lt_two
-        (by rw [Quasithin.BlueprintB2.card_subgroupOf_eq hBS, hB.2.2])
+        (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBS, hB.2.2])
     have h := hJ1 _ hB' (by rw [hBrank])
     calc B = (B.subgroupOf S).map (S : Subgroup H).subtype := by
           rw [subgroupOf_map_subtype, inf_eq_left.2 hBS]
@@ -548,7 +494,7 @@ theorem three_free_solvable_rank_one_step_normalizes_near_maximal_Thompson_cente
     exact h
   have hDnorm : normalizer (D : Set H) = ⊤ := by
     rw [eq_top_iff, ← hCS]
-    refine sup_le (QuasithinUnique.C5.le_normalizer_of_commute fun c hc d hd =>
+    refine sup_le (shift_le_normalizer_of_comm fun c hc d hd =>
       (mem_centralizer_iff.1 hc d (hDE hd)).symm) fun s hs => ?_
     rw [mem_normalizer_iff]
     intro d

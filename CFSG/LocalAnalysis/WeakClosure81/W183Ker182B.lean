@@ -59,14 +59,6 @@ private theorem w183_perfSocleMod_map {Y Y' : Type*} [Group Y] [Group Y']
     rw [map_commutatorElement]
     exact hy' (π f) (Subgroup.mem_map_of_mem π hf)
 
-private theorem w183_generalizedFitting_eq_layer {Q : Type*} [Group Q] [Finite Q]
-    (h : CFSG.solvableRadical Q = ⊥) : CFSG.generalizedFitting Q = CFSG.layer Q := by
-  have hfit : CFSG.fittingSubgroup Q = ⊥ := by
-    rw [eq_bot_iff, ← h]
-    exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
-      (CFSG.LocalCores.fitting_nilpotent (G := Q)).2.1 inferInstance
-  rw [CFSG.generalizedFitting.eq_sup, hfit, bot_sup_eq]
-
 private theorem w183_perfSocleMod_of_component182 (hOK : OInf H = kerMV V H)
     {L : Subgroup G} (hL : IsComponentModN (kerMV V H) H L) :
     ∃ Kk F : Subgroup ↥H, PerfSocleMod Kk F ∧
@@ -92,7 +84,7 @@ private theorem w183_perfSocleMod_of_component182 (hOK : OInf H = kerMV V H)
       CFSG.SignalizerFunctorTheorem.Nonsolvable.isSolvable_comap_mk' (R := K₀)
         (N := CFSG.solvableRadical Q)
     have hleS : (CFSG.solvableRadical Q).comap μ ≤ CFSG.solvableRadical ↥H :=
-      CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+      Timmesfeld.Bridge.le_solvableRadical'
         (Subgroup.Normal.comap inferInstance μ) hcomap
     have hle : (CFSG.solvableRadical Q).comap μ ≤ K₀ :=
       hleS.trans (le_of_eq hK₀eq.symm)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Pump304
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,25 +16,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.S3 CFSG.GH
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_map_eq {H : Subgroup G} {c : G}
-    (h : H.map (MulAut.conj c).toMonoidHom = H) : c ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have : c * g * c⁻¹ ∈ H.map (MulAut.conj c).toMonoidHom :=
-      ⟨g, hg, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hg
-    rw [← h] at hg
-    obtain ⟨l, hl, hlg⟩ := hg
-    have hlg' : c * l * c⁻¹ = c * g * c⁻¹ := by simpa [MulAut.conj_apply] using hlg
-    have hlg2 : l = g := mul_left_cancel (mul_right_cancel hlg')
-    rwa [← hlg2]
-
-theorem conj_mem_of_mem_normalizer {H : Subgroup G} {c h : G} (hc : c ∈ normalizer (H : Set G))
-    (hh : h ∈ H) : c * h * c⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp hc h).mp hh
 
 variable [Finite G] {x y : G} {K T : Subgroup G}
 
@@ -75,25 +58,7 @@ theorem K_conj_mem (hc : Cfg x y K T) {c k : G} (hcC : c ∈ centralizer ({x} : 
 
 theorem mem_normalizer_K (hc : Cfg x y K T) {c : G} (hcC : c ∈ centralizer ({x} : Set G)) :
     c ∈ normalizer (K : Set G) :=
-  mem_normalizer_of_map_eq (K_map_conj_eq hc hcC)
-
-omit [Finite G] in
-theorem mem_normalizer_pPrimeCoreOf {J : Subgroup G} {c : G} (hc : c ∈ normalizer (J : Set G)) :
-    c ∈ normalizer ((pPrimeCoreOf 2 J : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_eq
-  have hJ : J.map (MulAut.conj c).toMonoidHom = J := by
-    ext g
-    constructor
-    · rintro ⟨l, hl, rfl⟩
-      simpa [MulAut.conj_apply] using conj_mem_of_mem_normalizer hc hl
-    · intro hg
-      have hc' := (Subgroup.mem_normalizer_iff.mp hc (c⁻¹ * g * c)).mpr (by
-        rw [show c * (c⁻¹ * g * c) * c⁻¹ = g by group]
-        exact hg)
-      exact ⟨c⁻¹ * g * c, hc', by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-  have := pPrimeCoreOf_map_conj c J
-  rw [hJ] at this
-  exact this.symm
+  mem_normalizer_of_map_conj_eq_self (K_map_conj_eq hc hcC)
 
 end S3Rk3Glue
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -21,18 +23,8 @@ open scoped MatrixGroups
      0, 0, 0, 0, 0, 1;
      0, 0, 0, 0, 1, 1]
 
-theorem natCard_gf4 : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
 theorem two_eq_zero_gf4 : (2 : GaloisField 2 2) = 0 := by
   exact_mod_cast CharP.cast_eq_zero (GaloisField 2 2) 2
-
-theorem pow_four_gf4 (x : GaloisField 2 2) : x ^ 4 = x := by
-  let : Fintype (GaloisField 2 2) := Fintype.ofFinite _
-  have h := FiniteField.pow_card x
-  rw [← Nat.card_eq_fintype_card, natCard_gf4] at h
-  exact h
 
 theorem exists_omega : ∃ ω : GaloisField 2 2, ω ≠ 0 ∧ ω ≠ 1 := by
   classical
@@ -48,7 +40,7 @@ theorem exists_omega : ∃ ω : GaloisField 2 2, ω ≠ 0 ∧ ω ≠ 1 := by
     · simp [hcon' x hx]
   have h1 := Finset.card_le_card hsub
   have h2 : ({0, 1} : Finset (GaloisField 2 2)).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, natCard_gf4] at h1
+  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, card_galoisField_two_two] at h1
   omega
 
 @[expose] noncomputable def omega4 : GaloisField 2 2 := exists_omega.choose
@@ -280,15 +272,8 @@ theorem rosSL_injective : Function.Injective rosSL := by
   have h' := congrArg (fun M : SL(6, ZMod 2) => (M : Matrix (Fin 6) (Fin 6) (ZMod 2))) h
   simpa only [coe_rosSL] using h'
 
-theorem card_SL3_gf4 : Nat.card SL(3, GaloisField 2 2) = 60480 := by
-  have h : Nat.card SL(3, GaloisField 2 2) = Nat.card (GaloisField 2 2) ^ (3 * (3 - 1) / 2) *
-      ∏ j ∈ Finset.Icc (2 : ℕ) 3, (Nat.card (GaloisField 2 2) ^ j - 1) :=
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num)
-  rw [h, natCard_gf4]
-  decide
-
 theorem isPerfect_SL3_gf4 : Group.IsPerfect SL(3, GaloisField 2 2) :=
-  CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+  ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
 
 theorem exists_rosSL_of_commute {X X' Y Y' : Matrix (Fin 6) (Fin 6) (ZMod 2)}
     (hX : X * X' = 1) (hX' : X' * X = 1) (hY : Y * Y' = 1) (hY' : Y' * Y = 1)

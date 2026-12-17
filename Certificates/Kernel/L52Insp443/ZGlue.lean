@@ -4,6 +4,8 @@ public import Certificates.Kernel.L52Insp443.PGlue
 public import Certificates.Kernel.L52Insp443.SGlue
 public import Certificates.Kernel.L52Insp443.CnGlue
 public import CFSG.Certificates.Kernel.L52Insp443.Scan
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.Misc.GL52.Valid
 
 public section
 
@@ -15,21 +17,18 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.GLM CFSG.KC.L52I CFSG.SectionRank.QT
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Literature.GL52 CFSG.Quasithin.KGC31.Native
   CFSG.SectionRank.QTK.Insp443.PermKit.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Schreier
 
-theorem range_getD {n w : ℕ} (hw : w < n) : (List.range n).getD w 0 = w := by
-  rw [List.getD_eq_getElem _ _ (by rw [List.length_range]; exact hw), List.getElem_range]
-
 theorem spZ_eq {z : ℕ} (hz : z < 7) :
     (e16.map (spanTabs 31)).getD z [] = spanTabs 31 (e16.getD z []) :=
   getD_map_lt e16 _ (by rw [show e16.length = 7 from rfl]; exact hz) [] []
 
 theorem spW_eq {w : ℕ} (hw : w < 2) :
     ((List.range 2).map fun w => spanTabs 31 (wB w)).getD w [] = spanTabs 31 (wB w) := by
-  rw [getD_map_lt _ _ (by rw [List.length_range]; exact hw) [] 0, range_getD hw]
+  rw [getD_map_lt _ _ (by rw [List.length_range]; exact hw) [] 0, CFSG.getD_range hw]
 
 theorem spA_eq {w : ℕ} (hw : w < 2) :
     ((List.range 2).map fun w => (aB w).map (spanTabs 31)).getD w [] =
       (aB w).map (spanTabs 31) := by
-  rw [getD_map_lt _ _ (by rw [List.length_range]; exact hw) [] 0, range_getD hw]
+  rw [getD_map_lt _ _ (by rw [List.length_range]; exact hw) [] 0, CFSG.getD_range hw]
 
 theorem spA1_eq (w : ℕ) : ((aB w).map (spanTabs 31)).getD 1 [] = spanTabs 31 (e64a1.getD w []) := by
   have hl : 1 < (aB w).length := by
@@ -108,7 +107,7 @@ theorem zero_count :
       ((List.range 2).map fun w => spanTabs 31 (wB w))
       ((List.range 2).map fun w => (aB w).map (spanTabs 31)) (x7Pairs (invT 31 x7T))))
       (levelTables glCert) (idT 31) = 0 := by
-  refine countProducts_eq_zero_of (by norm_num) glCert glCert_valid fun x T hT => ?_
+  refine countProducts_eq_zero_of (by norm_num) glCert KernelMisc.GL52C.valid fun x T hT => ?_
   obtain ⟨h, hh⟩ := (mem_glCert_iff _).mp x.2
   rw [← hh] at hT
   unfold anyTest

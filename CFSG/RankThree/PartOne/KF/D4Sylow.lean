@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.D4Torus
 public import CFSG.LieType.Chevalley.EvenCartanRootDiagonals
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
 public import CFSG.RankThree.Chevalley.G2SplitPrimeToralCentralizers
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -334,7 +335,7 @@ theorem exists_conj_into_Tp3
   have := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
   have hP : IsPGroup p X := fun x => ⟨1, Subtype.ext (by simpa using hX x.1 x.2)⟩
-  obtain ⟨g, hg⟩ := CFSG.RankThree.Chevalley.exists_conj_map_le_of_not_dvd_index
+  obtain ⟨g, hg⟩ := exists_conj_map_le
     (not_dvd_index_graphFixedRootTorus h) hP
   refine ⟨g, fun x hx => ?_⟩
   have h1 : g * x * g⁻¹ ∈ (graphFixedRootTorus TwistTag.D4 K σ).subgroupOf

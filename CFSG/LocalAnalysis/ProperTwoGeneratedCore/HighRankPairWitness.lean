@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairWitnessCentralizer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairWitnessSelection
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -30,15 +31,6 @@ theorem orderOf_mul_flip {H : Subgroup G} {z : G} {beta : rightCosetSpace H}
     apply pair_flip_not_mem_point hbeta ht
     rw [this]
     exact H.inv_mem (pairPointStabilizer_le_point H beta hxB)
-
-theorem exists_odd_prime_dvd_two_pow_add_one {a : ℕ} (ha : 1 ≤ a) :
-    ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ 2 ^ a + 1 := by
-  have h1 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd (show 2 ^ a + 1 ≠ 1 by omega)
-  refine ⟨p, hp, ?_, hpd⟩
-  rintro rfl
-  have hodd : Odd (2 ^ a + 1) := (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
-  exact hodd.not_two_dvd_nat hpd
 
 
 theorem high_rank_pair_witness_tail {H : Subgroup G} {z₀ : G}
@@ -127,7 +119,7 @@ theorem high_rank_pair_witness_tail {H : Subgroup G} {z₀ : G}
     · exact Or.inl (hy.trans hr.symm)
     · exact Or.inr hy
   have hyft : y * f * t = x * t := by rw [hyfx]
-  obtain ⟨p₀, hp₀, hp₀2, hp₀q⟩ := exists_odd_prime_dvd_two_pow_add_one ha
+  obtain ⟨p₀, hp₀, hp₀2, hp₀q⟩ := StandardType.ggK1Dl_odd_prime_dvd ha
   obtain ⟨A₀, hA₀I, -, -, -, -, -, hA₀t, hA₀rel, hA₀s, -⟩ := hprime p₀ hp₀ hp₀2 hp₀q
   have hA₀B : A₀ ≤ pairPointStabilizer H beta := hA₀I.trans (pairOddCore_le H beta t).1
   have hA₀1 : A₀ ≠ ⊥ := by

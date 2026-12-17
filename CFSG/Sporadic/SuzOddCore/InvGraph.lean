@@ -7,17 +7,15 @@ public import CFSG.Sporadic.SuzOddCore.InvPerms
 public import CFSG.Certificates.NativeRefine
 public import CFSG.Sporadic.SuzOddCore.ArraysCheckInputs
 public import CFSG.Sporadic.SuzOddCore.FamilyCheckInputs
-public meta import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Refine
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.SuzOddCore.InvArrays
-public import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public import Certificates.Data.CFSGNative.Schreier.Refine
 public meta import CFSG.Sporadic.SuzOddCore.InvArrays
 public import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
-public meta import CFSG.Sporadic.SuzOddCore.InvArraysCheck
 public meta import Mathlib.Data.Fintype.Card
-public import CFSG.Sporadic.SuzOddCore.InvGraphCheck
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Sporadic.OddCore.S2301Final
 
 public noncomputable section
 
@@ -27,7 +25,7 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 
 theorem invNbr_facts :
     AdjFacts 1782 #[b0Arr, b1Arr] invNbr invNeighbors :=
-  adjFacts_of_adjOK invGraph_check.1
+  adjFacts_of_adjOK CertificateChecks.KernelSpor.S2301.facts2301.1
 
 theorem invNbr_inv_M
     {σ : Equiv.Perm (Fin 1782)} (hσ : σ ∈ suzM) : NbrInv invNbr σ :=
@@ -36,7 +34,7 @@ theorem invNbr_inv_M
 theorem invNbr_inv_v :
     NbrInv invNbr suzV := by
   intro x y
-  rw [← rep_v x, invGraph_check.2.1 x x.2, mem_imgSorted]
+  rw [← rep_v x, CertificateChecks.KernelSpor.S2301.facts2301.2.1 x x.2, mem_imgSorted]
   constructor
   · intro hy
     exact ⟨y, hy, rep_v y⟩
@@ -69,7 +67,7 @@ theorem invNbr_symm
   obtain ⟨m, hm, hmx⟩ := suzM_transitive x
   have hinv := invNbr_inv_M (suzM.inv_mem hm)
   have h1 := (hinv x y).1 h
-  have hx0 : m⁻¹ x = 0 := by rw [← hmx, perm_inv_apply']
+  have hx0 : m⁻¹ x = 0 := by rw [← hmx, pinv_apply_self]
   rw [hx0, Fin.val_zero] at h1
   have h2 := invNbr_facts.root_symm _ h1
   rw [hinv y x, hx0, Fin.val_zero]
@@ -83,9 +81,9 @@ theorem invNbr_adj
     obtain ⟨m, hm, hmx⟩ := suzM_transitive x
     have hinv := invNbr_inv_M (suzM.inv_mem hm)
     have h1 := (hinv x y).1 h
-    have hx0 : m⁻¹ x = 0 := by rw [← hmx, perm_inv_apply']
+    have hx0 : m⁻¹ x = 0 := by rw [← hmx, pinv_apply_self]
     rw [hx0, invNbr_zero] at h1
-    exact ⟨m, hm, m⁻¹ y, h1, Or.inl ⟨hmx, perm_apply_inv' m y⟩⟩
+    exact ⟨m, hm, m⁻¹ y, h1, Or.inl ⟨hmx, perm_apply_inv_self m y⟩⟩
   · rintro ⟨g, hg, z, hz, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
     · exact ((invNbr_inv_M hg) 0 z).1 ((invNbr_zero z).2 hz)
     · exact invNbr_symm (((invNbr_inv_M hg) 0 z).1 ((invNbr_zero z).2 hz))
@@ -101,7 +99,7 @@ theorem invGraph_regular
     ext y
     rw [Set.mem_ofPred_eq, ← invNbr_adj]
     rfl
-  rw [hset, ← invGraph_check.2.2.1 x x.2]
-  exact ncard_finSet (invNbr_facts.point x)
+  rw [hset, ← CertificateChecks.KernelSpor.S2301.facts2301.2.2.1 x x.2]
+  exact EvenSmallLie.UnitarySix.ncard_finSet (invNbr_facts.point x)
 
 end CFSG.Sporadic.SuzOddCore

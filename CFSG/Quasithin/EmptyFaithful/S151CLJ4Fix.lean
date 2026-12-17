@@ -31,9 +31,9 @@ theorem autFixOn_of_isSporadic_j4
   have hP₂ := sylow_map hB π₂ hπ₂
   have hker₂ : π₂.ker ≤ Subgroup.center ↥L := by
     rw [hk₂]
-    exact pCore_le_center_of_quasisimple hq
+    exact L3Aut.pCore_le_center_of_quasisimple hq
   have hKg₂ : π₂.ker = (pCoreOf 2 L).subgroupOf L := by
-    rw [hk₂, pCoreOf_subgroupOf]
+    rw [hk₂, subgroupOf_pCoreOf_eq]
   have hN₂ : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L
   exact S151S6.autFixOn_of_central_quotient hperf hBL π₂ hπ₂ hker₂ hKg₂ hN₂

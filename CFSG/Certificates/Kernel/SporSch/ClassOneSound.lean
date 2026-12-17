@@ -20,16 +20,6 @@ theorem key_eq_of_rep {S T : Table} {g : Equiv.Perm (Fin n)} (hS : Rep n S g) (h
   rw [List.mem_range] at hi
   rw [hS i hi, hT i hi]
 
-theorem rep_unique {T : Table} {g h : Equiv.Perm (Fin n)} (hg : Rep n T g) (hh : Rep n T h) :
-    g = h :=
-  key_inj hg hh rfl
-
-theorem tblEq_refl (T : Table) : tblEq n T T = true := by
-  unfold tblEq
-  rw [allIn_eq_true]
-  intro i _ _
-  exact beq_self_eq_true _
-
 section Closure
 
 variable {gens gensInv : Array Table} {γ : Nat → Equiv.Perm (Fin n)}
@@ -76,7 +66,7 @@ theorem conjClosure_one (hn : n < 2 ^ 32)
   have hφ0 : φ 0 = g₀ := by
     have := hφ 0 rpos
     rw [rroot] at this
-    exact rep_unique this hx
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique this hx
   have hDcl : ∀ l < gens.size, ∀ y ∈ D, γ l * y * (γ l)⁻¹ ∈ D := by
     rintro l hl _ ⟨i, hi, rfl⟩
     obtain ⟨q, hq, e⟩ := rclose i hi l hl
@@ -92,12 +82,12 @@ theorem conjClosure_one (hn : n < 2 ^ 32)
       Set.ncard_coe_finset, Finset.card_range]
   refine ⟨?_, ?_, hsize, fun y hy => ?_⟩
   · unfold conjTreeOK
-    simp only [Bool.and_eq_true, decide_eq_true_eq, allIn_eq_true]
-    refine ⟨⟨rpos, by rw [rroot]; exact tblEq_refl x⟩, fun k _ hk => ?_⟩
+    simp only [Bool.and_eq_true, decide_eq_true_eq, PK.mth_allIn_iff]
+    refine ⟨⟨rpos, by rw [rroot]; exact SporSch.ClsSpec.tblEq_self x⟩, fun k _ hk => ?_⟩
     obtain ⟨t1, t2, t3⟩ := rtree k (by omega) hk
     refine ⟨⟨t1, t2⟩, ?_⟩
     rw [← t3]
-    exact tblEq_refl _
+    exact SporSch.ClsSpec.tblEq_self _
   · apply keysDistinct_of_nodup
     rw [List.nodup_iff_injective_get]
     intro a b e

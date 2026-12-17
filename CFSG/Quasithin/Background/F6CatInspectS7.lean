@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F6CatS7InspectChk
 public import CFSG.Quasithin.Background.F6CatInputs
 public import CFSG.Quasithin.Recognition.CertOvergroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -110,9 +111,6 @@ theorem closure_gen : Subgroup.closure (Set.range gen) = ⊤ := by
   exact Subgroup.eq_of_le_of_card_ge le_top (by omega)
 
 @[expose] def T₀ : Subgroup (Perm (Fin 7)) := Subgroup.closure {r, f, z}
-
-theorem hord_perm (s : Perm (Fin 7)) : ∃ n : ℕ, 0 < n ∧ s ^ n = 1 :=
-  ⟨Nat.card (Perm (Fin 7)), Nat.card_pos, pow_card_eq_one'⟩
 
 theorem r_mem : r ∈ T₀ := Subgroup.subset_closure (by simp)
 

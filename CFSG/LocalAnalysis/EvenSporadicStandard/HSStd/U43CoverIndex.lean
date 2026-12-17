@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43CoverClass
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43CoverGroup
-public import Certificates.Certificate27272
+import Certificates.Kernel.Sporadic.OddCore.U43CoverKF
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43CoverKInputs
 
 public section
 
@@ -22,7 +23,7 @@ theorem tp_commTab {a b : Table} (ha : permOK 820 a = true)
   have hrb : Rep 820 b (tp 820 b) := rep_tp hb
   have h : Rep 820 (commTab a b) (tp 820 a * tp 820 b * ((tp 820 a)⁻¹ * (tp 820 b)⁻¹)) :=
     Rep.compT (Rep.compT hra hrb) (Rep.compT (rep_invT hra hai) (rep_invT hrb hbi))
-  rw [CFSG.Sporadic.Schreier.rep_unique (rep_tp hc) h, commutatorElement_def]
+  rw [TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hc) h, commutatorElement_def]
   group
 
 theorem tp_cubeTab {p : Table} (hp : permOK 820 p = true) (hc : permOK 820 (cubeTab p) = true) :
@@ -30,7 +31,7 @@ theorem tp_cubeTab {p : Table} (hp : permOK 820 p = true) (hc : permOK 820 (cube
   have hrp : Rep 820 p (tp 820 p) := rep_tp hp
   have h : Rep 820 (cubeTab p) (tp 820 p * (tp 820 p * tp 820 p)) :=
     Rep.compT hrp (Rep.compT hrp hrp)
-  rw [CFSG.Sporadic.Schreier.rep_unique (rep_tp hc) h, pow_three]
+  rw [TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hc) h, pow_three]
 
 theorem memCheck_spec {y a : Table} (hy : permOK 820 y = true)
     (h : memCheck y a = true) :
@@ -79,7 +80,7 @@ theorem kRepCheck_spec {y : Table} {cs : List (Table × Table)}
 
 theorem kCheck_facts :
     kRepCheck yBTab kBComm kBCube = true ∧ kRepCheck yCTab kCComm kCCube = true := by
-  have h := Certificates.certificate27272
+  have h := CertificateChecks.KernelSpor.U43CoverK.facts27272
   simpa only [kCheck, Bool.and_eq_true] using h
 
 theorem card_cubeCore_conj {y g : Equiv.Perm (Fin 820)} (hg : g ∈ P)

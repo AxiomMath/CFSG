@@ -10,26 +10,9 @@ namespace CFSG.RankThree.PartTwo.Sec8.Hering418
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open Matrix
 
-theorem congr_eq_mul_mul_inv {M : Type*} [Group M] (f τ : MulAut M) :
-    MulAut.congr f τ = f * τ * f⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.mul_apply, MulAut.inv_def]
-
 section OT
 
 variable {F : Type} [Field F]
-
-theorem sl_ext {n : ℕ} {A B : SpecialLinearGroup (Fin n) F}
-    (h : (A : Matrix (Fin n) (Fin n) F) = B) : A = B :=
-  Subtype.ext h
-
-theorem pow_three_eq_one_of_mem_scalars {z : SpecialLinearGroup (Fin 3) F} (hz : z ∈ scalars 3 F) :
-    z ^ 3 = 1 := by
-  obtain ⟨c, hc, hzc⟩ := hz
-  refine sl_ext ?_
-  rw [Matrix.SpecialLinearGroup.coe_pow, hzc, ← map_pow, Matrix.SpecialLinearGroup.coe_one,
-    ← Units.val_pow_eq_pow_val, hc]
-  simp
 
 theorem eq_one_of_conj_fixed_psl3 [Finite F] [CharP F 2] {y u : projectiveSL 3 F}
     (hy3 : (MulAut.conj y : MulAut (projectiveSL 3 F)) ^ 3 = 1) (hyu : y * u * y⁻¹ = u)
@@ -68,12 +51,12 @@ theorem eq_one_of_conj_fixed_psl3 [Finite F] [CharP F 2] {y u : projectiveSL 3 F
   have hAB3 : A * B ^ 3 = B ^ 3 * A := by
     have h1 : A * B ^ 3 * A⁻¹ = (A * B * A⁻¹) ^ 3 := by
       rw [conj_pow]
-    rw [hABz, hzc.mul_pow, pow_three_eq_one_of_mem_scalars hz, mul_one] at h1
+    rw [hABz, hzc.mul_pow, GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hz, mul_one] at h1
     calc A * B ^ 3 = A * B ^ 3 * A⁻¹ * A := by group
       _ = B ^ 3 * A := by rw [h1]
   have hB12 : (B ^ 3) ^ 4 = 1 := by
     obtain ⟨c, hc, hBc⟩ := hB4
-    refine sl_ext ?_
+    refine ComponentClassification.GSThmB.Catalog7L4.sl_ext ?_
     rw [← pow_mul, show 3 * 4 = 4 * 3 by norm_num, pow_mul, Matrix.SpecialLinearGroup.coe_pow, hBc,
       ← map_pow, Matrix.SpecialLinearGroup.coe_one, ← Units.val_pow_eq_pow_val, hc]
     simp
@@ -132,7 +115,7 @@ theorem coe_unipElem : (unipElem F : Matrix (Fin 3) (Fin 3) F) = !![1, 1, 0; 0, 
 
 theorem map_unipElem {F' : Type} [Field F'] (f : F →+* F') :
     SpecialLinearGroup.map f (unipElem F) = unipElem F' := by
-  refine sl_ext ?_
+  refine ComponentClassification.GSThmB.Catalog7L4.sl_ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_unipElem, coe_unipElem]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
@@ -153,7 +136,7 @@ theorem coe_unipElem_sq :
 
 theorem unipElem_pow_four : unipElem F ^ 4 = 1 := by
   have h2 : (1 : F) + 1 = 0 := by rw [one_add_one_eq_two]; exact CharTwo.two_eq_zero
-  refine sl_ext ?_
+  refine ComponentClassification.GSThmB.Catalog7L4.sl_ext ?_
   rw [show 4 = 2 * 2 by norm_num, pow_mul, Matrix.SpecialLinearGroup.coe_pow, coe_unipElem_sq,
     Matrix.SpecialLinearGroup.coe_one]
   ext i j

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.S23Unitary
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23UnitaryInputs
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,50 +32,27 @@ open CFSG.KC.S23 (strictB)
 
 set_option exponentiation.threshold 7000
 
-private theorem xorN_succ (n : ℕ) (f : ℕ → ℕ) : xorN (n + 1) f = f n ^^^ xorN n f := rfl
-
 private theorem xorN_congr {n : ℕ} {f g : ℕ → ℕ} (h : ∀ i < n, f i = g i) :
     xorN n f = xorN n g := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [xorN_succ, xorN_succ, h n (Nat.lt_succ_self n),
+    rw [CTIBq.Aux.xorN_succ, CTIBq.Aux.xorN_succ, h n (Nat.lt_succ_self n),
       ih (fun i hi => h i (Nat.lt_succ_of_lt hi))]
 
 private theorem xorN_lt {n w : ℕ} {f : ℕ → ℕ} (h : ∀ i < n, f i < 2 ^ w) : xorN n f < 2 ^ w := by
   induction n with
   | zero => exact Nat.two_pow_pos w
   | succ n ih =>
-    rw [xorN_succ]
+    rw [CTIBq.Aux.xorN_succ]
     exact Nat.xor_lt_two_pow (h n (Nat.lt_succ_self n)) (ih fun i hi => h i (Nat.lt_succ_of_lt hi))
-
-private theorem andB_iff {a b : Bool} : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.andB]
-
-private theorem notB_iff {a : Bool} : CFSG.KLie.CT.notB a = true ↔ a = false := by
-  cases a <;> simp [CFSG.KLie.CT.notB]
-
-private theorem orB_iff {a b : Bool} : CFSG.KLie.CT.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.orB]
-
-private theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-private theorem brec_eq (b : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t b = if b then t else e := by cases b <;> rfl
-
-private theorem bit_eq (X i : ℕ) : bit X i = X.testBit i := by
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  exact Bool.eq_iff_iff.2 (by simp only [Nat.beq_eq, decide_eq_true_eq])
 
 private theorem allN_iff {m : ℕ} {f : ℕ → Bool} : allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ m ih =>
     change CFSG.KLie.CT.andB (f m) (allN m f) = true ↔ _
-    rw [andB_iff, ih]
+    rw [SortTree.andB_true_iff, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -82,43 +61,10 @@ private theorem allN_iff {m : ℕ} {f : ℕ → Bool} : allN m f = true ↔ ∀ 
     · intro h
       exact ⟨h m (Nat.lt_succ_self m), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
-private theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true (fun l ih => CFSG.KLie.CT.andB (g l) ih) n = true ↔
-      ∀ l < n, g l = true := fun n => allN_iff (f := g) (m := n)
-
-private theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool}
-    (h : CFSG.KC.Loop.allBelow m hi f = true) (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
-  intro i him
-  have h1 := (recAnd_iff (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-      CFSG.KLie.CT.andB ((fun i => Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m))
-        (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64) hi).1 h (i / 64) (by omega)
-  have h2 := (recAnd_iff (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
-      (Nat.blt i m)) (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64).1 h1 (i % 64)
-    (Nat.mod_lt _ (by norm_num))
-  have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
-    change (i / 64) <<< 6 + i % 64 = i
-    rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
-    omega
-  dsimp only at h2
-  have hb : Nat.blt i m = true := by rw [Nat.blt_eq]; exact him
-  rw [e, hb] at h2
-  exact h2
-
-private theorem fget_eq (X i w : ℕ) : fget X i w = X >>> (i * w) % 2 ^ w := by
-  change (X >>> (i * w)) &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
-
-private theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
-  rw [fget_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
-
-private theorem fget_zero (i w : ℕ) : fget 0 i w = 0 := by
-  rw [fget_eq, Nat.zero_shiftRight, Nat.zero_mod]
-
 private theorem fget_xor (a b i w : ℕ) : fget (a ^^^ b) i w = fget a i w ^^^ fget b i w := by
   apply Nat.eq_of_testBit_eq
   intro k
-  simp only [fget_eq, Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+  simp only [U6.Snd.fget_eq, Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
   cases decide (k < w) <;> simp
 
 private def Fld (w X : ℕ) (g : ℕ → ℕ) : Prop :=
@@ -182,7 +128,7 @@ private theorem fget_of_fld {w X i : ℕ} {g : ℕ → ℕ} (hX : Fld w X g) (hg
     fget X i w = g i := by
   apply Nat.eq_of_testBit_eq
   intro k
-  rw [fget_eq, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+  rw [U6.Snd.fget_eq, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
   by_cases hk : k < w
   · rw [Nat.mul_comm, hX i k hk]
     simp [hk]
@@ -218,12 +164,6 @@ private theorem fget_pack {w n : ℕ} {F : ℕ → ℕ} (hF : ∀ j < n, F j < 2
   rw [e, ite_eq_left hi]
   exact hF i hi
 
-private theorem shl_lt {F w s b : ℕ} (hF : F < 2 ^ w) (hb : s + w ≤ b) : F <<< s < 2 ^ b := by
-  rw [Nat.shiftLeft_eq]
-  calc F * 2 ^ s < 2 ^ w * 2 ^ s := Nat.mul_lt_mul_of_pos_right hF (Nat.two_pow_pos s)
-    _ = 2 ^ (s + w) := by rw [← Nat.pow_add, Nat.add_comm]
-    _ ≤ 2 ^ b := Nat.pow_le_pow_right (by omega) hb
-
 private theorem orN_lt {n b : ℕ} {T : ℕ → ℕ} (h : ∀ j < n, T j < 2 ^ b) : orN n T < 2 ^ b := by
   induction n with
   | zero => exact Nat.two_pow_pos b
@@ -232,7 +172,7 @@ private theorem orN_lt {n b : ℕ} {T : ℕ → ℕ} (h : ∀ j < n, T j < 2 ^ b
 
 private theorem pack_lt {w n b : ℕ} {F : ℕ → ℕ} (hF : ∀ j < n, F j < 2 ^ w) (hb : w * n ≤ b) :
     (orN n fun j => F j <<< (w * j)) < 2 ^ b :=
-  orN_lt fun j hj => shl_lt (hF j hj) (by
+  orN_lt fun j hj => S23.shl_lt (hF j hj) (by
     have := Nat.mul_le_mul_left w (Nat.succ_le_of_lt hj)
     rw [Nat.mul_succ] at this
     omega)
@@ -246,7 +186,7 @@ private theorem chain2_spec (p q : ℕ → ℕ → Bool) (n : ℕ) : ∀ (L : Li
     exact ⟨by simp [this], fun i hi => absurd hi (by simp)⟩
   | x :: L, k, h => by
     change CFSG.KLie.CT.andB (p x k) (CFSG.KLie.CT.andB (q x k) _) = true at h
-    rw [andB_iff, andB_iff] at h
+    rw [SortTree.andB_true_iff, SortTree.andB_true_iff] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨e, hL⟩ := chain2_spec p q n L (k + 1) h3
     refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_⟩
@@ -268,7 +208,7 @@ private theorem bindW_spec (P w n cnt : ℕ) : ∀ (L : List (Array ℕ)) (k : �
     exact ⟨by simp [this], fun i hi => absurd hi (by simp)⟩
   | x :: L, k, h => by
     change CFSG.KLie.CT.andB (bindRowW (fget P k (Nat.mul w n)) w n x.toList) _ = true at h
-    rw [andB_iff] at h
+    rw [SortTree.andB_true_iff] at h
     obtain ⟨h1, h3⟩ := h
     obtain ⟨e, hL⟩ := bindW_spec P w n cnt L (k + 1) h3
     refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_⟩
@@ -312,19 +252,19 @@ private theorem actGoR_eq (rows : Array ℕ) (c : ℕ) : ∀ n,
     actGoR rows c n = xorN n (fun i => if c.testBit i then rows[i]! else 0)
   | 0 => rfl
   | n + 1 => by
-    rw [actGoR, actGoR_eq rows c n, xorN_succ, Nat.xor_comm]
+    rw [actGoR, actGoR_eq rows c n, CTIBq.Aux.xorN_succ, Nat.xor_comm]
 
 private theorem act20_eq (M v : ℕ) :
     act20 M v = xorN 20 (fun i => if v.testBit i then row20 M i else 0) := by
   unfold act20
   refine xorN_congr fun i _ => ?_
-  rw [brec_eq, bit_eq]
+  rw [nIf_eq, F2W.bit_eq]
 
 private theorem act20_lt (M v : ℕ) : act20 M v < 2 ^ 20 := by
   rw [act20_eq]
   exact xorN_lt fun i _ => by
     split
-    · exact fget_lt _ _ _
+    · exact Orb14.fget_lt _ _ _
     · exact Nat.two_pow_pos 20
 
 private theorem act20_enc {B : ℕ} {RB : Array ℕ} (hB : Enc B RB) (v : ℕ) :
@@ -344,7 +284,7 @@ private theorem rmul_spec {A B : ℕ} {RA RB : Array ℕ} (hA : Enc A RA) (hB : 
     Enc (rmul A B) (rowsMul RA RB) ∧ rmul A B < 2 ^ 400 := by
   have e : rmul A B = orN 20 fun t => act20 B (row20 A t) <<< (20 * t) := by
     unfold rmul
-    rw [strictN_eq, strictN_eq]
+    rw [F2W.strictN_eq, F2W.strictN_eq]
     rfl
   rw [e]
   refine ⟨fun t ht => ?_, pack_lt (fun j _ => act20_lt _ _) (by norm_num)⟩
@@ -367,7 +307,7 @@ private theorem id20_spec : Enc ID20 idRows ∧ ID20 < 2 ^ 400 := by
 
 private theorem zero_enc : Enc 0 zeroRows := fun t ht => by
   change fget 0 t 20 = _
-  rw [fget_zero]
+  rw [Co1Fix.fget_zero]
   unfold zeroRows
   rw [getElem!_list_map_range _ ht]
 
@@ -400,8 +340,8 @@ private noncomputable def geomIter (M n : ℕ) : ℕ :=
 private theorem geomZero_eq (G20 : ℕ) (w : List ℕ) :
     geomZero G20 w = Nat.beq (Nat.land (geomIter (wordR G20 w) 11) (maskN 400)) 0 := by
   unfold geomZero
-  rw [strictB_eq]
-  simp only [strictN_eq]
+  rw [CTIBq.Aux.strictB_eq]
+  simp only [F2W.strictN_eq]
   rfl
 
 private theorem land_mask (st : ℕ) : Nat.land st (maskN 400) = st % 2 ^ 400 := by
@@ -456,7 +396,7 @@ private theorem geomZero_spec {G20 : ℕ} {w : List ℕ} {RM : Array ℕ}
     have := eS i hi
     rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, ← this]
     change fget 0 i 20 = _
-    rw [fget_zero]
+    rw [Co1Fix.fget_zero]
     unfold zeroRows
     rw [getElem!_list_map_range _ hi]
 
@@ -487,7 +427,7 @@ private theorem powsOK_spec {B6 NP : ℕ} {b6 np : Array (Array ℕ)}
     Matrix.trace (nuPowMG np 1) ≠
       Matrix.trace (CFSG.Monster.B.TwoA.Unitary.barM (nuPowMG np 1)) := by
   unfold powsOK at h
-  rw [andB_iff, andB_iff, andB_iff, andB_iff] at h
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [nuPowMG_eq hn (by norm_num), Nat.eq_of_beq_eq_true h1, decM_ONE]
@@ -501,7 +441,7 @@ private theorem powsOK_spec {B6 NP : ℕ} {b6 np : Array (Array ℕ)}
       nuPowMG_eq hn (by norm_num : 1 < 6), Nat.eq_of_beq_eq_true this, decM_mmul]
   · rw [nuPowMG_eq hn (by norm_num : 5 < 6), nuPowMG_eq hn (by norm_num : 1 < 6),
       ← decM_mmul, ← decM_mmul, Nat.eq_of_beq_eq_true h4, decM_ONE]
-  · rw [notB_iff] at h5
+  · rw [U45.notB45] at h5
     rw [nuPowMG_eq hn (by norm_num : 1 < 6)]
     have e : CFSG.Monster.B.TwoA.Unitary.barM (decM (xp NP 1)) = decM (CFSG.KC.F4M.barM (xp NP 1)) := by
       rw [decM_barM]
@@ -527,7 +467,7 @@ open CFSG.KC.F4M.Aux (cF4_ent cF4_ent_mk fm_spec ent_lt fm_lt testBit_mod4 testB
 private theorem decM_zero : decM 0 = 0 := by
   ext i j
   change vec6 (fget 0 i 12) j = 0
-  rw [fget_zero]
+  rw [Co1Fix.fget_zero]
   unfold vec6
   simp only [Nat.zero_div, Nat.zero_mod]
   rfl
@@ -535,7 +475,7 @@ private theorem decM_zero : decM 0 = 0 := by
 private theorem decM_xorN (f : ℕ → ℕ) : ∀ n, decM (xorN n f) = ∑ k ∈ Finset.range n, decM (f k)
   | 0 => decM_zero
   | n + 1 => by
-    rw [xorN_succ]
+    rw [CTIBq.Aux.xorN_succ]
     change decM (Nat.xor (f n) (xorN n f)) = _
     rw [decM_xor, decM_xorN f n, Finset.sum_range_succ, add_comm]
 
@@ -545,14 +485,14 @@ private theorem mk_lt (f : ℕ → ℕ → ℕ) : mk f < 2 ^ 72 := by
 
 private theorem smul_lt (a P : ℕ) : smul a P < 2 ^ 72 := by
   unfold smul
-  rw [strictN_eq]
+  rw [F2W.strictN_eq]
   exact mk_lt _
 
 private theorem decM_smul {a : ℕ} (ha : a < 4) (P : ℕ) : decM (smul a P) = cF4 a • decM P := by
   ext i j
   rw [← cF4_ent]
   unfold smul
-  rw [strictN_eq, cF4_ent_mk, fm_spec ha (ent_lt _ _ _), cF4_ent]
+  rw [F2W.strictN_eq, cF4_ent_mk, fm_spec ha (ent_lt _ _ _), cF4_ent]
   rfl
 
 private theorem decM_xpow (NP : ℕ) : ∀ k, decM (xpow NP k) = (decM (xp NP 1)) ^ k
@@ -575,7 +515,7 @@ private theorem fget_basisT (NP : ℕ) (sq : Bool) {b : ℕ} (hb : b < 12) :
     (fun j _ => by cases sq <;> exact smul_lt _ _) hb
 
 private theorem fget_basisT_lt (NP : ℕ) (sq : Bool) (b : ℕ) : fget (basisT NP sq) b 72 < 2 ^ 72 :=
-  fget_lt _ _ _
+  Orb14.fget_lt _ _ _
 
 private theorem land1_even (i : ℕ) : Nat.land (2 * i) 1 = 0 := by
   change (2 * i) &&& 1 = 0
@@ -649,7 +589,7 @@ private theorem decM_xsum (NP cn : ℕ) (sq : Bool) :
   have hg : ∀ b, decM (Bool.rec (motive := fun _ => ℕ) 0 (fget (basisT NP sq) b 72) (bit cn b)) =
       if cn.testBit b then decM (fget (basisT NP sq) b 72) else 0 := by
     intro b
-    rw [brec_eq, bit_eq]
+    rw [nIf_eq, F2W.bit_eq]
     split
     · rfl
     · exact decM_zero
@@ -698,10 +638,6 @@ private theorem sq_sum (X : Matrix (Fin 6) (Fin 6) F4) (c : Fin 6 → F4) :
   congr 1
   exact sum_pow_char (p := 2) _ _
 
-private theorem cF4_inj {c d : ℕ} (hc : c < 4) (hd : d < 4) (h : cF4 c = cF4 d) : c = d := by
-  have h2 : c % 4 = d % 4 := congrArg (fun x : F4 => x.code.val) h
-  rwa [Nat.mod_eq_of_lt hc, Nat.mod_eq_of_lt hd] at h2
-
 private theorem testBit_via_fget (X k : ℕ) (_hk : k < 72) :
     X.testBit k = (fget X (k / 2) 2).testBit (k % 2) := by
   rw [testBit_fget2, decide_eq_true (by omega), Bool.true_and]
@@ -720,7 +656,7 @@ private theorem decM_inj {A B : ℕ} (hA : A < 2 ^ 72) (hB : B < 2 ^ 72) (h : de
     have h2 : (k / 2) % 6 < 6 := Nat.mod_lt _ (by norm_num)
     have := congrFun (congrFun h ⟨(k / 2) / 6, h1⟩) ⟨(k / 2) % 6, h2⟩
     rw [← cF4_ent, ← cF4_ent] at this
-    have e := cF4_inj (ent_lt _ _ _) (ent_lt _ _ _) this
+    have e := U62P.Snd.cF4_inj (ent_lt _ _ _) (ent_lt _ _ _) this
     have e6 : 6 * ((k / 2) / 6) + (k / 2) % 6 = k / 2 := by omega
     change fget A (6 * ((k / 2) / 6) + (k / 2) % 6) 2 = fget B (6 * ((k / 2) / 6) + (k / 2) % 6) 2 at e
     rwa [e6] at e
@@ -770,7 +706,7 @@ private theorem isScalar_of_defect {A : ℕ} (h : defect A = 0) : IsScalarM (dec
 private theorem xsum_lt (T c : ℕ) (hT : ∀ b, fget T b 72 < 2 ^ 72) : xsum T c < 2 ^ 72 := by
   unfold xsum
   exact xorN_lt fun b _ => by
-    rw [brec_eq]
+    rw [nIf_eq]
     split
     · exact hT b
     · exact Nat.two_pow_pos 72
@@ -786,9 +722,9 @@ private theorem scalOK_spec {NP : ℕ} {np : Array (Array ℕ)} (hn : bindW NP 1
   rw [hS] at hs ⊢
   obtain ⟨cn, hcn, hd⟩ := vec6_surj c
   unfold scalOK at h
-  rw [strictB_eq, strictB_eq] at h
-  have h2 := allBelow_spec h (by norm_num) cn hcn
-  rw [orB_iff, notB_iff] at h2
+  rw [CTIBq.Aux.strictB_eq, CTIBq.Aux.strictB_eq] at h
+  have h2 := Rep4371Row.allBelow_spec h (by norm_num) cn hcn
+  rw [Sporadic.Co1.Module.Odd.orB73, U45.notB45] at h2
   have eT : decM (xsum (basisT NP false) cn) = ∑ i : Fin 6, c i • (decM (xp NP 1)) ^ (i : ℕ) := by
     rw [decM_xsum]
     exact Finset.sum_congr rfl fun i _ => by simp [hd i]
@@ -821,9 +757,9 @@ theorem sound (gens b6 np : Array (Array ℕ)) (w : List ℕ) (Ci : Matrix (Fin 
     ∧ (∀ c : Fin 6 → F4,
        IsScalarM ((∑ i : Fin 6, c i • nuPowMG np i) * ∑ i : Fin 6, c i • nuPowMG np i) →
          IsScalarM (∑ i : Fin 6, c i • nuPowMG np i)) := by
-  rw [andB_iff, andB_iff] at hb
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff] at hb
   obtain ⟨hb1, hb2, hb3⟩ := hb
-  rw [andB_iff, andB_iff, andB_iff] at hk
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff] at hk
   obtain ⟨hk1, hk2, hk3, hk4⟩ := hk
   have hgens : ∀ k, Enc (fget G20 k 400) gens[k]! := by
     intro k t ht
@@ -831,12 +767,12 @@ theorem sound (gens b6 np : Array (Array ℕ)) (w : List ℕ) (Ci : Matrix (Fin 
     · exact (bindW_ent hb1 hk17 ht).symm
     · rw [bindW_ent_ge hb1 (by omega)]
       have hz : fget G20 k 400 = 0 := by
-        rw [fget_eq, Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt, Nat.zero_mod]
+        rw [U6.Snd.fget_eq, Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt, Nat.zero_mod]
         refine Nat.lt_of_lt_of_le hG (Nat.pow_le_pow_right (by norm_num) ?_)
         omega
       rw [hz]
       change fget 0 t 20 = 0
-      exact fget_zero _ _
+      exact Co1Fix.fget_zero _ _
   obtain ⟨p1, p2, p3, p4, p5⟩ := powsOK_spec hb2 hb3 hk2
   have hpow : ∀ i, i < 6 → nuPowMG np i = (nuPowMG np 1) ^ i := by
     intro i

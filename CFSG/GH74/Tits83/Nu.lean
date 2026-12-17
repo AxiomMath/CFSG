@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Tits83.Windows
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -505,8 +507,8 @@ theorem nu_refl (hn : 3 ≤ n) (c i : ℤ) (u : G) :
     simp only [nu, dite_eq_right h', dite_eq_right h]
 
 theorem exists_moves_shift (s : ℤ) : ∃ g : G, T.Moves g (· + 2 * s) := by
-  obtain ⟨u, hu, hu1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot s)
-  obtain ⟨v, hv, hv1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot 0)
+  obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_ne_bot (T.ne_bot s)
+  obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_ne_bot (T.ne_bot 0)
   refine ⟨T.mu s u * T.mu 0 v, ?_⟩
   have h := Moves.mul T (T.moves_mu hu hu1) (T.moves_mu hv hv1)
   have hcomp : (fun j : ℤ => 2 * s + n - j) ∘ (fun j : ℤ => 2 * 0 + n - j) =
@@ -521,7 +523,7 @@ theorem exists_moves_refl (c : ℤ) (hc : Even (c - n)) : ∃ g : G, T.Moves g (
   have hc' : c = 2 * k + n := by
     rw [show c = (c - n) + n by ring, hk]
     ring
-  obtain ⟨u, hu, hu1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot k)
+  obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_ne_bot (T.ne_bot k)
   refine ⟨T.mu k u, ?_⟩
   rw [hc']
   exact T.moves_mu hu hu1

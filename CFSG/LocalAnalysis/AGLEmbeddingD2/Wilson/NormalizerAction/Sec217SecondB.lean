@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71Residual
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217U0
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,31 +13,6 @@ open Subgroup CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTw
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isQuasisimple_of_simple_nc {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : IsQuasisimple Q := by
-  obtain ⟨a, b, hab⟩ := hQ
-  have hc : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hne : e.symm a * e.symm b ≠ e.symm b * e.symm a := by
-    rw [← map_mul, ← map_mul]
-    exact fun h => hab (e.symm.injective h)
-  have : Nontrivial (Q ⧸ Subgroup.center Q) :=
-    ⟨⟨e.symm a, e.symm b, fun h => hne (by rw [h])⟩⟩
-  refine ⟨⟨?_⟩, IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective,
-    e.symm a, e.symm b, hne⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator Q :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · exact h
 
 theorem isQuasisimple_quot_theta_of_simple {P : Type*} [Group P] [Finite P] [IsSimpleGroup P]
     (hna : ∃ a b : P, a * b ≠ b * a) : IsQuasisimple (P ⧸ aschbacherSolvableCore 3 P) := by
@@ -55,17 +31,7 @@ theorem isQuasisimple_quot_theta_of_simple {P : Type*} [Group P] [Finite P] [IsS
       exact hab (this a b)
   have e : P ⧸ aschbacherSolvableCore 3 P ≃* P := (QuotientGroup.quotientMulEquivOfEq hbot).trans
     QuotientGroup.quotientBot
-  exact LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_of_simple_nc hna)
-
-theorem not_isSolvable_of_isQuasisimple'' {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hs
-  obtain ⟨-, hsimple, a, b, hab⟩ := hQ
-  have : Group.IsSolvable (Q ⧸ Subgroup.center Q) :=
-    Group.isSolvable_of_surjective (f := QuotientGroup.mk' (Subgroup.center Q))
-      (QuotientGroup.mk'_surjective _)
-  have hc := IsSimpleGroup.comm_iff_isSolvable.2 this
-  exact hab (hc a b)
+  exact LocalCores.isQuasisimple_of_mulEquiv e.symm (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna)
 
 theorem eq_of_commutator_eq_of_le {a : G} {K K' U₀ : Subgroup G}
     (hK : K ∈ thetaComponentsAt 3 a) (hK' : K' ∈ thetaComponentsAt 3 a) (hU₀ : U₀ ≤ K')
@@ -90,7 +56,7 @@ theorem eq_of_commutator_eq_of_le {a : G} {K K' U₀ : Subgroup G}
   have hs : Group.IsSolvable (↥T ⧸ aschbacherSolvableCore 3 ↥T) :=
     Group.isSolvable_of_surjective (f := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥T))
       (QuotientGroup.mk'_surjective _)
-  exact not_isSolvable_of_isQuasisimple'' hTq hs
+  exact Sec11.fieldCent_not_isSolvable hTq hs
 
 @[expose] def Sec217SecondB : Prop :=
   ∀ (A E U : Subgroup G) (c : G) (L : Subgroup G), Cover217 A E U c L → ∀ a : G,
@@ -118,7 +84,7 @@ theorem Cover217.exists_component_ge_iCore (h48 : Sec4.Item4_8) {A E U : Subgrou
   have ha1 : a ≠ 1 := fun h1 => hfr.not_mem (h1 ▸ Subgroup.one_mem _)
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({a} : Set G)) :=
     h.pair.toSec21Std.standing.toTheoremFourHyp.sectionFourHyp
-      (Sec6.centralizer_ne_top_of_ne_one h.pair.toSec21Std.standing.toTheoremFourHyp ha1)
+      (Sec17.Proof1711.centralizer_ne_top h.pair.toSec21Std.standing.toTheoremFourHyp ha1)
   have hLc : L ∈ thetaComponentsAt 3 c := lZeroStarAt_subset A c hpair.2.2.1
   have hE27 := Late.isE27_of_mem_partTwoE h.pair.mem_E.1
   obtain ⟨hJperf0, -⟩ : Group.IsPerfect ↥(perfectResidual ↥(L ⊓ Subgroup.centralizer ({a} : Set G))) ∧

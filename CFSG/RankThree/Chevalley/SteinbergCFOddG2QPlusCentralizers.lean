@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusTorus
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -195,7 +199,7 @@ theorem isQuasisimple_of_rootSL2_comap_eq (hK4 : 4 ≤ Nat.card K) {α : Fin Tag
       (MulEquiv.subgroupCongr hRP.symm)).trans
         (Subgroup.equivMapOfInjective _ _ hinj)).trans (MulEquiv.subgroupCongr hmap)
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e
-    (isQuasisimple_SL2 (exists_finset_card_four hK4))
+    (isQuasisimple_SL2 (exists_finset_card_four_of_le hK4))
 
 theorem comm_and_two_generated_of_injective_torusGroup {L : Type} [Field L] [Finite L]
     {G : Type*} [Group G] (f : G →* ModGL .G2 L) (hf : Function.Injective f)
@@ -206,11 +210,6 @@ theorem comm_and_two_generated_of_injective_torusGroup {L : Type} [Field L] [Fin
   exact comm_and_two_generated_of_injective
     (e.symm.toMonoidHom.comp ((f.codRestrict _ hT).comp S.subtype))
     (e.symm.injective.comp (hcod.comp S.subtype_injective))
-
-theorem commutator_self_le {G : Type*} [Group G] (D : Subgroup G) : ⁅D, D⁆ ≤ D :=
-  Subgroup.commutator_le.2 fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact D.mul_mem (D.mul_mem (D.mul_mem hx hy) (D.inv_mem hx)) (D.inv_mem hy)
 
 theorem qplus_prime_element_centralizer (hK : Odd (Nat.card K)) {p : ℕ} (hp : p.Prime)
     (hp3 : 3 < p) (hpq : p ∣ Nat.card K + 1) (hdeg : Module.finrank K K₂ = 2) (σ : K₂ ≃+* K₂)
@@ -261,7 +260,7 @@ theorem qplus_prime_element_centralizer (hK : Odd (Nat.card K)) {p : ℕ} (hp : 
     ring
   have hq4 : 4 ≤ Nat.card K := by
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
-    have := five_le_of_prime_of_three_lt hp hp3
+    have := five_le_of_prime hp hp3
     omega
   have hΓ := conjEntrywiseImage_eq_fixed σ hσ hg hzdef
   have hΓC : conjEntrywiseImage K g ≤ adjointGroup .G2 K₂ := by
@@ -340,7 +339,7 @@ theorem qplus_prime_element_centralizer (hK : Odd (Nat.card K)) {p : ℕ} (hp : 
       (hRperf.symm.le.trans (Subgroup.commutator_mono hRD hRD)), hcentD, hZH, fun S => ?_⟩
     · rw [← hMcomm]
       exact Subgroup.commutator_mono hDle hDle
-    · exact (commutator_self_le D).trans inf_le_left
+    · exact (Subgroup.commutator_le_self D).trans inf_le_left
     · exact comm_and_two_generated_of_injective_torusGroup
         (D.subtype.comp (Subgroup.center D).subtype)
         (D.subtype_injective.comp (Subgroup.center D).subtype_injective)
@@ -416,12 +415,12 @@ theorem odd_G2_qplus_toral_Sylow_and_fixed_root_centralizers (K : Type) [Field K
     ring
   have hq4 : 4 ≤ Nat.card K := by
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
-    have := five_le_of_prime_of_three_lt hp hp3
+    have := five_le_of_prime hp hp3
     omega
   have hodd₂ : Odd (Nat.card K₂) := by
     rw [hq2]
     exact hK.pow
-  have h2 : (2 : K₂) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_natCard hodd₂)
+  have h2 : (2 : K₂) ≠ 0 := Ring.two_ne_zero (char_ne_two_of_odd_card hodd₂)
   obtain ⟨hinv, ω, hω, hσω⟩ := exists_frobenius_eq_neg hdeg σ hσ
   have hPn := quadraticTorusP_mul_nSL σ hω h2 hσω
   have hρC : ∀ (β : Fin Tag.G2.rank → ℤ) (A : SL2 K₂),

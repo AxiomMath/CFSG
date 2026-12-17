@@ -36,7 +36,7 @@ def normalizerFrattiniBaseAction (P : Subgroup G) :
     (GroupTheory.frattini_elementary_quotient hP).2.2.2.1
   (∀ w : W, w ≠ 1 →
     let : IsElementaryAbelian p (actorFixedSubgroup (I := P ⧸ frattini P) w) :=
-      elementary_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
+      RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
     IsCyclic (actorFixedSubgroup (I := P ⧸ frattini P) w) ∧
       Nat.card (actorFixedSubgroup (I := P ⧸ frattini P) w) ≤ p ∧
         Module.finrank (ZMod p)
@@ -174,7 +174,7 @@ theorem ambient_frattini_four_group_bounds [Finite G] {p : ℕ} [Fact p.Prime]
   refine ⟨?_, ?_⟩
   · intro w hw
     let : IsElementaryAbelian p (actorFixedSubgroup (I := P ⧸ frattini P) w) :=
-      elementary_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
+      RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
     obtain ⟨hc, hcard⟩ := hlocal w hw
     exact ⟨hc, hcard, elementary_finrank_le_of_card_le (n := 1)
       (by simpa only [pow_one] using hcard)⟩

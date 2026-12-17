@@ -5,6 +5,7 @@ public import CFSG.YGroups.Y433.TwoCentral
 public import Certificates.Certificate10093
 public import Certificates.Certificate10098
 public import Certificates.Certificate10103
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Open (MonsterY443 MonsterY443Gen MonsterY443Adj MonsterY443Derived)
 open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
 
 namespace Y443
-
-theorem mul_mul_cancel_of_mul_self {G : Type*} [Group G] {x : G} (h : x * x = 1) (z : G) :
-    x * (x * z) = z := by
-  rw [← mul_assoc, h, one_mul]
 
 @[expose] def ρL (c : ℕ) : ℕ :=
   if 1 ≤ c ∧ c ≤ 4 then c + 4 else if 5 ≤ c ∧ c ≤ 8 then c - 4 else c
@@ -118,7 +115,7 @@ theorem spiderConj_mul_self : spiderConj * spiderConj = 1 := by
   have h10 := yGen_mul_self 4 4 3 10
   have hV : (yg 9 * yg 10 * yg 9) * (yg 9 * yg 10 * yg 9) = 1 := by
     simp only [mul_assoc]
-    rw [mul_mul_cancel_of_mul_self h9, mul_mul_cancel_of_mul_self h10, h9]
+    rw [iii_e_mul_e h9, iii_e_mul_e h10, h9]
   have c2V : yg 2 * (yg 9 * yg 10 * yg 9) = (yg 9 * yg 10 * yg 9) * yg 2 := by
     simpa only [evalWord_cons, evalWord_nil, mul_one, mul_assoc] using
       yg_commute_word (s := 2) (w := [9, 10, 9]) (by norm_num) (by decide)
@@ -144,7 +141,7 @@ theorem spider_swap_conj :
     rw [spider_flat]
     unfold spiderConj
     simp only [mul_assoc]
-    rw [mul_mul_cancel_of_mul_self h2, mul_mul_cancel_of_mul_self h6, braid_five]
+    rw [iii_e_mul_e h2, iii_e_mul_e h6, braid_five]
     rw [yg_comm (s := 0) (t := 10) (by decide), yg_lcomm (s := 5) (t := 10) (by decide),
       yg_lcomm (s := 0) (t := 10) (by decide), yg_lcomm (s := 1) (t := 10) (by decide),
       yg_lcomm (s := 0) (t := 10) (by decide), braid_four']
@@ -753,8 +750,8 @@ theorem y443S_mul_self :
   have hyc : y443Y * y443C = y443C * y443Y := y443C_comm_H y443Y_mem_H
   unfold y443S
   simp only [mul_assoc]
-  rw [mul_mul_cancel_of_mul_self hx, (show Commute y443Y y443C from hyc).left_comm,
-    mul_mul_cancel_of_mul_self hc, mul_mul_cancel_of_mul_self hy, hx]
+  rw [iii_e_mul_e hx, (show Commute y443Y y443C from hyc).left_comm,
+    iii_e_mul_e hc, iii_e_mul_e hy, hx]
 
 theorem y443S_conj_mem_H'
     {r : MonsterY443Derived} (hr : r ∈ y443R) :

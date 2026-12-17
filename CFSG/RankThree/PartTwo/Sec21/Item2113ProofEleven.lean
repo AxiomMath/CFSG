@@ -36,20 +36,4 @@ theorem coords_smul (f : Multiplicative V ≃* A) (a : ZMod 3) (v : V) :
 
 end Coords
 
-theorem mem_zpowers_pow {A : Type*} [Group A] {d : A} (h3 : d ^ 3 = 1) {n : ℕ} (hn : ¬ 3 ∣ n) :
-    d ∈ Subgroup.zpowers (d ^ n) := by
-  have hmod : d ^ n = d ^ (n % 3) := by
-    calc d ^ n = d ^ (3 * (n / 3) + n % 3) := by rw [Nat.div_add_mod]
-      _ = d ^ (n % 3) := by rw [pow_add, pow_mul, h3, one_pow, one_mul]
-  have h1 : n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rw [hmod]
-  rcases h1 with h | h
-  · rw [h, pow_one]
-    exact Subgroup.mem_zpowers d
-  · rw [h]
-    have hsq : (d ^ 2) ^ 2 = d := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, h3, one_mul, pow_one]
-    have h' : (d ^ 2) ^ 2 ∈ Subgroup.zpowers (d ^ 2) := pow_mem (Subgroup.mem_zpowers _) 2
-    rwa [hsq] at h'
-
 end CFSG.RankThree.PartTwo.Sec21.Item2113Proof

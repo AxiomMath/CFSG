@@ -70,7 +70,7 @@ theorem outerFalse_ree_native (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1))
   have hσ3 : σ ^ 3 = 1 := by
     apply hfaith
     have h1 := hpowα
-    rw [conj_mul_pow] at h1
+    rw [conj_mul_pow_aut] at h1
     have h2 : ReeTag.G2.reeGammaFieldAut K a σ ^ 3 =
         (MulAut.conj ((List.range 3).map fun i =>
           ((ReeTag.G2.reeGammaFieldAut K a σ) ^ i) g).prod)⁻¹ := eq_inv_of_mul_eq_one_right h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN5a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22EndN3a
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -52,7 +53,7 @@ theorem card_T_F4 (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h629 : Stmt6_
     rw [P.subgroupOf_T_eq_F4 h hZ h629 h6210 h6212 a haV haC,
       Subgroup.index_comap_of_surjective _ P.surj]
     have h1 := Subgroup.card_mul_index (Subgroup.zpowers (P.ψ a))
-    rw [Nat.card_zpowers, hτ.orderOf, card_perm_fin_three] at h1
+    rw [Nat.card_zpowers, hτ.orderOf, card_perm_three] at h1
     omega
   have h2 := Subgroup.relIndex_mul_card (H := T) (K := HH T)
   rw [inf_eq_left.mpr (T_le_HH T), Subgroup.relIndex, hidx, P.card_HH] at h2

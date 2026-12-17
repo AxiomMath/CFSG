@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P25V01
 public import CFSG.ClassicalInvolution.Asc77.AscCX7
 public import CFSG.ClassicalInvolution.Asc77.AscCX8D
 import CFSG.ClassicalInvolution.Asc77.AscCX7Eng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,7 +108,7 @@ theorem centExtNoMix_of (h6 : Layer6Twin 3 1) (h : NoMixParity) : C25W.CentExtNo
   have hcent := Subgroup.mem_centralizer_iff.mp hbA.2
   have haR : ∀ x ∈ R, b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_left hx)).symm
   have haR' : ∀ x ∈ R', b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_right hx)).symm
-  exact (C25X.layer_a_typed_proved facts25V.nc4 hyp hb2 hb1 haR haR').resolve_left hbbad
+  exact (C25X.layer_a_typed facts25V.nc4 hyp hb2 hb1 haR haR').resolve_left hbbad
 
 variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
 include facts25V in
@@ -198,7 +200,7 @@ theorem mem_trivialOnQuot_of_good (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S
     intro g hg
     exact hzS g ((hEA (hFE hg)).1)
   have hgoodF : z ∈ zStarOf (Subgroup.centralizer (F : Set G)) := by
-    rw [hF, centralizer_zpowers_eq_singleton']
+    rw [hF, centralizer_zpowers']
     exact hgood
   have hlamF : ∀ g (hg : g ∈ F), ∃ k : ℤ,
       C25Y.layerAut (ExactLayer.exactLayer Ω b) (ExactLayer.conjSub_exactLayer hΩ.conjInvariant
@@ -421,7 +423,7 @@ theorem goodFusion_of_placed (h6 : Layer6Twin 3 1) (hM6 : C25Y.Layer6Cen4 3 1)
     obtain ⟨⟨hyV, -⟩, hyw⟩ := (Subgroup.mem_inf.mp hy) |>.imp Subgroup.mem_inf.mp id
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyw' : y * w = w * y := Subgroup.mem_centralizer_singleton_iff.mp hyw
-    rcases C25Y.mem_closure_pair hd2 hz2 hdzc hw with h1 | h1 | h1 | h1
+    rcases mem_closure_pair_of_comm hd2 hz2 hdzc hw with h1 | h1 | h1 | h1
     · exact absurd h1 hw1
     · rw [h1] at hyw'
       exact hyw'

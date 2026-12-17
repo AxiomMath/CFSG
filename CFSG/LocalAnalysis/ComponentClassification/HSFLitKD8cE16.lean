@@ -188,7 +188,7 @@ theorem eq_Eh_of {H : Subgroup MC} (hH : H ≤ R1h)
     have := Subgroup.card_le_of_le hle
     rw [hcard, card_Zh] at this
     omega
-  obtain ⟨a, haH, haZ⟩ := IsConcreteLE.not_le_iff_exists.mp hZH
+  obtain ⟨a, haH, haZ⟩ := not_le_iff_exists_mem_notMem.mp hZH
   have haR := mem_R1h.mp (hH haH)
   have hca : cidx a ≠ 0 := fun h => haZ (mem_Zh.mpr (inZ_of_cidx haR h))
   set W : Subgroup MC := MC.ofPred (inW (cidx a)) (inW_one _) (inW_mul _) (inW_inv _) with hW
@@ -196,7 +196,7 @@ theorem eq_Eh_of {H : Subgroup MC} (hH : H ≤ R1h)
     have := Subgroup.card_le_of_le hle
     rw [hcard, hW, MC.card_ofPred, card_W ⟨cidx a, cidx_lt a⟩ hca] at this
     omega
-  obtain ⟨b, hbH, hbW⟩ := IsConcreteLE.not_le_iff_exists.mp hWH
+  obtain ⟨b, hbH, hbW⟩ := not_le_iff_exists_mem_notMem.mp hWH
   have hbR := mem_R1h.mp (hH hbH)
   have hb' : cidx b ≠ 0 ∧ cidx b ≠ cidx a := by
     constructor <;> intro h <;> apply hbW <;>
@@ -245,5 +245,40 @@ theorem card_inf (i j : Fin 8) : Nat.card (Eh i ⊓ Eh j : Subgroup MC) = interC
     show Nat.card (Eh i ⊓ Eh j : Subgroup MC) =
       Nat.card {x : MC // inE i x = true ∧ inE j x = true} from rfl,
     Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+end CFSG.ComponentClassification.HSFLit.KD8c
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.KD8c
+
+public theorem interCard_eq_16 : ∀ i j : Fin 8, interCard i j = 16 → i = j := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD8c
+
+namespace CFSG.ComponentClassification.HSFLit.KD8c
+
+public theorem pi_d_aux₂ : ∀ b : Fin 8, interCard b 2 = 8 → interCard b 7 = 8 → b ≠ 1 → b = 3 := by
+  decide
+
+end CFSG.ComponentClassification.HSFLit.KD8c
+
+namespace CFSG.ComponentClassification.HSFLit.KD8c
+
+public theorem sig21_sig21 : ∀ i : Fin 8, sig21 (sig21 i) = i := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD8c
+
+namespace CFSG.ComponentClassification.HSFLit.KD8c
+
+public theorem pi_d_aux₁ : ∀ b : Fin 8, interCard b 1 = 8 → b ≠ 0 → b ≠ 7 → b = 2 := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD8c
+
+namespace CFSG.ComponentClassification.HSFLit.KD8c
+
+public theorem fpf_of_triple : ∀ i a : Fin 8, interCard a 1 = interCard i 0 →
+    interCard a 0 = interCard i 1 → interCard a 7 = interCard i 6 → a ≠ i := by
+  decide
 
 end CFSG.ComponentClassification.HSFLit.KD8c

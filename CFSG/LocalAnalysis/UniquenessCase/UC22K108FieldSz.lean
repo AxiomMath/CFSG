@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.KE.SuzukiFinal
 import CFSG.RankThree.PartOne.SEITZ9.SzTorus
 import CFSG.RankThree.S4Free.StellmacherSzSylow
 public import CFSG.RankThree.PartOne.CTP.SeitzL2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

@@ -93,3 +93,18 @@ theorem center_eq_bot : Subgroup.center SL(3, F3) = ⊥ := by
     exact ⟨1, by simp, by simp⟩
 
 end CFSG.ClassicalInvolution.Q3.Q3W
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3PAR
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.Q3W
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3W.nonempty_ringEquiv_F3 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
+    Nonempty (F ≃+* F3) := by
+  have := Fintype.ofFinite F
+  exact ⟨FiniteField.ringEquivOfCardEq (by
+    rw [← Nat.card_eq_fintype_card, hF, ZMod.card])⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3PAR

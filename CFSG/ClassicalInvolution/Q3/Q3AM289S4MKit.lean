@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3AM289S4Stmt
 public import CFSG.ClassicalInvolution.Q3.Q3NMInner
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundFix
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -44,23 +45,6 @@ section Quasi
 
 variable {Q : Type} [Group Q]
 
-theorem isQuasisimple_of_open (h : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q := by
-  refine ⟨⟨h.1⟩, h.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hsimple := h.2
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact hcon _ _
-  have htop : (⊤ : Subgroup Q) ≤ Subgroup.center Q := h.1 ▸ hle
-  obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : Q ⧸ Subgroup.center Q)).mp
-    hsimple.toNontrivial
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  exact ha ((QuotientGroup.eq_one_iff x).mpr (htop (Subgroup.mem_top x)))
-
 end Quasi
 
 section Main
@@ -77,7 +61,7 @@ theorem s4VertexAt_of_fixedOddFreeFund {t : CFSG.Assembly.LowTwoRank.StatedLieTa
   have hKq : CFSG.Open.IsQuasisimple (CompData.model t n).G :=
     (ModelFacts.modelClauseZero t n 3 1 hp hFT hadm).1
   have hXq : CFSG.Open.IsQuasisimple X := isQuasisimple_of_centralQuotient hKq φ hφs hφk
-  refine ⟨isQuasisimple_of_open hXq, ?_, ?_⟩
+  refine ⟨Quasithin.E2.isQuasisimple_of_open hXq, ?_, ?_⟩
   · have : Group.IsPerfect X := ⟨hXq.1⟩
     have : Group.IsPerfect (CompData.model t n).G := ⟨hKq.1⟩
     have hodd := oddAut_inner_centralQuotient hD4 hTD4 hp hFT hadm X φ hφs hφk

@@ -2,6 +2,8 @@ module
 
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.CaseIIM0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.RC
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +25,7 @@ theorem z_ne_sq (H : LocalSetting G) (y : G) : y * y ≠ H.z := by
     rw [show (2 : ℕ) ^ 2 = 4 by norm_num, show (4 : ℕ) = 2 * 2 by norm_num, pow_mul]
     rw [pow_two, pow_two]
     rw [hy, H.z_mul_self]
-  have hP : IsPGroup 2 (zpowers y) := isPGroup_zpowers (k := 2) hy4
+  have hP : IsPGroup 2 (zpowers y) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 2) hy4
   have hPC : zpowers y ≤ centralizer ({H.z} : Set G) :=
     zpowers_le.2 (mem_centralizer_singleton_iff.2 hcomm)
   have hsq := (H.star hP hPC).2 y (mem_zpowers y)

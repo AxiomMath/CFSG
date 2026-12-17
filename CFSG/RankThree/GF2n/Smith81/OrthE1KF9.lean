@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1KFLinear
 public import CFSG.RankThree.GF2n.Smith81.Orth28Omega
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClOmegaElementary
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClOmegaPlusFour
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,26 +13,13 @@ open QuadraticMap
 
 namespace CFSG.RankThree.GF2n.Smith81.Smith23E1
 
-theorem kf9_exists_ne_zero_ne_one (K : Type) [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hsurj : Function.Surjective (fun b : Bool => cond b (1 : K) 0) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨false, by simp [hx]⟩
-    · exact ⟨true, by simp [h x hx]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  have hB : Nat.card Bool = 2 := by simp [Nat.card_eq_fintype_card]
-  omega
-
 theorem kf9_commutator_quadPlus (K : Type) [Field K] [Finite K] [CharP K 2]
     (h4 : 4 ≤ Nat.card K) :
     ⁅TauCeti.QuadraticMap.orthogonalGroup (CFSG.LieType.Universal.Spin.quadPlus 2 K),
       TauCeti.QuadraticMap.orthogonalGroup (CFSG.LieType.Universal.Spin.quadPlus 2 K)⁆ =
       CFSG.ClassicalGroups.Orthogonal.elementaryGroup
         (CFSG.LieType.Universal.Spin.quadPlus 2 K) := by
-  obtain ⟨c, hc0, hc1⟩ := kf9_exists_ne_zero_ne_one K h4
+  obtain ⟨c, hc0, hc1⟩ := orth_exists_ne_zero_one K h4
   exact CFSG.RankThree.GF2n.Stroth80.Classify.commutator_orthogonalGroup_quadPlus_two K hc0 hc1
 
 theorem kf9_commSpace_toLinEquiv {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
@@ -71,7 +59,7 @@ theorem kf9_dickson_of_form {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
       fun h => CFSG.RankThree.GF2n.Smith81.omegaGroup_le_elementaryGroup_of_four_le hQ hdim h⟩
   rw [hiff, CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup, and_iff_right hO,
     kf9_commSpace_toLinEquiv]
-  rfl
+  rw [Matrix.finrank_range_mulVecLin]
 
 theorem dicksonNat_holds : DicksonNatStatement := by
   unfold DicksonNatStatement ForBothSigns

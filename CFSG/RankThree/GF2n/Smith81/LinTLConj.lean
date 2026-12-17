@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.LinTLAbelian
 public import CFSG.RankThree.GF2n.Smith81.LinTLFixed
 public import CFSG.RankThree.GF2n.Smith81.LinTLNoSwap
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,26 +15,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G]
   {M Q Z B : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
-
-omit [Finite G] in
-private theorem LinSetup.facts_conj (hS : LinSetup M Q Z B n V₁ V₂) :
-    Z ≤ V₁ ∧ V₁ ≤ Q ∧ Z ≤ V₂ ∧ V₂ ≤ Q ∧ V₁ ⊓ V₂ = Z ∧
-      Lgen M (LB M Q B) ≤ Subgroup.normalizer (V₁ : Set G) ∧
-      Lgen M (LB M Q B) ≤ Subgroup.normalizer (V₂ : Set G) := by
-  obtain ⟨K, _, _, -, φ, -, -, hZV₁, hV₁Q, hZV₂, hV₂Q, hint, -, hs₁, hs₂, -, -⟩ := hS
-  obtain ⟨hN₁, -⟩ := hs₁
-  obtain ⟨hN₂, -⟩ := hs₂
-  exact ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hN₁, hN₂⟩
-
-private theorem comm_mul_central (H : StrothHyp M Q Z) {x h c : G} (hx : x ∈ Q) (hh : h ∈ Q)
-    (hc : c ∈ Z) : ⁅x, c * h⁆ = ⁅x, h⁆ := by
-  have h1 : c * h = h * c := Z_central H hc hh
-  have h2 : c * x⁻¹ = x⁻¹ * c := Z_central H hc (Q.inv_mem hx)
-  simp only [commutatorElement_def]
-  rw [h1]
-  calc x * (h * c) * x⁻¹ * (h * c)⁻¹ = x * h * (c * x⁻¹) * (c⁻¹ * h⁻¹) := by group
-    _ = x * h * (x⁻¹ * c) * (c⁻¹ * h⁻¹) := by rw [h2]
-    _ = x * h * x⁻¹ * h⁻¹ := by group
 
 theorem LinSetup.LB_le_Lgen_of_le_V₁ (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂)
     (hn : 3 ≤ n) {A : Subgroup G} (hA : Ctx M Q Z A) (hAV : A ≤ V₁) :
@@ -49,7 +30,7 @@ theorem LinSetup.LB_le_Lgen_of_le_V₁ (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B
 theorem LinSetup.mem_sup_of_comm_V₂_conj (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂)
     (hn : 3 ≤ n) {A : Subgroup G} (hA : Ctx M Q Z A) (hAV : A ≤ V₁) {x : G} (hx : x ∈ V₁)
     (hxc : ∀ h ∈ V₂ ⊓ Subgroup.centralizer (A : Set G), x * h = h * x) : x ∈ A ⊔ Z := by
-  obtain ⟨-, hV₁Q, -, -, -, -, -⟩ := LinSetup.facts_conj hS
+  obtain ⟨-, hV₁Q, -, -, -, -, -⟩ := LinSetup.facts_card hS
   refine hA.mem_sup_of_comm_centralizer (hV₁Q hx) fun y hy => ?_
   obtain ⟨hyQ, hyC⟩ := Subgroup.mem_inf.mp hy
   obtain ⟨a, ha, h, hh, rfl⟩ := LinSetup.exists_mul hc.hyp hS y hyQ
@@ -71,7 +52,7 @@ theorem LinSetup.mem_sup_of_comm_V₂_conj (hc : Ctx M Q Z B) (hS : LinSetup M Q
 theorem LinSetup.comm_mem_sup_of_conj_le_V₁ (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂)
     (hn : 3 ≤ n) {A : Subgroup G} (hA : Ctx M Q Z A) (hAV : A ≤ V₁) {t : G} (ht : t ∈ LB M Q A)
     {v : G} (hv : v ∈ V₁) : ⁅v, t⁆ ∈ A ⊔ Z := by
-  obtain ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hnV₁, hnV₂⟩ := LinSetup.facts_conj hS
+  obtain ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hnV₁, hnV₂⟩ := LinSetup.facts_card hS
   have hLA : LB M Q A ≤ Lgen M (LB M Q B) := LinSetup.LB_le_Lgen_of_le_V₁ hc hS hn hA hAV
   have htL : t ∈ Lgen M (LB M Q B) := hLA ht
   have hvQ : v ∈ Q := hV₁Q hv
@@ -157,8 +138,8 @@ theorem LinSetup.transv_of_conj_le_V₁ (hc : Ctx M Q Z B) (hS : LinSetup M Q Z 
       le_trans hA.le (Q_le_normalizer_of_Z_le hA.hyp le_rfl hA.Z_le_Q)
     have hAcard : Nat.card ↥A = Nat.card ↥Z := by
       obtain ⟨g, hg⟩ := hA.conj
-      rw [hg, card_conjSubgroup]
-    have h := card_sup_mul_card_inf_of_normalizer hAn
+      rw [hg, Stroth80.natCard_conjSubgroup]
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hAn
     rw [hA.inf_eq_bot, Subgroup.card_bot, mul_one, hAcard, sup_comm] at h
     rw [h, sq]
   have hle : ⁅V₁, Subgroup.zpowers t⁆ ⊔ Z ≤ A ⊔ Z := by

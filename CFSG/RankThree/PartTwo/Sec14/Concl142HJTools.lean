@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,13 +17,6 @@ theorem perm_three_conj_mul_ne : ∀ s t : Equiv.Perm (Fin 3), s ≠ 1 → s * s
     t * t * t = 1 → (t * s * t⁻¹ * s) * (t * s * t⁻¹ * s) ≠ 1 := by
   decide +kernel
 
-theorem natCard_perm_fin_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem natCard_alternatingGroup_fin_four : Nat.card (alternatingGroup (Fin 4)) = 12 :=
-  alternatingGroup.card_of_card_eq_four (by simp)
-
 theorem card_dvd_two_of_not_three_dvd {Γ : Type*} [Group Γ] [Finite Γ] (hΓ : Nat.card Γ = 6)
     {K : Subgroup Γ} (hK : ¬ 3 ∣ Nat.card K) : Nat.card K ∣ 2 := by
   have h6 : Nat.card K ∣ 6 := hΓ ▸ Subgroup.card_subgroup_dvd_card K
@@ -31,7 +27,7 @@ theorem card_dvd_two_of_not_three_dvd {Γ : Type*} [Group Γ] [Finite Γ] (hΓ :
 theorem perm_three_eq_bot_of_normalizer {K T : Subgroup (Equiv.Perm (Fin 3))}
     (hK : ¬ 3 ∣ Nat.card K) (hT : Nat.card T = 3)
     (hTK : T ≤ Subgroup.normalizer (K : Set (Equiv.Perm (Fin 3)))) : K = ⊥ := by
-  have h2 : Nat.card K ∣ 2 := card_dvd_two_of_not_three_dvd natCard_perm_fin_three hK
+  have h2 : Nat.card K ∣ 2 := card_dvd_two_of_not_three_dvd card_perm_three hK
   have hsq : ∀ k ∈ K, k * k = 1 := by
     intro k hk
     have h := pow_card_eq_one' (G := K) (x := ⟨k, hk⟩)
@@ -65,7 +61,7 @@ theorem alternating_four_le_kleinFour {K : Subgroup (alternatingGroup (Fin 4))}
   have hN4 : Nat.card N = 4 := alternatingGroup.kleinFour_card_of_card_eq_four h4
   have hQ : Nat.card (alternatingGroup (Fin 4) ⧸ N) = 3 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-    rw [natCard_alternatingGroup_fin_four, hN4] at h
+    rw [card_alternatingGroup_four, hN4] at h
     omega
   have hdvd1 : Nat.card (K.map (QuotientGroup.mk' N)) ∣ Nat.card K :=
     Subgroup.card_map_dvd K _
@@ -89,7 +85,7 @@ theorem perm_three_prod_alternating_four_le
   have hT3 : IsPGroup 3 T := IsPGroup.of_card (n := 2) (by rw [hT]; norm_num)
   have hfT : Nat.card (T.map f) = 3 := by
     obtain ⟨k, hk⟩ := (hT3.map f).exists_card_eq
-    have h6 : Nat.card (T.map f) ∣ 6 := natCard_perm_fin_three ▸ Subgroup.card_subgroup_dvd_card _
+    have h6 : Nat.card (T.map f) ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card _
     have hk1 : k ≤ 1 := by
       by_contra hk1
       have : 3 ^ 2 ∣ 6 := (pow_dvd_pow 3 (by omega)).trans (hk ▸ h6)
@@ -101,7 +97,7 @@ theorem perm_three_prod_alternating_four_le
       have h12 : Nat.card f.ker = 12 := by
         rw [hf, MonoidHom.ker_fst, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv,
           Nat.card_prod, Subgroup.card_bot, Subgroup.card_top, one_mul,
-          natCard_alternatingGroup_fin_four]
+          card_alternatingGroup_four]
       have h9 : 9 ∣ 12 := hT ▸ h12 ▸ Subgroup.card_dvd_of_le hker
       norm_num at h9
     · rw [hk, pow_one]
@@ -122,16 +118,6 @@ end Small
 section J2
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem subgroupOf_le_normalizer_subgroupOf' {N E U : Subgroup X}
-    (hEU : E ≤ Subgroup.normalizer (U : Set X)) :
-    E.subgroupOf N ≤ Subgroup.normalizer ((U.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using Subgroup.mem_normalizer_iff.mp (hEU (Subgroup.mem_subgroupOf.mp ha)) (h : X)
 
 theorem j2_le_of_invariant (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (P : Sylow 3 X) {E : Subgroup X}
@@ -179,7 +165,7 @@ theorem j2_le_of_invariant (h415 : Sec4.Item4_15)
     have hT : Nat.card ((E.subgroupOf N).map e.toMonoidHom) = 9 := by
       rw [Subgroup.card_map_of_injective e.injective,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEN).toEquiv, hE9]
-    have hTU := (Subgroup.map_mono (subgroupOf_le_normalizer_subgroupOf' (N := N) hEU)).trans
+    have hTU := (Subgroup.map_mono (le_normalizer_subgroupOf (H := N) hEU)).trans
       (Subgroup.le_normalizer_map e.toMonoidHom)
     have hle := perm_three_prod_alternating_four_le hU' hT hTU
     intro u hu

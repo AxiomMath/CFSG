@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottSporUniqueRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottSporOddCentCo2
-public import Certificates.Certificate833202
 
 public section
 
@@ -20,7 +19,7 @@ theorem co2_inv_not_commute_eleven :
 
 theorem row_Co2_11 :
     KFactSporLocalRow .Co2 11 := by
-  obtain ⟨V₀, H, hV, hHN, hsimp, hnc, hcard⟩ := Certificates.certificate833202
+  obtain ⟨V₀, H, hV, hHN, hsimp, hnc, hcard⟩ := CertificateChecks.KernelCo2HeavyK.co2_v0_m22K
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co2.nonempty_mulEquiv
   have e0 : (TauCeti.CFSGIndex.sporadic .Co2).Group ≃* NativeSporadic.Co2 := b.symm
   have h10 : orderOf (2 : ZMod 11) = 10 :=

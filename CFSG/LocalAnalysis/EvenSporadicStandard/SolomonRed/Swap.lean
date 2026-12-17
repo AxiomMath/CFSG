@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Dichotomy
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -9,11 +12,6 @@ namespace CFSG.EvenSporadicStandard.SolomonRed
 open Subgroup CFSG CFSG.LocalCores
 
 variable {K : Type*} [Group K] [Finite K] {z : K} {B S₁ S₂ : Subgroup K}
-
-omit [Finite K] in
-theorem mem_normalizer_iff_map {S : Subgroup K} {y : K} :
-    y ∈ normalizer (S : Set K) ↔ S.map (MulAut.conj y).toMonoidHom = S :=
-  Subgroup.mem_normalizer_iff_map_conj_eq
 
 section Cen
 
@@ -58,11 +56,11 @@ variable (hs : SwapData K z B S₁ S₂) (h : Setting K z B)
 omit [Finite K] in
 include hs in
 theorem comp₂ : IsComponent S₂ := by
-  rw [hs.conj_eq]; exact isComponent_conj hs.comp z
+  rw [hs.conj_eq]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp z
 
 include hs in
 theorem commute : ∀ a ∈ S₁, ∀ b ∈ S₂, a * b = b * a :=
-  component_commute hs.comp hs.comp₂ hs.ne
+  ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hs.comp hs.comp₂ hs.ne
 
 include hs h in
 theorem disjoint : S₁ ⊓ S₂ = ⊥ :=
@@ -71,7 +69,7 @@ theorem disjoint : S₁ ⊓ S₂ = ⊥ :=
 omit [Finite K] in
 include hs h in
 theorem map_S₂ : S₂.map (MulAut.conj z).toMonoidHom = S₁ := by
-  rw [hs.conj_eq]; exact map_conj_conj h.z_sq S₁
+  rw [hs.conj_eq]; exact map_conj_map_conj_of_mul_self h.z_sq S₁
 
 omit [Finite K] in
 include hs in
@@ -91,7 +89,7 @@ theorem normalizer_le :
     ∀ y ∈ normalizer (S₁ : Set K), y ∈ normalizer (S₂ : Set K) := by
   intro y hy
   rw [mem_normalizer_iff_map] at hy ⊢
-  have hc := isComponent_conj hs.comp₂ y
+  have hc := CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp₂ y
   rcases hs.comp_cases _ hc with h1 | h1
   · exfalso
     apply hs.ne
@@ -103,7 +101,7 @@ theorem normalizer_le :
 omit [Finite K] in
 include hs h in
 theorem cover (k : K) : k ∈ normalizer (S₁ : Set K) ∨ z * k ∈ normalizer (S₁ : Set K) := by
-  have hc := isComponent_conj hs.comp k
+  have hc := CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp k
   rcases hs.comp_cases _ hc with h1 | h1
   · left
     rw [mem_normalizer_iff_map]
@@ -133,14 +131,14 @@ include hs h in
 theorem mem_S₁_iff_conj {x : K} : x ∈ S₁ ↔ z * x * z⁻¹ ∈ S₂ := by
   refine ⟨hs.conj_mem_S₂, fun hx => ?_⟩
   have := hs.conj_mem_S₁ h hx
-  rwa [conj_conj_of_mul_self_eq_one h.z_sq] at this
+  rwa [conj_conj_of_sq h.z_sq] at this
 
 omit [Finite K] in
 include hs h in
 theorem mem_S₂_iff_conj {x : K} : x ∈ S₂ ↔ z * x * z⁻¹ ∈ S₁ := by
   refine ⟨hs.conj_mem_S₁ h, fun hx => ?_⟩
   have := hs.conj_mem_S₂ hx
-  rwa [conj_conj_of_mul_self_eq_one h.z_sq] at this
+  rwa [conj_conj_of_sq h.z_sq] at this
 
 omit [Finite K] in
 include hs h in
@@ -208,12 +206,12 @@ theorem eq_of_centralizes
       _ = c' * c := by rw [h3, one_mul]
   have hd : c * c' ∈ centralizer ({z} : Set K) := by
     rw [mem_centralizer_singleton_iff]
-    have hzc' : z * c' * z⁻¹ = c := by rw [hc'def]; exact conj_conj_of_mul_self_eq_one hz c
+    have hzc' : z * c' * z⁻¹ = c := by rw [hc'def]; exact conj_conj_of_sq hz c
     have : z * (c * c') * z⁻¹ = c * c' := by
       calc z * (c * c') * z⁻¹ = (z * c * z⁻¹) * (z * c' * z⁻¹) := by group
         _ = c' * c := by rw [hzc', ← hc'def]
         _ = c * c' := hcc'.symm
-    exact (conj_eq_self_iff.1 this).symm
+    exact (conj_eq_iff_commute.1 this).symm
   have hdE : c * c' ∈ layer K := hC _ hd (mul_mem hc hc'N)
   obtain ⟨s, hsS, hds⟩ := hs.diag _ ⟨hdE, hd⟩
   have hX : z * s * z⁻¹ ∈ S₂ := hs.conj_mem_S₂ hsS
@@ -245,7 +243,7 @@ theorem eq_of_centralizes'
     intro t ht
     have hs1 : z * t * z⁻¹ ∈ S₁ := hs.conj_mem_S₁ h ht
     have h1 := hcS _ hs1
-    have ht' : z * (z * t * z⁻¹) * z⁻¹ = t := conj_conj_of_mul_self_eq_one hz t
+    have ht' : z * (z * t * z⁻¹) * z⁻¹ = t := conj_conj_of_sq hz t
     calc t * (z * c * z⁻¹) = (z * (z * t * z⁻¹) * z⁻¹) * (z * c * z⁻¹) := by rw [ht']
       _ = z * ((z * t * z⁻¹) * c) * z⁻¹ := by group
       _ = z * (c * (z * t * z⁻¹)) * z⁻¹ := by rw [h1]
@@ -253,7 +251,7 @@ theorem eq_of_centralizes'
       _ = (z * c * z⁻¹) * t := by rw [ht']
   have := hs.eq_of_centralizes h hC hc'' hS₂
   have h2 := hs.conj_mem_S₂ this
-  rwa [conj_conj_of_mul_self_eq_one hz] at h2
+  rwa [conj_conj_of_sq hz] at h2
 
 omit [Finite K] in
 include hs in
@@ -321,7 +319,7 @@ theorem mem_layer_of_compare
   have hb₂S₂ : b₂ ∈ S₂ := by rw [hb₂def]; exact S₂.mul_mem hbS₂ ha₂'
   have hb₂1 : b₂ = 1 := by
     have h1 : v = v * (b₂ * (z * b₂ * z⁻¹)) := by
-      calc v = z * (z * v * z⁻¹) * z⁻¹ := (conj_conj_of_mul_self_eq_one hz v).symm
+      calc v = z * (z * v * z⁻¹) * z⁻¹ := (conj_conj_of_sq hz v).symm
         _ = z * (v * b₂) * z⁻¹ := by rw [hzv]
         _ = (z * v * z⁻¹) * (z * b₂ * z⁻¹) := by group
         _ = (v * b₂) * (z * b₂ * z⁻¹) := by rw [hzv]
@@ -335,7 +333,7 @@ theorem mem_layer_of_compare
     exact h5
   have hvfix : z * v * z⁻¹ = v := by rw [hzv, hb₂1, mul_one]
   have hvD : v ∈ centralizer ({z} : Set K) :=
-    mem_centralizer_singleton_iff.2 (conj_eq_self_iff.1 hvfix).symm
+    mem_centralizer_singleton_iff.2 (conj_eq_iff_commute.1 hvfix).symm
   have hvE : v ∈ layer K := hC v hvD hvN
   have hyv : y = v * (y⁻¹ * c⁻¹ * y)⁻¹ := by rw [hveq]; group
   rw [hyv]
@@ -353,7 +351,7 @@ theorem normalizer_le_layer
   have hz := h.z_sq
   obtain ⟨y', hy'def⟩ : ∃ y' : K, y' = z * y * z⁻¹ := ⟨_, rfl⟩
   have hy'N : y' ∈ normalizer (S₁ : Set K) := by rw [hy'def]; exact hs.conj_mem_normalizer h hy
-  have hzy' : z * y' * z⁻¹ = y := by rw [hy'def]; exact conj_conj_of_mul_self_eq_one hz y
+  have hzy' : z * y' * z⁻¹ = y := by rw [hy'def]; exact conj_conj_of_sq hz y
   have hwN : y * y' ∈ normalizer (S₁ : Set K) := mul_mem hy hy'N
   have hzw : z * (y * y') * z⁻¹ = y' * y := by
     calc z * (y * y') * z⁻¹ = (z * y * z⁻¹) * (z * y' * z⁻¹) := by group

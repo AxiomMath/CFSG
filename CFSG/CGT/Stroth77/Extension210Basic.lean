@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension24
 public import CFSG.CGT.Stroth77.TorusNormalForm
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_sq_eq_c_Idx2R (D : StrothTypeData B τ) (x : ℤ) (hk : ∀ i, 1 
   let : CommGroup C :=
     { (inferInstance : Group C) with mul_comm := comm_of_le_centralizer_of_type D hBC hC hrel }
   have hlt : B < C := lt_of_le_of_ne hBC hne.symm
-  obtain ⟨d, hdC, hdB⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨d, hdC, hdB⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hindex : (B.subgroupOf C).index = 2 := index_two_of_relIndex hBC hrel
   let dC : C := ⟨d, hdC⟩
   have hd2B : d * d ∈ B := by
@@ -194,14 +195,6 @@ section Basis
 
 variable {τ : StrothTypeIndex}
 
-theorem k_zero_eq_m_Idx2R (τ : StrothTypeIndex) : τ.k 0 = τ.m := by
-  have h := congrFun (StrothTypeIndex.k_eq τ) 0
-  simpa using h
-
-theorem k_one_eq_n_Idx2R (τ : StrothTypeIndex) : τ.k 1 = τ.n := by
-  have h := congrFun (StrothTypeIndex.k_eq τ) 1
-  simpa using h
-
 theorem exists_torusEquiv_Idx2R (D : StrothTypeData B τ) {k' : Fin 3 → ℕ}
     (hk0 : k' 0 = τ.k 0 + 1) (hk1 : k' 1 = τ.k 1) (hk2 : k' 2 = τ.k 2)
     (hBC : B ≤ C) (hC : C ≤ Subgroup.centralizer (B : Set S))
@@ -221,12 +214,12 @@ theorem exists_torusEquiv_Idx2R (D : StrothTypeData B τ) {k' : Fin 3 → ℕ}
   have hcpow : cC ^ (2 ^ τ.k 0) = 1 := by
     apply Subtype.ext
     have h : D.c ^ (2 ^ τ.k 0) = 1 := by
-      rw [← orderOf_dvd_iff_pow_eq_one, D.orderOf_c, ← k_zero_eq_m_Idx2R]
+      rw [← orderOf_dvd_iff_pow_eq_one, D.orderOf_c, ← k_zero_eq_m_lift]
     simpa [cC] using congrArg Subtype.val h
   have hapow : aC ^ (2 ^ τ.k 1) = 1 := by
     apply Subtype.ext
     have h : D.a ^ (2 ^ τ.k 1) = 1 := by
-      rw [← orderOf_dvd_iff_pow_eq_one, D.orderOf_a, ← k_one_eq_n_Idx2R]
+      rw [← orderOf_dvd_iff_pow_eq_one, D.orderOf_a, ← k_one_eq_n_lift]
     simpa [aC] using congrArg Subtype.val h
   have hbpow : bC ^ (2 ^ τ.k 2) = 1 := by
     apply Subtype.ext

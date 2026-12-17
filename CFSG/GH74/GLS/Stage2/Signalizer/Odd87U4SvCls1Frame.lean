@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InvClassUa
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87U4SvCls1Fix
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -34,7 +35,7 @@ theorem u4_exists_frame (h : UnitaryFieldData p f K) (hp : p ≠ 2) {A : GL (Hyp
   rw [coe_unitaryOfHyp] at horth hsepP hsepM hAA'
   have hc : IsCompl (eigenPlus l (mulVecLin (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K)))
       (eigenMinus l (mulVecLin (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K))) :=
-    isCompl_ker_sub_one_ker_add_one (two_ne_zero_of_odd h hp) (invSMulOp_mul_self hl0 hAA')
+    isCompl_ker_sq_one (Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp) (invSMulOp_mul_self hl0 hAA')
   have hdim' := Submodule.finrank_add_eq_of_isCompl hc
   rw [finrank_hypIndex_fun] at hdim'
   have hP : ∀ v ∈ eigenPlus l (mulVecLin (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K)),
@@ -163,7 +164,7 @@ theorem u4_exists_P (h : UnitaryFieldData p f K) (hp : p ≠ 2) {A : GL (HypInde
           (l • toHyp (u4A0 : Matrix (Fin 4) (Fin 4) K)) := by
   obtain ⟨v, hv, hAv⟩ := u4_exists_frame h hp hA hl0 hAA hN hdim
   obtain ⟨γ, hγ⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp
+  have h2 : (2 : K) ≠ 0 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   set w : Fin 4 → HypIndex 2 0 → K :=
     ![v (Sum.inl 0), v (Sum.inl 1), v (Sum.inr 0), v (Sum.inr 1)] with hw
   have hon : ∀ i j, hypForm h 2 0 (w i) (w j) = if i = j then 1 else 0 := by

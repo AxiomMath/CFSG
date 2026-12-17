@@ -170,13 +170,13 @@ theorem sec97Conn_of (h34 : Stroth34Statement) : Sec97ConnStatement := by
   obtain ⟨Φ, w₀, hA, hw₀, hu⟩ :=
     natural_module_data (H := leftF K) (Or.inl rfl) hdet hu0
   have hcard : Nat.card ↥(Uline Z B R₁) = Nat.card Z ^ 3 := by
-    rw [uline_card ψ φ hψ hnorm hR₁R sec39_Z_le_Vt (hc.B_le_Vt hs.toSec5.mem) u
+    rw [uline_card ψ φ hψ hnorm hR₁R aux_Z_le_Vt (hc.B_le_Vt hs.toSec5.mem) u
       hBiff hH hA hw₀ hu, hK]
     ring
   have hcover : ∀ x ∈ Uline Z B R₁, x ∉ Z →
       ∃ y ∈ R₁, x ∈ (conjSubgroup y B ⊔ Z : Subgroup G) := by
     intro x hx _
-    exact uline_cover ψ φ hψ hnorm hR₁R sec39_Z_le_Vt (hc.B_le_Vt hs.toSec5.mem) u
+    exact uline_cover ψ φ hψ hnorm hR₁R aux_Z_le_Vt (hc.B_le_Vt hs.toSec5.mem) u
       hBiff hH hA hw₀ hu x hx
   have hcommR₁ : ∀ r ∈ R₁, ∀ f ∈ conjSubgroup r B, ∀ b ∈ B, f * b = b * f := by
     intro r hrR₁

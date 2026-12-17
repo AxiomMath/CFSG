@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneBlocks
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -93,15 +95,11 @@ theorem spPullAll_normalizes (x : StatedSp r K) :
     Normalizes (Subgroup.centralizer ({x} : Set (StatedSp r K))) (spPullAll x) :=
   Normalizes.iSup fun _ => Normalizes.iSup fun _ => spPull_normalized x _
 
-theorem commutator_le_self {S : Type*} [Group S] (F : Subgroup S) : ⁅F, F⁆ ≤ F :=
-  Subgroup.commutator_le.mpr fun _ hg _ hh =>
-    F.mul_mem (F.mul_mem (F.mul_mem hg hh) (F.inv_mem hg)) (F.inv_mem hh)
-
 theorem spFixedLayerS_le (x : StatedSp r K) :
     spFixedLayerS x ≤ Subgroup.centralizer ({x} : Set (StatedSp r K)) := by
   unfold spFixedLayerS
   split_ifs
-  · exact (commutator_le_self _).trans (spFixedFactor_le_centralizer x)
+  · exact (Subgroup.commutator_le_self _).trans (spFixedFactor_le_centralizer x)
   · exact spFixedFactor_le_centralizer x
   · exact bot_le
 
@@ -334,12 +332,12 @@ theorem spFixedLayerImage_eq_spBlockImage {ℓ f p : ℕ} (hK : Nat.card K = ℓ
   have hmem := X_sub_one_mem_primaryFactors x (by have := hl.1; omega)
   have facts := spBlockFacts_of_spFixed hsq blocks hmem (spFixed_hq blocks hl h42 hq2)
   have hm : 2 ≤ primaryMultiplicity (spEnd x) (X - 1) := by
-    rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], primaryMultiplicity_X_sub_C_eq]
+    rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], KCUnitaryScalar.primaryMultiplicity_X_sub_C]
     exact hl.1
   have hcomm := facts.commutator_eq hm
   have hqF := spFixedFactor_isQuasisimple hK hℓ hf blocks hl h42
   have hFperf : ⁅spFixedFactor x, spFixedFactor x⁆ = spFixedFactor x :=
-    commutator_eq_of_isPerfect hqF.1
+    PartTwo.Sec6.commutator_self_eq_of_isPerfect hqF.1
   have horb : orbitFactor (spForm r K) (spLin r K x) (X - 1) =
       (spFixedFactor x).map (spLin r K) := by
     rw [orbitFactor_spForm, KCSpIsotypic.reciprocalPolynomial_X_sub_one, Set.pair_eq_singleton]
@@ -440,7 +438,7 @@ theorem symplectic_inner_plane_below_prime_local_core_centralization
         simp only [hl, h42.1, h42.2, and_self, ↓reduceIte]
       rw [himg]
       exact spListed_facts hp hB hinj hcent
-        ((commutator_le_self _).trans (spFixedFactor_le_centralizer x))
+        ((Subgroup.commutator_le_self _).trans (spFixedFactor_le_centralizer x))
         (Normalizes.commutator (spFixedFactor_normalized x)) hq
     · have himg : spFixedLayerImage x = (spFixedFactor x).map (proj r K) := by
         unfold spFixedLayerImage
@@ -566,7 +564,7 @@ theorem symplectic_inner_plane_below_prime_local_core_centralization
       norm_num
   · refine ⟨?_, ?_⟩
     · rw [spListedProduct_eq, hcent]
-      exact normal_subgroupOf_map (proj r K)
+      exact normal_map_subgroupOf_map_c2 (proj r K)
         ((spPullAll_normalizes x).sup (spFixedLayerS_normalizes x))
     · refine Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun s hs => ?_
       rw [Subgroup.mem_centralizer_iff]

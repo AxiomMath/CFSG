@@ -12,14 +12,6 @@ open CFSG CFSG.Quasithin CFSG.CGT.PushingUpLit.BHS6 Matrix Multiplicative
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_mapsTo_of_comm {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g * x = x * g) {p : V} (hp : p ∈ commV X) : g p ∈ commV X :=
-  CFSG.Quasithin.apply_mem_commV_of_forall_commute hg hp
-
-theorem fixV_mapsTo_of_comm {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g * x = x * g) {w : V} (hw : w ∈ fixV X) : g w ∈ fixV X := fun x hx => by
-  rw [← MulAut.mul_apply, ← hg x hx, MulAut.mul_apply, hw x hx]
-
 namespace PlusCoord
 
 variable {Y : Subgroup (MulAut V)} {n : ℕ} (c : PlusCoord Y n)
@@ -50,7 +42,7 @@ theorem ι₁_fac₁Equiv (d : ↥c.fac₁) : c.ι₁ (c.fac₁Equiv d) = d := b
   exact h
 
 theorem commV_fac₁ : commV c.fac₁ = commV Y := by
-  refine le_antisymm (B19.commV_mono c.fac₁_le) (fun u hu => ?_)
+  refine le_antisymm (H13.Mat.commV_mono_mat c.fac₁_le) (fun u hu => ?_)
   obtain ⟨M, rfl⟩ := c.exists_vec hu
   let T : AddSubgroup (Matrix (Fin 2) (Fin 2) (Fq n)) :=
     { carrier := {X | c.vec X ∈ commV c.fac₁}
@@ -103,7 +95,7 @@ theorem trivial_on_commV {z : MulAut V} (hz : z ∈ Subgroup.centralizer (Y : Se
     {k : ℕ} (hk : z ^ 2 ^ k = 1) : ∀ u ∈ commV Y, z u = u := by
   have hcomm : ∀ y ∈ Y, z * y = y * z := fun y hy =>
     (Subgroup.mem_centralizer_iff.mp hz y hy).symm
-  obtain ⟨γ, hγ⟩ := c.exists_rmat (fun u hu => commV_mapsTo_of_comm hcomm hu)
+  obtain ⟨γ, hγ⟩ := c.exists_rmat (fun u hu => B513N.mem_commV_of_commute hcomm hu)
     (fun A => hcomm _ (c.ι₁_mem A))
   have hγc : ∀ s : SLq n, (s : Matrix (Fin 2) (Fin 2) (Fq n)) * γ =
       γ * (s : Matrix (Fin 2) (Fin 2) (Fq n)) := by
@@ -138,13 +130,13 @@ theorem exists_decomp_centralizer {G : Subgroup (MulAut V)} (hYG : Y ≤ G) {x :
     (Subgroup.mem_centralizer_iff.mp (Subgroup.inv_mem _ hxD) d hd).symm
   have hU : ∀ u ∈ commV Y, x u ∈ commV Y := fun u hu => by
     rw [← c.commV_fac₁] at hu ⊢
-    exact commV_mapsTo_of_comm hcomm hu
+    exact B513N.mem_commV_of_commute hcomm hu
   have hU' : ∀ u ∈ commV Y, x⁻¹ u ∈ commV Y := fun u hu => by
     rw [← c.commV_fac₁] at hu ⊢
-    exact commV_mapsTo_of_comm hcomm' hu
+    exact B513N.mem_commV_of_commute hcomm' hu
   have hW : ∀ w ∈ fixV Y, x w ∈ fixV Y := fun w hw => by
     rw [← c.fixV_fac₁] at hw ⊢
-    exact fixV_mapsTo_of_comm hcomm hw
+    exact H13.A6.SzMod.map_mem_fixV hcomm hw
   obtain ⟨γ, hγ⟩ := c.exists_rmat hU (fun A => hcomm _ ⟨A, rfl⟩)
   obtain ⟨γ', hγ'⟩ := c.exists_rmat hU' (fun A => hcomm' _ ⟨A, rfl⟩)
   have hinv : γ' * γ = 1 := by

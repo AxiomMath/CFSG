@@ -3,6 +3,9 @@ module
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61A7
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64Cop
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -79,7 +82,7 @@ theorem swap_eq_of_mem_rootFour_sup {F : Subgroup (Perm (Fin 7))} (hF : IsRootFo
   have ht2 : orderOf t = 2 := by
     obtain ⟨a, b, hab, rfl⟩ := ht
     exact orderOf_eq_prime (by rw [sq]; exact Equiv.swap_mul_self a b) ht1
-  have htcard : t.support.card = 2 := Equiv.Perm.card_support_eq_two.2 ht
+  have htcard : t.supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.2 ht
   have hdisj : ∀ f ∈ F, f.Disjoint t := fun f hf i => by
     by_cases h : f i = i
     · exact Or.inl h
@@ -88,9 +91,9 @@ theorem swap_eq_of_mem_rootFour_sup {F : Subgroup (Perm (Fin 7))} (hF : IsRootFo
     intro f hf q hq
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
     exact (Commute.zpow_right ((hdisj f hf).commute) m).eq
-  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hg
-  have hgcard : (f * q).support.card = 2 := Equiv.Perm.card_support_eq_two.2 hgs
-  rcases mem_zpowers_two ht2 hq with rfl | rfl
+  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
+  have hgcard : (f * q).supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.2 hgs
+  rcases eq_one_or_eq_of_mem_zpowers_two ht2 hq with rfl | rfl
   · exfalso
     rw [mul_one] at hgcard
     by_cases hf1 : f = 1
@@ -99,8 +102,8 @@ theorem swap_eq_of_mem_rootFour_sup {F : Subgroup (Perm (Fin 7))} (hF : IsRootFo
   · by_cases hf1 : f = 1
     · rw [hf1, one_mul]
     · exfalso
-      have h1 : (f * q).support = f.support ∪ q.support := (hdisj f hf).support_mul
-      have h2 : Disjoint f.support q.support := Equiv.Perm.disjoint_iff_disjoint_support.1 (hdisj f hf)
+      have h1 : (f * q).supportFinset = f.supportFinset ∪ q.supportFinset := (hdisj f hf).supportFinset_mul
+      have h2 : Disjoint f.supportFinset q.supportFinset := Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 (hdisj f hf)
       rw [h1, Finset.card_union_of_disjoint h2, hsupp f hf hf1, hS, htcard] at hgcard
       omega
 
@@ -277,20 +280,13 @@ theorem exists_exp_two_lift {X Y : Type*} [Group X] [Finite X] [Group Y] (φ : X
 
 end Klein
 
-theorem klein_exp_alt5 : ∀ g : Perm (Fin 5), Equiv.Perm.sign g = 1 → g ^ 4 = 1 → g * g = 1 := by
-  decide +kernel
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem exists_klein_alt5 : ∃ A : Subgroup (Perm (Fin 5)), A ≤ alternatingGroup (Fin 5) ∧
     (∀ a ∈ A, a * a = 1) ∧ 4 ∣ Nat.card A := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 2 (alternatingGroup (Fin 5))))
   have hQ : Nat.card Q = 4 := by
-    rw [Sylow.card_eq_multiplicity, card_alt5]
+    rw [Sylow.card_eq_multiplicity, card_alternatingGroup_fin_five]
     norm_num [Nat.factorization]
   set A : Subgroup (Perm (Fin 5)) := (Q : Subgroup (alternatingGroup (Fin 5))).map
     (alternatingGroup (Fin 5)).subtype with hA
@@ -303,6 +299,6 @@ theorem exists_klein_alt5 : ∃ A : Subgroup (Perm (Fin 5)), A ≤ alternatingGr
     have hd : orderOf a ∣ Nat.card A := Subgroup.orderOf_dvd_natCard A ha
     rw [hAcard] at hd
     exact orderOf_dvd_iff_pow_eq_one.1 hd
-  exact klein_exp_alt5 a (Equiv.Perm.mem_alternatingGroup.1 (hAle ha)) h4
+  exact dec_sq a (Equiv.Perm.mem_alternatingGroup.1 (hAle ha)) h4
 
 end CFSG.GH74.GLS.Th2.Obs

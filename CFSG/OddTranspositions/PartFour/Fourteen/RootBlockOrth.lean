@@ -6,6 +6,7 @@ import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityOrthSymmetry
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaLinearInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataReindexGroups
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -134,7 +135,7 @@ theorem exists_polar_eq_pair_of_linearIndependent [FiniteDimensional K V]
   have hker : LinearMap.ker M = orthOfPair Q a b := by
     ext u
     rw [LinearMap.mem_ker, mem_orthOfPair_iff, Prod.ext_iff]
-    simp [M]
+    simp [M, polar_comm Q a u, polar_comm Q b u]
   have hV : 2 ≤ finrank K V := by simpa using hab.fintype_card_le_finrank
   have hMrange : LinearMap.range M = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
@@ -475,79 +476,6 @@ end SymmetryModel
 
 section Transport
 
-private theorem mul_self_eq_one_of_isometry_rank_eq_one {K : Type} [Field K] [CharP K 2] {d : ℕ}
-    {Q : QuadraticForm K (Fin d → K)} (hQ : Q.polarBilin.Nondegenerate) {s : GL (Fin d) K}
-    (hs : s ∈ matrixIsometries Q) (hr : ((s : Matrix (Fin d) (Fin d) K) - 1).rank = 1) :
-    s * s = 1 := by
-  set S : Matrix (Fin d) (Fin d) K := (s : Matrix (Fin d) (Fin d) K) with hSdef
-  have hiso : ∀ x, Q (S *ᵥ x) = Q x := (mem_matrixIsometries_iff Q s).mp hs
-  have hpol : ∀ x y, polar Q (S *ᵥ x) (S *ᵥ y) = polar Q x y := fun x y => by
-    rw [polar, polar, ← Matrix.mulVec_add, hiso, hiso, hiso]
-  rw [Matrix.rank] at hr
-  obtain ⟨w, hw0, hw⟩ := finrank_eq_one_iff'.mp hr
-  set w' : Fin d → K := (w : Fin d → K) with hw'def
-  have hw'0 : w' ≠ 0 := fun h => hw0 (Subtype.ext h)
-  have hc : ∀ x, ∃ a : K, S *ᵥ x = x + a • w' := by
-    intro x
-    obtain ⟨a, ha⟩ := hw ⟨_, LinearMap.mem_range_self (S - 1).mulVecLin x⟩
-    refine ⟨a, ?_⟩
-    have h : a • w' = (S - 1) *ᵥ x := congrArg Subtype.val ha
-    rw [h, Matrix.sub_mulVec, Matrix.one_mulVec]
-    abel
-  have hww : polar Q w' w' = 0 := by rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-  obtain ⟨μ, hμ⟩ := hc w'
-  have hkey : ∀ y, μ * polar Q y w' = 0 := by
-    intro y
-    obtain ⟨a, ha⟩ := hc y
-    have h := hpol y w'
-    rw [ha, hμ] at h
-    simp only [polar_add_left, polar_add_right, polar_smul_left, polar_smul_right, hww,
-      smul_eq_mul] at h
-    linear_combination h
-  have hSw : S *ᵥ w' = w' := by
-    by_cases hμ0 : μ = 0
-    · rw [hμ, hμ0, zero_smul, add_zero]
-    · exfalso
-      apply hw'0
-      apply hQ.1
-      intro y
-      rw [polarBilin_apply_apply, polar_comm]
-      exact (mul_eq_zero.mp (hkey y)).resolve_left hμ0
-  have hSS : ∀ x, S *ᵥ (S *ᵥ x) = x := by
-    intro x
-    obtain ⟨a, ha⟩ := hc x
-    rw [ha, Matrix.mulVec_add, Matrix.mulVec_smul, ha, hSw, add_assoc, ← add_smul,
-      CharTwo.add_self_eq_zero, zero_smul, add_zero]
-  apply Units.ext
-  rw [Units.val_mul, Units.val_one]
-  apply Matrix.toLin'.injective
-  refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, Matrix.one_mulVec]
-  exact hSS x
-
-private theorem nondegenerate_reindex_of_nondegenerate {ι K : Type} [Field K] {d : ℕ}
-    (e : ι ≃ Fin d) {Q₀ : QuadraticForm K (ι → K)} (hQ₀ : Q₀.polarBilin.Nondegenerate) :
-    (reindexQuadraticForm e Q₀).polarBilin.Nondegenerate := by
-  have hpol : ∀ y z, polar (reindexQuadraticForm e Q₀) y z =
-      polar Q₀ ((reindexVectorEquiv (K := K) e).symm y)
-        ((reindexVectorEquiv (K := K) e).symm z) := by
-    intro y z
-    simp only [polar, reindexQuadraticForm, QuadraticMap.comp_apply, LinearEquiv.coe_coe,
-      map_add]
-  have hsep : ∀ x : Fin d → K, (∀ y, polar (reindexQuadraticForm e Q₀) x y = 0) → x = 0 := by
-    intro x hx
-    have h0 : (reindexVectorEquiv (K := K) e).symm x = 0 := by
-      apply hQ₀.1
-      intro y
-      have h := hx (reindexVectorEquiv e y)
-      rwa [hpol, LinearEquiv.symm_apply_apply, ← polarBilin_apply_apply] at h
-    exact ((reindexVectorEquiv (K := K) e).symm.map_eq_zero_iff).mp h0
-  refine ⟨fun x hx => hsep x fun y => ?_, fun x hx => hsep x fun y => ?_⟩
-  · rw [← polarBilin_apply_apply]
-    exact hx y
-  · rw [polar_comm, ← polarBilin_apply_apply]
-    exact hx y
-
 private theorem exists_symmetry_model_of_rankOne_model {G ι F : Type} [Group G] [Fintype ι]
     [DecidableEq ι] [Field F] [Finite F] [CharP F 2] (hZ : Subgroup.center G = ⊥) {s : G}
     {Q₀ : QuadraticForm F (ι → F)} (hQ₀ : Q₀.polarBilin.Nondegenerate) {d : ℕ}
@@ -562,7 +490,7 @@ private theorem exists_symmetry_model_of_rankOne_model {G ι F : Type} [Group G]
         ∀ x : Fin d → F, Q x = 1 → ∃ t, IsConj s t ∧ φ t = symmetryGL Q x := by
   let σ : ι ≃ Fin d := Fintype.equivFinOfCardEq hd
   set Q := reindexQuadraticForm σ Q₀ with hQdef
-  have hQ : Q.polarBilin.Nondegenerate := nondegenerate_reindex_of_nondegenerate σ hQ₀
+  have hQ : Q.polarBilin.Nondegenerate := nondegenerate_reindexQuadraticForm σ hQ₀
   let φ : G →* GL (Fin d) F := (reindexMatrixEquiv σ).toMonoidHom.comp
     (O.subtype.comp (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center G))))
   have hmk : Function.Injective (QuotientGroup.mk' (Subgroup.center G)) := by
@@ -596,26 +524,13 @@ private theorem exists_symmetry_model_of_rankOne_model {G ι F : Type} [Group G]
         Matrix.submatrix_one_equiv]
     rw [h, Matrix.rank_reindex]
     exact hr
-  have hs2 : φ s * φ s = 1 := mul_self_eq_one_of_isometry_rank_eq_one hQ (hφmem s) hrs
+  have hs2 : φ s * φ s = 1 := mul_self_eq_one_of_rank_eq_one hQ (hφmem s) hrs
   have hs1 : φ s ≠ 1 := by
     intro h
     rw [h, Units.val_one, sub_self, Matrix.rank_zero] at hrs
     exact zero_ne_one hrs
   obtain ⟨w, hw, hsw⟩ := OmegaRadical.exists_symmetry_of_rank_le_one hQ (hφmem s) hs2 hs1 hrs.le
   exact ⟨Q, φ, w, hQ, hφ, hrange, hw, hsw, fun x hx => exists_isConj_symmetry hQ φ hrange hw hsw hx⟩
-
-private theorem exists_ne_zero_ne_one_of_two_le {F : Type} [Field F] [Finite F] {f : ℕ}
-    (hf : 2 ≤ f) (hcard : Nat.card F = 2 ^ f) : ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-  by_contra! h
-  have hsurj : Function.Surjective (![0, 1] : Fin 2 → F) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨0, by simp [hx]⟩
-    · exact ⟨1, by simp [h x hx]⟩
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  rw [hcard, Nat.card_eq_fintype_card, Fintype.card_fin] at h1
-  have h2 : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
 
 end Transport
 
@@ -682,7 +597,7 @@ private theorem subsingleton_and_ne_of_isOrthReflection {X : Type} [Group X] {E 
   refine subsingleton_and_ne_of_symmetry_model hQ hm ?_ ψ hψ hrange hcls hs hv hψs
   rcases hmf with h6 | h2
   · exact Or.inl (by omega)
-  · refine Or.inr (exists_ne_zero_ne_one_of_two_le h2 ?_)
+  · refine Or.inr (LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one h2 ?_)
     rw [Nat.card_eq_fintype_card]
     exact hcard
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmMoves
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -73,12 +75,9 @@ theorem polar_single (d : Fin C.s → K × K) (x : C.W0) (i : Fin C.s) (c : K ×
   · intro l hl
     rw [Pi.single_eq_of_ne (Finset.ne_of_mem_erase hl), pn_zero_right]
 
-theorem tor_Φ (f : Fin C.s → ZMod 3) (d : Fin C.s → K × K) (x : C.W0) :
-    C.tor f (C.Φ (d, x)) = C.Φ (torC f d, x) := C.tor_acts f d x
-
 theorem tor_Φ_eq_iff (β : Fin C.s → ZMod 3) (d : Fin C.s → K × K) (x : C.W0) :
     C.tor β (C.Φ (d, x)) = C.Φ (d, x) ↔ ∀ i, β i ≠ 0 → d i = 0 := by
-  rw [tor_Φ, C.Φ.injective.eq_iff, Prod.mk.injEq, and_iff_left rfl]
+  rw [tor_acts, C.Φ.injective.eq_iff, Prod.mk.injEq, and_iff_left rfl]
   constructor
   · intro h i hi
     exact eq_zero_of_zpow_eq (β i) hi (d i) (congrFun h i)
@@ -110,7 +109,7 @@ theorem zpow_sq_add (a : ZMod 3) (ha : a ≠ 0) (c : K × K) :
 theorem phi3_Φ_eq_zero_iff (β : Fin C.s → ZMod 3) (d : Fin C.s → K × K) (x : C.W0) :
     C.tor β (C.tor β (C.Φ (d, x))) + C.tor β (C.Φ (d, x)) + C.Φ (d, x) = 0 ↔
       x = 0 ∧ ∀ i, β i = 0 → d i = 0 := by
-  simp only [tor_Φ]
+  simp only [tor_acts]
   rw [← map_add, ← map_add, Prod.mk_add_mk, Prod.mk_add_mk, C.Φ.map_eq_zero_iff, Prod.mk_eq_zero]
   have hx : x + x + x = x := by rw [ChoiceTwo.add_self_eq_zero_of_charTwo (K := K), zero_add]
   rw [hx]

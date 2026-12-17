@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.SP.GlueBN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

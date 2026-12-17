@@ -14,15 +14,6 @@ open CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise
 
-private theorem commV_eq_top_of_singleton_conjSet {W : Type} [CommGroup W]
-    {R Y : Subgroup (MulAut W)}
-    (hsum : IsDirSumOver (conjSet R Y) commV) (hR1 : conjSet R Y = {R}) : commV R = ⊤ := by
-  rw [eq_top_iff, ← hsum.2]
-  refine iSup_le fun X => ?_
-  have hX : (X : Subgroup (MulAut W)) = R :=
-    Set.mem_singleton_iff.mp ((Set.ext_iff.mp hR1 _).mp X.2)
-  rw [hX]
-
 theorem w4Thm13_10_swapping {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {Y L K : Subgroup (MulAut W)} (hO2 : O2Trivial Y)
     (hB : IsBasicModule Y) (hcL : IsComponentOf L Y) (hcK : IsComponentOf K Y)
@@ -36,7 +27,7 @@ theorem w4Thm13_10_swapping {W : Type} [CommGroup W] [Finite W]
   classical
   obtain ⟨R, hRY, hsum, hLR, hnat, hR1⟩ :=
     exists_o4Plus_of_swapping hW hO2 hB hcL hcK haL haK hne hXn hsw htY ht2 htm htL
-  have hRtop : commV R = ⊤ := commV_eq_top_of_singleton_conjSet hsum hR1
+  have hRtop : commV R = ⊤ := Thm14_5.commV_eq_top_of_conjSet_eq hsum hR1
   have hEq : (⨆ g ∈ Y, L.map (MulAut.conj g).toMonoidHom) = ⁅R, R⁆ :=
     Thm14_5.iSup_map_conj_eq_commutator hcL.2.2 hRY hLR hnat hR1
   have hSup : (⨆ g ∈ Y, L.map (MulAut.conj g).toMonoidHom) = L ⊔ K :=

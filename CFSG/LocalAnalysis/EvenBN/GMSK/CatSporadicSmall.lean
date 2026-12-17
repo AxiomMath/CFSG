@@ -17,6 +17,8 @@ public import CFSG.Sporadic.SuzOddCore.CTIComponents
 public import CFSG.Sporadic.SuzOddCore.SmallAut
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.OuterFixedCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -38,7 +40,7 @@ theorem m11_fixedRootFree :
     hSL (fun G _ _ ⟨e⟩ t ht => compsSatisfy_centralizer_of_mulEquiv _ (isoInvariant_card_dvd 48)
       m11_centralizerIn_comps e t ht) (outer_comps_of_forall_inner (fun β => ?_) _)
   change β ∈ inner NativeSporadic.M11
-  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m11_center_eq_bot'
+  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
     CFSG.Sporadic.Schreier.m11_mulAut_card]
   trivial
 
@@ -64,7 +66,7 @@ theorem m22_fixedRootFree :
       (isoInvariant_card_dvd 384) m22_centralizerIn_comps e t ht)
     (fun G _ _ _ ⟨e⟩ β hβ2 hβ => ?_)
   exact CompsSatisfy.of_mulEquiv isoInvariant_not_three_dvd (fixSubTransportEquiv e β)
-    (m22_outer_comps _ (transportAut_mul_self e (mul_self_eq_one_of_orderOf_eq_two hβ2))
+    (m22_outer_comps _ (transportAut_mul_self e (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2))
       (transportAut_not_mem_inner e hβ))
 
 theorem m23_fixedRootFree :
@@ -74,7 +76,7 @@ theorem m23_fixedRootFree :
       compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd m23_centralizerIn_comps e
         t ht) (outer_comps_of_forall_inner (fun β => ?_) _)
   change β ∈ inner NativeSporadic.M23
-  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m23_center_eq_bot'
+  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
     CFSG.Sporadic.Schreier.m23_mulAut_card]
   trivial
 
@@ -85,7 +87,7 @@ theorem m24_fixedRootFree :
       compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd m24_centralizerIn_comps e
         t ht) (outer_comps_of_forall_inner (fun β => ?_) _)
   change β ∈ inner NativeSporadic.M24
-  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m24_center_eq_bot'
+  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
     CFSG.Sporadic.Schreier.m24_mulAut_card]
   trivial
 
@@ -105,12 +107,12 @@ theorem j4_fixedRootFree :
     e.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat)
   have hcard : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer G) =
       Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer CFSG.Sporadic.J4.J) :=
-    @CFSG.Sporadic.J4Schreier.card_outer_congr G CFSG.Sporadic.J4.J _
+    @RankThree.PartOne.card_outer_eq_of_mulEquiv G CFSG.Sporadic.J4.J _
       (Subgroup.toGroup CFSG.Sporadic.J4.J) eJ
   have hodd : Odd (Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer G)) := by
     rw [hcard]
     exact CFSG.Sporadic.J4Schreier.CTU_J4_outer_automorphism_group_odd_order
-  exact hβ (mem_inner_of_odd_card_outer hodd (mul_self_eq_one_of_orderOf_eq_two hβ2))
+  exact hβ (mem_inner_of_odd_card_outer hodd (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2))
 
 open CFSG.Sporadic.SmallOddCore (AutModel) in
 theorem autModel_map_eqLocus {M : Type*} [Group M] {P R : Subgroup M} (hm : AutModel P R)
@@ -354,7 +356,7 @@ theorem mcl_fixedRootFree :
     interval_cases n <;> norm_num at h
   exact sporadicFixedRootFree_of_comps (isoInvariant_quotient_center_equiv mclX)
     (isoInvariant_card_quotient_center _) hSLi hSLo (fun G _ _ ⟨e⟩ t ht => mcl_inner_comps e t ht)
-    (fun G _ _ _ ⟨e⟩ β hβ2 hβ => mcl_outer_comps e β (mul_self_eq_one_of_orderOf_eq_two hβ2) hβ)
+    (fun G _ _ _ ⟨e⟩ β hβ2 hβ => mcl_outer_comps e β (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ)
 
 theorem he_fixedRootFree :
     SporadicFixedRootFree .He := by

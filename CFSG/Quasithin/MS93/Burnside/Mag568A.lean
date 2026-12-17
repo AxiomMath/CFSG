@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.Burnside.SL3GZ461B
 public import CFSG.Quasithin.MS93.S4A44Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -111,41 +113,6 @@ theorem burnsideMag568_zE_def (h : PUHyp M T L) (E : Subgroup (puAmalgam h.le).U
         Z ≤ Uloc h.le L (baseA _) ⊓ Subgroup.centralizer (ZM _ μ : Set (puAmalgam h.le).Universal) ∧
         ⁅Uloc h.le L (baseA _), ZM _ μ⁆ ≠ ⁅Uloc h.le L (baseA _), ZM _ μ'⁆)
 
-theorem mag568_mem_normalizer_centralizer {K : Type*} [Group K] {E : Subgroup K} {y : K}
-    (hy : y ∈ Subgroup.normalizer (E : Set K)) :
-    y ∈ Subgroup.normalizer (Subgroup.centralizer (E : Set K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff] at hy ⊢
-  intro z
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hz e he
-    have he' : y⁻¹ * e * y ∈ E := (hy _).mpr (by simpa [mul_assoc] using he)
-    have := hz _ he'
-    calc e * (y * z * y⁻¹) = y * ((y⁻¹ * e * y) * z) * y⁻¹ := by group
-      _ = y * (z * (y⁻¹ * e * y)) * y⁻¹ := by rw [this]
-      _ = y * z * y⁻¹ * e := by group
-  · intro hz e he
-    have h' : y * (e * z) * y⁻¹ = y * (z * e) * y⁻¹ :=
-      calc y * (e * z) * y⁻¹ = (y * e * y⁻¹) * (y * z * y⁻¹) := by group
-        _ = (y * z * y⁻¹) * (y * e * y⁻¹) := hz _ ((hy e).mp he)
-        _ = y * (z * e) * y⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h')
-
-theorem mag568_conj_mem_normalizer_map {K : Type*} [Group K] {H : Subgroup K} {y : K} (g : K)
-    (hy : y ∈ Subgroup.normalizer (H : Set K)) :
-    g * y * g⁻¹ ∈ Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup K) : Set K) := by
-  have key : ∀ w, w ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * w * g ∈ H := by
-    intro w
-    constructor
-    · rintro ⟨u, hu, rfl⟩
-      simpa [mul_assoc] using hu
-    · intro hw
-      exact ⟨_, hw, by simp [mul_assoc]⟩
-  rw [Subgroup.mem_normalizer_iff] at hy ⊢
-  intro w
-  rw [key, key, hy (g⁻¹ * w * g)]
-  rw [show g⁻¹ * (g * y * g⁻¹ * w * (g * y * g⁻¹)⁻¹) * g = y * (g⁻¹ * w * g) * y⁻¹ by group]
-
 theorem mag568_gamma_ne_geo_one (h : PUHyp M T L) (_hU : IsSL3U M T L)
     (hb : 2 < critDist (puAmalgam h.le)) {E : Subgroup (puAmalgam h.le).Universal}
     (_hEf : E ≤ S34F.flat h (baseA _)) (hET : Qv _ (baseB _) ≤ Subgroup.normalizer (E : Set (puAmalgam h.le).Universal))
@@ -173,7 +140,7 @@ theorem mag568_gamma_ne_geo_one (h : PUHyp M T L) (_hU : IsSL3U M T L)
       S4A.stab_le_normalizer_uloc h _ (qv_le_stab_of_adj _ (adj_baseA_baseB _).symm hy)
     have hyZ : y ∈ Subgroup.normalizer ((Uloc h.le L (baseA _) ⊓
         Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) : Subgroup _) : Set _) :=
-      Subgroup.inf_normalizer_le_normalizer_inf ⟨hyU, mag568_mem_normalizer_centralizer (hET hy)⟩
+      Subgroup.inf_normalizer_le_normalizer_inf ⟨hyU, mem_normalizer_centralizer_of_mem (hET hy)⟩
     simpa [mag568_zE] using mag568_conj_mem_normalizer_map g hyZ
   · exact stab_le_normalizer_zm _ α (qv_le_stab_of_adj _ hadj (hZq hx))
 

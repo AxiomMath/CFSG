@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.MMCoord
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -202,7 +204,7 @@ namespace Aux
 
 omit [Finite G] in
 theorem uMat_mul_self {n : ℕ} (s : Fq n) : uMat s * uMat s = 1 := by
-  rw [uMat_mul, add_self_F, uMat_zero]
+  rw [uMat_mul, add_self_K, uMat_zero]
 
 theorem exists_rootGrp_of_isPGroup {F : Type} [Field F] [Finite F] {f : ℕ}
     (hf : Nat.card F = 2 ^ f) {X : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)}
@@ -225,7 +227,7 @@ theorem exists_rootGrp_of_isPGroup {F : Type} [Field F] [Finite F] {f : ℕ}
       nlinarith
     have hodd : ¬ 2 ∣ (2 ^ f) ^ 2 - 1 := by omega
     have hne : (2 ^ f) ^ 2 - 1 ≠ 0 := by omega
-    rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) hne, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   obtain ⟨p, hp⟩ := exists_point_eq_rootGrp Nat.prime_two hf (P := P.toSubgroup) hP

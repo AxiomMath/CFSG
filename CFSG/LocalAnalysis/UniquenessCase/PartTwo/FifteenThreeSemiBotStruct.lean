@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeSemiBotSpan
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

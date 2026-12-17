@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.Perm.C2J
 public import Certificates.Kernel.Misc.Perm.C2Q
+import CFSG.Init.GetElem
 
 public section
 
@@ -204,17 +205,17 @@ theorem qcheck_ok : co2FiveQCheck co2FiveQLit co2FiveLines = true := by
 theorem C0gen : ∀ k < 2, co2FiveC0GenArrs[k]! = permOfMat 22 co2FiveV (GC0 k) := by
   intro k hk
   interval_cases k
-  · rw [co2FiveC0GenArrs, get2_0]
+  · rw [co2FiveC0GenArrs, CFSG.arr2_get0]
     exact arr_eq (k := 2) (by norm_num)
-  · rw [co2FiveC0GenArrs, get2_1]
+  · rw [co2FiveC0GenArrs, CFSG.arr2_get1]
     exact arr_eq (k := 3) (by norm_num)
 
 theorem Agen : ∀ k < 2, co2FiveAGenArrs[k]! = permOfMat 22 co2FiveV (GQ k) := by
   intro k hk
   interval_cases k
-  · rw [co2FiveAGenArrs, get2_0]
+  · rw [co2FiveAGenArrs, CFSG.arr2_get0]
     exact arr_eq (k := 4) (by norm_num)
-  · rw [co2FiveAGenArrs, get2_1]
+  · rw [co2FiveAGenArrs, CFSG.arr2_get1]
     exact arr_eq (k := 5) (by norm_num)
 
 theorem gGC0 : ∀ k < 2, Good (GC0 k) := by

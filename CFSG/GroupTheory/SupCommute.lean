@@ -82,12 +82,6 @@ theorem isMulCommutative_of_card_two (A : Subgroup G) (h : Nat.card A = 2) :
   have : IsCyclic A := isCyclic_of_prime_card (p := 2) h
   infer_instance
 
-theorem commute_of_mem_of_isMulCommutative {A : Subgroup G}
-    (hA : IsMulCommutative A) {a a' : G} (ha : a ∈ A) (ha' : a' ∈ A) : Commute a a' := by
-  have h : a ∈ Subgroup.centralizer (A : Set G) :=
-    (Subgroup.le_centralizer_iff_isMulCommutative (K := A)).mpr hA ha
-  exact (Subgroup.mem_centralizer_iff.mp h a' ha').symm
-
 theorem commutator_sup_le_commutator_right {A B : Subgroup G}
     (hAA : ∀ a ∈ A, ∀ a' ∈ A, Commute a a')
     (hAB : ∀ a ∈ A, ∀ b ∈ B, Commute a b) :

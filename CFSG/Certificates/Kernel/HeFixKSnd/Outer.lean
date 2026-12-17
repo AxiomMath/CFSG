@@ -3,6 +3,8 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
 public import CFSG.Certificates.Kernel.HeFixKSnd.Search
+import CFSG.Certificates.Kernel.LocalCompPinSnd.Conj
+import CFSG.Init.Prelude
 
 public section
 
@@ -12,25 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.HexaK 
 open CFSG.PSL3Four.Native CFSG.Monster.B.Co2.Native CFSG.KC.HeFixK
 open CFSG.ComponentClassification.GrSLit.HeldFix CFSG.Sporadic.SmallOddCore
 open CFSG.KLie.CT (fget)
-
-theorem out1_rec_eq (step : Nat → Nat → Nat) (N : Nat) :
-    ∀ r, r ≤ N → ∀ c, Nat.rec (motive := fun _ => Nat → Nat) (fun c => c)
-      (fun r ih c => strictN (step (Nat.sub (Nat.sub N r) 1) c) ih) r c =
-        (List.range' (N - r) r).foldl (fun c j => step j c) c := by
-  intro r
-  induction r with
-  | zero => intro _ c; rfl
-  | succ r ih =>
-    intro hr c
-    have h1 : N - (r + 1) = N - r - 1 := by omega
-    have h2 : N - r - 1 + 1 = N - r := by omega
-    have e : List.range' (N - (r + 1)) (r + 1) = (N - r - 1) :: List.range' (N - r) r := by
-      rw [h1, List.range'_succ, h2]
-    show strictN (step (N - r - 1) c)
-        (Nat.rec (motive := fun _ => Nat → Nat) (fun c => c)
-          (fun r ih c => strictN (step (Nat.sub (Nat.sub N r) 1) c) ih) r) =
-        (List.range' (N - (r + 1)) (r + 1)).foldl (fun c j => step j c) c
-    rw [strictN_app, ih (by omega) (step (N - r - 1) c), e, List.foldl_cons]
 
 theorem out1_foldl_steps {step : Nat → Nat → Nat} (hz : ∀ k, step k 0 = 0) :
     ∀ (L : List Nat) (c : Nat), L.foldl (fun c j => step j c) c ≠ 0 →
@@ -58,7 +41,7 @@ theorem out1_pair_trip {N : Nat} {T : Nat → Nat} {IT WT a c j : Nat}
     (hcomm : comm 32 6 (T j) a = true) :
     tripK N T a (T j) (fget WT (c - 1) 30) = true := by
   unfold pairK at h
-  simp only [strictN_app, nIf_ite] at h
+  simp only [QMdlK.strictN_q, nIf_eq] at h
   split_ifs at h with h1 h2
   · exact absurd rfl h
   · exact h2
@@ -70,7 +53,7 @@ theorem out1_outerAt_inner {TA : Nat → Nat} {N : Nat} {T : Nat → Nat} {IT WT
     (hnot : inL N T (TA i) = false) :
     innerK N T IT WT (TA i) c ≠ 0 := by
   unfold outerAt at h
-  simp only [strictN_app, nIf_ite] at h
+  simp only [QMdlK.strictN_q, nIf_eq] at h
   split_ifs at h with h1 h2
   · exact absurd rfl h
   · exact absurd (h2.symm.trans hnot) (by decide)
@@ -83,13 +66,13 @@ theorem outerK_spec {NA N IT WT : Nat} {TA T : Nat → Nat} (h : 0 < outerK NA T
   intro i hi hsq hnot j hj hbit hcomm
   have hO : outerK NA TA N T IT WT =
       (List.range' 0 NA).foldl (fun c k => outerAt TA N T IT WT k c) 1 := by
-    have := out1_rec_eq (fun k c => outerAt TA N T IT WT k c) NA NA (Nat.le_refl NA) 1
+    have := LocalComp.PinSnd.rec_eq_foldl (fun k c => outerAt TA N T IT WT k c) NA NA (Nat.le_refl NA) 1
     rw [Nat.sub_self] at this
     exact this
   have hzo : ∀ k, (fun k c => outerAt TA N T IT WT k c) k 0 = 0 := by
     intro k
     show strictN (TA k) (fun _ => 0) = 0
-    rw [strictN_app]
+    rw [QMdlK.strictN_q]
   have hO0 : (List.range' 0 NA).foldl (fun c k => outerAt TA N T IT WT k c) 1 ≠ 0 := by
     intro h0
     have h1 := hO.trans h0
@@ -102,7 +85,7 @@ theorem outerK_spec {NA N IT WT : Nat} {TA T : Nat → Nat} (h : 0 < outerK NA T
   have hIn : ∀ a d, innerK N T IT WT a d =
       (List.range' 0 N).foldl (fun c' k => pairK N T IT WT a c' k) d := by
     intro a d
-    have := out1_rec_eq (fun k c' => pairK N T IT WT a c' k) N N (Nat.le_refl N) d
+    have := LocalComp.PinSnd.rec_eq_foldl (fun k c' => pairK N T IT WT a c' k) N N (Nat.le_refl N) d
     rw [Nat.sub_self] at this
     exact this
   have hzi : ∀ k, (fun k c' => pairK N T IT WT (TA i) c' k) k 0 = 0 := fun k => rfl
@@ -120,7 +103,7 @@ theorem tabsOf_found {N : Nat} {T : Nat → Nat} {x : Nat} (_hT : ∀ i < N, PP 
     found (indexOf (tabsOf N T)) (tabsOf N T) (unpack 32 6 x) = true := by
   rw [CFSG.KS.PEnum.found_indexOf_iff]
   unfold inL at h
-  rw [strictB_app, anyN_eq, List.any_eq_true] at h
+  rw [CFSG.KS.Raw.strictB_eq, anyN_eq, List.any_eq_true] at h
   obtain ⟨i, hi, hb⟩ := h
   have hi' := List.mem_range.1 hi
   have e : x = T i := Nat.eq_of_beq_eq_true hb
@@ -129,7 +112,7 @@ theorem tabsOf_found {N : Nat} {T : Nat → Nat} {x : Nat} (_hT : ∀ i < N, PP 
 theorem bit_of_itK {N IT : Nat} {T : Nat → Nat} (h : itK N T IT = true) {j : Nat} (hj : j < N)
     (hs : Nat.beq (mul 32 6 (T j) (T j)) (pidn 32 6) = true) : bitK IT j = true := by
   have h1 := CFSG.KS.allN_spec h j hj
-  simp only [strictB_app] at h1
+  simp only [CFSG.KS.Raw.strictB_eq] at h1
   rw [hs] at h1
   revert h1
   cases bitK IT j <;> simp [CFSG.KC.HeAutK.eqB, CFSG.KLie.CT.notB]

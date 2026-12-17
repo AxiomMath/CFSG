@@ -77,7 +77,7 @@ theorem no_entrywise_conj_rootSL2_HSL {α a₂ : Fin Tag.E6.rank → ℤ} (hα :
     rw [rootChar_hsl]
     refine ⟨iform α γ, ?_, rfl⟩
     rcases hγ with hγ | rfl
-    · exact abs_iform_le_two hα hγ
+    · exact ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E6 hα hγ
     · have : iform α (0 : Fin Tag.E6.rank → ℤ) = 0 := by
         have := iform_smul_right 0 α α
         simpa using this
@@ -177,7 +177,7 @@ theorem Std8.fieldAutU_rationalComponent
     apply hker
     rw [MonoidHom.mem_ker] at hg ⊢
     exact congrArg Subtype.val hg
-  have hZ0 : Subgroup.center (↥G₀ ⧸ Subgroup.center ↥G₀) = ⊥ := center_quot_eq_bot hQ
+  have hZ0 : Subgroup.center (↥G₀ ⧸ Subgroup.center ↥G₀) = ⊥ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hQ
   have hZ' : Subgroup.center ↥G₀ = (StatedScalars (Fin 3) ↥F).subgroupOf G₀ :=
     (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hFcard (by norm_num)
       (by decide)).2
@@ -273,7 +273,7 @@ theorem Std8.fieldAutU_of_hom
   have hFA := Std8.fieldAutU_rationalComponent D hω i hrange η hζ hη h β hβ3 (fun r => by
     rw [hβ, hϕ₀])
   refine fieldAutU_of_central_epi p.rangeRestrict p.rangeRestrict_surjective ?_
-    (center_quot_eq_bot hG) α β (fun g => ?_) hFA
+    (LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hG) α β (fun g => ?_) hFA
   · intro g hg
     apply hker
     rw [MonoidHom.mem_ker] at hg ⊢

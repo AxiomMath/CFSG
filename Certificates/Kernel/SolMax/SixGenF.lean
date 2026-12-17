@@ -35,7 +35,7 @@ theorem entry_wit {e : Swaps × List Swaps} (he : e ∈ entries) :
   exact ⟨_, _, _, h2⟩
 
 theorem fact22257 {u v : Perm (Fin 9)} (hu2 : u * u = 1) (hv2 : v * v = 1) (huv : u * v = v * u)
-    (hu6 : u.support.card = 6) :
+    (hu6 : u.supportFinset.card = 6) :
     alternatingGroup (Fin 9) ≤ (centralizer {u} ⊓ alternatingGroup (Fin 9)) ⊔
       (centralizer {v} ⊓ alternatingGroup (Fin 9)) ⊔
       (centralizer {u * v} ⊓ alternatingGroup (Fin 9)) := by
@@ -98,11 +98,11 @@ theorem fact22257 {u v : Perm (Fin 9)} (hu2 : u * u = 1) (hv2 : v * v = 1) (huv 
     have h2 := hgs (tabOf (permOf l)) (List.mem_map.mpr ⟨l, hl, rfl⟩)
     rw [Bool.or_eq_true, Bool.or_eq_true] at h2
     rcases h2 with (h2 | h2) | h2
-    · exact mem_sup_left (mem_sup_left (mem_inf.mpr
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_inf.mpr
         ⟨mem_centralizer_singleton_iff.mpr (commute_of_commutes h2), haA⟩))
     · have h2' := commute_of_commutes h2
       rw [hev] at h2'
-      exact mem_sup_left (mem_sup_right (mem_inf.mpr
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_inf.mpr
         ⟨mem_centralizer_singleton_iff.mpr h2', haA⟩))
     · have h3 : commutes (tabOf (permOf l)) (tabOf (u₀' * v')) = true := by
         have h4 : tabOf (u₀' * v') = comp 9 (tabOf u₀') (tabOf (permOf e.1)) := by
@@ -110,7 +110,7 @@ theorem fact22257 {u v : Perm (Fin 9)} (hu2 : u * u = 1) (hv2 : v * v = 1) (huv 
           exact (tabRep_tabOf _).tab_eq ((tabRep_tabOf u₀').comp (tabRep_tabOf v'))
         rw [h4]
         exact h2
-      exact mem_sup_right (mem_inf.mpr
+      exact Subgroup.mem_sup_right (mem_inf.mpr
         ⟨mem_centralizer_singleton_iff.mpr (commute_of_commutes h3), haA⟩)
   set φ : Perm (Fin 9) →* Perm (Fin 9) := (MulAut.conj π⁻¹).toMonoidHom with hφdef
   have hφ : ∀ x, φ x = π⁻¹ * x * π := fun x => by simp [hφdef]

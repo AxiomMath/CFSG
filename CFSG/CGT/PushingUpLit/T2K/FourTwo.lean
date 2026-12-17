@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2K.Nat
 public import CFSG.CGT.PushingUpLit.T2K.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -12,36 +16,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {L M : Subgroup G} {n : ℕ}
 
-theorem nsmul_odd_eq {A : Type*} [AddCommGroup A] (hA : ∀ a : A, a + a = 0) {m : ℕ}
-    (hm : Odd m) (a : A) : m • a = a := by
-  obtain ⟨j, rfl⟩ := hm
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have : 2 * (j + 1) + 1 = (2 * j + 1) + 2 := by ring
-    rw [this, add_nsmul, ih, two_nsmul, hA, add_zero]
-
-theorem sl2_center_eq_bot {K : Type*} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Subgroup.mem_bot]
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h1 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-  have h3 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h1)
-  apply Subtype.ext
-  rw [← hrA, h3]
-  simp
-
 namespace NatBlock
 
 variable [Finite G]
 
 theorem comm_mem_blockU (h : NatBlock L n) {x : G} (hc : ∀ l ∈ L, ⁅x, l⁆ ∈ oTwoIn L) :
     ∀ l ∈ L, ⁅x, l⁆ ∈ blockU L :=
-  fun l hl => comm_mem_of_perfect h.perfect (oTwoIn_le L) (blockU_le_oTwoIn L) le_rfl hc l hl
+  fun l hl => comm_mem_of_perfect h.perfect (SixThree.oTwoIn_le L) (blockU_le_oTwoIn L) le_rfl hc l hl
 
 theorem center_le (h : NatBlock L n) :
     L ⊓ Subgroup.centralizer (L : Set G) ≤ oTwoIn L := by
@@ -56,7 +37,7 @@ theorem center_le (h : NatBlock L n) :
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_iff.1 hzc l l.2
-  rw [sl2_center_eq_bot, Subgroup.mem_bot] at h1
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at h1
   exact (D.φ_ker _).1 h1
 
 theorem odd_centralizes (h : NatBlock L n) {x : G} (hx : x ∈ Subgroup.normalizer (L : Set G))
@@ -144,7 +125,7 @@ theorem mem_cenQuot {hMN : M ≤ Subgroup.normalizer (L : Set G)} {x : G} :
 theorem exists_pow_mem_centralizer (h : NatBlock L n)
     (hMN : M ≤ Subgroup.normalizer (L : Set G)) {x : G} (hx : x ∈ cenQuot L M hMN) :
     ∃ k : ℕ, x ^ 2 ^ k ∈ Subgroup.centralizer (L : Set G) := by
-  obtain ⟨k, hk⟩ := SixThree.exists_pow_two_pow_odd_orderOf x
+  obtain ⟨k, hk⟩ := exists_odd_pow x
   refine ⟨k, ?_⟩
   have hxk : x ^ 2 ^ k ∈ cenQuot L M hMN := (cenQuot L M hMN).pow_mem hx _
   have := h.odd_centralizes (hMN hxk.1) hk hxk.2
@@ -218,7 +199,7 @@ theorem le_centralizer_of_two_quot (h : NatBlock L n) (hLM : L ≤ M)
       obtain ⟨k, hk⟩ := hX g g.2.1
       have hg : (g : G) ^ 2 ^ k ∈ L ⊓ Subgroup.centralizer (L : Set G) := ⟨L.pow_mem g.2.2 _, hk⟩
       have hO : (g : G) ^ 2 ^ k ∈ oTwoIn L := h.center_le hg
-      obtain ⟨i, hi⟩ := (isPGroup_oTwoIn L) ⟨_, hO⟩
+      obtain ⟨i, hi⟩ := (SixThree.isPGroup_oTwoIn L) ⟨_, hO⟩
       refine ⟨k + i, Subtype.ext ?_⟩
       have hi' : ((g : G) ^ 2 ^ k) ^ 2 ^ i = 1 := congrArg Subtype.val hi
       show (g : G) ^ 2 ^ (k + i) = 1

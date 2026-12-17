@@ -12,6 +12,9 @@ import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,21 +28,12 @@ namespace Step196Proof
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {y : G} {k : ℕ} (hk : y ^ 3 ^ k = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨k, Subtype.ext ?_⟩
-  change (y ^ n) ^ 3 ^ k = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-
 theorem le_inf_centralizer_sup_theta {L B : Subgroup G} (hB3 : IsPGroup 3 B)
     (hBC : B ≤ Sec4.thetaQuotCentralizer L) :
     L ≤ (L ⊓ Subgroup.centralizer (B : Set G)) ⊔ inSubgroup (aschbacherSolvableCore 3) L := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
-  have hθ3 : ¬ 3 ∣ Nat.card θL := (Sec6.theta_solvable_and_not_dvd L).2
+  have hθ3 : ¬ 3 ∣ Nat.card θL := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   intro l hl
   set α : B →* MulAut G := MulAut.conj.comp B.subtype
   obtain ⟨y, hy, hyfix⟩ := (CFSG.Semidihedral.Principal.coprime_invariant_coset_fixed 3 hB3 α θL
@@ -76,7 +70,7 @@ theorem normalizer_le_of_le (hctx : Ctx195 G A c L E M) {X : Subgroup G} (hXE : 
   have hE := hctx.isE27
   have h9 : 9 ≤ Nat.card X :=
     Step198DProof.nine_le_card_of_not_isCyclic (fun x hx => hE.1.2 x (hXE hx)) hX
-  exact (normalizer_le_gamma hXE (two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hXE)
+  exact (normalizer_le_gamma hXE (two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hXE)
     h9)).trans hctx.mem_scriptM.2
 
 theorem le_normalizer_of_ctx195 (hctx : Ctx195 G A c L E M) :
@@ -90,26 +84,16 @@ theorem theta_le_of_ctx195 (hctx : Ctx195 G A c L E M) :
   have hEθ : E ≤ Subgroup.normalizer (θL : Set G) :=
     (le_normalizer_of_ctx195 hctx).trans (Sec6.normalizer_le_normalizer_theta L)
   have hcop : Nat.Coprime 3 (Nat.card θL) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Sec6.theta_solvable_and_not_dvd L).2
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 3 2
     Nat.prime_three E θL hE.1 (by rw [hE.2]; norm_num) hEθ hcop
   rw [← hgen]
   refine iSup₂_le fun F hF => ?_
   have hFE : F ≤ E := hF.1
   have h2 : 2 ≤ CFSG.Open.pRank 3 F :=
-    two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hFE) (by rw [hF.2]; norm_num)
+    two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hFE) (by rw [hF.2]; norm_num)
   exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
     ((normalizer_le_gamma hFE h2).trans hctx.mem_scriptM.2))
-
-theorem thetaQuotMulAut_normalizerMonoidHom_of_mem {L : Subgroup G} (l : L) :
-    Sec4.thetaQuotMulAut L (L.normalizerMonoidHom ⟨l, Subgroup.le_normalizer l.2⟩) =
-      MulAut.conj (l : L ⧸ aschbacherSolvableCore 3 L) := by
-  ext x
-  induction x using QuotientGroup.induction_on with
-  | H x =>
-    rw [Sec4.thetaQuotMulAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    congr 1
 
 theorem exists_pow_mem_sup {L : Subgroup G}
     (hout : OutThreeClosed (L ⧸ aschbacherSolvableCore 3 L)) {S : Set G}
@@ -149,7 +133,7 @@ theorem exists_pow_mem_sup {L : Subgroup G}
   refine ⟨k, ?_⟩
   have hρl : ρ ⟨l, Subgroup.le_normalizer l.2⟩ =
       MulAut.conj (l : L ⧸ aschbacherSolvableCore 3 L) := by
-    rw [hρ, MonoidHom.comp_apply, thetaQuotMulAut_normalizerMonoidHom_of_mem l]
+    rw [hρ, MonoidHom.comp_apply, ON134.thetaQuotMulAut_of_mem l]
   obtain ⟨u, hu⟩ : ∃ u : Subgroup.normalizer (L : Set G),
       u = ⟨y, hKN hy⟩ ^ 3 ^ k * (⟨l, Subgroup.le_normalizer l.2⟩)⁻¹ := ⟨_, rfl⟩
   have hρu : ρ u = 1 := by
@@ -183,11 +167,11 @@ theorem thetaQuotCentralizer_le_of_ctx195 (hctx : Ctx195 G A c L E M) :
   set Y := T ⊔ θL with hY
   have hE := hctx.isE27
   have hT3 : IsPGroup 3 T := hE.isPGroup.to_le inf_le_left
-  have hθ3 : ¬ 3 ∣ Nat.card θL := (Sec6.theta_solvable_and_not_dvd L).2
+  have hθ3 : ¬ 3 ∣ Nat.card θL := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hTθ : T ≤ Subgroup.normalizer (θL : Set G) :=
     inf_le_right.trans (Sec6.le_normalizer_theta L)
   have hTY : T ≤ Y := le_sup_left
-  have hcardY := Sec6.card_sup_mul_card_inf hTθ
+  have hcardY := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hTθ
   rw [CFSG.GroupTheory.SteinbergBS.inf_eq_bot_of_isPGroup_of_not_dvd hθ3 hT3, Subgroup.card_bot,
     mul_one] at hcardY
   have hcY : Nat.card Y = Nat.card T * Nat.card θL := hcardY
@@ -198,7 +182,7 @@ theorem thetaQuotCentralizer_le_of_ctx195 (hctx : Ctx195 G A c L E M) :
     exact Nat.eq_of_mul_eq_mul_right hpos (by rw [hrel, mul_comm])
   have hSyl : IsSylowOf 3 T Y := isSylowOf_iff.mpr ⟨hTY, hT3, by rw [hrel']; exact hθ3⟩
   have hCY : Sec4.thetaQuotCentralizer L ≤ Subgroup.normalizer (Y : Set G) := by
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       have h1 : x⁻¹ * (a * x * a⁻¹) ∈ θL := (Sec6.mem_thetaQuotCentralizer_iff.mp ha).2 x hx.2
       rw [show a * x * a⁻¹ = x * (x⁻¹ * (a * x * a⁻¹)) by group]
@@ -239,10 +223,10 @@ theorem step196_of_outThreeClosed (h45 : Sec4.Item4_5) (h131 : Item131)
   have hSN : S ⊆ Subgroup.normalizer (L : Set G) := by
     rintro y ⟨hyH, k, hk⟩
     exact Sec12.le_normalizer_of_mem_thetaComponentsAt h45 hctx.toTheoremFourHyp hc3 hL
-      (isPGroup_zpowers_of_pow_eq_one hk) (Subgroup.zpowers_le.mpr hyH) (Subgroup.mem_zpowers y)
+      (a6vi_isPGroup_zpowers hk) (Subgroup.zpowers_le.mpr hyH) (Subgroup.mem_zpowers y)
   have hKN : K ≤ Subgroup.normalizer (L : Set G) := (Subgroup.closure_le _).mpr hSN
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem fun a ha x hx => ?_
+    refine le_normalizer_of_forall_conj fun a ha x hx => ?_
     have hle : K ≤ K.comap (MulAut.conj a).toMonoidHom := by
       refine (Subgroup.closure_le _).mpr fun y hy => Subgroup.subset_closure ?_
       obtain ⟨hyH, k, hk⟩ := hy
@@ -255,7 +239,7 @@ theorem step196_of_outThreeClosed (h45 : Sec4.Item4_5) (h131 : Item131)
     have hec : e ∈ Subgroup.centralizer ({c} : Set G) :=
       (sup_le (Sec6.le_centralizer_of_mem_thetaComponentsAt hL) (le_centralizer_of_mem hA.1.1 hcA))
         ((hctx.le_sup.trans inf_le_left) he)
-    exact Sec12.mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hec)
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_singleton_iff.mp hec)
   obtain ⟨Q, hEQ⟩ := (hE.isPGroup.comap_subtype (K := H)).exists_le_sylow
   set P₀ : Subgroup G := (Q : Subgroup H).map H.subtype with hP₀
   have hP₀H : IsSylowOf 3 P₀ H := ⟨Q, rfl⟩
@@ -273,7 +257,7 @@ theorem step196_of_outThreeClosed (h45 : Sec4.Item4_5) (h131 : Item131)
   set W := L ⊔ Sec4.thetaQuotCentralizer L with hW
   have hWM : W ≤ M := sup_le (le_of_ctx195 hctx) (thetaQuotCentralizer_le_of_ctx195 hctx)
   have hNW : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (W : Set G) := by
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp ha x).mp hx)
     · intro a ha x hx

@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Open.LocalVocabulary
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,26 +16,13 @@ section Aux
 
 variable {G : Type*} [Group G]
 
-theorem exists_mem_pow_mul_eq_mul_pow {B : Subgroup G} {b k : G} (hb : b ∈ B)
-    (hk : k ∈ Subgroup.normalizer (B : Set G)) (n : ℕ) :
-    ∃ b' ∈ B, (b * k) ^ n = b' * k ^ n := by
-  induction n with
-  | zero => exact ⟨1, B.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨b', hb', h⟩ := ih
-    have hkn : k ^ n ∈ Subgroup.normalizer (B : Set G) := pow_mem hk n
-    refine ⟨b' * (k ^ n * b * (k ^ n)⁻¹),
-      B.mul_mem hb' ((Subgroup.mem_normalizer_iff.1 hkn b).1 hb), ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
 theorem mem_of_sq_eq_one_of_mem_sup_of_odd {B K : Subgroup G} [Finite K]
     (hK : K ≤ Subgroup.normalizer (B : Set G)) (hodd : Odd (Nat.card K)) {x : G}
     (hx : x ∈ B ⊔ K) (hx2 : x ^ 2 = 1) : x ∈ B := by
   have hx' : x ∈ ((B ⊔ K : Subgroup G) : Set G) := hx
   rw [Subgroup.coe_mul_of_right_le_normalizer_left B K hK] at hx'
   obtain ⟨b, hb, k, hk, rfl⟩ := hx'
-  obtain ⟨b', hb', h⟩ := exists_mem_pow_mul_eq_mul_pow hb (hK hk) (Nat.card K)
+  obtain ⟨b', hb', h⟩ := mul_pow_mem_of_normalizes hb (hK hk) (Nat.card K)
   have hkm : k ^ Nat.card K = 1 :=
     orderOf_dvd_iff_pow_eq_one.1 (Subgroup.orderOf_dvd_natCard K hk)
   obtain ⟨j, hj⟩ := hodd
@@ -68,18 +56,6 @@ theorem eq_bot_or_eq_of_conj_closed {B S : Subgroup G} (hSB : S ≤ B) {h : G}
       obtain ⟨k, hk⟩ := htrans (s : G) (hSB s.2) hs1' b' hb' hb1
       rw [← hk]
       exact hpow k
-
-theorem conj_mem_centralizer_of_mem_normalizer {S : Set G} {h c : G}
-    (hh : h ∈ Subgroup.normalizer S) (hc : c ∈ Subgroup.centralizer S) :
-    h * c * h⁻¹ ∈ Subgroup.centralizer S := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro r hr
-  have hr' : h⁻¹ * r * h ∈ S := by
-    simpa using (Subgroup.mem_set_normalizer_iff.1 (inv_mem hh) r).1 hr
-  have key := hc _ hr'
-  calc r * (h * c * h⁻¹) = h * ((h⁻¹ * r * h) * c) * h⁻¹ := by group
-    _ = h * (c * (h⁻¹ * r * h)) * h⁻¹ := by rw [key]
-    _ = (h * c * h⁻¹) * r := by group
 
 end Aux
 
@@ -150,12 +126,6 @@ private theorem conj_mul_eq_conj_of_comm {l b r : Mb} (hbr : r * b = b * r) :
   calc l * b * r * (l * b)⁻¹ = l * (b * r) * b⁻¹ * l⁻¹ := by group
     _ = l * (r * b) * b⁻¹ * l⁻¹ := by rw [← hbr]
     _ = l * r * l⁻¹ := by group
-
-private theorem inv_mul_comm_of_conj_eq {A A' x : Mb} (H : A * x * A⁻¹ = A' * x * A'⁻¹) :
-    A'⁻¹ * A * x = x * (A'⁻¹ * A) := by
-  calc A'⁻¹ * A * x = A'⁻¹ * (A * x * A⁻¹) * A := by group
-    _ = A'⁻¹ * (A' * x * A'⁻¹) * A := by rw [H]
-    _ = x * (A'⁻¹ * A) := by group
 
 theorem card_mul_card_le_card_mulAut [Finite Mb] {L B R : Subgroup Mb} [L.Normal] (hRL : R ≤ L)
     (hBR : B ≤ Subgroup.centralizer (R : Set Mb))
@@ -243,7 +213,7 @@ theorem false_of_m12_data {Mb : Type} [Group Mb] [Finite Mb] (L R B : Subgroup M
     have hclosed : ∀ s ∈ (Subgroup.centralizer (R : Set Mb) ⊓ L) ⊓ B,
         h * s * h⁻¹ ∈ (Subgroup.centralizer (R : Set Mb) ⊓ L) ⊓ B := by
       rintro s ⟨⟨hsC, hsL⟩, hsB⟩
-      exact ⟨⟨conj_mem_centralizer_of_mem_normalizer hhN hsC,
+      exact ⟨⟨Sporadic.SuzRecog.B0Twist.conj_mem_centralizer hhN hsC,
         (inferInstance : L.Normal).conj_mem s hsL h⟩, (Subgroup.mem_normalizer_iff.1 hhB s).1 hsB⟩
     rcases eq_bot_or_eq_of_conj_closed inf_le_right hclosed hhreg with hbot | hB
     · exact hbot
@@ -273,7 +243,7 @@ theorem false_of_m12_data {Mb : Type} [Group Mb] [Finite Mb] (L R B : Subgroup M
         h * s * h⁻¹ ∈ B ⊓ Subgroup.centralizer (L : Set Mb) := by
       rintro s ⟨hsB, hsC⟩
       exact ⟨(Subgroup.mem_normalizer_iff.1 hhB s).1 hsB,
-        conj_mem_centralizer_of_mem_normalizer hhL hsC⟩
+        Sporadic.SuzRecog.B0Twist.conj_mem_centralizer hhL hsC⟩
     rcases eq_bot_or_eq_of_conj_closed inf_le_left hclosed hhreg with hbot | hB
     · intro b hb hbc
       have hmem : b ∈ B ⊓ Subgroup.centralizer (L : Set Mb) :=

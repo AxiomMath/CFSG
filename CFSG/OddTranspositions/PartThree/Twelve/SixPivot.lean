@@ -30,6 +30,7 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizePieces
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -178,7 +179,7 @@ theorem not_isSolvable_of_isSymplecticTransvection {X : Type} [Group X] {s : X} 
     rw [h1] at hr
     simp [IsSymplecticTransvectionIn] at hr
   have hns : ¬ Group.IsSolvable (CFSG.Open.StatedSp k F) :=
-    CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect
+    AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect
   intro hX
   exact hns (Group.isSolvable_of_surjective
     (f := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X)))

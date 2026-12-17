@@ -17,29 +17,24 @@ section Scale
 
 variable {N : ℕ}
 
-theorem latGram_intSmul (k : ℤ) (B : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram (k • B) α β = k * latGram B α β := by
-  simp only [latGram, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
 theorem corootCoord_intSmul (p : ℕ) (k : ℤ) (hk : 0 < k) (B : Matrix (Fin N) (Fin N) ℤ)
     (α : Fin N → ℤ) : corootCoord p (k • B) α = corootCoord p B α := by
   funext i
-  simp only [corootCoord, latGram_intSmul]
+  simp only [corootCoord, StepTwoToralSmall.latGram_smul]
   rw [show 2 * (k * latGram B (Pi.single i 1) α) = k * (2 * latGram B (Pi.single i 1) α) by ring,
     Int.mul_ediv_mul_of_pos _ _ hk]
 
 theorem perp_intSmul (R : Set (Fin N → ℤ)) (k : ℤ) (hk : k ≠ 0) (B : Matrix (Fin N) (Fin N) ℤ)
     (α : Fin N → ℤ) : perp R (k • B) α = perp R B α := by
   ext β
-  simp only [perp, Set.mem_ofPred_eq, latGram_intSmul, mul_eq_zero, hk, false_or]
+  simp only [perp, Set.mem_ofPred_eq, StepTwoToralSmall.latGram_smul, mul_eq_zero, hk, false_or]
 
 theorem latLinked_intSmul (k : ℤ) (hk : k ≠ 0) (B : Matrix (Fin N) (Fin N) ℤ)
     (Φ : Set (Fin N → ℤ)) : latLinked (k • B) Φ = latLinked B Φ := by
   have h : (fun α β : Fin N → ℤ => α ∈ Φ ∧ β ∈ Φ ∧ latGram (k • B) α β ≠ 0) =
       fun α β => α ∈ Φ ∧ β ∈ Φ ∧ latGram B α β ≠ 0 := by
     funext α β
-    simp only [latGram_intSmul, ne_eq, mul_eq_zero, hk, false_or]
+    simp only [StepTwoToralSmall.latGram_smul, ne_eq, mul_eq_zero, hk, false_or]
   unfold latLinked
   rw [h]
 
@@ -68,16 +63,16 @@ theorem ggCartOK_basis {τ : Tag} (hcart : ggCartCheck τ = true) (j : Fin τ.ra
 theorem ggCartOK_reflect (τ : Tag) (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (h : ggCartOK τ α) :
     ggCartOK τ (reflect τ i α) := by
   have hdiv' : DivInv (Tag.symmetrizedCartan τ) (reflect τ i α) :=
-    divInv_transport _ (reflect τ i) (reflect_invol τ i) (latGram_reflect τ i) i
+    divInv_transport _ (reflect τ i) (CFSG.Blueprint.Chevalley.reflect_reflect τ i) (latGram_reflect τ i) i
       (fun l => ⟨τ.cartan i l, reflect_single τ i l⟩) h.1
   refine ⟨hdiv', fun β hβ => ?_⟩
   have hc : cartInt (Tag.symmetrizedCartan τ) (reflect τ i α) β =
       cartInt (Tag.symmetrizedCartan τ) α (reflect τ i β) :=
-    cartInt_transport _ (reflect τ i) (reflect_invol τ i) (latGram_reflect τ i) h.1 hdiv' β
+    cartInt_transport _ (reflect τ i) (CFSG.Blueprint.Chevalley.reflect_reflect τ i) (latGram_reflect τ i) h.1 hdiv' β
   have hg : latGram (Tag.symmetrizedCartan τ) (reflect τ i α) β =
       latGram (Tag.symmetrizedCartan τ) α (reflect τ i β) := by
     have h1 := latGram_reflect τ i α (reflect τ i β)
-    rwa [reflect_invol] at h1
+    rwa [CFSG.Blueprint.Chevalley.reflect_reflect] at h1
   rw [hc, hg]
   exact h.2 _ (IsRoot.reflect i hβ)
 

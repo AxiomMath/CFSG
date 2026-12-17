@@ -258,30 +258,6 @@ theorem sigmaGlue2_apply_q (p : ℕ) [Module (ZMod p) E] (hq : Function.Surjecti
 
 end Conj
 
-theorem conjClosure_commutator_glue2 {K T : Subgroup G} (hKperf : ⁅K, K⁆ = K) :
-    ⁅CFSG.Quasithin.conjClosure K T, CFSG.Quasithin.conjClosure K T⁆ =
-      CFSG.Quasithin.conjClosure K T := by
-  have hKK₀ : K ≤ CFSG.Quasithin.conjClosure K T := CFSG.Quasithin.le_conjClosure K T
-  have hK_le : K ≤ ⁅CFSG.Quasithin.conjClosure K T, CFSG.Quasithin.conjClosure K T⁆ := by
-    calc K = ⁅K, K⁆ := hKperf.symm
-      _ ≤ ⁅CFSG.Quasithin.conjClosure K T, CFSG.Quasithin.conjClosure K T⁆ :=
-        Subgroup.commutator_mono hKK₀ hKK₀
-  have hconj : ∀ t ∈ T, ∀ z ∈ K,
-      t * z * t⁻¹ ∈ ⁅CFSG.Quasithin.conjClosure K T, CFSG.Quasithin.conjClosure K T⁆ := by
-    intro t ht z hz
-    have hN : t ∈ Subgroup.normalizer ((CFSG.Quasithin.conjClosure K T : Subgroup G) : Set G) :=
-      CFSG.Quasithin.le_normalizer_conjClosure K T ht
-    have hmap := commutator_map_conj_le hN
-    exact hmap (Subgroup.mem_map_of_mem _ (hK_le hz))
-  have hle : CFSG.Quasithin.conjClosure K T ≤
-      ⁅CFSG.Quasithin.conjClosure K T, CFSG.Quasithin.conjClosure K T⁆ :=
-    CFSG.Quasithin.conjClosure_le hconj
-  refine le_antisymm ?_ hle
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-    (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
-
 end CFSG.Quasithin.H13.L827X.LBCaseBGlue2
 
 end

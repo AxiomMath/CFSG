@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLinTwo
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLift
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointTriple
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -197,7 +199,7 @@ theorem exists_borelData_three {P : Sylow 3 G} (hin : PPointThreeInputs) (hS : D
           (q ((a : GaloisField 3 n) ^ 2 * t) * xC ^ i)⁻¹ ∈ O := by
         rw [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker, map_mul, map_inv, hconjρ,
           mul_inv_cancel]
-      have := (O ⊔ W').mul_mem (mem_sup_left hker) (mem_sup_right hw')
+      have := (O ⊔ W').mul_mem (Subgroup.mem_sup_left hker) (Subgroup.mem_sup_right hw')
       rwa [inv_mul_cancel_right] at this
     obtain ⟨o, ho, w₀, hw₀, hnorm⟩ := exists_normalizing_lift hOcop hW'p hγW
     refine ⟨((o * w₀ * γ : C) : G), ?_, fun t => ?_⟩
@@ -300,7 +302,7 @@ theorem exists_borelData_three {P : Sylow 3 G} (hin : PPointThreeInputs) (hS : D
       obtain ⟨m, hm⟩ := mem_zpowers_iff.mp
         (mem_zpowers_of_pow_three_of_isCyclic hz'ord hc'3)
       have hcz : c ∈ zpowers z := ⟨m, by simpa using congrArg Subtype.val hm⟩
-      rcases mem_zpowers_of_pow_three hz3 hcz with h1 | h1 | h1
+      rcases eq_one_or_self_or_inv hz3 hcz with h1 | h1 | h1
       · exact ⟨0, by norm_num, by rw [h1, pow_zero]⟩
       · exact ⟨1, by norm_num, by rw [h1, pow_one]⟩
       · refine ⟨2, by norm_num, ?_⟩

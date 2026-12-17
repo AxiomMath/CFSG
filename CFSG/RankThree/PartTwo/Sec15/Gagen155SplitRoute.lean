@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec15.Item158StepsProofBlock
 public import CFSG.RankThree.PartTwo.Sec16.Item161Proof
 public import CFSG.RankThree.PartTwo.Sec19.Item194Inputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -69,13 +70,13 @@ theorem exists_end155N_le_of_ctx155w {A : Subgroup G} {c : G} {L : Subgroup G}
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := hJ0.1.1.2
   have hAP : A ≤ Subgroup.normalizer (P : Set G) := D.mem_p.prop.1.1.1.2.2
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-    (le_normalizer_sup hAP hAJ).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAP hAJ).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hQR : Q ≤ R := by
     have hQ𝓠 : Q ∈ scriptQ A (lB A) := mem_scriptQ_of_le D.mem_p.prop.1.1 D.le_qp hAQ
     have hNQ𝓠 : Q ⊓ Subgroup.normalizer (R : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hQ𝓠 inf_le_left
-        (Late.le_normalizer_inf hAQ (hAR.trans (Sec6.normalizer_le_normalizer_normalizer R)))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAR.trans (normalizer_le_normalizer_normalizer R)))
     have hNQN : Q ⊓ Subgroup.normalizer (R : Set G) ≤ n155 A K :=
       (le_delta hNQ𝓠 inf_le_right).trans (hclaim R hR1 le_rfl hRchar)
     have hRQN := hRQ h X K Y M T P J hC hmax hab hJM hJ0 hXJ D
@@ -149,7 +150,7 @@ theorem exists_end155N_le_of_ctx155w {A : Subgroup G} {c : G} {L : Subgroup G}
     · exfalso
       rw [hJX'] at e1
       have hc := Nat.card_congr (e1.symm.trans e2).toEquiv
-      rw [KFacts.KS14.card_nativeJ2, card_alternatingGroup_five] at hc
+      rw [KFacts.KS14.card_nativeJ2, card_alternatingGroup_fin_five] at hc
       norm_num at hc
   refine ⟨P, ⟨hJX' ▸ hJM, hJX' ▸ D.mem_p, D.le_tp, ?_, hclaim⟩, hRQ'.trans D.le_qp⟩
   rw [← hJX']

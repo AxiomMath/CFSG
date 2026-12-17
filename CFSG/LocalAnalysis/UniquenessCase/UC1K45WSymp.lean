@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45WSympAux
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Setup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -78,7 +79,7 @@ theorem sympData_of_form (hForm : SympForm) : SympData := by
           (Subgroup.center ↥X).map X.subtype).subgroupOf X) from
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hsup).toEquiv).symm]
     rw [subgroupOf_sup_eq_comap hπsurj hπker g,
-      card_comap_of_surjective π hπsurj (rangeSubgroup (conjEquiv hπsurj hπker g))]
+      Semidihedral.FixedFieldCentralizer.preimage_card π hπsurj (rangeSubgroup (conjEquiv hπsurj hπker g))]
     rw [show Nat.card ↥π.ker = Nat.card ↥(Subgroup.center ↥X) by rw [hπker],
       Subgroup.card_map_of_injective X.subtype_injective]
     rw [hφmk g]

@@ -3,24 +3,11 @@ module
 public import Mathlib.RepresentationTheory.Maschke
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
 namespace CFSG.GH74.BNPair
-
-private theorem maschke_zmod {p : ℕ} [Fact p.Prime] {D : Type*} [Group D] [Finite D]
-    (hD : Nat.Coprime p (Nat.card D)) {M : Type*} [AddCommGroup M] [Module (ZMod p) M]
-    (ρ : Representation (ZMod p) D M) (N : Submodule (ZMod p) M)
-    (hN : ∀ d, ∀ x ∈ N, ρ d x ∈ N) :
-    ∃ N' : Submodule (ZMod p) M, (∀ d, ∀ x ∈ N', ρ d x ∈ N') ∧ IsCompl N N' := by
-  have : NeZero (Nat.card D : ZMod p) :=
-    ⟨fun h => ((Nat.Prime.coprime_iff_not_dvd Fact.out).1 hD) ((ZMod.natCast_eq_zero_iff _ _).1 h)⟩
-  obtain ⟨σ', hσ'⟩ := ComplementedLattice.exists_isCompl
-    (⟨N, fun d _ hx => hN d _ hx⟩ : Subrepresentation ρ)
-  refine ⟨σ'.toSubmodule, fun d x hx => σ'.apply_mem_toSubmodule d hx, ?_⟩
-  rw [isCompl_iff, disjoint_iff, codisjoint_iff] at hσ' ⊢
-  exact ⟨congrArg Subrepresentation.toSubmodule hσ'.1,
-    congrArg Subrepresentation.toSubmodule hσ'.2⟩
 
 private theorem maschke_commGroup {p : ℕ} [Fact p.Prime] {D Q : Type*} [Group D] [Finite D]
     [CommGroup Q] (hD : Nat.Coprime p (Nat.card D)) (hQ : ∀ x : Q, x ^ p = 1)

@@ -147,3 +147,32 @@ structure FixPrimeHyp {Y : Type} [Group Y] [Finite Y] (L J : Subgroup Y) (p : �
   fix : ∀ l ∈ L, u * l * u⁻¹ = l → l ∈ J
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
+open CFSG.AGLEmbedding
+open scoped commutatorElement
+
+public theorem center_le_of_compParab {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
+    (hCP : CompParab L P) {z : ↥L} (hz : z ∈ Subgroup.center ↥L) : (z : Y) ∈ P := by
+  obtain ⟨-, T, ⟨hTL, -, -⟩, hN⟩ := hCP.parab
+  refine hN ⟨z.2, ?_⟩
+  show (z : Y) ∈ Subgroup.normalizer (T : Set Y)
+  rw [Subgroup.mem_normalizer_iff]
+  intro t
+  have hc : ∀ t' ∈ L, (z : Y) * t' = t' * z := fun t' ht' =>
+    congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨t', ht'⟩).symm
+  constructor
+  · intro ht
+    have := hc t (hTL ht)
+    rw [this, mul_inv_cancel_right]
+    exact ht
+  · intro ht
+    have htL : t ∈ L := by
+      have := L.mul_mem (L.mul_mem (L.inv_mem z.2) (hTL ht)) z.2
+      simpa [mul_assoc] using this
+    have := hc t htL
+    rwa [this, mul_inv_cancel_right] at ht
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex

@@ -129,10 +129,6 @@ theorem largeEvenRawDatum_exists_repack {lab : LargeEvenLabel} {Q : LargeEvenRaw
     | (obtain ⟨K, i1, i2, hK, hq⟩ := h
        exact ⟨_, _, _, _, hq, fun Q' hQ' => ⟨K, i1, i2, hK, hQ'⟩⟩)
 
-theorem cAll_of_forall {lab : LargeEvenLabel} {P : LargeEvenRawCont}
-    (h : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F) : MI.CAll lab P := fun _ hQ =>
-  CFSG.StandardType.Canonical.largeEvenRawDatum_mono (fun R _ I F hq => ⟨hq, h R I F⟩) hQ
-
 theorem marking_and_datumFacts {X : Type} [Group X] {p : ℕ} {P : LargeEvenMarkProp X}
     (hall : ∀ lab, LargeEvenInLambda2 lab → MI.CAll lab (DatumFacts p lab))
     (h : LargeEvenMarking X P) :
@@ -188,7 +184,7 @@ theorem rankBody_omegaPlusFour (K : Type) [Field K] [Finite K]
   have hE'le : E' ≤ E := by
     rintro _ ⟨x, -, rfl⟩
     exact x.2
-  have hE'ab : IsElemAbelian 3 E' := isElemAbelian_mono hE hE'le
+  have hE'ab : IsElemAbelian 3 E' := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hE'le
   have hE'card : Nat.card E' = 3 ^ 3 := by
     rw [hE', Subgroup.card_map_of_injective E.subtype_injective, hE₀]
   set σ := CFSG.HardMathSupport.Dickson.Bal207.D4Graph.isoAdj K with hσ
@@ -241,7 +237,7 @@ theorem datumFacts_all {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (lab : LargeEven
   have hconj : MI.CAll lab fun R _ I F =>
       ¬ (lab.tag = .triD4 ∧ p = 3) → CFSG.StandardType.GGRawFieldConj p R I F := by
     by_cases h3 : lab.tag = .triD4 ∧ p = 3
-    · exact cAll_of_forall fun R _ I F h => absurd h3 h
+    · exact I2015.cAll_of_forall fun R _ I F h => absurd h3 h
     · exact MI.CAll.mono (fun R _ I F hc _ => hc) (FP.canonRawFieldConj hp hp2 hlab h3)
   exact (MI.canonRawInn hp hp2 hlab).and
     ((FP.canonRawFieldCentral hlab).and ((rankBody_all hp hp2 lab hlab).and hconj))

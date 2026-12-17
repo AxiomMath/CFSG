@@ -134,7 +134,7 @@ theorem principal_Fourier_involution_square_sum (hn : 4 ≤ n)
         ∑ χ ∈ B, w χ * (basis.representation χ).character x)
         (fun x => 1 - cyclicLinearCharacter (e (r n) : G) (modulus n)
           ((modulus n / 2 : ℕ) : ℤ) x) := by
-    rw [characterPairing_finset_expansion_left]
+    rw [characterPairing_sum_left]
     exact Finset.sum_congr rfl fun χ _ => mul_comm _ _
   rw [hlin, characterPairing_zpowers_eq_sum_range hord]
   exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun v _ => hterm v)

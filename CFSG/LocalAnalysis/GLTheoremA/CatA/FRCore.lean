@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRDisp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -23,7 +24,7 @@ theorem eq_core_of_glaPComponent {p : ℕ} {S : Type} [Group S] [Finite S] {C E 
     (hperf : ∀ T : Subgroup S, T ≤ C → ⁅T, T⁆ = T → T ≤ E) {I : Subgroup S}
     (hI : GLAPComponent p C I) : I = E := by
   have hIE : I ≤ E := hperf I hI.1 (glaPComponent_perfect hI)
-  have hsn : CFSG.Open.IsSubnormal I E := isSubnormal_of_le_of_le hI.2.1 hIE hEC
+  have hsn : CFSG.Open.IsSubnormal I E := Quasithin.A3.subnormal_of_le_of_le hI.2.1 hIE hEC
   exact (CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsn hE).resolve_left
     (glaPComponent_ne_bot' hI)
 
@@ -44,10 +45,6 @@ theorem fixSub_indAut {G : Type} [Group G] {p : ℕ} {L : Subgroup G} {b : G}
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem ipart_eq_sSup {p : ℕ} (X : Subgroup G) :
-    GLAPLayer p X = sSup {J | GLAPComponent p X J} := rfl
-
-omit [Finite G] in
 theorem exists_component_of_ne_bot {p : ℕ} (X : Subgroup G) (h : GLAPLayer p X ≠ ⊥) :
     ∃ J, GLAPComponent p X J := by
   by_contra hc
@@ -65,7 +62,7 @@ theorem ipart_single {p : ℕ} (hp : p.Prime) {L : Subgroup G} {b : G}
     (hI : Ipart p L b ≠ ⊥) :
     ∃ J₀ : Subgroup G, GLAPComponent p (L ⊓ cx b) J₀ ∧ Ipart p L b = J₀ ∧
       chevTransfer p L J₀ = E := by
-  have hap : IsPGroup p (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup p (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   obtain ⟨J₀, hJ₀⟩ := exists_component_of_ne_bot (L ⊓ cx b) hI
   have hT : ∀ J, GLAPComponent p (L ⊓ cx b) J → chevTransfer p L J = E := fun J hJ =>
     eq_core_of_glaPComponent hE hEC hperf (glaPComponent_chevTransfer hp hb hap hJ)
@@ -75,12 +72,6 @@ theorem ipart_single {p : ℕ} (hp : p.Prime) {L : Subgroup G} {b : G}
     ⟨fun hJ => Set.mem_singleton_iff.2 (eq_of_chevTransfer_eq hp hb hap hJ hJ₀
       ((hT J hJ).trans (hT J₀ hJ₀).symm)), fun hJ => (Set.mem_singleton_iff.1 hJ) ▸ hJ₀⟩
   rw [this, sSup_singleton]
-
-theorem center_eq_bot_of_simple_nonab {K : Type*} [Group K] [IsSimpleGroup K] {x y : K}
-    (h : x * y ≠ y * x) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h0 | h0
-  · exact h0
-  · exact absurd (Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top x) y).symm h
 
 theorem nonempty_pSimple_equiv_of_simple {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finite S]
     {C E : Subgroup S} (hE : IsSimpleGroup ↥E) (hna : ∃ x y : ↥E, x * y ≠ y * x)
@@ -103,7 +94,7 @@ theorem nonempty_pSimple_equiv_of_simple {p : ℕ} (hp : p.Prime) {S : Type} [Gr
     (QuotientGroup.quotientMulEquivOfEq hN).trans QuotientGroup.quotientBot
   have : IsSimpleGroup (PQuot p E) := (MulEquiv.isSimpleGroup_congr e₁).mpr inferInstance
   have hZ : Subgroup.center (PQuot p E) = ⊥ :=
-    center_eq_bot_of_simple_nonab (x := e₁.symm x) (y := e₁.symm y)
+    center_eq_bot_of_ne (x := e₁.symm x) (y := e₁.symm y)
       fun h => hxy (e₁.symm.injective (by simpa using h))
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e₁⟩
 
@@ -116,7 +107,7 @@ theorem ipart_of_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G} 
   rw [fixSub_indAut hb] at hcore
   obtain ⟨E, hEC, hE, hna, hperf, h2, hchev⟩ := hcore
   obtain ⟨J₀, hJ₀, hIeq, hTE⟩ := ipart_single hp hb hbp hE hEC hperf hI
-  have hap : IsPGroup p (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup p (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   have hEcomp : GLAPComponent p (fixSubgroup (chevAut p L ⟨b, hb⟩)) E :=
     hTE ▸ glaPComponent_chevTransfer hp hb hap hJ₀
   obtain ⟨e₁⟩ := nonempty_pSimple_equiv_of_simple hp hE hna hEcomp
@@ -137,7 +128,7 @@ theorem exists_perfect_of_ipart {p : ℕ} (hp : p.Prime) {L : Subgroup G} {b : G
     (hb : b ∈ Subgroup.normalizer (L : Set G)) (hbp : b ^ p = 1) (hI : Ipart p L b ≠ ⊥) :
     ∃ T : Subgroup (PSimple p L), T ≤ FP.fixSub (indAut p L b hb) ∧ ⁅T, T⁆ = T ∧ T ≠ ⊥ := by
   obtain ⟨J, hJ⟩ := exists_component_of_ne_bot (L ⊓ cx b) hI
-  have h := glaPComponent_chevTransfer hp hb (isPGroup_zpowers_of_pow_eq_one hbp) hJ
+  have h := glaPComponent_chevTransfer hp hb (ggIsPGroup_zpowers hbp) hJ
   exact ⟨chevTransfer p L J, by rw [fixSub_indAut hb]; exact h.1, glaPComponent_perfect h,
     glaPComponent_ne_bot' h⟩
 

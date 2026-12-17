@@ -22,7 +22,7 @@ theorem not_nonempty_mulEquiv_fstar_of_ne (D : Data G) {L K : Subgroup G}
   rintro ⟨φ⟩
   have hcomp : barImage D.M L = barImage D.M K :=
     CFSG.GroupTheory.eq_of_isComponent_of_mulEquiv_prod hB φ
-      (PartTwo.s13_barImage_isComponent hL) (PartTwo.s13_barImage_isComponent hK)
-  exact hLK (barImage_injOn_calC hL hK hcomp)
+      (uc22p22l_barImage_isComponent hL) (uc22p22l_barImage_isComponent hK)
+  exact hLK (uc22p22u_calC_ext hL hK hcomp)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

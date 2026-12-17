@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Lat1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,36 +11,6 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
 
 variable {P : Type} [Group P] [Finite P]
-
-omit [Finite P] in
-theorem closure_comm_sq {s : Set P} (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a)
-    (hs : ∀ a ∈ s, a * a = 1) :
-    (∀ a ∈ closure s, ∀ b ∈ closure s, a * b = b * a) ∧ (∀ a ∈ closure s, a * a = 1) := by
-  have hcomm : ∀ a ∈ closure s, ∀ b ∈ closure s, a * b = b * a := by
-    intro a ha b hb
-    have hle : closure s ≤ centralizer s := by
-      rw [Subgroup.closure_le]
-      intro x hx
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro y hy
-      exact (hc y hy x hx)
-    have h1 : a ∈ centralizer s := hle ha
-    have h2 : a ∈ centralizer (closure s : Set P) := by rwa [Subgroup.centralizer_closure]
-    exact ((Subgroup.mem_centralizer_iff.1 h2) b hb).symm
-  refine ⟨hcomm, ?_⟩
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hs x hx
-  | one => simp
-  | mul x y hx hy hx1 hy1 =>
-    have hxy := hcomm x hx y hy
-    calc x * y * (x * y) = x * (y * x) * y := by simp only [mul_assoc]
-      _ = x * (x * y) * y := by rw [← hxy]
-      _ = (x * x) * (y * y) := by simp only [mul_assoc]
-      _ = 1 := by rw [hx1, hy1, one_mul]
-  | inv x hx hx1 =>
-    have : x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-    rw [this, hx1, inv_one]
 
 theorem three_dvd_of_free {α : Type*} [Finite α] (f : Function.End α)
     (hf : ∀ x, f (f (f x)) = x) (hfree : ∀ x, f x ≠ x) : 3 ∣ Nat.card α := by

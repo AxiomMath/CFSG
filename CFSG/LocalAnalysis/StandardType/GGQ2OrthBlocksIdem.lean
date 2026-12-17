@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2OrthBlocksGroup
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.CompPSp
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksIdem
 public import CFSG.ClassicalGroups.Orthogonal.MatrixIsometry
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -58,7 +59,7 @@ theorem orthIsComponentOfGlBlockCentralizer_holds : OrthIsComponentOfGlBlockCent
   have hsym : J * J = -1 := by
     change (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin (t + δ.val) ⊕ Fin (t + δ.val))
       (Fin (t + δ.val) ⊕ Fin (t + δ.val)) K) * Matrix.fromBlocks 0 1 (-1) 0 = -1
-    exact SpBlocks.symJ_mul_self (t + δ.val) (K := K)
+    exact symJ_mul_self (t + δ.val) (K := K)
   have hJdet : IsUnit J.det :=
     Matrix.isUnit_det_of_left_inverse (B := -J) (by rw [neg_mul, hsym, neg_neg])
   have hQadd : ∀ v w : Fin (t + δ.val) ⊕ Fin (t + δ.val) → K,

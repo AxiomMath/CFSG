@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E1Param
 public import CFSG.Quasithin.SteinbergBMAlternatingFiveProperSolvable
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -51,15 +53,6 @@ theorem eq_one_of_comm : ∀ g : Perm (Fin 5),
       g * (swap 0 1 * swap 1 2 * swap 2 3 * swap 3 4) =
         (swap 0 1 * swap 1 2 * swap 2 3 * swap 3 4) * g) → g = 1 := by
   decide +kernel
-
-theorem mem_normalizer_of_conj_le {X : Type*} [Group X] [Finite X] {W : Subgroup X} {g : X}
-    (h : ∀ w ∈ W, g * w * g⁻¹ ∈ W) : g ∈ Subgroup.normalizer (W : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : W.map (MulAut.conj g).toMonoidHom ≤ W := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem exists_conj_eq_V0 {V : Subgroup (Perm (Fin 5))} (hVA : V ≤ alternatingGroup (Fin 5))
     (hV4 : Nat.card ↥V = 4) :
@@ -127,7 +120,7 @@ theorem le_normalizer_or_alt_le {V K : Subgroup (Perm (Fin 5))}
   have hnot : ¬ (∀ v ∈ v0list, k' * v * k'⁻¹ ∈ v0list) := by
     intro h
     apply hkN
-    refine mem_normalizer_of_conj_le fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     rw [hmemV] at hw ⊢
     have := h _ hw
     have e : g * (k * w * k⁻¹) * g⁻¹ = k' * (g * w * g⁻¹) * k'⁻¹ := by rw [hk']; group
@@ -181,43 +174,11 @@ theorem le_normalizer_or_alt_le {V K : Subgroup (Perm (Fin 5))}
   rw [← heq]
   exact inf_le_left
 
-theorem not_isSolvable_alt : ¬ Group.IsSolvable ↥(alternatingGroup (Fin 5)) := by
-  intro h
-  apply Equiv.Perm.not_isSolvable_fin_5
-  exact Group.isSolvable_of_ker_le_range (alternatingGroup (Fin 5)).subtype Perm.sign
-    (fun x hx => ⟨⟨x, hx⟩, rfl⟩)
-
 theorem le_normalizer_of_isSolvable {V K : Subgroup (Perm (Fin 5))}
     (hVA : V ≤ alternatingGroup (Fin 5)) (hV4 : Nat.card ↥V = 4) (hVK : V ≤ K)
     (hK : Group.IsSolvable ↥K) : K ≤ Subgroup.normalizer (V : Set (Perm (Fin 5))) :=
   (le_normalizer_or_alt_le hVA hV4 hVK).resolve_right fun h =>
-    not_isSolvable_alt (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h))
-
-theorem alt_le_of_not_isSolvable {K : Subgroup (Perm (Fin 5))} (hK : ¬ Group.IsSolvable ↥K) :
-    alternatingGroup (Fin 5) ≤ K := by
-  by_contra h
-  apply hK
-  set A5 := alternatingGroup (Fin 5) with hA5
-  have hprop : (K ⊓ A5).subgroupOf A5 < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => h ?_
-    intro x hx
-    have : (⟨x, hx⟩ : ↥A5) ∈ (K ⊓ A5).subgroupOf A5 := by rw [htop]; trivial
-    exact this.1
-  have hs : Group.IsSolvable ↥((K ⊓ A5).subgroupOf A5) :=
-    SteinbergBM.alternating_five_proper_subgroup_solvable (by simp) hprop
-  have hs' : Group.IsSolvable ↥(A5.subgroupOf K) := by
-    let e : ↥(A5.subgroupOf K) →* ↥((K ⊓ A5).subgroupOf A5) :=
-      { toFun := fun x => ⟨⟨(x : ↥K), x.2⟩, ⟨(x : ↥K).2, x.2⟩⟩
-        map_one' := rfl
-        map_mul' := fun _ _ => rfl }
-    refine Group.isSolvable_of_isSolvable_injective (f := e) ?_
-    intro x y hxy
-    have := congrArg (fun z : ↥((K ⊓ A5).subgroupOf A5) => ((z : ↥A5) : Perm (Fin 5))) hxy
-    exact Subtype.ext (Subtype.ext this)
-  exact Group.isSolvable_of_ker_le_range (A5.subgroupOf K).subtype
-    (Perm.sign.comp K.subtype) (fun x hx => ⟨⟨x, by
-      rw [Subgroup.mem_subgroupOf]
-      exact Perm.mem_alternatingGroup.mpr hx⟩, rfl⟩)
+    not_isSolvable_alternatingGroup_five (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h))
 
 theorem not_alt_le_normalizer {V : Subgroup (Perm (Fin 5))} (hVA : V ≤ alternatingGroup (Fin 5))
     (hV4 : Nat.card ↥V = 4) :
@@ -250,7 +211,7 @@ theorem eq_bot_of_isSolvable {N : Subgroup (Perm (Fin 5))}
       rw [h1, Subgroup.mem_bot] at this
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
     · exfalso
-      apply not_isSolvable_alt
+      apply not_isSolvable_alternatingGroup_five
       have hle : A5 ≤ N := fun x hx => by
         have : (⟨x, hx⟩ : ↥A5) ∈ N.subgroupOf A5 := by rw [h1]; trivial
         exact this
@@ -278,25 +239,6 @@ section NParam
 variable {G : Type} [Group G] [Finite G]
 
 open E1 A1b
-
-omit [Finite G] in
-theorem isElemAbelian_conjSub' {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
-    IsElemAbelian 2 (conjSub g A) := by
-  obtain ⟨hc, h2⟩ := hA
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha', ha⟩ := a.2
-    obtain ⟨b', hb', hb⟩ := b.2
-    have := congrArg Subtype.val (hc.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩)
-    simp only [Subgroup.coe_mul] at this
-    show (a : G) * b = b * a
-    rw [← ha, ← hb]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * a' * g⁻¹ * (g * b' * g⁻¹) = g * (a' * b') * g⁻¹ := by group
-      _ = g * (b' * a') * g⁻¹ := by rw [this]
-      _ = g * b' * g⁻¹ * (g * a' * g⁻¹) := by group
-  · obtain ⟨x', hx', rfl⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [conj_pow, h2 x' hx']; group
 
 theorem one_lt_nParam_of_lift {H T A : Subgroup G} (ψ : ↥H →* Perm (Fin 5))
     (hA5 : alternatingGroup (Fin 5) ≤ ψ.range) (hT : IsSylowIn 2 T H) (hAT : A ≤ T)
@@ -369,13 +311,13 @@ theorem one_lt_nParam_of_lift {H T A : Subgroup G} (ψ : ↥H →* Perm (Fin 5))
       rw [this]
       exact H.mul_mem (H.mul_mem hh (hAH hx)) (H.inv_mem hh)
     · rintro _ ⟨h, hh, rfl⟩
-      exact isElemAbelian_conjSub' hA h
+      exact Vol2.Ch11.SecU1.isElemAbelian_conjSub hA h
     · rintro _ ⟨h, hh, rfl⟩ g hg
       exact ⟨g * h, H.mul_mem hg hh, by rw [conjSub_mul]⟩
   have hE : ∀ A' ∈ Ω, A' ≤ T → ∀ K, IsE 1 H T A' K → K ≤ Y := by
     rintro _ ⟨h, hh, rfl⟩ hA'T K ⟨hKH, hτ, -, hrank⟩
     set A' := conjSub h A with hA'def
-    have hA'e := isElemAbelian_conjSub' hA h
+    have hA'e := Vol2.Ch11.SecU1.isElemAbelian_conjSub hA h
     have hA'K : A' ≤ K := by
       intro a ha
       refine (hτ ⟨hA'T ha, ?_, fun b hb => ?_⟩).2
@@ -470,7 +412,7 @@ theorem one_lt_nParam_of_lift {H T A : Subgroup G} (ψ : ↥H →* Perm (Fin 5))
         rw [← this]; exact hz
       · exact Subgroup.map_mono (Subgroup.subgroupOf_mono _ hAW)
     rintro x ⟨hxH, hxN⟩
-    refine hmemY x hxH (mem_normalizer_of_conj_le fun v hv => ?_)
+    refine hmemY x hxH (mem_normalizer_of_forall fun v hv => ?_)
     rw [← hψW] at hv ⊢
     obtain ⟨y, hy, rfl⟩ := hv
     refine ⟨⟨x, hxH⟩ * y * (⟨x, hxH⟩)⁻¹, ?_, by simp⟩

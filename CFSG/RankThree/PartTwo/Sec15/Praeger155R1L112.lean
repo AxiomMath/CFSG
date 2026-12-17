@@ -16,6 +16,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1T112
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -62,7 +64,7 @@ theorem eq_inf_sup_pCoreOf_two_of_mem_scriptY4_of_m22 (h148 : Item148R)
       · obtain ⟨φ⟩ := hφ
         exact pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 ⟨φ.trans φL⟩ multFree_M22
       · exact pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 h7 multFree_alternatingGroup_seven
-      · exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_congr φL hiso)).elim
+      · exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_of_mulEquiv' φL hiso)).elim
       · obtain ⟨φJ⟩ := hJ
         rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at hL443
         omega
@@ -74,10 +76,10 @@ theorem eq_inf_sup_pCoreOf_two_of_mem_scriptY4_of_m22 (h148 : Item148R)
     rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at hL443
     omega
   · obtain ⟨-, rfl⟩ := hpt c' L' hc' hL'
-    rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven] at hL443
+    rw [Nat.card_congr φ7.toEquiv, card_alt7] at hL443
     omega
   · obtain ⟨-, rfl⟩ := hpt c' L' hc' hL'
-    exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 (n * m) (IsLThreeEpsAt.of_mulEquiv φL hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 (n * m) (Main148.isLThreeEpsAt_congr148 φL hε)).elim
 
 theorem eq_inf_sup_pCoreOf_two_of_mem_scriptY4_of_a7 (h148 : Item148R)
     (hbot : Item145BotS14) (h142 : Item142R) (h131 : Item131) {A : Subgroup G} {c : G}
@@ -89,9 +91,9 @@ theorem eq_inf_sup_pCoreOf_two_of_mem_scriptY4_of_a7 (h148 : Item148R)
   obtain ⟨φL⟩ := hL7
   have hYΔ := eq_deltaZero_of_mem_scriptY4 hbot h hY4
   have hL2520 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
-    rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φL.toEquiv, card_alt7]
   have h3L : 3 ∣ Nat.card L :=
-    three_dvd_card_of_mulEquiv φL (by rw [card_alternatingGroup_seven]; norm_num)
+    three_dvd_card_of_mulEquiv φL (by rw [card_alt7]; norm_num)
   have hpt : ∀ (c' : G) (L' : Subgroup G), Subgroup.zpowers c' ∈ omegaA A → L' ∈ lA A c' →
       Subgroup.zpowers c' = Subgroup.zpowers c ∧ L' = L := by
     intro c' L' hc' hL'
@@ -115,7 +117,7 @@ theorem eq_inf_sup_pCoreOf_two_of_mem_scriptY4_of_a7 (h148 : Item148R)
         exact pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 ⟨φ.trans φL⟩
           multFree_alternatingGroup_seven
       · exact pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 h7 multFree_alternatingGroup_seven
-      · exact (Proof1514.not_isoLThreePi_of_card_2520 hL2520 p (f * e) hiso).elim
+      · exact (Item148Rank.not_isoLThreePi_of_card_2520 hL2520 p (f * e) hiso).elim
       · obtain ⟨φJ⟩ := hJ
         rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at hL2520
         omega
@@ -129,7 +131,7 @@ theorem eq_inf_sup_pCoreOf_two_of_mem_scriptY4_of_a7 (h148 : Item148R)
   · obtain ⟨-, rfl⟩ := hpt c' L' hc' hL'
     exact (false_of_wStarS4 h131 h (Or.inl ⟨φL⟩) hΩ hWS).elim
   · obtain ⟨-, rfl⟩ := hpt c' L' hc' hL'
-    exact (not_isLThreeEpsAt_of_card_2520 hL2520 2 (n * m) hε).elim
+    exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 hL2520 2 (n * m) hε).elim
 
 theorem le_K_of_eq_inf_sup_pCoreOf_two_of_m22 {A : Subgroup G} {_c : G} {L : Subgroup G}
     (hM22 : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.M22))
@@ -151,7 +153,7 @@ theorem isSimpleGroup_quot_pCore_two_of_mem_scriptY4 (h148 : Item148R)
   have h3L : 3 ∣ Nat.card L := by
     rcases hL with hL7 | hL22
     · obtain ⟨φ⟩ := hL7
-      exact three_dvd_card_of_mulEquiv φ (by rw [card_alternatingGroup_seven]; norm_num)
+      exact three_dvd_card_of_mulEquiv φ (by rw [card_alt7]; norm_num)
     · obtain ⟨φ⟩ := hL22
       exact three_dvd_card_of_mulEquiv φ (by rw [KFacts.KS14.card_nativeM22]; norm_num)
   have hpt : ∀ (c' : G) (L' : Subgroup G), Subgroup.zpowers c' ∈ omegaA A → L' ∈ lA A c' →
@@ -177,15 +179,15 @@ theorem isSimpleGroup_quot_pCore_two_of_mem_scriptY4 (h148 : Item148R)
       · exact Or.inl h7
       · rcases hL with hL7 | hL22
         · obtain ⟨φL⟩ := hL7
-          exact (Proof1514.not_isoLThreePi_of_card_2520 (by
-            rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]) p (f * e) hiso).elim
+          exact (Item148Rank.not_isoLThreePi_of_card_2520 (by
+            rw [Nat.card_congr φL.toEquiv, card_alt7]) p (f * e) hiso).elim
         · obtain ⟨φL⟩ := hL22
-          exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_congr φL hiso)).elim
+          exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_of_mulEquiv' φL hiso)).elim
       · obtain ⟨φJ⟩ := hJ
         rcases hL with hL7 | hL22
         · obtain ⟨φL⟩ := hL7
           have h1 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
-            rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]
+            rw [Nat.card_congr φL.toEquiv, card_alt7]
           rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at h1
           omega
         · obtain ⟨φL⟩ := hL22
@@ -198,7 +200,7 @@ theorem isSimpleGroup_quot_pCore_two_of_mem_scriptY4 (h148 : Item148R)
       rcases hL with hL7 | hL22
       · obtain ⟨φL⟩ := hL7
         have h1 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
-          rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]
+          rw [Nat.card_congr φL.toEquiv, card_alt7]
         rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at h1
         omega
       · obtain ⟨φL⟩ := hL22
@@ -211,16 +213,16 @@ theorem isSimpleGroup_quot_pCore_two_of_mem_scriptY4 (h148 : Item148R)
       rw [hLeq] at hε
       rcases hL with hL7 | hL22
       · obtain ⟨φL⟩ := hL7
-        exact (not_isLThreeEpsAt_of_card_2520 (by
-          rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]) 2 (n * m) hε).elim
+        exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 (by
+          rw [Nat.card_congr φL.toEquiv, card_alt7]) 2 (n * m) hε).elim
       · obtain ⟨φL⟩ := hL22
         exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 (n * m)
-          (IsLThreeEpsAt.of_mulEquiv φL hε)).elim
+          (Main148.isLThreeEpsAt_congr148 φL hε)).elim
   rcases htype with htype7 | htype22
   · have hO : CFSG.pPrimeCore 3 ↥X = CFSG.pCore 2 ↥X :=
       pPrimeCore_eq_pCore_of_mem_scriptY4 hX4 htype7 multFree_alternatingGroup_seven
     have hsimp : IsSimpleGroup (↥X ⧸ CFSG.pPrimeCore 3 ↥X) :=
-      Proof1514.isSimpleGroup_of_mulEquiv_alternating (by norm_num) htype7.some
+      isSimpleGroup_of_alt (by norm_num) htype7.some
     exact (QuotientGroup.quotientMulEquivOfEq hO).symm.isSimpleGroup
   · have hO : CFSG.pPrimeCore 3 ↥X = CFSG.pCore 2 ↥X :=
       pPrimeCore_eq_pCore_of_mem_scriptY4 hX4 htype22 multFree_M22
@@ -241,9 +243,9 @@ theorem quot_pCore_two_equiv_a7_of_mem_scriptY4 (h148 : Item148R)
   obtain ⟨φL⟩ := hL7
   have hKΔ := eq_deltaZero_of_mem_scriptY4 hbot h hK4
   have hL2520 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
-    rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φL.toEquiv, card_alt7]
   have h3L : 3 ∣ Nat.card L :=
-    three_dvd_card_of_mulEquiv φL (by rw [card_alternatingGroup_seven]; norm_num)
+    three_dvd_card_of_mulEquiv φL (by rw [card_alt7]; norm_num)
   have hpt : ∀ (c' : G) (L' : Subgroup G), Subgroup.zpowers c' ∈ omegaA A → L' ∈ lA A c' →
       L' = L := fun c' L' hc' hL' => by
     have hcc : Subgroup.zpowers c' = Subgroup.zpowers c := by
@@ -260,7 +262,7 @@ theorem quot_pCore_two_equiv_a7_of_mem_scriptY4 (h148 : Item148R)
       · obtain ⟨φ⟩ := hφ
         exact ⟨φ.trans φL⟩
       · exact h7
-      · exact (Proof1514.not_isoLThreePi_of_card_2520 hL2520 p (f * e) hiso).elim
+      · exact (Item148Rank.not_isoLThreePi_of_card_2520 hL2520 p (f * e) hiso).elim
       · obtain ⟨φJ⟩ := hJ
         rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at hL2520
         omega
@@ -271,7 +273,7 @@ theorem quot_pCore_two_equiv_a7_of_mem_scriptY4 (h148 : Item148R)
     · exact (false_of_wStarS4 h131 h (Or.inl ⟨φL⟩) hΩ hWS).elim
     · have hLeq : L' = L := hpt c' L' hc' hL'
       rw [hLeq] at hε
-      exact (not_isLThreeEpsAt_of_card_2520 hL2520 2 (n * m) hε).elim
+      exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 hL2520 2 (n * m) hε).elim
   obtain ⟨φ⟩ := htype
   have hO : CFSG.pPrimeCore 3 ↥K = CFSG.pCore 2 ↥K :=
     pPrimeCore_eq_pCore_of_mem_scriptY4 hK4 ⟨φ⟩ multFree_alternatingGroup_seven
@@ -290,14 +292,14 @@ theorem type_quot_pCore_two_of_mem_scriptY4 (h148 : Item148R)
   have h3L : 3 ∣ Nat.card L := by
     rcases hL with hL7 | hL22
     · obtain ⟨φ⟩ := hL7
-      exact three_dvd_card_of_mulEquiv φ (by rw [card_alternatingGroup_seven]; norm_num)
+      exact three_dvd_card_of_mulEquiv φ (by rw [card_alt7]; norm_num)
     · obtain ⟨φ⟩ := hL22
       exact three_dvd_card_of_mulEquiv φ (by rw [KFacts.KS14.card_nativeM22]; norm_num)
   have hL2520 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 ∨
       Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 443520 := by
     rcases hL with hL7 | hL22
     · obtain ⟨φ⟩ := hL7
-      exact Or.inl (by rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_seven])
+      exact Or.inl (by rw [Nat.card_congr φ.toEquiv, card_alt7])
     · obtain ⟨φ⟩ := hL22
       exact Or.inr (by rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeM22])
   have hpt : ∀ (c' : G) (L' : Subgroup G), Subgroup.zpowers c' ∈ omegaA A → L' ∈ lA A c' →
@@ -322,13 +324,13 @@ theorem type_quot_pCore_two_of_mem_scriptY4 (h148 : Item148R)
           exact Or.inr ⟨φ.trans φL⟩
       · exact Or.inl h7
       · rcases hL2520 with h1 | h1
-        · exact (Proof1514.not_isoLThreePi_of_card_2520 h1 p (f * e) hiso).elim
+        · exact (Item148Rank.not_isoLThreePi_of_card_2520 h1 p (f * e) hiso).elim
         · rcases hL with hL7 | hL22
           · obtain ⟨φL⟩ := hL7
-            rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven] at h1
+            rw [Nat.card_congr φL.toEquiv, card_alt7] at h1
             omega
           · obtain ⟨φL⟩ := hL22
-            exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_congr φL hiso)).elim
+            exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_of_mulEquiv' φL hiso)).elim
       · obtain ⟨φJ⟩ := hJ
         rcases hL2520 with h1 | h1
         · rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at h1
@@ -347,11 +349,11 @@ theorem type_quot_pCore_two_of_mem_scriptY4 (h148 : Item148R)
       rw [hLeq] at hε
       rcases hL with hL7 | hL22
       · obtain ⟨φL⟩ := hL7
-        exact (not_isLThreeEpsAt_of_card_2520 (by
-          rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]) 2 (n * m) hε).elim
+        exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 (by
+          rw [Nat.card_congr φL.toEquiv, card_alt7]) 2 (n * m) hε).elim
       · obtain ⟨φL⟩ := hL22
         exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 (n * m)
-          (IsLThreeEpsAt.of_mulEquiv φL hε)).elim
+          (Main148.isLThreeEpsAt_congr148 φL hε)).elim
   rcases htype with htype7 | htype22
   · have hO : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
       pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 htype7 multFree_alternatingGroup_seven
@@ -374,7 +376,7 @@ theorem twinOKType_of_mem_scriptY0 (h148 : Item148R) (hbot : Item145BotS14)
   have hcard : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 2520 ∨
       Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 443520 := by
     rcases type_quot_pCore_two_of_mem_scriptY4 h148 hbot h142 h131 h hL hN hΩ hY0.1 with ⟨e⟩ | ⟨e⟩
-    · exact Or.inl (by rw [Nat.card_congr e.some.toEquiv, card_alternatingGroup_seven])
+    · exact Or.inl (by rw [Nat.card_congr e.some.toEquiv, card_alt7])
     · exact Or.inr (by rw [Nat.card_congr e.some.toEquiv, KFacts.KS14.card_nativeM22])
   have := hsimple
   have hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ := by

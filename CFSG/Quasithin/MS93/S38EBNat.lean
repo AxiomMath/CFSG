@@ -145,7 +145,7 @@ theorem card_pow_three_le [Finite V] (hR : (FFModel.nat (StatedSL 3 K)).Realizes
     (hs : ∀ x ∈ E, x * x = 1) (hcard : Nat.card E = Nat.card K ^ 2) :
     Nat.card K ^ 3 ≤ (fixV E).index * Nat.card (commV E) := by
   obtain ⟨θ, hθ⟩ := exists_coord hR
-  have hπi : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hR
+  have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR
   have hHI : ∀ x : ↥H, ∀ v ∈ I, (x : MulAut V) v ∈ I := hR.2.2.2.1
   have hI : ∀ (g : SL3 K), ∀ v ∈ I, slHom π g v ∈ I := fun g v hv => hHI _ v hv
   have hθ' : ∀ (g : SL3 K) (v : ↥I), Multiplicative.toAdd (θ ⟨slHom π g v, hI g v v.2⟩) =

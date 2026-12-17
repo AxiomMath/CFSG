@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec5K
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsGraph
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -40,7 +41,7 @@ theorem col_sum_of_mem_OI {y : SL(4, F4)} (hy : y ∈ OI) (j : Fin 4) :
   rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
   simp only [transpose_apply] at h
   rw [← sum_sq_char_two] at h
-  exact eq_one_of_sq_eq_one_of_charTwo h
+  exact eq_one_of_mul_self_charTwo h
 
 theorem row_sum_of_mem_OI {y : SL(4, F4)} (hy : y ∈ OI) (i : Fin 4) :
     ∑ j, (y : Matrix (Fin 4) (Fin 4) F4) i j = 1 := by
@@ -48,7 +49,7 @@ theorem row_sum_of_mem_OI {y : SL(4, F4)} (hy : y ∈ OI) (i : Fin 4) :
   rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
   simp only [transpose_apply] at h
   rw [← sum_sq_char_two] at h
-  exact eq_one_of_sq_eq_one_of_charTwo h
+  exact eq_one_of_mul_self_charTwo h
 
 @[expose] def flagP : Matrix (Fin 4) (Fin 4) F4 :=
   !![1, 1, 0, 0; 1, 1, 1, 0; 1, 0, 1, 0; 1, 0, 0, 1]
@@ -173,11 +174,6 @@ theorem pow_four_of_mem_ker {y : OI} (hy : y ∈ blkHom.ker) : y ^ 4 = 1 := by
     simp [flagM, flagQ_mul_flagP]
   simpa using h4
 
-theorem card_SL_two_F4 : Nat.card SL(2, F4) = 60 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num),
-    Nat.card_eq_fintype_card, F4.card]
-  decide
-
 theorem not_nine_dvd_card_OI : ¬ 9 ∣ Nat.card OI := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hker : IsPGroup 2 blkHom.ker := fun y => ⟨2, by
@@ -185,7 +181,7 @@ theorem not_nine_dvd_card_OI : ¬ 9 ∣ Nat.card OI := by
     simpa using pow_four_of_mem_ker y.2⟩
   obtain ⟨k, hk⟩ := hker.exists_card_eq
   have hcard := Subgroup.card_ker_mul_card_range blkHom
-  have hr : Nat.card blkHom.range ∣ 60 := card_SL_two_F4 ▸ Subgroup.card_subgroup_dvd_card _
+  have hr : Nat.card blkHom.range ∣ 60 := EvenSmallLie.UnitarySix.YamadaSec3.card_SL2F4 ▸ Subgroup.card_subgroup_dvd_card _
   rw [hk] at hcard
   intro h9
   rw [← hcard] at h9
@@ -253,7 +249,7 @@ theorem det_eq_one_of_mem_statedSp {A : GL (Fin 2 ⊕ Fin 2) F4}
     rw [← re4_J₂, re4_apply, det_reindex_self]
     decide
   rw [hΩ, mul_one] at h
-  exact eq_one_of_sq_eq_one_of_charTwo h
+  exact eq_one_of_mul_self_charTwo h
 
 abbrev re4GL : SL(4, F4) →* GL (Fin 2 ⊕ Fin 2) F4 :=
   (Units.map re4.toMonoidHom).comp Matrix.SpecialLinearGroup.toGL

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1384b
 public import CFSG.Quasithin.H13.A6S1384a
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -182,19 +184,6 @@ theorem alt6_le_of_normalized {M : Subgroup (Perm (Fin 6))} (hM : M ≠ ⊥)
   · intro a ha
     have : (⟨a, ha⟩ : ↥A) ∈ (M ⊓ A).subgroupOf A := by rw [h]; exact Subgroup.mem_top _
     exact (Subgroup.mem_subgroupOf.mp this).1
-
-theorem inv_mul_mem_of_relIndex_two {G : Type} [Group G] {A B : Subgroup G}
-    (h : A.relIndex B = 2) {b₁ b₂ : G} (h1 : b₁ ∈ B) (h2 : b₂ ∈ B) (n1 : b₁ ∉ A) (n2 : b₂ ∉ A) :
-    b₁⁻¹ * b₂ ∈ A := by
-  have hidx : (A.subgroupOf B).index = 2 := h
-  have key := (Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨b₁, h1⟩ : ↥B)⁻¹)
-    (b := (⟨b₂, h2⟩ : ↥B))).mpr ?_
-  · exact Subgroup.mem_subgroupOf.mp key
-  · constructor
-    · intro hm
-      exact absurd (Subgroup.mem_subgroupOf.mp (by simpa using (A.subgroupOf B).inv_mem hm)) n1
-    · intro hm
-      exact absurd (Subgroup.mem_subgroupOf.mp hm) n2
 
 theorem exists_case13_8_8_two {G : Type} [Group G] [Finite G] {T V L V₁ Vp H : Subgroup G}
     (h : HypF98 T V L V₁ Vp H) {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)}
@@ -420,7 +409,7 @@ theorem false_of_pair {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
   have hUQ : Uγ ≤ Subgroup.normalizer (Q : Set G) := hUH.trans (le_normalizer_pCoreOf 2 S.G1)
   have hrelU : (Uγ ⊓ Q).relIndex Uγ = 2 := by
     have := HypF98.relIndex_eq_two_pow_mIdx (Y := F8.Dγ S.V3 (fsuV1 T V) S.G1 (g : G))
-      (isPGroup_of_isElemAbelian hUab)
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hUab)
     rw [h1, hF.Dγ_eq_inf_pCoreOf s] at this
     simpa using this
   obtain ⟨u₀, hu₀U, hu₀Q⟩ : ∃ u₀ ∈ Uγ, u₀ ∉ Q := by
@@ -435,18 +424,18 @@ theorem false_of_pair {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
   have hWR : W ≤ R := fun x hx => ⟨Subgroup.mem_sup_right hx.2, hx.1⟩
   have hRV : R ≤ Vγ := inf_le_right
   have hrelW : W.relIndex Vγ ≤ 4 := by
-    have := HypF98.relIndex_eq_two_pow_mIdx (Y := W) (isPGroup_of_isElemAbelian hVab)
+    have := HypF98.relIndex_eq_two_pow_mIdx (Y := W) (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hVab)
     rw [this]
     calc 2 ^ mIdx Vγ W ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hV2
       _ = 4 := by norm_num
   have hWR2 : 2 ≤ W.relIndex R := by
     have hne : W.relIndex R ≠ 1 := fun e =>
       hu₀Q ((Subgroup.relIndex_eq_one.mp e ⟨Subgroup.mem_sup_left hu₀U, hUV hu₀U⟩).2)
-    have h0 := relIndex_ne_zero' W R
+    have h0 := Stroth.s1_relIndex_ne_zero W R
     omega
   have hRV2 : 2 ≤ R.relIndex Vγ := by
     have hne : R.relIndex Vγ ≠ 1 := fun e => hv₀R (Subgroup.relIndex_eq_one.mp e hv₀V).1
-    have h0 := relIndex_ne_zero' R Vγ
+    have h0 := Stroth.s1_relIndex_ne_zero R Vγ
     omega
   have hrelR : R.relIndex Vγ = 2 := by
     have hmul := Subgroup.relIndex_mul_relIndex W R Vγ hWR hRV
@@ -491,7 +480,7 @@ theorem false_of_pair {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
     exact Subgroup.mul_mem_sup hu₀U h3
   have hxy : x * y = y * x := by
     have e : (⟨u₀, hUH hu₀U⟩ : ↥S.G1) * ⟨v₀, hVH hv₀V⟩ = ⟨v₀, hVH hv₀V⟩ * ⟨u₀, hUH hu₀U⟩ :=
-      Subtype.ext (isElemAbelian_comm hVab (hUV hu₀U) hv₀V)
+      Subtype.ext (StandardType.a8nr_comm_of_mem hVab (hUV hu₀U) hv₀V)
     rw [hxdef, hydef, ← map_mul, e, map_mul]
   have hz2 : S.z * S.z = 1 := by
     have := S.z_sq

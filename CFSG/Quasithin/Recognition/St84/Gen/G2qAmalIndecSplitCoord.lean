@@ -44,18 +44,6 @@ theorem IsNatSecOf.exists_isNatSecCoord {L E N : Subgroup G} {α : ↥L →* SL(
   · rw [hv x hx, hv _ (hE ℓ ℓ.2 x hx)]
     exact heq ℓ ⟨x, hx⟩ ⟨_, hE ℓ ℓ.2 x hx⟩ rfl
 
-private theorem utriElt_mulVec (r : F) (w : Fin 2 → F) :
-    (utriElt r : Matrix (Fin 2) (Fin 2) F) *ᵥ w = ![w 0 + r * w 1, w 1] := by
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, utriElt_apply_00,
-    utriElt_apply_01, utriElt_apply_10, utriElt_apply_11]
-
-private theorem ltriElt_mulVec (r : F) (w : Fin 2 → F) :
-    (ltriElt r : Matrix (Fin 2) (Fin 2) F) *ᵥ w = ![w 0, r * w 0 + w 1] := by
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, ltriElt_apply_00,
-    ltriElt_apply_01, ltriElt_apply_10, ltriElt_apply_11]
-
 namespace IsNatSecCoord
 
 variable {L E N : Subgroup G} {α : ↥L →* SL(2, F)} {v : G → Fin 2 → F}

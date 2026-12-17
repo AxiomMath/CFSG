@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnRho
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -244,16 +245,6 @@ theorem un_fixfix_equiv
 
 end Transport
 
-theorem un_mod3_of_pow {p f : ℕ} (hf : 1 ≤ f) (hq : (p ^ f) % 3 = 2) : p % 3 = 2 := by
-  have h3 : p % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  rw [Nat.pow_mod] at hq
-  interval_cases hp : p % 3
-  · rw [Nat.zero_pow (by omega)] at hq
-    omega
-  · rw [Nat.one_pow] at hq
-    omega
-  · rfl
-
 
 section Polarity
 
@@ -276,7 +267,7 @@ theorem un_polarity {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf : 1 ≤ f) (h
         foldFix ((unTau σ₄ ε : MulAut (graphFixedRootGroup TwistTag.D4 K₄ σ₄.toRingHom)) :
         graphFixedRootGroup TwistTag.D4 K₄ σ₄.toRingHom ≃* _) ∧
         IsPGroup p U₀ ∧ (p ^ f) ^ 3 ≤ Nat.card U₀ := by
-  have hp3 : p % 3 = 2 := un_mod3_of_pow hf hq
+  have hp3 : p % 3 = 2 := mod_three_eq_two hf hq
   have hA : A2Std σ₄ b ((p ^ f) ^ 4) := un_a2Std hp2 hf hq hK₄ hσ₄ hb3 hb1
   have hεσ : ∀ c, ε (σ₄ c) = σ₄ (ε c) := un_eps_sigma hσ₄ hε
   have hεε : ∀ c, (ε * ε) (σ₄ c) = σ₄ ((ε * ε) c) := fun c => by

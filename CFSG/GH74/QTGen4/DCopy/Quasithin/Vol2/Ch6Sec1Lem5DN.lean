@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DN
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5Cut
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5DK
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -132,11 +133,11 @@ theorem cXU615_le_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M L V H n)
   have hloc : IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers z : Set G)) :=
     ⟨_, hPne, hP2, rfl⟩
   have hLT : L ⊔ T ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    sup_le (fun l hl => mem_normalizer_zpowers_ch615 (Subgroup.mem_centralizer_iff.mp hzL l hl))
-      (fun t ht => mem_normalizer_zpowers_ch615 (hzT t ht))
+    sup_le (fun l hl => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hzL l hl))
+      (fun t ht => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hzT t ht))
   have hzU : z ∈ conjClosure Z X := conjClosure_mono le_rfl le_sup_right hzUH
   have hCz : C ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := fun x hx =>
-    mem_normalizer_zpowers_ch615 (Subgroup.mem_centralizer_iff.mp hx.2 z hzU).symm
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hx.2 z hzU).symm
   exact hCz.trans (le_of_isUniqueM_of_le_twoLocal (h.isUniqueM_F4 h432) hLT hloc)
 
 end Cx615C

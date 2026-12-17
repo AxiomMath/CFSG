@@ -47,7 +47,7 @@ theorem exists_moved_layer_member_gen
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Generic.Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hzt : Commute z t :=
@@ -70,9 +70,9 @@ theorem exists_moved_layer_member_gen
   have hβN₂ : ¬ Commutes β N₂ := fun h =>
     hn₂ ((cx.commutes_iff_fund hβx hN₂ hRβ hβR hN₂R).mp h)
   have hz₁ : N₁ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hN₁.1 c.hz.mem (commutes_symm hKN₁)
+    mem_centralizingMembers_of_commutes hN₁.1 c.hz.mem (Generic.Commutes.symm hKN₁)
   have hz₂ : N₂ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hN₂.1 c.hz.mem (commutes_symm hKN₂)
+    mem_centralizingMembers_of_commutes hN₂.1 c.hz.mem (Generic.Commutes.symm hKN₂)
   by_cases h₁ : locImg Ω z N₁ ≤ c.d.Q₁
   · by_cases h₂ : locImg Ω z N₂ ≤ c.d.Q₁
     · exact absurd (c.eq_of_locImg_le_Q₁ hz₁ hz₂ h₁ h₂) hN12

@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.GilmanCensus.CandSound
 public import CFSG.Certificates.Kernel.GilmanCensus.PlaneSound
 public import CFSG.Certificates.Kernel.GilmanCensus.SimSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -146,7 +148,7 @@ theorem cand_ker {dt : Data} {dk : DK} (h : Rel dt dk) {cands : Array C4} {cs : 
     rw [getElem!_pos _ j (by simpa using hj)]
     simp [cv]
   unfold kjK
-  rw [getD_lt cs cand0 hj, hK, (hm _ hmem).1, kerPure_eq h _ (hm _ hmem).2]
+  rw [CFSG.getD_lt cs cand0 hj, hK, (hm _ hmem).1, kerPure_eq h _ (hm _ hmem).2]
 
 theorem arr_any_eq (a : Array (Array Nat)) (p : Array Nat → Bool) (q : List Nat → Bool)
     (hpq : ∀ v, p v = q v.toList) : a.any p = (LL a).any q := by

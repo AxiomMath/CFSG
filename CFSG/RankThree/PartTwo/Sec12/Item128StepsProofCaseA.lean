@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Item125DiagSLEnd
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 public import CFSG.RankThree.PartTwo.Sec12.Item125DiagBasic
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -159,7 +160,7 @@ theorem false_of_card_inf_L_eq_nine_of {c : G} {L : Subgroup G}
       rw [thetaBarAct_mk]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, hcommE e heE _ htE, mul_inv_cancel_right]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hcommE e heE _ htE, mul_inv_cancel_right]
     rw [hφe, MulAut.conj_apply] at h1
     calc π t * xb = (xb * π t * xb⁻¹) * xb := by rw [h1]
       _ = xb * π t := by group
@@ -211,7 +212,7 @@ theorem false_of_card_inf_L_eq_three_of_pow_ne (hKT : KS125TypeCInvol)
     Sec6.le_centralizer_of_mem_thetaComponentsAt hL
   have hcC : c ∈ Sec4.thetaQuotCentralizer L := mem_thetaQuotCentralizer_of_central hcL hLc
   have hc3 : orderOf c = 3 := orderOf_eq_prime (hexpE c hcE) hc1
-  have hZ := card_center_eq_three_of_isSLThreePi hSL
+  have hZ := Sec13.card_center_of_isSLThreePi hSL
   have hZ3 : ∀ y ∈ Subgroup.center (L ⧸ N), y ^ 3 = 1 := by
     intro y hy
     have h0 := pow_card_eq_one' (x := (⟨y, hy⟩ : Subgroup.center (L ⧸ N)))
@@ -291,7 +292,7 @@ theorem false_of_card_inf_L_eq_three_of_pow_ne (hKT : KS125TypeCInvol)
     have h1 : e₁ * e ^ (-r) ∈ E ⊓ Sec4.thetaQuotCentralizer L := by
       refine ⟨he₁r, (mem_thetaQuotCentralizer_iff_thetaBarAct (hEN he₁r)).mpr ?_⟩
       rw [hφw]
-      exact conj_eq_one_of_mem_center hwZ
+      exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hwZ
     rw [hBc] at h1
     have h2 : e₁ = e₁ * e ^ (-r) * e ^ r := by group
     rw [h2]

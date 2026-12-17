@@ -42,10 +42,10 @@ theorem exists_altBlock_cyc (S : SymSetting G T V (2 * m + 1) φ ψ T') (hm : 3 
     · exact ⟨a, ha, hat⟩
   have hcard5 : (Ωs t t₂ c).card = 5 :=
     card_Ωs S.swaps S.comm h.mem ht₂ (Ne.symm hne) h.fixed
-  have hxs : x ∈ t.support := Equiv.Perm.mem_support.2 h.moves
+  have hxs : x ∈ t.supportFinset := Equiv.Perm.mem_supportFinset_iff.2 h.moves
   have hxΩ : x ∈ Ωs t t₂ c := by simp [Ωs, hxs]
   have htxΩ : t x ∈ Ωs t t₂ c := by
-    have : t x ∈ t.support := Equiv.Perm.apply_mem_support.2 hxs
+    have : t x ∈ t.supportFinset := Equiv.Perm.apply_mem_supportFinset.2 hxs
     simp [Ωs, this]
   have hcΩ : c ∈ Ωs t t₂ c := by simp [Ωs]
   obtain ⟨F, hF, hFn, hFΩ⟩ := exists_block_altOn S hih (by omega) (by omega)
@@ -90,7 +90,7 @@ theorem sym_nonCentral_of_alt (S : SymSetting G T V n φ ψ T') {E : Subgroup Γ
   have hEC : E ≤ Subgroup.centralizer (omegaOneCenterOf T : Set Γ) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hbot
   have hBC : baum T ≤ Subgroup.centralizer (omegaOneCenterOf T : Set Γ) :=
-    (inf_le_left : baum T ≤ T).trans (SymCover.le_centralizer_omegaOneCenterOf T)
+    (inf_le_left : baum T ≤ T).trans (AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self T)
   have hCC : G ⊓ Subgroup.centralizer (V : Set Γ) ≤
       Subgroup.centralizer (omegaOneCenterOf T : Set Γ) :=
     inf_le_right.trans (Subgroup.centralizer_le S.vT)

@@ -16,16 +16,6 @@ section Generic
 
 variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
-theorem linearConjugationHom_range_eq_orthD :
-    (linearConjugationHom Q).range = orthD Q := by
-  ext δ
-  rw [mem_orthD_iff, MonoidHom.mem_range]
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, rfl⟩
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, rfl⟩
-
 theorem orthD_relIndex_inner_not_dvd [Finite K] (hQ : ∃ v, Q v ≠ 0)
     (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) :
@@ -37,7 +27,7 @@ theorem orthD_relIndex_inner_not_dvd [Finite K] (hQ : ∃ v, Q v ≠ 0)
     exact Subgroup.map_le_range _ _
   have h2 : (isometryConjugationHom Q).range ≤ (linearConjugationHom Q).range :=
     isometryConjugationHom_range_le Q
-  rw [← linearConjugationHom_range_eq_orthD, ← Subgroup.relIndex_mul_relIndex _ _ _ h1 h2]
+  rw [← HardMathSupport.Timmesfeld.Tables.T1b.linearConjugationHom_range_eq_orthD, ← Subgroup.relIndex_mul_relIndex _ _ _ h1 h2]
   intro hdvd
   have : Finite (Group.Abelianization (matrixIsometries Q)) := inferInstance
   rcases (Nat.Prime.dvd_mul hp).mp hdvd with h | h

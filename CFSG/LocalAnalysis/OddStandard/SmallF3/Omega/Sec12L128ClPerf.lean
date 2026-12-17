@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 public import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,27 +15,9 @@ open Subgroup
 
 variable {H : Type*} [Group H]
 
-theorem sec128_comm_eq_map (K : Subgroup H) :
-    ⁅K, K⁆ = (_root_.commutator ↥K).map K.subtype := by
-  rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem sec128_comm_eq_of_perfect (K : Subgroup H) (hK : _root_.commutator ↥K = ⊤) :
     ⁅K, K⁆ = K := by
-  rw [sec128_comm_eq_map, hK, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem sec128_perfect_of_comm_eq (K : Subgroup H) (hK : ⁅K, K⁆ = K) :
-    _root_.commutator ↥K = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [← sec128_comm_eq_map, hK, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem sec128_commutator_top_of_mulEquiv {K L : Type*} [Group K] [Group L] (e : K ≃* L)
-    (h : _root_.commutator L = ⊤) : _root_.commutator K = ⊤ := by
-  have hrange : e.toMonoidHom.range = ⊤ := MonoidHom.range_eq_top.mpr e.surjective
-  have h1 : (_root_.commutator K).map e.toMonoidHom = _root_.commutator L := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-      hrange]
-  apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-  rw [h1, h, Subgroup.map_top, hrange]
+  rw [commutator_eq_map, hK, Subgroup.map_top, Subgroup.range_subtype]
 
 theorem sec128_normalClosure_perfect (X : Subgroup H) (hX : ⁅X, X⁆ = X) :
     ⁅normalClosure (X : Set H), normalClosure (X : Set H)⁆ = normalClosure (X : Set H) := by

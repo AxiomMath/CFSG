@@ -11,15 +11,10 @@ open Matrix Module CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {K : Type*} [Field K]
 
-theorem diag_ne_zero_of_mem_upperTriangular {n : ℕ} {b : SpecialLinearGroup (Fin n) K}
-    (hb : b ∈ upperTriangular n K) (i : Fin n) : (b : Matrix (Fin n) (Fin n) K) i i ≠ 0 :=
-  left_ne_zero_of_mul_eq_one
-    (coe_inv_apply_self_of_isUpperTriangular (mem_upperTriangular_iff_isUpperTriangular.1 hb) i)
-
 variable (K) in
 @[expose] noncomputable def upperDiagHom (n : ℕ) : upperTriangular n K →* (Fin n → Kˣ) where
   toFun b i := Units.mk0 ((b : SpecialLinearGroup (Fin n) K) i i)
-    (diag_ne_zero_of_mem_upperTriangular b.2 i)
+    (LocalAnalysis.ComponentInitial.LinearFlag.upperTriangular_apply_self_ne_zero b.2 i)
   map_one' := by
     funext i
     apply Units.ext
@@ -63,10 +58,6 @@ theorem isSolvable_upperTriangular_of_card [Finite K] {p k : ℕ} (hp : p.Prime)
   intro x hx
   exact ⟨⟨x, hx⟩, rfl⟩
 
-theorem single_mem_flagSpace {n : ℕ} {i : ℕ} {j : Fin n} (hj : (j : ℕ) < i) :
-    (Pi.single j (1 : K) : Fin n → K) ∈ flagSpace n K i :=
-  Submodule.subset_span ⟨j, hj, rfl⟩
-
 theorem mem_upperTriangular_of_map_flagSpace {g : SpecialLinearGroup (Fin 3) K}
     (h1 : (flagSpace 3 K 1).map (mulVecLin (g : Matrix (Fin 3) (Fin 3) K)) = flagSpace 3 K 1)
     (h2 : (flagSpace 3 K 2).map (mulVecLin (g : Matrix (Fin 3) (Fin 3) K)) = flagSpace 3 K 2) :
@@ -77,7 +68,7 @@ theorem mem_upperTriangular_of_map_flagSpace {g : SpecialLinearGroup (Fin 3) K}
     intro i j hj hi r hr
     have hmem : (g : Matrix (Fin 3) (Fin 3) K) *ᵥ (Pi.single j 1) ∈ flagSpace 3 K i := by
       rw [← hi]
-      exact ⟨_, single_mem_flagSpace hj, rfl⟩
+      exact ⟨_, AGLEmbedding.ToralCensus.single_mem_flagSpace_of_lt hj, rfl⟩
     have h := (mem_flagSpace.1 hmem) r hr
     rw [mulVec_single_one, col_apply] at h
     exact h

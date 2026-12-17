@@ -438,7 +438,7 @@ theorem orderOf_eq_four_or_five_of_not_commute (htv : QTwoLin.TransvectionFree H
     have hdvd : orderOf τ ∣ 2 := orderOf_dvd_of_pow_eq_one h
     have hle : orderOf τ ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
     omega
-  obtain ⟨-, hb, hb', hq⟩ := linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
+  obtain ⟨-, hb, hb', hq⟩ := zs19c_linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
   have hGdet : (matGram c₁ c₂ φ₁ φ₂).det = (τ - 1) ^ 2 - φ₁ c₂ * φ₂ c₁ := by
     rw [Matrix.det_fin_two]
     simp only [matGram, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -463,7 +463,7 @@ theorem apply_mul_apply_eq_of_not_commute_four (htv : QTwoLin.TransvectionFree H
     have hdvd : orderOf τ ∣ 2 := orderOf_dvd_of_pow_eq_one h
     have hle : orderOf τ ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
     omega
-  obtain ⟨-, hb, hb', hq⟩ := linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
+  obtain ⟨-, hb, hb', hq⟩ := zs19c_linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
   have hGdet : (matGram c₁ c₂ φ₁ φ₂).det = (τ - 1) ^ 2 - φ₁ c₂ * φ₂ c₁ := by
     rw [Matrix.det_fin_two]
     simp only [matGram, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -488,7 +488,7 @@ theorem apply_mul_apply_eq_of_not_commute_five (htv : QTwoLin.TransvectionFree H
     have hdvd : orderOf τ ∣ 2 := orderOf_dvd_of_pow_eq_one h
     have hle : orderOf τ ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
     omega
-  obtain ⟨-, hb, hb', hq⟩ := linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
+  obtain ⟨-, hb, hb', hq⟩ := zs19c_linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
   have hGdet : (matGram c₁ c₂ φ₁ φ₂).det = (τ - 1) ^ 2 - φ₁ c₂ * φ₂ c₁ := by
     rw [Matrix.det_fin_two]
     simp only [matGram, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -636,7 +636,7 @@ theorem exists_dual_homology_of_not_commute (htv : QTwoLin.TransvectionFree H)
     have hdvd : orderOf τ ∣ 2 := orderOf_dvd_of_pow_eq_one h
     have hle : orderOf τ ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
     omega
-  obtain ⟨-, hb, hb', hq⟩ := linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
+  obtain ⟨-, hb, hb', hq⟩ := zs19c_linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ2 hcomm
   have hGdet : (matGram c₁ c₂ φ₁ φ₂).det = (τ - 1) ^ 2 - φ₁ c₂ * φ₂ c₁ := by
     rw [Matrix.det_fin_two]
     simp only [matGram, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,

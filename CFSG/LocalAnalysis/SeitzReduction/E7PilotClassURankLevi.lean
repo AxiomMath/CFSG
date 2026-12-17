@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassURank
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,12 +16,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section General
 
 variable {G : Type*} [Group G]
-
-theorem commutator_subgroupOf_eq_of_le {C A B : Subgroup G} (hA : A ≤ C) (hB : B ≤ C) :
-    ⁅A.subgroupOf C, B.subgroupOf C⁆ = (⁅A, B⁆).subgroupOf C := by
-  apply map_injective C.subtype_injective
-  rw [map_commutator, map_subgroupOf_eq_of_le hA, map_subgroupOf_eq_of_le hB,
-    map_subgroupOf_eq_of_le ((commutator_mono hA hB).trans (commutator_le_self C))]
 
 theorem map_conj_subgroupOf_eq_iff {C H : Subgroup G} (hH : H ≤ C) (g : C) :
     (H.subgroupOf C).map (MulAut.conj g).toMonoidHom = H.subgroupOf C ↔
@@ -63,7 +59,7 @@ theorem uTopGroup_le_adjointGroup : uTopGroup K ≤ adjointGroup .E7 K :=
 theorem radicalU_eq_map_conj {c : adjointGroup .E7 K} (hc : c ∈ leviU K) :
     radicalU K = ((parabolicRadical .E7 K uNodes).subgroupOf (adjointGroup .E7 K)).map
       (MulAut.conj (c * e7RepConj K 3)).toMonoidHom := by
-  rw [← CFSG.LieType.Chevalley.map_conj_map_conj]
+  rw [← ct2_map_map]
   exact (mem_normalizer_iff_map_conj_eq.1 (leviU_le_normalizer_radicalU hc)).symm
 
 theorem commutator_radicalU_leviURootSubgroup [CharP K 2] {c : adjointGroup .E7 K}
@@ -71,8 +67,8 @@ theorem commutator_radicalU_leviURootSubgroup [CharP K 2] {c : adjointGroup .E7 
     ⁅radicalU K, (uRootGroup K).map (MulAut.conj c).toMonoidHom⁆ =
       ((uTopGroup K).subgroupOf (adjointGroup .E7 K)).map
         (MulAut.conj (c * e7RepConj K 3)).toMonoidHom := by
-  rw [radicalU_eq_map_conj hc, uRootGroup, CFSG.LieType.Chevalley.map_conj_map_conj, ← map_commutator,
-    commutator_subgroupOf_eq_of_le
+  rw [radicalU_eq_map_conj hc, uRootGroup, ct2_map_map, ← map_commutator,
+    rcs_commutator_subgroupOf
       ((parabolicRadical_le_posUnipotent _).trans posUnipotent_le_adjointGroup)
       (rootSubgroup_le_adjointGroup _),
     commutator_parabolicRadical_rootSubgroup_uTopRoot]
@@ -88,7 +84,7 @@ theorem rootSubgroup_eq_of_commutator_eq [CharP K 2] {X X' : Subgroup (adjointGr
   set U := (rootSubgroup .E7 K uTopRoot).subgroupOf (adjointGroup .E7 K) with hU
   set g := (c * n)⁻¹ * (c' * n) with hg
   have hgT : T.map (MulAut.conj g).toMonoidHom = T := by
-    rw [hg, ← CFSG.LieType.Chevalley.map_conj_map_conj, ← h, CFSG.LieType.Chevalley.map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hg, ← ct2_map_map, ← h, ct2_map_map, inv_mul_cancel, map_conj_one']
   have hgM : (g : ModGL .E7 K) ∈ parabolicLevi .E7 K uNodes := by
     obtain ⟨m, hm, hmc⟩ := hc
     obtain ⟨m', hm', hmc'⟩ := hc'
@@ -105,13 +101,13 @@ theorem rootSubgroup_eq_of_commutator_eq [CharP K 2] {X X' : Subgroup (adjointGr
       (mem_normalizer_rootSubgroup_of_mem_normalizer_uTopGroup g.2 hgM hgN)
   have e : c' * n = (c * n) * g := by rw [hg]; group
   calc (uRootGroup K).map (MulAut.conj c).toMonoidHom = U.map (MulAut.conj (c * n)).toMonoidHom := by
-        rw [uRootGroup, CFSG.LieType.Chevalley.map_conj_map_conj]
+        rw [uRootGroup, ct2_map_map]
     _ = (U.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (c * n)).toMonoidHom := by rw [hgU]
     _ = U.map (MulAut.conj (c * n * g)).toMonoidHom := by
-        rw [CFSG.LieType.Chevalley.map_conj_map_conj]
+        rw [ct2_map_map]
     _ = U.map (MulAut.conj (c' * n)).toMonoidHom := by rw [e]
     _ = (uRootGroup K).map (MulAut.conj c').toMonoidHom := by
-        rw [uRootGroup, CFSG.LieType.Chevalley.map_conj_map_conj]
+        rw [uRootGroup, ct2_map_map]
 
 theorem commutator_radicalU_zpowers_eq [CharP K 2] {X : Subgroup (adjointGroup .E7 K)}
     (hX : X ∈ leviURootSubgroups K) {x : adjointGroup .E7 K} (hx : x ∈ X) (hx1 : x ≠ 1) :
@@ -119,7 +115,7 @@ theorem commutator_radicalU_zpowers_eq [CharP K 2] {X : Subgroup (adjointGroup .
   obtain ⟨c, hc, rfl⟩ := hX
   rw [commutator_radicalU_leviURootSubgroup hc]
   set n := e7RepConj K 3
-  rw [uRootGroup, CFSG.LieType.Chevalley.map_conj_map_conj] at hx
+  rw [uRootGroup, ct2_map_map] at hx
   obtain ⟨y, hy, rfl⟩ := hx
   have hy1 : (y : ModGL .E7 K) ≠ 1 := by
     intro h1

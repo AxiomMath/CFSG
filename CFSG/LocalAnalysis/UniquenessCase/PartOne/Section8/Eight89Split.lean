@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65FrattiniWeak
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofCore
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,19 +37,6 @@ private theorem k89sp_card_map {X Y : Type} [Group X] [Group Y] (φ : X →* Y) 
     exact Subtype.ext (inv_mul_eq_one.1 h2)
   · rintro ⟨_, y, hy, rfl⟩
     exact ⟨⟨y, hy⟩, rfl⟩
-
-private theorem k89sp_eq_bot_of_pGroup_coprime {G : Type} [Group G] [Finite G]
-    {X : Subgroup G} {r : ℕ} (hr : r.Prime) (h1 : IsPGroup r X)
-    (h2 : Nat.Coprime r (Nat.card X)) : X = ⊥ := by
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp h1
-  rw [hn] at h2
-  have hn0 : n = 0 := by
-    by_contra hn0
-    have : r ∣ r ^ n := dvd_pow_self r hn0
-    exact hr.one_lt.ne' (Nat.eq_one_of_dvd_one (h2 ▸ Nat.dvd_gcd (dvd_refl r) this))
-  rw [hn0, pow_zero] at hn
-  exact Subgroup.eq_bot_of_card_eq _ hn
 
 private theorem k89sp_card_Z {G : Type} [Group G] [Finite G] (D : Data G)
     (hFacts : AllFacts889 D) {L P : Subgroup G} {ω : G} (hω : Set889 D L P ω) :
@@ -89,7 +77,7 @@ private theorem k89sp_Z_inf_I {G : Type} [Group G] [Finite G] (D : Data G)
       Nat.card (PPrimeCoreIn 3 X) :=
     Subgroup.card_dvd_of_le (H := (ZOf (P ⊓ L) ⊓ PPrimeCoreIn 3 X : Subgroup G))
       (K := PPrimeCoreIn 3 X) inf_le_right
-  exact k89sp_eq_bot_of_pGroup_coprime Nat.prime_three hZ3 (hcopI.coprime_dvd_right hdvd)
+  exact eq_bot_of_pGroup_coprime Nat.prime_three hZ3 (hcopI.coprime_dvd_right hdvd)
 
 private theorem k89sp_pRank_three_le_three {G : Type} [Group G] [Finite G] (D : Data G)
     (hrank : Rank889 D) {L P : Subgroup G} {ω : G} (hω : Set889 D L P ω) (X : Subgroup G) :
@@ -106,16 +94,6 @@ private theorem k89sp_pRank_three_le_three {G : Type} [Group G] [Finite G] (D : 
     _ = CFSG.Open.pRank 3 P := hp3
     _ ≤ CFSG.Open.pRank 3 D.M := CFSG.SectionRank.pRank_mono (by norm_num) hPM
     _ ≤ 3 := hM3
-
-private theorem k89sp_card_of_isA6Z3 {Y : Type} [Group Y] (h : IsA6Z3 Y) : Nat.card Y = 1080 := by
-  obtain ⟨-, hz, e⟩ := h
-  have hq : Nat.card (Y ⧸ Subgroup.center Y) = 360 := by
-    obtain ⟨e⟩ := e
-    rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Alternating.Multipliers.nat_card_alternatingGroup_fin 4
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y)
-  rw [hq, hz] at hcard
-  omega
 
 private theorem k89sp_action_le_inner
     {K J : Type} [Group K] [Finite K] [Group J] [Finite J]
@@ -292,25 +270,10 @@ private theorem k89sp_pPrimeCore_sub_eq_bot {Y : Type} [Group Y] [Finite Y]
   have hbot := (CFSG.pPrimeCore_eq_bot_iff.mp hO) _ hnorm hcop
   exact (Subgroup.map_eq_bot_iff_of_injective _ W.subtype_injective).mp hbot
 
-private theorem k89sp_three_dvd_card_component {V : Type} [Group V] [Finite V]
-    (hO : CFSG.pPrimeCore 3 V = ⊥) {J : Subgroup V} (hJ : IsComponentOf J ⊤) :
-    3 ∣ Nat.card J := by
-  by_contra hndvd
-  have hcop : Nat.Coprime 3 (Nat.card J) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hndvd
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hsub : J.IsSubnormal := CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
-    hJ.2.1 Subgroup.IsSubnormal.top
-  have hle := CFSG.GH74.GLS.le_pPrimeCore_of_subnormal 3 hsub hcop
-  rw [hO] at hle
-  have hJbot : J = ⊥ := le_bot_iff.mp hle
-  have : Nontrivial J := CFSG.ComponentClassification.Quasisimple.nontrivial hJ.2.2
-  exact ((Subgroup.nontrivial_iff_ne_bot J).mp this) hJbot
-
 private theorem k89sp_noncentral {V : Type} [Group V] [Finite V]
     (hO : CFSG.pPrimeCore 3 V = ⊥) {J : Subgroup V} (hJ : IsComponentOf J ⊤) :
     ∃ S : Subgroup V, S ≤ J ∧ IsPGroup 3 S ∧ ¬ S ≤ Subgroup.centralizer (J : Set V) := by
-  have hdvd := k89sp_three_dvd_card_component hO hJ
+  have hdvd := InS3.UC326.comp_three_dvd_card hO hJ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P⟩ : Nonempty (Sylow 3 ↥J) := inferInstance
   refine ⟨(P : Subgroup ↥J).map J.subtype, Subgroup.map_subtype_le _,
@@ -663,7 +626,7 @@ private theorem k89sp_frattini {H : Type} [Group H] [Finite H] (I Z : Subgroup H
       exact (QuotientGroup.eq_one_iff _).mp (MonoidHom.mem_ker.mp hs.2)
     have hdvd : Nat.card (((S : Subgroup ↥H') ⊓ φ.ker).map H'.subtype) ∣ Nat.card I :=
       Subgroup.card_dvd_of_le hUI
-    have hbot := k89sp_eq_bot_of_pGroup_coprime Nat.prime_three hUp (hI.coprime_dvd_right hdvd)
+    have hbot := eq_bot_of_pGroup_coprime Nat.prime_three hUp (hI.coprime_dvd_right hdvd)
     exact (Subgroup.map_eq_bot_iff_of_injective _ H'.subtype_injective).mp hbot
   have hScard : Nat.card (S : Subgroup ↥H') ≤ 3 := by
     have h1 := k89sp_card_map φ (S : Subgroup ↥H') hSker
@@ -684,7 +647,7 @@ private theorem k89sp_frattini {H : Type} [Group H] [Finite H] (I Z : Subgroup H
   have hx : x ∈ Subgroup.normalizer (Z : Set H) ⊔ H' := by rw [hFr]; exact Subgroup.mem_top x
   have hle : Subgroup.normalizer (Z : Set H) ≤ Subgroup.normalizer (H' : Set H) := by
     rw [Subgroup.normalizer_eq_top (H := H')]; exact le_top
-  obtain ⟨n, hn, h, hh, rfl⟩ := r889_mem_sup_of_le_normalizer hle hx
+  obtain ⟨n, hn, h, hh, rfl⟩ := mem_sup_prod hle hx
   obtain ⟨z, hz, hzh⟩ := hh
   refine ⟨n * z, Subgroup.mul_mem _ hn (Subgroup.le_normalizer hz), z⁻¹ * h, ?_, by group⟩
   have h1 : q (z⁻¹ * h) = 1 := by rw [map_mul, map_inv, hzh, inv_mul_cancel]
@@ -744,30 +707,6 @@ private theorem k89sp_dispatch
       have h3 := k89sp_pRank_sub_le (p := 5) (by norm_num) W
       omega
 
-private theorem k89sp_mem_conjugate {G : Type} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [this] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private theorem k89sp_normalizer_of_subgroupOf {G : Type} [Group G] {X Z : Subgroup G} (hZX : Z ≤ X)
-    {n : ↥X} (hn : n ∈ Subgroup.normalizer ((Z.subgroupOf X : Subgroup ↥X) : Set ↥X)) :
-    (n : G) ∈ Subgroup.normalizer (Z : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro h
-  constructor
-  · intro hh
-    exact (hn ⟨h, hZX hh⟩).mp hh
-  · intro hh
-    have hhX : h ∈ X := by
-      have h1 : (n : G) * h * (n : G)⁻¹ ∈ X := hZX hh
-      have h2 := X.mul_mem (X.mul_mem (X.inv_mem n.2) h1) n.2
-      simpa [mul_assoc] using h2
-    exact (hn ⟨h, hhX⟩).mpr hh
-
 private theorem k89sp_weakly_closed {G : Type} [Group G] [Finite G] (D : Data G) (hWC : S889WeakClosed D)
     {L P : Subgroup G} {ω : G} (hω : Set889 D L P ω) {X : Subgroup G}
     (hZX : ZOf (P ⊓ L) ≤ X) :
@@ -777,7 +716,7 @@ private theorem k89sp_weakly_closed {G : Type} [Group G] [Finite G] (D : Data G)
   have hmem : ∀ x : ↥X, x ∈ CFSG.conjugate ((ZOf (P ⊓ L)).subgroupOf X) g ↔
       (g : G) * (x : G) * (g : G)⁻¹ ∈ ZOf (P ⊓ L) := by
     intro x
-    rw [k89sp_mem_conjugate]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     rfl
   have h1 : (ZOf (P ⊓ L)).map (MulAut.conj ((g : G)⁻¹)).toMonoidHom ≤
       Subgroup.normalizer (ZOf (P ⊓ L) : Set G) := by
@@ -791,7 +730,7 @@ private theorem k89sp_weakly_closed {G : Type} [Group G] [Finite G] (D : Data G)
       have : (g : G) * ((g : G)⁻¹ * z * (g : G)) * (g : G)⁻¹ = z := by group
       show (g : G) * ((g : G)⁻¹ * z * (g : G)) * (g : G)⁻¹ ∈ ZOf (P ⊓ L)
       rw [this]; exact hz
-    have := k89sp_normalizer_of_subgroupOf hZX (hg hconj)
+    have := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hZX (hg hconj)
     simpa using this
   have h2 := hWC L P ω hω (g : G)⁻¹ h1
   ext x
@@ -825,13 +764,6 @@ private theorem k89sp_pRank_image_le_one {H : Type} [Group H] [Finite H] {p : �
     f hf
   rwa [CFSG.SectionRank.pRank_eq_open_pRank_top] at this
 
-private theorem k89sp_perfect_top {G : Type} [Group G] (K : Subgroup G) (h : ⁅K, K⁆ = K) :
-    ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = ⊤ := by
-  have h1 : (⊤ : Subgroup ↥K).map K.subtype = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, h1, h]
-
 private theorem k89sp_five_rank {G : Type} [Group G] [Finite G] (D : Data G) (hSg : SigmaStd D)
     (h885 : R885 D) (hFive : S889Five D) (hFacts : AllFacts889 D)
     {L P : Subgroup G} {ω : G} (hω : Set889 D L P ω) {X : Subgroup G} (hXtop : X ≠ ⊤)
@@ -844,7 +776,7 @@ private theorem k89sp_five_rank {G : Type} [Group G] [Finite G] (D : Data G) (hS
   have hsp : CFSG.RankThree.PartOne.IsStronglyPEmbedded 5 D.M :=
     CFSG.LocalAnalysis.UniquenessCase.UC6S846.sp_of_mem_sig hSg
       (CFSG.LocalAnalysis.UniquenessCase.UC6S846.not_solvable_of_mem_calC hω.set880.mem) h5sig
-  have hcardBar : Nat.card (Bar2 (K889 L ω)) = 1080 := k89sp_card_of_isA6Z3 hF.alt6
+  have hcardBar : Nat.card (Bar2 (K889 L ω)) = 1080 := k89m2_card_of_IsA6Z3 hF.alt6
   have h5K : 5 ∣ Nat.card ↥(K889 L ω) :=
     (show 5 ∣ Nat.card (Bar2 (K889 L ω)) by rw [hcardBar]; norm_num).trans
       (Subgroup.card_quotient_dvd_card _)
@@ -915,7 +847,7 @@ theorem s889_split
     rwa [CFSG.SectionRank.pRank_eq_open_pRank_top] at this
   let φ : ↥(K889 L ω) →* (↥X ⧸ CFSG.pPrimeCore 3 ↥X) :=
     (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥X)).comp (Subgroup.inclusion hKX)
-  have hperf := k89sp_perfect_top (K889 L ω) hF.perfect
+  have hperf := perfect_top_of_commutator_eq (K889 L ω) hF.perfect
   have hA6 : IsA6Z3 (↥(K889 L ω) ⧸ CFSG.pCore 2 ↥(K889 L ω)) := hF.alt6
   let T : Subgroup (↥X ⧸ CFSG.pPrimeCore 3 ↥X) :=
     ((ZOf (P ⊓ L)).subgroupOf X).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥X))
@@ -939,8 +871,8 @@ theorem s889_split
     by_cases h1 : CFSG.Open.pRank 3 N0 ≤ 1
     · left
       exact k89sp_pRank_image_le_one Nat.prime_three (by norm_num) N0 _ h1
-    obtain ⟨S, hS, hZS⟩ := CFSG.LocalAnalysis.UniquenessCase.UCK.N588A.exists_isSylowOf_ge_of_le
-      (K := ⊤) (Q := (ZOf (P ⊓ L)).subgroupOf X) le_top hZ'p
+    obtain ⟨S, hS, hZS⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge
+      (K := ⊤) (R := (ZOf (P ⊓ L)).subgroupOf X) le_top hZ'p
     have hwc := k89sp_weakly_closed D hWC hω hZX
     have hSN : S ≤ Subgroup.normalizer (((ZOf (P ⊓ L)).subgroupOf X : Subgroup ↥X) : Set ↥X) :=
       le_normalizer_of_isWeaklyClosedIn_normalizer hZS hS.isPGroup hwc
@@ -968,7 +900,7 @@ theorem s889_split
     ((ZOf (P ⊓ L)).subgroupOf X) hI'cop hZ'card hZ'I key ⟨x, hx⟩
   have hxe' : x = (n : G) * (i : G) := congrArg Subtype.val hxe
   have hnM : (n : G) ∈ D.M :=
-    h887 L P hω.set880 (k89sp_normalizer_of_subgroupOf hZX hn)
+    h887 L P hω.set880 (OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hZX hn)
   have hnX : (n : G) ∈ X ⊓ D.M := ⟨n.2, hnM⟩
   have hiI : (i : G) ∈ PPrimeCoreIn 3 X := ⟨i, hi, rfl⟩
   rw [hxe']

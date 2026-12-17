@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Local.Prop28G2
 public import CFSG.GH74.GLS.Stage2.Local.Prop28Two
 public import CFSG.GH74.GLS.Stage2.Local.Prop28Good
 public import CFSG.GH74.GLS.Stage2.Local.Prop28Layer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 

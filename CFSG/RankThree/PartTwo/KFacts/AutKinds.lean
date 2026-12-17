@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,11 +23,6 @@ theorem isInnerAut_conj (y : L) : IsInnerAut (MulAut.conj y) :=
 
 variable {M : Type*} [Group M]
 
-theorem congr_mulAutConj (e : L ≃* M) (y : L) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext m
-  simp [MulAut.congr_apply, map_mul, map_inv]
-
 theorem map_innAut_congr (e : L ≃* M) :
     (MulAut.conj : L →* MulAut L).range.map (MulAut.congr e).toMonoidHom =
       (MulAut.conj : M →* MulAut M).range := by
@@ -38,19 +35,14 @@ theorem map_innAut_congr (e : L ≃* M) :
     change MulAut.congr e (MulAut.conj (e.symm m)) = MulAut.conj m
     rw [congr_mulAutConj, MulEquiv.apply_symm_apply]
 
-theorem mul_mulAutConj_mul_inv (α : MulAut L) (y : L) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
 theorem isInnerAut_conj_iff (α τ : MulAut L) : IsInnerAut (α * τ * α⁻¹) ↔ IsInnerAut τ := by
   constructor
   · rintro ⟨y, hy⟩
     refine ⟨α⁻¹ y, ?_⟩
-    rw [← mul_mulAutConj_mul_inv, hy]
+    rw [← Fischer.mul_conj_mul_inv, hy]
     group
   · rintro ⟨y, rfl⟩
-    exact ⟨α y, (mul_mulAutConj_mul_inv α y).symm⟩
+    exact ⟨α y, (Fischer.mul_conj_mul_inv α y).symm⟩
 
 theorem congr_trans {N : Type*} [Group N] (e : L ≃* M) (e' : M ≃* N) (τ : MulAut L) :
     MulAut.congr (e.trans e') τ = MulAut.congr e' (MulAut.congr e τ) := by
@@ -402,3 +394,14 @@ theorem inducesKind_iff_of_stable {P : PinnedAut M} (hP : P.Stable)
 end Induced
 
 end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.ASVolI
+
+public theorem burnsideAut_map_inn_congr {S M : Type*} [Group S] [Group M] (e : S ≃* M) :
+    (MulAut.conj : M →* MulAut M).range.map (MulAut.congr e.symm).toMonoidHom =
+      (MulAut.conj : S →* MulAut S).range :=
+  CFSG.RankThree.PartTwo.KFacts.map_innAut_congr e.symm
+
+end CFSG.ASVolI

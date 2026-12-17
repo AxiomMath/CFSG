@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E6FourArith
 public import CFSG.RankThree.PartOne.KE.CTTwistedArith
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
@@ -17,8 +19,8 @@ theorem ordProj_twisted_four {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hq : 2 �
         (q ^ 2 - 1)).factorization p = p ^ ((q ^ 2 + 1) ^ 2).factorization p := by
   have : Fact p.Prime := ⟨hp⟩
   have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
+  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
   have hy4 : (q : ZMod p) ^ 4 = 1 := by linear_combination ((q : ZMod p) ^ 2 - 1) * hx
   have hy8 : (q : ZMod p) ^ 8 = 1 := by linear_combination ((q : ZMod p) ^ 4 + 1) * hy4
   have f2 : (q : ZMod p) ^ 4 + 1 ≠ 0 := fun hc => h2 (by push_cast; linear_combination hc - hy4)
@@ -56,7 +58,7 @@ theorem e6TwFour_ordProj {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hq : 2 ≤ q)
   obtain ⟨hpq, hord, hx, hq1⟩ := e6Four_data hp hp3 h
   have : Fact p.Prime := ⟨hp⟩
   have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
+  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
   have hp1 : ¬ (p : ℤ) ∣ (q : ℤ) + 1 := by
     intro hd
     have h0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).2 hd

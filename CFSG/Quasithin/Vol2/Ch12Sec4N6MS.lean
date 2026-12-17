@@ -87,8 +87,8 @@ theorem isMSPair
   apply hN
   have hNC : Subgroup.normalizer (c.R1 : Set G) ≤ Subgroup.normalizer (C : Set G) := by
     have := hchar
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := c.R1) (C.subgroupOf c.R1)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := c.R1) (C.subgroupOf c.R1)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h1
   have hC2 : IsPGroup 2 ↥C := hyp.sylow.1.to_le (hCR.trans c.R1_le_T)
   rw [heq] at hLN

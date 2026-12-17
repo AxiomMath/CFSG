@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.Sec18.Item18ResProofTools
 import CFSG.RankThree.PartTwo.Sec18.Item186Act
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -24,12 +30,12 @@ theorem inSubgroup_theta_eq_pCoreOf {L : Subgroup G} (hLp : ⁅L, L⁆ = L)
     (eL : L ⧸ CFSG.pCore 2 L ≃* projSL 3 (GaloisField 2 2)) :
     inSubgroup (aschbacherSolvableCore 3) L = CFSG.Open.pCoreOf 2 L := by
   have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) :=
-    Item18ResProof.isSimpleGroup_projSL_three_four
+    Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := eL.isSimpleGroup
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hLp
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := inferInstance
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Sec19.Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    Sec19.SimsC198.theta_eq_pCore_two_of_simple
   rw [inSubgroup, hθeq]
   rfl
 
@@ -40,12 +46,12 @@ theorem le_thetaQuotCentralizer_of_isPGroup {L B U : Subgroup G} {q : ℕ} [Fact
     (hBU : B ≤ Subgroup.normalizer (U : Set G)) :
     U ≤ Sec4.thetaQuotCentralizer L := by
   have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) :=
-    Item18ResProof.isSimpleGroup_projSL_three_four
+    Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := eL.isSimpleGroup
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hLp
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := inferInstance
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Sec19.Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    Sec19.SimsC198.theta_eq_pCore_two_of_simple
   set θ := aschbacherSolvableCore 3 L with hθ
   set NL := Subgroup.normalizer (L : Set G) with hNL
   set D := Sec4.thetaQuotCentralizer L with hD
@@ -63,7 +69,7 @@ theorem le_thetaQuotCentralizer_of_isPGroup {L B U : Subgroup G} {q : ℕ} [Fact
       MulAut.conj (ψ (QuotientGroup.mk' θ ⟨b, hb⟩)) := by
     intro b hb
     rw [hβ, MonoidHom.comp_apply, Sec12.thetaBarAct_of_mem hb, MulEquiv.coe_toMonoidHom,
-      Item186Proof.mulAut_congr_conj]
+      congr_conj_eq]
   set X : Subgroup (MulAut (projectiveSL 3 (GaloisField 2 2))) := (U.subgroupOf NL).map β
     with hXdef
   have hXq : IsPGroup q X := (hUq.comap_subtype (K := NL)).map β
@@ -79,7 +85,7 @@ theorem le_thetaQuotCentralizer_of_isPGroup {L B U : Subgroup G} {q : ℕ} [Fact
   have hE'card : Nat.card E' = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv, hB9]
   have hEb9 : Nat.card Eb = 9 := by
-    have h1 := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf (QuotientGroup.mk' θ) E'
+    have h1 := card_map_mul_card_ker_subgroupOf (QuotientGroup.mk' θ) E'
     have h2 : (QuotientGroup.mk' θ).ker.subgroupOf E' = ⊥ := by
       rw [Subgroup.eq_bot_iff_forall]
       intro x hx

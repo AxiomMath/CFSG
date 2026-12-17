@@ -75,77 +75,11 @@ private theorem s16t3_pRank_mulAut_le_of_dvd {X : Type} [Group X] [Finite X] {k 
   rw [Subgroup.card_top]
   exact fun h => hN (h.trans hdvd)
 
-private theorem s16t3_conj_injective {S : Type} [Group S] (hz : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have hxc : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut S => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * x = (x * g * x⁻¹) * x := by rw [h1]
-      _ = x * g := by group
-  rw [hz, Subgroup.mem_bot] at hxc
-  exact hxc
-
-private theorem s16t3_card_mulAut_dvd_two {S : Type} [Group S] [Finite S]
-    (hz : Subgroup.center S = ⊥) (h : Nat.card (MulAut S) ≤ 2 * Nat.card S) :
-    Nat.card (MulAut S) ∣ 2 * Nat.card S := by
-  have hinj := s16t3_conj_injective hz
-  have hdvd : Nat.card S ∣ Nat.card (MulAut S) := by
-    have h1 : Nat.card S = Nat.card (MonoidHom.range (MulAut.conj : S →* MulAut S)) :=
-      Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-    rw [h1]
-    exact Subgroup.card_subgroup_dvd_card _
-  obtain ⟨d, hd⟩ := hdvd
-  have hSpos : 0 < Nat.card S := Nat.card_pos
-  have hd2 : d ≤ 2 := by
-    have h' : Nat.card S * d ≤ Nat.card S * 2 := by
-      calc Nat.card S * d = Nat.card (MulAut S) := hd.symm
-        _ ≤ 2 * Nat.card S := h
-        _ = Nat.card S * 2 := Nat.mul_comm _ _
-    exact Nat.le_of_mul_le_mul_left h' hSpos
-  have hd0 : d ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hd
-    have hpos : 0 < Nat.card (MulAut S) := Nat.card_pos
-    omega
-  rw [hd]
-  rcases (by omega : d = 1 ∨ d = 2) with rfl | rfl
-  · exact ⟨2, by ring⟩
-  · exact ⟨1, by ring⟩
-
-private theorem s16t3_card_mulAut_dvd_of_outer {S : Type} [Group S] {k : ℕ}
-    (hz : Subgroup.center S = ⊥) (hk : Nat.card (Outer S) ∣ k) :
-    Nat.card (MulAut S) ∣ k * Nat.card S := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (CFSG.ComponentClassification.OuterAutomorphisms.inner S)
-  have hinj := s16t3_conj_injective hz
-  have hinner : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner S) =
-      Nat.card S := by
-    unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
-    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  rw [h, hinner]
-  exact Nat.mul_dvd_mul_right hk _
-
-private theorem s16t3_center_eq_bot_of_isAlt {X : Type} [Group X] {n : ℕ} (h : IsAlt X n)
-    (hn : 4 ≤ n) : Subgroup.center X = ⊥ := by
-  obtain ⟨e⟩ := h
-  have hmap : (Subgroup.center X).map e.toMonoidHom =
-      Subgroup.center (alternatingGroup (Fin n)) := by
-    simp
-  rw [alternatingGroup.center_eq_bot (α := Fin n) (by simpa using hn)] at hmap
-  rwa [Subgroup.map_eq_bot_iff_of_injective (H := Subgroup.center X) (f := e.toMonoidHom)
-    e.injective] at hmap
-
 private theorem s16t3_pRank_three_alt_five {X : Type} [Group X] [Finite X] (h : IsAlt X 5) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut X)) ≤ 1 := by
   have hcard : Nat.card X = 60 := by
     rw [s15k_six_alt_card h (by norm_num)]; norm_num [Nat.factorial]
-  have hz := s16t3_center_eq_bot_of_isAlt h (by norm_num)
+  have hz := GroupTheory.GomiThm45Counterexample.center_eq_bot_of_isAlt_g45ja h (by norm_num)
   have hdvd := s16t3_card_mulAut_dvd_two hz (s15k_six_alt h (Or.inl rfl)).2
   rw [hcard] at hdvd
   exact s16t3_pRank_mulAut_le_of_dvd (k := 1) hdvd (by norm_num)
@@ -154,7 +88,7 @@ private theorem s16t3_pRank_three_alt_six {X : Type} [Group X] [Finite X] (h : I
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut X)) ≤ 2 := by
   have hcard : Nat.card X = 360 := by
     rw [s15k_six_alt_card h (by norm_num)]; norm_num [Nat.factorial]
-  have hz := s16t3_center_eq_bot_of_isAlt h (by norm_num)
+  have hz := GroupTheory.GomiThm45Counterexample.center_eq_bot_of_isAlt_g45ja h (by norm_num)
   obtain ⟨e⟩ := h
   have hout : Nat.card (Outer X) ∣ 4 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
@@ -169,7 +103,7 @@ private theorem s16t3_pRank_three_alt_seven {X : Type} [Group X] [Finite X] (h :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut X)) ≤ 2 := by
   have hcard : Nat.card X = 2520 := by
     rw [s15k_six_alt_card h (by norm_num)]; norm_num [Nat.factorial]
-  have hz := s16t3_center_eq_bot_of_isAlt h (by norm_num)
+  have hz := GroupTheory.GomiThm45Counterexample.center_eq_bot_of_isAlt_g45ja h (by norm_num)
   have hdvd := s16t3_card_mulAut_dvd_two hz (s15k_six_alt h (Or.inr (by norm_num))).2
   rw [hcard] at hdvd
   exact s16t3_pRank_mulAut_le_of_dvd (k := 2) hdvd (by norm_num)
@@ -185,7 +119,7 @@ private theorem s16t3_pRank_three_sln_four {X : Type} [Group X] [Finite X]
   have hcard : Nat.card X = 20160 := (s15k_six_l4 hLn).1
   have hAlt : IsAlt X 8 :=
     CFSG.GH74.Exceptional.nonempty_mulEquiv_alternating_eight_of_lieModel hLn
-  have hz := s16t3_center_eq_bot_of_isAlt hAlt (by norm_num)
+  have hz := GroupTheory.GomiThm45Counterexample.center_eq_bot_of_isAlt_g45ja hAlt (by norm_num)
   have hdvd := s16t3_card_mulAut_dvd_two hz
     (s15k_six_alt hAlt (Or.inr (by norm_num))).2
   rw [hcard] at hdvd
@@ -201,7 +135,7 @@ private theorem s16t3_exists_normal_card_seven {Q : Type} [Group Q] [Finite Q]
   obtain ⟨P⟩ : Nonempty (Sylow 7 Q) := inferInstance
   have hP : Nat.card (P : Subgroup Q) = 7 := by
     rw [Sylow.card_eq_multiplicity, hQ, show (21 : ℕ) = 7 * 3 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num

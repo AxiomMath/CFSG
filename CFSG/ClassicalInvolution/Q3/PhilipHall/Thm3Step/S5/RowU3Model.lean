@@ -5,6 +5,8 @@ public import CFSG.GH74.KGroups.Generic6
 public import CFSG.ClassicalInvolution.Q3.TA3SmallConcrete
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf42U3Model
 public import Certificates.Certificate516001
+import Certificates.Kernel.Misc.KGroups.U33Valid
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
 
 public section
 
@@ -30,16 +32,9 @@ theorem u33RowsF1c_holds : u33RowsF1c () = true :=
 
 theorem QSA_ok : ValidSchreier QSA := QSA_valid.1
 
-theorem QP_le_QA : U33.QP.originalSubgroup ≤ U33.QA.originalSubgroup := by
-  rw [U33.QP_closure, Subgroup.closure_le]
-  intro x hx
-  rw [U33.QA, certificate_originalSubgroup]
-  apply Subgroup.subset_closure
-  rcases hx with rfl | rfl <;> simp
-
 theorem QSA_le_QA :
     QSA.originalSubgroup ≤ U33.QA.originalSubgroup :=
-  leCheck_sound QSA U33.QA U33.QA_ok QSA_valid.2.2
+  leCheck_sound QSA U33.QA CertificateChecks.KernelMisc.U33AC.valid QSA_valid.2.2
 
 abbrev sylowU33 : Subgroup ↥U33.QA.originalSubgroup :=
   QSA.originalSubgroup.subgroupOf U33.QA.originalSubgroup
@@ -47,12 +42,9 @@ abbrev sylowU33 : Subgroup ↥U33.QA.originalSubgroup :=
 abbrev u33P : Subgroup ↥U33.QA.originalSubgroup :=
   U33.QP.originalSubgroup.subgroupOf U33.QA.originalSubgroup
 
-theorem card_u33A : Nat.card ↥U33.QA.originalSubgroup = 12096 := by
-  rw [card_group U33.QA U33.QA_ok, U33.QA_valid.2]
-
 theorem index_u33P : u33P.index = 2 := by
   have h := Subgroup.card_mul_index u33P
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe QP_le_QA).toEquiv, card_group U33.QP U33.QP_ok,
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe GH74.AS16.E2.u33_le).toEquiv, card_group U33.QP U33.QP_ok,
     U33.QP_valid.2, card_u33A] at h
   omega
 
@@ -97,7 +89,7 @@ theorem u33_threeCyc
       y⁻¹ * i * y = j ∧ (y⁻¹ * j * y = i * j ∨ y⁻¹ * j * y = j * i) := by
   obtain ⟨y, hy, h1, h2⟩ := threeCycCheck_sound u33RowsF1a_holds (mem_elemsT_QSA hi)
     (mem_elemsT_QSA hj) (inQP_eq_true_iff.mpr hiP) (inQP_eq_true_iff.mpr hjP) hij.coe_u33
-  refine ⟨⟨y, QP_le_QA ((mem_elemsT U33.QP U33.QP_ok y).mp hy)⟩, Subtype.ext ?_, ?_⟩
+  refine ⟨⟨y, GH74.AS16.E2.u33_le ((mem_elemsT U33.QP U33.QP_ok y).mp hy)⟩, Subtype.ext ?_, ?_⟩
   · simpa using h1
   · rcases h2 with h2 | h2
     · exact Or.inl (Subtype.ext (by simpa using h2))
@@ -113,7 +105,7 @@ theorem u33_conjMul
     exact fun h1 => hjP (inQP_eq_true_iff.mp h1)
   obtain ⟨n, hn, h1, h2⟩ := conjMulCheck_sound u33RowsF1b_holds (mem_elemsT_QSA hi)
     (mem_elemsT_QSA hj) (inQP_eq_true_iff.mpr hiP) hpj hij.coe_u33
-  set n' : ↥U33.QA.originalSubgroup := ⟨n, (mem_elemsT U33.QA U33.QA_ok n).mp hn⟩
+  set n' : ↥U33.QA.originalSubgroup := ⟨n, (mem_elemsT U33.QA CertificateChecks.KernelMisc.U33AC.valid n).mp hn⟩
   refine ⟨n', mem_q8Span_of_coe (by simpa [n'] using h1), ?_⟩
   rcases h2 with h2 | h2
   · exact Or.inl (Subtype.ext (by simpa [n'] using h2))
@@ -171,7 +163,7 @@ theorem exists_u33_model
   obtain ⟨M, hMP, hMA⟩ := U33.autModel e
   have hPA : M.P ≤ M.A := by
     rw [hMP, hMA]
-    exact QP_le_QA
+    exact GH74.AS16.E2.u33_le
   set ψ := M.actHom N with hψ
   have hψi : Function.Injective ψ := M.actHom_injective N hC
   have hψN : ∀ n (hn : n ∈ N), ψ n = (M.e ⟨n, hn⟩ : Equiv.Perm (Fin 28)) := by
@@ -179,7 +171,7 @@ theorem exists_u33_model
     show (M.Φ (MulAut.conjNormal n) : Equiv.Perm (Fin 28)) = _
     rw [show (MulAut.conjNormal n : MulAut N) = MulAut.conj ⟨n, hn⟩ from
       MulAut.conjNormal_val (h := ⟨n, hn⟩)]
-    exact CFSG.ClassicalInvolution.Q3.TA3.autModel_Φ_conj_eq M hPA ⟨n, hn⟩
+    exact OddStandard.SmallF3.Omega.autModel_phi_conj M hPA ⟨n, hn⟩
   have hψA : ∀ x, ψ x ∈ U33.QA.originalSubgroup := fun x => hMA ▸ M.actHom_mem N x
   have hN : Nat.card N = 6048 := by
     rw [Nat.card_congr e.toEquiv, card_group U33.QP U33.QP_ok, U33.QP_valid.2]

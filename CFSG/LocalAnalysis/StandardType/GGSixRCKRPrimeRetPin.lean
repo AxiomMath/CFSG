@@ -185,9 +185,9 @@ theorem rckE6_pinCanon
         constructor
         · intro h
           have h3 : iform (rckPn_L β (α + δ)) (rckPn_L β (α + δ)) = 2 :=
-            CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr hτ) h
+            HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr hτ) h
           rw [rckPn_L_iform_self hι hroot (α + δ)] at h3
-          have hroot' : IsRoot Tag.E6 (α + δ) := rckRet_isRoot_E6_of_norm_two h3
+          have hroot' : IsRoot Tag.E6 (α + δ) := rckIo_isRoot_E6_of_iform_self_eq_two h3
           rwa [hΦ]
         · intro h
           have hroot' : IsRoot Tag.E6 (α + δ) := by

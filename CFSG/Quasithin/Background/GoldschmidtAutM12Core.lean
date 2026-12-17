@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F6CatRecogOut
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -77,14 +78,6 @@ theorem dvd_card_outer_of_dvd_card_mulAut {K : Type} [Group K] [Finite K] {m : �
     rw [← e1, mul_comm (Nat.card (inner K))]
     exact h
   exact (dvd_mul_left m d).trans ((Nat.mul_dvd_mul_iff_left hpos).mp h')
-
-theorem exists_sylow_mulEquiv {A B : Type*} [Group A] [Finite A] [Group B] (ψ : A ≃* B)
-    (Q : Sylow 2 A) :
-    ∃ Q' : Sylow 2 B, Nonempty (↥(Q : Subgroup A) ≃* ↥(Q' : Subgroup B)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨Q.mapSurjective (f := ψ.toMonoidHom) ψ.surjective, ⟨?_⟩⟩
-  exact ((Q : Subgroup A).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
-    (MulEquiv.subgroupCongr (Sylow.coe_mapSurjective _ _).symm)
 
 @[expose] def Excl (K : Type) [Group K] [Finite K] : Prop :=
   ∀ (T : Type) [Group T] [Finite T], TProps T → ∀ (Q : Sylow 2 K) (n : ℕ) (N : Subgroup T),

@@ -55,7 +55,7 @@ theorem exists_good_Kx : ∃ y ∈ Kx i D, IsGood915 (L1b i) (L2b i) y := by
     apply Subtype.ext
     apply code_injective
     rw [Subgroup.coe_pow, pow_succ, pow_two, code_mul, code_mul, h3, Subgroup.coe_one, code_one]
-  refine ⟨y, mem_sup_left hσ, orderOf_eq_prime hy3 hy1, ?_⟩
+  refine ⟨y, Subgroup.mem_sup_left hσ, orderOf_eq_prime hy3 hy1, ?_⟩
   rcases hcL with h1 | h2
   · exact Or.inl ((l1_desc.mem σ).2 h1)
   · exact Or.inr ((l2_desc.mem σ).2 h2)
@@ -125,9 +125,9 @@ theorem pCoreOf_le_Qx (hTp : IsPGroup 2 (Tb i)) {ws : List (List (List ℕ))}
     obtain ⟨j, hj, hjc⟩ := exists_prodC_mem (H := Kx i D) (w := ws[k]) fun c hc => by
       rcases hlet c hc with h1 | h1
       · obtain ⟨σ, hσ, rfl⟩ := hE.y.surj c h1
-        exact ⟨⟨σ, kY_le_GB hT hC hσ⟩, mem_sup_left hσ, rfl⟩
+        exact ⟨⟨σ, kY_le_GB hT hC hσ⟩, Subgroup.mem_sup_left hσ, rfl⟩
       · obtain ⟨σ, hσ, rfl⟩ := hE.s.surj c h1
-        exact ⟨⟨σ, kS_le_GB hT hE hC hσ⟩, mem_sup_right hσ, rfl⟩
+        exact ⟨⟨σ, kS_le_GB hT hE hC hσ⟩, Subgroup.mem_sup_right hσ, rfl⟩
     have h1 := pCoreOf_le_Sx hT hE hC hTp (pCoreOf_conj_mem hx hj)
     have h2 : code (j * x * j⁻¹).1 ∈ D.sLit := (hE.s.mem _).1 h1
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, code_conj, hjc] at h2
@@ -155,11 +155,11 @@ theorem nonorm_of_chk (hTp : IsPGroup 2 (Tb i)) {A : Subgroup ↥(GB i)} {w : Li
     fun c hc => by
       rcases hlet c hc with (h1 | h1) | ⟨h1, h2⟩
       · obtain ⟨σ, hσ, rfl⟩ := hE.y.surj c h1
-        exact ⟨⟨σ, kY_le_GB hT hC hσ⟩, mem_sup_left (mem_sup_left hσ), rfl⟩
+        exact ⟨⟨σ, kY_le_GB hT hC hσ⟩, Subgroup.mem_sup_left (Subgroup.mem_sup_left hσ), rfl⟩
       · obtain ⟨σ, hσ, rfl⟩ := hE.s.surj c h1
-        exact ⟨⟨σ, kS_le_GB hT hE hC hσ⟩, mem_sup_left (mem_sup_right hσ), rfl⟩
+        exact ⟨⟨σ, kS_le_GB hT hE hC hσ⟩, Subgroup.mem_sup_left (Subgroup.mem_sup_right hσ), rfl⟩
       · obtain ⟨t, htT, rfl⟩ := exists_Tb i hT h1
-        refine ⟨t, mem_sup_right ⟨htT, mem_normalizer_subgroupOf ?_⟩, rfl⟩
+        refine ⟨t, Subgroup.mem_sup_right ⟨htT, mem_normalizer_subgroupOf ?_⟩, rfl⟩
         apply mem_normalizer_of_map_le
         rw [closureC, MonoidHom.map_closure, closure_le]
         rintro _ ⟨g, hg, rfl⟩

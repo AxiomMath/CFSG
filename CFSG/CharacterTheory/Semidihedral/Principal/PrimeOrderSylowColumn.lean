@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.CentralizerNorm
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.BlockSectionMask
 
 public section
 
@@ -10,28 +12,6 @@ open scoped BigOperators Classical
 namespace CFSG.Semidihedral.Principal
 
 open CFSG.TwoRankLowerBound.Helpers CFSG.RankTwoShapes
-
-theorem primeRegular_primeSectionUnion {G : Type*} [Group G] (p : ℕ) :
-    primeSectionUnion p {x : G | Nat.Coprime p (orderOf x)} := by
-  intro a a' b b' e e' ha ha' hb hb' hab ha'b' hconj
-  change Nat.Coprime p (orderOf (a * b)) ↔ Nat.Coprime p (orderOf (a' * b'))
-  rw [primary_regular_coprime_iff a b e ha hb hab,
-    primary_regular_coprime_iff a' b' e' ha' hb' ha'b']
-  constructor
-  · rintro rfl
-    exact isConj_one_right.mp hconj
-  · rintro rfl
-    exact isConj_one_left.mp hconj
-
-theorem orderOf_eq_prime_of_mem_of_card_eq {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
-    {H : Subgroup G} (hH : Nat.card H = p) {u : G} (hu : u ∈ H) (hne : u ≠ 1) :
-    orderOf u = p := by
-  have hdvd : orderOf u ∣ p := by
-    have h := orderOf_dvd_natCard (⟨u, hu⟩ : H)
-    rwa [hH, Subgroup.orderOf_mk] at h
-  rcases (Fact.out : p.Prime).eq_one_or_self_of_dvd _ hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hne
-  · exact h
 
 variable {G : Type*} [Group G] [Fintype G]
 

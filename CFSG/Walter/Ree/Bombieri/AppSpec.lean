@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.Ree.Bombieri.Appendix
 import CFSG.Walter.Ree.Bombieri.Galois
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -115,7 +116,7 @@ theorem caseFacts_sound {k b : ℕ} (hK : Fintype.card K = 3 ^ k) {f : (ZMod 3)[
   refine ⟨(z, y, u), ⟨?_, ?_, ?_⟩, ?_⟩
   · simp only [hσ]
     rw [← pow_add, ← pow_add, hz, hy, hpow, hpow]
-    linear_combination (three_eq_zero (K := K))
+    linear_combination (HardMathSupport.Foote.SPLScalar.three_eq_zero (K := K))
   · simp only [hσ]
     rw [← pow_succ, ← pow_succ]
   · intro h3

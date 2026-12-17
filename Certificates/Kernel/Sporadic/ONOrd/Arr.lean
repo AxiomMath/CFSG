@@ -40,21 +40,6 @@ theorem rd_ppow {a : Array Nat} (ha : Rd CFSG.Sporadic.ON.Native.nPts a F) :
     rw [CFSG.Sporadic.ONOddCore.ppow]
     exact (rd_pcomp ha (rd_ppow ha k)).congr fun _ _ => rfl
 
-theorem pinvCand_size (n : Nat) (t : Array Nat) : (pinvCand n t).size = n := by
-  have heq : pinvCand n t =
-      (List.range' 0 n).foldl (fun p i => p.set! t[i]! i) (Array.replicate n 0) := by
-    unfold pinvCand
-    simp [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
-      List.forIn_pure_yield_eq_foldl]
-  rw [heq]
-  have : ∀ (l : List Nat) (p : Array Nat), (l.foldl (fun p i => p.set! t[i]! i) p).size = p.size := by
-    intro l
-    induction l with
-    | nil => intro p; rfl
-    | cons a l ih => intro p; rw [List.foldl_cons, ih]; simp
-  rw [this]
-  simp
-
 theorem rd_pinvCand (ht : Rd n t F) (hG : ∀ x < n, G x < n) (hGF : ∀ x < n, G (F x) = x) :
     Rd n (pinvCand n t) G := by
   refine ⟨pinvCand_size n t, fun x hx => ⟨?_, hG x hx⟩⟩

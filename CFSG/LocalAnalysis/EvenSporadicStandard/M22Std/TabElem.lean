@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.TabGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,23 +43,6 @@ theorem elemAbOK_spec {L : List Tab} {As : List (List Tab)} (h : elemAbOK L As =
   simp only [e3, ↓reduceIte] at h3
   simpa [List.any_eq_true, List.all_eq_true, span, TabCheck.ext] using h3
 
-theorem exists_not_mem_of_length_lt {G : Type*} [Group G] (A : Subgroup G) (F : List G)
-    (h : F.length < Nat.card A) : ∃ x ∈ A, x ∉ F := by
-  classical
-  by_contra hcon
-  have hsub : (A : Set G) ⊆ ↑F.toFinset := fun x hx => by
-    simpa using by_contra fun hxF => hcon ⟨x, hx, hxF⟩
-  have := Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-  rw [Set.ncard_coe_finset, ← Nat.card_coe_set_eq] at this
-  exact absurd (this.trans (List.toFinset_card_le F)) (not_le.2 h)
-
-theorem mul_comm_of_sq {G : Type*} [Group G] {A : Subgroup G} (hsq : ∀ a ∈ A, a * a = 1)
-    {x y : G} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x := by
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right (hsq _ (A.mul_mem hx hy))).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by
-      rw [inv_eq_of_mul_eq_one_right (hsq x hx), inv_eq_of_mul_eq_one_right (hsq y hy)]
-
 theorem isInv_tab {x : Carrier .M22} (h1 : x ≠ 1) (h2 : x * x = 1) : isInv (tab x) = true := by
   simp only [isInv, decide_eq_true_eq]
   refine ⟨fun h => h1 (tab_injective (h.trans tab_one.symm)), ?_⟩
@@ -96,7 +81,7 @@ theorem exists_k_of_le (hS : sylowOK gensTab = true)
   have hmem : ∀ x ∈ A, tab x ∈ span gensTab := fun x hx =>
     tab_mem_span_of_mem_sylowS hS (hle hx)
   have hc : ∀ {x y}, x ∈ A → y ∈ A → comm (tab x) (tab y) = true := fun hx hy =>
-    comm_tab (mul_comm_of_sq hsq hx hy)
+    comm_tab (comm_of_sq hsq hx hy)
   have hn : ∀ {x gs}, x ∉ spanE gs → tab x ∉ span (gs.map tab) := fun h h' =>
     h ((mem_spanE_iff _ _).1 h')
   obtain ⟨T, hT, hTy⟩ := elemAbOK_spec hE (hmem _ hx1A)

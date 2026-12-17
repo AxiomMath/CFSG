@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.Context
 public import CFSG.GH74.Generic.Front.OuterModels
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.GH74.Generic.Shapes
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -18,8 +19,8 @@ theorem ofLieType_of_isSL4Model {K : Type} [Group K] (h : IsSL4Model K) : OfLieT
     have hadm : StatedLieAdmissible .PSL 4 p f := ⟨hp, hf, by norm_num, by simp, by simp⟩
     have hmap : (center K).map e.toMonoidHom =
         (StatedScalars (Fin 4) F).subgroupOf (StatedSL 4 F) := by
-      rw [← center_statedSL_eq]
-      exact CFSG.LieType.Universal.Unitary.map_center_mulEquiv e
+      rw [← Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL]
+      exact ComponentClassification.OuterAutomorphisms.center_map_equiv e
     exact ⟨.PSL, 4, p, f, Or.inl ⟨by decide, hadm, F, inferInstance, inferInstance, hcard,
       ⟨QuotientGroup.congr (center K) ((StatedScalars (Fin 4) F).subgroupOf (StatedSL 4 F)) e
         hmap⟩⟩⟩
@@ -37,28 +38,15 @@ theorem ofLieType_of_isSL4Model {K : Type} [Group K] (h : IsSL4Model K) : OfLieT
     have hmap : (center K).map e.toMonoidHom =
         (StatedScalars (Fin 4) F).subgroupOf (StatedSU 4 (p ^ f) F) := by
       rw [← hZ]
-      exact CFSG.LieType.Universal.Unitary.map_center_mulEquiv e
+      exact ComponentClassification.OuterAutomorphisms.center_map_equiv e
     exact ⟨.PSU, 4, p, f, Or.inl ⟨by decide, hadm, F, inferInstance, inferInstance, hF,
       ⟨QuotientGroup.congr (center K) ((StatedScalars (Fin 4) F).subgroupOf
         (StatedSU 4 (p ^ f) F)) e hmap⟩⟩⟩
 
-theorem isSimpleGroup_of_lieModel_L3' {K : Type} [Group K] {p f : ℕ}
-    (h : LieModel K .PSL 3 p f ∨ LieModel K .PSU 3 p f) : IsSimpleGroup K := by
-  rcases h with h | h
-  · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity K 3 p f (stated_of_lieModel_PSL h)).2
-  · exact (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity K 3 p f (stated_of_lieModel_PSU h)).2
-
-theorem exists_noncomm_of_isQuasisimple_aux {K : Type} [Group K] (hK : IsQuasisimple K) :
-    ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, -, a', b', hab'⟩ := hK
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a'
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b'
-  exact ⟨a, b, fun h' => hab' (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h'])⟩
-
 theorem center_eq_bot_of_quasisimple_lieModel_L3 {K : Type} [Group K] (hK : IsQuasisimple K)
     {p f : ℕ} (h : LieModel K .PSL 3 p f ∨ LieModel K .PSU 3 p f) : center K = ⊥ := by
-  have hs : IsSimpleGroup K := isSimpleGroup_of_lieModel_L3' h
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple_aux hK
+  have hs : IsSimpleGroup K := ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 h
+  obtain ⟨a, b, hab⟩ := C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hK
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with hb | ht
   · exact hb
   · exfalso
@@ -71,10 +59,10 @@ theorem ofLieType_of_lieModel_L3 {K : Type} [Group K] (hK : IsQuasisimple K) {p 
   have hc := center_eq_bot_of_quasisimple_lieModel_L3 hK h
   have e := mulEquivOfCenterBot hc
   rcases h with h | h
-  · obtain ⟨hadm, F, _, _, hF, ⟨e'⟩⟩ := stated_of_lieModel_PSL h
+  · obtain ⟨hadm, F, _, _, hF, ⟨e'⟩⟩ := BProg.B2.T4.T4OutCore.stated_PSL h
     exact ⟨.PSL, 3, p, f, Or.inl ⟨by decide, hadm, F, inferInstance, inferInstance, hF,
       ⟨e.symm.trans e'⟩⟩⟩
-  · obtain ⟨hadm, F, _, _, hF, ⟨e'⟩⟩ := stated_of_lieModel_PSU h
+  · obtain ⟨hadm, F, _, _, hF, ⟨e'⟩⟩ := BProg.B2.T4.T4OutCore.stated_PSU h
     exact ⟨.PSU, 3, p, f, Or.inl ⟨by decide, hadm, F, inferInstance, inferInstance, hF,
       ⟨e.symm.trans e'⟩⟩⟩
 

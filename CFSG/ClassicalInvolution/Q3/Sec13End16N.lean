@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13End16B
 public import CFSG.ClassicalInvolution.Q3.Sec13End16M
 import CFSG.ClassicalInvolution.Q3.Sec13End15H
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,13 +15,6 @@ namespace CFSG.ClassicalInvolution.Q3.AE
 open Wr
 
 variable {n : ℕ}
-private theorem e16n_kList_perm :
-    ∀ k ∈ kList, k.perm = 1 ∨ k.perm = d₁ ∨ k.perm = d₂ ∨ k.perm = d₃ := by
-  decide +kernel
-private theorem e16n_kStarList_perm :
-    ∀ k ∈ kStarList, k.perm = 1 ∨ k.perm = d₁ ∨ k.perm = d₂ ∨ k.perm = d₃ := by
-  decide +kernel
-private theorem e16n_d₁_no_fix : ∀ i : Fin 4, d₁ i ≠ i := by decide
 
 private theorem e16n_memAt_perm {α : Finset (Fin n)} {h : α.card = 4} {b : Bool} {a : Wr n}
     (ha : a ∈ memAt α h b) :
@@ -65,7 +61,7 @@ theorem card_inter_eq_two_of_normalizes {α β : Finset (Fin n)} {hα : α.card 
         refine Wr.ext (funext fun i => ?_) (by rw [mul_perm, h1, mul_one]; rfl)
         show a.vec i + a.vec (a.perm.symm i) = (1 : Wr n).vec i
         rw [h1]
-        exact Wr.zmod_two_add_self _
+        exact zmod2_add_self _
       have h2 : mkQ n a ^ 2 = 1 := by
         rw [pow_two, ← map_mul, hsq, map_one]
       have h3 := orderOf_dvd_of_pow_eq_one h2
@@ -98,7 +94,7 @@ theorem card_inter_eq_two_of_normalizes {α β : Finset (Fin n)} {hα : α.card 
       exact_mod_cast hp
     obtain ⟨i, rfl⟩ := hp'
     rw [hxperm, embedPerm_apply] at h2
-    exact e16n_d₁_no_fix i ((emb α hα).injective h2)
+    exact PhilipHall.Frame.TwinThinPf.d₁_ne i ((emb α hα).injective h2)
   set T : Finset (Fin 4) := Finset.univ.filter (fun i => emb β hβ i ∈ α) with hTdef
   have hTinv : ∀ i ∈ T, d i ∈ T := by
     intro i hi
@@ -167,7 +163,7 @@ theorem card_inter_eq_two_of_normalizes_of_le_seven {α β : Finset (Fin n)} {h�
         refine Wr.ext (funext fun i => ?_) (by rw [mul_perm, h1, mul_one]; rfl)
         show a.vec i + a.vec (a.perm.symm i) = (1 : Wr n).vec i
         rw [h1]
-        exact Wr.zmod_two_add_self _
+        exact zmod2_add_self _
       have h2 : mkQ n a ^ 2 = 1 := by
         rw [pow_two, ← map_mul, hsq, map_one]
       have h3 := orderOf_dvd_of_pow_eq_one h2
@@ -200,7 +196,7 @@ theorem card_inter_eq_two_of_normalizes_of_le_seven {α β : Finset (Fin n)} {h�
       exact_mod_cast hp
     obtain ⟨i, rfl⟩ := hp'
     rw [hxperm, embedPerm_apply] at h2
-    exact e16n_d₁_no_fix i ((emb α hα).injective h2)
+    exact PhilipHall.Frame.TwinThinPf.d₁_ne i ((emb α hα).injective h2)
   set T : Finset (Fin 4) := Finset.univ.filter (fun i => emb β hβ i ∈ α) with hTdef
   have hTinv : ∀ i ∈ T, d i ∈ T := by
     intro i hi
@@ -273,17 +269,6 @@ section Vec
 
 variable {Δ P : Set (Subgroup G)} {n : ℕ}
 
-private theorem e16n_zmod2 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem e16n_memBar_le (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
-    AE.memBar α h b ≤ (AE.aeSub n).map (AE.mkQ n) := by
-  unfold AE.memBar
-  apply Subgroup.map_mono
-  unfold AE.memAt
-  cases b
-  · exact AE.memKStar_le_aeSub _
-  · exact AE.memK_le_aeSub _
-
 private theorem e16n_centralizer_eq_one (hn5 : 5 ≤ n) (x : AE.AEQ n)
     (hx : ∀ y ∈ (AE.aeSub n).map (AE.mkQ n), x * y = y * x) : x = 1 := by
   have hev : ∀ f : Fin n → ZMod 2, ∑ i, f i = 0 →
@@ -298,7 +283,7 @@ private theorem e16n_centralizer_eq_one (hn5 : 5 ≤ n) (x : AE.AEQ n)
       ∀ y ∈ AE.memBar α h b, AE.mkQ n (AE.Wr.ofVec v) * y = y * AE.mkQ n (AE.Wr.ofVec v) := by
     intro α h b y hy
     rw [← hv]
-    exact hx y (e16n_memBar_le α h b hy)
+    exact hx y (PhilipHall.Frame.TwinPerpV3.A6c.memBar_le α h b hy)
   have hconst : ∀ i j : Fin n, v i = v j := by
     intro i j
     obtain ⟨α, hiα, -, hα⟩ := Finset.exists_subsuperset_card_eq (n := 4)
@@ -308,7 +293,7 @@ private theorem e16n_centralizer_eq_one (hn5 : 5 ≤ n) (x : AE.AEQ n)
     have hc := (AE.vec_centralizes_memBar_iff hn5 α hα true v).mp (hcm α hα true)
     exact hc i (hiα (by simp)) j (hiα (by simp))
   set i₀ : Fin n := ⟨0, by omega⟩ with hi₀
-  rcases e16n_zmod2 (v i₀) with h0 | h1
+  rcases zmod2_cases (v i₀) with h0 | h1
   · have hv0 : v = 0 := funext fun i => (hconst i i₀).trans h0
     rw [hv, hv0]
     rfl
@@ -332,11 +317,6 @@ private theorem e16n_zBar_eq (α : Finset (Fin n)) (h : α.card = 4) :
   · show (AE.zOf (AE.emb α h)).perm = 1
     simp [AE.zOf, AE.embed_perm, AE.zQ, AE.embedPerm_one]
 
-private theorem e16n_ofVec_add (f g : Fin n → ZMod 2) :
-    AE.mkQ n (AE.Wr.ofVec (f + g)) = AE.mkQ n (AE.Wr.ofVec f) * AE.mkQ n (AE.Wr.ofVec g) := by
-  rw [← map_mul]
-  exact congrArg (AE.mkQ n) (AE.Wr.ext (funext fun m => rfl) rfl)
-
 private theorem e16n_eq_vec_of_comm_zBar (hn5 : 5 ≤ n) (x : AE.AEQ n)
     (hx : ∀ (α : Finset (Fin n)) (h : α.card = 4), x * AE.zBar α h = AE.zBar α h * x) :
     ∃ v : Fin n → ZMod 2, x = AE.mkQ n (AE.Wr.ofVec v) := by
@@ -353,7 +333,7 @@ private theorem e16n_eq_vec_of_comm_zBar (hn5 : 5 ≤ n) (x : AE.AEQ n)
         rw [show AE.Wr.ofVec (0 : Fin n → ZMod 2) = 1 from rfl, map_one, mul_one, one_mul] }
   have hsmul : ∀ (c : ZMod 2) (f : Fin n → ZMod 2), f ∈ C → c • f ∈ C := by
     intro c f hf
-    rcases e16n_zmod2 c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact C.zero_mem
     · rw [one_smul]
@@ -649,16 +629,6 @@ private theorem e16n_conj_mem {P : Set (Subgroup G)} {a : G} (hperm : ∀ L ∈ 
     exact le_pSpan (hperm L hL) (conj_mem_conjSub hw)
   exact hle hy
 
-omit [Finite G] in
-private theorem e16n_center_le_ker {P : Set (Subgroup G)} {n : ℕ} (hn5 : 5 ≤ n) (I : AEIdent P n) :
-    Subgroup.center (pSpan P) ≤ I.φ.ker := by
-  intro z hz
-  rw [MonoidHom.mem_ker]
-  refine e16n_centralizer_eq_one hn5 (I.φ z) fun m hm => ?_
-  rw [← I.range_eq] at hm
-  obtain ⟨y, rfl⟩ := hm
-  rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz y).symm]
-
 private def e16n_conjEquiv {P : Set (Subgroup G)} {a : G}
     (ha : ∀ y ∈ pSpan P, a * y * a⁻¹ ∈ pSpan P)
     (ha' : ∀ y ∈ pSpan P, a⁻¹ * y * a⁻¹⁻¹ ∈ pSpan P) : pSpan P ≃* pSpan P where
@@ -709,7 +679,7 @@ private theorem e16n_exists_conj {P : Set (Subgroup G)} {n : ℕ}
     ∃ x : AE.AEQ n, ∀ (y : G) (hy : y ∈ pSpan P) (hy' : a * y * a⁻¹ ∈ pSpan P),
       I.φ ⟨a * y * a⁻¹, hy'⟩ = x * I.φ ⟨y, hy⟩ * x⁻¹ := by
   set c := e16n_conjEquiv ha ha' with hc_def
-  have hZ := e16n_center_le_ker hn5 I
+  have hZ := TC.Thin.AEIdent.center_le_ker hn5 I
   obtain ⟨f, hf⟩ : ∃ f : ↥(pSpan P) →* ↥((AE.aeSub n).map (AE.mkQ n)),
       ∀ y, (f y : AE.AEQ n) = I.φ y :=
     ⟨I.φ.codRestrict _ fun y => by rw [← I.range_eq]; exact ⟨y, rfl⟩, fun _ => rfl⟩
@@ -1085,25 +1055,6 @@ private theorem e16n_zBar_sq {n : ℕ} {α : Finset (Fin n)} (h h' : α.card = 4
   unfold AE.zBar
   rw [← map_mul, hz0, map_one]
 
-omit [Finite G] in
-private theorem e16n_mem_normalizer_of_centralizes {L : Subgroup G} {g : G}
-    (hg : ∀ k ∈ L, g * k = k * g) : g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    have e : g * k * g⁻¹ = k := by rw [hg k hk, mul_inv_cancel_right]
-    rw [e]
-    exact hk
-  · intro hm
-    have hgm : g * (g * k * g⁻¹) = (g * k * g⁻¹) * g := hg _ hm
-    have e : k = g * k * g⁻¹ := by
-      have h1 : g⁻¹ * ((g * k * g⁻¹) * g) = g⁻¹ * (g * (g * k * g⁻¹)) := by rw [hgm]
-      calc k = g⁻¹ * ((g * k * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * k * g⁻¹)) := h1
-        _ = g * k * g⁻¹ := by group
-    exact e ▸ hm
-
 namespace Sit16
 
 variable {Ω : Set (Subgroup G)} {K K' W : Subgroup G} {z u e g : G}
@@ -1213,7 +1164,7 @@ theorem eq_of_dSet_subset_centMembers
       (sup_le (fun y hy => Subgroup.le_normalizer hy)
         (Asc77.AscL62.le_normalizer_of_commutes (c₂.twin.commutes h).symm)) c₂.data.hu
     have he₂N : e₂ ∈ Subgroup.normalizer (K₂ : Set G) :=
-      e16n_mem_normalizer_of_centralizes fun k hk => (hcentM k (hMle K₂ hKD₂ hk)).symm
+      normalizer_of_commute fun k hk => (hcentM k (hMle K₂ hKD₂ hk)).symm
     exact (Subgroup.normalizer (K₂ : Set G)).mul_mem hu₂N he₂N
   have hJ₂notTwin : conjSub g₂ K₂ ∉ twinSet Ω K₂ := by
     rintro ⟨-, z', hz'K, hz'J⟩
@@ -1296,7 +1247,7 @@ theorem eq_of_dSet_subset_centMembers
     rcases Finset.mem_union.mp hi with hiα | hiβ
     · exact hv_α i hiα m hmα
     · exact hv_β i hiβ m hmβ
-  rcases e16n_zmod2 (v m) with h0 | h1
+  rcases zmod2_cases (v m) with h0 | h1
   · exfalso
     have hv0 : v = fun _ => 0 := funext fun i => (hvm i).trans h0
     have hψ1 : ψ ⟨e₂, he₂X⟩ = 1 := Subtype.ext (by rw [hv, hv0]; rfl)

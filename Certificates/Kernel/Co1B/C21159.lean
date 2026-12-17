@@ -6,6 +6,7 @@ public import Certificates.Kernel.Co1B.Tab21159
 public import Certificates.Kernel.Co1B.Loop21159
 import CFSG.Certificates.Kernel.Co1BMulSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -16,9 +17,6 @@ namespace CertificateChecks.KernelCo1B
 open CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.KD.Co1B CFSG.KC.Loop CFSG.KLie.CT
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Patterson.TwistNative
   CFSG.Sporadic.Co1Patterson.Native
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem kRow_eq (j : Nat) : kRow j = unpackR 24 (getL oneK TWS (kIdx.getD j 0 - 1)) := twRow_get _
 
@@ -150,10 +148,6 @@ theorem arK_idx {i : Nat} (hi : i < aList.length) : arK aList[i] = getL 0 AP59 i
 theorem zip_map_self {α β : Type} (f : α → β) : ∀ l : List α, l.zip (l.map f) = l.map fun p => (p, f p)
   | [] => rfl
   | a :: l => by rw [List.map_cons, List.zip_cons_cons, zip_map_self f l, List.map_cons]
-
-theorem getL_mem0 {L : List Nat} {s : Nat} (h : s < L.length) : getL 0 L s ∈ L := by
-  rw [getL_get 0 h]
-  exact List.getElem_mem h
 
 theorem inner_elem : innerElemOK = true := by
   unfold innerElemOK stabR

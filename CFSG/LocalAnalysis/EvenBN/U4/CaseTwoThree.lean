@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoTwo
 public import CFSG.LocalAnalysis.EvenBN.U4.TorusExclusion
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,8 +12,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 section Generic
@@ -174,13 +175,13 @@ theorem J2_le (hS : Setting h L η t Q T) (hJV : miyamotoJ2G h L η t Q ≤ norm
     hJM2.trans (hS.sec3_12_two.1.trans inf_le_left)
   have hJR : miyamotoJ2G h L η t Q ≤ normalizer (miyamotoRG h L η t Q : Set G) := fun j hj => by
     rw [← hS.F2_sup_V2]
-    exact mem_normalizer_sup (hJF2 hj) (hJV hj)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hJF2 hj) (hJV hj)
   have hJF1 := hJR.trans hS.normalizer_RG_le_normalizer_F1
   have hJI1 : miyamotoJ2G h L η t Q ≤ centralizer (miyamotoI1G h L η : Set G) :=
     hS.J2_le_centralizer_I.trans (centralizer_le (SetLike.coe_subset_coe.2 hS.I1G_le_IG))
   refine ⟨hJE, hJF2, hJR, hJF1, hJI1, fun j hj => hS.sec3_12_one.2.1 (mem_inf.2 ⟨hJF1 hj,
-    hJI1 hj⟩), fun j hj => mem_normalizer_inf (hJR hj)
-      (mem_normalizer_centralizer (mem_normalizer_of_mem_centralizer' (hJI1 hj)))⟩
+    hJI1 hj⟩), fun j hj => mem_normalizer_inf_of_mem (hJR hj)
+      (mem_normalizer_centralizer_of_mem (mem_normalizer_of_mem_centralizer' (hJI1 hj)))⟩
 
 theorem J2_le_normalizer_X [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {ψ : miyamotoM1G h L η t ≃* SL(2, k) × SL(2, k)}
@@ -286,7 +287,7 @@ theorem exists_J2_centralizer_X1 [Fintype k] (hS : Setting h L η t Q T)
       ∀ x ∈ prodFactorOne ψ, j * x * j⁻¹ = τ * x * τ⁻¹ := fun j hj =>
     Common.exists_conj_eq_of_odd_of_mem_normalizer hk' h8 (Common.prodFactorOneEquiv ψ) hcX hc1
       hord inf_le_right hW1card hcW (hS.odd_orderOf_J2 hcard hj) (hJX1 hj)
-      (mem_normalizer_inf (hJW hj) (hJX1 hj)) (hJc j hj)
+      (mem_normalizer_inf_of_mem (hJW hj) (hJX1 hj)) (hJc j hj)
   set c' : prodFactorOne ψ := ⟨c, hcX⟩ with hc'
   set Tt : Subgroup G :=
     (centralizer (zpowers c' : Set (prodFactorOne ψ))).map (prodFactorOne ψ).subtype with hTt

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.MonomialWeightsOneAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OddCoreRankAux
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -215,26 +216,6 @@ theorem exists_isMulCommutative_of_monomial {A : Type*} [CommGroup A] [Finite A]
 
 end ClassTwo
 
-theorem mem_normalizer_closure_of_conj_mem {Y : Type*} [Group Y] [Finite Y] {S : Set Y} {g : Y}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ closure S) : g ∈ normalizer (closure S : Set Y) := by
-  have hle : (closure S).map (MulAut.conj g).toMonoidHom ≤ closure S := by
-    rw [MonoidHom.map_closure, closure_le]
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : (closure S).map (MulAut.conj g).toMonoidHom = closure S :=
-    eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← heq]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hxy : y = x := (MulAut.conj g).injective hyx
-    rwa [← hxy]
-
 theorem four_le_pRank_of_monomial {Y : Type} [Group Y] [Finite Y] {s : ℕ} (hs : s.Prime)
     (hs2 : s ≠ 2) (hs5 : s ≠ 5) {Sg A : Subgroup Y} (c : Fin 3 → Y) {σ τ : Y}
     (hSg : IsPGroup s Sg) (hA : IsElemAbelian 5 A) (hAc : Subgroup.closure (Set.range c) = A)
@@ -274,9 +255,9 @@ theorem four_le_pRank_of_monomial {Y : Type} [Group Y] [Finite Y] {s : ℕ} (hs 
   have hcA : ∀ i, c i ∈ A := fun i => hAc ▸ subset_closure ⟨i, rfl⟩
   let c' : Fin 3 → A := fun i => ⟨c i, hcA i⟩
   have hσA : σ ∈ Subgroup.normalizer (A : Set Y) := hAc ▸
-    mem_normalizer_closure_of_conj_mem (by rintro _ ⟨i, rfl⟩; rw [hσ]; exact hAc ▸ hcA _)
+    mem_normalizer_closure (by rintro _ ⟨i, rfl⟩; rw [hσ]; exact hAc ▸ hcA _)
   have hτA : τ ∈ Subgroup.normalizer (A : Set Y) := by
-    refine hAc ▸ mem_normalizer_closure_of_conj_mem ?_
+    refine hAc ▸ mem_normalizer_closure ?_
     rintro _ ⟨i, rfl⟩
     rw [hAc]
     fin_cases i
@@ -306,7 +287,7 @@ theorem four_le_pRank_of_monomial {Y : Type} [Group Y] [Finite Y] {s : ℕ} (hs 
   have hψ : ∃ a : A, ψ a ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨x, hxA, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hnt
+    obtain ⟨x, hxA, hx⟩ := not_le_iff_exists_mem_notMem.mp hnt
     apply hx
     let θ : MulAut Sg := Sg.normalizerMonoidHom ⟨x, hAS hxA⟩
     have hθfix : θ ∈ fixingSubgroup (MulAut Sg) (D : Set Sg) := by

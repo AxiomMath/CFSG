@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.SporSch.HeSrchLemmas
 public import Certificates.Data.Kernel.SporSch.SrchP
 import CFSG.Certificates.Kernel.SporSch.Srch4Proof
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -156,16 +157,16 @@ theorem srchP_sound {w kS BP NS CH NR NL NT BT NQ BQ : Nat} {PS PSI LR Ts LT PT 
   have e2 : rcnt (LR (nat_lit 2)) = (lev n S base 2).pts.size := (hm 2 (by norm_num)).symm
   have e3 : rcnt (LR (nat_lit 3)) = (lev n S base 3).pts.size := (hm 3 (by norm_num)).symm
   unfold srchPAt
-  rw [strictN_eq, hT0 ha' b0 hb0, hY _ (levT n S base 0 a ⟨b0, hb0⟩).2, hI0 ha' _ (y _).2,
-    strictN_eq, lvT_QT htab (by norm_num) ((levT n S base 0 a)⁻¹ _).2]
+  rw [QMdlK.strictN_q, hT0 ha' b0 hb0, hY _ (levT n S base 0 a ⟨b0, hb0⟩).2, hI0 ha' _ (y _).2,
+    QMdlK.strictN_q, lvT_QT htab (by norm_num) ((levT n S base 0 a)⁻¹ _).2]
   simp only [Fin.eta]
   set K1 := rpos w (mask w) (n * w) (LR 1) ((levT n S base 0 a)⁻¹
     (y (levT n S base 0 a ⟨b0, hb0⟩)) : Nat) with hK1
   by_cases hK : K1 < (lev n S base 1).pts.size
-  · rw [blt_true (e1 ▸ hK)]
+  · rw [blt_t (e1 ▸ hK)]
     dsimp only
     rw [e2, e3, foldUp_add _ (fun c _ s => foldUp_add _
-      (fun d _ s => by rw [strictN_eq, nIf_succ]) s) 0, Nat.zero_add]
+      (fun d _ s => by rw [QMdlK.strictN_q, nIf_succ]) s) 0, Nat.zero_add]
     rw [Finset.sum_eq_single_of_mem K1 (Finset.mem_range.2 hK) (fun b hb hne =>
       Finset.sum_eq_zero fun c hc => Finset.sum_eq_zero fun d hd => ?_)]
     · refine Finset.sum_congr rfl fun c hc => Finset.sum_congr rfl fun d hd => ?_

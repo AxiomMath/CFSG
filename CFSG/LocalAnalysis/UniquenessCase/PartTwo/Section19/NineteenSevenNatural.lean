@@ -25,7 +25,7 @@ theorem nineteen_seven_mbar_le_normalizer (D : Data G) {V₀ V : Subgroup G} {p 
     (S : OmegaModel (Vtil V₀ V hV)) (hSω : S.omega = barSub V₀ V hV L ⊔ barSub V₀ V hV K) :
     Mbar D.M V₀ V hV ≤ normalizer (S.omega : Set (MulAut (Vtil V₀ V hV))) := by
   rw [hSω, ← hS.opp3]
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (close16_opp_le 3 (Mbar D.M V₀ V hV))).1
+  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (F09.opp_le_self 3 (Mbar D.M V₀ V hV))).1
     (close16_opp_normal 3 (Mbar D.M V₀ V hV))
 
 theorem nineteen_seven_centralizer_le_of_nonsingular (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
@@ -122,7 +122,7 @@ theorem nineteen_seven_natural_two_mul_le_mQuot_of_mem_calDn (D : Data G)
     calc t * w = t * (t⁻¹ * w * t) := by rw [h2]
       _ = w * t := by group
   have hz₀V₀ : w⁻¹ * t⁻¹ * w * t ∉ V₀ := fun hmem =>
-    hDz (centralizer_singleton_le_M_of_mem_V₀' D h hmem hz₁)
+    hDz (centralizer_singleton_le_M_of_mem_V₀ D h hmem hz₁)
   let xw : IntMod V hV := IntMod.mk hV ⟨w, hwV⟩
   let x₀ : IntMod V hV := xw⁻¹ * actStab V₀ V hV ⟨t⁻¹, hts⟩ xw
   have hval : x₀.val = w⁻¹ * t⁻¹ * w * t := by
@@ -232,7 +232,7 @@ theorem nineteen_seven_inf_conj_eq_bot (D : Data G) {V₀ V : Subgroup G} {p : �
     rw [hS.ctx.p_eq]
     exact nineteen_seven_one_le_pRank_centralizer D hS.ctx h3 h5 hS.five_dvd
   have hU : ∀ u ∈ V₀, u ≠ 1 → centralizer ({u} : Set G) ≤ D.M := fun u hu hu1 =>
-    centralizer_singleton_le_M_of_mem_V₀' D hS.ctx.hyp.hyp125 hu hu1
+    centralizer_singleton_le_M_of_mem_V₀ D hS.ctx.hyp.hyp125 hu hu1
   intro g hg
   have hg' : g⁻¹ ∉ D.M := fun h => hg (by simpa using D.M.inv_mem h)
   have h := nineteen_seven_conj_inf_eq_bot D hSg h1219 (U := V₀) hS.ctx.hyp.hp hcent hU g⁻¹ hg'

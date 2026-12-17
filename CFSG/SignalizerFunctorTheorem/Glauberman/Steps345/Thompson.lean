@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,43 +12,28 @@ namespace CFSG.SignalizerFunctorTheorem.Glauberman
 
 variable {G : Type*} [Group G]
 
-private theorem mem_omegaCenter_iff {q : ℕ} {T : Subgroup G} {z : G} :
-    z ∈ omegaCenter q T ↔ z ∈ T ∧ (∀ t ∈ T, z * t = t * z) ∧ z ^ q = 1 :=
-  Iff.rfl
-
-theorem thompsonJ_le (q : ℕ) (T : Subgroup G) : thompsonJ q T ≤ T :=
-  sSup_le fun _ hE => hE.1
-
 theorem omegaCenter_le (q : ℕ) (T : Subgroup G) : omegaCenter q T ≤ T :=
-  fun _ hz => (mem_omegaCenter_iff.1 hz).1
+  fun _ hz => (MinimalAction.EightSetting.mem_omegaCenter_iff.1 hz).1
 
 theorem omegaCenter_le_centralizer (q : ℕ) (T : Subgroup G) :
     omegaCenter q T ≤ Subgroup.centralizer (T : Set G) :=
-  fun _ hz => Subgroup.mem_centralizer_iff.2 fun t ht => ((mem_omegaCenter_iff.1 hz).2.1 t ht).symm
+  fun _ hz => Subgroup.mem_centralizer_iff.2 fun t ht => ((MinimalAction.EightSetting.mem_omegaCenter_iff.1 hz).2.1 t ht).symm
 
 theorem omegaCenter_map (q : ℕ) (T : Subgroup G) (f : G ≃* G) :
     (omegaCenter q T).map f.toMonoidHom = omegaCenter q (T.map f.toMonoidHom) := by
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
-    obtain ⟨hxT, hxc, hxq⟩ := mem_omegaCenter_iff.1 hx
-    refine mem_omegaCenter_iff.2 ⟨⟨x, hxT, rfl⟩, ?_, ?_⟩
+    obtain ⟨hxT, hxc, hxq⟩ := MinimalAction.EightSetting.mem_omegaCenter_iff.1 hx
+    refine MinimalAction.EightSetting.mem_omegaCenter_iff.2 ⟨⟨x, hxT, rfl⟩, ?_, ?_⟩
     · rintro _ ⟨t, ht, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hxc t ht]
     · simp only [MulEquiv.coe_toMonoidHom, ← map_pow, hxq, map_one]
   · intro hy
-    obtain ⟨⟨x, hxT, rfl⟩, hyc, hyq⟩ := mem_omegaCenter_iff.1 hy
-    refine ⟨x, mem_omegaCenter_iff.2 ⟨hxT, fun t ht => f.injective ?_, f.injective ?_⟩, rfl⟩
+    obtain ⟨⟨x, hxT, rfl⟩, hyc, hyq⟩ := MinimalAction.EightSetting.mem_omegaCenter_iff.1 hy
+    refine ⟨x, MinimalAction.EightSetting.mem_omegaCenter_iff.2 ⟨hxT, fun t ht => f.injective ?_, f.injective ?_⟩, rfl⟩
     · simpa only [MulEquiv.coe_toMonoidHom, map_mul] using hyc _ ⟨t, ht, rfl⟩
     · simpa only [MulEquiv.coe_toMonoidHom, map_pow, map_one] using hyq
-
-private theorem map_map_symm (f : G ≃* G) (K : Subgroup G) :
-    (K.map f.toMonoidHom).map f.symm.toMonoidHom = K :=
-  f.mapSubgroup.symm_apply_apply K
-
-private theorem map_symm_map (f : G ≃* G) (K : Subgroup G) :
-    (K.map f.symm.toMonoidHom).map f.toMonoidHom = K :=
-  f.mapSubgroup.apply_symm_apply K
 
 private theorem isElemAbelian_map {q : ℕ} {E : Subgroup G} (hE : IsElemAbelian q E)
     (f : G ≃* G) : IsElemAbelian q (E.map f.toMonoidHom) := CFSG.Open.IsElemAbelian.map hE _
@@ -102,7 +88,7 @@ theorem normalizer_le_normalizer_thompsonJ (q : ℕ) (T : Subgroup G) :
 theorem omegaCenter_inf_le_omegaCenter {q : ℕ} {S T : Subgroup G} (h : T ≤ S) :
     omegaCenter q S ⊓ T ≤ omegaCenter q T := by
   rintro z ⟨hzS, hzT⟩
-  obtain ⟨-, hzc, hzq⟩ := mem_omegaCenter_iff.1 hzS
+  obtain ⟨-, hzc, hzq⟩ := MinimalAction.EightSetting.mem_omegaCenter_iff.1 hzS
   exact ⟨hzT, fun t ht => hzc t (h ht), hzq⟩
 
 private theorem exists_mul_of_mem_sup_omegaCenter {q : ℕ} {T E : Subgroup G} (hET : E ≤ T)
@@ -117,30 +103,30 @@ private theorem exists_mul_of_mem_sup_omegaCenter {q : ℕ} {T E : Subgroup G} (
   | mul x y _ _ hx hy =>
     obtain ⟨e₁, he₁, z₁, hz₁, rfl⟩ := hx
     obtain ⟨e₂, he₂, z₂, hz₂, rfl⟩ := hy
-    have hc : z₁ * e₂ = e₂ * z₁ := (mem_omegaCenter_iff.1 hz₁).2.1 e₂ (hET he₂)
+    have hc : z₁ * e₂ = e₂ * z₁ := (MinimalAction.EightSetting.mem_omegaCenter_iff.1 hz₁).2.1 e₂ (hET he₂)
     refine ⟨e₁ * e₂, mul_mem he₁ he₂, z₁ * z₂, mul_mem hz₁ hz₂, ?_⟩
     calc e₁ * e₂ * (z₁ * z₂) = e₁ * (e₂ * z₁) * z₂ := by group
       _ = e₁ * (z₁ * e₂) * z₂ := by rw [hc]
       _ = e₁ * z₁ * (e₂ * z₂) := by group
   | inv x _ hx =>
     obtain ⟨e, he, z, hz, rfl⟩ := hx
-    have hc : Commute z e := (mem_omegaCenter_iff.1 hz).2.1 e (hET he)
+    have hc : Commute z e := (MinimalAction.EightSetting.mem_omegaCenter_iff.1 hz).2.1 e (hET he)
     exact ⟨e⁻¹, inv_mem he, z⁻¹, inv_mem hz, by rw [mul_inv_rev]; exact hc.inv_inv.eq.symm⟩
 
 private theorem isElemAbelian_sup_omegaCenter {q : ℕ} {T E : Subgroup G} (hET : E ≤ T)
     (hE : IsElemAbelian q E) : IsElemAbelian q (E ⊔ omegaCenter q T) := by
   obtain ⟨hEc, hEq⟩ := hE
   have hcomm : ∀ e ∈ E, ∀ z ∈ omegaCenter q T, Commute e z := fun e he z hz =>
-    ((mem_omegaCenter_iff.1 hz).2.1 e (hET he)).symm
+    ((MinimalAction.EightSetting.mem_omegaCenter_iff.1 hz).2.1 e (hET he)).symm
   refine ⟨IsMulCommutative.of_setLike_mul_comm fun x hx y hy => ?_, fun x hx => ?_⟩
   · obtain ⟨e₁, he₁, z₁, hz₁, rfl⟩ := exists_mul_of_mem_sup_omegaCenter hET hx
     obtain ⟨e₂, he₂, z₂, hz₂, rfl⟩ := exists_mul_of_mem_sup_omegaCenter hET hy
     have h12 : Commute e₁ e₂ := setLike_mul_comm he₁ he₂
-    have hz12 : Commute z₁ z₂ := (mem_omegaCenter_iff.1 hz₁).2.1 z₂ (omegaCenter_le q T hz₂)
+    have hz12 : Commute z₁ z₂ := (MinimalAction.EightSetting.mem_omegaCenter_iff.1 hz₁).2.1 z₂ (omegaCenter_le q T hz₂)
     exact ((h12.mul_right (hcomm e₁ he₁ z₂ hz₂)).mul_left
       ((hcomm e₂ he₂ z₁ hz₁).symm.mul_right hz12)).eq
   · obtain ⟨e, he, z, hz, rfl⟩ := exists_mul_of_mem_sup_omegaCenter hET hx
-    rw [(hcomm e he z hz).mul_pow, hEq e he, (mem_omegaCenter_iff.1 hz).2.2, one_mul]
+    rw [(hcomm e he z hz).mul_pow, hEq e he, (MinimalAction.EightSetting.mem_omegaCenter_iff.1 hz).2.2, one_mul]
 
 theorem omegaCenter_le_thompsonJ [Finite G] (q : ℕ) (T : Subgroup G) :
     omegaCenter q T ≤ thompsonJ q T := by
@@ -170,7 +156,7 @@ theorem omegaCenter_ne_bot [Finite G] {q : ℕ} (hq : q.Prime) {T : Subgroup G}
   have hxq : x ^ q = 1 := hx ▸ pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => hq.one_lt.ne' (hx ▸ h ▸ orderOf_one)
   have hmem : ((x : T) : G) ∈ omegaCenter q T := by
-    refine mem_omegaCenter_iff.2 ⟨(x : T).2, fun t ht => ?_, ?_⟩
+    refine MinimalAction.EightSetting.mem_omegaCenter_iff.2 ⟨(x : T).2, fun t ht => ?_, ?_⟩
     · exact congrArg Subtype.val (Subgroup.mem_center_iff.1 x.2 ⟨t, ht⟩).symm
     · have h := congrArg (fun z : Subgroup.center T => ((z : T) : G)) hxq
       simpa using h

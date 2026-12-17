@@ -5,6 +5,9 @@ public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.StrongEmbeddingSylow
 public import CFSG.Dihedral.BrauerSuzuki.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,36 +16,6 @@ namespace CFSG.RankThree.PartOne.SEITZ10
 open CFSG.Blueprint CFSG.LieType.Ree CFSG.Open
 
 section General
-
-theorem stronglyEmbedded_inf_subgroupOf {Y : Type*} [Group Y] [Finite Y] {B H : Subgroup Y}
-    (hB : fusionStronglyEmbedded B) (hHB : ¬ H ≤ B) (hev : ∃ u ∈ H ⊓ B, orderOf u = 2) :
-    fusionStronglyEmbedded ((H ⊓ B).subgroupOf H) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro htop
-    rw [Subgroup.subgroupOf_eq_top] at htop
-    exact hHB (htop.trans inf_le_right)
-  · obtain ⟨u, hu, hu2⟩ := hev
-    have hmem : (⟨u, hu.1⟩ : H) ∈ (H ⊓ B).subgroupOf H := hu
-    have hdvd := Subgroup.orderOf_dvd_natCard _ hmem
-    rw [Subgroup.orderOf_mk, hu2] at hdvd
-    exact even_iff_two_dvd.mpr hdvd
-  · intro g hg
-    have hgB : (g : Y) ∉ B := fun hgB => hg ⟨g.2, hgB⟩
-    have hodd := hB.2.2 (g : Y) hgB
-    have hle : ((((H ⊓ B).subgroupOf H) ⊓
-        ((H ⊓ B).subgroupOf H).map (MulAut.conj g⁻¹).toMonoidHom).map H.subtype) ≤
-        B ⊓ B.map (MulAut.conj (g : Y)⁻¹).toMonoidHom := by
-      rintro _ ⟨y, ⟨hy1, hy2⟩, rfl⟩
-      refine ⟨hy1.2, ?_⟩
-      obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy2
-      refine Subgroup.mem_map.mpr ⟨(z : Y), hz.2, ?_⟩
-      simp
-    have hdvd : Nat.card ↥(((H ⊓ B).subgroupOf H ⊓
-        ((H ⊓ B).subgroupOf H).map (MulAut.conj g⁻¹).toMonoidHom).map H.subtype) ∣
-        Nat.card ↥(B ⊓ B.map (MulAut.conj (g : Y)⁻¹).toMonoidHom) :=
-      Subgroup.card_dvd_of_le hle
-    rw [Subgroup.card_map_of_injective H.subtype_injective] at hdvd
-    exact hodd.of_dvd_nat hdvd
 
 theorem fusionStronglyEmbedded_toHelpers {X : Type*} [Group X] {M : Subgroup X}
     (hM : fusionStronglyEmbedded M) :
@@ -70,58 +43,6 @@ theorem fusionStronglyEmbedded_toHelpers {X : Type*} [Group X] {M : Subgroup X}
   rw [e]
   exact h
 
-theorem eq_of_orderOf_two_of_isCyclic {A : Type*} [Group A] [Finite A] [IsCyclic A] {x y : A}
-    (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  classical
-  have : Fintype A := Fintype.ofFinite A
-  have hd : 2 ∣ Fintype.card A := hx ▸ orderOf_dvd_card
-  have hcard := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at hcard
-  exact Finset.card_le_one.1 hcard.le x (by simp [hx]) y (by simp [hy])
-
-theorem conj_eq_inv_of_fixed_point_free {X : Type*} [Group X] (M : Subgroup X) [M.Normal]
-    [Finite M] (w : X) (hw : w * w = 1) (hfix : ∀ m ∈ M, w * m * w⁻¹ = m → m = 1) :
-    ∀ m ∈ M, w * m * w⁻¹ = m⁻¹ := by
-  classical
-  have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-  let ψ : M → M := fun m => ⟨(m : X)⁻¹ * (w * m * w⁻¹),
-    mul_mem (inv_mem m.2) (Subgroup.Normal.conj_mem _ m.2 w)⟩
-  have hψ : Function.Injective ψ := by
-    intro m m' h
-    have h' : (m : X)⁻¹ * (w * m * w⁻¹) = (m' : X)⁻¹ * (w * m' * w⁻¹) := congrArg Subtype.val h
-    have hB : w * (m' : X) * w⁻¹ = m' * ((m : X)⁻¹ * (w * m * w⁻¹)) :=
-      inv_mul_eq_iff_eq_mul.1 h'.symm
-    have hd : w * ((m' : X) * (m : X)⁻¹) * w⁻¹ = (m' : X) * (m : X)⁻¹ := by
-      calc w * ((m' : X) * (m : X)⁻¹) * w⁻¹
-          = (w * (m' : X) * w⁻¹) * (w * (m : X) * w⁻¹)⁻¹ := by group
-        _ = (m' : X) * ((m : X)⁻¹ * (w * m * w⁻¹)) * (w * (m : X) * w⁻¹)⁻¹ := by rw [hB]
-        _ = (m' : X) * (m : X)⁻¹ := by group
-    have h1 : (m' : X) * (m : X)⁻¹ = 1 := hfix _ (mul_mem m'.2 (inv_mem m.2)) hd
-    exact (Subtype.ext (mul_inv_eq_one.1 h1)).symm
-  have hsurj := Finite.injective_iff_surjective.1 hψ
-  intro m hm
-  obtain ⟨⟨n, hn⟩, hnm⟩ := hsurj ⟨m, hm⟩
-  have hn' : (n : X)⁻¹ * (w * n * w⁻¹) = m := congrArg Subtype.val hnm
-  rw [← hn']
-  rw [hw']
-  simp only [mul_inv_rev, inv_inv, mul_assoc, hw', hw, mul_one]
-
-theorem eq_one_of_pow_two_pow_eq_one_of_odd {X : Type*} [Group X] (M : Subgroup X)
-    (hM : Odd (Nat.card M)) {m : X} (hm : m ∈ M) (hn : ∃ n : ℕ, m ^ 2 ^ n = 1) : m = 1 := by
-  obtain ⟨n, hn⟩ := hn
-  have h1 : orderOf m ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : orderOf m ∣ Nat.card M := Subgroup.orderOf_dvd_natCard M hm
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card M) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hM)
-  exact orderOf_eq_one_iff.1 ((hcop.coprime_dvd_left h1).eq_one_of_dvd h2)
-
-theorem fusionIsBenderGroup_of_mulEquiv {K L : Type*} [Group K] [Group L] (e : K ≃* L)
-    (h : fusionIsBenderGroup K) : fusionIsBenderGroup L := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
-
 end General
 
 section Suzuki
@@ -145,7 +66,7 @@ theorem inf_stronglyEmbedded (hW : suzukiWElt a K ∈ H) (hz : suzukiSElt a K 0 
   have hev : ∃ u ∈ H ⊓ suzukiB a K, orderOf u = 2 :=
     ⟨suzukiSElt a K 0 1, ⟨hz, suzukiU_le_suzukiB a K (suzukiSElt_mem_suzukiU a K 0 1)⟩,
       CFSG.ShultStronglyClosedTI.SuzukiModel.orderOf_suzukiSElt_zero hK one_ne_zero⟩
-  exact stronglyEmbedded_inf_subgroupOf
+  exact Quasithin.E2.stronglyEmbedded_inf
     (CFSG.ShultStronglyClosedTI.SuzukiModel.fusionStronglyEmbedded_suzukiB hK) hHB hev
 
 theorem exists_pow_two_pow_eq_one {g : suzukiGroup a K} (hg : g ∈ suzukiU a K) :
@@ -317,7 +238,7 @@ theorem exists_bender_normal {v : K} (hv0 : v ≠ 0) (hv1 : v ≠ 1)
   have hM : M = ⊥ := bender_M_eq_bot hK hv0 hv1 hz hzv M hMo
   subst hM
   refine ⟨N, hNn, hNo, ?_⟩
-  refine fusionIsBenderGroup_of_mulEquiv ?_ hB
+  refine QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv ?_ hB
   exact (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf N)).trans
     (QuotientGroup.quotientBot)
 

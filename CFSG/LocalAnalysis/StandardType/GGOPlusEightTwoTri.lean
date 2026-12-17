@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankClass
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddEnd
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClFactors
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaRegular
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
 
 public section
 
@@ -38,7 +41,7 @@ theorem two_of_map (φ : G ≃* H) {A : Subgroup G} {t : G}
   obtain ⟨U, hUL, hU1, hU2, hAU⟩ := h
   have hC : Subgroup.centralizer ({φ t} : Set H) =
       (Subgroup.centralizer ({t} : Set G)).map φ.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton φ t).symm
+    (map_centralizer_singleton_eq φ t).symm
   have hlay : LargeEvenLayer (Subgroup.centralizer ({φ t} : Set H)) =
       (LargeEvenLayer (Subgroup.centralizer ({t} : Set G))).map φ.toMonoidHom := by
     rw [hC, largeEvenLayer_map_of_injective _ φ.injective]
@@ -123,7 +126,7 @@ theorem exists_twoSubgroup_of_fixDim_six (hK : Nat.card K = 2) {A : Subgroup (Om
   let φ : Om8 K ≃* CFSG.RankThree.Classical2.orthDerived Q :=
     CFSG.RankThree.PartOne.KCOrthComm.matrixDerivedEquiv Q
   refine two_of_map φ ?_
-  have hpK : ((3 : ℕ) : K) ≠ 0 := OrthRestOdd.natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
+  have hpK : ((3 : ℕ) : K) ≠ 0 := natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have htp : (φ t) ^ 3 = 1 := by rw [← map_pow, hA.2 t htA, map_one]
   have hxp : ((φ t : CFSG.RankThree.Classical2.orthDerived Q) :
       (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) ^ 3 = 1 := by
@@ -202,22 +205,7 @@ theorem midClassSolvableInput_of_commute (h : MidClassCommuteInput) : MidClassSo
 theorem midClassInput_of_solvable (h : MidClassSolvableInput) : MidClassInput :=
   fun K _ _ hK t ht3 hd hcomp =>
     ClNonsplit.not_isQuasisimple_of_le (h K hK t ht3 hd) hcomp.1
-      ((isQuasisimple_iff _).mp hcomp.2.2)
-
-omit [Finite K] [CharP K 2] in
-theorem eq_one_of_omFixDim_eq_eight {t : Om8 K} (h : omFixDim t = 8) : t = 1 := by
-  have htop : LinearMap.ker (omRep t - 1) = ⊤ := by
-    apply Submodule.eq_top_of_finrank_eq
-    rw [Module.finrank_fin_fun]
-    exact h
-  have hall : ∀ v : Fin (2 * 4) → K, (t : GL (Fin (2 * 4)) K).val *ᵥ v = v := fun v =>
-    mem_ker_omRep_sub_one.mp (htop ▸ Submodule.mem_top)
-  apply Subtype.ext
-  apply Units.ext
-  exact Matrix.ext_of_mulVec_single fun j => by
-    rw [hall]
-    show Pi.single j 1 = (1 : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) *ᵥ Pi.single j 1
-    rw [Matrix.one_mulVec]
+      ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2)
 
 omit [Finite K] [CharP K 2] in
 theorem omFixDim_le_eight (t : Om8 K) : omFixDim t ≤ 8 := by
@@ -230,26 +218,9 @@ theorem omFixDim_mem_of_isEndNode (hK : Nat.card K = 2) (hmid : MidClassInput)
   have ht3 : t ^ 3 = 1 := hA.2 t ht.1
   obtain ⟨k, hk⟩ := omFixDim_even t ht3
   have hle := omFixDim_le_eight t
-  have hne8 : omFixDim t ≠ 8 := fun h8 => ht.2.1 (eq_one_of_omFixDim_eq_eight h8)
+  have hne8 : omFixDim t ≠ 8 := fun h8 => ht.2.1 (D4Rank.eq_one_of_omFixDim h8)
   by_contra hcon
   exact hmid K hK t ht3 (by omega) ht.2.2.1
-
-theorem center_om8_eq_bot : Subgroup.center (Om8 K) = ⊥ := by
-  obtain ⟨hnd, -⟩ := regular_coordinateQuadPlus (K := K) (n := 4) (by norm_num)
-  obtain ⟨-, hc, -⟩ := OrthRestOdd.orthDerived_facts (coordinateQuadPlus 4 K) hnd
-    (by rw [Module.finrank_fin_fun]; norm_num)
-  let φ : Om8 K ≃* CFSG.RankThree.Classical2.orthDerived (coordinateQuadPlus 4 K) :=
-    CFSG.RankThree.PartOne.KCOrthComm.matrixDerivedEquiv (coordinateQuadPlus 4 K)
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : φ z ∈ Subgroup.center
-      (CFSG.RankThree.Classical2.orthDerived (coordinateQuadPlus 4 K)) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := φ.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-  rw [hc, Subgroup.mem_bot] at hz'
-  exact (Subgroup.mem_bot).mpr (φ.injective (by rw [hz', map_one]))
 
 theorem exists_endNode_om8 (hK : Nat.card K = 2) {A : Subgroup (Om8 K)} (hA : IsElemAbelian 3 A)
     (h27 : 3 ^ 3 ≤ Nat.card A)

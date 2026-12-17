@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1L3IX
 public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IQ
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IV
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -105,7 +106,7 @@ theorem sigmaFacts_L3 (hp : 5 ≤ p) {L : Subgroup G} [L.Normal]
     refine ⟨e₀.symm a, e₀.symm a', fun h => haa ?_⟩
     have h1 := congrArg e₀ h
     simpa using h1
-  · apply mem_normalizer_commutator
+  · apply elemMod_normalizer_comm
     rw [Subgroup.mem_normalizer_iff]
     intro h
     refine ⟨key g hg h, fun hh => ?_⟩

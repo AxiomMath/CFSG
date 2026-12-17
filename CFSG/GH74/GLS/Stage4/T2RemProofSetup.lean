@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2Steps
 public import CFSG.GH74.GLS.Stage4.T2Norm
 public import CFSG.GH74.GLS.Stage4.T2Sylow
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylFwd
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,13 +17,6 @@ namespace CFSG.GH74.GLS.Stage4.Rest.Rem
 section General
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_of_relIndex_two {K C : Subgroup G} (hKC : K ≤ C) (h : K.relIndex C = 2) :
-    ∀ c ∈ C, ∀ k ∈ K, c * k * c⁻¹ ∈ K := by
-  intro c hc k hk
-  have hn : (K.subgroupOf C).Normal := Subgroup.normal_of_index_eq_two h
-  have := hn.conj_mem ⟨k, hKC hk⟩ (Subgroup.mem_subgroupOf.2 hk) ⟨c, hc⟩
-  simpa using Subgroup.mem_subgroupOf.1 this
 
 theorem eq_top_of_relIndex_two {K H C : Subgroup G} (hKH : K ≤ H) (hHC : H ≤ C) (h : K.relIndex C = 2)
     (hne : H ≠ K) : H = C := by
@@ -46,7 +40,7 @@ theorem sylow_inf_relIndex_two {K C S : Subgroup G} (hKC : K ≤ C) (hSC : S ≤
   obtain ⟨x, hxS, hxK⟩ := Set.not_subset.1 hSK
   have hout : ∀ s ∈ S, s ∉ K → s * x ∈ K := by
     intro s hs hsK
-    have := t2C_outer_coset h (hSC hs) (C.inv_mem (hSC hxS)) hsK (fun h' => hxK (by simpa using K.inv_mem h'))
+    have := mul_inv_mem_of_relIndex_two h (hSC hs) (C.inv_mem (hSC hxS)) hsK (fun h' => hxK (by simpa using K.inv_mem h'))
     simpa using this
   show ((S ⊓ K).subgroupOf S).index = 2
   rw [Subgroup.index_eq_two_iff]

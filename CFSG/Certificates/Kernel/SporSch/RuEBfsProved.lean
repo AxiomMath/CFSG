@@ -38,6 +38,10 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Init.Control.Id
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.SporSch.RuImgSound
 
 public section
 
@@ -77,11 +81,6 @@ open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.KC.BfsPin
       (natStep ngs 1 s.1[s.2.2.2]! s.2.2.2 (natStep ngs 0 s.1[s.2.2.2]! s.2.2.2 (s.1, s.2.1, s.2.2.1)))
   else s
 
-theorem ite_yield {β : Type} (c : Prop) [Decidable c] (X Y : β) :
-    (if c then (pure (ForInStep.yield X) : Id (ForInStep β)) else pure (ForInStep.yield Y)) =
-      pure (ForInStep.yield (if c then X else Y)) := by
-  split <;> rfl
-
 theorem foldl_iter {β : Type} (F : β → β) : ∀ (n s : ℕ) (b : β),
     (List.range' s n).foldl (fun b _ => F b) b = F^[n] b
   | 0, _, _ => rfl
@@ -102,7 +101,7 @@ theorem natB_eq (z : Array ℕ) (ngs : Array (Array ℕ)) :
   have h2 : List.range' 0 ((2 - 0 + 1 - 1) / 1) = [0, 1] := rfl
   have h8 : List.range' 0 ((8 - 0 + 1 - 1) / 1) = List.range' 0 8 := rfl
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
-    List.forIn_pure_yield_eq_foldl, ite_yield, pure_bind, h2, h8, List.foldl_cons, List.foldl_nil,
+    List.forIn_pure_yield_eq_foldl, ite_pure_yield, pure_bind, h2, h8, List.foldl_cons, List.foldl_nil,
     foldl_iter]
   rw [iter_congr (G := natRound ngs) (fun b => ?_)]
   · rfl
@@ -138,19 +137,12 @@ theorem conj_unpack {N NI x : ℕ} (hN : CK N) (hNI : CK NI) (hx : CK x)
   unfold ruConjA
   rw [(invEqK_sound (p := N) hp).1, compA_unpack hN hx, compA_unpack (canonK_pcomp hN hx) hNI]
 
-theorem lenNL_eq : ∀ L : List ℕ, lenNL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenNL_eq L)
-
-theorem beq_symm (a b : ℕ) : Nat.beq a b = Nat.beq b a :=
-  Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, Nat.beq_eq]; exact eq_comm)
-
 theorem any_unpack {c : ℕ} (hc : CK c) : ∀ L : List ℕ, (∀ y ∈ L, CK y) →
     (L.map (unpack 4060 12)).any (fun x => eqA 4060 x (unpack 4060 12 c)) = memNL c L
   | [], _ => rfl
   | y :: L, hL => by
     rw [List.map_cons, List.any_cons, eqA_unpack (hL y List.mem_cons_self) hc,
-      any_unpack hc L fun y' h' => hL y' (List.mem_cons_of_mem y h'), beq_symm]
+      any_unpack hc L fun y' h' => hL y' (List.mem_cons_of_mem y h'), beq_comm']
     change _ = bIf(Nat.beq c y, true, memNL c L)
     cases Nat.beq c y <;> rfl
 
@@ -256,10 +248,6 @@ theorem run_rel {ngs : Array (Array ℕ)} {z : Array ℕ} {Z N0 N1 N0I N1I : ℕ
     exact round_rel hg0 hg1 hN0 hN0I hN1 hN1I hp0 hp1
       (run_rel hz hZ hg0 hg1 hN0 hN0I hN1 hN1I hp0 hp1 m)
 
-theorem pair0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-theorem pair1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
-
 theorem natB_sound {z n0 n1 : Array ℕ} {Z N0 N1 N0I N1I : ℕ} (hz : z = unpack 4060 12 Z)
     (hc : canonK 4060 12 (mask 12) (4060 * 12) Z = true)
     (h0 : n0 = unpack 4060 12 N0) (h1 : n1 = unpack 4060 12 N1)
@@ -268,8 +256,8 @@ theorem natB_sound {z n0 n1 : Array ℕ} {Z N0 N1 N0I N1I : ℕ} (hz : z = unpac
     natB z #[n0, n1] = (((ebfsK N0 N1 N0I N1I Z).1.map (unpack 4060 12)).toArray,
       (ebfsK N0 N1 N0I N1I Z).2.1.toArray, (ebfsK N0 N1 N0I N1I Z).2.2.toArray) := by
   have hs : szOK 4060 12 = true := rfl
-  obtain ⟨e1, e2, e3, -, -⟩ := run_rel (ngs := #[n0, n1]) hz hc (by rw [pair0, h0])
-    (by rw [pair1, h1]) (ck_left hs hp0) (ck_right hs hp0) (ck_left hs hp1) (ck_right hs hp1)
+  obtain ⟨e1, e2, e3, -, -⟩ := run_rel (ngs := #[n0, n1]) hz hc (by rw [arr2_get0, h0])
+    (by rw [arr2_get1, h1]) (ck_left hs hp0) (ck_right hs hp0) (ck_left hs hp1) (ck_right hs hp1)
     hp0 hp1 8
   have hK : ebfsK N0 N1 N0I N1I Z = ((ebfsRun N0 N1 N0I N1I Z 8).1,
       (ebfsRun N0 N1 N0I N1I Z 8).2.1, (ebfsRun N0 N1 N0I N1I Z 8).2.2.1) := rfl

@@ -67,7 +67,7 @@ lemma finrank_sub_le_add_one_LNe [Finite M] (SM : SectionModule Lu ⊥ V M) {B B
 
 lemma sub_ne_LNe (SM : SectionModule Lu ⊥ V M) {U B₁ : Subgroup G} (hB₁ : B₁ ≤ V)
     (hlt : U < B₁) : SM.sub U ≠ SM.sub B₁ := by
-  obtain ⟨b, hb, hbU⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hb, hbU⟩ := _root_.exists_mem_notMem_of_lt hlt
   intro h
   have h1 : toM_LNe (SM.π ⟨b, hB₁ hb⟩) ∈ SM.sub B₁ := SM.mem_sub_of_mem (x := ⟨b, hB₁ hb⟩) hb
   rw [← h] at h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -140,7 +141,7 @@ theorem false_of_normal_card_six_or_one_twenty {Q : Type*} [Group Q] [Finite Q]
         rw [hx1, orderOf_one] at horder
         exact absurd horder (by norm_num)
       have hRp : IsPGroup 3 R :=
-        CFSG.RankThree.PartOne.StrongP.isPGroup_zpowers_of_pow_eq_one hx3
+        isPGroup_zpowers_four hx3
       have hRle : R ≤ Y₁ := Subgroup.zpowers_le.mpr x.2
       have hmod := hY₁.index_modEq hRne hRp hRle
       rw [hidx5] at hmod

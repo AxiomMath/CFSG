@@ -26,9 +26,9 @@ theorem pPrimeCoreOf_CcI_le (hA : SPLCtA D) : pPrimeCoreOf 2 D.CcI ≤ D.Act := 
       have := CcI_normal D hA c⁻¹ (D.Ct.inv_mem hc) _ hm
       simpa [mul_assoc] using this
   exact fitK2_le_pPrimeCoreOf (X := D.Ct) (W := pPrimeCoreOf 2 D.CcI)
-    ((TwoThin.pPrimeCoreOf_le D.CcI).trans hCcI_le)
+    ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le D.CcI).trans hCcI_le)
     (fun c hc w hw => TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (hnormM c hc) hw)
-    (TwoThin.card_pPrimeCoreOf_odd D.CcI)
+    (Stage2.Signalizer.L52Two.odd_card_O D.CcI)
 
 theorem hasDihedralSylowTwo_CcI (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D)
     {T T₀ T₁ : Subgroup G} {y : G} (hT : SPLCtT D T T₀ T₁ y) :

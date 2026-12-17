@@ -47,7 +47,7 @@ theorem xorK_eq : ∀ l : List ℕ, ltK l = true →
     obtain ⟨ih1, ih2⟩ := xorK_eq l h2
     refine ⟨fun j hj => ?_, ?_⟩
     · rcases List.mem_cons.1 hj with rfl | hj
-      · rw [V_size]; exact hi
+      · rw [CertificateChecks.KernelSpor.Co2Faith.size_ok]; exact hi
       · exact ih1 j hj
     · rw [xorAt, List.foldr_cons, ← xorAt, ih2, V_get hi]
       rfl
@@ -61,7 +61,7 @@ theorem spans : Spans 22 co2PackedVecs := by
   change 1 <<< r = 2 ^ r
   rw [Nat.shiftLeft_eq, one_mul]
 
-theorem vok : VOK co2PackedVecs (PV 0) := ⟨good, V_size, fun _ hi => V_get hi, spans⟩
+theorem vok : VOK co2PackedVecs (PV 0) := ⟨good, CertificateChecks.KernelSpor.Co2Faith.size_ok, fun _ hi => V_get hi, spans⟩
 
 end CertificateChecks.KernelSporSch.Co2M
 

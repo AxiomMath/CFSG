@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.W67.Section5.Prop56A2a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_3
 
 public section
 
@@ -57,11 +60,6 @@ theorem not_le_centralizer : ¬ V ≤ Subgroup.centralizer (f5.P₁ : Set G) := 
     rw [← hK.inf_centralizer_P₁]
     exact le_inf le_rfl h))
 
-omit hK in
-theorem mem_normalizer_center {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer ((V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-  Sec54.mem_normalizer_inf hg (Sec54.mem_normalizer_centralizer hg)
-
 theorem center_le : V ⊓ Subgroup.centralizer (V : Set G) ≤ R := by
   rw [← hK.inf_centralizer_P₁]
   intro z hz
@@ -96,7 +94,7 @@ theorem card_center
     (h22 : S_lemma_2_2) (h26i : S_lemma_2_6_i) (hp : s.p = 3) :
     Nat.card (V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) = s.q := by
   obtain ⟨k, hk⟩ := f5.card_eq_q_pow hp (hK.isPGroup.to_le inf_le_left)
-    (fun b hb => mem_normalizer_center (hK.B_le hb))
+    (fun b hb => ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_inf_centralizer (hK.B_le hb))
     (fun b hb hb1 y hy => hK.fpf h22 h26i hp b hb hb1 y (Subgroup.mem_inf.mp hy).1)
   have hlt : V ⊓ Subgroup.centralizer (V : Set G) < R :=
     lt_of_le_of_ne hK.center_le fun h => hK.not_le_center (le_of_eq h.symm)
@@ -110,8 +108,8 @@ theorem card_center
   rw [hk, show k = 1 by omega, pow_one]
 
 theorem center_inf_P₁ : (V ⊓ Subgroup.centralizer (V : Set G)) ⊓ f5.P₁ = ⊥ := by
-  rcases f5.irred_JBE _ inf_le_right (fun g hg => Sec54.mem_normalizer_inf
-    (mem_normalizer_center (hK.JBE_le hg)) (f5.JBE_le_normalizer_P₁ hg)) with h | h
+  rcases f5.irred_JBE _ inf_le_right (fun g hg => mem_normalizer_inf_C
+    (ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_inf_centralizer (hK.JBE_le hg)) (f5.JBE_le_normalizer_P₁ hg)) with h | h
   · exact h
   · exfalso
     apply hK.not_le_centralizer
@@ -129,7 +127,7 @@ theorem center_eq
     intro y hy
     refine ⟨hK.center_le hy, ?_⟩
     have hJy : s.J * y * s.J⁻¹ ∈ V ⊓ Subgroup.centralizer (V : Set G) :=
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_center hK.J_le) y).mp hy
+      (Subgroup.mem_normalizer_iff.mp (ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_inf_centralizer hK.J_le) y).mp hy
     set z := y * (s.J * y * s.J⁻¹) with hz
     have hzN : z ∈ V ⊓ Subgroup.centralizer (V : Set G) := Subgroup.mul_mem _ hy hJy
     have hcomm : y * (s.J * y * s.J⁻¹) = (s.J * y * s.J⁻¹) * y :=
@@ -180,7 +178,7 @@ theorem le_normalizer
       have : (⟨v, hv⟩ : V) ∈ R.subgroupOf V := by rw [h]; exact Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp this
     obtain ⟨w, hwN, hwR⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     refine lt_of_le_of_ne hRM fun h => hwR ?_
     have hwM : (w : G) ∈ M := by
       refine Subgroup.mem_inf.mpr ⟨w.2, ?_⟩
@@ -203,7 +201,7 @@ theorem le_normalizer
     rw [← h] at hwM
     exact Subgroup.mem_subgroupOf.mpr hwM
   obtain ⟨k, hk⟩ := f5.card_eq_q_pow hp (hK.isPGroup.to_le inf_le_left)
-    (fun b hb => Sec54.mem_normalizer_inf (hK.B_le hb)
+    (fun b hb => mem_normalizer_inf_C (hK.B_le hb)
       (Subgroup.le_normalizer (hK.rdata.B_le hb)))
     (fun b hb hb1 y hy => hK.fpf h22 h26i hp b hb hb1 y (Subgroup.mem_inf.mp hy).1)
   have h1 := Subgroup.card_lt_of_lt hRlt
@@ -292,7 +290,7 @@ theorem commutator_mem
   obtain ⟨r₀, hr₀C, hr₀N⟩ := hex
   have hBC : f5.B ≤ Subgroup.normalizer (C : Set G) := by
     intro b hb
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro a ha
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hK.rdata.B_le hb) a).mp ha.1, fun v hv => ?_⟩
     have hv' : b⁻¹ * v * b ∈ V := by
@@ -302,7 +300,7 @@ theorem commutator_mem
     have h2 : b * a * b⁻¹ * v * (b * a * b⁻¹)⁻¹ * v⁻¹ =
         b * (a * (b⁻¹ * v * b) * a⁻¹ * (b⁻¹ * v * b)⁻¹) * b⁻¹ := by group
     rw [h2]
-    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_center (hK.B_le hb)) _).mp h1
+    exact (Subgroup.mem_normalizer_iff.mp (ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_inf_centralizer (hK.B_le hb)) _).mp h1
   obtain ⟨k, hk⟩ := f5.card_eq_q_pow hp (hK.rdata.isPGroup.to_le hCR) hBC
     (fun b hb hb1 y hy => hK.fpf h22 h26i hp b hb hb1 y (hK.le (hCR hy)))
   have hlt : N₁ < C := lt_of_le_of_ne hN₁C fun h => hr₀N (h ▸ hr₀C)

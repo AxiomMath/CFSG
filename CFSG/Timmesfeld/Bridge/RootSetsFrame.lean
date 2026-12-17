@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.RootInduction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,13 +31,6 @@ theorem mul_mul_eq_mul_sq_of_orderOf_eq_four (hclass : ∃ d₀ : G, D = {g | Is
   have := conj_mem_of_isClass hclass d he
   rwa [hD.inv_eq hd] at this
 
-theorem mem_zpowers_sq_of_odd {g : G} (hodd : Odd (orderOf g)) :
-    ∃ k : ℕ, (g ^ 2) ^ k = g := by
-  obtain ⟨k, hk⟩ := hodd
-  refine ⟨k + 1, ?_⟩
-  rw [← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, ← hk, pow_orderOf_eq_one,
-    one_mul]
-
 theorem orderOf_mul_sq_eq_four_of_commute (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     (hD : IsRootInvolutionSet D) {d c e : G} (hd : d ∈ D) (hc : c ∈ D) (he : e ∈ D)
     (hdc : ¬ Commute d c) (hodd : Odd (orderOf (d * c))) (hec : Commute e c)
@@ -57,14 +52,14 @@ theorem orderOf_mul_sq_eq_four_of_commute (hclass : ∃ d₀ : G, D = {g | IsCon
       rw [show (c * d) ^ 2 = c * (d * c * d) by rw [pow_two]; group]
       exact hec.mul_right h2.symm
     have hoddcd : Odd (orderOf (c * d)) := by rwa [orderOf_mul_comm_eq]
-    obtain ⟨k, hk⟩ := mem_zpowers_sq_of_odd hoddcd
+    obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.Sec13.U34.exists_pow_sq_eq hoddcd
     have h5 : Commute e (c * d) := by
       rw [← hk]
       exact h3.pow_right k
     have h6 : Commute e d := by
       have := hec.mul_right h5
       rwa [← mul_assoc, hc2, one_mul] at this
-    have hsq := (commute_iff_mul_sq_eq_one hd2 (hD.mul_self_eq_one he)).1 h6.symm
+    have hsq := (commute_iff_sq_eq_one hd2 (hD.mul_self_eq_one he)).1 h6.symm
     have hdvd := orderOf_dvd_of_pow_eq_one hsq
     rw [h4] at hdvd
     norm_num at hdvd

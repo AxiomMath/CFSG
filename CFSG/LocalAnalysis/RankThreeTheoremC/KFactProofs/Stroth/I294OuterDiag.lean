@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294OuterD
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294OuterDiagRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294OD
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Inputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,7 +61,7 @@ theorem I294Cfg.le_of_unitary_three {Y : Type} [Group Y] [Finite Y] {L : Subgrou
     · have : Subsingleton (StatedProj (StatedSU 0 q K)) := Quotient.instSubsingletonQuotient _
       exact (od_false_of_zero_dim h.nonab e).elim
     · exact hn0
-  obtain ⟨r, m, hr, hchar, -, hKr⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card K
+  obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_charP_card K
   have : Fact r.Prime := ⟨hr⟩
   have := hchar
   obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by

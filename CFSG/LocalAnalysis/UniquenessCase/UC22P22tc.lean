@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASEF
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEighteenGen
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ta
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
 
 public section
 
@@ -21,38 +22,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22p22tc_exists_isE_not_le {V H T M₀ : Subgroup G} {i j : ℕ} (hV : IsElemAbelian 2 V)
-    (hT : IsSylowIn 2 T H) (hF : InFSqAS j H) (hTM : T ≤ M₀) (hHM : ¬ H ≤ M₀)
-    (hA : ∃ A ∈ CFSG.Quasithin.E3.gammaSet V i T, ¬ A ≤ pCoreOf 2 H) :
-    ∃ A ∈ CFSG.Quasithin.E3.gammaSet V i T,
-      ∃ K : Subgroup G, CFSG.Quasithin.E1.IsE j H T A K ∧ ¬ K ≤ M₀ := by
-  classical
-  let Ω : Set (Subgroup G) :=
-    {A | A ≤ H ∧ ∃ g : G, A ≤ conjSubgroup V g ∧
-      CFSG.Quasithin.E3.mQuot (conjSubgroup V g) A = i}
-  have hΩ : CFSG.Quasithin.E1.IsInvColl H Ω := by
-    refine ⟨fun A hA => hA.1, ?_, ?_⟩
-    · rintro A ⟨-, g, hAg, -⟩
-      exact CFSG.Open.IsElemAbelian.mono
-        (CFSG.LocalAnalysis.WeakClosure81.isElemAbelian_conjSubgroup' hV g) hAg
-    · rintro A ⟨hAH, g, hAg, hm⟩ h hh
-      have hB : CFSG.Quasithin.A1b.conjSub h A = conjSubgroup A h⁻¹ := by
-        ext x
-        simp [CFSG.Quasithin.A1b.mem_conjSub_iff, CFSG.Quasithin.mem_conjSubgroup_iff]
-      rw [hB]
-      refine ⟨CFSG.LocalAnalysis.WeakClosure81.conjSubgroup_le_of_le hAH (H.inv_mem hh),
-        g * h⁻¹, ?_, ?_⟩
-      · rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup V g h⁻¹]
-        exact Subgroup.map_mono hAg
-      · rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup V g h⁻¹,
-          CFSG.Quasithin.E3.mQuot_conjSubgroup (conjSubgroup V g) A h⁻¹]
-        exact hm
-  obtain ⟨A₀, ⟨hA₀T, hA₀g⟩, hA₀O⟩ := hA
-  obtain ⟨A, ⟨-, g, hAg, hm⟩, hAT, K, hK, hKM⟩ :=
-    CFSG.LocalAnalysis.WeakClosure81.exists_isE_not_le_of_inFSqAS hT hF hTM hHM hΩ
-      ⟨A₀, ⟨hA₀T.trans hT.le, hA₀g⟩, hA₀O⟩
-  exact ⟨A, ⟨hAT, g, hAg, hm⟩, K, hK, hKM⟩
-
 theorem uc22p22tc_dich {V H S : Subgroup G} (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H)
     {i j : ℕ} (hF : InFSqAS j H) (hij : i + j < sParam hV) :
     H ≤ normalizer (wClos V i S : Set G) ∨ ⁅cClos V (i + j) S, twoResidual H⁆ = ⊥ := by
@@ -62,16 +31,16 @@ theorem uc22p22tc_dich {V H S : Subgroup G} (hV : IsElemAbelian 2 V) (hS : IsSyl
   set J := H ⊓ centralizer (cClos V (i + j) S : Set G) with hJ
   have hSJ : S ≤ normalizer (J : Set G) :=
     CFSG.Quasithin.A1a.le_normalizer_inf (hS.le.trans Subgroup.le_normalizer)
-      (CFSG.Quasithin.A1a.le_normalizer_centralizer
+      (le_normalizer_centralizer_of
         (Subgroup.le_normalizer.trans
           (CFSG.Quasithin.E3.normalizer_le_normalizer_cClos (V := V) (i := i + j) S)))
   suffices hres : twoResidual H ≤ J by
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hres.trans inf_le_right)
   by_cases hHM : H ≤ J ⊔ S
-  · exact CFSG.Quasithin.RonanE111.twoResidual_le_of_le_sup_two hSJ hS.isPGroup hHM
+  · exact PartTwo.TwelveEighteen.twoResidual_le_of_le_sup_two hSJ hS.isPGroup hHM
   · exfalso
-    obtain ⟨A, hA, K, hK, hKM⟩ := uc22p22tc_exists_isE_not_le hV hS hF le_sup_right hHM
+    obtain ⟨A, hA, K, hK, hKM⟩ := WeakClosure81.exists_gammaSet_isE_not_le_of_inFSqAS hV hS hF le_sup_right hHM
       (PartTwo.TwelveEighteen.exists_gammaSet_not_le_pCoreOf hS hHN)
     have hcomm := CFSG.Quasithin.E3.e3_19_comm hV hS hij hA hK
     apply hKM
@@ -151,7 +120,7 @@ theorem f229AS_of_uniqueMax (D : Data G) (Ch : Choice2011 G) (hU : UniqueMaxL0T 
   intro h1930 c
   obtain ⟨N, hTN, hNH, hmax⟩ := hU h1930 c
   exact CFSG.LocalAnalysis.WeakClosure81.inFAS_top_of_inE c.n (hE h1930 c)
-    (uc22p22tc_exists_hasUniqueMaxOver_bar (uc22p22ta_isSylowIn D le_sup_right) hNH hTN hmax)
+    (uc22p22tc_exists_hasUniqueMaxOver_bar (PartTwo.TwelveShort.isSylowIn_of_le D le_sup_right) hNH hTN hmax)
     CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

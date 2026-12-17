@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUThree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,8 +14,7 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd compInd_mul_apply mul_compInd_apply
   compInd_apply commute_compInd_iff commute_compInd_compl signMat commute_signMat_iff
-  commutator_eq_self_of_isQuasisimple commutator_mem_oddCoreIn mem_of_mem_oddCoreIn
-  mul_conj_mul_inv)
+  commutator_mem_oddCoreIn mem_of_mem_oddCoreIn)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
@@ -191,7 +191,7 @@ theorem split_oddCoreIn (hp2 : p ≠ 2) (hn : 3 ≤ n)
         ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     intro I hI h2I hqI g hg
     have hQ := isQuasisimple_uBlock h hp2 h2I hqI
-    exact uSemilinear_eq_of_fix h (by omega) (commutator_eq_self_of_isQuasisimple hQ)
+    exact uSemilinear_eq_of_fix h (by omega) (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ)
       (fun g' hg' => commute_oddCoreIn_of_normal hinj hB (uLift h (uSign h J) 1) hlift (hQF hI)
         (hQn hI) (isQuasisimple_map_conjProjH hinj hQ) hy hg') hg
   have hφ : φ = 1 := by
@@ -209,8 +209,8 @@ theorem split_oddCoreIn (hp2 : p ≠ 2) (hn : 3 ≤ n)
         · exact ⟨J, Or.inl rfl, hJ⟩
         · exact ⟨Jᶜ, Or.inr rfl, by omega⟩
       obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.1 h2I
-      obtain ⟨μ, hμ⟩ := exists_norm_neg_one h
-      obtain ⟨η, hη0, hη⟩ := exists_skew h
+      obtain ⟨μ, hμ⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
+      obtain ⟨η, hη0, hη⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
       set v : Fin n → K := Pi.single i 1 + Pi.single j μ with hv
       have hvI : ∀ x, x ∉ I → v x = 0 := by
         intro x hx
@@ -305,7 +305,7 @@ theorem split_oddCoreIn (hp2 : p ≠ 2) (hn : 3 ≤ n)
               (uConjAut h (by omega) (uSign h J))⁻¹ = conjProjH (StatedSU n (p ^ f) K) w := by
             change uConjAut h (by omega) (uSign h J) * MulAut.conj (projH _ w) *
               (uConjAut h (by omega) (uSign h J))⁻¹ = MulAut.conj (projH _ w)
-            rw [mul_conj_mul_inv, hlift, hfix]
+            rw [Fischer.mul_conj_mul_inv, hlift, hfix]
           exact (mul_inv_eq_iff_eq_mul.1 key).symm
         have hmem := commutator_mem_oddCoreIn hy hwC
         have hz : uConjAut h (by omega) D * conjProjH (StatedSU n (p ^ f) K) w *
@@ -317,7 +317,7 @@ theorem split_oddCoreIn (hp2 : p ≠ 2) (hn : 3 ≤ n)
                 conjProjH (StatedSU n (p ^ f) K) ⟨_, uConjSU_mem h D w⟩ := by
             change uConjAut h (by omega) D * MulAut.conj (projH _ w) *
               (uConjAut h (by omega) D)⁻¹ = MulAut.conj (projH _ _)
-            rw [mul_conj_mul_inv, uConjAut_proj]
+            rw [Fischer.mul_conj_mul_inv, uConjAut_proj]
           rw [e1, map_mul, map_inv]
         rw [hz] at hmem
         have ho := odd_orderOf_of_mem_oddCoreIn hmem

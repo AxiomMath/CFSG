@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphFix
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -99,7 +100,7 @@ theorem ctEmbed_q2SpJ_inv [CharP K 2] :
   apply mat_injective
   have h1 : mat N K q2SpJ⁻¹ * mat N K q2SpJ = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   calc mat N K q2SpJ⁻¹ = mat N K q2SpJ⁻¹ * (mat N K q2SpJ * mat N K q2SpJ) := by
-        rw [mat_q2SpJ, gram_mul_gram, neg_one_matrix_eq_one, Matrix.mul_one]
+        rw [mat_q2SpJ, gram_mul_gram, neg_one_matrix, Matrix.mul_one]
     _ = mat N K q2SpJ := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
 
 theorem coe_ctGraph [CharP K 2] (x : SpecialLinearGroup (Fin (2 * N + ε)) K) :

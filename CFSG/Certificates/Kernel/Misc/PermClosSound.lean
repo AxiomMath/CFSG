@@ -88,7 +88,7 @@ theorem clos_card {H : Type*} [Group H] [Finite H] {enc : H → ℕ} {M : ℕ �
             P.letB (Nat.shiftRight r 24) fun l => CFSG.KC.Ord.andB (Nat.blt p (k + 1))
               (CFSG.KC.Ord.andB (Nat.blt l gens.length) (Nat.beq (E (k + 1)) (M (E p) (G l))))) =
             true := ht (k + 1) hk
-        rw [P.letB_eq, P.letB_eq, P.letB_eq] at h
+        rw [E6Std.letB_eq', E6Std.letB_eq', E6Std.letB_eq'] at h
         obtain ⟨hp, h⟩ := P.andB_iff.1 h
         obtain ⟨hl, h⟩ := P.andB_iff.1 h
         have hp' := Nat.blt_eq.mp hp
@@ -110,7 +110,7 @@ theorem clos_card {H : Type*} [Group H] [Finite H] {enc : H → ℕ} {M : ℕ �
     have hcl : ∀ k < N, ∀ j < gens.length, ∃ t < N, E t = M (E k) (G j) := by
       intro k hk j hj
       have h := (P.allN_iff _ _).1 (hc k hk) j hj
-      rw [P.letB_eq] at h
+      rw [E6Std.letB_eq'] at h
       obtain ⟨h1, h2⟩ := P.andB_iff.1 h
       exact ⟨_, Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
     have key : ∀ g ∈ Submonoid.closure {g | g ∈ gens}, ∃ k < N, enc g = E k := by
@@ -143,18 +143,6 @@ theorem pcode_inv {n : ℕ} (hn : n ≤ 32) (σ : Perm (Fin n)) : P.inv n (pcode
 theorem pcode_img {n : ℕ} (hn : n ≤ 32) (σ : Perm (Fin n)) (i : Fin n) :
     P.img (pcode σ) i = σ i :=
   P.img_code hn σ i
-
-theorem letB_eq (y : ℕ) (k : ℕ → Bool) : P.letB y k = k y := by
-  cases y <;> rfl
-
-theorem impB_eq_true {a b : Bool} (h : P.impB a b = true) (ha : a = true) : b = true := by
-  subst ha
-  exact h
-
-theorem andB_eq_true {a b : Bool} (h : CFSG.KC.Ord.andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h (by simp [CFSG.KC.Ord.andB])
-  · exact ⟨rfl, h⟩
 
 theorem allN_iff (m : ℕ) (f : ℕ → Bool) : P.allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
@@ -258,3 +246,11 @@ theorem word_mem {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) {A : ℕ �
 end CFSG.KC.Misc.Clos
 
 end
+
+namespace CFSG.KC.Yosh26900
+open CFSG.KC.Misc.Clos
+
+public theorem tree_zero {M : ℕ → ℕ → ℕ} {one : ℕ} {G : ℕ → ℕ} {nG : ℕ} {E PA : ℕ → ℕ}
+    (h : treeAt M one G nG E PA 0 = true) : E 0 = one := Nat.eq_of_beq_eq_true h
+
+end CFSG.KC.Yosh26900

@@ -63,7 +63,7 @@ theorem directProduct_sylow {G : Type} [Group G] [Finite G] {t : G} {K D : Subgr
     have h1 : 2 ^ a ∣ Nat.card K * Nat.card D := ha ▸ hdvd
     have h2 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two
       (mul_ne_zero hKne hDne)).1 h1
-    rwa [Nat.factorization_mul hKne hDne, Finsupp.add_apply] at h2
+    rwa [Nat.factorization_mul hKne hDne, add_apply] at h2
   have hcardP : Nat.card P ≤ Nat.card ↥(SK ⊔ SD) := by
     rw [hS1card, hK, hD, ← pow_add, ha]
     exact Nat.pow_le_pow_right (by norm_num) hle

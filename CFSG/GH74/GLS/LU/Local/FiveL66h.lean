@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL66g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -21,7 +25,7 @@ theorem mem_mul_of_C0 {C₀ T Xs : Subgroup G} {s : G}
     intro g hg
     have hg' : g ∈ centralizer ({s} : Set G) ⊓ C₀ := by
       rw [heq]; exact Subgroup.mem_sup_right hg
-    exact CFSG.Walter.J1.mem_normalizer_of_conj_mem (hnorm g hg')
+    exact mem_normalizer_of_forall (hnorm g hg')
   have hq' : q ∈ Xs ⊔ T := by rw [← heq]; exact hq
   have h1 : q ∈ (Xs : Set G) * (T : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left Xs T hTle]; exact hq'
@@ -152,7 +156,7 @@ theorem ModelPic.exists_q (pic : ModelPic z t u K₁ K₂ ht hu z' S' K₁' K₂
     ∃ q : G, q * z = z * q ∧ q * u = u * q ∧ q * t * q⁻¹ = z * t := by
   obtain ⟨p', hp'z, hp'u, hp't⟩ := pic.facts.t_conj
   have hp'C : p' ∈ Cz z' := Subgroup.mem_centralizer_singleton_iff.mpr hp'z
-  obtain ⟨q, hqC, hψq⟩ := exists_psi_eq ψ hp'C
+  obtain ⟨q, hqC, hψq⟩ := exists_elt ψ hp'C
   have hzC : z ∈ Cz z := mem_Cz_self z
   have h1 : pe ψ q hqC = p' := hψq
   have h2 : pe ψ t ht = t' := pic.psi_t
@@ -201,7 +205,7 @@ theorem FiveCtx.u_inv_XX (c : FiveCtx G p f z S K₁ K₂ t u) {X₁ : Subgroup 
       _ = t * (t⁻¹ * b * t)⁻¹ * t⁻¹ := by rw [h1]
       _ = b⁻¹ := by group
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hcomm).mp hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp hx
   have e : u * (a * b) * u⁻¹ = (u * a * u⁻¹) * (u * b * u⁻¹) := by group
   rw [e, hX₁u a ha, hXB b hb]
   calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := (mul_inv_rev b a).symm
@@ -299,15 +303,15 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} {z : G} {S : Sylow 2 G} {K�
 
 theorem FiveCtx.TT_sq (c : FiveCtx G p f z S K₁ K₂ t u) : ∀ a ∈ TT z t, a * a = 1 := by
   have hzt : ∀ a ∈ zpowers z, ∀ b ∈ zpowers t, a * b = b * a :=
-    commute_zpowers_zu c.hs.zt_comm
+    zpowers_commute c.hs.zt_comm
   intro a ha
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_of_commute hzt).mp ha
+  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_of_forall_commute hzt).mp ha
   have hx2 : x * x = 1 := by
-    rcases mem_zpowers_of_sq_eq_one c.hs.z_sq hx with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.hs.z_sq hx with h | h
     · rw [h, one_mul]
     · rw [h]; exact c.hs.z_sq
   have hy2 : y * y = 1 := by
-    rcases mem_zpowers_of_sq_eq_one c.hs.t_sq hy with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.hs.t_sq hy with h | h
     · rw [h, one_mul]
     · rw [h]; exact c.hs.t_sq
   have hxy := hzt x hx y hy

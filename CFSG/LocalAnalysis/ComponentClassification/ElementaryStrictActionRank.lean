@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionStrictEmbedding
 public import CFSG.LocalAnalysis.ComponentClassification.TwoRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

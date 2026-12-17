@@ -23,7 +23,7 @@ theorem eq_bot_or_eq_top_of_fixedFree (α β ν : V →ₗ[ZMod 2] V) (hα : α 
     rw [hα'] at hmem
     simpa using hmem
   have h4dvd : 4 ∣ finrank (ZMod 2) U :=
-    four_dvd_finrank_of_fixedFree α hα U hUα hfixU
+    four_dvd_finrank_of_fixedFree_aux α hα U hUα hfixU
   have hle : finrank (ZMod 2) U ≤ 8 := by
     have := Submodule.finrank_le U
     rwa [h8] at this

@@ -2,17 +2,14 @@ module
 
 public import CFSG.Quasithin.Background.H158TBfs
 public import CFSG.Quasithin.Background.HMathieuFacts24Base
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.Quasithin.H158T
 
 open CFSG.Quasithin.H.Mathieu CFSG.Monster.Code CFSG.QuasithinUnique.Setup.X1
-
-theorem factor_AutPerm :
-    (Nat.card ↥AutPerm).factorization 2 = 10 := by
-  rw [card_AutPerm, show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num]
-  exact factorization_eq Nat.prime_two (by norm_num)
 
 theorem card_sylow_two {T : Subgroup (Equiv.Perm (Fin 24))}
     (hT : CFSG.Quasithin.IsSylowIn 2 T AutPerm) :
@@ -25,21 +22,17 @@ theorem card_sylow_two {T : Subgroup (Equiv.Perm (Fin 24))}
   have hmul := Subgroup.card_mul_index (T.subgroupOf AutPerm)
   rw [hcard] at hmul
   have hnd' : ¬ 2 ∣ (T.subgroupOf AutPerm).index := hnd
-  have hf := factorization_eq (a := n) Nat.prime_two hnd'
+  have hf := factorization_pow_mul (k := n) Nat.prime_two hnd'
   rw [hmul] at hf
   rw [hcard, hf]
 
 noncomputable abbrev qSub : Subgroup ↥AutPerm :=
   (phi24 : T24s2.Elem →* ↥AutPerm).range
 
-theorem phi24_injective :
-    Function.Injective (phi24 : T24s2.Elem →* ↥AutPerm) :=
-  T24s2.toSub_injective AutPerm _
-
 theorem card_qSub :
     Nat.card ↥(qSub : Subgroup ↥AutPerm) = 2 ^ 10 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective phi24_injective).toEquiv, card_T24s2,
-    factor_AutPerm]
+    Monster.B.TwoA.Census.factorization_card_AutPerm]
 
 def qPerms : Set (Equiv.Perm (Fin 24)) :=
   {σ | ∃ p : T24s2.Elem, T24s2.perm p = σ}

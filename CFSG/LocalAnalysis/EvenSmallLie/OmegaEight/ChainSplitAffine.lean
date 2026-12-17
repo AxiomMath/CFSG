@@ -92,10 +92,10 @@ theorem false_of_ns_orbitX [Finite G]
           have := congrArg (fun τ : Equiv.Perm V6 => τ w) h
           simp only [σ, Λ, linPartHom_apply, Equiv.Perm.one_apply] at this
           calc (γ : Equiv.Perm V6) w = ((γ : Equiv.Perm V6) w + (γ : Equiv.Perm V6) 0) +
-                (γ : Equiv.Perm V6) 0 := by rw [add_assoc, v6_add_self, add_zero]
+                (γ : Equiv.Perm V6) 0 := by rw [add_assoc, CPrime.add_self_V6, add_zero]
             _ = w + (γ : Equiv.Perm V6) 0 := by rw [this]
         simp only [Subgroup.coe_mul, Equiv.Perm.mul_apply, Subgroup.coe_one, Equiv.Perm.one_apply]
-        rw [h1, h1 v, add_assoc, v6_add_self, add_zero]
+        rw [h1, h1 v, add_assoc, CPrime.add_self_V6, add_zero]
       have := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hγ2 : γ ^ 2 = 1)
       rw [hγ] at this
       have := Nat.le_of_dvd (by norm_num) this
@@ -138,10 +138,10 @@ theorem false_of_ns_orbitX [Finite G]
       have := congrArg (fun τ : Equiv.Perm V6 => τ w) hσ1
       simp only [σ, Λ, linPartHom_apply, Equiv.Perm.one_apply] at this
       calc (γ : Equiv.Perm V6) w = ((γ : Equiv.Perm V6) w + (γ : Equiv.Perm V6) 0) +
-            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, v6_add_self, add_zero]
+            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, CPrime.add_self_V6, add_zero]
         _ = w + (γ : Equiv.Perm V6) 0 := by rw [this]
     simp only [Subgroup.coe_mul, Equiv.Perm.mul_apply, Subgroup.coe_one, Equiv.Perm.one_apply]
-    rw [h1, h1 v, add_assoc, v6_add_self, add_zero]
+    rw [h1, h1 v, add_assoc, CPrime.add_self_V6, add_zero]
   have := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hγ2 : γ ^ 2 = 1)
   rw [hγ] at this
   have := Nat.le_of_dvd (by norm_num) this
@@ -163,8 +163,8 @@ theorem translations_of_fullX [Finite G]
         exact hw }
   have hW₀P : ∀ x ∈ P, ∀ w ∈ W₀, lin ψ x w ∈ W₀ := by
     rintro x hx w ⟨γ, hγ, h1⟩
-    set σ := hS.linK ⟨x, mem_sup_left hx⟩
-    have hσΓ : σ ∈ Γ := hKΓ ⟨⟨x, mem_sup_left hx⟩, rfl⟩
+    set σ := hS.linK ⟨x, Subgroup.mem_sup_left hx⟩
+    have hσΓ : σ ∈ Γ := hKΓ ⟨⟨x, Subgroup.mem_sup_left hx⟩, rfl⟩
     have hσadd : σ ∈ linGroup := hS.rad.linHom_mem_linGroup _
     refine ⟨σ * γ * σ⁻¹, mul_mem (mul_mem hσΓ hγ) (inv_mem hσΓ), fun v => ?_⟩
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, h1, hσadd, perm_apply_inv]
@@ -185,7 +185,7 @@ theorem translations_of_fullX [Finite G]
       have := congrArg (fun τ : Equiv.Perm V6 => τ v) hγ
       simp only [Λ, linPartHom_apply, Equiv.Perm.one_apply] at this
       calc (γ : Equiv.Perm V6) v = ((γ : Equiv.Perm V6) v + (γ : Equiv.Perm V6) 0) +
-            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, v6_add_self, add_zero]
+            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, CPrime.add_self_V6, add_zero]
         _ = v + (γ : Equiv.Perm V6) 0 := by rw [this]
     have h0 : (γ : Equiv.Perm V6) 0 ∈ W₀ := ⟨γ, γ.2, h1⟩
     rw [hbot, AddSubgroup.mem_bot] at h0
@@ -201,10 +201,10 @@ theorem translations_of_fullX [Finite G]
   have hob : 0 < oBound ε := by cases ε <;> decide
   have hlinP : ∀ x ∈ P, ∃ σ ∈ X, ∀ v, σ v = lin ψ x v := by
     intro x hx
-    refine ⟨Λ ⟨hS.linK ⟨x, mem_sup_left hx⟩, hKΓ ⟨⟨x, mem_sup_left hx⟩, rfl⟩⟩, ⟨_, rfl⟩,
+    refine ⟨Λ ⟨hS.linK ⟨x, Subgroup.mem_sup_left hx⟩, hKΓ ⟨⟨x, Subgroup.mem_sup_left hx⟩, rfl⟩⟩, ⟨_, rfl⟩,
       fun v => ?_⟩
     simp only [Λ, linPartHom_apply]
-    rw [linK_zero hS ⟨_, ⟨⟨x, mem_sup_left hx⟩, rfl⟩⟩, add_zero]
+    rw [linK_zero hS ⟨_, ⟨⟨x, Subgroup.mem_sup_left hx⟩, rfl⟩⟩, add_zero]
     rfl
   have hXlin : ∀ σ ∈ X, σ ∈ linGroup := by
     rintro _ ⟨γ, rfl⟩
@@ -318,7 +318,7 @@ theorem affine_trichotomy [Finite G] :
     intro v hv hv0 w hw hq
     obtain ⟨x, hx, hxw⟩ := hS.rad.exists_lin_eq hv0 hw hq.symm
     rw [← hxw]
-    exact lin_mem_orbitX hS hKΓ hv (mem_sup_left hx)
+    exact lin_mem_orbitX hS hKΓ hv (Subgroup.mem_sup_left hx)
   have h0O : (0 : V6) ∈ MulAction.orbit Γ (0 : V6) := mem_orbit_iff.2 ⟨1, one_mem _, rfl⟩
   by_cases hboth : ∃ v ∈ MulAction.orbit Γ (0 : V6), v ≠ 0 ∧ qfV ε v ≠ qfV ε (γ₀ 0)
   · obtain ⟨v₁, hv₁, hv₁0, hv₁q⟩ := hboth

@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinFrame
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinV
 public import CFSG.ClassicalInvolution.Asc77.AscT7HS2
 public import CFSG.ClassicalInvolution.RouteD.TWYPlane
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,7 +49,7 @@ theorem card_fund_centralizing_twin (c : SpinCtx t Q D) {R R' : Subgroup (spinGr
     exists_twin_frame c.hodd c.hrange c.hZ (by have := c.hV; omega) c.hproj (c.hperf R hd.mem)
       (c.hperf R' hd.mem') (c.hcorr R hd.mem) (c.hcorr R' hd.mem') (c.hnc R hd.mem)
       (c.hnc R' hd.mem') hd.ne hd.hx hd.cx hd.nx hd.hx' hd.cx' hd.nx' hd.same ha ha' hsq hsq'
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card c.hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card c.hodd
   have hθu : spinAction Q (a * a') = twinInv F₁ A A' := by
     rw [map_mul, hθa, hθa']
     rfl
@@ -91,7 +92,7 @@ theorem card_fund_centralizing_twin (c : SpinCtx t Q D) {R R' : Subgroup (spinGr
         ⟨?_, ?_⟩)
       · intro S₁ S₂ h
         have h' := congrArg Subtype.val h
-        exact Subtype.ext (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect
+        exact Subtype.ext (StandardType.TableCRes.tcPerfect_eq_of_map_eq
           (spinAction Q) hker (hperfS _ S₁.2.1) (hperfS _ S₂.2.1) h')
       · rintro ⟨L, fr, hfr, hspan⟩
         have hL : L ∈ fundSet Q := ⟨_, hfr ▸ IsFundamental.of_frame fr⟩

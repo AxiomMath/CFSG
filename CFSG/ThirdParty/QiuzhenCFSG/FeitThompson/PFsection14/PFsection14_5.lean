@@ -383,7 +383,7 @@ public theorem section14_theorem_14_5_no_W1_semidirect_source_bridge
       _hUnil, _hW1norm, _hUcomp, _hPnotcyc, _hSecond, _hFit,
       _hFitDer, _hW2le, _hW2cyc, _hW2ne, _hcentralizer, _hnormalizer⟩
   have hUleS : U ≤ Smax :=
-    hUleDer.trans section12_ambientDerivedSubgroup_le
+    hUleDer.trans section15_ambientDerived_le
   have hW1leS : W1 ≤ Smax := hScompW1.2.1
   have hLleS : L ≤ Smax := by
     intro g hgL

@@ -41,13 +41,13 @@ theorem step71VanishGeom_point (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   obtain ⟨g, hg, hq⟩ := hx.2
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hRM : ∀ y ∈ Rt M (LB M Q B) t, y ∈ M := fun y hy => hc.Rt_le_M t hy
-  have hZVle : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZVle : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVR : ∀ y ∈ Rt M (LB M Q B) t, ∀ v ∈ Vt M (LB M Q B) B Z t,
       y * v * y⁻¹ ∈ Vt M (LB M Q B) B Z t := fun y hy v hv =>
     (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hy) v).mp hv
   have hxVn : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
   have hsing := hc.omega_singular h34 hRoot hs.toSec5 hnat hK E hQ h3 hX φ hφ ψ hψ
   obtain ⟨uB, hQuB, huB0, hBiff, -, -, hHyp⟩ :=
     hc.omega_points_core h34 hRoot hs.toSec5 hnat hK E hQ h3 hX φ hφ hker ψ hψ hsing
@@ -110,7 +110,7 @@ theorem step71VanishGeom_point (h34 : Stroth34Statement) (hRoot : Stroth310RootS
     · exact hZVle
   obtain ⟨r₂, hr₂R, hE₁⟩ := hOrb (g⁻¹ * r₁) hm₁M hle
   have hr₂M : r₂ ∈ M := hRM r₂ hr₂R
-  have hZg : conjSubgroup g Z = Z := conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hg)
+  have hZg : conjSubgroup g Z = Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hg)
   have hsup : ∀ (A C : Subgroup G), conjSubgroup g (A ⊔ C) = conjSubgroup g A ⊔ conjSubgroup g C :=
     fun A C => by
       unfold conjSubgroup
@@ -213,7 +213,7 @@ theorem step71Vanish_defect_nonsingular (h34 : Stroth34Statement)
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hxV : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
   have hVR : ∀ y ∈ Rt M (LB M Q B) t, ∀ v ∈ Vt M (LB M Q B) B Z t,
       y * v * y⁻¹ ∈ Vt M (LB M Q B) B Z t := fun y hy v hv =>
     (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hy) v).mp hv

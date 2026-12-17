@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLiftSchur
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -61,7 +67,7 @@ theorem natCard_eq_two_pow_two_mul_of_fix {K F : Type} [Field K] [Field F] [Fini
     [CharP F 2] (ι : K →+* F) {f : ℕ} (hK : Nat.card K = 2 ^ f) {σ : F ≃+* F}
     (hσ : orderOf σ = 2) (hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range ι) :
     Nat.card F = 2 ^ (2 * f) := by
-  obtain ⟨d, hd, hF⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨d, hd, hF⟩ := spFlag_card_eq_two_pow (K := F)
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hσ1 : σ ≠ 1 := by
     rintro rfl
@@ -136,27 +142,6 @@ theorem nonempty_mulEquiv_statedSp_of_centerQuotient_of_odd
   have hinj := F4Pilot.oddSchurTrivial_statedSp r F Kc hKc η hs hker.le (hker ▸ hodd)
   exact ⟨MulEquiv.ofBijective η ⟨hinj, hs⟩⟩
 
-theorem map_eqLocus_normalizerMonoidHom_eq {G : Type*} [Group G] {E : Subgroup G} {t : G}
-    (hN : t ∈ normalizer (E : Set G)) :
-    (MonoidHom.eqLocus (E.normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id E)).map
-      E.subtype = E ⊓ centralizer ({t} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine mem_inf.2 ⟨y.2, ?_⟩
-    have h1 : t * (y : G) * t⁻¹ = y := by
-      rw [← Subgroup.normalizerMonoidHom_apply_apply_coe E ⟨t, hN⟩ y]
-      exact congrArg Subtype.val hy
-    rw [mem_centralizer_singleton_iff]
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  · intro hg
-    obtain ⟨hgE, hgt⟩ := mem_inf.1 hg
-    refine ⟨⟨g, hgE⟩, Subtype.ext ?_, rfl⟩
-    change ((E.normalizerMonoidHom ⟨t, hN⟩ ⟨g, hgE⟩ : E) : G) = g
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-    rw [mem_centralizer_singleton_iff] at hgt
-    rw [← hgt, mul_inv_cancel_right]
-
 end Aux
 
 section Fix
@@ -167,7 +152,7 @@ theorem perfectCore_neighbourCore_inf_centralizer_eq {m f : ℕ} (hset : SeitzSe
     (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤ f) (hm : 2 ≤ m) (e : L ≃* StatedSp (m + 1) K) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) (k : Fin (m + 1)) :
     perfectCore (neighbourCore e k ⊓ centralizer ({t} : Set G)) = modelToG e (complSp K k) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have hcompl : ⁅complSp K k, complSp K k⁆ = complSp K k := by
@@ -217,7 +202,7 @@ theorem exists_centralizerPerfectCore_mulEquiv_of_field {m f : ℕ} (hset : Seit
       Nonempty (StatedSp m F' ≃* centralizerPerfectCore X) ∧
       (centralizerPerfectCore X).normalizerMonoidHom ⟨t, hN⟩ ∉
         (MulAut.conj : centralizerPerfectCore X →* MulAut (centralizerPerfectCore X)).range := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
@@ -326,7 +311,7 @@ theorem nonempty_fieldNeighbourParam_of_rootKindSp {m f : ℕ} (hset : SeitzSett
     [Field F] [Finite F] (ι : K →+* F) {σ : F ≃+* F} (hσ : orderOf σ = 2)
     (hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range ι) (h : RootKindSp e t f k .field) :
     Nonempty (FieldNeighbourParam e t ι σ k) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf

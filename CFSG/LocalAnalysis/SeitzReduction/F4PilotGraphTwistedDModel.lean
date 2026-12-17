@@ -37,10 +37,10 @@ theorem reindexMatrixEquiv_minusShear (b c : k) :
       symmetryGL (reindexQuadraticForm (minusIndexEquiv 4 (by norm_num)) (quadMinus 4 k b c))
         (reindexVectorEquiv (minusIndexEquiv 4 (by norm_num)) (minusVec k)) := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   obtain ⟨y, rfl⟩ := (reindexVectorEquiv (K := k) (minusIndexEquiv 4 (by norm_num))).surjective x
   rw [symmetryGL_mulVec_of_charTwo (reindexQuadraticForm_minus_minusVec k),
     polar_reindexQuadraticForm]

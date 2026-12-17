@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreRes
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreAbs
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreFull
 public import CFSG.LocalAnalysis.StandardType.GGWAutCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -59,31 +61,12 @@ private lemma ggQ2s08k14_res_eq_one {V : Type} [AddCommGroup V] [Module (ZMod 3)
     (hb : ggQ2s08k14_res H b 1) : b = 1 :=
   ggQ2s08k14_res_unique H hb (ggQ2s08k14_res_one H)
 
-private lemma ggQ2s08k14_lift_closure_gen {A : Type} [Group A] {B : Type} [Group B]
-    (R : A → B → Prop) (hR1 : R 1 1)
-    (hRmul : ∀ {a a' : A} {b b' : B}, R a b → R a' b' → R (a * a') (b * b'))
-    (hRinv : ∀ {a : A} {b : B}, R a b → R a⁻¹ b⁻¹)
-    (G : Set A) (Gbar : Set B)
-    (hgen : ∀ x ∈ G, ∃ b ∈ Subgroup.closure Gbar, R x b) :
-    ∀ a ∈ Subgroup.closure G, ∃ b ∈ Subgroup.closure Gbar, R a b := by
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hgen x hx
-  | one => exact ⟨1, (Subgroup.closure Gbar).one_mem, hR1⟩
-  | mul x y _ _ ihx ihy =>
-      obtain ⟨bx, hbx, hbxr⟩ := ihx
-      obtain ⟨byy, hby, hbyr⟩ := ihy
-      exact ⟨bx * byy, (Subgroup.closure Gbar).mul_mem hbx hby, hRmul hbxr hbyr⟩
-  | inv x _ ihx =>
-      obtain ⟨bx, hbx, hbxr⟩ := ihx
-      exact ⟨bx⁻¹, (Subgroup.closure Gbar).inv_mem hbx, hRinv hbxr⟩
-
 private lemma ggQ2s08k14_lift_fwd {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (H : Submodule (ZMod 3) V)
     (G : Set (V ≃ₗ[ZMod 3] V)) (Gbar : Set (↥H ≃ₗ[ZMod 3] ↥H))
     (hgen : ∀ x ∈ G, ∃ b ∈ Subgroup.closure Gbar, ggQ2s08k14_res H b x) :
     ∀ a ∈ Subgroup.closure G, ∃ b ∈ Subgroup.closure Gbar, ggQ2s08k14_res H b a :=
-  ggQ2s08k14_lift_closure_gen (A := V ≃ₗ[ZMod 3] V) (B := ↥H ≃ₗ[ZMod 3] ↥H)
+  ggQ2s08ar_lift_closure_gen (A := V ≃ₗ[ZMod 3] V) (B := ↥H ≃ₗ[ZMod 3] ↥H)
     (fun a b => ggQ2s08k14_res H b a) (ggQ2s08k14_res_one H)
     (fun h1 h2 => ggQ2s08k14_res_mul H h1 h2)
     (fun h1 => ggQ2s08k14_res_inv H h1) G Gbar hgen
@@ -93,21 +76,10 @@ private lemma ggQ2s08k14_lift_bwd {V : Type} [AddCommGroup V] [Module (ZMod 3) V
     (G : Set (↥H ≃ₗ[ZMod 3] ↥H)) (Gbar : Set (V ≃ₗ[ZMod 3] V))
     (hgen : ∀ x ∈ G, ∃ b ∈ Subgroup.closure Gbar, ggQ2s08k14_res H x b) :
     ∀ a ∈ Subgroup.closure G, ∃ b ∈ Subgroup.closure Gbar, ggQ2s08k14_res H a b :=
-  ggQ2s08k14_lift_closure_gen (A := ↥H ≃ₗ[ZMod 3] ↥H) (B := V ≃ₗ[ZMod 3] V)
+  ggQ2s08ar_lift_closure_gen (A := ↥H ≃ₗ[ZMod 3] ↥H) (B := V ≃ₗ[ZMod 3] V)
     (fun b a => ggQ2s08k14_res H b a) (ggQ2s08k14_res_one H)
     (fun h1 h2 => ggQ2s08k14_res_mul H h1 h2)
     (fun h1 => ggQ2s08k14_res_inv H h1) G Gbar hgen
-
-private lemma ggQ2s08k14_neg_sub_self {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (c : V) : -c - c = c := by
-  have h3 : c + c + c = 0 := by
-    have h : (3 : ZMod 3) • c = 0 := by
-      rw [show (3 : ZMod 3) = 0 by decide, zero_smul (ZMod 3) c]
-    rwa [show (3 : ZMod 3) = 2 + 1 by decide, add_smul, two_smul, one_smul] at h
-  have hcc : c + c = -c := eq_neg_of_add_eq_zero_left h3
-  calc -c - c = -(c + c) := by abel
-    _ = -(-c) := by rw [hcc]
-    _ = c := neg_neg c
 
 private lemma ggQ2s08k14_neg_ne_self {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {c : V} (hc : c ≠ 0) : -c ≠ c := by
@@ -132,7 +104,7 @@ private lemma ggQ2s08k14_refl_nontrivial_on {V : Type} [AddCommGroup V] [Module 
     have hv := hh0span c
     rw [hc_eq, Module.reflection_apply_self] at hv
     convert hv using 1
-    exact (ggQ2s08k14_neg_sub_self c).symm
+    exact (sec5c3q_neg_sub_self c).symm
   have hcH : c ∈ H := by
     have hle : Submodule.span (ZMod 3) {h0} ≤ H := by
       rw [Submodule.span_le]
@@ -318,7 +290,7 @@ theorem ggQ2s08_core_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
       have hWinv : ∀ w ∈ W, ∀ u ∈ S.map H.subtype, w u ∈ S.map H.subtype := by
         intro w hw u hu
         obtain ⟨sq, hsq, rfl⟩ := hu
-        obtain ⟨wb, hwbW, hwb_apply⟩ := ggQ2s08core_res_mem H W hWH w hw
+        obtain ⟨wb, hwbW, hwb_apply⟩ := ggQ2s08k11_res_mem_aux H W hWH w hw
         exact ⟨wb sq, hS wb hwbW sq hsq, hwb_apply sq⟩
       rcases hWirrH (S.map H.subtype) hUle hWinv with h | h
       · left
@@ -339,15 +311,15 @@ theorem ggQ2s08_core_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
   have hcard : Nat.card Rb ≤ Nat.card R := by
     classical
     let f : ↥R → ↥Rb := fun a =>
-      ⟨Classical.choose (ggQ2s08core_res_mem H R hRH a.1 a.2),
-        (Classical.choose_spec (ggQ2s08core_res_mem H R hRH a.1 a.2)).1⟩
+      ⟨Classical.choose (ggQ2s08k11_res_mem_aux H R hRH a.1 a.2),
+        (Classical.choose_spec (ggQ2s08k11_res_mem_aux H R hRH a.1 a.2)).1⟩
     have hf : Function.Surjective f := by
       intro b
       obtain ⟨a, haR, ha⟩ := b.2
       refine ⟨⟨a, haR⟩, ?_⟩
       apply Subtype.ext
       exact ggQ2s08k14_res_unique H
-        (Classical.choose_spec (ggQ2s08core_res_mem H R hRH a haR)).2 ha
+        (Classical.choose_spec (ggQ2s08k11_res_mem_aux H R hRH a haR)).2 ha
     exact Nat.card_le_card_of_surjective f hf
   have hsmall_red : 8 * Nat.card Rb < 3 ^ (ℓ * (ℓ - 1) / 2) :=
     lt_of_le_of_lt (Nat.mul_le_mul_left 8 hcard) hsmall

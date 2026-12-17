@@ -8,6 +8,10 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmBase
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7TwoWTr
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Transport217
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
@@ -149,7 +153,7 @@ theorem frattini_W {W : Subgroup Y} (hWC : W ≤ C) (hW2 : IsPGroup 2 W) {c : Y}
   have hOC : O ≤ C := oddCoreOf_le_self C
   have hEN : E ≤ Subgroup.normalizer (O : Set Y) := sup_le (hWC.trans hON) (hOC.trans hON)
   have hOE : O ≤ oddCoreOf E :=
-    AscFusion.le_oddCoreOf_of_normal_odd le_sup_right hEN (oddCoreOf_odd_natCard C)
+    S1911.le_oddCoreOf_of_le_of_odd le_sup_right hEN (oddCoreOf_odd_natCard C)
   have hE : E ≤ oddCoreOf E ⊔ (E ⊓ W) :=
     sup_le (fun w hw => Subgroup.mem_sup_right ⟨Subgroup.mem_sup_left hw, hw⟩)
       (hOE.trans le_sup_left)
@@ -254,25 +258,6 @@ end Gen
 section Elem
 
 variable {Q : Type} [Group Q]
-
-theorem closure_sq_of_comm {X : Set Q} (hX2 : ∀ x ∈ X, x * x = 1)
-    (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) : ∀ a ∈ Subgroup.closure X, a * a = 1 := by
-  have hc : X.Pairwise Commute := fun x hx y hy _ => hXc x hx y hy
-  have hab := Subgroup.isMulCommutative_closure hc
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem t ht => exact hX2 t ht
-  | one => simp
-  | mul a b ha hb iha ihb =>
-    have hcomm : a * b = b * a := by
-      have := hab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-      exact congrArg Subtype.val this
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [← hcomm]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [iha, ihb, one_mul]
-  | inv a ha iha =>
-    rw [← _root_.mul_inv_rev, iha, inv_one]
 
 theorem card_closure_le_eight [Finite Q] {X : Set Q} {z g₀ g₁ g₂ : Q}
     (hz : ∀ q : Q, q * z = z * q) (hz2 : z * z = 1)
@@ -418,8 +403,8 @@ theorem elem_card [Finite Q] {A B : Subgroup Q} {z a b eb s r g₂ q₁ q₂ : Q
     have heU : eb * U = U * eb := by
       rw [hU, ← mul_assoc, heA a ha, mul_assoc, heB b hb, ← mul_assoc]
     have hU2 : U * U = 1 := by
-      have haa := F94.mul_self_eq_q8 hsA h8A hnabA ha ha1 haz
-      have hbb := F94.mul_self_eq_q8 hsB h8B hnabB hb hb1 hbz
+      have haa := Sec13.mul_self_eq_of_noncomm hsA h8A hnabA ha ha1 haz
+      have hbb := Sec13.mul_self_eq_of_noncomm hsB h8B hnabB hb hb1 hbz
       calc U * U = a * (b * a) * b := by rw [hU]; group
         _ = a * (a * b) * b := by rw [hcomm a ha b hb]
         _ = (a * a) * (b * b) := by group
@@ -434,12 +419,12 @@ theorem elem_card [Finite Q] {A B : Subgroup Q} {z a b eb s r g₂ q₁ q₂ : Q
       _ = 1 := by rw [hg2]; group
   have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
     rintro _ ⟨γ, rfl⟩ _ ⟨δ, rfl⟩
-    have h := (F7E.conj_comm_iff γ gb ((γ⁻¹ * δ) * gb * (γ⁻¹ * δ)⁻¹)).mpr (hgcomm _)
+    have h := (comm_conj_iff γ gb ((γ⁻¹ * δ) * gb * (γ⁻¹ * δ)⁻¹)).mpr (hgcomm _)
     have e : γ * ((γ⁻¹ * δ) * gb * (γ⁻¹ * δ)⁻¹) * γ⁻¹ = δ * gb * δ⁻¹ := by group
     rwa [e] at h
   have hg₀ : gb ∈ X := ⟨1, by group⟩
   have hg₁ : r * gb * r⁻¹ ∈ X := ⟨r, rfl⟩
-  refine ⟨closure_sq_of_comm hX2 hXc, card_closure_le_eight (g₂ := g₂) hz hz2 hX2 hXc hg₀ hg₁ ?_ ?_⟩
+  refine ⟨sq_closure hX2 hXc, card_closure_le_eight (g₂ := g₂) hz hz2 hX2 hXc hg₀ hg₁ ?_ ?_⟩
   · rintro _ ⟨γ, rfl⟩
     exact hcov γ
   · rcases hprod with h | h
@@ -484,10 +469,10 @@ theorem p23_conj_twins {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Syl
     simpa using h1
   have hK0 : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
   rcases hmem _ hK0 hz with h1 | h1 <;> rcases hmem _ hc.std.hK'.1 hz' with h2 | h2
-  · exact absurd (conjSub_injective c (h1.trans h2.symm)) hc.std.hne.symm
+  · exact absurd (BSC.BSD.conjSub_inj c (h1.trans h2.symm)) hc.std.hne.symm
   · exact Or.inl ⟨h1, h2⟩
   · exact Or.inr ⟨h1, h2⟩
-  · exact absurd (conjSub_injective c (h1.trans h2.symm)) hc.std.hne.symm
+  · exact absurd (BSC.BSD.conjSub_inj c (h1.trans h2.symm)) hc.std.hne.symm
 
 theorem p23_swap_conj {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
     {K' W : Subgroup Y} {u e g : Y} (hc : P23Cfg n Y R S t K' W u e g) {c : Y}
@@ -518,7 +503,7 @@ theorem p23_exists_swap {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sy
     Subgroup.mem_centralizer_singleton_iff.mpr (hWab w hw t hd.hzW)
   obtain ⟨S₂, hS₂, hWS₂⟩ := IsSylow2In.exists_ge hW2 hWt
   obtain ⟨S₁, hSS₁⟩ := hS₂.2.1.exists_le_sylow
-  obtain ⟨a, ha⟩ := exists_conjSub_eq_of_sylow S₀ S₁
+  obtain ⟨a, ha⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S₁
   have e2 : conjSub a⁻¹ W = W := hwc a⁻¹ (by
     rw [conjSub_le_iff, inv_inv, ha]
     exact hWS₂.trans hSS₁)
@@ -570,7 +555,7 @@ theorem p23_exists_swap {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sy
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hi])
   obtain ⟨P', hP'⟩ := hd2.exists_le_sylow
   let P₂ : Sylow 2 ↥C := Asc77.AscP1Nine3.sylowOfIsSylow2In₉ hS₂
-  obtain ⟨b, hb⟩ := exists_conjSub_eq_of_sylow P₂ P'
+  obtain ⟨b, hb⟩ := AscP1Nine3.exists_conjSub_eq_sylow P₂ P'
   have hdP' : d' ∈ (P' : Subgroup ↥C) := hP' (Subgroup.mem_zpowers _)
   rw [← hb, mem_conjSub_iff] at hdP'
   have hsS : ((b⁻¹ * d' * b : ↥C) : Y) ∈ S₂ := by
@@ -731,5 +716,40 @@ theorem p23_twin_q8 {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 
   exact Subtype.ext (hcomm _ hx' _ hy')
 
 end E7E
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+set_option linter.unusedSectionVars false
+variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y} {K' : Subgroup Y} {W : Subgroup Y} {u : Y} {e : Y} {g : Y}
+
+public theorem P23Cfg.conjSub_eq_of_odd (hc : P23Cfg n Y R S t K' W u e g) {c : Y}
+    (hcC : c ∈ Subgroup.centralizer ({t} : Set Y)) (hodd : Odd (orderOf c)) :
+    conjSub c (tightCore R) = tightCore R ∧ conjSub c K' = K' := by
+  rcases p23_conj_twins hc hcC with h | ⟨h1, h2⟩
+  · exact h
+  · exfalso
+    have hcc : c * c ∈ Subgroup.normalizer ((tightCore R : Subgroup Y) : Set Y) := by
+      rw [mem_normalizer_iff_conjSub_eq, conjSub_mul, h1, h2]
+    obtain ⟨m, hm⟩ := hodd
+    have e1 : (c * c) ^ (m + 1) = c := by
+      have h3 : (c * c) ^ (m + 1) = c ^ (orderOf c) * c := by
+        rw [hm, ← sq, ← pow_mul, ← pow_succ]
+        congr 1
+      rw [h3, pow_orderOf_eq_one, one_mul]
+    have hcN : c ∈ Subgroup.normalizer ((tightCore R : Subgroup Y) : Set Y) := by
+      rw [← e1]
+      exact Subgroup.pow_mem _ hcc _
+    have h4 := mem_normalizer_iff_conjSub_eq.mp hcN
+    rw [h1] at h4
+    exact hc.std.hne h4
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23

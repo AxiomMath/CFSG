@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.F4TISets
 public import CFSG.Milestones.ASVolI.F431.JRed
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,27 +27,11 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem burnsideF4ja_orderOf_eq_two_iff {x : G} : orderOf x = 2 ↔ x ≠ 1 ∧ x * x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [orderOf_eq_prime_iff, pow_two]
-  exact ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩
-
-theorem burnsideF4ja_orderOf_eq_of_isConj {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  exact SemiconjBy.orderOf_eq c (show c * x = y * c by rw [← hc]; group)
-
 theorem burnsideF4ja_inv_of_isConj {a b : G} (h : IsConj a b) (hb1 : b ≠ 1) (hb2 : b * b = 1) :
     a ≠ 1 ∧ a * a = 1 := by
-  rw [← burnsideF4ja_orderOf_eq_two_iff, burnsideF4ja_orderOf_eq_of_isConj h,
+  rw [← burnsideF4ja_orderOf_eq_two_iff, EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h,
     burnsideF4ja_orderOf_eq_two_iff]
   exact ⟨hb1, hb2⟩
-
-theorem burnsideF4ja_card_centralizer_of_isConj {x y : G} (h : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) =
-      Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  rw [burnsideF4d_Z1_centralizer_conj, burnsideF4ja_card_conjSub]
 
 theorem burnsideF4ja_isConj_subtype {H : Subgroup G} {x y : ↥H} :
     IsConj x y ↔ ∃ g ∈ H, g * (x : G) * g⁻¹ = (y : G) := by
@@ -54,49 +42,19 @@ theorem burnsideF4ja_isConj_subtype {H : Subgroup G} {x y : ↥H} :
   · rintro ⟨g, hg, hgxy⟩
     exact ⟨⟨g, hg⟩, Subtype.ext hgxy⟩
 
-theorem burnsideF4ja_mem_normalizer_of_commute {S : Subgroup G} {x : G}
-    (h : ∀ s ∈ S, s * x = x * s) : x ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : x * y * x⁻¹ = y := by rw [← h y hy]; group
-    rw [h1]
-    exact hy
-  · intro hy
-    have h1 := h _ hy
-    have h2 : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * (x * y * x⁻¹ * x) := by group
-        _ = x⁻¹ * (x * (x * y * x⁻¹)) := by rw [h1]
-        _ = x * y * x⁻¹ := by group
-    rw [h2]
-    exact hy
-
-theorem burnsideF4ja_mem_normalizer_of_conjSub_eq {c : G} {X : Subgroup G}
-    (h : conjSub c X = X) : c ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : c * x * c⁻¹ ∈ conjSub c X := mul_mem_conjSub hx
-    rwa [h] at h1
-  · intro hx
-    rw [← h, mem_conjSub] at hx
-    simpa [mul_assoc] using hx
-
 variable [Finite G]
 
 theorem burnsideF4ja_sylow_conj {P Q H : Subgroup G} (hP : ChF.IsSylowOf 2 P H)
     (hQ : ChF.IsSylowOf 2 Q H) : ∃ m ∈ H, P = conjSub m Q := by
   obtain ⟨m, hm, hle⟩ := F7.isSylowTwoOf_exists_conj_le (T := Q) (H := H) hQ hP.1 hP.2.1
   refine ⟨m, hm, Subgroup.eq_of_le_of_card_ge hle ?_⟩
-  rw [burnsideF4ja_card_conjSub]
+  rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   exact burnsideF4ja_card_le_of_isSylowOf hP hQ.1 hQ.2.1
 
 theorem burnsideF4ja_conj_into_sylow {T H : Subgroup G} (hT : ChF.IsSylowOf 2 T H) {x : G}
     (hx : x ∈ H) (hx2 : x * x = 1) : ∃ m ∈ H, m⁻¹ * x * m ∈ T := by
   obtain ⟨m, hm, hle⟩ := F7.isSylowTwoOf_exists_conj_le (T := T) (H := H) hT
-    (Subgroup.zpowers_le.mpr hx) (burnsideF4ja_isPGroup_zpowers hx2)
+    (Subgroup.zpowers_le.mpr hx) (isPGroup_zpowers_of_mul_self hx2)
   exact ⟨m, hm, mem_conjSub.mp (hle (Subgroup.mem_zpowers x))⟩
 
 omit [Finite G] in
@@ -130,7 +88,7 @@ theorem burnsideF4ja_exists_transversal (Good : Set G)
     have hx' : orderOf x = 2 := (hinv x).mp hx
     obtain ⟨h1, h2⟩ := hrep x hx'
     refine ⟨h1, ?_⟩
-    rw [burnsideF4ja_orderOf_eq_of_isConj (ConjClasses.mk_eq_mk_iff_isConj.mp h2)]
+    rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (ConjClasses.mk_eq_mk_iff_isConj.mp h2)]
     exact hx'
   · intro x hx
     obtain ⟨-, h2⟩ := hrep x hx
@@ -211,12 +169,12 @@ theorem burnsideF4ja_lie_facts (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) (hL3 : κ �
   have hZ : ctr (oPPrime 2 (Gp ⊓ M₁)) =
       (ctr (oPPrime 2 ((Gp ⊓ M₁).subgroupOf Gp))).map Gp.subtype := by
     rw [burnsideF4j_inf_eq_map Gp M₁, burnsideF4d_oPPrime_map _ Gp.subtype_injective,
-      burnsideF4j_ctr_map _ Gp.subtype_injective, ← burnsideF4j_inf_eq_map]
+      burnsideF4jb_ctr_map _ Gp.subtype_injective, ← burnsideF4j_inf_eq_map]
   have hS : ctr (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) =
       (ctr (pCoreOf 2 ((Gp ⊓ M₁).subgroupOf Gp ⊓ (Gp ⊓ M₂).subgroupOf Gp))).map
         Gp.subtype := by
     rw [burnsideF4j_inf_inf_eq_map, burnsideF4j_pCoreOf_map _ Gp.subtype_injective,
-      burnsideF4j_ctr_map _ Gp.subtype_injective]
+      burnsideF4jb_ctr_map _ Gp.subtype_injective]
   refine ⟨?_, fun hSp => (h3 ⟨hL3, hSp, hG2d⟩).1, fun hSp => ⟨(h2 hSp).1, ?_⟩⟩
   · intro w hw hw1 n hn hnw
     rw [hZ] at hw
@@ -349,7 +307,7 @@ theorem burnsideF4ja_not_long (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {w : E}
     obtain ⟨m, hm, hmeq⟩ := burnsideF4ja_sylow_conj hyS2 hS2
     have hN : m⁻¹ * y ∈
         Subgroup.normalizer ((pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) : Subgroup E) : Set E) := by
-      apply burnsideF4ja_mem_normalizer_of_conjSub_eq
+      apply Quasithin.mem_normalizer_of_conjSub_eq152
       rw [conjSub_mul, hmeq, conjSub_conjSub_inv]
     have hmy : m⁻¹ * y ∈ Gp ⊓ (M₁ ⊓ M₂) := by
       rw [hB]
@@ -438,7 +396,7 @@ theorem burnsideF4ja_F_4_43_of (hin : burnsideF4ja_CentInput) (h35 : F_4_35) (h3
   have heb : ∀ v : ↥(M₁ ⊓ M₂), e v = bM β ε v := fun v => he₁ v v.2.1
   have hR₁ : MiOne β ε = b₁.range := by rw [burnsideF4d_MiOne_eq, subImg_self]
   have hR₂ : MiTwo β ε = b₂.range := by rw [burnsideF4d_MiTwo_eq, subImg_self]
-  obtain ⟨T₀, hT₀⟩ := burnsideF4ja_exists_isSylowOf (MiOne β ε ⊓ MiTwo β ε)
+  obtain ⟨T₀, hT₀⟩ := burnsideF4j_exists_sylow (MiOne β ε ⊓ MiTwo β ε)
   have h38' := h38 κ f E Gp M₁ M₂ Y β M ε z hyp hL T₀ hT₀
   have hodd : Odd Gp.index := h38'.2.2
   obtain ⟨hSGp, -⟩ := burnsideF4j_sylow_data hyp.amalgam
@@ -517,9 +475,9 @@ theorem burnsideF4ja_F_4_43_of (hin : burnsideF4ja_CentInput) (h35 : F_4_35) (h3
     have hcomm : ∀ s ∈ S, s * zb = zb * s := fun s hs =>
       Subgroup.mem_centralizer_iff.mp hzbZ.2 s (hSL hs)
     have hN : Subgroup.zpowers zb ≤ Subgroup.normalizer (S : Set E) :=
-      Subgroup.zpowers_le.mpr (burnsideF4ja_mem_normalizer_of_commute hcomm)
+      Subgroup.zpowers_le.mpr (sixH_mem_normalizer_of_comm hcomm)
     have hP : IsPGroup 2 ↥(S ⊔ Subgroup.zpowers zb) :=
-      IsPGroup.to_sup_of_normal_left' hSGp.2.1 (burnsideF4ja_isPGroup_zpowers hzb2) hN
+      IsPGroup.to_sup_of_normal_left' hSGp.2.1 (isPGroup_zpowers_of_mul_self hzb2) hN
     have hle : S ⊔ Subgroup.zpowers zb ≤ Gp := sup_le hSG (Subgroup.zpowers_le.mpr hzbGp)
     have heq := burnsideF4j_eq_of_sylow_le hSGp hP le_sup_left hle
     rw [← heq]
@@ -617,7 +575,7 @@ theorem burnsideF4ja_F_4_43_of (hin : burnsideF4ja_CentInput) (h35 : F_4_35) (h3
           exact h1.trans inf_le_left
       refine ⟨fun x hx => ?_, ?_⟩
       · obtain ⟨hx1, hx2⟩ := burnsideF4ja_orderOf_eq_two_iff.mp hx
-        have hxG : x ∈ Gp := burnsideF4d_two_elt_mem hodd (k := 1)
+        have hxG : x ∈ Gp := mem_of_two_pow_eq_one_of_odd_index hodd (k := 1)
           (by rw [pow_one, pow_two]; exact hx2)
         obtain ⟨g, hg, hgx⟩ := hmeet x hxG hx1 hx2
         obtain ⟨hgx1, hgx2⟩ := burnsideF4ja_inv_of_isConj
@@ -682,7 +640,7 @@ theorem burnsideF4ja_F_4_43_of (hin : burnsideF4ja_CentInput) (h35 : F_4_35) (h3
         exact hnl h
       refine ⟨fun x hx => ?_, w₀, hw₀G, fun hzw => ?_⟩
       · obtain ⟨hx1, hx2⟩ := burnsideF4ja_orderOf_eq_two_iff.mp hx
-        have hxG : x ∈ Gp := burnsideF4d_two_elt_mem hodd (k := 1)
+        have hxG : x ∈ Gp := mem_of_two_pow_eq_one_of_odd_index hodd (k := 1)
           (by rw [pow_one, pow_two]; exact hx2)
         have hsub : ({ConjClasses.mk (⟨zb, hzbGp⟩ : ↥Gp),
             ConjClasses.mk (⟨t, hSG htS⟩ : ↥Gp)} : Set (ConjClasses ↥Gp)) ⊆ InvClasses ↥Gp := by

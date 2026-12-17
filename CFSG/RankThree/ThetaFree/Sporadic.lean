@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartOne.KP.Fi22Section
 public import CFSG.RankThree.PartOne.KS.FischerSections
 public import CFSG.RankThree.GroupTheory.SteinbergBYHighTwoRankCover
 public import CFSG.Sporadic.J4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -50,10 +52,6 @@ theorem quotient_witness_of_eleven {S : Type} [Group S]
   rw [← hy]
   exact Subgroup.orderOf_dvd_natCard _ hyN
 
-theorem j4OrderHyp' : SectionRank.J4OrderHyp := by
-  show Nat.card NativeSporadic.J4 ∣ 86775571046077562880
-  rw [CFSG.Sporadic.J4.card_J4]
-
 theorem center_eq_bot_of_odd_cover {L : Type} [Group L] [Finite L] (hL : CFSG.IsQuasisimple L)
     (hodd : Odd (Nat.card (center L))) {s : TauCeti.SporadicName}
     (hs : s = .J1 ∨ s = .J2 ∨ s = .J4 ∨ s = .He ∨ s = .Ru)
@@ -72,7 +70,7 @@ theorem center_eq_bot_of_odd_cover {L : Type} [Group L] [Finite L] (hL : CFSG.Is
   · rw [← hker]
     exact SectionRank.J2_perfect_odd_cover_trivial _ hπ hC hodd'
   · rw [← hker]
-    exact SectionRank.J4_perfect_odd_cover_trivial j4OrderHyp' _ hπ hC hodd'
+    exact SectionRank.J4_perfect_odd_cover_trivial OddKernel.j4OrderHyp _ hπ hC hodd'
   · rw [← hker]
     exact SectionRank.He_perfect_odd_cover_trivial _ hπ hC hodd'
   · rw [← hker]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YJS
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.MulAutSimple
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -33,7 +34,7 @@ private abbrev Y31PSL : Type :=
 
 private theorem y31_psl_card : Nat.card Y31PSL = 504 := by
   change Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3)) = 504
-  rw [CFSG.Walter.psl2_even_card (f := 3) (by norm_num)]
+  rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)]
   norm_num
 
 private theorem y31_psl_mulAut_not_solvable : ¬ Group.IsSolvable (MulAut Y31PSL) := by

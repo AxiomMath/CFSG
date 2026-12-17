@@ -16,46 +16,6 @@ section Split
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
 omit [Finite G] in
-private lemma eq_one_of_mem_centralizer_of_center_eq_bot {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
-
-omit [Finite G] in
-private lemma eq_of_conj_eq_of_center_eq_bot {X : Subgroup G} (hX : Subgroup.center X = ⊥)
-    {u v : G} (huX : u ∈ X) (hvX : v ∈ X)
-    (h : ∀ y ∈ X, u * y * u⁻¹ = v * y * v⁻¹) : u = v := by
-  have huvX : u⁻¹ * v ∈ X := X.mul_mem (X.inv_mem huX) hvX
-  have huvC : u⁻¹ * v ∈ Subgroup.centralizer (X : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    calc y * (u⁻¹ * v) = u⁻¹ * (u * y * u⁻¹) * v := by group
-      _ = u⁻¹ * (v * y * v⁻¹) * v := by rw [h y hy]
-      _ = (u⁻¹ * v) * y := by group
-  have h1 : u⁻¹ * v = 1 := eq_one_of_mem_centralizer_of_center_eq_bot hX huvX huvC
-  calc u = u * 1 := by group
-    _ = u * (u⁻¹ * v) := by rw [← h1]
-    _ = v := by group
-
-omit [Finite G] in
-private lemma mem_centralizer_of_conj_action {X : Subgroup G} {b x : G}
-    (_hxX : x ∈ X) (h : ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) :
-    x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  calc y * (x⁻¹ * b) = x⁻¹ * (x * y * x⁻¹) * b := by group
-    _ = x⁻¹ * (b * y * b⁻¹) * b := by rw [← h y hy]
-    _ = (x⁻¹ * b) * y := by group
-
-omit [Finite G] in
 theorem ggBstar_split_of_inner {B Bs : Subgroup G} (hBs : GGBstar p B Bs) {X : Subgroup G}
     (hX : Subgroup.center X = ⊥) (_hnorm : Bs ≤ Subgroup.normalizer (X : Set G))
     (hinner : ∀ b ∈ Bs, ∃ x ∈ X, ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) :
@@ -67,7 +27,7 @@ theorem ggBstar_split_of_inner {B Bs : Subgroup G} (hBs : GGBstar p B Bs) {X : S
     intro b' hb'
     obtain ⟨x', hx'X, hx'act⟩ := hinner b' hb'
     have hxx' : xb * x' = x' * xb := by
-      refine eq_of_conj_eq_of_center_eq_bot hX (X.mul_mem hxbX hx'X) (X.mul_mem hx'X hxbX) ?_
+      refine eq_of_act_eq hX (X.mul_mem hxbX hx'X) (X.mul_mem hx'X hxbX) ?_
       intro y hy
       have hy1X : x' * y * x'⁻¹ ∈ X := X.mul_mem (X.mul_mem hx'X hy) (X.inv_mem hx'X)
       have hy2X : b' * y * b'⁻¹ ∈ X := by rw [hx'act y hy]; exact hy1X
@@ -110,7 +70,7 @@ theorem ggBstar_split_of_inner {B Bs : Subgroup G} (hBs : GGBstar p B Bs) {X : S
     rw [mul_eq_one_iff_eq_inv.mp hmul]
     exact (Subgroup.centralizer (X : Set G)).inv_mem hcCpow
   have hxbp1 : xb ^ p = 1 :=
-    eq_one_of_mem_centralizer_of_center_eq_bot hX (X.pow_mem hxbX p) hxbpC
+    thc_eq_one hX (X.pow_mem hxbX p) hxbpC
   have hxbBs : xb ∈ Bs := hBs.2.2.2 xb hxbCBs hxbp1
   refine ⟨xb, ⟨hxbBs, hxbX⟩, xb⁻¹ * b, ⟨?_, hcC⟩, ?_⟩
   · exact Bs.mul_mem (Bs.inv_mem hxbBs) hb
@@ -141,7 +101,7 @@ theorem card_ggBstar_split {B Bs : Subgroup G} (hBs : GGBstar p B Bs) {X : Subgr
     have hzC : x'⁻¹ * x ∈ C := by
       rw [hz_eq]
       exact C.mul_mem hc'C (C.inv_mem hcC)
-    have hz1 : x'⁻¹ * x = 1 := eq_one_of_mem_centralizer_of_center_eq_bot hX hzX hzC
+    have hz1 : x'⁻¹ * x = 1 := thc_eq_one hX hzX hzC
     have hxeq : x = x' := (inv_mul_eq_one.mp hz1).symm
     have hceq : c = c' := by
       apply mul_left_cancel (a := x)
@@ -367,7 +327,7 @@ theorem ggBs_mem_iff_coord_eq_one_of_bCoordinateBlock
       simpa only [Subgroup.coe_pow] using
         (Subgroup.centralizer (L : Set G)).pow_mem hxC k
     have hxpow1 : xbs ^ k = 1 := Subtype.ext
-      (eq_one_of_mem_centralizer_of_center_eq_bot hZ hxpowL hxpowC)
+      (thc_eq_one hZ hxpowL hxpowC)
     apply hbcoord
     rw [← hk]
     simpa only [map_pow, Pi.pow_apply, map_one, Pi.one_apply] using

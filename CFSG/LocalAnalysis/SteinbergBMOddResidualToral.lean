@@ -4,6 +4,7 @@ public import CFSG.LieType.AlgebraicGroups.RationalInnerDiagonal
 public import CFSG.LieType.Chevalley.CLSOddToralOrdinaryComponentRootFactor
 public import CFSG.LocalAnalysis.SteinbergBMOddResidualTools
 import CFSG.LocalAnalysis.SteinbergBMEvenG2FixedNoNormalSL2
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ theorem exists_mulEquiv_toralCentralizer_of_innerDiagonal
   have hxG : x ∈ adjointGroup τ L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift τ L bL).1
   have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ bL :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ F,
       x * baseChangeGL ι (h : ModGL τ F) * x⁻¹ = baseChangeGL ι (α h : ModGL τ F) := by
     intro h
@@ -144,7 +145,7 @@ theorem exists_injective_SL2_of_normal_simple_toralCentralizer
   obtain ⟨Ψ, -, hroots, -⟩ :=
     odd_toral_ordinary_component_root_factor_and_prime_divisor (ringChar F) hr hF F τ b hb
       (maskChar (signTupleBits b)) (rootCharKernel_eq_kernelRoots hF hb).symm _
-      (isComponentOf_map_of_normal_simple S hSn hSs hSnab)
+      (SymplecticFourStandard.isComponentOf_map_subtype S hSn hSs hSnab)
   obtain ⟨⟨β, hβ⟩, rfl⟩ := Quotient.exists_rep Ψ
   have hΨ := isRootComponent_componentRoots (χ := maskChar (signTupleBits b)) ⟦⟨β, hβ⟩⟧
   have hβΨ : β ∈ componentRoots (maskChar (signTupleBits b)) ⟦⟨β, hβ⟩⟧ := ⟨hβ, rfl⟩

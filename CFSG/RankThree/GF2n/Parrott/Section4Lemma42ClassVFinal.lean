@@ -76,8 +76,8 @@ theorem not_isConj_of_class_v_of_fusion (h : Tim79a.ParrottHyp z)
   obtain ⟨c₁, hc₁H, x, hxH, hxρ, hxx, hqx, hcx⟩ :=
     exists_conj_mem_centralizer_of_class_v D h hZ hV3 hρ3 hqρ hy hyy hyc
   have hxq : qH D ⟨x, hxH⟩ = xabX := by
-    have hut : Commute tA uA := Subtype.ext t_commute_u
-    have hvt : Commute tA vA := Subtype.ext t_commute_v
+    have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+    have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
     rw [hqx]
     exact ((hut.mul_right hvt).eq).symm
   have hqxv : IsConj (qH D ⟨x, hxH⟩) vA := by
@@ -101,7 +101,7 @@ theorem not_isConj_of_class_v_of_fusion (h : Tim79a.ParrottHyp z)
   obtain ⟨X, hX⟩ := exists_isSylowOf 2
     (centralizer ({(ρ : G)} : Set G) ⊓ H z ⊓ centralizer ({x} : Set G))
   have hZleX := centerIn_J_le_of_isSylowOf_centralizer_inf h hZ ρ.2 hxH hX
-  have hxX := mem_of_isSylowOf_centralizer_inf hxρ hxH hx2 hX
+  have hxX := mem_isSylowOf_centralizer_inf_of_orderOf_two hxρ hxH hx2 hX
   have hXcl := inv_mul_mem_J_or_isConj_of_mem_X D hqρ hxH hqx hX
   have hXcomm := X_abelian D h hZ hIII hρ3 hρcl hxH hxρ hxx hqxv hX
   obtain ⟨K, hKmem⟩ := exists_subgroup_mem_iff_mul_self_eq_one hXcomm

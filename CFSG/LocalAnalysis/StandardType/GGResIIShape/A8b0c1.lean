@@ -94,9 +94,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 [(0, [[1, 2, 0, 1, 2, 0, 1, 2], [2, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 2, 1, 0, 2, 1], [1, 0, 2, 1, 2, 0, 1, 2], [2, 0, 1, 2, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 2, 1], [1, 0, 2, 1, 0, 2, 1, 2], [2, 0, 1, 2, 0, 1, 2, 0]], .tv (0, []) (0, [8]) 0 1),
  (1, [[2, 1, 0, 2, 1, 0, 2, 1], [1, 1, 0, 2, 1, 0, 2, 1], [0, 0, 0, 2, 1, 0, 2, 1], [2, 2, 2, 2, 1, 0, 2, 1], [1, 1, 1, 1, 1, 0, 2, 1], [0, 0, 0, 0, 0, 0, 2, 1], [2, 2, 2, 2, 2, 2, 2, 1], [1, 1, 1, 1, 1, 1, 1, 1]], .tv (0, [1]) (0, [8, 1]) 0 0)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.A 8) i j = (CartanMatrix.A 8) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.A_isSymm 8) j i
-
 theorem hdet : (CartanMatrix.A 8).det = 9 := by rw [CartanMatrix.A_det]; norm_num
 
 theorem hadj : adj * CartanMatrix.A 8 = (9 : ℤ) • (1 : Matrix (Fin 8) (Fin 8) ℤ) := by decide

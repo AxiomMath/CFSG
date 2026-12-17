@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Rel2
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Dih0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,7 +61,7 @@ theorem card_sup_of_commute {H K : Subgroup G} [Finite G] (hcomm : ∀ g ∈ H, 
     apply le_antisymm
     · rintro _ ⟨⟨p, q⟩, rfl⟩
       rw [happ]
-      exact mul_mem (mem_sup_left p.2) (mem_sup_right q.2)
+      exact mul_mem (Subgroup.mem_sup_left p.2) (Subgroup.mem_sup_right q.2)
     · refine sup_le ?_ ?_
       · intro p hp
         exact ⟨(⟨p, hp⟩, 1), by rw [happ]; simp⟩
@@ -67,8 +69,6 @@ theorem card_sup_of_commute {H K : Subgroup G} [Finite G] (hcomm : ∀ g ∈ H, 
         exact ⟨(1, ⟨q, hq⟩), by rw [happ]; simp⟩
   rw [← hrange, ← Nat.card_prod]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem commute_of_conj {x y : G} (h : x * y * x⁻¹ = y) : x * y = y * x := mul_inv_eq_iff_eq_mul.1 h
 
 theorem eq_one_or_pow_half {δ : G} {M : ℕ} (hδ : orderOf δ = 2 * M) {i : ℕ} (h : δ ^ i * δ ^ i = 1) :
     δ ^ i = 1 ∨ δ ^ i = δ ^ M := by
@@ -107,10 +107,10 @@ theorem commute_dl1_dl2 (h : Rel a b a' b' t M) : Commute (a * a'⁻¹) (a * a')
 theorem D1_D2_comm (h : Rel a b a' b' t M) :
     ∀ g ∈ D1 a a' t, ∀ g' ∈ D2 a a' b b' t, g * g' = g' * g := by
   refine commute_sup_sup h.commute_dl1_dl2.eq ?_ ?_ ?_
-  · have := commute_of_conj h.s2_dl1
+  · have := comm_of_conj' h.s2_dl1
     exact this.symm
-  · exact commute_of_conj h.t_dl2
-  · exact commute_of_conj h.t_s2
+  · exact comm_of_conj' h.t_dl2
+  · exact comm_of_conj' h.t_s2
 
 theorem commute_a_dl1_pow (h : Rel a b a' b' t M) (i : ℕ) : Commute a ((a * a'⁻¹) ^ i) :=
   (Commute.mul_right (Commute.refl a) h.commute_a_a'.inv_right).pow_right i
@@ -185,31 +185,6 @@ theorem D1_inf_D2 (h : Rel a b a' b' t M) : D1 a a' t ⊓ D2 a a' b b' t = ⊥ :
 
 end Rel
 
-theorem mem_sup_iff_of_commute {H K : Subgroup G} (hcomm : ∀ g ∈ H, ∀ g' ∈ K, g * g' = g' * g) {g : G} :
-    g ∈ H ⊔ K ↔ ∃ p ∈ H, ∃ q ∈ K, g = p * q := by
-  constructor
-  · intro hg
-    let L : Subgroup G :=
-      { carrier := {g | ∃ p ∈ H, ∃ q ∈ K, g = p * q}
-        one_mem' := ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-        mul_mem' := by
-          rintro _ _ ⟨p, hp, q, hq, rfl⟩ ⟨p', hp', q', hq', rfl⟩
-          refine ⟨p * p', mul_mem hp hp', q * q', mul_mem hq hq', ?_⟩
-          have h1 : p' * q = q * p' := hcomm p' hp' q hq
-          calc p * q * (p' * q') = p * (q * p') * q' := by simp only [mul_assoc]
-            _ = p * (p' * q) * q' := by rw [h1]
-            _ = p * p' * (q * q') := by simp only [mul_assoc]
-        inv_mem' := by
-          rintro _ ⟨p, hp, q, hq, rfl⟩
-          refine ⟨p⁻¹, H.inv_mem hp, q⁻¹, K.inv_mem hq, ?_⟩
-          have h1 : p⁻¹ * q⁻¹ = q⁻¹ * p⁻¹ := hcomm p⁻¹ (H.inv_mem hp) q⁻¹ (K.inv_mem hq)
-          rw [mul_inv_rev, h1] }
-    have : H ⊔ K ≤ L := sup_le (fun p hp => ⟨p, hp, 1, one_mem _, (mul_one p).symm⟩)
-      (fun q hq => ⟨1, one_mem _, q, hq, (one_mul q).symm⟩)
-    exact this hg
-  · rintro ⟨p, hp, q, hq, rfl⟩
-    exact mul_mem (mem_sup_left hp) (mem_sup_right hq)
-
 theorem conj_mem_of_gens {r s : G} (a : G) (hr : a * r * a⁻¹ ∈ zpowers r ⊔ zpowers s)
     (hs : a * s * a⁻¹ ∈ zpowers r ⊔ zpowers s) :
     ∀ g ∈ zpowers r ⊔ zpowers s, a * g * a⁻¹ ∈ zpowers r ⊔ zpowers s := by
@@ -247,8 +222,8 @@ theorem mem_sup_zpowers_iff {K : Subgroup G} {a : G} (hconj : ∀ k ∈ K, a * k
       exact Or.inr ⟨1, one_mem _, (one_mul a).symm⟩
     exact this hg
   · rintro (hg | ⟨k, hk, rfl⟩)
-    · exact mem_sup_left hg
-    · exact mul_mem (mem_sup_left hk) (mem_sup_right (mem_zpowers a))
+    · exact Subgroup.mem_sup_left hg
+    · exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (mem_zpowers a))
 
 namespace Rel
 
@@ -277,13 +252,13 @@ theorem a_s2_a_inv (h : Rel a b a' b' t M) : a * (b * b' * t) * a⁻¹ = (a * a'
     _ = a * (a' * (b * b')) * t := by rw [e2]
     _ = (a * a') * (b * b' * t) := by simp only [mul_assoc]
 
-theorem dl1_mem_D1 (a a' t : G) : a * a'⁻¹ ∈ D1 a a' t := mem_sup_left (mem_zpowers _)
+theorem dl1_mem_D1 (a a' t : G) : a * a'⁻¹ ∈ D1 a a' t := Subgroup.mem_sup_left (mem_zpowers _)
 
-theorem t_mem_D1 (a a' t : G) : t ∈ D1 a a' t := mem_sup_right (mem_zpowers _)
+theorem t_mem_D1 (a a' t : G) : t ∈ D1 a a' t := Subgroup.mem_sup_right (mem_zpowers _)
 
-theorem dl2_mem_D2 (a a' b b' t : G) : a * a' ∈ D2 a a' b b' t := mem_sup_left (mem_zpowers _)
+theorem dl2_mem_D2 (a a' b b' t : G) : a * a' ∈ D2 a a' b b' t := Subgroup.mem_sup_left (mem_zpowers _)
 
-theorem s2_mem_D2 (a a' b b' t : G) : b * b' * t ∈ D2 a a' b b' t := mem_sup_right (mem_zpowers _)
+theorem s2_mem_D2 (a a' b b' t : G) : b * b' * t ∈ D2 a a' b b' t := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem a_conj_D1 (h : Rel a b a' b' t M) : ∀ g ∈ D1 a a' t, a * g * a⁻¹ ∈ D1 a a' t := by
   refine conj_mem_of_gens a ?_ ?_
@@ -305,9 +280,9 @@ theorem a_conj_sup (h : Rel a b a' b' t M) :
       (D1 a a' t ⊔ D2 a a' b b' t).comap (MulAut.conj a).toMonoidHom := by
     refine sup_le ?_ ?_
     · intro g hg
-      exact mem_sup_left (h.a_conj_D1 g hg)
+      exact Subgroup.mem_sup_left (h.a_conj_D1 g hg)
     · intro g hg
-      exact mem_sup_right (h.a_conj_D2 g hg)
+      exact Subgroup.mem_sup_right (h.a_conj_D2 g hg)
   exact fun g hg => this hg
 
 theorem a_sq_mem (h : Rel a b a' b' t M) : a * a ∈ D1 a a' t ⊔ D2 a a' b b' t := by
@@ -316,14 +291,14 @@ theorem a_sq_mem (h : Rel a b a' b' t M) : a * a ∈ D1 a a' t ⊔ D2 a a' b b' 
       _ = a * a'⁻¹ * (a' * a) := by group
       _ = (a * a'⁻¹) * (a * a') := by rw [← h.c_aa]
   rw [this]
-  exact mul_mem (mem_sup_left (dl1_mem_D1 a a' t)) (mem_sup_right (dl2_mem_D2 a a' b b' t))
+  exact mul_mem (Subgroup.mem_sup_left (dl1_mem_D1 a a' t)) (Subgroup.mem_sup_right (dl2_mem_D2 a a' b b' t))
 
 theorem commute_s2_dl1 (h : Rel a b a' b' t M) : Commute (b * b' * t) (a * a'⁻¹) :=
-  commute_of_conj h.s2_dl1
+  comm_of_conj' h.s2_dl1
 
 theorem a_not_mem_sup (h : Rel a b a' b' t M) : a ∉ D1 a a' t ⊔ D2 a a' b b' t := by
   intro ha
-  rw [mem_sup_iff_of_commute h.D1_D2_comm] at ha
+  rw [mem_sup_iff_mul_of_commute h.D1_D2_comm] at ha
   obtain ⟨p, hp, q, hq, hpq⟩ := ha
   have : NeZero (2 * M) := ⟨by have := h.one_le; omega⟩
   have hr1 : (a * a'⁻¹) ^ (2 * M) = 1 := h.orderOf_dl1 ▸ pow_orderOf_eq_one _

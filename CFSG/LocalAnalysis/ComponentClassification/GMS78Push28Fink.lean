@@ -89,7 +89,7 @@ theorem finkelstein
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hVel, -, -, -⟩ := hX.vFacts h hF
   have hq := hX.four_le
-  have htt : t ^ 2 = 1 := hVel.2 t (mem_sup_right ht)
+  have htt : t ^ 2 = 1 := hVel.2 t (Subgroup.mem_sup_right ht)
   have htt2 : t * t = 1 := by rw [← sq]; exact htt
   have htN : t ∈ normalizer (U₁ : Set G) := hO.le_normalizer (mem_inf.mp ht).1
   set τ : MulAut U₁ := U₁.normalizerMonoidHom ⟨t, htN⟩ with hτ

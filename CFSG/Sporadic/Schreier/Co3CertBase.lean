@@ -76,10 +76,6 @@ theorem co3ChainArrs_size : co3ChainArrs.size = 14 := by
 theorem co3CoprimeArrs_size : co3CoprimeArrs.size = 14 := by
   rw [co3CoprimeArrs, co3Field276, Array.size_ofFn]; decide
 
-theorem co3_getElem!_map {f : Array ℕ → Array ℕ} {S : Array (Array ℕ)} {j : ℕ}
-    (hj : j < S.size) : (S.map f)[j]! = f S[j]! := by
-  rw [getElem!_pos (S.map f) j (by simpa using hj), Array.getElem_map, getElem!_pos S j hj]
-
 theorem co3ChainArrs_get {j : ℕ} (hj : j < 14) : co3ChainArrs[j]! = co3Arr276 j := by
   rw [co3ChainArrs, co3Field276, getElem!_pos _ j (by simp [co3Lines276]; omega),
     Array.getElem_ofFn]

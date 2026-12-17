@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3ZI2Comm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,11 +15,6 @@ namespace F6
 namespace GoldAmL3
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-theorem comm_mul_left_eq (r r' m : D) :
-    r * r' * m * (r * r')⁻¹ * m⁻¹ =
-      (r * (r' * m * r'⁻¹ * m⁻¹) * r⁻¹) * (r * m * r⁻¹ * m⁻¹) := by
-  group
 
 theorem conj_mem_ballStab {n : ℕ} {x : CosetGeom (A ⊔ B) A B} {g ρ : D} (hg : g ∈ stab x)
     (hρ : ρ ∈ ballStab n x) : g * ρ * g⁻¹ ∈ ballStab n x := by
@@ -97,7 +93,7 @@ theorem comm_mem_sup_Vv {b : ℕ} (hb : critDist (A ⊔ B) A B V = b) (hb5 : 5 �
     ballStab_le_stab_of_dist_le (CosetGeom.dist_eq_one_iff_adj.mpr ha').le hrβ
   have h3 : r * (r' * m * r'⁻¹ * m⁻¹) * r⁻¹ ∈ Vv V a' :=
     (Subgroup.mem_normalizer_iff.mp (h.stab_le_normalizer_Vv' a' hrs) _).mp h2
-  rw [comm_mul_left_eq]
+  rw [comm_t_mul]
   exact (Vv V a ⊔ Vv V a').mul_mem (Subgroup.mem_sup_right h3) (Subgroup.mem_sup_left h1)
 
 theorem comm_mem_Zv_of_normal {b : ℕ} (hb : critDist (A ⊔ B) A B V = b) (hb5 : 5 ≤ b)

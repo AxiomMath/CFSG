@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C1PackImage
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEPerm
 public import CFSG.Quasithin.Vol2.Ch11SecA02Card
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,20 +18,6 @@ variable {G : Type} [Group G]
   IsShort2 X ∧ IsLin2Type X n ∧ blockZ X = ⊥ ∧ blockQ X = blockU X
 
 variable {X : Subgroup G} {n : ℕ}
-
-theorem commutator_le_inf_of_normalizes {N U : Subgroup G}
-    (hNU : N ≤ Subgroup.normalizer (U : Set G)) (hUN : U ≤ Subgroup.normalizer (N : Set G)) :
-    ⁅N, U⁆ ≤ N ⊓ U := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  refine ⟨?_, ?_⟩
-  · have h1 : b * a⁻¹ * b⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hUN hb) a⁻¹).mp (N.inv_mem ha)
-    have : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-    rw [this]
-    exact N.mul_mem ha h1
-  · have h1 : a * b * a⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hNU ha) b).mp hb
-    rw [commutatorElement_def]
-    exact U.mul_mem h1 (U.inv_mem hb)
 
 namespace IsNatBlock
 
@@ -64,7 +51,7 @@ theorem inf_centralizer_self : X ⊓ Subgroup.centralizer (X : Set G) = ⊥ := b
 
 theorem mem_blockU_iff (x : ↥X) : (x : G) ∈ blockU X ↔ x ∈ CFSG.pCore 2 ↥X := by
   rw [← h.2.2.2]
-  exact C1Pack.coe_mem_pCoreOf_iff X x
+  exact H13.U3.GC137.mem_pCoreOf_iff_gc X x
 
 theorem normal_cases [Finite G] (hn : 2 ≤ n) {N : Subgroup G} (hNX : N ≤ X)
     (hN : X ≤ Subgroup.normalizer (N : Set G)) : N = ⊥ ∨ N = blockU X ∨ N = X := by
@@ -72,7 +59,7 @@ theorem normal_cases [Finite G] (hn : 2 ≤ n) {N : Subgroup G} (hNX : N ≤ X)
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hN hg, h.le_normalizer_blockU hg⟩
   rcases h.irred inf_le_right hWn with hW | hW
   · left
-    have hc := commutator_le_inf_of_normalizes (hNX.trans h.le_normalizer_blockU)
+    have hc := commutator_le_inf_of_le_normalizer (hNX.trans h.le_normalizer_blockU)
       (h.blockU_le.trans hN)
     rw [hW, le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer] at hc
     refine eq_bot_iff.mpr fun x hx => ?_

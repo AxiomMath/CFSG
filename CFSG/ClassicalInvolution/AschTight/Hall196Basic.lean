@@ -46,10 +46,6 @@ theorem conjSub_gammaGen {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {z c :
   have h2 := conjSub_mono (n := c) h
   rwa [conjSub_conjSub_inv] at h2
 
-theorem gammaGen_le_centralizer (Ω : Set (Subgroup G)) (z : G) :
-    gammaGen Ω z ≤ Subgroup.centralizer ({z} : Set G) :=
-  iSup₂_le fun _ hA => hA.2
-
 theorem conjSub_centralizerModOdd_le [Finite G] {H L : Subgroup G} {c : G}
     (hcL : c ∈ Subgroup.normalizer (L : Set G)) (hcH : conjSub c H = H) :
     conjSub c (centralizerModOdd H L) ≤ centralizerModOdd H L := by
@@ -89,9 +85,6 @@ theorem centralizer_le_normalizer_sec19X (K : Subgroup G) (z : G) :
     Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer ((sec19X K z : Subgroup G) : Set G) :=
   fun _ hc => mem_normalizer_iff_conjSub_eq.mpr (conjSub_gammaGen (conjInvariant_conjClass K) hc)
 
-theorem sec19Y_le_sec19X (K : Subgroup G) (z : G) : sec19Y K z ≤ sec19X K z :=
-  fun _ hx => hx.1
-
 theorem sec19Y_le_centralizer (K : Subgroup G) (z : G) :
     sec19Y K z ≤ Subgroup.centralizer ({z} : Set G) :=
   (sec19Y_le_sec19X K z).trans (gammaGen_le_centralizer _ z)
@@ -101,7 +94,7 @@ variable {p f : ℕ} [Fact p.Prime] [Finite G] {K : Subgroup G} {z : G}
 theorem conjSub_sec19Y (ht : S19R.TightStd p f K z) {c : G}
     (hc : c ∈ Subgroup.centralizer ({z} : Set G)) : conjSub c (sec19Y K z) = sec19Y K z := by
   have hcK : c ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight ht.toTightBranch]
+    rw [S19R.TightStdDelta.normEq ht.toTightBranch]
     exact hc
   exact conjSub_centralizerModOdd hcK (conjSub_gammaGen (conjInvariant_conjClass K) hc)
 
@@ -124,5 +117,20 @@ theorem eq_one_of_mem_oddCoreOf {K : Subgroup G} {x : G} (hx : x ∈ oddCoreOf K
   · rw [pow_zero, orderOf_eq_one_iff] at hk'
     simp [hk']
   · exact absurd hodd (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero k⟩))
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196
+
+end
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+variable {p : ℕ} {f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G} {S : Sylow 2 G} {W : Subgroup G}
+
+public theorem sec19X_le_normalizer (hd : Sec19Data p f K z S W) :
+    sec19X K z ≤ Subgroup.normalizer (K : Set G) :=
+  (gammaGen_le_centralizer _ z).trans (S19R.TightStdDelta.normEq hd.tight.toTightBranch).ge
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196

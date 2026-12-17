@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.TwoNodeSmall.LaneSound
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallWord
 public import Certificates.Data.CFSGNative.TwoNodeSmall.VerifyPos
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -185,13 +187,6 @@ theorem land_lor_zero {a E m : Nat} (h : Nat.land a (Nat.lor E m) = 0) :
     simp only [Nat.testBit_and, Nat.testBit_or, Nat.zero_testBit]
     cases a.testBit i <;> cases E.testBit i <;> cases m.testBit i <;> simp
 
-theorem nthK_eq' {α : Type} (d : α) (l : List α) (k : Nat) : nthK d l k = l.getD k d := by
-  induction l generalizing k with
-  | nil => rfl
-  | cons x l ih => cases k with
-    | zero => rfl
-    | succ k => exact ih k
-
 theorem dropK_eq' {α : Type} (k : Nat) (l : List α) : dropK k l = l.drop k := by
   induction k with
   | zero => rfl
@@ -237,18 +232,6 @@ theorem vecEq_of_vec (P : Pt) {a b : Vec} (h : P.vec a = P.vec b) : P.vecEq a b 
   simp only [Pt.ent, beq_iff_eq]
   exact this
 
-theorem dot_add (P : Pt) (f x y : P.V) : P.dot f (x + y) = P.dot f x + P.dot f y := by
-  simp only [Pt.dot, Pi.add_apply, mul_add, Finset.sum_add_distrib]
-
-theorem dot_sub (P : Pt) (f x y : P.V) : P.dot f (x - y) = P.dot f x - P.dot f y := by
-  simp only [Pt.dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-
-theorem dot_smul (P : Pt) (f x : P.V) (a : ZMod P.p) : P.dot f (a • x) = a * P.dot f x := by
-  simp only [Pt.dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
 theorem sub_dot (P : Pt) (f g x : P.V) : P.dot (f - g) x = P.dot f x - P.dot g x := by
   simp only [Pt.dot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
 
@@ -263,15 +246,6 @@ theorem dot_comm' (P : Pt) (f x : P.V) : P.dot f x = P.dot x f := by
   apply Finset.sum_congr rfl
   intro i _
   ring
-
-theorem dot_single (P : Pt) (f : P.V) (i : Fin P.D) : P.dot f (Pi.single i 1) = f i := by
-  simp [Pt.dot, Pi.single_apply]
-
-theorem applyWord_nil (P : Pt) (v : Vec) : P.applyWord [] v = v := rfl
-
-theorem applyWord_append (P : Pt) (a b : Word) (v : Vec) :
-    P.applyWord (a ++ b) v = P.applyWord a (P.applyWord b v) := by
-  simp only [Pt.applyWord, List.foldr_append]
 
 theorem applyWord_cons (P : Pt) {i : Nat} (hi : i < P.gens.length) (w : Word) (v : Vec) :
     P.applyWord (i :: w) v = P.applyRefl (P.gens.getD i ⟨[], []⟩) (P.applyWord w v) := by
@@ -297,13 +271,13 @@ theorem word_rev [Fact P.p.Prime] (hwf : P.WF) :
   | [], _, v => rfl
   | a :: w, hw, v => by
     rw [wordOK_cons] at hw
-    rw [List.reverse_cons, applyWord_append, applyWord_single P hw.1, applyWord_cons P hw.1,
+    rw [List.reverse_cons, LaneSound.applyWord_append, applyWord_single P hw.1, applyWord_cons P hw.1,
       vec_refl]
     have ih := word_rev hwf w hw.2 (P.applyRefl (P.gens.getD a ⟨[], []⟩) v)
     rw [ih, vec_refl]
     have hd : P.dot (P.vec (P.gens.getD a ⟨[], []⟩).f) (P.vec (P.gens.getD a ⟨[], []⟩).h) = 2 := by
       rw [List.getD_eq_getElem _ _ hw.1]; exact hwf _ (List.getElem_mem hw.1)
-    rw [dot_sub, dot_smul, hd]
+    rw [tnw_dot_sub, tnw_dot_smul, hd]
     module
 
 abbrev CE := Refl × Word × Nat
@@ -348,8 +322,8 @@ theorem sem_step [Fact P.p.Prime] {x : CE} (hx : Sem P x) {j : Nat} (hj : j < P.
     rw [applyWord_cons P hj, vec_refl, vec_refl, hh]
   · change P.dot (P.vec (P.applyRefl ⟨g.h, g.f⟩ x.1.f)) (P.vec u) =
       P.dot (P.vec (gk P x).f) (P.vec (P.applyWord (j :: x.2.1).reverse u))
-    rw [List.reverse_cons, applyWord_append, applyWord_single P hj, ← hf, vec_refl, vec_refl,
-      sub_dot, smul_dot, dot_sub, dot_smul]
+    rw [List.reverse_cons, LaneSound.applyWord_append, applyWord_single P hj, ← hf, vec_refl, vec_refl,
+      sub_dot, smul_dot, tnw_dot_sub, tnw_dot_smul]
     change P.dot (P.vec x.1.f) (P.vec u) - P.dot (P.vec g.h) (P.vec x.1.f) * P.dot (P.vec g.f) (P.vec u) =
       P.dot (P.vec x.1.f) (P.vec u) - P.dot (P.vec g.f) (P.vec u) * P.dot (P.vec x.1.f) (P.vec g.h)
     rw [dot_comm' P (P.vec g.h)]
@@ -368,7 +342,7 @@ theorem sw_act [Fact P.p.Prime] (hwf : P.WF) {x : CE} (hx : Sem P x) (v : Vec) :
     P.vec (P.applyWord (sw x) v) = P.vec (P.applyRefl x.1 v) := by
   obtain ⟨hw, hk, hh, hf⟩ := hx
   obtain ⟨γ, _, hγ⟩ := Pt.applyWord_spec P hwf x.2.1 hw
-  rw [sw, List.append_assoc, applyWord_append, applyWord_append, applyWord_single P hk, ← hγ,
+  rw [sw, List.append_assoc, LaneSound.applyWord_append, LaneSound.applyWord_append, applyWord_single P hk, ← hγ,
     vec_refl, map_sub, map_smul, hγ, hγ, word_rev hwf _ hw, vec_refl, hf, hh]
   rfl
 
@@ -428,7 +402,7 @@ theorem cloP_spec [Fact P.p.Prime] {F : Fd} (hL : LaneOK F P) (C : List (Nat × 
         Option.map_some, Option.some.injEq] at this
       exact this.symm
     have hGj : nthK (0, 0) (P.gens.map (packR P)) e.1 = packR P (P.gens.getD e.1 ⟨[], []⟩) := by
-      rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
         List.getD_eq_getElem _ _ hj]
     rw [hCq, hGj, conj_pack hL] at hc1 hc2
     have hent : ent e = packR P (stepC P acc e).1 := by
@@ -477,11 +451,6 @@ theorem clearB_spec {bs k : Nat} (h : clearB bs k = true) : bs.testBit k = false
   rw [Nat.add_zero] at e
   rw [← e, Nat.testBit_zero, h]
   rfl
-
-theorem testBit_lor_one (bs k j : Nat) :
-    (Nat.lor bs (Nat.shiftLeft 1 k)).testBit j = (bs.testBit j || decide (k = j)) := by
-  change (bs ||| 1 <<< k).testBit j = _
-  rw [Nat.testBit_or, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
 
 theorem kidsM_nil (F : Fd) (km V m : Nat) (st : List Nat × Nat × Nat × Bool) :
     kidsM F km V [] m st = (st.1, st.2.1, st.2.2.1, st.2.2.2 && Nat.beq m 0) := rfl
@@ -625,7 +594,7 @@ theorem kids_spec {F : Fd} {P : Pt} (hL : LaneOK F P) {km : Nat} {Sv : List Refl
             rw [← hwdef, hcl] at this
             cases this
           · intro x hx
-            rw [testBit_lor_one]
+            rw [KC.PcReach.testBit_lor_shift]
             rcases List.mem_append.mp hx with hx | hx
             · rw [hI.q4 x hx]; rfl
             · rw [List.mem_singleton.mp hx]; simp [e, hwdef]
@@ -971,12 +940,6 @@ theorem dotv_congr [Fact P.p.Prime] {a a' b b' : Vec} (ha : P.vec a = P.vec a')
   rw [ha, hb, ← Pt.dotv_spec P a' b', ZMod.natCast_eq_natCast_iff'] at h
   rwa [Nat.mod_eq_of_lt (dotv_lt' P hp0 a b), Nat.mod_eq_of_lt (dotv_lt' P hp0 a' b')] at h
 
-theorem cast_refl (p a b : Nat) (hp : 0 < p) :
-    (((a + (p - b % p)) % p : ℕ) : ZMod p) = (a : ZMod p) - (b : ZMod p) := by
-  rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (le_of_lt (Nat.mod_lt b hp)), ZMod.natCast_mod,
-    ZMod.natCast_self]
-  ring
-
 theorem vec_sigmaApply [Fact P.p.Prime] (cb : Vec × Vec) (v : Vec) :
     P.vec (P.sigmaApply cb v) = P.vec v - P.dot (P.vec cb.2) (P.vec v) • P.vec cb.1 := by
   have hp0 : 0 < P.p := (Fact.out : P.p.Prime).pos
@@ -984,7 +947,7 @@ theorem vec_sigmaApply [Fact P.p.Prime] (cb : Vec × Vec) (v : Vec) :
   change (((P.sigmaApply cb v).getD i 0 : ℕ) : ZMod P.p) =
     P.vec v i - P.dot (P.vec cb.2) (P.vec v) * P.vec cb.1 i
   simp only [Pt.sigmaApply]
-  rw [getD_range_map _ _ i.isLt, cast_refl _ _ _ hp0, Nat.cast_mul, Pt.dotv_spec]
+  rw [getD_range_map _ _ i.isLt, tnw_cast_refl_coord _ _ _ hp0, Nat.cast_mul, Pt.dotv_spec]
   simp only [Pt.ent, ZMod.natCast_mod]
   rfl
 
@@ -999,7 +962,7 @@ theorem wordB_spec {F : Fd} (hL : LaneOK F P) (Sv : List Refl) :
     have hl := hw l (by simp)
     change appK F (nthK (0, 0) (Sv.map (packR P)) l) (wordB F (Sv.map (packR P)) w (pkP P.p P.D v)) =
       pkP P.p P.D (P.applyRefl (Sv.getD l ⟨[], []⟩) (wv P Sv w v))
-    rw [wordB_spec hL Sv w (fun x hx => hw x (by simp [hx])) v, nthK_eq',
+    rw [wordB_spec hL Sv w (fun x hx => hw x (by simp [hx])) v, LaneSound.nthK_eq,
       List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map, List.getD_eq_getElem _ _ hl]
     exact hL.app _ _ _
 
@@ -1149,7 +1112,7 @@ theorem oK_verify {F : Fd} {P : Pt} (hp : P.p.Prime) (hp3 : 3 ≤ P.p) (hp' : P.
       simp only [xs, List.map_map]
       apply List.map_congr_left
       intro i hi
-      rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hsig i hi), List.getElem_map,
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hsig i hi), List.getElem_map,
         Function.comp_apply, Function.comp_apply, List.getD_eq_getElem _ _ (hsig i hi)]
     rw [hSK] at k4 k5 k7
     set Sv := xs.map (·.1) with hSv
@@ -1221,7 +1184,7 @@ theorem oK_verify {F : Fd} {P : Pt} (hp : P.p.Prime) (hp3 : 3 ≤ P.p) (hp' : P.
         have hnK : ∀ l (hl : l < Sv.length), nthK (0, 0) (Sv.map (packR P)) l =
             packR P (Sv.getD l ⟨[], []⟩) := by
           intro l hl
-          rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
+          rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
             List.getD_eq_getElem _ _ hl]
         have ha : dotK F (nthK (0, 0) (Sv.map (packR P)) i).2 (nthK (0, 0) (Sv.map (packR P)) j).1 =
             P.dotv (P.sigmaVecs xs[i].2.1 xs[i].2.2).2 (P.sigmaVecs xs[j].2.1 xs[j].2.2).1 := by
@@ -1283,3 +1246,44 @@ theorem oK_verify {F : Fd} {P : Pt} (hp : P.p.Prime) (hp3 : 3 ≤ P.p) (hp' : P.
 end CFSG.TwoNodeSmall.PosBK
 
 end
+
+namespace CFSG.ReflExt.RXK.Snd
+open CFSG.TwoNodeSmall
+open CFSG.TwoNodeSmall.WitK
+open CFSG.TwoNodeSmall.ExclK
+open CFSG.TwoNodeSmall.PosBK
+open CFSG.TwoNodeSmall.PosBK.OKS
+
+public theorem packR3 {P : Pt} (hp : P.p = 3) (r : Refl) : packR P r = (pk P.D r.h, pkr P.D r.f) := by
+  unfold packR
+  rw [hp]
+  rfl
+
+end CFSG.ReflExt.RXK.Snd
+
+namespace CFSG.ReflExt.RXK.Snd
+open CFSG.TwoNodeSmall
+open CFSG.TwoNodeSmall.WitK
+open CFSG.TwoNodeSmall.PosBK
+open CFSG.TwoNodeSmall.PosBK.OKS
+
+public theorem nthK_map {α β : Type} (d : β) (f : α → β) {l : List α} {k : Nat} (hk : k < l.length) :
+    nthK d (l.map f) k = f l[k] := by
+  rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_map]
+
+end CFSG.ReflExt.RXK.Snd
+
+namespace CFSG.ReflExt.RXK.Snd
+open CFSG.TwoNodeSmall
+open CFSG.TwoNodeSmall.WitK
+open CFSG.TwoNodeSmall.PosBK
+open CFSG.TwoNodeSmall.PosBK.OKS
+open CFSG.ReflExt
+
+public theorem gensK_eq {P : Pt} (hp : P.p = 3) : gensK P = P.gens.map (packR P) := by
+  unfold gensK
+  apply List.map_congr_left
+  intro g _
+  rw [packR3 hp]
+
+end CFSG.ReflExt.RXK.Snd

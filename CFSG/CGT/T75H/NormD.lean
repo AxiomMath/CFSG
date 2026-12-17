@@ -66,7 +66,7 @@ theorem exists_hSub_conj_of_invol [Finite G] (hc : Sec6Ctx T T₁ 2 1)
   have hinvT : ∀ c ∈ H, (∀ t ∈ T, t * c = c * t) → c * c = 1 → c ∈ T := by
     intro c hcH hcc hc2
     obtain ⟨t, ht, n, hn, hcn⟩ := hdec c ⟨Subgroup.mem_centralizer_iff.2 hcc, hcH⟩
-    have htt : t * t = 1 := elemAbelian_mul_self hTab ht
+    have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ht
     have hnn : n * n = 1 := by
       have h1 : (t * n) * (t * n) = (t * t) * (n * n) := by
         calc (t * n) * (t * n) = t * (n * t) * n := by group
@@ -154,7 +154,7 @@ theorem exists_hSub_conj_of_invol [Finite G] (hc : Sec6Ctx T T₁ 2 1)
     calc ℓ * (ℓ * w') * ℓ⁻¹ = (ℓ * ℓ) * w' * ℓ⁻¹ := by group
       _ = w' * ℓ := by rw [D.ℓℓ, D.inv_ℓ]; group
       _ = (ℓ * w')⁻¹ := by rw [mul_inv_rev, hw'inv, D.inv_ℓ]
-  have htt : t * t = 1 := elemAbelian_mul_self hTab ht
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ht
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hℓtT : ℓ * t * ℓ⁻¹ ∈ T := conj_mem_of_mem_normalizer hℓN ht
   have hℓnN : ℓ * n * ℓ⁻¹ ∈ N := hNnorm ℓ hℓN n hn

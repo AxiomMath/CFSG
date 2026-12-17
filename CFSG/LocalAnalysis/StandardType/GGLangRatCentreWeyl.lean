@@ -11,14 +11,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.LieType.Steinberg.Adjoint
 open scoped TensorProduct
 
-private theorem langRatCW_iform_self
-    {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    iform β β = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hβ
-  have hsym : τ.symmetrizer j j = 1 := by
-    rcases hτ with rfl | rfl <;> simp [Tag.symmetrizer]
-  rw [hj, hsym, mul_one]
-
 private theorem langRatCW_corootPair_eq_iform
     {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
     {β v : Fin τ.rank → ℤ} (hβ : IsRoot τ β) : corootPair β v = iform β v := by

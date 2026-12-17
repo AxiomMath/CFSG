@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.F918Z8Ox1
 public import CFSG.Quasithin.Background.F918J1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -63,21 +67,6 @@ theorem opx_unique {S Q : Type} [Group S] [Finite S] [Group Q] (φ : S →* Q)
       exact commutatorElement_eq_one_iff_mul_comm.1 h1
     exact hxy (by rw [← map_mul, ← map_mul, hab])
 
-theorem opx3_map_conj_eq {Q : Type} [Group Q] [Finite Q] {D : Subgroup Q} {x : Q}
-    (h : ∀ y ∈ D, x * y * x⁻¹ ∈ D) : D.map (MulAut.conj x).toMonoidHom = D := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · exact (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge
-
-theorem opx3_map_conj_map {S Q : Type} [Group S] [Group Q] (φ : S →* Q) (K : Subgroup S) (s : S) :
-    (K.map (MulAut.conj s).toMonoidHom).map φ =
-      (K.map φ).map (MulAut.conj (φ s)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem opx3_exists_equiv {S Q : Type} [Group S] [Group Q] (φ : S →* Q) {C : Subgroup S}
     {D : Subgroup Q} (hinj : ∀ x ∈ C, ∀ y ∈ C, φ x = φ y → x = y) (hD : C.map φ = D) :
     Nonempty (↥C ≃* ↥D) := by
@@ -99,8 +88,8 @@ theorem opx3_normalizes {S Q : Type} [Group S] [Finite S] [Group Q] [Finite Q] (
     (hinj : ∀ x ∈ C, ∀ y ∈ C, φ x = φ y → x = y) {s : S}
     (h : ∀ y ∈ C.map φ, φ s * y * (φ s)⁻¹ ∈ C.map φ) : ∀ x ∈ C, s * x * s⁻¹ ∈ C := by
   have himg : (C.map (MulAut.conj s).toMonoidHom).map φ = C.map φ := by
-    rw [opx3_map_conj_map]
-    exact opx3_map_conj_eq h
+    rw [map_map_conj_hom]
+    exact map_eq_of_forall_mem h
   have hCs : C.map (MulAut.conj s).toMonoidHom = C := by
     refine opx_unique φ (A38.cComp_conj hC) hC (A38.conjEquiv s C).symm.isSimpleGroup hs himg ?_
     rw [himg]
@@ -109,27 +98,6 @@ theorem opx3_normalizes {S Q : Type} [Group S] [Finite S] [Group Q] [Finite Q] (
   have hmem : s * x * s⁻¹ ∈ C.map (MulAut.conj s).toMonoidHom :=
     ⟨x, hx, by simp [MulAut.conj_apply]⟩
   rwa [hCs] at hmem
-
-theorem opx3_pow_cent {Q : Type} [Group Q] {D : Subgroup Q} {g : Q}
-    (h : ∀ x ∈ D, g * x * g⁻¹ = x) (n : ℕ) : ∀ x ∈ D, g ^ n * x * (g ^ n)⁻¹ = x := by
-  induction n with
-  | zero => intro x _; simp
-  | succ n ih =>
-    intro x hx
-    calc g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ := by
-          rw [pow_succ']; group
-      _ = x := by rw [ih x hx]; exact h x hx
-
-theorem opx3_pow_norm {Q : Type} [Group Q] {D : Subgroup Q} {g : Q}
-    (h : ∀ x ∈ D, g * x * g⁻¹ ∈ D) (n : ℕ) : ∀ x ∈ D, g ^ n * x * (g ^ n)⁻¹ ∈ D := by
-  induction n with
-  | zero => intro x hx; simpa using hx
-  | succ n ih =>
-    intro x hx
-    have e : g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ := by
-      rw [pow_succ']; group
-    rw [e]
-    exact h _ (ih x hx)
 
 theorem opx3_pow_lift {S Q : Type} [Group S] [Finite S] [Group Q] (φ : S →* Q)
     (hφ : Function.Surjective φ) {p : ℕ} (hp : p.Prime) (g : Q) :
@@ -199,7 +167,7 @@ theorem opx_cover {Q : Type} [Group Q] [Finite Q] {S : Type} [Group S] [Finite S
     (hgL : ∀ x ∈ L, g * x * g⁻¹ = x) (hgL' : ∀ x ∈ L', g * x * g⁻¹ ∈ L') : g ∈ L' := by
   obtain ⟨th, rfl⟩ := hφ t
   have himg' : (Lh.map (MulAut.conj th).toMonoidHom).map φ = L' := by
-    rw [hL', ← hL, opx3_map_conj_map]
+    rw [hL', ← hL, map_map_conj_hom]
   have hne' : Lh ≠ Lh.map (MulAut.conj th).toMonoidHom := fun h =>
     hne (hL.symm.trans ((congrArg (Subgroup.map φ) h).trans himg'))
   have hcard : Nat.card ↥L' = Nat.card ↥L := by
@@ -210,7 +178,7 @@ theorem opx_cover {Q : Type} [Group Q] [Finite Q] {S : Type} [Group S] [Finite S
   have hs1 : s ∈ Lh.map (MulAut.conj th).toMonoidHom :=
     opx3_lifted φ hp hp2 hrank hLh (A38.cComp_conj hLh) hs
       (A38.conjEquiv th Lh).symm.isSimpleGroup hinj (opx3_conj_inj φ hinj th) hne' hL himg'
-      hAut hpL hcard hsp (hsφ ▸ opx3_pow_cent hgL m) (hsφ ▸ opx3_pow_norm hgL' m)
+      hAut hpL hcard hsp (hsφ ▸ opx3_pow_cent hgL m) (hsφ ▸ LocalAnalysis.WeakClosure81.OddCentral.pow_conj_mem' hgL' m)
   have h1 : g ^ m ∈ L' := by
     rw [← himg', ← hsφ]
     exact Subgroup.mem_map_of_mem φ hs1

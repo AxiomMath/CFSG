@@ -8,6 +8,10 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.ZvEdgeCent
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S41Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S41Module
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,7 +109,7 @@ theorem exists_dtrans_elem (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β
       · exact ⟨(Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Zv hA α₂ (hQ₂ hq)) w').mp
           hw''.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ hq hw''.2) (Subgroup.inv_mem _ hq)⟩
       · rw [hsx, map_mul θ ⟨q, hqα⟩ ⟨z, hzα⟩, hθz, mul_one, map_mul, map_mul, map_inv]
-    exact fun p hp => F53B3.O1.mem_normalizer_of_conj (fun x hx => key p hp x hx)
+    exact fun p hp => mem_normalizer_of_conj' (fun x hx => key p hp x hx)
       (fun x hx => by simpa using key p⁻¹ (Subgroup.inv_mem _ hp) x hx)
   obtain ⟨z', hz'N, hz'1, hz'2, hz'sg⟩ :=
     exists_double_transposition_of_normal hP8 hNP hnorm hN0
@@ -123,7 +127,7 @@ theorem relIndex_Zv_inf_Qv_le (hA : F53Amalgam H M S) (F : Facts α β) :
 theorem caseI_index (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α₂ α₃) {w : G}
     (hw : w ∈ Zv α₂ ⊓ Qv β) :
     (Zv α ⊓ Subgroup.centralizer ({w} : Set G)).relIndex (Zv α) ≤ 8 := by
-  have hv₂ : vtype α₂ = false := vtype_false_of_nbr F.vβ T.hb
+  have hv₂ : vtype α₂ = false := Kleidman.F204.vtype_nbr_false F.vβ T.hb
   have hQ₂ : Qv β ≤ stab α₂ := Qv_le_stab_of_mem_nbrs hA T.hb
   have hC₁ : (Zv α ⊓ Qv β) ⊓ pCoreOf 2 (stab α₂) ≤ Zv α ⊓ Subgroup.centralizer ({w} : Set G) := by
     intro x hx
@@ -137,7 +141,7 @@ theorem caseI_index (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α�
     (Zv α ⊓ Qv β) (Zv α) inf_le_left inf_le_left
   have h3 : ((Zv α ⊓ Qv β) ⊓ pCoreOf 2 (stab α₂)).relIndex (Zv α ⊓ Qv β) ≤ 4 :=
     relIndex_le_four_of_elemAbelian (quot_stab_five hA hv₂) (inf_le_right.trans hQ₂)
-      (F7.isElemAbelian_mono (isElemAbelian_Zv hA α) inf_le_left)
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_Zv hA α) inf_le_left)
   have h4 := relIndex_Zv_inf_Qv_le hA F
   calc (Zv α ⊓ Subgroup.centralizer ({w} : Set G)).relIndex (Zv α)
       ≤ ((Zv α ⊓ Qv β) ⊓ pCoreOf 2 (stab α₂)).relIndex (Zv α) := h1
@@ -193,7 +197,7 @@ theorem caseII_eq (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α₂
       refine Subgroup.centralizer_le_normalizer _ ?_
       exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
         Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA α hx₁).2 y (hn hy)
-    have hc' : conjSub x₁ (Zv α₂ ⊓ Qv β) = Zv α₂ ⊓ Qv β := conjSub_eq_of_mem_normalizer hnorm
+    have hc' : conjSub x₁ (Zv α₂ ⊓ Qv β) = Zv α₂ ⊓ Qv β := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hnorm
     exact hc'.symm.trans hc
   refine ⟨?_, h23⟩
   have T' : Tri β α₃ α α₂ := T.swap₂₃.swap₁₂
@@ -208,9 +212,9 @@ theorem caseII_norm (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α�
     stab β ≤ Subgroup.normalizer ((Zv α ⊓ Qv β : Subgroup G) : Set G) := by
   obtain ⟨e1, e2⟩ := caseII_eq hA F T hn
   intro x hx
-  refine mem_normalizer_of_conjSub_eq ?_
+  refine SBc13.mem_normalizer_of_conjSub_eq_self ?_
   have hc := conjSub_Aq (g := ⟨x, stab_le β hx⟩) hx α
-  have hmem := smul_mem_nbrs_of_mem_stab (g := ⟨x, stab_le β hx⟩) hx T.ha
+  have hmem := smul_mem_nbrs (g := ⟨x, stab_le β hx⟩) hx T.ha
   rcases T.all _ hmem with h | h | h
   · rw [h] at hc; exact hc
   · rw [h] at hc; exact hc.trans e1.symm
@@ -241,8 +245,8 @@ theorem caseII_false (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α
   have hCn : stab β ≤ Subgroup.normalizer
       ((stab β ⊓ Subgroup.centralizer ((Zv α ⊓ Qv β : Subgroup G) : Set G) : Subgroup G) :
         Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
-      (hnorm_A.trans (normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (hnorm_A.trans (normalizer_le_centralizer_normalizer _))
   have hNC : Qv α ⊓ Qv β = (stab β ⊓ Subgroup.centralizer ((Zv α ⊓ Qv β : Subgroup G) : Set G)) ⊓
       Qv β := by
     apply le_antisymm
@@ -253,7 +257,7 @@ theorem caseII_false (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α
       exact ⟨hSC x ⟨(hQS hx.2).1, hx.1.1⟩ hx.1.2, hx.2⟩
   have hNn : stab β ≤ Subgroup.normalizer ((Qv α ⊓ Qv β : Subgroup G) : Set G) := by
     rw [hNC]
-    exact le_normalizer_inf hCn (le_normalizer_pCoreOf 2 (stab β))
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCn (le_normalizer_pCoreOf 2 (stab β))
   have hNS : Qv α ⊓ Qv β ≤ stab α ⊓ stab β := fun x hx => hQα hx.1
   have hdec : ∀ q ∈ Qv α, ∃ n ∈ Qv α ⊓ Qv β, ∃ z ∈ Zv α, q = n * z := by
     intro q hq
@@ -286,10 +290,10 @@ theorem caseII_false (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α
   have hKeq : ⁅Qv α ⊓ Qv β, Qv α ⊓ Qv β⁆ = ⁅Qv α, Qv α⁆ :=
     le_antisymm (Subgroup.commutator_mono inf_le_left inf_le_left) hK1
   have hKb : stab β ≤ Subgroup.normalizer ((⁅Qv α ⊓ Qv β, Qv α ⊓ Qv β⁆ : Subgroup G) : Set G) :=
-    F53B3.O1.le_normalizer_commutator hNn hNn
+    le_normalizer_commutator_of hNn hNn
   have hKa : stab α ≤ Subgroup.normalizer ((⁅Qv α ⊓ Qv β, Qv α ⊓ Qv β⁆ : Subgroup G) : Set G) := by
     rw [hKeq]
-    exact F53B3.O1.le_normalizer_commutator (le_normalizer_pCoreOf 2 (stab α))
+    exact le_normalizer_commutator_of (le_normalizer_pCoreOf 2 (stab α))
       (le_normalizer_pCoreOf 2 (stab α))
   have hKS : ⁅Qv α ⊓ Qv β, Qv α ⊓ Qv β⁆ ≤ stab α ⊓ stab β := by
     refine Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => ?_
@@ -335,7 +339,7 @@ theorem caseII_false (hA : F53Amalgam H M S) (F : Facts α β) (T : Tri β α α
   have hK₂n : stab β ≤ Subgroup.normalizer
       ((stab β ⊓ Subgroup.centralizer ((Qv α ⊓ Qv β : Subgroup G) : Set G) : Subgroup G) :
         Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (hNn.trans (normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hNn.trans (normalizer_le_centralizer_normalizer _))
   have hZK₁ : Zv α ≤ stab β ⊓ Subgroup.centralizer ((Qv α ⊓ Qv β : Subgroup G) : Set G) := by
     intro z hz
     refine ⟨(hZ₁ hz).1, Subgroup.mem_centralizer_iff.mpr fun n hn1 => ?_⟩
@@ -418,7 +422,7 @@ theorem hss42Comm_b_one (hA : F53Amalgam H M S) (hirr : IrrSec) {α β α' : Geo
     (hc : IsCritData α β α') (hα : vtype α = false)
     (hz : ⁅Zv α, Zv α'⁆ = ⊥) (hb : bMin H M = 1) :
     IsOrthSec (stab α) ⊥ (Zv α) ∨ IsNatSec (stab α) ⊥ (Zv α) := by
-  have hZβc : Zv β ≤ centerOf (stab β) := Zv_central_of_comm_eq_bot hA hc hz
+  have hZβc : Zv β ≤ centerOf (stab β) := zvCentral_of_comm hA hc hz
   have hαβ : β = α' := by
     have h := hc.dist_eq'
     rw [hb] at h

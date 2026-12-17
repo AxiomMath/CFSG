@@ -1,8 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmU43Code
-public import Certificates.Certificate397503
-public import Certificates.Certificate320330
+import Certificates.Kernel.U43Pk.Facts
+import Certificates.Kernel.U43Twin.Glue
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -186,13 +187,11 @@ theorem comm_parts {tab H : Array (Array ℕ)}
 
 section Model
 
-theorem allOK_true : allOK () = true := Certificates.certificate397503
-
 @[expose] noncomputable def tz : MulAut P43 := ev T0
 
 theorem t0_facts : rawValid T0 = true ∧ innerShape T0 = true ∧ isZ (mulRaw T0 T0) = true ∧
     isZ T0 = false ∧ ∀ k < u43Data.gens.size, commC u43Data.gens[k]! T0 = true :=
-  t0_parts (allOK_parts allOK_true).1
+  t0_parts (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).1
 
 theorem rawValid_T0 : rawValid T0 = true := t0_facts.1
 
@@ -221,7 +220,7 @@ theorem sylowOK_parts {D : Data} (h : sylowOK D = true) :
 theorem sylS_spec :
     (∀ g : MulAut P43, g ∈ sylS ↔ ∃ i < (bfs u43Data).pts.size, ev (bfs u43Data).pts[i]! = g) ∧
       Nat.card sylS = 1024 ∧ ∀ i < (bfs u43Data).pts.size, valid (bfs u43Data).pts[i]! = true := by
-  obtain ⟨hg, hc, hs⟩ := sylowOK_parts (Certificates.certificate320330)
+  obtain ⟨hg, hc, hs⟩ := sylowOK_parts (CertificateChecks.KernelU43Pk.sylowOK_true)
   obtain ⟨h1, h2, h3⟩ := codeSub_spec hg hc
   exact ⟨h1, h2.trans hs, h3⟩
 
@@ -239,7 +238,7 @@ theorem sylS_index_odd : ¬ 2 ∣ sylS.index := by
   omega
 
 theorem sylS_le_centralizer : sylS ≤ Subgroup.centralizer ({tz} : Set (MulAut P43)) := by
-  obtain ⟨hg, -, -⟩ := sylowOK_parts (Certificates.certificate320330)
+  obtain ⟨hg, -, -⟩ := sylowOK_parts (CertificateChecks.KernelU43Pk.sylowOK_true)
   rw [sylS, codeSub, Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
   exact Subgroup.mem_centralizer_singleton_iff.mpr
@@ -250,12 +249,12 @@ theorem sylS_le_centralizer : sylS ≤ Subgroup.centralizer ({tz} : Set (MulAut 
 theorem centT_spec :
     (∀ g : MulAut P43, g ∈ centT ↔ ∃ i < (cCert ()).pts.size, ev (cCert ()).pts[i]! = g) ∧
       Nat.card centT = 1152 ∧ ∀ i < (cCert ()).pts.size, valid (cCert ()).pts[i]! = true := by
-  obtain ⟨hg, hc, hs⟩ := c_parts (f := act gC) (c := cCert ()) (allOK_parts allOK_true).2.2.2.1
+  obtain ⟨hg, hc, hs⟩ := c_parts (f := act gC) (c := cCert ()) (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.1
   obtain ⟨h1, h2, h3⟩ := codeSub_spec (fun k hk => (hg k hk).1) hc
   exact ⟨h1, h2.trans hs, h3⟩
 
 theorem centT_le : centT ≤ inner P43 ⊓ Subgroup.centralizer ({tz} : Set (MulAut P43)) := by
-  obtain ⟨hg, -, -⟩ := c_parts (f := act gC) (c := cCert ()) (allOK_parts allOK_true).2.2.2.1
+  obtain ⟨hg, -, -⟩ := c_parts (f := act gC) (c := cCert ()) (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.1
   rw [centT, codeSub, Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
   obtain ⟨hv, hin, hcm⟩ := hg k hk
@@ -266,12 +265,12 @@ theorem mem_centT_iff (x : MulAut P43) : x ∈ centT ↔ x ∈ inner P43 ∧ x *
   have heq : centT = inner P43 ⊓ Subgroup.centralizer ({tz} : Set (MulAut P43)) := by
     refine Subgroup.eq_of_le_of_card_ge centT_le ?_
     rw [centT_spec.2.1]
-    exact card_inner_centralizer_le (allOK_parts allOK_true).2.2.1
+    exact card_inner_centralizer_le (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.1
   rw [heq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem exists_conj_tz {u : MulAut P43} (hu : u ∈ inner P43) (hu2 : orderOf u = 2) :
     ∃ d : MulAut P43, d * u * d⁻¹ = tz := by
-  obtain ⟨hg, hc, hs⟩ := t_parts (f := act gT) (c := tCert ()) (allOK_parts allOK_true).2.2.2.2.1
+  obtain ⟨hg, hc, hs⟩ := t_parts (f := act gT) (c := tCert ()) (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.1
   obtain ⟨hmem, hcard, hvalid⟩ := codeSub_spec (fun k hk => (hg k hk).1) hc
   have hle : codeSub gT ≤ inner P43 := by
     rw [codeSub, Subgroup.closure_le]
@@ -296,7 +295,7 @@ theorem exists_conj_tz {u : MulAut P43} (hu : u ∈ inner P43) (hu2 : orderOf u 
   have hv : h * u * h⁻¹ ∈ codeSub gT := hh u (Subgroup.mem_zpowers u)
   obtain ⟨i, hi, hev⟩ := (hmem _).1 hv
   have hxv := rawValid_of_valid (hvalid i hi)
-  have hv2 : orderOf (h * u * h⁻¹) = 2 := by rw [orderOf_conj_eq, hu2]
+  have hv2 : orderOf (h * u * h⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hu2]
   have h2 : isZ (mulRaw (tCert ()).pts[i]! (tCert ()).pts[i]!) = true := by
     refine (ev_eq_one_iff (rawValid_mulRaw hxv hxv)).1 ?_
     rw [ev_mulRaw hxv hxv, hev, ← pow_two, ← hv2, pow_orderOf_eq_one]
@@ -308,7 +307,7 @@ theorem exists_conj_tz {u : MulAut P43} (hu : u ∈ inner P43) (hu2 : orderOf u 
     rw [this, orderOf_one] at hv2
     omega
   obtain ⟨e, -, he, hee⟩ := inv_at (pts := (tCert ()).pts) (L := invCands.toList) (t := T0)
-    (allOK_parts allOK_true).2.2.2.2.2.2.1 hi h2 h1
+    (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.1 hi h2 h1
   have e1 := (eqZ_iff_ev (rawValid_mulRaw he hxv) (rawValid_mulRaw rawValid_T0 he)).1 hee
   rw [ev_mulRaw he hxv, ev_mulRaw rawValid_T0 he, hev] at e1
   refine ⟨ev e * h, ?_⟩
@@ -321,7 +320,7 @@ theorem q_facts :
       q8PairC P1 Q1 = true ∧ q8PairC P2 Q2 = true ∧ invertC G0 = true ∧ innerShape G0 = true ∧
       commC G0 T0 = true ∧ memL (conjBy G0 P2) (q8Elts P1 Q1) = true ∧
       memL (conjBy G0 Q2) (q8Elts P1 Q1) = true :=
-  q_parts (allOK_parts allOK_true).2.1
+  q_parts (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.1
 
 theorem q8PairC_sound {p q : Array ℕ} (hp : rawValid p = true) (hq : rawValid q = true)
     (h : q8PairC p q = true) : ev p ^ 2 = tz ∧ ev q ^ 2 = tz ∧ ev q * ev p = tz * ev p * ev q := by
@@ -531,7 +530,7 @@ theorem q8_dichotomy {p q : MulAut P43} (h : IsQ8Pair p q) (hp : p ^ 2 = tz) :
       Subgroup.closure ({d * p * d⁻¹, d * q * d⁻¹} : Set (MulAut P43)) :=
     map_conj_closure_pair p q d
   rcases q8_at (pts := pts) (E1 := q8Elts P1 Q1) (E2 := q8Elts P2 Q2) (L := q8Cands.toList)
-    (t := T0) (allOK_parts allOK_true).2.2.2.2.2.2.2.1 hi hj hsi hsj hr with
+    (t := T0) (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.2.1 hi hj hsi hsj hr with
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨c, hc, hv⟩
   · refine Or.inr ⟨d, hdt, map_conj_eq_of_mem h card_quat1 ?_ ?_⟩
     · rw [← hevi, mem_quat1_iff_code hvi]
@@ -553,7 +552,7 @@ theorem q8_dichotomy {p q : MulAut P43} (h : IsQ8Pair p q) (hp : p ^ 2 = tz) :
         ext x
         simp [MulAut.conj_apply, mul_assoc]
       rw [hcomp, ← Subgroup.map_map, h3, hg0Q]
-  · obtain ⟨hci, hcin, hct⟩ := cands_parts (allOK_parts allOK_true).2.2.2.2.2.1 c hc
+  · obtain ⟨hci, hcin, hct⟩ := cands_parts (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.1 c hc
     have hcv := (invertC_spec hci).1
     have hV : Viol (Q.map (MulAut.conj d).toMonoidHom) (ev c) := by
       rw [hmapQ, ← hevi, ← hevj]
@@ -577,7 +576,7 @@ theorem perm_quat1 {c : MulAut P43} (hc : c ∈ centT) :
       quat1.map (MulAut.conj c).toMonoidHom = quat2 := by
   obtain ⟨i, hi, rfl⟩ := (centT_spec.1 c).1 hc
   obtain ⟨hinv, h⟩ := perm_at (pts := (cCert ()).pts) (E1 := q8Elts P1 Q1) (E2 := q8Elts P2 Q2)
-    (a := P1) (b := Q1) (allOK_parts allOK_true).2.2.2.2.2.2.2.2.1 hi
+    (a := P1) (b := Q1) (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.2.2.1 hi
   obtain ⟨h1v, h1e⟩ := conjBy_spec hinv q_facts.1.1
   obtain ⟨h2v, h2e⟩ := conjBy_spec hinv q_facts.2.1.1
   rcases h with ⟨ha, hb⟩ | ⟨ha, hb⟩
@@ -616,7 +615,7 @@ theorem eq_bot_of_odd {N : Subgroup (MulAut P43)} (hN : N ≤ centT)
     by_contra hcon
     exact hx1 (by rw [← hev]; exact (ev_eq_one_iff hxv).2 (by simpa using hcon))
   obtain ⟨g, hg, hw⟩ := odd_at (pts := (cCert ()).pts) (G := q8Elts P1 Q1 ++ q8Elts P2 Q2)
-    (allOK_parts allOK_true).2.2.2.2.2.2.2.2.2.1 hi h1 h9
+    (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.2.2.2.1 hi h1 h9
   have hgv : rawValid g = true := by
     rcases List.mem_append.mp hg with hg' | hg'
     · exact q8Elts_valid q_facts.1.1 q_facts.2.1.1 g hg'
@@ -675,7 +674,7 @@ theorem psi_facts :
       (m = (1, 0, 0, 1) ∨ isZ psiTab[qidx m]! = false)) ∧
     ∀ m ∈ slQuads, ∀ n ∈ slQuads,
       eqZ psiTab[qidx (qmul m n)]! (mulRaw psiTab[qidx m]! psiTab[qidx n]!) = true :=
-  psi_parts (allOK_parts allOK_true).2.2.2.2.2.2.2.2.2.2.1
+  psi_parts (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.2.2.2.2.1
 
 @[expose] noncomputable def psiFun (M : SL(2, ZMod 3)) : MulAut P43 := ev psiTab[qidx (quadOf M)]!
 
@@ -733,7 +732,7 @@ theorem mem_range_psiHom_iff (x : MulAut P43) :
     have hcQ := (commC_iff hxv q_facts.2.2.2.1.1).2 (hc _ (Subgroup.subset_closure (by simp)))
     have hmem := (cent_at (pts := (cCert ()).pts) (psiL := slQuads.map fun m => psiTab[qidx m]!)
       (H := H2tab.toList) (a2 := P2) (b2 := Q2) (a1 := P1) (b1 := Q1)
-      (allOK_parts allOK_true).2.2.2.2.2.2.2.2.2.2.2.1 hi).1 hcP hcQ
+      (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.2.2.2.2.2.1 hi).1 hcP hcQ
     have hLv : ∀ y ∈ slQuads.map (fun m => psiTab[qidx m]!), rawValid y = true := by
       intro y hy
       obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hy
@@ -759,8 +758,8 @@ theorem commute_of_cent {x y : MulAut P43} (hx : x ∈ inner P43 ∧ ∀ w ∈ q
   have hcQ := (commC_iff hxv q_facts.2.1.1).2 (hx.2 _ (Subgroup.subset_closure (by simp)))
   have hmem := (cent_at (pts := (cCert ()).pts) (psiL := slQuads.map fun m => psiTab[qidx m]!)
     (H := H2tab.toList) (a2 := P2) (b2 := Q2) (a1 := P1) (b1 := Q1)
-    (allOK_parts allOK_true).2.2.2.2.2.2.2.2.2.2.2.1 hi).2 hcP hcQ
-  have hcomm := comm_parts (allOK_parts allOK_true).2.2.2.2.2.2.2.2.2.2.2.2
+    (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.2.2.2.2.2.1 hi).2 hcP hcQ
+  have hcomm := comm_parts (allOK_parts CertificateChecks.KernelU43Twin.allOK_true).2.2.2.2.2.2.2.2.2.2.2.2
   obtain ⟨h, hh, hxh⟩ := (memL_iff hxv (fun y hy => (hcomm y hy).1)).1 hmem
   have hm := quadOf_mem M
   have hc := (commC_iff (psi_facts.1 _ hm).1 (hcomm h hh).1).1 ((hcomm h hh).2 _ hm)

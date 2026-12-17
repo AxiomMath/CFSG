@@ -3,7 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23Pts
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23Fi22
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ConstrainedGen
-public import Certificates.Certificate17338
+import Certificates.Kernel.Fi23Cls.Glue
 
 public section
 
@@ -92,7 +92,7 @@ theorem classData_core {x : CFSG.Sporadic.Fi23.J} {N V : ℕ} (h : ClassData x N
 theorem t3_classData :
     ClassData (t3 0) 351 126 ∧ ClassData (t3 1) 324 27 ∧ ClassData (t3 2) 135 36 ∧
       ClassData (t3 3) 27 0 :=
-  Certificates.certificate17338
+  CertificateChecks.KernelFi23Cls.classFacts
 
 theorem finite_J23 : Finite CFSG.Sporadic.Fi23.J := inferInstance
 

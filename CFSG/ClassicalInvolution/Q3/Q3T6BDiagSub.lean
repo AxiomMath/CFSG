@@ -77,17 +77,13 @@ theorem diag_conj_of_mem {a b : F} (ha : a ∈ X) (hb : b ∈ X) :
         group
     _ = diag y a * diag y b * (diag y a)⁻¹ := rfl
 
-theorem diag_comm_xy {q : F} (hq : q ∈ X) :
-    diag y q * x = x * diag y q ∧ diag y q * y = y * diag y q :=
-  diag_comm_both hs hex hq
-
 theorem diagGroupOf_comm_x {k : F} (hk : k ∈ diagGroupOf hs hex) : k * x = x * k := by
   obtain ⟨q, hq, rfl⟩ := (mem_diagGroupOf_iff hs hex).mp hk
-  exact (diag_comm_xy hs hex hq).1
+  exact (diag_comm_both hs hex hq).1
 
 theorem diagGroupOf_comm_y {k : F} (hk : k ∈ diagGroupOf hs hex) : k * y = y * k := by
   obtain ⟨q, hq, rfl⟩ := (mem_diagGroupOf_iff hs hex).mp hk
-  exact (diag_comm_xy hs hex hq).2
+  exact (diag_comm_both hs hex hq).2
 
 theorem diagGroupOf_le_closure_odd :
     diagGroupOf hs hex ≤ Subgroup.closure {g : F | g ∈ diagGroupOf hs hex ∧ Odd (orderOf g)} := by
@@ -234,7 +230,7 @@ theorem isSubnormal_diagGroupOf :
       exact (diagGroupOf hs hex).mul_mem
         ((diagGroupOf hs hex).mul_mem (diag_mem_diagGroupOf hs hex hcX) hk)
         ((diagGroupOf hs hex).inv_mem (diag_mem_diagGroupOf hs hex hcX))
-  exact isSubnormal_trans (isSubnormal_of_normal_subgroupOf hΔD hnorm) hfix
+  exact IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hΔD hnorm) hfix
 
 end Diag
 

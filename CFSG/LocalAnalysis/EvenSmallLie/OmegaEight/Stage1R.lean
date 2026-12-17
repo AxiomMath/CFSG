@@ -210,7 +210,7 @@ omit hS hZ in
 theorem urMat6_fst_eq (C : ℕ → Mat6) (w : List ℕ) :
     (urMat6 ε C w).1 = toMat 6 6 (wordRows ε w) := by
   induction w with
-  | nil => exact toMat_id6'.symm
+  | nil => exact toMat_id6.symm
   | cons s w ih => rw [urMat6, wordRows, toMat_bmul, ih]; rfl
 
 theorem lin_wordElt_mat [Finite G] (w : List ℕ) (v : V6) :
@@ -274,7 +274,7 @@ theorem rY_add [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) (u 
 
 theorem tauD_rY [Finite G] (X : Mat6) (u : V6) : tauD t ψ (hS.rY hZ X u) = u := by
   rw [rY, hS.tauD_mul hZ (hS.Q_le_D (hS.rad.ψ_mem _)) (hS.Wsub_le_D hZ (hS.wY_mem hZ u)),
-    (hS.tauD_eq_zero_iff hZ (hS.Q_le_D (hS.rad.ψ_mem _))).2 (mem_sup_left (hS.rad.ψ_mem _)),
+    (hS.tauD_eq_zero_iff hZ (hS.Q_le_D (hS.rad.ψ_mem _))).2 (Subgroup.mem_sup_left (hS.rad.ψ_mem _)),
     zero_add, hS.tauD_wY]
 
 @[expose] noncomputable def rHom [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) :
@@ -306,7 +306,7 @@ theorem inf_Rsub [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) :
   obtain ⟨u, rfl⟩ := (hS.mem_Rsub hZ).1 hrR
   have h0 : u = 0 := by
     rw [← hS.tauD_rY hZ X u]
-    exact (hS.tauD_eq_zero_iff hZ (hS.Q_le_D hrQ)).2 (mem_sup_left hrQ)
+    exact (hS.tauD_eq_zero_iff hZ (hS.Q_le_D hrQ)).2 (Subgroup.mem_sup_left hrQ)
   rw [h0, rY, mulVec_zero, hS.rad.ψ_zero, hS.wY_zero hZ, mul_one]
   exact one_mem _
 
@@ -325,7 +325,7 @@ theorem sup_Rsub [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) :
     exact h2.symm
   have : w = w * r⁻¹ * r := by group
   rw [this]
-  exact mul_mem (mem_sup_left hq) (mem_sup_right hrR)
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hrR)
 
 theorem conj_rY_gen [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {X : Mat6}
     (hX : ∀ i : Fin 6, hS.kapG hZ i = genMat ε i * X + X * genMat ε i) (i : Fin 6) (u : V6) :

@@ -2,16 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F3Yd
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-theorem sec8t84g3b_card_subgroupOf {G : Type} [Group G] {Y O : Subgroup G} (h : O ≤ Y) :
-    Nat.card (O.subgroupOf Y) = Nat.card O :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem sec8t84g3b_ydata_sub {G : Type} [Group G] [Finite G] {Y O V H : Subgroup G}
     (hY : Sec8T84YData G Y O V H) :
@@ -23,8 +20,8 @@ theorem sec8t84g3b_ydata_sub {G : Type} [Group G] [Finite G] {Y O V H : Subgroup
       H.subgroupOf Y ⊔ (V.subgroupOf Y ⊔ O.subgroupOf Y) = ⊤ ∧
       (∀ v ∈ V.subgroupOf Y, v ≠ 1 → ∀ w ∈ V.subgroupOf Y, w ≠ 1 → ∃ y : ↥Y, y * v * y⁻¹ = w) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [sec8t84g3b_card_subgroupOf hY.O_le]; exact hY.O_odd
-  · exact ⟨hY.V_e16.1.subgroupOf Y, by rw [sec8t84g3b_card_subgroupOf hY.V_le, hY.V_e16.2]⟩
+  · rw [toAConfig_aux_card hY.O_le]; exact hY.O_odd
+  · exact ⟨hY.V_e16.1.subgroupOf Y, by rw [toAConfig_aux_card hY.V_le, hY.V_e16.2]⟩
   · exact fun v hv n hn => Subtype.ext (hY.V_O v hv n hn)
   · obtain ⟨φ, hφ, hker⟩ := hY.quot
     exact ⟨φ, hφ, by rw [hker, Subgroup.subgroupOf_sup hY.V_le hY.O_le]⟩

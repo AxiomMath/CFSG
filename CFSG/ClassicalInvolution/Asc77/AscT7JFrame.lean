@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7HX22
 import CFSG.ClassicalInvolution.Asc77.AscT7S22Sigma
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +65,7 @@ theorem not_mem_tqMembers_of_mul (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOme
     exact Subgroup.mul_mem _ hcK (Subgroup.inv_mem _ hv)
   have hcomm : ∀ y ∈ K, ⁅u, y⁆ ∈ oddCoreOf K := fun y hy =>
     (mem_trivialOnQuot_iff.mp hu).2 y hy
-  have hu2 : IsPGroup 2 (Subgroup.zpowers u) := T7A.isPGroup_zpowers_of_orderOf_four hu4
+  have hu2 : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_orderOf_four hu4
   rcases hΩ.center_two hp hq hK hz u huK hu2 hcomm with h | h
   · rw [h, orderOf_one] at hu4
     omega
@@ -138,7 +140,7 @@ theorem c22_8X_layer_of_inputs (h4 : Hyp22FourTwins p f) (hF : Hyp22Fuse p f)
     (T7S22.mul_ne_one_of_twins hΩ hKΩ hK'Ω hs.hne.symm hz hs.hu₁.1 hs.hu₂.1 hs.hu₂.2).1
   have hMz : IsClassicalMember p f K₃ z := isClassicalMember_of_twin hΩ hK₃Ω hzK₃
   have hnc : ¬ ({u₁ * u₂} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hc1
+    not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hc1
   have hL : conjSub y K₃ ∈ tqMembers Ω (u₁ * u₂) :=
     conjSub_mem_tqMembers hΩ.conjInvariant hyc hK₃t
   have htL : IsUniqueInvolution (conjSub y K₃) (b * b' * (u₁ * u₂)) := by

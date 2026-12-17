@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.SmithL6K
 public import CFSG.Certificates.Kernel.SmithL6RankSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -36,27 +41,15 @@ theorem eq_of_xor_eq_zero {a b : Nat} (h : a ^^^ b = 0) : a = b := by
   simp only [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] at e
   exact e
 
-theorem par_xor (a b : Nat) : par (a ^^^ b) = (par a ^^ par b) := by
-  unfold par
-  simp only [Nat.testBit_xor]
-  exact foldl_xor_split _ _ _ false
-
 theorem form_xor_left (φ ψ x : Nat) : form (φ ^^^ ψ) x = (form φ x ^^ form ψ x) := by
   unfold form
-  rw [← par_xor, Nat.and_xor_distrib_right]
-
-theorem form_xor_right (φ x y : Nat) : form φ (x ^^^ y) = (form φ x ^^ form φ y) := by
-  unfold form
-  rw [← par_xor, Nat.and_xor_distrib_left]
+  rw [← Kernel.par_xorP, Nat.and_xor_distrib_right]
 
 @[expose] def TvP (p : Nat × Nat) : Prop :=
   p.1 < 64 ∧ p.2 < 64 ∧ p.1 ≠ 0 ∧ p.2 ≠ 0 ∧ form p.2 p.1 = false
 
 @[expose] def conjP (p q : Nat × Nat) : Nat × Nat :=
   (if form p.2 q.1 then q.1 ^^^ p.1 else q.1, if form q.2 p.1 then q.2 ^^^ p.2 else q.2)
-
-theorem xor_lt64 {a b : Nat} (ha : a < 64) (hb : b < 64) : a ^^^ b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
 
 theorem conjP_tvP {p q : Nat × Nat} (hp : TvP p) (hq : TvP q) : TvP (conjP p q) := by
   obtain ⟨w, ψ⟩ := p
@@ -69,22 +62,22 @@ theorem conjP_tvP {p q : Nat × Nat} (hp : TvP p) (hq : TvP q) : TvP (conjP p q)
   cases h1 : form ψ v <;> cases h2 : form φ w <;>
     simp only [Bool.false_eq_true, ↓reduceIte]
   · exact ⟨hv, hφ, hv0, hφ0, hφv⟩
-  · refine ⟨hv, xor_lt64 hφ hψ, hv0, fun h => ?_, ?_⟩
+  · refine ⟨hv, Certificates.Kernel.RouteCK.xor_lt64 hφ hψ, hv0, fun h => ?_, ?_⟩
     · rw [eq_of_xor_eq_zero h, hψw] at h2
       exact Bool.false_ne_true h2
     · rw [form_xor_left, hφv, h1]
       rfl
-  · refine ⟨xor_lt64 hv hw, hφ, fun h => ?_, hφ0, ?_⟩
+  · refine ⟨Certificates.Kernel.RouteCK.xor_lt64 hv hw, hφ, fun h => ?_, hφ0, ?_⟩
     · rw [eq_of_xor_eq_zero h, hψw] at h1
       exact Bool.false_ne_true h1
-    · rw [form_xor_right, hφv, h2]
+    · rw [CFSG.SmithL6.Kernel.form_xor, hφv, h2]
       rfl
-  · refine ⟨xor_lt64 hv hw, xor_lt64 hφ hψ, fun h => ?_, fun h => ?_, ?_⟩
+  · refine ⟨Certificates.Kernel.RouteCK.xor_lt64 hv hw, Certificates.Kernel.RouteCK.xor_lt64 hφ hψ, fun h => ?_, fun h => ?_, ?_⟩
     · rw [eq_of_xor_eq_zero h, hψw] at h1
       exact Bool.false_ne_true h1
     · rw [eq_of_xor_eq_zero h, hψw] at h2
       exact Bool.false_ne_true h2
-    · rw [form_xor_left, form_xor_right, form_xor_right, hφv, h1, h2, hψw]
+    · rw [form_xor_left, CFSG.SmithL6.Kernel.form_xor, CFSG.SmithL6.Kernel.form_xor, hφv, h1, h2, hψw]
       rfl
 
 theorem conjP_conjP {p q : Nat × Nat} (hp : TvP p) : conjP p (conjP p q) = q := by
@@ -95,7 +88,7 @@ theorem conjP_conjP {p q : Nat × Nat} (hp : TvP p) : conjP p (conjP p q) = q :=
   unfold conjP
   simp only
   cases h1 : form ψ v <;> cases h2 : form φ w <;>
-    simp only [Bool.false_eq_true, ↓reduceIte, h1, h2, form_xor_left, form_xor_right,
+    simp only [Bool.false_eq_true, ↓reduceIte, h1, h2, form_xor_left, CFSG.SmithL6.Kernel.form_xor,
       hψw, Bool.xor_false, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
 
 @[expose] def lastIdx (f : Nat → Nat) (x d : Nat) : Nat → Nat
@@ -272,8 +265,8 @@ theorem tvImg_tvImg {j a : Nat} (hj : j < 1953) (ha : a < 1953) : tvImg j (tvImg
 
 theorem tvTab_get {j a : Nat} (hj : j < 1953) (ha : a < 1953) : tvTab[j]![a]! = tvImg j a := by
   unfold tvTab
-  rw [ofFn_get! _ hj]
-  exact ofFn_get! (fun a : Fin 1953 => tvImg j a.val) ha
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun a : Fin 1953 => tvImg j a.val) ha
 
 theorem conjC_codeOf {p q : Nat × Nat} (hp : TvP p) (hq : TvP q) :
     conjC (codeOf p) (codeOf q) = codeOf (conjP p q) := by
@@ -337,7 +330,7 @@ theorem pinMapR_get {β α : Type} [BEq α] [LawfulBEq α] [Inhabited α] {f : �
   have e := List.getElem_of_eq h hi
   simp only [List.getElem_map, List.getElem_take, List.getElem_drop] at e
   have hd : i < dst.length := by omega
-  rw [getD_of_lt hd]
+  rw [KC.U6Three.getD_lt hd]
   have ea : a + (i - a) = i := by omega
   simp only [ea] at e
   exact e

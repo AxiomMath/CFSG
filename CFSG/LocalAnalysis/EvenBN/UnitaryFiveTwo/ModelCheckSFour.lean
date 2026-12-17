@@ -93,9 +93,9 @@ theorem K₂sub_le_normalizer_A₂sub : K₂sub ≤ normalizer (A₂sub : Set SU
 
 theorem k2Gen_mem (i : Fin 3) : k2Gen i ∈ K₂sub := by
   fin_cases i
-  · exact mem_sup_left (x₂SU_mem 1)
-  · exact mem_sup_left (x₂SU_mem F4.ω)
-  · exact mem_sup_right (mem_zpowers vSU)
+  · exact Subgroup.mem_sup_left (x₂SU_mem 1)
+  · exact Subgroup.mem_sup_left (x₂SU_mem F4.ω)
+  · exact Subgroup.mem_sup_right (mem_zpowers vSU)
 
 theorem a₂Coord_conj_x₂SU (γ : F4) (a : SU52) :
     a₂Coord (mat (x₂SU γ * a * (x₂SU γ)⁻¹)) =

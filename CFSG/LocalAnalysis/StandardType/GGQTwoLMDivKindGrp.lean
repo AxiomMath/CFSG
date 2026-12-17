@@ -77,27 +77,6 @@ theorem qTwoLMDivKind_mem_centralizer_of_map_conj {L : Subgroup G} {L0 : Type} [
   calc l * b = b * l * b⁻¹ * b := by rw [hconj]
     _ = b * l := by group
 
-theorem qTwoLMDivKind_exists_lift_cube {L L0 : Type} [Group L] [Group L0] (c : L →* L0)
-    (hc_surj : Function.Surjective c) (hc_two : IsPGroup 2 c.ker) {v : L0} (hv : v ^ 3 = 1) :
-    ∃ t : L, t ^ 3 = 1 ∧ c t = v := by
-  obtain ⟨t₀, rfl⟩ := hc_surj v
-  have hk : t₀ ^ 3 ∈ c.ker := by
-    rw [MonoidHom.mem_ker, map_pow, hv]
-  obtain ⟨a, ha⟩ := hc_two.exists_pow_pow_eq_one ⟨t₀ ^ 3, hk⟩
-  have ha' : t₀ ^ (3 * 2 ^ a) = 1 := by
-    have h1 := congrArg Subtype.val ha
-    simpa [Subgroup.coe_pow, pow_mul] using h1
-  have h4 : 4 ^ a % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  refine ⟨t₀ ^ (4 ^ a), ?_, ?_⟩
-  · rw [← pow_mul,
-      show 4 ^ a * 3 = (3 * 2 ^ a) * 2 ^ a by
-        rw [show (4 : ℕ) = 2 * 2 by norm_num, mul_pow]
-        ring,
-      pow_mul, ha', one_pow]
-  · rw [map_pow, pow_eq_pow_mod (4 ^ a) hv, h4, pow_one]
-
 end CFSG.StandardType.QTwo
 
 end

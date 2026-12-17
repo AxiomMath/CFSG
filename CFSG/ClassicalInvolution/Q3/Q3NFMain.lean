@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3NFGen
 public import CFSG.ClassicalInvolution.Q3.Q3NFLink
 public import CFSG.ClassicalInvolution.Q3.Q3NSFF
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -121,7 +122,7 @@ theorem exactLayer3_generation_of_fuzzyFrame (hΩ : InClass3 Ω) (hBelow : CIT3B
       ⨆ F ∈ signalizerFunctorEk 2 2 A, (Subgroup.centralizer (F : Set G) ⊓ exactLayer3 Ω a) := by
   obtain ⟨J, z, hJ, hAdef, hAe, hAc, hAt⟩ := hfr
   have hc2 : IsPGroup 2 (Subgroup.zpowers a) := isPGroup_zpowers_of_mem_isElemAbelian3 hAe haA
-  have hnc : ¬ ({a} : Set G) ⊆ Subgroup.center G := Q3W.not_subset_center_of_ne_one hnab ha1
+  have hnc : ¬ ({a} : Set G) ⊆ Subgroup.center G := not_subset_center_of_ne_one hnab ha1
   have hzA : ∀ i, z i ∈ A := fun i => hAdef ▸ Subgroup.subset_closure ⟨i, rfl⟩
   have hsq : ∀ i, z i * z i = 1 := fun i => (hJ i).2.isCentralInvolution.sq
   have hcomm : ∀ i j, z i * z j = z j * z i := fun i j =>
@@ -160,7 +161,7 @@ theorem frameSideLayers3_of_fuzzyFrame (hΩ : InClass3 Ω) (hBelow : CIT3Below (
     have hfa' : IsFrameInvolution3 (fuzzyMembers3 Ω A) a := ⟨K, hKS, hKa⟩
     have hc2 : IsPGroup 2 (Subgroup.zpowers a) := isPGroup_zpowers_of_mem_isElemAbelian3 hAe haA
     have hnc : ¬ ({a} : Set G) ⊆ Subgroup.center G :=
-      Q3W.not_subset_center_of_ne_one hnab hKa.ne_one
+      not_subset_center_of_ne_one hnab hKa.ne_one
     exact involutionLinkSpan3_of_exactCovers3 hΩ hc2 (lieSystemMod3_exactPair3 hΩ hc2 hBelow hnc)
       hS hinv (hlay a haA hfa') (hcov a haA hfa')
 

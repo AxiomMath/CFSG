@@ -60,12 +60,6 @@ theorem subfieldPGLMap_injective (K : Type u) [Field K] (S : Subfield K) :
   rw [hb]
   exact Matrix.ProjGenLinGroup.mk_scalar b
 
-theorem pglFieldAut_mk (K : Type u) [Field K] (sigma : K ≃+* K)
-    (A : GL (Fin 2) K) :
-    pgl2FieldAut K sigma (Matrix.ProjGenLinGroup.mk A) =
-      Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map sigma.toRingHom A) := by
-  exact pgl2RingEquiv_mk sigma A
-
 theorem fixed_projective_scalar_norm (K : Type u) [Field K] (sigma : K ≃+* K)
     (hsigma : orderOf sigma = 2) (A : GL (Fin 2) K)
     (c : Kˣ) (hA : Matrix.GeneralLinearGroup.map sigma.toRingHom A =

@@ -203,13 +203,13 @@ theorem treeOK_spec {L par lab dep : Array ℕ} {a b : ℕ} (ha : Symp a) (hb : 
       rw [heq]
       exact ⟨symp_mulF hs hgs, by rw [ofCode_mulF hs hgs]; exact Subgroup.mul_mem _ hm hgm⟩
 
-private theorem pow_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) (k : ℕ) :
+public theorem pow_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) (k : ℕ) :
     ∀ y ∈ S, y * x ^ k ∈ S := by
   induction k with
   | zero => intro y hy; simpa using hy
   | succ k ih => intro y hy; rw [pow_succ, ← mul_assoc]; exact hx _ (ih y hy)
 
-private theorem inv_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) :
+public theorem inv_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) :
     ∀ y ∈ S, y * x⁻¹ ∈ S := by
   have hpos : 0 < Nat.card G := Nat.card_pos
   have h1 : x * x ^ (Nat.card G - 1) = 1 := by
@@ -303,3 +303,13 @@ theorem mem_sub2_of_memS {a b n : ℕ} {r : Array ℕ × Array ℕ × Array ℕ 
 end CFSG.Sp43
 
 end
+
+namespace CFSG.KC.Sp43K
+open CFSG.Sp43
+open CFSG.Sp43.Native
+set_option maxRecDepth 20000
+
+public theorem oneC_mem_spCodes : oneC ∈ spCodes () :=
+  (mem_spCodes_iff _).2 ⟨by decide, symp_oneC⟩
+
+end CFSG.KC.Sp43K

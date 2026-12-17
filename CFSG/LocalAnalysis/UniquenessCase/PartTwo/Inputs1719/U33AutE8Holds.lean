@@ -12,6 +12,8 @@ public import CFSG.GH74.KGroups.U33Inputs
 public import CFSG.GroupTheory.E8GenFacts
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.GH74.KGroups.U33
+import Certificates.Kernel.Misc.KGroups.U33Valid
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -24,7 +26,7 @@ theorem k_U33AutE8_holds :
   intro Y _ _ hq hU
   change E8GenFacts Y
   let F := genFittingFStar Y
-  have hFnormal : F.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal Y
+  have hFnormal : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hZ : Subgroup.center ↥F = ⊥ :=
     CFSG.LieType.Multipliers.center_eq_bot_of_lieModel_psu_three_three hq hU
   have hN : Subgroup.centralizer (F : Set Y) = ⊥ :=
@@ -35,7 +37,7 @@ theorem k_U33AutE8_holds :
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans e1
   obtain ⟨M, hMP, hMA⟩ := U33.autModel e
   have h2 : Nat.card M.A = 2 * Nat.card M.P := by
-    rw [hMA, hMP, card_group U33.QA U33.QA_ok, card_group U33.QP U33.QP_ok,
+    rw [hMA, hMP, card_group U33.QA CertificateChecks.KernelMisc.U33AC.valid, card_group U33.QP U33.QP_ok,
       U33.QA_valid.2, U33.QP_valid.2]
   have hA : E8GenFacts ↥M.A := by
     rw [hMA]

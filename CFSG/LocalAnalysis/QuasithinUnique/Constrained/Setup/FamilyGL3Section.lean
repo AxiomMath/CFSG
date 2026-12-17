@@ -4,18 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Norm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorBinary
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.LieType.Steinberg.CentralExt.Families
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -32,6 +23,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCen
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.Foundations.Catalog
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -150,7 +148,7 @@ theorem false_of_section_Q [Finite V] (e : GL32 ≃* ↥L) (hcs : Layer.Componen
     (by rw [repQ_comp_sIncl]; exact hiso) (fun a ha g => secRep_normalizes e hcs.A_norm hLA ha g)
     hcs.Abar_ne
     (fun a ha b hb => Layer.Actor.comm_of_isElementaryAbelian_two hcs.Abar_elem a ha b hb)
-    (fun a ha => Layer.Actor.sq_of_isElementaryAbelian_two hcs.Abar_elem a ha) ?_
+    (fun a ha => LocalAnalysis.ComponentInitial.sq_eq_one_of_elem_sub hcs.Abar_elem a ha) ?_
   exact hcs.Abar_off
 
 end Sections
@@ -238,7 +236,7 @@ theorem section_offender
   let ρ' : ↥AX →* (↥X ≃ₗ[ZMod 2] ↥X) := (MonoidHom.id (↥X ≃ₗ[ZMod 2] ↥X)).comp AX.subtype
   have hρ'w : Offender.weight ρ' ⊤ = Offender.weight (MonoidHom.id (↥X ≃ₗ[ZMod 2] ↥X)) AX := by
     show Offender.weight ((MonoidHom.id (↥X ≃ₗ[ZMod 2] ↥X)).comp AX.subtype) ⊤ = _
-    rw [Layer.weight_comp_subtype, Layer.map_subtype_top]
+    rw [Layer.weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
   have hZ' : ∀ x : ↥AX, ∀ z ∈ Layer.fixIn L X, ρ' x z ∈ Layer.fixIn L X := by
     rintro ⟨_, a, rfl⟩ z hz
     exact Layer.fixIn_invariant hAn hXA a z hz
@@ -468,7 +466,7 @@ theorem false_of_natDual (e : GL32 ≃* ↥L)
   exact false_of_modIso (ρH := repP) goodRep_repP (Ā := Lift.Abar L A (I ⊔ J) hAn hLAX)
     (by rw [repP_comp_sIncl]; exact hiso) (fun a ha g => secRep_normalizes e hAn hLAX ha g)
     hAbar (fun a ha b hb => Layer.Actor.comm_of_isElementaryAbelian_two hel a ha b hb)
-    (fun a ha => Layer.Actor.sq_of_isElementaryAbelian_two hel a ha) hoff
+    (fun a ha => LocalAnalysis.ComponentInitial.sq_eq_one_of_elem_sub hel a ha) hoff
 
 end NatDual
 

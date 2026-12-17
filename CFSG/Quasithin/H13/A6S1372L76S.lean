@@ -77,7 +77,7 @@ theorem exists_common_fix {σ τ : Perm (Fin 8)} (hσ : σ ^ 3 = 1) (hτ : τ ^ 
     (hστ : σ * τ = τ * σ) : ∃ j, σ j = j ∧ τ j = j := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) (σ := σ)
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) (σ := σ)
     (by rw [pow_one]; exact hσ)
   have hp : ∀ x, σ (τ x) = τ x ↔ σ x = x := by
     intro x
@@ -92,38 +92,34 @@ theorem exists_common_fix {σ τ : Perm (Fin 8)} (hσ : σ ^ 3 = 1) (hτ : τ ^ 
     rw [pow_one, Equiv.Perm.subtypePerm_pow]
     ext x
     simp [hτ]
-  have h2 := Equiv.Perm.card_compl_support_modEq hτ'
-  have e : Fintype.card {x // σ x = x} = (σ.supportᶜ).card := by
+  have h2 := Equiv.Perm.card_compl_supportFinset_modEq hτ'
+  have e : Fintype.card {x // σ x = x} = (σ.supportFinsetᶜ).card := by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_finsetCard]
     apply Nat.card_congr
     exact
       { toFun := fun v => ⟨v.1, by
-          rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+          rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
           exact v.2⟩
         invFun := fun w => ⟨w.1, by
           have h := w.2
-          rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at h
+          rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at h
           exact h⟩
         left_inv := fun v => rfl
         right_inv := fun w => rfl }
   rw [e] at h2
-  have h3 : (τ'.supportᶜ).card ≡ 2 [MOD 3] := by
+  have h3 : (τ'.supportFinsetᶜ).card ≡ 2 [MOD 3] := by
     have h4 := h2.trans h1
     rw [Fintype.card_fin] at h4
     exact h4
-  have hne : (τ'.supportᶜ).Nonempty := by
+  have hne : (τ'.supportFinsetᶜ).Nonempty := by
     rw [← Finset.card_pos]
     by_contra h0
     push Not at h0
     rw [Nat.le_zero.1 h0] at h3
     exact absurd h3 (by decide)
   obtain ⟨⟨j, hj⟩, hj'⟩ := hne
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hj'
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hj'
   exact ⟨j, hj, congrArg Subtype.val hj'⟩
-
-theorem altLift7_inj : Function.Injective altLift7 := fun _ _ hab =>
-  Subtype.ext (Equiv.Perm.viaEmbeddingHom_injective (Fin.castSuccEmb : Fin 7 ↪ Fin 8)
-    (congrArg Subtype.val hab))
 
 theorem exists_altLift7 {g : alternatingGroup (Fin 8)} (hg : (g : Perm (Fin 8)) 7 = 7) :
     ∃ x, altLift7 x = g := by
@@ -133,7 +129,7 @@ theorem exists_altLift7 {g : alternatingGroup (Fin 8)} (hg : (g : Perm (Fin 8)) 
     exact A6L76R.altLift7_last' x
   have hcard : Nat.card (MulAction.stabilizer (alternatingGroup (Fin 8)) (7 : Fin 8)) ≤
       Nat.card altLift7.range := by
-    rw [card_stab7, MonoidHom.range_eq_map, Subgroup.card_map_of_injective altLift7_inj,
+    rw [card_stab7, MonoidHom.range_eq_map, Subgroup.card_map_of_injective C124.YL.A7.altLift7_inj,
       Subgroup.card_top, nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide
   have heq := Subgroup.eq_of_le_of_card_ge hle hcard
@@ -147,8 +143,8 @@ theorem e9_of_altLift7 {x y : alternatingGroup (Fin 7)}
     (h : A6L76B.E9Pair (altLift7 x) (altLift7 y)) :
     A6L76B.E9Pair x y := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
-  refine ⟨altLift7_inj (by rw [map_mul, map_mul, h1]),
-    altLift7_inj (by rw [map_pow, h2, map_one]), altLift7_inj (by rw [map_pow, h3, map_one]),
+  refine ⟨C124.YL.A7.altLift7_inj (by rw [map_mul, map_mul, h1]),
+    C124.YL.A7.altLift7_inj (by rw [map_pow, h2, map_one]), C124.YL.A7.altLift7_inj (by rw [map_pow, h3, map_one]),
     fun e => h4 (by rw [e, map_one]), fun e => h5 (by rw [e, map_one]),
     fun e => h6 (by rw [e]), fun e => h7 (by rw [e, map_mul])⟩
 
@@ -392,8 +388,8 @@ theorem eq_one_of_comm_x0 {σ : Perm (Fin 7)} (h : σ * x0 = x0 * σ) (hs : Perm
   exact cent18_ok i j b hs h8
 
 theorem x0_cycleType : x0.cycleType = {3, 3} := by
-  have h1 : c012.IsThreeCycle := card_support_eq_three_iff.1 (by decide +kernel)
-  have h2 : c345.IsThreeCycle := card_support_eq_three_iff.1 (by decide +kernel)
+  have h1 : c012.IsThreeCycle := card_supportFinset_eq_three_iff.1 (by decide +kernel)
+  have h2 : c345.IsThreeCycle := card_supportFinset_eq_three_iff.1 (by decide +kernel)
   have hd : Perm.Disjoint c012 c345 := by
     intro i
     revert i
@@ -450,7 +446,7 @@ theorem fpf_of_isThreeCycle (α : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) 
     (hv : ((α (altLift7 c) : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v = v) :
     v = 0 := by
   have ht : ((B45Alt7.gen7 false : alternatingGroup (Fin 7)) : Perm (Fin 7)).IsThreeCycle :=
-    card_support_eq_three_iff.1 (by decide +kernel)
+    card_supportFinset_eq_three_iff.1 (by decide +kernel)
   obtain ⟨g, hg⟩ := isConj_iff.1 (alternatingGroup.isThreeCycle_isConj (by simp) hc ht)
   set N : GL (Fin 4) (ZMod 2) := α (altLift7 g) with hN
   have e : α (altLift7 (B45Alt7.gen7 false)) = N * α (altLift7 c) * N⁻¹ := by

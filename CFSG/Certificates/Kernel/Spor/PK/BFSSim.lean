@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.Rec
 public import CFSG.Certificates.Kernel.Spor.PK.BFS
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -26,14 +27,11 @@ private theorem bs_nfacts {n w : Nat} (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w) :
   have h1 : 2 ^ 16 ≤ 2 ^ 24 := Nat.pow_le_pow_right (by decide) (by decide)
   have h2 : 2 ^ 16 ≤ 2 ^ 32 := Nat.pow_le_pow_right (by decide) (by decide)
   refine ⟨by omega, by omega, by omega, ?_⟩
-  rw [mask_eq]
+  rw [Raw.Orb.mask_eq']
   omega
 
-private theorem bs_getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
+public theorem bs_getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-
-private theorem bs_getD_of_le {l : List Nat} {i : Nat} (h : l.length ≤ i) : l.getD i 0 = 0 := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none h]
 
 private structure BSInv (n : Nat) (lv : List Nat) (s : BS) : Prop where
   len_par : s.par.length = s.pts.length
@@ -68,7 +66,7 @@ private theorem BSInv.perm {n : Nat} {F : Nat → Nat → Nat} {lv : List Nat} {
       rw [e]
       exact isPermN_id n
 
-private theorem bs_trans_congr {F : Nat → Nat → Nat} {s s' : BS} :
+public theorem bs_trans_congr {F : Nat → Nat → Nat} {s s' : BS} :
     ∀ k, (∀ j ≤ k, s'.par.getD j 0 = s.par.getD j 0 ∧ s'.lab.getD j 0 = s.lab.getD j 0) →
       BS.trans F s' k = BS.trans F s k := by
   intro k
@@ -82,7 +80,7 @@ private theorem bs_trans_congr {F : Nat → Nat → Nat} {s s' : BS} :
     · rw [dite_eq_left hc, dite_eq_left hc, ih _ hc.2 (fun j hj => hk j (by omega))]
     · rw [dite_eq_right hc, dite_eq_right hc]
 
-private theorem bs_letter_of_mem {F : Nat → Nat → Nat} {h p l : Nat} {s : BS} (hm : F l p ∈ s.pts) :
+public theorem bs_letter_of_mem {F : Nat → Nat → Nat} {h p l : Nat} {s : BS} (hm : F l p ∈ s.pts) :
     BS.letter F h p s l = s := by
   unfold BS.letter
   rw [ite_eq_left hm]
@@ -152,7 +150,7 @@ private theorem bs_letter_length_le {F : Nat → Nat → Nat} {h p l : Nat} {s :
   · exact Nat.le_refl _
   · simp
 
-private theorem bs_letter_getD {F : Nat → Nat → Nat} {h p l : Nat} {s : BS} {k : Nat}
+public theorem bs_letter_getD {F : Nat → Nat → Nat} {h p l : Nat} {s : BS} {k : Nat}
     (hk : k < s.pts.length) : (BS.letter F h p s l).pts.getD k 0 = s.pts.getD k 0 := by
   unfold BS.letter
   split
@@ -192,14 +190,14 @@ private theorem bs_recOK_recBS {n w : Nat} {F : Nat → Nat → Nat} {lv : List 
     by_cases hk : k < s.pts.length
     · have := hs.lt _ (bs_getD_mem hk)
       omega
-    · rw [bs_getD_of_le (by omega)]
+    · rw [getD_ge (by omega)]
       exact hw0
   · intro x _
     by_cases hx : x ∈ s.pts
     · have := bs_posBS_lt (w := w) hx
       omega
     · unfold posBS
-      rw [ite_eq_right hx, mask_eq]
+      rw [ite_eq_right hx, Raw.Orb.mask_eq']
       omega
   · intro k _
     show (if k < s.pts.length then enc w (BS.trans F s k) n else 0) < 2 ^ (n * w)
@@ -228,20 +226,6 @@ private theorem bs_recOf_congr {n w c : Nat} {P P' Pos Pos' T T' Ti Ti' : Nat �
   rw [enc_congr hP, enc_congr hPos, enc_congr hT, enc_congr hTi]
 
 private abbrev bsSnoc (s : BS) (q h l : Nat) : BS := ⟨s.pts ++ [q], s.par ++ [h], s.lab ++ [l]⟩
-
-private theorem bs_getD_append_single (l : List Nat) (q k : Nat) :
-    (l ++ [q]).getD k 0 = if k = l.length then q else l.getD k 0 := by
-  by_cases h1 : k < l.length
-  · rw [ite_eq_right (by omega)]
-    simp only [List.getD_eq_getElem?_getD]
-    rw [List.getElem?_append_left h1]
-  · by_cases h2 : k = l.length
-    · subst h2
-      simp [List.getD_eq_getElem?_getD]
-    · rw [ite_eq_right h2]
-      simp only [List.getD_eq_getElem?_getD]
-      rw [List.getElem?_append_right (by omega), List.getElem?_eq_none (by simp; omega),
-        List.getElem?_eq_none (by omega)]
 
 private theorem bs_snoc_trans_old {F : Nat → Nat → Nat} {s : BS}
     (hpar : s.par.length = s.pts.length) (hlab : s.lab.length = s.pts.length) {q h l k : Nat}
@@ -403,7 +387,7 @@ private theorem bs_bfsLetter_eq {n w LT NL LV h p tp l : Nat} {s : BS}
     show _ = recBS n w (letF n w LT) (bsSnoc s (letF n w LT l p) h l) LV
     rw [bs_recBS_snoc hs hm hh, bs_pcomp_new hn16 hw (hs.perm hL h hh) htp, bs_pinvS_new hn16 hw hG]
     unfold recBS
-    rw [lAdd_eq hOK (by omega) (by omega) hq hnw (bs_getD_of_le (Nat.le_refl _))
+    rw [lAdd_eq hOK (by omega) (by omega) hq hnw (getD_ge (Nat.le_refl _))
       (ite_eq_right (Nat.lt_irrefl _)) (ite_eq_right (Nat.lt_irrefl _)) hposq (bs_enc_lt_perm hnw hG)
       (bs_enc_lt_perm hnw hG.finv)]
 
@@ -478,7 +462,7 @@ private theorem bs_sinv_init {n r : Nat} {lv : List Nat} (hr : r < n) :
     simp at hk'
     omega
 
-private theorem bs_trans_zero {F : Nat → Nat → Nat} {s : BS} : BS.trans F s 0 = fun x => x := by
+public theorem bs_trans_zero {F : Nat → Nat → Nat} {s : BS} : BS.trans F s 0 = fun x => x := by
   funext x
   rw [BS.trans.eq_1, dite_eq_right (by simp)]
 

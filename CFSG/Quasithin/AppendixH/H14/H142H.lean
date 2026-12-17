@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H14.H142Card
 public import CFSG.Quasithin.AppendixH.H14.H142HData
 public import CFSG.Quasithin.AppendixH.H14.H142Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -244,11 +245,11 @@ theorem rhoH_h3_isThreeCycle : Equiv.Perm.IsThreeCycle (rhoH h3) := by
       rhoH_h3_fix (z : Fin 24) z.2 hz11 hz14 hz18
     rw [rhoH_apply_e h3 (z : Fin 24) z.2 (by rw [hzfix]; exact z.2)]
     exact congrArg heptadEquiv (Subtype.ext hzfix)
-  have hsupp : (rhoH h3).support = {heptadEquiv ⟨(11 : Fin 24), mem_stdH_11⟩,
+  have hsupp : (rhoH h3).supportFinset = {heptadEquiv ⟨(11 : Fin 24), mem_stdH_11⟩,
       heptadEquiv ⟨(14 : Fin 24), mem_stdH_14⟩,
       heptadEquiv ⟨(18 : Fin 24), mem_stdH_18⟩} := by
     ext x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     constructor
     · intro hxne
       by_contra hxnot
@@ -265,7 +266,7 @@ theorem rhoH_h3_isThreeCycle : Equiv.Perm.IsThreeCycle (rhoH h3) := by
       · rw [h, he18]
         exact fun hh => (by decide : (11 : Fin 24) ≠ (18 : Fin 24))
           (congrArg Subtype.val (heptadEquiv.injective hh))
-  rw [← card_support_eq_three_iff, hsupp]
+  rw [← card_supportFinset_eq_three_iff, hsupp]
   refine Finset.card_eq_three.mpr ⟨_, _, _, ?_, ?_, ?_, rfl⟩
   · intro hh
     exact (by decide : (11 : Fin 24) ≠ (14 : Fin 24))
@@ -298,10 +299,6 @@ theorem hE_le_rhoH_ker : stdEH.subgroupOf stdMH ≤ rhoH.ker := by
     exact Subtype.ext (hfix (y : Fin 24) y.2)
   change (heptadEquiv.permCongrHom.toMonoidHom.comp rhoSub) x = 1
   rw [MonoidHom.comp_apply, h1, map_one]
-
-theorem card_alt7 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
 
 theorem card_rhoH_range_le : Nat.card ↥rhoH.range ≤ 2520 := by
   have hker16 : 16 ≤ Nat.card ↥rhoH.ker := by

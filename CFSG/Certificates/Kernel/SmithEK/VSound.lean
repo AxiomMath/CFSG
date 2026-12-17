@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.SmithEKV
 public import CFSG.Certificates.Kernel.SmithEK.GSound
 public import CFSG.Certificates.Kernel.SmithEK.TSound
 public import CFSG.Certificates.Kernel.SmithEK.ISound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -64,8 +66,8 @@ theorem invol_of_cols {A : List Nat} (hA : A.length = 20)
 
 theorem ptTab_get {k a : Nat} (hk : k < 693) (ha : a < 693) : (ptTab[k]!)[a]! = ptImg k a := by
   unfold ptTab
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hk]
-  exact CFSG.SmithL6.Kernel.ofFn_get! _ ha
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ha
 
 theorem chkTW_of (hT : chkT = true)
     (hfix : ∀ a < 693, ∀ i < 891,

@@ -152,7 +152,8 @@ theorem flag_false_of_not_mem {F : Type} [Field F] [Fintype F] (hF : Fintype.car
       apply Matrix.toLin'.injective
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_one,
+        LinearMap.id_apply]
       exact hall v
     have : ρ t.1 = 1 := Units.ext hmat
     exact Subtype.ext (hρ (by simp [this]))

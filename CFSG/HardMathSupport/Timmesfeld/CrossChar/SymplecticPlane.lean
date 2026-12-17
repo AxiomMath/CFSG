@@ -49,6 +49,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -85,7 +87,7 @@ theorem commute_of_spListedFacts [Finite K] {p : ℕ} (hp : p.Prime)
   intro t ht
   have hgt : g t = t := (hle ht : t ∈ fixSub g)
   calc g * MulAut.conj t = g * MulAut.conj t * g⁻¹ * g := by group
-    _ = MulAut.conj (g t) * g := by rw [mul_conj_mul_inv]
+    _ = MulAut.conj (g t) * g := by rw [Fischer.mul_conj_mul_inv]
     _ = MulAut.conj t * g := by rw [hgt]
 
 theorem localDeltaIn_eq_bot_psp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
@@ -199,7 +201,7 @@ theorem localDeltaIn_eq_bot_psp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f
         rw [spFixedLayerImage_eq]
         refine Subgroup.map_mono ?_
         unfold spFixedLayerS
-        split_ifs <;> first | exact commutator_le_self _ | exact le_rfl
+        split_ifs <;> first | exact Subgroup.commutator_le_self _ | exact le_rfl
       have htmem : t ∈ spFixedLayerImage (t₁ : StatedSp r K) := by
         rw [himg₁]
         exact Subgroup.map_mono hle (hlayer ht)

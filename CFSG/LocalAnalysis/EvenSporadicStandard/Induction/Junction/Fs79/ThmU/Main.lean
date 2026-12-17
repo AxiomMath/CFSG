@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Step4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Dihedral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -44,8 +46,8 @@ theorem maximalF_universal [Finite G] (hLB : LayerBalanceAt G) (hglaub : Glauber
     hPK, h3⟩ := exists_swap_rank_three hS hKrank haKt
   have hw₁w₂_mem : w₁ * w₂ ∈ cj t K := (cj t K).mul_mem hw₁ hw₂
   have hw₁w₂P : w₁ * w₂ ∈ P := P.mul_mem hw₁P hw₂P
-  have hw₁sq : w₁ * w₁ = 1 := mul_self_eq_one_of_orderOf ho₁
-  have hw₂sq : w₂ * w₂ = 1 := mul_self_eq_one_of_orderOf ho₂
+  have hw₁sq : w₁ * w₁ = 1 := mul_self_eq_one_of_orderOf_eq_two ho₁
+  have hw₂sq : w₂ * w₂ = 1 := mul_self_eq_one_of_orderOf_eq_two ho₂
   have hw₁w₂_ne : w₁ * w₂ ≠ 1 := by
     intro h
     apply hne

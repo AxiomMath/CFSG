@@ -104,7 +104,7 @@ theorem exists_conj_le_graphFixedParabolicLevi (t : TwistTag) {k : Type} [Field 
       diagram_fixed_parabolic_root_radical_Levi_factors t k σ J
     exact not_dvd_card_of_isPGroup hrp (hfin r)
   have hA1p : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) := hAp.map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1 hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1 hA1p hindex
   have hyC : y ∈ graphFixedRootGroup t k σ.toRingHom :=
     graphFixedParabolic_le t k σ.toRingHom J hy
   refine ⟨y * g'⁻¹, mul_mem hyC (inv_mem hgC), J, hJ', ?_⟩

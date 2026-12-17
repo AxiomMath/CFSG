@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1326
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Inputs517Odd
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34OddTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -85,8 +87,8 @@ theorem exists_W₀_F4 (hI : L2OddInnerFact) (hF : L2TorusFact) (h5114 : Stmt5_1
   obtain ⟨hU, hred, hcase, -, -⟩ :=
     B2_16_of_quot (s.hyp.charTwo_Mp_F4 h5114) hsolv hTsyl hWdef
   have hWT : W ≤ T :=
-    (le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1 (isPGroup_of_isElemAbelian hU)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+    (le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hU)).trans
+      (F53Push.pCoreOf_le_of_sylow hTsyl)
   have hJT : thompsonJ T ≤ T := iSup₂_le fun _ hA => hA.1
   have hZ₁W : quasithinOmegaOneCenter T ⊓ V ≤ W := inf_le_left.trans (le_conjClosure _ _)
   rcases hcase with ⟨hJ, -⟩ | ⟨-, I, hsylJ, hJI, hcomm, hindep, hnat, htop, -, -, hperm⟩
@@ -123,11 +125,11 @@ theorem exists_W₀_F4 (hI : L2OddInnerFact) (hF : L2TorusFact) (h5114 : Stmt5_1
           convI hU m (convI hU m⁻¹ (convI hU j (convI hU m x))) := (hmm _).symm
       _ = convI hU m x := by rw [h2]
   refine ⟨W₀, hW₀W.trans hWT, ⟨⟨⟨fun a b => Subtype.ext
-      (F7.isElemAbelian_comm hU (hW₀W a.2) (hW₀W b.2))⟩⟩, fun x hx => hU.2 x (hW₀W hx)⟩,
+      (StandardType.a8nr_comm_of_mem hU (hW₀W a.2) (hW₀W b.2))⟩⟩, fun x hx => hU.2 x (hW₀W hx)⟩,
     ?_, ?_, ?_⟩
   ·
     intro m hm
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨x, hx, rfl⟩
     have h1 := hmemW₀ _ (hfixg ⟨m, hMW hm⟩ hm x hx)
     rwa [convI_apply_val] at h1
@@ -254,7 +256,7 @@ theorem exists_W₀_F4 (hI : L2OddInnerFact) (hF : L2TorusFact) (h5114 : Stmt5_1
     have hkey : (d : G) * v' * (d : G)⁻¹ * (v' : G)⁻¹ = z := by
       have h1 : c.ε ⟨(d : G) * v' * (d : G)⁻¹, hdv'⟩ = c.act d (c.ε v') := by
         rw [c.act_ε]
-        exact congrArg c.ε (Subtype.ext (by rw [conjAct_apply_coe]))
+        exact congrArg c.ε (Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]))
       have h2 : c.ε (⟨(d : G) * v' * (d : G)⁻¹, hdv'⟩ * v'⁻¹) = c.ε ⟨z, hz.2⟩ := by
         rw [hε_inv, h1, hA, hv', s.ε_eq_of_mem_Z₁ hI c (z := ⟨z, hz.2⟩) hz.1]
         funext i
@@ -308,11 +310,11 @@ theorem isTISetUnder_Mp_F4 (hI : L2OddInnerFact) (hF : L2TorusFact) (h5114 : Stm
   set C := Mp ⊓ Subgroup.centralizer (W₀ : Set G) with hC
   have hMpC : Mp ≤ Subgroup.normalizer (C : Set G) := by
     intro m hm
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     exact ⟨Mp.mul_mem (Mp.mul_mem hm hx.1) (Mp.inv_mem hm),
       (Subgroup.mem_normalizer_iff.mp
-        ((hW₀N.trans (normalizer_le_normalizer_centralizer'' W₀)) hm) x).mp hx.2⟩
+        ((hW₀N.trans (normalizer_le_centralizer_normalizer W₀)) hm) x).mp hx.2⟩
   have hSsyl : IsSylowTwoOf (T ⊓ C) C := A4.isSylowTwoOf_inf_normal hTsyl inf_le_left hMpC
   have hTC : T ⊓ C = T ⊓ Subgroup.centralizer (W₀ : Set G) := by
     rw [hC, ← inf_assoc, inf_eq_left.mpr hTMp]
@@ -331,7 +333,7 @@ theorem isTISetUnder_Mp_F4 (hI : L2OddInnerFact) (hF : L2TorusFact) (h5114 : Stm
   have hbM : b ∈ M := hNM hbN
 
   have hc'N : c' ∈ Subgroup.normalizer (Z₁ : Set G) := by
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     have := Subgroup.mem_centralizer_iff.mp hc'.2 z (hZ₁W₀ hz)
     rw [← this, mul_inv_cancel_right]
@@ -341,7 +343,7 @@ theorem isTISetUnder_Mp_F4 (hI : L2OddInnerFact) (hF : L2TorusFact) (h5114 : Stm
   have hbot := hTIM b hbM hbZ
   have h1 : CFSG.conjugate Z₁ (c' * b) = CFSG.conjugate Z₁ b := by
     show conjSub (c' * b)⁻¹ Z₁ = conjSub b⁻¹ Z₁
-    rw [mul_inv_rev, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (inv_mem hc'N)]
+    rw [mul_inv_rev, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem hc'N)]
   rw [h1]
   exact hbot
 

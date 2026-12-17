@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
 import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,7 +66,7 @@ theorem rotation_conjugacy_iff (n : ℕ) (hn : 3 ≤ n)
   · rintro ⟨c, hc⟩
     obtain ⟨⟨j, e⟩, rfl⟩ := (coordinateEquiv n hn).symm.surjective c
     change element n hn j e * element n hn i 0 * (element n hn j e)⁻¹ = g at hc
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · left
       rw [conjugate_rotation_by_rotation] at hc
       exact hc.symm

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallConfA8Inpu
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8Data
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallConfChecks2
 public import Certificates.Data.Kernel.Census.CatFacts.PkDefs
+import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
 
 public section
 
@@ -153,12 +154,9 @@ theorem k2_eq_mm {n : Nat} (a b c d : VP n) :
     decide (pkp (mulV a b) = pkp (mulV c d)) = Nat.beq (mulV a b).1.1 (mulV c d).1.1 :=
   k2_pkp_eq (k2_mul_bd a b) (k2_mul_bd c d) rfl rfl
 
-theorem k2_pkp_one (n : Nat) : pkp (oneV n) = 1 :=
-  Equiv.ext fun i => Fin.ext (fd_pk (fun _ hj => hj) i.2)
-
 theorem k2_eq_m1 {n : Nat} (a b : VP n) :
     decide (pkp (mulV a b) = 1) = Nat.beq (mulV a b).1.1 (oneV n).1.1 := by
-  rw [← k2_pkp_one]
+  rw [← CFSG.Certificates.Kernel.PkEnum.pkp_oneV]
   exact k2_pkp_eq (X := mulV a b) (Y := oneV n) (k2_mul_bd a b) (fun _ hj => hj) rfl rfl
 
 theorem cfNormal2008K : (elemsV cfQR).all (fun w => !decide (w * w = 1) || siftP QA8 w 0 ||

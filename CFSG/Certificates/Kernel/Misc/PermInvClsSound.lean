@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Misc.PermInvCls
 public import CFSG.Certificates.Kernel.Misc.PermClosWSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -20,8 +22,8 @@ theorem repAt_sound {n w : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216)
   unfold repAt at h
   obtain ⟨h1, h⟩ := CFSG.KC.LQT.P.andB_iff.1 h
   obtain ⟨h2, h3⟩ := CFSG.KC.LQT.P.andB_iff.1 h
-  rw [CFSG.KC.LQT.P.blt_iff] at h1
-  rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.beq_iff] at h3
+  rw [blt_eq_true] at h1
+  rw [E6Std.letB_eq', E6Std.letB_eq', beq_eq_true] at h3
   obtain ⟨c, hc, hcw⟩ := wword_mem hw hn gs hA h2
   refine ⟨h1, c, hc, henc.inj ?_⟩
   rw [henc.enc_mul, henc.enc_mul, hcw, ← hE _ h1]
@@ -35,7 +37,7 @@ theorem clsAt_sound {n w : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216) {N nR :
   have hw' : n < 2 ^ w := by omega
   have henc := wcode_enc hw hn
   unfold clsAt at h
-  simp only [CFSG.KC.LQT.P.letB_eq] at h
+  simp only [E6Std.letB_eq'] at h
   rw [hE k hk] at h
   cases hv : Nat.beq (CL k) 0
   · rw [hv] at h
@@ -45,8 +47,8 @@ theorem clsAt_sound {n w : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216) {N nR :
       dsimp only at h
       obtain ⟨h1, h⟩ := CFSG.KC.LQT.P.andB_iff.1 h
       obtain ⟨h2, h3⟩ := CFSG.KC.LQT.P.andB_iff.1 h
-      rw [CFSG.KC.LQT.P.blt_iff] at h1 h2
-      rw [CFSG.KC.LQT.P.beq_iff] at h3
+      rw [blt_eq_true] at h1 h2
+      rw [beq_eq_true] at h3
       refine Or.inr (Or.inr ⟨_, h1, _, h2, henc.inj ?_⟩)
       rw [henc.enc_mul, henc.enc_mul, ← hE _ h2, ← hE _ (hR _ h1)]
       exact h3
@@ -57,14 +59,14 @@ theorem clsAt_sound {n w : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216) {N nR :
         change CL k - 1 < n
         omega
       refine Or.inr (Or.inl fun he => ?_)
-      rw [CFSG.KC.LQT.P.notB_iff, CFSG.KC.LQT.P.beq_iff] at h
+      rw [CFSG.KC.LQT.P.notB_iff, beq_eq_true] at h
       apply h
       rw [pg_wcode_nat hw' (el k) hi, pg_wcode hw' (el k)]
       have := congrArg (fun σ : Perm (Fin n) => ((σ ⟨_, hi⟩ : Fin n) : ℕ)) he
       simpa [Perm.mul_apply] using this
   · rw [hv] at h
     dsimp only at h
-    rw [CFSG.KC.LQT.P.beq_iff, ← henc.enc_one] at h
+    rw [beq_eq_true, ← henc.enc_one] at h
     exact Or.inl (henc.inj h)
 
 theorem invCls_sound {n w : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216)

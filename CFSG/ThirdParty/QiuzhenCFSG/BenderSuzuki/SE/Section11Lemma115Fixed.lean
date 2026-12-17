@@ -134,7 +134,7 @@ public theorem lemma115_fixedPoint_transport_of_prime
     constructor
     · have hx0Stab : x0 ∈ MulAction.stabilizer X alpha :=
         MulAction.mem_stabilizer_iff.mpr hx0Alpha
-      simpa [D, alpha, baseCoset_stabilizer] using hx0Stab
+      simpa [D, alpha, MulAction.stabilizer_quotient] using hx0Stab
     · have hx0Stab : x0 ∈ MulAction.stabilizer X beta :=
         MulAction.mem_stabilizer_iff.mpr hx0Beta
       simpa [D, beta, conjugateCoset_stabilizer, ht.inv_eq_self] using hx0Stab
@@ -147,7 +147,7 @@ public theorem lemma115_fixedPoint_transport_of_prime
           _ = alpha := hsBeta
       have hstStab : s * t ∈ MulAction.stabilizer X alpha :=
         MulAction.mem_stabilizer_iff.mpr hstAlpha
-      simpa [D, alpha, baseCoset_stabilizer] using hstStab
+      simpa [D, alpha, MulAction.stabilizer_quotient] using hstStab
     · have hstBeta : (s * t) • beta = beta := by
         calc
           (s * t) • beta = s • (t • beta) := by rw [mul_smul]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.L4ExclClassicalE32
 public import CFSG.ClassicalGroups.SpecialLinear.DiagonalTorusRank
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -11,17 +12,13 @@ open CFSG.CGT.Stroth77.L4Sylow CFSG.Open CFSG.RankThree.PartOne.SLB4A
   CFSG.ClassicalGroups.SpecialLinear
 open scoped Matrix
 
-theorem pow_mod_eq_of_pow_eq_one {M : Type*} [Monoid M] {x : M} {k : ℕ} (hx : x ^ k = 1)
-    (m : ℕ) : x ^ (m % k) = x ^ m := by
-  conv_rhs => rw [← Nat.mod_add_div m k, pow_add, pow_mul, hx, one_pow, mul_one]
-
 @[expose] def zmodFourPow {M : Type*} [Monoid M] (ι : M) (hι : ι ^ 4 = 1) :
     Multiplicative (ZMod 4) →* M where
   toFun a := ι ^ (Multiplicative.toAdd a).val
   map_one' := by
     rw [toAdd_one, ZMod.val_zero, pow_zero]
   map_mul' a b := by
-    rw [toAdd_mul, ZMod.val_add, pow_mod_eq_of_pow_eq_one hι, pow_add]
+    rw [toAdd_mul, ZMod.val_add, pow_mod_eq hι, pow_add]
 
 theorem zmodFourPow_apply {M : Type*} [Monoid M] (ι : M) (hι : ι ^ 4 = 1)
     (a : Multiplicative (ZMod 4)) : zmodFourPow ι hι a = ι ^ (Multiplicative.toAdd a).val :=

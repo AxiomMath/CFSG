@@ -31,14 +31,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -47,14 +39,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Fi22
 public import CFSG.Sporadic.FischerOddCore.Fi23T2Card
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -64,18 +50,16 @@ public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.Walter.JRFacts
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
-public import Certificates.Certificate13622Base
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -316,8 +300,6 @@ theorem land511 (i : Nat) : Nat.land i (nat_lit 511) = i % 512 :=
 
 theorem shr1 (i : Nat) : Nat.shiftRight i (nat_lit 1) = i / 2 := Nat.shiftRight_eq_div_pow i 1
 
-theorem land1 (i : Nat) : Nat.land i (nat_lit 1) = i % 2 := Nat.and_two_pow_sub_one_eq_mod i 1
-
 theorem pw_mem {R : Nat → Nat → Prop} : ∀ {l : List Nat}, l.Pairwise R → ∀ {a b : Nat},
     a ∈ l → b ∈ l → a ≠ b → R a b ∨ R b a
   | [], _, _, _, ha, _, _ => absurd ha List.not_mem_nil
@@ -337,7 +319,7 @@ theorem subP_cons (a : Nat) (l : List Nat) (s x : Nat) :
     subP (a :: l) s x = if s % 2 = 1 then gL a (subP l (s / 2) x) else subP l (s / 2) x := by
   change strictN (subP l (Nat.shiftRight s (nat_lit 1)) x) (fun y =>
     nIf(Nat.beq (Nat.land s (nat_lit 1)) (nat_lit 1), gL a y, y)) = _
-  rw [strictN_eq, nIf_eq, shr1, land1]
+  rw [CFSG.KS.QMdlK.strictN_q, CFSG.KC.SlpM.chk_nIf, shr1, CFSG.land_one]
   by_cases h : s % 2 = 1
   · rw [ite_eq_left h, ite_eq_left (by rw [h]; rfl)]
   · rw [ite_eq_right h, ite_eq_right (fun e => h (Nat.eq_of_beq_eq_true e))]
@@ -436,12 +418,12 @@ theorem LS_lt' {l x : Nat} (hl : l < 42) (hx : x < 31671) : CFSG.KD.Fi23S.LS l x
 theorem idx_conj {u i p : Nat} (hu : u < 1806) (hi : i < 262144) (hp : p < 31671) :
     idx 31671 (cE u * eL i * (cE u)⁻¹) p = cjL u i p := by
   unfold cE cjL
-  rw [nIf_eq]
+  rw [CFSG.KC.SlpM.chk_nIf]
   by_cases h : u < 42
   · rw [ite_eq_left h, ite_eq_left (Nat.blt_eq.mpr h), lG_inv, idx_mul, idx_mul,
       idx_lG (invL_lt42 h) hp, idx_e hi (LS_lt' (invL_lt42 h) hp),
       idx_lG h (gL_lt hi (LS_lt' (invL_lt42 h) hp))]
-  · rw [ite_eq_right h, ite_eq_right (fun e => h (Nat.blt_eq.mp e)), strictN_eq, strictN_eq, strictN_eq]
+  · rw [ite_eq_right h, ite_eq_right (fun e => h (Nat.blt_eq.mp e)), CFSG.KS.QMdlK.strictN_q, CFSG.KS.QMdlK.strictN_q, CFSG.KS.QMdlK.strictN_q]
     have ha : (u - 42) / 42 < 42 := by omega
     have hb : (u - 42) % 42 < 42 := Nat.mod_lt _ (by decide)
     change idx 31671 (CFSG.Perm.pairG sylG ((u - 42) / 42) * CFSG.Perm.pairG sylG ((u - 42) % 42) *
@@ -459,12 +441,7 @@ theorem idx_conj {u i p : Nat} (hu : u < 1806) (hi : i < 262144) (hp : p < 31671
 
 attribute [local irreducible] eL cE
 
-theorem eq_six {x y : CFSG.Sporadic.Fi23.J} (h : ∀ t < 6, idx 31671 x t = idx 31671 y t) : x = y :=
-  CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base h
-
-theorem card_T : Nat.card (slvl 0) = 262144 := CFSG.Sporadic.Fi23.card_slvl_zero
-
-theorem finite_T : Finite (slvl 0) := Nat.finite_of_card_ne_zero (by rw [card_T]; norm_num)
+theorem finite_T : Finite (slvl 0) := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi23.card_slvl_zero]; norm_num)
 
 theorem lt_of_six {t : Nat} (ht : t < 6) : t < 31671 := by omega
 
@@ -488,7 +465,7 @@ theorem large_leaf (x : ↥(slvl 0)) (hx : IsLargeInv x) :
     apply hx.2.1
     apply Subtype.ext
     rw [hxi, Subgroup.coe_one]
-    apply eq_six
+    apply CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base
     intro t ht
     rw [idx_e hi (lt_of_six ht), idx_one]
     exact hfix t ht
@@ -521,7 +498,7 @@ theorem large_leaf (x : ↥(slvl 0)) (hx : IsLargeInv x) :
           (by rw [List.getElem_map, List.getElem_map]; exact hky)
         exact Fin.ext e2
       have hc9 := card_cent_mul_le x g hinj
-      rw [card_T] at hc9
+      rw [CFSG.Sporadic.Fi23.card_slvl_zero] at hc9
       have hl := hx.2.2
       omega
 
@@ -537,7 +514,7 @@ theorem large_comm (x y : ↥(slvl 0)) (hx : IsLargeInv x) (hy : IsLargeInv y) :
       · exact fun t ht => (commK_spec h t ht).symm
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, hxa, hyb]
-  apply eq_six
+  apply CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base
   intro t ht
   rw [idx_mul, idx_mul, idx_e hb (lt_of_six ht), idx_e ha (lt_of_six ht),
     idx_e ha (gL_lt hb (lt_of_six ht)), idx_e hb (gL_lt ha (lt_of_six ht))]
@@ -584,7 +561,7 @@ theorem class_closed {l : List Nat} (hcl : clK l = true) {g : CFSG.Sporadic.Fi23
     obtain ⟨hyb, hconj⟩ := hall y hy
     obtain ⟨z, hz, hzx⟩ := conjIn_spec (hconj t ht)
     have hzb := (hall z hz).1
-    have e : CFSG.Perm.pairG sylG t * eL y = eL z * CFSG.Perm.pairG sylG t := eq_six fun x hx => by
+    have e : CFSG.Perm.pairG sylG t * eL y = eL z * CFSG.Perm.pairG sylG t := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun x hx => by
       rw [idx_mul, idx_mul, idx_e hyb (lt_of_six hx), idx_lG ht (gL_lt hyb (lt_of_six hx)),
         idx_lG ht (lt_of_six hx), idx_e hzb (LS_lt' ht (lt_of_six hx))]
       exact hzx x hx
@@ -634,7 +611,7 @@ theorem large_of {b : Nat} {l : List Nat} (hb : b < 262144) (hhd : hd l = b)
   refine ⟨?_, ?_, ?_⟩
   · apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_one]
-    apply eq_six
+    apply CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base
     intro t ht
     rw [idx_mul, idx_e hb (lt_of_six ht), idx_e hb (gL_lt hb (lt_of_six ht)), idx_one]
     exact hsq t ht
@@ -666,7 +643,7 @@ theorem large_of {b : Nat} {l : List Nat} (hb : b < 262144) (hhd : hd l = b)
         (g : J) * eL b * (g : J)⁻¹
       rw [dite_eq_left hzb, e]
     have h8 := card_le_cent (⟨eL b, eL_mem _ hb⟩ : ↥(slvl 0)) (l.map f) hS hc
-    rw [card_T] at h8
+    rw [CFSG.Sporadic.Fi23.card_slvl_zero] at h8
     have h15 : (2 : ℕ) ^ 15 = 32768 := by norm_num
     rw [h15]
     omega
@@ -791,17 +768,10 @@ theorem V_mem : ∀ v ∈ V, v ∈ Subgroup.closure {x : ↥(slvl 0) | IsLargeIn
   obtain ⟨r, hr, rfl⟩ := B_spec ha
   exact basis_large hr h
 
-theorem factorization_two_pow_mul' (k m : ℕ) (hm : ¬ 2 ∣ m) :
-    (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 theorem card_T_sylow : Nat.card (slvl 0) = 2 ^ (Nat.card CFSG.Sporadic.Fi23.J).factorization 2 := by
-  rw [card_T, CFSG.Sporadic.Fi23.card_J,
+  rw [CFSG.Sporadic.Fi23.card_slvl_zero, CFSG.Sporadic.Fi23.card_J,
     show (4089470473293004800 : ℕ) = 2 ^ 18 * 15600091832325 by norm_num,
-    factorization_two_pow_mul' 18 15600091832325 (by norm_num)]
+    CFSG.factorization_two_pow_mul 18 15600091832325 (by norm_num)]
   norm_num
 
 theorem t2_facts : ∃ T : Sylow 2 CFSG.Sporadic.Fi23.J,

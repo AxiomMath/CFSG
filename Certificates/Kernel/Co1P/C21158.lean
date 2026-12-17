@@ -11,26 +11,6 @@ open CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.KC.Co1P CFSG.KD.Co1P CFSG.KD.Co1B CFSG.KLie
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Patterson.Native
   CFSG.Sporadic.Co1Patterson.TwistNative CertificateChecks.KernelCo1B
 
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ i h => absurd h (Nat.not_lt_zero i), fun _ => rfl⟩
-  | succ n ih =>
-    change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact h2 i hi
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (by omega)⟩
-
 theorem QG_eq : QG = IQK := rfl
 
 theorem twoAQ_get {l : Nat} (hl : l < 8) :
@@ -75,11 +55,11 @@ theorem qae_at (y : Nat) :
       qaeAt (wK 64) (wK 128) y := by
   rw [repXi_eq, repX_eq, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW, qPts_contains, CFSG.KC.Co1B.one_eq,
     qRows_eq, pRows_eq, CFSG.KC.F2W.mul_unpackW, beq_unpack, beq_unpack, beq_unpack, beq_unpack]
-  simp only [qaeAt, orB_eq, notB_eq, Bool.or_assoc]
+  simp only [qaeAt, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc]
   rfl
 
 theorem qae : qaeOK = true := by
-  have h := (allN_iff _ _).1 qae_chk
+  have h := (CFSG.KC.SortTree.allN_iff _ _).1 qae_chk
   unfold qaeOK
   rw [List.all_eq_true]
   intro c hc
@@ -88,23 +68,18 @@ theorem qae : qaeOK = true := by
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
   exact ⟨(qae_at _).trans h1, (qae_at _).trans h2⟩
 
-theorem eqK_refl (A : Nat) : eqK A A = true := Nat.beq_refl _
-
-theorem unpack_eq {A B : Nat} (h : eqK A B = true) : unpackR 24 A = unpackR 24 B :=
-  eq_of_beq ((beq_unpack A B).trans h)
-
 theorem edge : edgeElemOK = true := by
   have hk : edgeK (getL oneK GDS 94) (getL oneK GDIS 94) (getL oneK GDS 92) (getL oneK GDIS 92) =
       true := edge_chk
   unfold edgeK at hk
-  simp only [andB_eq, Bool.and_eq_true] at hk
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hk
   obtain ⟨e1, e2, e3, e4, e5, hcj, hu⟩ := hk
   unfold conjEK at hcj
-  simp only [andB_eq, Bool.and_eq_true] at hcj
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hcj
   obtain ⟨⟨⟨hc1, hc2⟩, hsq⟩, hconj⟩ := hcj
   have hinv : inv (unpackR 24 (repK 1)) = unpackR 24 (repK 1) := by
     apply inv_sound'
-    rw [andB_eq, andB_eq, hc1, hsq]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, hc1, hsq]
     rfl
   have hs := edge_small
   simp only [Bool.and_eq_true] at hs
@@ -115,19 +90,19 @@ theorem edge : edgeElemOK = true := by
     by simpa using s5⟩
   · rw [gEl_eq, gElInv_eq, pRows_eq, qRows_eq, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW,
       CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq e1
+    exact CFSG.KC.Co1BSpin.beq_of_eqK e1
   · rw [y0Idx, gEl_eq, gElInv_eq, qRows_eq, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq e2
+    exact CFSG.KC.Co1BSpin.beq_of_eqK e2
   · rw [y0Idx, gEl_eq, gElInv_eq, pRows_eq, qRows_eq, CFSG.KC.F2W.mul_unpackW,
       CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq e3
+    exact CFSG.KC.Co1BSpin.beq_of_eqK e3
   · rw [qRows_eq, yprodRow_W, iotaA_K, CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq e4
+    exact CFSG.KC.Co1BSpin.beq_of_eqK e4
   · rw [pRows_eq, yprodRow_W]
-    exact unpack_eq e5
+    exact CFSG.KC.Co1BSpin.beq_of_eqK e5
   · unfold CFSG.Sporadic.Co1Patterson.TwistNative.conjOK
     rw [repRows_eq, hinv, CFSG.KC.F2W.mul_unpackW, CFSG.KC.Co1B.one_eq, beq_unpack]
-    have hc := (allN_iff _ _).1 hconj
+    have hc := (CFSG.KC.SortTree.allN_iff _ _).1 hconj
     refine Bool.and_eq_true_iff.2 ⟨?_, List.all_eq_true.2 fun k hk => ?_⟩
     · have : mulK (repK 1) (repK 1) = oneK := Nat.eq_of_beq_eq_true hsq
       rw [show CFSG.KC.F2W.mulW 24 (repK 1) (repK 1) = mulK (repK 1) (repK 1) from
@@ -135,7 +110,7 @@ theorem edge : edgeElemOK = true := by
       exact (eqK_refl oneK)
     · have h1 := hc k (List.mem_range.1 hk)
       rw [yRow_W, yprodRow_W, iotaA_K]
-      simp only [CFSG.KC.F2W.mul_unpackW, beq_unpack, orB_eq] at h1 ⊢
+      simp only [CFSG.KC.F2W.mul_unpackW, beq_unpack, CFSG.KC.HeAutK.oB_eq] at h1 ⊢
       exact h1
   · rw [List.all_eq_true]
     intro c hc

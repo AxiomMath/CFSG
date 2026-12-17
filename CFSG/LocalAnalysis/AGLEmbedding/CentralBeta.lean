@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ComponentCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -22,9 +25,6 @@ private theorem card_le_of_isCyclic_of_forall_pow (p : ℕ) (hp : 0 < p) {D : Su
   rw [← hg]
   exact Nat.le_of_dvd hp (orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hDp g g.2)))
 
-private theorem pRank_le_one_of_isCyclic {p : ℕ} (hp : p.Prime) {C : Subgroup X}
-    (hC : IsCyclic C) : Open.pRank p C ≤ 1 := CFSG.SectionRank.pRank_le_one_of_isCyclic hp hC
-
 private theorem mem_zpowers_of_isCyclic {p : ℕ} (hp : p.Prime) {T : Subgroup X}
     (hT : IsCyclic T) {a b : X} (haT : a ∈ T) (ha : orderOf a = p) (hbT : b ∈ T)
     (hb : b ^ p = 1) : b ∈ Subgroup.zpowers a := by
@@ -32,29 +32,8 @@ private theorem mem_zpowers_of_isCyclic {p : ℕ} (hp : p.Prime) {T : Subgroup X
   let _ : CommGroup T := IsCyclic.commGroup
   have hab : Commute a b := congrArg Subtype.val (mul_comm (⟨a, haT⟩ : T) ⟨b, hbT⟩)
   have h2 := two_le_pRank_of_commute_of_not_mem_zpowers hp ha hb hba hab haT hbT
-  have h1 := pRank_le_one_of_isCyclic hp hT
+  have h1 := SectionRank.pRank_le_one_of_isCyclic hp hT
   omega
-
-private theorem commute_of_mem_normalizer_zpowers {p : ℕ} (hp : p.Prime) {t v : X}
-    (ht : orderOf t = p) (hv : v ∈ Subgroup.normalizer (Subgroup.zpowers t : Set X))
-    (hvp : v ^ p = 1) : Commute v t := by
-  have hle := card_le_card_inf_centralizer_pow hp
-    (isElemAbelian_zpowers (ht ▸ pow_orderOf_eq_one t)) hv hvp
-  rw [Nat.card_zpowers, ht] at hle
-  have hdvd : Nat.card (Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) :
-      Subgroup X) ∣ p := by
-    have := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.zpowers t ⊓
-      Subgroup.centralizer ({v} : Set X) ≤ Subgroup.zpowers t)
-    rwa [Nat.card_zpowers, ht] at this
-  rcases (Nat.dvd_prime hp).mp hdvd with h1 | hpc
-  · rw [h1, one_pow] at hle
-    exact absurd hle (by have := hp.one_lt; omega)
-  · have heq : Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) = Subgroup.zpowers t :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hpc, Nat.card_zpowers, ht])
-    have htC : t ∈ Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) := by
-      rw [heq]
-      exact Subgroup.mem_zpowers t
-    exact (Subgroup.mem_centralizer_singleton_iff.mp htC.2).symm
 
 end Cyclic
 
@@ -77,7 +56,7 @@ theorem normalizer_inf_le_of_isCyclic_of_center (h : ReducedNongeneration p X R 
   have hnorm : ∀ g : X, g * t * g⁻¹ ∈ (R : Subgroup X) ⊓ K →
       g ∈ Subgroup.normalizer (Subgroup.zpowers t : Set X) := by
     intro g hg
-    apply mem_normalizer_of_conj_map_le
+    apply CFSG.mem_normalizer_of_map_conj_le
     rw [MonoidHom.map_zpowers]
     exact Subgroup.zpowers_le.mpr (hconj g hg)
   have hRconj : ∀ v ∈ (R : Subgroup X), v * t * v⁻¹ ∈ (R : Subgroup X) ⊓ K := fun v hv =>
@@ -108,7 +87,7 @@ theorem normalizer_inf_le_of_isCyclic_of_center (h : ReducedNongeneration p X R 
         (pRank_mono p hp le_sup_right)))).trans h.weakCore_le
   intro g hg
   apply hNQ
-  apply mem_normalizer_of_conj_map_le
+  apply CFSG.mem_normalizer_of_map_conj_le
   rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   refine sup_le ((Subgroup.zpowers_le.mpr ?_).trans le_sup_left) (Subgroup.zpowers_le.mpr ?_)
@@ -144,7 +123,7 @@ theorem isCyclic_inf_centralizer_of_not_mem_of_center (h : ReducedNongeneration 
   have hp := h.prime
   by_contra hnc
   obtain ⟨F, hF, hFel, hFcard⟩ := exists_isElemAbelian_card_sq_of_two_le_pRank hp
-    (two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (R.isPGroup.to_le inf_le_left) hnc)
+    (LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (R.isPGroup.to_le inf_le_left) hnc)
   obtain ⟨t, ⟨htR, htK⟩, ht, -⟩ := exists_mem_sylow_inf_component hp h.ne_two h.core_eq_bot R hK
   have hFC : F ≤ Subgroup.centralizer (K : Set X) := hF.trans inf_le_right
   have htF : t ∉ F := by
@@ -239,7 +218,7 @@ theorem rankOneLieAutFacts_of_not_mem (h : ReducedNongeneration p X R X₀)
   rcases hKF K hsimple hnonab hcat p hp h.ne_two T hTne hcond with hAut | hfacts
   · exfalso
     have hineq := pRank_le_pRank_inf_centralizer_add_pRank_map_conjNormal hp K (R : Subgroup X)
-    have h1 := pRank_le_one_of_isCyclic hp hcycC
+    have h1 := SectionRank.pRank_le_one_of_isCyclic hp hcycC
     have h2 := (pRank_mono p hp (le_top : (R : Subgroup X).map (MulAut.conjNormal (H := K)) ≤
       ⊤)).trans hAut
     have h3 := hineq.trans (Nat.add_le_add h1 h2)

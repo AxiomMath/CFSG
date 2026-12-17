@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillSignBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -99,7 +100,7 @@ theorem card_Gq_of {u : Bool} (hc : OqChecks u) :
     rw [List.map_map]
     exact (strictSorted_pairwise _ hsort).nodup
   rw [← Nat.card_congr (Equiv.ofBijective φ hbij), Nat.card_prod,
-    card_mem_list (List.Nodup.of_map (· % 64) hnd), card_mem_list hndS, hlR, hstab,
+    CFSG.card_subtype_mem_list (List.Nodup.of_map (· % 64) hnd), CFSG.card_subtype_mem_list hndS, hlR, hstab,
     List.length_map, hlS]
   cases u <;> rfl
 

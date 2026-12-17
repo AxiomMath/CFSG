@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenPerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecOverCent
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarMain
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmallSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -88,35 +89,6 @@ theorem card_inf_inf_centralizer (h : Setting G L n) (d : Cyc L Q z) (T : ShapeT
   rw [← card_comap_permHom h d T e, ← key]
   exact (Nat.card_congr (subgroupOfEquivOfLe (le_trans inf_le_left inf_le_left)).toEquiv).symm
 
-omit [Finite G] in
-theorem card_inf_centralizer_conj (g a b : G) :
-    Nat.card (centralizer ({g * a * g⁻¹} : Set G) ⊓ centralizer ({g * b * g⁻¹} : Set G) :
-        Subgroup G) =
-      Nat.card (centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G) : Subgroup G) := by
-  have hconj : ∀ (x w : G), x * (g * w * g⁻¹) = (g * w * g⁻¹) * x →
-      g⁻¹ * x * g * w = w * (g⁻¹ * x * g) := by
-    intro x w hx
-    calc g⁻¹ * x * g * w = g⁻¹ * (x * (g * w * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * w * g⁻¹) * x) * g := by rw [hx]
-      _ = w * (g⁻¹ * x * g) := by group
-  have hconj' : ∀ (y w : G), y * w = w * y →
-      g * y * g⁻¹ * (g * w * g⁻¹) = (g * w * g⁻¹) * (g * y * g⁻¹) := by
-    intro y w hy
-    calc g * y * g⁻¹ * (g * w * g⁻¹) = g * (y * w) * g⁻¹ := by group
-      _ = g * (w * y) * g⁻¹ := by rw [hy]
-      _ = g * w * g⁻¹ * (g * y * g⁻¹) := by group
-  refine Nat.card_congr ⟨fun x => ⟨g⁻¹ * x * g, ?_⟩, fun y => ⟨g * y * g⁻¹, ?_⟩, ?_, ?_⟩
-  · obtain ⟨hxa, hxb⟩ := mem_inf.1 x.2
-    exact mem_inf.2 ⟨mem_centralizer_singleton_iff.2
-      (hconj x a (mem_centralizer_singleton_iff.1 hxa)),
-      mem_centralizer_singleton_iff.2 (hconj x b (mem_centralizer_singleton_iff.1 hxb))⟩
-  · obtain ⟨hya, hyb⟩ := mem_inf.1 y.2
-    exact mem_inf.2 ⟨mem_centralizer_singleton_iff.2
-      (hconj' y a (mem_centralizer_singleton_iff.1 hya)),
-      mem_centralizer_singleton_iff.2 (hconj' y b (mem_centralizer_singleton_iff.1 hyb))⟩
-  · intro x; ext; simp [mul_assoc]
-  · intro y; ext; simp [mul_assoc]
-
 section Ten
 
 theorem card_centralizer_ten {σ : Perm (Fin 10)} (h2 : σ * σ = 1) :
@@ -128,8 +100,8 @@ theorem card_centralizer_ten {σ : Perm (Fin 10)} (h2 : σ * σ = 1) :
 theorem card_cycleType_le_five {σ : Perm (Fin 10)} (h2 : σ * σ = 1) :
     Multiset.card σ.cycleType ≤ 5 := by
   have h1 := card_support_eq_two_mul_card_cycleType h2
-  have h3 : σ.support.card ≤ 10 := by
-    have := Finset.card_le_univ σ.support
+  have h3 : σ.supportFinset.card ≤ 10 := by
+    have := Finset.card_le_univ σ.supportFinset
     rwa [Fintype.card_fin] at this
   omega
 
@@ -181,7 +153,7 @@ theorem false_of_centralizer_swap_le (h : Setting G L 10) (d : Cyc L Q z) (T : S
   have hζ2 : ζ * ζ = 1 := hperm2 hz'C hz'2
   have hN₁ := card_inf_centralizer h d T e haC
   have hN₁' := card_inf_centralizer h d T e hz'C
-  have hconjza := card_inf_centralizer_conj g a z
+  have hconjza := card_inf_conj g a z
   rw [hga, ← hz', inf_comm (centralizer ({a} : Set G))] at hconjza
   have hσζ : Nat.card (centralizer ({σ} : Set (Perm (Fin 10)))) =
       Nat.card (centralizer ({ζ} : Set (Perm (Fin 10)))) := by
@@ -213,10 +185,10 @@ theorem false_of_centralizer_swap_le (h : Setting G L 10) (d : Cyc L Q z) (T : S
   have hk1 : k ≠ 1 := by
     intro h1
     have hsw : σ.IsSwap := by
-      rw [← card_support_eq_two, card_support_eq_two_mul_card_cycleType hσ2, ← hk, h1]
+      rw [← card_supportFinset_eq_two, card_support_eq_two_mul_card_cycleType hσ2, ← hk, h1]
     have hle := hC a haC hsw
     have hCa : Nat.card (centralizer ({a} : Set G)) = 2 * Nat.factorial 10 := by
-      have := nat_card_centralizer_conj g⁻¹ z
+      have := natCard_centralizer_conj g⁻¹ z
       rw [inv_inv] at this
       rw [ha, this]
       exact card_centralizer_eq_two_mul_factorial h d T.card T.cent T.outer T.sq e
@@ -225,9 +197,9 @@ theorem false_of_centralizer_swap_le (h : Setting G L 10) (d : Cyc L Q z) (T : S
     rw [heq, hCa, card_centralizer_ten hσ2, ← hk, h1] at hN₁
     norm_num [Nat.factorial] at hN₁
   obtain ⟨τ, hτ⟩ : (σ.cycleFactorsFinset).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, Ne, cycleFactorsFinset_eq_empty_iff]
+    rw [← Finset.ne_empty_iff_nonempty, Ne, cycleFactorsFinset_eq_empty_iff]
     exact hσ1
-  have hτsw : τ.IsSwap := card_support_eq_two.1 (card_supp_eq_two_of_mem_cycleFactorsFinset hσ2 hτ)
+  have hτsw : τ.IsSwap := card_supportFinset_eq_two.1 (card_supp_eq_two_of_mem_cycleFactorsFinset hσ2 hτ)
   have hτσ : τ * σ = σ * τ := (self_mem_cycle_factors_commute hτ).eq
   set x : G := (swapIota h d T e τ : G) with hx
   have hxC : x ∈ centralizer ({z} : Set G) := swapIota_mem_centralizer h d T e τ
@@ -272,7 +244,7 @@ theorem false_of_centralizer_swap_le (h : Setting G L 10) (d : Cyc L Q z) (T : S
         centralizer ({y} : Set G) ⊓ centralizer ({a} : Set G) := by
       rw [inf_comm (centralizer ({z} : Set G)), inf_assoc, inf_comm (centralizer ({z} : Set G)),
         ← inf_assoc, inf_eq_left.2 (le_trans inf_le_left hle)]
-    have hconj := card_inf_centralizer_conj g a y
+    have hconj := card_inf_conj g a y
     rw [hga, inf_comm (centralizer ({a} : Set G))] at hconj
     have hN₃ := card_inf_centralizer h d T e hy'
     have hmain := card_centralizer_inf_mul_card_cycleType hσ2 hτ

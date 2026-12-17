@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentOrthFactor
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLCellSpBlock
 import CFSG.RankThree.PartOne.KC.OrthogonalFixedRestrict
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 

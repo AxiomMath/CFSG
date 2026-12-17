@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34T0Card
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -53,8 +55,8 @@ theorem lemma313 (c : Cfg34 X T P Q x z f h) (hQ : QShapeFacts) (h37 : Lemma37 T
   obtain ⟨-, -, -, hQ4⟩ :=
     hQ X T Q x c.T_pgroup c.Q_le c.Q_norm c.x_mem_Q c.x_order c.x_central c.Q_shape
   have hxZ0 : x ∈ Z0 T := mem_Z0 c.x_mem c.x_sq c.x_central
-  have hRz : z ∈ P ⊔ Q := mem_sup_left c.z_mem
-  have hRx : x ∈ P ⊔ Q := mem_sup_right c.x_mem_Q
+  have hRz : z ∈ P ⊔ Q := Subgroup.mem_sup_left c.z_mem
+  have hRx : x ∈ P ⊔ Q := Subgroup.mem_sup_right c.x_mem_Q
   have hzn : ∀ n ∈ normalizer (P : Set X), n⁻¹ * z * n = z := by
     intro n hn
     have hiff := Subgroup.mem_normalizer_iff.1 hn
@@ -82,7 +84,7 @@ theorem lemma313 (c : Cfg34 X T P Q x z f h) (hQ : QShapeFacts) (h37 : Lemma37 T
       calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
         _ = 1 := by rw [h1]; group
     have hax_comm : a * x = x * a := c.PQ_comm a ha x c.x_mem_Q
-    rcases zpow_involution_cases c.x_sq k with hk | hk
+    rcases zpow_eq_one_or_eq c.x_sq k with hk | hk
     ·
       rw [hk, mul_one] at hax'
       have ha2 : a * a = 1 := by rw [hax']; exact hy2
@@ -131,7 +133,7 @@ theorem lemma313 (c : Cfg34 X T P Q x z f h) (hQ : QShapeFacts) (h37 : Lemma37 T
   have hshear : ∀ w ∈ T, w * w = 1 → (∀ a ∈ P, w * a = a * w) → w ∉ Q ⊔ zpowers z →
       Shearing P z w := by
     intro w hwT hw2 hwP hwQ
-    refine ⟨fun hwz => hwQ (by rw [hwz]; exact mem_sup_right (mem_zpowers z)), ?_⟩
+    refine ⟨fun hwz => hwQ (by rw [hwz]; exact Subgroup.mem_sup_right (mem_zpowers z)), ?_⟩
     exact c.kf_shear w hwT hw2 hwP hwQ
   obtain ⟨f₀, g, hf₀, hgN, hu, hext, hCT⟩ := h312
   have hgz : g⁻¹ * z * g = z := hzn g hgN
@@ -222,8 +224,8 @@ theorem lemma313 (c : Cfg34 X T P Q x z f h) (hQ : QShapeFacts) (h37 : Lemma37 T
         have e : u * (u * f₀) = f₀ := by rw [← mul_assoc, hu2, one_mul]
         rwa [e] at this
     exact hxns' g⁻¹ hn (by rw [← heq]; exact hsh)
-  have hxQz : x ∈ Q ⊔ zpowers z := mem_sup_left c.x_mem_Q
-  have hzQz : z ∈ Q ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hxQz : x ∈ Q ⊔ zpowers z := Subgroup.mem_sup_left c.x_mem_Q
+  have hzQz : z ∈ Q ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   have hxz : x * z = z * x := c.z_cent_T x c.x_mem
   have key : ∀ q ∈ Q, q * q = 1 → q ≠ 1 → (q = g⁻¹ * x * g ∨ q = g⁻¹ * x * g * z) →
       g⁻¹ * x * g = x := by
@@ -303,7 +305,7 @@ theorem lemma313 (c : Cfg34 X T P Q x z f h) (hQ : QShapeFacts) (h37 : Lemma37 T
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hzz
   have hdec' : q₀ * z ^ k = g⁻¹ * x * g := hdec
   have hxg : g⁻¹ * x * g = x := by
-    rcases zpow_involution_cases c.z_sq k with hk | hk
+    rcases zpow_eq_one_or_eq c.z_sq k with hk | hk
     · rw [hk, mul_one] at hdec'
       exact key q₀ hq₀ (by rw [hdec']; exact hx'2) (by rw [hdec']; exact hx'1) (Or.inl hdec')
     · rw [hk] at hdec'
@@ -342,6 +344,6 @@ theorem lemma313 (c : Cfg34 X T P Q x z f h) (hQ : QShapeFacts) (h37 : Lemma37 T
   have hf₀Q : f₀ ∈ Q := by
     rw [← hNT]
     exact ⟨hf₀N, hf₀T⟩
-  exact hf₀R (mem_sup_right hf₀Q)
+  exact hf₀R (Subgroup.mem_sup_right hf₀Q)
 
 end CFSG.GH74.GLS.C3.Layer1.P34

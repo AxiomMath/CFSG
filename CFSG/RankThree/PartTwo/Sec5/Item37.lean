@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec5.Hyp
 import CFSG.RankThree.PartTwo.Sec5.Bender.Core
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -67,7 +68,7 @@ theorem le_centralizer_of_le_centralizer_elemAbelian [Finite X] {p : ℕ} [Fact 
     have hdA : d ∈ A :=
       hΩ d (Subgroup.mem_inf.mpr ⟨(le_sup_right : P ≤ A ⊔ P) hdQ.1, hdQ.2⟩) (hDexp d hd)
     exact Subgroup.mem_centralizer_iff.mp (hKA hk) d hdA
-  have hA3 : IsPGroup p A := isPGroup_of_isElemAbelian hA
+  have hA3 : IsPGroup p A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA
   have hPA : IsPGroup p ((P ⊔ A : Subgroup X)) := IsPGroup.to_sup_of_normal_left' hP hA3 hAP
   have hKT : K ≤ Subgroup.normalizer ((P ⊔ A : Subgroup X) : Set X) := fun k hk =>
     Subgroup.inf_normalizer_le_normalizer_sup P A
@@ -76,7 +77,7 @@ theorem le_centralizer_of_le_centralizer_elemAbelian [Finite X] {p : ℕ} [Fact 
       (((P ⊔ A) ⊓ Subgroup.centralizer (A : Set X) : Subgroup X) : Set X) := by
     refine le_trans ?_ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr
       (sup_inf_centralizer_le hAP hAcen)))
-    rw [Source.centralizer_sup_eq]
+    rw [centralizer_sup_eq_inf]
     exact le_inf hKQ hKA
   have h := Source.le_centralizer_of_le_centralizer_inf_centralizer hPA hK le_sup_right hKT hKA hfix
   exact h.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
@@ -200,7 +201,7 @@ theorem bender [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup
     apply hne
     apply (hbot_iff P).mpr
     have hA0p : IsPGroup p (A ⊓ Subgroup.centralizer (S : Set X) : Subgroup X) :=
-      (isPGroup_of_isElemAbelian hA).to_le inf_le_left
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA).to_le inf_le_left
     have hPA0 : IsPGroup p ((P ⊔ (A ⊓ Subgroup.centralizer (S : Set X)) : Subgroup X)) :=
       IsPGroup.to_sup_of_normal_left' hP hA0p (fun x hx => hAP (Subgroup.mem_inf.mp hx).1)
     have hKT : S ≤ Subgroup.normalizer
@@ -216,7 +217,7 @@ theorem bender [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup
           Subgroup X) : Set X) := by
       refine le_trans ?_ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr
         (sup_inf_centralizer_le (fun x hx => hAP (Subgroup.mem_inf.mp hx).1) hA0cen)))
-      rw [Source.centralizer_sup_eq]
+      rw [centralizer_sup_eq_inf]
       exact le_inf h1 hSA0
     have h2 := Source.le_centralizer_of_le_centralizer_inf_centralizer hPA0 hS le_sup_right hKT
       hSA0 hfix
@@ -258,7 +259,7 @@ theorem bender [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup
     have hyA : y ∈ Subgroup.centralizer (A : Set X) := by
       have : y ∈ Subgroup.centralizer
           (((A ⊓ Subgroup.centralizer (S : Set X)) ⊔ Subgroup.zpowers a : Subgroup X) : Set X) := by
-        rw [Source.centralizer_sup_eq]
+        rw [centralizer_sup_eq_inf]
         exact Subgroup.mem_inf.mpr ⟨hyA0, hyza⟩
       exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hAa) this
     have hyAA : y ∈ A := hΩ y (Subgroup.mem_inf.mpr ⟨(le_sup_right : P ≤ A ⊔ P) hyP, hyA⟩)

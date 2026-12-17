@@ -85,8 +85,8 @@ theorem unStdV_map {U P P' : Subgroup C} {z t : C} {V4 : Subgroup C}
     rw [← map_pow, S.V4_sq a ha, map_one]
   V4_zt := ⟨⟨z, S.V4_zt.1, rfl⟩, ⟨t, S.V4_zt.2, rfl⟩⟩
   V4_eq := by
-    rw [pCoreOf_map_of_injective e.toMonoidHom e.injective,
-      centerOf_map_of_injective e.toMonoidHom e.injective]
+    rw [ASVolI.burnsideB46_pCoreOf_map e.toMonoidHom e.injective,
+      ASVolI.burnsideB46_centerOf_map e.toMonoidHom e.injective]
     exact congrArg (Subgroup.map e.toMonoidHom) S.V4_eq
   V4_unique := by
     intro E hE hab hsq hcard
@@ -112,12 +112,12 @@ theorem unStdV_map {U P P' : Subgroup C} {z t : C} {V4 : Subgroup C}
     rw [← hback, this]
   z_ZP := by
     rw [perfectCore_map_of_injective e.toMonoidHom e.injective,
-      centerOf_map_of_injective e.toMonoidHom e.injective]
+      ASVolI.burnsideB46_centerOf_map e.toMonoidHom e.injective]
     exact ⟨z, S.z_ZP, rfl⟩
   ZP_trans := by
     intro x hx hx1
     rw [perfectCore_map_of_injective e.toMonoidHom e.injective,
-      centerOf_map_of_injective e.toMonoidHom e.injective] at hx
+      ASVolI.burnsideB46_centerOf_map e.toMonoidHom e.injective] at hx
     obtain ⟨x₀, hx₀, rfl⟩ := hx
     obtain ⟨m, hm, hmz⟩ := S.ZP_trans x₀ hx₀ (fun h => hx1 (by
       rw [MulEquiv.coe_toMonoidHom, h, map_one]))

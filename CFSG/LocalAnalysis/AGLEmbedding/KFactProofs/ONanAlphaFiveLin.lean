@@ -14,10 +14,6 @@ section Linear
 
 variable {F : Type} [Field F] {n : ℕ}
 
-theorem mem_statedSL_iff {A : GL (Fin n) F} :
-    A ∈ StatedSL n F ↔ (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 theorem det_sw {a c : Fin n} (hac : a ≠ c) :
     ((sw F a c : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).det = 1 := by
   unfold sw

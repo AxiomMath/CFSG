@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKSp4
 import CFSG.Quasithin.Background.SmithA36
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
 public import CFSG.Quasithin.Background.B4ModelsIso
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ private theorem inf_centSec_eq_bot_of_sl3_equiv_fas {L : Subgroup (MulAut W)}
     (hodd : Odd (Nat.card ↥(L ⊓ centSec I Z))) {a : ℕ} {K : Type} [Field K] [Finite K]
     (hcard : Nat.card K = 2 ^ a) (e : ↥(StatedSL 3 K) ≃* ↥(autSec L I Z)) :
     L ⊓ centSec I Z = ⊥ := by
-  have hK2 : ringChar K = 2 := SmithA36.ringChar_eq_two_of_card hcard
+  have hK2 : ringChar K = 2 := exc_ringChar_two hcard
   have hLI := hIZ.le_stabSub_left
   have hLZ := hIZ.le_stabSub_right
   let f := B5.Ln.secHomL L hLI hLZ
@@ -52,7 +53,7 @@ private theorem inf_centSec_eq_bot_of_sp4_equiv_fas [Finite W] {L : Subgroup (Mu
     (hodd : Odd (Nat.card ↥(L ⊓ centSec I Z))) {a : ℕ} (ha : 2 ≤ a) {K : Type} [Field K]
     [Finite K] (hcard : Nat.card K = 2 ^ a) (e : ↥(StatedSp 2 K) ≃* ↥(autSec L I Z))
     (hSp : Sp4OddMultiplierTrivial) : L ⊓ centSec I Z = ⊥ := by
-  have hchar : CharP K 2 := ringChar.eq_iff.mp (SmithA36.ringChar_eq_two_of_card hcard)
+  have hchar : CharP K 2 := ringChar.eq_iff.mp (exc_ringChar_two hcard)
   have hK4 : 4 ≤ Nat.card K := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num

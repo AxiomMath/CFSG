@@ -64,9 +64,6 @@ namespace CFSG.KD.ThCent.L
 open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.ThCent CFSG.SectionRank.Native
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSevenNative
 
-theorem strictF_eq7 {α : Sort _} (y : Nat) (k : Nat → α) : strictF y k = k y := by
-  cases y <;> rfl
-
 theorem runPk_mul7 (c rm ONE i j k : Nat) (p : List Op) (R : Nat → Nat) :
     runPk c rm ONE (.mul i j k :: p) R = runPk c rm ONE p (updN R k (mulB c rm (R i) (R j))) :=
   strictF_eq7 (mulB c rm (R i) (R j)) fun v => runPk c rm ONE p (updN R k v)
@@ -75,11 +72,6 @@ theorem runPk_pow7 (c rm ONE e i k : Nat) (p : List Op) (R : Nat → Nat) :
     runPk c rm ONE (.pow e i k :: p) R =
       runPk c rm ONE p (updN R k (powB c rm ONE (R i) e (nat_lit 6))) :=
   strictF_eq7 (powB c rm ONE (R i) e (nat_lit 6)) fun v => runPk c rm ONE p (updN R k v)
-
-theorem beq_ne7 {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem runPk_append7 (c rm ONE : Nat) (p q : List Op) (R : Nat → Nat) :
     runPk c rm ONE (p ++ q) R = runPk c rm ONE q (runPk c rm ONE p R) := by
@@ -100,12 +92,12 @@ theorem runPk_out7 (c rm ONE n : Nat) (p : List Op) (hp : p.all (Op.lt n) = true
     | mul i j k =>
       have hk : k < n := by simp [Op.lt] at hp; omega
       rw [runPk_mul7, ih hp.2]
-      have : Nat.beq r k = false := beq_ne7 (by omega)
+      have : Nat.beq r k = false := KC.SlpM.chk_beq_false (by omega)
       simp only [updN, this]
     | pow e i k =>
       have hk : k < n := by simp [Op.lt] at hp; omega
       rw [runPk_pow7, ih hp.2]
-      have : Nat.beq r k = false := beq_ne7 (by omega)
+      have : Nat.beq r k = false := KC.SlpM.chk_beq_false (by omega)
       simp only [updN, this]
 
 @[expose] noncomputable def snapR7 (S : List Nat) (r : Nat) : Nat :=
@@ -129,8 +121,8 @@ theorem st7_out (i r : Nat) (hr : 43 ≤ r) : st7 i r = ThS.ONE := by
       omega
   cases i with
   | zero =>
-    have h0 : Nat.beq r 0 = false := beq_ne7 (by omega)
-    have h1 : Nat.beq r 1 = false := beq_ne7 (by omega)
+    have h0 : Nat.beq r 0 = false := KC.SlpM.chk_beq_false (by omega)
+    have h1 : Nat.beq r 1 = false := KC.SlpM.chk_beq_false (by omega)
     simp only [st7, initPk, h0, h1]
   | succ i => simp only [st7, snapR7, hb]
 

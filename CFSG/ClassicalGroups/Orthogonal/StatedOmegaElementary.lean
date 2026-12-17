@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedModels
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -14,18 +15,12 @@ section Derived
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-private theorem exists_perp_polar_one (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q)
-    {x : V} (hx : x ∈ P.perp) (hx0 : x ≠ 0) : ∃ y ∈ P.perp, polar Q x y = 1 := by
-  obtain ⟨y₀, hy₀, hne⟩ := (HypPair.polarNondegOn_perp hQ P).exists_polar_ne_zero hx hx0
-  exact ⟨(polar Q x y₀)⁻¹ • y₀, P.perp.smul_mem _ hy₀, by
-    rw [polar_smul_right_eq, inv_mul_cancel₀ hne]⟩
-
 theorem eichler_mem_commutator_of_anisotropic (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q)
     {u x : V} (hpu : ∀ y ∈ P.perp, polar Q u y = 0) (hx : x ∈ P.perp) (hQx : Q x ≠ 0) :
     eichler Q u x ∈
       ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
   have hx0 : x ≠ 0 := fun h => hQx (by rw [h, QuadraticMap.map_zero])
-  obtain ⟨y₁, hy₁, hxy₁⟩ := exists_perp_polar_one hQ P hx hx0
+  obtain ⟨y₁, hy₁, hxy₁⟩ := RankThree.GF2n.Stroth80.exists_perp_polar_eq_one hQ P hx hx0
   obtain ⟨y, hyP, hxy⟩ : ∃ y ∈ P.perp, polar Q x y = -Q x :=
     ⟨(-Q x) • y₁, P.perp.smul_mem _ hy₁, by rw [polar_smul_right_eq, hxy₁, mul_one]⟩
   have hxu : polar Q x u = 0 := by rw [polar_comm]; exact hpu x hx
@@ -483,3 +478,60 @@ variable [Finite K] [CharP K 2] {m : ℕ} {b c : K}
 end Models
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG.LieType.Universal.Spin (quadMinus)
+open scoped commutatorElement
+
+public theorem omegaSign_card_orth_three {K : Type} [Field K] [Finite K] [CharP K 2]
+    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
+    Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) =
+      2 * Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
+        TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆ := by
+  have hmin := CFSG.ClassicalGroups.Orthogonal.isMinus_quadMinus (K := K) (m := 3)
+    (by norm_num) hirr
+  obtain ⟨-, -, -, hidx, -, -, -⟩ :=
+    CFSG.RankThree.PartOne.even_minus_four_six_actual_derived_extraction
+      (quadMinus 3 K b c) hmin.nondeg (Or.inr (by rw [hmin.finrank_eq]))
+      (fun U hU => hmin.noTS U (by rw [hmin.finrank_eq] at hU; omega))
+  have hle : ⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
+      TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆ ≤
+        TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c) := by
+    rw [Subgroup.commutator_le]
+    intro g hg h hh
+    rw [commutatorElement_def]
+    exact mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
+  have hcard := ((⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
+      TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆).subgroupOf
+        (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c))).card_mul_index
+  rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at hcard
+  omega
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG.LieType.Universal.Spin (quadMinus)
+open scoped commutatorElement
+
+public theorem omegaSign_card_minus_three {K : Type} [Field K] [Finite K] [CharP K 2]
+    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
+    (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 3 K b c)) : ℤ) =
+      (Nat.card K : ℤ) ^ (3 * (3 - 1)) * ((Nat.card K : ℤ) ^ 3 + 1) *
+        ∏ i ∈ Finset.Icc 1 (3 - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
+  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadMinus_eq_map_of_two_le (n := 3)
+      (by norm_num) hirr, Subgroup.card_map_of_injective (MulEquiv.injective _),
+    ← CFSG.ClassicalGroups.Orthogonal.commutator_orthogonalGroup_quadMinus_of_two_le
+      (n := 3) (by norm_num) hirr]
+  have h2 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) : ℤ) =
+      2 * (Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
+        TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆ : ℤ) := by
+    exact_mod_cast omegaSign_card_orth_three hirr
+  have hO : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) : ℤ) =
+      2 * (Nat.card K : ℤ) ^ (3 * (3 - 1)) * ((Nat.card K : ℤ) ^ 3 + 1) *
+        ∏ i ∈ Finset.Icc 1 (3 - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) :=
+    (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus 2 hirr).2
+  linarith
+
+end CFSG.RankThree.GF2n.Stroth80

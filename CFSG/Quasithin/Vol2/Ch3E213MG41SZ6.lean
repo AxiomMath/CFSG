@@ -10,6 +10,7 @@ public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -17,17 +18,13 @@ namespace CFSG.Quasithin.Ch3E213M.G41.CTwo
 
 variable {k : Type} [Field k] [CharP k 2]
 
-theorem eq_of_pow_two_pow_eq' {x y : k} {r : ℕ} (h : x ^ 2 ^ r = y ^ 2 ^ r) : x = y := by
-  have h1 : (x - y) ^ 2 ^ r = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero r two_ne_zero) |>.mp h1)
-
 theorem mem_of_pow_two_pow_mem [Finite k] {F : Subfield k} {x : k} {r : ℕ}
     (hx : x ^ 2 ^ r ∈ F) : x ∈ F := by
   let f : F → F := fun y => ⟨(y : k) ^ 2 ^ r, F.pow_mem y.2 _⟩
   have hf : Function.Injective f := fun y y' h =>
-    Subtype.ext (eq_of_pow_two_pow_eq' (congrArg Subtype.val h))
+    Subtype.ext (eq_of_pow_two_pow_eq (congrArg Subtype.val h))
   obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hf) ⟨x ^ 2 ^ r, hx⟩
-  have : (y : k) = x := eq_of_pow_two_pow_eq' (congrArg Subtype.val hy)
+  have : (y : k) = x := eq_of_pow_two_pow_eq (congrArg Subtype.val hy)
   exact this ▸ y.2
 
 namespace CentreSystem
@@ -64,7 +61,7 @@ theorem chi_chi_of_Q [Finite k] {Q : k → k → Prop} (hQP : ∀ {b c}, Q b c �
       rw [← hc', hb, ← mul_assoc, ← hcA]
       ring
     exact mul_left_cancel₀ S.c₀_ne e
-  exact eq_of_pow_two_pow_eq' (mul_left_cancel₀ (S.chi_ne_zero hAF hA0) key)
+  exact eq_of_pow_two_pow_eq (mul_left_cancel₀ (S.chi_ne_zero hAF hA0) key)
 
 @[expose] noncomputable def F1 : Subfield k where
   carrier := {l | l ∈ S.F0 ∧ S.chi l ∈ S.F0 ∧ S.chi (S.chi l) = l ^ 2}

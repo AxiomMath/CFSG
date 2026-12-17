@@ -226,12 +226,6 @@ theorem exists_latticeO (hf : IsParityAut f) :
 
 end IsParityAut
 
-theorem sgn_eq_one_or_neg_one (t : ZMod 2) : sgn t = 1 ∨ sgn t = -1 := by
-  unfold sgn
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 theorem parity_centralizer_recovers_lattice (f : SpaceB ≃ₗ[ℚ] SpaceB)
     (hmul : ∀ u v, f (gmul u v) = gmul (f u) (f v))
     (hiso : ∀ u v, bform (f u) (f v) = bform u v) (hcomm : ∀ u, f (xB u) = xB (f u)) :
@@ -256,7 +250,7 @@ theorem parity_centralizer_recovers_lattice (f : SpaceB ≃ₗ[ℚ] SpaceB)
       Subtype.ext (coordOf_rep _)
     refine ⟨rep (hf.lineMap c).1, ht, sgn (centralCoord r) * hf.lineSign c, ?_,
       hf.apply_Xlift hr, ?_⟩
-    · rcases sgn_eq_one_or_neg_one (centralCoord r) with h1 | h1 <;>
+    · rcases Griess.sgn_eq_one_or (centralCoord r) with h1 | h1 <;>
         rcases hf.lineSign_eq c with h2 | h2 <;> rw [h1, h2] <;> norm_num
     · rw [e]
       exact hu c

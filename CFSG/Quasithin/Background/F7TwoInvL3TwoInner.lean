@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F7TwoInvL3TwoGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -77,10 +79,10 @@ theorem eq_top_of_inner_transvections {H : Subgroup (SpecialLinearGroup (Fin 3) 
   · exact h02 c
   · exact h10 c
   · exact absurd rfl hij
-  · have := commutatorElement_mem_of_mem (h10 c) (h02 1)
+  · have := commutatorElement_mem (h10 c) (h02 1)
     rwa [SpecialLinearGroup.commutatorElement_transvection (by decide) (by decide) hij,
       mul_one] at this
-  · have := commutatorElement_mem_of_mem (h21 1) (h10 c)
+  · have := commutatorElement_mem (h21 1) (h10 c)
     rwa [SpecialLinearGroup.commutatorElement_transvection (by decide) (by decide) hij,
       one_mul] at this
   · exact h21 c

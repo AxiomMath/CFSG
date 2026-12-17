@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Background.C124Perf
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -202,16 +204,6 @@ theorem le_of_orderOf_three_two {G : Type*} [Group G] {A S : Subgroup G} (hA : N
   have : (⟨x, hx⟩ : A) ∈ S.subgroupOf A := htop ▸ Subgroup.mem_top _
   exact this
 
-theorem mem_of_orderOf_three_of_pow_two_pow_mem {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (hx : orderOf x = 3) {k : ℕ} (hk : x ^ 2 ^ k ∈ H) : x ∈ H := by
-  have hmod : (2 ^ k * 2 ^ k) % 3 = 1 := by
-    rw [← mul_pow, Nat.pow_mod]
-    norm_num
-  have h2 := pow_mod_orderOf x (2 ^ k * 2 ^ k)
-  rw [hx, hmod, pow_one] at h2
-  rw [h2.trans (pow_mul x _ _)]
-  exact H.pow_mem hk _
-
 theorem exists_s3_gens {F : Type} [Field F] [CharP F 2] :
     ∃ c t : SpecialLinearGroup (Fin 2) F,
       c * c * c = 1 ∧ c ≠ 1 ∧ t * t = 1 ∧ t ≠ 1 ∧ t * c = c * c * t := by
@@ -350,7 +342,7 @@ theorem commV_inf_fixV_twoResidual_le {W : Type} [CommGroup W] [Finite W] (hW : 
       have h1 : (commutator ↥A).map A.subtype = ⁅A, A⁆ := by
         rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
       rw [← h1, Group.IsPerfect.commutator_eq_top, Subgroup.map_top, Subgroup.range_subtype]
-    have hAres : A ≤ twoResidual A := (C124.twoResidual_eq_self_of_perfect' hAA).ge
+    have hAres : A ≤ twoResidual A := (C126.Nat.twoResidual_eq_of_perfect hAA).ge
     exact inf_le_right.trans fun y hy x hx => hy x (hAres hx)
   ·
     have hF2 : Nat.card F = 2 := by
@@ -380,7 +372,7 @@ theorem commV_inf_fixV_twoResidual_le {W : Type} [CommGroup W] [Finite W] (hW : 
       rw [Subgroup.orderOf_coe, htdef, MulEquiv.orderOf_eq, ht₀o]
     have hcRes : (c : MulAut W) ∈ twoResidual A := by
       obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient A (c : MulAut W) c.2
-      exact SeedSF.mem_of_orderOf_three_of_pow_two_pow_mem hco hk
+      exact mem_of_two_pow_mem hco hk
     rintro y ⟨hy1, hy2⟩
     refine SeedSF.mem_fixV_of_mem_commV hW (c := (c : MulAut W)) (t := (t : MulAut W))
       (by simpa using congrArg Subtype.val hc3) (by simpa using congrArg Subtype.val ht2)

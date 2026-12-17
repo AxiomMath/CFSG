@@ -36,7 +36,7 @@ theorem normalizes_of_comm {N J : Subgroup G} [N.Normal] (hN2 : IsPGroup 2 N) {w
         _ = (w * j) * y * j⁻¹ := by rw [← hcomm j hj]
         _ = w * (j * y * j⁻¹) := by group
     exact ⟨(inferInstance : N.Normal).conj_mem y hy.1 j, hmem⟩
-  have hJC : J ≤ C := isSubnormal_le hsub
+  have hJC : J ≤ C := IsSubnormal.le hsub
   obtain ⟨H, hJH, hXH, hHC, hHX⟩ : ∃ H : Subgroup G, J ≤ H ∧ X ≤ H ∧ H ≤ C ∧
       ∀ h ∈ H, ∃ j ∈ J, ∃ y ∈ X, h = j * y := by
     refine ⟨{ carrier := {g | ∃ j ∈ J, ∃ y ∈ X, g = j * y}
@@ -55,7 +55,7 @@ theorem normalizes_of_comm {N J : Subgroup G} [N.Normal] (hN2 : IsPGroup 2 N) {w
     · rintro _ ⟨j, hj, y, hy, rfl⟩
       exact C.mul_mem (hJC hj) hy.2
   have hsubH : IsSubnormal J H := by
-    have := isSubnormal_inf hsub H
+    have := IsSubnormal.inf hsub H
     rwa [inf_eq_left.mpr hJH, inf_eq_right.mpr hHC] at this
   have h2 := exists_pow_two_mem hX2 hHX hsubH le_rfl
   have hnorm := le_normalizer_of_odd_closure hJH hgen h2

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
 public import Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -16,9 +18,6 @@ theorem cycK_commutant_mul_comm {H : Subgroup (GL (Fin 3) K)}
     (hA : A ∈ commutant H) (hB : B ∈ commutant H) : A * B = B * A := by
   let := commutantField (isIrreducibleOn_iff.mpr hirr)
   exact congrArg Subtype.val (mul_comm (⟨A, hA⟩ : commutant H) ⟨B, hB⟩)
-
-theorem cycK_mulAut_comm {N : Type*} [Group N] [IsCyclic N] (a b : MulAut N) : a * b = b * a :=
-  (IsCyclic.mulAutMulEquiv N).injective (by rw [map_mul, map_mul, mul_comm])
 
 omit [Finite K] in
 theorem cycK_normal_subgroupOf {G H : Subgroup (GL (Fin 3) K)}
@@ -51,7 +50,7 @@ theorem isSolvable_of_cyclic_normal_K {G H : Subgroup (GL (Fin 3) K)} (hHG : H �
     Subtype.ext (Subtype.ext (Units.ext
       (cycK_commutant_mul_comm hirr (hker a) (hker b))))
   have : Group.IsSolvable ↥ρ.ker := Group.isSolvable_of_comm hcomm
-  have : Group.IsSolvable (MulAut ↥(H.subgroupOf G)) := Group.isSolvable_of_comm cycK_mulAut_comm
+  have : Group.IsSolvable (MulAut ↥(H.subgroupOf G)) := Group.isSolvable_of_comm mulAut_comm_of_isCyclic
   exact Group.isSolvable_of_ker_le_range ρ.ker.subtype ρ (Subgroup.range_subtype _).ge
 
 end CFSG.Quasithin.A312U3

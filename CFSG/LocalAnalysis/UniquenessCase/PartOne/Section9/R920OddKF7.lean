@@ -41,7 +41,7 @@ theorem false_of_kf7Use (hKF7 : KF7Use D) (hSg : UC6S846.SigmaStd D) (S : SliceC
     (hrank : 2 ≤ CFSG.Open.pRank p (H ⊓ D.M)) : False := by
   classical
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   have hKF := hKF7 p hp H
     ⟨hpp, hp2, S.isStronglyPEmbedded_of_mem_sig hSg hp, S.H_ne_top, S.not_H_le_M, by omega⟩
   obtain ⟨f, hf⟩ := exists_surjective_map_pPrimeCore_bar2 hpp hXH S.isSimpleGroup_bar2_opp hpX

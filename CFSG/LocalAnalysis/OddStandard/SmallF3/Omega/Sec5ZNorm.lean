@@ -14,14 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec5z_twoCoreIn_map (φ : G ≃* G) (H H' : Subgroup G)
-    (h : H.map φ.toMonoidHom = H') :
-    twoCoreIn H' = (twoCoreIn H).map φ.toMonoidHom := by
-  have key := CFSG.pCore_map_iso 2 ((MulEquiv.subgroupMap φ H).trans (MulEquiv.subgroupCongr h))
-  unfold twoCoreIn CFSG.inSubgroup
-  rw [← key, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 variable [Finite G] {t : G} {L S : Subgroup G} {z : G} {K₁ K₂ : Subgroup G}
 
 theorem sec5z_conj_pocket (hy : Sec5B59Hyp) (h : Sec5Ctx G t L S z) {s : G} (hs : s ∈ S)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutTab47
+import Certificates.Kernel.M22Out24790.Glue
 
 public section
 
@@ -95,7 +96,7 @@ theorem normalizer_involution_isConj {c f n : ℕ} (hcfn : (c, f, n) ∈ classTa
   have : Finite ↥(autNorm F1) := Nat.finite_of_card_ne_zero (by rw [hN]; norm_num)
   have hn : Nat.card (InvClass F1 c f) = n := by
     rw [card_invClass hF]
-    obtain ⟨-, -, -, -, -, -, hcls⟩ := censusCheck_spec Certificates.certificate24790
+    obtain ⟨-, -, -, -, -, -, hcls⟩ := censusCheck_spec CertificateChecks.KernelM22Out24790.censusCheck_true
     exact hcls (c, f, n) hcfn
   have hcn : n * c = 11520 ∧ 0 < c := by
     simp only [classTable, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hcfn

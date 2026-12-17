@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLFinite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelDefs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,11 +25,6 @@ private lemma zlc_dot_C (u v : Vec6) :
     _ = Matrix.vecMul v cartanM ⬝ᵥ u := by rw [Matrix.dotProduct_mulVec]
     _ = cartanM.mulVec v ⬝ᵥ u := by rw [zlc_vecMul_cartanM]
     _ = u ⬝ᵥ cartanM.mulVec v := dotProduct_comm _ _
-
-private lemma zlc_reflMat_mulVec (α h u : Vec6) :
-    (reflMat α h).mulVec u = u - (α ⬝ᵥ u) • h := by
-  simp only [reflMat, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec,
-    op_smul_eq_smul]
 
 private lemma zlc_scalar_reflsq : ∀ c xi hi : ZMod 3,
     xi - c * hi - (c - c * 2) * hi = xi := by decide +kernel
@@ -60,8 +58,6 @@ private lemma zlc_scalar_sub_sub_eq : ∀ u a k c y : ZMod 3,
 
 private lemma zlc_scalar_smul_eq_zero : ∀ a x : ZMod 3, a ≠ 0 → a * x = 0 → x = 0 := by
   decide +kernel
-
-private lemma zlc_scalar_bb : ∀ b : ZMod 3, b ≠ 0 → b * b = 1 := by decide +kernel
 
 private lemma zlc_scalar_neg2 : ∀ b : ZMod 3, (-b) * 2 = b := by decide +kernel
 
@@ -97,7 +93,7 @@ private lemma zlc_reflMat_sq {α h : Vec6} (hαh : α ⬝ᵥ h = 2) :
     reflMat α h * reflMat α h = 1 := by
   rw [Matrix.ext_iff_mulVec]
   intro u
-  rw [← Matrix.mulVec_mulVec, zlc_reflMat_mulVec, zlc_reflMat_mulVec, Matrix.one_mulVec]
+  rw [← Matrix.mulVec_mulVec, reflMat_mulVec, reflMat_mulVec, Matrix.one_mulVec]
   simp only [dotProduct_sub, dotProduct_smul, hαh]
   funext i
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
@@ -151,7 +147,7 @@ private lemma zlc_fixed_perp {Λ : Type} (g : Λ → Mat6) (h : Λ → Vec6) (l 
   have hc : (cartanM.mulVec (h l)) ⬝ᵥ v = 0 := by
     have hsub : v - ((cartanM.mulVec (h l)) ⬝ᵥ v) • h l = v := by
       calc v - ((cartanM.mulVec (h l)) ⬝ᵥ v) • h l = (g l).mulVec v := by
-            rw [hg, zlc_reflMat_mulVec]
+            rw [hg, reflMat_mulVec]
         _ = v := hv
     have hzero : ((cartanM.mulVec (h l)) ⬝ᵥ v) • h l = 0 :=
       zlc_sub_eq_self_smul hsub
@@ -174,7 +170,7 @@ private lemma zlc_nondeg {Λ : Type} (b : Λ) (g : Λ → Mat6) (h : Λ → Vec6
     | mem m hm =>
       obtain ⟨l, rfl⟩ := hm
       intro v hv
-      rw [hg l, zlc_reflMat_mulVec]
+      rw [hg l, reflMat_mulVec]
       exact Submodule.sub_mem M hv (Submodule.smul_mem M _ (hspan l))
     | one =>
       intro v hv
@@ -238,7 +234,7 @@ private lemma zlc_coeff {Λ : Type} (b : Λ) (g : Λ → Mat6) (h : Λ → Vec6)
     · rw [hl]
       rw [sub_dotProduct, smul_dotProduct, smul_eq_mul]
       have hbb : ((cartanM.mulVec y) ⬝ᵥ h b) * ((cartanM.mulVec y) ⬝ᵥ h b) = 1 :=
-        zlc_scalar_bb _ hden
+        zmod3_sq_eq_one _ hden
       rw [mul_assoc, hbb, mul_one, sub_self]
     · have hz : (cartanM.mulVec y) ⬝ᵥ h l = 0 :=
         zlc_fixed_perp g h l (hg l) (hn l) (hgy l hl)
@@ -268,16 +264,16 @@ theorem zl_pair {h k α : Vec6} (hh : bilU h h = 2) (hα : α ⬝ᵥ k = 2)
     rw [h0, dotProduct_zero] at h2
     exact (by decide : (2 : ZMod 3) ≠ 0) h2.symm
   have hS_h : (reflMat (cartanM.mulVec h) h).mulVec h = -h := by
-    rw [zlc_reflMat_mulVec, hCh]
+    rw [reflMat_mulVec, hCh]
     funext i
     simp only [Pi.sub_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul]
     ring
   have hS_k : (reflMat (cartanM.mulVec h) h).mulVec k = k - a • h := by
-    rw [zlc_reflMat_mulVec, ha]
+    rw [reflMat_mulVec, ha]
   have hR_h : (reflMat α k).mulVec h = h - b • k := by
-    rw [zlc_reflMat_mulVec, hb]
+    rw [reflMat_mulVec, hb]
   have hR_k : (reflMat α k).mulVec k = -k := by
-    rw [zlc_reflMat_mulVec, hα]
+    rw [reflMat_mulVec, hα]
     funext i
     simp only [Pi.sub_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul]
     ring
@@ -394,7 +390,7 @@ theorem zl_pair {h k α : Vec6} (hh : bilU h h = 2) (hα : α ⬝ᵥ k = 2)
         intro hb0
         rw [hb0, zero_smul, add_zero] at hbk
         exact hh0 hbk
-      have hb2 : b * b = 1 := zlc_scalar_bb b hb0
+      have hb2 : b * b = 1 := zmod3_sq_eq_one b hb0
       have hk : k = (-b) • h := by
         have h1 : b • (h + b • k) = 0 := by rw [hbk, smul_zero]
         have h2 : b • (b • k) = k := by
@@ -442,7 +438,7 @@ theorem zl_core {Λ : Type} (b : Λ) (g : Λ → Mat6) (r : Mat6) (y : Vec6)
     have h2 : (cartanM.mulVec y) ⬝ᵥ kappa = 0 := by
       rw [zlc_dot_C, cartanM_kappa, dotProduct_zero]
     rw [hαeq, add_dotProduct, hc, smul_dotProduct, smul_eq_mul, h2, mul_zero, h1, add_zero]
-  rw [hr, zlc_reflMat_mulVec, hαkappa, zero_smul, sub_zero]
+  rw [hr, reflMat_mulVec, hαkappa, zero_smul, sub_zero]
 
 theorem zl_fixS {Λ : Type} (b : Λ) (g : Λ → Mat6) (y : Vec6)
     (hgW : ∀ l, g l ∈ closureU) (hgR : ∀ l, IsRefl6 (g l))

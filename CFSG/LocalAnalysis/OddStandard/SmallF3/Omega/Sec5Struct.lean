@@ -29,17 +29,6 @@ theorem sec5_isCyclic_of_isSylow2Of [Finite G] {H : Subgroup G}
     (Subgroup.equivMapOfInjective (Q : Subgroup ↥H) H.subtype H.subtype_injective).toMonoidHom
     (Subgroup.equivMapOfInjective (Q : Subgroup ↥H) H.subtype H.subtype_injective).surjective
 
-theorem sec5_mem_centerIn_iff {X : Subgroup G} {x : G} :
-    x ∈ centerIn X ↔ x ∈ X ∧ ∀ y ∈ X, x * y = y * x := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.1 hc ⟨y, hy⟩
-    exact congrArg Subtype.val this.symm
-  · rintro ⟨hx, h⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_, rfl⟩
-    exact (h g g.2).symm
-
 theorem sec5_layerCent_of_mem_centralizer [Finite G] {L : Subgroup G} (hL : IsQuasisimple L)
     {s : G} (hs : s ∈ centralizer (L : Set G)) : layerCent L s = L := by
   have hs' : ∀ x ∈ L, x * s = s * x := fun x hx => Subgroup.mem_centralizer_iff.mp hs x hx

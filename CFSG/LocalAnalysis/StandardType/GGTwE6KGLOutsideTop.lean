@@ -12,20 +12,6 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint TableB
 
-private theorem largeEvenLabelAll_self (lab : LargeEvenLabel) :
-    LargeEvenLabelAll lab fun R _ I F =>
-      ∀ Φ : LargeEvenRawCont, Φ R I F → LargeEvenRawDatum lab Φ := by
-  intro Q h
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum] at h ⊢
-  all_goals try split_ifs at h ⊢
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact ⟨K, i1, i2, hK, b, c, hbc, hq, fun Φ hΦ => ⟨K, i1, i2, hK, b, c, hbc, hΦ⟩⟩)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact ⟨K, i1, i2, hK, hq, fun Φ hΦ => ⟨K, i1, i2, hK, hΦ⟩⟩)
-
 private theorem eq_bot_or_top_of_isSubnormal {R : Type} [Group R] [IsSimpleGroup R]
     {H K : Subgroup R} (h : IsSubnormal H K) : K = ⊤ → H = ⊥ ∨ H = ⊤ := by
   induction h with

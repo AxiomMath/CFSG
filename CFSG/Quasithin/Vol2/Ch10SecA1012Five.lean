@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.InternalSecIso
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch10SecA1011E
 public import CFSG.Quasithin.Vol2.Ch10SecA1012SixHyp
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,14 +30,6 @@ theorem isSimpleGroup_SL_two {n : ℕ} (hn : 3 ≤ n) :
   exact ((QuotientGroup.quotientMulEquivOfEq hcen).trans
     QuotientGroup.quotientBot).symm.isSimpleGroup
 
-theorem card_SL_four_two : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_four]
-
-theorem card_SL_five_two : Nat.card (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_five]
-
 theorem not_surjective_statedSL {K : Type} [Group K] (hK : Nat.card K = 168) (n : ℕ)
     (hn : n = 4 ∨ n = 5) (π : ↥(StatedSL n (ZMod 2)) →* K) : ¬ Function.Surjective π := by
   intro hπ
@@ -50,7 +44,7 @@ theorem not_surjective_statedSL {K : Type} [Group K] (hK : Nat.card K = 168) (n 
     rcases hn with rfl | rfl
     · rw [card_SL_four_two, hK] at hc
       norm_num at hc
-    · rw [card_SL_five_two, hK] at hc
+    · rw [card_sl_five_zmod_two, hK] at hc
       norm_num at hc
   · have hall : ∀ k : K, k = 1 := by
       intro k
@@ -59,22 +53,6 @@ theorem not_surjective_statedSL {K : Type} [Group K] (hK : Nat.card K = 168) (n 
     have h1 : Nat.card K = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨⟨fun a b => (hall a).trans (hall b).symm⟩, ⟨1⟩⟩
     omega
-
-theorem isQuasisimple_of_simple' {X : Type} [Group X] [hs : IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  obtain ⟨h1, h2⟩ := isQuasisimple_of_simple hnc
-  have hcen : Subgroup.center X = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm
-  refine ⟨Group.isPerfect_def.mpr h1, h2, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnc
-  refine ⟨a, b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, hcen,
-    Subgroup.mem_bot] at h
-  exact inv_mul_eq_one.mp h
 
 variable {G : Type} [Group G]
 
@@ -89,7 +67,7 @@ variable {G : Type} [Group G]
     rintro ⟨y, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, rfl⟩
   have hker : ψ.ker = CFSG.pCore 2 ↥L := by
-    rw [← subgroupOf_pCoreOf, ← hC]
+    rw [← subgroupOf_pCoreOf_eq, ← hC]
     ext l
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     constructor

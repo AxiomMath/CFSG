@@ -1,8 +1,9 @@
 module
 
 public import CFSG.RankThree.Native.ONTripleAutLin
-public import CFSG.RankThree.Native.ONTripleAutCheck
 public import CFSG.RankThree.Native.ONTripleRed
+import Certificates.Kernel.ON8138.A6Glue
+public import Certificates.Certificate8137
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ theorem closure_Y : Subgroup.closure ySet = ⊤ := by
     rw [closure_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨⟨eM (yRegs.getD i.val 0), eM_mem _⟩, subset_closure ⟨i, rfl⟩, rfl⟩
-  have hgen : ∀ k : Fin 8, gM k ∈ Kp := fun k => hY (aut_check.1 k)
+  have hgen : ∀ k : Fin 8, gM k ∈ Kp := fun k => hY (Certificates.certificate8137.1 k)
   have hM : M ≤ Kp := by
     rw [M_eq_closure, closure_le]
     rintro _ ⟨k, rfl⟩
@@ -252,7 +253,7 @@ theorem t4G_val :
 
 theorem t4_facts :
     t4G * xG 0 = xG 0 * t4G ∧ t4G ^ 4 = 1 ∧ MapsB t4G.1 [3, 4, 5, 2, 1, 0] := by
-  obtain ⟨h1, h2, h3⟩ := aut_check.2.1
+  obtain ⟨h1, h2, h3⟩ := Certificates.certificate8137.2.1
   refine ⟨Subtype.ext ?_, Subtype.ext ?_, ?_⟩
   · change t4G.1 * eM (rX.getD 0 0) = eM (rX.getD 0 0) * t4G.1
     rw [t4G_val]
@@ -276,7 +277,7 @@ theorem actK_t4 : actK ⟨t4G, t4G_mem_K0⟩ = s4 :=
 
 theorem c_facts : (∀ i < 3, cG i * xG 0 = xG 0 * cG i) ∧
     k1G = (cG 0)⁻¹ * (cG 1)⁻¹ * cG 0 * cG 1 ∧ k2G = (cG 0)⁻¹ * (cG 2)⁻¹ * cG 0 * cG 2 := by
-  obtain ⟨-, -, h1, h2, h3⟩ := aut_check
+  obtain ⟨-, -, h1, h2, h3⟩ := Certificates.certificate8137
   exact ⟨fun i hi => Subtype.ext (h1 i hi), Subtype.ext h2, Subtype.ext h3⟩
 
 theorem evW_cube {X : Type*} [Monoid X] (a b : X) : evW a b [0, 0, 0] = a ^ 3 ∧
@@ -419,7 +420,7 @@ theorem fix_K0 (φ : GM ≃* GM) (hP : ∀ g ∈ P0G, φ g = g) (hN : ∀ n ∈ 
   have hw4 : evW u₁ u₂ Wt4 = s4 := by
     have := evW_fixed φ hz hK t4G t4G_mem_K0 (hN _ t4G_mem_NP0) Wt4 (by rw [sw4, actK_t4])
     rwa [actK_t4] at this
-  obtain ⟨hu1', hu2'⟩ := a6_rigid u₁ u₂ hu1 hu2 hu12 hw0 hw1 hw4
+  obtain ⟨hu1', hu2'⟩ := CertificateChecks.KernelON8138.a6_rigid' u₁ u₂ hu1 hu2 hu12 hw0 hw1 hw4
   exact fix_K0_end φ hx0 hz hK hu1' hu2'
 
 theorem aut_fix_z_inner : AutFixZInner := by

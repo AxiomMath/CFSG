@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.Dict3
 public import CFSG.LargeExtraspecial.S4FiveA
 public import CFSG.GF2Type.Smith1979.GammaU.Step6
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,10 +18,6 @@ open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G}
 
-theorem zmod2_cases' (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem four_le_finrank {W : Submodule (ZMod 2) V12} (hW : ∀ w ∈ W, theta0 w ∈ W) {x y : V12}
     (hx : x ∈ W) (hy : y ∈ W) (h : Viol.F4Indep x y) : 4 ≤ finrank (ZMod 2) W := by
   obtain ⟨hx0, hxy⟩ := h
@@ -32,7 +30,7 @@ theorem four_le_finrank {W : Submodule (ZMod 2) V12} (hW : ∀ w ∈ W, theta0 w
       have := congrArg Subtype.val hc
       simpa [Fin.sum_univ_four, add_assoc] using this
     have hy23 : c 2 = 0 ∧ c 3 = 0 := by
-      rcases zmod2_cases' (c 2) with h2 | h2 <;> rcases zmod2_cases' (c 3) with h3' | h3'
+      rcases A2Mod.zmodTwo_eq_zero_or_one (c 2) with h2 | h2 <;> rcases A2Mod.zmodTwo_eq_zero_or_one (c 3) with h3' | h3'
       · exact ⟨h2, h3'⟩
       ·
         exfalso
@@ -63,7 +61,7 @@ theorem four_le_finrank {W : Submodule (ZMod 2) V12} (hW : ∀ w ∈ W, theta0 w
     obtain ⟨h2, h3'⟩ := hy23
     rw [h2, h3', zero_smul, zero_smul, add_zero, add_zero] at hc'
     have h01 : c 0 = 0 ∧ c 1 = 0 := by
-      rcases zmod2_cases' (c 0) with h0 | h0 <;> rcases zmod2_cases' (c 1) with h1 | h1
+      rcases A2Mod.zmodTwo_eq_zero_or_one (c 0) with h0 | h0 <;> rcases A2Mod.zmodTwo_eq_zero_or_one (c 1) with h1 | h1
       · exact ⟨h0, h1⟩
       · exfalso
         rw [h0, h1, zero_smul, zero_add, one_smul] at hc'
@@ -202,7 +200,7 @@ theorem hasConfig_of_data {r : Array ℕ} (hr : r ∈ compOf i) {s : S.O}
       · exact c5b (φ.injective hv)
     · obtain ⟨v, hv⟩ := c4
       refine ⟨codeOf (φ v), codeOf_lt _, ?_⟩
-      apply vecOf_inj (xor_lt (appN_lt hcr.2 _) (codeOf_lt _)) (codeOf_lt _)
+      apply vecOf_inj (xor_lt_4096 (appN_lt hcr.2 _) (codeOf_lt _)) (codeOf_lt _)
       rw [vecOf_xor_eq hcr.2, vecOf_codeOf, vecOf_codeOf, ← hsr, trEquiv_apply_φ, ← vec_sub_eq_add,
         ← map_sub, hv]
   ·

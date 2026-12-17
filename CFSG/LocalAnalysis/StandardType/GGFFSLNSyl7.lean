@@ -15,9 +15,6 @@ open scoped MatrixGroups
 open Matrix
 open CFSG.RankThree.PartTwo.Sec4.RonanK429F
 
-private theorem negOneF2 : (-1 : GGHalf.F2) = 1 := by
-  rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, GGHalf.gf2_two]
-
 private noncomputable def theta (n : ℕ) : SL(n, ZMod 2) →* SL(n, GGHalf.F2) :=
   SpecialLinearGroup.map
     ((GaloisField.equivZmodP (p := 2)).toRingEquiv.symm : ZMod 2 →+* GGHalf.F2)

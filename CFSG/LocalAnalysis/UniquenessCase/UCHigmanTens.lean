@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCHigmanEig
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Combinatorics.Colex
 public import CFSG.Quasithin.Background.SmithCurtisMain
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -107,9 +108,6 @@ theorem TRep_single (S : Finset ℕ) (g : SL(2, K)) (ε₀ ε' : ↥S → Fin 2)
 @[expose] def eC (S : Finset ℕ) (ε : ↥S → Fin 2) : ℕ :=
   ∑ i : ↥S, if ε i = 0 then 2 ^ (i : ℕ) else 0
 
-theorem fin2_cases (x : Fin 2) : x = 0 ∨ x = 1 := by
-  fin_cases x <;> simp
-
 theorem TRep_u_delta0 (S : Finset ℕ) (a : K) :
     TRep S (uMat a) (Pi.single (0 : ↥S → Fin 2) (1 : k)) = Pi.single (0 : ↥S → Fin 2) (1 : k) := by
   funext ε'
@@ -118,7 +116,7 @@ theorem TRep_u_delta0 (S : Finset ℕ) (a : K) :
       if ε' i = 0 then 1 else 0 := by
     intro i
     rw [Amat_uMat]
-    rcases fin2_cases (ε' i) with h | h <;> simp [h]
+    rcases fin_two_cases (ε' i) with h | h <;> simp [h]
   rw [Finset.prod_congr rfl fun i _ => this i, Finset.prod_boole, Pi.single_apply]
   simp [funext_iff]
 
@@ -131,7 +129,7 @@ theorem TRep_h_delta0 (S : Finset ℕ) (c : Kˣ) :
       ((0 : ↥S → Fin 2) i) = if ε' i = 0 then algebraMap K k (c : K) ^ 2 ^ (i : ℕ) else 0 := by
     intro i
     rw [Amat_hMat]
-    rcases fin2_cases (ε' i) with h | h <;> simp [h]
+    rcases fin_two_cases (ε' i) with h | h <;> simp [h]
   rw [Finset.prod_congr rfl fun i _ => this i, Finset.prod_ite_zero, Pi.smul_apply,
     Pi.single_apply]
   by_cases h : ε' = 0
@@ -151,7 +149,7 @@ theorem TRep_w_delta0 (S : Finset ℕ) :
       ((0 : ↥S → Fin 2) i) = if ε' i = 1 then 1 else 0 := by
     intro i
     rw [Amat_wMat]
-    rcases fin2_cases (ε' i) with h | h <;> simp [h]
+    rcases fin_two_cases (ε' i) with h | h <;> simp [h]
   rw [Finset.prod_congr rfl fun i _ => this i, Finset.prod_boole, Pi.single_apply]
   simp [funext_iff]
 
@@ -163,7 +161,7 @@ theorem TRep_u_delta1 (S : Finset ℕ) (a : K) (ε' : ↥S → Fin 2) :
       algebraMap K k a ^ (if ε' i = 0 then 2 ^ (i : ℕ) else 0) := by
     intro i
     rw [Amat_uMat]
-    rcases fin2_cases (ε' i) with h | h <;> simp [h]
+    rcases fin_two_cases (ε' i) with h | h <;> simp [h]
   rw [Finset.prod_congr rfl fun i _ => this i, Finset.prod_pow_eq_pow_sum, eC]
 
 theorem TRep_u_row0 (S : Finset ℕ) (a : K) (Φ : (↥S → Fin 2) → k) :
@@ -175,7 +173,7 @@ theorem TRep_u_row0 (S : Finset ℕ) (a : K) (Φ : (↥S → Fin 2) → k) :
       algebraMap K k a ^ (if ε i = 0 then 0 else 2 ^ (i : ℕ)) := by
     intro i
     rw [Amat_uMat]
-    rcases fin2_cases (ε i) with h | h <;> simp [h]
+    rcases fin_two_cases (ε i) with h | h <;> simp [h]
   rw [Finset.prod_congr rfl fun i _ => this i, Finset.prod_pow_eq_pow_sum, eR]
 
 omit [CharP K 2] in
@@ -284,7 +282,7 @@ theorem eR_eq_eP (S : Finset ℕ) (ε : ↥S → Fin 2) : eR S ε = eP S (fun i 
 theorem eC_eq_eP (S : Finset ℕ) (ε : ↥S → Fin 2) : eC S ε = eP S (fun i => ε i = 0) := rfl
 
 theorem fin2_ext_of_ne_iff {x y : Fin 2} (h : x ≠ 0 ↔ y ≠ 0) : x = y := by
-  rcases fin2_cases x with hx | hx <;> rcases fin2_cases y with hy | hy <;> simp_all
+  rcases fin_two_cases x with hx | hx <;> rcases fin_two_cases y with hy | hy <;> simp_all
 
 theorem eR_injective (S : Finset ℕ) : Function.Injective (eR S) := by
   intro ε ε' h
@@ -297,7 +295,7 @@ theorem eC_injective (S : Finset ℕ) : Function.Injective (eC S) := by
   rw [eC_eq_eP, eC_eq_eP] at h
   funext i
   have := eP_iff_of_eq S _ _ h i
-  rcases fin2_cases (ε i) with hx | hx <;> rcases fin2_cases (ε' i) with hy | hy <;>
+  rcases fin_two_cases (ε i) with hx | hx <;> rcases fin_two_cases (ε' i) with hy | hy <;>
     simp_all
 
 theorem eR_zero (S : Finset ℕ) : eR S 0 = 0 := by

@@ -9,7 +9,6 @@ import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
@@ -19,6 +18,13 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 public import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -43,7 +49,7 @@ theorem center_eq_bot_of_split {L X : Type} [Group L] [Group X] (hL : IsQuasisim
     rw [MonoidHom.mem_ker, hπdef, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   obtain ⟨σ, hσ⟩ := hsplit hπ hker.le
-  have htop : σ.range = ⊤ := Item434Alt.eq_top_of_range_le_map π hker.le (by
+  have htop : σ.range = ⊤ := LieType.Universal.Spin.eq_top_of_range_le_map π hker.le (by
     rintro _ ⟨x, rfl⟩
     exact ⟨σ (π x), ⟨_, rfl⟩, hσ _⟩)
   rw [eq_bot_iff, ← hker]
@@ -74,7 +80,7 @@ theorem false_of_projSL_three_large (h : Ctx434Core G A M Q) {e : ℕ} (he2 : 2 
   obtain ⟨D₀, hD₀⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := lineSub (1 : K) 0) (n := 3)
     (by rw [hR, hKc, ← pow_mul]; exact pow_dvd_pow 3 (by omega))
   have hD : CFSG.Assembly.IsElemAbelian 3 (D₀.map (lineSub (1 : K) 0).subtype) :=
-    Source.isElemAbelian_of_le (isElemAbelian_lineSub 1 0) (Subgroup.map_subtype_le D₀)
+    Open.IsElemAbelian.mono (isElemAbelian_lineSub 1 0) (Subgroup.map_subtype_le D₀)
   have hD27 : Nat.card (D₀.map (lineSub (1 : K) 0).subtype) = 27 := by
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hD₀]
     norm_num
@@ -84,7 +90,7 @@ theorem false_of_projSL_three_large (h : Ctx434Core G A M Q) {e : ℕ} (he2 : 2 
   set Astar := A.map (Item434Alt.quotConj θ) with hAstar
   set I := CFSG.ComponentClassification.OuterAutomorphisms.inner SL(3, K) with hI
   have h9 : 9 ≤ Nat.card (Astar ⊓ I : Subgroup (MulAut SL(3, K))) := by
-    have hsplit := Item434Alt.card_eq_card_inf_ker_mul_card_map (QuotientGroup.mk' I) Astar
+    have hsplit := card_eq_card_inf_ker_mul_card_map (QuotientGroup.mk' I) Astar
     rw [QuotientGroup.ker_mk', hA27] at hsplit
     have hd1 : Nat.card (Astar.map (QuotientGroup.mk' I)) ∣ 27 :=
       hA27 ▸ Subgroup.card_map_dvd _ _
@@ -101,15 +107,15 @@ theorem false_of_projSL_three_large (h : Ctx434Core G A M Q) {e : ℕ} (he2 : 2 
     have : Nat.card (Astar ⊓ I : Subgroup (MulAut SL(3, K))) *
         Nat.card (Astar.map (QuotientGroup.mk' I)) ≤ 8 * 3 := Nat.mul_le_mul (by omega) hle
     omega
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot (center_SL_three_eq_bot K)
+  have hinj := conj_injective_of_center_bot (center_SL_three_eq_bot K)
   set P : Subgroup SL(3, K) := (Astar ⊓ I).comap (MulAut.conj : SL(3, K) →* MulAut SL(3, K))
     with hP
   have hPmap : P.map (MulAut.conj : SL(3, K) →* MulAut SL(3, K)) = Astar ⊓ I :=
     Subgroup.map_comap_eq_self inf_le_right
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    Item434Kit.isElemAbelian_of_map_injective hinj
-      (by rw [hPmap]; exact Source.isElemAbelian_of_le hAe inf_le_left)
-  have hPp : IsPGroup 3 P := Sec5.isPGroup_of_isElemAbelian hPe
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
+      (by rw [hPmap]; exact Open.IsElemAbelian.mono hAe inf_le_left)
+  have hPp : IsPGroup 3 P := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe
   have : Finite SL(3, K) := Finite.of_injective _ Subtype.val_injective
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := heis K)
     (by rw [card_heis, hKc, factorization_card_SL_three (by omega), ← pow_mul, mul_comm])

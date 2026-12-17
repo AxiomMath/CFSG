@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.Q1327T.GlueWeyl
 public import CFSG.RankThree.PartOne.S12.Sec154
 public import CFSG.RankThree.PartOne.Q1327.Irr
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -232,7 +233,7 @@ theorem exists_weyl_structure (H : Hyp G p A c L E f r R s s' zs) :
     exact (congrArg Subtype.val this).symm
   · intro g hg
     rw [hsup] at hg
-    exact exists_mul_of_mem_sup_of_commute (fun k hk l hl => by
+    exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k hk l hl => by
       obtain ⟨z, hz, rfl⟩ := hk
       have := Subgroup.mem_center_iff.1 hz ⟨l, hW₀W hl⟩
       exact (congrArg Subtype.val this).symm) hg

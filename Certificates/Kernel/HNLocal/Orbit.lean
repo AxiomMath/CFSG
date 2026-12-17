@@ -30,6 +30,11 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Fam.Lin
 import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Certificates.Kernel.HNLocal.Mat
+import CFSG.Certificates.Kernel.HNLocal.Tree
 
 set_option maxRecDepth 400000
 set_option exponentiation.threshold 120000
@@ -55,7 +60,7 @@ theorem treeSum_eq (lo : ℕ) : ∀ n, treeSum XC TD MSF 1140000 M CFSG.KD.OrdHN
   | n + 1 => by
     change CFSG.KC.Loop.strictN (treeSum XC TD MSF 1140000 M CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H CM3
       CFSG.KD.OrdHN.RM GA GB GFC lo n) (fun a => Nat.add a (TL (Nat.add lo n))) = _
-    rw [CFSG.KS.J4Hub.strictN_eq', treeSum_eq lo n, Finset.sum_range_succ]
+    rw [CFSG.KS.Ord.strictN_eqO, treeSum_eq lo n, Finset.sum_range_succ]
     rfl
 
 theorem sum_of {lo n v : ℕ} (h : Nat.beq (treeSum XC TD MSF 1140000 M CFSG.KD.OrdHN.L
@@ -132,24 +137,20 @@ theorem canon_LC : Canon 5 133 13 LC := canon_of_valid v_LC
 theorem cGFC : Canon 5 133 13 GFC ∧ CFSG.KS.HNLocal.OM GFC = (CFSG.KS.HNLocal.OM LC)ᵀ :=
   tp_sound canon_LC tp_GFC
 
-theorem land_mod21 (x : ℕ) : Nat.land x 2097151 = x % 2 ^ 21 := by
-  rw [show (2097151 : ℕ) = 2 ^ 21 - 1 by norm_num]
-  exact Nat.and_two_pow_sub_one_eq_mod x 21
-
 noncomputable abbrev cf (j : ℕ) : ℕ := TD j % 2 ^ 21
 
 noncomputable abbrev cn (j : ℕ) : ℕ := TD j / 2 ^ 21 % 512
 
 theorem cf_zero : cf 0 = 1 := by
-  rw [cf, ← land_mod21]
+  rw [cf, ← CFSG.land_mod21]
   exact Nat.eq_of_beq_eq_true td0
 
 theorem cf_last : cf 8572 = 1140000 := by
-  rw [cf, ← land_mod21]
+  rw [cf, ← CFSG.land_mod21]
   exact Nat.eq_of_beq_eq_true tdn
 
 theorem cf_succ (j : ℕ) (hj : j < 8572) : cf j + cn j = cf (j + 1) :=
-  (CFSG.KS.HNLocal.treeLeaf_sound consts masks msf cm cGA.1 cGB.1 cGFC.1 (leaf_lt j hj)).1
+  (CFSG.KS.HNLocal.TreePf.treeLeaf_sound' consts masks msf cm cGA.1 cGB.1 cGFC.1 (leaf_lt j hj)).1
 
 theorem find_leaf {k : ℕ} (hk1 : 1 ≤ k) (hk : k < 1140000) :
     ∃ j < 8572, cf j ≤ k ∧ k < cf j + cn j := by
@@ -200,44 +201,11 @@ theorem sig_step : ∀ i, i + 1 < 1140000 → sig SD (i + 1) < 1140000 ∧
   rw [show 133 * (i / 133) + i % 133 = i by omega] at h
   exact h
 
-theorem key_min_of_order {n : Nat} {key σ : Nat → Nat} (h0 : 0 < n → σ 0 < n)
-    (h : ∀ i, i + 1 < n → σ (i + 1) < n ∧ key (σ i) < key (σ (i + 1))) :
-    ∀ k < n, key (σ 0) ≤ key k := by
-  have hlt : ∀ i < n, σ i < n := by
-    intro i hi
-    rcases i with _ | i
-    · exact h0 (by omega)
-    · exact (h i hi).1
-  have hmono : ∀ i j, i < j → j < n → key (σ i) < key (σ j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h' | rfl
-      · exact lt_trans (ih h' (by omega)) (h j hj).2
-      · exact (h i hj).2
-  have hinj : ∀ i < n, ∀ j < n, σ i = σ j → i = j := by
-    intro i hi j hj e
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne hne with h' | h'
-    · have := hmono i j h' hj; rw [e] at this; exact lt_irrefl _ this
-    · have := hmono j i h' hi; rw [e] at this; exact lt_irrefl _ this
-  let f : Fin n → Fin n := fun i => ⟨σ i, hlt i i.2⟩
-  have hf : Function.Injective f := fun i j e => Fin.ext (hinj i i.2 j j.2 (congrArg Fin.val e))
-  intro k hk
-  obtain ⟨i, hi⟩ := (Finite.injective_iff_surjective.1 hf) ⟨k, hk⟩
-  have ei : σ i = k := congrArg Fin.val hi
-  rw [← ei]
-  rcases Nat.eq_zero_or_pos i.val with h' | h'
-  · have e0 : i = ⟨0, by omega⟩ := Fin.ext h'
-    rw [e0]
-  · exact (hmono 0 i h' i.2).le
-
 theorem sig_zero_pos : 0 < recX XC M (sig SD 0) :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_of_ble_eq_true (by quickRfl))
 
 theorem recX_pos : ∀ k < 1140000, 0 < recX XC M k := fun k hk =>
-  Nat.lt_of_lt_of_le sig_zero_pos (key_min_of_order sig_zero_lt sig_step k hk)
+  Nat.lt_of_lt_of_le sig_zero_pos (CFSG.key_min_of_order sig_zero_lt sig_step k hk)
 
 theorem XC_lt : ∀ i < 8572, XC i < 2 ^ 53200 := by
   have h : CFSG.KC.Loop.allBelow 8572 135 (fun i => Nat.beq (Nat.shiftRight (XC i) 53200) 0) =
@@ -274,7 +242,7 @@ theorem child_of {k : ℕ} (hk1 : 1 ≤ k) (hk : k < 1140000) : ∃ p < k,
     CFSG.KS.HNLocal.CCanon (recX XC M k) ∧ (Xk k = a Dt • Xk p ∨ Xk k = b Dt • Xk p) := by
   obtain ⟨j, hj, h1, h2⟩ := find_leaf hk1 hk
   obtain ⟨-, hch, -⟩ :=
-    CFSG.KS.HNLocal.treeLeaf_sound consts masks msf cm cGA.1 cGB.1 cGFC.1 (leaf_lt j hj)
+    CFSG.KS.HNLocal.TreePf.treeLeaf_sound' consts masks msf cm cGA.1 cGB.1 cGFC.1 (leaf_lt j hj)
   have hcf : cf j = TD j % 2 ^ 21 := rfl
   have hcn : cn j = TD j / 2 ^ 21 % 512 := rfl
   have hX : ∀ i < TD (j + 1) % 2 ^ 21 / 133, XC i < 2 ^ 53200 := fun i hi =>
@@ -377,7 +345,7 @@ theorem card_blocks (P : ℕ → Prop) [DecidablePred P] :
 theorem leaf_split (j : ℕ) (hj : j < 8572) :
     TL j = ((Finset.range (min (1140000 - 133 * j) 133)).filter fun r => P2 (133 * j + r)).card +
       2 ^ 24 * ((Finset.range (min (1140000 - 133 * j) 133)).filter fun r => P4 (133 * j + r)).card :=
-  (CFSG.KS.HNLocal.treeLeaf_sound consts masks msf cm cGA.1 cGB.1 cGFC.1 (leaf_lt j hj)).2.2
+  (CFSG.KS.HNLocal.TreePf.treeLeaf_sound' consts masks msf cm cGA.1 cGB.1 cGFC.1 (leaf_lt j hj)).2.2
 
 theorem fix_counts : ((Finset.range 1140000).filter P2).card = 8800 ∧
     ((Finset.range 1140000).filter P4).card = 800 := by
@@ -415,11 +383,16 @@ noncomputable abbrev LC2 : Nat := Nat.land LC (Nat.sub (Nat.shiftLeft 1 96824) 1
 
 noncomputable abbrev LC4 : Nat := Nat.land (Nat.shiftRight LC 96824) (Nat.sub (Nat.shiftLeft 1 110656) 1)
 
+set_option shiftLeft.threshold 100000 in
 theorem pf2' : mul PF2 T2F = LC2 := Nat.eq_of_beq_eq_true pf2
+set_option shiftLeft.threshold 100000 in
 theorem qf2' : mul QF2 LC2 = T2F := Nat.eq_of_beq_eq_true qf2
+set_option shiftLeft.threshold 131072 in
 theorem pf4' : mul PF4 T4F = LC4 := Nat.eq_of_beq_eq_true pf4
+set_option shiftLeft.threshold 131072 in
 theorem qf4' : mul QF4 LC4 = T4F := Nat.eq_of_beq_eq_true qf4
 
+set_option shiftLeft.threshold 100000 in
 theorem LC2_eq : LC2 = Nat.land (Nat.shiftRight LC (1729 * 0)) (2 ^ (1729 * 56) - 1) := by
   have h2 : Nat.shiftRight LC (1729 * 0) = LC := Nat.shiftRight_zero
   have h3 : (1729 * 56 : ℕ) = 96824 := by norm_num
@@ -427,6 +400,7 @@ theorem LC2_eq : LC2 = Nat.land (Nat.shiftRight LC (1729 * 0)) (2 ^ (1729 * 56) 
   change Nat.land LC ((1 : ℕ) <<< 96824 - 1) = _
   rw [Nat.shiftLeft_eq, one_mul]
 
+set_option shiftLeft.threshold 131072 in
 theorem LC4_eq : LC4 = Nat.land (Nat.shiftRight LC (1729 * 56)) (2 ^ (1729 * 64) - 1) := by
   have h3 : (1729 * 56 : ℕ) = 96824 := by norm_num
   have h4 : (1729 * 64 : ℕ) = 110656 := by norm_num
@@ -438,7 +412,7 @@ theorem T_facts {r : Nat} (hr0 : 0 < r) (hr : r < 48) :
     Canon 5 133 13 (redP 13 CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H 5 9 (Nat.add (RB r) (Nat.mul 4 CFSG.KD.OrdHN.ONE))) ∧
       CFSG.KS.HNLocal.OM (redP 13 CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H 5 9
         (Nat.add (RB r) (Nat.mul 4 CFSG.KD.OrdHN.ONE))) = CFSG.KS.HNLocal.OM (RB r) - 1 :=
-  CFSG.KS.HNLocal.subOne_sound consts (canon_root hr0 hr)
+  CFSG.KS.HNLocal.MatPf.subOne_sound' consts (canon_root hr0 hr)
 
 theorem mulVec_zero_iff {L T P Q : Matrix (Fin 133) (Fin 133) (ZMod 5)} (h1 : L = P * T) (h2 : T = Q * L)
     (x : Fin 133 → ZMod 5) : L *ᵥ x = 0 ↔ T *ᵥ x = 0 := by
@@ -500,7 +474,7 @@ theorem P2_iff (k : Nat) : P2 k ↔ wG 12 • Xk k = Xk k := by
         (Nat.add (RB 13) (Nat.mul 4 CFSG.KD.OrdHN.ONE)) := qf2'
   have hQ := mulR_sound consts (canon_of_valid v_QF2) hP.1
   rw [e2] at hQ
-  have hrows := (CFSG.KS.HNLocal.rows_sound (m := 0) (n := 56) canon_LC).2
+  have hrows := (CFSG.KS.HNLocal.MatPf.rows_sound' (m := 0) (n := 56) canon_LC).2
   rw [← LC2_eq] at hrows
   have hf : wG 12 • Xk k = Xk k ↔ CFSG.KS.HNLocal.OM (redP 13 CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H 5 9
       (Nat.add (RB 13) (Nat.mul 4 CFSG.KD.OrdHN.ONE))) *ᵥ Xk k = 0 := by
@@ -532,7 +506,7 @@ theorem P4_iff (k : Nat) : P4 k ↔ wG 13 • Xk k = Xk k := by
         (Nat.add (RB 14) (Nat.mul 4 CFSG.KD.OrdHN.ONE)) := qf4'
   have hQ := mulR_sound consts (canon_of_valid v_QF4) hP.1
   rw [e2] at hQ
-  have hrows := (CFSG.KS.HNLocal.rows_sound (m := 56) (n := 64) canon_LC).2
+  have hrows := (CFSG.KS.HNLocal.MatPf.rows_sound' (m := 56) (n := 64) canon_LC).2
   rw [← LC4_eq] at hrows
   have hf : wG 13 • Xk k = Xk k ↔ CFSG.KS.HNLocal.OM (redP 13 CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H 5 9
       (Nat.add (RB 14) (Nat.mul 4 CFSG.KD.OrdHN.ONE))) *ᵥ Xk k = 0 := by
@@ -552,15 +526,9 @@ theorem P4_iff (k : Nat) : P4 k ↔ wG 13 • Xk k = Xk k := by
     rw [hG]
     exact h i h1 (by omega)
 
-theorem card_fin_subtype {N : ℕ} (Q : ℕ → Prop) [DecidablePred Q] :
-    Nat.card {k : Fin N // Q k.val} = ((Finset.range N).filter Q).card := by
-  classical
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter, Finset.card_filter]
-  exact Fin.sum_univ_eq_sum_range (fun k => if Q k then 1 else 0) N
-
 theorem card_fix_t2 : Nat.card {k : Fin 1140000 // wG 12 • Xk k.val = Xk k.val} = 8800 := by
   classical
-  rw [card_fin_subtype (fun k => wG 12 • Xk k = Xk k)]
+  rw [CFSG.card_fin_filter (fun k => wG 12 • Xk k = Xk k)]
   have e : (Finset.range 1140000).filter (fun k => wG 12 • Xk k = Xk k) =
       (Finset.range 1140000).filter P2 := Finset.filter_congr fun k _ => (P2_iff k).symm
   rw [e]
@@ -568,7 +536,7 @@ theorem card_fix_t2 : Nat.card {k : Fin 1140000 // wG 12 • Xk k.val = Xk k.val
 
 theorem card_fix_t4 : Nat.card {k : Fin 1140000 // wG 13 • Xk k.val = Xk k.val} = 800 := by
   classical
-  rw [card_fin_subtype (fun k => wG 13 • Xk k = Xk k)]
+  rw [CFSG.card_fin_filter (fun k => wG 13 • Xk k = Xk k)]
   have e : (Finset.range 1140000).filter (fun k => wG 13 • Xk k = Xk k) =
       (Finset.range 1140000).filter P4 := Finset.filter_congr fun k _ => (P4_iff k).symm
   rw [e]

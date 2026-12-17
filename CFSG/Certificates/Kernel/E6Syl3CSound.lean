@@ -42,7 +42,7 @@ theorem qSub_le_nodeSub {gw : List (List ℕ)} (hl : ∀ w ∈ gw, ∀ i ∈ w, 
     (h : genN3 gw = true) : qSub gw ≤ nodeSub := by
   refine qSub_le fun w hw => ?_
   simp only [genN3, List.all_eq_true] at h
-  have hrep := rep_wordT (RootCertificate.represents_one (C := e6Certificate) e6Certificate_check)
+  have hrep := rep_wordT (RootCertificate.represents_one (C := e6Certificate) CertificateChecks.Batch113.e6Certificate_check)
     w (hl w hw)
   rw [mul_one] at hrep
   exact fixN3_sound hrep (h w hw)
@@ -52,7 +52,7 @@ theorem factorization_of_dvd {m : ℕ} (h1 : 81 ∣ m) (h2 : m ∣ 51840) : m.fa
   have hk : k ∣ 640 := Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 81) (by simpa using h2)
   have hk0 : k ≠ 0 := by rintro rfl; norm_num at hk
   have h3 : ¬ 3 ∣ k := fun h => absurd (h.trans hk) (by norm_num)
-  rw [Nat.factorization_mul (by norm_num) hk0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hk0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def _ Nat.prime_three, show (81 : ℕ) = 3 ^ 4 by norm_num,
@@ -208,7 +208,7 @@ theorem iform_eq_zero_of_reflIdx {a c : ℕ} (ha : a < 72) (hc : c < 72) (h : re
     sub_eq_self.1 h1.symm
   rcases smul_eq_zero.1 h2 with h3 | h3
   · have := corootPair_mul hra (e6Certificate.root c)
-    rw [h3, iform_self_e6 hra, zero_mul] at this
+    rw [h3, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hra, zero_mul] at this
     omega
   · exact absurd h3 hra.ne_zero
 

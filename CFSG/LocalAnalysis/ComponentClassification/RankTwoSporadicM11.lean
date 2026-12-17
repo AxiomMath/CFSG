@@ -1,6 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM11Check
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCensusW
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6Out
 public import CFSG.Sporadic.Mathieu.M11
@@ -50,22 +49,6 @@ theorem closure_m11Gens : closure (permsA 11 m11Gens) = Blueprint.NativeSporadic
   rw [h]
   rfl
 
-theorem m11_center_eq_bot : center ↥Blueprint.NativeSporadic.M11 = ⊥ := by
-  have : IsSimpleGroup ↥Blueprint.NativeSporadic.M11 :=
-    CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥Blueprint.NativeSporadic.M11) with
-    h | h
-  · exact h
-  · exfalso
-    let a : ↥Blueprint.NativeSporadic.M11 := ⟨_, subset_closure (Set.mem_insert _ _)⟩
-    let b : ↥Blueprint.NativeSporadic.M11 :=
-      ⟨_, subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩
-    have ha : a ∈ center ↥Blueprint.NativeSporadic.M11 := h ▸ mem_top a
-    have hab := congrArg (fun x : ↥Blueprint.NativeSporadic.M11 =>
-      ((x : Equiv.Perm (Fin 11)) 0 : ℕ)) (mem_center_iff.mp ha b)
-    revert hab
-    decide
-
 theorem m11AutModel :
     AutModel (Blueprint.NativeSporadic.Carrier .M11) ↥Blueprint.NativeSporadic.M11 ⊤ where
   normal := inferInstance
@@ -91,6 +74,6 @@ theorem census_of_m11CheckW {dt dw : ℕ}
 theorem sporadicCaseOdd_M11 (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) :
     SporadicCaseOdd .M11 :=
   sporadicCaseOdd_of_yCensus17 h32 h33 m11AutModel le_top yCensus_top_le_top
-    (census_of_m11CheckW m11_check)
+    (census_of_m11CheckW Certificates.certificate8041)
 
 end CFSG.ComponentClassification.RankTwoSporadic.M11

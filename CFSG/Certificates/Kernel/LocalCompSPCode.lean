@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.WeylE8.TList
 public import CFSG.Certificates.Kernel.LocalCompE8CentSound
 public import CFSG.Certificates.Kernel.LocalCompAglSound
 public import CFSG.Certificates.Kernel.LocalCompD8Sound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Certificates.Kernel.Spor.RawSlSound
 
 public section
 
@@ -11,56 +14,10 @@ namespace CFSG.KLC.E8
 
 open CFSG.KC.Enum CFSG.KS CFSG.EvenSmallLie.OmegaEight
 
-theorem allBlk_of {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
-    (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
-  | 0, _ => rfl
-  | len + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true
-    rw [h len (Nat.lt_succ_self len), allBlk_of (fun l hl => h l (Nat.lt_succ_of_lt hl))]
-
-theorem rec_blocks_of {f : Nat → Bool} : ∀ {q : Nat},
-    (∀ h < q, allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) = true) →
-    Nat.rec (motive := fun _ => Bool) true
-      (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-        (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) q = true
-  | 0, _ => rfl
-  | q + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-          (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) q)
-      (allBlk (Nat.shiftLeft q (nat_lit 6)) f (nat_lit 64)) = true
-    rw [h q (Nat.lt_succ_self q), rec_blocks_of (fun h' hh => h h' (Nat.lt_succ_of_lt hh))]
-
-theorem allN_of_forall {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) : allN n f = true := by
-  have e6 : ∀ x : Nat, Nat.shiftLeft x (nat_lit 6) = x * 64 := fun x => by
-    change x <<< 6 = x * 64
-    rw [Nat.shiftLeft_eq]
-  have e64 : Nat.shiftRight n (nat_lit 6) = n / 64 := by
-    change n >>> 6 = n / 64
-    rw [Nat.shiftRight_eq_div_pow]
-  have er : Nat.land n (nat_lit 63) = n % 64 := by
-    change n &&& (2 ^ 6 - 1) = n % 2 ^ 6
-    exact Nat.and_two_pow_sub_one_eq_mod n 6
-  change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-          (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) (Nat.shiftRight n (nat_lit 6)))
-      (allBlk (Nat.shiftLeft (Nat.shiftRight n (nat_lit 6)) (nat_lit 6)) f
-        (Nat.land n (nat_lit 63))) = true
-  have hd := Nat.div_add_mod n 64
-  rw [allBlk_of (fun l hl => h _ (by rw [e6, e64, Nat.add_eq]; rw [er] at hl; omega)),
-    rec_blocks_of (fun q hq => allBlk_of (fun l hl => h _ (by
-      have hl' : l < 64 := hl
-      rw [e6, Nat.add_eq]; rw [e64] at hq; omega)))]
-
-theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  ⟨allN_spec, allN_of_forall⟩
-
 theorem not_allN {n : Nat} {f : Nat → Bool} (h : notB' (allN n f) = true) :
     ∃ i < n, f i = false := by
   by_contra hc
-  have : allN n f = true := allN_of_forall fun i hi => by
+  have : allN n f = true := Raw.allN_of_forall fun i hi => by
     cases e : f i
     · exact absurd ⟨i, hi, e⟩ hc
     · rfl
@@ -152,7 +109,7 @@ theorem spImgMask_eq (a m : ℕ) : spImgMask a m = imgMaskC (codeL a) m := by
   have hj8 : j < 8 := Finset.mem_range.1 hj
   rw [codeL_getD a hj8]
   change Bool.rec (motive := fun _ => Nat) 0 (1 <<< spAt a j) (Nat.beq ((m >>> j) &&& 1) 1) = _
-  rw [bit_eq]
+  rw [and_one_bit]
   cases m.testBit j
   · rfl
   · exact Nat.one_shiftLeft _
@@ -192,7 +149,7 @@ theorem permOKK_spec {c : ℕ} (h : permOKK c = true) : ∀ j < 8, j ∈ codeL c
 theorem okC_spec {c : ℕ} (h : okC c = true) :
     c < 2 ^ 32 ∧ (∀ j < 8, j ∈ codeL c) ∧ spMask c < 256 ∧ framePop (spMask c) % 2 = 0 := by
   have h' : (Nat.blt c 4294967296 && (permOKK c && evenB (spMask c))) = true := by
-    simpa [okC, bAnd_eq] using h
+    simpa [okC, Raw.Orb.bAnd_eq] using h
   simp only [Bool.and_eq_true, Nat.blt_eq] at h'
   obtain ⟨h1, h2, h3⟩ := h'
   refine ⟨by simpa using h1, permOKK_spec h2, by rw [spMask_eq]; exact Nat.mod_lt _ (by norm_num), ?_⟩
@@ -238,7 +195,7 @@ theorem allN_eq_false {n k : Nat} {f : Nat → Bool} (hk : k < n) (h : f k = fal
 
 theorem okC_of {c : ℕ} (h1 : c < 2 ^ 32) (h2 : ∀ j < 8, j ∈ codeL c)
     (h3 : framePop (spMask c) % 2 = 0) : okC c = true := by
-  have hp : permOKK c = true := allN_of_forall fun j hj => by
+  have hp : permOKK c = true := Raw.allN_of_forall fun j hj => by
     obtain ⟨k, hk, hkj⟩ : ∃ k < 8, spAt c k = j := by
       have := h2 j hj
       simp only [codeL, List.mem_map, List.mem_range] at this

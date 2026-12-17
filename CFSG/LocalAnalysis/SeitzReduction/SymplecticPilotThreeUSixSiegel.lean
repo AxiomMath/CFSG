@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSixStd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeShortRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeNodePairs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -102,7 +104,7 @@ theorem nonempty_siegelFieldParam_of_std (hcat : LinearPilot.SLmCatalogueClauses
   have hK4 : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   set ψ : SL(2, K') →* G := Φ.comp (lambdaU h hC₀) with hψdef
   have hψinj : Function.Injective ψ :=
-    injective_comp_of_ker_le_center (lambdaU_injective h hC₀) center_SL_two_eq_bot_of_charTwo
+    injective_comp_of_ker_le_center (lambdaU_injective h hC₀) center_SL2_eq_bot'
       hker
   have hψM : ψ.range = pieceCore e ({1} : Finset (Fin 3)) := by
     rw [pieceCore_one_eq_map_lambdaU_of_std hKc hf e h hC₀ ι₀ Φ hrange hker hN1, hψdef,

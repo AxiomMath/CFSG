@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612EF
 public import CFSG.Quasithin.EmptyFaithful.S146zHCls
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -61,11 +63,11 @@ variable {G : Type} [Group G] [Finite G] {T M H PQ : Subgroup G} {p : ℕ}
 
 theorem clsU_mem_kOf {T V L V₁ Vp : Subgroup G} (h : HypF91 T V L V₁ Vp H) {k : G}
     (hk : k ∈ ⁅conjClosure Vp H, H⁆) :
-    clsU h (S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure Vp H) hk) ∈
+    clsU h (commutator_le_left_of_le_normalizer (le_normalizer_conjClosure Vp H) hk) ∈
       kOf (rhoH h) := by
   have hHU : H ≤ Subgroup.normalizer (conjClosure Vp H : Set G) := le_normalizer_conjClosure _ _
   have huK_le : ⁅conjClosure Vp H, H⁆ ≤ conjClosure Vp H :=
-    S145.commutator_le_of_le_normalizer hHU
+    commutator_le_left_of_le_normalizer hHU
   refine Subgroup.closure_induction
     (p := fun g (hg : g ∈ ⁅conjClosure Vp H, H⁆) => clsU h (huK_le hg) ∈ kOf (rhoH h))
     ?_ ?_ ?_ ?_ hk

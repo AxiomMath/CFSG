@@ -97,3 +97,18 @@ open CFSG.SmithE (tri applyCols)
     (List.range 20).all fun a => (List.range 20).all fun b => fB T[a]! T[b]! == fB (2 ^ a) (2 ^ b)
 
 end CFSG.SmithL6
+
+end
+
+namespace CFSG.SmithL6.K
+
+public theorem mem_planePts0 {P : List Nat} (hP : planePts 0 = P.toArray) {x : Nat} (hx : x ∈ P) :
+    x < 1953 ∧ inPlane 0 x = true := by
+  have hx' : x ∈ planePts 0 := by
+    rw [hP]
+    exact List.mem_toArray.2 hx
+  unfold planePts at hx'
+  rw [List.mem_toArray, List.mem_filter, List.mem_range] at hx'
+  exact hx'
+
+end CFSG.SmithL6.K

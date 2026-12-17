@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.FFC3Unitri
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -321,11 +323,6 @@ theorem Rgrp_le_UT (m : ℕ) : Rgrp m ≤ UT (m + 2) := by
     · simp [h2 (midIdx j), midIdx_ne_last]
   · exact absurd hab (not_lt.2 (Fin.le_last _))
 
-theorem card_eq_card_range_mul_card_ker {G H : Type*} [Group G] [Group H] (f : G →* H) :
-    Nat.card G = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-
 theorem midIdx_lt_midIdx_iff {i j : Fin m} : midIdx j < midIdx i ↔ j < i := by
   simp [midIdx]
 
@@ -383,7 +380,7 @@ theorem map_ker_psiU (m : ℕ) : (psiU m).ker.map (UT (m + 2)).subtype = Rgrp m 
     exact hB
 
 theorem card_Rgrp (m : ℕ) : Nat.card (Rgrp m) = 2 ^ (1 + 2 * m) := by
-  have h1 := card_eq_card_range_mul_card_ker (psiU m)
+  have h1 := card_eq_range_mul_ker (psiU m)
   rw [range_psiU, card_UT, card_UT] at h1
   have h3 : Nat.card (psiU m).ker = Nat.card (Rgrp m) := by
     rw [← map_ker_psiU]

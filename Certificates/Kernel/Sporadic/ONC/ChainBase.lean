@@ -29,6 +29,9 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PackFld
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Kernel.Bounds.ONBridge
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 @[expose] public section
 
@@ -57,7 +60,7 @@ theorem slice_all {N S : Nat} {P : Nat → Bool} (hS : N ≤ 1000 * S)
   intro x hx
   have hs := h (x / 1000) (by omega)
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 hs (x % 1000) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq'] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add (Nat.mul (x / 1000) 1000) (x % 1000) = x := by
     change x / 1000 * 1000 + x % 1000 = x
     omega
@@ -73,7 +76,7 @@ theorem tree_all {n cnt r S : Nat} {L : Nat → Nat → Nat} {LV : Nat → Nat}
   have hs := h (k / 1000) (by omega)
   unfold tbfsSlK at hs
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 hs (k % 1000) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq'] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add (Nat.mul (k / 1000) 1000) (k % 1000) = k := by
     change k / 1000 * 1000 + k % 1000 = k
     omega
@@ -148,11 +151,6 @@ theorem ML_facts : ∀ j < 4, CFSG.KS.Ord.Canon 3 154 11 (ML j) ∧ omat (ML j) 
   intro j hj
   exact h j (by change j < 4; exact hj)
 
-theorem getElem!_set!' {α : Type} [Inhabited α] (a : Array α) (k r : ℕ) (v : α)
-    (hr : r < a.size) : (a.set! k v)[r]! = if k = r then v else a[r]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
-    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
-
 theorem nPts_eq : nPts = 245520 := rfl
 
 theorem invOK_invT {P : Table} {g : J0} (hP : Rep nPts P g) : invOK nPts P (invT nPts P) = true := by
@@ -194,7 +192,7 @@ theorem slp_rep : ∀ (prog : List Instr) (st : Array Table × Bool) (ρ : ℕ �
       intro r hr
       cases ins with
       | mu i j k =>
-        simp only [stepT, stepG, getElem!_set!' _ _ _ _ hr, Function.update_apply]
+        simp only [stepT, stepG, CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ hr, Function.update_apply]
         by_cases hkr : k = r
         · subst hkr
           rw [ite_eq_left rfl, ite_eq_left rfl]
@@ -202,7 +200,7 @@ theorem slp_rep : ∀ (prog : List Instr) (st : Array Table × Bool) (ρ : ℕ �
         · rw [ite_eq_right hkr, ite_eq_right (Ne.symm hkr)]
           exact hR r hr
       | pwr e i k =>
-        simp only [stepT, stepG, getElem!_set!' _ _ _ _ hr, Function.update_apply]
+        simp only [stepT, stepG, CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ hr, Function.update_apply]
         by_cases hkr : k = r
         · subst hkr
           rw [ite_eq_left rfl, ite_eq_left rfl]
@@ -210,7 +208,7 @@ theorem slp_rep : ∀ (prog : List Instr) (st : Array Table × Bool) (ρ : ℕ �
         · rw [ite_eq_right hkr, ite_eq_right (Ne.symm hkr)]
           exact hR r hr
       | iv i k =>
-        simp only [stepT, stepG, getElem!_set!' _ _ _ _ hr, Function.update_apply]
+        simp only [stepT, stepG, CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ hr, Function.update_apply]
         by_cases hkr : k = r
         · subst hkr
           rw [ite_eq_left rfl, ite_eq_left rfl]
@@ -294,7 +292,7 @@ theorem inv_pt {j x : ℕ} (hj : j < 4) (hx : x < 245520) :
     LJ (2 * j) x < 245520 ∧ LJ (2 * j + 1) x < 245520 ∧ LJ (2 * j + 1) (LJ (2 * j) x) = x := by
   have h := slice_all (N := 245520) (S := 246) (by norm_num) (fun s hs => invAll s hs) x hx
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h j hj
-  simp only [strictB_eq', bAnd_iff', Nat.blt_eq] at h'
+  simp only [PackFld.strictB_eqP, CFSG.KS.bAnd_iff, Nat.blt_eq] at h'
   exact ⟨h'.1, h'.2.1, Nat.eq_of_beq_eq_true h'.2.2⟩
 
 theorem batCnt_mod {x : ℕ} (hx : x < 245520) : x % 154 < batCnt 245520 (x / 154) := by
@@ -327,11 +325,6 @@ theorem letters_LJ : lettersT.size = 8 ∧ ∀ l < 8, ∀ x < 245520, ap letters
   · rw [rep_even (by omega) x hx, idx_even (by omega) hx]
   · rw [rep_odd (by omega) x hx, idx_odd (by omega) hx]
 
-theorem notB_true {b : Bool} (h : Bool.rec (motive := fun _ => Bool) true false b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
 theorem misc_parts : (∀ i < 8, hdTop i = true) ∧ TCNT 0 = 245520 ∧ TCNT 1 = 11172 ∧ TCNT 2 = 168 ∧
     TCNT 3 = 1 ∧ TCNT 4 = 5586 ∧ TCNT 5 = 58653 ∧ TCNT 6 = 52136 ∧ TCNT 7 = 6384 ∧
     r32 LF 0 = 0 ∧ siftQ (fun x => tab ONW.A x) = true ∧ siftQ (fun x => tab ONW.B x) = true ∧
@@ -339,13 +332,13 @@ theorem misc_parts : (∀ i < 8, hdTop i = true) ∧ TCNT 0 = 245520 ∧ TCNT 1 
     ordQ (fun x => aQ (bQ x)) 11 1 = true := by
   have h := misc_ok
   unfold miscOK at h
-  rw [bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff',
-    bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff'] at h
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff,
+    CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
   exact ⟨CFSG.KS.Raw.Orb.allN_iff.1 h0, Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2,
     Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5,
     Nat.eq_of_beq_eq_true h6, Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8,
-    Nat.eq_of_beq_eq_true h9, h10, h11, notB_true h12, h13, h14, h15⟩
+    Nat.eq_of_beq_eq_true h9, h10, h11, MaxD2.bnot_e h12, h13, h14, h15⟩
 
 theorem tcnt_chain : TCNT 0 = 245520 ∧ TCNT 1 = 11172 ∧ TCNT 2 = 168 :=
   ⟨misc_parts.2.1, misc_parts.2.2.1, misc_parts.2.2.2.1⟩
@@ -355,8 +348,8 @@ theorem hd_of {i : ℕ} (hi : i < 8) (hz : ∀ z < TN i, hdZ i z = true) :
   have ht := misc_parts.1 i hi
   unfold hdTop at ht
   unfold tbfsHdK
-  rw [bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff'] at ht
-  rw [bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff', bAnd_iff']
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at ht
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff]
   exact ⟨ht.1, ht.2.1, ht.2.2.1, ht.2.2.2.1, ht.2.2.2.2.1, ht.2.2.2.2.2,
     CFSG.KS.PackFld.allN_of_forall hz⟩
 

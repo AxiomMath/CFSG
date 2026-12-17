@@ -15,22 +15,6 @@ variable {K : Type} [Field K] [Finite K] {d : ℕ}
   {Q : QuadraticForm K (Fin d → K)}
 
 omit [Finite K] in
-private theorem polar_coordinateSemilinearMap {g : similarityPairs Q} (u v : Fin d → K) :
-    polar Q (coordinateSemilinearMap g.val u) (coordinateSemilinearMap g.val v) =
-      (multiplier Q g : K) * g.val.right (polar Q u v) := by
-  have hu := multiplier_spec Q g u
-  have hv := multiplier_spec Q g v
-  have h := multiplier_spec Q g (u + v)
-  rw [map_add] at h
-  rw [QuadraticMap.map_add Q (coordinateSemilinearMap g.val u)
-    (coordinateSemilinearMap g.val v)] at h
-  rw [QuadraticMap.map_add Q u v] at h
-  rw [map_add] at h
-  rw [map_add] at h
-  rw [hu, hv, mul_add, mul_add] at h
-  linear_combination h
-
-omit [Finite K] in
 private theorem coordinateSemilinearMap_inv_smul (g : coordinateSemilinearGroup d K) (a : K)
     (v : Fin d → K) :
     (coordinateSemilinearMap g).symm (a • v) =
@@ -54,7 +38,7 @@ private theorem coordinateSemilinearMap_mem_qPerp {G : Subgroup (coordinateSemil
           (coordinateSemilinearMap g v) := by rw [hleft]
     _ = (multiplier Q gs : K) *
           g.right (polar Q (coordinateSemilinearMap g⁻¹ w) v) :=
-        polar_coordinateSemilinearMap (g := gs) _ _
+        polar_coordinateSemilinearMap' (g := gs) _ _
     _ = 0 := by rw [hv _ hw', map_zero, mul_zero]
 
 theorem exists_stable_opposite {K : Type} [Field K] [Finite K] {d : ℕ}
@@ -340,14 +324,14 @@ theorem exists_stable_opposite {K : Type} [Field K] [Finite K] {d : ℕ}
                 rw [hσy'']
           _ = (multiplier Q gsp : K) *
                 g.right (polar Q (θ y₀ : Fin d → K) (y'' : Fin d → K)) :=
-              polar_coordinateSemilinearMap (g := gsp) _ _
+              polar_coordinateSemilinearMap' (g := gsp) _ _
           _ = (multiplier Q gsp : K) *
                 (-(2 : K)⁻¹ * g.right (polar Q (y₀ : Fin d → K) (y'' : Fin d → K))) := by
               rw [hθ y₀ y'', map_mul, hφ2]
           _ = -(2 : K)⁻¹ * (multiplier Q gsp : K) *
                 g.right (polar Q (y₀ : Fin d → K) (y'' : Fin d → K)) := by ring
           _ = -(2 : K)⁻¹ * polar Q (σ gs (y₀ : Fin d → K)) (σ gs (y'' : Fin d → K)) := by
-              rw [polar_coordinateSemilinearMap (g := gsp)]
+              rw [polar_coordinateSemilinearMap' (g := gsp)]
               ring
           _ = -(2 : K)⁻¹ * polar Q (z : Fin d → K) (y' : Fin d → K) := by rw [hσy'']
           _ = polar Q (θ z : Fin d → K) (y' : Fin d → K) := (hθ z y').symm

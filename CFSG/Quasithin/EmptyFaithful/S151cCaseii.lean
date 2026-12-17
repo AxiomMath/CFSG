@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cTwoBl
 public import CFSG.Quasithin.EmptyFaithful.S151cY36
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -185,7 +187,7 @@ theorem caseii_Y (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : WithT
     hLn.commV_invariant hx hu
   have hCinv : ∀ x ∈ X, ∀ u ∈ fixV L, x u ∈ fixV L := fun x hx u hu =>
     hLn.fixV_invariant hx hu
-  have hXs : X ≤ stabSub (commV L) := le_stabSub_of_invariant hUinv
+  have hXs : X ≤ stabSub (commV L) := le_stabSub_of_forall hUinv
   have hUsq : ∀ v : ↥(commV L), v ^ 2 = 1 := fun v => Subtype.ext (h.sq v)
   have hcard : Nat.card ↥(commV L) = 16 := hS.card_commV h.sq
   obtain ⟨⟨e⟩, -⟩ := (S3Block_iff hs).mp hS
@@ -242,7 +244,7 @@ theorem caseii_Xc (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : With
     hLn.commV_invariant hx hu
   have hCinv : ∀ x ∈ X, ∀ u ∈ fixV L, x u ∈ fixV L := fun x hx u hu =>
     hLn.fixV_invariant hx hu
-  have hXs : X ≤ stabSub (commV L) := le_stabSub_of_invariant hUinv
+  have hXs : X ≤ stabSub (commV L) := le_stabSub_of_forall hUinv
   obtain ⟨⟨e⟩, -⟩ := (S3Block_iff hs).mp hS
   have hLU : Nat.card (autSub L (commV L)) = 6 := by
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
@@ -267,7 +269,7 @@ theorem caseii_Xc (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : With
     intro u hu
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     rw [map_zpow, ha.2 z hz.1]
-  have hUne : commV L ≠ ⊥ := fun e1 => hI.ne_bot L hL (eq_bot_of_commV_eq_bot e1)
+  have hUne : commV L ≠ ⊥ := fun e1 => hI.ne_bot L hL (FixVLat.eq_bot_of_commV_eq_bot e1)
   set A : Subgroup (MulAut V) := X ⊓ centSub (commV L) with hA
   set B : Subgroup (MulAut V) := X ⊓ centSub (fixV L) with hB
   have hAXc : A ≤ Xc := hcentXc hUinv hUne
@@ -289,7 +291,7 @@ theorem caseii_Xc (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : With
   have hSinf : S ⊓ centSub (commV L) = A :=
     le_antisymm (inf_le_inf_right _ hSX) (le_inf hAS inf_le_right)
   have hYcard : Nat.card (autSub X (commV L)) = 36 := by
-    rw [hY, card_sup_of_normalizes
+    rw [hY, inv_card_sup
       (Subgroup.centralizer_le_normalizer (s := (autSub L (commV L) : Set (MulAut ↥(commV L)))))
       (inf_centralizer_eq_bot_D3 e), hLU, block_card_centralizer h hr hr2 hI hL hS]
   have hSdvd : Nat.card (autSub S (commV L)) ∣ 36 :=
@@ -381,7 +383,7 @@ theorem caseii_main (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : Wi
   have hcop := commV_fitting_sup_fixV h.sq h.o2
   have hFJ : fittingOf (Jhat X) ≤ Jhat X := fittingOf_le _
   have hcomm_eq : commV (Jhat X) = commV (fittingOf (Jhat X)) :=
-    le_antisymm (commV_Jhat_le_v0 h) (commV_mono216 hFJ)
+    le_antisymm (commV_Jhat_le_v0 h) (H13.Mat.commV_mono_mat hFJ)
   have hfix_eq : fixV (Jhat X) = fixV (fittingOf (Jhat X)) :=
     le_antisymm (fun c hc f hf => hc f (hFJ hf)) (fun c hc j hj => h.central c hc j hj)
   have hCinf : commV L ⊓ fixV L = ⊥ := by rw [← hJL, hcomm_eq, hfix_eq]; exact hcop.2

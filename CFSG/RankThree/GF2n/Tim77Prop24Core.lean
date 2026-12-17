@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,7 +16,7 @@ variable {G : Type*} [Group G]
 theorem mem_normalizer_of_commute_of_isTI [Finite G] {T : Subgroup G} (hT : IsTI T) {c x : G}
     (hx : x ∈ T) (hx1 : x ≠ 1) (hcx : c * x = x * c) :
     c ∈ Subgroup.normalizer (T : Set G) := by
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine conjSubgroup_eq_of_isTI hT fun h => hx1 ?_
   have hmem : x ∈ T ⊓ conjSubgroup c T := by
     refine Subgroup.mem_inf.mpr ⟨hx, ?_⟩
@@ -215,7 +218,7 @@ theorem comm_L_Lb {l lb : G} (hl : l ∈ L) (hlb : lb ∈ Lb) : l * lb = lb * l 
 
 theorem exists_mul_of_mem_M {x : G} (hx : x ∈ M) : ∃ l ∈ L, ∃ lb ∈ Lb, x = l * lb := by
   rw [S.hM] at hx
-  exact exists_mul_of_mem_sup (le_normalizer_of_comm fun a ha b hb => (S.comm_L_Lb hb ha).symm)
+  exact exists_mul_of_sup (shift_le_normalizer_of_comm fun a ha b hb => (S.comm_L_Lb hb ha).symm)
     hx
 
 theorem isElemAbelian_M : Assembly.IsElemAbelian 2 M := by
@@ -399,7 +402,7 @@ theorem conj_mem_of_commutator_mem {g t a : G} (hg : g ∈ Subgroup.normalizer (
       have : g * (g⁻¹ * l * g) * g⁻¹ = 1 := by rw [hmem]; group
       simpa [mul_assoc] using this
     have htNU : t ∈ Subgroup.normalizer (U : Set G) :=
-      mem_normalizer_inf htNT (S.A_le_normalizer_M ht)
+      ABGLocalTools.mem_normalizer_inf htNT (S.A_le_normalizer_M ht)
     obtain ⟨x, hxU, hx1, htx⟩ := exists_ne_one_commute hUe hU1 htNU ht2
     have hxL : x ∈ L := S.mem_L_of_commute_M ht htL hxU.2 htx
     exact hsuff x (S.L_le hxL) hxU.1 hx1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLinMain
 import CFSG.RankThree.GF2n.Stroth80.Sec93TransvAlgebra
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -29,7 +30,7 @@ private theorem eq_one_of_eq_smul_one_add_vecMulVec_of_mul_self [CharP K 2] {m :
     let i : Fin m := ⟨0, hm⟩
     have h6 := congrFun (congrFun (h4.symm.trans h3) i) i
     simpa [Matrix.smul_apply, Matrix.one_apply] using h6
-  exact CFSG.CGT.Timmesfeld75.eq_one_of_mul_self_eq_one_char_two h5
+  exact eq_one_of_mul_self_charTwo h5
 
 theorem exists_eq_one_add_smul_vecMulVec_of_commute [CharP K 2] {m : ℕ}
     (hm : 2 ≤ m) {c a : Fin m → K} (hc : c ≠ 0) (ha : a ≠ 0) {u : SL(m, K)} (hu : u * u = 1)

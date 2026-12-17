@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.F106.OddRadTools
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenCyclotomicFourActors
 public import CFSG.RankThree.PartOne.S11c.Sec66F4
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourNonregular
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -37,7 +41,7 @@ theorem simple_perfect_commutator_of_map_eq {G M : Type*} [Group G] [Group M] {�
   obtain ⟨a, b, hab⟩ := hnc
   have hncX : ∃ a b : ↥⁅X, X⁆, a * b ≠ b * a :=
     ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-  exact ⟨hsX, isPerfect_of_simple_nonabelian hncX⟩
+  exact ⟨hsX, Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hncX⟩
 
 theorem oddRad_F4_two_aux {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     (Ω : Type) [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω] (F : Ω →+* Ω)
@@ -89,7 +93,7 @@ theorem oddRad_F4_two_aux {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.
   obtain ⟨-, -, -, hprime, -⟩ := hCA g hg hgn Γ T₀ (T₀.map (MulAut.conj g).toMonoidHom) hΓ hT₀ rfl
   obtain ⟨-, -, -, hdich⟩ := hprime 5 hp5 (by norm_num) hpd
   obtain ⟨hcases, -, -⟩ := hdich x' hx'T₀ hx'ord _ rfl
-  obtain ⟨u, ε, hε, hu, huw⟩ := hcases.resolve_left (Set.nonempty_iff_ne_empty.1 hne)
+  obtain ⟨u, ε, hε, hu, huw⟩ := hcases.resolve_left (Set.ne_empty_iff_nonempty.2 hne)
   obtain ⟨-, Z₀, P, -, hZ₀odd, -, -, hcenter, h4, h2, -, -, hcent, x₀, hx₀, hCx, R₀, hR₀, k, hk,
     hRk⟩ := even_F4_cyclotomic_four_nonregular_derived_centralizer hf1 K hK' Ω F hF hp5
       (by norm_num) K₄ hK₄ _ g rfl hg hgn Γ T₀ hΓ hT₀ x' hx'T₀ hx'ord u ε hε hu huw _ _ rfl rfl
@@ -153,9 +157,9 @@ theorem oddRadConcl_F4 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     exact hmem
   obtain ⟨t, rfl⟩ := hβinn
   have hZ : Subgroup.center (adjointGroup ReeTag.F4.tag K) = ⊥ := center_adjointGroup_eq_bot
-  have htord : orderOf t = 5 := by rw [← orderOf_conj_eq hZ t]; exact hβ
+  have htord : orderOf t = 5 := by rw [← LocalAnalysis.UniquenessCase.UC22.orderOf_conj_eq_of_center_eq_bot hZ t]; exact hβ
   unfold OddRadConcl
-  rw [eqLocus_conj_eq_centralizer t]
+  rw [eqLocus_mulAut_conj t]
   exact oddRad_F4_two hK t htord
 
 theorem oddRadAt_smallModel_f4 : OddRadAt (SmallModel .F4) := by

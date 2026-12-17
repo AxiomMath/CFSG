@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorAction
 import all CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorAction
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -15,17 +17,10 @@ universe u v
 variable {A : Type u} [Group A]
 variable {I : Type v} [Group I] [MulDistribMulAction A I]
 
-theorem odd_square_mem_implies_mem [Finite I] (hodd : Odd (Nat.card I))
-    (K : Subgroup I) (x : I) (hx : x ^ 2 ∈ K) : x ∈ K := by
-  have hord : Odd (orderOf x) := hodd.of_dvd_nat (orderOf_dvd_natCard x)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (x := x) hord.coprime_two_left
-  rw [← hm]
-  exact K.pow_mem hx m
-
 theorem odd_inverted_element_mem_commutator [Finite I] (hodd : Odd (Nat.card I))
     (b : A) (J : Subgroup I) (x : I) (hx : x ∈ J) (hanti : b • x = x⁻¹) :
     x ∈ actorCommutatorSubgroup b J := by
-  apply odd_square_mem_implies_mem hodd
+  apply square_mem_implies_mem hodd
   have hgen := actorCommutatorSubgroup_generator_mem b hx
   rw [hanti] at hgen
   have hsq : x ^ 2 = (x⁻¹ * x⁻¹)⁻¹ := by simp [pow_two]
@@ -43,11 +38,11 @@ theorem odd_involution_fixed_inverted_decomposition [Finite I]
     change b • (b • y) = y
     rw [← mul_smul, hb, one_smul]
   let d : J := (φ X)⁻¹ * X
-  obtain ⟨R, hR⟩ := BenderSuzuki.PFchapter1section1.sq_surjective_of_odd_card hJodd d
+  obtain ⟨R, hR⟩ := sq_surjective_of_odd_card hJodd d
   change R ^ 2 = d at hR
   have hsquare_inj : Function.Injective (fun y : J => y ^ 2) :=
     Finite.injective_iff_surjective.2
-      (BenderSuzuki.PFchapter1section1.sq_surjective_of_odd_card hJodd)
+      (sq_surjective_of_odd_card hJodd)
   have hRanti : φ R = R⁻¹ := by
     apply hsquare_inj
     calc

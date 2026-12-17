@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalOPlusRi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOPlusEightSim
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOKlein
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,12 +28,12 @@ theorem rigidLeviChoice_orthPlus : RigidLeviChoiceFor .orthPlus := by
     have hm2 : 2 ≤ m := by
       have hq' : 2 ^ 2 ≤ 2 ^ m := hq
       exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hq'
-    have : CharP K 2 := charP_two_of_card hK
-    have h4 := four_le_card hK hm2
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    have h4 := four_le_of_card hK hm2
     have hSL : commutator SL(2, K) = ⊤ :=
       (CFSG.LinearGroups.special_linear_dimension_two_perfect
         (exists_finset_four h4)).commutator_eq_top
-    obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+    obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
     have hp' : IsSingularRankTwo e (StatedQuadPlus n K) p := hp
     obtain ⟨hpo, M, ⟨hpA', hMH, he⟩, hM2, hr, hsing⟩ := hp'
     have hp2 : p ^ 2 = 1 := by rw [← hpo, pow_orderOf_eq_one]
@@ -114,7 +117,7 @@ theorem rigidLeviChoice_orthPlus : RigidLeviChoiceFor .orthPlus := by
         (fun w hw => ORigid.eq_zero_of_forall_statedOmega_quadPlus_mulVec_eq (by omega)
           (by omega) hw)
         (ORigid.noNormalTwo_statedOmega_quadPlus_of_three_le hk)
-        (ORigid.noNormalTwo_top_sl_two h4) (ORigid.isSimpleGroup_sl_two h4)
+        (ORigid.noNormalTwo_top_sl_two h4) (isSimpleGroup_SL_two_of_charTwo h4)
         (ORigid.isSimpleGroup_statedOmega_quadPlus_of_three_le hk)
         (ORigid.card_statedOmega_ne_card_sl (plusOe k') hQP hSL) ht0 ht1 hinj hNN hθ hker hZ hpA
         hp2 hθp

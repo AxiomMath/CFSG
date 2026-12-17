@@ -363,3 +363,269 @@ theorem validSchreier_iff {n : ℕ} (Q : RawSchreierDatum n) :
   simpa only [ValidSchreier, RawSchreierDatum.orbitTables_get] using Q.check_eq_true_iff
 
 end CFSG.Certificates
+
+end
+
+namespace CFSG.Certificates.ChainArrays
+open SchreierOrbitState
+variable {n : ℕ}
+
+public theorem schreierSiftSucceeds_cons_some (b : Fin n) (q : SchreierOrbitState n)
+    (levels : List (Fin n × SchreierOrbitState n)) (h t : Equiv.Perm (Fin n))
+    (ht : q.transversal? (h b) = some t) :
+    schreierSiftSucceeds ((b, q) :: levels) h = schreierSiftSucceeds levels (t⁻¹ * h) := by
+  unfold schreierSiftSucceeds
+  rw [schreierSiftResidual_available b q levels h t ht]
+
+end CFSG.Certificates.ChainArrays
+
+namespace CFSG.KD.J1Dc
+
+public theorem _root_.CFSG.Monster.B.TwoA.Census.getElem!_toArray_eq_getD (X : List (Array ℕ)) (l : ℕ) : X.toArray[l]! = X.getD l #[] := by
+  rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
+    List.getD_eq_getElem?_getD]
+  rfl
+
+end CFSG.KD.J1Dc
+
+namespace CFSG.KC.O8
+
+public theorem size_foldl_set (t : Array ℕ) (l : List ℕ) (r : Array ℕ) :
+    (List.foldl (fun b a => b.setIfInBounds t[a]! a) r l).size = r.size := by
+  induction l generalizing r with
+  | nil => rfl
+  | cons a l ih => simp only [List.foldl_cons, ih, Array.size_setIfInBounds]
+
+end CFSG.KC.O8
+
+namespace CFSG.KC.SHatClosed
+
+end CFSG.KC.SHatClosed
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2
+
+public theorem pr2_getElem!_push_lt {α : Type} [Inhabited α] {xs : Array α} {x : α} {i : ℕ}
+    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
+  rw [getElem!_pos (xs.push x) i (by simp only [Array.size_push]; omega), getElem!_pos xs i h,
+    Array.getElem_push_lt h]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2
+
+namespace CFSG.KLC.E8
+
+public theorem _root_.CFSG.KLC.E8.arr_ext8 {A B : Array ℕ} {n : ℕ} (hA : A.size = n) (hB : B.size = n)
+    (h : ∀ i < n, A[i]! = B[i]!) : A = B := by
+  apply Array.ext (by omega)
+  intro i h1 h2
+  have := h i (by omega)
+  rwa [getElem!_pos A i h1, getElem!_pos B i h2] at this
+
+end CFSG.KLC.E8
+
+namespace CertificateChecks.KernelS63.P4237
+
+public theorem any_congr' {n : ℕ} {f g : ℕ → Bool} (h : ∀ k < n, f k = g k) :
+    (List.range n).any f = (List.range n).any g := by
+  rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
+  constructor
+  · rintro ⟨k, hk, e⟩
+    exact ⟨k, hk, (h k (List.mem_range.1 hk)) ▸ e⟩
+  · rintro ⟨k, hk, e⟩
+    exact ⟨k, hk, (h k (List.mem_range.1 hk)).symm ▸ e⟩
+
+end CertificateChecks.KernelS63.P4237
+
+namespace CFSG.KS.CBF
+
+end CFSG.KS.CBF
+
+namespace CFSG.Certificates.Kernel.PkCV
+variable {α : Type*} {β : Type*} {R : α → β → Prop}
+
+public theorem f2_append {L L' : List α} {Lp Lp' : List β} (h : List.Forall₂ R L Lp)
+    (h' : List.Forall₂ R L' Lp') : List.Forall₂ R (L ++ L') (Lp ++ Lp') := by
+  induction h with
+  | nil => exact h'
+  | cons hab _ ih => exact .cons hab ih
+
+end CFSG.Certificates.Kernel.PkCV
+
+namespace CFSG.KC.O8
+
+end CFSG.KC.O8
+
+namespace CFSG
+
+public theorem getElem!_pair_zero {α : Type*} [Inhabited α] (x y : α) : #[x, y][0]! = x := rfl
+
+end CFSG
+
+namespace CFSG.Sporadic.FischerOddCore.SearchSpec
+
+public theorem get!_set!_eq {α : Type} [Inhabited α] (a : Array α) (k r : ℕ) (v : α) (hr : r < a.size) :
+    (a.set! k v)[r]! = if k = r then v else a[r]! := by
+  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
+    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
+
+end CFSG.Sporadic.FischerOddCore.SearchSpec
+
+namespace CFSG
+
+public theorem getElem!_pair_one {α : Type*} [Inhabited α] (x y : α) : #[x, y][1]! = y := rfl
+
+end CFSG
+
+namespace CFSG
+
+public theorem bne_nbeq (k i : ℕ) : (k != i) = !Nat.beq k i := by
+  cases h : Nat.beq k i
+  · have : k ≠ i := Nat.ne_of_beq_eq_false h
+    simp [this]
+  · have : k = i := Nat.eq_of_beq_eq_true h
+    subst this
+    simp
+
+end CFSG
+
+namespace CFSG.Monster.B.TwoA.Sp8.WordRel
+
+public theorem _root_.CFSG.getD_mem_listT {α : Type*} {l : List α} {d : α} {j : ℕ}
+    (hj : j < l.length) : l.getD j d ∈ l := by
+  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]
+
+end CFSG.Monster.B.TwoA.Sp8.WordRel
+
+namespace CFSG.Monster.B.CTIB
+variable {G : Type*} [Group G]
+
+public theorem commute_of_mul_self {d a : G} (hd : d * d = 1) (ha : a * a = 1)
+    (hda : d * a * (d * a) = 1) : Commute d a := by
+  have h1 : d * a = (d * a)⁻¹ := eq_inv_of_mul_eq_one_left hda
+  rw [mul_inv_rev, inv_eq_of_mul_eq_one_left ha, inv_eq_of_mul_eq_one_left hd] at h1
+  exact h1
+
+end CFSG.Monster.B.CTIB
+
+namespace CFSG.ComponentClassification.M12Cover
+
+public theorem all_range {n : ℕ} {q : ℕ → Bool} (h : (List.range n).all q = true) {i : ℕ}
+    (hi : i < n) : q i = true :=
+  List.all_eq_true.1 h i (List.mem_range.2 hi)
+
+end CFSG.ComponentClassification.M12Cover
+
+namespace CFSG.Certificates.Kernel.L5H
+
+public theorem all_congr_mem {α : Type*} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
+    l.all p = l.all q := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
+      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
+
+end CFSG.Certificates.Kernel.L5H
+
+namespace CFSG.EvenSporadicStandard.HSStd.FiveY
+variable {X : Type*} [Group X]
+
+public theorem conj_comm_iff (g x c : X) :
+    c * (g * x * g⁻¹) = g * x * g⁻¹ * c ↔ (g⁻¹ * c * g) * x = x * (g⁻¹ * c * g) := by
+  constructor
+  · intro h
+    have := congrArg (fun z => g⁻¹ * z * g) h
+    simpa [mul_assoc] using this
+  · intro h
+    have := congrArg (fun z => g * z * g⁻¹) h
+    simpa [mul_assoc] using this
+
+end CFSG.EvenSporadicStandard.HSStd.FiveY
+
+namespace CFSG.Sporadic.Schreier.Tits
+
+public theorem getElem!_ofFn_of_lt {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
+    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
+  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
+
+end CFSG.Sporadic.Schreier.Tits
+
+namespace CertificateChecks.KernelOm2
+
+public theorem get_map {a : Array (Array Nat)} {f : Array Nat → Array Nat} {i : Nat} (h : i < a.size) :
+    (a.map f)[i]! = f a[i]! := by
+  rw [getElem!_pos (a.map f) i (by simpa using h), getElem!_pos a i h, Array.getElem_map]
+
+end CertificateChecks.KernelOm2
+
+namespace CFSG.KLC.E8
+
+public theorem bit01 (m k : ℕ) : Nat.land (Nat.shiftRight m k) 1 = 0 ∨ Nat.land (Nat.shiftRight m k) 1 = 1 := by
+  have e : Nat.land (Nat.shiftRight m k) 1 = (m >>> k) % 2 := Nat.and_one_is_mod _
+  rw [e]
+  exact Nat.mod_two_eq_zero_or_one _
+
+end CFSG.KLC.E8
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.RootCensus
+
+public theorem getElem!_map_range {α : Type*} [Inhabited α] (f : ℕ → α) {m l : ℕ} (hl : l < m) :
+    ((Array.range m).map f)[l]! = f l := by
+  rw [getElem!_pos _ l (by simpa using hl), Array.getElem_map, Array.getElem_range]
+
+end CFSG.ComponentClassification.RankTwoSporadic.RootCensus
+
+namespace CFSG.KC.MergeR
+
+public theorem forIn_yield {α β : Type} (l : List α) (init : β) (f : α → β → Id (ForInStep β))
+    (g : β → α → β) (hf : ∀ a b, f a b = pure (.yield (g b a))) :
+    forIn l init f = pure (l.foldl g init) := by
+  induction l generalizing init with
+  | nil => rfl
+  | cons a l ih =>
+    rw [List.forIn_cons, hf]
+    exact ih _
+
+end CFSG.KC.MergeR
+
+namespace CFSG.ComponentClassification.GSThmB.SpMult
+
+public theorem lift_mk_append {m : ℕ} {E : Type*} [Group E] (f : Fin m → E)
+    (u v : List (Fin m × Bool)) :
+    FreeGroup.lift f (FreeGroup.mk (u ++ v)) =
+      FreeGroup.lift f (FreeGroup.mk u) * FreeGroup.lift f (FreeGroup.mk v) := by
+  rw [← FreeGroup.mul_mk, map_mul]
+
+end CFSG.ComponentClassification.GSThmB.SpMult
+
+namespace CertificateChecks.KernelSporSch.TitsAction
+
+public theorem map_get {A : Array Nat} {f : Nat → Nat} {i : Nat} (hi : i < A.size) :
+    (A.map f)[i]! = f A[i]! := by
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos A i hi]
+
+end CertificateChecks.KernelSporSch.TitsAction
+
+namespace CFSG.ComponentClassification.SolMax.SwapP2.ExactFin
+
+public theorem getElem!_mem_toList (S : Array (Array ℕ)) {i : ℕ} (hi : i < S.size) : S[i]! ∈ S.toList := by
+  rw [getElem!_pos S i hi]
+  exact Array.mem_toList_iff.2 (Array.getElem_mem hi)
+
+end CFSG.ComponentClassification.SolMax.SwapP2.ExactFin
+
+namespace CFSG.Monster.GMS.R433Cover
+variable {G : Type*} [Group G]
+
+public theorem commute_of_sq {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 2 = 1) :
+    x * y = y * x := by
+  have h1 : x * y * (x * y) = 1 := by rw [← sq]; exact h
+  rw [eq_inv_of_mul_eq_one_left h1, mul_inv_rev, inv_eq_of_mul_eq_one_right hx,
+    inv_eq_of_mul_eq_one_right hy]
+
+end CFSG.Monster.GMS.R433Cover
+
+namespace CFSG.KD.HS589207.Final
+
+public theorem contains_iff {l : List Nat} {a : Nat} : l.contains a = true ↔ a ∈ l := by simp
+
+end CFSG.KD.HS589207.Final

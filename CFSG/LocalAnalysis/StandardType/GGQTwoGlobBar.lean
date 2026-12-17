@@ -79,16 +79,6 @@ theorem qTwo_bar_fix
     Subgroup (V ≃ₗ[ZMod 3] V)) : Set (V ≃ₗ[ZMod 3] V)) = ⊥
   exact ggLinFix_map_eq_bot (p := 3) ι (ggAInf 3 B Bs x L D J) hC
 
-private lemma qTwoGBA_ainf_le_induced
-    {G : Type} [Group G] [Finite G] (B Bs L D J : Subgroup G) (x : G) :
-    ggAInf 3 B Bs x L D J ≤ ggInducedSubgroup ⊤ Bs := by
-  rw [← ggAutomizer_eq ⊤ Bs]
-  simp only [ggAInf]
-  refine sup_le ?_ ?_
-  · exact ggAutomizer_mono Bs le_top
-  · refine iSup_le fun y => iSup_le fun K => iSup_le fun _ => ?_
-    exact ggAutomizer_mono Bs le_top
-
 theorem qTwo_bar_notr
     {G : Type} [Group G] [Finite G] (B Bs L D J : Subgroup G) (x : G)
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]

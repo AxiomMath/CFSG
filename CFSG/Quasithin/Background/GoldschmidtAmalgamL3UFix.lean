@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RBase
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -49,7 +50,7 @@ theorem GoldHyp.inf_conjSub_le_pCoreOf_right (h : GoldHyp A B) {c : D} (hcB : c 
       have htQ : c⁻¹ * s * c ∉ pCoreOf 2 B := fun hq => hsQ (by
         have := (hQN _).mp hq
         simpa [mul_assoc] using this)
-      have h1 := GoldAmL3.mul_inv_mem_of_relIndex_eq_two hQ2 ht hy' htQ hy'Q
+      have h1 := mul_inv_mem_of_relIndex_eq_two hQ2 ht hy' htQ hy'Q
       have h2 : s * y⁻¹ ∈ pCoreOf 2 B := by
         have := (hQN _).mp h1
         have e : c * (c⁻¹ * s * c * (c⁻¹ * y * c)⁻¹) * c⁻¹ = s * y⁻¹ := by group
@@ -58,9 +59,9 @@ theorem GoldHyp.inf_conjSub_le_pCoreOf_right (h : GoldHyp A B) {c : D} (hcB : c 
       rw [e]
       exact (A ⊓ B).mul_mem (hQT h2) hy.1
   have heq : conjSub c (A ⊓ B) = A ⊓ B :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
   have hcN : c ∈ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) :=
-    mem_normalizer_of_conjSub_eq heq
+    SBc13.mem_normalizer_of_conjSub_eq_self heq
   exact hcA (h.inf_normalizer_le_right ⟨hcB, hcN⟩).1
 
 end GoldAmL

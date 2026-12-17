@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSeventeen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg2Fix
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeS
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.TwelveSeventeen
 
 public section
 
@@ -13,20 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16e_twoCg_summands (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
-    (h1214 : F12.R1214 D) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hset : Setting16 D V₀ V L) (hL : barSub V₀ V hV L ≠ ⊥) (hs : s15 D.M V₀ V hV L = 1)
-    {P : s16e_two_NatPred (vStar D.M V₀ V hV L)} (hF : s16e_two_Fam D V₀ V L hV P) :
-    ∃ J₀ J₁ : Subgroup (vStar D.M V₀ V hV L),
-      P (lStar D.M V₀ V hV L) J₀ ⊥ ∧ P (lStar D.M V₀ V hV L) J₁ ⊥ ∧
-      J₀ ⊓ J₁ = ⊥ ∧ J₀ ⊔ J₁ = ⊤ := by
-  have h1217 : R1217 D := r1217_of_twelve_seventeen D hx h61 h127 h1214
-  have hwtop : wStar D.M V₀ V hV L = ⊤ := s15_Three_wStar_eq_top D h1217 hset.hyp151 hV hL hs
-  have hsum : SumOfNat P (lStar D.M V₀ V hV L) ⊤ ⊥ 2 := by
-    have h := hF.sum
-    rwa [hwtop] at h
-  exact s16c167_sumOfNat_two hsum
 
 private theorem s16e_twoCg_fixV (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
     (h1214 : F12.R1214 D) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -58,13 +46,13 @@ theorem s16e_two_cfg2 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R
     exact Subgroup.mem_normalizer_iff_map_conj_eq.2
       (lBar_conj_eq_of_s15_eq_one hs (actTil_mem_barSub V₀ V hV hm (hMs₀ hm)))
   have hnorm := s15_T7_barSub_le_normalizer_lStar D hh hMN
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D h1217 hh hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D h1217 hh hV
   have : IsSimpleGroup ↥(lBar V₀ V hV L) := hF.simple
   have : IsSimpleGroup ↥(lStar D.M V₀ V hV L) := e.isSimpleGroup
   have : Group.IsPerfect ↥(lBar V₀ V hV L) := Subgroup.isPerfect_iff.2 hF.perfect
   have : Group.IsPerfect ↥(lStar D.M V₀ V hV L) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact ⟨s15_Infra_vtil_sq_eq_one _ V hV,
+  exact ⟨s15_LP_vtil_sq_eq_one _ V hV,
     fun x hx => Subgroup.mem_normalizer_iff_map_conj_eq.1 (hnorm hx), inferInstance,
     Subgroup.isPerfect_iff.1 inferInstance,
     s16e_twoCg_fixV D hx h61 h127 h1214 hV hset hL hs hF, hF.natFacts.irr J₀ hN₀,

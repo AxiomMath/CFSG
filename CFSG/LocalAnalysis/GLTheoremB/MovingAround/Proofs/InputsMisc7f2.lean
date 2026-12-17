@@ -7,6 +7,8 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonspl
 public import CFSG.HardMathSupport.Dickson.Bal207.D4GraphBridgeField
 public import CFSG.RankThree.PartOne.KLC.D4OutCentral
 public import CFSG.HardMathSupport.Lang.D4Three.BorelLayers
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,17 +36,6 @@ theorem pow_apply_monomial {G ι : Type*} [Group G] (ν : MulAut G) (π : Equiv.
     congr 1
     rw [map_mul, mul_assoc]
     rfl
-
-theorem conj_mul_pow_eq {G : Type*} [Group G] (c : G) (β : MulAut G) (n : ℕ) :
-    ∃ z : G, (MulAut.conj c * β) ^ n = MulAut.conj z * β ^ n := by
-  induction n with
-  | zero => exact ⟨1, by simp⟩
-  | succ n ih =>
-    obtain ⟨z, hz⟩ := ih
-    refine ⟨z * (β ^ n) c, ?_⟩
-    rw [pow_succ, hz, pow_succ]
-    ext x
-    simp [MulAut.mul_apply, MulAut.conj_apply, mul_assoc]
 
 theorem perm_pow_three_or_two_of_cartanD4 (π : Equiv.Perm (Fin Tag.D4.rank))
     (hπ : ∀ i j, Tag.D4.cartan (π i) (π j) = Tag.D4.cartan i j) : π ^ 3 = 1 ∨ π ^ 2 = 1 := by
@@ -74,7 +65,7 @@ theorem exists_pow_normal_form (α : MulAut (adjointGroup Tag.D4 K)) (k : ℕ)
   have hA : β ∈ unipotentPairAut Tag.D4 K := ⟨hU, hV⟩
   obtain ⟨π, hπ⟩ := exists_perm_map_simple hA
   have hcart := cartan_perm_eq_D4 (K := K) (fun i => (hπ i).1)
-  obtain ⟨z, hz⟩ := conj_mul_pow_eq c β (3 ^ k)
+  obtain ⟨z, hz⟩ := exists_conj_mul_pow c β (3 ^ k)
   have hβk : β ^ 3 ^ k = MulAut.conj z⁻¹ := by
     have h1 : MulAut.conj z * β ^ 3 ^ k = 1 := hz.symm.trans hα
     rw [map_inv]
@@ -140,11 +131,6 @@ theorem IsGraded.mul {τ : Tag} {A B : Module.End K (RootModule τ K)} (hA : IsG
   (SupportedBy.mul (r := fun a b => a.weight = b.weight) (s := fun a b => a.weight = b.weight)
     hA hB).mono fun _ _ ⟨_, h₁, h₂⟩ => h₁.trans h₂
 
-theorem height_permLattice' {τ : Tag} (π : Equiv.Perm (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    height (permLattice π v) = height v := by
-  unfold height permLattice
-  exact Equiv.sum_comp π.symm v
-
 theorem d4P_pow_hVec (n : ℕ) (j : Fin Tag.D4.rank) :
     ((d4P K ^ n : ModGL Tag.D4 K) : Module.End K (RootModule Tag.D4 K)) (hVec Tag.D4 K j) =
       hVec Tag.D4 K ((d4Rho ^ n) j) :=
@@ -166,18 +152,18 @@ theorem isGraded_d4P_pow
     rw [h, Finsupp.single_apply] at hab
     have ha : Sum.inl ((d4Rho ^ n) j) = a := by
       by_contra h'
-      exact hab (ite_eq_right h')
+      exact hab (ite_eq_right (Ne.symm h'))
     rw [← ha]
     rfl
   · have h := d4P_pow_rootVec (K := K) n hβ
     have hβ' : IsRoot Tag.D4 (permLattice (d4Rho ^ n) β) := hβ.permLattice (d4Rho_cartan n)
-    rw [rootVec_eq_single_of_isRoot hβ, rootVec_eq_single_of_isRoot hβ'] at h
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ'] at h
     rw [h, Finsupp.single_apply] at hab
     have ha : (Sum.inr ⟨permLattice (d4Rho ^ n) β, hβ'⟩ : Label Tag.D4) = a := by
       by_contra h'
-      exact hab (ite_eq_right h')
+      exact hab (ite_eq_right (Ne.symm h'))
     rw [← ha]
-    exact height_permLattice' _ _
+    exact ToralSign.height_permLattice _ _
 
 theorem coord_self_ne_zero_of_mem_borelGroup
     {τ : Tag} {g : ModGL τ K} (hg : g ∈ borelGroup τ K)
@@ -222,8 +208,8 @@ theorem eps_eq_zero_of_isRL {c : ModGL Tag.D4 K} (hc : c ∈ adjointGroup Tag.D4
         d4P_pow_rootVec ε hi, ← hγ, hu, map_smul]
     have hcoord : (M : Module.End K (RootModule Tag.D4 K))
         (Finsupp.single (Sum.inr ⟨Pi.single i 1, hi⟩) 1) (Sum.inr ⟨γ, hγr⟩) ≠ 0 := by
-      rw [← rootVec_eq_single_of_isRoot hi, hMv, Finsupp.smul_apply, smul_eq_mul,
-        rootVec_eq_single_of_isRoot hγr]
+      rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hi, hMv, smul_apply, smul_eq_mul,
+        Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hγr]
       exact mul_ne_zero u.ne_zero (coord_self_ne_zero_of_mem_borelGroup hcB _)
     have h := hM _ _ hcoord
     simp only [wRel, one_smul, Sum.inr.injEq, Subtype.mk.injEq] at h
@@ -374,11 +360,6 @@ section CharThree
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem pinnedX_mem_posUnipotent' {τ : Tag} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (hpos : 0 < height α) (c : K) : pinnedX τ K α c ∈ posUnipotent τ K :=
-  Subgroup.mem_iSup_of_mem α (Subgroup.mem_iSup_of_mem ⟨hα, hpos⟩ (Subgroup.subset_closure ⟨c, rfl⟩))
-
 theorem eps_eq_zero_of_char_three [CharP K 3] (S : Sylow 3 (adjointGroup Tag.D4 K))
     (c : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K) {ε : ℕ} (hε : ε < 3)
     (hfix : ∀ x ∈ (S : Subgroup (adjointGroup Tag.D4 K)),
@@ -454,10 +435,10 @@ theorem eps_eq_zero_of_char_three [CharP K 3] (S : Sylow 3 (adjointGroup Tag.D4 
     by_contra hne
     set γ : Fin Tag.D4.rank → ℤ := Pi.single j 1 with hγ
     have hγr : IsRoot Tag.D4 γ := isRoot_single _ j
-    have hγp : IsRoot Tag.D4 γ ∧ 0 < height γ := ⟨hγr, by rw [height_single']; norm_num⟩
+    have hγp : IsRoot Tag.D4 γ ∧ 0 < height γ := ⟨hγr, by rw [CFSG.LieType.Chevalley.height_single]; norm_num⟩
     set δ : Fin Tag.D4.rank → ℤ := Pi.single ((d4Rho ^ ε) j) 1 with hδ
     have hδr : IsRoot Tag.D4 δ := isRoot_single _ _
-    have hδp : IsRoot Tag.D4 δ ∧ 0 < height δ := ⟨hδr, by rw [height_single']; norm_num⟩
+    have hδp : IsRoot Tag.D4 δ ∧ 0 < height δ := ⟨hδr, by rw [CFSG.LieType.Chevalley.height_single]; norm_num⟩
     have hργ : permLattice (d4Rho ^ ε) γ = δ := permLattice_single _ j
     have hγδ : γ ≠ δ := by
       intro h
@@ -468,9 +449,9 @@ theorem eps_eq_zero_of_char_three [CharP K 3] (S : Sylow 3 (adjointGroup Tag.D4 
       rw [Pi.single_eq_of_ne h'] at this
       exact absurd this (by norm_num)
     have hxG : pinnedX Tag.D4 K γ 1 ∈ adjointGroup Tag.D4 K :=
-      posUnipotent_le_adjointGroup (pinnedX_mem_posUnipotent' hγr (by rw [height_single']; norm_num) 1)
+      posUnipotent_le_adjointGroup (SeitzReduction.pinnedX_mem_posUnipotent_annih hγr (by rw [CFSG.LieType.Chevalley.height_single]; norm_num) 1)
     set x : adjointGroup Tag.D4 K := ⟨pinnedX Tag.D4 K γ 1, hxG⟩ with hx
-    have hxH : x ∈ H := (hmemH x).2 (pinnedX_mem_posUnipotent' hγr (by rw [height_single']; norm_num) 1)
+    have hxH : x ∈ H := (hmemH x).2 (SeitzReduction.pinnedX_mem_posUnipotent_annih hγr (by rw [CFSG.LieType.Chevalley.height_single]; norm_num) 1)
     have hαx := congrArg Subtype.val (hg x hxH)
     rw [hα', MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
       Subgroup.coe_inv, hβ, coe_normal_mul_graph] at hαx
@@ -482,7 +463,7 @@ theorem eps_eq_zero_of_char_three [CharP K 3] (S : Sylow 3 (adjointGroup Tag.D4 
     have h1 := hcS.spec.2 δ hδp _ hmemδ
     rw [hαx, rootCoord_self] at h1
     have h0 : rootCoord hδp (pinnedX Tag.D4 K γ 1) = 0 :=
-      rootCoord_pinnedX_of_ne hδp hγp (by rw [height_single', height_single']) hγδ 1
+      rootCoord_pinnedX_of_ne hδp hγp (by rw [CFSG.LieType.Chevalley.height_single, CFSG.LieType.Chevalley.height_single]) hγδ 1
     rw [h0] at h1
     have heγ : e γ ≠ 0 := by
       intro h
@@ -645,13 +626,6 @@ theorem d4_frame_ne (α : Fin Tag.D4.rank → ℤ) (hα : IsRoot Tag.D4 α) :
 
 variable {K : Type} [Field K]
 
-theorem rootChar_zpow_vec {τ : Tag} (ω : Kˣ) (v α : Fin τ.rank → ℤ) :
-    rootChar (fun k => ω ^ v k) α = ω ^ (∑ k, v k * α k) := by
-  unfold rootChar
-  rw [← prod_zpow_eq_zpow_sum']
-  refine Finset.prod_congr rfl fun k _ => ?_
-  rw [← zpow_mul]
-
 theorem sep_of_mod_three_vec {τ : Tag} {ι : Type*} {ω : Kˣ} (hω : orderOf ω = 3)
     (V : ι → Fin τ.rank → ℤ)
     (hsep : ∀ α β, IsRoot τ α → IsRoot τ β →
@@ -662,7 +636,7 @@ theorem sep_of_mod_three_vec {τ : Tag} {ι : Type*} {ω : Kˣ} (hω : orderOf �
   push Not at h
   refine hαβ (hsep α β hα hβ fun i => ?_)
   have h1 := h i
-  rw [rootChar_zpow_vec, rootChar_zpow_vec, zpow_eq_zpow_iff_modEq, hω] at h1
+  rw [HardMathSupport.Malle.E27Lie.ExcCross.rootChar_zpow_exps, HardMathSupport.Malle.E27Lie.ExcCross.rootChar_zpow_exps, zpow_eq_zpow_iff_modEq, hω] at h1
   exact h1
 
 theorem ne_of_mod_three_vec {τ : Tag} {ι : Type*} {ω : Kˣ} (hω : orderOf ω = 3)
@@ -670,7 +644,7 @@ theorem ne_of_mod_three_vec {τ : Tag} {ι : Type*} {ω : Kˣ} (hω : orderOf ω
     ∃ i, rootChar (fun k => ω ^ V i k) α ≠ 1 := by
   obtain ⟨i, hi⟩ := hne
   refine ⟨i, fun h => hi ?_⟩
-  rw [rootChar_zpow_vec, ← zpow_zero ω, zpow_eq_zpow_iff_modEq, hω] at h
+  rw [HardMathSupport.Malle.E27Lie.ExcCross.rootChar_zpow_exps, ← zpow_zero ω, zpow_eq_zpow_iff_modEq, hω] at h
   exact h
 
 theorem isPGroup_closure_of_commute {G : Type*} [Group G] {p : ℕ} {s : Set G}
@@ -763,7 +737,7 @@ theorem units_map_frameHom (σ : K ≃+* K) (i : Fin 4) :
     Units.map (entrywiseHom σ.toRingHom)
         ((frameHom K i (orderThreeSL K) : ↥(adjointGroup Tag.D4 K)) : ModGL Tag.D4 K) =
       ((frameHom K i (orderThreeSL K) : ↥(adjointGroup Tag.D4 K)) : ModGL Tag.D4 K) := by
-  rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL, ← coe_bcAd, bcAd_frameHom]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, ← coe_bcAd, bcAd_frameHom]
 
 theorem coe_ιTw_frameHom {K₂ : Type} [Field K₂] [Algebra K K₂] {Q : SL2 K₂} {ω : K₂ˣ}
     (hQ : Q⁻¹ * orderThreeSL K₂ * Q = HSL ω) (i : Fin 4) :
@@ -821,7 +795,7 @@ theorem exists_conj_baseChange_eq {L : Type} [Field L] [Finite L] (f : K →+* L
   refine ⟨g⁻¹ * bcAd f c' * (exactNormalAut Tag.D4 L (fun j => Units.map (f : K →* L) (a j))
     (RingEquiv.refl L) 0 * d4Graph L ε) g, ?_⟩
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_bcAd, coe_normal_mul_graph,
-    d4F_apply, units_map_entrywiseHom_refl', map_mul, map_mul, map_pow, baseChangeGL_rootDiagUnit,
+    d4F_apply, units_map_entrywiseHom_refl', map_mul, map_mul, map_pow, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
     hP]
   group
   rfl
@@ -900,10 +874,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 
 variable {K : Type} [Field K]
 
-theorem d4Graph_zero' : d4Graph K 0 = 1 := by
-  refine MulEquiv.ext fun x => Subtype.ext ?_
-  rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one, MulAut.one_apply]
-
 theorem exactNormalAut_D4_eq_mul' (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K) :
     exactNormalAut Tag.D4 K a σ 0 =
       exactNormalAut Tag.D4 K a 1 0 * entrywiseAdjointAut Tag.D4 σ := by
@@ -974,7 +944,7 @@ theorem d4NoTrialitySylowThree_holds : InputsMisc7e.D4NoTrialitySylowThree := by
   obtain ⟨c, a, σ, ε, hε, hσ, hβeq⟩ := exists_pow_normal_form (MulAut.congr Φ.symm α) k hβk
   have hε0 : ε = 0 := eps_eq_zero S' c a σ hε hσ (hβeq ▸ hfix')
   subst hε0
-  rw [d4Graph_zero', mul_one, exactNormalAut_D4_eq_mul'] at hβeq
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one, exactNormalAut_D4_eq_mul'] at hβeq
   have hα : α = MulAut.congr Φ (MulAut.conj c) * MulAut.congr Φ (exactNormalAut Tag.D4 K a 1 0) *
       MulAut.congr Φ (entrywiseAdjointAut Tag.D4 σ) := by
     rw [← map_mul, ← map_mul, mul_assoc, ← hβeq]

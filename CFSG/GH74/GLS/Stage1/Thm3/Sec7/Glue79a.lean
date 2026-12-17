@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Dih
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue77a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -33,7 +35,7 @@ theorem sq_mem_P (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) {w : G}
     ∀ s ∈ S, s * s ∈ Pz S z := by
   intro s hs
   have hs' : s ∈ Ysub t w ⊔ Pz S z := by rw [sup_comm, ← hSeq]; exact hs
-  obtain ⟨b, hb, p, hp, rfl⟩ := A.mem_sup_of_le_normalizer (hYS.trans (h.S_le_normP hII)) hs'
+  obtain ⟨b, hb, p, hp, rfl⟩ := mem_sup_of_normalizer (hYS.trans (h.S_le_normP hII)) hs'
   have hb2 : b * b = 1 := by
     rcases A.mem_sup_zpowers_two h.t_sq hw2 hwt hb with rfl | rfl | rfl | rfl
     · exact mul_one 1
@@ -108,7 +110,7 @@ theorem exists_conj_in_coset (hII : II4_4_4_center) (hL79 : L79_C_S_u) (h : Cfg7
     push Not at hcen
     obtain ⟨a₀, ha₀, ha₀z⟩ := hcen
     have hzV' : z ∈ V₁ ⊔ V₂ := hsup ▸ hzV
-    obtain ⟨z₁, hz₁, z₂, hz₂, hzz⟩ := A.mem_sup_of_commute hcomm hzV'
+    obtain ⟨z₁, hz₁, z₂, hz₂, hzz⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hzV'
     have hz₁z₂ : z₁ * z₂ = z₂ * z₁ := hcomm z₁ hz₁ z₂ hz₂
     have hz₁sq : z₁ * z₁ = 1 := by
       have h1 : z₁ * z₁ * (z₂ * z₂) = 1 := by

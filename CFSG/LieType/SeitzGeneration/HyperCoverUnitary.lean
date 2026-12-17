@@ -5,7 +5,6 @@ public import CFSG.LieType.SeitzGeneration.UnitaryHyperDiag
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryTwoMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeCore
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeUnitary
@@ -18,6 +17,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -84,7 +86,7 @@ theorem hyperGen_of_map_of_coprime [Group.IsPerfect K] {p : ℕ} (ρ : K →* S)
     obtain ⟨k, rfl⟩ := hρ s
     exact ⟨k, Subgroup.subset_closure (hmem k hs), rfl⟩
   intro k _
-  rw [eq_top_of_map_eq_top_of_perfect ρ hker htop]
+  rw [eq_top_of_map_eq_top_central ρ hker htop]
   exact Subgroup.mem_top k
 
 end CoprimeLift
@@ -157,7 +159,7 @@ theorem exists_su_cover_hom {F : Type} [Field F] [Finite F] {ℓ f : ℕ} [Fact 
     rw [h2] at h1
     exact h1
   refine ⟨φ, ?_, hφρ⟩
-  have htop : φ.range = ⊤ := eq_top_of_map_eq_top_of_perfect ρ hker (by
+  have htop : φ.range = ⊤ := eq_top_of_map_eq_top_central ρ hker (by
     rw [← MonoidHom.range_comp, eq_top_iff]
     rintro x -
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective
@@ -208,7 +210,7 @@ theorem exists_hyperGen_su (h : UnitaryFieldData ℓ f K) {n : ℕ} (hn : 4 ≤ 
     intro m hq2 χ hχ hsc
     have hAel := isElemAbelian_range (p := p) χ
     have hAcard : Nat.card χ.range = p ^ 3 := by
-      rw [card_range_of_injective hχ, card_multiplicative_zmod]
+      rw [card_range_eq_of_injective hχ, card_multiplicative_zmod]
     have hcomm : ∀ x ∈ χ.range, ∀ y ∈ χ.range, x * y = y * x := fun x hx y hy =>
       congrArg Subtype.val (hAel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
     have htop := hyperClosure_eq_top_unitarySU_toral h hp hpq hq2 χ.range hcomm hAel.2 hAcard
@@ -236,7 +238,7 @@ theorem exists_hyperGen_su (h : UnitaryFieldData ℓ f K) {n : ℕ} (hn : 4 ≤ 
       rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hab])
     have hAel := isElemAbelian_range (p := 3) χ
     have hAcard : Nat.card χ.range = 3 ^ 3 := by
-      rw [card_range_of_injective hχinj, card_multiplicative_zmod]
+      rw [card_range_eq_of_injective hχinj, card_multiplicative_zmod]
     refine ⟨χ.range, hAel, hAcard, ?_, ?_⟩
     · rintro _ ⟨u, rfl⟩ hu
       have h1 : (projSU' (ℓ := ℓ) (f := f) (K := K) (m + 1)).comp χ u = 1 := by
@@ -312,7 +314,7 @@ theorem exists_hyperGen_su (h : UnitaryFieldData ℓ f K) {n : ℕ} (hn : 4 ≤ 
           have := hu (Fin.castSucc j)
           simpa [sumZeroHom', sumZeroVec'] using this
       refine htoral 3 hq2 χ (fun a b hab => hinjT (congrArg Subtype.val hab)) fun u hu => ?_
-      have hup : χ u ^ p = 1 := by rw [← map_pow, multiplicative_zmod_pow_eq_one, map_one]
+      have hup : χ u ^ p = 1 := by rw [← map_pow, pow_eq_one_zmod, map_one]
       exact eq_one_of_mem_scalars_four h hp hp2 hu hup
 
 end Cube

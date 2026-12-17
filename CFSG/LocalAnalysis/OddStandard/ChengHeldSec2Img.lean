@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Fuse
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2GL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,33 +16,6 @@ open Subgroup CFSG.OddStandard.ChengHeldData
 namespace Sec2Aux
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj {V : Subgroup G} {g : G} (h1 : ∀ v ∈ V, g * v * g⁻¹ ∈ V)
-    (h2 : ∀ v ∈ V, g⁻¹ * v * g ∈ V) : g ∈ normalizer (V : Set G) := by
-  refine mem_normalizer_iff.2 fun v => ?_
-  constructor
-  · intro hv; exact h1 v hv
-  · intro hv
-    have := h2 _ hv
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_of_conj_le [Finite G] {V : Subgroup G} {g : G}
-    (h2 : ∀ v ∈ V, g⁻¹ * v * g ∈ V) : g ∈ normalizer (V : Set G) := by
-  refine mem_normalizer_of_conj (fun v hv => ?_) h2
-  let f : V → V := fun w => ⟨g⁻¹ * w * g, h2 w w.2⟩
-  have hinj : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f] at this
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel this))
-  obtain ⟨w, hw⟩ := Finite.surjective_of_injective hinj ⟨v, hv⟩
-  have := congrArg Subtype.val hw
-  simp only [f] at this
-  have hwv : (w : G) = g * v * g⁻¹ := by
-    rw [← this]; group
-  rw [← hwv]; exact w.2
-
-theorem normalizerMonoidHom_coe {V : Subgroup G} (n : normalizer (V : Set G)) (v : V) :
-    ((V.normalizerMonoidHom n v : V) : G) = (n : G) * v * (n : G)⁻¹ := rfl
 
 end Sec2Aux
 
@@ -101,7 +78,7 @@ theorem Chart4.cj_t_of_GAct (c : Chart4 d α) {g : G}
 
 theorem Chart4.S_le_normalizer_V (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A)
     (hP : chPresOK = true) (hQ : chPropsOK = true) : d.S ≤ normalizer (c.V : Set G) :=
-  fun s hs => Sec2Aux.mem_normalizer_of_conj
+  fun s hs => mem_normalizer_of_conj'
     (fun w hw => by simpa [cj] using c.cj_V_mem hα h hP hQ s⁻¹ (d.S.inv_mem hs) w hw)
     (fun w hw => c.cj_V_mem hα h hP hQ s hs w hw)
 
@@ -114,7 +91,7 @@ theorem Chart4.exists_conj_pi_of_mem_V (hα : α ≤ 1) (c : Chart4 d α) (h : H
   have hVeq := c.closure_famG_eq
   have hqt : d.q = c.famG 0 ^ 2 := by simp [Chart4.famG, c.q_eq]
   have hgN : g ∈ normalizer (c.V : Set G) := by
-    refine Sec2Aux.mem_normalizer_of_conj_le fun w hw => ?_
+    refine uc611_fus_mem_normalizer_of_conj_le fun w hw => ?_
     have := hGF.V_stable hα w (by rw [hVeq]; exact hw)
     rwa [hVeq] at this
   have hgq : g⁻¹ * d.q * g = d.q := by
@@ -171,7 +148,7 @@ theorem Chart4.dvd_card_range (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A) (
   have hπ : ∃ φ ∈ ρ.range, φ ⟨d.q, hqV⟩ = ⟨c.pi, hpV⟩ := by
     obtain ⟨n, hn, hnq⟩ := hn
     refine ⟨ρ ⟨n⁻¹, (normalizer (c.V : Set G)).inv_mem hn⟩, ⟨_, rfl⟩, Subtype.ext ?_⟩
-    rw [Sec2Aux.normalizerMonoidHom_coe]
+    rw [normalizerMonoidHom_val]
     simpa [cj] using hnq
   have horb : ∀ v : ↥c.V, v ≠ 1 → v ≠ ⟨d.q, hqV⟩ →
       ∃ φ ∈ ρ.range, φ ⟨d.q, hqV⟩ = ⟨d.q, hqV⟩ ∧ φ ⟨c.pi, hpV⟩ = v := by
@@ -180,8 +157,8 @@ theorem Chart4.dvd_card_range (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A) (
       (fun h1 => hv1 (Subtype.ext h1)) (fun h1 => hvq (Subtype.ext h1))
     refine ⟨ρ ⟨e⁻¹, (normalizer (c.V : Set G)).inv_mem he⟩, ⟨_, rfl⟩, Subtype.ext ?_,
       Subtype.ext ?_⟩
-    · rw [Sec2Aux.normalizerMonoidHom_coe]; simpa using heq
-    · rw [Sec2Aux.normalizerMonoidHom_coe]; simpa using hy
+    · rw [normalizerMonoidHom_val]; simpa using heq
+    · rw [normalizerMonoidHom_val]; simpa using hy
   obtain ⟨h7, h6⟩ := dvd_card_of_orbits hVcard ρ.range _ _ hq1 hp1 hpq hπ horb
   have hSN := c.S_le_normalizer_V hα h hP hQ
   have h4 : 4 ∣ Nat.card ρ.range := by
@@ -194,7 +171,7 @@ theorem Chart4.dvd_card_range (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A) (
         refine ⟨s.2, mem_centralizer_iff.2 fun v hv => ?_⟩
         have h2 := congrArg (fun φ : MulAut ↥c.V => ((φ ⟨v, hv⟩ : ↥c.V) : G)) hs1
         have h3 : ((ρS s ⟨v, hv⟩ : ↥c.V) : G) = (s : G) * v * (s : G)⁻¹ :=
-          Sec2Aux.normalizerMonoidHom_coe (Subgroup.inclusion hSN s) ⟨v, hv⟩
+          normalizerMonoidHom_val (Subgroup.inclusion hSN s) ⟨v, hv⟩
         have this : (s : G) * v * (s : G)⁻¹ = v := by
           rw [← h3]; simpa using h2
         calc v * (s : G) = ((s : G) * v * (s : G)⁻¹) * s := by rw [this]
@@ -202,7 +179,7 @@ theorem Chart4.dvd_card_range (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A) (
       · rintro ⟨-, hc⟩
         refine MulEquiv.ext fun v => Subtype.ext ?_
         have h3 : ((ρS s v : ↥c.V) : G) = (s : G) * v * (s : G)⁻¹ :=
-          Sec2Aux.normalizerMonoidHom_coe (Subgroup.inclusion hSN s) v
+          normalizerMonoidHom_val (Subgroup.inclusion hSN s) v
         rw [h3, MulAut.one_apply]
         have := mem_centralizer_iff.1 hc v v.2
         calc (s : G) * v * (s : G)⁻¹ = (v * s) * (s : G)⁻¹ := by rw [← this]

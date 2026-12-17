@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSUd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagUh
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,7 +34,7 @@ theorem actE_comm_conj {g w : G} (hw : w ∈ N) (hgw : g * w = w * g) :
     rw [MulAut.conjNormal_apply]
     change g * w * g⁻¹ = w
     rw [hgw, mul_inv_cancel_right]
-  rw [← mul_inv_eq_iff_eq_mul, mul_conj_mul_inv', h1]
+  rw [← mul_inv_eq_iff_eq_mul, Fischer.mul_conj_mul_inv, h1]
 
 omit [N.Normal] in
 theorem normalizes_of_mem_normalizer' {J : Subgroup G} {c : G} (hcN : c ∈ N)
@@ -151,7 +153,7 @@ theorem thU_tU_sq_ne_one (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin 4) K)
     field_simp
   rw [← sq, ← sq, hb, ← pow_add] at h4
   rw [show (2 + 2 : ℕ) = 4 by rfl, hζ4] at h4
-  exact two_ne_zero_of_odd h hp2 (by linear_combination -h4)
+  exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 (by linear_combination -h4)
 
 end CSU
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.NGK3Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {X : Type} [Group X] [Finite X] {P D : Subgroup X} {z : X}
-
-omit [Finite X] in
-private theorem pow_eq_pow_mod_three {g : X} (hg : g ^ 3 = 1) (b : ℕ) : g ^ b = g ^ (b % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div b 3, pow_add, pow_mul, hg, one_pow, mul_one]
 
 private theorem exists_pow_mul_pow_of_mem_sup {d e : X} (hzd : z * d = d * z)
     (he : e ∈ zpowers z ⊔ zpowers d) : ∃ a b : ℕ, e = z ^ a * d ^ b := by
@@ -79,7 +76,7 @@ private theorem conj_mem_zpowers_of_pow_three_pow {x d : X} (hd3 : d ^ 3 = 1)
     rw [this, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   · obtain ⟨a, b, hab⟩ := he
-    rw [pow_eq_pow_mod_three hd3 b] at hab
+    rw [y_pow_eq hd3 b] at hab
     have hwx : z ^ a * x = x * z ^ a := (Commute.pow_left (show Commute z x from hzx) a).eq
     have hwd : z ^ a * d = d * z ^ a := (Commute.pow_left (show Commute z d from hzd) a).eq
     have hwmem : z ^ a ∈ zpowers z := pow_mem (mem_zpowers z) a
@@ -208,7 +205,7 @@ theorem PlaneData.inf_plane (h : PlaneData P D z)
   · have heq : zpowers z ⊔ zpowers d₀ = R ⊓ D :=
       eq_of_le_of_card_ge hB₀RD (by rw [hB₀card, hc])
     refine ⟨zpowers z ⊔ zpowers d₀, hB₀RD.trans inf_le_left, hB₀RD.trans inf_le_right, hB₀card,
-      hB₀el, mem_sup_left (mem_zpowers z), ?_⟩
+      hB₀el, Subgroup.mem_sup_left (mem_zpowers z), ?_⟩
     rw [heq]
     exact hPRD
   · have heq : R ⊓ D = D := eq_of_le_of_card_ge inf_le_right (by rw [hc, h.card]; norm_num)
@@ -230,9 +227,9 @@ theorem PlaneData.not_normal (h : PlaneData P D z)
     intro x hx d hd
     have hBD : zpowers z ⊔ zpowers d ≤ D := sup_le (zpowers_le.2 h.zD) (zpowers_le.2 hd)
     have hnorm := hcon (zpowers z ⊔ zpowers d) (hBD.trans hDP)
-      (fun y hy => h.plane.2.2.1 y (hBD hy)) (mem_sup_left (mem_zpowers z))
+      (fun y hy => h.plane.2.2.1 y (hBD hy)) (Subgroup.mem_sup_left (mem_zpowers z))
     have hxe : x * d * x⁻¹ ∈ zpowers z ⊔ zpowers d :=
-      (mem_normalizer_iff.1 (hnorm hx) d).1 (mem_sup_right (mem_zpowers d))
+      (mem_normalizer_iff.1 (hnorm hx) d).1 (Subgroup.mem_sup_right (mem_zpowers d))
     obtain ⟨n, hn⟩ := h.pgroup ⟨x, hx⟩
     have hxn : x ^ 3 ^ n = 1 := by simpa using congrArg Subtype.val hn
     have hzd : z * d = d * z := h.zc d (hDP hd)

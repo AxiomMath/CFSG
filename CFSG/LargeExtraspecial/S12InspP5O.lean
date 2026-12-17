@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspP5Hyp
 public import CFSG.LargeExtraspecial.S12InspP4Ord
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem not_mem_commutator_of_orth {g : G} {t : S.O} (htE : t ∈ S.Ebar12 g) {m
     ((hφ ⟨t, subset_Xbar12 htE⟩).mp htE)
   intro hmem
   exact S12InspP5.orthTransvection_not_mem_commutator hQ hv hgv
-    ((S12Tri.apply_mem_commutator_iff φ).mpr hmem)
+    ((mem_commutator_congr φ).mpr hmem)
 
 theorem false_of_orth_minus_four_insp4 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     (hne : g * S.z * g⁻¹ ≠ S.z) (hn : 3 ≤ S.width) {t : S.O} (ht : t ∈ S.Lbar g)

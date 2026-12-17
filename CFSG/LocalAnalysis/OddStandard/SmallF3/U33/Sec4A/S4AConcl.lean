@@ -111,3 +111,61 @@ structure Ctx10 (t : G) (L S : Subgroup G) (x₁ x₂ lam rho tau : G) : Prop
   l410 : Lemma4_10Concl t x₁ x₂ tau
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public theorem p0_m12Rel (hc : Ctx4 t L S x₁ x₂ lam rho tau) : M12Rel x₁ x₂ lam tau := by
+  have htau1 : tau ≠ 1 := by
+    intro h
+    apply hc.tau_not_mem
+    rw [h]
+    exact Subgroup.mem_sup_left (Subgroup.one_mem (twoCore t))
+  exact
+    { toWreathRel := hc.wreath
+      ord_tau := orderOf_eq_prime (by simpa [pow_two] using hc.l44.1) htau1
+      comm_lam_tau := hc.tau_lam.symm
+      tau_x₁ := hc.tau_x₁
+      tau_x₂ := hc.tau_x₂ }
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma comm_of_mem_W (hc : Ctx4 t L S x₁ x₂ lam rho tau) {a b : G}
+    (ha : a ∈ ctxW t x₁ x₂) (hb : b ∈ ctxW t x₁ x₂) : a * b = b * a := by
+  have := hc.abelian_W
+  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥(ctxW t x₁ x₂)) ⟨b, hb⟩)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma tau_conj_baseGrp (hc : Ctx4 t L S x₁ x₂ lam rho tau) {b : G}
+    (hb : b ∈ baseGrp x₁ x₂) : tau * b * tau⁻¹ = b⁻¹ := by
+  refine Subgroup.closure_induction (p := fun b _ => tau * b * tau⁻¹ = b⁻¹) ?_ ?_ ?_ ?_ hb
+  · intro y hy
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+    rcases hy with rfl | rfl
+    · exact hc.tau_x₁
+    · exact hc.tau_x₂
+  · simp
+  · intro y z hy hz ihy ihz
+    have hyz : y * z = z * y :=
+      comm_of_mem_W hc (Subgroup.mem_sup_right (show y ∈ baseGrp x₁ x₂ from hy))
+        (Subgroup.mem_sup_right (show z ∈ baseGrp x₁ x₂ from hz))
+    calc tau * (y * z) * tau⁻¹ = (tau * y * tau⁻¹) * (tau * z * tau⁻¹) := by group
+      _ = y⁻¹ * z⁻¹ := by rw [ihy, ihz]
+      _ = (y * z)⁻¹ := by rw [hyz]; group
+  · intro y hy ihy
+    rw [show tau * y⁻¹ * tau⁻¹ = (tau * y * tau⁻¹)⁻¹ by group, ihy]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B

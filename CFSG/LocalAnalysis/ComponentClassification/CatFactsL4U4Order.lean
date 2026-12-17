@@ -80,11 +80,4 @@ theorem not_dvd_card_GL {F : Type*} [Field F] [Fintype F] {s e : ℕ} (hs : s.Pr
   · exact not_dvd_of_dvd_pow_add_one hs hsq (hs.dvd_of_dvd_pow h)
   · exact not_dvd_pow_sub_one hs hs2 hq1 hsq (by omega) (by omega) h
 
-theorem eq_one_of_pow_eq_one_of_not_dvd {G : Type*} [Group G] [Finite G] {s : ℕ} (hs : s.Prime)
-    (hcard : ¬ s ∣ Nat.card G) {g : G} (hg : g ^ s = 1) : g = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one hg
-  rcases (Nat.dvd_prime hs).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exact absurd (h ▸ orderOf_dvd_natCard g) hcard
-
 end CFSG.ComponentClassification.CatFactsL4U4

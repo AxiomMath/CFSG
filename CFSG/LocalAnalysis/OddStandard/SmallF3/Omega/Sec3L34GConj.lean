@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -11,18 +13,11 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem l34g_conjugate_conjugate (K : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate K a) b = CFSG.conjugate K (a * b) := by
-  ext g
-  rw [sec63P_mem_conjugate_iff, sec63P_mem_conjugate_iff, sec63P_mem_conjugate_iff]
-  have h : a * (b * g * b⁻¹) * a⁻¹ = a * b * g * (a * b)⁻¹ := by group
-  rw [h]
-
 theorem l34g_conjugate_conjugate_self (K : Subgroup G) {a : G} (ha : orderOf a = 2) :
     CFSG.conjugate (CFSG.conjugate K a) a = K := by
-  rw [l34g_conjugate_conjugate, sec63P_mul_self ha]
+  rw [GF2Type.CenterFour.cj_conj_conj, mul_self_eq_one_of_orderOf_eq_two ha]
   ext g
-  rw [sec63P_mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   simp
 
 theorem l34g_isComponentIn_conjugate_centralizer {u : G} {I : Subgroup G}

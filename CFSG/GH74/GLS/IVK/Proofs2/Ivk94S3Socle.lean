@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4D4
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94S3KL
 public import CFSG.GroupTheory.LocalCores.FittingNormal
 public import CFSG.GroupTheory.PrimeCorefreeQuasisimple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -15,15 +17,6 @@ section Sylow
 
 variable {H : Type} [Group H] [Finite H]
 
-theorem card_two_subgroup_le (P : Sylow 2 H) {R : Subgroup H} (hR : IsPGroup 2 R) :
-    Nat.card R ≤ Nat.card (P : Subgroup H) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P', hRP'⟩ := hR.exists_le_sylow
-  have h1 : Nat.card (P' : Subgroup H) = Nat.card (P : Subgroup H) := by
-    rw [Sylow.card_eq_multiplicity P', Sylow.card_eq_multiplicity P]
-  rw [← h1]
-  exact Subgroup.card_le_of_le hRP'
-
 theorem not_dvd_of_card_le {K : Subgroup H} (P : Sylow 2 H) {n : ℕ}
     (hP : Nat.card (P : Subgroup H) ≤ 2 ^ n) : ¬ 2 ^ (n + 1) ∣ Nat.card K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -34,7 +27,7 @@ theorem not_dvd_of_card_le {K : Subgroup H} (P : Sylow 2 H) {n : ℕ}
     rw [Subgroup.card_map_of_injective K.subtype_injective, hR]
   have hc : Nat.card (R.map K.subtype) = 2 ^ (n + 1) := by
     rw [Subgroup.card_map_of_injective K.subtype_injective, hR]
-  have := card_two_subgroup_le P hRp
+  have := card_le_sylow P hRp
   rw [hc] at this
   have h2 : 2 ^ (n + 1) = 2 * 2 ^ n := by ring
   have h3 : 0 < 2 ^ n := by positivity
@@ -106,7 +99,7 @@ theorem z_mem_of_normal_inf_ne_bot {P : Sylow 2 H} {z : H}
   have hxz : ((x : ↥(P : Subgroup H)) : H) ∈ zpowers z := by
     rw [hPz]
     exact ⟨x, x.2.2, rfl⟩
-  rcases mem_zpowers_of_sq hz2 hxz with h | h
+  rcases zpowers_cases hz2 hxz with h | h
   · exfalso
     apply hx
     apply Subtype.ext
@@ -271,7 +264,7 @@ theorem layer_ne_bot_of_cores [Finite H] [Nontrivial H] (hO : pPrimeCore 2 H = �
       obtain ⟨k, hk⟩ := (pCore_isPGroup (G := H) (p := (p : ℕ))).exists_card_eq
       rw [hk]
       exact Nat.Coprime.pow_right _ ((Nat.coprime_primes Nat.prime_two hpp).2 (fun h => hp2 h.symm))
-    have hle := CFSG.GroupTheory.le_pPrimeCore_of_normal (p := 2) (pCore_normal (p := (p : ℕ)) (G := H)) hcop
+    have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore (p := 2) (pCore_normal (p := (p : ℕ)) (G := H)) hcop
     rw [hO] at hle
     exact eq_bot_iff.2 hle
 
@@ -350,7 +343,7 @@ theorem exists_socle_data {z u : H} {Yo : Subgroup H}
   have heven : 2 ∣ Nat.card (layer H) := by
     by_contra h
     have hcop : Nat.Coprime 2 (Nat.card (layer H)) := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 h
-    have hle := CFSG.GroupTheory.le_pPrimeCore_of_normal (p := 2) hKn hcop
+    have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore (p := 2) hKn hcop
     rw [hO] at hle
     exact hne (eq_bot_iff.2 hle)
   have hzK : z ∈ layer H :=

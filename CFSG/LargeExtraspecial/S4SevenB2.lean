@@ -45,7 +45,7 @@ theorem RmodN_eq_closure_of_beta (hNo : NoA2 S g)
   obtain ⟨k, hk⟩ := even_finrank_Vt H C ht ht1 hVQ
   have h4 := four_le_finrank_Vt H C ht ht1 hVQ hNo
   rcases hcase with hSp | hΩ
-  · have heI : e ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ he
+  · have heI : e ∈ LinearMap.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ he
     have hgen := S2.spFix_eq_closure_spRadFix hβ hnd (F := ⊥) (bot_inf_eq _) (m := k)
       (by rw [S2.spPerp_bot, finrank_top, hk]; ring) (by rw [S2.spPerp_bot]; trivial)
       (by rw [S2.spPerp_bot]; trivial) hb
@@ -77,7 +77,7 @@ theorem Rbar_le_sup_Nbar {r : S.O} (hr : r ∈ Rbar S g t)
     rintro e (he | he)
     · rw [← map_subgroupOf_resV haQ ht] at he
       obtain ⟨l, hl, rfl⟩ := he
-      exact ⟨l, mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hl)), rfl⟩
+      exact ⟨l, mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hl)), rfl⟩
     · exact map_conj_LmodN_le haQ ht hr le_sup_right he
   intro y hy
   obtain ⟨x, hx, hxy⟩ := himg ⟨y, hy, fun v => coe_resV_apply haQ ⟨y, hy⟩ v⟩
@@ -85,6 +85,6 @@ theorem Rbar_le_sup_Nbar {r : S.O} (hr : r ∈ Rbar S g t)
     rw [← resV_eq_one_iff haQ, map_mul, map_inv, hxy, inv_mul_cancel]
   have : y = (x : S.O) * ((x⁻¹ * ⟨y, hy⟩ : Rbar S g t) : S.O) := by simp
   rw [this]
-  exact mul_mem (mem_sup_left (mem_subgroupOf.mp hx)) (mem_sup_right hxyN)
+  exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hx)) (Subgroup.mem_sup_right hxyN)
 
 end CFSG.LargeExtraspecial.S4

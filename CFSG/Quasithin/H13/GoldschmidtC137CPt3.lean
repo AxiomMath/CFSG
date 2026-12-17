@@ -34,7 +34,7 @@ theorem autI_baum_eq_Z1 (hR : autI h.hVe (pCoreOf 2 P) = R1.map F.ρ)
     show Mod.act 6 Mod.ut0 σ (projK F.k (F.Φ u)) = projK F.k (F.Φ u)
     rw [← projK_act F.hk, ← F.equiv, hφc' u hu]
   · rw [← hJ1]
-    exact autI_mono h.hVe (B2F.thompsonJ_le_baum _)
+    exact autI_mono h.hVe (C5.thompsonJ_le_baum' _)
 
 
 end C137FrameB

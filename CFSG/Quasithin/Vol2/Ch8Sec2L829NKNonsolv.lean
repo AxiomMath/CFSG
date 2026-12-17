@@ -38,10 +38,10 @@ theorem l3M22Nonsolv_noKantor (hL : NKLeaves) (hmod : StmtFSUModule) (h37 : A37F
       (hF G T L I hyp h731 h821 hc hrow H h k hH hh hC hrow' 5 (Or.inr rfl))).2
   obtain ⟨hs, hna, hsolv⟩ := star_facts_of_cases hcases hKc hHK hq
   have hT : QuasithinUnique.IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hH.1.1
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hH.1.1
   have hTH : T ≤ H := hT.1
   have hVT : fsuV T I ≤ T := fsuV_le_T hyp.fsu hV hN
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hTM : T ≤ fsuM T L := by
     show T ≤ Subgroup.normalizer (fsuL0 T L : Set G)
     rw [hL0]

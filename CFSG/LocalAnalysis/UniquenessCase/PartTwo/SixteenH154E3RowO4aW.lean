@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.HStandard
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -34,8 +35,8 @@ theorem s16h_H5O4a_witt {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
         rw [congrFun (coe_quadMinus 2 K b c) w, congrFun (coe_quadMinus 2 K b c) v]
         exact hQ)
       (fun _ _ => by
-        rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul (Q := quadMinus 2 K b c) w,
-          CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul (Q := quadMinus 2 K b c) v,
+        rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (Q := quadMinus 2 K b c) w,
+          HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (Q := quadMinus 2 K b c) v,
           h2]
         ring)
   let G : GL s16h_wittIota K := (toLinEquiv s16h_wittIota K).symm g

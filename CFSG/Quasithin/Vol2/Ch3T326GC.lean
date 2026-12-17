@@ -6,7 +6,6 @@ public import CFSG.Quasithin.Background.B3Q
 public import CFSG.Quasithin.Background.D2Offenders
 public import CFSG.Quasithin.Background.D2Misc
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -16,7 +15,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1MoreSeven
 public import CFSG.Quasithin.Background.B1Solvable
@@ -34,7 +32,7 @@ theorem isFFStarOffender_of_rPlus (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (M
   refine ⟨hA.1.1, hA.1.2.1, hA.1.2.2, fun B hBA => ?_⟩
   by_cases hB : B = ⊥
   · subst hB
-    rw [Subgroup.card_bot, one_mul, B1.fixV_bot, Subgroup.card_top]
+    rw [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top]
     exact (rAV_le_one_iff hV hA.1).1 hr
   · have hB2 : IsA2 X B := hA.1.mono hBA hB
     have hrB : rAV A ≤ rAV B := hA.2 B hB hBA
@@ -100,7 +98,7 @@ theorem exists_isFFStarOffender_le {X A₀ : Subgroup (MulAut V)} (hA₀ : IsA2 
       obtain ⟨B, hBA, hBgt⟩ := hP
       have hBne : B ≠ ⊥ := by
         rintro rfl
-        rw [Subgroup.card_bot, one_mul, B1.fixV_bot, Subgroup.card_top] at hBgt
+        rw [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top] at hBgt
         omega
       have hBlt : Nat.card B < n := by
         rw [← h]
@@ -118,7 +116,7 @@ theorem qhatOf_le_one_of_isFFModule (hV : ∀ v : V, v ^ 2 = 1) {X Y : Subgroup 
   obtain ⟨F, -, hF, hFq, hFcard, -, -⟩ := exists_quadratic_offender_le hV hA
   have hFle : Nat.card V ≤ Nat.card F * Nat.card (fixV F) := by
     rw [hFcard]
-    simpa [B1.fixV_bot] using hA.2.2.2 ⊥ bot_le
+    simpa [S146zU.UF0.fixV_bot] using hA.2.2.2 ⊥ bot_le
   have hF2 : IsA2 X F := ⟨hF.1.trans hYX, hF.2.1, hF.2.2.1⟩
   have hFr : rAV F ≤ 1 := (rAV_le_one_iff hV hF2).2 hFle
   have hFcub : commSeries F 3 = ⊥ :=

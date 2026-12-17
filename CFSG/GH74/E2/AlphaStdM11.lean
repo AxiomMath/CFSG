@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.E2.BlackBoxesStdM11
 public import CFSG.GH74.E2.AlphaStd
 public import CFSG.GH74.AS16.E2.ShapeCards
+import CFSG.Shared.GH74.Orders.Sporadic
 
 public section
 

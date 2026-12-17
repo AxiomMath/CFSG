@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Prop13Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.Thm21Lemma15
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AssemblyBPredicates
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -18,10 +25,10 @@ theorem exists_isCompIn_of_involution_at [Finite H] (h15 : FS79Lemma15At H)
     {A : Subgroup H} (hA : CFSG.Open.standardComponentIsStandard A) {t : H} (ht : orderOf t = 2)
     (htC : t ∈ centralizer (A : Set H)) :
     ∃ M : Subgroup H, IsCompIn M ⊤ ∧ A ≤ M ⊔ M.map (MulAut.conj t).toMonoidHom := by
-  have hS : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_orderOf_two ht
+  have hS : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_two ht
   have hT : IsPGroup 2 ↥(⊥ : Subgroup H) := IsPGroup.of_card (n := 0) (by simp)
   have hK : IsCompIn A (centralizer ((zpowers t : Subgroup H) : Set H)) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact isCompIn_centralizer_singleton hA ht htC
   obtain ⟨M, hM, hAM⟩ := exists_isCompIn_of_lemma15At h15 hkp hO hS hT (by simp) hK bot_le
   have hbot : centralizer (((⊥ : Subgroup H) : Subgroup H) : Set H) = ⊤ := by
@@ -31,10 +38,6 @@ theorem exists_isCompIn_of_involution_at [Finite H] (h15 : FS79Lemma15At H)
   refine ⟨M, hM, ?_⟩
   have h1 : A ≤ conjClosure M (zpowers t) := hAM.1.trans inf_le_right
   rwa [conjClosure_zpowers_eq M ht] at h1
-
-theorem isQuasisimple_of_standard {A : Subgroup H} (hA : CFSG.Open.standardComponentIsStandard A) :
-    CFSG.IsQuasisimple ↥A :=
-  (CFSG.Foundations.SteinbergCA.quasisimple_iff ↥A).2.2.1.2 hA.1
 
 theorem normal_of_third_component [Finite H] {A M B : Subgroup H}
     (hA : CFSG.Open.standardComponentIsStandard A) {t : H} (hM : IsCompIn M ⊤)
@@ -47,13 +50,13 @@ theorem normal_of_third_component [Finite H] {A M B : Subgroup H}
     · exact hB.commute_of_ne hM hBM b hb m hm
     · exact hB.commute_of_ne hMt hBMt b hb m hm
   have hAE : A ≤ layerIn (⊤ : Subgroup H) :=
-    hAM.trans (sup_le (le_layerIn_of_isCompIn hM) (le_layerIn_of_isCompIn hMt))
+    hAM.trans (sup_le (ThmU.IsCompIn.le_layerIn hM) (ThmU.IsCompIn.le_layerIn hMt))
   have hEN : layerIn (⊤ : Subgroup H) ≤ normalizer (A : Set H) := by
     intro g hg
     have hgD : g ∈ normalizer ((M ⊔ M.map (MulAut.conj t).toMonoidHom : Subgroup H) : Set H) :=
-      mem_normalizer_sup (layerIn_le_normalizer hM hg) (layerIn_le_normalizer hMt hg)
+      mem_normalizer_sup_of_mem (ThmU.layerIn_le_normalizer hM hg) (ThmU.layerIn_le_normalizer hMt hg)
     refine mem_normalizer_of_even_le hA (T := B) ?_
-      (even_iff_two_dvd.1 (even_card_of_isQuasisimple hB.isQuasisimple))
+      (even_iff_two_dvd.1 (GH74.GLS.Prop27.even_card_of_quasisimple hB.isQuasisimple))
     intro b hb
     have hbA : ∀ a ∈ M ⊔ M.map (MulAut.conj t).toMonoidHom, b * a = a * b := fun a ha =>
       mem_centralizer_iff.1 (hBD ha) b hb
@@ -71,7 +74,7 @@ theorem normal_of_third_component [Finite H] {A M B : Subgroup H}
   have hAnE : (A.subgroupOf (layerIn (⊤ : Subgroup H))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hAE).2 hEN
   have hAs : A.IsSubnormal := Subgroup.IsSubnormal.trans hAE hAnE.isSubnormal hEn.isSubnormal
-  exact normal_of_subnormal_standard hA (isQuasisimple_of_standard hA) hAs
+  exact normal_of_subnormal_standard hA (OddStandard.SmallF3.Omega.isQuasisimple_of_standard hA) hAs
 
 theorem exists_mulEquiv_of_swap {A M : Subgroup H} {t : H} (ht : orderOf t = 2)
     (hcomm : ∀ x ∈ M, ∀ y ∈ M.map (MulAut.conj t).toMonoidHom, x * y = y * x)
@@ -79,7 +82,7 @@ theorem exists_mulEquiv_of_swap {A M : Subgroup H} {t : H} (ht : orderOf t = 2)
     (hAM : A ≤ M ⊔ M.map (MulAut.conj t).toMonoidHom) (hAt : A ≤ centralizer ({t} : Set H))
     (hNA : centralizer ({t} : Set H) ≤ normalizer (A : Set H)) (hA1 : A ≠ ⊥) :
     Nonempty (↥M ≃* ↥A) := by
-  have ht1 := mul_self_eq_one_of_orderOf ht
+  have ht1 := mul_self_eq_one_of_orderOf_eq_two ht
   have hσσ : ∀ x : H, t * (t * x * t⁻¹) * t⁻¹ = x := fun x => by
     calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
       _ = x := by rw [ht1]; group
@@ -126,7 +129,7 @@ theorem exists_mulEquiv_of_swap {A M : Subgroup H} {t : H} (ht : orderOf t = 2)
       _ = t * ((m : H) * (t * (m : H) * t⁻¹)) := by group
   have hAψ : A ≤ ψ.range := by
     intro a ha
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hAM ha)
+    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup' hcomm (hAM ha)
     obtain ⟨z, hz, rfl⟩ := hy
     have hat : t * (x * ((MulAut.conj t).toMonoidHom z)) * t⁻¹ =
         x * ((MulAut.conj t).toMonoidHom z) := by

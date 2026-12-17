@@ -3,31 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.RadicalStructure
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.LA5Module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
 
 open Subgroup
-
-theorem perfect_commutator_cyclic_normal {M : Type*} [Group M] {P N : Subgroup M}
-    [N.Normal] [IsCyclic N] (hP : ⁅P, P⁆ = P) : ⁅P, N⁆ = ⊥ := by
-  have hperf : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
-  let φ : P →* MulAut N := (MulAut.conjNormal (H := N)).comp P.subtype
-  let ψ : P →* (ZMod (Nat.card N))ˣ := (IsCyclic.mulAutMulEquiv N).toMonoidHom.comp φ
-  have hker : (⊤ : Subgroup P) ≤ ψ.ker := by
-    rw [← hperf.commutator_eq_top]
-    exact Group.Abelianization.commutator_le_ker ψ
-  rw [commutator_eq_bot_iff_le_centralizer]
-  intro g hg
-  rw [mem_centralizer_iff]
-  intro n hn
-  have h1 : ψ ⟨g, hg⟩ = 1 := hker (mem_top _)
-  have h2 : φ ⟨g, hg⟩ = 1 := (IsCyclic.mulAutMulEquiv N).injective (by simpa [ψ] using h1)
-  have h3 := congrArg (fun a : MulAut N => ((a ⟨n, hn⟩ : N) : M)) h2
-  simp only [φ, MonoidHom.comp_apply, coe_subtype, MulAut.conjNormal_apply, MulAut.one_apply] at h3
-  calc n * g = (g * n * g⁻¹) * g := by rw [h3]
-    _ = g * n := by group
 
 theorem exists_normal_subgroup_card_five {X : Type*} [Group X] [Finite X] (S : Subgroup X)
     [S.Normal] (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (h5 : 5 ∣ Nat.card S) {σ : X}
@@ -127,7 +110,7 @@ theorem not_five_dvd_card_solvableRadical {X : Type} [Group X] [Finite X] {W : T
   obtain ⟨_hvS, _hcomm_v, _hinv, hab, _hodd⟩ := radical_structure h
   obtain ⟨eF⟩ := h.F_iso
   obtain ⟨eP⟩ := h.P_iso
-  obtain ⟨x, hx⟩ := exists_orderOf_eq_five_a5
+  obtain ⟨x, hx⟩ := exists_orderOf_five_alternatingGroup_five
   let σF : F := eF.symm x
   let σ : X := σF
   have hσFmem : σ ∈ F := σF.2

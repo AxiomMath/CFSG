@@ -40,7 +40,9 @@ theorem omq_shortField_pow_card_succ {K : Type} [Field K] [Finite K] [CharP K 2]
       right_inv := star_star
       map_mul' := fun x y => by rw [star_mul, mul_comm]
       map_add' := star_add
-      commutes' := fun r => by ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star] }
+      map_smul' := fun r x => by
+        ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star]
+        ring }
   have hb : b ≠ 0 := by
     intro hb
     obtain ⟨r, hr⟩ := isSquare_of_charTwo' (-c)
@@ -175,5 +177,22 @@ theorem omq_omMinus_toral_shortTorusHom {n : ℕ} {K : Type} [Field K] [Finite K
     exact mul_right_cancel₀ hN (h2.trans (one_mul _).symm)
   · rw [spinAction_shortTorusElt_planeVec n hirr i ha]
     rw [planeRefl_comp_fieldCoord u x]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+
+public theorem c2slomqmw3_toral_pow_eq_one {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
+    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : Type*} [Field k] (ι : K →+* k)
+    (ι' : ShortField b c →+* k) {g : spinGroup (quadMinus n K b c)} {t : Fin (n - 1) → Kˣ}
+    {z : ShortField b c} (hg : OmqMinusToral n g t z) :
+    (∀ i, ι (t i : K) ^ Nat.card Kˣ = 1) ∧ ι' z ^ (Nat.card K + 1) = 1 := by
+  refine ⟨fun i => ?_, ?_⟩
+  · rw [← map_pow, ← Units.val_pow_eq_pow_val, pow_card_eq_one', Units.val_one, map_one]
+  · rw [← map_pow, omq_shortField_pow_card_succ hirr, hg.2.2.1, map_one, map_one]
 
 end CFSG.LocalAnalysis.WeakClosure81

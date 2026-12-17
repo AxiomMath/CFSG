@@ -1,11 +1,11 @@
 module
 
 public import CFSG.Sporadic.ONOddCore.LiftPayload
-public import CFSG.Sporadic.ONOddCore.QuotOuterCheck
-public import CFSG.Sporadic.Schreier.ONCheckAux
 public meta import CFSG.Sporadic.ONOddCore.LiftPayload
-public meta import CFSG.Sporadic.ONOddCore.QuotOuterCheck
-public meta import CFSG.Sporadic.Schreier.ONCheckAux
+public import CFSG.Sporadic.ONOddCore.QuotOuterCheckInputs
+public meta import CFSG.Sporadic.ONOddCore.QuotOuterCheckInputs
+public import Certificates.Certificate2211
+public meta import Certificates.Certificate2211
 
 public section
 

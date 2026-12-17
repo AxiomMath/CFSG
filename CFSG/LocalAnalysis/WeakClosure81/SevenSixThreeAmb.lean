@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoHall
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoQuot
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_sup_right_of_le_normalizer {K N : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (K ⊔ N) = N.relIndex K := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hK
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hK
-  exact (Nat.card_congr
-    (QuotientGroup.quotientInfEquivProdNormalizerQuotient K N hK).toEquiv).symm
 
 omit [Finite G] in
 theorem isPGroup_quotient_of_exp {J Y : Subgroup G} [(J.subgroupOf Y).Normal] {p : ℕ}
@@ -47,7 +41,7 @@ theorem hyp76_of_member {V H E J A Y : Subgroup G} {p : ℕ} [(J.subgroupOf Y).N
   · exact hpg.isNilpotent
   · refine le_antisymm ?_ (iSup₂_le fun U _ => iSup_le fun h => h)
     exact le_iSup₂_of_le A hA (le_iSup_of_le le_rfl le_rfl)
-  · exact (isElemAbelian_of_mem_omegaSet hV hA).isPGroup
+  · exact (nineTwoA_isElemAbelian_of_mem_omegaSet hV hA).isPGroup
 
 theorem Hyp76.inf_le_iSub_of_isPGroup {V H E J A X : Subgroup G} [(J.subgroupOf X).Normal]
     (h : Hyp76 V H E J A X) {Y : Subgroup G} (hY : IsHallCompl V H E J X Y) {S : Subgroup G}
@@ -101,7 +95,7 @@ theorem IsHallCompl.le_commutator_sup {V H E J X Y : Subgroup G} (hY : IsHallCom
   have hYN : Y ≤ Subgroup.normalizer (J : Set G) := hY.le_X.trans hXn
   have hzn : Subgroup.zpowers u ≤ Subgroup.normalizer (J : Set G) :=
     Subgroup.zpowers_le.mpr huJ
-  have hCY : ⁅Y, Subgroup.zpowers u⁆ ≤ Y := commutator_zpowers_le huY
+  have hCY : ⁅Y, Subgroup.zpowers u⁆ ≤ Y := commutator_zpowers_le_of_mem_normalizer huY
   have h1 : ⁅X, Subgroup.zpowers u⁆ ≤ ⁅Y, Subgroup.zpowers u⁆ ⊔ J := by
     rw [Subgroup.commutator_le]
     intro x hx v hv

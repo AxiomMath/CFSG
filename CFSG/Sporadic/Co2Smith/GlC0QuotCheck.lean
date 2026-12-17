@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate21163
 public import CFSG.Sporadic.Co2Smith.GlC0MarkB
 public import CFSG.Sporadic.Co2Smith.Structure
+import Certificates.Kernel.Co2Smith.Qt
+public import CFSG.Sporadic.Co2Smith.GlC0QuotInputs
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.Sporadic.Co2Cert CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native Ma
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 
 attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
-
-theorem glQt_check : Native.glQtOK = true :=
-  Certificates.certificate21163
 
 theorem glQtGens_size : Native.glQtGens.size = 7 := by simp [Native.glQtGens]
 
@@ -29,7 +27,7 @@ theorem glQt_parts :
     (∀ e ∈ Native.glQtLetters, (∀ k ∈ e.2, k < 7) ∧
       Native.wRows Native.glQtGens e.2 = Native.glR [e.1]) ∧
     Native.glMkFixIs (mulRows 22 Native.glGa Native.glZ) 52 = true := by
-  have h := glQt_check
+  have h := CertificateChecks.KernelCo2Smith.qt_ok
   simp only [Native.glQtOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h

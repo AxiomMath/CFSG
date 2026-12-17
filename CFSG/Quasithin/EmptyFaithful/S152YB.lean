@@ -9,6 +9,8 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -175,27 +177,6 @@ theorem card_le_of_joint [Finite X] {c c' : X →* Multiplicative Vec3}
   have := Nat.card_le_card_of_injective _ hinj
   rwa [card_vec3] at this
 
-theorem eq_or_eq_or_eq_or_eq_of_card_four' {V : Type*} [Finite V] (hV : Nat.card V = 4)
-    {a b c d : V} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
-    (hcd : c ≠ d) (w : V) : w = a ∨ w = b ∨ w = c ∨ w = d := by
-  classical
-  by_contra hw
-  push Not at hw
-  have hcard : (({a, b, c, d, w} : Finset V)).card = 5 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_pair]
-    · exact hw.2.2.2.symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hcd, fun h => hw.2.2.1 h.symm⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hbc, hbd, fun h => hw.2.1 h.symm⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hab, hac, had, fun h => hw.1 h.symm⟩
-  have : Fintype V := Fintype.ofFinite V
-  have hle := Finset.card_le_univ ({a, b, c, d, w} : Finset V)
-  rw [hcard, ← Nat.card_eq_fintype_card, hV] at hle
-  omega
-
 theorem vec3_add_self (a : Vec3) : a + a = 0 := by
   ext i
   have : ∀ x : ZMod 2, x + x = 0 := by decide
@@ -233,7 +214,7 @@ theorem inj_of_not_all [Finite X] {ρ : K →* MulAut X} {α : K →* SL3} {c : 
   have hv''v' : v * ρ y v ≠ ρ y v := by
     intro h
     exact hv1 (mul_eq_right.mp h)
-  have hex := eq_or_eq_or_eq_or_eq_of_card_four' (V := ↥V) hV.card
+  have hex := eq_or_eq_or_eq_or_eq_of_card_four (V := ↥V) hV.card
     (a := (1 : ↥V)) (b := ⟨v, hv⟩) (c := ⟨ρ y v, hv'V⟩) (d := ⟨v * ρ y v, hv''V⟩)
     (fun h => hv1 (congrArg Subtype.val h).symm) (fun h => hv'1 (congrArg Subtype.val h).symm)
     (fun h => hv''1 (congrArg Subtype.val h).symm) (fun h => hv'v (congrArg Subtype.val h).symm)

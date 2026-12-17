@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRResidues
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -120,7 +121,7 @@ theorem false_of_isA6OrU33_block (hCF : CitedFive) (hat : U33Atlas) (hU : U33Fac
     (hL' : IsWeakSBlock M (pCoreOf 2 H) L') (hne : barM M L ≠ barM M L')
     (hrow : IsA6OrU33 ↥(barM M L)) (hr2 : 2 ≤ Open.pRank 3 L') : False := by
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hc := center_barM_eq_bot hU hrow
   obtain ⟨hrow', hn8⟩ := tightRow_of_isA6OrU33 hat hU hrow
   have hz : ¬ 3 ∣ Nat.card (barM M L ⊓
@@ -167,7 +168,7 @@ theorem false_of_cf_block (hCF : CitedFive) (hat : U33Atlas) (hU : U33Facts) (hJ
   rcases hcf with (⟨N, hN, ⟨e⟩⟩ | ⟨h5, ⟨e⟩⟩) | hrow
   ·
     have h86 : Asc81bEightSix :=
-      asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+      CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
     obtain ⟨x, hxV, hx1, hrk⟩ :=
       CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.AltSocle.exists_bigVector_of_alt' h86 hnat hctx hL
       (by rcases hN with rfl | rfl <;> norm_num) e
@@ -262,7 +263,7 @@ theorem false_of_two_images (h93 : Asc81bNineThree) (hD2 : D1NoXBlock)
   have hLF' := CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hLF'
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hthree : ∀ L : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L →
       BlockHasThree M (pCoreOf 2 H) L := fun L hL =>
@@ -305,10 +306,10 @@ theorem false_of_two_images (h93 : Asc81bNineThree) (hD2 : D1NoXBlock)
   have h3₂ := three_dvd_card_barM h₂ hZ₂ (hthree L₂ h₂)
   have hr₁ : 1 ≤ Open.pRank 3 L₁ := by
     rw [← pRank_barM_eq Nat.prime_three (by norm_num) M L₁ h₁.le]
-    exact CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd Nat.prime_three h3₁
+    exact KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd Nat.prime_three h3₁
   have hr₂ : 1 ≤ Open.pRank 3 L₂ := by
     rw [← pRank_barM_eq Nat.prime_three (by norm_num) M L₂ h₂.le]
-    exact CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd Nat.prime_three h3₂
+    exact KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd Nat.prime_three h3₂
   have hrank : 2 < Open.pRank 3 L₁ + Open.pRank 3 L₂ := by
     by_contra h
     push Not at h
@@ -349,7 +350,7 @@ theorem d2PairStrongThree_of_two_images (h93 : Asc81bNineThree) (hD2 : D1NoXBloc
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hLF
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hLF
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   set S := pCoreOf 2 H
   have hX : NoXBlockFor G := hD2.noXBlockFor hglob.toD1Global
   have hH := hesc.pRank_H

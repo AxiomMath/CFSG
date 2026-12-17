@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public noncomputable section
 
@@ -60,18 +62,6 @@ theorem exists_lift_through {E : Type} [Group E] (hS : HasSections S) {π : E �
   rw [h1] at h2
   exact h2.symm
 
-theorem commutatorElement_mul_mem_center {G : Type*} [Group G] (a b : G) {z w : G}
-    (hz : z ∈ center G) (hw : w ∈ center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := mem_center_iff.mp hz
-  have hw' := mem_center_iff.mp hw
-  have e1 : z * (b * w) * z⁻¹ = b * w := by rw [← hz' (b * w), mul_inv_cancel_right]
-  have e2 : w * a⁻¹ * w⁻¹ = a⁻¹ := by rw [← hw' a⁻¹, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [e1]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [e2]
-
 theorem exists_cover (hS : HasSections S) (hX : Group.IsPerfect X) {πS : S →* P}
     (hπS : Function.Surjective πS) (hkerS : πS.ker ≤ center S) {πX : X →* P}
     (hπX : Function.Surjective πX) (hkerX : πX.ker ≤ center X) :
@@ -89,7 +79,7 @@ theorem exists_cover (hS : HasSections S) (hX : Group.IsPerfect X) {πS : S →*
       intro a _ b _
       obtain ⟨g, z, hz, rfl⟩ := hdec a
       obtain ⟨g', w, hw, rfl⟩ := hdec b
-      rw [commutatorElement_mul_mem_center _ _ hz hw, ← map_commutatorElement]
+      rw [comm_mul_central _ _ hz hw, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     intro x
     have hx : x ∈ θ.range := hle (by rw [Group.isPerfect_def.mp hX]; exact mem_top x)
@@ -177,13 +167,6 @@ theorem lift_conj (g : S) : c.lift (MulAut.conj (c.θ g)) = MulAut.conj g :=
   (c.eq_lift (σ := MulAut.conj (c.θ g)) (α := MulAut.conj g) fun s => by
     rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]).symm
 
-theorem mem_center_map (α : MulAut S) {z : S} (hz : z ∈ center S) : α z ∈ center S := by
-  rw [mem_center_iff] at hz ⊢
-  intro g
-  have h1 := hz (α.symm g)
-  have h2 := congrArg α h1
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
-
 end Cover
 
 variable {K : Type} [Field K] [Finite K]
@@ -207,12 +190,6 @@ theorem spin_hasSections {f : ℕ} (hK : Nat.card K = 3 ^ f) (hf : 1 ≤ f) :
       calc 4 ≤ 3 ^ 2 := by norm_num
         _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) h
     exact SpinPlusClosed.spinPlus_exists_section_of_central (by norm_num) h4 hπ hcen
-
-omit [Finite K] in
-theorem spin_center_eq :
-    center (spinGroup (quadPlus 4 K)) = SpinPlusClosed.scalarSpin 4 K :=
-  (spinToStatedProj_quadPlus (K := K) (by norm_num)).2.2.symm.trans
-    (spinToStatedProj_quadPlus (K := K) (by norm_num)).2.1
 
 theorem spin_center_kleinFour {f : ℕ} (hK : Nat.card K = 3 ^ f) :
     IsKleinFour ↥(center (spinGroup (quadPlus 4 K))) := by

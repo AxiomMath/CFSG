@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.StdPair
 public import CFSG.LargeExtraspecial.OrthoF2Basic
 public import CFSG.LargeExtraspecial.S4Span
 public import CFSG.LargeExtraspecial.S4TwoC
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ variable {K₀ : Type} [Group K₀] [Finite K₀] {V : Type*} [AddCommGroup V] [
   [FiniteDimensional (ZMod 2) V] {β : LinearMap.BilinForm (ZMod 2) V}
 
 theorem bender_dichotomy (hβ : β.IsAlt) (φ : K₀ →* (V ≃ₗ[ZMod 2] V))
-    (hφ : ∀ k, φ k ∈ LinearMap.BilinForm.isometryGroup β) {T₀ : Subgroup K₀} (v : V)
+    (hφ : ∀ k, φ k ∈ LinearMap.isometryGroup β) {T₀ : Subgroup K₀} (v : V)
     (hpt : ∀ k k' : K₀, conjSubgroup k T₀ = conjSubgroup k' T₀ ↔ φ k v = φ k' v)
     (h2 : ConjTwoTransitive K₀ T₀) :
     (∀ k, β v (φ k v) = 0) ∨
@@ -31,7 +32,7 @@ theorem bender_dichotomy (hβ : β.IsAlt) (φ : K₀ →* (V ≃ₗ[ZMod 2] V))
   right
   push Not at h
   obtain ⟨k₀, hk₀⟩ := h
-  have hk₀1 : β v (φ k₀ v) = 1 := CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero hk₀
+  have hk₀1 : β v (φ k₀ v) = 1 := zmod_two_eq_one hk₀
   have hne₀ : φ 1 v ≠ φ k₀ v := by
     intro h
     rw [map_one] at h
@@ -46,7 +47,7 @@ theorem bender_dichotomy (hβ : β.IsAlt) (φ : K₀ →* (V ≃ₗ[ZMod 2] V))
     have e2 := (hpt _ _).mp hk2
     rw [mul_one] at e1
     rw [← e1, ← e2, map_mul, mul_apply_eq_comp,
-      LinearMap.BilinForm.mem_isometryGroup_iff.mp (hφ k)]
+      LinearMap.mem_isometryGroup_iff.mp (hφ k)]
     exact hk₀1
   have : Fintype K₀ := Fintype.ofFinite K₀
   set P : Finset V := Finset.univ.image fun k : K₀ => φ k v

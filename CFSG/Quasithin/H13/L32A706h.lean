@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A706g
 public import CFSG.Quasithin.H13.L32A706c
 public import CFSG.Quasithin.H13.L32ASk9
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -60,7 +61,7 @@ theorem shape_of_hypF98 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.St
     simpa using this.2
   have hEp : IsPGroup p E := fun e => ⟨1, Subtype.ext (by simpa using hEexp e e.2)⟩
   have hEne : E ≠ ⊥ := by
-    obtain ⟨y₀, hy₀Y, hy₀O⟩ := IsConcreteLE.exists_of_lt hYlt
+    obtain ⟨y₀, hy₀Y, hy₀O⟩ := exists_mem_notMem_of_lt hYlt
     intro hbot
     have h1 : ρ ⟨y₀, hYH hy₀Y⟩ ∈ E := hρE _ hy₀Y
     rw [hbot, Subgroup.mem_bot] at h1
@@ -164,7 +165,7 @@ theorem shape_of_hypF98 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.St
   have hlb3 : lb ^ 3 = 1 := hl3 _ hl₀3
   have hfix : fixV (Subgroup.zpowers lb) = ⊥ := by
     refine eq_bot_iff.mpr fun w hw => ?_
-    rw [mem_fixV_zpowers_iff] at hw
+    rw [mem_fixV_zpowers_iff_apply] at hw
     exact M76.rho_fix_eq_one S h1222 h1332 h1334 h91 hHL hl₀ hl₀O w hw
   have hdl : d * lb = lb * d := by
     have := hcomm ⟨l₀, hl₀H⟩ hl₀ hl₀3 d hdE
@@ -238,7 +239,7 @@ theorem input1476Shape_of
     Input1476Shape := by
   intro G _ _ T L V H S p hp hp5 Y hY2 hYH hHY hexp hYlt hYM hHYL hmin
   exact shape_of_hypF98 h1222 h1332 h1334 hS2 S
-    (S.hypF98 (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222)
+    (S.hypF98 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222)
     hp hp5 hY2 hYH hHY hexp hYlt hYM hHYL hmin
 
 theorem lemma14_7_6_of_inputs

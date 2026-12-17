@@ -34,20 +34,6 @@ variable {p f : ℕ} [Fact p.Prime] {X : Type} [Group X] {Φ : Set (Subgroup X)}
   fundamental := D.fundamental
   meets := D.meets
 
-theorem omegaGen_oddQuotientFamily {Y : Type} [Group Y] {Λ : Set (Subgroup Y)}
-    (hgen : omegaGen Λ = ⊤) : omegaGen (oddQuotientFamily Λ) = ⊤ := by
-  set mk := QuotientGroup.mk' (classicalInvolutionOddCore Y) with hmk
-  have h1 : (omegaGen Λ).map mk ≤ omegaGen (oddQuotientFamily Λ) := by
-    unfold omegaGen
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun L => ?_
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun hL => ?_
-    exact le_iSup₂ (f := fun (M : Subgroup (Y ⧸ classicalInvolutionOddCore Y))
-      (_ : M ∈ oddQuotientFamily Λ) => M) (L.map mk) ⟨L, hL, rfl⟩
-  rw [hgen, Subgroup.map_top, MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective _)] at h1
-  exact top_le_iff.mp h1
-
 end Convert
 
 

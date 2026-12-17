@@ -14,15 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G} {K₁ K₂ : Subgroup G}
 
-omit [Finite G] in
-private theorem sec5op_twoCoreIn_map (φ : G ≃* G) (H H' : Subgroup G)
-    (h : H.map φ.toMonoidHom = H') :
-    twoCoreIn H' = (twoCoreIn H).map φ.toMonoidHom := by
-  have key := CFSG.pCore_map_iso 2 ((MulEquiv.subgroupMap φ H).trans (MulEquiv.subgroupCongr h))
-  unfold twoCoreIn CFSG.inSubgroup
-  rw [← key, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem sec5op_conj_pocket (hy : Sec5B59Hyp) (h : Sec5Ctx G t L S z) {y : G}
     (hyt : y ∈ centralizer ({t} : Set G)) (hyz : y ∈ centralizer ({z} : Set G))
     {K : Subgroup G} (hK : Sl23PocketIn L z K) : Sl23PocketIn L z (CFSG.conjugate K y) := by
@@ -47,7 +38,7 @@ theorem sec5op_conj_Q_le (hy : Sec5B59Hyp) (hU : Asc82FactPocketsUniq6) (h : Sec
     have hKy : Sl23PocketIn L z (CFSG.conjugate K y) := sec5op_conj_pocket hy h hyt hyz hK
     have e : twoCoreIn (CFSG.conjugate K y) =
         (twoCoreIn K).map (MulAut.conj y⁻¹).toMonoidHom :=
-      sec5op_twoCoreIn_map (MulAut.conj y⁻¹) K _ rfl
+      sec5z_twoCoreIn_map (MulAut.conj y⁻¹) K _ rfl
     rw [← e]
     rcases hF _ hKy with h1 | h1
     · rw [h1]

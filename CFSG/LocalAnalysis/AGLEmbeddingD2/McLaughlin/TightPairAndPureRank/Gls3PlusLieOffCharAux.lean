@@ -13,33 +13,6 @@ section Plane
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem exists_elemAbelian_card_sq {p : ℕ} (hp : p.Prime) {H : Subgroup G}
-    (h : 2 ≤ CFSG.Open.pRank p H) :
-    ∃ A : Subgroup G, A ≤ H ∧ CFSG.Open.IsElemAbelian p A ∧ Nat.card A = p ^ 2 := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨E, hEH, hEa, hEc⟩ := exists_elem_of_pRank hp.one_lt H
-  obtain ⟨A₀, hA₀⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) p (n := 2)
-    (by rw [hEc]; exact pow_dvd_pow p h)
-  refine ⟨A₀.map E.subtype, (Subgroup.map_subtype_le A₀).trans hEH, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_⟩
-  · rintro ⟨_, ⟨x, -, rfl⟩⟩ ⟨_, ⟨y, -, rfl⟩⟩
-    apply Subtype.ext
-    change (x : G) * y = y * x
-    exact congrArg Subtype.val (hEa.1.is_comm.comm x y)
-  · rintro _ ⟨x, -, rfl⟩
-    exact hEa.2 x x.2
-  · rw [Subgroup.card_map_of_injective E.subtype_injective, hA₀]
-
-omit [Finite G] in
-theorem not_isCyclic_of_elemAbelian_card_sq {A : Subgroup G} (hA : CFSG.Open.IsElemAbelian 3 A)
-    (hc : Nat.card A = 3 ^ 2) : ¬ IsCyclic A := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have h1 : orderOf g = Nat.card A := orderOf_eq_card_of_forall_mem_zpowers hg
-  have h2 : g ^ 3 = 1 := Subtype.ext (by simpa using hA.2 g g.2)
-  have h3 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h2
-  rw [h1, hc] at h3
-  omega
-
 end Plane
 
 section Gamma
@@ -60,7 +33,7 @@ theorem one_le_pRank_of_mem {H : Subgroup X} {x : X} (hx : x ∈ H) (hx3 : x ^ 3
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
       simp [hx3]
-  exact le_pRank_of_elem (by norm_num) ((Subgroup.zpowers_le).2 hx) hel
+  exact SectionRank.le_pRank (by norm_num) ((Subgroup.zpowers_le).2 hx) hel
     (by rw [Nat.card_zpowers, hord]; norm_num)
 
 theorem mem_gammaCore_of_commute (P : Subgroup X) {x k : X} (hx : x ∈ P) (hx3 : x ^ 3 = 1)
@@ -69,7 +42,7 @@ theorem mem_gammaCore_of_commute (P : Subgroup X) {x k : X} (hx : x ∈ P) (hx3 
   have hrk : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers x) :=
     one_le_pRank_of_mem (Subgroup.mem_zpowers x) hx3 hx1
   refine Subgroup.subset_closure ⟨Subgroup.mem_top _, Subgroup.zpowers x, hzP, hrk, ?_⟩
-  exact CFSG.AGLEmbedding.mem_normalizer_zpowers_of_commute (by
+  exact Quasithin.F6.mem_normalizer_zpowers_of_commute (by
     have := congrArg (· * x) hk
     simpa [mul_assoc] using this.symm)
 

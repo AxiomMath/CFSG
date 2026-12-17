@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2NumGtSL2CD
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -282,24 +283,6 @@ theorem quatH_mul_sl2W (a b : F) (hab : a ^ 2 + b ^ 2 = -1) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem exists_sq_add_sq_eq_neg_one [Finite F] (hodd : Odd (Nat.card F)) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (R := F)
-    (f := (Polynomial.X ^ 2 : Polynomial F)) (g := (Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial F))
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_add_C (by decide) 1)
-    (by rw [← Nat.card_eq_fintype_card]; exact Nat.odd_iff.1 hodd)
-  refine ⟨a, b, ?_⟩
-  simp only [Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C] at hab
-  linear_combination hab
-
-theorem sl2W_eq_unip_mul : sl2W F = sl2U 1 * sl2L (-1) * sl2U 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem sl2L_eq_conj (c : F) : sl2L c = sl2W F * sl2U (-c) * (sl2W F)⁻¹ := by
   apply Subtype.ext
   ext i j
@@ -334,7 +317,7 @@ theorem unip_nontrivial_of_neg [Fact p.Prime] (hp2 : p ≠ 2) [Nontrivial V]
     intro c
     rw [sl2L_eq_conj, map_mul, map_mul, hcon, mul_one, ← map_mul, mul_inv_cancel, map_one]
   have hW : ρ (sl2W F) = 1 := by
-    rw [sl2W_eq_unip_mul, map_mul, map_mul, hcon, hL, mul_one, mul_one]
+    rw [SP.Local.sl2W_eq_prod, map_mul, map_mul, hcon, hL, mul_one, mul_one]
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   apply hv
   apply eq_zero_of_neg_eq_self hp2
@@ -377,7 +360,7 @@ theorem isUnit_rep {G : Type} [Group G] (ρ : Representation (ZMod p) G V) (g : 
 theorem even_finrank_of_neg (hp2 : p ≠ 2) [Finite F] (hodd : Odd (Nat.card F))
     (ρ : Representation (ZMod p) (SL2 F) V) (hz : ∀ v, ρ (-1) v = -v) :
     Even (Module.finrank (ZMod p) V) := by
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one (F := F) hodd
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_neg_one' (F := F) hodd
   have hneg : ρ (-1) = -1 := by ext v; simpa using hz v
   refine even_finrank_of_anticommute hp2 (ρ (sl2W F)) (ρ (quatH a b hab)) (isUnit_rep ρ _)
     (isUnit_rep ρ _) ?_

@@ -42,19 +42,6 @@ theorem slUni_normalizer_ne_top : Subgroup.normalizer (slUni F : Set SL(2, F)) â
   have h3 : (-1 : F) = 0 := h2
   exact one_ne_zero (neg_eq_zero.1 h3)
 
-theorem apply_zero_zero_mul_apply_one_one {A : SL(2, F)}
-    (hA : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
-    (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-  have h := A.property
-  rw [Matrix.det_fin_two, hA, mul_zero, sub_zero] at h
-  exact h
-
-theorem apply_zero_zero_mul (A B : SL(2, F)) :
-    ((A * B : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
-      (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (B : Matrix (Fin 2) (Fin 2) F) 0 0 +
-        (A : Matrix (Fin 2) (Fin 2) F) 0 1 * (B : Matrix (Fin 2) (Fin 2) F) 1 0 := by
-  simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem mulVec_of_apply_one_zero {A : SL(2, F)} (hA : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
     (v : Fin 2 â†’ F) :
     (A : Matrix (Fin 2) (Fin 2) F).mulVec v 0 =

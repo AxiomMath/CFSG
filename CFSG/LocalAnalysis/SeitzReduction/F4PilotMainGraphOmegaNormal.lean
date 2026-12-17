@@ -75,7 +75,7 @@ theorem exists_conj_eq_symmetryAut {f n : ℕ} (hf : 1 ≤ f) (hK : Nat.card K =
   set γ := β⁻¹ * α * β with hγdef
   have hc : MulAut.congr β⁻¹ α = γ := MulEquiv.ext fun _ => rfl
   have hγo : γ ∉ inner (matrixProjectiveDerived Q) := by
-    rw [← hc, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [← hc, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hγ1 : γ ≠ 1 := fun h1 => hγo (h1 ▸ one_mem _)
   have hγγ : γ * γ = 1 := by
@@ -84,7 +84,7 @@ theorem exists_conj_eq_symmetryAut {f n : ℕ} (hf : 1 ≤ f) (hK : Nat.card K =
       _ = 1 := by rw [hα2]; group
   have hγ2 : orderOf γ = 2 := orderOf_eq_prime (by rw [_root_.sq]; exact hγγ) hγ1
   have hγfix : LieModel (fixedSubgroup γ) .PSp 3 2 f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv ((fixedSubgroupCongrEquiv β⁻¹ α).trans
+    LieModel.of_mulEquiv ((fixedSubgroupCongrEquiv β⁻¹ α).trans
       (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))) hfix
   obtain ⟨S, hS, hSγ⟩ := exists_unit_rep hβ
   by_cases hσ : S.val.right = 1

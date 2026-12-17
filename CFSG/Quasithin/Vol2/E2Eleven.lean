@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Background.E2TwoProofY
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiLayerKernelBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -163,10 +167,10 @@ theorem center_eight
   have hXs := isSimpleGroup_of_isPSp4 hY
   have hXp := commutator_eq_top_of_isPSp4 hY
   have := hXs.toNontrivial
-  have hXna := nonabelian_of_commutator_eq_top hXp
+  have hXna := simpleFactors_exists_noncomm hXp
   have := h.normal_Jbar
   set e := h.quotJbarEquiv
-  have hS : commutator (Xbar M V X g ⧸ Jbar M V X g) = ⊤ := commutator_eq_top_of_mulEquiv e hXp
+  have hS : commutator (Xbar M V X g ⧸ Jbar M V X g) = ⊤ := commutator_eq_top_of_mulEquiv' e hXp
   have hsimp : IsSimpleGroup (Xbar M V X g ⧸ Jbar M V X g) := MulEquiv.isSimpleGroup e
   have hna : ∃ a b : Xbar M V X g ⧸ Jbar M V X g, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hXna
@@ -327,7 +331,7 @@ theorem comm_of_mem_sylow_isSz {Y : Type} [Group Y] [Finite Y]
   obtain ⟨U, hU⟩ := CFSG.ShultStronglyClosedTI.SuzukiModel.exists_sylow_eq_suzukiU hK
   have hS' := isSylowTwoOf_map_equiv eK hS
   have hU' : IsSylowTwoOf (U : Subgroup (CFSG.Blueprint.suzukiGroup a K)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow U
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow U
   obtain ⟨c, -, hc⟩ := B6.isSylowTwoOf_exists_conj hU' hS'
   have hxS : eK x ∈ conjSub c (U : Subgroup _) := hc ▸ ⟨x, hx, rfl⟩
   have hyS : eK y ∈ conjSub c (U : Subgroup _) := hc ▸ ⟨y, hy, rfl⟩
@@ -379,23 +383,6 @@ theorem comm_of_isPGroup_dihedral {m : ℕ} (hm : Odd m) {S : Subgroup (Dihedral
   rw [DihedralGroup.one_def, DihedralGroup.r.injEq, sub_eq_zero] at hprod
   rw [hprod]
 
-theorem le_of_normal_sylow' {Y : Type*} [Group Y] [Finite Y] {S N Q : Subgroup Y}
-    (hS : IsSylowTwoOf S N) (hn : N ≤ Subgroup.normalizer (S : Set Y)) (hQN : Q ≤ N)
-    (hQ : IsPGroup 2 Q) : Q ≤ S := by
-  obtain ⟨S', hS', hQS'⟩ := B6.exists_isSylowTwoOf_ge hQ hQN
-  obtain ⟨c, hc, hcS⟩ := B6.isSylowTwoOf_exists_conj hS hS'
-  rw [hcS, B6.conjSub_eq_self (hn hc)] at hQS'
-  exact hQS'
-
-theorem center_eq_bot_of_simple {Y : Type*} [Group Y] (hs : IsSimpleGroup Y)
-    (hna : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases (Subgroup.center Y).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hb : b ∈ Subgroup.center Y := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.1 hb a)
-
 variable {H T M V I : Subgroup G} {g : G}
 
 theorem isSylowTwoOf_star_inf (hsyl : IsSylowTwoOf (T ⊓ I) I) :
@@ -431,7 +418,7 @@ theorem center_star_eq_bot
     Subgroup.center (StarQuot (M ⊓ I) I) = ⊥ := by
   obtain ⟨-, -, -, -, k, -, hc⟩ := hI
   rcases hc with ⟨hk, hY, -⟩ | ⟨-, p, a, hp, hp2, ha, ⟨e⟩⟩ | ⟨-, -, hY, -⟩
-  · exact center_eq_bot_of_simple (isSimpleGroup_of_psl_or_sz hY) (nonabelian_of_psl_or_sz hk hY)
+  · exact sd_center_eq_bot_of_simple (isSimpleGroup_of_psl_or_sz hY) (nonabelian_of_psl_or_sz hk hY)
   · have hodd : Odd (p ^ a) := (hp.odd_of_ne_two hp2).pow
     have hne : p ^ a ≠ 1 := by
       have : 1 < p ^ a := Nat.one_lt_pow (by omega) hp.one_lt
@@ -450,7 +437,7 @@ theorem center_star_eq_bot
   · rcases hY with hY | ⟨-, ⟨e⟩⟩
     · have hs := isSimpleGroup_of_isPSp4 hY
       have := hs.toNontrivial
-      exact center_eq_bot_of_simple hs (nonabelian_of_commutator_eq_top
+      exact sd_center_eq_bot_of_simple hs (simpleFactors_exists_noncomm
         (commutator_eq_top_of_isPSp4 hY))
     · exact (hS6.false e).elim
 
@@ -550,7 +537,7 @@ theorem e2_11_three (h : Hyp28 H T M V) {N : ℕ∞} (hI : ASInputs.IsInIHTVNoRo
   have hsyl := hI.2.2.1
   have hTMI : T ⊓ I ≤ M ⊓ I := inf_le_inf_right I h.minParabolic.le
   have hN := le_normalizer_star h hI
-  have hJT : kerIn (M ⊓ I) I ≤ T ⊓ I := hJ ▸ B6.pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hJT : kerIn (M ⊓ I) I ≤ T ⊓ I := hJ ▸ pCoreOf_le_of_isSylowTwoOf hsyl
   have key : ∀ m ∈ M ⊓ I, ∀ t ∈ T ⊓ I, m * t * m⁻¹ ∈ T ⊓ I := by
     intro m hm t ht
     have hmI : m ∈ I := hm.2
@@ -580,7 +567,7 @@ theorem e2_11_three (h : Hyp28 H T M V) {N : ℕ∞} (hI : ASInputs.IsInIHTVNoRo
     simpa [mul_assoc] using this
   apply le_antisymm
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hTMI hTN hsyl.2.1
-  · exact B6.pCoreOf_two_le_of_isSylowTwoOf (B6.isSylowTwoOf_mono hsyl hTMI inf_le_right)
+  · exact pCoreOf_le_of_isSylowTwoOf (B6.isSylowTwoOf_mono hsyl hTMI inf_le_right)
 
 theorem e2_11_four
     (h : Hyp28 H T M V) {N : ℕ∞} (hI : ASInputs.IsInIHTVNoRootAt H T M V I N)
@@ -592,7 +579,7 @@ theorem e2_11_four
   have hWI : B6.conjSub g V ≤ I := hp.conj_le
   have hVI : V ≤ I := hp.V_le
   apply le_antisymm
-  · exact inf_le_inf_left _ ((B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans
+  · exact inf_le_inf_left _ ((pCoreOf_le_of_isSylowTwoOf hsyl).trans
       (inf_le_left.trans h.normal_T))
   rintro u ⟨huW, huN⟩
   refine ⟨huW, ?_⟩
@@ -622,7 +609,7 @@ theorem e2_11_four
       exact hu2
     have hle : Subgroup.zpowers (φ ⟨u, huI⟩) ≤ star (M ⊓ I) I (T ⊓ I) :=
       le_of_normal_sylow' (B6.isSylowTwoOf_mono hS hTM le_top) (le_normalizer_star h hI)
-        (Subgroup.zpowers_le.2 hzM) (isPGroup_zpowers_of_pow hu2')
+        (Subgroup.zpowers_le.2 hzM) (B2F.isPGroup_zpowers hu2')
     exact hle (Subgroup.mem_zpowers _)
   have h2 := e2_11_two h hI hVI
   have hcV : star (M ⊓ I) I V ≤
@@ -714,3 +701,37 @@ theorem ASInputs.e2_11C_of_not_S6
     hJ, h5b, h5c, h5d⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E2
+open CFSG.QuasithinUnique
+open B6
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem star_eq_normalizer_of_isBorelIn [Finite G] {T M I : Subgroup G} (hTM : T ⊓ I ≤ M ⊓ I)
+    (hsyl : IsSylowTwoOf (T ⊓ I) I) (hB : IsBorelIn ⊤ (star (M ⊓ I) I (M ⊓ I))) :
+    star (M ⊓ I) I (M ⊓ I) =
+      Subgroup.normalizer (star (M ⊓ I) I (T ⊓ I) : Set (StarQuot (M ⊓ I) I)) := by
+  have := E2P.finite_starQuot (M ⊓ I) I
+  have hS := isSylowTwoOf_star_inf (M := M) hsyl
+  obtain ⟨S, hSsyl, hSeq⟩ := hB
+  have hTM' : star (M ⊓ I) I (T ⊓ I) ≤ star (M ⊓ I) I (M ⊓ I) :=
+    Subgroup.map_mono (Subgroup.subgroupOf_mono I hTM)
+  have hSB : S ≤ star (M ⊓ I) I (M ⊓ I) := by
+    rw [hSeq]
+    exact le_inf le_top Subgroup.le_normalizer
+  have hBN : star (M ⊓ I) I (M ⊓ I) ≤ Subgroup.normalizer (S : Set (StarQuot (M ⊓ I) I)) := by
+    rw [hSeq]
+    exact inf_le_right
+  have hTS : star (M ⊓ I) I (T ⊓ I) ≤ S :=
+    le_of_normal_sylow' (B6.isSylowTwoOf_mono hSsyl hSB le_top) hBN hTM' hS.2.1
+  have hTeq : star (M ⊓ I) I (T ⊓ I) = S := by
+    obtain ⟨c, -, hc⟩ := B6.isSylowTwoOf_exists_conj hS hSsyl
+    refine Subgroup.eq_of_le_of_card_ge hTS ?_
+    rw [hc]
+    exact (Subgroup.card_map_of_injective (MulAut.conj c).injective).le
+  rw [hSeq, hTeq, top_inf_eq]
+
+end CFSG.Quasithin.E2

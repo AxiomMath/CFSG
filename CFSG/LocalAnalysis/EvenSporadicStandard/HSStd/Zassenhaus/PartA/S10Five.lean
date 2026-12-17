@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Quot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Wr
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -166,7 +167,7 @@ theorem Five.lam_surjective : Function.Surjective F.lam := by
     apply F.ι_inj
     rw [map_mul, map_mul, hd, F.ι_T]
     exact mem_centralizer_singleton_iff.1 (nuW σ F.σ_sq a).2
-  have hO : Odd (Nat.card (fusionOddCore ↥(Cen y))) := natCard_fusionOddCore_odd' _
+  have hO : Odd (Nat.card (fusionOddCore ↥(Cen y))) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hmap := map_centralizer_eq_of_odd (fusionOddCore ↥(Cen y)) hO (t := F.TC) F.TC_sq
   have hdc' : d ∈ (centralizer ({F.TC} : Set ↥(Cen y))).map
       (QuotientGroup.mk' (fusionOddCore ↥(Cen y))) := by
@@ -257,7 +258,7 @@ theorem five_nonempty_mulEquiv :
   have hOyodd : Odd (Nat.card Oy) := by
     have hdvd : Nat.card Oy ∣ Nat.card (fusionOddCore ↥(Cen y)) :=
       Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective _)
-    exact Odd.of_dvd_nat (natCard_fusionOddCore_odd' _) hdvd
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore _) hdvd
   have hle : lamBar.ker ≤ Oy.map F.piY := by
     intro x hx
     obtain ⟨b, rfl⟩ := F.piY_surjective x

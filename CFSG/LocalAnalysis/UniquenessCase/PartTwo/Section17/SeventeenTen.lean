@@ -25,6 +25,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.IrrSetQuotient
 public import CFSG.Quasithin.Background.F918Z8f
 public import CFSG.Quasithin.Background.HMathieuFactsBase
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -55,7 +61,7 @@ theorem caseTwo_Lstar_surjective {W : Type} [CommGroup W]
     ∃ Φ : ↥K →* ↥(autSub (autQuot K Z) (I.map (QuotientGroup.mk' Z))),
       Function.Surjective Φ ∧ ∃ k, Φ k ≠ 1 := by
   classical
-  have hKstabI : K ≤ stabSub I := B1.le_stabSub_of_invariant hI.2.2.1
+  have hKstabI : K ≤ stabSub I := Quasithin.le_stabSub_of_forall hI.2.2.1
   have hXle : autQuot K Z ≤ stabSub (I.map (QuotientGroup.mk' Z)) :=
     autQuot_le_stabSub_map hI.2.2.1
   let Φ : ↥K →* ↥(autSub (autQuot K Z) (I.map (QuotientGroup.mk' Z))) :=
@@ -195,7 +201,7 @@ theorem center_bar2_eq_bot_of_isL2Over17 {M L : Subgroup G}
           rw [hk, Nat.add_sub_cancel]
           exact Nat.gcd_eq_left (dvd_mul_right 2 k)
   obtain ⟨eC⟩ := uc22p21k_barInf_equiv_of_calC hL
-  have hdvd := uc22p20r_card_center_dvd_hopf eC.symm
+  have hdvd := StandardType.l05nL4s_card_center_dvd_hopfMultiplier eC.symm
   rw [hcardHopf] at hdvd
   have hcard_one : Nat.card (Subgroup.center (Bar2 L)) = 1 := by
     rcases hodd with ⟨k, hk⟩
@@ -217,15 +223,6 @@ end StepM
 
 section Dispatch
 
-
-theorem center_eq_bot_of_lieModel_g2 {X : Type} [Group X] {p f : ℕ}
-    (hm : LieModel X .G2 0 p f) : Subgroup.center X = ⊥ := by
-  obtain ⟨-, K, hKfield, hKfinite, hKcard, ⟨e'⟩⟩ :=
-    hm.chevalleyExceptionalModel (by decide)
-  let : Field K := hKfield
-  let : Finite K := hKfinite
-  exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e'
-    (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_adjointQuotient_eq_bot .G2 K)
 
 theorem eight_le_mParam_or_l2_of_w4Lem10_5
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
@@ -281,13 +278,13 @@ theorem eight_le_mParam_or_l2_of_w4Lem10_5
       exact absurd (hF3 (BarInf L) t n r f hr2 hadm hModel
         (Or.inr (Or.inr (Or.inr (Or.inl hmInf))))) (by omega)
     ·
-      have hZ : Subgroup.center ↥Ls = ⊥ := center_eq_bot_of_lieModel_g2 h3
+      have hZ : Subgroup.center ↥Ls = ⊥ := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 h3
       have hmInf : LieModel (BarInf L) .G2 0 3 1 :=
         LieModel.of_mulEquiv e (h3.quotient_center hZ)
       exact absurd (hF3 (BarInf L) t n r f hr2 hadm hModel
         (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hmInf)))))) (by omega)
     ·
-      have hZq : Subgroup.center (↥Ls ⧸ Z) = ⊥ := center_eq_bot_of_lieModel_g2 h3
+      have hZq : Subgroup.center (↥Ls ⧸ Z) = ⊥ := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 h3
       have hcent_le : Subgroup.center ↥Ls ≤ Z := by
         intro z hz
         rw [← QuotientGroup.eq_one_iff]
@@ -433,7 +430,7 @@ theorem r17_10_of_dMinDeg_le_mBar {D : Data G} {V₀ V L : Subgroup G} (h : Hyp1
   have hker : k.ker ≤ Subgroup.center ↥K :=
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hKq hknt
   have hQsY : CFSG.IsQuasisimple ↥Y :=
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.isQuasisimple_range_of_ker_le_center hKq k hker
+    GH74.Generic.S1.isQuasisimple_range_of_ker hKq k hker
   have hQsYopen : CFSG.Open.IsQuasisimple ↥Y :=
     CFSG.Quasithin.A3.isQuasisimple_iff_open.mp hQsY
   have hFY : Fstar Y = Y := fstar_eq_self_of_isQuasisimple hQsYopen
@@ -513,8 +510,8 @@ theorem false_of_isNaturalO4Plus_of_oddLieType {D : Data G} {V₀ V L : Subgroup
       exact hKcard
     exact charP_of_card_eq_prime_pow (f := e) h1
   have hZ : Subgroup.center Kc = ⊥ :=
-    CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv eK
-      (CFSG.Timmesfeld.RankOne.center_SL2_eq_bot (K := K))
+    GorensteinWalter.center_eq_bot_of_mulEquiv eK
+      (center_sl_eq_bot (K := K))
   obtain ⟨eBar⟩ := barSub_centerQuot_equiv_barInf (V₀ := V₀) (V := V) h hL hne
   let eBar2 : BarInf L ≃* Kc :=
     eBar.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
@@ -523,7 +520,7 @@ theorem false_of_isNaturalO4Plus_of_oddLieType {D : Data G} {V₀ V L : Subgroup
     hBarKc.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)
   have hperf : Group.IsPerfect (BarInf L) := by
     have : Group.IsPerfect ↥L :=
-      CFSG.Quasithin.Vol2.Ch10.SecB.KRT.isPerfect_of_commutator_eq hL.2.1
+      isPerfect_of_comm_eq_self hL.2.1
     exact Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.solvableRadical ↥L))
       (QuotientGroup.mk'_surjective _)
   have : Nontrivial Kc := (Subgroup.nontrivial_iff_ne_bot Kc).mpr (ne_bot_of_mem_compBar hKcomp)
@@ -620,14 +617,14 @@ theorem r17_10_of_mParam_mul_le_mBar {D : Data G} {V₀ V L : Subgroup G} (h : H
   have hG1norm : G1 ≤ Subgroup.normalizer (Lstar : Set (MulAut ↥Istar)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLG1).mp hLnorm
   have hG1C : G1 ≤ stabSub C :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant (fun g hg w hw =>
+    Quasithin.le_stabSub_of_forall (fun g hg w hw =>
       CFSG.Quasithin.RonanF918.apply_mem_fixV_of_mem_normalizer (hG1norm hg) hw)
   have hcommW : commSub Istar (autQuot K Z) = Istar := by
     have h1 := map_commSub_eq_commSub_autQuot (K := K) (Z := Z) (I := I) hKZ
     rw [hI.1] at h1
     exact h1.symm
   have hcommIstar : commSub (⊤ : Subgroup ↥Istar) Lstar = ⊤ :=
-    commSub_top_autSub_eq_top (X := autQuot K Z) (U := Istar)
+    s15_T7_commSub_autSub_top (L := autQuot K Z) (V := Istar)
       (autQuot_le_stabSub_map hI.2.2.1) hcommW
   have hCneTop : C ≠ ⊤ := by
     intro htop
@@ -761,7 +758,7 @@ theorem r17_10_of_mParam_mul_le_mBar {D : Data G} {V₀ V L : Subgroup G} (h : H
       CFSG.Quasithin.Asc81c.Pf.mParam_le_of_orderOf_two hsY hsord
     have hrk : rkIdx (fixV (Subgroup.zpowers (quotHom C ⟨s, hsC⟩))) ≤
         rkIdx (fixV (Subgroup.zpowers s)) :=
-      CFSG.Quasithin.f918v6f_rkIdx_le hsC
+      Thm13_10.rkIdx_fixV_zpowers_quotHom_le hsC
     rcases hdisp with h8 | ⟨htype, h4⟩ | h7
     · exact Or.inl (le_trans h8 (le_trans hmY hrk))
     · exact Or.inr (Or.inl ⟨htype, le_trans h4 (le_trans hmY hrk)⟩)
@@ -791,14 +788,14 @@ theorem r17_10_of_mParam_mul_le_mBar {D : Data G} {V₀ V L : Subgroup G} (h : H
   have hmleN : E3.mParam G1 ≤ mBar D.M V₀ V h.isElemAbelian := by
     exact_mod_cast hmle
   have hevenL : Even (Nat.card ↥Lstar) :=
-    CFSG.ComponentClassification.Burgoyne.even_card_of_isQuasisimple hLstarqC
+    GH74.GLS.Prop27.even_card_of_quasisimple hLstarqC
   obtain ⟨t₀, ht₀L, ht₀ne, ht₀2⟩ :=
     CFSG.CGT.PushingUpLit.LIT.Foote.L54.exists_involution_of_even hevenL
   have ht₀G1 : t₀ ∈ G1 := hLG1 ht₀L
   have ht₀ord : orderOf t₀ = 2 := orderOf_eq_prime (by simpa [pow_two] using ht₀2) ht₀ne
   have hrkIdx_le : ∀ s : MulAut ↥Istar, rkIdx (fixV (Subgroup.zpowers s)) ≤ rk ↥Istar := by
     intro s
-    exact CFSG.Quasithin.padicValNat_two_le_of_dvd
+    exact padicValNat_two_le_of_dvd
       (Nat.card_pos.ne')
       (Subgroup.index_dvd_card (H := fixV (Subgroup.zpowers s)))
   by_cases h7 : IsL2Over17 (Bar2 L) 7

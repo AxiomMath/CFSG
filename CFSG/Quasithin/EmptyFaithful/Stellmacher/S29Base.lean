@@ -163,8 +163,8 @@ theorem R_eq₁ (hs : Sit29 H M S α a₂ a₃ β) : Zv α ⊓ Zv a₂ = Zv α �
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     exact (Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hs.amalg α hx.1).2 q hqα).symm
-  have h1 := conjSub_eq_of_mem_normalizer hnorm
-  rw [conjSub_inf, conjSub_eq_of_mem_normalizer (stab_le_normalizer_Zv hs.amalg α hqa),
+  have h1 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hnorm
+  rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (stab_le_normalizer_Zv hs.amalg α hqa),
     hconj.1] at h1
   exact h1.symm
 

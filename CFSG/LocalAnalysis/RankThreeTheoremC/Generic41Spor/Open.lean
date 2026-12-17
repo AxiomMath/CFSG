@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicThree
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactWiring3Griess
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -32,7 +33,7 @@ theorem gl83GenericListSporE3_of_class
     ⟨KFactProofs.Stroth.InnerAction.kFactInnerAction_holds,
       KFactProofs.Stroth.WeakClosure.kFactWeakClosure_holds, h123,
       KFactProofs.Stroth.TwoSignalizer.signalizerTwoGroupKFact_holds⟩
-  exact genericListSpor_of_types hS hD1 hU0 hK (hClass G hS hU0) tits_gfree a10_gfree
+  exact genericListSpor_of_types hS hD1 hU0 hK (hClass G hS hU0) CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.titsFacts_holds CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10Facts_holds
     mcl_gfree_certified j4_gfree sz32_gfree.1 sz32_gfree.2 sz32DataFacts_holds
     CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog_holds hI hU a10Ext_holds hI6103 hI122 hI713
     hNonab
@@ -48,7 +49,7 @@ theorem gl83GenericListSporE3_of_open_noBM
     CFSG.RankThree.PartOne.sectionsForceEvenRankFour_Fi22
     CFSG.RankThree.PartOne.hasSection_fi23_fi22 CFSG.RankThree.PartOne.hasSection_fi24prime_fi23
   have hsec : SporSectionFacts3 :=
-    ⟨CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+    ⟨RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
       CFSG.RankThree.PartOne.sectionsForceEvenRankFour_Fi22, h2324.1, h2324.2,
       CFSG.RankThree.PartOne.sectionsForceEvenRankFour_B,
       CFSG.RankThree.PartOne.simplePresentationM_sections_of_B_section

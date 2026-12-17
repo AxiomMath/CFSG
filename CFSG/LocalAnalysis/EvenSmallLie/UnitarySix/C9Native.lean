@@ -3,9 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeClasses
 public meta import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeData
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.C9NativeInputs
-public import Certificates.Certificate3180
-public import Certificates.Certificate3142
 public import Certificates.Certificate3010
+import Certificates.Kernel.UnitarySix.C9
 
 public section
 
@@ -14,14 +13,11 @@ namespace CFSG.EvenSmallLie.UnitarySix
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Fischer
 
-theorem sum_check : sumCheck = true :=
-  Certificates.certificate3142
-
 theorem c3_mem : c3 ∈ uA := evalCodes_mem _ aGens_mem _
 
 theorem ncard_fixed_c3 :
     {p : Fin 693 | c3 p = p}.ncard = 181 ∧ {p : Fin 693 | (j3 * c3) p = p}.ncard = 21 := by
-  have h := sum_check
+  have h := CertificateChecks.KernelU6.cert3142
   simp only [sumCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨(ncard_fixed c3).trans h.1, (ncard_fixed _).trans h.2⟩
 

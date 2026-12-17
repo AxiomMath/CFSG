@@ -40,7 +40,7 @@ theorem exists_Y
   set C := Subgroup.centralizer ({b} : Set G) with hCdef
   have hFC : F ≤ C := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x hx b hbF)
-  have hCtop : C ≠ ⊤ := Sec12.centralizer_ne_top_of_theoremFourHyp hst.toTheoremFourHyp hb1
+  have hCtop : C ≠ ⊤ := Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hb1
   have hS4 : SectionFourHyp C := hst.toTheoremFourHyp.sectionFourHyp hCtop
   have hmax := maximal_subgroupOf_of_le hFF.2.1 hFe hFC
   have h27' : Nat.card (F.subgroupOf C) = 27 := by

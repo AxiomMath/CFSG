@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineSmallLabel
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineClassicalLabel
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormMpCellLabels
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

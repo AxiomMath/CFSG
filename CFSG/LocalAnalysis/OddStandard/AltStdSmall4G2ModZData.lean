@@ -4,6 +4,7 @@ public import Mathlib.Data.ZMod.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -199,10 +200,6 @@ private theorem code_digits {v0 v1 v2 v3 v4 v5 v6 : ℕ} (h0 : v0 < 4) (h1 : v1 
       (v0 + 4 * v1 + 16 * v2 + 64 * v3 + 128 * v4 + 256 * v5 + 512 * v6) / 256 % 2 = v5 ∧
       (v0 + 4 * v1 + 16 * v2 + 64 * v3 + 128 * v4 + 256 * v5 + 512 * v6) / 512 % 2 = v6 := by
   omega
-
-private theorem natCast_eq_of_val {m : ℕ} [NeZero m] {n : ℕ} {z : ZMod m} (h : n = z.val) :
-    (n : ZMod m) = z := by
-  rw [h, ZMod.natCast_zmod_val]
 
 theorem toCode_lt (p : Z4M) : toCode p < 1024 :=
   (code_digits (ZMod.val_lt p.x0) (ZMod.val_lt p.x1) (ZMod.val_lt p.x2) (ZMod.val_lt p.s)
@@ -471,10 +468,6 @@ private theorem code_digits {v0 v1 v2 v3 v4 v5 v6 : ℕ} (h0 : v0 < 8) (h1 : v1 
       (v0 + 8 * v1 + 64 * v2 + 512 * v3 + 1024 * v4 + 2048 * v5 + 4096 * v6) / 2048 % 2 = v5 ∧
       (v0 + 8 * v1 + 64 * v2 + 512 * v3 + 1024 * v4 + 2048 * v5 + 4096 * v6) / 4096 % 2 = v6 := by
   omega
-
-private theorem natCast_eq_of_val {m : ℕ} [NeZero m] {n : ℕ} {z : ZMod m} (h : n = z.val) :
-    (n : ZMod m) = z := by
-  rw [h, ZMod.natCast_zmod_val]
 
 theorem toCode_lt (p : Z8M u) : toCode p < 8192 :=
   (code_digits (ZMod.val_lt p.x0) (ZMod.val_lt p.x1) (ZMod.val_lt p.x2) (ZMod.val_lt p.s)

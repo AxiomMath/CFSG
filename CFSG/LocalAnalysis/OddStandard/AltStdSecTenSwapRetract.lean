@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapLift
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -197,58 +200,6 @@ theorem isConj_of_retraction {x : G} {π : ↥(centralizer ({x} : Set G)) →* P
       simp at this
     exact absurd hc (by decide)
 
-private theorem mem_zpowers_iff_eq_one_or_of_mul_self {H : Type*} [Group H] {g : H}
-    (hg : g * g = 1) (c : H) : c ∈ zpowers g ↔ c = 1 ∨ c = g := by
-  constructor
-  · intro hc
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-    have hg2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-    rw [zpow_eq_zpow_emod k hg2]
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left; rw [h0, zpow_zero]
-    · right; rw [h1, zpow_one]
-  · intro h
-    rcases h with h1 | h1
-    · rw [h1]; exact Subgroup.one_mem _
-    · rw [h1]; exact Subgroup.mem_zpowers g
-
-private theorem card_sup_of_commute_inf_eq_bot {H : Type*} [Group H] {P Q : Subgroup H}
-    (hcomm : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) (h : P ⊓ Q = ⊥) :
-    Nat.card ↥(P ⊔ Q) = Nat.card ↥P * Nat.card ↥Q := by
-  have hLE : P ≤ Subgroup.normalizer (Q : Set H) :=
-    (show P ≤ Subgroup.centralizer (Q : Set H) from
-      fun a ha => Subgroup.mem_centralizer_iff.2 fun b hb => (hcomm a ha b hb).symm).trans
-      (Subgroup.centralizer_le_normalizer (Q : Set H))
-  have hset : (↑(P ⊔ Q) : Set H) = (P : Set H) * (Q : Set H) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right P Q hLE
-  have hbij : Function.Bijective (fun x : ↥P × ↥Q =>
-      (⟨(x.1 : H) * (x.2 : H), Subgroup.mul_mem_sup x.1.2 x.2.2⟩ : ↥(P ⊔ Q))) := by
-    constructor
-    · rintro ⟨a1, b1⟩ ⟨a2, b2⟩ heq
-      have he : (a1 : H) * b1 = a2 * b2 := Subtype.ext_iff.mp heq
-      have hkey : (a2⁻¹ * a1 : H) = b2 * b1⁻¹ := by
-        have := congrArg (fun x : H => a2⁻¹ * x * b1⁻¹) he
-        simpa [mul_assoc] using this
-      have hmem : (a2⁻¹ * a1 : H) ∈ P ⊓ Q := by
-        refine ⟨P.mul_mem (P.inv_mem a2.2) a1.2, ?_⟩
-        rw [hkey]
-        exact Q.mul_mem b2.2 (Q.inv_mem b1.2)
-      have hone : (a2⁻¹ * a1 : H) = 1 := by rw [h] at hmem; exact hmem
-      have ha : a1 = a2 := Subtype.ext (inv_mul_eq_one.1 hone).symm
-      have hb : b1 = b2 := by
-        have hb1 : (b2 * b1⁻¹ : H) = 1 := hkey ▸ hone
-        exact Subtype.ext (mul_inv_eq_one.1 hb1).symm
-      exact Prod.ext ha hb
-    · rintro ⟨w, hw⟩
-      have hw' : w ∈ (P : Set H) * (Q : Set H) := by
-        rw [← hset, SetLike.mem_coe]
-        exact hw
-      obtain ⟨a, ha, b, hb, rfl⟩ := hw'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  calc Nat.card ↥(P ⊔ Q) = Nat.card (↥P × ↥Q) :=
-        (Nat.card_congr (Equiv.ofBijective _ hbij)).symm
-    _ = Nat.card ↥P * Nat.card ↥Q := Nat.card_prod P Q
-
 private theorem selfC_mul_self {x : G} (hx2 : x * x = 1) : selfC x * selfC x = 1 := by
   apply Subtype.ext
   simpa [selfC] using hx2
@@ -258,19 +209,6 @@ private theorem selfC_ne_one {x : G} (hx1 : x ≠ 1) : selfC x ≠ 1 := by
   apply hx1
   have := congrArg (Subtype.val) h
   simpa [selfC] using this
-
-private theorem factorization_factorial_eight : (Nat.factorial 8).factorization 2 = 7 := by
-  have hp : Nat.Prime 2 := by norm_num
-  have hn : Nat.factorial 8 ≠ 0 := Nat.factorial_ne_zero 8
-  have hge : 7 ≤ (Nat.factorial 8).factorization 2 := by
-    rw [← hp.pow_dvd_iff_le_factorization hn]
-    norm_num
-  have hle : (Nat.factorial 8).factorization 2 ≤ 7 := by
-    by_contra h
-    have h8 : 2 ^ 8 ∣ Nat.factorial 8 :=
-      (hp.pow_dvd_iff_le_factorization hn).2 (by omega)
-    norm_num at h8
-  omega
 
 private theorem factorization_two_mul_factorial_ten :
     (2 * Nat.factorial 10).factorization 2 = 9 := by
@@ -339,7 +277,7 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
         (B : Set ↥(centralizer ({x} : Set G))) :=
     Subgroup.coe_mul_of_left_le_normalizer_right _ _ hLE
   have hP8card : Nat.card ↥(P8 : Subgroup (Perm (Fin 8))) = 2 ^ 7 := by
-    rw [Sylow.card_eq_multiplicity, Nat.card_perm, Nat.card_fin, factorization_factorial_eight]
+    rw [Sylow.card_eq_multiplicity, Nat.card_perm, Nat.card_fin, factorization_two_factorial_eight]
   have hzCcard : Nat.card ↥(zpowers zC) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact hzC2) hzC1
@@ -350,7 +288,7 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
     rw [Subgroup.eq_bot_iff_forall]
     intro c hc
     rw [Subgroup.mem_inf] at hc
-    rcases (mem_zpowers_iff_eq_one_or_of_mul_self hzC2 c).1 hc.1 with h1 | h1
+    rcases (mem_zpowers_two hzC2 c).1 hc.1 with h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hc
@@ -363,7 +301,7 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.1 ((Subgroup.zpowers_le.2 hzβ) ha) b hb).symm
   have hQcard : Nat.card ↥Q = 2 ^ 8 := by
-    have := card_sup_of_commute_inf_eq_bot (H := ↥(centralizer ({x} : Set G))) hcomm_zβ hbot
+    have := card_sup_of_comm (G := ↥(centralizer ({x} : Set G))) hcomm_zβ hbot
     change Nat.card ↥(zpowers zC ⊔ B) = 2 ^ 8
     rw [this, hzCcard, hBcard]
     norm_num
@@ -379,7 +317,7 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
       rw [← hQset, SetLike.mem_coe]; exact hq
     obtain ⟨a, ha, b, hb, rfl⟩ := hq'
     have ha_comm : a * selfC x = selfC x * a := by
-      rcases (mem_zpowers_iff_eq_one_or_of_mul_self hzC2 a).1 ha with ha1 | ha1
+      rcases (mem_zpowers_two hzC2 a).1 ha with ha1 | ha1
       · simp only [ha1, one_mul, mul_one]
       · rw [ha1]
         exact Subtype.ext (by simpa [zC, selfC, hOS.eq] using hC.comm τ₀)
@@ -402,7 +340,7 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
     rw [Subgroup.eq_bot_iff_forall]
     intro c hc
     rw [Subgroup.mem_inf] at hc
-    rcases (mem_zpowers_iff_eq_one_or_of_mul_self (selfC_mul_self hx2) c).1 hc.1 with h1 | h1
+    rcases (mem_zpowers_two (selfC_mul_self hx2) c).1 hc.1 with h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hc
@@ -411,7 +349,7 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
         rw [← hQset, SetLike.mem_coe]
         exact hc.2
       obtain ⟨a, ha, b, hb, hab⟩ := hcQ
-      rcases (mem_zpowers_iff_eq_one_or_of_mul_self hzC2 a).1 ha with ha1 | ha1
+      rcases (mem_zpowers_two hzC2 a).1 ha with ha1 | ha1
       · simp only [ha1, one_mul] at hab
         obtain ⟨ρ, _, hρ⟩ := Subgroup.mem_map.1 hb
         rw [← hρ] at hab
@@ -434,7 +372,7 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
           group
         exact hC.ne_z _ hz
   have hVQcard : Nat.card ↥(V ⊔ Q) = 2 ^ 9 := by
-    have := card_sup_of_commute_inf_eq_bot (H := ↥(centralizer ({x} : Set G))) hcommVQ hVQbot
+    have := card_sup_of_comm (G := ↥(centralizer ({x} : Set G))) hcommVQ hVQbot
     change Nat.card ↥(zpowers (selfC x) ⊔ Q) = 2 ^ 9
     rw [this, hVcard, hQcard]
     norm_num
@@ -507,10 +445,10 @@ theorem exists_retraction [Finite G] (hC : CentData z ι) {x : G}
       exact ⟨fun hv1 => by rw [hv1, one_mul] at h; exact h,
         fun hv'1 => by rw [hv'1, mul_one] at h; exact h⟩
     · intro h
-      rcases (mem_zpowers_iff_eq_one_or_of_mul_self (selfC_mul_self hx2) v).1 hv with hv1 | hv1
+      rcases (mem_zpowers_two (selfC_mul_self hx2) v).1 hv with hv1 | hv1
       · rw [hv1, h.mp hv1, mul_one]
       · have hv'1 : v' = selfC x := by
-          rcases (mem_zpowers_iff_eq_one_or_of_mul_self (selfC_mul_self hx2) v').1 hv' with h' | h'
+          rcases (mem_zpowers_two (selfC_mul_self hx2) v').1 hv' with h' | h'
           · exact absurd (h.mpr h') (by rw [hv1]; exact selfC_ne_one hx1)
           · exact h'
         rw [hv1, hv'1]

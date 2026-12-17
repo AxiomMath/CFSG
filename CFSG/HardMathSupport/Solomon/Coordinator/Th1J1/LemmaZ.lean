@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.AS35MAxB
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -81,7 +82,7 @@ private theorem exists_commutator_not_mem {R S L H : Subgroup G}
     group
   have hTR : T ≤ R := hTS.trans hSR
   have hTn : R ≤ Subgroup.normalizer (T : Set G) := fun g hg =>
-    Sec7.mem_normalizer_of_conj_mem (hconjR g hg) (fun x hx => by
+    OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (hconjR g hg) (fun x hx => by
       simpa using hconjR g⁻¹ (R.inv_mem hg) x hx)
   have hTle : T ≤ H := hHmax T hTR hTn (hS.to_le hTS)
   exact hzH (hTle ⟨hzS, fun l hl => hcon l hl⟩)
@@ -176,7 +177,7 @@ private theorem exists_u_B {R S L H A : Subgroup G}
     have hHPE : H ≤ PE := by
       intro h hh
       refine Subgroup.mem_map.2 ⟨⟨h, hHR hh⟩, ?_, rfl⟩
-      rw [Subgroup.mem_comap, (mk_eq_one_iff ⟨h, hHR hh⟩).2 hh]
+      rw [Subgroup.mem_comap, (f2_mk_eq_one ⟨h, hHR hh⟩).2 hh]
       exact E.one_mem
     have hBPE : barPre R H A E ≤ PE := inf_le_right
     obtain ⟨r, hr, hrz⟩ := Subgroup.mem_map.1 (sup_le hHPE hBPE hzmem)
@@ -184,7 +185,7 @@ private theorem exists_u_B {R S L H A : Subgroup G}
     exact hζE (this ▸ hr)
   · intro k hk
     have h1 : π ((z' * (u'⁻¹ * z' * u')) ^ (2 ^ k)) = 1 := by
-      rw [mk_eq_one_iff]
+      rw [f2_mk_eq_one]
       simpa [Subgroup.coe_pow] using hk
     have hζi : (π z')⁻¹ = π z' := inv_eq_of_mul_eq_one_right hζ2
     have hinv2 : π z' * ū⁻¹ * (π z')⁻¹ = ū := by
@@ -218,7 +219,7 @@ private theorem mem_normalizer_sup {H B : Subgroup G} {g : G}
         rw [show g * b * g⁻¹ = b by rw [hgB b hb]; group]
         exact hb
     exact hle ⟨x, hx, rfl⟩
-  exact Sec7.mem_normalizer_of_conj_mem (key hgH hgB) (fun x hx => by
+  exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (key hgH hgB) (fun x hx => by
     simpa using key (inv_mem hgH)
       (fun b hb => (Commute.inv_left (show Commute g b from hgB b hb)).eq) x hx)
 
@@ -434,7 +435,7 @@ private theorem false_of_y {S H B A : Subgroup G} {z y : G}
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     exact (Commute.zpow_left (show Commute (z * y) b from hzyB b hb) k).eq
   have hFe : IsElemAbelian 2 (Subgroup.zpowers (z * y) ⊔ B) :=
-    IsElemAbelian.sup_of_commute (isElemAbelian_zpowers (by rw [pow_two]; exact hzy2))
+    IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact hzy2))
       (hAe.mono hBA) hcomm
   have hFS : Subgroup.zpowers (z * y) ⊔ B ≤ S :=
     sup_le (Subgroup.zpowers_le.2 (S.mul_mem hzS (hQS hyQ))) (hBA.trans hAS)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabEightRankB
 public import CFSG.Quasithin.EmptyFaithful.S143VNo
 public import CFSG.Quasithin.EmptyFaithful.S143WFin
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -179,7 +180,7 @@ theorem false_of_elem_three_two
     simpa using this
   have h13 := h.pRank_centralizerMod_le_one
   refine absurd h13 (not_le.mpr (lt_of_lt_of_le (by norm_num : 1 < 2)
-    (le_pRank (by norm_num) ?_ ⟨⟨⟨fun a b => Subtype.ext (hScomm a a.2 b b.2)⟩⟩, hS3⟩ hScard)))
+    (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (by norm_num) ?_ ⟨⟨⟨fun a b => Subtype.ext (hScomm a a.2 b b.2)⟩⟩, hS3⟩ hScard)))
   intro s hs
   obtain ⟨p, hp, rfl⟩ := hSmem s hs
   have hsH : (((p : ↥K0) : ↥(mcOf T)) : G) ∈ mcOf T := ((p : ↥K0) : ↥(mcOf T)).2

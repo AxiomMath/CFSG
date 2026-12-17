@@ -11,9 +11,6 @@ open Subgroup
 open Certificates.Asc82NormA6 (Facts)
 open Certificates.T84P (Elt mulE oneE M0l Vl F0l Jl P0l)
 
-private lemma t84B_mulE_oneE (x : Elt) : mulE x oneE = x := by
-  simp [mulE, oneE]
-
 private lemma t84B_mulE_oneE_left (x : Elt) : mulE oneE x = x := by
   simp [mulE, oneE]
 
@@ -32,7 +29,7 @@ theorem sec8t84FPJ_eq (F : Facts) (G : Certificates.T84P.Facts) :
     change sec8t84FPRaw F x ∈ Jl
     rw [Jl, List.mem_dedup]
     exact List.mem_flatMap.mpr ⟨sec8t84FPRaw F x, (sec8t84FPV0_mem F x).mp hx,
-      List.mem_map.mpr ⟨oneE, sec8t84_oneE_F0l G, t84B_mulE_oneE _⟩⟩
+      List.mem_map.mpr ⟨oneE, sec8t84_oneE_F0l G, t84_mulE_oneE _⟩⟩
   · intro x hx
     have hxF : sec8t84FPRaw F x ∈ F0l :=
       (sec8t84FPOfList_mem F (sec8t84_oneE_F0l G) hFmul x).mp hx

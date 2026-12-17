@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Hall82.Centralize
 public import CFSG.CGT.Hall82.WStruct
 public import CFSG.RankThree.PartTwo.Sec15.Item1424Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -22,7 +24,7 @@ theorem isElemAbelian_pCoreOf (S : Setting G M L)
     CFSG.Open.IsElemAbelian 2 (CFSG.Open.pCoreOf 2 M) := by
   have hWab : ∀ a ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)),
       ∀ b ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)), a * b = b * a :=
-    fun a ha b hb => mul_comm_of_mul_self_eq_one hWel ha hb
+    fun a ha b hb => four_comm hWel ha hb
   have hWea : CFSG.Open.IsElemAbelian 2
       (CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G))) :=
     ⟨⟨⟨fun a b => Subtype.ext (hWab a.1 a.2 b.1 b.2)⟩⟩, fun x hx => by
@@ -67,7 +69,7 @@ theorem exists_abelian_of_conj_ne (S : Setting G M L)
   let Y : Subgroup G := CFSG.CGT.Timmesfeld75.conjSubgroup h W
   have hWab : ∀ a ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)),
       ∀ b ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)), a * b = b * a :=
-    fun a ha b hb => mul_comm_of_mul_self_eq_one hWel ha hb
+    fun a ha b hb => four_comm hWel ha hb
   have hWcard : Nat.card W = 4 := by simpa [W, C] using hcard
   have hJab : ∀ a ∈ J, ∀ b ∈ J, a * b = b * a :=
     fun a ha b hb => S.commute_of_mem_pCoreOf hF hc hWab (by simpa [J] using ha)
@@ -183,7 +185,7 @@ theorem centralizer_singleton_le (S : Setting G M L)
   let J : Subgroup G := CFSG.Open.pCoreOf 2 M
   have hWab : ∀ a ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)),
       ∀ b ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)), a * b = b * a :=
-    fun a ha b hb => mul_comm_of_mul_self_eq_one hWel ha hb
+    fun a ha b hb => four_comm hWel ha hb
   have hWcard : Nat.card W = 4 := by simpa [W, C] using hcard
   by_cases htW : t ∈ W
   · exact centralizer_le_of_mem_pCoreOf S.uniq (by simpa [W, C] using htW) ht1
@@ -212,7 +214,7 @@ theorem centralizer_singleton_le (S : Setting G M L)
       have hfit : CFSG.generalizedFitting ↥(Subgroup.centralizer ({t} : Set G)) =
           CFSG.pCore 2 ↥(Subgroup.centralizer ({t} : Set G)) :=
         S.cent t (by simpa [J] using ht) ht1
-      have h := CFSG.RankThree.PartTwo.Sec15.inf_centralizer_le_pCoreOf_of_fitting
+      have h := SolSeven.inf_centralizer_le_of_fitting
         (G := G) (Y := Subgroup.centralizer ({t} : Set G)) hfit
       intro w hw
       exact h (Subgroup.mem_inf.mpr ⟨hWleCt hw, hWcentR0 hw⟩)
@@ -270,7 +272,7 @@ theorem isTI (S : Setting G M L)
   classical
   have hWab : ∀ a ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)),
       ∀ b ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)), a * b = b * a :=
-    fun a ha b hb => mul_comm_of_mul_self_eq_one hWel ha hb
+    fun a ha b hb => four_comm hWel ha hb
   have hW1 : CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)) ≠ ⊥ := by
     intro hbot
     have h1 : Nat.card (CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G))) = 1 := by
@@ -332,7 +334,7 @@ theorem weaklyClosedIn_normalizer (S : Setting G M L)
       (Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G)) := by
   have hWab : ∀ a ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)),
       ∀ b ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)), a * b = b * a :=
-    fun a ha b hb => mul_comm_of_mul_self_eq_one hWel ha hb
+    fun a ha b hb => four_comm hWel ha hb
   have hW1 : CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)) ≠ ⊥ := by
     intro hbot
     have h1 : Nat.card (CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G))) = 1 := by

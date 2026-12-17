@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKFlagDefs
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import TauCeti.RepresentationTheory.Unipotent.PowerOrder
 public import Mathlib.Tactic.Group
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -123,7 +124,7 @@ theorem flagCent_of_trivial {U ι F : Type} [Group U] [Fintype ι] [DecidableEq 
     have hkerN : (Matrix.toLin' ((j r : Matrix ι ι F) - 1)).ker = H := (hv r hr hr1).2
     have step1 : ∀ m : ι → F, ((j t : Matrix ι ι F) - 1).mulVec m ∈ H := by
       intro m
-      rw [← hkerN, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+      rw [← hkerN, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
       have hNX : ((j r : Matrix ι ι F) - 1) * ((j t : Matrix ι ι F) - 1)
           = ((j t : Matrix ι ι F) - 1) * ((j r : Matrix ι ι F) - 1) := by
         calc ((j r : Matrix ι ι F) - 1) * ((j t : Matrix ι ι F) - 1)
@@ -138,7 +139,7 @@ theorem flagCent_of_trivial {U ι F : Type} [Group U] [Fintype ι] [DecidableEq 
       rw [hNX, ← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec]
       have hNW : ((j r : Matrix ι ι F) - 1).mulVec m ∈ W := by
         rw [← hrangeN]
-        exact LinearMap.mem_range.mpr ⟨m, by rw [Matrix.toLin'_apply]⟩
+        exact LinearMap.mem_range.mpr ⟨m, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
       rw [hW t ht (((j r : Matrix ι ι F) - 1).mulVec m) hNW, sub_self]
     have hNv_comm : (j t : Matrix ι ι F) * ((j v : Matrix ι ι F) - 1)
         = ((j v : Matrix ι ι F) - 1) * (j t : Matrix ι ι F) := by
@@ -149,13 +150,13 @@ theorem flagCent_of_trivial {U ι F : Type} [Group U] [Fintype ι] [DecidableEq 
       have hkerv : (Matrix.toLin' ((j v : Matrix ι ι F) - 1)).ker = H := (hv v hvR hv1).2
       have hNm : ((j v : Matrix ι ι F) - 1).mulVec m ∈ W := by
         rw [← hrangev]
-        exact LinearMap.mem_range.mpr ⟨m, by rw [Matrix.toLin'_apply]⟩
+        exact LinearMap.mem_range.mpr ⟨m, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
       have hfix : (j t : Matrix ι ι F).mulVec (((j v : Matrix ι ι F) - 1).mulVec m)
           = ((j v : Matrix ι ι F) - 1).mulVec m := hW t ht _ hNm
       have hstep : ((j v : Matrix ι ι F) - 1).mulVec ((j t : Matrix ι ι F).mulVec m - m) = 0 := by
         have hx : ((j t : Matrix ι ι F) - 1).mulVec m = (j t : Matrix ι ι F).mulVec m - m := by
           rw [Matrix.sub_mulVec, Matrix.one_mulVec]
-        rw [← hx, ← Matrix.toLin'_apply, ← LinearMap.mem_ker, hkerv]
+        rw [← hx, ← Matrix.mulVecLin_apply, ← LinearMap.mem_ker, ← Matrix.toLin'_apply', hkerv]
         exact step1 m
       have hsplit : ((j v : Matrix ι ι F) - 1).mulVec ((j t : Matrix ι ι F).mulVec m)
           = ((j v : Matrix ι ι F) - 1).mulVec m := by
@@ -184,11 +185,11 @@ theorem flagCentU_of_irredW {U ι F : Type} [Group U] [Fintype ι] [DecidableEq 
   intro R' W H hWH hv hB r hr hr1
   let C : Subgroup U := Subgroup.centralizer ({r} : Set U)
   let T : Subgroup U := pCoreOf 2 C
-  have hTC : T ≤ C := GGRootNorm.pCoreOf_le C
+  have hTC : T ≤ C := RCKC1.rckGL1_pCoreOf_le C
   have hTn : ∀ c ∈ C, ∀ t ∈ T, c * t * c⁻¹ ∈ T := by
     intro c hc t ht
     exact (Subgroup.mem_normalizer_iff.mp (GGRootNorm.le_normalizer_pCoreOf C hc) t).mp ht
-  have hT : IsPGroup 2 T := GGRootNorm.isPGroup_pCoreOf C
+  have hT : IsPGroup 2 T := ASVolI.burnsideI23x_pCoreOf_isPGroup C
   have hWpres : ∀ c ∈ C, ∀ x ∈ W, (j c : Matrix ι ι F).mulVec x ∈ W := by
     intro c hc x hx
     have hcr : c * r = r * c := Subgroup.mem_centralizer_singleton_iff.mp hc
@@ -204,10 +205,10 @@ theorem flagCentU_of_irredW {U ι F : Type} [Group U] [Fintype ι] [DecidableEq 
     have hrangeN : (Matrix.toLin' ((j r : Matrix ι ι F) - 1)).range = W := (hv r hr hr1).1
     have hx' : x ∈ (Matrix.toLin' ((j r : Matrix ι ι F) - 1)).range := by rw [hrangeN]; exact hx
     obtain ⟨m, hm⟩ := LinearMap.mem_range.mp hx'
-    rw [← hm, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hcN, ← Matrix.mulVec_mulVec]
+    rw [← hm, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hcN, ← Matrix.mulVec_mulVec]
     rw [← hrangeN]
     exact LinearMap.mem_range.mpr
-      ⟨(j c : Matrix ι ι F).mulVec m, by rw [Matrix.toLin'_apply]⟩
+      ⟨(j c : Matrix ι ι F).mulVec m, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have hirr := h R' W H hWH hv hB r hr hr1
   have htriv := trivial_on_of_irred j C T hTC hTn hT W hWpres hirr
   exact flagCent_of_trivial j hj R' W H hv r hr hr1 T hTC htriv

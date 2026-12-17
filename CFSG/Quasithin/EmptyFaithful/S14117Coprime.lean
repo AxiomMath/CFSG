@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14117Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,31 +13,6 @@ open scoped Pointwise commutatorElement
 section Abstract
 
 variable {A : Type*} [Group A]
-
-theorem le_normalizer_commutator_of_le {B P Q : Subgroup A} (hQB : Q ≤ Subgroup.normalizer (B : Set A))
-    (hQP : Q ≤ Subgroup.normalizer (P : Set A)) :
-    Q ≤ Subgroup.normalizer ((⁅B, P⁆ : Subgroup A) : Set A) := by
-  have key : ∀ q ∈ Q, ∀ x ∈ ⁅B, P⁆, q * x * q⁻¹ ∈ ⁅B, P⁆ := by
-    intro q hq
-    have hle : ⁅B, P⁆ ≤ (⁅B, P⁆).comap (MulAut.conj q).toMonoidHom := by
-      refine Subgroup.commutator_le.mpr fun b hb p hp => ?_
-      show (MulAut.conj q) ⁅b, p⁆ ∈ ⁅B, P⁆
-      rw [MulAut.conj_apply]
-      have e : q * ⁅b, p⁆ * q⁻¹ = ⁅q * b * q⁻¹, q * p * q⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator
-        ((Subgroup.mem_normalizer_iff.mp (hQB hq) b).mp hb)
-        ((Subgroup.mem_normalizer_iff.mp (hQP hq) p).mp hp)
-    intro x hx
-    exact hle hx
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key q hq x, fun hx => ?_⟩
-  have := key q⁻¹ (Q.inv_mem hq) _ hx
-  simpa [mul_assoc] using this
 
 theorem conjClosure_sup_eq_commutator_sup {B P S : Subgroup A}
     (hSB : S ≤ Subgroup.normalizer (B : Set A)) (hSP : S ≤ Subgroup.normalizer (P : Set A)) :
@@ -67,7 +43,7 @@ theorem oTwoUpper_commutator_sup {B P : Subgroup A} (hB : Odd (Nat.card B)) (hP 
     oTwoUpper (⁅B, P⁆ ⊔ P) = ⁅B, P⁆ := by
   have hcomm : ⁅B, P⁆ ≤ B := Subgroup.le_normalizer_iff_commutator_le_left.mp hPB
   have hnormK : P ≤ Subgroup.normalizer ((⁅B, P⁆ : Subgroup A) : Set A) :=
-    le_normalizer_commutator_of_le hPB Subgroup.le_normalizer
+    le_normalizer_commutator_of_le_normalizer₂ hPB Subgroup.le_normalizer
   have hmul : ((⁅B, P⁆ ⊔ P : Subgroup A) : Set A) = ((⁅B, P⁆ : Subgroup A) : Set A) * (P : Set A) :=
     Subgroup.coe_mul_of_right_le_normalizer_left ⁅B, P⁆ P hnormK
   apply le_antisymm
@@ -76,7 +52,7 @@ theorem oTwoUpper_commutator_sup {B P : Subgroup A} (hB : Odd (Nat.card B)) (hP 
     obtain ⟨c, hc, p, hp, rfl⟩ := hx'
     obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
     have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq hc (hnormK hp) (2 ^ k)
+    obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hc (hnormK hp) (2 ^ k)
     exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
   · intro x hx
     refine mem_oTwoUpper_of_odd (Subgroup.mem_sup_left hx) ?_
@@ -106,12 +82,6 @@ theorem map_conjClosure_eq {G' : Type*} [Group G'] (f : G →* G') (Z H : Subgro
     exact ⟨h * z * h⁻¹, mem_conjClosure hh hz, by simp⟩
 
 omit [Finite G] in
-theorem autOn_sup {V X Y : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
-    (hY : Y ≤ Subgroup.normalizer (V : Set G)) :
-    autOn (X ⊔ Y) V = autOn X V ⊔ autOn Y V :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hX hY
-
-omit [Finite G] in
 theorem autOn_conjClosure {V Z H : Subgroup G} (hZ : Z ≤ Subgroup.normalizer (V : Set G))
     (hH : H ≤ Subgroup.normalizer (V : Set G)) :
     autOn (conjClosure Z H) V = conjClosure (autOn Z V) (autOn H V) := by
@@ -126,13 +96,6 @@ theorem autOn_conjClosure {V Z H : Subgroup G} (hZ : Z ≤ Subgroup.normalizer (
       Subgroup.map_subgroupOf_eq_of_le hZ, Subgroup.map_subgroupOf_eq_of_le hH]
   unfold autOn
   rw [h1, map_conjClosure_eq]
-
-omit [Finite G] in
-theorem autOn_le_normalizer_autOn {V X Z : Subgroup G}
-    (_hXV : X ≤ Subgroup.normalizer (V : Set G)) (_hZV : Z ≤ Subgroup.normalizer (V : Set G))
-    (hXZ : X ≤ Subgroup.normalizer (Z : Set G)) :
-    autOn X V ≤ Subgroup.normalizer (autOn Z V : Set (MulAut V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hXZ
 
 end Transfer
 
@@ -156,15 +119,15 @@ theorem lemma_14_1_17_two (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 T Mc M
   have hTN : T ≤ Subgroup.normalizer (pCoreOf 2 (M₁ ⊓ M) : Set G) :=
     hyp.le_inf.trans (le_normalizer_pCoreOf 2 (M₁ ⊓ M))
   rw [← A4.oTwoUpper_autOn (hWM.trans hMV),
-    autOn_conjClosure (hRM.trans hMV) (hJM.trans hMV), autOn_sup (hY₀M.trans hMV) (hTM.trans hMV)]
+    autOn_conjClosure (hRM.trans hMV) (hJM.trans hMV), H13.S127.Mod.autOn_sup (hY₀M.trans hMV) (hTM.trans hMV)]
   have hP : autOn (pCoreOf 2 (M₁ ⊓ M)) V ≤ autOn T V := A4.autOn_mono hRT
   have hS2 : IsPGroup 2 (autOn T V) := by
     unfold autOn
     exact (h.sylow.1.of_equiv (Subgroup.subgroupOfEquivOfLe (hTM.trans hMV)).symm).map _
   have hSB : autOn T V ≤ Subgroup.normalizer (autOn Y₀ V : Set (MulAut V)) :=
-    autOn_le_normalizer_autOn (hTM.trans hMV) (hY₀M.trans hMV) hY₀T
+    QuasithinUnique.Setup.Lift.autOn_le_normalizer_autOn (hTM.trans hMV) (hY₀M.trans hMV) hY₀T
   have hSP : autOn T V ≤ Subgroup.normalizer (autOn (pCoreOf 2 (M₁ ⊓ M)) V : Set (MulAut V)) :=
-    autOn_le_normalizer_autOn (hTM.trans hMV) (hRM.trans hMV) hTN
+    QuasithinUnique.Setup.Lift.autOn_le_normalizer_autOn (hTM.trans hMV) (hRM.trans hMV) hTN
   rw [conjClosure_sup_eq_commutator_sup hSB hSP]
   exact oTwoUpper_commutator_sup hodd (hS2.to_le hP) (hP.trans hSB)
 

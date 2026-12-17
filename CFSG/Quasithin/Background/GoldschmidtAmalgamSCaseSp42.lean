@@ -16,7 +16,7 @@ theorem goldCaseSp42_of_amalgam {D : Type*} [Group D] [Finite D] {G₁ G₂ : Su
   have hT' : Nat.card ↥(G₂ ⊓ G₁) = 16 := by rw [inf_comm]; exact hT
   obtain ⟨e₁, e₂⟩ := both_elementary h c₁ c₂ hT
   obtain ⟨N₁, ε₁, v₁⟩ := vtxB_of_vertex h.toIsGoldschmidtTriple c₁ hT e₁
-  obtain ⟨N₂, ε₂, v₂⟩ := vtxB_of_vertex (amalgam_symm h).toIsGoldschmidtTriple c₂ hT' e₂
+  obtain ⟨N₂, ε₂, v₂⟩ := vtxB_of_vertex (GoldAmN.amalgam_symm h).toIsGoldschmidtTriple c₂ hT' e₂
   have G : Glob G₁ G₂ N₁ N₂ ε₁ ε₂ := ⟨h, hT, v₁, v₂⟩
   obtain ⟨Dd⟩ := G.typeB
   obtain ⟨W, gW, fW, K₁, K₂, hW, hK, ⟨D'⟩⟩ := exists_model_Sp42

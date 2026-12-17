@@ -78,12 +78,6 @@ theorem s16e_symSum_of_deltaSym {A : Subgroup (MulAut W)} {t : MulAut W} {r m : 
     rw [hpc, hY, hY] at h3
     exact h3
 
-private theorem s16e_comm_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
 private theorem s16e_pow_eq_nine {p r : ℕ} (hp : p = 3 ∨ p = 7) (hr : 2 ≤ r) (h : p ^ r = 9) :
     p = 3 ∧ r = 2 := by
   rcases hp with rfl | rfl
@@ -128,7 +122,7 @@ theorem s16e_symSum_of_conc4136W [Finite W] {A L : Subgroup (MulAut W)} {t : Mul
         norm_num
       obtain ⟨rfl, rfl⟩ := s16e_pow_eq_nine hp hr hc9
       rw [hWL, rk_top] at h8
-      rw [rk_top, s16c1610_dParam_three] at hrk
+      rw [rk_top, s16n9b_dParam_three] at hrk
       omega
     · exfalso; have := hcyc.2; omega
     · exfalso; have := hcyc.2; omega
@@ -146,26 +140,26 @@ theorem s16e_symSum_of_conc4136W [Finite W] {A L : Subgroup (MulAut W)} {t : Mul
       have hsym := s16e_symSum_of_deltaSym hDelta
       rcases hpm with ⟨hp3, rfl⟩ | ⟨hp7, rfl⟩
       · subst hp3
-        rw [s16c1610_dParam_three]
+        rw [s16n9b_dParam_three]
         exact hsym
       · subst hp7
-        rw [s16c1610_dParam_seven]
+        rw [s16n9b_dParam_seven]
         exact hsym
     · have hc9 : p ^ r = 9 := by
         have h9' := A38.card_eq_of_isElemAbelianOfRank (by norm_num : Nat.Prime 3) hEA
         rw [← hcard, h9']
         norm_num
       obtain ⟨rfl, rfl⟩ := s16e_pow_eq_nine hp hr hc9
-      rw [s16c1610_dParam_three]
+      rw [s16n9b_dParam_three]
       exact hnine rfl rfl hinv
   · exfalso
     have hKL : K ≤ L := hLK ▸ le_sup_left
-    exact r1613g_not_isQuasisimple_of_comm
+    exact Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
       (fun a b => Subtype.ext (by
         have h := congrArg (fun x : ↥L => (x : MulAut W))
           (hcomm ⟨a.1, hKL a.2⟩ ⟨b.1, hKL b.2⟩)
         exact h)) hK.2.2
-  · exact (r1613g_not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
-  · exact (r1613g_not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
+  · exact (Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
+  · exact (Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

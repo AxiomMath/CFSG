@@ -5,6 +5,12 @@ public import CFSG.Quasithin.H13.A6S1356Two
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem6
 public import CFSG.Quasithin.H13.A5S1515a
 public import CFSG.Quasithin.H13.A6HatPlusB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -187,12 +193,6 @@ theorem relIndex_K4_A4 : K4sub.relIndex A4sub = 3 := by
   rw [inf_eq_left.2 K4sub_le_A4sub, card_K4sub', card_A4sub] at h
   omega
 
-theorem oTwoRes_idem {G : Type} [Group G] (X : Subgroup G) : oTwoRes (oTwoRes X) = oTwoRes X := by
-  refine le_antisymm (oTwoRes_le _) ?_
-  rw [oTwoRes, Subgroup.closure_le]
-  rintro y ⟨hy, m, hm, hym⟩
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hy, m, hm, hym⟩, m, hm, hym⟩
-
 theorem relIndex_le_two_of {G : Type} [Group G] [Finite G] {H K : Subgroup G}
     (h : ∀ a ∈ K, ∀ b ∈ K, a ∉ H → b ∉ H → a⁻¹ * b ∈ H) : H.relIndex K ≤ 2 := by
   classical
@@ -288,7 +288,7 @@ theorem le_NV3 : Lp ≤ Subgroup.normalizer (S.V3 : Set G) := fun x hx => by
 
 theorem isPGroup_K4pre : IsPGroup 2 (K4pre S Lp) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine isPGroup_two_of_forall fun y hy => ?_
+  refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun y hy => ?_
   obtain ⟨hyL, hyN, hK⟩ := (mem_K4pre (S := S)).1 hy
   have hy2 : y ^ 2 ∈ Lp ⊓ Subgroup.centralizer (V : Set G) := by
     refine ⟨Lp.pow_mem hyL 2, (S.rho_eq_one_iff ⟨y ^ 2, Subgroup.pow_mem _ hyN 2⟩).1 ?_⟩
@@ -306,7 +306,7 @@ theorem mem_pCoreOf_of_K4 {x : ↥(Subgroup.normalizer (V : Set G))} (hx : (x : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ P.isPGroup_K4pre
     ((mem_K4pre (S := S)).2 ⟨hx, x.2, hK⟩)
-  refine A5.le_normalizer_of_forall_conj_mem fun l hl y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun l hl y hy => ?_
   obtain ⟨hyL, hyN, hyK⟩ := (mem_K4pre (S := S)).1 hy
   have hlN := P.le_NV hl
   have hN : l * y * l⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
@@ -319,7 +319,7 @@ theorem mem_pCoreOf_of_K4 {x : ↥(Subgroup.normalizer (V : Set G))} (hx : (x : 
   exact K4_norm _ ⟨h4, h5⟩ _ hyK
 
 theorem pCoreOf_le_T : pCoreOf 2 Lp ≤ T :=
-  (pCoreOf_le_pCoreOf_sup P.T_le).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+  (U3.pCoreOf_le_pCoreOf_sup_of_le P.T_le).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
 
 theorem sup_inf_centralizer_le_T :
     (Lp ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ T := by
@@ -351,9 +351,9 @@ theorem gen : conjClosure S.V2 Lp = S.V3 := by
     obtain ⟨hvV, hv3⟩ := S.mem_pre.1 hv
     obtain ⟨τ, hτ, y, hy, hτy⟩ := gen_W3 _ (S.frame.ψ ⟨v, hvV⟩).2 hv3
     obtain ⟨x, hxL, hρx⟩ := P.three τ hτ
-    obtain ⟨w, hw⟩ := S.frame.ψ.surjective ⟨y, U3.inW4_of_inW2 y hy⟩
+    obtain ⟨w, hw⟩ := S.frame.ψ.surjective ⟨y, CFSG.Quasithin.H13.A6.inW4_of_inW2 y hy⟩
     have hwV2 : (w : G) ∈ S.V2 := S.mem_pre.2 ⟨w.2, by
-      have e : S.frame.ψ ⟨(w : G), w.2⟩ = ⟨y, U3.inW4_of_inW2 y hy⟩ := hw
+      have e : S.frame.ψ ⟨(w : G), w.2⟩ = ⟨y, CFSG.Quasithin.H13.A6.inW4_of_inW2 y hy⟩ := hw
       rw [e]
       exact hy⟩
     have hmem := mem_conjClosure hxL hwV2
@@ -378,7 +378,7 @@ theorem irred : IsIrredOnSection (Lp ⊔ T) S.V3 (fsuV1 T V) := by
     by_cases hW : W ≤ fsuV1 T V
     · exact Or.inl (le_antisymm hW h1W)
     · right
-      obtain ⟨w, hwW, hwV1⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+      obtain ⟨w, hwW, hwV1⟩ := not_le_iff_exists_mem_notMem.1 hW
       refine le_antisymm hW3 fun x hx => ?_
       have hwV : w ∈ V := S.V3_le_V (hW3 hwW)
       obtain ⟨_, hw3⟩ := S.mem_pre.1 (hW3 hwW)
@@ -442,7 +442,7 @@ theorem comm3 : ⁅S.V3, pCoreOf 2 Lp⁆ = fsuV1 T V := by
     obtain ⟨h4, h5, hs⟩ := P.rho (x := ⟨u, huN⟩) huL
     have h2 : S.frame.ρ ⟨u, huN⟩ ^ 4 = 1 := by
       obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 Lp ⟨u, hu⟩
-      refine pow_four_of_pow_two_pow (k := k) ?_
+      refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
       rw [← map_pow]
       have : (⟨u, huN⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -496,14 +496,14 @@ theorem Ypre_le_pCoreOf : Ypre S Lp ≤ pCoreOf 2 (Lp ⊔ T) := by
     rw [e, map_mul, map_mul, map_inv]
     exact hgE _ hyE
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left (sup_le ?_ ?_) ?_
-  · refine A5.le_normalizer_of_forall_conj_mem fun l hl y hy => ?_
+  · refine CFSG.le_normalizer_of_conj fun l hl y hy => ?_
     obtain ⟨h4, h5, -⟩ := P.rho (x := ⟨l, P.le_NV hl⟩) hl
     exact hconj ⟨l, P.le_NV hl⟩ ((le_sup_left : Lp ≤ Lp ⊔ T) hl)
       (e8_norm _ (Or.inr ⟨h4, h5⟩)) y hy
-  · refine A5.le_normalizer_of_forall_conj_mem fun t ht y hy => ?_
+  · refine CFSG.le_normalizer_of_conj fun t ht y hy => ?_
     exact hconj ⟨t, S.frame.T_le ht⟩ ((le_sup_right : T ≤ Lp ⊔ T) ht)
       (e8_norm _ (Or.inl (S.frame.T_D ⟨t, S.frame.T_le ht⟩ ht))) y hy
-  · refine isPGroup_two_of_forall fun y hy => ?_
+  · refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun y hy => ?_
     obtain ⟨hyX, hyN, hyE⟩ := mem_Ypre.1 hy
     have hy2 : y ^ 2 ∈ (Lp ⊔ T) ⊓ Subgroup.centralizer (V : Set G) := by
       refine ⟨(Lp ⊔ T).pow_mem hyX 2,
@@ -581,7 +581,7 @@ theorem pCoreOf_eq_K4pre : pCoreOf 2 Lp = K4pre S Lp := by
     obtain ⟨h4, h5, hs⟩ := P.rho (x := ⟨u, huN⟩) huL
     have h2 : S.frame.ρ ⟨u, huN⟩ ^ 4 = 1 := by
       obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 Lp ⟨u, hu⟩
-      refine pow_four_of_pow_two_pow (k := k) ?_
+      refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
       rw [← map_pow]
       have : (⟨u, huN⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -786,7 +786,7 @@ theorem exists_TL_rho (S : Setting4 G T L V) {σ : Perm (Fin 6)} (hσD : InD6 σ
   have hQcard : Nat.card (Q : Subgroup ↥(alternatingGroup (Fin 6))) = 8 := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 Q.isPGroup
     have h1 := Subgroup.card_mul_index (Q : Subgroup ↥(alternatingGroup (Fin 6)))
-    rw [hk, nat_card_alt_six] at h1
+    rw [hk, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     have h2 := Q.not_dvd_index
     have hk9 : k < 9 := by
       by_contra h
@@ -857,7 +857,7 @@ theorem plusData_l1plus (S : Setting4 G T L V)
     unfold l1plus
     rw [oTwoRes_idem]
   · exact A5.le_normalizer_oTwoRes_of_le_normalizer (A5.le_normalizer_commutator
-      S.T_le_normalizer_L1 (F7.le_normalizer_inf Subgroup.le_normalizer S.T_le_NL))
+      S.T_le_normalizer_L1 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer S.T_le_NL))
   · obtain ⟨hD, hs, -⟩ := t0_facts
     obtain ⟨t, htTL, hρt⟩ := exists_TL_rho S hD hs
     obtain ⟨ha, hb, hab⟩ := ab_facts
@@ -950,7 +950,7 @@ theorem set14ProducerA6_of (h1332 : Stmt13_3_2)
     have hxL2 : x ∈ L ⊓ Subgroup.normalizer (S.V2 : Set G) := by
       have hT2 : T ⊓ L ≤ Subgroup.normalizer (L₁Of L S.V2 : Set G) :=
         inf_le_left.trans (A5.le_normalizer_oTwoRes_of_le_normalizer
-          (F7.le_normalizer_inf S.T_le_NL (S.T_le_normalizer_V2.trans Subgroup.le_normalizer)))
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf S.T_le_NL (S.T_le_normalizer_V2.trans Subgroup.le_normalizer)))
       have hc : ⁅L₁Of L S.V2, T ⊓ L⁆ ≤ L₁Of L S.V2 := by
         rw [Subgroup.commutator_le]
         intro h hh k hk

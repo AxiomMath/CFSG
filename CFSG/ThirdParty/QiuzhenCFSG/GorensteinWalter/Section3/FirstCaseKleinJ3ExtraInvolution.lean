@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKle
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseOrderInfra
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCorePInfPg
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG
@@ -112,7 +113,7 @@ public theorem firstCase_klein_J3_extra_commuting_involution_of_centralizer_even
     change IsKleinFour
       ((twoCoreOf c.Hhat).map (MulAut.conj g⁻¹).toMonoidHom)
     exact isKleinFour_map_mulEquiv (twoCoreOf c.Hhat)
-      (firstCase_klein_V_klein c hklein) (MulAut.conj g⁻¹)
+      (twoCoreOf_isKleinFour_of_centralizerStructure c hklein) (MulAut.conj g⁻¹)
   have hVgcard : Nat.card Vg = 4 := hVgKlein.card_four
   have hVgleA : Vg ≤ A := by
     change Vg ≤ Subgroup.normalizer (X : Set G)

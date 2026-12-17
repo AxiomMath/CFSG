@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S5Q2OddB
 public import CFSG.Quasithin.MS93.S5Q2Even
 public import CFSG.Quasithin.MS93.S5Q2Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,31 +22,6 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 namespace UC
 
 section Group
-
-omit [Finite G] in
-private theorem relIndex_le_two_of_forall' {H H' : Subgroup G}
-    (hH : ∀ g ∈ H', ∀ g' ∈ H', g ∉ H → g' ∉ H → g⁻¹ * g' ∈ H) : H.relIndex H' ≤ 2 := by
-  by_cases htop : H.subgroupOf H' = ⊤
-  · rw [Subgroup.relIndex, htop, Subgroup.index_top]
-    omega
-  · have hex : ∃ x : H', x ∉ H.subgroupOf H' := by
-      by_contra hcon
-      push Not at hcon
-      exact htop (eq_top_iff.mpr fun x _ => hcon x)
-    obtain ⟨x, hx⟩ := hex
-    have h2 : (H.subgroupOf H').index = 2 := by
-      rw [Subgroup.index_eq_two_iff]
-      refine ⟨x, fun y => ?_⟩
-      by_cases hy : y ∈ H.subgroupOf H'
-      · refine Or.inr ⟨hy, fun hyx => hx ?_⟩
-        have := (H.subgroupOf H').mul_mem ((H.subgroupOf H').inv_mem hy) hyx
-        simpa using this
-      · refine Or.inl ⟨?_, hy⟩
-        rw [Subgroup.mem_subgroupOf] at hy hx ⊢
-        have hyinv : (y : G)⁻¹ ∉ H := fun hh => hy (by simpa using H.inv_mem hh)
-        have := hH (y : G)⁻¹ (H'.inv_mem y.2) (x : G) x.2 hyinv hx
-        simpa using this
-    rw [Subgroup.relIndex, h2]
 
 theorem exists_mul_of_mem_xq (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L) {x : G}
     (hx : x ∈ Xq M) : ∃ u ∈ Uq M T L, ∃ z ∈ Zq M L, u * z = x := by
@@ -95,7 +73,7 @@ theorem relIndex_centralizer_zq_eq_two (h : PUHyp M T L) (hd : S5.IsSp4Data M T 
     htC (Subgroup.mem_centralizer_iff.2 fun x hx =>
       (S5Q2.commute_of_mem_commutator h hd hmc hx).symm)
   have hle : (Subgroup.centralizer (Zq M L : Set G)).relIndex T ≤ 2 := by
-    refine relIndex_le_two_of_forall' fun t ht t' ht' h1 h2 => ?_
+    refine relIndex_le_two_of fun t ht t' ht' h1 h2 => ?_
     have e1 := hodd t (h.le ht) h1
     have e2 := hodd t' (h.le ht') h2
     have hm : a (⟨t, h.le ht⟩⁻¹ * ⟨t', h.le ht'⟩) ∈ commutator (MSP.Sp4 F) := by
@@ -211,7 +189,7 @@ theorem exists_pullback (hd : S5.IsSp4Data M T L 1 F a) {γ : Vtx (puAmalgam h.l
           Subgroup.centralizer ((XM _ γ ⊓ Subgroup.centralizer (puTrans h.le L γ :
             Set (puAmalgam h.le).Universal) : Subgroup _) : Set (puAmalgam h.le).Universal) ↔
         ⁅t, (c₀ : G)⁆ = 1) := by
-  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (not_isMVtx_baseB _)
+  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (PU.not_isMVtx_baseB _)
   have hTstγ : Qv _ (baseB (puAmalgam h.le)) ≤ stab _ γ := qv_le_stab_of_adj _ hβγ
   have hct₁ : t₁ * c ≠ c * t₁ := fun e => hd1 (commutatorElement_eq_one_iff_mul_comm.2 e)
   have hKiff : ∀ t ∈ Qv _ (baseB (puAmalgam h.le)), (t ∈ Qv _ (baseB (puAmalgam h.le)) ⊓
@@ -258,7 +236,7 @@ theorem exists_pullback (hd : S5.IsSp4Data M T L 1 F a) {γ : Vtx (puAmalgam h.l
     · right
       rw [← commutatorElement_inv c t, h1, commutatorElement_inv]
   have hcX' : c ∈ imM h.le (Xq M) := by
-    rw [← S5B.xm_baseA_eq h]
+    rw [← S5.xm_baseA_eq h]
     exact hcX
   obtain ⟨c₀, hc₀, rfl⟩ := hcX'
   have ht₁' : t₁ ∈ imM h.le T := by
@@ -305,7 +283,7 @@ theorem false_of_comm_not_mem (H55 : Q2Cent55) (h54 : S54) (hmin : PUMin M T L)
   have h20 := h.hyp20
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβadj := adj_baseA_baseB (puAmalgam h.le)
   obtain ⟨g, hg, hgα⟩ := exists_mem_stab_smul _ hαβadj.symm hβγ
   have hgβ : g • baseB (puAmalgam h.le) = baseB _ := (mem_stab _).1 hg
@@ -326,7 +304,7 @@ theorem false_of_comm_not_mem (H55 : Q2Cent55) (h54 : S54) (hmin : PUMin M T L)
   set Kγ := Tβ ⊓ Subgroup.centralizer (Cγ : Set (puAmalgam h.le).Universal) with hKγ
   have hinj := (puAmalgam h.le).ofA_injective
   have hTst : Tβ ≤ stab _ (baseA (puAmalgam h.le)) := qv_le_stab_of_adj _ hαβadj.symm
-  have hTfin : Finite ↥Tβ := finite_qv _ h20 (not_isMVtx_baseB _)
+  have hTfin : Finite ↥Tβ := finite_qv _ h20 (PU.not_isMVtx_baseB _)
   have hJT : Jα ≤ Tβ := S5B.jOff_le_qv h.le L _ _ _
   have hJfin : Finite ↥Jα :=
     Finite.of_injective (Subgroup.inclusion hJT) (Subgroup.inclusion_injective hJT)
@@ -339,10 +317,10 @@ theorem false_of_comm_not_mem (H55 : Q2Cent55) (h54 : S54) (hmin : PUMin M T L)
     rw [hTβ, ← qv_smul, hgβ]
   have hKg : Kγ = Kα.map (MulAut.conj g).toMonoidHom := by
     rw [hKγ, hKα, Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hTg,
-      ← PU.centralizer_map_mulEquiv, ← hCg]
+      ← centralizer_map_mulEquiv_toMonoidHom, ← hCg]
   have hK2 : Kα.relIndex Tβ = 2 := by
     rw [hKα, Subgroup.inf_relIndex_left, hCα, cX_baseA h, hTβ, puAmalgam.qv_baseB,
-      S5B.relIndex_centralizer_imM h.le h.le Zq_le]
+      relIndex_centralizer_imM_eq h.le h.le Zq_le]
     exact relIndex_centralizer_zq_eq_two h hd hC
   have hKγ2 : Kγ.relIndex Tβ = 2 := by
     rw [hKg, ← hTg, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
@@ -382,7 +360,7 @@ theorem false_of_comm_not_mem (H55 : Q2Cent55) (h54 : S54) (hmin : PUMin M T L)
     (commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_centralizer_iff.1 hu _ ht₁T)))
   have hU4 : (Subgroup.centralizer (Kγ : Set (puAmalgam h.le).Universal)).relIndex
       (S5.uSub h.le L (baseA (puAmalgam h.le))) ≤ 4 := by
-    rw [hKγ₀, S5B.uSub_baseA h, S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hK₀M]
+    rw [hKγ₀, S5B.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hK₀M]
     exact relIndex_centralizer_le_four h hd hu₀ huT inf_le_left inf_le_right
   have hQK : Qv _ (baseA (puAmalgam h.le)) ≤ Kγ := by
     intro y hy
@@ -393,7 +371,7 @@ theorem false_of_comm_not_mem (H55 : Q2Cent55) (h54 : S54) (hmin : PUMin M T L)
     rw [hKγ₀]
     refine ⟨y₀, Subgroup.mem_subgroupOf.2 ⟨Subgroup.mem_subgroupOf.1 hy₀, ?_⟩, rfl⟩
     have hux : (puAmalgam h.le).ofA ⟨u₀, Uq_le h.L_le hu₀⟩ ∈ XM _ (baseA (puAmalgam h.le)) := by
-      rw [S5B.xm_baseA_eq h]
+      rw [S5.xm_baseA_eq h]
       exact ⟨⟨u₀, Uq_le h.L_le hu₀⟩, Subgroup.mem_subgroupOf.2 (h.Uq_le_Xq hu₀), rfl⟩
     have e := Subgroup.mem_centralizer_iff.1 (qv_le_centralizer_xm _ _ hy) _ hux
     have e' : (⟨u₀, Uq_le h.L_le hu₀⟩ : ↥M) * y₀ = y₀ * ⟨u₀, Uq_le h.L_le hu₀⟩ :=
@@ -436,7 +414,7 @@ theorem false_of_comm_not_mem (H55 : Q2Cent55) (h54 : S54) (hmin : PUMin M T L)
   have hJδ : S5.jOff h.le L 2 (g⁻¹ • baseA (puAmalgam h.le)) (baseB _) = Kα := by
     have e := S5B.jOff_smul h.le hLn 2 g⁻¹ (baseA (puAmalgam h.le)) (baseB _)
     rw [hgβ'] at e
-    rw [e, ← hJα, ← hKJ, hKg, map_conj_inv_map_conj]
+    rw [e, ← hJα, ← hKJ, hKg, conj_conj_inv]
   have hJne : S5.jOff h.le L 2 (g⁻¹ • baseA (puAmalgam h.le)) (baseB _) ≠ Jα := by
     rw [hJδ]
     intro e
@@ -466,23 +444,6 @@ namespace UC
 
 variable (h : PUHyp M T L)
 
-private theorem map_stabCenter_le'' (g : (puAmalgam h.le).Universal) (δ : Vtx (puAmalgam h.le)) :
-    (stabCenter _ δ).map (MulAut.conj g).toMonoidHom ≤ stabCenter _ (g • δ) := by
-  rintro _ ⟨z, hz, rfl⟩
-  have hzs := (S5B.stabCenter_le_inf δ hz).1
-  have hzc := (S5B.stabCenter_le_inf δ hz).2
-  have hgz : (MulAut.conj g).toMonoidHom z ∈ stab _ (g • δ) := by
-    rw [stab_smul]
-    exact ⟨z, hzs, rfl⟩
-  refine ⟨⟨_, hgz⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext ?_, rfl⟩
-  have hy : g⁻¹ * (y : (puAmalgam h.le).Universal) * g ∈ stab _ δ := (mem_stab_smul _).1 y.2
-  have hyz := Subgroup.mem_centralizer_iff.1 hzc _ hy
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Subgroup.coe_mul]
-  calc (y : (puAmalgam h.le).Universal) * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by
-        group
-    _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [hyz]
-    _ = g * z * g⁻¹ * y := by group
-
 theorem zm_inf_cX_le_stabCenter_of_jOff_ne (H55 : Q2Cent55) (h54 : S54) (hmin : PUMin M T L)
     (hb : 2 < critDist (puAmalgam h.le)) (hd : S5.IsSp4Data M T L 1 F a)
     (hXU : Xq M = Uq M T L ⊔ Zq M L) (hC : ¬ Zq M L ≤ Subgroup.centralizer (M : Set G))
@@ -497,7 +458,7 @@ theorem zm_inf_cX_le_stabCenter_of_jOff_ne (H55 : Q2Cent55) (h54 : S54) (hmin : 
   have h20 := h.hyp20
   have hb0 := h.critDist_pos
   have hCH := h.centHyp
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβadj := adj_baseA_baseB (puAmalgam h.le)
   have hd2 : (puAmalgam h.le).treeGraph.dist (baseA _) (geo _ (baseA (puAmalgam h.le)) α' 2) =
       2 := by
@@ -508,7 +469,7 @@ theorem zm_inf_cX_le_stabCenter_of_jOff_ne (H55 : Q2Cent55) (h54 : S54) (hmin : 
       (by have := two_le_critDist _ h20 hb0; rw [hc.2.1]; omega)
     rwa [hαβ] at this
   have hγM : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) :=
-    (isMVtx_iff_of_adj _ hβγ.symm).2 (not_isMVtx_baseB _)
+    (isMVtx_iff_of_adj _ hβγ.symm).2 (PU.not_isMVtx_baseB _)
   obtain ⟨g, hg, hgα⟩ := exists_mem_stab_smul _ hαβadj.symm hβγ
   have hgβ : g • baseB (puAmalgam h.le) = baseB _ := (mem_stab _).1 hg
   set γ := geo _ (baseA (puAmalgam h.le)) α' 2 with hγ
@@ -545,7 +506,7 @@ theorem zm_inf_cX_le_stabCenter_of_jOff_ne (H55 : Q2Cent55) (h54 : S54) (hmin : 
   have hTC : ¬ Cγ ≤ Subgroup.centralizer (Tβ : Set (puAmalgam h.le).Universal) := by
     intro hle'
     apply not_cX_le_centralizer_qv_baseB h hd hC
-    rw [hCg, ← hTg, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff] at hle'
+    rw [hCg, ← hTg, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff] at hle'
     exact hle'
   have hzT : z ∉ Subgroup.centralizer (Tβ : Set (puAmalgam h.le).Universal) := fun hzT =>
     hzG (cX_inf_centralizer_le_stabCenter h hd hγM hTstγ hTC ⟨hzC, hzT⟩)
@@ -594,7 +555,7 @@ theorem zm_inf_cX_le_stabCenter_of_isCritical (H55 : Q2Cent55) (h54 : S54)
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) key
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← zm_smul, ← cX_smul h, ← hgx] at h2
   rw [hgeo 2]
-  exact h2.trans (map_stabCenter_le'' h g _)
+  exact h2.trans (map_stabCenter_le' h g _)
 
 theorem cX_inf_zm_le_stabCenter_of_not_case56 (H55 : Q2Cent55) (h54 : S54)
     (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam h.le)) (hd : S5.IsSp4Data M T L 1 F a)

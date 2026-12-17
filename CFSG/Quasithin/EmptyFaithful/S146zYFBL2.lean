@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zYCfg
 public import CFSG.Quasithin.Vol2.F134L2
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,7 +20,7 @@ theorem false_of_card_twentyFive_of_center {X Y : Type*} [Group X] [Group Y] {Q 
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : IsMulCommutative Q :=
     IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 5) (by simpa using hQ)
-  have hc : Subgroup.center Q = ⊥ := CFSG.Quasithin.F420.center_eq_bot_of_mulEquiv' e hY
+  have hc : Subgroup.center Q = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hY
   have htop : (⊤ : Subgroup Q) = ⊥ := Subgroup.center_eq_top.symm.trans hc
   have h1 : Nat.card Q = 1 := by
     rw [← Subgroup.card_top (G := Q), htop, Subgroup.card_bot]
@@ -44,13 +48,13 @@ theorem noElemTwentyFive_psl2
     rw [DihedralGroup.nat_card, hH] at this
     omega
   · have := Nat.card_congr e.toEquiv
-    rw [card_alternating_four, hH] at this
+    rw [card_alternatingGroup_four, hH] at this
     omega
   · have := Nat.card_congr e.toEquiv
     rw [card_perm_four, hH] at this
     omega
   · have := Nat.card_congr e.toEquiv
-    rw [card_alternating_five, hH] at this
+    rw [card_alternatingGroup_fin_five, hH] at this
     omega
   · have hHt : Nat.card H = t * p ^ m := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup P, hQt, hPc]
@@ -83,10 +87,6 @@ theorem card_psl2_galoisField_odd {p m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2
   rw [hK, ← pow_mul, mul_comm m 2] at this
   exact this
 
-theorem card_of_statedPSL_five_one {X : Type} [Group X]
-    (h : StatedClassicalModel X .PSL 2 5 1) : Nat.card X = 60 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_five h
-
 theorem card_ne_twoHundred_psl2
     {p : ℕ} [Fact p.Prime] (hp5 : p = 5) (H : Subgroup PSL(2, GaloisField p 2)) :
     Nat.card H ≠ 200 := by
@@ -104,13 +104,13 @@ theorem card_ne_twoHundred_psl2
     subst hz100
     norm_num at hz
   · have := Nat.card_congr e.toEquiv
-    rw [card_alternating_four, h200] at this
+    rw [card_alternatingGroup_four, h200] at this
     omega
   · have := Nat.card_congr e.toEquiv
     rw [card_perm_four, h200] at this
     omega
   · have := Nat.card_congr e.toEquiv
-    rw [card_alternating_five, h200] at this
+    rw [card_alternatingGroup_fin_five, h200] at this
     omega
   · have hHt : Nat.card H = t * 5 ^ m := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup P, hQt, hPc]
@@ -161,7 +161,7 @@ theorem facts134Five_psl2Odd :
     have : Fact (Nat.Prime 5) := ⟨hp⟩
     rcases hf with rfl | rfl
     · exact noE25Config_of_not_dvd fun X _ h => by
-        rw [card_of_statedPSL_five_one h]
+        rw [Open.StatedAPI.card_of_statedClassicalModel_psl_two_five h]
         norm_num
     · intro A _ _ L P T hL hcfg
       obtain ⟨e⟩ := nonempty_mulEquiv_psl2 hL

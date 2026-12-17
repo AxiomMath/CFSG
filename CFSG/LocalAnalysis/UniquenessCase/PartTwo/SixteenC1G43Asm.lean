@@ -18,44 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 variable {n : ℕ} {M V : Subgroup G} {g : G}
 
 omit [Finite G] in
-private theorem s16c1G43_KOf_le_LOf (M V : Subgroup G) (g : G) :
-    KOf M V g ≤ LOf V g := by
-  unfold KOf LOf UOf BOf
-  exact sup_le_sup inf_le_left inf_le_left
-
-omit [Finite G] in
-private theorem s16c1G43_BOf_le_normalizer_UOf (h : Hyp612Sym n M V g) :
-    BOf M V g ≤ normalizer (UOf M V g : Set G) := by
-  have hconj : ∀ b ∈ BOf M V g, ∀ u ∈ UOf M V g, b * u * b⁻¹ ∈ UOf M V g := by
-    intro b hb u hu
-    have hN : ⁅u, b⁆ ∈ NOf M V g := h.commutator_mem_N hu hb
-    have hcU : ⁅b, u⁆ ∈ UOf M V g := by
-      have h1 : ⁅u, b⁆⁻¹ ∈ NOf M V g := (NOf M V g).inv_mem hN
-      have h2 : ⁅u, b⁆⁻¹ ∈ UOf M V g := (Subgroup.mem_inf.1 h1).1
-      rwa [commutatorElement_inv u b] at h2
-    have hbub : b * u * b⁻¹ = ⁅b, u⁆ * u := by
-      rw [commutatorElement_def]; group
-    rw [hbub]
-    exact (UOf M V g).mul_mem hcU hu
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  constructor
-  · exact hconj b hb u
-  · intro hbu
-    have h := hconj b⁻¹ ((BOf M V g).inv_mem hb) (b * u * b⁻¹) hbu
-    rwa [show b⁻¹ * (b * u * b⁻¹) * (b⁻¹)⁻¹ = u by group] at h
-
-omit [Finite G] in
-private theorem s16c1G43_KOf_coe_eq_mul (h : Hyp612Sym n M V g) :
-    (KOf M V g : Set G) = (BOf M V g : Set G) * (UOf M V g : Set G) := by
-  change ((UOf M V g ⊔ BOf M V g : Subgroup G) : Set G) =
-    (BOf M V g : Set G) * (UOf M V g : Set G)
-  rw [sup_comm]
-  exact Subgroup.coe_mul_of_left_le_normalizer_right (BOf M V g) (UOf M V g)
-    (s16c1G43_BOf_le_normalizer_UOf h)
-
-omit [Finite G] in
 private theorem s16c1G43_mQuot_eq_one (_h : Hyp612Sym n M V g) (hV64 : Nat.card ↥V = 64)
     (hU : Nat.card ↥(UOf M V g) = 32) : E3.mQuot V (conjSubgroup M g) = 1 := by
   have hcard : Nat.card ↥(conjSubgroup M g ⊓ V) = 32 := by
@@ -87,7 +49,7 @@ theorem s16c1G43_asm {M V : Subgroup G} {g : G} (h : Hyp612Sym 1 M V g)
     (hTI : ∀ x : G, conjSubgroup V x ≠ V → Nat.card ↥(V ⊓ conjSubgroup V x) ≤ 4) :
     InCalOStar 1 M ⊥ V g ∧ IsQ8FourDih ↥(V ⊔ conjSubgroup V g) := by
   have : ((KOf M V g).subgroupOf (V ⊔ conjSubgroup V g)).Normal := h.normal_KOf
-  have hW64 : Nat.card ↥(conjSubgroup V g) = 64 := (E3.card_conjSubgroup V g).trans hV64
+  have hW64 : Nat.card ↥(conjSubgroup V g) = 64 := (S153E.card_conjSubgroup153 V g).trans hV64
   have hVK : Nat.card ↥(V ⊓ KOf M V g) = 32 := by
     rw [h.V_inf_KOf]; exact hU
   have hWK : Nat.card ↥(conjSubgroup V g ⊓ KOf M V g) = 32 := by
@@ -106,8 +68,8 @@ theorem s16c1G43_asm {M V : Subgroup G} {g : G} (h : Hyp612Sym 1 M V g)
       le_antisymm inf_le_left (le_inf le_rfl hle)
     rw [h1, hW64] at hWK
     exact absurd hWK (by decide)
-  obtain ⟨v, hvV, hvK⟩ := IsConcreteLE.not_le_iff_exists.1 hVnK
-  obtain ⟨w, hwW, hwK⟩ := IsConcreteLE.not_le_iff_exists.1 hWnK
+  obtain ⟨v, hvV, hvK⟩ := not_le_iff_exists_mem_notMem.1 hVnK
+  obtain ⟨w, hwW, hwK⟩ := not_le_iff_exists_mem_notMem.1 hWnK
   have hvsq : v * v = 1 := by simpa [pow_two] using h.elemAbelian.2 v hvV
   have hwsq : w * w = 1 := by simpa [pow_two] using h.elemAbelian_conj.2 w hwW
   have hVcos : ∀ x ∈ V, x ∉ KOf M V g → v⁻¹ * x ∈ KOf M V g :=
@@ -158,7 +120,7 @@ theorem s16c1G43_asm {M V : Subgroup G} {g : G} (h : Hyp612Sym 1 M V g)
   have hset : (KOf M V g : Set G) =
       ((conjSubgroup V g ⊓ M : Subgroup G) : Set G) *
         ((V ⊓ conjSubgroup M g : Subgroup G) : Set G) :=
-    s16c1G43_KOf_coe_eq_mul h
+    Hyp612Sym.coe_KOf_eq_BOf_mul_UOf h
   have hcomm : ⁅conjSubgroup (⊥ : Subgroup G) g, V⁆ ≤ (⊥ : Subgroup G) := by
     rw [E3.conjSubgroup_bot, commutator_bot_left]
   have hcent : V ⊓ centralizer ((conjSubgroup V g ⊓ M : Subgroup G) : Set G) =
@@ -170,7 +132,7 @@ theorem s16c1G43_asm {M V : Subgroup G} {g : G} (h : Hyp612Sym 1 M V g)
     rw [sup_bot_eq, hN', hU'] at hc
     omega
   have hKL : KOf M V g ≤ V ⊔ conjSubgroup V g := by
-    simpa [LOf] using s16c1G43_KOf_le_LOf M V g
+    simpa [LOf] using WeakClosure81.KOf_le_LOf M V g
   have hext : IsExtraspecialPlus2
       ↥((KOf M V g).subgroupOf (V ⊔ conjSubgroup V g)) 4 :=
     isExtraspecialPlus2_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKL).symm

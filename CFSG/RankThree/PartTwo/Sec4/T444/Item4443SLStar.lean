@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Step453
 import CFSG.RankThree.PartTwo.Sec18.Item186a
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLTools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Sec451
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -40,10 +43,10 @@ theorem inf_pPrimeCore_le_pCoreOf {I : Subgroup G}
       with htop | hcen
     · exfalso
       apply hDφ3
-      rw [htop, card_top, Nat.card_congr eI.toEquiv, KFacts.KS14.card_SL_three_four]
+      rw [htop, card_top, Nat.card_congr eI.toEquiv, RonanK429F.card_SL3_gf4]
       norm_num
     · have hZ3 : Nat.card (center (I ⧸ CFSG.pCore 2 I)) = 3 := by
-        rw [← KFacts.L34.card_center_specialLinearGroup KFacts.L34.card_galoisField_two_two,
+        rw [← KFacts.L34.card_center_specialLinearGroup card_galoisField_two_two,
           ← map_center_eq eI, card_map_of_injective eI.injective]
       have h1 : Nat.card (D.map φ) ∣ 3 := by
         rw [← hZ3]
@@ -57,7 +60,7 @@ theorem inf_pPrimeCore_le_pCoreOf {I : Subgroup G}
   intro x hx
   have hxD : (⟨x, hx.1⟩ : I) ∈ D := mem_subgroupOf.mpr hx.2
   have := hle hxD
-  rw [Sec18.mem_pCore_iff_mem_pCoreOf] at this
+  rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at this
   exact this
 
 omit [Finite G] in
@@ -65,7 +68,7 @@ theorem map_pCoreOf_subgroupOf_normal (I : Subgroup G) :
     (((CFSG.Open.pCoreOf 2 I).map (starQuot G)).subgroupOf (I.map (starQuot G))).Normal :=
   (normal_subgroupOf_iff_le_normalizer
       (map_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 I))).mpr
-    ((map_mono (le_normalizer_pCoreOf I)).trans (le_normalizer_map _))
+    ((map_mono (AGLEmbeddingD2.le_normalizer_twoCore I)).trans (le_normalizer_map _))
 
 theorem nonempty_quotient_map_equiv {I : Subgroup G}
     (eI : I ⧸ CFSG.pCore 2 I ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2))
@@ -83,7 +86,7 @@ theorem nonempty_quotient_map_equiv {I : Subgroup G}
     ext x
     rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff, mem_subgroupOf, MonoidHom.subgroupMap_apply_coe,
-      Sec18.mem_pCore_iff_mem_pCoreOf]
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     constructor
     · rintro ⟨t, ht, hte⟩
       rw [hπ, starQuot, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hte
@@ -114,7 +117,7 @@ theorem isE27_map_starQuot {A : Subgroup G} (hA : Late.IsE27 A) :
     exact inf_eq_bot_of_isPGroup_of_not_dvd Nat.prime_three hA.isPGroup
       not_three_dvd_card_pPrimeCore
   exact ⟨CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ hA.1,
-    by rw [card_map_eq_of_inf_ker_eq_bot _ hinf, hA.2]⟩
+    by rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot _ hinf, hA.2]⟩
 
 theorem exists_inner_map
     {A M H : Subgroup G} {s : G} (h : Ctx4443 G A M H s) :

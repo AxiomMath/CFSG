@@ -16,6 +16,11 @@ public import CFSG.FeitThompson.Foundations.PGroupNilpotent
 public import CFSG.FeitThompson.Foundations.AbelianSolvable
 import Mathlib.GroupTheory.Abelianization.Finite
 public import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -126,7 +131,7 @@ theorem normalizer_punctured_eq : Subgroup.normalizer ((P : Set G) \ {1}) = L :=
   exact Set.ext fun g => mem_normalizer_iff_conjInv_image_eq
 
 theorem normalizer_coe_eq : Subgroup.normalizer ((P : Set G)) = L := by
-  rw [← normalizer_sdiff_singleton_one P]; exact h.normalizer_punctured_eq
+  rw [← normalizer_diff_one P]; exact h.normalizer_punctured_eq
 
 theorem odd_natCard_L : Odd (Nat.card L) :=
   h.odd_natCard_G.of_dvd_nat (Subgroup.card_subgroup_dvd_card L)
@@ -134,7 +139,7 @@ theorem odd_natCard_L : Odd (Nat.card L) :=
 theorem E_le_normalizer_P : E ≤ normalizer (P : Set G) := h.E_le.trans h.le_normalizer_P
 
 theorem natCard_mul_natCard : Nat.card P * Nat.card E = Nat.card L := by
-  have key := natCard_sup_mul_natCard_inf_of_le_normalizer (S := P) (T := E) h.E_le_normalizer_P
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := P) (B := E) h.E_le_normalizer_P
   rw [h.sup_eq, h.inf_eq_bot] at key
   simpa using key.symm
 
@@ -760,7 +765,7 @@ theorem exists_oriented_projection [Fintype G] [Fintype ↥L]
         exact h.prime.one_lt.ne' hcard
     have hsolv : Group.IsSolvable ↥(Z.subgroupOf L) := by
       have := IsCentralPrimeInduction.isMulCommutative_Z_subgroupOf h
-      exact isSolvable_of_isMulCommutative
+      exact Group.instIsSolvableOfIsMulCommutative
     obtain ⟨lam, hlam, -, hlamne⟩ :=
       exists_mem_Irr_apply_one_eq_one_and_ne_one ↥(Z.subgroupOf L)
     exact ⟨lam, hlam, hlamne⟩

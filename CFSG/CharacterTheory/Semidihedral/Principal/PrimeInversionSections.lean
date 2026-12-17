@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.Semidihedral.Principal.FourierSupport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_mem_normalizer_conj_eq_inv (hu : orderOf u = ℓ)
     intro hle
     rw [← Subgroup.relIndex_eq_one] at hle
     omega
-  obtain ⟨n, hn, hnc⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨n, hn, hnc⟩ := not_le_iff_exists_mem_notMem.mp hnle
   refine ⟨n, hn, ?_⟩
   rcases conj_eq_or_inv_of_mem_normalizer hu hindex hn with h | h
   · exfalso

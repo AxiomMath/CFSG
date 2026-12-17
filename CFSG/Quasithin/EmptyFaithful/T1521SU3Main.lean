@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SU3Cen
 public import CFSG.Quasithin.EmptyFaithful.T1521SA5U3Wr
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLAInv
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces_2
 
 public section
 
@@ -16,20 +17,14 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem isComponentIn_of_isComponentOf_u3 {L X : Subgroup G} (h : IsComponentOf L X) :
-    IsComponentIn L X := by
-  have h1 := CFSG.Assembly.isComponentOf_iff_open.mpr h
-  exact ⟨h.1, (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf h.1).1
-    h1⟩
-
 variable [Finite G]
 
 theorem commutator_conjByElt_eq_bot_u3 {X L : Subgroup G} {t : G} (hc : IsComponentOf L X)
     (htX : t ∈ X) (htn : t ∉ Subgroup.normalizer (L : Set G)) : ⁅L, conjByElt t L⁆ = ⊥ := by
-  have hL := isComponentIn_of_isComponentOf_u3 hc
+  have hL := isComponentIn_of_isComponentOf_aux hc
   have hL' : IsComponentIn (conjByElt t L) X := Unc25G2.isComponentIn_map_conj hL htX
   refine (BenderBranch.eq_or_commute_of_isComponentIn hL hL').resolve_left fun h => htn ?_
-  exact GoldMLA.mem_normalizer_of_conjByElt_eq h.symm
+  exact mem_normalizer_of_conjByElt_eq_aux h.symm
 
 theorem nrm1521U3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
     Nrm1521U3 := by
@@ -38,7 +33,7 @@ theorem nrm1521U3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
   have hS2 : IsPGroup 2 ↥S := hStd.sylow.2.1
   rcases horb.2 with hnorm | ⟨t, htS, htN, hpair, -, -, -⟩
   · obtain ⟨B₀, h1, h2, h3, h4⟩ := nc1521U3 hn hL hStd.sylowL hS2 hnorm
-    exact ⟨B₀, h1.trans le_conjJoin, h2, h3, fun v hvS _ hvc l hl => h4 v hvS hvc l hl⟩
+    exact ⟨B₀, h1.trans L246Double.le_conjJoin_self, h2, h3, fun v hvS _ hvc l hl => h4 v hvS hvc l hl⟩
   · set S₀ : Subgroup G := S ⊓ Subgroup.normalizer (L : Set G) with hS₀
     have hS₀L : S₀ ⊓ L = S ⊓ L := by
       ext x
@@ -59,7 +54,7 @@ theorem nrm1521U3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
           hgR hg2 ((hiff z).1 hz).1 ((hiff z).1 hz).2) hpair hcomm
     obtain ⟨B₀, h1, h2, h3, h4⟩ := nc1521U3 hn hL hSyl₀ hS₀2 inf_le_right
     rw [hS₀L] at h1
-    exact ⟨B₀, h1.trans le_conjJoin, by rw [hJ]; exact h2, h3,
+    exact ⟨B₀, h1.trans L246Double.le_conjJoin_self, by rw [hJ]; exact h2, h3,
       fun v hvS hvN hvc l hl => h4 v ⟨hvS, hvN⟩ hvc l hl⟩
 
 end CFSG.Quasithin

@@ -7,6 +7,8 @@ public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -265,7 +267,7 @@ theorem ShapeData.lift_range (hD : ShapeData n a b t y) :
   apply le_antisymm
   · rintro _ ⟨⟨x, h⟩, rfl⟩
     rw [lift_apply]
-    exact mul_mem (mem_sup_left ⟨x, rfl⟩) (mem_sup_right ⟨h, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x, rfl⟩) (Subgroup.mem_sup_right ⟨h, rfl⟩)
   · refine sup_le ?_ ?_
     · rintro _ ⟨x, rfl⟩
       exact ⟨SemidirectProduct.inl x, SemidirectProduct.lift_inl _ _ _ _⟩
@@ -278,26 +280,16 @@ section Main
 
 variable {X : Type*} [Group X]
 
-theorem zpow_eq_one_or_self {t : X} (htt : t * t = 1) (i : ℤ) : t ^ i = 1 ∨ t ^ i = t := by
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact htt
-  have h : t ^ i = t ^ (i % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv i 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one i with h0 | h1
-  · left
-    rw [h, h0, zpow_zero]
-  · right
-    rw [h, h1, zpow_one]
-
 theorem disjoint_zpowers_of_sq {t y : X} (htt : t * t = 1) (hyy : y * y = 1) (ht1 : t ≠ 1)
     (hty : t ≠ y) : Disjoint (zpowers t) (zpowers y) := by
   rw [disjoint_iff, eq_bot_iff]
   rintro z ⟨hz1, hz2⟩
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hz1
   obtain ⟨j, hj⟩ := mem_zpowers_iff.1 hz2
-  rcases zpow_eq_one_or_self htt i with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt i with h1 | h1
   · exact mem_bot.2 h1
   · exfalso
-    rcases zpow_eq_one_or_self hyy j with h2 | h2
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hyy j with h2 | h2
     · exact ht1 (by rw [← h1, ← hj, h2])
     · exact hty (by rw [← h1, ← hj, h2])
 
@@ -320,10 +312,10 @@ theorem ShapeConds.nonempty_mulEquiv_shapeGrp (h : ShapeConds S A a t y n) :
   have hb_ord : orderOf (t⁻¹ * a * t) = 2 ^ n := by rw [← hsemi.orderOf_eq, ha]
   have ha_mem : a ∈ A := by
     rw [hA]
-    exact mem_sup_left (mem_zpowers a)
+    exact Subgroup.mem_sup_left (mem_zpowers a)
   have hb_mem : t⁻¹ * a * t ∈ A := by
     rw [hA]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hD : ShapeData n a (t⁻¹ * a * t) t y :=
     { a_pow := by rw [← ha]; exact pow_orderOf_eq_one a
       b_pow := by rw [← hb_ord]; exact pow_orderOf_eq_one _

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyModel
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyDict
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -204,7 +205,7 @@ variable {H : Finset Mat4}
 theorem matrix_eq_of_mulVec_eq {A B : Matrix (Fin 4) (Fin 4) (ZMod 2)}
     (h : ∀ v : Vec4, A *ᵥ v = B *ᵥ v) : A = B := by
   apply Matrix.toLin'.injective
-  exact LinearMap.ext fun v => by simpa [Matrix.toLin'_apply] using h v
+  exact LinearMap.ext fun v => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h v
 
 theorem A5Model.exists_sylowData (hH : GroupFacts H) (h : A5Pre P L E K)
     (M : A5Model P L E K H) {T : Subgroup G} (hT : IsSylowTwoOf T L) :
@@ -385,7 +386,7 @@ theorem A5Model.exists_act_eq_of_mem_sup (M : A5Model P L E K H) (h : A5Pre P L 
     ∃ hsP : s ∈ P, ∃ t : ↥P, (t : G) ∈ T ∧ M.F.M ⟨s, hsP⟩ = M.F.M t ∧ s * (t : G)⁻¹ ∈ pCoreOf 2 P := by
   have hTP : T ≤ P := hT.1.trans h.le
   have hQnorm : P ≤ Subgroup.normalizer (pCoreOf 2 P : Set G) :=
-    (Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf P)
+    (Subgroup.le_normalizer).trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf P)
   have hQP : pCoreOf 2 P ≤ P := CFSG.LieType.BorelTits.pCoreOf_le 2 P
   obtain ⟨t, htT, hst⟩ := exists_mul_inv_mem_of_mem_sup hTP hQnorm s hs
   have hsP : s ∈ P := (sup_le hTP hQP) hs
@@ -429,5 +430,41 @@ theorem klein_card {x y : Mat4} (hk : IsKlein x y) : (klein x y).card = 4 := by
     Finset.card_insert_of_notMem (by simp [Ne.symm d3]), Finset.card_singleton]
 
 end Data
+
+end CFSG.GH74.QTGen4.DSGen4
+
+end
+
+namespace CFSG.GH74.QTGen4.DSGen4
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem omega_blockU_eq_pCoreOf {L : Subgroup G} {H : Finset Certificates.A5GL42.Mat4}
+    (hF : Certificates.A5GL42.Facts) (hH : Certificates.A5GL42.GroupFacts H)
+    (h : A5Pre L L (pCoreOf 2 L) ⊥) (M : A5Model L L (pCoreOf 2 L) ⊥ H) :
+    blockU L = pCoreOf 2 L := by
+  have hle : blockU L ≤ pCoreOf 2 L :=
+    Subgroup.commutator_le.mpr fun q hq l hl => ElemFrame.comm_right_mem h.norm_E hl hq
+  have hLX : L ≤ Subgroup.normalizer (blockU L : Set G) := by
+    intro g hg
+    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+    have hQ : (pCoreOf 2 L).map (MulAut.conj g).toMonoidHom = pCoreOf 2 L :=
+      Subgroup.mem_normalizer_iff_map_conj_eq.mp (h.norm_E hg)
+    have hL : L.map (MulAut.conj g).toMonoidHom = L :=
+      Subgroup.mem_normalizer_iff_map_conj_eq.mp (h.norm_L hg)
+    show ⁅pCoreOf 2 L, L⁆.map (MulAut.conj g).toMonoidHom = ⁅pCoreOf 2 L, L⁆
+    rw [Subgroup.map_commutator, hQ, hL]
+  rcases M.eq_or_eq_of_normalizes hF hH h (X := blockU L) bot_le hle hLX with hb | hq
+  · exfalso
+    obtain ⟨l, hl, e, he, hne⟩ := h.nontriv
+    apply hne
+    rw [Subgroup.mem_bot]
+    have h1 : ⁅e, l⁆ ∈ blockU L := Subgroup.commutator_mem_commutator he hl
+    rw [hb, Subgroup.mem_bot] at h1
+    rw [← commutatorElement_inv, h1, inv_one]
+  · exact hq
 
 end CFSG.GH74.QTGen4.DSGen4

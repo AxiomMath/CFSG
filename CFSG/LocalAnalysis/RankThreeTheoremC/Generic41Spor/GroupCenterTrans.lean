@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.HeisAction
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,28 +11,13 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 open Subgroup CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open scoped commutatorElement
 
-private theorem zin_eq_inf_centralizer' {K : Type} [Group K] (S : Subgroup K) :
-    Zin S = S ⊓ centralizer (S : Set K) := by
-  ext x
-  constructor
-  · rintro ⟨⟨y, hy⟩, hyc, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨hy, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro h hh
-    have := Subgroup.mem_center_iff.mp hyc ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · intro hx
-    obtain ⟨hxS, hxc⟩ := Subgroup.mem_inf.1 hx
-    refine Subgroup.mem_map.2 ⟨⟨x, hxS⟩, ?_, rfl⟩
-    refine Subgroup.mem_center_iff.2 fun g => ?_
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hxc g g.2)
-
 @[expose] def CenterTransAt {K : Type} [Group K] (S : Subgroup K) : Prop :=
   ∀ z ∈ Zin S, z ≠ 1 → ∀ w ∈ Zin S, w ≠ 1 → ∃ n ∈ normalizer (S : Set K), n * z * n⁻¹ = w
 
 theorem zin_map_equiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (S : Subgroup K) :
     Zin (S.map e.toMonoidHom) = (Zin S).map e.toMonoidHom := by
   ext w
-  rw [Subgroup.mem_map_equiv, zin_eq_inf_centralizer', zin_eq_inf_centralizer',
+  rw [Subgroup.mem_map_equiv, spt_zin_eq, spt_zin_eq,
     Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff,
     Subgroup.mem_centralizer_iff]
   refine and_congr Iff.rfl ?_
@@ -70,11 +56,6 @@ theorem CenterTransAt.of_equiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K'
   refine ⟨e.symm n', hN, e.injective ?_⟩
   simpa using hn'e
 
-theorem coe_smul_sylow_map_conj {K : Type} [Group K] {p : ℕ} (T : Sylow p K) (g : K) :
-    ((g • T : Sylow p K) : Subgroup K) = (T : Subgroup K).map (MulAut.conj g).toMonoidHom := by
-  rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-  rfl
-
 theorem CenterTransAt.of_sylow {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     {T₀ : Sylow p K} (h : CenterTransAt (T₀ : Subgroup K)) (T : Sylow p K) :
     CenterTransAt (T : Subgroup K) := by
@@ -83,7 +64,7 @@ theorem CenterTransAt.of_sylow {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p
   refine CenterTransAt.of_equiv (MulAut.conj g⁻¹) (S' := (T₀ : Subgroup K)) ?_ h
   have h1 : (T : Subgroup K) = (T₀ : Subgroup K).map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
-    exact coe_smul_sylow_map_conj T₀ g
+    exact coe_sylow_smul_eq_map T₀ g
   rw [h1, Subgroup.map_map]
   conv_rhs => rw [← Subgroup.map_id (T₀ : Subgroup K)]
   congr 1

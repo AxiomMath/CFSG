@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.U3L15A
 public import CFSG.Quasithin.H13.A6HatPlusA
 public import CFSG.Quasithin.H13.A6S13721a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -87,18 +90,11 @@ theorem hat_mk_mem_center {y : ↥L}
   exact hx
 
 omit [Finite G] S in
-theorem hat_cube_center (hhat : IsHatA6 L) {ζ : ↥L ⧸ CFSG.pCore 2 ↥L}
-    (hζ : ζ ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) : ζ ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) (x := ⟨ζ, hζ⟩)
-  rw [hhat.2.1] at h
-  exact congrArg Subtype.val h
-
-omit [Finite G] S in
 theorem cube_mem_of_o2Z (hhat : IsHatA6 L) {z : G} (hz : z ∈ o2Z L) : z ^ 3 ∈ pCoreOf 2 L := by
   obtain ⟨z', hz', rfl⟩ := hz
   have h := hat_cube_center hhat hz'
   rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff,
-    mem_pCore_iff] at h
+    szN4_mem_pCore_iff] at h
   simpa using h
 
 omit [Finite G] S in
@@ -115,7 +111,7 @@ theorem mem_pCoreOf_of_o2Z (hhat : IsHatA6 L) {z : G} (hz : z ∈ o2Z L) {k : �
     have := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
     rwa [hcop.gcd_eq_one] at this
   have h := orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff] at h
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h
   exact h
 
 omit S in
@@ -164,7 +160,7 @@ theorem rho_preserves_W2 {g : ↥(Subgroup.normalizer (V : Set G))}
     (hg : (g : G) ∈ Subgroup.normalizer (S.V2 : Set G)) :
     ∀ x : P6, InW2 x → InW2 (act4f (S.frame.ρ g) x) := by
   intro x hx
-  have hxW : InW4 x := U3.inW4_of_inW2 x hx
+  have hxW : InW4 x := CFSG.Quasithin.H13.A6.inW4_of_inW2 x hx
   set w : ↥W4 := ⟨x, hxW⟩
   set v : ↥V := S.frame.ψ.symm w
   have hvV2 : (v : G) ∈ S.V2 := S.mem_pre.2 ⟨v.2, by
@@ -270,10 +266,10 @@ theorem hatPlus_le (hhat : IsHatA6 L)
         have hc := S.hat_mk_comm hhat (a := ⟨y₁, hy₁L⟩) (b := ⟨y₂, hy₂L⟩)
           (fKcomm _ _ (hρXK y₁ h1K) (hρXK y₂ h2K)) (fKsq _ (hρXK y₁ h1K))
         have h1 : ((⟨y₁, hy₁L⟩ * ⟨y₁, hy₁L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-          rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+          rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
           exact h1O
         have h2 : ((⟨y₂, hy₂L⟩ * ⟨y₂, hy₂L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-          rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+          rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
           exact h2O
         rw [QuotientGroup.mk_mul] at h1 h2
         have h : ((⟨y₁, hy₁L⟩ * ⟨y₂, hy₂L⟩ * (⟨y₁, hy₁L⟩ * ⟨y₂, hy₂L⟩) : ↥L) :
@@ -288,7 +284,7 @@ theorem hatPlus_le (hhat : IsHatA6 L)
                   (((⟨y₂, hy₂L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) * (⟨y₂, hy₂L⟩ : ↥L)) := by
                 rw [← hc]; group
             _ = 1 := by rw [h1, h2, one_mul]
-        rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h
+        rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h
         exact h
       inv_mem' := by
         rintro y ⟨hK, hO⟩
@@ -300,7 +296,7 @@ theorem hatPlus_le (hhat : IsHatA6 L)
     intro y hyK hyO
     have hle : E2 ≤ O := by
       refine le_pCoreOf_of_le_normalizer 2 (fun y hy => hy.1.1) ?_ ?_
-      · refine normalizes_of_conj_mem fun l hl y hy => ⟨?_, ?_⟩
+      · refine le_normalizer_of_conj fun l hl y hy => ⟨?_, ?_⟩
         · obtain ⟨⟨hyX, hyN, hyK'⟩, -⟩ := hy
           refine hmemXK _ (X.mul_mem (X.mul_mem hl hyX) (X.inv_mem hl)) ?_
           have : (⟨l * y * l⁻¹, hXN (X.mul_mem (X.mul_mem hl hyX) (X.inv_mem hl))⟩ :
@@ -365,7 +361,7 @@ theorem hatPlus_le (hhat : IsHatA6 L)
     suffices h6 : Xq ^ 6 = 1 by
       have h : ((⟨x, hxL⟩ ^ 6 : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
         rw [QuotientGroup.mk_pow, ← hXq, h6]
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h
       have e : x ^ 3 * x ^ 3 = x ^ 6 := by rw [← pow_add]
       rw [e]
       simpa using h
@@ -605,8 +601,8 @@ theorem exists_setting4_of_1332 (h1332 : Stmt13_3_2) {G : Type} [Group G] [Finit
   have hnat : AlternatingNatural (V := ↥V) (autOn L V) ⊤ ⊥ 6 := by
     rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
     · exfalso
-      obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h5
-      obtain ⟨φ, hφ⟩ := exists_surjective_autOn hLV
+      obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
+      obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLV
       exact false_of_surjective_alt5 hA6 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
     · exact h6
     · exfalso
@@ -614,7 +610,7 @@ theorem exists_setting4_of_1332 (h1332 : Stmt13_3_2) {G : Type} [Group G] [Finit
       exact absurd hc2 (by norm_num)
     · exact (false_of_psl32_of_a6CentralQuotient hA6 hl).elim
     · exfalso
-      have h1 := card_of_lieModel_psu33 hu
+      have h1 := LieModel.card_psu_three_three hu
       obtain ⟨e⟩ := hA6
       have h2 : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸
           Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 360 := by
@@ -634,7 +630,7 @@ theorem exists_setting4_of_1332 (h1332 : Stmt13_3_2) {G : Type} [Group G] [Finit
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le
@@ -651,7 +647,7 @@ theorem exists_setting4_of_1332 (h1332 : Stmt13_3_2) {G : Type} [Group G] [Finit
     uniqueM := uniqueM
     V_le_T := hVT
     fsu := hfsu
-    a6 := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) hnat
+    a6 := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hnat
     centralQuot := hA6
     frame := F }⟩
 

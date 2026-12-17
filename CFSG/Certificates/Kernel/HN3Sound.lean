@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.HN3K
 public import CFSG.Certificates.Kernel.HNF26729Sound
 public import CFSG.Sporadic.GLQ.RegisterProgram
+import CFSG.Certificates.Kernel.HNLocal.Gat
 
 public section
 
@@ -104,7 +105,7 @@ theorem wordG_sound {G : List Nat} :
     have e : wordG (mulR 5 13 1729 133 9 L H CM RM) G (c :: w) acc =
         wordG (mulR 5 13 1729 133 9 L H CM RM) G w
           (mulR 5 13 1729 133 9 L H CM RM acc (getN 0 G c)) :=
-      CFSG.KS.HNF26720.strictN_eq _ _
+      Ord.strictN_eqO _ _
     obtain ⟨h3, h4⟩ := wordG_sound w (fun x hx => hw x (List.mem_cons_of_mem c hx)) _ h1
     rw [e]
     exact ⟨h3, by rw [h4, h2, List.map_cons, List.prod_cons, mul_assoc]⟩

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.B433Alt.Om
 public import Certificates.Data.Kernel.B433Alt.Trace
 public import CFSG.YGroups.Defs
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 public section
 
@@ -10,20 +12,10 @@ namespace CFSG.KC.B433Alt
 
 open CFSG.YGroups CFSG.Certificates.CosetEnumeration CFSG.KC.B4A CFSG.KC.Y333
 
-private theorem covS_sN (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
-
-private theorem covS_sB (v : ℕ) (k : ℕ → Bool) : B4A.sB v k = k v := by cases v <;> rfl
-
 private theorem covS_andB {a b : Bool} (h : B4A.andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [B4A.andB]
 
-private theorem covS_brec {F T b : Bool} (h : Bool.rec (motive := fun _ => Bool) F T b = true) :
-    (b = true → T = true) ∧ (b = false → F = true) := by
-  cases b
-  · exact ⟨fun h' => (Bool.false_ne_true h').elim, fun _ => h⟩
-  · exact ⟨fun _ => h, fun h' => (Bool.false_ne_true h'.symm).elim⟩
-
-private theorem covS_recAll {P : ℕ → Bool} : ∀ m,
+public theorem covS_recAll {P : ℕ → Bool} : ∀ m,
     Nat.rec (motive := fun _ => Bool) true (fun s acc => B4A.andB acc (P s)) m = true →
       ∀ s < m, P s = true
   | 0, _, s, hs => absurd hs (Nat.not_lt_zero s)
@@ -89,7 +81,7 @@ private theorem covS_walkId (ρΩ : YGroup 4 3 2 →* Equiv.Perm (Fin 412896)) {
           (fun i acc => sN acc (fun x => colAt CB (wAt w (wLen w - 1 - i)) x)) (m + 1) =
           colAt CB (wAt w (wLen w - 1 - m)) (Nat.rec (motive := fun _ => ℕ) 0
             (fun i acc => sN acc (fun x => colAt CB (wAt w (wLen w - 1 - i)) x)) m) from
-          covS_sN _ _,
+          B4A.sN_eq _ _,
         ih (by omega), ← hcol (wAt w (wLen w - 1 - m)) (hl _ (by omega)),
         covS_suf_succ w (wLen w - (m + 1)) (by omega),
         show wLen w - (m + 1) + 1 = wLen w - m by omega,
@@ -97,7 +89,7 @@ private theorem covS_walkId (ρΩ : YGroup 4 3 2 →* Equiv.Perm (Fin 412896)) {
   have h := key (wLen w) le_rfl
   rw [Nat.sub_self, covS_suf_zero] at h
   rw [← h]
-  exact covS_sN _ _
+  exact B4A.sN_eq _ _
 
 private noncomputable def covS_rs (RD PW CB : ℕ → ℕ) (LIVE j : ℕ) (n : ℕ) : ℕ → ℕ → ℕ :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun _ acc => acc)
@@ -119,7 +111,7 @@ private theorem covS_rs_succ (RD PW CB : ℕ → ℕ) (LIVE j n L acc : ℕ) :
         (sN (acc ||| 1 <<< walkId CB (PW (dPt (RD e)))) (fun a =>
           covS_rs RD PW CB LIVE j n (L >>> 20) a))
         (entryOK RD LIVE j e)) := rfl
-  rw [e1, covS_sN, covS_sN]
+  rw [e1, B4A.sN_eq, B4A.sN_eq]
 
 private theorem covS_rs_spec (RD PW CB : ℕ → ℕ) (LIVE j : ℕ) : ∀ n L acc x,
     (covS_rs RD PW CB LIVE j n L acc).testBit x = true →
@@ -148,14 +140,14 @@ private theorem covS_rs_spec (RD PW CB : ℕ → ℕ) (LIVE j : ℕ) : ∀ n L a
 
 private theorem covS_appSeg_zero (MS : ℕ → ℕ) (w a X : ℕ) : appSeg19 MS w a 0 X = X := by
   unfold appSeg19
-  exact covS_sN _ _
+  exact B4A.sN_eq _ _
 
 private theorem covS_appSeg_succ (MS : ℕ → ℕ) (w a n X : ℕ) :
     appSeg19 MS w a (n + 1) X =
       netApp19 MS (wAt w (wLen w - 1 - (a + n))) (appSeg19 MS w a n X) := by
   unfold appSeg19
-  rw [covS_sN, covS_sN]
-  exact covS_sN _ _
+  rw [B4A.sN_eq, B4A.sN_eq]
+  exact B4A.sN_eq _ _
 
 private theorem covS_appSeg (ρΩ : YGroup 4 3 2 →* Equiv.Perm (Fin 412896)) {MS : ℕ → ℕ}
     (hnet : ∀ c < 10, ∀ E < 2 ^ 412896, netApp19 MS c E < 2 ^ 412896 ∧
@@ -181,7 +173,7 @@ private theorem covS_appSeg (ρΩ : YGroup 4 3 2 →* Equiv.Perm (Fin 412896)) {
 private theorem covS_genOK {RD : ℕ → ℕ} {j g : ℕ} (h : genOK RD j g = true) :
     isStab (dKind (RD g)) = true := by
   unfold genOK at h
-  rw [covS_sB] at h
+  rw [B4A.ar_sB] at h
   exact (covS_andB h).1
 
 private theorem covS_segChk {MS RD RW PW CB RN RL GS XO SJ ST SA SN STL : ℕ → ℕ} {LIVE NS k : ℕ}
@@ -193,7 +185,7 @@ private theorem covS_segChk {MS RD RW PW CB RN RL GS XO SJ ST SA SN STL : ℕ �
     (SA k ≠ 0 → SJ (k - 1) = SJ k ∧ ST (k - 1) = ST k ∧ SA (k - 1) + SN (k - 1) = SA k ∧
       appSeg19 MS (RW (genOf GS (SJ k) (ST k))) (SA k) (SN k) (XO (k - 1)) = XO k) := by
   unfold segChk at h
-  simp only [covS_sB] at h
+  simp only [B4A.ar_sB] at h
   obtain ⟨-, h⟩ := covS_andB h
   obtain ⟨hg, h⟩ := covS_andB h
   obtain ⟨hle, h⟩ := covS_andB h
@@ -220,7 +212,7 @@ private theorem covS_finChk {RD RW PW CB RN RL GS GN XO SJ ST SA SN STL : ℕ �
   obtain ⟨h1, h2⟩ := covS_andB ((covS_brec h).1 (Nat.blt_eq.mpr hlive))
   refine ⟨Nat.eq_of_beq_eq_true h1, fun s hs => ?_⟩
   have h3 := covS_recAll _ h2 s hs
-  rw [covS_sB] at h3
+  rw [B4A.ar_sB] at h3
   obtain ⟨a1, a2⟩ := covS_andB h3
   obtain ⟨b1, b2⟩ := covS_andB a2
   obtain ⟨c1, c2⟩ := covS_andB b2

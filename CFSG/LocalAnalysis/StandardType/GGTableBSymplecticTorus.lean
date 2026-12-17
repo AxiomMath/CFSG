@@ -6,6 +6,7 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Normalize
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transvection
 public import TauCeti.LinearAlgebra.SymplecticGroup
 import CFSG.ClassicalGroups.Symplectic.Model
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -42,11 +43,11 @@ theorem largeEvenSpForm_apply (x y : Fin m ⊕ Fin m) :
   split_ifs <;> simp
 
 theorem diagGL_pairedUnits_mem (u : Fin m → Kˣ) :
-    TauCeti.diagGL (pairedUnits u) ∈ LargeEvenSpGroup K m := by
+    Matrix.GeneralLinearGroup.diagonal (pairedUnits u) ∈ LargeEvenSpGroup K m := by
   rw [largeEvenSpGroup_def]
   refine Subgroup.subset_closure ?_
   simp only [Set.mem_ofPred_eq]
-  rw [TauCeti.diagGL_coe, Matrix.diagonal_transpose]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_transpose]
   ext x y
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
   rcases x with a | a <;> rcases y with b | b <;>
@@ -93,9 +94,9 @@ theorem pairedUnits_comp_pairSwap (u : Fin m → Kˣ) (i : Fin m) :
   · simp [pairedUnits, pairSwap, Equiv.swap_apply_def, ha]
 
 theorem permutationGL_pairSwap_conj (i : Fin m) (d : Fin m ⊕ Fin m → Kˣ) :
-    TauCeti.permutationGL (k := K) (pairSwap i) * TauCeti.diagGL d *
+    TauCeti.permutationGL (k := K) (pairSwap i) * Matrix.GeneralLinearGroup.diagonal d *
         (TauCeti.permutationGL (k := K) (pairSwap i))⁻¹ =
-      TauCeti.diagGL (d ∘ pairSwap i) := by
+      Matrix.GeneralLinearGroup.diagonal (d ∘ pairSwap i) := by
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix (TauCeti.permutationGL (k := K) (pairSwap i))
     (pairSwap i)⁻¹ (TauCeti.permutationGL_coe _), mul_inv_cancel_right]
   congr 2
@@ -105,13 +106,6 @@ theorem mem_sp_of_mem_symplecticGroup {g : GL (Fin m ⊕ Fin m) K}
     g ∈ LargeEvenSpGroup K m :=
   Subgroup.subset_closure
     ((CFSG.ClassicalGroups.Symplectic.blueprintGram_iff_mem_symplecticGroup _).mpr h)
-
-theorem transvection_inl_inr_eq (i₀ : Fin m) (c : K) :
-    Matrix.transvection (Sum.inl i₀ : Fin m ⊕ Fin m) (Sum.inr i₀) c =
-      Matrix.fromBlocks 1 (Matrix.single i₀ i₀ c) 0 1 := by
-  ext x y
-  rcases x with a | a <;> rcases y with b | b <;>
-    simp [Matrix.transvection, Matrix.single_apply, Matrix.one_apply, Matrix.fromBlocks]
 
 @[expose] noncomputable def spRootGL (i₀ : Fin m) : Multiplicative K →* GL (Fin m ⊕ Fin m) K :=
   TauCeti.transvectionHom (Sum.inl_ne_inr : (Sum.inl i₀ : Fin m ⊕ Fin m) ≠ Sum.inr i₀)
@@ -124,14 +118,14 @@ theorem spRootGL_coe (i₀ : Fin m) (c : Multiplicative K) :
 theorem spRootGL_mem (i₀ : Fin m) (c : Multiplicative K) :
     spRootGL i₀ c ∈ LargeEvenSpGroup K m := by
   apply mem_sp_of_mem_symplecticGroup
-  rw [spRootGL_coe, transvection_inl_inr_eq]
-  exact SymplecticGroup.fromBlocks_upper_mem (by rw [Matrix.transpose_single])
+  rw [spRootGL_coe, transvection_inl_inr]
+  exact SymplecticGroup.fromBlocks_upper_mem_iff.mpr (by rw [Matrix.transpose_single])
 
 theorem diagGL_pairedUnits_conj_spRootGL (u : Fin m → Kˣ) (i₀ : Fin m) (c : Multiplicative K) :
-    TauCeti.diagGL (pairedUnits u) * spRootGL i₀ c * (TauCeti.diagGL (pairedUnits u))⁻¹ =
+    Matrix.GeneralLinearGroup.diagonal (pairedUnits u) * spRootGL i₀ c * (Matrix.GeneralLinearGroup.diagonal (pairedUnits u))⁻¹ =
       spRootGL i₀ (Multiplicative.ofAdd ((u i₀ : K) * Multiplicative.toAdd c * (u i₀ : K))) := by
   apply Units.ext
-  rw [Units.val_mul, Units.val_mul, ← map_inv, TauCeti.diagGL_coe, TauCeti.diagGL_coe, spRootGL_coe,
+  rw [Units.val_mul, Units.val_mul, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, spRootGL_coe,
     spRootGL_coe, TauCeti.diagonal_mul_transvection_mul_diagonal]
   · simp [pairedUnits]
   · intro a
@@ -156,10 +150,10 @@ theorem zmodPowHom_eq_one_iff {L' : Type*} [Group L'] [NeZero p] {t : L'} (ht : 
 
 @[expose] noncomputable def spTorusGL (hζ : ζ ^ p = 1) :
     (Fin m → Multiplicative (ZMod p)) →* GL (Fin m ⊕ Fin m) K :=
-  TauCeti.diagGL.comp (pairedHom.comp ((zmodPowHom hζ).compLeft (Fin m)))
+  Matrix.GeneralLinearGroup.diagonal.comp (pairedHom.comp ((zmodPowHom hζ).compLeft (Fin m)))
 
 theorem spTorusGL_apply (hζ : ζ ^ p = 1) (f : Fin m → Multiplicative (ZMod p)) :
-    spTorusGL hζ f = TauCeti.diagGL (pairedUnits fun i => zmodPowHom hζ (f i)) :=
+    spTorusGL hζ f = Matrix.GeneralLinearGroup.diagonal (pairedUnits fun i => zmodPowHom hζ (f i)) :=
   rfl
 
 theorem spTorusGL_mem (hζ : ζ ^ p = 1) (f : Fin m → Multiplicative (ZMod p)) :
@@ -193,7 +187,7 @@ theorem spTorus_injective (hζ : ζ ^ p = 1) [NeZero p] (hζo : orderOf ζ = p) 
     (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) (Sum.inl i) (Sum.inl i)) hc
   have e2 := congrArg (fun g : GL (Fin m ⊕ Fin m) K =>
     (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) (Sum.inr i) (Sum.inr i)) hc
-  simp only [TauCeti.diagGL_coe, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
+  simp only [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
     Matrix.diagonal_apply_eq, pairedUnits, Sum.elim_inl, Sum.elim_inr] at e1 e2
   set χ := zmodPowHom hζ with hχ
   have h3 : χ (f i) = (χ (f i))⁻¹ := Units.ext (e1.symm.trans e2)
@@ -335,5 +329,18 @@ theorem recipeSymplectic_torusLift {l n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     ggTorusLift_symplectic hp hp2 (by rw [hK]; exact hpn) hl⟩
 
 end TableBSymp
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggSecFiveBPermSpK_zmodPowHom_injective {L' : Type} [Group L'] {p : ℕ} [NeZero p]
+    {t : L'} (ht : t ^ p = 1) (hto : orderOf t = p) :
+    Function.Injective (TableBSymp.zmodPowHom ht) := by
+  rw [injective_iff_map_eq_one]
+  intro a ha
+  exact (TableBSymp.zmodPowHom_eq_one_iff ht hto).mp ha
 
 end CFSG.StandardType

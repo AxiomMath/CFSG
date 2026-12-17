@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Core94
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -78,21 +80,21 @@ variable {A : Subgroup Q} {z : Q}
 theorem comm_or_q8 (hs : IsUniqueInvolution A z) (h8 : Nat.card A = 8)
     (hnab : ∃ x ∈ A, ∃ y ∈ A, x * y ≠ y * x) {x y : Q} (hx : x ∈ A) (hy : y ∈ A) :
     x * y = y * x ∨ x * y = y * x * z := by
-  rcases commutator_eq_q8 hs h8 hnab hx hy with h | h
+  rcases Sec13.L94.commutator_eq hs h8 hnab hx hy with h | h
   · left
     calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
       _ = y * x := by rw [h, one_mul]
   · right
     calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
       _ = z * (y * x) := by rw [h]
-      _ = y * x * z := (comm_of_mem_q8 hs (A.mul_mem hy hx)).symm
+      _ = y * x * z := (Sec13.comm_uniqueInvolution hs (A.mul_mem hy hx)).symm
 
 theorem modZ_of_comm_q8 (hs : IsUniqueInvolution A z) (h8 : Nat.card A = 8)
     (hnab : ∃ x ∈ A, ∃ y ∈ A, x * y ≠ y * x) {x y : Q} (hx : x ∈ A) (hy : y ∈ A)
     (hx1 : x ≠ 1) (hxz : x ≠ z) (hy1 : y ≠ 1) (hyz : y ≠ z) (hxy : x * y = y * x) :
     ModZ z y x := by
-  have hxx := mul_self_eq_q8 hs h8 hnab hx hx1 hxz
-  have hyy := mul_self_eq_q8 hs h8 hnab hy hy1 hyz
+  have hxx := Sec13.mul_self_eq_of_noncomm hs h8 hnab hx hx1 hxz
+  have hyy := Sec13.mul_self_eq_of_noncomm hs h8 hnab hy hy1 hyz
   by_cases h1 : x * y = 1
   · right
     have : y = x⁻¹ := eq_inv_of_mul_eq_one_right h1
@@ -105,7 +107,7 @@ theorem modZ_of_comm_q8 (hs : IsUniqueInvolution A z) (h8 : Nat.card A = 8)
       _ = x⁻¹ * (x * x) := by rw [h2, hxx]
       _ = x := by group
   exfalso
-  have h3 := mul_self_eq_q8 hs h8 hnab (A.mul_mem hx hy) h1 h2
+  have h3 := Sec13.mul_self_eq_of_noncomm hs h8 hnab (A.mul_mem hx hy) h1 h2
   apply hs.ne_one
   rw [← h3]
   calc x * y * (x * y) = x * (y * x) * y := by group
@@ -199,34 +201,14 @@ theorem mem_inf_q8 (hz : ∀ q : Q, q * z = z * q) (hsA : IsUniqueInvolution A z
   obtain ⟨x, hx, y, hy, hxy⟩ := hnabA
   have hnab : ∃ x ∈ A, ∃ y ∈ A, x * y ≠ y * x := ⟨x, hx, y, hy, hxy⟩
   have hx1 : x ≠ 1 := by rintro rfl; exact hxy (by rw [one_mul, mul_one])
-  have hxz : x ≠ z := by rintro rfl; exact hxy (comm_of_mem_q8 hsA hy).symm
+  have hxz : x ≠ z := by rintro rfl; exact hxy (Sec13.comm_uniqueInvolution hsA hy).symm
   have hy1 : y ≠ 1 := by rintro rfl; exact hxy (by rw [one_mul, mul_one])
-  have hyz : y ≠ z := by rintro rfl; exact hxy (comm_of_mem_q8 hsA hx)
+  have hyz : y ≠ z := by rintro rfl; exact hxy (Sec13.comm_uniqueInvolution hsA hx)
   have h1 : ModZ z x w :=
     modZ_of_comm_q8 hsA h8A hnab hwA hx h.1 h.2 hx1 hxz (hcomm x hx w hwB).symm
   have h2 : ModZ z y w :=
     modZ_of_comm_q8 hsA h8A hnab hwA hy h.1 h.2 hy1 hyz (hcomm y hy w hwB).symm
   exact hxy (comm_of_modZ hz (ModZ.trans hsA.sq h1 (ModZ.symm hsA.sq h2)))
-
-theorem pigeon {α : Type*} {o q₁ q₂ d₁ d₂ d₃ d : α} (h₁ : d₁ = o ∨ d₁ = q₁ ∨ d₁ = q₂)
-    (h₂ : d₂ = o ∨ d₂ = q₁ ∨ d₂ = q₂) (h₃ : d₃ = o ∨ d₃ = q₁ ∨ d₃ = q₂)
-    (h : d = o ∨ d = q₁ ∨ d = q₂) (h12 : d₁ ≠ d₂) (h13 : d₁ ≠ d₃) (h23 : d₂ ≠ d₃) :
-    d = d₁ ∨ d = d₂ ∨ d = d₃ := by
-  rcases h₁ with rfl | rfl | rfl <;> rcases h₂ with rfl | rfl | rfl <;>
-    rcases h₃ with rfl | rfl | rfl <;> rcases h with rfl | rfl | rfl <;> simp_all
-
-omit [Finite Q] in
-theorem conj_comm_iff (g x y : Q) :
-    (g * x * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * x * g⁻¹) ↔ x * y = y * x := by
-  rw [show (g * x * g⁻¹) * (g * y * g⁻¹) = g * (x * y) * g⁻¹ by group,
-    show (g * y * g⁻¹) * (g * x * g⁻¹) = g * (y * x) * g⁻¹ by group]
-  constructor
-  · intro h
-    calc x * y = g⁻¹ * (g * (x * y) * g⁻¹) * g := by group
-      _ = g⁻¹ * (g * (y * x) * g⁻¹) * g := by rw [h]
-      _ = y * x := by group
-  · intro h
-    rw [h]
 
 theorem comm_conj_of_orbit (hz : ∀ q : Q, q * z = z * q) (hsA : IsUniqueInvolution A z)
     (hsB : IsUniqueInvolution B z) (h8A : Nat.card A = 8) (h8B : Nat.card B = 8)
@@ -295,10 +277,10 @@ theorem comm_conj_of_orbit (hz : ∀ q : Q, q * z = z * q) (hsA : IsUniqueInvolu
       _ = _ := (hcomm _ ha'' _ hb'').symm
   have k1 : (a * (s * b' * s⁻¹) = (s * b' * s⁻¹) * a) ↔ b * b' = b' * b := by
     rw [ModZ.comm_iff hz (ModZ.symm hz2 hsb.1) (s * b' * s⁻¹)]
-    exact conj_comm_iff s b b'
+    exact comm_conj_iff s b b'
   have k2 : (b * (s * a' * s⁻¹) = (s * a' * s⁻¹) * b) ↔ a * a' = a' * a := by
     rw [ModZ.comm_iff hz (ModZ.symm hz2 hsb.2) (s * a' * s⁻¹)]
-    exact conj_comm_iff s a a'
+    exact comm_conj_iff s a a'
   have hpvs : ¬ (a * b) * ((s * b' * s⁻¹) * (s * a' * s⁻¹)) =
       ((s * b' * s⁻¹) * (s * a' * s⁻¹)) * (a * b) := by
     rw [prod_comm_iff hz hsA hsB h8A h8B hnabA hnabB hcomm ha ha'' hb hb'', k1, k2]
@@ -372,11 +354,11 @@ theorem comm_conj_of_orbit (hz : ∀ q : Q, q * z = z * q) (hsA : IsUniqueInvolu
     · exact Or.inr (Or.inl (ModZ.trans hz2 hmq (ModZ.symm hz2 hmV)))
     · exact Or.inr (Or.inr (ModZ.trans hz2 hmq (ModZ.symm hz2 hmS)))
   have hn1 : ¬ (a' * b') * (c * (a' * b') * c⁻¹) = (c * (a' * b') * c⁻¹) * (a' * b') := by
-    rw [← hv, conj_comm_iff c (a * b) (c * (a * b) * c⁻¹)]
+    rw [← hv, comm_conj_iff c (a * b) (c * (a * b) * c⁻¹)]
     exact hpv
   have hn2 : ¬ (a' * b') * (c * ((s * b' * s⁻¹) * (s * a' * s⁻¹)) * c⁻¹) =
       (c * ((s * b' * s⁻¹) * (s * a' * s⁻¹)) * c⁻¹) * (a' * b') := by
-    rw [← hv, conj_comm_iff c (a * b)]
+    rw [← hv, comm_conj_iff c (a * b)]
     exact hpvs
   have hto : ∀ w : Q, ¬ (a' * b') * w = w * (a' * b') →
       (ModZ z w (a * b) ∨ ModZ z w (a' * b') ∨

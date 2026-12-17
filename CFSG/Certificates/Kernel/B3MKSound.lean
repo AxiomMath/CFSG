@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.B3MK
 public import CFSG.Certificates.Kernel.WEMKSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.BasicAux
 
 set_option exponentiation.threshold 1024
 
@@ -341,8 +344,6 @@ theorem sum16 (F : ℕ → ℕ → ℕ) (B : ℕ) : (([0, 1, 2, 3] : List ℕ).f
     List.sum_cons, List.sum_nil, Finset.sum_range_succ, Finset.sum_range_zero]
   ring
 
-theorem range4 : List.range 4 = [0, 1, 2, 3] := rfl
-
 theorem toW_eq (A : NMat) : toW A = pkF 16 fun l => (A.getD (l / 4) []).getD (l % 4) 0 := by
   rw [toW_B, range4, sum16 (fun i j => (A.getD i []).getD j 0), pkF_eq_sum]
 
@@ -426,9 +427,6 @@ theorem evalW_spec (a b c d : ℕ) (w : List ℕ) (X : ℕ) (h : ∀ y ∈ [a, b
     refine ⟨ih1, ?_⟩
     change decW (evalW a b c d w (lmul (pick4 a b c d l) X)) = _
     rw [ih2, hd, List.map_cons, List.reverse_cons, List.prod_append, List.prod_singleton, mul_assoc]
-
-theorem beq_false_iff (a b : ℕ) : Nat.beq a b = false ↔ a ≠ b := by
-  rw [Bool.eq_false_iff, Ne, Ne, Nat.beq_eq]
 
 theorem lenL_eq {α : Type} (l : List α) : lenL l = l.length := by
   induction l with
@@ -613,10 +611,6 @@ theorem wfW_zero : wfW 0 = true := by
 theorem getD_wf {E : List ℕ} (h : ∀ x ∈ E, wfW x = true) (k : ℕ) : wfW (E.getD k 0) = true :=
   getD_prop (fun x => wfW x = true) E 0 k h wfW_zero
 
-theorem getD_mem_of_lt {E : List ℕ} {k : ℕ} (hk : k < E.length) : E.getD k 0 ∈ E := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem hk
-
 variable {T : Set (owEm_GL 4)} {gs E : List ℕ}
 
 theorem closure_sub_elems {Ep Tp n i0 : ℕ} (hE : elemsOK Ep Tp n gs E = true) (hn : n ≤ E.length) (hi0 : i0 < E.length)
@@ -690,7 +684,7 @@ theorem card_closure_elems {Ep Tp Dp n i0 p : ℕ} {par : List (ℕ × ℕ)} (hE
     constructor
     · rintro ⟨g, hg, rfl⟩
       obtain ⟨k, hk, ek⟩ := h1 g hg
-      exact ⟨_, getD_mem_of_lt hk, ek.symm⟩
+      exact ⟨_, getD_mem hk, ek.symm⟩
     · rintro ⟨x, hx, rfl⟩
       obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hx
       obtain ⟨g, hg, eg⟩ := h2 k hk

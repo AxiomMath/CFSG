@@ -32,8 +32,8 @@ theorem simpleStmt_of_psu_model {Y : Type} [Group Y] [Finite Y]
   have hsY : IsSimpleGroup Y := by
     have : IsSimpleGroup (StatedSU n (2 ^ f) F ⧸ Subgroup.center (StatedSU n (2 ^ f) F)) := hq.2.1
     exact eY.isSimpleGroup
-  have hqY : CFSG.IsQuasisimple Y := isQuasisimple_of_mulEquiv eY.symm hqQ
-  have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_quasisimple_simple hqY
+  have hqY : CFSG.IsQuasisimple Y := LocalCores.isQuasisimple_of_mulEquiv eY.symm hqQ
+  have hZ : Subgroup.center Y = ⊥ := EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row hqY
   have hb := borelQuotient_su hcard (by omega) (Classical.choose (exists_traceZero_ne_zero hcard))
     (Classical.choose_spec (exists_traceZero_ne_zero hcard)) e
   have hX := CFSG.HardMathSupport.Cooperstein.StructureLie.evenLieType_or_alt_six_or_psu_of_isClassicalTwoOrG2

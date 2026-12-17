@@ -26,7 +26,7 @@ theorem q13e_false (h : Q13Om t L S x₁ x₂ lam rho tau om) (hB : Q13Bs t x₁
     exact q13e_AN_normal_L h hD k (q13e_B_le_L (q13e_R_le_B hk)) a ha
   have hsq : ∀ k ∈ q13R t tau x₁ x₂ rho om, k * k ∈ q13AN t tau x₁ x₂ rho :=
     q13e_R_sq_mem_AN h hB hC hD
-  have hf : (t * lam) * (t * lam) = 1 := q13c_tlam_sq h
+  have hf : (t * lam) * (t * lam) = 1 := q13a_tlam_sq_aux h
   have hfK : ∀ k ∈ q13R t tau x₁ x₂ rho om, (t * lam) * k * (t * lam)⁻¹ ∈
       q13R t tau x₁ x₂ rho om := q13e_f_R h hC hD
   have hfH : ∀ a ∈ q13AN t tau x₁ x₂ rho, (t * lam) * a * (t * lam)⁻¹ ∈

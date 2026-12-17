@@ -7,6 +7,9 @@ import CFSG.Quasithin.EmptyFaithful.S146zXGIdent
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.EmptyFaithful.R3c23PairAFac
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -52,33 +55,9 @@ private theorem case3_normal_of_jn {X L : Subgroup (MulAut V)}
   fun x hx k hk => (Subgroup.mem_normalizer_iff.mp (hJn x hx) k).mp hk
 
 omit [Finite V] in
-private theorem case3_ne_bot_of_qs {K : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimple ↥K) :
-    K ≠ ⊥ := by
-  intro h
-  refine CFSG.Quasithin.InternalSec.not_commute_of_isQuasisimple hK (fun a ha b hb => ?_)
-  rw [h, Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
-
-omit [Finite V] in
 private theorem case3_isPerfect {L : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥L) :
     Group.IsPerfect ↥L :=
   hq.1
-
-omit [Finite V] in
-private theorem case3_not_solvable {L : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥L) :
-    ¬ Group.IsSolvable ↥L := by
-  have : Nontrivial ↥L := (Subgroup.nontrivial_iff_ne_bot L).mpr (case3_ne_bot_of_qs hq)
-  have : Group.IsPerfect ↥L := case3_isPerfect hq
-  exact Group.IsPerfect.not_isSolvable ↥L
-
-omit [Finite V] in
-private theorem case3_false_of_card_six {G L : Subgroup (MulAut V)} (hG : Nat.card ↥G = 6)
-    (hLG : L ≤ G) (hq : CFSG.IsQuasisimple ↥L) : False := by
-  have : Group.IsSolvable ↥G := twoG_isSolvable_of_card_six hG
-  have : Group.IsSolvable ↥L :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLG)
-      (Subgroup.inclusion_injective hLG)
-  exact case3_not_solvable hq this
 
 omit [Finite V] in
 private theorem case3_subgroupOf_normal {G L : Subgroup (MulAut V)}
@@ -131,19 +110,19 @@ private theorem case3_perm5_card {G L : Subgroup (MulAut V)} (e : ↥G ≃* Equi
 omit [Finite V] in
 private theorem case3_sl2_one_card {G : Subgroup (MulAut V)} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ 1) (e : ↥G ≃* ↥(StatedSL 2 K)) : Nat.card ↥G = 6 := by
-  rw [Nat.card_congr e.toEquiv, twoG_card_statedSL_two, hK]
+  rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
   norm_num
 
 omit [Finite V] in
 private theorem case3_sl2_simple {G : Subgroup (MulAut V)} {K : Type} [Field K] [Finite K]
     {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (e : ↥G ≃* ↥(StatedSL 2 K)) :
     IsSimpleGroup ↥G := by
-  have := twoG_charP_two hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+  have := H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   exact e.isSimpleGroup
 
 omit [Finite V] in
@@ -194,7 +173,7 @@ private theorem case3_core {G L : Subgroup (MulAut V)} (hF : B56FactorList ↥G)
   · rcases Nat.lt_or_ge n 2 with h2 | h2
     · exfalso
       obtain rfl : n = 1 := by omega
-      exact case3_false_of_card_six (case3_sl2_one_card hK e) hLG hq
+      exact c5_false_of_card_six (case3_sl2_one_card hK e) hLG hq
     · have heq : G = L :=
         case3_simple_eq (case3_sl2_simple h2 hK e) hLG hn (case3_ne_bot_of_qs hq)
       exact ⟨Or.inl heq,
@@ -209,64 +188,25 @@ private theorem case3_core {G L : Subgroup (MulAut V)} (hF : B56FactorList ↥G)
       ⟨(MulEquiv.subgroupCongr heq).symm.trans e⟩⟩⟩
 
 omit [Finite V] in
-private theorem case3_eq_of_subgroupOf_eq {G L₁ L₂ : Subgroup (MulAut V)} (hL₁ : L₁ ≤ G)
-    (hL₂ : L₂ ≤ G) (h : L₁.subgroupOf G = L₂.subgroupOf G) : L₁ = L₂ := by
-  have e1 : L₁ = (L₁.subgroupOf G).map G.subtype := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hL₁]
-  have e2 : L₂ = (L₂.subgroupOf G).map G.subtype := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hL₂]
-  calc L₁ = (L₁.subgroupOf G).map G.subtype := e1
-    _ = (L₂.subgroupOf G).map G.subtype := by rw [h]
-    _ = L₂ := e2.symm
-
-omit [Finite V] in
 private theorem case3_same_eq {G L₁ L₂ : Subgroup (MulAut V)} (hF : B56FactorList ↥G)
     (hL₁ : L₁ ≤ G) (hL₂ : L₂ ≤ G) (hn₁ : ∀ x ∈ G, ∀ k ∈ L₁, x * k * x⁻¹ ∈ L₁)
     (hn₂ : ∀ x ∈ G, ∀ k ∈ L₂, x * k * x⁻¹ ∈ L₂) (hq₁ : CFSG.IsQuasisimple ↥L₁)
     (hq₂ : CFSG.IsQuasisimple ↥L₂) : L₁ = L₂ := by
   rcases case3_factor_kind hF with h6 | hS | e
-  · exact (case3_false_of_card_six h6 hL₁ hq₁).elim
+  · exact (c5_false_of_card_six h6 hL₁ hq₁).elim
   · exact (case3_simple_eq hS hL₁ hn₁ (case3_ne_bot_of_qs hq₁)).symm.trans
       (case3_simple_eq hS hL₂ hn₂ (case3_ne_bot_of_qs hq₂))
   · obtain ⟨e⟩ := e
     have hmap : (L₁.subgroupOf G).map e.toMonoidHom = (L₂.subgroupOf G).map e.toMonoidHom :=
       (case3_perm5_map e hL₁ hn₁ hq₁).trans (case3_perm5_map e hL₂ hn₂ hq₂).symm
     have hinj : Function.Injective e.toMonoidHom := fun a b hab => e.injective hab
-    exact case3_eq_of_subgroupOf_eq hL₁ hL₂ (Subgroup.map_injective hinj hmap)
+    exact suzs_subgroupOf_inj hL₁ hL₂ (Subgroup.map_injective hinj hmap)
 
 omit [Finite V] in
 private theorem case3_false_of_eq {L₁ L₂ : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥L₁)
     (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h : L₁ = L₂) : False := by
   subst h
-  exact CFSG.Quasithin.InternalSec.not_commute_of_isQuasisimple hq hcomm
-
-omit [Finite V] in
-private theorem case3_conj_part {X L₁ L₂ : Subgroup (MulAut V)} {τ : MulAut V}
-    (hconj : L₂ = L₁.map (MulAut.conj τ).toMonoidHom)
-    (hτN : τ ∈ Subgroup.normalizer (ffJ X : Set (MulAut V)))
-    (hL₁J : L₁ ≤ ffJ X) (hn₁ : ∀ x ∈ ffJ X, ∀ k ∈ L₁, x * k * x⁻¹ ∈ L₁) :
-    L₂ ≤ ffJ X ∧ ∀ x ∈ ffJ X, ∀ k ∈ L₂, x * k * x⁻¹ ∈ L₂ := by
-  have hfw : ∀ g ∈ ffJ X, τ * g * τ⁻¹ ∈ ffJ X := fun g hg =>
-    (Subgroup.mem_normalizer_iff.mp hτN g).mp hg
-  have hbk : ∀ g ∈ ffJ X, τ⁻¹ * g * τ ∈ ffJ X := fun g hg => by
-    have h := (Subgroup.mem_normalizer_iff.mp (inv_mem hτN) g).mp hg
-    rwa [inv_inv] at h
-  have hmem : ∀ k ∈ L₂, ∃ a ∈ L₁, τ * a * τ⁻¹ = k := by
-    intro k hk
-    rw [hconj, Subgroup.mem_map] at hk
-    obtain ⟨a, ha, hak⟩ := hk
-    exact ⟨a, ha, hak⟩
-  refine ⟨?_, ?_⟩
-  · intro k hk
-    obtain ⟨a, ha, rfl⟩ := hmem k hk
-    exact hfw a (hL₁J ha)
-  · intro x hx k hk
-    obtain ⟨a, ha, rfl⟩ := hmem k hk
-    have hy : τ⁻¹ * x * τ * a * (τ⁻¹ * x * τ)⁻¹ ∈ L₁ := hn₁ (τ⁻¹ * x * τ) (hbk x hx) a ha
-    have e : x * (τ * a * τ⁻¹) * x⁻¹ = τ * (τ⁻¹ * x * τ * a * (τ⁻¹ * x * τ)⁻¹) * τ⁻¹ := by
-      group
-    rw [e, hconj]
-    exact Subgroup.mem_map_of_mem (MulAut.conj τ).toMonoidHom hy
+  exact not_commute_of_isQuasisimple1527d hq hcomm
 
 omit [Finite V] in
 private theorem case3_good {X L₁ L₂ G₁ G₂ : Subgroup (MulAut V)} {W₁ W₂ : Subgroup V}
@@ -304,7 +244,7 @@ theorem case3_shape (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
   have hτN : τ ∈ Subgroup.normalizer (ffJ X : Set (MulAut V)) :=
     CFSG.Quasithin.B6.le_normalizer_ffJ X P.τ_mem
   have hn₁ : ∀ x ∈ ffJ X, ∀ k ∈ L₁, x * k * x⁻¹ ∈ L₁ := case3_normal_of_jn P.Jn
-  obtain ⟨hL₂J, hn₂⟩ := case3_conj_part P.conj hτN P.L₁J hn₁
+  obtain ⟨hL₂J, hn₂⟩ := c5_conj_part P.conj hτN P.L₁J hn₁
   have hA₁J : A₁ ≤ ffJ X := by rw [← hsupA]; exact le_sup_left
   have hA₂J : A₂ ≤ ffJ X := by rw [← hsupA]; exact le_sup_right
   have hLa : L₁ ≤ A₁ ∨ L₁ ≤ A₂ :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Mod
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S29
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +45,7 @@ theorem exists_invariant_sylow_uc6 {r : ℕ} [Fact r.Prime] (p : ℕ) [Fact p.Pr
   have hn : ¬ r ∣ Nat.card (Sylow p ↥U) := fun h => hcop (h.trans hdvd)
   obtain ⟨S, hS⟩ := hZ.nonempty_fixed_point_of_prime_not_dvd_card (Sylow p ↥U) hn
   refine ⟨(S : Subgroup ↥U).map U.subtype, ⟨S, rfl⟩, fun z hz => ?_⟩
-  refine mem_normalizer_of_forward_uc6 ?_
+  refine mem_normalizer_of_forall ?_
   rintro _ ⟨s, hs, rfl⟩
   have hfix : (⟨z, hz⟩ : ↥Z) • S = S := MulAction.mem_fixedPoints.1 hS ⟨z, hz⟩
   have hmem : (⟨z, hz⟩ : ↥Z) • s ∈ ((⟨z, hz⟩ : ↥Z) • S : Sylow p ↥U) := by
@@ -86,7 +88,7 @@ theorem isElemAbelian_omegaCenter (p : ℕ) (P : Subgroup G) :
 theorem normalizer_le_normalizer_omegaCenter (p : ℕ) (P : Subgroup G) :
     normalizer (P : Set G) ≤ normalizer (omegaCenter p P : Set G) := by
   intro n hn
-  refine mem_normalizer_of_forward_uc6 ?_
+  refine mem_normalizer_of_forall ?_
   intro x hx
   have hn' : n⁻¹ ∈ normalizer (P : Set G) := inv_mem hn
   refine ⟨(mem_normalizer_iff.1 hn x).1 hx.1, ?_, fun y hy => ?_⟩
@@ -226,7 +228,7 @@ theorem k47_transport_two_uc6 (hK : UCK.K47) (hMg : CFSG.Open.IsKGroup Mg)
     eq_one_of_odd_of_rep_eq_one_uc6 Q₀ hQ₀ hchar hz hzN
   have hpN : ∀ (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (P : Subgroup Mg), IsPGroup p P →
       ∀ z ∈ P, z ∈ N → z = 1 := fun p hp hp2 P hP z hz hzN =>
-    hodd z (odd_orderOf_of_mem_pGroup_uc6 hp hp2 hP hz) hzN
+    hodd z (odd_orderOf_of_isPGroup hp hp2 hP hz) hzN
   set D' : Subgroup (Mg ⧸ N) := D.map (QuotientGroup.mk' N) with hD'
   have hD'card : Nat.card D' = r := by
     have hdvd : Nat.card D' ∣ Nat.card D := Subgroup.card_map_dvd D _
@@ -271,7 +273,7 @@ theorem k47_transport_two_uc6 (hK : UCK.K47) (hMg : CFSG.Open.IsKGroup Mg)
     exact congrArg _ (congrArg Subtype.val (hQab.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))⟩⟩
   have hD'Q' : D' ≤ normalizer (Q' : Set (Mg ⧸ N)) := by
     rintro _ ⟨d, hd, rfl⟩
-    refine mem_normalizer_of_forward_uc6 ?_
+    refine mem_normalizer_of_forall ?_
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨d * x * d⁻¹, (mem_normalizer_iff.1 (hDQ hd) x).1 hx, ?_⟩
     simp

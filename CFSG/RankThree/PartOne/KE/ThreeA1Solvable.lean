@@ -28,7 +28,7 @@ private theorem exists_inner_action_lift
   let f : X → H := fun x => (hact x).choose
   have hf : ∀ x a, φ x * ι a * (φ x)⁻¹ = ι (f x * a * (f x)⁻¹) :=
     fun x => (hact x).choose_spec
-  have hc := CFSG.mulAut_conj_injective hZ
+  have hc := conj_injective_of_center_bot hZ
   let ρ : X →* H :=
     { toFun := f
       map_one' := by
@@ -190,7 +190,7 @@ theorem isSolvable_of_threeA1_and_complement_derived
       exact ((Subgroup.mem_center_iff.mp (hker x.2)) (y : Y)).symm
     have hYs : Group.IsSolvable Y := Group.isSolvable_of_ker_le_range ψ.ker.subtype ψ.rangeRestrict
       (by rw [MonoidHom.ker_rangeRestrict, Subgroup.range_subtype])
-    exact hY (CFSG.RankThree.PartTwo.Sec6.BThreeCensus.eq_bot_of_isPerfect_of_isSolvable
+    exact hY (PartTwo.Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable
       inferInstance hYs)
 
 end CFSG.RankThree.PartOne.KE

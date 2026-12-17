@@ -136,11 +136,4 @@ theorem exists_pow_lift_orderOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact
   · rw [orderOf_pow, hs, Nat.gcd_mul_right, htp, one_mul,
       Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hs0)]
 
-theorem exists_odd_pow_two_power {G : Type*} [Group G] [Finite G] (x : G) :
-    ∃ m : ℕ, Odd m ∧ ∃ k : ℕ, (x ^ m) ^ (2 ^ k) = 1 := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨m, hm, k, ?_⟩
-  rw [← pow_mul, mul_comm, ← hkm]
-  exact pow_orderOf_eq_one x
-
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6

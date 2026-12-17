@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainDSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -226,7 +229,7 @@ theorem commute_of_le_other (hC : Counterexample G D 2 Abar) {i i' : Fin 2} (hii
   have hab' : (aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m)).map
       (MulAut.conj (a * b⁻¹)).toMonoidHom =
       aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m) := by
-    rw [map_conj_mul, hbinv, hajm]
+    rw [conj_map_mul, hbinv, hajm]
   have hab : a * b⁻¹ ∈ Subgroup.normalizer
       ((aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m) : Subgroup G) :
         Set G) := Subgroup.mem_normalizer_iff_map_conj_eq.mpr hab'

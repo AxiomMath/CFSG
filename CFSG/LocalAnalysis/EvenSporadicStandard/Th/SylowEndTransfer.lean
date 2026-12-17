@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndExt
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -30,10 +31,10 @@ theorem ThCyc.exists_conj_card_eq
       g⁻¹ * t * g ∉ D ∧ Nat.card ↥(D ⊓ centralizer ({b} : Set G)) = 2 ^ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSP' : S ≤ P := le_sup_left.trans hSP
-  have htP : t ∈ P := hSP (mem_sup_right (mem_zpowers t))
+  have htP : t ∈ P := hSP (Subgroup.mem_sup_right (mem_zpowers t))
   have hBpP : Bp A t ≤ P := H.Bp_le_of_le_normalizer W hP hPidx hPN
   have := H.simple
-  have hG := not_exists_normal_index_two_of_nonabelian H.nonabelian
+  have hG := not_exists_normal_index_two H.nonabelian
   obtain ⟨g, hgQ, hext, -⟩ := exists_extremal_conj_of_cyclic hG hP hPidx
     (fun p hp q hq => (mem_normalizer_iff.1
       (H.P_le_normalizer_sup W W2 hD hP hSP' hBpP hPN hp) q).1 hq)
@@ -46,7 +47,7 @@ theorem ThCyc.exists_conj_card_eq
     apply H.t_not_mem_sup W W2 hD
     have : t = d₁⁻¹ * (g⁻¹ * t * g) := by rw [h]; group
     rw [this]
-    exact mul_mem (inv_mem (mem_sup_left hd₁)) hgQ
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left hd₁)) hgQ
   · have hCeq := inf_centralizer_mul_eq hD.comm (v := b) hd₁
     refine ⟨g, ?_, hnD, ?_⟩
     · rw [h, ← hCeq]
@@ -55,7 +56,7 @@ theorem ThCyc.exists_conj_card_eq
       exact hcard
   · exfalso
     apply H.t_not_mem_sup W W2 hD
-    have hdb : d₁ * b ∈ D ⊔ S := mul_mem (mem_sup_left hd₁) (mem_sup_right (W.B_le_S W2.b_mem))
+    have hdb : d₁ * b ∈ D ⊔ S := mul_mem (Subgroup.mem_sup_left hd₁) (Subgroup.mem_sup_right (W.B_le_S W2.b_mem))
     have : t = (d₁ * b)⁻¹ * (g⁻¹ * t * g) := by rw [h]; group
     rw [this]
     exact mul_mem (inv_mem hdb) hgQ

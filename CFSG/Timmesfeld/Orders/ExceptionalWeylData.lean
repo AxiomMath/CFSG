@@ -627,3 +627,20 @@ theorem sum_length_E8 (q : ℕ) :
   ring
 
 end CFSG.Timmesfeld.ExceptionalOrders
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.Timmesfeld.ExceptionalOrders
+
+public theorem card_weylGroup_E6 : Nat.card (WeylGroup .E6) = 51840 := by
+  classical
+  have h := sum_length_E6 1
+  simp only [one_pow, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ] at h
+  rw [Nat.card_eq_fintype_card, h]
+  simp [geomSum]
+
+end CFSG.HardMathSupport.Timmesfeld.Tables.T1b

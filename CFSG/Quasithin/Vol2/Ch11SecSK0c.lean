@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSK0b
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecS
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSolvable_of_le {A B : Subgroup G} (hAB : A ≤ B) (hB : Group.IsSolvable ↥B) :
-    Group.IsSolvable ↥A :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAB)
-    (Subgroup.inclusion_injective hAB)
 
 theorem eq_of_subnormal_of_cSimple {Q : Type*} [Group Q] {P J : Subgroup Q}
     (hP : quasithinIsCComponent P P) (hJP : J ≤ P) (hJ : J ≠ ⊥) (hJp : ⁅J, J⁆ = J)
@@ -56,7 +51,7 @@ theorem cComp_k0Of (h : StarHyp G T L I V₁ V₂ X K) (hP : ParData T K (LOf L 
   have hK0eq : k0Of K P₂ = J₀ ⊔ (k0Of K P₂ ⊓ pCoreOf 2 K) :=
     A3.eq_sup_inf_of_le_sup hJ₀Q hJ₀lt.le (hsup ▸ le_sup_left)
   have hNs : Group.IsSolvable ↥(k0Of K P₂ ⊓ pCoreOf 2 K) :=
-    isSolvable_of_le inf_le_right (isSolvable_pCoreOf_two K)
+    RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le inf_le_right (isSolvable_pCoreOf_two K)
   have hJ₀N : J₀ ≤ Subgroup.normalizer ((k0Of K P₂ ⊓ pCoreOf 2 K : Subgroup G) : Set G) :=
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer (hJ₀lt.le hx), hJ₀Q hx⟩

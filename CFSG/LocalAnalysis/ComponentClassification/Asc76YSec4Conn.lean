@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Induction
 import CFSG.LocalAnalysis.ComponentClassification.Asc76YFischer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,7 +37,7 @@ theorem conj_mem_o22In {X : Subgroup G} {g x : G} (hg : g ∈ normalizer (X : Se
 
 theorem normalizer_le_normalizer_o22In (X : Subgroup G) :
     normalizer (X : Set G) ≤ normalizer (o22In X : Set G) := fun g hg =>
-  mem_normalizer_of_map_conj_le (by
+  mem_normalizer_of_map_le (by
     rintro _ ⟨x, hx, rfl⟩
     exact conj_mem_o22In hg hx)
 
@@ -56,11 +60,6 @@ theorem isPGroup_o22In {X : Subgroup G} (h : oddCoreIn X = ⊥) : IsPGroup 2 (o2
   rw [h, mem_bot] at hk
   exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
-theorem oddCoreIn_le_oddCoreIn_of_le {X Y : Subgroup G} (hXY : X ≤ Y)
-    (hYX : Y ≤ normalizer (X : Set G)) : oddCoreIn X ≤ oddCoreIn Y :=
-  le_oddCoreIn_of_le_normalizer ((oddCoreIn_le X).trans hXY)
-    (hYX.trans (normalizer_le_normalizer_oddCoreIn X)) (odd_card_oddCoreIn X)
-
 theorem o22In_subgroupOf_le {X Y : Subgroup G} (hXY : X ≤ Y)
     (hYX : Y ≤ normalizer (X : Set G)) :
     (o22In X).subgroupOf Y ≤ (CFSG.pCore 2 (Y ⧸ CFSG.Assembly.oddCore Y)).comap
@@ -76,7 +75,7 @@ theorem o22In_subgroupOf_le {X Y : Subgroup G} (hXY : X ≤ Y)
       (QuotientGroup.mk' (CFSG.Assembly.oddCore Y))) := by
     rintro ⟨_, y, hy, rfl⟩
     obtain ⟨k, hk⟩ := exists_pow_mem_oddCoreIn_of_mem_o22In (show (y : G) ∈ o22In X from hy)
-    obtain ⟨o, ho, hoy⟩ := oddCoreIn_le_oddCoreIn_of_le hXY hYX hk
+    obtain ⟨o, ho, hoy⟩ := RankTwoAltFive.oddCoreIn_le_of_le_of_le_normalizer hXY hYX hk
     have hoy' : o = y ^ 2 ^ k := Subtype.ext (by simpa using hoy)
     refine ⟨k, Subtype.ext ?_⟩
     change (QuotientGroup.mk' (CFSG.Assembly.oddCore Y) y) ^ 2 ^ k = 1
@@ -167,7 +166,7 @@ omit [Finite G] in
 theorem perp_inv (hΩ : Assumption41 Ω) (K : Subgroup G) :
     ∀ J ∈ perp Ω K, ∀ x ∈ normalizer (K : Set G), rightConjugate J x ∈ perp Ω K := by
   rintro J ⟨hJ, hJK⟩ x hx
-  refine ⟨hΩ.conj_mem J hJ x, (rightConjugate_le_rightConjugate hJK x).trans ?_⟩
+  refine ⟨hΩ.conj_mem J hJ x, (AschbacherTheorem3.rightConjugate_le_rightConjugate hJK x).trans ?_⟩
   rw [← normalizer_rightConjugate, (rightConjugate_eq_self_iff K x).mpr hx]
 
 omit [Finite G] in
@@ -214,28 +213,6 @@ theorem MinCounter.rot_le_o22In_xPerp {S : Subgroup G} (hM : MinCounter Ω S) {J
     (fun _ hL => hL.1)
     (fun L hL x hx => perp_inv hM.assumption J L hL x (xPerp_le_normalizer J hx)) rfl hK hT hU
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_mem_normalizer {U : Subgroup G} {y : G}
-    (hy : y ∈ normalizer (U : Set G)) : y ∈ normalizer (centralizer (U : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro c
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hc u hu
-    have hu' : y⁻¹ * u * y ∈ U := by
-      have := (mem_normalizer_iff.mp (inv_mem hy) u).mp hu
-      simpa using this
-    have h := hc _ hu'
-    calc u * (y * c * y⁻¹) = y * ((y⁻¹ * u * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * u * y)) * y⁻¹ := by rw [h]
-      _ = y * c * y⁻¹ * u := by group
-  · intro hc u hu
-    have hu' : y * u * y⁻¹ ∈ U := (mem_normalizer_iff.mp hy u).mp hu
-    have h := hc _ hu'
-    calc u * c = y⁻¹ * ((y * u * y⁻¹) * (y * c * y⁻¹)) * y := by group
-      _ = y⁻¹ * ((y * c * y⁻¹) * (y * u * y⁻¹)) * y := by rw [h]
-      _ = c * u := by group
-
 theorem normalizer_rot_le (hΩ : Assumption41 Ω) {K R U : Subgroup G} (hK : K ∈ Ω)
     (hR : IsSylowOf 2 R K) (hU : IsDihedralRot U R) :
     normalizer (U : Set G) ≤ normalizer (K : Set G) := by
@@ -279,7 +256,7 @@ theorem MinCounter.oddCoreIn_normalizer_le {S : Subgroup G} (hM : MinCounter Ω 
     refine le_trans ?_ (CFSG.ComponentClassification.Asc76.L26.lemma29_subgroup (hUK.trans hKJ)
       (hU.isPGroup.to_le hU.le) fun x hx =>
       o22In_subgroupOf_le hXJ hNX (show (x : G) ∈ o22In (xPerp Ω J) from hUo hx))
-    apply le_oddCoreIn_of_le_normalizer (inf_le_inf hAJ (Subgroup.centralizer_le_normalizer _))
+    apply AS81.Sec3SHat.le_oddCoreIn_of_odd (inf_le_inf hAJ (Subgroup.centralizer_le_normalizer _))
     · intro y hy
       exact inf_le_normalizer_inf ⟨hNA (normalizer_rot_le hΩ hK hR hU (mem_inf.mp hy).2),
         mem_normalizer_centralizer_of_mem_normalizer (mem_inf.mp hy).2⟩
@@ -298,7 +275,7 @@ theorem MinCounter.oddCoreIn_normalizer_le {S : Subgroup G} (hM : MinCounter Ω 
         conj_mem_o22In (hNX (hAJ (inv_mem hk))) (hUo hu)
       rw [inv_inv] at h1
       exact mul_mem h1 (inv_mem (hUo hu))
-    exact ⟨hkA, oddCoreIn_le_oddCoreIn_of_le hXJ hNX (inf_o22In_le_oddCoreIn hAodd ⟨hkA, hko⟩)⟩
+    exact ⟨hkA, RankTwoAltFive.oddCoreIn_le_of_le_of_le_normalizer hXJ hNX (inf_o22In_le_oddCoreIn hAodd ⟨hkA, hko⟩)⟩
   intro a ha
   obtain ⟨n, hn, c, hcA, hcU, rfl⟩ := exists_mul_centralizer_of_commutator_mem
     (T := U) (X := oddCoreIn (normalizer (K : Set G)))
@@ -359,7 +336,7 @@ theorem MinCounter.oddCoreIn_normalizer_eq_bot {S : Subgroup G} (hM : MinCounter
       exact (hM.oddCoreIn_normalizer_eq (hconn K hK _ (hΩ.conj_mem K hK g))).symm
   apply le_bot_iff.mp
   rw [← oddCoreIn_top_eq_bot hΩ.oddCore]
-  exact le_oddCoreIn_of_le_normalizer le_top (normalizer_eq_top_iff.mpr hn).ge
+  exact AS81.Sec3SHat.le_oddCoreIn_of_odd le_top (normalizer_eq_top_iff.mpr hn).ge
     (odd_card_oddCoreIn _)
 
 theorem IsRot.rightConjugate (hΩ : Assumption41 Ω) {U : Subgroup G} (hU : IsRot Ω U) (g : G) :
@@ -367,9 +344,9 @@ theorem IsRot.rightConjugate (hΩ : Assumption41 Ω) {U : Subgroup G} (hU : IsRo
   obtain ⟨K, hK, R, hR, hUR, hUc, hUi⟩ := hU
   refine ⟨AschbacherTightEmbedding.rightConjugate K g, hΩ.conj_mem K hK g,
     AschbacherTightEmbedding.rightConjugate R g, ?_,
-    rightConjugate_le_rightConjugate hUR g, ?_, ?_⟩
+    AschbacherTheorem3.rightConjugate_le_rightConjugate hUR g, ?_, ?_⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isSylowOf_rightConjugate hR g
+    exact FourEight.isSylowOf_rightConjugate' hR g
   · obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U).mp hUc
     rw [← hρ, AschbacherTightEmbedding.rightConjugate, MonoidHom.map_zpowers]
     infer_instance
@@ -432,7 +409,7 @@ theorem MinCounter.commute_rot_of_reflTransGen {S : Subgroup G} (hM : MinCounter
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hΩ := hM.assumption
   have hP : ∀ b ∈ Ω, IsPGroup 2 (o22In (xPerp Ω b)) := fun b hb =>
-    isPGroup_o22In (le_bot_iff.mp ((oddCoreIn_le_oddCoreIn_of_le (xPerp_le_normalizer b)
+    isPGroup_o22In (le_bot_iff.mp ((RankTwoAltFive.oddCoreIn_le_of_le_of_le_normalizer (xPerp_le_normalizer b)
       (normalizer_le_normalizer_xPerp hΩ b)).trans (hO b hb).le))
   induction h using Relation.ReflTransGen.head_induction_on with
   | refl =>

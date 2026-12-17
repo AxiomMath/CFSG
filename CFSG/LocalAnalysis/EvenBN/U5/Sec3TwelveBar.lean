@@ -12,37 +12,16 @@ open Subgroup CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
 
 variable {G : Type*} [Group G] {A : Subgroup G}
 
-theorem mem_bar_iff_exists {X : Subgroup G} {y : Bar A} :
-    y ∈ bar A X ↔ ∃ z : normalizer (A : Set G), (z : G) ∈ X ∧ proj A z = y := by
-  simp only [bar, Subgroup.mem_map, Subgroup.mem_subgroupOf]
-
-theorem bar_sup {X Y : Subgroup G} (hX : X ≤ normalizer (A : Set G))
-    (hY : Y ≤ normalizer (A : Set G)) : bar A (X ⊔ Y) = bar A X ⊔ bar A Y := by
-  unfold bar
-  rw [Subgroup.subgroupOf_sup hX hY, Subgroup.map_sup]
-
-theorem bar_inf {X Y : Subgroup G} (hAX : A ≤ X) (hAY : A ≤ Y) :
-    bar A (X ⊓ Y) = bar A X ⊓ bar A Y := by
-  ext y
-  obtain ⟨x, rfl⟩ := proj_surjective y
-  rw [Subgroup.mem_inf, mem_bar_iff (le_inf hAX hAY), mem_bar_iff hAX, mem_bar_iff hAY,
-    Subgroup.mem_inf]
-
 theorem eq_of_bar_eq {X Y : Subgroup G} (hAX : A ≤ X) (hAY : A ≤ Y)
     (hXN : X ≤ normalizer (A : Set G)) (hYN : Y ≤ normalizer (A : Set G))
     (h : bar A X = bar A Y) : X = Y := by
   rw [← lift_bar hAX hXN, ← lift_bar hAY hYN, h]
 
-theorem bar_self : bar A A = ⊥ := by
-  ext y
-  obtain ⟨x, rfl⟩ := proj_surjective y
-  rw [mem_bar_iff le_rfl, Subgroup.mem_bot, proj_eq_one_iff]
-
 theorem bar_map_conj {t : G} (ht : t ∈ normalizer (A : Set G)) (X : Subgroup G) :
     bar A (X.map (MulAut.conj t).toMonoidHom) =
       (bar A X).map (MulAut.conj (proj A ⟨t, ht⟩)).toMonoidHom := by
   ext y
-  rw [mem_bar_iff_exists, Subgroup.mem_map]
+  rw [TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists, Subgroup.mem_map]
   constructor
   · rintro ⟨z, ⟨x, hx, hxz⟩, rfl⟩
     have hxN : x ∈ normalizer (A : Set G) := by
@@ -52,7 +31,7 @@ theorem bar_map_conj {t : G} (ht : t ∈ normalizer (A : Set G)) (X : Subgroup G
         group
       rw [this]
       exact mul_mem (mul_mem (inv_mem ht) z.2) ht
-    refine ⟨proj A ⟨x, hxN⟩, mem_bar_iff_exists.2 ⟨⟨x, hxN⟩, hx, rfl⟩, ?_⟩
+    refine ⟨proj A ⟨x, hxN⟩, TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.2 ⟨⟨x, hxN⟩, hx, rfl⟩, ?_⟩
     change proj A ⟨t, ht⟩ * proj A ⟨x, hxN⟩ * (proj A ⟨t, ht⟩)⁻¹ = proj A z
     rw [← map_inv, ← map_mul, ← map_mul]
     congr 1
@@ -60,7 +39,7 @@ theorem bar_map_conj {t : G} (ht : t ∈ normalizer (A : Set G)) (X : Subgroup G
     change t * x * t⁻¹ = z
     exact hxz
   · rintro ⟨w, hw, rfl⟩
-    obtain ⟨z₀, hz₀, rfl⟩ := mem_bar_iff_exists.1 hw
+    obtain ⟨z₀, hz₀, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hw
     refine ⟨⟨t * z₀ * t⁻¹, mul_mem (mul_mem ht z₀.2) (inv_mem ht)⟩, ⟨z₀, hz₀, rfl⟩, ?_⟩
     change proj A _ = proj A ⟨t, ht⟩ * proj A z₀ * (proj A ⟨t, ht⟩)⁻¹
     rw [← map_inv, ← map_mul, ← map_mul]
@@ -87,7 +66,7 @@ theorem barHom_injective {X : Subgroup G} (hX : X ≤ normalizer (A : Set G)) (h
 theorem barHom_range {X : Subgroup G} (hX : X ≤ normalizer (A : Set G)) :
     (barHom hX).range = bar A X := by
   ext y
-  rw [MonoidHom.mem_range, mem_bar_iff_exists]
+  rw [MonoidHom.mem_range, TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists]
   constructor
   · rintro ⟨x, rfl⟩
     exact ⟨⟨x, hX x.2⟩, x.2, rfl⟩
@@ -133,10 +112,10 @@ theorem bar_inf_of_inf_eq_bot {M H₁ H₂ : Subgroup G} (_hM : M ≤ normalizer
     (hMA : M ⊓ A = ⊥) (h₁ : H₁ ≤ M) (h₂ : H₂ ≤ M) :
     bar A H₁ ⊓ bar A H₂ = bar A (H₁ ⊓ H₂) := by
   refine le_antisymm (fun y hy => ?_) (le_inf (bar_mono inf_le_left) (bar_mono inf_le_right))
-  obtain ⟨z₁, hz₁, rfl⟩ := mem_bar_iff_exists.1 hy.1
-  obtain ⟨z₂, hz₂, hz⟩ := mem_bar_iff_exists.1 hy.2
+  obtain ⟨z₁, hz₁, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hy.1
+  obtain ⟨z₂, hz₂, hz⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hy.2
   have := proj_injOn hMA (x := z₂) (y := z₁) (h₂ hz₂) (h₁ hz₁) hz
   subst this
-  exact mem_bar_iff_exists.2 ⟨z₂, Subgroup.mem_inf.2 ⟨hz₁, hz₂⟩, rfl⟩
+  exact TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.2 ⟨z₂, Subgroup.mem_inf.2 ⟨hz₁, hz₂⟩, rfl⟩
 
 end CFSG.LocalAnalysis.EvenBN.U5.Sec312

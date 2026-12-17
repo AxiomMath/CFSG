@@ -25,7 +25,7 @@ theorem a2l_chev3On_l2 (hGr : TBLit.GriessMultipliersOdd) (hCL2 : HypA2.ClosureF
   · obtain ⟨σ', P, hPF, hF⟩ := a2l_exc_reduce hK hnF hσ hXσ hXc hXF
     have : IsSimpleGroup (K ⧸ center K) := hK.2.1
     have hq := CatLeaf.fixedTwoComponentsQuasisimple_psl_two hK.2.2 (p := 3) (by norm_num)
-      (GH74.statedClassicalModel_of_lieModel (by norm_num) he)
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) he)
     rcases a2l_fieldExp_of_fStar hCL2 hq he hPF hF with h | h | h | h
     · omega
     · subst h

@@ -15,23 +15,6 @@ open CFSG.ASVolI CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum CFSG.KD.G
 open CFSG.Sporadic.HNOddCore (arrGen)
 open MulAction
 
-theorem onPermOfArr_eq {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (h : CFSG.ONSchreier.PRep n t g) : CFSG.ONSchreier.permOfArr n t = g := by
-  have hc : (∀ i < n, t[i]! < n) ∧ ∀ i < n, ∀ j < n, t[i]! = t[j]! → i = j := by
-    refine ⟨fun i hi => ?_, fun i hi j hj hij => ?_⟩
-    · rw [h.apply hi]
-      exact (g _).2
-    · rw [h.apply hi, h.apply hj] at hij
-      exact congrArg Fin.val (g.injective (Fin.ext hij))
-  have ht : CFSG.ONSchreier.PRep n t (CFSG.ONSchreier.permOfArr n t) := fun x => by
-    rw [CFSG.ONSchreier.permOfArr, dite_eq_left hc]
-    rfl
-  exact ht.unique h
-
-theorem oprep_unique {n w P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : Orb.PRep n w P g)
-    (hh : Orb.PRep n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
 theorem prep_of_bind {t : Array ℕ} {P Q : ℕ} (hb : arrBind t 728 10 P = true)
     (hp : permOK 728 10 (mask 10) (728 * 10) P Q = true) :
     CFSG.ONSchreier.PRep 728 t (CFSG.ONSchreier.permOfArr 728 t) ∧
@@ -39,7 +22,7 @@ theorem prep_of_bind {t : Array ℕ} {P Q : ℕ} (hb : arrBind t 728 10 P = true
       Orb.PRep 728 10 Q (CFSG.ONSchreier.permOfArr 728 t)⁻¹ := by
   obtain ⟨g, hg, hgi⟩ := CFSG.KC.EnumSound.permOK_perm hp
   have ht : CFSG.ONSchreier.PRep 728 t g := fun x => by
-    rw [arrBind_sound hb, Orb.unpack_get x.2]
+    rw [arrBind_sound hb, SporSch.unpack_getT x.2]
     exact hg x
   rw [onPermOfArr_eq ht]
   exact ⟨ht, hg, hgi⟩
@@ -131,7 +114,7 @@ theorem letter_mem {i : ℕ} (hi : i < 4) : sig i ∈ arrGen 728 (burnsideF48t_g
   have hw := prep_evPN (k := 4) (by norm_num) (by norm_num)
     (fun j hj => (prep_gen hj).2) (wX.getD i []) wX_lt
   rw [Nat.eq_of_beq_eq_true (allN_spec x_words.1 i hi)] at hw
-  rw [oprep_unique (prep_letter hi).2.1 hw]
+  rw [Suz27216.suzPrep_eq (prep_letter hi).2.1 hw]
   exact wv_wX_mem i
 
 theorem tau_conj_mem {i : ℕ} (hi : i < 4) :
@@ -142,7 +125,7 @@ theorem tau_conj_mem {i : ℕ} (hi : i < 4) :
   have hc : Orb.PRep 728 10 (pconj 728 10 (TP 0) (TP 1) (GP i)) (tau * gam i * tau⁻¹) :=
     Orb.prep_pcomp (by norm_num) (Orb.prep_pcomp (by norm_num) prep_tau.2.1 (prep_gen hi).2.1)
       prep_tau.2.2
-  rw [oprep_unique hc hw]
+  rw [Suz27216.suzPrep_eq hc hw]
   exact wv_wX_mem (i + 4)
 
 theorem sig_apply {i : ℕ} (hi : i < 4) (p : Fin 728) :

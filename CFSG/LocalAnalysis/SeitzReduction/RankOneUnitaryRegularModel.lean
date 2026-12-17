@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryAffine
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryPartition
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartNormalizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,7 +132,7 @@ theorem exists_orbitEquiv_of_card_sylow (h : U3Start G L f t T)
   have hmem : ∀ s : Ω, zpowers ((s : A) : G) ∈ gmsRootConjugates A (zpowers t) := by
     intro s
     obtain ⟨n, hn⟩ := horb s
-    rw [hn, ← SzPartition.map_conj_zpowers]
+    rw [hn, ← a10yK_map_conj_zpowers]
     exact map_conj_mem_gmsRootConjugates hR₀ n.2
   have hne : ∀ s : Ω, ((s : A) : G) ≠ 1 := by
     intro s hs
@@ -145,7 +149,7 @@ theorem exists_orbitEquiv_of_card_sylow (h : U3Start G L f t T)
     refine ⟨fun s s' hss => ?_, fun Q => ?_⟩
     · have h1 : zpowers ((s : A) : G) = zpowers ((s' : A) : G) := congrArg Subtype.val hss
       have h2 : ((s : A) : G) ∈ zpowers ((s' : A) : G) := by rw [← h1]; exact mem_zpowers _
-      rcases mem_zpowers_involution_eq_one_or_eq (hsq s') h2 with h3 | h3
+      rcases mem_zpowers_of_sq (hsq s') h2 with h3 | h3
       · exact absurd h3 (hne s)
       · exact Subtype.ext (Subtype.ext h3)
     · obtain ⟨l, hl⟩ := hD.exists_smul_eq_zpowers Q
@@ -165,7 +169,7 @@ theorem exists_orbitEquiv_of_card_sylow (h : U3Start G L f t T)
         simp only [MonoidHom.id_apply, MonoidHom.coe_comp, Function.comp_apply,
           MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         group
-      rw [hQ, SzPartition.map_conj_zpowers, hg]
+      rw [hQ, a10yK_map_conj_zpowers, hg]
       rfl
   set e := Equiv.ofBijective e₀ hbij with he
   refine ⟨e, ?_⟩
@@ -177,7 +181,7 @@ theorem exists_orbitEquiv_of_card_sylow (h : U3Start G L f t T)
     apply Subtype.ext
     change (zpowers ((s : A) : G)).map (MulAut.conj (n : G)).toMonoidHom =
       zpowers ((((ρ.rangeRestrict n) • s : Ω) : A) : G)
-    rw [SzPartition.map_conj_zpowers]
+    rw [a10yK_map_conj_zpowers]
     rfl
   apply le_antisymm
   · rintro _ ⟨n, rfl⟩
@@ -220,18 +224,18 @@ theorem regularNormal_or_projective_of_card_sylow (h : U3Start G L f t T)
     · rw [disjoint_iff, eq_bot_iff]
       intro x hx
       obtain ⟨hxU, hxt⟩ := mem_inf.mp hx
-      rcases mem_zpowers_involution_eq_one_or_eq (hV t') hxt with rfl | rfl
+      rcases mem_zpowers_of_sq (hV t') hxt with rfl | rfl
       · exact one_mem _
       · exact absurd (mem_subgroupOf.mp hxU) hD.not_mem
     · rw [codisjoint_iff, eq_top_iff]
       intro x _
       obtain ⟨b, hb, z, hz, hbz⟩ := exists_mul_eq_of_mem_sup_zpowers
         (centralizer_le (szA₁_le _) h.mem_centralizer_szT₁) x.2
-      have hzA : z ∈ A := mem_sup_right hz
+      have hzA : z ∈ A := Subgroup.mem_sup_right hz
       have hx : x = ⟨b, hA₁A hb⟩ * ⟨z, hzA⟩ := Subtype.ext hbz.symm
       rw [hx]
       refine mul_mem_sup (mem_subgroupOf.mpr hb) ?_
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
       · exact one_mem _
       · exact mem_zpowers t'
   have hMU : ∀ m ∈ M, ∀ u ∈ U, m u ∈ U := by
@@ -295,7 +299,7 @@ theorem regularNormal_or_projective_of_card_sylow (h : U3Start G L f t T)
       have hpN : ((p : L) : G) ∈ N := hBN (mem_inf.mpr ⟨p.2, Subgroup.le_normalizer hpT⟩)
       have hp1 : ρ ⟨(p : G), hpN⟩ = 1 := MulEquiv.ext fun a => Subtype.ext (by
         rw [hρa, MulAut.one_apply]
-        have := mem_centralizer_iff.mp (hAC a.2) _ (mem_sup_left hpT)
+        have := mem_centralizer_iff.mp (hAC a.2) _ (Subgroup.mem_sup_left hpT)
         rw [this, mul_inv_cancel_right])
       refine ⟨⟨d, hd⟩, ?_⟩
       have hbpd : b = ⟨(p : G), hpN⟩ * ⟨((d : L) : G), hBN (hcart d hd)⟩ := Subtype.ext (by

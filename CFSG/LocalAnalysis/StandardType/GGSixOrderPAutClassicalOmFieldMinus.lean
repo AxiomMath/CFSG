@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalOmMinus
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalOmFieldPlus
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaMinus
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
+import CFSG.Mathlib.FieldTheory.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -20,14 +23,6 @@ namespace OrdPOm
 section FrobFix
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} {b c : K}
-
-theorem frobeniusEquiv_pow_apply (k : ℕ) (x : K) : ((frobeniusEquiv K 2) ^ k) x = x ^ 2 ^ k := by
-  induction k generalizing x with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    change ((frobeniusEquiv K 2) ^ k) ((frobeniusEquiv K 2) x) = _
-    rw [ih, frobeniusEquiv_apply, frobenius_def, ← pow_mul, ← pow_succ']
 
 theorem frobPair_pow_conjAct_fix (hn4 : 4 ≤ n) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (hb : b ≠ 0) {k p : ℕ} (hp : p.Prime) (hσ : ((frobeniusEquiv K 2) ^ k) ^ p = 1) {ζ : Kˣ}
@@ -50,7 +45,7 @@ theorem frobPair_pow_conjAct_fix (hn4 : 4 ≤ n) (hirr : ∀ s : K, s ^ 2 + b * 
     · exact one_pow _
   have hfix : ∀ i, ((d i : Kˣ) : K) ^ 2 ^ k = d i := fun i => by
     rw [← frobeniusEquiv_pow_apply]
-    exact OrdPRest.ringAut_fix_of_pow_eq_one hp hσ
+    exact ringAut_fix_of_pow_eq_one hp hσ
       (by rw [← Units.val_pow_eq_pow_val, hdp i, Units.val_one])
   have hA : ∀ y i, Matrix.mulVec ((AutOm.spinModelMinus hn4 hirr x : GL (Fin (2 * n)) K) :
       Matrix (Fin (2 * n)) (Fin (2 * n)) K) y i = (d (e.symm i) : K) * y i := by
@@ -58,7 +53,7 @@ theorem frobPair_pow_conjAct_fix (hn4 : 4 ≤ n) (hirr : ∀ s : K, s ^ 2 + b * 
     have h1 := AutOm.spinModelMinus_mulVec hn4 hirr x ((reindexVectorEquiv (K := K) e).symm y)
     rw [LinearEquiv.apply_symm_apply] at h1
     rw [h1, reindexVectorEquiv_apply, ← spinMatrix_mulVec, ← ha, minusTorusGL_apply,
-      TauCeti.diagGL_coe, Matrix.mulVec_diagonal, reindexVectorEquiv_symm_apply,
+      Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.mulVec_diagonal, reindexVectorEquiv_symm_apply,
       Equiv.apply_symm_apply]
   have h0 : d (e.symm (tailZero n hn)) = 1 := by
     rw [tailZero, ← he, Equiv.symm_apply_apply]
@@ -234,8 +229,8 @@ theorem exists_conj_mem_centralizer_field_minus {G : Type} [Group G] [Finite G] 
     rw [hjr]
     rintro _ ⟨a, rfl⟩
     exact minusTorusGL_mem_omega hζp hodd a
-  have hEel : IsElemAbelian p (EΓ.map ι) := isElemAbelian_map _ (isElemAbelian_map _
-    (isElemAbelian_map _ (isElemAbelian_comap j hj (isElemAbelian_range_minusTorusGL hζp))))
+  have hEel : IsElemAbelian p (EΓ.map ι) := ExcFrames.isElemAbelian_map_frame _ (ExcFrames.isElemAbelian_map_frame _
+    (ExcFrames.isElemAbelian_map_frame _ (ExcFrames.isElemAbelian_comap_frame j hj (isElemAbelian_range_minusTorusGL hζp))))
   have hEcard : Nat.card (EΓ.map ι) = p ^ (n - 1) := by
     rw [Subgroup.card_map_of_injective hι, hEΓ,
       Subgroup.card_map_of_injective (MulAut.conj w).injective,

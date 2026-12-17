@@ -19,7 +19,7 @@ theorem dist_parts (h : bfsDistK P S N = true) :
   have h' : ∀ k < N, S k < N ∧ (k + 1 = N ∨ P (S k) < P (S (k + 1))) := by
     intro k hk
     have := h k hk
-    simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at this
     refine ⟨this.1, ?_⟩
     have h3 := this.2.2
     by_cases hk1 : k + 1 = N

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abBSylowA
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem mem_normalizer_E₁ {g : X}
     (hE : ∀ e : MB, MB.inE0 e = true → ∃ e' : MB, MB.inE0 e' = true ∧ g * B.ι e * g⁻¹ = B.ι e')
     (ht : ∃ e : MB, MB.inE0 e = true ∧ g * t * g⁻¹ = B.ι e * t) :
     g ∈ normalizer (S.E S.y : Set X) := by
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine od_mem_normalizer_of_conj_subset fun x hx => ?_
   obtain ⟨x', hx', rfl⟩ := B.mem_E₁_iff.mp hx
   obtain ⟨bs, -, rfl⟩ := MB.E1h_span x' hx'
   have e1 : g * B.ι (Sec8.nfProd [MB.z, MB.y, MB.t, MB.k] bs) * g⁻¹ =

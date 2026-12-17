@@ -30,15 +30,15 @@ theorem conj_le_QB_or_eq_Rt (h34 : Stroth34Statement) (hX : Classify.TheoremXSta
       (conjSubgroup m₁ (LB M Q B) ⊔ conjSubgroup m₂ (LB M Q B) = Rt M (LB M Q B) t ∧
         Nat.card Z ^ 2 ≤ (hc.CN t).relIndex (conjSubgroup m₁ (LB M Q B))) := by
   classical
-  have hL₁R : conjSubgroup m₁ (LB M Q B) ≤ Rt M (LB M Q B) t := conjSubgroup_le_Rt hm₁ ht₁
-  have hL₂R : conjSubgroup m₂ (LB M Q B) ≤ Rt M (LB M Q B) t := conjSubgroup_le_Rt hm₂ ht₂
+  have hL₁R : conjSubgroup m₁ (LB M Q B) ≤ Rt M (LB M Q B) t := aux_le_Rt hm₁ ht₁
+  have hL₂R : conjSubgroup m₂ (LB M Q B) ≤ Rt M (LB M Q B) t := aux_le_Rt hm₂ ht₂
   have hR : Rt M (LB M Q B) t ≠ LB M Q B := by
     intro hRL
     apply hne12
     have c₁ : Nat.card (conjSubgroup m₁ (LB M Q B)) = Nat.card (LB M Q B) :=
-      card_conjSubgroup m₁ _
+      natCard_conjSubgroup m₁ _
     have c₂ : Nat.card (conjSubgroup m₂ (LB M Q B)) = Nat.card (LB M Q B) :=
-      card_conjSubgroup m₂ _
+      natCard_conjSubgroup m₂ _
     have e₁ : conjSubgroup m₁ (LB M Q B) = LB M Q B :=
       Subgroup.eq_of_le_of_card_ge (hL₁R.trans hRL.le) c₁.ge
     have e₂ : conjSubgroup m₂ (LB M Q B) = LB M Q B :=
@@ -61,9 +61,9 @@ theorem conj_le_QB_or_eq_Rt (h34 : Stroth34Statement) (hX : Classify.TheoremXSta
       ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) := by
     obtain ⟨K₁, _, _, hK₁, m₁', hm₁', φ₁, -, -, hsec⟩ := hSymp
     have hcardV := card_eq_of_sectionAct
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec
     have hcardM := M₀.card_eq (hc.Vt_le_Q t)
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
     have hfin : Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) =
         Nat.card ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) :=
       Nat.card_congr (Equiv.subtypeEquivRight fun v => mem_imgSub.symm)
@@ -94,7 +94,7 @@ theorem conj_le_QB_or_eq_Rt (h34 : Stroth34Statement) (hX : Classify.TheoremXSta
     left
     have hnotC := D.not_Vt_le_QB_conj h34 hs h hdim hm₁ ht₁
     intro v hv
-    have hvV : v ∈ Vt M (LB M Q B) B Z t := sec39_conjB_le_Vt hm₂ ht₂ hv
+    have hvV : v ∈ Vt M (LB M Q B) B Z t := aux_le_Vt hm₂ ht₂ hv
     have hvQ : v ∈ Q := hc.Vt_le_Q t hvV
     obtain ⟨s, hs'⟩ := (heB₂ _).mp (M₀.pi_mem_img hv hvQ)
     refine (D.mem_QB_iff h34 hs h hm₁ ht₁ hnotC heB₁ e₁.2 hvV).mpr ?_

@@ -7,6 +7,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,13 +32,6 @@ private theorem exists_normal_minimal_card
   rcases le_total (Nat.card N) (Nat.card M) with h | h
   · exact h
   · exact hmin ⟨hM, hM0⟩ h
-
-theorem card_lt_card_of_lt
-    {G : Type u} [Group G] [Finite G] {K L : Subgroup G} (h : K < L) :
-    Nat.card K < Nat.card L := by
-  apply Nat.lt_of_not_ge
-  intro hcard
-  exact h.ne (Subgroup.eq_of_le_of_card_ge h.le hcard)
 
 private theorem sSupIndep_insert_of_disjoint
     {G : Type u} [Group G] {s : Set (Subgroup G)} {M : Subgroup G}
@@ -146,7 +141,7 @@ theorem exists_sSupIndep_isSimpleGroup
       have := hKφnorm
       have hlt : Kφ ⊓ H < Kφ := lt_of_le_of_ne inf_le_left fun he => hnle (he ▸ inf_le_right)
       have hDcard : Nat.card (Kφ ⊓ H : Subgroup G) < Nat.card N :=
-        hKφcard ▸ card_lt_card_of_lt hlt
+        hKφcard ▸ SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
       rw [disjoint_iff]
       by_contra h0
       exact absurd (hmin _ (Subgroup.normal_inf_normal Kφ H) h0) (not_le.2 hDcard)
@@ -161,9 +156,9 @@ theorem exists_sSupIndep_isSimpleGroup
     have hltH : H < Kφ ⊔ H :=
       lt_of_le_of_ne le_sup_right fun he => hnle (le_sup_left.trans he.symm.le)
     have hsup' : sSup (insert Kφ s) = Kφ ⊔ H := sSup_insert
-    have hle := hmax hP' (by simp only [hsup']; exact (card_lt_card_of_lt hltH).le)
+    have hle := hmax hP' (by simp only [hsup']; exact (SignalizerFunctor.Helpers.subgroup_card_strict_mono hltH).le)
     simp only [hsup'] at hle
-    exact absurd hle (not_le.2 (card_lt_card_of_lt hltH))
+    exact absurd hle (not_le.2 (SignalizerFunctor.Helpers.subgroup_card_strict_mono hltH))
   have hHtop : H = ⊤ := by
     rcases hchar H (Subgroup.characteristic_iff_map_le.2 hkey) with h | h
     · exact absurd (le_bot_iff.1 (h ▸ hNH)) hN0

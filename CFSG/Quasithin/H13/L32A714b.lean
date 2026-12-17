@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.EmptyFaithful.S153Q4Aa
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,16 +36,6 @@ theorem wt_mod {a c : MulAut W} (hc3 : c ^ 3 = 1) (j : ℕ) : wt a c j = wt a c 
   ext w
   rw [mem_wt, mem_wt, pow_mod_three hc3 j]
 
-theorem pow_apply_comm {a c : MulAut W} (hac : a * c = c * a) (n : ℕ) (w : W) :
-    a ((c ^ n) w) = (c ^ n) (a w) := by
-  rw [← MulAut.mul_apply, ← MulAut.mul_apply, (Commute.pow_right (show Commute a c from hac) n).eq]
-
-theorem orbit_prod {c : MulAut W} (hc3 : c ^ 3 = 1) (hfpf : ∀ w : W, c w = w → w = 1) (w : W) :
-    w * c w * c (c w) = 1 := by
-  apply hfpf
-  rw [map_mul, map_mul, z_cube_apply hc3 w]
-  rw [mul_comm (c w * c (c w)) w, mul_assoc]
-
 @[expose] def proj (a c : MulAut W) (j : ℕ) (w : W) : W :=
   w * (c ^ (2 * j)) (a w) * (c ^ j) (a (a w))
 
@@ -51,13 +43,6 @@ theorem proj_mul (a c : MulAut W) (j : ℕ) (x y : W) :
     proj a c j (x * y) = proj a c j x * proj a c j y := by
   simp only [proj, map_mul]
   ac_rfl
-
-theorem pow_pow_apply (c : MulAut W) (m n : ℕ) (w : W) :
-    (c ^ m) ((c ^ n) w) = (c ^ (m + n)) w := by
-  rw [← MulAut.mul_apply, ← pow_add]
-
-theorem comm_apply {f g : MulAut W} (h : f * g = g * f) (w : W) : f (g w) = g (f w) := by
-  rw [← MulAut.mul_apply, h, MulAut.mul_apply]
 
 theorem apply_apply_eq {f u : MulAut W} (h : f * f = u) (w : W) : f (f w) = u w := by
   rw [← MulAut.mul_apply, h]
@@ -72,8 +57,8 @@ theorem proj_mem {a c : MulAut W} (hc3 : c ^ 3 = 1) (ha3 : a ^ 3 = 1) (hac : a *
 theorem proj_prod (hW2 : ∀ w : W, w * w = 1) {a c : MulAut W} (hc3 : c ^ 3 = 1)
     (hfpf : ∀ w : W, c w = w → w = 1) (w : W) :
     proj a c 0 w * proj a c 1 w * proj a c 2 w = w := by
-  have h1 := orbit_prod hc3 hfpf (a w)
-  have h2 := orbit_prod hc3 hfpf (a (a w))
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16h_e3_CycTwo_mul_z_mul hc3 hfpf (a w)
+  have h2 := LocalAnalysis.UniquenessCase.PartTwo.s16h_e3_CycTwo_mul_z_mul hc3 hfpf (a (a w))
   have e4 : (c ^ 4) (a w) = c (a w) := by
     rw [pow_mod_three hc3 4]
     simp
@@ -101,7 +86,7 @@ theorem proj_other {a c : MulAut W} (hc3 : c ^ 3 = 1) (hfpf : ∀ w : W, c w = w
     rw [hw, pow_apply_comm hac, hw, pow_pow_apply, show j + j = 2 * j by ring]
   rw [proj, haw, hw, pow_pow_apply, pow_pow_apply,
     pow_mod_three hc3 (2 * k + j), pow_mod_three hc3 (k + 2 * j)]
-  have h1 := orbit_prod hc3 hfpf w
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16h_e3_CycTwo_mul_z_mul hc3 hfpf w
   interval_cases j <;> interval_cases k <;> simp_all [sq, MulAut.mul_apply, mul_comm, mul_left_comm]
 
 theorem wt_inf_eq_bot {a c : MulAut W} (hc3 : c ^ 3 = 1) (hfpf : ∀ w : W, c w = w → w = 1)
@@ -244,14 +229,10 @@ theorem mem_ker_trHom (hW2 : ∀ w : W, w * w = 1) {t : MulAut W} {w : W} :
   · intro h
     rw [h, hW2]
 
-theorem mem_fixV_zpowers {t : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers t) ↔ t w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem fixV_zpowers_eq_ker (hW2 : ∀ w : W, w * w = 1) (t : MulAut W) :
     fixV (Subgroup.zpowers t) = (trHom t).ker := by
   ext w
-  rw [mem_fixV_zpowers, mem_ker_trHom hW2]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, mem_ker_trHom hW2]
 
 theorem commV_zpowers_eq_range (hW2 : ∀ w : W, w * w = 1) {t : MulAut W} (ht2 : t * t = 1) :
     commV (Subgroup.zpowers t) = (trHom t).range := by
@@ -284,10 +265,6 @@ end Tr
 section Main
 
 variable [Finite W]
-
-omit [Finite W] in
-theorem isPGroup_two (hW2 : ∀ w : W, w * w = 1) : IsPGroup 2 W := fun w =>
-  ⟨1, by rw [pow_one, sq]; exact hW2 w⟩
 
 theorem four_le_card (hW2 : ∀ w : W, w * w = 1) {c : MulAut W} (hc3 : c ^ 3 = 1)
     (hfpf : ∀ w : W, c w = w → w = 1) {S : Subgroup W} (hS : ∀ x ∈ S, c x ∈ S) (hne : S ≠ ⊥) :
@@ -441,7 +418,7 @@ theorem commV_le_fixV (hW2 : ∀ w : W, w * w = 1) {t : MulAut W} (ht2 : t * t =
     commV (Subgroup.zpowers t) ≤ fixV (Subgroup.zpowers t) := by
   rw [commV_zpowers_eq_range hW2 ht2]
   rintro _ ⟨w, rfl⟩
-  rw [mem_fixV_zpowers, trHom_apply, map_mul, apply_apply_eq ht2, MulAut.one_apply, mul_comm]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, trHom_apply, map_mul, apply_apply_eq ht2, MulAut.one_apply, mul_comm]
 
 omit [Finite W] in
 theorem card_fixV_t (hW2 : ∀ w : W, w * w = 1) {t : MulAut W} (ht2 : t * t = 1)
@@ -462,29 +439,29 @@ theorem fixV_eq_commV (hW2 : ∀ w : W, w * w = 1) {c t y : MulAut W} (hc3 : c ^
     rw [hDr]
     rintro _ ⟨w, rfl⟩
     refine ⟨c w, ?_⟩
-    rw [trHom_apply, trHom_apply, map_mul, comm_apply htc]
+    rw [trHom_apply, trHom_apply, map_mul, CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm htc]
   have hyt' : y * t = t * y := by rw [← hyt, mul_assoc]
   have hDy : ∀ x ∈ D, y x ∈ D := by
     rw [hDr]
     rintro _ ⟨w, rfl⟩
     refine ⟨y w, ?_⟩
-    rw [trHom_apply, trHom_apply, map_mul, comm_apply hyt']
+    rw [trHom_apply, trHom_apply, map_mul, CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hyt']
   have hy4 : y ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add, sq, hyt, ht2]
   have hDfix : D ≤ fixV (Subgroup.zpowers y) := by
     intro x hx
-    rw [mem_fixV_zpowers]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     exact fix_of_stable hc3 hfpf hyc ⟨hcomm, hDc⟩ hDy (m := 4) (by norm_num) hy4 x hx
   set F := fixV (Subgroup.zpowers y) with hF
   have hFker : F = (trHom y).ker := fixV_zpowers_eq_ker hW2 y
   have hFt : F ≤ fixV (Subgroup.zpowers t) := by
     intro x hx
-    rw [hF, mem_fixV_zpowers] at hx
-    rw [mem_fixV_zpowers, ← hyt, MulAut.mul_apply, hx, hx]
+    rw [hF, Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hx
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, ← hyt, MulAut.mul_apply, hx, hx]
   have hFc : ∀ x ∈ F, c x ∈ F := by
     intro x hx
-    rw [hF, mem_fixV_zpowers] at hx ⊢
-    rw [comm_apply hyc, hx]
+    rw [hF, Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hx ⊢
+    rw [CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hyc, hx]
   have h16 := card_fixV_t hW2 ht2 hcard hcomm
   have hdvd : Nat.card F ∣ 16 := h16 ▸ Subgroup.card_dvd_of_le hFt
   have hmod : Nat.card F % 3 = 1 := card_mod_three hc3 hfpf hFc

@@ -140,19 +140,13 @@ theorem coe_toCen_vec (B : Basis3 G (k + 1)) {β : G} (hβ : B.b 0 = β) (e : Co
     ((B.toCen hβ).vec e : G) = B.vec e :=
   coe_list_prod_ofFn _
 
-private theorem vec_nsmul' (B : Basis3 G k) (n : ℕ) (e : Coords k) :
-    B.vec (n • e) = B.vec e ^ n := by
-  induction n with
-  | zero => rw [zero_nsmul, B.vec_zero, pow_zero]
-  | succ n ih => rw [succ_nsmul, B.vec_add, ih, pow_succ]
-
 private theorem tail_eq_zero_of_vec_mem (B : Basis3 G (k + 1)) {e : Coords (k + 1)}
     (he : B.vec e ∈ zpowers (B.b 0)) (i : Fin k) : e i.succ = 0 := by
   classical
   have hfin : IsOfFinOrder (B.b 0) := orderOf_pos_iff.mp (by rw [B.ord 0]; norm_num)
   obtain ⟨n, -, hn⟩ := Finset.mem_image.mp (hfin.mem_zpowers_iff_mem_range_orderOf.mp he)
   have h : B.vec (n • Pi.single 0 1) = B.vec e := by
-    rw [vec_nsmul', B.vec_single]
+    rw [vec_nsmul, B.vec_single]
     exact hn
   rw [← congrFun (B.vec_injective h) i.succ, Pi.smul_apply,
     Pi.single_eq_of_ne (Fin.succ_ne_zero i), smul_zero]

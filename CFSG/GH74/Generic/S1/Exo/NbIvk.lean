@@ -5,6 +5,12 @@ public import CFSG.GH74.Generic.S1.Exo.NbQ8
 public import CFSG.GH74.Generic.S1.Exo.NbCentral
 public import CFSG.GH74.Generic.S1.Exo.NbOrder
 public import CFSG.GH74.GLS.LU.Local.KStepGHDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,18 +29,6 @@ theorem nb_isCompIn_of_subnormal {G : Type*} [Group G] {X D K : Subgroup G} (hDX
       ((Subgroup.subgroupOfEquivOfLe hK.1).trans (Subgroup.subgroupOfEquivOfLe (hK.1.trans hDX)).symm)
       hK.2.1
   exact ⟨hq, Subgroup.IsSubnormal.trans (Subgroup.subgroupOf_mono X hK.1) h1.2 hD⟩
-
-theorem nb_le_pPrimeCore_of_odd {G : Type} [Group G] [Finite G] {S : Subgroup G} (hS : S.IsSubnormal)
-    (hodd : Odd (Nat.card S)) : S ≤ pPrimeCore 2 G := by
-  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hS
-  have htop : CFSG.pPrimeCore 2 S = ⊤ := by
-    apply le_antisymm le_top
-    apply le_sSup
-    exact ⟨Subgroup.normal_top, by
-      rw [Subgroup.card_top]
-      exact Nat.coprime_two_left.mpr hodd⟩
-  rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1
 
 theorem nb_isPGroup_center_component {H : Type} [Group H] [Finite H] (hO : pPrimeCore 2 H = ⊥)
     {K : Subgroup H} (hK : IsComponent K) : IsPGroup 2 (center ↥K) := by
@@ -81,19 +75,6 @@ theorem nb_isPGroup_center_component {H : Type} [Group H] [Finite H] (hO : pPrim
   refine ⟨a, ?_⟩
   rw [hab, ← hg']; simp
 
-theorem nb_isPGroup_zpowers {X : Type*} [Group X] {v : X} {n : ℕ} (h : v ^ (2 ^ n) = 1) :
-    IsPGroup 2 (Subgroup.zpowers v) := by
-  have hord : orderOf v ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
-theorem nb_card_sup_dvd {H : Type*} [Group H] {A B : Subgroup H} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) ∣ Nat.card ↥A * Nat.card ↥B := by
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (fun a b => hAB a a.2 b b.2)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-  rw [← hr, ← Nat.card_prod]
-  exact Subgroup.card_range_dvd _
-
 namespace NbhdHyp
 
 variable {H : Type} [Group H] [Finite H] {q : ℕ} {w y : H} {J₂ J₄ : Subgroup H}
@@ -112,7 +93,7 @@ theorem le_J₄_of_le_sup {K : Subgroup H} (hperf : Group.IsPerfect ↥K) (hle :
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz'
     exact ((Commute.refl w).zpow_zpow n m).eq
   · intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := nb_mem_sup_of_commute h.comm (hle hg)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm (hle hg)
     have hac : ∀ c ∈ J₂, a * c = c * a := by
       intro c hc'
       have h1 := hc _ hg c hc'
@@ -165,7 +146,7 @@ theorem lay_inf_cent {N₂ : Subgroup H} (hN₂ : IsComponent N₂)
       exact hJ ⟨k, hk, rfl⟩
     exact hle hx
   · exact CFSG.GH74.GLS.LU.Local.le_layer_of_isCompIn
-      (CFSG.GH74.GLS.LU.Local.isCompIn_mono' ⟨h.J₄_le_cent, h.comp₄⟩ (le_inf hJ₄ h.J₄_le_cent) hDX)
+      (E2.isCompIn_mono ⟨h.J₄_le_cent, h.comp₄⟩ (le_inf hJ₄ h.J₄_le_cent) hDX)
 
 theorem y_not_central {N₂ : Subgroup H} (hN₂ : IsComponent N₂)
     (hcomm : ∀ a ∈ J₂, ∀ b ∈ N₂, a * b = b * a) (hJ₄ : J₄ ≤ N₂) (hne : J₄ ≠ N₂) :
@@ -328,7 +309,7 @@ theorem cyclic_sylow {N₂ : Subgroup H} (hN₂ : IsComponent N₂)
       have := hcomm4' ⟨b, hJ₄ hb⟩ hb
       exact congrArg Subtype.val this
     have hT : IsPGroup 2 ((Subgroup.zpowers g₀).map N₂.subtype) :=
-      (nb_isPGroup_zpowers hn).map N₂.subtype
+      (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hn).map N₂.subtype
     have hc₂' : ∀ t ∈ (Subgroup.zpowers g₀).map N₂.subtype, ∀ a ∈ J₂, t * a = a * t := by
       rintro _ ⟨x, hx, rfl⟩ a ha
       exact (hcomm a ha x x.2).symm

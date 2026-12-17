@@ -115,7 +115,7 @@ theorem s828N_no_three {U K : Subgroup G} {y : G}
     intro e he
     obtain ⟨s, -, rfl⟩ := hmemE e he
     exact hcent _ s.2
-  have h3 := succ_le_pRank_of_commute_828 Nat.prime_three hE hEcard hbc hy3
+  have h3 := ComponentClassification.FooteLit.succ_le_open_pRank_of_commute Nat.prime_three hE hEcard hbc hy3
     (fun hyE => hyn (hEK hyE)) (hEK.trans hKU) hyU
   omega
 

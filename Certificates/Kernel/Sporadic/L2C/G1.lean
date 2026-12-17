@@ -16,8 +16,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.SuzRecog.LevelTw
 open CFSG.Sporadic.SuzRecog.LevelTwoCover CFSG.Sporadic.SuzRecog.LevelTwoCoverData
 open CFSG.Sporadic.SuzRecog CFSG.Sporadic.SuzRecog.ElimCert
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.L2K CertificateChecks.KernelSpor.L2CK
-open CertificateChecks.KernelSpor.L2G (sB band bif_true nbeq nblt nble nblt_f nble_f allN_get
-  hexE hexTable_at nbr_get nbr_size nbr_high)
+open CertificateChecks.KernelSpor.L2G (hexE hexTable_at nbr_get nbr_size nbr_high)
 
 attribute [local irreducible] volt shift nbr
 

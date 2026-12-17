@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLL33c
 public import CFSG.GH74.GLS.SP.Local.SPLCoprime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,10 +91,10 @@ theorem l33_core (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hc : SP
   have hzV : ∀ v ∈ V, D.z * v * D.z⁻¹ ∈ V := fun v hv => hVn D.z (z_mem_C₀ D hs h3) v hv
   have htV : ∀ v ∈ V, D.t * v * D.t⁻¹ ∈ V := fun v hv => hVn D.t (t_mem_C₀ D) v hv
   have hVa : ∀ v ∈ V, D.a * v * D.a⁻¹ ∈ V := fun v hv =>
-    hVall _ (a_conj_C₀ D hA (hVC hv)) (by rw [orderOf_conj']; exact hVel v hv)
+    hVall _ (a_conj_C₀ D hA (hVC hv)) (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hVel v hv)
   have hVa' : ∀ v ∈ V, D.a⁻¹ * v * D.a ∈ V := fun v hv =>
     hVall _ (a_conj_C₀' D hA (hVC hv)) (by
-      have := orderOf_conj' D.a⁻¹ v
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq D.a⁻¹ v
       simp only [inv_inv] at this
       rw [this]; exact hVel v hv)
   have hXodd : ∀ x ∈ D.X, Odd (orderOf x) := fun x hx =>
@@ -119,7 +124,7 @@ theorem l33_core (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hc : SP
     rw [e]; exact hx
   have hXt : ∀ x ∈ D.X, D.t * x * D.t⁻¹ ∈ D.X := by
     intro x hx
-    obtain ⟨a₁, ha₁, b, hb, rfl⟩ := mem_sup_of_commute (X₁_X₂_comm D hs h3) hx
+    obtain ⟨a₁, ha₁, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (X₁_X₂_comm D hs h3) hx
     have e : D.t * (a₁ * b) * D.t⁻¹ = (D.t * a₁ * D.t⁻¹) * (D.t * b * D.t⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (t_mem_X₂ D hs ha₁))
@@ -173,7 +178,7 @@ theorem l33_core (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hc : SP
     have hsV : s ∈ V := by
       have : s = (y * a₀)⁻¹ * v := by rw [hdec]; group
       rw [this]; exact V.mul_mem (V.inv_mem hyaV) hvV
-    have hs1 : s = 1 := eq_one_of_odd_of_mem_two_group (T0_pgroup D hs hc) hsT (hVel s hsV)
+    have hs1 : s = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem (T0_pgroup D hs hc) hsT (hVel s hsV)
     have hv : v = y * a₀ := by rw [hdec, hs1]; group
     obtain ⟨k, hk⟩ := hPp ⟨v, hvP⟩
     have hk' : v ^ (D.p ^ k) = 1 := congrArg Subtype.val hk

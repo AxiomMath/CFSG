@@ -22,7 +22,7 @@ theorem TOf_le_C : TOf M x ≤ M ⊓ Subgroup.centralizer ((Subgroup.zpowers x :
 
 theorem TOf_le_M : TOf M x ≤ M := (TOf_le_C M x).trans inf_le_left
 
-theorem isPGroup_TOf : IsPGroup 2 (TOf M x) := isPGroup_pCoreOf' _
+theorem isPGroup_TOf : IsPGroup 2 (TOf M x) := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _
 
 theorem normalized_TOf {c t : G}
     (hc : c ∈ M ⊓ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G))

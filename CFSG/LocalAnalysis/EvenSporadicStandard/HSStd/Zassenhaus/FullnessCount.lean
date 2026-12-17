@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Wreath
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ClassCount
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 

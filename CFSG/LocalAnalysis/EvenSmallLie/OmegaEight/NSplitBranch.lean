@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Act
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -78,15 +81,12 @@ theorem mem_E_iff {x : G} : x ∈ Q ⊔ zpowers t ↔ ∃ v, x = ψ v ∨ x = t 
     · exact ⟨v, Or.inl (mul_one _)⟩
     · exact ⟨v, Or.inr (hB.commute_ψ v)⟩
   · rintro ⟨v, rfl | rfl⟩
-    · exact mem_sup_left (hB.ψ_mem v)
-    · exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (hB.ψ_mem v))
-
-omit hB in
-theorem t_mem_E : t ∈ Q ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    · exact Subgroup.mem_sup_left (hB.ψ_mem v)
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (hB.ψ_mem v))
 
 theorem conj_t_eq {g : G} (hg : g ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G)) :
     ∃ v, g * t * g⁻¹ = t * ψ v := by
-  obtain ⟨v, h | h⟩ := hB.mem_E_iff.1 ((mem_normalizer_iff.1 hg t).1 t_mem_E)
+  obtain ⟨v, h | h⟩ := hB.mem_E_iff.1 ((mem_normalizer_iff.1 hg t).1 t_mem_sup)
   · exfalso
     apply hB.t_not_mem
     have hQ := (mem_normalizer_iff.1 (hB.normalizer_le (inv_mem hg))) (ψ v)

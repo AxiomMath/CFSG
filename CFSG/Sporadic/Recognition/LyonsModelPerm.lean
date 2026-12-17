@@ -18,7 +18,7 @@ theorem permOK_spec {T R : Table} (h : permOK deg T R = true) :
   unfold permOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   intro i hi
-  have := allIn_eq_true.1 h.2 i (Nat.zero_le _) hi
+  have := KS.PK.mth_allIn_iff.1 h.2 i (Nat.zero_le _) hi
   simpa only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, and_assoc] using this
 
 noncomputable def permOfTab (T R : Table) : Perm (Fin deg) :=
@@ -38,7 +38,7 @@ theorem rep_permOfTab {T R : Table} (h : permOK deg T R = true) : Rep deg T (per
 
 theorem invOK_of_permOK {T R : Table} (h : permOK deg T R = true) : invOK deg T R = true := by
   unfold invOK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   exact beq_iff_eq.2 (permOK_spec h i hi).2.2.1
 

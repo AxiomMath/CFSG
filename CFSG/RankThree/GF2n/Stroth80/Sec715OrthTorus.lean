@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupExt
 public import CFSG.ClassicalGroups.Orthogonal.OddOrder
+public import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -115,31 +117,17 @@ open CFSG.LieType.Universal.Spin
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 
-theorem odd_card_sub_one_of_charTwo : Odd (Nat.card K - 1) := by
-  have := Fintype.ofFinite K
-  obtain ⟨m, -, hm⟩ := FiniteField.card K 2
-  have h1 : Nat.card K = 2 ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hm
-  rw [h1]
-  exact Nat.Even.sub_odd (Nat.one_le_two_pow) (by
-    exact (Nat.even_pow.mpr ⟨even_two, m.ne_zero⟩)) odd_one
-
-omit [CharP K 2] in
-theorem pow_card_sub_one_eq_one_of_ne_zero {s : K} (hs : s ≠ 0) : s ^ (Nat.card K - 1) = 1 := by
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card_sub_one_eq_one s hs
-
 omit [CharP K 2] in
 theorem torusEquiv_pow_card_sub_one (P : HypPair (quadPlus n K)) {s : K} (hs : s ≠ 0) :
     (torusEquiv P hs) ^ (Nat.card K - 1) = 1 := by
   refine LinearEquiv.ext fun v => ?_
-  rw [torusEquiv_pow_apply, pow_card_sub_one_eq_one_of_ne_zero hs, torusLin_one]
+  rw [torusEquiv_pow_apply, pow_natCard_sub_one_eq_one hs, torusLin_one]
   rfl
 
 @[expose] noncomputable def torusG (hn : 3 ≤ n) (P : HypPair (quadPlus n K)) {s : K}
     (hs : s ≠ 0) : Gom (quadPlus n K) :=
   ⟨torusEquiv P hs, mem_elementaryGroup_quadPlus_of_odd_pow CharTwo.two_eq_zero hn
-    (torusEquiv_mem_orthogonalGroup P hs) odd_card_sub_one_of_charTwo
+    (torusEquiv_mem_orthogonalGroup P hs) odd_card_sub_one
     (torusEquiv_pow_card_sub_one P hs)⟩
 
 theorem torusG_app (hn : 3 ≤ n) (P : HypPair (quadPlus n K)) {s : K} (hs : s ≠ 0) (v : _) :

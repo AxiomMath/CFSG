@@ -14,26 +14,6 @@ namespace ExcFrames
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-private theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H]
-    (β : G →* H) (hβ : Function.Injective β) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map β =
-      β.range ⊓ Subgroup.centralizer ({β x} : Set H) := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨⟨y, rfl⟩, ?_⟩
-    have hy' : y ∈ Subgroup.centralizer ({x} : Set G) := hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy'
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hy'.map β
-  · rintro ⟨⟨y, rfl⟩, hz⟩
-    refine ⟨y, ?_, rfl⟩
-    have hz' : β y ∈ Subgroup.centralizer ({β x} : Set H) := hz
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz'
-    change y ∈ Subgroup.centralizer ({x} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hz'.of_map hβ
-
 private noncomputable def corootTupleHom {L : Type} [Field L]
     (α : Fin Tag.E6.rank → ℤ) :
     Lˣ →* (Fin Tag.E6.rank → Lˣ) where
@@ -41,19 +21,13 @@ private noncomputable def corootTupleHom {L : Type} [Field L]
   map_one' := CFSG.SeitzReduction.E6Pilot.corootTuple_one α
   map_mul' := CFSG.SeitzReduction.E6Pilot.corootTuple_mul α
 
-private theorem corootTupleE_pow {L : Type} [Field L]
-    (α : Fin Tag.E6.rank → ℤ) (s : Lˣ) (n : ℕ) :
-    CFSG.SeitzReduction.E6Pilot.corootTuple α (s ^ n) =
-      CFSG.SeitzReduction.E6Pilot.corootTuple α s ^ n := by
-  exact map_pow (corootTupleHom (L := L) α) s n
-
 private theorem rootDiagUnit_corootTupleE_pow {L : Type} [Field L]
     (α : Fin Tag.E6.rank → ℤ) (s : Lˣ) (n : ℕ) :
     CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit Tag.E6
         (CFSG.SeitzReduction.E6Pilot.corootTuple α (s ^ n)) =
       (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit Tag.E6
         (CFSG.SeitzReduction.E6Pilot.corootTuple α s)) ^ n := by
-  rw [corootTupleE_pow, CFSG.LieType.Chevalley.rootDiagUnit_pow]
+  rw [E6ThreeModel.corootTuple_pow, CFSG.LieType.Chevalley.rootDiagUnit_pow]
 
 private theorem orderOf_rootDiagUnit_corootTupleE {L : Type} [Field L] [IsAlgClosed L]
     {p e : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
@@ -81,7 +55,7 @@ private theorem orderOf_rootDiagUnit_corootTupleE {L : Type} [Field L] [IsAlgClo
       have hrc := CFSG.SeitzReduction.E6Pilot.rootChar_corootTuple
         (δ := α) (c := s ^ orderOf x) α
       have hif : CFSG.LieType.Steinberg.Adjoint.iform α α = 2 :=
-        CFSG.HardMathSupport.Timmesfeld.CrossChar.iform_self_E6 hα
+        HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα
       have hrc' : CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar
           (CFSG.SeitzReduction.E6Pilot.corootTuple α (s ^ orderOf x)) α =
           (s ^ orderOf x) ^ 2 :=
@@ -210,7 +184,7 @@ theorem exists_fullOrder_of_component
   have hcomp : CFSG.Assembly.IsComponentOf (J.map β)
       (β.range ⊓ Subgroup.centralizer {β x}) := by
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ β hβinj
-    rwa [map_centralizer_singleton β hβinj x] at h
+    rwa [map_centralizer_single β hβinj x] at h
   have hβrange : β.range =
       (graphFixedRootGroup TwistTag.E6 K σ).map (baseChangeGL (algebraMap K L)) := by
     change ((baseChangeGL (algebraMap K L)).comp
@@ -243,7 +217,7 @@ theorem exists_fullOrder_of_component
     exact pow_ne_zero _ (by norm_num))
   obtain ⟨ζ₀, hζ₀ord⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one
-      (F := K) hp_dvd
+      (K := K) hp_dvd
   let s₀ : Lˣ := Units.map (algebraMap K L).toMonoidHom ζ₀
   have hmapinj : Function.Injective (Units.map (algebraMap K L).toMonoidHom) := by
     intro u v h

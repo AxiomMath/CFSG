@@ -31,7 +31,7 @@ theorem KD264Y1KerU7_holds : KD264Y1KerU7 := by
     exact h3
   apply kerConcl_of_equiv e E
   apply KU7.kerConcl_PSU7 hU hQ
-  · exact isElemAbelian_map e hE
+  · exact isElemAbelian_three_map e hE
   · rw [Subgroup.card_map_of_injective e.injective, hc]
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

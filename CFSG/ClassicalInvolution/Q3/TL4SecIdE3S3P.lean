@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3M
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3N
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3ZB
 public import CFSG.ClassicalInvolution.Q3.TL4MF163M12A
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -28,7 +29,7 @@ theorem mem_genFittingFStar (hd : TightDatum R S t)
     (hi : (genFittingFStar Y).index ∣ 6) : t ∈ genFittingFStar Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set F : Subgroup Y := genFittingFStar Y with hFdef
-  have hFn : F.Normal := genFittingFStar_normal Y
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set S₀ : Subgroup Y := (S : Subgroup R).map R.subtype with hS₀
   have hS₀K : S₀ ≤ tightCore R := hd.sylow_core.1
   have hut := hd.isUniqueInvolution_core
@@ -74,7 +75,7 @@ theorem genFittingFStar_eq_top_of_simple (hS : IsSimpleGroup (Y ⧸ Subgroup.cen
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
     exact hxy (QuotientGroup.eq.mpr (h ▸ Subgroup.mem_top _))
-  have hFn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hFn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have := hFn.map _ (QuotientGroup.mk'_surjective (Subgroup.center Y))
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     ((genFittingFStar Y).map (QuotientGroup.mk' (Subgroup.center Y))) with h | h
@@ -145,7 +146,7 @@ theorem quot_fstar (hd : TightDatum R S t) (hc : TightCls Y R S t) (hO2 : ¬ Tig
     have h1 := TightDatum.center_genFittingFStar_le hm.datum hcb hE2b
     rw [hZb, le_bot_iff] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (genFittingFStar _).subtype_injective).mp h1
-  exact ⟨hq, hZF, (isSimpleGroup_of_quasisimple_of_center_eq_bot hq hZF).1⟩
+  exact ⟨hq, hZF, (LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hq hZF).1⟩
 
 theorem fstar_quot_eq_map (hQ : CFSG.Open.IsQuasisimple ↥(genFittingFStar Y))
     (hZle : (Subgroup.center ↥(genFittingFStar Y)).map (genFittingFStar Y).subtype ≤
@@ -153,10 +154,10 @@ theorem fstar_quot_eq_map (hQ : CFSG.Open.IsQuasisimple ↥(genFittingFStar Y))
     (hs : IsSimpleGroup ↥(genFittingFStar (Y ⧸ Subgroup.center Y))) :
     genFittingFStar (Y ⧸ Subgroup.center Y) =
       (genFittingFStar Y).map (QuotientGroup.mk' (Subgroup.center Y)) := by
-  have hFn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hFn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hMn : ((genFittingFStar Y).map (QuotientGroup.mk' (Subgroup.center Y))).Normal :=
     hFn.map _ (QuotientGroup.mk'_surjective _)
-  have hGn : (genFittingFStar (Y ⧸ Subgroup.center Y)).Normal := genFittingFStar_normal _
+  have hGn : (genFittingFStar (Y ⧸ Subgroup.center Y)).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
   obtain ⟨e⟩ := nonempty_fstarQuot_equiv_map hZle
   have : IsSimpleGroup (FStarQuot Y) := hQ.2
   have hMs : IsSimpleGroup ↥((genFittingFStar Y).map (QuotientGroup.mk' (Subgroup.center Y))) :=
@@ -263,7 +264,7 @@ theorem secIdE3MuS3_of_not_twisted (hM12 : SecIdE3S3M12Center) :
         (↥(genFittingFStar Y) ⧸ Subgroup.center ↥(genFittingFStar Y))
   have hsimp : Subgroup.center ↥(genFittingFStar Y) = ⊥ →
       IsSimpleGroup ↥(genFittingFStar Y) := fun hZ =>
-    (isSimpleGroup_of_quasisimple_of_center_eq_bot hQo hZ).1
+    (LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hQo hZ).1
   have hi6 : (genFittingFStar Y).index ≤ 2 → (genFittingFStar Y).index ∣ 6 := fun hi => by
     have h0 := (genFittingFStar Y).index_ne_zero_of_finite
     rcases (show (genFittingFStar Y).index = 1 ∨ (genFittingFStar Y).index = 2 by omega)

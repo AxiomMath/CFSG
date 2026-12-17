@@ -15,7 +15,6 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1G33RFA7
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Rel
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Pre
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L3Pump
-public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cAut
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cC
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk412Dih
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic4
@@ -126,11 +125,11 @@ theorem false_of_exceptional_beta
   rw [C3.Layer1.Back.conjugate_centralizer_singleton, hew] at hR
   refine false_of_transposition_central hGKF hE2 hG A.psiD.K_le hKN e7 hx2 he2 heC hct hR ?_
   intro r hr hrc
-  rw [C3.Layer1.Back.mem_conjugate_iff'] at hr
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hr
   have hcen : ∀ t ∈ S', (w * r * w⁻¹) * t = t * (w * r * w⁻¹) := by
     intro t ht
     have htR : w⁻¹ * t * w ∈ CFSG.conjugate S' w := by
-      rw [C3.Layer1.Back.mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using ht
     have h1 := hrc _ htR
     calc (w * r * w⁻¹) * t = w * (r * (w⁻¹ * t * w)) * w⁻¹ := by group

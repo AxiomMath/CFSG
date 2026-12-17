@@ -58,6 +58,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecEK1B
 public import CFSG.Quasithin.Vol2.Ch11SecO5A
 public import CFSG.Quasithin.Vol2.Ch11SecO7n
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BHat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -152,7 +153,7 @@ theorem proved
       QuasithinUnique.K1.titsSylowCentralizingAutInner)) H13.KG68.e68ComponentFactsAlt_holds
       H13.KG68.e68ComponentFactsL2p_holds (H13.KG68.e68ComponentFactsSpor_of
       Ch10.A312A.sporadicAutInner_proved (H13.KG68.sporadicSylowCenterCyclic_of_j4
-      H13.KG68.j4SylowCenterCyclic_holds))) lemma115_3_List_native)
+      H13.KG68.j4SylowCenterCyclic_holds))) QuasithinUnique.list115_proved)
   lemE6_6_four := E6.as_E_6_6_four_proved
   as_E_6_14 := Wire11.as_E_6_14_holds
   a318Facts := a318Facts_of_two (qSporOutTwo_of_orderThreeCentralizerBound

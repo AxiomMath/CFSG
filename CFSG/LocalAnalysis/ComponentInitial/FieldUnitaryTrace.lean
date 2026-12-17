@@ -126,3 +126,51 @@ theorem unitary_field_trace {p f : ℕ} {K : Type*} [Field K] (h : UnitaryFieldD
     rfl
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem norm_mul_mem_traceZero (h : UnitaryFieldData p f K) (μ : K) {c : K}
+    (hc : c ∈ h.traceZero) : h.norm μ * c ∈ h.traceZero := by
+  rw [UnitaryFieldData.mem_traceZero, UnitaryFieldData.trace] at hc ⊢
+  rw [map_mul, (UnitaryFieldData.mem_fixedField h).mp (h.norm_mem_fixedField μ), ← mul_add, hc,
+    mul_zero]
+
+end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+namespace CFSG.RankThree.PartOne.KCUnitaryHerm
+open CFSG.LocalAnalysis.ComponentInitial
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.Odd87.U4C1.exists_traceZero_ne (h : UnitaryFieldData p f K) : ∃ η : K, h.bar η = -η ∧ η ≠ 0 := by
+  obtain ⟨η, hη, hη0⟩ := h.exists_mem_traceZero_ne_zero
+  exact ⟨η, eq_neg_of_add_eq_zero_right (h.mem_traceZero.mp hη), hη0⟩
+
+end CFSG.RankThree.PartOne.KCUnitaryHerm
+
+namespace CFSG.SeitzReduction.UnitaryPilot
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+public theorem exists_add_bar_eq {t : K} (ht : h.bar t = t) : ∃ s : K, s + h.bar s = t := by
+  obtain ⟨s, hs⟩ := h.traceLin_surjective ⟨t, h.mem_fixedField.mpr ht⟩
+  exact ⟨s, congrArg Subtype.val hs⟩
+
+end CFSG.SeitzReduction.UnitaryPilot
+
+namespace CFSG.RankThree.PartOne.KCUnitaryHerm
+open CFSG.LocalAnalysis.ComponentInitial
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem exists_add_bar_eq {d : K} (hd : h.bar d = d) : ∃ a : K, a + h.bar a = d := by
+  obtain ⟨a, ha⟩ := h.traceLin_surjective ⟨d, hd⟩
+  refine ⟨a, ?_⟩
+  have := congrArg Subtype.val ha
+  simpa [UnitaryFieldData.trace] using this
+
+end CFSG.RankThree.PartOne.KCUnitaryHerm

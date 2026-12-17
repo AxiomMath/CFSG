@@ -268,7 +268,7 @@ theorem exists_rotation_extending (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
     rw [CFSG.LieType.SeitzGeneration.OrthBlk.extendId_pow hS h1 h2 hu hr n, hgn']
     rfl
   have hrΩ : CFSG.LieType.SeitzGeneration.OrthBlk.extendId hS a h1 h2 ∈ orthDerived Q :=
-    CFSG.RankThree.PartOne.mem_orthDerived_of_pow_eq_one hQ
+    SeitzReduction.SymplecticPilot.nm_mem_orthDerived_of_pow_eq_one hQ
       (CFSG.RankThree.PartOne.exists_threeSingular_of_dim Q hQ hl hdim) hn hrO hrpow
   refine ⟨⟨CFSG.LieType.SeitzGeneration.OrthBlk.extendId hS a h1 h2, hrΩ⟩, ?_, ?_⟩
   · intro x hx
@@ -302,8 +302,8 @@ private theorem exists_torusFrame_aux1 (hQ : (QuadraticMap.polarBilin Q).Nondege
     have hrp : (r : V ≃ₗ[F] V) ^ p = 1 := by
       refine LinearEquiv.ext fun v => ?_
       obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.1 (hP.sup_eq_top ▸ Submodule.mem_top (x := v))
-      rw [map_add, pow_apply_eq_of_apply_eq (hU.maps_to g hgA k) hragree p u hu, hgcoe_p,
-        pow_apply_eq_self (hrfix w hw) p]
+      rw [map_add, CFSG.LocalAnalysis.GLTheoremA.S172C.Cent.pow_apply_eq_of_apply_eq (hU.maps_to g hgA k) hragree p u hu, hgcoe_p,
+        T173U.exists_mem_normalizer_map_eq_aux20 (hrfix w hw) p]
       simp
     have hr1 : r ≠ 1 := by
       intro h1
@@ -320,7 +320,7 @@ private theorem exists_torusFrame_aux1 (hQ : (QuadraticMap.polarBilin Q).Nondege
       obtain ⟨m, hm⟩ := hgpow a ha
       exact ⟨m, fun x hx => by
         rw [hm x hx]
-        exact (pow_apply_eq_of_apply_eq (hU.maps_to g hgA k) hragree m x hx).symm⟩
+        exact (CFSG.LocalAnalysis.GLTheoremA.S172C.Cent.pow_apply_eq_of_apply_eq (hU.maps_to g hgA k) hragree m x hx).symm⟩
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem exists_torusFrame_aux2 {m : ℕ} {U : Fin m → Submodule F V} {σ : Fin m → V ≃ₗ[F] V}
@@ -356,7 +356,7 @@ private theorem exists_torusFrame_aux3 (hU : IsAdaptedSystem Q A U)
   have hfixσ : ∀ i j, i ≠ j → ∀ x ∈ U j, σ i x = x := by
     intro i j hij x hx
     have hxperp : x ∈ polarPerp Q (U i) := mem_polarPerp_iff.2 fun z hz => hU.perp i j hij z hz x hx
-    exact pow_apply_eq_self (hperp i x hxperp) (m i)
+    exact T173U.exists_mem_normalizer_map_eq_aux20 (hperp i x hxperp) (m i)
   have hmapσ : ∀ j, ∀ x ∈ U j, σ j x ∈ U j := fun j x hx =>
     CFSG.LieType.SeitzGeneration.OrthBlk.pow_apply_mem (hmap j) (m j) x hx
   let bV : V ≃ₗ[F] V := Finset.univ.noncommProd σ hcommσ

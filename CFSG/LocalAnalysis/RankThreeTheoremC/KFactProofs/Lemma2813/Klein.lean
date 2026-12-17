@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.Transv
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,7 +46,7 @@ theorem kl_klein_elements {S : Subgroup GL32} (hS : Nat.card S = 4)
     have h3 := Nat.card_zpowers a
     rw [haord, h, hS] at h3
     exact absurd h3 (by norm_num)
-  obtain ⟨b, hbS, hbn⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbS, hbn⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hb1 : b ≠ 1 := fun h => hbn (h ▸ one_mem _)
   have hba : b ≠ a := fun h => hbn (h ▸ mem_zpowers a)
   have ha2 : a * a = 1 := by rw [← pow_two]; exact hsq a haS
@@ -171,11 +173,6 @@ theorem kl_exists_conj_zpowers_eq {l : GL32} (hl : orderOf l = 3) :
     (orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective l).trans hl
   rw [Nat.card_zpowers, Nat.card_zpowers, kl_orderOf_l, hord]
 
-theorem kl_det_eq_one (y : GL32) : (y : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-  have h : ∀ u : (ZMod 2)ˣ, (u : ZMod 2) = 1 := by decide
-  rw [← Matrix.GeneralLinearGroup.val_det_apply]
-  exact h _
-
 theorem kl_comm_l_check : ∀ M : Matrix (Fin 3) (Fin 3) (ZMod 2),
     M.det = 1 ∧ M * ((kl_l : GL32) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
       ((kl_l : GL32) : Matrix (Fin 3) (Fin 3) (ZMod 2)) * M →
@@ -225,20 +222,6 @@ theorem centralizer_order3 {d : GL32} (hd : orderOf d = 3) {y : GL32} (hy : y * 
   have h2 : g * d ^ j = g * y := mul_right_cancel h1
   exact mul_left_cancel h2
 
-theorem kl_card_modEq_three_of_iterate {α : Type*} [Finite α] (f : α → α)
-    (hf : ∀ a, f (f (f a)) = a) : Nat.card α ≡ Nat.card {a // f a = a} [MOD 3] := by
-  classical
-  have := Fintype.ofFinite α
-  have h3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have key := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by
-    funext a
-    exact hf a)
-  rw [Nat.card_eq_fintype_card]
-  have h : Nat.card {a // f a = a} = Fintype.card (Function.fixedPoints f) :=
-    (Nat.card_eq_fintype_card (α := Function.fixedPoints f))
-  rw [h]
-  exact key
-
 theorem kl_eq_one_of_commute {N : Subgroup GL32} (hN : IsPGroup 2 N) {l v : GL32}
     (hl : orderOf l = 3) (hv : v ∈ N) (hc : v * l = l * v) : v = 1 := by
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -273,7 +256,7 @@ theorem kl_card_modEq_one {N : Subgroup GL32} {l : GL32} (hl : orderOf l = 3)
     rw [Nat.card_eq_one_iff_unique]
     refine ⟨⟨fun x y => Subtype.ext ((hfix1 x x.2).trans (hfix1 y y.2).symm)⟩, ⟨⟨1, ?_⟩⟩⟩
     exact Subtype.ext (by show l * 1 * l⁻¹ = 1; group)
-  have hmod := kl_card_modEq_three_of_iterate f hf
+  have hmod := fixed_modEq f hf
   rwa [hcard] at hmod
 
 theorem kl_card_eq_four {S : Subgroup GL32} (hS : IsPGroup 2 S) (hne : S ≠ ⊥) {d : GL32}
@@ -398,7 +381,7 @@ theorem kl_closure_E_eq_top :
       Subgroup.closure {g : GL32 | ∃ (i j : Fin 3) (hij : i ≠ j), g = kl_E i j hij}) _ ?_ ?_ ?_
   · intro i j hij c hc
     have hc1 : c = 1 := by
-      rcases tv_zmod_two c with h | h
+      rcases zmod2_cases c with h | h
       · exact absurd h hc
       · exact h
     subst hc1
@@ -410,7 +393,7 @@ theorem kl_closure_E_eq_top :
     rw [h1, map_one]
     exact one_mem _
   · intro i j hij a
-    rcases tv_zmod_two a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [Matrix.SpecialLinearGroup.transvection_coeff_zero, map_one]
       exact one_mem _
     · exact subset_closure ⟨i, j, hij, rfl⟩

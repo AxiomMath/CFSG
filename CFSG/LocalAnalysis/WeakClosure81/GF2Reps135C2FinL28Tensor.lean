@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.PartTwo.KFacts.KS116ProofSubfield
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem finL28_frobTensor_uElt_one_apply {F : Type} [Field F] {E : Type} [Field 
         ∏ i : J, (if y i ≤ x i then (1 : E) else 0) := by
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [twistMat_uElt]
-      rcases fin2_cases (y i) with hy | hy <;> rcases fin2_cases (x i) with hx | hx <;>
+      rcases fin_two_cases (y i) with hy | hy <;> rcases fin_two_cases (x i) with hx | hx <;>
         simp [hy, hx]
     rw [show tmatE E (fun i : J => (i : ℕ)) (uElt (1 : F)) y x =
         ∏ i : J, twistMat E ((i : ℕ)) (uElt (1 : F)) (y i) (x i) from rfl, hprod,
@@ -70,7 +71,7 @@ theorem finL28_four_le_finrank_range_uElt {F : Type} [Field F] {E : Type} [Field
   have hlt_card : 1 < Fintype.card J := by rw [hcardJ]; norm_num
   have hle_top : ∀ y : J → Fin 2, y ≤ top := by
     intro y i
-    rcases fin2_cases (y i) with h | h <;> simp [top, h]
+    rcases fin_two_cases (y i) with h | h <;> simp [top, h]
   have hxa_top : ∀ b : J, xa b < top := by
     intro b
     rw [lt_iff_le_and_ne]

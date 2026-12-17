@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2OneTorus
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -38,7 +40,7 @@ theorem biadd_eq_zero {K Q : Type*} [Field K] [AddCommGroup Q]
     have h1 := hinv 0 s (r / (c - 1)) 0
     rw [mul_zero, hsplit, hadd₂] at h1
     exact add_eq_left.mp h1
-  rw [Higman.eq_vec v, Higman.eq_vec w, Higman.vec_eq_add (v 0), Higman.vec_eq_add (w 0), hadd₁,
+  rw [vec_eq v, vec_eq w, Higman.vec_eq_add (v 0), Higman.vec_eq_add (w 0), hadd₁,
     hadd₂, hadd₂, h11, h12, h21, h22]
   simp
 
@@ -275,7 +277,7 @@ theorem comm_mem_T [CharP K 2] {h : G} (hhN : ∀ n ∈ lineN D a d, h * n * h�
         (h * (t : G))⁻¹⁆ = h * (t : G) * ⁅θ₁ ![r, s], θ₁ ![r', s']⁆ * (h * (t : G))⁻¹ by
         simp only [commutatorElement_def]; group,
       hgtriv (hcommN (hθ₁N _) (hθ₁N _))]
-  have hμ2 : μ ^ 2 ≠ 1 := fun h2 => hμ1 (eq_one_of_sq_eq_one h2)
+  have hμ2 : μ ^ 2 ≠ 1 := fun h2 => hμ1 (gmb_eq_one_of_sq_eq_one h2)
   have h11 : ∀ r r' : K, b ![r, 0] ![r', 0] = 0 := by
     intro r r'
     simp only [hb]
@@ -490,7 +492,7 @@ theorem false_of_trivial_mod_T [Finite K] [CharP K 2] (hK2 : 2 < Nat.card K) {h 
   have hc2 := hext.mul_self_eq_one hK2 hc
   have hx'D : w * x * w⁻¹ ∈ D := conj_mem_of_isClass C.isClass w C.hx
   have hcomm' : Commute x (w * x * w⁻¹) := by
-    rw [commute_iff_mul_sq_eq_one (hD.mul_self_eq_one C.hx) (hD.mul_self_eq_one hx'D),
+    rw [commute_iff_sq_eq_one (hD.mul_self_eq_one C.hx) (hD.mul_self_eq_one hx'D),
       show x * (w * x * w⁻¹) = x * w * x⁻¹ * w⁻¹ by rw [hD.inv_eq C.hx]; group, sq]
     exact hc2
   have hwNa := C.mem_Na_of_commute (hWN hwW) hcomm'

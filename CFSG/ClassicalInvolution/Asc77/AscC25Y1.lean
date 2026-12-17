@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7TInv
 public import CFSG.ClassicalInvolution.Asc77.WP3Layer
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,24 +23,6 @@ namespace C25Y
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_mem_isPGroup_of_mem_odd [Finite G] {R N : Subgroup G} (hR : IsPGroup 2 R)
-    (hN : Odd (Nat.card N)) {x : G} (hxR : x ∈ R) (hxN : x ∈ N) : x = 1 := by
-  have h2 : IsPGroup 2 (R ⊓ N : Subgroup G) := hR.to_le inf_le_left
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  have hdvd : Nat.card ↥(R ⊓ N) ∣ Nat.card N := Subgroup.card_dvd_of_le inf_le_right
-  have hodd : Odd (Nat.card ↥(R ⊓ N)) := hN.of_dvd_nat hdvd
-  have hn0 : n = 0 := by
-    rcases n with _ | n
-    · rfl
-    · exfalso
-      rw [hn] at hodd
-      exact (Nat.not_even_iff_odd.mpr hodd) (by simp [pow_succ])
-  have hcard : Nat.card ↥(R ⊓ N) = 1 := by rw [hn, hn0]; simp
-  have hbot : (R ⊓ N : Subgroup G) = ⊥ := Subgroup.eq_bot_of_card_eq _ hcard
-  have hx : x ∈ R ⊓ N := ⟨hxR, hxN⟩
-  rw [hbot] at hx
-  simpa using hx
 
 end Basic
 
@@ -134,7 +117,7 @@ theorem comm_of_normalizes_of_trivialOnQuot {M T : Subgroup G} (hT2 : IsPGroup 2
     rw [this]
     exact T.mul_mem hrT (T.inv_mem hr)
   have hodd : ⁅s, r⁆ ∈ oddCoreIn M := hsM.2 r (hTM hr)
-  have h1 := eq_one_of_mem_isPGroup_of_mem_odd hT2 (odd_card_oddCoreIn M) hcomm hodd
+  have h1 := eq_one_of_pgroup_of_odd hT2 (odd_card_oddCoreIn M) hcomm hodd
   have h2 : s * r * s⁻¹ * r⁻¹ = 1 := by
     simpa [commutatorElement_def] using h1
   calc s * r = (s * r * s⁻¹ * r⁻¹) * (r * s) := by group

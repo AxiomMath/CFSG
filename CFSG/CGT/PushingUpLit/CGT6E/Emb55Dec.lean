@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G6PGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,14 +18,9 @@ variable {V : Type} [CommGroup V]
 
 theorem normHom_apply (d : MulAut V) (v : V) : normHom d v = v * d v * d (d v) := rfl
 
-theorem apply_apply_apply_of_pow_three {d : MulAut V} (hd : d ^ 3 = 1) (v : V) :
-    d (d (d v)) = v := by
-  have h : (d ^ 3) v = v := by rw [hd]; rfl
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 theorem apply_normHom {d : MulAut V} (hd : d ^ 3 = 1) (v : V) :
     d (normHom d v) = normHom d v := by
-  rw [normHom_apply, map_mul, map_mul, apply_apply_apply_of_pow_three hd]
+  rw [normHom_apply, map_mul, map_mul, z_cube_apply hd]
   ac_rfl
 
 theorem normHom_of_fixed (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut V} {v : V} (hv : d v = v) :
@@ -33,7 +29,7 @@ theorem normHom_of_fixed (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut V} {v : V} (hv 
 
 theorem normHom_apply_apply {d : MulAut V} (hd : d ^ 3 = 1) (v : V) :
     normHom d (d v) = normHom d v := by
-  rw [normHom_apply, normHom_apply, apply_apply_apply_of_pow_three hd]
+  rw [normHom_apply, normHom_apply, z_cube_apply hd]
   ac_rfl
 
 theorem normHom_of_mem_zpowers {d : MulAut V} (hd : d ^ 3 = 1) {x : MulAut V}
@@ -54,7 +50,7 @@ theorem normHom_of_mem_zpowers {d : MulAut V} (hd : d ^ 3 = 1) {x : MulAut V}
 theorem normHom_eq_one_of_mem_commV {d : MulAut V} (hd : d ^ 3 = 1) {w : V}
     (hw : w ∈ commV (Subgroup.zpowers d)) : normHom d w = 1 := by
   have hle : commV (Subgroup.zpowers d) ≤ (normHom d).ker := by
-    rw [G6.commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     intro x hx v
     rw [MonoidHom.mem_ker, map_mul, map_inv, normHom_of_mem_zpowers hd hx, mul_inv_cancel]
   exact hle hw
@@ -62,9 +58,9 @@ theorem normHom_eq_one_of_mem_commV {d : MulAut V} (hd : d ^ 3 = 1) {w : V}
 theorem mul_inv_normHom_mem_commV (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut V} (v : V) :
     v * (normHom d v)⁻¹ ∈ commV (Subgroup.zpowers d) := by
   have h1 : d v * v⁻¹ ∈ commV (Subgroup.zpowers d) :=
-    G6.mem_commV_of_mem (Subgroup.mem_zpowers d) v
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers d) v
   have h2 : d (d v) * v⁻¹ ∈ commV (Subgroup.zpowers d) := by
-    have := G6.mem_commV_of_mem (X := Subgroup.zpowers d)
+    have := AGLEmbeddingD2.GN.mem_commV_gen' (X := Subgroup.zpowers d)
       (Subgroup.mul_mem _ (Subgroup.mem_zpowers d) (Subgroup.mem_zpowers d)) v
     simpa [MulAut.mul_apply] using this
   have hvv : v * v = 1 := by rw [← pow_two]; exact hV v
@@ -76,11 +72,6 @@ theorem mul_inv_normHom_mem_commV (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut V} (v 
     rw [h3, hvv, mul_one, normHom_apply, mul_assoc, key]
   rw [e]
   exact inv_mem (mul_mem h1 h2)
-
-theorem eq_one_of_mem_commV_of_fixed (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut V} (hd : d ^ 3 = 1)
-    {v : V} (h1 : v ∈ commV (Subgroup.zpowers d)) (h2 : d v = v) : v = 1 := by
-  have := normHom_eq_one_of_mem_commV hd h1
-  rwa [normHom_of_fixed hV h2] at this
 
 theorem exists_apply_mul_inv_eq [Finite V] {U : Subgroup V} {g : MulAut V}
     (hgU : ∀ u ∈ U, g u ∈ U) (hfpf : ∀ u ∈ U, g u = u → u = 1) {w : V} (hw : w ∈ U) :

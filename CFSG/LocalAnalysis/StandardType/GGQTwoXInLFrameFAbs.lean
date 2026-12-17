@@ -178,7 +178,7 @@ theorem ggQTwoFRConcl_of_frame {E : Subgroup R} {x : R} {L D J : Subgroup R}
     rw [hKauto, Subgroup.map_map, hcomp, ← Subgroup.map_map, hLimg]
   have hKcomp : IsComponentOf (L.map α.toMonoidHom)
       (Subgroup.centralizer ({α x} : Set R)) := by
-    have h := CFSG.isComponentOf_map_mulEquiv α
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map α
       (CFSG.Assembly.isComponentOf_iff_open.mp hLcomp)
     rw [CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv α ({x} : Set R),
       Set.image_singleton] at h
@@ -289,7 +289,7 @@ theorem GGQTwoFRCfg.map {R' : Type} [Group R'] (e : R ≃* R') {E : Subgroup R} 
     apply e.injective
     rw [h, map_one]
   · exact Subgroup.mem_map.mpr ⟨x, hxL, rfl⟩
-  · have h := CFSG.isComponentOf_map_mulEquiv e
+  · have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e
       (CFSG.Assembly.isComponentOf_iff_open.mp hLcomp)
     rw [CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv e {x}, Set.image_singleton] at h
     exact CFSG.Assembly.isComponentOf_iff_open.mpr h
@@ -302,7 +302,7 @@ theorem GGQTwoFRCfg.map {R' : Type} [Group R'] (e : R ≃* R') {E : Subgroup R} 
   · rw [Subgroup.card_map_of_injective e.injective]
     exact hDcard
   · exact Subgroup.mem_map.mpr ⟨x, hxD, rfl⟩
-  · have h := CFSG.isComponentOf_map_mulEquiv e
+  · have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e
       (CFSG.Assembly.isComponentOf_iff_open.mp hJcomp)
     rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective,
       CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv e (D : Set R)] at h
@@ -340,7 +340,7 @@ theorem GGQTwoFRConcl.of_map {R' : Type} [Group R'] (e : R ≃* R') {E : Subgrou
     rw [Subgroup.card_map_of_injective e.injective] at hJcard'
     exact hJcard'
   have hKcomp : IsComponentOf K (Subgroup.centralizer ({y} : Set R)) := by
-    have h' := CFSG.isComponentOf_map_mulEquiv e.symm
+    have h' := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e.symm
       (CFSG.Assembly.isComponentOf_iff_open.mp hK'comp)
     rw [CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv e.symm ({y'} : Set R'),
       Set.image_singleton] at h'

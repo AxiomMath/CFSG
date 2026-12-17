@@ -32,16 +32,12 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -66,7 +62,7 @@ theorem false_of_modelsForm (hM : CFSG.GH74.ModelsFormStatement) (h : NineSixSet
     have hLK := pResidualOf_le_commutator h.hyp h.three h.delta h.five.1
     obtain ⟨eL⟩ := nonempty_pResidualOf_mulEquiv h.three h.delta h.five.1
     have hLB : IsBenderGroup (CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha)) :=
-      isBenderGroup_of_mulEquiv eL h.hyp.bender
+      CGT.Timmesfeld75.isBenderGroup_of_mulEquiv eL h.hyp.bender
     obtain ⟨a, b, hab⟩ := IsBenderGroup.exists_not_commute hLB
     refine ⟨⟨a, hLK a.2⟩, ⟨b, hLK b.2⟩, fun hab' => hab ?_⟩
     exact Subtype.ext (congrArg (fun x : ↥(commutator G) => (x : G)) hab')

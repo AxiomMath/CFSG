@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofSporAll
 public import CFSG.RankThree.PartTwo.Sec21.ThreeLocalSporProofMcL
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -84,30 +88,17 @@ theorem card_centralizer_mclP (z : mclP) (hz : orderOf z = 3) :
       Nat.card (Subgroup.centralizer ({z} : Set mclP)) = 972 := by
   obtain ⟨ht₁, ht₂, -, -, c₁, c₂, -, -, -, hall⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mclP_order_three_classes
-      CFSG.Sporadic.Recognition.McLAS.threeFacts_cert
+      CertificateChecks.KernelMcLAS.threeFacts
   have hz3 : orderOf (z : Equiv.Perm (Fin 275)) = 3 := by rw [Subgroup.orderOf_coe, hz]
   rcases hall z z.2 hz3 with ⟨g, hg, hzg⟩ | ⟨g, hg, hzg⟩
   · left
-    rw [Sec6.ThreeLocalSporProof.card_centralizer_of_isConj
+    rw [natCard_centralizer_eq_of_isConj
         (isConj_of_eq_conj (t := ⟨_, ht₁⟩) hg hzg),
       card_centralizer_singleton (⟨_, ht₁⟩ : mclP), c₁]
   · right
-    rw [Sec6.ThreeLocalSporProof.card_centralizer_of_isConj
+    rw [natCard_centralizer_eq_of_isConj
         (isConj_of_eq_conj (t := ⟨_, ht₂⟩) hg hzg),
       card_centralizer_singleton (⟨_, ht₂⟩ : mclP), c₂]
-
-theorem center_mclP_eq_bot : Subgroup.center mclP = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hC := CFSG.Sporadic.SmallOddCore.mcl_centralizer_eq_bot
-  have hzC : (z : Equiv.Perm (Fin 275)) ∈
-      Subgroup.centralizer (mclP : Set (Equiv.Perm (Fin 275))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro p hp
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨p, hp⟩)
-  rw [hC, Subgroup.mem_bot] at hzC
-  exact Subtype.ext hzC
 
 theorem eq_one_of_fix_mclP (z : mclP) (hz : orderOf z = 3) (σ : MulAut mclP)
     (hσ : Nat.Coprime (orderOf σ) 3)
@@ -196,7 +187,7 @@ theorem eq_one_of_fix_mclP (z : mclP) (hz : orderOf z = 3) (σ : MulAut mclP)
 theorem alphaVanishes_mclP {D : Subgroup mclP} (hD : D ≠ ⊥) (hD3 : ∀ b ∈ D, b ^ 3 = 1) :
     AlphaVanishes mclP D := by
   have hord : ∀ b ∈ D, b ≠ 1 → orderOf b = 3 := fun b hb hb1 => orderOf_eq_prime (hD3 b hb) hb1
-  refine alphaVanishes_of_rigid center_mclP_eq_bot hD (fun b hb hb1 => ?_)
+  refine alphaVanishes_of_rigid HardMathSupport.Cooperstein.Coordinator.FFSporadic.mclP_center_eq_bot hD (fun b hb hb1 => ?_)
     (fun b hb hb1 σ hσ hfix => eq_one_of_fix_mclP b (hord b hb hb1) σ hσ hfix)
   exact core_eq_bot_of_isCharacteristicP (centCharThree_mclP b (hord b hb hb1))
 
@@ -214,7 +205,7 @@ theorem k423SporMcL :
   set ψ : X ≃* CFSG.Sporadic.Schreier.mclP := φ.trans eM with hψ
   refine Res423Two.census423_of_alphaVanishes fun D hD hD9 =>
     Res423Two.alphaVanishes_of_mulEquiv ψ ?_
-  refine alphaVanishes_mclP ?_ (Res423Two.isElemAbelian_map' _ hD.prop).2
+  refine alphaVanishes_mclP ?_ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop).2
   intro h
   have h9 : Nat.card (D.map ψ.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective ψ.injective, hD9]

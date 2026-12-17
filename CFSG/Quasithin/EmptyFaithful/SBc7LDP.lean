@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc7Hyp
 public import CFSG.Quasithin.EmptyFaithful.SBc7Cent
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -110,21 +111,21 @@ theorem commutator_centralizer_le_pCoreOf (c : Ctx15331 T Mc M V₁ V₂ Yp I L 
         simpa [α'] using this
       have h2 : l ∈ α.ker := h1
       rw [hαk] at h2
-      exact (AppC.mem_pCore_iff_mem_blockQ l).1 h2
+      exact (ModA5.mem_pCore_iff_mem_blockQ' l).1 h2
     · intro h
-      have h2 : l ∈ CFSG.pCore 2 ↥L := (AppC.mem_pCore_iff_mem_blockQ l).2 h
+      have h2 : l ∈ CFSG.pCore 2 ↥L := (ModA5.mem_pCore_iff_mem_blockQ' l).2 h
       rw [← hαk] at h2
       have h1 : α l = 1 := h2
       simp [α', h1]
   have hIQ : I ≤ Subgroup.normalizer (c134Q I L : Set G) := fun x hx =>
-    SBd5.mem_normalizer_commutator_of (le_normalizer_pCoreOf 2 I hx) (hIL hx)
+    mem_normalizer_commutator_of_mem (le_normalizer_pCoreOf 2 I hx) (hIL hx)
   have hQsyl : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L := B6.isSylowTwoOf_inf_normal hsyl hLI hIL
   have hSN : Sgp153 T V₁ ≤ Subgroup.normalizer (Yp : Set G) := Sgp_le_normalizer_Yp c.toCtx15330
   let Ybar : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F) := (Yp.subgroupOf L).map α'
   let Tbar : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F) :=
     ((Sgp153 T V₁ ⊓ L).subgroupOf L).map α'
   have hTbar : IsSylowTwoOf Tbar ⊤ :=
-    SBc5.isSylowTwoOf_map_surjective α' hα's (SBc5.isSylowTwoOf_subgroupOf_top hQsyl)
+    SBc5.isSylowTwoOf_map_surjective α' hα's (isSylowTwoOf_top_subgroupOf hQsyl)
   have hN : ∀ τ ∈ Tbar, ∀ y ∈ Ybar, τ * y * τ⁻¹ ∈ Ybar := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨y, hy, rfl⟩
     refine ⟨s * y * s⁻¹, ?_, by simp⟩

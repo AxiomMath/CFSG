@@ -4,6 +4,9 @@ public import CFSG.Walter.J1.A5
 public import CFSG.Walter.J1.Tools
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -32,11 +35,6 @@ theorem exists_ι {x : G} (hx : x ∈ F) : ∃ a, ι e a = x := ⟨_, ι_apply e
 
 theorem ι_eq_one_iff {a : alternatingGroup (Fin 5)} : ι e a = 1 ↔ a = 1 := by
   rw [← map_one (ι e), ι_eq_iff]
-
-theorem card_eq : Nat.card F = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  rfl
 
 theorem pow_eq_one {x : G} (hx : x ∈ F) : x ^ 2 = 1 ∨ x ^ 3 = 1 ∨ x ^ 5 = 1 := by
   obtain ⟨a, rfl⟩ := exists_ι e hx
@@ -157,27 +155,22 @@ theorem ncard_involutions : {x : G | x ∈ F ∧ x ^ 2 = 1 ∧ x ≠ 1}.ncard = 
   ext a
   simp
 
-theorem isSimpleGroup : IsSimpleGroup F :=
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  e.isSimpleGroup
-
 theorem card_ne_fifteen {K : Subgroup G} (hK : K ≤ F) : Nat.card K ≠ 15 := by
   intro h15
-  have : IsSimpleGroup F := isSimpleGroup e
+  have : IsSimpleGroup F := a5_simple e
   set K' := K.subgroupOf F
   have hK' : Nat.card K' = 15 := by
     rw [← h15]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
   have hidx : K'.index = 4 := by
     have := K'.index_mul_card
-    rw [hK', card_eq e] at this
+    rw [hK', card_of_alt5 e] at this
     omega
   have : K'.FiniteIndex := ⟨by rw [hidx]; norm_num⟩
   have hdvd := Subgroup.index_normalCore_dvd_factorial_index K'
   rw [hidx] at hdvd
   rcases (Subgroup.normalCore_normal K').eq_bot_or_eq_top with hb | ht
-  · rw [hb, Subgroup.index_bot, card_eq e] at hdvd
+  · rw [hb, Subgroup.index_bot, card_of_alt5 e] at hdvd
     revert hdvd
     decide
   · have hle := Subgroup.normalCore_le K'
@@ -187,7 +180,7 @@ theorem card_ne_fifteen {K : Subgroup G} (hK : K ≤ F) : Nat.card K ≠ 15 := b
 
 theorem card_odd {K : Subgroup G} (hK : K ≤ F) (hodd : Odd (Nat.card K)) :
     Nat.card K = 1 ∨ Nat.card K = 3 ∨ Nat.card K = 5 := by
-  have hdvd : Nat.card K ∣ 60 := card_eq e ▸ Subgroup.card_dvd_of_le hK
+  have hdvd : Nat.card K ∣ 60 := card_of_alt5 e ▸ Subgroup.card_dvd_of_le hK
   have h15 := card_ne_fifteen e hK
   have hle : Nat.card K ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
   obtain ⟨k, hk⟩ := hodd
@@ -208,10 +201,10 @@ theorem sq_eq_one_of_pow {x : G} (hx : x ∈ F) {n : ℕ} (hn : x ^ 2 ^ n = 1) :
 
 theorem card_dvd_four_of_isPGroup {P : Subgroup G} (hP : P ≤ F) (hP2 : IsPGroup 2 P) :
     Nat.card P ∣ 4 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [card_eq e]; norm_num)
+  have : Finite F := Nat.finite_of_card_ne_zero (by rw [card_of_alt5 e]; norm_num)
   have : Finite P := Finite.of_injective _ (Subgroup.inclusion_injective hP)
   obtain ⟨n, hn⟩ := hP2.exists_card_eq
-  have hdvd : Nat.card P ∣ 60 := card_eq e ▸ Subgroup.card_dvd_of_le hP
+  have hdvd : Nat.card P ∣ 60 := card_of_alt5 e ▸ Subgroup.card_dvd_of_le hP
   rw [hn] at hdvd ⊢
   have hn2 : n ≤ 2 := by
     by_contra hlt
@@ -222,7 +215,7 @@ theorem card_dvd_four_of_isPGroup {P : Subgroup G} (hP : P ≤ F) (hP2 : IsPGrou
 
 theorem inf_centralizer_eq {V : Subgroup G} (hV : V ≤ F) (hV4 : Nat.card V = 4) :
     F ⊓ Subgroup.centralizer (V : Set G) = V := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [card_eq e]; norm_num)
+  have : Finite F := Nat.finite_of_card_ne_zero (by rw [card_of_alt5 e]; norm_num)
   have : Finite V := Nat.finite_of_card_ne_zero (by rw [hV4]; norm_num)
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV4]; norm_num)
   have hsq : ∀ x ∈ V, x ^ 2 = 1 := by
@@ -314,7 +307,7 @@ theorem eq_bot_of_normalized {L : Subgroup G} (hL : L ≤ F) (hodd : Odd (Nat.ca
     (hb1 : b ≠ 1) (hab : a ≠ b) (hc : a * b = b * a)
     (haL : a ∈ Subgroup.normalizer (L : Set G)) (hbL : b ∈ Subgroup.normalizer (L : Set G)) :
     L = ⊥ := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [card_eq e]; norm_num)
+  have : Finite F := Nat.finite_of_card_ne_zero (by rw [card_of_alt5 e]; norm_num)
   have : Finite L := Finite.of_injective _ (Subgroup.inclusion_injective hL)
   by_contra hne
   obtain ⟨y, hyL, hy1⟩ : ∃ y ∈ L, y ≠ 1 := by

@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
 public import Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.MultipleTransitivity
 
 namespace CFSG
 end CFSG
@@ -67,7 +68,7 @@ private theorem gl_center_of_projective_fixed (K : Type*) [Field K] [Finite K]
     calc
       A.1 = LinearMap.toMatrix' f := by
         change A.1 = LinearMap.toMatrix' (Matrix.toLin' A.1)
-        rw [LinearMap.toMatrix'_toLin']
+        rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
       _ = (algebraMap K (Module.End K (Fin 2 → K)) a).toMatrix' :=
         congrArg LinearMap.toMatrix' ha'
       _ = Matrix.scalar (Fin 2) a := LinearMap.toMatrix'_algebraMap a
@@ -114,40 +115,6 @@ private theorem pgl_two_pretransitive (K : Type*) [Field K] [Finite K] :
           simp only [hvact] }
   exact @MulAction.IsPretransitive.of_embedding _ _ _ _ _ _ _ _ q f (Fin 2)
     Function.surjective_id inferInstance
-
-public theorem center_eq_bot_of_two_pretransitive
-    {G X : Type*} [Group G] [MulAction G X] [FaithfulSMul G X]
-    (h2 : MulAction.IsMultiplyPretransitive G X 2)
-    (hcard : 3 ≤ Nat.card X) :
-    Subgroup.center G = ⊥ := by
-  apply le_bot_iff.mp
-  intro z hz
-  apply Subgroup.mem_bot.mpr
-  apply (@FaithfulSMul.eq_of_smul_eq_smul G X _
-    (inferInstance : FaithfulSMul G X) z (1 : G))
-  intro x
-  by_contra hzx
-  have hpair : ({x, z • x} : Set X).ncard = 2 :=
-    Set.ncard_pair (show x ≠ z • x by
-      intro h
-      apply hzx
-      simpa using h.symm)
-  have hlt : ({x, z • x} : Set X).ncard < (Set.univ : Set X).ncard := by
-    rw [hpair, Set.ncard_univ]
-    omega
-  obtain ⟨y, hy⟩ := Set.exists_mem_notMem_of_ncard_lt_ncard hlt
-  have hyx : y ≠ x := by
-    intro h
-    exact hy.2 (by simp [h])
-  obtain ⟨g, hgx, hgy⟩ :=
-    (MulAction.is_two_pretransitive_iff.mp h2) hzx hyx
-  have hfix : g • (z • x) = z • x := by
-    calc
-      g • (z • x) = (g * z) • x := by rw [smul_smul]
-      _ = (z * g) • x := by rw [Subgroup.mem_center_iff.mp hz g]
-      _ = z • (g • x) := by rw [smul_smul]
-      _ = z • x := by simpa using congrArg (fun q : X => z • q) hgy
-  exact hy.2 (by simp [hgx.symm.trans hfix])
 
 /-- The center of `PGL₂(K)` is trivial for every finite field `K`. -/
 public theorem pgl2_center_eq_bot (K : Type*) [Field K] [Finite K] :

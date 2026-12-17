@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Group.Pointwise.Set.Card
 public import CFSG.FeitThompson.Representations.CanonicalPiSetComponent
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 open Pointwise
 
@@ -21,13 +22,9 @@ theorem mem_conjAct_smul_set_iff {S : Set G} :
     x ∈ ConjAct.toConjAct h • S ↔ h⁻¹ * x * h ∈ S := by
   rw [Set.mem_smul_set_iff_inv_smul_mem, ← map_inv, ConjAct.toConjAct_smul, inv_inv]
 
-theorem conjAct_smul_set_eq_conj_image (g : G) (S : Set G) :
-    ConjAct.toConjAct g • S = MulAut.conj g '' S := by
-  rw [← Set.image_smul]; rfl
-
 theorem mem_normalizer_iff_conjAct_smul_eq {S : Set G} :
     h ∈ Subgroup.normalizer S ↔ ConjAct.toConjAct h • S = S := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq, conjAct_smul_set_eq_conj_image]
+  rw [Subgroup.mem_normalizer_iff_conj_image_eq, conjAct_smul_set]
 
 def centralizerCoset (H : Subgroup G) (a : G) : Set G :=
   ((H ⊓ Subgroup.centralizer {a} : Subgroup G) : Set G) * {a}

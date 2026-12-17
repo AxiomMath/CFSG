@@ -27,7 +27,7 @@ theorem dichotomy_19 {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L K : Subgrou
   by_cases hex : ∃ m ∈ D.M, L.map (MulAut.conj m).toMonoidHom = K
   · left
     obtain ⟨m, hm, hmK⟩ := hex
-    refine ⟨le_antisymm ?_ (sup_le (TwelveTwentyThree.le_conjClosure D.M L) ?_),
+    refine ⟨le_antisymm ?_ (sup_le (InS3.Campbell340.le_conjClosure_self D.M L) ?_),
       m⁻¹, D.M.inv_mem hm, ?_⟩
     · refine iSup₂_le fun J hJ => ?_
       obtain ⟨g, hg, rfl⟩ := hJ

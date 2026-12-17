@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Parrott.ZFusionControl
 import all CFSG.RankThree.GF2n.Parrott.ZFusionControl
 public import CFSG.GroupTheory.CentralizerSylowFusion
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,11 +15,6 @@ namespace CFSG.RankThree.GF2n.Parrott
 open CFSG CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-private theorem conj_z_eq_of_mem_H {y : G} (hy : y ∈ H z) : y * z * y⁻¹ = z := by
-  rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff] at hy
-  rw [hy, mul_inv_cancel_right]
 
 omit [Finite G] in
 private theorem centerIn_H_le_centerIn_J (h : Tim79a.ParrottHyp z) :
@@ -84,7 +81,7 @@ theorem mem_H_of_conj_z_mem_centerIn (h : Tim79a.ParrottHyp z) {g : G}
     rw [← hCsub]
     exact index_centralizer_centerIn_subgroupOf_le_two h
   have hcard : Nat.card Hy = Nat.card (H z) := by
-    have := CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj
+    have := natCard_centralizer_eq_of_isConj
       (isConj_iff.mpr ⟨g, rfl⟩ : IsConj z (g * z * g⁻¹))
     rw [H_eq_centralizer]
     exact this.symm

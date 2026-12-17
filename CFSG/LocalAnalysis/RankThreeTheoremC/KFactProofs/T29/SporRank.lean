@@ -3,12 +3,29 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
 public import CFSG.RankThree.Asc83Table.Reduction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294SporRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Assembly
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Transitive
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+public import Certificates.Certificate8019
+public import Certificates.Data.CFSGNative.SectionRank.HeLocal
+public meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -41,7 +58,7 @@ theorem spor_pRank_le_two_of_order
   have b' : NativeSporadic.Carrier s ≃* (CFSGIndex.sporadic s).Group := b
   have : Finite (NativeSporadic.Carrier s) := Finite.of_equiv _ b'.symm.toEquiv
   have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier s)) ≤ 2 :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three
+    TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three
       (by rw [card_carrier_eq_sporadicOrder hs]; exact hord)
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) b'] at h2
   exact h2
@@ -68,7 +85,7 @@ theorem spor_pRank_ne_three
     [Finite (CFSGIndex.sporadic s).Group] :
     CFSG.Open.pRank 3 (⊤ : Subgroup (CFSGIndex.sporadic s).Group) ≠ 3 := by
   intro h3
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   have big : (∃ E : Subgroup (NativeSporadic.Carrier s),
       CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 4) → False := fun hE => by
     have := four_le_pRank_of_elem s hbr hE
@@ -99,7 +116,7 @@ theorem spor_pRank_ne_three
     have := spor_pRank_le_two_of_order .J1 (by decide) (by decide) hbr
     omega
   case J2 =>
-    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     have hord : (Nat.card (NativeSporadic.Carrier .J2)).factorization 3 = 3 :=
       spor_factorization_three (by decide) (by decide)
     have := spor_pRank_le_two_of_witness .J2 hbr x y hord hx hy hzx hzy hz
@@ -114,31 +131,31 @@ theorem spor_pRank_ne_three
   case HS =>
     have := spor_pRank_le_two_of_order .HS (by decide) (by decide) hbr
     omega
-  case McL => exact (big CFSG.SectionRank.McL_elementary_three_rank_four).elim
+  case McL => exact (big CertificateChecks.KernelLocalQT.mcl_elem).elim
   case He =>
-    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     have hord : (Nat.card (NativeSporadic.Carrier .He)).factorization 3 = 3 :=
       spor_factorization_three (by decide) (by decide)
     have := spor_pRank_le_two_of_witness .He hbr x y hord hx hy hzx hzy hz
     omega
   case Ru =>
-    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     have hord : (Nat.card (NativeSporadic.Carrier .Ru)).factorization 3 = 3 :=
       spor_factorization_three (by decide) (by decide)
     have := spor_pRank_le_two_of_witness .Ru hbr x y hord hx hy hzx hzy hz
     omega
-  case Suz => exact (big CFSG.SectionRank.Suz_elementary_three_rank_four).elim
-  case ONan => exact (big CFSG.SectionRank.ON_elementary_three_rank_four).elim
-  case Co1 => exact (big CFSG.SectionRank.Co1_elementary_three_rank_four).elim
-  case Co2 => exact (big CFSG.SectionRank.Co2_elementary_three_rank_four).elim
-  case Co3 => exact (big CFSG.SectionRank.Co3_elementary_three_rank_four).elim
-  case Fi22 => exact (big CFSG.SectionRank.Fi22_elementary_three_rank_four).elim
-  case Fi23 => exact (big CFSG.SectionRank.Fi23_elementary_three_rank_four).elim
+  case Suz => exact (big CertificateChecks.KernelLocalQT.suz_elem).elim
+  case ONan => exact (big CertificateChecks.KernelLocalQT.on_elem).elim
+  case Co1 => exact (big CertificateChecks.KernelLocalQT.co1_elem).elim
+  case Co2 => exact (big CertificateChecks.KernelLocalQT.co2_elem).elim
+  case Co3 => exact (big CertificateChecks.KernelLocalQT.co3_elem).elim
+  case Fi22 => exact (big CertificateChecks.KernelLocalQT.fi22_elem).elim
+  case Fi23 => exact (big CertificateChecks.KernelLocalQT.fi23_elem).elim
   case Fi24Prime => exact (big CFSG.SectionRank.Fi24prime_elementary_three_rank_four).elim
-  case HN => exact (big CFSG.SectionRank.HN_elementary_three_rank_four).elim
-  case Ly => exact (big CFSG.SectionRank.Ly_elementary_three_rank_four).elim
-  case Th => exact (big CFSG.SectionRank.Th_elementary_three_rank_four).elim
-  case B => exact (big CFSG.SectionRank.B_elementary_three_rank_four).elim
+  case HN => exact (big CertificateChecks.KernelLocalQT.hn_elem).elim
+  case Ly => exact (big CertificateChecks.KernelLocalQT.ly_elem).elim
+  case Th => exact (big CertificateChecks.KernelLocalQT.th_elem).elim
+  case B => exact (big CFSG.KC.BM.E35Group.elemAbelian_three_four_B).elim
   case M =>
     have hM : ∀ [Finite (CFSGIndex.sporadic SporadicName.M).Group],
         4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (CFSGIndex.sporadic SporadicName.M).Group) :=

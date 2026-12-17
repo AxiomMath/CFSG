@@ -2,7 +2,10 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
-import Mathlib.NumberTheory.Basic
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.RingTheory.Ideal.Span
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,36 +28,12 @@ private theorem nsf_isCyclic {G : Type*} [Group G] [Finite G] {P : Subgroup G}
   rw [card_map_of_injective P.subtype_injective, hcard] at h
   norm_num at h
 
-private theorem nsf_exists_conj_eq_zpow {G : Type*} [Group G] {P : Subgroup G} (hcyc : IsCyclic P)
-    {n : G} (hn : n ∈ normalizer (P : Set G)) : ∃ k : ℤ, ∀ g ∈ P, n * g * n⁻¹ = g ^ k := by
-  let σ : P →* P :=
-    { toFun := fun g => ⟨n * g * n⁻¹, (mem_normalizer_iff.mp hn g).mp g.2⟩
-      map_one' := by ext; simp
-      map_mul' := fun a b => by ext; simp [mul_assoc] }
-  obtain ⟨k, hk⟩ := MonoidHom.map_cyclic σ
-  refine ⟨k, fun g hg => ?_⟩
-  have := congrArg Subtype.val (hk ⟨g, hg⟩)
-  simpa [σ] using this
-
-private theorem nsf_pow_conj {G : Type*} [Group G] {P : Subgroup G} {n : G} {k : ℤ}
-    (hk : ∀ g ∈ P, n * g * n⁻¹ = g ^ k) (j : ℕ) :
-    ∀ g ∈ P, n ^ j * g * (n ^ j)⁻¹ = g ^ (k ^ j) := by
-  induction j with
-  | zero => intro g _; simp
-  | succ j ih =>
-    intro g hg
-    calc n ^ (j + 1) * g * (n ^ (j + 1))⁻¹ = n * (n ^ j * g * (n ^ j)⁻¹) * n⁻¹ := by group
-      _ = n * g ^ (k ^ j) * n⁻¹ := by rw [ih g hg]
-      _ = (n * g * n⁻¹) ^ (k ^ j) := by rw [conj_zpow]
-      _ = (g ^ k) ^ (k ^ j) := by rw [hk g hg]
-      _ = g ^ (k ^ (j + 1)) := by rw [← zpow_mul, pow_succ']
-
 private theorem nsf_normalizer_le_centralizer {G : Type*} [Group G] [Finite G]
     (P : Sylow 3 G) (hcyc : IsCyclic (P : Subgroup G))
     (h3 : 3 ∣ Nat.card (P : Subgroup G)) (hcent : ∀ x y : G, orderOf x = 3 → x * y = y * x) :
     normalizer P ≤ centralizer (P : Set G) := by
   intro n hn
-  obtain ⟨k, hk⟩ := nsf_exists_conj_eq_zpow hcyc hn
+  obtain ⟨k, hk⟩ := exists_zpow_of_mem_normalizer hcyc hn
   obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' 3 h3
   have hc' : orderOf (c : G) = 3 := by rw [orderOf_coe]; exact hc
   have hk1 : (3 : ℤ) ∣ k - 1 := by

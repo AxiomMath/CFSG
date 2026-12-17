@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6X.End4Frame
 public import CFSG.CGT.PushingUpLit.CGT6X.K7aOrth
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -218,36 +220,9 @@ section SLRel
 
 variable {K : Type} [Field K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
 
-omit [CharP K 2] in
-include hω in
-theorem l34_ω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
+@[expose] def l34dSL : SpecialLinearGroup (Fin 3) K := ⟨l34D ω, l34_det_D (omega_cube hω)⟩
 
-omit [CharP K 2] in
-include hω in
-theorem l34_ω2_cube : (ω ^ 2) ^ 3 = 1 := by
-  have h := l34_ω3 hω
-  calc (ω ^ 2) ^ 3 = (ω ^ 3) ^ 2 := by ring
-    _ = 1 := by rw [h, one_pow]
-
-omit [CharP K 2] in
-include hω in
-theorem l34_ω_ne_zero : ω ≠ 0 := by
-  intro h
-  have := l34_ω3 hω
-  rw [h] at this
-  norm_num at this
-
-include hω in
-theorem l34_ω_ne_one : ω ≠ 1 := by
-  intro h
-  rw [h] at hω
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have : (1 : K) = 0 := by linear_combination hω - h2
-  exact one_ne_zero this
-
-@[expose] def l34dSL : SpecialLinearGroup (Fin 3) K := ⟨l34D ω, l34_det_D (l34_ω3 hω)⟩
-
-@[expose] def l34diSL : SpecialLinearGroup (Fin 3) K := ⟨l34Di ω, l34_det_Di (l34_ω3 hω)⟩
+@[expose] def l34diSL : SpecialLinearGroup (Fin 3) K := ⟨l34Di ω, l34_det_Di (omega_cube hω)⟩
 
 @[expose] def l34omSL : SpecialLinearGroup (Fin 3) K := ⟨l34O, l34_det_O⟩
 
@@ -255,14 +230,14 @@ theorem l34_ω_ne_one : ω ≠ 1 := by
 
 @[expose] def l34fSL : SpecialLinearGroup (Fin 3) K := ⟨l34F ω, l34_det_F hω⟩
 
-@[expose] def l34f1SL : SpecialLinearGroup (Fin 3) K := ⟨l34F1 ω, l34_det_F1 hω (l34_ω3 hω)⟩
+@[expose] def l34f1SL : SpecialLinearGroup (Fin 3) K := ⟨l34F1 ω, l34_det_F1 hω (omega_cube hω)⟩
 
-@[expose] def l34f2SL : SpecialLinearGroup (Fin 3) K := ⟨l34F2 ω, l34_det_F2 hω (l34_ω3 hω)⟩
+@[expose] def l34f2SL : SpecialLinearGroup (Fin 3) K := ⟨l34F2 ω, l34_det_F2 hω (omega_cube hω)⟩
 
 @[expose] noncomputable def l34zSL : SpecialLinearGroup (Fin 3) K :=
-  scalarElement (Units.mk0 (ω ^ 2) (pow_ne_zero 2 (l34_ω_ne_zero hω)))
+  scalarElement (Units.mk0 (ω ^ 2) (pow_ne_zero 2 (root_ne_zero hω)))
     (Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one]
-                   exact l34_ω2_cube hω))
+                   exact StandardType.L613C3.omega_sq_cube hω))
 
 omit [CharP K 2] in
 theorem l34_oi : (l34oiSL : SpecialLinearGroup (Fin 3) K) = (l34omSL)⁻¹ := by
@@ -271,14 +246,14 @@ theorem l34_oi : (l34oiSL : SpecialLinearGroup (Fin 3) K) = (l34omSL)⁻¹ := by
 
 omit [CharP K 2] in
 theorem l34_di : l34diSL hω = (l34dSL hω)⁻¹ := by
-  have h : l34dSL hω * l34diSL hω = 1 := Subtype.ext (l34_DDi (l34_ω3 hω))
+  have h : l34dSL hω * l34diSL hω = 1 := Subtype.ext (l34_DDi (omega_cube hω))
   exact (inv_eq_of_mul_eq_one_right h).symm
 
 omit [CharP K 2] in
 theorem l34_d3 : l34dSL hω ^ 3 = 1 := by
   apply Subtype.ext
   rw [SpecialLinearGroup.coe_pow, pow_three']
-  exact l34_cubeD (l34_ω3 hω)
+  exact l34_cubeD (omega_cube hω)
 
 omit [CharP K 2] in
 theorem l34_o3 : (l34omSL : SpecialLinearGroup (Fin 3) K) ^ 3 = 1 := by
@@ -287,19 +262,19 @@ theorem l34_o3 : (l34omSL : SpecialLinearGroup (Fin 3) K) ^ 3 = 1 := by
   exact l34_cubeO
 
 theorem l34_rel_a : l34fSL hω * l34dSL hω = l34oiSL * l34fSL hω :=
-  Subtype.ext (l34_I1 (l34_ω3 hω))
+  Subtype.ext (l34_I1 (omega_cube hω))
 
 theorem l34_rel_b : l34f1SL hω * l34dSL hω = (l34diSL hω * l34oiSL) * l34f1SL hω :=
-  Subtype.ext (l34_I2 (l34_ω3 hω))
+  Subtype.ext (l34_I2 (omega_cube hω))
 
 theorem l34_rel_c : l34f2SL hω * l34dSL hω = (l34dSL hω * l34oiSL) * l34f2SL hω :=
-  Subtype.ext (l34_I3 (l34_ω3 hω))
+  Subtype.ext (l34_I3 (omega_cube hω))
 
 omit [CharP K 2] in
 theorem l34_rel_d : l34omSL * l34dSL hω = l34zSL hω * (l34dSL hω * l34omSL) := by
   apply Subtype.ext
   show l34O * l34D ω = (scalar (Fin 3) (ω ^ 2)) * (l34D ω * l34O)
-  rw [l34_I4 (l34_ω3 hω), Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul]
+  rw [l34_I4 (omega_cube hω), Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul]
 
 omit [CharP K 2] in
 theorem l34_z_mem : l34zSL hω ∈ scalars 3 K := scalarElement_mem_scalars _ _
@@ -310,8 +285,8 @@ theorem l34_phi_d_mem_orth : phiFr (0 : K) (l34dSL hω) ∈ orthSL K := by
   have h2 : ((l34dSL hω : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       !![1, 0, 0; 0, ω, 0; 0, 0, ω ^ 2] := rfl
   rw [h2, h1, tm_transpose, tm_mul]
-  have e1 : ω * ω ^ 2 = 1 := by linear_combination l34_ω3 hω
-  have e2 : ω ^ 2 * ω = 1 := by linear_combination l34_ω3 hω
+  have e1 : ω * ω ^ 2 = 1 := by linear_combination omega_cube hω
+  have e2 : ω ^ 2 * ω = 1 := by linear_combination omega_cube hω
   rw [e1, e2, mul_one]
   exact tm_one 0
 
@@ -326,7 +301,7 @@ theorem l34_phi_d_not_scalar : phiFr (0 : K) (l34dSL hω) ∉ scalars 3 K := by
   have h00 := congrArg (fun g : SpecialLinearGroup (Fin 3) K =>
     (g : Matrix (Fin 3) (Fin 3) K) 0 0) h1
   simp [l34dSL, l34D, scalarElement] at h11 h00
-  exact l34_ω_ne_one hω (h11.trans h00.symm)
+  exact omega_ne_one hω (h11.trans h00.symm)
 
 end SLRel
 

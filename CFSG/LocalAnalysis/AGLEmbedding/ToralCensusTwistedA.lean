@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedACore
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedASetup
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubPrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.AGLEmbedding.ParabPrime (perfectJoin)
 
 namespace ToralCensus
-
-theorem three_dvd_two_pow_sub_one_or_add_one (f : ℕ) : 3 ∣ 2 ^ f - 1 ∨ 3 ∣ 2 ^ f + 1 := by
-  rcases Nat.even_or_odd f with ⟨k, rfl⟩ | hf
-  · left
-    have := Nat.sub_dvd_pow_sub_pow 4 1 k
-    rwa [one_pow, show (4 : ℕ) ^ k = 2 ^ (k + k) by rw [← two_mul, pow_mul]; norm_num] at this
-  · right
-    have := Odd.nat_add_dvd_pow_add_pow 2 1 hf
-    rwa [one_pow] at this
 
 theorem prime_dvd_sub_or_add_of_dvd_sq_sub_one {p q : ℕ} (hp : p.Prime) (h : p ∣ q ^ 2 - 1) :
     p ∣ q - 1 ∨ p ∣ q + 1 := by
@@ -88,7 +80,7 @@ theorem fixThreeVoid_isLieOf_twistedA : FixThreeVoid (IsLieOf IdxTwistedA) := by
   obtain ⟨d, hd, ⟨e⟩⟩ := hX
   obtain ⟨K, _, _, f, h, r, ε, J', T, t, hr, hε, -, hT, hJ', ht, hfix, -, hjoin, hcyc⟩ :=
     ToralCensus.exists_hypData hD.parab d hd e (Subgroup.mem_sup_left hD.mem) hD.pow hD.fix
-  rcases ToralCensus.three_dvd_two_pow_sub_one_or_add_one f with h3 | h3
+  rcases StandardType.ltqS1_three_dvd f with h3 | h3
   · exact ToralCensus.false_of_dvd_sub_one_hyp h hr hε Nat.prime_three (by norm_num) h3 T hT hJ'
       ht hfix (hjoin hD.join) (hcyc (ToralCensus.coprime_two_pow_add_one_of_dvd_sub_one
         Nat.prime_three (by norm_num) h3) hD.cyc)

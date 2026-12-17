@@ -48,7 +48,7 @@ theorem thmA (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (hκ : d.
       tw.qq_eq_one h49 hd hz (by simp [qq, h1])
         ⟨u, huV, huε, qq_u_one hd tw huV hfix (Or.inl rfl)⟩
     have hsq : ∀ v ∈ d.s56V, v * v = 1 := fun v hv => by simpa [qq] using hq v hv
-    exact Or.inl ⟨h1, hcard, fun a ha b hb => comm_of_sq_eq_one hsq ha hb, hsq⟩
+    exact Or.inl ⟨h1, hcard, fun a ha b hb => ClassicalInvolution.Asc77.T7T.comm_of_sq_eq_one hsq ha hb, hsq⟩
   ·
     have tw := twist_eps h49 hd hz h2
     have hz₀ : qq d.s56Eps z₀ = 1 := by

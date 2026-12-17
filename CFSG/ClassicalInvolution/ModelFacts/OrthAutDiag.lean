@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutToral
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutPin
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -260,7 +261,7 @@ theorem exists_diag_form (hm : 5 ≤ m)
       exact (DFunLike.congr_fun (spinAction_comp_longSL2 Fr h01 s₀ (!t₀)) B).symm
     rw [hLB, hgL, hgL, hgL, hgL]
     exact hα₁c.comm_sq hα₁2 _ x
-  obtain ⟨i₂, hi20, hi21⟩ := exists_ne_and_ne (show 3 ≤ m by omega) i₀ i₁
+  obtain ⟨i₂, hi20, hi21⟩ := exists_ne_ne (show 3 ≤ m by omega) i₀ i₁
   have hI4 : ∀ x, gL (gL (eichler Q (Fr.vec i₂ false) (Fr.vec i₁ (!t₀)) x)) =
       eichler Q (Fr.vec i₂ false) (Fr.vec i₁ (!t₀)) (gL (gL x)) := by
     intro x

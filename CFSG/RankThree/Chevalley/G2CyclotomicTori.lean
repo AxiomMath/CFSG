@@ -5,6 +5,9 @@ public import CFSG.RankThree.Chevalley.G2F4FiniteFieldFixedMatrices
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 public import CFSG.LieType.AlgebraicGroups.AllCharacteristicLang
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
 
 public noncomputable section
 
@@ -41,11 +44,6 @@ theorem T0_equations_iff {M : Type*} [CommGroup M] (q k : ℤ) (hk : k = 1 ∨ k
       ring
 
 variable {L : Type} [Field L]
-
-theorem rootChar_G2 (c : Fin Tag.G2.rank → Lˣ) (v : Fin Tag.G2.rank → ℤ) :
-    rootChar c v = c g2ia ^ v g2ia * c g2ir ^ v g2ir := by
-  rw [rootChar]
-  exact Fin.prod_univ_two (fun i => c i ^ v i)
 
 theorem rootChar_pow_tuple {τ : Tag} (c : Fin τ.rank → Lˣ) (m : ℕ) (v : Fin τ.rank → ℤ) :
     rootChar (c ^ m) v = rootChar c v ^ m := by
@@ -86,10 +84,10 @@ theorem g2_eq_smul_add (v : Fin Tag.G2.rank → ℤ) : v = v g2ia • g2a + v g2
   rcases fin_G2_cases j with rfl | rfl <;> simp [g2a_ia, g2a_ir, g2r_ia, g2r_ir]
 
 theorem rootChar_g2a (c : Fin Tag.G2.rank → Lˣ) : rootChar c g2a = c g2ia := by
-  rw [rootChar_G2, g2a_ia, g2a_ir, zpow_one, zpow_zero, mul_one]
+  rw [PartOne.KFU.rootChar_g2, g2a_ia, g2a_ir, zpow_one, zpow_zero, mul_one]
 
 theorem rootChar_g2r (c : Fin Tag.G2.rank → Lˣ) : rootChar c g2r = c g2ir := by
-  rw [rootChar_G2, g2r_ia, g2r_ir, zpow_zero, zpow_one, one_mul]
+  rw [PartOne.KFU.rootChar_g2, g2r_ia, g2r_ir, zpow_zero, zpow_one, one_mul]
 
 theorem zpow_natCast_zpow_comm {M : Type*} [CommGroup M] (x : M) (m : ℤ) (q : ℕ) :
     (x ^ (q : ℤ)) ^ m = (x ^ m) ^ q := by
@@ -102,9 +100,9 @@ theorem forall_rootChar_iff_G2 {c : Fin Tag.G2.rank → Lˣ} {q : ℕ} {w : Weyl
       (c g2ia ^ (3 - k) * c g2ir ^ (3 : ℤ) = c g2ia ^ (q : ℤ) ∧
         (c g2ia)⁻¹ * c g2ir ^ (-k) = c g2ir ^ (q : ℤ)) := by
   have e1 : rootChar c (w • g2a) = c g2ia ^ (3 - k) * c g2ir ^ (3 : ℤ) := by
-    rw [hw1, rootChar_add, rootChar_zsmul, rootChar_zsmul, rootChar_g2a, rootChar_g2r]
+    rw [hw1, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_g2a, rootChar_g2r]
   have e2 : rootChar c (w • g2r) = (c g2ia)⁻¹ * c g2ir ^ (-k) := by
-    rw [hw2, rootChar_add, rootChar_zsmul, rootChar_zsmul, rootChar_g2a, rootChar_g2r,
+    rw [hw2, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_g2a, rootChar_g2r,
       zpow_neg_one]
   constructor
   · intro h
@@ -114,8 +112,8 @@ theorem forall_rootChar_iff_G2 {c : Fin Tag.G2.rank → Lˣ} {q : ℕ} {w : Weyl
   · rintro ⟨h1, h2⟩ v
     conv_lhs => rw [g2_eq_smul_add v]
     conv_rhs => rw [g2_eq_smul_add v]
-    rw [smul_add, smul_comm w (v g2ia), smul_comm w (v g2ir), rootChar_add, rootChar_zsmul,
-      rootChar_zsmul, e1, e2, h1, h2, rootChar_add, rootChar_zsmul, rootChar_zsmul, rootChar_g2a,
+    rw [smul_add, smul_comm w (v g2ia), smul_comm w (v g2ir), rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, e1, e2, h1, h2, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_g2a,
       rootChar_g2r, mul_pow, zpow_natCast_zpow_comm, zpow_natCast_zpow_comm]
 
 theorem smul_ne_of_G2_rot {w : WeylGroup .G2} {k : ℤ} (hk : k = 1 ∨ k = 2)
@@ -225,29 +223,6 @@ theorem cyclicTorus_le_torusGroup (m : ℤ) (d : ℕ) :
   rintro _ ⟨ζ, -, rfl⟩
   exact (hdiag B hB _).2.1
 
-theorem torusGroup_le_adjointGroup_G2 {M : Type} [Field M] :
-    torusGroup .G2 M ≤ adjointGroup .G2 M := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact torusElt_mem_adjointGroup i t
-
-theorem map_conj_centralizer_singleton_eq {G : Type*} [Group G] (g x : G) :
-    (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer {g * x * g⁻¹} := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    calc g * z * g⁻¹ * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-      _ = g * (x * z) * g⁻¹ := by rw [hz]
-      _ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by group⟩
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-      _ = x * (g⁻¹ * y * g) := by group
-
 theorem centralizer_le_comap_conj {L : Type} [Field L] {C : Type*} [Group C]
     (ι : C →* ModGL .G2 L) (F : L →+* L) {n g : ModGL .G2 L} (hgG : g ∈ adjointGroup .G2 L)
     (hFg : Units.map (entrywiseHom F) g = g * n)
@@ -327,7 +302,7 @@ theorem cyclotomic_core (K : Type) [Field K] [Finite K] {k : ℤ} (hk : k = 1 �
   set m : ℤ := -((q : ℤ) + k) with hm
   set T₀ := cyclicTorus (L := L) m d with hT₀
   have hT₀H : T₀ ≤ torusGroup .G2 L := cyclicTorus_le_torusGroup m d
-  have hHG : torusGroup .G2 L ≤ adjointGroup .G2 L := torusGroup_le_adjointGroup_G2
+  have hHG : torusGroup .G2 L ≤ adjointGroup .G2 L := AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint
   have hHcomm := (triangular_borel_structure.{0, 0} .G2 L).1
   have hchar : ∀ u ∈ torusGroup .G2 L,
       (n * Units.map (entrywiseHom F) u * n⁻¹ = u ↔ u ∈ T₀) := by
@@ -337,7 +312,7 @@ theorem cyclotomic_core (K : Type) [Field K] [Finite K] {k : ℤ} (hk : k = 1 �
       T0_equations_iff (q : ℤ) k hk, rootDiagUnit_mem_cyclicTorus_iff, ← hd, zpow_natCast]
   have hqK : ((q : ℕ) : K) = 0 := by
     rw [hq, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hdK : (d : K) = 1 := by
     have h := congrArg (Int.cast : ℤ → K) hd
     push_cast at h
@@ -538,7 +513,7 @@ theorem odd_G2_cyclotomic_three_six_tori_and_prime_centralizers (K : Type) [Fiel
       ring
   have hconjT : ∀ P : Subgroup (adjointGroup .G2 K), IsPGroup p P →
       ∃ g : adjointGroup .G2 K, P.map (MulAut.conj g).toMonoidHom ≤ T := fun P hP =>
-    exists_conj_map_le_of_not_dvd_index hidx hP
+    exists_conj_map_le hidx hP
   refine ⟨T, hcyc, hcard, ?_, fun P hP => ?_, fun x hx => ?_⟩
   · obtain ⟨S₀⟩ : Nonempty (Sylow p T) := inferInstance
     have hS : IsPGroup p ((S₀ : Subgroup T).map T.subtype) := S₀.isPGroup.map T.subtype
@@ -561,7 +536,7 @@ theorem odd_G2_cyclotomic_three_six_tori_and_prime_centralizers (K : Type) [Fiel
       rw [← MulAut.conj_apply, ← MulEquiv.coe_toMonoidHom,
         orderOf_injective _ (MulAut.conj g).injective x, hx]
     have hmap : (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom = T := by
-      rw [map_conj_centralizer_singleton_eq, hcent _ hxT hto]
+      rw [map_conj_cen, hcent _ hxT hto]
     have e : Subgroup.centralizer ({x} : Set (adjointGroup .G2 K)) ≃* T :=
       (Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective).trans
         (MulEquiv.subgroupCongr hmap)

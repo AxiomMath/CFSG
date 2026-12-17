@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredE6Aux3
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -15,7 +17,7 @@ set_option linter.unusedSectionVars false
 theorem commute_of_facts {α β : V6} (hα : α ∈ rootFinset Tag.E6) (hβ : β ∈ rootFinset Tag.E6)
     (hne : α ≠ β) (hne' : α ≠ -β) (hnot : α + β ∉ rootFinset Tag.E6) (F : Type) [Field F]
     (a b : F) : Commute (pinnedX Tag.E6 F α a) (pinnedX Tag.E6 F β b) :=
-  (simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6 (mem_rootFinset.1 hα)
+  (simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced (mem_rootFinset.1 hα)
     (mem_rootFinset.1 hβ) hne hne').2 (fun h => hnot (mem_rootFinset.2 h)) F _
       (mem_rootSubgroup.2 ⟨a, rfl⟩) _ (mem_rootSubgroup.2 ⟨b, rfl⟩)
 
@@ -25,14 +27,11 @@ theorem comm_of_facts {α β : V6} (hα : α ∈ rootFinset Tag.E6) (hβ : β �
     ∀ (F : Type) [Field F] (a b : F), pinnedX Tag.E6 F α a * pinnedX Tag.E6 F β b *
       (pinnedX Tag.E6 F α a)⁻¹ * (pinnedX Tag.E6 F β b)⁻¹ =
         pinnedX Tag.E6 F (α + β) ((commConst Tag.E6 α β (1, 1) : F) * a * b) := by
-  obtain ⟨h1, h2⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6
+  obtain ⟨h1, h2⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced
     (mem_rootFinset.1 hα) (mem_rootFinset.1 hβ) hne hne').1 (mem_rootFinset.1 hr)
   refine ⟨h1, fun F _ a b => ?_⟩
   have := h2 F a b
   rwa [commutatorElement_def] at this
-
-theorem int_unit_ne_zero {F : Type} [Field F] {N : ℤ} (h : N = 1 ∨ N = -1) : (N : F) ≠ 0 := by
-  rcases h with h | h <;> rw [h] <;> simp
 
 @[expose] def PairFacts (γ₁ γ₂ δ₁ δ₂ : V6) : Prop :=
   (γ₁ ∈ rootFinset Tag.E6 ∧ γ₂ ∈ rootFinset Tag.E6 ∧ δ₁ ∈ rootFinset Tag.E6 ∧
@@ -108,7 +107,7 @@ theorem exists_rational_S2 (hK : 3 ≤ Nat.card K) {γ₁ γ₂ δ₁ δ₂ : V6
   have hgl : D.g⁻¹ * baseChangeGL (algebraMap K D.L) l * D.g = y₁ * y₂ * y₁⁻¹ * y₂⁻¹ := by
     rw [hle]
     group
-  refine ⟨l, (TwBasicAux.mem_frame_iff D _ l).2 ⟨hl, ?_⟩, ?_⟩
+  refine ⟨l, (LangLevi.frame_mem_iff D _ l).2 ⟨hl, ?_⟩, ?_⟩
   · rw [hgl, hz]
     have h1 : γ₁ + γ₂ ∈ TwClass.e6Six.S₂ := ⟨mem_rootFinset.1 s₁, fun i hi => (hJ i hi).1⟩
     have h2 : δ₁ + δ₂ ∈ TwClass.e6Six.S₂ := ⟨mem_rootFinset.1 s₂, fun i hi => (hJ i hi).2⟩

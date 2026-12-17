@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityLayerElt
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityEightRest
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutOmPlusFourField
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613KGField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,7 +58,7 @@ theorem conj_mem_largeEvenLayer {g : H} {τ β : MulAut H}
 
 theorem conj_mul_inv_eq (γ : H) {a b : MulAut H} (hab : a⁻¹ = b) :
     (MulAut.conj γ * a)⁻¹ = MulAut.conj (b γ⁻¹) * b := by
-  rw [mul_inv_rev, hab, ← map_inv, D4Rank.mulAut_mul_conj]
+  rw [mul_inv_rev, hab, ← map_inv, aut_mul_conj]
 
 end Fix
 

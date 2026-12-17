@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBTCSteps
 public import CFSG.Quasithin.Vol2.Ch11SecB21Hall
 public import CFSG.Quasithin.Vol2.Ch11SecBTCStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,10 +29,10 @@ theorem pCoreOf_le_normalizer_of_star {H X K : Subgroup G} (hXH : X ≤ H)
   have hrH : r ∈ H := hXH hrX
   have hK'c : cjSub r K ∈ cComp H := by
     have := cComp_map_mulEquiv (MulAut.conj r) hKc
-    rwa [map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer hrH)] at this
+    rwa [map_conj_eq_self (Subgroup.le_normalizer hrH)] at this
   rcases CFSG.LocalCores.distinct_components_commute (isComponent_star hXH hJs hRJ hK'c)
       (isComponent_star hXH hJs hRJ hKc) with h | h
-  · exact mem_normalizer_of_map_conj_eq (eq_of_star_eq hXH hJs hK'c hKc h)
+  · exact mem_normalizer_of_map_conj_eq_self (eq_of_star_eq hXH hJs hK'c hKc h)
   exfalso
   have hyH : y ∈ H := hXH hyX
   have hryH : r * y * r⁻¹ ∈ H := H.mul_mem (H.mul_mem hrH hyH) (H.inv_mem hrH)
@@ -94,7 +95,7 @@ theorem exists_mem_hall_order {H X K D T : Subgroup G} (hXH : X ≤ H) (hTH : T 
     intro h hh
     have hK'c : cjSub h K ∈ cComp H := by
       have := cComp_map_mulEquiv (MulAut.conj h) hKc
-      rwa [map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer hh)] at this
+      rwa [map_conj_eq_self (Subgroup.le_normalizer hh)] at this
     exact le_normalizer_sup_of_star hXH hJs hK'c hKc
       (CFSG.LocalCores.distinct_components_commute (isComponent_star hXH hJs hRJ hK'c)
         (isComponent_star hXH hJs hRJ hKc))

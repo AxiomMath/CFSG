@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.OpsLayMcertSound
 public import CFSG.Certificates.Kernel.OpsLayTabSound
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem regsF_of {n : Nat} {prog : List Op} {fs : List MFact} {rA rB : Nat} {S :
   rw [regsN_eq, hrun]
   unfold certN seedRegsP at *
   simp only [Bool.and_eq_true, decide_eq_true_eq] at he ⊢
-  exact ⟨⟨⟨⟨hn, hp⟩, CFSG.KC.OpsLayK.all_of_chunks hmf hf⟩, he.1⟩, he.2⟩
+  exact ⟨⟨⟨⟨hn, hp⟩, CFSG.all_of_groups hmf hf⟩, he.1⟩, he.2⟩
 
 theorem tc3Fa_all : ∀ i < 14, tc3Fa i = true := by
   intro i hi

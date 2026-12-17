@@ -113,3 +113,32 @@ variable {G : Type*} [Group G]
     Subgroup.normalizer (pCoreOf 2 H : Set G) ≤ Subgroup.normalizer (L : Set G)
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.Quasithin.YG.DoubleA3
+open CFSG.QuasithinUnique
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {S : Subgroup G}
+
+omit [Finite G] in
+public theorem conjR_le_conjJoin' {X : Subgroup G} {g : G} (hg : g ∈ S) : conjR X g ≤ conjJoin S X :=
+  le_iSup_of_le (⟨g⁻¹, S.inv_mem hg⟩ : S) (by
+    intro y hy
+    obtain ⟨a, ha, rfl⟩ := hy
+    exact ⟨a, ha, by simp⟩)
+
+end CFSG.Quasithin.YG.DoubleA3
+
+namespace CFSG.QuasithinUnique.DoubleA3
+open CFSG.QuasithinUnique
+open Subgroup
+open scoped MatrixGroups
+variable {G : Type} [Group G]
+
+public theorem mem_normalizer_iff_conjR_eq {X : Subgroup G} {g : G} :
+    g ∈ normalizer (X : Set G) ↔ conjR X g = X :=
+  OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.symm
+
+end CFSG.QuasithinUnique.DoubleA3

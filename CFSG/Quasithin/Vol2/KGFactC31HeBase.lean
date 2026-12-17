@@ -5,6 +5,8 @@ public import CFSG.Sporadic.HeldB.BaseTests
 public import CFSG.Sporadic.HeldB.OuterArith
 public import CFSG.Quasithin.Vol2.KGFactC31HeElt
 public import CFSG.Sporadic.HeldB.InnerRestrict
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -22,19 +24,19 @@ theorem rep_gA :
   have hh3 : h < 3 := hh
   rw [gA, gens3]
   interval_cases h
-  · rw [arr3_get0, list3_getD0]
+  · rw [getElem!_triple_zero, list3_getD0]
     exact rep_heGen (by norm_num)
-  · rw [arr3_get1, list3_getD1]
+  · rw [getElem!_triple_one, list3_getD1]
     exact rep_heGen (by norm_num)
-  · rw [arr3_get2, list3_getD2]
+  · rw [getElem!_triple_two, list3_getD2]
     exact rep_heU
 
 theorem rep_gAi :
     ∀ h < gens3.length, Rep 8330 gAi[h]! (gens3.getD h 1)⁻¹ := by
   intro h hh
   have hh3 : h < 3 := hh
-  rw [gAi, map_getElem! _ _ (by simp [gA]; omega)]
-  exact rep_invCand_of_rep (rep_gA h hh)
+  rw [gAi, getElem!_map_of_lt _ _ (by simp [gA]; omega)]
+  exact ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_gA h hh)
 
 theorem rep_wA {w : List ℤ} (hw : lettersOK 3 w = true) :
     Rep 8330 (wA w) (elt w) :=
@@ -42,9 +44,7 @@ theorem rep_wA {w : List ℤ} (hw : lettersOK 3 w = true) :
 
 theorem rep_wAi {w : List ℤ} (hw : lettersOK 3 w = true) :
     Rep 8330 (wAi w) (elt w)⁻¹ :=
-  rep_invCand_of_rep (rep_wA hw)
-
-theorem heAutU_mem' : heAutU ∈ heAutGroup := heAutU_mem_heAutGroup
+  ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_wA hw)
 
 theorem elt_mem_heAutGroup (w : List ℤ) : elt w ∈ heAutGroup :=
   evalSignedWord_mem heAutGroup (fun g hg => by
@@ -82,11 +82,6 @@ theorem elt_mem_heP {w : List ℤ} (hw : lettersOK 2 w = true) :
     · exact heGenPerm_mem (by norm_num)
     · exact heGenPerm_mem (by norm_num)) w
 
-theorem lettersOK_append {j : ℕ} {a b : List ℤ} (ha : lettersOK j a = true)
-    (hb : lettersOK j b = true) : lettersOK j (a ++ b) = true := by
-  simp only [lettersOK, List.all_append, Bool.and_eq_true] at ha hb ⊢
-  exact ⟨ha, hb⟩
-
 theorem lettersOK_invW {j : ℕ} {w : List ℤ} (hw : lettersOK j w = true) :
     lettersOK j (invW w) = true := by
   simp only [lettersOK, invW, List.all_reverse, List.all_map, List.all_eq_true,
@@ -97,7 +92,7 @@ theorem lettersOK_invW {j : ℕ} {w : List ℤ} (hw : lettersOK j w = true) :
 
 theorem elt_append {a b : List ℤ} (ha : lettersOK 3 a = true) (hb : lettersOK 3 b = true) :
     elt (a ++ b) = elt a * elt b := by
-  have hab := lettersOK_append ha hb
+  have hab := Sporadic.Co2Schreier.nineLettersOK_append ha hb
   unfold elt
   rw [evalSignedWord, ite_eq_left (show lettersOK gens3.length (a ++ b) = true from hab),
     evalSignedWord, ite_eq_left (show lettersOK gens3.length a = true from ha),
@@ -140,7 +135,7 @@ theorem elt_invW : ∀ {w : List ℤ}, lettersOK 3 w = true → elt (invW w) = (
 
 theorem elt_conjW {n y : List ℤ} (hn : lettersOK 3 n = true) (hy : lettersOK 3 y = true) :
     elt (n ++ y ++ invW n) = elt n * elt y * (elt n)⁻¹ := by
-  rw [elt_append (lettersOK_append hn hy) (lettersOK_invW hn), elt_append hn hy, elt_invW hn]
+  rw [elt_append (Sporadic.Co2Schreier.nineLettersOK_append hn hy) (lettersOK_invW hn), elt_append hn hy, elt_invW hn]
 
 theorem bs_eq : bs = heBase := rfl
 

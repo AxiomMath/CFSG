@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113J1ZK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Walter.J1Props.Aut
 
 public section
 namespace CFSG.Quasithin.H13
@@ -48,12 +53,12 @@ theorem false_of_seven_F4 (h513 : Stmt5_1_3_F4) (h : Hyp5_0_1 G T M L n) (hV : I
     have hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a ha b hb =>
       hVel.1.is_comm.comm ⟨a, hsup ▸ Subgroup.mem_sup_left ha⟩
         ⟨b, hsup ▸ Subgroup.mem_sup_right hb⟩ |> congrArg Subtype.val
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.symm ▸ hzV)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsup.symm ▸ hzV)
     have hfix : y * (a * b) * y⁻¹ = a * b := by
       rw [← Subgroup.mem_centralizer_iff.mp hyZ (a * b) hzZ, mul_inv_cancel_right]
     have hya : y * a * y⁻¹ ∈ W₁ := (Subgroup.mem_normalizer_iff.mp (hL₁ hyL) a).mp ha
     have hyb : y * b * y⁻¹ ∈ W₂ := (Subgroup.mem_normalizer_iff.mp (hL₂ hyL) b).mp hb
-    have hab := eq_of_mul_eq hdisj hya ha hyb hb (by rw [← hfix]; group)
+    have hab := CFSG.eq_of_mul_eq_of_inf_eq_bot hdisj hya ha hyb hb (by rw [← hfix]; group)
     by_cases ha1 : a = 1
     · have hb1 : b ≠ 1 := fun hb1 => hz1 (by rw [ha1, hb1, mul_one])
       exact h.conj_ne_of_isNatModCh5_odd hW₂ hyL hr hy7 hy1 hb hb1 hab.2
@@ -63,7 +68,7 @@ theorem false_of_seven_F4 (h513 : Stmt5_1_3_F4) (h : Hyp5_0_1 G T M L n) (hV : I
     set N := ⁅V, L⁆ with hNdef
     have hNV : N ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
     have hTN : T ≤ Subgroup.normalizer (N : Set G) :=
-      le_normalizer_commutator_of hTV h.T_le_normalizer
+      A5.le_normalizer_commutator hTV h.T_le_normalizer
     obtain ⟨F, _, _, _, -, ψ, Y, hc⟩ := h3.exists_qcoord hS
     have hNL : ⁅N, L⁆ ≠ ⊥ := fun hb =>
       hc.not_le_centralizer (Subgroup.le_centralizer_iff.mp
@@ -83,7 +88,7 @@ theorem false_of_seven_F4 (h513 : Stmt5_1_3_F4) (h : Hyp5_0_1 G T M L n) (hV : I
     obtain ⟨z, hzV, hz1, hzZ⟩ := exists_mem_omegaOneCenter hT2 hVel le_rfl hVT hTV hVne
     have hzS : z ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
       Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left)
-        (quasithinOmegaOneCenter_le_inf T hzZ).2
+        (SzF53B2.B2Base.zb_le_S T hzZ).2
     have hC2 : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (V : Set G)) :=
       (pCoreOf_isPGroup 2 L).to_le (h.inf_centralizer_le hLV hV.2.2)
     have hfix : y * z * y⁻¹ = z := by
@@ -194,7 +199,7 @@ theorem exists_seven_F4 (h37 : Vol2Native.A37ForSQTKCat)
       apply hb1'
       have h2 : bb = 1 := congrArg Subtype.val h1
       rw [hbbdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-      have h3 := eq_one_of_mem_of_pow_odd (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) h2
+      have h3 := eq_one_of_pgroup_of_pow (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) h2
         (by decide : Odd 3) hb3'
       exact congrArg Subtype.val h3
   have hyD : x * b * x⁻¹ * b⁻¹ ∈ D := by

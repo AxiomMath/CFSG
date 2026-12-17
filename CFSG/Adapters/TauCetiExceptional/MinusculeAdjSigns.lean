@@ -105,13 +105,13 @@ theorem cartan_cases (i j : Fin τ.rank) :
 
 theorem sRoot_single
     (i : Fin τ.rank) : S.sRoot (Pi.single i 1) = -S.epsZ i := by
-  rw [← root_basis i, S.sRoot_root (lt_of_lt_of_le i.2 rank_le_length), sgnZ, epsZ,
+  rw [← LieType.Steinberg.Adjoint.root_simple i, S.sRoot_root (lt_of_lt_of_le i.2 rank_le_length), sgnZ, epsZ,
     (check_and hS).2.1 i |>.1]
   cases S.eps.getD i false <;> simp
 
 theorem sRoot_neg_single
     (i : Fin τ.rank) : S.sRoot (-Pi.single i 1) = S.epsZ i := by
-  rw [← root_image_self i, S.sRoot_root (image_lt (lt_of_lt_of_le i.2 rank_le_length) i), sgnZ,
+  rw [← root_image_self i, S.sRoot_root (LieType.Chevalley.RootWalk.rootCertificate_image_lt (lt_of_lt_of_le i.2 rank_le_length) i), sgnZ,
     epsZ, (check_and hS).2.1 i |>.2]
 
 variable (hV : D.Valid) (R : Type*) [CommRing R]
@@ -125,7 +125,7 @@ theorem rootOp_single_comm
         D.rootOp R (Pi.single j 1 + γ) := by
   obtain ⟨l, hl, rfl⟩ := RootCertificate.exists_root_eq τ.rootCertificate_check hγ
   have hj : (j : ℕ) < τ.rootCertificate.roots.length := lt_of_lt_of_le j.2 rank_le_length
-  have hEj : D.rootOp R (Pi.single j 1) = D.E R j := by rw [← root_basis j, rootOp_root hj]
+  have hEj : D.rootOp R (Pi.single j 1) = D.E R j := by rw [← LieType.Steinberg.Adjoint.root_simple j, rootOp_root hj]
   rcases hV.pairs hl j with h | ⟨hnr, -⟩ | ⟨m, hm, hroot, hdisj, -, -, -⟩
   · exact absurd (by rw [h, add_neg_cancel]) hr.ne_zero
   · exact absurd hr hnr

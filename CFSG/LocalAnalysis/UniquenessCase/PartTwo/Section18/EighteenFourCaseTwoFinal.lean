@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFourCaseTwoG26
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenBridge
 public import CFSG.GroupTheory.PerfectCentralSylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -303,7 +305,7 @@ theorem gap_18_4_ii_W {D : Data G} {V : Subgroup G} {hV : IsElemAbelian 2 V}
       rw [← map_pow, hw2, map_one]
     have htop4 : E3.mQuot ⊤ (CFSG.Quasithin.fixV (Subgroup.zpowers (ψ w))) = 4 := by
       rw [hfixeq w hwne, mQuot_top_eq_rkIdx, ← mQuot_eq_rkIdx_imgTil hV hB'V, hmB']
-    have hk := hK1 (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV) X
+    have hk := hK1 (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV) X
       (Mbar D.M ⊥ V hV ⊔ X) le_sup_right
       (sup_le hMN Subgroup.le_normalizer) hX hsum (ψ w)
       (Subgroup.mem_sup_left (hψmem w)) hwne hsq htop4
@@ -433,7 +435,7 @@ theorem A5Config18.false_of_case_two
     obtain ⟨t, htM, hto, hmq⟩ := c.exists_involution_mQuot_four_of_case_two h2
     exact ⟨t, hMN htM, hto, hmq⟩
   obtain ⟨ω, -, -, -, heven⟩ := even_mQuot_fixV_of_mem_aSet_two hK2
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) hX hsum ht hMN hA2 (barSub ⊥ V hV B)
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) hX hsum ht hMN hA2 (barSub ⊥ V hV B)
       (barSub_mono ⊥ V hV hBA)
   have hbridge : E3.mQuot (CFSG.Quasithin.fixV (barSub ⊥ V hV B))
       (CFSG.Quasithin.fixV (barSub ⊥ V hV B) ⊓ CFSG.Quasithin.fixV (barSub ⊥ V hV A))
@@ -463,8 +465,8 @@ theorem A5Config18.false_of_case_two
       CFSG.Quasithin.fixV_anti (barSub_mono ⊥ V hV hBA)
     rw [inf_eq_right.2 hle] at h0
     have hP : IsPGroup 2 ↥(CFSG.Quasithin.fixV (barSub ⊥ V hV B)) :=
-      CFSG.GroupTheory.PerfectCover.isPGroup_two_of_sq_eq_one
-        (fun y _ => s15_Infra_vtil_sq_eq_one ⊥ V hV y)
+      AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq
+        (fun y _ => s15_LP_vtil_sq_eq_one ⊥ V hV y)
     have heq : CFSG.Quasithin.fixV (barSub ⊥ V hV A) =
         CFSG.Quasithin.fixV (barSub ⊥ V hV B) :=
       (E3.mQuot_eq_zero_iff hP hle).1 h0

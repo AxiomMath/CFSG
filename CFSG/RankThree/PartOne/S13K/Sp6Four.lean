@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S13K.Sp6Comm
 public import CFSG.RankThree.PartOne.S13K.Comm136
 public import CFSG.RankThree.PartOne.S12.Sec138Loc
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -228,13 +230,6 @@ theorem S_mem_reflectionSet (hF13 : Sec13Facts G p A c L E) (i : Fin 3) :
 
 end Sp6Ctx
 
-theorem le_centralizer_symm {G : Type} [Group G] {A B : Subgroup G}
-    (h : A ≤ Subgroup.centralizer (B : Set G)) : B ≤ Subgroup.centralizer (A : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact ((Subgroup.mem_centralizer_iff.mp (h hy)) x hx).symm
-
 theorem no_four_local {G : Type} [Group G] [Finite G] {p : ℕ} {E : Subgroup G} {f : ℕ}
     (hf : 2 ≤ f) (he : CFSG.twoLocalOddRank G = 3) {a b c d : MulAut E}
     (hKa : KFAt p E f a) (hKb : KFAt p E f b) (hKc : KFAt p E f c) (hKd : KFAt p E f d)
@@ -244,7 +239,7 @@ theorem no_four_local {G : Type} [Group G] [Finite G] {p : ℕ} {E : Subgroup G}
     (hbc : kZero p E b ≤ Subgroup.centralizer (kZero p E c : Set G))
     (hbd : kZero p E b ≤ Subgroup.centralizer (kZero p E d : Set G))
     (hcd : kZero p E c ≤ Subgroup.centralizer (kZero p E d : Set G)) : False := by
-  obtain ⟨r, hr, hr2, hrf⟩ := Sec138Loc.exists_odd_prime_dvd_two_pow_sub_one hf
+  obtain ⟨r, hr, hr2, hrf⟩ := exists_odd_prime_dvd_two_pow_sub_one hf
   let K : Fin 4 → Subgroup G := ![kZero p E a, kZero p E b, kZero p E c, kZero p E d]
   have hcomm : ∀ i j, i ≠ j → K i ≤ Subgroup.centralizer (K j : Set G) := by
     intro i j hij

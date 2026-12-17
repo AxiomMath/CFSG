@@ -121,3 +121,36 @@ theorem index_le_of_subsetCheckCC (ws : List (List (Fin m × Bool))) (S : List �
 end Index
 
 end CFSG.Sporadic.Recognition.PresentedWords
+
+end
+
+namespace CFSG.OddStandard.ChengHeld.Model
+open CFSG.Sporadic.Recognition.PresentedWords
+variable {E : Type*} [Group E]
+
+public theorem wprod_invRev {n : ℕ} (x : Fin n → E) (w : List (Fin n × Bool)) :
+    wprod x (FreeGroup.invRev w) = (wprod x w)⁻¹ := by
+  induction w with
+  | nil => simp [FreeGroup.invRev_empty]
+  | cons l w ih =>
+    rw [FreeGroup.invRev_cons, wprod_append, ih, wprod_cons]
+    cases l with
+    | mk i b =>
+      cases b <;> simp [FreeGroup.invRev, wprod, mul_inv_rev]
+
+end CFSG.OddStandard.ChengHeld.Model
+
+namespace CFSG.OddStandard.ChengHeld.Model
+open CFSG.CosetTable
+open CFSG.Sporadic.Recognition.PresentedWords
+
+public theorem range_pgHom' {m : ℕ} {ws : List (List (Fin m × Bool))} {G : Type*} [Group G]
+    (x : Fin m → G) (hx : ∀ w ∈ ws, wprod x w = 1) :
+    (pgHom x hx).range = Subgroup.closure (Set.range x) := by
+  rw [MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of, MonoidHom.map_closure,
+    ← Set.range_comp]
+  congr 1
+  ext i
+  simp [pgHom_of]
+
+end CFSG.OddStandard.ChengHeld.Model

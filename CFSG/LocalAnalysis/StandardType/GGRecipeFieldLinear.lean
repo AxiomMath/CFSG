@@ -8,8 +8,7 @@ import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -67,7 +66,7 @@ theorem coe_recI : (recI d K : Set (MulAut (LargeEvenProj (LargeEvenSLGroup (Fin
 
 theorem conj_mem_recI (r : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
     MulAut.conj r ∈ recI d K := by
-  rw [mem_recI_iff, mulAut_congr_conj]
+  rw [mem_recI_iff, congr_conj_eq]
   obtain ⟨g, hg⟩ := proj_surjective d K (TypeA.recipeEquiv d K r)
   rw [← hg, ← conjAut_toGL]
   exact conjAut_mem_linearAutGroup _
@@ -137,7 +136,7 @@ theorem commutator_mem_conjImage_two [Finite K]
   have hzr : z.right = 1 := by
     change SemidirectProduct.rightHom z = 1
     rw [hz, map_mul, map_mul, map_mul, map_inv, map_inv,
-      ringEquiv_mul_comm_of_finite (SemidirectProduct.rightHom x)]
+      ComponentClassification.UnbalancedCatalog.ringAut_commute (SemidirectProduct.rightHom x)]
     group
   obtain ⟨A, hA⟩ := Matrix.ProjGenLinGroup.mk_surjective z.left
   have hzA : semilinearAction K z = pglAction K (Matrix.ProjGenLinGroup.mk A) := by

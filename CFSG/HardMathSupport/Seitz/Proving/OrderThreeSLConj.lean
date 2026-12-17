@@ -167,7 +167,7 @@ theorem exists_norm_form (h3 : 3 ∣ Nat.card K + 1) (ε : K) :
   have hdetz : Algebra.norm K z = x * (x - y) - (-y) * y := by
     rw [Algebra.norm_eq_matrix_det b z, Matrix.det_fin_two]
     simp only [Algebra.leftMulMatrix_eq_repr_mul, hzb0, hzb1, map_add, map_smul,
-      Module.Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply]
+      Module.Basis.repr_self, add_apply, smul_apply, Finsupp.single_apply]
     simp
   rw [← hz, hdetz]
   ring

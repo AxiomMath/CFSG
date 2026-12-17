@@ -14,13 +14,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-private theorem lbsp_symm {X : Type} [Group X] {W U V : Subgroup X}
-    (h : LinearBlockStandardPair (ZMod 2) W U V) : LinearBlockStandardPair (ZMod 2) W V U := by
-  obtain ⟨θ, c, h1, h2, h3 | h3⟩ := h
-  · exact ⟨θ, c, h1, h2, Or.inr ⟨h3.1, h3.2⟩⟩
-  · exact ⟨θ, c, h1, h2, Or.inl ⟨h3.1, h3.2⟩⟩
-
 private theorem blockSL_index_congr {K : Type} [Field K] {m k i i' : ℕ} (h : i + k ≤ m)
     (hii : i = i') (A : SL(k, K)) :
     blockSL K m k i h A = blockSL K m k i' (hii ▸ h) A := by

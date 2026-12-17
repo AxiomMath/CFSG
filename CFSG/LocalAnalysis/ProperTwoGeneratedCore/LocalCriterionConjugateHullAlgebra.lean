@@ -24,25 +24,11 @@ theorem point_class_conjugate_image (z g : G) :
     simp only [MulAut.conj_apply, rightConjugateElem, inv_inv, mul_assoc,
       inv_mul_cancel_left, inv_mul_cancel, mul_one]
 
-theorem centralizer_map_mulEquiv {K : Type*} [Group K] (e : G ≃* K) (u : G) :
-    (Subgroup.centralizer ({u} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e u} : Set K) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      ((Subgroup.mem_centralizer_singleton_iff.mp hy).map e)
-  · intro hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    exact Commute.of_map (f := e) e.injective
-      (by simpa using Subgroup.mem_centralizer_singleton_iff.mp hx)
-
 theorem centralizer_conjugate_map (u g : G) :
     (Subgroup.centralizer ({u} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =
       Subgroup.centralizer ({rightConjugateElem u g} : Set G) := by
   simpa only [MulAut.conj_apply, inv_inv, rightConjugateElem] using
-    centralizer_map_mulEquiv (MulAut.conj g⁻¹) u
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj g⁻¹) u
 
 theorem local_hull_generators_conjugate_image (z u g : G) :
     (MulAut.conj g⁻¹) ''

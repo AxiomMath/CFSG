@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem26A8B51
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem26A8Cfg
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem26A8Stmts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -80,7 +81,7 @@ theorem lem12216A8VvComm_of_F4
       (hJ.trans (Subgroup.centralizer_le hVV))
   have hJH : ¬ thompsonJ (L ⊔ T) ≤ Subgroup.centralizer (Vv : Set G) := fun hJ =>
     hJT ((thompsonJ_le_thompsonJ_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo hH.sylow le_sup_right)).trans hJ)
+      (isSylowTwoOf_of_isSylowTwo hH.sylow le_sup_right)).trans hJ)
   have hFF : IsFFModule X := (B2_7_of_not_le hVe hRed.1 hN hJH).1
   obtain ⟨A, hA⟩ := B6.exists_isFFStarOffender hFF
 
@@ -96,7 +97,7 @@ theorem lem12216A8VvComm_of_F4
         (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
     exact eK.isSimpleGroup
   have hna : ∃ a b : ↥K, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt_eight_nonabelian
+    obtain ⟨a, b, hab⟩ := alt8_nonabelian
     refine ⟨eK.symm a, eK.symm b, fun h => hab ?_⟩
     have := congrArg eK h
     simpa using this
@@ -123,12 +124,12 @@ theorem lem12216A8VvComm_of_F4
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le ?_)
     exact fun x hx => hCL ⟨hx.1, Subgroup.centralizer_le hVV hx.2⟩
   have hLA : ⁅K, A⁆ = K :=
-    commutator_autOn_eq_of_simple hN le_sup_left hYL h2 hO2 hs hna hA.1 hA.2.1
+    AutOn.commutator_autOn_eq_of_simple hN le_sup_left hYL h2 hO2 hs hna hA.1 hA.2.1
   obtain ⟨hB51, -⟩ := InternalSec.b51Hyp_ffJ_autOn hN le_sup_left hYL h2 hO2 hq hS hA hLA
   have hV2' : ∀ w : ↥Vv, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hVv2 w w.2)
   have hP2 : B51Part2 K := (h51 ↥Vv hV2' (ffJ X) K hB51).2.1
 
-  have hmap := map_commV_autOn hLVv
+  have hmap := NQRigid.commV_autOn_map hLVv
   have hV'U : V.subgroupOf Vv ≤ commV K := by
     intro x hx
     have hx' : (x : G) ∈ ⁅V, L⁆ := by
@@ -138,7 +139,7 @@ theorem lem12216A8VvComm_of_F4
     rw [← hmap] at h1
     obtain ⟨y, hy, hyx⟩ := h1
     rwa [← Subtype.ext hyx]
-  have hfixK := fixV_autOn_eq hLVv
+  have hfixK := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLVv
   have hne : fixV K ⊓ commV K ≠ ⊥ := by
     intro hbot
     have hz : (⟨z, hVV c.zV⟩ : ↥Vv) ∈ fixV K ⊓ commV K := by

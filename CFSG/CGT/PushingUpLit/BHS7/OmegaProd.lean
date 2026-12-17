@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaProdA3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -57,7 +60,7 @@ theorem mem_iSup_pCoreOf_of_centralizes (h : MinCex G T) (s : Finset (Subgroup �
       exact (Subgroup.mem_centralizer_iff.mp (hle hq) e he).symm
     rw [Finset.iSup_insert] at hr ⊢
     have hr2 : r ∈ (⨆ F ∈ s, F : Subgroup Γ) ⊔ E := by rwa [sup_comm]
-    obtain ⟨q, hq, e, he, rfl⟩ := exists_mul_of_mem_sup' hQE hr2
+    obtain ⟨q, hq, e, he, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hQE hr2
     have hqW : q ∈ Subgroup.centralizer (pCoreOf 2 E : Set Γ) :=
       Subgroup.mem_centralizer_iff.mpr fun w hw => (hQE q hq w (hWE hw)).symm
     have heW : e ∈ Subgroup.centralizer (pCoreOf 2 E : Set Γ) := by
@@ -83,7 +86,7 @@ theorem exists_act_of_mem_iSup (h : MinCex G T) {𝒮 : Set (Subgroup Γ)} (h�
     y ∈ Subgroup.normalizer (pCoreOf 2 E : Set Γ) ∧
       ∃ e ∈ E, ∀ w ∈ pCoreOf 2 E, y * w * y⁻¹ = e * w * e⁻¹ := by
   classical
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hnW : ∀ g ∈ E, ∀ w ∈ pCoreOf 2 E, g * w * g⁻¹ ∈ pCoreOf 2 E := fun g hg w hw =>
     (Subgroup.mem_normalizer_iff.mp (hEW hg) w).mp hw
   let N : Subgroup Γ :=
@@ -175,7 +178,7 @@ theorem badThree_eq_empty (h : MinCex G T) :
   | _ n ih =>
     intro y hyC hyG hn
     by_contra hne
-    obtain ⟨E₀, hE₀⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨E₀, hE₀⟩ := Set.ne_empty_iff_nonempty.mp hne
     by_cases hmore : ∃ E₁ ∈ badThree G T y, E₁ ≠ E₀
     · obtain ⟨E₁, hE₁, hne₁⟩ := hmore
       obtain ⟨b, hb, hbiff⟩ := a3_distinct h hE₀.1.1 hE₁.1.1 hE₀.1.2 hE₁.1.2 hne₁
@@ -217,7 +220,7 @@ theorem badThree_eq_empty (h : MinCex G T) :
           refine iSup₂_le fun F hF f hf => Subgroup.mem_centralizer_iff.mpr fun e he => ?_
           exact (omega_comm' h hE₀.1.1 ((hs₀ F).1 hF).1.1 ((hs₀ F).1 hF).2 f hf e he).symm
         exact (Subgroup.mem_centralizer_iff.mp (hle hr) e he).symm
-      obtain ⟨r, hr, e, he, rfl⟩ := exists_mul_of_mem_sup' hRE (hGle hyG)
+      obtain ⟨r, hr, e, he, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hRE (hGle hyG)
       have hWE₀ : pCoreOf 2 E₀ ≤ E₀ := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 E₀
       have hrc : ∀ F ∈ s₀, r ∈ Subgroup.centralizer (pCoreOf 2 F : Set Γ) := by
         intro F hF
@@ -285,7 +288,7 @@ theorem omegaCStarProd_of_omegaMaxSwap (h : MinCex G T) (hms : OmegaMaxSwap G T)
       refine iSup₂_le fun F hF f hf => Subgroup.mem_centralizer_iff.mpr fun r hr => ?_
       exact hG₃c F hF f hf r hr
     exact (Subgroup.mem_centralizer_iff.mp (h1 hq) r hr).symm
-  obtain ⟨q, hq, r, hr, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsplit hx.2)
+  obtain ⟨q, hq, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hsplit hx.2)
   have hqC := mem_iSup_cStarIn_of_na h hms sna hna (q * r) hx.1 q hq r
     (fun F hF f hf => hG₃c F hF f hf r hr) rfl
   have hqC' : q ∈ cStarIn G T :=

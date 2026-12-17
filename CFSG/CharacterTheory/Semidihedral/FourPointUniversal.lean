@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.FourPointPresentation
 public import CFSG.CharacterTheory.Semidihedral.FourPointMatrices
 public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -215,7 +217,7 @@ theorem toMatrices_surjective : Function.Surjective toMatrices :=
 theorem presentation_finite_card_bijective :
     Finite P ∧ Nat.card P = 48 ∧ Function.Bijective toMatrices :=
   finite_card_eq_48_of_surjective original_relations generators_closure
-    toMatrices toMatrices_surjective FourPointMatrices.GL2_three_card
+    toMatrices toMatrices_surjective card_GL_two_three
 
 instance presentation_finite : Finite P := presentation_finite_card_bijective.1
 

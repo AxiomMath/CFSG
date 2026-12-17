@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel27.NoLiftP
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.S25.SplusReduce
+import Certificates.Kernel.HN1408.TableIGlue
 
 public section
 
@@ -15,13 +16,13 @@ section Cert
 
 
 theorem pZ_mem_R0 : pZ ∈ wordSubgroupP nWords1 := by
-  have h1 := tableI1OK_true
+  have h1 := KD.HN1408.tI1
   simp only [tableI1OK, Bool.and_eq_true] at h1
   obtain ⟨⟨⟨⟨⟨⟨⟨-, -⟩, hN⟩, -⟩, -⟩, -⟩, hmz⟩, -⟩ := h1
   exact ((enumW_spec hN).2.memT_iff rep_elemZ).1 hmz
 
 theorem card_R0 : Nat.card ↥(wordSubgroupP nWords1) = 2 ^ 8 := by
-  have h1 := tableI1OK_true
+  have h1 := KD.HN1408.tI1
   simp only [tableI1OK, Bool.and_eq_true] at h1
   obtain ⟨⟨⟨⟨⟨⟨⟨-, -⟩, hN⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h1
   have h256 : Nat.card ↥(wordSubgroup nWords1) = 256 := (enumW_spec hN).1

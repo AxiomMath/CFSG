@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
@@ -64,3 +66,16 @@ lemma map_eq (N : Subgroup G) [N.Characteristic] (a : MulAut G) :
 end FiveTransitive.CharacteristicAutomorphism
 
 end CFSG
+
+end
+
+namespace CFSG.OddTranspositions
+variable {X : Type} [Group X]
+
+public theorem image_closure_eq_top_quotient {Θ : Set X} (N : Subgroup X) [N.Normal]
+    (hgen : Subgroup.closure Θ = ⊤) :
+    Subgroup.closure ((QuotientGroup.mk' N) '' Θ) = ⊤ := by
+  rw [← MonoidHom.map_closure (QuotientGroup.mk' N) Θ, hgen, Subgroup.map_top,
+    MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N)]
+
+end CFSG.OddTranspositions

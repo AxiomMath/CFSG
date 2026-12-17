@@ -48,7 +48,7 @@ theorem coeff_zero {a b y : Vec K} (hD : gram M a b ≠ 0) {g₀ g₁ : K}
     (hyB : bf M y (tauV M b) = 0) : g₀ = 0 ∧ g₁ = 0 := by
   have e1 := congrArg (fun x => bf M x (tauV M a)) hy
   have e2 := congrArg (fun x => bf M x (tauV M b)) hy
-  simp only [bf_add_left, bf_smul_left, hyA, hyB, bf_zero_left, add_zero] at e1 e2
+  simp only [bf_add_left, bf_smul_left, hyA, hyB, D.bf_zero_left, add_zero] at e1 e2
   have h1 : bf M a (tauV M a) = her M a a := rfl
   have h2 : bf M b (tauV M a) = her M b a := rfl
   have h3 : bf M a (tauV M b) = her M a b := rfl

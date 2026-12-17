@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import Mathlib.SetTheory.Cardinal.Finite
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import Mathlib.GroupTheory.Schreier
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -26,10 +27,6 @@ theorem neB_iff (a b : Nat) : neB a b = true ↔ a ≠ b := by
   · simp only [ite_true, Bool.false_eq_true, false_iff, not_not]
     exact Nat.eq_of_beq_eq_true e
 
-theorem prep_unique {P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g) (hh : PRep n w P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext (by rw [← hg x, ← hh x])
-
 theorem prep_pp (hn : n < 2 ^ 32) {P Q : Nat} {g h : Equiv.Perm (Fin n)} (hP : PRep n w P g)
     (hQ : PRep n w Q h) : PRep n w (pp n w P Q) (g * h) :=
   prep_pcomp hn hP hQ
@@ -46,7 +43,7 @@ theorem prep_ppw (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {P : Nat} {g : Equiv.P
 theorem eq_one_of_pidn (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {P : Nat} {g : Equiv.Perm (Fin n)}
     (hP : PRep n w P g) (h : Nat.beq P (pidn n w) = true) : g = 1 := by
   rw [Nat.eq_of_beq_eq_true h] at hP
-  exact prep_unique hP (prep_pidn hn hw)
+  exact Suz27216.suzPrep_eq hP (prep_pidn hn hw)
 
 theorem cpAt_fin {t c : Nat} {τ γ : Equiv.Perm (Fin n)} (ht : PRep n w t τ) (hc : PRep n w c γ)
     (x : Fin n) : cpAt w t c x.val = ((τ * γ * τ) x).val := by

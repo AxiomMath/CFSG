@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.RawSch4OSound
 import all CFSG.Certificates.Kernel.Spor.RawSch3GSound
 import all CFSG.Certificates.Kernel.Spor.RawSch4OSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Mathieu CFSG.Monster.B.Co2.Native
 theorem LJ_sub_LT {n w kS TJ : Nat} {S : Nat → Nat} : LJ n w S kS TJ ⊆ LT n w S kS TJ := by
   rintro g ⟨a, ha, -, rfl⟩
   have h : Nat.shiftRight (stCnt TJ) (nat_lit 1) ≤ stCnt TJ := by
-    rw [shr_eq]
+    rw [sh_div]
     exact Nat.div_le_self _ _
   exact ⟨a, by omega, rfl⟩
 

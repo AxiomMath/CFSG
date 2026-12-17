@@ -40,8 +40,8 @@ public import CFSG.Quasithin.Recognition.St84.AppTreeSAP1
 public import CFSG.Quasithin.Recognition.St84.PushUp
 public import CFSG.RankThree.PartTwo.Sec15.Item153PushProofTools
 public import Certificates.Kernel.J4Count.Prim
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Timmesfeld.RankOne.Defs
+import Certificates.Certificate7014
 
 public section
 

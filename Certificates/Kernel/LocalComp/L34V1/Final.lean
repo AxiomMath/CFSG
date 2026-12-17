@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.L34PreSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -20,8 +22,6 @@ open CFSG.KLie.CT (fget andB orB notB)
 abbrev Cn (p : Nat) : Prop := canonK 42 6 (mask 6) (42 * 6) p = true
 abbrev Cn16 (p : Nat) : Prop := canonK 16 5 (mask 5) (16 * 5) p = true
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem sz16 : szOK 16 5 = true := by decide
 
 theorem fe_parts : GensOK 42 6 FE.k FE.G (fGens ()) ∧ FE.cnt = 16 ∧
@@ -32,7 +32,7 @@ theorem fe_parts : GensOK 42 6 FE.k FE.G (fGens ()) ∧ FE.cnt = 16 ∧
     gensK (fGens ()) 42 6 FE.k FE.G = true ∧ Nat.beq FE.cnt 16 = true ∧ _ ∧ _ ∧ _)
   refine ⟨gensOK_of h1, Nat.eq_of_beq_eq_true h2, h3, h4, fun a ha b hb hab e => ?_⟩
   have h := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h5 a ha) b hb
-  rw [orB_eq, notB_eq, e, Nat.beq_refl] at h
+  rw [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, e, Nat.beq_refl] at h
   simp only [Bool.not_true, Bool.or_false] at h
   exact hab (Nat.eq_of_beq_eq_true h)
 
@@ -78,10 +78,10 @@ theorem vK_all : ∀ k < 241920, orB (rejF (L34R.T k)) (vK (pidn 42 6) k (L34R.T
   have h := CFSG.KS.Raw.Orb.allN_iff.1 (by
     have h1 := vsAll (k / 1344) hs
     unfold vs at h1
-    rwa [CFSG.KC.L34Scan.strictB_app] at h1) (k % 1344) (Nat.mod_lt _ (by decide))
-  rw [CFSG.KC.L34Scan.strictB_app] at h
+    rwa [CFSG.KS.PF.strictB_eqP] at h1) (k % 1344) (Nat.mod_lt _ (by decide))
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have e : Nat.add (Nat.mul 1344 (k / 1344)) (k % 1344) = k := Nat.div_add_mod k 1344
-  rw [e, CFSG.KC.L34Scan.strictB_app] at h
+  rw [e, CFSG.KS.PF.strictB_eqP] at h
   exact h
 
 theorem fx_lt : ∀ j < 6, FX j < 42 := by decide
@@ -98,7 +98,7 @@ theorem rejF_false {k : Nat} (hk : k < 241920)
     intro i hi
     have h := CFSG.KS.Raw.Orb.allN_iff.1 hall i hi
     unfold inFE at h
-    rw [notB_iff] at h
+    rw [CFSG.KC.U45.notB45] at h
     refine Classical.byContradiction fun hn => ?_
     have h2 : allN 16 (fun q => notB (Nat.beq (FE.T q)
         (pc (pc (L34R.T k) (FE.T i)) (pinvS 42 6 (mask 6) (L34R.T k))))) = true := by
@@ -129,23 +129,23 @@ theorem point_facts {k : Nat} (hk : k < 241920) :
           FE.T (yg (W k) i) = pc (pc (L34R.T k) (FE.T i)) (pinvS 42 6 (mask 6) (L34R.T k))) := by
   have hPP := CFSG.KC.L34Pre.PinEB.pp pinR k hk
   have h := vK_all k hk
-  rw [orB_eq, Bool.or_eq_true] at h
+  rw [CFSG.KC.HeAutK.oB_eq, Bool.or_eq_true] at h
   rcases h with hr | h
   · refine ⟨hPP.inv.1, CFSG.KC.L34Pre.pcomp_pinvS_PP hPP, fun hall => ?_⟩
     rw [rejF_false hk hall] at hr
     exact absurd hr (by decide)
   unfold vK at h
-  rw [CFSG.KC.L34Scan.strictB_app] at h
-  obtain ⟨h1, h⟩ := andT h
-  obtain ⟨h2, h⟩ := andT h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h2, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
   refine ⟨h1, Nat.eq_of_beq_eq_true h2, fun hall => ?_⟩
-  rw [orB_eq, notB_eq, hall, CFSG.KC.L34Scan.strictB_app] at h
+  rw [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, hall, CFSG.KS.PF.strictB_eqP] at h
   simp only [Bool.not_true, Bool.false_or] at h
-  obtain ⟨h3, h4⟩ := andT h
+  obtain ⟨h3, h4⟩ := CFSG.KC.Co1LeafP.lp_andB h
   refine ⟨Nat.blt_eq.mp h3, fun i hi => ?_⟩
   have h5 := CFSG.KS.Raw.Orb.allN_iff.1 h4 i hi
-  rw [CFSG.KC.L34Scan.strictB_app] at h5
-  obtain ⟨h6, h7⟩ := andT h5
+  rw [CFSG.KS.PF.strictB_eqP] at h5
+  obtain ⟨h6, h7⟩ := CFSG.KC.Co1LeafP.lp_andB h5
   exact ⟨Nat.blt_eq.mp h6, Nat.eq_of_beq_eq_true h7⟩
 
 theorem ky_parts : allN 360 yK = true ∧ YI.length = 46 ∧ (YI.all fun y => Nat.blt y 360) = true := by
@@ -161,13 +161,13 @@ theorem yK_parts {y : Nat} (hy : y < 360) : Cn16 (YP y) ∧
   have hk := ky_parts.1
   have h := CFSG.KS.Raw.Orb.allN_iff.1 hk y hy
   unfold yK at h
-  rw [CFSG.KC.L34Scan.strictB_app] at h
-  obtain ⟨h1, h⟩ := andT h
-  obtain ⟨h2, h3⟩ := andT h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h2, h3⟩ := CFSG.KC.Co1LeafP.lp_andB h
   refine ⟨h1, ?_, fun hp => ?_⟩
-  · rw [orB_eq] at h2
+  · rw [CFSG.KC.HeAutK.oB_eq] at h2
     simpa [Nat.ble_eq] using h2
-  · rw [orB_eq, notB_eq, hp] at h3
+  · rw [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, hp] at h3
     simpa using h3
 
 theorem acts_mem {x : Tab} (hx : x ∈ v1Acts EFt (pts 42 6 241920 L34R.T)) :
@@ -185,7 +185,7 @@ theorem acts_mem {x : Tab} (hx : x ∈ v1Acts EFt (pts 42 6 241920 L34R.T)) :
       unpack 42 6 (pc (pc (L34R.T k) (FE.T i)) (pinvS 42 6 (mask 6) (L34R.T k))) := by
     intro i hi
     unfold conjTab pc
-    rw [hinv, EFt_get hi, comp_unpack' ct (cFE hi), comp_unpack' (canonK_pcomp ct (cFE hi)) cti]
+    rw [hinv, EFt_get hi, CFSG.KD.LQT.HO.comp_unp ct (cFE hi), CFSG.KD.LQT.HO.comp_unp (canonK_pcomp ct (cFE hi)) cti]
   have hall : (allN 16 fun i => inFE (pc (pc (L34R.T k) (FE.T i))
       (pinvS 42 6 (mask 6) (L34R.T k)))) = true := by
     rw [CFSG.KS.Raw.Orb.allN_iff]
@@ -199,7 +199,7 @@ theorem acts_mem {x : Tab} (hx : x ∈ v1Acts EFt (pts 42 6 241920 L34R.T)) :
       canonK_pcomp (canonK_pcomp ct (cFE hi)) cti
     have e := CFSG.KC.L34KSnd.unpack_inj' (cFE h1) cc h2
     unfold inFE
-    rw [notB_iff]
+    rw [CFSG.KC.U45.notB45]
     cases hA : allN 16 (fun q => notB (Nat.beq (FE.T q)
         (pc (pc (L34R.T k) (FE.T i)) (pinvS 42 6 (mask 6) (L34R.T k)))))
     · rfl
@@ -216,7 +216,7 @@ theorem acts_mem {x : Tab} (hx : x ∈ v1Acts EFt (pts 42 6 241920 L34R.T)) :
     have hi : i < 16 := by simpa [size_unpack] using h2
     rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2]
     unfold v1Img
-    rw [map_get _ (by rw [EFt_size]; exact hi), hconj i hi, CFSG.KC.BfsPin.unpack_get' hi]
+    rw [CFSG.map_get! _ (by rw [EFt_size]; exact hi), hconj i hi, SporSch.unpack_getT hi]
     exact posOf_eq (hyi i hi).1 (hyi i hi).2
 
 theorem countBelow_congr {f g : Nat → Bool} (h : ∀ i < 16, f i = g i) :
@@ -229,9 +229,9 @@ theorem p1 {y : Nat} (hy : y < 360) :
       decide (CFSG.PSL3Four.Native.countBelow 16 (fun i => (unpack 16 5 (YP y))[i]! == i) ≤ 4)) =
       true := by
   obtain ⟨c, h, -⟩ := yK_parts hy
-  rw [idTab_unpack' sz16, CFSG.KC.L34KSnd.beq_unpack c (canon_pidn sz16),
+  rw [PEnum.idTab_unpack sz16, CFSG.KC.L34KSnd.beq_unpack c (canon_pidn sz16),
     countBelow_congr (g := fun i => Nat.beq (pg 5 (mask 5) (YP y) i) i) fun i hi => by
-      rw [CFSG.KC.BfsPin.unpack_get' hi, Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]]
+      rw [SporSch.unpack_getT hi, Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]]
   exact h
 
 theorem yi_get {y : Nat} (h : y ∈ YI) : ∃ a < 46, YI.getD a 0 = y := by
@@ -255,7 +255,7 @@ theorem inv_mem {x : Tab} (hx : x ∈ (v1Acts EFt (pts 42 6 241920 L34R.T)).filt
   obtain ⟨hm, hsq⟩ := hx
   obtain ⟨y, hy, rfl⟩ := acts_mem hm
   have c := (yK_parts hy).1
-  rw [comp_unpack' c c, idTab_unpack' sz16, CFSG.KC.L34KSnd.beq_unpack (canonK_pcomp c c) (canon_pidn sz16)] at hsq
+  rw [CFSG.KD.LQT.HO.comp_unp c c, PEnum.idTab_unpack sz16, CFSG.KC.L34KSnd.beq_unpack (canonK_pcomp c c) (canon_pidn sz16)] at hsq
   obtain ⟨a, ha, e⟩ := yi_get ((yK_parts hy).2.2 hsq)
   exact ⟨a, ha, by rw [e]⟩
 
@@ -280,16 +280,16 @@ theorem tri_ok {a b c : Nat} (ha : a < 46) (hb : b < 46) (hc : c < 46) :
   unfold tri at ht
   have h := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 ht b hb) c hc
   unfold triK at h
-  simp only [CFSG.KC.L34Scan.strictB_app] at h
-  rw [comp_unpack' cA cB, comp_unpack' cB cA, comp_unpack' cA cC, comp_unpack' cC cA,
-    comp_unpack' cB cC, comp_unpack' cC cB, idTab_unpack' sz16,
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  rw [CFSG.KD.LQT.HO.comp_unp cA cB, CFSG.KD.LQT.HO.comp_unp cB cA, CFSG.KD.LQT.HO.comp_unp cA cC, CFSG.KD.LQT.HO.comp_unp cC cA,
+    CFSG.KD.LQT.HO.comp_unp cB cC, CFSG.KD.LQT.HO.comp_unp cC cB, PEnum.idTab_unpack sz16,
     CFSG.KC.L34KSnd.beq_unpack cA (canon_pidn sz16), CFSG.KC.L34KSnd.beq_unpack cB (canon_pidn sz16), CFSG.KC.L34KSnd.beq_unpack cB cA,
     CFSG.KC.L34KSnd.beq_unpack (canonK_pcomp cA cB) (canonK_pcomp cB cA),
     CFSG.KC.L34KSnd.beq_unpack (canonK_pcomp cA cC) (canonK_pcomp cC cA),
     CFSG.KC.L34KSnd.beq_unpack (canonK_pcomp cB cC) (canonK_pcomp cC cB),
     CFSG.KC.L34KSnd.beq_unpack cC (canon_pidn sz16), CFSG.KC.L34KSnd.beq_unpack cC cA, CFSG.KC.L34KSnd.beq_unpack cC cB,
     CFSG.KC.L34KSnd.beq_unpack cC (canonK_pcomp cA cB)]
-  simpa only [orB_eq, andB_eq, notB_eq, Bool.or_assoc, pc16] using h
+  simpa only [CFSG.KC.HeAutK.oB_eq, KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc, pc16] using h
 
 theorem v1Act_true : l34V1ActCheck (enumBFS 42 gTabs 241920).tabs = true := by
   unfold l34V1ActCheck

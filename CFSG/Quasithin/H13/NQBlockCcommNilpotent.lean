@@ -43,7 +43,7 @@ theorem nilpotent_primewise_action_criterion (N : Subgroup H) [N.Normal]
     intro r _ Q h y hy
     have hQn : (Q : Subgroup N).Normal := inferInstance
     have := Sylow.characteristic_of_normal Q hQn
-    have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (Q : Subgroup N) (show h ∈ normalizer (N : Set H) by
         rw [normalizer_eq_top]; exact mem_top h)
     exact (mem_normalizer_iff.mp h1 y).mp hy

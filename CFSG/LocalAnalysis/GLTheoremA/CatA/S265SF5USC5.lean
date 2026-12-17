@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SF0
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SF5UCentLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SF5UFix
 import CFSG.LocalAnalysis.GLTheoremA.S12.Common
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
 
 public section
 
@@ -24,7 +26,7 @@ theorem mem_of_pow_eq_one_of_forall_commute (h : QSNL 5 S B T x D K)
     (Subgroup.normalizer_eq_top_iff.2 h.cfg.normal) ▸ Subgroup.mem_top g
   have hgN : g ∈ Subgroup.normalizer (K : Set Ω) := by
     rw [hKL]
-    exact S12.mem_normalizer_glaLayer' (S12.mem_normalizer_inf' hgS (Subgroup.le_normalizer hgD))
+    exact S12.mem_normalizer_glaLayer' (WeakClosure81.seven_twelve_root_mem_normalizer_inf hgS (Subgroup.le_normalizer hgD))
   obtain ⟨b, hb, hc⟩ := exists_mem_inv_mul_mem_centralizer_of_pow h hF hgN (n := 1)
     (by rw [pow_one]; exact hg) fun b hb => by
       rw [hgB b hb, mul_inv_cancel_right, mul_inv_cancel]
@@ -40,7 +42,7 @@ theorem mem_of_pow_eq_one_of_forall_commute (h : QSNL 5 S B T x D K)
     have hbd : Commute b d := h.cfg.elem.comm hb (hDB hd)
     exact (hgd.inv_left.mul_left hbd).symm
   have hEel : IsElemAbelian 5 (D ⊔ Subgroup.zpowers (g⁻¹ * b)) := by
-    refine hDel.sup_of_commute (isElemAbelian_zpowers hc5) fun d hd z hz => ?_
+    refine hDel.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc5) fun d hd z hz => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact ((hcD d hd).zpow_right k).eq
   have hEC : D ⊔ Subgroup.zpowers (g⁻¹ * b) ≤ Subgroup.centralizer (K : Set Ω) :=

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF1
 import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofD4
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

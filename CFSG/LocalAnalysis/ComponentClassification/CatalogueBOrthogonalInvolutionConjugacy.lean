@@ -124,3 +124,34 @@ theorem odd_orthogonal_involutions_conjugate_into_semilinear_image (t : StatedLi
         e) _⟩
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalInvolutionConjugacy
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.QPUCl
+open CFSG
+open Subgroup
+open Matrix
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open CFSG.ComponentClassification.CatalogueBOrthogonalInvolutionConjugacy (plus_four_conjugacy)
+open scoped Pointwise
+
+public theorem exists_conj_mem_familyAut_plus_four {K : Type} [Field K] [Finite K]
+    {E : Subgroup (MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)))} (hE : IsPGroup 2 E) :
+    ∃ β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)),
+      ∀ e ∈ E, β⁻¹ * e * β ∈ projectivePointFamilyAut (coordinateQuadPlus 4 K) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set A := MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) with hA
+  set F := projectivePointFamily (coordinateQuadPlus 4 K) with hF
+  have hcard := (plus_four_conjugacy (K := K)).2
+  have hodd : ¬ 2 ∣ Nat.card (MulAction.orbit A F) := by
+    rcases hcard with h | h <;> rw [h] <;> decide
+  obtain ⟨⟨x, β, rfl⟩, hx⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card _ hodd
+  refine ⟨β, fun e he => ?_⟩
+  have h1 := congrArg Subtype.val (hx ⟨e, he⟩)
+  change e • β • F = β • F at h1
+  rw [mem_projectivePointFamilyAut_iff]
+  change (β⁻¹ * e * β) • F = F
+  rw [mul_smul, mul_smul, h1, inv_smul_smul]
+
+end CFSG.ComponentClassification.GSThmB.QPUCl

@@ -252,7 +252,7 @@ theorem card_ker_β : Nat.card D.β.ker = Nat.card Z := by
 
 include D in
 theorem card_U : Nat.card U = 8 * Nat.card Z := by
-  have h := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥U) D.β
+  have h := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥U) D.β
   have h1 : (⊤ : Subgroup ↥U).map D.β = ⊤ := by
     rw [Subgroup.map_top, MonoidHom.range_eq_top]
     exact D.β_surj

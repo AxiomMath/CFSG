@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec56C
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42CSyl
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -25,7 +26,7 @@ variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b
 omit [Finite G] in
 theorem S57.conj_mem_cen {g a y : G} (hy : y ∈ Cen a) : g * y * g⁻¹ ∈ Cen (g * a * g⁻¹) :=
   Subgroup.mem_centralizer_singleton_iff.mpr
-    (S57.conj_comm (Subgroup.mem_centralizer_singleton_iff.mp hy))
+    (conj_commute (Subgroup.mem_centralizer_singleton_iff.mp hy))
 
 omit [Finite G] in
 theorem S57.cen_eq_of_zpowers_eq {x y : G} (h : Subgroup.zpowers x = Subgroup.zpowers y) :
@@ -37,25 +38,6 @@ theorem S57.cen_eq_of_zpowers_eq {x y : G} (h : Subgroup.zpowers x = Subgroup.zp
   refine le_antisymm (key ?_) (key ?_)
   · rw [h]; exact Subgroup.mem_zpowers y
   · rw [← h]; exact Subgroup.mem_zpowers x
-
-omit [Finite G] in
-theorem S57.card_inf_cen_conj {A : Subgroup G} {g : G} (hg : g ∈ A) (x : G) :
-    Nat.card ↥(A ⊓ Cen (g * x * g⁻¹)) = Nat.card ↥(A ⊓ Cen x) := by
-  have hmap : (A ⊓ Cen x).map (MulAut.conj g).toMonoidHom = A ⊓ Cen (g * x * g⁻¹) := by
-    ext z
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      obtain ⟨h1, h2⟩ := Subgroup.mem_inf.mp hy
-      exact Subgroup.mem_inf.mpr ⟨A.mul_mem (A.mul_mem hg h1) (A.inv_mem hg),
-        S57.conj_mem_cen h2⟩
-    · intro hz
-      obtain ⟨h1, h2⟩ := Subgroup.mem_inf.mp hz
-      refine ⟨g⁻¹ * z * g, Subgroup.mem_inf.mpr ⟨A.mul_mem (A.mul_mem (A.inv_mem hg) h1) hg, ?_⟩,
-        by simp [MulAut.conj_apply, mul_assoc]⟩
-      have := S57.conj_mem_cen (g := g⁻¹) h2
-      rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group, inv_inv] at this
-  rw [← hmap]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 omit [Finite G] in
 theorem S57.map_conj_cen (g a : G) :
@@ -338,7 +320,7 @@ theorem FF81Sec5.cen_cls {y : G} (hy : y ∈ M₅₇ b b₁ b₂ b₃ s₀) (hy3
     have hm' : m ∈ Subgroup.zpowers (β' b₂ b₃) ⊔ M₅₇ b b₁ b₂ b₃ s₀ := Subgroup.mem_sup_right hmM
     have := Subgroup.mul_mem _ (Subgroup.mul_mem _ hm' h2) (Subgroup.inv_mem _ hm')
     rwa [show m * (m⁻¹ * z * m) * m⁻¹ = z by group] at this
-  · rw [S57.card_inf_cen_conj hmβ, S57.card_inf_cen_conj hmM, hxeq,
+  · rw [Sp6Over.card_inf_cen_conj hmβ, Sp6Over.card_inf_cen_conj hmM, hxeq,
       h5.card_β_sup hJs inf_le_left]
 
 theorem FF81Sec5.key_fusion {s : G} (hsM : s ∈ M₅₇ b b₁ b₂ b₃ s₀) (hs2 : orderOf s = 2)
@@ -379,7 +361,7 @@ theorem FF81Sec5.key_fusion {s : G} (hsM : s ∈ M₅₇ b b₁ b₂ b₃ s₀) 
   have hcc : Nat.card ↥(Cen (β' b₂ b₃) ⊓ Cen γ) =
       Nat.card ↥(Cen (β' b₂ b₃) ⊓ Cen (g⁻¹ * γ * g)) := by
     conv_lhs => rw [show γ = g * (g⁻¹ * γ * g) * g⁻¹ by group]
-    exact S57.card_inf_cen_conj hg _
+    exact Sp6Over.card_inf_cen_conj hg _
   have hPγ := h5.cen_cls hJs hCls hmod hbM huM hb hu hγM hγ3 hγc
   have hQ := h5.card_le_cen hJs hγ'M
   have h648 := (hCls G _ hmod).2.2.1 s hsM hs2 hs5 _ hγ' hγ'3
@@ -447,7 +429,7 @@ theorem FF81Sec5.T_max {s : G}
     have : (⟨x, hx⟩ : P) ∈ T.subgroupOf P := h ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
   have := hP2.isNilpotent
-  obtain ⟨n, hnN, hnT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt)
+  obtain ⟨n, hnN, hnT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt)
   have hn₀T : (n : G) ∉ T := fun h => hnT (Subgroup.mem_subgroupOf.mpr h)
   have hnorm : ∀ {c : ↥P}, c ∈ Subgroup.normalizer ((T.subgroupOf P : Subgroup ↥P) : Set ↥P) →
       ∀ t ∈ T, (c : G) * t * (c : G)⁻¹ ∈ T := by
@@ -487,7 +469,7 @@ theorem FF81Sec5.T_max {s : G}
           rw [hnam]; group
       _ = m * s * m⁻¹ := by rw [← hc.eq]; group
   have hz5 : 5 ∣ Nat.card ↥(M₅₇ b b₁ b₂ b₃ s₀ ⊓ Cen (n₀ * s * n₀⁻¹)) := by
-    rw [hz', S57.card_inf_cen_conj hm, hcs]; norm_num
+    rw [hz', Sp6Over.card_inf_cen_conj hm, hcs]; norm_num
   have hzs := huniq _ hzT hcent hzo hz5
   have hn₀s : n₀ ∈ Cen s := by
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_

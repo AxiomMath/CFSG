@@ -16,22 +16,6 @@ open Matrix Subgroup CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
 
-theorem vee_cj_of_mem_Ssd_bot {B : Subgroup (Xg h)} {hB : FStab h B} {α : MulAut (Xg h)}
-    (hα : α ∈ Ssd h B hB ⊥) : ∃ s ∈ B, α = cj h s := by
-  obtain ⟨s, hs, φ, hφ, rfl⟩ := hα
-  rw [Subgroup.mem_bot] at hφ
-  subst hφ
-  exact ⟨s, hs, by rw [fa_one, mul_one]⟩
-
-theorem vee_A1X_comm {a b : Xg h} (ha : a ∈ A1X h) (hb : b ∈ A1X h) : a * b = b * a :=
-  Subtype.ext (miyamotoA1_mul_comm h ha hb)
-
-theorem vee_A1X_sq {a : Xg h} (ha : a ∈ A1X h) : a ^ 2 = 1 := by
-  have := isElementaryAbelian_miyamotoA1 h
-  have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := miyamotoA1 h)
-    (a : GL (Fin 4) K) ha
-  exact Subtype.ext (by simpa using this)
-
 theorem Ssd_A1X_elemAb :
     (∀ a ∈ Ssd h (A1X h) (fStab_A1X h) ⊥, ∀ b ∈ Ssd h (A1X h) (fStab_A1X h) ⊥, a * b = b * a) ∧
       ∀ a ∈ Ssd h (A1X h) (fStab_A1X h) ⊥, a ^ 2 = 1 := by

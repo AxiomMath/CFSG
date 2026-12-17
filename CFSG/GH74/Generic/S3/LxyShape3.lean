@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.S3.LxySplit
 public import CFSG.GH74.Generic.S3.OnlyInvT1
 public import CFSG.GH74.Generic.S3.LyVert
 public import CFSG.GH74.Generic.S1.CompIdent
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -68,17 +69,17 @@ theorem d2_le_six_of_shapeS4
     {G : Type} [Group G] {x : G} {K : Subgroup (CentralizerBar x)}
     (hc : IsComponent K) (hG2 : InG2 ↥K) (hsh : ShapeS4 x K) : d2 ↥K ≤ 6 := by
   obtain ⟨⟨f₀, hmod⟩, -⟩ := hsh
-  have hs : IsSimpleGroup ↥K := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hmod
+  have hs : IsSimpleGroup ↥K := Evidence.isSimpleGroup_of_lieModel hmod
   have hcen : center ↥K = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥K) with h | h
     · exact h
     · exfalso
-      obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple hc.1
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hc.1
       apply hab
       have : a ∈ center ↥K := by rw [h]; exact Subgroup.mem_top a
       exact (Subgroup.mem_center_iff.1 this b).symm
   have hlie : OfLieType ↥K :=
-    ⟨.twistedG2, 0, 3, f₀, CFSG.GH74.lieModel_of_mulEquiv (mulEquivOfCenterBot hcen) hmod⟩
+    ⟨.twistedG2, 0, 3, f₀, LieModel.of_mulEquiv (mulEquivOfCenterBot hcen) hmod⟩
   have hnL3 : ¬ IsL3Odd ↥K := by
     rintro ⟨p'', f'', hp'', hp2'', hm | hm⟩
     · obtain ⟨k, -, hk⟩ := card_of_lieModel_twistedG2 hmod
@@ -86,13 +87,13 @@ theorem d2_le_six_of_shapeS4
       have hodd : (p'' ^ f'') % 2 = 1 := Nat.odd_iff.1 ((hp''.odd_of_ne_two hp2'').pow)
       have h16 := sixteen_dvd_ordA_two hodd
       rw [← h1, hk] at h16
-      exact not_sixteen_dvd_ordRee k h16
+      exact ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee k h16
     · obtain ⟨k, -, hk⟩ := card_of_lieModel_twistedG2 hmod
       have h1 : Nat.card ↥K = ordTwistedA 2 (p'' ^ f'') := card_of_lieModel_PSU (by norm_num) hp2'' hm
       have hodd : (p'' ^ f'') % 2 = 1 := Nat.odd_iff.1 ((hp''.odd_of_ne_two hp2'').pow)
       have h16 := sixteen_dvd_ordTwistedA_two hodd
       rw [← h1, hk] at h16
-      exact not_sixteen_dvd_ordRee k h16
+      exact ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee k h16
   exact Nat.sInf_le ⟨hG2, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, hlie, hnL3⟩)))))⟩
 
 end Ree

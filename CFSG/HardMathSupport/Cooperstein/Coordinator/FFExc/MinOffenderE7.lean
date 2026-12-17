@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.MinOffender
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.MinSylow7
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem e7_56_pair_bound_all (A : Subgroup (e7Data_valid.minGroup K)) (hA : A �
       Nat.card A ^ 2 * Nat.card (fixedSub (hV := e7Data_valid) (k := K) A) ≤ Nat.card K ^ 55 := by
   have := finite_minGroup7 K
   exact bound_of_conj e7Data_valid K (posU7 K)
-    (fun B hB => e7_conj_into_posU7 K B (isPGroup_of_sq B hB)) 45 55
+    (fun B hB => e7_conj_into_posU7 K B (LocalAnalysis.GLTheoremA.kd_isPGroup_two B hB)) 45 55
     (fun B hBU hBne hBel => e7_56_pair_bound K (A := B) (by rwa [← posU7_eq K])
       (comm_of_exp_two hBel) hBne) A hA hel
 

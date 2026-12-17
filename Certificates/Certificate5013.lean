@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.PermCent.ConjInv
 import Certificates.Kernel.PermCent.K5013R
 public import CFSG.Assembly.LowTwoRankDefs
 public import Certificates.Data.Kernel.PermCent.KGrpC3
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -20,7 +21,7 @@ open CFSG.GH74 in
 open CFSG.GH74.E2 in
 open CFSG.GH74.KGroups in
 theorem certificate5013 : q8c2free (elemsT M11.Q) = true := by
-  have hL := mem_elemsT Q Q_ok
+  have hL := mem_elemsT Q CertificateChecks.KernelMisc.M11C.valid
   refine q8c2free_of_invol Q.originalSubgroup hL fun t ht h2 h1 => ?_
   rw [Q_subgroup] at ht
   obtain ⟨g, hg, rfl⟩ := invol_conj t ht (orderOf_eq_prime h2 h1)

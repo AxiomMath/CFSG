@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A511Core
 public import CFSG.Quasithin.H13.L32A511Gold
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A53c
 import CFSG.Quasithin.H13.L32A511Pf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -181,7 +182,7 @@ theorem lemma14_5_11_of_core_F4 (hcore : Lemma14_5_11Core_F4) :
     exact h2.symm
   have hL : twoResidual (((xL L V₂ ⊔ T).subgroupOf H).map π) ≤
       Subgroup.centralizer (opResidual 3 (genFittingFitting (↥H ⧸ Nc)) : Set (↥H ⧸ Nc)) := by
-    refine (twoResidual_le_of_pow_mem ?_ ?_ ?_).trans (le_centralizer_opResidual hO2 hXcen)
+    refine (twoResidual_le_of_isTwoQuotient ?_ ?_ ?_).trans (le_centralizer_opResidual hO2 hXcen)
     · exact Subgroup.map_mono fun x hx => Subgroup.mem_sup_left hx
     · rintro _ ⟨g, hg, rfl⟩
       refine Subgroup.mem_normalizer_fintype fun n hn => ?_
@@ -195,7 +196,7 @@ theorem lemma14_5_11_of_core_F4 (hcore : Lemma14_5_11Core_F4) :
       obtain ⟨x, hx, t, ht, hxt⟩ := hgXT
       obtain ⟨a, ha⟩ := C.isSylowTwoOf_T_F4 (K := T) le_rfl |>.2.1 ⟨t, ht⟩
       have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-      obtain ⟨x', hx', he⟩ := pow_mul_eq_of_normalizes hx (hTX ht) (2 ^ a)
+      obtain ⟨x', hx', he⟩ := exists_pow_eq_mul hx (hTX ht) (2 ^ a)
       rw [hta, mul_one] at he
       refine ⟨a, ⟨g ^ 2 ^ a, ?_, by rw [map_pow]⟩⟩
       show ((g ^ 2 ^ a : ↥H) : G) ∈ xL L V₂

@@ -49,16 +49,8 @@ theorem card_qPair (k : ZMod 3) : Nat.card (qPair k) = 5 ^ 2 := by
   rw [← Nat.card_eq_of_bijective _ h]
   exact card_fun_vanishing k
 
-theorem isElemAbelian_of_forall {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hp : ∀ x ∈ E, x ^ p = 1) : IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
-theorem mul_comm_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hel : IsElemAbelian p E) : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (hel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem isElemAbelian_qPair (k : ZMod 3) : IsElemAbelian 5 (qPair k) :=
-  isElemAbelian_of_forall (fun x hx y hy => mul_comm_of_isElemAbelian isElemAbelian_sylowT
+  HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun x hx y hy => RankThree.PartTwo.Late.b8_comm_of_isElemAbelian isElemAbelian_sylowT
     x (qPair_le_sylowT k hx) y (qPair_le_sylowT k hy))
     (fun x hx => isElemAbelian_sylowT.2 x (qPair_le_sylowT k hx))
 
@@ -163,16 +155,16 @@ theorem range_inf_normalizer_le {Y : Type} [Group Y] [Finite Y] {φ : Y →* Per
     rw [← hφ hte]
     exact ht
   have hQel : IsElemAbelian 5 Q :=
-    isElemAbelian_of_forall (fun x hx y hy => hφ (by
+    HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun x hx y hy => hφ (by
       rw [map_mul, map_mul]
-      exact mul_comm_of_isElemAbelian hQ' _ hx _ hy))
+      exact RankThree.PartTwo.Late.b8_comm_of_isElemAbelian hQ' _ hx _ hy))
       (fun x hx => hφ (by rw [map_pow, hQ'.2 _ hx, map_one]))
   have hQcard : Nat.card Q = 5 ^ m := by
     rw [← hcard, ← hQmap, Subgroup.card_map_of_injective hφ]
   have hTel : IsElemAbelian 5 T :=
-    isElemAbelian_of_forall (fun x hx y hy => hφ (by
+    HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun x hx y hy => hφ (by
       rw [map_mul, map_mul]
-      exact mul_comm_of_isElemAbelian isElemAbelian_sylowT _ (hT ▸ Subgroup.mem_map_of_mem φ hx)
+      exact RankThree.PartTwo.Late.b8_comm_of_isElemAbelian isElemAbelian_sylowT _ (hT ▸ Subgroup.mem_map_of_mem φ hx)
         _ (hT ▸ Subgroup.mem_map_of_mem φ hy)))
       (fun x hx => hφ (by
         rw [map_pow, isElemAbelian_sylowT.2 _ (hT ▸ Subgroup.mem_map_of_mem φ hx), map_one]))
@@ -182,7 +174,7 @@ theorem range_inf_normalizer_le {Y : Type} [Group Y] [Finite Y] {φ : Y →* Per
     hm.trans (CFSG.SectionRank.le_pRank (by norm_num) le_rfl hQel hQcard)
   have hTle : T ≤ Q ⊔ (T ⊓ Subgroup.centralizer (Q : Set Y)) := fun t ht =>
     Subgroup.mem_sup_right ⟨ht, Subgroup.mem_centralizer_iff.2 fun q hq =>
-      mul_comm_of_isElemAbelian hTel q (hQle hq) t ht⟩
+      RankThree.PartTwo.Late.b8_comm_of_isElemAbelian hTel q (hQle hq) t ht⟩
   have h3 : 3 ≤ CFSG.Open.pRank 5 (Q ⊔ (T ⊓ Subgroup.centralizer (Q : Set Y))) :=
     CFSG.SectionRank.le_pRank (by norm_num) hTle hTel hTcard
   have hN : Subgroup.normalizer (Q : Set Y) ≤ Y₀ := by

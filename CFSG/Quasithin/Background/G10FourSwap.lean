@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G10FourPartner
 public import CFSG.Quasithin.Background.G10FourBig
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,14 +140,14 @@ theorem g10Four_simple_sub (hyp : G101Hyp B Γ v₁ W X X₀) {H : Subgroup (GLV
         rw [h5]
         abel
       rw [e1] at hxs
-      rcases g10Four_zmod_two_cases l with rfl | rfl
+      rcases zmod2_cases l with rfl | rfl
       · exfalso
         apply he0
         have : (e : V) ∈ S ⊓ U := ⟨by simpa using hxs, e.2⟩
         rw [hSU, Submodule.mem_bot] at this
         exact this
       · have e2 : (e : V) - (1 : ZMod 2) • c' = (e : V) + c' := by
-          rw [one_smul, sub_eq_add_neg, neg_eq_of_add_eq_zero_right (g10Four_add_self c')]
+          rw [one_smul, sub_eq_add_neg, neg_eq_of_add_eq_zero_right (add_self_V c')]
         rwa [e2] at hxs
     have hk2 : 2 ≤ Module.finrank (ZMod 2) ↥(LinearMap.ker ((B v₁).domRestrict U)) := by omega
     obtain ⟨a, ha, a', ha', ha0, ha'0, haa'⟩ := g10Four_exists_two_ne_zero (V := ↥U) _ hk2
@@ -157,7 +159,7 @@ theorem g10Four_simple_sub (hyp : G101Hyp B Γ v₁ W X X₀) {H : Subgroup (GLV
       refine ⟨?_, U.add_mem a.2 a'.2⟩
       have := S.add_mem hS1 hS2
       have e3 : (a : V) + c' + ((a' : V) + c') = (a : V) + a' := by
-        have h6 := g10Four_add_self c'
+        have h6 := add_self_V c'
         calc (a : V) + c' + ((a' : V) + c') = (a : V) + a' + (c' + c') := by abel
           _ = (a : V) + a' := by rw [h6, add_zero]
       rwa [e3] at this
@@ -165,7 +167,7 @@ theorem g10Four_simple_sub (hyp : G101Hyp B Γ v₁ W X X₀) {H : Subgroup (GLV
     apply haa'
     apply Subtype.ext
     exact (eq_neg_of_add_eq_zero_left hsum).trans
-      (neg_eq_of_add_eq_zero_right (g10Four_add_self (a' : V)))
+      (neg_eq_of_add_eq_zero_right (add_self_V (a' : V)))
 
 omit [Finite V] in
 theorem g10Four_mem_conjSub {γ : GLV V} {U : Submodule (ZMod 2) V} {w : V} :

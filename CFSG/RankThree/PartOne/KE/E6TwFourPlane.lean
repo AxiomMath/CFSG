@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E6TwFourCore
 public import CFSG.RankThree.PartOne.KE.E6FourPlane
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -139,7 +141,7 @@ theorem e6_tw_four_inner_trivial {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Fiel
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hIntinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   have hinj0 : Function.Injective (rootDiagUnitHom Tag.E6 L) := rootDiagUnit_injective
   let φ : A₀ →* ModGL Tag.E6 L := (MulAut.conj g0⁻¹).toMonoidHom.comp
     ((twE6Emb K σ L).comp ((MulAut.conj c).toMonoidHom.comp A₀.subtype))
@@ -164,7 +166,7 @@ theorem e6_tw_four_inner_trivial {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Fiel
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => ?_
+    refine exists_ne_one_ker hp hA₀ χ fun q => ?_
     have h1 : rootDiagUnit Tag.E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -276,7 +278,7 @@ theorem e6_tw_four_exists_nonregular {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [
     { toFun := fun q => β q i
       map_one' := by rw [hβone]; rfl
       map_mul' := fun q q' => by rw [hβmul]; rfl }
-  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => by
+  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker hp hA₀ χ fun q => by
     have h1 : rootDiagUnit Tag.E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -322,7 +324,7 @@ theorem e6_tw_four_hI {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] [Finit
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hIntinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (twistedE6RootGroup K σ) :=
     A.comap (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : twistedE6RootGroup K σ →*

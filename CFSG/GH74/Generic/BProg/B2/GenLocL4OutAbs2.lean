@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutAbs
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutGraph
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -134,23 +138,6 @@ end Pfaff
 section TypeData
 
 variable {F : Type} [Field F]
-
-theorem isSquare_mul_of_not_isSquare [Finite F] {a b : F} (ha : ¬ IsSquare a) (hb : ¬ IsSquare b) :
-    IsSquare (a * b) := by
-  classical
-  have := Fintype.ofFinite F
-  have ha0 : a ≠ 0 := fun h => ha ⟨0, by simp [h]⟩
-  have hb0 : b ≠ 0 := fun h => hb ⟨0, by simp [h]⟩
-  have h1 := quadraticChar_neg_one_iff_not_isSquare.2 ha
-  have h2 := quadraticChar_neg_one_iff_not_isSquare.2 hb
-  have h3 : quadraticChar F (a * b) = 1 := by rw [map_mul, h1, h2]; norm_num
-  exact (quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0)).1 h3
-
-theorem not_isSquare_neg_one [Finite F] (hF4 : Nat.card F % 4 = 3) : ¬ IsSquare (-1 : F) := by
-  classical
-  have := Fintype.ofFinite F
-  rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card]
-  omega
 
 theorem det_sq_of_sq (g : Matrix (Fin 4) (Fin 4) F) (μ : F) (h : g * g = μ • (1 : Matrix (Fin 4) (Fin 4) F)) :
     g.det = μ ^ 2 ∨ g.det = -μ ^ 2 := by

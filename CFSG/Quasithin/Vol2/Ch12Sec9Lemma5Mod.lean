@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Act
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -22,11 +23,6 @@ namespace L1295A
 theorem restr_apply {W : Type*} [Group W] (Y : Subgroup W) (g : MulAut W)
     (h1 : ∀ y ∈ Y, g y ∈ Y) (h2 : ∀ y ∈ Y, g.symm y ∈ Y) (y : Y) :
     ((restr Y g h1 h2 y : ↥Y) : W) = g (y : W) := rfl
-
-theorem card_quotient_le_of_le {Γ : Type*} [Group Γ] [Finite Γ] {K P : Subgroup Γ}
-    (hKP : K ≤ P) : Nat.card (Γ ⧸ P) ≤ Nat.card (Γ ⧸ K) :=
-  Nat.le_of_dvd (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := K)))
-    (Subgroup.index_dvd_of_le hKP)
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} {n : ℕ} {V₁ H₁ : Subgroup G}
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Misc.HypNative
 public import CFSG.Certificates.Kernel.Misc.LinesSpec
 import CFSG.Certificates.Kernel.Misc.LinesAlg
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -18,7 +20,7 @@ theorem lineCG_eq {UL : List Nat} {UP PP : Nat} (H : Pts UL UP PP) {x y : Nat} (
   have hy4 := H.lt y hy
   unfold lineCG
   dsimp only
-  rw [list_toArray_getElem! UL x, list_toArray_getElem! UL y,
+  rw [arr_get UL x, arr_get UL y,
     H.uPosG_get (normC_lt _), H.uPosG_get (normC_lt _), H.uPosG_get (normC_lt _)]
   simp only [lineL, lnP1, lnP2, lnP3, H.fd12 x hx, H.fd12 y hy]
 
@@ -30,7 +32,7 @@ private theorem hypLineFG_eq {UL : List Nat} {UP PP : Nat} (H : Pts UL UP PP) {x
   have hy4 := H.lt y hy
   unfold lineFG
   dsimp only
-  rw [list_toArray_getElem! UL x, list_toArray_getElem! UL y, scaleTab_get 2 hy4,
+  rw [arr_get UL x, arr_get UL y, scaleTab_get 2 hy4,
     scaleTab_get 3 hy4,
     normTab_get (xor_lt_4096 hx4 hy4), normTab_get (xor_lt_4096 hx4 (scaleC_lt 2 _)),
     normTab_get (xor_lt_4096 hx4 (scaleC_lt 3 _)), H.uPosG_get (normC_lt _),

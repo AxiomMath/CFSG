@@ -13,7 +13,7 @@ open CFSG.LieType.Steinberg.Minuscule CFSG.Blueprint.Chevalley
 theorem neg_mem_Perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp) : -β ∈ Perp := by
   have hβ' : IsRoot .E7 β ∧ MinData.toWeight β ⬝ᵥ theta = 0 := hβ
   show IsRoot .E7 (-β) ∧ MinData.toWeight (-β) ⬝ᵥ theta = 0
-  refine ⟨isRoot_neg hβ'.1, ?_⟩
+  refine ⟨GF2Type.SmithTypeE.E8.F.isRoot_neg hβ'.1, ?_⟩
   rw [MinData.toWeight_neg, neg_dotProduct, hβ'.2, neg_zero]
 
 theorem pr_theta_shift_perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp) {b : Fin e7Data.d}
@@ -51,7 +51,7 @@ theorem pr_shift_theta_perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp
 theorem pr_shift_negtheta_perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp) {b : Fin e7Data.d}
     (h : pr b theta = 1) : pr (shift (-theta) b) β = pr b β := by
   have h' : pr b (-theta) = -1 := by rw [pr_neg, h]
-  rw [pr_shift (isRoot_neg isRoot_theta) h' β, negtheta_dot_perp_zero hβ, add_zero]
+  rw [pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg isRoot_theta) h' β, negtheta_dot_perp_zero hβ, add_zero]
 
 theorem shift_comm_perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp)
     {δ : Fin (Tag.rank .E7) → ℤ} (hδ : IsRoot .E7 δ) (hδβ : MinData.toWeight δ ⬝ᵥ β = 0)
@@ -61,9 +61,9 @@ theorem shift_comm_perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp)
   have hβδ : MinData.toWeight β ⬝ᵥ δ = 0 := (form_comm posDef_cartan_E7 β δ).trans hδβ
   have hb' : pr b (-β) = -1 := by rw [pr_neg, hb]
   have hw1 : e7Data.wt (shift (-β) b) = e7Data.wt b + MinData.toWeight (-β) :=
-    wt_shift (isRoot_neg hβ'.1) hb'
+    wt_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ'.1) hb'
   have hp1 : pr (shift (-β) b) δ = -1 := by
-    rw [pr_shift (isRoot_neg hβ'.1) hb' δ, MinData.toWeight_neg, neg_dotProduct, hβδ, neg_zero,
+    rw [pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ'.1) hb' δ, MinData.toWeight_neg, neg_dotProduct, hβδ, neg_zero,
       add_zero, hbδ]
   have hw2 : e7Data.wt (shift δ (shift (-β) b)) = e7Data.wt (shift (-β) b) + MinData.toWeight δ :=
     wt_shift hδ hp1
@@ -71,7 +71,7 @@ theorem shift_comm_perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp)
   have hp2 : pr (shift δ b) β = 1 := by
     rw [pr_shift hδ hbδ β, hδβ, add_zero, hb]
   have hw4 : e7Data.wt (shift (-β) (shift δ b)) = e7Data.wt (shift δ b) + MinData.toWeight (-β) :=
-    wt_shift (isRoot_neg hβ'.1) (by rw [pr_neg, hp2])
+    wt_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ'.1) (by rw [pr_neg, hp2])
   apply wt_injective
   rw [hw2, hw1, hw4, hw3]
   abel
@@ -103,7 +103,7 @@ theorem xu_perp_comm_jOp [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : β
     · have hs : pr (shift (-β) b) theta = 1 := hbs.trans h
       have hsθ : pr (shift (-theta) b) β = 1 := (pr_shift_negtheta_perp hβ h).trans hb1
       have hcomm : shift (-theta) (shift (-β) b) = shift (-β) (shift (-theta) b) :=
-        shift_comm_perp hβ (isRoot_neg isRoot_theta) (negtheta_dot_perp_zero hβ) hb1
+        shift_comm_perp hβ (GF2Type.SmithTypeE.E8.F.isRoot_neg isRoot_theta) (negtheta_dot_perp_zero hβ) hb1
           (by rw [pr_neg, h])
       simp only [jFun_of_pos h, jFun_of_pos hs, xu_apply_coord hβ'.1, hb1, hsθ, hcomm,
         ↓reduceIte]; ring
@@ -418,7 +418,7 @@ theorem Lam_swap [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Per
   have hβR : IsRoot .E7 β := hβP.1
   have hmβ : -β ∈ Perp := by
     show IsRoot .E7 (-β) ∧ MinData.toWeight (-β) ⬝ᵥ theta = 0
-    refine ⟨isRoot_neg hβR, ?_⟩
+    refine ⟨GF2Type.SmithTypeE.E8.F.isRoot_neg hβR, ?_⟩
     rw [MinData.toWeight_neg, neg_dotProduct, hβP.2, neg_zero]
   have hx : e7Data_valid.xu K β 1 ∈ Lam K := xu_mem_Lam hβ 1
   have hy : e7Data_valid.xu K (-β) 1 ∈ Lam K := xu_mem_Lam hmβ 1
@@ -437,11 +437,11 @@ theorem Lam_swap [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Per
       add_zero]
   have B1 : (e7Data_valid.xu K (-β) 1 : Module.End K (V K)) (Finsupp.single a 1) =
       Finsupp.single a 1 := by
-    rw [e7Data_valid.xu_apply, rootOp_single (K := K) (isRoot_neg hβR) a, ite_eq_right hne2, smul_zero,
+    rw [e7Data_valid.xu_apply, rootOp_single (K := K) (GF2Type.SmithTypeE.E8.F.isRoot_neg hβR) a, ite_eq_right hne2, smul_zero,
       add_zero]
   have B2 : (e7Data_valid.xu K (-β) 1 : Module.End K (V K)) (Finsupp.single (shift β a) 1) =
       Finsupp.single (shift β a) 1 + Finsupp.single a 1 := by
-    rw [e7Data_valid.xu_apply, rootOp_single (K := K) (isRoot_neg hβR) (shift β a), ite_eq_left hpb,
+    rw [e7Data_valid.xu_apply, rootOp_single (K := K) (GF2Type.SmithTypeE.E8.F.isRoot_neg hβR) (shift β a), ite_eq_left hpb,
       shift_neg_shift hβR h, one_smul]
   have hvv : ∀ v : V K, v + v = 0 := by
     intro v
@@ -526,7 +526,7 @@ theorem exists_single_of_ne_bot (hS : ∀ s ∈ S, s ∈ V0 K)
     have hs'0 : e7Data.rootOp K β s ≠ 0 := by
       intro h0
       apply Finsupp.mem_support_iff.mp hx
-      rw [← hval, h0, Finsupp.zero_apply]
+      rw [← hval, h0, zero_apply]
     have hsub : (e7Data.rootOp K β s).support ⊆ (s.support.erase y).image (shift β) := by
       intro b hb
       rw [Finsupp.mem_support_iff, rootOp_apply (K := K) hβP.1 s b] at hb
@@ -580,7 +580,7 @@ theorem exists_single_of_ne_bot (hS : ∀ s ∈ S, s ∈ V0 K)
         have hbm : b ∈ s.support := Finsupp.mem_support_iff.mpr hne2
         rw [hsupp, Finset.mem_singleton] at hbm
         exact hb hbm
-      rw [hb0, Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (Ne.symm hb), smul_zero]
+      rw [hb0, smul_apply, Finsupp.single_apply, ite_eq_right hb, smul_zero]
   refine ⟨a, hsupp0 a ha, s a, hsa, ?_⟩
   rw [← hseq]
   exact hs

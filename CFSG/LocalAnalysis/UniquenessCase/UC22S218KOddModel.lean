@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -51,7 +52,7 @@ theorem uc22s218k_exists_torus_plus (h3 : 3 ∣ Nat.card K + 1) :
   have hζo : orderOf (ordThreeSL K) = 3 :=
     orderOf_eq_prime (CFSG.RankThree.PartTwo.KFacts.ordThreeSL_pow_three K)
       (CFSG.RankThree.PartTwo.KFacts.ordThreeSL_ne_one K)
-  obtain ⟨c, hc⟩ := CFSG.RankThree.PartTwo.Sec19.Item19Res2Proof.exists_conj_map_le_sylow'
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow
     (hS₀p.toSylow hS₀i) (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hζo, pow_one]) :
       IsPGroup 3 (zpowers (ordThreeSL K)))
   rw [IsPGroup.toSylow_coe] at hc
@@ -88,7 +89,7 @@ theorem uc22s218k_odd_model {p : ℕ} (hpK : p ∣ Nat.card K + 1) (h3 : 3 ∣ N
   have hζB : zpowers (ordThreeSL K) ≤ zpowers B := (zpowers_le.2 hζS).trans hSB
   let ψ : SL(2, K) × SL(2, K) →* StatedProj (StatedSp 2 K) := (proj 2 K).comp (slPair K)
   have hψ : Function.Injective ψ :=
-    CFSG.RankThree.PartTwo.KFacts.proj_injective_of_charTwo.comp slPair_injective
+    Quasithin.Sp4.proj_injective.comp slPair_injective
   have hcB : ∀ a ∈ zpowers B, ∀ b ∈ zpowers B, a * b = b * a := by
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact (Commute.zpow_zpow_self B i j).eq
@@ -105,7 +106,7 @@ theorem uc22s218k_odd_model {p : ℕ} (hpK : p ∣ Nat.card K + 1) (h3 : 3 ∣ N
       zpowers (⟨ordThreeSL K, hζB (mem_zpowers _)⟩ : zpowers B))
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hel : IsElemAbelian 3 ((zpowers (ordThreeSL K)).prod (zpowers (ordThreeSL K))) := by
-    refine CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+    refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · exact Prod.ext (hcB _ (hζB ha.1) _ (hζB hb.1)) (hcB _ (hζB ha.2) _ (hζB hb.2))
     · exact Prod.ext (orderOf_dvd_iff_pow_eq_one.1 ((orderOf_dvd_of_mem_zpowers ha.1).trans
         hζo.dvd)) (orderOf_dvd_iff_pow_eq_one.1 ((orderOf_dvd_of_mem_zpowers ha.2).trans hζo.dvd))

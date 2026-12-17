@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec310SLTransv
 public import CFSG.RankThree.GF2n.Stroth80.Sec57B
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Nt
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -15,12 +17,6 @@ namespace CFSG.RankThree.GF2n.Smith81
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80 QuadraticMap
 open CFSG.LieType.Universal.Spin (quadPlus quadMinus)
-
-theorem orth_even_card (K : Type) [Field K] [Finite K] [CharP K 2] : Even (Nat.card K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact (Nat.even_pow.mpr ⟨even_two, PNat.ne_zero n⟩)
 
 theorem orth_odd_prod_pow_sub_one {r : ℤ} (hr : Even r) {s : Finset ℕ} {e : ℕ → ℕ}
     (he : ∀ j ∈ s, e j ≠ 0) : Odd (∏ j ∈ s, (r ^ e j - 1)) := by
@@ -66,27 +62,6 @@ theorem card_orth_two_minus {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K
   rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at hcard
   omega
 
-theorem card_statedOmega_minus_eq_of_two_le {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
-    (hm : 2 ≤ m) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    (Nat.card ↥(StatedOmega (StatedQuadMinus m K b c)) : ℤ) =
-      (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m + 1) *
-        ∏ i ∈ Finset.Icc 1 (m - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
-  rcases (show m = 2 ∨ 3 ≤ m by omega) with rfl | h3
-  · rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadMinus_eq_map_of_two_le (n := 2)
-        (by norm_num) hirr, Subgroup.card_map_of_injective (MulEquiv.injective _),
-      ← CFSG.ClassicalGroups.Orthogonal.commutator_orthogonalGroup_quadMinus_of_two_le
-        (n := 2) (by norm_num) hirr]
-    have h2 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 2 K b c)) : ℤ) =
-        2 * (Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 2 K b c),
-          TauCeti.QuadraticMap.orthogonalGroup (quadMinus 2 K b c)⁆ : ℤ) := by
-      exact_mod_cast card_orth_two_minus hirr
-    have hO : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 2 K b c)) : ℤ) =
-        2 * (Nat.card K : ℤ) ^ (2 * (2 - 1)) * ((Nat.card K : ℤ) ^ 2 + 1) *
-          ∏ i ∈ Finset.Icc 1 (2 - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) :=
-      (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus 1 hirr).2
-    linarith
-  · exact card_statedOmega_minus_eq h3 hirr
-
 section OrderForms
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -114,7 +89,7 @@ theorem orth_card_omegaPlus_form (hq : 4 ≤ Nat.card K) {k : ℕ} (hk : 2 ≤ k
         (orth_odd_prod_pow_sub_one hev (e := fun i => 2 * i) (fun j hj => ?_))
       have := (Finset.mem_Icc.mp hj).1
       omega
-    · rw [card_statedOmega_plus_eq h3]
+    · rw [Stroth80.endgJ_card_plus h3]
       ring
 
 theorem orth_card_omegaMinus_form {k : ℕ} (hk : 2 ≤ k) {b c : K}
@@ -128,7 +103,7 @@ theorem orth_card_omegaMinus_form {k : ℕ} (hk : 2 ≤ k) {b c : K}
       (orth_odd_prod_pow_sub_one hev (e := fun i => 2 * i) (fun j hj => ?_))
     have := (Finset.mem_Icc.mp hj).1
     omega
-  · rw [card_statedOmega_minus_eq_of_two_le hk hirr]
+  · rw [Stroth80.endgK_card hk hirr]
     ring
 
 theorem orth_card_sp_form (k : ℕ) :
@@ -177,20 +152,10 @@ end OrderForms
 
 section Arith2
 
-theorem orth_mul_pred_inj {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m)
-    (h : k * (k - 1) = m * (m - 1)) : k = m := by
-  obtain ⟨a, rfl⟩ : ∃ a, k = a + 1 := ⟨k - 1, by omega⟩
-  obtain ⟨b, rfl⟩ : ∃ b, m = b + 1 := ⟨m - 1, by omega⟩
-  simp only [Nat.add_sub_cancel] at h
-  have : a = b := by
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne hne with h1 | h1 <;> nlinarith
-  omega
-
 theorem orth_omega_exp_eq {q : ℤ} (hq : Even q) (hq0 : q ≠ 0) {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m)
     {X Y : ℤ} (hX : Odd X) (hY : Odd Y) (h : q ^ (k * (k - 1)) * X = q ^ (m * (m - 1)) * Y) :
     k = m :=
-  orth_mul_pred_inj hk hm (orth_pow_mul_odd_inj hq hq0 hX hY h)
+  eq_of_mul_pred_eq hk hm (orth_pow_mul_odd_inj hq hq0 hX hY h)
 
 theorem orth_sp_exp_ne {q : ℤ} (hq : Even q) (hq0 : q ≠ 0) {k m : ℕ} (hm : 2 ≤ m)
     {X Y : ℤ} (hX : Odd X) (hY : Odd Y) (h : q ^ (k ^ 2) * X = q ^ (m * (m - 1)) * Y) :
@@ -240,8 +205,8 @@ theorem orth_card_plus_ne_minus {K K' : Type} [Field K] [Finite K] [CharP K 2] [
     Nat.card ↥(StatedOmega (StatedQuadPlus m K)) ≠
       Nat.card ↥(StatedOmega (StatedQuadMinus m K' b c)) := by
   intro h
-  have h1 := card_statedOmega_plus_eq (K := K) hm
-  have h2 := card_statedOmega_minus_eq_of_two_le (K := K') (m := m) (by omega) hirr
+  have h1 := Stroth80.endgJ_card_plus (K := K) hm
+  have h2 := Stroth80.endgK_card (K := K') (m := m) (by omega) hirr
   rw [hKK] at h2
   have h3 : ((Nat.card ↥(StatedOmega (StatedQuadPlus m K)) : ℕ) : ℤ) =
       ((Nat.card ↥(StatedOmega (StatedQuadMinus m K' b c)) : ℕ) : ℤ) := by rw [h]
@@ -296,13 +261,13 @@ theorem orth_SL_dim_bound (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
   have h35all := stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen
   have hVQB : Vt M (LB M Q B) B Z t ≤ QB B :=
     stroth310SL_of_34 h34 G M Q Z B hc n t hs ⟨K, inferInstance, inferInstance, hK, k, hk, hnat⟩
-  have hcardV := card_of_naturalRep hnat sec39_Z_le_Vt hK
+  have hcardV := card_of_naturalRep hnat Stroth80.aux_Z_le_Vt hK
   obtain ⟨n', γ, M₀, -, hglob⟩ := stroth_globalModelDataGF hc.hyp
   have hS : ∀ (c : GaloisField 2 n') (e : M₀.E), e ∈ M₀.img (Vt M (LB M Q B) B Z t) →
       c • e ∈ M₀.img (Vt M (LB M Q B) B Z t) :=
     fun c e he => hc.smul_mem_img_Vt hglob t c he
   obtain ⟨m', φ', hnorm', ψ', c', hker', hequiv', -, -, hSeq'⟩ :=
-    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) sec39_Z_le_Vt (hc.Rt_le_H0 t)
+    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) Stroth80.aux_Z_le_Vt (hc.Rt_le_H0 t)
       (hc.Rt_normalizes_Vt hs.mem) (fun _ => Ctx.mem_CN (hc := hc)) hglob hS
   have hLRB : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
   obtain ⟨b, hbV, hb0, hu0, hBb, hP1, hP2, hcount⟩ := hc.matrix_elation_data hs.width hs.n_gt
@@ -329,7 +294,7 @@ theorem orth_SL_dim_bound (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
           Nat.card (Fin m' → GaloisField 2 n') from rfl,
         Nat.card_fun, hKg, Nat.card_eq_fintype_card (α := Fin m'), Fintype.card_fin]
     have hcardZ : Nat.card (Z.subgroupOf (Vt M (LB M Q B) B Z t)) = Nat.card Z :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe sec39_Z_le_Vt).toEquiv
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe Stroth80.aux_Z_le_Vt).toEquiv
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Z.subgroupOf (Vt M (LB M Q B) B Z t)), hcardQ, hcardZ, mul_comm]
   rw [hcardV'] at hcardV

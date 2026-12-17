@@ -5,6 +5,8 @@ public import Certificates.Data.Kernel.Misc.F2BfsRec
 public import CFSG.Sporadic.HeldB.Common
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -21,9 +23,6 @@ variable {n : ℕ}
 
 @[expose] def LetRep (n w : ℕ) (G GI : ℕ → ℕ) (gs : List (Equiv.Perm (Fin n))) : Prop :=
   ∀ k < gs.length, PackRep n w (G k) (gs.getD k 1) ∧ PackRep n w (GI k) (gs.getD k 1)⁻¹
-
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem imgP_rep {w t : ℕ} {g : Equiv.Perm (Fin n)} (h : PackRep n w t g) (x : Fin n) :
     imgP n w t x = (g x : ℕ) := by
@@ -106,7 +105,7 @@ theorem evW_eq (hG : LetRep n w G GI gs) :
   | z :: wd, h, x => by
     obtain ⟨hz, hwd⟩ := letters_cons h
     change strictN (evW n w G GI wd x) (fun q => imgP n w (letP G GI z) q) = _
-    rw [strictN_eq', evW_eq hG hwd x, imgP_rep (letP_rep hG hz).1, evalSignedWord_cons' hz hwd,
+    rw [QMdlK.strictN_q, evW_eq hG hwd x, imgP_rep (letP_rep hG hz).1, evalSignedWord_cons' hz hwd,
       Equiv.Perm.mul_apply]
 
 theorem evIW_eq (hG : LetRep n w G GI gs) :
@@ -116,7 +115,7 @@ theorem evIW_eq (hG : LetRep n w G GI gs) :
   | z :: wd, h, x => by
     obtain ⟨hz, hwd⟩ := letters_cons h
     change strictN (imgP n w (letP GI G z) x) (fun q => evIW n w G GI wd q) = _
-    rw [strictN_eq', imgP_rep (letP_rep hG hz).2, evIW_eq hG hwd, evalSignedWord_cons' hz hwd,
+    rw [QMdlK.strictN_q, imgP_rep (letP_rep hG hz).2, evIW_eq hG hwd, evalSignedWord_cons' hz hwd,
       mul_inv_rev, Equiv.Perm.mul_apply]
 
 theorem evWs_eq (hG : LetRep n w G GI gs) :
@@ -125,7 +124,7 @@ theorem evWs_eq (hG : LetRep n w G GI gs) :
   | [], _, x => rfl
   | wd :: ws, h, x => by
     change strictN (evWs n w G GI ws x) (fun q => evW n w G GI wd q) = _
-    rw [strictN_eq', evWs_eq hG (fun v hv => h v (List.mem_cons_of_mem _ hv)) x,
+    rw [QMdlK.strictN_q, evWs_eq hG (fun v hv => h v (List.mem_cons_of_mem _ hv)) x,
       evW_eq hG (h wd List.mem_cons_self), List.map_cons, List.prod_cons, Equiv.Perm.mul_apply]
 
 theorem eqPtsK_sound (hG : LetRep n w G GI gs) {xs ys : List (List ℤ)}
@@ -181,23 +180,15 @@ theorem conjPtsK_sound (hG : LetRep n w G GI gs) {g b : List ℤ} {ys : List (Li
         evW_eq hG hg, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
     · exact conjPtsK_sound hG hg hb hy h' x hp
 
-private theorem andB_tt {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-private theorem allN_tt {m : ℕ} {f : ℕ → Bool} (h : allN m f = true) : ∀ i < m, f i = true := by
+public theorem allN_tt {m : ℕ} {f : ℕ → Bool} (h : allN m f = true) : ∀ i < m, f i = true := by
   induction m with
   | zero => exact fun i hi => absurd hi (Nat.not_lt_zero i)
   | succ m ih =>
-    obtain ⟨h1, h2⟩ := andB_tt (a := f m) (b := allN m f) h
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB (a := f m) (b := allN m f) h
     intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
     · exact ih h2 i hi
     · exact h1
-
-private theorem strictB_eq'' (y : ℕ) (k : ℕ → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
 
 private theorem pw2_eq (k : ℕ) : pw2 k = 2 ^ k := by
   change 1 <<< k = 2 ^ k
@@ -211,23 +202,13 @@ private theorem land_maskN_lt (x w : ℕ) : Nat.land x (maskN w) < 2 ^ w := by
   have h3 : 0 < 2 ^ w := Nat.two_pow_pos w
   omega
 
-private theorem mono_of_succ {N : ℕ} {K : ℕ → ℕ} (h : ∀ k, k + 1 < N → K k < K (k + 1)) :
-    ∀ k k', k < k' → k' < N → K k < K k' := by
-  intro k k' hkk' hk'
-  induction k' with
-  | zero => omega
-  | succ k' ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hkk' with h' | rfl
-    · exact lt_trans (ih h' (by omega)) (h k' hk')
-    · exact h k hk'
-
 private theorem inj_of_succ {N : ℕ} {K : ℕ → ℕ} (h : ∀ k, k + 1 < N → K k < K (k + 1)) :
     ∀ k < N, ∀ k' < N, K k = K k' → k = k' := by
   intro k hk k' hk' e
   rcases Nat.lt_trichotomy k k' with h' | h' | h'
-  · exact absurd e (ne_of_lt (mono_of_succ h k k' h' hk'))
+  · exact absurd e (ne_of_lt (strict_of_succ h k k' h' hk'))
   · exact h'
-  · exact absurd e (ne_of_gt (mono_of_succ h k' k h' hk))
+  · exact absurd e (ne_of_gt (strict_of_succ h k' k h' hk))
 
 private noncomputable def selFrom (B : List (List ℤ)) (c : ℕ) : ℕ → List (List ℤ) :=
   List.rec (motive := fun _ => ℕ → List (List ℤ)) (fun _ => [])
@@ -275,9 +256,9 @@ theorem ebK_sound (hG : LetRep n w G GI gs) {bs : List ℕ} (hbs : ∀ b ∈ bs,
           (evalSignedWord gs (B.getD j []) * evalSignedWord gs (B.getD i [])) x) ∧
       ∀ c, 0 < c → c < 2 ^ k → ∃ x : Fin n, (x : ℕ) ∈ bs ∧
         ((selW B c).map (evalSignedWord gs)).prod x ≠ x := by
-  obtain ⟨h1, h⟩ := andB_tt h
-  obtain ⟨h2, h⟩ := andB_tt h
-  obtain ⟨h3, h4⟩ := andB_tt h
+  obtain ⟨h1, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨h2, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨h3, h4⟩ := Co1LeafP.lp_andB h
   have hpair : ∀ i j, ∀ wd ∈ [B.getD i [], B.getD j []], lettersOK gs.length wd = true := by
     intro i j wd hwd
     rcases List.mem_cons.mp hwd with rfl | hwd
@@ -365,20 +346,13 @@ private theorem pathAp_eq {w : ℕ} {H HI : ℕ → ℕ} {hs : List (Equiv.Perm 
     constructor
     · change strictN (pathAp n w H f (Nat.shiftRight P 2) x)
         (fun y => digP n w H (Nat.land P 3) y) = _
-      rw [strictN_eq', (pathAp_eq hH3 hH f _ x).1, (digP_eq hH3 hH hd _).1]
+      rw [QMdlK.strictN_q, (pathAp_eq hH3 hH f _ x).1, (digP_eq hH3 hH hd _).1]
       rfl
     · change strictN (digP n w HI (Nat.land P 3) x)
         (fun y => pathApI n w HI f (Nat.shiftRight P 2) y) = _
-      rw [strictN_eq', (digP_eq hH3 hH hd x).2, (pathAp_eq hH3 hH f _ _).2]
+      rw [QMdlK.strictN_q, (digP_eq hH3 hH hd x).2, (pathAp_eq hH3 hH f _ _).2]
       change _ = (((digE hs (Nat.land P 3) * pathE hs f (Nat.shiftRight P 2))⁻¹ x : Fin n) : ℕ)
       rw [mul_inv_rev, Equiv.Perm.mul_apply]
-
-private theorem getD_mem_closure (hs : List (Equiv.Perm (Fin n))) (i : ℕ) :
-    hs.getD i 1 ∈ Subgroup.closure {x | x ∈ hs} := by
-  rw [List.getD_eq_getElem?_getD]
-  cases e : hs[i]? with
-  | none => exact Subgroup.one_mem _
-  | some v => exact Subgroup.subset_closure (List.mem_of_getElem? e)
 
 private theorem pathE_mem (hs : List (Equiv.Perm (Fin n))) :
     ∀ f P, pathE hs f P ∈ Subgroup.closure {x | x ∈ hs}
@@ -438,8 +412,8 @@ theorem orbRecK_sound {w : ℕ} (_hn : n ≤ 2 ^ w) {G GI H HI : ℕ → ℕ}
     intro k hk
     have hk' := h k hk
     unfold orbRecK at hk'
-    simp only [strictB_eq''] at hk'
-    exact andB_tt hk'
+    simp only [SurjK.Pf.strictB_m] at hk'
+    exact Co1LeafP.lp_andB hk'
   have hkey : ∀ k < N, keyK n w G GI H HI f b T (Pk k) = Kc k :=
     fun k hk => Nat.eq_of_beq_eq_true (hrec k hk).1
   have hinc : ∀ k, k + 1 < N → Kc k < Kc (k + 1) := by
@@ -453,9 +427,9 @@ theorem orbRecK_sound {w : ℕ} (_hn : n ≤ 2 ^ w) {G GI H HI : ℕ → ℕ}
   apply inj_of_succ hinc k hk k' hk'
   rw [← hkey k hk, ← hkey k' hk']
   have e1 : keyK n w G GI H HI f b T (Pk k) =
-      keyFrom n w G GI H f (Pk k) (pathApI n w HI f (Pk k) b) T 0 := strictN_eq' _ _
+      keyFrom n w G GI H f (Pk k) (pathApI n w HI f (Pk k) b) T 0 := QMdlK.strictN_q _ _
   have e2 : keyK n w G GI H HI f b T (Pk k') =
-      keyFrom n w G GI H f (Pk k') (pathApI n w HI f (Pk k') b) T 0 := strictN_eq' _ _
+      keyFrom n w G GI H f (Pk k') (pathApI n w HI f (Pk k') b) T 0 := QMdlK.strictN_q _ _
   have i1 := (pathAp_eq hH3 hH f (Pk k) ⟨b, hb⟩).2
   have i2 := (pathAp_eq hH3 hH f (Pk k') ⟨b, hb⟩).2
   rw [e1, e2]
@@ -477,10 +451,10 @@ private theorem recK_parts {d w lb ng N k : ℕ} {CF G : ℕ → ℕ} (h : recK 
         nextM d w lb ng CF N k ∧
       sortK d w lb ng CF N k (fldOf d w (recAt d w lb ng CF k) (ng + 1)) = true := by
   unfold recK at h
-  simp only [WordPts.strictB_eq''] at h
-  obtain ⟨h1, h⟩ := WordPts.andB_tt h
-  obtain ⟨h2, h⟩ := WordPts.andB_tt h
-  obtain ⟨h3, h4⟩ := WordPts.andB_tt h
+  simp only [SurjK.Pf.strictB_m] at h
+  obtain ⟨h1, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨h2, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨h3, h4⟩ := Co1LeafP.lp_andB h
   exact ⟨h1, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3, h4⟩
 
 private theorem edgesK_spec {d w lb ng N r X : ℕ} {CF G : ℕ → ℕ}
@@ -488,14 +462,14 @@ private theorem edgesK_spec {d w lb ng N r X : ℕ} {CF G : ℕ → ℕ}
     fldOf d w r j < N ∧ elemAt d w lb ng CF (fldOf d w r j) = mulF d X (G j) := by
   have h1 : strictB (fldOf d w r j) (fun t => andB (Nat.blt t N)
       (Nat.beq (elemAt d w lb ng CF t) (mulF d X (G j)))) = true := WordPts.allN_tt h j hj
-  rw [WordPts.strictB_eq''] at h1
-  obtain ⟨h2, h3⟩ := WordPts.andB_tt h1
+  rw [SurjK.Pf.strictB_m] at h1
+  obtain ⟨h2, h3⟩ := Co1LeafP.lp_andB h1
   exact ⟨Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
 private theorem sortK_spec {d w lb ng N k s : ℕ} {CF : ℕ → ℕ} (h : sortK d w lb ng CF N k s = true) :
     s < N ∧ (k + 1 < N → elemAt d w lb ng CF s <
       elemAt d w lb ng CF (fldOf d w (recAt d w lb ng CF (k + 1)) (ng + 1))) := by
-  obtain ⟨h1, h2⟩ := WordPts.andB_tt h
+  obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
   refine ⟨Nat.le_of_ble_eq_true h1, fun hk => ?_⟩
   have e : Nat.blt (Nat.succ k) N = true := Nat.ble_eq_true_of_le hk
   rw [e] at h2
@@ -582,8 +556,8 @@ theorem recK_sound {d w lb ng N : ℕ} {CF G : ℕ → ℕ} (hN : 0 < N) (hNw : 
         ∀ k < N, P (elemAt d w lb ng CF k) := by
   have hh' : elemAt d w lb ng CF 0 = idF d ∧ fldOf d w (recAt d w lb ng CF 0) ng = 1 := by
     unfold headK at hh
-    simp only [WordPts.strictB_eq''] at hh
-    obtain ⟨h1, h2⟩ := WordPts.andB_tt hh
+    simp only [SurjK.Pf.strictB_m] at hh
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB hh
     exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
   refine ⟨hh'.1, ?_, ?_, ?_⟩
   · have hS : ∀ k, k + 1 < N → elemAt d w lb ng CF (fldOf d w (recAt d w lb ng CF k) (ng + 1)) <

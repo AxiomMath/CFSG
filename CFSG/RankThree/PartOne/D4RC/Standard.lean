@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.D4RC.Class
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem rcg_borel_le_normalizer [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
     borel (twistedDatum σ) (hHat σ) ≤ Subgroup.normalizer ((Xh σ : Subgroup (twistedGroup σ)) :
       Set (twistedGroup σ)) := by
   refine sup_le (Tt_normalizes σ (isRoot_rt (by norm_num))) ?_
-  refine le_normalizer_of_commute fun x hx y hy => ?_
+  refine le_normalizer_of_forall_commute fun x hx y hy => ?_
   rw [posUnipotent_twisted] at hx
   exact rcg_commute_Uhat_Xh hσ (Subgroup.mem_subgroupOf.1 hx) hy
 
@@ -142,11 +143,6 @@ theorem rcg_special_base [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
   exact ⟨rcg_Xh_mem, rcg_commuting_pos hσ (t := 0) (Or.inl rfl),
     rcg_commuting_pos hσ (t := 3) (Or.inr rfl)⟩
 
-theorem rcg_commuting_conj {G : Type*} [Group G] {A B : Subgroup G} (h : Commuting A B) (g : G) :
-    Commuting (conjSub A g) (conjSub B g) := by
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  exact (h a ha b hb).map (MulAut.conj g).toMonoidHom
-
 theorem rcg_special_symm {G : Type*} [Group G] {R : Set (Subgroup G)} {A B : Subgroup G}
     (h : Special R A B) : Special R B A := by
   obtain ⟨h1, h2, h3⟩ := h
@@ -155,47 +151,9 @@ theorem rcg_special_symm {G : Type*} [Group G] {R : Set (Subgroup G)} {A B : Sub
   · exact h3
   · exact h2
 
-theorem rcg_special_conj {G : Type*} [Group G] {R : Set (Subgroup G)}
-    (hR : ∀ A ∈ R, ∀ g : G, conjSub A g ∈ R) {A B : Subgroup G} (h : Special R A B) (g : G) :
-    Special R (conjSub A g) (conjSub B g) := by
-  obtain ⟨h1, h2, h3⟩ := h
-  have e : ⁅conjSub A g, conjSub B g⁆ = conjSub ⁅A, B⁆ g :=
-    (Subgroup.map_commutator _ _ _).symm
-  refine ⟨?_, ?_, ?_⟩ <;> rw [e]
-  · exact hR _ h1 g
-  · exact rcg_commuting_conj h2 g
-  · exact rcg_commuting_conj h3 g
-
 theorem rcg_conjSub_conj {G : Type*} [Group G] (H : Subgroup G) (g b : G) :
     conjSub (conjSub H g) (g * b * g⁻¹) = conjSub (conjSub H b) g := by
   rw [← conjSub_mul, show g * b * g⁻¹ * g = g * b by group, conjSub_mul]
-
-theorem rcg_opposite_conj {G : Type*} [Group G] {A B : Subgroup G} (h : Opposite A B) (g : G) :
-    Opposite (conjSub A g) (conjSub B g) := by
-  obtain ⟨hne, h1, h2⟩ := h
-  refine ⟨fun e => hne (conjSub_inj g e), ?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ hx1
-    have ha1 : a ≠ 1 := fun e => hx1 (by rw [e]; simp)
-    obtain ⟨b, hb, hb1, hab⟩ := h1 a ha ha1
-    refine ⟨g * b * g⁻¹, ⟨b, hb, rfl⟩, ?_, ?_⟩
-    · intro e
-      apply hb1
-      have : b = g⁻¹ * (g * b * g⁻¹) * g := by group
-      rw [this, e]
-      group
-    · have e : (MulAut.conj g).toMonoidHom a = g * a * g⁻¹ := rfl
-      rw [e, rcg_conjSub_conj, rcg_conjSub_conj, hab]
-  · rintro _ ⟨b, hb, rfl⟩ hx1
-    have hb1 : b ≠ 1 := fun e => hx1 (by rw [e]; simp)
-    obtain ⟨a, ha, ha1, hab⟩ := h2 b hb hb1
-    refine ⟨g * a * g⁻¹, ⟨a, ha, rfl⟩, ?_, ?_⟩
-    · intro e
-      apply ha1
-      have : a = g⁻¹ * (g * a * g⁻¹) * g := by group
-      rw [this, e]
-      group
-    · have e : (MulAut.conj g).toMonoidHom b = g * b * g⁻¹ := rfl
-      rw [e, rcg_conjSub_conj, rcg_conjSub_conj, hab]
 
 theorem rcg_refl_facts :
     CFSG.LieType.RootSystem.reflection (Tag.cartan .G2) (ng 1) (rt 0) = rt 3 ∧
@@ -217,7 +175,7 @@ theorem rcg_special_2 [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
       twistedRootGroup σ (rt 2) := by
     rw [conjSub_mul, rcg_conj_nHat hσ (ng 1) (by norm_num) r13,
       rcg_conj_nHat hσ (ng 0) (by norm_num) r02]
-  have := rcg_special_conj hR (rcg_special_base hσ) (nHat σ (ng 0) * nHat σ (ng 1))
+  have := SEITZ3.special_conj hR (rcg_special_base hσ) (nHat σ (ng 0) * nHat σ (ng 1))
   rwa [h0, h3] at this
 
 theorem rcg_special_6 [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
@@ -231,7 +189,7 @@ theorem rcg_special_6 [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
   have h3 : conjSub (twistedRootGroup σ (rt 3)) (nHat σ (ng 1) * nHat σ (ng 0)) = Xh σ := by
     rw [conjSub_mul, rcg_conj_nHat hσ (ng 0) (by norm_num) r07,
       rcg_conj_nHat hσ (ng 1) (by norm_num) r17]
-  have := rcg_special_conj hR (rcg_special_base hσ) (nHat σ (ng 1) * nHat σ (ng 0))
+  have := SEITZ3.special_conj hR (rcg_special_base hσ) (nHat σ (ng 1) * nHat σ (ng 0))
   rw [h0, h3] at this
   exact rcg_special_symm this
 
@@ -241,7 +199,7 @@ theorem rcg_dict_23 : proj (d4Root 23) = rt 10 ∧ rho (d4Root 23) = d4Root 23 :
 theorem rcg_mem_X10g [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) (x : twistedGroup σ) :
     x ∈ twistedRootGroup σ (rt 10) ↔ ∃ c, σ c = c ∧ (x : adjointGroup d4 K) = xd 23 c :=
   (Subgroup.mem_subgroupOf).trans
-    (mem_twistedRootSubgroupD4_iff_of_fixed hσ (isRoot_d4 (by norm_num)) rcg_dict_23.1
+    (mem_twistedRootSubgroupD4_iff_of_fixed hσ (SEITZ8.isRoot_d4 (by norm_num)) rcg_dict_23.1
       rcg_dict_23.2 _)
 
 theorem rcg_opposite_10 [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
@@ -273,20 +231,20 @@ theorem rcg_long_pair_dichotomy [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c)
   simp only [longPos, Finset.mem_insert, Finset.mem_singleton] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
   · left
-    have h := rcg_commuting_conj (rcg_commuting_pos hσ (t := 0) (Or.inl rfl)) g⁻¹
+    have h := SEITZ3.commuting_conj (rcg_commuting_pos hσ (t := 0) (Or.inl rfl)) g⁻¹
     rwa [← hgA, ← hgB, conjSub_conjSub_inv', conjSub_conjSub_inv'] at h
   · right; right
-    have h := rcg_special_conj hR (rcg_special_2 hσ) g⁻¹
+    have h := SEITZ3.special_conj hR (rcg_special_2 hσ) g⁻¹
     rwa [← hgA, ← hgB, conjSub_conjSub_inv', conjSub_conjSub_inv'] at h
   · left
-    have h := rcg_commuting_conj (rcg_commuting_pos hσ (t := 3) (Or.inr rfl)) g⁻¹
+    have h := SEITZ3.commuting_conj (rcg_commuting_pos hσ (t := 3) (Or.inr rfl)) g⁻¹
     rwa [← hgA, ← hgB, conjSub_conjSub_inv', conjSub_conjSub_inv'] at h
   · right; right
-    have h := rcg_special_conj hR (rcg_special_6 hσ) g⁻¹
+    have h := SEITZ3.special_conj hR (rcg_special_6 hσ) g⁻¹
     rwa [← hgA, ← hgB, conjSub_conjSub_inv', conjSub_conjSub_inv'] at h
   · exact absurd rfl ht7
   · right; left
-    have h := rcg_opposite_conj (rcg_opposite_10 hσ) g⁻¹
+    have h := SEITZ3.opposite_conj (rcg_opposite_10 hσ) g⁻¹
     rwa [← hgA, ← hgB, conjSub_conjSub_inv', conjSub_conjSub_inv'] at h
 
 end CFSG.RankThree.PartOne.D4RC

@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import all CFSG.Fischer.F4
 public import CFSG.Monster.B.TwoA.Co2Inv.KerElts
 public import CFSG.Monster.B.TwoA.Sp8.QuadCosetC
+import CFSG.Init.Data.Bool
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -58,9 +61,6 @@ theorem neg_all : notB (allOK (Nat.xor SGL (Nat.shiftLeft (fget SGL 5 12) 60)) 6
 
 theorem neg_img : notB (imgOK XP (Nat.xor MATP (pw2 (nat_lit 12))) FRB) = true := by quickRfl
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 @[expose] def isoF (w : V6) : Bool :=
   ((fb (w 0) 0 && fb (w 3) 1) ^^ (fb (w 0) 1 && fb (w 3) 0)) ^^
     (((fb (w 1) 0 && fb (w 4) 1) ^^ (fb (w 1) 1 && fb (w 4) 0)) ^^
@@ -86,14 +86,14 @@ theorem hU_self_eq_zero (w : V6) : hU w w = 0 ↔ isoF w = false := by
 
 theorem isoK_eq (x : ℕ) : isoK x = isoF (vec6 x) := by
   unfold isoK trK isoF
-  simp only [andB_eq, xorB_eq, ← bit_eq, fb_vec6 x _ (by decide : (0 : ℕ) < 2),
+  simp only [KernelCo1B.andB_eq_and, xorB_eq, ← CFSG.KC.F2Mat.bit_eq_testBit, fb_vec6 x _ (by decide : (0 : ℕ) < 2),
     fb_vec6 x _ (by decide : (1 : ℕ) < 2)]
   rfl
 
 theorem testBit_isoPl {W : ℕ → ℕ → ℕ} {i : ℕ} {w : V6} (hW : WAt W i w) :
     (isoPl W).testBit i = isoF w := by
   unfold isoPl isoF
-  simp only [testBit_nxor, testBit_nland, hW 0 (by decide) 0 (by decide),
+  simp only [CFSG.testBit_nxor, CFSG.tb_land, hW 0 (by decide) 0 (by decide),
     hW 0 (by decide) 1 (by decide), hW 1 (by decide) 0 (by decide), hW 1 (by decide) 1 (by decide),
     hW 2 (by decide) 0 (by decide), hW 2 (by decide) 1 (by decide), hW 3 (by decide) 0 (by decide),
     hW 3 (by decide) 1 (by decide), hW 4 (by decide) 0 (by decide), hW 4 (by decide) 1 (by decide),
@@ -162,7 +162,7 @@ theorem singLook_ok : ∀ v : V6, v ≠ 0 → hU v v = 0 → v = v (piv v) • s
   unfold allOK at h
   rw [strictB_eq, allN_iff] at h
   have h' := h x hx2
-  simp only [orB_eq, notB_eq, Bool.or_eq_true, Bool.not_eq_true'] at h'
+  simp only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_eq_true, Bool.not_eq_true'] at h'
   have hx0 : Nat.blt 0 x = true := by
     rw [Nat.blt_eq, ← vec6_ne_zero_iff hx2, hx1]
     exact hw0
@@ -176,7 +176,7 @@ theorem singLook_ok : ∀ v : V6, v ≠ 0 → hU v v = 0 → v = v (piv v) • s
       exact absurd h0 (by decide)
     · rw [hlead] at h0
       exact absurd h0 (by decide)
-    · rwa [bit_eq] at h0
+    · rwa [CFSG.KC.F2Mat.bit_eq_testBit] at h0
   obtain ⟨t, ht, htx⟩ := (testBit_maskF _ _ _ _).1 hm
   have hlen : t < b6SingArr.toList.length := by rw [Array.length_toList, sing_spec.1]; exact ht
   have hget : b6SingArr.toList[t] = x := by
@@ -202,7 +202,7 @@ theorem b6Map_singVec_ok : ∀ (k : Fin 17) (i : Fin 693),
   unfold imgOK at h
   rw [allN_iff] at h
   have h' := h k k.2
-  simp only [andB_eq, Bool.and_eq_true, beq_true_iff] at h'
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true, CFSG.beq_eq_true] at h'
   have hW : WAt (imPl XP MATP FRB k) i (b6Map k (singVec i)) := by
     intro t ht s hs
     have e := imPl_bit (planes_sing i i.2) (bit FRB k) (fun r => permTab 6 12 MATP r k) ⟨t, ht⟩ hs
@@ -215,7 +215,7 @@ theorem b6Map_singVec_ok : ∀ (k : Fin 17) (i : Fin 693),
   refine ⟨(testBit_nzPl hW).1 (by rw [h'.1]; exact hm), ?_⟩
   rw [hU_self_eq_zero, ← testBit_isoPl hW]
   have e := congrArg (fun X => X.testBit i) h'.2
-  simp only [testBit_nland, hm, Bool.and_true, Nat.zero_testBit] at e
+  simp only [CFSG.tb_land, hm, Bool.and_true, Nat.zero_testBit] at e
   exact e
 
 end CertificateChecks.Batch3080

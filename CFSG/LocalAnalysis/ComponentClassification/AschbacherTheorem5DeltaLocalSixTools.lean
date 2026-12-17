@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveBarTools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveConj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveTwoGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,32 +26,10 @@ section Abstract
 
 variable {X : Type} [Group X]
 
-theorem mem_zpowers_of_sq {a x : X} (ha : a ^ 2 = 1) (hx : x ∈ Subgroup.zpowers a) :
-    x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨t, ht | ht⟩ := Int.even_or_odd' k
-  · left
-    rw [ht, zpow_mul, show a ^ (2 : ℤ) = 1 by rw [zpow_ofNat]; exact ha, one_zpow]
-  · right
-    rw [ht, zpow_add, zpow_mul, show a ^ (2 : ℤ) = 1 by rw [zpow_ofNat]; exact ha, one_zpow,
-      one_mul, zpow_one]
-
-theorem mem_sup_of_commute {Y Z : Subgroup X} (hYZ : ∀ y ∈ Y, ∀ z ∈ Z, y * z = z * y)
-    {x : X} (hx : x ∈ Y ⊔ Z) : ∃ y ∈ Y, ∃ z ∈ Z, x = y * z := by
-  have hZN : Z ≤ Subgroup.normalizer (Y : Set X) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    intro z hz
-    rw [Subgroup.mem_centralizer_iff]
-    exact fun y hy => hYZ y hy z hz
-  have hx' : x ∈ ((Y ⊔ Z : Subgroup X) : Set X) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left Y Z hZN] at hx'
-  obtain ⟨y, hy, z, hz, hyz⟩ := Set.mem_mul.mp hx'
-  exact ⟨y, hy, z, hz, hyz.symm⟩
-
 theorem sq_eq_one_of_mem_sup {Y Z : Subgroup X} (hYZ : ∀ y ∈ Y, ∀ z ∈ Z, y * z = z * y)
     (hY : ∀ y ∈ Y, y ^ 2 = 1) (hZ : ∀ z ∈ Z, z ^ 2 = 1) {x : X} (hx : x ∈ Y ⊔ Z) :
     x ^ 2 = 1 := by
-  obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_of_commute hYZ hx
+  obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_comm hYZ hx
   rw [(show Commute y z from hYZ y hy z hz).mul_pow, hY y hy, hZ z hz, one_mul]
 
 variable [Finite X]
@@ -58,8 +39,8 @@ theorem card_sup_zpowers {a b : X} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (ha1 : a �
     Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup X) = 4 := by
   have hcomm : ∀ y ∈ Subgroup.zpowers a, ∀ z ∈ Subgroup.zpowers b, y * z = z * y := by
     intro y hy z hz
-    rcases mem_zpowers_of_sq ha hy with rfl | rfl <;>
-      rcases mem_zpowers_of_sq hb hz with rfl | rfl <;> simp [hc]
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hy with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hz with rfl | rfl <;> simp [hc]
   have hN : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a : Set X) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     intro z hz
@@ -69,9 +50,9 @@ theorem card_sup_zpowers {a b : X} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (ha1 : a �
     rw [eq_bot_iff]
     rintro x ⟨hxa, hxb⟩
     rw [Subgroup.mem_bot]
-    rcases mem_zpowers_of_sq ha hxa with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hxa with h | h
     · exact h
-    · rcases mem_zpowers_of_sq hb hxb with h' | h'
+    · rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hxb with h' | h'
       · exact h'
       · exact absurd (h.symm.trans h') hab
   rw [AschbacherTheorem3.card_sup_of_le_normalizer hN hbot, Nat.card_zpowers, Nat.card_zpowers,
@@ -86,17 +67,17 @@ theorem elemAbelian_eight {a b c : X} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c 
   set E₂ := Subgroup.zpowers a ⊔ Subgroup.zpowers b with hE₂def
   have hcomm₂ : ∀ y ∈ Subgroup.zpowers a, ∀ z ∈ Subgroup.zpowers b, y * z = z * y := by
     intro y hy z hz
-    rcases mem_zpowers_of_sq ha hy with rfl | rfl <;>
-      rcases mem_zpowers_of_sq hb hz with rfl | rfl <;> simp [hcab]
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hy with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hz with rfl | rfl <;> simp [hcab]
   have hmemE₂ : ∀ x ∈ E₂, x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
     intro x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_of_commute hcomm₂ hx
-    rcases mem_zpowers_of_sq ha hy with rfl | rfl <;>
-      rcases mem_zpowers_of_sq hb hz with rfl | rfl <;> simp
+    obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm₂ hx
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hy with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hz with rfl | rfl <;> simp
   have hc1 : c ≠ 1 := fun h => hcE (by simp [h])
   have hcommE : ∀ y ∈ E₂, ∀ z ∈ Subgroup.zpowers c, y * z = z * y := by
     intro y hy z hz
-    rcases mem_zpowers_of_sq hc hz with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hc hz with h | h
     · rw [h]; simp
     · rw [h]
       rcases hmemE₂ y hy with rfl | rfl | rfl | rfl
@@ -110,10 +91,10 @@ theorem elemAbelian_eight {a b c : X} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c 
           _ = c * (a * b) := by group
   have hsqE₂ : ∀ x ∈ E₂, x ^ 2 = 1 := fun x hx =>
     sq_eq_one_of_mem_sup hcomm₂ (fun y hy => by
-      rcases mem_zpowers_of_sq ha hy with rfl | rfl <;> simp [ha])
-      (fun z hz => by rcases mem_zpowers_of_sq hb hz with rfl | rfl <;> simp [hb]) hx
-  refine ⟨TwoGroups.isElemAbelian_of_sq fun x hx => sq_eq_one_of_mem_sup hcommE hsqE₂
-    (fun z hz => by rcases mem_zpowers_of_sq hc hz with h | h <;> rw [h] <;> simp [hc]) hx, ?_⟩
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hy with rfl | rfl <;> simp [ha])
+      (fun z hz => by rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hz with rfl | rfl <;> simp [hb]) hx
+  refine ⟨EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian fun x hx => sq_eq_one_of_mem_sup hcommE hsqE₂
+    (fun z hz => by rcases eq_one_or_eq_of_mem_zpowers_of_sq hc hz with h | h <;> rw [h] <;> simp [hc]) hx, ?_⟩
   have hN : Subgroup.zpowers c ≤ Subgroup.normalizer (E₂ : Set X) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     intro z hz
@@ -123,7 +104,7 @@ theorem elemAbelian_eight {a b c : X} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c 
     rw [eq_bot_iff]
     rintro x ⟨hxE, hxc⟩
     rw [Subgroup.mem_bot]
-    rcases mem_zpowers_of_sq hc hxc with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hc hxc with h | h
     · exact h
     · exfalso
       apply hcE
@@ -251,7 +232,7 @@ theorem exists_lift_involution {W : Subgroup G} (hWH : W ≤ Subgroup.normalizer
     ∃ s : Subgroup.normalizer (D : Set G), (s : G) ∈ W ∧ orderOf (s : G) = 2 ∧ toBar D s = t := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ho : orderOf t = 2 := orderOf_eq_prime ht2 ht1
-  have hzp := AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two ho
+  have hzp := isPGroup_zpowers_of_orderOf_two ho
   obtain ⟨V, hVW, hV2, hVt⟩ :=
     SectionSix.BarTools.lift_two_subgroup hWH hzp (Subgroup.zpowers_le.mpr htW)
   have htV : t ∈ bar D V := hVt ▸ Subgroup.mem_zpowers t

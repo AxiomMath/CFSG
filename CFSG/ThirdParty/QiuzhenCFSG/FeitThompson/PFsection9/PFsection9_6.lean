@@ -18,16 +18,6 @@ universe v
 universe w
 universe u
 
-private theorem H0_subgroupOf_MF_isInvariant_under_U_sec9
-    {G : Type u} [Group G] [Finite G]
-    (M MF U H0 : Subgroup G) [Subgroup.Normalizes U MF] :
-    MF ≤ M →
-      U ≤ M →
-        (H0.subgroupOf M).Normal →
-          U ≤ Subgroup.normalizer (MF : Set G) →
-            IsInvariant U MF (H0.subgroupOf MF) := by
-  exact subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
-
 private def intermediateQuotientSubgroup_sec9
     {G : Type u} [Group G] [Finite G]
     (M MF H0 : Subgroup G) [hnormal : (H0.subgroupOf MF).Normal]
@@ -263,7 +253,7 @@ private theorem intermediateQuotientSubgroup_normalizedBy_sec9
       (intermediateQuotientSubgroup_sec9 M MF H0 N hMF_le_M) := by
   classical
   have hH0_inv_A : IsInvariant A MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF A H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF A H0
       hMF_le_M hA_le_M hH0_normal_M
       (show A ≤ Subgroup.normalizer (MF : Set G) from
         Subgroup.Normalizes.le_normalizer)
@@ -953,7 +943,7 @@ public theorem quotientSubgroup_dichotomy_of_quotientChiefFactorData_sec9
   let : Subgroup.Normalizes U MF := ⟨hU_norm_MF⟩
   let : Subgroup.Normalizes W1 MF := ⟨hW1_norm_MF⟩
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   have hM_eq : M = (MF ⊔ U) ⊔ W1 := by
     calc
       M = ambientDerivedSubgroup M ⊔ W1 := hcompMW1.2.2.1
@@ -1137,18 +1127,18 @@ private theorem theorem_9_6_typeII_quotient_fixed_points_sec9
       _hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD,
       _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   let H0MF : Subgroup MF := H0.subgroupOf MF
   have : H0MF.Normal := hnormal
   have hH0_inv : IsInvariant U MF H0MF :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF U H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
       hMF_le_M hU_le_M hH0_normal_M hU_norm_MF
   let : MulDistribMulAction U (MF ⧸ H0MF) :=
     quotientMulDistribMulAction (A := U) (G := MF) H0MF hH0_inv
   have hquot_fixed_eq :
       fixedPointSubgroup U (MF ⧸ H0MF) =
         (fixedPointSubgroup U MF).map (QuotientGroup.mk' H0MF) :=
-    proposition_1_5_d (G := MF) (A := U) hsolvMF hcopU Set.univ H0MF hH0_inv
+    fixedPointSubgroup_quotient_eq_map_of_solvable_coprime_action (G := MF) (A := U) hsolvMF hcopU Set.univ H0MF hH0_inv
   let hMF : MF := ⟨h, hhMF⟩
   have hq_fixed : QuotientGroup.mk' H0MF hMF ∈ fixedPointSubgroup U (MF ⧸ H0MF) := by
     change ∀ u : U, u • QuotientGroup.mk' H0MF hMF = QuotientGroup.mk' H0MF hMF
@@ -1292,12 +1282,12 @@ private theorem theorem_9_6_quotient_cardinality_formula_of_U_fixed_bot_sec9
   let : MulDistribMulAction W1 (MF ⧸ H0MF) :=
     quotientMulDistribMulAction (A := W1) (G := MF) H0MF hH0_inv_W1
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   have hUW1_le_M : UW1 ≤ M := by
     dsimp [UW1]
     exact sup_le hU_le_M hW1_le_M
   have hH0_inv_UW1 : IsInvariant UW1 MF H0MF :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF UW1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF UW1 H0
       hMF_le_M hUW1_le_M hH0_normal_M (by simpa [UW1] using hUW1_norm_MF)
   let : MulDistribMulAction UW1 (MF ⧸ H0MF) :=
     quotientMulDistribMulAction (A := UW1) (G := MF) H0MF hH0_inv_UW1
@@ -1419,7 +1409,7 @@ public theorem quotient_W1_fixedPointSubgroup_eq_W2_map_of_hypothesis_9_2_sec9
       fixedPointSubgroup W1 (MF ⧸ H0MF) =
         (fixedPointSubgroup W1 MF).map (QuotientGroup.mk' H0MF) := by
     simpa [H0MF] using
-      proposition_1_5_d (G := MF) (A := W1) hsolvMF hcopW1 Set.univ H0MF hH0_inv_W1
+      fixedPointSubgroup_quotient_eq_map_of_solvable_coprime_action (G := MF) (A := W1) hsolvMF hcopW1 Set.univ H0MF hH0_inv_W1
   have hCW1 : subgroupCentralizerIn MF W1 = W2 :=
     subgroupCentralizerIn_W1_eq_W2_of_hypothesis_9_2_sec9
       M MF U W1 W2 q h92Full
@@ -1473,9 +1463,9 @@ private theorem theorem_9_6_typeII_cardinality_of_chief_factor_sec9
   let : Subgroup.Normalizes U MF := ⟨hU_norm_MF⟩
   let : Subgroup.Normalizes W1 MF := ⟨hW1_norm_MF⟩
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   have hH0_inv_U : IsInvariant U MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF U H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
       hMF_le_M hU_le_M hH0_normal_M hU_norm_MF
   rcases h92Full.typePDefinitionData with
     ⟨_hMFsource, _hW1cyc, _hW1ne, ⟨hW1_le_M, _hW1hall⟩,
@@ -1483,7 +1473,7 @@ private theorem theorem_9_6_typeII_cardinality_of_chief_factor_sec9
       _hM2le, _hFitEq, _hFitLeD, _hW2le', _hW2cyc', _hW2ne,
       _hcentW1, _hnormX⟩
   have hH0_inv_W1 : IsInvariant W1 MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF W1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF W1 H0
       hMF_le_M hW1_le_M hH0_normal_M hW1_norm_MF
   let H0MF : Subgroup MF := H0.subgroupOf MF
   have : H0MF.Normal := hnormal
@@ -1597,14 +1587,14 @@ public theorem theorem_9_6_typeII_quotient_cardinality_source_core_sec9
   let : Subgroup.Normalizes U MF := ⟨hU_norm_MF⟩
   let : Subgroup.Normalizes W1 MF := ⟨hW1_norm_MF⟩
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   let H0MF : Subgroup MF := H0.subgroupOf MF
   have : H0MF.Normal := hnormal
   have hH0_inv_U : IsInvariant U MF H0MF :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF U H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
       hMF_le_M hU_le_M hH0_normal_M hU_norm_MF
   have hH0_inv_W1 : IsInvariant W1 MF H0MF :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF W1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF W1 H0
       hMF_le_M hW1_le_M hH0_normal_M hW1_norm_MF
   let : MulDistribMulAction U (MF ⧸ H0MF) :=
     quotientMulDistribMulAction (A := U) (G := MF) H0MF hH0_inv_U
@@ -1625,7 +1615,7 @@ public theorem theorem_9_6_typeII_quotient_cardinality_source_core_sec9
     have hquot_fixed_eq :
         fixedPointSubgroup U (MF ⧸ H0MF) =
           (fixedPointSubgroup U MF).map (QuotientGroup.mk' H0MF) :=
-      proposition_1_5_d (G := MF) (A := U) hsolvMF hcopU Set.univ H0MF hH0_inv_U
+      fixedPointSubgroup_quotient_eq_map_of_solvable_coprime_action (G := MF) (A := U) hsolvMF hcopU Set.univ H0MF hH0_inv_U
     let hMF : MF := ⟨h, hhMF⟩
     have hq_fixed : QuotientGroup.mk' H0MF hMF ∈
         fixedPointSubgroup U (MF ⧸ H0MF) := by
@@ -2267,20 +2257,20 @@ private theorem theorem_9_6_typeII_quotient_subgroup_dichotomy_source_sec9
   let : Subgroup.Normalizes U MF := ⟨hU_norm_MF⟩
   let : Subgroup.Normalizes W1 MF := ⟨hW1_norm_MF⟩
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   let UW1 : Subgroup G := U ⊔ W1
   let : Subgroup.Normalizes UW1 MF := ⟨by simpa [UW1] using hUW1_norm_MF⟩
   have hUW1_le_M : UW1 ≤ M := by
     dsimp [UW1]
     exact sup_le hU_le_M hW1_le_M
   have hH0_inv_U : IsInvariant U MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF U H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
       hMF_le_M hU_le_M hH0_normal_M hU_norm_MF
   have hH0_inv_W1 : IsInvariant W1 MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF W1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF W1 H0
       hMF_le_M hW1_le_M hH0_normal_M hW1_norm_MF
   have hH0_inv_UW1 : IsInvariant UW1 MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF UW1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF UW1 H0
       hMF_le_M hUW1_le_M hH0_normal_M (by simpa [UW1] using hUW1_norm_MF)
   let H0MF : Subgroup MF := H0.subgroupOf MF
   have : H0MF.Normal := hnormal
@@ -2405,7 +2395,7 @@ private theorem theorem_9_6_typeII_chief_factor_maximal_source_sec9
   let Q : Subgroup (MF ⧸ H0MF) :=
     intermediateQuotientSubgroup_sec9 M MF H0 N hMF_le_M
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   rcases theorem_9_3_source_action_and_branch_facts_sec9
       M MF U W1 W2 (Nat.card W1) h92Full with
     ⟨haction, _hIIbranch, _hIIIIVbranch⟩
@@ -2705,7 +2695,7 @@ private theorem theorem_9_6_typeIIIIV_quotient_U_fixed_dichotomy_source_sec9
     le_sup_right.trans hUW1_norm_MF
   let : Subgroup.Normalizes W1 MF := ⟨hW1_norm_MF⟩
   have hH0_inv_W1 : IsInvariant W1 MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF W1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF W1 H0
       hMF_le_M hW1_le_M hH0_normal_M hW1_norm_MF
   have hW1_norm_U : W1 ≤ Subgroup.normalizer (U : Set G) := by
     intro w hw
@@ -2867,12 +2857,12 @@ private theorem theorem_9_6_typeIIIIV_quotient_cardinality_formula_of_U_fixed_pr
   let : MulDistribMulAction W1 (MF ⧸ H0MF) :=
     quotientMulDistribMulAction (A := W1) (G := MF) H0MF hH0_inv_W1
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   have hUW1_le_M : UW1 ≤ M := by
     dsimp [UW1]
     exact sup_le hU_le_M hW1_le_M
   have hH0_inv_UW1 : IsInvariant UW1 MF H0MF :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF UW1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF UW1 H0
       hMF_le_M hUW1_le_M hH0_normal_M (by simpa [UW1] using hUW1_norm_MF)
   let : MulDistribMulAction UW1 (MF ⧸ H0MF) :=
     quotientMulDistribMulAction (A := UW1) (G := MF) H0MF hH0_inv_UW1
@@ -3034,7 +3024,7 @@ private theorem theorem_9_6_typeIIIIV_W1_fixed_cardinality_of_U_fixed_proper_sou
         Nat.card ((W2.subgroupOf MF).map (QuotientGroup.mk' H0MF)) ∣
           Nat.card (W2.subgroupOf MF) :=
       Subgroup.card_map_dvd (H := W2.subgroupOf MF) (QuotientGroup.mk' H0MF)
-    simpa [natCard_subgroupOf_eq W2 MF hW2_le_MF] using hmap_dvd
+    simpa [rankThree_card_subgroupOf_eq W2 MF hW2_le_MF] using hmap_dvd
   have hH0MF_ne_top : H0MF ≠ ⊤ := by
     intro htop
     have hMF_le_H0 : MF ≤ H0 := by
@@ -3107,7 +3097,7 @@ private theorem theorem_9_6_typeIIIIV_quotient_cardinality_of_fixed_proper_sourc
       _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
   rcases hW1hall with ⟨hW1_le_M, _hW1hall'⟩
   have hH0_inv_W1 : IsInvariant W1 MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF W1 H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF W1 H0
       hMF_le_M hW1_le_M hH0_normal_M hW1_norm_MF
   have : (H0.subgroupOf MF).Normal := hnormal
   let : MulDistribMulAction W1 (MF ⧸ H0.subgroupOf MF) :=
@@ -3160,9 +3150,9 @@ private theorem theorem_9_6_typeIIIIV_quotient_cardinality_payload_sec9
       _hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD,
       _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
   have hU_le_M : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   have hH0_inv : IsInvariant U MF (H0.subgroupOf MF) :=
-    H0_subgroupOf_MF_isInvariant_under_U_sec9 M MF U H0
+    subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
       hMF_le_M hU_le_M hH0_normal_M hU_norm_MF
   have hnotTop :
       (letI : (H0.subgroupOf MF).Normal := hnormal;
@@ -3278,18 +3268,5 @@ public theorem theorem_9_6_source_interface
   exact ⟨hUC, p, hpdata,
     quotientChiefFactorData_9_6_of_source_facts M MF U W1 W2 H0 p
       h92 hpdata hchief hWbar2 hcard⟩
-
-public theorem theorem_9_6
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (T : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G)
-    (S : Finset (Section1.ClassFunction M)) :
-    notation_9_5_data M MF U W1 W2 H0 C Cprime T S →
-      U ≠ C ∧
-        ∃ p : Nat.Primes,
-          hoReductionData M MF U W2 H0 p ∧
-            quotientChiefFactorData_9_6 M MF H0 W1 p := by
-  intro h95
-  exact theorem_9_6_source_interface M MF U W1 W2 H0 C Cprime T S h95
 
 end CFSG.Section9

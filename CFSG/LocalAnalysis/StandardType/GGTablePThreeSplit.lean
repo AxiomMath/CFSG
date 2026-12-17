@@ -184,3 +184,17 @@ abbrev LeafLin : Prop := KnownOver (DatumOn (fam 0))
 end CFSG.StandardType.TablePThreeKG
 
 end
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem datumOn_mono {F F' : LargeEvenLieTag → Prop}
+    (hFF : ∀ t, F t → F' t) {X : Type} [Group X]
+    {A : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X}
+    (h : DatumOn F X A δ J) : DatumOn F' X A δ J :=
+  ⟨h.1, h.2.1, h.2.2.1,
+    largeEvenMarking_mono
+      (fun lab _R _ _I _F'' _θ ⟨hF, hs3, hin⟩ => ⟨hFF lab.tag hF, hs3, hin⟩) h.2.2.2⟩
+
+end CFSG.StandardType.TablePThreeKG

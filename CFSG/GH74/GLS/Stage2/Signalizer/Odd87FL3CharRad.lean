@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharInv
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -218,7 +219,7 @@ theorem eq_radM_of_le {R : Subgroup SL(3, F)} (hN : CenD F ≤ normalizer (R : S
     have hb : b = 0 := by simpa using congrFun hz 1
     rw [ha, hb, elM_zero]
     exact one_mem _
-  · obtain ⟨A, hA⟩ := exists_sl2_mulVec hab hz
+  · obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq hab hz
     have := elM_mem_of_normalizer hN hR0 A
     have h0 := congrFun hA 0
     have h1 := congrFun hA 1

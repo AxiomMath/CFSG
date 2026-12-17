@@ -5,6 +5,8 @@ public import CFSG.Monster.B.TwoA.Amalgam.CentralExt
 public import CFSG.Monster.B.TwoA.Amalgam.Flag1
 public import CFSG.Monster.B.TwoA.Unitary.Twenty
 public import CFSG.Monster.B.TwoA.Amalgam.CosetStepBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -15,9 +17,6 @@ namespace CFSG.Monster.B.TwoA.Amalgam
 
 open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.Short CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8
 open CFSG.Monster.B.Co2 (v0)
-
-theorem mem_normalCore' {G : Type*} [Group G] {H : Subgroup G} {a : G} :
-    a ∈ H.normalCore ↔ ∀ b : G, b * a * b⁻¹ ∈ H := Iff.rfl
 
 @[expose] def chamberKernel :
     Subgroup Dfull := ((Bam.subgroupOf Eam).normalCore).map Eam.subtype
@@ -52,7 +51,7 @@ theorem cQ_mem_chamberKernel :
   refine ⟨cQ_mem_Eam, fun x hx => ?_⟩
   have hc : x * cQ = cQ * x := Subgroup.mem_centralizer_singleton_iff.1 (Eam_le_centralizer hx)
   rw [hc, mul_inv_cancel_right]
-  exact Nc_le_Bam 0 (Nc_zero ▸ cQ_mem_N1)
+  exact Nc_le_Bam 0 (Nc_zero ▸ CFSG.Monster.B.TwoA.Sp8.cQ_mem_N1)
 
 theorem chamberKernel_le_N1 :
     chamberKernel ≤ N1 := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2f
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_9
 
 public section
 
@@ -67,7 +70,7 @@ theorem isQuasisimple_img_K_F4 (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Le
   obtain ⟨φ⟩ := X.nonempty_equiv_img_K_F4 hA37 hA38 h76 h33 h36 hlist h1222 h1332 h1334
   have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(X.img K) := (MulEquiv.isSimpleGroup_congr φ).mpr hs
-  obtain ⟨a, b, hab⟩ := alt5_noncomm
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   refine (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ⟨φ.symm a, φ.symm b, fun h => hab ?_⟩).1
   have := congrArg φ h
   simpa using this

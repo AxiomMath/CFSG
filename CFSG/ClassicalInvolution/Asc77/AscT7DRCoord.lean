@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRQuat
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,13 +16,6 @@ variable {G : Type} [Group G]
 section Adapt
 
 variable {R : Subgroup G} {s a b : G}
-
-theorem conj_commutator_eq_inv (hs2 : s * s = 1) (r : G) : s * ⁅s, r⁆ * s⁻¹ = ⁅s, r⁆⁻¹ := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
-  have h1 : (s * r * s * r⁻¹)⁻¹ = r * s⁻¹ * r⁻¹ * s⁻¹ := by group
-  rw [commutatorElement_def, hsinv, h1, hsinv]
-  calc s * (s * r * s * r⁻¹) * s = (s * s) * r * s * r⁻¹ * s := by group
-    _ = r * s * r⁻¹ * s := by rw [hs2, one_mul]
 
 theorem exists_adapted (hquat : IsQuatSub R) (hs2 : s * s = 1)
     (hsR : ∀ r ∈ R, s * r * s⁻¹ ∈ R) (hnt : ∃ r ∈ R, ⁅s, r⁆ ∉ squaresSub R) :
@@ -183,7 +179,7 @@ theorem exists_adapted (hquat : IsQuatSub R) (hs2 : s * s = 1)
         rcases quat_normal_form hbab₀ hk₀ hclos₀ _ hσb₀R with ⟨j, hj⟩ | ⟨j, hj⟩
         · exfalso
           apply hnb₀
-          have : b₀ = s * (s * b₀ * s⁻¹) * s⁻¹ := (sigma_sigma hs2 b₀).symm
+          have : b₀ = s * (s * b₀ * s⁻¹) * s⁻¹ := (conj_conj_eq_of_mul_self hs2 b₀).symm
           rw [this, hj, hσpow]
           exact Subgroup.zpow_mem_zpowers a₀ _
         · exact ⟨j, hj⟩

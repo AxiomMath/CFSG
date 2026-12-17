@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddSetup4
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R92b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -39,26 +40,26 @@ theorem r920odd_dataOfSetup4
   have hB3 : BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hK332 : UCK.K332Cyc :=
     UCK.K332Route.k332Cyc_of_rows UCK.K332Route.k33_holds UCK.K332Route.k332Rows_holds
   have hZ : UCK.ZassenhausPerfect := UCK.Zass.zassenhausPerfect_holds
   exact PartOne.Section9.r920odd_dataOfSetup4_of_branches hSE hK3 hB3 hSQ hK332 hS hU S hMS hPart
     (fun L D₃ Y H q Sl hq E hE hN => Sl.false_of_hN_gt_seven hq hN hE UCK.k32_holds
-      UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hZ)
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hZ)
     fun L D₃ Y H q Sl hq E hE hN => by
-      have h92 := F09.r92_of_inputs UCK.k32_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      have h92 := F09.r92_of_inputs UCK.k32_holds AGLEmbedding.kFactCatalogSchreier
         (UC6.dataOfSetup4 hS hU S) Y H E hE Sl.H_ne_top
       exact Sl.false_of_hN_eq_seven hq hN hE h92.1 h92.2
         (Sl.I9_le_M_of_odd_dvd hN hE ⟨3, Nat.prime_three, by norm_num, by rw [hq]; norm_num⟩
-          UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds)
+          UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

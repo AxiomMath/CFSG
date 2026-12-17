@@ -12,12 +12,6 @@ open CFSG.Quasithin CFSG.LocalAnalysis.WeakClosure81
 
 variable {W : Type} [CommGroup W]
 
-private theorem rk_sup_of_disjoint [Finite W] {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    rk ↥(A ⊔ B) = rk ↥A + rk ↥B := by
-  have h1 := rk_sup_add_rk_inf A B
-  rw [h, rk_bot] at h1
-  omega
-
 private theorem rk_inf_fixV_sup_of_disjoint [Finite W] {X : Subgroup (MulAut W)}
     {A B : Subgroup W} (hA : StableUnder X A) (hB : StableUnder X B) (h : A ⊓ B = ⊥) :
     rk ↥((A ⊔ B) ⊓ fixV X) = rk ↥(A ⊓ fixV X) + rk ↥(B ⊓ fixV X) := by
@@ -80,7 +74,7 @@ theorem exists_invariant_compl_lt [Finite W] {L : Subgroup (MulAut W)}
     (hT : StableUnder L T) (hTbot : T ≠ ⊥) {n : ℕ} (hcard : Nat.card T = n) :
     ∃ (I D : Subgroup W), I ∈ irrSet L ∧ I ≤ T ∧ D ≤ T ∧ StableUnder L D ∧
       I ⊓ D = ⊥ ∧ I ⊔ D = T ∧ Nat.card D < n := by
-  obtain ⟨I, hI, hIle⟩ := exists_mem_irrSet_le hfix hT hTbot
+  obtain ⟨I, hI, hIle⟩ := s1614_exists_irr_le hfix hT hTbot
   have hIstab : StableUnder L I := stableUnder_of_mem_irrSet hI
   have hIbot : I ≠ ⊥ := ne_bot_of_mem_irrSet hI
   obtain ⟨D, hDle, hDstab, hIDbot, hIDsup⟩ :=

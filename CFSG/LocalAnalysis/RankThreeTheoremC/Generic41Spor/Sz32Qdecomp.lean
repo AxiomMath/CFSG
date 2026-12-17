@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointSz32
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Fusion
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,7 +17,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T u3K0 u3_T_inf_K0_gen x_mem_u3K0_gen
-  u3K0_conj_gen u3_core_conj fus_mem_zpowers_of_isCyclic_of_pow_prime)
+  u3K0_conj_gen fus_mem_zpowers_of_isCyclic_of_pow_prime)
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M : Subgroup G} {x : G} {J : Subgroup G}
 
@@ -34,7 +37,7 @@ theorem sz32_A_T (hdata : Sz32DataFacts) (hc : PointConfig IsSz32Type G 5 P M x 
     rw [← hTb]
     exact hTbcyc
   have hTsylcard : Nat.card ↥(Tsyl : Subgroup ↥J) = 25 := by
-    rw [← sps_card_map_of_inj ψ _ hTinj, ← hTb]
+    rw [← card_map_injOn ψ _ hTinj, ← hTb]
     exact hTb25
   have hTJ : u3T P x J ≤ J := inf_le_right
   have hTsyl' : (Tsyl : Subgroup ↥J) = (u3T P x J).subgroupOf J := hTsyl
@@ -161,7 +164,7 @@ theorem sz32_A_out (hdata : Sz32DataFacts) (hc : PointConfig IsSz32Type G 5 P M 
   obtain ⟨Tb, hTb⟩ : ∃ Tb : Sylow 5 Q, (Tb : Subgroup Q) = (Tsyl : Subgroup ↥J).map ψ :=
     ⟨Tsyl.mapSurjective hψ, Sylow.coe_mapSurjective hψ Tsyl⟩
   obtain ⟨-, haut⟩ := hdata Q hQ Tb
-  obtain ⟨ρ, hρ⟩ := sps_exists_action (p := 5) (C := Subgroup.centralizer ({x} : Set G))
+  obtain ⟨ρ, hρ⟩ := spw_exists_rho (p := 5) (C := Subgroup.centralizer ({x} : Set G))
     hc.cent_le ψ hψ hker
   have hρk := sz32_rho_ker ψ hψ hker hc ρ hρ
   have hsC : s ∈ Subgroup.centralizer ({x} : Set G) := hsS.2
@@ -257,7 +260,7 @@ theorem sz32_card_pSubgroup_aut_le (Q : Type) [Group Q] [Finite Q] (hZ : Subgrou
   have hk3 : k ≤ 3 := by
     have h1 := (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5)
       (mul_ne_zero (by norm_num) hQpos)).mp hdvd
-    rw [Nat.factorization_mul (by norm_num) hQpos, Finsupp.add_apply, hf] at h1
+    rw [Nat.factorization_mul (by norm_num) hQpos, add_apply, hf] at h1
     have h5 : (Nat.factorization 5) 5 = 1 := Nat.Prime.factorization_self (by norm_num)
     rw [h5] at h1
     omega
@@ -272,7 +275,7 @@ theorem sz32_A_card (hSz : Sz32Facts) (hc : PointConfig IsSz32Type G 5 P M x J) 
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨Q, hQg, ψ, hψ, hker, hQ⟩ := hc.typ
   have : Finite Q := Finite.of_surjective ψ hψ
-  obtain ⟨ρ, hρ⟩ := sps_exists_action (p := 5) (C := Subgroup.centralizer ({x} : Set G))
+  obtain ⟨ρ, hρ⟩ := spw_exists_rho (p := 5) (C := Subgroup.centralizer ({x} : Set G))
     hc.cent_le ψ hψ hker
   have hρk := sz32_rho_ker ψ hψ hker hc ρ hρ
   have hZ : Subgroup.center Q = ⊥ :=
@@ -338,7 +341,7 @@ theorem sz32_A_omega {a c x : G} (hac : a * c = c * a) (hao : orderOf a = 25)
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     exact ((Commute.zpow_zpow (show Commute a c from hac) i j)).eq
-  obtain ⟨u, hu, v, hv, rfl⟩ := sps_mem_sup_of_commute hcomm hq
+  obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hq
   have huv : Commute u v := hcomm u hu v hv
   rw [huv.mul_pow] at hq5
   have hu5 : u ^ 5 = 1 := by

@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2212
 public import CFSG.ClassicalInvolution.Asc77.AscT7OZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,8 +62,8 @@ theorem hyp51At_B
     (hcB : c ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) (hcz : c ≠ z)
     (hzs : z ∈ zStarOf (Subgroup.centralizer ({c} : Set G))) :
     Hyp51At (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) c := by
-  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := T7B.mem_closure_snd
-  have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem h.isElemAbelian_B hcB
+  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := mem_closure_snd
+  have hcc : c * c = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq h.isElemAbelian_B hcB
   have hcomm : z * c = c * z := by
     have := h.isElemAbelian_B.1.is_comm.comm ⟨z, hzB⟩ ⟨c, hcB⟩
     exact congrArg Subtype.val this
@@ -397,7 +402,7 @@ theorem alpha_eq_of_datumV
   have hαg : alphaOf (Subgroup.closure ({(g * x₁ * g⁻¹) * (g * x₂ * g⁻¹), z} : Set G)) =
       alphaOf (Subgroup.closure ({x₁ * x₂, z} : Set G)) := by
     have e : (g * x₁ * g⁻¹) * (g * x₂ * g⁻¹) = g * (x₁ * x₂) * g⁻¹ := by group
-    have e2 := T7A.conjSub_closure_pair g (x₁ * x₂) z
+    have e2 := Asc77.conjSub_closure_pair g (x₁ * x₂) z
     rw [hgz] at e2
     rw [e, ← e2, alphaOf_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp (hXα' hgX)
@@ -455,8 +460,8 @@ theorem alpha_eq_of_datumV
   have hconj₂ : g * x₂ * g⁻¹ ∈ Q ⊓ L' := (hSylL hL'V hS' hSL').2 (conj_mem_conjSub k₂)
   have hu₁ : u₁ ∈ Q ⊓ K := ⟨hRK h₁, hR.1 h₁⟩
   have hu₂ : u₂ ∈ Q ⊓ K' := ⟨hRK' h₂, hR'.1 h₂⟩
-  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₁.2
-  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₂.2
+  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₁.2
+  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₂.2
   have hmain := Q3T8.Asc77.S16.const_on_familyV h2 h hb hM₀V
     (by simp [hM₀]) (by simp [hM₀]) (by simp [hM₀]) hQ2 hSyl K (by simp [hM₀]) K'
     (by simp [hM₀]) L (by simp [hM₀]) L' (by simp [hM₀]) h.hne.symm h'.hne.symm u₁ hu₁
@@ -477,7 +482,7 @@ theorem centralizer_le_normalizer_alphaV
   have hd := Q3T8.Asc77.S22.conj h hcz
   have heq := (Q3T8.Asc77.S16.alpha_eq_of_datumV h2 h hd hb).symm
   have e : (c * u₁ * c⁻¹) * (c * u₂ * c⁻¹) = c * (u₁ * u₂) * c⁻¹ := by group
-  have e2 := T7A.conjSub_closure_pair c (u₁ * u₂) z
+  have e2 := Asc77.conjSub_closure_pair c (u₁ * u₂) z
   rw [hcz] at e2
   rw [e, ← e2, alphaOf_conjSub] at heq
   exact mem_normalizer_iff_conjSub_eq.mpr heq
@@ -531,7 +536,7 @@ theorem false_of_abelianV
         have hb' : c' * z = z * c' :=
           Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc').2
         exact T7B.centralizer_le_normalizer_alphaOf _
-          (T7B.mem_centralizer_closure_pair ha.symm hb'.symm)
+          (mem_centralizer_closure_pair ha.symm hb'.symm)
       have h1 : c ∈ Subgroup.normalizer
           (alphaOf (Subgroup.closure ({x * y, z} : Set G)) : Set G) :=
         (sup_le Subgroup.le_normalizer hinf) (hc hcC)
@@ -574,7 +579,7 @@ theorem false_of_abelianV
   obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
   obtain ⟨x, -, y, -, hxy⟩ :=
     (hΩ.isQuatSub_of_mem_RSet (mem_RSet_of_isSylow2In hK hV)).exists_not_commute
-  have hz1 : z = 1 := T7B.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
+  have hz1 : z = 1 := T7A.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
     have : g ∈ Subgroup.centralizer ({z} : Set G) := by rw [htop2]; exact Subgroup.mem_top g
     exact Subgroup.mem_centralizer_singleton_iff.mp this
   exact h.hz.ne_one hz1
@@ -784,7 +789,7 @@ theorem c22_gen_frame_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C2
   set u : G := u₁ * u₂ with hu
   have hu2 : u * u = 1 := hs.sq_12
   have hc2' : IsPGroup 2 (Subgroup.zpowers u) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   
   obtain ⟨K₄', hK₄', -, -, -, hV'⟩ := Q3T8.Asc77.C22P.fourTwins_S hs hW
   have hV : ∀ M ∈ twinSet Ω K, M = K ∨ M = K' ∨ M = K₃ ∨ M = K₄ := by
@@ -800,9 +805,9 @@ theorem c22_gen_frame_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C2
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (h.trans hK₄eq.symm)))
-  have hK₃t : K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω u := Q3T8.Asc77.C22P.mem_tqMembers_of_twin hs
+  have hK₃t : K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω u := S22.mem_tqMembers_of_twin hs
       hs.hK₃ hs.hK₃K hs.hK₃K'
-  have hK₄t : K₄ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω u := Q3T8.Asc77.C22P.mem_tqMembers_of_twin hs
+  have hK₄t : K₄ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω u := S22.mem_tqMembers_of_twin hs
       hK₄ h41 h42
   have hyc : y ∈ Subgroup.centralizer ({u} : Set G) :=
       Q3T8.Asc77.ExactLayer.exactLayer_le_centralizer Ω u hF.hy
@@ -854,7 +859,7 @@ theorem c22_gen_frame_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C2
   have hu1 : u ≠ 1 :=
     (Q3T8.Asc77.T7S22.mul_ne_one_of_twins hΩ hKΩ hK'Ω hs.hne.symm hz hs.hu₁.1 hs.hu₂.1 hs.hu₂.2).1
   have hnc : ¬ ({u} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hu1
+    not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hu1
   have hLay : Q3T8.Asc77.LayerOrthType Ω u 6 false := by
     have h := Q3T8.Asc77.T7J.layer_orth_six_weak_proved hΩ hBelow hu2 hnc hK₃t hK₄t hJt hzK₃ hzK₄
       hperp hperp' htJ hF.hzt hF.htz hex₃ hex₄ hF.hRR' (hex₃.1 hF.hbR) (hex₄.1 hF.hb'R') hF.hbz

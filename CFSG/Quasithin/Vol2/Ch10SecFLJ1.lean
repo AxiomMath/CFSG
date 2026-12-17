@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecFAct
 public import CFSG.Quasithin.Vol2.Ch10SecABasicV
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,9 +17,6 @@ set_option synthInstance.maxSize 4000 in
 theorem stab_three : ∀ q : Perm (Fin 5), q ^ 3 = 1 → ∀ w : Fin 5 → ZMod 2, isEven w →
     pact q w ≠ w → ∀ σ : Perm (Fin 5), pact σ w = w → pact σ (pact q w) = pact q w →
     pact σ (pact q (pact q w)) = pact q (pact q w) → σ * q = q * σ ∧ σ * σ = 1 := by
-  decide +kernel
-
-theorem alt_pow_four : ∀ g : Perm (Fin 5), Perm.sign g = 1 → g ^ 4 = 1 → g * g = 1 := by
   decide +kernel
 
 set_option synthInstance.maxHeartbeats 400000 in
@@ -73,7 +71,7 @@ theorem exists_pi_normalizer {L : Subgroup G} (hA : IsAltType L 5) (hZ : blockZ 
     (Subgroup.commutator_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 L) le_rfl).trans
       (Subgroup.le_normalizer_iff_commutator_le_left.mp Subgroup.le_normalizer)
   have hUN : blockU L ≤ Nn := hUL.trans hLN
-  have hNU : Nn ≤ Subgroup.normalizer (blockU L : Set G) := SecA.le_normalizer_commutator hNK le_rfl
+  have hNU : Nn ≤ Subgroup.normalizer (blockU L : Set G) := A5.le_normalizer_commutator hNK le_rfl
   have : (L.subgroupOf Nn).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).mpr le_rfl
   have : ((pCoreOf 2 L).subgroupOf Nn).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKN).mpr hNK

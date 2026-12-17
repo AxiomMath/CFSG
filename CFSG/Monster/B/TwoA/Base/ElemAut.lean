@@ -5,6 +5,10 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.FieldTheory.Finite.GaloisField
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27L34GL
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,10 +29,6 @@ variable {G : Type*} [Group G]
 
 theorem coe_conjE (E : Subgroup G) (g : Subgroup.normalizer (E : Set G)) (e : E) :
     ((conjE E g e : E) : G) = (g : G) * e * (g : G)⁻¹ := rfl
-
-theorem centralizer_le_normalizer_sub (E : Subgroup G) :
-    Subgroup.centralizer (E : Set G) ≤ Subgroup.normalizer (E : Set G) :=
-  Subgroup.centralizer_le_normalizer _
 
 theorem conjE_eq_one_iff (E : Subgroup G) (g : Subgroup.normalizer (E : Set G)) :
     conjE E g = 1 ↔ (g : G) ∈ Subgroup.centralizer (E : Set G) := by
@@ -52,13 +52,9 @@ theorem ker_conjE (E : Subgroup G) :
 
 abbrev Esharp (E : Subgroup G) : Type _ := {d : G // d ∈ E ∧ d ≠ 1}
 
-theorem conj_mem_of_normalizer {E : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (E : Set G)) {d : G} (hd : d ∈ E) : g * d * g⁻¹ ∈ E :=
-  (Subgroup.mem_normalizer_iff.1 hg d).1 hd
-
 @[expose, instance_reducible] noncomputable def sharpAction (E : Subgroup G) :
     MulAction (Subgroup.normalizer (E : Set G)) (Esharp E) where
-  smul g v := ⟨(g : G) * v * (g : G)⁻¹, conj_mem_of_normalizer g.2 v.2.1, fun h =>
+  smul g v := ⟨(g : G) * v * (g : G)⁻¹, conj_mem_of_norm g.2 v.2.1, fun h =>
     v.2.2 (by
       have := congrArg (fun d => (g : G)⁻¹ * d * g) h
       simpa [mul_assoc] using this)⟩
@@ -86,22 +82,6 @@ theorem natCard_Esharp [Finite G] (E : Subgroup G) : Nat.card (Esharp E) = Nat.c
 
 end Conj
 
-theorem mem_normalizer_of_closure {G : Type*} [Group G] [Finite G] {S : Set G} {g : G}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  induction hn using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => rw [mul_one, mul_inv_cancel]; exact Subgroup.one_mem _
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hx
-
 section Elem
 
 variable {A : Type*} [Group A] [Finite A]
@@ -128,25 +108,10 @@ theorem finrank_additive_of_card [CFSG.IsElementaryAbelian 2 A] {n : ℕ}
     (Units.mapEquiv (LinearMap.toMatrixAlgEquiv
       (Module.finBasisOfFinrankEq (ZMod 2) (Additive A) (finrank_additive_of_card h))).toMulEquiv)
 
-theorem natCard_GL_three : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
-theorem natCard_GL_four : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 :=
-  CFSG.OddStandard.Seitz77.card_GL_four_two
-
-theorem natCard_GL_five : Nat.card (GL (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_five]
-  rfl
-
 instance finite_mulAut : Finite (MulAut A) :=
   Finite.of_injective (fun f : MulAut A => (f : A → A)) fun _ _ h => MulEquiv.ext (congrFun h)
 
 end Elem
-
-theorem natCard_range_mul_ker {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H) :
-    Nat.card f.range * Nat.card f.ker = Nat.card G := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
 
 theorem conjE_surjective_of_card {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     (h : Nat.card (Subgroup.normalizer (E : Set G)) =
@@ -154,9 +119,9 @@ theorem conjE_surjective_of_card {G : Type*} [Group G] [Finite G] {E : Subgroup 
     Function.Surjective (conjE E) := by
   rw [← MonoidHom.range_eq_top]
   apply Subgroup.eq_top_of_card_eq
-  have h1 := natCard_range_mul_ker (conjE E)
+  have h1 := StandardType.TableB.card_range_mul_card_ker (conjE E)
   rw [ker_conjE, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    (centralizer_le_normalizer_sub E)).toEquiv, h] at h1
+    (centralizer_le_normalizer_set E)).toEquiv, h] at h1
   have hpos : 0 < Nat.card (Subgroup.centralizer (E : Set G)) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos h1
 

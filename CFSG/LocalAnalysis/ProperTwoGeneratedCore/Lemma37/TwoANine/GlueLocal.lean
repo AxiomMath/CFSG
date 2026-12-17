@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherAssembly
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.Basic
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -24,7 +23,7 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
-public import CFSG.Walter.J1
+public import CFSG.Walter.J1.Local
 
 public section
 

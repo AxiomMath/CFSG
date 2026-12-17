@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S45X2
 public import CFSG.Quasithin.MS93.ML3AutBridge
 public import CFSG.Quasithin.MS93.S45Pair
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -52,7 +53,7 @@ theorem top_isSum (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
   rw [← hWh, ← hX] at hCle hCX hCG hsupC hψ'
   have hQW : ⁅X, Qv (puAmalgam h.le) (p (k + 34))⁆ ⊔ Wh = Wh := sup_eq_right.mpr hC1
   rw [hQW] at hψ' hCG
-  have : CharP F' 2 := charP_two_of_card_eq_two_pow (hF'card.trans hn)
+  have : CharP F' 2 := SBc17.charP_two_of_card_eq_pow (hF'card.trans hn)
   have hQs : Qv (puAmalgam h.le) (p (k + 34)) ≤ stab (puAmalgam h.le) (p (k + 34)) :=
     qv_le_stab _ _
   have hQn : stab (puAmalgam h.le) (p (k + 34)) ≤
@@ -68,7 +69,7 @@ theorem top_isSum (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
     · rw [tdist_comm, hp.dist_eq' (i := k + 34) (j := k + 36) (by omega) (by omega), c.b8]
       omega
   have hXn : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (X : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
   have hX'X : ⁅X, stab (puAmalgam h.le) (p (k + 34))⁆ ⊔ Wh ≤ X :=
     sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hXn) le_sup_right
   have hker : ψ.ker ≤ ψ'.ker := by

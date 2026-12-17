@@ -17,6 +17,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Algebra.BigOperators.Ring.Nat
 import Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 namespace CFSG
 end CFSG

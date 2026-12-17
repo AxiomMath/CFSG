@@ -8,6 +8,7 @@ import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineEightB
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.IndexNormalSup
 import CFSG.GroupTheory.SteinbergCBFTFactorization
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -252,10 +253,10 @@ theorem S14Choice.E_le_kSub {M H E Q : Subgroup G}
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   have hKnormO : K ≤ Subgroup.normalizer (O : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := G) K
+      (normalizer_le_normalizer_map_characteristic (G := G) K
         (CFSG.pPrimeCore 3 ↥K))
   have hKEnormO : KE ≤ Subgroup.normalizer (O : Set G) :=
-    hKEN.trans (CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := G) K
+    hKEN.trans (normalizer_le_normalizer_map_characteristic (G := G) K
       (CFSG.pPrimeCore 3 ↥K))
   let ρ : ↥KE →* MulAut (threeStar K) := (actStar K).comp (Subgroup.inclusion hKEN)
   let D : Subgroup ↥KE := ρ.ker
@@ -698,7 +699,7 @@ theorem S14Choice.exists_twoSet {M H E Q : Subgroup G}
     have hxord : orderOf (x : G) = 3 :=
       orderOf_eq_prime hx3 (fun h1 => hx1 (Subtype.ext h1))
     have hzelem : IsElemAbelian 3 (Subgroup.zpowers (x : G)) :=
-      CFSG.Open.isElemAbelian_zpowers hx3
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
     have hzcard : Nat.card ↥(Subgroup.zpowers (x : G)) = 3 ^ 1 := by
       rw [Nat.card_zpowers, hxord]
       norm_num

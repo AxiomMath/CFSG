@@ -133,9 +133,4 @@ theorem closure_insert_hsOW :
     exact Subgroup.subset_closure (Set.mem_insert _ _)
   · exact h
 
-theorem hsOUA_inf_centralizer_T :
-    hsOUA ⊓ Subgroup.centralizer ({hsOT} : Set (Equiv.Perm (Fin 100))) =
-      Subgroup.zpowers hsOT :=
-  Certificates.certificate19850.2
-
 end CFSG.AGLEmbeddingD2

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C1PackImage
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -48,7 +49,7 @@ theorem inf_centralizer_V₁ (hLN : L ≤ Subgroup.normalizer (V₁ : Set Γ))
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨x, hx.1⟩ ∈
         K.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := ⟨_, hxK, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact (C1Pack.coe_mem_pCoreOf_iff L ⟨x, hx.1⟩).mpr h1
+    exact (H13.U3.GC137.mem_pCoreOf_iff_gc L ⟨x, hx.1⟩).mpr h1
   · exfalso
     apply hLV
     intro l hl
@@ -59,7 +60,7 @@ theorem inf_centralizer_V₁ (hLN : L ≤ Subgroup.normalizer (V₁ : Set Γ))
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkl
       exact hkl
     have h3 : ((k⁻¹ * ⟨l, hl⟩ : ↥L) : Γ) ∈ Subgroup.centralizer (V₁ : Set Γ) :=
-      hO2L ((C1Pack.coe_mem_pCoreOf_iff L _).mpr h2)
+      hO2L ((H13.U3.GC137.mem_pCoreOf_iff_gc L _).mpr h2)
     have h4 : (k : Γ) ∈ Subgroup.centralizer (V₁ : Set Γ) := (Subgroup.mem_subgroupOf.mp hk).2
     have e : l = (k : Γ) * ((k⁻¹ * ⟨l, hl⟩ : ↥L) : Γ) := by simp
     rw [e]

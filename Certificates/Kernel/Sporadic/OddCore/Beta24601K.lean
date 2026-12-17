@@ -15,6 +15,8 @@ meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem
 meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 meta import CFSG.Walter.JRFacts
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Range
 
 public section
 
@@ -113,11 +115,6 @@ theorem sCl : slK (Nat.mul B24601R.cnt 4)
 @[expose] noncomputable def cayK : Bool :=
   (List.range 1080).all cayAt && decide (labT 0 = idT 6) && piGens.toList.all pK
 
-theorem all_range'_split {f : Nat → Bool} {s m n : Nat} (h1 : (List.range' s m).all f = true)
-    (h2 : (List.range' (s + m) n).all f = true) : (List.range' s (m + n)).all f = true := by
-  rw [← List.range'_append_1, List.all_append, h1, h2]
-  rfl
-
 theorem cay0 : (List.range' 0 270).all cayAt = true := by
   decide +kernel
 
@@ -136,7 +133,7 @@ theorem cay_rest : (decide (labT 0 = idT 6) && piGens.toList.all pK) = true := b
 theorem cay_ok : cayK = true := by
   have h : (List.range 1080).all cayAt = true := by
     rw [List.range_eq_range']
-    exact all_range'_split (all_range'_split (all_range'_split cay0 cay1) cay2) cay3
+    exact CFSG.all_range'_split (CFSG.all_range'_split (CFSG.all_range'_split cay0 cay1) cay2) cay3
   unfold cayK
   rw [h, Bool.true_and]
   exact cay_rest

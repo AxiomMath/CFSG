@@ -2,7 +2,11 @@ module
 
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.GroupTheory.OrderOfElement
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 
 public section
 
@@ -63,9 +67,9 @@ theorem sum_ite_eq_countP (p : ℕ → Prop) [DecidablePred p] (l : List ℕ) :
   | nil => rfl
   | cons x l ih => by_cases h : p x <;> simp [h, ih]; omega
 
-theorem suppT_tab {n : ℕ} (σ : Perm (Fin n)) : suppT n (tab σ) = σ.support.card := by
-  have h1 : σ.support.card = ∑ i ∈ Finset.range n, if (tab σ).getD i 0 = i then 0 else 1 := by
-    rw [Equiv.Perm.support, Finset.card_filter, ← Fin.sum_univ_eq_sum_range]
+theorem suppT_tab {n : ℕ} (σ : Perm (Fin n)) : suppT n (tab σ) = σ.supportFinset.card := by
+  have h1 : σ.supportFinset.card = ∑ i ∈ Finset.range n, if (tab σ).getD i 0 = i then 0 else 1 := by
+    rw [Equiv.Perm.supportFinset, Finset.card_filter, ← Fin.sum_univ_eq_sum_range]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [tab_getD]
     simp [Fin.ext_iff]
@@ -95,7 +99,7 @@ theorem exists_of_mem_allT {n : ℕ} {a : List ℕ} (h : a ∈ allT n) : ∃ σ 
 @[expose] def c2T : List (List ℕ) :=
   (allT 6).filter (fun a => decide (mulT a a = oneT 6) && decide (suppT 6 a = 4))
 
-theorem mem_c2T {s : Perm (Fin 6)} (hs : s * s = 1) (h4 : s.support.card = 4) : tab s ∈ c2T := by
+theorem mem_c2T {s : Perm (Fin 6)} (hs : s * s = 1) (h4 : s.supportFinset.card = 4) : tab s ∈ c2T := by
   simp only [c2T, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨mem_allT s, by rw [← tab_mul, hs, tab_one], by rw [suppT_tab, h4]⟩
 

@@ -43,13 +43,6 @@ theorem inf_eq_bot_of_center_quot_eq_bot {Γ : Type} [Group Γ] [Finite Γ] {K P
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one ha')
     (orderOf_dvd_of_pow_eq_one hb'))
 
-theorem pCore_eq_bot_of_isSubnormal {Y : Type} [Group Y] [Finite Y] {W : Subgroup Y}
-    (hW : W.IsSubnormal) (h : CFSG.pCore 2 Y = ⊥) : CFSG.pCore 2 W = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Late.pCoreOf_le_pCore_of_isSubnormal 2 hW
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ W.subtype_injective).mp (le_bot_iff.mp h1)
-
 end Cores
 
 section Surj

@@ -6,15 +6,12 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylInputHolds
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8080
 public import Certificates.Certificate13604
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
-public import Certificates.Certificate830101
 import CFSG.LocalAnalysis.StandardType.GGNSJoinBaseTwoE
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGRemTableBLExc11R
@@ -75,7 +72,7 @@ theorem ggPairConcl_of_selected_E8_plus
     omega
   · have hJ : Nat.card ↥(ggAutomizerJoin L Bs 𝒦) ≤ 2903040 := by
       rw [← Nat.card_congr e.toEquiv]
-      exact ((card_coxeterGroup_reindex _ f).trans card_coxeterE7_group).le
+      exact ((card_coxeterGroup_reindex _ f).trans OrthF3.ct_od2_card_coxeterE7).le
     omega
   · exact ggRouteCfg_false_of_card_join_le ggTBFixInput_holds ggTBFixNbrXInput_holds hcfg hXn hXA
       ((card_ggAutomizerJoin_le_of_weylE e (Or.inr (Or.inr hE8M))).trans hge)

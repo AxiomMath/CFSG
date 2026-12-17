@@ -41,7 +41,7 @@ theorem odd_card_ker_rho (B : Subgroup Λ) : Odd (Nat.card ↥(rho B).ker) := by
   have h1 : Nat.card ↥((rho B).ker.map B.subtype) = Nat.card ↥(rho B).ker :=
     Subgroup.card_map_of_injective B.subtype_injective
   rw [← h1]
-  exact (A312.odd_card_oddCore Λ).of_dvd_nat (Subgroup.card_dvd_of_le hle)
+  exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Λ).of_dvd_nat (Subgroup.card_dvd_of_le hle)
 
 theorem oddCore_map_eq {B : Subgroup Λ} {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r)
     (hM : IsSL2 r ↥(imgOdd B)) :
@@ -53,7 +53,7 @@ theorem oddCore_map_eq {B : Subgroup Λ} {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r
       have : ((CFSG.oddCore ↥B).map (rho B)).Normal :=
         Subgroup.Normal.map inferInstance _ (rho_surjective B)
       refine IsSL2.eq_bot_of_odd hr hr5 hM ?_
-      exact (A312.odd_card_oddCore ↥B).of_dvd_nat
+      exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥B).of_dvd_nat
         (Subgroup.card_map_dvd (CFSG.oddCore ↥B) (rho B))
     have hmem : rho B x ∈ (CFSG.oddCore ↥B).map (rho B) := ⟨x, hx, rfl⟩
     rw [hKbot, Subgroup.mem_bot] at hmem

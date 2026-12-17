@@ -62,7 +62,7 @@ theorem componentMarking_of_model_innerDiag
     · exact hind
   have hnormK : ρ.range ≤ Subgroup.normalizer
       ((J.map ψ : Subgroup (ModGL Tag.E6 L)) : Set (ModGL Tag.E6 L)) :=
-    CFSG.StandardType.GGDichotomy.le_normalizer_of_innerDiagOn hGE
+    ggInnerDiagOn_le_normalizer hGE
   have hnormJ : ∀ a ∈ A, ∀ j ∈ J, a j ∈ J := by
     intro a ha j hj
     have hmem : ρ ⟨a, ha⟩ * ψ (j : C) * (ρ ⟨a, ha⟩)⁻¹ ∈ J.map ψ :=
@@ -134,7 +134,7 @@ theorem componentMarking_of_lang_connected
   have hKopen : CFSG.Open.IsComponentOf (J.map ψ)
       (S.Γ ⊓ Subgroup.centralizer {ρ ⟨u, hu⟩}) := by
     have hmap :=
-      CFSG.LieType.SemisimpleCentralizers.Held.isComponentOf_map_of_injective ψ hψinj hJopen
+      TableCRes.isComponentOf_map_injective ψ hψinj hJopen
     rwa [hfix] at hmap
   have hKopen' : CFSG.Open.IsComponentOf (J.map ψ)
       (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E6 b}) := by
@@ -231,7 +231,7 @@ theorem componentMarking_of_lang_torus
   have hKopen : CFSG.Open.IsComponentOf (J.map ψ)
       (S.Γ ⊓ Subgroup.centralizer {ρ ⟨u, hu⟩}) := by
     have hmap :=
-      CFSG.LieType.SemisimpleCentralizers.Held.isComponentOf_map_of_injective ψ hψinj hJopen
+      TableCRes.isComponentOf_map_injective ψ hψinj hJopen
     rwa [hfix] at hmap
   obtain ⟨b, hbu⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup
     ((CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.mp

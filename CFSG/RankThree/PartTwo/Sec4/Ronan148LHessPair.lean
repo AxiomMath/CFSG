@@ -1,7 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LHessTori
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,31 +14,10 @@ open CFSG.Open (pCoreOf)
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem map_centralizer_singleton_mulAut (α : MulAut X) (x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map α.toMonoidHom =
-      Subgroup.centralizer ({α x} : Set X) := by
-  ext g
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg α h
-    simpa only [Commute, SemiconjBy, map_mul, MulEquiv.apply_symm_apply] using h'
-  · intro h
-    have h' := congrArg α.symm h
-    simpa only [Commute, SemiconjBy, map_mul, MulEquiv.symm_apply_apply] using h'
-
-omit [Finite X] in
 theorem map_hessU_mulAut (α : MulAut X) (x : X) :
     (pCoreOf 2 (Subgroup.centralizer ({x} : Set X))).map α.toMonoidHom =
       pCoreOf 2 (Subgroup.centralizer ({α x} : Set X)) := by
   rw [map_pCoreOf_mulAut, map_centralizer_singleton_mulAut]
-
-omit [Finite X] in
-theorem map_conj_zpowers (g y : X) :
-    (Subgroup.zpowers y).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers (g * y * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 omit [Finite X] in
 theorem map_mulAut_zpowers (α : MulAut X) (y : X) :
@@ -121,7 +101,7 @@ theorem exists_mem_layer (hp : HessPair E x x')
       (Subgroup.zpowers x).map (MulAut.conj n).toMonoidHom = Subgroup.zpowers x' := by
   obtain ⟨n, hn', hnz⟩ := hp
   obtain ⟨hn, hnN⟩ := Subgroup.mem_inf.mp hn'
-  refine ⟨n, Subgroup.mem_inf.mpr ⟨?_, hnN⟩, by rw [map_conj_zpowers, hnz]⟩
+  refine ⟨n, Subgroup.mem_inf.mpr ⟨?_, hnN⟩, by rw [spw_zpowers_conj, hnz]⟩
   refine (Subgroup.closure_le _).mpr ?_ hn
   rintro u (⟨hu, hu2⟩ | ⟨hu, hu2⟩)
   · exact Subgroup.mem_sup_left (mem_layer.mpr ⟨hu, by rw [pow_one]; exact hu2⟩)
@@ -223,7 +203,7 @@ theorem hessPair_of_transitive {E : Subgroup X} {d c : X} (hE : E = Subgroup.zpo
     apply hbb'
     have h1 : Subgroup.zpowers y = Subgroup.zpowers d :=
       TauCeti.zpowers_eq_zpowers_of_mem_zpowers Nat.prime_three hd3 hy1 hmem
-    rw [← hwd, ← map_conj_zpowers, ← h1, map_conj_zpowers, hy]
+    rw [← hwd, ← spw_zpowers_conj, ← h1, spw_zpowers_conj, hy]
     congr 1
     group
   obtain ⟨k, hk⟩ := exists_zpowers_eq_mul_pow hdc hd3 hc3 (hE ▸ hyE) hyd

@@ -5,6 +5,8 @@ public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -210,13 +212,6 @@ theorem commute_zh_K {k : E} (hk : D.InK k) : Commute D.zh k := by
   · exact D.commute_zh_n
   · exact Commute.refl _
   · exact (Commute.refl _).mul_right D.commute_zh_n
-
-theorem comm_mul_right_of_central {a x y : E} (h : ∀ g : E, g * ⁅a, y⁆ = ⁅a, y⁆ * g) :
-    ⁅a, x * y⁆ = ⁅a, x⁆ * ⁅a, y⁆ := by
-  have e : ⁅a, x * y⁆ = ⁅a, x⁆ * (x * ⁅a, y⁆ * x⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e, h x, mul_inv_cancel_right]
 
 theorem central_of_zpowers {c : E} (hc : c = 1 ∨ c = D.n) (g : E) : g * c = c * g := by
   rcases hc with rfl | rfl
@@ -892,8 +887,6 @@ theorem exists_additive_n : ∃ l : D.P → ZMod 2, (∀ x y, l (x * y) = l x + 
     · exact h
 
 
-theorem two_eq_zero : (2 : ZMod 2) = 0 := by decide
-
 include Z in
 theorem exists_invariant_additive : ∃ lam : D.P → ZMod 2, (∀ x y, lam (x * y) = lam x + lam y) ∧
     lam ⟨D.n, D.n_mem⟩ = 1 ∧ ∀ (c : E) (x : D.P), lam (MulAut.conjNormal c x) = lam x := by
@@ -931,7 +924,7 @@ theorem exists_invariant_additive : ∃ lam : D.P → ZMod 2, (∀ x y, lam (x *
     obtain ⟨a, rfl⟩ := D.vec_surj v
     rw [← D.vec_conj, hF, hF, hF]
     simp only [g, hact]
-    linear_combination (-(l (MulAut.conjNormal d a))) * two_eq_zero
+    linear_combination (-(l (MulAut.conjNormal d a))) * zmod_two_two
   have hFP : ∀ q : E, q ∈ D.P → F q = 0 := by
     intro q hq
     refine LinearMap.ext fun v => ?_
@@ -974,7 +967,7 @@ theorem exists_invariant_additive : ∃ lam : D.P → ZMod 2, (∀ x y, lam (x *
     simp only [g] at h1
     show l (MulAut.conjNormal c x) + φ (D.vec (MulAut.conjNormal c x)) = l x + φ (D.vec x)
     rw [D.vec_conj]
-    linear_combination h1 + (φ (D.ρ (D.p c) (D.vec x)) - l x - φ (D.vec x)) * two_eq_zero
+    linear_combination h1 + (φ (D.ρ (D.p c) (D.vec x)) - l x - φ (D.vec x)) * zmod_two_two
 
 
 theorem inK_iff (k : E) :

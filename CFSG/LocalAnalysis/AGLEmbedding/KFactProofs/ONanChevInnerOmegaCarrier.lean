@@ -25,7 +25,7 @@ noncomputable def om8EquivProj : Om8 ≃* projOmegaPlus 4 (GaloisField 2 1) :=
     (CFSG.RankThree.PartOne.statedProjEquivOfGLEquiv
       (CFSG.Adapters.RankTwoModelTransports.glCongr f2)
       (CFSG.ClassicalInvolution.Upgrade.map_statedOmega f2
-        (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.statedQuadPlus_comp f2 4))
+        (Blueprint.EvenSource.statedQuadPlus_map f2 4))
       (CFSG.Adapters.RankTwoModelTransports.glCongr_statedScalars f2)
       (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.projImage_statedOmegaPlus_eq_projOmegaPlus 4 _))
 

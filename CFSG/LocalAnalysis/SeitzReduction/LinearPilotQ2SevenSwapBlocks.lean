@@ -43,26 +43,26 @@ theorem blockSL_union_le_sup {A B : Finset (Fin n)} {x : Fin n} (hxA : x ∈ A) 
     have hxj : x ≠ j := fun h => hjA (h ▸ hxA)
     have hA : LinearFlag.proj n K (SpecialLinearGroup.transvection hix c) ∈
         blockSL (K := K) A ⊔ blockSL B :=
-      mem_sup_left (proj_mem_blockSL (transvection_mem_blockSpecialLinear hix hiA hxA c))
+      Subgroup.mem_sup_left (proj_mem_blockSL (transvection_mem_blockSpecialLinear hix hiA hxA c))
     have hB : LinearFlag.proj n K (SpecialLinearGroup.transvection hxj (1 : K)) ∈
         blockSL (K := K) A ⊔ blockSL B :=
-      mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hxj hxB hjB 1))
+      Subgroup.mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hxj hxB hjB 1))
     rw [← mul_one c, ← transvection_mul_transvection_mul_inv_mul_inv hix hxj hij c 1, map_mul,
       map_mul, map_mul, map_inv, map_inv]
     exact mul_mem (mul_mem (mul_mem hA hB) (inv_mem hA)) (inv_mem hB)
   rw [Finset.mem_union] at hi hj
   by_cases hiA : i ∈ A <;> by_cases hjA : j ∈ A
-  · exact mem_sup_left (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij hiA hjA c))
+  · exact Subgroup.mem_sup_left (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij hiA hjA c))
   · have hjB : j ∈ B := hj.resolve_left hjA
     by_cases hiB : i ∈ B
-    · exact mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij hiB hjB c))
+    · exact Subgroup.mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij hiB hjB c))
     · exact key A B hxA hxB hiA hjB hiB hjA
   · have hiB : i ∈ B := hi.resolve_left hiA
     by_cases hjB : j ∈ B
-    · exact mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij hiB hjB c))
+    · exact Subgroup.mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij hiB hjB c))
     · rw [sup_comm]
       exact key B A hxB hxA hiB hjA hiA hjB
-  · exact mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij
+  · exact Subgroup.mem_sup_right (proj_mem_blockSL (transvection_mem_blockSpecialLinear hij
       (hi.resolve_left hiA) (hj.resolve_left hjA) c))
 
 theorem blockSL_sup_sup_eq_top_seven {m : ℕ} (K : Type*) [Field K]

@@ -95,21 +95,6 @@ theorem iSup_inf_fixV_eq_bot (hV : ∀ v : V, v ^ 2 = 1) (X : Subgroup (MulAut V
           ⟨sup_le hTle hSle, stableUnder_sup hTs hSs, hfix⟩ rfl
   exact (hstep _ ⊥ hP0 rfl).2.2
 
-theorem exists_isIrrOn_le {X : Subgroup (MulAut V)} {N A : Subgroup V} (hNA : N < A)
-    (hA : StableUnder X A) (hN : StableUnder X N) : ∃ J : Subgroup V, J ≤ A ∧ IsIrrOn X J N := by
-  classical
-  have hex : ∃ n, ∃ J : Subgroup V, J ≤ A ∧ N < J ∧ StableUnder X J ∧ Nat.card J = n :=
-    ⟨_, A, le_rfl, hNA, hA, rfl⟩
-  obtain ⟨J, hJA, hNJ, hJs, hJn⟩ := Nat.find_spec hex
-  refine ⟨J, hJA, hNJ, hJs, hN, fun J' hJ's hNJ' hJ'J => ?_⟩
-  by_cases h : J' = N
-  · exact Or.inl h
-  · right
-    have hlt : N < J' := lt_of_le_of_ne hNJ' (Ne.symm h)
-    have hmin := Nat.find_min' hex ⟨J', hJ'J.trans hJA, hlt, hJ's, rfl⟩
-    rw [← hJn] at hmin
-    exact Subgroup.eq_of_le_of_card_ge hJ'J hmin
-
 omit [Finite V] in
 theorem map_isIrrOn {X : Subgroup (MulAut V)} {C A J : Subgroup V} {g : MulAut V}
     (hg : ∀ s ∈ X, g * s = s * g) (hgC : ∀ c ∈ C, g c = c) (hgA : ∀ a ∈ A, g a ∈ A)
@@ -242,7 +227,7 @@ theorem inf_fixV_eq_bot_of_pair (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (M
           exact Subgroup.mul_mem _ (hCSig hkw) hw
     have hHSig : H ≤ stabSub (⨆ J ∈ 𝒥, J) := by
       rw [hH]
-      refine iSup₂_le fun K hK => fun k hk => mem_stabSub_of_forall_mem (hKs K hK k hk)
+      refine iSup₂_le fun K hK => fun k hk => Quasithin.suz_field_stab (hKs K hK k hk)
     have hSigs : StableUnder H (⨆ J ∈ 𝒥, J) := fun h hh w hw => ((hHSig hh) w).mpr hw
     rcases hirr.2.2.2 _ hSigs hCSig hle with h | h
     · exfalso

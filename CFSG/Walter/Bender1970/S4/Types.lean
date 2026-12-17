@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Bender1970.S38.Component
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -79,12 +80,6 @@ theorem IsTypeL2Even.of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B
   obtain ⟨f, hf, ⟨φ⟩⟩ := h
   exact ⟨f, hf, ⟨e.symm.trans φ⟩⟩
 
-theorem nonempty_quotientCenter_map_conj (K : Subgroup G) (g : G) :
-    Nonempty (K ⧸ Subgroup.center K ≃* (K.map (MulAut.conj g).toMonoidHom) ⧸
-      Subgroup.center (K.map (MulAut.conj g).toMonoidHom)) :=
-  ⟨QuotientGroup.congr _ _ (K.equivMapOfInjective _ (MulAut.conj g).injective)
-    (Subgroup.map_center_eq _)⟩
-
 theorem isTypeL2Odd_map_conj_iff (K : Subgroup G) (g : G) :
     IsTypeL2Odd ((K.map (MulAut.conj g).toMonoidHom) ⧸
       Subgroup.center (K.map (MulAut.conj g).toMonoidHom)) ↔
@@ -129,7 +124,7 @@ theorem card_inf_eq_eight_of_isTypeJR
   have hK' : (Nat.card K).factorization 2 =
       (Nat.card (K ⧸ Subgroup.center K)).factorization 2 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center K),
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hZ, add_zero]
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hZ, add_zero]
   rw [hK', h8]
 
 end CFSG.Walter

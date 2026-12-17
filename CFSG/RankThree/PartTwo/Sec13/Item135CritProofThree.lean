@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -175,19 +177,6 @@ theorem commutator_zpow_mem {L : Subgroup G} {u b : G} (hu : u ∈ L) (hb : b �
     QuotientGroup.mk_inv, QuotientGroup.mk_inv, QuotientGroup.mk_zpow, hck]
   group
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_odd {P O : Subgroup G} (hP : IsPGroup 2 P) (hO : Odd (Nat.card O))
-    {z : G} (hzP : z ∈ P) (hzO : z ∈ O) : z = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨z, hzP⟩
-  have hzk : z ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hd1 : orderOf z ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hzk
-  have hd2 : orderOf z ∣ Nat.card O := by
-    rw [← Subgroup.orderOf_mk _ hzO]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hO)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
-
 end ThreeProof
 
 open ThreeProof in
@@ -280,7 +269,7 @@ theorem item135A7Three_of_inputs (hR : KS135A7TwoLocal) (hT : Item135A7ThreeTran
     (fun h => hbL (h (Subgroup.mem_zpowers b)))
   have hwC : w ∈ Subgroup.normalizer (CB : Set G) := CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer B hwB
   obtain ⟨r, hr, hrw⟩ :=
-    CFSG.RankThree.GroupTheory.SteinbergBM.exists_mul_mem_normalizer_sylow S hwC
+    exists_mul_mem_normalizer_of_sylow S hwC
   set n := r * w with hn
   have hnS : n ∈ Subgroup.normalizer (SG : Set G) := hrw
   have hnB : n ∈ Subgroup.normalizer (B : Set G) :=
@@ -297,12 +286,12 @@ theorem item135A7Three_of_inputs (hR : KS135A7TwoLocal) (hT : Item135A7ThreeTran
     rw [h2, h1]
     exact hwc
   have hnQ : n ∈ Subgroup.normalizer (Q : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 (Subgroup.centralizer (SG : Set G)))
       (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer SG hnS)
   have hBQ : B ≤ Subgroup.normalizer (Q : Set G) := hBSG.trans
     (Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (SG : Set G)))))
   obtain ⟨x, hx, a, ha, hxa⟩ : ∃ x ∈ Q ⊓ Subgroup.centralizer {b}, ∃ a ∈ B ⊓ L,
       x * a * x⁻¹ * a⁻¹ ≠ 1 := by
@@ -419,7 +408,7 @@ theorem item135A7Three_of_inputs (hR : KS135A7TwoLocal) (hT : Item135A7ThreeTran
     exact (inferInstance : (CFSG.oddCore L).Normal).conj_mem _ h1 _
   have hOodd : Odd (Nat.card ((CFSG.oddCore L).map L.subtype)) := by
     rw [Subgroup.card_map_of_injective L.subtype_injective]
-    exact CFSG.ABGDGroups.odd_card_oddCore L
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
   have hb₀BL : B ⊓ L = Subgroup.zpowers b₀ := by
     have hb₀3 : Nat.card (Subgroup.zpowers b₀) = 3 := by
       rw [Nat.card_zpowers]
@@ -448,7 +437,7 @@ theorem item135A7Three_of_inputs (hR : KS135A7TwoLocal) (hT : Item135A7ThreeTran
       rw [← hidem]
       exact Subgroup.commutator_mem_commutator hvU hz
     rw [commutatorElement_def] at h2 ⊢
-    exact eq_one_of_mem_of_odd hU2 hOodd h2 h1
+    exact eq_one_of_two_odd hU2 hOodd h2 h1
   have hU1 : U = ⊥ := by
     rw [← hidem, ← hidem]
     exact hU2'

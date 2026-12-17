@@ -21,10 +21,8 @@ public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 public import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
@@ -33,7 +31,8 @@ public import CFSG.Sporadic.Schreier.TitsInvCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsAbelCheck
 public import CFSG.Sporadic.Schreier.TitsLocalCheckInputs
 public import CFSG.Quasithin.Recognition.RuRank3Tits13Inputs
-public import Certificates.Certificate7049
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Misc.Tits.E07049
 
 public section
 
@@ -43,40 +42,18 @@ open CFSG.Sporadic.Schreier.Tits CFSG.Sporadic.RuSchreier
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 open scoped Pointwise
 
-theorem tits13_check :
-    isInvA 1755 titsX13Arr (invCand 1755 titsX13Arr) = true ∧ inTitsA titsX13Arr = true ∧
-    eqA 1755 (powArr 1755 titsX13Arr 13) (idA 1755) = true ∧
-    eqA 1755 titsX13Arr (idA 1755) = false ∧ ptFixCount titsX13Arr = 0 ∧
-    lineFixCount titsX13Arr = 0 ∧
-    ruChainOK 1755 titsP3Gens 3 3 [0] [] = true ∧
-    rawOrbitSizes 1755 titsP3Gens (ruBaseArr 1755 [0]) = [27] ∧
-    ruChainOK 1755 titsP5Gens 2 2 [0] [] = true ∧
-    rawOrbitSizes 1755 titsP5Gens (ruBaseArr 1755 [0]) = [25] ∧
-    (allLt 3 fun k => inTitsA titsP3Gens[k]! &&
-      isInvA 1755 titsP3Gens[k]! (invCand 1755 titsP3Gens[k]!)) = true ∧
-    (allLt 2 fun k => inTitsA titsP5Gens[k]! &&
-      isInvA 1755 titsP5Gens[k]! (invCand 1755 titsP5Gens[k]!)) = true ∧
-    listClosedA 1755 titsP3Gens (closureList 1755 titsP3Gens 30) = true ∧
-    listClosedA 1755 titsP5Gens (closureList 1755 titsP5Gens 30) = true ∧
-    ((closureList 1755 titsP3Gens 30).all fun e =>
-      eqA 1755 e (idA 1755) || lineFixCount e == 9) = true ∧
-    ((closureList 1755 titsP5Gens 30).all fun e =>
-      eqA 1755 e (idA 1755) || ptFixCount e == 5) = true ∧
-    lineFixCount titsZArr = 45 ∧ lineFixCount titsTArr = 61 :=
-  Certificates.certificate7049
-
 theorem rep_titsX13 :
-    Rep 1755 titsX13Arr titsX13 := (rep_permOfArr tits13_check.1).1
+    Rep 1755 titsX13Arr titsX13 := (rep_permOfArr CertificateChecks.KernelMisc.T7049.c7049.1).1
 
 theorem titsX13_mem :
-    titsX13 ∈ titsA := mem_titsA_of_inTitsA rep_titsX13 tits13_check.2.1
+    titsX13 ∈ titsA := mem_titsA_of_inTitsA rep_titsX13 CertificateChecks.KernelMisc.T7049.c7049.2.1
 
 theorem titsX13_pow : titsX13 ^ 13 = 1 :=
-  eq_of_eqA (rep_powArr rep_titsX13 13) rep_idA tits13_check.2.2.1
+  eq_of_eqA (rep_powArr rep_titsX13 13) rep_idA CertificateChecks.KernelMisc.T7049.c7049.2.2.1
 
 theorem titsX13_ne_one : titsX13 ≠ 1 := by
   intro h
-  have := tits13_check.2.2.2.1
+  have := CertificateChecks.KernelMisc.T7049.c7049.2.2.2.1
   rw [(eqA_iff rep_titsX13 rep_idA).2 h] at this
   exact Bool.false_ne_true this.symm
 
@@ -87,7 +64,7 @@ theorem orderOf_titsX13 : orderOf titsX13 = 13 := by
 theorem titsX13_apply_ne (x : Fin 1755) : titsX13 x ≠ x := by
   intro h
   have hc := card_fixedPoints rep_titsX13
-  rw [tits13_check.2.2.2.2.1] at hc
+  rw [CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.1] at hc
   have : 0 < Fintype.card {y // titsX13 y = y} := Fintype.card_pos_iff.2 ⟨⟨x, h⟩⟩
   omega
 
@@ -99,21 +76,21 @@ theorem titsX13_lineHom_ne
     titsLineHom titsX13A v ≠ v := by
   intro h
   have hc := card_fixedLines (g := titsX13A) rep_titsX13
-  rw [tits13_check.2.2.2.2.2.1] at hc
+  rw [CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.1] at hc
   have : 0 < Fintype.card {w // titsLineHom titsX13A w = w} := Fintype.card_pos_iff.2 ⟨⟨v, h⟩⟩
   omega
 
 theorem card_titsP3 : Nat.card titsP3 = 27 := by
   have h := ruChain_card (n := 1755) (hn := by norm_num) (hpos := by norm_num) (k := 3) (s := 3)
-    (hk := by simp [titsP3Gens]) (b := [0]) (hb := by decide) tits13_check.2.2.2.2.2.2.1
-  rw [tits13_check.2.2.2.2.2.2.2.1] at h
+    (hk := by simp [titsP3Gens]) (b := [0]) (hb := by decide) CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.1
+  rw [CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.1] at h
   rw [← titsP3_eq]
   exact h
 
 theorem card_titsP5 : Nat.card titsP5 = 25 := by
   have h := ruChain_card (n := 1755) (hn := by norm_num) (hpos := by norm_num) (k := 2) (s := 2)
-    (hk := by simp [titsP5Gens]) (b := [0]) (hb := by decide) tits13_check.2.2.2.2.2.2.2.2.1
-  rw [tits13_check.2.2.2.2.2.2.2.2.2.1] at h
+    (hk := by simp [titsP5Gens]) (b := [0]) (hb := by decide) CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.1
+  rw [CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.1] at h
   rw [← titsP5_eq]
   exact h
 
@@ -122,7 +99,7 @@ theorem titsP3Gens_facts :
     isInvA 1755 titsP3Gens[k]! (invCand 1755 titsP3Gens[k]!) = true := by
   intro k hk
   rw [titsP3Gens_size] at hk
-  have := allLt_spec tits13_check.2.2.2.2.2.2.2.2.2.2.1 hk
+  have := allLt_spec CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.1 hk
   simpa only [Bool.and_eq_true] using this
 
 theorem titsP5Gens_facts :
@@ -130,7 +107,7 @@ theorem titsP5Gens_facts :
     isInvA 1755 titsP5Gens[k]! (invCand 1755 titsP5Gens[k]!) = true := by
   intro k hk
   rw [titsP5Gens_size] at hk
-  have := allLt_spec tits13_check.2.2.2.2.2.2.2.2.2.2.2.1 hk
+  have := allLt_spec CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.2.1 hk
   simpa only [Bool.and_eq_true] using this
 
 theorem titsP3_le :
@@ -146,9 +123,9 @@ theorem titsP3_lines {g : Equiv.Perm (Fin 1755)} (hg : g ∈ titsP3)
     ∃ a : Array ℕ, Rep 1755 a g ∧ lineFixCount a = 9 := by
   obtain ⟨i, hi, hrep⟩ := mem_list_of_mem_genSubgroup (fun k _ => (rep_permOfArr
     (titsP3Gens_facts k ‹_›).2).1) (fun k hk => (titsP3Gens_facts k hk).2)
-    tits13_check.2.2.2.2.2.2.2.2.2.2.2.2.1 g hg
+    CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.2.2.1 g hg
   refine ⟨_, hrep, ?_⟩
-  have := Array.all_eq_true.1 tits13_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi
+  have := Array.all_eq_true.1 CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi
   rw [← getElem!_pos _ i hi] at this
   simp only [Bool.or_eq_true, beq_iff_eq] at this
   rcases this with h1 | h9
@@ -160,9 +137,9 @@ theorem titsP5_points {g : Equiv.Perm (Fin 1755)} (hg : g ∈ titsP5)
     ∃ a : Array ℕ, Rep 1755 a g ∧ ptFixCount a = 5 := by
   obtain ⟨i, hi, hrep⟩ := mem_list_of_mem_genSubgroup (fun k _ => (rep_permOfArr
     (titsP5Gens_facts k ‹_›).2).1) (fun k hk => (titsP5Gens_facts k hk).2)
-    tits13_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1 g hg
+    CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.2.2.2.1 g hg
   refine ⟨_, hrep, ?_⟩
-  have := Array.all_eq_true.1 tits13_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi
+  have := Array.all_eq_true.1 CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi
   rw [← getElem!_pos _ i hi] at this
   simp only [Bool.or_eq_true, beq_iff_eq] at this
   rcases this with h1 | h5
@@ -173,7 +150,7 @@ theorem exists_sylow_titsP3 :
     ∃ Q : Sylow 3 titsA, (Q : Subgroup titsA) = titsP3.subgroupOf titsA := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   apply exists_sylow_eq_of_card (e := 3)
-  · rw [card_subgroupOf_eq titsP3_le, card_titsP3]
+  · rw [natCard_subgroupOf titsP3_le, card_titsP3]
     norm_num
   · norm_num
 
@@ -181,7 +158,7 @@ theorem exists_sylow_titsP5 :
     ∃ Q : Sylow 5 titsA, (Q : Subgroup titsA) = titsP5.subgroupOf titsA := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   apply exists_sylow_eq_of_card (e := 2)
-  · rw [card_subgroupOf_eq titsP5_le, card_titsP5]
+  · rw [natCard_subgroupOf titsP5_le, card_titsP5]
     norm_num
   · norm_num
 
@@ -220,7 +197,7 @@ theorem not_commute_titsX13
         have := congrArg Subtype.val hc
         simpa [c', titsZD] using this.symm
       rw [hyc, card_fixedLines_conj, card_fixedLines (a := titsZArr) titsZ_rep] at hlines
-      rw [tits13_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at hlines
+      rw [CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at hlines
       norm_num at hlines
     · obtain ⟨c, hc⟩ := isConj_iff.1 h
       let c' : titsA := ⟨c, titsD_le_titsA c.2⟩
@@ -229,7 +206,7 @@ theorem not_commute_titsX13
         have := congrArg Subtype.val hc
         simpa [c', titsTD] using this.symm
       rw [hyc, card_fixedLines_conj, card_fixedLines (a := titsTArr) titsTInv_rep] at hlines
-      rw [tits13_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2] at hlines
+      rw [CertificateChecks.KernelMisc.T7049.c7049.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2] at hlines
       norm_num at hlines
   ·
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

@@ -31,11 +31,6 @@ theorem mem_normalizer_of_cube {L V' P : Subgroup G} (hmem : ∀ x, x ∈ P ↔ 
   have := conj_mem_of_cube hmem (Subgroup.inv_mem _ hgL) (Subgroup.inv_mem _ hgV) hx
   simpa [mul_assoc] using this
 
-theorem conjSub_inf' (g : G) (H K : Subgroup G) :
-    A1b.conjSub g (H ⊓ K) = A1b.conjSub g H ⊓ A1b.conjSub g K := by
-  unfold A1b.conjSub
-  exact Subgroup.map_inf _ _ _ (MulAut.conj g).injective
-
 theorem kleinMemberInner_main {p : ℕ}
     (hp : p.Prime) (hp8 : p % 8 = 1 ∨ p % 8 = 7) : KleinMemberInner p := by
   intro G _ _ X T A S hR hPSL hAT hA hS h4 hinn z hzTS hz2 hzc
@@ -75,13 +70,13 @@ theorem kleinMemberInner_main {p : ℕ}
     have hkV₀ : ∀ k' ∈ R, A1b.conjSub k' D = D → A1b.conjSub k' V₀ = V₀ := by
       intro k' hk' hk'D
       have hk'N : k' ∈ Subgroup.normalizer (D : Set G) := mem_normalizer_of_conjSub_eq hk'D
-      refine Subgroup.eq_of_le_of_card_ge ?_ (card_conjSub k' V₀).ge
+      refine Subgroup.eq_of_le_of_card_ge ?_ (CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq k' V₀).ge
       rintro _ ⟨w, hw, rfl⟩
       change k' * w * k'⁻¹ ∈ V₀
       rw [conj_eq_of_diagInner h hk'N hk'.2 hw]
       exact hw
     have hkT : A1b.conjSub k (T ⊓ D) = T ⊓ D := by
-      rw [conjSub_inf', conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hk.1), hkD]
+      rw [plumb_conj_inf, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hk.1), hkD]
     have hV'k : A1b.conjSub k V' = V' := by
       refine partner_unique hm eTD (le_inf (diagInner_le_T h) (diagInner_le_diag h)) hV₀K
         (hkT ▸ A1b.conjSub_mono k hV'TD)
@@ -90,17 +85,17 @@ theorem kleinMemberInner_main {p : ℕ}
       · intro heq
         apply hne
         have h1 := congrArg (A1b.conjSub k⁻¹) heq
-        rwa [conjSub_inv_conjSub, hkV₀ k⁻¹ (R.inv_mem hk) (by
-          rw [← hkD, conjSub_inv_conjSub, hkD])] at h1
+        rwa [CGT.PushingUpLit.BHS7.conjSub_inv_conjSub_self, hkV₀ k⁻¹ (R.inv_mem hk) (by
+          rw [← hkD, CGT.PushingUpLit.BHS7.conjSub_inv_conjSub_self, hkD])] at h1
       · calc A1b.conjSub k V' ≤ A1b.conjSub k (Subgroup.normalizer (V₀ : Set G)) :=
               A1b.conjSub_mono k hV'N
           _ = Subgroup.normalizer ((A1b.conjSub k V₀ : Subgroup G) : Set G) :=
               conjSub_normalizer k V₀
           _ = Subgroup.normalizer (V₀ : Set G) := by rw [hkV₀ k hk hkD]
     have hL₀k : A1b.conjSub k L₀ = L₀ := by
-      rw [hL₀def, conjSub_inf', conjSub_normalizer, hV'k, hkD]
+      rw [hL₀def, plumb_conj_inf, conjSub_normalizer, hV'k, hkD]
     refine ⟨hL₀k, ?_, hV'k⟩
-    refine Subgroup.eq_of_le_of_card_ge ?_ (card_conjSub k P).ge
+    refine Subgroup.eq_of_le_of_card_ge ?_ (CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq k P).ge
     rintro _ ⟨x, hx, rfl⟩
     exact conj_mem_of_cube hmem (mem_normalizer_of_conjSub_eq hL₀k)
       (mem_normalizer_of_conjSub_eq hV'k) hx
@@ -174,9 +169,5 @@ theorem kleinMemberInner_main {p : ℕ}
       rw [← map_mul, ← map_mul, hsz]
 
 end KMI
-
-theorem kleinMemberInner_holds {p : ℕ}
-    (hp : p.Prime) (hp8 : p % 8 = 1 ∨ p % 8 = 7) : KleinMemberInner p :=
-  KMI.kleinMemberInner_main hp hp8
 
 end CFSG.Quasithin.E2.E22N.E111L

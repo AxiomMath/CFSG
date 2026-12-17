@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CoverDihedral
 import TauCeti.Algebra.CharP.LinearMaps
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -20,13 +23,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 private instance instFiniteGLV [Finite V] : Finite (GLV V) :=
   Finite.of_injective (fun f : GLV V => (f : V → V)) fun _ _ h => LinearEquiv.ext (congrFun h)
-
-private theorem add_self_eq_zero' (w : V) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-private theorem neg_eq_self' (w : V) : -w = w := by
-  rw [neg_eq_iff_add_eq_zero]
-  exact add_self_eq_zero' w
 
 private theorem mem_conj_iff (D : Subgroup (GLV V)) (g x : GLV V) :
     x ∈ D.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ D := by
@@ -82,7 +78,7 @@ private theorem apply_mem_commSpace_conj {x g : GLV V} {w : V}
     have hconj : (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
       have := conj_zpow (a := g⁻¹) (b := x) (i := n)
       simpa using this
-    simp only [Submodule.mem_comap, LinearEquiv.coe_coe, map_sub, hconj, mul_apply_eq_comp,
+    simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, map_sub, hconj, mul_apply_eq_comp,
       LinearEquiv.apply_symm_apply, LinearEquiv.coe_inv]
     exact sub_mem_commSpace (Subgroup.zpow_mem_zpowers x n) Submodule.mem_top
   exact hle hw
@@ -175,12 +171,6 @@ private theorem Lemma64Hyp.key {G D : Subgroup (GLV V)} (H : Lemma64Hyp G D) {x 
     rw [this]
     exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ he)
 
-private theorem odd_nsmul_eq' {n : ℕ} (hn : Odd n) (v : V) : n • v = v := by
-  obtain ⟨m, rfl⟩ := hn
-  have h : (2 * m) • v = 0 := by
-    rw [mul_comm, mul_nsmul, two_nsmul, add_self_eq_zero']
-  rw [add_nsmul, one_nsmul, h, zero_add]
-
 private theorem eq_zero_of_fixed_of_odd {x : GLV V} {n : ℕ} (hn : Odd n) (hx : x ^ n = 1)
     {w : V} (hw : x (x w - w) = x w - w) : x w - w = 0 := by
   set v := x w - w with hv
@@ -194,7 +184,7 @@ private theorem eq_zero_of_fixed_of_odd {x : GLV V} {n : ℕ} (hn : Odd n) (hx :
         one_nsmul]
       abel
   have h := key n
-  rw [hx, odd_nsmul_eq' hn] at h
+  rw [hx, nsmul_odd hn] at h
   have h' : w = w + v := h
   rw [left_eq_add] at h'
   exact h'
@@ -214,14 +204,14 @@ private theorem exists_apply_ne_of_sq_ne_one {t : GLV V} {m : ℕ} (ht : t ^ 2 ^
     rw [pow_two, mul_apply_eq_comp, hN v, hN (t v - v), map_sub]
     rw [pow_two, mul_apply_eq_comp]
     calc t (t v) - t v - (t v - v) = t (t v) + v - (t v + t v) := by abel
-      _ = t (t v) + v := by rw [add_self_eq_zero', sub_zero]
+      _ = t (t v) + v := by rw [add_self_V, sub_zero]
   have hker : LinearMap.ker ((φ t - 1) ^ 2) ≤ LinearMap.ker (φ t - 1) := by
     intro v hv
     rw [LinearMap.mem_ker] at hv ⊢
     rw [hsq] at hv
     have h1 : (t ^ 2) v = v := by
       have := neg_eq_of_add_eq_zero_left hv
-      rw [neg_eq_self'] at this
+      rw [neg_V] at this
       exact this.symm
     rw [hN, hcon v h1, sub_self]
   have hker' : LinearMap.ker ((φ t - 1) ^ 1) = LinearMap.ker ((φ t - 1) ^ (Nat.succ 1)) := by
@@ -418,7 +408,7 @@ private theorem exists_moved {a x t₀ : GLV V} {n : ℕ} (hn : Odd n) (hxn : x 
         calc t₀ (t₀ w) = (t₀ * t₀) w := rfl
           _ = w := by rw [ht₀]; rfl
       rw [map_sub, h2]
-      have := neg_eq_self' (t₀ w - w)
+      have := neg_V (t₀ w - w)
       rw [neg_sub] at this
       exact this
   obtain ⟨u, huR, hu0, hut⟩ := hex
@@ -516,7 +506,7 @@ private theorem part2 {G D : Subgroup (GLV V)} (H : Lemma64Hyp G D) {z₁ z₂ h
   have hrG : r ∈ G := hHG hrmem
   have hcj : ∀ j : ℕ, z₁ * r ^ j * z₁ = (r ^ j)⁻¹ := by
     intro j
-    have := CFSG.QuasithinUnique.Ch1.involution_conj_zpow ha2 hb2 (j : ℤ)
+    have := conj_zpow_invol ha2 hb2 (j : ℤ)
     rw [← hr] at this
     simpa only [zpow_natCast, zpow_neg] using this
   have hbr : b = z₁ * r := by rw [hr, ← mul_assoc, ha2, one_mul]

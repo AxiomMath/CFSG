@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A725a
 public import CFSG.Quasithin.H13.L32AS4d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem le_normalizer_secFix {W₁ W₂ : Subgroup G} (hW : IsElemSection W₁ W
     (h₁ : K ≤ Subgroup.normalizer (W₁ : Set G)) (h₂ : K ≤ Subgroup.normalizer (W₂ : Set G))
     (hK : K ≤ Subgroup.normalizer (X : Set G)) :
     K ≤ Subgroup.normalizer ((secFix hW X : Subgroup G) : Set G) := fun y hy =>
-  mem_normalizer_of_forall_conj (Q := K) (fun k hk w hw => by
+  GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := K) (fun k hk w hw => by
     refine ⟨(Subgroup.mem_normalizer_iff.mp (h₁ hk) w).mp hw.1, fun x hx => ?_⟩
     have hx' : k⁻¹ * x * k ∈ X := by
       have := (Subgroup.mem_normalizer_iff.mp (inv_mem (hK hk)) x).mp hx
@@ -97,7 +98,7 @@ theorem qh_trivial (h : Case2 T L V H W₁ W₂) :
   have hW₁p : IsPGroup 2 ↥W₁ :=
     (pCoreOf_isPGroup 2 (oTwoUpper H)).to_le fun w hw => (h.le_pc hw).1
   have hW₁N : W₁ ≤ Subgroup.normalizer (W₂ : Set G) := fun w hw =>
-    mem_normalizer_of_forall_conj (Q := W₁) (fun a ha y hy => hW.conj_mem ha hy) hw
+    GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := W₁) (fun a ha y hy => hW.conj_mem ha hy) hw
   obtain ⟨m, hmW₁, hmW₂, hmQ⟩ := exists_mem_fix_mod h.le hne (pCoreOf_isPGroup 2 H) hW₁p
     ((pCoreOf_le 2 H).trans h.norm₁) hQN hW₁N
   rcases h.irred F (le_secFix hW _ hQN) (fun w hw => hw.1) hKF with hF2 | hF1
@@ -129,7 +130,7 @@ theorem fpf_l1 (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
     have hle : pCoreOf 2 H ⊓ L32A.l1 T L V ≤ pCoreOf 2 (L32A.l1 T L V) := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact le_pCoreOf_of_le_normalizer inf_le_right
-        (F7.le_normalizer_inf ((l1_le_h C).trans (le_normalizer_pCoreOf (r := 2) H))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((l1_le_h C).trans (le_normalizer_pCoreOf (r := 2) H))
           Subgroup.le_normalizer) ((pCoreOf_isPGroup 2 H).to_le inf_le_left)
     rw [C.o2_l1] at hle
     exact hle ⟨hcQ, D.c_mem⟩
@@ -143,14 +144,14 @@ theorem fpf_c (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
   have hW₂p : IsPGroup 2 ↥W₂ := (pCoreOf_isPGroup 2 (oTwoUpper H)).to_le
     fun w hw => (h.le_pc (h.le hw)).1
   have hW₁N : W₁ ≤ Subgroup.normalizer (W₂ : Set G) := fun w hw =>
-    mem_normalizer_of_forall_conj (Q := W₁) (fun a ha y hy => hW.conj_mem ha hy) hw
+    GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := W₁) (fun a ha y hy => hW.conj_mem ha hy) hw
   have hF := mem_cfix_sup_iff D.c3 h.le (not_three_dvd_card hW₂p)
     (fun y hy => (Subgroup.mem_normalizer_iff.mp (h.norm₂ hcH) y).mp hy) hW₁N
   have hqh := qh_trivial h
   have hKF : oTwoUpper H ≤ Subgroup.normalizer
       ((cfix c W₁ ⊔ W₂ : Subgroup G) : Set G) := by
     intro y hy
-    refine mem_normalizer_of_forall_conj (Q := oTwoUpper H) (fun y hy s hs => ?_) hy
+    refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := oTwoUpper H) (fun y hy s hs => ?_) hy
     obtain ⟨hsW, hcs⟩ := (hF s).mp hs
     have hyH : y ∈ H := oTwoUpper_le H hy
     rw [hF]
@@ -179,7 +180,7 @@ theorem fpf_c (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
       exact ((hF w).mp this).2
     have hle : pCoreOf 2 H ⊓ L32A.l1 T L V ≤ pCoreOf 2 (L32A.l1 T L V) :=
       le_pCoreOf_of_le_normalizer inf_le_right
-        (F7.le_normalizer_inf ((l1_le_h C).trans (le_normalizer_pCoreOf (r := 2) H))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((l1_le_h C).trans (le_normalizer_pCoreOf (r := 2) H))
           Subgroup.le_normalizer) ((pCoreOf_isPGroup 2 H).to_le inf_le_left)
     rw [C.o2_l1] at hle
     exact hle ⟨hcQ, D.c_mem⟩
@@ -192,7 +193,7 @@ theorem _root_.CFSG.Quasithin.H13.S4.comm_q_l1_mem_p (C : Ctx722 G T L V H γ γ
   have hLQ : L32A.l1 T L V ≤ Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G) := fun x hx =>
     le_normalizer_pCoreOf_sup T L (l1_le_l D hx)
   have hle : pCoreOf 2 (L ⊔ T) ⊓ L32A.l1 T L V ≤ pCoreOf 2 (L32A.l1 T L V) :=
-    le_pCoreOf_of_le_normalizer inf_le_right (F7.le_normalizer_inf hLQ Subgroup.le_normalizer)
+    le_pCoreOf_of_le_normalizer inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hLQ Subgroup.le_normalizer)
       ((pCoreOf_isPGroup 2 _).to_le inf_le_left)
   rw [C.o2_l1] at hle
   refine hle (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
@@ -314,13 +315,13 @@ theorem nu_r (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) (h : Case2 
   have hEW₂ : E ≤ R ⊓ W₂ := le_inf hER ((e_le_u C D).trans h.u_le)
   have hW₂W₁ : R ⊓ W₂ ≤ R ⊓ W₁ := inf_le_inf_left R h.le
   have hRN : ∀ X : Subgroup G, X ≤ R → R ≤ Subgroup.normalizer (X : Set G) := fun X hX =>
-    le_normalizer_of_comm hX fun a ha b hb => r_comm C D ha hb
+    le_normalizer_of_le_of_comm hX fun a ha b hb => r_comm C D ha hb
   have hcfix : ∀ X : Subgroup G, X ≤ R → cfix c X ≤ R := fun X hX x hx => hX (mem_cfix.mp hx).1
   have hcR : c ∈ Subgroup.normalizer (R : Set G) := le_normalizer_r D.c_L
   have hcRW : ∀ {W : Subgroup G}, H ≤ Subgroup.normalizer (W : Set G) →
       ∀ y ∈ R ⊓ W, c * y * c⁻¹ ∈ R ⊓ W := fun hW y hy =>
-    Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer hcR (Subgroup.mem_inf.mp hy).1,
-      conj_mem_of_mem_normalizer (hW hcH) (Subgroup.mem_inf.mp hy).2⟩
+    Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer' hcR (Subgroup.mem_inf.mp hy).1,
+      conj_mem_of_mem_normalizer' (hW hcH) (Subgroup.mem_inf.mp hy).2⟩
   have hUR : fsuU T V ⊓ R = E := by rw [hR, hE]; exact u_inf_r C D
   have m1 := relIndex_cfix_sup_mul c (Y := V) (Z := R ⊓ W₁) (X := R)
     (hVE.trans (hEW₂.trans hW₂W₁)) inf_le_left ((hcfix R le_rfl).trans
@@ -334,7 +335,7 @@ theorem nu_r (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) (h : Case2 
   have v1 : cfix c R ⊔ (R ⊓ W₁) = R := by
     refine cfix_sup_eq_of_comm_le D.c3 inf_le_left (not_three_dvd_card (hRp.to_le inf_le_left))
       (hcRW h.norm₁) (hRN _ inf_le_left) fun r hr => Subgroup.mem_inf.mpr ⟨mul_mem
-        (conj_mem_of_mem_normalizer hcR hr) (inv_mem hr), ?_⟩
+        (conj_mem_of_mem_normalizer' hcR hr) (inv_mem hr), ?_⟩
     have h1 := h.comm₁ (Subgroup.commutator_mem_commutator
       (Subgroup.mem_inf.mpr ⟨s_le_h C D (r_le_s C D hr), r_le_centralizer_u C hr⟩) (c_mem_k C D))
     rw [commutatorElement_def] at h1
@@ -353,13 +354,13 @@ theorem nu_r (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) (h : Case2 
     have h2 : c * x * c⁻¹ * x⁻¹ ∈ fsuU T V ⊓ R := by
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · rw [e]; exact inv_mem h1
-      · exact mul_mem (conj_mem_of_mem_normalizer hcR hxR) (inv_mem hxR)
+      · exact mul_mem (conj_mem_of_mem_normalizer' hcR hxR) (inv_mem hxR)
     rw [hUR] at h2
     exact h2
   have v4 : cfix c E ⊔ V = V := by
     refine cfix_sup_eq_of_fpf' fun e he hce => ?_
     exact mem_of_comm_mem C D (X := V) inf_le_left (le_conjClosure V _)
-      (fun v hv => conj_mem_of_mem_normalizer ((le_sup_left.trans D.norm_v) D.c_L) hv)
+      (fun v hv => conj_mem_of_mem_normalizer' ((le_sup_left.trans D.norm_v) D.c_L) hv)
       (e_le_u C D he) hce
   have h4 : (cfix c E ⊔ V).relIndex E = 4 := by rw [v4, C.relIndex_ve]
   rw [m1, v1, Subgroup.relIndex_self, one_mul, m2, m3, v3, Subgroup.relIndex_self, one_mul, h4,
@@ -390,12 +391,12 @@ theorem isoMod_core_r (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
     obtain ⟨x, hx, hxW⟩ := exists_mem C D h
     have hRN : conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L ⊓ W₁ ≤ Subgroup.normalizer
         ((conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L ⊓ W₂ : Subgroup G) : Set G) :=
-      fun y hy => le_normalizer_of_comm inf_le_left (fun a ha b hb => r_comm C D ha hb)
+      fun y hy => le_normalizer_of_le_of_comm inf_le_left (fun a ha b hb => r_comm C D ha hb)
         (Subgroup.mem_inf.mp hy).1
     have hF := mem_cfix_sup_iff D.c3 (inf_le_inf_left _ h.le)
       (not_three_dvd_card (hRp.to_le inf_le_left))
-      (fun y hy => Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer (le_normalizer_r D.c_L)
-        (Subgroup.mem_inf.mp hy).1, conj_mem_of_mem_normalizer (h.norm₂ hcH)
+      (fun y hy => Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer' (le_normalizer_r D.c_L)
+        (Subgroup.mem_inf.mp hy).1, conj_mem_of_mem_normalizer' (h.norm₂ hcH)
           (Subgroup.mem_inf.mp hy).2⟩) hRN
     refine lt_of_le_of_ne (Nat.pos_of_ne_zero ?_) fun h1 => hxW ?_
     · show ((cfix c (conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L ⊓ W₁) ⊔

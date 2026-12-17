@@ -136,7 +136,7 @@ theorem toLin'_diagGen2_zpow_single (t : Fˣ) (i : Fin 2) (a : ℤ) :
         (Pi.single (twoToFin i) 1) =
       Pi.single (twoToFin i)
         (((diagUnit2 (F := F) t i ^ a) (twoToFin i) : Fˣ) : F) := by
-  rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, coe_diagGen2_zpow,
+  rw [SpecialLinearGroup.toLin'_apply, coe_diagGen2_zpow,
     Matrix.diagonal_mulVec_single]
   simp
 
@@ -170,7 +170,7 @@ theorem toLin'_diagGen2_single_of_ne (t : Fˣ) {i j : Fin 2} (hij : i ≠ j) :
     have := congrArg Fin.val h
     simp [twoIndex, twoToFin] at this
     omega
-  rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, coe_diagGen2,
+  rw [SpecialLinearGroup.toLin'_apply, coe_diagGen2,
     Matrix.diagonal_mulVec_single]
   have hval : diagUnit2 (F := F) t i (twoToFin j) = 1 :=
     diagUnit2_of_ne t i hpj.symm hqj.symm

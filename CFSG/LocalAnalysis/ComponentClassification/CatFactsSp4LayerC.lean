@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerA
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutF
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutII
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -11,15 +12,6 @@ namespace CFSG.ComponentClassification.CatFactsSp4
 open Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag Subgroup
 open CatalogueBSymplecticB CatalogueBAlternatingIsometry
-
-theorem card_le_two_of_forall {G : Type*} [Group G] [Finite G] {Z : Subgroup G} {u : G}
-    (h : ∀ z ∈ Z, z = 1 ∨ z = u) : Nat.card Z ≤ 2 := by
-  have hsub : (Z : Set G) ⊆ {1, u} := fun z hz => by
-    rcases h z hz with h | h <;> simp [h]
-  calc Nat.card Z = (Z : Set G).ncard := Nat.card_coe_set_eq _
-    _ ≤ ({1, u} : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ ({u} : Set G).ncard + 1 := Set.ncard_insert_le 1 {u}
-    _ = 2 := by rw [Set.ncard_singleton]
 
 theorem card_center_SL2_le (F : Type*) [Field F] [Finite F] :
     Nat.card (center (Matrix.SpecialLinearGroup (Fin 2) F)) ≤ 2 := by
@@ -92,7 +84,7 @@ theorem card_center_fixOf_nonsquare {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
       (Ag : Module.End K (Fin 2 ⊕ Fin 2 → K)))) := by
     rw [hcard]
     exact ((hp.odd_of_ne_two hp2).pow).pow
-  have := finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (UnitaryHigher.scalarSquareField (Ag : Module.End K (Fin 2 ⊕ Fin 2 → K)))
       (Fin 2 ⊕ Fin 2 → K) :=
     CatalogueBOrthogonalScalarSquareField.evaluationModule_finite _
@@ -108,7 +100,7 @@ theorem card_center_fixOf_field [Finite K] (hodd : Odd (Nat.card K)) (A : gsp 2 
         CatalogueBHigherLinearField.glFieldEquiv (Fin 2 ⊕ Fin 2) σ (A : GL (Fin 2 ⊕ Fin 2) K) =
       GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) d) :
     Nat.card (center (fixOf (conjSp 2 K A * fieldSp 2 K σ))) ≤ 2 := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set μ := multiplierUnit A with hμdef
   have hμ := multiplierUnit_spec A
   have hdim : 0 < Module.finrank K (Fin 2 ⊕ Fin 2 → K) := by rw [finrank_standard]; norm_num
@@ -128,7 +120,7 @@ theorem card_center_fixOf_field [Finite K] (hodd : Odd (Nat.card K)) (A : gsp 2 
   subst hm2
   have hkodd := CatalogueBOrthogonalFieldFixed.subfield_card_odd hodd
     (CatalogueBLinearTwoDescent.fixedSubfield K σ)
-  have h2k := two_ne_zero_of_odd_card hkodd
+  have h2k := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hkodd
   let e₄ := MulEquiv.subgroupCongr (ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := 2)
     (K := CatalogueBLinearTwoDescent.fixedSubfield K σ)).symm
   rw [Nat.card_congr (Subgroup.centerCongr (((e₁.trans e₂).trans e₃).trans e₄)).toEquiv,

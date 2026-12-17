@@ -204,11 +204,11 @@ theorem weightSpace_eq_supported
     Set.mem_singleton_iff]
   constructor
   · rintro (⟨α, hα, hχ, rfl⟩ | ⟨rfl, j, rfl⟩)
-    · exact ⟨.inr ⟨α, hα⟩, hχ, (rootVec_eq_single_of_isRoot hα).symm⟩
+    · exact ⟨.inr ⟨α, hα⟩, hχ, (Chevalley.rootVec_eq_basisVec_of_isRoot hα).symm⟩
     · exact ⟨.inl j, rfl, rfl⟩
   · rintro ⟨j | ⟨α, hα⟩, hl, rfl⟩
     · exact Or.inr ⟨hl.symm, j, rfl⟩
-    · exact Or.inl ⟨α, hα, hl, (rootVec_eq_single_of_isRoot hα).symm⟩
+    · exact Or.inl ⟨α, hα, hl, (Chevalley.rootVec_eq_basisVec_of_isRoot hα).symm⟩
 
 theorem single_mem_weightSpace_iff
     (l : Label D.tag) (χ : D.space) :
@@ -269,7 +269,7 @@ theorem root_weight_filtration_data
     rw [hVec, this, eq_comm]
   · have := D.single_mem_weightSpace_iff (.inr ⟨α, hα⟩) χ
     rw [labelWeight] at this
-    rw [rootVec_eq_single_of_isRoot hα, this]
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot hα, this]
     rfl
   · rw [rep, ← hw]
     exact canonicalRep_wordProd hω

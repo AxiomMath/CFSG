@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.Perm.J2EnumMain
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 set_option maxRecDepth 400000
 
@@ -131,8 +132,8 @@ theorem chkSProd_lit : (allLt (cSL 0).pts.size fun k => (wElts 0).any fun w =>
   have h := sprodAll k hk
   unfold sprodK memL SPK at h
   simp only [List.any_flatMap, List.any_map, Function.comp_def] at h
-  refine Eq.trans (any_map_congr fun w hw' => any_congr_mem fun e he =>
-    any_congr_mem fun f hf => ?_) h
+  refine Eq.trans (any_map_congr fun w hw' => CFSG.any_mem fun e he =>
+    CFSG.any_mem fun f hf => ?_) h
   rw [List.mem_range] at he hf
   have pw0 := pWE 0 (by norm_num) w hw'
   rw [vEU e he, vEU f hf, conjU c0 (pVE e he), conjU c1 (pVE f hf),

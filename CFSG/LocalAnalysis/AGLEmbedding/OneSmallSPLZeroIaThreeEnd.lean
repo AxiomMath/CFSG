@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIaThreeBlocks
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIaThreeKFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbCore
 public import CFSG.LocalAnalysis.AGLEmbedding.OddCoreRank
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -30,7 +31,7 @@ theorem D1OneSmallData.false_of_le_centralizer_comps (hd : D1OneSmallData 3 P M 
   have hle : A ≤ CFSG.pCore 3 (↥M ⧸ CFSG.pCore 2 ↥M) := by
     refine le_pCore_of_le_centralizer_components hAp hcomp fun l hl => ?_
     by_cases hl2 : l = 2
-    · rw [hl2, pCore_quotient_pCore_eq_bot']
+    · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
       exact Subgroup.le_centralizer_iff.mp bot_le
     by_cases hl3 : l = 3
     · rw [hl3, hO]

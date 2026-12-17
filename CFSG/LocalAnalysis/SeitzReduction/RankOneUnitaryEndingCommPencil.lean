@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingComm
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,19 +35,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
         Y = X ∨ Y = X.map (MulAut.conj t).toMonoidHom) →
       v ∉ normalizer (X : Set G)
 
-private theorem pencil_map_conj_map_conj {G : Type*} [Group G] (X : Subgroup G) (a b : G) :
-    (X.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      X.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-private theorem pencil_map_conj_one {G : Type*} [Group G] (X : Subgroup G) :
-    X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  simp
-
 theorem u3EndingRadicalInput_of_pencil_of_nonsplit (hp : U3EndingPencilInput)
     (hn : U3EndingNonsplitInput) : U3EndingRadicalInput := by
   intro G _ _ L f t T R₂ U₁ s v hD hvT hv2 hvS hsv
@@ -58,7 +46,7 @@ theorem u3EndingRadicalInput_of_pencil_of_nonsplit (hp : U3EndingPencilInput)
   have hR := hD.r2
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have htR : t ∈ normalizer (R₂ : Set G) := by
     refine mem_normalizer_iff.mpr fun r => ⟨fun hr => hR.tN r hr, fun hr => ?_⟩
     have h1 := hR.tN _ hr
@@ -100,29 +88,29 @@ theorem u3EndingRadicalInput_of_pencil_of_nonsplit (hp : U3EndingPencilInput)
     calc v = t⁻¹ * (t * v) := by group
       _ = t⁻¹ * (s * t * s⁻¹) := by rw [hsv]
       _ = t⁻¹ * (s * (t * s⁻¹)) := by group
-  apply mem_normalizer_of_map_conj_eq
-  rw [hv, ← pencil_map_conj_map_conj, ← pencil_map_conj_map_conj, ← pencil_map_conj_map_conj]
+  apply mem_normalizer_of_map_conj_eq'
+  rw [hv, ← szz_map_conj_mul, ← szz_map_conj_mul, ← szz_map_conj_mul]
   rcases key s⁻¹ (inv_mem hsU) (inv_mem hsR) with hA | hB
   ·
-    rw [hA, pencil_map_conj_map_conj X s t]
+    rw [hA, szz_map_conj_mul X s t]
     rcases key (s * t) (mul_mem hsU htU) (mul_mem hsR htR) with h1 | h1
     · exfalso
       apply hne
       calc X.map (MulAut.conj t).toMonoidHom = X.map (MulAut.conj (s⁻¹ * (s * t))).toMonoidHom := by
             rw [inv_mul_cancel_left]
         _ = (X.map (MulAut.conj (s * t)).toMonoidHom).map (MulAut.conj s⁻¹).toMonoidHom :=
-            (pencil_map_conj_map_conj _ _ _).symm
+            (szz_map_conj_mul _ _ _).symm
         _ = X := by rw [h1, hA]
-    · rw [h1, pencil_map_conj_map_conj, inv_mul_cancel, pencil_map_conj_one]
+    · rw [h1, szz_map_conj_mul, inv_mul_cancel, map_conj_one']
   ·
-    rw [hB, pencil_map_conj_map_conj X t t, htt, pencil_map_conj_one]
+    rw [hB, szz_map_conj_mul X t t, htt, map_conj_one']
     rcases key s hsU hsR with h1 | h1
     · exfalso
       apply hne
       calc X.map (MulAut.conj t).toMonoidHom = X.map (MulAut.conj s⁻¹).toMonoidHom := hB.symm
-        _ = X.map (MulAut.conj (s⁻¹ * s)).toMonoidHom := by rw [← pencil_map_conj_map_conj, h1, hB]
-        _ = X := by rw [inv_mul_cancel, pencil_map_conj_one]
-    · rw [h1, pencil_map_conj_map_conj, inv_mul_cancel, pencil_map_conj_one]
+        _ = X.map (MulAut.conj (s⁻¹ * s)).toMonoidHom := by rw [← szz_map_conj_mul, h1, hB]
+        _ = X := by rw [inv_mul_cancel, map_conj_one']
+    · rw [h1, szz_map_conj_mul, inv_mul_cancel, map_conj_one']
 
 section Certificates
 

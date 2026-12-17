@@ -2,6 +2,13 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.Dihedral.Glauberman.DicksonMaxB
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -68,7 +75,7 @@ theorem eq_of_isCoatom_le {G : Type*} [Group G] {M K : Subgroup G} (hM : IsCoato
 theorem not_isPGroup_of_isCoatom (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ f)
     {M : Subgroup (PSL2MatrixGroup F)} (hM : IsCoatom M) (hX : IsPGroup p M) : False := by
   have hp' := hp.out
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   obtain ⟨g, hg⟩ := exists_le_conj_unipotent hF hp2 hX
   let : Fintype F := Fintype.ofFinite F
   have hUB : unipotent F ≤ borel F := by
@@ -124,7 +131,7 @@ theorem not_isCyclic_of_isCoatom (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 
   have hconj : ∀ (A : Subgroup (PSL2MatrixGroup F)), (x : PSL2MatrixGroup F) ∈ conjSet A →
       ∃ g, (x : PSL2MatrixGroup F) ∈ A.map (MulAut.conj g).toMonoidHom := by
     rintro A ⟨-, g, hg⟩
-    exact ⟨g⁻¹, (mem_map_conj_iff A g⁻¹ _).mpr (by simpa using hg)⟩
+    exact ⟨g⁻¹, (ffTorus_mem_map_conj_iff A g⁻¹ _).mpr (by simpa using hg)⟩
   have hTN : Nat.card (splitTorus F) <
       Nat.card (Subgroup.normalizer (splitTorus F : Set (PSL2MatrixGroup F))) := by
     rw [card_normalizer_splitTorus hF2 hq5']
@@ -185,39 +192,6 @@ open BenderSuzuki.MatrixGroups CFSG.PSL2Table CFSG.Glauberman.Dickson.MaxStructu
 open CFSG.Glauberman.Dickson.MaxUp
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
-
-theorem mem_normalizer_zpowers {G : Type*} [Group G] {x g : G}
-    (h : g * x * g⁻¹ = x ∨ g * x * g⁻¹ = x⁻¹) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  have hconj : ∀ k : ℤ, g * x ^ k * g⁻¹ = (g * x * g⁻¹) ^ k := fun k => by
-    rw [← MulAut.conj_apply, ← MulAut.conj_apply, map_zpow]
-  have hginv : g⁻¹ * x * g⁻¹⁻¹ = x ∨ g⁻¹ * x * g⁻¹⁻¹ = x⁻¹ := by
-    rcases h with h | h
-    · left
-      calc g⁻¹ * x * g⁻¹⁻¹ = g⁻¹ * (g * x * g⁻¹) * g := by rw [h, inv_inv]
-        _ = x := by group
-    · right
-      calc g⁻¹ * x * g⁻¹⁻¹ = g⁻¹ * (g * x * g⁻¹)⁻¹ * g := by rw [h, inv_inv, inv_inv]
-        _ = x⁻¹ := by group
-  have hstab : ∀ (c : G), (c * x * c⁻¹ = x ∨ c * x * c⁻¹ = x⁻¹) →
-      ∀ y ∈ Subgroup.zpowers x, c * y * c⁻¹ ∈ Subgroup.zpowers x := by
-    intro c hc y hy
-    obtain ⟨k, rfl⟩ := hy
-    have hck : c * x ^ k * c⁻¹ = (c * x * c⁻¹) ^ k := by
-      rw [← MulAut.conj_apply, ← MulAut.conj_apply, map_zpow]
-    rw [hck]
-    rcases hc with hc | hc
-    · rw [hc]
-      exact ⟨k, rfl⟩
-    · rw [hc, inv_zpow']
-      exact ⟨-k, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact hstab g h y
-  · intro hy
-    have := hstab g⁻¹ hginv _ hy
-    simpa [mul_assoc] using this
 
 theorem dihedral_conj_r_one {n : ℕ} (a : DihedralGroup n) :
     a * DihedralGroup.r 1 * a⁻¹ = DihedralGroup.r 1 ∨
@@ -298,7 +272,7 @@ theorem isCoatom_dihedral_cases (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 :
   have hF2 := ringChar_ne_two hF hp2
   have hq : Fintype.card F = p ^ f := by rw [← Nat.card_eq_fintype_card, hF]
   have hq5' : 5 ≤ Fintype.card F := by omega
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   set r : M := e.symm (DihedralGroup.r 1)
   have hxo : orderOf (r : PSL2MatrixGroup F) = z := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, DihedralGroup.orderOf_r_one]
@@ -309,7 +283,7 @@ theorem isCoatom_dihedral_cases (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 :
   have hMN : M ≤ Subgroup.normalizer
       (Subgroup.zpowers (r : PSL2MatrixGroup F) : Set (PSL2MatrixGroup F)) := by
     intro y hy
-    apply mem_normalizer_zpowers
+    apply LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.mem_normalizer_zpowers_of_conj
     rcases dihedral_conj_r_one (e ⟨y, hy⟩) with h | h
     · left
       have h' := congrArg (fun t => ((e.symm t : M) : PSL2MatrixGroup F)) h
@@ -354,7 +328,7 @@ theorem isCoatom_dihedral_cases (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 :
   · left
     obtain ⟨-, g, hg⟩ := hT
     have hxT : (r : PSL2MatrixGroup F) ∈ (splitTorus F).map (MulAut.conj g⁻¹).toMonoidHom :=
-      (mem_map_conj_iff _ _ _).mpr (by simpa using hg)
+      (ffTorus_mem_map_conj_iff _ _ _).mpr (by simpa using hg)
     have hRT : Subgroup.zpowers (r : PSL2MatrixGroup F) ≤
         (splitTorus F).map (MulAut.conj g⁻¹).toMonoidHom := by
       rw [Subgroup.zpowers_le]
@@ -367,7 +341,7 @@ theorem isCoatom_dihedral_cases (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 :
   · right
     obtain ⟨-, g, hg⟩ := hS
     have hxS : (r : PSL2MatrixGroup F) ∈ (nonsplitTorus ν).map (MulAut.conj g⁻¹).toMonoidHom :=
-      (mem_map_conj_iff _ _ _).mpr (by simpa using hg)
+      (ffTorus_mem_map_conj_iff _ _ _).mpr (by simpa using hg)
     have hRS : Subgroup.zpowers (r : PSL2MatrixGroup F) ≤
         (nonsplitTorus ν).map (MulAut.conj g⁻¹).toMonoidHom := by
       rw [Subgroup.zpowers_le]
@@ -449,10 +423,10 @@ theorem not_isCoatom_normalizer_of_rotation {G : Type*} [Group G] [Finite G] {r 
   have hDN : P ⊔ Subgroup.zpowers s ≤ Subgroup.normalizer (P : Set G) := by
     apply sup_le Subgroup.le_normalizer
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_zpowers (Or.inr hinv)
+    exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.mem_normalizer_zpowers_of_conj (Or.inr hinv)
   have hNP : Subgroup.normalizer (P : Set G) =
       (Subgroup.normalizer (A : Set G)).map (MulAut.conj g).toMonoidHom := by
-    rw [hPeq, normalizer_map_conj]
+    rw [hPeq, burnsideJ4NP_normalizer_map_conj]
   have hDeq : P ⊔ Subgroup.zpowers s = Subgroup.normalizer (P : Set G) := by
     apply Subgroup.eq_of_le_of_card_ge hDN
     rw [hNP, card_map_conj, hNA, hDcard]
@@ -518,30 +492,6 @@ theorem rotation_of_mulEquiv {G X : Type*} [Group G] [Group X] {K : Subgroup G} 
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
 
-theorem eq_prime_of_pow_eq_prime {p f n : ℕ} (hp : p.Prime) (hn : n.Prime) (h : p ^ f = n) :
-    p = n ∧ f = 1 := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    simp at h
-    exact hn.one_lt.ne' h.symm
-  have hpn : p = n := by
-    have hdvd : p ∣ n := h ▸ dvd_pow_self p hf0
-    exact (Nat.prime_dvd_prime_iff_eq hp hn).mp hdvd
-  subst hpn
-  have h' : p ^ f = p ^ 1 := by rw [h, pow_one]
-  exact ⟨rfl, Nat.pow_right_injective hp.two_le h'⟩
-
-theorem eq_three_two_of_pow_eq_nine {p f : ℕ} (hp : p.Prime) (h : p ^ f = 9) : p = 3 ∧ f = 2 := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp3 : p = 3 := by
-    have hdvd : p ∣ 3 ^ 2 := by rw [show 3 ^ 2 = 9 by norm_num, ← h]; exact dvd_pow_self p hf0
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow hdvd)
-  subst hp3
-  have h' : 3 ^ f = 3 ^ 2 := by rw [h]; norm_num
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num) h'⟩
-
 end CFSG.Glauberman.Dickson.MaxDown
 
 namespace CFSG.Glauberman.Dickson.MaxDown
@@ -581,7 +531,7 @@ theorem not_isCoatom_normalizer_splitTorus_of_lt
   rcases hq_cases with hq' | hq' | hq' | hq'
   ·
     obtain ⟨K, ⟨e⟩⟩ := hB.2.2.2.2.2.1 (Or.inl (hp.out.odd_of_ne_two hp2))
-    have hK : Nat.card K = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingFour']
+    have hK : Nat.card K = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
     obtain ⟨D, hDK, hDc, hD⟩ := exists_pgroup_le K (r := 2) (k := 2) (by rw [hK]; norm_num)
     have hG' : Nat.card (PSL2MatrixGroup F) = 60 := by rw [hG, hq']; norm_num
     have hN' : Nat.card (Subgroup.normalizer (splitTorus F : Set (PSL2MatrixGroup F))) = 4 := by
@@ -593,7 +543,7 @@ theorem not_isCoatom_normalizer_splitTorus_of_lt
     norm_num
   ·
     obtain ⟨K, ⟨e⟩⟩ := hB.2.2.2.2.2.2.1 (by rw [hq']; decide)
-    have hK : Nat.card K = 24 := by rw [Nat.card_congr e.toEquiv, card_permFour]
+    have hK : Nat.card K = 24 := by rw [Nat.card_congr e.toEquiv, card_perm_four]
     obtain ⟨h1, h2, h3, h4, h5⟩ := perm_four_rotation
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨y, hy, s, hs, hyo, hs2, hsy, hinv⟩ :=
@@ -610,7 +560,7 @@ theorem not_isCoatom_normalizer_splitTorus_of_lt
     norm_num
   ·
     obtain ⟨K, ⟨e⟩⟩ := hB.2.2.2.2.2.2.1 (by rw [hq']; decide)
-    have hK : Nat.card K = 24 := by rw [Nat.card_congr e.toEquiv, card_permFour]
+    have hK : Nat.card K = 24 := by rw [Nat.card_congr e.toEquiv, card_perm_four]
     obtain ⟨D, hDK, hDc, hD⟩ := exists_pgroup_le K (r := 2) (k := 3) (by rw [hK]; norm_num)
     have hG' : Nat.card (PSL2MatrixGroup F) = 360 := by rw [hG, hq']; norm_num
     have hN' : Nat.card (Subgroup.normalizer (splitTorus F : Set (PSL2MatrixGroup F))) = 8 := by
@@ -622,7 +572,7 @@ theorem not_isCoatom_normalizer_splitTorus_of_lt
     norm_num
   ·
     obtain ⟨K, ⟨e⟩⟩ := hB.2.2.2.2.2.2.2 (Or.inr (by rw [hq']; decide))
-    have hK : Nat.card K = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingFive']
+    have hK : Nat.card K = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     obtain ⟨h1, h2, h3, h4, h5⟩ := alternating_five_rotation
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     obtain ⟨y, hy, s, hs, hyo, hs2, hsy, hinv⟩ :=
@@ -656,7 +606,7 @@ theorem not_isCoatom_normalizer_nonsplitTorus_of
   have hB := dickson_psl2_subgroup_existence hF
   rcases h79 with hq' | hq'
   · obtain ⟨K, ⟨e⟩⟩ := hB.2.2.2.2.2.2.1 (by rw [hq']; decide)
-    have hK : Nat.card K = 24 := by rw [Nat.card_congr e.toEquiv, card_permFour]
+    have hK : Nat.card K = 24 := by rw [Nat.card_congr e.toEquiv, card_perm_four]
     obtain ⟨D, hDK, hDc, hD⟩ := exists_pgroup_le K (r := 2) (k := 3) (by rw [hK]; norm_num)
     have hG' : Nat.card (PSL2MatrixGroup F) = 168 := by rw [hG, hq']; norm_num
     have hN' : Nat.card (Subgroup.normalizer (nonsplitTorus ν : Set (PSL2MatrixGroup F))) = 8 :=
@@ -667,7 +617,7 @@ theorem not_isCoatom_normalizer_nonsplitTorus_of
     rw [index_eq_of_card hN' hG' (by norm_num)]
     norm_num
   · obtain ⟨K, ⟨e⟩⟩ := hB.2.2.2.2.2.2.2 (Or.inr (by rw [hq']; decide))
-    have hK : Nat.card K = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingFive']
+    have hK : Nat.card K = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     obtain ⟨h1, h2, h3, h4, h5⟩ := alternating_five_rotation
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     obtain ⟨y, hy, s, hs, hyo, hs2, hsy, hinv⟩ :=

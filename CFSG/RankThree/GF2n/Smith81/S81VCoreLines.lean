@@ -13,11 +13,6 @@ open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.RankThree.
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F ≃+* F} {b : Fin 3 → Fin 6 → F}
   {K : Type} [Field K]
 
-omit [Finite F] [CharP F 2] in
-private theorem co2_map_one (W : Submodule F (Fin 6 → F)) : W.map (gLin (1 : SUid σ 6)) = W := by
-  have e : gLin (1 : SUid σ 6) = LinearMap.id := LinearMap.ext gLin_one
-  rw [e, Submodule.map_id]
-
 theorem hGen_U (hσ : IsUnitaryInvolution σ) (hq : 3 ≤ Nat.card (Fσ σ)) :
     ∃ Pi : Finset (PtU σ), Pi.card ≤ 20 ∧ ∀ Q : PtU σ → Prop, (∀ x ∈ Pi, Q x) →
       (∀ x y z : PtU σ, Q x → Q y → x ≠ y → ColU x y z → Q z) → ∀ x, Q x := by
@@ -94,14 +89,14 @@ theorem hline_U (x y z : PtU σ) (hcol : ColU x y z) (_hxy : x ≠ y) :
       z.1.map (gLin (g₁ * p)⁻¹) := by
     rw [hkey] at hle
     have h1 := Submodule.map_mono (f := gLin (g₁ * p)⁻¹) hle
-    rw [map_map_gLin, inv_mul_cancel, co2_map_one] at h1
+    rw [map_map_gLin, inv_mul_cancel, gu3_map_one] at h1
     exact h1
   have hzpt : IsPt σ (z.1.map (gLin (g₁ * p)⁻¹)) := isPt_map (g₁ * p)⁻¹ z.2
   rcases line_through_H₀ hσ.invol hf hzpt hH0 with hWz | ⟨τ, hτ, hτz⟩
   ·
     have hWz' : z.1.map (gLin (g₁ * p)⁻¹) = W₀ F := hWz
     have e1 := congrArg (Submodule.map (gLin (g₁ * p))) hWz'
-    rw [map_map_gLin, mul_inv_cancel, co2_map_one] at e1
+    rw [map_map_gLin, mul_inv_cancel, gu3_map_one] at e1
     refine ⟨g₁ * p, 0, hgx, hgy, Or.inl ?_⟩
     apply Subtype.ext
     rw [hxg]
@@ -119,7 +114,7 @@ theorem hline_U (x y z : PtU σ) (hcol : ColU x y z) (_hxy : x ≠ y) :
       rw [hτz, ← hu, ← hW0M, map_map_gLin]
     have e3 : z.1 = (W₀ F).map
         (gLin (g₁ * p * (uK hσ.invol hf (ψ t • n1K σ e₀) * sU hσ.invol hf))) := by
-      rw [← map_map_gLin, ← e2, map_map_gLin, mul_inv_cancel, co2_map_one]
+      rw [← map_map_gLin, ← e2, map_map_gLin, mul_inv_cancel, gu3_map_one]
     refine ⟨g₁ * p, t, hgx, hgy, Or.inr ?_⟩
     apply Subtype.ext
     rw [ptU_val, mul_assoc (g₁ * p)]

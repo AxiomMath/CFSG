@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P43fRules
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -50,18 +53,18 @@ theorem z_mem_four [Finite G] {V : Subgroup G} (hV : IsFourSub (T ⊓ K) V) : z 
   obtain ⟨hVP, hVel, hV4⟩ := hV
   have hcomm : ∀ u ∈ V, ∀ w ∈ zpowers z, u * w = w * u := by
     intro u hu w hw
-    rcases mem_zpowers_of_sq F.z_sq hw with rfl | rfl
+    rcases zpowers_cases F.z_sq hw with rfl | rfl
     · simp
     · exact F.z_central u (hVP hu)
   have hdisj : V ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
-    rcases mem_zpowers_of_sq F.z_sq hy.2 with rfl | rfl
+    rcases zpowers_cases F.z_sq hy.2 with rfl | rfl
     · exact one_mem _
     · exact absurd hy.1 hz
-  have hel := isElementaryAbelian_sup_of_commute hVel (isElementaryAbelian_zpowers_of_sq F.z_sq) hcomm
+  have hel := isElementaryAbelian_sup_of_commute hVel (C3.Layer1.Thm1G33.elemAbelian_zpowers F.z_sq) hcomm
   have hcard : Nat.card ↥(V ⊔ zpowers z) = 8 := by
-    rw [card_sup_of_commute_of_disjoint hcomm hdisj, hV4, Nat.card_zpowers,
+    rw [card_sup_of_commute_of_inf hcomm hdisj, hV4, Nat.card_zpowers,
       orderOf_eq_prime (by rw [sq]; exact F.z_sq) F.z_ne]
   have hle : V ⊔ zpowers z ≤ T ⊓ K := sup_le hVP (zpowers_le.2 F.z_mem)
   have := F.core.P_d8.card_le_four hle hel
@@ -87,21 +90,21 @@ theorem four_eq [Finite G] {V : Subgroup G} (hV : IsFourSub (T ⊓ K) V) {y : G}
   have hyy : y * y = 1 := hsq y hy
   have hc : ∀ u ∈ zpowers z, ∀ w ∈ zpowers y, u * w = w * u := by
     intro u hu w hw
-    rcases mem_zpowers_of_sq F.z_sq hu with rfl | rfl
+    rcases zpowers_cases F.z_sq hu with rfl | rfl
     · simp
-    · rcases mem_zpowers_of_sq hyy hw with rfl | rfl
+    · rcases zpowers_cases hyy hw with rfl | rfl
       · simp
       · exact hcomm _ hzV _ hy
   have hdisj : zpowers z ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro t ht
-    rcases mem_zpowers_of_sq F.z_sq ht.1 with rfl | rfl
+    rcases zpowers_cases F.z_sq ht.1 with rfl | rfl
     · exact one_mem _
-    · rcases mem_zpowers_of_sq hyy ht.2 with h1 | h1
+    · rcases zpowers_cases hyy ht.2 with h1 | h1
       · exact absurd h1 F.z_ne
       · exact absurd h1.symm hyz
   have hcard : Nat.card ↥(zpowers z ⊔ zpowers y) = 4 := by
-    rw [card_sup_of_commute_of_disjoint hc hdisj, Nat.card_zpowers, Nat.card_zpowers,
+    rw [card_sup_of_commute_of_inf hc hdisj, Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_prime (by rw [sq]; exact F.z_sq) F.z_ne,
       orderOf_eq_prime (by rw [sq]; exact hyy) hy1]
   have hle : zpowers z ⊔ zpowers y ≤ V := sup_le (zpowers_le.2 hzV) (zpowers_le.2 hy)
@@ -110,8 +113,8 @@ theorem four_eq [Finite G] {V : Subgroup G} (hV : IsFourSub (T ⊓ K) V) {y : G}
   intro t ht
   rw [← heq] at ht
   obtain ⟨p, hp, q, hq, rfl⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute hc ht
-  rcases mem_zpowers_of_sq F.z_sq hp with rfl | rfl <;> rcases mem_zpowers_of_sq hyy hq with rfl | rfl <;>
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp hc ht
+  rcases zpowers_cases F.z_sq hp with rfl | rfl <;> rcases zpowers_cases hyy hq with rfl | rfl <;>
     simp
 
 theorem four_eq_of_nc [Finite G] {V V' : Subgroup G} (hV : IsFourSub (T ⊓ K) V)

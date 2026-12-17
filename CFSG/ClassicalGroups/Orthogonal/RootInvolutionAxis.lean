@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -79,12 +81,6 @@ theorem axisParabolic_le_centralizer {P R : HypPair Q} (h : P.Orth R) :
         module
       rw [h1, h2, hab]
 
-private theorem eichler_mul_self_charTwo [CharP K 2] (u w : V) :
-    eichler Q u w * eichler Q u w = 1 := by
-  by_cases hw : polar Q u w = 0
-  · rw [eichler_mul hw hw, ← two_smul K w, CharTwo.two_eq_zero, zero_smul, eichler_zero_right]
-  · rw [eichler_of_polar_ne_zero hw, one_mul]
-
 theorem closure_involutions_axisParabolic [CharP K 2] (P R : HypPair Q) :
     Subgroup.closure {g | g ∈ axisParabolic Q P R ∧ orderOf g = 2} = axisParabolic Q P R := by
   refine le_antisymm ((Subgroup.closure_le _).mpr fun g hg => hg.1) ((Subgroup.closure_le _).mpr ?_)
@@ -103,12 +99,6 @@ theorem closure_involutions_axisParabolic [CharP K 2] (P R : HypPair Q) :
     · exact key _ _ (Subgroup.subset_closure (Or.inr (Or.inl rfl)))
     · exact key _ _ (Subgroup.subset_closure (Or.inr (Or.inr rfl)))
 
-private theorem polar_span_axis_eq_zero {a b w x : V} (hx : x ∈ Submodule.span K {a, b})
-    (ha : polar Q a w = 0) (hb : polar Q b w = 0) : polar Q x w = 0 := by
-  obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hx
-  rw [polar_add_left, polar_smul_left, polar_smul_left, ha, hb]
-  simp
-
 private theorem axis_polar_eq_zero {P R : HypPair Q} (h : P.Orth R) {x : V}
     (hx : x ∈ Submodule.span K {P.e, R.e}) : polar Q P.e x = 0 ∧ polar Q R.e x = 0 := by
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hx
@@ -118,13 +108,6 @@ private theorem axis_polar_eq_zero {P R : HypPair Q} (h : P.Orth R) {x : V}
   · rw [polar_add_right, polar_smul_right, polar_smul_right, polar_comm Q R.e P.e, h.ee,
       R.polar_ee]
     simp
-
-private theorem axis_map_eq_zero {P R : HypPair Q} (h : P.Orth R) {x : V}
-    (hx : x ∈ Submodule.span K {P.e, R.e}) : Q x = 0 := by
-  obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hx
-  rw [QuadraticMap.map_add Q, QuadraticMap.map_smul, QuadraticMap.map_smul, P.Q_e, R.Q_e,
-    polar_smul_left, polar_smul_right, h.ee]
-  simp
 
 private theorem conj_mem_axisRadical_of_preserves {a b : V} {g : V ≃ₗ[K] V}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -485,12 +468,6 @@ private theorem eichler_pair_apply [CharP K 2] {P R : HypPair Q} (h : P.Orth R) 
     rw [mul_apply_eq_comp, eichler_apply_of_polar_eq_zero hwf hwb,
       eichler_apply_of_polar_eq_zero hwe hwf']
 
-private theorem quadratic_eq_zero_of_mem_span_pair {P R : HypPair Q} (h : P.Orth R) {y : V}
-    (hy : y ∈ Submodule.span K {P.e, R.e}) : Q y = 0 := by
-  obtain ⟨γ, δ, rfl⟩ := Submodule.mem_span_pair.mp hy
-  simp only [QuadraticMap.map_add Q, QuadraticMap.map_smul, polar_smul_left, polar_smul_right,
-    smul_eq_mul, P.Q_e, R.Q_e, h.ee, mul_zero, add_zero]
-
 private theorem polar_eq_zero_of_mem_span_pair {P R : HypPair Q} (h : P.Orth R) {y z : V}
     (hy : y ∈ Submodule.span K {P.e, R.e}) (hz : z ∈ Submodule.span K {P.e, R.e}) :
     polar Q y z = 0 := by
@@ -625,8 +602,8 @@ private theorem axisRadical_le_commutator_eichler_compl [CharP K 2] [FiniteDimen
   have hfix : g x + x = u := by
     rw [hx, hg]
     exact eichler_pair_span_add h hu
-  have hQx : Q x = 0 := quadratic_eq_zero_of_mem_span_pair h hxspan
-  have hQgx : Q (g x) = 0 := quadratic_eq_zero_of_mem_span_pair h hgxspan
+  have hQx : Q x = 0 := axis_map_eq_zero h hxspan
+  have hQgx : Q (g x) = 0 := axis_map_eq_zero h hgxspan
   have hpxx : polar Q (g x) x = 0 := polar_eq_zero_of_mem_span_pair h hgxspan hxspan
   have hgxw : polar Q (g x) w' = 0 := polar_eq_zero_of_mem_span_pair_right hgxspan hwe hwb
   have hxw : polar Q x w' = 0 := polar_eq_zero_of_mem_span_pair_right hxspan hwe hwb
@@ -686,16 +663,10 @@ theorem axisRadical_le_commutator [CharP K 2] [FiniteDimensional K V]
   rw [hmul]
   exact Subgroup.mul_mem _ huw' hurest
 
-private theorem exists_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) {x : V} (hx : x ≠ 0) :
-    ∃ v, polar Q v x = 1 := by
-  obtain ⟨v, hv⟩ := exists_polar_ne_zero hQ hx
-  have hv' : polar Q v x ≠ 0 := by rwa [polar_comm]
-  exact ⟨(polar Q v x)⁻¹ • v, by rw [polar_smul_left_eq, inv_mul_cancel₀ hv']⟩
-
 private theorem exists_polar_eq_one_and_eq_zero (hQ : (polarBilin Q).Nondegenerate) {x y : V}
     (hx : x ≠ 0) (hy : y ∉ Submodule.span K {x}) :
     ∃ v, polar Q v x = 1 ∧ polar Q v y = 0 := by
-  obtain ⟨v₀, hv₀⟩ := exists_polar_eq_one hQ hx
+  obtain ⟨v₀, hv₀⟩ := SeitzReduction.SymplecticPilot.omegaInv_exists_polar_eq_one hQ hx
   by_cases hc : polar Q v₀ y = 0
   · exact ⟨v₀, hv₀, hc⟩
   obtain ⟨u, hux, huy⟩ : ∃ u, polar Q u x = 0 ∧ polar Q u y ≠ 0 := by
@@ -737,13 +708,6 @@ private theorem notMem_span_of_linearIndependent_pair {x y : V}
   have h1 := LinearIndependent.pair_iff.mp h (-c) 1 (by rw [neg_smul, one_smul]; abel)
   exact one_ne_zero h1.2
 
-private theorem eichler_apply_sub_mem_span_pair (u w x : V) :
-    eichler Q u w x - x ∈ Submodule.span K {u, w} := by
-  obtain ⟨α, β, hα⟩ := eichler_apply_eq_add (Q := Q) u w x
-  have h : eichler Q u w x - x = α • w + β • u := by rw [hα]; abel
-  rw [h]
-  exact Submodule.mem_span_pair.mpr ⟨β, α, add_comm _ _⟩
-
 private theorem mem_span_pair_of_eichler_eq (hQ : (polarBilin Q).Nondegenerate) {x y u w : V}
     (hxy : LinearIndependent K ![x, y]) (hx : Q x = 0) (hpxy : polar Q x y = 0)
     (he : eichler Q x y = eichler Q u w) :
@@ -765,13 +729,13 @@ private theorem mem_span_pair_of_eichler_eq (hQ : (polarBilin Q).Nondegenerate) 
     rw [eichler_apply hx hpxy, hv₂x, hv₂y]
     simp only [zero_smul, one_smul, add_zero, mul_zero]
   have hneg : -x ∈ Submodule.span K {u, w} := by
-    have h := eichler_apply_sub_mem_span_pair (Q := Q) u w v₂
+    have h := eichler_sub_mem_span_pair (Q := Q) u w v₂
     rw [← h₂, hw₂] at h
     simpa using h
   have hx₂ : x ∈ Submodule.span K {u, w} := by
     simpa using neg_mem hneg
   have hy₁ : y - Q y • x ∈ Submodule.span K {u, w} := by
-    have h := eichler_apply_sub_mem_span_pair (Q := Q) u w v₁
+    have h := eichler_sub_mem_span_pair (Q := Q) u w v₁
     rw [← h₁, hw₁] at h
     simpa using h
   refine ⟨hx₂, ?_⟩
@@ -815,13 +779,6 @@ private theorem Q_eq_zero_of_mem_span_pair {a b u : V} (ha : Q a = 0) (hb : Q b 
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hu
   rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, polar_smul_left_eq,
     polar_smul_right_eq, ha, hb, hab]
-  ring
-
-private theorem polar_eq_zero_of_mem_span_pair_of_polar {a b w u : V}
-    (hu : u ∈ Submodule.span K {a, b}) (haw : polar Q a w = 0) (hbw : polar Q b w = 0) :
-    polar Q u w = 0 := by
-  obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hu
-  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, haw, hbw]
   ring
 
 private theorem inf_span_pair_eq_span_of_notMem {a b v : V}
@@ -1008,7 +965,7 @@ private theorem apply_mem_span_self_of_mem_span_pair [FiniteDimensional K V]
       exact hQw (h0 ▸ QuadraticMap.map_zero Q)
     have hres := mem_span_pair_of_mem_centralizer hQ hz hzc hvU hw1 hw3 hvw
       (Q_eq_zero_of_mem_span_pair P.Q_e R.Q_e h.ee hvU)
-      (polar_eq_zero_of_mem_span_pair_of_polar hvU hw1 hw3)
+      (polar_span_axis_eq_zero hvU hw1 hw3)
     obtain ⟨α, β, hαβ⟩ := Submodule.mem_span_pair.mp hres.1
     have hQv : Q v = 0 := Q_eq_zero_of_mem_span_pair P.Q_e R.Q_e h.ee hvU
     have hβ : β = 0 := by
@@ -1016,7 +973,7 @@ private theorem apply_mem_span_self_of_mem_span_pair [FiniteDimensional K V]
         have h0 : Q (z v) = 0 := by rw [map_of_mem hz, hQv]
         rw [← hαβ, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hQv,
           polar_smul_left_eq, polar_smul_right_eq,
-          polar_eq_zero_of_mem_span_pair_of_polar hvU hw1 hw3] at h0
+          polar_span_axis_eq_zero hvU hw1 hw3] at h0
         simpa using h0
       by_contra hβ
       rcases mul_eq_zero.mp h2 with h | h

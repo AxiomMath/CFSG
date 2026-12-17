@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2119End2Proof2128
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2128Tools
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -188,39 +189,8 @@ theorem autIn_sup {H K X : Subgroup G} (hH : H ≤ Subgroup.normalizer (X : Set 
   rw [Subgroup.subgroupOf_sup hH hK, Subgroup.map_sup]
 
 omit [Finite G] in
-theorem card_autIn_mul_card_inf {U X : Subgroup G} (hU : U ≤ Subgroup.normalizer (X : Set G)) :
-    Nat.card (Sec4.autIn U X) * Nat.card (U ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) =
-      Nat.card U := by
-  set f := X.normalizerMonoidHom.comp (Subgroup.inclusion hU) with hf
-  have hrange : Sec4.autIn U X = f.range := by
-    ext σ
-    rw [Sec4.mem_autIn_iff, MonoidHom.mem_range]
-    constructor
-    · rintro ⟨h, hN, hH, rfl⟩
-      exact ⟨⟨h, hH⟩, rfl⟩
-    · rintro ⟨u, rfl⟩
-      exact ⟨u, hU u.2, u.2, rfl⟩
-  have hker : f.ker = (Subgroup.centralizer (X : Set G)).subgroupOf U := by
-    ext u
-    rw [MonoidHom.mem_ker, hf, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
-      Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    rfl
-  have hcardker :
-      Nat.card f.ker = Nat.card (U ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) := by
-    rw [hker, ← Subgroup.inf_subgroupOf_left]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [hrange, ← hcardker, ← Subgroup.index_ker, Subgroup.index_mul_card]
-
-omit [Finite G] in
 theorem trivOnQuot_eq_fixQuot (X B : Subgroup G) : trivOnQuot X B = fixQuot (B.subgroupOf X) :=
   rfl
-
-omit [Finite G] in
-theorem mem_zpowers_subtype {X : Subgroup G} {d : G} (hdX : d ∈ X) {y : X}
-    (hy : (y : G) ∈ Subgroup.zpowers d) : y ∈ Subgroup.zpowers (⟨d, hdX⟩ : X) := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext ?_⟩
-  rw [Subgroup.coe_zpow, hk]
 
 end Item2119End3Proof
 
@@ -281,13 +251,13 @@ theorem item2128Card : Item2128Card := by
     intro φ hφ x
     obtain ⟨q, hqN, hqQ, rfl⟩ := Sec4.mem_autIn_iff.mp hφ
     apply mem_zpowers_subtype hdF
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hcommQ x (hFQ x.2) q hqQ
   have hQ9d : ∀ φ ∈ Sec4.autIn Q Fe, φ ⟨d, hdF⟩ = ⟨d, hdF⟩ := by
     intro φ hφ
     obtain ⟨q, hqN, hqQ, rfl⟩ := Sec4.mem_autIn_iff.mp hφ
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hdc q hqQ
   have hQ9card : Nat.card (Sec4.autIn Q Fe) = 9 := by
     have h1 := card_autIn_mul_card_inf hQN

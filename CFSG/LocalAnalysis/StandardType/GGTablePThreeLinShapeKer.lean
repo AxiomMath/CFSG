@@ -40,6 +40,7 @@ import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Split
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.KGroup
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleCommutator
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -86,23 +87,6 @@ private lemma slKerEquiv_conjNormal {K : Type} [Field K] {N : ℕ} (d : GL (Fin 
   rw [hcoe, TypeA.coe_slKerEquiv]
   rfl
 
-private lemma recipeEquiv_graphAut {K : Type} [Field K] {N : ℕ} {d : GL (Fin N) K}
-    {δ' : MulAut (PSLg N K)}
-    (hd : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K))
-        (fun h h' => (h' : GL (Fin N) K) = d * h * d⁻¹) δ') :
-    MulAut.congr (TypeA.recipeEquiv N K) δ' = LinearFlag.conjAut N K d := by
-  have : (LargeEvenSLGroup (Fin N) K).Normal := TableB.largeEvenSLGroup_normal (Fin N) K
-  ext x
-  obtain ⟨m, rfl⟩ := LinearFlag.proj_surjective N K x
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, LinearFlag.conjAut_proj]
-  have hs : (TypeA.recipeEquiv N K).symm (LinearFlag.proj N K m) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) ((TypeA.slKerEquiv N K).symm m) := by
-    rw [MulEquiv.symm_apply_eq, TypeA.recipeEquiv_mk, MulEquiv.apply_symm_apply]
-  have hstep := hd ((TypeA.slKerEquiv N K).symm m)
-    ((MulAut.conjNormal (H := LargeEvenSLGroup (Fin N) K) d) ((TypeA.slKerEquiv N K).symm m))
-    (MulAut.conjNormal_apply d _)
-  rw [hs, hstep, TypeA.recipeEquiv_mk, slKerEquiv_conjNormal, MulEquiv.apply_symm_apply]
-
 private lemma graphAut_cube_mem_scalars {K : Type} [Field K] [Finite K] {N : ℕ}
     {A : GL (Fin N) K} {φ : MulAut (PSLg N K)} (hN : 2 ≤ N)
     (hd : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K))
@@ -112,7 +96,7 @@ private lemma graphAut_cube_mem_scalars {K : Type} [Field K] [Finite K] {N : ℕ
   have hconj : LinearFlag.conjAut N K (A ^ 3) = 1 := by
     have h : MulAut.congr (TypeA.recipeEquiv N K) (φ ^ 3) =
         LinearFlag.conjAut N K (A ^ 3) := by
-      rw [map_pow, recipeEquiv_graphAut hd, map_pow]
+      rw [map_pow, linShape_recipeEquiv_conj hd, map_pow]
     rw [h3, map_one] at h
     exact h.symm
   obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Dickson.Sec6.exists_scalar_of_conjAut_eq_one (K := K) hN hconj
@@ -153,7 +137,7 @@ theorem linShape_rank_kernel
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CharP K 2 := hchar
   have hδ'3 : δ' ^ 3 = 1 :=
-    CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma27.pow_eq_one_of_isElemAbelian hR.elem hR.mem
+    Quasithin.F7.isElemAbelian_pow_eq_one hR.elem hR.mem
   have hd3 : d ^ 3 ∈ LargeEvenScalars (Fin N) K := graphAut_cube_mem_scalars hN hd hδ'3
   rw [largeEvenScalars_def] at hd3
   obtain ⟨c, hc⟩ := hd3
@@ -169,7 +153,7 @@ theorem linShape_rank_kernel
     (TypeA.recipeEquiv N K).symm.toMonoidHom.comp (LinearFlag.proj N K)
   let Jcan : Subgroup (PSLg N K) := (specialFactor d h).map canonMap
   have hcompat : MulAut.congr (TypeA.recipeEquiv N K) δ' = LinearFlag.conjAut N K d :=
-    recipeEquiv_graphAut hd
+    linShape_recipeEquiv_conj hd
   have hfix : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (LinearFlag.conjAut N K d)).map
       (TypeA.recipeEquiv N K).symm.toMonoidHom = ggAutFixedSubgroup δ' := by
     ext y
@@ -193,7 +177,7 @@ theorem linShape_rank_kernel
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (LinearFlag.conjAut N K d)) :=
     CFSG.LocalAnalysis.GLTheoremA.T263.SD.Lin.isComponentOf_map_specialFactor hsq hh hgood
   have hJcan : CFSG.Open.IsComponentOf Jcan (ggAutFixedSubgroup δ') := by
-    have h := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv
+    have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map
       (TypeA.recipeEquiv N K).symm hKcan
     rw [hfix, Subgroup.map_map] at h
     exact h
@@ -238,7 +222,7 @@ theorem linShape_rank_kernel
           (TypeA.recipeEquiv N K).symm
             (LinearFlag.conjAut N K (g a) (LinearFlag.proj N K m)) := by
         have h := congrArg (fun f : MulAut (LinearFlag.projectiveSL N K) =>
-          f (LinearFlag.proj N K m)) (recipeEquiv_graphAut (hgraph a))
+          f (LinearFlag.proj N K m)) (linShape_recipeEquiv_conj (hgraph a))
         rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply] at h
         rw [← h, MulEquiv.symm_apply_apply]
       change canonMap s * canonMap m * (canonMap s)⁻¹ =
@@ -252,7 +236,7 @@ theorem linShape_rank_kernel
   have hcenter_le : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) E) ≤ ⊥ := by
     intro z hz
     rw [Subgroup.mem_bot]
-    exact CFSG.StandardType.PsiDiag.sl2_eq_one_of_mem_center hz
+    exact eq_one_of_mem_center_sl2' hz
   have hf_inj : Function.Injective f := by
     rw [← MonoidHom.ker_eq_bot_iff]
     exact le_bot_iff.mp (hker.trans hcenter_le)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ15C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 theorem q15_normal_Q1 (h : L41GPh10 t L S x₁ x₂ lam rho) :
     NormalIn (l41Q1 t x₁ x₂ rho) (l41M t x₁ x₂ rho) := by
   have hQN : l41Q t x₁ x₂ rho ≤ normalizer ((l41Q1 t x₁ x₂ rho : Subgroup G) : Set G) :=
-    fun a ha => mem_normalizer_of_conj_mem fun x hx => by
+    fun a ha => HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun x hx => by
       unfold l41Q1 at hx ⊢
       exact q15_conj_commutator_left ha hx
   have hρN : rho ∈ normalizer ((l41Q1 t x₁ x₂ rho : Subgroup G) : Set G) :=
@@ -78,7 +80,7 @@ theorem q15_card_V1 (h : L41GPh10 t L S x₁ x₂ lam rho)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (q15_V1_pGroup h hQ)
   have hge : 2 ^ 10 ≤ 2 ^ k := by
     rw [← hk, q15_V1_eq hQ]
-    have hmul := m11_card_mul_le_sup hinf
+    have hmul := sa_card_mul_le_sup hinf
     rw [q14_card_Q h, Nat.card_zpowers, h.toCtx0.wreath.ord_lam] at hmul
     norm_num at hmul ⊢
     exact hmul

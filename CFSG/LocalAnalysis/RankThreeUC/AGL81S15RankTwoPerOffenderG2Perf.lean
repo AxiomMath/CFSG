@@ -85,7 +85,7 @@ private theorem g2p_cayley_perfect {F : Type} [Field F] [Finite F] [CharP F 2]
     (h4 : 4 ≤ Nat.card F) : Group.IsPerfect ↥(cayleyGroup F) := by
   obtain ⟨c, hc0, hc1⟩ := CFSG.Quasithin.Vol2.KGNat.exists_ne_zero_ne_one (K := F) (by omega)
   refine Subgroup.isPerfect_iff.mpr ?_
-  have h := g2Derived_eq (K := F) hc0 hc1
+  have h := Quasithin.Vol2.KGNat.commutator_quasithinG2_eq (K := F) hc0 hc1
   rwa [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup] at h
 
 private theorem g2p_stabL_g2Six_e0 {F : Type} [Field F] [CharP F 2] :

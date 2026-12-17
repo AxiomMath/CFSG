@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA23Rk
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLAType
 public import CFSG.Quasithin.EmptyFaithful.S14620A
 public import CFSG.Quasithin.H13.A6S13816b
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -44,17 +45,6 @@ theorem bor_of_lieF2n
   · exact QA21.solvableOvergroupsNormalize_of_isPSp4 hn h hU
   · obtain ⟨P, hP⟩ := QA21.borelPkg_g2 h hU
     exact hP.solv
-
-theorem isSylowTwoOf_map_top {A B : Type} [Group A] [Group B] [Finite A] {f : A →* B}
-    (hf : Function.Surjective f) {U : Subgroup A} (hU : IsSylowTwoOf U ⊤) :
-    IsSylowTwoOf (U.map f) ⊤ := by
-  refine ⟨le_top, hU.2.1.map f, ?_⟩
-  have h1 : ¬ 2 ∣ U.index := by
-    have h2 : ¬ 2 ∣ U.relIndex ⊤ := hU.2.2
-    rwa [Subgroup.relIndex_top_right] at h2
-  show ¬ 2 ∣ (U.map f).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact fun h => h1 (h.trans (Subgroup.index_map_dvd U hf))
 
 theorem bor_of_quot
     {X : Type} [Group X] [Finite X] (hO2 : CFSG.pCore 2 X = ⊥) {n : ℕ}
@@ -104,7 +94,7 @@ theorem le_normalizer_TK
   have hle := hBOR _ (Subgroup.map_mono fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hTY (Subgroup.mem_subgroupOf.mp hx))) hYs
   have hO2 : ∀ k : ↥K, k ∈ CFSG.pCore 2 ↥K → (k : G) ∈ T ⊓ K := fun k hk => by
-    have hk' : k ∈ (pCoreOf 2 K).subgroupOf K := by rw [pCoreOf_subgroupOf_eq]; exact hk
+    have hk' : k ∈ (pCoreOf 2 K).subgroupOf K := by rw [subgroupOf_pCoreOf_eq]; exact hk
     exact S.pCoreOf_le_TK hH hKH hKn (Subgroup.mem_subgroupOf.mp hk')
   have hpre : ∀ k : ↥K, π k ∈ ((T ⊓ K).subgroupOf K).map π → (k : G) ∈ T ⊓ K := by
     rintro k ⟨s, hs, hsk⟩
@@ -207,7 +197,7 @@ theorem borel_le_M
         (Subgroup.mem_normalizer_iff.mp hlN y).mp hy.2⟩,
       fun hy => ⟨(Subgroup.mem_normalizer_iff.mp hlK y).mpr hy.1,
         (Subgroup.mem_normalizer_iff.mp hlN y).mpr hy.2⟩⟩
-  have hX := isSolvable_sup_of_le_normalizer_of_isSolvable hNB hB (S.isSolvable_L1T h1334 hS)
+  have hX := plumb_isSolvable_sup_of_le_normalizer hNB hB (S.isSolvable_L1T h1334 hS)
   have hXG : (K ⊓ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G)) ⊔ (S.L1 ⊔ T) ≤ S.G1 :=
     sup_le ((inf_le_left.trans hKH).trans hH.2.1) (hLTH.trans hH.2.1)
   exact le_sup_left.trans (h13 G T L V S hS _ le_sup_right hXG hX)

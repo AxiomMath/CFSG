@@ -6,6 +6,12 @@ public import Mathlib.Data.ZMod.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -20,55 +26,6 @@ open CFSG.KC.Ord CFSG.KC.Loop
 
 @[expose] def Canon3 (N X : Nat) : Prop :=
   X < 2 ^ (N + N) ∧ ∀ t, X.testBit t = true → X.testBit (N + t) = false
-
-theorem strictN_eq3 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem andB_true3 {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-theorem land_eq3 (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem lor_eq3 (a b : Nat) : Nat.lor a b = a ||| b := rfl
-theorem xor_eq3 (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-theorem shr_eq3 (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-theorem shl_eq3 (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
-theorem add_eq3 (a b : Nat) : Nat.add a b = a + b := rfl
-theorem mul_eq3 (a b : Nat) : Nat.mul a b = a * b := rfl
-
-theorem pow_sub_one_eq (n : Nat) : Nat.sub (Nat.shiftLeft 1 n) 1 = 2 ^ n - 1 := by
-  change 1 <<< n - 1 = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-theorem testBit_add_disj {a b : Nat} (h : ∀ p, ¬(a.testBit p = true ∧ b.testBit p = true))
-    (p : Nat) : (a + b).testBit p = (a.testBit p || b.testBit p) := by
-  have h0 : a &&& b = 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and, Nat.zero_testBit]
-    have := h i
-    cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
-  have hab : a + b < 2 ^ (a + b) := Nat.lt_two_pow_self
-  have ha : a < 2 ^ (a + b) := lt_of_le_of_lt (by omega) hab
-  have hb : b < 2 ^ (a + b) := lt_of_le_of_lt (by omega) hab
-  have hv : BitVec.ofNat (a + b) a &&& BitVec.ofNat (a + b) b = 0#(a + b) := by
-    apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_and, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha,
-      Nat.mod_eq_of_lt hb, h0, BitVec.toNat_zero]
-  have key := congrArg BitVec.toNat (BitVec.add_eq_or_of_and_eq_zero _ _ hv)
-  rw [BitVec.toNat_add, BitVec.toNat_or, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha,
-    Nat.mod_eq_of_lt hb, Nat.mod_eq_of_lt hab] at key
-  rw [key, Nat.testBit_or]
-
-theorem dm_eq3 {d i j : Nat} (hj : j < d) : (d * i + j) / d = i ∧ (d * i + j) % d = j := by
-  have hd : 0 < d := by omega
-  constructor
-  · rw [Nat.add_comm, Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hj, Nat.zero_add]
-  · rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj]
-
-theorem idx_lt3 {d i j : Nat} (hi : i < d) (hj : j < d) : d * i + j < d * d := by
-  have := Nat.mul_le_mul_left d (Nat.succ_le_of_lt hi)
-  rw [Nat.mul_succ] at this
-  omega
 
 theorem rep1_sum (s m : Nat) :
     (2 ^ s - 1) * ∑ i ∈ Finset.range m, 2 ^ (s * i) + 1 = 2 ^ (s * m) := by
@@ -133,8 +90,8 @@ theorem consts3_facts {d f N LO RM CI ONE UP : Nat} (hc : consts3OK d f N LO RM 
   obtain ⟨hONE, -⟩ := andB_true3 hc
   refine ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true hN, ?_, ?_, Nat.eq_of_beq_eq_true hCI,
     Nat.eq_of_beq_eq_true hONE⟩
-  · rw [Nat.eq_of_beq_eq_true hLO, pow_sub_one_eq]
-  · rw [Nat.eq_of_beq_eq_true hRM, pow_sub_one_eq]
+  · rw [Nat.eq_of_beq_eq_true hLO, KC.KDenseP.ListAux.M_eq]
+  · rw [Nat.eq_of_beq_eq_true hRM, KC.KDenseP.ListAux.M_eq]
 
 theorem valid3_iff {N LO X : Nat} (hLO : LO = 2 ^ N - 1) : valid3 N LO X = true ↔ Canon3 N X := by
   subst hLO
@@ -178,69 +135,12 @@ theorem valid3_iff {N LO X : Nat} (hLO : LO = 2 ^ N - 1) : valid3 N LO X = true 
     rw [e1, e2]
     rfl
 
-theorem spread_mul3 {d : Nat} (hd : 0 < d) {y : Nat} (hy : y < 2 ^ d) (k : Nat) (hk : k < d) :
-    ∀ (b S : Nat), (∀ i, S.testBit i = true → d ∣ i) →
-      (S * y).testBit (d * b + k) = (S.testBit (d * b) && y.testBit k) := by
-  have hS0 : ∀ S : Nat, (∀ i, S.testBit i = true → d ∣ i) → S % 2 ^ d < 2 := by
-    intro S hS
-    have := Nat.lt_pow_two_of_testBit (S % 2 ^ d) (n := 1) (fun i hi => by
-      rw [Nat.testBit_mod_two_pow]
-      by_cases hid : i < d
-      · have : ¬ S.testBit i = true := fun h => by
-          obtain ⟨q, hq⟩ := hS i h
-          rcases q with _ | q
-          · omega
-          · have : d ≤ i := by rw [hq]; exact Nat.le_mul_of_pos_right _ (by omega)
-            omega
-        simp [hid, this]
-      · simp [hid])
-    simpa using this
-  intro b
-  induction b with
-  | zero =>
-    intro S hS
-    have h0 := hS0 S hS
-    have e : S * y = 2 ^ d * (S / 2 ^ d * y) + S % 2 ^ d * y := by
-      conv_lhs => rw [← Nat.div_add_mod S (2 ^ d)]
-      ring
-    have hlt : S % 2 ^ d * y < 2 ^ d := by
-      rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> omega
-    rw [Nat.mul_zero, Nat.zero_add, e, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_left hk]
-    have h0' : S.testBit 0 = decide (S % 2 ^ d = 1) := by
-      have : S.testBit 0 = (S % 2 ^ d).testBit 0 := by
-        rw [Nat.testBit_mod_two_pow]
-        simp [hd]
-      rw [this]
-      rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> rfl
-    rw [h0']
-    rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> simp
-  | succ b ih =>
-    intro S hS
-    have e : S * y = 2 ^ d * (S / 2 ^ d * y) + S % 2 ^ d * y := by
-      conv_lhs => rw [← Nat.div_add_mod S (2 ^ d)]
-      ring
-    have h0 := hS0 S hS
-    have hlt : S % 2 ^ d * y < 2 ^ d := by
-      rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> omega
-    have hS' : ∀ i, (S / 2 ^ d).testBit i = true → d ∣ i := by
-      intro i hi
-      rw [Nat.testBit_div_two_pow] at hi
-      have := hS _ hi
-      exact (Nat.dvd_add_right (dvd_refl d)).1 (by rw [Nat.add_comm]; exact this)
-    have h1 : ¬ d * (b + 1) + k < d := by
-      have := Nat.le_mul_of_pos_right d (by omega : 0 < b + 1)
-      omega
-    have e1 : d * (b + 1) + k - d = d * b + k := by rw [Nat.mul_succ]; omega
-    rw [e, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_right h1, e1, ih _ hS']
-    rw [Nat.testBit_div_two_pow]
-    rfl
-
 theorem spread_mul3' {d : Nat} (hd : 0 < d) {y S : Nat} (hy : y < 2 ^ d)
     (hS : ∀ i, S.testBit i = true → d ∣ i) (u : Nat) :
     (S * y).testBit u = (S.testBit (d * (u / d)) && y.testBit (u % d)) := by
   have e := Nat.div_add_mod u d
   conv_lhs => rw [← e]
-  exact spread_mul3 hd hy _ (Nat.mod_lt _ hd) _ S hS
+  exact testBit_spread hd hy _ (Nat.mod_lt _ hd) _ S hS
 
 @[expose] noncomputable def colA (CI X k : Nat) : Nat := Nat.land (Nat.shiftRight X k) CI
 
@@ -249,14 +149,14 @@ theorem spread_mul3' {d : Nat} (hd : 0 < d) {y S : Nat} (hy : y < 2 ^ d)
 theorem colA_dvd {d X k u : Nat} (hd : 0 < d) (h : (colA (rep1 d d) X k).testBit u = true) :
     d ∣ u := by
   unfold colA at h
-  rw [land_eq3, shr_eq3, Nat.testBit_and, Bool.and_eq_true] at h
+  rw [raw_land, Nat.shiftRight_eq, Nat.testBit_and, Bool.and_eq_true] at h
   obtain ⟨c, -, rfl⟩ := (rep1_testBit hd d u).1 h.2
   exact Dvd.intro c rfl
 
 theorem colA_at {d X k i : Nat} (hd : 0 < d) :
     (colA (rep1 d d) X k).testBit (d * i) = (X.testBit (k + d * i) && decide (i < d)) := by
   unfold colA
-  rw [land_eq3, shr_eq3, Nat.testBit_and, Nat.testBit_shiftRight]
+  rw [raw_land, Nat.shiftRight_eq, Nat.testBit_and, Nat.testBit_shiftRight]
   congr 1
   apply Bool.eq_iff_iff.2
   rw [rep1_testBit hd, decide_eq_true_iff]
@@ -269,13 +169,13 @@ theorem colA_at {d X k i : Nat} (hd : 0 < d) :
 
 theorem rowB_lt {d X k : Nat} : rowB d (2 ^ d - 1) X k < 2 ^ d := by
   unfold rowB
-  rw [land_eq3, Nat.and_two_pow_sub_one_eq_mod]
+  rw [raw_land, Nat.and_two_pow_sub_one_eq_mod]
   exact Nat.mod_lt _ (Nat.two_pow_pos d)
 
 theorem rowB_at {d X k j : Nat} (hj : j < d) :
     (rowB d (2 ^ d - 1) X k).testBit j = X.testBit (d * k + j) := by
   unfold rowB
-  rw [land_eq3, Nat.and_two_pow_sub_one_eq_mod, Nat.testBit_mod_two_pow, shr_eq3, mul_eq3,
+  rw [raw_land, Nat.and_two_pow_sub_one_eq_mod, Nat.testBit_mod_two_pow, Nat.shiftRight_eq, r_mul,
     Nat.testBit_shiftRight]
   simp [hj]
 
@@ -314,7 +214,7 @@ theorem mulLoop3_succ (d N CI RM A1 A2 B1 B2 n k x1 x2 : Nat) :
           ((x1 ||| (colA CI A1 k * rowB d RM B2 k + colA CI A2 k * rowB d RM B1 k)) ^^^
             (x2 ||| (colA CI A1 k * rowB d RM B1 k + colA CI A2 k * rowB d RM B2 k)))) := by
   change strictN _ (fun z1 => strictN _ (fun z2 => mulLoop3 d N CI RM A1 A2 B1 B2 n (k + 1) z1 z2)) = _
-  rw [strictN_eq3, strictN_eq3]
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
   rfl
 
 theorem loop_step {d N A1 A2 B1 B2 k x1 x2 : Nat} (hd : 0 < d) (hN : N = d * d)
@@ -371,7 +271,7 @@ theorem loop_step {d N A1 A2 B1 B2 k x1 x2 : Nat} (hd : 0 < d) (hN : N = d * d)
     simp only [Nat.testBit_xor, Nat.testBit_or, hq, hm, hn, Bool.and_false, Bool.false_and,
       Bool.or_false, (hhi u hu).1, (hhi u hu).2]
     decide
-  · have e := dm_eq3 (i := i) hj
+  · have e := Ord.dm_eq (i := i) hj
     simp only [Nat.testBit_xor, Nat.testBit_or, hq, hm, e.1, e.2, hi, decide_true, Bool.and_true]
     rw [(step_tbl _ _ _ _ _ _ (hx _) (by have := hA (k + d * i); simpa using this) (hB _)).2,
       hv i hi j hj, Finset.sum_range_succ]
@@ -415,7 +315,7 @@ theorem loop_sound {d N A1 A2 B1 B2 : Nat} (hd : 0 < d) (hN : N = d * d)
         rw [ht] at this
         simpa using this
       · exact (hhi t (by omega)).2
-    · have hlt : d * i + j < N := hN ▸ idx_lt3 hi hj
+    · have hlt : d * i + j < N := hN ▸ lt_mul_of_lt hi hj
       rw [hbit, hbit, ite_eq_left hlt, ite_eq_right (by omega), Nat.add_sub_cancel_left]
       exact hv i hi j hj
   | succ n ih =>
@@ -435,7 +335,7 @@ theorem mul3s_sound {d f N LO RM CI ONE UP A B : Nat} (hc : consts3OK d f N LO R
       mulLoop3 d N (rep1 d d) (2 ^ d - 1) (A &&& (2 ^ N - 1)) (A >>> N) (B &&& (2 ^ N - 1)) (B >>> N)
         d 0 0 0 := by
     unfold mul3s
-    rw [strictN_eq3, strictN_eq3, strictN_eq3, strictN_eq3]
+    rw [Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO]
     rfl
   have hdj : ∀ {X : Nat}, Canon3 N X → ∀ u, ((X &&& (2 ^ N - 1)).testBit u && (X >>> N).testBit u) = false := by
     intro X hX u
@@ -455,8 +355,8 @@ theorem mul3s_sound {d f N LO RM CI ONE UP A B : Nat} (hc : consts3OK d f N LO R
   rw [hval i.val i.isLt j.val j.isLt, Finset.sum_range (fun l => _)]
   apply Finset.sum_congr rfl
   intro l _
-  have h1 : d * i.val + l.val < N := hN ▸ idx_lt3 i.isLt l.isLt
-  have h2 : d * l.val + j.val < N := hN ▸ idx_lt3 l.isLt j.isLt
+  have h1 : d * i.val + l.val < N := hN ▸ lt_mul_of_lt i.isLt l.isLt
+  have h2 : d * l.val + j.val < N := hN ▸ lt_mul_of_lt l.isLt j.isLt
   unfold mat3
   rw [lo_bit, lo_bit, Nat.testBit_shiftRight, Nat.testBit_shiftRight, Nat.add_comm l.val,
     decide_eq_true h1, decide_eq_true h2, Bool.true_and, Bool.true_and]
@@ -553,3 +453,28 @@ theorem mat3_inj {d N X Y : Nat} (hN : N = d * d) (hX : Canon3 N X) (hY : Canon3
 end CFSG.KS.Mat3
 
 end
+
+namespace CFSG.KC.U43C
+open CFSG.KC.Loop
+
+end CFSG.KC.U43C
+
+namespace CFSG.KS.Asc82Syl
+open CFSG.KS.Mat3
+open scoped Matrix
+
+public theorem bv_swap : ∀ b1 b2 : Bool, (b1 && b2) = false → bv b2 b1 = -bv b1 b2 := by decide
+
+end CFSG.KS.Asc82Syl
+
+namespace CFSG.KC.Fi24ExtS
+open CFSG.KS.Mat3
+
+public theorem add_tbl : ∀ x1 x2 y1 y2 : Bool, (x1 && x2) = false → (y1 && y2) = false →
+    (((x2 || y2) ^^ ((x1 || y2) ^^ (x2 || y1))) && ((x1 || y1) ^^ ((x1 || y2) ^^ (x2 || y1)))) =
+        false ∧
+      bv ((x2 || y2) ^^ ((x1 || y2) ^^ (x2 || y1))) ((x1 || y1) ^^ ((x1 || y2) ^^ (x2 || y1))) =
+        bv x1 x2 + bv y1 y2 := by
+  decide
+
+end CFSG.KC.Fi24ExtS

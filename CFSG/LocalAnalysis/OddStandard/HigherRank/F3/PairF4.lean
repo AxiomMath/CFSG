@@ -3,8 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.PairF4Theta
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.BlockSp
 public import CFSG.ClassicalInvolution.Q3.Q3VF4CNodes
-public import CFSG.ClassicalInvolution.Q3.Q3VCollCert
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
+public import Certificates.Certificate270002
 
 public section
 
@@ -78,7 +78,7 @@ theorem hasCleanFullClassBMember_of_lieModel_f4
         α.ker ≤ Subgroup.center ↥(adjointGroup .F4 (GaloisField 3 1)) :=
     Upgrade.lieModelCentralCover .F4 0 3 1 Nat.prime_three (by norm_num) trivial
       ⟨Nat.prime_three, le_rfl, rfl⟩ Q h
-  obtain ⟨Ψ, hker, hrange, -⟩ := Q3V.exists_psi_C3_F4_three Q3V.v6Collapse_proved
+  obtain ⟨Ψ, hker, hrange, -⟩ := Q3V.exists_psi_C3_F4_three Certificates.certificate270002
   have hX := blockData_statedSp hGA hK3 (by norm_num : 2 ≤ 3)
   have : Group.IsPerfect ↥(StatedSp 3 (GaloisField 3 1)) := hX.quasisimple.1
   obtain ⟨d, hdmat, hd1, hdmem, hdcomm⟩ := exists_dtheta_f4 (F := GaloisField 3 1) hF

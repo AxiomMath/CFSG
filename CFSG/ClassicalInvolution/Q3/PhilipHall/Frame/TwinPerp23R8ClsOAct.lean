@@ -76,8 +76,8 @@ theorem exists_cent_w (hc : P23Cfg n Y R S t K' W u e g)
   have hσΦ : ∀ L ∈ TwinDisc.secFam (Om R) e,
       L.map σy.toMonoidHom ∈ TwinDisc.secFam (Om R) e :=
     fun L hL => secAut_preserves hc ⟨y, hyC⟩ hL
-  have hKtq := (twins_tq hc).1
-  have hK'tq := (twins_tq hc).2
+  have hKtq := (p23_twin_tq hc).1
+  have hK'tq := (p23_twin_tq hc).2
   have hA := secImg_mem_secFam hKtq
   have hA' := secImg_mem_secFam hK'tq
   have hE := (t_e_mem_rLayer hc).1

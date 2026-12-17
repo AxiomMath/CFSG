@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfTwoDFourStableStab
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfTwoDFourDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfTwoDRank
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem twoDExcFixedPointsDatumRankFour_of_graph (hG : RankFourGraphTwist)
   obtain ⟨Q, hQT, hQG, hstep⟩ := S.exists_step_frobTwist_adjoint hq
   have hSC : ∀ T : Set (Fin τ.rank → ℤ),
       torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L := fun T =>
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hyC : y ∈ adjointGroup τ L := hSC Ψ hyZ
   have hFc : ∀ g, frobTwistGL τ L 2 e (y * Q) g = y * S.D.step g * y⁻¹ := by
     intro g
@@ -63,7 +64,7 @@ theorem twoDExcFixedPointsDatumRankFour_of_graph (hG : RankFourGraphTwist)
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ Ψ, (rootSubgroup τ L γ).map (frobTwistGL τ L 2 e (y * Q)) =
       rootSubgroup τ L (S.rhoTwist v γ) := by
@@ -74,7 +75,7 @@ theorem twoDExcFixedPointsDatumRankFour_of_graph (hG : RankFourGraphTwist)
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots Ψ, ∀ A : SL2 L,

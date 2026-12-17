@@ -103,3 +103,18 @@ theorem ModelCover.mapZorn_ker (e : K ≃+* K') {W : Type*} [CommGroup W]
 end Field
 
 end CFSG.Quasithin.H13.VolI
+
+end
+end
+
+namespace CFSG.Quasithin.H13.VolI
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement
+
+public theorem g2Derived_two_le : ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆ ≤ quasithinG2 (ZMod 2) :=
+  (g2Derived_le (ZMod 2)).trans (G11.P3G2.quasithinG2_eq_cayleyGroup (K := ZMod 2)).symm.le
+
+end CFSG.Quasithin.H13.VolI

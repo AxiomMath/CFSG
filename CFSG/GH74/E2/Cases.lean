@@ -3,17 +3,14 @@ module
 public import CFSG.GH74.E2.FrattiniRank
 public import CFSG.GH74.E2.Cen
 public import CFSG.GH74.SectionalRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
 namespace CFSG.GH74.E2
 
 open Subgroup
-
-theorem assembly_pRank_attained {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (H : Subgroup G) :
-    ∃ E : Subgroup G, E ≤ H ∧ Assembly.IsElemAbelian p E ∧
-      Nat.card E = p ^ Assembly.pRank p H := CFSG.SectionRank.exists_pRank hp.one_lt H
 
 theorem elemAb_of_assembly {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
     (h : Assembly.IsElemAbelian p E) : ElemAb p E :=
@@ -139,7 +136,7 @@ theorem exists_centralizing_subgroup {G : Type*} [Group G] [Finite G] (hgen : Ge
     (hnormV : ∀ a ∈ A, ∀ v ∈ V, a * v * a⁻¹ ∈ V) :
     ∃ B : Subgroup G, B ≤ A ∧ (∀ b ∈ B, ∀ v ∈ V, b * v = v * b) ∧ p ^ 2 ≤ Nat.card B := by
   have hp2 : p ≠ 2 := by omega
-  have hnorm := le_normalizer_of_normalizes hnormV
+  have hnorm := le_normalizer_of_forall_conj hnormV
   let φ : A →* MulAut V := conjAction A V hnorm
   let K : Subgroup A := φ.ker
   have hQcomm : ∀ a b : A ⧸ K, a * b = b * a := by

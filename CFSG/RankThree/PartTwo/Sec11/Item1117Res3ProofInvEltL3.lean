@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofChoose
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofTriv
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -68,7 +71,7 @@ theorem orderOf_eq_three_of_isLThreePi (h : Sec11Data G A c L a R Y d x s r g)
       apply Subtype.ext
       rw [Subgroup.coe_one, hBe, map_one, mul_one, mul_inv_cancel, map_one]
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff] at h1
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (by rw [pow_one]; exact hdY')
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (by rw [pow_one]; exact hdY')
     have := congrArg Subtype.val h2
     simpa using this
   obtain ⟨⟨sg, hsg⟩, hsgφ⟩ :=
@@ -127,13 +130,13 @@ theorem orderOf_eq_three_of_isLThreePi (h : Sec11Data G A c L a R Y d x s r g)
       apply (MulAut.congr φ).injective
       simpa only [MonoidHom.comp_apply, map_mul] using h1
     have hτg' : τg = MulAut.conj ((⟨g', hg'Y⟩ : Y) : Y ⧸ aschbacherSolvableCore 3 Y) :=
-      thetaQuotMulAut_of_mem hg'Y hg'N'
+      KFacts.thetaQuotMulAut_compAction_eq_conj hg'Y hg'N'
     have hαc' : ∀ m, (MulAut.congr φ τc m : ProjGenLinGroup (Fin 3) Kf) =
         ProjGenLinGroup.mk (h₀ * diagE e * h₀⁻¹) * m *
           (ProjGenLinGroup.mk (h₀ * diagE e * h₀⁻¹))⁻¹ := hαc
     have hC : g' * c * g'⁻¹ * c⁻¹ ∈ Sec4.thetaQuotCentralizer Y := by
       apply hsuff
-      rw [hτg', mulAut_congr_conj]
+      rw [hτg', congr_conj_eq]
       ext m
       simp only [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, hαc',
         hgs]
@@ -160,7 +163,7 @@ theorem orderOf_eq_three_of_isLThreePi (h : Sec11Data G A c L a R Y d x s r g)
       calc g' * c * g'⁻¹ = g' * c * g'⁻¹ * c⁻¹ * c := by group
         _ = c := by rw [h1, one_mul]
     apply hg'H
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [hg'c]
     exact Subgroup.mem_zpowers c
   ·
@@ -177,7 +180,7 @@ theorem orderOf_eq_three_of_isLThreePi (h : Sec11Data G A c L a R Y d x s r g)
         rw [QuotientGroup.mk_pow, map_pow, SubgroupClass.coe_pow, hgs, hmk3, Subgroup.coe_one]
       rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff] at h1
       exact h1
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one hg'3 (k := k) (by
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one hg'3 (e := k) (by
       rw [← pow_mul, mul_comm, pow_mul]
       have : (⟨g', hg'Y⟩ : Y) ^ 3 ^ k = 1 := Subtype.ext (by simpa using hg'k)
       rw [this, one_pow])

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn264T
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264B
 public import CFSG.ClassicalInvolution.Asc77.AscE187P1a
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -47,12 +49,6 @@ theorem false_of_three_secImg_of (hP : Q3CL.PartIHypG Ω) (hthree : NoThreeMeetS
 
 end Lift
 
-theorem exists_wSet_normal {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-    (hΩ : HypOmegaGen Ω) (S₂ : Sylow 2 G) :
-    ∃ W : Subgroup G, W ∈ WSet Ω ∧ W ≤ (S₂ : Subgroup G) ∧
-      ∀ s ∈ (S₂ : Subgroup G), conjSub s W = W :=
-  Q3CP.exists_W_of_hypOmegaGen hΩ S₂
-
 structure SPropSec {G : Type} [Group G] (Ω : Set (Subgroup G)) (x : G) (K J : Subgroup G)
     (σ : MulAut (SecQuot Ω x)) : Prop where
   sq : σ * σ = 1
@@ -65,14 +61,6 @@ structure SPropSec {G : Type} [Group G] (Ω : Set (Subgroup G)) (x : G) (K J : S
 section Act
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {x : G}
-
-private theorem secAct_mk_of_commute (hcl : ConjInvariant Ω) {y : G}
-    (hy : y ∈ Subgroup.centralizer ({x} : Set G)) (w : ↥(layerY Ω x)) (hyw : y * (w : G) = w * y) :
-    secAct hcl hy (QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerY Ω x)) w) =
-      QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerY Ω x)) w :=
-  s26Act_mk (layerY Ω x) ⟨y, mem_normalizer_layerY hcl hy⟩ w w (by
-    show (w : G) = y * w * y⁻¹
-    rw [hyw, mul_inv_cancel_right])
 
 private theorem secAct_mk_conj (hcl : ConjInvariant Ω) {y : G}
     (hy : y ∈ Subgroup.centralizer ({x} : Set G)) (w : ↥(layerY Ω x))
@@ -393,40 +381,6 @@ end SBar
 
 section SLift
 
-private theorem mem_normalizer_of_mul_self {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g * g = 1) (h : ∀ y ∈ H, g * y * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨h y, fun hy => ?_⟩
-  have h1 := h _ hy
-  have e : g * (g * y * g⁻¹) * g⁻¹ = y := by
-    calc g * (g * y * g⁻¹) * g⁻¹ = (g * g) * y * (g * g)⁻¹ := by group
-      _ = y := by rw [hg]; group
-  rwa [e] at h1
-
-private theorem exists_conj_of_odd {G : Type*} [Group G] {w s : G} (hw : w * w = 1)
-    (hs : s * s = 1) (ho : Odd (orderOf (w⁻¹ * s))) : ∃ g : G, g * w * g⁻¹ = s := by
-  obtain ⟨k, hk⟩ := ho
-  obtain ⟨o, ho⟩ : ∃ o, o = w⁻¹ * s := ⟨_, rfl⟩
-  rw [← ho] at hk
-  have hwi : w⁻¹ = w := (eq_inv_of_mul_eq_one_left hw).symm
-  have hsi : s⁻¹ = s := (eq_inv_of_mul_eq_one_left hs).symm
-  have hom : o ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one o
-  have hinv : w * o * w⁻¹ = o⁻¹ := by
-    rw [ho]
-    calc w * (w⁻¹ * s) * w⁻¹ = s * w⁻¹ := by group
-      _ = s⁻¹ * w⁻¹⁻¹ := by rw [hsi, inv_inv, hwi]
-      _ = (w⁻¹ * s)⁻¹ := by group
-  obtain ⟨o₁, ho₁⟩ : ∃ o₁, o₁ = o ^ (k + 1) := ⟨_, rfl⟩
-  have hinv₁ : w * o₁ * w⁻¹ = o₁⁻¹ := by rw [ho₁, ← conj_pow, hinv, inv_pow]
-  have hsq : o₁ * o₁ = o := by
-    rw [ho₁, ← pow_add, show k + 1 + (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hom, one_mul]
-  have h1 : w * o₁ = o₁⁻¹ * w := by
-    calc w * o₁ = (w * o₁ * w⁻¹) * w := by group
-      _ = o₁⁻¹ * w := by rw [hinv₁]
-  refine ⟨o₁⁻¹, ?_⟩
-  calc o₁⁻¹ * w * o₁⁻¹⁻¹ = o₁⁻¹ * (w * o₁) := by group
-    _ = (o₁ * o₁)⁻¹ * w := by rw [h1]; group
-    _ = s := by rw [hsq, ho, mul_inv_rev, inv_inv, mul_assoc, hw, mul_one, hsi]
-
 private theorem exists_lift_of_mod {Y : Type} [Group Y] [Finite Y] {Λ R₀ T₀ : Subgroup Y}
     (h2 : IsPGroup 2 ↥(R₀ ⊔ T₀)) (hTΛ : T₀ ≤ Λ)
     (hRΛ : ∀ r ∈ R₀, ∀ y ∈ Λ, r * y * r⁻¹ ∈ Λ)
@@ -462,7 +416,7 @@ private theorem exists_lift_of_mod {Y : Type} [Group Y] [Finite Y] {Λ R₀ T₀
       · rw [h1, Subgroup.zpowers_one_eq_bot]; exact IsPGroup.of_bot
       · exact isPGroup_zpowers_of_mul_self_eq_one hmkw h1
     have hwn : mk w' ∈ Subgroup.normalizer (((T₀.subgroupOf Λ).map mk : Subgroup _) : Set _) := by
-      refine mem_normalizer_of_mul_self hmkw ?_
+      refine mem_normalizer_of_involution hmkw ?_
       rintro _ ⟨y, hy, rfl⟩
       obtain ⟨y', hy', hyy'⟩ := hN y (Subgroup.mem_subgroupOf.mp hy)
       refine ⟨⟨y', hTΛ hy'⟩, Subgroup.mem_subgroupOf.mpr hy', ?_⟩
@@ -626,7 +580,7 @@ theorem Z2Set.eq_of_two_lt_card (hs : Z2Set n R S t J u R₀ T₀ P) {L : Subgro
     · exact h
   rw [hg2] at hsq
   have htu : t * u = u * t := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ ht hs.hJ hs.hu
-  rcases Thompson.eq_of_mem_closure_pair ht.sq hs.hu.sq htu hsq with h | h | h | h
+  rcases fzfus_mem_four ht.sq hs.hu.sq htu hsq with h | h | h | h
   · exact absurd h hy.ne_one
   · exact Or.inl h
   · exact Or.inr h
@@ -642,7 +596,7 @@ theorem Z2Set.noThreeMeetSylow (hs : Z2Set n R S t J u R₀ T₀ P) :
   intro S₂ L₁ L₂ L₃ h₁ h₂ h₃ h12 h13 h23 hc₁ hc₂ hc₃
   have hΩ := hs.large.datum.hypOmegaGen
   have hcl := hΩ.conjInvariant
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₂ P
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₂ P
   have key : ∀ {M : Subgroup Y}, M ∈ CoreAssembly.conjClass (tightCore R) →
       2 < Nat.card ↥(M ⊓ (S₂ : Subgroup Y)) →
         ∃ m : Y, IsUniqueInvolution (conjSub g M) m ∧ (m = t ∨ m = u) := by
@@ -670,7 +624,7 @@ theorem Z2Set.noThreeMeetSylow (hs : Z2Set n R S t J u R₀ T₀ P) :
 theorem Z2Set.exists_std8 (hs : Z2Set n R S t J u R₀ T₀ P) :
     ∃ W : Subgroup Y, TightStd8R 3 n R S t J P R₀ T₀ W u := by
   have hK : tightCore R ∈ CoreAssembly.conjClass (tightCore R) := ⟨1, conjSub_one _⟩
-  obtain ⟨W, hW, hWP, hWn⟩ := exists_wSet_normal hs.large.datum.hypOmegaGen P
+  obtain ⟨W, hW, hWP, hWn⟩ := Q3CP.exists_W_of_hypOmegaGen hs.large.datum.hypOmegaGen P
   exact ⟨W, ⟨hs.large, hs.hJ, hs.hu, ⟨mem_RSet_of_isSylow2In hK hs.hR₀, hs.hR₀.1, hs.hR₀P⟩,
     ⟨mem_RSet_of_isSylow2In hs.hJ.1 hs.hT₀, hs.hT₀.1, hs.hT₀P⟩, ⟨hW, hWP, hWn⟩⟩⟩
 
@@ -826,10 +780,10 @@ private theorem Z2Set.exists_s_of_mod (hs : Z2Set n R S t J u R₀ T₀ P) {x : 
       calc u = s⁻¹ * (s * u * s⁻¹) * s := by group
         _ = 1 := by rw [h]; group
     · exact h
-  obtain ⟨g, hg⟩ := exists_conj_of_odd hww hss
+  obtain ⟨g, hg⟩ := exists_conj_of_odd_order hww hss
     ((oddCoreOf_odd_natCard _).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hso))
   refine ⟨s, hss, ?_, ?_, fun r hr => Subgroup.mem_centralizer_singleton_iff.mpr (hsR r hr),
-    mem_normalizer_of_mul_self hss hsT, fun y hy hys => hC y hy (hsC y hy hys), g * x, ?_⟩
+    mem_normalizer_of_involution hss hsT, fun y hy hys => hC y hy (hsC y hy hys), g * x, ?_⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mp (linkLayerAt_le_centralizer hsΛ)
   · calc s * u = s * u * s⁻¹ * s := by group
       _ = u * s := by rw [hsu]

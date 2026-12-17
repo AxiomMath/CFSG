@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7Gen
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoEntriesThree
 import CFSG.Sporadic.Schreier.Fi24Schreier
 public import CFSG.Sporadic.Fi24.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem kFactNineThreeNoTwoAt_of_sevenModel {p : ℕ} [Fact p.Prime] (hp2 : p �
   have hp : p.Prime := Fact.out
   refine kFactNineThreeNoTwoAt_of_model_coprime hp hp2 hM hE.isPGroup fun V hV hN => ?_
   exact D.noSig hp2 hcen hout (E.map (MulAut.conj : X →* MulAut X)) (hE.map _)
-    (by rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot_sg hcen), hE2]) V
+    (by rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hcen), hE2]) V
     (hp.coprime_iff_not_dvd.2 hV) hN
 
 theorem kFactNineThreeNoTwoAt_fi24 :

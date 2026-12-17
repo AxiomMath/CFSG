@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParPres
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParLType
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -109,7 +112,7 @@ theorem exists_matRep_eq_rhoU (hz : z = 0 ∨ z = 3)
       h1 ▸ hword _ (uTW_lt z 1 s hz (by norm_num) hs)⟩
   have hp : p ∈ Subgroup.closure ((fun x => (x, (1 : SU42b))) '' {genSU 0, genSU 1} ∪
       (fun y => ((1 : SU42b), y)) '' {genSU 0, genSU 1}) := by
-    rw [closure_inl_union_inr SU42b_eq_closure.symm SU42b_eq_closure.symm]
+    rw [closure_prod_eq_top SU42b_eq_closure.symm SU42b_eq_closure.symm]
     exact Subgroup.mem_top p
   refine Subgroup.closure_induction (p := fun p _ => ∃ γ, matRep π e γ = rhoU z p) ?_ ?_ ?_ ?_ hp
   · rintro _ (⟨g, hg, rfl⟩ | ⟨g, hg, rfl⟩) <;> rcases hg with rfl | rfl
@@ -125,10 +128,6 @@ end Images
 
 section Main
 
-
-theorem card_ker_subgroupOf {G : Type*} [Group G] {H N : Subgroup G} (hle : N ≤ H) :
-    Nat.card (N.subgroupOf H) = Nat.card N :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
 
 theorem exists_section_inl (lam : Γ →* SU42b × SU42b) (hsurj : Function.Surjective lam)
     (hZc : lam.ker ≤ center Γ) (hZo : Odd (Nat.card lam.ker)) :
@@ -157,7 +156,7 @@ theorem exists_section_inl (lam : Γ →* SU42b × SU42b) (hsurj : Function.Surj
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (Subgroup.mem_center_iff.mp (hZc hk) g)
-  have hZo₁ : Odd (Nat.card f₁.ker) := by rw [hker, card_ker_subgroupOf hle]; exact hZo
+  have hZo₁ : Odd (Nat.card f₁.ker) := by rw [hker, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hle]; exact hZo
   obtain ⟨ψ', hψ'⟩ := exists_section_SU42b f₁ hf₁ hZc₁ hZo₁
   refine ⟨Γ₁.subtype.comp ψ', ?_⟩
   ext1 x

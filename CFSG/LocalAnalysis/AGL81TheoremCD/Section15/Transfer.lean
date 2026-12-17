@@ -52,7 +52,7 @@ theorem gnSetting_of_noXBlockFor (hS : StandingGen G)
     GNSetting ↥M (T.subgroupOf M) := by
   have := hS.simple
   have hMtop : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hS.nonab M hM.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab M hM.1
   exact CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.gnSetting_of_subgroup hS.kProper hMtop
     (hS.charTwo M hM.1) (CFSG.ABGLocalTools.isSylowOf_iff.mp hT)
     (fun Y hYM hYs hY => hX M Y hM hYM hYs hY)

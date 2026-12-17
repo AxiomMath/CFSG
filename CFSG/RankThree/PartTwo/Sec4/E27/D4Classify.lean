@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFacts
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF4
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4TypeI
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,9 +32,9 @@ theorem exists_conj_with_A0 (hgold : CFSG.Goldschmidt.TopStatement) (P : D4Par n
   have hIG : innerPart σ E ≤ Gsub σ := by
     intro x hx
     have hcomm : MulAut.conj x * tauAut σ = tauAut σ * MulAut.conj x :=
-      comm_of_isElemAbelian hE hx hτ
+      StandardType.a8nr_comm_of_mem hE hx hτ
     show tauAut σ x = x
-    have h1 := aut_conj_conj (tauAut σ) x
+    have h1 := Fischer.mul_conj_mul_inv (tauAut σ) x
     have h2 : tauAut σ * MulAut.conj x * (tauAut σ)⁻¹ = MulAut.conj x := by
       rw [← hcomm]; group
     exact hinj (h1.symm.trans h2)
@@ -59,7 +62,7 @@ theorem exists_conj_with_A0 (hgold : CFSG.Goldschmidt.TopStatement) (P : D4Par n
     intro y hy
     refine ⟨MulAut.conj y, hy, ?_⟩
     show (MulAut.congr (MulAut.conj g)) (MulAut.conj y) = MulAut.conj (g * y * g⁻¹)
-    rw [congr_apply_eq, ← map_inv, ← map_mul, ← map_mul]
+    rw [mulAut_congr_eq, ← map_inv, ← map_mul, ← map_mul]
   rcases hg with hgA | hgB
   · exact ⟨g, hgG, g * x * g⁻¹, hgA, by rw [conj_pow, hx3]; group,
       fun h => hx1 (by
@@ -75,7 +78,7 @@ theorem exists_conj_with_A0 (hgold : CFSG.Goldschmidt.TopStatement) (P : D4Par n
     have hle : I' ≤ Asub σ ⊔ Bsub σ := fun e he =>
       centralizer_le_AB σ hAB n hn P.card P.frob hgB hb3 hb1 (by
         rw [Subgroup.mem_centralizer_singleton_iff]
-        exact comm_of_isElemAbelian hI'ab he hbI')
+        exact StandardType.a8nr_comm_of_mem hI'ab he hbI')
     obtain ⟨a₁, b₁, ha₁, hb₁, ha₁3, hb₁3, ha₁1, hb₁1, hI'eq⟩ :=
       plane_in_AB σ hAB n hn P.card P.frob
         (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hI'ab) hI'c hle
@@ -96,8 +99,8 @@ theorem typeI_of_tau_mem (hgold : CFSG.Goldschmidt.TopStatement) (P : D4Par n X 
     rw [hE', Subgroup.card_map_of_injective (MulAut.congr φ).injective, hcard]
   have hτg : tauAut σ g = g := hgG
   have hcτ : (MulAut.congr φ) (tauAut σ) = tauAut σ := by
-    rw [congr_apply_eq, hφ]
-    have h1 := aut_conj_conj (tauAut σ) g
+    rw [mulAut_congr_eq, hφ]
+    have h1 := Fischer.mul_conj_mul_inv (tauAut σ) g
     rw [hτg] at h1
     have h2 : tauAut σ * MulAut.conj g = MulAut.conj g * tauAut σ := by
       rw [← mul_inv_eq_iff_eq_mul]; exact h1
@@ -133,7 +136,7 @@ theorem classX_of_no_conj_tau (hgold : CFSG.Goldschmidt.TopStatement) (P : D4Par
     obtain ⟨β, hβE, g, e, he, hβ⟩ := exists_outer_shape σ n P.one_le P.card P.frob hE hcard
     have hβ3 : (MulAut.conj g * tauAut σ ^ e) ^ 3 = 1 := by rw [← hβ]; exact hE.2 β hβE
     have hcomm : Commute (MulAut.conj x) (MulAut.conj g * tauAut σ ^ e) := by
-      rw [← hβ]; exact comm_of_isElemAbelian hE hx hβE
+      rw [← hβ]; exact StandardType.a8nr_comm_of_mem hE hx hβE
     obtain ⟨ψ, b, -, -, -, hψ⟩ := outer_Y_case σ hAB n hn P.card P.frob he hx3 hx1 hβ3 hcomm
       ⟨g₀, hB⟩
     apply hno ψ

@@ -55,7 +55,7 @@ theorem two_pow_dvd_of_orthogonalOperatorCentralizer_component {f : ℕ} (hf : 1
       let e' := (negativeSquareKernelCentralizerEquiv Q hQ A d μ b d.ne_zero hb h2 hsquare hroot
         hsim hneg).trans (CatalogueBAlternatingIsometry.basisMatrixEquiv (Module.finBasis K _))
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := LinearPilot.lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       obtain ⟨h22, -⟩ := eq_of_component_GL hf hK (by omega) hL' hL'm
       omega
@@ -74,7 +74,7 @@ theorem two_pow_dvd_of_orthogonalOperatorCentralizer_component {f : ℕ} (hf : 1
       have hadj := positive_square_adjoint Q A d μ d.ne_zero hsquare hsim hpos
       let e' := actualPositiveCentralizerEquiv Q A.toLinearMap d d.ne_zero hsq hs hadj h2
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := LinearPilot.lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       have h1 := (oddFiveOrthComponentInput_holds _ _ (2 * f) (by omega)
         (by rw [hE, ← pow_mul, mul_comm]) _
@@ -101,7 +101,7 @@ theorem two_pow_dvd_of_orthogonalOperatorCentralizer_component {f : ℕ} (hf : 1
         exact conjugation_eq_card_power A.toLinearMap d hsq hs h2 z
       let e' := actualNegativeCentralizerEquiv Q A.toLinearMap d d.ne_zero hsq hs hadj h2
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := LinearPilot.lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       obtain ⟨h22, -⟩ := eq_of_component_unitary hf hE (by omega) _
         (actualNegativeHermitian_isSymm Q A.toLinearMap d d.ne_zero hsq hs hadj)
@@ -135,17 +135,17 @@ theorem false_of_linear_omega {K : Type} [Field K] [Finite K] {d f : ℕ} (hf : 
   have hsim := matrix_similarity Q g hg
   let Φ := linearFixedEquiv Q (exists_ne_zero_of_polarBilin_nondegenerate Q hQ (by omega)) g hg
   have hL' := LocalCores.isComponent_map_mulEquiv Φ hL
-  have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hL'm := LinearPilot.lieModel_quotient_center_congr
     (L.equivMapOfInjective Φ.toMonoidHom Φ.injective) hLm
   obtain ⟨M, hM, ⟨eLM⟩⟩ := CatLeafProof.exists_component_of_normalQuotientFixed
     (orthogonalDerived Q) (scalarSigns Q) (scalarSigns_central Q)
     (similarityConjugation Q A (multiplier Q g) hsim)
     (orthogonalDerived_invariant Q A (multiplier Q g) hsim)
     (scalarSigns_invariant Q A (multiplier Q g) hsim) hL'
-  have hMm := LieType.CurtisTits.lieModel_of_mulEquiv eLM hL'm
+  have hMm := LieModel.of_mulEquiv eLM hL'm
   let eC := fixedCentralizerEquiv Q A (multiplier Q g) hsim
   have hN := LocalCores.isComponent_map_mulEquiv eC hM
-  have hNm := FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hNm := LinearPilot.lieModel_quotient_center_congr
     (M.equivMapOfInjective eC.toMonoidHom eC.injective) hMm
   have h2d := two_pow_dvd_of_orthogonalOperatorCentralizer_component hf hK
     (by rw [Module.finrank_fin_fun]; omega) Q hQ A c (multiplier Q g) hsq
@@ -264,7 +264,7 @@ theorem false_of_field_omega {K : Type} [Field K] [Finite K] {d f n : ℕ} (hf :
     (QuotientGroup.congr _ _ (CatLeafProof.commutatorEquiv Θ)
       (Subgroup.map_center_eq (CatLeafProof.commutatorEquiv Θ)))
   have hmod : LieModel (L ⧸ center L) τ' n' 5 (f / 2) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hlie
+    LieModel.of_mulEquiv eTot.symm hlie
   obtain ⟨h1, -, -⟩ := eq_five_of_lieModel_PSL_two_two hLm (by norm_num) hadm hmod
   exact hne h1
 
@@ -311,10 +311,10 @@ theorem oddFiveSL2ListFamilyInput_POmegaOdd_holds : OddFiveSL2ListFamilyInput .P
   have hm : 3 ≤ m := hadm.2.2.1
   have h5 := fiveA5Group_of_catSL2Hyp hτ
   have hC : StatedClassicalModel J .POmegaOdd m 5 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hJm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaOdd (Or.inl rfl)
-    (EvenOrthSelector.statedModel_of_lieModel (by decide) hJm) K hK e
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm) K hK e
   obtain ⟨g, hσ2, hord, hg5⟩ := FiveCl.fiveA5_of_semilinearRepresentation hrep
     (coordinateOddWitnessEquiv K e) τ hτ.1 h5
   have hstated : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd m K))) .POmegaOdd
@@ -349,10 +349,10 @@ theorem oddFiveSL2ListFamilyInput_POmegaPlus_holds : OddFiveSL2ListFamilyInput .
   have hm : 4 ≤ m := hadm.2.2
   have h5 := fiveA5Group_of_catSL2Hyp hτ
   have hC : StatedClassicalModel J .POmegaPlus m 5 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hJm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaPlus
-    (Or.inr (Or.inl rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hJm) K hK e
+    (Or.inr (Or.inl rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm) K hK e
   obtain ⟨g, hσ2, hord, hg5⟩ := FiveCl.fiveA5_of_semilinearRepresentation hrep
     (coordinatePlusWitnessEquiv K e) τ hτ.1 h5
   have hstated : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus m K))) .POmegaPlus
@@ -388,10 +388,10 @@ theorem oddFiveSL2ListFamilyInput_POmegaMinus_holds : OddFiveSL2ListFamilyInput 
   have hn : 1 ≤ m := by omega
   have h5 := fiveA5Group_of_catSL2Hyp hτ
   have hC : StatedClassicalModel J .POmegaMinus m 5 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hJm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaMinus
-    (Or.inr (Or.inr rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hJm) hn K hK b c
+    (Or.inr (Or.inr rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm) hn K hK b c
     hirr e
   obtain ⟨g, hσ2, hord, hg5⟩ := FiveCl.fiveA5_of_semilinearRepresentation hrep
     (coordinateMinusWitnessEquiv K hn b c e) τ hτ.1 h5

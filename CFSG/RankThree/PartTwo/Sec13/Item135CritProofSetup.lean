@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientBridge
 import CFSG.RankThree.PartTwo.Sec4.T444.Step452
 import CFSG.RankThree.PartTwo.Sec13.Item135SimpleL3ProofLift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -141,7 +143,7 @@ theorem exists_critical_rank_three [Group.IsPerfect X]
     Sec4.Census.linearOutcome_of_criticalAt hK hs3' hcen hD (Nat.lt_succ_iff.mp hlt)
   have hNK : N ≤ K := by
     rcases hlin.2 with ⟨-, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨h3, -⟩
-    · have hJ := Sec4.Census.isQuasisimple_SL2 (p := s) (Sec4.Census.five_le_of_prime hs hs3')
+    · have hJ := Sec4.Census.isQuasisimple_SL2 (p := s) (five_le_of_prime hs hs3')
       have : Nontrivial (SL(2, ZMod s) ⧸ Subgroup.center SL(2, ZMod s)) := hJ.2.1.toNontrivial
       have : Nontrivial SL(2, ZMod s) :=
         (QuotientGroup.mk'_surjective (Subgroup.center SL(2, ZMod s))).nontrivial
@@ -221,7 +223,7 @@ theorem card_le_eight_of_isElemAbelian {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hE2 : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   obtain ⟨n, hn⟩ := hE2.exists_card_eq
-  obtain ⟨eE⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := E)
+  obtain ⟨eE⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := E)
     (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) hn
   set ι : Multiplicative (Fin n → ZMod 2) →* G := E.subtype.comp eE.symm.toMonoidHom with hιdef
   have hι : Function.Injective ι := Subtype.val_injective.comp eE.symm.injective
@@ -289,7 +291,7 @@ theorem card_le_eight_of_isElemAbelian {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
     have h1 := hrank (ι a) hu1 hu2
     have h2 : CFSG.pRank p (C.map D.subtype) ≤
         CFSG.pRank p (D ⊓ centralizer {ι a} : Subgroup G) :=
-      CFSG.RankThree.PartOne.Quotient36.pRank_le_of_injective' hp.out.one_lt
+      ComponentClassification.FooteLit.pRank_le_pRank_of_injective hp.out.one_lt
         (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
     have h3 : CFSG.pRank p (C.map D.subtype) = CFSG.pRank p C := by
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]

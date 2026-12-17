@@ -32,14 +32,6 @@ theorem rootGroup_eq_Z_E_of_nonfused (hN : Smith212ENonfusedStatement)
     Classical.byContradiction fun hc1 =>
       hN G M Q Z B IH hc z hz hz1 x hxM hxQ hxc c hc' hc1 (hxc.symm.trans hxc')
 
-theorem Q_le_H0_of_strothHyp (H : StrothHyp M Q Z) : Q ≤ H0 M Z := by
-  intro x hx
-  refine ⟨H.Q_normal.1 hx, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-  have hzC : z ∈ Subgroup.centralizer (Q : Set G) := by
-    rw [H.centralizer_Q]
-    exact hz
-  exact ((Subgroup.mem_centralizer_iff.mp hzC) x hx).symm
-
 theorem card_H0_dvd_mulAut_of_centTrivial (hc : Ctx M Q Z B)
     (hCT : CentTrivial M Q Z (Lgen M (LB M Q B)))
     [(Q.subgroupOf (Lgen M (LB M Q B))).Normal] :
@@ -116,7 +108,7 @@ theorem e3_quot {f : ℕ} (hf1 : 1 ≤ f) (hf : Nat.card Z = 2 ^ f)
       (LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound _ 6 2 f h).2.2.2.2
         (by norm_num)⟩
     · rw [(card_statedClassicalModel_two h).1 rfl,
-        factorization_two_of_profile (profile_ordA (n := 5) (by norm_num) hf1)]
+        StandardType.l05nL4h_factorization_two_of_profile (profile_ordA (n := 5) (by norm_num) hf1)]
     · have : 2 ∣ 2 ^ f - 1 := h2.trans (Nat.gcd_dvd_right _ _)
       omega
   · have h : StatedClassicalModel (↥(Lgen M (LB M Q B)) ⧸ Q.subgroupOf (Lgen M (LB M Q B)))
@@ -125,7 +117,7 @@ theorem e3_quot {f : ℕ} (hf1 : 1 ≤ f) (hf : Nat.card Z = 2 ^ f)
     refine ⟨hN, ?_, Nat.gcd 6 (2 ^ f + 1), fun h2 => ?_, Nat.gcd_ne_zero_left (by norm_num),
       (LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound _ 6 2 f h).2.2.1 ▸ dvd_rfl⟩
     · rw [(card_statedClassicalModel_two h).2.1 rfl,
-        factorization_two_of_profile (profile_ordTwistedA (n := 5) (by norm_num) hf1)]
+        StandardType.l05nL4h_factorization_two_of_profile (profile_ordTwistedA (n := 5) (by norm_num) hf1)]
     · have : 2 ∣ 2 ^ f + 1 := h2.trans (Nat.gcd_dvd_right _ _)
       omega
 
@@ -148,7 +140,7 @@ theorem factorization_card_le_e3 (hc : Ctx M Q Z B)
       hb).mpr h 2
   have v_mul : ∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →
       (a * b).factorization 2 = a.factorization 2 + b.factorization 2 :=
-    fun ha hb => by rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
+    fun ha hb => by rw [Nat.factorization_mul ha hb, add_apply]
   have hQ0 : Nat.card Q ≠ 0 := Nat.card_pos.ne'
   have hT0 : Nat.card (↥(Lgen M (LB M Q B)) ⧸ Q.subgroupOf (Lgen M (LB M Q B))) ≠ 0 :=
     Nat.card_pos.ne'
@@ -169,7 +161,7 @@ theorem factorization_card_le_e3 (hc : Ctx M Q Z B)
   have hr0 : (H0 M Z).relIndex M ≠ 0 := fun h0 => by
     rw [h0, zero_mul] at hrel
     exact Nat.card_pos.ne' hrel.symm
-  rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', Finsupp.add_apply]
+  rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', add_apply]
   omega
 
 end Local
@@ -226,13 +218,13 @@ theorem e3_identify (hN : Smith212ENonfusedStatement) (hK1 : K1NSLStatement)
   have hLcard : Nat.card (Lgen M (LB M Q B)) = Nat.card Q *
       Nat.card (↥(Lgen M (LB M Q B)) ⧸ Q.subgroupOf (Lgen M (LB M Q B))) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Q.subgroupOf (Lgen M (LB M Q B))),
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Q_le_Lgen M Q B)).toEquiv, mul_comm]
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (q_le_lgen M Q B)).toEquiv, mul_comm]
   have hLX : Nat.card (Lgen M (LB M Q B)) ∣ Nat.card ↥(Subgroup.normalClosure ({z} : Set G)) :=
     (card_Lgen_dvd_centralizer hc.ctx hz hz1).trans (Subgroup.card_subgroup_dvd_card _)
   have hX0 : Nat.card ↥(Subgroup.normalClosure ({z} : Set G)) ≠ 0 := Nat.card_pos.ne'
   have hlo : f * 36 ≤ (Nat.card ↥(Subgroup.normalClosure ({z} : Set G))).factorization 2 := by
     have h := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' hX0).mpr hLX 2
-    rw [hLcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hT15,
+    rw [hLcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hT15,
       hQ21, hf, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at h
     linarith
   have hup : (Nat.card ↥(Subgroup.normalClosure ({z} : Set G))).factorization 2 ≤

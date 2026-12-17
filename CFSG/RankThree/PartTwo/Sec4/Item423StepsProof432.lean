@@ -6,6 +6,9 @@ import CFSG.GH74.GLS.AssemblyComponents
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,24 +42,6 @@ namespace Item432Proof
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_subtype_normal_of_characteristic {N : Subgroup G} [N.Normal]
-    (K : Subgroup N) [hK : K.Characteristic] : (K.map N.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨k, hk, rfl⟩ := hx
-  have hfix := hK.fixed (MulAut.conjNormal (H := N) g⁻¹)
-  have hk' : MulAut.conjNormal (H := N) g k ∈ K := by
-    have he : (MulAut.conjNormal (H := N) g⁻¹).toMonoidHom (MulAut.conjNormal (H := N) g k) =
-        k := by
-      ext
-      simp
-    have h1 : (MulAut.conjNormal (H := N) g k) ∈
-        K.comap (MulAut.conjNormal (H := N) g⁻¹).toMonoidHom := by
-      rw [Subgroup.mem_comap, he]
-      exact hk
-    rwa [hfix] at h1
-  exact ⟨_, hk', by simp [MulAut.conjNormal_apply]⟩
-
-omit [Finite G] in
 theorem exists_zpowers_eq {Z : Subgroup G} (hZ : Nat.card Z = 3) :
     ∃ z : G, orderOf z = 3 ∧ Subgroup.zpowers z = Z := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -88,12 +73,6 @@ theorem pRank_top_eq (L : Subgroup G) :
     · rw [← hcard]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv
 
-omit [Finite G] in
-theorem isComponent_map_subtype {H : Subgroup G} [hH : H.Normal] {K : Subgroup H}
-    (hK : IsComponent K) : IsComponent (K.map H.subtype) :=
-  ⟨LocalCores.isQuasisimple_of_mulEquiv (K.equivMapOfInjective H.subtype H.subtype_injective)
-      hK.1, hK.2.trans' hH.isSubnormal⟩
-
 theorem pRank_eq_one_of_forall (hO : CFSG.pPrimeCore 3 G = ⊥) {z : G} (hz : orderOf z = 3)
     (hwc : ∀ g : G, (Subgroup.zpowers z).map (MulAut.conj g).toMonoidHom ≤
         Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) →
@@ -109,7 +88,7 @@ theorem pRank_eq_one_of_forall (hO : CFSG.pPrimeCore 3 G = ⊥) {z : G} (hz : or
   have hlayer : layer H = ⊥ := by
     apply sSup_eq_bot.mpr
     intro K hK
-    exact (hno _ (isComponent_map_subtype hK) (Subgroup.map_subtype_le K)).elim
+    exact (hno _ (GH74.GLS.Stage2.Bender.Thm2.L102.isComponent_map_subtype hK) (Subgroup.map_subtype_le K)).elim
   have hcore : CFSG.pPrimeCore 3 H = ⊥ := by
     have hsub : ((CFSG.pPrimeCore 3 H).map H.subtype).IsSubnormal :=
       (CFSG.pPrimeCore_normal (p := 3) (G := H)).isSubnormal.trans'
@@ -122,7 +101,7 @@ theorem pRank_eq_one_of_forall (hO : CFSG.pPrimeCore 3 G = ⊥) {z : G} (hz : or
     exact Subgroup.map_injective H.subtype_injective (by rw [hle, Subgroup.map_bot])
   have hchar := CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot H 3 hcore hlayer
   set O₃ := (CFSG.pCore 3 H).map H.subtype with hO₃
-  have : O₃.Normal := map_subtype_normal_of_characteristic (CFSG.pCore 3 H)
+  have : O₃.Normal := map_normal_of_characteristic (CFSG.pCore 3 H)
   have hO₃p : IsPGroup 3 O₃ := (CFSG.pCore_isPGroup (p := 3) (G := H)).map _
   have hZp : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one])
   have hsup : IsPGroup 3 (Z ⊔ O₃ : Subgroup G) := hZp.to_sup_of_normal_right hO₃p
@@ -220,12 +199,6 @@ theorem mem_normalizer_of_le {Z L : Subgroup G}
   calc Z = Z.map (MulAut.conj g).toMonoidHom := heq.symm
     _ ≤ _ := hZg.trans hLgC
 
-omit [Finite G] in
-theorem normalizerMonoidHom_eq_conj {L : Subgroup G} (x : L) :
-    L.normalizerMonoidHom ⟨x, Subgroup.le_normalizer x.2⟩ = MulAut.conj x := by
-  ext y
-  rfl
-
 theorem mem_zpowers_of_mem_normalizer {z : G} (hz : orderOf z = 3)
     (hwc : ∀ g : G, (Subgroup.zpowers z).map (MulAut.conj g).toMonoidHom ≤
         Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) →
@@ -279,9 +252,9 @@ theorem mem_zpowers_of_mem_normalizer {z : G} (hz : orderOf z = 3)
     exact MulEquiv.orderOf_eq _ z
   have hZ'p : IsPGroup 3 (Subgroup.zpowers z') :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz'o, pow_one])
-  obtain ⟨S, hS, hZS⟩ := Sec13.Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨S, hS, hZS⟩ := Sec14.Ronan148D.exists_isSylowOf_ge
     (le_sup_left : Subgroup.zpowers z ≤ Y) hZp
-  obtain ⟨S', hS', hZ'S'⟩ := Sec13.Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨S', hS', hZ'S'⟩ := Sec14.Ronan148D.exists_isSylowOf_ge
     (le_sup_right : Subgroup.zpowers z' ≤ Y) hZ'p
   obtain ⟨m, hmY, hSm⟩ := Sec13.Item134SylowBarProof.exists_conj_of_isSylowOf hS hS'
   have hle : (Subgroup.zpowers z).map (MulAut.conj (m⁻¹ * (x : G))).toMonoidHom ≤ S := by
@@ -351,7 +324,7 @@ theorem false_of_not_mem {z : G} (hz : orderOf z = 3)
   have haC : ∀ l : L, a * l = l * a := by
     intro l
     have h1 := congrArg (fun σ : MulAut L => ((σ (b⁻¹ * l * b) : L) : G)) hb
-    simp only [normalizerMonoidHom_apply_coe, MulAut.conj_apply, Subgroup.coe_mul,
+    simp only [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.conj_apply, Subgroup.coe_mul,
       Subgroup.coe_inv] at h1
     have h2 : z * ((b : G)⁻¹ * l * b) * z⁻¹ = l := by
       rw [h1]
@@ -402,7 +375,7 @@ theorem false_of_not_mem {z : G} (hz : orderOf z = 3)
     have hle : (Subgroup.zpowers z).map (MulAut.conj (t : G)).toMonoidHom ≤
         Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
       rw [hZt, Subgroup.zpowers_le]
-      exact Sec13.Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+      exact mem_normalizer_zpowers_uc6b
         (Subgroup.mem_centralizer_singleton_iff.mpr hcomm)
     have heq := hwc _ hle
     rw [hZt] at heq

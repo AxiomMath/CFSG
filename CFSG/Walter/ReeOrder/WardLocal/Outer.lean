@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.CentP
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -211,7 +212,7 @@ omit [CharP K 3] in
 theorem card_RR_inv {H : Subgroup G} (hHP : H ≤ P) (hR : ∀ r ∈ RR S, ∀ x ∈ H, r * x * r⁻¹ ∈ H) :
     ∃ t ≤ 3, Nat.card H = q ^ t := by
   have hRH : RR S ≤ Subgroup.normalizer (H : Set G) := fun r hr =>
-    mem_normalizer_of_conj_mem (fun x hx => hR r hr x hx)
+    mem_normalizer_of_forall (fun x hx => hR r hr x hx)
   obtain ⟨t, ht⟩ := card_RR_invariant hq hK ((isPGroup_P hq hPc).to_le hHP) hRH
   refine ⟨t, ?_, ht⟩
   have hle := Subgroup.card_le_of_le hHP

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.SpinMinus
 public import CFSG.LieType.Steinberg.Classical.SpinPlus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced
 
 public section
 
@@ -18,13 +20,6 @@ section SpinMap
 variable {F : Type*} [Field F] {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F V₁]
   [AddCommGroup V₂] [Module F V₂] {Q₁ : QuadraticForm F V₁} {Q₂ : QuadraticForm F V₂}
 
-theorem spinAction_spinGroupMap (f : Q₁ →qᵢ Q₂) (x : spinGroup Q₁) (v : V₁) :
-    spinAction Q₂ (f.spinGroupMap x) (f v) = f (spinAction Q₁ x v) := by
-  apply ι_injective' Q₂
-  rw [ι_spinAction, ← map_inv, QuadraticMap.Isometry.coe_spinGroupMap_apply,
-    QuadraticMap.Isometry.coe_spinGroupMap_apply, ← CliffordAlgebra.map_apply_ι f v,
-    ← map_mul, ← map_mul, ← ι_spinAction, CliffordAlgebra.map_apply_ι]
-
 theorem spinGroupMap_injective_of_ker_bot (f : Q₁ →qᵢ Q₂) (hf : Function.Injective f)
     (hker : (spinAction Q₁).ker = ⊥) : Function.Injective f.spinGroupMap := by
   rw [injective_iff_map_eq_one]
@@ -32,7 +27,7 @@ theorem spinGroupMap_injective_of_ker_bot (f : Q₁ →qᵢ Q₂) (hf : Function
   have hmem : x ∈ (spinAction Q₁).ker := by
     rw [MonoidHom.mem_ker]
     refine LinearEquiv.ext fun v => hf ?_
-    rw [← spinAction_spinGroupMap, hx, map_one]
+    rw [← ClassicalInvolution.Q3.Q3TW.spinAction_spinGroupMap, hx, map_one]
     rfl
   rw [hker] at hmem
   exact Subgroup.mem_bot.mp hmem
@@ -53,20 +48,6 @@ theorem spinGroupMap_minusShift_injective_even (n : ℕ) (hn : 3 ≤ n) {b c : F
 end MinusShift
 
 section ShortBlock
-
-theorem center_sl2_eq_bot_of_two_eq_zero {E : Type*} [Field E] (h2 : (2 : E) = 0) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) E) = ⊥ := by
-  have hneg : (-1 : E) = 1 := by rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, h2]
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  rcases (CFSG.Semidihedral.ProjectiveSL2Cover.mem_center_iff_eq_one_or_minusIdentity E g).mp hg
-    with h | h
-  · exact h
-  · rw [h]
-    apply Matrix.SpecialLinearGroup.ext
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity, hneg]
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
   [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
@@ -179,9 +160,9 @@ theorem spinGroupMap_plusToMinus_longSL2 (n : ℕ) (hn : 3 ≤ n - 1) (b c : F) 
     (plusToMinus n b c).spinGroupMap.comp ((plusFrame (n - 1) F hn).longSL2 hij s t) =
       (minusFrame n b c).longSL2 hij s t := by
   refine hom_ext_sl2 (fun x => ?_) (fun x => ?_)
-  · rw [MonoidHom.comp_apply, tv01_eq_upperSL2, HypFrame.longSL2_upperSL2,
+  · rw [MonoidHom.comp_apply, LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2, HypFrame.longSL2_upperSL2,
       HypFrame.longSL2_upperSL2, spinGroupMap_plusToMinus_longRoot]
-  · rw [MonoidHom.comp_apply, tv10_eq_lowerSL2, HypFrame.longSL2_lowerSL2,
+  · rw [MonoidHom.comp_apply, LocalAnalysis.WeakClosure81.tv_one_zero_eq_lowerSL2, HypFrame.longSL2_lowerSL2,
       HypFrame.longSL2_lowerSL2, spinGroupMap_plusToMinus_longRoot]
 
 theorem spinGroupMap_plusToMinus_rankOneD (n : ℕ) (hn : 3 ≤ n - 1) (b c : F) {k : Fin (n - 1)}
@@ -236,16 +217,16 @@ theorem exists_sl3_minus_even [Finite F] [CharP F 2] {n : ℕ} (b c : F)
   obtain ⟨hc1, hc2, hk'⟩ := cartanD_sl3_data (k := ⟨j.val + 1, hj⟩) hij hj rfl
   obtain ⟨emb, hinj, -, hv⟩ := exists_sl3Levi hE rfl (Fin.ne_of_val_ne (by omega)) hc1 hc2 hk'
   have hv1 : ∀ x : F, emb (tv 0 1 x) = rankOneD F hn3 i (tv 0 1 x) := fun x => by
-    rw [(hv x).1, tv01_eq_upperSL2]
+    rw [(hv x).1, LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2]
     exact Steinberg.SpinPlus.x_single hn3 i x
   have hv2 : ∀ x : F, emb (tv 1 0 x) = rankOneD F hn3 i (tv 1 0 x) := fun x => by
-    rw [(hv x).2.1, tv10_eq_lowerSL2]
+    rw [(hv x).2.1, LocalAnalysis.WeakClosure81.tv_one_zero_eq_lowerSL2]
     exact Steinberg.SpinPlus.x_neg_single hn3 i x
   have hv3 : ∀ x : F, emb (tv 1 2 x) = rankOneD F hn3 j (tv 0 1 x) := fun x => by
-    rw [(hv x).2.2.1, tv01_eq_upperSL2]
+    rw [(hv x).2.2.1, LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2]
     exact Steinberg.SpinPlus.x_single hn3 j x
   have hv4 : ∀ x : F, emb (tv 2 1 x) = rankOneD F hn3 j (tv 1 0 x) := fun x => by
-    rw [(hv x).2.2.2, tv10_eq_lowerSL2]
+    rw [(hv x).2.2.2, LocalAnalysis.WeakClosure81.tv_one_zero_eq_lowerSL2]
     exact Steinberg.SpinPlus.x_neg_single hn3 j x
   have hri := spinGroupMap_plusToMinus_rankOneD n hn3 b c hi
   have hrj := spinGroupMap_plusToMinus_rankOneD n hn3 b c hj
@@ -358,7 +339,7 @@ theorem weakCT_spinMinus_even {n f : ℕ} (hadm : StatedLieAdmissible .POmegaMin
     refine ⟨k₁, ⟨rLong n b c hk₁ (tv 0 1 1), rLong_upper hirr hk₁ 1⟩, ?_⟩
     rw [(ndL k₁ hk₁).ψp_eq 1]
     intro h
-    exact tv_zero_one_one_ne_one (hρLinj k₁ hk₁ (h.trans (map_one _).symm))
+    exact ClassicalInvolution.WeakCT.tv01_ne_one (hρLinj k₁ hk₁ (h.trans (map_one _).symm))
   have hloc : ∀ i j : Fin (minusDatum n hirr).rank, i ≤ j →
       ∃ (E : LeviEmbedding (minusDatum n hirr) i j) (φ : E.L →* X), ∀ k, (k = i ∨ k = j) →
       (∀ g : (minusDatum n hirr).rootGroup (Pi.single k 1), φ (E.preimage g) = (nd k).ψp g) ∧

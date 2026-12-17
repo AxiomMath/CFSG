@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res7ProofMemFix
 public import CFSG.RankThree.PartTwo.Sec14.LBNatural
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -194,7 +197,7 @@ omit [Finite G] in
 theorem Base.mk_pow_eq_one (hC : Base A a X) {o y : G}
     (ho : o ∈ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G))) (hy : y ∈ X) {k : ℕ}
     (hk : (o * y) ^ k = 1) : (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) ⟨y, hy⟩) ^ k = 1 := by
-  obtain ⟨n', hn', hpow⟩ := Item148PtRes.exists_pow_eq_mul hC.X_le_normalizer_O ho hy k
+  obtain ⟨n', hn', hpow⟩ := mul_pow_mem_of_normalizing hC.X_le_normalizer_O ho hy k
   have h1 : y ^ k = n'⁻¹ := by
     have h2 : n' * y ^ k = 1 := by rw [← hpow, hk]
     exact eq_inv_of_mul_eq_one_right h2
@@ -211,7 +214,7 @@ theorem Base.le_normalizer_sup_XW (hC : Base A a X)
         Subgroup G) : Set G) := by
   have hXWN := (XW_le X W).trans hC.X_le_normalizer_O
   exact sup_le (Item148PtRes.le_normalizer_sup_left hXWN)
-    (le_normalizer_sup (A := X) hC.X_le_normalizer_O (le_normalizer_XW X hW))
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := X) hC.X_le_normalizer_O (le_normalizer_XW X hW))
 
 omit [Finite G] in
 theorem Base.mul_mem_sup_XW {W : Subgroup (↥X ⧸ aschbacherSolvableCore 3 ↥X)} {o y : G}
@@ -227,7 +230,7 @@ theorem Base.mk_mem_of_mem_sup_XW (hC : Base A a X)
     (ho : o ∈ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G))) (hy : y ∈ X)
     (hmeq : m = o * y) : QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) ⟨y, hy⟩ ∈ W := by
   obtain ⟨o', ho', y', hy', rfl⟩ :=
-    Item148PtRes.exists_mul_of_mem_sup ((XW_le X W).trans hC.X_le_normalizer_O) hm
+    Quasithin.SBd8.mem_sup_of_le_normalizer ((XW_le X W).trans hC.X_le_normalizer_O) hm
   have hy'X : y' ∈ X := XW_le X W hy'
   have h1 : y * y'⁻¹ = o⁻¹ * o' := by
     calc y * y'⁻¹ = o⁻¹ * (o * y) * y'⁻¹ := by group
@@ -251,12 +254,12 @@ theorem Ctx.le_sup_XW_of_isPerfect (hC : Ctx A a X U V) {H : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine Res9Pair.le_of_isPerfect_of_forall_pow_mem (p := 3) hHp
     (hHN.trans (hC.le_normalizer_sup_XW hVn)) fun h hh => ?_
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hHN hh)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hHN hh)
   have hfix := hC.sig_fixed hg ho hy
     ((Subgroup.mem_centralizer_singleton_iff.mp (hgH hh)).symm)
   obtain ⟨e, he⟩ := hC.isPair.exists_pow_mem_right_of_fixed
     (sig_pow_three (hC.le_normalizer hg) hg3) hσ hfix
-  obtain ⟨o', ho', hpow⟩ := Item148PtRes.exists_pow_eq_mul hC.X_le_normalizer_O ho hy (3 ^ e)
+  obtain ⟨o', ho', hpow⟩ := mul_pow_mem_of_normalizing hC.X_le_normalizer_O ho hy (3 ^ e)
   refine ⟨e, ?_⟩
   rw [hpow]
   refine Base.mul_mem_sup_XW ho' (pow_mem hy _) ?_
@@ -271,7 +274,7 @@ theorem Ctx.le_sup_XW_of_coprime (hC : Ctx A a X U V) {H : Subgroup G}
     H ≤ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ XW X V := by
   have := hC.isPerfect
   intro h hh
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hHN hh)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hHN hh)
   have hfix := hC.sig_fixed hg ho hy
     ((Subgroup.mem_centralizer_singleton_iff.mp (hgH hh)).symm)
   have hk : Nat.Coprime (orderOf (o * y)) 3 := by
@@ -324,7 +327,7 @@ theorem Base.sig_mem_img (hC : Base A a X) {H : Subgroup G} {g : G}
   have hw' := Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hw)
   have hgN : g ∈ Subgroup.normalizer
       ((pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ H : Subgroup G) : Set G) :=
-    le_normalizer_sup (A := Subgroup.zpowers g)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.zpowers g)
       (Subgroup.zpowers_le.mpr (hC.cent_le_normalizer_O hg)) (Subgroup.zpowers_le.mpr hgH)
       (Subgroup.mem_zpowers g)
   have h1 : sig X g (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) w) =
@@ -342,11 +345,11 @@ theorem Base.exists_mul_of_le_sup (hC : Base A a X) {H : Subgroup G}
     (γ : ↥X ⧸ aschbacherSolvableCore 3 ↥X) : ∃ v ∈ W, ∃ l ∈ img a X H, γ = v * l := by
   obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥X) γ
   have hHM := hHN.trans (hC.le_normalizer_sup_XW hVn)
-  obtain ⟨s, hs, l, hl, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hHM (hXle hy)
+  obtain ⟨s, hs, l, hl, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hHM (hXle hy)
   obtain ⟨o, ho, yv, hyv, rfl⟩ :=
-    Item148PtRes.exists_mul_of_mem_sup ((XW_le X W).trans hC.X_le_normalizer_O) hs
+    Quasithin.SBd8.mem_sup_of_le_normalizer ((XW_le X W).trans hC.X_le_normalizer_O) hs
   obtain ⟨o'', ho'', y'', hy'', hl'⟩ :=
-    Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hHN hl)
+    Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hHN hl)
   have hyvX : yv ∈ X := XW_le X W hyv
   refine ⟨QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) ⟨yv, hyvX⟩, mk_mem_of_mem_XW hyv hyvX,
     QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) ⟨y'', hy''⟩, ?_, ?_⟩
@@ -365,34 +368,17 @@ theorem Base.exists_mul_of_le_sup (hC : Base A a X) {H : Subgroup G}
 
 end Ctx
 
-omit [Finite G] in
-theorem isPerfect_iSup {ι : Sort*} (K : ι → Subgroup G) (h : ∀ i, Group.IsPerfect (K i)) :
-    Group.IsPerfect (⨆ i, K i : Subgroup G) := by
-  rw [Subgroup.isPerfect_iff]
-  refine le_antisymm (Subgroup.commutator_le_self _) (iSup_le fun i => ?_)
-  calc K i = ⁅K i, K i⁆ := (Subgroup.isPerfect_iff.mp (h i)).symm
-    _ ≤ ⁅⨆ i, K i, ⨆ i, K i⁆ := Subgroup.commutator_mono (le_iSup K i) (le_iSup K i)
-
 theorem isPerfect_lB (A B : Subgroup G) : Group.IsPerfect (lB A B) := by
   unfold lB
   refine isPerfect_iSup _ fun b => isPerfect_iSup _ fun d => isPerfect_iSup _ fun L =>
     isPerfect_iSup _ fun _ => ?_
-  exact Sec6.isPerfect_inSubgroup_perfectResidual _
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
+  exact PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
 
 theorem mem_normalizer_lB {A B : Subgroup G} (hB : IsHyperplane A B) {w : G}
     (hw : w ∈ Subgroup.centralizer (A : Set G)) :
     w ∈ Subgroup.normalizer (lB A B : Set G) := by
   have hwN : w ∈ Subgroup.normalizer (A : Set G) := by
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     · have h1 : w * x = x * w := (Subgroup.mem_centralizer_iff.mp hw x hx).symm
       rw [h1, mul_inv_cancel_right]
       exact hx
@@ -432,7 +418,7 @@ theorem mem_normalizer_iSup_lB {A : Subgroup G} {a w : G}
       have h1 := (Subgroup.mem_normalizer_iff.mp (mem_normalizer_lB hD.1 hg) y).mp hy
       exact (le_iSup₂_of_le D hD le_rfl : lB A D ≤ M) h1
     exact hle hx
-  refine mem_normalizer_of_conj_mem (key w hw) fun x hx => ?_
+  refine mem_normalizer_of_conj' (key w hw) fun x hx => ?_
   have := key w⁻¹ (inv_mem hw) x hx
   rwa [inv_inv] at this
 
@@ -474,7 +460,7 @@ theorem le_of_le_sup_normalizer {S O' N T Y : Subgroup G} (hY : Y ≤ S ⊔ O')
     (hO'S : O' ≤ Subgroup.normalizer (S : Set G)) (hSN : S ≤ N) (hYN : Y ≤ N) (hST : S ≤ T)
     (hO'T : O' ⊓ N ≤ T) : Y ≤ T := by
   intro y hy
-  obtain ⟨s, hs, o', ho', rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hO'S (hY hy)
+  obtain ⟨s, hs, o', ho', rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hO'S (hY hy)
   have ho'N : o' ∈ N := by
     have e : o' = s⁻¹ * (s * o') := by group
     rw [e]
@@ -528,7 +514,7 @@ theorem Ctx.le_sup_XW_of_trivOn (hC : Ctx A a X U V) (hAU : ∀ x ∈ A, TrivOn 
   have := hC.isPerfect
   rw [hRR, Subgroup.commutator_le]
   intro r hr x hx
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hRN hr)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hRN hr)
   exact hC.commutator_mem (hC.le_centralizer hx) ho hy
     (hC.isPair.symm.mul_inv_mem_left_of_trivOn_right
       (sig_pow_three (hC.A_le_normalizer hx) (hC.pow_three hx)) (hAU x hx) _)
@@ -540,7 +526,7 @@ theorem Ctx.le_of_le_both (hC : Ctx A a X U V) {H : Subgroup G} (hH3 : ¬ 3 ∣ 
     (hHV : H ≤ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ XW X V) :
     H ≤ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
   intro h hh
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hHN hh)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hHN hh)
   have hU := hC.mk_mem_of_mem_sup_XW (hHU hh) ho hy rfl
   have hV := hC.mk_mem_of_mem_sup_XW (hHV hh) ho hy rfl
   have h1 := hC.isPair.eq_one_of_mem_inf (Subgroup.mem_inf.mpr ⟨hU, hV⟩)
@@ -555,7 +541,7 @@ theorem Ctx.le_sup_of_comm (hC : Ctx A a X U V) {H Lm : Subgroup G} (hH3 : ¬ 3 
     H ≤ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ Lm := by
   have := hC.isPerfect
   intro h hh
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hHN hh)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hHN hh)
   have hU := hC.mk_mem_of_mem_sup_XW (hHU hh) ho hy rfl
   have h1 := hcomm (hC.isPair.mem_commutator_left hU
     (hC.mk_pow_eq_one ho hy (pow_orderOf_eq_one (o * y))) (coprime_orderOf_of_mem hH3 hh))
@@ -587,7 +573,7 @@ theorem Ctx.le_O_of_trivOn_left (hC : Ctx A a X U V) (hAU : ∀ x ∈ A, TrivOn 
   have := hC.isPerfect
   rw [hRR, Subgroup.commutator_le]
   intro r hr x hx
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hRN hr)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hRN hr)
   have hU := hC.mk_mem_of_mem_sup_XW (hRU hr) ho hy rfl
   have hc := hC.isPair.mem_commutator_left hU
     (hC.mk_pow_eq_one ho hy (pow_orderOf_eq_one (o * y))) (coprime_orderOf_of_mem hR3 hr)
@@ -601,7 +587,7 @@ theorem Ctx.commutator_le_O_of_trivOn (hC : Ctx A a X U V) (hAU : ∀ x ∈ A, T
   have := hC.isPerfect
   rw [Subgroup.commutator_le]
   intro m hm x hx
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O hm
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O hm
   exact hC.commutator_mem_O (hC.le_centralizer (hB'A hx)) ho hy
     (hC.isPair.eq_of_trivOn (hAU x (hB'A hx)) (hAV x (hB'A hx)) _)
 
@@ -628,12 +614,12 @@ theorem Base.exists_not_trivOn (hC : Base A a X) {D D' : Subgroup G} (hD : IsHyp
     congrArg Subtype.val (hC.isE27.1.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   have hD'N : D' ≤ Subgroup.normalizer (D : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_of_conj' (fun y hy => ?_) (fun y hy => ?_)
     · rw [hcomm g (hD'.1 hg) y (hD.1 hy), mul_inv_cancel_right]
       exact hy
     · rw [hcomm g⁻¹ (inv_mem (hD'.1 hg)) y (hD.1 hy), inv_mul_cancel_right]
       exact hy
-  obtain ⟨d, hd, e, he, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hD'N (hAle hxA)
+  obtain ⟨d, hd, e, he, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hD'N (hAle hxA)
   rw [sig_mul (hC.A_le_normalizer (hD.1 hd)) (hC.A_le_normalizer (hD'.1 he))]
   exact (hDW d hd).mul (hall e he)
 
@@ -665,7 +651,7 @@ theorem Ctx.le_O_of_isPerfect_both (hC : Ctx A a X U V) {H : Subgroup G}
     sup_le Subgroup.le_normalizer hC.X_le_normalizer_O
   refine Res9Pair.le_of_isPerfect_of_forall_pow_mem (p := 3) hHp (hHN.trans hNO)
     fun h hh => ⟨1, ?_⟩
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hHN hh)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hHN hh)
   have hU := hC.mk_mem_of_mem_sup_XW (hHU hh) ho hy rfl
   have hV := hC.mk_mem_of_mem_sup_XW (hHV hh) ho hy rfl
   have h1 := Subgroup.orderOf_dvd_natCard (U ⊓ V) (Subgroup.mem_inf.mpr ⟨hU, hV⟩)
@@ -675,7 +661,7 @@ theorem Ctx.le_O_of_isPerfect_both (hC : Ctx A a X U V) {H : Subgroup G}
   rw [← map_pow] at h2
   have h3 : (⟨y, hy⟩ : ↥X) ^ 3 = ⟨y ^ 3, pow_mem hy 3⟩ := Subtype.ext (by simp)
   rw [h3, mk_eq_one_iff] at h2
-  obtain ⟨o', ho', hpow⟩ := Item148PtRes.exists_pow_eq_mul hC.X_le_normalizer_O ho hy 3
+  obtain ⟨o', ho', hpow⟩ := mul_pow_mem_of_normalizing hC.X_le_normalizer_O ho hy 3
   rw [pow_one, hpow]
   exact mul_mem ho' (hC.theta_le h2)
 
@@ -698,7 +684,7 @@ theorem Base.le_of_gen (hC : Base A a X)
   have hCAa : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hC.mem)
   have hO'S : O' ≤ Subgroup.normalizer ((O ⊔ M : Subgroup G) : Set G) := fun w hw =>
-    le_normalizer_sup (A := Subgroup.zpowers w)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.zpowers w)
       (Subgroup.zpowers_le.mpr (hC.cent_le_normalizer_O (hCAa (pPrimeCoreOf_le 3 _ hw))))
       (Subgroup.zpowers_le.mpr (mem_normalizer_iSup_lB (pPrimeCoreOf_le 3 _ hw)))
       (Subgroup.mem_zpowers w)

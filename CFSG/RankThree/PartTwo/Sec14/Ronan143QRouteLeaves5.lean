@@ -448,7 +448,7 @@ theorem item1730_of_routeS16_leaves5
     (h142 := h_Concl142R) (h152 := h_Item152R) (h1510 := h_Item1510R) (hbr := h_Step169TwoBridge)
     (h138 := h_Item138N) (hgen := h_KS1517Gen) (h153 := h_Item153MainR) (hobs := h_Claim153ObsR)
     (h1411 := h_Item1411_1R) (hq0 := h_Step1517Q0)
-  have h_Step1518TL := CFSG.RankThree.PartTwo.Sec15.step1518TL_of (h142 := h_Item142R)
+  have h_Step1518TL := CFSG.RankThree.PartTwo.Sec15.step1518TL_of_hessTorus (h142 := h_Item142R)
     (h138 := h_Item138N)
   have h_KS1518Norm := CFSG.RankThree.PartTwo.Sec15.KL3Sub2Proof.ks1518Norm
   have h_Step1518R := CFSG.RankThree.PartTwo.Sec15.step1518R_of_norm (h1516 := h_Step1516R)
@@ -602,7 +602,7 @@ theorem item1730_of_routeS16_leaves5
     (hset := h_Item13SetupAt) (h41 := h_Item4_1LargePrime) (h163 := h_Item163R)
     (hMeets := h_Step163Meets) (h1514 := h_Item1514R)
   have h_KS1615Meet := CFSG.RankThree.PartTwo.Sec16.ks1615Meet
-  have h_Step1616Fix := CFSG.RankThree.PartTwo.Sec16.step1616Fix_of_steps (h1612 := h_Step1612)
+  have h_Step1616Fix := CFSG.RankThree.PartTwo.Sec16.step1616Fix_of_items (h1612 := h_Step1612)
     (h131 := h_Item131) (h138 := h_Item138N)
   have h_Step1616Comm := CFSG.RankThree.PartTwo.Sec16.step1616Comm_of (h1411 := h_Item1411_1R)
   have h_KSL3PiNoSz := CFSG.RankThree.PartTwo.Sec16.kSL3PiNoSz_holds

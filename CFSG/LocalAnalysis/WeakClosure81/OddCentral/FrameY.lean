@@ -1,6 +1,7 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.PropositionS
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.InvSets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup CFSG.LocalAnalysis.WeakClosure81.OddCentral
@@ -45,7 +46,7 @@ theorem commute_of_comm_mem {P Z₀ : Subgroup Y} (hZc : Z₀ ≤ center Y) (hZP
   have hxx : e * (e * x * e⁻¹) * e⁻¹ = x := by
     rw [show e * (e * x * e⁻¹) * e⁻¹ = (e * e) * x * (e * e)⁻¹ by group, he]; group
   rw [hex, hezx] at hxx
-  have hz1 : z = 1 := eq_one_of_sq_of_odd hPodd (hZP h) (by
+  have hz1 : z = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hPodd (hZP h) (by
     calc z * z = z * (z * x) * x⁻¹ := by group
       _ = 1 := by rw [hxx, mul_inv_cancel])
   calc e * x = z * x * e := by rw [← hex]; group

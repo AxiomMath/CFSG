@@ -48,7 +48,7 @@ open CFSG.KC.Enum CFSG.KC.Fi23K CFSG.KC.Fi23Five CFSG.KS.Raw.Orb
 theorem cntL_cons (q : Nat → Bool) (r : Nat) (L : List Nat) :
     cntL q (r :: L) = if q r = true then cntL q L + 1 else cntL q L := by
   have e : cntL q (r :: L) = strictN (cntL q L) fun n => nIf(q r, Nat.succ n, n) := rfl
-  rw [e, strictN_eq, nIf_eq]
+  rw [e, KS.QMdlK.strictN_q, SlpM.chk_nIf]
 
 theorem cntL_eq (q : Nat → Bool) : ∀ L : List Nat, cntL q L = L.countP q
   | [] => rfl

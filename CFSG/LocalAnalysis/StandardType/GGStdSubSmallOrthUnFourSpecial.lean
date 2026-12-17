@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnFourFixed
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -74,7 +75,7 @@ theorem normConcl_of_special_four {p n : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {Y 
       congrArg Subtype.val (LinearEquiv.congr_fun (MonoidHom.mem_ker.mp hg) ⟨u, hu⟩)
     have hgz : (g : V ≃ₗ[K] V) ∈ Subgroup.zpowers a := by
       refine hE.A_cent g g.2 fun d hd => ?_
-      exact commute_of_fix_orbit hx hh (hcomm g g.2) hgU (commutator_self_le _ (hX hd))
+      exact commute_of_fix_orbit hx hh (hcomm g g.2) hgU (Subgroup.commutator_le_self _ (hX hd))
     by_contra hg1
     have hg1' : (g : V ≃ₗ[K] V) ≠ 1 := fun e => hg1 (Subtype.ext e)
     have hgp : (g : V ≃ₗ[K] V) ^ p = 1 := S.elem.2 _ g.2
@@ -190,7 +191,7 @@ theorem normConcl_of_special_four {p n : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {Y 
     subst hp3
     have hsolv := hSU K hK2 V Q a hx h hh hne hself hm3
     have : Group.IsSolvable (specialBlock Q a h) := hsolv
-    exact (not_isSolvable_of_isQuasisimple hE.D_qs
+    exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hE.D_qs
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hDF))).elim
 
 end FourSpecial

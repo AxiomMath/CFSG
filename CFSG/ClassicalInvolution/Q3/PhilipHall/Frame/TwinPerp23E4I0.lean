@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEHullKey
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Transport217
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent3Fam
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Core
 
 public section
 
@@ -36,14 +38,14 @@ theorem exists_sylow_hull (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpo
     exact x.2
   have hXn : X ≤ Subgroup.normalizer (L : Set G) := by
     intro x hx
-    apply mem_normalizer_of_conjSub_eq
+    apply Sec13.e4_mem_normalizer_of_conjSub_eq
     have h := conjSub_map X.subtype (⟨x, hx⟩ : ↥X) (coreHull Ω w)
     rw [conjSub_coreHull hΩ hc2] at h
     exact h
   have hV : IsSylow2In (S' : Subgroup G) X :=
     ⟨hS'w, S'.isPGroup, fun V _ hV2 hle => le_antisymm (S'.maximal_isPGroup.2 hV2 hle) hle⟩
   have hsyl : IsSylow2In ((S' : Subgroup G) ⊓ L) L :=
-    isSylow2In_inf_of_le_normalizer hV hLX hXn
+    Sec7.isSylow2In_inf_of_normal hV hLX hXn
   set P₁ : Subgroup ↥(coreHull Ω w) := (S' : Subgroup G).comap (secEmb Ω w) with hP₁
   have hP₁2 : IsPGroup 2 ↥P₁ := S'.isPGroup.comap_of_injective _ secEmb_injective
   have hmap : P₁.map (secEmb Ω w) = (S' : Subgroup G) ⊓ L := by
@@ -100,7 +102,7 @@ theorem hull_cover (hΩ : HypOmegaGen Ω)
   have hJJ' : J' = J := Sec6Gen.eq_of_le_of_le hΩ hJ' hJ hU2 h4 (hUR'.trans hR'J'.1) hUJ
   have hR'J : IsSylow2In R' J := hJJ' ▸ hR'J'
   have hTcard : Nat.card ↥T = 2 * Nat.card ↥U := by rw [hTJ.natCard_eq hR'J, hcard]
-  have hidx : U.relIndex T = 2 := AscAET.relIndex_eq_two_of_card hUT hTcard
+  have hidx : U.relIndex T = 2 := relIndex_eq_two_of_card hUT hTcard
   exact ⟨J, hJtq, T, hTJ, hTc, mem_RSet_of_isSylow2In hJ hTJ, hUT, hUT.trans hP.1,
     hullpf_mem_USet_hullFam hΩ hc2 hJtq hP hUT hcyc hidx⟩
 

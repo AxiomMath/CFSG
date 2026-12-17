@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Frame
 public import CFSG.HardMathSupport.Dickson.Bal207.SU38D4
 import CFSG.HardMathSupport.Dickson.Bal207.D4Eight
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem su38FrameD4_of_torus (hTor : OrthFix.OrthSU38ToralInput)
       Subtype.ext (by rw [Subgroup.coe_pow]; exact ctx.scp.2.1.2 a (ctx.le haA))
     rw [← map_pow, h3, map_one]
   have hβ1 : uniAut e ⟨a, ha⟩ ≠ 1 := fun h1 =>
-    not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1
+    not_mem_centralizer_of_faithful ctx.disj haA ha1
       (mem_centralizer_of_uniAut_eq_one e hKq.1 ha h1)
   have hat : uniAut e ⟨a, ha⟩ = MulAut.conj (e s) := by
     show MulAut.congr e (actHom K ⟨a, ha⟩) = _

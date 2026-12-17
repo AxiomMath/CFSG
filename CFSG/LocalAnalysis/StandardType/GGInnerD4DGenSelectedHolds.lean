@@ -39,11 +39,6 @@ private abbrev ltrdg1_PlusG (r : ℕ) (K : Type) [Field K] : Type :=
 private abbrev ltrdg1_MinusG (r : ℕ) (K : Type) [Field K] (b c : K) : Type :=
   LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (r - 1) b c))
 
-private lemma ltrdg1_congr_conj {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (g : X) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 private lemma ltrdg1_ggInducedAut_trans {X R S : Type} [Group X] [Group R] [Group S]
     (θ : X ⧸ Subgroup.center X ≃* R) (e : R ≃* S) (σ : MulAut X) :
     ggInducedAut (θ.trans e) σ = MulAut.congr e (ggInducedAut θ σ) := by
@@ -57,7 +52,7 @@ private lemma ltrdg1_inducedInn_trans {X R S : Type} [Group X] [Group R] [Group 
   intro a ha
   obtain ⟨g, hg⟩ := h a ha
   refine ⟨e g, ?_⟩
-  rw [ltrdg1_ggInducedAut_trans, ← hg, ltrdg1_congr_conj]
+  rw [ltrdg1_ggInducedAut_trans, ← hg, congr_conj']
 
 private lemma ltrdg1_plus_part {X : Type} [Group X] (A : Subgroup (MulAut X))
     (r n : ℕ) (K : Type) [Field K] [Finite K]
@@ -75,7 +70,7 @@ private lemma ltrdg1_plus_part {X : Type} [Group X] (A : Subgroup (MulAut X))
         ggInducedAut (θ.trans e) σ = MulAut.congr e (ggInducedAut θ σ) := by
   let e := CFSG.LocalAnalysis.GLTheoremA.T171Sh.orthModelEquivPlus r K
   let Q := CFSG.LieType.Universal.Spin.quadPlus r K
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hQ : (QuadraticMap.polarBilin Q).Nondegenerate :=
     CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus r K
   have hT : ∃ U : Submodule K (Fin r ⊕ Fin r → K), Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0 :=
@@ -103,7 +98,7 @@ private lemma ltrdg1_minus_part {X : Type} [Group X] (A : Subgroup (MulAut X))
         ggInducedAut (θ.trans e) σ = MulAut.congr e (ggInducedAut θ σ) := by
   let e := CFSG.LocalAnalysis.GLTheoremA.T171Sh.orthModelEquivMinus r K b c
   let Q := CFSG.LieType.Universal.Spin.quadMinus r K b c
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hQ : (QuadraticMap.polarBilin Q).Nondegenerate :=
     CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite r K hbc
   have hT : ∃ U : Submodule K (Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2 → K),

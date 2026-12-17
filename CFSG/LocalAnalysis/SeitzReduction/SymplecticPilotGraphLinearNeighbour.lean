@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryLift
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaNormal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -101,10 +104,10 @@ theorem exists_conjAut_dualAut_normalForm {r e : ℕ} (hr : 3 ≤ r)
         (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv
           (CFSG.ComponentClassification.CatalogueBLinearHigherB.nativeEquiv r F) _).trans
           (MulEquiv.subgroupCongr (congrArg fixedSubgroup hgf))
-      have hfix' := LieType.CurtisTits.lieModel_of_mulEquiv Ψ hfix
+      have hfix' := LieModel.of_mulEquiv Ψ hfix
       obtain ⟨hadm', hm'⟩ := hP ⊤ (isPComponent_top_of_lieModel_PSp hfix')
       exact false_of_lieModel_ne_PSp (sp2mEvenTypeDetClassical m) hfix' (Or.inl (by decide))
-        (by decide) hadm' (LieType.CurtisTits.lieModel_of_mulEquiv Subgroup.topEquiv hm')
+        (by decide) hadm' (LieModel.of_mulEquiv Subgroup.topEquiv hm')
 
 section Lift
 
@@ -122,7 +125,7 @@ theorem exists_surjective_neighbourCore_linearUnitary {m f : ℕ} (hset : SeitzS
         (∀ y, ρ ((centralizerPerfectCore X).normalizerMonoidHom ⟨t, hN⟩ y) = τ (ρ y)) ∧
         τ * τ = 1 ∧ τ ∉ (MulAut.conj : S →* MulAut S).range ∧
         LieModel (fixedSubgroup τ) .PSp m 2 f := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
@@ -210,7 +213,7 @@ theorem exists_surjective_neighbourCore_linearUnitary {m f : ℕ} (hset : SeitzS
     fun y => ?_, ?_, fun hin => ?_, hov.2.2.2⟩
   · rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
-    exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center qh hqker hx
+    exact mem_center_of_map_mem_center qh hqker hx
   · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hθ, centerQuotientAut_mk]
   · rw [← F4Pilot.centerQuotientAut_mul, hτK2, F4Pilot.centerQuotientAut_one]
   · exact hov.1 (F4Pilot.mem_range_conj_of_centerQuotientAut (MonoidHom.id Kb)

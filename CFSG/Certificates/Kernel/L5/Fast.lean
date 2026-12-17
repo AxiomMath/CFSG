@@ -11,13 +11,6 @@ instance : Small 16 := ⟨by decide⟩
 
 variable {n : Nat} [Small n]
 
-theorem map_cOf_ev (L : List (Equiv.Perm (Fin n))) : (L.map cOf).map ev = L := by
-  rw [List.map_map]
-  conv_rhs => rw [← List.map_id L]
-  congr 1
-  funext σ
-  exact ev_cOf σ
-
 theorem closureStep_map_ev (gs l : List (CV n)) :
     CFSG.GH74.GLS.C3.Layer2.Model.closureStep (gs.map ev) (l.map ev) =
       (CFSG.GH74.GLS.C3.Layer2.Model.closureStep gs l).map ev := by

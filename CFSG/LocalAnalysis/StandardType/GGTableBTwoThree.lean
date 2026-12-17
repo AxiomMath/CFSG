@@ -22,11 +22,11 @@ theorem recipeLinear_tableB_two {d N : ℕ} (hd : 2 ≤ d) (hN : N = 2) {Q : Lar
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
   rcases (show d ≤ 5 ∨ 6 ≤ d by omega) with hd5 | hd6
-  · exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggBstarBound_of_mulEquiv (recipeEquiv d K) hI (ggBstarBound_two_small hK (by omega) hd5),
       ggEndNode_of_mulEquiv (recipeEquiv d K) hI (ggEndNode_two_small hK (by omega) hd5)⟩
-  · exact ⟨d / 2, ggTorusLift_of_mulEquiv (recipeEquiv d K) (ggTorusLift_two hK (by omega)),
+  · exact ⟨d / 2, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K) (ggTorusLift_two hK (by omega)),
       ggBstarBound_of_mulEquiv (recipeEquiv d K) hI (ggBstarBound_two hK (by omega)),
       ggEndNode_of_mulEquiv (recipeEquiv d K) hI (ggEndNode_two hK hd6)⟩
 

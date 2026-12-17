@@ -15,6 +15,11 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.ExcFiveToralAux
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
+import CFSG.Mathlib.Algebra.Polynomial.Div
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -290,7 +295,7 @@ theorem toral_over_closure_of_rank_le_card
       (lt_of_lt_of_le (pow_pos hp.pos _) hcard).ne'
     exact Set.toFinite _
   obtain ⟨K₁, hK₁, -, hq, hdesc⟩ := exists_descent_subgroup (ℓ := 2) (r := p) hp2.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hA hAfin ∅ (le_refl 1)
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hA hAfin ∅ (le_refl 1)
   have : Finite K₁ := hK₁
   set ι := K₁.subtype
   have hA₁C : A.comap (baseChangeGL ι) ≤ adjointGroup τ K₁ := comap_le_adjointGroup ι hdesc
@@ -392,7 +397,7 @@ theorem exists_langDatum_of_toral_conj
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hn : ∀ x : E,
       (g⁻¹ * entrywiseFrobGL τ L 2 (f : ℕ) g) *
@@ -533,24 +538,7 @@ open Polynomial Matrix
 
 
 
-private lemma ggA5q_d_pos {d : ℕ} (hdeg : (cyclotomic d ℚ).natDegree = 2) : 0 < d := by
-  rw [natDegree_cyclotomic] at hdeg
-  exact Nat.pos_of_ne_zero fun hd => by subst hd; simp at hdeg
-
-private lemma ggA5q_aeval_mapMatrix {R S : Type*} [CommRing R] [CommRing S]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (f : R →+* S)
-    (M : Matrix ι ι R) (p : R[X]) :
-    aeval (M.map f) (p.map f) = (aeval M p).map f := by
-  have key := Polynomial.map_aeval_eq_aeval_map
-    (R := R) (S := Matrix ι ι R) (T := S) (U := Matrix ι ι S)
-    (φ := f) (ψ := RingHom.mapMatrix f) ?_ p M
-  · simpa [RingHom.mapMatrix_apply] using key.symm
-  · ext r a b
-    by_cases hab : a = b
-    · simp [RingHom.mapMatrix_apply, Matrix.algebraMap_matrix_apply, hab]
-    · simp [RingHom.mapMatrix_apply, Matrix.algebraMap_matrix_apply, hab]
-
-private lemma ggA5q_minpoly_rat {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] {d : ℕ}
+public lemma ggA5q_minpoly_rat {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] {d : ℕ}
     (hd : 0 < d) (M : Matrix ι ι ℤ) (h : aeval M (cyclotomic d ℤ) = 0) :
     minpoly ℚ (M.map (Int.castRingHom ℚ)) = cyclotomic d ℚ := by
   have hq : aeval (M.map (Int.castRingHom ℚ)) (cyclotomic d ℚ) = 0 := by
@@ -561,7 +549,7 @@ private lemma ggA5q_minpoly_rat {ι : Type*} [Fintype ι] [DecidableEq ι] [None
   exact (minpoly.eq_of_irreducible_of_monic (Polynomial.cyclotomic.irreducible_rat hd) hq
     (Polynomial.cyclotomic.monic d ℚ)).symm
 
-private lemma ggA5q_charpoly_dvd_pow_rat {ι : Type*} [Fintype ι] [DecidableEq ι] {d m : ℕ}
+public lemma ggA5q_charpoly_dvd_pow_rat {ι : Type*} [Fintype ι] [DecidableEq ι] {d m : ℕ}
     (_hd : 0 < d) (hcard : Fintype.card ι = 2 * m)
     (Mq : Matrix ι ι ℚ) (hmin : minpoly ℚ Mq = cyclotomic d ℚ) :
     Mq.charpoly ∣ (cyclotomic d ℚ) ^ (2 * m) := by
@@ -582,10 +570,10 @@ private lemma ggA5q_charpoly_dvd_pow_rat {ι : Type*} [Fintype ι] [DecidableEq 
     intro a ha
     have hev : Module.End.HasEigenvalue (Matrix.toLin' Mc) a := by
       rw [Module.End.hasEigenvalue_iff_isRoot_charpoly]
-      rwa [Matrix.charpoly_toLin']
+      rwa [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin]
     have hminroot : (minpoly ℂ (Matrix.toLin' Mc)).IsRoot a :=
       (Module.End.hasEigenvalue_iff_isRoot).mp hev
-    rw [Matrix.minpoly_toLin'] at hminroot
+    rw [Matrix.toLin'_apply', Matrix.minpoly_mulVecLin] at hminroot
     exact hminroot.dvd hminc
   have hf0 : Mc.charpoly ≠ 0 := (Matrix.charpoly_monic Mc).ne_zero
   have hg0 : gc ≠ 0 := (Polynomial.cyclotomic.monic d ℂ).ne_zero
@@ -617,7 +605,7 @@ private lemma ggA5q_charpoly_dvd_pow_rat {ι : Type*} [Fintype ι] [DecidableEq 
   rw [hmapf, hmapg] at hdvdc
   exact (Polynomial.map_dvd_map' (algebraMap ℚ ℂ)).mp hdvdc
 
-private lemma ggA5q_charpoly_eq_rat {ι : Type*} [Fintype ι] [DecidableEq ι] {d m : ℕ}
+public lemma ggA5q_charpoly_eq_rat {ι : Type*} [Fintype ι] [DecidableEq ι] {d m : ℕ}
     (hdeg : (cyclotomic d ℚ).natDegree = 2) (hcard : Fintype.card ι = 2 * m)
     (Mq : Matrix ι ι ℚ) (hmin : minpoly ℚ Mq = cyclotomic d ℚ) :
     Mq.charpoly = (cyclotomic d ℚ) ^ m := by
@@ -638,7 +626,7 @@ private lemma ggA5q_charpoly_eq_rat {ι : Type*} [Fintype ι] [DecidableEq ι] {
     omega
   rw [heq, him]
 
-private theorem ggA5r1_charpoly_eq_cyclotomic_pow {ι : Type} [Fintype ι] [DecidableEq ι] {d m : ℕ}
+public theorem ggA5r1_charpoly_eq_cyclotomic_pow {ι : Type} [Fintype ι] [DecidableEq ι] {d m : ℕ}
     (hdeg : (cyclotomic d ℚ).natDegree = 2) (hcard : Fintype.card ι = 2 * m)
     (M : Matrix ι ι ℤ) (h : aeval M (cyclotomic d ℤ) = 0) :
     M.charpoly = (cyclotomic d ℤ) ^ m := by
@@ -993,7 +981,7 @@ private lemma ggA5r_charpoly_four :
   · decide
   · exact ggA5r_aeval_four
 
-private lemma ggA5r_orderOf_eq_of_matrix {w : WeylGroup .E8} {d : ℕ} (hd : 0 < d)
+public lemma ggA5r_orderOf_eq_of_matrix {w : WeylGroup .E8} {d : ℕ} (hd : 0 < d)
     {M : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ} (hM : weylMatrix w = M)
     (hdec : M ^ d = 1) (hne : ∀ m, 0 < m → m < d → M ^ m ≠ 1) :
     orderOf w = d := by
@@ -1060,46 +1048,11 @@ open scoped Matrix
 
 
 
-private theorem ggA5a8_rootMultiplicity_pow {R : Type*} [CommRing R] [IsDomain R]
-    (P : R[X]) (hP : P ≠ 0) (a : R) (m : ℕ) :
-    (P ^ m).rootMultiplicity a = m * P.rootMultiplicity a := by
-  induction m with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero n hP) hP), ih,
-        Nat.succ_mul]
-
-private theorem ggA5a8_charpoly_modMat_transpose {τ : Tag} (p : ℕ)
+public theorem ggA5a8_charpoly_modMat_transpose {τ : Tag} (p : ℕ)
     (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) :
     ((modMat p M)ᵀ).charpoly = (M.charpoly).map (Int.castRingHom (ZMod p)) := by
   rw [Matrix.charpoly_transpose]
   simpa only [modMat] using Matrix.charpoly_map M (Int.castRingHom (ZMod p))
-
-private theorem ggA5a8_cyclotomic_rootMultiplicity_le_one {p d q : ℕ} (hp : p.Prime)
-    (hq : orderOf (q : ZMod p) = d) :
-    (cyclotomic d (ZMod p)).rootMultiplicity (q : ZMod p) ≤ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rcases eq_or_ne d 0 with rfl | hd
-  · rw [Polynomial.cyclotomic_zero, ← Polynomial.C_1, Polynomial.rootMultiplicity_C]
-    exact Nat.zero_le 1
-  · have hd0 : 0 < d := Nat.pos_of_ne_zero hd
-    have hpr : IsPrimitiveRoot (q : ZMod p) d := IsPrimitiveRoot.iff_orderOf.mpr hq
-    have hq0 : (q : ZMod p) ≠ 0 := hpr.ne_zero hd
-    have hdvd : d ∣ p - 1 := by
-      rw [← hq]
-      exact ZMod.orderOf_dvd_card_sub_one hq0
-    have hp1 : 0 < p - 1 := Nat.sub_pos_of_lt hp.one_lt
-    have hpd : ¬ p ∣ d := by
-      intro h
-      have := Nat.le_of_dvd hd0 h
-      have := Nat.le_of_dvd hp1 hdvd
-      omega
-    have hNe : NeZero (d : ZMod p) := ⟨fun h => hpd ((ZMod.natCast_eq_zero_iff d p).1 h)⟩
-    have : NeZero (d : ZMod p) := hNe
-    have hsep := Polynomial.separable_cyclotomic d (ZMod p)
-    have hroot : IsRoot (cyclotomic d (ZMod p)) (q : ZMod p) :=
-      Polynomial.isRoot_cyclotomic_iff.mpr hpr
-    exact Polynomial.rootMultiplicity_le_one_of_separable hsep (q : ZMod p)
 
 private theorem ggA5a8_finrank_eigenspace_le {K : Type*} [Field K] {n : ℕ}
     {A : Matrix (Fin n) (Fin n) K} {d m : ℕ} {q : K}
@@ -1109,12 +1062,12 @@ private theorem ggA5a8_finrank_eigenspace_le {K : Type*} [Field K] {n : ℕ}
   have hle : Module.finrank K (Module.End.eigenspace (Matrix.toLin' A) q) ≤
       A.charpoly.rootMultiplicity q := by
     have h := LinearMap.finrank_eigenspace_le (Matrix.toLin' A) q
-    rwa [Matrix.charpoly_toLin'] at h
+    rwa [Matrix.toLin'_apply' A, Matrix.charpoly_mulVecLin] at h
   calc Module.finrank K (Module.End.eigenspace (Matrix.toLin' A) q)
       ≤ A.charpoly.rootMultiplicity q := hle
     _ = ((cyclotomic d K) ^ m).rootMultiplicity q := by rw [hM]
     _ = m * (cyclotomic d K).rootMultiplicity q :=
-        ggA5a8_rootMultiplicity_pow (cyclotomic d K) (Polynomial.cyclotomic.monic d K).ne_zero q m
+        ggB2c_rootMultiplicity_pow (cyclotomic d K) (Polynomial.cyclotomic.monic d K).ne_zero q m
     _ ≤ m * 1 := Nat.mul_le_mul_left m hroot
     _ = m := mul_one m
 
@@ -1128,7 +1081,7 @@ private theorem ggA5a8_natCard_eigenspace_le {K : Type*} [Field K] [Fintype K] {
       Nat.card (Module.End.eigenspace (Matrix.toLin' A) q) := by
     apply Nat.card_congr
     exact Equiv.subtypeEquivRight (fun z => by
-      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply])
+      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply])
   have hcardpow : Nat.card (Module.End.eigenspace (Matrix.toLin' A) q) =
       Nat.card K ^ Module.finrank K (Module.End.eigenspace (Matrix.toLin' A) q) :=
     Module.natCard_eq_pow_finrank
@@ -1146,7 +1099,7 @@ theorem card_eigenspace_le_of_charpoly {τ : Tag} {p : ℕ} (hp : p.Prime) {d m 
     rw [ggA5a8_charpoly_modMat_transpose p M, hM, Polynomial.map_pow,
       Polynomial.map_cyclotomic_int]
   have hfin := ggA5a8_finrank_eigenspace_le (K := ZMod p) (A := (modMat p M)ᵀ)
-    (q := (q : ZMod p)) hchar (ggA5a8_cyclotomic_rootMultiplicity_le_one hp hq)
+    (q := (q : ZMod p)) hchar (ggB2c_cyclotomic_rootMultiplicity_le_one hp hq)
   have hnat := ggA5a8_natCard_eigenspace_le (K := ZMod p) ((modMat p M)ᵀ) (q : ZMod p) hfin
   rwa [Nat.card_zmod] at hnat
 
@@ -1171,17 +1124,6 @@ private lemma ggA5a9_ordE8_eq_prod (q : ℕ) :
     ordE8 q = q ^ 120 * (ggA5a9_E8list.map fun e => q ^ e - 1).prod := by
   simp only [ggA5a9_E8list, ordE8, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   ring
-
-private lemma ggA5a9_ordProj_list_prod (p : ℕ) (L : List ℕ) (hL : ∀ x ∈ L, x ≠ 0) :
-    p ^ (L.prod).factorization p = (L.map fun x => p ^ x.factorization p).prod := by
-  induction L with
-  | nil => simp
-  | cons a t ih =>
-      have ha : a ≠ 0 := hL a (by simp)
-      have ht : ∀ x ∈ t, x ≠ 0 := fun x hx => hL x (by simp [hx])
-      have htprod : t.prod ≠ 0 := List.prod_ne_zero fun h0 => ht 0 h0 rfl
-      rw [List.prod_cons, List.map_cons, List.prod_cons,
-        Nat.ordProj_mul p ha htprod, ih ht]
 
 private lemma ggA5a9_not_dvd_ratio {p d m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : d = 3 ∨ d = 4 ∨ d = 6) (hpd : d ∣ p - 1)
@@ -1231,8 +1173,8 @@ private lemma ggA5a9_factorization_eq {p q d : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   have hLpow : p ^ ((ordE8 q).factorization p) = p ^ (4 * (q ^ d - 1).factorization p) := by
     rw [ggA5a9_ordE8_eq_prod q]
     rw [Nat.ordProj_mul p (pow_ne_zero 120 (by omega)) hnonzero]
-    rw [ordProj_eq_one_of_not_dvd' (fun h => hpq (hp.dvd_of_dvd_pow h)), one_mul]
-    rw [ggA5a9_ordProj_list_prod p _ (fun x hx => by
+    rw [ordProj_eq_one (fun h => hpq (hp.dvd_of_dvd_pow h)), one_mul]
+    rw [ordProj_list_prod p _ (fun x hx => by
       obtain ⟨e, he, rfl⟩ := List.mem_map.1 hx
       have he0 : e ≠ 0 := ggA5a9_mem_E8list he
       have hlt : 1 < q ^ e := Nat.one_lt_pow he0 (by omega)
@@ -1295,7 +1237,7 @@ open scoped Matrix
 
 
 
-private theorem ggA5b1_weylMatrix_eq_of_mulVec {τ : Tag} {w : WeylGroup τ}
+public theorem ggA5b1_weylMatrix_eq_of_mulVec {τ : Tag} {w : WeylGroup τ}
     {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} (hM : ∀ u, w • u = M *ᵥ u) :
     M = weylMatrix w := by
   refine Matrix.ext_of_mulVec_single fun j => ?_
@@ -1329,7 +1271,7 @@ private theorem ggA5b1_three_lt_p {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {K :
   have hle : d ≤ p - 1 := Nat.le_of_dvd hp1 hdvd
   rcases hd with rfl | rfl | rfl <;> omega
 
-private theorem ggA5b1_entrywiseHom_baseChangeGL_fixed
+public theorem ggA5b1_entrywiseHom_baseChangeGL_fixed
     {K L : Type} [Field K] [Finite K]
     [Field L] (ι : K →+* L) (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K) {τ : Tag}
     (y : ModGL τ K) :
@@ -1342,7 +1284,7 @@ private theorem ggA5b1_entrywiseHom_baseChangeGL_fixed
   have hcomp : Fr.comp ι = ι := by
     ext c
     rw [RingHom.comp_apply, hFr, ← map_pow, hpow]
-  rw [units_map_entrywiseHom_eq_baseChangeGL Fr (baseChangeGL ι y),
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL Fr (baseChangeGL ι y),
     baseChangeGL_baseChangeGL ι Fr y, hcomp]
 
 

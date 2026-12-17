@@ -23,7 +23,7 @@ namespace LevTwoType
 @[expose] def pair : (T : LevTwoType) → Matrix (Fin T.n) (Fin T.n) ℤ
   | A n => CartanMatrix.A n
   | B n => CartanMatrix.B n
-  | D n => CartanMatrix.D n
+  | D n => (CartanMatrix.D n).submatrix Fin.rev Fin.rev
   | E6 => CartanMatrix.E 6
   | E7 => CartanMatrix.E 7
   | E8 => CartanMatrix.E 8
@@ -49,7 +49,7 @@ namespace LevTwoType
 theorem pairFT : ∀ T : LevTwoType, TauCeti.IsFiniteType T.pair
   | A n => TauCeti.isFiniteType_cartanMatrix_A n
   | B n => TauCeti.isFiniteType_cartanMatrix_B n
-  | D n => TauCeti.isFiniteType_cartanMatrix_D n
+  | D n => (TauCeti.isFiniteType_cartanMatrix_D n).submatrix Fin.rev_injective
   | E6 => by
       have h := TauCeti.DynkinType.isFiniteType_cartanMatrix_E6
       rw [TauCeti.DynkinType.cartanMatrix_E6] at h

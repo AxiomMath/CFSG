@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineFiveSteps
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -8,26 +10,6 @@ namespace CFSG.LocalAnalysis.AGL81I.Section3
 
 open CFSG.Open
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem eq_of_conj_eq {X : Type} [Group X] {K : Subgroup X} (hZ : Subgroup.center ↥K = ⊥)
-    {k k' : X} (hk : k ∈ K) (hk' : k' ∈ K) (h : ∀ c ∈ K, k * c * k⁻¹ = k' * c * k'⁻¹) :
-    k = k' := by
-  have hmem : (⟨k⁻¹ * k', K.mul_mem (K.inv_mem hk) hk'⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro c
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    calc (c : X) * (k⁻¹ * k') = k⁻¹ * (k * c * k⁻¹) * k' := by group
-      _ = k⁻¹ * (k' * c * k'⁻¹) * k' := by rw [h c c.2]
-      _ = k⁻¹ * k' * c := by group
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact inv_mul_eq_one.mp (congrArg Subtype.val hmem)
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {H L : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hL : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hL ⊢
-  rw [Subgroup.map_sup, hH, hL]
 
 namespace ThreeNineHyp
 
@@ -62,7 +44,7 @@ theorem exists_barE (h : ThreeNineHyp K E D X₁ p d) (hZ : Subgroup.center ↥K
   choose k hkK hk using fun x : ↥E => h.exists_inner_of_mem_E hout x.2
   have hmul : ∀ x y : ↥E, k (x * y) = k x * k y := by
     intro x y
-    refine eq_of_conj_eq hZ (hkK (x * y)) (K.mul_mem (hkK x) (hkK y)) fun c hc => ?_
+    refine eq_of_act_eq hZ (hkK (x * y)) (K.mul_mem (hkK x) (hkK y)) fun c hc => ?_
     have hyc : (y : X) * c * (y : X)⁻¹ ∈ K := by
       rw [hk y c hc]
       exact K.mul_mem (K.mul_mem (hkK y) hc) (K.inv_mem (hkK y))
@@ -72,7 +54,7 @@ theorem exists_barE (h : ThreeNineHyp K E D X₁ p d) (hZ : Subgroup.center ↥K
       _ = k x * (k y * c * (k y)⁻¹) * (k x)⁻¹ := by rw [hk x _ hyc, hk y c hc]
       _ = k x * k y * c * (k x * k y)⁻¹ := by group
   have hk1 : k 1 = 1 :=
-    eq_of_conj_eq hZ (hkK 1) K.one_mem fun c hc => by rw [← hk 1 c hc]; simp
+    eq_of_act_eq hZ (hkK 1) K.one_mem fun c hc => by rw [← hk 1 c hc]; simp
   let φ : ↥E →* ↥K :=
     { toFun := fun x => ⟨k x, hkK x⟩
       map_one' := Subtype.ext hk1
@@ -164,7 +146,7 @@ theorem exists_barE (h : ThreeNineHyp K E D X₁ p d) (hZ : Subgroup.center ↥K
       refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
       intro b hb
       exact (hBc b hb n n.2).symm
-    exact h.normQ (A ⊔ B) hQ hEQ ⟨mem_normalizer_sup hnA hnB, (le_sup_left : K ≤ K ⊔ D) n.2⟩
+    exact h.normQ (A ⊔ B) hQ hEQ ⟨mem_normalizer_sup' hnA hnB, (le_sup_left : K ≤ K ⊔ D) n.2⟩
 
 end ThreeNineHyp
 

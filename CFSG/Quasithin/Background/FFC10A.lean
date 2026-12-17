@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSL
 public import CFSG.Quasithin.Background.D2Coprime
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -79,10 +80,6 @@ end Lin
 section Core
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] in
-theorem ffVec_add_self (v : Fin 2 → K) : v + v = 0 :=
-  funext fun _ => CharTwo.add_self_eq_zero _
 
 theorem bounds_of_commuting {σ : K ≃+* K}
     {g e₀ : MulAut (StdMod (Fin 2) K)} (hg : IsSemilinear g σ)
@@ -245,8 +242,8 @@ theorem bounds_of_commuting {σ : K ≃+* K}
     have hFx : ∀ x : ↥F, ∃ s : K, Multiplicative.toAdd (x : StdMod (Fin 2) K) = s • v₂ ∧
         σ s * c = s := by
       intro x
-      have h1 : e₀ (x : StdMod (Fin 2) K) = x := mem_fixV_zpowers_iff.1 x.2.1
-      have h2 : g (x : StdMod (Fin 2) K) = x := mem_fixV_zpowers_iff.1 x.2.2
+      have h1 : e₀ (x : StdMod (Fin 2) K) = x := mem_fixV_zpowers_iff_apply.1 x.2.1
+      have h2 : g (x : StdMod (Fin 2) K) = x := mem_fixV_zpowers_iff_apply.1 x.2.2
       have h1' : toAddMap e₀ (Multiplicative.toAdd (x : StdMod (Fin 2) K)) =
           Multiplicative.toAdd (x : StdMod (Fin 2) K) := by
         unfold toAddMap

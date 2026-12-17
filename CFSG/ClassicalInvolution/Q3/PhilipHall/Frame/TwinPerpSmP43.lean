@@ -18,7 +18,6 @@ public import CFSG.ClassicalInvolution.AschTight.S19QTSign
 public import CFSG.ClassicalInvolution.AschTight.S19TF1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPfMain
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
 public import CFSG.ClassicalInvolution.Q3.Q3AMDBStmt
 public import CFSG.ClassicalInvolution.Q3.Q3T6BSymEx
 public import CFSG.ClassicalInvolution.Q3.Q3T6DCfg
@@ -30,7 +29,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
 public import CFSG.ClassicalInvolution.Q3.Q3TIYOAMain
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
 public import CFSG.ClassicalInvolution.Q3.TL3S8Sd
@@ -39,7 +37,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4TwistTw
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Setup
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Lift
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.IVK.Defs2
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 public import CFSG.GH74.GLS.IVK.L2.Lemma19c
@@ -58,12 +55,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingThreeOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -185,7 +181,7 @@ theorem core_shape (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 ↥(tightCore R)) 
       apply hιinj
       rw [map_mul, hts, ht2, map_one]
     have hs1 : s' ≠ 1 := fun h' => ht1 (by rw [← hts, h', map_one])
-    have hw := TA3.q8_eq_of_sq_eq_one (w := e s') (by rw [← map_mul, hs2, map_one])
+    have hw := q8_eq_of_sq_eq_one (q := e s') (by rw [← map_mul, hs2, map_one])
       (fun h' => hs1 (e.injective (by rw [h', map_one])))
     have : s' = z := by
       rw [hz, ← hw, MulEquiv.symm_apply_apply]
@@ -368,7 +364,7 @@ theorem false_of_A (h : PerpHypS n Y R S t) {f : Y →* P45} (hf : Function.Inje
     · exact hQ _ (List.mem_append_left _ ((h1 y).1 hy'))
     · exact hQ _ (List.mem_append_right _ ((h1 y).1 hy'))
   have hNtop : genFittingFStar Y = ⊤ := by
-    have hNn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+    have hNn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
     rw [eq_top_iff, ← h.core.gen]
     refine iSup_le fun g => ?_
     intro x hx
@@ -379,13 +375,13 @@ theorem false_of_A (h : PerpHypS n Y R S t) {f : Y →* P45} (hf : Function.Inje
     rintro _ ⟨y, rfl⟩
     exact (hN y).1 (hNtop ▸ Subgroup.mem_top y)
   have h1 := Subgroup.card_le_of_le hle
-  rw [card_L0, ← Nat.card_congr (MonoidHom.ofInjective hf).toEquiv, hcard] at h1
+  rw [OddStandard.SmallF3.Omega.card_QP45, ← Nat.card_congr (MonoidHom.ofInjective hf).toEquiv, hcard] at h1
   omega
 
 theorem leaf_psp43 {n : ℕ} : TwinLeafS n fun F _ => CFSG.Blueprint.LieModel F .PSp 2 3 1 := by
   intro Y _ _ R S t h _ hF
   have := h.core.simple
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨hcovL, hlocL, hcovA, hlocA, hsig⟩ := check_parts Certificates.certificate397501
   obtain ⟨f₀, hf₀, hA, hN₀, hP⟩ := model_embedding h.core.nonab hF
   rcases range_cases hf₀ hA hP with ⟨-, hL⟩ | ⟨hcard, hL⟩

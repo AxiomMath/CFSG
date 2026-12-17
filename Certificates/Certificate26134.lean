@@ -19,7 +19,4 @@ theorem harWInvOK_true : harWInvOK = true := by
     tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp cb cb) cId, tblEq_unpack cb cId]
   exact winv_ok
 
-open CFSG.EvenSporadicStandard.TwoHS in
-theorem certificate26134 : harWInvOK = true := harWInvOK_true
-
 end Certificates

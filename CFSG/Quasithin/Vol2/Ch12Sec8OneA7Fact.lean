@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneA7Conc
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneSixStmt
 import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -11,9 +12,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 namespace A7Mod
-
-theorem genFittingFStar_normal' (G : Type*) [Group G] : (genFittingFStar G).Normal :=
-  CFSG.ComponentClassification.GeneralizedFitting.normal G
 
 @[expose] def conjEquiv {V W : Type*} [AddCommMonoid V] [Module (ZMod 2) V] [AddCommMonoid W]
     [Module (ZMod 2) W] (ψ : V ≃ₗ[ZMod 2] W) : (V ≃ₗ[ZMod 2] V) ≃* (W ≃ₗ[ZMod 2] W) where
@@ -36,15 +34,6 @@ theorem isSylowTwoOf_of_map {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
     hp.of_equiv (S.equivMapOfInjective f hf).symm, ?_⟩
   show ¬ 2 ∣ S.relIndex H
   rw [← Subgroup.relIndex_map_map_of_injective S H hf]
-  exact hidx
-
-theorem isSylowTwoOf_map_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    {S H : Subgroup G} (h : IsSylowTwoOf S H) :
-    IsSylowTwoOf (S.map e.toMonoidHom) (H.map e.toMonoidHom) := by
-  obtain ⟨hle, hp, hidx⟩ := h
-  refine ⟨Subgroup.map_mono hle, hp.of_equiv (S.equivMapOfInjective _ e.injective), ?_⟩
-  show ¬ 2 ∣ (S.map e.toMonoidHom).relIndex (H.map e.toMonoidHom)
-  rw [Subgroup.relIndex_map_map_of_injective S H e.injective]
   exact hidx
 
 theorem a7NatFact12813_of_raw (h : A7Raw) : A7NatFact12813 := by
@@ -75,7 +64,7 @@ theorem a7NatFact12813_of_raw (h : A7Raw) : A7NatFact12813 := by
   have hFΓ : F ≤ Γ := Subgroup.map_subtype_le _
   have hle1 : pA7 ≤ Γ' := hpA7 ▸ Subgroup.map_mono hFΓ
   have hΓF : Γ ≤ Subgroup.normalizer (F : Set (V ≃ₗ[ZMod 2] V)) := by
-    have := genFittingFStar_normal' ↥Γ
+    have := G11.SzG11S.B5b.fstar_normal ↥Γ
     have h1 := Subgroup.le_normalizer_map (H := genFittingFStar ↥Γ) Γ.subtype
     rw [Subgroup.normalizer_eq_top (genFittingFStar ↥Γ), ← MonoidHom.range_eq_map,
       Subgroup.range_subtype] at h1
@@ -101,7 +90,7 @@ theorem a7NatFact12813_of_raw (h : A7Raw) : A7NatFact12813 := by
       rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
       exact hinv γ (hFΓ hγF) _ _
   set S' := S.map c.toMonoidHom with hS'def
-  have hS'syl : IsSylowTwoOf S' Γ' := isSylowTwoOf_map_equiv c hS
+  have hS'syl : IsSylowTwoOf S' Γ' := isSylowTwoOf_map_mulEquiv614 c hS
   have hS'K : S' ≤ K.map pAct := hΓK ▸ hS'syl.1
   set Sh := S'.comap pAct with hShdef
   have hShmap : Sh.map pAct = S' := by

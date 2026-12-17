@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,15 +37,15 @@ variable [Finite G] {d : Data G} (h : Hyp d) {φ : G} (hF : HypF d φ)
 include h hF
 
 theorem φ_mem_normalizer_X₁ : φ ∈ normalizer (d.X₁ : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨k, rfl⟩ := h.exists_xs hx
   rw [h.φ_xs hF k]; exact h.xs_mem _
 
 theorem φ_mem_normalizer_Q₁ : φ ∈ normalizer (d.Q₁ : Set G) := by
-  refine mem_normalizer_sup (h.φ_mem_normalizer_X₁ hF) ?_
+  refine conj_sup_mem (h.φ_mem_normalizer_X₁ hF) ?_
   rw [← h.withT_D₄, Data.withT]
-  exact mem_normalizer_sup (h.φ_mem_normalizer_D₄ hF) (mem_normalizer_zpowers hF.φ_comm_t)
+  exact conj_sup_mem (h.φ_mem_normalizer_D₄ hF) (mem_normalizer_zpowers hF.φ_comm_t)
 
 theorem φ_sq_mem_Q₁ : φ * φ ∈ d.Q₁ := by
   rcases hF.φ_sq with h1 | h1 <;> rw [h1]
@@ -66,14 +72,14 @@ theorem φ_not_mem_Q₁ (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v = 1) : φ �
     exact d.H.mul_mem (d.H.mul_mem (d.H.inv_mem hxH) (φ_mem_H hF)) (d.H.inv_mem hτH)
   apply hF.φ_not_mem
   rw [he]
-  refine mul_mem (mul_mem (mem_sup_left (h.xs_mem_L k)) (mem_sup_left (h.A₄_le_L hkap))) ?_
+  refine mul_mem (mul_mem (Subgroup.mem_sup_left (h.xs_mem_L k)) (Subgroup.mem_sup_left (h.A₄_le_L hkap))) ?_
   split_ifs
-  · exact mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
   · exact one_mem _
 
 theorem card_Qp (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v = 1) : Nat.card (d.Qp φ) = 2 ^ 12 := by
   obtain ⟨d₀, hd₀, hθ⟩ := h.exists_d₀
-  have h1 := two_mul_card_le_card_sup (h.φ_not_mem_Q₁ hF hB hV)
+  have h1 := card_sup_zpowers_ge (h.φ_not_mem_Q₁ hF hB hV)
   have h2 := card_sup_zpowers_le (h.φ_mem_normalizer_Q₁ hF) (h.φ_sq_mem_Q₁ hF)
   rw [h.card_Q₁ hB hV hd₀ hθ] at h1 h2
   rw [Data.Qp]
@@ -107,7 +113,7 @@ theorem Qp_le_normalizer :
   exact φ_mem_X₄ hF
 
 omit hF in
-theorem t_mem_Qp : d.t ∈ d.Qp φ := mem_sup_left h.t_mem_Q₁
+theorem t_mem_Qp : d.t ∈ d.Qp φ := Subgroup.mem_sup_left h.t_mem_Q₁
 
 omit [Finite G] in
 theorem comm_xs_φ (k : Fin 4) : ⁅d.xs k, φ⁆ ∈ zpowers d.u₁ := by
@@ -146,7 +152,7 @@ omit hF in
 theorem mem_M₁p_iff {g : G} : g ∈ h.M₁p hd₀ hB hV ↔ g ∈ h.M₁ hd₀ hB hV ∨
     g * d.u₁⁻¹ ∈ h.M₁ hd₀ hB hV := by
   unfold M₁p
-  exact mem_sup_zpowers_of_normalizer (h.u₁_mem_normalizer_M₁ hd₀ hB hV hθ)
+  exact mem_sup_zpowers_of_sq_mem (h.u₁_mem_normalizer_M₁ hd₀ hB hV hθ)
     (by rw [h.u₁_sq]; exact one_mem _)
 
 omit hθ in
@@ -159,9 +165,9 @@ theorem gens_le_normalizer_M₁p :
     ∀ s ∈ (d.X₁ : Set G) ∪ d.D₄ ∪ {d.t} ∪ {φ}, s ∈ normalizer (h.M₁p hd₀ hB hV : Set G) := by
   have hN := h.gens_le_normalizer_M₁ hd₀ hB hV hθ
   rintro s (((hs | hs) | hs) | hs)
-  · exact mem_normalizer_sup (hN s (Or.inl (Or.inl hs)))
+  · exact conj_sup_mem (hN s (Or.inl (Or.inl hs)))
       (mem_normalizer_zpowers (h.X₁_comm hs h.u₁_mem))
-  · apply mem_normalizer_of_conj_mem
+  · apply mem_normalizer_of_forall
     intro g hg
     rw [h.mem_M₁p_iff hd₀ hB hV hθ] at hg ⊢
     have hsN := hN s (Or.inl (Or.inr hs))
@@ -176,10 +182,10 @@ theorem gens_le_normalizer_M₁p :
       rw [e]
       exact mul_mem ((mem_normalizer_iff.mp hsN _).mp hg) hc
   · rw [Set.mem_singleton_iff.mp hs]
-    exact mem_normalizer_sup (hN d.t (Or.inr rfl))
+    exact conj_sup_mem (hN d.t (Or.inr rfl))
       (mem_normalizer_zpowers (h.comm_of_mem_L (h.X₁_le_L h.u₁_mem)).symm)
   · rw [Set.mem_singleton_iff.mp hs]
-    refine mem_normalizer_sup (h.φ_mem_normalizer_M₁ hF hd₀ hB hV hl) ?_
+    refine conj_sup_mem (h.φ_mem_normalizer_M₁ hF hd₀ hB hV hl) ?_
     apply mem_normalizer_zpowers
     have := hF.φ_u₁
     calc φ * d.u₁ = (φ * d.u₁ * φ⁻¹) * φ := by group
@@ -195,14 +201,14 @@ theorem commQp_le_M₁p : ⁅d.Qp φ, d.Qp φ⁆ ≤ h.M₁p hd₀ hB hV := by
     · rw [Set.mem_singleton_iff.mp hs]; exact h.t_mem_Q₁
   have h11 : ∀ m ∈ (d.X₁ : Set G) ∪ d.D₄ ∪ {d.t}, ∀ s ∈ (d.X₁ : Set G) ∪ d.D₄ ∪ {d.t},
       ⁅m, s⁆ ∈ h.M₁p hd₀ hB hV := fun m hm s hs =>
-    mem_sup_left (h.commQ₁_le_M₁ hd₀ hB hV hθ (commutator_mem_commutator (hS₁ m hm) (hS₁ s hs)))
+    Subgroup.mem_sup_left (h.commQ₁_le_M₁ hd₀ hB hV hθ (commutator_mem_commutator (hS₁ m hm) (hS₁ s hs)))
   have h1φ : ∀ m ∈ (d.X₁ : Set G) ∪ d.D₄ ∪ {d.t}, ⁅m, φ⁆ ∈ h.M₁p hd₀ hB hV := by
     rintro m ((hm | hm) | hm)
     · obtain ⟨k, rfl⟩ := h.exists_xs hm
-      exact mem_sup_right (h.comm_xs_φ hF k)
+      exact Subgroup.mem_sup_right (h.comm_xs_φ hF k)
     · obtain ⟨v, rfl⟩ := h.exists_kap hd₀ hB hV hθ hm
       rw [h.comm_kap_left hd₀ hB hV (h.conj_φ_kap hF hB hV hd₀ hl)]
-      exact mem_sup_left ⟨_, hiSum_comm_mPhi l v, rfl⟩
+      exact Subgroup.mem_sup_left ⟨_, hiSum_comm_mPhi l v, rfl⟩
     · rw [Set.mem_singleton_iff.mp hm,
         commutatorElement_eq_one_iff_mul_comm.mpr hF.φ_comm_t.symm]
       exact one_mem _
@@ -217,7 +223,7 @@ theorem commQp_le_M₁p : ⁅d.Qp φ, d.Qp φ⁆ ≤ h.M₁p hd₀ hB hV := by
 
 include hl in
 theorem φ_mem_normalizer_V₂ : φ ∈ normalizer (d.V₂ : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro g hg
   obtain ⟨v, rfl⟩ := h.exists_kap hd₀ hB hV hθ (h.V₂_le_D₄ hg)
   rw [h.conj_φ_kap hF hB hV hd₀ hl, h.kap_mem_V₂_iff hd₀ hB hV hθ, augZ_mPhi]
@@ -276,7 +282,7 @@ theorem W₁_le_Wp : ⁅⁅d.Q₁, d.Q₁⁆, d.Q₁⁆ ≤ ⁅⁅d.Qp φ, d.Qp 
 include hl in
 theorem mem_D₄_of_cent_p {q : G} (hq : q ∈ d.Qp φ)
     (hc : ∀ w ∈ d.Z₂S ⊔ d.V₁, q * w = w * q) : q ∈ d.D₄ := by
-  rw [Data.Qp, mem_sup_zpowers_of_normalizer (h.φ_mem_normalizer_Q₁ hF) (h.φ_sq_mem_Q₁ hF)] at hq
+  rw [Data.Qp, mem_sup_zpowers_of_sq_mem (h.φ_mem_normalizer_Q₁ hF) (h.φ_sq_mem_Q₁ hF)] at hq
   rcases hq with hq | hq
   · exact h.mem_D₄_of_cent hd₀ hB hV hθ hq hc
   exfalso
@@ -291,11 +297,11 @@ theorem mem_D₄_of_cent_p {q : G} (hq : q ∈ d.Qp φ)
       group
     rw [← e1, hc _ hw, mul_inv_cancel_right]
   have h₁ : h.kap hd₀ vw₁ ∈ d.Z₂S ⊔ d.V₁ :=
-    mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
+    Subgroup.mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
   have h₂ : h.kap hd₀ vw₂ ∈ d.Z₂S ⊔ d.V₁ :=
-    mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
+    Subgroup.mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
   have h₃ : h.kap hd₀ vn ∈ d.Z₂S ⊔ d.V₁ :=
-    mem_sup_right ((h.kap_mem_V₁_iff hd₀ hB hV hθ _).mpr (by decide))
+    Subgroup.mem_sup_right ((h.kap_mem_V₁_iff hd₀ hB hV hθ _).mpr (by decide))
   rcases moved_test_phi l k ε with hm | hm | hm
   · exact hm (hfix _ h₁)
   · exact hm (hfix _ h₂)
@@ -351,13 +357,13 @@ theorem φ_mem_normalizer_R₀ : φ ∈ normalizer (d.R₀ : Set G) := by
   have hz : φ ∈ centralizer ({d.z} : Set G) ⊓ d.H :=
     ⟨mem_centralizer_singleton_iff.mpr (h.φ_comm_z hF hd₀ hB hV hθ hl), φ_mem_H hF⟩
   have hE : φ ∈ normalizer ((d.D₁ ⊓ centralizer ({d.e} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf (Hyp.XV_le_normalizer_D₁ (h.X_le_XV (CHz_le_X hz)))
+    mem_normalizer_inf_of_mem (Hyp.XV_le_normalizer_D₁ (h.X_le_XV (CHz_le_X hz)))
       (mem_normalizer_cent_of_comm hF.φ_comm_e)
   have ha : φ * d.a₀ = d.a₀ * φ := by
     calc φ * d.a₀ = φ * d.a₀ * φ⁻¹ * φ := by group
       _ = d.a₀ * φ := by rw [hF.φ_a₀]
   rw [Data.R₀_def]
-  exact mem_normalizer_sup (mem_normalizer_sup hE (mem_normalizer_zpowers ha))
+  exact conj_sup_mem (conj_sup_mem hE (mem_normalizer_zpowers ha))
     (mem_normalizer_zpowers hF.φ_comm_t)
 
 include hl in
@@ -369,7 +375,7 @@ theorem not_sylow_Qp (hC : HypC d) (hQ : HypQ d) :
   refine ⟨d.R₀ ⊔ zpowers φ, sup_le h.R₀_le_cent_e (zpowers_le.mpr
     (mem_centralizer_singleton_iff.mpr hF.φ_comm_e)), (h.isPGroup_R₀ hB hV).to_sup_of_normal_left'
     (isPGroup_zpowers_φ h hF) (zpowers_le.mpr hφN), ?_⟩
-  have c1 := two_mul_card_le_card_sup hφ
+  have c1 := card_sup_zpowers_ge hφ
   have c2 := h.card_R₀ hB hV hC hQ hd₀ hθ
   rw [h.card_Qp hF hB hV]
   omega
@@ -417,7 +423,7 @@ theorem fusion_Qp (hQ : HypQ d) {x₀ : G} (hx₀Q : x₀ ∈ normalizer (d.Qp �
     (hx₀D : x₀ ∈ normalizer (d.D₄ : Set G)) (hq : x₀⁻¹ * d.t * x₀ ∈ d.Qp φ) :
     ∃ x ∈ d.X₁, ∃ c ∈ d.D₄, x₀⁻¹ * d.t * x₀ = x * c * d.t := by
   set q := x₀⁻¹ * d.t * x₀ with hqdef
-  have hu₂ : d.u₂ ∈ d.Qp φ := mem_sup_left (X₁_le_Q₁ h.u₂_mem)
+  have hu₂ : d.u₂ ∈ d.Qp φ := Subgroup.mem_sup_left (X₁_le_Q₁ h.u₂_mem)
   have hcq : ⁅q, d.u₂⁆ ∈ d.D₄ := by
     have hs : x₀ * d.u₂ * x₀⁻¹ ∈ d.Qp φ := (mem_normalizer_iff.mp hx₀Q _).mp hu₂
     have h1 := h.comm_t_Qp hF hs
@@ -425,7 +431,7 @@ theorem fusion_Qp (hQ : HypQ d) {x₀ : G} (hx₀Q : x₀ ∈ normalizer (d.Qp �
       rw [hqdef]; simp only [commutatorElement_def]; group
     rw [e]
     exact (mem_normalizer_iff.mp (inv_mem hx₀D) _).mp h1
-  rw [Data.Qp, mem_sup_zpowers_of_normalizer (h.φ_mem_normalizer_Q₁ hF) (h.φ_sq_mem_Q₁ hF)] at hq
+  rw [Data.Qp, mem_sup_zpowers_of_sq_mem (h.φ_mem_normalizer_Q₁ hF) (h.φ_sq_mem_Q₁ hF)] at hq
   rcases hq with hq | hq
   · exact h.fusion_Q₁ hB hV hQ hd₀ hθ hq
   exfalso
@@ -520,14 +526,14 @@ theorem configN_f (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1)
       mul_mem (mul_mem (h.J_le_cent_e hQ hj) hcY) (inv_mem (h.J_le_cent_e hQ hj))
     have hc'Z : j * c * j⁻¹ ∈ normalizer (d.Z₂S : Set G) := by
       rw [← h.inf_H_Wp hF hd₀ hB hV hθ hl]
-      exact mem_normalizer_inf hcW (le_normalizer hc'H)
+      exact mem_normalizer_inf_of_mem hcW (le_normalizer hc'H)
     have hc'A := hQ.NZ₂S _ hc'H (mem_centralizer_singleton_iff.mp hc'e) hc'Z
     have hjA : j ∈ normalizer (d.A₄ : Set G) := h.X₄_le_normalizer_A₄ (h.J_le_X₄ hj)
     have hcA : c ∈ normalizer (d.A₄ : Set G) := by
       have := mul_mem (mul_mem (inv_mem hjA) hc'A) hjA
       simpa [mul_assoc] using this
     rw [h.centInvSup_D₄, Data.withT]
-    exact mem_normalizer_sup hcA (mem_normalizer_zpowers hct)
+    exact conj_sup_mem hcA (mem_normalizer_zpowers hct)
 
 theorem lemmaQ_f (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1) (hQ : HypQ d) :
     d.D₁ ⊓ centralizer ({d.e} : Set G) ≤ normalizer (d.D₄ : Set G) ∧

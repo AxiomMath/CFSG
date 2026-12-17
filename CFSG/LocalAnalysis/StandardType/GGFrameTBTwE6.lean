@@ -36,11 +36,6 @@ theorem not_isTransvection_of_e6ThreeData
   obtain ⟨α, rfl⟩ := hle hφ
   exact h.not_isTransvection α
 
-private theorem frameTwE6_coxeterE6_eq :
-    coxeterMatrix (isFiniteType_cartan .E6) = CoxeterMatrix.E₆ := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 := cartanE_eq 6
-  exact coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E6) (hc.symm ▸ ggIntCartan_E₆)
-
 private theorem frameTwE6_simple_eq (i : Fin 6) :
     (coxeterMatrix (isFiniteType_cartan .E6)).simple i = simple .E6 i :=
   congrFun (CoxeterMatrix.toCoxeterSystem_simple _).symm i
@@ -58,14 +53,14 @@ theorem frameNumIs_frameConn_of_e6ThreeData
     (frameAdMat .E6).comp e.symm.toMonoidHom
   have hpres : GGCoxeterPres 3 (ggAutomizer (MulAut.conj : L' →* MulAut L').range A)
       (coxeterMatrix (isFiniteType_cartan .E6)) e := by
-    refine ⟨ggWTSE6_isWeylMatrix_E6, fun i => ?_⟩
+    refine ⟨ggWTTw_isWeylMatrix_E6, fun i => ?_⟩
     rw [show e = h.automizerEquivWeyl from rfl, frameTwE6_simple_eq i,
       h.automizerEquivWeyl_simple i]
     exact h.conjAut_isReflection i
   have h3 : ∀ i j : Fin 6, i ≠ j →
       (coxeterMatrix (isFiniteType_cartan .E6)).M i j ≤ 3 := by
     intro i j _
-    rw [frameTwE6_coxeterE6_eq]
+    rw [tw_coxeterMatrixE6_eq]
     fin_cases i <;> fin_cases j <;> decide
   have hnt : ∀ φ ∈ ggAutomizer (MulAut.conj : L' →* MulAut L').range A,
       ¬ GGIsTransvection 3 φ :=

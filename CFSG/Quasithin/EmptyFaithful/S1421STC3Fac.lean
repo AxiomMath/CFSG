@@ -14,43 +14,12 @@ namespace S1421
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
-theorem omegaOneCenterOf_ne_bot_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    omegaOneCenterOf P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  have hZ : Nontrivial (Subgroup.center P) := hP.center_nontrivial
-  have hdvd : 2 ∣ Nat.card (Subgroup.center P) := by
-    obtain ⟨k, hk⟩ := (hP.to_subgroup (Subgroup.center P)).exists_card_eq
-    have h1 : 1 < Nat.card (Subgroup.center P) := Finite.one_lt_card_iff_nontrivial.mpr hZ
-    rw [hk] at h1 ⊢
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [pow_zero] at h1
-      exact lt_irrefl 1 h1
-    exact dvd_pow_self 2 hk0
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center P) 2 hdvd
-  intro h
-  have hmem : (((z : Subgroup.center P) : P) : G) ∈ omegaOneCenterOf P := by
-    apply Subgroup.subset_closure
-    refine ⟨⟨(z : P).2, ?_⟩, ?_⟩
-    · refine Subgroup.mem_centralizer_iff.mpr ?_
-      intro y hy
-      exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨y, hy⟩))
-    · have h1 := pow_orderOf_eq_one z
-      rw [hz] at h1
-      have h2 := congrArg (fun w : Subgroup.center P => ((w : P) : G)) h1
-      simpa using h2
-  rw [h, Subgroup.mem_bot] at hmem
-  have hz1 : z = 1 := Subtype.ext (Subtype.ext hmem)
-  rw [hz1, orderOf_one] at hz
-  exact Nat.prime_two.one_lt.ne hz
-
 theorem pCoreOf_mcOf_le_pCoreOf_sup (st : Setting1427 T M H K1) {Kc : Subgroup G}
     (hKc : Kc ≤ mcOf T) : pCoreOf 2 (mcOf T) ≤ pCoreOf 2 (Kc ⊔ T) := by
   have hyp := st.hyp
   have hTMc : T ≤ mcOf T := hyp.toQTFE14.t_le_mc
   have hTSyl : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_isSylowTwo hyp.sylow hTMc
-  have hOT : pCoreOf 2 (mcOf T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTSyl
+  have hOT : pCoreOf 2 (mcOf T) ≤ T := F53Push.pCoreOf_le_of_sylow hTSyl
   exact le_pCoreOf_of_le_normalizer 2 (hOT.trans le_sup_right)
     ((sup_le hKc hTMc).trans (le_normalizer_pCoreOf 2 (mcOf T))) (pCoreOf_isPGroup 2 _)
 
@@ -71,11 +40,11 @@ theorem pCoreOf_sup_le_sOf (st : Setting1427 T M H K1) {Kc : Subgroup G}
     rw [← sup_oTwoUpper_eq st]
     exact sup_le hKT hTJ
   have hRT : pCoreOf 2 (Kc ⊔ T) ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow hTJ)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo hyp.sylow hTJ)
   have hRH : pCoreOf 2 (Kc ⊔ T) ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 (hRT.trans hTH) (hHJ.trans (le_normalizer_pCoreOf 2 _))
       (pCoreOf_isPGroup 2 _)
-  exact hRH.trans (le_inf (pCoreOf_two_le_of_isSylowTwoOf
+  exact hRH.trans (le_inf (F53Push.pCoreOf_le_of_sylow
     (isSylowTwoOf_of_isSylowTwo hyp.sylow hTH)) N.pCore_le)
 
 theorem omegaOneCenterOf_sOf_le (st : Setting1427 T M H K1) {Kc : Subgroup G}

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S7SevenMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -49,11 +51,11 @@ theorem isolated_of_omegaCase_sc {x : S.O} (hx : x ∈ S.Mbar)
     rw [mem_orbitOf_RmodN_iff H.conj_mem ht] at hwo
     obtain ⟨h, hh, hwh⟩ := exists_of_mem_orbit hwo H.conj_mem
     have hw' : (w : S.Qt) ∈ commSpace E₁ := hw
-    rw [hE₁, S7.commSpace_conj] at hw'
+    rw [hE₁, S8.commSpace_conj] at hw'
     obtain ⟨v, hv, hvw⟩ := hw'
     have hmem : (((S.ρ k)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
         (S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹)) ∈ Vt S g t := by
-      rw [← hwh, ← hvw, LinearEquiv.coe_coe, inv_apply_apply_O, ← hcV]
+      rw [← hwh, ← hvw, LinearEquiv.coe_toLinearMap, inv_apply_apply_O, ← hcV]
       exact hv
     exact hne (strongClosed_mul H hSC hh ⟨k, rfl⟩
       (conj_mem_Lbar_of_inv_apply_mem H ht h67 k h hmem))
@@ -61,7 +63,7 @@ theorem isolated_of_omegaCase_sc {x : S.O} (hx : x ∈ S.Mbar)
   have hdU : finrank (ZMod 2) U = finrank (ZMod 2) ↥(Vt S g t ⊓ commSpace E₁) := by
     rw [← Submodule.finrank_map_subtype_eq, hU, Submodule.map_comap_subtype]
   have hd₁ : finrank (ZMod 2) (commSpace E₁) = finrank (ZMod 2) (Vt S g t) := by
-    rw [hE₁, S7.commSpace_conj, LinearEquiv.finrank_map_eq, hcV]
+    rw [hE₁, S8.commSpace_conj, LinearEquiv.finrank_map_eq, hcV]
   have hEE : ∀ v, E (E₁ v) = E₁ (E v) := by
     intro v
     have := congrArg (fun y : S.O => (y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) hcomm
@@ -73,7 +75,7 @@ theorem isolated_of_omegaCase_sc {x : S.O} (hx : x ∈ S.Mbar)
       ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1).comp ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) := by
     refine LinearMap.ext fun v => ?_
     simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, map_sub, hEE]
+      LinearEquiv.coe_toLinearMap, map_sub, hEE]
     abel
   have hmap : (commSpace E₁).map ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) =
       (Vt S g t).map ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1) := by
@@ -86,7 +88,7 @@ theorem isolated_of_omegaCase_sc {x : S.O} (hx : x ∈ S.Mbar)
     refine mem_commSpace.mpr ⟨E₁ w - w, ?_⟩
     have hEE' : ∀ v, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (E₁ v) = E₁ ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) v) :=
       hEE
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hEE']
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hEE']
   have hrk := S2.finrank_map_sub_one_add E (commSpace E₁)
   rw [hmap, hfW, hWV, inf_comm] at hrk
   have h3 := Submodule.finrank_mono hle
@@ -120,7 +122,7 @@ theorem timmesfeld_7_4_sc :
     exact mul_inv_eq_one.mp h2
   have hP := Setting.s12_noNormalTwo_Mbar S (zpowers t) (zpowers_le.mpr (S.Lbar_le_Mbar g ht))
     (IsPGroup.of_card (n := 1) (by rw [card_zpowers_eq_two H ht ht1, pow_one]))
-    (fun m hm => S4.mem_normalizer_of_conj_le fun p hp => by
+    (fun m hm => mem_normalizer_of_forall fun p hp => by
       rcases (mem_zpowers_iff_of_mem_Lbar H ht).mp hp with hp1 | hp1
       · rw [hp1, mul_one, mul_inv_cancel]
         exact one_mem _
@@ -209,7 +211,7 @@ theorem Cbar_inf_centralizer_eq_bot_sc :
   have hnorm : S.Mbar ≤ normalizer (D' : Set S.O) := by
     intro x hx
     obtain ⟨σ, hσ, c', hc', rfl⟩ := exists_mul_Cbar_sc hCE H hNo C ht ht1 hVQ hΩ hN h6 hSC hx
-    refine S4.mem_normalizer_of_conj_le fun p hp => ?_
+    refine mem_normalizer_of_forall fun p hp => ?_
     obtain ⟨hpC, hpR⟩ := hp
     set q := c' * p * c'⁻¹ with hq
     have hqC : q ∈ Cbar S t := mul_mem (mul_mem hc' hpC) (inv_mem hc')
@@ -258,7 +260,7 @@ theorem RmodN_le_range_resC_sc (hV : commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) = 
   rw [← range_resV H.conj_mem t] at he
   obtain ⟨⟨r, hr⟩, rfl⟩ := he
   have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := fun v hv =>
-    (self_mem_Nbar H ht).2 v hv
+    (S5.mem_Nbar_self H ht).2 v hv
   rcases mem_Cbar_of_comm_sc hCE H hNo C ht ht1 hVQ hΩ hN h6 hSC (Rbar_le_Mbar hr)
     (commute_of_mem_Rbar H.conj_mem hr) with hc | hc
   · exact ⟨⟨r, hc⟩, LinearEquiv.ext fun v => Subtype.ext rfl⟩

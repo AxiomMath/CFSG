@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
 import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Shared.FeitThompson.OddOrderTheorem_8
 
 public section
 
@@ -10,27 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 open Subgroup CFSG CFSG.GH74.GLS
 open scoped commutatorElement
-
-theorem subsec_isPComponent_two {X : Type} [Group X] [Finite X] {L : Subgroup X}
-    (hL : IsComponent L) : IsPComponent 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hL ?_
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 X)) :=
-    Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := X))
-  exact CFSG.LocalAnalysis.ComponentInitial.not_le_of_isComponent_of_isSolvable hL
-    (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
-
-theorem subsec_le_pPrimeCoreOf_of_odd {X : Type*} [Group X] {N L : Subgroup X} (hNL : N ≤ L)
-    (hnorm : L ≤ normalizer (N : Set X)) (hodd : Odd (Nat.card ↥N)) :
-    N ≤ pPrimeCoreOf 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnormal : (N.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hNL).2 hnorm
-  have hcop : Nat.Coprime 2 (Nat.card ↥(N.subgroupOf L)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNL).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : N.subgroupOf L ≤ pPrimeCore 2 ↥L := le_sSup ⟨hnormal, hcop⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNL]
-  exact Subgroup.map_mono hle
 
 theorem subsec_normalizer_le_normalizer_pPrimeCoreOf {X : Type*} [Group X] (L : Subgroup X) :
     normalizer (L : Set X) ≤ normalizer ((pPrimeCoreOf 2 L : Subgroup X) : Set X) := by
@@ -54,14 +34,6 @@ theorem subsec_normalizer_le_normalizer_pPrimeCoreOf {X : Type*} [Group X] (L : 
   · intro hx
     have := key g⁻¹ (inv_mem hg) _ hx
     simpa [mul_assoc] using this
-
-theorem subsec_pPrimeCoreOf_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) (K : Subgroup X) :
-    pPrimeCoreOf 2 (K.map f) = (pPrimeCoreOf 2 K).map f := by
-  unfold pPrimeCoreOf
-  let ψ : K ≃* K.map f := K.equivMapOfInjective f hf
-  rw [← pPrimeCore_map_iso 2 ψ, Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem subsec_map_mem_centralizerSection {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
     (hf : Function.Injective f) (K : Subgroup X) {x : X}
@@ -87,10 +59,10 @@ theorem subsec_mem_normalizer_of_map (π : X →* B) (hπ : Function.Surjective 
       (p := 2) π hπ hker).1
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change L.map (MulAut.conj x).toMonoidHom = L
-  rw [ComponentClassification.UnbalancedLayer.map_conj_eq_conjugate]
+  rw [StandardSubgroupAPI.map_conj_eq_conjugate_inv]
   refine hbij.injOn
     (ComponentClassification.UnbalancedLayer.isPComponent_conjugate hL x⁻¹) hL ?_
-  rw [ComponentClassification.UnbalancedLayer.map_conjugate, map_inv]
+  rw [Quasithin.H13.NQRigid.map_conjugate_hom, map_inv]
   exact ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer (inv_mem hx)
 
 theorem subsec_lift_pcomp (π : X →* B) (hπ : Function.Surjective π)

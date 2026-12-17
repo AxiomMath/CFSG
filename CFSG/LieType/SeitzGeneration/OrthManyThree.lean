@@ -207,7 +207,7 @@ theorem closure_eq_top_of_noSingular_two_three {K V : Type} [Field K] [Finite K]
         have := Submodule.finrank_sup_add_finrank_inf_eq (P k) (P l)
         rw [hdisj.eq_bot, finrank_bot, add_zero, hdimP k, hdimP l] at this
         omega
-      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, manyTwo_orthSep_sup_left hkab hlab,
+      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, manyBig_orthSep_sup_left hkab hlab,
         polarNondegOn_sup (hP k).regular (hP l).regular hkl,
         hEichPair k l (Ne.symm hlk), by omega, fun h => absurd h (by omega)⟩
     ·
@@ -220,7 +220,7 @@ theorem closure_eq_top_of_noSingular_two_three {K V : Type} [Field K] [Finite K]
       have hle : planeFixSpace E ⊔ P k ≤ planeFixSpace E ⊔ lineSpace (M k) :=
         sup_le le_sup_left ((hMP k).trans le_sup_right)
       refine ⟨planeFixSpace E ⊔ P k, le_sup_right, fun _ => le_sup_left,
-        manyTwo_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
+        manyBig_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
         polarNondegOn_sup hV0reg (hP k).regular (hPV k),
         fun e he w hw => eichler_mem_span_of_mem_sup hEΩ (ne_bot_of_card_prime hp (hMc k))
           (hle he) (hle hw), by omega, fun h3 => ?_⟩

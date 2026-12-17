@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.J4.MLevelMain
 public import Certificates.Data.Kernel.J4MFix
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -26,13 +29,13 @@ theorem mfix_parts {k : KD} {d : MD} (h : j4MFix k d = true) :
     d.nH ≤ 65536 ∧ d.nSG ≤ 65536 ∧ d.nW ≤ 65536 ∧ (∀ w < d.nW, wR (d.WT w) < 12) ∧
     (∀ a, d.nH ≤ a → a < 65536 → d.HT a = 0) ∧ (∀ e, d.nSG ≤ e → e < 65536 → d.SG e = 0) ∧
     (∀ w, d.nW ≤ w → w < 65536 → d.WT w = 0) ∧ (∀ g < k.NF, ojAt k.FT k.OT g = true) := by
-  obtain ⟨h1, h⟩ := andB_eq_true.1 h
-  obtain ⟨h2, h⟩ := andB_eq_true.1 h
-  obtain ⟨h3, h⟩ := andB_eq_true.1 h
-  obtain ⟨h4, h⟩ := andB_eq_true.1 h
-  obtain ⟨h5, h⟩ := andB_eq_true.1 h
-  obtain ⟨h6, h⟩ := andB_eq_true.1 h
-  obtain ⟨h7, h8⟩ := andB_eq_true.1 h
+  obtain ⟨h1, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h2, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h3, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h4, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h5, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h6, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h7, h8⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3,
     fun w hw => blt_eq_true.1 (allIn_spec h4 hw),
     fun a ha hb => beq_eq_true.1 (allIn_from h5 ha hb),
@@ -44,8 +47,8 @@ theorem oj_of_mfix {k : KD} {d : MD} (h : j4MFix k d = true) :
   intro g hg hJ
   have hq := (mfix_parts h).2.2.2.2.2.2.2 g hg
   unfold ojAt at hq
-  rw [letB_eq] at hq
-  rcases orB_eq_true.1 hq with hq | hq
+  rw [CFSG.Certificates.J4Chain.letB_eq] at hq
+  rcases Certificates.J4Chain.orB_iff.1 hq with hq | hq
   · rw [beq_eq_true.1 hq] at hJ
     exact absurd hJ (Nat.lt_irrefl 0)
   · exact beq_eq_true.1 hq
@@ -72,10 +75,6 @@ theorem tr16_zero {T : ℕ → ℕ} {n : ℕ} (h : ∀ a, n ≤ a → a < 65536 
   split_ifs with hb
   · exact h a ha hb
   · rfl
-
-theorem land_lt (x : ℕ) : Nat.land x 65535 < 65536 := by
-  have h : x &&& 65535 ≤ 65535 := Nat.and_le_right
-  exact Nat.lt_succ_of_le h
 
 theorem tr16_f16 (T : ℕ → ℕ) (p o : ℕ) : tr16 T (f16 p o) = T (f16 p o) := tr16_of (land_lt _)
 
@@ -155,7 +154,7 @@ theorem rel12_of (hS : kSetup k = true) (hRg : kRange k = true)
   obtain ⟨-, -, -, -, -, hrel, -⟩ := kSetup_parts hS
   have h := hrel r hr
   change andB _ _ = true at h
-  obtain ⟨hf, -⟩ := andB_eq_true.1 h
+  obtain ⟨hf, -⟩ := Certificates.J4Chain.andB_iff.1 h
   refine ⟨CFSG.Certificates.J4KShape.wFits_spec hf, ?_⟩
   rw [← wv_lvE_of (CFSG.Certificates.J4KShape.letsBelow_spec _ (kRange_lets hRg r hr))]
   exact hR r hr
@@ -180,8 +179,8 @@ theorem env2_cut (hS : kSetup k = true) (hRg : kRange k = true) (hM : mSetup d k
     · rw [tr16_of (by omega)]
       have h := hW w hw
       unfold wordAt wordOK at h
-      rw [letB_eq] at h
-      obtain ⟨hf, hc⟩ := andB_eq_true.1 h
+      rw [CFSG.Certificates.J4Chain.letB_eq] at h
+      obtain ⟨hf, hc⟩ := Certificates.J4Chain.andB_iff.1 h
       refine ⟨CFSG.Certificates.J4KShape.wFits_spec hf, ?_⟩
       rw [hI] at hc
       have hr := rel12_of hS hRg hR _ (hwr w hw)
@@ -214,15 +213,15 @@ theorem mlevel_sound_fix {G : Type} [Group G] {k : KD} {d : MD} {MW MT : List �
   have htw : ∀ i < 89, wW ((dCut d).TW i) < 256 ^ wN ((dCut d).TW i) := fun i hi => by
     have h := hL i hi
     unfold linkAt at h
-    rw [letB_eq, letB_eq] at h
-    exact CFSG.Certificates.J4KShape.wFits_spec (andB_eq_true.1 h).1
+    rw [CFSG.Certificates.J4Chain.letB_eq, CFSG.Certificates.J4Chain.letB_eq] at h
+    exact CFSG.Certificates.J4KShape.wFits_spec (Certificates.J4Chain.andB_iff.1 h).1
   obtain ⟨w, hw0, hw⟩ := facts_hold (facts_run E E2 hMW')
   have hT := traces_run E E2.nd0 E2.nf hw hw0 htw hMT'
   intro r hr
   have h := hL r hr
   unfold linkAt at h
-  rw [letB_eq, letB_eq] at h
-  obtain ⟨-, -, hc⟩ := (andB_eq_true.1 h).imp_right andB_eq_true.1
+  rw [CFSG.Certificates.J4Chain.letB_eq, CFSG.Certificates.J4Chain.letB_eq] at h
+  obtain ⟨-, -, hc⟩ := (Certificates.J4Chain.andB_iff.1 h).imp_right Certificates.J4Chain.andB_iff.1
   rw [hZW, hI] at hc
   have key := CFSG.Certificates.J4Words.chkSubstRed_val (jv x y t 1)
     (fun c _ => (jv_inv x y t 1 ht c).2) zw_fit (CFSG.Certificates.J4Words.wInv_lt _ _ _) hc

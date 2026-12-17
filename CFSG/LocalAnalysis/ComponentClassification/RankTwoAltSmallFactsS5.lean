@@ -28,7 +28,7 @@ theorem conj_ne_five {u ζ x x' : Perm (Fin 5)} (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1
     (hx' : x' ^ 3 = 1 ∧ x' ≠ 1 ∧ (u * x') ^ 2 = 1 ∧ x' ≠ u⁻¹) (h1 : x' ≠ x) (h2 : x' ≠ x⁻¹)
     (h3 : (x * x') ^ 2 = 1) (hζx' : ζ * x' * ζ⁻¹ = x'⁻¹) :
     ζ * x * ζ⁻¹ ≠ u⁻¹ * x ∧ ζ * x * ζ⁻¹ ≠ x * u⁻¹ := by
-  have hc : c5_234.IsThreeCycle := card_support_eq_three_iff.mp (by decide)
+  have hc : c5_234.IsThreeCycle := card_supportFinset_eq_three_iff.mp (by decide)
   obtain ⟨τ, hτ⟩ : ∃ τ : Perm (Fin 5), τ * u * τ⁻¹ = c5_234 :=
     isConj_iff.mp (isConj_iff_cycleType_eq.mpr
       (Eq.trans (isThreeCycle_of_pow_three_five hu3 hu1) hc.symm))

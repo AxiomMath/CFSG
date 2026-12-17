@@ -13,7 +13,6 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67A2Sylow
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67A2Diag
 import CFSG.ClassicalInvolution.Balance.LayerGenerationShortAdjoint
 import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
@@ -21,10 +20,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -40,23 +37,26 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Statements
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import CFSG.Walter.Defs
 public import Certificates.Certificate43
-public import Certificates.Certificate7233Base
 import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 import CFSG.LieType.Ree.SmallReeModelSchreier
 import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -149,7 +149,7 @@ theorem range_rhoV :
 theorem rhoV_HSL (t : Kˣ) : rhoV K (HSL t) = rootDiagUnit .G2 (Pi.mulSingle g2ir t) := by
   rw [rhoV_apply, simpleRootSL2_HSL, torusElt_eq_rootDiagUnit]
   refine ((rootDiagUnit_eq_conj_canonicalRep_iff _ _ wV).mpr
-    (rootChar_smul_eq_of_single fun i => ?_)).symm
+    (PartOne.KLR.rootChar_smul_eq_of_forall_single fun i => ?_)).symm
   rw [rootChar_mulSingle_eq_zpow, rootChar_pi_single]
   rcases fin_G2_cases i with rfl | rfl
   · rw [show g2ia = g2l from rfl, g2_w_smul_e0]
@@ -171,11 +171,6 @@ theorem mem_g2LongSL2_iff {x : adjointGroup .G2 K} :
   rw [range_simpleRootSL2_g2]
   rfl
 
-theorem mulAut_mul_conj {G : Type*} [Group G] (α : MulAut G) (y : G) :
-    α * MulAut.conj y = MulAut.conj (α y) * α := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem exists_pow_conj_mul {G : Type*} [Group G] (α : MulAut G) (g : G) (m : ℕ) :
     ∃ x : G, (MulAut.conj g * α) ^ m = MulAut.conj x * α ^ m := by
   induction m with
@@ -183,7 +178,7 @@ theorem exists_pow_conj_mul {G : Type*} [Group G] (α : MulAut G) (g : G) (m : �
   | succ m ih =>
     obtain ⟨x, hx⟩ := ih
     refine ⟨x * (α ^ m) g, ?_⟩
-    rw [pow_succ, hx, mul_assoc, ← mul_assoc (α ^ m), mulAut_mul_conj, map_mul]
+    rw [pow_succ, hx, mul_assoc, ← mul_assoc (α ^ m), aut_mul_conj, map_mul]
     group
 
 theorem g2ShortOut_holds : G2ShortOut := by
@@ -318,7 +313,7 @@ theorem mem_range_rhoA_of_torus {t : ModGL .G2 K} (ht : t ∈ torusGroup .G2 K)
   have h2 := pinnedX_injective .G2 K g2δ h1
   rw [mul_one] at h2
   have hχ : rootChar l g2δ = 1 := Units.ext (by rw [Units.val_one]; exact h2.symm)
-  rw [rootChar_g2] at hχ
+  rw [PartOne.KFU.rootChar_g2] at hχ
   have e1 : g2δ g2ia = 1 := rfl
   have e2 : g2δ g2ir = 2 := rfl
   rw [e1, e2, zpow_one, zpow_two] at hχ
@@ -337,14 +332,6 @@ theorem coe_conj (m x : adjointGroup .G2 K) :
     ((m * x * m⁻¹ : adjointGroup .G2 K) : ModGL .G2 K) =
       (m : ModGL .G2 K) * x * (m : ModGL .G2 K)⁻¹ := by
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-
-theorem conj_mem_centralizer {G : Type*} [Group G] {m z x : G}
-    (hx : x ∈ Subgroup.centralizer ({z} : Set G)) :
-    m * x * m⁻¹ ∈ Subgroup.centralizer ({m * z * m⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  calc m * x * m⁻¹ * (m * z * m⁻¹) = m * (x * z) * m⁻¹ := by group
-    _ = m * (z * x) * m⁻¹ := by rw [hx]
-    _ = m * z * m⁻¹ * (m * x * m⁻¹) := by group
 
 theorem conj_mem_centralizer_set {G : Type*} [Group G] {S : Subgroup G} {m b : G}
     (hm : ∀ s ∈ S, m * s = s * m) (hb : b ∈ Subgroup.centralizer (S : Set G)) :
@@ -402,7 +389,7 @@ theorem g2ThreeBCent_split [Finite K] (h31 : 3 ∣ Nat.card K - 1) {z : adjointG
         torusGroup .G2 K ⊔ (rootSubgroup .G2 K g2δ ⊔ rootSubgroup .G2 K (-g2δ)) := by
     intro x hx
     rw [← toralCentralizer_torusA ht3, ← mem_centralizer_iff_toral hmz]
-    exact conj_mem_centralizer hx
+    exact ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton hx
   have hmS : ∀ s ∈ g2ShortSL2 K, m * s = s * m := fun s hs => (g2Short_commute_g2Long hs hmM).symm
   refine ⟨fun x hx y hy => ?_, fun b hb hbS => ?_⟩
   · have h := commutator_mem_of_mem_sup torus_comm
@@ -493,7 +480,7 @@ theorem g2ShortNineCent_split [Finite K] (h31 : 3 ∣ Nat.card K - 1) {y : adjoi
         torusGroup .G2 K ⊔ (rootSubgroup .G2 K g2e0 ⊔ rootSubgroup .G2 K (-g2e0)) := by
     intro x hx
     rw [← toralCentralizer_shortNine (le_trans (by norm_num) ht5), ← mem_centralizer_iff_toral hmy]
-    exact conj_mem_centralizer hx
+    exact ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton hx
   have hmM : ∀ s ∈ g2LongSL2 K, m * s = s * m := fun s hs => g2Short_commute_g2Long hmS hs
   refine ⟨fun x hx w hw => ?_, fun x hx hxS => ?_⟩
   · have h := commutator_mem_of_mem_sup torus_comm
@@ -569,7 +556,7 @@ theorem threeAConcl_of_conj (m z : adjointGroup .G2 K) (h : ThreeAConcl (m * z *
   have hcz : c (m * z * m⁻¹) = z := hcm z
   have hcen : ∀ y, y ∈ Subgroup.centralizer ({z} : Set (adjointGroup .G2 K)) →
       m * y * m⁻¹ ∈ Subgroup.centralizer ({m * z * m⁻¹} : Set (adjointGroup .G2 K)) :=
-    fun y hy => conj_mem_centralizer hy
+    fun y hy => ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton hy
   refine ⟨N.map c.toMonoidHom, ?_, fun a ha b hb => ?_, ?_, c x, ⟨x, hxN, rfl⟩, ?_, ?_, ?_⟩
   · rintro _ ⟨n, hn, rfl⟩
     have h1 := hNC hn
@@ -750,22 +737,6 @@ theorem g2ThreeACent_split [Finite K] (h31 : 3 ∣ Nat.card K - 1) {z : adjointG
     rfl
   exact threeAConcl_of_conj m z (threeAConcl_diag ht3 hmz)
 
-theorem primitive_cube_root_of_orderOf {ζ : Kˣ} (hζ : orderOf ζ = 3) :
-    (ζ : K) ^ 2 + ζ + 1 = 0 ∧ (ζ : K) ≠ 1 := by
-  have hζ3 : (ζ : K) ^ 3 = 1 := by
-    have h := pow_orderOf_eq_one ζ
-    rw [hζ] at h
-    simpa using congrArg Units.val h
-  have hζ1 : (ζ : K) ≠ 1 := fun h => by
-    have h1 : ζ = 1 := Units.ext (by simpa using h)
-    rw [h1, orderOf_one] at hζ
-    exact absurd hζ (by norm_num)
-  refine ⟨?_, hζ1⟩
-  have h : ((ζ : K) - 1) * ((ζ : K) ^ 2 + ζ + 1) = 0 := by linear_combination hζ3
-  rcases mul_eq_zero.1 h with h | h
-  · exact absurd (sub_eq_zero.1 h) hζ1
-  · exact h
-
 theorem exists_conj_torus_of_cube [Finite K] (h31 : 3 ∣ Nat.card K - 1) (z : adjointGroup .G2 K)
     (hz3 : z ^ 3 = 1) :
     ∃ (g : adjointGroup .G2 K) (b : Fin Tag.G2.rank → Kˣ),
@@ -782,7 +753,7 @@ theorem exists_conj_torus_of_cube [Finite K] (h31 : 3 ∣ Nat.card K - 1) (z : a
   have hX3 : X ^ 3 = 1 := hφinj (by
     rw [map_pow, hX, conj_pow, hz3, mul_one, mul_inv_cancel, map_one])
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one Nat.prime_three h31
-  obtain ⟨hω, hω1⟩ := primitive_cube_root_of_orderOf hζ
+  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   obtain ⟨Y, hY⟩ := exists_diagonalizing_of_commuting_cube_one (ζ : K) hω hω1
     (Subgroup.zpowers X) (fun x hx => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -803,11 +774,11 @@ theorem rootDiagUnit_threeB_conj (ζ : Kˣ) :
       canonicalRep (coxeterSystem .G2) K wV * rootDiagUnit .G2 (Pi.mulSingle g2ia ζ) *
         (canonicalRep (coxeterSystem .G2) K wV)⁻¹ := by
   refine (rootDiagUnit_eq_conj_canonicalRep_iff _ _ wV).mpr
-    (rootChar_smul_eq_of_single fun i => ?_)
+    (PartOne.KLR.rootChar_smul_eq_of_forall_single fun i => ?_)
   have c0 : Tag.G2.cartan g2ia g2ia = 2 := by decide
   have c1 : Tag.G2.cartan g2ia g2ir = -1 := by decide
   have hne : g2ir ≠ g2ia := by decide
-  rw [rootChar_g2, rootChar_g2]
+  rw [PartOne.KFU.rootChar_g2, PartOne.KFU.rootChar_g2]
   simp only [c0, c1]
   rcases fin_G2_cases i with rfl | rfl
   · rw [show (wV • (Pi.single g2ia 1 : Fin Tag.G2.rank → ℤ)) = g2w0 from g2_w_smul_e0]
@@ -870,3 +841,21 @@ theorem g2ThreeConjSL2_split [Finite K] (h31 : 3 ∣ Nat.card K - 1) {z : adjoin
 end ThreeA
 
 end CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T266.G2Holds
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+open CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
+open CFSG.LieType.HighestRoot
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem rhoV_mem_adjointGroup (M : SL2 K) : rhoV K M ∈ adjointGroup .G2 K := by
+  have hM : rhoV K M ∈ (rhoV K).range := ⟨M, rfl⟩
+  rw [range_rhoV] at hM
+  exact sup_le (rootSubgroup_le_adjointGroup _) (rootSubgroup_le_adjointGroup _) hM
+
+end CFSG.LocalAnalysis.GLTheoremA.T266.G2Holds

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ1Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Sp4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem factSp4TwoNormal_holds : FactSp4TwoNormal := by
   have hA6 : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hs : IsSimpleGroup ↥(commutator ↥(StatedSp 2 K)) := eA.isSimpleGroup
   have : Group.IsPerfect ↥N := hNq.1
-  rw [eq_commutator_of_isPerfect N (ne_bot_of_isQuasisimple hNq) hs, Nat.card_congr eA.toEquiv,
+  rw [eq_commutator_of_isPerfect N (S152V.ne_bot_of_quasisimple hNq) hs, Nat.card_congr eA.toEquiv,
     card_alt 6 (by norm_num)]
   rfl
 

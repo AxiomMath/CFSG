@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.I4SpQuadDefs
 public import CFSG.ClassicalGroups.Alternating.I4SpPlaneConj
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

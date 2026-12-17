@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec91A
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91N5Grp
 public import CFSG.RankThree.GF2n.Stroth80.Sec9NComm
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Nat
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -87,7 +88,7 @@ theorem sec9NGeFive_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hNR : hc.CN t ≤ Rt M (LB M Q B) t := sec9_CN_le_Rt hc t
   have hQL : Q ≤ LB M Q B := sec39_Q_le_LB
   have hQLA : Q ≤ LB M Q (conjSubgroup r B) := sec39_Q_le_LB
-  have hQN : Q ≤ hc.CN t := sec9_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   obtain ⟨K, fK, finK, hch, hK, ψ, hψs, hψk⟩ := HS9.exists_psi91 hs
   have := hch
   have hQT : Q ≤ LB M Q B ⊓ LB M Q (conjSubgroup r B) := le_inf hQL hQLA
@@ -129,11 +130,11 @@ theorem sec9NGeFive_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hNnorm : r ∈ Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) :=
     Subgroup.mem_normalizer_fintype fun x hx => hc.CN_conj_mem ht hrR hx
   have hYconj : LB M Q (conjSubgroup r B) ⊓ hc.CN t = conjSubgroup r (LB M Q B ⊓ hc.CN t) := by
-    rw [conjSubgroup_inf, ← hc.LB_conj hrM, conjSubgroup_eq_self_iff.mpr hNnorm]
+    rw [conjSubgroup_inf, ← hc.LB_conj hrM, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hNnorm]
   have hYcard : Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ hc.CN t) =
       Nat.card ↥(LB M Q B ⊓ hc.CN t) := by
     rw [hYconj]
-    exact card_conjSubgroup r _
+    exact natCard_conjSubgroup r _
   obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hQT
   have hj2 : 2 ≤ j := by
     by_contra hj'
@@ -181,7 +182,7 @@ theorem sec9NGeFive_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     exact hXY_le (hNN (Subgroup.commutator_mem_commutator hb.2 ha.2))
   have hcnt : Nat.card ↥(hc.CN t) * Nat.card ↥(LB M Q B ⊓ LB M Q (conjSubgroup r B)) =
       Nat.card ↥(LB M Q B ⊓ hc.CN t) * Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ hc.CN t) := by
-    have := card_sup_mul_card_inf_of_le_normalizer hNY
+    have := GroupTheory.card_sup_mul_card_inf_of_normalizes hNY
     rwa [hXYsup, hXYinf] at this
   have hsq : ∀ x ∈ hc.CN t, x ^ 2 ∈ LB M Q B ⊓ LB M Q (conjSubgroup r B) := by
     intro x hx

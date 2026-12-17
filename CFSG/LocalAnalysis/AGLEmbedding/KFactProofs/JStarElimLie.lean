@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieProfile
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarResidualDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 

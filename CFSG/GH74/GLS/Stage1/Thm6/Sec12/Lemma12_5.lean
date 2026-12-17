@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Lemma12_4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,7 +60,7 @@ theorem HBase.exists_sq_eq_x (h : HBase G x S T P Q Rd F) (hP4 : IP_P_four P)
     (hQ : Q ≠ Subgroup.zpowers x) : ∃ q ∈ Q, q * q = x := by
   have hlt : Subgroup.zpowers x < Q :=
     lt_of_le_of_ne ((Subgroup.zpowers_le).2 h.x_mem_Q) (Ne.symm hQ)
-  obtain ⟨q, hqQ, hqx⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨q, hqQ, hqx⟩ := exists_mem_notMem_of_lt hlt
   have hq1 : q ≠ 1 := fun e => hqx (by rw [e]; exact Subgroup.one_mem _)
   have hqx' : q ≠ x := fun e => hqx (by rw [e]; exact Subgroup.mem_zpowers x)
   obtain ⟨k, hk⟩ := h.exists_pow_two_pow (h.Q_le_T hqQ)
@@ -88,7 +94,7 @@ theorem HBase.mem_sup_zpowers (h : HBase G x S T P Q Rd F) {u : G} (huT : u ∈ 
 theorem HBase.Pstar_inf_Q (h : HBase G x S T P Q Rd F) {u : G} (huT : u ∈ T) (hu2 : u * u = 1)
     (huR : u ∉ P ⊔ Q) {y : G} (hy : y ∈ P ⊔ Subgroup.zpowers u) (hyQ : y ∈ Q) : y = 1 := by
   obtain ⟨a, ha, p, hp, e⟩ := h.mem_sup_zpowers huT hy
-  rcases zpowers_sq_cases hu2 ha with e1 | e1
+  rcases mem_zpowers_involution hu2 ha with e1 | e1
   · rw [e1, one_mul] at e
     have hyP : y ∈ P := by rw [e]; exact hp
     exact h.eq_one_of_mem_P_Q hyP hyQ
@@ -119,13 +125,13 @@ theorem HBase.star (h : HBase G x S T P Q Rd F) (hz : HZ T P z) (h4 : Nat.card (
   have hdisj : Subgroup.zpowers u ⊓ omegaZ T = ⊥ := by
     rw [eq_bot_iff]
     rintro c ⟨hcu, hcZ⟩
-    rcases zpowers_sq_cases hu2 hcu with e | e
+    rcases mem_zpowers_involution hu2 hcu with e | e
     · rw [e]; exact Subgroup.one_mem _
     · exact absurd (e ▸ hcZ) huZ
   have hAel : IsElemAb2 (Subgroup.zpowers u ⊔ omegaZ T) :=
     (isElemAb2_zpowers hu2).sup (omegaZ_isElemAb2 T) hcomm
   have hAcard : Nat.card ↥(Subgroup.zpowers u ⊔ omegaZ T) = 8 := by
-    rw [card_sup_of_commute hcomm hdisj, card_zpowers_of_sq hu2 hu1, h4]
+    rw [card_sup_of_comm hcomm hdisj, card_zpowers_of_sq hu2 hu1, h4]
   set A := Subgroup.zpowers u ⊔ omegaZ T with hA
   have huA : u ∈ A := Subgroup.mem_sup_left (Subgroup.mem_zpowers u)
   have hAC : A ≤ Subgroup.centralizer ({u} : Set G) := by
@@ -216,11 +222,11 @@ theorem HBase.star (h : HBase G x S T P Q Rd F) (hz : HZ T P z) (h4 : Nat.card (
     have h5 : Nat.card ↥(Subgroup.zpowers u) = Nat.card ↥Z' := by rw [e]
     rw [card_zpowers_of_sq hu2 hu1, hZ'card] at h5
     omega
-  obtain ⟨c1, hc1Z', hc1u⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨c1, hc1Z', hc1u⟩ := exists_mem_notMem_of_lt hlt
   have hc1A : c1 ∈ A := hZ'A hc1Z'
-  obtain ⟨a, ha, b, hb, hc1e⟩ := mem_sup_of_commute hcomm hc1A
+  obtain ⟨a, ha, b, hb, hc1e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hc1A
   have hc₀ : ∃ c₀ : G, c₀ ∈ omegaZ T ∧ c₀ ∈ Z' ∧ c₀ ≠ 1 := by
-    rcases zpowers_sq_cases hu2 ha with e | e
+    rcases mem_zpowers_involution hu2 ha with e | e
     · refine ⟨b, hb, ?_, ?_⟩
       · have : c1 = b := by rw [hc1e, e, one_mul]
         rw [← this]; exact hc1Z'

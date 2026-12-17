@@ -185,8 +185,8 @@ theorem fixes_of_trivial_mod [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B72Hyp 
     have h2 : z * (z * w) = z ^ 2 * w := by rw [sq, mul_assoc]
     rw [h2, hV z, one_mul]
   have hcent : ⁅N, H⁆ ≤ K :=
-    twoSection_central hH hCF _ K N rfl hKN hNH (le_normalizer_of_conj hNn)
-      (le_normalizer_of_conj hKn) hN2
+    twoSection_central hH hCF _ K N rfl hKN hNH (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hNn)
+      (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hKn) hN2
   have hbn : ∀ h ∈ H, h * b * h⁻¹ * b⁻¹ ∈ N := by
     intro h hh
     refine ⟨?_, ?_⟩

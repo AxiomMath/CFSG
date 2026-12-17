@@ -9,12 +9,6 @@ namespace CFSG.StandardType.ClassicalPosition
 
 open CFSG.Assembly CFSG.LieType.Universal
 
-private lemma dplPSU_conjTr_smul {F : Type} [Field F] (σ : F ≃+* F) {n : ℕ} (c : F)
-    (A : Matrix (Fin n) (Fin n) F) :
-    Unitary.conjTr σ (c • A) = σ c • Unitary.conjTr σ A := by
-  ext i j
-  simp [Unitary.conjTr, Matrix.map_apply]
-
 private lemma dplPSU_scalar_of_conj {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) {X : Type} [Group X]
     (ψ : ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n) →* X)
@@ -101,7 +95,7 @@ private lemma dplPSU_scalar_norm {F : Type} [Field F] [Finite F] [CharP F 2] {f 
   have hunit : Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f)
       ((g * s * g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) * Unitary.antidiag n *
       ((g * s * g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n := hgsgI
-  rw [hconj, dplPSU_conjTr_smul] at hunit
+  rw [hconj, ClassicalInvolution.ModelFacts.conjTr_smul_eq] at hunit
   have hanti : z • (CFSG.LieType.BorelTits.unitaryInvolution F 2 f z •
       (Unitary.antidiag n : Matrix (Fin n) (Fin n) F)) = Unitary.antidiag n := by
     simp only [Matrix.smul_mul, Matrix.mul_smul] at hunit

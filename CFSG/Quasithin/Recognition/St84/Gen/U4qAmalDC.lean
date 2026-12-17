@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.U4qModel
 import CFSG.Quasithin.Recognition.St84.Gen.L3qAmalExtend
 import CFSG.Quasithin.Recognition.St84.Gen.SL2Semilinear
 import CFSG.Quasithin.Recognition.St84.Gen.U4qVFact
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,37 +25,6 @@ private theorem preserves_symm_u4 {Γ : Type*} [Group Γ] (τ : MulAut Γ) {P : 
   rw [MulEquiv.apply_symm_apply] at e
   exact e.symm
 
-private theorem iff_of_map_eq_u4 {Γ : Type*} [Group Γ] (τ : MulAut Γ) {S : Subgroup Γ}
-    (hS : S.map τ.toMonoidHom = S) (b : Γ) : b ∈ S ↔ τ b ∈ S := by
-  constructor
-  · intro hb
-    rw [← hS]
-    exact Subgroup.mem_map_of_mem _ hb
-  · intro hb
-    rw [← hS] at hb
-    obtain ⟨b', hb', he⟩ := Subgroup.mem_map.mp hb
-    simp only [MulEquiv.coe_toMonoidHom] at he
-    rw [← τ.injective he]
-    exact hb'
-
-private theorem exists_addEquiv_u4 {Γ : Type*} [Group Γ] {A : Type*} [AddGroup A] [Finite A]
-    (f : A → Γ) (hf_add : ∀ a b, f (a + b) = f a * f b) (hf_inj : Function.Injective f)
-    (τ : MulAut Γ) (hτ : ∀ a, ∃ b, τ (f a) = f b) : ∃ l : A ≃+ A, ∀ a, τ (f a) = f (l a) := by
-  choose l hl using hτ
-  have hadd : ∀ a b, l (a + b) = l a + l b := by
-    intro a b
-    apply hf_inj
-    have e1 : f (l (a + b)) = f (l a) * f (l b) := by
-      rw [← hl, ← hl, ← hl, hf_add, map_mul]
-    rw [e1, hf_add]
-  have hinj : Function.Injective l := by
-    intro a b hab
-    apply hf_inj
-    apply τ.injective
-    rw [hl, hl, hab]
-  exact ⟨AddEquiv.ofBijective (AddMonoidHom.mk' l hadd)
-    ⟨hinj, Finite.injective_iff_surjective.mp hinj⟩, hl⟩
-
 private noncomputable abbrev bU (h : UnitaryFieldData 2 m K) : Subgroup ↥(parP h ⊓ parP2 h) :=
   (hypUnitriangular h 2 0).subgroupOf (parP h ⊓ parP2 h)
 
@@ -64,7 +34,7 @@ private noncomputable abbrev bT (h : UnitaryFieldData 2 m K) : Subgroup ↥(parP
 private theorem inf_le_normalizer_u4 :
     parP h ⊓ parP2 h ≤ Subgroup.normalizer (hypUnitriangular h 2 0 : Set (hypSU h 2 0)) := by
   intro b hb
-  rw [parP_inf_parP2_eq_u4 h] at hb
+  rw [H13.Sec53F.Unit.parP_inf_parP2 h] at hb
   rw [Subgroup.mem_normalizer_iff]
   intro u
   constructor
@@ -94,7 +64,7 @@ private theorem bU_disjoint : Disjoint (bU h) (bT h) := by
 private theorem bU_sup_bT : bU h ⊔ bT h = ⊤ := by
   have hBsup : parP h ⊓ parP2 h = hypUnitriangular h 2 0 ⊔ hypTorus h 2 0 := by
     refine le_antisymm ?_ (sup_le (hypUnitriangular_le_inf_u4 h) (hypTorus_le_inf_u4 h))
-    rw [parP_inf_parP2_eq_u4 h]
+    rw [H13.Sec53F.Unit.parP_inf_parP2 h]
     exact CFSG.RankThree.CentralLiftU.hypBorel_le_sup (by norm_num) (by norm_num)
   rw [← Subgroup.subgroupOf_sup (hypUnitriangular_le_inf_u4 h) (hypTorus_le_inf_u4 h), ← hBsup,
     Subgroup.subgroupOf_self]
@@ -242,33 +212,7 @@ private theorem exists_conj_torus_u4 (σ : MulAut ↥(parP h ⊓ parP2 h)) :
     rw [hcomp, ← Subgroup.map_map, ← hmap]
     exact hg.symm
   refine ⟨uE, Subgroup.mem_subgroupOf.mp uE.2, fun b => ?_⟩
-  exact iff_of_map_eq_u4 _ hτ b
-
-private theorem exists_fixed_ne_u4 (hm : 2 ≤ m) : ∃ l : K, h.bar l = l ∧ l ≠ 0 ∧ l ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have := h.finite
-  have hsurj : Function.Surjective
-      (fun b : Bool => (if b then 1 else 0 : h.fixedField)) := by
-    rintro ⟨l, hl⟩
-    by_cases h0 : l = 0
-    · exact ⟨false, Subtype.ext (by simp [h0])⟩
-    · exact ⟨true, Subtype.ext (by simp [hcon l ((h.mem_fixedField).mp hl) h0])⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, h.card_fixedField] at hle
-  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  omega
-
-include h in
-private theorem ne_inv_u4 {l : K} (hl0 : l ≠ 0) (hl1 : l ≠ 1) : l ≠ l⁻¹ := by
-  have := h.charP
-  intro e
-  apply hl1
-  have e2 : l ^ 2 = 1 ^ 2 := by
-    rw [sq, one_pow]
-    nth_rewrite 2 [e]
-    exact mul_inv_cancel₀ hl0
-  exact CharTwo.sq_inj.mp e2
+  exact iff_of_map_eq _ hτ b
 
 private theorem comm_symm_u4 (τ : MulAut ↥(parP h ⊓ parP2 h)) (a b : ↥(parP h ⊓ parP2 h))
     (hc : ((τ a : ↥(parP h ⊓ parP2 h)) : hypSU h 2 0) * (b : hypSU h 2 0) =
@@ -299,7 +243,7 @@ private theorem isolate_u4RootB (hm : 2 ≤ m) (τ : MulAut ↥(parP h ⊓ parP2
       ((τ b : ↥(parP h ⊓ parP2 h)) : hypSU h 2 0) ∈ hypTorus h 2 0)
     (b : ↥(parP h ⊓ parP2 h)) (hb : (b : hypSU h 2 0) ∈ u4RootB h) :
     ((τ.symm b : ↥(parP h ⊓ parP2 h)) : hypSU h 2 0) ∈ u4RootB h := by
-  obtain ⟨l, hlb, hl0, hl1⟩ := exists_fixed_ne_u4 h hm
+  obtain ⟨l, hlb, hl0, hl1⟩ := exists_fixed_ne_zero_ne_one_tor h hm
   obtain ⟨d, hdT, q, hq, e1, e2, e3, e4⟩ :=
     exists_mem_hypTorus_u4 h hl0 one_ne_zero (by rw [mul_one, hlb])
   rw [hlb] at e3
@@ -380,7 +324,7 @@ private theorem isolate_u4RootA (hm : 2 ≤ m) (τ : MulAut ↥(parP h ⊓ parP2
       ((τ b : ↥(parP h ⊓ parP2 h)) : hypSU h 2 0) ∈ hypTorus h 2 0)
     (b : ↥(parP h ⊓ parP2 h)) (hb : (b : hypSU h 2 0) ∈ u4RootA h) :
     ((τ.symm b : ↥(parP h ⊓ parP2 h)) : hypSU h 2 0) ∈ u4RootA h := by
-  obtain ⟨l, hlb, hl0, hl1⟩ := exists_fixed_ne_u4 h hm
+  obtain ⟨l, hlb, hl0, hl1⟩ := exists_fixed_ne_zero_ne_one_tor h hm
   obtain ⟨d, hdT, q, hq, e1, e2, e3, e4⟩ :=
     exists_mem_hypTorus_u4 h hl0 hl0 (by rw [map_mul, hlb])
   rw [hlb] at e3 e4
@@ -616,11 +560,11 @@ theorem exists_stdAut_eq_of_preserves_radQ_u4 (hm : 2 ≤ m)
     · intro hb
       have e' := isolate_u4RootA h hm τ hτQ hτQQ hτH (τ b) hb
       rwa [MulEquiv.symm_apply_apply] at e'
-  obtain ⟨l, hl⟩ := exists_addEquiv_u4 (fA_u4 h) (fA_u4_add h) (fA_u4_injective h) τ (by
+  obtain ⟨l, hl⟩ := exists_addEquiv_of_map_mul (fA_u4 h) (fA_u4_add h) (fA_u4_injective h) τ (by
     intro y
     obtain ⟨y', hy'⟩ := (hτXa (fA_u4 h y)).mp (syElt_mem_u4RootA h y)
     exact ⟨y', Subtype.ext (hypSU_ext h hy')⟩)
-  obtain ⟨μ, hμ⟩ := exists_addEquiv_u4 (fB_u4 h) (fB_u4_add h) (fB_u4_injective h) τ (by
+  obtain ⟨μ, hμ⟩ := exists_addEquiv_of_map_mul (fB_u4 h) (fB_u4_add h) (fB_u4_injective h) τ (by
     intro t
     obtain ⟨t', ht', ht'm⟩ :=
       (hτXb (fB_u4 h t)).mp (u4xbElt_mem_u4RootB h ((h.mem_fixedField).mp t.2))
@@ -744,7 +688,7 @@ private theorem preserves_commutator_u4 (τ : MulAut ↥(parP h ⊓ parP2 h))
     rw [← hC]
     exact Subgroup.mem_map_iff_mem (parP h ⊓ parP2 h).subtype_injective
   rw [hmem, hmem]
-  exact iff_of_map_eq_u4 τ hτC b
+  exact iff_of_map_eq τ hτC b
 
 private theorem isolate_u4RootA_of_radQ2 (hm : 2 ≤ m) (τ : MulAut ↥(parP h ⊓ parP2 h))
     (hU : ∀ b : ↥(parP h ⊓ parP2 h), (b : hypSU h 2 0) ∈ hypUnitriangular h 2 0 ↔
@@ -755,7 +699,7 @@ private theorem isolate_u4RootA_of_radQ2 (hm : 2 ≤ m) (τ : MulAut ↥(parP h 
       ((τ b : ↥(parP h ⊓ parP2 h)) : hypSU h 2 0) ∈ hypTorus h 2 0)
     (b : ↥(parP h ⊓ parP2 h)) (hb : (b : hypSU h 2 0) ∈ u4RootA h) :
     ((τ.symm b : ↥(parP h ⊓ parP2 h)) : hypSU h 2 0) ∈ u4RootA h := by
-  obtain ⟨l, hlb, hl0, hl1⟩ := exists_fixed_ne_u4 h hm
+  obtain ⟨l, hlb, hl0, hl1⟩ := exists_fixed_ne_zero_ne_one_tor h hm
   obtain ⟨d, hdT, q, hq, e1, e2, e3, e4⟩ :=
     exists_mem_hypTorus_u4 h hl0 hl0 (by rw [map_mul, hlb])
   rw [hlb] at e3 e4

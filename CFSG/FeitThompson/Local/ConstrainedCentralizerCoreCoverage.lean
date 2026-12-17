@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
 public import CFSG.FeitThompson.Local.PiCoreLargestNormalSubgroup
 public import CFSG.FeitThompson.Local.SimpleGroupNormalizerProper
 import Mathlib.Data.Rat.Floor
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -16,27 +17,9 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem map_centralizer_equiv (φ : G ≃* G) (s : Set G) :
-    (centralizer s).map φ.toMonoidHom = centralizer (φ '' s) := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_image, forall_exists_index, and_imp]
-  constructor
-  · rintro h y z hz rfl
-    have h2 := h z hz
-    have : φ (z * φ.symm x) = φ (φ.symm x * z) := by rw [h2]
-    simpa using this
-  · intro h y hy
-    have h2 := h (φ y) y hy rfl
-    exact φ.injective (by simpa using h2)
-
 theorem map_centralizer_conj {A : Subgroup G} {g : G} (hg : g ∈ normalizer (A : Set G)) :
     (centralizer (A : Set G)).map (MulAut.conj g).toMonoidHom = centralizer (A : Set G) := by
-  rw [map_centralizer_equiv, mem_normalizer_iff_conj_image_eq.1 hg]
-
-theorem le_centralizer_of_le_centralizer {A Y : Subgroup G} (h : Y ≤ centralizer (A : Set G)) :
-    A ≤ centralizer (Y : Set G) :=
-  fun a ha => mem_centralizer_iff.2 fun _ hy => ((mem_centralizer_iff.1 (h hy)) a ha).symm
+  rw [Literature.GL52.map_centralizer_equiv, mem_normalizer_iff_conj_image_eq.1 hg]
 
 theorem le_centralizer_of_inf_eq_bot {L A D : Subgroup G} (hAL : A ≤ L) (hDL : D ≤ L)
     (hA : L ≤ normalizer (A : Set G)) (hD : L ≤ normalizer (D : Set G)) (h : A ⊓ D = ⊥) :
@@ -134,7 +117,7 @@ theorem le_constrainedCentralizerCore_of_isConstrained [IsSimpleGroup G]
   set D : Subgroup G := (piCore (subgroupPrimeSupportCompl A) L).map L.subtype with hDdef
   have hYD : Y ≤ D :=
     hcon.le_map_piCore hLtop hAL (hY.trans hCL) hYπ
-      ((le_centralizer_of_le_centralizer hY).trans (centralizer_le_normalizer _))
+      ((le_centralizer_comm hY).trans (centralizer_le_normalizer _))
   have hDL : D ≤ L := map_piCore_le _ _
   have hDN : L ≤ normalizer (D : Set G) := le_normalizer_map_piCore _ _
   have hDπ : IsPiSubgroup (subgroupPrimeSupportCompl A) D := isPiSubgroup_map_piCore _ _

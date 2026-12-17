@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.PhanELocalGate
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanEDefs
 public import CFSG.LocalAnalysis.StandardType.PhanEReduction
+import CFSG.Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 public section
 
@@ -147,24 +148,6 @@ private theorem plco_inf_sgS_bot_iff (hK : Nat.card K = (2 ^ f) ^ 2)
     have : sgS K f 3 p = p := by
       rw [hpIeq, sgS_inf, sgS_sgS hK m, inf_comm]
     exact hsp this
-
-omit [Finite K] [CharP K 2] in
-private theorem plco_finrank_sup_one {p z : Submodule K (Fin 3 → K)}
-    (hp : finrank K p = 1) (hz : finrank K z = 1) (hne : z ≠ p) :
-    finrank K ↥(p ⊔ z) = 2 := by
-  have hdisj : p ⊓ z = ⊥ := by
-    by_contra h
-    have h0 : finrank K ↥(p ⊓ z) ≠ 0 := fun h0 => h (Submodule.finrank_eq_zero.mp h0)
-    have hle1 : finrank K ↥(p ⊓ z) ≤ 1 := by
-      have := Submodule.finrank_mono (inf_le_left : p ⊓ z ≤ p)
-      rwa [hp] at this
-    have h1 : finrank K ↥(p ⊓ z) = 1 := by omega
-    have e1 : p ⊓ z = p := Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h1, hp])
-    have e2 : p ⊓ z = z := Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h1, hz])
-    exact hne (e2.symm.trans e1)
-  have hsum := Submodule.finrank_sup_add_finrank_inf_eq p z
-  rw [hdisj, finrank_bot, add_zero, hp, hz] at hsum
-  exact hsum
 
 private theorem plco_sup_sgS_eq_of (hK : Nat.card K = (2 ^ f) ^ 2)
     {p r : Submodule K (Fin 3 → K)} (hp : finrank K p = 1) (hr : finrank K r = 2)

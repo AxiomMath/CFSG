@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Main
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEight
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_omegaRowAt_minusPairTorus_four (hset : SeitzSetting G L) {f : ℕ
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) (k : Fin (4 - 1)) :
     ∃ r : OmegaRow, OmegaRowAt t (modelToG e (minusPairTorus (K := K) (by norm_num) b c k))
       (modelToG e (minusPairPerp (K := K) (by norm_num) b c k)) r := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, htX, -⟩ := neighbour_data_minusPairTorus_of_four_le hKc hq le_rfl hirr k e htC rfl rfl
   obtain ⟨hcomp, -, -⟩ := neighbour_standard_minusPairTorus_of_seitzSetting_of_four_le hset hKc hq
@@ -189,7 +191,7 @@ theorem omegaMinusFourInput_of_inputs (hswap : OmegaMinusFourSwapRowInput)
     (hend : OmegaMinusFourEndInput) : OmegaMinusFourInput := by
   intro G _ _ L hset f K _ _ _ b c hirr hKc hf2 e t ht hKt
   have hq : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨r, hr⟩ := exists_omegaRowAt_minusPairTorus_four hset hKc hq hirr e htC ht 0
   have hall : ∀ k : Fin (4 - 1), OmegaRowAt t
       (modelToG e (minusPairTorus (K := K) (by norm_num) b c k))

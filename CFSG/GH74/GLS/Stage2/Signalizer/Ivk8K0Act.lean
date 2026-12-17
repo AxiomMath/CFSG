@@ -192,7 +192,4 @@ theorem relIndex_eq_card_Pbar {J P : Subgroup G} [Group.IsPerfect ↥J]
 
 end Pbar
 
-theorem quasisimple_of_isCompIn {H J : Subgroup G} (h : IsCompIn H J) : IsQuasisimple ↥J :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.1
-
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.K0

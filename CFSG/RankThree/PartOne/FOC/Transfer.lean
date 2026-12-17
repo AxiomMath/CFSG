@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Glue
 import CFSG.RankThree.PartOne.S11d.LieFieldTransfer
 public import CFSG.RankThree.PartOne.Census3.NativeForm
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -162,11 +166,11 @@ theorem lieModel_imageOfQ {J E : Subgroup H} (hEJ : E ≤ J) (hEq : CFSG.IsQuasi
     {t : StatedLieTag} {n m : ℕ} (h : LieModel (↥E ⧸ Subgroup.center ↥E) t n 2 m) :
     LieModel (↥(imageOfQ J E hEJ) ⧸ Subgroup.center ↥(imageOfQ J E hEJ)) t n 2 m := by
   have : Group.IsPerfect ↥E := hEq.1
-  obtain ⟨e⟩ := nonempty_centerQuotientEquiv_of_surjective (P := ↥E) inferInstance
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (P := ↥E) inferInstance
     (toQuot J E hEJ).rangeRestrict (toQuot J E hEJ).rangeRestrict_surjective (by
       rw [MonoidHom.ker_rangeRestrict]
       exact toQuot_ker_le_center hEJ)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h
+  exact LieModel.of_mulEquiv e h
 
 omit [Finite H] in
 theorem not_mem_sup_imageOfQ {J E : Subgroup H} (hEJ : E ≤ J) (hEq : CFSG.IsQuasisimple ↥E)
@@ -179,7 +183,7 @@ theorem not_mem_sup_imageOfQ {J E : Subgroup H} (hEJ : E ≤ J) (hEq : CFSG.IsQu
   classical
   have : Group.IsPerfect ↥E := hEq.1
   intro hmem
-  obtain ⟨ebar, hebar, wbar, hwbar, hxw⟩ := PlaneInner.exists_mul_of_mem_sup_centralizer hmem
+  obtain ⟨ebar, hebar, wbar, hwbar, hxw⟩ := exists_mul_of_mem_sup_centralizer' hmem
   obtain ⟨e, rfl⟩ := hebar
   obtain ⟨w₀, rfl⟩ := QuotientGroup.mk_surjective wbar
   have hzE : z ∈ Subgroup.centralizer (E : Set H) :=
@@ -271,38 +275,6 @@ theorem mem_normalizer_imageOfQ {J E : Subgroup H} (hEJ : E ≤ J) {j : H} (hj :
     rw [hkey, he]
     group
 
-omit [Finite H] in
-theorem eq_of_conj_eq {T : Type} [Group T] (hc : Subgroup.center T = ⊥) {a b : T}
-    (h : (MulAut.conj a : MulAut T) = MulAut.conj b) : a = b := by
-  have h1 : b⁻¹ * a ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h2 := congrArg (fun φ : MulAut T => φ g) h
-    simp only [MulAut.conj_apply] at h2
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h2]
-      _ = b⁻¹ * a * g := by group
-  rw [hc, Subgroup.mem_bot] at h1
-  exact (inv_mul_eq_one.mp h1).symm
-
-omit [Finite H] in
-theorem center_eq_bot_of_nonab {T : Type} [Group T] (hT : IsSimpleGroup T)
-    (h : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  have := hT
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have : a ∈ Subgroup.center T := by rw [h1]; trivial
-    exact (Subgroup.mem_center_iff.mp this b).symm
-
-omit [Finite H] in
-theorem conj_aut_apply {T : Type} [Group T] (β : MulAut T) (x : T) :
-    (MulAut.conj (β x) : MulAut T) = β * MulAut.conj x * β⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply]
-
 end Component
 
 theorem fieldInnerPlaneWith_noCenter_of_T (hT : FieldInnerTCat) :
@@ -322,8 +294,8 @@ theorem fieldInnerPlaneWith_noCenter_of_T (hT : FieldInnerTCat) :
   have hEq : CFSG.IsQuasisimple ↥E := hE.2.1
   have hTs : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := hJq.2.1
   have hTn : ∃ a b : ↥J ⧸ Subgroup.center ↥J, a * b ≠ b * a := hJq.2.2
-  have hcen : Subgroup.center (↥J ⧸ Subgroup.center ↥J) = ⊥ := center_eq_bot_of_nonab hTs hTn
-  obtain ⟨j, hj, z, hz, huj⟩ := PlaneInner.exists_mul_of_mem_sup_centralizer huJ
+  have hcen : Subgroup.center (↥J ⧸ Subgroup.center ↥J) = ⊥ := center_eq_bot_of_simple' hTs hTn
+  obtain ⟨j, hj, z, hz, huj⟩ := exists_mul_of_mem_sup_centralizer' huJ
   obtain ⟨hfN, hfnot, -, t, n, f, hf, hmodel⟩ := hfl
   have hzE : z ∈ Subgroup.centralizer (E : Set H) :=
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hEJ) hz
@@ -338,14 +310,14 @@ theorem fieldInnerPlaneWith_noCenter_of_T (hT : FieldInnerTCat) :
   have hxp : x ^ p = 1 := by
     have h1 := Sec66T.centerQuotientConj_pow huN (hApow u huA)
     rw [hαu, ← map_pow] at h1
-    exact eq_of_conj_eq hcen (by rw [h1, map_one])
+    exact eq_of_conj_eq_conj hcen (by rw [h1, map_one])
   have hcommaut : centerQuotientConj J ⟨u, huN⟩ * β = β * centerQuotientConj J ⟨u, huN⟩ := by
     rw [hβ, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hAcomm u huA v hvA)
   have hβx : β x = x := by
-    apply eq_of_conj_eq hcen
-    rw [conj_aut_apply]
+    apply eq_of_conj_eq_conj hcen
+    rw [StandardType.conj_apply_mulAut]
     rw [hαu] at hcommaut
     rw [← hcommaut]
     group

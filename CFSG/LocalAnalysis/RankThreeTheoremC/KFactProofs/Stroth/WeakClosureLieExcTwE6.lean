@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
 public import CFSG.RankThree.Chevalley.SteinbergCFExceptionalModelCover
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcTwE6Setup
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -22,20 +24,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 open scoped Matrix commutatorElement
 
 set_option linter.unusedSectionVars false
-
-theorem tw_pRank_top_le_one_of_rankLE1 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (h : RankLE1 p G) : CFSG.Open.pRank p (⊤ : Subgroup G) ≤ 1 := by
-  unfold CFSG.Open.pRank
-  apply csSup_le
-  · refine ⟨0, ⊥, bot_le, ⟨⟨⟨fun a b => Subsingleton.elim (a * b) (b * a)⟩⟩, fun x hx => ?_⟩,
-      by simp⟩
-    rw [Subgroup.mem_bot.1 hx, one_pow]
-  · rintro i ⟨E, -, hE, hcard⟩
-    have h1 : p ^ i ≤ p ^ 1 := by
-      have := h E hE
-      rw [hcard] at this
-      simpa using this
-    exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h1
 
 
 theorem e6One_class_aux (hF : FrobeniusOnRoots) {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (F : Type)

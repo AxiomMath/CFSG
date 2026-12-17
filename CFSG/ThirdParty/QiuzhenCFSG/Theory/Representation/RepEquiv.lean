@@ -63,10 +63,10 @@ public instance : EquivLike (ρ ≃ₗ σ) V W where
   inv e := e.toLinearEquiv.symm.toFun
   coe_injective' _ _ h h1 := RepEquiv.ext h h1
   left_inv e x := by
-    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe,
+    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
   right_inv e x := by
-    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe,
+    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply]
 
 public theorem coe_injective : @Injective (ρ ≃ₗ σ) (V → W) DFunLike.coe :=

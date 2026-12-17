@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitar
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePairInvolutionsCentralize
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsSecond
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsStatement
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -42,7 +43,7 @@ theorem minimalLocalFailure_unitary_fixed_hulls_generate
   have hdatum := h.local_datum
   have huH : u ∈ H := pairPointStabilizer_le_point H beta huB
   have htK : t ∈ K := minimalLocalFailureProperPair_flip_mem H z beta t
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two
     (order_two_of_mem_pointClass hdatum.distinguished_order ht.1)
   have hbetat : beta = rightCosetMk H t := flip_coset_eq H ht
   have hQab : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := fun a ha b hb =>

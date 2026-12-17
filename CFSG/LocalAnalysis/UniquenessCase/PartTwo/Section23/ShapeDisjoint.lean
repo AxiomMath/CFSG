@@ -6,6 +6,9 @@ public import CFSG.Adapters.LieModelOrders
 public import CFSG.GroupTheory.LieTypeOrderBounds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFactsThreeDvd
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -112,9 +115,9 @@ theorem not_isL2_of_isL2Odd {X : Type} [Group X] {p n : ℕ} (hp : 5 < p) (h : I
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using hL.card_eq_lieOrd (by norm_num)
   have hEq : ordA 1 p = ordA 1 (2 ^ n) := hA.symm.trans hB
   have hP : 2 * ordA 1 p = p * (p ^ 2 - 1) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hpodd
+    ComponentClassification.CatFactsL4U4.two_mul_ordA_one hpodd
   have hN : ordA 1 (2 ^ n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq]
+    rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]
     have hgcd : Nat.gcd 2 (2 ^ n - 1) = 1 :=
       Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one hn1)
     rw [hgcd, Nat.div_one]
@@ -130,12 +133,6 @@ theorem not_isL2_of_isL2Odd {X : Type} [Group X] {p n : ℕ} (hp : 5 < p) (h : I
 private theorem finite_of_isJ1 {X : Type} [Group X] (h : IsJ1 X) : Finite X := by
   obtain ⟨e⟩ := h
   exact Finite.of_equiv _ (e.trans CFSG.Walter.walterJ1EquivNative.symm).symm.toEquiv
-
-theorem three_dvd_card_of_isL2 {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) :
-    3 ∣ Nat.card X := by
-  rw [show Nat.card X = ordA 1 (2 ^ n) from by
-    simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.card_eq_lieOrd (by norm_num)]
-  exact CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.three_dvd_ordA (k := 1) (by norm_num)
 
 theorem three_dvd_card_of_isL2Odd {X : Type} [Group X] {p : ℕ} (hp : 3 < p)
     (h : IsL2Odd X p) : 3 ∣ Nat.card X := by
@@ -154,7 +151,7 @@ theorem three_dvd_card_of_isL2Odd {X : Type} [Group X] {p : ℕ} (hp : 3 < p)
     rcases hmod with h | h <;> rw [Nat.pow_mod, h]
   have h3p : 3 ∣ p ^ 2 - 1 :=
     Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq (by simpa using hsq))
-  have h2 := CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hpodd
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hpodd
   have h : 3 ∣ 2 * ordA 1 p := by
     rw [h2]
     exact h3p.mul_left p
@@ -198,7 +195,7 @@ theorem not_isL2_of_isJ1 {X : Type} [Group X] {n : ℕ} (h : IsJ1 X) :
   have hLcard : Nat.card X = ordA 1 (2 ^ n) := by
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using hL2.card_eq_lieOrd (by norm_num)
   have hformula : ordA 1 (2 ^ n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq]
+    rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]
     have hgcd : Nat.gcd 2 (2 ^ n - 1) = 1 :=
       Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one hn1)
     rw [hgcd, Nat.div_one]
@@ -212,7 +209,7 @@ theorem not_isL2_of_isJ1 {X : Type} [Group X] {n : ℕ} (h : IsJ1 X) :
     rw [← hcard, hJcard]
     norm_num
   have hn3 : n = 3 :=
-    CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd (by norm_num) heq
+    eq_of_pow_mul_odd hodd (by norm_num) heq
   subst hn3
   rw [hcard] at hJcard
   norm_num at hJcard
@@ -234,7 +231,7 @@ theorem not_isL2Odd_of_isJ1 {X : Type} [Group X] {p : ℕ} (hp : 5 < p)
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using hL.card_eq_lieOrd (by norm_num)
   have hcardJ : Nat.card X = 175560 := (kJ1_holds X h).1
   have hEq : ordA 1 p = 175560 := hcardL.symm.trans hcardJ
-  have h2 := CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hpodd
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hpodd
   have h2eq : p * (p ^ 2 - 1) = 351120 := by
     calc p * (p ^ 2 - 1) = 2 * ordA 1 p := h2.symm
       _ = 2 * 175560 := by rw [hEq]
@@ -259,7 +256,7 @@ private theorem sixteen_dvd_card_of_isSp4 {X : Type} [Group X] {n : ℕ} (h : Is
 
 private theorem sixteen_dvd_card_of_isSU3 {X : Type} [Group X] {n : ℕ} (h : IsSU3 X n)
     (hZ : Subgroup.center X = ⊥) : 16 ∣ Nat.card X := by
-  have hquot : Nat.card (X ⧸ Subgroup.center X) = Nat.card X := uc22p21k_card_quot_center hZ
+  have hquot : Nat.card (X ⧸ Subgroup.center X) = Nat.card X := card_quotient_center_of_eq_bot hZ
   have hcard : Nat.card (X ⧸ Subgroup.center X) = ordTwistedA 2 (2 ^ n) := by
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.2.card_eq_lieOrd (by norm_num)
   have hn1 : 1 ≤ n := h.2.admissible.2.1

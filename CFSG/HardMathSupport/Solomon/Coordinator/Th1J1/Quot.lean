@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,18 +23,6 @@ variable {G : Type} [Group G] [Finite G]
   A ⊓ (E.comap (QuotientGroup.mk' (K.subgroupOf R))).map R.subtype
 
 variable {R K : Subgroup G} [(K.subgroupOf R).Normal]
-
-omit [Finite G] in
-private theorem relIndex_mul_card_aux {H K' : Subgroup G} (h : H ≤ K') :
-    H.relIndex K' * Nat.card H = Nat.card K' := by
-  have h1 : Nat.card (H.subgroupOf K') = Nat.card H :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  have h2 : Nat.card (H.subgroupOf K') * (H.subgroupOf K').index = Nat.card K' :=
-    Subgroup.card_mul_index (H.subgroupOf K')
-  rw [h1] at h2
-  unfold Subgroup.relIndex
-  rw [mul_comm]
-  exact h2
 
 omit [Finite G] in
 theorem mk_mem_bar {X : Subgroup G} {r : ↥R} (hr : (r : G) ∈ X) :
@@ -127,10 +116,6 @@ theorem mk_commute_iff (r s : ↥R) :
   have e4 : r * s * r⁻¹ * s⁻¹ = (s * r * s⁻¹ * r⁻¹)⁻¹ := by group
   rw [e1, e2, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← hu,
     key (r * s), e3, e4, Subgroup.inv_mem_iff]
-
-omit [Finite G] in
-theorem mk_eq_one_iff (r : ↥R) : QuotientGroup.mk' (K.subgroupOf R) r = 1 ↔ (r : G) ∈ K :=
-  (QuotientGroup.eq_one_iff r).trans Subgroup.mem_subgroupOf.symm
 
 omit [Finite G] in
 theorem bar_le_normalizer {X Y : Subgroup G} (_hXR : X ≤ R) (_hYR : Y ≤ R)
@@ -244,8 +229,8 @@ theorem card_le_two_mul_card_barPre {A : Subgroup G} (hAR : A ≤ R)
     unfold Subgroup.relIndex
     rw [← hcomap]
     exact Subgroup.index_comap_of_surjective (E.subgroupOf (bar R K A)) hsurj
-  have step1 := relIndex_mul_card_aux hPA
-  have step3 := relIndex_mul_card_aux hE
+  have step1 := relIndex_mul_card_of_le hPA
+  have step3 := relIndex_mul_card_of_le hE
   have hpos : 0 < Nat.card E := Nat.card_pos
   have step4 : E.relIndex (bar R K A) ≤ 2 := by
     have h5 : E.relIndex (bar R K A) * Nat.card E ≤ 2 * Nat.card E := by

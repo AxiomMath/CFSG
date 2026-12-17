@@ -55,7 +55,7 @@ theorem centralizes_of_fixes [Finite G] {V : Subgroup G} (hV4 : Nat.card V = 4)
     (hgm : g ^ 3 ^ m = 1) {c : G} (hc : c ∈ V) (hc1 : c ≠ 1) (hgc : g * c * g⁻¹ = c) :
     ∀ x ∈ V, g * x * g⁻¹ = x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 2)
     (W := ↥V) (comm_of_sq_one hsq)
     (fun a => by rw [pow_two]; exact Subtype.ext (hsq _ a.2)) (by rw [hV4]; norm_num)
   have hA := card_mulAut_of_card_four hV4 hsq

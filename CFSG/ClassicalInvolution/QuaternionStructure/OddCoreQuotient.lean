@@ -39,101 +39,15 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.ClassicalInvolution.QuaternionStructure
 
 open CFSG
-
-theorem quaternionGroup_eq_a_of_orderOf_eq_two {N : ℕ} [NeZero N] {q : QuaternionGroup N}
-    (hq : orderOf q = 2) : q = QuaternionGroup.a (N : ZMod (2 * N)) := by
-  cases q with
-  | xa i =>
-    have hfour := QuaternionGroup.orderOf_xa i
-    omega
-  | a i =>
-    have hi_ne : i ≠ 0 := by
-      intro hi
-      subst i
-      simp at hq
-    have hpow := pow_orderOf_eq_one (QuaternionGroup.a i)
-    rw [hq] at hpow
-    rw [pow_two, QuaternionGroup.a_mul_a, QuaternionGroup.one_def, QuaternionGroup.a.injEq] at hpow
-    have hcast : ((2 * i.val : ℕ) : ZMod (2 * N)) = 0 := by
-      calc
-        (↑(2 * i.val) : ZMod (2 * N)) = 2 * (↑i.val : ZMod (2 * N)) := by norm_num
-        _ = i + i := by rw [ZMod.natCast_zmod_val]; noncomm_ring
-        _ = 0 := hpow
-    have hdvd2 : 2 * N ∣ 2 * i.val := (ZMod.natCast_eq_zero_iff (2 * i.val) (2 * N)).mp hcast
-    have hdvd : N ∣ i.val := Nat.dvd_of_mul_dvd_mul_left (by omega) hdvd2
-    have hval_ne : i.val ≠ 0 := by simpa [ZMod.val_eq_zero] using hi_ne
-    have hval : i.val = N := Nat.eq_of_dvd_of_lt_two_mul hval_ne hdvd (ZMod.val_lt i)
-    rw [← ZMod.natCast_zmod_val i, hval]
-
-theorem eq_of_orderOf_eq_two_of_mulEquiv_quaternion {P : Type*} [Group P] {N : ℕ} [NeZero N]
-    (e : P ≃* QuaternionGroup N) {x y : P} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  apply e.injective
-  rw [quaternionGroup_eq_a_of_orderOf_eq_two (e.orderOf_eq x |>.trans hx),
-    quaternionGroup_eq_a_of_orderOf_eq_two (e.orderOf_eq y |>.trans hy)]
-
-theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] : oddCore G = pPrimeCore 2 G := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
-theorem odd_natCard_oddCore (G : Type*) [Group G] [Finite G] : Odd (Nat.card (oddCore G)) := by
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
-theorem not_mem_oddCore_of_orderOf_eq_two {G : Type*} [Group G] [Finite G] {t : G}
-    (ht : orderOf t = 2) : t ∉ oddCore G := by
-  intro h
-  have h1 : orderOf t ∣ Nat.card (oddCore G) := Subgroup.orderOf_dvd_natCard (oddCore G) h
-  rw [ht] at h1
-  exact (Nat.not_even_iff_odd.mpr (odd_natCard_oddCore G)) (even_iff_two_dvd.mpr h1)
-
-theorem natCard_comap_eq {E G : Type*} [Group E] [Group G] (f : E →* G)
-    (hf : Function.Surjective f) (P : Subgroup G) [Finite E] :
-    Nat.card (P.comap f) = Nat.card f.ker * Nat.card P := by
-  let g : P.comap f →* P := (f.comp (P.comap f).subtype).codRestrict P (fun x => x.2)
-  have hg : Function.Surjective g := by
-    intro y
-    obtain ⟨x, hx⟩ := hf y
-    refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-    change f x ∈ P
-    rw [hx]
-    exact y.2
-  have hker : g.ker = f.ker.subgroupOf (P.comap f) := by
-    ext x
-    change ((g x : P) = 1) ↔ f x = 1
-    exact Subtype.ext_iff
-  have h1 := Subgroup.card_ker_mul_card_of_surjective hg
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (P.ker_le_comap f)).toEquiv] at h1
-  exact h1.symm
-
-theorem oddCore_quotient_oddCore_eq_bot (X : Type*) [Group X] [Finite X] :
-    oddCore (X ⧸ oddCore X) = ⊥ := by
-  let π : X →* X ⧸ oddCore X := QuotientGroup.mk' (oddCore X)
-  have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hker : π.ker = oddCore X := QuotientGroup.ker_mk' _
-  let N : Subgroup X := (oddCore (X ⧸ oddCore X)).comap π
-  have hNnormal : N.Normal := (inferInstance : (oddCore (X ⧸ oddCore X)).Normal).comap π
-  have hcard : Nat.card N = Nat.card (oddCore X) * Nat.card (oddCore (X ⧸ oddCore X)) := by
-    rw [natCard_comap_eq π hπ, hker]
-  have hodd : Odd (Nat.card N) := by
-    rw [hcard]
-    exact (odd_natCard_oddCore X).mul (odd_natCard_oddCore _)
-  have hle : N ≤ oddCore X := le_sSup ⟨hNnormal, hodd⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := hπ x
-  have : y ∈ N := hx
-  have hy : y ∈ oddCore X := hle this
-  have : π y = 1 := (QuotientGroup.eq_one_iff y).mpr hy
-  rw [this]
-  exact one_mem _
 
 theorem injective_domRestrict_mk' {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
     (hN : Odd (Nat.card N)) (P : Subgroup G) (hP : IsPGroup 2 P) [Finite P] :
@@ -201,7 +115,7 @@ theorem exists_central_unique_involution (S : Sylow 2 X)
   have hu' : orderOf (u : X) = 2 := by rw [Subgroup.orderOf_coe]; exact hu
   have hcen := hBS (u : X) u.2 hu'
   have hne : ((u : X) : X ⧸ oddCore X) ≠ 1 := fun h =>
-    not_mem_oddCore_of_orderOf_eq_two hu' ((QuotientGroup.eq_one_iff _).mp h)
+    Adapters.not_mem_oddCore_of_orderOf_eq_two hu' ((QuotientGroup.eq_one_iff _).mp h)
   have hu2 : (u : X) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hu')
   have hsq : ((u : X) : X ⧸ oddCore X) ^ 2 = 1 := by
     rw [← QuotientGroup.mk_pow, hu2, QuotientGroup.mk_one]
@@ -218,7 +132,7 @@ theorem exists_central_unique_involution (S : Sylow 2 X)
   have hzP : ((u : X) : X ⧸ oddCore X) ∈ (P : Subgroup (X ⧸ oddCore X)) :=
     mem_sylow_of_mem_center P₀ P hcen hz₀
   obtain ⟨f⟩ := sylow_oddCore_quotient_quaternion S e P
-  have := eq_of_orderOf_eq_two_of_mulEquiv_quaternion f
+  have := BrauerSuzuki.Helpers.unique_order_two_of_mulEquiv_quaternion f
     (x := (⟨t, htP⟩ : (P : Subgroup (X ⧸ oddCore X))))
     (y := (⟨((u : X) : X ⧸ oddCore X), hzP⟩ : (P : Subgroup (X ⧸ oddCore X))))
     (by rw [Subgroup.orderOf_mk]; exact ht) (by rw [Subgroup.orderOf_mk]; exact hord)

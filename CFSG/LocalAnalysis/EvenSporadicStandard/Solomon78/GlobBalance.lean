@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.I32Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -20,7 +21,7 @@ theorem isTwoComponentIn_of_quasisimple_normal {X B : Subgroup G} (hBX : B ≤ X
     LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBX).symm hq
   have hcomp : IsComponent (B.subgroupOf X) := ⟨hq', hn.isSubnormal⟩
   have hP : IsPComponent 2 (B.subgroupOf X) :=
-    LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hcomp
+    GH74.E2.isPComponent_two_of_component hcomp
   exact (isTwoComponentIn_iff hBX).2
     ((ComponentClassification.CatalogueBAlternating.pComponent_two_iff _).1 hP)
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Sylow3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Rest7
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -106,7 +108,7 @@ theorem exists_swap_centralizing_beta (hconf : Rest6Config L z t T₀ E Q x β B
       exact mem_centralizer_singleton_iff.2 hβ'z
     obtain ⟨l, hl, c, hc, hvlc⟩ :=
       exists_mul_of_mem_sup_of_le_centralizer (zpowers_le.2 hcfg.z_cent) hv'
-    rcases mem_zpowers_sq_eq_one hcfg.z_sq hc with hc1 | hc1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hcfg.z_sq hc with hc1 | hc1
     · rw [hvlc, hc1, mul_one]
       exact hl
     · exfalso

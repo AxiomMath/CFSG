@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypNF
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveA5
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -35,10 +39,10 @@ theorem Setting310.card_V₀ {A R T V₀ : Subgroup G} {g : G} (h : Setting310 A
 
 theorem Setting310.elemR {A R T V₀ : Subgroup G} {g : G} (h : Setting310 A R g T V₀) :
     IsElemAbelian 2 R := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => h.loc.elem.2 x (mem_sup_left hx)⟩
+  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => h.loc.elem.2 x (Subgroup.mem_sup_left hx)⟩
   apply Subtype.ext
   simpa using congrArg Subtype.val
-    (h.loc.elem.1.is_comm.comm ⟨(x : G), mem_sup_left x.2⟩ ⟨(y : G), mem_sup_left y.2⟩)
+    (h.loc.elem.1.is_comm.comm ⟨(x : G), Subgroup.mem_sup_left x.2⟩ ⟨(y : G), Subgroup.mem_sup_left y.2⟩)
 
 theorem setting310_ofNF {A R T V₀ : Subgroup G} {g : G}
     (hH : RankTwoHypNF G A) (hO : standardComponentOddCore G = ⊥)
@@ -61,13 +65,13 @@ theorem setting310_ofNF {A R T V₀ : Subgroup G} {g : G}
   have hV₀A : V₀ ≤ A := hloc.inf_A ▸ inf_le_right
   have hV₀N : V₀ ≤ normalizer (R : Set G) :=
     (hV₀A.trans (le_centralizer_iff.mp hR.le)).trans (centralizer_le_normalizer _)
-  have hsup := card_sup_eq_mul hV₀N hRV₀
+  have hsup := inv_card_sup hV₀N hRV₀
   have hle : R ⊔ V₀ ≤ R ⊔ T := sup_le le_sup_left (hloc.inf_A ▸ inf_le_left)
   have h16 := Subgroup.card_le_of_le hle
   rw [hsup, hV₀, hloc.card] at h16
-  obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hH.rank
+  obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hH.rank
   obtain ⟨S, hS, hUS⟩ :=
-    exists_isSylowOf_le hUK (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩)
+    RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hUK (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩)
   obtain ⟨c, -, hSc⟩ := Lemma22.exists_conj_eq_of_isSylowOf hR hS
   have h4 := Subgroup.card_le_of_le hUS
   rw [hSc, Lemma34.card_conj, hU4] at h4
@@ -118,15 +122,6 @@ theorem mem_centralizer_of_sq_mem {K R : Subgroup G} (hR : IsSylowOf 2 R K)
       rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← hgcd, zpow_one]
     rw [hu']
     exact mul_mem (zpow_mem (hRc hvR) _) (zpow_mem hw _)
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {w c : G} (hw : orderOf w = 2) (hc : c ∈ zpowers w) :
-    c = 1 ∨ c = w := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  rw [← zpow_mod_orderOf, hw]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_zero]
-  · right; rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_one]
 
 theorem rankTwoX_eq_top_of_IIa {A R : Subgroup G} (hR : IsSylowOf 2 R (centralizer (A : Set G)))
     (hRe : IsElemAbelian 2 R) (hR4 : Nat.card R = 4) (hXR : rankTwoX A ⊔ R = ⊤) {y : G}
@@ -190,7 +185,7 @@ theorem rankTwoX_eq_top_of_IIa {A R : Subgroup G} (hR : IsSylowOf 2 R (centraliz
     have hzw : zpowers w = R ⊓ X := eq_of_le_of_card_ge (zpowers_le.mpr hwX)
       (by rw [Nat.card_zpowers, hw2]; exact hcard)
     have h1w : ∀ c ∈ R ⊓ X, c = 1 ∨ c = w := fun c hc' =>
-      eq_one_or_eq_of_mem_zpowers hw2 (hzw ▸ hc')
+      eq_one_or_eq_of_mem_zpowers_two hw2 (hzw ▸ hc')
     have hyw : y₁ * w * y₁⁻¹ = w := by
       rcases h1w _ (hc w (mem_inf.mp hwX).1) with h | h
       · calc y₁ * w * y₁⁻¹ = w * (w⁻¹ * (y₁ * w * y₁⁻¹)) := by group
@@ -247,7 +242,7 @@ theorem asc08Lemma310Local_of_cases (ha : Asc310IIa)
   have hS := setting310_of hH hO hA5 hodd hR hno hXR hloc
   by_cases hIIb : centralizer (A : Set G) ⊓ normalizer (R : Set G) ≤ centralizer (R : Set G)
   · exact Or.inr (hb G A R g T V₀ hS hIIb)
-  · obtain ⟨y, hy, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hIIb
+  · obtain ⟨y, hy, hyC⟩ := not_le_iff_exists_mem_notMem.mp hIIb
     have hX := rankTwoX_eq_top_of_IIa hR hS.elemR hS.cardR hXR (mem_inf.mp hy).1
       (mem_inf.mp hy).2 hyC
     exact Or.inl (ha G A R g T V₀ hS hX hIIb)

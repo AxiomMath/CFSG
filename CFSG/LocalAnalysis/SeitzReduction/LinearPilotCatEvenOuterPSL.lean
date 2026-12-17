@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatCovers
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatOdd
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalPSL
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -26,10 +28,6 @@ open scoped Nat
 @[expose] def SLmEvenTypeDet : Prop :=
   ∀ m : ℕ, 3 ≤ m → SLmEvenTypeDetAt m
 
-theorem isSimpleGroup_of_lieModel_PSL {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSL n p f) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-
 theorem isSimpleGroup_of_lieModel_PSU {X : Type} [Group X] {n p f : ℕ}
     (h : LieModel X .PSU n p f) : IsSimpleGroup X :=
   CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
@@ -40,7 +38,7 @@ theorem typeDet_of_simple {m : ℕ} (hdet : SLmEvenTypeDetAt m) {D : Type} [Grou
     (hadm : StatedLieAdmissible t n 2 f') (hD : LieModel D t n 2 f') :
     t = .PSL ∧ n = m ∧ f' = f :=
   hdet (D ⧸ center D) f t n f' hDm hadm
-    (lieModel_quotient_center_of_center_eq_bot (F4Pilot.center_eq_bot_of_isQuasisimple hq hs) hD)
+    (lieModel_quotient_center_of_center_eq_bot (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs) hD)
 
 @[expose] def PSLOuterFixed (X : Type) [Group X] (n e : ℕ) : Prop :=
   (∀ P : Subgroup X, IsPComponent 2 P →
@@ -60,10 +58,10 @@ theorem pslOuterFixed_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y
   rcases h with h | h | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · refine Or.inl fun P hP => ?_
     obtain ⟨hadm, hm, he⟩ := h _ (hmap P hP)
-    exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv (heq P).symm hm, he⟩
+    exact ⟨hadm, LieModel.of_mulEquiv (heq P).symm hm, he⟩
   · refine Or.inr (Or.inl fun P hP => ?_)
     obtain ⟨hadm, hm⟩ := h _ (hmap P hP)
-    exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv (heq P).symm hm⟩
+    exact ⟨hadm, LieModel.of_mulEquiv (heq P).symm hm⟩
   · exact Or.inr (Or.inr (Or.inl ⟨k, inferInstance, inferInstance, r, hk, hr, ⟨e.trans Φ⟩⟩))
   · exact Or.inr (Or.inr (Or.inr fun P hP => h _ (hmap P hP)))
 
@@ -118,7 +116,7 @@ theorem psl_field_pComponents {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Fin
       (CatalogueBHigherLinearField.fixedField K σ)) .PSL n 2 (f / 2) :=
     ⟨hadm, CatalogueBHigherLinearField.fixedField K σ, inferInstance, inferInstance, hcardk,
       ⟨projectiveSpecialLinearGroupEquivStatedProj n _⟩⟩
-  exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨hadm, LieModel.of_mulEquiv
     ((P.equivMapOfInjective Ψ'.toMonoidHom Ψ'.injective).trans E).symm
     (Or.inl ⟨by decide, hstated⟩), he2⟩
 
@@ -170,7 +168,7 @@ theorem psl_graphField_pComponents {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K]
   obtain ⟨eQ⟩ := CatLeafProof.nonempty_projectiveSpecialUnitary_equiv_statedProj (n := n) hunitary
   have hstated : StatedClassicalModel (StatedProj (StatedSU n (2 ^ (f / 2)) K)) .PSU n 2
       (f / 2) := ⟨hadm, K, inferInstance, inferInstance, hunitary, ⟨MulEquiv.refl _⟩⟩
-  exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨hadm, LieModel.of_mulEquiv
     (((P.equivMapOfInjective Ψt.toMonoidHom Ψt.injective).trans E).trans eQ).symm
     (Or.inl ⟨by decide, hstated⟩)⟩
 
@@ -184,7 +182,7 @@ theorem psl_outer_fixed_exact {J : Type} [Group J] {n e : ℕ}
     (orderOf_injective (MulAut.congr eJ).toMonoidHom (MulAut.congr eJ).injective α).trans hα
   have hβ2 : MulAut.congr eJ α ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one _
   have hβo : MulAut.congr eJ α ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have key : ∀ γ : MulAut (ProjectiveSpecialLinearGroup (Fin n) K), MulAut.congr eJ α = γ →
       PSLOuterFixed (fixedSubgroup γ) n e → PSLOuterFixed (fixedSubgroup α) n e :=
@@ -226,7 +224,7 @@ theorem psl_outer_fixed_exact {J : Type} [Group J] {n e : ℕ}
         rcases F4Pilot.psl_graph_cases hf hK hn3 A (hβ' ▸ hβ) with ⟨r, hr1, -, ⟨Φ⟩⟩ | hch
         · exact Or.inr (Or.inr (Or.inl ⟨K, inferInstance, inferInstance, r, hK, hr1, ⟨Φ⟩⟩))
         · exact Or.inr (Or.inr (Or.inr
-            (ComponentClassification.CatLeafProof.not_isPComponent_of_isCharacteristicP hch)))
+            (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch)))
       · rw [CatalogueBLinearHigherB.congr_graphField] at hβ'
         exact key _ hβ' (Or.inr (Or.inl
           (psl_graphField_pComponents hn3 hf hK A σ hσ (hβ' ▸ hβ))))
@@ -241,7 +239,7 @@ theorem no_component_statedSp {m : ℕ} (hdet : SLmEvenTypeDetAt m) {X : Type} [
     have hk1 : Nat.card k = 1 := by rw [hk, show g = 0 by omega, pow_zero]
     exact absurd hk1 (ne_of_gt Finite.one_lt_card)
   have hf : 1 ≤ f :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hDm).1.2.1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hDm).1.2.1
   have : CharP k 2 :=
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hg hk
   have hcardX : Nat.card X = Nat.card k ^ (r ^ 2) *
@@ -321,17 +319,17 @@ theorem no_component_statedSp {m : ℕ} (hdet : SLmEvenTypeDetAt m) {X : Type} [
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   have hDs : IsSimpleGroup D := eD.isSimpleGroup
   obtain ⟨htt, hr', -⟩ := typeDet_of_simple hdet hD.1 hDs hDm hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hmX)
+    (LieModel.of_mulEquiv eD.symm hmX)
   have := ht htt
   omega
 
 theorem catSLmEvenOuterFamilyAt_PSL {m : ℕ} (hm : 3 ≤ m) (hdet : SLmEvenTypeDetAt m) :
     CatSLmEvenOuterFamilyAt .PSL m := by
   intro S _ _ _ _ n e hadm hmS σ hσ hout f D hD hDm _
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases psl_outer_fixed_exact hadm hmS σ hσ hout with h | h | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · obtain ⟨hadm', hmD, he⟩ := h D hDp
-    obtain ⟨-, hnm, hef⟩ := typeDet_of_simple hdet hD.1 (isSimpleGroup_of_lieModel_PSL hmD)
+    obtain ⟨-, hnm, hef⟩ := typeDet_of_simple hdet hD.1 (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD)
       hDm hadm' hmD
     subst hnm
     rw [← hef, he]
@@ -347,3 +345,35 @@ theorem catSLmEvenOuterFamily_PSL (hdet : SLmEvenTypeDet) : CatSLmEvenOuterFamil
   fun m hm => catSLmEvenOuterFamilyAt_PSL hm (hdet m hm)
 
 end CFSG.SeitzReduction.LinearPilot
+
+end
+
+namespace CFSG.SeitzReduction.E6Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+open CFSG.SeitzReduction.LinearPilot (SLmEvenTypeDetAt SLmCatalogueClausesAt)
+set_option linter.unusedSectionVars false
+
+public theorem forall_isPComponent_lieModel_of_not_inner {m : ℕ} (hm : 3 ≤ m)
+    (hdet : SLmEvenTypeDetAt m) {S : Type} [Group S] [Finite S] {f : ℕ}
+    (hS : LieModel S .PSL m 2 (2 * f)) {σ : MulAut S} (hσ : orderOf σ = 2)
+    (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {D : Subgroup (fixedSubgroup σ)}
+    (hD : IsComponent D) (hDm : LieModel (D ⧸ center D) .PSL m 2 f) :
+    ∀ P : Subgroup (fixedSubgroup σ), IsPComponent 2 P → LieModel P .PSL m 2 f := by
+  have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL m 2 (2 * f) :=
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hS).1
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
+  rcases LinearPilot.psl_outer_fixed_exact hadm hS σ hσ hout with
+    h | h | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
+  · intro P hP
+    obtain ⟨-, hmP, -⟩ := h P hP
+    rwa [Nat.mul_div_cancel_left f (by norm_num : 0 < 2)] at hmP
+  · obtain ⟨hadm', hmD⟩ := h D hDp
+    obtain ⟨htt, -, -⟩ := LinearPilot.typeDet_of_simple hdet hD.1
+      (LinearPilot.isSimpleGroup_of_lieModel_PSU hmD) hDm hadm' hmD
+    exact absurd htt (by decide)
+  · exact (LinearPilot.no_component_statedSp hdet hk hr Φ hD hm hDm).elim
+  · exact (h D hDp).elim
+
+end CFSG.SeitzReduction.E6Pilot

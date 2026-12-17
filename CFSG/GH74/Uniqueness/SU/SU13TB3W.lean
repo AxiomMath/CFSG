@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TB3Gen
 public import CFSG.GH74.Uniqueness.SU.SU13Data
 public import CFSG.GroupTheory.OddInversion
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -26,7 +27,7 @@ theorem W_inf_centralizer_le (e : Elts G z) (f : FPart10 z e) :
   have hxX : x ∈ centralizer ({e.s₁} : Set G) := oc_le _ hxW
   have hxXH : x ∈ centralizer ({e.s₁} : Set G) ⊓ centralizer ({z} : Set G) := mem_inf.mpr ⟨hxX, hxz⟩
   rw [f.cent] at hxXH
-  obtain ⟨p, hp, a, ha, rfl⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := f.F)
+  obtain ⟨p, hp, a, ha, rfl⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := f.F)
     (fun p hp a ha => zpowers_comm_of_mem_centralizer
       (mem_centralizer_singleton_iff.mpr (f.F_s₁ a ha)) hp) hxXH
   have hpW : p ∈ oc (centralizer ({e.s₁} : Set G)) := by
@@ -114,47 +115,6 @@ theorem comm_mem_P (hz : orderOf z = 2) (e : Elts G z) (f : FPart10 z e) {w w' :
     rw [hfin]; exact hqP
   have := key (W.inv_mem hw) (W.inv_mem hw')
   simpa using this
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_conj_inv {s g : G} (hg : g * s * g⁻¹ = s⁻¹) :
-    g ∈ normalizer ((centralizer ({s} : Set G) : Subgroup G) : Set G) := by
-  have hs : g⁻¹ * s * g = s⁻¹ := by
-    have h1 : s = g⁻¹ * s⁻¹ * g := by
-      calc s = g⁻¹ * (g * s * g⁻¹) * g := by group
-        _ = g⁻¹ * s⁻¹ * g := by rw [hg]
-    calc g⁻¹ * s * g = (g⁻¹ * s⁻¹ * g)⁻¹ := by group
-      _ = s⁻¹ := by rw [← h1]
-  have hgs : g * s⁻¹ * g⁻¹ = s := by
-    calc g * s⁻¹ * g⁻¹ = (g * s * g⁻¹)⁻¹ := by group
-      _ = s := by rw [hg, inv_inv]
-  have key : ∀ x : G, x ∈ centralizer ({s} : Set G) → g * x * g⁻¹ ∈ centralizer ({s} : Set G) := by
-    intro x hx
-    rw [mem_centralizer_singleton_iff] at hx ⊢
-    have hxs : x * s⁻¹ = s⁻¹ * x := (Commute.inv_right (show Commute x s from hx)).eq
-    calc g * x * g⁻¹ * s = g * (x * (g⁻¹ * s * g)) * g⁻¹ := by group
-      _ = g * (x * s⁻¹) * g⁻¹ := by rw [hs]
-      _ = g * (s⁻¹ * x) * g⁻¹ := by rw [hxs]
-      _ = (g * s⁻¹ * g⁻¹) * (g * x * g⁻¹) := by group
-      _ = s * (g * x * g⁻¹) := by rw [hgs]
-  have key' : ∀ x : G, x ∈ centralizer ({s} : Set G) → g⁻¹ * x * g ∈ centralizer ({s} : Set G) := by
-    intro x hx
-    rw [mem_centralizer_singleton_iff] at hx ⊢
-    have hxs : x * s⁻¹ = s⁻¹ * x := (Commute.inv_right (show Commute x s from hx)).eq
-    have hgs' : g⁻¹ * s⁻¹ * g = s := by
-      calc g⁻¹ * s⁻¹ * g = (g⁻¹ * s * g)⁻¹ := by group
-        _ = s := by rw [hs, inv_inv]
-    calc g⁻¹ * x * g * s = g⁻¹ * (x * (g * s * g⁻¹)) * g := by group
-      _ = g⁻¹ * (x * s⁻¹) * g := by rw [hg]
-      _ = g⁻¹ * (s⁻¹ * x) * g := by rw [hxs]
-      _ = (g⁻¹ * s⁻¹ * g) * (g⁻¹ * x * g) := by group
-      _ = s * (g⁻¹ * x * g) := by rw [hgs']
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key x
-  · intro hx
-    have := key' _ hx
-    simpa [mul_assoc] using this
 
 theorem mem_normalizer_oc {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G)) :
     g ∈ normalizer ((oc X : Subgroup G) : Set G) := by

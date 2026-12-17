@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.BasicBridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -179,3 +180,26 @@ theorem IsWeakTI.gen_le_stabSet (hR : IsRootClass R) (hΔ : IsWeakTI R Δ) :
   gen_le fun _ hD _ hd => hΔ.mem_stabSet hR hD hd
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.Timmesfeld.ARS.Sec5
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem card_gen_conjSet (Δ : Set (Subgroup G)) (g : G) :
+    Nat.card ↥(gen (conjSet Δ g)) = Nat.card ↥(gen Δ) := by
+  rw [← conjSub_gen]
+  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.Timmesfeld.ARS.Sec5
+
+namespace CFSG.Timmesfeld.ARS.Linear
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem conjSet_inter (S T : Set (Subgroup G)) (g : G) :
+    conjSet (S ∩ T) g = conjSet S g ∩ conjSet T g :=
+  Set.image_inter fun _ _ h => RankOne.map_conj_inj.1 h
+
+end CFSG.Timmesfeld.ARS.Linear

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -60,9 +61,6 @@ theorem tv_comm {a b : ι → K} {f g : (ι → K) →ₗ[K] K} (hfb : f b = 0) 
 section CharTwo
 
 variable [CharP K 2]
-
-theorem self_add_self (v : ι → K) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 theorem tv_tv {a : ι → K} {f : (ι → K) →ₗ[K] K} (h : f a = 0) (v : ι → K) :
     tv a f (tv a f v) = v := by
@@ -131,7 +129,7 @@ variable [Fintype ι] [DecidableEq ι]
 theorem gl_ext {x y : GL ι K} (h : ∀ v, (x : Matrix ι ι K) *ᵥ v = (y : Matrix ι ι K) *ᵥ v) :
     x = y :=
   Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h]))
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h]))
 
 theorem mul_mulVec (x y : GL ι K) (v : ι → K) :
     ((x * y : GL ι K) : Matrix ι ι K) *ᵥ v = (x : Matrix ι ι K) *ᵥ ((y : Matrix ι ι K) *ᵥ v) := by
@@ -203,7 +201,7 @@ theorem rot_mem : P.rot ∈ StatedOmega Q := by
   exact Subgroup.commutator_mem_commutator (tvGL_mem P.isPolar_b _) (tvGL_mem P.isPolar_a _)
 
 theorem rot_a : (P.rot : Matrix ι ι K) *ᵥ P.a = P.b := by
-  rw [rot_mulVec, P.f_a, P.g_a, zero_add, one_smul, one_smul, self_add_self, zero_add]
+  rw [rot_mulVec, P.f_a, P.g_a, zero_add, one_smul, one_smul, pd_add_self, zero_add]
 
 theorem rot_fix {v : ι → K} (hf : P.f v = 0) (hg : P.g v = 0) :
     (P.rot : Matrix ι ι K) *ᵥ v = v := by

@@ -53,7 +53,7 @@ theorem uc22s2114r3l_dvd_of_mem_normalizer {Y : Type} [Group Y] [Finite Y] {f : 
   have hyS : y ∈ normalizer (((hU.2.1.toSylow hidx : Sylow 2 Y) : Subgroup Y) : Set Y) := hy
   have hsq : (2 ^ f) ^ 2 - 1 = 2 ^ (2 * f) - 1 := by rw [← pow_mul, mul_comm]
   have hsub : 2 ^ f - 1 ∣ 2 ^ (2 * f) - 1 :=
-    hsq ▸ CFSG.AGLEmbedding.ParabHub.sub_one_dvd_sq_sub_one (2 ^ f)
+    hsq ▸ PartOne.Theorem82E3.pred_dvd_sq_sub_one (2 ^ f)
   rcases hY with hY | hY | hY
   · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := LieModel.statedClassicalModel hY (by decide)
     have := Fintype.ofFinite F

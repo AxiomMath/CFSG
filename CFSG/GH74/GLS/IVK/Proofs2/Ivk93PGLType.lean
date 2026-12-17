@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95LinSL
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecPGL
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -123,16 +126,6 @@ theorem ivk93l_inf_ker_snd {Y : Type*} [Group Y] (hr : 1 ≤ r)
 
 end Blocks
 
-theorem ivk93l_equiv_map {X Y : Type*} [Group X] [Group Y] (g : X →* Y) {K : Subgroup X}
-    (hK : K ⊓ g.ker = ⊥) : Nonempty (↥K ≃* ↥(K.map g)) := by
-  refine ⟨MulEquiv.ofBijective (g.subgroupMap K) ⟨?_, g.subgroupMap_surjective K⟩⟩
-  rw [injective_iff_map_eq_one]
-  intro k hk
-  have h1 : g (k : X) = 1 := congrArg Subtype.val hk
-  have h2 : (k : X) ∈ K ⊓ g.ker := ⟨k.2, h1⟩
-  rw [hK, Subgroup.mem_bot] at h2
-  exact Subtype.ext h2
-
 theorem ivk93l_pgl_two_blocks {F : Type} [Field F] [Finite F] (htwo : (2 : F) ≠ 0) {n : ℕ}
     (hn : 2 ≤ n) (A : GL (Fin n) F) (hne : Matrix.ProjGenLinGroup.mk A ≠ 1)
     (hinv : Matrix.ProjGenLinGroup.mk A ^ 2 = 1)
@@ -155,20 +148,20 @@ theorem ivk93l_pgl_two_blocks {F : Type} [Field F] [Finite F] (htwo : (2 : F) �
       ⟨h2r, e₁, h2s, e₂⟩ | ⟨h2s, e₁, h2r, e₂⟩
     · refine ⟨_, _, h2r, h2s, hrs, ?_, ?_⟩
       · obtain ⟨φ⟩ := ivk93l_equiv_fst e e₁
-        obtain ⟨ψ⟩ := ivk93l_equiv_map (ordinaryCentralizerProjection A)
+        obtain ⟨ψ⟩ := nonempty_mulEquiv_map (ordinaryCentralizerProjection A)
           (ivk93l_inf_ker_fst hs e (ordinaryCentralizerScalar A) hscal _ hker e₁)
         exact ⟨φ.trans (ψ.trans (MulEquiv.subgroupCongr hm₁))⟩
       · obtain ⟨φ⟩ := ivk93l_equiv_snd e e₂
-        obtain ⟨ψ⟩ := ivk93l_equiv_map (ordinaryCentralizerProjection A)
+        obtain ⟨ψ⟩ := nonempty_mulEquiv_map (ordinaryCentralizerProjection A)
           (ivk93l_inf_ker_snd hr e (ordinaryCentralizerScalar A) hscal _ hker e₂)
         exact ⟨φ.trans (ψ.trans (MulEquiv.subgroupCongr hm₂))⟩
     · refine ⟨_, _, h2s, h2r, by omega, ?_, ?_⟩
       · obtain ⟨φ⟩ := ivk93l_equiv_snd e e₁
-        obtain ⟨ψ⟩ := ivk93l_equiv_map (ordinaryCentralizerProjection A)
+        obtain ⟨ψ⟩ := nonempty_mulEquiv_map (ordinaryCentralizerProjection A)
           (ivk93l_inf_ker_snd hr e (ordinaryCentralizerScalar A) hscal _ hker e₁)
         exact ⟨φ.trans (ψ.trans (MulEquiv.subgroupCongr hm₁))⟩
       · obtain ⟨φ⟩ := ivk93l_equiv_fst e e₂
-        obtain ⟨ψ⟩ := ivk93l_equiv_map (ordinaryCentralizerProjection A)
+        obtain ⟨ψ⟩ := nonempty_mulEquiv_map (ordinaryCentralizerProjection A)
           (ivk93l_inf_ker_fst hs e (ordinaryCentralizerScalar A) hscal _ hker e₂)
         exact ⟨φ.trans (ψ.trans (MulEquiv.subgroupCongr hm₂))⟩
   · exfalso
@@ -228,7 +221,7 @@ theorem Ivk93Cfg.five_le_of_equiv_sl2 {J : Type} [Group J] [Finite J] {x : J} {q
   have h1 : Nat.card ↥L₁ = Nat.card F * (Nat.card F ^ 2 - 1) := by
     rw [← Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F]
   have h2 := h.card_ge₁
-  have h3 := sl2_card_mono (show Nat.card F ≤ 4 by omega)
+  have h3 := mul_sq_sub_one_mono (show Nat.card F ≤ 4 by omega)
   norm_num at h3
   omega
 

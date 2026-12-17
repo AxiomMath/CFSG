@@ -11,6 +11,8 @@ public import CFSG.RankThree.PartTwo.Sec14.LBNatural
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res4ProofDefs
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res7ProofTools
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,30 +24,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 variable {G : Type} [Group G] [Finite G] {A L Y : Subgroup G} {c : G}
 
 namespace Proof15Res7
-
-omit [Finite G] in
-theorem exists_sylow_of_isZCentral {L : Subgroup G} {d : G} (h : IsZCentral L d) :
-    ∃ hd : d ∈ L, ∃ S : Sylow 3 ↥L, (⟨d, hd⟩ : ↥L) ∈ (S : Subgroup ↥L) ∧
-      (S : Subgroup ↥L) ≤ Subgroup.centralizer {(⟨d, hd⟩ : ↥L)} := by
-  obtain ⟨S, ⟨Q, hQ⟩, hZ⟩ := h
-  have hdS : d ∈ (Subgroup.center S).map S.subtype := hZ ▸ Subgroup.mem_zpowers d
-  obtain ⟨s, hs, rfl⟩ := hdS
-  have hsQ : (s : G) ∈ (Q : Subgroup ↥L).map L.subtype := hQ ▸ s.2
-  obtain ⟨q, hq, hqs⟩ := hsQ
-  have hdL : S.subtype s ∈ L := by
-    change (s : G) ∈ L
-    rw [← hqs]
-    exact q.2
-  refine ⟨hdL, Q, ?_, fun x hx => ?_⟩
-  · have hq' : q = ⟨S.subtype s, hdL⟩ := Subtype.ext hqs
-    rw [← hq']
-    exact hq
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    have hxS : (x : G) ∈ S := hQ ▸ ⟨x, hx, rfl⟩
-    have hc := congrArg Subtype.val (Subgroup.mem_center_iff.mp hs ⟨x, hxS⟩)
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul] at hc ⊢
-    exact hc
 
 end Proof15Res7
 
@@ -59,7 +37,7 @@ theorem Conf1515HJ.sec15R_conj (h : Conf1515HJ A c L Y) {w : G}
     Sec15R G A (w * c * w⁻¹) (L.map (MulAut.conj w).toMonoidHom) :=
   { h.sec15R with
     zpowers_mem_omegaA := by
-      rw [← Proof15Res4.map_conj_zpowers]
+      rw [← spw_zpowers_conj]
       exact (map_conj_mem_omegaA_iff hwA).mpr h.sec13Data.zpowers_mem_omegaA
     mem_lA := (map_conj_mem_lA_iff hwA).mpr h.sec13Data.mem_lA }
 
@@ -94,7 +72,7 @@ theorem Conf1515HJ.isLBConfig (h : Conf1515HJ A c L Y) {d : G}
   have hD := h.sec13Data
   have hR := h.sec15R
   have hLc := hD.le_centralizer
-  have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one hR.toTheoremFourHyp
+  have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top hR.toTheoremFourHyp
     hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   have hJ2 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) :=
     Sec12.gap128OTwoHJ ↥L (hR.toTheoremFourHyp.sectionFourHyp hLtop)
@@ -114,7 +92,7 @@ theorem zpowers_conj_eq_of_mem_normalizer {d w : G}
     Subgroup.zpowers (w * d * w⁻¹) = Subgroup.zpowers d := by
   refine Subgroup.eq_of_le_of_card_ge
     (Subgroup.zpowers_le.mpr (conj_mem_zpowers_of_mem_normalizer hwd)) ?_
-  rw [← Proof15Res4.map_conj_zpowers, Subgroup.card_map_of_injective (MulAut.conj w).injective]
+  rw [← spw_zpowers_conj, Subgroup.card_map_of_injective (MulAut.conj w).injective]
 
 theorem map_conj_closure_eq {d w : G}
     (hwd : w ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G))
@@ -140,7 +118,7 @@ theorem Conf1515HJ.residual_eq_conj (h : Conf1515HJ A c L Y)
   have hdL := mem_of_isZCentral hdZ
   have hc := h.isLBConfig hdZ
   have hc' := hc.map (MulAut.conj w)
-  rw [map_conj_eq_self_of_mem_normalizer hwA, map_conj_closure_eq hwd hwcB] at hc'
+  rw [map_conj_eq_self hwA, map_conj_closure_eq hwd hwcB] at hc'
   exact Item148HJ.residual_eq_of_isLBConfig h.sec15R.toSec14Std (h.isHyperplane hdA hd1 hdL) hc hc'
 
 theorem Conf1515HJ.isLBConfig_conj (h : Conf1515HJ A c L Y)
@@ -151,7 +129,7 @@ theorem Conf1515HJ.isLBConfig_conj (h : Conf1515HJ A c L Y)
     IsLBConfig A (Subgroup.closure {c, d}) (w * c * w⁻¹) (w * d * w⁻¹)
       (L.map (MulAut.conj w).toMonoidHom) := by
   have hc' := (h.isLBConfig hdZ).map (MulAut.conj w)
-  rw [map_conj_eq_self_of_mem_normalizer hwA, map_conj_closure_eq hwd hwcB] at hc'
+  rw [map_conj_eq_self hwA, map_conj_closure_eq hwd hwcB] at hc'
   exact hc'
 
 end Certificates

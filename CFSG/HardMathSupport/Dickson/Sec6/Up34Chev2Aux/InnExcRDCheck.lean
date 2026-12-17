@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDDefs
 public import CFSG.RankThree.Lattice.SteinbergBIRoots
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -192,30 +194,6 @@ section Algebra
 
 variable {L : Type} [Field L]
 
-theorem eq_one_or_eq_or_eq_sq {ω x : Lˣ} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) (hx : x ^ 3 = 1) :
-    x = 1 ∨ x = ω ∨ x = ω ^ 2 := by
-  have hω' : (ω : L) ^ 3 = 1 := by simpa using congrArg Units.val hω
-  have hx' : (x : L) ^ 3 = 1 := by simpa using congrArg Units.val hx
-  have hω1' : (ω : L) ≠ 1 := fun h => hω1 (Units.ext h)
-  have hq : (ω : L) ^ 2 + ω + 1 = 0 := by
-    have : ((ω : L) - 1) * ((ω : L) ^ 2 + ω + 1) = 0 := by linear_combination hω'
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd (sub_eq_zero.1 h) hω1'
-    · exact h
-  by_cases hx1 : (x : L) = 1
-  · exact Or.inl (Units.ext hx1)
-  · have hqx : (x : L) ^ 2 + x + 1 = 0 := by
-      have : ((x : L) - 1) * ((x : L) ^ 2 + x + 1) = 0 := by linear_combination hx'
-      rcases mul_eq_zero.1 this with h | h
-      · exact absurd (sub_eq_zero.1 h) hx1
-      · exact h
-    have : ((x : L) - ω) * ((x : L) + ω + 1) = 0 := by linear_combination hqx - hq
-    rcases mul_eq_zero.1 this with h | h
-    · exact Or.inr (Or.inl (Units.ext (sub_eq_zero.1 h)))
-    · refine Or.inr (Or.inr (Units.ext ?_))
-      push_cast
-      linear_combination h - hq
-
 theorem exists_exps {n : ℕ} (a : Fin n → Lˣ) (ha : ∀ j, a j ^ 3 = 1) :
     ∃ (ω₀ : Lˣ) (e : Fin n → ℕ), ω₀ ^ 3 = 1 ∧ (∀ j, e j < 3) ∧ (∀ j, a j = ω₀ ^ e j) ∧
       (ω₀ = 1 → ∀ j, e j = 0) := by
@@ -229,7 +207,7 @@ theorem exists_exps {n : ℕ} (a : Fin n → Lˣ) (ha : ∀ j, a j ^ 3 = 1) :
       split_ifs <;> omega
     · intro j
       dsimp only
-      rcases eq_one_or_eq_or_eq_sq (ha j₀) hj₀ (ha j) with h1 | h1 | h1
+      rcases cube_root_cases (ha j₀) hj₀ (ha j) with h1 | h1 | h1
       · simp [h1]
       · simp [h1]
       · by_cases h2 : a j = 1
@@ -240,13 +218,6 @@ theorem exists_exps {n : ℕ} (a : Fin n → Lˣ) (ha : ∀ j, a j ^ 3 = 1) :
             exact h1
     · intro h1 j
       exact absurd h1 hj₀
-
-theorem prod_zpow_eq {G : Type*} [CommGroup G] (g : G) {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, g ^ f i = g ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, zpow_add]
 
 theorem rootChar_eq_zpow_sum {τ : Tag} (a : Fin τ.rank → Lˣ) (ω₀ : Lˣ) (e : Fin τ.rank → ℕ)
     (hae : ∀ j, a j = ω₀ ^ e j) (α : Fin τ.rank → ℤ) :
@@ -707,9 +678,6 @@ section A2
 
 variable {τ : Tag}
 
-theorem iform_neg_left' (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left]; ring
-
 theorem a2_six_ncard {γ₁ γ₂ : Fin τ.rank → ℤ} (h : IsA2Pair τ γ₁ γ₂) :
     ({γ₁, γ₂, γ₁ + γ₂, -γ₁, -γ₂, -(γ₁ + γ₂)} : Set (Fin τ.rank → ℤ)).ncard = 6 := by
   classical
@@ -718,7 +686,7 @@ theorem a2_six_ncard {γ₁ γ₂ : Fin τ.rank → ℤ} (h : IsA2Pair τ γ₁ 
   have hcomm : iform γ₂ γ₁ = iform γ₁ γ₂ := iform_comm _ _
   let φ : (Fin τ.rank → ℤ) → ℤ × ℤ := fun v => (iform v γ₁, iform v γ₂)
   have hφ : [φ γ₁, φ γ₂, φ (γ₁ + γ₂), φ (-γ₁), φ (-γ₂), φ (-(γ₁ + γ₂))].Nodup := by
-    simp only [φ, iform_add_left, iform_neg_left', hcomm, ← hc]
+    simp only [φ, iform_add_left, Timmesfeld.CrossChar.iform_neg_fst, hcomm, ← hc]
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq, not_or,
       List.nodup_nil, and_true, not_and, not_false_eq_true]
     omega
@@ -738,7 +706,7 @@ theorem a2_six_subset {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ
   have hne : γ₁ ≠ -γ₂ := by
     intro heq
     have := congrArg (fun v => iform v γ₂) heq
-    simp only [iform_neg_left'] at this
+    simp only [Timmesfeld.CrossChar.iform_neg_fst] at this
     omega
   have hlt : iform γ₁ γ₂ < 0 := by omega
   have hsum : γ₁ + γ₂ ∈ Ψ := hΨ.add_mem _ h₁ _ h₂ (isRoot_add_of_iform_neg hr1 hr2 hne hlt)
@@ -783,7 +751,7 @@ theorem glue_algebra {n : ℕ} (a : Fin n → Lˣ) (ω₀ : Lˣ) (e : Fin n → 
     ∀ ω : Lˣ, ω ^ 3 = 1 → ω ≠ 1 →
       ∃ ε' : ℤ, (ε' = 1 ∨ ε' = -1) ∧ ∀ j, a j = ω ^ (ε' * m j) := by
   intro ω hω hω1
-  rcases eq_one_or_eq_or_eq_sq hω hω1 hω₀ with h1 | h1 | h1
+  rcases cube_root_cases hω hω1 hω₀ with h1 | h1 | h1
   · refine ⟨ε, hε, fun j => ?_⟩
     have he := he0 h1 j
     have hd := hdvd j

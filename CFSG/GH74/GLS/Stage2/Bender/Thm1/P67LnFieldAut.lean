@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L3Glue
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -53,32 +58,6 @@ end Lift
 
 section Aux
 
-theorem commutator_eq_self_of_simple {G : Type*} [Group G] (H : Subgroup G) (hs : IsSimpleGroup ↥H)
-    (hn : ¬ ∀ x y : ↥H, x * y = y * x) : ⁅H, H⁆ = H := by
-  have hmap : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hmc := Subgroup.map_commutator (H₁ := (⊤ : Subgroup ↥H)) (H₂ := ⊤) H.subtype
-  rw [hmap] at hmc
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator ↥H) with h | h
-  · exfalso
-    apply hn
-    intro x y
-    have hxy : x * y * x⁻¹ * y⁻¹ ∈ commutator ↥H :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [h, Subgroup.mem_bot] at hxy
-    exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hxy)
-  · rw [← hmc]
-    have : (⁅(⊤ : Subgroup ↥H), ⊤⁆ : Subgroup ↥H) = ⊤ := h
-    rw [this, hmap]
-
-theorem eq_one_of_mem_zpowers_coprime {G : Type*} [Group G] {b a : G} {r c : ℕ} (hbr : b ^ r = 1)
-    (hcop : Nat.Coprime c r) (ha : a ∈ Subgroup.zpowers b) (hac : a ^ c = 1) : a = 1 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have har : (b ^ m) ^ r = 1 := by
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hbr, _root_.one_zpow]
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hac)
-    (orderOf_dvd_of_pow_eq_one har))
-
 end Aux
 
 section Core
@@ -91,8 +70,8 @@ theorem false_of_fieldAut_mem {n : ℕ} (hn : 3 ≤ n) {r : ℕ} {V Z : Subgroup
   classical
   obtain ⟨hr, -, -, -, hZab, -, hZcop, hZbot, hcomm⟩ := h2
   have hcen : Subgroup.center (projectiveSL n K) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn
+  have hinj := conj_injective_of_center_bot hcen
   set b : MulAut (projectiveSL n K) := fieldAut n K σ with hbdef
   have hbr : b ^ r = 1 := by rw [hbdef, ← map_pow, ← hσ, pow_orderOf_eq_one, map_one]
   have hbne : b ≠ 1 := by
@@ -107,7 +86,7 @@ theorem false_of_fieldAut_mem {n : ℕ} (hn : 3 ≤ n) {r : ℕ} {V Z : Subgroup
   have hHfix : H ≤ fixSub b := by
     rintro _ ⟨x, rfl⟩
     exact fieldAut_linearSubfieldInclusion (fun c hc => (hk c).mp hc) x
-  have hHperf : ⁅H, H⁆ = H := commutator_eq_self_of_simple H hHs hHn
+  have hHperf : ⁅H, H⁆ = H := un_commutator_eq_self_of_simple H hHs hHn
   have hHder : H ≤ ⁅fixSub b, fixSub b⁆ := hHperf ▸ Subgroup.commutator_mono hHfix hHfix
   have hnorm : ∀ c ∈ H, MulAut.conj c ∈ normalizer (Z : Set (MulAut (projectiveSL n K))) :=
     fun c hc => h3 b hb hbne c (hHder hc)
@@ -122,7 +101,7 @@ theorem false_of_fieldAut_mem {n : ℕ} (hn : 3 ≤ n) {r : ℕ} {V Z : Subgroup
     intro u hu
     have h1 := hcomm b hb _ hu
     apply hinj
-    rw [← mulAut_conj_conj, h1]
+    rw [← mul_conj_mul_inv, h1]
     group
   have hDnorm : ∀ c ∈ H, ∀ u ∈ D, c * u * c⁻¹ ∈ D := by
     intro c hc u hu
@@ -191,7 +170,7 @@ theorem false_of_fieldAut_mem {n : ℕ} (hn : 3 ≤ n) {r : ℕ} {V Z : Subgroup
     have h4 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ ∈ Z := Z.mul_mem h1 (Z.inv_mem hz)
     have h5 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (c * z c⁻¹) := by
       have : z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (z c⁻¹) := by
-        have := mulAut_conj_conj z c⁻¹
+        have := mul_conj_mul_inv z c⁻¹
         simpa [map_inv] using this
       calc MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹
           = MulAut.conj c * (z * (MulAut.conj c)⁻¹ * z⁻¹) := by group
@@ -215,7 +194,7 @@ theorem false_of_noninner {n : ℕ} (hn : 3 ≤ n) {p f r : ℕ} (hp : p.Prime) 
     (hVD : ¬ V ≤ linearAutGroup n K) : False := by
   classical
   have : CharP K p := finite_field_prime_power_characteristic hp hf hK
-  obtain ⟨b, hbV, hbD⟩ := IsConcreteLE.not_le_iff_exists.mp hVD
+  obtain ⟨b, hbV, hbD⟩ := not_le_iff_exists_mem_notMem.mp hVD
   obtain ⟨hr, hr2, hVe, -⟩ := id h2
   have : Fact r.Prime := ⟨hr⟩
   have hbr : b ^ r = 1 := elemPow_eq_one_of_isElementaryAbelian b hbV
@@ -230,7 +209,7 @@ theorem false_of_noninner {n : ℕ} (hn : 3 ≤ n) {p f r : ℕ} (hp : p.Prime) 
   have h3' := h3.map_mulEquiv (h⁻¹ : MulAut (projectiveSL n K))
   refine false_of_fieldAut_mem hn h2' h3' hσ ⟨b, hbV, ?_⟩
   show MulAut.congr (h⁻¹ : MulAut (projectiveSL n K)) b = fieldAut n K σ
-  rw [congr_eq_mul_mul_inv, hbh]
+  rw [congr_self_eq, hbh]
   group
 
 end Core

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.CFSGNative.Fi23.Tr
 import CFSG.Certificates.Kernel.Fi22LH.Loops
+import CFSG.Init.Data.ByteArray.Basic
 
 public section
 
@@ -54,14 +55,6 @@ theorem byte_ext {a b : UInt8} (h : ∀ i < 8, bitOf a i = bitOf b i) : a = b :=
   · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le a.toNat_lt (Nat.pow_le_pow_right (by omega) hi)),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le b.toNat_lt (Nat.pow_le_pow_right (by omega) hi))]
 
-theorem get!_data (B : ByteArray) (i : Nat) : B.get! i = B.data[i]! := by
-  cases B
-  rfl
-
-theorem set!_data (B : ByteArray) (i : Nat) (v : UInt8) : (B.set! i v).data = B.data.set! i v := by
-  cases B
-  rfl
-
 theorem size_data (B : ByteArray) : B.size = B.data.size := rfl
 
 theorem pBit_eq (B : PBits) (x : Nat) : pBit B x = bitOf (B.data[x / 8]!) (x % 8) := by
@@ -70,12 +63,12 @@ theorem pBit_eq (B : PBits) (x : Nat) : pBit B x = bitOf (B.data[x / 8]!) (x % 8
 
 theorem size_pSet (B : PBits) (x : Nat) : (pSet B x).size = B.size := by
   unfold pSet
-  rw [size_data, size_data, set!_data, Array.size_set!]
+  rw [size_data, size_data, data_set!, Array.size_set!]
 
 theorem pBit_pSet {B : PBits} {x : Nat} (hx : x / 8 < B.size) (y : Nat) :
     pBit (pSet B x) y = (pBit B y || y == x) := by
   unfold pSet
-  rw [pBit_eq, pBit_eq, set!_data, get!_data]
+  rw [pBit_eq, pBit_eq, data_set!, get!_data]
   by_cases e : x / 8 = y / 8
   · rw [← e, Array.getElem!_set!_self _ _ _ (by rw [← size_data]; exact hx),
       bitOf_or _ (Nat.mod_lt _ (by omega)) (Nat.mod_lt _ (by omega))]

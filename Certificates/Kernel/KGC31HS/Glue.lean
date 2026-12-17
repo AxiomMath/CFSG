@@ -31,11 +31,6 @@ open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31.HS
 open CFSG.KS.SporSch.MOC CFSG.Monster.B.Mathieu CFSG.Certificates CertificateChecks.KernelHS100
 open CFSG.KS.KeyBfs CFSG.ComponentClassification.J2Cover
 
-theorem hsz : szOK 100 7 = true := hw
-
-theorem and_split {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true :=
-  Bool.and_eq_true_iff.1 h
-
 theorem kInvP : invEqK 100 7 (mask 7) (100 * 7) (HP.F 0) (pinvS 100 7 (mask 7) (HP.F 0)) = true ∧
     invEqK 100 7 (mask 7) (100 * 7) (pinvS 100 7 (mask 7) (HP.F 0)) (HP.F 0) = true ∧
     invEqK 100 7 (mask 7) (100 * 7) (HP.F 1) (pinvS 100 7 (mask 7) (HP.F 1)) = true ∧
@@ -60,12 +55,12 @@ theorem line2 : CFSG.RankThree.Native.hs100FiveLines[2]! = unpack 100 7 (FV.F 4)
 theorem line23 : CFSG.RankThree.Native.hs100FiveLines[23]! = unpack 100 7 (FV.F 25) :=
   fiveLine_eq (j := 23) (by norm_num)
 
-open CertificateChecks.KernelLQT.He4148 (unpack_facts imageList_of_rep unpack_size') in
+open CertificateChecks.KernelLQT.He4148 (unpack_facts imageList_of_rep) in
 theorem img_of {t : Array Nat} {P : Nat} (ht : t = unpack 100 7 P)
     (h1 : invEqK 100 7 (mask 7) (100 * 7) P (pinvS 100 7 (mask 7) P) = true)
     (h2 : invEqK 100 7 (mask 7) (100 * 7) (pinvS 100 7 (mask 7) P) P = true) :
     imageList (CFSG.Sporadic.HeldB.permOrId 100 t) = (unpack 100 7 P).toList :=
-  imageList_of_rep (unpack_size' _ _ _) (unpack_facts ht h1 h2).2.1
+  imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _) (unpack_facts ht h1 h2).2.1
 
 open CertificateChecks.KernelLQT.He4148 (unpack_facts) in
 theorem permOK_of {t : Array Nat} {P : Nat} (ht : t = unpack 100 7 P)
@@ -75,7 +70,7 @@ theorem permOK_of {t : Array Nat} {P : Nat} (ht : t = unpack 100 7 P)
   (unpack_facts ht h1 h2).1
 
 theorem ppOf {P : Nat} (h1 : invEqK 100 7 (mask 7) (100 * 7) P (pinvS 100 7 (mask 7) P) = true) :
-    PP 100 7 P := PP_of_permOK hsz h1
+    PP 100 7 P := PP_of_permOK CertificateChecks.KernelHS100.hw h1
 
 theorem imgA : imageList permA = (unpack 100 7 (HP.F 0)).toList :=
   img_of arr0 kInvP.1 kInvP.2.1
@@ -105,9 +100,9 @@ theorem gensT_eq (l : Int) : gensT l = tabP 100 7 (G l) := by
   · exact bT_eq
 
 theorem wT (wd : List Int) : wordT 100 gensT wd = tabP 100 7 (pw wd) :=
-  wordT_tabP hsz gensT_eq ppG wd
+  wordT_tabP CertificateChecks.KernelHS100.hw gensT_eq ppG wd
 
-theorem ppw' (wd : List Int) : PP 100 7 (pw wd) := PP_pword hsz ppG wd
+theorem ppw' (wd : List Int) : PP 100 7 (pw wd) := PP_pword CertificateChecks.KernelHS100.hw ppG wd
 
 theorem ppL (ws : List (List Int)) : ∀ b ∈ ws.map pw, PP 100 7 b := by
   intro b hb
@@ -146,9 +141,6 @@ theorem tab_img (w : List Int) :
 theorem toTable_tab (w : List Int) : toTable (tab (wordG gensG w)) = tabP 100 7 (pw w) :=
   CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (tab_img w)
 
-private theorem arr2_get0 {α} [Inhabited α] (a b : α) : #[a, b][0]! = a := rfl
-private theorem arr2_get1 {α} [Inhabited α] (a b : α) : #[a, b][1]! = b := rfl
-
 theorem gens_bind : genArr.size = 2 ∧ genInvArr.size = 2 ∧
     ∀ l < 2, genArr[l]! = arrTable 100 (unpack 100 7 (RH.GP l)) ∧
       genInvArr[l]! = arrTable 100 (unpack 100 7 (RH.GIP l)) := by
@@ -158,14 +150,14 @@ theorem gens_bind : genArr.size = 2 ∧ genInvArr.size = 2 ∧
   refine ⟨rfl, rfl, fun l hl => ?_⟩
   interval_cases l
   · refine ⟨?_, ?_⟩
-    · rw [genArr, arr2_get0, Nat.eq_of_beq_eq_true g0]
+    · rw [genArr, CFSG.getElem!_pair_zero, Nat.eq_of_beq_eq_true g0]
       exact aT_eq
-    · rw [genInvArr, arr2_get0, Nat.eq_of_beq_eq_true i0, aT_eq, invT_tabP ppA]
+    · rw [genInvArr, CFSG.getElem!_pair_zero, Nat.eq_of_beq_eq_true i0, aT_eq, invT_tabP ppA]
       rfl
   · refine ⟨?_, ?_⟩
-    · rw [genArr, arr2_get1, Nat.eq_of_beq_eq_true g1]
+    · rw [genArr, CFSG.getElem!_pair_one, Nat.eq_of_beq_eq_true g1]
       exact bT_eq
-    · rw [genInvArr, arr2_get1, Nat.eq_of_beq_eq_true i1, bT_eq, invT_tabP ppB]
+    · rw [genInvArr, CFSG.getElem!_pair_one, Nat.eq_of_beq_eq_true i1, bT_eq, invT_tabP ppB]
       rfl
 
 theorem gens_canon : ∀ l < 2, canonK 100 7 (mask 7) (100 * 7) (RH.GP l) = true ∧
@@ -338,18 +330,11 @@ theorem chainQ : ChainK 100 7 (permsOf qGenW) qChainW (#v[0] : Vector (Fin 100) 
   ⟨by norm_num, by norm_num, by norm_num, gens_img rfl kGensP.2.2.2.2.2, by decide, CQ.head,
     CQ.hl, by norm_num, .inl CQ.hs⟩
 
-theorem countP_congr' {α : Type} : ∀ {l : List α} {f g : α → Bool}, (∀ a ∈ l, f a = g a) →
-    l.countP f = l.countP g
-  | [], _, _, _ => rfl
-  | a :: l, f, g, H => by
-    rw [List.countP_cons, List.countP_cons, H a List.mem_cons_self,
-      countP_congr' fun b hb => H b (List.mem_cons_of_mem _ hb)]
-
 theorem ppTR {LR TR : Nat → Nat} {k : Nat}
     (h : (trPL 100 7 LR TR k).all (fun L => L.all fun t =>
       permOK 100 7 (mask 7) (100 * 7) t (pinv 100 7 t)) = true) :
     ∀ L ∈ trPL 100 7 LR TR k, ∀ t ∈ L, PP 100 7 t := fun L hL t ht =>
-  PP_of_permOK hsz (List.all_eq_true.1 (List.all_eq_true.1 h L hL) t ht)
+  PP_of_permOK CertificateChecks.KernelHS100.hw (List.all_eq_true.1 (List.all_eq_true.1 h L hL) t ht)
 
 theorem kTRP : (∀ L ∈ trPL 100 7 CCA.LR CCA.TR 3, ∀ t ∈ L, PP 100 7 t) ∧
     (∀ L ∈ trPL 100 7 CT0.LR CT0.TR 2, ∀ t ∈ L, PP 100 7 t) := by
@@ -358,14 +343,14 @@ theorem kTRP : (∀ L ∈ trPL 100 7 CCA.LR CCA.TR 3, ∀ t ∈ L, PP 100 7 t) �
   exact ⟨ppTR h.1, ppTR h.2⟩
 
 theorem ppcb : ∀ c ∈ cbP, PP 100 7 c :=
-  PP_pfilterProducts hsz _ kTRP.1 _ [] (PP.id hsz) (fun _ h => absurd h List.not_mem_nil)
+  PP_pfilterProducts CertificateChecks.KernelHS100.hw _ kTRP.1 _ [] (PP.id CertificateChecks.KernelHS100.hw) (fun _ h => absurd h List.not_mem_nil)
 
 theorem cbT_eq : cbT = cbP.map (tabP 100 7) := by
   have hL : levelTables caChain = (trPL 100 7 CCA.LR CCA.TR 3).map (List.map (tabP 100 7)) :=
     levelTables_eq chainCA (by decide) (by decide)
-  rw [cbT, hL, idT_tabP hsz]
+  rw [cbT, hL, idT_tabP CertificateChecks.KernelHS100.hw]
   have := filterProducts_tabP (f := fun _ => true) (fk := fun _ => true) (fun _ _ => rfl)
-    (trPL 100 7 CCA.LR CCA.TR 3) kTRP.1 (pidn 100 7) [] (PP.id hsz)
+    (trPL 100 7 CCA.LR CCA.TR 3) kTRP.1 (pidn 100 7) [] (PP.id CertificateChecks.KernelHS100.hw)
   rwa [List.map_nil] at this
 
 end CertificateChecks.KernelKGC31HS

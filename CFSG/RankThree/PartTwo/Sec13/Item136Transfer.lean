@@ -75,16 +75,6 @@ theorem conj_eq_of_coprime_pow {p : ℕ} [hp : Fact p.Prime] {P : Subgroup X}
   exact hw1 this
 
 
-theorem mul_comm_of_isCyclic {P : Subgroup X} [IsCyclic P] {x y : X} (hx : x ∈ P)
-    (hy : y ∈ P) : x * y = y * x := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := P)
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨y, hy⟩)
-  have : (⟨x, hx⟩ : P) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨x, hx⟩ := by
-    rw [← hi, ← hj]
-    exact zpow_mul_comm g i j
-  exact congrArg Subtype.val this
-
 theorem not_three_dvd_card_of_forall_pow_three_mem [Finite X] (hX : Group.IsPerfect X)
     (Z : Subgroup X) (hZc : Z ≤ center X) (hZ : Nat.card Z ≤ 3)
     (h : ∀ x : X, x ^ 3 = 1 → x ∈ Z) : ¬ 3 ∣ Nat.card X := by

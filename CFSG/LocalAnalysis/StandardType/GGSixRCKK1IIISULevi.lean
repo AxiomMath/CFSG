@@ -19,72 +19,17 @@ private theorem rckSUl_sI0_ne_sI1 (hk : 4 ≤ k) : sI0 hk ≠ sI1 hk := by
 private theorem rckSUl_sI1_ne_sI0 (hk : 4 ≤ k) : sI1 hk ≠ sI0 hk :=
   (rckSUl_sI0_ne_sI1 hk).symm
 
-private theorem rckSUl_rev_sI0_ne_sI0 (hk : 4 ≤ k) : Fin.rev (sI0 hk) ≠ sI0 hk := by
-  intro h
-  have hv := congrArg Fin.val h
-  simp [sI0, Fin.val_rev] at hv
-  omega
-
-private theorem rckSUl_rev_sI0_ne_sI1 (hk : 4 ≤ k) : Fin.rev (sI0 hk) ≠ sI1 hk := by
-  intro h
-  have hv := congrArg Fin.val h
-  simp [sI0, sI1, Fin.val_rev] at hv
-  omega
-
-private theorem rckSUl_rev_sI1_ne_sI0 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI0 hk := by
-  intro h
-  have hv := congrArg Fin.val h
-  simp [sI0, sI1, Fin.val_rev] at hv
-  omega
-
-private theorem rckSUl_rev_sI1_ne_sI1 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI1 hk := by
-  intro h
-  have hv := congrArg Fin.val h
-  simp [sI1, Fin.val_rev] at hv
-  omega
-
-private theorem rckSUl_rev_sI0_ne_rev_sI1 (hk : 4 ≤ k) :
-    Fin.rev (sI0 hk) ≠ Fin.rev (sI1 hk) :=
-  fun h => rckSUl_sI0_ne_sI1 hk (Fin.rev_injective h)
-
 private theorem rckSUl_sI0_ne_rev_sI0 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI0 hk) :=
-  (rckSUl_rev_sI0_ne_sI0 hk).symm
-
-private theorem rckSUl_sI0_ne_rev_sI1 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI1 hk) :=
-  (rckSUl_rev_sI1_ne_sI0 hk).symm
-
-private theorem rckSUl_sI1_ne_rev_sI0 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI0 hk) :=
-  (rckSUl_rev_sI0_ne_sI1 hk).symm
+  (su_rev_sI0_ne_sI0 hk).symm
 
 private theorem rckSUl_sI1_ne_rev_sI1 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI1 hk) :=
-  (rckSUl_rev_sI1_ne_sI1 hk).symm
-
-private theorem rckSUl_card : Nat.card SUF = 4 := by
-  rw [GaloisField.card 2 (2 * 1) (by norm_num)]
-  norm_num
-
-private theorem rckSUl_card_sq : Nat.card SUF = (2 ^ 1) ^ 2 := by
-  rw [rckSUl_card]
-  norm_num
+  (su_rev_sI1_ne_sI1 hk).symm
 
 private theorem rckSUl_sigma_involutive : ∀ c : SUF, SUσ (SUσ c) = c :=
-  CFSG.LieType.BorelTits.unitaryInvolution_involutive rckSUl_card_sq
-
-private theorem rckSUl_neg_eq (x : SUF) : -x = x := by
-  have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
-  have hxx : x + x = 0 := by rw [← two_mul, h2, zero_mul]
-  exact neg_eq_of_add_eq_zero_left hxx
-
-private theorem rckSUl_sigma_apply (c : SUF) : SUσ c = c ^ 2 := by
-  rw [SUσ, unitaryInvolution_apply]
-  norm_num
-
-private theorem rckSUl_add_self (x : SUF) : x + x = 0 := by
-  have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
-  rw [← two_mul, h2, zero_mul]
+  CFSG.LieType.BorelTits.unitaryInvolution_involutive su_card_sq
 
 private theorem rckSUl_nsmul2 (x : SUF) : (2 : ℕ) • x = 0 := by
-  rw [two_nsmul, rckSUl_add_self]
+  rw [two_nsmul, rckSUc_two]
 
 private theorem rckSUl_nsmul3 (x : SUF) : (3 : ℕ) • x = x := by
   rw [show (3 : ℕ) = 2 + 1 by norm_num, add_nsmul, rckSUl_nsmul2, one_nsmul, zero_add]
@@ -94,7 +39,7 @@ private theorem rckSUl_nsmul6 (x : SUF) : (6 : ℕ) • x = 0 := by
 
 private theorem rckSUl_add_sq (x y : SUF) : (x + y) ^ 2 = x ^ 2 + y ^ 2 := by
   have hxy : x * y + y * x = 0 := by
-    rw [mul_comm y x, rckSUl_add_self]
+    rw [mul_comm y x, rckSUc_two]
   calc (x + y) ^ 2 = x * x + x * y + y * x + y * y := by ring
     _ = x ^ 2 + (x * y + y * x) + y ^ 2 := by ring
     _ = x ^ 2 + y ^ 2 := by rw [hxy]; ring
@@ -103,18 +48,12 @@ private theorem rckSUl_omega_add_sq : suOmega + suOmega ^ 2 = 1 := by
   have h1 : suOmega ^ 2 + suOmega + 1 = 0 := suOmega_spec
   have hx : suOmega + suOmega ^ 2 + 1 = 0 := by rw [add_comm suOmega (suOmega ^ 2)]; exact h1
   have hy : suOmega + suOmega ^ 2 = -1 := eq_neg_of_add_eq_zero_left hx
-  rwa [rckSUl_neg_eq] at hy
-
-private theorem rckSUl_algebraMap_sq (z : ZMod 2) :
-    (algebraMap (ZMod 2) SUF z) ^ 2 = algebraMap (ZMod 2) SUF z := by
-  rw [← map_pow]
-  congr 1
-  exact (by decide : ∀ z : ZMod 2, z ^ 2 = z) z
+  rwa [su_neg_eq] at hy
 
 private theorem rckSUl_sigma_algebraMap (z : ZMod 2) :
     SUσ (algebraMap (ZMod 2) SUF z) = algebraMap (ZMod 2) SUF z := by
-  rw [rckSUl_sigma_apply]
-  exact rckSUl_algebraMap_sq z
+  rw [su_sigma_apply]
+  exact su_algebraMap_sq z
 
 private noncomputable def rckSUl_b (v : Fin 4 → ZMod 2) : SUF :=
   algebraMap (ZMod 2) SUF (v 1) + algebraMap (ZMod 2) SUF (v 2) * suOmega
@@ -123,12 +62,12 @@ private theorem rckSUl_b_add_sigma (v : Fin 4 → ZMod 2) :
     rckSUl_b v + SUσ (rckSUl_b v) = algebraMap (ZMod 2) SUF (v 2) := by
   set A := algebraMap (ZMod 2) SUF (v 1)
   set B := algebraMap (ZMod 2) SUF (v 2)
-  have hA : A ^ 2 = A := rckSUl_algebraMap_sq (v 1)
-  have hB : B ^ 2 = B := rckSUl_algebraMap_sq (v 2)
-  rw [rckSUl_b, rckSUl_sigma_apply, rckSUl_add_sq, mul_pow, hA, hB]
+  have hA : A ^ 2 = A := su_algebraMap_sq (v 1)
+  have hB : B ^ 2 = B := su_algebraMap_sq (v 2)
+  rw [rckSUl_b, su_sigma_apply, rckSUl_add_sq, mul_pow, hA, hB]
   calc A + B * suOmega + (A + B * suOmega ^ 2)
       = (A + A) + (B * suOmega + B * suOmega ^ 2) := by ring
-    _ = B * suOmega + B * suOmega ^ 2 := by rw [rckSUl_add_self, zero_add]
+    _ = B * suOmega + B * suOmega ^ 2 := by rw [rckSUc_two, zero_add]
     _ = B * (suOmega + suOmega ^ 2) := by rw [mul_add]
     _ = B := by rw [rckSUl_omega_add_sq, mul_one]
 
@@ -158,18 +97,18 @@ private theorem rckSUl_suCorner_eq (hk : 4 ≤ k) (v : Fin 4 → ZMod 2) :
 private theorem rckSUl_K_mul_K (hk : 4 ≤ k) : rckSUl_K hk * rckSUl_K hk = 0 := by
   have h10 := rckSUl_sI1_ne_sI0 hk
   have h1r := rckSUl_sI1_ne_rev_sI1 hk
-  have hr0 := rckSUl_rev_sI0_ne_sI0 hk
-  have hr1 := rckSUl_rev_sI0_ne_rev_sI1 hk
+  have hr0 := su_rev_sI0_ne_sI0 hk
+  have hr1 := su_rev_sI0_ne_rev_sI1 hk
   simp only [rckSUl_K, Matrix.add_mul, Matrix.mul_add, add_zero, single_mul_single_of_ne _ _ _ _ h10,
     single_mul_single_of_ne _ _ _ _ h1r, single_mul_single_of_ne _ _ _ _ hr0,
     single_mul_single_of_ne _ _ _ _ hr1]
 
 private theorem rckSUl_M_mul_M (hk : 4 ≤ k) (a b bσ c a' b' bσ' c' : SUF) :
     rckSUl_M hk a b bσ c * rckSUl_M hk a' b' bσ' c' = 0 := by
-  have hr0u0 := rckSUl_rev_sI0_ne_sI0 hk
-  have hr0u1 := rckSUl_rev_sI0_ne_sI1 hk
-  have hr1u0 := rckSUl_rev_sI1_ne_sI0 hk
-  have hr1u1 := rckSUl_rev_sI1_ne_sI1 hk
+  have hr0u0 := su_rev_sI0_ne_sI0 hk
+  have hr0u1 := su_rev_sI0_ne_sI1 hk
+  have hr1u0 := su_rev_sI1_ne_sI0 hk
+  have hr1u1 := su_rev_sI1_ne_sI1 hk
   simp only [rckSUl_M, Matrix.add_mul, Matrix.mul_add, add_zero, single_mul_single_of_ne _ _ _ _ hr0u0,
     single_mul_single_of_ne _ _ _ _ hr0u1, single_mul_single_of_ne _ _ _ _ hr1u0,
     single_mul_single_of_ne _ _ _ _ hr1u1]
@@ -179,8 +118,8 @@ private theorem rckSUl_K_mul_M (hk : 4 ≤ k) (a b bσ c : SUF) :
       Matrix.single (sI0 hk) (Fin.rev (sI0 hk)) bσ +
         Matrix.single (sI0 hk) (Fin.rev (sI1 hk)) c := by
   have hu1u0 := rckSUl_sI1_ne_sI0 hk
-  have hr0u0 := rckSUl_rev_sI0_ne_sI0 hk
-  have hr0u1 := rckSUl_rev_sI0_ne_sI1 hk
+  have hr0u0 := su_rev_sI0_ne_sI0 hk
+  have hr0u1 := su_rev_sI0_ne_sI1 hk
   simp only [rckSUl_K, rckSUl_M, Matrix.add_mul, Matrix.mul_add, add_zero, zero_add, single_mul_single_same, one_mul,
     single_mul_single_of_ne _ _ _ _ hu1u0, single_mul_single_of_ne _ _ _ _ hr0u0,
     single_mul_single_of_ne _ _ _ _ hr0u1]
@@ -189,18 +128,18 @@ private theorem rckSUl_M_mul_K (hk : 4 ≤ k) (a b bσ c : SUF) :
     rckSUl_M hk a b bσ c * rckSUl_K hk =
       Matrix.single (sI0 hk) (Fin.rev (sI0 hk)) b +
         Matrix.single (sI1 hk) (Fin.rev (sI0 hk)) c := by
-  have hu0r0 := rckSUl_rev_sI0_ne_sI0 hk
-  have hu0r1 := rckSUl_rev_sI1_ne_sI0 hk
-  have hr0r1 := rckSUl_rev_sI0_ne_rev_sI1 hk
+  have hu0r0 := su_rev_sI0_ne_sI0 hk
+  have hu0r1 := su_rev_sI1_ne_sI0 hk
+  have hr0r1 := su_rev_sI0_ne_rev_sI1 hk
   simp only [rckSUl_K, rckSUl_M, Matrix.add_mul, Matrix.mul_add, add_zero, zero_add, single_mul_single_same, mul_one, single_mul_single_of_ne _ _ _ _ hu0r0, single_mul_single_of_ne _ _ _ _ hu0r1,
     single_mul_single_of_ne _ _ _ _ hr0r1]
 
 private theorem rckSUl_K_mul_M_mul_K (hk : 4 ≤ k) (a b bσ c : SUF) :
     rckSUl_K hk * rckSUl_M hk a b bσ c * rckSUl_K hk =
       Matrix.single (sI0 hk) (Fin.rev (sI0 hk)) c := by
-  have hr0u0 := rckSUl_rev_sI0_ne_sI0 hk
-  have hr0r1 := rckSUl_rev_sI0_ne_rev_sI1 hk
-  have hr1u0 := rckSUl_rev_sI1_ne_sI0 hk
+  have hr0u0 := su_rev_sI0_ne_sI0 hk
+  have hr0r1 := su_rev_sI0_ne_rev_sI1 hk
+  have hr1u0 := su_rev_sI1_ne_sI0 hk
   rw [rckSUl_K_mul_M]
   simp only [rckSUl_K, Matrix.add_mul, Matrix.mul_add, add_zero, zero_add, single_mul_single_same, mul_one, single_mul_single_of_ne _ _ _ _ hr0u0, single_mul_single_of_ne _ _ _ _ hr0r1,
     single_mul_single_of_ne _ _ _ _ hr1u0]
@@ -258,13 +197,6 @@ private theorem rckSUl_h2_2 (v : Fin 4 → ZMod 2) : rckSUl_h2 v 2 = v 2 := by
 private theorem rckSUl_h2_3 (v : Fin 4 → ZMod 2) : rckSUl_h2 v 3 = v 0 := by
   simp [rckSUl_h2, Matrix.mulVec, dotProduct, Fin.sum_univ_four, s5h2, s5h2Mat]
 
-private theorem rckSUl_omega_sq : suOmega ^ 2 = suOmega + 1 := by
-  have h := rckSUl_omega_add_sq
-  have hL : suOmega + (suOmega + suOmega ^ 2) = suOmega ^ 2 := by
-    rw [← add_assoc, rckSUl_add_self, zero_add]
-  have hω : suOmega + (suOmega + suOmega ^ 2) = suOmega + 1 := by rw [h]
-  rwa [hL] at hω
-
 private theorem rckSUl_b_h1 (v : Fin 4 → ZMod 2) :
     rckSUl_b (rckSUl_h1 v) = rckSUl_b v + algebraMap (ZMod 2) SUF (v 3) := by
   rw [rckSUl_b, rckSUl_h1_1, rckSUl_h1_2, map_add, rckSUl_b]
@@ -273,8 +205,8 @@ private theorem rckSUl_b_h1 (v : Fin 4 → ZMod 2) :
 private theorem rckSUl_b_h2 (v : Fin 4 → ZMod 2) :
     rckSUl_b (rckSUl_h2 v) = SUσ (rckSUl_b v) := by
   rw [rckSUl_b, rckSUl_h2_1, rckSUl_h2_2, map_add, rckSUl_b, rckSUl_sigma_add,
-    rckSUl_sigma_mul, rckSUl_sigma_algebraMap, rckSUl_sigma_algebraMap, rckSUl_sigma_apply]
-  rw [rckSUl_omega_sq]
+    rckSUl_sigma_mul, rckSUl_sigma_algebraMap, rckSUl_sigma_algebraMap, su_sigma_apply]
+  rw [rckSUr_suOmega_sq]
   ring
 
 private theorem rckSUl_h1_a (v : Fin 4 → ZMod 2) :
@@ -295,23 +227,23 @@ private noncomputable def rckSUl_pi (hk : 4 ≤ k) : Equiv.Perm (Fin k) :=
 
 private theorem rckSUl_pi_sI0 (hk : 4 ≤ k) : rckSUl_pi hk (sI0 hk) = sI1 hk := by
   rw [rckSUl_pi, Equiv.Perm.mul_apply,
-    Equiv.swap_apply_of_ne_of_ne (rckSUl_sI0_ne_rev_sI0 hk) (rckSUl_sI0_ne_rev_sI1 hk)]
+    Equiv.swap_apply_of_ne_of_ne (rckSUl_sI0_ne_rev_sI0 hk) (su_sI0_ne_rev_sI1 hk)]
   exact Equiv.swap_apply_left _ _
 
 private theorem rckSUl_pi_sI1 (hk : 4 ≤ k) : rckSUl_pi hk (sI1 hk) = sI0 hk := by
   rw [rckSUl_pi, Equiv.Perm.mul_apply,
-    Equiv.swap_apply_of_ne_of_ne (rckSUl_sI1_ne_rev_sI0 hk) (rckSUl_sI1_ne_rev_sI1 hk)]
+    Equiv.swap_apply_of_ne_of_ne (su_sI1_ne_rev_sI0 hk) (rckSUl_sI1_ne_rev_sI1 hk)]
   exact Equiv.swap_apply_right _ _
 
 private theorem rckSUl_pi_rev_sI0 (hk : 4 ≤ k) :
     rckSUl_pi hk (Fin.rev (sI0 hk)) = Fin.rev (sI1 hk) := by
   rw [rckSUl_pi, Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-    Equiv.swap_apply_of_ne_of_ne (rckSUl_rev_sI1_ne_sI0 hk) (rckSUl_rev_sI1_ne_sI1 hk)]
+    Equiv.swap_apply_of_ne_of_ne (su_rev_sI1_ne_sI0 hk) (su_rev_sI1_ne_sI1 hk)]
 
 private theorem rckSUl_pi_rev_sI1 (hk : 4 ≤ k) :
     rckSUl_pi hk (Fin.rev (sI1 hk)) = Fin.rev (sI0 hk) := by
   rw [rckSUl_pi, Equiv.Perm.mul_apply, Equiv.swap_apply_right,
-    Equiv.swap_apply_of_ne_of_ne (rckSUl_rev_sI0_ne_sI0 hk) (rckSUl_rev_sI0_ne_sI1 hk)]
+    Equiv.swap_apply_of_ne_of_ne (su_rev_sI0_ne_sI0 hk) (su_rev_sI0_ne_sI1 hk)]
 
 private theorem rckSUl_pi_mul_M_aux (hk : 4 ≤ k) (a b bσ c : SUF) :
     signedPerm (rckSUl_pi hk) (fun _ => 1) * rckSUl_M hk a b bσ c =
@@ -361,7 +293,7 @@ private theorem rckSUl_rootH10_val (hk : 4 ≤ k) :
 private theorem rckSUl_c1_val (hk : 4 ≤ k) :
     ((rckSUl_c1 hk : SUG k) : GL (Fin k) SUF).1 = 1 + rckSUl_K hk := by
   rw [rckSUl_c1, rckSUl_rootH01_val, rootMatrix, map_one, rckSUl_K, sub_eq_add_neg,
-    Matrix.single_neg, rckSUl_neg_eq]
+    Matrix.single_neg, su_neg_eq]
   abel
 
 private theorem rckSUl_c2_val (hk : 4 ≤ k) :
@@ -371,12 +303,12 @@ private theorem rckSUl_c2_val (hk : 4 ≤ k) :
     rckSUl_rootH01_val, rckSUl_rootH10_val]
   have hweyl := rootMatrix_weyl (σ := SUσ) (a := sI0 hk) (b := sI1 hk)
     (rckSUl_sI0_ne_sI1 hk) (rckSUl_sI0_ne_rev_sI0 hk) (rckSUl_sI1_ne_rev_sI1 hk)
-    (rckSUl_sI1_ne_rev_sI0 hk) (c := (1 : SUF)) (by norm_num)
-  rw [show -(1 : SUF)⁻¹ = 1 from by rw [inv_one, rckSUl_neg_eq]] at hweyl
+    (su_sI1_ne_rev_sI0 hk) (c := (1 : SUF)) (by norm_num)
+  rw [show -(1 : SUF)⁻¹ = 1 from by rw [inv_one, su_neg_eq]] at hweyl
   rw [hweyl]
   congr 1
   funext s
-  simp [shortSign, rckSUl_neg_eq, inv_one, map_one]
+  simp [shortSign, su_neg_eq, inv_one, map_one]
 
 private theorem rckSUl_c1_mul_suCorner (hk : 4 ≤ k) (v : Fin 4 → ZMod 2) :
     (1 + rckSUl_K hk) * suCorner hk v =

@@ -27,7 +27,7 @@ theorem pdCrit (hS : Sit H M S) : S35.II.PDCrit H M := by
     push Not at h
     exact hp.not_le (iSup₂_le fun μ hμ => h μ hμ)
   obtain ⟨μ, hμ, hn⟩ := hex
-  have hvμ : vtype μ = true := Std.vtype_nbr_S5 hvβ hμ
+  have hvμ : vtype μ = true := S34.cii_vtype_true hvβ hμ
   have h1 : dist α' μ ≤ dist α' β + 1 := dist_le_dist_nbr hμ α'
   have h2 : dist α' β = dist β α' := CosetGeom.dist_comm _ _
   have h3 : dist α' μ = dist μ α' := CosetGeom.dist_comm _ _
@@ -35,7 +35,7 @@ theorem pdCrit (hS : Sit H M S) : S35.II.PDCrit H M := by
   have hge : bMin H M ≤ dist μ α' := by
     by_contra hlt
     push Not at hlt
-    exact hn (Std.Zv_le_Qv_dist hlt)
+    exact hn (Zv_le_Qv_of_dist_lt_bMin hlt)
   exact ⟨μ, hvμ, ⟨hμ.symm, hS.glob.crit μ hvμ, by omega, by omega, hn⟩⟩
 
 theorem noTrivialAct (hS : Sit H M S) : S35.II.NoTrivialAct H M := by

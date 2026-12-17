@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddPlane
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -35,7 +37,7 @@ theorem isoGroup_of [CharP K 2] {Q : QuadraticForm K V}
     (hcomm : ∀ g ∈ T, ∀ h ∈ T, g * h = h * g) (hpow : ∀ g ∈ T, g ^ p = 1)
     (hQT : ∀ g ∈ T, ∀ v, Q (g v) = Q v) : IsoGroup (QuadraticMap.polarBilin Q) p T where
   sep := hQ.1
-  alt v := by rw [QuadraticMap.polarBilin_apply_apply]; exact polar_self_eq_zero Q v
+  alt v := by rw [QuadraticMap.polarBilin_apply_apply]; exact rckFlagOm_polar_self Q v
   comm := hcomm
   pow := hpow
   pres g hg u w := by
@@ -45,16 +47,6 @@ theorem isoGroup_of [CharP K 2] {Q : QuadraticForm K V}
 theorem polar_comp_subtype {Q : QuadraticForm K V} {U : Submodule K V} (u u' : U) :
     QuadraticMap.polar (Q.comp U.subtype) u u' = QuadraticMap.polar Q u u' := by
   simp only [QuadraticMap.polar, QuadraticMap.comp_apply, map_add, Submodule.subtype_apply]
-
-theorem nondeg_comp {Q : QuadraticForm K V} {U : Submodule K V}
-    (h : ∀ u ∈ U, (∀ u' ∈ U, QuadraticMap.polar Q u u' = 0) → u = 0) :
-    (QuadraticMap.polarBilin (Q.comp U.subtype)).Nondegenerate := by
-  refine ⟨fun u hu => Subtype.ext (h u u.2 fun u' hu' => ?_),
-    fun u hu => Subtype.ext (h u u.2 fun u' hu' => ?_)⟩
-  · have := hu ⟨u', hu'⟩
-    rwa [QuadraticMap.polarBilin_apply_apply, polar_comp_subtype] at this
-  · have := hu ⟨u', hu'⟩
-    rwa [QuadraticMap.polarBilin_apply_apply, polar_comp_subtype, QuadraticMap.polar_comm] at this
 
 theorem commSpace_eq_map {E : Subgroup (V ≃ₗ[K] V)} {U W : Submodule K V} (hc : IsCompl U W)
     (hU : ∀ g ∈ E, ∀ s ∈ U, g s ∈ U) (hW : ∀ g ∈ E, ∀ s ∈ W, g s ∈ W) {g : E}
@@ -158,7 +150,7 @@ theorem false_of_dim_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (htp : t ^ p = 1) (ht1 : t ≠ 1) {y : X} (hy : y ≠ 0) (hQy : Q y = 0) : False := by
   have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hev := even_finrank_of_regular (Q.comp (commSpace t).subtype)
-    (nondeg_comp (commSpace_nondeg hQ hpK htQ htp))
+    (LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' (commSpace_nondeg hQ hpK htQ htp))
   have h0 : finrank K (commSpace t) ≠ 0 := by
     rw [Ne, Submodule.finrank_eq_zero]
     exact commSpace_ne_bot ht1

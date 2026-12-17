@@ -29,6 +29,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item1514StepsS17
 import CFSG.RankThree.PartTwo.Sec15.Item158Res2ProofInner
 import CFSG.RankThree.PartTwo.Sec17.Item175Proof
 import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -159,7 +160,7 @@ private theorem s168e3_uniqueMax_wSub_three
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p2214_two_le_pRank_of_surj φX hφXsurj
       Nat.prime_three (by norm_num) CFSG.Quasithin.C1GN.two_le_pRank_alt7
   have h2rank' : 2 ≤ CFSG.pRank 3 X₂ := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact h2rank
   obtain ⟨E, hEX₂, hEab, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := 3) (M := X₂) (k := 2) Nat.prime_three h2rank'
@@ -176,7 +177,7 @@ private theorem s168e3_uniqueMax_wSub_three
         subst y
         exact hw)) hxW
     exact ⟨hxM, hxw⟩
-  exact s16c34_uniqueMax_of_noncyclic D c.std.h61 h3 hEab.isPGroup hEnc hEle inf_le_left
+  exact c23_uniqueMax_of_noncyclic D c.std.h61 h3 hEab.isPGroup hEnc hEle inf_le_left
 
 theorem s168e3_uniqueMax_wSub_of_a7Four
     (c : S168e3Ctx D V₀ V L hV)

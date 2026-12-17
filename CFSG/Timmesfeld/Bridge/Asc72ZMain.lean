@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72ZCore
 public import CFSG.Timmesfeld.Bridge.Asc72YFinal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_rho [Finite G] (hD : IsOddTransp D)
   have hzE : z' ∉ localSet D z := fun h => hzD h.1
   have hz2' : ∀ r ∈ localSet D z, ∀ s ∈ localSet D z, r ≠ s → Commute r s → z' ≠ r * s :=
     fun r hr s hs hrs hc heq => hz2 r hr.1 s hs.1 (fun h => hrs (Subtype.ext h))
-      (commute_coe_iff.mpr hc) (congrArg Subtype.val heq)
+      (commute_coe_iff_of_subgroup.mpr hc) (congrArg Subtype.val heq)
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
   have hmapH : (localGroup D z).map (MulAut.conj a).toMonoidHom = localGroup D z := by
     apply le_antisymm
@@ -110,7 +111,7 @@ theorem exists_rho [Finite G] (hD : IsOddTransp D)
   · have hpS : p ∈ zStar (localGroup D z) := (QuotientGroup.eq_one_iff p).mp (hπ1 p hp)
     obtain ⟨m, hm, hpm⟩ := CentralQuot.exists_odd_pow_mem hzz' hO2' hpS
     refine ⟨m, hm, ?_⟩
-    rcases (mem_zpowers_of_mul_self hzz').mp hpm with h | h
+    rcases (mem_zpowers_sq hzz').mp hpm with h | h
     · left
       simpa using congrArg Subtype.val h
     · right
@@ -277,7 +278,7 @@ theorem false_of_psl2 [Finite G] (hS : Setup G D)
   have hsq : ∀ x : localGroup D z, x ∈ localSet D z → ρ x * ρ x = 1 := fun x hx => by
     rw [← map_mul, show x * x = 1 from Subtype.ext (hD.mul_self_eq_one hx.1), map_one]
   have hcomm' : ∀ x y : localGroup D z, Commute (x : G) (y : G) → ρ x * ρ y = ρ y * ρ x :=
-    fun x y h => ((commute_coe_iff.mp h).map ρ).eq
+    fun x y h => ((commute_coe_iff_of_subgroup.mp h).map ρ).eq
   have hne' : ∀ x y : localGroup D z, x ∈ localSet D z → y ∈ localSet D z → (x : G) ≠ y →
       ρ x ≠ ρ y := fun x y hx hy hxy h => hxy (congrArg Subtype.val (hinj x y hx hy h))
   obtain ⟨hx0, γA, kA, hγA, hψγ, hkA⟩ := aut_facts ψ hψψ hψc (hsq _ he₁L) (hsq _ he₂L)

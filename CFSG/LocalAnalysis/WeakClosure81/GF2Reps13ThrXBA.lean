@@ -12,61 +12,6 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w16g_stableUnder_bot {X : Subgroup (MulAut W)} :
-    StableUnder X (⊥ : Subgroup W) := by
-  intro x hx u hu
-  rw [Subgroup.mem_bot] at hu ⊢
-  rw [hu, map_one]
-
-omit [Finite W] in
-private theorem w16g_map_mul (U : Subgroup W) (g h : MulAut W) :
-    (U.map g.toMonoidHom).map h.toMonoidHom = U.map (h * g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite W] in
-private theorem w16g_map_map_inv (U : Subgroup W) (g : MulAut W) :
-    (U.map g.toMonoidHom).map (g⁻¹).toMonoidHom = U := by
-  rw [w16g_map_mul, inv_mul_cancel]
-  have hone : (1 : MulAut W).toMonoidHom = MonoidHom.id W := by ext x; rfl
-  rw [hone, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w16g_map_map_inv' (U : Subgroup W) (g : MulAut W) :
-    (U.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U := by
-  rw [w16g_map_mul, mul_inv_cancel]
-  have hone : (1 : MulAut W).toMonoidHom = MonoidHom.id W := by ext x; rfl
-  rw [hone, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w16g_isIrrOn_map_of_normalizes {X : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) (hg' : ∀ x ∈ X, g⁻¹ * x * g ∈ X)
-    {U : Subgroup W} (hU : IsIrrOn X U ⊥) : IsIrrOn X (U.map g.toMonoidHom) ⊥ := by
-  obtain ⟨hlt, hUstab, -, hirr⟩ := hU
-  have hstab : StableUnder X (U.map g.toMonoidHom) :=
-    stableUnder_map_of_normalizes hg' hUstab
-  have hlt' : ⊥ < U.map g.toMonoidHom := by
-    have h := (Subgroup.map_lt_map_iff_of_injective (f := g.toMonoidHom) g.injective
-      (H := (⊥ : Subgroup W)) (K := U)).mpr hlt
-    rwa [Subgroup.map_bot] at h
-  refine ⟨hlt', hstab, w16g_stableUnder_bot, ?_⟩
-  intro J hJstab hbotJ hJle
-  have hJ'stab : StableUnder X (J.map (g⁻¹).toMonoidHom) :=
-    stableUnder_map_of_normalizes (g := g⁻¹) (by simpa using hg) hJstab
-  have hJ'le : J.map (g⁻¹).toMonoidHom ≤ U := by
-    have h := Subgroup.map_mono (f := (g⁻¹).toMonoidHom) hJle
-    rwa [w16g_map_map_inv] at h
-  rcases hirr (J.map (g⁻¹).toMonoidHom) hJ'stab bot_le hJ'le with h | h
-  · left
-    have h' : (J.map (g⁻¹).toMonoidHom).map g.toMonoidHom = (⊥ : Subgroup W) := by
-      rw [h, Subgroup.map_bot]
-    rwa [w16g_map_map_inv'] at h'
-  · right
-    have h' : (J.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U.map g.toMonoidHom := by
-      rw [h]
-    rwa [w16g_map_map_inv'] at h'
-
-omit [Finite W] in
 private theorem w16g_le_fixV_iff_of_secIsoOn {X : Subgroup (MulAut W)} {A B : Subgroup W}
     (h : SecIsoOn X A ⊥ B ⊥) : A ≤ fixV X ↔ B ≤ fixV X := by
   obtain ⟨-, -, hSA, -, -, -, β, hβB, hβiff, hβsurj, hβeq⟩ := h
@@ -118,24 +63,7 @@ private theorem w16g_commSub_eq_self_of_isIrrOn {X : Subgroup (MulAut W)} {V : S
   · exact h
 
 omit [Finite W] in
-private theorem w16g_commSub_map_conj (U : Subgroup W) (L : Subgroup (MulAut W))
-    (g : MulAut W) :
-    commSub (U.map g.toMonoidHom) (L.map (MulAut.conj g).toMonoidHom) =
-      (commSub U L).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨y, ⟨l, hl, rfl⟩, w, ⟨u, hu, rfl⟩, rfl⟩
-    refine ⟨l u * u⁻¹, ⟨l, hl, u, hu, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-  · rintro ⟨d, ⟨l, hl, u, hu, rfl⟩, rfl⟩
-    refine ⟨g * l * g⁻¹, ⟨l, hl, rfl⟩, g u, ⟨u, hu, rfl⟩, ?_⟩
-    simp [MulAut.mul_apply, map_mul, map_inv]
-
-omit [Finite W] in
-private theorem w16g_le_s13IsoSum {X : Subgroup (MulAut W)} {U₀ V₁ : Subgroup W}
+public theorem w16g_le_s13IsoSum {X : Subgroup (MulAut W)} {U₀ V₁ : Subgroup W}
     (h : IsIrrOn X V₁ ⊥ ∧ SecIsoOn X V₁ ⊥ U₀ ⊥) : V₁ ≤ s13IsoSum X U₀ := by
   unfold s13IsoSum
   exact le_iSup₂ (f := fun W₁ (_ : IsIrrOn X W₁ ⊥ ∧ SecIsoOn X W₁ ⊥ U₀ ⊥) => W₁) V₁ h
@@ -149,7 +77,7 @@ private theorem w16g_s13IsoSum_map {X : Subgroup (MulAut W)} {g : MulAut W}
     rw [Subgroup.map_iSup]
     simp_rw [Subgroup.map_iSup]
     refine iSup_le fun V₁ => iSup_le fun h => ?_
-    exact w16g_le_s13IsoSum ⟨w16g_isIrrOn_map_of_normalizes hg hg' h.1,
+    exact w16g_le_s13IsoSum ⟨UniquenessCase.PartTwo.s16e_two_isIrrOn_map hg hg' h.1,
       by simpa only [Subgroup.map_bot] using secIsoOn_map hg hg' h.2⟩
   · conv_lhs => unfold s13IsoSum
     refine iSup_le fun V₁ => iSup_le fun h => ?_
@@ -157,26 +85,12 @@ private theorem w16g_s13IsoSum_map {X : Subgroup (MulAut W)} {g : MulAut W}
     have hg1' : ∀ x ∈ X, (g⁻¹)⁻¹ * x * g⁻¹ ∈ X := by simpa using hg
     have hV₁ : IsIrrOn X (V₁.map (g⁻¹).toMonoidHom) ⊥ ∧
         SecIsoOn X (V₁.map (g⁻¹).toMonoidHom) ⊥ U₀ ⊥ := by
-      refine ⟨w16g_isIrrOn_map_of_normalizes hg1 hg1' h.1, ?_⟩
+      refine ⟨UniquenessCase.PartTwo.s16e_two_isIrrOn_map hg1 hg1' h.1, ?_⟩
       have hsec := secIsoOn_map hg1 hg1' h.2
       simpa only [Subgroup.map_bot, w16g_map_map_inv] using hsec
     have hle : V₁.map (g⁻¹).toMonoidHom ≤ s13IsoSum X U₀ := w16g_le_s13IsoSum hV₁
     have := Subgroup.map_mono (f := g.toMonoidHom) hle
     rwa [w16g_map_map_inv'] at this
-
-private theorem w16g_inv_mem_of_mapsTo {U : Subgroup W} {a : MulAut W}
-    (hU : ∀ v ∈ U, a v ∈ U) : ∀ u ∈ U, a⁻¹ u ∈ U := by
-  have hmap : U.map a.toMonoidHom = U := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro y ⟨v, hv, rfl⟩
-      exact hU v hv
-    · rw [Subgroup.card_map_of_injective a.injective]
-  intro u hu
-  have hu' : u ∈ U.map a.toMonoidHom := by rw [hmap]; exact hu
-  obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.mp hu'
-  have hvu' : a v = u := hvu
-  rw [← hvu', ← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-  exact hv
 
 theorem w16g_commSub_sup_le_of_le_centSub (_hW : ∀ w : W, w * w = 1)
     {U : Subgroup W} {H : Subgroup (MulAut W)} {X Z : Subgroup (MulAut W)}
@@ -200,7 +114,7 @@ theorem w16g_commSub_sup_le_of_le_centSub (_hW : ∀ w : W, w * w = 1)
       inv_mem' := by
         intro a ha u hu
         have haU : ∀ v ∈ U, a v ∈ U := fun v hv => (ha v hv).1
-        have hmem : a⁻¹ u ∈ U := w16g_inv_mem_of_mapsTo haU u hu
+        have hmem : a⁻¹ u ∈ U := omSevenC_inv_mapsTo haU u hu
         have h2 : a (a⁻¹ u) * (a⁻¹ u)⁻¹ ∈ commSub U Z := (ha (a⁻¹ u) hmem).2
         refine ⟨hmem, ?_⟩
         have h4 : a (a⁻¹ u) = u := by
@@ -242,24 +156,13 @@ private theorem w16g_commSub_iSup_left {ι : Sort*} (U : ι → Subgroup W)
       exact (⨆ i, commSub (U i) X).mul_mem ha hb
   · exact iSup_le fun i => commSub_mono (le_iSup U i) le_rfl
 
-private theorem w16g_odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Finite X := inferInstance
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p X := fun x => ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (hX.2 (x : MulAut W) x.2)⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hpg
-  rw [hn]
-  exact Odd.pow (hp.odd_of_ne_two hp2)
-
 omit [Finite W] in
 theorem w16g_map_mem_s13IsoComps {X : Subgroup (MulAut W)} {g : MulAut W}
     (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) (hg' : ∀ x ∈ X, g⁻¹ * x * g ∈ X) {U : Subgroup W}
     (hU : U ∈ s13IsoComps X) : U.map g.toMonoidHom ∈ s13IsoComps X := by
   obtain ⟨U₀, hirr₀, hne₀, hUeq⟩ := hU
   rw [hUeq]
-  refine ⟨U₀.map g.toMonoidHom, w16g_isIrrOn_map_of_normalizes hg hg' hirr₀, ?_,
+  refine ⟨U₀.map g.toMonoidHom, UniquenessCase.PartTwo.s16e_two_isIrrOn_map hg hg' hirr₀, ?_,
     w16g_s13IsoSum_map hg hg' U₀⟩
   rw [commSub_map_of_normalizes hg hg']
   intro h
@@ -278,37 +181,15 @@ theorem w16g_s13Supp_conj {X L : Subgroup (MulAut W)} {g : MulAut W}
     · exact w16g_map_mem_s13IsoComps (g := g⁻¹) (by simpa using hg') (by simpa using hg) hUcomp
     · intro h
       apply hUne
-      have hform := w16g_commSub_map_conj (U.map (g⁻¹).toMonoidHom) L g
+      have hform := UniquenessCase.PartTwo.c23a_commSub_map (U.map (g⁻¹).toMonoidHom) L g
       rw [w16g_map_map_inv', h, Subgroup.map_bot] at hform
       exact hform
   · rintro ⟨V, hV, hVU⟩
     rw [← hVU]
     refine ⟨w16g_map_mem_s13IsoComps hg hg' hV.1, ?_⟩
-    rw [w16g_commSub_map_conj V L g]
+    rw [UniquenessCase.PartTwo.c23a_commSub_map V L g]
     intro h
     exact hV.2 ((Subgroup.map_eq_bot_iff_of_injective (commSub V L) g.injective).mp h)
-
-omit [Finite W] in
-private theorem w16g_sup_zpowers_eq_of_relIndex {H X : Subgroup (MulAut W)} {ℓ : MulAut W}
-    {p : ℕ} (hp : p.Prime) (hHle : H ≤ X) (hHrel : H.relIndex X = p) (hℓX : ℓ ∈ X)
-    (hℓnot : ℓ ∉ H) : H ⊔ Subgroup.zpowers ℓ = X := by
-  have hle : H ⊔ Subgroup.zpowers ℓ ≤ X := sup_le hHle (Subgroup.zpowers_le.mpr hℓX)
-  have h1 := Subgroup.relIndex_mul_relIndex H (H ⊔ Subgroup.zpowers ℓ) X le_sup_left hle
-  rw [hHrel] at h1
-  have hne1 : H.relIndex (H ⊔ Subgroup.zpowers ℓ) ≠ 1 := by
-    intro h
-    have hle' : H ⊔ Subgroup.zpowers ℓ ≤ H := Subgroup.relIndex_eq_one.mp h
-    have hzle : Subgroup.zpowers ℓ ≤ H :=
-      le_trans (le_sup_right : Subgroup.zpowers ℓ ≤ H ⊔ Subgroup.zpowers ℓ) hle'
-    exact hℓnot (hzle (Subgroup.mem_zpowers ℓ))
-  have hdvd : H.relIndex (H ⊔ Subgroup.zpowers ℓ) ∣ p := ⟨_, h1.symm⟩
-  rcases (Nat.dvd_prime hp).1 hdvd with hd1 | hdp
-  · exact absurd hd1 hne1
-  · have he1 : (H ⊔ Subgroup.zpowers ℓ).relIndex X = 1 := by
-      have h1' := h1
-      rw [hdp] at h1'
-      exact Nat.eq_of_mul_eq_mul_left hp.pos (by rw [mul_one]; exact h1')
-    exact le_antisymm hle (Subgroup.relIndex_eq_one.mp he1)
 
 omit [Finite W] in
 private theorem w16g_commSub_isotypic_eq_self {X : Subgroup (MulAut W)} {U₀ : Subgroup W}
@@ -385,7 +266,7 @@ theorem w16g_commSub_top_eq_iSup_s13Supp (hW : ∀ w : W, w * w = 1) {p : ℕ} (
     (hp2 : p ≠ 2) {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X)
     {L : Subgroup (MulAut W)} (hLX : L ≤ X) :
     commSub ⊤ L = ⨆ U ∈ s13Supp X L, U := by
-  have hXodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian hp hp2 hX
+  have hXodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp hp2 hX
   have hW2 : ∀ w : W, w ^ 2 = 1 := fun w => by rw [pow_two]; exact hW w
   have hdecomp : fixV X ⊔ commSub ⊤ X = ⊤ := by
     have h := (CFSG.Quasithin.B1.coprime_decomp hW2 hXodd (M := ⊤)
@@ -484,7 +365,7 @@ theorem w16g_sSupIndep_conjSubs_of_s13Supp (hW : ∀ w : W, w * w = 1) {p : ℕ}
   classical
   have : Finite (Subgroup W) := Finite.of_injective (fun S : Subgroup W => (S : Set W))
     SetLike.coe_injective
-  have hXodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian hp hp2 hX
+  have hXodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp hp2 hX
   have hnorm : ∀ g ∈ A, ∀ x ∈ X, g⁻¹ * x * g ∈ X := by
     intro g hg x hx
     simpa using hXA g⁻¹ (A.inv_mem hg) x hx
@@ -495,7 +376,7 @@ theorem w16g_sSupIndep_conjSubs_of_s13Supp (hW : ∀ w : W, w * w = 1) {p : ℕ}
   have hmap : ∀ g ∈ A, (commSub ⊤ L).map g.toMonoidHom =
       sSup (s13Supp X (L.map (MulAut.conj g).toMonoidHom)) := by
     intro g hg
-    rw [← w16g_commSub_map_conj ⊤ L g,
+    rw [← UniquenessCase.PartTwo.c23a_commSub_map ⊤ L g,
       Subgroup.map_top_of_surjective g.toMonoidHom g.surjective,
       w16g_commSub_top_eq_iSup_s13Supp hW hp hp2 hX (hLsub g hg), ← sSup_eq_iSup]
   have hblocks : ∀ g ∈ A, ∀ h ∈ A,

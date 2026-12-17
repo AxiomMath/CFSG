@@ -25,13 +25,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 public import CFSG.Mathlib.GroupTheory.ConjCentralizer
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4Statement
@@ -46,9 +44,11 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.TwoSignalizer
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.J4SBinary
-public import CFSG.Walter.PSL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public noncomputable section
 
@@ -175,7 +175,7 @@ theorem t_mem_commutator_R (hD : Foote5AutData 𝕊 Lin)
   exact commutator_mem_commutator (inv_mem hyR) (inv_mem hcR)
 
 theorem open_pRank_R_le : CFSG.Open.pRank 2 (S ⊓ L) ≤ 2 := by
-  have h1 := pRank_subgroup_mono (inf_le_right : S ⊓ L ≤ L)
+  have h1 := GH74.GLS.C3.Layer1.Back.pRank_mono' (inf_le_right : S ⊓ L ≤ L)
   rw [h.sec4.hrank2 L h.memF] at h1
   rwa [SectionRank.pRank_eq_open_pRank_top, ← SectionRank.pRank_eq_pRank_top_subgroup] at h1
 
@@ -241,8 +241,8 @@ theorem exists_U (hD : Foote5AutData 𝕊 Lin) {A₁ A₂ q ρ : G} (h1S : A₁ 
         show A₁⁻¹ * c⁻¹ * A₁ * c = A₁⁻¹ * (c⁻¹ * A₁ * c) by group, hc]
       group
     rw [h5]
-    exact commutator_mem_commutator (inv_mem (mem_sup_right (mem_zpowers A₁)))
-      (inv_mem (mem_sup_left hcR))
+    exact commutator_mem_commutator (inv_mem (Subgroup.mem_sup_right (mem_zpowers A₁)))
+      (inv_mem (Subgroup.mem_sup_left hcR))
   ·
     have hsq : actG L ε A₁ * actG L ε A₁ = 1 := by rw [← actG_mul ε h1N h1N, h11, actG_one]
     obtain ⟨γ, hγ⟩ := hD.conj_centralizer (h.Rbar ε) _ hpgl hsq

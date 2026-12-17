@@ -129,14 +129,14 @@ theorem plus_chart_of_two_le (hm' : 2 ≤ m') (hirr : ∀ s : K, s ^ 2 + 1 * s +
         (G.1 : (Fin (2 * (m' + 1 + 2)) → K) ≃ₗ[K] (Fin (2 * (m' + 1 + 2)) → K)).toLinearMap
         k.castSucc (plusPairUnit_castSucc k) x ?_ ?_ ?_ _
         (fun v hv => plusStated_mulVec_plusJ E φ hE _ hv) l
-      · simp only [LinearEquiv.coe_coe]
+      · simp only [LinearEquiv.coe_toLinearMap]
         rw [hpa, hpb, hG, IsEnnolaFrame.coe_rotOmega, E.rotHom_left]
-      · simp only [LinearEquiv.coe_coe]
+      · simp only [LinearEquiv.coe_toLinearMap]
         rw [hpa, hpb, hG, IsEnnolaFrame.coe_rotOmega, E.rotHom_right]
       · intro k' hk'
         have ho := D.orth k' k.castSucc hk'
         rw [hpa, hpb] at ho
-        simp only [LinearEquiv.coe_coe]
+        simp only [LinearEquiv.coe_toLinearMap]
         rw [hG, IsEnnolaFrame.coe_rotOmega]
         exact ⟨E.rotHom_of_perp (hF.unit k.succ) x ho.1 ho.2.1,
           E.rotHom_of_perp (hF.unit k.succ) x ho.2.2.1 ho.2.2.2⟩
@@ -169,7 +169,7 @@ theorem top_le_iSup_plusTorus_of_two_le (hm : 2 ≤ m') (hirr : ∀ s : K, s ^ 2
   have hf : hP.hypPair.f = plusHypF (K := K) (m := m' + 1) 2 := by
     rw [hP.hypPair_f, plusHypF_of_lt (by omega)]
   have hA0 := polar_aniso_plusHyp (isAnisoCoord_plusAnisoQuad (K := K) (m := m' + 1) hirr)
-    (i := 0) (fun j => fin_succ_succ_ne_zero' j) 2
+    (i := 0) (fun j => CFSG.SeitzReduction.OmegaPilot.fin_succ_succ_ne_zero j) 2
   have hA1 := polar_aniso_plusHyp (isAnisoCoord_plusAnisoQuad_one (K := K) (m := m' + 1) hirr)
     (i := 1) (fun j h => by
       have := congrArg Fin.val h

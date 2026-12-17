@@ -73,11 +73,6 @@ theorem scalar_of_comp (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) {A : GL (Fin n) K} {�
   simp only [Units.val_mul, coe_glAut] at h2'
   exact h2'
 
-theorem ustar_ustar (A : Matrix (Fin n) (Fin n) K) :
-    (((A.map h.bar)ᵀ).map h.bar)ᵀ = A := by
-  ext i j
-  simp [h.bar_bar]
-
 theorem ustar_smul (c : K) (A : Matrix (Fin n) (Fin n) K) :
     ((c • A).map h.bar)ᵀ = h.bar c • (A.map h.bar)ᵀ := by
   ext i j
@@ -205,14 +200,6 @@ theorem fixed_class2 (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n)
   · rw [hμ1] at hμ
     exact h2a A hAu hμ
 
-include h in
-theorem two_ne_zero_of_ne (hp : p ≠ 2) : (2 : K) ≠ 0 := by
-  have : CharP K p := h.charP
-  intro h0
-  have h1 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
-  have h2' := (CharP.cast_eq_zero_iff K p 2).1 h1
-  exact hp ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 h2')
-
 theorem det_unitary_norm {A : Matrix (Fin n) (Fin n) K} (hAu : (A.map h.bar)ᵀ * A = 1) :
     h.bar A.det * A.det = 1 := by
   have := congrArg Matrix.det hAu
@@ -284,7 +271,7 @@ theorem exists_fixed_unitary (hp : p ≠ 2) (hn : 3 ≤ n)
     (hcomp : (unitaryConjHom A φ hA).comp (unitaryConjHom A φ hA) = MonoidHom.id _) :
     ∃ c : unitarySU p f K n, unitaryConjHom A φ hA c = c ∧ c ^ 2 ∉ unitaryScalars h n ∧
       c ^ 4 ∈ unitaryScalars h n := by
-  have h2 := two_ne_zero_of_ne h hp
+  have h2 := BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hφφ : φ * φ = 1 := by
     rcases hφ with rfl | hb
     · ext c

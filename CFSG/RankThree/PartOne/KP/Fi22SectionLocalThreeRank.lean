@@ -29,11 +29,11 @@ theorem four_le_twoLocalPrimeRank_three_of_section_fi22
     exact ⟨h, hx⟩
   obtain ⟨E, hE, hEc⟩ :=
     CFSG.RankThree.Native.Fi22U.R3E_Fi22_unitary_quotient_elementary_two_rank_nine
-  obtain ⟨hE', hEc'⟩ := isElementaryAbelian_map_mulEquiv
+  obtain ⟨hE', hEc'⟩ := isElementaryAbelian_map_of_mulEquiv
     CFSG.RankThree.Native.Fi22U.fi22UnitaryEquiv.symm hE
   obtain ⟨U, hU, hUc⟩ := exists_elementary_two_five _ hE' (hEc'.trans hEc)
   let isoM := CFSG.Sporadic.Fi22.caQuotEquiv.trans statedProjEquivT46.symm
-  obtain ⟨hU', hUc'⟩ := isElementaryAbelian_map_mulEquiv isoM.symm hU
+  obtain ⟨hU', hUc'⟩ := isElementaryAbelian_map_of_mulEquiv isoM.symm hU
   have hS : ∃ U' : Subgroup (CFSG.Sporadic.Fi22.Ca ⧸
       Subgroup.center CFSG.Sporadic.Fi22.Ca), IsElementaryAbelian 2 U' ∧
       Nat.card U' = 2 ^ (3 + 2) :=

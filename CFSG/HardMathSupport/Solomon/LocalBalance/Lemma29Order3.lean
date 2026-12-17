@@ -13,30 +13,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem exists_normalized_sylow [Finite G] {H A : Subgroup G} (hA3 : IsPGroup 3 A)
-    (hAH : A ≤ Subgroup.normalizer (H : Set G)) :
-    ∃ S : Subgroup G, S ≤ H ∧ Nat.card S = 3 ^ (Nat.card H).factorization 3 ∧
-      ∀ a ∈ A, ∀ s ∈ S, a * s * a⁻¹ ∈ S := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let φ : A →* MulAut H := (Subgroup.normalizerMonoidHom H).comp (Subgroup.inclusion hAH)
-  let _ : MulDistribMulAction A H := MulDistribMulAction.compHom H φ
-  obtain ⟨S, hS⟩ := hA3.nonempty_fixed_point_of_prime_not_dvd_card (α := Sylow 3 H)
-    (not_dvd_card_sylow 3 H)
-  refine ⟨(S : Subgroup H).map H.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective H.subtype_injective]
-    exact Sylow.card_eq_multiplicity S
-  · intro a ha s hs
-    obtain ⟨t, ht, rfl⟩ := hs
-    have h1 : (⟨a, ha⟩ : A) • S = S := hS ⟨a, ha⟩
-    have h2 : (⟨a, ha⟩ : A) • (S : Subgroup H) = S := by
-      have := congrArg (fun T : Sylow 3 H => (T : Subgroup H)) h1
-      exact this
-    have h3 : φ ⟨a, ha⟩ t ∈ (S : Subgroup H) := by
-      rw [← h2]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ ht
-    refine ⟨_, h3, ?_⟩
-    simp [φ]
-
 theorem commute_of_conj_mem_zpowers {x a : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     {m : ℕ} (ha : orderOf a = 3 ^ m) (h : a * x * a⁻¹ ∈ Subgroup.zpowers x) :
     a * x = x * a := by
@@ -93,7 +69,7 @@ theorem isQuasisimple_quotient_of_glaPComponent [Finite G] {X J : Subgroup G}
   have h2 := h1.2.2.1.2.2
   change CFSG.Open.IsQuasisimple ↥(barX 3 J J) at h2
   rw [barX_self] at h2
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv Subgroup.topEquiv h2
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv h2
 
 theorem exists_centralizing_order_three [Finite G] {X J A : Subgroup G}
     (hJ : GLAPComponent 3 X J) (hA3 : IsPGroup 3 A)
@@ -182,10 +158,10 @@ theorem exists_centralizing_order_three [Finite G] {X J A : Subgroup G}
     have e : a⁻¹ * (a * h * a⁻¹) * a = h := by group
     rw [inv_inv, e] at h2
     exact h2
-  obtain ⟨S, hSH, hScard, hSnorm⟩ := exists_normalized_sylow hA3 hAH
+  obtain ⟨S, hSH, hScard, hSnorm⟩ := Prop51Ns.exists_normalized_sylow_aux hA3 hAH
   have hS3 : Nat.card S = 3 := by
     rw [hScard, hcardH, Nat.factorization_mul (by norm_num) Nat.card_pos.ne',
-      Finsupp.add_apply, h3.factorization_self, Nat.factorization_eq_zero_of_not_dvd hPnd]
+      add_apply, h3.factorization_self, Nat.factorization_eq_zero_of_not_dvd hPnd]
     norm_num
   have : IsCyclic S := isCyclic_of_prime_card (p := 3) hS3
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := S)
@@ -232,7 +208,7 @@ theorem exists_centralizing_order_three [Finite G] {X J A : Subgroup G}
         rw [← heq]; exact Subgroup.zpowers_le.2 hpc
       exact this (Subgroup.mem_zpowers xb)
     have hN : (CFSG.pCore 3 (↥J ⧸ P)).Normal := CFSG.pCore_normal
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ
       (CFSG.pCore 3 (↥J ⧸ P)) with h | h
     · exact hxbc (h hxbmem)
     · have hpg : IsPGroup 3 (↥J ⧸ P) := by
@@ -251,3 +227,40 @@ theorem exists_centralizing_order_three [Finite G] {X J A : Subgroup G}
     exact commute_of_conj_mem_zpowers hx3 hx1 ho (hSx _ (hSnorm a ha x hxS))
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open scoped commutatorElement
+
+public theorem three_dvd_card_of_glaPComponent {G : Type*} [Group G] [Finite G] {X J : Subgroup G}
+    (hJ : GLAPComponent 3 X J) : 3 ∣ Nat.card J := by
+  have hQ : CFSG.Open.IsQuasisimple (↥J ⧸ GLAPPrimeCore 3 ↥J) :=
+    isQuasisimple_quotient_of_glaPComponent hJ
+  set P : Subgroup ↥J := GLAPPrimeCore 3 ↥J with hPdef
+  have hQnt : Nontrivial (↥J ⧸ P) := by
+    by_contra hcon
+    rw [not_nontrivial_iff_subsingleton] at hcon
+    have := hQ.2.toNontrivial
+    have : Subsingleton ((↥J ⧸ P) ⧸ Subgroup.center (↥J ⧸ P)) :=
+      (QuotientGroup.mk'_surjective (Subgroup.center (↥J ⧸ P))).subsingleton
+    exact not_subsingleton _ this
+  have hdvd : 3 ∣ Nat.card (↥J ⧸ P) := by
+    by_contra hnd
+    have hc : Nat.Coprime 3 (Nat.card (↥J ⧸ P)) :=
+      (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hnd
+    have hbot : GLAPPrimeCore 3 (↥J ⧸ P) = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3
+    have htop : (⊤ : Subgroup (↥J ⧸ P)) ≤ GLAPPrimeCore 3 (↥J ⧸ P) :=
+      le_sSup ⟨inferInstance, by rwa [Subgroup.card_top]⟩
+    rw [hbot] at htop
+    obtain ⟨u, v, huv⟩ := exists_pair_ne (↥J ⧸ P)
+    exact huv ((Subgroup.mem_bot.1 (htop (Subgroup.mem_top u))).trans
+      (Subgroup.mem_bot.1 (htop (Subgroup.mem_top v))).symm)
+  have h2 : Nat.card (↥J ⧸ P) ∣ Nat.card J := by
+    have := Subgroup.index_dvd_card P
+    simpa [Subgroup.index] using this
+  exact hdvd.trans h2
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

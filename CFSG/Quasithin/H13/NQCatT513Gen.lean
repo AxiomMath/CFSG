@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatT513Inner
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListCore
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -16,7 +17,7 @@ theorem cycOddPerm_of_sylow {X : Type} [Group X] [Finite X] {c : ℕ → Prop} {
       (Dc : Set X) * (S₀ : Set X) = (S₀ : Set X) * (Dc : Set X) →
         (∃ k : ℕ, Nat.card ↥Dc = 3 ^ k) ∨ c (Nat.card ↥Dc)) : CycOddPerm X c := by
   intro T Dc hT hcyc hodd hperm
-  obtain ⟨g, hg⟩ := CFSG.QuasithinUnique.Vol2Native.A312L.exists_conj_of_isSylowTwoOf hT hS₀
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hT hS₀
   let α : X ≃* X := MulAut.conj g
   have hcard : Nat.card ↥(Dc.map α.toMonoidHom) = Nat.card ↥Dc :=
     Subgroup.card_map_of_injective α.injective
@@ -56,29 +57,5 @@ theorem exists_orderOf_eq_card {G : Type} [Group G] [Finite G] {D : Subgroup G}
     (hD : IsCyclic ↥D) : ∃ g ∈ D, orderOf g = Nat.card ↥D := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥D)
   exact ⟨g, g.2, by rw [← Subgroup.orderOf_coe] at hg; exact hg⟩
-
-theorem prime_dvd_of_dvd_lcm {s : Multiset ℕ} {p : ℕ} (hp : p.Prime) (h : p ∣ s.lcm) :
-    ∃ a ∈ s, p ∣ a := by
-  induction s using Multiset.induction_on with
-  | empty =>
-    rw [Multiset.lcm_zero] at h
-    exact absurd (Nat.le_of_dvd one_pos h) (by have := hp.two_le; omega)
-  | cons a t ih =>
-    rw [Multiset.lcm_cons] at h
-    have h1 : p ∣ a * t.lcm := h.trans (lcm_dvd_mul a t.lcm)
-    rcases hp.dvd_mul.mp h1 with h2 | h2
-    · exact ⟨a, Multiset.mem_cons_self a t, h2⟩
-    · obtain ⟨b, hb, hpb⟩ := ih h2
-      exact ⟨b, Multiset.mem_cons_of_mem hb, hpb⟩
-
-theorem add_le_sum_of_ne {s : Multiset ℕ} {a b : ℕ} (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) :
-    a + b ≤ s.sum := by
-  obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem ha
-  have hbt : b ∈ t := by
-    rcases Multiset.mem_cons.mp hb with h | h
-    · exact absurd h.symm hab
-    · exact h
-  rw [Multiset.sum_cons]
-  exact Nat.add_le_add_left (Multiset.le_sum_of_mem hbt) a
 
 end CFSG.Quasithin.H13.NQCat.T513P

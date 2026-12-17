@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harris.E
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harris.Odd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Defs
 import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

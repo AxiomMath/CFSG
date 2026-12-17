@@ -94,3 +94,21 @@ structure FailB (G : Type) [Group G] [Finite G] (x y : G) (L J : Subgroup G) (a 
     b ∉ normalizer (L : Set G) → orderOf a ≤ orderOf b
 
 end CFSG.GH74.GLS.Stage1.Thm2.Recip
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Lifted
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm2.Recip
+open scoped commutatorElement
+
+public theorem innOf_normal (Q : Type) [Group Q] : (innOf Q).Normal := by
+  refine ⟨fun n hn g => ?_⟩
+  obtain ⟨q, rfl⟩ := hn
+  refine ⟨g q, ?_⟩
+  ext x
+  simp [MulAut.conj_apply]
+
+end CFSG.GH74.GLS.IVK.Lifted

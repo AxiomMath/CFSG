@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U42
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U52
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.O8p2
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -58,7 +61,7 @@ theorem sp62_exists_order3_normalizes_two : ∃ y : Sp62, orderOf y = 3 ∧
   have hs1 : sSp ≠ 1 := fun h => sMat_ne (congrArg (fun g : Sp62 => ((g : GL ι3 (ZMod 2)) : Matrix ι3 ι3 (ZMod 2))) h)
   have hc : Commute ySp sSp := Subtype.ext (Units.ext yMat_comm)
   refine ⟨ySp, orderOf_eq_prime hy3 hy1, Subgroup.zpowers sSp,
-    isPGroup_zpowers_of_pow_eq_one hs2, ?_, mem_normalizer_zpowers_of_commute hc⟩
+    isPGroup_zpowers_four hs2, ?_, zElement_mem_normalizer_zpowers_of_commute hc⟩
   intro h
   have : sSp ∈ (⊥ : Subgroup Sp62) := h ▸ Subgroup.mem_zpowers sSp
   exact hs1 (Subgroup.mem_bot.1 this)

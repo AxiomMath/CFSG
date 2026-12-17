@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Facts
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Plumb
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_Exp
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,20 +39,10 @@ theorem zjp_card_le {q n : ℕ} (hq : q.Prime) {H : Subgroup G} (hH : CFSG.Open.
   exact Nat.pow_le_pow_right hq.pos hk2
 
 omit [Finite G] in
-theorem zjp_conj_mem {V : Subgroup G} {g : G} (hg : g ∈ normalizer (V : Set G)) {h : G}
-    (hh : h ∈ V) : g * h * g⁻¹ ∈ V :=
-  (mem_normalizer_iff.mp hg h).mp hh
-
-omit [Finite G] in
-theorem zjp_conj_inv_mem {V : Subgroup G} {g : G} (hg : g ∈ normalizer (V : Set G)) {h : G}
-    (hh : h ∈ V) : g⁻¹ * h * g ∈ V := by
-  simpa using (mem_normalizer_iff.mp (inv_mem hg) h).mp hh
-
-omit [Finite G] in
 def zjp_conjAut {H V : Subgroup G} (hVH : V ≤ H) {g : G}
     (hg : g ∈ normalizer (V : Set G)) : MulAut ↥(V.subgroupOf H) where
-  toFun x := ⟨⟨g * (x.1 : G) * g⁻¹, hVH (zjp_conj_mem hg x.2)⟩, zjp_conj_mem hg x.2⟩
-  invFun x := ⟨⟨g⁻¹ * (x.1 : G) * g, hVH (zjp_conj_inv_mem hg x.2)⟩, zjp_conj_inv_mem hg x.2⟩
+  toFun x := ⟨⟨g * (x.1 : G) * g⁻¹, hVH (conj_mem_of_normalizer hg x.2)⟩, conj_mem_of_normalizer hg x.2⟩
+  invFun x := ⟨⟨g⁻¹ * (x.1 : G) * g, hVH (inv_conj_mem_of_mem_normalizer hg x.2)⟩, inv_conj_mem_of_mem_normalizer hg x.2⟩
   left_inv x := by
     apply Subtype.ext; apply Subtype.ext
     change g⁻¹ * (g * (x.1 : G) * g⁻¹) * g = x.1
@@ -95,9 +87,9 @@ theorem zjp_join_le {D H : Subgroup G} (hDH : D ≤ H) (Z : Subgroup ↥H) :
   rw [← Subgroup.map_le_iff_le_comap]
   refine le_invariantTwoJoinIn ?_ (hW2.map _) ?_
   · rintro _ ⟨w, hw, rfl⟩
-    exact ⟨w.2, thg_mem_normalizer_map (hW hw)⟩
+    exact ⟨w.2, Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hW hw)⟩
   · intro g hg
-    exact thg_mem_normalizer_map (hDW (show (⟨g, hDH hg⟩ : ↥H) ∈ D.subgroupOf H from hg))
+    exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hDW (show (⟨g, hDH hg⟩ : ↥H) ∈ D.subgroupOf H from hg))
 
 theorem IsOptimalRelPair.zjFrame {p : ℕ} {P : Sylow p G} {M D R T H V : Subgroup G}
     (hS : Setting G) (hD1 : TheoremD1 G) (hR : TransitivityReduction G)
@@ -115,7 +107,7 @@ theorem IsOptimalRelPair.zjFrame {p : ℕ} {P : Sylow p G} {M D R T H V : Subgro
     { pre := hopt.thompsonPreFrame hS hD1 hR h13 hp hd hfacts
       exists_component := ?_
       sections := CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper H
-        (twoLocal_ne_top hS.nonab H hTwoLocal)
+        (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hTwoLocal)
       rank3 := fun E hE => zjp_card_le Nat.prime_three
         ((local_pRank_le_evenRank 3 Nat.prime_three (by norm_num) H hTwoLocal).trans
           hS.rank.le) E hE

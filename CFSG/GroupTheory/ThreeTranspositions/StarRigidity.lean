@@ -12,6 +12,7 @@ import CFSG.GroupTheory.ThreeTranspositions.NoLine
 public import TauCeti.GroupTheory.DerivedCentralQuotient
 import CFSG.Fischer.Classification.Basic.Local
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -454,7 +455,7 @@ theorem mulAut_fixes_commutator_commutator {A : Subgroup (MulAut Y)}
     (hBval : ∀ b ∈ A.comap (MulAut.conj : Y →* MulAut Y), b = 1 ∨ b = d)
     {β : MulAut Y} (hβ : β ∈ A) : ∀ n ∈ ⁅M, M⁆, β n = n := by
   have hdcomm : ∀ x ∈ M, Commute d x := fun x hx =>
-    ((commute_iff_eq x d).mpr (commute_of_mem_localGroup' (hML hx))).symm
+    ((commute_iff_eq x d).mpr (Classification.mul_eq_of_mem_localGroup (hML hx))).symm
   have hstep : ∀ m ∈ M, β m * m⁻¹ = 1 ∨ β m * m⁻¹ = d := fun m hm =>
     hBval _ (mulAut_mul_inv_mem_comap_conj hAn hβ hm)
   have hfixgen : ∀ a ∈ M, ∀ b ∈ M, β ⁅a, b⁆ = ⁅a, b⁆ := by
@@ -657,7 +658,7 @@ theorem localPerfectResidual_le_centralizer : localPerfectResidual F d ≤
   have hle : localPerfectResidual F d ≤ Subgroup.centralizer ({d} : Set Y) := by
     refine (localPerfectResidual_le_localGroup F d).trans ?_
     intro x hx
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_localGroup' hx)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (Classification.mul_eq_of_mem_localGroup hx)
   exact CFSG.RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidualOf
     (localPerfectResidual F d) (Subgroup.centralizer ({d} : Set Y))
     (localPerfectResidual_isPerfect F d) hle

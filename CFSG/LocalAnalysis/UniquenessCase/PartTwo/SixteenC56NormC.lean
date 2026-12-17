@@ -171,7 +171,7 @@ theorem card_fixed_le_of_isometry {g : MulAut W}
       decide
     omega
   rw [hcard]
-  exact pow_le_pow_right' (show (1 : ℕ) ≤ Nat.card S.K by have := S.four_le; omega) hk
+  exact pow_le_pow_right (show (1 : ℕ) ≤ Nat.card S.K by have := S.four_le; omega) hk
 
 end OmegaModel
 

@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeCensus
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIVOut
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -91,7 +96,7 @@ theorem exists_perfect_centralizer_dvd_of_central_quotient (ψ : G →* X)
     intro h hh
     rw [Set.mem_singleton_iff] at hh
     subst hh
-    have h1 := commutator_commutator_eq_one_of_central (hcentral a ha) (hcentral b hb)
+    have h1 := comm_comm_eq_one_of_mem_center (hcentral a ha) (hcentral b hb)
     rw [commutatorElement_eq_one_iff_commute] at h1
     exact h1.symm
   · rw [← hWmap]
@@ -159,8 +164,8 @@ omit [Finite Y] in
 theorem exists_decomp_of_mem_sup_centralizer {u : Y} (hu : u ∈ L ⊔ Subgroup.centralizer (L : Set Y))
     (hpow : u ^ 3 = 1) (hfix : ∀ l ∈ L, u * l * u⁻¹ = l → l ∈ J) :
     ∃ l : ↥L, l ^ 3 ∈ Subgroup.center ↥L ∧ ∀ g : ↥L, g * l = l * g → g ∈ J.subgroupOf L := by
-  obtain ⟨a, ha, c, hc, huac⟩ := exists_mul_of_mem_sup_of_commute (A := L)
-    (C := Subgroup.centralizer (L : Set Y))
+  obtain ⟨a, ha, c, hc, huac⟩ := Solomon.Coordinator.i224_mem_sup_of_comm (V := L)
+    (R := Subgroup.centralizer (L : Set Y))
     (fun a ha c hc => (Subgroup.mem_centralizer_iff.1 hc) a ha) hu
   have hcomm : ∀ g : Y, g ∈ L → g * c = c * g := fun g hg =>
     (Subgroup.mem_centralizer_iff.1 hc) g hg
@@ -227,7 +232,7 @@ theorem exists_perfect_three_dvd_centralizer_of_model_psl_two {X : Type} [Group 
       rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det, MonoidHom.mem_ker]
       apply Units.ext
       have hne : ((Matrix.GeneralLinearGroup.det g : Kˣ) : K) ≠ 0 := Units.ne_zero _
-      rcases eq_zero_or_eq_one_of_card_eq_two hK2 ((Matrix.GeneralLinearGroup.det g : Kˣ) : K)
+      rcases eq_zero_or_one_of_card_two hK2 ((Matrix.GeneralLinearGroup.det g : Kˣ) : K)
         with h0 | h1
       · exact absurd h0 hne
       · simpa using h1
@@ -324,7 +329,7 @@ theorem fixPerfThreeVoid_A : FixPerfThreeVoid (IsLieOf IdxA) := by
       · exact absurd (h4 rfl) (by omega)
       · exact hd2 rfl hcard
       · exact hd3 rfl hcard
-    have hmodel := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hmodel := Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp2, hexp] at hmodel
     have hq : CFSG.Open.IsQuasisimple ↥L := hyp.parab.comp.2.2
     have : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hq.1

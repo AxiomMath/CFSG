@@ -3,6 +3,7 @@ module
 
 public import CFSG.Certificates.Kernel.M24L2.L2FbSound
 public import Certificates.Data.Kernel.M24L2.D
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem dCheck_of {L : List Nat} (hR : ReachL L) (hL : ∀ m ∈ L, m < 65536) (
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · unfold dPart1K at h1
     rw [← h1]
-    refine all_mem_congr fun i _ => ?_
+    refine all_eq_of fun i _ => ?_
     rw [dT_eq, thT_eq, normB_tabC, normB_tabC]
   · rw [List.all_eq_true]
     intro z hz
@@ -131,11 +132,11 @@ theorem dCheck_of {L : List Nat} (hR : ReachL L) (hL : ∀ m ∈ L, m < 65536) (
     rw [dT_eq, dT_eq, dT_eq]
     show (!commT (tabC z) (tabC (dC 0)) || !commT (tabC z) (tabC (dC 1)) ||
       !commT (tabC z) (tabC (dC 2)) || tabC z == idT 16) = true
-    rw [commT_tabC', commT_tabC', commT_tabC', idT_tabC, beq_tabC hzl (by decide)]
+    rw [commT_tabC, commT_tabC, commT_tabC, idT_tabC, beq_tabC hzl (by decide)]
     exact hb
   · unfold dPart3K at h3
     rw [← h3]
-    refine all_mem_congr fun i _ => ?_
+    refine all_eq_of fun i _ => ?_
     rw [thWord_eq, evT_dT, evT_thT, thT_eq, dT_eq, beq_tabC (evK_lt _ _) (thC_lt i),
       beq_tabC (evK_lt _ _) (dC_lt i)]
 

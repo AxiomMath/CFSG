@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftLayerStruct
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftLayerCenter
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -136,7 +137,7 @@ theorem even_SL2_component_layer
       exact congrArg Subtype.val h2
   refine ⟨hpar.nonempty, hpar.J_normal, hpar.H_eq, hnl.H_eq_KT, hpar.K_le_J, i₀.pos,
     hLc.card_pow_two hnl hT i₀, hLc.trans hnl,
-    hcen, fun i => nonempty_equiv_of_center_eq_bot (hcen i) (αi i), hK,
+    hcen, fun i => equiv_of_centre_bot (hcen i) (αi i), hK,
     fun i j hij => hLc.commutator_eq_bot hij, ?_, hrad, hcent, fun i => (hper i).1,
     fun i => (hper i).2.1, fun i j hji => (hper i).2.2 j hji, hmoving, hoffA, ?_⟩
   · intro i

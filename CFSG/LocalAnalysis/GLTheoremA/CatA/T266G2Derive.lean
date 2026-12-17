@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T266G2Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K266G2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -81,9 +82,6 @@ theorem subgroupOf_le_normalizer {K D T : Subgroup G'} (_hDK : D ≤ K) (_hTK : 
   simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
   exact h1
 
-theorem map_subgroupOf_self {K D : Subgroup G'} (hDK : D ≤ K) :
-    (D.subgroupOf K).map K.subtype = D := Subgroup.map_subgroupOf_eq_of_le hDK
-
 noncomputable def pquotMapInj {X Y : Type} [Group X] [Group Y] (p : ℕ) (J : Subgroup X) (ψ : X →* Y)
     (hψ : Function.Injective ψ) : PQuot p J ≃* PQuot p (J.map ψ) :=
   QuotientGroup.congr _ _ (Subgroup.equivMapOfInjective J ψ hψ)
@@ -106,7 +104,7 @@ theorem deriveInn (h : T266G2Inn n) : K266InnG2 n := by
 
 theorem deriveOdd (h : T266G2Odd n) : K266OddG2 n := by
   intro G' _ _ K D T hK hodd hD hD9 hDK hTK hT2 hT0 hDN
-  have hD' : IsElemAbelian 3 (D.subgroupOf K) := isElemAbelian_subgroupOf hD K
+  have hD' : IsElemAbelian 3 (D.subgroupOf K) := IsElemAbelian.subgroupOf hD K
   have hcard : Nat.card (D.subgroupOf K) = Nat.card D :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDK).toEquiv
   have hT' : IsPGroup 2 (T.subgroupOf K) :=
@@ -120,7 +118,7 @@ theorem deriveOdd (h : T266G2Odd n) : K266OddG2 n := by
 
 theorem deriveLayer (h : T266G2Layer n) : K266LayerG2 n := by
   intro G' _ _ K D hK hEven hD hD9 hDK
-  have hD' : IsElemAbelian 3 (D.subgroupOf K) := isElemAbelian_subgroupOf hD K
+  have hD' : IsElemAbelian 3 (D.subgroupOf K) := IsElemAbelian.subgroupOf hD K
   have hcard : 9 ≤ Nat.card (D.subgroupOf K) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDK).toEquiv]
     exact hD9
@@ -132,13 +130,13 @@ theorem deriveLayer (h : T266G2Layer n) : K266LayerG2 n := by
     (Subgroup.centralizer ((D.subgroupOf K : Subgroup K) : Set K))
   rw [h1, Subgroup.map_bot, map_centralizer_subtype_set] at hm
   have himg : K.subtype '' ((D.subgroupOf K : Subgroup K) : Set K) = (D : Set G') := by
-    rw [← Subgroup.coe_map, map_subgroupOf_self hDK]
+    rw [← Subgroup.coe_map, map_subgroupOf_subtype hDK]
   rw [himg] at hm
   exact hm.symm
 
 theorem deriveKey (h : T266G2Key n) : K266KeyG2 n := by
   intro G' _ _ K D hK hEven hD hD9 hDK
-  have hD' : IsElemAbelian 3 (D.subgroupOf K) := isElemAbelian_subgroupOf hD K
+  have hD' : IsElemAbelian 3 (D.subgroupOf K) := IsElemAbelian.subgroupOf hD K
   have hcard : 9 ≤ Nat.card (D.subgroupOf K) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDK).toEquiv]
     exact hD9
@@ -161,7 +159,7 @@ theorem deriveKey (h : T266G2Key n) : K266KeyG2 n := by
   have hTN : D ≤ Subgroup.normalizer ((T'.map K.subtype : Subgroup G') : Set G') :=
     le_normalizer_map K hDK hT'N
   have hcomm : (⁅T'.map K.subtype, D⁆ : Subgroup G') ≠ ⊥ := by
-    rw [← map_subgroupOf_self hDK, ← Subgroup.map_commutator]
+    rw [← map_subgroupOf_subtype hDK, ← Subgroup.map_commutator]
     intro h0
     exact hT'comm ((Subgroup.map_eq_bot_iff_of_injective _ hψ).1 h0)
   have hQ : IsEmpty (T'.map K.subtype ≃* QuaternionGroup 2) :=

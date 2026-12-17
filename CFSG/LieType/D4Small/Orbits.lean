@@ -29,9 +29,6 @@ attribute [local instance] Classical.propDecidable
 @[expose] def Closed {N : ℕ} (S : Finset (Fin 4 → ZMod N)) : Prop :=
   ∀ β, IsD4Root β → ∀ a ∈ S, reflW β a ∈ S
 
-private theorem ne_neg_of_ne_zero {N : ℕ} (hN : Odd N) {x : ZMod N} (hx : x ≠ 0) : x ≠ -x :=
-  ZMod.ne_neg_self hN hx
-
 private theorem neg_ne_zero {N : ℕ} {x : ZMod N} (hx : x ≠ 0) : -x ≠ 0 := by
   simpa using hx
 
@@ -244,7 +241,7 @@ theorem diff_card_parity {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠ 0)
     {a a' : Fin 4 → ZMod N} (ha : IsSWt b a) (ha' : IsSWt b a') :
     (Finset.univ.filter fun k => a k ≠ a' k).card % 2 =
       (negCount b a + negCount b a') % 2 := by
-  have hbne : b ≠ -b := ne_neg_of_ne_zero hN hb
+  have hbne : b ≠ -b := ZMod.ne_neg_self hN hb
   have hD : (Finset.univ.filter fun k => a k ≠ a' k).card =
       ∑ k, if a k ≠ a' k then 1 else 0 := by
     rw [Finset.card_filter]
@@ -311,9 +308,9 @@ private theorem negCount_negTwo_mod_two {N : ℕ} (hN : Odd N) {b : ZMod N} (hb 
       exact hne (by rw [negTwo_apply_of_ne _ hpq hnot.1 hnot.2])
     · rintro (rfl | rfl)
       · rw [negTwo_apply_left _ hpq]
-        exact fun h => (ne_neg_of_ne_zero hN hp_ne) h
+        exact fun h => (ZMod.ne_neg_self hN hp_ne) h
       · rw [negTwo_apply_right _ hpq]
-        exact fun h => (ne_neg_of_ne_zero hN hq_ne) h
+        exact fun h => (ZMod.ne_neg_self hN hq_ne) h
   have hpar := diff_card_parity hN hb ha ha'
   rw [hD, Finset.card_pair hpq] at hpar
   omega
@@ -437,7 +434,7 @@ theorem isSWt_neg_iff {N : ℕ} {b : ZMod N} {a : Fin 4 → ZMod N} :
 theorem negCount_neg {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠ 0)
     {a : Fin 4 → ZMod N} (ha : IsSWt b a) :
     negCount (-b) a = 4 - negCount b a := by
-  have hbne : b ≠ -b := ne_neg_of_ne_zero hN hb
+  have hbne : b ≠ -b := ZMod.ne_neg_self hN hb
   have hcompl : ∀ i, a i = -(-b) ↔ ¬ a i = -b := by
     intro i
     rw [neg_neg]
@@ -576,7 +573,7 @@ theorem isSWt_mem {N : ℕ} {S : Finset (Fin 4 → ZMod N)} (hN : Odd N) (hS : C
     {b : ZMod N} (hb : b ≠ 0) {a a' : Fin 4 → ZMod N} (ha : IsSWt b a) (haS : a ∈ S)
     (ha' : IsSWt b a') (hpar : negCount b a % 2 = negCount b a' % 2) : a' ∈ S := by
   classical
-  have hbne : b ≠ -b := ne_neg_of_ne_zero hN hb
+  have hbne : b ≠ -b := ZMod.ne_neg_self hN hb
   let D := Finset.univ.filter fun k => a k ≠ a' k
   have hDpar : D.card % 2 = (negCount b a + negCount b a') % 2 :=
     diff_card_parity hN hb ha ha'
@@ -869,7 +866,7 @@ theorem isSWt_of_step {N : ℕ} (hN : Odd N) {α : Fin 4 → ℤ} (hα : IsD4Roo
     {k : ZMod N} (hk : k ≠ 0) {a a' : Fin 4 → ZMod N} {b : ZMod N} (hb : b ≠ 0)
     (ha : IsSWt b a) (hstep : a' = a + k • castW N α) (h' : IsSmallWt a') :
     IsSWt b a' ∧ negCount b a' % 2 = negCount b a % 2 := by
-  have hbne : b ≠ -b := ne_neg_of_ne_zero hN hb
+  have hbne : b ≠ -b := ZMod.ne_neg_self hN hb
   obtain ⟨i, j, hij, u, v, hu, hv, hcast⟩ := exists_castW_eq (N := N) hα
   rw [hcast] at hstep
   have hform : a + k • (Pi.single i u + Pi.single j v) =
@@ -1146,7 +1143,7 @@ private theorem signVecOn_injective_on_support {N : ℕ} (hN : Odd N) {T : Finse
     (h : signVecOn T s a = signVecOn T s' a) {k : Fin 4} (hk : k ∈ T) : s k = s' k := by
   have h1 := congrFun h k
   rw [signVecOn_apply hk, signVecOn_apply hk] at h1
-  exact sign_val_eq (ne_neg_of_ne_zero hN (hT k |>.mpr hk)) h1
+  exact sign_val_eq (ZMod.ne_neg_self hN (hT k |>.mpr hk)) h1
 
 private theorem support_eq_of_signVecOn_eq {N : ℕ} {T T' : Finset (Fin 4)}
     {a b : Fin 4 → ZMod N} (hT : ∀ k, a k ≠ 0 ↔ k ∈ T)
@@ -1401,17 +1398,17 @@ private theorem evenAct_injective {N : ℕ} (hN : Odd N) {b : Fin 4 → ZMod N}
   have hz := congrFun h 0
   change evenAct x0 x1 x2 b 0 = evenAct y0 y1 y2 b 0 at hz
   rw [evenAct_zero, evenAct_zero] at hz
-  have hx0 : x0 = y0 := sign_val_eq (ne_neg_of_ne_zero hN hb0) hz
+  have hx0 : x0 = y0 := sign_val_eq (ZMod.ne_neg_self hN hb0) hz
   have h1 := congrFun h 1
   change evenAct x0 x1 x2 b 1 = evenAct y0 y1 y2 b 1 at h1
   rw [evenAct_one, evenAct_one, hx0] at h1
-  have hxor : (y0 != x1) = (y0 != y1) := sign_val_eq (ne_neg_of_ne_zero hN hb1) h1
+  have hxor : (y0 != x1) = (y0 != y1) := sign_val_eq (ZMod.ne_neg_self hN hb1) h1
   have hx1 : x1 = y1 := by
     cases y0 <;> cases x1 <;> cases y1 <;> simp_all
   have h3 := congrFun h 3
   change evenAct x0 x1 x2 b 3 = evenAct y0 y1 y2 b 3 at h3
   rw [evenAct_three, evenAct_three] at h3
-  have hx2 : x2 = y2 := sign_val_eq (ne_neg_of_ne_zero hN hb3) h3
+  have hx2 : x2 = y2 := sign_val_eq (ZMod.ne_neg_self hN hb3) h3
   simp [hx0, hx1, hx2]
 
 private def evenImage {N : ℕ} (b : Fin 4 → ZMod N) : Finset (Fin 4 → ZMod N) :=
@@ -1604,7 +1601,7 @@ private theorem vWtOf_injective {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠ 
     subst hij
     have := congrFun h i
     simp at this
-    exact (ne_neg_of_ne_zero hN hb) this
+    exact (ZMod.ne_neg_self hN hb) this
   ·
     exfalso
     have hij : i = j := by
@@ -1615,7 +1612,7 @@ private theorem vWtOf_injective {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠ 
     subst hij
     have := congrFun h i
     simp at this
-    exact (ne_neg_of_ne_zero hN hb) this.symm
+    exact (ZMod.ne_neg_self hN hb) this.symm
   ·
     have hij : i = j := by
       by_contra hne
@@ -1650,7 +1647,7 @@ private theorem negCount_signVec {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠
   by_cases h : s k = true
   · simp [h]
   · simp only [h, Bool.false_eq_true, ite_false]
-    simp [ne_neg_of_ne_zero hN hb]
+    simp [ZMod.ne_neg_self hN hb]
 
 private def swtSign (e : ℕ) (s : Fin 3 → Bool) : Fin 4 → Bool :=
   let p : Bool := if e % 2 = 1 then true else false
@@ -1701,7 +1698,7 @@ private theorem negCount_swtOf {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠ 0
 private theorem swtOf_injective {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠ 0) (e : ℕ) :
     Function.Injective (swtOf (N := N) b e) := by
   intro s s' h
-  have hbne : b ≠ -b := ne_neg_of_ne_zero hN hb
+  have hbne : b ≠ -b := ZMod.ne_neg_self hN hb
   funext i
   fin_cases i
   · have h0 := congrFun h 0
@@ -1733,7 +1730,7 @@ private theorem xor_eq_of_count_parity (s0 s1 s2 t : Bool) (e : ℕ)
 private theorem swtOf_surjective {N : ℕ} (hN : Odd N) {b : ZMod N} (hb : b ≠ 0) (e : ℕ)
     {a : Fin 4 → ZMod N} (ha : IsSWt b a) (hpar : negCount b a % 2 = e % 2) :
     ∃ s : Fin 3 → Bool, swtOf b e s = a := by
-  have hbne : b ≠ -b := ne_neg_of_ne_zero hN hb
+  have hbne : b ≠ -b := ZMod.ne_neg_self hN hb
   refine ⟨fun i => decide (a i.castSucc = -b), ?_⟩
   have hcount : negCount b a =
       (if a 0 = -b then 1 else 0) + (if a 1 = -b then 1 else 0)

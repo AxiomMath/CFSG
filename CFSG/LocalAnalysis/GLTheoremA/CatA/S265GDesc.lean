@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GLev
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GPar
 public import CFSG.LieType.Chevalley.ParabolicSelfNormalizing
 public import CFSG.RankThree.PartOne.KF.ParabolicNormalizes
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -202,7 +203,7 @@ theorem exists_fixed_two_subgroup {f : ℕ} (hf : Odd f) (hK : Nat.card K = 2 ^ 
     group
   have hq : Nat.card K % 3 = 2 := by
     rw [hK]
-    exact two_pow_mod_three_of_odd hf
+    exact two_pow_mod_three_odd hf
   obtain ⟨x, -, hxy, hxA⟩ := exists_twisted_fixed_coset h12 φ.toMonoidHom hφ3
     (hφP _) (hφP _) hyP hyy hA'3 hA'2 hA'y (not_three_dvd_index_five_thirteen hq)
   have h57 : parabolicSubgroup .F4 K (maskSet .F4 5 : Set (Fin Tag.F4.rank)) ≤

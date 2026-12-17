@@ -16,7 +16,7 @@ theorem l299f2_of (h44 : II4_44) (hquat : II4_4_quat) (hAut : II4_Aut) (h296 : L
   rintro ⟨s, hsC, hss⟩
   have htN : t ∈ normalizer (K : Set G) := mem_normalizer_of_ncard_one hcard hK hC.tC
   have hsN : s ∈ normalizer (K : Set G) := mem_normalizer_of_ncard_one hcard hK hsC
-  have hQ : IsSL2Or2A7 (Hat K) := h44 G hC.simple z hC.hz K (rr_pcomp hK) hK.2
+  have hQ : IsSL2Or2A7 (Hat K) := h44 G hC.simple z hC.hz K (IVK.Lifted.rigid_isPCompIn hK) hK.2
   have hφ : phi K s hsN * phi K s hsN = phi K t htN := by
     rw [← phi_mul K hsN hsN]
     exact phi_congr K hss _ _

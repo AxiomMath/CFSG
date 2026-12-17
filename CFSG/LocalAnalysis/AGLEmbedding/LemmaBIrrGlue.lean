@@ -159,13 +159,6 @@ theorem eq_or_eq_barM_of_irreducible {M Y Z : Subgroup G} {t : G} (hYM : Y ≤ M
     have hmY := Subgroup.mem_subgroupOf.mp hm
     exact (hmemW m hmY).mp (hWY' ▸ hmY)
 
-theorem pCoreOf_two_le_of_asc81bHyp {M S : Subgroup G} (hA : Asc81bHyp M S) :
-    pCoreOf 2 M ≤ S :=
-  le_of_two_radical hA.twoRadical.1 hA.twoRadical.2.2
-    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)
-    (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M)
-    (inf_le_left.trans (RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M))
-
 theorem barM_normalizer_inf_ne_of_asc81bHyp {M S L : Subgroup G} (hA : Asc81bHyp M S)
     (hL : IsWeakSBlock M S L) : barM M (Subgroup.normalizer (S : Set G) ⊓ L) ≠ barM M L := by
   intro heq
@@ -175,7 +168,7 @@ theorem barM_normalizer_inf_ne_of_asc81bHyp {M S L : Subgroup G} (hA : Asc81bHyp
   have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨l, hlM⟩ ∈ barM M L :=
     ⟨⟨l, hlM⟩, Subgroup.mem_subgroupOf.mpr hl, rfl⟩
   rw [← heq] at hmem
-  exact coe_mem_of_mk_mem_barM ((pCoreOf_two_le_of_asc81bHyp hA).trans Subgroup.le_normalizer)
+  exact coe_mem_of_mk_mem_barM ((BlockCyc.twoCore_le_of_hyp hA).trans Subgroup.le_normalizer)
     ⟨l, hlM⟩ (barM_mono inf_le_left hmem)
 
 theorem ne_inf_normalizer_of_asc81bHyp {M S L : Subgroup G} (hA : Asc81bHyp M S)
@@ -184,6 +177,6 @@ theorem ne_inf_normalizer_of_asc81bHyp {M S L : Subgroup G} (hA : Asc81bHyp M S)
       barM M (Subgroup.normalizer (S : Set G) ⊓ L) ≠
         barM M L ⊓ Subgroup.normalizer (T : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
   ne_inf_normalizer_of_nineThreeTwo h2 fun hsyl => hS (isSylowTwoOf_inf_of_barM hL.le
-    (pCoreOf_two_le_of_asc81bHyp hA) hA.twoRadical.isPGroup hsyl)
+    (BlockCyc.twoCore_le_of_hyp hA) hA.twoRadical.isPGroup hsyl)
 
 end CFSG.AGLEmbedding

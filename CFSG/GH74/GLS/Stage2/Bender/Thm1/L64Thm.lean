@@ -14,7 +14,7 @@ open scoped commutatorElement
 
 theorem Em_le_Em_of_Em_le {G : Type} [Group G] {N H : Subgroup G} (hEH : Em N ≤ H) (hHN : H ≤ N) :
     Em N ≤ Em H := by
-  rw [Em_def, Subgroup.map_le_iff_le_comap]
+  rw [Final.Thm4.Em_eq, Subgroup.map_le_iff_le_comap]
   refine sSup_le fun K hK => ?_
   have hKH : K.map N.subtype ≤ H := (Subgroup.map_mono (le_sSup hK)).trans hEH
   have hKle : K ≤ H.subgroupOf N := fun k hk => hKH ⟨k, hk, rfl⟩
@@ -32,7 +32,7 @@ theorem lemma6_4_of (h63 : Lemma6_3) (h46 : Lemma4_6E) : Lemma6_4 := by
   intro G _ _ z k S M p hC N A B r hH
   have hF : Fm N ≤ M := h63 G z k S M p hC N A B r hH
   have hFs : Fs N = Fm N ⊔ Em N := by
-    rw [Fs_def, Fm_def, Em_def, ← Subgroup.map_sup]
+    rw [Fs_def, Fm_def, Final.Thm4.Em_eq, ← Subgroup.map_sup]
     rfl
   suffices hE : Em N ≤ M by
     rw [hFs]

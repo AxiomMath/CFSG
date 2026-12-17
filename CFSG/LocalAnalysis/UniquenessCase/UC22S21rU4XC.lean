@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XA
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214d
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214e2
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Cong
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
 
 public section
 
@@ -16,20 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 section Generic
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-theorem u4x_conj_injective {X : Type*} [Group X] (hZ : center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y h
-  have hc : y⁻¹ * x ∈ center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun σ : MulAut X => σ g) h
-    simp only [MulAut.conj_apply] at h1
-    calc g * (y⁻¹ * x) = y⁻¹ * (y * g * y⁻¹) * x := by group
-      _ = y⁻¹ * (x * g * x⁻¹) * x := by rw [h1]
-      _ = y⁻¹ * x * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
 
 omit [Finite Q] in
 theorem u4x_inner_part {F : Subgroup Q} (hZ : center ↥F = ⊥) {q : ℕ}
@@ -49,7 +39,7 @@ theorem u4x_inner_part {F : Subgroup Q} (hZ : center ↥F = ⊥) {q : ℕ}
   refine ⟨y, y.2, ?_, hconj⟩
   have h2 : MulAut.conj (y ^ q) = MulAut.conj (1 : ↥F) := by
     rw [map_pow, hy, hαq, map_one]
-  simpa using congrArg Subtype.val (u4x_conj_injective hZ h2)
+  simpa using congrArg Subtype.val (conj_injective_of_center_bot hZ h2)
 
 omit [Finite Q] in
 theorem u4x_mul_inv_mem_centralizer {F₀ F₁ : Subgroup Q}
@@ -80,7 +70,7 @@ theorem u4x_mul_inv_mem_centralizer {F₀ F₁ : Subgroup Q}
       _ = β * (x₀ * x₁)⁻¹ * f := by group
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
-  obtain ⟨f₀, hf₀, f₁, hf₁, rfl⟩ := u4x_mem_sup hcomm hh
+  obtain ⟨f₀, hf₀, f₁, hf₁, rfl⟩ := exists_mul_of_mem_sup' hcomm hh
   rw [mul_assoc, k₁ f₁ hf₁, ← mul_assoc, k₀ f₀ hf₀, mul_assoc]
 
 omit [Finite Q] in
@@ -174,7 +164,7 @@ theorem u4x_bar_decomp {M L K : Subgroup G} (hL : L ∈ calC M)
       uc22p21cPi M b * (x₀ * x₁)⁻¹ ∈
         centralizer ((barImage M L ⊔ barImage M K : Subgroup (Bar2 M)) : Set (Bar2 M)) := by
   obtain ⟨hcomm, -, h₀, h₁, -, -, -⟩ := u4x_bar_structure hL hK hne hset hS
-  have hKS := uc22s21ru4e_shape_conj (K := K) (by rw [hset]; simp) hS
+  have hKS := shape_conj (K := K) (by rw [hset]; simp) hS
   have hinn : ∀ {P : Subgroup G}, P ∈ calC M → (IsL2 (Bar2 P) n ∨ IsSz (Bar2 P) n) →
       ∀ α : MulAut ↥(barImage M P), α ^ q = 1 → α ∈ (MulAut.conj : _ →* MulAut _).range := by
     intro P hP hPS α hα

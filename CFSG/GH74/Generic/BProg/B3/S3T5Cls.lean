@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T5Facts
 public import CFSG.GH74.Generic.BProg.B3.LocBalL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,23 +33,6 @@ theorem exists_four_le {X : Type*} [Group X] [Finite X] {F : Subgroup X}
   rw [Subgroup.card_map_of_injective F.subtype_injective, hD']
   norm_num
 
-theorem deltaCore_anti {X : Type*} [Group X] {D F : Subgroup X} (h : D ≤ F) :
-    deltaCore F ≤ deltaCore D :=
-  le_deltaCore fun _ hd hd1 => deltaCore_le_involutionOddCore (h hd) hd1
-
-theorem conj_injective_of_center_eq_bot {K : Type*} [Group K] (hc : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro k hk
-  have hkc : k ∈ center K := Subgroup.mem_center_iff.mpr fun g => by
-    have h1 : k * g * k⁻¹ = g := by
-      have := congrArg (fun φ : MulAut K => φ g) hk
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using this
-    calc g * k = k * g * k⁻¹ * k := by rw [h1]
-      _ = k * g := by group
-  rw [hc, Subgroup.mem_bot] at hkc
-  exact hkc
-
 theorem isLocallyKBalanced_two_of_l3 (hF2 : L3OuterOddCore) {Kt : Type} [Group Kt] [Finite Kt]
     (hK : IsL3OddGt3 Kt) (hc : center Kt = ⊥) : Th2.Bal.IsLocallyKBalanced 2 Kt := by
   classical
@@ -61,7 +45,7 @@ theorem isLocallyKBalanced_two_of_l3 (hF2 : L3OuterOddCore) {Kt : Type} [Group K
     have hbot := hF2 Kt hK H hInn f (hFsq f hfF) hfo
     exact le_bot_iff.mp ((deltaCore_le_involutionOddCore hfF hf1).trans hbot.le)
   · push Not at hout
-    have hinj := conj_injective_of_center_eq_bot hc
+    have hinj := conj_injective_of_center_bot hc
     set B₀ : Subgroup Kt := (F.map H.subtype).comap (MulAut.conj : Kt →* MulAut Kt)
     have hB₀2 : ∀ k ∈ B₀, k * k = 1 := by
       intro k hk
@@ -83,7 +67,7 @@ theorem isLocallyKBalanced_two_of_l3 (hF2 : L3OuterOddCore) {Kt : Type} [Group K
     obtain ⟨D, hDF, hD4⟩ := exists_four_le hF4 hFsq
     have hloc := (locBal32_L3_gen hK B₀ hB₀2 H hInn hBH).2 D (hDF.trans hFB) hD4
       (fun d hd => hFsq d (hDF hd))
-    exact le_bot_iff.mp ((deltaCore_anti hDF).trans hloc.le)
+    exact le_bot_iff.mp ((Bootstrap.deltaCore_anti hDF).trans hloc.le)
 
 end W
 

@@ -133,7 +133,7 @@ theorem false_of_weakCore_eq_top (hcfg : D1ComponentConfig p P M H R Rbar)
   have hp : p.Prime := Fact.out
   have hKn : K.Normal := normal_of_forall_isComponentOf_eq hK huniq
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hle := le_of_weakCore_eq_top hcfg.red T₀ hT₀ (htop T₀)
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hK.2.2.2

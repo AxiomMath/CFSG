@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Dih
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -63,9 +64,6 @@ theorem card_q8sub (i : Fin 6) : Nat.card ↥(q8sub i) = 8 := by
   rw [h1, Nat.card_eq_fintype_card]
   exact q8list_card i
 
-theorem card_quaternionGroup_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem q8_inv_eq {Q : Subgroup M128} (e : ↥Q ≃* QuaternionGroup 2) (hζ : zeta ∈ Q) :
     e ⟨zeta, hζ⟩ = QuaternionGroup.a 2 := by
   have h1 : (⟨zeta, hζ⟩ : ↥Q) * ⟨zeta, hζ⟩ = 1 := Subtype.ext zeta_mul_self
@@ -99,14 +97,11 @@ theorem q8_gen_rels {Q : Subgroup M128} (e : ↥Q ≃* QuaternionGroup 2) (hζ :
       rw [← map_inv, ← map_mul, ← map_mul, r3, map_inv])
     simpa using this
 
-theorem q8_words : ∀ γ : QuaternionGroup 2, ∃ i : Fin 4, ∃ j : Fin 2,
-    γ = QuaternionGroup.a 1 ^ i.val * QuaternionGroup.xa 0 ^ j.val := by decide
-
 theorem q8_le_of_mem {Q H : Subgroup M128} (e : ↥Q ≃* QuaternionGroup 2)
     (hx : ((e.symm (QuaternionGroup.a 1) : ↥Q) : M128) ∈ H)
     (hy : ((e.symm (QuaternionGroup.xa 0) : ↥Q) : M128) ∈ H) : Q ≤ H := by
   intro g hg
-  obtain ⟨i, j, hij⟩ := q8_words (e ⟨g, hg⟩)
+  obtain ⟨i, j, hij⟩ := q8_gen (e ⟨g, hg⟩)
   have hg' : (⟨g, hg⟩ : ↥Q) = e.symm (QuaternionGroup.a 1) ^ i.val * e.symm (QuaternionGroup.xa 0) ^ j.val := by
     rw [← map_pow, ← map_pow, ← map_mul, ← hij, MulEquiv.symm_apply_apply]
   have := congrArg (fun t : ↥Q => (t : M128)) hg'
@@ -121,7 +116,7 @@ theorem q8_eq_sub {Q : Subgroup M128} (e : ↥Q ≃* QuaternionGroup 2) (hζ : z
   refine ⟨i, ?_⟩
   have hle : Q ≤ q8sub i := q8_le_of_mem e hxi hyi
   apply Subgroup.eq_of_le_of_card_ge hle
-  rw [card_q8sub, Nat.card_congr e.toEquiv, card_quaternionGroup_two]
+  rw [card_q8sub, Nat.card_congr e.toEquiv, card_quaternion_two]
 
 theorem q8_pair_unique {Q₁ Q₂ Q₁' Q₂' : Subgroup M128}
     (e₁ : ↥Q₁ ≃* QuaternionGroup 2) (e₂ : ↥Q₂ ≃* QuaternionGroup 2)

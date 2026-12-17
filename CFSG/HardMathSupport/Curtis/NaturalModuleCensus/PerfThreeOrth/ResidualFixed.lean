@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualCount
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -28,7 +30,7 @@ theorem res_exists_move_of_fixed_four (hK : Nat.card K = 2) (hx : OddOrderIsomet
   set c := c' + x c' + x (x c') with hc
   have hwc : polar Q w c = 1 := by
     rw [hcpol w hwx]
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK (polar Q w c') with h | h
+    rcases eq_zero_or_one_of_card_two hK (polar Q w c') with h | h
     · exact absurd h hc'
     · exact h
   set a := c + Q c • w with ha

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Ivk8CentSound
 public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -182,11 +183,6 @@ theorem pr_SI {j : Nat}
   ⟨SIc hj, Rep.inv_of_invOK (pr_S hj).2
     (invOK_unpack (Sc hj) (SIc hj) (allN_spec J2PC.permP j (by omega)))⟩
 
-theorem beq_ne {l m : Nat} (h : l ≠ m) : Nat.beq l m = false := by
-  cases e : Nat.beq l m
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem pr_sel {a0 a1 a2 a3 : Nat} {g0 g1 g2 g3 : Equiv.Perm (Fin 315)}
     (h0 : PR 315 9 a0 g0) (h1 : PR 315 9 a1 g1) (h2 : PR 315 9 a2 g2) (h3 : PR 315 9 a3 g3)
     (l : Nat) :
@@ -201,7 +197,7 @@ theorem pr_sel {a0 a1 a2 a3 : Nat} {g0 g1 g2 g3 : Equiv.Perm (Fin 315)}
   by_cases e2 : l = 2
   · subst e2
     exact h2
-  rw [ite_eq_right e0, ite_eq_right e1, ite_eq_right e2, beq_ne e0, beq_ne e1, beq_ne e2]
+  rw [ite_eq_right e0, ite_eq_right e1, ite_eq_right e2, CFSG.nbeqF e0, CFSG.nbeqF e1, CFSG.nbeqF e2]
   exact h3
 
 theorem pr_lt (l : Nat) :
@@ -229,14 +225,14 @@ theorem pw_mem (ws : List Nat) : pw ws ∈ j2P :=
 
 theorem pr_w (ws : List Nat) :
     PR 315 9 (evW 315 9 lt ws) (pw ws) :=
-  evW_rep J2Cn.hn pr_lt ws
+  evW_rep CertificateChecks.KernelSpor.J2Loc.hn pr_lt ws
 
 theorem hfacts :
     pw wA * pw wA = 1 ∧ pw wB * pw wB = 1 ∧ pw wC * pw wC = 1 ∧
     pw wA * pw wB = pw wB * pw wA ∧ pw wA * pw wC = pw wC * pw wA ∧
     pw wB * pw wC = pw wC * pw wB ∧ pw wC ≠ 1 ∧ pw wA * pw wB ≠ 1 ∧
     pw wC ≠ pw wA * pw wB :=
-  hOK_sound J2Cn.hn pr_lt ch5246_h
+  hOK_sound CertificateChecks.KernelSpor.J2Loc.hn pr_lt ch5246_h
 
 theorem pr_F {k : Nat} (hk : k < 42) : PR 315 9 (J2CentT.F k) (tp 315 (j2CentTbl k)) :=
   ⟨Fc hk, by
@@ -258,14 +254,14 @@ theorem efacts :
     (pc 315 9 (evW 315 9 lt wA) (evW 315 9 lt wB)) = b2 at h
   generalize hb3 : conjOK 315 9 (evW 315 9 lt c3) (evW 315 9 lt c3i) (J2CentT.F 17)
     (pc 315 9 (pc 315 9 (evW 315 9 lt wA) (evW 315 9 lt wB)) (evW 315 9 lt wC)) = b3 at h
-  obtain ⟨h1, h⟩ := bAnd_and h
-  obtain ⟨h2, h3⟩ := bAnd_and h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
   rw [h1] at hb1
   rw [h2] at hb2
   rw [h3] at hb3
-  exact ⟨conjOK_sound J2Cn.hn (pr_w c1) (pr_w c1i) (pr_F (by norm_num)) (pr_w wC) hb1,
-    conjOK_sound J2Cn.hn (pr_w c2) (pr_w c2i) (pr_F (by norm_num)) ((pr_w wA).pc (pr_w wB)) hb2,
-    conjOK_sound J2Cn.hn (pr_w c3) (pr_w c3i) (pr_F (by norm_num))
+  exact ⟨conjOK_sound CertificateChecks.KernelSpor.J2Loc.hn (pr_w c1) (pr_w c1i) (pr_F (by norm_num)) (pr_w wC) hb1,
+    conjOK_sound CertificateChecks.KernelSpor.J2Loc.hn (pr_w c2) (pr_w c2i) (pr_F (by norm_num)) ((pr_w wA).pc (pr_w wB)) hb2,
+    conjOK_sound CertificateChecks.KernelSpor.J2Loc.hn (pr_w c3) (pr_w c3i) (pr_F (by norm_num))
       (((pr_w wA).pc (pr_w wB)).pc (pr_w wC)) hb3⟩
 
 @[expose] noncomputable def hsP : List (Equiv.Perm (Fin 315)) :=
@@ -291,7 +287,7 @@ theorem wit_of {c ci : List Nat}
   simp only [PF.strictB_eqP] at h
   have hci' := pr_w ci
   rw [hci] at hci'
-  exact chkKP_at J2Cn.hn (pr_w c) hci' hs_pr h hi hT
+  exact chkKP_at CertificateChecks.KernelSpor.J2Loc.hn (pr_w c) hci' hs_pr h hi hT
 
 theorem kleinFour_pair5246 {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) (hc : a * b = b * a) :

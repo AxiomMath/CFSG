@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,14 +12,14 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem S36_cen_b_form {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b₂ t) {x : G}
     (hxb : x ∈ Cen b) : ∃ k : ℤ, ∃ l ∈ L, x = b ^ k * l := by
-  have htt : t * t = 1 := by rw [← sq]; exact S36_sq_of_orderOf_two d.ht
+  have htt : t * t = 1 := by rw [← sq]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf d.ht
   have hLC : L ≤ Cen b := d.sec.hyp.hLC
   have hb3 : orderOf b = 3 := d.sec.hyp.ord
   have hb1 : b ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hb3
     norm_num at hb3
-  have hxN : x ∈ Nor (Subgroup.zpowers b) := S36_cen_le_nor b hxb
+  have hxN : x ∈ Nor (Subgroup.zpowers b) := FF81.fs79_cen_le_nor_zpowers b hxb
   rw [← d.hN] at hxN
   have hD : Subgroup.closure ({b, t} : Set G) ≤ Subgroup.centralizer (L : Set G) := by
     rw [Subgroup.closure_le]
@@ -73,7 +75,7 @@ theorem S36_cen_b_two {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b
     have hmem := Subgroup.mem_inf.2 ⟨huZ, huL⟩
     rw [hbL] at hmem
     exact Subgroup.mem_bot.1 hmem
-  have h3 : (b ^ k) ^ 3 = 1 := zpow_cube' hcube k
+  have h3 : (b ^ k) ^ 3 = 1 := zpow_cube hcube k
   have hord1 : orderOf (b ^ k) ∣ N := orderOf_dvd_of_pow_eq_one hu1
   have hord2 : orderOf (b ^ k) ∣ 3 := orderOf_dvd_of_pow_eq_one h3
   have hone : orderOf (b ^ k) = 1 :=
@@ -103,11 +105,11 @@ theorem S36_op2_map_le (c : G ≃* G) (H : Subgroup G) :
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     obtain ⟨w, hw, hwn⟩ := Subgroup.mem_map.1 hn
     have hgc : c (g : G) ∈ H.map c.toMonoidHom := Subgroup.mem_map_of_mem _ g.2
-    have hcon := S36_op2_conj hgc hw
+    have hcon := FF79.op2_conj hgc hw
     refine Subgroup.mem_map.2 ⟨_, hcon, ?_⟩
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hwn]
     simp [map_mul, map_inv]
-  have hle := S36_op2_of_normal hNH hN hWp
+  have hle := S4.op2_of_normal hNH hN hWp
   intro x hx
   have hx' : c.symm x ∈ W.map c.symm.toMonoidHom := Subgroup.mem_map_of_mem _ hx
   have hcs := hle hx'

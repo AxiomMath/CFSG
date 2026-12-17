@@ -155,7 +155,7 @@ theorem notSp6Components_omega_field (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
   obtain ⟨τ', Y', _, hadm, hlie, ⟨eY⟩⟩ :=
     CatLeafProof.exists_lieModel_derivedOrthogonal hk2 hk hn (pairDescentForm hS) hQ₀ hdim
   exact ⟨τ', n, f / 2, classicalOrSuzukiTag_of_admissible hadm (by omega), hadm,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((MulEquiv.subgroupCongr hM'eq).trans ((eNY.trans eJ.symm).trans eY)).symm hlie,
     fun h => by omega⟩
 
@@ -184,7 +184,7 @@ theorem omega_outer_fixed (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 4 ≤ n
     exact (orderOf_injective (MulAut.congr β⁻¹).toMonoidHom (MulAut.congr β⁻¹).injective
       α).trans hα
   have hγo : β⁻¹ * α * β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [← hc, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [← hc, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   refine spFixedOrNotSp6_of_mulEquiv ((fixedSubgroupCongrEquiv β⁻¹ α).trans
     (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))) ?_
@@ -219,7 +219,7 @@ theorem omega_family_fixed {t : StatedLieTag} (ht : t = .POmegaPlus ∨ t = .POm
     {J : Type} [Group J] {e : ℕ} (hadm : StatedLieAdmissible t n 2 e) (hm : LieModel J t n 2 e)
     (α : MulAut J) (hα : orderOf α = 2) (hαo : α ∉ (MulAut.conj : J →* MulAut J).range) :
     SpFixedOrNotSp6 (fixedSubgroup α) (fun r g => g = e ∧ r + 1 = n) := by
-  have hC : StatedClassicalModel J t n 2 e := EvenOrthSelector.statedModel_of_lieModel
+  have hC : StatedClassicalModel J t n 2 e := HarrisLit.T1.F3FG.lieModel_classical
     (by rcases ht with rfl | rfl <;> decide) hm
   have hf : 1 ≤ e := hadm.2.1
   have hn : 4 ≤ n := by rcases ht with rfl | rfl <;> exact hadm.2.2
@@ -228,7 +228,7 @@ theorem omega_family_fixed {t : StatedLieTag} (ht : t = .POmegaPlus ∨ t = .POm
   have hβ : orderOf (MulAut.congr eJ α) = 2 :=
     (orderOf_injective (MulAut.congr eJ).toMonoidHom (MulAut.congr eJ).injective α).trans hα
   have hβo : MulAut.congr eJ α ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact spFixedOrNotSp6_of_mulEquiv (fixedSubgroupCongrEquiv eJ α)
     (omega_outer_fixed hf hK hn hQ hT hE hconj _ hβ hβo)

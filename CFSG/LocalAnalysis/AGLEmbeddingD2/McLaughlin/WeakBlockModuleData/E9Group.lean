@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Abs1
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,12 +16,6 @@ open scoped commutatorElement Pointwise
 section Three
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem le_normalizer_of_commute' {A B : Subgroup Y} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set Y) := fun b hb =>
-  Subgroup.mem_normalizer_fintype fun a ha => by
-    rw [← h a ha b hb, mul_inv_cancel_right]
-    exact ha
 
 omit [Finite Y] in
 theorem inf_zpowers_eq_bot_of_inverts {A : Subgroup Y} {c z : Y} (hc3 : c ^ 3 = 1)
@@ -36,13 +34,7 @@ theorem inf_zpowers_eq_bot_of_inverts {A : Subgroup Y} {c z : Y} (hc3 : c ^ 3 = 
   have h3 : c ^ m * c ^ m = 1 := by
     calc c ^ m * c ^ m = c ^ m * (c ^ m)⁻¹ := by rw [← hw]
       _ = 1 := mul_inv_cancel _
-  exact eq_one_of_mul_self_of_pow_three h3 (zpow_cube_eq_one hc3 m)
-
-omit [Finite Y] in
-theorem card_zpowers_of_pow_three {a : Y} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) :
-    Nat.card (Subgroup.zpowers a) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Nat.card_zpowers]; exact orderOf_eq_prime ha3 ha1
+  exact eq_one_of_mul_self_of_pow_three h3 (zpow_cube hc3 m)
 
 theorem exists_pGroup_card_27 {a b c zb zc : Y} (hab : a * b = b * a) (hac : a * c = c * a)
     (hbc : b * c = c * b) (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hc3 : c ^ 3 = 1) (ha1 : a ≠ 1)
@@ -64,9 +56,9 @@ theorem exists_pGroup_card_27 {a b c zb zc : Y} (hab : a * b = b * a) (hac : a *
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     exact ((show Commute zb a from hzba).zpow_right m).eq)
   have hcard₁ : Nat.card (Za ⊔ Zb : Subgroup Y) = 9 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hZbN
-    rw [hbot₁, Subgroup.card_bot, card_zpowers_of_pow_three ha3 ha1,
-      card_zpowers_of_pow_three hb3 hb1, mul_one] at h
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZbN
+    rw [hbot₁, Subgroup.card_bot, RankThree.PartTwo.Sec13.card_zpowers_of_pow_three ha3 ha1,
+      RankThree.PartTwo.Sec13.card_zpowers_of_pow_three hb3 hb1, mul_one] at h
     omega
   have hAc : Za ⊔ Zb ≤ Subgroup.centralizer ({c} : Set Y) := by
     refine sup_le (fun w hw => ?_) (fun w hw => ?_)
@@ -106,8 +98,8 @@ theorem exists_pGroup_card_27 {a b c zb zc : Y} (hab : a * b = b * a) (hac : a *
     exact Subgroup.mem_centralizer_iff.mp (hle hw) zc (Set.mem_singleton zc)
   have hbot₂ : (Za ⊔ Zb) ⊓ Zc = ⊥ := inf_zpowers_eq_bot_of_inverts hc3 hzc hzA
   have hcard₂ : Nat.card ((Za ⊔ Zb) ⊔ Zc : Subgroup Y) = 27 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hZcN
-    rw [hbot₂, Subgroup.card_bot, hcard₁, card_zpowers_of_pow_three hc3 hc1, mul_one] at h
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZcN
+    rw [hbot₂, Subgroup.card_bot, hcard₁, RankThree.PartTwo.Sec13.card_zpowers_of_pow_three hc3 hc1, mul_one] at h
     omega
   exact ⟨(Za ⊔ Zb) ⊔ Zc, IsPGroup.of_card (n := 3) (by rw [hcard₂]; norm_num), hcard₂, rfl⟩
 
@@ -151,9 +143,9 @@ theorem exists_pGroup_card_9 {a b zb : Y} (hab : a * b = b * a) (ha3 : a ^ 3 = 1
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     exact ((show Commute zb a from hzba).zpow_right m).eq)
   have hcard : Nat.card (Za ⊔ Zb : Subgroup Y) = 9 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hZbN
-    rw [hbot, Subgroup.card_bot, card_zpowers_of_pow_three ha3 ha1,
-      card_zpowers_of_pow_three hb3 hb1, mul_one] at h
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZbN
+    rw [hbot, Subgroup.card_bot, RankThree.PartTwo.Sec13.card_zpowers_of_pow_three ha3 ha1,
+      RankThree.PartTwo.Sec13.card_zpowers_of_pow_three hb3 hb1, mul_one] at h
     omega
   exact ⟨Za ⊔ Zb, IsPGroup.of_card (n := 2) (by rw [hcard]; norm_num), rfl⟩
 
@@ -178,20 +170,6 @@ theorem top_le_subgroupOf_sup {J A B C : Subgroup Y} (hJ : J ≤ A ⊔ (B ⊔ C)
     Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hA, Subgroup.map_subgroupOf_eq_of_le hB,
     Subgroup.map_subgroupOf_eq_of_le hC, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   exact hJ
-
-theorem subgroupOf_closure_pair {J : Subgroup Y} {x y : Y} (hx : x ∈ J) (hy : y ∈ J) :
-    Subgroup.closure ({(⟨x, hx⟩ : J), (⟨y, hy⟩ : J)} : Set J) =
-      (Subgroup.closure ({x, y} : Set Y)).subgroupOf J := by
-  have hcl : Subgroup.closure ({x, y} : Set Y) ≤ J := (Subgroup.closure_le _).2 (by
-    intro z hz
-    rcases hz with rfl | hz
-    · exact hx
-    · rw [Set.mem_singleton_iff] at hz; rw [hz]; exact hy)
-  apply Subgroup.map_injective J.subtype_injective
-  rw [MonoidHom.map_closure, Subgroup.map_subgroupOf_eq_of_le hcl]
-  congr 1
-  ext z
-  simp
 
 theorem subgroupOf_le_pCore {J R : Subgroup Y} (hRJ : R ≤ J) (hJR : J ≤ Subgroup.normalizer (R : Set Y))
     (hR2 : IsPGroup 2 R) : R.subgroupOf J ≤ CFSG.pCore 2 ↥J := by

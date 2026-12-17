@@ -44,11 +44,6 @@ theorem nor_OppE_of_nor {N : Subgroup G} {g : G} (hg : g ∈ Nor N) : g ∈ Nor 
   have := key ⟨g⁻¹, inv_mem hg⟩ _ hx
   simpa [mul_assoc] using this
 
-theorem nor_inf {H K : Subgroup G} {g : G} (hH : g ∈ Nor H) (hK : g ∈ Nor K) : g ∈ Nor (H ⊓ K) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH x, hK x]
-
 theorem mem_nor_self {H : Subgroup G} {g : G} (hg : g ∈ H) : g ∈ Nor H :=
   Subgroup.le_normalizer hg
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CoprimeConjugators
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -42,7 +43,7 @@ theorem coprime_pgroup_fixed_sylow [Finite G]
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hnormalizes
   have hmapSylow : (sylow : Subgroup G).map (MulAut.conj conjugator).toMonoidHom =
       (larger : Subgroup G) := by
-    rw [← sylow_smul_subgroup_eq_map, hconjugates]
+    rw [← sylow_smul_subgroup_eq, hconjugates]
   have hmapIntersection : ((sylow : Subgroup G) ⊓ fixed).map
       (MulAut.conj conjugator).toMonoidHom = (larger : Subgroup G) ⊓ fixed := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj conjugator).injective, hmapSylow, hmapFixed]

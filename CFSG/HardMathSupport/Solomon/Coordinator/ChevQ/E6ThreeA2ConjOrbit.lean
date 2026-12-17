@@ -4,6 +4,7 @@ public import CFSG.Blueprint.RootFinsetFast
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerLine
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsWeyl
 public import CFSG.LieType.Chevalley.CLSOddE7RationalEightGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -148,16 +149,6 @@ section Bridge
 
 variable {K : Type} [Field K] {ω : Kˣ}
 
-theorem e6Conj_zpow_val_intCast (h3 : ω ^ 3 = 1) (n : ℤ) : ω ^ ((n : ZMod 3).val) = ω ^ n := by
-  have h : (((n : ZMod 3).val : ℕ) : ℤ) = n % 3 := ZMod.val_intCast n
-  rw [← zpow_natCast, h]
-  conv_rhs => rw [← Int.emod_add_mul_ediv n 3]
-  rw [zpow_add, zpow_mul, zpow_ofNat, h3, one_zpow, mul_one]
-
-theorem e6Conj_simple_inv (k : Fin Tag.E6.rank) : (simple .E6 k)⁻¹ = simple .E6 k := by
-  unfold simple
-  exact (coxeterSystem .E6).inv_simple k
-
 theorem weylTuple_simple_torV (h3 : ω ^ 3 = 1) (k : Fin Tag.E6.rank)
     (x : Fin Tag.E6.rank → ZMod 3) :
     weylTuple (simple .E6 k) (torV ω x) = torV ω (e6Sact k x) := by
@@ -171,7 +162,7 @@ theorem weylTuple_simple_torV (h3 : ω ^ 3 = 1) (k : Fin Tag.E6.rank)
       x i - ((Tag.E6.cartan k i : ℤ) : ZMod 3) * x k := by
     push_cast
     simp [ZMod.natCast_val, ZMod.cast_id]
-  rw [hsum, ← e6Conj_zpow_val_intCast h3, hn]
+  rw [hsum, ← zeta_pow_val_intCast h3, hn]
 
 theorem weylTuple_prod_torV (h3 : ω ^ 3 = 1) (l : List (Fin Tag.E6.rank))
     (x : Fin Tag.E6.rank → ZMod 3) :

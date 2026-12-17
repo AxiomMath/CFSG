@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.StringBound
 public import CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis.FixedTranslate
 public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis.E7Orbit17
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesWeyl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -13,11 +14,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis
 
 open CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CoxeterSystem CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
-
-theorem two_pow_ge_of_ge_twelve {t : ℕ} (h : 12 ≤ t) : 133 * t + 1 ≤ 2 ^ t := by
-  induction t, h using Nat.le_induction with
-  | base => norm_num
-  | succ t ht ih => rw [pow_succ]; omega
 
 theorem reflect_v17_of_mem :
     ∀ j : Fin Tag.E7.rank, 1 ≤ j.val → j.val ≤ 5 → reflect .E7 j v17 = v17 := by
@@ -57,7 +53,7 @@ theorem caseII_bound_e7 {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
       hρ ht hfix w hw
     omega
   · have := two_pow_le_finrank_of_periodic hn hK hρ ht h7 hg hgn (hper ⟨6, by decide⟩)
-    have := two_pow_ge_of_ge_twelve h12
+    have := two_pow_ge_133 h12
     omega
 
 end CaseII

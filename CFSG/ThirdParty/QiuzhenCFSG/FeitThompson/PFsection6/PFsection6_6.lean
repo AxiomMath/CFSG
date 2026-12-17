@@ -203,62 +203,6 @@ public theorem theorem_6_6_mem_Xset_of_mem_S_not_subgroupInKernel
       (theorem_6_6_mem_SZ_subgroupInKernel hZnorm hZleK hSZ hχSZ)
   simpa [hXeq, hχnotSZ] using hχS
 
-theorem theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsClassFunction χ := by
-  rcases hχ with ⟨n, ρ, _hρirr, rfl⟩
-  intro x g
-  simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-
-theorem theorem_6_6_scalarProduct_irreducible_ne
-    {L : Type u} [Group L] [Finite L]
-    {φ ψ : Section1.ClassFunction L}
-    (hφ : Section1.IsIrreducibleCharacterOnGroup φ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ)
-    (hne : φ ≠ ψ) :
-    Section1.scalarProduct L φ ψ = 0 := by
-  rcases hφ with ⟨nφ, ρφ, hρφ, hφchar⟩
-  rcases hψ with ⟨nψ, ρψ, hρψ, hψchar⟩
-  exact Section1.scalarProduct_irreducible_representationCharacter_eq_zero_of_ne
-    φ ψ ρφ ρψ hφchar hψchar hρφ hρψ hne
-
-theorem theorem_6_6_scalarProduct_self_irreducible
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct L χ χ = 1 := by
-  rcases hχ with ⟨_n, ρ, hρirr, hχchar⟩
-  rw [hχchar]
-  exact (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hρirr
-
-theorem theorem_6_6_cfNormSq_irreducible
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section5.cfNormSq χ = 1 := by
-  unfold Section5.cfNormSq
-  rw [theorem_6_6_scalarProduct_self_irreducible hχ]
-  simp
-
-public theorem theorem_6_6_positive_degree_nat_of_irreducible
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    ∃ d : ℕ, 0 < d ∧ Section1.degree χ = (d : ℂ) := by
-  rcases hχ with ⟨n, ρ, hρirr, hχchar⟩
-  refine ⟨n, ?_, ?_⟩
-  · by_contra hn
-    have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
-    have hdeg : Section1.degree χ = 0 := by
-      simp [hχchar, Section1.degree_representation_character ρ, hn0]
-    exact
-      (Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup χ
-        ⟨n, ρ, hρirr, hχchar⟩) hdeg
-  · rw [hχchar]
-    simpa using Section1.degree_representation_character ρ
-
 public theorem theorem_6_6_isPGroup_of_nonabelianPQuotient_bot
     {L : Type u} [Group L] [Finite L]
     {K : Subgroup L} {p : ℕ}
@@ -722,44 +666,6 @@ public theorem theorem_6_6_complete_sum_degree_normSq
           rw [hf_spec i]))
   exact hsum_eq.trans hsumη
 
-theorem theorem_6_6_toConjClassFunction_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Theory.Character.IsIrreducibleConjCharacter
-      (Section1.toConjClassFunction χ
-        (theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup hχ)) := by
-  rcases hχ with ⟨n, ρ, hρirr, hχeq⟩
-  let hχclass := theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
-    ⟨n, ρ, hρirr, hχeq⟩
-  have htoeq :
-      Section1.toConjClassFunction χ hχclass =
-        Theory.Character.characterClassFunction ρ := by
-    apply Section1.toConjClassFunction_eq_of_apply
-    intro g
-    rw [hχeq]
-    rfl
-  refine ⟨⟨n, ρ, htoeq⟩, ?_⟩
-  rw [htoeq]
-  exact (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hρirr
-
-theorem theorem_6_6_ofConjClassFunction_irreducibleOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {Φ : Theory.Character.ConjClassFunction G}
-    (hΦ : Theory.Character.IsIrreducibleConjCharacter Φ) :
-    Section1.IsIrreducibleCharacterOnGroup (Section1.ofConjClassFunction Φ) := by
-  rcases hΦ with ⟨hchar, hnormΦ⟩
-  rcases hchar with ⟨n, ρ, hΦeq⟩
-  have hnormρ : Theory.Character.classFunctionInner
-      (Theory.Character.characterClassFunction ρ)
-      (Theory.Character.characterClassFunction ρ) = 1 := by
-    simpa [hΦeq] using hnormΦ
-  have hρirr : Representation.IsIrreducible ρ :=
-    (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).2 hnormρ
-  refine ⟨n, ρ, hρirr, ?_⟩
-  rw [hΦeq]
-  exact Section1.ofConjClassFunction_characterClassFunction ρ
-
 noncomputable def theorem_6_6_quotientInflationConj
     {L : Type u} [Group L] {Z : Subgroup L} [Z.Normal]
     (Φ : Theory.Character.ConjClassFunction (L ⧸ Z)) :
@@ -841,7 +747,7 @@ theorem theorem_6_6_completeFamily_with_nonkernel
           match s with
           | Sum.inl X =>
               Section1.toConjClassFunction (X : Section1.ClassFunction L)
-                (theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
+                (Section3.isClassFunction_of_irreducibleCharacterOnGroup
                   ((hXchar (X : Section1.ClassFunction L)).1 X.2).1)
           | Sum.inr k => theorem_6_6_quotientInflationConj (Z := Z) (η k)
         Theory.Character.IsCompleteIrreducibleCharacterFamily fam := by
@@ -855,7 +761,7 @@ theorem theorem_6_6_completeFamily_with_nonkernel
     match s with
     | Sum.inl X =>
         Section1.toConjClassFunction (X : Section1.ClassFunction L)
-          (theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
+          (Section3.isClassFunction_of_irreducibleCharacterOnGroup
             ((hXchar (X : Section1.ClassFunction L)).1 X.2).1)
     | Sum.inr k => theorem_6_6_quotientInflationConj (Z := Z) (η k)
   change Theory.Character.IsCompleteIrreducibleCharacterFamily fam
@@ -870,7 +776,7 @@ theorem theorem_6_6_completeFamily_with_nonkernel
   · intro Φ hΦ
     let φ : Section1.ClassFunction L := Section1.ofConjClassFunction Φ
     have hφirr : Section1.IsIrreducibleCharacterOnGroup φ :=
-      theorem_6_6_ofConjClassFunction_irreducibleOnGroup hΦ
+      Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup hΦ
     by_cases hker : Section1.subgroupInKernel' φ Z
     · rcases hφirr with ⟨n, ρ, hρirr, hφeq⟩
       have hkerρ : Section1.subgroupInKernel' ρ.character Z := by
@@ -1061,7 +967,7 @@ public theorem theorem_6_6_Xset_sum_degree_sq_add_quotient_card
     match s with
     | Sum.inl X =>
         Section1.toConjClassFunction (X : Section1.ClassFunction L)
-          (theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
+          (Section3.isClassFunction_of_irreducibleCharacterOnGroup
             ((hXchar (X : Section1.ClassFunction L)).1 X.2).1)
     | Sum.inr k => theorem_6_6_quotientInflationConj (Z := Z) (η k)
   have hsumFam : ∑ s : Sum Xset κ,
@@ -1137,7 +1043,7 @@ public theorem theorem_6_6_complete_nonkernel_degree_data
       ¬ Section1.subgroupInKernel' (θ i) Z).image θ
   have hθirr : ∀ i, Section1.IsIrreducibleCharacterOnGroup (θ i) := by
     intro i
-    exact theorem_6_6_ofConjClassFunction_irreducibleOnGroup (hχ.1 i)
+    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hχ.1 i)
   have hXchar : ∀ χ0 : Section1.ClassFunction L, χ0 ∈ Xset ↔
       Section1.IsIrreducibleCharacterOnGroup χ0 ∧
         ¬ Section1.subgroupInKernel' χ0 Z := by
@@ -1220,7 +1126,7 @@ public theorem theorem_6_6_Xset_weighted_degree_sum_eq_card_sub_quotient_at_one
     match s with
     | Sum.inl X =>
         Section1.toConjClassFunction (X : Section1.ClassFunction L)
-          (theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
+          (Section3.isClassFunction_of_irreducibleCharacterOnGroup
             ((hXchar (X : Section1.ClassFunction L)).1 X.2).1)
     | Sum.inr k => theorem_6_6_quotientInflationConj (Z := Z) (η k)
   let degFam : Sum Xset κ → ℂ := fun s =>
@@ -1326,7 +1232,7 @@ public theorem theorem_6_6_Xset_weighted_degree_sum_eq_neg_quotient_card_of_mem_
     match s with
     | Sum.inl X =>
         Section1.toConjClassFunction (X : Section1.ClassFunction L)
-          (theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
+          (Section3.isClassFunction_of_irreducibleCharacterOnGroup
             ((hXchar (X : Section1.ClassFunction L)).1 X.2).1)
     | Sum.inr k => theorem_6_6_quotientInflationConj (Z := Z) (η k)
   let degFam : Sum Xset κ → ℂ := fun s =>
@@ -1441,7 +1347,7 @@ public theorem theorem_6_6_orthogonal_Xset_complement_subgroupInKernel
     match s with
     | Sum.inl X =>
         Section1.toConjClassFunction (X : Section1.ClassFunction L)
-          (theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
+          (Section3.isClassFunction_of_irreducibleCharacterOnGroup
             ((hXchar (X : Section1.ClassFunction L)).1 X.2).1)
     | Sum.inr k => theorem_6_6_quotientInflationConj (Z := Z) (η k)
   let Φ : Theory.Character.ConjClassFunction L :=
@@ -1530,13 +1436,6 @@ def theorem_6_6_pairExtensionStepData
     Section1.conjugateCharacter (X : Section1.ClassFunction L) ∉ S1 ∧
       ∃ X1 : S1,
         theorem_6_6_pairExtensionDegreeData S1 X1 (X : Section1.ClassFunction L)
-
-theorem theorem_6_6_conjugateCharacter_involutive
-    {L : Type u} [Group L]
-    (χ : Section1.ClassFunction L) :
-    Section1.conjugateCharacter (Section1.conjugateCharacter χ) = χ := by
-  ext g
-  simp [Section1.conjugateCharacter]
 
 theorem theorem_6_6_coherent_of_pair_extension_steps
     {L : Type u} [Group L] [Finite L]
@@ -1743,27 +1642,6 @@ theorem theorem_6_6_degreeSubfamily_degree
     Section1.degree χ = (d : ℂ) :=
   (Finset.mem_filter.mp hχ).2
 
-theorem theorem_6_6_degree_eq_nat_of_isCharacter
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsCharacter χ) :
-    ∃ d : ℕ, Section1.degree χ = (d : ℂ) := by
-  rcases hχ with ⟨V, _hadd, _hmod, _hfd, ρ, rfl⟩
-  exact ⟨Module.finrank ℂ V, Section1.degree_representation_character ρ⟩
-
-theorem theorem_6_6_degree_conjugateCharacter_eq_of_isCharacter
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsCharacter χ) :
-    Section1.degree (Section1.conjugateCharacter χ) = Section1.degree χ := by
-  rcases theorem_6_6_degree_eq_nat_of_isCharacter hχ with ⟨d, hd⟩
-  calc
-    Section1.degree (Section1.conjugateCharacter χ) = star (Section1.degree χ) := by
-      simp [Section1.degree, Section1.conjugateCharacter]
-    _ = Section1.degree χ := by
-      rw [hd]
-      simp
-
 theorem theorem_6_6_degreeSubfamily_conjugate_closed
     {L : Type u} [Group L] [Finite L]
     {G : Type u} [Group G] [Finite G]
@@ -1778,7 +1656,7 @@ theorem theorem_6_6_degreeSubfamily_conjugate_closed
   intro χ hχ
   rw [theorem_6_6_degreeSubfamily, Finset.mem_filter] at hχ ⊢
   exact ⟨(h52a ⟨χ, hχ.1⟩).1, by
-    rw [theorem_6_6_degree_conjugateCharacter_eq_of_isCharacter
+    rw [Section5.degree_conjugateCharacter_eq_of_isCharacter
       (hsetup.2 ⟨χ, hχ.1⟩), hχ.2]⟩
 
 theorem theorem_6_6_coherent_degreeSubfamily
@@ -1945,14 +1823,14 @@ theorem theorem_6_6_ordered_degree_divisibility
   have h52X : Section5.hypothesis_5_2_statement Xset T :=
     theorem_6_6_hypothesis_5_2_Xset h61 hXeq hXnonempty hXclosed
   let degX : Xset → ℕ := fun X =>
-    Classical.choose (theorem_6_6_positive_degree_nat_of_irreducible
+    Classical.choose (Section4.positiveNatDegree_of_irreducible_pf43
       (hXirr (X : Section1.ClassFunction L) X.2))
   have hdegX_spec : ∀ X : Xset,
       0 < degX X ∧
         Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ) := by
     intro X
     exact Classical.choose_spec
-      (theorem_6_6_positive_degree_nat_of_irreducible
+      (Section4.positiveNatDegree_of_irreducible_pf43
         (hXirr (X : Section1.ClassFunction L) X.2))
   have huniv_nonempty : (Finset.univ : Finset Xset).Nonempty := by
     rcases hXnonempty with ⟨χ, hχX⟩
@@ -2350,10 +2228,10 @@ theorem theorem_6_6_constituent_not_subgroupInKernel
   have hIndRepKer : Section1.subgroupInRepresentationKernel indρθ Z :=
     (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
       indρθ Z).mp (by
-        simpa [indρθ, Section1.inducedCF_eq_representation_character K ρθ]
+        simpa [indρθ, Section1.inducedCF_eq_representation_character_pf15 K ρθ]
           using hIndCharKer)
   have hχclass : Section1.IsClassFunction χ :=
-    theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup
+    Section3.isClassFunction_of_irreducibleCharacterOnGroup
       ⟨nχ, ρχ, hρχirr, hχeq⟩
   have hIndInner :
       Section1.scalarProduct L (Section1.inducedCF K θ) χ ≠ 0 := by
@@ -2362,7 +2240,7 @@ theorem theorem_6_6_constituent_not_subgroupInKernel
   have hIndInnerRep :
       Section1.scalarProduct L indρθ.character ρχ.character ≠ 0 := by
     simpa [indρθ, hχeq, hθeq,
-      Section1.inducedCF_eq_representation_character K ρθ] using hIndInner
+      Section1.inducedCF_eq_representation_character_pf15 K ρθ] using hIndInner
   have hfinrank_ne :
       (Module.finrank ℂ (Representation.IntertwiningMap ρχ indρθ) : ℂ) ≠ 0 := by
     simpa [Section1.scalarProduct_representation_char_eq_finrank ρχ indρθ] using hIndInnerRep
@@ -2452,14 +2330,14 @@ theorem theorem_6_6_mem_S_of_irreducible_not_subgroupInKernel
   have hIndIrr : Section1.IsIrreducibleCharacterOnGroup (Section1.inducedCF K θ) :=
     hXirr (Section1.inducedCF K θ) hIndX
   have hχclass : Section1.IsClassFunction χ :=
-    theorem_6_6_isClassFunction_of_irreducibleCharacterOnGroup hχirr
+    Section3.isClassFunction_of_irreducibleCharacterOnGroup hχirr
   have hIndInner : Section1.scalarProduct L (Section1.inducedCF K θ) χ ≠ 0 := by
     rw [Section1.scalarProduct_inducedCF_left K θ χ hχclass]
     exact hθinner
   have hEq : Section1.inducedCF K θ = χ := by
     by_contra hne
     exact hIndInner
-      (theorem_6_6_scalarProduct_irreducible_ne hIndIrr hχirr hne)
+      (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hIndIrr hχirr hne)
   simpa [hEq] using hIndS
 
 public theorem theorem_6_6
@@ -2510,3 +2388,174 @@ public theorem theorem_6_6
         hSZ hXeq hXchar hXirr hXclosed hXnonempty hpQ hnotX)
 
 end CFSG.Section6
+
+end
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section1
+open Section6
+
+public theorem step8_sub_values_of_residual_kernel_weighted_X
+    {L : Type u} [Group L] [Finite L]
+    {Z : Subgroup L} [Z.Normal]
+    {X : Finset (ClassFunction L)}
+    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
+      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
+    (dX : X → Nat)
+    (hdegX : ∀ chi : X, degree (chi : ClassFunction L) = (dX chi : Complex))
+    {psi : ClassFunction L} {A : Complex}
+    (hker : subgroupInKernel'
+      (psi - A • weightedFamilySum (fun chi : X => (dX chi : Complex))
+        (fun chi : X => (chi : ClassFunction L))) Z)
+    (z : Z) (hz : z ≠ 1) :
+    psi 1 - psi (z : L) = A * (Nat.card L : Complex) := by
+  classical
+  let W : ClassFunction L :=
+    weightedFamilySum (fun chi : X => (dX chi : Complex))
+      (fun chi : X => (chi : ClassFunction L))
+  have hker' : subgroupInKernel' (psi - A • W) Z := by
+    simpa [W] using hker
+  have hkerz : (psi - A • W) (z : L) = (psi - A • W) (1 : L) :=
+    (hker' z).trans (hker' (1 : Z)).symm
+  have hW1 : W (1 : L) =
+      (Nat.card L : Complex) - (Nat.card (L ⧸ Z) : Complex) := by
+    dsimp [W]
+    rw [weightedFamilySum]
+    have huniv : (@Finset.univ X (Fintype.ofFinite X)) =
+        (@Finset.univ X (Finset.Subtype.fintype X)) := by
+      ext chi
+      simp
+    rw [huniv]
+    exact theorem_6_6_Xset_weighted_degree_sum_eq_card_sub_quotient_at_one
+      hXchar dX hdegX
+  have hWz : W (z : L) = - (Nat.card (L ⧸ Z) : Complex) := by
+    dsimp [W]
+    rw [weightedFamilySum]
+    have huniv : (@Finset.univ X (Fintype.ofFinite X)) =
+        (@Finset.univ X (Finset.Subtype.fintype X)) := by
+      ext chi
+      simp
+    rw [huniv]
+    exact theorem_6_6_Xset_weighted_degree_sum_eq_neg_quotient_card_of_mem_Z_ne_one
+      hXchar dX hdegX z hz
+  have hsub : psi 1 - psi (z : L) = A * (W 1 - W (z : L)) := by
+    have hpsi1 : psi 1 = psi (z : L) - A * W (z : L) + A * W 1 := by
+      have h := hkerz
+      change psi (z : L) - A * W (z : L) = psi 1 - A * W 1 at h
+      calc
+        psi 1 = (psi 1 - A * W 1) + A * W 1 := by ring
+        _ = (psi (z : L) - A * W (z : L)) + A * W 1 := by rw [← h]
+        _ = psi (z : L) - A * W (z : L) + A * W 1 := by ring
+    rw [hpsi1]
+    ring
+  have hWdiff : W 1 - W (z : L) = (Nat.card L : Complex) := by
+    rw [hW1, hWz]
+    ring
+  rw [hsub, hWdiff]
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section1
+open Section5
+open Section6
+
+public theorem step8_source_residual_subgroupInKernel
+    {L : Type u} [Group L] [Finite L]
+    {Z : Subgroup L} [Z.Normal]
+    {X : Finset (ClassFunction L)}
+    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
+      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
+    (dX : X → Nat)
+    {psi : ClassFunction L} (hpsiClass : IsClassFunction psi)
+    (chi0 : X) {c : Complex} (hcstar : star c = c)
+    (hdeg0Ne : (dX chi0 : Complex) ≠ 0)
+    (hcoeff : ∀ chi : X,
+      scalarProduct L (chi : ClassFunction L) psi =
+        ((dX chi : Complex) / (dX chi0 : Complex)) * c) :
+    subgroupInKernel'
+      (psi - (c / (dX chi0 : Complex)) •
+        weightedFamilySum (fun chi : X => (dX chi : Complex))
+          (fun chi : X => (chi : ClassFunction L))) Z := by
+  classical
+  let W : ClassFunction L :=
+    weightedFamilySum (fun chi : X => (dX chi : Complex))
+      (fun chi : X => (chi : ClassFunction L))
+  have hWClass : IsClassFunction W := by
+    exact step8_isClassFunction_weightedFamilySum
+      (fun chi : X => (dX chi : Complex))
+      (fun chi : X => (chi : ClassFunction L))
+      (fun chi => Section3.isClassFunction_of_irreducibleCharacterOnGroup
+        ((hXchar (chi : ClassFunction L)).1 chi.2).1)
+  have hphiClass : IsClassFunction (psi - (c / (dX chi0 : Complex)) • W) := by
+    intro x g
+    change psi (x * g * x⁻¹) -
+        (c / (dX chi0 : Complex)) * W (x * g * x⁻¹) =
+      psi g - (c / (dX chi0 : Complex)) * W g
+    rw [hpsiClass x g, hWClass x g]
+  have horth : ∀ chi : X,
+      scalarProduct L (psi - (c / (dX chi0 : Complex)) • W)
+        (chi : ClassFunction L) = 0 := by
+    intro chi
+    have hpsiChi : scalarProduct L psi (chi : ClassFunction L) =
+        ((dX chi : Complex) / (dX chi0 : Complex)) * c := by
+      calc
+        scalarProduct L psi (chi : ClassFunction L) =
+            star (scalarProduct L (chi : ClassFunction L) psi) := by
+          exact (scalarProduct_star_swap (G := L)
+            (phi := psi) (psi := (chi : ClassFunction L))).symm
+        _ = star (((dX chi : Complex) / (dX chi0 : Complex)) * c) := by
+          rw [hcoeff chi]
+        _ = ((dX chi : Complex) / (dX chi0 : Complex)) * c := by
+          simp [hcstar]
+    have hWChi : scalarProduct L W (chi : ClassFunction L) =
+        (dX chi : Complex) :=
+      step8_X_weighted_degree_sum_scalarProduct hXchar dX chi
+    rw [Section5.scalarProduct_sub_left_pf53, scalarProduct_smul_left,
+      hpsiChi, hWChi]
+    field_simp [hdeg0Ne]
+    ring
+  simpa [W] using
+    theorem_6_6_orthogonal_Xset_complement_subgroupInKernel
+      hXchar hphiClass horth
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section1
+open Section6
+
+public theorem step8_constantOnNonidentitySubgroup_of_residual_kernel
+    {L : Type u} [Group L] [Finite L]
+    {Z : Subgroup L} [Z.Normal]
+    {X : Finset (ClassFunction L)}
+    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
+      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
+    (dX : X → Nat)
+    (hdegX : ∀ chi : X, degree (chi : ClassFunction L) = (dX chi : Complex))
+    {psi : ClassFunction L} {A : Complex}
+    (hker : subgroupInKernel'
+      (psi - A • weightedFamilySum (fun chi : X => (dX chi : Complex))
+        (fun chi : X => (chi : ClassFunction L))) Z) :
+    constantOnNonidentitySubgroup Z psi := by
+  intro z1 z2 hz1 hz2
+  have h1 := step8_sub_values_of_residual_kernel_weighted_X
+    hXchar dX hdegX hker z1 hz1
+  have h2 := step8_sub_values_of_residual_kernel_weighted_X
+    hXchar dX hdegX hker z2 hz2
+  calc
+    psi (z1 : L) = psi 1 - (psi 1 - psi (z1 : L)) := by ring
+    _ = psi 1 - A * (Nat.card L : Complex) := by rw [h1]
+    _ = psi 1 - (psi 1 - psi (z2 : L)) := by rw [h2]
+    _ = psi (z2 : L) := by ring
+
+end CFSG.BenderSuzuki.PFAppendixIV

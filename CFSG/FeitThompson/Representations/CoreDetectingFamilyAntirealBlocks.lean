@@ -15,6 +15,9 @@ public import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 public import CFSG.FeitThompson.Representations.CoreDetectingFamilyAntirealBlocksSupport
 public import CFSG.FeitThompson.Representations.PrimeTIInvariantMovingEqualDegreeRow
 public import CFSG.FeitThompson.Representations.SmallCharactersPerpendicularCyclicTIArray
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -41,7 +44,7 @@ theorem mem_span_Irr_of_mem_indFamDetect {H : Subgroup ↥K} {f : ↥L → ℂ}
     (hf : f ∈ indFamDetect K H) : f ∈ Submodule.span ℤ (Irr ↥L) := by
   obtain ⟨W, rfl⟩ := NormalInducedFamily.exists_fdRep_character_eq_of_mem_indFam K
     (indFamDetect_subset_indFam_Irr K H hf)
-  exact FDRep.character_mem_span_Irr W
+  exact InducedCharacterConstruction.fdRepCharacter_mem_span_Irr W
 
 omit [Fintype G] in
 theorem isCharacter_of_mem_indFamDetect {H : Subgroup ↥K} {f : ↥L → ℂ}
@@ -79,7 +82,7 @@ omit [Fintype G] in
 theorem charInner_eq_zero_of_mem_indFamDetect [K.Normal] {H : Subgroup ↥K} {f g : ↥L → ℂ}
     (hf : f ∈ indFamDetect K H) (hg : g ∈ indFamDetect K H) (hne : f ≠ g) :
     charInner f g = 0 := by
-  rw [charInner_eq_cfInner]
+  rw [CoherentAntirealBlock.charInner_eq_cfInner]
   exact cfInner_eq_zero_of_mem_indFamDetect hf hg hne
 
 omit [Fintype G] in
@@ -136,7 +139,7 @@ theorem apply_eq_zero_of_mem_intSpanZeroAtOne [K.Normal] {H : Subgroup ↥L} [H.
   obtain ⟨hspan, h1⟩ := mem_intSpanZeroAtOne.1 hf
   rcases eq_or_ne g 1 with rfl | hg1
   · exact h1
-  refine eq_zero_of_mem_span_of_forall_eq_zero (x := g) (fun c hc => ?_) hspan
+  refine apply_eq_zero_of_mem_span_int (x := g) (fun c hc => ?_) hspan
   refine apply_eq_zero_of_mem_indFamDetect_of_notMem hAconj hA hc ?_
   simp only [Set.mem_union, Set.mem_singleton_iff]
   exact fun hc' => hc'.elim (fun h => hg h) fun h => hg1 h
@@ -1059,22 +1062,22 @@ theorem exists_isSubcoherent_indFamDetect (hodd : Odd (Nat.card G))
         tau_mem := fun f hf => mem_virtualCharSpan_of_mem_span_Irr
           (dadeMapFun_mem_span_Irr hD (hdom f hf) (hspanIrr f hf))
         charInner_tau_tau := fun f hf g hg => by
-          rw [charInner_eq_cfInner, charInner_eq_cfInner]
+          rw [CoherentAntirealBlock.charInner_eq_cfInner, CoherentAntirealBlock.charInner_eq_cfInner]
           exact cfInner_dadeMapFun hD (hdom f hf) (hdom g hg)
         tau_apply_one := fun f hf => dadeMapFun_apply_one_eq_zero hD (hdom f hf)
         R_subset := fun χ hχ r hr => mem_virtualCharSpan_of_mem_span_Irr
           (blockMap_subset_span_Irr hodd h hσ hAconj hA hAA₀ hD hW hω (hmem χ hχ) hr)
         charInner_R_self := fun χ hχ r hr => by
-          rw [charInner_eq_cfInner]
+          rw [CoherentAntirealBlock.charInner_eq_cfInner]
           exact cfInner_blockMap_self hodd h hσ hAconj hA hAA₀ hD hW hω (hmem χ hχ) hr
         charInner_R_of_ne := fun χ hχ r hr s hs hrs => by
-          rw [charInner_eq_cfInner]
+          rw [CoherentAntirealBlock.charInner_eq_cfInner]
           exact cfInner_blockMap_of_ne hodd h hσ hAconj hA hAA₀ hD hW hω (hmem χ hχ) hr hs hrs
         tau_sub_star := fun χ hχ =>
           dadeMapFun_sub_star_eq_sum_blockMap hodd h hσ hWH hAconj hA hA₀ hD hstab hdisj hω
             (hmem χ hχ)
         charInner_R_R := fun χ hχ ψ hψ h1 h2 r hr s hs => by
-          rw [charInner_eq_cfInner]
+          rw [CoherentAntirealBlock.charInner_eq_cfInner]
           exact cfInner_blockMap_blockMap hodd h hσ hAconj hA hA₀ hD hW hω (hmem χ hχ)
             (hmem ψ hψ) h1 h2 hr hs }
   ·

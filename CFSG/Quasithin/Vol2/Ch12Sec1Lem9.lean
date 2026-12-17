@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem5
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -49,13 +52,6 @@ namespace Sec1219
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-omit [Finite G] in
 theorem exists_abelian_of_solvable {X : Subgroup G} (hX : X ≠ ⊥) (hs : Group.IsSolvable ↥X) :
     ∃ B : Subgroup G, B ≤ X ∧ B ≠ ⊥ ∧ IsMulCommutative ↥B ∧
       Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (B : Set G) := by
@@ -72,7 +68,7 @@ theorem exists_abelian_of_solvable {X : Subgroup G} (hX : X ≠ ⊥) (hs : Group
     | succ i ih =>
       intro g hg
       rw [hDs]
-      exact mem_normalizer_commutator (ih hg) (ih hg)
+      exact mem_normalizer_commutator_of_mem (ih hg) (ih hg)
   obtain ⟨k, hk⟩ := hs.solvable
   have hex : ∃ i, D i = ⊥ := ⟨k, by simp only [hD, hk, Subgroup.map_bot]⟩
   have hk₀ : D (Nat.find hex) = ⊥ := Nat.find_spec hex
@@ -89,16 +85,6 @@ theorem exists_abelian_of_solvable {X : Subgroup G} (hX : X ≠ ⊥) (hs : Group
   have h1 := Subgroup.commutator_mem_commutator a.2 b.2
   rw [hc, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
   exact h1
-
-theorem psl_two_card_ne_20160 (k : ℕ) : 2 ^ k * (4 ^ k - 1) ≠ 20160 := by
-  intro h
-  by_cases hk : 9 ≤ k
-  · have h1 : 2 ^ 9 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-    have h2 : 4 ^ 9 ≤ 4 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-    have h3 : 2 ^ 9 * (4 ^ 9 - 1) ≤ 2 ^ k * (4 ^ k - 1) :=
-      Nat.mul_le_mul h1 (Nat.sub_le_sub_right h2 1)
-    omega
-  · interval_cases k <;> omega
 
 theorem card_of_hyp121 {T L V V₁ V₂ : Subgroup G} {n : ℕ} (hyp : Hyp121 G T L V V₁ V₂ n) :
     (n = 4 ∧ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 20160) ∨
@@ -134,7 +120,7 @@ theorem notSum121_holds :
           ¬ ∃ _ : IsMulCommutative ↥V, SLExteriorTwo (V := ↥V) (autOn L V) ⊤ ⊥ 4 := by
   intro G _ _ T L V V₁ V₂ n hyp hn
   subst hn
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hcV : IsMulCommutative ↥V := hVe.1
   have hcard := (Sec1212.card_eq_of_hyp121 hyp).2.2
   have hV₁V : V₁ ≤ V := hyp.sup ▸ le_sup_left
@@ -220,7 +206,7 @@ theorem eq_commutator_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) : V = ⁅V, L
     intro X hLX ⟨hc, hnat⟩
     have hle : ⁅X, L⁆ ≤ X := Subgroup.le_normalizer_iff_commutator_le_left.1 hLX
     have hN : L ≤ Subgroup.normalizer ((⁅X, L⁆ : Subgroup G) : Set G) := fun l hl =>
-      mem_normalizer_commutator (hLX hl) (Subgroup.le_normalizer hl)
+      mem_normalizer_commutator_of_mem (hLX hl) (Subgroup.le_normalizer hl)
     rcases Sec121Q.eq_bot_or_eq_of_natural hLX hnat _ hle hN with h0 | h1
     · exfalso
       apply Sec121Q.ne_bot_of_binaryNaturalSL hnat hn2
@@ -264,7 +250,7 @@ theorem lem1219_one_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h443 : Stmt4_4_3
   have hMV := Sec121Q.normalizer_le_of_hyp121 hyp
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := Subgroup.le_normalizer.trans hMV
   have hVT := Sec1215.le_of_hyp121 hyp hTL
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hVe.2 x x.2)⟩
   have hVn : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV (hTL.trans hMV)
   have hQ := setup121Q_holds G T L V V₁ V₂ n hyp hTL
@@ -303,7 +289,7 @@ theorem lem1219_one_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h443 : Stmt4_4_3
     simp
   have horb : ∀ t ∈ T, ∃ s ∈ (⊥ : Subgroup G), CFSG.conjugate L t = CFSG.conjugate L s :=
     fun t ht => ⟨1, Subgroup.one_mem _, by
-      rw [conjugate_eq_self_of_normalizes (hTL ht), conjugate_eq_self_of_mem L.one_mem]⟩
+      rw [CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hTL ht), conjugate_eq_self_of_mem L.one_mem]⟩
   rcases h443 G T (Subgroup.normalizer (L : Set G)) L B ⊥ V hyp.simple hyp.nonabelian hyp.qtke
       hyp.sylow hMmax hTL hyp.maximal hyp.faithful Subgroup.le_normalizer hqs hBM hB1 hBc hBo
       (by rw [hLT]; exact hLB.trans hCL) bot_le hBT horb (by rw [hLT]; exact hVZ)
@@ -319,8 +305,8 @@ theorem lem1219_one_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h443 : Stmt4_4_3
         · exact (notSum121_holds G T L V V₁ V₂ 4 hyp rfl).1 hs
         · exact (notSum121_holds G T L V V₁ V₂ 4 hyp rfl).2 hs
       · rw [Lem11.card_of_lieModel_psl_two hm] at hc
-        exact psl_two_card_ne_20160 _ hc
-      · obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel h3
+        exact two_pow_mul_ne_20160 _ hc
+      · obtain ⟨e⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel h3
         rw [Nat.card_congr e.toEquiv, card_sl_zmod_two] at hc
         exact absurd hc (by decide)
     · rcases Lem11.card_of_list443 hlist with ⟨k, hk⟩ | hk | hk | hk | hk | hk | hk
@@ -335,7 +321,7 @@ theorem two_le_nParam_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem121
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hTL, hNV⟩ := Sec121Thm.normalizer_eq_of_hyp121 h1001 h331 hyp
   have hT := hyp.sylow
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hVT := Sec1215.le_of_hyp121 hyp hTL
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := hTL.trans hNV.ge
   have h322 : HypE322 T V :=
@@ -399,7 +385,7 @@ theorem rParam_ge_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h443 : Stmt4_4_3Or
   rw [hNV] at hUN
   by_cases hU1 : U = ⊥
   ·
-    have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+    have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
     have := hVe.1
     obtain ⟨-, -, hcard⟩ := Sec1212.card_eq_of_hyp121 hyp
     rw [hU1, mQuot_bot_eq_rk, rk, hcard, ← pow_add, Nat.padicValNat_def,

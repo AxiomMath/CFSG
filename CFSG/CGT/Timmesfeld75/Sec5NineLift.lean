@@ -1,8 +1,8 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec5OutBar
-public import CFSG.CGT.Timmesfeld75.Sec5FiveFix
 public import CFSG.CGT.Timmesfeld75.PaperSteps
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -150,9 +150,9 @@ theorem centralizes_of_normal_pGroup (hT : IsElemAbelian 2 T) (hT1 : T ≠ ⊥)
     {Q : Subgroup (NQuot T)} (hQ2 : IsPGroup 2 Q)
     (hQn : ∀ h (hh : h ∈ hSub T L₁), ∀ y ∈ Q, barElt T (hHN hh) * y * (barElt T (hHN hh))⁻¹ ∈ Q)
     {u : G} (hu : u ∈ liftBar T Q) : ∀ t ∈ T, u * t * u⁻¹ = t := by
-  have hT2 : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hT
+  have hT2 : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hT
   have hU2 : IsPGroup 2 (liftBar T Q) := isPGroup_liftBar hQ2 hT2
-  obtain ⟨v, hvT, hv1, hv⟩ := exists_fixed_of_isPGroup hU2 (liftBar_le_normalizer Q) hT2 hT1
+  obtain ⟨v, hvT, hv1, hv⟩ := exists_fixed_ne_one_of_isPGroup hU2 (liftBar_le_normalizer Q) hT2 hT1
   have hUH : ∀ h ∈ hSub T L₁, ∀ p ∈ liftBar T Q, h⁻¹ * p * h ∈ liftBar T Q := by
     intro h hh p hp
     have hhi : h⁻¹ ∈ hSub T L₁ := (hSub T L₁).inv_mem hh

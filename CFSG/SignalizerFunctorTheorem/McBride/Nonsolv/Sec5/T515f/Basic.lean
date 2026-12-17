@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L511.KRadical
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.CentralizerK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,34 +16,10 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515f
 
 variable {Γ : Type*} [Group Γ]
 
-theorem isSubnormal_subgroupOf_trans {D M X : Subgroup Γ} (hDM : D ≤ M) (hMX : M ≤ X)
-    (hD : (D.subgroupOf M).IsSubnormal) (hM : (M.subgroupOf X).IsSubnormal) :
-    (D.subgroupOf X).IsSubnormal := by
-  have hDX : D.subgroupOf X ≤ M.subgroupOf X := fun x hx => hDM hx
-  refine Subgroup.IsSubnormal.trans hDX ?_ hM
-  let e := Subgroup.subgroupOfEquivOfLe hMX
-  have heq : (D.subgroupOf X).subgroupOf (M.subgroupOf X) =
-      (D.subgroupOf M).comap e.toMonoidHom := by
-    ext x
-    rfl
-  rw [heq]
-  exact hD.comap e.toMonoidHom
-
-theorem isComponent_of_mem_lcal {Y J : Subgroup Γ} (hJ : J ∈ lcal Y) :
-    CFSG.IsComponent (J.subgroupOf Y) := by
-  obtain ⟨hJY, hsub, hs, hnc⟩ := mem_lcal_iff.mp hJ
-  have hnc' : ∃ a b : J, a * b ≠ b * a := by
-    by_contra hcon
-    push Not at hcon
-    exact hnc (isMulCommutative_iff.mpr hcon)
-  obtain ⟨hq, -⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc'
-  exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJY).symm hq,
-    hsub⟩
-
 theorem le_or_le_centralizer_of_mem_lcal [Finite Γ] {X F N : Subgroup Γ} (hF : F ∈ lcal X)
     (hNX : N ≤ X) (hN : (N.subgroupOf X).Normal) :
     F ≤ N ∨ F ≤ Subgroup.centralizer (N : Set Γ) := by
-  rcases CFSG.LocalCores.component_normal_subgroup (isComponent_of_mem_lcal hF) hN with h | h
+  rcases CFSG.LocalCores.component_normal_subgroup (isComponent_subgroupOf_of_mem_lcal hF) hN with h | h
   · exact Or.inl (CFSG.LocalCores.le_of_subgroupOf_le (lcal_le hF) h)
   · right
     have := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf (lcal_le hF) h
@@ -63,7 +42,7 @@ theorem lcal_eq_singleton_of_isSimpleGroup [Finite Γ] {C : Subgroup Γ}
       · exact h
       · exact fun x hx => inf_centralizer_generalizedFitting_le C
           (Subgroup.mem_inf.mpr ⟨lcal_le hF hx, h hx⟩)
-    have hFN' : F ∈ lcal N := L511.mem_lcal_of_le hF hFN hNC
+    have hFN' : F ∈ lcal N := T515ab.mem_lcal_mono hF hFN hNC
     rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hs
         (mem_lcal_iff.mp hFN').2.1 with h | h
     · exfalso
@@ -90,7 +69,7 @@ theorem mem_lcalA_of_le [Finite Γ] {p : ℕ} {A B G J : Subgroup Γ} (h : KSett
       J ⊓ Subgroup.centralizer ((B ⊓ Subgroup.normalizer (J : Set Γ) : Subgroup Γ) : Set Γ) :=
     inf_le_inf_left J (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr
       (inf_le_inf_right _ hBA)))
-  exact (isSolvable_inf_centralizer_iff_smear h.normalizes hJ.1).mp (isSolvable_of_le hle
+  exact (isSolvable_inf_centralizer_iff_smear h.normalizes hJ.1).mp (isSolvable_of_le_of_isSolvable hle
     ((isSolvable_inf_centralizer_iff_smear (hBA.trans h.normalizes) hJ.1).mpr hB))
 
 theorem fitting_smear_isSimple

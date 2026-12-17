@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE6Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Levi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 section Sign
-
-theorem thetaDiag_neg_one_sign_E6 {F : Type} [Field F] (δ : Fin (Tag.rank .E6) → ℤ)
-    (i : Fin (Tag.rank .E6)) :
-    thetaDiag δ (-1 : Fˣ) i = 1 ∨ thetaDiag δ (-1 : Fˣ) i = -1 := by
-  rcases Int.even_or_odd (iform δ (Pi.single i 1)) with h | h
-  · exact Or.inl h.neg_one_zpow
-  · exact Or.inr h.neg_one_zpow
 
 end Sign
 
@@ -32,8 +26,8 @@ theorem eq_or_iform_eq_zero_of_even_E6 {σ : Fin (Tag.rank .E6) → ℤ} (hσ : 
     by_contra h
     have := iform_self_pos h
     omega
-  have hθ := iform_self_isRoot_E6 isRoot_thetaE6
-  have hσ2 := iform_self_isRoot_E6 hσ
+  have hθ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self isRoot_thetaE6
+  have hσ2 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hσ
   by_cases h2 : iform thetaE6 σ = 2
   · left
     have : iform (σ - thetaE6) (σ - thetaE6) = 0 := by

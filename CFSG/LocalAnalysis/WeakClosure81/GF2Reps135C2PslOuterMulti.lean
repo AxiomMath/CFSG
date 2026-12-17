@@ -23,7 +23,7 @@ private lemma c2sloutmul_eq_singleton_one_of_eq_two {n : ℕ} (hn : n = 2) {S : 
   subst n
   rw [Finset.eq_singleton_iff_unique_mem]
   constructor
-  · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hne
     have ha1 : a = (⟨1, by omega⟩ : Fin 2) := by
       fin_cases a
       · exact absurd ha h0
@@ -40,7 +40,7 @@ private lemma c2sloutmul_prod_choose_eq_orbitSize {n : ℕ} {S : Finset (Fin n)}
   · rw [hS, Finset.prod_empty, orbitSize_empty]
   · have h1 : S.card = 1 :=
       le_antisymm h (Nat.succ_le_of_lt (Finset.card_pos.mpr
-        (Finset.nonempty_iff_ne_empty.mpr hS)))
+        (Finset.ne_empty_iff_nonempty.mp hS)))
     obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp h1
     rw [Finset.prod_singleton, orbitSize_singleton]
 
@@ -57,7 +57,7 @@ private lemma c2sloutmul_orbit_three {S : Finset (Fin 3)} (hcard : S.card ≤ 1)
     (h0 : (⟨0, by omega⟩ : Fin 3) ∉ S) : orbitSize S = 3 := by
   have h1 : S.card = 1 :=
     le_antisymm hcard (Nat.succ_le_of_lt (Finset.card_pos.mpr
-      (Finset.nonempty_iff_ne_empty.mpr hne)))
+      (Finset.ne_empty_iff_nonempty.mp hne)))
   obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp h1
   have hj0 : (j : ℕ) ≠ 0 := by
     intro h
@@ -70,7 +70,7 @@ private lemma c2sloutmul_fixedFour_le {S : Finset (Fin 4)} (hcard : S.card ≤ 1
     (h0 : (⟨0, by omega⟩ : Fin 4) ∉ S) : fixedOrbit (by omega : 2 ≤ 4) S ≤ 2 := by
   have h1 : S.card = 1 :=
     le_antisymm hcard (Nat.succ_le_of_lt (Finset.card_pos.mpr
-      (Finset.nonempty_iff_ne_empty.mpr hne)))
+      (Finset.ne_empty_iff_nonempty.mp hne)))
   obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp h1
   have hj0 : (j : ℕ) ≠ 0 := by
     intro h

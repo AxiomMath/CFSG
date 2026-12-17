@@ -21,7 +21,7 @@ local notation "π" => QuotientGroup.mk' (pPrimeCore 2 H)
 theorem quotient_PQT (h : Hyp52 H) (h' : Hyp52 (H ⧸ pPrimeCore 2 H)) (hJ : h'.J = h.J.map π)
     (hS : h'.S = h.S.map π) (hB : h'.B = h.B.map π) :
     h'.P = h.P.map π ∧ h'.Q = h.Q.map π ∧ h'.T = h.T.map π := by
-  have hS2 := B5a.isPGroup_S h
+  have hS2 := isPGroup_S_aux h
   have hBS : h.B ≤ h.S := h.B_le.trans inf_le_left
   have hP : h'.P = h.P.map π := by
     show h'.S ⊓ coreActionKernel h'.J = (h.S ⊓ coreActionKernel h.J).map π
@@ -37,7 +37,7 @@ theorem quotient_PQT (h : Hyp52 H) (h' : Hyp52 (H ⧸ pPrimeCore 2 H)) (hJ : h'.
 theorem map_conjugate_K_eq_iff (h : Hyp52 H) :
     conjugate (h.K.map π) (π h.a) = h.K.map π ↔ conjugate h.K h.a = h.K := by
   have hO := OddQuot.not_two_dvd_card_ker (H := H)
-  rw [← map_conjugate]
+  rw [← Quasithin.H13.NQRigid.map_conjugate_hom]
   constructor
   · intro heq
     obtain ⟨haX, hac⟩ := OddQuot.isPComponent_conjugate_subgroupOf h.a_mem_normalizer
@@ -63,9 +63,9 @@ theorem map_mem_sup_coreActionKernel_iff (h : Hyp52 H) :
       obtain ⟨hcX, hcc'⟩ := OddQuot.isPComponent_conjugate_subgroupOf hcW hKW h.isPComponent_K.2
       have heq : conjugate h.K (k⁻¹ * h.a) = h.K :=
         OddQuot.eq_of_map_eq π hO hcX hKW hcc' h.isPComponent_K.2 (by
-          rw [map_conjugate, hcc]
+          rw [Quasithin.H13.NQRigid.map_conjugate_hom, hcc]
           exact conjugate_eq_of_mem_normalizer (mem_coreActionKernel.mp hc').1)
-      exact mem_normalizer_of_conjugate_eq heq
+      exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq
     have h1 : π (k⁻¹ * h.a) ∈ (normalizer (h.K : Set H) ⊓ coreActionKernel h.K).map π := by
       rw [hmap, hcc]
       exact mem_inf.mpr ⟨hcc ▸ mem_map_of_mem π hcN, hc'⟩
@@ -92,11 +92,11 @@ theorem map_mem_sup_coreActionKernel_iff (h : Hyp52 H) :
       rw [show k⁻¹ * h.a = d * (d⁻¹ * (k⁻¹ * h.a)) by group]
       exact mul_mem (mem_inf.mp hd).2 hoK
     rw [show h.a = k * (k⁻¹ * h.a) by group]
-    exact mul_mem (mem_sup_left hk) (mem_sup_right hcK)
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hcK)
   · intro ha
     obtain ⟨k, hk, c, hcK, hkc⟩ := B5a.exists_mul_of_mem_sup_coreActionKernel ha
     rw [← hkc, map_mul]
-    refine mul_mem (mem_sup_left (mem_map_of_mem π hk)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (mem_map_of_mem π hk)) (Subgroup.mem_sup_right ?_)
     have h1 : π c ∈ (normalizer (h.K : Set H) ⊓ coreActionKernel h.K).map π :=
       mem_map_of_mem π (mem_inf.mpr ⟨(mem_coreActionKernel.mp hcK).1, hcK⟩)
     rw [hmap] at h1
@@ -105,7 +105,7 @@ theorem map_mem_sup_coreActionKernel_iff (h : Hyp52 H) :
 theorem nonempty_quotient_T_equiv (h : Hyp52 H) (h' : Hyp52 (H ⧸ pPrimeCore 2 H))
     (hB : h'.B = h.B.map π) (hT : h'.T = h.T.map π) :
     Nonempty (↥h'.T ⧸ h'.B.subgroupOf h'.T ≃* ↥h.T ⧸ h.B.subgroupOf h.T) := by
-  have hS2 := B5a.isPGroup_S h
+  have hS2 := isPGroup_S_aux h
   have hTS : h.T ≤ h.S := inf_le_left.trans inf_le_left
   have hmem : ∀ t : ↥h.T, π t ∈ h'.T := fun t => by
     rw [hT]
@@ -201,7 +201,7 @@ theorem exists_hyp59_section (hyP : y ∈ h.P) (hyT : y ∉ h.T) (hy2 : y ^ 2 �
   have hc : h.SecCond y := ⟨hyP, hyT, hy2, hQ, hyQ⟩
   have hO := OddQuot.not_two_dvd_card_ker (H := h.secBar y)
   have hyG : y ∈ h.secG0 y := hc.y_mem_G0
-  have hS1 : IsPGroup 2 (h.secHyp52 hc hSyl).S := B5a.isPGroup_S _
+  have hS1 : IsPGroup 2 (h.secHyp52 hc hSyl).S := isPGroup_S_aux _
   obtain ⟨h', ha', hJ', hS', hB', hK', hx'⟩ := (h.secHyp52 hc hSyl).quotient_oddCore
   obtain ⟨hP', hQ', hT'⟩ := quotient_PQT (h.secHyp52 hc hSyl) h' hJ' hS' hB'
   have hx1P : (h.secHyp52 hc hSyl).x ∈ (h.secHyp52 hc hSyl).P := by

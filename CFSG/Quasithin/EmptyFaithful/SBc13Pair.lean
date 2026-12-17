@@ -23,20 +23,17 @@ theorem conjSub_mul' (a b : G) (X : Subgroup G) :
   have e : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
   rw [e]
 
-theorem card_conjSub' (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem K₁_ne_K₂ (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s) : K₁ ≠ K₂ := by
   intro h
   apply hset.s_not
   have : conjSub s K₁ = K₁ := by rw [← hset.conj]; exact h.symm
-  exact CosetGeom.mem_normalizer_of_conjSub_eq this
+  exact mem_normalizer_of_conjSub_eq_self this
 
 theorem K₁_eq_conjSub (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s) : K₁ = conjSub s⁻¹ K₂ := by
   rw [hset.conj, conjSub_conjSub_inv]
 
 theorem card_K₁ (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s) : Nat.card K₁ = Nat.card K₂ := by
-  rw [K₁_eq_conjSub hset, card_conjSub']
+  rw [K₁_eq_conjSub hset, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
 
 theorem oTwoUpper_K₁ [Finite G] (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s) : oTwoUpper K₁ = K₁ := by
   have h2 : conjSub s (oTwoUpper K₁) = conjSub s K₁ := by

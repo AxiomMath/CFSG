@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Swap.Structure
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Swap.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -89,10 +90,6 @@ private lemma sigma_snd (n : ℕ) : σ (1, a₀ ^ n) = (σ (1, a₀)) ^ n := by
   congr 1
   ext <;> simp
 
-private lemma a0_pow_five : a₀ ^ 5 = 1 := by
-  have := pow_orderOf_eq_one a₀
-  rwa [orderOf_a₀] at this
-
 omit [Finite V] in
 private lemma inv_eq_self_of_mul_self_eq_one {b : V ≃ₗ[ZMod 2] V} (hb : b * b = 1) :
     b⁻¹ = b := by
@@ -111,7 +108,7 @@ theorem conj_beta_of_normalized (b : V ≃ₗ[ZMod 2] V) (hb : b * b = 1) {k k' 
     ext <;> simp
   have hβ5 : (σ (1, a₀)) ^ 5 = 1 := by
     rw [← map_pow]
-    have h1 : (((1, a₀) : A5 × A5) ^ 5) = 1 := by ext <;> simp [a0_pow_five]
+    have h1 : (((1, a₀) : A5 × A5) ^ 5) = 1 := by ext <;> simp [Fpf.a0_pow_five]
     rw [h1, map_one]
   have hα_eq : σ (a₀, 1) = (b * σ (1, a₀) * b⁻¹) ^ k := by
     calc σ (a₀, 1) = b⁻¹ * (b * σ (a₀, 1) * b⁻¹) * b := by group
@@ -130,13 +127,6 @@ theorem conj_beta_of_normalized (b : V ≃ₗ[ZMod 2] V) (hb : b * b = 1) {k k' 
   rw [hγ_eq, ← map_pow]
   congr 1
   ext <;> simp
-
-omit [Finite V] in
-private lemma pow_apply_eq_self (z : V ≃ₗ[ZMod 2] V) {w : V} (hw : z w = w) (s : ℕ) :
-    (z ^ s) w = w := by
-  induction s with
-  | zero => rfl
-  | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, hw]
 
 omit [Finite V] in
 private lemma mem_of_conj {F : Submodule (ZMod 2) V} (b z : V ≃ₗ[ZMod 2] V) (s : ℕ)
@@ -186,7 +176,7 @@ private lemma b_conj_z (b : V ≃ₗ[ZMod 2] V) (hb : b * b = 1) {k k' c d : ℕ
   have hcomp : a₀ ^ k' = a₀ ^ (d * (k * d)) :=
     pow_eq_pow_of_modEq (n := 5)
       (show k' ≡ d * (k * d) [MOD 5] from mod_five_arith k k' c d hkk' hkc hc hd)
-      a0_pow_five
+      Fpf.a0_pow_five
   rw [hzL, hzR]
   exact congrArg σ (Prod.ext hcomp rfl)
 
@@ -200,7 +190,7 @@ private lemma commute_on_of_beta_eq {b : V ≃ₗ[ZMod 2] V} (_hb : b * b = 1) {
       = (σ (a₀, 1) : V →ₗ[ZMod 2] V) ((b : V →ₗ[ZMod 2] V) v) := by
   have hα5 : (σ (a₀, 1)) ^ 5 = 1 := by
     rw [← map_pow]
-    have h1 : (((a₀, 1) : A5 × A5) ^ 5) = 1 := by ext <;> simp [a0_pow_five]
+    have h1 : (((a₀, 1) : A5 × A5) ^ 5) = 1 := by ext <;> simp [Fpf.a0_pow_five]
     rw [h1, map_one]
   have hαpow_mem : ∀ n v, v ∈ F → ((σ (a₀, 1)) ^ n) v ∈ F := by
     intro n
@@ -252,7 +242,7 @@ private lemma eq_of_mul_mod_aux (b : V ≃ₗ[ZMod 2] V) (hb : b * b = 1) {k k' 
     ∀ v ∈ F, b v = v := by
   have hα5 : (σ (a₀, 1)) ^ 5 = 1 := by
     rw [← map_pow]
-    have h1 : (((a₀, 1) : A5 × A5) ^ 5) = 1 := by ext <;> simp [a0_pow_five]
+    have h1 : (((a₀, 1) : A5 × A5) ^ 5) = 1 := by ext <;> simp [Fpf.a0_pow_five]
     rw [h1, map_one]
   have hγ5 : ((σ (a₀, 1) : V →ₗ[ZMod 2] V)) ^ 5 = 1 := by
     change (LinearEquiv.automorphismGroup.toLinearMapMonoidHom

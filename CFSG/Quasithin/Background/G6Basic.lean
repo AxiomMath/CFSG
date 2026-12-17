@@ -52,10 +52,6 @@ theorem commOn_le_iff {X : Subgroup (MulAut V)} {U W : Subgroup V} :
     rintro w ⟨x, hx, u, hu, rfl⟩
     exact h x hx u hu
 
-theorem commV_closure_le {S : Set (MulAut V)} {W : Subgroup V}
-    (h : ∀ s ∈ S, ∀ v : V, s v * v⁻¹ ∈ W) : commV (Subgroup.closure S) ≤ W :=
-  CFSG.Quasithin.FixVLat.commV_closure_le h
-
 theorem zpowers_le_classClosure (X : Subgroup (MulAut V)) (a : MulAut V) :
     Subgroup.zpowers a ≤ classClosure X a :=
   le_conjClosure _ _
@@ -83,33 +79,6 @@ theorem pResidual_normal_aux {Y : Type*} [Group Y] (p : ℕ) : (pResidual p Y).N
   intro N hN hp
   exact hN.conj_mem n (hn N hN hp) g
 
-theorem exists_pow_mem_pResidual {Y : Type*} [Group Y] [Finite Y] (p : ℕ) (y : Y) :
-    ∃ m : ℕ, y ^ p ^ m ∈ pResidual p Y := by
-  classical
-  set 𝒮 : Set (Subgroup Y) := {N | N.Normal ∧ ∀ x : Y, ∃ k : ℕ, x ^ p ^ k ∈ N} with h𝒮
-  have htop : (⊤ : Subgroup Y) ∈ 𝒮 := ⟨inferInstance, fun x => ⟨0, trivial⟩⟩
-  obtain ⟨N₀, hN₀, hmin⟩ := (wellFounded_lt (α := Subgroup Y)).has_min 𝒮 ⟨⊤, htop⟩
-  have hnorm : N₀.Normal := hN₀.1
-  have hle : pResidual p Y ≤ N₀ := pResidual_le hN₀.2
-  have hge : N₀ ≤ pResidual p Y := by
-    refine le_iInf fun N => le_iInf fun hN => le_iInf fun hp => ?_
-    have hmem : N ⊓ N₀ ∈ 𝒮 := by
-      refine ⟨inferInstance, fun x => ?_⟩
-      obtain ⟨k₁, hk₁⟩ := hp x
-      obtain ⟨k₂, hk₂⟩ := hN₀.2 x
-      refine ⟨k₁ + k₂, Subgroup.mem_inf.2 ⟨?_, ?_⟩⟩
-      · rw [pow_add, pow_mul]
-        exact N.pow_mem hk₁ _
-      · rw [pow_add, mul_comm, pow_mul]
-        exact N₀.pow_mem hk₂ _
-    have heq : N ⊓ N₀ = N₀ := by
-      by_contra hne
-      exact hmin _ hmem (lt_of_le_of_ne inf_le_right hne)
-    calc N₀ = N ⊓ N₀ := heq.symm
-      _ ≤ N := inf_le_left
-  obtain ⟨m, hm⟩ := hN₀.2 y
-  exact ⟨m, (le_antisymm hle hge).symm ▸ hm⟩
-
 structure Hypothesis61 [Finite V] (X : Subgroup (MulAut V)) (a : MulAut V) : Prop where
   sq_eq_one : ∀ v : V, v ^ 2 = 1
   pCoreOf_eq_bot : pCoreOf 2 X = ⊥
@@ -125,10 +94,10 @@ variable {X : Subgroup (MulAut V)} {a : MulAut V}
 theorem lemma_G62_1 [Finite V] (h : Hypothesis61 X a) : commV (classClosure X a) = ⊤ := by
   rw [eq_top_iff, ← h.span]
   refine iSup₂_le fun g hg => ?_
-  rw [Subgroup.map_le_iff_le_comap, commV_le_iff]
+  rw [Subgroup.map_le_iff_le_comap, FixVLat.commV_le_iff]
   intro x hx v
   rw [Subgroup.mem_comap]
-  have h1 := mem_commV_of_mem (X := classClosure X a) (mem_conjClosure hg hx) (g v)
+  have h1 := AGLEmbeddingD2.GN.mem_commV_gen' (X := classClosure X a) (mem_conjClosure hg hx) (g v)
   have h2 : (g * x * g⁻¹) (g v) * (g v)⁻¹ = g (x v * v⁻¹) := by simp
   rw [h2] at h1
   exact h1
@@ -138,11 +107,11 @@ theorem lemma_G62_3 [Finite V] (h : Hypothesis61 X a) {H : Subgroup (MulAut V)}
     (hU : IsHSubmodule H U) (hUa : commV (Subgroup.zpowers a) ≤ U) : U = ⊤ := by
   have hle : commV (classClosure X a) ≤ U := by
     rw [← hK]
-    refine commV_closure_le ?_
+    refine FixVLat.commV_closure_le ?_
     rintro s ⟨k, hk, z, hz, rfl⟩ v
     have h1 : (k * z * k⁻¹) v * v⁻¹ = k (z (k⁻¹ v) * (k⁻¹ v)⁻¹) := by simp
     rw [h1]
-    exact hU k hk _ (hUa (mem_commV_of_mem hz _))
+    exact hU k hk _ (hUa (AGLEmbeddingD2.GN.mem_commV_gen' hz _))
   rw [lemma_G62_1 h] at hle
   exact eq_top_iff.2 hle
 
@@ -210,7 +179,7 @@ theorem lemma_G63 [Finite V] (h : Hypothesis61 X a) {U : Subgroup V}
       set A := commV (Subgroup.zpowers a) with hA
       set B := commOn (Subgroup.zpowers a) U with hB
       have hzK : Subgroup.zpowers a ≤ classClosure X a := zpowers_le_classClosure X a
-      have hBA : B ≤ A := commOn_le_iff.2 fun x hx u _ => mem_commV_of_mem hx u
+      have hBA : B ≤ A := commOn_le_iff.2 fun x hx u _ => AGLEmbeddingD2.GN.mem_commV_gen' hx u
       have hBU : B ≤ U := commOn_le_iff.2 fun x hx u hu =>
         U.mul_mem (hU x (hzK hx) u hu) (U.inv_mem hu)
       have hBAU : B ≤ A ⊓ U := le_inf hBA hBU
@@ -246,3 +215,16 @@ theorem lemma_G63 [Finite V] (h : Hypothesis61 X a) {U : Subgroup V}
 end G6
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem conjugate_inv_conjugate' (H : Subgroup G) (g : G) :
+    CFSG.conjugate (CFSG.conjugate H g⁻¹) g = H := by
+  show conjSubgroup (conjSubgroup H g⁻¹) g = H
+  rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
+
+end CFSG.Quasithin.H13

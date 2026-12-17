@@ -27,12 +27,12 @@ theorem foote_theorem_4_7_of_inputs (hA5 : GSThmB.AschbacherTheorem5Input)
   obtain ⟨⟨M₀, Q⟩, ⟨hv₀, hQp, hQle⟩, hmax⟩ :=
     Set.exists_max_image X (fun x => Nat.card x.2) (Set.toFinite X) hXne
   have hQsyl : IsSylowOf 2 Q (coreActionKernel M₀ ⊓ centralizer ({t} : Set G)) := by
-    obtain ⟨Q', hQ', hQQ'⟩ := exists_isSylowOf_ge_of_le hQle hQp
+    obtain ⟨Q', hQ', hQQ'⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hQle hQp
     have h1 := hmax (M₀, Q') ⟨hv₀, hQ'.isPGroup, hQ'.le⟩
     have h2 : Q' = Q := (Subgroup.eq_of_le_of_card_ge hQQ' h1).symm
     rw [← h2]
     exact hQ'
-  obtain ⟨T, hT, hQT⟩ := exists_isSylowOf_ge_of_le (hQle.trans inf_le_left) hQp
+  obtain ⟨T, hT, hQT⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (hQle.trans inf_le_left) hQp
   have hQeq : T ⊓ centralizer ({t} : Set G) = Q :=
     hQsyl.eq_of_le (le_inf hQT (hQle.trans inf_le_right))
       (inf_le_inf_right _ hT.le) (hT.isPGroup.to_le inf_le_left)
@@ -57,7 +57,7 @@ theorem foote_theorem_4_7_of_inputs (hA5 : GSThmB.AschbacherTheorem5Input)
     have hsup : Q ⊔ zpowers t = Q := hQsyl.eq_of_le le_sup_left
       (sup_le hQle (zpowers_le.mpr (mem_inf.mpr ⟨hv₀.htC, mem_centralizer_singleton_iff.mpr rfl⟩)))
       (hQp.to_sup_of_normal_left' htp hnorm)
-    exact hsup ▸ mem_sup_right (mem_zpowers t)
+    exact hsup ▸ Subgroup.mem_sup_right (mem_zpowers t)
   have htT : t ∈ T := hQT htQ
   have hmax' : ∀ M' Q' : Subgroup G, Viol L M' t → IsPGroup 2 Q' →
       Q' ≤ coreActionKernel M' ⊓ centralizer ({t} : Set G) →

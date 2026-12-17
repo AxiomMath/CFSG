@@ -44,3 +44,22 @@ theorem eq_one
 end FiveTransitive.ThirteenGroupSmallFiveAutomorphism
 
 end CFSG
+
+end
+
+namespace CFSG.FiveTransitive.Degree48ThirteenCentralizer
+
+public theorem centralizes
+    {G : Type*} [Group G] [Finite G]
+    (Q : Subgroup G) (hQ : IsPGroup 13 Q) (hQcard : Nat.card Q ≤ 169)
+    (g : Subgroup.normalizer (Q : Set G)) (hg : g ^ 5 = 1) :
+    g.val ∈ Subgroup.centralizer (Q : Set G) := by
+  have ha : Q.normalizerMonoidHom g = 1 :=
+    ThirteenGroupSmallFiveAutomorphism.eq_one hQ hQcard _ (by rw [← map_pow,hg,map_one])
+  apply Subgroup.mem_centralizer_iff.mpr
+  intro q hq
+  have hh := congrArg (fun f : MulAut Q => (f ⟨q,hq⟩).val) ha
+  rw [Q.normalizerMonoidHom_apply_apply_coe] at hh
+  exact ((mul_inv_eq_iff_eq_mul).mp hh).symm
+
+end CFSG.FiveTransitive.Degree48ThirteenCentralizer

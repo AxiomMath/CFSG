@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.BlockStructure
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,11 +17,6 @@ open scoped commutatorElement
 section Module
 
 variable {W : Type} [CommGroup W]
-
-theorem s135_apply_mem_fixV {U : Subgroup (MulAut W)} {g : MulAut W}
-    (hgU : g ∈ Subgroup.normalizer (U : Set (MulAut W))) {w : W} (hw : w ∈ fixV U) :
-    g w ∈ fixV U :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hgU hw
 
 
 section SL
@@ -36,7 +34,7 @@ theorem s135_sl_main (D : SLNatData E F) (hF : 2 ≤ Nat.card F)
   classical
   by_cases hα : ∃ w₁ ∈ fixV U, g w₁ * w₁⁻¹ ∉ fixV E
   · obtain ⟨w₁, hw₁, hne⟩ := hα
-    exact ⟨w₁, (fixV U).mul_mem (s135_apply_mem_fixV hgU hw₁) ((fixV U).inv_mem hw₁), hne⟩
+    exact ⟨w₁, (fixV U).mul_mem (RonanF918.apply_mem_fixV_of_mem_normalizer hgU hw₁) ((fixV U).inv_mem hw₁), hne⟩
   push Not at hα
   obtain ⟨v₀, hv₀, hline⟩ := exists_line_beta_fixV D hF hUE hUne hcardU hW
   have hgN : g ∈ Subgroup.normalizer (E : Set (MulAut W)) := hQN hgQ
@@ -104,7 +102,7 @@ theorem s135_a3_main (hcard : Nat.card W = 4) {E U : Subgroup (MulAut W)} (hfixE
     exact Subgroup.mem_bot.mp hmem)
   by_cases hα : ∃ w₁ ∈ fixV U, g w₁ ≠ w₁
   · obtain ⟨w₁, hw₁, hne⟩ := hα
-    exact ⟨w₁, (fixV U).mul_mem (s135_apply_mem_fixV hgU hw₁) ((fixV U).inv_mem hw₁),
+    exact ⟨w₁, (fixV U).mul_mem (RonanF918.apply_mem_fixV_of_mem_normalizer hgU hw₁) ((fixV U).inv_mem hw₁),
       hnotE _ fun h => hne (mul_inv_eq_one.mp h)⟩
   push Not at hα
   refine ⟨w₀, ?_, hnotE _ fun h => hw₀ (mul_inv_eq_one.mp h)⟩
@@ -286,7 +284,7 @@ theorem s135_alt_main {n : ℕ} (hn : Odd n) {E U Q : Subgroup (MulAut W)} (hUQ 
     exact Subgroup.mem_bot.mp hmem)
   by_cases hα : ∃ w₁ ∈ fixV U, g w₁ ≠ w₁
   · obtain ⟨w₁, hw₁, hne⟩ := hα
-    exact ⟨w₁, (fixV U).mul_mem (s135_apply_mem_fixV hgU hw₁) ((fixV U).inv_mem hw₁),
+    exact ⟨w₁, (fixV U).mul_mem (RonanF918.apply_mem_fixV_of_mem_normalizer hgU hw₁) ((fixV U).inv_mem hw₁),
       hnotE _ fun h => hne (mul_inv_eq_one.mp h)⟩
   push Not at hα
   have hψU : ∀ u (hu : u ∈ U), ψ ⟨u, hUN hu⟩ ∈ Subgroup.closure S := by
@@ -333,22 +331,11 @@ section Wrapper
 variable {Γ : Type} [Group Γ] [Finite Γ] {G T E : Subgroup Γ}
 
 
-omit [Group Γ] [Finite Γ] in
-theorem s135_card_coreMod_three : Nat.card (coreMod 3) = 4 := by
-  show Nat.card {x : PermMod 3 // ∑ i, Multiplicative.toAdd x i = 0} = 4
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 omit [Finite Γ] in
 theorem s135_mem_fixOn_iff {W X : Subgroup Γ} (hWe : IsElemAbelian 2 W)
     (hX : X ≤ Subgroup.normalizer (W : Set Γ)) (r : ↥W) :
     r ∈ fixOn hWe X ↔ (r : Γ) ∈ Subgroup.centralizer (X : Set Γ) := by
   rw [fixOn_eq hWe hX, Subgroup.mem_subgroupOf]
-
-omit [Finite Γ] in
-theorem s135_coe_conjAct {W : Subgroup Γ} {y : Γ} (hy : y ∈ Subgroup.normalizer (W : Set Γ))
-    (w : ↥W) : ((conjAct W ⟨y, hy⟩ w : ↥W) : Γ) = y * w * y⁻¹ :=
-  conjAct_apply' W ⟨y, hy⟩ w
 
 theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E)
     {y : Γ} (hyT : y ∈ T) (hyE : y ∈ Subgroup.normalizer (E : Set Γ))
@@ -357,9 +344,9 @@ theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
       ⁅y, w⁆ ∉ Subgroup.centralizer (E : Set Γ) := by
   classical
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hE.perfect
   have hchar := charTwo_of_isBTBlock hG hT hE
   have hT2 : IsPGroup 2 ↥T := hT.2.1
@@ -368,7 +355,7 @@ theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
   have hTB : T ≤ Subgroup.normalizer (baum T : Set Γ) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
   have hB2 : IsPGroup 2 ↥(baum T) := hT2.to_le hBT
-  have hJB : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJB : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hNW : Subgroup.normalizer (E : Set Γ) ≤ Subgroup.normalizer (W : Set Γ) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E
   have hBW : baum T ≤ Subgroup.normalizer (W : Set Γ) := hBN.trans hNW
@@ -380,9 +367,9 @@ theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
   have hBT₁ : baum T ≤ T₁ := le_inf hBT hBN
   have hUQ : autOn (baum T) W ≤ autOn T₁ W := autOn_le_autOn W hBT₁
   have hQN : autOn T₁ W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hT₁W hT₁E
+    H13.Ch9.autOn_le_normalizer hT₁W hT₁E
   have hQB : autOn T₁ W ≤ Subgroup.normalizer (autOn (baum T) W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hT₁W hT₁B
+    H13.Ch9.autOn_le_normalizer hT₁W hT₁B
   have hyW : y ∈ Subgroup.normalizer (W : Set Γ) := hNW hyE
   set g : MulAut ↥W := conjAct W ⟨y, hyW⟩ with hg
   have hgQ : g ∈ autOn T₁ W := mem_autOn_iff.mpr ⟨⟨y, hyW⟩, ⟨hyT, hyE⟩, rfl⟩
@@ -392,7 +379,7 @@ theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
     obtain ⟨w, hw, hne⟩ := hnt
     apply hne
     have := congrArg (fun φ : MulAut ↥W => ((φ ⟨w, hw⟩ : ↥W) : Γ)) h1
-    simpa [hg, s135_coe_conjAct hyW] using this
+    simpa [hg, SimsF5.tr_conjAct_apply hyW] using this
   have key : ∃ w : ↥W, g w * w⁻¹ ∈ fixOn hWe (baum T) ∧ g w * w⁻¹ ∉ fixOn hWe E := by
     show ∃ w : ↥W, g w * w⁻¹ ∈ fixV (autOn (baum T) W) ∧ g w * w⁻¹ ∉ fixV (autOn E W)
     have h6 := six_four_d hG hT hE
@@ -428,16 +415,16 @@ theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
       have hAJ : A₀ ≤ thompsonJ T := B6.le_thompsonJ hA₀
       have hAN : A₀ ≤ Subgroup.normalizer (W : Set Γ) := hAJ.trans (hJB.trans hBW)
       have hA₀E' : autOn A₀ W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-        autOn_le_normalizer_autOn hAN ((hAJ.trans hJB).trans hBN)
+        H13.Ch9.autOn_le_normalizer hAN ((hAJ.trans hJB).trans hBN)
       have hA₀w : Nat.card W ≤ Nat.card (autOn A₀ W) * Nat.card (fixV (autOn A₀ W)) := by
-        rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
+        rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
         exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA₀ hWe hWT hAN
       obtain ⟨-, hU₀card, hU₀q, hU₀W⟩ := sl_core_of_ne_bot D hA₀E'
-        (isElemAbelian2_autOn hWe hA₀.2.1 hAN) (autOn_ne_bot_of_not_le_centralizer hAN hA₀c) hA₀w
+        (isElemAbelian2_autOn hWe hA₀.2.1 hAN) (AutOn.autOn_ne_bot_of_not_le_centralizer hAN hA₀c) hA₀w
       have hU₀le : autOn A₀ W ≤ autOn (baum T) W := (autOn_le_autOn W hAJ).trans hJU.le
       have hUeq : autOn A₀ W = autOn (baum T) W :=
         Subgroup.eq_of_le_of_card_ge hU₀le (by rw [hBcard, hU₀card, hFcard])
-      have hUne : autOn (baum T) W ≠ ⊥ := hUeq ▸ autOn_ne_bot_of_not_le_centralizer hAN hA₀c
+      have hUne : autOn (baum T) W ≠ ⊥ := hUeq ▸ AutOn.autOn_ne_bot_of_not_le_centralizer hAN hA₀c
       rw [hUeq] at hU₀card hU₀q hU₀W
       exact s135_sl_main D hF hBE hUne hU₀card hU₀W hU₀q hQ hUQ hQN hgQ hgU hg1
     · by_cases hm2 : 2 ≤ m
@@ -477,16 +464,16 @@ theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
           exact this
         have hcardW : Nat.card W = 4 := by
           rw [Nat.card_congr (Equiv.ofBijective D.β ⟨hβinj, D.surj⟩)]
-          exact s135_card_coreMod_three
+          exact LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
         have hAN : baum T ≤ Subgroup.normalizer (W : Set Γ) := hBW
         have hUne : autOn (baum T) W ≠ ⊥ := by
-          refine autOn_ne_bot_of_not_le_centralizer hAN fun hcen => h6 ?_
+          refine AutOn.autOn_ne_bot_of_not_le_centralizer hAN fun hcen => h6 ?_
           rw [eq_bot_iff, Subgroup.commutator_le]
           intro w hw j hj
           rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
           exact Subgroup.mem_centralizer_iff.mp (hcen (hJB hj)) w hw
         have hW2 : IsPGroup 2 ↥W := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 E
-        obtain ⟨w, hwW, hw1, hwfix⟩ := exists_ne_one_fixed_of_isPGroup hW2
+        obtain ⟨w, hwW, hw1, hwfix⟩ := exists_ne_one_forall_conj_eq hW2
           (pCoreOf_ne_bot hE hchar) hB2 hBW
         have hfixU : ∃ w : ↥W, w ∈ fixV (autOn (baum T) W) ∧ w ≠ 1 := by
           refine ⟨⟨w, hwW⟩, ?_, fun h => hw1 (congrArg Subtype.val h)⟩
@@ -501,14 +488,14 @@ theorem s135_exists_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
   refine ⟨(w : Γ), w.2, ?_, ?_⟩
   · have := (s135_mem_fixOn_iff hWe hBW _).mp hw1
     have e : (((g w * w⁻¹ : ↥W)) : Γ) = ⁅y, (w : Γ)⁆ := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, hg, s135_coe_conjAct hyW]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, hg, SimsF5.tr_conjAct_apply hyW]
       rfl
     rwa [e] at this
   · intro hc
     apply hw2
     refine (s135_mem_fixOn_iff hWe hEW _).mpr ?_
     have e : (((g w * w⁻¹ : ↥W)) : Γ) = ⁅y, (w : Γ)⁆ := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, hg, s135_coe_conjAct hyW]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, hg, SimsF5.tr_conjAct_apply hyW]
       rfl
     rwa [e]
 

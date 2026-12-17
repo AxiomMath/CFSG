@@ -393,34 +393,4 @@ theorem ntQEOutResidualStatement_of_max
       concl := hConcl
       module := hModule }
 
-theorem ntQEOutResidualStatement_of_fields
-    (hFields : ∀ (G : Type) [Group G] [Finite G] (M V Q P H : Subgroup G),
-      TwoEndHyp M V Q P H →
-      Subgroup.center (Xbar V H) = ⊥ →
-      (∃ n : ℕ, 3 ≤ n ∧
-        Nonempty (↥(StatedSp n (GaloisField 2 1)) ≃* XbarZ V H)) →
-      P.relIndex Q = 2 →
-      (∃ (N : Subgroup G) (_ : N.Normal), IsPGroup 2 (G ⧸ N) ∧ ¬ Q ≤ N) →
-      generalizedFitting (M.subgroupOf (pResidual 2 G)) =
-        pCore 2 (M.subgroupOf (pResidual 2 G)) ∧
-      ¬ WeaklyClosedIn (V.subgroupOf (pResidual 2 G))
-          (M.subgroupOf (pResidual 2 G)) ∧
-      Sec23Data (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G)) ∧
-      (∀ d ∈ Dy (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G)),
-        ∀ e ∈ Dy (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G)),
-          orderOf (d * e) ≠ 4) ∧
-      qBar (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G)) = 2 ∧
-      Sec23Three (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G)) ∧
-      Sec24bTilde (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G))
-        (P.subgroupOf (pResidual 2 G)) ∧
-      Sec25Concl (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G))
-        (P.subgroupOf (pResidual 2 G)) ∧
-      Nat.card ↥(V.subgroupOf (pResidual 2 G) ⊓
-          wOf (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G))) =
-        qBar (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G)) ∧
-      Nonempty (Xbar (V.subgroupOf (pResidual 2 G)) (H.subgroupOf (pResidual 2 G)) ≃*
-        Xbar V H)) :
-    NTQEOutResidualStatement :=
-  ntQEOutResidualStatement_of_max hFields
-
 end CFSG.RankThree.GF2n.Tim79a

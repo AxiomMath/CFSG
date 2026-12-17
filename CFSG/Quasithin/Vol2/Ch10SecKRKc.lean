@@ -61,7 +61,7 @@ theorem V_ne_bot : imJ J V₁ ≠ ⊥ := by
     intro y _
     exact (Subgroup.mem_center_iff.mp (hc hx) y)
   rw [h.comm_subgroupOf] at hb
-  exact h.v_ne_bot (SecB.KRP.eq_bot_of_subgroupOf_eq_bot (h.vle.trans h.le) hb)
+  exact h.v_ne_bot (ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot (h.vle.trans h.le) hb)
 
 theorem pCoreOf_B_le :
     pCoreOf 2 (imJ J L) ≤ Subgroup.centralizer (imJ J V₁ : Set (QJ J)) := by
@@ -69,7 +69,7 @@ theorem pCoreOf_B_le :
   rw [← map_pCore_eq_of_surjective (MonoidHom.subgroupMap_surjective _ _) isPGroup_ker_restr] at hy
   obtain ⟨x, hx, rfl⟩ := hy
   have hxL : ((x : ↥J) : Γ) ∈ pCoreOf 2 L := by
-    rw [← SecB.KRP.map_pCoreOf_subgroupOf h.le]
+    rw [← LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map h.le]
     refine ⟨x, ?_, rfl⟩
     unfold pCoreOf
     exact ⟨x, hx, rfl⟩
@@ -94,7 +94,7 @@ theorem type_B (hM : ModCase L V₁) :
   · exact Or.inr (Or.inr (Or.inl ⟨e.trans f⟩))
   · exact Or.inl ⟨2 * n, by omega, F, inferInstance, inferInstance, hF, ⟨e.trans f⟩⟩
   · exact Or.inr (Or.inr (Or.inl ⟨e.trans f⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨n, CFSG.SectionRank.suzukiModel_of_mulEquiv e hsz⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨n, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hsz⟩))
 
 end K1Hyp
 

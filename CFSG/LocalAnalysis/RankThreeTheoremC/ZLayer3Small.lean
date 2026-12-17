@@ -8,6 +8,7 @@ import CFSG.Sporadic.Bridge.M22
 import CFSG.Sporadic.Bridge.ONSurj
 import CFSG.Monster.B.TwoA.Fischer.M22Aut
 import CFSG.LocalAnalysis.AGLEmbedding.CoverCoreAux
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -91,7 +92,7 @@ private theorem commutator_mem_center_of_equiv {K X : Type} [Group K] [Finite K]
     (e : K ⧸ Subgroup.center K ≃* X) (T : Sylow p K) :
     ∀ x ∈ (T : Subgroup K), ∀ y ∈ (T : Subgroup K), x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center K :=
   commutator_mem_center_of_abelianSylowDatum _
-    (e.surjective.comp (QuotientGroup.mk'_surjective _)) (ker_coverHom e) hp hD T
+    (e.surjective.comp (QuotientGroup.mk'_surjective _)) (SectionRank.center_eq_ker_of_mulEquiv e) hp hD T
 
 theorem kFactAlphaOnan3Comm_of_datum
     (hS : ONanSylowThreeDatum) : KFactAlphaOnan3Comm := by

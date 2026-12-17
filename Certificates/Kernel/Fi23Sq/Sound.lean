@@ -4,6 +4,8 @@ public import Certificates.Kernel.Fi23S.Fact1014
 public import Certificates.Kernel.Fi23Sq.ChkDefs
 public import Certificates.Kernel.Fi23Q.Regs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.SqReduce
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -42,35 +44,6 @@ theorem conj_odd24650 {X : Type*} [Group X] {s r δ : X} (hs : s ^ 2 = 1) (hr : 
   have e : k + 1 + (k + 1) = 2 * k + 1 + 1 := by ring
   rw [mul_assoc, ← inv_pow, h2, ← mul_assoc, ← pow_add, e, pow_succ, h, one_mul, mul_assoc, hr2,
     mul_one]
-
-theorem inv_comm24650 {X : Type*} [Group X] {u δ : X} (h : u * δ = δ * u) :
-    u⁻¹ * δ = δ * u⁻¹ := by
-  calc u⁻¹ * δ = u⁻¹ * (δ * u) * u⁻¹ := by group
-    _ = u⁻¹ * (u * δ) * u⁻¹ := by rw [h]
-    _ = δ * u⁻¹ := by group
-
-theorem card_centralizer_conj24650 {X : Type*} [Group X] (δ g : X) :
-    Nat.card (Subgroup.centralizer ({g * δ * g⁻¹} : Set X)) =
-      Nat.card (Subgroup.centralizer ({δ} : Set X)) := by
-  have e : Subgroup.centralizer ({g * δ * g⁻¹} : Set X) =
-      (Subgroup.centralizer ({δ} : Set X)).map (MulAut.conj g).toMonoidHom := by
-    ext x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-    constructor
-    · intro h
-      refine ⟨g⁻¹ * x * g, Subgroup.mem_centralizer_singleton_iff.2 ?_, by
-        simp [MulAut.conj_apply, mul_assoc]⟩
-      calc g⁻¹ * x * g * δ = g⁻¹ * (x * (g * δ * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * δ * g⁻¹) * x) * g := by rw [h]
-        _ = δ * (g⁻¹ * x * g) := by group
-    · rintro ⟨y, hy, rfl⟩
-      have hy' := Subgroup.mem_centralizer_singleton_iff.1 hy
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      calc g * y * g⁻¹ * (g * δ * g⁻¹) = g * (y * δ) * g⁻¹ := by group
-        _ = g * (δ * y) * g⁻¹ := by rw [hy']
-        _ = g * δ * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [e]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem misc_parts24650 (h : miscSq = true) : (∀ q < 6, tA G 2776 q = d0 q) ∧
     (∀ l < 42, tb H l 2776 = 2776) ∧ ∀ f < 35, famF f = true := by
@@ -155,30 +128,18 @@ section
 noncomputable def sL24650 (k j : ℕ) : CFSG.Sporadic.Fi23.J :=
   treeG CFSG.Sporadic.Fi23.TS[0]! (pairG sylG) k * treeG CFSG.Sporadic.Fi23.TS[1]! (pairG sylG) j
 
-theorem eq_of_base24650 {x y : CFSG.Sporadic.Fi23.J} (h : ∀ q < 6, idx 31671 x q = idx 31671 y q) : x = y := by
-  have h1 : y⁻¹ * x = 1 := by
-    apply sep
-    intro t ht
-    have hs : chainQ.size = 6 := rfl
-    rw [hs] at ht
-    have e : chainQ[t]! = t := by
-      interval_cases t <;> rfl
-    rw [e, idx_mul, h t ht, idx_inv_idx]
-  rw [inv_mul_eq_one] at h1
-  exact h1.symm
-
 theorem tabS_eq24650 (i : ℕ) : tabS i = treeTabs 31671
     (chainTrees 31671 (sylLetters (chainLetters orbLit)) sylBase)[i]!
       (sylLetters (chainLetters orbLit)) :=
   congrArg (fun O => treeTabs 31671 (chainTrees 31671 (sylLetters (chainLetters O)) sylBase)[i]!
-    (sylLetters (chainLetters O))) orb_eq
+    (sylLetters (chainLetters O))) CFSG.KD.Fi23Cov.orb_eq
 
 theorem leaf_idx24650 {k j : ℕ} (hk : k < 512) (hj : j < 512) :
     ∀ y < 31671, idx 31671 (sL24650 k j) y = gK k j y := by
   intro y hy
-  have h0 := rep_tabS (i := 0) (by rw [sylBase_size]; norm_num) (k := k)
+  have h0 := rep_tabS (i := 0) (by rw [KernelFi23Y.KSY.sylBase_size]; norm_num) (k := k)
     (by rw [TS_size (l := 0) rfl]; exact hk)
-  have h1 := rep_tabS (i := 1) (by rw [sylBase_size]; norm_num) (k := j)
+  have h1 := rep_tabS (i := 1) (by rw [KernelFi23Y.KSY.sylBase_size]; norm_num) (k := j)
     (by rw [TS_size (l := 1) rfl]; exact hj)
   rw [tabS_eq24650] at h0 h1
   exact ((Rep.compT h0 h1) y hy).symm.trans (leaf_ap hk hj hy)
@@ -188,8 +149,8 @@ theorem rep_leaf24650 {k j : ℕ} (hk : k < 512) (hj : j < 512) :
   fun y hy => (leaf_ap hk hj hy).trans (leaf_idx24650 hk hj y hy).symm
 
 theorem sL_mem24650 {k j : ℕ} (hk : k < 512) (hj : j < 512) : sL24650 k j ∈ slvl 0 := by
-  have hT0 := syl_facts.1 0 (by rw [sylBase_size]; norm_num)
-  have hT1 := syl_facts.1 1 (by rw [sylBase_size]; norm_num)
+  have hT0 := syl_facts.1 0 (by rw [KernelFi23Y.KSY.sylBase_size]; norm_num)
+  have hT1 := syl_facts.1 1 (by rw [KernelFi23Y.KSY.sylBase_size]; norm_num)
   unfold sL24650
   refine (slvl 0).mul_mem (hT0.treeG_mem (by rw [TS_size (l := 0) rfl]; exact hk)) ?_
   exact levelGroup_anti (pairG sylG) (Nat.zero_le 1)
@@ -197,8 +158,8 @@ theorem sL_mem24650 {k j : ℕ} (hk : k < 512) (hj : j < 512) : sL24650 k j ∈ 
 
 theorem mem_slvl_pair24650 {g : CFSG.Sporadic.Fi23.J} (hg : g ∈ slvl 0) :
     ∃ k < 512, ∃ j < 512, g = sL24650 k j := by
-  obtain ⟨k0, hk0, h, hh, rfl⟩ := exists_tree_mul (i := 0) (by rw [sylBase_size]; norm_num) hg
-  obtain ⟨k1, hk1, h', hh', rfl⟩ := exists_tree_mul (i := 1) (by rw [sylBase_size]; norm_num) hh
+  obtain ⟨k0, hk0, h, hh, rfl⟩ := exists_tree_mul (i := 0) (by rw [KernelFi23Y.KSY.sylBase_size]; norm_num) hg
+  obtain ⟨k1, hk1, h', hh', rfl⟩ := exists_tree_mul (i := 1) (by rw [KernelFi23Y.KSY.sylBase_size]; norm_num) hh
   have hh'' : h' ∈ slvl 2 := hh'
   rw [slvl_two, Subgroup.mem_bot] at hh''
   rw [TS_size (l := 0) rfl] at hk0
@@ -219,7 +180,7 @@ theorem d0_sq24650 : conjPt 2776 * conjPt 2776 = 1 := by
 theorem LS_fix24650 (hm : miscSq = true) {l : ℕ} (hl : l < CFSG.Sporadic.Fi23.LS.size) :
     ap CFSG.Sporadic.Fi23.LS[l]! 2776 = 2776 := by
   have e : CFSG.Sporadic.Fi23.LS = sylLetters (chainLetters orbLit) :=
-    congrArg (fun O => sylLetters (chainLetters O)) orb_eq
+    congrArg (fun O => sylLetters (chainLetters O)) CFSG.KD.Fi23Cov.orb_eq
   rw [e] at hl ⊢
   rw [syl_TR.1] at hl
   rw [((syl_TR.2 l hl).2 2776 (by norm_num)).1]
@@ -271,7 +232,7 @@ theorem odd_order24650 {h : CFSG.Sporadic.Fi23.J} {H : ℕ → ℕ} (hH : ∀ y 
   have hall : ∀ q ∈ List.range 6, cyK H q 119 1 (H q) % 2 = 1 := fun q hq =>
     hc q (List.mem_range.1 hq)
   refine ⟨(List.range 6).foldl (fun L q => L.lcm (cyK H q 119 1 (H q))) 1,
-    foldl_odd _ _ 1 rfl hall, eq_of_base24650 fun q hq => ?_⟩
+    foldl_odd _ _ 1 rfl hall, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun q hq => ?_⟩
   rw [idx_one, ← hrep _ q (by omega)]
   exact repeat_dvd _ (hfix q hq)
     ((foldl_dvd (fun q => cyK H q 119 1 (H q)) (List.range 6) 1).2 q (List.mem_range.2 hq))
@@ -295,7 +256,7 @@ theorem mem_D23_of_code24650 {k j : ℕ} (hk : k < 512) (hj : j < 512) (hc : 110
   have hinv := Array.all_eq_true'.1 (invOK_all (dTab orbLit) wordsA fun i hi => wA i hi) _ hmemL
   have hmem : (conjsOf orbLit (dTab orbLit) wordsA)[(code k j - 2) / 4 - 27]! ∈
       conjsOf orb (dTab orb) wordsA := by
-    rw [orb_eq]
+    rw [CFSG.KD.Fi23Cov.orb_eq]
     exact hmemL
   obtain ⟨w, hw⟩ := rep_conjsOf rep_dTab hmem hinv
   have hcj := isConj_of_oddOK (rep_leaf24650 hk hj) hw hs2
@@ -308,7 +269,7 @@ theorem t2_mem24650 (hm : miscSq = true) {k j p : ℕ} (hk : k < 512) (hj : j < 
     conjPt 2776 * sL24650 k j ∈ D23 := by
   obtain ⟨hk', hj'⟩ := idx_lt512 hp
   have he : sL24650 (Nat.shiftRight p 9) (Nat.land p 511) * sL24650 k j = conjPt 2776 :=
-    eq_of_base24650 fun q hq => by
+    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun q hq => by
       have hq' : q < 31671 := by omega
       rw [idx_mul, leaf_idx24650 hk hj q hq',
         leaf_idx24650 hk' hj' (gK k j q) (gK_lt hk hj hq'), d0_idx24650 hm hq]
@@ -348,7 +309,7 @@ theorem wz_idx24650 : ∀ w : List ℕ, (∀ z ∈ w, z < 24) → ∀ x < 31671,
           idx 31671 (pairG gs z)⁻¹ x := by
         rw [← pairG_invL, ← hx1]
         exact (letter_acts hz1 x hx).symm
-      rw [strictN_eq, e1, (wz_idx24650 w hw' _ (idx_lt _ hx)).2, List.map_cons, List.prod_cons,
+      rw [CFSG.KS.QMdlK.strictN_q, e1, (wz_idx24650 w hw' _ (idx_lt _ hx)).2, List.map_cons, List.prod_cons,
         mul_inv_rev, idx_mul]
 
 theorem fam_rep24650 {a b : ℕ} {w : List ℕ} (h : famE a b w = true) :
@@ -385,7 +346,7 @@ theorem fam_rep24650 {a b : ℕ} {w : List ℕ} (h : famE a b w = true) :
     simp only [idx_mul]
   refine ⟨_, commute_of_fix24650 ((hρ 2776 (by norm_num)).trans (Nat.eq_of_beq_eq_true h4)),
     ?_, hρρ⟩
-  refine eq_of_base24650 fun q hq => ?_
+  refine CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun q hq => ?_
   have hq' : q < 31671 := by omega
   have l1 : rW a b w q < 31671 := by rw [← hρρ q hq']; exact idx_lt _ hq'
   rw [pow_two, idx_mul, hρρ q hq', hρρ _ l1, idx_one]
@@ -407,7 +368,7 @@ theorem t3_sq24650 (hm : miscSq = true) {k j p : ℕ} (hk : k < 512) (hj : j < 5
     rw [mul_assoc, hρc, ← mul_assoc, hρc, mul_assoc]
   obtain ⟨u, hu, hconj⟩ := conj_odd24650 hs2' hr2 hm1 hm2 hsc hrc
   refine ⟨u * ρ * u⁻¹, ?_, ?_⟩
-  · have hui := inv_comm24650 hu
+  · have hui := CFSG.inv_comm_of hu
     calc u * ρ * u⁻¹ * conjPt 2776 = u * ρ * (u⁻¹ * conjPt 2776) := by group
       _ = u * (ρ * conjPt 2776) * u⁻¹ := by rw [hui]; group
       _ = (u * conjPt 2776) * ρ * u⁻¹ := by rw [hρc]; group
@@ -424,7 +385,7 @@ theorem t4_sq24650 (hm : miscSq = true) (hL : ∀ k < 512, ∀ j < 512, lfSq k j
   obtain ⟨hku, hju⟩ := idx_lt512 hu
   have he : sL24650 k j * sL24650 (Nat.shiftRight u 9) (Nat.land u 511) =
       sL24650 (Nat.shiftRight u 9) (Nat.land u 511) *
-        sL24650 (Nat.shiftRight p 9) (Nat.land p 511) := eq_of_base24650 fun q hq => by
+        sL24650 (Nat.shiftRight p 9) (Nat.land p 511) := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun q hq => by
     have hq' : q < 31671 := by omega
     rw [idx_mul, idx_mul, leaf_idx24650 hku hju q hq',
       leaf_idx24650 hk hj _ (gK_lt hku hju hq'), leaf_idx24650 hk' hj' q hq',
@@ -452,7 +413,7 @@ theorem t4_sq24650 (hm : miscSq = true) (hL : ∀ k < 512, ∀ j < 512, lfSq k j
   · exact absurd h0 (by decide)
   · obtain ⟨w, hwc, hww⟩ := t3_sq24650 hm hk' hj' hp3 hcyc hs'2
     have hUc := slvl_commute24650 hm (sL_mem24650 hku hju)
-    have hUi := @inv_comm24650 J inferInstance _ _ hUc
+    have hUi := @CFSG.inv_comm_of J inferInstance _ _ hUc
     refine ⟨sL24650 (Nat.shiftRight u 9) (Nat.land u 511) * w *
       (sL24650 (Nat.shiftRight u 9) (Nat.land u 511))⁻¹, ?_, ?_⟩
     · calc sL24650 (Nat.shiftRight u 9) (Nat.land u 511) * w *
@@ -498,7 +459,7 @@ theorem sq_root24650 (hm : miscSq = true) (hL : ∀ k < 512, ∀ j < 512, lfSq k
       have hb' : b < 31671 := by omega
       rw [← leaf_idx24650 hk hj b hb', ← leaf_idx24650 hk hj _ (idx_lt _ hb'), ← idx_mul, hg2,
         idx_one]
-    · exact hg1 (eq_of_base24650 fun q hq => by
+    · exact hg1 (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun q hq => by
         rw [leaf_idx24650 hk hj q (by omega), idx_one]
         exact hfix q hq)
     · omega
@@ -520,7 +481,7 @@ theorem isConj_d0_24650 : IsConj d (conjPt 2776) :=
 theorem card_centralizer_d0_24650 :
     Nat.card (Subgroup.centralizer ({conjPt 2776} : Set CFSG.Sporadic.Fi23.J)) = 129123503308800 := by
   obtain ⟨g, hg⟩ := isConj_iff.1 isConj_d0_24650
-  rw [← hg, card_centralizer_conj24650, card_centralizer_d]
+  rw [← hg, CFSG.card_centralizer_conj24650, card_centralizer_d]
 
 theorem sqStatement_d0_24650 (hm : miscSq = true) (hL : ∀ k < 512, ∀ j < 512, lfSq k j = true) :
     SqStatement D23 (conjPt 2776) := by

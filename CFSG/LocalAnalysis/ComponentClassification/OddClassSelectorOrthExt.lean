@@ -77,9 +77,9 @@ theorem orth_ext_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he 
     rw [hcard, ← pow_mul, mul_comm]
   have h5 : 5 ≤ finrank (scalarAlgebra A.toLinearMap) V := by omega
   obtain ⟨-, hY₁, ⟨eY⟩⟩ := isComponent_operatorCentralizer hY
-  have hL' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent eO hY₁
+  have hL' := LocalCores.isComponent_map_mulEquiv eO hY₁
   have hq := OddSelector.commutator_orthogonalGroup_quasisimple hoddE _ hQEnd h5
-  have hrange := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hL' hq
+  have hrange := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hL' hq
   obtain ⟨τ, hτ⟩ := OddSelector.exists_sp_four_hom hoddE _ hQEnd h5
   have : Group.IsPerfect (CFSG.Assembly.LowTwoRank.StatedSp 2 (scalarAlgebra A.toLinearMap)) :=
     OddSelector.isPerfect_statedSp le_rfl hoddE

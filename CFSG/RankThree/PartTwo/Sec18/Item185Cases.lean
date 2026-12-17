@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Sec18.Item185Quot
 import CFSG.RankThree.PartTwo.Sec20.SimsFinalL2Lc
 import CFSG.GF2Type.Smith1980Orth.S4Fixed
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,11 +23,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.Assembly (IsElemAbelian)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem comm_of_elemAbelian {E : Subgroup G} (hE : IsElemAbelian 3 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 private theorem eq_one_of_mem_pCoreOf {A : Subgroup G} (hA : IsElemAbelian 3 A) {K : Subgroup G}
     {x : G} (hxA : x ∈ A) (hxO : x ∈ CFSG.Open.pCoreOf 2 K) : x = 1 := by
@@ -42,7 +40,7 @@ private theorem eq_of_mk_eq_of_mem {A K : Subgroup G} (hA : IsElemAbelian 3 A) (
     (h : QuotientGroup.mk' (CFSG.pCore 2 K) x = QuotientGroup.mk' (CFSG.pCore 2 K) y) : x = y := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at h
   have h1 := QuotientGroup.eq.mp h
-  have h2 := (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mp h1
+  have h2 := (ASVolI.burnsideJ7_mem_pCore_iff K _).mp h1
   have h3 : (x : G)⁻¹ * (y : G) ∈ A := A.mul_mem (A.inv_mem hx) hy
   have h4 : (x : G)⁻¹ * (y : G) = 1 :=
     eq_one_of_mem_pCoreOf hA h3 (by simpa using h2)
@@ -146,12 +144,6 @@ private theorem mem_actImage_of {K D : Subgroup G} {x : G}
   Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx)
 
 omit [Finite G] in
-private theorem actImage_mono {K D D' : Subgroup G} (h : D ≤ D') :
-    Sec19.SimsC198.actImage K D ≤ Sec19.SimsC198.actImage K D' := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx)))
-
-omit [Finite G] in
 private theorem actImage_sup {K D₁ D₂ : Subgroup G} (h₁ : D₁ ≤ Subgroup.normalizer (K : Set G))
     (h₂ : D₂ ≤ Subgroup.normalizer (K : Set G)) :
     Sec19.SimsC198.actImage K (D₁ ⊔ D₂) =
@@ -160,23 +152,12 @@ private theorem actImage_sup {K D₁ D₂ : Subgroup G} (h₁ : D₁ ≤ Subgrou
   rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
 
 omit [Finite G] in
-private theorem subgroupOf_zpowers_eq {K : Subgroup G} {c : G} (hc : c ∈ K) :
-    (Subgroup.zpowers c).subgroupOf K = Subgroup.zpowers (⟨c, hc⟩ : K) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-
-omit [Finite G] in
 private theorem actImage_zpowers {K : Subgroup G} {c : G}
     (hcN : c ∈ Subgroup.normalizer (K : Set G)) :
     Sec19.SimsC198.actImage K (Subgroup.zpowers c) =
       Subgroup.zpowers (Sec19.SimsC198.quotAct K ⟨c, hcN⟩) := by
   unfold Sec19.SimsC198.actImage
-  rw [subgroupOf_zpowers_eq hcN, MonoidHom.map_zpowers]
+  rw [main_subgroupOf_zpowers hcN, MonoidHom.map_zpowers]
 
 omit [Finite G] in
 private theorem actImage_self_eq_inner (K : Subgroup G) :
@@ -219,7 +200,7 @@ private theorem isElemAbelian_comap_of_injective {H Y : Type} [Group H] [Group Y
   · apply Subtype.ext
     apply hf
     simp only [Subgroup.coe_mul, map_mul]
-    exact comm_of_elemAbelian hE (Subgroup.mem_comap.mp a.2) (Subgroup.mem_comap.mp b.2)
+    exact LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hE (Subgroup.mem_comap.mp a.2) (Subgroup.mem_comap.mp b.2)
   · apply hf
     rw [map_pow, map_one]
     exact hE.2 (f x) (Subgroup.mem_comap.mp hx)
@@ -304,7 +285,7 @@ private theorem not_mem_innerAut {K : Subgroup G} {c : G}
     exact hx'
   have h1 := QuotientGroup.eq.mp hx''.symm
   have h2 : (c * y * c⁻¹)⁻¹ * ((k : G) * y * (k : G)⁻¹) ∈ CFSG.Open.pCoreOf 2 K :=
-    (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mp h1
+    (ASVolI.burnsideJ7_mem_pCore_iff K _).mp h1
   have hO' : ((k : G) * y * (k : G)⁻¹)⁻¹ * (c * y * c⁻¹) ∈ CFSG.Open.pCoreOf 2 K := by
     have e1 : ((k : G) * y * (k : G)⁻¹)⁻¹ * (c * y * c⁻¹) =
         ((c * y * c⁻¹)⁻¹ * ((k : G) * y * (k : G)⁻¹))⁻¹ := by group
@@ -424,44 +405,6 @@ theorem outerData_of {A M H : Subgroup G} {c : G} {P : Subgroup G}
       omega := omega_quot hK hBK hcN hc3 hΩ
       outer := not_mem_innerAut hcN hout }
 
-private theorem mem_normalizer_of_comm {X : Type} [Group X] {H : Subgroup X} {g : X}
-    (hg : ∀ h ∈ H, g * h = h * g) : g ∈ Subgroup.normalizer (H : Set X) := by
-  have hgi : ∀ k ∈ H, g⁻¹ * k = k * g⁻¹ := fun k hk => by
-    calc g⁻¹ * k = g⁻¹ * (k * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * k) * g⁻¹ := by rw [← hg k hk]
-      _ = k * g⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hg h hh, mul_inv_cancel_right]
-    exact hh
-  · intro hh
-    have e := hgi _ hh
-    have e2 : h = g * h * g⁻¹ := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = g * h * g⁻¹ * g⁻¹ * g := by rw [e]
-        _ = g * h * g⁻¹ := by group
-    rw [e2]
-    exact hh
-
-omit [Finite G] in
-private theorem mk_mem_normalizer_map {K B : Subgroup G} {m : K}
-    (hm : (m : G) ∈ Subgroup.normalizer (B : Set G)) :
-    QuotientGroup.mk' (CFSG.pCore 2 K) m ∈
-      Subgroup.normalizer (((B.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K)) :
-        Subgroup (K ⧸ CFSG.pCore 2 K)) : Set (K ⧸ CFSG.pCore 2 K)) := by
-  have hmS : m ∈ Subgroup.normalizer ((B.subgroupOf K : Subgroup K) : Set K) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    have e : ((m * h * m⁻¹ : K) : G) = (m : G) * (h : G) * (m : G)⁻¹ := by
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [e]
-    exact Subgroup.mem_normalizer_iff.mp hm (h : G)
-  exact Subgroup.le_normalizer_map (QuotientGroup.mk' (CFSG.pCore 2 K))
-    (Subgroup.mem_map_of_mem _ hmS)
-
 private theorem omega_inner {M K B : Subgroup G} {c : G} (hKM : K ≤ M) (hBK : B ≤ K)
     (hcK : c ∈ K) (hc3 : c ^ 3 = 1)
     (hΩ : B ≤ (Sec4.oTwoP 3 ↥(M ⊓ Subgroup.centralizer ({c} : Set G))).map
@@ -511,7 +454,7 @@ private theorem omega_inner {M K B : Subgroup G} {c : G} (hKM : K ≤ M) (hBK : 
       QuotientGroup.mk' (CFSG.pCore 2 K) (⟨c, hcK⟩ : K) * QuotientGroup.mk' (CFSG.pCore 2 K) x :=
       Subgroup.mem_centralizer_singleton_iff.mp hz
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hz'
-    have hO := (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mp
+    have hO := (ASVolI.burnsideJ7_mem_pCore_iff K _).mp
       (QuotientGroup.eq.mp hz'.symm)
     have hxc : (x : G)⁻¹ * (c⁻¹ * (x : G) * (c⁻¹)⁻¹) ∈ CFSG.Open.pCoreOf 2 K := by
       have e : (x : G)⁻¹ * (c⁻¹ * (x : G) * (c⁻¹)⁻¹) = (c * (x : G))⁻¹ * ((x : G) * c) := by
@@ -530,7 +473,7 @@ private theorem omega_inner {M K B : Subgroup G} {c : G} (hKM : K ≤ M) (hBK : 
       QuotientGroup.mk' (CFSG.pCore 2 K) x
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply]
     apply QuotientGroup.eq.mpr
-    apply (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mpr
+    apply (ASVolI.burnsideJ7_mem_pCore_iff K _).mpr
     show ((x : G) * h)⁻¹ * (x : G) ∈ CFSG.Open.pCoreOf 2 K
     have e2 : ((x : G) * h)⁻¹ * (x : G) = h⁻¹ := by group
     rw [e2]
@@ -592,7 +535,7 @@ theorem false_of_inner {A M H : Subgroup G} {c : G} {P : Subgroup G}
           (QuotientGroup.mk' (CFSG.pCore 2 K)) := by
       rw [← hC.planeQ8.eq_sup]
     rw [e, Subgroup.subgroupOf_sup (Subgroup.zpowers_le.mpr hcK) hBK, Subgroup.map_sup,
-      subgroupOf_zpowers_eq hcK, MonoidHom.map_zpowers]
+      main_subgroupOf_zpowers hcK, MonoidHom.map_zpowers]
   have hcB : QuotientGroup.mk' (CFSG.pCore 2 K) (⟨c, hcK⟩ : K) ∉
       ((A ⊓ inSubgroup perfectResidual H).subgroupOf K).map
         (QuotientGroup.mk' (CFSG.pCore 2 K)) := by
@@ -617,7 +560,7 @@ theorem false_of_inner {A M H : Subgroup G} {c : G} {P : Subgroup G}
       have hz := Subgroup.mem_center_iff.mp hxZ
         (QuotientGroup.mk' (CFSG.pCore 2 K) (⟨m⁻¹, hk⟩ : K))
       rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hz
-      have h2 := (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mp
+      have h2 := (ASVolI.burnsideJ7_mem_pCore_iff K _).mp
         (QuotientGroup.eq.mp hz)
       have e : ((((⟨m⁻¹, hk⟩ : K) * a)⁻¹ * (a * (⟨m⁻¹, hk⟩ : K)) : K) : G) =
           (a : G)⁻¹ * m * (a : G) * m⁻¹ := by
@@ -649,12 +592,12 @@ theorem false_of_inner {A M H : Subgroup G} {c : G} {P : Subgroup G}
       obtain ⟨b, hb, o, ho, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
       have ho1 : QuotientGroup.mk' (CFSG.pCore 2 K) o = 1 := (QuotientGroup.eq_one_iff o).mpr ho
       rw [map_mul, ho1, mul_one]
-      refine mem_normalizer_of_comm ?_
+      refine normalizer_of_commute ?_
       intro h hh
-      exact comm_of_elemAbelian (G := K ⧸ CFSG.pCore 2 K) hAeab
+      exact LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem (X := K ⧸ CFSG.pCore 2 K) hAeab
         (Subgroup.mem_map_of_mem _ hb) (hBAhat hh)
     rw [map_mul]
-    exact mul_mem hy' (mk_mem_normalizer_map (hC.normalizer_le hm))
+    exact mul_mem hy' (CGT.PushingUpLit.ThmOne.mk_oTwo_mem_normalizer_map (hC.normalizer_le hm))
   have hΩX := omega_inner hKM hBK hcK hc3 hΩ
   exact hIn (K ⧸ CFSG.pCore 2 K) (rankHyp_of_mem hM hK) _ _ _ hAeab hAcard hBAhat hBcard
     hsup hcB hcenter hnorm hΩX

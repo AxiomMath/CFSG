@@ -12,11 +12,6 @@ open CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.RankThree.PartTwo.Census Mat
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem two_ne_zero_of_charP {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h0
-  have := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h0)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp this)
-
 theorem le_localRank_PSL_of_unipotent [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (s : Fin n → K) (hs : ∀ i, s i * s i = 1) (hdet : (diagonal s).det = 1) {i₀ j₀ : Fin n}
     (hij : s i₀ ≠ s j₀) {W : Type} [AddCommGroup W] (X : W →+ Matrix (Fin n) (Fin n) K)

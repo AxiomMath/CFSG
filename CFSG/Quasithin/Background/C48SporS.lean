@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C48SporSetup
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,38 +33,6 @@ theorem commutator_kStar {H K : Subgroup G} (hK : CFSG.Open.IsComponentOf K H) :
   rw [_root_.commutator_def]
   apply Subgroup.map_injective (img (sporN H K) K).subtype_injective
   rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, himg]
-
-theorem eq_bot_of_normal_of_isPGroup {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (hperf : commutator S = ⊤) {P : Subgroup S} (hP : P.Normal) (hP2 : IsPGroup 2 ↥P) :
-    P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with h | h
-  · exact h
-  · exfalso
-    have hS : IsPGroup 2 S := by
-      rw [h] at hP2
-      exact hP2.of_equiv Subgroup.topEquiv
-    have hnt : Nontrivial S := IsSimpleGroup.toNontrivial
-    have hZ := hS.center_nontrivial
-    have hZtop : Subgroup.center S = ⊤ := by
-      rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h' | h'
-      · obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := hZ
-        rw [h', Subgroup.mem_bot] at ha hb
-        exact absurd (Subtype.ext (ha.trans hb.symm)) hab
-      · exact h'
-    have hcomm : commutator S = ⊥ := by
-      rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      exact Subgroup.mem_center_iff.mp (hZtop ▸ Subgroup.mem_top x) y
-    obtain ⟨a, b, hab⟩ := hnt
-    apply hab
-    have h1 : (⊤ : Subgroup S) = ⊥ := hperf.symm.trans hcomm
-    have ha : a ∈ (⊥ : Subgroup S) := h1 ▸ Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup S) := h1 ▸ Subgroup.mem_top b
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
 
 theorem not_isC134Case_two {A : Type} [Group A] [Finite A] {S R' : Subgroup A} (hSn : S.Normal)
     [IsSimpleGroup ↥S] (hperf : commutator ↥S = ⊤) : ¬ IsC134Case 2 (S ⊔ R') R' S := by

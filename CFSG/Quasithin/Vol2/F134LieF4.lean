@@ -35,7 +35,7 @@ theorem false_of_twistedF4 {X : Type} [Group X] [Finite X] {n : ℕ}
   have hUφ₀ : IsSylowOf 2 (U.map φ₀) (F4.reeGamma K a) := by
     rw [← hφ₀r]
     exact isSylowOf_map_injective φ₀ hφ₀i hU'
-  obtain ⟨g, hg, hgU⟩ := exists_mem_eq_map_conj_of_isSylowOf hUφ₀ hU₀
+  obtain ⟨g, hg, hgU⟩ := SteinbergBS.isSylowOf_exists_map_conj hUφ₀ hU₀
   set φ : X →* ModGL F4.tag K := (MulAut.conj g).toMonoidHom.comp φ₀ with hφ
   have hφi : Function.Injective φ := (MulAut.conj g).injective.comp hφ₀i
   have hφU : U.map φ = F4.reeFixedPosUnipotent K a := by

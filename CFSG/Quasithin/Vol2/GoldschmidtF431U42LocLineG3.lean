@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocLineG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem pre1_props {g : G} {W : Subgroup G} (hWab : ∀ x ∈ W, ∀ y ∈ W, x 
     Nat.card (C.pre1 (W.map (MulAut.conj g⁻¹).toMonoidHom)) = Nat.card W := by
   have hmem : ∀ x, x ∈ W.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ W := by
     intro x
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     simp
   refine ⟨?_, ?_, ?_⟩
   · intro a ha b hb

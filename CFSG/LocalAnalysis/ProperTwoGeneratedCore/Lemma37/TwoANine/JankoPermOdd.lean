@@ -148,10 +148,10 @@ theorem card_eq_eightyOne_of_odd_alt {B : Subgroup (alternatingGroup (Fin 9))}
   exact card_eq_eightyOne_of_odd hodd h81
 
 theorem card_support_le_six {g : Perm (Fin 9)} (h0 : g 0 = 0) (h1 : g 1 = 1) (h2 : g 2 = 2) :
-    #g.support ≤ 6 := by
-  have hsub : g.support ⊆ (univ : Finset (Fin 9)) \ {0, 1, 2} := by
+    #g.supportFinset ≤ 6 := by
+  have hsub : g.supportFinset ⊆ (univ : Finset (Fin 9)) \ {0, 1, 2} := by
     intro i hi
-    rw [Perm.mem_support] at hi
+    rw [Perm.mem_supportFinset_iff] at hi
     simp only [mem_sdiff, mem_univ, mem_insert, mem_singleton, true_and]
     rintro (rfl | rfl | rfl) <;> contradiction
   exact (card_le_card hsub).trans (by decide)
@@ -159,7 +159,7 @@ theorem card_support_le_six {g : Perm (Fin 9)} (h0 : g 0 = 0) (h1 : g 1 = 1) (h2
 theorem card_dvd_nine_or_eq_five_of_odd {B : Subgroup (Perm (Fin 9))}
     (hB : ∀ g ∈ B, g 0 = 0 ∧ g 1 = 1 ∧ g 2 = 2) (hodd : Odd (Nat.card B)) :
     Nat.card B ∣ 9 ∨ Nat.card B = 5 := by
-  have hsupp : ∀ g ∈ B, #g.support ≤ 6 := fun g hg =>
+  have hsupp : ∀ g ∈ B, #g.supportFinset ≤ 6 := fun g hg =>
     card_support_le_six (hB g hg).1 (hB g hg).2.1 (hB g hg).2.2
   have h315 := card_dvd_of_odd_of_forall_apply_eq hodd fun g hg => (hB g hg).1
   have h7 : ¬ 7 ∣ Nat.card B := by

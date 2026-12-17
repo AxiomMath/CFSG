@@ -105,8 +105,8 @@ theorem uc22p22yd_two_factors (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D C
     hNb.1.2.1 k l hkl x (hAk hx) y (hBl hy)
   have ha' : orderOf (a : MBar D.M D.U) = r := by rw [Subgroup.orderOf_coe]; exact ha
   have hb' : orderOf (b : MBar D.M D.U) = r := by rw [Subgroup.orderOf_coe]; exact hb
-  have hAel : IsElemAbelian r A := isElemAbelian_zpowers (by rw [← ha']; exact pow_orderOf_eq_one _)
-  have hBel : IsElemAbelian r B := isElemAbelian_zpowers (by rw [← hb']; exact pow_orderOf_eq_one _)
+  have hAel : IsElemAbelian r A := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← ha']; exact pow_orderOf_eq_one _)
+  have hBel : IsElemAbelian r B := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hb']; exact pow_orderOf_eq_one _)
   have hYel : IsElemAbelian r (A ⊔ B) := hAel.sup_of_commute hBel hcomm
   have hinf : A ⊓ B = ⊥ := by
     rw [eq_bot_iff]

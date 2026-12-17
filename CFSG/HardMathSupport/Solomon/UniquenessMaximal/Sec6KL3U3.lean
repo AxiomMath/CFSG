@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Lin
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Uni
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Two
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -65,11 +66,11 @@ theorem field_inner_trivial_of_isLThreeEps {Y : Type} [Group Y] [Finite Y] (hY :
   have key : Subgroup.center Y = ⊥ → MulAut.conj y = 1 := fun hZ =>
     eq_one_of_centerDescend_eq_one_of_center_bot hZ hcd
   rcases hY with ⟨F, _, _, -, ⟨e⟩⟩ | ⟨F, _, _, q, hcard, -, ⟨e⟩⟩
-  · exact key (center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (psiO F))
+  · exact key (GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (psiO F))
       (CFSG.GH74.KGroups.L3Eps.center_projectiveSL_three_eq_bot))
   · obtain ⟨p, f, rfl, ⟨hF⟩⟩ := exists_unitaryFieldData hcard
     by_cases hq : 2 < p ^ f
-    · exact key (center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (psuO hF).symm)
+    · exact key (GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (psuO hF).symm)
         (center_unitaryPSU_three_eq_bot hF hq))
     · have h2 := pow_eq_two_of_not_two_lt hF hq
       have hsolY : Group.IsSolvable Y := by

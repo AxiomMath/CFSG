@@ -46,9 +46,9 @@ theorem stepE_F4 (h1332 : Stmt13_3_2_F4) (h1336 : A6.Stmt13_3_6_F4) (h37 : A37Fo
     hUK (le_bot_iff.1 (h ▸ commutator_mono (S.U_omega hQ) le_rfl))
 
   have hKsub := subnormal_of_mem_cComp hK
-  have hKc : CharTwo K := charTwo_of_isSubnormal' S.charTwo_G1 hKsub
+  have hKc : CharTwo K := charTwo_of_isSubnormal_of_charTwo S.charTwo_G1 hKsub
   have hK2 : K = oTwoUpper K :=
-    le_antisymm (perfect_le_oTwoUpper le_rfl (Subgroup.isPerfect_iff.2 hKperf)) (oTwoUpper_le K)
+    le_antisymm (B1Red.perfect_le_oTwoUpper' le_rfl (Subgroup.isPerfect_iff.2 hKperf)) (oTwoUpper_le K)
   have hKX : IsXClass K := ⟨hKne, hK2, hKc⟩
   have hVK : VY K ≠ ⊥ := (a4_9 hKX hKsub).1 hΩK
 
@@ -70,7 +70,7 @@ theorem stepE_F4 (h1332 : Stmt13_3_2_F4) (h1336 : A6.Stmt13_3_6_F4) (h37 : A37Fo
   obtain ⟨-, ⟨hTK, -, hMK, huniqK⟩, -, -⟩ := h1332 G T L S.h13 K hfK
 
   have hloc : IsTwoLocal H := ⟨fsuV1 T V, S.V1_ne, S.isP_V1, rfl⟩
-  obtain ⟨M'', hM'', hHM''⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M'', hM'', hHM''⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM''K := huniqK M'' hM'' (hKT.trans hHM'')
   have hHK : H ≤ normalizer (K : Set G) := hM''K ▸ hHM''
   have hHM : ¬ H ≤ normalizer (L : Set G) := by

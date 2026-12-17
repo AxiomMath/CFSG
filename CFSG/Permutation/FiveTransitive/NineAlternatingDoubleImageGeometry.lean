@@ -60,13 +60,13 @@ theorem fixed_five_of_centralizer_five_dvd
     (hfive : 5 ∣ Nat.card (Subgroup.centralizer ({p} : Set (Equiv.Perm E)))) :
     Nat.card (Function.fixedPoints p) = 5 := by
   have hd := SimpleActionEven.four_dvd_support_of_even_involution p hp hsign
-  have hb := Finset.card_le_univ p.support
+  have hb := Finset.card_le_univ p.supportFinset
   rw [← Nat.card_eq_fintype_card, hE] at hb
-  have hpos : 0 < p.support.card := by
+  have hpos : 0 < p.supportFinset.card := by
     apply Nat.pos_of_ne_zero
     intro hz
-    exact hne (Equiv.Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp hz))
-  have hcases : p.support.card = 4 ∨ p.support.card = 8 := by omega
+    exact hne (Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp hz))
+  have hcases : p.supportFinset.card = 4 ∨ p.supportFinset.card = 8 := by omega
   rcases hcases with hfour | height
   · rw [Nat.card_eq_fintype_card, p.card_fixedPoints, p.sum_cycleType, hfour,
       ← Nat.card_eq_fintype_card, hE]

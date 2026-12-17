@@ -200,7 +200,7 @@ theorem c24_2_of_frame [IsSimpleGroup G] {K K' : Subgroup G} {S : Sylow 2 G}
     rw [hKm] at this
     exact (hj.eq this).symm
   have hbinv : b⁻¹ = z * b := by
-    have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hb.1 ob
+    have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hb.1 ob
     exact (eq_inv_of_mul_eq_one_left (by rw [mul_assoc, hbb, hz.sq])).symm
   rcases hu₁ with hu₁ | hu₁
   · refine ⟨m⁻¹, Subgroup.inv_mem _ hm, ?_⟩

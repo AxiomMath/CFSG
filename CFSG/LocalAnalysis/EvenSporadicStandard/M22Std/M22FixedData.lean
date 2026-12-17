@@ -17,7 +17,7 @@ theorem fixedCheck_spec :
       TabCheck.comm g tTab = true) ∧
     (∀ x ∈ elemTabs 1, (∀ g ∈ stabTabs, tmul g x = tmul x g ∨
       tmul g x = tmul (tmul x tTab) g) → x = tTab) := by
-  have h := Certificates.certificate24783
+  have h := CertificateChecks.Batch24783.fixedCheck_0
   simp only [fixedCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h
 

@@ -33,7 +33,7 @@ theorem EGeom.EUniData.LB_le_Lgen_and_map_eq (d : EUniData M Q Z B M₀ ψ φ Γ
   have hLM' : Lgen M (LB M Q B) ≤ M := CFSG.RankThree.GF2n.Stroth80.Lgen_le hLM
   have hQLB : Q ≤ LB M Q B := (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M))
   have hQL : Q ≤ Lgen M (LB M Q B) :=
-    hQLB.trans (CFSG.RankThree.GF2n.Stroth80.le_Lgen_self M (LB M Q B))
+    hQLB.trans (le_Lgen_aux M (LB M Q B))
   have hQX : Q ≤ LB M Q X := (le_sup_left : Q ≤ Q ⊔ (QB X ⊓ M))
   have hlift : ∀ u ∈ conjSub g U₀, ∃ t : Lgen M (LB M Q B), (t : G) ∈ LB M Q X ∧ φ t = u := by
     intro u hu
@@ -76,13 +76,6 @@ section FrameA
 
 variable {G : Type} [Group G]
 
-private theorem s81j_exists_conj_of_isZConjugate {Z A X : Subgroup G} (hA : IsZConjugate Z A)
-    (hX : IsZConjugate Z X) : ∃ g : G, X = conjSubgroup g A := by
-  obtain ⟨y, rfl⟩ := hA
-  obtain ⟨g₀, rfl⟩ := hX
-  refine ⟨g₀ * y⁻¹, ?_⟩
-  rw [← conjSubgroup_mul, inv_mul_cancel_right]
-
 theorem e3l_special_pair_le_inf [Finite G]
     (hFE1 : Smith24E3LUniformStatement) (hTacit : ETacitE3LStatement)
     (h34 : Stroth34Statement) {M Q Z B : Subgroup G} (IH : Smith1981Below (Nat.card G))
@@ -106,9 +99,9 @@ theorem e3l_special_pair_le_inf [Finite G]
   have hXQ : X ≤ QB A := (hAc.le_QB_iff H hXz).mpr hAX
   have hZQA : Z ≤ QB A := (hAc.le_QB_iff H hZz).mpr (by rw [H.QB_Z]; exact hAQ)
   have hXc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A X :=
-    ⟨hHA, s81j_exists_conj_of_isZConjugate hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
   have hZc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A Z :=
-    ⟨hHA, s81j_exists_conj_of_isZConjugate hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
   have hBc := hcA.ctx
   obtain ⟨K, _, _, _, γ, M₀, hg⟩ := stroth_globalModelData hHA
   obtain ⟨ψ, φ, d⟩ := hFE1 G (conjSubgroup y M) (conjSubgroup y Q) A (conjSubgroup y B) IH

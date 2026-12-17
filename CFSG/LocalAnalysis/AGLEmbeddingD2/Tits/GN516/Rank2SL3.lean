@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.QuasisimpleTwoNonab
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,11 +48,6 @@ noncomputable def sl3_center_equiv :
   have := SpecialLinearGroup.center_equiv_rootsOfUnity' (n := Fin 3) (R := F) 0
   rw [Fintype.card_fin] at this
   exact this
-
-omit [Fintype F] in
-theorem sl3_center_card_le : Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) F)) ≤ 3 := by
-  rw [Nat.card_congr (sl3_center_equiv F).toEquiv]
-  exact card_rootsOfUnity F 3
 
 theorem sl3_center_card_le_units :
     Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) F)) ≤ Fintype.card F - 1 := by

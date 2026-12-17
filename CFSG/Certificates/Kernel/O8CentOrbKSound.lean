@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Native
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -88,7 +89,7 @@ theorem centInCheck_of_orbCertK {gs gs₂ : Array (ℕ × ℕ)} {E E₂ : Enum} 
     Subgroup.eq_of_le_of_card_ge hKZ (by rw [hK']; exact hZle)
   simp only [centInCheck, Array.all_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq]
   intro i hi
-  rw [← getD_mem hi]
+  rw [← KS.Prim77.getD_of_lt hi]
   by_cases hcm : mulK (E.keys.getD i 0) b = mulK b (E.keys.getD i 0)
   · right
     obtain ⟨x, hx, hr⟩ := Enum.exists_mem hE i hi

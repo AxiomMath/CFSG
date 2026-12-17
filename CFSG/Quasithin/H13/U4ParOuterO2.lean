@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U4ParOuter
 public import CFSG.Quasithin.H13.U4ParYAmalgam
 public import CFSG.Quasithin.H13.U4ParTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,26 +15,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.BorelTits
 
 variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
-
-omit h in
-theorem exists_mul_eq_of_mem_sup_of_le_normalizer {Y : Type} [Group Y] {N H : Subgroup Y}
-    (hH : H ≤ Subgroup.normalizer (N : Set Y)) {x : Y} (hx : x ∈ N ⊔ H) :
-    ∃ n ∈ N, ∃ y ∈ H, n * y = x := by
-  let X : Subgroup Y :=
-    { carrier := {g | ∃ n ∈ N, ∃ y ∈ H, n * y = g}
-      one_mem' := ⟨1, N.one_mem, 1, H.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨n₁, hn₁, y₁, hy₁, rfl⟩ ⟨n₂, hn₂, y₂, hy₂, rfl⟩
-        refine ⟨n₁ * (y₁ * n₂ * y₁⁻¹), N.mul_mem hn₁
-          ((Subgroup.mem_normalizer_iff.mp (hH hy₁) n₂).mp hn₂), y₁ * y₂, H.mul_mem hy₁ hy₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨n, hn, y, hy, rfl⟩
-        refine ⟨y⁻¹ * n⁻¹ * y⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (hH (H.inv_mem hy)) n⁻¹).mp
-          (N.inv_mem hn), y⁻¹, H.inv_mem hy, ?_⟩
-        group }
-  exact (sup_le (fun n hn => ⟨n, hn, 1, H.one_mem, mul_one n⟩)
-    (fun y hy => ⟨1, N.one_mem, y, hy, one_mul y⟩) : N ⊔ H ≤ X) hx
 
 theorem frobElt_apply (g : hypSU h 2 0) (i j : Ix) :
     (((frobElt h g : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) i j =
@@ -93,7 +75,7 @@ theorem frobElt_mul_inv_mem_radQ {ℓ : hypSU h 2 0} (hℓ : ℓ ∈ perfectCore
   have hℓ' := parH_le_radQ_sup h (perfectCore_parP_le_parH h hℓ)
   have hN : (levHom h).range ≤ Subgroup.normalizer (radQ h : Set (hypSU h 2 0)) :=
     (levHom_le_parP h).trans (parP_le_normalizer_radQ h)
-  obtain ⟨s, hs, l, ⟨A, rfl⟩, rfl⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer hN hℓ'
+  obtain ⟨s, hs, l, ⟨A, rfl⟩, rfl⟩ := sixK_mem_sup_factor hN hℓ'
   have hf : frobElt h (s * levHom h A) = frobElt h s * levHom h A := by
     rw [← frob_apply, map_mul, frob_apply, frob_apply, frobElt_levHom]
   rw [hf]
@@ -108,11 +90,6 @@ theorem pCoreOf_perfectCore_parP2_eq (hm : 2 ≤ m) :
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (radQ2_le_perfectCore_parP2 h hm)).mpr
       ((perfectCore_le _).trans (parP2_le_normalizer_radQ2 h)))
     ((pCoreOf_isPGroup 2 (parP2 h)).to_le (radQ2_le_pCoreOf_parP2 h))
-
-theorem rho2_eq_one_of_mem_radQ2 {g : hypSU h 2 0} (hg : g ∈ radQ2 h) : rho2 h g = 1 := by
-  obtain ⟨a1, a2, a3, a4, -⟩ := hg
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rho2, a1, a2, a3, a4]
 
 @[expose] noncomputable def frobFix : Subgroup (hypSU h 2 0) where
   carrier := {g | frobElt h g = g}
@@ -268,7 +245,7 @@ theorem pCoreOf_normalizer_parP (hm : 2 ≤ m) [Finite Ŷ] (hψ : Function.Injec
     have hct := chi_mul_inv h htP
     have hchit : chi h t = a := by
       simp [chi, ht, coe_torElt, torMat, torDiag]
-    have hb : h.bar a = a⁻¹ := bar_eq_inv_of_bar_mul h ha
+    have hb : h.bar a = a⁻¹ := LieType.SeitzGeneration.singerUF_bar_eq_inv h ha
     have ha0 := ne_zero_of_bar_mul h ha
     rw [hchit] at hct hchi
     rw [hb] at hchi
@@ -383,7 +360,7 @@ theorem pCoreOf_normalizer_parP2 (hm : 2 ≤ m) [Finite Ŷ] (hψ : Function.Inje
     rw [hcomp] at hg
     have hgeq := hψ hg
     rw [hgeq] at hgQ
-    have hrho := rho2_eq_one_of_mem_radQ2 h hgQ
+    have hrho := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.rho2_eq_one_of_mem_radQ2 h hgQ
     have hfP : frob h l ∈ parP2 h := frobElt_mem_parP2 h hlP
     have hpi : p⁻¹ ∈ parP2 h := (parP2 h).inv_mem hpP
     have hli : l⁻¹ ∈ parP2 h := (parP2 h).inv_mem hlP
@@ -443,7 +420,7 @@ theorem pCoreOf_perfectCore_sup_zpowers (hm : 2 ≤ m) [Finite Ŷ] (hψ : Functi
       (mem_normalizer_map_of_frob h hact fun g hg => frobElt_mem_radQ h hg)
   have hy2' : y₀ ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two, hy2]
   have hC2 : IsPGroup 2 C :=
-    IsPGroup.to_sup_of_normal_left' ((radQ_isPGroup h).map ψ) (isPGroup_zpowers_of_pow hy2') hyQ
+    IsPGroup.to_sup_of_normal_left' ((radQ_isPGroup h).map ψ) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hy2') hyQ
   have hCX : C ≤ X := sup_le_sup_right (Subgroup.map_mono hQc) _
   have hQN : ∀ g ∈ (parP h).map ψ, g ∈ Subgroup.normalizer
       (((radQ h).map ψ : Subgroup Ŷ) : Set Ŷ) := fun g hg =>
@@ -494,7 +471,7 @@ theorem pCoreOf_perfectCore_sup_zpowers (hm : 2 ≤ m) [Finite Ŷ] (hψ : Functi
           Subgroup.inf_normalizer_le_normalizer_inf)) ((pCoreOf_isPGroup 2 X).to_le inf_le_left)
     rwa [pCoreOf_map_of_inj hψ, pCoreOf_perfectCore_parP h hm] at h1
   intro r hr
-  obtain ⟨n, hn, y, hy, rfl⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer hyN (hRX hr)
+  obtain ⟨n, hn, y, hy, rfl⟩ := sixK_mem_sup_factor hyN (hRX hr)
   have hyC : y ∈ C := Subgroup.mem_sup_right hy
   have hnR : n ∈ R := by
     have e : n = n * y * y⁻¹ := by group

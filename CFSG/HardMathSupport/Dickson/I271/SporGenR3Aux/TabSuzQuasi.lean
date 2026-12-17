@@ -37,7 +37,7 @@ theorem splitShapeAt_of_centralizer_equiv {k : Q} {T : Type} [Group T]
     (hZ : IsPGroup 3 ↥(Subgroup.center T)) (hp : 3 ∣ Nat.card T)
     (hleaf : LeafType 3 (T ⧸ Subgroup.center T)) : SplitShapeAt 3 k := by
   set C := Subgroup.centralizer ({k} : Set Q) with hC
-  have hq' : CFSG.Open.IsQuasisimple ↥C := isQuasisimple_of_mulEquiv' e.symm hq
+  have hq' : CFSG.Open.IsQuasisimple ↥C := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have ec : ↥(Subgroup.center ↥C) ≃* ↥(Subgroup.center T) :=
     ((Subgroup.center ↥C).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr (Subgroup.map_center_eq e))

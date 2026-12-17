@@ -51,3 +51,28 @@ structure F6Facts (zp y0 : Equiv.Perm (Fin 1755)) : Prop where
       ¬ ∃ d ∈ KH zp, ∀ g ∈ KH zp, θ (θ (θ g)) = d * g * d⁻¹
 
 end CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
+
+public theorem inA_mul (a b : Equiv.Perm (Fin 1755)) : inA a * inA b = inA (a * b) := by
+  simp [inA]
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
+
+public theorem inA_inv (a : Equiv.Perm (Fin 1755)) : (inA a)⁻¹ = inA a⁻¹ := by
+  simp [inA]
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
+open Subgroup
+open CFSG.Sporadic.Schreier.Tits
+
+public theorem inA_mem_Am {a : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA) : inA a ∈ Am :=
+  Subgroup.mem_prod.2 ⟨Subgroup.mem_top _, ha⟩
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Thm49E

@@ -9,24 +9,6 @@ namespace CFSG.StandardType.InnerDiagSU
 open Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.Universal.Unitary.SUExtras
   CFSG.LieType.BorelTits
 
-private theorem suTwo_two_scalar {F : Type} [Field F] {M : Matrix (Fin 2) (Fin 2) F}
-    (h1 : M * longRootMatrix (0 : Fin 2) (1 : F) = longRootMatrix 0 1 * M)
-    (h2 : M * longRootMatrix (1 : Fin 2) (1 : F) = longRootMatrix 1 1 * M) :
-    ∃ c : F, M = Matrix.scalar (Fin 2) c := by
-  have e1 := congrFun (congrFun h1 0) 0
-  have e2 := congrFun (congrFun h1 0) 1
-  have e3 := congrFun (congrFun h2 0) 0
-  simp [longRootMatrix, Matrix.mul_apply, Fin.sum_univ_two] at e1 e2 e3
-  have h10 : M 1 0 = 0 := e1
-  have h01 : M 0 1 = 0 := e3
-  have h11 : M 1 1 = M 0 0 := by
-    have h := e2
-    rw [e3, zero_add, add_zero] at h
-    exact h.symm
-  refine ⟨M 0 0, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, h10, h01, h11]
-
 private theorem suTwo_center_scalar {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     {z : SU (unitaryInvolution F 2 f) 2} (hz : z ∈ Subgroup.center _) :
     ∃ c : F, mat (unitaryInvolution F 2 f) 2 z = Matrix.scalar (Fin 2) c := by
@@ -187,9 +169,9 @@ private theorem suTwo_exists_diagJ_of_torus {F : Type} [Field F] [Finite F] [Cha
       ∀ u, x⁻¹ * ψ u * x = ψ (conjSU (diagJ d hd) (isJUnitary_diagJ d hd) u) := by
   have hσ := unitaryInvolution_involutive hF
   have hsr : (Pi.single (0 : Fin (2 / 2)) 1 : Fin (2 / 2) → ℤ) ∈ (rootDatum hF 2).roots :=
-    single_mem_roots (D := rootDatum hF 2) (0 : Fin (2 / 2))
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := rootDatum hF 2) (0 : Fin (2 / 2))
   have hnr : (-Pi.single (0 : Fin (2 / 2)) 1 : Fin (2 / 2) → ℤ) ∈ (rootDatum hF 2).roots :=
-    neg_single_mem_roots (D := rootDatum hF 2) (0 : Fin (2 / 2))
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := rootDatum hF 2) (0 : Fin (2 / 2))
   obtain ⟨h₁, hh₁, hz₁⟩ := hx _ hsr
   obtain ⟨h₂, hh₂, hz₂⟩ := hx _ hnr
   obtain ⟨hd₁, huni₁⟩ := eq_diagonal_of_mem_ggTorus hF hh₁

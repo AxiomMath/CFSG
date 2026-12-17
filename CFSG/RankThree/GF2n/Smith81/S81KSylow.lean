@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionLevi
 public import CFSG.RankThree.GF2n.Smith81.S81XD6Def
 public import CFSG.RankThree.GF2n.Smith81.S81E7Cent
+import CFSG.Shared.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
 
 public section
 
@@ -66,7 +67,7 @@ theorem psiD_map_posPerpU :
       obtain ⟨hβP, hpos⟩ := mem_posPerpRoots_perp hβ
       have hβR : IsRoot .E7 β := (perp_iff.1 hβP).1
       have hMem : pinnedElt .E7 β c ∈ M := by
-        rw [hM, e7Psi_pinnedElt' hβR c, mem_ULG]
+        rw [hM, GF2Type.SmithTypeE.E8.e7Psi_pinnedElt hβR c, mem_ULG]
         exact Subgroup.subset_closure ⟨β, hβR, hβP.2, hpos, c, rfl⟩
       exact Subgroup.mem_map_of_mem (adjointGroup .E7 K).subtype hMem
     have hle : posPerpU K ≤ M := by
@@ -96,7 +97,7 @@ theorem psiD_map_posPerpU :
         exact Subgroup.mem_iSup_of_mem β (Subgroup.mem_iSup_of_mem hmemP
           (Subgroup.subset_closure ⟨c, rfl⟩))
       have h1 : psiD K ⟨pinnedElt .E7 β c, hD⟩ = e7Data_valid.xm K β c :=
-        e7Psi_pinnedElt' hβR c
+        GF2Type.SmithTypeE.E8.e7Psi_pinnedElt hβR c
       exact ⟨e7Data_valid.xm K β c, ⟨⟨pinnedElt .E7 β c, hD⟩, Subgroup.mem_subgroupOf.2 hU, h1⟩,
         rfl⟩
     obtain ⟨z, hz, hzx⟩ := Subgroup.mem_map.1 (hgen hx)

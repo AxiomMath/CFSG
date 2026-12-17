@@ -29,7 +29,7 @@ theorem chev2_not_card_2520 {S : Type} [Group S] [Finite S] (hch : IsChevSimple 
   · obtain ⟨t, n, f, hX⟩ := chev2_onLie_lieModel h
     exact CFSG.ComponentClassification.CatFC.not_lieModel_two_card_2520
       CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput hS
-      (CFSG.SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hX) hX
+      (Blueprint.LieModel.admissible hX) hX
   · have := card_mem_ambiguous h
     omega
 
@@ -38,7 +38,7 @@ theorem chev2_not_card_443520 {S : Type} [Group S] [Finite S] (hch : IsChevSimpl
   rcases hch with h | h
   · obtain ⟨t, n, f, hX⟩ := chev2_onLie_lieModel h
     exact CFSG.LocalAnalysis.GLTheoremA.i112d_not_lieModel_two_card_443520 hS
-      (CFSG.SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hX) hX
+      (Blueprint.LieModel.admissible hX) hX
   · have := card_mem_ambiguous h
     omega
 

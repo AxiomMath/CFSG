@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Alg
 public import CFSG.Quasithin.H13.A6Nu
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,21 +21,13 @@ theorem cols4_mulVec (a b c d x : Fin 4 → ZMod 2) :
   simp [cols4, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
   ring
 
-theorem zmodTwo_cases : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by
-  decide
-
-theorem add_self_vec4 (x : Fin 4 → ZMod 2) : x + x = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  rcases zmodTwo_cases (x i) with h | h <;> rw [h] <;> decide
-
 theorem eq_of_add_eq_zero_vec4 {x y : Fin 4 → ZMod 2} (h : x + y = 0) : x = y := by
-  have e : x = x + y + y := by rw [add_assoc, add_self_vec4, add_zero]
+  have e : x = x + y + y := by rw [add_assoc, A2_add_self, add_zero]
   rw [e, h, zero_add]
 
 theorem pair_indep4 {v w : Fin 4 → ZMod 2} (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v ≠ w) {s t : ZMod 2}
     (h : s • v + t • w = 0) : s = 0 ∧ t = 0 := by
-  rcases zmodTwo_cases s with rfl | rfl <;> rcases zmodTwo_cases t with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
   · exact ⟨rfl, rfl⟩
   · simp only [zero_smul, one_smul, zero_add] at h
     exact absurd h hw

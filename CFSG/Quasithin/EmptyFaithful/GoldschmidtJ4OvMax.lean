@@ -19,7 +19,7 @@ theorem hj_maximal
     by_contra hcon
     simp only [not_exists, not_and, not_not] at hcon
     exact hne (le_antisymm (fun x hx => hcon x hx) hD)
-  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := exists_rep hF d
+  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := J4Facts.cosets hF d
   have hℓ0 : ℓ ≠ 0 := by
     rintro rfl
     apply hdH
@@ -43,7 +43,7 @@ theorem hj_maximal
       · subst hk2; exact h2
       · exact sup_le hD ((Subgroup.zpowers_le).2 h2) (hfrom k hk hk0 hk2)
   refine eq_top_iff.2 fun g _ => ?_
-  obtain ⟨k, hk, a, ha, a', ha', rfl⟩ := exists_rep hF g
+  obtain ⟨k, hk, a, ha, a', ha', rfl⟩ := J4Facts.cosets hF g
   exact D.mul_mem (D.mul_mem (hD ha) (hall k hk)) (hD ha')
 
 end CFSG.Quasithin.J4Ov

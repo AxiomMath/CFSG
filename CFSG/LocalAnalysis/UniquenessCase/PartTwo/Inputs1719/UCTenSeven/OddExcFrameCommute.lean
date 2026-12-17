@@ -21,70 +21,6 @@ open CFSG.LieType.Steinberg.Exceptional (twistedE6Datum twistedE6Group)
 open scoped MatrixGroups
 
 
-private theorem excCommute_commutes_map_zpowers
-    {K X : Type} [Group K] [Group X] {ι : Type} {A : ι → Subgroup K} {ψ : K →* X}
-    {b : X} (hcomm : ∀ k, ∀ x ∈ (A k).map ψ, Commute x b) :
-    ∀ k, Commutes ((A k).map ψ) (Subgroup.zpowers b) := by
-  intro k u hu v hv
-  obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hu
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp hv
-  rw [← hz]
-  exact (hcomm k (ψ a) (Subgroup.mem_map_of_mem ψ ha)).zpow_right z
-
-private theorem excCommute_exists_conj_family
-    {K X : Type} [Group K] [Group X] [Finite X]
-    {q : ℕ} {ι : Type} {A : ι → Subgroup K} {ψ : K →* X}
-    (hAfund : ∀ k, IsFundamentalOver q ((A k).map ψ))
-    (hAcomm : ∀ i j, i ≠ j → Commutes ((A i).map ψ) ((A j).map ψ))
-    (P : Sylow 2 X) :
-    ∃ c : X, ∀ k, (A k).map ((MulAut.conj c).toMonoidHom.comp ψ) ∈
-      F14.FunSet (fundPred q) X (P : Subgroup X) := by
-  have hnorm : ∀ i j, (A j).map ψ ≤ Subgroup.normalizer ((A i).map ψ : Set X) := by
-    intro i j
-    by_cases hij : i = j
-    · subst j
-      exact Subgroup.le_normalizer
-    · have hcent : (A j).map ψ ≤ centralizer ((A i).map ψ : Set X) :=
-        fun a ha => Subgroup.mem_centralizer_iff.mpr (fun b hb => hAcomm i j hij b hb a ha)
-      exact hcent.trans (Subgroup.centralizer_le_normalizer _)
-  obtain ⟨c, hc⟩ := F14.exists_conj_family_mem_funSet (𝔉 := fundPred q)
-    (fun g _ h => isFundamentalOver_map_mulEquiv (MulAut.conj g) h)
-    (fun k => (A k).map ψ) hAfund hnorm P
-  exact ⟨c, fun k => by simpa only [Subgroup.map_map] using hc k⟩
-
-private theorem excCommute_commute_of_mem_torusGroup
-    {τ : Tag} {L : Type} [Field L] {x y : ModGL τ L}
-    (hx : x ∈ torusGroup τ L) (hy : y ∈ torusGroup τ L) : x * y = y * x := by
-  obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup l hy
-
-private theorem excCommute_baseChange_mem_torus
-    {τ : Tag} (hτ : τ ≠ .G2) {p e : ℕ} [Fact p.Prime] [NeZero e] (hp2 : p ≠ 2)
-    {d : ℕ} (D : OrthFrame τ d)
-    (hweighted : ∀ γ ∈ rootFinset τ,
-      (∑ j : Fin (d + 1), (5 : ℤ) ^ j.val * iform γ (D.root j)) ≠ 0)
-    {y : adjointGroup τ (GaloisField p e)}
-    (hc : ∀ j, ∀ x ∈ (rho (GaloisField p e) D j).range, Commute y x) :
-    baseChangeGL (algebraMap (GaloisField p e) (AlgClosGF p e))
-        (y : ModGL τ (GaloisField p e)) ∈ torusGroup τ (AlgClosGF p e) := by
-  let F := GaloisField p e
-  let L := AlgClosGF p e
-  let ι : F →+* L := algebraMap F L
-  have h2 : (2 : L) ≠ 0 := by
-    intro h
-    have hd := (CharP.cast_eq_zero_iff L p 2).mp h
-    rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h2
-    · exact (Fact.out : p.Prime).ne_one h1
-    · exact hp2 h2
-  refine mem_torusGroup_of_commutes_rootFrame D hweighted
-    (baseChangeGL_mem_adjointGroup ι y.2) ?_
-  intro j x hx
-  refine commute_rootRankOne_baseChange_of_ne_g2 hτ ι h2 (D.isRoot j) ?_ x hx
-  intro x' hx'
-  obtain ⟨A, rfl⟩ := hx'
-  exact congrArg (fun z : adjointGroup τ F => (z : ModGL τ F))
-    (hc j (rho F D j A) ⟨A, rfl⟩)
-
 private theorem excCommute_of_commutator_mem_center
     {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     {t : StatedLieTag} {n p e : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hfund : IsFundTag t)
@@ -107,7 +43,7 @@ private theorem excCommute_of_commutator_mem_center
     ⟨t, n, p, e, hp.out, hp2, rfl, hfund, hadm, ψ, hψ, hker, A k, hA k, rfl⟩
   have hAcomm : ∀ i j, i ≠ j → Commutes ((A i).map ψ) ((A j).map ψ) :=
     fun i j hij => CFSG.ClassicalInvolution.RouteD.commutes_map ψ (hAc i j hij)
-  obtain ⟨c, hc⟩ := excCommute_exists_conj_family hAfund hAcomm P
+  obtain ⟨c, hc⟩ := UC22.excRows_exists_conj_family hAfund hAcomm P
   let ψc : (modelUniv t n p e hp.out).K →* X := (MulAut.conj c).toMonoidHom.comp ψ
   have hψc : Function.Surjective ψc := (MulAut.conj c).surjective.comp hψ
   have hkerC : ψc.ker ≤ Subgroup.center (modelUniv t n p e hp.out).K := by
@@ -118,7 +54,7 @@ private theorem excCommute_of_commutator_mem_center
   have hc' : ∀ k, (A k).map ψc ∈ F14.FunSet (fundPred (p ^ e)) X (P : Subgroup X) :=
     fun k => by simpa only [ψc] using hc k
   have hZ : center X = ⊥ :=
-    CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_simple
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       (exists_noncommuting_of_isFundamentalOver (hc' i₀).1)
   obtain ⟨b₁, hb₁⟩ := hψc y₁
   obtain ⟨b₂, hb₂⟩ := hψc y₂
@@ -126,8 +62,8 @@ private theorem excCommute_of_commutator_mem_center
     fun k x hx => Subgroup.mem_centralizer_iff.mp (h₁ _ (hc' k)) x hx
   have hcomm₂ : ∀ k, ∀ x ∈ (A k).map ψc, Commute x y₂ :=
     fun k x hx => Subgroup.mem_centralizer_iff.mp (h₂ _ (hc' k)) x hx
-  have hcommMap₁ := excCommute_commutes_map_zpowers hcomm₁
-  have hcommMap₂ := excCommute_commutes_map_zpowers hcomm₂
+  have hcommMap₁ := UC22.excRows_commutes_map_zpowers hcomm₁
+  have hcommMap₂ := UC22.excRows_commutes_map_zpowers hcomm₂
   have hcommK₁ : ∀ k, ∀ x ∈ A k, Commute x b₁ := by
     intro k x hx
     have hk : Commutes (A k) (Subgroup.zpowers b₁) := by
@@ -195,10 +131,10 @@ private theorem excCommute_of_rootFrame_model
     obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hx
     exact ((hb k b' hb').map π).symm
   have hTa : baseChangeGL ι (π a : ModGL τ F) ∈ torusGroup τ L :=
-    excCommute_baseChange_mem_torus hτ hp2 D hweighted hcommA
+    UC22.excFrame_baseChange_mem_torus hτ hp2 D hweighted hcommA
   have hTb : baseChangeGL ι (π b : ModGL τ F) ∈ torusGroup τ L :=
-    excCommute_baseChange_mem_torus hτ hp2 D hweighted hcommB
-  have hT := excCommute_commute_of_mem_torusGroup hTa hTb
+    UC22.excFrame_baseChange_mem_torus hτ hp2 D hweighted hcommB
+  have hT := RankThree.PartOne.KE.torusGroup_comm hTa hTb
   have hcommF : (π a : ModGL τ F) * (π b : ModGL τ F) =
       (π b : ModGL τ F) * (π a : ModGL τ F) :=
     baseChangeGL_injective ι (by rw [map_mul, map_mul]; exact hT)
@@ -229,7 +165,7 @@ theorem commute_of_mem_centralizer_funSet_e6 {X : Type} [Group X] [Finite X] [Is
         (rootRankOneGroup .E6 F β).subgroupOf (adjointGroup .E6 F) := by
     intro β hβ
     ext x
-    rw [mem_stdRankOne_e6_iff' hβ]
+    rw [OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hβ]
     exact exists_congr fun B => eq_comm
   have hA : ∀ k, A k ∈ fundamentalSubgroups .E6 (modelUniv .E6 0 p e hp.out).D ∧
       (A k).map π = (rho F D k).range := by
@@ -274,7 +210,7 @@ theorem commute_of_mem_centralizer_funSet_e7 {X : Type} [Group X] [Finite X] [Is
         (rootRankOneGroup .E7 F β).subgroupOf (adjointGroup .E7 F) := by
     intro β hβ
     ext x
-    rw [mem_stdRankOne_e7_iff' hβ]
+    rw [ClassicalInvolution.ModelFacts.E7Model.mem_stdRankOne_adj_iff hβ]
     exact exists_congr fun B => eq_comm
   have hA : ∀ k, A k ∈ fundamentalSubgroups .E7 (modelUniv .E7 0 p e hp.out).D ∧
       (A k).map π = (rho F D k).range := by
@@ -380,7 +316,7 @@ private theorem excCommute_twE6_commutator_mem_center {p e : ℕ} [Fact p.Prime]
       (CFSG.LieType.AlgebraicGroups.mem_fixedPointsIn.mp
         (CFSG.ClassicalInvolution.ModelFacts.twistedE6Phi_mem_fixedPointsIn
           p e hp2 he b)).1 hcommΦb
-  have hcommT : Φ a * Φ b = Φ b * Φ a := excCommute_commute_of_mem_torusGroup hTa hTb
+  have hcommT : Φ a * Φ b = Φ b * Φ a := RankThree.PartOne.KE.torusGroup_comm hTa hTb
   have h : Φ a * Φ b * (Φ a)⁻¹ * (Φ b)⁻¹ = 1 := by
     rw [hcommT]
     group

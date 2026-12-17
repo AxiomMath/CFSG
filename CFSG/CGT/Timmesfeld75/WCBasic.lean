@@ -108,3 +108,36 @@ theorem IsWC.isTI {T : Subgroup G} (hT : IsWC T) : IsTI T := by
   · left; exact hT.inf_conj_eq_bot h
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.CGT.Timmesfeld75
+variable {G : Type} [Group G] {T : Subgroup G} {T₁ : Subgroup G}
+
+public theorem conjSubgroup_swap_symm {b : G} (hb2 : b * b = 1) (h : conjSubgroup b T = T₁) :
+    conjSubgroup b T₁ = T := by
+  rw [← h, conjSubgroup_conjSubgroup, hb2, conjSubgroup_one]
+
+end CFSG.CGT.Timmesfeld75
+
+namespace CFSG.CGT.T75JM
+open CFSG.CGT.Timmesfeld75
+variable {G : Type*} [Group G]
+
+public theorem mem_normalizer_conj {T : Subgroup G} {s x : G} :
+    x ∈ Subgroup.normalizer ((conjSubgroup s T : Subgroup G) : Set G) ↔
+      s⁻¹ * x * s ∈ Subgroup.normalizer (T : Set G) := by
+  rw [mem_normalizer_iff_conjSubgroup_eq, mem_normalizer_iff_conjSubgroup_eq,
+    conjSubgroup_conjSubgroup]
+  constructor
+  · intro h
+    have h2 : conjSubgroup s⁻¹ (conjSubgroup (x * s) T) = conjSubgroup s⁻¹ (conjSubgroup s T) := by
+      rw [h]
+    rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup] at h2
+    simpa [mul_assoc, conjSubgroup_one] using h2
+  · intro h
+    have h2 : conjSubgroup s (conjSubgroup (s⁻¹ * x * s) T) = conjSubgroup s T := by rw [h]
+    rw [conjSubgroup_conjSubgroup] at h2
+    simpa [mul_assoc] using h2
+
+end CFSG.CGT.T75JM

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.FFourTwo.Model
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -31,12 +32,6 @@ theorem nf_conjU
   obtain ⟨c1, c2⟩ := Pc.nf_mg C.pcData m2 ha
   refine ⟨?_, c2⟩
   rw [conjU, c1, m1, Pc.nf_two_pow, Pc.g_inv C.pcData ha]
-
-omit [Finite M] [Group.IsPerfect M] in
-theorem conj_list_prod (n : M) : ∀ l : List M, n * l.prod * n⁻¹ = (l.map fun x => n * x * n⁻¹).prod
-  | [] => by simp
-  | x :: l => by
-    rw [List.prod_cons, List.map_cons, List.prod_cons, ← conj_list_prod n l]; group
 
 omit [Finite M] [Group.IsPerfect M] in
 theorem nf_eq_bits

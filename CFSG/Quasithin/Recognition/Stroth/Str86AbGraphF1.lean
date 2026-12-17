@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86AbHyp
 
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Setup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -34,13 +35,13 @@ theorem str86_z1_inf_conj_eq_bot {L1 L2 S : Subgroup G}
   set W' : Subgroup G := ⨅ h' ∈ P2 L1 L2 S, MulAut.conj h' • Z1 L1 L2 S with hW'
   have hmemW' : ∀ x, x ∈ W' ↔ ∀ h' ∈ P2 L1 L2 S, h'⁻¹ * x * h' ∈ Z1 L1 L2 S := by
     intro x
-    simp only [hW', Subgroup.mem_iInf, mem_conj_smul_iff']
+    simp only [hW', Subgroup.mem_iInf, H13.AS91.mem_conj_smul]
   have hW'Z1 : W' ≤ Z1 L1 L2 S := fun x hx => by
     simpa using (hmemW' x).mp hx 1 (P2 L1 L2 S).one_mem
   have hWW' : Z1 L1 L2 S ⊓ MulAut.conj h • Z1 L1 L2 S ≤ W' := by
     intro x hx
     obtain ⟨hx1, hxh⟩ := Subgroup.mem_inf.mp hx
-    have hxh' : h⁻¹ * x * h ∈ Z1 L1 L2 S := mem_conj_smul_iff'.mp hxh
+    have hxh' : h⁻¹ * x * h ∈ Z1 L1 L2 S := H13.AS91.mem_conj_smul.mp hxh
     refine (hmemW' x).mpr fun h' hh' => ?_
     by_cases hh'B : h' ∈ bigB L1 L2 S
     · have h' := (Subgroup.mem_normalizer_iff.mp (hBZ1 ((bigB L1 L2 S).inv_mem hh'B)) x).mp hx1

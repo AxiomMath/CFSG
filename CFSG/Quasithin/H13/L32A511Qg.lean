@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.H13.L32A511Qd
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem inv_of_sq_eq_one {M : Type*} [Group M] {x s q : M} (hx3 : x ^ 3 = 1)
           _ = x * q := by group
       exact (Commute.inv_right h1)
     have e : s * x * s⁻¹ = q * x⁻¹ := by rw [hq]; group
-    have h3 : (s * x * s⁻¹) ^ 3 = 1 := by rw [← pow_conj, hx3]; group
+    have h3 : (s * x * s⁻¹) ^ 3 = 1 := by rw [← mul_pow_mul_inv, hx3]; group
     rw [e, hc.mul_pow, inv_pow, hx3, inv_one, mul_one, pow_three, h2, mul_one] at h3
     exact h3
 

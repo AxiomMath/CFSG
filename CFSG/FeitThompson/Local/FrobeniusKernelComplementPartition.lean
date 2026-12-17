@@ -4,6 +4,10 @@ public import Mathlib.GroupTheory.Complement
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Order.Setoid.Partition
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,19 +20,10 @@ open Pointwise
 
 variable {A : Type*} [Group A] {U W : Subgroup A}
 
-private theorem mem_conj_inv_smul_iff {u a : A} :
-    a ∈ MulAut.conj u⁻¹ • W ↔ u * a * u⁻¹ ∈ W := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp
-
-private theorem exists_ne_one_of_ne_bot (hW : W ≠ ⊥) : ∃ w ∈ W, w ≠ 1 := by
-  obtain ⟨⟨w, hw⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hW
-  exact ⟨w, hw, by simpa using hw1⟩
-
 theorem notMem_of_mem_conj_inv_smul (hU : U.Normal) (hdisj : Disjoint U W)
     {u a : A} (ha : a ∈ MulAut.conj u⁻¹ • W) (ha1 : a ≠ 1) : a ∉ U := by
   intro hmem
-  have h1 : u * a * u⁻¹ ∈ W := mem_conj_inv_smul_iff.mp ha
+  have h1 : u * a * u⁻¹ ∈ W := Quasithin.H13.A7.mem_conj_smul_iff.mp ha
   have h2 : u * a * u⁻¹ ∈ U := hU.conj_mem _ hmem u
   exact ha1 (by simpa using Subgroup.disjoint_def.mp hdisj h2 h1)
 
@@ -103,10 +98,10 @@ theorem existsUnique_mem_conj_inv_smul [Finite A] (hU : U.Normal)
     exact ha (by simpa using hu₀)
   obtain ⟨v, hv, hvt⟩ := twist_surjOn hU hC hw hw1 hu₀
   refine ⟨v, ⟨hv, ?_⟩, ?_⟩
-  · rw [mem_conj_inv_smul_iff]
+  · rw [Quasithin.H13.A7.mem_conj_smul_iff]
     exact (conj_mem_iff_twist_eq hU hdisj hu₀ hw hv).mpr hvt
   · rintro y ⟨hy, hya⟩
-    rw [mem_conj_inv_smul_iff] at hya
+    rw [Quasithin.H13.A7.mem_conj_smul_iff] at hya
     exact twist_injOn hC hw hw1 hy hv
       (by rw [(conj_mem_iff_twist_eq hU hdisj hu₀ hw hy).mp hya, hvt])
 
@@ -126,7 +121,7 @@ theorem isPartition_insert_coe_sdiff_one [Finite A] (hU : U.Normal)
     · obtain ⟨w, hw, hw1⟩ := exists_ne_one_of_ne_bot hW
       have hmem : u⁻¹ * w * u ∈ (∅ : Set A) := by
         rw [h]
-        refine ⟨mem_conj_inv_smul_iff.mpr ?_, ?_⟩
+        refine ⟨Quasithin.H13.A7.mem_conj_smul_iff.mpr ?_, ?_⟩
         · rw [show u * (u⁻¹ * w * u) * u⁻¹ = w from by group]
           exact hw
         · simp only [Set.mem_singleton_iff]
@@ -187,7 +182,7 @@ theorem injOn_conj_inv_smul [Finite A] (hU : U.Normal)
   have hdisj := hUW.disjoint
   obtain ⟨w, hw, hw1⟩ := exists_ne_one_of_ne_bot hW
   have hau : u⁻¹ * w * u ∈ MulAut.conj u⁻¹ • W := by
-    refine mem_conj_inv_smul_iff.mpr ?_
+    refine Quasithin.H13.A7.mem_conj_smul_iff.mpr ?_
     rw [show u * (u⁻¹ * w * u) * u⁻¹ = w from by group]
     exact hw
   have ha1 : u⁻¹ * w * u ≠ 1 := by

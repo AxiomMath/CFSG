@@ -59,15 +59,6 @@ theorem HallFor.map_subtype {G : Type u} [Group G]
   · rw [Subgroup.index_map_subtype]
     exact PrimeSetOrder.mul primesᶜ _ _ hhall.2 hindex
 
-theorem quotient_card_lt_of_nontrivial_subgroup {G : Type u} [Group G] [Finite G]
-    (subgroup : Subgroup G) (hne : subgroup ≠ ⊥) : Nat.card (G ⧸ subgroup) < Nat.card G := by
-  have hcardPos : 0 < Nat.card subgroup := Nat.card_pos
-  have hcardNe : Nat.card subgroup ≠ 1 := fun heq => hne (Subgroup.card_eq_one.mp heq)
-  have hquotientPos : 0 < Nat.card (G ⧸ subgroup) := Nat.card_pos
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup subgroup]
-  have hcardLarge : 1 < Nat.card subgroup := by omega
-  nlinarith
-
 theorem hall_exists_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSolvable G]
     (primes : Set ℕ) : ∃ subgroup : Subgroup G, HallFor primes subgroup := by
   classical
@@ -87,7 +78,7 @@ theorem hall_exists_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSolva
     let quotient := QuotientGroup.mk' kernel
     have hquotientSmall : Nat.card (G ⧸ kernel) < size := by
       rw [← hsize]
-      exact quotient_card_lt_of_nontrivial_subgroup kernel hminimal.1.2
+      exact card_quotient_lt_of_ne_bot kernel hminimal.1.2
     obtain ⟨quotientHall, hquotientHall⟩ := ih (Nat.card (G ⧸ kernel)) hquotientSmall
       (G := G ⧸ kernel) rfl
     let overgroup := quotientHall.comap quotient

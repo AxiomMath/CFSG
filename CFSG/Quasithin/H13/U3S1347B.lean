@@ -46,7 +46,7 @@ theorem cZ_eq_cZ_oTwoRes {H : Subgroup G} (hTsyl : IsSylowTwoOf T H) :
     refine sup_le (fun k hk => mem_centralizer_singleton_iff.2 ?_)
       (fun t ht => mem_centralizer_singleton_iff.2 ?_)
     · exact mem_centralizer_iff.1 hxK k hk
-    · exact mem_centralizer_iff.1 (s134_Z_le_center T hxZ).2 t ht
+    · exact mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hxZ).2 t ht
   exact mem_centralizer_iff.2 fun h hh =>
     mem_centralizer_singleton_iff.1 (hle (le_oTwoRes_sup_of_isSylowTwoOf hTsyl hh))
 
@@ -163,15 +163,15 @@ theorem s134_inf_cZ_eq_bot (S : A6.Setting134 G T L V) {H : Subgroup G}
   apply hHM
   have hle : quasithinOmegaOneCenter T ⊓ centralizer (L : Set G) ⊓ cZ T H ≤
       quasithinOmegaOneCenter T := inf_le_left.trans inf_le_left
-  refine le_trans ?_ (normalizer_le_of_isUniqueM S.uniqueM
-    (S.h13.sylow.1.to_le fun x hx => (s134_Z_le_center T (hle hx)).1) hne
+  refine le_trans ?_ (S15223.normalizer_le_of_normal S.uniqueM
+    (S.h13.sylow.1.to_le fun x hx => (SzF53B2.B2Base.zb_le_S T (hle hx)).1) hne
     (sup_le ?_ fun t ht => ?_))
   · exact (le_centralizer_iff.mp (inf_le_right.trans inf_le_right)).trans
       (centralizer_le_normalizer _)
   · exact (le_centralizer_iff.mp (inf_le_left.trans inf_le_right)).trans
       (centralizer_le_normalizer _)
   · refine centralizer_le_normalizer _ (mem_centralizer_iff.2 fun x hx => ?_)
-    exact (mem_centralizer_iff.1 (s134_Z_le_center T (hle hx)).2 t ht).symm
+    exact (mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T (hle hx)).2 t ht).symm
 
 theorem s134_card_cZ_le (S : A6.Setting134 G T L V) {H : Subgroup G}
     (hHM : ¬ H ≤ normalizer (L : Set G))

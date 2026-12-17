@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3L3.U3Facts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,11 +54,6 @@ theorem burnsideA315y_u3_diag_conj {X : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
   · rw [Matrix.mul_diagonal, Matrix.diagonal_mul, hX.1 hab, mul_zero, zero_mul]
   · rw [Matrix.mul_diagonal, Matrix.diagonal_mul, hX.2 a, mul_one]
     exact hδ a
-
-theorem burnsideA315y_mulAut_conj {G : Type*} [Group G] (φ : MulAut G) (x : G) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem burnsideA315y_u3_exists_norm_neg_one (hU : UnitaryFieldData p 1 K) :
     ∃ i : K, hU.bar i * i = -1 := by
@@ -150,7 +148,7 @@ theorem burnsideA315y_u3_hU [Fact p.Prime] :
   refine ⟨(hypProjUnitriangular hU 1 1).map f, ⟨?_, hPbp.map f, ?_⟩, ?_⟩
   · rintro _ ⟨q, -, rfl⟩
     exact ⟨_, rfl⟩
-  · have h1 := burnsideA315y_relIndex_map_dvd f (le_top : hypProjUnitriangular hU 1 1 ≤ ⊤)
+  · have h1 := k32_relIndex_map_dvd f (le_top : hypProjUnitriangular hU 1 1 ≤ ⊤)
     rw [hrange, Subgroup.relIndex_top_right] at h1
     exact fun h => hPbi (h.trans h1)
   · have key : ∀ d ∈ (MU).D₀, ∀ φ ∈ (hypProjUnitriangular hU 1 1).map f,
@@ -161,7 +159,7 @@ theorem burnsideA315y_u3_hU [Fact p.Prime] :
       have hX' : X' ∈ hypUnitriangular hU 1 1 :=
         burnsideA315y_u3_conj_mem hU two_ne hdet hx hy hc hR hd hX
       refine ⟨hypProj hU 1 1 X', ⟨X', hX', rfl⟩, ?_⟩
-      rw [hf, hf, burnsideA315y_mulAut_conj, hX'def, MulEquiv.apply_symm_apply]
+      rw [hf, hf, Fischer.mul_conj_mul_inv, hX'def, MulEquiv.apply_symm_apply]
       rfl
     rintro _ ⟨d, hd, rfl⟩
     rw [Subgroup.mem_normalizer_iff]

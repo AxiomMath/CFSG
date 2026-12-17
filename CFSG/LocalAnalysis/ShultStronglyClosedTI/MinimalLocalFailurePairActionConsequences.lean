@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePairAc
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSimple
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowGeometry
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowTransport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 

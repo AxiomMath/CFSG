@@ -6,6 +6,12 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabLy
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.McLThree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabJ3Shape
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.LyFive
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -36,7 +42,7 @@ theorem kdSporRow_of_centShape {name : TauCeti.SporadicName} {p : ℕ} {Q : Type
       GLAPComponent p (Subgroup.centralizer ({x} : Set G)) I → kLevel p (PSimple p I) ≤ 2 := by
     intro x hx I hI
     have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp b.symm hI
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv] at hI'
+    rw [map_centralizer_singleton_eq] at hI'
     have hk : orderOf (b.symm x) = p := by rw [MulEquiv.orderOf_eq, hx]
     have hk1 : b.symm x ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hk; exact hp.one_lt.ne' hk.symm
     rw [kLevel_congr (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
@@ -44,21 +50,16 @@ theorem kdSporRow_of_centShape {name : TauCeti.SporadicName} {p : ℕ} {Q : Type
     rcases h (b.symm x) hk1 (by rw [← hk]; exact pow_orderOf_eq_one _) with hcon | ⟨J0, -, huniq, hg⟩
     · exact (false_of_glaPComponent_of_pConstrained hp hcon hI').elim
     · rw [huniq _ hI']
-      exact hlev _ hg ((KDL227Rows.card_pSimple_dvd p J0).trans (Subgroup.card_subgroup_dvd_card J0))
-  exact ⟨fun h2 => downLe_of_centralizers hncG hout hp hp2 (kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
+      exact hlev _ hg ((H1420.card_pSimple_dvd_card p J0).trans (Subgroup.card_subgroup_dvd_card J0))
+  exact ⟨fun h2 => downLe_of_centralizers hncG hout hp hp2 (i1412L_kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
       hc,
-    fun h3 => downLe_of_centralizers hncG hout hp hp2 (kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
+    fun h3 => downLe_of_centralizers hncG hout hp hp2 (i1412L_kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
       fun x hx I hI => (hc x hx I hI).trans (by norm_num)⟩
-
-theorem kLevel_le_one_of_chev {p : ℕ} {T : Type} [Group T] (h : IsChevSimple p T) :
-    kLevel p T ≤ 1 := by
-  unfold kLevel
-  rw [ite_eq_left h]
 
 theorem kLevel_le_one_of_A6 {T : Type} [Group T]
     (h : CFSG.HardMathSupport.Dickson.I271.IsA6At 3 T) : kLevel 3 T ≤ 1 := by
   obtain ⟨-, ⟨f⟩⟩ := h
-  refine kLevel_le_one_of_chev (Or.inr ⟨TauCeti.CFSGIndex.alternating 6 (by norm_num), ?_,
+  refine i1412L_kLevel_le_one (Or.inr ⟨TauCeti.CFSGIndex.alternating 6 (by norm_num), ?_,
     ⟨f.trans (MulEquiv.refl _)⟩⟩)
   exact Or.inr (Or.inl ⟨rfl, Or.inr rfl⟩)
 
@@ -66,9 +67,9 @@ theorem kLevel_le_two_of_leafType {T : Type} [Group T]
     (h : CFSG.HardMathSupport.Dickson.I271.LeafType 3 T) {N : ℕ} (hd : Nat.card T ∣ N)
     (hN : ¬ 239500800 ∣ N) : kLevel 3 T ≤ 2 := by
   rcases h with ⟨hC, -, -⟩ | ⟨n, hn5, hn6, h3n, ⟨f⟩⟩
-  · exact (kLevel_le_one_of_chev hC).trans (by norm_num)
+  · exact (i1412L_kLevel_le_one hC).trans (by norm_num)
   · have hcT : Nat.card T = n.factorial / 2 := (Nat.card_congr f.toEquiv).trans
-      (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+      (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
     have hn12 : n < 12 := by
       by_contra h12
       push Not at h12
@@ -84,7 +85,7 @@ theorem kLevel_le_two_of_leafType {T : Type} [Group T]
       obtain ⟨m, rfl⟩ := h3n
       omega
     subst hn9
-    exact kLevel_le_two ⟨TauCeti.CFSGIndex.alternating 9 (by norm_num),
+    exact i1412L_kLevel_le_two ⟨TauCeti.CFSGIndex.alternating 9 (by norm_num),
       Or.inl ⟨rfl, Or.inr rfl⟩, ⟨f.trans (MulEquiv.refl _)⟩⟩
 
 section RowON3
@@ -96,13 +97,13 @@ theorem kdSporRow_ON_three
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     KDSporRow .ONan 3 := by
   have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     Finite.of_equiv _ CFSG.ONSchreier.onEquivPv.symm.toEquiv
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     CFSG.Sporadic.ON.isSimpleGroup_ON
   exact kdSporRow_of_centShape hOut (hbr .ONan).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num)
     (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk
       CFSG.HardMathSupport.Dickson.I271.onThree_centShapeRk)
@@ -126,7 +127,7 @@ theorem kdSporRow_McL_three
   have hsh := CFSG.HardMathSupport.Dickson.I271.mcl_constrainedShape_three
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.oPrimeCoreTrivialAt_McL
   exact kdSporRow_of_centShape (Good := fun _ _ => False) hOut (hbr .McL).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num) (fun k hk1 hk3 => Or.inl (hsh k hk1 hk3))
     fun _ _ h _ => h.elim
 
@@ -145,9 +146,9 @@ theorem kdSporRow_Th_three
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .Th) :=
     CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th CFSG.Sporadic.Th.th_kernel_facts
   have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Th) = 90745943887872000 :=
-    CFSG.RankThree.OddKernel.card_Th_eq
+    CFSG.Sporadic.Th.card_nativeTh_kernel
   exact kdSporRow_of_centShape hOut (hbr .Th).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num) CFSG.HardMathSupport.Dickson.I271.leafShape_Th
     fun _ _ h hd => kLevel_le_two_of_leafType h hd (by rw [hc]; norm_num)
 
@@ -161,13 +162,13 @@ theorem kdSporRow_Ly_three
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     KDSporRow .Ly 3 := by
   have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Ly) = 51765179004000000 :=
-    CFSG.Sporadic.Ly.card_Ly
+    CFSG.Sporadic.Ly.card_Ly'
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Ly) :=
     CFSG.Sporadic.Ly.fam_ly_simplicity.1
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .Ly) :=
     CFSG.Sporadic.Ly.fam_ly_simplicity.2.2
   refine kdSporRow_of_centShape hOut (hbr .Ly).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num)
     (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk
       (CFSG.HardMathSupport.Dickson.I271.tabLy_centShapeRk hOut hbr)) ?_
@@ -177,7 +178,7 @@ theorem kdSporRow_Ly_three
   · exact (kLevel_le_one_of_A6 h).trans (by norm_num)
   · simp only [List.mem_singleton] at hS
     subst hS
-    exact kLevel_le_two ⟨TauCeti.CFSGIndex.sporadic .McL,
+    exact i1412L_kLevel_le_two ⟨TauCeti.CFSGIndex.sporadic .McL,
       (show k2 3 (TauCeti.CFSGIndex.sporadic .McL) from Or.inl rfl), ⟨f⟩⟩
 
 end RowLy3
@@ -199,7 +200,7 @@ theorem kdSporRow_J3_three
   refine kdSporRow_of_centShape
     (Good := fun T _ => CFSG.HardMathSupport.Dickson.I271.LeafType 3 T ∨
       CFSG.HardMathSupport.Dickson.I271.IsA6At 3 T) hOut (hbr .J3).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num) ?_ ?_
   · intro k hk1 hk3
     rcases hsh k hk1 hk3 with h | ⟨J0, hJ0, huniq, hg⟩
@@ -220,14 +221,14 @@ theorem kdSporRow_Ly_five
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     KDSporRow .Ly 5 := by
   have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Ly) = 51765179004000000 :=
-    CFSG.Sporadic.Ly.card_Ly
+    CFSG.Sporadic.Ly.card_Ly'
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Ly) :=
     CFSG.Sporadic.Ly.fam_ly_simplicity.1
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .Ly) :=
     CFSG.Sporadic.Ly.fam_ly_simplicity.2.2
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact kdSporRow_of_centShape (Good := fun _ _ => False) hOut (hbr .Ly).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_five (by norm_num)
     (fun k hk1 hk5 => Or.inl (CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_Ly_five _
       ⟨MulEquiv.refl _⟩ (orderOf_eq_prime hk5 hk1)))
@@ -253,7 +254,7 @@ theorem isSolvable_of_card_two_mul {X : Type} [Group X] [Finite X] {p q a b : �
     have := M.card_mul_index
     rw [hMi, h] at this
     omega
-  have : Group.IsSolvable M := isSolvable_of_card_eq hp hq hpq hMc
+  have : Group.IsSolvable M := SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard hp hq hpq hMc
   have : Group.IsSolvable (X ⧸ M) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hc : Nat.card (X ⧸ M) = 2 := by rw [← Subgroup.index_eq_card, hMi]
@@ -285,12 +286,12 @@ theorem kdSporRow_McL_five
   refine false_of_glaPComponent_of_solvable Nat.prime_five ?_ hI
   rcases hall x hx with h | h
   · have : Nat.card (Subgroup.centralizer ({x} : Set CFSG.Blueprint.NativeSporadic.McL)) = 750 := by
-      rw [CFSG.Sporadic.Recognition.LyonsSims.card_centralizer_eq_of_isConj h, c₁]
+      rw [natCard_centralizer_eq_of_isConj h, c₁]
     exact isSolvable_of_card_two_mul (p := 3) (q := 5) (a := 1) (b := 3) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by rw [this]; norm_num)
   · have : Nat.card (Subgroup.centralizer ({x} : Set CFSG.Blueprint.NativeSporadic.McL)) = 25 := by
-      rw [CFSG.Sporadic.Recognition.LyonsSims.card_centralizer_eq_of_isConj h, c₂]
-    exact isSolvable_of_card_eq (p := 5) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
+      rw [natCard_centralizer_eq_of_isConj h, c₂]
+    exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 5) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
       (by norm_num) (by rw [this]; norm_num)
 
 end RowMcL5

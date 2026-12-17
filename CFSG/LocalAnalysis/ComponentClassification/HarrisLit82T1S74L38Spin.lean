@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74L38Four
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74L38Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RA
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,7 +91,7 @@ theorem conj_spinJ {x : spinGroup (quadOdd 3 K)} (hxt : x * tSeven K * x⁻¹ = 
   have hzt1 := spinZ_mul_tSeven_ne_one hp hp2 hK
   have hC : (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))).map
       (MulAut.conj x).toMonoidHom = centralizer {tSeven K} := by
-    rw [map_centralizer_singleton_mulEquiv (MulAut.conj x) (tSeven K), MulAut.conj_apply, hxt,
+    rw [lmap_centralizer (MulAut.conj x) (tSeven K), MulAut.conj_apply, hxt,
       centralizer_mul_of_mem_center hzc]
   have hcomp : ∀ J : Subgroup (spinGroup (quadOdd 3 K)),
       (J = spinJ₁ K ∨ J = spinJ₂ K ∨ J = spinJ₃ K) →
@@ -131,7 +133,7 @@ theorem spinW_facts {T : Subgroup (spinGroup (quadOdd 3 K))}
       u * y * v ≠ spinZ K * tSeven K := by
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have h4 := four_le_card_spin hK h5
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hQ : quadOdd 3 K ≠ 0 := (nondegenerate_quadOdd 3 K).ne_zero
   obtain ⟨hzz, hz1, hzc, -, -, -, -, -, -, -⟩ := spinZ_facts hp hp2 hK
   obtain ⟨l1, -, -⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
@@ -180,7 +182,7 @@ theorem exists_spinW {T : Subgroup (spinGroup (quadOdd 3 K))}
       w ≠ spinZ K * tSeven K := by
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have h4 := four_le_card_spin hK h5
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hQ : quadOdd 3 K ≠ 0 := (nondegenerate_quadOdd 3 K).ne_zero
   obtain ⟨-, -, hzc, -, -, -, -, -, -, -⟩ := spinZ_facts hp hp2 hK
   obtain ⟨l1, l2, -⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
@@ -246,7 +248,7 @@ theorem exists_eight_le {T : Subgroup (spinGroup (quadOdd 3 K))}
     ∃ E : Subgroup (spinGroup (quadOdd 3 K)), E ≤ T ∧ Open.IsElemAbelian 2 E ∧
       Nat.card E = 2 ^ 3 := by
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have := finite_spinSeven h2
   have hQ : quadOdd 3 K ≠ 0 := (nondegenerate_quadOdd 3 K).ne_zero
   obtain ⟨hzz, hz1, hzc, htt, ht1, htc, -, -, -, h3eq⟩ := spinZ_facts hp hp2 hK

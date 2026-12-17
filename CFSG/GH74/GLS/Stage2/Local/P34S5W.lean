@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34S5Frat
 public import CFSG.GH74.GLS.Stage2.Local.Prop27W
 public import CFSG.GH74.GLS.Stage2.Local.P34S5Clo
 public import CFSG.GH74.GLS.Stage2.Local.P34S5SE
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +42,7 @@ theorem closure_J0_w (hz2 : orderOf z = 2) {H : Subgroup G} (hCH : Cen z ≤ H) 
       centralizer ({x} : Set G) ⊓ centralizer ({u} : Set G) ≤ H := by
   intro u huJ huH hu2
   have hxH : x ∈ H := hCH hx
-  have huN : u ∈ centralizer ({x} : Set G) := Jx_le_centralizer x huJ
+  have huN : u ∈ centralizer ({x} : Set G) := Prop28.Jx_le_cen x huJ
   rcases hk with hcl | hmk
   · obtain ⟨-, hxJ, hcls⟩ := hJ hcl
     have hcomm : u * x = x * u := Subgroup.mem_centralizer_singleton_iff.1 huN
@@ -55,7 +56,7 @@ theorem closure_J0_w (hz2 : orderOf z = 2) {H : Subgroup G} (hCH : Cen z ≤ H) 
       rw [hu2] at h'
       simpa [pow_two] using h'
     have hxu2 : orderOf (x * u) = 2 := by
-      refine orderOf_eq_two_of_sq ?_ ?_
+      refine orderOf_eq_two' ?_ ?_
       · calc x * u * (x * u) = x * (u * x) * u := by group
           _ = x * (x * u) * u := by rw [hcomm]
           _ = (x * x) * (u * u) := by group
@@ -94,7 +95,7 @@ theorem step5_core_w
   have hSE : Jx x ≤ Jx x ⊓ H := J_le_J0 hJle hDih hns (fun u hu hu2 y hy => by
     obtain ⟨hyu, hyJ⟩ := Subgroup.mem_inf.1 hy
     exact Subgroup.mem_inf.2 ⟨hyJ, hclo u (Subgroup.mem_inf.1 hu).1 (Subgroup.mem_inf.1 hu).2 hu2
-      (Subgroup.mem_inf.2 ⟨Jx_le_centralizer x hyJ, hyu⟩)⟩)
+      (Subgroup.mem_inf.2 ⟨Prop28.Jx_le_cen x hyJ, hyu⟩)⟩)
   have hJH : Jx x ≤ H := hSE.trans inf_le_right
   have hJns : ¬ Group.IsSolvable ↥(Jx x) := fun hs =>
     hns (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJle)
@@ -103,7 +104,7 @@ theorem step5_core_w
   have hu₀J : (u₀' : G) ∈ Jx x := u₀'.2
   have hu₀2 : orderOf (u₀' : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hu₀'
   intro n hn
-  obtain ⟨j, hj, c, hc, rfl⟩ := frattini_involution (Jx_le_centralizer x) (Jx_normalized x) hu₀J hu₀2
+  obtain ⟨j, hj, c, hc, rfl⟩ := frattini_involution (Prop28.Jx_le_cen x) (Jx_normalized x) hu₀J hu₀2
     (fun u hu hu2 => exists_conj_of_involutions hDih hu₀J hu hu₀2 hu2) n hn
   exact H.mul_mem (hJH hj) (hclo (u₀' : G) hu₀J (hJH hu₀J) hu₀2 hc)
 

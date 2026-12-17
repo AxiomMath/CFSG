@@ -38,7 +38,7 @@ public theorem firstCase_klein_data_complete
   let _d : FirstCaseKleinData c :=
     { V := twoCoreOf c.Hhat
       V_eq := rfl
-      V_klein := firstCase_klein_V_klein c hklein
+      V_klein := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
       S_card := firstCase_klein_S_card hmin c hfirst hklein
       quotient_d6 := firstCase_klein_quotient_d6 hmin c hfirst hklein }
   refine ⟨_d, K, hKHall, hKne, ?_⟩

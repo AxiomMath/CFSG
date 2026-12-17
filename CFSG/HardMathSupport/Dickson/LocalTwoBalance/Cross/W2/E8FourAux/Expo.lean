@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.CTTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -16,17 +17,10 @@ variable {L : Type} [Field L]
 
 @[expose] def dotE (e v : Fin Tag.E8.rank → ℤ) : ℤ := ∑ i, e i * v i
 
-theorem prod_zpow_sum_E {G : Type*} [CommGroup G] (ξ : G) {ι : Type*} (s : Finset ι)
-    (f : ι → ℤ) : ∏ i ∈ s, ξ ^ f i = ξ ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 theorem rootChar_tupE (ζ : Lˣ) (e v : Fin Tag.E8.rank → ℤ) :
     rootChar (τ := Tag.E8) (tupE ζ e) v = ζ ^ dotE e v := by
   simp only [rootChar, tupE, dotE, ← zpow_mul]
-  exact prod_zpow_sum_E ζ _ _
+  exact prod_zpow_eq ζ _ _
 
 theorem rootChar_tupE_eq_one_iff {ζ : Lˣ} (hζ : IsPrimitiveRoot ζ 5) (e v : Fin Tag.E8.rank → ℤ) :
     rootChar (τ := Tag.E8) (tupE ζ e) v = 1 ↔ (5 : ℤ) ∣ dotE e v := by

@@ -59,7 +59,7 @@ theorem exists_T_L_not_triv_F4 {V₂ : Subgroup G} [IsMulCommutative ↥V]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm', one_zpow]
   obtain ⟨Q, hQ⟩ := hyp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥(L32NSet14.nX T V) Q (hTp.toSylow hTidx)
-  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := L32NSet14.mem_smul_sylow.mpr (by
+  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := mem_smul_sylow_iff_inv_mul_mul_mem.mpr (by
     rw [show g⁻¹ * (g * ⟨y, hyX⟩ * g⁻¹) * g = ⟨y, hyX⟩ by group]
     exact hQ (Subgroup.mem_zpowers _))
   rw [hg] at hmem

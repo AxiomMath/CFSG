@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_9c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,7 +31,7 @@ theorem K1c (H : Hyp129 G x z S T P Q Rd F) (A : Ph0 G x z S T P a) {c : G} (hcP
       g ∈ Subgroup.normalizer
         ((((Subgroup.zpowers c ⊔ Subgroup.zpowers z) ⊔ Subgroup.zpowers x : Subgroup G)) : Set G) := by
     intro hcg
-    apply mem_normalizer_of_forward
+    apply mem_normalizer_of_forall
     intro e he
     have hle : (Subgroup.zpowers c ⊔ Subgroup.zpowers z) ⊔ Subgroup.zpowers x ≤
         Hconj g ((Subgroup.zpowers c ⊔ Subgroup.zpowers z) ⊔ Subgroup.zpowers x) := by
@@ -161,7 +163,7 @@ theorem ext_inv_false {y : G} (hyS : y ∈ S) (hyT : y ∉ T) (hy2 : y * y = 1)
     intro d₁ hd₁ d₂ hd₂
     have hS₁ : d₁ ∈ S := H.base.T_le_S (B.P1_le_T H hd₁)
     have hS₂ : d₂ ∈ S := H.base.T_le_S (B.P1_le_T H hd₂)
-    rcases pigeon_of_relIndex_two hrel hS₁ hS₂ with h | h | h
+    rcases relIndex_two_pigeon hrel hS₁ hS₂ with h | h | h
     · exact Or.inl (hcent _ h)
     · exact Or.inr (Or.inl (hcent _ h))
     · exact Or.inr (Or.inr (hcent _ h))

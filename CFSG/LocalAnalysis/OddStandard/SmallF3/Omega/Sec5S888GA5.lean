@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GA4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888B3g
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GT2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,72 +13,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] {z : G} {K : Fin 4 → Subgroup G}
-
-private lemma ga5_mem_conjugate_iff {X : Type*} [Group X] {H : Subgroup X} {g x : X} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private lemma ga5_conjugate_subgroupOf {X : Type*} [Group X] (Hc : Subgroup X) (x : Hc)
-    (A : Subgroup X) :
-    CFSG.conjugate (A.subgroupOf Hc) x = (CFSG.conjugate A (x : X)).subgroupOf Hc := by
-  ext u
-  rw [Subgroup.mem_subgroupOf, ga5_mem_conjugate_iff, ga5_mem_conjugate_iff,
-    Subgroup.mem_subgroupOf]
-  simp
-
-private lemma ga5_coe_mem_zpowers {X : Type*} [Group X] (H : Subgroup X) {h c : H}
-    (hc : c ∈ Subgroup.zpowers h) : (c : X) ∈ Subgroup.zpowers (h : X) := by
-  have hm : (Subgroup.zpowers h).map H.subtype = Subgroup.zpowers (h : X) :=
-    MonoidHom.map_zpowers H.subtype h
-  rw [← hm, Subgroup.mem_map]
-  exact ⟨c, hc, rfl⟩
-
-private lemma ga5_mem_zpowers_subgroupOf {X : Type*} [Group X] (H : Subgroup X) {h c : H}
-    (hc : (c : X) ∈ Subgroup.zpowers (h : X)) : c ∈ Subgroup.zpowers h := by
-  have hm : (Subgroup.zpowers h).map H.subtype = Subgroup.zpowers (h : X) :=
-    MonoidHom.map_zpowers H.subtype h
-  rw [← hm, Subgroup.mem_map] at hc
-  obtain ⟨c', hc', hcc'⟩ := hc
-  rw [show c' = c from Subtype.ext hcc'] at hc'
-  exact hc'
-
-private lemma ga5_alpha_mem_centralizer_planeV_iff
-    {H X : Type} [Group H] [Group X] {z : H} {K : Fin 4 → Subgroup H} {α : H →* X}
-    (hS : PlaneSetup z K α) {x : H} :
-    α x ∈ centralizer (planeV hS.quad α : Set X) ↔
-      ∀ q ∈ Sec5B517Q8 hS.quad, x * q * x⁻¹ * q⁻¹ ∈ zpowers z := by
-  constructor
-  · intro hx q hq
-    have hqV : α q ∈ planeV hS.quad α := Subgroup.mem_map.mpr ⟨q, hq, rfl⟩
-    have hcomm : α q * α x = α x * α q :=
-      (Subgroup.mem_centralizer_iff.mp hx) (α q) hqV
-    rw [← hS.ker, MonoidHom.mem_ker]
-    rw [show α (x * q * x⁻¹ * q⁻¹) = α x * α q * (α x)⁻¹ * (α q)⁻¹ by
-      simp only [map_mul, map_inv]]
-    rw [← hcomm]
-    group
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hv
-    have hker : x * q * x⁻¹ * q⁻¹ ∈ α.ker := by
-      rw [hS.ker]
-      exact h q hq
-    have h1 : α (x * q * x⁻¹ * q⁻¹) = 1 := MonoidHom.mem_ker.mp hker
-    have h2 : α (x * q * x⁻¹) = α q := by
-      have h1' := h1
-      rw [show α (x * q * x⁻¹ * q⁻¹) = α (x * q * x⁻¹) * (α q)⁻¹ by
-        simp only [map_mul, map_inv]] at h1'
-      exact mul_inv_eq_one.mp h1'
-    rw [show α (x * q * x⁻¹) = α x * α q * (α x)⁻¹ by
-      simp only [map_mul, map_inv]] at h2
-    have h3 := congrArg (· * α x) h2
-    simpa [mul_assoc] using h3.symm
 
 theorem lemma519_of_quad [Finite G] (hq : Sec5B517Quad K z)
     (hNz : normalizer (Sec5B517Q8 hq : Set G) ≤ centralizer ({z} : Set G))
@@ -122,7 +57,7 @@ theorem lemma519_of_quad [Finite G] (hq : Sec5B517Quad K z)
       rw [hQ8, ← Subgroup.subgroupOf_normalizer_eq hQH] at hx
       exact Subgroup.mem_subgroupOf.1 hx
     obtain ⟨j, hj⟩ := hperm (x : G) hxN i
-    exact ⟨j, by rw [ga5_conjugate_subgroupOf Hc x (K i), hj]⟩
+    exact ⟨j, by rw [s888_conjugate_subgroupOf Hc x (K i), hj]⟩
   have hcent' : ∀ s ∈ normalizer (Sec5B517Q8 (quad_subgroupOf hq hK hz) : Set Hc),
       s * s ∈ Sec5B517Q8 (quad_subgroupOf hq hK hz) →
       (∀ q ∈ Sec5B517Q8 (quad_subgroupOf hq hK hz),
@@ -141,7 +76,7 @@ theorem lemma519_of_quad [Finite G] (hq : Sec5B517Quad K z)
       have hmem : (⟨q, hQH hqQ⟩ : Hc) ∈ Sec5B517Q8 (quad_subgroupOf hq hK hz) := by
         rw [hQ8]
         exact hqQ
-      have h' := ga5_coe_mem_zpowers Hc (hcomm (⟨q, hQH hqQ⟩ : Hc) hmem)
+      have h' := b6_coe_mem_zpowers Hc (hcomm (⟨q, hQH hqQ⟩ : Hc) hmem)
       simpa using h'
     have hsQ : (s : G) ∈ Sec5B517Q8 hq := hcent (s : G) hsN hs2' hcommG
     rw [hQ8, Subgroup.mem_subgroupOf]
@@ -191,7 +126,7 @@ theorem lemma519_of_quad [Finite G] (hq : Sec5B517Quad K z)
     have hmem : (⟨q, hQH hqQ⟩ : Hc) ∈ Sec5B517Q8 (quad_subgroupOf hq hK hz) := by
       rw [hQ8]
       exact hqQ
-    have h := ga5_coe_mem_zpowers Hc (hc _ hmem)
+    have h := b6_coe_mem_zpowers Hc (hc _ hmem)
     simpa using h
   have h518' : ∀ (U' : Subgroup Hc) (n : ℕ),
       U' ≤ normalizer (Sec5B517Q8 (quad_subgroupOf hq hK hz) : Set Hc) →
@@ -217,19 +152,19 @@ theorem lemma519_of_quad [Finite G] (hq : Sec5B517Quad K z)
       · rintro ⟨hxC, hxU⟩
         obtain ⟨x', hx', rfl⟩ := hxU
         refine ⟨Subgroup.mem_map.mpr ⟨x', ?_, rfl⟩, Subgroup.mem_map.mpr ⟨x', hx', rfl⟩⟩
-        refine (ga5_alpha_mem_centralizer_planeV_iff hS).mpr fun q hq' => ?_
+        refine (w1_alpha_mem_centralizer_planeV_iff hS).mpr fun q hq' => ?_
         have hqG : (q : G) ∈ Sec5B517Q8 hq := by
           rw [hQ8, Subgroup.mem_subgroupOf] at hq'
           exact hq'
         have h := hxC.2.2.2 (q : G) hqG
-        exact ga5_mem_zpowers_subgroupOf Hc (by simpa using h)
+        exact w1_mem_zpowers_subgroupOf Hc (by simpa using h)
       · rintro ⟨hxD, hxU⟩
         obtain ⟨x', hx', rfl⟩ := hxU
         obtain ⟨y, hy, hyx⟩ := hxD
         have hyx' : y = x' := Subtype.ext hyx
         subst hyx'
         exact ⟨hmemC y (hU' hx') fun q hq' =>
-          (ga5_alpha_mem_centralizer_planeV_iff hS).mp hy q hq', ⟨y, hx', rfl⟩⟩
+          (w1_alpha_mem_centralizer_planeV_iff hS).mp hy q hq', ⟨y, hx', rfl⟩⟩
     refine h518 (U'.map Hc.subtype) n hUN ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       obtain ⟨h1, h2⟩ := hab' a ha b hb

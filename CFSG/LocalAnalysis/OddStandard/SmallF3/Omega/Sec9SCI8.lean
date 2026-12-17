@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SCI5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SCI7
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

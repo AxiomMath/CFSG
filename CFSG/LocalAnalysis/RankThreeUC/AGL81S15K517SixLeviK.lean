@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,34 +20,6 @@ open CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.RootSystem CFSG
   CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
 section General
-
-theorem pow_mem_of_mem_sup_normalizer {G : Type*} [Group G] {N T' : Subgroup G}
-    (hT : T' ≤ Subgroup.normalizer (N : Set G)) {M : ℕ} (hTM : ∀ t ∈ T', t ^ M = 1) {a : G}
-    (ha : a ∈ N ⊔ T') : a ^ M ∈ N := by
-  have hNT : N ⊔ T' ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hT
-  have : (N.subgroupOf (N ⊔ T')).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 hNT
-  obtain ⟨x, hx, t, ht, rfl⟩ : ∃ x ∈ N, ∃ t ∈ T', a = x * t := by
-    have h := ha
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hT, Set.mem_mul] at h
-    obtain ⟨x, hx, t, ht, e⟩ := h
-    exact ⟨x, hx, t, ht, e.symm⟩
-  set q := QuotientGroup.mk' (N.subgroupOf (N ⊔ T')) with hq
-  have htm : t ∈ N ⊔ T' := Subgroup.mem_sup_right ht
-  have hxm : x ∈ N ⊔ T' := Subgroup.mem_sup_left hx
-  have hqa : q ⟨x * t, ha⟩ = q ⟨t, htm⟩ := by
-    have : (⟨x * t, ha⟩ : ↥(N ⊔ T')) = ⟨x, hxm⟩ * ⟨t, htm⟩ := rfl
-    rw [this, map_mul]
-    have hx1 : q ⟨x, hxm⟩ = 1 := by
-      rw [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-      exact (Subgroup.mem_subgroupOf).2 hx
-    rw [hx1, one_mul]
-  have h1 : q (⟨x * t, ha⟩ ^ M) = 1 := by
-    rw [map_pow, hqa, ← map_pow]
-    have : (⟨t, htm⟩ : ↥(N ⊔ T')) ^ M = 1 := Subtype.ext (hTM t ht)
-    rw [this, map_one]
-  rw [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact (Subgroup.mem_subgroupOf).1 h1
 
 end General
 
@@ -89,11 +62,6 @@ theorem unipJ_eq_leviRad_sup_leviM (J : Set (Fin D.rank)) :
   le_antisymm (sup_le (posUnipotent_le_leviRad_sup_leviM hct) le_sup_right)
     (sup_le (leviRad_le_posUnipotent.trans le_sup_left) le_sup_right)
 
-include hext in
-theorem leviM_le_normalizer_leviRad (J : Set (Fin D.rank)) :
-    leviM D J ≤ Subgroup.normalizer (leviRad D J : Set K) :=
-  iSup₂_le fun _ hi => rankOne_le_normalizer_leviRad hext hi
-
 include hct hext in
 theorem exists_mul_of_mem_unipJ (J : Set (Fin D.rank)) {x : K} (hx : x ∈ unipJ D J) :
     ∃ u ∈ leviRad D J, ∃ y ∈ leviM D J, x = u * y := by
@@ -107,7 +75,7 @@ include hct hext in
 theorem pow_mem_unipJ_of_mem_parJ (hM : ∀ i, ∀ g ∈ H i, g ^ M = 1) (J : Set (Fin D.rank))
     {x : K} (hx : x ∈ parJ D H J) : x ^ M ∈ unipJ D J := by
   rw [parJ_eq_sup] at hx
-  exact pow_mem_of_mem_sup_normalizer (torus_le_normalizer_unipJ hct J)
+  exact pow_mem_sup_of_pow_eq_one (torus_le_normalizer_unipJ hct J)
     (torus_pow_eq_one hext hM) hx
 
 include hext in

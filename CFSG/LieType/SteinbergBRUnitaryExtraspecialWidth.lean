@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBUFourUnitaryAxisFlagKernel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public noncomputable section
 
@@ -15,26 +20,10 @@ open Module CFSG.LocalAnalysis.ComponentInitial CFSG.LinearGroups Subgroup
 variable {F : Type*} [Field F] {hF : UnitaryFieldData 2 1 F} {W : Type*} [AddCommGroup W]
   [Module F W] {B : W →ₛₗ[hF.bar] W →ₗ[F] F}
 
-theorem add_self_W (hF : UnitaryFieldData 2 1 F) (w : W) : w + w = 0 := by
-  rw [← two_smul F w, two_eq_zero hF, zero_smul]
-
-theorem mem_zpowers_two {G : Type*} [Group G] {t x : G} (ht : orderOf t = 2)
-    (hx : x ∈ zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ht]
-  have h : m % ((2 : ℕ) : ℤ) = 0 ∨ m % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h with h | h <;> rw [h]
-  · left; exact zpow_zero t
-  · right; exact zpow_one t
-
-theorem zmod_two_cases' (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem val_cast_add (hF : UnitaryFieldData 2 1 F) (a b : ZMod 2) :
     (((a + b).val : ℕ) : F) = (a.val : F) + (b.val : F) := by
   have h2 := two_eq_zero hF
-  rcases zmod_two_cases' a with rfl | rfl <;> rcases zmod_two_cases' b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · change ((0 : ℕ) : F) = ((0 : ℕ) : F) + ((0 : ℕ) : F)
     simp
   · change ((1 : ℕ) : F) = ((0 : ℕ) : F) + ((1 : ℕ) : F)
@@ -46,7 +35,7 @@ theorem val_cast_add (hF : UnitaryFieldData 2 1 F) (a b : ZMod 2) :
 
 theorem val_cast_injective {a b : ZMod 2}
     (h : (a.val : F) = (b.val : F)) : a = b := by
-  rcases zmod_two_cases' a with rfl | rfl <;> rcases zmod_two_cases' b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · rfl
   · change ((0 : ℕ) : F) = ((1 : ℕ) : F) at h
     simp at h
@@ -64,7 +53,7 @@ theorem B_e_apply {e : W} {g : LinearMap.GeneralLinearGroup F W} (hg : g ∈ axi
 theorem transvection_pow_apply {e : W} (he : B e e = 0) (b : ZMod 2) (w : W) :
     ((hermTransvectionGL B he 1 ^ b.val : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) w =
       w + ((b.val : F) * B e w) • e := by
-  rcases zmod_two_cases' b with rfl | rfl
+  rcases zmod2_cases b with rfl | rfl
   · change ((1 : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) w = w + (((0 : ℕ) : F) * B e w) • e
     simp
   · change ((hermTransvectionGL B he 1 ^ 1 : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) w =
@@ -157,7 +146,7 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
     intro x hx Y hY
     have hsq := H.sq_mem_center ⟨x, hx⟩
     rw [hZ] at hsq
-    rcases mem_zpowers_two H.orderOf_eq hsq with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_eq hsq with h1 | h1
     · have h1' : x * x = 1 := by
         have h2 := congrArg Subtype.val h1
         rw [pow_two] at h2
@@ -184,7 +173,7 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
       have hab' : a⁻¹ * b ∈ center P := QuotientGroup.leftRel_apply.1 hab
       rw [hZ] at hab'
       have hb : b = a ∨ b = a * t := by
-        rcases mem_zpowers_two H.orderOf_eq hab' with h | h
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_eq hab' with h | h
         · left
           rw [← mul_inv_cancel_left a b, h, mul_one]
         · right
@@ -214,7 +203,7 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
           B f (((g : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) Y - Y) := by
       intro g Y hY
       have h1 := hPU g.2 f (((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) Y)
-      rw [generalLinearGroup_apply_inv_apply, hinv _ g.2 Y hY] at h1
+      rw [coe_apply_inv_apply, hinv _ g.2 Y hY] at h1
       rw [map_sub, LinearMap.sub_apply, h1, map_sub]
     have hYc : c f - f ∈ axisPerp B e := hD y
     have hXa : a f - f ∈ axisPerp B e := hD x

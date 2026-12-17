@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem false_of_coatom_centralizer {T : Type} [Group T] [Finite T] [IsSimpleGro
 theorem isCoatom_centralizer_of_equiv {T Γ : Type*} [Group T] [Group Γ] (ψ : T ≃* Γ) (k : T)
     (h : IsCoatom (centralizer ({ψ k} : Set Γ))) : IsCoatom (centralizer ({k} : Set T)) := by
   have hmap : (centralizer ({k} : Set T)).map ψ.toMonoidHom = centralizer ({ψ k} : Set Γ) :=
-    CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' ψ k
+    map_centralizer_singleton_eq ψ k
   refine ⟨fun htop => h.1 ?_, fun M hM => ?_⟩
   · rw [← hmap, htop]
     exact Subgroup.map_top_of_surjective _ ψ.surjective

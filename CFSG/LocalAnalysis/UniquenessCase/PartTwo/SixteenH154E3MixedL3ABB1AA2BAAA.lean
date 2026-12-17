@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3ABB1AA1AAA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3ABB1AA2BAAAB
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,15 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem s16h_e3_l3_two_zpow_eq_one_or_self_of_sq {M : Type*} [Group M] {x : M}
-    (hx : x * x = 1) (k : ℤ) : x ^ k = 1 ∨ x ^ k = x := by
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 omit [Finite W] in
 private theorem s16h_e3_l3_two_commSub_zpowers_eq_map_of_sq_one
     (_hW : ∀ w : W, w ^ 2 = 1) {I : Subgroup W} {y : MulAut W} (hy : y * y = 1) :
@@ -28,7 +21,7 @@ private theorem s16h_e3_l3_two_commSub_zpowers_eq_map_of_sq_one
   · rw [commSub, Subgroup.closure_le]
     rintro c ⟨x, hx, w, hw, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases s16h_e3_l3_two_zpow_eq_one_or_self_of_sq hy k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hy k with h | h
     · rw [h]
       exact Subgroup.mem_map.mpr ⟨1, I.one_mem, by simp [commHom_apply]⟩
     · rw [h]

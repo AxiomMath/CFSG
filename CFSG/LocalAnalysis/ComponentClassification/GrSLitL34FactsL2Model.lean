@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsL2Cert
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicCenterModelBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnbalInner
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -17,7 +19,7 @@ theorem exists_l2Model
     (h : IsL2Type 5 (Jhat J) ∨ IsL2Type 7 (Jhat J)) :
     ∃ (n : ℕ) (M : AutModel (Jhat J) (Perm (Fin n))), L2ModelFacts M.P M.A := by
   rcases h with h5 | h7
-  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GSThmB.statedClassicalModel_of_lieModel_ne_zero
+  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero
       (by norm_num) h5
     obtain ⟨e'⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five F
       (Or.inr (by simpa using hF))
@@ -151,7 +153,7 @@ theorem rhoM_outer (hF : L2ModelFacts M.P M.A) {x : G} (hxN : x ∈ normalizer (
 
 theorem elemTwo_card_le_four {F : Subgroup G} (h2 : ∀ f ∈ F, f * f = 1)
     (hrk : pRank 2 ↥F ≤ 2) : IsElemTwo F ∧ Nat.card F ≤ 4 := by
-  have hF : IsElemTwo F := ⟨fun u hu v hv => comm_of_mul_self (h2 u hu) (h2 v hv)
+  have hF : IsElemTwo F := ⟨fun u hu v hv => comm_of_sq_eq_one (h2 u hu) (h2 v hv)
     (h2 _ (mul_mem hu hv)), h2⟩
   refine ⟨hF, ?_⟩
   by_contra hlt

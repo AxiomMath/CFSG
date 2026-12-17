@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25G
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,29 +16,6 @@ open scoped IsMulCommutative
 namespace Lem25
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {A : Subgroup G} {w : G}
-    (h : ∀ a ∈ A, w * a * w⁻¹ ∈ A) : w ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hle : A.map (MulAut.conj w).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have hcard : Nat.card (A.map (MulAut.conj w).toMonoidHom) = Nat.card A :=
-    (Nat.card_congr (Subgroup.equivMapOfInjective A (MulAut.conj w).toMonoidHom
-      (MulAut.conj w).injective).toEquiv).symm
-  have heq : A.map (MulAut.conj w).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [← heq] at hx
-  obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.1 hx
-  have hax' : a = x := by
-    have : w * a * w⁻¹ = w * x * w⁻¹ := by simpa [MulAut.conj_apply] using hax
-    calc a = w⁻¹ * (w * a * w⁻¹) * w := by group
-      _ = w⁻¹ * (w * x * w⁻¹) * w := by rw [this]
-      _ = x := by group
-  rw [← hax']
-  exact ha
 
 theorem exists_hyp_rep [Finite G] {L V A : Subgroup G} [IsMulCommutative ↥V]
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hsq : ∀ v ∈ V, v ^ 2 = 1)
@@ -113,7 +93,7 @@ theorem exists_hyp_rep [Finite G] {L V A : Subgroup G} [IsMulCommutative ↥V]
       rw [← mulAutOfLin_apply, ← hlα]
       rfl
     have hlA : l ∈ Subgroup.normalizer (A : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro a ha
       have hw : Additive.ofMul (⟨a, hAV ha⟩ : ↥V) ∈ W := mem_subOf.2 ha
       rw [hconj ⟨a, hAV ha⟩, show Additive.ofMul (⟨a, hAV ha⟩ : ↥V) =
@@ -596,17 +576,6 @@ theorem mem_normalizer_of_fix (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3) [Finite G]
   rw [h1] at h2
   exact ⟨hxL, h2.2⟩
 
-theorem eq_of_card_le_two [Finite G] {K : Subgroup G} (hK : Nat.card K ≤ 2) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  by_contra hab
-  let f : Fin 3 → K := ![⟨1, K.one_mem⟩, ⟨a, ha⟩, ⟨b, hb⟩]
-  have hf : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [f, Subtype.ext_iff, eq_comm]
-  have h3 := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_fin] at h3
-  omega
-
 theorem mem_centralizer_L_of_fix
     (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
     (h1216 : Stmt12_2_16) (h1220 : Stmt12_2_20) [Finite G] {T L V H P U I : Subgroup G} {h : G}
@@ -638,7 +607,7 @@ theorem mem_centralizer_L_of_fix
         (hH.normalizes.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)))
       (LieType.BorelTits.pCoreOf_isPGroup 2 L)
   have hVO : V ≤ pCoreOf 2 L :=
-    LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL hLV (B2F.isPGroup_of_isElemAbelian hVe)
+    LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL hLV (G92.isPGroup_two_of_elem hVe)
   have hCTLV : (S : Subgroup G) ⊓ Subgroup.centralizer (L : Set G) ≤
       Subgroup.centralizer (V : Set G) := fun c hc => Subgroup.centralizer_le hVL hc.2
   have hxN : x ∈ Subgroup.normalizer ((U ⊓ V : Subgroup G) : Set G) :=

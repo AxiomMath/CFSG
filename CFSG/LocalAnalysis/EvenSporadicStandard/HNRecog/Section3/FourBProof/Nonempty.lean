@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Sets
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Derived
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Parity
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 

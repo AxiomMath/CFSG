@@ -42,7 +42,7 @@ theorem s16h_three_le_rk_of_stab_Z7 {W : Type} [CommGroup W] [Finite W]
     · intro hu
       exact commSub_top_map151b (X := L) (Y := L) (g := i)
         (fun x hx => (Subgroup.mem_normalizer_iff.mp hiN x).mp hx) u hu
-  have hLstab : L ≤ stabSub U := s16h_dc_le_stabSub_commSub L
+  have hLstab : L ≤ stabSub U := s16t_elev_le_stabSub_commSub L
   let φ : ↥L →* MulAut U :=
     { toFun := fun l => resHom U ⟨l.1, hLstab l.2⟩
       map_one' := by ext u; rfl
@@ -178,7 +178,7 @@ theorem s16h_two_lt_mParam_of_Z7_six {W : Type} [CommGroup W] [Finite W]
         intro X
         apply iSup_le
         intro hX w hw
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         obtain ⟨a, ha, rfl⟩ := hX
         obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hw
         exact hcon' a ha u hu
@@ -186,7 +186,7 @@ theorem s16h_two_lt_mParam_of_Z7_six {W : Type} [CommGroup W] [Finite W]
       apply hi1
       ext w
       have hw : w ∈ fixV (Subgroup.zpowers i) := by rw [htop]; exact Subgroup.mem_top w
-      rw [mem_fixV_zpowers_iff] at hw
+      rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw
       simpa using hw
     obtain ⟨a, haA, u, huU, hiau⟩ := hex
     let j : MulAut W := a⁻¹ * i * a

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SuzukiRootA
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoAAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelInterface
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingOuterBound
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec5NineLift
 public import CFSG.CGT.Timmesfeld75.Sec6Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,22 +13,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem eq_of_card_two {K : Subgroup G} (hK : Nat.card K = 2) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  obtain ⟨u, v, huv, hall⟩ := Nat.card_eq_two_iff.1 hK
-  have key : ∀ k : K, k = u ∨ k = v := fun k => by
-    have : k ∈ ({u, v} : Set K) := by rw [hall]; exact Set.mem_univ k
-    simpa using this
-  have h1 := key 1
-  have h2 := key ⟨x, hx⟩
-  have h3 := key ⟨y, hy⟩
-  have hx' : (⟨x, hx⟩ : K) ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
-  have hy' : (⟨y, hy⟩ : K) ≠ 1 := fun h => hy1 (congrArg Subtype.val h)
-  apply congrArg Subtype.val (a₁ := (⟨x, hx⟩ : K)) (a₂ := ⟨y, hy⟩)
-  rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3 <;>
-    first | exact h2.trans h3.symm | (exfalso; exact hx' (h2.trans h1.symm)) |
-      (exfalso; exact hy' (h3.trans h1.symm))
 
 section ZStar
 
@@ -97,7 +83,7 @@ theorem exists_odd_normal_image [Finite G] (hc : Sec6Ctx T T₁ 2 1)
     have h' : ℓ ∈ T ⊓ T₁ := ⟨h, normIn_le _ _ hℓ⟩
     rw [hS3.cfg.inf, Subgroup.mem_bot] at h'
     exact hℓ1 h'
-  have hℓℓ : ℓ * ℓ = 1 := elemAbelian_mul_self hS3.cfg.wc₁.1 (normIn_le _ _ hℓ)
+  have hℓℓ : ℓ * ℓ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS3.cfg.wc₁.1 (normIn_le _ _ hℓ)
   have hlb1 : barElt T hℓN ≠ 1 := fun h => hℓT ((barElt_eq_one_iff hℓN).1 h)
   have hlbsq : barElt T hℓN * barElt T hℓN = 1 := by
     have : barElt T hℓN * barElt T hℓN =
@@ -190,7 +176,7 @@ theorem card_le_eight_of_pGroup_le [Finite G] (hc : Sec6Ctx T T₁ 2 1)
     push Not at hcon
     exact hS3.cfg.ne₁ (eq_bot_iff.2 (fun y hy => Subgroup.mem_bot.2 (hcon y hy)))
   have hℓN : ℓ ∈ Subgroup.normalizer (T : Set G) := hL₁N hℓ
-  have hℓℓ : ℓ * ℓ = 1 := elemAbelian_mul_self hS3.cfg.wc₁.1 (normIn_le _ _ hℓ)
+  have hℓℓ : ℓ * ℓ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS3.cfg.wc₁.1 (normIn_le _ _ hℓ)
   obtain ⟨O, hOn, hOodd, hH⟩ := exists_odd_normal_image hc h48 hℓ hℓ1 hℓN
   have := hOn
   have hPN : P ≤ Subgroup.normalizer (T : Set G) := hPH.trans (hSub_le_normalizer hL₁N)

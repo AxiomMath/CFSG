@@ -73,7 +73,7 @@ theorem section_homocyclic
     have h := congrArg f ha4
     rw [map_pow, MulEquiv.apply_symm_apply, map_one, ← ofAdd_nsmul] at h
     exact h
-  obtain ⟨a₀, ha₀A, ha₀Q⟩ := IsConcreteLE.exists_of_lt hQltA
+  obtain ⟨a₀, ha₀A, ha₀Q⟩ := exists_mem_notMem_of_lt hQltA
   have ha₀sq : a₀ ^ 2 ≠ 1 := by
     intro h2
     have ha₀1 : a₀ ≠ 1 := fun h1 => ha₀Q (h1 ▸ (minimalLocalFailurePairActionPointHull H z).one_mem)

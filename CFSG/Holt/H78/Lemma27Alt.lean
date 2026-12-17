@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.H78.Lemma27Fibre
 import CFSG.Holt.H78.AltModelSylow
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,17 +59,6 @@ theorem exists_involution_alternatingGroup_fix_two_apply_eq (h6 : 6 ≤ Fintype.
       swap_apply_of_ne_of_ne (Ne.symm hcb) (Ne.symm hc'b)]
   · rw [Perm.mul_apply, swap_apply_of_ne_of_ne (Ne.symm hxc) (Ne.symm hyc), swap_apply_left]
 
-private theorem exists_three_ne (h4 : 4 ≤ Fintype.card Δ) (c : Δ) :
-    ∃ x y z : Δ, x ≠ c ∧ y ≠ c ∧ z ≠ c ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z := by
-  obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := ({c} : Finset Δ))
-    (t := Finset.univ) (by rw [Finset.card_univ, Finset.card_singleton]; omega)
-  obtain ⟨y, -, hy⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := ({c, x} : Finset Δ))
-    (t := Finset.univ) (by rw [Finset.card_univ]; exact Finset.card_le_two.trans_lt (by omega))
-  obtain ⟨z, -, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := ({c, x, y} : Finset Δ))
-    (t := Finset.univ) (by rw [Finset.card_univ]; exact Finset.card_le_three.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx hy hz
-  exact ⟨x, y, z, hx, hy.1, hz.1, Ne.symm hy.2, Ne.symm hz.2.1, Ne.symm hz.2.2⟩
-
 theorem alternatingGroup_inf_stabilizer_le_closure (h6 : 6 ≤ Fintype.card Δ) (c : Δ) :
     (alternatingGroup Δ ⊓ stabilizer (Perm Δ) c : Subgroup (Perm Δ)) ≤ Subgroup.closure
       {σ | σ ∈ alternatingGroup Δ ⊓ stabilizer (Perm Δ) c ∧ σ * σ = 1} := by
@@ -92,7 +83,7 @@ theorem alternatingGroup_inf_stabilizer_le_closure (h6 : 6 ≤ Fintype.card Δ) 
     ⟨fun n hn g => Subgroup.mem_subgroupOf.mpr (hconj g g.2 n (Subgroup.mem_subgroupOf.mp hn))⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Subgroup.closure I).subgroupOf W) with h | h
   · exfalso
-    obtain ⟨x, y, z, hxc, hyc, hzc, hxy, hxz, hyz⟩ := exists_three_ne (by omega) c
+    obtain ⟨x, y, z, hxc, hyc, hzc, hxy, hxz, hyz⟩ := exists_three_ne_of_four_le_card (by omega) c
     obtain ⟨σ, hσA, hσ2, hσc, -, hσy⟩ := exists_involution_alternatingGroup_fix_two_apply_eq h6
       (a := c) (b := x) (c := y) (c' := z) hyc (Ne.symm hxy) hzc (Ne.symm hxz) hyz
     have hσ : (⟨σ, hσA, hσc⟩ : W) ∈ (Subgroup.closure I).subgroupOf W :=
@@ -108,15 +99,6 @@ theorem alternatingGroup_inf_stabilizer_le_closure (h6 : 6 ≤ Fintype.card Δ) 
 end Alternating
 
 section LemmaP
-
-theorem eq_one_of_pow_two_pow_eq_one_of_odd_card {X : Type*} [Group X] [Finite X]
-    (hX : Odd (Nat.card X)) {g : X} {a : ℕ} (hg : g ^ 2 ^ a = 1) : g = 1 := by
-  obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hg)
-  have h2 : orderOf g ∣ Nat.card X := orderOf_dvd_natCard g
-  rcases b with _ | b
-  · exact orderOf_eq_one_iff.mp (by rw [hb, pow_zero])
-  · rw [hb, pow_succ] at h2
-    exact absurd (Nat.odd_iff.mp hX) (by have := (dvd_mul_left 2 _).trans h2; omega)
 
 variable {G : Type*} [Group G] [Finite G] {Ω : Type*} [MulAction G Ω]
 
@@ -142,8 +124,8 @@ theorem exists_mul_self_eq_one_rho_eq {k : D.ι} {σ : Perm (D.Ψc k)} (hσ : σ
   have hw2 : (y ^ m * y ^ m) ^ 2 ^ a = 1 := by
     rw [← pow_add, ← pow_mul, show (m + m) * 2 ^ a = 2 * (2 ^ a * m) by ring, pow_mul, ← hn,
       pow_right_comm, pow_orderOf_eq_one, one_pow]
-  have h1 := eq_one_of_pow_two_pow_eq_one_of_odd_card odd_card_jOddCore
-    (g := ⟨_, hwO⟩) (a := a) (Subtype.ext (by
+  have h1 := GH74.GLS.Stage1.Thm4.eq_one_of_pow_two_pow_of_odd odd_card_jOddCore
+    (x := ⟨_, hwO⟩) (m := a) (Subtype.ext (by
       show ((y ^ m * y ^ m : jHull G Ω) : G) ^ 2 ^ a = 1
       rw [← SubgroupClass.coe_pow, hw2, OneMemClass.coe_one]))
   have h2 : ((y ^ m * y ^ m : jHull G Ω) : G) = 1 := congrArg Subtype.val h1

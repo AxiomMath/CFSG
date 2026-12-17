@@ -30,12 +30,12 @@ theorem signVec_mul_self (Neg : Finset (Fin m)) (i : Fin m) :
   split_ifs <;> norm_num
 
 @[expose] noncomputable def signWeyl (Neg : Finset (Fin m)) : hypSU h m ε :=
-  weylElt h (one_mem_traceZero h) one_ne_zero (swapSet_mem_hypWeyl Neg)
+  weylElt h (one_mem_traceZero h) one_ne_zero (UnitarySixFieldTwo.swapSet_mem_hypWeyl Neg)
 
 theorem coe_signWeyl (Neg : Finset (Fin m)) :
     (((signWeyl (h := h) (ε := ε) Neg : hypSU h m ε) : GL (HypIndex m ε) F) :
       Matrix (HypIndex m ε) (HypIndex m ε) F) = weylMat h 1 (swapSet Neg) :=
-  coe_weylElt h (one_mem_traceZero h) one_ne_zero (swapSet_mem_hypWeyl Neg)
+  coe_weylElt h (one_mem_traceZero h) one_ne_zero (UnitarySixFieldTwo.swapSet_mem_hypWeyl Neg)
 
 theorem signWeyl_matrix (Neg : Finset (Fin m)) :
     (((signWeyl (h := h) (ε := ε) Neg : hypSU h m ε) : GL (HypIndex m ε) F) :
@@ -50,16 +50,6 @@ theorem weylPerm_swapSet_inv (Neg : Finset (Fin m)) :
   have hmul : weylPerm (ε := ε) (swapSet Neg) * weylPerm (ε := ε) (swapSet Neg) = 1 := by
     rw [← weylPerm_mul, swapSet_mul_self, weylPerm_one]
   exact inv_eq_of_mul_eq_one_right hmul
-
-theorem weylPerm_swapSet_perm_inl (Neg : Finset (Fin m)) (i : Fin m) :
-    weylPerm (ε := ε) (swapSet Neg) (.inl i) =
-      if i ∈ Neg then .inr (.inr i) else .inl i :=
-  CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwo.weylPerm_swapSet_inl Neg i
-
-theorem weylPerm_swapSet_perm_inr_inr (Neg : Finset (Fin m)) (i : Fin m) :
-    weylPerm (ε := ε) (swapSet Neg) (.inr (.inr i)) =
-      if i ∈ Neg then .inl i else .inr (.inr i) :=
-  CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwo.weylPerm_swapSet_inr_inr Neg i
 
 theorem signWeyl_conj (hp : p.Prime) {ζ : F} (hζ : ζ ^ p = 1)
     {τ : Multiplicative (Fin m → ZMod p) →* hypSU h m ε} (hτ : IsSplitTorus h ζ τ)
@@ -89,7 +79,7 @@ theorem signWeyl_conj (hp : p.Prime) {ζ : F} (hζ : ζ ^ p = 1)
   funext a
   rw [hπ']
   rcases a with i | k | i
-  · rw [weylPerm_swapSet_perm_inl]
+  · rw [UnitarySixFieldTwo.weylPerm_swapSet_inl]
     by_cases hi : i ∈ Neg
     · rw [ite_eq_left hi]
       simp only [splitEntries, signVec_of_mem hi, neg_one_mul]
@@ -97,7 +87,7 @@ theorem signWeyl_conj (hp : p.Prime) {ζ : F} (hζ : ζ ^ p = 1)
     · rw [ite_eq_right hi]
       simp only [splitEntries, signVec_of_not_mem hi, one_mul]
   · simp [splitEntries]
-  · rw [weylPerm_swapSet_perm_inr_inr]
+  · rw [UnitarySixFieldTwo.weylPerm_swapSet_inr_inr]
     by_cases hi : i ∈ Neg
     · rw [ite_eq_left hi]
       simp only [splitEntries, signVec_of_mem hi, neg_one_mul]
@@ -105,12 +95,6 @@ theorem signWeyl_conj (hp : p.Prime) {ζ : F} (hζ : ζ ^ p = 1)
     · rw [ite_eq_right hi]
       simp only [splitEntries, signVec_of_not_mem hi, one_mul]
 
-
-theorem two_ne_zero_zmod' (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h')
 
 theorem crossEntries_eq_zero
     (hp : p.Prime) (hp2 : p ≠ 2) {ζ : F} (hζ : IsPrimitiveRoot ζ p)
@@ -631,7 +615,7 @@ theorem eq_map_coordBlockSL_of_isComponentOf
     have hbot : (coordBlockSL F S).map (leviSU h ε) = ⊥ := by
       rw [coordBlockSL_eq_bot_of_card_le_one (by omega), Subgroup.map_bot]
     have hJ'bot : J' = ⊥ := le_bot_iff.mp (hbot ▸ hJ'Q)
-    exact LinSemisimple.false_of_isQuasisimple_of_commute hJ'.2.2 (fun u hu v hv => by
+    exact RootPlaneA.false_of_isQuasisimple_of_comm hJ'.2.2 (fun u hu v hv => by
       have hu1 : u = 1 := Subgroup.mem_bot.mp (hJ'bot ▸ hu)
       have hv1 : v = 1 := Subgroup.mem_bot.mp (hJ'bot ▸ hv)
       rw [hu1, hv1])

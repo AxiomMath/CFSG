@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5ConfSpor
 public import CFSG.Quasithin.H13.NQCatKG68U33
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddU3AutFinal
 public import CFSG.Quasithin.H13.KGFactA23Cyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,21 +15,6 @@ open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Blueprint CFSG.Assembly.LowTwoRank
 namespace ConfAB
 
 variable {G : Type} [Group G] {S : Type} [Group S]
-
-theorem pCore_two_le_center [Finite G] {K : Subgroup G} (hqs : CFSG.IsQuasisimple ↥K) :
-    CFSG.pCore 2 ↥K ≤ Subgroup.center ↥K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hqs (N := CFSG.pCore 2 ↥K)
-      CFSG.pCore_normal with hN | hN
-  · exfalso
-    have : Group.IsPerfect ↥K := hqs.1
-    have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hqs
-    have hp : IsPGroup 2 ↥K := by
-      have h1 : IsPGroup 2 ↥(CFSG.pCore 2 ↥K) := CFSG.pCore_isPGroup
-      rw [hN] at h1
-      exact h1.of_equiv Subgroup.topEquiv
-    exact Group.IsPerfect.not_isNilpotent ↥K hp.isNilpotent
-  · exact hN
 
 @[expose] noncomputable def indHom (K : Subgroup G) (ψ : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* S) :
     ↥(Subgroup.normalizer (K : Set G)) →* MulAut S where
@@ -51,12 +37,12 @@ theorem mem_centralizer_of_indHom_eq_one [Finite G] {K : Subgroup G} (hqs : CFSG
     (MulAut.congr ψ).injective (h.trans (map_one _).symm)
   have h2 := KG68.eq_one_of_quotAut_eq_one (pCore_two_le_center hqs)
     (Group.isPerfect_def.mp hqs.1) h1
-  exact (ConfSpor.normalizerMonoidHom_eq_one_iff c.2).mp h2
+  exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff c.2).mp h2
 
 theorem indHom_eq_one_of_mem_centralizer (K : Subgroup G) (ψ : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* S)
     {c : ↥(Subgroup.normalizer (K : Set G))}
     (h : (c : G) ∈ Subgroup.centralizer (K : Set G)) : indHom K ψ c = 1 := by
-  have h1 : K.normalizerMonoidHom c = 1 := (ConfSpor.normalizerMonoidHom_eq_one_iff c.2).mpr h
+  have h1 : K.normalizerMonoidHom c = 1 := (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff c.2).mpr h
   show MulAut.congr ψ (KG68.quotAut (CFSG.pCore 2 ↥K) (K.normalizerMonoidHom c)) = 1
   rw [h1, KG68.quotAut_one, map_one]
 

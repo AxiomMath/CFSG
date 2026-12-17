@@ -2,12 +2,16 @@ module
 
 public import CFSG.LargeExtraspecial.S8KE
 public import CFSG.LargeExtraspecial.S9GenB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -35,7 +39,7 @@ theorem eq_smul_of_commute_actsTv {V : Type*} [AddCommGroup V] [Module (ZMod 2) 
     by_contra h
     push Not at h
     exact hμ0 (LinearMap.ext h)
-  have hx1 : μ x = 1 := zmod2_eq_one_of_ne_zero hx
+  have hx1 : μ x = 1 := zmod_two_eq_one hx
   have h := hθ v μ hμv x
   rw [map_add, hx1, one_smul, add_right_inj] at h
   intro hli
@@ -45,7 +49,7 @@ theorem eq_smul_of_commute_actsTv {V : Type*} [AddCommGroup V] [Module (ZMod 2) 
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hmem
   have h0 : a • v + (1 : ZMod 2) • θ v = 0 := by
     rw [one_smul, ← ha]
-    exact S9.add_self_eq_zero_zmod2 _
+    exact f2_add_self _
   exact one_ne_zero ((LinearIndependent.pair_iff.mp hli) a 1 h0).2
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
@@ -66,8 +70,8 @@ theorem indO_eq_zero_iff {c : S.O} : indO c = 0 ↔ c = 1 := by
 
 theorem indO_mul (htt : t * t = 1) {c d : S.O} (hc : c ∈ zpowers t) (hd : d ∈ zpowers t) :
     indO (c * d) = indO c + indO d := by
-  rcases eq_one_or_eq_of_mem_zpowers htt hc with h1 | h1 <;>
-    rcases eq_one_or_eq_of_mem_zpowers htt hd with h2 | h2 <;> rw [h1, h2]
+  rcases mem_zpowers_involution htt hc with h1 | h1 <;>
+    rcases mem_zpowers_involution htt hd with h2 | h2 <;> rw [h1, h2]
   · rw [one_mul, indO_one, add_zero]
   · rw [one_mul, indO_one, zero_add]
   · rw [mul_one, indO_one, add_zero]
@@ -193,12 +197,12 @@ variable (S g t) in
 noncomputable def nqForm (htt : t * t = 1) : LinearMap.BilinForm (ZMod 2) (NQ S g t) :=
   LinearMap.mk₂ (ZMod 2) (nqFormFun (S := S) (g := g) (t := t)) (nqFormFun_add_left htt)
     (fun c u v => by
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul, zero_smul, nqFormFun_zero_left]
       · rw [one_smul, one_smul])
     (nqFormFun_add_right htt)
     (fun c u v => by
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul, zero_smul, nqFormFun_zero_right]
       · rw [one_smul, one_smul])
 
@@ -266,7 +270,7 @@ theorem ker_nqComm_eq (htt : t * t = 1)
     intro x hx
     have hx' : S9.nqLinC σ x + x = 0 := (nqComm_apply σ x).symm.trans hx
     have hσx : S9.nqLinC σ x = x :=
-      (eq_neg_of_add_eq_zero_left hx').trans (S9.neg_eq_self_zmod2 x)
+      (eq_neg_of_add_eq_zero_left hx').trans (neg_eq_self' x)
     intro w hw
     have hy := hw.choose_spec
     change nqForm S g t htt w x = 0
@@ -278,7 +282,7 @@ theorem ker_nqComm_eq (htt : t * t = 1)
       (congrArg (fun a => nqForm S g t htt (S9.nqLinC σ hw.choose) a) hσx.symm).trans
         (nqForm_nqLinC htt σ _ _)
     exact e1.trans ((congrArg (· + nqForm S g t htt hw.choose x) e2).trans
-      (S9.add_self_eq_zero_zmod2 _))
+      (f2_add_self _))
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
   have h1 := LinearMap.BilinForm.finrank_orthogonal hnd (LinearMap.range (nqComm S g t σ))
   have h2 := LinearMap.finrank_range_add_finrank_ker (nqComm S g t σ)

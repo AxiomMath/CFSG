@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L513
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L514
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L517
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L520
+import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BFact59Star
 
 public section
 
@@ -48,9 +49,9 @@ theorem asc82Lemma520_of_inputs5 (h3 : Asc82Sec3Results)
   have hs56 : Asc82Step56 := asc82Step56_of h52b h53 h54 h3.l37 hZ i.tab i.tab56
   have h56 : Asc82Lemma56 := asc82Lemma56_of h52b h55 i.tab hs56
   have hy : Sec5B59Hyp := ⟨h3.l36, h3.l37, h52b, h53, i.tab, h54, i.l58b⟩
-  have h510 : Asc82Lemma510 := asc82Lemma510_of hy i.l58d asc82Fact59_holds i.f510
+  have h510 : Asc82Lemma510 := asc82Lemma510_of hy i.l58d asc82Fact59_proof i.f510
   have h512b : Asc82Lemma512b :=
-    asc82Lemma512b_of h34a hy h52a i.l58d asc82Fact59_holds i.f510 i.facts6.pockets
+    asc82Lemma512b_of h34a hy h52a i.l58d asc82Fact59_proof i.f510 i.facts6.pockets
       i.facts6.qcent i.facts6.frame i.facts6.outZeta
   have h512K : Asc82Lemma512K := asc82Lemma512K_of i.fact512K
   have h512H : Asc82Lemma512H :=

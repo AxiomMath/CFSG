@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.TwinLemmaSL2
 import CFSG.ClassicalInvolution.Q3.SP3TwoGroup
 import CFSG.ClassicalInvolution.Q3.CoprimeCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,9 +14,6 @@ namespace CFSG.ClassicalInvolution.Q3.SP3
 open CFSG.ClassicalInvolution
 open CFSG.ClassicalInvolution.Q3.Twin
 open scoped MatrixGroups commutatorElement
-
-private theorem sl2_exists_order_three : ∃ s : SL(2, ZMod 3), s ^ 3 = 1 ∧ s ≠ 1 := by
-  decide +kernel
 
 private theorem sl2_conj_commutators : ∀ g q : SL(2, ZMod 3), g ^ 3 = 1 → g ≠ 1 → q ^ 4 = 1 →
     ∃ a b : SL(2, ZMod 3), a ^ 4 = 1 ∧ b ^ 4 = 1 ∧
@@ -65,7 +65,7 @@ theorem commutator_mem_quatIn_of_member {U : Subgroup Y} [U.Normal] [Finite Y]
     ∀ x ∈ U, x * z = z * x → x⁻¹ * (g * x * g⁻¹) ∈ quatIn e := by
   intro x hxU hxz
   set H : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hHdef
-  have hJH : J ≤ H := CFSG.ClassicalInvolution.isSubnormal_le hJ
+  have hJH : J ≤ H := Open.IsSubnormal.le hJ
   have hgH : g ∈ H := hJH hgJ
   set A : Subgroup Y := U ⊓ H with hAdef
   have hAH : A ≤ H := inf_le_right
@@ -75,7 +75,7 @@ theorem commutator_mem_quatIn_of_member {U : Subgroup Y} [U.Normal] [Finite Y]
     intro n h hnA hhH
     exact ⟨Subgroup.Normal.conj_mem n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
       (H.inv_mem hhH)⟩
-  have hcop : ¬ 3 ∣ Nat.card A := not_three_dvd_card_of_isPGroup_two (hU.to_le hAU)
+  have hcop : ¬ 3 ∣ Nat.card A := not_three_dvd_of_isPGroup_two (hU.to_le hAU)
   have hP : IsPGroup 3 (Subgroup.zpowers g) := isPGroup_zpowers (j := 1) (by simpa using hg3)
   have hPJ : Subgroup.zpowers g ≤ J := (Subgroup.zpowers_le).mpr hgJ
   have h1 : ⁅A, Subgroup.zpowers g⁆ ≤ J :=
@@ -166,7 +166,7 @@ theorem commutator_mem_quatIn_of_member' {U : Subgroup Y} [U.Normal] [Finite Y]
 
 theorem exists_order_three {J : Subgroup Y} (e : ↥J ≃* SL(2, ZMod 3)) :
     ∃ g ∈ J, g ^ 3 = 1 ∧ g ≠ 1 := by
-  obtain ⟨s, hs3, hs1⟩ := sl2_exists_order_three
+  obtain ⟨s, hs3, hs1⟩ := sl_fin_exists_order_three
   refine ⟨(e.symm s : Y), (e.symm s).2, ?_, ?_⟩
   · have := congrArg (fun w => ((e.symm w : ↥J) : Y)) hs3
     simpa [map_pow] using this
@@ -174,18 +174,6 @@ theorem exists_order_three {J : Subgroup Y} (e : ↥J ≃* SL(2, ZMod 3)) :
     apply hs1
     have : e.symm s = 1 := Subtype.ext h
     simpa using this
-
-theorem mem_zpowers_cases {g h : Y} (hg : g ^ 3 = 1) (hh : h ∈ Subgroup.zpowers g) :
-    h = 1 ∨ h = g ∨ h = g * g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  have h3 : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  have hk : g ^ k = g ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3, zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with hr | hr | hr
-  · left; rw [hk, hr]; simp
-  · right; left; rw [hk, hr]; simp
-  · right; right; rw [hk, hr]; exact zpow_two g
 
 theorem commutator_zpowers_eq_quatIn {U : Subgroup Y} {J : Subgroup Y} (e : ↥J ≃* SL(2, ZMod 3))
     (hQU : quatIn e ≤ U) {g : Y} (hgJ : g ∈ J) (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1)

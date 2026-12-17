@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec8.HeringD4G2Conj
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofG2
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairModels
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofTools
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,11 +18,6 @@ section Certs
 
 
 namespace CFSG.RankThree.PartTwo.Sec8.HeringD4
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem nonempty_residual_conj {G : Type*} [Group G] (g x : G) :
     Nonempty (inSubgroup perfectResidual (Subgroup.centralizer ({g * x * g⁻¹} : Set G)) ≃*
@@ -179,7 +175,7 @@ theorem kF83TrialityD4_holds : KF83TrialityD4 := by
   have hkc : Nat.card (fixSubfield σ) = 2 ^ n := KFacts.card_fixSubfield_of_cube hn1 hcard hσ
   have h3k : 3 ∣ Nat.card (fixSubfield σ) + 1 := by
     rw [hkc]
-    have := HeringD4.two_pow_mod_three_of_odd hn
+    have := two_pow_mod_three_odd hn
     omega
   obtain ⟨m, s, hmM, hsS, hm3, hs3, hm1, hs1⟩ :=
     HeringD4.exists_order_three_long_short (fixSubfield σ)

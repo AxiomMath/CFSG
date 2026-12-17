@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreA
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeCCarrier
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.Families
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -115,39 +117,15 @@ section FormJ
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spFormJ_transpose : (formJ r K)ᵀ = -formJ r K := by
-  simp only [formJ, fromBlocks_transpose, transpose_zero, transpose_one, transpose_neg]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [Matrix.one_apply]
-
-theorem spFormJ_mul_self : formJ r K * formJ r K = -1 := by
-  simp only [formJ, fromBlocks_multiply]
-  simp
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [Matrix.one_apply]
-
 theorem spFormJ_mulVec_eq_zero {w : Fin r ⊕ Fin r → K} (h : formJ r K *ᵥ w = 0) : w = 0 := by
   have h1 : formJ r K *ᵥ (formJ r K *ᵥ w) = -w := by
     rw [mulVec_mulVec, spFormJ_mul_self, neg_mulVec, one_mulVec]
   rw [h, mulVec_zero] at h1
   exact neg_eq_zero.1 h1.symm
 
-theorem spDot_formJ_self (w : Fin r ⊕ Fin r → K) : w ⬝ᵥ (formJ r K *ᵥ w) = 0 := by
-  simp [dotProduct, Fintype.sum_sum_type, mulVec, formJ, fromBlocks, Matrix.one_apply]
-  rw [add_neg_eq_zero]
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
-theorem spDot_formJ_comm (u v : Fin r ⊕ Fin r → K) :
-    u ⬝ᵥ (formJ r K *ᵥ v) = -(v ⬝ᵥ (formJ r K *ᵥ u)) := by
-  rw [dotProduct_mulVec, ← mulVec_transpose, spFormJ_transpose, neg_mulVec, neg_dotProduct,
-    dotProduct_comm]
-
-theorem spVecMul_formJ (w : Fin r ⊕ Fin r → K) : w ᵥ* formJ r K = -(formJ r K *ᵥ w) := by
-  rw [← mulVec_transpose, spFormJ_transpose, neg_mulVec]
-
 theorem spFormJ_mulVec_dot_comm (u v : Fin r ⊕ Fin r → K) :
     (formJ r K *ᵥ u) ⬝ᵥ v = -(u ⬝ᵥ (formJ r K *ᵥ v)) := by
-  rw [dotProduct_comm, spDot_formJ_comm]
+  rw [dotProduct_comm, LocalAnalysis.WeakClosure81.PSpOuter.formJ_dot_swap]
 
 end FormJ
 
@@ -166,8 +144,8 @@ theorem symX_mulVec (w w' x : Fin r ⊕ Fin r → K) :
 theorem symX_mul_symX {w w' : Fin r ⊕ Fin r → K} (h : w ⬝ᵥ (formJ r K *ᵥ w') = 0) :
     symX w w' * symX w w' = 0 := by
   have h1 : (formJ r K *ᵥ w) ⬝ᵥ w' = 0 := by rw [spFormJ_mulVec_dot_comm, h, neg_zero]
-  have h2 : (formJ r K *ᵥ w) ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact spDot_formJ_self w
-  have h3 : (formJ r K *ᵥ w') ⬝ᵥ w' = 0 := by rw [dotProduct_comm]; exact spDot_formJ_self w'
+  have h2 : (formJ r K *ᵥ w) ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact RankThree.PartTwo.KFacts.dotProduct_formJ_mulVec_self w
+  have h3 : (formJ r K *ᵥ w') ⬝ᵥ w' = 0 := by rw [dotProduct_comm]; exact RankThree.PartTwo.KFacts.dotProduct_formJ_mulVec_self w'
   have h4 : (formJ r K *ᵥ w') ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact h
   simp only [symX, mul_add, add_mul, vecMulVec_mul_vecMulVec, h1, h2, h3, h4, zero_smul,
     vecMulVec_zero, add_zero]
@@ -179,8 +157,8 @@ theorem symX_transpose (w w' : Fin r ⊕ Fin r → K) :
 theorem symX_sp {w w' : Fin r ⊕ Fin r → K} (h : w ⬝ᵥ (formJ r K *ᵥ w') = 0) :
     (1 + symX w w')ᵀ * formJ r K * (1 + symX w w') = formJ r K := by
   have h1 : (formJ r K *ᵥ w) ⬝ᵥ w' = 0 := by rw [spFormJ_mulVec_dot_comm, h, neg_zero]
-  have h2 : (formJ r K *ᵥ w) ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact spDot_formJ_self w
-  have h3 : (formJ r K *ᵥ w') ⬝ᵥ w' = 0 := by rw [dotProduct_comm]; exact spDot_formJ_self w'
+  have h2 : (formJ r K *ᵥ w) ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact RankThree.PartTwo.KFacts.dotProduct_formJ_mulVec_self w
+  have h3 : (formJ r K *ᵥ w') ⬝ᵥ w' = 0 := by rw [dotProduct_comm]; exact RankThree.PartTwo.KFacts.dotProduct_formJ_mulVec_self w'
   have h4 : (formJ r K *ᵥ w') ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact h
   have e1 : (symX w w')ᵀ * formJ r K =
       -(vecMulVec (formJ r K *ᵥ w) (formJ r K *ᵥ w') +
@@ -329,7 +307,7 @@ theorem spDot_range_J_ker (hs : (1 + N)ᵀ * formJ r K * (1 + N) = formJ r K)
 theorem spDot_ker_J_range (hs : (1 + N)ᵀ * formJ r K * (1 + N) = formJ r K)
     {x : Fin r ⊕ Fin r → K} (v : Fin r ⊕ Fin r → K) (hx : N *ᵥ x = 0) :
     x ⬝ᵥ (formJ r K *ᵥ (N *ᵥ v)) = 0 := by
-  rw [spDot_formJ_comm, spDot_range_J_ker hs v hx, neg_zero]
+  rw [LocalAnalysis.WeakClosure81.PSpOuter.formJ_dot_swap, spDot_range_J_ker hs v hx, neg_zero]
 
 theorem spDot_W_J_ker (hs : (1 + N)ᵀ * formJ r K * (1 + N) = formJ r K)
     {w w' : Fin r ⊕ Fin r → K} (hw : w ∈ Wm N) (hw' : w' ∈ kerN N) :
@@ -922,7 +900,7 @@ theorem defCharInnerCoreFreeFamC : DefCharInnerCoreFreeFam .C := by
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hpq : p = q.p := by simpa using hch.symm
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField (⟨.C r q, hv⟩ :
+  have hfin := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField (⟨.C r q, hv⟩ :
     TauCeti.ValidLieTypeIndex)
   let K := ↥(TauCeti.ValidLieTypeIndex.fixedField (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex))
   let e : S ≃* StatedProj (StatedSp r K) :=
@@ -937,10 +915,10 @@ theorem defCharInnerCoreFreeFamC : DefCharInnerCoreFreeFam .C := by
     exact charP_of_card_eq_prime_pow (f := q.exponent) (by rw [← Nat.card_eq_fintype_card, hKq])
   have hr3 : 3 ≤ r := hrange.1
   have : NeZero r := ⟨by omega⟩
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hS hnab
+  have hZ : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hS hnab
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = q.p := by
-    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_eq_bot hZ) g]
+    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_bot hZ) g]
     exact hxo
   have hord0 : orderOf (e g) = q.p := by rw [MulEquiv.orderOf_eq e g]; exact hord
   obtain ⟨sg, N, hsg, hN, hN0, hg0⟩ := sp_exists_nilpotent_of_orderOf_eq hp2 (e g) hord0

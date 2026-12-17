@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.Config
 public import CFSG.GH74.GLS.C3.Layer2.GenLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,13 +14,7 @@ section Plain
 
 variable {G : Type} [Group G] {x : G} {K : Subgroup G}
 
-theorem CxK_le_centralizer : CxK x K ≤ centralizer ({x} : Set G) := by
-  unfold CxK; exact inf_le_left
-
-theorem self_mem_centralizer_singleton : x ∈ centralizer ({x} : Set G) :=
-  mem_centralizer_singleton_iff.2 rfl
-
-@[expose] def xC (x : G) : ↥(centralizer ({x} : Set G)) := ⟨x, self_mem_centralizer_singleton⟩
+@[expose] def xC (x : G) : ↥(centralizer ({x} : Set G)) := ⟨x, t_mem_C⟩
 
 end Plain
 
@@ -142,22 +137,22 @@ theorem x_mem_T (h : IsAConfig n x K T Q S a) : x ∈ T := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 h.T_le_C, Subgroup.map_top,
       Subgroup.range_subtype]
     exact h.sylowT
-  have hx2 : (⟨x, self_mem_centralizer_singleton⟩ : ↥(centralizer ({x} : Set G))) ^ 2 = 1 :=
+  have hx2 : (⟨x, t_mem_C⟩ : ↥(centralizer ({x} : Set G))) ^ 2 = 1 :=
     Subtype.ext h.x_sq
-  have hxc : (⟨x, self_mem_centralizer_singleton⟩ : ↥(centralizer ({x} : Set G))) ∈
+  have hxc : (⟨x, t_mem_C⟩ : ↥(centralizer ({x} : Set G))) ∈
       Subgroup.center _ :=
     Subgroup.mem_center_iff.2 fun g => Subtype.ext (mem_centralizer_singleton_iff.1 g.2)
   exact mem_of_isSylowOf_of_central_involution hs hx2 hxc
 
 theorem x_mem_CxK (h : IsAConfig n x K T Q S a) : x ∈ CxK x K :=
-  (h.mem_CxK_iff x).2 ⟨self_mem_centralizer_singleton, fun _ hk =>
+  (h.mem_CxK_iff x).2 ⟨t_mem_C, fun _ hk =>
     (mem_centralizer_singleton_iff.1 (h.K_le_C hk))⟩
 
 theorem x_mem_Q (h : IsAConfig n x K T Q S a) : x ∈ Q := by
   rw [h.hQ]; exact ⟨h.x_mem_T, h.x_mem_CxK⟩
 
 theorem pPrimeCore_CxK (h : IsAConfig n x K T Q S a) : pPrimeCore 2 ↥(CxK x K) = ⊥ :=
-  h.pPrimeCore_eq_bot_of_normal CxK_le_centralizer h.C_le_normalizer_CxK
+  h.pPrimeCore_eq_bot_of_normal IsAConfigW.CxK_le_C h.C_le_normalizer_CxK
 
 theorem CxK_eq_Q (h : IsAConfig n x K T Q S a) : CxK x K = Q := by
   apply le_antisymm _ h.Q_le_CxK
@@ -169,7 +164,7 @@ theorem CxK_eq_Q (h : IsAConfig n x K T Q S a) : CxK x K = Q := by
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.Q_le_CxK).toEquiv).trans h.card_Q
   have hxc : (⟨x, h.x_mem_CxK⟩ : ↥(CxK x K)) ∈ Subgroup.center _ :=
     Subgroup.mem_center_iff.2 fun g =>
-      Subtype.ext (mem_centralizer_singleton_iff.1 (CxK_le_centralizer g.2))
+      Subtype.ext (mem_centralizer_singleton_iff.1 (IsAConfigW.CxK_le_C g.2))
   have htop := eq_top_of_klein_sylow_central (Q.subgroupOf (CxK x K)) hQp.comap_subtype hQidx hQ4
     (x := ⟨x, h.x_mem_CxK⟩) (Subgroup.mem_subgroupOf.2 h.x_mem_Q)
     (fun hx => h.x_ne_one (congrArg Subtype.val hx)) hxc h.pPrimeCore_CxK

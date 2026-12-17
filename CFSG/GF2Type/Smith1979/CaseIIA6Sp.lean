@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Smith1979.CaseIIASp
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -11,10 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.Case2.Sp
 
 open Module Matrix
-
-theorem zmod2_neg (a : ZMod 2) : -a = a := by
-  have : ∀ a : ZMod 2, -a = a := by decide
-  exact this a
 
 theorem sum_inl_inr_eq_trace {m : ℕ} (Y : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) (ZMod 2)) :
     ∑ i : Fin m, (Y + Yᵀ) (Sum.inl i) (Sum.inr i) =
@@ -27,7 +26,7 @@ theorem sum_inl_inr_eq_trace {m : ℕ} (Y : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ 
     Matrix.neg_apply, Matrix.one_apply, neg_mul, Matrix.add_apply, Matrix.transpose_apply,
     ite_mul, one_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_neg_distrib,
     add_zero]
-  rw [Finset.sum_add_distrib, zmod2_neg, add_comm]
+  rw [Finset.sum_add_distrib, neg_zmod2, add_comm]
 
 theorem exists_add_transpose {κ : Type*} [Fintype κ] (e : κ ≃ Fin (Fintype.card κ))
     (G : Matrix κ κ (ZMod 2)) (hsymm : ∀ x y, G x y = G y x) (hdiag : ∀ x, G x x = 0) :
@@ -146,7 +145,7 @@ end IsF
 theorem IsF.mul_self' (D : SpData ω V) {x : W ≃ₗ[ZMod 2] W} (hx : IsF ω V x) : x * x = 1 := by
   refine LinearEquiv.ext fun u => ?_
   have h1 := hx.mul_sub D hx u
-  rw [vec_add_self] at h1
+  rw [f2_add_self] at h1
   have h2 : (x * x) u - u = 0 := h1
   exact sub_eq_zero.mp h2
 

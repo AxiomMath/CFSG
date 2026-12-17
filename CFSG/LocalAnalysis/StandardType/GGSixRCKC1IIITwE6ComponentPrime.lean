@@ -59,7 +59,7 @@ theorem not_mem_centralizer_of_twistedE6_label_row_III
   have hKqN : CFSG.IsQuasisimple ↥K :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥K).mp hKq
   have hJeqK : J = K := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKqN hJsub with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKqN hJsub with
       htop | hcent
     · exact le_antisymm hJcompK.1 (Subgroup.subgroupOf_eq_top.mp htop)
     · exfalso
@@ -347,7 +347,7 @@ theorem prime_eq_three_of_twistedE6_label
       (hαHom_pow b)
   let βHom : ↥B₁ →* (MulAut.conj : C0 →* MulAut C0).range := αHom.codRestrict _ hinner
   let eInn : C0 ≃* (MulAut.conj : C0 →* MulAut C0).range :=
-    MonoidHom.ofInjective (CFSG.mulAutConj_injective_of_center_eq_bot hcentC0)
+    MonoidHom.ofInjective (conj_injective_of_center_bot hcentC0)
   let eta : ↥B₁ →* C0 := eInn.symm.toMonoidHom.comp βHom
   have heta_ker_le : eta.ker ≤ A := by
     intro b hb

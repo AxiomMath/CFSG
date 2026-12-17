@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -93,44 +94,6 @@ theorem normalClosure_c3 {a b c : Fin N} (hab : a ≠ b) (hbc : b ≠ c) (hac : 
     exact (Subgroup.normalClosure_normal (s := {c3 a b c})).conj_mem (c3 a b c)
       (Subgroup.subset_normalClosure (Set.mem_singleton _)) g
 
-theorem mem_alt_of_pow_three {g : Perm (Fin N)} (h : g ^ 3 = 1) :
-    g ∈ alternatingGroup (Fin N) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  have h1 : Equiv.Perm.sign g ^ 3 = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign g) with h2 | h2
-  · exact h2
-  · rw [h2] at h1
-    exact absurd h1 (by decide)
-
-theorem exists_not_comm_alt (hN : 4 ≤ N) : ∃ a b : ↥(alternatingGroup (Fin N)), a * b ≠ b * a := by
-  let x : Fin N := ⟨0, by omega⟩
-  let y : Fin N := ⟨1, by omega⟩
-  let z : Fin N := ⟨2, by omega⟩
-  let w : Fin N := ⟨3, by omega⟩
-  have hxy : x ≠ y := by simp [x, y, Fin.ext_iff]
-  have hyz : y ≠ z := by simp [y, z, Fin.ext_iff]
-  have hxz : x ≠ z := by simp [x, z, Fin.ext_iff]
-  have hxw : x ≠ w := by simp [x, w, Fin.ext_iff]
-  have hyw : y ≠ w := by simp [y, w, Fin.ext_iff]
-  have hzw : z ≠ w := by simp [z, w, Fin.ext_iff]
-  refine ⟨⟨c3 x y z, (isThreeCycle_c3 hxy hyz hxz).mem_alternatingGroup⟩,
-    ⟨c3 x y w, (isThreeCycle_c3 hxy hyw hxw).mem_alternatingGroup⟩, fun hab => ?_⟩
-  have h := congrArg (fun q : ↥(alternatingGroup (Fin N)) => (q : Perm (Fin N)) x) hab
-  simp only [Subgroup.coe_mul, Perm.mul_apply] at h
-  rw [c3_apply_left hxy hxw, c3_apply_left hxy hxz, c3_apply_middle hxz hyz,
-    c3_apply_middle hxw hyw] at h
-  exact hzw h
-
-theorem center_alt_eq_bot (hN : 5 ≤ N) : Subgroup.center (alternatingGroup (Fin N)) = ⊥ := by
-  have hsimp : IsSimpleGroup ↥(alternatingGroup (Fin N)) :=
-    alternatingGroup.isSimpleGroup (by simpa using hN)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin N)))
-    with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := exists_not_comm_alt (N := N) (by omega)
-    exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a)) b |>.symm)
-
 theorem isQuasisimple_of_alt (hN : 5 ≤ N) {Γ : Type*} [Group Γ]
     (e : Γ ≃* ↥(alternatingGroup (Fin N))) : CFSG.IsQuasisimple Γ := by
   have hsimp : IsSimpleGroup ↥(alternatingGroup (Fin N)) :=
@@ -157,7 +120,7 @@ theorem isQuasisimple_of_alt (hN : 5 ≤ N) {Γ : Type*} [Group Γ]
       have : Nontrivial Γ := e.toEquiv.nontrivial
       exact bot_ne_top h1
     · exact h
-  · obtain ⟨a, b, hab⟩ := exists_not_comm_alt (N := N) (by omega)
+  · obtain ⟨a, b, hab⟩ := alternatingGroup_nonabelian (n := N) (by omega)
     refine ⟨coord.symm (e.symm a), coord.symm (e.symm b), fun h => hab ?_⟩
     have := congrArg (fun z => e (coord z)) h
     simpa using this

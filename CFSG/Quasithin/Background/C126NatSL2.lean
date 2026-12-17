@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.Quasithin.Background.E1Util
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,17 +19,8 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-omit [Field F] in
-theorem exists_finset_card_four (h : 4 ≤ Nat.card F) : ∃ s : Finset F, s.card = 4 := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card] at h
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by simpa using h)
-  exact ⟨s, hs⟩
-
 theorem isQuasisimple_sl2 (h : 4 ≤ Nat.card F) : CFSG.IsQuasisimple SL(2, F) := by
-  have hs := exists_finset_card_four h
+  have hs := exists_finset_four h
   have hperf := CFSG.LinearGroups.special_linear_dimension_two_perfect hs
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2) le_rfl (Or.inr hs)
@@ -47,31 +39,15 @@ theorem generalizedFitting_eq_top_of_equiv_sl2 (h : 4 ≤ Nat.card F) {A : Type*
       Subgroup.IsSubnormal.top⟩)
   rw [CFSG.generalizedFitting, hl, sup_top_eq]
 
-theorem commutator_sl2_eq_top (h : 4 ≤ Nat.card F) : commutator SL(2, F) = ⊤ :=
-  (CFSG.LinearGroups.special_linear_dimension_two_perfect
-    (exists_finset_card_four h)).commutator_eq_top
-
 theorem commutator_eq_of_equiv_sl2 (h : 4 ≤ Nat.card F) {Γ : Type*} [Group Γ] {L : Subgroup Γ}
     (e : ↥L ≃* SL(2, F)) : ⁅L, L⁆ = L := by
-  have hs := exists_finset_card_four h
+  have hs := exists_finset_four h
   have : Group.IsPerfect SL(2, F) := CFSG.LinearGroups.special_linear_dimension_two_perfect hs
   have : Group.IsPerfect ↥L :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   exact Subgroup.isPerfect_iff.1 inferInstance
 
 end Field
-
-theorem twoResidual_eq_of_perfect {Γ : Type*} [Group Γ] [Finite Γ] {L : Subgroup Γ}
-    (hL : ⁅L, L⁆ = L) : twoResidual L = L := by
-  obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup Γ) ≤ L) IsPGroup.of_bot
-  have h1 : perfectCore L ≤ twoResidual L :=
-    perfectCore_le_of_sup_solvable (twoResidual_le L)
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer (twoResidual_le L)).2
-        (le_normalizer_twoResidual L))
-      (by rw [sup_comm]; exact (sup_twoResidual_eq hT).symm)
-      (E1.isSolvable_of_isPGroup_two hT.2.1)
-  rw [perfectCore_eq_self_of_perfect hL] at h1
-  exact le_antisymm (twoResidual_le L) h1
 
 section Card
 

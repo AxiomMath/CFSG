@@ -12,6 +12,10 @@ public import CFSG.GH74.KGroups.L33
 public import CFSG.GH74.KGroups.M11
 public import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,15 +74,6 @@ theorem eq_three_of_pow_dvd_48 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
     have := h9.trans h
     norm_num at this
 
-theorem eq_one_of_central [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a) (x : X)
-    (hx : ∀ y : X, x * y = y * x) : x = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with hc | hc
-  · have hxc : x ∈ center X := mem_center_iff.2 fun y => (hx y).symm
-    rwa [hc, mem_bot] at hxc
-  · obtain ⟨a, b, hab⟩ := hnonab
-    have ha : a ∈ center X := hc ▸ mem_top a
-    exact absurd (mem_center_iff.1 ha b).symm hab
-
 theorem false_of_psl3 [Finite X] {z : X}
     (hone : ∀ x : X, orderOf x = 2 → IsConj z x) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (hm : CFSG.Open.StatedClassicalModel X .PSL 3 p f)
@@ -99,19 +94,19 @@ theorem false_of_psl3 [Finite X] {z : X}
   have hC : Nat.card (centralizer ({z} : Set X)) =
       Nat.card (centralizer ({psl3Inv (GaloisField p f)} :
         Set (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField p f)))) := by
-    rw [natCard_centralizer_eq_of_isConj (hone _ hx₀), card_centralizer_map e.symm]
+    rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj (hone _ hx₀), OddTranspositions.PartThree.card_centralizer_mulEquiv e.symm]
   have hq : p ^ f ∣ 48 := by
     have := card_dvd_card_centralizer_psl3Inv (F := GaloisField p f)
     rw [hF, ← hC] at this
     exact this.trans h48
   obtain ⟨rfl, rfl⟩ := eq_three_of_pow_dvd_48 hp hp2 hf hq
   obtain ⟨e₂⟩ := CFSG.GH74.KGroups.PSLN.psl_equiv_of_stated (F := ZMod 3) 3 3 1 (by norm_num)
-    CFSG.GH74.KGroups.L33.card_F hm
+    card_zmod3_eq_three_pow_one hm
   obtain ⟨e₃⟩ := CFSG.GH74.KGroups.L33.equiv_psl_P13
   obtain ⟨e₄⟩ := CFSG.GH74.KGroups.L33.equiv_P13_P
   have hAutX := CFSG.GH74.KGroups.L33.card_mulAut (e₂.trans (e₃.trans e₄))
   have hX : Nat.card X = 5616 := by
-    rw [Nat.card_congr e₂.toEquiv, CFSG.GH74.KGroups.L33.card_psl]
+    rw [Nat.card_congr e₂.toEquiv, ClassicalInvolution.Q3.TL4.Z2W.card_psl3_three]
   omega
 
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial in
@@ -128,7 +123,7 @@ theorem false_of_psu3 [Finite X] {z : X}
     exact orderOf_psu3Inv hU hp2
   have hC : Nat.card (centralizer ({z} : Set X)) =
       Nat.card (centralizer ({psu3Inv hU} : Set (hypPSU hU 1 1))) := by
-    rw [natCard_centralizer_eq_of_isConj (hone _ hx₀), card_centralizer_map e.symm]
+    rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj (hone _ hx₀), OddTranspositions.PartThree.card_centralizer_mulEquiv e.symm]
   have hq : p ^ f ∣ 48 := by
     have := dvd_card_centralizer_psu3Inv hU
     rw [← hC] at this
@@ -231,7 +226,7 @@ theorem W2Data.false_of_rankTwo
     (isConj_iff.2 ⟨g⁻¹, by simp [MulAut.conj_apply]; group⟩).trans (hone x hx)
   have hEz : E ≤ centralizer ({MulAut.conj g z} : Set X) := by
     intro e he
-    rw [mem_centralizer_map_iff]
+    rw [mem_centralizer_singleton_map_iff]
     have he' : e ∈ ((g • P : Sylow 2 X) : Subgroup X) := hg ▸ hP' he
     rw [Sylow.smul_def, Sylow.pointwise_smul_def,
       Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at he'

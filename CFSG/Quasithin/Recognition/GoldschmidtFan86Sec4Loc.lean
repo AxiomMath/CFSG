@@ -154,3 +154,16 @@ theorem mem_normalizer_omega1 {K : Subgroup G} {g : G} (h1 : ∀ h ∈ K, g * h 
     simpa [mul_assoc] using this
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.P71
+open SimpleGraph
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem _root_.CFSG.Quasithin.Fan86.FanTree.finite_nbrStab (F : FanTree Γ G) (v : V) : Finite (nbrStab Γ G v) := by
+  have := F.loc_finite v
+  exact Finite.of_injective (Subgroup.inclusion (F.nbrStab_le_stabilizer v))
+    (Subgroup.inclusion_injective _)
+
+end CFSG.Quasithin.Fan86.P71

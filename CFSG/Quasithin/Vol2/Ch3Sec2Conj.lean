@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cModuleHomog
 public import CFSG.Quasithin.H13.StatementsVocab
 public import CFSG.Quasithin.H13.StatementsFSU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,14 +16,6 @@ variable {G : Type} [Group G]
 abbrev onA (A X : Subgroup G) : Subgroup ↥(Subgroup.normalizer (A : Set G)) :=
   X.subgroupOf (Subgroup.normalizer (A : Set G))
 
-theorem XMod.isIrr_of_iso {B : Type*} [Group B] {Q : Type*} [CommGroup Q]
-    [MulDistribMulAction B Q] {L L' : Subgroup Q} (hL' : XMod.IsInv B L') (hL : XMod.IsIrr B L)
-    (h : XMod.Iso B L' L) : XMod.IsIrr B L' := by
-  rw [XMod.isIrr_iff hL']
-  have := (XMod.isIrr_iff hL.1).1 hL
-  obtain ⟨e⟩ := XMod.nonempty_linearEquiv_of_iso hL' hL.1 h
-  exact IsSimpleModule.congr e
-
 variable {A X : Subgroup G}
 
 theorem coe_smul_onA (a : ↥(onA A X)) (v : ↥A) :
@@ -32,9 +25,6 @@ theorem coe_smul_onA (a : ↥(onA A X)) (v : ↥A) :
 
 abbrev elemOnA (hX : X ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ X) : ↥(onA A X) :=
   ⟨⟨x, hX hx⟩, hx⟩
-
-theorem map_subtype_top (A : Subgroup G) : (⊤ : Subgroup ↥A).map A.subtype = A := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem map_modFix [IsMulCommutative ↥A] (hX : X ≤ Subgroup.normalizer (A : Set G))
     (W : Subgroup ↥A) :
@@ -185,7 +175,7 @@ theorem exists_sectionEquiv [IsMulCommutative ↥A] (hX : X ≤ Subgroup.normali
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hf, MonoidHom.comp_apply,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     have h1 := map_modFix hX (⊤ : Subgroup ↥A)
-    rw [map_subtype_top] at h1
+    rw [CFSG.map_top_subtype] at h1
     constructor
     · intro hj
       have h2 : (j : G) ∈ (modFix (onA A X) ⊤).map A.subtype :=
@@ -305,7 +295,7 @@ theorem isIrrPlusIn_map_of_mem_irrPlusOn [IsMulCommutative ↥A] {T : Subgroup G
   intro J hCJ hJle hXJ hiso
   set C : Subgroup G := A ⊓ Subgroup.centralizer (X : Set G) with hCdef
   have hC : (modFix (onA A X) ⊤).map A.subtype = C := by
-    rw [map_modFix hX, map_subtype_top]
+    rw [map_modFix hX, CFSG.map_top_subtype]
   have hCA : C ≤ A := inf_le_left
   set W := ⨆ y ∈ onA A T, y • I with hWdef
   have hW : W.map A.subtype = conjClosure (I.map A.subtype) T := map_biSup_smul hT I
@@ -332,7 +322,7 @@ theorem isIrrPlusIn_map_of_mem_irrPlusOn [IsMulCommutative ↥A] {T : Subgroup G
   rw [hKdef, tilde_sup_modFix] at hti
   have hirrI := (isIrr_tilde hI.1).1
   have hirrJ : XMod.IsIrr ↥(onA A X) (tilde (onA A X) ⊤ J') :=
-    XMod.isIrr_of_iso (isInv_tilde hJinv) hirrI hti
+    LocalAnalysis.UniquenessCase.PartTwo.s168e3_alt6_isIrr_of_iso (isInv_tilde hJinv) hirrI hti
   have hJW : J' ≤ W ⊔ modFix (onA A X) ⊤ := by
     rw [← Subgroup.map_subtype_le_map_subtype, Subgroup.map_sup, hW, hC, hJ']
     exact hJle
@@ -347,3 +337,73 @@ theorem isIrrPlusIn_map_of_mem_irrPlusOn [IsMulCommutative ↥A] {T : Subgroup G
   exact Subgroup.map_mono hJI
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.T325
+open CFSG.Quasithin
+open scoped IsMulCommutative Pointwise
+variable {G : Type} [Group G] {A : Subgroup G}
+
+public theorem mem_irrPlusOn_of_isIrrPlusIn [IsMulCommutative ↥A] {X T I : Subgroup G}
+    (hX : X ≤ Subgroup.normalizer (A : Set G)) (hT : T ≤ Subgroup.normalizer (A : Set G))
+    (hI : IsIrrPlusIn X A T I) :
+    I.subgroupOf A ∈ IrrPlusOn (onA A X) ⊤ (onA A T) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hI
+  have hbase : I.subgroupOf A ∈ IrrPlus (onA A X) ⊤ :=
+    (isIrrPlusBase_iff hX h1).1 ⟨h1, h2, h3, h4, h5, h6⟩
+  refine ⟨hbase, ?_⟩
+  have hI'map : (I.subgroupOf A).map A.subtype = I := Subgroup.map_subgroupOf_eq_of_le h1
+  have hC : (modFix (onA A X) ⊤).map A.subtype = A ⊓ Subgroup.centralizer (X : Set G) := by
+    rw [map_modFix hX, CFSG.map_top_subtype]
+  have hW : (⨆ y ∈ onA A T, y • I.subgroupOf A).map A.subtype = conjClosure I T := by
+    rw [map_biSup_smul hT, hI'map]
+  have hirrI := (isIrr_tilde hbase).1
+  refine ⟨hirrI, tilde_mono ?_, fun L' hL'W hL'irr hL'iso => ?_⟩
+  · have := le_biSup_smul (V := ↥A) (onA A T) (I.subgroupOf A) (onA A T).one_mem
+    rwa [one_smul] at this
+  · set π := QuotientGroup.mk' (modFix (V := ↥A) (onA A X) ⊤) with hπ
+    have hL'eq : tilde (onA A X) ⊤ (L'.comap π) = L' :=
+      Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) L'
+    have hfix : modFix (V := ↥A) (onA A X) ⊤ ≤ L'.comap π := fun v hv => by
+      rw [Subgroup.mem_comap, hπ, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff v).mpr hv]
+      exact L'.one_mem
+    have hJinv : IsModInv (onA A X) (L'.comap π) := fun a v hv => by
+      rw [Subgroup.mem_comap] at hv ⊢
+      exact hL'irr.1 a _ hv
+    have hCJ : A ⊓ Subgroup.centralizer (X : Set G) ≤ (L'.comap π).map A.subtype := by
+      rw [← hC]
+      exact Subgroup.map_mono hfix
+    have hJW : (L'.comap π).map A.subtype ≤ conjClosure I T ⊔
+        A ⊓ Subgroup.centralizer (X : Set G) := by
+      have h1' : L'.comap π ≤ (⨆ y ∈ onA A T, y • I.subgroupOf A) ⊔ modFix (onA A X) ⊤ := by
+        rw [← comap_tilde]
+        exact Subgroup.comap_mono hL'W
+      have h2' := Subgroup.map_mono (f := A.subtype) h1'
+      rwa [Subgroup.map_sup, hW, hC] at h2'
+    have hXJ : X ≤ Subgroup.normalizer (((L'.comap π).map A.subtype : Subgroup G) : Set G) :=
+      (isModInv_iff hX _).1 hJinv
+    have hKinv : IsModInv (onA A X) (I.subgroupOf A ⊔ modFix (onA A X) ⊤) :=
+      XMod.IsInv.sup hbase.2.1 (XMod.isInv_fixed ⊤)
+    have hti : XMod.Iso ↥(onA A X) (tilde (onA A X) ⊤ (L'.comap π))
+        (tilde (onA A X) ⊤ (I.subgroupOf A ⊔ modFix (onA A X) ⊤)) := by
+      rw [hL'eq, tilde_sup_modFix]
+      exact hL'iso
+    have hiso₂ := isXSectionIso₂_of_iso_tilde hX hti
+    have hJA : (L'.comap π).map A.subtype ≤ A := Subgroup.map_subtype_le _
+    have hJC : (L'.comap π).map A.subtype ⊓ Subgroup.centralizer (X : Set G) =
+        A ⊓ Subgroup.centralizer (X : Set G) :=
+      le_antisymm (inf_le_inf_right _ hJA) (le_inf hCJ inf_le_right)
+    have hKmap : (I.subgroupOf A ⊔ modFix (onA A X) ⊤).map A.subtype =
+        I ⊔ A ⊓ Subgroup.centralizer (X : Set G) := by
+      rw [Subgroup.map_sup, hI'map, hC]
+    have hKC : (I ⊔ A ⊓ Subgroup.centralizer (X : Set G)) ⊓ Subgroup.centralizer (X : Set G) =
+        A ⊓ Subgroup.centralizer (X : Set G) :=
+      le_antisymm (inf_le_inf_right _ (sup_le h1 inf_le_left)) (le_inf le_sup_right inf_le_right)
+    rw [hJC, hKmap, hKC] at hiso₂
+    have hle := h7 _ hCJ hJW hXJ hiso₂
+    rw [← hKmap, Subgroup.map_le_map_iff_of_injective A.subtype_injective] at hle
+    have hle' := tilde_mono (X := onA A X) (W := ⊤) hle
+    rwa [hL'eq, tilde_sup_modFix] at hle'
+
+end CFSG.Quasithin.H13.T325

@@ -19,6 +19,11 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec15.HypS
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -55,7 +60,7 @@ theorem inf_centralizer_le_theta {L T : Subgroup G} {z : G}
     rw [hσ, hu, QuotientGroup.mk'_apply, thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe, hzt]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hzt]
   obtain ⟨k, hk⟩ := hT2 ⟨t, htT⟩
   have huk : u ^ 2 ^ k = 1 := by
     have h1 : t' ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -290,7 +295,7 @@ theorem fix_of_type3 {L : Subgroup G} {d x : G}
   have hdb1 : db ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
       (by rw [map_one]; exact h1)
     exact hd1 (congrArg Subtype.val h2)
   obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.mp (e db).2
@@ -310,7 +315,7 @@ theorem fix_of_type3 {L : Subgroup G} {d x : G}
     rw [hσx, hdb, QuotientGroup.mk'_apply, thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe, hxd, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hxd, mul_inv_cancel_right]
   have h1 := hact' db
   rw [hfix, ← hse] at h1
   have hysZ : y * s * y⁻¹ * s⁻¹ ∈ StatedScalars (Fin 3) K := by
@@ -436,7 +441,7 @@ theorem two_eq_zero_of_piField {π : Bool} {n : ℕ} {K : Type} [Field K]
   let _ := Fintype.ofFinite K
   have hc : ((Nat.card K : ℕ) : K) = 0 := by
     rw [Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hcard := hK.card
   have hm : ∃ m : ℕ, Nat.card K = 2 ^ m := by
     cases π
@@ -452,7 +457,7 @@ theorem fix_of_not_modNine {L : Subgroup G} {z : G} (hzL : z ∈ L) (hz3 : z ^ 3
     (h9 : ¬ (2 ^ n % 9 = 1 ∨ 2 ^ n % 9 = 8)) (hzN : z ∈ Subgroup.normalizer (L : Set G)) :
     ∀ u : ↥L ⧸ aschbacherSolvableCore 3 ↥L,
       thetaQuotMulAut L (L.normalizerMonoidHom ⟨z, hzN⟩) u = u → u ^ 2 = 1 → u = 1 := by
-  obtain ⟨π, K, _, hK, hq, ⟨e⟩⟩ := exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hK, hq, ⟨e⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hiso
   have hπ : π = false → UnitaryFieldData 2 n K := fun h => by subst h; exact hK.unitary
   have hq' : π = false → ModThree false (2 ^ n) := fun h => by subst h; exact hq
   have h2 : (2 : K) = 0 := two_eq_zero_of_piField hK
@@ -467,7 +472,7 @@ theorem fix_of_not_modNine {L : Subgroup G} {z : G} (hzL : z ∈ L) (hz3 : z ^ 3
   have hzb1 : zb ≠ 1 := by
     intro h1
     have h2' := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (isPGroup_zpowers_three hz'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hz'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
       (by rw [map_one]; exact h1)
     exact hz1 (congrArg Subtype.val h2')
   obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.mp (e zb).2
@@ -584,9 +589,9 @@ theorem ks1613Fix_of
       · exfalso
         rcases hMJ with ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
         · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hM12p hM12z χ
-          exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv χ' hisoL)
+          exact KFacts.KS14.not_isoLThreePi_M12 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
         · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hJ2p hJ2z χ
-          exact KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv χ' hisoL)
+          exact KFacts.KS14.ks17J2NotList.1 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
       · exact hx
       · exact (hcL hcL').elim
     have hx3 : x ^ 3 = 1 := hA.2 x hxA
@@ -595,7 +600,7 @@ theorem ks1613Fix_of
     have hxD : x ∉ Subgroup.zpowers d := fun hmem => hxL (hDL hmem)
     set E := Subgroup.zpowers x ⊔ Subgroup.zpowers d with hE
     have hEA : E ≤ A := sup_le (Subgroup.zpowers_le.mpr hxA) (Subgroup.zpowers_le.mpr hdA)
-    have hEe : CFSG.Assembly.IsElemAbelian 3 E := isElemAbelian_of_le hA hEA
+    have hEe : CFSG.Assembly.IsElemAbelian 3 E := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hEA
     have hE9 : Nat.card E = 9 := by
       rw [hE, sup_comm]
       exact Sec4.card_zpowers_sup_zpowers hx3 (orderOf_eq_prime hd3 hd1) hxD hxd
@@ -613,7 +618,7 @@ theorem ks1613Fix_of
     have h9 := not_modNine_of_inner h.toSec15R h138 KFacts.kSL3PiOrder3TypeC hn1 hiso ⟨ψ⟩
     have hAL9 : Nat.card (A ⊓ L : Subgroup G) = 9 :=
       card_inf_eq_nine h.toSec13Data (isPerfect_lBar h.toSec13Data) ψ
-    have hEe : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := isElemAbelian_of_le hA inf_le_left
+    have hEe : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA inf_le_left
     refine commutator_le_theta_of hTL hDL hEe hAL9.ge (inf_le_left.trans hAT) hT3 ?_
     intro F hFE hF3 _
     obtain ⟨z, hzF, hz1, -⟩ := Sec5.exists_eq_zpowers_of_card_eq_prime Nat.prime_three hF3

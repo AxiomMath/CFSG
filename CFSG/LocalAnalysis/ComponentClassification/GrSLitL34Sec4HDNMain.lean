@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSingle
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -30,7 +32,7 @@ theorem heldSingleComponentStep_of_normal
   have hHe := nonempty_fusionZStar_equiv_held e
   have hmax : GSWeakMaximalComponent L :=
     gsWeakMaximalComponent_of_held hS hHN hnab hK ha2 hLa hLc hHe
-  have haN : a ∈ normalizer (L : Set X) := mem_normalizer_of_commute fun x hx =>
+  have haN : a ∈ normalizer (L : Set X) := normalizer_of_commute fun x hx =>
     (mem_centralizer_singleton_iff.mp (hLa hx)).symm
   obtain ⟨S₀, hSyl₀, -⟩ := exists_isSylowTwoIn_mem haN ha2
   obtain ⟨E, hET, -, hEe, hE64⟩ := exists_elem_sixtyFour e h64 inf_le_right
@@ -43,7 +45,7 @@ theorem heldSingleComponentStep_of_normal
   have hLN : L ≤ normalizer (W : Set X) := le_normalizer.trans hNL
   have haM : a ∈ normalizer (W : Set X) := hNL haN
   have hT : L ≤ centralizer ({a} : Set X) ⊓ normalizer (W : Set X) := le_inf hLa hLN
-  have hTpc := UnbalancedCorr.isPComponent_subgroupOf_of_le hT inf_le_left hLc
+  have hTpc := GSThmB.B5a.isPComponent_subgroupOf_of_le hT inf_le_left hLc
   obtain ⟨K, hKM, hKc, hLKK, hLKKpc⟩ := UnbalancedCorr.exists_orbit_component ha2 haM hT hTpc
     (HeSingle.le_map_pLayer ha2 haM hT hTpc)
   have hCaN := GrS4.centralizer_le_normalizer_of_gsMaximalSetting_he hMax hgs hHe
@@ -87,7 +89,7 @@ theorem heldSingleComponentStep_of_normal
       have hKn := hSN X L hset S hSyl W hW hWodd hWB hNL K hKM hKc hsupM
       obtain ⟨e₁⟩ := HeNormal.held_equiv_of_sup_eq hLKK hsup hidx e
       have hak := HeNormal.mem_coreActionKernel_of_sup_eq hLKK hsup
-        (HeDiag.mem_normalizer_iff_conjugate_eq.mpr hKa) hLa
+        (GH74.GLS.Stage2.Final.Thm6.SL2Bound.bar_mem_normalizer_iff_conjugate_eq.mpr hKa) hLa
       exact HeNormal.false_of_normal hnab hGWB h64 hOut hGold e₁ hKM hKn hTsyl haT ha1 hak hAe
         (by omega) (by rw [hWA])
   have hLKKO : L ≤ K ⊔ conjugate K a ⊔ oddIn (normalizer (W : Set X)) := hLKK.trans le_sup_left
@@ -108,7 +110,7 @@ theorem heldSingleComponentStep_of_normal
     HeDiag.eq_or_eq_of_isPComponent ha2 haM hKM hKc hno hK₂M hK₂c
   obtain ⟨e₁⟩ := HeDiag.held_equiv_of_moved hMult ha2 haM hKM hKc hKa hLa hLc hLKK hLKKpc e
   have hK'a : conjugate (conjugate K a) a = K := by
-    rw [conjugate_conjugate, haa, conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one']
   obtain ⟨e₂⟩ := HeDiag.held_equiv_of_moved hMult ha2 haM (conjugate_le_of_mem hKM haM)
     (isPComponent_conjugate_subgroupOf haM hKc) (by rw [hK'a]; exact fun h => hKa h.symm) hLa hLc
     (by rw [hK'a, sup_comm]; exact hLKK) (by rw [hK'a, sup_comm]; exact hLKKpc) e

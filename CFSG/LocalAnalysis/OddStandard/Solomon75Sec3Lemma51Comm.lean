@@ -4,6 +4,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Tools
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -19,38 +22,11 @@ theorem comm_comm_eq_one_of_commute_forall {P : Type*} [Group P] (H : Subgroup P
     (ha : a ∈ H) (hb : b ∈ H) (ht : t ∈ H)
     (hat : ∀ g ∈ H, g * ⁅a, t⁆ = ⁅a, t⁆ * g)
     (hbt : ∀ g ∈ H, g * ⁅b, t⁆ = ⁅b, t⁆ * g) : ⁅⁅a, b⁆, t⁆ = 1 := by
-  have h := comm_comm_eq_one_of_central_comm (X := H) (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+  have h := comm_comm_eq_one_of_mem_center (X := H) (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
     (t := ⟨t, ht⟩) (Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hat g g.2))
     (Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hbt g g.2))
   have h' := congrArg H.subtype h
   simpa only [map_commutatorElement, map_one, Subgroup.subtype_apply] using h'
-
-theorem exists_mul_eq_of_mem_sup_of_mul_comm {P : Type*} [Group P] {A B : Subgroup P}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : P} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hle : B ≤ Subgroup.normalizer (A : Set P) := by
-    intro b hb
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    constructor
-    · intro hn
-      have h1 : b * n * b⁻¹ = n := by
-        rw [← h n hn b hb]
-        group
-      rw [h1]
-      exact hn
-    · intro hn
-      have h2 := h _ hn b hb
-      have h3 : n = b * n * b⁻¹ := by
-        have h4 : b * n = b * (b * n * b⁻¹) := by
-          calc b * n = b * n * b⁻¹ * b := by group
-            _ = b * (b * n * b⁻¹) := h2
-        exact mul_left_cancel h4
-      rw [h3]
-      exact hn
-  have hmem : x ∈ ((A ⊔ B : Subgroup P) : Set P) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A B hle] at hmem
-  exact hmem
 
 theorem commute_factors_of_commute_prod {P : Type*} [Group P] {A B : Subgroup P}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {c₁ c₂ : P} (hc₁ : c₁ ∈ A) (hc₂ : c₂ ∈ B)
@@ -111,9 +87,9 @@ theorem comm_mem_sup_inf_centralizer {P : Type*} [Group P] (S : Finset (Subgroup
       mul_comm_sup_of_forall_mul_comm A S' hAA
     have hsup : (insert A S').sup id = A ⊔ S'.sup id := Finset.sup_insert
     rw [hsup] at hu hx hy hxu hyu
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_mul_comm hAB hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_eq_of_mem_sup_of_mul_comm hAB hy
-    obtain ⟨au, hau, bu, hbu, rfl⟩ := exists_mul_eq_of_mem_sup_of_mul_comm hAB hu
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hAB hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_comm hAB hy
+    obtain ⟨au, hau, bu, hbu, rfl⟩ := mem_sup_of_comm hAB hu
     have hxu' : ⁅a * b, au * bu⁆ = ⁅a, au⁆ * ⁅b, bu⁆ :=
       comm_mul_mul_eq_of_commute_pair (hAB a ha bu hbu) (hAB au hau b hb) (hAB a ha b hb)
         (hAB au hau bu hbu)

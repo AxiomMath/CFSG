@@ -18,17 +18,13 @@ local notation "V₄" => Fin 2 ⊕ Fin 2
 
 variable {K : Type} [Field K]
 
-theorem neg_one_mem_statedSp_two : (-1 : GL V₄ K) ∈ StatedSp 2 K := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff]
-  simp
-
 @[expose] def IsNCInv (d : GL V₄ K) : Prop := d ∈ StatedSp 2 K ∧ d * d = 1 ∧ d ≠ 1 ∧ d ≠ -1
 
 theorem IsNCInv.neg {d : GL V₄ K} (hd : IsNCInv d) : IsNCInv (-d) := by
   obtain ⟨hS, h2, h1, hm⟩ := hd
   refine ⟨?_, by rw [neg_mul_neg, h2], fun h => hm (by rw [← neg_neg d, h]), fun h => h1 ?_⟩
   · rw [show -d = -1 * d by simp]
-    exact mul_mem neg_one_mem_statedSp_two hS
+    exact mul_mem ComponentClassification.Sol76.Sig.GSYard02.neg_one_mem_statedSp2 hS
   · rw [← neg_neg d, h, neg_neg]
 
 theorem IsNCInv.conj {d g : GL V₄ K} (hd : IsNCInv d) (hg : g ∈ StatedSp 2 K) :

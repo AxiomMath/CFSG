@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.SmallReeInvolutionComponents
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -14,18 +15,13 @@ section Tools
 
 variable {G : Type*} [Group G]
 
-theorem assembly_isSubnormal_of_normal {H M N : Subgroup G}
-    (h : CFSG.Assembly.IsSubnormal H M) (hMN : M ≤ N) (hn : (M.subgroupOf N).Normal) :
-    CFSG.Assembly.IsSubnormal H N :=
-  h.trans (.step hMN hn (.refl N))
-
 theorem isComponentOf_inf_centralizer_of_normal {Λ Γ B : Subgroup G} (hΛΓ : Λ ≤ Γ)
     (hΛn : (Λ.subgroupOf Γ).Normal) {u : G}
     (hB : CFSG.Assembly.IsComponentOf B (Λ ⊓ centralizer ({u} : Set G))) :
     CFSG.Assembly.IsComponentOf B (Γ ⊓ centralizer ({u} : Set G)) := by
   have hle : Λ ⊓ centralizer ({u} : Set G) ≤ Γ ⊓ centralizer ({u} : Set G) :=
     inf_le_inf_right _ hΛΓ
-  refine ⟨hB.1.trans hle, assembly_isSubnormal_of_normal hB.2.1 hle ⟨fun x hx g => ?_⟩, hB.2.2⟩
+  refine ⟨hB.1.trans hle, QuasithinUnique.Id2519.assemblySubnormal_of_normal hB.2.1 hle ⟨fun x hx g => ?_⟩, hB.2.2⟩
   rw [mem_subgroupOf] at hx ⊢
   obtain ⟨hxΛ, hxC⟩ := mem_inf.mp hx
   obtain ⟨hgΓ, hgC⟩ := mem_inf.mp g.2

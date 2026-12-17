@@ -99,7 +99,7 @@ theorem enumOK_parts (h : Native.enumOK cP cQ root n O = true) :
     (∀ j, 1 ≤ j → j < n → (Native.parentsOf O n)[j]! < j ∧
       (ap O.alpha (Native.parentsOf O n)[j]! = j ∨ ap O.beta (Native.parentsOf O n)[j]! = j)) := by
   simp only [Native.enumOK, vOrbitOK, Native.connOK, Bool.and_eq_true, beq_iff_eq,
-    allIn_eq_true, decide_eq_true_eq, Bool.or_eq_true, Nat.zero_le, true_implies] at h
+    KS.PK.mth_allIn_iff, decide_eq_true_eq, Bool.or_eq_true, Nat.zero_le, true_implies] at h
   obtain ⟨⟨⟨⟨⟨hs, -⟩, -⟩, hall⟩, h0⟩, hconn⟩ := h
   refine ⟨hs, fun i hi => ?_, h0, hconn⟩
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := hall i hi

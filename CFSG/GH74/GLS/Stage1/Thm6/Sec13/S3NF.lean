@@ -1,8 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Norm
-public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Grow
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Orbit
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -139,7 +141,7 @@ theorem normal_four_eq_V [Finite G] (h9 : IG_9_16) (hD : DData V (Hzero H f) D)
   have hWV : ¬ W ≤ V := by
     intro h
     exact hne (Subgroup.eq_of_le_of_card_ge h (le_of_eq (by rw [hW.2, c.out.V_four.2])))
-  obtain ⟨w, hwW, hwV⟩ := IsConcreteLE.not_le_iff_exists.1 hWV
+  obtain ⟨w, hwW, hwV⟩ := not_le_iff_exists_mem_notMem.1 hWV
   have hwP : w ∈ Hzero H f := hWP hwW
   have hw2 : w * w = 1 := (hW.1 w hwW).1
   have hVW : V ≤ W := by
@@ -163,7 +165,7 @@ theorem Hstar_sylow_top [Finite G] (h9 : IG_9_16) (hD : DData V (Hzero H f) D)
   have hEq : H ⊔ T = S' := by
     by_contra hne
     have hlt : H ⊔ T < S' := lt_of_le_of_ne hSS' hne
-    obtain ⟨d, hdS', hdS, hdN⟩ := exists_mem_normalizer_not_mem hS'2 hlt
+    obtain ⟨d, hdS', hdS, hdN⟩ := LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hS'2 hlt
     have hdn : ∀ s ∈ H ⊔ T, d * s * d⁻¹ ∈ H ⊔ T := fun s hs => (mem_normalizer_iff.1 hdN s).1 hs
     have hdn' : ∀ s ∈ H ⊔ T, d⁻¹ * s * d ∈ H ⊔ T := by
       intro s hs

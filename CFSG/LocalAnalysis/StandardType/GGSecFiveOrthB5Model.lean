@@ -7,20 +7,16 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPermStab
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType.OrthF3
 
 open TauCeti
-
-private lemma ct_b1_eq_pm_one (x : ZMod 3) (hx : x ≠ 0) : x = 1 ∨ x = -1 := by
-  revert x
-  decide +kernel
-
-private lemma ct_b1_sq_eq_one (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  revert x
-  decide +kernel
 
 private lemma ct_b1_roots {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {Q : QuadraticForm (ZMod 3) V} {r : Fin 5 → (V ≃ₗ[ZMod 3] V)}
@@ -44,37 +40,6 @@ private lemma ct_b1_roots {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     have : Invertible (Q (v i)) := hInv
     rw [← hEq, QuadraticMap.coe_reflectionOrthogonal,
       QuadraticMap.reflection_apply_eq_sub_div]
-
-private lemma ct_b1_refl_eq_of_smul {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (Q : QuadraticForm (ZMod 3) V) {u v w : V} (hu : Q u ≠ 0) {c : ZMod 3} (hc : c ≠ 0)
-    (hvu : v = c • u) :
-    w - (QuadraticMap.polar Q u w / Q u) • u
-      = w - (QuadraticMap.polar Q v w / Q v) • v := by
-  have hu0 : u ≠ 0 := fun h => hu (by simp [h])
-  subst hvu
-  rw [QuadraticMap.map_smul, QuadraticMap.polar_smul_left, smul_smul]
-  congr 1
-  rw [smul_left_inj hu0]
-  field_simp [hc, hu]
-  ring
-
-private lemma ct_b1_pair_linearIndependent {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (Q : QuadraticForm (ZMod 3) V) {u v : V} (hu : Q u ≠ 0) (hv : Q v ≠ 0)
-    (hnot : ∀ c : ZMod 3, v ≠ c • u) : LinearIndependent (ZMod 3) ![u, v] := by
-  rw [linearIndependent_fin2]
-  change v ≠ 0 ∧ ∀ c : ZMod 3, c • v ≠ u
-  constructor
-  · intro hv0
-    exact hv (by simp [hv0])
-  · intro c hc
-    have hc0 : c ≠ 0 := by
-      intro h0
-      apply hu
-      rw [← hc, h0, zero_smul, map_zero]
-    exact hnot c⁻¹ (by
-      calc
-        v = c⁻¹ • (c • v) := by rw [inv_smul_smul₀ hc0]
-        _ = c⁻¹ • u := by rw [hc])
 
 private lemma ct_b1_coeff_eq {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {u v : V}
     (hli : LinearIndependent (ZMod 3) ![u, v]) {A B A' B' : ZMod 3}
@@ -175,11 +140,11 @@ private lemma ct_b1_label4 {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       apply hv
       rw [hb, hc, h0]
       simp
-    have hEq := ct_b1_refl_eq_of_smul Q (w := w) (by rw [← ha]; exact hu) hc0 hc
+    have hEq := CFSG.ct_tya_refl_eq_of_smul Q (w := w) (by rw [← ha]; exact hu) hc0 hc
     rw [hh w, hg w]
     simpa [← ha, ← hb] using hEq
   have hli : LinearIndependent (ZMod 3) ![u, v] :=
-    ct_b1_pair_linearIndependent Q hu hv hnot
+    ct_tya_pair_linearIndependent Q hu hv hnot
   set s : ZMod 3 := t * t / (a * b) with hs
   set α : ZMod 3 := -1 + s with hα
   set A : ZMod 3 := α * α - s with hA
@@ -332,12 +297,12 @@ private lemma ct_b1_step {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       e * QuadraticMap.polar Q f v = q := by
   intro e
   set t : ZMod 3 := QuadraticMap.polar Q f v with ht
-  have ht2 : t * t = 1 := ct_b1_sq_eq_one t hfv
-  have hq2 : q * q = 1 := ct_b1_sq_eq_one q hq
+  have ht2 : t * t = 1 := zmod3_sq_eq_one t hfv
+  have hq2 : q * q = 1 := zmod3_sq_eq_one q hq
   have he_ne : e ≠ 0 := by
     rw [show e = q * t from rfl]
     exact mul_ne_zero hq hfv
-  have he_pm : e = 1 ∨ e = -1 := ct_b1_eq_pm_one e he_ne
+  have he_pm : e = 1 ∨ e = -1 := omm_sign_eq e he_ne
   have het : e * t = q := by
     rw [show e = q * t from rfl]
     calc
@@ -347,7 +312,7 @@ private lemma ct_b1_step {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   refine ⟨?_, he_pm, ?_, het⟩
   · rw [QuadraticMap.map_add Q, QuadraticMap.map_smul Q, hfQ, hvQ,
       QuadraticMap.polar_smul_right]
-    have he2 : e * e = 1 := ct_b1_sq_eq_one e he_ne
+    have he2 : e * e = 1 := zmod3_sq_eq_one e he_ne
     rw [show e * e = 1 from he2, one_smul]
     rw [show e • QuadraticMap.polar Q f v = e * QuadraticMap.polar Q f v by rw [smul_eq_mul]]
     rw [ht.symm, het]
@@ -623,22 +588,22 @@ private lemma ct_b1_gs {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     change v 0 = e0 • (f0 - f1)
     have h : f0 - f1 = e0 • v 0 := by
       rw [show f0 = f1 + e0 • v 0 from rfl, add_sub_cancel_left]
-    rw [h, ← smul_assoc, smul_eq_mul, ct_b1_sq_eq_one e0 he0_ne, one_smul]
+    rw [h, ← smul_assoc, smul_eq_mul, zmod3_sq_eq_one e0 he0_ne, one_smul]
   · refine ⟨e1, he1pm, ?_⟩
     change v 1 = e1 • (f1 - f2)
     have h : f1 - f2 = e1 • v 1 := by
       rw [show f1 = f2 + e1 • v 1 from rfl, add_sub_cancel_left]
-    rw [h, ← smul_assoc, smul_eq_mul, ct_b1_sq_eq_one e1 he1_ne, one_smul]
+    rw [h, ← smul_assoc, smul_eq_mul, zmod3_sq_eq_one e1 he1_ne, one_smul]
   · refine ⟨e2, he2pm, ?_⟩
     change v 2 = e2 • (f2 - f3)
     have h : f2 - f3 = e2 • v 2 := by
       rw [show f2 = f3 + e2 • v 2 from rfl, add_sub_cancel_left]
-    rw [h, ← smul_assoc, smul_eq_mul, ct_b1_sq_eq_one e2 he2_ne, one_smul]
+    rw [h, ← smul_assoc, smul_eq_mul, zmod3_sq_eq_one e2 he2_ne, one_smul]
   · refine ⟨e3, he3pm, ?_⟩
     change v 3 = e3 • (f3 - v 4)
     have h : f3 - v 4 = e3 • v 3 := by
       rw [show f3 = v 4 + e3 • v 3 from rfl, add_sub_cancel_left]
-    rw [h, ← smul_assoc, smul_eq_mul, ct_b1_sq_eq_one e3 he3_ne, one_smul]
+    rw [h, ← smul_assoc, smul_eq_mul, zmod3_sq_eq_one e3 he3_ne, one_smul]
 
 private lemma ct_b1_refl_neg {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {Q : QuadraticForm (ZMod 3) V} {f : Fin 5 → V} {q : ZMod 3} (hq : q ≠ 0)

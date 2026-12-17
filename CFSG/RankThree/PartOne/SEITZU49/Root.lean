@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SEITZU49.Circ
 public import CFSG.RankThree.PartOne.SEITZU49.Stmt
 public import CFSG.RankThree.PartOne.SEITZU49.Norm
 public import CFSG.RankThree.PartOne.CTP.SeitzU5Span
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -18,20 +19,6 @@ open CFSG.RankThree.PartOne.SEITZU49.Frame (shiftZ)
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
 
 local notation "σ" => unitaryInvolution K 2 f
-
-theorem even_of_five_dvd (h5 : 5 ∣ 2 ^ f + 1) : Even f := by
-  by_contra hodd
-  rw [Nat.not_even_iff_odd] at hodd
-  obtain ⟨g, rfl⟩ := hodd
-  have h4g : ∀ g : ℕ, 4 ^ g % 5 = 1 ∨ 4 ^ g % 5 = 4 := by
-    intro g
-    induction g with
-    | zero => left; norm_num
-    | succ g ih => rw [pow_succ]; omega
-  have e : 2 ^ (2 * g + 1) = 2 * 4 ^ g := by
-    rw [pow_succ, pow_mul]; norm_num; ring
-  rw [e] at h5
-  rcases h4g g with h | h <;> omega
 
 theorem exists_omega (hK : Nat.card K = (2 ^ f) ^ 2) (hf : Even f) :
     ∃ ω : K, ω ^ 2 + ω + 1 = 0 ∧ σ ω = ω := by

@@ -10,7 +10,7 @@ open CFSG.Open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Univers
   CFSG.LieType.Universal.Spin
 open scoped commutatorElement
 
-private theorem flag_eq_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+public theorem flag_eq_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') {y : V}
     (hy : y ∈ siegelY K P.e P'.e) :
     y = polar Q P.f y • P.e + polar Q P'.f y • P'.e := by
@@ -25,16 +25,6 @@ private theorem flag_eq_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V] [
       mul_one, mul_zero, zero_add]
   rw [h1, h2]
   exact hc.symm
-
-private theorem flag_polar_eq_zero_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P')
-    {x y : V} (hx : x ∈ siegelY K P.e P'.e) (hy : y ∈ siegelY K P.e P'.e) :
-    polar Q x y = 0 := by
-  obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hx
-  obtain ⟨d₁, d₂, rfl⟩ := Submodule.mem_span_pair.mp hy
-  simp only [polar_add_left, polar_add_right, polar_smul_left_eq, polar_smul_right_eq,
-    P.polar_ee, P'.polar_ee, h.ee, polar_comm Q P'.e P.e]
-  ring
 
 private theorem flag_mul_eichler_apply {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') {w₁ w₂ v : V}
@@ -135,7 +125,7 @@ theorem mem_axisRadical_of_flag {K V : Type} [Field K] [AddCommGroup V] [Module 
   have hScentral : S ∈ Subgroup.centralizer (axisRadical Q P.e P'.e : Set (V ≃ₗ[K] V)) := by
     rw [axisRadical, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
     rintro g ⟨u, w, hu, ha, hb, rfl⟩
-    have hu' : S u = u := hSfix u (fun x hx => flag_polar_eq_zero_of_mem_siegelY h hu hx)
+    have hu' : S u = u := hSfix u (fun x hx => core_polar_eq_zero_of_mem_siegelY h hu hx)
     have hw' : S w = w := hSfix w (fun x hx => by
       obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hx
       simp only [polar_add_right, polar_smul_right_eq, polar_comm Q w P.e,

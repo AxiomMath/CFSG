@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentStepZero
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentSylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneElevenEleven
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneSylow
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

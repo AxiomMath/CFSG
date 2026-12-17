@@ -135,19 +135,19 @@ theorem sp4CharQ_surj [CharP K 2] [Finite K] (i : Fin 3) (u : K) (hu : u ≠ 0) 
 theorem sp4_torusHom_mul_sp4UpRoot_mul_inv (τ : Fin 2 → Kˣ) (i : Fin 3) (s : K) :
     torusHom τ * sp4UpRoot i s * (torusHom τ)⁻¹ =
       sp4UpRoot i (sp4CharQ i (fun j => (τ j : K)) * s) := by
-  change leviSp (TauCeti.diagGL τ) * upperUnipotentSp 2 K _ * (leviSp (TauCeti.diagGL τ))⁻¹ = _
+  change leviSp (Matrix.GeneralLinearGroup.diagonal τ) * upperUnipotentSp 2 K _ * (leviSp (Matrix.GeneralLinearGroup.diagonal τ))⁻¹ = _
   rw [leviSp_mul_ut_mul_inv]
   refine ut_congr ?_ _ _
-  rw [TauCeti.diagGL_coe, diagonal_transpose, Matrix.mul_smul, Matrix.smul_mul,
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose, Matrix.mul_smul, Matrix.smul_mul,
     sp4_diag_mul_symE, smul_smul, mul_comm]
 
 theorem sp4_torusHom_mul_sp4LowRoot_mul_inv [CharP K 2] (τ : Fin 2 → Kˣ) (i : Fin 3) (s : K) :
     torusHom τ * sp4LowRoot i s * (torusHom τ)⁻¹ =
       sp4LowRoot i (sp4CharQ i (fun j => (((τ j)⁻¹ : Kˣ) : K)) * s) := by
-  change leviSp (TauCeti.diagGL τ) * lowerSp _ * (leviSp (TauCeti.diagGL τ))⁻¹ = _
+  change leviSp (Matrix.GeneralLinearGroup.diagonal τ) * lowerSp _ * (leviSp (Matrix.GeneralLinearGroup.diagonal τ))⁻¹ = _
   rw [leviSp_mul_lowerSp_mul_inv]
   refine lowerSp_congr ?_ _ _
-  rw [← map_inv, TauCeti.diagGL_coe, diagonal_transpose, Matrix.mul_smul, Matrix.smul_mul]
+  rw [← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose, Matrix.mul_smul, Matrix.smul_mul]
   simp only [Pi.inv_apply]
   rw [sp4_diag_mul_symE, smul_smul, mul_comm]
 

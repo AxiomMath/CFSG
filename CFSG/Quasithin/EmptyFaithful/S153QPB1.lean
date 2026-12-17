@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.SteinbergBRParabolicTransport
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherTypePreserving
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,25 +18,11 @@ section Alg
 
 variable {F : Type} [Field F] {n : ℕ}
 
-theorem mul_single_mul_apply (M N : Matrix (Fin n) (Fin n) F) (i j : Fin n) (c : F) (a b : Fin n) :
-    (M * Matrix.single i j c * N) a b = M a i * c * N j b := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single j]
-  · rw [Matrix.mul_single_apply_same c i j a M]
-  · intro k _ hk
-    rw [Matrix.mul_single_apply_of_ne c i j a k hk M, zero_mul]
-  · simp
-
 theorem map_transvection (σ : F ≃+* F) (i j : Fin n) (c : F) :
     (Matrix.transvection i j c).map σ = Matrix.transvection i j (σ c) := by
   ext a b
   simp [Matrix.transvection, Matrix.single_apply, Matrix.one_apply]
   split_ifs <;> simp
-
-theorem tv_apply_ne {i j : Fin n} (h : i ≠ j) (x : F) :
-    ((SpecialLinearGroup.transvection h x : SpecialLinearGroup (Fin n) F) :
-      Matrix (Fin n) (Fin n) F) i j = x := by
-  show (Matrix.transvection i j x) i j = x
-  simp [Matrix.transvection, h]
 
 theorem tv_mul_self [CharP F 2] {i j : Fin n} (h : i ≠ j) (x : F) :
     SpecialLinearGroup.transvection h x * SpecialLinearGroup.transvection h x = 1 := by
@@ -253,7 +242,6 @@ theorem sigma_eq_refl {d : ℕ} (hd : d = 1 ∨ d = 2)
     rw [mulVec_mul_inv_mulVec] at hr
     have h1 := mem_flagSpace.1 hr 1 (le_refl _)
     simp at h1
-    rw [tv_apply_ne] at h1
     linear_combination h1
   ·
     refine sigma_eq_of_entry (0 : Fin 3) 1 (by decide) φ A σ hsc fun x => ?_
@@ -272,7 +260,6 @@ theorem sigma_eq_refl {d : ℕ} (hd : d = 1 ∨ d = 2)
     rw [mulVec_mul_inv_mulVec] at hr
     have h1 := congrFun hr 0
     simp at h1
-    rw [tv_apply_ne] at h1
     exact h1
 
 end Sigma3
@@ -280,32 +267,6 @@ end Sigma3
 section Final
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-theorem eq_of_forall_mul_inv_mem_center {Γ : Type*} [Group Γ] (hperf : commutator Γ = ⊤)
-    (ψ : MulAut Γ) (hz : ∀ a : Γ, a * (ψ a)⁻¹ ∈ Subgroup.center Γ) (a : Γ) : ψ a = a := by
-  let z : Γ →* Γ :=
-    { toFun := fun a => a * (ψ a)⁻¹
-      map_one' := by simp
-      map_mul' := fun a b => by
-        have hb := Subgroup.mem_center_iff.mp (hz b)
-        have ha := Subgroup.mem_center_iff.mp (hz a)
-        simp only [map_mul, _root_.mul_inv_rev]
-        calc a * b * ((ψ b)⁻¹ * (ψ a)⁻¹) = a * (b * (ψ b)⁻¹) * (ψ a)⁻¹ := by group
-          _ = (b * (ψ b)⁻¹) * a * (ψ a)⁻¹ := by rw [hb a]
-          _ = (b * (ψ b)⁻¹) * (a * (ψ a)⁻¹) := by group
-          _ = (a * (ψ a)⁻¹) * (b * (ψ b)⁻¹) := ha _ }
-  have hzdef : ∀ a, z a = a * (ψ a)⁻¹ := fun _ => rfl
-  have hker : (⊤ : Subgroup Γ) ≤ z.ker := by
-    rw [← hperf, commutator_def Γ]
-    refine Subgroup.commutator_le.mpr fun g₁ _ g₂ _ => ?_
-    rw [MonoidHom.mem_ker, commutatorElement_def]
-    simp only [map_mul, map_inv]
-    have hc : z g₁ * z g₂ = z g₂ * z g₁ := (Subgroup.mem_center_iff.mp (hz g₁) (z g₂)).symm
-    rw [hc]
-    group
-  have h1 := hker (Subgroup.mem_top a)
-  rw [MonoidHom.mem_ker, hzdef, mul_inv_eq_one] at h1
-  exact h1.symm
 
 end Final
 

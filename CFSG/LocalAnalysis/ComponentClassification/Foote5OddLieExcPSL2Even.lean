@@ -4,25 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2Fam
 public import CFSG.LieType.Ree.LargeReeInvolutionComponentFree
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalOddTwo
 public import CFSG.Sporadic.Schreier.TitsComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.Foote5.OddLieCore.Exc
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
-
-theorem center_eq_bot_of_isQuasisimple_of_isSimpleGroup {X : Type*} [Group X]
-    (hq : IsQuasisimple X) (hs : IsSimpleGroup X) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective (center X) a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective (center X) b
-    apply hab
-    rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq, h]
-    exact mem_top _
 
 theorem eq_one_of_mem_center_of_center_quot_eq_bot {G : Type*} [Group G] [Finite G]
     {J : Subgroup G} (hZJ : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥) {j : J}
@@ -125,39 +114,9 @@ theorem InvolutionCentralizersNoTwoComponent.of_mulEquiv {S T : Type*} [Group S]
   intro t ht B hB
   let φ : centralizer ({t} : Set S) ≃* centralizer ({e t} : Set T) :=
     ((centralizer ({t} : Set S)).equivMapOfInjective e.toMonoidHom e.injective).trans
-      (MulEquiv.subgroupCongr (UnbalancingLocal.map_centralizer_singleton_mulEquiv e t))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e t))
   exact h (e t) (by rw [MulEquiv.orderOf_eq]; exact ht) _
     (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 φ hB)
-
-theorem not_isPComponent_two_of_isCharacteristicP {C : Type*} [Group C] [Finite C]
-    (hC : IsCharacteristicP 2 C) (L : Subgroup C) : ¬ IsPComponent 2 L := by
-  intro hL
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hO : pPrimeCore 2 C = ⊥ := pPrimeCore_eq_bot_of_isCharacteristicP C 2 hC
-  obtain ⟨hs, -, hq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 L).1 hL
-  have hcore : pPrimeCore 2 L = ⊥ := by
-    have h1 := UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs
-    rw [hO, inf_bot_eq] at h1
-    exact (map_eq_bot_iff_of_injective _ L.subtype_injective).mp h1
-  have e : L ⧸ pPrimeCore 2 L ≃* L :=
-    (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
-  exact LieType.Chevalley.RootWeightDatum.not_isComponent_of_isCharacteristicP hC L
-    ⟨(LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq, hs⟩
-
-theorem not_isPComponent_two_of_isSolvable {C : Type*} [Group C] [Finite C]
-    [Group.IsSolvable C] (L : Subgroup C) : ¬ IsPComponent 2 L := by
-  intro hL
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 L).1 hL
-  exact Sporadic.Schreier.Tits.not_isQuasisimple_of_solvable _ hq
-
-theorem isCharacteristicP_two_of_hasTwoCore {C : Type*} [Group C]
-    (h : Sporadic.Schreier.Tits.HasTwoCore C) : IsCharacteristicP 2 C := by
-  obtain ⟨J, hJn, hJ2, hJC⟩ := h
-  have hle : J ≤ pCore 2 C := le_sSup ⟨hJn, hJ2⟩
-  exact (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hle)).trans (hJC.trans hle)
 
 theorem hasTwoCore_centralizer_of_conj_kernel {G : Type*} [Group G] {Γ : Subgroup G}
     {t r x : G} (ht : t ∈ Γ) (hx : x ∈ Γ) (hr : x * t * x⁻¹ = r) {N : Subgroup G}
@@ -216,30 +175,6 @@ theorem hasTwoCore_centralizer_of_conj_kernel {G : Type*} [Group G] {Γ : Subgro
       _ = n * (x * ((c : Γ) : G) * x⁻¹) := by group
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
-theorem isCharacteristicP_two_centralizer_rootWeightDatum
-    {K : Type} [Field K] [Finite K] [CharP K 2] (D : RootWeightDatum K) {c : D.group}
-    (hc2 : c ^ 2 = 1) (hc : c ≠ 1) :
-    IsCharacteristicP 2 ↥(centralizer ({c} : Set D.group)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set Q := zpowers c with hQ
-  have hQp : IsPGroup 2 Q := by
-    intro x
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 x.2
-    refine ⟨1, Subtype.ext ?_⟩
-    rw [Subgroup.coe_pow, ← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-      show ((2 : ℕ) : ℤ) = 2 from rfl, zpow_two, ← sq, hc2, one_zpow, Subgroup.coe_one]
-  have hQ1 : Q ≠ ⊥ := fun h => hc (by
-    have : c ∈ Q := Subgroup.mem_zpowers c
-    rw [h, Subgroup.mem_bot] at this
-    exact this)
-  have hcent : centralizer (Q : Set D.group) = centralizer ({c} : Set D.group) := by
-    rw [hQ, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  obtain ⟨hchar, -⟩ := D.defining_characteristic_root_local_groups_component_free 2 Q hQp hQ1
-    (centralizer (Q : Set D.group)) (Or.inr rfl)
-  rw [hcent] at hchar
-  exact hchar
-
-open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
 theorem involutionCentralizersNoTwoComponent_adjointGroup
     {τ : Tag} {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ f) :
     InvolutionCentralizersNoTwoComponent (adjointGroup τ K) := by
@@ -252,7 +187,7 @@ theorem involutionCentralizersNoTwoComponent_adjointGroup
     rw [h, orderOf_one] at hc
     exact absurd hc (by norm_num)
   exact not_isPComponent_two_of_isCharacteristicP
-    (isCharacteristicP_two_centralizer_rootWeightDatum (RootWeightDatum.ordinary τ) hc2 hc1) L
+    (HarrisLit.L33.E2.isCharacteristicP_centralizer (RootWeightDatum.ordinary τ) hc2 hc1) L
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
 theorem involutionCentralizersNoTwoComponent_graphFixedRootGroup
@@ -276,7 +211,7 @@ theorem involutionCentralizersNoTwoComponent_graphFixedRootGroup
     rw [h, orderOf_one] at hc
     exact absurd hc (by norm_num)
   exact not_isPComponent_two_of_isCharacteristicP
-    (isCharacteristicP_two_centralizer_rootWeightDatum (RootWeightDatum.fixed t σ hσo) hc2
+    (HarrisLit.L33.E2.isCharacteristicP_centralizer (RootWeightDatum.fixed t σ hσo) hc2
       hc1) L
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
@@ -310,7 +245,7 @@ theorem involutionCentralizersNoTwoComponent_suzuki {S : Type}
   have : Finite (suzukiGroup a K) := Finite.of_equiv _ e.toEquiv
   refine .of_mulEquiv e fun t ht L => ?_
   have := Sporadic.Schreier.Tits.suzuki_involution_centralizer_solvable (by rw [hK, hf]) t ht
-  exact not_isPComponent_two_of_isSolvable L
+  exact GrSLit.not_isPComponent_of_isSolvable L
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag in
 theorem involutionCentralizersNoTwoComponent_twistedF4
@@ -335,7 +270,7 @@ theorem involutionCentralizersNoTwoComponent_twistedF4
     exact absurd ht2 (by norm_num)
   obtain ⟨r, x, hx, hxt, N, hNC, hN2, hn, hc⟩ :=
     LargeReeInvolution.exists_kernel ha hK' t.2 htt ht1
-  exact not_isPComponent_two_of_isCharacteristicP (isCharacteristicP_two_of_hasTwoCore
+  exact not_isPComponent_two_of_isCharacteristicP (RankTwoExceptional.isCharacteristicP_of_hasTwoCore
     (hasTwoCore_centralizer_of_conj_kernel t.2 hx hxt hNC hN2 hn hc)) L
 
 open CFSG.Sporadic.Schreier.Tits in
@@ -350,9 +285,9 @@ theorem involutionCentralizersNoTwoComponent_tits
     hasTwoCore_centralizer_of_map_eq titsD_centralizer_t.1.symm hasTwoCore_titsCt
   rcases titsD_involution_conj x hx with h | h
   · exact not_isPComponent_two_of_isCharacteristicP
-      (isCharacteristicP_two_of_hasTwoCore (hasTwoCore_centralizer_of_conj h hz)) L
+      (RankTwoExceptional.isCharacteristicP_of_hasTwoCore (hasTwoCore_centralizer_of_conj h hz)) L
   · exact not_isPComponent_two_of_isCharacteristicP
-      (isCharacteristicP_two_of_hasTwoCore (hasTwoCore_centralizer_of_conj h ht)) L
+      (RankTwoExceptional.isCharacteristicP_of_hasTwoCore (hasTwoCore_centralizer_of_conj h ht)) L
 
 theorem involutionCentralizersNoTwoComponent_even
     {S : Type} [Group S] [Finite S]
@@ -389,11 +324,11 @@ theorem false_of_even_exceptional
     (hJ : IsPComponent 2 J) {p f : ℕ} (hJm : LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 2 p f) :
     False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := FooteLit.isSimpleGroup_of_lieModel_psl_two hJm
+  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := LieModel.isSimpleGroup_psl_two hJm
   obtain ⟨-, -, hJqq⟩ :=
     (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 J).1 hJ
   exact false_of_involutionCentralizersNoTwoComponent hZ2
     (involutionCentralizersNoTwoComponent_even hS) hx hxZ hJ
-    (center_eq_bot_of_isQuasisimple_of_isSimpleGroup hJqq hJs)
+    (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hJqq hJs)
 
 end CFSG.ComponentClassification.Foote5.OddLieCore.Exc

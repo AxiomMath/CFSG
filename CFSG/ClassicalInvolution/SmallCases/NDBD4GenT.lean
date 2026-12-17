@@ -37,7 +37,7 @@ theorem genT_of_d4 {K K' J : Subgroup G} {z u t : G}
     exact twinMFGeneration_plus4 hp hq
   have hgen := X.generation_of_vertex a₁ hD4 hothers hzA1 V hMF hu1 huz hua hauz
   have hconj := centralizerGenerationStar_conj hΩ.conjInvariant g₀ hgen
-  rw [conjSub_closure_three, hag, hug, hgz] at hconj
+  rw [T7B.conjSub_closure_three, hag, hug, hgz] at hconj
   exact hconj
 
 end CFSG.ClassicalInvolution.NDB.D4

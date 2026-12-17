@@ -5,6 +5,7 @@ public import CFSG.CGT.T75P.SylowSplit
 public import CFSG.CGT.T75P.Syl
 public import CFSG.CGT.T75Q.Cent
 public import CFSG.CGT.T75Q.SylowFin
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -85,7 +86,7 @@ theorem rank_one_81 [Finite G] [IsSimpleGroup G] (s : Std81 T T₁)
   intro g c hcS hcc hc1 hgP
   have hcC : c ∈ C := hS₁C hcS
   obtain ⟨a, haA, c', hc'S, hm⟩ :=
-    CFSG.CGT.T75H.exists_mul_of_mem_sup_of_comm hAS (hP.symm ▸ hgP)
+    exists_mul_of_mem_sup_of_comm hAS (hP.symm ▸ hgP)
   have haH : a ∈ H := hAH haA
   have hc'C : c' ∈ C := hS₁C hc'S
   have hmN : g⁻¹ * c * g ∈ Subgroup.normalizer (T : Set G) := by

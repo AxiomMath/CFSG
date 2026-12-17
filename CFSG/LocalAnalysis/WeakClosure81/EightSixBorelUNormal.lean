@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidM
 import CFSG.Quasithin.Vol2.Ch8Sec2L829NKLin
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.ComponentClassification.RankTwoClassical
 open CFSG.ComponentClassification.RankTwoClassical.URigid
 
 variable {m n : ℕ} {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-private lemma borel86_un_one_le_of_ne_zero {u : Fin m → F} (hu : u ≠ 0) : 1 ≤ m := by
-  obtain ⟨j, _⟩ := Function.ne_iff.mp hu
-  exact Fin.pos_iff_nonempty.mpr ⟨j⟩
 
 omit [Finite F] in
 private lemma borel86_un_W_ne_zero (h : UnitaryFieldData 2 n F) {u : Fin m → F}
@@ -102,7 +98,7 @@ private lemma borel86_un_mk_commute_iff (h : UnitaryFieldData 2 n F) {u : Fin m 
     (QuotientGroup.mk Y : StatedProj (StatedSU m (2 ^ n) F)) * QuotientGroup.mk N =
         QuotientGroup.mk N * QuotientGroup.mk Y ↔ Y * N = N * Y := by
   have := h.charP
-  have hm1 : 1 ≤ m := borel86_un_one_le_of_ne_zero hu
+  have hm1 : 1 ≤ m := borel86_ud_one_le_of_ne_zero hu
   have hNN : N * N = 1 :=
     mul_self_eq_one_of_val hN (borel86_un_one_add_smul_sq b (vecMulVec_mul_self h huu))
   constructor
@@ -233,7 +229,7 @@ theorem borel86_un_mk_ne_mk (h : UnitaryFieldData 2 n F) {u : Fin m → F} (hu :
     (hN' : (N' : GL (Fin m) F).val = 1 + b' • vecMulVec u (h.bar ∘ u)) :
     (QuotientGroup.mk N : StatedProj (StatedSU m (2 ^ n) F)) ≠ QuotientGroup.mk N' := by
   have := h.charP
-  have hm1 : 1 ≤ m := borel86_un_one_le_of_ne_zero hu
+  have hm1 : 1 ≤ m := borel86_ud_one_le_of_ne_zero hu
   have hNN : N * N = 1 :=
     mul_self_eq_one_of_val hN (borel86_un_one_add_smul_sq b (vecMulVec_mul_self h huu))
   have hN'N' : N' * N' = 1 :=

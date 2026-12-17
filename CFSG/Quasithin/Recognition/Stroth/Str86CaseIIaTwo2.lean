@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaTwo
 public import CFSG.Quasithin.Recognition.F112WChief
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,7 +55,7 @@ theorem str86_commutator_mem_of_mem_sup {Nβ S K H X Lo : Subgroup G}
     simpa using this.symm
   rw [hn_eq]
   change ⁅(s : G) * (k : G), x⁆ ∈ Lo
-  rw [commutator_mul_eq]
+  rw [commutatorElement_mul_left']
   exact Lo.mul_mem (hLoH (s : G) (hSH hs') _ (hKX (k : G) hk' x hx))
     (hSX (s : G) hs' x hx)
 

@@ -28,14 +28,6 @@ theorem three_not_mem_sig2 (hS : Standing G) (S : Setup G) :
   rintro ⟨-, Q, -, h5, -⟩
   omega
 
-theorem exists_not_isTI (hS : Standing G) (S : Setup G) :
-    ∃ V : Subgroup G, InCalV (Three.dataOfSetup hS S).M V ∧ ¬ IsTI V := by
-  refine ⟨S.V, ⟨?_, S.le, S.le_normalizer, S.elemAbelian⟩, S.not_isTI⟩
-  intro h
-  apply S.not_isTI
-  rw [h]
-  exact fun g => Or.inl (bot_inf_eq _)
-
 theorem isStronglyPEmbedded_of_three_mem_sig1_four (hS : Standing4 G)
     (hU : uniqueFourUnique G) (S : Setup4 G) (h3 : 3 ∈ (UC6.dataOfSetup4 hS hU S).sig1) :
     CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 (UC6.dataOfSetup4 hS hU S).M := by
@@ -54,14 +46,6 @@ theorem r6_11_four (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup4 G) :
     UC6.R6_11 (UC6.dataOfSetup4 hS hU S) := by
   intro h3
   exact absurd h3 (Set.notMem_empty 3)
-
-theorem exists_not_isTI_four (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup4 G) :
-    ∃ V : Subgroup G, InCalV (UC6.dataOfSetup4 hS hU S).M V ∧ ¬ IsTI V := by
-  refine ⟨S.V, ⟨?_, S.le, S.le_normalizer, S.elemAbelian⟩, S.not_isTI⟩
-  intro h
-  apply S.not_isTI
-  rw [h]
-  exact fun g => Or.inl (bot_inf_eq _)
 
 end TwelveFourteenSetup
 

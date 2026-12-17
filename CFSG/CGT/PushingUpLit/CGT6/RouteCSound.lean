@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.RouteCPack
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -49,13 +52,6 @@ theorem ChartRel.evalMat_mul (R : ChartRel y d t E φ ψ) (w : List ℕ) :
   unfold evalMat evalW
   refine foldl_mul_intertwine E (genMat y d t) φ ψ R.genMat_mul w one 1 length_one ?_
   rw [Matrix.one_mul, toMat_one, Matrix.mul_one]
-
-theorem vec_add_self {m : ℕ} (v : Fin m → ZMod 2) : v + v = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize v i = a
-  revert a
-  decide
 
 theorem ChartRel.kernel_aux (R : ChartRel y d t E φ ψ) {Kb : List ℕ} (hK : KRel E (spanList Kb))
     (Kp : Mat) (hKp : Kp.length = 6) (bKp : Bnd Kp) (Ks : Matrix (Fin n) (Fin n) (ZMod 2))
@@ -126,7 +122,7 @@ theorem ChartRel.kernel_aux (R : ChartRel y d t E φ ψ) {Kb : List ℕ} (hK : K
     have hne : E.mulVec (bitVec 6 ((add Kp one)[j])) ≠ 0 := fun h0 => hxK (hK.2 _ hxlt h0)
     refine ⟨E.mulVec (Pi.single ⟨j, hj6⟩ 1), fun heq => hne ?_⟩
     have h5 := key (Pi.single ⟨j, hj6⟩ 1)
-    rw [heq, vec_add_self] at h5
+    rw [heq, inv_add_self_fin] at h5
     have hc : M.mulVec (Pi.single ⟨j, hj6⟩ 1) = bitVec 6 ((add Kp one)[j]) := by
       funext i
       rw [Matrix.mulVec_single_one]
@@ -261,7 +257,7 @@ theorem ChartRel.survivor_aux (R : ChartRel y d t E φ ψ) {Kb : List ℕ}
     intro x
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     have h1 : E.mulVec (RE.mulVec (E.mulVec x) + x) = 0 := by
-      rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, hRE, Matrix.one_mulVec, vec_add_self]
+      rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, hRE, Matrix.one_mulVec, inv_add_self_fin]
     have h2 := hΘker _ h1
     rw [Matrix.mulVec_add] at h2
     exact vec_eq_of_add_eq_zero h2

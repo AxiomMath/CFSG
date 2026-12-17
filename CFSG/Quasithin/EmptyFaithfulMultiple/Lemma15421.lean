@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15421Module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15421Component
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1542FourModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,12 +18,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem not_isComponent_of_isSolvable {Γ : Type*} [Group Γ] [Group.IsSolvable Γ]
-    (K : Subgroup Γ) : ¬ CFSG.IsComponent K := by
-  rintro ⟨⟨-, hsimple, a, b, hab⟩, -⟩
-  have : Group.IsSolvable (↥K ⧸ Subgroup.center ↥K) := inferInstance
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr this a b)
-
 variable {V : Subgroup G} (hV : IsElemAbelian 2 V)
 
 theorem autI_le_ffJ_of {I L J₀ : Subgroup G} (hIN : I ≤ Subgroup.normalizer (V : Set G))
@@ -29,7 +25,7 @@ theorem autI_le_ffJ_of {I L J₀ : Subgroup G} (hIN : I ≤ Subgroup.normalizer 
     (hL : ⁅L, J₀⁆ = L) : autI hV L ≤ ffJ (autI hV I) := by
   rw [← hL, autI_commutator hV (hLI.trans hIN) (hJ₀.trans ((thompsonJ_le_self I).trans hIN))]
   exact (Subgroup.commutator_mono (autI_mono hV hLI) ((autI_mono hV hJ₀).trans hJ)).trans
-    (commutator_le_right_of_le_normalizer (B6.le_normalizer_ffJ _))
+    (commutator_le_of_le_normalizer_right (B6.le_normalizer_ffJ _))
 
 variable [Finite G]
 
@@ -50,12 +46,12 @@ theorem le_normalizer_of_commute {I L₁ L₂ T₀ : Subgroup G}
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I
   set N₁ := L₁ ⊔ Q with hN₁
   have h₁ : L₁ ≤ Subgroup.normalizer (N₁ : Set G) :=
-    B2F.le_normalizer_sup Subgroup.le_normalizer (hL₁I.trans hQN)
-  have h₀ : T₀ ≤ Subgroup.normalizer (N₁ : Set G) := B2F.le_normalizer_sup hT₀N (hT₀I.trans hQN)
+    A1a.le_normalizer_sup Subgroup.le_normalizer (hL₁I.trans hQN)
+  have h₀ : T₀ ≤ Subgroup.normalizer (N₁ : Set G) := A1a.le_normalizer_sup hT₀N (hT₀I.trans hQN)
   have h₂ : L₂ ≤ Subgroup.normalizer (N₁ : Set G) := by
     intro y hy
     have hyI := hL₂I hy
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hx' : x ∈ ((L₁ ⊔ Q : Subgroup G) : Set G) := hx
     rw [Subgroup.coe_mul_of_left_le_normalizer_right L₁ Q (hL₁I.trans hQN)] at hx'
     obtain ⟨a, ha, q, hq, rfl⟩ := Set.mem_mul.mp hx'
@@ -203,7 +199,7 @@ theorem false_of_component (hC : ComponentComparison15421)
         rw [← range_convHom hV s.I hIN]
         exact Group.isSolvable_of_surjective (convHom hV s.I hIN).rangeRestrict_surjective
       obtain ⟨K, hK⟩ := hc
-      exact not_isComponent_of_isSolvable K hK
+      exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable K hK
   exact hC G s.I s.G₁ s.G₂ s.T₀ (isSQTKCat_of_hyp hyp hO₂) htr
     (G₁_inf_G₂ s hyp h12 h19) hamal hF hV (inf_centralizer_eq s hyp h8 hF hT₀) hFF hc
     (hyp.sylow.1.to_le (inf_centralizer_le s h8))

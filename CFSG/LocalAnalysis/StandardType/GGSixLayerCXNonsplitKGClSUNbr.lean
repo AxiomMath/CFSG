@@ -142,7 +142,7 @@ theorem not_ggNbrClauseFiveMarking_nbr_su (hHerm : GGNonsplitNbrHermInput) [Fini
     apply hpX
     rw [hXeq']
     refine LayerPDiv.dvd_card_map_of_perfect ψ hker
-      (LayerFacts.ggCommutator_eq_of_isQuasisimple (hFx'.2.2.1 ⟨b, hbπ, hSb⟩)) hp ?_
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hFx'.2.2.1 ⟨b, hbπ, hSb⟩)) hp ?_
     rw [hcardx ⟨b, hbπ, hSb⟩]
     show p ∣ Nat.card ((coreOf π hτ Sf b).map (Units.map Φ.toMonoidHom))
     rw [Subgroup.card_map_of_injective hΦu,
@@ -159,7 +159,7 @@ theorem not_ggNbrClauseFiveMarking_nbr_su (hHerm : GGNonsplitNbrHermInput) [Fini
     intro g hg
     have hgU := (Subgroup.mem_inf.mp (hFy.1 c' hg)).2
     have hgdet : g ∈ (Matrix.GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker := by
-      have hperf := LayerFacts.ggCommutator_eq_of_isQuasisimple (hFy.2.2.1 c')
+      have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hFy.2.2.1 c')
       have hg' : g ∈ ⁅Y, Y⁆ := by rw [hperf]; exact hg
       exact ((Subgroup.commutator_mono le_top le_top).trans
         (Group.Abelianization.commutator_le_ker _)) hg'

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7B
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitConjOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -106,9 +107,9 @@ theorem B_eq_sup : S.B = ⊥ ⊔ zpowers S.z ⊔ zpowers S.t ⊔ zpowers S.k := 
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _)))
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   · refine sup_le (sup_le (sup_le bot_le ?_) ?_) ?_ <;> rw [zpowers_le, B] <;>
       exact subset_closure (by simp)
 
@@ -157,8 +158,8 @@ theorem eq_of_mem_tk {c : X} (hc : c ∈ (zpowers S.t ⊔ zpowers S.k : Subgroup
     rw [← coe_mul_of_right_le_normalizer_left _ _ hN]
     exact hc
   obtain ⟨a, ha, b, hb, rfl⟩ := hc'
-  rcases eq_one_or_eq_of_mem_zpowers S.t_sq ha with rfl | rfl <;>
-    rcases eq_one_or_eq_of_mem_zpowers S.k_sq hb with rfl | rfl <;> simp
+  rcases mem_zpowers_of_sq S.t_sq ha with rfl | rfl <;>
+    rcases mem_zpowers_of_sq S.k_sq hb with rfl | rfl <;> simp
 
 theorem exists_fix_B {w : X} (hw : w ∈ normalizer (S.data.T : Set X)) (hw2 : w ^ 2 ∈ S.data.T)
     (hwt : w * S.t * w⁻¹ ≠ S.t) :

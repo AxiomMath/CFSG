@@ -179,7 +179,7 @@ theorem gap1237KeJ_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (h1229 : 
   have hTsyl : QuasithinUnique.IsSylowTwoOf T
       (centralizer ({(e : G)} : Set G) ⊓ normalizer (V : Set G)) :=
     isSylowTwoOf_of_le hyp.sylow hTC
-  have hYel := isElemAbelian_map_conj hAmax.2.1 x
+  have hYel := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hAmax.2.1 x
   have hY2 : IsPGroup 2 (A.map (MulAut.conj x).toMonoidHom) := fun y =>
     ⟨1, Subtype.ext (by
       simp only [pow_one, SubmonoidClass.coe_pow, OneMemClass.coe_one]
@@ -202,7 +202,7 @@ theorem gap1237KeJ_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (h1229 : 
     rw [this]
     exact ht
   have hA₁max : IsMaxElemAbelian T (A.map (MulAut.conj (c⁻¹ * x)).toMonoidHom) := by
-    refine ⟨hA₁T, isElemAbelian_map_conj hAmax.2.1 _, fun B hBT hB => ?_⟩
+    refine ⟨hA₁T, ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hAmax.2.1 _, fun B hBT hB => ?_⟩
     rw [Subgroup.card_map_of_injective (MulAut.conj (c⁻¹ * x)).injective]
     exact hAmax.2.2 B hBT hB
   refine ⟨_, hA₁max, fun hcon => ?_⟩

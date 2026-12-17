@@ -33,9 +33,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78FooteFCA7
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoBalanceThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Signalizers
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import Certificates.Certificate5007
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

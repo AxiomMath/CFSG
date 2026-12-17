@@ -11,14 +11,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 
 variable {τ : Tag}
 
-theorem position_injective :
-    Function.Injective (Label.position (τ := τ)) := by
-  intro a b h
-  by_contra hab
-  rcases Label.precedes_or_precedes hab with h' | h'
-  · exact absurd h (Label.position_lt_position h').ne
-  · exact absurd h.symm (Label.position_lt_position h').ne
-
 abbrev nLab (τ : Tag) : ℕ := Fintype.card (Label τ)
 
 @[expose] def posEquiv (τ : Tag) : Label τ ≃ Fin (nLab τ) :=
@@ -106,14 +98,14 @@ theorem isUnit_natMat_torusGroup
     {g : (Module.End R (RootModule τ R))ˣ}
     (hg : g ∈ torusGroup τ R) (i : Fin (nLab τ)) : IsUnit (natMat τ R g i i) := by
   obtain ⟨c, hc⟩ := torusGroup_apply_single hg ((posEquiv τ).symm i)
-  rw [natMat_apply, hc, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  rw [natMat_apply, hc, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   exact c.isUnit
 
 theorem natMat_torusGroup
     {g : (Module.End R (RootModule τ R))ˣ} (hg : g ∈ torusGroup τ R)
     (i j : Fin (nLab τ)) (hij : i ≠ j) : natMat τ R g i j = 0 := by
   obtain ⟨c, hc⟩ := torusGroup_apply_single hg ((posEquiv τ).symm j)
-  rw [natMat_apply, hc, Finsupp.smul_apply, Finsupp.single_eq_of_ne, smul_zero]
+  rw [natMat_apply, hc, smul_apply, Finsupp.single_eq_of_ne, smul_zero]
   exact fun e => hij ((posEquiv τ).symm.injective e)
 
 @[expose] def IntegralIn

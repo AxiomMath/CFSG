@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BE
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BC
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -34,7 +35,7 @@ theorem natAct_mem {F₀ : Subfield k} {x : antiSp k} (hx : x ∈ subfieldSp F�
 omit [CharP k 2] in
 theorem spBil_mem {F₀ : Subfield k} {v w : Fin 4 → k} (hv : ∀ i, v i ∈ F₀) (hw : ∀ i, w i ∈ F₀) :
     spBil v w ∈ F₀ := by
-  rw [spBil_apply]
+  rw [G41.bil_apply]
   exact F₀.add_mem (F₀.add_mem (F₀.add_mem (F₀.mul_mem (hv 0) (hw 3)) (F₀.mul_mem (hv 1) (hw 2)))
     (F₀.mul_mem (hv 2) (hw 1))) (F₀.mul_mem (hv 3) (hw 0))
 
@@ -68,13 +69,13 @@ theorem exists_isUpper_conj_c2 [Finite k] {F₀ : Subfield k} {c : antiSp k} {β
     rw [← natAct_mul, ← natAct_mul, ← hxe]
     group
   have hq : ∀ v, spBil v (natAct x v) = γ * natAct c v 3 ^ 2 := fun v => by
-    rw [← spBil_natAct c, hcx, spBil_natAct_uElt_center]
+    rw [← G41.bil_act c, hcx, spBil_natAct_uElt_center]
   obtain ⟨j, hj⟩ := exists_three_ne_zero c
-  have hcj : natAct c (Pi.single j 1) 3 = glMat (c : GL (Fin 4) k) 3 j := natAct_single_apply c 3 j
+  have hcj : natAct c (Pi.single j 1) 3 = glMat (c : GL (Fin 4) k) 3 j := G41.act_single_apply c 3 j
   have hμ : ∀ i, glMat (c : GL (Fin 4) k) 3 i / glMat (c : GL (Fin 4) k) 3 j ∈ F₀ := fun i => by
     apply mem_of_sq_mem
     have hi : γ * glMat (c : GL (Fin 4) k) 3 i ^ 2 ∈ F₀ := by
-      rw [← natAct_single_apply c 3 i, ← hq]
+      rw [← G41.act_single_apply c 3 i, ← hq]
       exact spBil_mem (single_mem F₀ i) (natAct_mem hx (single_mem F₀ i))
     have hj' : γ * glMat (c : GL (Fin 4) k) 3 j ^ 2 ∈ F₀ := by
       rw [← hcj, ← hq]
@@ -89,8 +90,8 @@ theorem exists_isUpper_conj_c2 [Finite k] {F₀ : Subfield k} {c : antiSp k} {β
   have hvc : ∀ i m, natAct c (vv i) m = glMat (c : GL (Fin 4) k) m i -
       glMat (c : GL (Fin 4) k) 3 i / glMat (c : GL (Fin 4) k) 3 j * glMat (c : GL (Fin 4) k) m j :=
     fun i m => by
-      simp only [hvv, natAct_sub, natAct_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
-        natAct_single_apply]
+      simp only [hvv, natAct_sub, G41.act_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+        G41.act_single_apply]
   have hv3 : ∀ i, natAct c (vv i) 3 = 0 := fun i => by
     rw [hvc, div_mul_cancel₀ _ hj, sub_self]
   obtain ⟨i, hi⟩ : ∃ i, natAct c (vv i) 2 ≠ 0 := by
@@ -133,7 +134,7 @@ theorem exists_isUpper_conj_c2 [Finite k] {F₀ : Subfield k} {c : antiSp k} {β
       have h1 := congrArg Subtype.val (congrFun hpq m)
       simpa [hw₀, hw₀'] using h1
     have hc := congrArg (natAct c) hk
-    rw [natAct_add, natAct_smul, natAct_smul, hcw, hcw',
+    rw [G41.act_add, G41.act_smul, G41.act_smul, hcw, hcw',
       show natAct c 0 = 0 from Matrix.mulVec_zero _] at hc
     have e0 := congrFun hc 0
     have e1 := congrFun hc 1
@@ -148,7 +149,7 @@ theorem exists_isUpper_conj_c2 [Finite k] {F₀ : Subfield k} {c : antiSp k} {β
     apply Subtype.val_injective
     rw [spBil_coe]
     change spBil w w' = 0
-    rw [← spBil_natAct c, hcw, hcw', spBil_apply]
+    rw [← G41.bil_act c, hcw, hcw', G41.bil_apply]
     simp
   obtain ⟨z₀, hz0, hz1⟩ := exists_antiSp_flag hli hww
   have hzmem : subAntiSp F₀ z₀ ∈ subfieldSp F₀ := range_subAntiSp F₀ ▸ ⟨z₀, rfl⟩
@@ -161,7 +162,7 @@ theorem exists_isUpper_conj_c2 [Finite k] {F₀ : Subfield k} {c : antiSp k} {β
     rw [hze, hz1]
   have hcol' : ∀ (l m : Fin 4), glMat ((c * subAntiSp F₀ z₀ : antiSp k) : GL (Fin 4) k) l m =
       natAct c (natAct (subAntiSp F₀ z₀) (Pi.single m 1)) l := fun l m => by
-    rw [← natAct_single_apply, natAct_mul]
+    rw [← G41.act_single_apply, natAct_mul]
   refine ⟨c * subAntiSp F₀ z₀, ?_, ?_⟩
   · refine isUpper_of_flag ?_ ?_ ?_ ?_ ?_ <;>
       (rw [hcol']; simp [hze0, hze1, hcw, hcw'])

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2g
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2c
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2f
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -56,7 +57,7 @@ theorem mem_T_of_mem_V {v : X} (hv : v ∈ V) (hvt : v * S.t * v⁻¹ = S.t) : v
   have hle : S.data.T ⊔ zpowers v ≤ V := sup_le (C.T_le.trans hT₁V) (zpowers_le.mpr hv)
   have heq := S.eq_T_of_le' (hVp.to_le hle) le_sup_left
     (sup_le S.data.T_le_centralizer (zpowers_le.mpr hvC))
-  exact heq ▸ mem_sup_right (mem_zpowers v)
+  exact heq ▸ Subgroup.mem_sup_right (mem_zpowers v)
 
 include hT₁V hVN hVc hVp hVmax hVE in
 theorem exists_sylow : ∃ P : Sylow 2 X, (P : Subgroup X) = V := by
@@ -66,7 +67,7 @@ theorem exists_sylow : ∃ P : Sylow 2 X, (P : Subgroup X) = V := by
   have hqE : q ∉ normalizer (S.E C.yb : Set X) := by
     intro h
     have := hVmax _ hqp le_sup_left (sup_le hVN (zpowers_le.mpr h))
-    exact hqV (this ▸ mem_sup_right (mem_zpowers q))
+    exact hqV (this ▸ Subgroup.mem_sup_right (mem_zpowers q))
   have hEV : S.E C.yb ≤ V := C.E_le_T.trans (C.T_le.trans hT₁V)
   set E' : Subgroup X := (S.E C.yb).map (MulAut.conj q).toMonoidHom with hE'
   have hE'V : E' ≤ V := by
@@ -85,7 +86,7 @@ theorem exists_sylow : ∃ P : Sylow 2 X, (P : Subgroup X) = V := by
   have hE'ne : E' ≠ S.E C.yb := by
     intro h
     apply hqE
-    refine mem_normalizer_of_conj_mem fun e he => ?_
+    refine mem_normalizer_of_forall fun e he => ?_
     have : q * e * q⁻¹ ∈ E' := ⟨e, he, rfl⟩
     rwa [h] at this
   have hE'norm : ∀ v ∈ V, ∀ g ∈ E', v * g * v⁻¹ ∈ E' := by
@@ -246,9 +247,9 @@ theorem exists_sylow : ∃ P : Sylow 2 X, (P : Subgroup X) = V := by
       obtain ⟨hF, -, hFc⟩ := hV3.sup_zpowers ha2 (fun h' => haE (hV3E h'))
         (fun g hg => (mem_centralizer_singleton_iff.mp (hV3C hg)).symm)
       set F : Subgroup X := ⊥ ⊔ zpowers S.z ⊔ zpowers C.f ⊔ zpowers C.u ⊔ zpowers a with hF'
-      have haF : a ∈ F := mem_sup_right (mem_zpowers a)
-      have huF : C.u ∈ F := mem_sup_left (mem_sup_right (mem_zpowers _))
-      have hfF : C.f ∈ F := mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _)))
+      have haF : a ∈ F := Subgroup.mem_sup_right (mem_zpowers a)
+      have huF : C.u ∈ F := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+      have hfF : C.f ∈ F := Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
       set P : Subgroup X := S.E C.yb ⊔ zpowers a with hP
       have hPV : P ≤ V := sup_le hEV (zpowers_le.mpr haV)
       have hPu : P ≤ centralizer ({C.u} : Set X) := by
@@ -256,7 +257,7 @@ theorem exists_sylow : ∃ P : Sylow 2 X, (P : Subgroup X) = V := by
         rw [zpowers_le, mem_centralizer_singleton_iff]
         exact hau
       have hFP : F ≤ P :=
-        sup_le (hV3E.trans le_sup_left) (zpowers_le.mpr (mem_sup_right (mem_zpowers a)))
+        sup_le (hV3E.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers a)))
       have hneF : S.E C.yb ≠ F := fun heq => haE (heq ▸ haF)
       have htat : S.t * a * S.t⁻¹ = a * C.f := by
         have ht2 : S.t * S.t = 1 := by rw [← pow_two, S.t_sq]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S468Red
 public import CFSG.Quasithin.MS93.S46I4610
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -166,7 +168,7 @@ theorem zm_smul_le_vStar (c : S46.Hyp46 M T L φ) {α β γ : Vtx (puAmalgam c.p
     intro hle
     apply hZγ
     have h1 := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
-    rw [zm_smul, map_conj_inv_map_conj, ← hgα, bloc_smul c.pu, map_conj_inv_map_conj] at h1
+    rw [zm_smul, conj_conj_inv, ← hgα, bloc_smul c.pu, conj_conj_inv] at h1
     exact h1
   exact le_iSup₂_of_le (f := fun β (_ : β ∈ (puAmalgam c.pu.le).treeGraph.neighborSet α) =>
     S46.vStarB c.pu.le L α β) (g • β) hαρ

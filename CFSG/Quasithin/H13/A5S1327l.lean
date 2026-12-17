@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.A5S1327k
 public import CFSG.Quasithin.EmptyFaithful.S153OfourFacts
 public import CFSG.Quasithin.Background.E2SolvStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -59,29 +64,6 @@ theorem natL2_fix_eq_one (hN : ActsAsNaturalL2 L U) (hst : ∀ l ∈ L, ∀ u �
 
 end Natural
 
-theorem mem_of_sq_mem_of_odd' {M : Type*} [Group M] {S : Subgroup M} {g : M} (hsq : g * g ∈ S)
-    (hodd : Odd (orderOf g)) : g ∈ S := by
-  obtain ⟨m, hm⟩ := hodd
-  have h1 : g = (g * g) ^ (m + 1) := by
-    have : g ^ (orderOf g + 1) = g := by rw [pow_succ, pow_orderOf_eq_one, one_mul]
-    calc g = g ^ (orderOf g + 1) := this.symm
-      _ = g ^ (2 * (m + 1)) := by congr 1; omega
-      _ = (g * g) ^ (m + 1) := by rw [pow_mul, sq]
-  rw [h1]
-  exact S.pow_mem hsq _
-
-theorem mem_of_pow_two_pow_mem_of_odd {M : Type*} [Group M] {S : Subgroup M} {g : M}
-    (hodd : Odd (orderOf g)) {k : ℕ} (hk : g ^ 2 ^ k ∈ S) : g ∈ S := by
-  induction k with
-  | zero => simpa using hk
-  | succ k ih =>
-    apply ih
-    have e : (g ^ 2 ^ k) * (g ^ 2 ^ k) = g ^ 2 ^ (k + 1) := by
-      rw [← pow_add, pow_succ, mul_two]
-    have hodd' : Odd (orderOf (g ^ 2 ^ k)) := Odd.of_dvd_nat hodd (orderOf_pow_dvd _)
-    have hsq : g ^ 2 ^ k * g ^ 2 ^ k ∈ S := by rw [e]; exact hk
-    exact mem_of_sq_mem_of_odd' hsq hodd'
-
 @[expose] def commHomAut {W : Type*} [CommGroup W] (g : MulAut W) : W →* W where
   toFun w := g w * w⁻¹
   map_one' := by simp
@@ -98,7 +80,7 @@ theorem mem_autI_twoResidual_of_odd [Finite G] {H : Subgroup G} {φ : MulAut (In
     (hφ : φ ∈ autI hU H) (hodd : Odd (orderOf φ)) : φ ∈ autI hU (twoResidual H) := by
   obtain ⟨g, hgH, rfl⟩ := (mem_autI hU).1 hφ
   obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper H hgH
-  refine mem_of_pow_two_pow_mem_of_odd hodd (k := k) ?_
+  refine mem_of_pow_two_mem hodd (n := k) ?_
   rw [← map_pow]
   refine (mem_autI hU).2 ⟨g ^ 2 ^ k, ?_, rfl⟩
   rw [twoResidual_eq_oTwoUpper']
@@ -173,7 +155,7 @@ theorem autI_twoResidual_le : autI hU (twoResidual H) ≤ K₁ ⊔ K₂ := by
 
 theorem odd_decomp {y : MulAut (IntMod U hU)} (hy : y ∈ K₁ ⊔ K₂) (hodd : Odd (orderOf y)) :
     ∃ k₁ ∈ K₁, ∃ k₂ ∈ K₂, y = k₁ * k₂ ∧ k₁ ^ 3 = 1 ∧ k₂ ^ 3 = 1 := by
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute B.comm hy
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm B.comm hy
   have hcomm : k₁ * k₂ = k₂ * k₁ := B.comm k₁ hk₁ k₂ hk₂
   set n := orderOf (k₁ * k₂) with hn
   have hpow : k₁ ^ n * k₂ ^ n = 1 := by
@@ -258,7 +240,7 @@ theorem card_autI_twoResidual [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy�
     refine le_bot_iff.mp ?_
     rw [← B.inf]
     exact inf_le_inf ((Subgroup.zpowers_le).2 hy₁) ((Subgroup.zpowers_le).2 hy₂)
-  have h := B2F.card_sup_mul_card_inf_of_commute hc
+  have h := card_sup_mul_card_inf_of_comm hc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
     orderOf_eq_prime hy₁3 hy₁1, orderOf_eq_prime hy₂3 hy₂1] at h
@@ -280,13 +262,13 @@ theorem autI_twoResidual_comm_cube [Finite G] {y₁ y₂ : MulAut (IntMod U hU)}
     simp only
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
   refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-  · obtain ⟨p, hp, q, hq, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hc ha
-    obtain ⟨p', hp', q', hq', rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hc hb
+  · obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_comm hc ha
+    obtain ⟨p', hp', q', hq', rfl⟩ := mem_sup_of_comm hc hb
     calc p * q * (p' * q') = (p * p') * (q * q') := by
           rw [mul_assoc, ← mul_assoc q, ← hc p' hp' q hq]; group
       _ = (p' * p) * (q' * q) := by rw [hcyc y₁ p hp p' hp', hcyc y₂ q hq q' hq']
       _ = p' * q' * (p * q) := by rw [mul_assoc, ← mul_assoc p, hc p hp q' hq']; group
-  · obtain ⟨p, hp, q, hq, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hc ha
+  · obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_comm hc ha
     rw [(Commute.mul_pow (hc p hp q hq) 3), hpow y₁ hy₁3 p hp, hpow y₂ hy₂3 q hq, one_mul]
 
 theorem exists_inv_mem_K1 [Finite G]
@@ -299,7 +281,7 @@ theorem exists_inv_mem_K1 [Finite G]
       (Subgroup.mem_centralizer_iff.mpr fun a ha => B.comm a ha b hb)
   have hS₁ := A4.isSylowTwoOf_inf_normal hsyl le_sup_left hn₁
   have hcard := S1417.card_eq_two_of_isSylowTwoOf hS₁ (S1417.card_of_actsAsNaturalL2 B.nat₁).1
-  obtain ⟨s, hs, hs1, -⟩ := S1417.exists_eq_of_card_eq_two hcard
+  obtain ⟨s, hs, hs1, -⟩ := exists_of_card_two hcard
   have hs2 : s ^ 2 = 1 := by
     have := pow_card_eq_one' (G := ↥(autI hU (thompsonJ T) ⊓ K₁)) (x := ⟨s, hs⟩)
     rw [hcard] at this
@@ -355,7 +337,7 @@ theorem eq_of_normalized [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : 
     push Not at hcon
     exact hY1 (eq_bot_iff.mpr fun x hx => (Subgroup.mem_bot).mpr (hcon x hx))
   have hbL : b ∈ Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ := hL ▸ hY hbY
-  obtain ⟨p, hp, q, hq, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hc hbL
+  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_comm hc hbL
   have hpK : p ∈ K₁ := (Subgroup.zpowers_le).2 hy₁ hp
   have hqK : q ∈ K₂ := (Subgroup.zpowers_le).2 hy₂ hq
   by_cases hp1 : p = 1
@@ -446,7 +428,7 @@ theorem two_mul_card_lt [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y
         rw [← Subgroup.coe_map]; rfl
       rw [h5, h, h4]
     have hcardR' : Nat.card R' ≤ 4 := by
-      have hc := B2F.card_sup_mul_card_inf_of_commute (A := δ.range)
+      have hc := card_sup_mul_card_inf_of_comm (A := δ.range)
         (B := δ.range.map y.toMonoidHom) (fun x _ z _ => mul_comm x z)
       have hm : Nat.card (δ.range.map y.toMonoidHom) = Nat.card δ.range :=
         Subgroup.card_map_of_injective y.injective

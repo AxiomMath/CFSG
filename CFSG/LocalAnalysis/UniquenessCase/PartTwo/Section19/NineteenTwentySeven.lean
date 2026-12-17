@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Helpers
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieEngine
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Arith
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Statements
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -21,7 +24,7 @@ variable {G : Type} [Group G] [Finite G]
 
 private theorem two_dvd_card_of_isComponent_subgroupOf {H K : Subgroup G} (hKH : K ≤ H)
     (hK : CFSG.IsComponent (K.subgroupOf H)) : 2 ∣ Nat.card K := by
-  have h := CFSG.CGT.PushingUpLit.CGT6.even_card_of_isComponent hK
+  have h := ComponentClassification.Asc75T4.even_card_of_isComponent hK
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv] at h
   exact even_iff_two_dvd.mp h
 
@@ -53,14 +56,14 @@ theorem nineteen_twentyseven (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
   have hAcomm : IsMulCommutative ↥A := isMulCommutative_of_isZModSq h.ctx22.ctx.hAcard
   have hAH : A ≤ H := h.hH ▸ le_centralizer_of_isMulCommutative_of_le hAcomm h.ctx22.hA₀
   by_contra hnot
-  rw [_root_.IsConcreteLE.le_iff] at hnot
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnot
   push Not at hnot
   obtain ⟨a, haA, haN⟩ := hnot
   let f : ℕ → Subgroup G := fun i => K.map (MulAut.conj (a ^ i)).toMonoidHom
   have hf0 : f 0 = K := by
     change K.map (MulAut.conj (a ^ 0)).toMonoidHom = K
     rw [pow_zero, map_one]
-    exact CFSG.QuasithinUnique.B113Lie.map_one_aut K
+    exact LieType.Chevalley.map_mulAut_one K
   have hf_add : ∀ i j : ℕ, f (i + j) =
       (f i).map (MulAut.conj (a ^ j)).toMonoidHom := by
     intro i j
@@ -120,7 +123,7 @@ theorem nineteen_twentyseven (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
   have hper : f (orderOf a) = K := by
     change K.map (MulAut.conj (a ^ orderOf a)).toMonoidHom = K
     rw [pow_orderOf_eq_one, map_one]
-    exact CFSG.QuasithinUnique.B113Lie.map_one_aut K
+    exact LieType.Chevalley.map_mulAut_one K
   have hex : ∃ k : ℕ, 0 < k ∧ f k = K := ⟨orderOf a, orderOf_pos a, hper⟩
   let d := Nat.find hex
   have hd_pos : 0 < d := (Nat.find_spec hex).1
@@ -193,7 +196,7 @@ theorem nineteen_twentyseven (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
         exact hdvd_sq
       obtain ⟨m, hm⟩ := h26
       rw [hm] at h5dvd
-      exact CFSG.SignalizerFunctorTheorem.McBride.SzModel.not_five_dvd_two_pow_sub_one m
+      exact CFSG.not_five_dvd_two_pow_sub_one m
         (Nat.Prime.dvd_of_dvd_pow (p := 5) (n := 2) (by norm_num) h5dvd)
   have hf_ne : ∀ i j : ℕ, i < j → j ≤ 6 → f i ≠ f j := by
     intro i j hij hj6 heq

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAb
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootB4d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -99,7 +100,7 @@ theorem B3_le_normalizer_A1 : d.B3 ≤ normalizer (d.A1 : Set G) := by
     rw [e]
     exact mul_mem (inv_mem (d.B1_le_A1 h1)) ha
   intro y hy
-  refine mem_normalizer_of_conj_mem (key hy) fun a ha => ?_
+  refine mem_normalizer_of_both (key hy) fun a ha => ?_
   have := key (inv_mem hy) a ha
   rwa [inv_inv] at this
 
@@ -127,7 +128,7 @@ theorem mem_V7_sup_A1_of_mem_B3 {z : G} (hz : z ∈ d.B3) (hzt : ⁅z, h.t⁆ �
     rw [e]
     exact mul_mem hzt (inv_mem hwt)
   have hx1 := h.eq_one_of_mem_V7_of_mem_R₁ (d.comm_t_mem_V7_of_mem_W7 hx) hxt
-  exact mul_mem (mem_sup_left (d.mem_V7_of_mem_W7 hx hx1)) (mem_sup_right (hW hw))
+  exact mul_mem (Subgroup.mem_sup_left (d.mem_V7_of_mem_W7 hx hx1)) (Subgroup.mem_sup_right (hW hw))
 
 theorem comm_V_W7_mem_V7_sup_A1 {k : Idx} (hk : k = .i3 ∨ k = .i4) {v x : G} (hv : v ∈ h.V k)
     (hx : x ∈ d.W7) : ⁅v, x⁆ ∈ h.V .i7 ⊔ d.A1 := by
@@ -206,7 +207,7 @@ theorem comm_V_W7_mem_A1 {k : Idx} (hk : k = .i3 ∨ k = .i4) {v x : G} (hv : v 
       rcases hk with rfl | rfl
       · have e2 : h.elt (rootElt h.K h.a .i3 (c + e)) = a * b := by
           rw [rootElt_add h.card_K (by decide), h.elt_mul' (hΓ _ _) (hΓ _ _)]
-        rw [e2, commutatorElement_mul_left_eq]
+        rw [e2, commutatorElement_mul_left_eq_conj_mul]
         exact key
       · set f := h.elt (rootElt h.K h.a .i8 (largeReeSigma h.a c * e)) with hf
         have e1 := h.elt_rootElt_mul_of_isSz (k := .i4) rfl c e
@@ -219,7 +220,7 @@ theorem comm_V_W7_mem_A1 {k : Idx} (hk : k = .i3 ∨ k = .i4) {v x : G} (hv : v 
             (inv_mem (h.elt_rootElt_mem_V .i8 _))))
         have habN : a * b ∈ normalizer (d.A1 : Set G) := hRA (mul_mem haR hbR)
         have e3 : ⁅a * b * f⁻¹, x⁆ = (a * b * ⁅f⁻¹, x⁆ * (a * b)⁻¹) * (a * w * a⁻¹ * u) := by
-          rw [commutatorElement_mul_left_eq (a * b) f⁻¹ x, commutatorElement_mul_left_eq a b x]
+          rw [commutatorElement_mul_left_eq_conj_mul (a * b) f⁻¹ x, commutatorElement_mul_left_eq_conj_mul a b x]
         rw [e2, e3]
         have e4 : (u * w)⁻¹ * ((a * b * ⁅f⁻¹, x⁆ * (a * b)⁻¹) * (a * w * a⁻¹ * u)) =
             ((u * w)⁻¹ * (a * b * ⁅f⁻¹, x⁆ * (a * b)⁻¹) * (u * w)⁻¹⁻¹) *

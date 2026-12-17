@@ -19,15 +19,6 @@ private def piAddHom (Q : Subgroup H) : Additive Q →+ Additive (Group.Abeliani
 private theorem piAddHom_apply (Q : Subgroup H) (x : Q) :
     piAddHom Q (Additive.ofMul x) = Additive.ofMul (Group.Abelianization.of x) := rfl
 
-private theorem natCard_toAddSubgroup (S : Subgroup H) :
-    Nat.card (S.toAddSubgroup) = Nat.card S :=
-  Nat.card_congr
-    { toFun := fun x => ⟨Additive.toMul x.1, (Additive.mem_toAddSubgroup S x.1).1 x.2⟩
-      invFun := fun x => ⟨Additive.ofMul x.1,
-        (Additive.mem_toAddSubgroup S (Additive.ofMul x.1)).2 (by simp)⟩
-      left_inv := by intro x; ext; simp
-      right_inv := by intro x; ext; simp }
-
 private theorem eq_zero_of_mem_elemAbelian [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
     {E : Subgroup H} (hEelem : CFSG.Open.IsElemAbelian 2 E) {q : Q} (hq : (q : H) ∈ E) :
     extraspecialQuadForm hE (Additive.ofMul (Group.Abelianization.of q)) = 0 := by
@@ -54,7 +45,7 @@ theorem IsPlusExtraspecial.isPlusType_extraspecialQuadForm {m : ℕ} (h : IsPlus
     rw [hmap] at h1
     exact h1.symm
   have hS : Nat.card S = 2 ^ (m + 1) := by
-    rw [show S = Subgroup.toAddSubgroup E' from rfl, natCard_toAddSubgroup, hE'card, hEcard]
+    rw [show S = Subgroup.toAddSubgroup E' from rfl, Section3.FieldRankTwoAux.natCard_toAddSubgroup, hE'card, hEcard]
   have hW_sing : ∀ x ∈ W, extraspecialQuadForm hE x = 0 := by
     intro x hx
     rw [AddSubgroup.mem_toZModSubmodule] at hx

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S32Cent
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -155,7 +157,7 @@ theorem mem_pCoreOf_of_commutator_mem {M L T : Subgroup G} (hLM : L ≤ M)
     (htL : ∀ l ∈ L, ⁅t, l⁆ ∈ pCoreOf 2 M) : t ∈ pCoreOf 2 M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 M with hQ
-  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf M
+  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   set C₀ := relCent M L Q hQn hLn with hC₀
   have htp : IsPGroup 2 (Subgroup.zpowers (⟨t, htM⟩ : ↥M)) := by
     obtain ⟨e, he⟩ := ht2
@@ -170,18 +172,18 @@ theorem mem_pCoreOf_of_commutator_mem {M L T : Subgroup G} (hLM : L ≤ M)
   have hS'2 : IsPGroup 2 S' := (S.isPGroup).map M.subtype
   have hQS : Q ≤ S' := by
     have hQ' : (Q.subgroupOf M).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le' M)).2 hQn
+      (Subgroup.normal_subgroupOf_iff_le_normalizer (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).2 hQn
     have hQ2 : IsPGroup 2 (Q.subgroupOf M) :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).of_equiv
-        (Subgroup.subgroupOfEquivOfLe (pCoreOf_le' M)).symm
+        (Subgroup.subgroupOfEquivOfLe (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).symm
     have := hQ2.le_sylow_of_normal S
     intro q hq
-    exact ⟨⟨q, pCoreOf_le' M hq⟩, this (Subgroup.mem_subgroupOf.mpr hq), rfl⟩
+    exact ⟨⟨q, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq⟩, this (Subgroup.mem_subgroupOf.mpr hq), rfl⟩
   have htS' : t ∈ S' := ⟨⟨t, htM⟩, hS (Subgroup.mem_zpowers _), rfl⟩
   set P := S' ⊓ C₀ with hP
   have hC₀n : M ≤ Subgroup.normalizer (C₀ : Set G) := le_normalizer_relCent
   have hSn : S' ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (hS'M.trans hC₀n)
+    le_normalizer_inf' Subgroup.le_normalizer (hS'M.trans hC₀n)
   have hLP : L ≤ Subgroup.normalizer (P : Set G) := by
     have key : ∀ l ∈ L, ∀ p ∈ P, l * p * l⁻¹ ∈ P := by
       intro l hl p hp
@@ -253,15 +255,15 @@ theorem PUHyp.not_le_centralizer_of_Uq_le (h : PUHyp M T L) {W : Subgroup G}
   exact Subgroup.le_centralizer_iff.mp (hL.trans (Subgroup.centralizer_le hUW))
 
 theorem PUHyp.isElemAbelian_Xq (_h : PUHyp M T L) : IsElemAbelian 2 (Xq M) := by
-  have hZ := PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M)
-  refine B2F.isElemAbelian_closure (fun a ha b hb => ?_) (fun a ha => ha.2)
+  have hZ := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M)
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure (fun a ha b hb => ?_) (fun a ha => ha.2)
   exact Subgroup.mem_centralizer_iff.mp hb.1.2 a ha.1.1
 
 theorem PUHyp.isElemAbelian_Z0q (h : PUHyp M T L) : IsElemAbelian 2 (Z0q M T) :=
-  isElemAbelian_of_le h.isElemAbelian_Xq h.Z0q_le_Xq
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.isElemAbelian_Xq h.Z0q_le_Xq
 
 theorem PUHyp.isElemAbelian_Uq (h : PUHyp M T L) : IsElemAbelian 2 (Uq M T L) :=
-  isElemAbelian_of_le h.isElemAbelian_Xq h.Uq_le_Xq
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.isElemAbelian_Xq h.Uq_le_Xq
 
 theorem PUHyp.omegaOneCenterOf_eq (h : PUHyp M T L) :
     omegaOneCenterOf T = Xq M ⊓ Subgroup.centralizer (T : Set G) := by
@@ -273,7 +275,7 @@ theorem PUHyp.omegaOneCenterOf_eq (h : PUHyp M T L) :
       rintro x ⟨⟨hxT, hxC⟩, hx2⟩
       refine Subgroup.subset_closure ⟨⟨h1 (Subgroup.subset_closure ⟨⟨hxT, hxC⟩, hx2⟩), ?_⟩, hx2⟩
       exact Subgroup.centralizer_le h.pCore_le hxC
-    · exact (PU.omegaOneCenterOf_le_centerOf T).trans inf_le_right
+    · exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T).trans inf_le_right
   · rintro x ⟨hxX, hxC⟩
     have hxQ : x ∈ pCoreOf 2 M := Xq_le_pCoreOf M hxX
     have hxT : x ∈ T := h.pCore_le hxQ
@@ -306,7 +308,7 @@ theorem PUHyp.Z0q_eq_sup (h : PUHyp M T L) :
   have hT : ∀ t ∈ T, ∀ a ∈ A₀, t * a * t⁻¹ ∈ A₀ ⊔ Uq M T L := by
     intro t ht a ha
     have hcom := Subgroup.mem_centralizer_iff.mp
-      ((PU.omegaOneCenterOf_le_centerOf T ha).2) t ht
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T ha).2) t ht
     rw [hcom, mul_inv_cancel_right]
     exact Subgroup.mem_sup_left ha
   have hnorm : ∀ S : Subgroup G, S ≤ M → (∀ g ∈ S, ∀ a ∈ A₀, g * a * g⁻¹ ∈ A₀ ⊔ Uq M T L) →

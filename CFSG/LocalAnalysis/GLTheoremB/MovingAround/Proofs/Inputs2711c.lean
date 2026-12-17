@@ -10,6 +10,12 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Descent
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -62,8 +68,8 @@ theorem card_prodHom_range {A C : Subgroup X} (hA : IsElemAbelian p A) (hC : IsE
     apply Subtype.ext
     change (x : X) * y = y * x
     rw [← hu, ← hv, prodHom_apply, prodHom_apply]
-    have h1 := Inputs27.elem_mul_comm hA u.1.2 v.1.2
-    have h2 := Inputs27.elem_mul_comm hC u.2.2 v.2.2
+    have h1 := RankThreeUC.S15.tiPair_comm hA u.1.2 v.1.2
+    have h2 := RankThreeUC.S15.tiPair_comm hC u.2.2 v.2.2
     have h3 := hAC _ u.1.2 _ v.2.2
     have h4 := hAC _ v.1.2 _ u.2.2
     calc (u.1 : X) * u.2 * (v.1 * v.2) = (u.1 * v.1) * (u.2 * v.2) := by
@@ -150,7 +156,7 @@ theorem inputI2711ChevPOuter_of_facts (hF : ChevOuterFacts) : Inputs2711.InputI2
     obtain ⟨k, hk, hc⟩ := Inputs2711.exists_inner_of_quot hLq heN h
     exact heC (hout e he k hk hc)
   obtain ⟨idx, ⟨f⟩, hch⟩ := hLie
-  have hnab := CFSG.HardMathSupport.Solomon.Coordinator.exists_noncomm_of_isQuasisimple hLq
+  have hnab := RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hLq
   rcases hF (↥L ⧸ Subgroup.center ↥L) hLq.2 hnab idx ⟨f⟩ p hp hp2 hch ψ hψp hψo with ⟨hZ, h5⟩ | hsol
   ·
     have hZL : ¬ p ∣ Nat.card (Subgroup.center ↥L) := hZ ↥L hLq ⟨MulEquiv.refl _⟩
@@ -247,23 +253,8 @@ end Field
 
 section Multiplier
 
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (center_dvd_table lieModel_typeA lieModel_lie
-  lieModel_of_classical)
-open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (case_of_dvd_table isQuasisimple_of_open')
-
-theorem not_dvd_pow_sub_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : ¬ p ∣ p ^ f - 1 := by
-  intro h
-  have h1 : p ∣ p ^ f := dvd_pow_self p (by omega)
-  have h2 : p ∣ p ^ f - (p ^ f - 1) := Nat.dvd_sub h1 h
-  have hpos : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
-  rw [Nat.sub_sub_self hpos] at h2
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-
-theorem not_dvd_pow_add_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : ¬ p ∣ p ^ f + 1 := by
-  intro h
-  have h1 : p ∣ p ^ f := dvd_pow_self p (by omega)
-  have h2 : p ∣ 1 := (Nat.dvd_add_right h1).1 h
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (center_dvd_table lieModel_typeA)
+open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (case_of_dvd_table)
 
 theorem not_dvd_table_of_char {t : CFSG.Open.StatedLieTag} {n f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f)
@@ -276,9 +267,9 @@ theorem not_dvd_table_of_char {t : CFSG.Open.StatedLieTag} {n f p : ℕ} (hp : p
   intro h
   rcases case_of_dvd_table hp hp2 h with ⟨-, hg⟩ | ⟨-, hg⟩ | ⟨⟨-, hp3, hd⟩ | ⟨-, hp3, hd⟩⟩ |
       ⟨hp3, hx⟩
-  · exact not_dvd_pow_sub_one hp hf (hg.trans (Nat.gcd_dvd_right _ _))
+  · exact burnsideA315y_not_dvd_pow_sub_one hp hf (hg.trans (Nat.gcd_dvd_right _ _))
   · exact not_dvd_pow_add_one hp hf (hg.trans (Nat.gcd_dvd_right _ _))
-  · subst hp3; exact not_dvd_pow_sub_one Nat.prime_three hf hd
+  · subst hp3; exact burnsideA315y_not_dvd_pow_sub_one Nat.prime_three hf hd
   · subst hp3; exact not_dvd_pow_add_one Nat.prime_three hf hd
   · apply hexc hp3
     rcases hx with ⟨h1, h2, -, h4⟩ | ⟨h1, h2, -, h4⟩ | ⟨h1, h2, -, h4⟩ | ⟨h1, h2, -, h4⟩
@@ -298,7 +289,7 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     (e : (Y ⧸ Subgroup.center Y) ≃* (TauCeti.CFSGIndex.lie idx).Group) :
     ¬ p ∣ Nat.card (Subgroup.center Y) := by
   intro hdvd
-  have hq' := isQuasisimple_of_open' hq
+  have hq' := Quasithin.B1Red.isQuasisimple_of_open hq
   obtain ⟨d, hv⟩ := idx
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
@@ -317,7 +308,7 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     subst hch
     have hf : q.p ∣ q.exponent := hF.resolve_right fun h => h.2
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_of_classical
+      (hdvd.trans (center_dvd_table hGA hq' e (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _)))))
     rintro hp3 (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, h2⟩)
     · exact absurd h (by decide)
@@ -331,11 +322,11 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     have hr : 2 ≤ r := hrange.1
     rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
     · refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-        (hdvd.trans (center_dvd_table hGA hq' e (lieModel_of_classical
+        (hdvd.trans (center_dvd_table hGA hq' e (Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv (MulEquiv.refl _)))))
       rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
     · refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-        (hdvd.trans (center_dvd_table hGA hq' e (lieModel_of_classical
+        (hdvd.trans (center_dvd_table hGA hq' e (Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp2 hr3
             (MulEquiv.refl _)))))
       rintro hp3 (⟨h, -⟩ | ⟨-, -, h2⟩ | ⟨h, -⟩ | ⟨h, -⟩)
@@ -347,21 +338,21 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     simp only [TauCeti.LieTypeIndex.characteristic_C] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_of_classical
+      (hdvd.trans (center_dvd_table hGA hq' e (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv (MulEquiv.refl _)))))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | D r q =>
     simp only [TauCeti.LieTypeIndex.characteristic_D] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_of_classical
+      (hdvd.trans (center_dvd_table hGA hq' e (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv (MulEquiv.refl _)))))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | twistedD r q =>
     simp only [TauCeti.LieTypeIndex.characteristic_twistedD] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_of_classical
+      (hdvd.trans (center_dvd_table hGA hq' e (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv
           (MulEquiv.refl _)))))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
@@ -369,28 +360,28 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     simp only [TauCeti.LieTypeIndex.characteristic_E6] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .E6)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E6)
         ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩ ⟨rfl, rfl⟩)))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | E7 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_E7] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .E7)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E7)
         ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E7 q, hv⟩ ⟨rfl, rfl⟩)))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | E8 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_E8] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .E8)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E8)
         ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E8 q, hv⟩ ⟨rfl, rfl⟩)))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | F4 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_F4] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .F4)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .F4)
         ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩ ⟨rfl, rfl⟩)))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | G2 q =>
@@ -399,7 +390,7 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     have hf : q.p ∣ q.exponent := hF.resolve_right fun h => h.2
     have h3q : 3 ≤ q.p ^ q.exponent := by simpa only [TauCeti.PrimePower.card_def] using hrange
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .G2)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .G2)
         ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩ ⟨rfl, rfl⟩)))
     rintro hp3 (⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, h2⟩ | ⟨h, -⟩)
     · exact absurd h (by decide)
@@ -410,14 +401,14 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     simp only [TauCeti.LieTypeIndex.characteristic_twistedE6] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .twistedE6)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedE6)
         ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.twistedE6 q, hv⟩ ⟨rfl, rfl⟩)))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | trialityD4 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_trialityD4] at hch
     subst hch
     refine not_dvd_table_of_char hp hp2 q.exponent_pos ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .trialityD4)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .trialityD4)
         ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.trialityD4 q, hv⟩ ⟨rfl, rfl⟩)))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
   | suzuki m => exact hp2 (by simpa using hch.symm)
@@ -426,7 +417,7 @@ theorem not_dvd_center_of_fieldCond (hGA : CFSG.Open.GriessAllModelsStatement)
     subst hch
     have hm1 : 1 ≤ m := hrange
     refine not_dvd_table_of_char hp hp2 (show 1 ≤ 2 * m + 1 by omega) ?_
-      (hdvd.trans (center_dvd_table hGA hq' e (lieModel_lie (t := .twistedG2) (p := 3)
+      (hdvd.trans (center_dvd_table hGA hq' e (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedG2) (p := 3)
         (f := 2 * m + 1) ⟨Nat.prime_three, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.reeG2 m, hv⟩
         ⟨rfl, rfl⟩)))
     rintro - (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> exact absurd h (by decide)
@@ -488,20 +479,6 @@ theorem chevOuterFam_of (hGA : CFSG.Open.GriessAllModelsStatement) (hL : L227Fac
 end Families
 
 section Tools
-
-theorem congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem congr_not_inner {G H : Type*} [Group G] [Group H] (e : G ≃* H) {ψ : MulAut G}
-    (hψ : ψ ∉ (MulAut.conj : G →* MulAut G).range) :
-    MulAut.congr e ψ ∉ (MulAut.conj : H →* MulAut H).range := by
-  rintro ⟨a, ha⟩
-  apply hψ
-  refine ⟨e.symm a, (MulAut.congr e).injective ?_⟩
-  rw [congr_conj, e.apply_symm_apply]
-  exact ha
 
 theorem congr_pow_eq_one {G H : Type*} [Group G] [Group H] (e : G ≃* H) {ψ : MulAut G} {p : ℕ}
     (hψ : ψ ^ p = 1) : MulAut.congr e ψ ^ p = 1 := by
@@ -565,7 +542,7 @@ theorem dvd_of_outer_projectiveSL {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] 
       relIndex_inner_linearAutGroup_dvd (by omega)
     have hmq : (inner (projectiveSL n K)).relIndex Dl ∣ Nat.card K - 1 :=
       hIl.trans (Nat.gcd_dvd_right _ _)
-    have hpq : ¬ p ∣ Nat.card K - 1 := by rw [hK]; exact not_dvd_pow_sub_one hp hf
+    have hpq : ¬ p ∣ Nat.card K - 1 := by rw [hK]; exact burnsideA315y_not_dvd_pow_sub_one hp hf
     have hcop : Nat.Coprime p ((inner (projectiveSL n K)).relIndex Dl) :=
       (Nat.Prime.coprime_iff_not_dvd hp).2 fun h => hpq (h.trans hmq)
     have : ((inner (projectiveSL n K)).subgroupOf Dl).Normal := hIN.subgroupOf Dl
@@ -650,12 +627,12 @@ theorem lieOuterFieldFamA : LieOuterFieldFam .A := by
     let e : S ≃* CFSG.GorensteinWalter.PSL2 (GaloisField q.p q.exponent) := e0.trans e1
     have h4 : 4 ≤ q.p ^ q.exponent := by simpa [TauCeti.PrimePower.card_def] using hr.2 rfl
     exact dvd_of_outer_psl2 hp hp2 q.exponent_pos hKq (by rw [hKq]; omega)
-      (congr_pow_eq_one e hψp) (congr_not_inner e hψo)
+      (congr_pow_eq_one e hψp) (OddStandard.GH71.S55.congr_not_mem_range_conj e hψo)
   · let e : S ≃* LinearFlag.projectiveSL (r + 1) (GaloisField q.p q.exponent) :=
       e0.trans ((CFSG.ClassicalModels.linearCatalogCandidateEquivPSL r q hv).trans
         (LinearCover.projectiveSpecialLinearEquivProjectiveSL (r + 1) _))
     exact dvd_of_outer_projectiveSL (by omega) hp hp2 q.exponent_pos hKq
-      (congr_pow_eq_one e hψp) (congr_not_inner e hψo)
+      (congr_pow_eq_one e hψp) (OddStandard.GH71.S55.congr_not_mem_range_conj e hψo)
 
 theorem lieRankFiveFamA : LieRankFiveFam .A := by
   intro S _ _ idx hk hS p hp hp2 hch hF h27
@@ -726,7 +703,7 @@ theorem isSolvable_of_ne_top_psl2_27
       rintro rfl
       norm_num at hz
     have : NeZero z := ⟨hz0⟩
-    have := CFSG.Walter.isSolvable_dihedralGroup' z
+    have := isSolvable_dihedralGroup z
     exact Group.isSolvable_of_isSolvable_injective (f := eD.toMonoidHom) eD.injective
   · have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
     exact Group.isSolvable_of_isSolvable_injective (f := eA.toMonoidHom) eA.injective
@@ -809,10 +786,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitaryModel
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem dvd_of_dvd_two_mul {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 2 * f) : p ∣ f :=
-  ((Nat.Prime.dvd_mul hp).1 h).resolve_left fun h2 =>
-    hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-
 theorem lieOuterFieldFamTwistedA : LieOuterFieldFam .twistedA := by
   intro S _ _ _ _ idx hk hS p hp hp2 hch ψ hψp hψo
   obtain ⟨r, q, hrq⟩ := hk
@@ -836,7 +809,7 @@ theorem lieOuterFieldFamTwistedA : LieOuterFieldFam .twistedA := by
     not_dvd_pow_add_one hℓ hf (hd.trans (Nat.gcd_dvd_right _ _))
   set β := MulAut.congr e' ψ with hβdef
   have hβ : β ^ q.p = 1 := congr_pow_eq_one e' hψp
-  have hβo : β ∉ (MulAut.conj : primeFormP h (idGram K (r + 1)) →* _).range := congr_not_inner e' hψo
+  have hβo : β ∉ (MulAut.conj : primeFormP h (idGram K (r + 1)) →* _).range := OddStandard.GH71.S55.congr_not_mem_range_conj e' hψo
   have hC : IsPrimeFormGram (1 : GL (Fin (r + 1)) K) := isPrimeFormGram_idGram
   obtain ⟨-, -, -, -, -, -, -, hkerD, -, -, -⟩ :=
     unitary_prime_form_full_semilinear_realization h hC hn3 hq'
@@ -920,33 +893,6 @@ section Gates
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f p : ℕ}
 
-omit [Finite K] in
-theorem mem_E_of_pow_eq_one_omega' (hg : OrthogonalGates Q f) (hp : p.Prime)
-    (h : 3 < p ∨ projectivePointFamilyAut Q = ⊤) {β : MulAut (matrixProjectiveDerived Q)}
-    (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
-  rcases h with hp3 | htop
-  · have hpg : IsPGroup p (Subgroup.zpowers β) := by
-      intro g
-      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-      refine ⟨1, Subtype.ext ?_⟩
-      rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-        zpow_natCast, hβp, one_zpow]
-      rfl
-    have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
-    have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
-    rw [hg.2.2.2.2.2.1] at h1
-    exact h1
-  · have h1 : β ∈ projectivePointFamilyAut Q := htop ▸ Subgroup.mem_top β
-    rwa [hg.2.2.2.2.2.1] at h1
-
-theorem mem_inner_of_mem_D_omega' (hg : OrthogonalGates Q f) (hp : p.Prime) (hp2 : p ≠ 2)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)
-    (hβp : β ^ p = 1) : ∃ t : matrixProjectiveDerived Q, MulAut.conj t = β := by
-  obtain ⟨-, k, hk⟩ := hg.2.2.1
-  have : (CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q)).Normal :=
-    CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
-  exact mem_of_pow_eq_one_of_relIndex_eq_two_pow hk hp hp2 hβD hβp
-
 theorem dvd_of_gates_outer {G : Type} [Group G] (e : G ≃* matrixProjectiveDerived Q)
     (hg : OrthogonalGates Q f) (hp : p.Prime) (hp2 : p ≠ 2) (β : MulAut G) (hβ : β ^ p = 1)
     (hE : MulAut.congr e β ∈ matrixProjectiveImage Q)
@@ -956,8 +902,8 @@ theorem dvd_of_gates_outer {G : Type} [Group G] (e : G ≃* matrixProjectiveDeri
   have hβ' : MulAut.congr e β ^ p = 1 := congr_pow_eq_one e hβ
   by_cases hD : MulAut.congr e β ∈ (linearConjugationHom Q).range
   · exfalso
-    obtain ⟨t, ht⟩ := mem_inner_of_mem_D_omega' hg hp hp2 hD hβ'
-    exact congr_not_inner e hout ⟨t, ht⟩
+    obtain ⟨t, ht⟩ := HardMathSupport.Dickson.DefCharOuter.Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one hg hp hp2 hD hβ'
+    exact OddStandard.GH71.S55.congr_not_mem_range_conj e hout ⟨t, ht⟩
   · have hne1 : MulAut.congr e β ≠ 1 := fun h => hD (h ▸ one_mem _)
     have : Fact p.Prime := ⟨hp⟩
     exact hdesc _ hE hD (orderOf_eq_prime hβ' hne1)
@@ -974,7 +920,7 @@ theorem dvd_of_outer_omegaOdd {G : Type} [Group G] {n ℓ f : ℕ}
     ((orthogonal_geometry_tail_model_point_family_invariant G .POmegaOdd
       (.inl rfl) n ℓ f hG) K hK).2
   refine dvd_of_gates_outer (coordinateOddWitnessEquiv K e) hgates hp hp2 β hβ
-    (mem_E_of_pow_eq_one_omega' hgates hp (Or.inr htop) (congr_pow_eq_one _ hβ)) hout ?_
+    (HardMathSupport.Dickson.DefCharOuter.mem_E_of_pow_eq_one_omega hgates hp (Or.inr htop) (congr_pow_eq_one _ hβ)) hout ?_
   intro a haE haD hap
   exact (orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaOdd (Or.inl rfl)
     n ℓ f p hG hp hp2 K hK e a haE haD hap).1
@@ -996,7 +942,7 @@ theorem dvd_of_outer_omegaPlus {G : Type} [Group G] {n ℓ f : ℕ}
     · right
       exact (orthogonal_geometry_plus_point_family_orbit hG hK e).2.2.2.2.1 h5
   refine dvd_of_gates_outer (coordinatePlusWitnessEquiv K e) hgates hp hp2 β hβ
-    (mem_E_of_pow_eq_one_omega' hgates hp hEA (congr_pow_eq_one _ hβ)) hout ?_
+    (HardMathSupport.Dickson.DefCharOuter.mem_E_of_pow_eq_one_omega hgates hp hEA (congr_pow_eq_one _ hβ)) hout ?_
   intro a haE haD hap
   exact (orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaPlus
     (Or.inr (Or.inl rfl)) n ℓ f p hG hp hp2 K hK e a haE haD hap).1
@@ -1013,7 +959,7 @@ theorem dvd_of_outer_omegaMinus {G : Type} [Group G] {n ℓ f : ℕ}
     ((orthogonal_geometry_tail_model_point_family_invariant G .POmegaMinus (.inr rfl) n ℓ f hG)
       hn1 K hK b c hirr).2
   refine dvd_of_gates_outer (coordinateMinusWitnessEquiv K hn1 b c e) hgates hp hp2 β hβ
-    (mem_E_of_pow_eq_one_omega' hgates hp (Or.inr htop) (congr_pow_eq_one _ hβ)) hout ?_
+    (HardMathSupport.Dickson.DefCharOuter.mem_E_of_pow_eq_one_omega hgates hp (Or.inr htop) (congr_pow_eq_one _ hβ)) hout ?_
   intro a haE haD hap
   exact (orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaMinus
     (Or.inr (Or.inr rfl)) n ℓ f p hG hp hp2 hn1 K hK b c hirr e a haE haD hap).1
@@ -1040,7 +986,7 @@ theorem lieOuterFieldFamB : LieOuterFieldFam .B := by
   rcases (show r = 2 ∨ 3 ≤ r by have := hr.1; omega) with rfl | hr3
   · obtain ⟨⟨hℓ, hf, -⟩, K, _, _, hK, ⟨e1⟩⟩ :=
       CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e0
-    exact dvd_of_outer_sp hℓ hf le_rfl hK hp hp2 (congr_pow_eq_one e1 hψp) (congr_not_inner e1 hψo)
+    exact dvd_of_outer_sp hℓ hf le_rfl hK hp hp2 (congr_pow_eq_one e1 hψp) (OddStandard.GH71.S55.congr_not_mem_range_conj e1 hψo)
   · exact dvd_of_outer_omegaOdd
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp2 hr3 e0) hp hp2 hψp hψo
 
@@ -1082,7 +1028,7 @@ theorem lieOuterFieldFamC : LieOuterFieldFam .C := by
   obtain ⟨e0⟩ := hS
   obtain ⟨⟨hℓ, hf, hn2, -⟩, K, _, _, hK, ⟨e1⟩⟩ :=
     CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv e0
-  exact dvd_of_outer_sp hℓ hf hn2 hK hp hp2 (congr_pow_eq_one e1 hψp) (congr_not_inner e1 hψo)
+  exact dvd_of_outer_sp hℓ hf hn2 hK hp hp2 (congr_pow_eq_one e1 hψp) (OddStandard.GH71.S55.congr_not_mem_range_conj e1 hψo)
 
 theorem lieRankFiveFamC : LieRankFiveFam .C := by
   intro S _ _ idx hk hS p hp hp2 hch hF h27
@@ -1226,7 +1172,7 @@ theorem dvd_of_outer_adjoint {τ : Tag}
       have hdvd := (prime_dvd_of_diag_noninner τ (by rcases hE with h | h | h <;> simp [h]) K hℓ g a α h
         hαp hα).2
       rw [hK] at hdvd
-      exact not_dvd_pow_sub_one hℓ hf hdvd
+      exact burnsideA315y_not_dvd_pow_sub_one hℓ hf hdvd
     obtain ⟨d, T, r, j, ψ, hfd, -⟩ :=
       exists_conj_entrywise_of_not_innerDiag τ (by rcases hE with h | h | h <;> simp [h]) hf K hK hℓ hℓ2
         α hαp hnd
@@ -1260,7 +1206,7 @@ theorem lieOuterFieldFam_of_bridge {k : CFSG.HardMathSupport.Timmesfeld.DefChar.
   obtain ⟨e0⟩ := hS
   obtain ⟨K, _, _, hK, ⟨θ⟩⟩ := exists_adjoint_of_bridge hbr q hv hp2 e0
   exact dvd_of_outer_adjoint hτ hp hp2 q.exponent_pos K hK _ (congr_pow_eq_one θ hψp)
-    (congr_not_inner θ hψo)
+    (OddStandard.GH71.S55.congr_not_mem_range_conj θ hψo)
 
 theorem lieRankFiveFam_of_bridge {k : CFSG.HardMathSupport.Timmesfeld.DefChar.DefCharFamily}
     {τ : Tag} {c : TauCeti.PrimePower → TauCeti.LieTypeIndex}
@@ -1377,12 +1323,6 @@ theorem eq_one_of_commute_lowerSL2 {F : Type} [Field F] {t : Multiplicative F}
   simp [Matrix.mul_apply, Fin.sum_univ_two] at this
   exact this
 
-theorem multiplicative_pow_char {F : Type} [Field F] {p : ℕ} [CharP F p] (t : Multiplicative F) :
-    t ^ p = 1 := by
-  change Multiplicative.ofAdd (p • Multiplicative.toAdd t) = 1
-  rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-  rfl
-
 theorem le_pRank_of_sl2 {X : Type} [Group X] [Finite X] {F : Type} [Field F] [Finite F] {p f : ℕ}
     [hp : Fact p.Prime] [CharP F p] (hF : Nat.card F = p ^ f) (φ : SL(2, F) →* X)
     (hφ : Function.Injective φ) : f ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
@@ -1441,7 +1381,7 @@ theorem lieOuterFieldFamTwistedE6 : LieOuterFieldFam .twistedE6 := by
   have hf : 1 ≤ q.exponent := q.exponent_pos
   have hK2f : Nat.card K = q.p ^ (2 * q.exponent) := by rw [hcard, ← pow_mul, mul_comm]
   have hβp : (MulAut.congr e' ψ) ^ q.p = 1 := congr_pow_eq_one e' hψp
-  have hout' : MulAut.congr e' ψ ∉ twistedE6Inn K σ := congr_not_inner e' hψo
+  have hout' : MulAut.congr e' ψ ∉ twistedE6Inn K σ := OddStandard.GH71.S55.congr_not_mem_range_conj e' hψo
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -, hcube, -⟩, -, -, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hp hf K hcard σ hσ
   have hpg : ¬ q.p ∣ Nat.gcd 3 (q.p ^ q.exponent + 1) := fun h =>
@@ -1566,7 +1506,7 @@ theorem lieOuterFieldFamTrialityD4 : LieOuterFieldFam .trialityD4 := by
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card TwistTag.D4 hp hf hmodel
   have hαp : MulAut.congr e₁ ψ ^ q.p = 1 := congr_pow_eq_one e₁ hψp
-  have hαin := congr_not_inner e₁ hψo
+  have hαin := OddStandard.GH71.S55.congr_not_mem_range_conj e₁ hψo
   have hαord : orderOf (MulAut.congr e₁ ψ) = q.p :=
     orderOf_eq_prime hαp fun h1 => hαin ⟨1, by rw [map_one, h1]⟩
   obtain ⟨-, -, Θ, hΘ, -⟩ := CFSG.RankThree.Chevalley.triality_normal_form_data hp hf K hK σ hσ
@@ -1624,7 +1564,7 @@ theorem lieRankFiveFamTrialityD4 (hTD : TD43RankFive) :
     σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv' _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   let e' : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ≃* S :=
     (ψ.symm.trans φ).trans e.symm
   obtain ⟨ι, -, hι, -, -⟩ :=
@@ -1665,7 +1605,7 @@ theorem lieOuterFieldFamReeG2 : LieOuterFieldFam .reeG2 := by
   have ha' : 1 ≤ a' := by omega
   have hK' : Nat.card K = 3 ^ (2 * a' + 1) := by rw [hK, hfa']
   have h := (CFSG.HardMathSupport.Lang.Coordinator.small_Ree_odd_prime_field_descent a' ha' K hK' hp hp2
-    (MulAut.congr e ψ) (congr_pow_eq_one e hψp) (congr_not_inner e hψo)).1
+    (MulAut.congr e ψ) (congr_pow_eq_one e hψp) (OddStandard.GH71.S55.congr_not_mem_range_conj e hψo)).1
   rwa [← hfa'] at h
 
 theorem lieRankFiveFamReeG2 : LieRankFiveFam .reeG2 := by
@@ -1724,9 +1664,6 @@ theorem siegelMat_injective : Function.Injective (siegelMat (K := K)) := by
 
 @[expose] noncomputable def siegelHom : Multiplicative (Fin 6 → K) →* GL (Fin 4 ⊕ Fin 4) K :=
   glOfAdd siegelMat siegelMat_zero siegelMat_add
-
-theorem statedQuadPlus_four_apply (v : Fin 4 ⊕ Fin 4 → K) :
-    CFSG.Open.StatedQuadPlus 4 K v = ∑ i : Fin 4, v (Sum.inl i) * v (Sum.inr i) := rfl
 
 theorem statedQuadPlus_siegelMat (b : Fin 6 → K) (v : Fin 4 ⊕ Fin 4 → K) :
     CFSG.Open.StatedQuadPlus 4 K (siegelMat b *ᵥ v) = CFSG.Open.StatedQuadPlus 4 K v := by
@@ -1900,17 +1837,17 @@ theorem le_pRank_commutator_twistFixed_D4_five' {K : Type} [Field K] [Finite K] 
     match j with
     | 0 =>
       change ((coxeterSystem τ).wordProd d4S2Word • simpleRoot τ d4i0).1 = _
-      rw [coe_smul_root, wordProd_smul]; rfl
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; rfl
     | 1 =>
       change ((coxeterSystem τ).wordProd d4S2Word • simpleRoot τ d4i1).1 = _
-      rw [coe_smul_root, wordProd_smul]; rfl
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; rfl
     | 2 =>
       change ((coxeterSystem τ).wordProd d4S2Word • simpleRoot τ d4i3).1 = _
-      rw [coe_smul_root, wordProd_smul]; rfl
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; rfl
     | 3 => rfl
     | 4 =>
       change ((coxeterSystem τ).wordProd d4ThetaWord₂ • simpleRoot τ d4i2).1 = _
-      rw [coe_smul_root, wordProd_smul]
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       exact d4ThetaWord₂_smul
   have hpc : ∀ i j, i ≠ j → pairCheck τ (α i).1 (α j).1 = true := fun i j hij => by
     rw [hαv, hαv]; exact d4_pair_check5 i j hij
@@ -1921,8 +1858,8 @@ theorem le_pRank_commutator_twistFixed_D4_five' {K : Type} [Field K] [Finite K] 
   have hind : iSupIndep fun j => (nativeRootSubgroups τ K).X (α j) :=
     iSupIndep_X_of_separated (K := K) α hposα
       (fun j => (coxeterSystem τ).wordProd (d4SepWords5 j))
-      (fun j => by rw [wordProd_smul, hαv]; exact (d4_sep_check5 j).1)
-      (fun i j hij => by rw [wordProd_smul, hαv]; exact (d4_sep_check5 i).2 j hij)
+      (fun j => by rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hαv]; exact (d4_sep_check5 j).1)
+      (fun i j hij => by rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hαv]; exact (d4_sep_check5 i).2 j hij)
   have hcX : ∀ i j, i ≠ j → ∀ x ∈ (nativeRootSubgroups τ K).X (α i),
       ∀ y ∈ (nativeRootSubgroups τ K).X (α j), Commute x y := fun i j hij x hx y hy =>
     commute_of_mem_X_of_pairCheck (hpc i j hij) hx hy

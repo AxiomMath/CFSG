@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExcTw
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.InnerTw
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -72,7 +73,7 @@ theorem compIdxAt_cat_twistedE6_of_rational
       q.prime_p q.exponent_pos hK σ hσ hp hpq hp₀ hp₀ℓ hq₀ hmon (twistedE6InndiagConj K σ h)
       (h : ModGL TwistTag.E6.tag K) h.2 (twistedE6InndiagConj_apply h)
       (by rw [← Subgroup.coe_pow, hp1]; rfl) (fun h' => hh1 (Subtype.ext h'))
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S hp
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp
     (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
       q.prime_p hp hK hpq) (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqi, hJR⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
@@ -84,7 +85,7 @@ theorem compIdxAt_cat_twistedE6_of_rational
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   obtain ⟨i', ⟨φ⟩, hidx⟩ := hcat.of_mulEquiv eJ.symm
   have hℓL : ringChar (AlgebraicClosure K) = q.p := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure]
+    rw [ringChar_algebraicClosure]
     exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
       (n := q.exponent * 2) q.prime_p (by have := q.exponent_pos; omega)
       (by rw [hK, ← pow_mul])

@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.GH74.KGroups.L34TablesBase
 
 public import Mathlib
 public import CFSG.GH74.KGroups.Generic
@@ -25,6 +24,8 @@ public import CFSG.GH74.KGroups.FieldGF
 public import CFSG.GH74.KGroups.L34Inputs
 public import CFSG.GH74.KGroups.L34AutInputs
 public import Certificates.Certificate5124
+import Certificates.Kernel.PermCent.KG5124Glue
+import Certificates.Kernel.PermCent.KG5124GlueBase
 
 public section
 
@@ -32,41 +33,14 @@ namespace CFSG.GH74.KGroups.L34
 
 open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Blueprint
 
-theorem P_le_A :
-    QP.originalSubgroup ≤ QA.originalSubgroup :=
-  Certificates.certificate5124.2.2.1
-
-theorem x0_mem :
-    x0 ∈ QP.originalSubgroup :=
-  Certificates.certificate5124.1.2.2
-
-theorem one_class_P :
-    ∀ y ∈ QP.originalSubgroup, y ^ 2 = 1 → y ≠ 1 →
-    ∃ g ∈ QP.originalSubgroup, g * x0 * g⁻¹ = y :=
-  Certificates.certificate5124.2.1
-
-theorem card_CP :
-    Nat.card ↥(QP.originalSubgroup ⊓
-    Subgroup.centralizer ({x0} : Set (Equiv.Perm (Fin 42)))) = 64 :=
-  Certificates.certificate5124.2.2.2.1
-
-theorem card_CA : Nat.card ↥(QA.originalSubgroup ⊓
-    Subgroup.centralizer ({x0} : Set (Equiv.Perm (Fin 42)))) = 768 :=
-  Certificates.certificate5124.2.2.2.2.1
-
 theorem solv_CA :
     Group.IsSolvable ↥(QA.originalSubgroup ⊓
     Subgroup.centralizer ({x0} : Set (Equiv.Perm (Fin 42)))) := by
   apply isSolvable_of_two_primes
   have h : (768 : ℕ) = 2 ^ 8 * 3 := by norm_num
-  rw [card_CA, h, Nat.primeFactors_mul (by norm_num) (by norm_num),
+  rw [Kernel.PkCV.KGrp.K5124.card_CA', h, Nat.primeFactors_mul (by norm_num) (by norm_num),
     Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]
   exact (Finset.card_union_le _ _).trans (by simp)
-
-theorem cent_sq :
-    ∀ σ ∈ QA.originalSubgroup, (∀ q ∈ QP.originalSubgroup ⊓
-    Subgroup.centralizer ({x0} : Set (Equiv.Perm (Fin 42))), σ * q = q * σ) → σ ^ 2 = 1 :=
-  Certificates.certificate5124.2.2.2.2.2
 
 theorem center_trivial
     {K : Type} [Group K] (e : K ≃* QP.originalSubgroup) (g : K)
@@ -75,7 +49,7 @@ theorem center_trivial
   have hgP : (M.e g : Equiv.Perm (Fin 42)) ∈ QP.originalSubgroup := by
     rw [← hP]; exact (M.e g).2
   have h1 : (M.e g : Equiv.Perm (Fin 42)) = 1 := by
-    apply M.centralizer_trivial (by rw [hA]; exact P_le_A hgP)
+    apply M.centralizer_trivial (by rw [hA]; exact Kernel.PkCV.KGrp.K5124.P_le_A' hgP)
     intro y hy
     obtain ⟨n, hn⟩ := M.e.surjective ⟨y, hy⟩
     have hyn : (M.e n : Equiv.Perm (Fin 42)) = y := congrArg Subtype.val hn
@@ -110,16 +84,16 @@ theorem ki3_model
   obtain ⟨hsq, hne⟩ := orderOf_eq_prime_iff.1 hord
   have hbarP : ((M.e xN : M.P) : Equiv.Perm (Fin 42)) ∈ QP.originalSubgroup := by
     rw [← hP]; exact (M.e xN).2
-  obtain ⟨g, hgP, hg⟩ := one_class_P _ hbarP hsq hne
+  obtain ⟨g, hgP, hg⟩ := Kernel.PkCV.KGrp.K5124.one_class' _ hbarP hsq hne
   have hgPM : g ∈ M.P := by rw [hP]; exact hgP
   have hcard : Nat.card ↥(Subgroup.centralizer ({x} : Set H) ⊓ N) = 64 := by
     have h1 := card_centralizer_inf_normal N M.P M.e xN
     rw [hxx] at h1
-    rw [h1, ← hg, card_conj M.P g x0 hgPM, hP, card_CP]
+    rw [h1, ← hg, card_conj M.P g x0 hgPM, hP, Kernel.PkCV.KGrp.K5124.card_CP']
   refine ⟨?_, ?_, hcard⟩
   · exact centralizer_solvable_of_model N hN M xN (by
       rw [← hg, hA]
-      exact solvable_conj QA.originalSubgroup g x0 (P_le_A hgP) solv_CA)
+      exact solvable_conj QA.originalSubgroup g x0 (Kernel.PkCV.KGrp.K5124.P_le_A' hgP) solv_CA)
   · exact pPrimeCore_centralizer_eq_bot N hN M xN 6 (by
       intro q hq
       have h2 : (⟨q, hq⟩ : ↥(Subgroup.centralizer ({x} : Set H) ⊓ N)) ^
@@ -127,6 +101,6 @@ theorem ki3_model
       rw [hcard] at h2
       simpa using congrArg Subtype.val h2) (by
       rw [← hg, hA, hP]
-      exact commute_all_conj QA.originalSubgroup QP.originalSubgroup P_le_A g x0 hgP cent_sq)
+      exact commute_all_conj QA.originalSubgroup QP.originalSubgroup Kernel.PkCV.KGrp.K5124.P_le_A' g x0 hgP Kernel.PkCV.KGrp.K5124.cent_sq')
 
 end CFSG.GH74.KGroups.L34

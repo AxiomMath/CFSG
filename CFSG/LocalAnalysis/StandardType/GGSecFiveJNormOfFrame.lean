@@ -24,19 +24,6 @@ end Inputs
 
 section Pure
 
-theorem s2jn_ne_one_of_isReflection {G : Type} [Group G] [Finite G]
-    {p : ℕ} (hp : p.Prime) {Bs : Subgroup G} {r : MulAut ↥Bs}
-    (hr : GGIsReflection p r) : r ≠ 1 := by
-  intro h1
-  have hcard := hr.2
-  rw [h1] at hcard
-  have hfix : Nat.card {b : ↥Bs // (1 : MulAut ↥Bs) b = b} = Nat.card ↥Bs :=
-    Nat.card_congr (Equiv.subtypeUnivEquiv fun _ => rfl)
-  rw [hfix] at hcard
-  have hpos' : 0 < Nat.card ↥Bs := Nat.card_pos
-  have : Nat.card ↥Bs * 1 < Nat.card ↥Bs * p := Nat.mul_lt_mul_of_pos_left hp.one_lt hpos'
-  omega
-
 theorem s2jn_refl_pair_eq_or_transvection {G : Type} [Group G] [Finite G]
     {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2)
     {Bs : Subgroup G} (hBs : IsElemAbelian p Bs) (Es : Subgroup ↥Bs) (hEs : IsCyclic Es)
@@ -163,7 +150,7 @@ theorem s2jn_not_isCyclic_of_two_refl {G : Type} [Group G] [Finite G]
   intro hcyc
   have h := s2jn_refl_pair_eq_or_transvection hp hp2 hBs _ hcyc
     (by simpa [sq] using h₁.1) (by simpa [sq] using h₂.1)
-    (s2jn_ne_one_of_isReflection hp h₁) (s2jn_ne_one_of_isReflection hp h₂)
+    (gg6D2_isReflection_ne_one hp h₁) (gg6D2_isReflection_ne_one hp h₂)
     (s2jn_comm_mem_of_mem_ggAutomizer hN h₁A) (s2jn_comm_mem_of_mem_ggAutomizer hN h₂A)
   rcases h with h | h
   · apply hne

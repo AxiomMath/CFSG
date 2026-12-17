@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofLThree
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 
 public section
 
@@ -49,26 +50,6 @@ namespace Proof158Inner
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {T K B : Subgroup G}
-    (hT : CFSG.ABGLocalTools.IsSylowOf p T K) (hB : IsPGroup p B) (hBK : B ≤ K) :
-    ∃ k ∈ K, B.map (MulAut.conj k).toMonoidHom ≤ T := by
-  have hB' : IsPGroup p (B.subgroupOf K) := hB.comap_subtype
-  obtain ⟨Q, hQ⟩ := hB'.exists_le_sylow
-  have hQ' : CFSG.ABGLocalTools.IsSylowOf p ((Q : Subgroup K).map K.subtype) K := ⟨Q, rfl⟩
-  have hBQ : B ≤ (Q : Subgroup K).map K.subtype := fun b hb =>
-    ⟨⟨b, hBK hb⟩, hQ (Subgroup.mem_subgroupOf.mpr hb), rfl⟩
-  obtain ⟨k, hk, hkeq⟩ := Proof158Steps.exists_conj_of_isSylowOf hT hQ'
-  refine ⟨k⁻¹, inv_mem hk, ?_⟩
-  rintro _ ⟨b, hb, rfl⟩
-  have hb' := hBQ hb
-  rw [hkeq] at hb'
-  obtain ⟨t, ht, htb⟩ := hb'
-  have : (MulAut.conj k⁻¹).toMonoidHom b = t := by
-    rw [← htb]
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [this]
-  exact ht
-
 theorem mem_of_eq_omegaOneThree {N P A S : Subgroup G}
     (hP : CFSG.ABGLocalTools.IsSylowOf 3 P N) (hΩ : A = omegaOneThree P)
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (hS : IsPGroup 3 S) (hSN : S ≤ N) (hAS : A ≤ S)
@@ -79,7 +60,7 @@ theorem mem_of_eq_omegaOneThree {N P A S : Subgroup G}
   have hP' : CFSG.ABGLocalTools.IsSylowOf 3 ((Q' : Subgroup N).map N.subtype) N := ⟨Q', rfl⟩
   have hSP' : S ≤ (Q' : Subgroup N).map N.subtype := fun s hs =>
     ⟨⟨s, hSN hs⟩, hQ' (Subgroup.mem_subgroupOf.mpr hs), rfl⟩
-  obtain ⟨k, -, hk⟩ := Proof158Steps.exists_conj_of_isSylowOf hP hP'
+  obtain ⟨k, -, hk⟩ := ComponentClassification.GMS78.IsSylowOf.exists_map_conj hP hP'
   have hmemΩ : ∀ y ∈ (Q' : Subgroup N).map N.subtype, y ^ 3 = 1 → k⁻¹ * y * k ∈ A := by
     intro y hy hy3
     rw [hk] at hy
@@ -124,19 +105,6 @@ theorem card_inf_le_three {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) (h
       exact hD.mem_A
     exact hcL hc.2
 
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E) :
-    IsPGroup 3 E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem nontrivial_of_isQuasisimple {X : Type*} [Group X] (hq : IsQuasisimple X) :
-    Nontrivial X := by
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  by_contra hn
-  rw [not_nontrivial_iff_subsingleton] at hn
-  apply hxy
-  have : Subsingleton (X ⧸ Subgroup.center X) := QuotientGroup.mk_surjective.subsingleton
-  exact Subsingleton.elim _ _
-
 end Proof158Inner
 
 open Proof158Inner Proof158Steps
@@ -163,7 +131,7 @@ theorem step158InnerX_of
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hD := hR.toSec13Data
   have hq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt
-  have := nontrivial_of_isQuasisimple hq
+  have := LocalCores.isQuasisimple_nontrivial hq
   have hcL : c ∉ L := not_mem_of_center_eq_bot hD
     (Sec14.center_eq_bot_of_isLThreePi ⟨p, e, inferInstance, he, hL3⟩ hq.1)
   have htype : ∃ x ∈ A, Sec4.InducesTypeOn L x 3 := by
@@ -178,12 +146,12 @@ theorem step158InnerX_of
   obtain ⟨B, hBX, hB3, hB9⟩ := hK G A c L hR p e he hL3 hPGL htype X hX (hXLY.trans inf_le_left)
   have hAXA : A ≤ X ⊔ A := le_sup_right
   have hA' : IsPGroup 3 (A.subgroupOf (X ⊔ A)) :=
-    (isPGroup_of_isElemAbelian hD.isElemAbelian).comap_subtype
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hD.isElemAbelian).comap_subtype
   obtain ⟨Q, hQ⟩ := hA'.exists_le_sylow
   set S := (Q : Subgroup ↥(X ⊔ A)).map (X ⊔ A).subtype with hSdef
   have hSyl : CFSG.ABGLocalTools.IsSylowOf 3 S (X ⊔ A) := ⟨Q, rfl⟩
   have hAS : A ≤ S := fun a ha => ⟨⟨a, hAXA ha⟩, hQ (Subgroup.mem_subgroupOf.mpr ha), rfl⟩
-  obtain ⟨k, hk, hBk⟩ := exists_conj_le_of_isSylowOf hSyl (isPGroup_of_isElemAbelian hB3)
+  obtain ⟨k, hk, hBk⟩ := exists_conj_le_of_isSylowOf hSyl (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hB3)
     (hBX.trans le_sup_left)
   have hXN : X ⊔ A ≤ Subgroup.normalizer (X : Set G) := sup_le Subgroup.le_normalizer hX.1.2
   have hBkX : B.map (MulAut.conj k).toMonoidHom ≤ X := by

@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Q8Lin
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreDim2
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2FiveCard
 import CFSG.GH74.Uniqueness.Bender.Frame311
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +56,7 @@ theorem fj_odd_block_fix (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1)
     rw [hk0, pow_zero] at hk
     exact orderOf_eq_one_iff.mp hk
   subst hc1
-  exact ⟨p, CFSG.GH74.Uniqueness.Bender.mem_of_mul_self_mem_of_odd hpodd
+  exact ⟨p, mem_of_mul_self_mem hpodd
     (mul_self_mem_omegaGroup (nondegenerate_restrict_fixSp hQ hs) p), rfl⟩
 
 theorem fj_block_quaternion (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1)

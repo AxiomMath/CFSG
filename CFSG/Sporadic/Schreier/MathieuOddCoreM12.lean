@@ -1,7 +1,15 @@
 module
 
-public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.Sporadic.M12Count
+public import CFSG.Sporadic.Schreier.M12
+public meta import CFSG.Sporadic.Schreier.M12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 
 public section
 
@@ -31,8 +39,8 @@ theorem m12_rep_data1 :
       Nat.card m12CentQ1.originalSubgroup = 192 ∧
       OddWitness m12CentQ1.originalSubgroup 3 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m12_oddcore_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m12_oddcore_cent1
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M12OC.cover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M12OC.cent1
   refine ⟨evalCodes_mem _ m12_gens_mem _, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m12InvReps_eq]; simp))
@@ -50,8 +58,8 @@ theorem m12_rep_data2 :
       Nat.card m12CentQ2.originalSubgroup = 240 ∧
       OddWitness m12CentQ2.originalSubgroup 15 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m12_oddcore_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m12_oddcore_cent2
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M12OC.cover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M12OC.cent2
   refine ⟨evalCodes_mem _ m12_gens_mem _, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m12InvReps_eq]; simp))
@@ -66,8 +74,8 @@ theorem m12_involution_centralizer_witness :
     ∃ mu vu : ℕ, Nat.card (centralizerIn NativeSporadic.M12 u) = 2 ^ vu * mu ∧
       OddWitness (centralizerIn NativeSporadic.M12 u) mu := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m12_oddcore_cover
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, hKw1⟩ := m12_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, hKw2⟩ := m12_rep_data2
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
@@ -89,9 +97,9 @@ theorem m12_involution_centralizer_witness :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl
     · refine ⟨hK1, ?_, by rw [hKc1]; norm_num, hKw1⟩
-      rw [hsz.1, hKc1, m12Certificate_originalSubgroup, m12_card]
+      rw [hsz.1, hKc1, m12Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M12]
     · refine ⟨hK2, ?_, by rw [hKc2]; norm_num, hKw2⟩
-      rw [hsz.2, hKc2, m12Certificate_originalSubgroup, m12_card]
+      rw [hsz.2, hKc2, m12Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M12]
 
 theorem m12_inner_oddCore
     (t : NativeSporadic.M12) (ht : orderOf t = 2) :
@@ -100,7 +108,7 @@ theorem m12_inner_oddCore
 
 theorem m12_gens_not_comm : m12a * m12b ≠ m12b * m12a := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hoa, hob, hws, -⟩ := m12_oddcore_aut
+  obtain ⟨hoa, hob, hws, -⟩ := CertificateChecks.KernelSporSch.M12OC.aut
   have ha' : orderOf m12gA = 2 :=
     (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hoa
   have hb' : orderOf m12gB = 3 :=
@@ -120,9 +128,9 @@ theorem m12_center_eq_bot' :
 theorem m12_mulAut_card :
     Nat.card (MulAut NativeSporadic.M12) ≤ 2 * Nat.card NativeSporadic.M12 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
-  obtain ⟨hok, -, -⟩ := m12_oddcore_cover
-  obtain ⟨hoa, hob, hws, htot⟩ := m12_oddcore_aut
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
+  obtain ⟨hoa, hob, hws, htot⟩ := CertificateChecks.KernelSporSch.M12OC.aut
   rw [m12InvReps_eq] at hok htot
   obtain ⟨hr1, hro1, -, -, -⟩ := m12_rep_data1
   obtain ⟨hr2, hro2, -, -, -⟩ := m12_rep_data2
@@ -136,7 +144,7 @@ theorem m12_mulAut_card :
   have hwr : WordsRel m12AutWords m12gA m12gB :=
     (wordsTest_iff perm_faithful (rep_toTable hn _) (rep_toTable hn _) ha' hb' (by norm_num)
       (by norm_num) hpos).1 hws
-  have hbound := card_mulAut_le_wordPairs m12a m12b (closure_pair_eq_top m12_eq _ _)
+  have hbound := card_mulAut_le_wordPairs m12a m12b (closure_pair_top m12_eq _ _)
     m12AutWords ((wordsRel_coe (H := NativeSporadic.M12) m12AutWords m12a m12b).1 hwr)
   have hoa' : orderOf m12a = 2 := by rw [← Subgroup.orderOf_coe]; exact ha'
   have hob' : orderOf m12b = 3 := by rw [← Subgroup.orderOf_coe]; exact hb'
@@ -151,7 +159,7 @@ theorem m12_mulAut_card :
     (by norm_num) hpos (pairTables_spec hn hA hB) [m12Rep1, m12Rep2] hrepsA 1000 hok
   rw [htot, m12Certificate_originalSubgroup] at hcount
   rw [hcount] at hbound
-  rw [m12_card]
+  rw [CFSG.Sporadic.Mathieu.card_M12]
   exact hbound
 
 end CFSG.Sporadic.Schreier

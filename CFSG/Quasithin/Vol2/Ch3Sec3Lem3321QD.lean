@@ -12,11 +12,6 @@ namespace CFSG.Quasithin.H13.L3321
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement IsMulCommutative
 
-theorem isFFStarOffender_map_congr {V W : Type*} [CommGroup V] [CommGroup W] (e : V ≃* W)
-    {X A : Subgroup (MulAut V)} (h : IsFFStarOffender X A) :
-    IsFFStarOffender (X.map (H.congrHom e)) (A.map (H.congrHom e)) :=
-  CFSG.Quasithin.isFFStarOffender_map_congr_equiv e h
-
 theorem ti_eight_zero : B3.ti 8 0 = Equiv.swap 0 1 := by
   unfold B3.ti B3.swapN
   rw [dite_eq_left ⟨by norm_num, by norm_num⟩]

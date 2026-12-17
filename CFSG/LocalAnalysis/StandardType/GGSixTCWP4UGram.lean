@@ -14,20 +14,6 @@ variable {τ : Tag}
   8 + 2 * (iform x y * iform x z * iform y z) -
     2 * (iform x y ^ 2 + iform x z ^ 2 + iform y z ^ 2)
 
-theorem iform_neg_right_eq_neg
-    (x y : Fin τ.rank → ℤ) : iform x (-y) = - iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
-theorem iform_neg_left_eq_neg
-    (x y : Fin τ.rank → ℤ) : iform (-x) y = - iform x y := by
-  rw [iform_comm, iform_neg_right_eq_neg, iform_comm]
-
-theorem vec_eq_zero_of_iform_self_eq_zero
-    {x : Fin τ.rank → ℤ} (h : iform x x = 0) : x = 0 := by
-  by_contra hx
-  exact (iform_self_pos hx).ne' h
-
 theorem iform_comb3
     (α β x : Fin τ.rank → ℤ) (p q r : ℤ) :
     iform (p • α + q • β + r • x) (p • α + q • β + r • x) =
@@ -60,11 +46,11 @@ theorem gram3_dependent
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp only [gramDet3, hα, iform_comm β α]
     ring
-  · simp only [gramDet3, iform_neg_right_eq_neg, hα, iform_comm β α]
+  · simp only [gramDet3, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hα, iform_comm β α]
     ring
   · simp only [gramDet3, hβ]
     ring
-  · simp only [gramDet3, iform_neg_right_eq_neg, hβ]
+  · simp only [gramDet3, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hβ]
     ring
 
 theorem three_smul_mem_span_of_gram3_eq_zero
@@ -127,7 +113,7 @@ theorem exists_path_of_three_le_finrank
     omega
   have hsub : {x ∈ Ψ | gramDet3 α β x = 0} ⊆ Ψ := fun x hx => hx.1
   rcases hΨ.irreducible _ hsub hSorth with hS | hS
-  · exact absurd hS (Set.nonempty_iff_ne_empty.1 ⟨α, hα, (gram3_dependent hα2 hβ2).1⟩)
+  · exact absurd hS (Set.ne_empty_iff_nonempty.2 ⟨α, hα, (gram3_dependent hα2 hβ2).1⟩)
   · have hall : ∀ x ∈ Ψ, gramDet3 α β x = 0 := fun x hx => by
       have : x ∈ {x ∈ Ψ | gramDet3 α β x = 0} := by rw [hS]; exact hx
       exact this.2

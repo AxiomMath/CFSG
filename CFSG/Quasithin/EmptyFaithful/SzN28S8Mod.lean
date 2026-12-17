@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.Quasithin.EmptyFaithful.SzN28S8Grp
 public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.Quasithin.EmptyFaithful.SzN28H1
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -167,7 +168,7 @@ theorem card_linearEquiv_four {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     (Matrix.GeneralLinearGroup.toLin' b).trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) W)
   rw [← Nat.card_congr e.toEquiv]
-  exact CFSG.GH74.Exceptional.card_GL_four_two
+  exact card_GL_four_two
 
 theorem exists_linearEquiv_moves {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     (hW : 2 ≤ Module.finrank (ZMod 2) W) {i : W} (hi : i ≠ 0) :

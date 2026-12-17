@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.RankThree.OddKernel.FrattiniLinear
 public import CFSG.RankThree.OddKernel.EightGroupDims
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_inversion_of_elementary_eight {p : ℕ} [hp : Fact p.Prime] (hp2 
   have hWp : IsPGroup p W := fun x => ⟨1, by rw [pow_one, hWpow]⟩
   obtain ⟨n, hn⟩ := hWp.exists_card_eq
   obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWpow hn
-  have h2K : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2K : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hm1 : (-1 : ZMod p) ≠ 1 := by
     intro h
     apply h2K

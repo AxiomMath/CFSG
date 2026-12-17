@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.J2Inspect
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -279,7 +280,7 @@ theorem E0_le_normalizer_VJ {j : ℕ} (hj : j < 6) : Ej 0 ≤ normalizer (VJ j :
   have key : ∀ {e : GJ} {c : ℕ}, (c = cz ∨ c = cx) → RepF (ev c) e →
       e ∈ normalizer (VJ j : Set GJ) := by
     intro e c hc hr
-    refine mem_normalizer_of_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     rcases mem_VJ.1 hv with rfl | ⟨p, hp, rfl⟩
     · rw [mul_one, mul_inv_cancel]
       exact one_mem _
@@ -336,10 +337,10 @@ theorem closure_sgOf (j : ℕ) : closure {x | x ∈ sgOf j} = Ej 0 ⊔ VJ j := b
     intro g hg
     simp only [sgOf, List.mem_cons, List.not_mem_nil, or_false, Set.mem_ofPred_eq] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left zJ_mem_E0
-    · exact mem_sup_left xJ_mem_E0
-    · exact mem_sup_right (tJ_mem_VJ j (q := 0) (by norm_num))
-    · exact mem_sup_right (tJ_mem_VJ j (q := 1) (by norm_num))
+    · exact Subgroup.mem_sup_left zJ_mem_E0
+    · exact Subgroup.mem_sup_left xJ_mem_E0
+    · exact Subgroup.mem_sup_right (tJ_mem_VJ j (q := 0) (by norm_num))
+    · exact Subgroup.mem_sup_right (tJ_mem_VJ j (q := 1) (by norm_num))
   · refine sup_le ?_ ?_
     · rw [Ej_zero]
       exact closure_mono (by

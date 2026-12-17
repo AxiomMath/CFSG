@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.StandardType.GGBlockEmbed
 public import CFSG.LocalAnalysis.StandardType.GGHermTools
 public import CFSG.LocalAnalysis.StandardType.GGFormTransvection
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALangHerm
+import CFSG.Mathlib.Algebra.Ring.Hom.Defs
+import CFSG.Mathlib.FieldTheory.Normal.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.RingTheory.Trace.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGPSLGraphDefs
 
 public section
 
@@ -48,17 +53,6 @@ private lemma pslBT_solvable_of_forall_perfect_eq_bot {G : Type} [Group G] [Fini
         omega
   have hcontra := hcard (Nat.card G + 1)
   omega
-
-private lemma pslBTg1_hom_trivial_of_perfect {G A : Type} [Group G] [CommGroup A]
-    [Group.IsPerfect G] (f : G →* A) : f = 1 := by
-  rw [← MonoidHom.ker_eq_top_iff]
-  apply top_le_iff.mp
-  rw [← Group.IsPerfect.commutator_eq_top (G := G)]
-  change ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ f.ker
-  rw [Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, mul_comm (f a) (f b),
-    mul_assoc (f b) (f a) ((f a)⁻¹), mul_inv_cancel (f a), mul_one, mul_inv_cancel (f b)]
 
 private lemma pslBTg1_pslBlock_le_pslChat {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {B : GL (Fin n) K}
@@ -152,7 +146,7 @@ private lemma pslBT_isometry_of_perfect {n : ℕ} {K : Type} [Field K] [Finite K
         exact mul_left_cancel h1
       map_mul' := hdhom }
   have : Group.IsPerfect ↥Y := hY
-  have hf : f = 1 := pslBTg1_hom_trivial_of_perfect f
+  have hf : f = 1 := pslB2d_hom_trivial_of_perfect f
   have hdx1 : d x = 1 := by
     have := congrArg (fun g : ↥Y →* Kˣ => g x) hf
     simpa [f] using this
@@ -164,24 +158,12 @@ private lemma pslBT_isometry_of_perfect {n : ℕ} {K : Type} [Field K] [Finite K
   rw [Geo.formAdj_formAdj (RingHom.id K) (fun c => rfl) S.det_isUnit hGh] at h
   exact h.symm
 
-private lemma pslBTg1_pslAlg_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ pslAlg B, ∀ b ∈ pslAlg B, a * b = b * a := by
-  have hcommS : (Units.val '' ({B} : Set (GL (Fin n) K)) :
-      Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs hs'
-    rw [hs, hs']
-  have : IsMulCommutative (pslAlg B) := Algebra.isMulCommutative_adjoin K hcommS
-  intro a ha b hb
-  have h := mul_comm' (⟨a, ha⟩ : pslAlg B) (⟨b, hb⟩ : pslAlg B)
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
 private lemma pslBTg1_star_mem_family {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {G : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} (S : PSLGraphSetting n K G B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (pslAlg B) P)
     {e : Matrix (Fin n) (Fin n) K} (he : e ∈ P) :
     formAdj (RingHom.id K) G e ∈ P := by
-  refine primFamily_map_mem hP (formAdj (RingHom.id K) G) ?_ ?_ ?_ ?_ (pslBTg1_pslAlg_comm B) e he
+  refine primFamily_map_mem hP (formAdj (RingHom.id K) G) ?_ ?_ ?_ ?_ (pslBPF_pslAlg_comm B) e he
   · intro a b
     exact Geo.formAdj_add (RingHom.id K) G a b
   · intro a b
@@ -191,13 +173,6 @@ private lemma pslBTg1_star_mem_family {n : ℕ} {K : Type} [Field K] [Finite K] 
   · intro a ha
     exact Geo.formAdj_formAdj (RingHom.id K) (fun c => rfl) S.det_isUnit
       (by simpa using S.symm) a
-
-private lemma pslBTg1_dot_mulVec_transpose {n : ℕ} {K : Type} [Field K]
-    (A : Matrix (Fin n) (Fin n) K) (u v : Fin n → K) :
-    (A *ᵥ u) ⬝ᵥ v = u ⬝ᵥ (Aᵀ *ᵥ v) := by
-  have hA : v ᵥ* A = Aᵀ *ᵥ v := by
-    simpa using Matrix.vecMul_transpose (Aᵀ) v
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, hA, dotProduct_comm]
 
 private lemma pslBTg1_nondegenerate {n : ℕ} {K : Type} [Field K]
     {G : Matrix (Fin n) (Fin n) K} (hG : IsUnit G.det) {u : Fin n → K}
@@ -213,7 +188,7 @@ private lemma pslBTg1_adjoint_dot {n : ℕ} {K : Type} [Field K]
     (u v : Fin n → K) :
     (a *ᵥ u) ⬝ᵥ (G *ᵥ v) =
       u ⬝ᵥ (G *ᵥ (formAdj (RingHom.id K) G a *ᵥ v)) := by
-  rw [pslBTg1_dot_mulVec_transpose]
+  rw [mulVec_dotProduct_eq_dotProduct_transpose]
   congr 1
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   congr 1
@@ -300,7 +275,7 @@ private lemma pslBT_III_eq_one_of_isometry {n : ℕ} {K : Type} [Field K] [Finit
     calc (X *ᵥ a) ⬝ᵥ (G *ᵥ (X *ᵥ b))
         = (X *ᵥ a) ⬝ᵥ ((G * X) *ᵥ b) := by rw [Matrix.mulVec_mulVec]
       _ = a ⬝ᵥ (Xᵀ *ᵥ ((G * X) *ᵥ b)) :=
-            pslBTg1_dot_mulVec_transpose X a ((G * X) *ᵥ b)
+            mulVec_dotProduct_eq_dotProduct_transpose X a ((G * X) *ᵥ b)
       _ = a ⬝ᵥ ((Xᵀ * (G * X)) *ᵥ b) := by rw [Matrix.mulVec_mulVec]
       _ = a ⬝ᵥ (G *ᵥ b) := by
             rw [show Xᵀ * (G * X) = G from by rw [← Matrix.mul_assoc, hXiso]]
@@ -380,18 +355,6 @@ private noncomputable def pslBTg2_star {n : ℕ} {K : Type} [Field K] [Finite K]
   ⟨formAdj (RingHom.id K) G (a : Matrix (Fin n) (Fin n) K),
     pslGraph_star_mem S (a : Matrix (Fin n) (Fin n) K) a.2⟩
 
-private lemma pslBTg2_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ pslAlg B, ∀ b ∈ pslAlg B, a * b = b * a := by
-  have hcommP : (Units.val '' ({B} : Set (GL (Fin n) K)) :
-      Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs hs'
-    rw [hs, hs']
-  have : IsMulCommutative (pslAlg B) := Algebra.isMulCommutative_adjoin K hcommP
-  intro a ha b hb
-  have h := congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : pslAlg B) (⟨b, hb⟩ : pslAlg B))
-  simpa only [Subalgebra.coe_mul] using h
-
 private lemma pslBTg2_star_zero {n : ℕ} {K : Type} [Field K]
     {G : Matrix (Fin n) (Fin n) K} :
     formAdj (RingHom.id K) G (0 : Matrix (Fin n) (Fin n) K) = 0 := by
@@ -446,13 +409,6 @@ private lemma pslBTg2_star_algebraMap {n : ℕ} {K : Type} [Field K] [Finite K] 
     Subalgebra.coe_one, formAdj_smul, formAdj_one (RingHom.id K) S.det_isUnit,
     RingHom.id_apply]
 
-private lemma pslBTg2_factor {A B E : Type*} [Ring A] [Ring B] [Ring E]
-    (π : A →+* B) (hπ : Function.Surjective π) (ρ : A →+* E)
-    (hker : ∀ a, π a = 0 → ρ a = 0) :
-    ∃ φ : B →+* E, ∀ a, φ (π a) = ρ a :=
-  ⟨RingHom.liftOfSurjective π hπ ⟨ρ, fun a ha => hker a ha⟩,
-    fun a => RingHom.liftOfSurjective_comp_apply π hπ ⟨ρ, fun a ha => hker a ha⟩ a⟩
-
 private lemma pslBT_tau {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {G : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} (S : PSLGraphSetting n K G B)
     {e : Matrix (Fin n) (Fin n) K} (he : e ∈ pslAlg B)
@@ -481,10 +437,10 @@ private lemma pslBT_tau {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
       rw [hae, pslBTg2_star_zero]
     rw [formAdj_mul (RingHom.id K) S.det_isUnit, hstar] at h1
     have h2 : (pslBTg2_star S a : Matrix (Fin n) (Fin n) K) * e = 0 := by
-      rw [pslBTg2_comm B (pslBTg2_star S a) (pslBTg2_star S a).2 e he]
+      rw [pslBPF_pslAlg_comm B (pslBTg2_star S a) (pslBTg2_star S a).2 e he]
       exact h1
     exact (hker (pslBTg2_star S a)).mpr h2
-  obtain ⟨φ, hφ⟩ := pslBTg2_factor π.toRingHom hπ ρ hkerρ
+  obtain ⟨φ, hφ⟩ := tck_factor π.toRingHom hπ ρ hkerρ
   have hφ' : ∀ a : pslAlg B, φ (π a) = π (pslBTg2_star S a) := fun a => hφ a
   have hφφa : ∀ a : pslAlg B, φ (φ (π a)) = π a := by
     intro a
@@ -653,35 +609,6 @@ private lemma pslBTg3_restrict_aux {n : ℕ} {K : Type} [Field K] {B : GL (Fin n
     _ = (x : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ v + (1 - e) *ᵥ v) := by rw [Matrix.mulVec_add]
     _ = (x : Matrix (Fin n) (Fin n) K) *ᵥ v := by rw [hdecomp]
 
-private lemma pslBTg3_gl_solvable_one {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    [FiniteDimensional F V] (h : Module.finrank F V = 1) :
-    Group.IsSolvable (V ≃ₗ[F] V) := by
-  apply Group.isSolvable_of_comm
-  intro f g
-  apply LinearEquiv.ext
-  intro x
-  by_cases hx : x = 0
-  · simp [hx]
-  · have hspan : Submodule.span F {x} = ⊤ := by
-      apply Submodule.eq_top_of_finrank_eq
-      rw [finrank_span_singleton hx, h]
-    have hgx : g x ∈ Submodule.span F {x} := by rw [hspan]; trivial
-    have hfx : f x ∈ Submodule.span F {x} := by rw [hspan]; trivial
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hgx
-    obtain ⟨d, hd⟩ := Submodule.mem_span_singleton.mp hfx
-    have hc' : g x = c • x := hc.symm
-    have hd' : f x = d • x := hd.symm
-    show f (g x) = g (f x)
-    calc f (g x) = f (c • x) := by rw [hc']
-      _ = c • f x := by rw [map_smul]
-      _ = c • (d • x) := by rw [hd']
-      _ = (c * d) • x := by rw [smul_smul]
-      _ = (d * c) • x := by rw [mul_comm]
-      _ = d • (c • x) := by rw [smul_smul]
-      _ = d • g x := by rw [hc']
-      _ = g (d • x) := by rw [map_smul]
-      _ = g (f x) := by rw [hd']
-
 private lemma pslBTg3_gl_solvable_two {F V : Type} [Field F] [Finite F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] [Fintype V] (h : Module.finrank F V = 2)
     (hc : Nat.card F = 2) : Group.IsSolvable (V ≃ₗ[F] V) := by
@@ -709,152 +636,6 @@ private lemma pslBTg3_gl_solvable_two {F V : Type} [Field F] [Finite F] [AddComm
   have : Group.IsSolvable (Equiv.Perm V) :=
     Equiv.Perm.isSolvable (α := V) (by rw [Nat.card_eq_fintype_card, hcardV])
   exact Group.isSolvable_of_isSolvable_injective hactinj
-
-private lemma pslBTg3_hom_trivial_of_perfect {G A : Type} [Group G] [CommGroup A]
-    [Group.IsPerfect G] (f : G →* A) : f = 1 := by
-  rw [← MonoidHom.ker_eq_top_iff]
-  apply top_le_iff.mp
-  rw [← Group.IsPerfect.commutator_eq_top (G := G)]
-  change ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ f.ker
-  rw [Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, mul_comm (f a) (f b),
-    mul_assoc (f b) (f a) ((f a)⁻¹), mul_inv_cancel (f a), mul_one, mul_inv_cancel (f b)]
-
-private lemma pslBTg3_perfect {F : Type} [Field F] [Finite F] [CharP F 2]
-    (k : ℕ) (hk : 2 ≤ k) (hnot : ¬ (k = 2 ∧ Nat.card F = 2)) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin k) F) := by
-  refine CFSG.LinearGroups.special_linear_isPerfect hk ?_
-  by_cases hk3 : 3 ≤ k
-  · exact Or.inl hk3
-  · right
-    have hk2 : k = 2 := by omega
-    have : Fintype F := Fintype.ofFinite F
-    have hcard_ne : Nat.card F ≠ 2 := fun h => hnot ⟨hk2, h⟩
-    have h2 : 2 ≤ Nat.card F := by
-      have := Fintype.one_lt_card (α := F)
-      rw [Nat.card_eq_fintype_card]
-      omega
-    have hcard_ne3 : Nat.card F ≠ 3 := by
-      intro h3
-      have h0 : (Nat.card F : F) = 0 := by
-        rw [Nat.card_eq_fintype_card]
-        exact Nat.cast_card_eq_zero F
-      rw [h3] at h0
-      exact (by norm_num : ¬ 2 ∣ 3) ((CharP.cast_eq_zero_iff F 2 3).mp h0)
-    have hcard_ge : 4 ≤ Nat.card F := by omega
-    have h4 : 4 ≤ (Finset.univ : Finset F).card := by
-      rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-      exact hcard_ge
-    obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := Finset.univ) h4
-    exact ⟨s, hs⟩
-
-private lemma pslBTg3_SL_embed {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {G : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} (S : PSLGraphSetting n K G B)
-    (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (pslAlg B) P)
-    (e : Matrix (Fin n) (Fin n) K) (he : e ∈ P) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2) (k : ℕ),
-      Nat.card F = Nat.card K ^ blockDegree (pslAlg B) e ∧
-      Matrix.rank e = blockDegree (pslAlg B) e * k ∧ 0 < k ∧
-      (Group.IsPerfect (Matrix.SpecialLinearGroup (Fin k) F) →
-        ∃ φ : Matrix.SpecialLinearGroup (Fin k) F →* ↥(pslBlock B e),
-          Function.Injective φ) := by
-  obtain ⟨F, hFld, hAlg, hFin, hChar, π, hM, hT, ψ, -, -, hdim, hcard, -, hrank, hpos, hψinj,
-    -, hψfix, -, hψB⟩ := exists_blockEmbed S.odd rfl ((hP.1 e).1 he)
-  let : Field F := hFld
-  let : Algebra K F := hAlg
-  let : Module F (LinearMap.range e.mulVecLin) := hM
-  let : IsScalarTower K F (LinearMap.range e.mulVecLin) := hT
-  refine ⟨F, hFld, hFin, hChar, Module.finrank F (LinearMap.range e.mulVecLin), hcard, ?_, hpos,
-    ?_⟩
-  · rw [hrank, hdim]
-  · intro hperf
-    have : Module.Finite K (LinearMap.range e.mulVecLin) := Module.Finite.of_finite
-    have : Module.Finite F (LinearMap.range e.mulVecLin) :=
-      Module.Finite.of_restrictScalars_finite K F (LinearMap.range e.mulVecLin)
-    let b : Module.Basis (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F
-        (LinearMap.range e.mulVecLin) := Module.finBasis F (LinearMap.range e.mulVecLin)
-    let A0 : Type := Fin (Module.finrank F (LinearMap.range e.mulVecLin)) → F
-    let iotaBar : Matrix.SpecialLinearGroup
-        (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F →* (A0 ≃ₗ[F] A0) :=
-      ((LinearMap.GeneralLinearGroup.generalLinearEquiv F A0).toMonoidHom).comp
-        ((Matrix.GeneralLinearGroup.toLin).toMonoidHom.comp (Matrix.SpecialLinearGroup.toGL))
-    have hIotaBar : Function.Injective iotaBar := by
-      intro g h hgh
-      exact SpecialLinearGroup.toGL_injective
-        (Matrix.GeneralLinearGroup.toLin.injective
-          ((LinearMap.GeneralLinearGroup.generalLinearEquiv F A0).injective hgh))
-    let c : A0 ≃ₗ[F] LinearMap.range e.mulVecLin := b.equivFun.symm
-    let conjC : (A0 ≃ₗ[F] A0) ≃*
-        (LinearMap.range e.mulVecLin ≃ₗ[F] LinearMap.range e.mulVecLin) :=
-      { toFun := fun e => c.symm.trans (e.trans c)
-        invFun := fun e => c.trans (e.trans c.symm)
-        left_inv := fun e => by
-          apply LinearEquiv.ext
-          intro w
-          simp [LinearEquiv.trans_apply]
-        right_inv := fun e => by
-          apply LinearEquiv.ext
-          intro w
-          simp [LinearEquiv.trans_apply]
-        map_mul' := fun e f => by
-          apply LinearEquiv.ext
-          intro w
-          simp [LinearEquiv.trans_apply] }
-    let iota : Matrix.SpecialLinearGroup
-        (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F →*
-        (LinearMap.range e.mulVecLin ≃ₗ[F] LinearMap.range e.mulVecLin) :=
-      conjC.toMonoidHom.comp iotaBar
-    have hIo : Function.Injective iota := conjC.injective.comp hIotaBar
-    let A : Matrix.SpecialLinearGroup (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F →*
-        GL (Fin n) K := ψ.comp iota
-    have : Group.IsPerfect
-        (Matrix.SpecialLinearGroup (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F) :=
-      hperf
-    have htriv : (Matrix.GeneralLinearGroup.det.comp A) = 1 :=
-      pslBTg3_hom_trivial_of_perfect (Matrix.GeneralLinearGroup.det.comp A)
-    have hdet : ∀ g : Matrix.SpecialLinearGroup
-        (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F,
-        (A g : Matrix (Fin n) (Fin n) K).det = 1 := by
-      intro g
-      have h := congrArg (fun f : Matrix.SpecialLinearGroup
-          (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F →* Kˣ => f g) htriv
-      simpa using congrArg Units.val h
-    let slgHom : Matrix.SpecialLinearGroup
-        (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F →*
-        Matrix.SpecialLinearGroup (Fin n) K :=
-      { toFun := fun g => ⟨(A g : Matrix (Fin n) (Fin n) K), hdet g⟩
-        map_one' := by
-          apply Subtype.ext
-          rw [Matrix.SpecialLinearGroup.coe_one]
-          exact congrArg (fun x : GL (Fin n) K => (x : Matrix (Fin n) (Fin n) K)) (map_one A)
-        map_mul' := fun g h => by
-          apply Subtype.ext
-          exact congrArg (fun x : GL (Fin n) K => (x : Matrix (Fin n) (Fin n) K))
-            (map_mul A g h) }
-    have hmemP : ∀ g, slgHom g ∈ pslBlock B e := by
-      intro g
-      refine Subgroup.mem_comap.mpr (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
-      · rw [Subgroup.mem_centralizer_iff]
-        intro hB hBhB
-        rw [Set.mem_singleton_iff] at hBhB
-        subst hB
-        apply Units.ext
-        rw [Units.val_mul, Units.val_mul]
-        exact (hψB (iota g)).symm
-      · exact hψfix (iota g)
-    let φ : Matrix.SpecialLinearGroup
-        (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F →* ↥(pslBlock B e) :=
-      { toFun := fun g => ⟨slgHom g, hmemP g⟩
-        map_one' := Subtype.ext (map_one slgHom)
-        map_mul' := fun g h => Subtype.ext (map_mul slgHom g h) }
-    refine ⟨φ, ?_⟩
-    intro g h hgh
-    have h1 : slgHom g = slgHom h := congrArg Subtype.val hgh
-    have h2 : A g = A h := Units.ext
-      (congrArg (fun x : Matrix.SpecialLinearGroup (Fin n) K =>
-        (x : Matrix (Fin n) (Fin n) K)) h1)
-    exact hIo (hψinj h2)
 
 private lemma pslBTg3_small_solvable {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {G : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} (S : PSLGraphSetting n K G B)
@@ -934,7 +715,7 @@ private lemma pslBTg3_small_solvable {n : ℕ} {K : Type} [Field K] [Finite K] [
   have : Group.IsSolvable
       (LinearMap.range e.mulVecLin ≃ₗ[F] LinearMap.range e.mulVecLin) := by
     rcases hk with h1 | ⟨h2, hc2⟩
-    · exact pslBTg3_gl_solvable_one h1
+    · exact psuKg3_gl_solvable_one h1
     · exact pslBTg3_gl_solvable_two h2 hc2
   exact Group.isSolvable_of_isSolvable_injective hχinj
 
@@ -969,7 +750,7 @@ private lemma pslBT_nonsolvable_params {n : ℕ} {K : Type} [Field K] [Finite K]
       Or.inr ⟨by rw [hrank, hk]; ring, by rw [← hcard]; exact hF2⟩
     exact hns (pslBTg3_small_solvable S P hP e he hsmall)
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin k) F) :=
-    pslBTg3_perfect k hk2 hnot
+    pslB2d_perfect k hk2 hnot
   obtain ⟨φ, hφinj⟩ := hφ hperf
   exact ⟨F, hFld, hFin, hChar, k, hcard, hrank, hk2, hnot, φ, hφinj⟩
 
@@ -986,39 +767,9 @@ private lemma pslBT_isUnitaryInvolution {F : Type} [Field F] [Finite F]
   exact CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALang.isUnitaryInvolution_of_involution
     hτ1 hτ2
 
-private lemma pslBT_traceTransfer {K F V : Type} [Field K] [Finite K] [Field F] [Finite F]
-    [Algebra K F] [AddCommGroup V] [Module K V] [Module F V] [IsScalarTower K F V]
-    (σ : K →+* K) (τ : F ≃+* F)
-    (hσσ : ∀ c, σ (σ c) = c) (hττ : ∀ x, τ (τ x) = x)
-    (hτσ : ∀ c : K, τ (algebraMap K F c) = algebraMap K F (σ c))
-    (hK : V → V → K)
-    (hKaddL : ∀ x y z, hK (x + y) z = hK x z + hK y z)
-    (hKaddR : ∀ x y z, hK x (y + z) = hK x y + hK x z)
-    (hKsmulR : ∀ (c : K) x y, hK x (c • y) = c * hK x y)
-    (hKherm : ∀ x y, hK x y = σ (hK y x))
-    (hKnd : ∀ x, (∀ y, hK x y = 0) → x = 0)
-    (hKF : ∀ (a : F) x y, hK (a • x) y = hK x (τ a • y)) :
-    ∃ H : V → V → F,
-      (∀ x y z, H (x + y) z = H x z + H y z) ∧ (∀ x y z, H x (y + z) = H x y + H x z) ∧
-      (∀ (a : F) x y, H (a • x) y = τ a * H x y) ∧ (∀ (a : F) x y, H x (a • y) = a * H x y) ∧
-      (∀ x y, H x y = τ (H y x)) ∧ (∀ x, (∀ y, H x y = 0) → x = 0) ∧
-      (∀ x y, hK x y = Algebra.trace K F (H x y)) :=
-  exists_hermTransfer σ τ hσσ hττ hτσ hK hKaddL hKaddR hKsmulR hKherm hKnd hKF
-
 private def pslBTg4_h {n : ℕ} {K : Type} [Field K] (G : Matrix (Fin n) (Fin n) K)
     (u v : Fin n → K) : K :=
   u ⬝ᵥ G *ᵥ v
-
-private lemma pslBTg4_hom_trivial_of_perfect {G A : Type} [Group G] [CommGroup A]
-    [Group.IsPerfect G] (f : G →* A) : f = 1 := by
-  rw [← MonoidHom.ker_eq_top_iff]
-  apply top_le_iff.mp
-  rw [← Group.IsPerfect.commutator_eq_top (G := G)]
-  change ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ f.ker
-  rw [Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, mul_comm (f a) (f b),
-    mul_assoc (f b) (f a) ((f a)⁻¹), mul_inv_cancel (f a), mul_one, mul_inv_cancel (f b)]
 
 private lemma pslBTg4_transpose_mul_of_formAdj_inv {n : ℕ} {K : Type} [Field K]
     {G : Matrix (Fin n) (Fin n) K} (hG : IsUnit G.det) (X : GL (Fin n) K)
@@ -1051,44 +802,6 @@ private lemma pslBTg4_h_preserved {n : ℕ} {K : Type} [Field K]
   unfold pslBTg4_h
   rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose X u,
     Matrix.vecMul_vecMul, ← Matrix.mul_assoc, hX, Matrix.dotProduct_mulVec]
-
-private lemma pslBTg4_trace_ext {K F : Type} [Field K] [Field F] [Algebra K F]
-    [FiniteDimensional K F] [Algebra.IsSeparable K F] {z z' : F}
-    (h : ∀ c : F, Algebra.trace K F (c * z) = Algebra.trace K F (c * z')) : z = z' := by
-  have hzero : ∀ c : F, Algebra.trace K F (c * (z - z')) = 0 := by
-    intro c
-    rw [mul_sub, map_sub, h c, sub_self]
-  have hz : z - z' = 0 := by
-    let D : F ≃ₗ[K] Module.Dual K F :=
-      (Algebra.traceForm K F).toDual (traceForm_nondegenerate K F)
-    have hD : D (z - z') = 0 := by
-      ext c
-      rw [LinearMap.BilinForm.toDual_def, Algebra.traceForm_apply, mul_comm]
-      exact hzero c
-    exact D.injective (by rw [hD, map_zero])
-  exact sub_eq_zero.mp hz
-
-private lemma pslBTg4_H_preserved {K F V : Type} [Field K] [Field F] [Algebra K F]
-    [FiniteDimensional K F] [Algebra.IsSeparable K F] [AddCommGroup V] [Module F V]
-    (τ : F ≃+* F) (hK : V → V → K) (H : V → V → F)
-    (htrace : ∀ x y, hK x y = Algebra.trace K F (H x y))
-    (hHsmulL : ∀ (a : F) x y, H (a • x) y = τ a * H x y)
-    (hHsmulR : ∀ (a : F) x y, H x (a • y) = a * H x y)
-    (hKF : ∀ (a : F) x y, hK (a • x) y = hK x (τ a • y))
-    (g : V ≃ₗ[F] V) (hpres : ∀ x y, hK (g x) (g y) = hK x y) :
-    ∀ x y, H (g x) (g y) = H x y := by
-  intro x y
-  apply pslBTg4_trace_ext (K := K) (F := F)
-  intro c
-  obtain ⟨a, rfl⟩ := τ.surjective c
-  calc Algebra.trace K F (τ a * H (g x) (g y))
-      = Algebra.trace K F (H (a • g x) (g y)) := by rw [hHsmulL]
-    _ = hK (a • g x) (g y) := (htrace (a • g x) (g y)).symm
-    _ = hK (g (a • x)) (g y) := by rw [map_smul]
-    _ = hK (a • x) y := hpres (a • x) y
-    _ = hK x (τ a • y) := hKF a x y
-    _ = Algebra.trace K F (H x (τ a • y)) := htrace x (τ a • y)
-    _ = Algebra.trace K F (τ a * H x y) := by rw [hHsmulR]
 
 private lemma pslBTg4_range_perfect {G H : Type} [Group G] [Group H] (f : G →* H)
     [Group.IsPerfect G] : Group.IsPerfect ↥(MonoidHom.range f) :=
@@ -1142,7 +855,7 @@ private lemma pslBTg4_copy_contra {n : ℕ} {K : Type} [Field K] [Finite K] [Cha
   let A : Matrix.SpecialLinearGroup (Fin (Module.finrank F (LinearMap.range e.mulVecLin))) F →*
       GL (Fin n) K := ψ.comp iota
   have htriv : Matrix.GeneralLinearGroup.det.comp A = 1 :=
-    pslBTg4_hom_trivial_of_perfect (Matrix.GeneralLinearGroup.det.comp A)
+    pslB2d_hom_trivial_of_perfect (Matrix.GeneralLinearGroup.det.comp A)
   have hdet : ∀ g, (A g : Matrix (Fin n) (Fin n) K).det = 1 := by
     intro g
     have h := congrArg (fun f : Matrix.SpecialLinearGroup
@@ -1219,10 +932,6 @@ private lemma pslBTg4_copy_contra {n : ℕ} {K : Type} [Field K] [Finite K] [Cha
   exact htnot (fun x y => by
     have h := hHpresg g0 x y
     rwa [hiota] at h)
-
-private lemma pslBTg4_dotProduct_smul {n : ℕ} {K : Type} [Field K] (c : K) (u w : Fin n → K) :
-    u ⬝ᵥ (c • w) = c * (u ⬝ᵥ w) := by
-  rw [dotProduct_comm u (c • w), smul_dotProduct, dotProduct_comm w u, smul_eq_mul]
 
 private lemma pslBTg4_h_addL {n : ℕ} {K : Type} [Field K] (G : Matrix (Fin n) (Fin n) K)
     (x y z : Fin n → K) : pslBTg4_h G (x + y) z = pslBTg4_h G x z + pslBTg4_h G y z := by
@@ -1364,7 +1073,7 @@ private lemma pslBTg4_trace_form {n : ℕ} {K : Type} [Field K] [Finite K] [Char
     rw [hx, hy]
     exact pslBTg4_h_adj S.det_isUnit (a0 : Matrix (Fin n) (Fin n) K) (x : Fin n → K)
       (y : Fin n → K)
-  exact pslBT_traceTransfer (σ := RingHom.id K) (τ := τ) (hσσ := fun c => rfl) (hττ := hττ)
+  exact exists_hermTransfer (σ := RingHom.id K) (τ := τ) (hσσ := fun c => rfl) (hττ := hττ)
     (hτσ := hτσ)
     (hK := fun (x y : LinearMap.range e.mulVecLin) => pslBTg4_h G (x : Fin n → K) (y : Fin n → K))
     (hKaddL := fun x y z => pslBTg4_h_addL G _ _ _)
@@ -1373,18 +1082,6 @@ private lemma pslBTg4_trace_form {n : ℕ} {K : Type} [Field K] [Finite K] [Char
     (hKherm := fun x y => pslBTg4_h_herm S.symm _ _)
     (hKnd := fun x hx => pslBTg4_h_nd S.det_isUnit hee hstar _ hx)
     (hKF := hKF)
-
-private lemma pslBTg4_pslAlg_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ pslAlg B, ∀ b ∈ pslAlg B, a * b = b * a := by
-  have hcommS : (Units.val '' ({B} : Set (GL (Fin n) K)) :
-      Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs hs'
-    rw [hs, hs']
-  have : IsMulCommutative (pslAlg B) := Algebra.isMulCommutative_adjoin K hcommS
-  intro a ha b hb
-  have h := mul_comm' (⟨a, ha⟩ : pslAlg B) (⟨b, hb⟩ : pslAlg B)
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
 
 private lemma pslBTg4_sl_perfect {F F' : Type} [Field F] [Finite F] [CharP F 2]
     (k : ℕ) (hk2 : 2 ≤ k)
@@ -1433,7 +1130,7 @@ private lemma pslBTg4_tauI_pi {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K
     pslGraph_star_mem S (a : Matrix (Fin n) (Fin n) K) a.2
   have hcomm : e * formAdj (RingHom.id K) G (a : Matrix (Fin n) (Fin n) K) =
       formAdj (RingHom.id K) G (a : Matrix (Fin n) (Fin n) K) * e :=
-    pslBTg4_pslAlg_comm B e heB _ hstara
+    pslBPF_pslAlg_comm B e heB _ hstara
   have hfa : formAdj (RingHom.id K) G ((a : Matrix (Fin n) (Fin n) K) * e) =
       formAdj (RingHom.id K) G (a : Matrix (Fin n) (Fin n) K) * e := by
     rw [Geo.formAdj_mul (RingHom.id K) S.det_isUnit (a : Matrix (Fin n) (Fin n) K) e, hstar, hcomm]
@@ -1523,7 +1220,7 @@ private lemma pslBT_II_perfect_eq_bot {n : ℕ} {K : Type} [Field K] [Finite K] 
       have h := hker0
       rwa [Matrix.sub_mul, sub_eq_zero] at h
     have hcommstar : e * formAdj (RingHom.id K) G a = formAdj (RingHom.id K) G a * e :=
-      pslBTg4_pslAlg_comm B e ((hP.1 e).mp he).1 (formAdj (RingHom.id K) G a)
+      pslBPF_pslAlg_comm B e ((hP.1 e).mp he).1 (formAdj (RingHom.id K) G a)
         (pslGraph_star_mem S a ha)
     have hform : formAdj (RingHom.id K) G (a * e) = formAdj (RingHom.id K) G a * e := by
       rw [Geo.formAdj_mul (RingHom.id K) S.det_isUnit a e, hstar, hcommstar]

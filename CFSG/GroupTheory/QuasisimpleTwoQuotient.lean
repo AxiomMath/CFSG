@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.SteinbergBKPNilpotentQuotientCore
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.IndexNormalSup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -33,12 +35,6 @@ abbrev twoQuotientKY (K S : Subgroup H) (h : (twoQuotientC K S).Normal) :
 abbrev twoQuotientSY (K S : Subgroup H) (h : (twoQuotientC K S).Normal) :
     Subgroup (twoQuotientY K S h) :=
   (S.subgroupOf (K ⊔ S)).map (twoQuotientPi K S h)
-
-omit [Finite H] in
-theorem twoQuotientK_normal (hSK : S ≤ Subgroup.normalizer (K : Set H)) :
-    (K.subgroupOf (K ⊔ S)).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (le_sup_left : K ≤ K ⊔ S)).mpr
-    (sup_le Subgroup.le_normalizer hSK)
 
 omit [Finite H] in
 theorem twoQuotientC_normal (hSK : S ≤ Subgroup.normalizer (K : Set H)) :
@@ -194,7 +190,7 @@ theorem twoQuotientKY_normal (hSK : S ≤ Subgroup.normalizer (K : Set H)) :
     letI : (twoQuotientC K S).Normal := twoQuotientC_normal hSK
     (twoQuotientKY K S (twoQuotientC_normal hSK)).Normal := by
   let : (twoQuotientC K S).Normal := twoQuotientC_normal hSK
-  exact (twoQuotientK_normal hSK).map _ (QuotientGroup.mk'_surjective _)
+  exact (normal_subgroupOf_sup hSK).map _ (QuotientGroup.mk'_surjective _)
 
 
 omit [Finite H] in
@@ -223,7 +219,7 @@ theorem twoQuotientY_quotient_KY_isPGroup (hS : IsPGroup 2 S)
   let π := QuotientGroup.mk' C
   let K_Y : Subgroup Y := (K.subgroupOf J).map π
   let S_Y : Subgroup Y := (S.subgroupOf J).map π
-  have hKJ : (K.subgroupOf J).Normal := twoQuotientK_normal hSK
+  have hKJ : (K.subgroupOf J).Normal := normal_subgroupOf_sup hSK
   have : (K.subgroupOf J).Normal := hKJ
   have hKY : K_Y.Normal := twoQuotientKY_normal hSK
   have hsup : (K.subgroupOf J) ⊔ (S.subgroupOf J) = ⊤ := by
@@ -271,7 +267,7 @@ theorem twoQuotientSY_sylow (hS : IsPGroup 2 S)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let J := K ⊔ S
   let C := twoQuotientC K S
-  have hKJ : (K.subgroupOf J).Normal := twoQuotientK_normal hSK
+  have hKJ : (K.subgroupOf J).Normal := normal_subgroupOf_sup hSK
   have hsup : (K.subgroupOf J) ⊔ (S.subgroupOf J) = ⊤ := by
     rw [← Subgroup.subgroupOf_sup (le_sup_left : K ≤ J) (le_sup_right : S ≤ J),
       Subgroup.subgroupOf_self]
@@ -393,7 +389,7 @@ theorem twoQuotient_centralizer_eq_center (hZ : Odd (Nat.card (Subgroup.center �
   have hKYn : K_Y.Normal := twoQuotientKY_normal hSK
   have hCYn : CY.Normal := Subgroup.normal_centralizer
   have hCYinf : CY ⊓ K_Y = Z := by
-    rw [inf_comm, CFSG.GroupTheory.inf_centralizer_eq_map_center K_Y]
+    rw [inf_comm, inf_centralizer_self_eq K_Y]
   have hZodd : Odd (Nat.card Z) := by
     have hcardZ : Nat.card Z = Nat.card (Subgroup.center ↥K_Y) :=
       Subgroup.card_map_of_injective K_Y.subtype_injective

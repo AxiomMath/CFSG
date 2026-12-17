@@ -23,12 +23,6 @@ variable {K : Type} [Field K]
 
 local notation "M2" => Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K
 
-theorem multiplier_scalarGsp (b : Kˣ) : multiplier 2 K (scalarGsp b : gsp 2 K) = b * b := by
-  apply multiplier_eq
-  rw [coe_scalarGsp, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_transpose,
-    ← Matrix.smul_one_eq_diagonal, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
-    Matrix.mul_one, smul_smul, Units.val_mul]
-
 theorem multiplier_gspFieldMap (σ : K ≃+* K) (A : gsp 2 K) :
     multiplier 2 K (gspFieldMap σ A) = Units.map (σ : K →* K) (multiplier 2 K A) := by
   apply multiplier_eq

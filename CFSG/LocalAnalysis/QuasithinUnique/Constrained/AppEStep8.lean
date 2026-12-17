@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,7 +22,7 @@ include D
 
 theorem blockU0_eq : blockU0 S L = blockU L ⊔ conjSubgroup (blockU L) t := by
   refine le_antisymm (iSup_le fun s => ?_)
-    (sup_le (C56.le_conjJoin _ (one_mem _)) (conjR_le_conjJoin' D.ht))
+    (sup_le (C56.le_conjJoin _ (one_mem _)) (YG.DoubleA3.conjR_le_conjJoin' D.ht))
   have e : (blockU L).map (MulAut.conj (s : G)).toMonoidHom = conjSubgroup (blockU L) (s : G)⁻¹ := by
     simp [conjSubgroup, inv_inv]
   rw [e]
@@ -34,20 +37,20 @@ theorem pCoreOf_K_le : pCoreOf 2 (conjJoin S L) ≤ blockQ L ⊔ blockQ (conjR L
     CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _
   have hNK : pCoreOf 2 (conjJoin S L) ≤ conjJoin S L :=
     CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _
-  have hLK : L ≤ conjJoin S L := L_le_K (S := S) (L := L)
+  have hLK : L ≤ conjJoin S L := L246Double.le_conjJoin_self (S := S) (K := L)
   have hL₂K : conjR L t ≤ conjJoin S L := D.L₂_le_K
   have hNL : pCoreOf 2 (conjJoin S L) ⊓ L ≤ blockQ L :=
     C1.le_pCoreOf_of_normalized inf_le_right
-      (fun g hg => C5.mem_normalizer_inf (hNn (hLK hg)) (Subgroup.le_normalizer hg))
+      (fun g hg => mem_normalizer_inf_of_mem (hNn (hLK hg)) (Subgroup.le_normalizer hg))
       (hN2.to_le inf_le_left)
   have hNL₂ : pCoreOf 2 (conjJoin S L) ⊓ conjR L t ≤ blockQ (conjR L t) :=
     C1.le_pCoreOf_of_normalized inf_le_right
-      (fun g hg => C5.mem_normalizer_inf (hNn (hL₂K hg)) (Subgroup.le_normalizer hg))
+      (fun g hg => mem_normalizer_inf_of_mem (hNn (hL₂K hg)) (Subgroup.le_normalizer hg))
       (hN2.to_le inf_le_left)
   intro y hy
   have hyK : y ∈ conjJoin S L := hNK hy
   have hLN : L ≤ normalizer ((conjR L t : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute fun u hu a ha => D.comm_elem u hu a ha
+    shift_le_normalizer_of_comm fun u hu a ha => D.comm_elem u hu a ha
   have hyK' : y ∈ ((L ⊔ conjR L t : Subgroup G) : Set G) := by
     rw [← D.hjoin]; exact hyK
   rw [Subgroup.coe_mul_of_left_le_normalizer_right L (conjR L t) hLN] at hyK'
@@ -120,8 +123,8 @@ theorem blockQ_le_blockU : blockQ L ≤ blockU L := by
     exact sup_le P.X_le_B P.Y_le_B
   have hLXB : L ⊔ pCoreOf 2 H ≤ L ⊔ baum S := sup_le le_sup_left (hOB.trans le_sup_right)
   have hBN : L ⊔ baum S ≤ normalizer ((L ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
-    refine sup_le (fun g hg => C1.mem_normalizer_sup (Subgroup.le_normalizer hg) (hLO hg))
-      (fun g hg => C1.mem_normalizer_sup (P.D.baum_le_normalizer hg) (hBO hg))
+    refine sup_le (fun g hg => mem_normalizer_sup' (Subgroup.le_normalizer hg) (hLO hg))
+      (fun g hg => mem_normalizer_sup' (P.D.baum_le_normalizer hg) (hBO hg))
   have hP : IsSylowTwoOf (baum S ⊓ (L ⊔ pCoreOf 2 H)) (L ⊔ pCoreOf 2 H) :=
     RankOneRecog.isSylowTwoOf_inf_of_subnormal P.D.isSylowTwoOf_baum hLXB
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hLXB).mpr hBN).isSubnormal
@@ -144,7 +147,7 @@ theorem blockQ_le_blockU : blockQ L ≤ blockU L := by
     refine le_antisymm (sup_le hCP (le_inf hOB le_sup_right)) fun g hg => ?_
     obtain ⟨hgB, hgX⟩ := hg
     rw [hBeq] at hgB
-    obtain ⟨a, ha, q', hq', rfl⟩ := C5.mem_sup_of_le_normalizer (fun g hg => hBO (hXuB hg)) hgB
+    obtain ⟨a, ha, q', hq', rfl⟩ := mem_sup_of_normalizer (fun g hg => hBO (hXuB hg)) hgB
     have haX : a ∈ L ⊔ pCoreOf 2 H := by
       have := Subgroup.mul_mem _ hgX (Subgroup.inv_mem _ (Subgroup.mem_sup_right hq'))
       simpa using this
@@ -165,11 +168,11 @@ theorem blockQ_le_blockU : blockQ L ≤ blockU L := by
 
 theorem pCoreOf_conjJoin_eq : blockU0 S L = pCoreOf 2 (conjJoin S L) := by
   rw [P.D.blockU0_eq]
-  have hU₁ : blockU L = blockQ L := le_antisymm (C1.blockU_le_blockQ P.D.hL) P.blockQ_le_blockU
+  have hU₁ : blockU L = blockQ L := le_antisymm (H13.Ch4.G2Ru.blockU_le_blockQ P.D.hL) P.blockQ_le_blockU
   have hU₂ : conjSubgroup (blockU L) t = blockQ (conjR L t) := by
     rw [hU₁]; exact C5.conjSubgroup_pCoreOf 2 L t
   have hU₁K : blockU L ≤ pCoreOf 2 (conjJoin S L) :=
-    (C1.blockU_le_blockQ P.D.hL).trans (C56.blockQ_le_pCoreOf_conjJoin P.D.hcs)
+    (H13.Ch4.G2Ru.blockU_le_blockQ P.D.hL).trans (C56.blockQ_le_pCoreOf_conjJoin P.D.hcs)
   refine le_antisymm (sup_le hU₁K ?_) ?_
   · have h := C5.conjSubgroup_mono hU₁K t
     rwa [C5.conjSubgroup_pCoreOf, C5.conjSubgroup_eq_self

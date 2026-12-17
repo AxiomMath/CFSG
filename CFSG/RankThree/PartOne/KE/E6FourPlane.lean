@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E6FourCore
 public import CFSG.RankThree.PartOne.KE.E8FiveData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -27,7 +29,7 @@ theorem inner_core_preimage {C : Type*} [Group C] [Finite C] {p : ℕ} (hp : p.P
       ∃ v ∈ V, MulAut.conj (v : C) = q := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set Int : C →* MulAut C := MulAut.conj with hInt
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
       B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
@@ -125,7 +127,7 @@ theorem e6_four_inner_trivial (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
   have hC : Subgroup.center (adjointGroup .E6 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   have hinj0 : Function.Injective (rootDiagUnitHom .E6 L) := rootDiagUnit_injective
   let φ : A₀ →* ModGL .E6 L := (MulAut.conj g0⁻¹).toMonoidHom.comp
     ((adjEmb .E6 K L).comp ((MulAut.conj c).toMonoidHom.comp A₀.subtype))
@@ -149,7 +151,7 @@ theorem e6_four_inner_trivial (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => ?_
+    refine exists_ne_one_ker hp hA₀ χ fun q => ?_
     have h1 : rootDiagUnit .E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -260,7 +262,7 @@ theorem e6_four_exists_nonregular (K : Type) [Field K] [Finite K] {ℓ f : ℕ} 
     { toFun := fun q => β q i
       map_one' := by rw [hβone]; rfl
       map_mul' := fun q q' => by rw [hβmul]; rfl }
-  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => by
+  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker hp hA₀ χ fun q => by
     have h1 : rootDiagUnit .E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -340,7 +342,7 @@ theorem e6_four_hI (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime
   have hC : Subgroup.center (adjointGroup .E6 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .E6 K) :=
     A.comap (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)) = A := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchLocal
 public import CFSG.CharacterTheory.Semidihedral.SimpleLayerFrontierLinear
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_unitaryLocalData {G : Type} [Group G] [Finite G] [IsSimpleGroup G
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (κ : C t →* Equiv.Perm (Omega F)),
       UnitaryLocalData t p f F κ := by
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   have hz : (fS (z n) : G) = t := by
     rw [ht, z, map_pow, SubmonoidClass.coe_pow]
     rfl

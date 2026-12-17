@@ -10,6 +10,7 @@ public import Certificates.Certificate3064
 public import CFSG.Monster.B.TwoA.Base.SevenPairAInputs
 public import Certificates.Data.CFSGNative.Mathieu.M24
 public import Certificates.Data.CFSGNative.Mathieu.M22
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem closure_unitW3 : Subgroup.closure (unitW3 '' {k | k < 5}) = ⊤
   have h := ncard_orbit_of_natCertOK glCert3_ok hact hinj
   rw [glCert3_size, decMat_codeMat3] at h
   apply Subgroup.eq_top_of_le_card
-  rw [natCard_GL_three']
+  rw [card_GL_three_two]
   have h3 := MulAction.index_stabilizer (Subgroup.closure (unitW3 '' {k | k < 5}))
     (1 : Matrix (Fin 3) (Fin 3) (ZMod 2))
   rw [h] at h3

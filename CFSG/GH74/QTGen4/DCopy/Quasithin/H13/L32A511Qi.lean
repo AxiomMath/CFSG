@@ -32,7 +32,7 @@ theorem lemma14_5_11Core_holds_F4 : Lemma14_5_11Core_F4 := by
   have hTCQ : T ⊓ Subgroup.centralizer (vH T L V V₂ Y : Set G) ≤ pCoreOf 2 (xL L V₂ ⊔ T) :=
     fun t ht => C.inf_xT_le'_F4 hXS3 ⟨Subgroup.mem_sup_right ht.1, ht.2⟩
   have hQT : pCoreOf 2 (xL L V₂ ⊔ T) ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (C.isSylowTwoOf_T_F4 (K := xL L V₂ ⊔ T) le_sup_right)
+    F53Push.pCoreOf_le_of_sylow (C.isSylowTwoOf_T_F4 (K := xL L V₂ ⊔ T) le_sup_right)
   have hTQ2 : (pCoreOf 2 (xL L V₂ ⊔ T)).relIndex T = 2 := C.relIndex_pCoreOf_xT_F4 hXS3
   obtain ⟨A, hAT, hAe, hmax, hAQ⟩ := C.exists_offender_F4 hX1
   have hcard := C.card_le_mul_F4 hQ hAT hAe hmax
@@ -75,7 +75,7 @@ theorem lemma14_5_11Core_holds_F4 : Lemma14_5_11Core_F4 := by
     have h2 : x * q * x⁻¹ ∉ CW := fun h =>
       hqC ((Subgroup.mem_normalizer_iff.mp (hHC (hXT hx)) q).mpr h)
     exact hmul _ h1 _ (Q.inv_mem hqQ) h2 (fun h => hqC (by simpa using CW.inv_mem h))
-  obtain ⟨s, hsA, hsQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨s, hsA, hsQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hAH : A ≤ H := hAT.trans hTH
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -119,7 +119,7 @@ theorem lemma14_5_11Core_holds_F4 : Lemma14_5_11Core_F4 := by
         intro h
         rw [Subgroup.relIndex_eq_one.mpr h, one_mul] at h5
         omega
-      obtain ⟨c, hcAQ, hcC⟩ := IsConcreteLE.not_le_iff_exists.mp h6
+      obtain ⟨c, hcAQ, hcC⟩ := not_le_iff_exists_mem_notMem.mp h6
       have hcC' : c ∉ CW := fun h => hcC ⟨hcAQ.1, h⟩
       refine ⟨c, hcAQ.1, Or.inr ⟨hcAQ.2, hcC'⟩, Or.inr ⟨hcC', ?_⟩⟩
       rw [h4] at hcard

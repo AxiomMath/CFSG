@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D15
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D14
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,8 +40,8 @@ theorem MinCounter.sylowNormalizes (h22 : Asc76Lemma22) {S : Subgroup G} (hM : M
     (G := (J ⊓ normalizer (K : Set G) : Subgroup G)) 2 (even_iff_two_dvd.mp heven)
   rw [Subgroup.orderOf_mk] at hv₀2
   have hv₀P : IsPGroup 2 (zpowers v₀) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, ← hv₀2, pow_orderOf_eq_one])
-  obtain ⟨V, hV, hv₀V⟩ := exists_isSylowOf_le hv₀P ((zpowers_le).mpr hv₀)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, ← hv₀2, pow_orderOf_eq_one])
+  obtain ⟨V, hV, hv₀V⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hv₀P ((zpowers_le).mpr hv₀)
   have hV1 : V ≠ ⊥ := by
     intro h
     have := hv₀V (mem_zpowers v₀)
@@ -71,7 +72,7 @@ theorem MinCounter.sylowNormalizes (h22 : Asc76Lemma22) {S : Subgroup G} (hM : M
       (hV.le.trans inf_le_left) hV.isPGroup hVc hcardV
     have hP : IsPGroup 2 (V ⊔ R : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' hV.isPGroup hR.isPGroup hVR
-    obtain ⟨S', hS', hPS'⟩ := exists_isSylowOf_le hP (le_top : V ⊔ R ≤ ⊤)
+    obtain ⟨S', hS', hPS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP (le_top : V ⊔ R ≤ ⊤)
     have hRW' : R ≤ normalizer (sec4W Ω S' : Set G) :=
       (le_sup_right.trans hPS').trans (le_normalizer_sec4W hΩ.conj_mem S')
     have hUW' : U ≤ sec4W Ω S' := rot_le_sec4W hΩ hS' hK hR hU hRW'
@@ -114,7 +115,7 @@ theorem MinCounter.sylowNormalizes (h22 : Asc76Lemma22) {S : Subgroup G} (hM : M
     have hnadj : ¬ DStarAdj Ω K J := by
       rintro ⟨-, -, ⟨T', V', hT', hV', hV'K⟩, -⟩
       have hV'2 : IsPGroup 2 V' := hV'.isPGroup.to_le hV'.le
-      obtain ⟨V'', hV'', hV'V''⟩ := exists_isSylowOf_le hV'2
+      obtain ⟨V'', hV'', hV'V''⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV'2
         (le_inf (hV'.le.trans hT'.le) hV'K)
       have hle : Nat.card V' ≤ Nat.card V'' := card_le_of_le hV'V''
       have heq : Nat.card V'' = Nat.card V := by rw [hV''.card_eq, hV.card_eq]
@@ -131,18 +132,18 @@ theorem MinCounter.sylowNormalizes (h22 : Asc76Lemma22) {S : Subgroup G} (hM : M
     have hzJ : z ∈ normalizer (J : Set G) :=
       Sec4.centralizer_le_normalizer (Assumption41.tightlyEmbedded hΩ hJ) hv₀J hv₀1 hv₀v₀ hzv
     have hzP : IsPGroup 2 (zpowers z) :=
-      isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hzz)
+      GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hzz)
     obtain ⟨T', hT', hzT'⟩ := exists_isSylowOf_normalized hzP ((zpowers_le).mpr hzJ)
     obtain ⟨V', hV'⟩ := Assumption41.exists_rot hΩ hJ hT'
     have hzinv := conj_eq_inv_of_not_dStarAdj h22 hΩ hK hJ (fun h => hnadj h.symm) hzK hz1
       hzz hzJ hT' hV' (hzT' (mem_zpowers z))
     have hP : IsPGroup 2 (zpowers z ⊔ T' : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' hzP hT'.isPGroup hzT'
-    obtain ⟨S'', hS'', hPS''⟩ := exists_isSylowOf_le hP (le_top : zpowers z ⊔ T' ≤ ⊤)
+    obtain ⟨S'', hS'', hPS''⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP (le_top : zpowers z ⊔ T' ≤ ⊤)
     have hV'W : V' ≤ sec4W Ω S'' :=
       le_sec4W ((hV'.le.trans le_sup_right).trans hPS'') (isRot_of hJ hT' hV')
     have hzW := hZ2 S'' hS'' z ⟨K, hK, R, U, hR, hU, hzU, hz1, hzz⟩
-      ((le_normalizer_sec4W hΩ.conj_mem S'') (hPS'' (mem_sup_left (mem_zpowers z))))
+      ((le_normalizer_sec4W hΩ.conj_mem S'') (hPS'' (Subgroup.mem_sup_left (mem_zpowers z))))
     obtain ⟨ρ, hρ, hρo⟩ := hV'.exists_gen
     have hρV' : ρ ∈ V' := hρ ▸ mem_zpowers ρ
     apply hV'.gen_mul_self_ne_one hρo

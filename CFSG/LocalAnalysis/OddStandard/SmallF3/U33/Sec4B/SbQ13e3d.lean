@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13e3a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13e0c
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,12 +13,6 @@ open scoped Pointwise
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private lemma q13e_commutator_mul_left_of_comm {a b x : G} (h : Commute b x) :
-    ⁅a * b, x⁆ = ⁅a, x⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, h.commutator_eq]
-  group
 
 theorem q13e_kap_mul_CLP (h : Q13Om t L S x₁ x₂ lam rho tau om) (hD : Q13D t x₁ x₂ lam rho tau om) :
     ∀ k ∈ q13CLP t tau x₁ x₂ rho om, ∀ g ∈ q13L t tau x₁ x₂ rho om,
@@ -44,7 +39,7 @@ theorem q13e_kap_conj_CLP (h : Q13Om t L S x₁ x₂ lam rho tau om)
   have h1 : g * ⁅t, k⁆ * g⁻¹ = ⁅t * ⁅t, g⁆, g * k * g⁻¹⁆ := by
     rw [conjugate_commutatorElement (g₁ := t) (g₂ := k) (g₃ := g), q13e_conj_t h g]
   have h2 : ⁅t * ⁅t, g⁆, g * k * g⁻¹⁆ = ⁅t, g * k * g⁻¹⁆ :=
-    q13e_commutator_mul_left_of_comm hcx
+    commutator_mul_left_eq hcx
   exact h2.symm.trans h1.symm
 
 theorem q13e_kap_ker_CLP (h : Q13Om t L S x₁ x₂ lam rho tau om) (hB : Q13Bs t x₁ x₂ lam tau)

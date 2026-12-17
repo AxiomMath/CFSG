@@ -94,7 +94,7 @@ theorem rows_false_of_concl {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
     · rw [SecA.card_fsuV_of_omegaPlus hn] at hV
       have := Nat.pow_right_injective (le_refl 2) hV
       omega
-    · rw [SecA.card_fsuV_of_l3Wreath hw] at hV
+    · rw [H13.card_fsuV_wreath hw] at hV
       norm_num at hV
   · have hA := SecA.card_autOn_of_orth hOrth
     rcases hrow with ⟨n, hn⟩ | hw
@@ -113,7 +113,7 @@ theorem stmt10_1_0CA_of (h326 : Stmt3_2_6C) (hnFF : AS_p696_notFF) : Stmt10_1_0C
       ⟨⟨ha, -, -⟩, -⟩
     ·
       refine (rows_false_of_concl hfsu hlt hc hnFF hconcl (Or.inl ⟨n, hlt,
-        two_le_of_lieModel_psl_two hlie, K, inferInstance, inferInstance, hcard, ?_⟩)).elim
+        LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hlie, K, inferInstance, inferInstance, hcard, ?_⟩)).elim
       rw [← tensorNatModel_eq]
       exact realizesMod_of_eq hVVM _ _ hreal
     ·

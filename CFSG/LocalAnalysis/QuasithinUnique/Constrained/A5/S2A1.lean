@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2Ctx
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2Frat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,9 +49,6 @@ end PiHelpers
 omit [Finite G] in
 theorem s2I_le_baum : s2I S L ≤ baum S := inf_le_left
 
-omit [Finite G] in
-theorem s2SI_le_S : s2SI S L ≤ S := inf_le_left
-
 namespace Ctx
 
 variable {t : G} (c : Ctx T M H S L t)
@@ -79,7 +79,7 @@ theorem I_inf_D₂_le : s2I S L ⊓ s2I S (cj t L) ≤ baumD S L := by
   rintro d ⟨hdI, hd⟩
   refine ⟨hdI.1, Subgroup.mem_centralizer_iff.2 fun x hx => ?_⟩
   rw [h.join] at hx
-  obtain ⟨l, hl, l₂, hl₂, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer h.L₂_le_normalizer).1 hx
+  obtain ⟨l, hl, l₂, hl₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' h.L₂_le_normalizer).1 hx
   have e1 := Subgroup.mem_centralizer_iff.1 hdI.2 l hl
   have e2 := Subgroup.mem_centralizer_iff.1 hd.2 l₂ hl₂
   calc l * l₂ * d = l * (l₂ * d) := by group
@@ -130,11 +130,11 @@ theorem Phi_decomp {P₂ : A5Pi (cj t L)} (hI : P₂.im (s2I S L) = Estd) {f : G
   have hfQ : f ∈ s2Q1 S (cj t L) := c.Phi_le_Q₂ hI hf
   obtain ⟨hc2, hi2, hs2⟩ := c.dir₂
   have hDN : s2I S (cj t L) ≤ Subgroup.normalizer (blockU (cj t L) : Set G) :=
-    C5.le_normalizer_of_commute fun i hi u hu => by
+    shift_le_normalizer_of_comm fun i hi u hu => by
       have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc2 hu
       exact Subgroup.mem_centralizer_iff.mp this i hi
   rw [← hs2] at hfQ
-  obtain ⟨u, hu, d, hd, hfud⟩ := (Lin2.mem_sup_iff_of_le_normalizer hDN).1 hfQ
+  obtain ⟨u, hu, d, hd, hfud⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hfQ
   refine ⟨u, hu, d, c.I_inf_D₂_le ⟨?_, hd⟩, hfud⟩
   have hdeq : d = u⁻¹ * f := by rw [hfud]; group
   rw [hdeq]

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,14 +13,6 @@ open Subgroup
 section Odd
 
 variable {Y : Type*} [Group Y]
-
-theorem caseES_eq_one_of_odd (C : Subgroup Y) (hC : Odd (Nat.card C)) {c : Y} (hc : c ∈ C)
-    (hc2 : c * c = 1) : c = 1 := by
-  by_contra hne
-  have h2 : orderOf c = 2 := orderOf_eq_prime (by rwa [pow_two]) hne
-  have h3 := Subgroup.orderOf_dvd_natCard C hc
-  rw [h2] at h3
-  exact (Nat.not_even_iff_odd.mpr hC) (even_iff_two_dvd.mpr h3)
 
 theorem caseES_relIndex_dvd_two (Y₀ F : Subgroup Y)
     (h : ∀ a b : Y, a ∉ Y₀ → b ∉ Y₀ → a * b ∈ Y₀) : Y₀.relIndex F ∣ 2 := by

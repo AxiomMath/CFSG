@@ -16,9 +16,9 @@ omit [Finite G] in
 theorem map_conj_J {g : G} (hg : g ∈ H z) : (J z).map (MulAut.conj g).toMonoidHom = J z := by
   apply le_antisymm
   · rintro _ ⟨j, hj, rfl⟩
-    exact conj_mem_J hg hj
+    exact conj_mem_J_of_mem_H hg hj
   · intro j hj
-    refine ⟨g⁻¹ * j * g⁻¹⁻¹, conj_mem_J ((H z).inv_mem hg) hj, ?_⟩
+    refine ⟨g⁻¹ * j * g⁻¹⁻¹, conj_mem_J_of_mem_H ((H z).inv_mem hg) hj, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
 
@@ -218,7 +218,7 @@ theorem commute_of_mem_Q {b : G} (hb : b ∈ H z) (hbQ : ∀ a : G, a ∈ hy.Q �
   set q' := s1 * q * s1⁻¹ with hq'
   set q'' := s1 * q' * s1⁻¹ with hq''
   have hpz := hsum q hq
-  have hbp : b * (q * q' * q'') * b⁻¹ = q * q' * q'' := conj_eq_of_mem_zpowers hb hpz
+  have hbp : b * (q * q' * q'') * b⁻¹ = q * q' * q'' := conj_eq_of_mem_zpowers_z hb hpz
   have hbp' : b * (q * q' * q'') * b⁻¹ = d * (q * q' * q'') := by
     calc b * (q * q' * q'') * b⁻¹ = (b * q * b⁻¹) * (b * q' * b⁻¹) * (b * q'' * b⁻¹) := by group
       _ = (d * q) * (d * q') * (d * q'') := by rw [hbq, hbq1, hbq2]

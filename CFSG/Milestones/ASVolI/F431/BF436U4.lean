@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F431.BCoreU4Q
 public import CFSG.Milestones.ASVolI.F431.BF436Sp
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -57,17 +58,6 @@ theorem burnsideF4m_u4_graph_data (hyp : HypF_4_4g .U4 2 1 Gp M₁ M₂) {fb : E
 end GraphData
 
 section Transport
-
-theorem burnsideF4m_matrix_frob {K ι : Type} [Field K] [Fintype ι] [DecidableEq ι]
-    (σ : K →+* K) (Bm Bi : Matrix (Fin 4) (Fin 4) K) (hBiBm : Bi * Bm = 1)
-    (P : Matrix (Fin 4) ι K) (Q : Matrix ι (Fin 4) K) (hPs : P.map σ = P) (hQs : Q.map σ = Q)
-    (g : Matrix ι ι K) :
-    Bm * (Bi * (Bm * P * g * (Q * Bi)) * Bm).map σ * Bi = Bm * P * g.map σ * (Q * Bi) := by
-  have e1 : Bi * (Bm * P * g * (Q * Bi)) * Bm = P * g * Q := by
-    rw [show Bi * (Bm * P * g * (Q * Bi)) * Bm = (Bi * Bm) * P * g * Q * (Bi * Bm) by
-      simp only [Matrix.mul_assoc], hBiBm, Matrix.one_mul, Matrix.mul_one]
-  rw [e1, Matrix.map_mul, Matrix.map_mul, hPs, hQs]
-  simp only [Matrix.mul_assoc]
 
 variable {H : Type} [Group H] (mk : Marking .U4 2 1 H)
 
@@ -232,19 +222,6 @@ section Generic
 
 variable {E : Type} [Group E]
 
-theorem burnsideF4m_oTwoRes_map {A : Type} [Group A] (φ : A →* E) (hφ : Function.Injective φ)
-    (X : Subgroup A) : oTwoRes (X.map φ) = (oTwoRes X).map φ := by
-  unfold oTwoRes
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨hy, m, hm, hym⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-    exact ⟨x, ⟨hx, m, hm, hφ (by rw [map_pow, hym, map_one])⟩, rfl⟩
-  · rintro ⟨x, ⟨hx, m, hm, hxm⟩, rfl⟩
-    exact ⟨Subgroup.mem_map_of_mem φ hx, m, hm, by rw [← map_pow, hxm, map_one]⟩
-
 theorem burnsideF4m_mem_normalizer_of_act {C : Type} [Group C] {Gp : Subgroup E} [Gp.Normal]
     (φ : C →* E) (hφ : Function.Injective φ) (hrange : φ.range = Gp) {P : Subgroup C}
     {s : E} (α : C → C) (hα : ∀ g, s * φ g * s⁻¹ = φ (α g)) (hαP : ∀ g ∈ P, α g ∈ P)
@@ -399,7 +376,7 @@ theorem burnsideF4m_f436_U4_V (hyp : HypF_4_4 .U4 2 1 Gp M₁ M₂) :
   have hTb' : CFSG.QuasithinUnique.IsSylowTwoOf Tb (M₁ ⊓ M₂) := hTb
   obtain ⟨c, hc, hle⟩ := CFSG.Quasithin.F7.isSylowTwoOf_exists_conj_le hTb'
     ((Subgroup.zpowers_le (H := M₁ ⊓ M₂)).mpr ⟨hsM1, hsM2⟩)
-    (CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow hs2)
+    (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hs2)
   have hsc : s ∈ CFSG.Quasithin.conjSub c Tb := hle (Subgroup.mem_zpowers s)
   rw [CFSG.Quasithin.mem_conjSub] at hsc
   refine ⟨c⁻¹ * s * c, hsc, ⟨c⁻¹ * (a : E)⁻¹, by rw [hsdef]; group⟩, Or.inr ?_⟩

@@ -53,14 +53,14 @@ noncomputable def su4W_projCover {p f : ℕ} [Fact p.Prime]
     SU (unitaryInvolution (GaloisField p (2 * f)) p f) 4 →* projSU 4 p f :=
   (((Matrix.ProjGenLinGroup.mk : GL (Fin 4) (GaloisField p (2 * f)) →* _).comp
       (StatedSU 4 (p ^ f) (GaloisField p (2 * f))).subtype).codRestrict (projSU 4 p f)
-      (fun x => by rw [Item424Res5.projSU_eq_map]; exact ⟨x, x.2, rfl⟩)).comp
+      (fun x => by rw [projSU_eq_map_statedSU]; exact ⟨x, x.2, rfl⟩)).comp
     (equivStatedSU hF 4).toMonoidHom
 
 theorem su4W_projCover_surjective {p f : ℕ} [Fact p.Prime]
     (hF : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2) :
     Function.Surjective (su4W_projCover hF) := by
   rintro ⟨y, hy⟩
-  rw [Item424Res5.projSU_eq_map, Subgroup.mem_map] at hy
+  rw [projSU_eq_map_statedSU, Subgroup.mem_map] at hy
   obtain ⟨x, hx, hxy⟩ := hy
   obtain ⟨s, hs⟩ := (equivStatedSU hF 4).surjective ⟨x, hx⟩
   refine ⟨s, Subtype.ext ?_⟩
@@ -80,7 +80,7 @@ theorem su4W_projCover_ker {p f : ℕ} [Fact p.Prime]
     congrArg Subtype.val (MonoidHom.mem_ker.mp hz)
   rw [Matrix.ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar] at h1
   obtain ⟨c, hc⟩ := h1
-  have hdet := det_eq_one_of_mem_statedSU ((equivStatedSU hF 4) z).2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated ((equivStatedSU hF 4) z).2
   rw [← hc] at hdet
   have hc4 : (c : GaloisField p (2 * f)) ^ 4 = 1 := by
     simpa [Matrix.GeneralLinearGroup.scalar] using hdet

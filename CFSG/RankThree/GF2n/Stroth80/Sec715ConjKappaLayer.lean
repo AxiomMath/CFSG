@@ -92,7 +92,7 @@ omit [Finite G] [Finite K] in
 theorem rho_inv_of_root {Y : M₀.E →ₗ[K] M₀.E} (hY : ∀ x, Y (Y x) = 0) {g : Mbar M Q} {c : K}
     (hg : ∀ y, (ρ g).toAdd y = y + c • Y y) (w : M₀.E) : (ρ g⁻¹).toAdd w = w - c • Y w := by
   apply (ρ g).toAdd.injective
-  rw [← act_mul_apply, mul_inv_cancel, S715L.act_one_apply, hg, map_sub, map_smul, hY,
+  rw [← toAdd_mul_apply, mul_inv_cancel, S715L.act_one_apply, hg, map_sub, map_smul, hY,
     smul_zero, sub_zero, sub_add_cancel]
 
 theorem le_finrank_of_wvQ (hK : KModel hS t Z0 ψ φ₈ e) {x : ↥(bar M Q (Rt M (LB M Q B) t))}
@@ -107,7 +107,7 @@ theorem le_finrank_of_wvQ (hK : KModel hS t Z0 ψ φ₈ e) {x : ↥(bar M Q (Rt 
   have hcomp : ((S715L.wvAct hS hK.mem x : S715L.wvQ hS t →ₗ[K] S715L.wvQ hS t) -
       LinearMap.id) ∘ₗ N.mkQ = N.mkQ ∘ₗ f := by
     refine LinearMap.ext fun w => ?_
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       Submodule.mkQ_apply, hf]
     rw [S715L.wvAct_mk, Submodule.Quotient.mk_sub]
   have hrange : LinearMap.range ((S715L.wvAct hS hK.mem x : S715L.wvQ hS t →ₗ[K]
@@ -115,7 +115,7 @@ theorem le_finrank_of_wvQ (hK : KModel hS t Z0 ψ φ₈ e) {x : ↥(bar M Q (Rt 
     rw [← LinearMap.range_comp_of_range_eq_top _ (Submodule.range_mkQ N), hcomp,
       LinearMap.range_comp]
   have hfw : ∀ w : ↥W, ((f w : ↥W) : M₀.E) = A w := fun w => by
-    simp only [hf, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    simp only [hf, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       Submodule.coe_sub]
     rw [S715L.wAct_apply, hx, add_sub_cancel_left]
   have hmapf : (LinearMap.range f).map W.subtype = (LinearMap.ker ψ).map A := by
@@ -181,9 +181,8 @@ theorem matrix_sub_one_eq {A B : GL (Fin 4 ⊕ Fin 4) K}
     (hB : ∀ v, (B : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) *ᵥ v = v + (1 : K) • T v) :
     (A : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) - 1 =
       c₀ • ((B : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) - 1) := by
-  refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.sub_mulVec,
-    Matrix.sub_mulVec, Matrix.one_mulVec, hA, hB, one_smul, add_sub_cancel_left,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.sub_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec, hA, hB, one_smul, add_sub_cancel_left,
     add_sub_cancel_left]
 
 section Frame
@@ -283,8 +282,8 @@ theorem rootT (hK : KModel hS t Z0 ψ φ₈ e)
       exact (LinearMap.range_eq_bot.mp hr) ▸ rfl
     have h1 : φ₈ ⟨((h * a * h⁻¹ : ↥(bar M Q (H0 M Z))) : Mbar M Q),
         Subgroup.mem_subgroupOf.mp (F.L_le_Rb (hL a ha))⟩ = 1 := by
-      refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hmv a ha c hac v, hTz, smul_zero, add_zero,
+      refine Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_))
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hmv a ha c hac v, hTz, smul_zero, add_zero,
         Units.val_one, Matrix.one_mulVec]
     exact Subgroup.mem_subgroupOf.mpr ((hK.phi_ker _).mp h1)
   obtain ⟨z₁, hz₁, hz₁x⟩ := hK.par' 1
@@ -298,7 +297,7 @@ theorem rootT (hK : KModel hS t Z0 ψ φ₈ e)
     have h2 := finrank_LB_le_two hu0 hQu hmem
     have heq : Matrix.toLin' ((φ₈ ⟨_, Subgroup.mem_subgroupOf.mp (F.L_le_Rb (hL _ ha₁V))⟩ :
         Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) - 1) = T := LinearMap.ext fun v => by
-      rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, hmv _ ha₁V 1 ha₁x v,
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, hmv _ ha₁V 1 ha₁x v,
         one_smul, add_sub_cancel_left]
     rw [heq] at h2
     exact h2

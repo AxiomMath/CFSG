@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZeroLayer
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZeroHeis
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -47,22 +50,6 @@ theorem heisLike_projUnitriangular {F : Type*} [Field F] [Finite F] [CharP F 2] 
   exact heisLike_of_roots CharTwo.add_self_eq_zero R.x_add R.y_add R.w_add R.w_mul_x R.w_mul_y
     R.x_mul_y hw R.x_mem R.y_mem R.w_mem R.mem_S hcard
 
-theorem eq_one_of_mem_oddCore_of_pow_D4 {Y : Type*} [Group Y] [Finite Y] {y : Y}
-    (hy : y ∈ CFSG.oddCore Y) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have hO := CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Y
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf y ∣ Nat.card (CFSG.oddCore Y) := by
-    have := orderOf_dvd_natCard (⟨y, hy⟩ : CFSG.oddCore Y)
-    rwa [Subgroup.orderOf_mk] at this
-  have h3 : Nat.Coprime (2 ^ k) (Nat.card (CFSG.oddCore Y)) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hO)
-  exact orderOf_eq_one_iff.1 ((h3.coprime_dvd_left h1).eq_one_of_dvd h2)
-
-theorem factorization_two_mul_of_odd_D4 {a b : ℕ} (ha : Odd a) (hb : b ≠ 0) :
-    (a * b).factorization 2 = b.factorization 2 := by
-  rw [Nat.factorization_mul (Nat.pos_of_ne_zero (by rintro rfl; exact (Nat.not_odd_zero ha))).ne'
-    hb, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd ha.not_two_dvd_nat, zero_add]
-
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
 
 namespace Setup
@@ -89,7 +76,7 @@ theorem inf_centralizer_eq_of_le_jZeroLayer (h : Setup G L f t) (d : TrialityD4D
   · intro y hy
     have hy' : y ∈ (zpowers t ⊔ X) ⊓ (centralizer ((d.J₀.map L.subtype : Subgroup G) :
         Set G) ⊓ centralizer ({t} : Set G)) :=
-      ⟨mem_sup_right hy.1, hEH (hXE hy.1), hy.2⟩
+      ⟨Subgroup.mem_sup_right hy.1, hEH (hXE hy.1), hy.2⟩
     rw [heq] at hy'
     rcases (h.mem_sup_zpowers_iff (map_subtype_le _)).1 hy' with h1 | h1
     · exact h1
@@ -129,7 +116,7 @@ theorem sylowShape_of_isSylowOf_layer_D4 {Y : Type} [Group Y] [Finite Y] {s : Y}
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hπx
       exact hπx
     obtain ⟨k, hk⟩ := hX.isPGroup ⟨x, hx⟩
-    exact eq_one_of_mem_oddCore_of_pow_D4 hxO (k := k) (by
+    exact ComponentClassification.UnbalancedCatalog.EvenCatalog.eq_one_of_mem_oddCore_of_two_pow hxO (t := k) (by
       have := congrArg Subtype.val hk
       simpa using this)
   suffices hshape : SylowShape (X.map π) (P.map π) (2 ^ f) from
@@ -154,7 +141,7 @@ theorem sylowShape_of_isSylowOf_layer_D4 {Y : Type} [Group Y] [Finite Y] {s : Y}
           Nat.card (O ⊓ CFSG.layer Y : Subgroup Y) := by
         rw [← subgroupOf_map_subtype, card_map_of_injective (CFSG.layer Y).subtype_injective]
       rw [e]
-      exact Odd.of_dvd_nat (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Y)
+      exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y)
         (card_dvd_of_le inf_le_left)
     rw [← hk, factorization_two_mul_of_odd_D4 hodd Nat.card_pos.ne']
   have hCbar : X.map π ⊓ centralizer ({sb} : Set (Y ⧸ O)) = P.map π := by
@@ -250,7 +237,7 @@ theorem sylowShape_of_isSylowOf_layer_D4 {Y : Type} [Group Y] [Finite Y] {s : Y}
       have h2 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute Kc Kc' hKcc).1
       rw [hKcinf, card_bot, mul_one] at h2
       rw [h1, hXsyl.card_eq, hAsyl.card_eq, hBsyl.card_eq, h2,
-        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
     have hsbX : sb ∈ normalizer ((X.map π : Subgroup _) : Set (Y ⧸ O)) := by
       refine mem_normalizer_fintype fun y hy => ?_
       obtain ⟨x, hx, rfl⟩ := hy
@@ -417,7 +404,7 @@ theorem eq_sup_zpowers_of_isSylowOf_centralizer_J₀ (h : Setup G L f t)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hEH : jZeroLayer d ≤ centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) :=
     map_subtype_le _
-  have htT : t ∈ T := hQT (mem_sup_right (mem_zpowers t))
+  have htT : t ∈ T := hQT (Subgroup.mem_sup_right (mem_zpowers t))
   have htE := h.t_not_mem_jZeroLayer d hlay
   have hP₀E : d.sylowJ₀.map L.subtype ≤ jZeroLayer d :=
     (map_mono d.sylowJ₀_le_leviJ₀).trans (h.leviJ₀_map_le_jZeroLayer d hlay)
@@ -464,10 +451,10 @@ theorem eq_sup_zpowers_of_isSylowOf_centralizer_J₀ (h : Setup G L f t)
       exact this
     have : Group.IsNilpotent T := hT.isPGroup.isNilpotent
     obtain ⟨y, hyN, hyM⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     apply hyM
     have hyt : (y : G) * t * (y : G)⁻¹ ∈ M := by
-      have := (mem_normalizer_iff.1 hyN ⟨t, htT⟩).1 (mem_sup_right (mem_zpowers t))
+      have := (mem_normalizer_iff.1 hyN ⟨t, htT⟩).1 (Subgroup.mem_sup_right (mem_zpowers t))
       exact this
     have hyt' : (y : G) * t * (y : G)⁻¹ ∈ (X : Set G) * (zpowers t : Set G) := hMset ▸ hyt
     obtain ⟨x₁, hx₁, s, hs, hxs⟩ := hyt'
@@ -503,7 +490,7 @@ theorem eq_sup_zpowers_of_isSylowOf_centralizer_J₀ (h : Setup G L f t)
       have h2 : c⁻¹ * (y : G) ∈ M := hP₀M (hCT hcy)
       show (y : G) ∈ M
       rw [show (y : G) = c * (c⁻¹ * y) by group]
-      exact mul_mem (mem_sup_left hc) h2
+      exact mul_mem (Subgroup.mem_sup_left hc) h2
   refine ⟨hTM, hsh.card_eq, ?_⟩
   have h1 := ncard_mul_mul_card_inf X (zpowers t)
   rw [hXt, card_bot, mul_one, h.card_zpowers_t, hsh.card_eq, ← hMset, ← Nat.card_coe_set_eq]

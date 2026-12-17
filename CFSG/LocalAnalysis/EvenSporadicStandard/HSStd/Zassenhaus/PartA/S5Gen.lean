@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -50,39 +51,6 @@ end Odd
 section Four
 
 variable {G : Type*} [Group G]
-
-theorem mem_V_iff {t u : G} (ht : t * t = 1) (hu : u * u = 1) (htu : t * u = u * t) {y : G} :
-    y ∈ zpowers t ⊔ zpowers u ↔ y = 1 ∨ y = t ∨ y = u ∨ y = t * u := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hut : u * t = t * u := htu.symm
-  have e1 : t * (t * u) = u := by rw [← mul_assoc, ht, one_mul]
-  have e2 : u * (t * u) = t := by rw [← mul_assoc, hut, mul_assoc, hu, mul_one]
-  have e3 : t * u * t = u := by rw [mul_assoc, hut, ← mul_assoc, ht, one_mul]
-  have e4 : t * u * u = t := by rw [mul_assoc, hu, mul_one]
-  have e5 : t * u * (t * u) = 1 := by rw [← mul_assoc, e3, hu]
-  constructor
-  · intro hy
-    let M : Subgroup G :=
-      { carrier := {y | y = 1 ∨ y = t ∨ y = u ∨ y = t * u}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-            simp [ht, hu, hut, e1, e2, e3, e4, e5]
-        inv_mem' := by
-          rintro x (rfl | rfl | rfl | rfl)
-          · simp
-          · simp [hti]
-          · simp [hui]
-          · simp [mul_inv_rev, hti, hui, hut] }
-    have hle : zpowers t ⊔ zpowers u ≤ M :=
-      sup_le ((zpowers_le).2 (Or.inr (Or.inl rfl))) ((zpowers_le).2 (Or.inr (Or.inr (Or.inl rfl))))
-    exact hle hy
-  · rintro (h | h | h | h) <;> subst h
-    · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
 
 theorem card_V {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) (ha1 : a ≠ 1)
     (hb1 : b ≠ 1) (hne : a ≠ b) : Nat.card (zpowers a ⊔ zpowers b : Subgroup G) = 4 := by
@@ -198,33 +166,6 @@ end Algebra
 section Sup
 
 variable {X : Type*} [Group X]
-
-theorem exists_zpow_mul_of_mem_sup' {A : Subgroup X} {t : X} (h : ∀ a ∈ A, a * t = t * a) {g : X}
-    (hg : g ∈ zpowers t ⊔ A) : ∃ n : ℤ, ∃ a ∈ A, g = t ^ n * a := by
-  have hc : ∀ (n : ℤ) (a : X), a ∈ A → a * t ^ n = t ^ n * a := fun n a ha =>
-    ((show Commute a t from h a ha).zpow_right n)
-  let S : Subgroup X :=
-    { carrier := {g | ∃ n : ℤ, ∃ a ∈ A, g = t ^ n * a}
-      mul_mem' := by
-        rintro _ _ ⟨n, a, ha, rfl⟩ ⟨m, b, hb, rfl⟩
-        refine ⟨n + m, a * b, A.mul_mem ha hb, ?_⟩
-        calc t ^ n * a * (t ^ m * b) = t ^ n * (a * t ^ m) * b := by simp only [mul_assoc]
-          _ = t ^ n * (t ^ m * a) * b := by rw [hc m a ha]
-          _ = t ^ (n + m) * (a * b) := by rw [zpow_add]; simp only [mul_assoc]
-      one_mem' := ⟨0, 1, A.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨n, a, ha, rfl⟩
-        refine ⟨-n, a⁻¹, A.inv_mem ha, ?_⟩
-        have := hc (-n) a ha
-        calc (t ^ n * a)⁻¹ = a⁻¹ * (t ^ n)⁻¹ := mul_inv_rev _ _
-          _ = a⁻¹ * t ^ (-n) := by rw [zpow_neg]
-          _ = t ^ (-n) * a⁻¹ := by
-            exact (show Commute a (t ^ (-n)) from this).inv_left }
-  have hle : zpowers t ⊔ A ≤ S := by
-    refine sup_le ?_ (fun a ha => ⟨0, a, ha, by simp⟩)
-    rintro _ ⟨n, rfl⟩
-    exact ⟨n, 1, A.one_mem, by simp⟩
-  exact hle hg
 
 end Sup
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Hall196Wr3
 public import CFSG.ClassicalInvolution.AschTight.S1911Eta3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -56,20 +57,6 @@ theorem isSL2Three_sup_member (hd : Sec19DataT p f K z S W L t V) :
         (fun v hv => le_normalizer_inf hd.toSec19Data (hd.hWS (hd.leW hv)))
     exact Hall196.IsWreathed.of_isSylow2In h₀ (Hall196.isWreathed_inf_sup hd) hP
 
-omit [Finite G] [IsSimpleGroup G] in
-theorem exists_pow_eq_mul {N : Subgroup G} (hNK : N ≤ Subgroup.normalizer (K : Set G))
-    {k n : G} (hk : k ∈ K) (hn : n ∈ N) : ∀ j : ℕ, ∃ c ∈ K, (k * n) ^ j = c * n ^ j := by
-  intro j
-  induction j with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ j ih =>
-    obtain ⟨c, hc, hj⟩ := ih
-    have hnk : n ^ j * k * (n ^ j)⁻¹ ∈ K :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ (hNK hn) j) k).mp hk
-    refine ⟨c * (n ^ j * k * (n ^ j)⁻¹), K.mul_mem hc hnk, ?_⟩
-    rw [pow_succ, hj, pow_succ]
-    group
-
 omit [IsSimpleGroup G] in
 theorem mem_of_isPGroup_of_mem_sup {N : Subgroup G} (hNK : N ≤ Subgroup.normalizer (K : Set G))
     (hN : Odd (Nat.card N)) {x : G} (hx : x ∈ K ⊔ N) (hx2 : IsPGroup 2 (Subgroup.zpowers x)) :
@@ -77,7 +64,7 @@ theorem mem_of_isPGroup_of_mem_sup {N : Subgroup G} (hNK : N ≤ Subgroup.normal
   have hx' : x ∈ ((K ⊔ N : Subgroup G) : Set G) := hx
   rw [Subgroup.coe_mul_of_right_le_normalizer_left K N hNK] at hx'
   obtain ⟨k, hk, n, hn, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨c, hc, hj⟩ := exists_pow_eq_mul hNK hk hn (Nat.card N)
+  obtain ⟨c, hc, hj⟩ := mul_pow_mem_of_normalizing hNK hk hn (Nat.card N)
   have hnN : n ^ Nat.card N = 1 := by
     have h := congrArg Subtype.val (pow_card_eq_one' (G := ↥N) (x := ⟨n, hn⟩))
     rwa [SubgroupClass.coe_pow, OneMemClass.coe_one] at h

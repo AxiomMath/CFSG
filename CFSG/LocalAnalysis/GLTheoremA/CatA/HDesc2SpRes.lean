@@ -58,7 +58,7 @@ theorem symplecticRes_of_ctx (ctx : LvCtx) : SymplecticRes := by
   have hcardE : Nat.card E = Nat.card E' :=
     Nat.card_congr (E.equivMapOfInjective φ.toMonoidHom φ.injective).toEquiv
   rw [hcardE]
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hE'abel
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hE'abel
   refine card_le_three_of_stable_isotropic (K := K) (E := E') (V := Fin 2 ⊕ Fin 2 → K)
     (eq_one_of_cube_eight hK8) (by simp) (spForm 2 K) (spForm_self 2 K)
     (fun y => Subtype.ext (by simpa using hE'abel.2 y y.2)) (fun a b => hE'abel.1.is_comm.comm a b)

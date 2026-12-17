@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34ONOuter
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSuz
 public import CFSG.Sporadic.ONOddCore.Block
 public import CFSG.Sporadic.SuzOddCore.CTIComponents
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Sporadic.ON.Simple
 
 public section
 
@@ -47,12 +49,12 @@ theorem noLargeAlt_ON :
     have hBd : Nat.card B ∣ Nat.card (fixSub α) := Subgroup.card_subgroup_dvd_card B
     have hfd : Nat.card (fixSub α) ∣ Nat.card G := Subgroup.card_subgroup_dvd_card _
     have hcardG : Nat.card G = 460815505920 :=
-      (Nat.card_congr e.toEquiv).trans Sporadic.ONOddCore.card_native_ON
+      (Nat.card_congr e.toEquiv).trans Sporadic.ON.card_ON_eq
     obtain ⟨m, hm, ⟨φ⟩⟩ := hAlt
     rcases Nat.lt_or_ge m 10 with hlt | hge
     · obtain rfl : m = 9 := by omega
       have h64 : 2 ^ 6 ∣ Nat.card B := by
-        rw [card_eq_of_equiv_alt (by omega) φ]
+        rw [card_of_alt (by omega) φ]
         norm_num [Nat.factorial]
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       obtain ⟨T, hT⟩ := Sylow.exists_subgroup_card_pow_prime 2 h64
@@ -76,7 +78,7 @@ theorem noLargeAlt_ON :
         (by rw [← orderOf_injective ι hι b]; exact hq4) hW'
         (fun w hw => hι (by rw [map_mul, map_mul]; exact hWc _ hw))
     · have h1 : 1814400 ∣ Nat.card B := by
-        rw [card_eq_of_equiv_alt (by omega) φ]
+        rw [card_of_alt (by omega) φ]
         exact lookup_dvd_factorial_div_two_ten hge
       have h2 := h1.trans (hBd.trans hfd)
       rw [hcardG] at h2

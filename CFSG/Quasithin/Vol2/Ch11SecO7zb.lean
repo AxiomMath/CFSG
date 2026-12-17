@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO7za
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

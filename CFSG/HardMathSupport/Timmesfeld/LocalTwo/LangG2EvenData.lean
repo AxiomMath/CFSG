@@ -4,6 +4,8 @@ public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenQPlusTorus
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,23 +18,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
 
 set_option linter.unusedSectionVars false
 
-
-theorem isQuasisimple_of_simple_perfect {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hperf : Group.IsPerfect G) (hnc : ∃ x y : G, x * y ≠ y * x) : CFSG.IsQuasisimple G := by
-  have hc : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      have : y ∈ Subgroup.center G := h ▸ Subgroup.mem_top y
-      exact hxy ((Subgroup.mem_center_iff.1 this x))
-  let e : (G ⧸ Subgroup.center G) ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨hperf, MulEquiv.isSimpleGroup e, ?_⟩
-  obtain ⟨x, y, hxy⟩ := hnc
-  exact ⟨e.symm x, e.symm y, fun h => hxy (by
-    have := congrArg e h
-    simpa using this)⟩
 
 theorem even_lang_setup {X K₂ : Type} [Field X] [Finite X] [CharP X 2] [Field K₂] [Algebra X K₂]
     {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hpq : p ∣ Nat.card X + 1)
@@ -74,7 +59,7 @@ theorem even_lang_setup {X K₂ : Type} [Field X] [Finite X] [CharP X 2] [Field 
     ring
   have hq4 : 4 ≤ Nat.card X := by
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
-    have := five_le_of_prime_of_three_lt hp hp3
+    have := five_le_of_prime hp hp3
     omega
   obtain ⟨hinv, ω, hσω⟩ := exists_frobenius_eq_add_one hdeg σ hσ
   have hPn := evenQuadraticP_mul_nSL σ hσω

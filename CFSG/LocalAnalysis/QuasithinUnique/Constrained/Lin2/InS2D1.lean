@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2C6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Borel4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,27 +23,6 @@ theorem S2Base.exists_good_normalizing (B : S2Base T M H S L D n t M₀ x₀ q W
   obtain ⟨y, B', By, hH⟩ := B.exists_stageC h246
   exact ⟨y, D₁, D₂, By, hT₁, hT₂, hD, By.hall_conj_eq hH hT₁ hT₂ hD⟩
 
-omit [Finite G] in
-theorem exists_unique_of_inf_bot {X Y : Subgroup G} (hXY : X ⊓ Y = ⊥) {a a' b b' : G} (ha : a ∈ X)
-    (ha' : a' ∈ X) (hb : b ∈ Y) (hb' : b' ∈ Y) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ X ⊓ Y :=
-    ⟨X.mul_mem (X.inv_mem ha') ha, by rw [h1]; exact Y.mul_mem hb' (Y.inv_mem hb)⟩
-  rw [hXY, Subgroup.mem_bot] at h2
-  have e1 : a = a' := by
-    have := congrArg (fun z => a' * z) h2
-    simpa using this
-  subst e1
-  refine ⟨rfl, ?_⟩
-  exact mul_left_cancel h
-
-theorem two_pow_ge_four {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 namespace S2Base
 
 variable (B : S2Base T M H S L D n t M₀ x₀ q W)
@@ -53,12 +35,12 @@ theorem R_decomp : ∀ r ∈ thompsonJ S, ∃ r₁ ∈ thompsonJ S ⊓ L, ∃ r�
   rw [B.R_eq_sup] at hr'
   have hNC : thompsonJ S ⊓ Subgroup.centralizer (conjJoin S L : Set G) ≤
       Subgroup.normalizer (((thompsonJ S ⊓ L) ⊔ (thompsonJ S ⊓ conjR L t) : Subgroup G) : Set G) := by
-    refine le_normalizer_of_commute fun a ha b hb => ?_
+    refine le_normalizer_of_elementwise_commute fun a ha b hb => ?_
     have haL₀ : a ∈ conjJoin S L :=
       (sup_le (inf_le_right.trans B.L_le_L₀) (inf_le_right.trans B.L₂_le_L₀)) ha
     exact Subgroup.mem_centralizer_iff.1 hb.2 a haL₀
-  obtain ⟨p, hp, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer hNC).1 hr'
-  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := (mem_sup_iff_of_le_normalizer B.R₂_le_normalizer_R₁).1 hp
+  obtain ⟨p, hp, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hNC).1 hr'
+  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' B.R₂_le_normalizer_R₁).1 hp
   refine ⟨r₁, hr₁, r₂, hr₂, c, ?_, rfl⟩
   rw [← B.C_eq_baumD]; exact hc
 
@@ -67,8 +49,8 @@ theorem D_decomp {D₁ D₂ : Subgroup G} (h₁ : D₁ ≤ L) (h₂ : D₂ ≤ c
   intro d hd
   rw [hD] at hd
   have hN : D₂ ≤ Subgroup.normalizer (D₁ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => B.comm_elem a (h₁ ha) b (h₂ hb)
-  exact (mem_sup_iff_of_le_normalizer hN).1 hd
+    le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a (h₁ ha) b (h₂ hb)
+  exact (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 hd
 
 theorem centralizer_L₀_of_mem {u : G} (hL : ∀ a ∈ L, a * u = u * a) (hu : u ∈ L) :
     u ∈ Subgroup.centralizer (conjJoin S L : Set G) := by
@@ -87,7 +69,7 @@ theorem blockZ_le_C₂ : blockZ (conjR L t) ≤ baumD S L := by
   intro u hu
   have huU : u ∈ blockU (conjR L t) := hu.1
   have huR : u ∈ baum S := by
-    have : u ∈ conjR (blockU L) t := by rw [← DoubleA3.blockU_conjR]; exact huU
+    have : u ∈ conjR (blockU L) t := by rw [← YG.DoubleA3.blockU_conjR]; exact huU
     exact B.su.U₂_le_B this
   refine ⟨huR, ?_⟩
   rw [B.hjoin]
@@ -95,17 +77,6 @@ theorem blockZ_le_C₂ : blockZ (conjR L t) ≤ baumD S L := by
     (fun b hb => Subgroup.mem_centralizer_iff.1 hu.2 b hb)
 
 end S2Base
-
-omit [Finite G] in
-theorem exists_ne_one_of_one_lt_card {X : Subgroup G} (h : 1 < Nat.card X) : ∃ x ∈ X, x ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have : X = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    exact Subgroup.mem_bot.2 (hcon x hx)
-  rw [this, Subgroup.card_bot] at h
-  omega
 
 omit [Finite G] in
 theorem torus_comm_mem_Z {Lb Rb Dt : Subgroup G} {n : ℕ} (hT : BlockTorus Lb Rb Dt n)
@@ -125,7 +96,7 @@ theorem C_eq_RCD {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thompsonJ S ⊓
     thompsonJ S ⊓ Subgroup.centralizer (D : Set G) = baumD S L := by
   have hD₁L : D₁ ≤ L := hT₁.le_borel.trans inf_le_left
   have hD₂L : D₂ ≤ conjR L t := hT₂.le_borel.trans inf_le_left
-  have h4 : 4 ≤ 2 ^ n := two_pow_ge_four B.hn
+  have h4 : 4 ≤ 2 ^ n := four_le_two_pow B.hn
   have hD₁D : D₁ ≤ D := hD ▸ le_sup_left
   have hD₂D : D₂ ≤ D := hD ▸ le_sup_right
   apply le_antisymm
@@ -133,8 +104,8 @@ theorem C_eq_RCD {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thompsonJ S ⊓
     obtain ⟨r₁, hr₁, r₂, hr₂, c, hc, rfl⟩ := B.R_decomp r hrR
     have hrD' : ∀ d ∈ D, d * (r₁ * r₂ * c) = (r₁ * r₂ * c) * d := fun d hd =>
       Subgroup.mem_centralizer_iff.1 hrD d hd
-    obtain ⟨d₁, hd₁, hd₁1⟩ := exists_ne_one_of_one_lt_card (X := D₁) (by rw [hT₁.card]; omega)
-    obtain ⟨d₂, hd₂, hd₂1⟩ := exists_ne_one_of_one_lt_card (X := D₂) (by rw [hT₂.card]; omega)
+    obtain ⟨d₁, hd₁, hd₁1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₁) (by rw [hT₁.card]; omega)
+    obtain ⟨d₂, hd₂, hd₂1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₂) (by rw [hT₂.card]; omega)
     have hcL₀ := Subgroup.mem_centralizer_iff.1 hc.2
     have h1 : d₁ * r₁ = r₁ * d₁ := by
       have hfull := hrD' d₁ (hD₁D hd₁)

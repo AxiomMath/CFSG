@@ -212,7 +212,7 @@ theorem hdRo7SUKCoordAux_innerAction {G : Type} [Group G] [Finite G] {p : ℕ}
     show hdRo7SUKCoordAux_conjAut K ((k₀ : G) * b) hmem z * z⁻¹ ∈ Subgroup.center ↥K
     rw [show hdRo7SUKCoordAux_conjAut K ((k₀ : G) * b) hmem z = a from rfl, h1]
     exact (Subgroup.center ↥K).inv_mem hc'
-  have hg1 := hdRo7SULCoordAux_modCenter_eq_one hperf _ hZ
+  have hg1 := mulAut_eq_one_of_central_diff hperf _ hZ
   have hy1 : (k₀ : G) * b * y' * ((k₀ : G) * b)⁻¹ = y' := by
     have h := congrArg (fun f : MulAut ↥K => (f yK : G)) hg1
     simp only [MulAut.one_apply] at h

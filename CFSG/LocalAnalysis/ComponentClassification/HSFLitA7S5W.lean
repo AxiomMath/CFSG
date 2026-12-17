@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7S5Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -251,7 +252,7 @@ theorem exists_involution : ∃ u ∈ S.T₂of T₁, u ∉ S.data.T ∧ u ^ 2 = 
     rw [e]
     exact mul_mem hxy (inv_mem hy)
   have hnNT : n ∈ normalizer (S.data.T : Set X) := by
-    refine mem_normalizer_of_conj_mem fun τ hτ => ?_
+    refine mem_normalizer_of_forall fun τ hτ => ?_
     obtain ⟨i, j, a, b, rfl⟩ := S.T_decomp hτ
     have e : ∀ e : X, n * e * n⁻¹ = MulAut.conj n e := fun e => rfl
     rw [e, map_mul, map_mul, map_mul, map_pow, map_pow, map_pow, map_pow, ← e, ← e, ← e, ← e]
@@ -260,7 +261,7 @@ theorem exists_involution : ∃ u ∈ S.T₂of T₁, u ∉ S.data.T ∧ u ^ 2 = 
   have hle : T₁ ⊔ zpowers n ≤ normalizer (S.data.T : Set X) :=
     sup_le H.le_normalizer (zpowers_le.mpr hnNT)
   have heq := H.maximal _ hnp le_sup_left hle
-  exact hnT (heq ▸ mem_sup_right (mem_zpowers n))
+  exact hnT (heq ▸ Subgroup.mem_sup_right (mem_zpowers n))
 
 theorem exists_w : ∃ w ∈ S.T₂of T₁, w ∉ S.data.T ∧ w ^ 2 = 1 ∧ w * S.x = S.x * w ∧
     w * S.y = S.y * w ∧ w * S.k = S.k * w ∧ w * S.t * w⁻¹ = S.t * S.z := by

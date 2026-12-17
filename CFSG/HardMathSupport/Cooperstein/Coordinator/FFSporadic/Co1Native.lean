@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1Disp
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1Local
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1RankSylow
 public import CFSG.Sporadic.Co1Patterson.NativeSetting
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -54,11 +55,6 @@ theorem isConj_co1 {a b : NativeSporadic.Co1} (h : IsConj a b) :
   obtain ⟨c, hc⟩ := isConj_iff.1 h
   refine isConj_iff.2 ⟨co1MatEquiv c, ?_⟩
   rw [← map_inv, ← map_mul, ← map_mul, hc]
-
-theorem aNC_sq :
-    aNC * aNC = 1 := by
-  have := pow_orderOf_eq_one aNC
-  rwa [orderOf_aNC, sq] at this
 
 theorem ncard_xFix_ne_of_not_A
     {y : NativeSporadic.Co1} (hy : orderOf y = 2) (hyA : y ∉ classOf aNC) :
@@ -165,7 +161,7 @@ theorem Q_data :
         (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) → (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ 5) := by
   have hw := width_nativeSetting
   have hΩ := map_Mbar_eq_omega_of_card nativeSetting hw card_Mbar_nativeSetting
-  have h8 := finrank_Qt_of_width_four nativeSetting hw
+  have h8 := AS35QCo.finrank_eq_eight nativeSetting hw
   refine exists_Q_of_base aNC nativeSetting.QG ?_ ?_
   · intro N hN hnorm
     exact le_QG_or_eq_M nativeSetting hΩ h8 hN hnorm

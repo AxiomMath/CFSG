@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 public import CFSG.ClassicalGroups.Alternating.Generation
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 
 public section
 
@@ -14,45 +15,6 @@ variable {r : ℕ} {K : Type} [Field K]
 
 @[expose] def TransCenter (H : Subgroup (StatedSp r K)) (v : Fin r ⊕ Fin r → K) : Prop :=
   ∀ t : K, spTransvection v t ∈ H
-
-theorem spEnd_isometry (g : StatedSp r K) (y z : Fin r ⊕ Fin r → K) :
-    spForm r K (spEnd g y) (spEnd g z) = spForm r K y z :=
-  mem_sesqUnitaryGroup.mp (spLin_mem g) y z
-
-theorem spEnd_spEnd_inv (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
-    spEnd g (spEnd g⁻¹ y) = y := by
-  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self]
-
-theorem spTransvection_conj (g : StatedSp r K) (v : Fin r ⊕ Fin r → K) (t : K) :
-    g * spTransvection v t * g⁻¹ = spTransvection (spEnd g v) t := by
-  apply spLin_injective
-  rw [map_mul, map_mul]
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  simp only [Units.val_mul, mul_apply_eq_comp]
-  change spEnd g (spEnd (spTransvection v t) (spEnd g⁻¹ y)) =
-    spEnd (spTransvection (spEnd g v) t) y
-  rw [spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul, spEnd_spEnd_inv]
-  congr 3
-  conv_rhs => rw [← spEnd_spEnd_inv g y]
-  exact (spEnd_isometry g _ v).symm
-
-theorem spTransvection_zero (t : K) : spTransvection (0 : Fin r ⊕ Fin r → K) t = 1 := by
-  apply spLin_injective
-  rw [map_one]
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  change spEnd (spTransvection 0 t) y = y
-  rw [spEnd_spTransvection]
-  simp
-
-theorem spTransvection_smul (c : K) (v : Fin r ⊕ Fin r → K) (t : K) :
-    spTransvection (c • v) t = spTransvection v (c * c * t) := by
-  apply spLin_injective
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  change spEnd (spTransvection (c • v) t) y = spEnd (spTransvection v (c * c * t)) y
-  rw [spEnd_spTransvection, spEnd_spTransvection, map_smul, smul_smul]
-  congr 2
-  simp only [smul_eq_mul]
-  ring
 
 theorem commute_spTransvection {x : StatedSp r K} {u : Fin r ⊕ Fin r → K} (hu : spEnd x u = u)
     (t : K) : spTransvection u t * x = x * spTransvection u t := by
@@ -126,24 +88,6 @@ theorem exists_mem_fixing_eq (hnd : ((spForm r K).restrict U).Nondegenerate)
   · exact exists_mem_fixing_eq_of_form_ne_zero hU hy hy' hB
 
 end Transitivity
-
-theorem closure_spTransvection_eq_top :
-    Subgroup.closure {g : StatedSp r K | ∃ (v : Fin r ⊕ Fin r → K) (t : K),
-      g = spTransvection v t} = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  have h1 : spLin r K g ∈ bilinIsometryGroup (spForm r K) := by
-    rw [KCSpIsotypic.bilinIsometryGroup_eq_sesqUnitaryGroup, ← range_spLin]
-    exact ⟨g, rfl⟩
-  rw [alternating_transvection_generation spForm_isAlt spForm_nondegenerate] at h1
-  have h2 : spLin r K g ∈ (Subgroup.closure {g : StatedSp r K | ∃ (v : Fin r ⊕ Fin r → K) (t : K),
-      g = spTransvection v t}).map (spLin r K) := by
-    rw [MonoidHom.map_closure]
-    refine Subgroup.closure_mono ?_ h1
-    rintro _ ⟨a, c, rfl⟩
-    exact ⟨spTransvection a c, ⟨a, c, rfl⟩, spLin_spTransvection a c⟩
-  obtain ⟨h, hh, hhg⟩ := h2
-  rwa [← spLin_injective hhg]
 
 theorem eq_top_of_transCenter (h : ∀ v, TransCenter H v) : H = ⊤ := by
   rw [eq_top_iff, ← closure_spTransvection_eq_top (r := r) (K := K)]
@@ -241,3 +185,13 @@ theorem transCenter_of_pairs (hspan : ⨆ i, Vs i = ⊤)
 end Support
 
 end CFSG.RankThree.PartOne.CTP
+
+end
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.RankThree.PartOne.CTP
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+end CFSG.LieType.SeitzGeneration

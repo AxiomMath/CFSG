@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.HPair
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -106,7 +108,7 @@ theorem inf_centGroupIn_eq_bot {Y L : Subgroup (MulAut W)} (hL3 : IsL3 ↥L 1) :
   have hZ : Subgroup.center ↥L = ⊥ := by
     obtain ⟨e⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL3
     have hmap := Subgroup.map_center_eq e
-    rw [CFSG.QuasithinUnique.Setup.Family.center_GL32] at hmap
+    rw [RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32] at hmap
     have hinj : Function.Injective (Subgroup.map e.toMonoidHom) :=
       Subgroup.map_injective e.injective
     rw [← Subgroup.map_bot e.toMonoidHom] at hmap

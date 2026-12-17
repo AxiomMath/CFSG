@@ -12,79 +12,6 @@ namespace CFSG.ComponentClassification.GSThmB.Catalog7Std.Om8
 open CFSG Subgroup
 open scoped commutatorElement
 
-theorem ordA_one_mul_two {q : ℕ} (hq : Odd q) : Open.ordA 1 q * 2 = q * (q ^ 2 - 1) := by
-  obtain ⟨k, rfl⟩ := hq
-  unfold Open.ordA
-  have hg : Nat.gcd (1 + 1) (2 * k + 1 - 1) = 2 := by
-    rw [show 2 * k + 1 - 1 = 2 * k by omega]
-    exact Nat.gcd_eq_left (dvd_mul_right 2 k)
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton, hg]
-  apply Nat.div_mul_cancel
-  have h1 : (2 * k + 1) ^ 2 - 1 = 2 * (2 * k * (k + 1)) := by
-    have : (2 * k + 1) ^ 2 = 2 * (2 * k * (k + 1)) + 1 := by ring
-    omega
-  rw [h1]
-  exact Dvd.dvd.mul_left (dvd_mul_right 2 _) _
-
-theorem eq_of_ordA_one_eq_odd {q q' : ℕ} (hq : Odd q) (hq' : Odd q')
-    (h : Open.ordA 1 q = Open.ordA 1 q') : q = q' := by
-  have h1 := ordA_one_mul_two hq
-  have h2 := ordA_one_mul_two hq'
-  have h3 : q * (q ^ 2 - 1) = q' * (q' ^ 2 - 1) := by rw [← h1, ← h2, h]
-  have hq1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq.pos
-  have hq1' : 1 ≤ q' ^ 2 := Nat.one_le_pow _ _ hq'.pos
-  have h4 : (q : ℤ) * ((q : ℤ) ^ 2 - 1) = (q' : ℤ) * ((q' : ℤ) ^ 2 - 1) := by
-    have := congrArg (fun n : ℕ => (n : ℤ)) h3
-    simp only [Nat.cast_mul, Nat.cast_sub hq1, Nat.cast_sub hq1', Nat.cast_pow,
-      Nat.cast_one] at this
-    exact this
-  have hp : (0 : ℤ) < q := by exact_mod_cast hq.pos
-  have hp' : (0 : ℤ) < q' := by exact_mod_cast hq'.pos
-  rcases lt_trichotomy q q' with hlt | heq | hgt
-  · have hlt' : (q : ℤ) < q' := by exact_mod_cast hlt
-    nlinarith [mul_pos (sub_pos.mpr hlt') (show (0 : ℤ) < q' ^ 2 + q * q' + q ^ 2 - 1 by
-      nlinarith)]
-  · exact heq
-  · have hgt' : (q' : ℤ) < q := by exact_mod_cast hgt
-    nlinarith [mul_pos (sub_pos.mpr hgt') (show (0 : ℤ) < q ^ 2 + q * q' + q' ^ 2 - 1 by
-      nlinarith)]
-
-theorem pow_eq_of_lieModel_psl_two {X : Type} [Group X] {p f p' f' : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hp' : p'.Prime) (hp2' : p' ≠ 2) (h1 : Blueprint.LieModel X .PSL 2 p f)
-    (h2 : Blueprint.LieModel X .PSL 2 p' f') : p ^ f = p' ^ f' := by
-  have c1 := GH74.card_of_lieModel_PSL (by norm_num) h1
-  have c2 := GH74.card_of_lieModel_PSL (by norm_num) h2
-  exact eq_of_ordA_one_eq_odd (hp.odd_of_ne_two hp2).pow (hp'.odd_of_ne_two hp2').pow
-    (c1.symm.trans c2)
-
-theorem simple_of_lieModel_psl_two {Y : Type} [Group Y] {p f : ℕ}
-    (h : Blueprint.LieModel Y .PSL 2 p f) : IsSimpleGroup Y ∧ ∃ a b : Y, a * b ≠ b * a := by
-  rcases h with ⟨-, ⟨-, -, -, h22, h23⟩, F, _, _, hF, ⟨e⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · have hF2 : Nat.card F ≠ 2 := fun h => h22 (by rw [← hF, h])
-    have hF3 : Nat.card F ≠ 3 := fun h => h23 (by rw [← hF, h])
-    set e' := e.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
-    obtain ⟨-, hs, a, b, hab⟩ :=
-      CatalogueBGeneralLinear.specialLinear_quasisimple 2 F le_rfl (Or.inr hF2) (Or.inr hF3)
-    have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) := hs
-    refine ⟨e'.isSimpleGroup, e'.symm a, e'.symm b, fun hc => hab ?_⟩
-    have := congrArg e' hc
-    simpa using this
-  all_goals exact absurd h0 (by norm_num)
-
-theorem ne_bot_of_pComponent {X : Type*} [Group X] {L : Subgroup X} (hL : IsPComponent 2 L) :
-    L ≠ ⊥ := by
-  obtain ⟨K, hK, -, hLK, -⟩ := hL
-  intro h
-  rw [h, Subgroup.map_bot] at hLK
-  subst hLK
-  obtain ⟨a, b, hab⟩ := hK.1.2.2
-  apply hab
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  have : a = b := Subsingleton.elim _ _
-  rw [this]
-
 theorem pPrimeCore_eq_center {L : Type*} [Group L] (hL : IsQuasisimple L)
     (hs : IsSimpleGroup (L ⧸ pPrimeCore 2 L)) (hna : ∃ a b : L ⧸ pPrimeCore 2 L, a * b ≠ b * a) :
     pPrimeCore 2 L = center L := by
@@ -123,7 +50,7 @@ theorem lieModel_center_of_pPrimeCore {L : Type} [Group L] (hL : IsQuasisimple L
     (h : Blueprint.LieModel (L ⧸ pPrimeCore 2 L) .PSL 2 p f) :
     Blueprint.LieModel (L ⧸ center L) .PSL 2 p f := by
   obtain ⟨hs, hna⟩ := simple_of_lieModel_psl_two h
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq (pPrimeCore_eq_center hL hs hna)) h
 
 theorem eq_of_perfect {X : Type*} [Group X] (P : Subgroup X) (hP : ⁅P, P⁆ = P) (ψ : X →* X)

@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandardSetting
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

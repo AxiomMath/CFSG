@@ -34,7 +34,7 @@ theorem exists_sylow_central_of_weakly_closed {w v : G} {P : Subgroup G}
       intro h
       apply hne
       exact le_antisymm inf_le_left (Subgroup.subgroupOf_eq_top.mp h)
-    obtain ⟨n, hn1, hn2⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hH)
+    obtain ⟨n, hn1, hn2⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hH)
     have hnU : ∀ u ∈ U, (n : G)⁻¹ * u * n ∈ U := by
       intro u hu
       have huS : u ∈ S := hu.1

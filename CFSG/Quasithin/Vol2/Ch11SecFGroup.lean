@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecDDirect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,20 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_inf_of_le_normalizer {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  refine ⟨?_, ?_⟩
-  · have h1 : b * a⁻¹ * b⁻¹ ∈ A :=
-      (Subgroup.mem_normalizer_iff.mp (hB hb) a⁻¹).mp (A.inv_mem ha)
-    have h2 := A.mul_mem ha h1
-    simpa [mul_assoc] using h2
-  · have h1 : a * b * a⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp (hA ha) b).mp hb
-    exact B.mul_mem h1 (B.inv_mem hb)
 
 @[expose] def commSub (A D : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ Subgroup.normalizer (D : Set G) ∧ ∀ a ∈ A, ⁅a, x⁆ ∈ D}
@@ -61,14 +51,6 @@ theorem commutator_sup_right_le {A B C D : Subgroup G}
   intro a ha x hx
   exact (sup_le hBS hCS hx).2 a ha
 
-theorem pCoreOf_le_pCoreOf_of_le_normalizer [Finite G] {K H : Subgroup G} (hKH : K ≤ H)
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKH)
-    (hHK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-
 theorem pCoreOf_le_of_sylow [Finite G] {T H : Subgroup G} (hT : quasithinIsSylowTwo T)
     (hTH : T ≤ H) : pCoreOf 2 H ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -97,7 +79,7 @@ theorem commutator_le_pCoreOf_of_le [Finite G] {P K T : Subgroup G}
     commutator_le_inf_of_le_normalizer (hO.trans hKT) hKO
   refine (Subgroup.commutator_mono hP le_rfl).trans (h1.trans ?_)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-    (fun k hk => SecD.mem_normalizer_inf (hKO hk) (Subgroup.le_normalizer hk))
+    (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKO hk) (Subgroup.le_normalizer hk))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
 
 theorem conj_sup_le_of_commutator {P O : Subgroup G} {x : G}
@@ -134,12 +116,12 @@ theorem le_pCoreOf_of_commutator_le [Finite G] {H N S P : Subgroup G} (hNH : N �
     intro x hx
     have hPx : ∀ y ∈ N, ∀ p ∈ P, ⁅p, y⁆ ∈ O := fun y hy p hp =>
       hPN (Subgroup.commutator_mem_commutator hp hy)
-    refine SecD.mem_normalizer_of_conj
+    refine mem_normalizer_of_conj'
       (conj_sup_le_of_commutator (hHO (hNH hx)) (hPx x hx)) ?_
     have h := conj_sup_le_of_commutator (hHO (hNH (N.inv_mem hx))) (hPx _ (N.inv_mem hx))
     simpa using h
   have hSR : S ≤ Subgroup.normalizer ((P ⊔ O : Subgroup G) : Set G) :=
-    SecD.le_normalizer_sup hSP (hSH.trans hHO)
+    Ch4.CentK.le_normalizer_sup_centKU5 hSP (hSH.trans hHO)
   have hHR : H ≤ Subgroup.normalizer ((P ⊔ O : Subgroup G) : Set G) := by
     intro g hg
     obtain ⟨x, hx, s, hs, rfl⟩ := hdec g hg

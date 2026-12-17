@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -82,7 +83,7 @@ theorem comm_mem_pCoreOf_LA (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     rw [← h1, mul_inv_cancel_right]
     exact ha
   have hlN : l ∈ N := hLN hl
-  have hQeq : CFSG.pCore 2 ↥N = CFSG.Open.pCore 2 ↥N := A3.pCore_eq_openCore 2 ↥N
+  have hQeq : CFSG.pCore 2 ↥N = CFSG.Open.pCore 2 ↥N := Open.pCore_eq_pCore 2 ↥N
   have hQn : (CFSG.pCore 2 ↥N).Normal := CFSG.pCore_normal
   have hO2 := autOn_pCoreOf_eq_bot hA h8 hGL
   have hQker : CFSG.pCore 2 ↥N ≤ (conjAct A).ker := by
@@ -136,7 +137,7 @@ theorem comm_mem_pCoreOf_LA (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     intro y
     rw [MonoidHom.mem_ker]
     have hy : ((α y : ↥Lb) : ↥N ⧸ CFSG.pCore 2 ↥N) = xb * y * xb⁻¹ :=
-      conjAct_apply_coe' Lb ⟨xb, hxbn⟩ y
+      AutOn.coe_conjAct_apply Lb ⟨xb, hxbn⟩ y
     show fb (((α y * y⁻¹ : ↥Lb)) : ↥N ⧸ CFSG.pCore 2 ↥N) = 1
     rw [Subgroup.coe_mul, Subgroup.coe_inv, hy, map_mul, map_inv, map_mul, map_mul, map_inv, hfx]
     group
@@ -151,7 +152,7 @@ theorem comm_mem_pCoreOf_LA (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hlb : lb ∈ Lb := Subgroup.mem_map.mpr ⟨⟨l, hlN⟩, Subgroup.mem_subgroupOf.mpr hl, rfl⟩
   have h1 : xb * lb * xb⁻¹ = lb := by
     have h2 : ((α ⟨lb, hlb⟩ : ↥Lb) : ↥N ⧸ CFSG.pCore 2 ↥N) = lb := by rw [hα1]; rfl
-    exact (conjAct_apply_coe' Lb ⟨xb, hxbn⟩ ⟨lb, hlb⟩).symm.trans h2
+    exact (AutOn.coe_conjAct_apply Lb ⟨xb, hxbn⟩ ⟨lb, hlb⟩).symm.trans h2
   have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥N)
       (⟨l, hlN⟩ * ⟨x, hxN⟩ * (⟨l, hlN⟩ : ↥N)⁻¹ * (⟨x, hxN⟩ : ↥N)⁻¹) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv]

@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.SymNatNormalizer
 public import CFSG.CGT.PushingUpLit.BHS.SymNatSplit
 public import CFSG.CGT.PushingUpLit.BHS.SymNatOffender
+import CFSG.Mathlib.Algebra.Group.Units.Hom
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,7 +23,7 @@ theorem fixV_alt_map (hn : Odd n) (h3 : 3 ≤ n) :
   have hfix := mem_fixV_map_iff.mp hv
   have hconst : ∀ i j : Fin n, vcoord v j = vcoord v i := by
     intro i j
-    obtain ⟨σ, hσ, hσi⟩ := exists_alt_apply_eq h3 i j
+    obtain ⟨σ, hσ, hσi⟩ := exists_alt_map h3 i j
     have := hfix σ hσ i
     rwa [hσi] at this
   have hn0 : 0 < n := by omega
@@ -34,67 +36,6 @@ theorem fixV_alt_map (hn : Odd n) (h3 : 3 ≤ n) :
   intro i
   rw [hconst ⟨0, hn0⟩ i]
   exact h0.trans (vcoord_one i).symm
-
-theorem eq_one_of_commute_alt (h4 : 4 ≤ n) {π : Equiv.Perm (Fin n)}
-    (h : ∀ σ ∈ alternatingGroup (Fin n), π * σ = σ * π) : π = 1 := by
-  classical
-  refine Equiv.ext fun i => ?_
-  rw [Equiv.Perm.one_apply]
-  by_contra hne
-  set j := π i with hj
-  have hji : j ≠ i := hne
-  have hcard : ({i, j} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    have h2 : ({i, j} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  have hcard' : ({i, j, k} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    have h2 : ({i, j, k} : Finset (Fin n)).card ≤ 3 := Finset.card_le_three
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard'
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
-  have hjk : j ≠ k := fun h => hk.2 h.symm
-  have hkl : k ≠ l := fun h => hl.2.2 h.symm
-  have hjl : j ≠ l := fun h => hl.2.1 h.symm
-  have hτ : Equiv.swap j k * Equiv.swap k l ∈ alternatingGroup (Fin n) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hjk,
-      Equiv.Perm.sign_swap hkl]
-    decide
-  have h1 := congrArg (fun f : Equiv.Perm (Fin n) => f i) (h _ hτ)
-  simp only [Equiv.Perm.mul_apply] at h1
-  have hτi : Equiv.swap k l i = i := Equiv.swap_apply_of_ne_of_ne (fun h => hk.1 h.symm)
-    (fun h => hl.1 h.symm)
-  have hτi' : Equiv.swap j k i = i := Equiv.swap_apply_of_ne_of_ne (Ne.symm hji)
-    (fun h => hk.1 h.symm)
-  rw [hτi, hτi', ← hj] at h1
-  have hτj : Equiv.swap j k (Equiv.swap k l j) = k := by
-    rw [Equiv.swap_apply_of_ne_of_ne hjk hjl, Equiv.swap_apply_left]
-  rw [hτj] at h1
-  exact hjk h1
-
-theorem exists_descent_mulEquiv {W D : Type*} [Group W] [Group D] (β : W →* D)
-    (hβ : Function.Surjective β) (f : W ≃* W) (hf : ∀ w, β (f w) = 1 ↔ β w = 1) :
-    ∃ y : D ≃* D, ∀ w, y (β w) = β (f w) := by
-  have hmap : β.ker.map f.toMonoidHom = β.ker := by
-    ext d
-    simp only [Subgroup.mem_map, MonoidHom.mem_ker, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact (hf w).2 hw
-    · intro hd
-      refine ⟨f.symm d, ?_, by simp⟩
-      exact (hf (f.symm d)).1 (by rw [f.apply_symm_apply]; exact hd)
-  let e1 := QuotientGroup.quotientKerEquivOfSurjective β hβ
-  let e2 := QuotientGroup.congr β.ker β.ker f hmap
-  refine ⟨e1.symm.trans (e2.trans e1), fun w => ?_⟩
-  have h1 : e1.symm (β w) = (w : W ⧸ β.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  show e1 (e2 (e1.symm (β w))) = β (f w)
-  rw [h1]
-  rfl
 
 
 section Core
@@ -126,24 +67,6 @@ theorem AltNatData.ker_iff (hn : Odd n) (h3 : 3 ≤ n) (w : W) : D.β w = 1 ↔ 
     exact h1.symm
   rw [fixV_alt_map hn h3] at this
   exact this
-
-omit [Finite W] in
-theorem mem_fixV_normalizer_iff {x : MulAut W} (hx : x ∈ Subgroup.normalizer (E : Set (MulAut W)))
-    (w : W) : x w ∈ fixV E ↔ w ∈ fixV E := by
-  have key : ∀ y : MulAut W, y ∈ Subgroup.normalizer (E : Set (MulAut W)) → ∀ w : W,
-      w ∈ fixV E → y w ∈ fixV E := by
-    intro y hy w hw e he
-    have he' : y⁻¹ * e * y ∈ E := by
-      have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hy) e).mp he
-      simpa using this
-    have h1 : (y⁻¹ * e * y) w = w := hw _ he'
-    have : e (y w) = y w := by
-      have h2 : y ((y⁻¹ * e * y) w) = y w := by rw [h1]
-      simpa [MulAut.mul_apply] using h2
-    exact this
-  refine ⟨fun h => ?_, key x hx w⟩
-  have := key x⁻¹ ((Subgroup.normalizer _).inv_mem hx) (x w) h
-  simpa using this
 
 omit [Finite W] in
 theorem AltNatData.exists_act (hn : Odd n) (h3 : 3 ≤ n) {x : MulAut W}

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCTools
 public import CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylow
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33Odd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_comm_conj_of_bar_three (h : UnitaryFieldData p f K) (hp : p ≠ 2
       simpa using this
     subst hc1
     obtain ⟨B, hBH, hBs, hBnd, -⟩ := hsym hμ1
-    have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => two_ne_zero_of_odd h hp (by
+    have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp (by
       rw [← map_ofNat h.fixedField.subtype 2, h0, map_zero])
     have : Invertible (2 : h.fixedField) := invertibleOfNonzero h2k
     obtain ⟨vb, hvb⟩ := LinearMap.BilinForm.exists_orthogonal_basis (B := B)
@@ -117,7 +118,7 @@ theorem exists_fixed_even_sl2_three (h : UnitaryFieldData p f K) (hp : p ≠ 2) 
       ∃ ρ : SpecialLinearGroup (Fin 2) k →* hypPSU h r ε, Even (Nat.card ρ.range) ∧
         ∀ s ∈ ρ.range, α s = s := by
   have := h.finite
-  have hk2 : ringChar h.fixedField ≠ 2 := ringChar_fixedField_ne_two h hp
+  have hk2 : ringChar h.fixedField ≠ 2 := GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp
   have hK2 : ringChar K ≠ 2 := by
     have : CharP K p := h.charP
     rwa [ringChar.eq K p]
@@ -196,6 +197,6 @@ theorem oddClsRow_psu : OddClsRow .PSU := by
   set e : Y ≃* hypPSU h r ε := e₀.trans (hypPSUEquivStatedProj h hR₀ (by omega)).symm with he
   have : Finite (hypPSU h r ε) := Finite.of_equiv _ e.toEquiv
   exact absurd (L33.isPGroup_fixedPoints_congr e a hP)
-    (not_isPGroup_hypPSU h hp2 (by omega) hε hn _ ((L33.orderOf_congr e a).trans ha))
+    (not_isPGroup_hypPSU h hp2 (by omega) hε hn _ ((orderOf_congr e a).trans ha))
 
 end CFSG.ComponentClassification.HarrisLit.L33.OC

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_9b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -60,7 +64,7 @@ theorem inv_cases {c : G} (hc : c ∈ P₁) (hc2 : c * c = 1) :
     have huT : u ∈ T := Ph0.W_le_T H A B.V_le huW
     have huRd : u ∈ Rd := Ph0.W_le_Rd H A B.V_le B.V_four huW
     obtain ⟨a', ha', p, hp, hcd⟩ := mem_sup_zpowers_of_normalIn H.base.P_normal huT hc
-    rcases zpowers_sq_cases hu2 ha' with h1 | h1
+    rcases mem_zpowers_involution hu2 ha' with h1 | h1
     · left; rw [hcd, h1, one_mul]; exact hp
     · right
       rw [h1] at hcd
@@ -141,9 +145,9 @@ theorem zconj_T_iff {y : G} (hyT : y ∈ T) :
     refine ⟨?_, hy2, hy1⟩
     have hyRd : y ∈ Rd := H.h127.omega1_le (Subgroup.subset_closure ⟨hyT, hy2⟩)
     rw [← B.sup_x] at hyRd
-    obtain ⟨p, hp, c, hc, hyp⟩ := mem_sup_of_commute
+    obtain ⟨p, hp, c, hc, hyp⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (comm_zpowers (fun u hu => H.base.x_central u (B.P1_le_T H hu))) hyRd
-    rcases zpowers_sq_cases H.base.x_sq hc with h1 | h1
+    rcases mem_zpowers_involution H.base.x_sq hc with h1 | h1
     · rw [hyp, h1, mul_one]; exact hp
     · exfalso
       rw [h1] at hyp

@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.W67.Section5.P56AbInterface
 public import CFSG.Walter.W67.Section5.P56AbAut
 public import CFSG.Walter.W67.Section5.Lemma54
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -38,7 +41,7 @@ theorem P₂_pow {a : G} (ha : a ∈ d.P₂) : a ^ 3 = 1 :=
 
 theorem P₂_le_normalizer_P₁ : d.P₂ ≤ Subgroup.normalizer (d.P₁ : Set G) := by
   intro b hb
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro a ha
   rw [← d.P₁_comm_P₂ a ha b hb, mul_inv_cancel_right]
   exact ha
@@ -60,7 +63,7 @@ theorem V_pow {x : G} (hx : x ∈ d.V) : x ^ 3 = 1 := by
   rw [(Commute.mul_pow (d.P₁_comm_P₂ a ha b hb) 3), d.P₁_pow ha, d.P₂_pow hb, one_mul]
 
 theorem card_V : Nat.card d.V = 3 ^ (2 * d.n) := by
-  rw [Sec54.card_sup_eq_mul d.P₂_le_normalizer_P₁ d.P₁_inf_P₂, d.card_P₁, d.card_P₂, two_mul,
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot d.P₂_le_normalizer_P₁ d.P₁_inf_P₂, d.card_P₁, d.card_P₂, two_mul,
     pow_add]
 
 theorem V_isPGroup : IsPGroup 3 d.V :=
@@ -124,7 +127,7 @@ theorem mem_P₂_iff {x : G} : x ∈ d.P₂ ↔ x ∈ d.V ∧ d.J * x * d.J⁻¹
     exact hb
 
 theorem J_mem_NV : d.J ∈ d.NV := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   obtain ⟨a, ha, b, hb, rfl⟩ := d.mem_V.mp hx
   rw [d.J_conj_V ha hb]
@@ -133,7 +136,7 @@ theorem J_mem_NV : d.J ∈ d.NV := by
 theorem le_NV_of_le {X : Subgroup G} (h₁ : X ≤ Subgroup.normalizer (d.P₁ : Set G))
     (h₂ : X ≤ Subgroup.normalizer (d.P₂ : Set G)) : X ≤ d.NV := by
   intro x hx
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   obtain ⟨a, ha, b, hb, rfl⟩ := d.mem_V.mp hy
   rw [show x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) by group]
@@ -163,15 +166,15 @@ theorem V_le_CV : d.V ≤ d.CV := fun _ hx =>
 theorem CV_normal_NV : (d.CV.subgroupOf d.NV).Normal :=
   ⟨fun x hx g => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (Sec54.mem_normalizer_centralizer g.2) x).mp hx⟩
+    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of g.2) x).mp hx⟩
 
 theorem mem_normalizer_CV {g : G} (hg : g ∈ d.NV) :
     g ∈ Subgroup.normalizer (d.CV : Set G) :=
-  Sec54.mem_normalizer_centralizer hg
+  mem_normalizer_centralizer_of hg
 
 theorem mem_normalizer_P₁ {g : G} (hg : g ∈ d.NV) (hgJ : g * d.J = d.J * g) :
     g ∈ Subgroup.normalizer (d.P₁ : Set G) := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro a ha
   rw [d.mem_P₁_iff] at ha ⊢
   refine ⟨(Subgroup.mem_normalizer_iff.mp hg a).mp ha.1, ?_⟩
@@ -184,7 +187,7 @@ theorem mem_normalizer_P₁ {g : G} (hg : g ∈ d.NV) (hgJ : g * d.J = d.J * g) 
 
 theorem mem_normalizer_P₂ {g : G} (hg : g ∈ d.NV) (hgJ : g * d.J = d.J * g) :
     g ∈ Subgroup.normalizer (d.P₂ : Set G) := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro b hb
   rw [d.mem_P₂_iff] at hb ⊢
   refine ⟨(Subgroup.mem_normalizer_iff.mp hg b).mp hb.1, ?_⟩

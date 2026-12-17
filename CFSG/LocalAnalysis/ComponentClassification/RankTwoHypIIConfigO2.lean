@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIClassicalConfig
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -152,22 +154,6 @@ theorem exists_odd_orderOf_lift {G' : Type*} [Group G'] [Finite H] (ψ : H →* 
     have h1 : (ψ b) ^ k = (ψ b) ^ 1 := (pow_eq_pow_iff_modEq).mpr hk2
     rw [h1, pow_one]
 
-theorem commutatorElement_mul_central {G : Type*} [Group G] {z₁ z₂ b₁ b₂ : G}
-    (h11 : Commute z₁ b₁) (h12 : Commute z₁ b₂) (h1z : Commute z₁ z₂) (h21 : Commute z₂ b₁)
-    (h22 : Commute z₂ b₂) : ⁅z₁ * b₁, z₂ * b₂⁆ = ⁅b₁, b₂⁆ := by
-  have hz1 : Commute z₁ (b₁ * (z₂ * b₂) * b₁⁻¹) :=
-    (h11.mul_right (h1z.mul_right h12)).mul_right h11.inv_right
-  have hz2 : Commute z₂ (b₁ * b₂ * b₁⁻¹ * b₂⁻¹) :=
-    ((h21.mul_right h22).mul_right h21.inv_right).mul_right h22.inv_right
-  have hb : b₁ * z₂ = z₂ * b₁ := h21.eq.symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z₁ * b₁ * (z₂ * b₂) * (z₁ * b₁)⁻¹ * (z₂ * b₂)⁻¹
-      = z₁ * (b₁ * (z₂ * b₂) * b₁⁻¹) * z₁⁻¹ * (z₂ * b₂)⁻¹ := by group
-    _ = (b₁ * (z₂ * b₂) * b₁⁻¹) * (z₂ * b₂)⁻¹ := by rw [hz1.eq, mul_inv_cancel_right]
-    _ = (b₁ * z₂) * b₂ * b₁⁻¹ * b₂⁻¹ * z₂⁻¹ := by group
-    _ = z₂ * (b₁ * b₂ * b₁⁻¹ * b₂⁻¹) * z₂⁻¹ := by rw [hb]; group
-    _ = b₁ * b₂ * b₁⁻¹ * b₂⁻¹ := by rw [hz2.eq, mul_inv_cancel_right]
-
 theorem commutatorElement_commute_of_central {B : Subgroup H} {t b₁ b₂ : H}
     (ht : t ∈ normalizer (B : Set H)) (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B)
     (hz₁ : t * b₁ * t⁻¹ * b₁⁻¹ ∈ centralizer (B : Set H))
@@ -182,7 +168,7 @@ theorem commutatorElement_commute_of_central {B : Subgroup H} {t b₁ b₂ : H}
     calc t * ⁅b₁, b₂⁆ * t⁻¹ = ⁅t * b₁ * t⁻¹, t * b₂ * t⁻¹⁆ := by
           simp only [commutatorElement_def]; group
       _ = ⁅z₁ * b₁, z₂ * b₂⁆ := by rw [h1, h2]
-      _ = ⁅b₁, b₂⁆ := commutatorElement_mul_central
+      _ = ⁅b₁, b₂⁆ := commutatorElement_central_mul
           (mem_centralizer_iff.mp hz₁ b₁ hb₁).symm (mem_centralizer_iff.mp hz₁ b₂ hb₂).symm
           (mem_centralizer_iff.mp hz₁ z₂ hz₂B).symm (mem_centralizer_iff.mp hz₂ b₁ hb₁).symm
           (mem_centralizer_iff.mp hz₂ b₂ hb₂).symm

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.VecKOrbit
 public import CFSG.Sporadic.HS.CertSpec
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Init.GetElem
 
 public section
 
@@ -12,28 +13,12 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.Sporadic.SmallF2.
   CFSG.Sporadic.Th.Native CFSG.Perm.Native
 open scoped Matrix
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem notB_eq (a : Bool) : notB a = !a := by
-  cases a <;> rfl
-
-private theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := by
-  change 1 <<< w = 2 ^ w
-  rw [Nat.one_shiftLeft]
-
 private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ n ih =>
     change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
@@ -47,7 +32,7 @@ private theorem allL_iff {α : Type} {f : α → Bool} : ∀ L : List α, allL f
   | [] => by simp [allL]
   | a :: L => by
     change andB (f a) (allL f L) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, allL_iff L]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allL_iff L]
     simp
 
 private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L[i]?.getD x
@@ -58,20 +43,13 @@ private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L
     rw [getL_eq x L i]
     rfl
 
-private theorem lenL_eq : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => by
-    change Nat.succ (lenL L) = _
-    rw [lenL_eq L]
-    rfl
-
 private theorem eqL_sound : ∀ L M : List Nat, eqL L M = true → L = M
   | [], [], _ => rfl
   | [], _ :: _, h => absurd h Bool.false_ne_true
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | a :: L, b :: M, h => by
     have h' : andB (Nat.beq a b) (eqL L M) = true := h
-    rw [andB_eq, Bool.and_eq_true] at h'
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h'
     rw [Nat.eq_of_beq_eq_true h'.1, eqL_sound L M h'.2]
 
 private theorem getL_array (A : Array Nat) {i : Nat} (hi : i < A.size) : getL 0 A.toList i = A[i]! := by
@@ -90,40 +68,22 @@ private theorem matF_mul (d A B : Nat) : matF d (mulF d A B) = matF d A * matF d
   unfold matF
   rw [← CFSG.KC.F2W.mulRows_unpackR, CFSG.Sporadic.SmallF2.rowsMatrix_mulRows]
 
-theorem unpackR_idF (d : Nat) : unpackR d (idF d) = CFSG.Sporadic.SmallF2.Native.idRows d := by
-  unfold unpackR CFSG.Sporadic.SmallF2.Native.idRows
-  congr 1
-  funext i
-  rw [← CFSG.KC.F2W.rowF_eq]
-  have hf : ∀ j < d, pw2 j < 2 ^ d := fun j hj => by
-    rw [pw2_eq]
-    exact Nat.pow_lt_pow_right (by omega) hj
-  exact CFSG.KC.F2W.rowF_orN d (f := pw2) hf i.isLt
-
 private theorem matF_id (d : Nat) : matF d (idF d) = 1 := by
   unfold matF
-  rw [unpackR_idF, CFSG.Sporadic.SmallF2.rowsMatrix_idRows]
-
-theorem powK_succ (d M e : Nat) : powK d M (e + 1) = mulF d (powK d M e) M := by
-  change strictN (powK d M e) (fun a => mulF d a M) = _
-  exact strictN_eq _ _
+  rw [SurjSeed.unpackR_idF_gen, CFSG.Sporadic.SmallF2.rowsMatrix_idRows]
 
 theorem powRows_unpackR (d M : Nat) : ∀ e, powRows d (unpackR d M) e = unpackR d (powK d M e)
-  | 0 => (unpackR_idF d).symm
+  | 0 => (SurjSeed.unpackR_idF_gen d).symm
   | e + 1 => by
     change mulRows d (powRows d (unpackR d M) e) (unpackR d M) = _
     rw [powRows_unpackR d M e, CFSG.KC.F2W.mulRows_unpackR, ← powK_succ]
 
-private theorem vmF_ext {d x y : Nat} (hx : x < 2 ^ d) (hy : y < 2 ^ d)
-    (h : CFSG.Sporadic.SmallF2.toVecD d x = CFSG.Sporadic.SmallF2.toVecD d y) : x = y :=
-  CFSG.Sporadic.SmallF2.toVecD_injective hx hy h
-
 theorem vmF_mulF (d A B v : Nat) : vmF d (mulF d A B) v = vmF d B (vmF d A v) := by
-  apply vmF_ext (CFSG.KC.F2W.vmF_lt _ _ _) (CFSG.KC.F2W.vmF_lt _ _ _)
+  apply Sporadic.SmallF2.toVecD_injective (CFSG.KC.F2W.vmF_lt _ _ _) (CFSG.KC.F2W.vmF_lt _ _ _)
   rw [toVecD_vmF, toVecD_vmF, toVecD_vmF, matF_mul, Matrix.vecMul_vecMul]
 
 theorem vmF_idF {d v : Nat} (hv : v < 2 ^ d) : vmF d (idF d) v = v := by
-  apply vmF_ext (CFSG.KC.F2W.vmF_lt _ _ _) hv
+  apply Sporadic.SmallF2.toVecD_injective (CFSG.KC.F2W.vmF_lt _ _ _) hv
   rw [toVecD_vmF, matF_id, Matrix.vecMul_one]
 
 theorem vmF_powK {d v : Nat} (M : Nat) (hv : v < 2 ^ d) : ∀ e, vmF d (powK d M e) v = (vmF d M)^[e] v
@@ -152,16 +112,11 @@ theorem real_id {d n : Nat} {p : Nat → Nat} (hP : VPts d n p) : Realizes d n p
   obtain ⟨hs, hv⟩ := CFSG.KS.TW.idT_TR (n := n) (by have := hP.n_lt; omega)
   exact ⟨hs, fun h hh => ⟨by rw [(hv h hh).1]; exact hh, by rw [(hv h hh).1, vmF_idF (hP.lt h hh)]⟩⟩
 
-private theorem ap_compT {n : Nat} (P Q : Table) {i : Nat} (hi : i < n) :
-    ap (compT n P Q) i = ap P (ap Q i) := by
-  unfold ap compT
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem real_comp {d n : Nat} {p : Nat → Nat} {P Q : Table} {NP NQ : Nat}
     (hP : Realizes d n p P NP) (hQ : Realizes d n p Q NQ) :
     Realizes d n p (compT n P Q) (mulF d NQ NP) := by
   refine ⟨by simp [compT], fun h hh => ?_⟩
-  rw [ap_compT P Q hh]
+  rw [KS.Fi23Tr.ap_compT_lt P Q hh]
   obtain ⟨q1, q2⟩ := hQ.2 h hh
   obtain ⟨p1, p2⟩ := hP.2 _ q1
   exact ⟨p1, by rw [p2, q2, vmF_mulF]⟩
@@ -216,16 +171,11 @@ private theorem ap_tab {n : Nat} {f : Nat → Nat} (hn : n < 2 ^ 32) (hf : ∀ i
   simp only [List.getElem_toArray, List.getElem_map, List.getElem_range, UInt32.toNat_ofNat']
   exact Nat.mod_eq_of_lt (by have := hf i hi; omega)
 
-private theorem pts_get {p : Nat → Nat} {m i : Nat} (hi : i < m) :
-    ((List.range m).map p).toArray[i]! = p i := by
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
-
 theorem vpts_of {D : VecData} {NA NB : Nat} {P AT BT S IP SP : Nat → Nat}
     (hn : andB (Nat.blt (nat_lit 0) D.n) (Nat.blt D.n (pw2 (nat_lit 30))) = true)
     (horb : ∀ h < D.n, orbAt D.d D.n NA NB P AT BT h = true)
     (hsort : ∀ h < D.n, sortAt D.n P S IP SP h = true) : VPts D.d D.n (lk P 32) := by
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, pw2_eq] at hn
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, U20.pw2_eq] at hn
   exact ⟨hn.2, fun h hh => (orbAt_iff.1 (horb h hh)).1, P_inj_of_sort hsort⟩
 
 theorem orbit_real (D : VecData) {csA csB : List Char} {MA MB NA NB : Nat}
@@ -306,7 +256,7 @@ theorem wordT_real' {d n : Nat} {p : Nat → Nat} (hP : VPts d n p) {gens : Int 
       unfold wordT
       rfl
     have e2 : wordN d NA NAi NB NBi (z :: w) = mulF d (wordN d NA NAi NB NBi w) (letN NA NAi NB NBi z) :=
-      strictN_eq _ _
+      F2W.strictN_eq _ _
     rw [e1, e2]
     have hw := wordT_real' hP hg w
     refine ⟨by simp [hw.1], fun h hh => ?_⟩
@@ -399,7 +349,7 @@ private theorem step_sim {d n nr : Nat} {p : Nat → Nat} (hP : VPts d n p) {ins
   | mu i j k =>
     have hik : i < nr ∧ j < nr ∧ k < nr := by
       have h : andB (Nat.blt i nr) (andB (Nat.blt j nr) (Nat.blt k nr)) = true := hins
-      simpa only [andB_eq, Bool.and_eq_true, Nat.blt_eq] using h
+      simpa only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] using h
     change SInv d n nr p (Rs.set! k (compT n Rs[i]! Rs[j]!), ok)
       (setL Rl k (mulF d (getL (idF d) Rl j) (getL (idF d) Rl i)), V, okN)
     refine ⟨by simp [hs], by rw [setL_length, hl], fun hok => ?_⟩
@@ -415,7 +365,7 @@ private theorem step_sim {d n nr : Nat} {p : Nat → Nat} (hP : VPts d n p) {ins
   | pwr e i k =>
     have hik : i < nr ∧ k < nr := by
       have h : andB (Nat.blt i nr) (Nat.blt k nr) = true := hins
-      simpa only [andB_eq, Bool.and_eq_true, Nat.blt_eq] using h
+      simpa only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] using h
     change SInv d n nr p (Rs.set! k (powT n e Rs[i]!), ok)
       (setL Rl k (powK d (getL (idF d) Rl i) e), V, okN)
     refine ⟨by simp [hs], by rw [setL_length, hl], fun hok => ?_⟩
@@ -431,7 +381,7 @@ private theorem step_sim {d n nr : Nat} {p : Nat → Nat} (hP : VPts d n p) {ins
   | iv i k =>
     have hik : i < nr ∧ k < nr := by
       have h : andB (Nat.blt i nr) (Nat.blt k nr) = true := hins
-      simpa only [andB_eq, Bool.and_eq_true, Nat.blt_eq] using h
+      simpa only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] using h
     cases V with
     | nil =>
       change SInv d n nr p (Rs.set! k (invT n Rs[i]!), ok && invOK n Rs[i]! (invT n Rs[i]!))
@@ -441,7 +391,7 @@ private theorem step_sim {d n nr : Nat} {p : Nat → Nat} (hP : VPts d n p) {ins
       change SInv d n nr p (Rs.set! k (invT n Rs[i]!), ok && invOK n Rs[i]! (invT n Rs[i]!))
         (setL Rl k x, V', andB okN (Nat.beq (mulF d (getL (idF d) Rl i) x) (idF d)))
       refine ⟨by simp [hs], by rw [setL_length, hl], fun hok => ?_⟩
-      rw [andB_eq, Bool.and_eq_true] at hok
+      rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hok
       obtain ⟨hok', hR⟩ := hr hok.1
       obtain ⟨hinv, hiok⟩ := real_inv hP (hR i hik.1) fun v hv => vmF_inv hok.2 hv
       refine ⟨by rw [hok', hiok]; rfl, fun r hr' => ?_⟩
@@ -482,7 +432,7 @@ theorem slp_real (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi : Nat}
       ∀ r < D.nregs, Realizes D.d D.n (lk P 32) (runSLP D.n D.prog (regs0 D (D.orbit ()))).1[r]!
         (getL (idF D.d) R r) := by
   have hP := vpts_of hn horb hsort
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq, allL_iff] at hregs
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq, allL_iff] at hregs
   obtain ⟨hnr', hprog, -⟩ := hregs
   have hnr : 2 ≤ D.nregs := hnr'
   have hW := wordT_real D hA hB hseed hAi hBi hn hP0 horb hbfs hsort
@@ -510,7 +460,7 @@ theorem slp_real (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi : Nat}
   generalize runN D.d D.prog _ = F at hslp Hf
   obtain ⟨Rf, Vf, okf⟩ := F
   have hs : andB okf (eqL Rf R) = true := hslp
-  rw [andB_eq, Bool.and_eq_true] at hs
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hs
   obtain ⟨hs1, -, hs3⟩ := Hf
   obtain ⟨hok, hR⟩ := hs3 hs.1
   rw [eqL_sound Rf R hs.2] at hR
@@ -519,15 +469,15 @@ theorem slp_real (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi : Nat}
 private theorem instrLt_of {r : Nat} : ∀ ins : Instr, instrLtK r ins = true → instrLt r ins = true
   | .mu i j k, h => by
     have h' : andB (Nat.blt i r) (andB (Nat.blt j r) (Nat.blt k r)) = true := h
-    simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq] at h'
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at h'
     simp [instrLt, h']
   | .pwr e i k, h => by
     have h' : andB (Nat.blt i r) (Nat.blt k r) = true := h
-    simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq] at h'
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at h'
     simp [instrLt, h']
   | .iv i k, h => by
     have h' : andB (Nat.blt i r) (Nat.blt k r) = true := h
-    simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq] at h'
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at h'
     simp [instrLt, h']
 
 theorem slpChecks_ok (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi : Nat}
@@ -547,7 +497,7 @@ theorem slpChecks_ok (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi : 
     (decide (2 ≤ D.nregs) && D.prog.all (instrLt D.nregs) &&
       (runSLP D.n D.prog (regs0 D (D.orbit ()))).2 && D.sel.all (· < D.nregs)) = true := by
   have hok := (slp_real D hA hB hseed hAi hBi hn hP0 horb hbfs hsort hregs hslp).1
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq, allL_iff, allL_iff] at hregs
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq, allL_iff, allL_iff] at hregs
   obtain ⟨hnr, hprog, hsel⟩ := hregs
   simp only [Bool.and_eq_true, decide_eq_true_eq, hok, and_true]
   refine ⟨⟨hnr, List.all_eq_true.2 fun ins hins => instrLt_of ins (hprog ins hins)⟩, ?_⟩
@@ -573,7 +523,7 @@ private theorem letRec_spec {d : Nat} {R LM : List Nat} : ∀ (sel : List Nat) (
       andB (Nat.beq x (getL (idF d) R s))
         (andB (Nat.beq (mulF d x (getL (nat_lit 0) LM (Nat.succ (Nat.mul (nat_lit 2) j)))) (idF d))
           (letRec d R LM sel (Nat.succ j)))) = true := h
-    rw [strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h'
+    rw [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h'
     obtain ⟨h1, h2, h3⟩ := h'
     rcases t with _ | t
     · exact ⟨Nat.eq_of_beq_eq_true h1, h2⟩
@@ -610,11 +560,11 @@ theorem letters_real (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi kL
   have hP := vpts_of hn horb hsort
   obtain ⟨-, hsz, hR⟩ := slp_real D hA hB hseed hAi hBi hn hP0 horb hbfs hsort hregs hslp
   have hk : kL = 2 * D.sel.size := Nat.eq_of_beq_eq_true hkL
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, allL_iff] at hregs
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, allL_iff] at hregs
   have hsel := (allL_iff _).1 hregs.2.2
   have hlet' : andB (Nat.beq (lenL LM) (Nat.mul 2 (lenL D.sel.toList)))
       (letRec D.d R LM D.sel.toList 0) = true := hlet
-  rw [andB_eq, Bool.and_eq_true] at hlet'
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hlet'
   have hspec := letRec_spec D.sel.toList 0 hlet'.2
   generalize (runSLP D.n D.prog (regs0 D (D.orbit ()))).1 = Rs at hsz hR
   refine ⟨by simp [lettersOf, hk], fun l hl => ?_⟩
@@ -645,7 +595,7 @@ theorem letters_real (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi kL
 theorem letAt_iff {d n N : Nat} {P T : Nat → Nat} {h : Nat} :
     letAt d n N P T h = true ↔ lk T 32 h < n ∧ lk P 32 (lk T 32 h) = vmF d N (lk P 32 h) := by
   unfold letAt
-  simp only [strictB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
 
 theorem letters_eq (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi kL : Nat}
     {P AT BT FO S IP SP : Nat → Nat} {R V LM : List Nat} {LT : Nat → Nat → Nat}
@@ -680,7 +630,7 @@ private theorem fix_eq {d n : Nat} {P : Nat → Nat} (hP : VPts d n (lk P 32)) {
   rw [CFSG.KS.TW.tupleEq_iff, CFSG.KS.TW.apT_map, Array.size_map]
   unfold fixQ
   rw [allN_iff]
-  simp only [strictB_eq, Nat.beq_eq, true_and]
+  simp only [SurjK.Pf.strictB_m, Nat.beq_eq, true_and]
   refine forall_congr' fun t => forall_congr' fun ht => ?_
   rw [getL_array Q ht, getElem!_pos _ t (by simpa using ht), Array.getElem_map,
     ← getElem!_pos Q t ht]
@@ -697,7 +647,7 @@ private theorem ord_of {d n : Nat} {P : Nat → Nat} (hP : VPts d n (lk P 32)) {
     (pe : Nat × Nat) (h : ordK d M Q.size P (getL 0 Q.toList) pe.1 pe.2 = true) :
     ordOK n Q T pe = true := by
   unfold ordK at h
-  rw [andB_eq, andB_eq, notB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq,
     Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3⟩ := h
   unfold ordOK
@@ -734,15 +684,15 @@ theorem ordChecks_ok (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi : 
     ordChecks D (regs0 D (D.orbit ())) = true := by
   have hP := vpts_of hn horb hsort
   have hW := wordT_real D hA hB hseed hAi hBi hn hP0 horb hbfs hsort
-  rw [andB_eq, Bool.and_eq_true, Nat.ble_eq] at hregs
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.ble_eq] at hregs
   have hnr : 2 ≤ D.nregs := hregs.1
-  rw [andB_eq, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at hchain
   have hQ : ∀ t < D.basis.size, D.basis[t]! < D.n := fun t ht => by
     have := allN_iff.1 hchain.2.2.2.1 t ht
     rw [Nat.blt_eq, getL_array _ ht] at this
     exact this
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hord
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at hord
   obtain ⟨o0, o1, o01⟩ := hord
   have r0 : (regs0 D (D.orbit ()))[0]! = wordT D.n (genT D.n (D.orbit ())) D.w0 := by
     rw [regs0_get D (r := 0) _ (by omega), ite_eq_left rfl]
@@ -778,16 +728,16 @@ theorem baseFacts (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi BI BM
   obtain ⟨ha, hb⟩ := orbit_real D hA hB hseed hn hP0 horb hbfs hsort
   have hs := hseed
   unfold seedK at hs
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hs
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hs
   obtain ⟨hd0, hd64, heA, heB, hbA, hbB, -, -, hpA, hpB⟩ := hs
-  rw [andB_eq, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at hchain
   have hQ : ∀ t < D.basis.size, D.basis[t]! < D.n := fun t ht => by
     have := allN_iff.1 hchain.2.2.2.1 t ht
     rw [Nat.blt_eq, getL_array _ ht] at this
     exact this
   unfold basisK at hbasis
-  rw [andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Nat.beq_eq, allN_iff] at hbasis
   obtain ⟨hbs, hpk, hrow, hmul⟩ := hbasis
   have hinv : D.basisInv = unpackR D.d BI := by
@@ -799,19 +749,19 @@ theorem baseFacts (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi BI BM
     intro i h1 _
     have hi : i < D.basis.size := by simpa using h1
     have hrw := Nat.eq_of_beq_eq_true (hrow i (by omega))
-    rw [Array.getElem_map, ← getElem!_pos D.basis i hi, pts_get (hQ i hi), ← getL_array _ hi, ← hrw]
+    rw [Array.getElem_map, ← getElem!_pos D.basis i hi, rangeArr_get (hQ i hi), ← getL_array _ hi, ← hrw]
     simp only [unpackR, Array.getElem_ofFn]
     rw [← CFSG.KC.F2W.rowF_eq]
     rfl
   refine ⟨hd0, hd64, heA, heB, ?_, ?_, hok, hP.n_lt, ?_, ?_, hbs, hQ, ?_⟩
   · change powRows D.d (rowsOfPayload D.d D.seedA) D.expA = _
-    rw [hA, bind_sound hbA, powRows_unpackR, hpA, unpackR_idF]
+    rw [hA, bind_sound hbA, powRows_unpackR, hpA, SurjSeed.unpackR_idF_gen]
   · change powRows D.d (rowsOfPayload D.d D.seedB) D.expB = _
-    rw [hB, bind_sound hbB, powRows_unpackR, hpB, unpackR_idF]
+    rw [hB, bind_sound hbB, powRows_unpackR, hpB, SurjSeed.unpackR_idF_gen]
   · exact (real_inv hP ha fun v hv => vmF_inv hAi hv).2
   · exact (real_inv hP hb fun v hv => vmF_inv hBi hv).2
   · change mulRows D.d D.basisInv (D.basis.map fun i => (D.orbit ()).pts[i]!) = _
-    rw [hinv, hmat, CFSG.KC.F2W.mulRows_unpackR, Nat.eq_of_beq_eq_true hmul, unpackR_idF]
+    rw [hinv, hmat, CFSG.KC.F2W.mulRows_unpackR, Nat.eq_of_beq_eq_true hmul, SurjSeed.unpackR_idF_gen]
 
 theorem baseChecks_ok (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi BI BM : Nat}
     {P AT BT FO S IP SP : Nat → Nat}
@@ -846,3 +796,15 @@ theorem baseChecks_ok (D : VecData) {csA csB : List Char} {MA MB NA NB NAi NBi B
 end CFSG.KC.VecK
 
 end
+
+namespace CFSG.Sporadic.Co1.Module.Odd
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+open Matrix
+open CFSG.KC.Co1F2
+open CFSG.KC.M1F2
+
+public theorem mat_unpack_one : rowsMatrix 24 (unpackR 24 (idF 24)) = 1 := by
+  rw [KC.SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
+
+end CFSG.Sporadic.Co1.Module.Odd

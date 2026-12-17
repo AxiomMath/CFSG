@@ -183,7 +183,7 @@ theorem exists_lift_of_section (q : H →* R)
   have hindex : (N.subgroupOf H').index = Nat.card E₀ := by
     rw [← hkerf', Subgroup.index_ker, hrangef', hE'card]
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (isPGroup_twoPartOf ψ.ker hker (Nat.card L))
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE₀)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE₀)
   have hcardN' : Nat.card (N.subgroupOf H') = 2 ^ a := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH').toEquiv]
     exact ha

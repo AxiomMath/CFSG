@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenTenCfg
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
 public import CFSG.RankThree.PartTwo.Sec19.Item194Proof
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.Quasithin.Vol2.Ch11SecQ9aL3D
 
 public section
 
@@ -58,7 +60,7 @@ theorem commJZero_of_commutator_le {M H L A : Subgroup G} (hLM : L ≤ M)
   have hJ : b * x * b⁻¹ * x⁻¹ ∈ jZero H L :=
     (jZero H L).mul_mem ((Subgroup.mem_normalizer_iff.mp (le_normalizer_jZero H L hbN) x).mp hx)
       ((jZero H L).inv_mem hx)
-  exact CFSG.RankThree.PartTwo.Sec19.Item194Proof.inf_pCoreOf_le
+  exact C24Pf.inf_pCoreOf_le
     ((jZero_le H L).trans inf_le_right) ⟨hJ, hT⟩
 
 theorem agl81ElevenElevenOtherJZeroCfg_of (h2 : AGL81ElevenElevenRankTwoCfg G)
@@ -89,7 +91,7 @@ theorem agl81ElevenFiveAt_of_jZero (h6 : AGL81ElevenSixCfg G) (h11 : AGL81Eleven
           (IsLinThreeFour K ∧ IsAGLQ 3 M (d1LiftX p H Q K) ∧
             ¬ Hyp111B3 p H (d1LiftX p H Q K) K)) := by
     rintro ⟨hp3, hA, hI⟩
-    exact ⟨hp3, hd.isComponentOf_of_simple (isSimpleGroup_of_isAltTwoP_three hA),
+    exact ⟨hp3, hd.isComponentOf_of_simple (TwelveNotLe.AltSix.isSimpleGroup_of_isAltTwoP hA),
       Or.inl ⟨hA, hI⟩⟩
   rcases h6 hS p P M H Q K hσ hd.toCfg hnc L hL with hLn | h5
   · by_cases h5 : AGL81ElevenFiveOne p H K L
@@ -105,7 +107,7 @@ theorem agl81ElevenFiveAt_of_jZero (h6 : AGL81ElevenSixCfg G) (h11 : AGL81Eleven
         rcases hd.b3_or_isLinThreeFour h98 hKC hS hlist hA₀Q hAH hsyl with h | ⟨-, hL34⟩
         · exact h
         · exfalso
-          have h1 := Hyp111.card_of_isLinThreeFour hL34
+          have h1 := AGLEmbedding.card_of_isLinThreeFour hL34
           rw [card_of_isAltTwoP_three hA] at h1
           norm_num at h1
       exact hd.false_of_rebase hS hCGT hD2 hXM hAH hA₀Q hsyl hb3 hL hLn hA₀L
@@ -120,7 +122,7 @@ theorem agl81ElevenFiveAt_of_jZero (h6 : AGL81ElevenSixCfg G) (h11 : AGL81Eleven
         · subst hp3
           have hAeq : A = d1LiftX 3 H Q K := hA0 (hKR _ K hL34)
           subst hAeq
-          exact ⟨rfl, hd.isComponentOf_of_simple (isSimpleGroup_of_isLinThreeFour' hL34),
+          exact ⟨rfl, hd.isComponentOf_of_simple (HardMathSupport.Meierfrankenfeld.L34Offender.isSimpleGroup_of_isLinThreeFour hL34),
             Or.inr ⟨hL34, hAQ, hb3⟩⟩
   · exact hleft h5
 

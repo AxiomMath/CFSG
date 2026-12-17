@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Monster.Tri.ASegFactsBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,8 +17,6 @@ section Algebra
 
 variable {G : Type*} [Group G]
 
-theorem inv_eq_self_of_mul_self' {y : G} (hy : y * y = 1) : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-
 theorem sq_expand (y u : G) : (y * u) ^ 2 = y * u * y * u := by
   rw [pow_two]; simp only [mul_assoc]
 
@@ -25,8 +27,8 @@ theorem fourB_algebra {y u : G} (hy : y * y = 1) (hu : u * u = 1) (h4 : (y * u) 
     (y * u) ^ 2 * (y * u) ^ 2 = 1 ∧ y * (y * u) ^ 2 = u * y * u ∧
       u * (y * u) ^ 2 = y * u * y ∧ (y * u) ^ 2 * y = y * (y * u) ^ 2 ∧
       (y * u) ^ 2 * u = u * (y * u) ^ 2 := by
-  have hyi := inv_eq_self_of_mul_self' hy
-  have hui := inv_eq_self_of_mul_self' hu
+  have hyi := inv_eq_of_sq hy
+  have hui := inv_eq_of_sq hu
   have hs : (y * u) ^ 2 * (y * u) ^ 2 = 1 := by
     rw [← pow_add]; exact h4
   have hsi : y * u * y * u = u * y * u * y := by
@@ -54,8 +56,8 @@ theorem sixA_algebra {y u : G} (hy : y * y = 1) (hu : u * u = 1) (h6 : (y * u) ^
     (y * u) ^ 3 * y = y * (y * u) ^ 3 ∧ (y * u) ^ 3 * u = u * (y * u) ^ 3 ∧
       y * (y * u) ^ 3 = u * y * u * y * u ∧ u * (y * u) ^ 3 = y * u * y * u * y ∧
       u = (y * u) ^ 3 * (y * u * y * u * y) := by
-  have hyi := inv_eq_self_of_mul_self' hy
-  have hui := inv_eq_self_of_mul_self' hu
+  have hyi := inv_eq_of_sq hy
+  have hui := inv_eq_of_sq hu
   have hs : (y * u) ^ 3 * (y * u) ^ 3 = 1 := by
     rw [← pow_add]; exact h6
   rw [cube_expand] at hs
@@ -132,9 +134,9 @@ theorem aseg_hmu_of
   rcases dist_two_cases I hG F.gammaCover hd with h | h | h | h | h
   ·
     have hz : IsConj z₀ ((x : G) * y) := h.2
-    have hz2 : orderOf ((x : G) * y) = 2 := (orderOf_eq_of_isConj hz).symm.trans hG.2.1
+    have hz2 : orderOf ((x : G) * y) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hz).symm.trans hG.2.1
     have hc : (x : G) * y = y * x :=
-      commute_of_mul_self hxx hyy (mul_self_eq_one_of_orderOf hz2)
+      comm_of_sq_eq_one hxx hyy (mul_self_of_orderOf_eq_two hz2)
     have hxQ : (x : G) ∈ leechQ ((x : G) * y) := by
       refine mem_leechQ_of_isConj_mul I.sls I.tableV I.leech hG x.2 hz ?_ ?_
       · calc (x : G) * (x * y) = y := by rw [← mul_assoc, hxx, one_mul]
@@ -197,11 +199,11 @@ theorem fourB_center_adj (ha : orderOf a = 2) {y u : ConjVert a}
     adj_of_conj (fun e => hnc (by rw [e]; exact hc1.symm)) ?_⟩
   · show IsConj a ((y : G) * ((y : G) * u) ^ 2)
     have := isConj_conj y.2 (u : G)
-    rw [inv_eq_self_of_mul_self' huu] at this
+    rw [inv_eq_of_sq huu] at this
     rwa [h1]
   · show IsConj a ((u : G) * ((y : G) * u) ^ 2)
     have := isConj_conj u.2 (y : G)
-    rw [inv_eq_self_of_mul_self' hyy] at this
+    rw [inv_eq_of_sq hyy] at this
     rwa [h2]
 
 theorem sixA_center_adj (ha : orderOf a = 2) {y u : ConjVert a}
@@ -210,8 +212,8 @@ theorem sixA_center_adj (ha : orderOf a = 2) {y u : ConjVert a}
       (twoAGraph a).Adj u ⟨((y : G) * u) ^ 3, h.2.2⟩ := by
   have hyy := mul_self_of_vertex ha y
   have huu := mul_self_of_vertex ha u
-  have hyi := inv_eq_self_of_mul_self' hyy
-  have hui := inv_eq_self_of_mul_self' huu
+  have hyi := inv_eq_of_sq hyy
+  have hui := inv_eq_of_sq huu
   have hr6 : ((y : G) * u) ^ 6 = 1 := by rw [← h.2.1]; exact pow_orderOf_eq_one _
   obtain ⟨hc1, hc2, h1, h2, -⟩ := sixA_algebra hyy huu hr6
   have hnc := not_commute_of_orderOf_eq hyy huu (by norm_num : 2 < 6) h.2.1

@@ -124,7 +124,7 @@ section
 
 theorem exists_a5_stab :
     ∃ P : Subgroup KS, Nontrivial P ∧ Group.IsPerfect P ∧ ∀ k ∈ P, k • vecW 7 = vecW 7 := by
-  have h := Certificates.certificate27200
+  have h := CertificateChecks.Batch27200.a5_0
   unfold a5OK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hA, hB⟩, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h

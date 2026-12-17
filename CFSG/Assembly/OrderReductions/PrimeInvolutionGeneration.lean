@@ -19,6 +19,7 @@ public import CFSG.Assembly.OrderReductions.FixedPointLifting
 public import CFSG.Assembly.OrderReductions.InvariantQuotient
 public import CFSG.Assembly.OrderReductions.FourGroupGeneration
 public import CFSG.Assembly.OrderReductions.Reduction
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,12 +46,6 @@ namespace CFSG.OrderReductions.PrimeInvolutionGeneration
     (automorphism : MulAut group) : Subgroup group :=
   Subgroup.closure (generators action actor_automorphism automorphism)
 
-theorem action_mul_apply {actor group : Type*} [Group actor] [Group group]
-    (action : actor →* MulAut group) (first second : actor) (element : group) :
-    action (first * second) element = action first (action second element) := by
-  rw [map_mul]
-  rfl
-
 theorem twisted_involutive {actor group : Type*} [Group actor] [Group group]
     (action : actor →* MulAut group) (actor_automorphism : MulAut actor)
     (automorphism : MulAut group) (involutive : Function.Involutive automorphism)
@@ -60,7 +55,7 @@ theorem twisted_involutive {actor group : Type*} [Group actor] [Group group]
     Function.Involutive (action acting * automorphism : MulAut group) := by
   intro element
   change action acting (automorphism (action acting (automorphism element))) = element
-  rw [compatible, involutive, inverted, ← action_mul_apply, mul_inv_cancel, map_one]
+  rw [compatible, involutive, inverted, ← hom_mul_apply, mul_inv_cancel, map_one]
   rfl
 
 theorem twisted_actor_inverted {actor : Type*} [Group actor]
@@ -82,9 +77,9 @@ theorem twisted_action_conjugate {actor group : Type*} [Group actor] [Group grou
         action conjugator ((action acting * automorphism : MulAut group) element) := by
   change action (conjugator * acting * (actor_automorphism conjugator)⁻¹)
     (automorphism (action conjugator element)) = action conjugator (action acting (automorphism element))
-  rw [compatible, ← action_mul_apply,
+  rw [compatible, ← hom_mul_apply,
     show (conjugator * acting * (actor_automorphism conjugator)⁻¹) * actor_automorphism conjugator =
-      conjugator * acting from by group, action_mul_apply]
+      conjugator * acting from by group, hom_mul_apply]
 
 theorem generation_le {actor group : Type*} [Group actor] [Group group]
     (action : actor →* MulAut group) (actor_automorphism : MulAut actor)

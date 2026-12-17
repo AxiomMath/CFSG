@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -149,7 +150,7 @@ theorem T₁_le_normalizer : C.T₁ ≤ normalizer (S.E C.yb : Set X) := by
       ext a
       simp [MulAut.conj_apply, mul_assoc]
     · rw [h, hb]
-  refine mem_normalizer_of_conj_mem fun e he => ?_
+  refine mem_normalizer_of_forall fun e he => ?_
   have : n * e * n⁻¹ ∈ E' := ⟨e, he, rfl⟩
   rwa [hE'eq] at this
 

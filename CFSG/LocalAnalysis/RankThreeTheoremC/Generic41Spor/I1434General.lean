@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.U44DataComp
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -176,26 +177,13 @@ theorem three_thousand_six_hundred_dvd_card {C J₁ J₂ R : Subgroup K}
   exact (three_thousand_six_hundred_dvd_card_sup hF).trans
     (Subgroup.card_dvd_of_le (sup_le h₁ h₂))
 
-theorem exists_conj_mem_sylow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (Q : Sylow p X) {S : Subgroup X} (hS : IsPGroup p S) :
-    ∃ g : X, ∀ s ∈ S, g * s * g⁻¹ ∈ (Q : Subgroup X) := by
-  obtain ⟨Q', hSQ'⟩ := hS.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q' Q
-  refine ⟨g, fun s hs => ?_⟩
-  have hgQ : ((g • Q' : Sylow p X) : Subgroup X) =
-      (Q' : Subgroup X).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    rfl
-  rw [← hg, hgQ]
-  exact ⟨s, hSQ' hs, rfl⟩
-
 theorem card_le_of_isElemAbelian {Q : Sylow 5 K} (hQ : CFSG.Open.pRank 5 (Q : Subgroup K) = 3)
     {E : Subgroup K} (hE : IsElemAbelian 5 E) : Nat.card ↥E ≤ 5 ^ 3 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hEp : IsPGroup 5 E := fun g => ⟨1, by
     rw [pow_one]
     exact Subtype.ext (hE.2 g g.2)⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow Q hEp
+  obtain ⟨g, hg⟩ := exists_conj_le Q hEp
   obtain ⟨k, hk⟩ := hEp.exists_card_eq
   have hmap : Nat.card ↥(E.map (MulAut.conj g).toMonoidHom) = 5 ^ k := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hk]
@@ -211,7 +199,7 @@ theorem card_le_of_isElemAbelian {Q : Sylow 5 K} (hQ : CFSG.Open.pRank 5 (Q : Su
 theorem isMulCommutative_of_isPGroup {Q : Sylow 5 K} (hQ : IsMulCommutative (Q : Subgroup K))
     {P : Subgroup K} (hP : IsPGroup 5 P) : IsMulCommutative P := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow Q hP
+  obtain ⟨g, hg⟩ := exists_conj_le Q hP
   refine ⟨⟨fun a b => ?_⟩⟩
   apply Subtype.ext
   have h := mul_comm' (⟨g * (a : K) * g⁻¹, hg a a.2⟩ : (Q : Subgroup K))

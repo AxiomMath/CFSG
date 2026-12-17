@@ -28,7 +28,7 @@ theorem pPrimeCore_centralizer_graphFixedRootGroup_triD4_two
     GLAPPrimeCoreOf 3 (Subgroup.centralizer
       ({y} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) = ⊥ := by
   have : Finite ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := inferInstance
-  refine W2.core_eq_bot_of_noNormalPPrime Nat.prime_three ?_
+  refine AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three ?_
   exact noNormalPPrime_centralizer_of_mulEquiv ψ
     (noNormalPPrime_centralizer_d4P (ψ y) (by rw [MulEquiv.orderOf_eq]; exact hy))
 
@@ -42,7 +42,7 @@ theorem pPrimeCore_fixSubgroup_graphFixedRootGroup_triD4_two_outer
   have : Finite ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := inferInstance
   have h : NoNormalPPrime 3 (fixSub x) :=
     (coreFreeAt_three_D4_outer Nat.prime_two (by norm_num) le_rfl hK σ hσ x hx3 hxout).1
-  exact W2.core_eq_bot_of_noNormalPPrime Nat.prime_three h
+  exact AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three h
 
 theorem outTwoNilpConcl_graphFixedRootGroup_triD4_two
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
@@ -81,7 +81,7 @@ theorem oddCoreFact_three_graphFixedRootGroup_two
       rw [← orderOf_injective (MulAut.conj :
         ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*
         MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))
-        (mulAutConj_injective_of_center_eq_bot hZ) y]
+        (conj_injective_of_center_bot hZ) y]
       exact hx
     have hfix : fixSubgroup (MulAut.conj y) = Subgroup.centralizer
         ({y} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=

@@ -12,6 +12,15 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -21,11 +30,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111 Sub
 open CFSG.RankThreeCoreUniqueness.Helpers
 
 namespace SolvNone
-
-private theorem mul_conj_mul_inv_l34 {K : Type*} [Group K] (φ : MulAut K) (k : K) :
-    φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
 
 theorem l34_facts {K : Type} [Group K] [Finite K] (hK : IsLinThreeFour K) (T : Sylow 3 K) :
     Nat.card K = 20160 ∧ IsSimpleGroup K ∧
@@ -97,7 +101,7 @@ theorem l34_facts {K : Type} [Group K] [Finite K] (hK : IsLinThreeFour K) (T : S
         rw [this, Subgroup.orderOf_mk] at h
         exact orderOf_dvd_iff_pow_eq_one.mp h
       have hcomm : Commute (MulAut.conj e) α' := by
-        have h1 := mul_conj_mul_inv_l34 α' e
+        have h1 := Fischer.mul_conj_mul_inv α' e
         rw [hfix e he] at h1
         exact (mul_inv_eq_iff_eq_mul.mp h1).symm
       have hβ : β = (MulAut.conj e)⁻¹ * α' := by rw [hαe]; group
@@ -114,24 +118,6 @@ theorem l34_facts {K : Type} [Group K] [Finite K] (hK : IsLinThreeFour K) (T : S
         (orderOf_dvd_of_pow_eq_one hβ3) (orderOf_dvd_of_pow_eq_one hβ2))
       exact CFSG.RankThree.PartTwo.KFacts.L34.betaAut_ne_one hk hβ1
   · exact CFSG.RankThree.PartTwo.KFacts.L34.pRank_three_mulAut_of_mulEquiv hk ε₀
-
-private theorem map_conj_eq_of_mem_normalizer_l34 {Y : Type*} [Group Y] {J : Subgroup Y} {n : Y}
-    (hn : n ∈ normalizer (J : Set Y)) : J.map (MulAut.conj n).toMonoidHom = J := by
-  ext x
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact (mem_normalizer_iff.mp hn j).mp hj
-  · intro hx
-    refine ⟨n⁻¹ * x * n, (mem_normalizer_iff.mp hn _).mpr (by simpa [mul_assoc] using hx), ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_conj_mul_l34 {Y : Type*} [Group Y] (J : Subgroup Y) (a b : Y) :
-    J.map (MulAut.conj (a * b)).toMonoidHom =
-      (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 end SolvNone
 
@@ -152,13 +138,13 @@ theorem threeFourSolvThreeNoneAt_l34
   set C := centralizer (K : Set Y) with hCdef
   have : C.Normal := by rw [hCdef]; infer_instance
   set J := (CFSG.ComponentClassification.AS76b.oUpperTwo (⊤ : Subgroup I₀)).map σ with hJdef
-  have hKC := CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hKC' : ∀ x ∈ K, x ∈ C → x = 1 := fun x hxK hxC => by
     have h : x ∈ K ⊓ C := ⟨hxK, hxC⟩
     rwa [hKC, Subgroup.mem_bot] at h
   have hRY₀ : (R : Subgroup Y) ≤ Y₀ :=
     (sylow_le_threeFourCore Nat.prime_three R hER hE hEc).trans hcore
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨hcardK, hKsimple, hloc, haut, hrkA⟩ := l34_facts hKL T
   set TY : Subgroup Y := (T : Subgroup ↥K).map K.subtype with hTY
   have hTYeq : TY = (R : Subgroup Y) ⊓ K := hT
@@ -264,7 +250,7 @@ theorem threeFourSolvThreeNoneAt_l34
   have hNY₀ : normalizer (Tb : Set _) ≤ Y₀.map θ := by
     by_cases h3C : 3 ∣ Nat.card C
     ·
-      obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R C
+      obtain ⟨P, hP⟩ := exists_sylow_inf_normal R C
       set RC := (R : Subgroup Y) ⊓ C with hRC
       have hRCcard : 3 ∣ Nat.card RC := by
         rw [← hP, Subgroup.card_map_of_injective C.subtype_injective]
@@ -288,14 +274,14 @@ theorem threeFourSolvThreeNoneAt_l34
         exact (Commute.zpow_right (show Commute a (z : Y) from
           mem_centralizer_iff.mp z.2.2 a (hTYK ha)) k).eq
       have hel : IsElemAbelian 3 (TY ⊔ zpowers (z : Y)) :=
-        CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hTYel
-          (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hz3) hcommz
+        IsElemAbelian.sup_of_commute hTYel
+          (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3) hcommz
       obtain ⟨k₂₇, hk₂₇⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_three hel
+        KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hel
       have hlt : TY < TY ⊔ zpowers (z : Y) :=
-        lt_of_le_of_ne le_sup_left fun h => hzK (h ▸ mem_sup_right (mem_zpowers _))
+        lt_of_le_of_ne le_sup_left fun h => hzK (h ▸ Subgroup.mem_sup_right (mem_zpowers _))
       have hk3 : 3 ≤ k₂₇ := by
-        have h1 := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+        have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
         rw [hTYcard, hk₂₇] at h1
         by_contra hk
         push Not at hk
@@ -415,7 +401,7 @@ theorem threeFourSolvThreeNoneAt_l34
   have hWY₀ : W ≤ Y₀.map θ := pCoreOf_le 3 _
   have hWKb : W ≤ Kb := by
     by_contra hWK
-    obtain ⟨w, hwW, hwK⟩ := IsConcreteLE.not_le_iff_exists.mp hWK
+    obtain ⟨w, hwW, hwK⟩ := not_le_iff_exists_mem_notMem.mp hWK
     set U := W ⊔ Tb with hU
     have hTbN : Tb ≤ normalizer (W : Set _) := hTbY₀.trans hWnorm
     have hUp : IsPGroup 3 U := hWp.to_sup_of_normal_left' hTbel.isPGroup hTbN
@@ -425,8 +411,8 @@ theorem threeFourSolvThreeNoneAt_l34
       have hmW : m ∈ normalizer (W : Set _) := hWnorm hm
       have hmT : m ∈ normalizer (Tb : Set _) := hY₀N ▸ hm
       have hle : U.map (MulAut.conj m).toMonoidHom ≤ U := by
-        rw [hU, Subgroup.map_sup, map_conj_eq_of_mem_normalizer_l34 hmW,
-          map_conj_eq_of_mem_normalizer_l34 hmT]
+        rw [hU, Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hmW,
+          map_conj_eq_of_mem_normalizer' hmT]
       exact hle ⟨v, hv, by simp [MulAut.conj_apply]⟩
     have hUK : ∀ u ∈ U, u ∈ Kb → u ∈ Tb := by
       intro u hu huK
@@ -497,8 +483,8 @@ theorem threeFourSolvThreeNoneAt_l34
             MulAut ↥K) = MulAut.conj t := hθK' t
         rw [hθt] at h3
         rw [h3, mul_inv_cancel_right]
-      rw [mul_conj_mul_inv_l34] at h2
-      exact SolvNone.conj_injective_of_center_eq_bot hZ h2
+      rw [Fischer.mul_conj_mul_inv] at h2
+      exact conj_injective_of_center_bot hZ h2
     obtain ⟨n3, hn3⟩ := hUp ⟨u, huU⟩
     have hu3 : (u : MulAut ↥K) ^ 3 ^ n3 = 1 := by
       have := congrArg (fun v : U => ((v : _) : MulAut ↥K)) hn3
@@ -610,7 +596,7 @@ theorem threeFourSolvThreeNoneAt_l34
     rcases (show M.index = 1 ∨ M.index = 2 by omega) with h1 | h2
     · refine ⟨1, fun y hy => Or.inl ?_⟩
       have hyM : (⟨y, hy⟩ : ↥Y₀) ∈ M := (Subgroup.index_eq_one.mp h1) ▸ Subgroup.mem_top _
-      exact map_conj_eq_of_mem_normalizer_l34 (Subgroup.mem_subgroupOf.mp hyM).1
+      exact map_conj_eq_of_mem_normalizer' (Subgroup.mem_subgroupOf.mp hyM).1
     · obtain ⟨g, hgM⟩ : ∃ g : ↥Y₀, g ∉ M := by
         by_contra h
         push Not at h
@@ -619,7 +605,7 @@ theorem threeFourSolvThreeNoneAt_l34
         omega
       refine ⟨g, fun y hy => ?_⟩
       by_cases hyM : (⟨y, hy⟩ : ↥Y₀) ∈ M
-      · exact Or.inl (map_conj_eq_of_mem_normalizer_l34 (Subgroup.mem_subgroupOf.mp hyM).1)
+      · exact Or.inl (map_conj_eq_of_mem_normalizer' (Subgroup.mem_subgroupOf.mp hyM).1)
       · right
         have hgyM : g⁻¹ * ⟨y, hy⟩ ∈ M := by
           rw [Subgroup.mul_mem_iff_of_index_two h2, Subgroup.inv_mem_iff]
@@ -630,9 +616,9 @@ theorem threeFourSolvThreeNoneAt_l34
             = J.map (MulAut.conj ((g : Y) * ((g : Y)⁻¹ * y))).toMonoidHom := by
               rw [mul_inv_cancel_left]
           _ = (J.map (MulAut.conj ((g : Y)⁻¹ * y)).toMonoidHom).map
-                (MulAut.conj (g : Y)).toMonoidHom := map_conj_mul_l34 J _ _
+                (MulAut.conj (g : Y)).toMonoidHom := map_conj_mul_eq J _ _
           _ = J.map (MulAut.conj (g : Y)).toMonoidHom := by
-              rw [map_conj_eq_of_mem_normalizer_l34 hN']
+              rw [map_conj_eq_of_mem_normalizer' hN']
   obtain ⟨j, hjJ, hj1⟩ : ∃ j ∈ J, j ≠ 1 := by
     by_contra h
     push Not at h

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.MonsterB.P0Rank
 public import Mathlib.Data.Finset.Max
 public import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,19 +23,6 @@ private lemma two_pow_le_xor_of_lt {x v top : ℕ} (hx : x < 2 ^ top) (hv : 2 ^ 
   by_contra h
   rw [Nat.div_eq_of_lt (Nat.lt_of_not_le h)] at hd
   omega
-
-private lemma xor_lt_two_pow_dyadic {x y b : ℕ} (hx : 2 ^ b ≤ x) (hx' : x < 2 ^ (b + 1))
-    (hy : 2 ^ b ≤ y) (hy' : y < 2 ^ (b + 1)) : x ^^^ y < 2 ^ b := by
-  have hlt : x ^^^ y < 2 ^ (b + 1) := Nat.xor_lt_two_pow hx' hy'
-  have hbit : (x ^^^ y).testBit b = false := by
-    rw [Nat.testBit_xor, Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt hx hx',
-      Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt hy hy']
-    rfl
-  by_contra h
-  have hge : 2 ^ b ≤ x ^^^ y := Nat.le_of_not_lt h
-  have htrue := Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt hge hlt
-  rw [hbit] at htrue
-  exact Bool.false_ne_true htrue
 
 theorem swalk_sound {α : Type} {cands : α → List ℕ} {upd : α → ℕ → α}
     {visit : List ℕ → α → Bool} {S : Finset ℕ} (hS : XorClosed S)
@@ -102,7 +90,7 @@ theorem swalk_sound {α : Type} {cands : α → List ℕ} {upd : α → ℕ → 
             have hvx : v ≤ x := hmin x hxS hxt'
             have hwxS : x ^^^ v ∈ S := hS.2 x hxS v hvS
             have hwxlt : x ^^^ v < 2 ^ Nat.log2 v :=
-              xor_lt_two_pow_dyadic (x := x) (y := v) (le_trans hlogle hvx) hxlt hlogle hloglt
+              xor_lt_dyadic (x := x) (y := v) (le_trans hlogle hvx) hxlt hlogle hloglt
             have hwxtop : x ^^^ v < 2 ^ top := by
               by_contra hcon
               have hge : 2 ^ top ≤ x ^^^ v := Nat.le_of_not_lt hcon

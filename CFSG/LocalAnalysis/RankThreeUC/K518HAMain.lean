@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbCentral
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviTransport
 public import CFSG.LocalAnalysis.RankThreeUC.K518HADisp
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,33 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15.K518H
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbeddingD2.Tits.GN516.SimpleBQ
   CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
-
-private theorem center_quotient_eq_bot {L : Type} [Group L] (hq : CFSG.Open.IsQuasisimple L) :
-    Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := by
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (L ⧸ Subgroup.center L)) with h | h
-  · exact h
-  · exfalso
-    have hcomm : commutator (L ⧸ Subgroup.center L) = ⊤ := by
-      have hp := hq.1
-      rw [commutator_def] at hp ⊢
-      rw [← Subgroup.map_top_of_surjective (QuotientGroup.mk' (Subgroup.center L))
-        (QuotientGroup.mk'_surjective _), ← Subgroup.map_commutator, hp,
-        Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-    have hbot : commutator (L ⧸ Subgroup.center L) = ⊥ := by
-      rw [commutator_def, ← le_bot_iff]
-      refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
-      have h1 : g₁ ∈ Subgroup.center (L ⧸ Subgroup.center L) := by rw [h]; exact Subgroup.mem_top _
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (Subgroup.mem_center_iff.1 h1 g₂).symm
-    have := hq.2.toNontrivial
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (L ⧸ Subgroup.center L)
-    apply hab
-    have ha : a ∈ commutator (L ⧸ Subgroup.center L) := by rw [hcomm]; exact Subgroup.mem_top _
-    have hb : b ∈ commutator (L ⧸ Subgroup.center L) := by rw [hcomm]; exact Subgroup.mem_top _
-    rw [hbot, Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
 
 
 set_option linter.unusedSectionVars false
@@ -50,9 +24,9 @@ theorem k518Crit_of_rk (h1 : K518RkSL2) (h2 : K518RkSU3) : K518Crit := by
   have : Fact p.Prime := ⟨hp⟩
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hperf : commutator ↥L = ⊤ := hq.1
-  have hZb : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ := center_quotient_eq_bot hq
+  have hZb : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ := GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   have hinj : Function.Injective (MulAut.conj : (↥L ⧸ Subgroup.center ↥L) →*
-      MulAut (↥L ⧸ Subgroup.center ↥L)) := conj_injective_of_center_eq_bot hZb
+      MulAut (↥L ⧸ Subgroup.center ↥L)) := conj_injective_of_center_bot hZb
   set N : Subgroup Y := Subgroup.normalizer (L : Set Y) with hN
   set cb : MulAut (↥L ⧸ Subgroup.center ↥L) := actQ L ⟨r, hrL⟩ with hcb
   obtain ⟨k, hk⟩ := hr

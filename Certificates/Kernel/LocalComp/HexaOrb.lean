@@ -4,7 +4,6 @@ public import Certificates.Kernel.LocalComp.HexaEnum
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaOrbTests
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaTests
 
 public section

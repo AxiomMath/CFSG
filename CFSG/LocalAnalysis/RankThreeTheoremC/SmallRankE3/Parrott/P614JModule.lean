@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,59 +16,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.QuasithinUnique.Setup.Family (GL32)
 
 variable {G : Type} [Group G]
-
-theorem mem_centralizer_zpowers_iff {z g : G} :
-    g ∈ centralizer (zpowers z : Set G) ↔ z * g = g * z := by
-  constructor
-  · intro h
-    exact mem_centralizer_iff.mp h z (mem_zpowers z)
-  · intro h
-    rw [mem_centralizer_iff]
-    intro x hx
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-    exact (Commute.zpow_left h k).eq
-
-theorem centralizer_zpowers_eq (z : G) :
-    centralizer (zpowers z : Set G) = centralizer ({z} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem le_normalizer_of_conj_mem {K Y : Subgroup G}
-    (h : ∀ k ∈ K, ∀ g ∈ Y, k * g * k⁻¹ ∈ Y) : K ≤ normalizer (Y : Set G) := by
-  intro k hk
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨h k hk g, fun hg => ?_⟩
-  have h1 := h k⁻¹ (K.inv_mem hk) _ hg
-  have h2 : k⁻¹ * (k * g * k⁻¹) * k⁻¹⁻¹ = g := by group
-  rwa [h2] at h1
-
-theorem normalizer_le_normalizer_centralizer (W : Subgroup G) :
-    normalizer (W : Set G) ≤ normalizer (centralizer (W : Set G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun g hg c hc => ?_
-  rw [mem_centralizer_iff] at hc ⊢
-  intro w hw
-  have hw' : g⁻¹ * w * g ∈ W := (mem_normalizer_iff''.mp hg w).mp hw
-  have h1 := hc _ hw'
-  calc w * (g * c * g⁻¹) = g * ((g⁻¹ * w * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * w * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * w := by group
-
-theorem eq_one_of_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) {g : G} (hg : g ∈ X)
-    (h3 : g ^ 3 = 1) : g = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hX) ⟨g, hg⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  rw [hk] at hdvd
-  rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
-  · rw [h] at hk
-    exact orderOf_eq_one_iff.mp hk
-  · have hk0 : k ≠ 0 := by
-      rintro rfl
-      norm_num at h
-    have h2 : 2 ∣ 3 := by
-      rw [← h]
-      exact dvd_pow_self 2 hk0
-    norm_num at h2
 
 theorem relIndex_centralizer_ne_two {W : Subgroup G} {z : G} (hW : IsElemAbelian 2 W)
     (hzW : z ∈ normalizer (W : Set G)) (hz3 : z ^ 3 = 1) :
@@ -81,8 +32,8 @@ theorem relIndex_centralizer_ne_two {W : Subgroup G} {z : G} (hW : IsElemAbelian
   have hw'C : z * a * z⁻¹ ∉ C := by
     intro h
     apply haC
-    have h' : z * (z * a * z⁻¹) = (z * a * z⁻¹) * z := mem_centralizer_zpowers_iff.mp h
-    refine mem_centralizer_zpowers_iff.mpr ?_
+    have h' : z * (z * a * z⁻¹) = (z * a * z⁻¹) * z := BrauerLinearThree.mem_centralizer_zpowers_iff.mp h
+    refine BrauerLinearThree.mem_centralizer_zpowers_iff.mpr ?_
     calc z * a = z⁻¹ * (z * (z * a * z⁻¹)) * z := by group
       _ = z⁻¹ * ((z * a * z⁻¹) * z) * z := by rw [h']
       _ = a * z := by group
@@ -91,7 +42,7 @@ theorem relIndex_centralizer_ne_two {W : Subgroup G} {z : G} (hW : IsElemAbelian
   have hcW : c ∈ W := W.mul_mem hw'W haW
   have hza : z * a * z⁻¹ = c * a := by
     rw [hcdef, mul_assoc (z * a * z⁻¹) a a, hsq a haW, mul_one]
-  have hcz : z * c = c * z := mem_centralizer_zpowers_iff.mp hcC
+  have hcz : z * c = c * z := BrauerLinearThree.mem_centralizer_zpowers_iff.mp hcC
   have hcc : c * c = 1 := hsq c hcW
   have hz3' : z * z * z = 1 := by rw [← pow_three']; exact hz3
   have e : z * (c * a) * z⁻¹ = c * (z * a * z⁻¹) := by
@@ -111,14 +62,9 @@ theorem relIndex_centralizer_ne_two {W : Subgroup G} {z : G} (hW : IsElemAbelian
     exact (mul_right_cancel h).symm
   have hfix : z * a * z⁻¹ = a := by rw [hza, hc1, one_mul]
   apply haC
-  refine mem_centralizer_zpowers_iff.mpr ?_
+  refine BrauerLinearThree.mem_centralizer_zpowers_iff.mpr ?_
   calc z * a = z * a * z⁻¹ * z := by group
     _ = a * z := by rw [hfix]
-
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (h : E ≤ F) (hF : IsElemAbelian p F) :
-    IsElemAbelian p E :=
-  ⟨IsMulCommutative.of_setLike_mul_comm fun _ ha _ hb =>
-    CFSG.Open.IsElemAbelian.comm hF (h ha) (h hb), fun x hx => hF.2 x (h hx)⟩
 
 section Finite
 
@@ -141,7 +87,7 @@ theorem eq_of_le_of_mem {M H K : Subgroup G} {z : G} (hK : PComp 3 M H K z)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hND).mpr hKND)
     (by rw [hcore]; exact le_sup_right)
   rw [hcore] at hmax
-  have hzD : z ∉ D := fun h => hz1 (eq_one_of_isPGroup_two hDp h hz3)
+  have hzD : z ∉ D := fun h => hz1 (eq_one_of_pow_three hDp h hz3)
   have hNDK : N ⊔ D = K := hmax.resolve_left fun h =>
     hzD (show z ∈ K ⊓ pCoreOf 2 H from h ▸ (le_sup_left : N ≤ N ⊔ D) hzN)
   have hNn : (N.subgroupOf K).Normal :=
@@ -192,7 +138,7 @@ theorem relIndex_centralizer_eq_four {Q W : Subgroup G} {z : G} (hQ : IsPGroup 2
   rw [hn] at hdvd
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have h1 : (centralizer (zpowers z : Set G)).relIndex W ≠ 1 := fun h =>
-    hzW' fun w hw => mem_centralizer_zpowers_iff.mp (Subgroup.relIndex_eq_one.mp h hw)
+    hzW' fun w hw => BrauerLinearThree.mem_centralizer_zpowers_iff.mp (Subgroup.relIndex_eq_one.mp h hw)
   have h2 := relIndex_centralizer_ne_two hW hzW hz3
   rw [hj] at hle h1 h2 ⊢
   have hj2 : j ≤ 2 := by
@@ -227,7 +173,7 @@ theorem commutator_mem_of_relIndex_eq {Q W : Subgroup G} {z : G} (hWQ : W ≤ Q)
   have hWX : W ≤ X := fun w hw =>
     ⟨hWQ hw, W.mul_mem ((mem_normalizer_iff.mp hzW w).mp hw) (W.inv_mem hw)⟩
   have hCX : centralizer (zpowers z : Set G) ⊓ Q ≤ X := fun q hq => ⟨hq.2, by
-    rw [mem_centralizer_zpowers_iff.mp hq.1, mul_inv_cancel_right, mul_inv_cancel]
+    rw [BrauerLinearThree.mem_centralizer_zpowers_iff.mp hq.1, mul_inv_cancel_right, mul_inv_cancel]
     exact W.one_mem⟩
   set C : Subgroup G := centralizer (zpowers z : Set G) with hC
   set H₁ : Subgroup G := C ⊓ Q with hH₁
@@ -268,7 +214,7 @@ theorem commutator_mem_of_gen {Q W K : Subgroup G} {z : G}
         rw [e]
         exact (mem_normalizer_iff.mp (hKW (K.inv_mem hg)) _).mp (W.inv_mem (h q hq)) }
   have hYK : Y ≤ K := fun g hg => hg.1
-  have hKY : K ≤ normalizer (Y : Set G) := le_normalizer_of_conj_mem fun k hk g hg => by
+  have hKY : K ≤ normalizer (Y : Set G) := le_normalizer_of_conj fun k hk g hg => by
     refine ⟨K.mul_mem (K.mul_mem hk hg.1) (K.inv_mem hk), fun q hq => ?_⟩
     have hq' : k⁻¹ * q * k ∈ Q := (mem_normalizer_iff''.mp (hKQ hk) q).mp hq
     have e : k * g * k⁻¹ * q * (k * g * k⁻¹)⁻¹ * q⁻¹ =
@@ -330,7 +276,7 @@ theorem mem_normalizer_of_minimal {Q W K : Subgroup G} {b : G} (hWQ : W ≤ Q) (
   have hUQ : U ≤ Q := by
     rintro _ ⟨w, hw, rfl⟩
     exact (mem_normalizer_iff.mp hbQ w).mp (hWQ hw)
-  have hKU : K ≤ normalizer (U : Set G) := le_normalizer_of_conj_mem fun k hk u hu => by
+  have hKU : K ≤ normalizer (U : Set G) := le_normalizer_of_conj fun k hk u hu => by
     obtain ⟨w, hw, rfl⟩ := hu
     have hk' : b⁻¹ * k * b ∈ K := (mem_normalizer_iff''.mp hbK k).mp hk
     refine ⟨(b⁻¹ * k * b) * w * (b⁻¹ * k * b)⁻¹, (mem_normalizer_iff.mp (hKW hk') w).mp hw, ?_⟩
@@ -378,14 +324,14 @@ theorem commute_of_inf_centralizer_eq_bot (k3010 : KFact3010) {H K : Subgroup G}
   obtain ⟨W, hWΩ, hW1, hKW, hirr⟩ := exists_minimal_invariant hQ hQ1 hKQ
   have hWQ : W ≤ Q := hWΩ.trans (omegaCenter_le Q)
   have hWc : W ≤ centralizer (Q : Set G) := hWΩ.trans (omegaCenter_le_centralizer Q)
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_le hWΩ (isElemAbelian_omegaCenter Q)
+  have hWe : IsElemAbelian 2 W := GLTheoremB.MovingAround.l119_isElemAbelian_of_le hWΩ (isElemAbelian_omegaCenter Q)
   have hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
     CFSG.Open.IsElemAbelian.comm hWe ha hb
   have hzW' : ¬ ∀ w ∈ W, z * w = w * z := by
     intro h
     have hN : K ⊓ centralizer (W : Set G) = K := by
       refine hgen _ inf_le_left ?_ ⟨hzK, mem_centralizer_iff.mpr fun w hw => (h w hw).symm⟩
-      exact (le_inf le_normalizer (hKW.trans (normalizer_le_normalizer_centralizer W))).trans
+      exact (le_inf le_normalizer (hKW.trans (normalizer_le_normalizer_CE W))).trans
         inf_normalizer_le_normalizer_inf
     have hKc : K ≤ centralizer (W : Set G) := inf_eq_left.mp hN
     have hWK : W ≤ Q ⊓ centralizer (K : Set G) := le_inf hWQ (Subgroup.le_centralizer_iff.mp hKc)
@@ -407,7 +353,7 @@ theorem commute_of_inf_centralizer_eq_bot (k3010 : KFact3010) {H K : Subgroup G}
     · exact Or.inl ⟨f, hfs, fun k hk w hw => mem_centralizer_iff.mp (hWc hw) k ((hfk k).1 hk)⟩
     · exact Or.inr ⟨f, hfs, fun k hk w hw => mem_centralizer_iff.mp (hWc hw) k ((hfk k).1 hk)⟩
   have hrel : (centralizer ({z} : Set G)).relIndex W = 4 := by
-    rw [← centralizer_zpowers_eq]
+    rw [← centralizer_zpowers']
     exact hindW
   have hbcomm : ∀ k ∈ K, ∀ w ∈ W, b * (k * w * k⁻¹) * b⁻¹ = k * (b * w * b⁻¹) * k⁻¹ := by
     intro k hk w hw

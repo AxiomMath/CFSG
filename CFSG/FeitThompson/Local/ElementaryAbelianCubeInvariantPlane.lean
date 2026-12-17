@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Local.GeneralLinearTwoPrimeFieldOrder
 public import CFSG.FeitThompson.Foundations.FiniteHomImageOrder
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -123,7 +124,7 @@ theorem exists_elementaryAbelian_rank_two_le_inf_centralizer [Fact p.Prime] [Fin
     exact natCard_range_dvd_natCard_codomain f
   have hj1 : j ≤ 1 := (pow_dvd_card_GL_two_zmod_iff p).1 hdvdGL
   have hmul : Nat.card ↥f.range * Nat.card ↥f.ker = p ^ 3 :=
-    hcardE ▸ natCard_range_mul_natCard_ker f
+    hcardE ▸ HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux f
   have hker : Nat.card ↥f.ker = p ^ (3 - j) := by
     have hpos : 0 < p ^ j := pow_pos hp.pos _
     refine Nat.eq_of_mul_eq_mul_left hpos ?_

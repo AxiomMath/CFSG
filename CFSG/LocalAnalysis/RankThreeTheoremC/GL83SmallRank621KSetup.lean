@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank620CampParab
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank620Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,39 +43,6 @@ private theorem Data620.ks_pCoreOf_X (h : Data620 M B H S K z b f) :
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right
       h.ks_X_le_normalizer (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
 
-omit [Finite G] in
-private theorem ks_relIndex_eq {Y T N A : Subgroup G} (hTY : T ≤ Y) (hNA : N ≤ A)
-    (hAY : A ≤ Y) (hYN : Y ≤ normalizer (N : Set G)) (hY : Y ≤ T ⊔ N) :
-    A.relIndex T = A.relIndex Y := by
-  have hNY : N ≤ Y := hNA.trans hAY
-  have : (N.subgroupOf Y).Normal := (normal_subgroupOf_iff_le_normalizer hNY).2 hYN
-  let π : ↥Y →* ↥Y ⧸ N.subgroupOf Y := QuotientGroup.mk' (N.subgroupOf Y)
-  let ψ : ↥T →* ↥Y ⧸ N.subgroupOf Y := π.comp (inclusion hTY)
-  have hψ : Function.Surjective ψ := by
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    have hy : (y : G) ∈ T ⊔ N := hY y.2
-    rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right T N (hTY.trans hYN)] at hy
-    obtain ⟨t, ht, n, hn, hty⟩ := Set.mem_mul.1 hy
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change ((⟨t, hTY ht⟩ : ↥Y) : ↥Y ⧸ N.subgroupOf Y) = y
-    rw [QuotientGroup.eq, mem_subgroupOf]
-    simpa [← hty] using hn
-  have hker : π.ker ≤ A.subgroupOf Y := by
-    rw [QuotientGroup.ker_mk']
-    exact subgroupOf_mono Y hNA
-  have h1 : ((A.subgroupOf Y).map π).index = (A.subgroupOf Y).index :=
-    index_map_eq _ (QuotientGroup.mk'_surjective _) hker
-  have h2 : (((A.subgroupOf Y).map π).comap ψ).index = ((A.subgroupOf Y).map π).index :=
-    index_comap_of_surjective _ hψ
-  have h3 : ((A.subgroupOf Y).map π).comap ψ = A.subgroupOf T := by
-    change ((A.subgroupOf Y).map π).comap (π.comp (inclusion hTY)) = _
-    rw [← comap_comap, comap_map_eq, sup_of_le_left hker]
-    ext t
-    simp [mem_subgroupOf]
-  change (A.subgroupOf T).index = (A.subgroupOf Y).index
-  rw [← h3, h2, h1]
-
 private theorem Data620.ks_ker (h : Data620 M B H S K z b f) :
     f.ker = (pCoreOf 2 H).subgroupOf K := by
   ext k
@@ -105,18 +74,7 @@ private theorem Data620.ks_isPGroup_zpowers (h : Data620 M B H S K z b f) :
 
 private theorem Data620.ks_z_mem (h : Data620 M B H S K z b f) :
     z ∈ (K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G) :=
-  ⟨mem_sup_left h.z_mem_K, h.maxInv.1.2.2 h.z_mem_B⟩
-
-private theorem ks_arith {a c i : ℕ} (h7 : a * 7 = 2 ^ c * 168) (h3 : 3 * i = a) : ¬ 3 ∣ i := by
-  have hi : i = 2 ^ c * 8 := by
-    generalize 2 ^ c = t at h7
-    omega
-  rw [hi]
-  intro hd
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 hd with hd | hd
-  · have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd
-    omega
-  · omega
+  ⟨Subgroup.mem_sup_left h.z_mem_K, h.maxInv.1.2.2 h.z_mem_B⟩
 
 private theorem Data620.ks_not_dvd_index (h : Data620 M B H S K z b f) :
     ¬ 3 ∣ ((zpowers z).subgroupOf ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G))).index := by
@@ -136,7 +94,7 @@ private theorem Data620.ks_not_dvd_index (h : Data620 M B H S K z b f) :
     have := relIndex_mul_relIndex ⊥ (zpowers z) ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G))
       bot_le hzP
     rwa [relIndex_bot_left, relIndex_bot_left, h.ks_card_zpowers] at this
-  exact ks_arith hP hD
+  exact arith_three hP hD
 
 private theorem Data620.ks_exists_ne_one (h : Data620 M B H S K z b f) :
     ∃ o ∈ pCoreOf 2 H, o ≠ 1 := by
@@ -155,7 +113,7 @@ private theorem Data620.ks_exists_ne_one (h : Data620 M B H S K z b f) :
 private theorem Data620.ks_exists_noncomm (h : Data620 M B H S K z b f) :
     ∃ x ∈ K ⊔ pCoreOf 2 H, b * x ≠ x * b := by
   obtain ⟨o, ho, ho1⟩ := h.ks_exists_ne_one
-  exact ⟨o, mem_sup_right ho, fun hbo => ho1 (h.b_fpf o ho hbo)⟩
+  exact ⟨o, Subgroup.mem_sup_right ho, fun hbo => ho1 (h.b_fpf o ho hbo)⟩
 
 private theorem Data620.ks_b_pow (h : Data620 M B H S K z b f) : b ^ 3 = 1 := by
   rw [← h.b_order]
@@ -164,7 +122,7 @@ private theorem Data620.ks_b_pow (h : Data620 M B H S K z b f) : b ^ 3 = 1 := by
 private theorem Data620.ks_B_le (h : Data620 M B H S K z b f) :
     B ≤ K ⊔ pCoreOf 2 H ⊔ zpowers b := by
   rw [h.B_eq]
-  exact sup_le (le_sup_of_le_left (zpowers_le.2 (mem_sup_left h.z_mem_K))) le_sup_right
+  exact sup_le (le_sup_of_le_left (zpowers_le.2 (Subgroup.mem_sup_left h.z_mem_K))) le_sup_right
 
 private theorem Data620.ks_isPGroup_B (h : Data620 M B H S K z b f) : IsPGroup 3 B :=
   IsPGroup.of_card (n := 2) (by rw [h.B_card]; norm_num)
@@ -219,7 +177,7 @@ private theorem Data620.ks_key (hK : KFactLemma2813) (h : Data620 M B H S K z b 
     have hCV : (K ⊔ pCoreOf 2 H) ⊓ centralizer ((omegaCenter S : Subgroup G) : Set G) ≤ M :=
       inf_le_right.trans ((centralizer_le_normalizer _).trans hV)
     have hNQ : (K ⊔ pCoreOf 2 H) ⊓ normalizer (Q₀ : Set G) ≤ M := inf_le_right.trans hQM
-    exact h.K_not_le fun k hk => sup_le hCV hNQ (hX (mem_sup_left hk))
+    exact h.K_not_le fun k hk => sup_le hCV hNQ (hX (Subgroup.mem_sup_left hk))
   have key := hK G (K ⊔ pCoreOf 2 H) K R ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G)) b h1
     le_sup_left (h.ks_X_le_H.trans h.K_normal) h.K_perfect h2 h3 hRX hR2 hRi h5 inf_le_left
     h.index_normalizer_eq_seven h7 (zpowers z) (zpowers_le.2 h.ks_z_mem)

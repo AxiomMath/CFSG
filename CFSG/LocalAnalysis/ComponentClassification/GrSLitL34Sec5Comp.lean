@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Balance
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -46,7 +49,7 @@ theorem solomon_involutions (hSol : SolomonCommutingCoreInput) {s u : G} (hs : o
         centralizer ((zpowers u : Subgroup G) : Set G)⁆ ≤
       (pPrimeCore 2 (centralizer ((zpowers u : Subgroup G) : Set G))).map
         (centralizer ((zpowers u : Subgroup G) : Set G)).subtype := h1
-  rw [centralizer_zpowers_eq s, centralizer_zpowers_eq u] at h1' h2
+  rw [centralizer_zpowers' s, centralizer_zpowers' u] at h1' h2
   refine ⟨h1', fun L hLu hL => ?_⟩
   obtain ⟨hDN, hnot⟩ := h2 L hLu hL
   refine ⟨hDN, fun hLD => ?_⟩
@@ -68,7 +71,7 @@ theorem solomon_involutions (hSol : SolomonCommutingCoreInput) {s u : G} (hs : o
 omit [Finite G] in
 theorem commutator_subgroupOf_normal {M A : Subgroup G} (hA : A ≤ normalizer (M : Set G)) :
     (⁅M, A⁆.subgroupOf M).Normal := by
-  rw [normal_subgroupOf_iff (commutator_le_of_le_normalizer hA)]
+  rw [normal_subgroupOf_iff (commutator_le_left_of_le_normalizer hA)]
   intro k m hk hm
   have h1 : ⁅M, A⁆ ≤ (⁅M, A⁆).comap (MulAut.conj m).toMonoidHom := by
     rw [commutator_le]
@@ -98,10 +101,10 @@ theorem gsUnbalancingTriple_of_not_le (hSol : SolomonCommutingCoreInput) {s u : 
     exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hKu).toMonoidHom)
       (subgroupOfEquivOfLe hKu).surjective
   have hT1 : ⁅K, zpowers s⁆ = K := eq_of_pPrimeCore_sup_eq
-    (commutator_le_of_le_normalizer (zpowers_le.mpr hsN))
+    (commutator_le_left_of_le_normalizer (zpowers_le.mpr hsN))
     (commutator_subgroupOf_normal (zpowers_le.mpr hsN)) hperf hz
   have hT2 : ⁅K, oddIn (centralizer ({s} : Set G)) ⊓ centralizer ({u} : Set G)⁆ = K :=
-    eq_of_pPrimeCore_sup_eq (commutator_le_of_le_normalizer hDN)
+    eq_of_pPrimeCore_sup_eq (commutator_le_left_of_le_normalizer hDN)
       (commutator_subgroupOf_normal hDN) hperf hD
   rw [gsUnbalancingTriple_iff]
   exact ⟨hu, hs, hsu.symm, hKu, hK, hT1, hT2⟩

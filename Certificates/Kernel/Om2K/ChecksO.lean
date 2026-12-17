@@ -9,6 +9,7 @@ public import Certificates.Data.Kernel.BfsPin
 public import Certificates.Kernel.Om2K.Defs
 import CFSG.Certificates.Kernel.SetOrbSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
 
 public section
 
@@ -25,10 +26,6 @@ theorem kF0 : Nat.beq (eqMaskK 480 9 (EL.G 0) (cAK 2)) (Orb.M 0) = true := by qu
 theorem kN : Orb.N = 6300 := rfl
 
 theorem kCov : allN 6300 covK = true := by quickRfl
-
-theorem oBandI {a b : Bool} (ha : a = true) (hb : b = true) : bAnd(a, b) = true := by
-  subst ha
-  exact hb
 
 @[expose] noncomputable def tr0OK (i : Nat) : Bool :=
   closK 9 48 8 Tr.c0.N TG.G Orb.C Orb.M Tr.c0.X Tr.c0.E i
@@ -116,7 +113,7 @@ theorem img_tIx {x k : Nat} (hx : x < 6300) (hk : k < 8) :
     imgK 9 48 (TG.G k) (Orb.C x) = Orb.M (oTIx k x) := by
   obtain ⟨h1, h2⟩ := oTransS_Y kTrS0 hx
   have hc := CFSG.KS.Raw.Orb.allN_iff.1 (tr0OK_all h1) k hk
-  rw [strictB_eq] at hc
+  rw [Raw.Orb.strictB_eq] at hc
   have e := Nat.eq_of_beq_eq_true (band hc).2
   rw [h2] at e
   exact e
@@ -126,10 +123,10 @@ theorem closK_T {N : Nat} {G X E : Nat → Nat} {i k : Nat} (hG : G k = TG.G k)
     (strictB (pg (nat_lit 16) (mask (nat_lit 16)) (E i) k) fun j =>
       bAnd(Nat.blt j N, Nat.beq (imgK 9 48 (G k) (Orb.C (X i))) (Orb.M (X j)))) = true := by
   have h := CFSG.KS.Raw.Orb.allN_iff.1 h k hk
-  rw [strictB_eq] at h ⊢
+  rw [Raw.Orb.strictB_eq] at h ⊢
   obtain ⟨h1, h2⟩ := band h
   rw [hG, img_tIx hx hk, ← Nat.eq_of_beq_eq_true h2]
-  exact oBandI h1 (Nat.beq_refl _)
+  exact CFSG.oBandI h1 (Nat.beq_refl _)
 
 theorem treeK_T {ng R N i : Nat} {G X D : Nat → Nat} (hG : ∀ k < 8, G k = TG.G k)
     (hR : 8 < ng → G 8 = R) (hng : ng ≤ 9) (hX : ∀ i < N, X i < 6300) (hi : i < N)
@@ -145,13 +142,13 @@ theorem treeK_T {ng R N i : Nat} {G X D : Nat → Nat} (hG : ∀ k < 8, G k = TG
     change (strictB (Nat.mod (D i) 65536) fun p => strictB (Nat.div (D i) 65536) fun l =>
       bAnd(Nat.blt p i, bAnd(Nat.blt l ng,
         Nat.beq (imgK 9 48 (G l) (Orb.C (X p))) (Orb.M (X i))))) = true
-    rw [strictB_eq, strictB_eq] at h ⊢
+    rw [Raw.Orb.strictB_eq, Raw.Orb.strictB_eq] at h ⊢
     generalize Nat.mod (D i) 65536 = p at h ⊢
     generalize Nat.div (D i) 65536 = l at h ⊢
     obtain ⟨h1, h2⟩ := band h
     obtain ⟨h2, h3⟩ := band h2
     have hp : X p < 6300 := hX p (by have := Nat.blt_eq.mp h1; omega)
-    refine oBandI h1 (oBandI h2 ?_)
+    refine CFSG.oBandI h1 (CFSG.oBandI h2 ?_)
     cases e2 : Nat.blt l 8
     · rw [e2] at h3
       have hl8 : l = 8 := by
@@ -173,8 +170,8 @@ theorem subOK_of_T {N R : Nat} {X Y E D : Nat → Nat} (h : oSubT N X Y E D R = 
   obtain ⟨h2, h34⟩ := band h2
   have hX : ∀ i < N, X i < 6300 := fun i hi =>
     Nat.blt_eq.mp (band (CFSG.KS.Raw.Orb.allN_iff.1 (band h34).1 i hi)).2
-  refine oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_)
-    (oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_) h34)
+  refine CFSG.oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_)
+    (CFSG.oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_) h34)
   · exact CFSG.KS.Raw.Orb.allN_iff.2 fun k hk =>
       closK_T rfl (CFSG.KS.Raw.Orb.allN_iff.1 h1 i hi) (hX i hi) hk
   · exact treeK_T (fun _ _ => rfl) (fun h => absurd h (by omega)) (by omega) hX hi
@@ -201,7 +198,7 @@ theorem oDig_get : ∀ (L : List Nat) (k : Nat), (∀ a ∈ L, a < 65536) →
 
 theorem tIx_lt {x k : Nat} (hx : x < 6300) (hk : k < 8) : oTIx k x < 6300 := by
   have hc := CFSG.KS.Raw.Orb.allN_iff.1 (tr0OK_all (oTransS_Y kTrS0 hx).1) k hk
-  rw [strictB_eq] at hc
+  rw [Raw.Orb.strictB_eq] at hc
   obtain ⟨hj, -⟩ := band hc
   unfold oTIx
   exact oTransS_X kTrS0 (Nat.blt_eq.mp hj)
@@ -233,15 +230,15 @@ theorem transOK_of_S {N R : Nat} {X Y D g : Nat → Nat} (h : oTransS N X Y D R 
     obtain ⟨a, b⟩ := band (CFSG.KS.Raw.Orb.allN_iff.1 h3 y hy)
     exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b⟩
   unfold transOK
-  refine oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_)
-    (oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_)
-    (oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => CFSG.KS.Raw.Orb.allN_iff.1 h1 i hi) h4))
+  refine CFSG.oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_)
+    (CFSG.oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_)
+    (CFSG.oBandI (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => CFSG.KS.Raw.Orb.allN_iff.1 h1 i hi) h4))
   · have hY : ∀ k < 8, Y (oTIx k (X i)) < 65536 := fun k hk => by
       have := (hS _ (tIx_lt (hX i hi) hk)).1
       omega
     obtain ⟨hgN, hgI⟩ := hg i hi
     refine CFSG.KS.Raw.Orb.allN_iff.2 fun k hk => ?_
-    rw [strictB_eq, oEP_get hY (by omega)]
+    rw [Raw.Orb.strictB_eq, oEP_get hY (by omega)]
     by_cases h8 : k < 8
     · have e : ((List.range 8).map (fun k => Y (oTIx k (X i))) ++ [g i]).getD k 0 =
           Y (oTIx k (X i)) := by
@@ -250,7 +247,7 @@ theorem transOK_of_S {N R : Nat} {X Y D g : Nat → Nat} (h : oTransS N X Y D R 
       rw [e]
       obtain ⟨hlt, hxy⟩ := hS _ (tIx_lt (hX i hi) h8)
       rw [hxy, tgR_lt R h8, img_tIx (hX i hi) h8]
-      exact oBandI (Nat.blt_eq.mpr hlt) (Nat.beq_refl _)
+      exact CFSG.oBandI (Nat.blt_eq.mpr hlt) (Nat.beq_refl _)
     · have e8 : k = 8 := by omega
       subst e8
       have e : ((List.range 8).map (fun k => Y (oTIx k (X i))) ++ [g i]).getD 8 0 = g i := by
@@ -258,7 +255,7 @@ theorem transOK_of_S {N R : Nat} {X Y D g : Nat → Nat} (h : oTransS N X Y D R 
       rw [e]
       change bAnd(Nat.blt (g i) N, Nat.beq (imgK 9 48 R (Orb.C (X i))) (Orb.M (X (g i)))) = true
       rw [hgI]
-      exact oBandI (Nat.blt_eq.mpr hgN) (Nat.beq_refl _)
+      exact CFSG.oBandI (Nat.blt_eq.mpr hgN) (Nat.beq_refl _)
   · exact treeK_T (fun _ hk => tgR_lt R hk) (fun _ => rfl) (le_refl _) hX hi
       (CFSG.KS.Raw.Orb.allN_iff.1 h2 i hi)
 

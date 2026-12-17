@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11.PlaneData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeAbstract
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerSylowTransfer
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_perfect_centralizer_lift {Y : Type} [Group Y] (L : Subgroup Y) {x
     intro a ha b hb
     have e1 : σ a = a * (a⁻¹ * σ a) := by group
     have e2 : σ b = b * (b⁻¹ * σ b) := by group
-    rw [map_commutatorElement, e1, e2, ParabPrime.commutatorElement_mul_central (hcen a ha)
+    rw [map_commutatorElement, e1, e2, commutatorElement_mul_center (hcen a ha)
       (hcen b hb)]
   refine ⟨W, hW, hWmap, fun w hw => ?_⟩
   have hwW : w ∈ ⁅W, W⁆ := by rw [hW]; exact hw

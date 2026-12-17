@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKAbsIrr
 public import CFSG.CGT.PushingUpLit.BHS5.QuotAct
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatScalars
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3Def
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec5NatScalars
 
 public section
 
@@ -41,13 +43,6 @@ private theorem s16t3_realizes_quotient {D : FFModel} {H : Subgroup (MulAut W)}
     (Subgroup.map_eq_bot_iff Z (f := QuotientGroup.mk' Z)).mpr (QuotientGroup.ker_mk' Z).ge
   rw [hbot] at hres
   exact hres
-
-omit [Finite W] in
-private theorem s16t3_stable_of_realizes {D : FFModel} {H : Subgroup (MulAut W)}
-    {U Z : Subgroup W} (h : D.Realizes H U Z) : StableUnder H U := by
-  obtain ⟨π, hπ⟩ := h
-  obtain ⟨hπs, hZU, hker, hHU, hHZ, hsec, hkerinv, β, hβs, hβk, hβe⟩ := hπ
-  exact fun x hx u hu => hHU ⟨x, hx⟩ u hu
 
 omit [Finite W] in
 private theorem s16t3_stableZ_of_realizes {D : FFModel} {H : Subgroup (MulAut W)}
@@ -90,32 +85,6 @@ private theorem s16t3_quotient_alternatingNatural {n : ℕ} (hH : L ≤ stabSub 
     AlternatingNatural (s16t3_quotHom L Z hH).range (U.map (QuotientGroup.mk' Z)) ⊥ n :=
   s16t3_realizes_quotient hH h
 
-private theorem s16t3_abs_two_cases {F : Type} [Field F] (hF : Nat.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · refine Or.inr ?_
-    have hu : Nat.card Fˣ = 1 := by
-      have h := Nat.card_units (α := F)
-      omega
-    have : Subsingleton Fˣ := (Nat.card_eq_one_iff_unique.mp hu).1
-    exact congrArg Units.val (Subsingleton.elim (Units.mk0 c hc) 1)
-
-private theorem s16t3_abs_comm_id {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    (hF : Nat.card F = 2) (i0 : ι) {X : Subgroup (GL ι F)} (hX : AddCommutantScalar X)
-    (g : (ι → F) ≃+ (ι → F))
-    (hg : ∀ γ ∈ X, ∀ v : ι → F,
-      g ((γ : Matrix ι ι F) *ᵥ v) = (γ : Matrix ι ι F) *ᵥ g v) (v : ι → F) : g v = v := by
-  obtain ⟨c, hc⟩ := hX g.toAddMonoidHom hg
-  rcases s16t3_abs_two_cases hF c with rfl | rfl
-  · exfalso
-    have h0 : g (Pi.single i0 1) = g 0 := by
-      rw [map_zero]
-      exact (hc _).trans (zero_smul _ _)
-    have h1 := congrFun (g.injective h0) i0
-    simp at h1
-  · exact (hc v).trans (one_smul _ _)
-
 omit [Finite W] in
 private theorem s16t3_endUnits_omegaMinus {H : Subgroup (MulAut W)} {I : Subgroup W} {n : ℕ}
     (hn : 4 ≤ n) (h : NatOmegaMinus H I ⊥ n 1) : Z391.EndUnitsTrivial H I := by
@@ -124,7 +93,7 @@ private theorem s16t3_endUnits_omegaMinus {H : Subgroup (MulAut W)} {I : Subgrou
   have : Finite F := hFf
   have hF2' : Nat.card F = 2 := by simpa using hF2
   exact s15k_abs_endUnits_of_comm
-    (fun g hg v => s16t3_abs_comm_id hF2' (Sum.inr (Sum.inr 0))
+    (fun g hg v => s15k_abs_comm_id hF2' (Sum.inr (Sum.inr 0))
       (addCommutantScalar_statedOmegaMinus (m := n / 2) (by omega) hirr) g hg v) hreal
 
 omit [Finite W] in
@@ -256,7 +225,7 @@ theorem s16t3_eq_of_equivariant (hq : CFSG.Open.IsQuasisimple ↥L)
     obtain ⟨K, hK, hKf, hK2, hR⟩ := hN
     have hZ' := s16t3_stableZ_of_realizes hR
     have hU' := s16t3_stable_of_realizes hR
-    have hL' : L ≤ stabSub Z := B1.le_stabSub_of_invariant hZ'
+    have hL' : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall hZ'
     exact s16t3_concl hL' hU'
       (s16c167_endUnits_ln (s16k_three_le_of_isSLn hq hSL)
         (s16t3_quotient_binaryNaturalSL hL' hNkeep)) φ hZ hφ
@@ -265,7 +234,7 @@ theorem s16t3_eq_of_equivariant (hq : CFSG.Open.IsQuasisimple ↥L)
     obtain ⟨he, K, hK, hKf, hK2, hR⟩ := hN
     have hZ' := s16t3_stableZ_of_realizes hR
     have hU' := s16t3_stable_of_realizes hR
-    have hL' : L ≤ stabSub Z := B1.le_stabSub_of_invariant hZ'
+    have hL' : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall hZ'
     exact s16t3_concl hL' hU'
       (s15k_abs_endUnits_sp (s16k_six_le_of_isSpn hq hSp)
         (s16t3_quotient_natSpn hL' hNkeep)) φ hZ hφ
@@ -274,7 +243,7 @@ theorem s16t3_eq_of_equivariant (hq : CFSG.Open.IsQuasisimple ↥L)
     obtain ⟨he, K, hK, hKf, hK2, hR⟩ := hN
     have hZ' := s16t3_stableZ_of_realizes hR
     have hU' := s16t3_stable_of_realizes hR
-    have hL' : L ≤ stabSub Z := B1.le_stabSub_of_invariant hZ'
+    have hL' : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall hZ'
     exact s16t3_concl hL' hU'
       (s15k_abs_endUnits_omegaPlus (s16k_six_le_of_isOmegaPlus hq hOP)
         (s16t3_quotient_natOmegaPlus hL' hNkeep)) φ hZ hφ
@@ -283,16 +252,16 @@ theorem s16t3_eq_of_equivariant (hq : CFSG.Open.IsQuasisimple ↥L)
     obtain ⟨he, K, hK, hKf, b, c, hK2, hirr, hR⟩ := hN
     have hZ' := s16t3_stableZ_of_realizes hR
     have hU' := s16t3_stable_of_realizes hR
-    have hL' : L ≤ stabSub Z := B1.le_stabSub_of_invariant hZ'
+    have hL' : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall hZ'
     exact s16t3_concl hL' hU'
       (s16t3_endUnits_omegaMinus (s16k_four_le_of_isOmegaMinus hq hOM)
         (s16t3_quotient_natOmegaMinus hL' hNkeep)) φ hZ hφ
   · obtain hN := s16t3_sumOfNat_one hsum
     have hZ' := s16t3_stableZ_of_realizes hN
     have hU' := s16t3_stable_of_realizes hN
-    have hL' : L ≤ stabSub Z := B1.le_stabSub_of_invariant hZ'
+    have hL' : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall hZ'
     exact s16t3_concl hL' hU'
-      (s16c167_endUnits_alt (s16k_five_le_of_isAlt hq hAlt)
+      (s16c167_endUnits_alt (s16h_five_le_of_isAlt hq hAlt)
         (s16t3_quotient_alternatingNatural hL' hN)) φ hZ hφ
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -183,32 +186,6 @@ theorem exists_fixed_ne_of_even {G α : Type} [Group G] [MulAction G α] [Finite
   rw [Finite.one_lt_card_iff_nontrivial] at h2
   obtain ⟨y, hy⟩ := exists_ne (⟨e, he'⟩ : MulAction.fixedPoints G α)
   exact ⟨y.1, fun h => hy (Subtype.ext h), fun g => MulAction.mem_fixedPoints.mp y.2 g⟩
-
-theorem normal_of_comm_group {G : Type} [Group G] (hG : ∀ x y : G, x * y = y * x)
-    (N : Subgroup G) : N.Normal :=
-  ⟨fun n hn g => by
-    have h : g * n * g⁻¹ = n := by rw [hG g n, mul_inv_cancel_right]
-    rw [h]
-    exact hn⟩
-
-theorem zpow_eq_one_or_self {G : Type} [Group G] (g : G) (hg : g * g = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have hg2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hg2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hg2, one_zpow, one_mul]
-
-theorem mem_zpowers_iff_two {G : Type} [Group G] {a : G} (ha2 : a * a = 1) (x : G) :
-    x ∈ Subgroup.zpowers a ↔ x = 1 ∨ x = a := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact zpow_eq_one_or_self a ha2 k
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem coset_pair {A : Type} [Group A] (hAc : ∀ x y : A, x * y = y * x) {a : A}
     (ha2 : a * a = 1) (g y : A) (h : y⁻¹ * g = 1 ∨ y⁻¹ * g = a) : y = g ∨ y = a * g := by
@@ -689,12 +666,6 @@ theorem exists_frame {S : Type} [Group S] [Finite S] {A : Subgroup S} (hS : IsPG
   exact ⟨⟨hN, a, b, c, hAc, ha1, hexp a, hb1, hba, hexp b, hc1, hca, hcb, hcab, ha, hblk,
     hcoords⟩⟩
 
-theorem card_eq_ker_mul_range {G H : Type} [Group G] [Group H] [Finite G] (f : G →* H) :
-    Nat.card G = Nat.card f.ker * Nat.card f.range := by
-  rw [← Subgroup.card_mul_index f.ker, Subgroup.index_eq_card]
-  congr 1
-  exact Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv
-
 theorem comm_subgroup_card_le {S : Type} [Group S] [Finite S] {A : Subgroup S}
     (hS : IsPGroup 2 S) (F : Frame A) (hC : Subgroup.centralizer (A : Set S) ≤ A)
     (hcard : Nat.card A = 8) (U : Subgroup S) (hU : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x) :
@@ -720,7 +691,7 @@ theorem comm_subgroup_card_le {S : Type} [Group S] [Finite S] {A : Subgroup S}
     ⟨_, rfl⟩
   have hsplit : Nat.card U = Nat.card pr.ker * Nat.card pr.range := by
     rw [hpr]
-    exact card_eq_ker_mul_range _
+    exact u42_card_eq_ker_mul_range _
   obtain ⟨K', hK'⟩ : ∃ K' : Subgroup S, K' = pr.ker.map U.subtype := ⟨_, rfl⟩
   have hK'card : Nat.card K' = Nat.card pr.ker := by
     rw [hK']

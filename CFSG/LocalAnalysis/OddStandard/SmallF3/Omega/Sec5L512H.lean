@@ -17,7 +17,7 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec5b_comm_of_mem_centerIn {K : Subgroup G} {a : G} (h : a ∈ centerIn K) :
+public theorem sec5b_comm_of_mem_centerIn {K : Subgroup G} {a : G} (h : a ∈ centerIn K) :
     ∀ k ∈ K, a * k = k * a := by
   rw [centerIn, Subgroup.mem_map] at h
   obtain ⟨x, hx, rfl⟩ := h

@@ -4,6 +4,8 @@ public import CFSG.LieType.SeitzGeneration.ExcParabolicCard
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.RankThree.PartOne.K128.SylowShapeRank
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,15 +16,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section
 
 
-
-theorem zpow_eq_one_or_self_of_sq_eq_one {G : Type*} [Group G] {g : G} (hg : g ^ 2 = 1) (n : ℤ) :
-    g ^ n = 1 ∨ g ^ n = g := by
-  have h2 : g ^ (2 : ℤ) = 1 := by simpa using hg
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
 
 theorem parabolicSum_singleton_eq (τ : Tag) [Fintype (WeylGroup τ)] (i : Fin τ.rank) (q : ℕ) :
     CFSG.Timmesfeld.ExceptionalOrders.parabolicSum τ {i} q = 1 + q := by
@@ -38,7 +31,7 @@ theorem parabolicSum_singleton_eq (τ : Tag) [Fintype (WeylGroup τ)] (i : Fin �
       rw [CFSG.Timmesfeld.ExceptionalOrders.parabolic_eq_parabolicWeylGroup] at hw
       simp only [parabolicWeylGroup, Set.image_singleton] at hw
       obtain ⟨n, rfl⟩ := Subgroup.mem_closure_singleton.1 hw
-      exact zpow_eq_one_or_self_of_sq_eq_one ((coxeterSystem τ).simple_sq i) n
+      exact zpow_sq_eq ((coxeterSystem τ).simple_sq i) n
     · rintro (rfl | rfl)
       · exact Subgroup.one_mem _
       · exact (coxeterSystem τ).simple_mem_parabolic (Set.mem_singleton i)
@@ -58,7 +51,7 @@ theorem card_parabolic_G2_eq {F : Type} [Field F] [Finite F]
   rw [(standard_parabolic_cells Tag.G2 F).2.2.2.2.2.2 J,
     CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2,
-    CFSG.LieType.SeitzGeneration.finsum_parabolicWeylGroup_eq]
+    RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum]
 
 theorem g2_core {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 2 ≤ m) (hF : Nat.card F = 2 ^ m)
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)

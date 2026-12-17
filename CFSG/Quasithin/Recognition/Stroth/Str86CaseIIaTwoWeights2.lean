@@ -110,7 +110,7 @@ theorem str86_caseIIa_two_weights
     hKbB.trans ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S).trans hNP1)
   have hKbS : Kb ≤ Subgroup.normalizer (S : Set G) := hKb.trans inf_le_right
   have hKbP : Kb ≤ Subgroup.normalizer (P : Set G) :=
-    CFSG.GroupTheory.FT63ChII.le_normalizer_commutator hKbN hKbS
+    le_normalizer_commutator_of_le_normalizer₂ hKbN hKbS
   have hHnormU₁ : H ≤ Subgroup.normalizer (U₁ : Set G) :=
     str86U1_normalizes (P := P) (L2 := L2) (S := S)
   have hHnormU₂ : H ≤ Subgroup.normalizer (U₂ : Set G) :=

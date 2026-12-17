@@ -152,56 +152,15 @@ end ProdResidue
 
 section StabV
 
-private theorem hmbSP_glLin_one {n : ℕ} :
-    glLin (1 : GL (Fin n) Fld) = LinearEquiv.refl Fld (Fin n → Fld) := by
-  ext v
-  rw [glLin_apply]
-  simp
-
-private theorem hmbSP_glLin_mul {n : ℕ} (g h : GL (Fin n) Fld) :
-    glLin (g * h) = (glLin h).trans (glLin g) := by
-  ext v
-  rw [glLin_apply, LinearEquiv.trans_apply, glLin_apply, glLin_apply,
-    Matrix.GeneralLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
-private theorem hmbSP_glLin_inv {n : ℕ} (g : GL (Fin n) Fld) :
-    glLin g⁻¹ = (glLin g).symm := by
-  have h : (glLin g).trans (glLin g⁻¹) = LinearEquiv.refl Fld (Fin n → Fld) := by
-    rw [← hmbSP_glLin_mul, inv_mul_cancel, hmbSP_glLin_one]
-  have hv : ∀ w, glLin g⁻¹ (glLin g w) = w := by
-    intro w
-    simpa [LinearEquiv.trans_apply] using
-      congrArg (fun e : (Fin n → Fld) ≃ₗ[Fld] (Fin n → Fld) => e w) h
-  apply LinearEquiv.ext
-  intro v
-  calc glLin g⁻¹ v = glLin g⁻¹ (glLin g ((glLin g).symm v)) := by
-        rw [(glLin g).apply_symm_apply]
-    _ = (glLin g).symm v := hv _
-
-private theorem hmbSP_glLin_toGL {n : ℕ} (A : SpecialLinearGroup (Fin n) Fld) :
-    (glLin (SpecialLinearGroup.toGL A)).toLinearMap = Matrix.mulVecLin A :=
-  LinearMap.ext fun v => by
-    change glLin (SpecialLinearGroup.toGL A) v = (A : Matrix (Fin n) (Fin n) Fld).mulVec v
-    rw [glLin_apply]
-    rfl
-
 private theorem hmbSP_stabV_one {n : ℕ} (e : ℕ) :
     (Vsub n e).map (glLin (1 : GL (Fin n) Fld)).toLinearMap = Vsub n e := by
-  rw [hmbSP_glLin_one]
+  rw [Flag.q2cFAc_glLin_one]
   simp
-
-theorem hmbSP_stabV_mul {n : ℕ} {g h : GL (Fin n) Fld} {e : ℕ}
-    (hg : (Vsub n e).map (glLin g).toLinearMap = Vsub n e)
-    (hh : (Vsub n e).map (glLin h).toLinearMap = Vsub n e) :
-    (Vsub n e).map (glLin (g * h)).toLinearMap = Vsub n e := by
-  rw [hmbSP_glLin_mul]
-  change (Vsub n e).map ((glLin g).toLinearMap.comp (glLin h).toLinearMap) = Vsub n e
-  rw [Submodule.map_comp, hh, hg]
 
 private theorem hmbSP_stabV_inv {n : ℕ} {g : GL (Fin n) Fld} {e : ℕ}
     (hg : (Vsub n e).map (glLin g).toLinearMap = Vsub n e) :
     (Vsub n e).map (glLin g⁻¹).toLinearMap = Vsub n e := by
-  rw [hmbSP_glLin_inv]
+  rw [hmbSM_glLin_inv]
   have h := congrArg (Submodule.map (glLin g).symm.toLinearMap) hg
   rw [← Submodule.map_comp] at h
   have hcomp : ((glLin g).symm.toLinearMap.comp (glLin g).toLinearMap :
@@ -237,51 +196,6 @@ private theorem hmbSP_transvection_stabV {n : ℕ} (p q : Fin n) (c : Fld) (e : 
     rw [← Matrix.mulVecLin_mul, Matrix.transvection_mul_transvection_same p q hpq c (-c),
       add_neg_cancel, Matrix.transvection_zero, Matrix.mulVecLin_one]
   exact congrFun (congrArg DFunLike.coe hcomp) v
-
-theorem hmbSP_blockSL_stabV {m : ℕ} (d : List ℕ) :
-    ∀ A ∈ blockSL Fld m d, ∀ b, b < d.length →
-      (Vsub (m + 1) (d.getD b 0)).map
-        (glLin (SpecialLinearGroup.toGL A)).toLinearMap = Vsub (m + 1) (d.getD b 0) := by
-  let T : Subgroup (SpecialLinearGroup (Fin (m + 1)) Fld) :=
-    { carrier := {A | ∀ b, b < d.length →
-        (Vsub (m + 1) (d.getD b 0)).map
-          (glLin (SpecialLinearGroup.toGL A)).toLinearMap = Vsub (m + 1) (d.getD b 0)}
-      one_mem' := by intro b _; rw [map_one]; exact hmbSP_stabV_one _
-      mul_mem' := by
-        intro A B hA hB b hb
-        rw [map_mul]
-        exact hmbSP_stabV_mul (hA b hb) (hB b hb)
-      inv_mem' := by
-        intro A hA b hb
-        rw [map_inv]
-        exact hmbSP_stabV_inv (hA b hb) }
-  have hle : blockSL Fld m d ≤ T := by
-    rw [blockSL, Subgroup.closure_le]
-    rintro A ⟨k, hk, c, h | h⟩
-    · rw [h, tv_of_ne k.castSucc_lt_succ.ne]
-      intro b _
-      rw [hmbSP_glLin_toGL]
-      exact hmbSP_transvection_stabV k.castSucc k.succ c (d.getD b 0)
-        k.castSucc_lt_succ.ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega)
-    · rw [h, tv_of_ne k.castSucc_lt_succ.ne.symm]
-      intro b hb
-      rw [hmbSP_glLin_toGL]
-      refine hmbSP_transvection_stabV k.succ k.castSucc c (d.getD b 0)
-        k.castSucc_lt_succ.ne.symm ?_
-      rintro ⟨h1, h2⟩
-      simp only [Fin.val_castSucc, Fin.val_succ] at h1 h2
-      exact hk b hb (by omega)
-  exact hle
-
-theorem hmbSP_diag_stabV {n : ℕ} {g : GL (Fin n) Fld}
-    (hg : ∀ i j, i ≠ j → (g : Matrix (Fin n) (Fin n) Fld) i j = 0) (c : ℕ) :
-    (Vsub n c).map (glLin g).toLinearMap = Vsub n c := by
-  have hbt : (g : Matrix (Fin n) (Fin n) Fld).BlockTriangular id := by
-    intro i j hij
-    exact hg i j (ne_of_gt hij)
-  have h := congrArg (fun x : FlagK Fld n => x.E c) (flagAct_stdFlag g hbt)
-  rw [flagAct, flagMap_E] at h
-  exact h
 
 end StabV
 

@@ -17,7 +17,7 @@ theorem orderOf_tMul : orderOf A6Models.tMul = 8 := by
 theorem tAdd_tInv_tMul_mem_pgl29 :
     A6Models.tAdd * A6Models.tInv * A6Models.tMul ∈ A6Models.pgl29 := by
   exact mul_mem (mul_mem (Out21.A6.psl29_le_pgl29 Out21.A6.tAdd_mem_psl29)
-    (Out21.A6.psl29_le_pgl29 Out21.A6.tInv_mem_psl29)) Out21.A6.tMul_mem_pgl29
+    (Out21.A6.psl29_le_pgl29 A6Fusion.tInv_mem)) Out21.A6.tMul_mem_pgl29
 
 theorem orderOf_tAdd_tInv_tMul : orderOf (A6Models.tAdd * A6Models.tInv * A6Models.tMul) = 10 := by
   apply orderOf_eq_of_pow_and_pow_div_prime (n := 10)
@@ -34,7 +34,7 @@ theorem center_pgl29_eq_bot : center ↥A6Models.pgl29 = ⊥ := by
   have hA : A6Models.tAdd ∈ A6Models.pgl29 :=
     Out21.A6.psl29_le_pgl29 Out21.A6.tAdd_mem_psl29
   have hI : A6Models.tInv ∈ A6Models.pgl29 :=
-    Out21.A6.psl29_le_pgl29 Out21.A6.tInv_mem_psl29
+    Out21.A6.psl29_le_pgl29 A6Fusion.tInv_mem
   have hM : A6Models.tMul ∈ A6Models.pgl29 := Out21.A6.tMul_mem_pgl29
   have key : ∀ g ∈ A6Models.pgl29, ∀ x : Fin 10, (z : Equiv.Perm (Fin 10)) (g x) =
       g ((z : Equiv.Perm (Fin 10)) x) := by

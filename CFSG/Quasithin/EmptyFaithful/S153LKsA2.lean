@@ -9,6 +9,8 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -24,36 +26,6 @@ namespace S153L
       N = 2 ^ (3 * n) * (2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1) ∨
       N = 2 ^ (4 * n) * (2 ^ (2 * n) - 1) * (2 ^ (4 * n) - 1))
 
-private theorem ksOrd_two_pow_mul_odd_inj {a b x y : ℕ} (hx : Odd x) (hy : Odd y)
-    (h : 2 ^ a * x = 2 ^ b * y) : a = b ∧ x = y := by
-  rcases le_total a b with hab | hab
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hab
-    rw [pow_add, mul_assoc] at h
-    have h' := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    rcases k with _ | k
-    · simpa using h'
-    · exfalso
-      rw [h', pow_succ, mul_comm (2 ^ k) 2, mul_assoc] at hx
-      exact Nat.not_even_iff_odd.mpr hx (even_two_mul _)
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hab
-    rw [pow_add, mul_assoc] at h
-    have h' := (Nat.eq_of_mul_eq_mul_left (by positivity) h).symm
-    rcases k with _ | k
-    · simpa using h'.symm
-    · exfalso
-      rw [h', pow_succ, mul_comm (2 ^ k) 2, mul_assoc] at hy
-      exact Nat.not_even_iff_odd.mpr hy (even_two_mul _)
-
-theorem ks_odd_two_pow_sub_one {k : ℕ} (hk : 0 < k) : Odd (2 ^ k - 1) := by
-  have h : Even (2 ^ k) := (Nat.even_pow' hk.ne').mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h odd_one
-
-private theorem ksOrd_odd_two_pow_add_one {k : ℕ} (hk : 0 < k) : Odd (2 ^ k + 1) :=
-  ((Nat.even_pow' hk.ne').mpr even_two).add_one
-
-theorem ks_three_dvd_two_pow_add_one {k : ℕ} (hk : Odd k) : 3 ∣ 2 ^ k + 1 := by
-  simpa using Odd.nat_add_dvd_pow_add_pow 2 1 hk
-
 private theorem ksOrd_two_adic {N c t B : ℕ} (hc : c = 1 ∨ c = 3) (hB : Odd B)
     (hN : c * N = 2 ^ t * B) (h : KsOrd N) :
     ∃ n : ℕ, 3 ≤ n ∧ Odd n ∧
@@ -66,38 +38,38 @@ private theorem ksOrd_two_adic {N c t B : ℕ} (hc : c = 1 ∨ c = 3) (hB : Odd 
   obtain ⟨n, hn3, hodd, h1 | h2 | h3 | h4 | h5⟩ := h
   · subst h1
     have e : 2 ^ n * (c * (2 ^ (2 * n) - 1)) = 2 ^ t * B := by rw [← hN]; ring
-    obtain ⟨e1, e2⟩ := ksOrd_two_pow_mul_odd_inj
-      (hco.mul (ks_odd_two_pow_sub_one (by omega))) hB e
+    obtain ⟨e1, e2⟩ := two_pow_mul_odd_eq
+      (hco.mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))) hB e
     exact ⟨n, hn3, hodd, Or.inl ⟨e1.symm, e2⟩⟩
   · subst h2
     have e : 2 ^ (2 * n) * (c * ((2 ^ (2 * n) + 1) * (2 ^ n - 1))) = 2 ^ t * B := by
       rw [← hN]; ring
-    obtain ⟨e1, e2⟩ := ksOrd_two_pow_mul_odd_inj
-      (hco.mul ((ksOrd_odd_two_pow_add_one (by omega)).mul (ks_odd_two_pow_sub_one (by omega)))) hB e
+    obtain ⟨e1, e2⟩ := two_pow_mul_odd_eq
+      (hco.mul ((ggoOddTwoPowAddOne (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)))) hB e
     exact ⟨n, hn3, hodd, Or.inr (Or.inl ⟨e1.symm, e2⟩)⟩
   · have hd : 3 ∣ 2 ^ (3 * n) * (2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1) :=
-      Dvd.dvd.mul_left (ks_three_dvd_two_pow_add_one ((by decide : Odd 3).mul hodd)) _
+      Dvd.dvd.mul_left (three_dvd_two_pow_add_one ((by decide : Odd 3).mul hodd)) _
     have hP := Nat.mul_div_cancel' hd
     have e : 2 ^ (3 * n) * (c * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1))) = 2 ^ t * (3 * B) := by
       calc _ = c * (2 ^ (3 * n) * (2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1)) := by ring
         _ = c * (3 * N) := by rw [h3, hP]
         _ = 3 * (c * N) := by ring
         _ = 2 ^ t * (3 * B) := by rw [hN]; ring
-    obtain ⟨e1, e2⟩ := ksOrd_two_pow_mul_odd_inj
-      (hco.mul ((ks_odd_two_pow_sub_one (by omega)).mul (ksOrd_odd_two_pow_add_one (by omega))))
+    obtain ⟨e1, e2⟩ := two_pow_mul_odd_eq
+      (hco.mul ((Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (ggoOddTwoPowAddOne (by omega))))
       ((by decide : Odd 3).mul hB) e
     exact ⟨n, hn3, hodd, Or.inr (Or.inr (Or.inl ⟨e1.symm, e2⟩))⟩
   · subst h4
     have e : 2 ^ (3 * n) * (c * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1))) = 2 ^ t * B := by
       rw [← hN]; ring
-    obtain ⟨e1, e2⟩ := ksOrd_two_pow_mul_odd_inj
-      (hco.mul ((ks_odd_two_pow_sub_one (by omega)).mul (ks_odd_two_pow_sub_one (by omega)))) hB e
+    obtain ⟨e1, e2⟩ := two_pow_mul_odd_eq
+      (hco.mul ((Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)))) hB e
     exact ⟨n, hn3, hodd, Or.inr (Or.inr (Or.inr (Or.inl ⟨e1.symm, e2⟩)))⟩
   · subst h5
     have e : 2 ^ (4 * n) * (c * ((2 ^ (2 * n) - 1) * (2 ^ (4 * n) - 1))) = 2 ^ t * B := by
       rw [← hN]; ring
-    obtain ⟨e1, e2⟩ := ksOrd_two_pow_mul_odd_inj
-      (hco.mul ((ks_odd_two_pow_sub_one (by omega)).mul (ks_odd_two_pow_sub_one (by omega)))) hB e
+    obtain ⟨e1, e2⟩ := two_pow_mul_odd_eq
+      (hco.mul ((Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)))) hB e
     exact ⟨n, hn3, hodd, Or.inr (Or.inr (Or.inr (Or.inr ⟨e1.symm, e2⟩)))⟩
 
 private theorem ksOrd_cases {N : ℕ} (h : KsOrd N) :
@@ -165,7 +137,7 @@ theorem ksOrd_ne_g2 {m : ℕ} (hm : 2 ≤ m) :
     ¬ KsOrd (2 ^ (6 * m) * ((2 ^ (6 * m) - 1) * (2 ^ (2 * m) - 1))) := by
   intro hK
   have hB : Odd ((2 ^ (6 * m) - 1) * (2 ^ (2 * m) - 1)) :=
-    (ks_odd_two_pow_sub_one (by omega)).mul (ks_odd_two_pow_sub_one (by omega))
+    (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
   obtain ⟨n, hn3, hodd, h⟩ :=
     ksOrd_two_adic (c := 1) (t := 6 * m) (Or.inl rfl) hB (by rw [one_mul]) hK
   obtain ⟨k, hk⟩ := hodd
@@ -193,7 +165,7 @@ theorem ksOrd_ne_g2 {m : ℕ} (hm : 2 ≤ m) :
 theorem ksOrd_ne_orth {a : ℕ} (ha : 1 ≤ a) : ¬ KsOrd (2 ^ (2 * a) * (2 ^ (4 * a) - 1)) := by
   intro hK
   obtain ⟨n, hn3, hodd, h⟩ := ksOrd_two_adic (c := 1) (t := 2 * a) (Or.inl rfl)
-    (ks_odd_two_pow_sub_one (k := 4 * a) (by omega)) (by rw [one_mul]) hK
+    (Timmesfeld.Orders.odd_two_pow_sub_one (a := 4 * a) (by omega)) (by rw [one_mul]) hK
   obtain ⟨k, hk⟩ := hodd
   rcases h with ⟨h1, -⟩ | ⟨h2, h2'⟩ | ⟨h3, -⟩ | ⟨h4, -⟩ | ⟨h5, h5'⟩
   · omega
@@ -254,7 +226,7 @@ theorem ksOrd_not_prime {N : ℕ} (h : KsOrd N) : ¬ N.Prime := by
     have h64 : 64 ≤ 2 ^ (2 * n) := by
       calc 64 = 2 ^ 6 := by norm_num
         _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [h3, Nat.mul_div_assoc _ (ks_three_dvd_two_pow_add_one ((by decide : Odd 3).mul hodd))]
+    rw [h3, Nat.mul_div_assoc _ (three_dvd_two_pow_add_one ((by decide : Odd 3).mul hodd))]
     refine Nat.not_prime_mul (fun h => ?_) (by omega)
     have := Nat.eq_one_of_mul_eq_one_right h
     omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217KSym
 public import CFSG.RankThree.PartOne.S12.Sec12TwoAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +93,7 @@ theorem Cover217.exists_u {A E U : Subgroup G} {c : G} {L : Subgroup G} (h : Cov
   set F : Subgroup ↥L := A.subgroupOf L with hF
   have hFmem : ∀ x : ↥L, x ∈ F ↔ (x : G) ∈ A := fun x => Subgroup.mem_subgroupOf
   have hFel : CFSG.IsElementaryAbelian 3 (F.map (QuotientGroup.mk' (center ↥L))) := by
-    rw [CFSG.RankThree.Asc83Table.isElementaryAbelian_iff]
+    rw [PartOne.Sec9B.isElementaryAbelian_iff_forall]
     refine ⟨?_, ?_⟩
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul]
@@ -184,7 +185,7 @@ theorem Cover217.card_inf_iCore {A E U : Subgroup G} {c : G} {L : Subgroup G}
   have hZI := center_eq_bot_of_equiv_alt6 (iCore L a) eI
   have hcI : ∀ x ∈ iCore L a, c * x = x * c := fun x hx => h.c_comm x (iCore_le L a hx).2
   have hN : Subgroup.zpowers c ≤ Subgroup.normalizer ((A ⊓ iCore L a : Subgroup G) : Set G) := by
-    refine le_trans ?_ (centralizer_le_normalizer' _)
+    refine le_trans ?_ (centralizer_le_normalizer_set _)
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro x hx
     exact (hcI x hx.2).symm

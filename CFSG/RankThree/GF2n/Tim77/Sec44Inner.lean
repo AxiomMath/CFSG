@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec43Basic
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,25 +11,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions Subgroup
 
 variable {G : Type} [Group G] [Finite G] {A Abar S₀ B : Subgroup G}
-
-omit [Finite G] in
-private theorem sec44i_mem_or_inv_mem {K H : Subgroup G} (hK : H.relIndex K = 2) {a y : G}
-    (ha : a ∈ K) (haH : a ∉ H) (hy : y ∈ K) : y ∈ H ∨ a⁻¹ * y ∈ H := by
-  by_cases hyH : y ∈ H
-  · exact Or.inl hyH
-  refine Or.inr ?_
-  have haH' : a⁻¹ ∉ H := fun h' => haH (by simpa using H.inv_mem h')
-  have h := Subgroup.mul_mem_iff_of_index_two (H := H.subgroupOf K) hK
-    (a := ⟨a⁻¹, K.inv_mem ha⟩) (b := ⟨y, hy⟩)
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at h
-  exact h.mpr (by simp [haH', hyH])
-
-private theorem sec44i_relIndex_eq_two {H K : Subgroup G} (hHK : H ≤ K)
-    (h : Nat.card K = 2 * Nat.card H) : H.relIndex K = 2 := by
-  have e := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [inf_of_le_left hHK, h] at e
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  exact Nat.eq_of_mul_eq_mul_right hpos e
 
 private theorem sec44i_zpow_pow {H : Type} [Group H] (z : H) (i : ℤ) (n : ℕ) (hz : z ^ n = 1) :
     (z ^ i) ^ n = 1 := by
@@ -162,7 +144,7 @@ theorem sec44_inner_contra (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar =
         rw [hs']
         calc (x₀ * b) ^ i * x₀ * ((x₀ * b) ^ i * x₀)
             = (x₀ * b) ^ i * (x₀ * (x₀ * b) ^ i * x₀) := by group
-          _ = (x₀ * b) ^ i * (x₀ * b) ^ (-i) := by rw [sec34_conj_zpow hxx hbb i]
+          _ = (x₀ * b) ^ i * (x₀ * b) ^ (-i) := by rw [OddStandard.SmallF3.Omega.sec11c_dih_conj' hxx hbb i]
           _ = 1 := by rw [← zpow_add, add_neg_cancel, zpow_zero]
       have h2 : s ^ 2 = 1 := by rw [sq]; exact h1
       have h3 := orderOf_dvd_of_pow_eq_one h2
@@ -177,7 +159,7 @@ theorem sec44_inner_contra (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar =
     rw [hi]
     exact ((Commute.refl R).zpow_left i).symm.eq
   have hxs' : x₀ * s * x₀ = s⁻¹ := by
-    rw [hi, hR, sec34_conj_zpow hxx hbb i, zpow_neg]
+    rw [hi, hR, OddStandard.SmallF3.Omega.sec11c_dih_conj' hxx hbb i, zpow_neg]
   have hbR : b * R * b⁻¹ = R⁻¹ := by
     rw [hR, mul_inv_rev, hxi, hbi, show b * (x₀ * b) * b = b * x₀ * (b * b) by group, hbb,
       mul_one]
@@ -248,7 +230,7 @@ theorem sec44_inner_contra (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar =
     have hsn : s ∈ normalizer (Abar : Set G) := by
       rw [hsc']
       exact Subgroup.mul_mem _ hcn hgn
-    exact conjSubgroup_eq_self_iff.mpr hsn
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hsn
   have S : Prop24Setup (conjSubgroup y A) Abar (conjSubgroup y (Section3.A0 A Abar))
       (Section3.Abar0 A Abar) (conjSubgroup y (Section3.A0 A Abar) ⊔ Section3.Abar0 A Abar) := by
     have T := sec41_prop24 h hYN hNc hy hkY hnc
@@ -272,10 +254,10 @@ theorem sec44_inner_contra (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar =
     have e4 : Nat.card (Section3.Abar0 A Abar) = Nat.card (conjSubgroup y (Section3.A0 A Abar)) :=
       S.card_Lb_eq
     have e2 : Nat.card Abar = Nat.card A := by
-      rw [hkA, card_conjSubgroup]
-    rw [card_conjSubgroup, ← e2, e3, e4]
+      rw [hkA, Stroth80.natCard_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup, ← e2, e3, e4]
   have hK : (conjSubgroup y (Section3.A0 A Abar)).relIndex (conjSubgroup y A) = 2 :=
-    sec44i_relIndex_eq_two hC₀C hcardC
+    relIndex_eq_two_of_card hC₀C hcardC
   obtain ⟨v, hvdef⟩ : ∃ v : G, v = x₀ * c * x₀ * c := ⟨_, rfl⟩
   have hx₀cC : x₀ * c * x₀ ∈ conjSubgroup y A := by
     have h1 := (Subgroup.mem_normalizer_iff.mp hx₀n c).mp hc
@@ -336,7 +318,7 @@ theorem sec44_inner_contra (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar =
     rw [← e]
     group
   have hgnC : g ∈ normalizer (conjSubgroup y A : Set G) := by
-    apply conjSubgroup_eq_self_iff.mp
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     apply conjSubgroup_eq_of_isTI hCTI
     intro hbot
     apply hv1
@@ -426,7 +408,7 @@ theorem sec44_inner_contra (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar =
       have h1 := (Subgroup.mem_normalizer_iff.mp hx₀n u).mp hu
       rwa [hxi] at h1
     have hgu : g * u * g⁻¹ = x₀ * u * x₀ := by
-      rcases sec44i_mem_or_inv_mem hK hc hc0 hu with hu0 | hu0
+      rcases invAutD_mem_or_mem hK hc hc0 hu with hu0 | hu0
       · have hxu : x₀ * u = u * x₀ := hNc x₀ hx₀N u (hC₀N hu0)
         rw [hgC0 u hu0, hxu, mul_assoc, hxx, mul_one]
       · obtain ⟨t, htdef⟩ : ∃ t : G, t = c⁻¹ * u := ⟨_, rfl⟩
@@ -449,7 +431,7 @@ theorem sec44_inner_contra (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar =
       _ = x₀ * u * x₀ := by
         rw [hcinv, hCcomm c hc _ hxuC, mul_assoc (x₀ * u * x₀) c c, hcc, mul_one]
   have hbC : b ∈ normalizer (conjSubgroup y A : Set G) := by
-    apply conjSubgroup_eq_self_iff.mp
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     apply conjSubgroup_eq_of_isTI hCTI
     intro hbot
     apply hv1

@@ -2,6 +2,8 @@ module
 
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -35,9 +37,6 @@ theorem not_dvd_sub_one (hp : p.Prime) {a : ℕ} (h : p ∣ a) (ha : 1 ≤ a) : 
     have := Nat.dvd_sub h h1
     rwa [Nat.sub_sub_self ha] at this)
 
-theorem not_dvd_two (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 := fun h =>
-  hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
-
 end PAdic
 
 section Families
@@ -59,9 +58,6 @@ theorem te6Core_mul_o4Val_ne_zero (hq5 : 5 ≤ q) : te6Core q * o4Val q ≠ 0 :=
   · refine mul_ne_zero (mul_ne_zero (mul_ne_zero (by omega) (by omega)) (by positivity)) ?_
     omega
 
-theorem not_dvd_mul {a b : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) (hb : ¬ p ∣ b) : ¬ p ∣ a * b :=
-  fun h => (hp.dvd_mul.mp h).elim ha hb
-
 theorem core_coprime (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q) (hq1 : 1 ≤ q) :
     ¬ p ∣ (q ^ 2 + 1) * (q * (q - 1) + 1) * ((q ^ 2 - 1) * (q + 1) * ((q - 1) * 2)) := by
   have a1 : ¬ p ∣ q ^ 2 + 1 := not_dvd_add_one hp (pow_dvd_aux hpq (by norm_num))
@@ -71,8 +67,8 @@ theorem core_coprime (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q) (hq1 : 1 ≤
   have a4 : ¬ p ∣ q + 1 := not_dvd_add_one hp hpq
   have a5 : ¬ p ∣ q - 1 := not_dvd_sub_one hp hpq hq1
   have a6 : ¬ p ∣ 2 := not_dvd_two hp hp2
-  exact not_dvd_mul hp (not_dvd_mul hp a1 a2)
-    (not_dvd_mul hp (not_dvd_mul hp a3 a4) (not_dvd_mul hp a5 a6))
+  exact Nat.Prime.not_dvd_mul hp (Nat.Prime.not_dvd_mul hp a1 a2)
+    (Nat.Prime.not_dvd_mul hp (Nat.Prime.not_dvd_mul hp a3 a4) (Nat.Prime.not_dvd_mul hp a5 a6))
 
 theorem pow_add_one_coprime (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q) (k : ℕ) :
     ¬ p ∣ q ^ k + 1 := by
@@ -106,10 +102,10 @@ theorem plus_impossible (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef : q
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (j + 1 + 1) - 1) * (q ^ (j + 1) + 1) *
       ((q ^ (j + 1) - 1) * (q ^ j + 1))) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
-      (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
+      (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
         (pow_add_one_coprime hp hp2 hpq _))
-      (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+      (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
         (pow_add_one_coprime hp hp2 hpq _)))
   have hx := pow_eq_of_mul_eq hp (core_coprime hp hp2 hpq hq1) hU₂ (hL.symm.trans (h.trans hR))
   have hj : j = 1 := by
@@ -155,10 +151,10 @@ theorem minus_eq (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef : q = p ^ 
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (j + 1 + 1 + 1) + 1) * (q ^ (j + 1 + 1) - 1) *
       ((q ^ (j + 1 + 1) + 1) * (q ^ (j + 1) - 1))) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
-      (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
+      (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
         (pow_sub_one_coprime hp hpq hq1 (by omega)))
-      (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+      (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
         (pow_sub_one_coprime hp hpq hq1 (by omega))))
   have hx := pow_eq_of_mul_eq hp (core_coprime hp hp2 hpq hq1) hU₂ (hL.symm.trans (h.trans hR))
   have := Nat.eq_of_mul_eq_mul_left (by omega : 0 < f) hx
@@ -184,7 +180,7 @@ theorem odd_impossible (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef : q 
     rw [e]
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (2 * (j + 1 + 1)) - 1) * (q ^ (2 * (j + 1)) - 1)) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
       (pow_sub_one_coprime hp hpq hq1 (by omega)) (pow_sub_one_coprime hp hpq hq1 (by omega)))
   have hx := pow_eq_of_mul_eq hp (core_coprime hp hp2 hpq hq1) hU₂ (hL.symm.trans (h.trans hR))
   have := Nat.eq_of_mul_eq_mul_left (by omega : 0 < f) hx

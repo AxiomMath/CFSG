@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXAlternatingThreeCycles
 import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 import CFSG.Milestones.LC_GL_local_rank_bounds
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,62 +54,6 @@ theorem thirteenKleinX_ne_one : thirteenKleinX ≠ 1 := by decide +kernel
 
 theorem thirteenKleinX_mul_self : thirteenKleinX * thirteenKleinX = 1 := by decide +kernel
 
-theorem mem_normalizer_closure_of_conj_mem {G : Type*} [Group G] [Finite G] {S : Set G} {g : G}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  set H := Subgroup.closure S
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨s, hs, rfl⟩
-    exact h s hs
-  have heq : H.map (MulAut.conj g).toMonoidHom = H := Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hmem : (MulAut.conj g) x ∈ H.map (MulAut.conj g).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [heq] at hmem
-    simpa using hmem
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hxy : y = x := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-      exact mul_left_cancel (mul_right_cancel hyx)
-    rwa [← hxy]
-
-theorem normalizer_le_normalizer_map_subtype {G : Type*} [Group G] {F : Subgroup G}
-    (C : Subgroup F) [hC : C.Characteristic] :
-    Subgroup.normalizer (F : Set G) ≤
-      Subgroup.normalizer ((C.map F.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  set φ := F.normalizerMonoidHom ⟨g, hg⟩
-  have hφ : C.comap φ.toMonoidHom = C := Subgroup.characteristic_iff_comap_eq.mp hC φ
-  have hφg : ∀ f : F, ((φ f : F) : G) = g * f * g⁻¹ := fun f =>
-    Subgroup.normalizerMonoidHom_apply_apply_coe F ⟨g, hg⟩ f
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨φ c, ?_, hφg c⟩
-    have hc' : c ∈ C.comap φ.toMonoidHom := hφ.symm ▸ hc
-    exact hc'
-  · rintro ⟨c, hc, hcx⟩
-    have hxF : x ∈ F := by
-      have h := (Subgroup.mem_normalizer_iff.mp hg x).mpr
-      apply h
-      rw [← hcx]
-      exact c.2
-    refine ⟨⟨x, hxF⟩, ?_, rfl⟩
-    have hφx : φ ⟨x, hxF⟩ = c := Subtype.ext (by rw [hφg]; exact hcx.symm)
-    have hmem : (⟨x, hxF⟩ : F) ∈ C.comap φ.toMonoidHom := by
-      change φ ⟨x, hxF⟩ ∈ C
-      rw [hφx]
-      exact hc
-    rwa [hφ] at hmem
-
 theorem pCore_two_ne_bot_of_isNilpotent {W : Type*} [Group W] [Finite W]
     (hW : Group.IsNilpotent W) (h2 : 2 ∣ Nat.card W) : CFSG.pCore 2 W ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -141,7 +87,7 @@ theorem alternating_central_covers_degree_thirteen_force_two_local_three_rank_fo
     have hxy : x * y = y * x := Subtype.ext thirteenKlein_commute
     have hnorm₀ : ∀ i, c₀ i ∈ Subgroup.normalizer (Q₀ : Set (alternatingGroup (Fin 13))) := by
       intro i
-      apply mem_normalizer_closure_of_conj_mem
+      apply mem_normalizer_closure
       have hx : x ∈ Q₀ := Subgroup.subset_closure (by simp)
       have hy : y ∈ Q₀ := Subgroup.subset_closure (by simp)
       rintro s (rfl | rfl)
@@ -219,7 +165,7 @@ theorem alternating_central_covers_degree_thirteen_force_two_local_three_rank_fo
       rw [Subgroup.mem_comap]
       exact hcQ (hVmap ▸ Subgroup.mem_map_of_mem π hv)
     have hVU : V ≤ Subgroup.normalizer (U₀ : Set K) :=
-      hVF.trans (normalizer_le_normalizer_map_subtype (CFSG.pCore 2 F))
+      hVF.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 F))
     refine ⟨U₀.map K.subtype, V.map K.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_,
       CFSG.IsElementaryAbelian.map_subtype, ?_⟩
     · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective,

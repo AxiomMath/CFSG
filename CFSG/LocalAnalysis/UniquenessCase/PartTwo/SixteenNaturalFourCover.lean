@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.TrivialLineExtension
 public import CFSG.Quasithin.Background.F918D4
 public import CFSG.HardMathSupport.Cooperstein.Proving.KerGenDual
 public import CFSG.LinearAlgebra.AlternatingSL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -71,7 +74,7 @@ private theorem eq_zero_of_forall_intertwiner_fixed
     obtain ⟨b, rfl⟩ := θ.surjective A
     have h1 : θ b • β q = β q := by rw [← hβ b q, hq b]
     simpa [Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec] using h1
-  have hzero := CFSG.LinearAlgebra.eq_zero_of_forall_specialLinear_mulVec_eq hvec
+  have hzero := fixed_eq_zero hvec
   exact β.injective (hzero.trans (map_zero β).symm)
 
 private theorem eq_zero_of_forall_intertwiner_invariant_functional
@@ -105,7 +108,7 @@ private theorem eq_zero_of_forall_intertwiner_invariant_functional
     rw [hsymm, hψ b (e.symm v)]
   let S : AddSubgroup ((Fin 3) → ZMod 2) := (LinearMap.ker lam).toAddSubgroup
   have hS : S = ⊥ ∨ S = ⊤ := by
-    refine CFSG.LinearAlgebra.eq_bot_or_eq_top_of_specialLinear_invariant S ?_
+    refine H13.L32A.C.SL3N.eq_bot_or_eq_top S ?_
     intro A s hs
     change lam ((A : Matrix (Fin (3 : ℕ)) (Fin (3 : ℕ)) (ZMod 2)) *ᵥ s) = 0
     rw [hlam A s]
@@ -452,7 +455,7 @@ theorem naturalThree_trivialLineExtension_involution_finrank
     naturalThree_trivialLineExtension_binaryNaturalSL ρQ hnat d hd
   have hcard : Nat.card ↥(fixV LE) = 2 :=
     naturalThree_trivialLineExtension_card_fixV ρQ hnat d hd
-  have hcov := cover_commSub_involution (G11.multiplicative_sq_eq_one (V := ZMod 2 × Q))
+  have hcov := cover_commSub_involution (WeakClosure81.multiplicative_sq_eq_one (W := ZMod 2 × Q))
     LE ⊤ (fun _ _ _ _ => Subgroup.mem_top _) hcomm
     (by simpa [LE, top_inf_eq] using hnatB) (by simpa [LE, top_inf_eq] using hcard)
     τ hτmem hτne hτ2

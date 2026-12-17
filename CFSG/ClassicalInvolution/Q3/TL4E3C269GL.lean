@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3Y
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -153,9 +154,6 @@ theorem blkP_one_diagOneNeg :
   rw [coe_blockSL_one_neg_one, MF163.L3.coe_blkP_one, coe_diagOneNeg]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [Lemma41aL3.blkMat, Matrix.det_fin_two_of]
-
-theorem mul_neg_one_comm (A : SL(2, K)) : A * (-1) = (-1) * A :=
-  Subtype.ext (by simp)
 
 theorem map_range_le_centralizer {i : ℕ} (hi : i + 2 ≤ 3) :
     (WeakCT.blockSL K 3 2 i hi).range.map (proj 3 K) ≤

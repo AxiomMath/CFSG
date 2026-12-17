@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnAut
 import CFSG.GH74.GLS.LU.Local.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -140,12 +141,12 @@ variable [Finite G]
 
 theorem mem_nor_of_image {j : ↥J} (hj : L.ϕ j ∈ Subgroup.normalizer (R : Set S)) :
     (j : G) ∈ Subgroup.normalizer (P : Set G) :=
-  mem_normalizer_of_forall_conj_mem fun _p hp => L.conj_mem_of_image hj hp
+  mem_normalizer_of_forall fun _p hp => L.conj_mem_of_image hj hp
 
 theorem image_mem_nor {j : ↥J} (hj : (j : G) ∈ Subgroup.normalizer (P : Set G)) :
     L.ϕ j ∈ Subgroup.normalizer (R : Set S) := by
   have : Finite S := Finite.of_surjective L.ϕ L.surj
-  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨p, hpP, rfl⟩ := (L.img x).mp hx
   have hpP' : (p : G) ∈ P := hpP
   have hc : (j : G) * p * (j : G)⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hj _).mp hpP'
@@ -660,3 +661,24 @@ theorem centAlpha_lift {n : ℕ} (_M : TModel S R) (hS : CentAlphaS S R n) {α :
 end LiftData
 
 end CFSG.RankThree.PartTwo.Sec21.FF79.TLn
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.S3
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+open TLn
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem lift_conj {J P : Subgroup G} {S : Type} [Group S] {R : Subgroup S}
+    (L : LiftData J P S R) {j : ↥J} (hj : L.ϕ j ∈ Subgroup.normalizer (R : Set S)) {x y : G}
+    (hx : x ∈ P) (hy : y ∈ P)
+    (h : L.ϕ j * L.ϕ ⟨x, L.le hx⟩ * (L.ϕ j)⁻¹ = L.ϕ ⟨y, L.le hy⟩) :
+    (j : G) * x * (j : G)⁻¹ = y := by
+  have hc : (j : G) * x * (j : G)⁻¹ ∈ P := L.conj_mem_of_image hj hx
+  refine L.inj_on_P hc hy ?_
+  rw [← h, ← map_inv, ← map_mul, ← map_mul]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.S3

@@ -1,41 +1,13 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.Quasithin.H13.U3
 
 open Subgroup CFSG.Open
-
-theorem commute_of_le_sup {Q : Type*} [Group Q] {A B : Subgroup Q}
-    (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b)
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hA' : A ≤ centralizer ((A ⊔ B : Subgroup Q) : Set Q) := by
-    intro a ha
-    have h1 : A ⊔ B ≤ centralizer ({a} : Set Q) := by
-      refine sup_le (fun a' ha' => ?_) (fun b hb => ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact (hA a ha a' ha').symm
-      · rw [mem_centralizer_singleton_iff]
-        exact (hAB a ha b hb).symm
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact mem_centralizer_singleton_iff.1 (h1 hy)
-  have hB' : B ≤ centralizer ((A ⊔ B : Subgroup Q) : Set Q) := by
-    intro b hb
-    have h1 : A ⊔ B ≤ centralizer ({b} : Set Q) := by
-      refine sup_le (fun a ha => ?_) (fun b' hb' => ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact hAB a ha b hb
-      · rw [mem_centralizer_singleton_iff]
-        exact (hB b hb b' hb').symm
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact mem_centralizer_singleton_iff.1 (h1 hy)
-  intro x hx y hy
-  exact (mem_centralizer_iff.1 ((sup_le hA' hB') hy)) x hx
 
 theorem pow_eq_one_of_le_sup {Q : Type*} [Group Q] {A B : Subgroup Q} {p : ℕ}
     (hc : ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x)
@@ -123,7 +95,7 @@ theorem exists_elemAbelian_of_commute_mod {p : ℕ} [hp : Fact p.Prime] (hp2 : p
       exact QuotientGroup.mk'_surjective _
     rw [Subgroup.map_sup, Subgroup.map_sup, hNbot, sup_bot_eq] at h1
     exact h1
-  have hcomm := commute_of_le_sup hcA hcB hcAB
+  have hcomm := comm_sup_of_comm hcA hcB hcAB
   have hcQ : ∀ x y : ↥H ⧸ N.subgroupOf H, x * y = y * x := fun x y =>
     hcomm x (hAB ▸ mem_top x) y (hAB ▸ mem_top y)
   have hApow : ∀ a ∈ A, a ^ p = 1 := by

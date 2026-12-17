@@ -16,12 +16,12 @@ theorem XbarPre_le_normalizer_sup_comm {G : Type} [Group G] [Finite G]
       Subgroup.normalizer ((Z ⊔ ⁅Q, XbarPre M Q Z B⁆ : Subgroup G) : Set G) := by
   intro s hs
   have hsM : (s : G) ∈ M := XbarPre_le_M hc hs
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have hZ : conjSubgroup (s : G) Z = Z := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact Subgroup.centralizer_le_normalizer (Z : Set G) (XbarPre_le_H0 hc hs).2
   have hQ : conjSubgroup (s : G) Q = Q := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact hc.hyp.Q_normal.2 hsM
   have hX : conjSubgroup (s : G) (XbarPre M Q Z B) = XbarPre M Q Z B :=
     XbarPre_normal hc hsM

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenWeyl
 public import CFSG.LocalAnalysis.StandardType.GGRealKGOmegaFrame
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -22,24 +24,9 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
 abbrev rotE (e : Fin k → ↥(orthDerived Q)) (a : Fin k) : Module.End F V :=
   ((e a : V ≃ₗ[F] V) : V →ₗ[F] V)
 
-private theorem dnsRot_add_self {F : Type} [Field F] [CharP F 2] {V : Type} [AddCommGroup V]
-    [Module F V] (x : V) : x + x = 0 := by
-  have h : x + x = ((1 : F) + 1) • x := by rw [add_smul, one_smul]
-  rw [h, one_add_one_eq_two, CharTwo.two_eq_zero, zero_smul]
-
-private theorem dnsRot_neg {F : Type} [Field F] [CharP F 2] {V : Type} [AddCommGroup V]
-    [Module F V] (x : V) : -x = x :=
-  neg_eq_of_add_eq_zero_right (dnsRot_add_self (F := F) x)
-
 private theorem dnsRot_sub_eq_add {F : Type} [Field F] [CharP F 2] {V : Type}
     [AddCommGroup V] [Module F V] (x y : V) : x - y = x + y := by
-  rw [sub_eq_add_neg, dnsRot_neg (F := F)]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem dnsRot_u_ne_zero (hF : IsCoherentFrame Q p U e E u c t) (a : Fin k) :
-    u a ≠ 0 := by
-  intro h0
-  exact hF.c_ne_zero (by rw [← hF.quad_eq a, h0, QuadraticMap.map_zero])
+  rw [sub_eq_add_neg, neg_eq_v (K := F)]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem dnsRot_e_mem_orthogonalGroup (j : Fin k) :
@@ -78,7 +65,7 @@ omit [CharP F 2] in
 theorem rotE_rotE_apply_of_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
     (hpq : ¬ p ∣ Nat.card F - 1) {x : V} (hx : x ∈ U a) :
     rotE e a (rotE e a x) = t • rotE e a x + x := by
-  have hu0 : u a ≠ 0 := dnsRot_u_ne_zero hF a
+  have hu0 : u a ≠ 0 := RelDNs.frame_u_ne_zero hF a
   have hspan : x ∈ Submodule.span F (Set.range ![u a, rotE e a (u a)]) :=
     mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem a) hu0 hx
   have hgen : ∀ y ∈ Submodule.span F (Set.range ![u a, rotE e a (u a)]),
@@ -108,7 +95,7 @@ theorem polar_rotE_of_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
     rw [dnsRot_quad_apply (Q := Q) (e := e) a (rotE e a x), dnsRot_quad_apply (Q := Q) (e := e) a x]
   have hexp : Q (rotE e a (rotE e a x)) =
       t ^ 2 * Q x + Q x + t * polar Q x (rotE e a x) := by
-    rw [rotE_rotE_apply_of_mem hF hp hpq hx, QuadraticMap.map_add Q, map_smul_eq_sq,
+    rw [rotE_rotE_apply_of_mem hF hp hpq hx, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq,
       polar_smul_left_eq, dnsRot_quad_apply (Q := Q) (e := e) a x, polar_comm]
   have hzero : t ^ 2 * Q x + t * polar Q x (rotE e a x) = 0 := by
     have h := hexp
@@ -131,7 +118,7 @@ theorem polar_rotE_of_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
 theorem quad_add_smul_rotE (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
     (hpq : ¬ p ∣ Nat.card F - 1) {x : V} (hx : x ∈ U a) (α β : F) :
     Q (α • x + β • rotE e a x) = (α ^ 2 + t * α * β + β ^ 2) * Q x := by
-  rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq,
+  rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq,
     dnsRot_quad_apply (Q := Q) (e := e) a x, polar_smul_left_eq, polar_smul_right_eq,
     polar_rotE_of_mem hF hp hpq hx]
   ring
@@ -308,14 +295,6 @@ theorem planeRotLin_comm (hF : IsCoherentFrame Q p U e E u c t) (α β γ δ : F
   dnsRot_comm_planeRotLin (a := a)
     ((dnsRot_comm_planeRotLin (a := b) (dnsRot_commute_rotE hF b a) γ δ).symm) α β
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem dnsRot_nondeg_sup (hF : IsCoherentFrame Q p U e E u c t) :
-    (QuadraticMap.polarBilin (Q.comp (U a ⊔ U b).subtype)).Nondegenerate := by
-  have h := hF.toIsPlaneSystem.nondeg_biSup ({a, b} : Finset (Fin k))
-  have hsup : (⨆ j ∈ ({a, b} : Finset (Fin k)), U j) = U a ⊔ U b := by
-    rw [Finset.insert_eq, Finset.iSup_union, Finset.iSup_singleton, Finset.iSup_singleton]
-  rwa [hsup] at h
-
 private theorem dnsRot_mul_eq_of_conj {G : Type} [Group G] {S g h : G} (hS : S * S = 1)
     (hc : S * g * S = h) : S * g = h * S := by
   calc S * g = S * g * 1 := by rw [mul_one]
@@ -332,9 +311,9 @@ omit [CharP F 2] in
 private theorem dnsRot_span_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
     (hpq : ¬ p ∣ Nat.card F - 1) {x : V} (hx : x ∈ U a) :
     x ∈ Submodule.span F (Set.range ![u a, rotE e a (u a)]) :=
-  mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem a) (dnsRot_u_ne_zero hF a) hx
+  mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem a) (RelDNs.frame_u_ne_zero hF a) hx
 
-private theorem dnsRot_frameSwap_mapsTo_left (hF : IsCoherentFrame Q p U e E u c t)
+public theorem dnsRot_frameSwap_mapsTo_left (hF : IsCoherentFrame Q p U e E u c t)
     (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) {x : V} (hx : x ∈ U a) :
     frameSwap Q e u c t a b x ∈ U b := by
   have hspan := dnsRot_span_mem hF hp hpq (a := a) hx
@@ -358,11 +337,11 @@ private theorem dnsRot_frameSwap_mapsTo_left (hF : IsCoherentFrame Q p U e E u c
     rw [map_smul]
     exact Submodule.smul_mem _ r ihy
 
-private theorem dnsRot_frameSwap_mapsTo_right (hF : IsCoherentFrame Q p U e E u c t)
+public theorem dnsRot_frameSwap_mapsTo_right (hF : IsCoherentFrame Q p U e E u c t)
     (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) {x : V} (hx : x ∈ U b) :
     frameSwap Q e u c t a b x ∈ U a := by
   have hspan : x ∈ Submodule.span F (Set.range ![u b, rotE e b (u b)]) :=
-    mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem b) (dnsRot_u_ne_zero hF b) hx
+    mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem b) (RelDNs.frame_u_ne_zero hF b) hx
   refine Submodule.span_induction ?_ ?_ ?_ ?_ hspan
   · intro z hz
     obtain ⟨i, rfl⟩ := hz
@@ -426,7 +405,7 @@ theorem frameSwap_comp_planeRotLin_left (hF : IsCoherentFrame Q p U e E u c t) (
     (frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t a α β =
       planeRotLin e t b α β * (frameSwap Q e u c t a b : V →ₗ[F] V) := by
   have hW : IsCompl (U a ⊔ U b) (polarPerp Q (U a ⊔ U b)) :=
-    isCompl_polarPerp (dnsRot_nondeg_sup hF)
+    isCompl_polarPerp (OmNsRootGen.nondeg_sup hF)
   refine LinearMap.ext_on_codisjoint hW.codisjoint ?_ ?_
   · refine LinearMap.eqOn_sup (S := U a) (T := U b) ?_ ?_
     · intro x hx
@@ -485,7 +464,7 @@ theorem frameSwap_comp_planeRotLin_right (hF : IsCoherentFrame Q p U e E u c t) 
     (frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t b α β =
       planeRotLin e t a α β * (frameSwap Q e u c t a b : V →ₗ[F] V) := by
   have hW : IsCompl (U a ⊔ U b) (polarPerp Q (U a ⊔ U b)) :=
-    isCompl_polarPerp (dnsRot_nondeg_sup hF)
+    isCompl_polarPerp (OmNsRootGen.nondeg_sup hF)
   refine LinearMap.ext_on_codisjoint hW.codisjoint ?_ ?_
   · refine LinearMap.eqOn_sup (S := U a) (T := U b) ?_ ?_
     · intro x hx
@@ -543,7 +522,7 @@ omit [Finite F] [FiniteDimensional F V] in
 private theorem dnsRot_reflect_apply_u (hF : IsCoherentFrame Q p U e E u c t) :
     (reflect Q (u a) : V →ₗ[F] V) (u a) = u a :=
   reflect_apply_of_polar_eq_zero (by
-    rw [polar_self_eq_two_mul, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul])
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul])
 
 omit [Finite F] [FiniteDimensional F V] in
 private theorem dnsRot_reflect_apply_eu (hF : IsCoherentFrame Q p U e E u c t) :
@@ -551,7 +530,7 @@ private theorem dnsRot_reflect_apply_eu (hF : IsCoherentFrame Q p U e E u c t) :
   have h := reflect_apply (Q := Q) (v := u a) (by rw [hF.quad_eq a]; exact hF.c_ne_zero)
     ((e a : V ≃ₗ[F] V) (u a))
   rw [hF.polar_eq a, hF.quad_eq a, mul_div_cancel_right₀ t hF.c_ne_zero,
-    sub_eq_add_neg, dnsRot_neg (F := F)] at h
+    sub_eq_add_neg, neg_eq_v (K := F)] at h
   exact h
 
 private theorem dnsRot_reflect_planeRotLin_u (hF : IsCoherentFrame Q p U e E u c t)

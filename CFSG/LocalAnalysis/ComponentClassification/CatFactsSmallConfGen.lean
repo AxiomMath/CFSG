@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -13,24 +16,6 @@ section Count
 
 variable {G : Type*} [Group G]
 
-theorem mul_comm_of_sq {E : Subgroup G} (h : ∀ x ∈ E, x * x = 1) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := by
-  have hxy := h (x * y) (mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (h x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (h y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
-
-theorem card_le_length {E : Subgroup G} {L : List G} (h : ∀ x ∈ E, x ∈ L) :
-    Nat.card E ≤ L.length := by
-  classical
-  calc Nat.card E ≤ Nat.card ↥L.toFinset :=
-        Nat.card_le_card_of_injective (fun x : E => ⟨x, List.mem_toFinset.2 (h x x.2)⟩)
-          (fun a b hab => Subtype.ext (Subtype.mk.inj hab))
-    _ = L.toFinset.card := by rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-    _ ≤ L.length := List.toFinset_card_le L
-
 theorem forall_bad_of_count {X E : Subgroup G} {LX : List G} (hLX : ∀ x ∈ X, x ∈ LX)
     (bad : G → Prop) {k : ℕ}
     (hcount : ∀ x ∈ LX, x * x = 1 → ¬ bad x →
@@ -40,7 +25,7 @@ theorem forall_bad_of_count {X E : Subgroup G} {LX : List G} (hLX : ∀ x ∈ X,
   by_contra hb
   obtain ⟨L, hL, hlen⟩ := hcount x (hLX x (hEX hx)) (h2 x hx) hb
   have := card_le_length (E := E) (L := L) fun y hy =>
-    hL y (hLX y (hEX hy)) (h2 y hy) (mul_comm_of_sq h2 hy hx)
+    hL y (hLX y (hEX hy)) (h2 y hy) (comm_of_sq h2 hy hx)
   omega
 
 theorem count_of_filter {LX : List G} [DecidableEq G] {x : G} {k : ℕ}
@@ -49,16 +34,6 @@ theorem count_of_filter {LX : List G} [DecidableEq G] {x : G} {k : ℕ}
   ⟨_, fun y hy hy2 hyx => List.mem_filter.2 ⟨hy, by simp [hy2, hyx]⟩, h⟩
 
 end Count
-
-theorem mem_center_map_subtype {H : Type*} [Group H] {X : Subgroup H} {x : H} :
-    x ∈ (center X).map X.subtype ↔ x ∈ X ∧ ∀ y ∈ X, y * x = x * y := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    refine ⟨w.2, fun y hy => ?_⟩
-    have := (mem_center_iff.1 hw) ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.2 fun y => Subtype.ext (hc y y.2), rfl⟩
 
 section Sylow
 
@@ -215,15 +190,15 @@ theorem map_normalizer (S : Subgroup (MulAut K)) :
 theorem map_center (X : Subgroup (MulAut K)) :
     ((center X).map X.subtype).map M.ι = (center (X.map M.ι)).map (X.map M.ι).subtype := by
   ext y
-  rw [mem_center_map_subtype]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, mem_center_map_subtype] at hx
+    rw [SetLike.mem_coe, Quasithin.SteinbergBQ.mem_map_center_subtype] at hx
     refine ⟨mem_map_of_mem _ hx.1, ?_⟩
     rintro _ ⟨w, hw, rfl⟩
     rw [← map_mul, ← map_mul, hx.2 w hw]
   · rintro ⟨⟨x, hx, rfl⟩, hc⟩
-    refine ⟨x, mem_center_map_subtype.2 ⟨hx, fun w hw => ?_⟩, rfl⟩
+    refine ⟨x, Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hx, fun w hw => ?_⟩, rfl⟩
     apply M.ι_injective
     rw [map_mul, map_mul]
     exact hc _ (mem_map_of_mem _ hw)

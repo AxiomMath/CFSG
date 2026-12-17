@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,12 +24,6 @@ private theorem perfectInLayer_of_isSimpleGroup_fix {S : Type*} [Group S] (β : 
   have hq : CFSG.Open.IsQuasisimple ↥(fixSubgroup β) := b3Lie_isQuasisimple_of_simple hnc
   intro P hP _
   exact hP.trans (le_sSup ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, hq⟩)
-
-private theorem exists_noncomm_of_isPerfect (G : Type*) [Group G] [Nontrivial G]
-    [Group.IsPerfect G] : ∃ x y : G, x * y ≠ y * x := by
-  by_contra hcon
-  push Not at hcon
-  exact Group.IsPerfect.not_isMulCommutative G ⟨⟨hcon⟩⟩
 
 private theorem perfectInLayer_of_equiv_suzukiGroup {X : Type*}
     [Group X] {α : MulAut X} {b : ℕ} {k : Type} [Field k] [Finite k]
@@ -47,7 +42,7 @@ private theorem perfectInLayer_of_equiv_suzukiGroup {X : Type*}
     have : Group.IsPerfect (suzukiGroup b k) := (suzuki_perfect hb1 hk).2
     have : IsSimpleGroup ↥(fixSubgroup α) := e.isSimpleGroup
     refine perfectInLayer_of_isSimpleGroup_fix _ ?_
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_isPerfect (suzukiGroup b k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_perfect_nontrivial (suzukiGroup b k)
     exact ⟨e.symm x, e.symm y, fun h => hxy (e.symm.injective (by simpa using h))⟩
 
 private theorem perfectInLayer_suzukiGroup {a : ℕ} (ha : 1 ≤ a)
@@ -59,7 +54,7 @@ private theorem perfectInLayer_suzukiGroup {a : ℕ} (ha : 1 ≤ a)
   have hord : orderOf β = p := orderOf_eq_prime hβ hβ1
   by_cases hin : β ∈ inner (suzukiGroup a K)
   · obtain ⟨x, rfl, hxp, hx1⟩ := exists_eq_conj_of_mem_range
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK) hin hβ hβ1
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK) hin hβ hβ1
     have hodd : Odd (orderOf x) := by
       rw [orderOf_eq_prime hxp hx1]
       exact hp.odd_of_ne_two hp2
@@ -68,7 +63,7 @@ private theorem perfectInLayer_suzukiGroup {a : ℕ} (ha : 1 ≤ a)
     have hsolv : Group.IsSolvable ↥(Subgroup.centralizer ({x} : Set (suzukiGroup a K))) :=
       CFSG.FeitThompson.isSolvable_of_odd_natCard _ hcard
     refine perfectInLayer_of_isSolvable _ ?_
-    rw [fixSubgroup_conj]
+    rw [Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact hsolv
   · obtain ⟨σ, h, b, k, _, _, -, -, hk, hconj, ⟨efix⟩⟩ :=
       CFSG.RankThree.PartOne.KE.suzukiPrimeFieldCosetDescent a ha K hK p hp hp2 β hord hin

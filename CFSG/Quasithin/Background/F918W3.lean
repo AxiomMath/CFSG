@@ -8,21 +8,10 @@ namespace CFSG.Quasithin.D35ValChk
 
 open Matrix
 
-theorem charP_two_of_card_four (K : Type) [Field K] [Finite K] (h : Nat.card K = 4) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  rw [← Nat.card_eq_fintype_card, h] at hn
-  have hdvd : ringChar K ∣ 2 ^ 2 := by
-    have : ringChar K ∣ ringChar K ^ (n : ℕ) := dvd_pow_self _ n.ne_zero
-    rw [← hn] at this
-    simpa using this
-  have h2 : ringChar K = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  exact h2 ▸ ringChar.charP K
-
 private theorem exists_omega (K : Type) [Field K] [Finite K] (h : Nat.card K = 4) :
     ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 ∧ ω * ω = ω + 1 ∧ ∀ c : K, c = 0 ∨ c = 1 ∨ c = ω ∨ c = 1 + ω := by
   classical
-  have hK2 := charP_two_of_card_four K h
+  have hK2 := charTwo_of_card_four K h
   have h2 : (2 : K) = 0 := by
     have := CharP.cast_eq_zero K 2
     simpa using this
@@ -79,7 +68,7 @@ private theorem exists_omega (K : Type) [Field K] [Finite K] (h : Nat.card K = 4
 theorem exists_kcoding (K : Type) [Field K] [Finite K] (h : Nat.card K = 4) : Nonempty (KCoding K) := by
   classical
   obtain ⟨ω, hω0, hω1, hq, hall⟩ := exists_omega K h
-  have hK2 := charP_two_of_card_four K h
+  have hK2 := charTwo_of_card_four K h
   have h2 : (2 : K) = 0 := by
     have := CharP.cast_eq_zero K 2
     simpa using this
@@ -145,9 +134,6 @@ theorem kent_eq_div_mod (a p : Nat) : kent a p = (a / 2 ^ p) % 4 := by
   unfold kent
   rw [h1, Nat.land_eq, show (3 : Nat) = 2 ^ 2 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
 
-theorem kent_lt4 (a p : Nat) : kent a p < 4 := by
-  rw [kent_eq_div_mod]; omega
-
 theorem digits_sum (a : Nat) (ha : a < 2 ^ 18) :
     a = kent a 0 + 4 * kent a 2 + 16 * kent a 4 + 64 * kent a 6 + 256 * kent a 8 + 1024 * kent a 10 +
       4096 * kent a 12 + 16384 * kent a 14 + 65536 * kent a 16 := by
@@ -180,8 +166,6 @@ theorem smul_lt64 (e v : Nat) : smul e v < 64 := by
   unfold smul
   rw [Nat.land_eq, show (63 : Nat) = 2 ^ 6 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   exact Nat.mod_lt _ (by norm_num)
-
-theorem smul_lt4 : ∀ e, e < 4 → ∀ v, v < 4 → smul e v < 4 := by decide
 
 private theorem smul_digits : ∀ e, e < 4 → ∀ v, v < 64 →
     kent (smul e v) 0 = smul e (kent v 0) ∧ kent (smul e v) 2 = smul e (kent v 2) ∧
@@ -234,8 +218,8 @@ private theorem kent_krowMul (a s b j : Nat) (hj : j < 3) :
   have e2 := kent_krow b 2 j hj
   simp only [Nat.mul_zero, Nat.zero_add, Nat.reduceMul] at e0 e1 e2
   unfold krowMul
-  rw [kent_xor, kent_xor, kent_smul _ _ _ (kent_lt4 _ _) (krow_lt64 _ _) hj,
-    kent_smul _ _ _ (kent_lt4 _ _) (krow_lt64 _ _) hj, kent_smul _ _ _ (kent_lt4 _ _) (krow_lt64 _ _) hj,
+  rw [kent_xor, kent_xor, kent_smul _ _ _ (kent_lt _ _) (krow_lt64 _ _) hj,
+    kent_smul _ _ _ (kent_lt _ _) (krow_lt64 _ _) hj, kent_smul _ _ _ (kent_lt _ _) (krow_lt64 _ _) hj,
     e0, e1, e2]
 
 theorem kent_kmul (a b i j : Nat) (hi : i < 3) (hj : j < 3) :
@@ -265,8 +249,8 @@ private def kX (a v s : Nat) : Nat :=
 
 private theorem kX_lt4 (a v s : Nat) : kX a v s < 4 := by
   unfold kX fmul
-  exact Nat.xor_lt_two_pow (n := 2) (Nat.xor_lt_two_pow (n := 2) (smul_lt4 _ (kent_lt4 _ _) _ (kent_lt4 _ _))
-    (smul_lt4 _ (kent_lt4 _ _) _ (kent_lt4 _ _))) (smul_lt4 _ (kent_lt4 _ _) _ (kent_lt4 _ _))
+  exact Nat.xor_lt_two_pow (n := 2) (Nat.xor_lt_two_pow (n := 2) (smul_lt_four _ (kent_lt _ _) _ (kent_lt _ _))
+    (smul_lt_four _ (kent_lt _ _) _ (kent_lt _ _))) (smul_lt_four _ (kent_lt _ _) _ (kent_lt _ _))
 
 private theorem kapply_eq (a v : Nat) : kapply a v = kX a v 0 + kX a v 6 * 2 ^ 2 + kX a v 12 * 2 ^ 4 := by
   have h0 := kX_lt4 a v 0
@@ -346,7 +330,7 @@ theorem enc_add (x y : K) : C.enc (x + y) = Nat.xor (C.enc x) (C.enc y) := by
 theorem enc_mul (x y : K) : C.enc (x * y) = smul (C.enc x) (C.enc y) := by
   have h := C.dec_smul (C.enc x) (C.enc y) (C.enc_lt x) (C.enc_lt y)
   rw [C.dec_enc, C.dec_enc] at h
-  have hlt : smul (C.enc x) (C.enc y) < 4 := smul_lt4 _ (C.enc_lt x) _ (C.enc_lt y)
+  have hlt : smul (C.enc x) (C.enc y) < 4 := smul_lt_four _ (C.enc_lt x) _ (C.enc_lt y)
   rw [← h]
   exact C.enc_dec _ hlt
 
@@ -378,7 +362,7 @@ theorem vc_surj {v : Nat} (hv : v < 64) : ∃ w : Fin 3 → K, C.vc w = v := by
   intro j hj
   have h := C.kent_vc (fun j : Fin 3 => C.dec (kent v (2 * j.val))) ⟨j, hj⟩
   rw [h]
-  exact C.enc_dec _ (kent_lt4 _ _)
+  exact C.enc_dec _ (kent_lt _ _)
 
 theorem vc_add (w w' : Fin 3 → K) : C.vc (w + w') = Nat.xor (C.vc w) (C.vc w') := by
   refine eq_of_kent_eq6 (b := Nat.xor (C.vc w) (C.vc w')) (C.vc_lt _)
@@ -400,7 +384,7 @@ theorem mc_surj {c : Nat} (hc : c < 2 ^ 18) : ∃ A : Matrix (Fin 3) (Fin 3) K, 
   apply eq_of_kent_eq_fin (C.mc_lt _) hc
   intro i j
   rw [C.kent_mc]
-  exact C.enc_dec _ (kent_lt4 _ _)
+  exact C.enc_dec _ (kent_lt _ _)
 
 theorem mc_mul (A B : Matrix (Fin 3) (Fin 3) K) : C.mc (A * B) = kmul (C.mc A) (C.mc B) := by
   apply eq_of_kent_eq_fin (C.mc_lt _) (kmul_lt _ _)

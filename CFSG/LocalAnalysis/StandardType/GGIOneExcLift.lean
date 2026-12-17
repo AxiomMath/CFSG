@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBBstar
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +46,7 @@ theorem ggIE_exists_twoSubgroup (ψ : L' →* R) (hψ : Function.Surjective ψ)
     simpa using h
   have hmemP : ∀ h : H, ∀ k : ℕ, h ^ 2 ^ k = 1 → h ∈ (P : Subgroup H) := by
     intro h k hk
-    obtain ⟨Q, hQ⟩ := (isPGroup_two_zpowers hk).exists_le_sylow
+    obtain ⟨Q, hQ⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk).exists_le_sylow
     have := Sylow.unique_of_normal P hPn
     have hQP : Q = P := Subsingleton.elim Q P
     rw [← hQP]
@@ -217,15 +218,6 @@ theorem ggIE_indAutHom_injective {ψ : L' →* R} (hψ : Function.Surjective ψ)
     (hperf : commutator L' = ⊤) : Function.Injective (ggIE_indAutHom hψ hZ hker) :=
   (injective_iff_map_eq_one (ggIE_indAutHom hψ hZ hker)).mpr fun _a ha =>
     ggIE_eq_one_of_indAut hψ hZ hker hperf ha
-
-theorem ggIE_isElemAbelian_map {p : ℕ} {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {E : Subgroup G} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  have hr : E.map f = (f.comp E.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hr]
-  exact isElemAbelian_range
-    (fun x y => Subtype.ext (CFSG.StandardType.TableB.IsElemAbelian.comm hE x.2 y.2))
-    (fun x => Subtype.ext (by simpa using hE.2 x x.2)) _
 
 theorem ggIE_mul_card_le {p : ℕ} (hp : p.Prime) {A As : Subgroup (MulAut L')}
     (hA : IsElemAbelian p A) (hAs : IsElemAbelian p As) (hlt : A < As) :

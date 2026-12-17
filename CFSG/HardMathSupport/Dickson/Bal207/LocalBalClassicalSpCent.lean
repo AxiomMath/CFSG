@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalNoNormal
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Centralizer
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -63,8 +66,8 @@ theorem eq_X_sub_one_or_cyc3_eight (hK : Nat.card K = 8) {x : StatedSp r K} (hx3
   rcases hirr.prime.dvd_or_dvd hdvd with h1 | h2
   · left
     exact eq_of_monic_of_associated (monic_of_mem_primaryFactors hh)
-      CFSG.RankThree.Classical.monic_X_sub_one
-      (hirr.associated_of_dvd CFSG.RankThree.Classical.irreducible_X_sub_one h1)
+      monic_X_sub_one
+      (hirr.associated_of_dvd irreducible_X_sub_one h1)
   · right
     exact eq_of_monic_of_associated (monic_of_mem_primaryFactors hh) (W2.monic_cyc3' K)
       (hirr.associated_of_dvd (irreducible_cyc3_eight hK) h2)
@@ -137,7 +140,7 @@ omit [Finite K] in
 theorem proj_injective_of_charP_two [CharP K 2] (r : ℕ) : Function.Injective (proj r K) := by
   have hker : (proj r K).ker = ⊥ :=
     eq_bot_iff.2 ((CFSG.RankThree.PartOne.KCSpFull.ker_proj_le_center).trans
-      (center_statedSp_eq_bot_of_charP_two r).le)
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot r).le)
   exact (MonoidHom.ker_eq_bot_iff _).1 hker
 
 theorem proj_injective_eight (hK : Nat.card K = 8) (r : ℕ) : Function.Injective (proj r K) :=
@@ -157,7 +160,7 @@ theorem noNormalPPrime_three_centralizer_statedProj_eight (hK : Nat.card K = 8) 
     rw [orderOf_one] at hxp
     omega
   have blocks := hblocks x hxa hxp
-  rw [blocks.centralizer_eq, W2.noNormalPPrime_map_iff _ (proj_injective_eight hK r)]
+  rw [blocks.centralizer_eq, AQ2.noNormalPPrime_map_iff _ (proj_injective_eight hK r)]
   exact noNormalPPrime_three_centralizer_statedSp_eight hK hr hx3 hx1
 
 end Factors

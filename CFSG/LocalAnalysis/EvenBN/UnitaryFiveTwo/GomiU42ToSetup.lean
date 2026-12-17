@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42SetupG
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42TransA
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42TransB
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem GomiU42SetupG.toSetup {G : Type} [Group G] [Finite G] {Bs : Subgroup G} 
   inf_t := inf_t_subgroupOf h.e_mem h.t_mem h.J₀_le h.inf_t
   two_pow_dvd := h.two_pow_dvd
   elementary := elementary_subgroupOf h.E₂_le h.elementary
-  card_E₂ := (card_subgroupOf_of_le h.E₂_le).trans h.card_E₂
+  card_E₂ := (toAConfig_aux_card h.E₂_le).trans h.card_E₂
   mem_normalizer := mem_normalizer_subgroupOf h.t_mem h.mem_normalizer
   isPGroup_sup := isPGroup_sup_subgroupOf h.t_mem h.E₂_le h.isPGroup_sup
   card_inf := card_inf_subgroupOf h.t_mem h.E₂_le h.card_inf

@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Num
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AGrp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SF2
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerComponentDvd
 
 public section
 
@@ -125,9 +126,9 @@ theorem SG.false_of_simple_fix {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgr
     (CFSG.normalizerToCenterQuotientAut_eq_one_iff ⟨hKc.2.2.1⟩ hBN ⟨e, he⟩).1 h1)
   have hpil : PerfectInLayer ψ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCentLinearUnitary
-      (↥K ⧸ Subgroup.center ↥K) hKc.2.2.2 (GL83.CompFam.quasisimple_quotient_nonabelian hKc.2.2)
+      (↥K ⧸ Subgroup.center ↥K) hKc.2.2.2 (RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hKc.2.2)
       idx hF ⟨θ.trans eK⟩ 3 Nat.prime_three (by decide) hpc ψ hψ3 hψ1
-  exact SF.glaPLayer_ne_bot_of_le_glaLayer Nat.prime_three (hpil P hPψ hPperf) h3P
+  exact S265G.glaPLayer_ne_bot_of_le_layer Nat.prime_three (hpil P hPψ hPperf) h3P
     ((CFSG.glaPLayer_inf_centralizer_eq_bot_iff Nat.prime_three hBN ⟨e, he⟩).1 (h.nl e he heD))
 
 theorem SG.exists_chevAut_mem_of_relIndex_le {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω}

@@ -21,12 +21,12 @@ theorem exists_two_mod [Finite G] {Q Q' : Subgroup G} (hQ' : IsPGroup 2 Q') (hlt
   have hHlt : H < ⊤ := by
     rw [lt_top_iff_ne_top]
     intro htop
-    obtain ⟨hle, x, hxQ', hxQ⟩ := IsConcreteLE.lt_iff_le_and_exists.1 hlt
+    obtain ⟨hle, x, hxQ', hxQ⟩ := lt_iff_le_and_exists_mem_notMem.1 hlt
     have : (⟨x, hxQ'⟩ : Q') ∈ H := htop ▸ mem_top _
     exact hxQ (mem_subgroupOf.1 this)
   have : Group.IsNilpotent Q' := hQ'.isNilpotent
   have hnc : H < normalizer (H : Set Q') := Group.normalizerCondition_of_isNilpotent H hHlt
-  obtain ⟨-, a, haN, haH⟩ := IsConcreteLE.lt_iff_le_and_exists.1 hnc
+  obtain ⟨-, a, haN, haH⟩ := lt_iff_le_and_exists_mem_notMem.1 hnc
   obtain ⟨k, hk⟩ := hQ' a
   have hex : ∃ j : ℕ, a ^ (2 ^ j) ∈ H := ⟨k, by rw [hk]; exact H.one_mem⟩
   classical

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSL
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHub
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_sl2_perfect_of_borelQuotient (h : BorelQuotient D n H π M) {F : 
       apply hφ
       rw [map_mul, map_mul]
       exact Subgroup.mem_center_iff.1 hz (φ B)
-    rw [sl2_center_eq_bot] at hAc
+    rw [center_SL2_eq_bot'] at hAc
     exact hAc
   refine ⟨ψ.range, ?_, ?_, ?_⟩
   · rintro _ ⟨A, rfl⟩
@@ -193,7 +194,7 @@ theorem exists_perfect_nine_dvd_of_compParab {Y : Type} [Group Y] [Finite Y] {L 
   · rw [← Subgroup.map_commutator, hW₀]
   · rw [Subgroup.card_map_of_injective L.subtype_injective]
     have h9 : 9 ∣ Nat.card V := by
-      rw [hVcard, CFSG.AGLEmbedding.ParabPrime.card_sl2, hF, ← pow_mul]
+      rw [hVcard, card_specialLinearGroup_two, hF, ← pow_mul]
       refine Dvd.dvd.mul_left ?_ _
       have h4 : (2 : ℕ) ^ (e * 2) = 4 ^ e := by rw [pow_mul']; norm_num
       rw [h4]

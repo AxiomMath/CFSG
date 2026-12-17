@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDescent
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvFam
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvT2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -22,79 +25,22 @@ section Setting
 variable {G : Type} [Group G] [Finite G]
 variable {m p : ℕ} {M D L : Subgroup G}
 
-private theorem ga_isHatSeven_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsHatSeven X) : IsHatSeven Y := by
-  obtain ⟨hc, hcard, ⟨f⟩⟩ := h
-  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ?_, ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩⟩
-  · have h1 := congrArg (Subgroup.map e.toMonoidHom) hc
-    rw [commutator, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h1
-    rw [commutator]
-    exact h1
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hcard]
-
 private noncomputable def ga_quotPCoreEquivTl (hLM : L ≤ M) (hsn : CFSG.Open.IsSubnormal L M) :
     (↥L ⧸ CFSG.pCore 2 ↥L) ≃* ↥(tl M L) := by
   have hker : (imageHom L M hLM).ker = CFSG.pCore 2 ↥L := by
     ext j
-    rw [mem_ker_imageHom, ← CFSG.mem_openPCoreOf_iff j,
+    rw [mem_ker_imageHom, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff j,
       ← inf_pCoreOf_eq_of_isSubnormal 2 hsn hLM, Subgroup.mem_inf]
     exact ⟨fun hj => ⟨j.2, hj⟩, fun hj => hj.2⟩
   exact (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ (imageHom_surjective L M hLM))
-
-private lemma ga_isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hcomm, hsimple⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hcomm, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center Q)) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def,
-      hab ((QuotientGroup.mk' (Subgroup.center Q)) x), mul_inv_cancel_right, mul_inv_cancel]
-  rw [hcomm] at hle
-  have := hsimple
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
-
-private theorem ga_mem_normalizer_iSup {X : Type*} [Group X] {ι : Sort*} {U : ι → Subgroup X}
-    {g : X} (h : ∀ i, g ∈ Subgroup.normalizer (U i : Set X)) :
-    g ∈ Subgroup.normalizer ((⨆ i, U i : Subgroup X) : Set X) := by
-  have key : ∀ g : X, (∀ i, g ∈ Subgroup.normalizer (U i : Set X)) →
-      ∀ x ∈ (⨆ i, U i : Subgroup X), g * x * g⁻¹ ∈ (⨆ i, U i : Subgroup X) := by
-    intro g hg x hx
-    refine Subgroup.iSup_induction U (C := fun x => g * x * g⁻¹ ∈ (⨆ i, U i : Subgroup X)) hx
-      ?_ (by simp) ?_
-    · intro i y hy
-      exact Subgroup.mem_iSup_of_mem i ((Subgroup.mem_normalizer_iff.1 (hg i) y).1 hy)
-    · intro a b ha hb
-      have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ ha hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key g h x
-  · intro hx
-    have h' : ∀ i, g⁻¹ ∈ Subgroup.normalizer (U i : Set X) := fun i =>
-      Subgroup.inv_mem _ (h i)
-    have := key g⁻¹ h' _ hx
-    simpa [mul_assoc] using this
 
 theorem tl_glaPPrimeCore_three_eq_bot (hM : AltSixSevenCentre) (h : IvSetting m p M D L)
     (_hp3 : p = 3)
     (hA7 : Nonempty ((↥(tl M L) ⧸ Subgroup.center ↥(tl M L)) ≃* alternatingGroup (Fin 7))) :
     GLAPPrimeCore 3 ↥(tl M L) = ⊥ := by
   have hcomp : IsComponentOf (tl M L) ⊤ :=
-    isComponentOf_tl (prime_of_standing h.standing) (ne_two_of_standing h.standing) h.hyp h.hL
+    isComponentOf_tl (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) h.hyp h.hL
       h.hn h.hnc h.hQ
   have hperf : commutator ↥(tl M L) = ⊤ := hcomp.2.2.1
   have hcen : Nat.card (Subgroup.center ↥(tl M L)) ∣ 6 := hM 7 (Or.inr rfl) ↥(tl M L) hperf hA7
@@ -139,45 +85,9 @@ theorem le_alphaOf_of_hatSeven (h : IvSetting m p M D L) (hp3 : p = 3)
   have hLM : L ≤ M := h.hL.1
   have hsn : CFSG.Open.IsSubnormal L M := h.hL.2.1
   have hH' : IsHatSeven (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    ga_isHatSeven_of_mulEquiv (ga_quotPCoreEquivTl hLM hsn).symm hH
+    IsHatSeven.of_mulEquiv (ga_quotPCoreEquivTl hLM hsn).symm hH
   exact le_sup_of_le_right
     (le_iSup₂_of_le L ⟨hp3, hLM, hsn, glaPComponent_perfect h.hL, hH'⟩ le_rfl)
-
-private theorem ga_pCoreOf_tl_le {R : Subgroup G} (hRM : R ≤ M) :
-    pCoreOf 2 (tl M R) ≤ tl M (pCoreOf 2 R) := by
-  set π := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hπ
-  set T := tl M R with hT
-  set Q := pCoreOf 2 T with hQ
-  let f : ↥R →* Mt M := π.comp (Subgroup.inclusion hRM)
-  have hQp : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 T
-  have hker : IsPGroup 2 ↥f.ker := by
-    have h1 : f.ker = (CFSG.pCore 2 ↥M).comap (Subgroup.inclusion hRM) := by
-      ext x
-      simp [f, hπ, QuotientGroup.eq_one_iff]
-    rw [h1]
-    refine IsPGroup.comap_of_ker_isPGroup (CFSG.pCore_isPGroup) (Subgroup.inclusion hRM) ?_
-    have : (Subgroup.inclusion hRM).ker = ⊥ := by
-      rw [MonoidHom.ker_eq_bot_iff]
-      exact Subgroup.inclusion_injective hRM
-    rw [this]
-    exact IsPGroup.of_bot
-  have hY2 : IsPGroup 2 ↥(Q.comap f) := IsPGroup.comap_of_ker_isPGroup hQp f hker
-  have hYnorm : (Q.comap f).Normal := by
-    refine ⟨fun y hy r => ?_⟩
-    have hfr : f r ∈ T := ⟨Subgroup.inclusion hRM r, r.2, rfl⟩
-    have hmem := Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 T hfr) (f y)
-    show f (r * y * r⁻¹) ∈ Q
-    rw [map_mul, map_mul, map_inv]
-    exact hmem.1 hy
-  have hle : Q.comap f ≤ CFSG.pCore 2 ↥R := le_sSup ⟨hYnorm, hY2⟩
-  intro q hq
-  have hqT : q ∈ T := CFSG.LieType.BorelTits.pCoreOf_le 2 T hq
-  obtain ⟨x, hxR, rfl⟩ := hqT
-  have hxR' : (x : G) ∈ R := hxR
-  have hxY : (⟨x, hxR'⟩ : ↥R) ∈ Q.comap f := hq
-  have hx2 : (x : G) ∈ pCoreOf 2 R :=
-    (CFSG.mem_openPCoreOf_iff (⟨x, hxR'⟩ : ↥R)).2 (hle hxY)
-  exact ⟨x, (Subgroup.mem_subgroupOf).2 hx2, rfl⟩
 
 private theorem ga_inf_centralizer_tl_le (hp : p.Prime) (hp2 : p ≠ 2) {d : G} (hdM : d ∈ M)
     (hdp : IsPGroup p (Subgroup.zpowers d)) {P : Subgroup G} (hWP : pCoreOf 2 M ≤ P)
@@ -205,19 +115,11 @@ private theorem ga_inf_centralizer_tl_le (hp : p.Prime) (hp2 : p ≠ 2) {d : G} 
   have hxvM : (x : G) * v ∈ M := M.mul_mem x.2 hvM
   have hxvP : (x : G) * v ∈ P := P.mul_mem hxP' (hWP hv)
   refine ⟨⟨(x : G) * v, hxvM⟩, (Subgroup.mem_subgroupOf).2 ⟨hxvP, hvc⟩, ?_⟩
-  have hv2 : (⟨v, hvM⟩ : ↥M) ∈ CFSG.pCore 2 ↥M := (CFSG.mem_openPCoreOf_iff ⟨v, hvM⟩).1 hv
+  have hv2 : (⟨v, hvM⟩ : ↥M) ∈ CFSG.pCore 2 ↥M := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨v, hvM⟩).1 hv
   have e1 : (⟨(x : G) * v, hxvM⟩ : ↥M) = x * ⟨v, hvM⟩ := rfl
   have hv1 : QuotientGroup.mk' (CFSG.pCore 2 ↥M) (⟨v, hvM⟩ : ↥M) = 1 :=
     (QuotientGroup.eq_one_iff _).2 hv2
   rw [e1, map_mul, hv1, mul_one]
-
-omit [Finite G] in
-private theorem ga_isSubnormal_subgroupOf_of_le {K X Y : Subgroup G}
-    (hsn : (K.subgroupOf X).IsSubnormal) (hYX : Y ≤ X) : (K.subgroupOf Y).IsSubnormal := by
-  have h := hsn.comap (Subgroup.inclusion hYX)
-  convert h using 1
-  ext y
-  simp [Subgroup.mem_subgroupOf]
 
 private theorem ga_exists_preimage_tl (h : IvSetting m p M D L) :
     ∃ P : Subgroup G, P ≤ M ∧ pCoreOf 2 M ≤ P ∧ tl M P = tl M L ∧ (P.subgroupOf M).IsSubnormal ∧
@@ -251,8 +153,8 @@ private theorem ga_rootOf_le_Hfam (h : IvSetting m p M D L) (hLα : L ≤ alphaO
     (hdD : d ∈ D) (hd1 : d ≠ 1) (hdM : d ∈ M) :
     rootOf (tl M L) (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨d, hdM⟩) ≤
       Hfam M D (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨d, hdM⟩) := by
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   obtain ⟨P, hPM, hWP, htl, hPsn, hPmin⟩ := ga_exists_preimage_tl h
   set C := Subgroup.centralizer ({d} : Set G) with hC
   set α := alphaOf p M with hα
@@ -268,7 +170,7 @@ private theorem ga_rootOf_le_Hfam (h : IvSetting m p M D L) (hLα : L ≤ alphaO
     refine le_antisymm ?_ ?_
     · rw [← htl]
       exact ga_inf_centralizer_tl_le hp hp2 hdM hdp hWP hPM
-    · refine le_inf ((tl_mono' (inf_le_left : P ⊓ C ≤ P)).trans htl.le) ?_
+    · refine le_inf ((L97.tl_mono (inf_le_left : P ⊓ C ≤ P)).trans htl.le) ?_
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨-, hxd⟩ := (Subgroup.mem_subgroupOf).1 hx
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -279,18 +181,18 @@ private theorem ga_rootOf_le_Hfam (h : IvSetting m p M D L) (hLα : L ≤ alphaO
       tl M (pCoreOf 2 R) := by
     unfold rootOf
     rw [hlift]
-    exact ga_pCoreOf_tl_le hRM
+    exact fam_pCoreOf_tl_le hRM
   have h2 : pCoreOf 2 R ≤ pCoreOf 2 C := by
     have hRle : R ≤ α ⊓ C := inf_le_inf_right C hPα
     have hsnα : CFSG.Open.IsSubnormal R (α ⊓ C) := by
       refine (CFSG.Open.IsSubnormal.iff_subgroupOf hRle).2 ?_
-      have h3 := ga_isSubnormal_subgroupOf_of_le hPsn ((inf_le_left : α ⊓ C ≤ α).trans hαM)
+      have h3 := isSubnormal_restrict hPsn ((inf_le_left : α ⊓ C ≤ α).trans hαM)
       convert h3 using 1
       ext y
       simp only [Subgroup.mem_subgroupOf, hR, Subgroup.mem_inf]
       exact ⟨fun hy => hy.1, fun hy => ⟨hy, (Subgroup.mem_inf.1 y.2).2⟩⟩
-    exact (pCoreOf_le_of_isSubnormal 2 hsnα).trans (h.hyp.clause_b d hdD hd1)
-  refine h1.trans ((tl_mono' h2).trans ?_)
+    exact (Quasithin.B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal 2 hsnα).trans (h.hyp.clause_b d hdD hd1)
+  refine h1.trans ((L97.tl_mono h2).trans ?_)
   unfold Hfam
   exact le_iSup_of_le d (le_iSup_of_le hdM (le_iSup_of_le hdD (le_iSup_of_le rfl le_rfl)))
 
@@ -316,8 +218,8 @@ private theorem ga_cinv_hfam (h : IvSetting m p M D L) :
   obtain ⟨⟨d, hdM⟩, hdD', rfl⟩ := hdt
   have hdD : d ∈ D := hdD'
   unfold Hfam
-  refine ga_mem_normalizer_iSup fun d' => ga_mem_normalizer_iSup fun hdM' =>
-    ga_mem_normalizer_iSup fun hdD'' => ga_mem_normalizer_iSup fun hπ => ?_
+  refine mem_normalizer_iSup fun d' => mem_normalizer_iSup fun hdM' =>
+    mem_normalizer_iSup fun hdD'' => mem_normalizer_iSup fun hπ => ?_
   rw [← hπ, ← tl_centralizer_eq h hdD'' hdM'] at hct
   obtain ⟨c, hc, rfl⟩ := hct
   exact ga_mem_normalizer_tl_pCoreOf c.2 ((Subgroup.mem_subgroupOf).1 hc)
@@ -326,7 +228,7 @@ theorem gamma7Data_tl (hM : AltSixSevenCentre) (h : IvSetting m p M D L) (hp3 : 
     (hA7 : Nonempty ((↥(tl M L) ⧸ Subgroup.center ↥(tl M L)) ≃* alternatingGroup (Fin 7))) :
     Gamma7Data (tl M L) (tl M D) (Hfam M D) := by
   have hcomp : IsComponentOf (tl M L) ⊤ :=
-    isComponentOf_tl (prime_of_standing h.standing) (ne_two_of_standing h.standing) h.hyp h.hL
+    isComponentOf_tl (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) h.hyp h.hL
       h.hn h.hnc h.hQ
   refine ⟨hcomp, tl_glaPPrimeCore_three_eq_bot hM h hp3 hA7, hp3 ▸ hfam_family h,
     ga_cinv_hfam h, ?_⟩
@@ -342,7 +244,7 @@ private theorem ga_mem_normalizer_of_tl (h : IvSetting m p M D L) {g : G} (hgM :
     (hg : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨g, hgM⟩ ∈
       Subgroup.normalizer ((tl M L : Subgroup (Mt M)) : Set (Mt M))) :
     g ∈ Subgroup.normalizer (L : Set G) := by
-  have hp : p.Prime := prime_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
   refine mem_normalizer_of_barX_normalizes hp le_rfl h.hL hgM (Subgroup.le_normalizer hgM) ?_
   have h1 := Subgroup.le_normalizer_map
     (projQ p M (pCore_two_le_glaPPrimeCore h.standing.beta.1 h.standing.beta.2.1 M))
@@ -421,8 +323,8 @@ theorem hyp28Three_sigma (hAC : AltNotChevTwo) (h : IvSetting m p M D L)
       Nat.card ↥(bar (CFSG.pCore 2 ↥M) ((sigmaOf D).subgroupOf M) ⊓
         bar (CFSG.pCore 2 ↥M) (L.subgroupOf M)) = 4 := by
   obtain ⟨hN, R, hRK, hRroot, hRint, hRle⟩ := hG
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   have hcomp : IsComponentOf (tl M L) ⊤ := isComponentOf_tl hp hp2 h.hyp h.hL h.hn h.hnc h.hQ
   have hSig : tl M (sigmaOf D) = pCoreOf 2 (sigmaFam (tl M D) (Hfam M D)) := tl_sigmaOf_eq h
   set S := pCoreOf 2 (sigmaFam (tl M D) (Hfam M D)) with hS
@@ -476,51 +378,17 @@ theorem hyp28Three_sigma (hAC : AltNotChevTwo) (h : IvSetting m p M D L)
       exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
     rw [hc1] at hroot'
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRK).toEquiv).symm.trans hroot'
-  refine ⟨⟨⟨ga_isQuasisimple_of_open hcomp.2.2, 7, by norm_num, ⟨e⟩⟩, ?_, 7, e,
+  refine ⟨⟨⟨Quasithin.B1Red.isQuasisimple_of_open hcomp.2.2, 7, by norm_num, ⟨e⟩⟩, ?_, 7, e,
     imgA7 (tl M L) R e, imgA7 (tl M L) R e, hRroot, le_rfl, ?_⟩, hnormL, ?_⟩
   · rintro ⟨-, hCh⟩
     exact hAC 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevTwo_of_mulEquiv e hCh)
+      (AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr e hCh)
   · show ActsLikeCQ (tl M (sigmaOf D)) (tl M L) e _
     rw [hSig]
     exact ga_actsLikeCQ_of_le_sup (tl M L) S R e hRK hSN hRS hRle
   · show Nat.card ↥(tl M (sigmaOf D) ⊓ tl M L) = 4
     rw [hSig, hRint]
     exact hcardR
-
-omit [Finite G] in
-theorem card_subgroupOf_eq {U : Subgroup G} (hUM : U ≤ M) : Nat.card ↥(U.subgroupOf M) = Nat.card ↥U :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUM).toEquiv
-
-theorem center_eq_bot_of_equiv_alt7 {Y : Type*} [Group Y] (e : Y ≃* ↥(alternatingGroup (Fin 7))) :
-    Subgroup.center Y = ⊥ := by
-  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have hc : Subgroup.center ↥(alternatingGroup (Fin 7)) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.center ↥(alternatingGroup (Fin 7))) with h | h
-    · exact h
-    · exfalso
-      let u : alternatingGroup (Fin 7) := ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by
-        rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-          Equiv.Perm.sign_swap (by decide)]
-        rfl⟩
-      let v : alternatingGroup (Fin 7) := ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by
-        rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-          Equiv.Perm.sign_swap (by decide)]
-        rfl⟩
-      have hu : u ∈ Subgroup.center (alternatingGroup (Fin 7)) := h ▸ Subgroup.mem_top u
-      have huv : v * u = u * v := Subgroup.mem_center_iff.mp hu v
-      have hne : (v * u : alternatingGroup (Fin 7)) ≠ u * v := by
-        intro heq
-        have := congrArg (fun g : alternatingGroup (Fin 7) => (g : Equiv.Perm (Fin 7)) 0) heq
-        revert this
-        decide
-      exact hne huv
-  have hcen : (Subgroup.center Y).map e.toMonoidHom = Subgroup.center ↥(alternatingGroup (Fin 7)) :=
-    Subgroup.map_center_eq e
-  rw [hc] at hcen
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hcen
 
 theorem gamma_action (h : IvSetting m p M D L) (hψ : Function.Bijective (psiL h))
     (hZ : Subgroup.center ↥(tl M L) = ⊥)
@@ -530,8 +398,8 @@ theorem gamma_action (h : IvSetting m p M D L) (hψ : Function.Bijective (psiL h
       Nat.card (inducedAutGroup (barX p M (gammaD D)) (barX p M L)) = 4 ∧
         ActsLikeRootFourGroup (barX p M (gammaD D)) (barX p M L) e_bar := by
   obtain ⟨V, hV, hact⟩ := hR
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   have hcomp : IsComponentOf (tl M L) ⊤ := isComponentOf_tl hp hp2 h.hyp h.hL h.hn h.hnc h.hQ
   have hperf : commutator ↥(tl M L) = ⊤ := hcomp.2.2.1
   let eL : ↥(tl M L) ≃* ↥(alternatingGroup (Fin 7)) :=
@@ -574,7 +442,7 @@ theorem gamma_action (h : IvSetting m p M D L) (hψ : Function.Bijective (psiL h
       calc x * g = (g * x * g⁻¹) * g := by rw [this]
         _ = g * x := by group
     have hc0 : Subgroup.center ↥(alternatingGroup (Fin 7)) = ⊥ :=
-      center_eq_bot_of_equiv_alt7 (MulEquiv.refl _)
+      center_eq_bot_of_equiv_A7 (MulEquiv.refl _)
     rw [hc0, Subgroup.mem_bot] at hgc
     exact hgc
   have hcardV : Nat.card (V.map (MulAut.conj : ↥(alternatingGroup (Fin 7)) →* _)) = 4 := by

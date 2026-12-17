@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFCentralInvolutionFusion
 public import CFSG.LocalAnalysis.SteinbergCCSymplecticFourOuterSquare
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -94,7 +99,7 @@ theorem reequiv (hS : Setup L K n φ TG t) (φ' : L ≃* antiSp K) : Setup L K n
 
 theorem mul_self_mem_L [Finite G] (hS : Setup L K n φ TG t) (hT : TG = zpowers t) {y : G}
     (hy : y ∈ L ⊔ TG) : y * y ∈ L := by
-  obtain ⟨l, hl, c, hc, rfl⟩ := (mem_sup_of_commute fun a ha b hb => hS.comm_L_T ha hb).mp hy
+  obtain ⟨l, hl, c, hc, rfl⟩ := (mem_sup_iff_of_comm fun a ha b hb => hS.comm_L_T ha hb).mp hy
   have hlc : l * c = c * l := hS.comm_L_T hl hc
   have hcc : c * c = 1 := by
     rw [hT] at hc
@@ -183,7 +188,7 @@ theorem not_conj_sq [Finite G] [Finite K] [CharP K 2]
     exact Subtype.ext (by simpa using hw4)
   obtain ⟨m, -, hm⟩ := CFSG.QuasithinUnique.BenderStart.exists_mem_conj_mem_of_isSylowTwoOf
     (card_and_isSylowTwoOf_antiUnipotent (K := K)).2 le_top le_top
-    (CFSG.QuasithinUnique.BenderStart.isPGroup_zpowers_of_pow_eq_one hx4)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hx4)
   have hv := hm x (mem_zpowers x)
   have hvZ := sq_mem_antiUnipotentCenter hv
   have hvv : m⁻¹ * x * m * (m⁻¹ * x * m) = m⁻¹ * (x * x) * m := by group
@@ -316,7 +321,7 @@ theorem act_inner [Finite G] [Finite K] [CharP K 2]
   set X₁ := Q₁.map (MulAut.conj g⁻¹).toMonoidHom
   have hX₁C : X₁ ≤ C := by
     rintro _ ⟨q, hq, rfl⟩
-    have hqt := (mem_center_map_iff.mp ht'Z).2 q hq
+    have hqt := (Quasithin.SteinbergBQ.mem_map_center_subtype.mp ht'Z).2 q hq
     rw [hC, mem_centralizer_singleton_iff]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     calc g⁻¹ * q * g * t = g⁻¹ * (q * (g * t * g⁻¹)) * g := by group
@@ -332,7 +337,7 @@ theorem act_inner [Finite G] [Finite K] [CharP K 2]
     (p := 2) (P := RG) ⟨R, rfl⟩ hS.L_le hS.cent_le
   obtain ⟨φ₂, hφ₂⟩ := exists_equiv_pull_eq φ Pt
   have hS₂ := reequiv hS φ₂
-  have htR : t ∈ RG := hX₁R ⟨g * t * g⁻¹, (mem_center_map_iff.mp ht'Z).1, by
+  have htR : t ∈ RG := hX₁R ⟨g * t * g⁻¹, (Quasithin.SteinbergBQ.mem_map_center_subtype.mp ht'Z).1, by
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]; group⟩
   have hQtR : pull φ₂ (antiUnipotent K) ⊔ TG ≤ RG := by
     refine sup_le ?_ (by rw [hT]; exact zpowers_le.mpr htR)
@@ -355,7 +360,7 @@ theorem act_inner [Finite G] [Finite K] [CharP K 2]
       exact (Group.rank_congr (B.equivMapOfInjective _ (MulAut.conj g⁻¹).injective)).symm
     have h1 := (hS₂.rank_bound hRGC hRG2 hQtR hB'R).2 hB'r
     intro p hp
-    exact sup_le_sup_right (pull_le φ₂ _) TG (h1 ⟨p, mem_sup_left hp, rfl⟩)
+    exact sup_le_sup_right (pull_le φ₂ _) TG (h1 ⟨p, Subgroup.mem_sup_left hp, rfl⟩)
   obtain ⟨-, ⟨-, -, hA1card⟩, ⟨-, -, hA2card⟩, -⟩ :=
     even_symplectic_four_Sylow_involution_radicals hS.card_K
   have hq3 : Nat.card K ^ 3 = 2 ^ (3 * n) := by rw [hS.card_K, ← pow_mul, mul_comm]
@@ -371,7 +376,7 @@ theorem act_inner [Finite G] [Finite K] [CharP K 2]
   have hw₁U : w₁ ∈ pull φ₁ (antiUnipotent K) := symm_mem_pull.mpr ⟨1, 1, 1, 1, rfl⟩
   have hsq1 : (uElt (1 : K) 1 1 1) ^ 2 = uElt 0 1 1 0 := SymplecticFourOuterSquare.w_sq
   have hw₁2 : w₁ ^ 2 ≠ 1 := by
-    rw [hw₁, ← coe_symm_pow, Ne, coe_symm_eq_one_iff, hsq1, ← uElt_zero_eq_one]
+    rw [hw₁, ← coe_symm_pow, Ne, coe_symm_eq_one_iff, hsq1, ← EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     intro h
     exact one_ne_zero (uElt_inj h).2.1
   have hw₁4 : w₁ ^ 4 = 1 := by

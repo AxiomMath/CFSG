@@ -292,9 +292,9 @@ theorem ops3_check_seed {c : Lay} {d : Nat} (hc : c.ok = true) (hp : c.p = 3) (h
     intro i hi
     exact Nat.eq_of_beq_eq_true ((List.all_eq_true.1 hOut) i (List.mem_range.2 hi))
   unfold elemOK at he
-  obtain ⟨hO, he2⟩ := SecS.andT he
-  obtain ⟨hcube, he3⟩ := SecS.andT he2
-  obtain ⟨hcomm, hker⟩ := SecS.andT he3
+  obtain ⟨hO, he2⟩ := KS.Mat3.andB_true3 he
+  obtain ⟨hcube, he3⟩ := KS.Mat3.andB_true3 he2
+  obtain ⟨hcomm, hker⟩ := KS.Mat3.andB_true3 he3
   have hO' := SecS.allLt_spec hO
   have hOlt : ∀ i < D.outs.length, O i < N := fun i hi => Nat.blt_eq.mp (hO' i hi)
   have hcanO : ∀ i < D.outs.length, Canon c.p c.d c.w (Vk (O i)) :=
@@ -368,7 +368,7 @@ theorem ops3_check_seed {c : Lay} {d : Nat} (hc : c.ok = true) (hp : c.p = 3) (h
     rw [List.mem_range, hxs_len] at hn
     have hk := SecS.allLt_spec hker n hn
     simp only [SecS.strictB_eq] at hk
-    obtain ⟨ht, hne⟩ := SecS.andT hk
+    obtain ⟨ht, hne⟩ := KS.Mat3.andB_true3 hk
     have htd : W (Nat.succ n) < c.d := Nat.blt_eq.mp ht
     have hmem := (List.all_eq_true.1 hTests) n (List.mem_range.2 hn)
     refine List.any_eq_true.2 ⟨W (n + 1), by simpa using hmem, ?_⟩
@@ -383,7 +383,7 @@ theorem ops3_check_seed {c : Lay} {d : Nat} (hc : c.ok = true) (hp : c.p = 3) (h
     intro heq
     have hunit := SecS.unit_canon c hc htd
     rw [hxs_len] at hcan heq
-    exact SecS.ne_of_notB hne (vec3_inj c hc hcan hunit hp heq)
+    exact KS.HNLocal.ksZC_ne hne (vec3_inj c hc hcan hunit hp heq)
   have hcheck : (ops3 c.d).check D = (decide (2 ≤ D.nregs) && D.prog.all (Op.lt D.nregs) &&
       D.outs.all (decide <| · < D.nregs) && (ops3 c.d).elemOK xs D.tests) := rfl
   rw [hcheck, h2, hprog, houts]

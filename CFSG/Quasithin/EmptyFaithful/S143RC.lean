@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.S143RA
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Quasithin.EmptyFaithful.S143IE
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -97,25 +100,6 @@ section CommPart
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g : G} {A : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem conj_mem_sup_of_conj {A B : Subgroup G} {t : G} (hA : ∀ a ∈ A, t * a * t⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, t * b * t⁻¹ ∈ B) : ∀ x ∈ A ⊔ B, t * x * t⁻¹ ∈ A ⊔ B := by
-  intro x hx
-  have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj t).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_comap.mpr (Subgroup.mem_sup_left (hA a ha))
-    · exact Subgroup.mem_comap.mpr (Subgroup.mem_sup_right (hB b hb))
-  exact Subgroup.mem_comap.mp (h hx)
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_closed {T P : Subgroup G} (hPn : ∀ t ∈ T, ∀ p ∈ P, t * p * t⁻¹ ∈ P)
-    {t : G} (ht : t ∈ T) : t ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hPn t ht h hh, fun hh => ?_⟩
-  have := hPn t⁻¹ (T.inv_mem ht) _ hh
-  simpa [mul_assoc] using this
-
 theorem commutator_T_le (c : Counter T M g) (c18 : Concl14318 T M g A t) (c19 : Concl14319 T M A)
     {d : G} (hD : dOf T M = Subgroup.zpowers d) (hd4 : orderOf d = 4) :
     ∀ a ∈ T, ∀ b ∈ T, a * b * a⁻¹ * b⁻¹ ∈ rOf T M ⊔ uOfL22 T M := by
@@ -128,16 +112,16 @@ theorem commutator_T_le (c : Counter T M g) (c18 : Concl14318 T M g A t) (c19 : 
   have hQn : ∀ t ∈ T, ∀ q ∈ qOf T, t * q * t⁻¹ ∈ qOf T := fun t ht q hq =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 _ (hTH ht)) q).mp hq
   have hPn : ∀ t ∈ T, ∀ p ∈ rOf T M ⊔ uOfL22 T M, t * p * t⁻¹ ∈ rOf T M ⊔ uOfL22 T M :=
-    fun t ht => conj_mem_sup_of_conj (hRn t ht) (hUn t ht)
+    fun t ht => keyRR_fwd (hRn t ht) (hUn t ht)
   have hQ'n : ∀ t ∈ T, ∀ q ∈ rOf T M ⊔ qOf T, t * q * t⁻¹ ∈ rOf T M ⊔ qOf T :=
-    fun t ht => conj_mem_sup_of_conj (hRn t ht) (hQn t ht)
+    fun t ht => keyRR_fwd (hRn t ht) (hQn t ht)
   have hdD : d ∈ dOf T M := hD ▸ Subgroup.mem_zpowers d
   have hdQ : d ∈ qOf T := hdD.1
   have hdT : d ∈ T := qOf_le_T_of_hyp c.h1281 hdQ
   have hQ'T : rOf T M ⊔ qOf T ≤ T := rq_le_of_hyp c.h1281
   have hdQ' : d ∈ rOf T M ⊔ qOf T := (le_sup_right : qOf T ≤ rOf T M ⊔ qOf T) hdQ
   have hdN : Subgroup.zpowers d ≤ Subgroup.normalizer ((rOf T M ⊔ uOfL22 T M : Subgroup G) : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_closed hPn hdT)
+    Subgroup.zpowers_le.mpr (GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hPn hdT)
   have hd2 : d * d ∈ rOf T M ⊔ uOfL22 T M := by
     have hz : d * d ∈ quasithinOmegaOneCenter T := sq_mem_omegaOneCenter c hD hd4
     exact Subgroup.mem_sup_right (Hyp1281Two.VZ_le_uOfL22 T M
@@ -147,7 +131,7 @@ theorem commutator_T_le (c : Counter T M g) (c18 : Concl14318 T M g A t) (c19 : 
   have hQP : ∀ q ∈ rOf T M ⊔ qOf T, q ∈ rOf T M ⊔ uOfL22 T M ∨ d⁻¹ * q ∈ rOf T M ⊔ uOfL22 T M := by
     intro q hq
     rw [hQ'eq] at hq
-    obtain ⟨p, hp, δ, hδ, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hdN).1 hq
+    obtain ⟨p, hp, δ, hδ, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hdN).1 hq
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hδ
     obtain ⟨m, hm | hm⟩ := Int.even_or_odd' j
     · left
@@ -196,7 +180,7 @@ theorem conj_mem_RU (c : Counter T M g) {τ p : G} (hτ : τ ∈ T) (hp : p ∈ 
     τ * p * τ⁻¹ ∈ rOf T M ⊔ uOfL22 T M := by
   have hTH : T ≤ mcOf T := c.h1281.almostSpecialHyp_g1.T_le_H
   have hTM : T ≤ M := c.hyp.m_max.1.2
-  exact conj_mem_sup_of_conj (fun r hr => (Subgroup.mem_normalizer_iff.mp
+  exact keyRR_fwd (fun r hr => (Subgroup.mem_normalizer_iff.mp
     (M_le_normalizer_rOf c (hTM hτ)) r).mp hr) (fun u hu => (Subgroup.mem_normalizer_iff.mp
     (c.hHU (hTH hτ)) u).mp hu) p hp
 
@@ -281,7 +265,7 @@ theorem lemma14322Tail_of_fusion
       (by simpa using hmemH)
     simp only [inv_inv] at hh
     have hhmem : h ∈ oTwoUpper (mcOf T) ⊔ T := by rw [← hHeq]; exact hhH
-    obtain ⟨n, hn, τ, hτ, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hTN).1 hhmem
+    obtain ⟨n, hn, τ, hτ, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 hhmem
     set w := wOfX d x with hwdef
     set w' := τ * w * τ⁻¹ with hw'def
     have hw'T : w' ∈ T := T.mul_mem (T.mul_mem hτ hwT) (T.inv_mem hτ)

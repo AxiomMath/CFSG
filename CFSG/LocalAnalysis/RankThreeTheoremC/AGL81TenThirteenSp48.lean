@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3Sp48Rank7Bar
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3Sp48Rank7Block
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3Sp48Rank7Rank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -60,7 +62,7 @@ private theorem elemAbelian_sup {X : Type*} [Group X] [Finite X] {p : ℕ} {A B 
     obtain ⟨x, hx, y, hy, rfl⟩ := ha'
     have hcxy : Commute x y := hc x hx y hy
     rw [hcxy.mul_pow, hA.2 x hx, hB.2 y hy, one_mul]
-  · have h := card_sup_mul_card_inf_eq_of_le_normalizer hN
+  · have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rwa [hAB, card_bot, mul_one] at h
 
 private theorem elemAbelian_zpowers {X : Type*} [Group X] [Finite X] {p : ℕ} (_hp : p.Prime)
@@ -74,27 +76,6 @@ private theorem elemAbelian_zpowers {X : Type*} [Group X] [Finite X] {p : ℕ} (
   · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hy
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx,
       pow_orderOf_eq_one, one_zpow]
-
-private theorem zpowers_inf_eq_bot {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    {x : X} (hx : orderOf x = p) {B : Subgroup X} (hxB : x ∉ B) : zpowers x ⊓ B = ⊥ := by
-  rw [eq_bot_iff]
-  intro y ⟨hy, hyB⟩
-  rw [mem_bot]
-  by_contra hy1
-  apply hxB
-  have hy' : orderOf y = p := by
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hy
-    have hd : orderOf (x ^ m) ∣ p := orderOf_dvd_of_pow_eq_one (by
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx,
-        pow_orderOf_eq_one, one_zpow])
-    rcases (Nat.dvd_prime hp).1 hd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hy1
-    · exact h
-  have hzz : zpowers y = zpowers x := by
-    refine eq_of_le_of_card_ge (zpowers_le.2 hy) ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, hx, hy']
-  have : x ∈ zpowers y := hzz ▸ mem_zpowers x
-  exact zpowers_le.2 hyB this
 
 open CFSG.AGLEmbedding.KFactProofs.Sp48 in
 private theorem le_of_centralizers {Y : Type*} [Group Y] {K Z A : Subgroup Y} (eK : K ≃* Sp8)
@@ -256,7 +237,7 @@ private theorem exists_inSitu (hKN : KFactSp48NonsolvLocal) {P : Sylow 3 G}
     obtain ⟨hzc, hzcard⟩ := Sp48Cfg.elemAbelian_zpowers Nat.prime_three hc3
     have hinf : A₀ ⊓ zpowers c = ⊥ := by
       rw [inf_comm]
-      exact Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hc3 fun h => hcK (hA₀K h)
+      exact zpowers_inf_eq_bot Nat.prime_three hc3 fun h => hcK (hA₀K h)
     obtain ⟨hB₀, hB₀c⟩ := Sp48Cfg.elemAbelian_sup hA₀ hzc hcomm hinf
     have hB₀p : IsPGroup 3 (A₀ ⊔ zpowers c : Subgroup (H ⧸ O)) := fun x =>
       ⟨1, Subtype.ext (by simpa using hB₀.2 x x.2)⟩
@@ -279,7 +260,7 @@ private theorem exists_inSitu (hKN : KFactSp48NonsolvLocal) {P : Sylow 3 G}
       rw [hBdef, card_map_of_injective (MulAut.conj g).injective, hB₀c, hA₀c, hzcard]
       norm_num
     have hAB : A ≤ B := map_mono le_sup_left
-    have hzB : z ∈ B := ⟨c, mem_sup_right (mem_zpowers c), rfl⟩
+    have hzB : z ∈ B := ⟨c, Subgroup.mem_sup_right (mem_zpowers c), rfl⟩
     have hAK : A ≤ d1KBar 3 M H := by
       rintro _ ⟨a, ha, rfl⟩
       exact hKn.conj_mem a (hA₀K ha) g
@@ -308,7 +289,7 @@ private theorem exists_inSitu (hKN : KFactSp48NonsolvLocal) {P : Sylow 3 G}
       exact (mem_centralizer_iff.1 (zpow_mem hzC n)) _ (zpow_mem (hAK ha) m)
     have hXinf : zpowers a ⊓ zpowers z = ⊥ := by
       rw [inf_comm]
-      exact Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hz3 fun h =>
+      exact zpowers_inf_eq_bot Nat.prime_three hz3 fun h =>
         hzK ((zpowers_le.2 (hAK ha)) h)
     obtain ⟨hXel, hXc⟩ := Sp48Cfg.elemAbelian_sup
       (Sp48Cfg.elemAbelian_zpowers Nat.prime_three ha3).1
@@ -319,7 +300,7 @@ private theorem exists_inSitu (hKN : KFactSp48NonsolvLocal) {P : Sylow 3 G}
     have hX3 : 3 ≤ Open.pRank 3 (X ⊔ ((T : Subgroup (H ⧸ O)) ⊓ centralizer (X : Set (H ⧸ O)))) := by
       refine Sp48Cfg.le_pRank' (by norm_num) ?_ hBel hBc
       intro b hb
-      refine mem_sup_right ⟨hgT hb, mem_centralizer_iff.2 fun x hx => ?_⟩
+      refine Subgroup.mem_sup_right ⟨hgT hb, mem_centralizer_iff.2 fun x hx => ?_⟩
       exact congrArg Subtype.val (hBel.1.1.comm ⟨x, hXB hx⟩ ⟨b, hb⟩)
     have hNX := CFSG.PreuniquenessRankFour.Helpers.normalizer_le_weakCore 3
       ((hXB.trans hgT)) hX2 hX3
@@ -362,7 +343,7 @@ private theorem exists_inSitu (hKN : KFactSp48NonsolvLocal) {P : Sylow 3 G}
       obtain ⟨hzφ, hzφc⟩ := Sp48Cfg.elemAbelian_zpowers Nat.prime_three hφo
       have hinf : A₀ ⊓ zpowers φ = ⊥ := by
         rw [inf_comm]
-        exact Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hφo fun h => hφK (hA₀K h)
+        exact zpowers_inf_eq_bot Nat.prime_three hφo fun h => hφK (hA₀K h)
       obtain ⟨hB, hBc⟩ := Sp48Cfg.elemAbelian_sup hA₀ hzφ hφc hinf
       have h3top : 3 ≤ Open.pRank 3 (⊤ : Subgroup (H ⧸ O)) :=
         Sp48Cfg.le_pRank' (by norm_num) le_top hB (by rw [hBc, hA₀c, hzφc]; norm_num)
@@ -490,7 +471,7 @@ private theorem exists_localized_factors_cfg {M H L : Subgroup G}
     obtain ⟨k₀, hk₀, hL'⟩ := L'.2
     have hconj : (L'.1).map (MulAut.conj (k' : G)).toMonoidHom =
         L.map (MulAut.conj ((k' : G) * k₀)).toMonoidHom := by
-      rw [hL', map_conj_mul_eq]
+      rw [hL', RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
     have hmem : (L'.1).map (MulAut.conj (k' : G)).toMonoidHom ∈
         {L'' : Subgroup G | ∃ k ∈ H ⊓ M, L'' = L.map (MulAut.conj k).toMonoidHom} :=
       ⟨(k' : G) * k₀, (H ⊓ M).mul_mem hkKM hk₀, hconj⟩

@@ -22,7 +22,7 @@ theorem normal_monotone {G : Type*} [Group G]
   intro component hcomponent
   exact Subgroup.map_le_iff_le_comap.mp (Layer.component_le
     (LocalComponents.of_subnormal_subgroup normalSubgroup
-      (Components.chain_of_mathlib_subnormal
+      (IsSubnormal.of_mathlib
         (inferInstance : normalSubgroup.Normal).isSubnormal) component hcomponent))
 
 theorem quotient_layer_centralizes {G : Type*} [Group G] [Finite G]

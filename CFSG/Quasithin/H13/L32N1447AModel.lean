@@ -1,8 +1,11 @@
 module
 
-public import Certificates.Certificate7196
 public import CFSG.Quasithin.H13.L32N1447Model
 public import CFSG.Quasithin.H13.L32A1410b
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.H13.Q1447A
+public import CFSG.Quasithin.H13.L32N1447AInputs
 
 public section
 
@@ -10,12 +13,9 @@ namespace CFSG.Quasithin.H13.Q1447A
 
 open Mat8Cert L1442M S7Cert S8Cert G5Cert G5ACert Q1447Cert
 
-theorem q1447aCheck_eq : q1447aCheck = true :=
-  Certificates.certificate7196
-
 theorem q1447aCheck_parts :
     a5InvB = true ∧ a5PB = true ∧ a5ZB = true ∧ a5KB = true := by
-  have h := q1447aCheck_eq
+  have h := CertificateChecks.KernelH13.q1447aCheck_true
   simp only [q1447aCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
@@ -50,9 +50,9 @@ theorem a5_vec (b : Bool)
     refine ⟨vec8 n, ?_, fun h0' => h0 ?_, fun ha' => ha ?_⟩
     · rw [← b5A_spec, hb]
       rfl
-    · apply vec8_inj (O3Cert.xor_lt_256 (mv8_lt (valid8_colsOf _) n) hnlt) (by norm_num)
+    · apply vec8_inj (CFSG.xor_lt_256 (mv8_lt (valid8_colsOf _) n) hnlt) (by norm_num)
       rw [vec8_xor, ← mulVec_vec8, h0', vec8_zero]
-    · apply vec8_inj (O3Cert.xor_lt_256 (mv8_lt (valid8_colsOf _) n) hnlt) hvlt
+    · apply vec8_inj (CFSG.xor_lt_256 (mv8_lt (valid8_colsOf _) n) hnlt) hvlt
       rw [vec8_xor, ← mulVec_vec8, ha']
 
 theorem a5P_big (b : Bool)
@@ -71,7 +71,7 @@ theorem a5P_big (b : Bool)
     rw [List.any_eq_false] at h'
     apply h' (code8 v) (List.mem_range.mpr (code8_lt v))
     rw [beq_iff_eq]
-    apply vec8_inj (O3Cert.xor_lt_256 (mv8_lt (valid8_colsOf _) _) (code8_lt v)) hvlt
+    apply vec8_inj (CFSG.xor_lt_256 (mv8_lt (valid8_colsOf _) _) (code8_lt v)) hvlt
     rw [vec8_xor, ← mulVec_vec8, vec8_code8, hv]
 
 theorem zA_spec :

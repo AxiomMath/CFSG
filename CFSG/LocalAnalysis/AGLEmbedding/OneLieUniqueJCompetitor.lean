@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitorReduced
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -69,13 +70,13 @@ theorem D1OneLieData.exists_extremal_of_le (hT : KFactOneLieTorus)
   have hm : (c : G)⁻¹ ∈ M := M.inv_mem c.2
   have hloc' : D1LocalU p ((c : G)⁻¹ • P) M := hd.cfg.loc.conj hm
   have hR'P' : R' ≤ (((c : G)⁻¹ • P : Sylow p G) : Subgroup G) := by
-    rw [coe_smul_sylow_eq_map_conj]
+    rw [coe_sylow_smul_eq_map]
     intro x hx
     refine ⟨(MulAut.conj (c : G)).toMonoidHom x, hc ⟨x, hx, rfl⟩, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   have hP'M : (((c : G)⁻¹ • P : Sylow p G) : Subgroup G) ≤ M := by
-    rw [coe_smul_sylow_eq_map_conj]
+    rw [coe_sylow_smul_eq_map]
     rintro _ ⟨x, hx, rfl⟩
     exact M.mul_mem (M.mul_mem hm (hext.sylow_le hx)) (M.inv_mem hm)
   refine ⟨(c : G)⁻¹ • P, R', hloc', ?_, hXR'⟩

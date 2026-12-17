@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4B
 import CFSG.Quasithin.Background.F918J3
 import CFSG.Quasithin.Background.F918Z6Aux
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4FAux1
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -22,9 +24,9 @@ private theorem isIrrOn_autSub_sup {X X' : Subgroup (MulAut W)} {U : Subgroup W}
       (∀ g ∈ autSub X U ⊔ autSub X' U, ∀ u ∈ J, g u ∈ J) → J = ⊥ ∨ J = ⊤ := by
   intro J hJ
   have hXU : X ≤ stabSub U :=
-    f4f_le_stabSub fun x hx => hirr.2.1 x (Subgroup.mem_sup_left hx)
+    Thm14_5.le_stabSub_of_stableUnder fun x hx => hirr.2.1 x (Subgroup.mem_sup_left hx)
   have hX'U : X' ≤ stabSub U :=
-    f4f_le_stabSub fun x hx => hirr.2.1 x (Subgroup.mem_sup_right hx)
+    Thm14_5.le_stabSub_of_stableUnder fun x hx => hirr.2.1 x (Subgroup.mem_sup_right hx)
   have hJ'X : StableUnder X (J.map U.subtype) := by
     intro x hx u hu
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
@@ -60,14 +62,14 @@ theorem exists_pair_restrict_of_isIrrOn {X X' : Subgroup (MulAut W)}
       (∀ x ∈ L₁, ∀ y ∈ L₂, x * y = y * x) ∧
       ∀ J : Subgroup ↥U, (∀ g ∈ L₁ ⊔ L₂, ∀ u ∈ J, g u ∈ J) → J = ⊥ ∨ J = ⊤ := by
   have hXU : X ≤ stabSub U :=
-    f4f_le_stabSub fun x hx => hirr.2.1 x (Subgroup.mem_sup_left hx)
+    Thm14_5.le_stabSub_of_stableUnder fun x hx => hirr.2.1 x (Subgroup.mem_sup_left hx)
   have hX'U : X' ≤ stabSub U :=
-    f4f_le_stabSub fun x hx => hirr.2.1 x (Subgroup.mem_sup_right hx)
+    Thm14_5.le_stabSub_of_stableUnder fun x hx => hirr.2.1 x (Subgroup.mem_sup_right hx)
   have hXfaith : X ⊓ centSub U = ⊥ :=
-    inf_centSub_eq_bot_of_isSimpleGroup (s134b_isSimpleGroup_of_isL3 hL3) hXU fun hle =>
+    inf_centSub_eq_bot_of_isSimpleGroup (s168e3_isSimpleGroup_of_isL3 hL3) hXU fun hle =>
       hXnt fun x hx u hu => (mem_centSub.mp (hle hx)) u hu
   have hX'faith : X' ⊓ centSub U = ⊥ :=
-    inf_centSub_eq_bot_of_isSimpleGroup (s134b_isSimpleGroup_of_isL3 hL3') hX'U fun hle =>
+    inf_centSub_eq_bot_of_isSimpleGroup (s168e3_isSimpleGroup_of_isL3 hL3') hX'U fun hle =>
       hX'nt fun x hx u hu => (mem_centSub.mp (hle hx)) u hu
   refine ⟨autSub X U, autSub X' U, ?_, ?_, autSub_commute hXX', isIrrOn_autSub_sup hirr⟩
   · obtain ⟨e⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL3

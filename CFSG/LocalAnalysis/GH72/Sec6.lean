@@ -10,6 +10,18 @@ public import CFSG.LocalAnalysis.GH72.Alignment
 public import CFSG.LocalAnalysis.GH72.G3a
 import CFSG.GroupTheory.OddInversion
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontrivial
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -18,9 +30,7 @@ namespace CFSG.GH72
 open Subgroup
 
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm)
-open CFSG.CGT.Foote81L6.TStruct (mem_map_conj mem_normalizer_of_map_conj_eq
-  map_conj_eq_self_of_mem_normalizer)
+open CFSG.CGT.Foote81L6.TStruct (mem_map_conj mem_normalizer_of_map_conj_eq)
 
 section Helpers
 
@@ -38,16 +48,8 @@ theorem le_O_of_le_of_le_normalizer {N H : Subgroup G} (hNH : N ≤ H)
 
 theorem O_inf_le_O_of_le {K L : Subgroup G} (hLK : L ≤ K) : O K ⊓ L ≤ O L :=
   le_O_of_le_of_le_normalizer inf_le_right
-    (fun _ hg => inf_normalizer_le_normalizer_inf ⟨le_normalizer_O K (hLK hg), le_normalizer hg⟩)
+    (fun _ hg => inf_normalizer_le_normalizer_inf ⟨G4c.le_normalizer_O K (hLK hg), le_normalizer hg⟩)
     ((card_O_odd K).of_dvd_nat (card_dvd_of_le inf_le_left))
-
-theorem mem_normalizer_of_forall_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine mem_normalizer_of_map_conj_eq (eq_of_le_of_card_ge hle ?_)
-  rw [card_map_of_injective (MulAut.conj g).injective]
 
 theorem conj_mem_O_C {g x u : G} (hu : u ∈ O (C x)) : g * u * g⁻¹ ∈ O (C (g * x * g⁻¹)) := by
   have hN : (O (C x)).map (MulAut.conj g).toMonoidHom ≤ O (C (g * x * g⁻¹)) := by
@@ -64,7 +66,7 @@ theorem conj_mem_O_C {g x u : G} (hu : u ∈ O (C x)) : g * u * g⁻¹ ∈ O (C 
         calc g⁻¹ * h * g * x = g⁻¹ * (h * (g * x * g⁻¹)) * g := by group
           _ = g⁻¹ * ((g * x * g⁻¹) * h) * g := by rw [hh]
           _ = x * (g⁻¹ * h * g) := by group
-      have hkN := le_normalizer_O (C x) hk
+      have hkN := G4c.le_normalizer_O (C x) hk
       rw [mem_normalizer_iff] at hkN ⊢
       intro n
       rw [mem_map_conj, mem_map_conj, hkN]
@@ -76,13 +78,6 @@ theorem conj_mem_O_C {g x u : G} (hu : u ∈ O (C x)) : g * u * g⁻¹ ∈ O (C 
     · rw [card_map_of_injective (MulAut.conj g).injective]
       exact card_O_odd _
   exact hN ⟨u, hu, rfl⟩
-
-omit [Finite G] in
-theorem mem_normalizer_iSup_of_forall {ι : Sort*} {H : ι → Subgroup G} {g : G}
-    (h : ∀ i, g ∈ normalizer (H i : Set G)) : g ∈ normalizer ((⨆ i, H i : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_iSup]
-  exact iSup_congr fun i => map_conj_eq_self_of_mem_normalizer (h i)
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_O (D : Subgroup G) :
@@ -108,32 +103,12 @@ theorem normalizer_le_normalizer_O2 (D : Subgroup G) :
     exact ⟨hNn.comap _, n, by rw [index_comap_of_surjective _ phi.surjective, hn]⟩
   exact eq_of_le_of_card_ge hle (by rw [card_map_of_injective phi.injective])
 
-omit [Finite G] in
-theorem mem_normalizer_sup_of {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-theorem mem_normalizer_centralizer_of {Z : Subgroup G} {g : G} (hg : g ∈ normalizer (Z : Set G)) :
-    g ∈ normalizer (centralizer (Z : Set G) : Set G) := by
-  apply mem_normalizer_of_forall_conj_mem
-  intro h hh
-  rw [mem_centralizer_iff] at hh ⊢
-  intro x hx
-  have hx' : g⁻¹ * x * g ∈ Z := by
-    have := (mem_normalizer_iff.mp (inv_mem hg) x).1 hx
-    rwa [inv_inv] at this
-  have h1 := hh _ hx'
-  calc x * (g * h * g⁻¹) = g * ((g⁻¹ * x * g) * h) * g⁻¹ := by group
-    _ = g * (h * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-    _ = g * h * g⁻¹ * x := by group
-
 theorem le_O_sup_inf_normalizer {L R : Subgroup G} {p : ℕ} [Fact p.Prime]
     (hR : IsSylowOf p R (O L)) : L ≤ O L ⊔ (L ⊓ normalizer (R : Set G)) := by
   intro g hg
   have hRg : R.map (MulAut.conj g).toMonoidHom ≤ O L := by
     rintro _ ⟨r, hr, rfl⟩
-    exact (mem_normalizer_iff.mp (le_normalizer_O L hg) r).1 (hR.le hr)
+    exact (mem_normalizer_iff.mp (G4c.le_normalizer_O L hg) r).1 (hR.le hr)
   obtain ⟨c, hc, hcR⟩ := exists_mem_map_conj_le_of_isSylowOf hR hRg (hR.isPGroup.map _)
   have heq : (R.map (MulAut.conj g).toMonoidHom).map (MulAut.conj c).toMonoidHom = R :=
     eq_of_le_of_card_ge hcR (by rw [card_map_of_injective (MulAut.conj c).injective,
@@ -149,8 +124,8 @@ theorem le_O_sup_inf_normalizer {L R : Subgroup G} {p : ℕ} [Fact p.Prime]
       _ = R := heq
   have e : g = c⁻¹ * (c * g) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (inv_mem hc))
-    (mem_sup_right (mem_inf.mpr ⟨mul_mem ((map_subtype_le _) hc) hg, hcg⟩))
+  exact mul_mem (Subgroup.mem_sup_left (inv_mem hc))
+    (Subgroup.mem_sup_right (mem_inf.mpr ⟨mul_mem ((map_subtype_le _) hc) hg, hcg⟩))
 
 end Helpers
 
@@ -164,15 +139,9 @@ private theorem xySup_le_of {f : G → G → Subgroup G} {N : Subgroup G}
   xySupOf_le (X₀ := X) (Y₀ := Y) (f := f) h
 
 omit [Finite G] in
-private theorem commutator_self_le' (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-omit [Finite G] in
 private theorem mem_normalizer_O_C' {g z : G} (h : g * z = z * g) :
     g ∈ normalizer ((O (C z) : Subgroup G) : Set G) :=
-  le_normalizer_O (C z) (mem_centralizer_singleton_iff.mpr h)
+  G4c.le_normalizer_O (C z) (mem_centralizer_singleton_iff.mpr h)
 
 theorem xyGenerated_of_le_of_isXYBalanced (hX : IsKleinFour X) (hY : IsKleinFour Y)
     (hXY : X ⊓ Y = ⊥) (hYX : Y ≤ centralizer (X : Set G)) (hbal : IsXYBalanced X Y)
@@ -227,16 +196,16 @@ theorem xyGenerated_of_le_of_isXYBalanced (hX : IsKleinFour X) (hY : IsKleinFour
         ⟨le_normalizer hgK, mem_normalizer_O_C' (mem_centralizer_singleton_iff.mp hgx)⟩,
         mem_normalizer_O_C' (mem_centralizer_singleton_iff.mp hgy)⟩)
     (fun x hx _ y hy _ g hg => inf_normalizer_le_normalizer_inf
-      ⟨inf_normalizer_le_normalizer_inf ⟨hKA hg, hAO x (mem_sup_left hx) hg⟩,
-        hAO y (mem_sup_right hy) hg⟩)
+      ⟨inf_normalizer_le_normalizer_inf ⟨hKA hg, hAO x (Subgroup.mem_sup_left hx) hg⟩,
+        hAO y (Subgroup.mem_sup_right hy) hg⟩)
     hKgen
     (fun x hx hx1 x' hx' hx'1 y hy hy1 y' hy' hy'1 => by
       constructor
       · rintro g ⟨⟨⟨hgK, hgx⟩, hgy⟩, hgx'⟩
-        exact ⟨⟨hgK, hbal.a₁ x hx hx1 x' (mem_sup_left hx') (hnotY x' hx' hx'1)
+        exact ⟨⟨hgK, hbal.a₁ x hx hx1 x' (Subgroup.mem_sup_left hx') (hnotY x' hx' hx'1)
           (mem_inf.mpr ⟨hgx, hgx'⟩)⟩, hgy⟩
       · rintro g ⟨⟨⟨hgK, hgx⟩, hgy⟩, hgy'⟩
-        exact ⟨⟨hgK, hgx⟩, hbal.a₂ y hy hy1 y' (mem_sup_right hy') (hnotX y' hy' hy'1)
+        exact ⟨⟨hgK, hgx⟩, hbal.a₂ y hy hy1 y' (Subgroup.mem_sup_right hy') (hnotX y' hy' hy'1)
           (mem_inf.mpr ⟨hgy, hgy'⟩)⟩)
     (fun x hx hx1 y hy hy1 u hu hXinv hYinv => by
       obtain ⟨x', hx', hx'z⟩ := exists_mem_not_mem_zpowers_of_isKleinFour hX hx hx1
@@ -244,13 +213,13 @@ theorem xyGenerated_of_le_of_isXYBalanced (hX : IsKleinFour X) (hY : IsKleinFour
       set D : Subgroup G := K ⊓ C x ⊓ C y with hD
       have hDK : D ≤ K := inf_le_left.trans inf_le_left
       have hDA : X ⊔ Y ≤ normalizer (D : Set G) := fun g hg =>
-        inf_normalizer_le_normalizer_inf ⟨hAKC x (mem_sup_left hx) hg,
-          hAC y (mem_sup_right hy) hg⟩
+        inf_normalizer_le_normalizer_inf ⟨hAKC x (Subgroup.mem_sup_left hx) hg,
+          hAC y (Subgroup.mem_sup_right hy) hg⟩
       have h1 := hbal.b₁ x hx hx1 D (inf_le_left.trans inf_le_right) (hDodd D hDK) hDA
       have h2 := hbal.b₂ y hy hy1 D inf_le_right (hDodd D hDK) hDA
-      have hux : u ∈ O (C x) := h1 (mem_sup_left (commutator_mono le_rfl
+      have hux : u ∈ O (C x) := h1 (Subgroup.mem_sup_left (commutator_mono le_rfl
         ((zpowers_le).mpr hx') (hinvcomm D hDK hu (hXinv x' hx' hx'z))))
-      have huy : u ∈ O (C y) := h2 (mem_sup_left (commutator_mono le_rfl
+      have huy : u ∈ O (C y) := h2 (Subgroup.mem_sup_left (commutator_mono le_rfl
         ((zpowers_le).mpr hy') (hinvcomm D hDK hu (hYinv y' hy' hy'z))))
       exact ⟨⟨hDK hu, hux⟩, huy⟩)
     (fun x hx hx1 y hy hy1 => by
@@ -258,31 +227,31 @@ theorem xyGenerated_of_le_of_isXYBalanced (hX : IsKleinFour X) (hY : IsKleinFour
       · intro u hu hYinv
         obtain ⟨y', hy', hy'z⟩ := exists_mem_not_mem_zpowers_of_isKleinFour hY hy hy1
         obtain ⟨huL, huy⟩ := mem_inf.mp hu
-        have hKx := hAKC x (mem_sup_left hx)
+        have hKx := hAKC x (Subgroup.mem_sup_left hx)
         have hL1 : ⁅K ⊓ C x, Y⁆ ≤ K ⊓ C x :=
           le_normalizer_iff_commutator_le_left.mp (le_sup_right.trans hKx)
-        have huKx : u ∈ K ⊓ C x := hL1 (commutator_self_le' _ huL)
+        have huKx : u ∈ K ⊓ C x := hL1 (sd_commutator_self_le _ huL)
         have hux : u ∈ O (C x) := hbal.b₁ x hx hx1 (K ⊓ C x) inf_le_right
-          (hDodd _ inf_le_left) hKx (mem_sup_right huL)
-        have hKy := hAKC y (mem_sup_right hy)
+          (hDodd _ inf_le_left) hKx (Subgroup.mem_sup_right huL)
+        have hKy := hAKC y (Subgroup.mem_sup_right hy)
         have huKy : u ∈ K ⊓ C y := mem_inf.mpr ⟨(mem_inf.mp huKx).1, huy⟩
         have huy' : u ∈ O (C y) := hbal.b₂ y hy hy1 (K ⊓ C y) inf_le_right
-          (hDodd _ inf_le_left) hKy (mem_sup_left (commutator_mono le_rfl
+          (hDodd _ inf_le_left) hKy (Subgroup.mem_sup_left (commutator_mono le_rfl
             ((zpowers_le).mpr hy') (hinvcomm _ inf_le_left huKy (hYinv y' hy' hy'z))))
         exact ⟨⟨(mem_inf.mp huKx).1, hux⟩, huy'⟩
       · intro u hu hXinv
         obtain ⟨x', hx', hx'z⟩ := exists_mem_not_mem_zpowers_of_isKleinFour hX hx hx1
         obtain ⟨huL, hux⟩ := mem_inf.mp hu
-        have hKy := hAKC y (mem_sup_right hy)
+        have hKy := hAKC y (Subgroup.mem_sup_right hy)
         have hL1 : ⁅K ⊓ C y, X⁆ ≤ K ⊓ C y :=
           le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans hKy)
-        have huKy : u ∈ K ⊓ C y := hL1 (commutator_self_le' _ huL)
+        have huKy : u ∈ K ⊓ C y := hL1 (sd_commutator_self_le _ huL)
         have huy : u ∈ O (C y) := hbal.b₂ y hy hy1 (K ⊓ C y) inf_le_right
-          (hDodd _ inf_le_left) hKy (mem_sup_right huL)
-        have hKx := hAKC x (mem_sup_left hx)
+          (hDodd _ inf_le_left) hKy (Subgroup.mem_sup_right huL)
+        have hKx := hAKC x (Subgroup.mem_sup_left hx)
         have huKx : u ∈ K ⊓ C x := mem_inf.mpr ⟨(mem_inf.mp huKy).1, hux⟩
         have hux' : u ∈ O (C x) := hbal.b₁ x hx hx1 (K ⊓ C x) inf_le_right
-          (hDodd _ inf_le_left) hKx (mem_sup_left (commutator_mono le_rfl
+          (hDodd _ inf_le_left) hKx (Subgroup.mem_sup_left (commutator_mono le_rfl
             ((zpowers_le).mpr hx') (hinvcomm _ inf_le_left huKx (hXinv x' hx' hx'z))))
         exact ⟨⟨(mem_inf.mp huKy).1, hux'⟩, huy⟩)
     (fun p P hp hPp hPK hPA hPgen Q hQP hQA => by
@@ -340,8 +309,8 @@ theorem le_inf_centralizer_sup_commutator {D : Subgroup G} (hD : Odd (Nat.card D
     (OddInversion.odd_involution_product_decomposition hD ht htD).1.surjOn hd
   simp only at hcj
   rw [← hcj]
-  exact mul_mem (mem_sup_left hc)
-    (mem_sup_right (mem_commutator_zpowers_of_conj_eq_inv hD hj.1 hj.2))
+  exact mul_mem (Subgroup.mem_sup_left hc)
+    (Subgroup.mem_sup_right (mem_commutator_zpowers_of_conj_eq_inv hD hj.1 hj.2))
 
 theorem le_iSup_inf_centralizer {D Z : Subgroup G} (hD : Odd (Nat.card D)) (hZ : IsKleinFour Z)
     (hZD : Z ≤ normalizer (D : Set G)) :
@@ -384,14 +353,6 @@ theorem mem_centralizer_of_isKleinFour {Z' : Subgroup G} (hZ' : IsKleinFour Z') 
   calc z' * z'' * g = z' * (g * z'') := by rw [mul_assoc, h2]
     _ = g * (z' * z'') := by rw [← mul_assoc, ← h1, mul_assoc]
 
-omit [Finite G] in
-theorem mem_centralizer_sup_of {Z Z' : Subgroup G} {g : G} (h : g ∈ centralizer (Z : Set G))
-    (h' : g ∈ centralizer (Z' : Set G)) : g ∈ centralizer ((Z ⊔ Z' : Subgroup G) : Set G) := by
-  have : zpowers g ≤ centralizer ((Z ⊔ Z' : Subgroup G) : Set G) :=
-    le_centralizer_iff.mpr (sup_le (le_centralizer_iff.mp ((zpowers_le).mpr h))
-      (le_centralizer_iff.mp ((zpowers_le).mpr h')))
-  exact this (mem_zpowers g)
-
 theorem commutator_O_inf_centralizer_le_of {A W Z Z' : Subgroup G}
     (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hZZ' : Z ⊔ Z' = A)
     (hb : ∀ z' ∈ Z', z' ≠ 1 → ∀ D : Subgroup G, D ≤ C z' → Odd (Nat.card D) →
@@ -405,7 +366,7 @@ theorem commutator_O_inf_centralizer_le_of {A W Z Z' : Subgroup G}
   have hZ'A : Z' ≤ A := hZZ' ▸ le_sup_right
   have hDodd := card_O_odd L
   have hAL : A ≤ L := fun g hg => mem_centralizer_iff.mpr fun h hh => hAab h (hZA hh) g hg
-  have hAD : A ≤ normalizer (O L : Set G) := hAL.trans (le_normalizer_O L)
+  have hAD : A ≤ normalizer (O L : Set G) := hAL.trans (G4c.le_normalizer_O L)
   have hDL : O L ≤ L := map_subtype_le _
   have hLz : L ≤ C z := centralizer_le (Set.singleton_subset_iff.mpr hz)
   have hcz : z'' * z' = z' * z'' := hAab _ (hZ'A hz'') _ (hZ'A hz')
@@ -417,12 +378,12 @@ theorem commutator_O_inf_centralizer_le_of {A W Z Z' : Subgroup G}
   have hz''D' := hAD' (hZ'A hz'')
   refine le_trans (le_inf (le_inf ?_ ?_) ?_) (hgen z' hz' hz'1)
   · exact (commutator_mono inf_le_right ((zpowers_le).mpr
-      (mem_centralizer_singleton_iff.mpr hcz))).trans (commutator_self_le' _)
+      (mem_centralizer_singleton_iff.mpr hcz))).trans (sd_commutator_self_le _)
   · refine le_trans (le_inf ?_ ?_) h413
     · exact (le_normalizer_iff_commutator_le_left.mp ((zpowers_le).mpr hz''D')).trans
         inf_le_left
     · exact (commutator_mono (inf_le_left.trans (hDL.trans hLz))
-        ((zpowers_le).mpr (hLz (hAL (hZ'A hz''))))).trans (commutator_self_le' _)
+        ((zpowers_le).mpr (hLz (hAL (hZ'A hz''))))).trans (sd_commutator_self_le _)
   · exact (commutator_mono le_rfl ((zpowers_le).mpr hz'')).trans
       (hb z' hz' hz'1 _ inf_le_right hD'odd hAD')
 
@@ -439,13 +400,13 @@ theorem O_centralizer_le_normalizer_of {A W Z Z' : Subgroup G} (hZ' : IsKleinFou
   have hZ'A : Z' ≤ A := hZZ' ▸ le_sup_right
   have hDodd := card_O_odd L
   have hAL : A ≤ L := fun g hg => mem_centralizer_iff.mpr fun h hh => hAab h (hZA hh) g hg
-  have hAD : A ≤ normalizer (O L : Set G) := hAL.trans (le_normalizer_O L)
+  have hAD : A ≤ normalizer (O L : Set G) := hAL.trans (G4c.le_normalizer_O L)
   have hDL : O L ≤ L := map_subtype_le _
   refine (le_iSup_inf_centralizer hDodd hZ' (hZ'A.trans hAD)).trans
     (iSup_le fun z' => iSup_le fun hz' => iSup_le fun hz'1 => ?_)
   obtain ⟨z'', hz'', hz''z⟩ := exists_mem_not_mem_zpowers_of_isKleinFour hZ' hz' hz'1
   have hz''1 : z'' ≠ 1 := fun h => hz''z (h ▸ one_mem _)
-  have hz''2 : orderOf z'' = 2 := orderOf_eq_two_of_isKleinFour hZ' hz'' hz''1
+  have hz''2 : orderOf z'' = 2 := orderOf_eq_two_of_kleinFour hZ' hz'' hz''1
   have hD'odd : Odd (Nat.card (O L ⊓ C z' : Subgroup G)) :=
     hDodd.of_dvd_nat (card_dvd_of_le inf_le_left)
   have hz''D' : z'' ∈ normalizer ((O L ⊓ C z' : Subgroup G) : Set G) :=
@@ -459,7 +420,7 @@ theorem O_centralizer_le_normalizer_of {A W Z Z' : Subgroup G} (hZ' : IsKleinFou
     have hgz' : g * z' = z' * g := mem_centralizer_singleton_iff.mp (mem_inf.mp hg'.1).2
     have hgz'' : g * z'' = z'' * g := mem_centralizer_singleton_iff.mp hg'.2
     rw [← hZZ']
-    exact mem_centralizer_sup_of hgL
+    exact mem_centralizer_sup hgL
       (mem_centralizer_of_isKleinFour hZ' hz' hz'' hz'1 hz''z hgz' hgz'')
   · exact (commutator_O_inf_centralizer_le_of hAab hZZ' hb hz h413 hgen hz' hz'1 hz'').trans
       le_normalizer
@@ -482,7 +443,7 @@ theorem map_le_of_le_centralizer_of {A W Z Z' L₀ P : Subgroup G} {p : ℕ} (hp
   have hZA : Z ≤ A := hZZ' ▸ le_sup_left
   have hZ'A : Z' ≤ A := hZZ' ▸ le_sup_right
   have hAL : A ≤ L := fun g hg => mem_centralizer_iff.mpr fun h hh => hAab h (hZA hh) g hg
-  have hAO : A ≤ normalizer (O L : Set G) := hAL.trans (le_normalizer_O L)
+  have hAO : A ≤ normalizer (O L : Set G) := hAL.trans (G4c.le_normalizer_O L)
   have hOodd := card_O_odd L
   have hAPn : A ≤ normalizer (P : Set G) := hAP.trans (centralizer_le_normalizer _)
   obtain ⟨R, hR, hPR, hAR⟩ := CFSG.ABGTheoremB.exists_isSylowOf_normalized_ge_of_odd hp hA2 hAO
@@ -493,7 +454,7 @@ theorem map_le_of_le_centralizer_of {A W Z Z' L₀ P : Subgroup G} {p : ℕ} (hp
       intro z' hz' hz'1
       obtain ⟨z'', hz'', hz''z⟩ := exists_mem_not_mem_zpowers_of_isKleinFour hZ' hz' hz'1
       have hz''1 : z'' ≠ 1 := fun h => hz''z (h ▸ one_mem _)
-      have hz''2 : orderOf z'' = 2 := orderOf_eq_two_of_isKleinFour hZ' hz'' hz''1
+      have hz''2 : orderOf z'' = 2 := orderOf_eq_two_of_kleinFour hZ' hz'' hz''1
       have hR'odd : Odd (Nat.card (R ⊓ C z' : Subgroup G)) :=
         hRodd.of_dvd_nat (card_dvd_of_le inf_le_left)
       have hz''R' : z'' ∈ normalizer ((R ⊓ C z' : Subgroup G) : Set G) :=
@@ -530,7 +491,7 @@ theorem map_le_of_le_centralizer_of {A W Z Z' L₀ P : Subgroup G} {p : ℕ} (hp
   have hLN : L ≤ normalizer (N : Set G) := by
     refine (le_O_sup_inf_normalizer hR).trans (sup_le (le_sup_left.trans le_normalizer) ?_)
     intro g hg
-    exact mem_normalizer_sup_of (le_normalizer_O L (mem_inf.mp hg).1)
+    exact mem_normalizer_sup_of_mem (G4c.le_normalizer_O L (mem_inf.mp hg).1)
       (inf_normalizer_le_normalizer_inf ⟨le_normalizer (mem_inf.mp hg).1,
         mem_normalizer_centralizer_of (mem_inf.mp hg).2⟩)
   have hL₀N : L₀ ≤ N := by
@@ -541,7 +502,7 @@ theorem map_le_of_le_centralizer_of {A W Z Z' L₀ P : Subgroup G} {p : ℕ} (hp
     · exfalso
       have hZ'O : Z' ≤ O L := by
         intro w hw
-        have hwN : w ∈ N := mem_sup_right (mem_inf.mpr ⟨hAL (hZ'A hw),
+        have hwN : w ∈ N := Subgroup.mem_sup_right (mem_inf.mpr ⟨hAL (hZ'A hw),
           le_centralizer_iff.mp hRZ' hw⟩)
         have hmem : f ⟨w, hZ'L₀ hw⟩ ∈ (N.subgroupOf L₀).map f := ⟨⟨w, hZ'L₀ hw⟩, hwN, rfl⟩
         rw [h, mem_bot, ← MonoidHom.mem_ker, hker, mem_subgroupOf] at hmem
@@ -557,10 +518,10 @@ theorem map_le_of_le_centralizer_of {A W Z Z' L₀ P : Subgroup G} {p : ℕ} (hp
       rw [hker, mem_subgroupOf] at hk
       have e : m = (n : G) * ((n⁻¹ * ⟨m, hm⟩ : L₀) : G) := by simp
       rw [e]
-      exact mul_mem hn (mem_sup_left hk)
+      exact mul_mem hn (Subgroup.mem_sup_left hk)
   intro m hm
   obtain ⟨o, ho, c, hc, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (inf_le_left.trans (le_normalizer_O L))).1 (hL₀N hm)
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (inf_le_left.trans (G4c.le_normalizer_O L))).1 (hL₀N hm)
   rintro _ ⟨u, hu, rfl⟩
   have hcu : c * u * c⁻¹ = u := by
     have h1 := mem_centralizer_iff.mp (mem_inf.mp hc).2 u (hPR hu)
@@ -600,23 +561,7 @@ theorem covers_map_conj {H L₀ OL : Subgroup G} {g : G} (hc : Covers H L₀ OL)
     Covers (H.map (MulAut.conj g).toMonoidHom) L₀ OL := by
   have hm := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hc
   rwa [Subgroup.map_sup, Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    map_conj_eq_self_of_mem_normalizer h₀, map_conj_eq_self_of_mem_normalizer h₁] at hm
-
-private theorem odd_card_of_isPGroup' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Subgroup G}
-    (hQ : IsPGroup p Q) : Odd (Nat.card Q) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card.mp hQ)
-  rw [hk]
-  exact (hp.odd_of_ne_two hp2).pow
-
-omit [Finite G] in
-theorem exists_ne_one_of_isKleinFour' {Z : Subgroup G} (hZ : IsKleinFour Z) : ∃ z ∈ Z, z ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hle : Z ≤ ⊥ := fun z hz => (mem_bot).mpr (h z hz)
-  have h4 := hZ.card_four
-  rw [le_bot_iff.mp hle, card_bot] at h4
-  omega
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 h₀, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 h₁] at hm
 
 omit [Finite G] in
 theorem IsE16.mul_self {A : Subgroup G} (hA : IsE16 A) {a : G} (ha : a ∈ A) : a * a = 1 := by
@@ -631,7 +576,7 @@ theorem IsE16.orderOf_eq_two {A : Subgroup G} (hA : IsE16 A) {a : G} (ha : a ∈
 omit [Finite G] in
 theorem IsE16.comm {A : Subgroup G} (hA : IsE16 A) {a b : G} (ha : a ∈ A) (hb : b ∈ A) :
     a * b = b * a :=
-  CFSG.CGT.Foote81L6.TStruct.comm_of_mul_self (fun _ hx => hA.mul_self hx) ha hb
+  comm_of_sq (fun _ hx => hA.mul_self hx) ha hb
 
 end Side
 
@@ -742,7 +687,7 @@ theorem prop_6_6_of
   have hA := hd.isE16_sup hV₁ hV₂
   have hX : 𝔖.X (V₁ ⊔ V₂) = V₁ := hd.sup_inf_left hV₁.1 hV₂.1
   have hY : 𝔖.Y (V₁ ⊔ V₂) = V₂ := hd.sup_inf_right hV₁.1 hV₂.1
-  have h := h65 (V₁ ⊔ V₂) hAS hA s₁ (mem_sup_left hs₁V) (hne s₁ h₁)
+  have h := h65 (V₁ ⊔ V₂) hAS hA s₁ (Subgroup.mem_sup_left hs₁V) (hne s₁ h₁)
   rw [eq_bot_iff, ← h]
   have hle : C s₁ ⊓ O (C s₁) ⊓ O (C s₂) ≤ theta (𝔖.X (V₁ ⊔ V₂)) (𝔖.Y (V₁ ⊔ V₂)) s₁ :=
     le_xySupOf (X₀ := 𝔖.X (V₁ ⊔ V₂)) (Y₀ := 𝔖.Y (V₁ ⊔ V₂))
@@ -834,7 +779,7 @@ theorem normalizer_le_normalizer_M₀ {g : G} (hg : g ∈ normalizer (A : Set G)
     mem_normalizer_centralizer_of (𝔖.normalizer_le_normalizer_X hAS hA hg)
   have hO := normalizer_le_normalizer_O _ hM
   have hO2 := normalizer_le_normalizer_O2 _ hM
-  exact ⟨hM, hO, mem_normalizer_sup_of (mem_normalizer_commutator' hO2 hO2) hO⟩
+  exact ⟨hM, hO, mem_normalizer_sup_of_mem (mem_normalizer_commutator' hO2 hO2) hO⟩
 
 theorem normalizer_le_normalizer_N₀ {g : G} (hg : g ∈ normalizer (A : Set G)) :
     g ∈ normalizer (𝔖.N A : Set G) ∧ g ∈ normalizer (O (𝔖.N A) : Set G) ∧
@@ -843,7 +788,7 @@ theorem normalizer_le_normalizer_N₀ {g : G} (hg : g ∈ normalizer (A : Set G)
     mem_normalizer_centralizer_of (𝔖.normalizer_le_normalizer_Y hAS hA hg)
   have hO := normalizer_le_normalizer_O _ hN
   have hO2 := normalizer_le_normalizer_O2 _ hN
-  exact ⟨hN, hO, mem_normalizer_sup_of (mem_normalizer_commutator' hO2 hO2) hO⟩
+  exact ⟨hN, hO, mem_normalizer_sup_of_mem (mem_normalizer_commutator' hO2 hO2) hO⟩
 
 omit hAS hA in
 include 𝔖 in
@@ -856,7 +801,7 @@ theorem ne_top_of_isPLocal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Subgrou
   obtain ⟨Q, hQ1, hQp, rfl⟩ := hH
   intro htop
   have hQn : Q.Normal := normalizer_eq_top_iff.mp htop
-  have hle : Q ≤ CFSG.oddCore G := le_sSup ⟨hQn, odd_card_of_isPGroup' hp hp2 hQp⟩
+  have hle : Q ≤ CFSG.oddCore G := le_sSup ⟨hQn, odd_card_of_pgroup_ne_two hp hp2 hQp⟩
   rw [𝔖.oddCore_eq_bot] at hle
   exact hQ1 (le_bot_iff.mp hle)
 
@@ -882,7 +827,7 @@ theorem map_le_WA_of_not_le_centralizer
   set H' := H.map (MulAut.conj g).toMonoidHom with hH'def
   have hPH' : P ≤ H' := hPR'.trans (hgR ▸ map_mono hRH)
   have hAH' : A ≤ H' := by
-    rw [← map_conj_eq_self_of_mem_normalizer hg]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg]
     exact map_mono hAH
   have hH'ne : H' ≠ ⊤ := by
     intro htop
@@ -898,10 +843,10 @@ theorem map_le_WA_of_not_le_centralizer
   have hH'M := covers_map_conj hHM hgM₀ hgOM
   have hH'N := covers_map_conj hHN hgN₀ hgON
   have hPO : P ≤ O H' :=
-    (h414 H' hH'ne hAH' hH'M hH'N P hPH' (odd_card_of_isPGroup' hp hp2 hPp) hAP).mp hPgen
+    (h414 H' hH'ne hAH' hH'M hH'N P hPH' (odd_card_of_pgroup_ne_two hp hp2 hPp) hAP).mp hPgen
   have hOH'W : O H' ≤ 𝔖.WA A := by
     have hgen := (h414 H' hH'ne hAH' hH'M hH'N (O H') (map_subtype_le _) (card_O_odd H')
-      (hAH'.trans (le_normalizer_O H'))).mpr le_rfl
+      (hAH'.trans (G4c.le_normalizer_O H'))).mpr le_rfl
     refine hgen.le.trans (xySupOf_le (X₀ := 𝔖.X A) (Y₀ := 𝔖.Y A)
       fun x hx hx1 y hy hy1 => ?_)
     exact (le_inf (le_inf ((inf_le_left.trans inf_le_right).trans (map_subtype_le _))
@@ -914,25 +859,25 @@ theorem map_le_WA_of_not_le_centralizer
     have hm' : m ∈ O L ⊔ (H' ⊓ L₀) := by
       rw [sup_comm]
       exact hcov hm
-    obtain ⟨o, ho, h, hh, rfl⟩ := (mem_sup_iff_of_le_normalizer
-      (inf_le_right.trans (hL₀L.trans (le_normalizer_O L)))).1 hm'
+    obtain ⟨o, ho, h, hh, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (inf_le_right.trans (hL₀L.trans (G4c.le_normalizer_O L)))).1 hm'
     rintro _ ⟨u, hu, rfl⟩
     have hhu : h * u * h⁻¹ ∈ 𝔖.WA A :=
-      hOH'W ((mem_normalizer_iff.mp (le_normalizer_O H' (mem_inf.mp hh).1) u).1 (hPO hu))
+      hOH'W ((mem_normalizer_iff.mp (G4c.le_normalizer_O H' (mem_inf.mp hh).1) u).1 (hPO hu))
     have e : (MulAut.conj (o * h)).toMonoidHom u = o * (h * u * h⁻¹) * o⁻¹ := by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     rw [e]
     exact (mem_normalizer_iff.mp (hOW ho) _).1 hhu
   have hM₀M : 𝔖.M₀ A ≤ 𝔖.M A :=
-    sup_le (commutator_self_le' _ |>.trans (map_subtype_le _)) (map_subtype_le _)
+    sup_le (sd_commutator_self_le _ |>.trans (map_subtype_le _)) (map_subtype_le _)
   have hN₀N : 𝔖.N₀ A ≤ 𝔖.N A :=
-    sup_le (commutator_self_le' _ |>.trans (map_subtype_le _)) (map_subtype_le _)
+    sup_le (sd_commutator_self_le _ |>.trans (map_subtype_le _)) (map_subtype_le _)
   exact ⟨key hM₀M hH'M hOM, key hN₀N hH'N hON⟩
 
 theorem M_ne_top : 𝔖.M A ≠ ⊤ := by
   intro htop
-  obtain ⟨x, hx, hx1⟩ := exists_ne_one_of_isKleinFour' (𝔖.isKleinFour_X hAS hA)
+  obtain ⟨x, hx, hx1⟩ := exists_ne_one_of_isKleinFour (𝔖.isKleinFour_X hAS hA)
   obtain ⟨u, hu, hu2, hu1, hux⟩ := 𝔖.decomp.dih₁.exists_involution_ne x
   obtain ⟨g, hg⟩ := isConj_iff.mp (𝔖.fusion.conj₁ x hx.2 u hu (hA.orderOf_eq_two hx.1 hx1)
     (orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1))
@@ -943,7 +888,7 @@ theorem M_ne_top : 𝔖.M A ≠ ⊤ := by
 
 theorem N_ne_top : 𝔖.N A ≠ ⊤ := by
   intro htop
-  obtain ⟨y, hy, hy1⟩ := exists_ne_one_of_isKleinFour' (𝔖.isKleinFour_Y hAS hA)
+  obtain ⟨y, hy, hy1⟩ := exists_ne_one_of_isKleinFour (𝔖.isKleinFour_Y hAS hA)
   obtain ⟨u, hu, hu2, hu1, huy⟩ := 𝔖.decomp.isDih₂.exists_involution_ne y
   obtain ⟨g, hg⟩ := isConj_iff.mp (𝔖.fusion.conj₂ y hy.2 u hu (hA.orderOf_eq_two hy.1 hy1)
     (orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1))
@@ -1012,21 +957,21 @@ theorem prop_6_3_of
   have hAM : A ≤ 𝔖.M A := fun g hg => mem_centralizer_iff.mpr fun h hh => hAab h (hXA hh) g hg
   have hAN : A ≤ 𝔖.N A := fun g hg => mem_centralizer_iff.mpr fun h hh => hAab h (hYA hh) g hg
   have hM₀M : 𝔖.M₀ A ≤ 𝔖.M A :=
-    sup_le (commutator_self_le' _ |>.trans (map_subtype_le _)) (map_subtype_le _)
+    sup_le (sd_commutator_self_le _ |>.trans (map_subtype_le _)) (map_subtype_le _)
   have hN₀N : 𝔖.N₀ A ≤ 𝔖.N A :=
-    sup_le (commutator_self_le' _ |>.trans (map_subtype_le _)) (map_subtype_le _)
+    sup_le (sd_commutator_self_le _ |>.trans (map_subtype_le _)) (map_subtype_le _)
   have hOM₀ : O (𝔖.M A) ≤ 𝔖.M₀ A := le_sup_right
   have hON₀ : O (𝔖.N A) ≤ 𝔖.N₀ A := le_sup_right
   have hcovM : Covers (𝔖.M A) (𝔖.M₀ A) (O (𝔖.M A)) := fun m hm =>
-    mem_sup_left (mem_inf.mpr ⟨hM₀M hm, hm⟩)
+    Subgroup.mem_sup_left (mem_inf.mpr ⟨hM₀M hm, hm⟩)
   have hcovN : Covers (𝔖.N A) (𝔖.N₀ A) (O (𝔖.N A)) := fun m hm =>
-    mem_sup_left (mem_inf.mpr ⟨hN₀N hm, hm⟩)
+    Subgroup.mem_sup_left (mem_inf.mpr ⟨hN₀N hm, hm⟩)
   have h413M : ∀ x ∈ 𝔖.X A, x ≠ 1 → O (𝔖.M A) ⊓ C x ≤ O (C x) := fun x hx hx1 =>
     (h413 _ (𝔖.M_ne_top hAS hA)).1 hcovM x hx hx1 (hAM (hXA hx))
   have h413N : ∀ y ∈ 𝔖.Y A, y ≠ 1 → O (𝔖.N A) ⊓ C y ≤ O (C y) := fun y hy hy1 =>
     (h413 _ (𝔖.N_ne_top hAS hA)).2 hcovN y hy hy1 (hAN (hYA hy))
-  obtain ⟨x₀, hx₀, hx₀1⟩ := exists_ne_one_of_isKleinFour' hX
-  obtain ⟨y₀, hy₀, hy₀1⟩ := exists_ne_one_of_isKleinFour' hY
+  obtain ⟨x₀, hx₀, hx₀1⟩ := exists_ne_one_of_isKleinFour hX
+  obtain ⟨y₀, hy₀, hy₀1⟩ := exists_ne_one_of_isKleinFour hY
   have hbY : ∀ y ∈ 𝔖.Y A, y ≠ 1 → ∀ D : Subgroup G, D ≤ C y → Odd (Nat.card D) →
       A ≤ normalizer (D : Set G) → ⁅D, 𝔖.Y A⁆ ≤ O (C y) := fun y hy hy1 D hD hDo hDA =>
     le_sup_left.trans (h411.2 y hy hy1 D hD hDo hDA)
@@ -1105,7 +1050,7 @@ theorem prop_6_3_of
           hK.card_four, hker, Nat.card_congr (subgroupOfEquivOfLe hON₀).toEquiv]
       have hS₁N₀ : 𝔖.S₁ ≤ 𝔖.N₀ A := h48.2.1.le
       have hS₁N : 𝔖.S₁ ≤ normalizer (O (𝔖.N A) : Set G) :=
-        (hS₁N₀.trans hN₀N).trans (le_normalizer_O _)
+        (hS₁N₀.trans hN₀N).trans (G4c.le_normalizer_O _)
       have hS₁O : O (𝔖.N A) ⊓ 𝔖.S₁ = ⊥ := by
         rw [eq_bot_iff]
         intro g hg
@@ -1117,7 +1062,7 @@ theorem prop_6_3_of
           exact hg
         · exact absurd (h1.trans (card_dvd_of_le inf_le_left)) (Nat.two_dvd_ne_zero.mpr
             (Nat.odd_iff.mp (card_O_odd _)))
-      have hsupcard := CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hS₁N hS₁O
+      have hsupcard := inv_card_sup hS₁N hS₁O
       have h4 := 𝔖.decomp.dih₁.four_le_card
       have hOpos : 0 < Nat.card (O (𝔖.N A)) := Nat.card_pos
       have hle : O (𝔖.N A) ⊔ 𝔖.S₁ ≤ 𝔖.N₀ A := sup_le hON₀ hS₁N₀
@@ -1188,9 +1133,9 @@ theorem prop_6_4_of
   obtain ⟨hMK, hNK, hNA⟩ := 𝔖.prop_6_3_of hAS hA h47 h48 h410 h411 h413 h414 h46 h54 h520 hW
   have hWodd := 𝔖.prop_6_2_of hAS hA h410 h411 h520
   have hM₀M : 𝔖.M₀ A ≤ 𝔖.M A :=
-    sup_le (commutator_self_le' _ |>.trans (map_subtype_le _)) (map_subtype_le _)
+    sup_le (sd_commutator_self_le _ |>.trans (map_subtype_le _)) (map_subtype_le _)
   have hN₀N : 𝔖.N₀ A ≤ 𝔖.N A :=
-    sup_le (commutator_self_le' _ |>.trans (map_subtype_le _)) (map_subtype_le _)
+    sup_le (sd_commutator_self_le _ |>.trans (map_subtype_le _)) (map_subtype_le _)
   have hKne : normalizer (𝔖.WA A : Set G) ≠ ⊤ := by
     intro htop
     have hle : 𝔖.WA A ≤ CFSG.oddCore G := le_sSup ⟨normalizer_eq_top_iff.mp htop, hWodd⟩
@@ -1206,7 +1151,7 @@ theorem prop_6_4_of
   have hNS : normalizer ((𝔖.S : Subgroup G) : Set G) ≤ normalizer (𝔖.WA A : Set G) := by
     intro g hg
     have hBS : A.map (MulAut.conj g).toMonoidHom ≤ 𝔖.S := by
-      rw [← map_conj_eq_self_of_mem_normalizer hg]
+      rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg]
       exact map_mono hAS
     obtain ⟨s, hs, hsB⟩ := Sec3Setting.lemma_3_1 𝔖.toSec3Setting A _ hAS hBS hA
       (hA.map _ (MulAut.conj g).injective) g rfl

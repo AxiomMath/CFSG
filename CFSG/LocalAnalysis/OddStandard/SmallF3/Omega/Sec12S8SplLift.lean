@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8SplCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,24 +22,24 @@ private lemma s8_k4_lift_step1 {H : Type} [Group H] {V1 : Subgroup H}
     rw [← hx s hs, hsv]
     group
   have hfix : permVec p s = s :=
-    hφ.eq_of_eq' (s8_isEvenVec_permVec p hs) hs hperm_eq
+    hφ.eq_of_eq' (kl_even_perm p hs) hs hperm_eq
   obtain ⟨u, hu, hueq⟩ := hfree s hs hfix
   refine ⟨u, hu, ?_⟩
   have hw : φ (permVec p u) = x⁻¹ * φ u * x := by
-    have h := hx (permVec p u) (s8_isEvenVec_permVec p hu)
+    have h := hx (permVec p u) (kl_even_perm p hu)
     rw [hp u] at h
     calc φ (permVec p u) = x⁻¹ * (x * φ (permVec p u) * x⁻¹) * x := by group
       _ = x⁻¹ * φ u * x := by rw [h]
   have hzero : s + permVec p u + u = 0 := by
-    rw [hueq, add_assoc u (permVec p u) (permVec p u), s8_add_self (permVec p u), add_zero,
-      s8_add_self u]
+    rw [hueq, add_assoc u (permVec p u) (permVec p u), pact_add_self (permVec p u), add_zero,
+      pact_add_self u]
   calc (x * φ u) * (x * φ u)
       = (x * x) * (x⁻¹ * φ u * x) * φ u := by group
     _ = φ s * φ (permVec p u) * φ u := by rw [← hsv, ← hw]
     _ = φ (s + permVec p u) * φ u := by
-      rw [← hφ.mul s (permVec p u) hs (s8_isEvenVec_permVec p hu)]
+      rw [← hφ.mul s (permVec p u) hs (kl_even_perm p hu)]
     _ = φ (s + permVec p u + u) := by
-      rw [← hφ.mul (s + permVec p u) u (s8_isEvenVec_add hs (s8_isEvenVec_permVec p hu)) hu]
+      rw [← hφ.mul (s + permVec p u) u (kl_even_add hs (kl_even_perm p hu)) hu]
     _ = φ 0 := by rw [hzero]
     _ = 1 := hφ.map_zero'
 
@@ -122,11 +123,11 @@ theorem s8_k4_lift {H : Type} [Group H] {V1 : Subgroup H} (hn : V1.Normal)
         _ = c⁻¹ := by rw [hcinv_eq]
     rw [h, hcinv]
   have hra : permVec s8Pa r = r :=
-    hφ.eq_of_eq' (s8_isEvenVec_permVec s8Pa hr) hr (by
+    hφ.eq_of_eq' (kl_even_perm s8Pa hr) hr (by
       rw [← ha1act r hr, hrc]
       exact haca)
   have hrb : permVec s8Pb r = r :=
-    hφ.eq_of_eq' (s8_isEvenVec_permVec s8Pb hr) hr (by
+    hφ.eq_of_eq' (kl_even_perm s8Pb hr) hr (by
       rw [← hb1act r hr, hrc]
       exact hbcb)
   obtain ⟨z, hz, hzfix, hzr⟩ := s8_fin_free_ab' r hr hra hrb
@@ -157,7 +158,7 @@ theorem s8_k4_lift {H : Type} [Group H] {V1 : Subgroup H} (hn : V1.Normal)
       _ = c * b1 := by rw [← hc_eq]
   have hrp : r + permVec s8Pa z = z := by
     rw [hzr, add_assoc z (permVec s8Pa z) (permVec s8Pa z),
-      s8_add_self (permVec s8Pa z), add_zero]
+      pact_add_self (permVec s8Pa z), add_zero]
   have ha'b' : a1 * (b1 * φ z) * a1⁻¹ = b1 * φ z := by
     calc a1 * (b1 * φ z) * a1⁻¹
         = (a1 * b1 * a1⁻¹) * (a1 * φ z * a1⁻¹) := by group
@@ -165,7 +166,7 @@ theorem s8_k4_lift {H : Type} [Group H] {V1 : Subgroup H} (hn : V1.Normal)
       _ = (φ r * b1) * φ (permVec s8Pa z) := by rw [← hrc]
       _ = b1 * (φ r * φ (permVec s8Pa z)) := by rw [hb1phi]; group
       _ = b1 * φ (r + permVec s8Pa z) := by
-        rw [← hφ.mul r (permVec s8Pa z) hr (s8_isEvenVec_permVec s8Pa hz)]
+        rw [← hφ.mul r (permVec s8Pa z) hr (kl_even_perm s8Pa hz)]
       _ = b1 * φ z := by rw [hrp]
   refine ⟨a1, b1 * φ z, ha1mem, hb'mem, ha1sq, hb'sq, ?_⟩
   exact mul_inv_eq_iff_eq_mul.mp ha'b'

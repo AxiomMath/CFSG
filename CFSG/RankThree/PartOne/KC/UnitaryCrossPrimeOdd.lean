@@ -15,18 +15,6 @@ open scoped commutatorElement
 variable {ℓ f n p : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
   {x : gramSU h (idGram K n)}
 
-theorem conj_mem_inSubgroup_core {G : Type*} [Group G] (q : ℕ) (C : Subgroup G) {g s : G}
-    (hg : g ∈ C) (hs : s ∈ CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C) :
-    g * s * g⁻¹ ∈ CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C := by
-  obtain ⟨s', hs', rfl⟩ := hs
-  refine ⟨⟨g, hg⟩ * s' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  exact (inferInstance : (CFSG.RankThree.LocalRank.aschbacherSolvableCore q C).Normal).conj_mem
-    s' hs' ⟨g, hg⟩
-
-theorem inSubgroup_core_le {G : Type*} [Group G] (q : ℕ) (C : Subgroup G) :
-    CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C ≤ C :=
-  Subgroup.map_subtype_le _
-
 section Odd
 
 variable (L : LiftData h n p x)
@@ -74,14 +62,14 @@ theorem LiftData.commutator_mem_odd [DecidableEq (primaryFactors (idEnd x))] (hp
   have hfin : Finite (primeFormP h (idGram K n)) := finite_primeFormP
   have S := L.projSetting B hB
   have haCB : a ∈ B ⊓ idStab x := hAB ha
-  have hsCB : s ∈ B ⊓ idStab x := inSubgroup_core_le p _ hs
+  have hsCB : s ∈ B ⊓ idStab x := KCSpComm.inSubgroup_core_le p _ hs
   have hsa : ⁅s, a⁆ ∈ CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore p)
       (B ⊓ idStab x) := by
-    have h1 := conj_mem_inSubgroup_core p _ haCB (inv_mem hs)
+    have h1 := KCSpComm.conj_mem_inSubgroup_core p _ haCB (inv_mem hs)
     have h2 : ⁅s, a⁆ = s * (a * s⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
     rw [h2]
     exact mul_mem hs h1
-  have hsaCB : ⁅s, a⁆ ∈ B ⊓ idStab x := inSubgroup_core_le p _ hsa
+  have hsaCB : ⁅s, a⁆ ∈ B ⊓ idStab x := KCSpComm.inSubgroup_core_le p _ hsa
   have hsaD : ⁅s, a⁆ ∈ primeFormD h (idGram K n) :=
     commutator_mem_primeFormD L.three_le L.four_le s a
   have hC1 : idCentralizerD h (primeFormConjHom h (idGram K n) (liftUnitary x)) =

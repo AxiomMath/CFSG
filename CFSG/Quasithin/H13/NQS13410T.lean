@@ -160,7 +160,7 @@ theorem card_a6P2 : Nat.card ↥a6P2 = 24 := by
 theorem a6P2_le_of {Y : Subgroup (Perm (Fin 6))} (hYA : Y ≤ alternatingGroup (Fin 6))
     (hD : a6D ≤ Y) (hY : ¬ Y ≤ stab45) : a6P2 ≤ Y := by
   have hw : ∃ w ∈ Y, w ∈ a6P2 ∧ w ∉ a6D := by
-    obtain ⟨g, hgY, hgP⟩ := IsConcreteLE.not_le_iff_exists.1 hY
+    obtain ⟨g, hgY, hgP⟩ := not_le_iff_exists_mem_notMem.1 hY
     have hg1 : Perm.sign g = 1 := Perm.mem_alternatingGroup.1 (hYA hgY)
     by_cases hg2 : g ∈ a6P2list
     · exact ⟨g, hgY, hg2, fun h => hgP (a6D_le_stab45 g h)⟩
@@ -184,13 +184,7 @@ theorem a6P2_le_of {Y : Subgroup (Perm (Fin 6))} (hYA : Y ≤ alternatingGroup (
   · exact (relIndex_eq_one.mp hb).trans inf_le_left
   · exact absurd (relIndex_eq_one.mp ha (mem_inf.2 ⟨hwY, hwP⟩)) hwD
 
-theorem act4f_e0123_of_inD6 : ∀ σ : Perm (Fin 6), InD6 σ → act4f σ e0123 = e0123 := by
-  decide +kernel
-
 theorem permAct_e45_of_inD6 : ∀ σ : Perm (Fin 6), InD6 σ → G6.permAct 6 σ e45 = e45 := by
-  decide +kernel
-
-theorem pres45_of_act4f_fix : ∀ σ : Perm (Fin 6), act4f σ e0123 = e0123 → U3.Pres45 σ := by
   decide +kernel
 
 theorem pres45_of_permAct_fix : ∀ σ : Perm (Fin 6), G6.permAct 6 σ e45 = e45 → U3.Pres45 σ := by

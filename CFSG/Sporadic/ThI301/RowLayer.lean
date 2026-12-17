@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.Sporadic.Th.Recog.MFactsB.CentT
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -20,22 +21,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 CFSG.Sporadic.Th.Recog CFSG.Sporadic
   CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
   CFSG.LocalAnalysis.GLTheoremA.S8 CFSG.LocalAnalysis.GLTheoremA.H301
 
-
-theorem orderOf_z : orderOf Max3.z = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact Max3.z_mul_self) Max3.z_ne_one
-
-theorem eq_one_or_eq_z_of_mem_zpowers {x : J} (hx : x ∈ Subgroup.zpowers Max3.z) :
-    x = 1 ∨ x = Max3.z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, orderOf_z]
-  have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by
-    have := Int.emod_two_eq_zero_or_one k
-    simpa using this
-  rcases hk with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem z_comm {q : J} (hq : q ∈ Max3.Q) : q * Max3.z = Max3.z * q := by
   have hz : (⟨Max3.z, Max3.z_mem_Q⟩ : Max3.Q) ∈ Subgroup.center Max3.Q := by
@@ -142,7 +127,7 @@ theorem glaPLayer_eq_bot_of_le {H : Subgroup J}
 
 theorem row_K : rowKOf Row.th.prime (hswJ 6) Max3.Q = ⊥ := by
   refine glaPLayer_eq_bot_of_le fun g hg => ⟨mem_M_of_mem_normalizer (Subgroup.mem_inf.1 hg).2, ?_⟩
-  have hgx := CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le Row.th.prime
+  have hgx := HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le Row.th.prime
     (Subgroup.centralizer ({hswJ 6} : Set J)) (Subgroup.mem_inf.1 hg).1
   exact (Subgroup.mem_centralizer_singleton_iff (G := ↥J)).1 hgx
 
@@ -184,7 +169,7 @@ theorem mul_comm_or {x y : J} (hx : x ∈ Max3.Q) (hy : y ∈ Max3.Q) :
   have h := CFSG.Certificates.ExtraspecialNF.nf_mul_comm Max3.symplectic_rel
     (fun i j => Max3.c_symm j i)
     (CFSG.Certificates.ExtraspecialNF.Rel.diag_eq_zero Max3.symplectic_rel Max3.z_ne_one) s s' v w
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one
       (CFSG.Certificates.ExtraspecialNF.bil Max3.c v w) with hb | hb
   · left
     rw [hb, ZMod.val_zero, pow_zero, mul_one] at h
@@ -192,26 +177,6 @@ theorem mul_comm_or {x y : J} (hx : x ∈ Max3.Q) (hy : y ∈ Max3.Q) :
   · right
     rw [hb, CFSG.Certificates.ExtraspecialNF.val_one_two, pow_one] at h
     exact h
-
-theorem commutator_mem_zpowers {x y : J} (hx : x ∈ Max3.Q) (hy : y ∈ Max3.Q) :
-    ⁅x, y⁆ ∈ Subgroup.zpowers Max3.z := by
-  rcases mul_comm_or hx hy with h | h
-  · have e : ⁅x, y⁆ = 1 := by
-      rw [commutatorElement_def, h]
-      group
-    rw [e]
-    exact Subgroup.one_mem _
-  · have hxz := z_comm hx
-    have hyz := z_comm hy
-    have e : ⁅x, y⁆ = Max3.z := by
-      rw [commutatorElement_def, h]
-      calc y * x * Max3.z * x⁻¹ * y⁻¹ = y * (x * Max3.z) * x⁻¹ * y⁻¹ := by group
-        _ = y * (Max3.z * x) * x⁻¹ * y⁻¹ := by rw [hxz]
-        _ = y * Max3.z * y⁻¹ := by group
-        _ = Max3.z * y * y⁻¹ := by rw [hyz]
-        _ = Max3.z := by group
-    rw [e]
-    exact Subgroup.mem_zpowers _
 
 theorem sq_mem_zpowers {x : J} (hx : x ∈ Max3.Q) : x ^ 2 ∈ Subgroup.zpowers Max3.z := by
   obtain ⟨s, v, rfl⟩ := Max3.mem_Q_iff.1 hx
@@ -266,11 +231,11 @@ theorem isExtraspecial_R0 : IsExtraspecialPGroup 2 ↥(rowR0Of (hswJ 6) Max3.Q) 
       by_contra hxy
       exact hcon ⟨x, hx, y, hy, hxy⟩
     have hc := Subgroup.card_le_of_le hle
-    rw [row_hR0, Nat.card_zpowers, orderOf_z] at hc
+    rw [row_hR0, Nat.card_zpowers, Th.orderOf_max3_z] at hc
     exact absurd hc (by norm_num [Row.r0exp])
   exact (CFSG.LocalAnalysis.GorensteinLyons.isExtraspecialPGroup_two_of_forall (G := ↥J)
-    (E := rowR0Of (hswJ 6) Max3.Q) h2 z_mem_R0 orderOf_z hcen
-    (fun x hx y hy => commutator_mem_zpowers (Subgroup.mem_inf.1 hx).1 (Subgroup.mem_inf.1 hy).1)
+    (E := rowR0Of (hswJ 6) Max3.Q) h2 z_mem_R0 Th.orderOf_max3_z hcen
+    (fun x hx y hy => AltQuot.comm_mem_zpowers (Subgroup.mem_inf.1 hx).1 (Subgroup.mem_inf.1 hy).1)
     (fun x hx => sq_mem_zpowers (Subgroup.mem_inf.1 hx).1) hnab).1
 
 theorem row_hR0t : IsExtraSpec2 (rowR0Of (hswJ 6) Max3.Q) := by

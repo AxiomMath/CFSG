@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412Sw
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -100,7 +103,7 @@ theorem omega_T [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
   have hzR : z ∈ conjugate (T ⊓ CxK x K) a⁻¹ := F.z_mem_four hR
   have hu' : u ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ huT
   obtain ⟨p, hp, q, hq, hpq⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj hu'
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj hu'
   have hcomm : p * q = q * p := F.core.comm_P_conj p hp q hq
   have hsq : (p * p) * (q * q) = 1 * 1 := by
     calc (p * p) * (q * q) = p * (p * q) * q := by group
@@ -109,7 +112,7 @@ theorem omega_T [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
       _ = 1 * 1 := by rw [← hpq, hu2]; simp
   obtain ⟨hp2, hq2⟩ := eq_of_mul_eq_of_inf_eq_bot F.core.P_inf_conj
     (Subgroup.mul_mem _ hp hp) (one_mem _) (Subgroup.mul_mem _ hq hq) (one_mem _) hsq
-  have hwP : a * q * a⁻¹ ∈ T ⊓ K := mem_conjugate_iff'.1 hq
+  have hwP : a * q * a⁻¹ ∈ T ⊓ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq
   have hw2 : (a * q * a⁻¹) * (a * q * a⁻¹) = 1 := by
     calc (a * q * a⁻¹) * (a * q * a⁻¹) = a * (q * q) * a⁻¹ := by group
       _ = 1 := by rw [hq2]; group
@@ -183,7 +186,7 @@ theorem omega_conj [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     ∃ m ∈ centralizer ({x} : Set G), m * (z * x) * m⁻¹ = u := by
   have huC : u ∈ centralizer ({x} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 hu.2.1
-  have hup : IsPGroup 2 ↥(zpowers u) := (isElementaryAbelian_zpowers_of_sq hu.1).isPGroup 2 _
+  have hup : IsPGroup 2 ↥(zpowers u) := (C3.Layer1.Thm1G33.elemAbelian_zpowers hu.1).isPGroup 2 _
   obtain ⟨g, hgC, hgW⟩ := Th2.exists_cj_le_of_isSylowOf hs.setup.sylowT (zpowers_le.2 huC) hup
   have hmem : g * u * g⁻¹ ∈ T := by
     refine hgW ((mem_cj_iff g _ _).2 ?_)
@@ -208,10 +211,10 @@ theorem omega_pair_false [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T 
     (h₂ : OmegaX x (z * x) u₂) (hc : u₁ * u₂ = u₂ * u₁) (h₁₂ : OmegaX x (z * x) (u₁ * u₂)) :
     False := by
   have hW : CFSG.IsElementaryAbelian 2 ↥(zpowers u₁ ⊔ zpowers u₂) :=
-    isElementaryAbelian_sup_of_commute (isElementaryAbelian_zpowers_of_sq h₁.1)
-      (isElementaryAbelian_zpowers_of_sq h₂.1) (fun a' ha b hb => by
-        rcases mem_zpowers_of_sq h₁.1 ha with rfl | rfl <;>
-          rcases mem_zpowers_of_sq h₂.1 hb with rfl | rfl
+    isElementaryAbelian_sup_of_commute (C3.Layer1.Thm1G33.elemAbelian_zpowers h₁.1)
+      (C3.Layer1.Thm1G33.elemAbelian_zpowers h₂.1) (fun a' ha b hb => by
+        rcases zpowers_cases h₁.1 ha with rfl | rfl <;>
+          rcases zpowers_cases h₂.1 hb with rfl | rfl
         · simp
         · simp
         · simp

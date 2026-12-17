@@ -18,18 +18,13 @@ open CFSG.KC.J4Q CFSG.Sporadic.J4Schreier CFSG.Sporadic.SmallF2.Native
 
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 
-private theorem row_lt' {X : Array Nat} (hX : WfN X) (i : Nat) : X[i]?.getD 0 < 2 ^ 112 := by
+public theorem row_lt' {X : Array Nat} (hX : WfN X) (i : Nat) : X[i]?.getD 0 < 2 ^ 112 := by
   by_cases h : i < X.size
   · have := hX.2 i (hX.1 ▸ h)
     rw [getElem!_pos X i h] at this
     rwa [getElem?_pos X i h, Option.getD_some]
   · rw [getElem?_neg X i h, Option.getD_none]
     exact Nat.two_pow_pos _
-
-private theorem wf_of_rows {X : Array Nat} (hs : X.size = 112) (h : ∀ i < 112, X[i]?.getD 0 < 2 ^ 112) :
-    WfN X := ⟨hs, fun i hi => by
-  have := h i hi
-  rwa [getElem?_pos X i (hs ▸ hi), Option.getD_some, ← getElem!_pos X i (hs ▸ hi)] at this⟩
 
 private theorem bit_foldr (R : Nat → Nat) (p : Nat) : ∀ l : List Nat,
     (l.foldr (fun i acc => Nat.lor (Nat.shiftLeft (R i) (128 * i)) acc) 0).testBit p =
@@ -69,7 +64,7 @@ theorem xor_enc {X Y : Array Nat} (_hX : WfN X) (_hY : WfN Y) :
   have hr : ∀ i < 112, (xorRows112 X Y)[i]?.getD 0 = X[i]?.getD 0 ^^^ Y[i]?.getD 0 := by
     intro i hi
     simp [xorRows112, hi]
-  have hW : WfN (xorRows112 X Y) := wf_of_rows (by simp [xorRows112]) fun i hi => by
+  have hW : WfN (xorRows112 X Y) := wf_of_rows_tr (by simp [xorRows112]) fun i hi => by
     rw [hr i hi]
     exact Nat.xor_lt_two_pow (row_lt' _hX i) (row_lt' _hY i)
   refine ⟨hW, ?_⟩
@@ -104,7 +99,7 @@ theorem lower_enc {X : Array Nat} (_hX : WfN X) :
   have hr : ∀ i < 112, (lowerRows X)[i]?.getD 0 = X[i]?.getD 0 % 2 ^ i := by
     intro i hi
     simp [lowerRows, hi]
-  have hW : WfN (lowerRows X) := wf_of_rows (by simp [lowerRows]) fun i hi => by
+  have hW : WfN (lowerRows X) := wf_of_rows_tr (by simp [lowerRows]) fun i hi => by
     rw [hr i hi]
     exact Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos i))
       (Nat.pow_le_pow_right (by omega) (by omega))
@@ -129,19 +124,6 @@ section Proofs
 open CFSG.KC.J4Q CFSG.Sporadic.J4Schreier CFSG.Sporadic.SmallF2.Native
 
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
-
-theorem row_lt_tr {X : Array Nat} (hX : WfN X) (i : Nat) : X[i]?.getD 0 < 2 ^ 112 := by
-  by_cases h : i < X.size
-  · have := hX.2 i (hX.1 ▸ h)
-    rw [getElem!_pos X i h] at this
-    rwa [getElem?_pos X i h, Option.getD_some]
-  · rw [getElem?_neg X i h, Option.getD_none]
-    exact Nat.two_pow_pos _
-
-theorem wf_of_rows_tr {X : Array Nat} (hs : X.size = 112)
-    (h : ∀ i < 112, X[i]?.getD 0 < 2 ^ 112) : WfN X := ⟨hs, fun i hi => by
-  have := h i hi
-  rwa [getElem?_pos X i (hs ▸ hi), Option.getD_some, ← getElem!_pos X i (hs ▸ hi)] at this⟩
 
 open CFSG.Sporadic.J4.Native (V2) in
 theorem v2N_bit (a : V2) {j : Nat} (hj : j < 128) : (v2N a).testBit j = a.testBit j := by
@@ -174,14 +156,9 @@ theorem wfA_map {X : Array Nat} (hX : WfN X) : WfA (X.map ofN) := by
   refine ⟨by rw [Array.size_map, hX.1], Array.all_eq_true.mpr fun i hi => ?_⟩
   rw [Array.getElem_map]
   have hi' : i < X.size := by simpa using hi
-  have := row_lt_tr hX i
+  have := row_lt' hX i
   rw [getElem?_pos X i hi', Option.getD_some] at this
   exact wf_ofN this
-
-theorem encN_eq_encR {X : Array Nat} (hX : WfN X) : encN X = encR (X.map ofN) := by
-  apply Nat.eq_of_testBit_eq
-  intro p
-  rw [encN_bit hX, encR_bit, mapRow_bit X _ (Nat.mod_lt _ (by omega))]
 
 theorem tr_enc_proved (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat}
     (_hX : WfN X) :
@@ -194,7 +171,7 @@ theorem tr_enc_proved (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Arra
     rw [hr r hr']
     exact CFSG.Sporadic.SmallF2.ofBits_lt _ _
   refine ⟨hW, ?_⟩
-  rw [encN_eq_encR _hX, ← enc_transposeRows _hK (wfA_map _hX)]
+  rw [encN_eq _hX, ← enc_transposeRows _hK (wfA_map _hX)]
   apply Nat.eq_of_testBit_eq
   intro p
   rw [encN_bit hW, encR_bit]
@@ -215,10 +192,6 @@ theorem tr_enc_proved (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Arra
   · simp [hq]
 
 end Proofs
-
-theorem tr_enc (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat} (_hX : WfN X) :
-    WfN (transposeRows 112 X) ∧ encN (transposeRows 112 X) = trJ t0 t1 t2 t3 t4 t5 t6 (encN X) :=
-  tr_enc_proved _hK _hX
 
 end CFSG.KS.SporSch.J4B
 

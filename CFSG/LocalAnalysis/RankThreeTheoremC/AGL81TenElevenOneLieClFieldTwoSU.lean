@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClFieldTwoSL
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFourSU
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeAbelian
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.FFH0
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -14,22 +17,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 
 namespace LieClAut
-
-theorem mem_of_pow_mem_of_coprime {G : Type*} [Group G] {N : Subgroup G} {x : G} {m n : ℕ}
-    (hmn : m.Coprime n) (hm : x ^ m ∈ N) (hn : x ^ n = 1) : x ∈ N := by
-  rcases Nat.lt_or_ge 1 n with h1 | h1
-  · obtain ⟨s, -, hs⟩ := Nat.exists_mul_mod_eq_one_of_coprime hmn h1
-    have hx : x = (x ^ m) ^ s := by
-      rw [← pow_mul, ← Nat.div_add_mod (m * s) n, hs, pow_add, pow_mul, hn, one_pow, one_mul,
-        pow_one]
-    rw [hx]
-    exact N.pow_mem hm s
-  · rcases (by omega : n = 0 ∨ n = 1) with rfl | rfl
-    · rw [Nat.coprime_zero_right] at hmn
-      rwa [hmn, pow_one] at hm
-    · rw [pow_one] at hn
-      rw [hn]
-      exact N.one_mem
 
 theorem three_le_pRank_of_fieldFactor {X C A : Type} [Group X] [Finite X] [Group C]
     [Finite C] [IsCyclic C] [CommGroup A] [Finite A] (hc : center X = ⊥)
@@ -154,7 +141,7 @@ theorem primeFormConjHom_mem_inner_of_pow {m : ℕ} (hm : m.Coprime 3)
     (hk : primeFormConjHom h ((1 : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) B ^ 3 ^ k = 1) :
     primeFormConjHom h ((1 : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) B ∈
       inner (primeFormP h ((1 : GL (Fin m) K) : Matrix (Fin m) (Fin m) K)) := by
-  refine mem_of_pow_mem_of_coprime (Nat.Coprime.pow_right k hm) ?_ hk
+  refine Quasithin.CommMod.mem_of_pow_mem (Nat.Coprime.pow_right k hm) ?_ hk
   rw [← map_pow]
   refine primeFormConjHom_mem_inner_of_det h (B ^ m) (GeneralLinearGroup.det (B : GL (Fin m) K))
     ?_ ?_
@@ -186,9 +173,6 @@ theorem J2_map (σ : K ≃+* K) : (J2 : Matrix _ _ K).map σ = J2 := by
 
 theorem diagonal_const_one : (diagonal fun _ : Fin 2 => (1 : K)) = 1 := rfl
 
-theorem chi_mul_neg {ω : K} (hω : ω ^ 3 = 1) (x : ZMod 3) : chi ω x * chi ω (-x) = 1 := by
-  rw [← chi_add hω, add_neg_cancel, chi_zero]
-
 theorem T2_mul {ω : K} (hω : ω ^ 3 = 1) (v w : Fin 2 → ZMod 3) :
     T2 ω v * T2 ω w = T2 ω (v + w) := by
   rw [T2, T2, T2, fromBlocks_multiply]
@@ -201,7 +185,7 @@ theorem T2_zero (ω : K) : T2 ω 0 = 1 := by
 
 theorem T2_det {ω : K} (hω : ω ^ 3 = 1) (v : Fin 2 → ZMod 3) : (T2 ω v).det = 1 := by
   rw [T2, det_fromBlocks_zero₂₁, det_diagonal, det_diagonal, ← Finset.prod_mul_distrib]
-  simp [chi_mul_neg hω]
+  simp [HypE27.chi_mul_neg hω]
 
 theorem T2_map {ω : K} (σ : K ≃+* K) (hσ : σ ω = ω) (v : Fin 2 → ZMod 3) :
     (T2 ω v).map σ = T2 ω v := by
@@ -213,9 +197,9 @@ theorem T2_gram {ω : K} (hω : ω ^ 3 = 1) (b : K →+* K) (hb : b ω = ω) (v 
   have hc : ∀ x, b (chi ω x) = chi ω x := fun x => by rw [chi, map_pow, hb]
   rw [T2, J2, fromBlocks_map, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply]
   simp only [diagonal_map (map_zero b), hc, Matrix.map_zero _ (map_zero b), transpose_zero,
-    diagonal_transpose, Matrix.zero_mul, Matrix.mul_zero, Matrix.mul_one, zero_add, add_zero, diagonal_mul_diagonal, chi_mul_neg hω]
+    diagonal_transpose, Matrix.zero_mul, Matrix.mul_zero, Matrix.mul_one, zero_add, add_zero, diagonal_mul_diagonal, HypE27.chi_mul_neg hω]
   rw [show (fun i : Fin 2 => chi ω (-v i) * chi ω (v i)) = fun _ => 1 from
-    funext fun i => by rw [mul_comm, chi_mul_neg hω], diagonal_const_one]
+    funext fun i => by rw [mul_comm, HypE27.chi_mul_neg hω], diagonal_const_one]
 
 theorem T2_eq_scalar {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {v : Fin 2 → ZMod 3} {c : K}
     (h : T2 ω v = scalar _ c) : v = 0 := by
@@ -223,7 +207,7 @@ theorem T2_eq_scalar {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {v : Fin 2 �
   have h1 := congrArg (fun M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K => M (.inl i) (.inl i)) h
   have h2 := congrArg (fun M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K => M (.inr i) (.inr i)) h
   simp only [T2, fromBlocks_apply₁₁, fromBlocks_apply₂₂, diagonal_apply_eq, scalar_apply] at h1 h2
-  exact HypE27.eq_zero_of_eq_neg _ (chi_injective hω hω1 (h1.trans h2.symm))
+  exact StandardType.QTwo.zmod3_eq_zero_of_eq_neg _ (chi_injective hω hω1 (h1.trans h2.symm))
 
 section CharTwo
 
@@ -377,16 +361,16 @@ theorem three_le_pRank_psu {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : Ev
   have hinnΨ' : ∀ γ, γ ∈ inner P → Ψ.symm γ ∈ (MulAut.conj : X →* MulAut X).range := by
     rintro _ ⟨p, rfl⟩
     exact ⟨e.symm p, (hΨinv p).symm⟩
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root h
+  obtain ⟨ω, hω, hω1⟩ := GLTheoremA.T266U6.blk_exists_omega h
   have hbω : h.bar ω = ω := by
     rw [UnitaryFieldData.bar_apply, ← TorusE27.pow_mod_three hω (2 ^ f),
-      CFSG.two_pow_mod_three_of_even hf, pow_one]
+      two_pow_mod_three_even hf, pow_one]
   obtain ⟨g, hg, htw⟩ := FieldTwoE9.exists_twist_ext h s hω hω1 hbω
   have hcop : (4 + s).Coprime 3 := by
     exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (by omega))
   refine three_le_pRank_of_fieldFactor hc hinn hab
     ((primeFormFieldFactor h hC hm hq).comp Ψ.toMonoidHom) (fun x => ?_) (fun δ hδ hδ3 => ?_)
-    FieldTwoE9.pow_three_eq_one FieldTwoE9.card_e9 (fun τ hτ3 _ => ?_) hαH hα hαn hEH hE hEc
+    Setup.X3.pow_three_multiplicative FieldTwoE9.card_e9 (fun τ hτ3 _ => ?_) hαH hα hαn hEH hE hEc
   · change primeFormFieldFactor h hC hm hq (Ψ (MulAut.conj x)) = 1
     rw [hΨconj]
     obtain ⟨t, ht⟩ := (mem_inner_primeFormP h _ (MulAut.conj (e x))).1 ⟨e x, rfl⟩
@@ -432,10 +416,10 @@ theorem three_le_pRank_typeTwistedA {X : Type} [Group X] [Finite X]
     have hK := unitaryFieldData_galoisField q
     have hq3 : ¬ 3 ∣ q.p ^ q.exponent := by
       rw [hp]
-      exact KFactProofs.Stroth.Bal3.I294Cross.not_three_dvd_pow Nat.prime_two (by norm_num)
+      exact not_three_dvd_pow Nat.prime_two (by norm_num)
     have hq1 : q.p ^ q.exponent % 3 = 1 := by
       rw [hp]
-      exact CFSG.two_pow_mod_three_of_even hl
+      exact two_pow_mod_three_even hl
     obtain ⟨_, L, _, _, hL, ⟨e''⟩⟩ :=
       CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv e
     have hab := comm_of_sylow_comm e''
@@ -449,10 +433,10 @@ theorem three_le_pRank_typeTwistedA {X : Type} [Group X] [Finite X]
     have hK := unitaryFieldData_galoisField q
     have hq3 : ¬ 3 ∣ q.p ^ q.exponent := by
       rw [hp]
-      exact KFactProofs.Stroth.Bal3.I294Cross.not_three_dvd_pow Nat.prime_two (by norm_num)
+      exact not_three_dvd_pow Nat.prime_two (by norm_num)
     have hq1 : q.p ^ q.exponent % 3 = 1 := by
       rw [hp]
-      exact CFSG.two_pow_mod_three_of_even hl
+      exact two_pow_mod_three_even hl
     obtain ⟨_, L, _, _, hL, ⟨e''⟩⟩ :=
       CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 4 q hv e
     have hab := comm_of_sylow_comm e''

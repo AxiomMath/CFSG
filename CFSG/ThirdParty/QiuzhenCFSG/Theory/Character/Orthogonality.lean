@@ -79,11 +79,6 @@ attribute [local instance] Fintype.ofFinite
 
 variable {G : Type*} [Group G] [Finite G]
 
-private lemma classFunctionInner_zero_left (φ : ConjClassFunction G) :
-    classFunctionInner (0 : ConjClassFunction G) φ = 0 := by
-  classical
-  simp [classFunctionInner]
-
 private noncomputable def classFunctionInnerLeftLinear (ψ : ConjClassFunction G) :
     ConjClassFunction G →ₗ[ℂ] ℂ where
   toFun φ := classFunctionInner φ ψ
@@ -93,16 +88,6 @@ private noncomputable def classFunctionInnerLeftLinear (ψ : ConjClassFunction G
   map_smul' a φ := by
     classical
     simp [classFunctionInner, Finset.mul_sum, mul_assoc, mul_left_comm]
-
-private lemma classFunctionInner_sum_left {ι : Type*} [Fintype ι]
-    (a : ι → ℂ) (φ : ι → ConjClassFunction G) (ψ : ConjClassFunction G) :
-    classFunctionInner (∑ i, a i • φ i) ψ =
-      ∑ i, a i • classFunctionInner (φ i) ψ := by
-  classical
-  change classFunctionInnerLeftLinear (G := G) ψ (∑ i, a i • φ i) =
-    ∑ i, a i • classFunctionInnerLeftLinear (G := G) ψ (φ i)
-  rw [map_sum]
-  simp
 
 private lemma classFunctionInner_characterClassFunction
     {V W : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
@@ -290,7 +275,7 @@ private noncomputable def stabilizerCentralizerEquiv (g : G) :
     apply Subtype.ext
     rfl
 
-private lemma class_card_mul_centralizer_card (g : G) :
+public lemma class_card_mul_centralizer_card (g : G) :
     Nat.card (ConjClasses.mk g).carrier * Nat.card {x : G // x * g = g * x} = Nat.card G := by
   classical
   have hst := MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) g

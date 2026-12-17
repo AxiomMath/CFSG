@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.RuCenters
 public import CFSG.Sporadic.Schreier.RuSEnum
 public import Certificates.Data.GMS78RuB1SCCheck
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -40,10 +41,6 @@ theorem rep_scGensInv :
   · simpa [RuB1.scGensInv] using rep_ruInv rep_ruNs0 ruBasic_check.2.2.2.2.2.2.2.2.2.2.1
   · simpa [RuB1.scGensInv] using rep_ruInv rep_ruNs1 ruBasic_check.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem getElem!_map_of_lt {α β : Type*} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {j : ℕ} (hj : j < a.size) : (a.map f)[j]! = f a[j]! := by
-  rw [getElem!_pos (a.map f) j (by simpa using hj), Array.getElem_map, getElem!_pos a j hj]
-
 theorem ruB1_F8_of_check
     (h : RuB1.ruB1SCCheck = true) :
     ∀ y ∈ ruS, y * y = 1 → y ∉ Subgroup.centralizer (ruESub : Set (Equiv.Perm (Fin 4060))) →
@@ -56,14 +53,14 @@ theorem ruB1_F8_of_check
   have hE : ∀ w ∈ RuB1.scWords, ∀ j < 7,
       Rep 4060 (RuB1.scConjE w)[j]! (scLPerm w * ruEElt j * (scLPerm w)⁻¹) := by
     intro w hw j hj
-    rw [RuB1.scConjE, getElem!_map_of_lt _ _ (by omega)]
+    rw [RuB1.scConjE, getElem!_map_arr _ _ (by omega)]
     exact rep_compA (rep_compA (hl w hw) (rep_ruEElt hj)) (rep_ruInv (hl w hw) (hinv w hw))
   have hS : ∀ w ∈ RuB1.scWords, ∀ j < 7, scLPerm w * ruEElt j * (scLPerm w)⁻¹ ∈ ruS := by
     intro w hw j hj
     have hs : ruSift 4060 (ruField4060 4) ruS4060ChainBase (RuB1.scConjE w)[j]! = true :=
       allLt_spec (hsift _ (List.mem_map_of_mem hw)) hj
     rw [← ruChainS4060_sub]
-    exact (ruChain_sift ruInv_check.1 (hE w hw j hj)).1 hs
+    exact (ruChain_sift Certificates.certificate2250.1 (hE w hw j hj)).1 hs
   refine ruS_forall (p := RuB1.scTest) (P := fun y => y * y = 1 →
     y ∉ Subgroup.centralizer (ruESub : Set (Equiv.Perm (Fin 4060))) →
       ∃ l ∈ ruP, ruESub.map (MulAut.conj l).toMonoidHom ≤

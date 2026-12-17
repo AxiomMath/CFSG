@@ -15,6 +15,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenNotXOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenTwentySeven
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -46,12 +50,6 @@ theorem elemAbelian_sup_card {p : ℕ} {A C : Subgroup Y} (hA : IsElemAbelian p 
   have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A C hc).1
   rw [hAC, Subgroup.card_bot, mul_one] at h
   exact h
-
-omit [Finite Y] in
-theorem card_zpowers_three {e : Y} (he : e ^ 3 = 1) (he1 : e ≠ 1) :
-    Nat.card (zpowers e) = 3 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime he he1
 
 theorem elemAbelian_zpowers_sup {B C : Subgroup Y} {e : Y} (he : e ^ 3 = 1)
     (heB : e ∉ centralizer (B : Set Y)) (hC : IsElemAbelian 3 C)
@@ -91,13 +89,13 @@ theorem elemAbelian_zpowers_sup {B C : Subgroup Y} {e : Y} (he : e ^ 3 = 1)
       rw [h1, h3, one_zpow, mul_one]
       exact C.zpow_mem hxC u
     exact heB (hCB hmem)
-  have hA := CFSG.Open.isElemAbelian_zpowers (p := 3) he
+  have hA := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) he
   have hc : ∀ a ∈ zpowers e, ∀ c ∈ C, a * c = c * a := by
     intro a ha c hc
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
     exact ((Commute.zpow_left (hce c hc) k))
   obtain ⟨h1, h2⟩ := elemAbelian_sup_card hA hC hc hinf
-  exact ⟨h1, by rw [h2, card_zpowers_three he he1]⟩
+  exact ⟨h1, by rw [h2, RankThree.PartTwo.Sec13.card_zpowers_of_pow_three he he1]⟩
 
 end Generic
 
@@ -212,19 +210,6 @@ theorem not_oUpperTwo_le_center {Q : Type} [Group Q] [Finite Q] (h : IsSymThreeO
   have := Nat.Coprime.eq_one_of_dvd hcop h3
   omega
 
-omit [Finite G] in
-theorem eq_one_of_odd_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) {y : G} (hy : y ∈ P)
-    (hodd : Odd (orderOf y)) : y = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨y, hy⟩
-  have hk' : y ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  rcases j with _ | j
-  · exact orderOf_eq_one_iff.mp (by simpa using hj)
-  · exfalso
-    rw [hj, pow_succ] at hodd
-    exact Nat.not_even_iff_odd.mpr hodd (Nat.even_mul.mpr (Or.inr even_two))
-
 theorem exists_noncentral {M L X I₀ : Subgroup G} (hLM : L ≤ M) (hI₀ : I₀ ∈ cZero X)
     (hI₀L : I₀ ≤ L) (h3 : 3 ∣ Nat.card (oUpperTwo I₀)) :
     ∃ e ∈ barM M (oUpperTwo I₀), e ^ 3 = 1 ∧ e ∉ centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
@@ -254,7 +239,7 @@ theorem exists_noncentral {M L X I₀ : Subgroup G} (hLM : L ≤ M) (hI₀ : I�
         have hodd : Odd (orderOf (Subgroup.inclusion hI₀M y)) := by
           rw [orderOf_injective _ (Subgroup.inclusion_injective hI₀M), hy]
           decide
-        have := eq_one_of_odd_of_isPGroup (G := ↥M) CFSG.pCore_isPGroup hk hodd
+        have := Quasithin.F53Push.eq_one_of_odd_of_mem (G := ↥M) CFSG.pCore_isPGroup hk hodd
         have h1' : orderOf y = 1 := by
           rw [← orderOf_injective _ (Subgroup.inclusion_injective hI₀M), this, orderOf_one]
         rw [hy] at h1'
@@ -278,7 +263,7 @@ theorem exists_noncentral {M L X I₀ : Subgroup G} (hLM : L ≤ M) (hI₀ : I�
       intro y hy hodd
       have hyO : y ∈ oUpperTwo I₀ := Subgroup.subset_closure ⟨hy, hodd⟩
       have h1 := IsCZeroMember.cube_mem kFactSUThreeTwoShape_holds hb y hyO
-      refine eq_one_of_odd_of_isPGroup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I₀) h1 ?_
+      refine Quasithin.F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I₀) h1 ?_
       exact hodd.of_dvd_nat (orderOf_pow_dvd 3)
     have hcentr : ∀ x ∈ oUpperTwo I₀, ∀ hx : x ∈ M,
         π ⟨x, hx⟩ ∈ centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
@@ -316,7 +301,7 @@ theorem exists_noncentral {M L X I₀ : Subgroup G} (hLM : L ≤ M) (hI₀ : I�
       obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M ⟨n.1, hn⟩
       exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
     have hN₂le : N₂ ≤ CFSG.pCore 2 ↥I₀ :=
-      CFSG.RankThree.PartTwo.Sec21.Item21Res10Proof.le_pCore_of_normal hN₂n hN₂p
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hN₂n hN₂p
     set ρ := QuotientGroup.mk' (CFSG.pCore 2 ↥I₀) with hρ
     have hcomm : ∀ g x : ↥I₀, (x : G) ∈ oUpperTwo I₀ → ρ g * ρ x = ρ x * ρ g := by
       intro g x hx
@@ -360,7 +345,7 @@ theorem exists_elemAbelian_of_family : ∀ (n : ℕ) (B : Fin n → Subgroup Y) 
     (∀ i j, i ≠ j → B j ≤ centralizer (B i : Set Y)) → (∀ i, e i ∈ B i) → (∀ i, e i ^ 3 = 1) →
     (∀ i, e i ∉ centralizer (B i : Set Y)) →
     ∃ E : Subgroup Y, E ≤ closure (Set.range e) ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ n
-  | 0, _, _, _, _, _, _ => ⟨⊥, bot_le, CFSG.Open.isElemAbelian_bot 3, by simp⟩
+  | 0, _, _, _, _, _, _ => ⟨⊥, bot_le, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3, by simp⟩
   | n + 1, B, e, hc, he, h3, hnc => by
     obtain ⟨E', hE'le, hE', hE'card⟩ := exists_elemAbelian_of_family n (fun i => B i.succ)
       (fun i => e i.succ) (fun i j hij => hc i.succ j.succ (fun h => hij (Fin.succ_injective _ h)))
@@ -419,33 +404,10 @@ theorem map_conj_pow_inj {X : Subgroup G} {q : G} {p : ℕ} (hp : p.Prime) {k : 
   exact map_conj_pow_ne hp hq hX (d := d + 1) (by omega) (by omega)
     ((Subgroup.map_injective (MulAut.conj (q ^ i)).injective) h).symm
 
-theorem eq_of_barM_eq {M L₁ L₂ : Subgroup G} (h₁ : IsTwoPrimeComponent M L₁)
-    (h₂ : IsTwoPrimeComponent M L₂) (h : barM M L₁ = barM M L₂) : L₁ = L₂ := by
-  have key : ∀ {A B : Subgroup G}, IsTwoPrimeComponent M A → IsTwoPrimeComponent M B →
-      barM M A = barM M B → A ≤ B := by
-    intro A B hA hB hAB
-    have hle : A ≤ B ⊔ pCoreOf 2 M := by
-      intro x hx
-      have hxM : x ∈ M := hA.le hx
-      have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨x, hxM⟩ ∈ barM M B :=
-        hAB ▸ ⟨⟨x, hxM⟩, hx, rfl⟩
-      obtain ⟨y, hy, hyx⟩ := hmem
-      have hv : y⁻¹ * ⟨x, hxM⟩ ∈ CFSG.pCore 2 ↥M := by
-        rw [← QuotientGroup.eq_one_iff]
-        show QuotientGroup.mk' (CFSG.pCore 2 ↥M) _ = 1
-        rw [map_mul, map_inv, hyx, inv_mul_cancel]
-      have e : x = (y : G) * ((y⁻¹ * ⟨x, hxM⟩ : ↥M) : G) := by simp
-      rw [e]
-      exact mul_mem (mem_sup_left (mem_subgroupOf.mp hy)) (mem_sup_right ⟨_, hv, rfl⟩)
-    exact CFSG.Quasithin.C41Pf.le_of_perfect_of_le_sup
-      (TenTenNormI.pCoreOf_le_normalizer hB.le hB.subnormal hB.perfect)
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) hA.perfect hle
-  exact le_antisymm (key h₁ h₂ h) (key h₂ h₁ h.symm)
-
 theorem barM_le_centralizer {M L₁ L₂ : Subgroup G} (h₁ : IsTwoPrimeComponent M L₁)
     (h₂ : IsTwoPrimeComponent M L₂) (hne : L₁ ≠ L₂) :
     barM M L₂ ≤ centralizer (barM M L₁ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
-  have hB : barM M L₁ ≠ barM M L₂ := fun h => hne (eq_of_barM_eq h₁ h₂ h)
+  have hB : barM M L₁ ≠ barM M L₂ := fun h => hne (IsTwoPrimeComponent.eq_of_barM_eq h₁ h₂ h)
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
@@ -542,10 +504,6 @@ theorem exists_E_conj {M L : Subgroup G} (hL : IsTwoPrimeComponent M L)
     (fun i => (conj_noncentral he h3 hnc (hg i)).1) (fun i => (conj_noncentral he h3 hnc (hg i)).2.1)
     (fun i => (conj_noncentral he h3 hnc (hg i)).2.2)
 
-omit [Finite G] in
-theorem barM_self (M : Subgroup G) : barM M M = ⊤ := by
-  rw [barM, Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-
 theorem le_pRank_of_conj {M L : Subgroup G} (hL : IsTwoPrimeComponent M L)
     {e : ↥M ⧸ CFSG.pCore 2 ↥M} (he : e ∈ barM M L) (h3 : e ^ 3 = 1)
     (hnc : e ∉ centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M))) (n : ℕ) (g : Fin n → G)
@@ -553,18 +511,8 @@ theorem le_pRank_of_conj {M L : Subgroup G} (hL : IsTwoPrimeComponent M L)
     (hdist : ∀ i j, i ≠ j → L.map (MulAut.conj (g i)).toMonoidHom ≠ L.map (MulAut.conj (g j)).toMonoidHom) :
     n ≤ CFSG.Open.pRank 3 M := by
   obtain ⟨E, -, hE, hcard⟩ := exists_E_conj hL he h3 hnc n g hg hdist
-  obtain ⟨E', hE'M, hE', hcard'⟩ := exists_elemAbelian_lift le_rfl hE ((barM_self M).symm ▸ le_top)
+  obtain ⟨E', hE'M, hE', hcard'⟩ := exists_elemAbelian_lift le_rfl hE ((AGLEmbeddingD2.McLaughlin.barM_self_eq_top M).symm ▸ le_top)
   exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hE'M hE' (hcard'.trans hcard)
-
-omit [Finite G] in
-theorem map_conj_one (L : Subgroup G) : L.map (MulAut.conj (1 : G)).toMonoidHom = L := by
-  ext x
-  simp
-
-omit [Finite G] in
-theorem map_one_mulAut (L : Subgroup G) : L.map (MulEquiv.toMonoidHom (1 : MulAut G)) = L := by
-  ext x
-  simp
 
 end Cfg
 

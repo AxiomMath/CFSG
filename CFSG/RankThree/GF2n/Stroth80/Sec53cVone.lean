@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec53bProd
 public import CFSG.RankThree.GF2n.Stroth80.Sec52bProof
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -12,21 +16,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix Pointwise
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-omit [Finite G] in
-theorem card_mul_card_inf_of_prod {A B D : Subgroup G} (hA : A ≤ D) (hB : B ≤ D)
-    (hprod : ∀ d ∈ D, ∃ a ∈ A, ∃ b ∈ B, d = a * b) :
-    Nat.card D * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := CFSG.Quasithin.H13.GM22.card_mul_set_mul_card_inf A B
-  have heq : (A : Set G) * (B : Set G) = (D : Set G) := by
-    refine Set.Subset.antisymm ?_ ?_
-    · rintro _ ⟨a, ha, b, hb, rfl⟩
-      exact D.mul_mem (hA ha) (hB hb)
-    · intro d hd
-      obtain ⟨a, ha, b, hb, rfl⟩ := hprod d hd
-      exact ⟨a, ha, b, hb, rfl⟩
-  rw [heq] at h1
-  exact h1
 
 theorem Ctx.exists_mul_of_mem_Vt_sp (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (hc : Ctx M Q Z B) {n m : ℕ} {t : G} (hs : Sec5Hyp hc n t) (hm : 2 ≤ m)
@@ -111,7 +100,7 @@ theorem Ctx.exists_mul_of_mem_Vt_sp (h34 : Stroth34Statement) (hRoot : Stroth310
     exact hxab
   have hz : (v' : G) * (w : G)⁻¹ ∈ Z :=
     (secVec_eq_iff ψ v' w).mp (by rw [hsecw])
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZB : Z ≤ QB B := hc.Z_le_QB.1
   refine ⟨((v' : G) * (w : G)⁻¹) * (a' : G),
     ⟨(Vt M (LB M Q B) B Z t).mul_mem (hZV hz) a'.2,
@@ -130,8 +119,8 @@ theorem card_Vt_inf_QB_inf_QB_sp (h34 : Stroth34Statement) (hRoot : Stroth310Roo
     Nat.card ↥((Vt M (LB M Q B) B Z t ⊓ QB B) ⊓
         (Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B))) * Nat.card Z ^ (2 * m + 1) =
       Nat.card Z ^ (2 * m) * Nat.card Z ^ (2 * m) := by
-  have h := card_mul_card_inf_of_prod (A := Vt M (LB M Q B) B Z t ⊓ QB B)
-    (B := Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B)) (D := Vt M (LB M Q B) B Z t)
+  have h := LocalAnalysis.RankThreeUC.Section5.InvariantPrimeComplement.card_mul_card_inf_of_supplement (D := Vt M (LB M Q B) B Z t ⊓ QB B)
+    (H := Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B)) (M := Vt M (LB M Q B) B Z t)
     inf_le_left inf_le_left (hc.exists_mul_of_mem_Vt_sp h34 hRoot hs hm hV hr hplane)
   rw [SpMNat.card_V hV, card_Vt_inf_QB_sp h34 hRoot hc hs hm hV,
     card_Vt_inf_QB_sp_conj h34 hRoot hc hs hm hV hr] at h
@@ -217,24 +206,6 @@ theorem vone_le_sup_of_prod {Q B C V : Subgroup G} (hVab : ∀ v ∈ V, ∀ w �
   rw [hxe]
   exact Subgroup.mul_mem_sup ⟨⟨hyB, hyC⟩, hyQ⟩ (V.mul_mem hwB.1 hvC.1)
 
-omit [Finite G] in
-theorem sup_mul_comm_of_comm {X V : Subgroup G} (hXX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x)
-    (hVV : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v) (hXV : ∀ x ∈ X, ∀ v ∈ V, x * v = v * x) :
-    ∀ a ∈ X ⊔ V, ∀ b ∈ X ⊔ V, a * b = b * a := by
-  have h1 : ∀ x ∈ X, X ⊔ V ≤ Subgroup.centralizer {x} := fun x hx =>
-    sup_le (fun y hy => Subgroup.mem_centralizer_singleton_iff.mpr (hXX y hy x hx))
-      (fun v hv => Subgroup.mem_centralizer_singleton_iff.mpr (hXV x hx v hv).symm)
-  have h2 : ∀ v ∈ V, X ⊔ V ≤ Subgroup.centralizer {v} := fun v hv =>
-    sup_le (fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hXV x hx v hv))
-      (fun w hw => Subgroup.mem_centralizer_singleton_iff.mpr (hVV w hw v hv))
-  intro a ha b hb
-  have hle : X ⊔ V ≤ Subgroup.centralizer {a} :=
-    sup_le (fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subgroup.mem_centralizer_singleton_iff.mp (h1 x hx ha)).symm)
-      (fun v hv => Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_singleton_iff.mp (h2 v hv ha)).symm)
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hb)).symm
-
 theorem sec53_inf_QB_inf_QB_le_Wt (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (h51 : Stroth51Statement) (hc : Ctx M Q Z B) {n m : ℕ} {t r : G} (hs : Sec5Hyp hc n t)
     (hm : 2 ≤ m) (hV : SpMNat hc t m) (hr : r ∈ Rt M (LB M Q B) t)
@@ -260,7 +231,7 @@ theorem sec53_inf_QB_inf_QB_le_Wt (h34 : Stroth34Statement) (hRoot : Stroth310Ro
   have hDc := hc.card_Wt_vone_mul_pow hs hV hcC hnoC hcard
   have hprod := sec53b_prod_of_model_count h34 hRoot hc hs hm hV hr hD hBC hAD hCD hDc
   obtain ⟨hAc, hCc⟩ := Ctx.card_QB_inf_Wt_pair h34 hRoot hc hs hm hV hr
-  have hI := card_mul_card_inf_of_prod hAD hCD hprod
+  have hI := LocalAnalysis.RankThreeUC.Section5.InvariantPrimeComplement.card_mul_card_inf_of_supplement hAD hCD hprod
   have hIeq : Nat.card ↥((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊓
       (QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t))) = Nat.card Z ^ (2 * m) := by
     refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos
@@ -296,21 +267,21 @@ theorem sec53_vone_le_Wt_vone (h34 : Stroth34Statement) (hRoot : Stroth310RootSt
     Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t) ≤
       Wt Q (Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t)) := by
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hVW := sec7ctr_Vt_le_Wt h34 hc hs
+  have hVW := HS6.Vt_le_Wt h34 hc hs
   have hVab : ∀ v ∈ Vt M (LB M Q B) B Z t, ∀ w ∈ Vt M (LB M Q B) B Z t, v * w = w * v :=
     fun v hv w hw => (Subgroup.mem_centralizer_iff.mp (hVW hv).2 w hw).symm
   have hQV : Q ≤ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hx' : ⁅x, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hx (hVQ hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
-    exact (Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hx') hy
+    exact (Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hx') hy
   have hF5 := sec53_inf_QB_inf_QB_le_Wt h34 hRoot h51 hc hs hm hV hr hplane hne
   have hL4 := vone_le_sup_of_prod hVab hVQ hQV
     (hc.exists_mul_of_mem_Vt_sp h34 hRoot hs hm hV hr hplane)
   have hcommQB : ∀ x ∈ QB B ⊓ QB (conjSubgroup r B) ⊓ Q, ∀ y ∈ QB B ⊓ QB (conjSubgroup r B) ⊓ Q,
       x * y = y * x := fun x hx y hy =>
     hc.comm_of_mem_inf_QB x ⟨hx.2, hx.1.1⟩ y ⟨hy.2, hy.1.1⟩
-  have hcomm := sup_mul_comm_of_comm hcommQB hVab (fun x hx v hv =>
+  have hcomm := comm_sup_of hcommQB hVab (fun x hx v hv =>
     ((Subgroup.mem_centralizer_iff.mp (hF5 hx).2 v hv)).symm)
   intro v hv
   exact ⟨vone_le_Q hVQ hv, Subgroup.mem_centralizer_iff.mpr fun y hy =>
@@ -328,7 +299,7 @@ theorem stroth53VW_holds (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
   · show Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t) ≤
       Wt Q (Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t))
     rw [hE]
-    exact sec7ctr_Vt_le_Wt h34 hc hs
+    exact HS6.Vt_le_Wt h34 hc hs
   · exact sec53_vone_le_Wt_vone h34 hRoot h51 hc hs hm ⟨K₀, iF₀, iFin₀, hK₀, hrep₀⟩ hr hplane hE
 
 theorem stroth53Inf_holds :

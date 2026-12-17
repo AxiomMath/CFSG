@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32NS8Model
-public import Certificates.Certificate7235
+import Certificates.Kernel.H13.S7ConjFacts
+public import CFSG.Quasithin.H13.L32NS7ConjInputs
 
 public section
 
@@ -9,12 +10,9 @@ namespace CFSG.Quasithin.H13.S7Conj
 
 open Mat8Cert L1442M
 
-theorem s7ConjCheck_eq : s7ConjCheck = true :=
-  Certificates.certificate7235
-
 theorem check_parts :
     s7s8B = true ∧ nB = true ∧ orbB = true ∧ ∀ r ∈ reps, hB r = true := by
-  have h := s7ConjCheck_eq
+  have h := CertificateChecks.KernelH13.s7ConjCheck_true
   simp only [s7ConjCheck, Bool.and_eq_true, List.all_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -211,7 +209,7 @@ theorem exists_pair {G : Type*} [Group G] {Y : Subgroup G} (φ : Equiv.Perm (Fin
   have hσ'7 : orderOf σ' = 7 := by rw [hσ', MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hz7]
   have hcyc : σ'.IsCycle := Equiv.Perm.isCycle_of_prime_order''
     (by rw [Fintype.card_fin]; norm_num) (by rw [hσ'7, Fintype.card_fin])
-  have hsupp : σ'.support = Finset.univ := by
+  have hsupp : σ'.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcyc.orderOf, hσ'7, Fintype.card_fin]
   set τ : Equiv.Perm (Fin 7) := Equiv.swap 0 1 with hτ
@@ -300,7 +298,7 @@ theorem exists_conj_s7
   classical
   have hc7s8 : s7g0 ∈ s8 := s7_le_s8 s7g0_mem_s7
   have hσ7 : orderOf (finRotate 7) = 7 := by
-    rw [(isCycle_finRotate (n := 5)).orderOf, support_finRotate, Finset.card_univ,
+    rw [(isCycle_finRotate (n := 5)).orderOf, supportFinset_finRotate, Finset.card_univ,
       Fintype.card_fin]
   have hy₀7 : orderOf ((φ (finRotate 7) : ↥Y) : GL (Fin 8) (ZMod 2)) = 7 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hσ7]

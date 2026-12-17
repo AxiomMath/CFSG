@@ -18,10 +18,10 @@ namespace A9Mod
 open CFSG.Sporadic.Th.Max3
 
 theorem endHom_rho8a_a : endHom rho8a ⟨aPerm, aPerm_mem⟩ = toLin B1M :=
-  LinearMap.ext fun v => by rw [endHom_apply, rho8a_aPerm, B1M_spec, Matrix.toLin'_apply]
+  LinearMap.ext fun v => by rw [endHom_apply, rho8a_aPerm, B1M_spec, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem endHom_rho8a_b : endHom rho8a ⟨bPerm, bPerm_mem⟩ = toLin B2M :=
-  LinearMap.ext fun v => by rw [endHom_apply, rho8a_bPerm, B2M_spec, Matrix.toLin'_apply]
+  LinearMap.ext fun v => by rw [endHom_apply, rho8a_bPerm, B2M_spec, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem closure_wordA_wordB' :
     Subgroup.closure ({evalA wordA, evalA wordB'} : Set (alternatingGroup (Fin 9))) = ⊤ := by
@@ -41,7 +41,7 @@ theorem classify_of_nf (ρ : alternatingGroup (Fin 9) →* (V8 ≃ₗ[ZMod 2] V8
     ∃ P : V8 ≃ₗ[ZMod 2] V8, (∀ x v, P (ρ x v) = rho8a x (P v)) ∨
       (∀ x v, P (ρ x v) = rho8a (conjA (Equiv.swap 0 1) x) (P v)) ∨
         (∀ x v, P (ρ x v) = rho8p x (P v)) := by
-  have hc : ConjToTarget (endHom ρ) := Certificates.certificate687010 (endHom ρ) hg
+  have hc : ConjToTarget (endHom ρ) := KD.A9Mod.conjToTarget_all (endHom ρ) hg
   obtain ⟨p, hinj, hcases⟩ := hc
   refine ⟨LinearEquiv.ofInjectiveEndo (toLin p) hinj, ?_⟩
   rw [LinearEquiv.coe_ofInjectiveEndo]

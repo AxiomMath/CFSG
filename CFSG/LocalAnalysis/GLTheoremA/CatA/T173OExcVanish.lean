@@ -71,13 +71,13 @@ theorem stdVanishes_torusPow_exc_E6_E7_E8
   have hU : (rootSubgroup τ F α).subgroupOf (adjointGroup τ F) ≤
       innerClosure (TableBExc.torusPow τ F p) d :=
     (rootSubgroup_le_stdLayer hn hp hp2 hpq hda hd (Or.inr hτ) hα).trans
-      (CFSG.LocalAnalysis.GLTheoremA.S9.Cl.le_closureIn_self _ _)
+      (T173S.le_closureIn_self _ _)
   have hN : Subgroup.normalizer
       ((TableBExc.torusPow τ F p : Subgroup ↥(adjointGroup τ F)) :
         Set ↥(adjointGroup τ F)) ≤
       Subgroup.normalizer (innerClosure (TableBExc.torusPow τ F p) d :
         Set ↥(adjointGroup τ F)) :=
-    CFSG.LocalAnalysis.GLTheoremA.S12.le_normalizer_closureIn_self _ _
+    le_normalizer_closureIn_S4S _ _
   have htop : innerClosure (TableBExc.torusPow τ F p) d = ⊤ :=
     eq_top_of_rootSubgroup_le hτ F p hN hα.1 hU
   have hsimple : IsSimpleGroup ↥(adjointGroup τ F) := by

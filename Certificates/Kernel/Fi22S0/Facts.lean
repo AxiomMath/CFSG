@@ -42,7 +42,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKRestDistinct
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -55,7 +54,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -64,7 +62,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -75,8 +72,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -121,24 +120,24 @@ theorem oiAll : ∀ k, 3 ≤ k → k < 570 → oi k < k ∧ oj k < k := by
   intro k h1 h2
   have h := regAll k h1 h2
   unfold regC at h
-  simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at h
+  simp only [CFSG.KS.PackFld.strictB_eqP, CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, CFSG.cent_blt] at h
   exact ⟨h.1, h.2.1⟩
 
 theorem opsAll : ∀ k, 3 ≤ k → k < 570 → ((ops ())[k - 3]!).1 = oi k ∧ ((ops ())[k - 3]!).2 = oj k := by
   intro k h1 h2
-  rw [ops_eq, CFSG.KS.LyS0K.ofFnG (fun t => (oi (t + 3), oj (t + 3))) (by omega : k - 3 < 567),
+  rw [ops_eq, CFSG.KS.SporSch.LyLoop.ofFn_getP (fun t => (oi (t + 3), oj (t + 3))) (by omega : k - 3 < 567),
     Nat.sub_add_cancel h1]
   exact ⟨rfl, rfl⟩
 
 theorem parAll : ∀ i < nS, 0 < i → ((par ())[i]!).1 = pp i ∧ ((par ())[i]!).2 = pj i := by
   intro i hi _
-  rw [par_eq, CFSG.KS.LyS0K.ofFnG (fun i => (pp i, pj i)) (by unfold nS at hi; exact hi)]
+  rw [par_eq, CFSG.KS.SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) (by unfold nS at hi; exact hi)]
   exact ⟨rfl, rfl⟩
 
 theorem LAll : ∀ j < 3, ∀ i < nS, ((L ())[j]!)[i]! = lt j i := by
   intro j hj i hi
-  rw [L_eq, CFSG.KS.LyS0K.ofFnG (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hj,
-    CFSG.KS.LyS0K.ofFnG (fun i => lt j i) (by unfold nS at hi; exact hi)]
+  rw [L_eq, CFSG.KS.SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hj,
+    CFSG.KS.SporSch.LyLoop.ofFn_getP (fun i => lt j i) (by unfold nS at hi; exact hi)]
 
 theorem k0_eq : k0 = pk5 bp := by decide
 

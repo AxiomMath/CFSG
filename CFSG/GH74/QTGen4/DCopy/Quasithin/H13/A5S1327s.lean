@@ -25,7 +25,7 @@ theorem H0_le_normalizer_oTwoUpper_F4 (h331 : Stmt3_3_1_F4)
     S.H0 H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := by
   have hXi := S.isXiStar_oTwoUpper_F4 h331 h1222 h5172 h1332 hH hHZ hsolv hS3
   have hU := h137 G T S.h13.simple S.h13.nonabelian S.h13.qtke S.h13.sylow _ hXi
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨pCoreOf 2 (S.H0 H), hO2, pCoreOf_isPGroup 2 _, rfl⟩ :
       IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (S.H0 H) : Set G)))
   have hH0M' : S.H0 H ≤ M' := (le_normalizer_pCoreOf 2 _).trans hM'le

@@ -109,8 +109,8 @@ theorem exists_conj_ne (S : Prop24Setup A Ab L Lb M) (hcard : 4 * Nat.card L ≤
   push Not at hcon
   have hXN := S.sup_le_normalizer_M
   have htA : t ∈ A := S.L_le ht
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   obtain ⟨a', ha', ha'L, haa'L⟩ := exists_mem_not_mem_L hcard a
   have : IsMulCommutative ↥M := S.isElemAbelian_M.1
   have : Fintype ↥M := Fintype.ofFinite _
@@ -119,7 +119,7 @@ theorem exists_conj_ne (S : Prop24Setup A Ab L Lb M) (hcard : 4 * Nat.card L ≤
     ⟨{ toFun := fun m => ⟨c * m * c⁻¹, (mem_normalizer_iff.mp hc m).mp m.2⟩
        map_one' := by ext; simp
        map_mul' := fun m₁ m₂ => by ext; simp [mul_assoc] }, fun _ => rfl⟩
-  have hNA : ∀ {c}, c ∈ A → c ∈ normalizer (M : Set G) := fun hc => hXN (mem_sup_left hc)
+  have hNA : ∀ {c}, c ∈ A → c ∈ normalizer (M : Set G) := fun hc => hXN (Subgroup.mem_sup_left hc)
   have hfixA : ∀ c ∈ A, c ∉ L → ∀ m : ↥M, c * m * c⁻¹ = m → (m : G) ∈ L := by
     intro c hc hcL m h
     refine S.mem_L_of_commute_M hc hcL m.2 ?_
@@ -187,11 +187,11 @@ theorem exists_conj_ne (S : Prop24Setup A Ab L Lb M) (hcard : 4 * Nat.card L ≤
       ?_ ?_
     · intro m hm
       obtain ⟨hmt, hmD⟩ := Finset.mem_erase.mp hm
-      refine Finset.mem_erase.mpr ⟨fun h => hmt ?_, hDX a (mem_sup_left ha) m hmD _ (hσ m)⟩
+      refine Finset.mem_erase.mpr ⟨fun h => hmt ?_, hDX a (Subgroup.mem_sup_left ha) m hmD _ (hσ m)⟩
       rw [← hinv σ ha hσ m, h, hfixL σ ha hσ t' ht]
     · intro m hm
       obtain ⟨hmt, hmD⟩ := Finset.mem_erase.mp hm
-      refine Finset.mem_erase.mpr ⟨fun h => hmt ?_, hDX a' (mem_sup_left ha') m hmD _ (hτ m)⟩
+      refine Finset.mem_erase.mpr ⟨fun h => hmt ?_, hDX a' (Subgroup.mem_sup_left ha') m hmD _ (hτ m)⟩
       rw [← hinv τ ha' hτ m, h, hfixL τ ha' hτ t' ht]
     · intro m hm h
       exact hDL m hm (hfixA a ha haL m (by rw [← hσ m, h]))
@@ -205,7 +205,7 @@ theorem exists_conj_ne (S : Prop24Setup A Ab L Lb M) (hcard : 4 * Nat.card L ≤
     have h := Finset.mul_prod_erase D (fun m : ↥M => m) ht'D
     rw [hs, mul_one] at h
     exact h.symm
-  have hbX : b ∈ A ⊔ Ab := mem_sup_right hb
+  have hbX : b ∈ A ⊔ Ab := Subgroup.mem_sup_right hb
   obtain ⟨β, hβ⟩ := hconj b (hXN hbX)
   obtain ⟨β', hβ'⟩ := hconj b⁻¹ (hXN ((A ⊔ Ab).inv_mem hbX))
   have hPβ : β (∏ m ∈ D, m) = ∏ m ∈ D, m := by

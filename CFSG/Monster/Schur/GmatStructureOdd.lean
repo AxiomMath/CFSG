@@ -16,7 +16,7 @@ theorem natCard_PMat :
     Nat.card PMat = 2 ^ 25 * (2 ^ 11 * 244823040) := by
   have h := natCard_imPhi_mul (S := PMat) PMat_le_Gvis
   have e : Qmat ⊓ PMat = Qmat := inf_eq_left.2 le_sup_left
-  rw [imPhi_PMat_eq_Nvis, natCard_Nvis, e, natCard_Qmat] at h
+  rw [imPhi_PMat_eq_Nvis, natCard_Nvis, e, ComponentClassification.RankTwoSporadic.Monster.natCard_Qmat] at h
   rw [← h]
   ring
 

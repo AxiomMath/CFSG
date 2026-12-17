@@ -11,13 +11,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.RankThreeUC (uniqueSet)
 open scoped Pointwise
 
-private theorem exists_isSylowOf_ge_chain {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {K E : Subgroup G} (hEK : E ≤ K) (hE : IsPGroup p ↥E) :
-    ∃ P : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p P K ∧ E ≤ P := by
-  obtain ⟨T, hT⟩ := (hE.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(T : Subgroup K).map K.subtype, ⟨T, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hEK hx⟩, hT (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-
 theorem isWeaklyClosedIn_normalizer_of_uniqueSet {G : Type} [Group G] [Finite G]
     {D : Data G} {Z : Subgroup G} (hZU : Z ∈ uniqueSet D.M)
     (hW : ∀ m ∈ D.M, CFSG.conjugate Z m ≤ Subgroup.normalizer (Z : Set G) →
@@ -119,10 +112,10 @@ theorem conjugate_eq_of_le_normalizer_of_sylow {Y : Type} [Group Y] [Finite Y]
   have hA : IsPGroup 3 ↥(CFSG.conjugate Z g) := by
     have hZ3 : IsPGroup 3 Z := Q.isPGroup.to_le hZQ
     exact hZ3.map (MulAut.conj g⁻¹).toMonoidHom
-  obtain ⟨S, hSN, hAS⟩ := exists_isSylowOf_ge_chain hg hA
+  obtain ⟨S, hSN, hAS⟩ := PartTwo.sylowOf_ge hg hA
   obtain ⟨k, hkN, hk⟩ := hQNsyl.exists_mem_conj hSN
   have hZgkQ : CFSG.conjugate Z (g * k) ≤ (Q : Subgroup Y) := by
-    rw [← CFSG.GroupTheory.conjugate_conjugate]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     intro x hx
     rw [CFSG.conjugate] at hx
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx
@@ -137,11 +130,11 @@ theorem conjugate_eq_of_le_normalizer_of_sylow {Y : Type} [Group Y] [Finite Y]
     simpa [CFSG.conjugate] using h
   have hZg : CFSG.conjugate Z g = Z := by
     have h1 : CFSG.conjugate Z g = CFSG.conjugate (CFSG.conjugate Z (g * k)) k⁻¹ := by
-      rw [CFSG.GroupTheory.conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       simp
     rw [h1, hZgk]
     have h2 : CFSG.conjugate Z k⁻¹ = Z := by
-      have h := CFSG.GroupTheory.conjugate_conjugate Z k k⁻¹
+      have h := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul Z k k⁻¹
       rw [hZk, mul_inv_cancel] at h
       have h1 : CFSG.conjugate Z 1 = Z := CFSG.conjugate_one Z
       rw [h1] at h

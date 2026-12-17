@@ -6,6 +6,9 @@ import CFSG.Timmesfeld.Bridge.OddRootOrbit
 import CFSG.Timmesfeld.Bridge.RootClosureThree
 import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -146,7 +149,7 @@ private theorem isPGroup_zpowers_sup_pCore {H : Subgroup G} {x : G} (hx : x ∈ 
     IsPGroup 2 ↥(Subgroup.zpowers (⟨x, hx⟩ : H) ⊔ CFSG.pCore 2 H) := by
   have hxH2 : (⟨x, hx⟩ : H) * ⟨x, hx⟩ = 1 := Subtype.ext hx2
   have h1 : IsPGroup 2 (Subgroup.zpowers (⟨x, hx⟩ : H)) :=
-    RootClosure.isPGroup_zpowers_of_mul_self_eq_one hxH2
+    isPGroup_two_zpowers_of_mul_self hxH2
   have hnorm : Subgroup.zpowers (⟨x, hx⟩ : H) ≤
       Subgroup.normalizer ((CFSG.pCore 2 H : Subgroup H) : Set H) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr (CFSG.pCore_normal (G := H))]
@@ -224,7 +227,7 @@ theorem SzCfg.not_mem_szQ (c : SzCfg G D d E e n) {a : G} (ha : a ∈ E) : a ∉
   have hcomm : Commute (⟨x, hxH⟩ : H) (⟨a, haH⟩ : H) :=
     hDH.commute_of_isPGroup hsup hxD haD
       (Subgroup.mem_sup_left (Subgroup.mem_zpowers _)) (Subgroup.mem_sup_right haQ)
-  exact hxa ((commute_coe_iff (H := H)).mpr hcomm)
+  exact hxa ((commute_coe_iff_of_subgroup (H := H)).mpr hcomm)
 
 omit [Finite G] in
 theorem isPGroup_zpowers_sup_szQ {x : G}
@@ -274,7 +277,7 @@ theorem SzCfg.commute_of_inv_mul_mem (c : SzCfg G D d E e n) {u v : G} (hu : u �
       (CFSG.pCore_isPGroup (p := 2) (G := H))
       (show uH ∈ ((↑) : H → G) ⁻¹' D from hu)
       (show vH ∈ ((↑) : H → G) ⁻¹' D from hv)).mp hquot
-  exact (commute_coe_iff (H := H)).mpr hcomm
+  exact (commute_coe_iff_of_subgroup (H := H)).mpr hcomm
 
 omit [Finite G] in
 theorem SzCfg.commute_mk_iff (c : SzCfg G D d E e n) {u v : ↥(Subgroup.closure E)}
@@ -295,12 +298,12 @@ private theorem center_quotient_pCore_eq_bot (c : SzCfg G D d E e n) :
   let H : Subgroup G := Subgroup.closure E
   let Q : Subgroup H := CFSG.pCore 2 H
   let K : Type := H ⧸ Q
-  have hQ2 : CFSG.pCore 2 K = ⊥ := CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' 2
+  have hQ2 : CFSG.pCore 2 K = ⊥ := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hno2 : ∀ N : Subgroup K, N.Normal → IsPGroup 2 N → N = ⊥ := by
     intro N hN hN2
-    have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hN hN2
+    have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hN hN2
     exact le_bot_iff.mp (by simpa [hQ2] using hle)
-  have hodd : Odd (Nat.card (Subgroup.center K)) := OddLocal.odd_card_center hno2
+  have hodd : Odd (Nat.card (Subgroup.center K)) := CGT.Timmesfeld75.odd_card_center hno2
   have hperf : commutator K = ⊤ :=
     OddTransp.commutator_eq_top_of_surjective (QuotientGroup.mk'_surjective Q) c.perfect
   have hQZ : Q ≤ zStar H := pCore_le_zStar

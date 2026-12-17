@@ -54,7 +54,7 @@ theorem card_fix_torusAct_E6_five {w : WeylGroup .E6} (hw : orderOf w = 5) :
   have hPw : IsPGroup 5 (Subgroup.zpowers w) :=
     IsPGroup.of_card (n := 1) (by rw [hcardw]; norm_num)
   have hidxw : ¬ 5 ∣ (Subgroup.zpowers w).index := by
-    rw [NoOffExc.index_eq_of_card hcardw NoOffExc.card_weyl_E6
+    rw [NoOffExc.index_eq_of_card hcardw HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
       (show 5 * 10368 = 51840 by norm_num) (by norm_num)]
     norm_num
   have hcardw0 : Nat.card (Subgroup.zpowers wordE6FiveW) = 5 := by
@@ -62,7 +62,7 @@ theorem card_fix_torusAct_E6_five {w : WeylGroup .E6} (hw : orderOf w = 5) :
   have hPw0 : IsPGroup 5 (Subgroup.zpowers wordE6FiveW) :=
     IsPGroup.of_card (n := 1) (by rw [hcardw0]; norm_num)
   have hidxw0 : ¬ 5 ∣ (Subgroup.zpowers wordE6FiveW).index := by
-    rw [NoOffExc.index_eq_of_card hcardw0 NoOffExc.card_weyl_E6
+    rw [NoOffExc.index_eq_of_card hcardw0 HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
       (show 5 * 10368 = 51840 by norm_num) (by norm_num)]
     norm_num
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (WeylGroup .E6)

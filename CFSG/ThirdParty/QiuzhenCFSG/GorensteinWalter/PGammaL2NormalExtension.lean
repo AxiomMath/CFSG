@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2DihedralProjection
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 namespace CFSG
 end CFSG
@@ -58,37 +59,6 @@ a normal PSL₂ subgroup, assuming the semilinear automorphism theorem. -/
   (pGammaL2EquivMulAutPSL2 K hK hcard hsurj).symm.toMonoidHom.comp
     (normalPSL2ConjAction N K e)
 
-/-- Conjugation on a normal subgroup is faithful when the subgroup
-centralizer is trivial. -/
-public theorem conjNormal_injective_of_centralizer_eq_bot
-    {R : Type u} [Group R]
-    (N : Subgroup R) [N.Normal]
-    (hC : Subgroup.centralizer (N : Set R) = ⊥) :
-    Function.Injective (MulAut.conjNormal (H := N)) := by
-  apply (MonoidHom.ker_eq_bot_iff _).mp
-  have hker : Subgroup.centralizer (N : Set R) =
-      (MulAut.conjNormal (H := N)).ker := by
-    ext g
-    rw [MonoidHom.mem_ker]
-    constructor
-    · intro hg
-      ext x
-      rw [MulAut.conjNormal_apply]
-      have hcomm := (Subgroup.mem_centralizer_iff.mp hg) (x : R) x.2
-      calc
-        g * (x : R) * g⁻¹ = ((x : R) * g) * g⁻¹ := by rw [hcomm]
-        _ = x := by group
-    · intro hg
-      rw [Subgroup.mem_centralizer_iff]
-      intro x hx
-      have hval := congrArg (fun y : N => (y : R))
-        (DFunLike.congr_fun hg ⟨x, hx⟩)
-      change g * x * g⁻¹ = x at hval
-      calc
-        x * g = (g * x * g⁻¹) * g := by rw [hval]
-        _ = g * x := by group
-  rw [← hker, hC]
-
 /-- The explicit normal-extension map to `PΓL₂` is faithful when the normal
 PSL₂ core is self-centralizing. -/
 public theorem normalPSL2ToPGammaL2_injective
@@ -103,7 +73,7 @@ public theorem normalPSL2ToPGammaL2_injective
       (normalPSL2ToPGammaL2 N K hK hcard e hsurj) := by
   exact (pGammaL2EquivMulAutPSL2 K hK hcard hsurj).symm.injective.comp
     ((MulAut.congr e).injective.comp
-      (conjNormal_injective_of_centralizer_eq_bot N hC))
+      (conjNormal_injective_of_centralizer N hC))
 
 private theorem mulAut_congr_conj
     {G H : Type u} [Group G] [Group H]
@@ -187,12 +157,6 @@ public theorem normalPSL2Extension_linear_kernel
     (normalPSL2ToPGammaL2_injective N K hK hcard e hC hsurj)
     (normalPSL2ToPGammaL2_range_contains_psl N K hK hcard e hsurj)
     hodd
-
-private theorem hasCyclicOrDihedral_of_hasDihedral
-    {R : Type u} [Group R] (h : HasDihedralSylowTwo R) :
-    HasCyclicOrDihedralSylowTwo R := by
-  intro S
-  exact Or.inr (h S)
 
 /-- The `IsDGroup` endpoint after supplying the two remaining hard inputs:
 semilinear surjectivity and oddness of the transported field image. -/

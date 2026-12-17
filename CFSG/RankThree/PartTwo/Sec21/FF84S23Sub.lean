@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public section
 
@@ -13,34 +14,9 @@ section Subnormal
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem map_pPrimeCore_le_of_normal' [Fact p.Prime] {H K : Subgroup G} (hle : H ≤ K)
-    (hN : (H.subgroupOf K).Normal) :
-    (CFSG.pPrimeCore p H).map H.subtype ≤ (CFSG.pPrimeCore p K).map K.subtype := by
-  set H' : Subgroup K := H.subgroupOf K with hH'
-  have : H'.Normal := hN
-  let e : H' ≃* H := Subgroup.subgroupOfEquivOfLe hle
-  have hA : ((CFSG.pPrimeCore p H').map H'.subtype).Normal := inferInstance
-  have hAcop : Nat.Coprime p (Nat.card ((CFSG.pPrimeCore p H').map H'.subtype)) := by
-    rw [Subgroup.card_map_of_injective H'.subtype_injective]
-    exact CFSG.pPrimeCore_coprime_card
-  have hAle : (CFSG.pPrimeCore p H').map H'.subtype ≤ CFSG.pPrimeCore p K :=
-    le_sSup ⟨hA, hAcop⟩
-  have hid : (CFSG.pPrimeCore p H).map H.subtype =
-      ((CFSG.pPrimeCore p H').map H'.subtype).map K.subtype := by
-    rw [Subgroup.map_map, ← CFSG.pPrimeCore_map_iso p e, Subgroup.map_map]
-    rfl
-  rw [hid]
-  exact Subgroup.map_mono hAle
-
-theorem map_pPrimeCore_le_of_isSubnormal' [Fact p.Prime] {H : Subgroup G}
-    (hH : H.IsSubnormal) : (CFSG.pPrimeCore p H).map H.subtype ≤ CFSG.pPrimeCore p G := by
-  induction hH with
-  | top => exact (CFSG.pPrimeCore_map_iso p (Subgroup.topEquiv (G := G))).le
-  | step H K hle hK hN ih => exact (map_pPrimeCore_le_of_normal' hle hN).trans ih
-
 theorem le_pPrimeCore_of_isSubnormal' [Fact p.Prime] {A : Subgroup G} (hA : A.IsSubnormal)
     (hcop : Nat.Coprime p (Nat.card A)) : A ≤ CFSG.pPrimeCore p G := by
-  refine le_trans ?_ (map_pPrimeCore_le_of_isSubnormal' hA)
+  refine le_trans ?_ (LocalAnalysis.RankThreeTheoremC.comp618_map_pPrimeCore_le hA)
   have htop : (⊤ : Subgroup A) ≤ CFSG.pPrimeCore p A := by
     refine le_sSup ⟨inferInstance, ?_⟩
     simpa using hcop

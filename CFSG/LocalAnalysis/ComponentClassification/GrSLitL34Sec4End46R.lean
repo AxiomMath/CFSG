@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma46W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,37 +12,11 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G]
 
-theorem card_sup_mul_card_inf_of_le_normalizer [Finite G] {H K : Subgroup G}
-    (hK : H ≤ normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 := relIndex_mul_card H (H ⊔ K)
-  have h2 := relIndex_mul_card (H ⊓ K) K
-  rw [inf_eq_left.mpr le_sup_left] at h1
-  rw [inf_eq_left.mpr inf_le_right] at h2
-  rw [relIndex_sup_eq_relIndex_inf_of_normalizes hK] at h1
-  rw [← h1, ← h2]
-  ring
-
-theorem eq_one_of_mem_two_of_mem_odd [Finite G] {S O : Subgroup G} (hS : IsPGroup 2 S)
-    (hO : Odd (Nat.card O)) {y : G} (hyS : y ∈ S) (hyO : y ∈ O) : y = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 ↥(S ⊓ O) := hS.to_le inf_le_left
-  have hco := hO.of_dvd_nat (card_dvd_of_le (inf_le_right : S ⊓ O ≤ O))
-  obtain ⟨k, hk⟩ := h2.exists_card_eq
-  rw [hk] at hco
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.mpr hco) ((Nat.even_pow' hk0).mpr even_two)
-  rw [hk0, pow_zero] at hk
-  have hmem : y ∈ S ⊓ O := mem_inf.mpr ⟨hyS, hyO⟩
-  rw [card_eq_one.mp hk, mem_bot] at hmem
-  exact hmem
-
 theorem mul_comm_of_mem_coreActionKernel [Finite G] {S J : Subgroup G} (hS : IsPGroup 2 S)
     {k p : G} (hkS : k ∈ S) (hk : k ∈ coreActionKernel J) (hpS : p ∈ S) (hpJ : p ∈ J) :
     k * p = p * k := by
   have h1 : p⁻¹ * k⁻¹ * p * k = 1 :=
-    eq_one_of_mem_two_of_mem_odd hS (odd_card_map_pPrimeCore J)
+    eq_one_of_pgroup_of_odd hS (UnbalancedGS.odd_card_map_pPrimeCore_two J)
       (mul_mem (mul_mem (mul_mem (inv_mem hpS) (inv_mem hkS)) hpS) hkS)
       ((mem_coreActionKernel.mp hk).2 p hpJ)
   calc k * p = k * p * (p⁻¹ * k⁻¹ * p * k) := by rw [h1, mul_one]
@@ -87,13 +63,13 @@ theorem inf_withKernel_le [Finite G] {J S : Subgroup G}
   have cK := card_inf_eq_of_isSylowTwoIn hS hKN hNK
   have cJK := card_inf_eq_of_isSylowTwoIn hS (sup_le hJN hKN) hNsup
   have cJiK := card_inf_eq_of_isSylowTwoIn hS (inf_le_left.trans hJN) hNinf
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (hJN.trans hNK)
+  have hprod := card_sup_mul_inf_eq_mul_of_normalizes (hJN.trans hNK)
   have hfac : (Nat.card ↥(J ⊔ K)).factorization 2 + (Nat.card ↥(J ⊓ K)).factorization 2 =
       (Nat.card J).factorization 2 + (Nat.card K).factorization 2 := by
     have h := congrArg (fun n => n.factorization 2) hprod
     rwa [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-      Finsupp.add_apply] at h
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+      add_apply] at h
   have hSJK : S ⊓ J ≤ normalizer ((S ⊓ K : Subgroup G) : Set G) := by
     intro s hs
     rw [mem_normalizer_iff]
@@ -106,7 +82,7 @@ theorem inf_withKernel_le [Finite G] {J S : Subgroup G}
       refine ⟨?_, hyK⟩
       have h := mul_mem (mul_mem (inv_mem (mem_inf.mp hs).1) hyS) (mem_inf.mp hs).1
       rwa [show s⁻¹ * (s * y * s⁻¹) * s = y by group] at h
-  have hprod2 := card_sup_mul_card_inf_of_le_normalizer hSJK
+  have hprod2 := card_sup_mul_inf_eq_mul_of_normalizes hSJK
   have hii : (S ⊓ J) ⊓ (S ⊓ K) = S ⊓ (J ⊓ K) := by
     ext y
     simp only [mem_inf]

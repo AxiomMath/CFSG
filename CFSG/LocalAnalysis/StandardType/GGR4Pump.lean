@@ -7,25 +7,15 @@ public import CFSG.LocalAnalysis.StandardType.GGR4PComp
 public import CFSG.LocalAnalysis.StandardType.GGR4Branch
 public import CFSG.LocalAnalysis.StandardType.GGR4Centre
 public import CFSG.LocalAnalysis.StandardType.GGR4PumpTwNotFiveDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.StandardType.GGNbrTableForms_2
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-private theorem r4p_three_dvd_four_pow_sub_one (f : ℕ) : 3 ∣ 4 ^ f - 1 := by
-  have hthree : ∃ k : ℕ, 4 ^ f = 3 * k + 1 := by
-    induction f with
-    | zero => exact ⟨0, by norm_num⟩
-    | succ f ih =>
-        obtain ⟨k, hk⟩ := ih
-        exact ⟨4 * k + 1, by rw [pow_succ, hk]; ring⟩
-  obtain ⟨k, hk⟩ := hthree
-  rw [hk]
-  have hsub : 3 * k + 1 - 1 = 3 * k := by omega
-  rw [hsub]
-  exact dvd_mul_right 3 k
 
 private theorem r4p_not_five_of_pump {a bs N : ℕ} (hbs : bs = 3 ^ 5) (hN3 : 3 ≤ N)
     (hNle : 3 ^ (N + 1) ≤ bs) (hNcard : a = 2 ^ N * N.factorial ∨ (N = 4 ∧ a = 1152)) :
@@ -63,7 +53,7 @@ theorem ggR4_not_five_dvd_pump (hPump : GGPumpCInput) {G : Type} [Group G] [Fini
       congr 1
       omega
     rw [h4]
-    exact r4p_three_dvd_four_pow_sub_one f
+    exact three_dvd_four_pow_sub_one f
   obtain ⟨N, hN3, hNle, hNcard⟩ :=
     hPump G 3 B Bs x L D J hcfg f hlab hpq z hzD hz1 X hX hJX hJc hmark hEJ hnot
   exact r4p_not_five_of_pump hcard hN3 hNle hNcard
@@ -85,32 +75,6 @@ theorem ggR4_not_five_dvd_pump_lab (hPump : GGPumpCInput) (hPumpTw : GGPumpTwInp
       hJX hJc hmark hEJ hnot
     exact r4p_not_five_of_pump hcard hN3 hNle hNcard
 
-private theorem r4p_alpha_eq_zero {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] {N : Type}
-    {ι : Additive ↥Bs ≃+ V} {X : Matrix N N ℤ} {φ' : N → MulAut ↥Bs} {h' : N → V}
-    {α' : N → Module.Dual (ZMod p) V} (hD : GGExtDatum ι X φ' h' α') {x : G} (hx : x ∈ Bs)
-    {H : Subgroup G} (hH : H ≤ Subgroup.centralizer ({x} : Set G)) {o : N}
-    (hφ : φ' o ∈ ggAutomizer H Bs) :
-    α' o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) = 0 := by
-  obtain ⟨g, hgH, -, hgval⟩ := mem_ggAutomizer_iff.mp hφ
-  have hcomm : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.mp (hH hgH)
-  have hgx : g * x * g⁻¹ = x := by
-    rw [hcomm]
-    group
-  have hfix : φ' o ⟨x, hx⟩ = ⟨x, hx⟩ := by
-    apply Subtype.ext
-    rw [hgval ⟨x, hx⟩, hgx]
-  have hlin := hD.lin o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs)))
-  have hfix' : ggLin (p := p) ι (φ' o) (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) =
-      ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs)) :=
-    (ggLin_fix_iff ι (φ' o) ⟨x, hx⟩).mp hfix
-  rw [hfix'] at hlin
-  have hzero : α' o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) • h' o = 0 :=
-    sub_eq_self.mp hlin.symm
-  rcases smul_eq_zero.mp hzero with h | h
-  · exact h
-  · exact absurd h (hD.indep.ne_zero o)
-
 private theorem r4p_card_bs {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] {Λ : Type} [Fintype Λ]
     {ι : Additive ↥Bs ≃+ V} {X : Matrix (Option Λ) (Option Λ) ℤ}
@@ -130,81 +94,6 @@ private theorem r4p_card_bs {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
   calc Nat.card Bs = Nat.card V := card_eq_of_ggLin ι
     _ = p ^ 5 := hcardV
 
-private theorem r4p_one_le_of_hasLabel_C {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.C, 3, f⟩ R) : 1 ≤ f := by
-  unfold GGHasLabel at h
-  rw [show CFSG.StandardType.LargeEvenRawDatum ⟨.C, 3, f⟩ =
-      LargeEvenRecipeSymplectic 3 (2 ^ f) false from rfl] at h
-  unfold LargeEvenRecipeSymplectic at h
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  have h2 : 2 ≤ Nat.card K := by
-    have h1 : 1 < Nat.card K := Finite.one_lt_card
-    omega
-  rw [hKcard] at h2
-  by_contra hf
-  have hf0 : f = 0 := by omega
-  rw [hf0] at h2
-  norm_num at h2
-
-private theorem r4p_one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  by_contra hn
-  have hn0 : n = 0 := by omega
-  subst hn0
-  have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
-  rw [h] at h2
-  norm_num at h2
-
-private theorem r4p_one_le_of_hasLabel_A {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.A, 5, f⟩ R) : 1 ≤ f := by
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  exact r4p_one_le_of_card hKcard
-
-private theorem r4p_one_le_of_hasLabel_twA {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.twA, 5, f⟩ R) : 1 ≤ f := by
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  have h2 : 1 ≤ 2 * f := by
-    apply r4p_one_le_of_card (K := K) (n := 2 * f)
-    rw [← pow_mul] at hKcard
-    rw [Nat.mul_comm f 2] at hKcard
-    exact hKcard
-  omega
-
-private theorem r4p_one_le_of_hasLabel_twD {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.twD, 4, f⟩ R) : 1 ≤ f := by
-  unfold GGHasLabel at h
-  rw [show CFSG.StandardType.LargeEvenRawDatum ⟨.twD, 4, f⟩ =
-      LargeEvenRecipeOmegaMinus 3 (2 ^ f) from rfl] at h
-  unfold LargeEvenRecipeOmegaMinus at h
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  exact r4p_one_le_of_card hKcard
-
-private theorem r4p_center_bot {lab : LargeEvenLabel}
-    (hAll : LargeEvenLabelAll lab fun R _ _ _ =>
-      ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R), Function.Surjective ψ →
-        ψ.ker ≤ Subgroup.center L' → commutator L' = ⊤ → Subgroup.center L' = ⊥)
-    {Y : Type} [Group Y] [Finite Y] (hperf : commutator Y = ⊤)
-    (hlab : GGHasLabel lab (Y ⧸ Subgroup.center Y)) : Subgroup.center Y = ⊥ := by
-  have hmain := hAll (fun R _ _ _ => Nonempty ((Y ⧸ Subgroup.center Y) ≃* R)) hlab
-  obtain ⟨R, _, I, F, hQe, hP⟩ := largeEvenRawDatum_exists hmain
-  obtain ⟨e⟩ := hQe
-  let ψ : Y →* R := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center Y))
-  have hsurj : Function.Surjective ψ := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : ψ.ker = Subgroup.center Y := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change e (QuotientGroup.mk' (Subgroup.center Y) x) = 1 ↔ _
-    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hP Y ψ hsurj hker.le hperf
-
 private theorem r4p_centre_two (hZ : GGCentreTwoKnown) (hZtw : GGCentreTrivialTwKnown)
     {Y : Type} [Group Y] [Finite Y] (hperf : commutator Y = ⊤)
     (hlab : GGR4JLabel (Y ⧸ Subgroup.center Y)) :
@@ -214,13 +103,13 @@ private theorem r4p_centre_two (hZ : GGCentreTwoKnown) (hZtw : GGCentreTrivialTw
     rw [hbot, Subgroup.mem_bot] at hg
     exact ⟨0, by rw [hg, orderOf_one, pow_zero]⟩
   obtain ⟨f, hC | ⟨h3, hA⟩ | ⟨h3, hA⟩ | hA⟩ := hlab
-  · have hfl : 1 ≤ f := r4p_one_le_of_hasLabel_C hC
+  · have hfl : 1 ≤ f := tbd_one_le_of_hasLabel_C hC
     have hlab2 : LargeEvenInLambda2 ⟨.C, 3, f⟩ := by
       simp [LargeEvenInLambda2, hfl]
     exact ggCentreTwo_of_label hZ hlab2 (by simp) hperf hC
-  · exact htriv (r4p_center_bot ((hZtw f (r4p_one_le_of_hasLabel_twA hA)).1 h3) hperf hA)
-  · exact htriv (r4p_center_bot ((hZtw f (r4p_one_le_of_hasLabel_A hA)).2.1 h3) hperf hA)
-  · exact htriv (r4p_center_bot ((hZtw f (r4p_one_le_of_hasLabel_twD hA)).2.2) hperf hA)
+  · exact htriv (ncc_center_bot ((hZtw f (ncd_one_le_of_hasLabel_twA hA)).1 h3) hperf hA)
+  · exact htriv (ncc_center_bot ((hZtw f (ncd_one_le_of_hasLabel_A hA)).2.1 h3) hperf hA)
+  · exact htriv (ncc_center_bot ((hZtw f (ncd_one_le_of_hasLabel_twD hA)).2.2) hperf hA)
 
 theorem ggR4NotFiveAtLine_of_pump (hPump : GGPumpCInput) (hPumpTw : GGPumpTwInput) :
     GGR4NotFiveAtLine := by

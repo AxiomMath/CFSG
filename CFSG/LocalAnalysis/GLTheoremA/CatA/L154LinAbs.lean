@@ -33,36 +33,6 @@ theorem l154_exists_hom_lift {G H R Q : Type*} [Group G] [Group H] [Group R] [Gr
     rw [← map_mul]
     exact (key (g * g') (m g * m g') (by rw [map_mul, hm g, hm g', map_mul])).symm
 
-theorem l154_centralizer_inv_singleton {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * (x⁻¹ * g) * x := by group
-      _ = x * (g * x⁻¹) * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    calc g * x⁻¹ = x⁻¹ * (x * g) * x⁻¹ := by group
-      _ = x⁻¹ * (g * x) * x⁻¹ := by rw [h]
-      _ = x⁻¹ * g := by group
-
-theorem l154_isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} {g : G} (h : g ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨a, ha⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-theorem l154_indAut_pow_eq_one {G : Type} [Group G] {p : ℕ} {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hgp : g ^ p = 1) :
-    MI.indAut p L g hg ^ p = 1 := by
-  have e : (⟨g⁻¹, Subgroup.inv_mem _ hg⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ p = 1 :=
-    Subtype.ext (by simp [inv_pow, hgp])
-  show chevAut p L ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ ^ p = 1
-  rw [← map_pow, e, map_one]
-
 theorem l154_exists_pSimple_equiv {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
     (hJ : GLAPComponent p X J) {R : Type} [Group R] (hR : IsSimpleGroup R) (Θ : ↥J →* R)
     (hsurj : Function.Surjective Θ) (hker : Θ.ker ≤ Subgroup.center ↥J) :

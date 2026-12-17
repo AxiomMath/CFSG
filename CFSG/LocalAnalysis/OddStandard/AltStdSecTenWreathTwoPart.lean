@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenWreathInner
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenWreathOuter
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenWreathSylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -12,25 +13,13 @@ open Subgroup
 
 variable {X : Type} [Group X] [Finite X] {t : X} {A K : Subgroup X}
 
-private lemma factorization_two_20160 : (20160 : ℕ).factorization 2 = 6 := by
-  have h : 20160 = 2 ^ 6 * 315 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315), add_zero]
-
 private lemma factorization_two_20160_mul : (20160 * 20160 : ℕ).factorization 2 = 12 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    factorization_two_20160]
-
-private lemma factorization_two_720 : (720 : ℕ).factorization 2 = 4 := by
-  have h : 720 = 2 ^ 4 * 45 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 45), add_zero]
+  rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    factorization_twenty_thousand_two]
 
 private lemma factorization_two_720_mul : (720 * 720 : ℕ).factorization 2 = 8 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    factorization_two_720]
+  rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    factorization_720]
 
 theorem WreathK.factorization_two_layer_inf_centralizer_lt (hK : WreathK t A K) {s : X}
     (hs2 : s * s = 1) (hst : s * t = t * s)
@@ -47,7 +36,7 @@ theorem WreathK.factorization_two_layer_inf_centralizer_lt (hK : WreathK t A K) 
       factorization_two_720_mul, factorization_two_20160_mul]
     norm_num
   · rw [WreathK.card_layer_inf_centralizer_outer hK hs2 hnorm,
-      factorization_two_20160, factorization_two_20160_mul]
+      factorization_twenty_thousand_two, factorization_two_20160_mul]
     norm_num
 
 theorem WreathK.not_le_centralizer_of_two_part (hK : WreathK t A K) {s : X} (hs2 : s * s = 1)

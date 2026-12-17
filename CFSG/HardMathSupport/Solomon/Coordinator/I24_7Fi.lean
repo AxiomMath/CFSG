@@ -2,9 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7FiCover
-public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7FiData
 public import CFSG.Monster.B.Fischer.Fi22Faithful
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7FiMain
+import Certificates.Kernel.Fi22Cover.Facts
 
 public section
 
@@ -20,6 +20,6 @@ theorem fi22WeakCore3_holds :
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Fi22.nonempty_mulEquiv
   obtain ⟨e0⟩ := hF
   let e : (Y ⧸ N) ≃* ↥fi22P := (e0.trans b.symm).trans fi22PermEquiv
-  exact weakCore_of_coverData fi22CoverData_holds hY N hNc e P hP hPc hNP
+  exact weakCore_of_coverData CertificateChecks.KernelFi22Cover.fi22CoverData_kernel hY N hNc e P hP hPc hNP
 
 end CFSG.HardMathSupport.Solomon.Coordinator

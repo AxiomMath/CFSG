@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.GlueLinFull
 public import CFSG.GH74.Generic.S1.GlueUni
 public import CFSG.GH74.Generic.S1.GlueLin
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -55,7 +56,7 @@ theorem outer_reflection_lin (hExo : S1ExoticExcludedExplicit) {y : G}
     apply hnotA
     have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel ↥K) (fun h => ⟨F, inferInstance,
       inferInstance, h, Or.inl ⟨e⟩⟩)
-    rwa [congr_symm_congr] at h1
+    rwa [mulAut_congr_symm_congr] at h1
   rcases linClassify F hF (MulAut.congr e (MulAut.conjNormal (barOf hv) : MulAut ↥K))
     (congr_mul_self_eq_one e hα2) (congr_not_inner e hout) with hA | hR | hG
   · exact (hback hA).elim
@@ -82,7 +83,7 @@ theorem outer_reflection_uni (hExo : S1ExoticExcludedExplicit) {y : G}
       (MulAut.congr e (MulAut.conjNormal (barOf hv) : MulAut ↥K))), False := fun hA => by
     apply hnotA
     have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel ↥K) (fun h => h.elim)
-    rwa [congr_symm_congr] at h1
+    rwa [mulAut_congr_symm_congr] at h1
   rcases uniClassify F q hF hq (MulAut.congr e (MulAut.conjNormal (barOf hv) : MulAut ↥K))
     (congr_mul_self_eq_one e hα2) (congr_not_inner e hout) with hA | hR | hG
   · exact (hback hA).elim

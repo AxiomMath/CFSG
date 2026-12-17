@@ -4,6 +4,9 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -81,18 +84,6 @@ theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
   revert x
   decide
 
-theorem val_zero2 : (0 : ZMod 2).val = 0 := rfl
-
-theorem val_one2 : (1 : ZMod 2).val = 1 := rfl
-
-theorem pow_val_add {g : G} (hg : g * g = 1) (x y : ZMod 2) :
-    g ^ (x + y).val = g ^ x.val * g ^ y.val := by
-  rcases zmod2_cases x with rfl | rfl <;> rcases zmod2_cases y with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · rw [show (1 + 1 : ZMod 2) = 0 from rfl, val_zero2, val_one2, pow_zero, pow_one, hg]
-
 theorem cp_zero (e : Fin 4 → G) : cp e 0 = 1 := by
   simp [cp]
 
@@ -107,7 +98,7 @@ include hc h2
 
 theorem cp_add (v w : Fin 4 → ZMod 2) : cp e (v + w) = cp e v * cp e w := by
   have c : ∀ i j (m n : ℕ), Commute (e i ^ m) (e j ^ n) := fun i j m n => (hc i j).pow_pow m n
-  simp only [cp, Pi.add_apply, pow_val_add (h2 _), mul_assoc]
+  simp only [cp, Pi.add_apply, zpow_val_add (h2 _), mul_assoc]
   congr 1
   rw [(c 0 1 (w 0).val (v 1).val).left_comm]
   congr 1

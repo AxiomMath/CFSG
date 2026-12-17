@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.ObsPump
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,24 +14,12 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem map_conj_self {X : Subgroup G} {g : G} (hg : g ∈ X) :
-    X.map (MulAut.conj g).toMonoidHom = X := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact X.mul_mem (X.mul_mem hg hw) (X.inv_mem hg)
-  · intro hz
-    refine ⟨g⁻¹ * z * g, X.mul_mem (X.mul_mem (X.inv_mem hg) hz) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 variable [Finite G]
 
 theorem isPCompIn_conj {X K : Subgroup G} (h : IsPCompIn 2 X K) {g : G} (hg : g ∈ X) :
     IsPCompIn 2 X (K.map (MulAut.conj g).toMonoidHom) := by
   have := Stage1.Thm2.Recip.isPCompIn_map_conj h g
-  rwa [map_conj_self hg] at this
+  rwa [ggRCS_map_conj_eq_of_mem hg] at this
 
 end Conj
 

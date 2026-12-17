@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec414a
 public import CFSG.RankThree.GF2n.Tim77.Sec414Basic
 public import CFSG.RankThree.GF2n.Tim77.Sec414Red
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +36,7 @@ theorem not_four_dvd {x y : G} (hx : x ∈ Sec414D A A0) (hy : y ∈ Sec414D A A
   rw [← h, hb']
   have e : g₁ * a * g₁⁻¹ * (g₂ * b * g₂⁻¹) =
       g₁ * (a * ((g₁⁻¹ * g₂) * b * (g₁⁻¹ * g₂)⁻¹)) * g₁⁻¹ := by group
-  rw [e, orderOf_conjugate_t77]
+  rw [e, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
 
 theorem comm_of_isPGroup {x y : G} (hx : x ∈ Sec414D A A0) (hy : y ∈ Sec414D A A0)
     (hP : IsPGroup 2 ↥(Subgroup.closure ({x, y} : Set G))) : x * y = y * x := by
@@ -50,7 +54,7 @@ theorem comm_of_isPGroup {x y : G} (hx : x ∈ Sec414D A A0) (hy : y ∈ Sec414D
     apply orderOf_dvd_iff_pow_eq_one.mp
     rw [hi]
     simpa using (pow_dvd_pow 2 hi' : 2 ^ i ∣ 2 ^ 1)
-  exact sec48_comm_of_sq (S.D_sq hx) (S.D_sq hy) (by rw [← pow_two]; exact hsq)
+  exact comm_of_mul_self_eq_one (S.D_sq hx) (S.D_sq hy) (by rw [← pow_two]; exact hsq)
 
 theorem comm_of_isPGroup_conj (g h : G)
     (hP : IsPGroup 2 ↥(conjSubgroup g A ⊔ conjSubgroup h A)) :
@@ -115,7 +119,7 @@ theorem mem_normalizer_of_inO2 (g h : G) {t : G} (htC : t ∈ conjSubgroup g A) 
   have ht2 : t * t = 1 := by rw [← sq]; exact hCel.2 t htC
   obtain ⟨c, hcC', hcC'0⟩ := (S.conj h).exists_not_mem
   have hc2 : c * c = 1 := by rw [← sq]; exact hC'el.2 c hcC'
-  have hc1 : c ≠ 1 := CFSG.RankThree.GF2n.Tim77.Sec414Sys.ne_one_of_not_mem hcC'0
+  have hc1 : c ≠ 1 := ne_one_of_not_mem hcC'0
   have hcD : c ∈ Sec414D A A0 := CFSG.RankThree.GF2n.Tim77.Sec414Sys.mem_D_of_conj hcC' hcC'0
   obtain ⟨P, hPV, hP2, hPn, htP⟩ := hO
   have hcV : c ∈ conjSubgroup g A ⊔ conjSubgroup h A := Subgroup.mem_sup_right hcC'
@@ -134,7 +138,7 @@ theorem mem_normalizer_of_inO2 (g h : G) {t : G} (htC : t ∈ conjSubgroup g A) 
   rw [Subgroup.orderOf_mk] at hi
   have hcom : ∀ (hr : (t * c) * (t * c) = 1), t ∈ normalizer (conjSubgroup h A : Set G) := by
     intro hr
-    have hcomm : t * c = c * t := sec48_comm_of_sq ht2 hc2 hr
+    have hcomm : t * c = c * t := comm_of_mul_self_eq_one ht2 hc2 hr
     exact mem_normalizer_of_commute_of_isTI (isTI_conjSubgroup S.ti h) hcC' hc1 hcomm
   have hi2 : i ≤ 2 := by
     by_contra hlt
@@ -231,7 +235,7 @@ theorem pow_centralizes {g₁ g₂ a b : G} (ha : a ∈ A) (ha0 : a ∉ A0) (hb 
     rw [← pow_add, ← two_mul]; exact hord ▸ pow_orderOf_eq_one _
   have hzx : x * (x * y) ^ n = (x * y) ^ n * x := by
     have h1 := sec414_dihedral_mul_pow (s := x) (r := x * y) hx2
-      (sec414_dihedral_left_inv hx2 hy2) n
+      (EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx2 hy2) n
     rw [h1, inv_eq_of_mul_eq_one_right hz2]
   have hzy : y * (x * y) ^ n = (x * y) ^ n * y := by
     have h1 := sec414_dihedral_mul_pow (s := y) (r := x * y) hy2

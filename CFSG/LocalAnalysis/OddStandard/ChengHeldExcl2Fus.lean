@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Tr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,7 +41,7 @@ theorem mem_mSub_iff (f : ↥(normalizer (K.c.V : Set G)) →* Multiplicative (Z
 
 theorem not_mem_mSub (f : ↥(normalizer (K.c.V : Set G)) →* Multiplicative (ZMod 2)) {z : G}
     (hfz : ext1 f z = Multiplicative.ofAdd 1) : z ∉ mSub (d := d) K.c.V f := fun h =>
-  zmod_two_ofAdd_one_ne_one (hfz.symm.trans ((K.mem_mSub_iff f).1 h).2)
+  ofAdd_one_ne_one (hfz.symm.trans ((K.mem_mSub_iff f).1 h).2)
 
 theorem relIndex_mSub (f : ↥(normalizer (K.c.V : Set G)) →* Multiplicative (ZMod 2)) {z : G}
     (hzX : z ∈ d.X) (hfz : ext1 f z = Multiplicative.ofAdd 1) :
@@ -140,7 +142,7 @@ theorem isConj_q_of_mem_mSub (hqπ : IsConj d.q K.c.pi) (hQt : ∀ u ∈ d.Q, u 
     have hu'D : u' ∈ centralizer (K.c.V : Set G) ⊔ zpowers K.c.mu := by
       have e : u' = (u' * K.c.mu⁻¹) * K.c.mu := by group
       rw [e]
-      exact mul_mem (mem_sup_left hpP) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hpP) (Subgroup.mem_sup_right (mem_zpowers _))
     have hu'2 : u' * u' = 1 := by
       calc u' * u' = (h : G) * (u * u) * (h : G)⁻¹ := by rw [hu']; group
         _ = 1 := by rw [hu2]; group
@@ -151,7 +153,7 @@ theorem isConj_q_of_mem_mSub (hqπ : IsConj d.q K.c.pi) (hQt : ∀ u ∈ d.Q, u 
         have : u = (h : G)⁻¹ * u' * h := by rw [hu']; group
         rw [this, h1]
         group)
-    obtain ⟨P'', hP'', hu'P''⟩ := exists_isSylowOf_of_le hp (zpowers_le.2 hu'D)
+    obtain ⟨P'', hP'', hu'P''⟩ := ONanRec.exists_isSylowOf_of_le' hp (zpowers_le.2 hu'D)
     obtain ⟨e, heD, he⟩ := hsyl.exists_mem_conj hP''
     have hu''P : e⁻¹ * u' * e ∈ (d.X ⊓ centralizer (K.c.V : Set G)) ⊔ zpowers K.c.mu :=
       (he u').1 (hu'P'' (mem_zpowers u'))

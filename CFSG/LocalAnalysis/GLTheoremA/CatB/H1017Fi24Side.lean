@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017SylowQ
 public import Certificates.Data.Fi24Rank.Common
 public import CFSG.Sporadic.FischerOddCore.Fi24R2Order
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Monster.B.Co2.PermArr
 
 public section
 
@@ -24,11 +26,6 @@ theorem rep_powA {n : ℕ} {t : Array ℕ} {σ : Equiv.Perm (Fin n)} (ht : Rep n
 @[expose] noncomputable def iotaP (n : ℕ) (A : Array (Array ℕ)) (i : ℕ) : Equiv.Perm (Fin n) :=
   permOfArr n A[0]! ^ dig i 0 * (permOfArr n A[1]! ^ dig i 1 * (permOfArr n A[2]! ^ dig i 2 *
     (permOfArr n A[3]! ^ dig i 3 * permOfArr n A[4]! ^ dig i 4)))
-
-theorem anyLt_iff {n : ℕ} {p : ℕ → Bool} : anyLt n p = true ↔ ∃ i < n, p i = true := by
-  rw [anyLt, Bool.not_eq_true', ← Bool.not_eq_true, allLt_iff]
-  push Not
-  simp
 
 theorem addD_lt (i j : ℕ) : addD i j < 243 := by
   unfold addD
@@ -60,20 +57,12 @@ theorem card_fix_eq {N : ℕ} (p : Fin N → Prop) [DecidablePred p] (b : Fin N 
   congr 1
   exact List.filter_congr fun v _ => by simp [hp v]
 
-theorem getElem!_ofFn' {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem iotaP_zero {n : ℕ} {A : Array (Array ℕ)} : iotaP n A 0 = 1 := by
   simp [iotaP, dig]
 
 theorem iotaP_basis {n : ℕ} {A : Array (Array ℕ)} {k : ℕ} (hk : k < 5) :
     iotaP n A (3 ^ k) = permOfArr n A[k]! := by
   interval_cases k <;> simp [iotaP, dig]
-
-theorem pow_mod_three {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1) (m : ℕ) :
-    x ^ (m % 3) = x ^ m := by
-  conv_rhs => rw [← Nat.div_add_mod m 3, pow_add, pow_mul, hx, one_pow, one_mul]
 
 theorem dig_sum5 {s₀ s₁ s₂ s₃ s₄ : ℕ} (h₀ : s₀ < 3) (h₁ : s₁ < 3) (h₂ : s₂ < 3) (h₃ : s₃ < 3)
     (h₄ : s₄ < 3) {k : ℕ} (hk : k < 5) :
@@ -183,7 +172,7 @@ theorem rep_iotaA (i : ℕ) : Rep n (iotaA n A i) (iotaP n A i) := by
       (rep_compA (rep_powA (rep_A hside (by norm_num)) _) (rep_powA (rep_A hside (by norm_num)) _))))
 
 theorem rep_iotas {i : ℕ} (hi : i < 243) : Rep n (iotas n A)[i]! (iotaP n A i) := by
-  rw [iotas, getElem!_ofFn' _ hi]
+  rw [iotas, getElem!_ofFn_lt _ hi]
   exact rep_iotaA hside i
 
 omit hside in
@@ -262,9 +251,9 @@ theorem pbOK_parts :
   unfold pbOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  refine ⟨h1, h2, allLt_iff.1 h3, fun k hk => ?_, fun l hl => anyLt_iff.1 (allLt_iff.1 h5 l hl),
-    fun k hk l hl => anyLt_iff.1 (allLt_iff.1 (allLt_iff.1 h6 k hk) l hl),
-    fun k hk => anyLt_iff.1 (allLt_iff.1 h7 k hk), fun k hk l hl => ?_⟩
+  refine ⟨h1, h2, allLt_iff.1 h3, fun k hk => ?_, fun l hl => KC.Fi22RkS.anyLt_iff'.1 (allLt_iff.1 h5 l hl),
+    fun k hk l hl => KC.Fi22RkS.anyLt_iff'.1 (allLt_iff.1 (allLt_iff.1 h6 k hk) l hl),
+    fun k hk => KC.Fi22RkS.anyLt_iff'.1 (allLt_iff.1 h7 k hk), fun k hk l hl => ?_⟩
   · have := allLt_iff.1 h4 k hk
     simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at this
     tauto
@@ -372,8 +361,8 @@ theorem fixOK_parts :
       rcases h' with ((h | h) | h) | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
-      · obtain ⟨i, hi, hj⟩ := anyLt_iff.1 h
-        obtain ⟨j, hj', he⟩ := anyLt_iff.1 hj
+      · obtain ⟨i, hi, hj⟩ := KC.Fi22RkS.anyLt_iff'.1 h
+        obtain ⟨j, hj', he⟩ := KC.Fi22RkS.anyLt_iff'.1 hj
         exact Or.inr (Or.inr (Or.inl ⟨i, hi, j, hj', he⟩))
       · exact Or.inr (Or.inr (Or.inr h))
 
@@ -423,15 +412,11 @@ theorem fix_checks :
 theorem nonab_of (h : nonabOK mus sz = true) :
     ∃ k < sz, ∃ l < sz, LP mus k * LP mus l ≠ LP mus l * LP mus k := by
   unfold nonabOK at h
-  obtain ⟨k, hk, h'⟩ := anyLt_iff.1 h
-  obtain ⟨l, hl, h''⟩ := anyLt_iff.1 h'
+  obtain ⟨k, hk, h'⟩ := KC.Fi22RkS.anyLt_iff'.1 h
+  obtain ⟨l, hl, h''⟩ := KC.Fi22RkS.anyLt_iff'.1 h'
   refine ⟨k, hk, l, hl, fun he => ?_⟩
   rw [commA_eq_true hside hk hl he] at h''
   exact absurd h'' (by simp)
-
-omit hside in
-theorem stabs_get {I : Array (Array ℕ)} {q : ℕ} (hq : q < n) : (stabs n I)[q]! = stabList I q := by
-  rw [stabs, getElem!_ofFn' _ hq]
 
 theorem apply_eq_of_uniqAt {p : ℕ} (hp : p < n)
     (hu : uniqAt n (iotas n A) (stabs n (iotas n A)) p = true) {σ : Equiv.Perm (Fin n)}
@@ -450,7 +435,7 @@ theorem apply_eq_of_uniqAt {p : ℕ} (hp : p < n)
     rcases h with h | h
     · exfalso
       apply h
-      rw [stabs_get q.2, stabs_get hp]
+      rw [KC.Fi22RkS.stabs_get q.2, KC.Fi22RkS.stabs_get hp]
       unfold stabList
       refine List.filter_congr fun i hi => ?_
       have hi' : i < 243 := List.mem_range.1 hi
@@ -459,7 +444,7 @@ theorem apply_eq_of_uniqAt {p : ℕ} (hp : p < n)
       have e3 := hq ⟨i, hi'⟩
       simp only at e3
       exact Bool.eq_iff_iff.2 (e1.trans (e3.symm.trans e2.symm))
-    · obtain ⟨i, hi, he⟩ := anyLt_iff.1 h
+    · obtain ⟨i, hi, he⟩ := KC.Fi22RkS.anyLt_iff'.1 h
       refine ⟨⟨i, hi⟩, Fin.ext ?_⟩
       rw [← (rep_iotas hside hi).apply hp]
       exact beq_iff_eq.1 he
@@ -633,7 +618,7 @@ theorem side_conj [Finite X] (hsz : sz = 3 ^ m) (hX : ¬ 3 ^ (5 + m + 1) ∣ Nat
       · obtain ⟨k, hk, l, hl, hkl⟩ := nonab_of hside hna
         have hne : Nat.card H ≠ 81 := fun h81 => by
           have hHeq : H = μ.range := Subgroup.eq_of_le_of_card_ge hHR (by rw [hcardR, h81, hs])
-          exact hkl (comm_of_isElemAbelian' hH (hHeq ▸ hrange2 k hk) (hHeq ▸ hrange2 l hl))
+          exact hkl (IsElemAbelian.comm hH (hHeq ▸ hrange2 k hk) (hHeq ▸ hrange2 l hl))
         have hdvd : Nat.card H ∣ 3 ^ 4 := by
           rw [show (3 : ℕ) ^ 4 = sz by rw [hs]; norm_num]
           exact hcardR ▸ Subgroup.card_dvd_of_le hHR

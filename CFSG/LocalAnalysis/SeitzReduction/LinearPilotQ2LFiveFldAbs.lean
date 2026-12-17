@@ -2,6 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSOne
 import CFSG.LocalAnalysis.SeitzReduction.Endgame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +28,7 @@ theorem inf_le_of_not_mem_of_le {T₀ R₀ W₀ : Subgroup G} {t : G} (ht : t * 
     centralizer (W₀ : Set G) ⊓ (T₀ ⊔ zpowers t) ≤ T₀ := by
   intro z hz
   obtain ⟨hzC, hzT⟩ := Subgroup.mem_inf.1 hz
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht htT₀ hzT with h | h
+  rcases diag_mem_sup_zpowers ht htT₀ hzT with h | h
   · exact h
   · exfalso
     apply htR₀
@@ -49,11 +59,11 @@ theorem false_of_field_gen {W V S S₀ F W₀ R₀ T₀ : Subgroup G} {t : G} {k
   have hSR : S ≤ R := hSgen.trans (sup_le (hS₀FR₀.trans le_sup_left) le_sup_right)
   set T : Subgroup G := T₀ ⊔ zpowers t with hT
   have hT2 : IsPGroup 2 T := IsPGroup.to_sup_of_normal_left' hT₀2
-    (isPGroup_zpowers_of_mul_self_eq_one ht) ((zpowers_le).2 htT₀)
+    (isPGroup_two_zpowers_of_mul_self ht) ((zpowers_le).2 htT₀)
   have hTR : T ≤ R := sup_le (hT₀R₀.trans le_sup_left) le_sup_right
   have hTW₀ : T ≤ normalizer (W₀ : Set G) := sup_le hT₀W₀ ((zpowers_le).2 htW₀)
   have hTC : T ≤ normalizer (centralizer (W₀ : Set G) : Set G) := fun z hz =>
-    mem_normalizer_centralizer_sOne (hTW₀ hz)
+    mem_normalizer_centralizer_of_mem (hTW₀ hz)
   have hchain : 2 * m * Nat.card (centralizer (W₀ : Set G) ⊓ T : Subgroup G) ≤ Nat.card T := by
     have hCT : centralizer (W₀ : Set G) ⊓ T ≤ T₀ ⊓ centralizer (W₀ : Set G) := fun z hz =>
       Subgroup.mem_inf.2 ⟨inf_le_of_not_mem_of_le ht htT₀ hT₀R₀ hCR₀ htR₀ hz,
@@ -61,7 +71,7 @@ theorem false_of_field_gen {W V S S₀ F W₀ R₀ T₀ : Subgroup G} {t : G} {k
     have hlt : T₀ < T := by
       refine lt_of_le_of_ne le_sup_left fun h => htR₀ (hT₀R₀ ?_)
       rw [h]
-      exact mem_sup_right (mem_zpowers t)
+      exact Subgroup.mem_sup_right (mem_zpowers t)
     have e1 := two_mul_card_le_of_lt hlt
     have e2 := Subgroup.card_le_of_le hCT
     calc 2 * m * Nat.card (centralizer (W₀ : Set G) ⊓ T : Subgroup G)
@@ -90,8 +100,6 @@ theorem false_of_field_gen {W V S S₀ F W₀ R₀ T₀ : Subgroup G} {t : G} {k
     (fun q hq r hr => (mem_normalizer_iff.1 (hRN (hQR hq)) r).1 hr) htR₀
     (fun s hs hsR hs2 => hkey s hs (fun h => hsR (hS₀FR₀ h)) hs2)
 
-open CFSG.ComponentClassification.M12Cover.CyclicKernel
-  (eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two) in
 theorem exists_isPGroup_lt_card_of_field {W C S₀ F W₀ R₀ T₀ : Subgroup G} {t : G} {k m : ℕ}
     (hW : ∀ w ∈ W, w * w = 1) (ht : t * t = 1) (htW : t ∈ normalizer (W : Set G))
     (htW' : t ∉ W)
@@ -118,18 +126,18 @@ theorem exists_isPGroup_lt_card_of_field {W C S₀ F W₀ R₀ T₀ : Subgroup G
       Nat.card P ≤ 2 * Nat.card W * Nat.card C := fun P hP hPN =>
     not_lt.1 fun h => hcon ⟨P, hP, hPN, h⟩
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   set V : Subgroup G := W ⊓ centralizer ({t} : Set G) with hV
   have htNC : t ∈ normalizer (C : Set G) :=
-    mem_normalizer_of_mul_self_of_conj_mem ht fun z hz => by
+    mem_normalizer_of_involution ht fun z hz => by
       rw [← mem_centralizer_singleton_iff.1 (hCt hz), mul_inv_cancel_right]
       exact hz
   have htWC : t ∈ normalizer ((W ⊔ C : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_mul_self_of_conj_mem ht fun x hx => ?_
-    obtain ⟨w, hw, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer_sOne hCW hx
+    refine mem_normalizer_of_involution ht fun x hx => ?_
+    obtain ⟨w, hw, c, hc, rfl⟩ := exists_mul_of_sup hCW hx
     rw [show t * (w * c) * t⁻¹ = (t * w * t⁻¹) * (t * c * t⁻¹) by group]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 htW w).1 hw))
-      (mem_sup_right ((mem_normalizer_iff.1 htNC c).1 hc))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 htW w).1 hw))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.1 htNC c).1 hc))
   have hWV' : W ≤ centralizer (V : Set G) := fun w hw =>
     mem_centralizer_iff.2 fun v hv => hWc v (Subgroup.mem_inf.1 hv).1 w hw
   have hc1 : ∀ w ∈ W, ∀ c ∈ C, w * c ∈ centralizer (V : Set G) → c = 1 := by
@@ -143,12 +151,12 @@ theorem exists_isPGroup_lt_card_of_field {W C S₀ F W₀ R₀ T₀ : Subgroup G
   have htCV : t ∈ centralizer (V : Set G) := mem_centralizer_iff.2 fun v hv =>
     (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hv).2)
   set S : Subgroup G := W ⊔ C ⊔ zpowers t with hS
-  have hW2 : IsPGroup 2 W := isPGroup_of_forall_mul_self_eq_one hW
+  have hW2 : IsPGroup 2 W := isPGroup_of_mul_self hW
   have hWC2 : IsPGroup 2 (W ⊔ C : Subgroup G) := IsPGroup.to_sup_of_normal_left' hW2 hC2 hCW
   have hS2 : IsPGroup 2 S := IsPGroup.to_sup_of_normal_left' hWC2
-    (isPGroup_zpowers_of_mul_self_eq_one ht) ((zpowers_le).2 htWC)
+    (isPGroup_two_zpowers_of_mul_self ht) ((zpowers_le).2 htWC)
   have hSN : S ≤ normalizer (W : Set G) := sup_le (sup_le le_normalizer hCW) ((zpowers_le).2 htW)
-  have htS : t ∈ S := mem_sup_right (mem_zpowers t)
+  have htS : t ∈ S := Subgroup.mem_sup_right (mem_zpowers t)
   have hWS : W ≤ S := le_sup_left.trans le_sup_left
   have hWC0 : W ⊓ C = ⊥ := by
     rw [eq_bot_iff]
@@ -156,24 +164,24 @@ theorem exists_isPGroup_lt_card_of_field {W C S₀ F W₀ R₀ T₀ : Subgroup G
     have h3 : z ∈ C ⊓ centralizer (V : Set G) := Subgroup.mem_inf.2 ⟨hz.2, hWV' hz.1⟩
     rwa [hCV] at h3
   have hWCcard : Nat.card (W ⊔ C : Subgroup G) = Nat.card W * Nat.card C := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer_sOne hCW
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCW
     rw [hWC0, Subgroup.card_bot, mul_one] at h1
     exact h1
   have htWC' : t ∉ W ⊔ C := by
     intro h
-    obtain ⟨w, hw, c, hc, hwc⟩ := exists_mul_of_mem_sup_of_le_normalizer_sOne hCW h
+    obtain ⟨w, hw, c, hc, hwc⟩ := exists_mul_of_sup hCW h
     have hc' := hc1 w hw c hc (hwc ▸ htCV)
     rw [hc', mul_one] at hwc
     exact htW' (hwc ▸ hw)
   have hScard' : Nat.card S = 2 * Nat.card W * Nat.card C := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer_sOne ((zpowers_le).2 htWC)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf ((zpowers_le).2 htWC)
     have hot : orderOf t = 2 := orderOf_eq_prime (by rw [sq, ht])
       (fun h1 => htW' (h1 ▸ one_mem W))
     have h2 : (W ⊔ C : Subgroup G) ⊓ zpowers t = ⊥ := by
       rw [eq_bot_iff]
       intro z hz
       obtain ⟨hzWC, hzt⟩ := Subgroup.mem_inf.1 hz
-      rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hot hzt with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hot hzt with h | h
       · exact h ▸ one_mem _
       · exact absurd (h ▸ hzWC) htWC'
     rw [h2, Subgroup.card_bot, mul_one, hWCcard, Nat.card_zpowers, hot] at h1
@@ -186,17 +194,17 @@ theorem exists_isPGroup_lt_card_of_field {W C S₀ F W₀ R₀ T₀ : Subgroup G
   have hSV : S ⊓ centralizer (V : Set G) ≤ W ⊔ zpowers t := by
     intro s hs
     obtain ⟨hsS, hsV⟩ := Subgroup.mem_inf.1 hs
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht htWC hsS with h | h
-    · obtain ⟨w, hw, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer_sOne hCW h
+    rcases diag_mem_sup_zpowers ht htWC hsS with h | h
+    · obtain ⟨w, hw, c, hc, rfl⟩ := exists_mul_of_sup hCW h
       rw [hc1 w hw c hc hsV, mul_one]
-      exact mem_sup_left hw
-    · obtain ⟨w, hw, c, hc, hwc⟩ := exists_mul_of_mem_sup_of_le_normalizer_sOne hCW h
+      exact Subgroup.mem_sup_left hw
+    · obtain ⟨w, hw, c, hc, hwc⟩ := exists_mul_of_sup hCW h
       have hc' := hc1 w hw c hc (hwc ▸ mul_mem hsV htCV)
       rw [hc', mul_one] at hwc
       have h3 : s = w * t := by
         rw [← hwc, mul_assoc, ht, mul_one]
       rw [h3]
-      exact mul_mem (mem_sup_left hw) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (mem_zpowers t))
   have hB : ∀ B : Subgroup G, B ≤ S → B ≤ centralizer (V : Set G) → (∀ b ∈ B, b * b = 1) →
       (∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) → Nat.card B = Nat.card W → B = W := by
     intro B hBS hBV hB2 hBc hBcard
@@ -210,9 +218,9 @@ theorem exists_isPGroup_lt_card_of_field {W C S₀ F W₀ R₀ T₀ : Subgroup G
   have hkey' : ∀ s ∈ S, s ∉ S₀ ⊔ F → s * s = 1 →
       Nat.card (W ⊓ centralizer ({s} : Set G) : Subgroup G) ≤ Nat.card V := by
     intro s hs hsF hs2
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht htWC hs with h | h
+    rcases diag_mem_sup_zpowers ht htWC hs with h | h
     · exact absurd (hWCSF h) hsF
-    obtain ⟨w, hw, c, hc, hwc⟩ := exists_mul_of_mem_sup_of_le_normalizer_sOne hCW h
+    obtain ⟨w, hw, c, hc, hwc⟩ := exists_mul_of_sup hCW h
     have hs' : s = w * (c * t) := by rw [← mul_assoc, ← hwc, mul_assoc, ht, mul_one]
     have hc2 : c * c = 1 := by
       have hct : c * t = t * c := mem_centralizer_singleton_iff.1 (hCt hc)

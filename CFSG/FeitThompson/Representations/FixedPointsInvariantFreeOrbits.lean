@@ -52,7 +52,7 @@ theorem orbitQuotientPerm_pow_mk (n : ℕ) (x : X) :
 
 theorem orbitQuotientPerm_pow_eq_one (hbq : b ^ q = 1) : orbitQuotientPerm hb ^ q = 1 := by
   ext Q
-  induction Q using Quotient.inductionOn' with
+  induction Q using Quotient.inductionOn with
   | h x => rw [orbitQuotientPerm_pow_mk, hbq]; rfl
 
 theorem apply_mem_orbit_iff_of_isFixedPt {Q : orbitRel.Quotient D X}

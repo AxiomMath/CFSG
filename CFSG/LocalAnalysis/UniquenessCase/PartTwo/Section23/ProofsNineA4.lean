@@ -151,20 +151,6 @@ private theorem exists_w_inverts_dhat (a : S23_9_AdjData D Ch c hV d b hb r)
   rw [hq]
   exact hwbar
 
-private theorem center_eq_bot_of_isSLn_two {X : Type} [Group X] [Finite X] {m : ℕ}
-    (hm : 2 ≤ m) (h : IsSLn X 2 m) : Subgroup.center X = ⊥ := by
-  have : IsSimpleGroup X := CFSG.GroupTheory.isSimpleGroup_of_isSLn_two hm h
-  have : Group.IsPerfect X := CFSG.GroupTheory.isPerfect_of_isSLn_two hm h
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center X) with hbot | htop
-  · exact hbot
-  · exfalso
-    have hcomm : ∀ a b : X, a * b = b * a := by
-      intro a b
-      have ha : a ∈ Subgroup.center X := htop ▸ Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm
-    have : IsMulCommutative X := ⟨⟨hcomm⟩⟩
-    exact (Group.IsPerfect.not_isMulCommutative X) inferInstance
-
 private theorem b_ne_dRoot_sq (a : S23_9_AdjData D Ch c hV d b hb r) (hr3 : r = 3) :
     b ≠ a.dRoot ^ 2 := by
   intro hb
@@ -301,7 +287,7 @@ private theorem bd_conj_mem_pCore (a : S23_9_AdjData D Ch c hV d b hb r)
       _ = 1 := by rw [inv_pow, hdhat3, inv_one]
   have hmem : (⟨(w * b * w⁻¹) * (bd a)⁻¹, hxX⟩ : ↥a.X) ∈
       CFSG.pCore 2 ↥a.X := (QuotientGroup.eq_one_iff _).mp hq1
-  exact (CFSG.Quasithin.C1Pack.coe_mem_pCoreOf_iff a.X ⟨_, hxX⟩).mpr hmem
+  exact (Quasithin.H13.U3.GC137.mem_pCoreOf_iff_gc a.X ⟨_, hxX⟩).mpr hmem
 
 private theorem card_sup_pCore_zpowers_bd (a : S23_9_AdjData D Ch c hV d b hb r)
     (hbr : orderOf b = r) (hr3 : r = 3) :
@@ -452,7 +438,7 @@ theorem fixV_zpowers_bd_eq_bot (a : S23_9_AdjData D Ch c hV d b hb r)
   let : IsElementaryAbelian d.q (↥d.E ⧸ frattini ↥d.E) := d.hEel
   let : CommGroup (↥d.E ⧸ frattini ↥d.E) := IsMulCommutative.instCommGroup
   have hXM : a.X ≤ D.M :=
-    a.hXK.trans ((CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_Hinf_le _).trans inf_le_left)
+    a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left)
   have hgM : g ∈ D.M := hXM hgX
   have hbM : b ∈ D.M := c.hBM hb
   have hbar : barImage D.M (Subgroup.zpowers (bd a)) =
@@ -466,7 +452,7 @@ theorem fixV_zpowers_bd_eq_bot (a : S23_9_AdjData D Ch c hV d b hb r)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨g, hgM⟩) hfixb
 
 private theorem X_le_M (a : S23_9_AdjData D Ch c hV d b hb r) : a.X ≤ D.M :=
-  a.hXK.trans ((CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_Hinf_le _).trans inf_le_left)
+  a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left)
 
 private theorem mk_bar_pow_three_commute (a : S23_9_AdjData D Ch c hV d b hb r)
     (hbr : orderOf b = r) (hr3 : r = 3) (hbM : b ∈ D.M) (hdM : a.dRoot ∈ D.M) :

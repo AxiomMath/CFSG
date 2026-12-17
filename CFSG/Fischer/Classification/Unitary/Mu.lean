@@ -43,15 +43,12 @@ theorem ι_ne_smul_v₀ {z : Fin n → K} (hz : z ≠ 0) (c : K) : ι n z ≠ c 
 theorem ι_ne_smul_u₀ {z : Fin n → K} (hz : z ≠ 0) (c : K) : ι n z ≠ c • u₀ n := fun h =>
   hz (by rw [← π_ι z, h, map_smul, π_u₀, smul_zero])
 
-theorem ι_ne_zero {z : Fin n → K} (hz : z ≠ 0) : ι n z ≠ 0 := fun h =>
-  hz (ι_injective (by rw [h, map_zero]))
-
 theorem tq_ι_mem_muSet (hn : 1 ≤ n) {z : Fin n → K} (hz0 : z ≠ 0) (hz : herm frob z z = 0) :
     tq (ι n z) ∈ muSet (DG (n + 2)) (tq (v₀ n)) (tq (u₀ n)) := by
   have hιz : herm frob (ι n z) (ι n z) = 0 := by rw [herm_ι_ι, hz]
-  exact ⟨(tq_mem_localClass_iff (by omega) v₀_ne_zero herm_v₀_v₀ (ι_ne_zero hz0) hιz).2
+  exact ⟨(tq_mem_localClass_iff (by omega) v₀_ne_zero herm_v₀_v₀ (LargeExtraspecial.AS35ZS.ι_ne_zero' hz0) hιz).2
       ⟨herm_v₀_ι z, ι_ne_smul_v₀ hz0⟩,
-    (tq_mem_localClass_iff (by omega) u₀_ne_zero herm_u₀_u₀ (ι_ne_zero hz0) hιz).2
+    (tq_mem_localClass_iff (by omega) u₀_ne_zero herm_u₀_u₀ (LargeExtraspecial.AS35ZS.ι_ne_zero' hz0) hιz).2
       ⟨herm_u₀_ι z, ι_ne_smul_u₀ hz0⟩⟩
 
 theorem frob_eq_zero_iff {c : K} : frob c = 0 ↔ c = 0 := map_eq_zero_iff frob frob.injective
@@ -65,7 +62,7 @@ theorem ySet_std (hn : 2 ≤ n) {y : PG (n + 2)}
     by_cases hz0 : z = 0
     · rw [hz0, herm_zero_left]
     have hιz : herm frob (ι n z) (ι n z) = 0 := by rw [herm_ι_ι, hz]
-    have h := (tq_mem_localClass_iff (by omega) hc0 hc (ι_ne_zero hz0) hιz).1
+    have h := (tq_mem_localClass_iff (by omega) hc0 hc (LargeExtraspecial.AS35ZS.ι_ne_zero' hz0) hιz).1
       (hy.2 (tq_ι_mem_muSet (by omega) hz0 hz))
     rw [herm_ι_right] at h
     exact herm_eq_zero_comm frob frob_frob h.1

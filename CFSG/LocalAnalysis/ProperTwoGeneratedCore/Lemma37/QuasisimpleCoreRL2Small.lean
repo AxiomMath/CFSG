@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverBasi
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC2Transfer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreRL2Transfer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreRLChar
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -200,7 +201,7 @@ theorem false_of_le_sup_of_zpowers_eq [Finite G] (hperf : Group.IsPerfect G)
         ← hc.commute_centralElt b, inv_mul_cancel_left]
     have hTx : T ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
       intro t ht
-      refine mem_normalizer_zpowers_of_conj_mem ?_
+      refine mem_normalizer_zpowers ?_
       obtain ⟨q, hq, p, hp, rfl⟩ := hc.mem_sup_iff.mp (hT ht)
       have h1 : q * p * x * (q * p)⁻¹ = q * x * q⁻¹ := by
         calc q * p * x * (q * p)⁻¹ = q * (p * x * p⁻¹) * q⁻¹ := by group

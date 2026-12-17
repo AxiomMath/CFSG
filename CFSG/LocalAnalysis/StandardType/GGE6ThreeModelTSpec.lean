@@ -33,20 +33,4 @@ structure TSpec (g : ModGL Tag.E6 Ω) {ζ : Ωˣ} (hζ : ζ ^ 3 = 1)
   nb_eq : ∀ i, baseChangeGL (algebraMap K Ω) ((D.nb i : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) : ModGL TwistTag.E6.tag K) =
     g * weylElt Tag.E6 Ω i 1 * g⁻¹
 
-theorem rgrpConjAut_baseChangeGL (x : ↥(TwistedDiag.Rgrp Ω Fr))
-    (c : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) :
-    baseChangeGL (τ := Tag.E6) (algebraMap K Ω)
-        (rgrpConjAut hn hK σ hσ Fr hFr x c).1 =
-      x.1 * baseChangeGL (τ := Tag.E6) (algebraMap K Ω) c.1 * x.1⁻¹ := by
-  have key : ∀ a b : ModGL TwistTag.E6.tag K,
-      baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) (a * b * a⁻¹) =
-        baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a *
-          baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) b *
-            (baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a)⁻¹ := by
-    intro a b
-    rw [map_mul, map_mul, map_inv]
-  obtain ⟨w, rfl⟩ := (twInndiagEquivRgrp hn hK σ hσ Fr hFr).surjective x
-  rw [rgrpConjAut_apply_baseChange, RecipeExcLang.coe_twConj]
-  exact key w.1 c.1
-
 end CFSG.StandardType.E6ThreeModel

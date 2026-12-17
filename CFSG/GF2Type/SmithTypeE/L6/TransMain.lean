@@ -81,12 +81,12 @@ theorem smithL6E33_of_clauses (I : Inputs10) (hInv : InvolutionFacts) (S : Setti
     exact finrank_commSpace_of_intertwine φ hint
   by_cases hxz : IsConj S.z (g * S.z * g⁻¹ * S.z)
   · exact exists_isConj_mem_Dl ψ hw hxM hxQ (by omega) hxz
-  have hsing := S.q_eq_zero_of_mem_commQt hxM hx2 (fixQt_eq_of_not_isConj S hxM hxz)
+  have hsing := S.q_eq_zero_of_mem_commQt hxM hx2 (E7.fixQt_eq_of_not_isConj S hxM hxz)
   have hpol : ∀ u v, polar (S.q.comp (φ.symm : V →ₗ[ZMod 2] S.Qt)) u v = fModel u v := by
     intro u v
     have e : polar (S.q.comp (φ.symm : V →ₗ[ZMod 2] S.Qt)) u v =
         polar S.q (φ.symm u) (φ.symm v) := by
-      simp only [polar, comp_apply, LinearEquiv.coe_coe, map_add]
+      simp only [polar, comp_apply, LinearEquiv.coe_toLinearMap, map_add]
     rw [e, ← hmod.isometry I hw hcQ hane, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
   have hwt : ∀ i < 1395, S.q.comp (φ.symm : V →ₗ[ZMod 2] S.Qt) (wtV i) = 0 := by
@@ -94,14 +94,14 @@ theorem smithL6E33_of_clauses (I : Inputs10) (hInv : InvolutionFacts) (S : Setti
     obtain ⟨h, hbQ, hbne, hpl⟩ := exists_planeOf_eq ψ hw hcQ hane ⟨i, hi⟩
     have e : φ.symm (wtV i) = S.cl (h * S.z * h⁻¹) := by
       rw [cl_eq_xcl I ψ hw hbQ hbne, hpl, ← hmod.symm_wtV ⟨i, hi⟩]
-    rw [comp_apply, LinearEquiv.coe_coe, e, S.q_cl_eq_zero_iff hbQ, conj_pow, S.z_sq, mul_one,
+    rw [comp_apply, LinearEquiv.coe_toLinearMap, e, S.q_cl_eq_zero_iff hbQ, conj_pow, S.z_sq, mul_one,
       mul_inv_cancel]
   have hts' : ∀ v ∈ commSpace (Phi S φ ⟨g * S.z * g⁻¹, hxM⟩),
       S.q.comp (φ.symm : V →ₗ[ZMod 2] S.Qt) v = 0 := by
     intro v hv
     rw [commSpace_eq_map_of_intertwine φ hint] at hv
     obtain ⟨w, hw', rfl⟩ := hv
-    rw [comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    rw [comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hsing w (by rw [S.commQt_of_mem hxM]; exact hw')
   rcases hts _ hpol hwt hts' with ⟨i, hi, hUi⟩ | ⟨hl8, hF⟩
   · exact exists_isConj_mem_Dl_of_mem_UA I hmod hw hcQ hane hxM hxQ hxz hi hUi

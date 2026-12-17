@@ -35,6 +35,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22FunCountHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitAmbient
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitPermutationFrattini
 import CFSG.Timmesfeld.Bridge.RootSetsConn3
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -82,7 +85,7 @@ theorem pow_eq_one_of_forall_funSet_of_modelFamily
   have hc' : ∀ k, (A k).map ψc ∈ F14.FunSet (fundPred (p ^ e)) X (P : Subgroup X) :=
     fun k => by simpa only [ψc, Subgroup.map_map] using hc k
   have hZ : center X = ⊥ :=
-    CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_simple
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       (exists_noncommuting_of_isFundamentalOver (hc' i₀).1)
   obtain ⟨xt, hxt⟩ := hψc x
   have hcommK : ∀ k, ∀ y ∈ A k, Commute y xt := by
@@ -174,7 +177,7 @@ theorem sq_eq_one_of_forall_funSet_psp
     (hx : ∀ K ∈ F14.FunSet (fundPred (p ^ f)) X (P : Subgroup X), x ∈ centralizer (K : Set X)) :
     x ^ 2 = 1 := by
   let F := GaloisField p f
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hn : 0 < n := lt_of_lt_of_le Nat.zero_lt_two hadm.2.2.1
   have hmodel : ∀ k : Fin n, longRootSp2 F n k ∈
       fundamentalSubgroups .PSp (modelUniv .PSp n p f hp.out).D := fun k =>
@@ -200,14 +203,6 @@ open CFSG.ClassicalInvolution.Disconnected.AschTight.S19F
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.RankThree.Chevalley CFSG.ComponentClassification.UnbalancedCatalog
 
-theorem sq_eq_one_of_mem_center_sl2 {F : Type} [Field F] {A : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) : A ^ 2 = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h : ((A ^ 2 : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
-    rw [Matrix.SpecialLinearGroup.coe_pow, ← hrA, ← map_pow, hr, map_one]
-  exact Subtype.ext (h.trans Matrix.SpecialLinearGroup.coe_one.symm)
-
 theorem sq_eq_one_of_commute_g2LongSL2_g2ShortSL2 {F : Type} [Field F] [Finite F]
     (hF5 : 5 ≤ Nat.card F) {y : adjointGroup .G2 F} (hyL : ∀ x ∈ g2LongSL2 F, Commute x y)
     (hyS : ∀ x ∈ g2ShortSL2 F, Commute x y) : y ^ 2 = 1 := by
@@ -223,7 +218,7 @@ theorem sq_eq_one_of_commute_g2LongSL2_g2ShortSL2 {F : Type} [Field F] [Finite F
   have h2 : (⟨y, hyM⟩ : g2LongSL2 F) ^ 2 = 1 := by
     apply e.symm.injective
     rw [map_pow, map_one]
-    exact sq_eq_one_of_mem_center_sl2 hcen'
+    exact sq_eq_one_of_mem_center hcen'
   simpa using congrArg Subtype.val h2
 
 theorem sq_eq_one_of_forall_funSet_g2
@@ -259,11 +254,11 @@ end G2
 section Ree
 
 theorem sixteen_dvd_ordBC_two {q : ℕ} (hq : Odd q) : 16 ∣ ordBC 2 q := by
-  have hm := CFSG.CGT.Foote82.Proof511.ordBC_two_mul q
+  have hm := AGLEmbedding.ordBC_two_mul_gcd q
   have hg : Nat.gcd 2 (q - 1) = 2 := Nat.gcd_eq_left (by obtain ⟨k, rfl⟩ := hq; omega)
   rw [hg] at hm
-  obtain ⟨a, ha⟩ := CFSG.CGT.Foote82.Proof511.eight_dvd_sq_sub hq
-  obtain ⟨b, hb⟩ := CFSG.CGT.Foote82.Proof511.sixteen_dvd_fourth_sub hq
+  obtain ⟨a, ha⟩ := Nat.eight_dvd_sq_sub_one_of_odd hq
+  obtain ⟨b, hb⟩ := sixteen_dvd_fourth_sub hq
   refine ⟨4 * (q ^ 4 * a * b), Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2) ?_⟩
   rw [hm, ha, hb]
   ring
@@ -273,7 +268,7 @@ theorem uc22s2112r34_not_ree_of_exc {X : Type} [Group X] {p : ℕ} (hp : p.Prime
     ¬ CFSG.Blueprint.LieModel X .twistedG2 0 3 f := by
   intro hR
   obtain ⟨k, -, hk⟩ := CFSG.GH74.card_of_lieModel_twistedG2 hR
-  apply CFSG.GH74.Generic.BProg.B2.PumpupOutOrders.not_sixteen_dvd_ordRee k
+  apply ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee k
   rw [← hk]
   have hpo : Odd p := hp.odd_of_ne_two hp2
   rcases hX with hX | hX
@@ -411,38 +406,6 @@ section Alpha
 
 open scoped Pointwise
 
-
-theorem seven_le_of_prime_dvd_two_pow_sub_one {m s : ℕ} (hm : Odd m) (hs : s.Prime)
-    (hsd : s ∣ 2 ^ m - 1) : 7 ≤ s := by
-  obtain ⟨k, rfl⟩ := hm
-  have h1 : 1 ≤ 2 ^ (2 * k + 1) := Nat.one_le_two_pow
-  have hmod : ((2 : ZMod s) ^ (2 * k + 1)) = 1 := by
-    have h := (ZMod.natCast_eq_zero_iff _ s).mpr hsd
-    rw [Nat.cast_sub h1] at h
-    push_cast at h
-    exact sub_eq_zero.mp h
-  by_contra hlt
-  push Not at hlt
-  interval_cases s
-  · exact absurd hs (by norm_num)
-  · exact absurd hs (by norm_num)
-  · rw [show (2 : ZMod 2) = 0 from rfl, zero_pow (by omega)] at hmod
-    exact zero_ne_one hmod
-  · rw [pow_succ, pow_mul, show (2 : ZMod 3) ^ 2 = 1 from rfl, one_pow, one_mul] at hmod
-    exact absurd hmod (by decide)
-  · exact absurd hs (by norm_num)
-  · rw [pow_succ, pow_mul] at hmod
-    have h4 : ∀ j : ℕ, ((2 : ZMod 5) ^ 2) ^ j = 1 ∨ ((2 : ZMod 5) ^ 2) ^ j = 4 := by
-      intro j
-      induction j with
-      | zero => exact Or.inl rfl
-      | succ j ih =>
-          rw [pow_succ]
-          rcases ih with h | h <;> rw [h]
-          · exact Or.inr rfl
-          · exact Or.inl rfl
-    rcases h4 k with h | h <;> rw [h] at hmod <;> exact absurd hmod (by decide)
-  · exact absurd hs (by norm_num)
 
 theorem uc22s2112r34_false_of_mem_exc {G : Type} [Group G] [Finite G]
     (hGA : GriessAllModelsStatement) {D : Data G} {Ch : Choice2011 G}

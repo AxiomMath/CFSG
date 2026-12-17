@@ -20,19 +20,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719 (PstarSet)
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {G : Subgroup Ω}
 
-private theorem omegaOneCenterIn_eq_omegaOneCenterOf_bblk {K : Type} [Group K]
-    (X : Subgroup K) : omegaOneCenterIn X = omegaOneCenterOf X := by
-  unfold omegaOneCenterIn omegaOneCenterOf centerOf
-  rw [CFSG.center_map_subtype_eq_inf_centralizer X]
-  rfl
-
-private theorem map_omegaOneCenterIn_bblk {K L : Type} [Group K] [Group L] (f : K →* L)
-    (hf : Function.Injective f) (T : Subgroup K) :
-    (omegaOneCenterIn T).map f = omegaOneCenterIn (T.map f) := by
-  rw [omegaOneCenterIn_eq_omegaOneCenterOf_bblk,
-    omegaOneCenterIn_eq_omegaOneCenterOf_bblk,
-    CFSG.RankThree.S4Free.omegaOneCenterOf_map_of_injective' hf T]
-
 private theorem commutator_pCoreOf_le_omegaOneCenterOf_bblk {B : Subgroup Ω}
     (hB : IsGomiTwoComponent G B) (hQB : ⁅pCoreOf 2 G, B⁆ ≤ gomiV G) :
     ⁅pCoreOf 2 B, B⁆ ≤ omegaOneCenterOf (pCoreOf 2 B) := by
@@ -49,17 +36,17 @@ private theorem commutator_pCoreOf_le_omegaOneCenterOf_bblk {B : Subgroup Ω}
     CFSG.QuasithinUnique.Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hB.le hB.subnormal
   exact mem_omegaOneCenterOf hxR
     (fun y hy => mem_centralizer_of_mem_omegaOneCenterOf hxV (hRQ hy))
-    (sq_eq_one_of_mem_omegaOneCenterOf hxV)
+    (A4.sq_eq_one_of_mem_omegaOneCenterOf hxV)
 
 omit [Finite Ω] in
 private theorem commutator_pCore_le_omegaOneCenterIn_bblk {B : Subgroup Ω}
     (hcomm : ⁅pCoreOf 2 B, B⁆ ≤ omegaOneCenterOf (pCoreOf 2 B)) :
     ⁅pCore 2 ↥B, (⊤ : Subgroup ↥B)⁆ ≤ omegaOneCenterIn (pCore 2 ↥B) := by
   rw [← Subgroup.map_le_map_iff_of_injective (f := B.subtype) B.subtype_injective]
-  rw [Subgroup.map_commutator, map_omegaOneCenterIn_bblk B.subtype B.subtype_injective,
+  rw [Subgroup.map_commutator, map_omegaOneCenterIn_l410 B.subtype B.subtype_injective,
     Subgroup.map_top, Subgroup.range_subtype]
   show ⁅pCoreOf 2 B, B⁆ ≤ omegaOneCenterIn (pCoreOf 2 B)
-  rw [omegaOneCenterIn_eq_omegaOneCenterOf_bblk]
+  rw [omegaOneCenterIn_eq_omegaOneCenterOf_l410]
   exact hcomm
 
 theorem hasGomiBlock_of_isGomiTwoComponent {B : Subgroup Ω} (hB : IsGomiTwoComponent G B)

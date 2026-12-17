@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512WrKer
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Syl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512WrPsi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem sylow_img (hn : n = 3 ∨ n = 5) [(L.subgroupOf X₁).Normal] [(L.subgro
     {β₂ : ↥(G6.coreMod n) →* ↥X₂ ⧸ L.subgroupOf X₂}
     (W : WrAll n P.F₁_le_K P.F₂_le_K Ψ₁ Ψ₂ β₁ β₂) {T : Subgroup G} (hT : IsSylowTwoOf T H) :
     IsSylowTwoOf ((((T ⊓ K) ⊓ kerSub Ψ₂).subgroupOf K).map Ψ₁) ⊤ := by
-  have hHK : H ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_forall P.K_normal
+  have hHK : H ≤ Subgroup.normalizer (K : Set G) := CFSG.le_normalizer_of_conj P.K_normal
   have h1 : IsSylowTwoOf (T ⊓ K) K := B6.isSylowTwoOf_inf_normal hT P.K_le hHK
   have h2 : IsSylowTwoOf ((T ⊓ K) ⊓ kerSub Ψ₂) (kerSub Ψ₂) :=
     B6.isSylowTwoOf_inf_normal h1 (kerSub_le Ψ₂) (kerSub_normalizer Ψ₂)

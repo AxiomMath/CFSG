@@ -132,7 +132,7 @@ theorem omMinus_two_aut_inner_or_refl (hK : Nat.card K = 2) {n : ℕ} (hn : 4 �
       gA * spinAction (quadMinus n K b c) x * gA⁻¹ := by
     intro x
     rw [← omPlusAutGlLin_spinMatrix (Q := quadMinus n K b c) (x := α x), hconj x, hφ,
-      omPlusAut_glFieldEquiv_refl]
+      ClassicalInvolution.ModelFacts.Orth15.glFieldEquiv_refl]
     rw [hgAset, map_mul, map_mul, map_inv, omPlusAutGlLin_spinMatrix]
   by_cases hEven : Even (Module.finrank K
     (CFSG.RankThree.OrthogonalInvolutions.commSpace gA))

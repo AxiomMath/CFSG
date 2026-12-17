@@ -160,7 +160,7 @@ public theorem quotientInfSupEquiv_symm_conj_eq_finiteInternalProductMulAut_symm
   rcases hcompD with ⟨_hMFleD', hUleD, _hD_eq, _hMFUdisj⟩
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hUleM : U ≤ M := hUleD.trans hDleM
   have hHCleD : HC ≤ D := by
     dsimp [HC, D]
@@ -352,83 +352,6 @@ public theorem quotientCharacterInflation_rawCoordinateMulAction_eq_conjugateOnN
   simpa [Section1.subgroupOfClassFunction, Section1.quotientCharacterInflation,
     Section1.conjugateOnNormal, θHC, θH, hHC, hDm, hM, hConjHC, hConjHCm,
     hConjHCD, huD, mul_assoc] using congrArg Units.val hunit
-
-public theorem inducedCF_conjugateOnNormal_sec9
-    {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [hH : H.Normal]
-    (theta : Section1.ClassFunction H) (g : G) :
-    Section1.inducedCF H (Section1.conjugateOnNormal H theta g) =
-      Section1.inducedCF H theta := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  funext y
-  let f : G → ℂ := fun z =>
-    if hz : z * y * z⁻¹ ∈ H then
-      theta ⟨z * y * z⁻¹, hz⟩
-    else
-      0
-  unfold Section1.inducedCF Section1.inducedClassFunction
-  have hsum :
-      ∑ x : G,
-          (if hx : x * y * x⁻¹ ∈ H then
-            Section1.conjugateOnNormal H theta g ⟨x * y * x⁻¹, hx⟩
-          else
-            0) =
-        ∑ x : G, f (g * x) := by
-    refine Finset.sum_congr rfl ?_
-    intro x _hx
-    have hmem :
-        x * y * x⁻¹ ∈ H ↔ g * x * y * (x⁻¹ * g⁻¹) ∈ H := by
-      constructor
-      · intro hxy
-        have hgxy : g * (x * y * x⁻¹) * g⁻¹ ∈ H := hH.conj_mem _ hxy g
-        simpa [mul_assoc] using hgxy
-      · intro hgxy
-        have hgxy' : g⁻¹ * (g * x * y * (x⁻¹ * g⁻¹)) * (g⁻¹)⁻¹ ∈ H :=
-          hH.conj_mem _ hgxy g⁻¹
-        simpa [mul_assoc] using hgxy'
-    by_cases hxH : x * y * x⁻¹ ∈ H
-    · have hgxH : g * x * y * (x⁻¹ * g⁻¹) ∈ H := hmem.mp hxH
-      have hxH' : x * (y * x⁻¹) ∈ H := by
-        simpa [mul_assoc] using hxH
-      have hgxH' : g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H := by
-        simpa [mul_assoc] using hgxH
-      rw [show f (g * x) =
-        if h : g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H then
-          theta ⟨g * (x * (y * (x⁻¹ * g⁻¹))), h⟩
-        else 0 by simp [f, mul_assoc]]
-      simp [Section1.conjugateOnNormal, hxH', hgxH', mul_assoc]
-    · have hgxH : ¬ g * x * y * (x⁻¹ * g⁻¹) ∈ H := by
-        exact fun h => hxH (hmem.mpr h)
-      have hxH' : ¬ x * (y * x⁻¹) ∈ H := by
-        simpa [mul_assoc] using hxH
-      have hgxH' : ¬ g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H := by
-        simpa [mul_assoc] using hgxH
-      rw [show f (g * x) =
-        if h : g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H then
-          theta ⟨g * (x * (y * (x⁻¹ * g⁻¹))), h⟩
-        else 0 by simp [f, mul_assoc]]
-      simp [hxH', hgxH', mul_assoc]
-  calc
-    (Nat.card H : ℂ)⁻¹ *
-        ∑ x : G,
-          (if hx : x * y * x⁻¹ ∈ H then
-            Section1.conjugateOnNormal H theta g ⟨x * y * x⁻¹, hx⟩
-          else
-            0)
-        =
-      (Nat.card H : ℂ)⁻¹ * ∑ x : G, f (g * x) := by
-          rw [hsum]
-    _ = (Nat.card H : ℂ)⁻¹ * ∑ z : G, f z := by
-          congr 1
-          simpa using (Equiv.sum_comp (Equiv.mulLeft g) f)
-    _ = (Nat.card H : ℂ)⁻¹ *
-        ∑ z : G,
-          (if hz : z * y * z⁻¹ ∈ H then
-            theta ⟨z * y * z⁻¹, hz⟩
-          else
-            0) := by
-          rfl
 
 
 public theorem conjugateOnNormal_inducedCF_eq_of_source_conjugation_sec9
@@ -638,7 +561,7 @@ public theorem induced_eq_of_rawCoordinateMulAction_orbitRel_sec9
   rw [MulAction.orbitRel_apply] at hrel
   rcases MulAction.mem_orbit_iff.mp hrel with ⟨x, hx⟩
   obtain ⟨u, hux⟩ := QuotientGroup.mk'_surjective (C.subgroupOf U) x
-  let uM : M := ⟨(u : G), (hUleD.trans section12_ambientDerivedSubgroup_le) u.property⟩
+  let uM : M := ⟨(u : G), (hUleD.trans section15_ambientDerived_le) u.property⟩
   let uD : Dm := ⟨uM, by
     simpa [D, Dm, uM, Subgroup.mem_subgroupOf] using hUleD u.property⟩
   have huD : ((uD : M) : G) = (u : G) := rfl
@@ -657,7 +580,7 @@ public theorem induced_eq_of_rawCoordinateMulAction_orbitRel_sec9
       θ k = θ l := by
     dsimp [θ, ψ]
     rw [hψconj]
-    exact inducedCF_conjugateOnNormal_sec9 HCD
+    exact Section1.inducedCF_conjugateOnNormal HCD
       (Section1.subgroupOfClassFunction (Section1.subgroupOfClassFunction (ψHC l))) uD
   simpa [instAction, HC, H0C, D, Dm, HCm, HCD, e, θH, θHC, ψHC, ψ, θ] using
     hθHCD
@@ -722,7 +645,7 @@ public theorem rawCoordinate_eq_of_restricted_quotientCharacterInflation_eq_sec9
     exact theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
       M MF U W1 W2 H0 C p q a hcase
   have hHCleM : HC ≤ M :=
-    hHCleD.trans (section12_ambientDerivedSubgroup_le (E := M))
+    hHCleD.trans (section15_ambientDerived_le (M := M))
   have hHCm_le_Dm : HCm ≤ Dm := by
     intro x hx
     change ((x : M) : G) ∈ D
@@ -778,25 +701,6 @@ public theorem subgroupOfClassFunction_isClassFunction_sec9
     rfl
   rw [hlhs]
   exact hθ xH gH
-
-public theorem conjugateOnNormal_mul_left_of_mem_sec9
-    {G : Type u} [Group G] {H : Subgroup G} [H.Normal]
-    (θ : Section1.ClassFunction H)
-    (hθ : Section1.IsClassFunction θ)
-    {k w : G} (hk : k ∈ H) :
-    Section1.conjugateOnNormal H θ (k * w) =
-      Section1.conjugateOnNormal H θ w := by
-  ext h
-  let y : H := ⟨w * (h : G) * w⁻¹, (inferInstance : H.Normal).conj_mem h h.property w⟩
-  let z : H := ⟨(k * w) * (h : G) * (k * w)⁻¹,
-    (inferInstance : H.Normal).conj_mem h h.property (k * w)⟩
-  have hz : z = ⟨k, hk⟩ * y * (⟨k, hk⟩ : H)⁻¹ := by
-    apply Subtype.ext
-    simp [z, y, mul_assoc]
-  have hclass := hθ ⟨k, hk⟩ y
-  change θ z = θ y
-  rw [hz]
-  exact hclass
 
 public theorem rawCoordinateMulAction_eq_self_of_conjugateOnNormal_fixed_sec9
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -908,23 +812,6 @@ public theorem rawCoordinateMulAction_eq_self_of_conjugateOnNormal_fixed_sec9
     rawCoordinate_eq_of_restricted_quotientCharacterInflation_eq_sec9
       M MF U W1 W2 H0 C p q a H hHcard hHindep hHsup hH0CinfMF hsup
       ψHC hcase hψformula (x • k) k hres
-
-public theorem induced_eq_imp_conjugateOrbitConj_of_irreducible_sec9
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [H.Normal]
-    {φ θ : Section1.ClassFunction H}
-    (hφ : Section1.IsIrreducibleCharacterOnGroup φ)
-    (hθ : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hInd : Section1.inducedCF H φ = Section1.inducedCF H θ) :
-    ∃ i : Section1.conjugateOrbitIndex H θ,
-      φ = Section1.conjugateOrbitConj H θ i := by
-  classical
-  rcases hφ with ⟨nφ, φRep, hφirr, hφeq⟩
-  rcases hθ with ⟨nθ, θRep, hθirr, hθeq⟩
-  subst φ
-  subst θ
-  exact Section1.proposition_1_5_c_induced_eq_imp_conjugate_orbit_canonical
-    H φRep θRep hφirr hθirr hInd
 
 
 public theorem theorem_9_8_H0C_linear_candidate_Xtheta_thetaHC_concrete_fields_source_core_sec9
@@ -1124,7 +1011,7 @@ public theorem H0CLinearCandidateXtheta_theta_orbit_entry_data_sec9
       (case_9_7_a_H0_le_MF_sec9 hcase)
       (case_9_7_a_quotientCentralizerIn_sec9 hcase)
   have hH0C_le_M : H0 ⊔ C ≤ M :=
-    hH0C_le_D.trans (section12_ambientDerivedSubgroup_le (E := M))
+    hH0C_le_D.trans (section15_ambientDerived_le (M := M))
   have hMF_le_M : MF ≤ M := case_9_7_a_MF_le_M_sec9 hcase
   have hMF_le_D : MF ≤ ambientDerivedSubgroup M :=
     hMF_le_HC.trans hHC_le_D
@@ -1151,7 +1038,7 @@ public theorem H0CLinearCandidateXtheta_theta_orbit_entry_data_sec9
   let : H0CD.Normal := hH0CDnormal
   have hMFDnormal : MFD.Normal := by
     simpa [MFD, Dm] using
-      theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+      CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
         M MF U W1 W2 H0 C p q a hcase
   let : MFD.Normal := hMFDnormal
   have hH0CD_le_HCD : H0CD ≤ HCD := by
@@ -1201,7 +1088,7 @@ public theorem H0CLinearCandidateXtheta_theta_orbit_entry_data_sec9
       (show MF ⊔ C ≤ M from
         (theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
           M MF U W1 W2 H0 C p q a hcase).trans
-          (section12_ambientDerivedSubgroup_le (E := M)))
+          (section15_ambientDerived_le (M := M)))
       (hψirr (rep i))
   have hψiD_irr :
       Section1.IsIrreducibleCharacterOnGroup
@@ -1366,7 +1253,7 @@ public theorem
     have h92 := case_9_7_a_hypothesis_9_2_sec9 hcase
     have hMFDnormal : MFD.Normal := by
       simpa [MFD, Dm, D] using
-        theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+        CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
           M MF U W1 W2 H0 C p q a hcase
     have hsemi :
         Section2.IsInternalSemidirectProduct (⊤ : Subgroup Dm) MFD UD := by
@@ -1381,7 +1268,7 @@ public theorem
     rcases hcompD with ⟨_hMFleD', hUleD, _hD_eq, _hMFUdisj⟩
     have hDleM : D ≤ M := by
       dsimp [D]
-      exact section12_ambientDerivedSubgroup_le (E := M)
+      exact section15_ambientDerived_le (M := M)
     have hUleM : U ≤ M := hUleD.trans hDleM
     have hC_le_U : C ≤ U :=
       (case_9_7_a_quotientCentralizerIn_sec9 hcase).1
@@ -1399,7 +1286,7 @@ public theorem
       have hHCD_le_I :
           HCD ≤ Section1.inertiaSubgroup HCD
             (Section1.subgroupOfClassFunction (ψ k)) :=
-        Section1.proposition_1_7_inertia_contains_H HCD
+        Section1.subgroup_le_inertia_of_isClassFunction HCD
           (Section1.subgroupOfClassFunction (ψ k)) (hψclass k)
       apply le_antisymm
       · intro g hgI
@@ -1516,7 +1403,7 @@ public theorem
           Section1.inducedCF HCD
             (Section1.subgroupOfClassFunction (T := Dm) (ψ l)) := by
       simpa [ψ, θ, HC, HCm, D, Dm, HCD] using hθeq
-    rcases induced_eq_imp_conjugateOrbitConj_of_irreducible_sec9
+    rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9
         HCD (hψD_irr k) (hψD_irr l) hθeq' with ⟨i, hi⟩
     revert hi
     refine Quotient.inductionOn i ?_

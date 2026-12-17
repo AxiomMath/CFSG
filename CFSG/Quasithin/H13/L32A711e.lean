@@ -90,7 +90,7 @@ theorem LT_SL3 : quasithinO2QuotientIso (L ⊔ T) (Matrix.SpecialLinearGroup (Fi
   have htop : autOn (L ⊔ T) V = ⊤ := by
     have h1 : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One S14.h1281
     rw [eq_top_iff, ← h1]
-    exact autOn_mono le_sup_left
+    exact SBc17.autOn_mono_left le_sup_left
   exact L14413.quasithinO2QuotientIso_SL3_of (sup_le S14.LV S14.TV) (fun v hv => S14.sq_V hv)
     (by rw [S14.card_V]; norm_num) htop S14.isPGroup_cent_sup
 
@@ -131,7 +131,7 @@ theorem H₂_not_le_LT : ¬ H₂ ≤ L ⊔ T := fun h =>
 theorem l_not_T : l ∉ T := fun h => C.l_moves (C.T_fix_z h)
 
 theorem l_mem_d1_LT : l ∈ d1 T L H₂ V₂ ⊓ (L ⊔ T) :=
-  ⟨L2_le_d1 T L H₂ V₂ C.hl, Subgroup.mem_sup_left (L2_le_L L V₂ C.hl)⟩
+  ⟨L2_le_d1 T L H₂ V₂ C.hl, Subgroup.mem_sup_left (U3.L1Of_le L V₂ C.hl)⟩
 
 theorem l1_not_le_T : ¬ l1 T L V ≤ T := by
   have := C.V_comm
@@ -197,7 +197,7 @@ theorem es_T (hidx : ¬ T.relIndex H ∣ 9) : ∀ i j : Fin 3, i ≠ j →
 
 theorem es_X (hidx : ¬ T.relIndex H ∣ 9) : ∀ i j : Fin 3, i ≠ j →
     es T L H H₂ V₂ i ⊓ es T L H H₂ V₂ j ≠ es T L H H₂ V₂ i := by
-  have hlN : l ∈ L ⊔ T := Subgroup.mem_sup_left (L2_le_L L V₂ C.hl)
+  have hlN : l ∈ L ⊔ T := Subgroup.mem_sup_left (U3.L1Of_le L V₂ C.hl)
   have hl1 : l ∈ d1 T L H₂ V₂ := L2_le_d1 T L H₂ V₂ C.hl
   have hH1 : ¬ H ≤ d1 T L H₂ V₂ := fun h => hidx (by
     rw [← C.d1_idx]
@@ -260,7 +260,7 @@ theorem es_D4 (hidx : ¬ T.relIndex H ∣ 9) : ∀ N : Subgroup G,
   change H ⊔ d1 T L H₂ V₂ ⊔ (L ⊔ T) ≤ Subgroup.normalizer (N : Set G) at hD
   rw [C.inf3_eq hidx] at hN
   by_contra hne
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨N, hne, C.T2.to_le hN, rfl⟩ : IsTwoLocal (Subgroup.normalizer (N : Set G)))
   have hL13 := C.h1332 G T L C.S.hyp.hyp.h13 L C.S.hyp.hyp.h13.faithful
   have hMeq := hL13.2.1.2.2.2 M' hM' ((le_sup_right.trans hD).trans hle)

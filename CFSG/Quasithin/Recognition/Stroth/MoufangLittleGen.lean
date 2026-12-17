@@ -239,12 +239,6 @@ private theorem apt_eq_of_eq_on_window {t t' : ZMod (2 * n) → V}
       ring
     rwa [hqr] at hv
 
-theorem two_ne_zero_zmod (hn : 2 ≤ n) : (2 : ZMod (2 * n)) ≠ 0 := by
-  intro h
-  have hd : 2 * n ∣ 2 := (ZMod.natCast_eq_zero_iff 2 (2 * n)).mp h
-  have := Nat.le_of_dvd (by norm_num) hd
-  omega
-
 omit [FaithfulSMul D V] in
 theorem apt_fix_of_fix_two {t : ZMod (2 * n) → V} (ht : IsPolygonApartment Γ n t)
     (hn : 3 ≤ n) (hP : IsGeneralizedPolygon Γ n) (hT : IsThick Γ) {g : D}

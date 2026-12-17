@@ -8,33 +8,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] {K : Fin 4 → Subgroup G} {z : G}
 
-private lemma s888parD_mem_conjugate_iff {A : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private lemma s888parD_conj_mem {l : Fin 4} {g x : G} (hgK : CFSG.conjugate (K l) g = K l)
-    (hx : x ∈ K l) : g⁻¹ * x * g ∈ K l := by
-  have h : g⁻¹ * x * g ∈ CFSG.conjugate (K l) g := by
-    rw [s888parD_mem_conjugate_iff]
-    have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rw [e]
-    exact hx
-  rwa [hgK] at h
-
-private lemma s888parD_mem_core [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4) {q : G} :
-    q ∈ twoCoreIn (K i) ↔ q ∈ K i ∧ q ^ 4 = 1 := by
-  rw [twoCoreIn_eq_inf hq i, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2, Sec5B517Q8.pow_four hq h1⟩
-  · rintro ⟨h2, h4⟩
-    exact ⟨Sec5B517Q8.mem_of_mem hq h2 h4, h2⟩
-
 private lemma s888parD_fix_mul {g x y : G} (_hgz : g⁻¹ * z * g = z) (hz2 : z * z = 1)
     (hzy : z * y = y * z) (hx : g⁻¹ * x * g = x ∨ g⁻¹ * x * g = x * z)
     (hy : g⁻¹ * y * g = y ∨ g⁻¹ * y * g = y * z) :
@@ -86,7 +59,7 @@ theorem par_plane_dich [Finite G] (hq : Sec5B517Quad K z) (l : Fin 4) {g a₀ a�
     rw [e, h, hz2]
   have ha₀1 : a₀ ≠ 1 := fun h => hzne (by rw [h, one_mul] at h₀; exact h₀.symm)
   have ha₀z : a₀ ≠ z := fun h => hzne (by rw [h] at h₀; exact h₀.symm.trans hz2)
-  have hcK : g⁻¹ * a₁ * g ∈ K l := s888parD_conj_mem hgK ha₁
+  have hcK : g⁻¹ * a₁ * g ∈ K l := s888parC_conj_mem hgK ha₁
   have hcc : (g⁻¹ * a₁ * g) * (g⁻¹ * a₁ * g) = z := by
     calc (g⁻¹ * a₁ * g) * (g⁻¹ * a₁ * g) = g⁻¹ * (a₁ * a₁) * g := by group
       _ = g⁻¹ * z * g := by rw [h₁]
@@ -150,7 +123,7 @@ theorem par_plane_dich [Finite G] (hq : Sec5B517Quad K z) (l : Fin 4) {g a₀ a�
     refine ⟨?_, hfix⟩
     unfold ParNt
     rintro ⟨q, hqc, h1, h2⟩
-    obtain ⟨hqK, hq4⟩ := (s888parD_mem_core hq l).mp hqc
+    obtain ⟨hqK, hq4⟩ := (s888parC_mem_core hq l).mp hqc
     have hfq : g⁻¹ * q * g = q ∨ g⁻¹ * q * g = q * z := by
       rcases par_mem_q8_decomp hq l ha₀ ha₁ h₀ h₁ hne hne' hqK hq4 with
         h | h | h | h | h | h | h | h <;> rw [h]
@@ -185,7 +158,7 @@ theorem par_plane_dich [Finite G] (hq : Sec5B517Quad K z) (l : Fin 4) {g a₀ a�
         _ = z := by rw [e2, one_mul]
     have hc4' : ∀ x : G, a₀ * x * z = x * z → False := fun x h =>
       hc1' x (mul_right_cancel h)
-    refine ⟨a₁, (s888parD_mem_core hq l).mpr ⟨ha₁, hpow4 h₁⟩, ?_, ?_⟩
+    refine ⟨a₁, (s888parC_mem_core hq l).mpr ⟨ha₁, hpow4 h₁⟩, ?_, ?_⟩
     · intro h
       rcases hswap with e | e
       · exact hc1' a₁ (e.symm.trans h)

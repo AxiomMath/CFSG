@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicRed
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ExtAux
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -102,12 +103,6 @@ variable {F : Type} [Field F]
     rw [Matrix.det_transpose]; exact ((Matrix.isUnit_iff_isUnit_det _).1 g.isUnit).ne_zero)
 
 theorem coe_glT (g : GL (Fin 4) F) : ((glT g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = (g : Matrix (Fin 4) (Fin 4) F)ᵀ := rfl
-
-theorem coe_mul_inv (g : GL (Fin 4) F) : (g : Matrix (Fin 4) (Fin 4) F) * ((g⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem coe_inv_mul (g : GL (Fin 4) F) : ((g⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (g : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
 
 theorem scalar_of_comm_invT (N : Matrix (Fin 4) (Fin 4) F)
     (h : ∀ x : SL(4, F), N * ((x⁻¹ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F).transpose =

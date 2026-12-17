@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28Group
 public import CFSG.RankThree.PartOne.K159F.SzAbs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -27,47 +30,6 @@ theorem divisor_cases {m : ℕ} (hd : m ∣ 325376) (hm : m ≡ 1 [MOD 25]) : m 
   have key : ∀ i < 9, ∀ b ∈ ({1, 31, 41, 1271} : Finset ℕ),
       2 ^ i * b ≡ 1 [MOD 25] → 2 ^ i * b = 1 ∨ 2 ^ i * b = 325376 := by decide +kernel
   exact key i (by omega) b hb' hm
-
-theorem isPGroup_sup_of_commute {G : Type*} [Group G] {p : ℕ} {A B : Subgroup G}
-    (hA : IsPGroup p A) (hB : IsPGroup p B) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsPGroup p ↥(A ⊔ B) := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hcomm a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-          _ = a⁻¹ * b⁻¹ := by
-            have := hcomm a ha b hb
-            rw [← mul_inv_rev, ← mul_inv_rev, this] }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  intro x
-  obtain ⟨a, ha, b, hb, hx⟩ := hle x.2
-  obtain ⟨k, hk⟩ := hA ⟨a, ha⟩
-  obtain ⟨l, hl⟩ := hB ⟨b, hb⟩
-  have hk' : a ^ (p ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have hl' : b ^ (p ^ l) = 1 := by simpa using congrArg Subtype.val hl
-  refine ⟨k + l, Subtype.ext ?_⟩
-  have hab : Commute a b := hcomm a ha b hb
-  have e1 : a ^ (p ^ (k + l)) = 1 := by
-    rw [pow_add, pow_mul, hk', one_pow]
-  have e2 : b ^ (p ^ (k + l)) = 1 := by
-    rw [add_comm, pow_add, pow_mul, hl', one_pow]
-  show (x : G) ^ (p ^ (k + l)) = 1
-  rw [hx, hab.mul_pow, e1, e2, one_mul]
-
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {p k : ℕ} (hp : p.Prime) {f : G}
-    (hf : f ^ p ^ k = 1) : IsPGroup p (Subgroup.zpowers f) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hf)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 namespace Sz32Data
 
@@ -420,7 +382,7 @@ theorem aut {K : Type} [Group K] [Finite K] {T : Subgroup K} (h : Sz32Data K T)
       have := hsimple
       exact MulEquiv.isSimpleGroup eS.symm
     have hC : Subgroup.centralizer (I : Set (MulAut K)) = ⊥ :=
-      CFSG.RankThree.PartOne.K159F.centralizer_inner_eq_bot h.center_eq_bot
+      GH74.Generic.S45.centralizer_inner_bot h.center_eq_bot
     set Tbar : Subgroup (MulAut K) := T.map (MulAut.conj : K →* MulAut K) with hTbar
     have hTbarI : Tbar ≤ I := by
       rintro _ ⟨x, -, rfl⟩
@@ -437,13 +399,13 @@ theorem aut {K : Type} [Group K] [Finite K] {T : Subgroup K} (h : Sz32Data K T)
       show (MulAut.conj x) (f y) = f ((MulAut.conj x) y)
       rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, hf x hx]
     have hfp : IsPGroup 5 (Subgroup.zpowers f) :=
-      isPGroup_zpowers_of_pow_eq_one (k := 3) (by norm_num) hf125
+      KC.SylowReps.isPGroup_zpowers (k := 3) (by norm_num) hf125
     have hQcomm : ∀ a ∈ Tbar, ∀ b ∈ Subgroup.zpowers f, a * b = b * a := by
       intro a ha b hb
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact ((Commute.zpow_right (show Commute a f from hfT a ha) m)).eq
     set Q : Subgroup (MulAut K) := Tbar ⊔ Subgroup.zpowers f with hQ
-    have hQp : IsPGroup 5 Q := isPGroup_sup_of_commute hTbarp hfp hQcomm
+    have hQp : IsPGroup 5 Q := GH74.GLS.IVK.isPGroup_sup_of_commute hTbarp hfp hQcomm
     have hTQ : Tbar ≤ Q := le_sup_left
     have hfQ : f ∈ Q := Subgroup.mem_sup_right (Subgroup.mem_zpowers f)
     have hfT' : f ∉ Tbar := fun hh => hfI (hTbarI hh)

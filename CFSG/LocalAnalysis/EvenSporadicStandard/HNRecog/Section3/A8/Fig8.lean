@@ -17,16 +17,6 @@ private lemma Gxy_le_Gx_left (x y : G) : Gxy x y ≤ Gx x :=
 private lemma Gxy_le_Gx_right (x y : G) : Gxy x y ≤ Gx y :=
   fun _ hg => (mem_Gxy.mp hg).2
 
-private lemma Gxy_le_Gx_mul (x y : G) : Gxy x y ≤ Gx (x * y) := by
-  intro g hg
-  obtain ⟨hx, hy⟩ := mem_Gxy.mp hg
-  rw [mem_Gx] at hx hy ⊢
-  calc (x * y) * g = x * (y * g) := mul_assoc x y g
-    _ = x * (g * y) := by rw [hy]
-    _ = (x * g) * y := (mul_assoc x g y).symm
-    _ = (g * x) * y := by rw [hx]
-    _ = g * (x * y) := mul_assoc g x y
-
 private lemma commute_of_le_Gx {K H : Subgroup G} (hKH : K ≤ H) {v : G} (hv : H ≤ Gx v) :
     ∀ _x ∈ K, _x * v = v * _x :=
   fun _x hx => (mem_Gx.mp (hv (hKH hx))).symm

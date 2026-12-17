@@ -10,6 +10,12 @@ public import CFSG.Quasithin.H13.A6S1372L19b
 public import CFSG.Quasithin.H13.A6S1372L74e
 public import CFSG.Quasithin.H13.A6Set14
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,33 +28,6 @@ open scoped Pointwise IsMulCommutative
 namespace A6L74
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_of_odd_of_mem_sup {N Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hQN : Q ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ Q) {m : ℕ}
-    (hm : Odd m) (hxm : x ^ m = 1) : x ∈ N := by
-  rw [sup_comm] at hx
-  obtain ⟨q, hq, n, hn, rfl⟩ := (A6L19.mem_sup_iff hQN).1 hx
-  have hn' : q * n * q⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hQN hq) n).mp hn
-  have e : q * n = (q * n * q⁻¹) * q := by group
-  rw [e] at hxm ⊢
-  obtain ⟨a, ha⟩ := hQ ⟨q, hq⟩
-  have hqa : q ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨n', hn'', he⟩ := U3.pow_mem_mul_of_normalizes' hn' (hQN hq) (2 ^ a)
-  rw [hqa, mul_one] at he
-  have hcop : Nat.Coprime (2 ^ a) (orderOf (q * n * q⁻¹ * q)) :=
-    Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hxm)
-      ((Odd.coprime_two_left hm).pow_left a)
-  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hk, he]
-  exact N.pow_mem hn'' k
-
-omit [Finite G] in
-theorem inf_le_pCoreOf {K Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hKQ : K ≤ Subgroup.normalizer (Q : Set G)) : K ⊓ Q ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun k hk => mem_normalizer_inf_of (Subgroup.le_normalizer hk) (hKQ hk)) (hQ.to_le inf_le_right)
 
 end A6L74
 
@@ -83,7 +62,7 @@ theorem pCase {H : Subgroup G} {C : Subgroup G} (hCH : C ≤ H) {p : ℕ} (hp : 
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := A5.le_normalizer_oTwoRes_of_le_normalizer hHK₁
   have hQ2 : IsPGroup 2 (pCoreOf 2 H) := pCoreOf_isPGroup 2 H
   have hKQ : K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K :=
-    A6L74.inf_le_pCoreOf hQ2 (hKH.trans (le_normalizer_pCoreOf 2 H))
+    Vol2.Ch11.SecD.inf_le_pCoreOf_of_normalizer hQ2 (hKH.trans (le_normalizer_pCoreOf 2 H))
   have hOQ : pCoreOf 2 K ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans hKH)
       (hHK.trans (normalizer_le_normalizer_pCoreOf 2 K)) (pCoreOf_isPGroup 2 K)
@@ -112,9 +91,9 @@ theorem pCase {H : Subgroup G} {C : Subgroup G} (hCH : C ≤ H) {p : ℕ} (hp : 
     have hNH : N ≤ H := hNK.trans hKH
     have hHNQ : H ≤ Subgroup.normalizer ((N ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
       intro h hh
-      refine A6L19.mem_normalizer_of_conj fun y hy => ?_
+      refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
       obtain ⟨n, hn, q, hq, rfl⟩ :=
-        (A6L19.mem_sup_iff (hNH.trans (le_normalizer_pCoreOf 2 H))).1 hy
+        (mem_sup_iff_mul_of_le_normalizer (hNH.trans (le_normalizer_pCoreOf 2 H))).1 hy
       have e : h * (n * q) * h⁻¹ = (h * n * h⁻¹) * (h * q * h⁻¹) := by group
       rw [e]
       exact Subgroup.mul_mem _
@@ -131,7 +110,7 @@ theorem pCase {H : Subgroup G} {C : Subgroup G} (hCH : C ≤ H) {p : ℕ} (hp : 
       rw [hKdef, oTwoRes, Subgroup.closure_le]
       rintro x ⟨hx, m, hm, hxm⟩
       rw [← h] at hx
-      exact A6L74.mem_of_odd_of_mem_sup hQ2 ((pCoreOf_le 2 H).trans hHN) hx hm hxm
+      exact A5.mem_of_odd_of_mem_sup hQ2 ((pCoreOf_le 2 H).trans hHN) hx hm hxm
 
 omit hNS h13315 h1356two hH in
 theorem inf_centralizer_U0_le_of_minimal {K : Subgroup G} (hKH : K ≤ H)
@@ -154,7 +133,7 @@ theorem inf_centralizer_U0_le_of_minimal {K : Subgroup G} (hKH : K ≤ H)
   have hHN : H ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ((conjClosure S.V3 H ⊓
       Subgroup.centralizer (pCoreOf 2 H : Set G) : Subgroup G) : Set G) : Subgroup G) : Set G) :=
     fun h hh => mem_normalizer_inf_of (hHK hh)
-      (InternalSec.le_normalizer_centralizer S.le_normalizer_U0 hh)
+      (CFSG.le_normalizer_centralizer_of_le S.le_normalizer_U0 hh)
   rcases hmin _ (le_inf (pCoreOf_le 2 K) (hOQ.trans hQU)) inf_le_left hHN with h | h
   · exact h.le
   · exact absurd (h ▸ inf_le_right) hKU
@@ -178,7 +157,7 @@ theorem comm_L1_mem_of_card_three {K : Subgroup G}
         have : (⟨x, hL1N hxL1⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ m = 1 :=
           Subtype.ext (by simpa using hxm)
         rw [this, map_one]
-      rcases CFSG.GorensteinWalter.mulAut_eq_one_or_apply_eq_inv_of_card_eq_three h3
+      rcases mulAut_eq_one_or_apply_eq_inv_of_card_eq_three h3
         (actModO2_614 K ⟨x, hL1N hxL1⟩) with h1 | h1
       · exact h1
       · exfalso
@@ -212,7 +191,7 @@ theorem comm_L1_mem_of_card_three {K : Subgroup G}
   rw [QuotientGroup.eq] at h2
   have h3' : ((⟨l * k * l⁻¹, (Subgroup.mem_normalizer_iff.mp (hL1N hlL) k).mp hk⟩ : ↥K)⁻¹ *
       ⟨k, hk⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := h2
-  have h4 := (A6L74.mem_pCoreOf_iff (H := K) _).2 h3'
+  have h4 := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) _).2 h3'
   have e : k * l * k⁻¹ * l⁻¹ = k * ((((⟨l * k * l⁻¹, (Subgroup.mem_normalizer_iff.mp
       (hL1N hlL) k).mp hk⟩ : ↥K)⁻¹ * ⟨k, hk⟩ : ↥K) : G)) * k⁻¹ := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]

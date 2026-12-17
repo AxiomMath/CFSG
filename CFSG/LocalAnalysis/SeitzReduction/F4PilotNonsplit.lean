@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAutDCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotToralCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6Hom
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,22 +19,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stein
 local instance f4PilotNonsplitNeZeroRank : NeZero Tag.F4.rank := ⟨by decide⟩
 
 variable {K : Type} [Field K]
-
-theorem exists_eq_zpowers_of_isCyclic {G : Type*} [Group G] {X : Subgroup G} (hX : IsCyclic X) :
-    ∃ x ∈ X, X = Subgroup.zpowers x := by
-  obtain ⟨⟨x, hxX⟩, hgen⟩ := IsCyclic.exists_generator (α := X)
-  refine ⟨x, hxX, le_antisymm (fun y hy => ?_) (Subgroup.zpowers_le.2 hxX)⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hgen ⟨y, hy⟩)
-  exact Subgroup.mem_zpowers_iff.2 ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem zpowers_le_centralizer_zpowers {G : Type*} [Group G] (x : G) :
-    Subgroup.zpowers x ≤ centralizer (Subgroup.zpowers x : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact (Commute.zpow_zpow_self x b a).eq
 
 theorem orbitCertRoot_47_eq_rootR : orbitCertRoot .F4 47 = rootR := by decide
 
@@ -61,7 +48,7 @@ theorem rootSL2_rootR_HSL [CharP K 2] (c : Kˣ) :
     rootSL2 .F4 K rootR (HSL c) = rootDiagUnit .F4 (rDiag c) := by
   obtain ⟨-, -, -, -, -, -, hv, -⟩ := even_Chevalley_pinned_root_SL2_maps .F4 K isRoot_rootR
   obtain ⟨hh, hr⟩ := hv c
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun δ hδ => ?_)
   · change (rootTorusSL2 .F4 K rootR c : Module.End K (RootModule .F4 K)) (hVec .F4 K j) =
       rootDiag (rDiag c) (hVec .F4 K j)
     rw [hh, rootDiag_hVec]
@@ -208,7 +195,7 @@ theorem exists_mem_zpowers_mul_of_commute_nonsplit [Finite K] [CharP K 2] {x : M
   have hK₂ : ringChar (FiniteField.Extension K 2 2) = 2 := ringChar.eq _ 2
   obtain ⟨l, P, -, hl1, -, hP⟩ := exists_inv_mul_map_mul_eq_HSL hA
   have hl3 : 3 ≤ orderOf l := by
-    have hl2 : l ^ 2 ≠ 1 := fun h => hl1 (Units.ext (eq_one_of_sq_eq_one_of_charTwo (by
+    have hl2 : l ^ 2 ≠ 1 := fun h => hl1 (Units.ext (gmb_eq_one_of_sq_eq_one (by
       rw [← Units.val_pow_eq_pow_val, h, Units.val_one])))
     have hpos : 0 < orderOf l := orderOf_pos l
     by_contra hlt

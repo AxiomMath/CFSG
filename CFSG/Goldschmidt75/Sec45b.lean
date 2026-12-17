@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt75.Sec45
 public import CFSG.Goldschmidt75.Sec43b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.Goldschmidt75
 open CFSG.Open CFSG.Goldschmidt Subgroup
 
 variable {G : Type} [Group G] [Finite G] {T : Sylow 2 G} {S₁ S₂ : Subgroup G}
-
-omit [Finite G] in
-theorem mem_of_sq_mem_of_odd {K : Subgroup G} {o : G} (ho : Odd (orderOf o)) (h2 : o ^ 2 ∈ K) :
-    o ∈ K := by
-  obtain ⟨j, hj⟩ := ho
-  have h1 : o = (o ^ 2) ^ (j + 1) := by
-    rw [← pow_mul]
-    have : o ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one o
-    calc o = o * o ^ (2 * j + 1) := by rw [this, mul_one]
-      _ = o ^ (2 * (j + 1)) := by rw [← pow_succ']; ring_nf
-  rw [h1]
-  exact pow_mem h2 _
 
 theorem MinCE.centralizer_le_normalizer_kSub (h : MinCE G T S₁ S₂) {s₁ : G} (hs₁ : s₁ ∈ S₁)
     (hs₁2 : orderOf s₁ = 2)
@@ -46,13 +36,13 @@ theorem MinCE.centralizer_le_normalizer_kSub (h : MinCE G T S₁ S₂) {s₁ : G
     calc o * (k * t * k⁻¹) = k * ((k⁻¹ * o * k) * t) * k⁻¹ := by group
       _ = k * (t * (k⁻¹ * o * k)) * k⁻¹ := by rw [h2]
       _ = k * t * k⁻¹ * o := by group
-  have h43 := h.le_normalizer_kSub_sup (zpowers_le.mpr hs₁) (zpowers_ne_bot hs₁2)
+  have h43 := h.le_normalizer_kSub_sup (zpowers_le.mpr hs₁) (zpowers_ne_bot_of_orderOf_eq_two hs₁2)
   rw [normalizer_zpowers_eq hs₁2] at h43
   have hK₂On : K₂ ≤ normalizer (O : Set G) := hK₂L.trans hLO
   have hmap : ∀ l ∈ L, ∀ x ∈ K₂, x ^ 2 = 1 → l * x * l⁻¹ ∈ K₂ := by
     intro l hl x hx hx2
     have h1 : l * x * l⁻¹ ∈ ((K₂ ⊔ O : Subgroup G) : Set G) :=
-      (mem_normalizer_iff.mp (h43 hl) x).mp (mem_sup_left hx)
+      (mem_normalizer_iff.mp (h43 hl) x).mp (Subgroup.mem_sup_left hx)
     rw [coe_mul_of_left_le_normalizer_right _ _ hK₂On] at h1
     obtain ⟨k, hk, o, ho, hko⟩ := h1
     replace hko : k * o = l * x * l⁻¹ := hko
@@ -73,7 +63,7 @@ theorem MinCE.centralizer_le_normalizer_kSub (h : MinCE G T S₁ S₂) {s₁ : G
       rw [Subgroup.orderOf_mk] at this
       exact Odd.of_dvd_nat (Balance.odd_card_oddCoreOf _) this
     rw [← hko]
-    exact mul_mem hk (mem_of_sq_mem_of_odd hoodd ho2)
+    exact mul_mem hk (mem_of_sq_mem_of_odd_orderOf hoodd ho2)
   have hconj : ∀ l ∈ L, ∀ y ∈ K₂, l * y * l⁻¹ ∈ K₂ := by
     intro l hl y hy
     have hle : K₂ ≤ K₂.comap (MulAut.conj l).toMonoidHom := by
@@ -88,6 +78,6 @@ theorem MinCE.centralizer_le_normalizer_kSub (h : MinCE G T S₁ S₂) {s₁ : G
       exact hmap l hl _ hx hx2
     exact hle hy
   intro l hl
-  exact mem_normalizer_of_forall (hconj l hl) (by simpa using hconj l⁻¹ (inv_mem hl))
+  exact normalizer_of_both (hconj l hl) (by simpa using hconj l⁻¹ (inv_mem hl))
 
 end CFSG.Goldschmidt75

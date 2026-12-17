@@ -34,25 +34,6 @@ theorem exists_mul_of_mem_preimage_pCore {H S : Subgroup G} (hS : IsSylowTwoOf S
   have := (Subgroup.Normal.mem_comm inferInstance h1)
   simpa [mul_assoc] using C'.inv_mem this
 
-theorem isSylowTwoOf_map_conj {R N : Subgroup G} (hR : IsSylowTwoOf R N) {g : G}
-    (hg : g ∈ Subgroup.normalizer (N : Set G)) :
-    IsSylowTwoOf (R.map (MulAut.conj g).toMonoidHom) N := by
-  have hle : R.map (MulAut.conj g).toMonoidHom ≤ N := by
-    rintro _ ⟨r, hr, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg r).mp (hR.1 hr)
-  refine ⟨hle, hR.2.1.map _, ?_⟩
-  have hcard : Nat.card (R.map (MulAut.conj g).toMonoidHom) = Nat.card R :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have h1 := Subgroup.relIndex_mul_card R N
-  have h2 := Subgroup.relIndex_mul_card (R.map (MulAut.conj g).toMonoidHom) N
-  rw [inf_of_le_left hR.1] at h1
-  rw [inf_of_le_left hle, hcard] at h2
-  have hpos : 0 < Nat.card R := Nat.card_pos
-  have heq : (R.map (MulAut.conj g).toMonoidHom).relIndex N = R.relIndex N :=
-    Nat.eq_of_mul_eq_mul_right hpos (h2.trans h1.symm)
-  rw [← Subgroup.relIndex, heq]
-  exact hR.2.2
-
 theorem exists_mul_mem_normalizer {R N : Subgroup G} (hR : IsSylowTwoOf R N) {g : G}
     (hg : g ∈ Subgroup.normalizer (N : Set G)) :
     ∃ n ∈ N, n * g ∈ Subgroup.normalizer (R : Set G) := by

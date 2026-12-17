@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Census.PackedRootP
 public import CFSG.Certificates.Kernel.Census.PackedLProof
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -96,7 +97,7 @@ theorem ugetP_eq (bs : List (Array (Nat × Nat × Nat × Nat))) (h : ∀ b ∈ b
     cases hk : Nat.blt k b.size
     · exact ih (fun c hc => h c (List.mem_cons_of_mem _ hc)) _
     · simp only [_root_.Bool.cond_true]
-      rw [decE_packB _ (h b (List.mem_cons_self ..)), getElem!_eq_toList_getDL]
+      rw [decE_packB _ (h b (List.mem_cons_self ..)), getElem!_eq_toList_getD]
 
 theorem withPacked_eq {β : Sort _} (bs : List (Array (Nat × Nat × Nat × Nat)))
     (k : List Nat → List Nat → β) :
@@ -112,7 +113,7 @@ theorem pentryOKB_eqG (inX : Nat → Bool) (bmode : Nat) (skip : List Nat) (pG :
     (k : Nat) (r : RootConjP) (j : Nat) :
     pentryOKB n w inX bmode skip pG k r j =
       pentryOKBG n w r.e (usize r.ukc) inX bmode skip pG k r j := by
-  simp only [pentryOKB, pentryOKBG, getElem!_eq_toList_getDL]
+  simp only [pentryOKB, pentryOKBG, getElem!_eq_toList_getD]
 
 theorem ugetP_e {r : RootConjP} (h : fitsB r.ukc = true) :
     ugetP (r.ukc.map fun b => packB b.toList) (r.ukc.map Array.size) = r.e :=

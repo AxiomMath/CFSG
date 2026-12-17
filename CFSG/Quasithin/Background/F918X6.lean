@@ -123,7 +123,7 @@ theorem iso_of_stable (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb)
     (hinj : Function.Injective (rho hZ hML)) (hst : StableMod (autSub Lb Vb)) :
     ∀ s ∈ Tb, XMod.Iso ↥Lb (Vb.map s.toMonoidHom) Vb := by
   intro s hs
-  have h1 : Vb.map (1 : MulAut X).toMonoidHom = Vb := mem_stabSub_iff_map_eq.mp (one_mem _)
+  have h1 : Vb.map (1 : MulAut X).toMonoidHom = Vb := StabLat.mem_stabSub_iff_map.mp (one_mem _)
   have := iso_of_realized hZ hML hinj hs Tb.one_mem (hst.mem_realized _)
   rwa [h1] at this
 
@@ -133,7 +133,7 @@ theorem two_of_twoClass (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb)
       XMod.Iso ↥Lb (Vb.map r.toMonoidHom) Vb ∨
       XMod.Iso ↥Lb (Vb.map s.toMonoidHom) (Vb.map r.toMonoidHom) := by
   intro s hs r hr
-  have h1 : Vb.map (1 : MulAut X).toMonoidHom = Vb := mem_stabSub_iff_map_eq.mp (one_mem _)
+  have h1 : Vb.map (1 : MulAut X).toMonoidHom = Vb := StabLat.mem_stabSub_iff_map.mp (one_mem _)
   set R := realized (autSub Lb Vb) with hR
   have hA₂ : twist hZ hML hinj (Tb.mul_mem (Tb.inv_mem hs) hr) =
       (twist hZ hML hinj (Tb.mul_mem (Tb.inv_mem hr) Tb.one_mem))⁻¹ *

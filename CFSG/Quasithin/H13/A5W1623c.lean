@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5W1622s
 public import CFSG.Quasithin.H13.A5W1622u
 public import CFSG.Quasithin.H13.A5W1623a
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,17 +21,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
       Nonempty (↥(S.plus K) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))) →
       ∀ t ∈ S.Tv, ∀ Y : Subgroup G, Y ≤ K → S.Tv ⊓ K ≤ Y →
         K ⊓ Subgroup.centralizer (S.WK K : Set G) ≤ Y → t ∈ Subgroup.normalizer (Y : Set G)
-
-theorem card_sl45_two {m : ℕ} (hm : m = 4 ∨ m = 5) :
-    Nat.card (SpecialLinearGroup (Fin m) (ZMod 2)) = 20160 ∨
-      Nat.card (SpecialLinearGroup (Fin m) (ZMod 2)) = 9999360 := by
-  rcases hm with rfl | rfl
-  · left
-    rw [card_SL_eq (by norm_num), Ln2P.card_zmod_two]
-    decide
-  · right
-    rw [card_SL_eq (by norm_num), Ln2P.card_zmod_two]
-    decide
 
 theorem sl45_card_ne_sl2 {N : ℕ} (hN : N = 20160 ∨ N = 9999360) {p c : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hc1 : 1 ≤ c) (hc2 : c ≤ 2) (h : N * c = p * (p ^ 2 - 1)) : False := by
@@ -93,7 +83,7 @@ theorem kbar_isQuasisimple_of_sl (h1222 : Stmt12_2_2)
   let πX : ↥(modO2Image Gv K) →* ↥(S.plus K) := π.comp eX.symm.toMonoidHom
   have hπX : Function.Surjective πX := hπ.comp eX.symm.surjective
   have : IsSimpleGroup (SpecialLinearGroup (Fin m) (ZMod 2)) :=
-    sl_isSimple_of_card_two Ln2P.card_zmod_two (by omega)
+    sl_isSimple_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two (by omega)
   have hsP : IsSimpleGroup ↥(S.plus K) := e.isSimpleGroup
   have hZP := center_eq_bot_of_isSimple_of_isQuasisimple hsP hq
   have hN : Nat.card (↥(S.plus K) ⧸ Subgroup.center ↥(S.plus K)) = 20160 ∨

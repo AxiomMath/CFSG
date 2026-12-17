@@ -7,8 +7,8 @@ import Certificates.Kernel.Census.W4F2Q
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.Assembly.LowTwoRankDefs
-public import Certificates.Certificate3024Base
 public import Certificates.Data.CFSGNative.SectionRank.F2
+public import Certificates.Data.CFSGNative.Co1.Data
 
 public section
 

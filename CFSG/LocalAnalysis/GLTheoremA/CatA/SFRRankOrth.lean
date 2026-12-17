@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoTv
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFRRankLift
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -54,8 +56,8 @@ private theorem exists_ne_zero_of_finrank_pos {S : Submodule K V} (h : 0 < finra
 private theorem exists_quad_one (hK : Nat.card K = 2) {S : Submodule K V} (hS : PolarNondeg Q S)
     {y : V} (hy : y ∈ S) (hy0 : y ≠ 0) : ∃ d ∈ S, Q d = 1 := by
   obtain ⟨z, hzS, hyz⟩ := hS y hy hy0
-  rcases card_two_cases' hK (Q y) with h1 | h1
-  · rcases card_two_cases' hK (Q z) with h2 | h2
+  rcases eq_zero_or_eq_one_of_card_eq_two hK (Q y) with h1 | h1
+  · rcases eq_zero_or_eq_one_of_card_eq_two hK (Q z) with h2 | h2
     · refine ⟨y + z, S.add_mem hy hzS, ?_⟩
       rw [QuadraticMap.map_add Q y z, h1, h2, hyz, zero_add, zero_add]
     · exact ⟨z, hzS, h2⟩
@@ -104,7 +106,7 @@ private theorem exists_pair (hK : Nat.card K = 2) [FiniteDimensional K V] {a : V
       rintro rfl
       simp at hd
     obtain ⟨z, hzS, hdz⟩ := hS d hdS hd0
-    rcases card_two_cases' hK (Q z) with hz | hz
+    rcases eq_zero_or_eq_one_of_card_eq_two hK (Q z) with hz | hz
     · have hP := polarNondeg_perpPair hS hdS hzS hdz
       have hdim := finrank_perpPair (Q := Q) S d z
       obtain ⟨w0, hw0, hw00⟩ := exists_ne_zero_of_finrank_pos (S := perpPair Q S d z) (by omega)
@@ -133,15 +135,15 @@ private theorem exists_pair (hK : Nat.card K = 2) [FiniteDimensional K V] {a : V
       rintro h
       apply hx
       rw [hydef] at h
-      calc a x = a x + (x + x) := by rw [add_self_vec K x, add_zero]
+      calc a x = a x + (x + x) := by rw [add_self_eq_zero_mod K x, add_zero]
         _ = (a x + x) + x := by abel
         _ = x := by rw [h, zero_add]
     have haay : a (a y) = a y + y := by
       rw [hydef]
       simp only [map_add, h3]
       rw [show a (a x) + a x + (a x + x) = x + a (a x) + (a x + a x) by abel,
-        add_self_vec K (a x), add_zero]
-    rcases card_two_cases' hK (Q y) with hQy | hQy
+        add_self_eq_zero_mod K (a x), add_zero]
+    rcases eq_zero_or_eq_one_of_card_eq_two hK (Q y) with hQy | hQy
     · obtain ⟨z, hzS, hyz⟩ := hS y hyS hy0
       obtain ⟨z₁, hz₁⟩ : ∃ z₁, z₁ = a z + a (a z) := ⟨_, rfl⟩
       have hz₁S : z₁ ∈ S := by rw [hz₁]; exact S.add_mem (hSa z hzS) (hSa _ (hSa z hzS))
@@ -149,7 +151,7 @@ private theorem exists_pair (hK : Nat.card K = 2) [FiniteDimensional K V] {a : V
         rw [hz₁]
         simp only [map_add, h3]
         rw [show a (a z) + z + (a z + a (a z)) = z + a z + (a (a z) + a (a z)) by abel,
-          add_self_vec K (a (a z)), add_zero]
+          add_self_eq_zero_mod K (a (a z)), add_zero]
       have e1 : polar Q y (a z) = polar Q (a (a y)) z := by
         calc polar Q y (a z) = polar Q (a (a y)) (a (a (a z))) := by rw [hpa, hpa]
           _ = polar Q (a (a y)) z := by rw [h3]
@@ -158,9 +160,9 @@ private theorem exists_pair (hK : Nat.card K = 2) [FiniteDimensional K V] {a : V
           _ = polar Q (a y) z := by rw [h3]
       have hyz₁ : polar Q y z₁ = 1 := by
         rw [hz₁, polar_add_right, e1, e2, ← polar_add_left, haay,
-          show a y + y + a y = y by rw [add_comm (a y) y, add_assoc, add_self_vec K (a y), add_zero],
+          show a y + y + a y = y by rw [add_comm (a y) y, add_assoc, add_self_eq_zero_mod K (a y), add_zero],
           hyz]
-      rcases card_two_cases' hK (Q z₁) with hQz | hQz
+      rcases eq_zero_or_eq_one_of_card_eq_two hK (Q z₁) with hQz | hQz
       · refine finish (y + z₁) (S.add_mem hyS hz₁S) ?_ ?_
         · rw [map_add, map_add, haay, haaz]
           abel
@@ -180,7 +182,7 @@ private theorem perpPair_inv {a : V ≃ₗ[K] V} (ha : a ∈ TauCeti.QuadraticMa
   · rcases hD with ⟨hu, -⟩ | ⟨hu, hv⟩
     · rw [← hu, hpa, hux]
     · have h1 : a (u + v) = u := by
-        rw [map_add, hu, hv, add_left_comm, add_self_vec K v, add_zero]
+        rw [map_add, hu, hv, add_left_comm, add_self_eq_zero_mod K v, add_zero]
       rw [← h1, hpa, polar_add_left, hux, hvx, add_zero]
   · rcases hD with ⟨-, hv⟩ | ⟨hu, -⟩
     · rw [← hv, hpa, hvx]
@@ -218,7 +220,7 @@ private theorem exists_elemAb_orth_aux (hK : Nat.card K = 2) [FiniteDimensional 
   induction j with
   | zero =>
     intro S _ _ _
-    refine ⟨⊥, bot_le, ?_, isElemAbelian_of_forall _ ?_ ?_, by simp, ?_⟩
+    refine ⟨⊥, bot_le, ?_, AGLEmbedding.isElemAbelian_of_forall _ ?_ ?_, by simp, ?_⟩
     · intro t ht
       rw [Subgroup.mem_bot.1 ht, one_mul, mul_one]
     · intro x hx y hy
@@ -296,7 +298,7 @@ private theorem exists_elemAb_orth_aux (hK : Nat.card K = 2) [FiniteDimensional 
       induction n with
       | zero => rw [pow_zero]; rfl
       | succ n ihn => rw [pow_succ, mul_apply_eq_comp, h1, ihn]
-    refine ⟨ψ.range, ?_, ?_, isElemAbelian_of_forall _ ?_ ?_, ?_, ?_⟩
+    refine ⟨ψ.range, ?_, ?_, AGLEmbedding.isElemAbelian_of_forall _ ?_ ?_, ?_, ?_⟩
     · intro y hy
       obtain ⟨t, ht, n, rfl⟩ := hmem y hy
       exact mul_mem (hT'Ω ht) (Subgroup.pow_mem _ heΩ n)
@@ -337,7 +339,7 @@ theorem exists_elemAb81_orth (hK : Nat.card K = 2) [FiniteDimensional K V]
       by_contra h
       push Not at h
       exact hy0 (hQ.1 y fun z => by rw [polarBilin_apply_apply]; exact h z)
-    exact ⟨z, Submodule.mem_top, (card_two_cases' hK _).resolve_left hz⟩
+    exact ⟨z, Submodule.mem_top, (eq_zero_or_eq_one_of_card_eq_two hK _).resolve_left hz⟩
   obtain ⟨T, hTΩ, hTa, hTe, hTc, -⟩ := exists_elemAb_orth_aux hK ha h3' 4 ⊤
     (fun _ _ => Submodule.mem_top) hnd (by rw [finrank_top]; omega)
   exact ⟨T, hTΩ, fun t ht => Subgroup.mem_centralizer_singleton_iff.2 (hTa t ht), hTe, hTc⟩
@@ -349,7 +351,7 @@ theorem coreThree_orth (hK : Nat.card K = 2) [FiniteDimensional K V]
   intro y hy
   have hy3 : (y : V ≃ₗ[K] V) ^ 3 = 1 := by rw [← Subgroup.coe_pow, hy, Subgroup.coe_one]
   obtain ⟨E, hEΩ, hEc, hEe, hEn⟩ := exists_elemAb81_orth hK hQ hdim (derived_le_orth y.2) hy3
-  refine ⟨E.subgroupOf _, ?_, isElemAbelian_of_forall _ ?_ ?_, ?_⟩
+  refine ⟨E.subgroupOf _, ?_, AGLEmbedding.isElemAbelian_of_forall _ ?_ ?_, ?_⟩
   · intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hEc (Subgroup.mem_subgroupOf.1 hx)))

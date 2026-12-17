@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Census.PackedConjF
 public import CFSG.Certificates.Kernel.Census.ConjProof
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.GetElem
 
 public section
 
@@ -61,7 +62,7 @@ private theorem V_pc {n w p q : Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
     (hp : canon1 n w p = true ∧ pvalid n w p = true)
     (hq : canon1 n w q = true ∧ pvalid n w q = true) :
     canon1 n w (pc n w p q) = true ∧ pvalid n w (pc n w p q) = true :=
-  ⟨SP.canon_pc hn hw, pvalid_pc hn hw hp.1 hp.2 hq.1 hq.2⟩
+  ⟨CFSG.KC.Census.canon1_pc hn hw, pvalid_pc hn hw hp.1 hp.2 hq.1 hq.2⟩
 
 private theorem toPerm_pc {n w p q : Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
     (hp : canon1 n w p = true ∧ pvalid n w p = true)
@@ -137,7 +138,7 @@ private theorem toPerm_pprod {n w : Nat} (h24 : n ≤ 2 ^ 24) (hn : n < 2 ^ 32) 
 private theorem eq_pc_pinv {n w X Q R : Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
     (hX : canon1 n w X = true) (hQ : canon1 n w Q = true ∧ pvalid n w Q = true)
     (h : pc n w X Q = R) : X = pc n w R (pinv n w Q) :=
-  SP.eq_of_at' hX (SP.canon_pc hn hw) fun i hi => by
+  SP.eq_of_at' hX (CFSG.KC.Census.canon1_pc hn hw) fun i hi => by
     have e1 := at'_pinv_eq hw hQ.2 ⟨i, hi⟩
     have e2 : at' w Q (at' w (pinv n w Q) i) = i := by
       rw [e1, ← toPerm_apply hQ.2, ← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
@@ -207,11 +208,6 @@ private theorem ppointsOK_of {n w : Nat} {gs : Array Nat} {c : ArrCertP} :
         cases l <;> simp
       rw [e1, e2, e2, show i + 1 + j = i + (j + 1) by omega]
       simpa using this
-
-private theorem getElem!_mapRange {α : Type} [Inhabited α] (f : Nat → α) {N x : Nat}
-    (hx : x < N) : ((List.range N).map f).toArray[x]! = f x := by
-  rw [getElem!_pos _ x (by simpa using hx)]
-  simp
 
 private theorem xor_log2 {j : Nat} (j0 : j ≠ 0) : (j - 2 ^ j.log2) ^^^ 2 ^ j.log2 = j := by
   have hL1 := Nat.log2_self_le j0
@@ -388,7 +384,7 @@ theorem penumF_sound {n w : Nat} {basis : Array Nat} {ps : List Nat} (h24 : n �
   refine ⟨fun k hk => (hb k hk).2, ⟨⟨⟨?_, ?_⟩, ?_⟩, hasc⟩⟩
   · rw [hsize]
     exact Nat.two_pow_pos _
-  · rw [hpts, getElem!_mapRange _ (Nat.two_pow_pos _)]
+  · rw [hpts, get!_range_map _ (Nat.two_pow_pos _)]
     unfold pmask
     simp [Nat.zero_testBit, pprod]
   · apply ppointsOK_of
@@ -408,9 +404,9 @@ theorem penumF_sound {n w : Nat} {basis : Array Nat} {ps : List Nat} (h24 : n �
     simp only [Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, List.mem_range, Nat.blt_eq,
       Nat.beq_eq, hsize]
     refine ⟨⟨⟨(pmV j).2, by simp⟩, fun k hk => ?_⟩, ?_⟩
-    · rw [getElem!_mapRange _ hk]
+    · rw [get!_range_map _ hk]
       refine ⟨Nat.xor_lt_two_pow hj' (Nat.pow_lt_pow_right (by omega) hk), ?_⟩
-      rw [hpts, getElem!_mapRange _ (Nat.xor_lt_two_pow hj' (Nat.pow_lt_pow_right (by omega) hk)),
+      rw [hpts, get!_range_map _ (Nat.xor_lt_two_pow hj' (Nat.pow_lt_pow_right (by omega) hk)),
         edge j k hk]
     · by_cases j0 : j = 0
       · exact Or.inl j0
@@ -419,7 +415,7 @@ theorem penumF_sound {n w : Nat} {basis : Array Nat} {ps : List Nat} (h24 : n �
         have hLs : j.log2 < basis.size := (Nat.log2_lt j0).2 hj'
         have hpos := Nat.two_pow_pos j.log2
         refine ⟨⟨by omega, hLs⟩, ?_⟩
-        rw [hpts, getElem!_mapRange _ (by omega)]
+        rw [hpts, get!_range_map _ (by omega)]
         conv_lhs => rw [← xor_log2 j0]
         exact edge _ _ hLs
 

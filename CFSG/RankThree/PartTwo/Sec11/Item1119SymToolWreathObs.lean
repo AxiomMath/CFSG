@@ -1,15 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.WreathFacts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_WreathObs_comm_of_comm_eq_one {G : Type*} [Group G] {x y : G}
-    (h : x * y * x⁻¹ * y⁻¹ = 1) : x * y = y * x := by
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
-  exact h
 
 theorem aux_WreathObs_exists_noncentral_comm {w : W33} (hw : w.right ≠ 1) :
     ∃ b : W33, b.right = 1 ∧ b * w * b⁻¹ * w⁻¹ ∉ Subgroup.center W33 := by
@@ -37,7 +33,7 @@ theorem false_of_wreath_obstruction {P : Type*} [Group P] [Finite P]
     rintro x ⟨u, hu, rfl⟩ y ⟨v, hv, rfl⟩
     have h := hpiQ _ (hRR u hu v hv)
     simp only [map_mul, map_inv] at h
-    exact aux_WreathObs_comm_of_comm_eq_one h
+    exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h
   have hBidx : (R.map piW).index ≤ 3 := by
     have hpos : 0 < R.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
     exact le_trans (Nat.le_of_dvd hpos (R.index_map_dvd hpi)) hR
@@ -70,7 +66,7 @@ theorem false_of_wreath_obstruction {P : Type*} [Group P] [Finite P]
     obtain ⟨p, rfl⟩ := hpi y
     have h := hpiQ _ (hZ z hz p)
     simp only [map_mul, map_inv] at h
-    exact (aux_WreathObs_comm_of_comm_eq_one h).symm
+    exact (Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h).symm
   have hcenB : ∀ x ∈ R.map piW, x * piW g * x⁻¹ * (piW g)⁻¹ ∈ Subgroup.center W33 := by
     rintro x ⟨u, hu, rfl⟩
     have h := hcenZ _ (hRgZ u hu)

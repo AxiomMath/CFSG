@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -57,7 +58,7 @@ theorem isCyclic_of_isPGroup_quotient {H : Type} [Group H] [Finite H] {N : Subgr
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hS
   have hkfac : (Nat.card ↥P).factorization p = k := by
     rw [hPcard, hk, Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero k hp.out.ne_zero)]
-    simp [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hN,
+    simp [add_apply, Nat.factorization_eq_zero_of_not_dvd hN,
       Nat.Prime.factorization_pow hp.out]
   obtain ⟨R⟩ : Nonempty (Sylow p ↥P) := inferInstance
   have hRcard : Nat.card ↥R = p ^ k :=
@@ -110,7 +111,7 @@ theorem not_three_dvd_card_subgroupOf_centralizer {Ω : Type} [Group Ω] {L : Su
       (Subgroup.centralizer (L : Set Ω))) := by
   have hLC : L ⊓ Subgroup.centralizer (L : Set Ω) =
       (Subgroup.center ↥L).map L.subtype :=
-    CFSG.GroupTheory.inf_centralizer_eq_map_center L
+    inf_centralizer_self_eq L
   have hcard : Nat.card ↥((L ⊓ Subgroup.centralizer (L : Set Ω)).subgroupOf
       (Subgroup.centralizer (L : Set Ω))) = Nat.card (Subgroup.center ↥L) :=
     Nat.card_congr ((Subgroup.subgroupOfEquivOfLe
@@ -195,7 +196,7 @@ theorem isDirectZpowersInf_of_le_sup_centralizer {Ω : Type} [Group Ω] [Finite 
     have h1 := hcyc (S.map C.subtype) (Subgroup.map_subtype_le (H := C) S)
       (hS.map C.subtype)
     exact (Subgroup.equivMapOfInjective S C.subtype C.subtype_injective).isCyclic.mpr h1
-  have hφp : IsPGroup 3 φ.range := isPGroup_of_isElemAbelian hφrange_el
+  have hφp : IsPGroup 3 φ.range := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hφrange_el
   have hφcyc : IsCyclic φ.range := isCyclic_of_isPGroup_quotient hN3 hcycC φ.range hφp
   have hAcyc : IsCyclic (↥B ⧸ (B ⊓ L).subgroupOf B) := by
     have e1 : (↥B ⧸ (B ⊓ L).subgroupOf B) ≃* φ.range :=
@@ -259,7 +260,7 @@ theorem isDirectZpowersInf_of_le_sup_centralizer {Ω : Type} [Group Ω] [Finite 
   have hnorm : (B ⊓ L) ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup Ω) : Set Ω) := by
     intro b hb
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun z hz => ?_)
-    exact isElemAbelian_commute hB ((Subgroup.zpowers_le.2 hxB) hz) hb.1
+    exact RankThreeUC.S15.tiPair_comm hB ((Subgroup.zpowers_le.2 hxB) hz) hb.1
   have hsupcard : Nat.card (Subgroup.zpowers x ⊔ (B ⊓ L : Subgroup Ω) : Subgroup Ω) =
       3 * Nat.card (B ⊓ L : Subgroup Ω) := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer

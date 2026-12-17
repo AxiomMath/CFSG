@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153YCases
 public import CFSG.Quasithin.EmptyFaithful.S153DGen
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Quasithin.Background.A4Four_3
 
 public section
 
@@ -21,26 +23,13 @@ variable {G : Type} [Group G]
 theorem thetaOf_le {A : Subgroup G} : thetaOf A ≤ A :=
   (Subgroup.closure_le A).mpr fun _ hx => hx.1
 
-theorem thetaOf_mono {A B : Subgroup G} (h : A ≤ B) : thetaOf A ≤ thetaOf B :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
-theorem conj_mem_thetaOf {A : Subgroup G} {g x : G} (hg : g ∈ Subgroup.normalizer (A : Set G))
-    (hx : x ∈ thetaOf A) : g * x * g⁻¹ ∈ thetaOf A := by
-  have : thetaOf A ≤ (thetaOf A).comap (MulAut.conj g).toMonoidHom := by
-    refine (Subgroup.closure_le _).mpr fun y hy => ?_
-    show g * y * g⁻¹ ∈ thetaOf A
-    refine Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.mp hg y).mp hy.1, ?_⟩
-    rw [← hy.2]
-    exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y
-  exact this hx
-
 theorem normalizer_le_normalizer_thetaOf (A : Subgroup G) :
     Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer ((thetaOf A : Subgroup G) : Set G) := by
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  refine ⟨fun hx => conj_mem_thetaOf hg hx, fun hx => ?_⟩
-  have h2 := conj_mem_thetaOf (Subgroup.inv_mem _ hg) hx
+  refine ⟨fun hx => H13.A7.conj_mem_theta hg hx, fun hx => ?_⟩
+  have h2 := H13.A7.conj_mem_theta (Subgroup.inv_mem _ hg) hx
   have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
   rwa [e] at h2
 
@@ -58,45 +47,6 @@ end Theta
 section YPart
 
 variable {G : Type} [Group G] [Finite G] {T Mc M : Subgroup G}
-
-theorem Y153_pow_three_of_odd (h113 : StageLemma14113) (h : Hyp153 G T Mc M) {y : G}
-    (hy : y ∈ Y153 Mc M) (hodd : Odd (orderOf y)) : y ^ 3 = 1 := by
-  have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨⟨-, -, hexp⟩, -⟩ := Hyp153.Ystar_structure h113 h
-  have hyM : y ∈ M := Y153_le Mc M hy
-  have hu : (QuotientGroup.mk ⟨y, hyM⟩ : OTwoQuot M) ∈ imageOTwoQuot M (Y153 Mc M) :=
-    mem_imageOTwoQuot_iff.mpr ⟨y, hyM, hy, rfl⟩
-  have h3 := hexp ⟨_, hu⟩
-  have h3' : (QuotientGroup.mk ⟨y, hyM⟩ : OTwoQuot M) ^ 3 = 1 := by
-    simpa using congrArg Subtype.val h3
-  have h4 : y ^ 3 ∈ pCoreOf 2 M := by
-    have : (QuotientGroup.mk ((⟨y, hyM⟩ : ↥M) ^ 3) : OTwoQuot M) = 1 := by
-      rw [QuotientGroup.mk_pow]
-      exact h3'
-    exact (mk_eq_one_iff_mem_pCoreOf _).mp this
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 M ⟨y ^ 3, h4⟩
-  have hk' : (y ^ 3) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hdvd : orderOf y ∣ 3 * 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_mul]; exact hk')
-  have hcop : Nat.Coprime (orderOf y) (2 ^ k) := (Nat.coprime_two_right.mpr hodd).pow_right k
-  exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_right hdvd)
-
-theorem pRank_OTwoQuot_le (h : Hyp153 G T Mc M) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot M)) ≤ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set N : Subgroup ↥M := CFSG.Open.pCore 2 ↥M with hN
-  have hnd : ¬ 3 ∣ Nat.card N := by
-    intro hd
-    obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥M) 2).exists_card_eq
-    rw [hk] at hd
-    exact absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-      (Nat.prime_three.dvd_of_dvd_pow hd)) (by norm_num)
-  have h1 := CFSG.SectionRank.pRank_quotient_eq (p := 3) N hnd
-  have h2 := pRank_top_subtype (p := 3) M
-  have h3 := pRank_le_two_of_isTwoLocal h.qtfe.qtke h.inM.1.1 Nat.prime_three (by norm_num)
-  calc CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot M)) = CFSG.Open.pRank 3 (⊤ : Subgroup ↥M) := h1
-    _ = CFSG.Open.pRank 3 M := h2
-    _ ≤ 2 := h3
 
 theorem two_le_pRank_Ystar (h113 : StageLemma14113) (h : Hyp153 G T Mc M) :
     2 ≤ CFSG.Open.pRank 3 (imageOTwoQuot M (Y153 Mc M)) := by
@@ -143,7 +93,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem three_le_pRank_of_commuting {Q : Type} [Group Q] [Finite Q] {E : Subgroup Q} {z : Q}
     (hE : IsElemAbelian 3 E) (hE9 : Nat.card E = 9) (hz : z ^ 3 = 1)
     (hc : ∀ e ∈ E, e * z = z * e) (hzE : z ∉ E) : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Q) := by
-  have hF := isElemAbelian_sup_zpowers hE hz hc
+  have hF := LocalAnalysis.GLTheoremB.MovingAround.Lemma1210.join_zpowers_isElemAbelian_gen hE hz hc
   have hEF : E ≤ E ⊔ Subgroup.zpowers z := le_sup_left
   have hzF : z ∈ E ⊔ Subgroup.zpowers z := Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
   have hFp : IsPGroup 3 ↥(E ⊔ Subgroup.zpowers z) := fun x =>
@@ -204,7 +154,7 @@ theorem mem_Y153_of_pow_three (h113 : StageLemma14113) (h : Hyp153 G T Mc M) {x 
     rw [this, QuotientGroup.mk_one]
   have hρ : starAct M (VZ T M) hMV hOC xs ∈ autOn (Y153 Mc M) (VZ T M) := by
     rw [h.autOn_Y153 h113]
-    refine mem_oTwoUpper_of_odd (mem_autOn_iff_exists.mpr ⟨x, hMV hxM, hxM, rfl⟩) ?_
+    refine mem_oTwoUpper_of_odd (FLc.mem_autOn_iff.mpr ⟨x, hMV hxM, hxM, rfl⟩) ?_
     refine Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one ?_)
     rw [← map_pow, hxs3, map_one]
   rw [← map_starAct hMV hOC hYM] at hρ

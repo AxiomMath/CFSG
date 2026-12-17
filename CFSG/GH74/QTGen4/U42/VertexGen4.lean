@@ -9,19 +9,6 @@ namespace CFSG.GH74.QTGen4.U42.VertexGen4
 
 open CFSG.Quasithin CFSG.Open
 
-theorem isCharP_of_charTwo {G : Type} [Group G] {H : Subgroup G}
-    (h : CFSG.QuasithinUnique.CharTwo H) : CFSG.IsCharacteristicP 2 ↥H := by
-  intro x hx
-  have hx' : (x : G) ∈ H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) := by
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
-    obtain ⟨y, hy, rfl⟩ := hz
-    have := Subgroup.mem_centralizer_iff.1 hx y (by rwa [CFSG.pCore_eq_open])
-    exact congrArg Subtype.val this
-  obtain ⟨y, hy, hyx⟩ := h hx'
-  have : y = x := Subtype.ext hyx
-  rw [CFSG.pCore_eq_open]
-  exact this ▸ hy
-
 @[expose] def cj {G : Type} [Group G] {L X : Subgroup G} (hN : X ≤ Subgroup.normalizer (L : Set G))
     (g : ↥X) : ↥L →* ↥L where
   toFun l := ⟨(g : G) * l * (g : G)⁻¹, (Subgroup.mem_normalizer_iff.mp (hN g.2) l).mp l.2⟩

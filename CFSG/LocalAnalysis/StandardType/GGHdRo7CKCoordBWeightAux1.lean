@@ -24,6 +24,7 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -42,13 +43,6 @@ lemma hdRo7CKCoordAux_swap_symm_apply_of_ne {α : Type*} [DecidableEq α] (i j x
     (h1 : x ≠ i) (h2 : x ≠ j) : (Equiv.swap i j).symm x = x := by
   rw [Equiv.symm_apply_eq]
   exact (Equiv.swap_apply_of_ne_of_ne h1 h2).symm
-
-lemma hdRo7CKCoordAux_single_eq_smul {n : ℕ} (k : Fin n) (c : ZMod 3) :
-    Pi.single k c = c • (Pi.single k (1 : ZMod 3)) := by
-  ext l
-  by_cases hl : l = k
-  · subst hl; simp [Pi.single_eq_same]
-  · simp [Pi.single_eq_of_ne hl]
 
 lemma hdRo7CKCoordAux_arith_step {n t : ℕ} (_h2 : 2 ≤ t) (ht : t + 2 ≤ n) :
     (n - t) * 2 ^ t ≤ (n - (t + 1)) * 2 ^ (t + 1) := by
@@ -81,16 +75,8 @@ lemma hdRo7CKCoordAux_key1 {n t : ℕ} (hn : 5 ≤ n) (h2 : 2 ≤ t) (ht : t ≤
   rw [ht'] at haux
   exact lt_of_lt_of_le (hdRo7CKCoordAux_arith_lin hn) haux
 
-lemma hdRo7CKCoordAux_arith_key2_aux {n : ℕ} (hn : 3 ≤ n) : 2 * n < 2 ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-      have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ]; ring
-      rw [hpow]
-      nlinarith [ih, hk]
-
 lemma hdRo7CKCoordAux_key2 {n : ℕ} (hn : 5 ≤ n) : 2 * n < 2 ^ n :=
-  hdRo7CKCoordAux_arith_key2_aux (by omega)
+  two_mul_lt_two_pow (by omega)
 
 end CFSG.StandardType.HdRo7C
 

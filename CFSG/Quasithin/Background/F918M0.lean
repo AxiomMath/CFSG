@@ -8,19 +8,6 @@ namespace CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
 
-theorem map_mul_aut' (g h : MulAut V) (J : Subgroup V) :
-    J.map (g * h).toMonoidHom = (J.map h.toMonoidHom).map g.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem mem_stabSub_iff_map_eq {g : MulAut V} {J : Subgroup V} :
-    g ∈ stabSub J ↔ J.map g.toMonoidHom = J :=
-  CFSG.Quasithin.StabLat.mem_stabSub_iff_map
-
-theorem rk_map_aut (J : Subgroup V) (g : MulAut V) : rk ↥(J.map g.toMonoidHom) = rk J := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective (by exact g.injective)]
-
 structure TwoSummands (G : Subgroup (MulAut V)) (I I' : Subgroup V) : Prop where
   disj : Disjoint I I'
   sup : I ⊔ I' = ⊤
@@ -43,12 +30,12 @@ theorem symm (h : TwoSummands G I I') : TwoSummands G I' I :=
 theorem map_eq_of_swap (h : TwoSummands G I I') {g : MulAut V} (hg : g ∈ G) (hgI : g ∉ stabSub I) :
     I.map g.toMonoidHom = I' ∧ I'.map g.toMonoidHom = I := by
   rcases h.perm g hg with h1 | h1
-  · exact absurd (mem_stabSub_iff_map_eq.mpr h1.1) hgI
+  · exact absurd (StabLat.mem_stabSub_iff_map.mpr h1.1) hgI
   · exact h1
 
 theorem map_eq_of_mem_stab (h : TwoSummands G I I') {g : MulAut V} (hg : g ∈ G)
     (hgI : g ∈ stabSub I) : I'.map g.toMonoidHom = I' := by
-  have hI := mem_stabSub_iff_map_eq.mp hgI
+  have hI := StabLat.mem_stabSub_iff_map.mp hgI
   rcases h.perm g hg with h1 | h1
   · exact h1.2
   · have hII : I = I' := by rw [← hI, h1.1]
@@ -64,16 +51,16 @@ theorem mem_stab_iff (h : TwoSummands G I I') {g : MulAut V} (hg : g ∈ G) :
   ⟨fun hg' => by
     by_contra hgI
     have h1 := (h.map_eq_of_swap hg hgI).2
-    have h2 := mem_stabSub_iff_map_eq.mp hg'
+    have h2 := StabLat.mem_stabSub_iff_map.mp hg'
     have hII : I = I' := by rw [← h1, h2]
     have hbot : I = ⊥ := by
       have := h.disj
       rw [← hII] at this
       exact (disjoint_self).mp this
     apply hgI
-    rw [mem_stabSub_iff_map_eq, hbot]
+    rw [StabLat.mem_stabSub_iff_map, hbot]
     exact Subgroup.map_bot _,
-   fun hgI => mem_stabSub_iff_map_eq.mpr (h.map_eq_of_mem_stab hg hgI)⟩
+   fun hgI => StabLat.mem_stabSub_iff_map.mpr (h.map_eq_of_mem_stab hg hgI)⟩
 
 theorem conj_mem_stab (h : TwoSummands G I I') {g n : MulAut V} (hg : g ∈ G) (hn : n ∈ G)
     (hnI : n ∈ stabSub I) : g * n * g⁻¹ ∈ stabSub I := by
@@ -88,11 +75,11 @@ theorem conj_mem_stab (h : TwoSummands G I I') {g n : MulAut V} (hg : g ∈ G) (
         simp
       rw [map_mul_aut', h2] at h5
       exact h5
-    rw [mem_stabSub_iff_map_eq, map_mul_aut', map_mul_aut', h4, h3, h2]
+    rw [StabLat.mem_stabSub_iff_map, map_mul_aut', map_mul_aut', h4, h3, h2]
 
 theorem rk_eq_of_swap (h : TwoSummands G I I') {g : MulAut V} (hg : g ∈ G) (hgI : g ∉ stabSub I) :
     rk I' = rk I := by
-  rw [← (h.map_eq_of_swap hg hgI).1, rk_map_aut]
+  rw [← (h.map_eq_of_swap hg hgI).1, rk_map_aut_eq]
 
 theorem rk_add [Finite V] (h : TwoSummands G I I') : rk I + rk I' = rk V := by
   have := rk_sup_add_rk_inf I I'
@@ -100,5 +87,18 @@ theorem rk_add [Finite V] (h : TwoSummands G I I') : rk I + rk I' = rk V := by
   omega
 
 end TwoSummands
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem map_inv_of_map_eqQ2 {x : MulAut W} {J J' : Subgroup W}
+    (h : J.map x.toMonoidHom = J') : J'.map x⁻¹.toMonoidHom = J := by
+  rw [← h, ← map_mul_aut', inv_mul_cancel]
+  ext u
+  simp
 
 end CFSG.Quasithin

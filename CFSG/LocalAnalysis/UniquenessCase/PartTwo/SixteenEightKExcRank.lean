@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem s16k_pRank_le_two_of_aut_sixteen {Q : Type} [CommGroup Q] [Finite Q]
     have h3 : 3 ≤ k := by omega
     have hdvd3 : p ^ 3 ∣ 20160 := (pow_dvd_pow p h3).trans hdiv
     have hpdvd : p ∣ 20160 := (dvd_pow_self p (by norm_num : 3 ≠ 0)).trans hdvd3
-    rcases CFSG.Quasithin.H13.prime_dvd_20160_827 hp hpdvd with h2' | h3' | h5' | h7'
+    rcases prime_dvd_L34 hp hpdvd with h2' | h3' | h5' | h7'
     · exact hp2 h2'
     · rw [h3'] at hdvd3; norm_num at hdvd3
     · rw [h5'] at hdvd3; norm_num at hdvd3

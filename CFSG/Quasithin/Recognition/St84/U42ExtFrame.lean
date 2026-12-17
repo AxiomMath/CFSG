@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.UAmalCoordsPlain
 public import CFSG.GH74.QTGen4.U42.MSplitGenF
 public import CFSG.GH74.QTGen4.DSGen4.Statements
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,14 +25,6 @@ variable {G : Type} [Group G]
     (∀ m : ↥(L1 ⊔ bigB L1 L2 S), (m : G) ∈ bigB L1 L2 S ↔ (C.ρ m) 4 = 4) ∧
     (∃ A : Subgroup ↥(L1 ⊔ bigB L1 L2 S), A ⊓ C.V = ⊥ ∧ C.V ⊔ A = ⊤) ∧
     Nat.card ↥S = 128
-
-theorem dsuce_card_perm5 : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  norm_num
-
-theorem dsuce_card_alt5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  norm_num
 
 theorem dsuce_card_of_sylow [Finite G] {H S : Subgroup G} (hSH : S ≤ H)
     (hp : IsPGroup 2 S) (hodd : ¬ 2 ∣ (S.subgroupOf H).index)
@@ -101,7 +95,7 @@ theorem dsuce_card_P1 [Finite G] {L1 L2 S : Subgroup G}
       (f := (L1 ⊔ bigB L1 L2 S).subtype) (Subgroup.subtype_injective _)).symm
   have hquot : Nat.card (↥(L1 ⊔ bigB L1 L2 S) ⧸
       CFSG.pCore 2 ↥(L1 ⊔ bigB L1 L2 S)) = 120 := by
-    rw [Nat.card_congr e5.toEquiv, dsuce_card_perm5]
+    rw [Nat.card_congr e5.toEquiv, card_perm_five]
   have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (CFSG.pCore 2 ↥(L1 ⊔ bigB L1 L2 S))
   rw [hquot, hpc] at hmul
@@ -117,7 +111,7 @@ theorem dsuce_card_L1 [Finite G] {L1 : Subgroup G} (halt : IsAltType L1 5)
   have hrange : α.range = ⊤ := MonoidHom.range_eq_top.mpr hαs
   have h := Subgroup.card_ker_mul_card_range α
   rw [hαk] at h
-  rw [hker, hrange, Subgroup.card_top, dsuce_card_alt5] at h
+  rw [hker, hrange, Subgroup.card_top, card_alternatingGroup_fin_five] at h
   omega
 
 theorem dsuce_card_S [Finite G] {L1 L2 S : Subgroup G}
@@ -159,7 +153,7 @@ theorem dsuce_card_Sinf [Finite G] {L1 L2 S : Subgroup G} (h : Hyp111R L1 L2 S)
     show pact τ (C.ψ ⟨m * (v : M) * m⁻¹, _⟩) =
       pact (τ * C.ρ m * τ⁻¹) (pact τ (C.ψ v))
     rw [h]
-    exact (dsucp_pact_conj τ (C.ρ m) (C.ψ v)).symm
+    exact (GH74.QTGen4.U42.pact_conj τ (C.ρ m) (C.ψ v)).symm
 
 theorem dsuce_relabel_V {M : Type*} [Group M] (C : CoordData M) (τ : Equiv.Perm (Fin 5)) :
     (dsuce_relabel C τ).V = C.V := rfl
@@ -712,7 +706,7 @@ theorem u42ExtFrame_of_local [Finite G] {L1 L2 S : Subgroup G}
     rw [C.ker_ρ, hkerC, hP1card] at hcard
     have hrange_card : Nat.card ↥C.ρ.range = 120 := by omega
     apply Subgroup.eq_top_of_card_eq
-    rw [hrange_card, dsuce_card_perm5]
+    rw [hrange_card, card_perm_five]
   have hE_le_Sinf : E ≤ S ⊓ L1 := by
     rw [hE]
     exact CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le h.hyp.h1.sylow
@@ -745,7 +739,7 @@ theorem u42ExtFrame_of_local [Finite G] {L1 L2 S : Subgroup G}
   have hrhoS2 : IsPGroup 2 (Ssub.map C.ρ) := hSsub2.map C.ρ
   have hrhoSodd : ¬ 2 ∣ (Ssub.map C.ρ).index := by
     have hmul := Subgroup.card_mul_index (Ssub.map C.ρ)
-    rw [hrange8, dsuce_card_perm5] at hmul
+    rw [hrange8, card_perm_five] at hmul
     have hidx : (Ssub.map C.ρ).index = 15 := by omega
     rw [hidx]
     norm_num
@@ -865,7 +859,7 @@ theorem u42ExtFrame_of_local [Finite G] {L1 L2 S : Subgroup G}
     intro y hy
     refine Subgroup.mem_subgroupOf.mpr (hE_le_Sinf ?_)
     rw [hE]
-    exact (CFSG.Quasithin.F1.mem_pCore_iff_coe y).mp hy
+    exact (A38c8.mem_pCore_iff_coe' y).mp hy
   have hT0p : IsPGroup 2 (TL.map α) := hTL2.map α
   have hT0i : ¬ 2 ∣ (TL.map α).index := by
     rw [Subgroup.index_map_eq TL hαs hkerα]

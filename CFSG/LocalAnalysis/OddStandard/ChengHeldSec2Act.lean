@@ -42,7 +42,7 @@ theorem Chart4.sq_mem_QS
     have e : u * y₀ * (u * y₀) = u * (y₀ * u * y₀⁻¹) * (y₀ * y₀) := by group
     rw [e]
     exact mul_mem (mul_mem hu (d.conj_mem_QS hy₀ hu))
-      (mem_sup_left (c.sq_mem_Q hα h hP hQ k hy₀ hact))
+      (Subgroup.mem_sup_left (c.sq_mem_Q hα h hP hQ k hy₀ hact))
 
 theorem Chart4.act_of_involution
     (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A) (hP : chPresOK = true) (hQ : chPropsOK = true)

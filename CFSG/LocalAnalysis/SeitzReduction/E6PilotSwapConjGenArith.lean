@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -182,8 +183,6 @@ theorem ordTwistedE6_pos {x : ℕ} (hx : 2 ≤ x) : 0 < ordTwistedE6 x := by
     have := hk 2 (by norm_num)
     positivity
   omega
-
-theorem gcd_three_le (y : ℕ) : Nat.gcd 3 y ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
 
 theorem not_mul_dvd_ordE6_sq {e : ℕ} (he : 1 ≤ e) {Y Z : ℕ}
     (hY : Y = ordE6 (2 ^ e) ∨ Y = ordTwistedE6 (2 ^ e))

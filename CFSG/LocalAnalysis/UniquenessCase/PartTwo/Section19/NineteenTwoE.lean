@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGroupProofsB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.BorelQuotientA5U34
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Defs
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

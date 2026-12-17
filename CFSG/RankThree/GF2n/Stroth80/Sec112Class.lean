@@ -131,7 +131,7 @@ theorem Ctx.commute_of_not_conj [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B)
   have hEX : Ebar M Q Z B ⊆ Xbar M Q Z B := fun _ hx => Subgroup.subset_closure hx
   rcases hE.orderOf_mul he hf with h2 | h4 | hodd
   · have hsq : (e * f) ^ 2 = 1 := h2 ▸ pow_orderOf_eq_one (e * f)
-    exact ((CFSG.Timmesfeld.commute_iff_mul_sq_eq_one (hE.mul_self_eq_one he)
+    exact ((commute_iff_sq_eq_one (hE.mul_self_eq_one he)
       (hE.mul_self_eq_one hf)).mpr hsq).eq
   · obtain ⟨x, hx, hxe⟩ := hc.conj_of_orderOf_eq_four hD he hf h4
     exact absurd hxe (hef x hx)
@@ -150,7 +150,7 @@ theorem Ctx.exists_conj_LB_lift [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t 
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
   have hyM : (y : G)⁻¹ ∈ M := M.inv_mem y.2
   refine ⟨(y : G)⁻¹, hyM, e, ?_, hA, rfl⟩
-  have h1 := (mk_mem_bar_iff_sec4 (le_sup_left : Q ≤ LB M Q B) (y * e * y⁻¹)).mp (by
+  have h1 := (mk_mem_bar_iff (le_sup_left : Q ≤ LB M Q B) (y * e * y⁻¹)).mp (by
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
       QuotientGroup.mk_inv]
     exact hx)

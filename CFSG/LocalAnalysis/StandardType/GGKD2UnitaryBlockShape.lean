@@ -267,24 +267,6 @@ private theorem ltrcu2d_isBlockDiag_of_shape
     simpa [Q, hA] using hh
   · exact hshape j hj i hi
 
-private theorem ltrcu2d_scalar_conj_cancel {k : ℕ} {K : Type} [Field K]
-    (z : Kˣ) (h m : GL (Fin k) K) :
-    (Matrix.GeneralLinearGroup.scalar (Fin k) z * h) * m *
-        (Matrix.GeneralLinearGroup.scalar (Fin k) z * h)⁻¹ = h * m * h⁻¹ := by
-  have hz : Matrix.GeneralLinearGroup.scalar (Fin k) z ∈ Subgroup.center (GL (Fin k) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact (commute_scalar z g).eq
-  have hcomm : Commute (Matrix.GeneralLinearGroup.scalar (Fin k) z) (h * m * h⁻¹) :=
-    (Subgroup.mem_center_iff.mp hz _).symm
-  calc (Matrix.GeneralLinearGroup.scalar (Fin k) z * h) * m *
-        (Matrix.GeneralLinearGroup.scalar (Fin k) z * h)⁻¹
-      = Matrix.GeneralLinearGroup.scalar (Fin k) z * (h * m * h⁻¹) *
-          (Matrix.GeneralLinearGroup.scalar (Fin k) z)⁻¹ := by group
-    _ = (h * m * h⁻¹) * Matrix.GeneralLinearGroup.scalar (Fin k) z *
-          (Matrix.GeneralLinearGroup.scalar (Fin k) z)⁻¹ := by rw [hcomm.eq]
-    _ = h * m * h⁻¹ := by group
-
 theorem unitaryBlock_conj_inner_of_shape
     {d n : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n)
     {N : GL (Fin d) K}

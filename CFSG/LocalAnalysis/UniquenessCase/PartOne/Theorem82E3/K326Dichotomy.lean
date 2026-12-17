@@ -8,6 +8,7 @@ import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -56,7 +57,7 @@ theorem k326_dichotomy_of_E27 (hK : K326P2S) (hKG : CFSG.Open.IsKProper G)
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper hKG hH
   have hKX : CFSG.Open.IsKGroup X :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH O
+    Open.IsKGroup.quotient hKH O
   have hcore : CFSG.pPrimeCore 3 X = ⊥ := CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three
   have hOcop : Nat.Coprime 3 (Nat.card O) := CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥H)
   have hOnotdvd : ¬ 3 ∣ Nat.card O :=
@@ -213,7 +214,7 @@ theorem k326_dichotomy_of_E27 (hK : K326P2S) (hKG : CFSG.Open.IsKProper G)
     let x : ↥H := ⟨a, hPH haP⟩
     have hx3 : x ^ 3 = 1 := Subtype.ext (by simpa using ha3)
     let Q : Subgroup ↥H := Subgroup.zpowers x
-    have hQ3 : IsPGroup 3 Q := (CFSG.Open.isElemAbelian_zpowers (p := 3) hx3).isPGroup
+    have hQ3 : IsPGroup 3 Q := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hx3).isPGroup
     have hQmap : Q.map π = Subgroup.zpowers a' := by
       change (Subgroup.zpowers x).map π = Subgroup.zpowers a'
       rw [MonoidHom.map_zpowers]
@@ -258,16 +259,6 @@ theorem k326_dichotomy_of_E27 (hK : K326P2S) (hKG : CFSG.Open.IsKProper G)
     exact Subgroup.mul_mem_sup hm' hxO
   · exact Or.inr ⟨hn1, hc27, hr648, hle'⟩
 
-omit [Finite G] in
-private theorem center_eq_bot_of_simple_nonab (hs : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 namespace Case811Sylow
 
 theorem k326_dichotomy {c : Ctx82E3 D} (h : Case811Sylow c)
@@ -307,7 +298,7 @@ theorem k326_dichotomy_omega {c : Ctx82E3 D} (h : Case811Sylow c)
       intro g
       have hg : g ∈ Subgroup.centralizer (B : Set G) := by rw [htop]; exact Subgroup.mem_top g
       exact (Subgroup.mem_centralizer_iff.mp hg b hb).symm
-    rw [center_eq_bot_of_simple_nonab D.standing.simple D.standing.nonab] at hz
+    rw [center_eq_bot_of_simple' D.standing.simple D.standing.nonab] at hz
     exact hz
   · intro g hg
     rw [Subgroup.mem_centralizer_iff]

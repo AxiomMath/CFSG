@@ -26,9 +26,9 @@ theorem eq_zero_of_fixed_of_commutant {Q : QuadraticForm K (κ → K)}
   have hNc : ∀ Z ∈ H, N * (Z : Matrix κ κ K) = (Z : Matrix κ κ K) * N := fun Z hZ => by
     have h1 := polarBilin_mulVec_of_isometry Q (hH Z hZ) w
     rw [hw Z hZ] at h1
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec, hNv, hNv,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec, hNv, hNv,
       mulVec_smul, hw Z hZ, h1]
   obtain ⟨d, hd⟩ := hcomm N hNc
   by_contra hw0
@@ -69,12 +69,6 @@ end Card
 section Plus
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem isSimpleGroup_sl_two (h4 : 4 ≤ Nat.card K) : IsSimpleGroup SL(2, K) := by
-  obtain ⟨-, hs, -⟩ := CFSG.RankThree.Classical.isQuasisimple_SL2 (exists_finset_four h4)
-  have := hs
-  exact ((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
-    QuotientGroup.quotientBot).symm.isSimpleGroup
 
 omit [Finite K] in
 theorem isSimpleGroup_statedOmega_quadPlus_of_three_le {k : ℕ} (hk : 3 ≤ k) :

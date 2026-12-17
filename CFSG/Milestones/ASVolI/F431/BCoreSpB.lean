@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.F431.BCoreSpA
 public import CFSG.Quasithin.Background.F7TwoInvSp4Odd
 public import CFSG.Milestones.ASVolI.F431.BCoreGen
 public import CFSG.Milestones.ASVolI.F431.BCoreGenQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -66,10 +68,10 @@ theorem burnsideF4m_sp_pCore_inf_le_range (C : OutCtx m Φ ψ k₀ (antiUnipoten
     have hxN : Φ x ∈ N 0 ⊓ N 1 := by
       refine ⟨?_, ?_⟩
       · rw [C.hN 0]
-        exact map_mem_normalizer_map Φ (C.hD.borel.lt₁.le hxU)
+        exact map_mem_normalizer Φ (C.hD.borel.lt₁.le hxU)
       · rw [C.hN 1]
-        exact map_mem_normalizer_map Φ (C.hD.borel.lt₂.le hxU)
-    have hc1 := pCoreOf_conj_mem hxN hy
+        exact map_mem_normalizer Φ (C.hD.borel.lt₂.le hxU)
+    have hc1 := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hxN hy
     have hc2 := Subgroup.mul_mem _ hc1 (Subgroup.inv_mem _ hy)
     have h3 := C.P.act_psi2_pow s x⁻¹
     simp only [map_inv] at h3

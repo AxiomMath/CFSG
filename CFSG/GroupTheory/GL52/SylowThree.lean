@@ -6,6 +6,11 @@ public import CFSG.GroupTheory.GL52.Simple
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.GL52.OrderThreeConj
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public noncomputable section
 
@@ -49,7 +54,7 @@ theorem syl3_commute : ord3T2 * syl3Tb = syl3Tb * ord3T2 :=
 theorem syl3_zpowers_le_normalizer :
     Subgroup.zpowers ord3T2 ≤ Subgroup.normalizer (Subgroup.zpowers syl3Tb : Set G52) := by
   rw [Subgroup.zpowers_le]
-  refine mem_normalizer_zpowers_of_conj_mem ?_
+  refine mem_normalizer_zpowers_of_mem ?_
   rw [syl3_commute, mul_inv_cancel_right]
   exact Subgroup.mem_zpowers _
 
@@ -297,26 +302,9 @@ theorem syl3_trace_conj (g : G52) (A : M5) :
   rw [Matrix.trace_mul_comm, ← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one,
     one_mul]
 
-theorem syl3_mem_normalizer_of_map_le {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have heq : H.map (MulAut.conj g).toMonoidHom = H := by
-    refine Subgroup.eq_of_le_of_card_ge h ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← heq]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := (MulAut.conj g).injective hyx
-    rwa [← this]
-
 theorem syl3_conj_mem_R {g : G52} (ha : g * ord3T2 * g⁻¹ ∈ syl3R) (hb : g * syl3Tb * g⁻¹ ∈ syl3R) :
     g ∈ Subgroup.normalizer (syl3R : Set G52) := by
-  refine syl3_mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_conj_le ?_
   rw [syl3R, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
   exact sup_le ((Subgroup.zpowers_le).2 ha) ((Subgroup.zpowers_le).2 hb)
 
@@ -440,7 +428,7 @@ theorem syl3_quotient_equiv {N R T : Subgroup G52} [(R.subgroupOf N).Normal] (hR
   exact ⟨hc.QuotientMulEquiv.trans (Subgroup.subgroupOfEquivOfLe hTN)⟩
 
 theorem syl3_card_sylow (P : Sylow 3 G52) : Nat.card P = 9 := by
-  have := card_sylow_of_card_eq_pow_mul (p := 3) (k := 2) (m := 1111040)
+  have := sylow_card_of (p := 3) (n := 2) (m := 1111040)
     (by rw [card_G52]; norm_num) (by norm_num) P
   rw [this]
   norm_num
@@ -453,7 +441,7 @@ theorem syl3_structure (R : Sylow 3 G52) :
         DihedralGroup 4) := by
   obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_card_pow (p := 3) (k := 2) (by rw [syl3_card_R]; norm_num)
     (fun P => by rw [syl3_card_sylow P]; norm_num)
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q R
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q R
   rw [hQ] at hc
   set f := (MulAut.conj c).toMonoidHom with hf
   have hinj : Function.Injective f := (MulAut.conj c).injective
@@ -478,7 +466,7 @@ theorem syl3_structure (R : Sylow 3 G52) :
   · have hinj' : Function.Injective (MulAut.conj c).toMonoidHom := (MulAut.conj c).injective
     have hNeq : Subgroup.normalizer ((R : Subgroup G52) : Set G52) =
         (Subgroup.normalizer (syl3R : Set G52)).map (MulAut.conj c).toMonoidHom := by
-      rw [hc, hf, normalizer_map_conj]
+      rw [hc, hf, AGLEmbeddingD2.normalizer_map_conj]
     have hTN : syl3T.map (MulAut.conj c).toMonoidHom ≤
         Subgroup.normalizer ((R : Subgroup G52) : Set G52) := by
       rw [hNeq]

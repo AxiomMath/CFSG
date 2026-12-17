@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec13.K135OutTwoFam
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanO10CentOut
 public import CFSG.RankThree.PartTwo.Sec13.K135OutP
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1RowEight
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -107,7 +108,7 @@ theorem kFactOutTwo_of_inputs (hI : OutTwoInputs) : KFactOutTwo := by
       obtain ⟨f⟩ := hf
       rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
       · exact (not_simple_projSL_two 2 (Or.inl rfl) hS hnab f).elim
-      · have hne := two_pow_ne_of_two_le' hn2
+      · have hne := two_pow_ne_of_two_le hn2
         exact outTwoGen_of_outPNice_two (outPNice_PSL_two Nat.prime_two
           (stated_of_lieModel f (lieModel_projSL (n := 2) (p := 2) (e := n)
             ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2,
@@ -121,14 +122,14 @@ theorem kFactOutTwo_of_inputs (hI : OutTwoInputs) : KFactOutTwo := by
       obtain ⟨f⟩ := hf
       rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
       · exact (not_simple_projSU_three_two hS hnab f).elim
-      · have hne := two_pow_ne_of_two_le' hn2
+      · have hne := two_pow_ne_of_two_le hn2
         exact tg_psu (stated_of_lieModel f (lieModel_projSU (n := 3) (p := 2) (e := n)
           ⟨Nat.prime_two, by omega, le_refl 3, fun h => hne.1 (Prod.mk.inj h).2⟩) (by norm_num))
     ·
       obtain ⟨f⟩ := hf
       rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
       · exact (not_simple_projSp_two_two hS hnab f).elim
-      · have hne := two_pow_ne_of_two_le' hn2
+      · have hne := two_pow_ne_of_two_le hn2
         exact outTwoGen_of_outPNice_two (outPNice_PSp_two Nat.prime_two
           (stated_of_lieModel f (lieModel_projSp (n := 2) (p := 2) (e := n)
             ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2⟩) (by norm_num)))

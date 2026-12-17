@@ -63,19 +63,6 @@ private theorem e6k_wordW_smul_wordAct
     rw [h1, mul_smul, ih, simple_smul]
     rfl
 
-private theorem e6k_wordW_reverse
-    (l : List (Fin Tag.E6.rank)) :
-    wordW .E6 l.reverse = (wordW .E6 l)⁻¹ := by
-  induction l with
-  | nil => simp [wordW]
-  | cons i l ih =>
-    have h1 : wordW .E6 (i :: l) = simple .E6 i * wordW .E6 l := rfl
-    have h2 : wordW .E6 [i] = simple .E6 i := rfl
-    rw [List.reverse_cons, wordW_append, ih, h1, h2, mul_inv_rev, simple_inv]
-
-private theorem e6k_toVec_ofFn {n : ℕ} (f : Fin n → ℤ) : toVec n (List.ofFn f) = f :=
-  toVec_vofFn f
-
 private def e6k_word1 : List (Fin Tag.E6.rank) := [2, 1, 3, 4, 5, 0, 2, 3, 4, 1, 3, 2]
 
 private def e6k_word2 : List (Fin Tag.E6.rank) := [5, 1, 3, 4, 2, 3, 0, 2, 1, 3, 4]
@@ -208,7 +195,7 @@ private theorem e6k_checkM_of_list
   intro γ hγ
   have hmem : List.ofFn γ ∈ Tag.E6.artifactRoots := (isRoot_iff_mem_artifactRoots (τ := .E6)).1 hγ
   have h' := h (List.ofFn γ) hmem
-  rw [e6k_toVec_ofFn] at h'
+  rw [RankThree.Lattice.toVec_ofFn] at h'
   rwa [e6k_theta_eq]
 
 private theorem e6k_checkN_of_list
@@ -222,7 +209,7 @@ private theorem e6k_checkN_of_list
   intro γ hγ
   have hmem : List.ofFn γ ∈ Tag.E6.artifactRoots := (isRoot_iff_mem_artifactRoots (τ := .E6)).1 hγ
   have h' := h (List.ofFn γ) hmem
-  rw [e6k_toVec_ofFn] at h'
+  rw [RankThree.Lattice.toVec_ofFn] at h'
   rwa [e6k_theta_eq]
 
 private theorem e6k_rootsOf_eq_image_parabolic
@@ -243,7 +230,7 @@ private theorem e6k_rootsOf_eq_image_parabolic
     refine ⟨e6k_wordAct l γ, ⟨?_, fun j hj => hvan j (by by_contra h; exact hj h)⟩, ?_⟩
     · rw [← e6k_wordW_smul_wordAct]
       exact IsRoot.smul hγ _
-    · rw [e6k_wordW_reverse, ← e6k_wordW_smul_wordAct]
+    · rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.wordW_reverseC, ← e6k_wordW_smul_wordAct]
       exact inv_smul_smul (wordW .E6 l) γ
   · rintro ⟨δ, ⟨hδroot, hδvan⟩, rfl⟩
     have hvanS : ∀ j ∈ S, δ j = 0 := fun j hj => hδvan j (fun h => h hj)
@@ -415,7 +402,7 @@ theorem e6_class_levi
       have hmem : List.ofFn γ ∈ Tag.E6.artifactRoots :=
         (isRoot_iff_mem_artifactRoots (τ := .E6)).1 hγ
       have h := e6k_allPhi1 (List.ofFn γ) hmem
-      rw [e6k_toVec_ofFn] at h
+      rw [RankThree.Lattice.toVec_ofFn] at h
       rwa [e6k_theta_eq]
     have hmr : ∀ γ : Fin Tag.E6.rank → ℤ, IsRoot .E6 γ →
         γ ∈ kacE6.rootsOf (C : Set (Option (Fin Tag.E6.rank))) := by
@@ -433,7 +420,7 @@ theorem e6_class_levi
       have hmem : List.ofFn γ ∈ Tag.E6.artifactRoots :=
         (isRoot_iff_mem_artifactRoots (τ := .E6)).1 hγ
       have h := e6k_allPhi2 (List.ofFn γ) hmem
-      rw [e6k_toVec_ofFn] at h
+      rw [RankThree.Lattice.toVec_ofFn] at h
       rwa [e6k_theta_eq]
     have hmr : ∀ γ : Fin Tag.E6.rank → ℤ, IsRoot .E6 γ →
         γ ∈ kacE6.rootsOf (C : Set (Option (Fin Tag.E6.rank))) := by

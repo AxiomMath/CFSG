@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtCh7NormalGroup
 public import CFSG.Quasithin.H13.StatementsCh7
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -16,23 +18,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_conj_mem_ch7 {X : Subgroup G} {g : G}
-    (h : ∀ y ∈ X, g * y * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  have hsub : X.map (MulAut.conj g).toMonoidHom ≤ X := by
-    rintro _ ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using h y hy
-  have heq : X.map (MulAut.conj g).toMonoidHom = X :=
-    Subgroup.eq_of_le_of_card_ge hsub (by
-      have : Nat.card (X.map (MulAut.conj g).toMonoidHom) = Nat.card X :=
-        Subgroup.card_map_of_injective (MulAut.conj g).injective
-      omega)
-  exact A38.map_conj_eq_iff.mp heq
-
 theorem fsuL0_le_normalizer_fsuV {T L I : Subgroup G} (hF : FSU G T L I) :
     fsuL0 T L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
   have hN : fsuL0 T L ≤ Subgroup.normalizer (I : Set G) := hF.irrPlus.2.2.1
   intro l hl
-  refine mem_normalizer_of_conj_mem_ch7 fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   change y ∈ Subgroup.closure _ at hy
   induction hy using Subgroup.closure_induction with
   | mem g hg =>
@@ -56,19 +46,6 @@ theorem conj_mem_reducedAggregate {X : Subgroup G} {x y : G} (hx : x ∈ X)
   obtain ⟨y', hy', rfl⟩ := hy
   have hn := (isPrimeReduced_primeReducedAggregate (E := ↥X) 2).normal
   exact ⟨⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹, hn.conj_mem y' hy' ⟨x, hx⟩, by simp⟩
-
-theorem pCoreOf_le_centralizer_reducedAggregate (X : Subgroup G) :
-    pCoreOf 2 X ≤ Subgroup.centralizer (reducedAggregate X : Set G) := by
-  intro p hp
-  obtain ⟨p', hp', rfl⟩ := hp
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  obtain ⟨y', hy', rfl⟩ := hy
-  have hp'C : p' ∈ CFSG.pCore 2 ↥X := by assumption
-  have h1 := Subgroup.mem_centralizer_iff.mp
-    (pCore_le_centralizer_of_isPrimeReduced
-      (isPrimeReduced_primeReducedAggregate (E := ↥X) 2) hp'C) y' hy'
-  exact congrArg Subtype.val h1
 
 theorem fsuV_le_reducedAggregate {T L I : Subgroup G} (hF : FSU G T L I) :
     fsuV T I ≤ reducedAggregate (L ⊔ T) :=
@@ -119,12 +96,6 @@ theorem not_le_centralizer_conjSub_of_fsu {T L I : Subgroup G} (hF : FSU G T L I
     _ = l * v := by group
 
 omit [Finite G] in
-theorem autOn_sup_of_le {X Y V : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
-    (hY : Y ≤ Subgroup.normalizer (V : Set G)) :
-    autOn (X ⊔ Y) V = autOn X V ⊔ autOn Y V :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hX hY
-
-omit [Finite G] in
 theorem le_centralizer_of_subgroupOf_le_center {K L₀ V : Subgroup G} (hKL : K ≤ L₀)
     (hL₀ : L₀ ≤ Subgroup.normalizer (V : Set G)) (hK : ⁅K, K⁆ = K)
     (h : (autOn K V).subgroupOf (autOn L₀ V) ≤ Subgroup.center ↥(autOn L₀ V)) :
@@ -173,7 +144,7 @@ theorem false_of_not_normalizes {T L I : Subgroup G} (hF : FSU G T L I) (h37 : A
       autOn L (fsuV T I) ⊔ autOn (conjSub t L) (fsuV T I) := by
     unfold fsuL0
     rw [hcl]
-    exact autOn_sup_of_le hLV hLtV
+    exact autOn_sup_eq_sup_autOn hLV hLtV
   obtain ⟨Γ, _, π, hπ, hQ⟩ := hmodel
   have h1 : autOn L (fsuV T I) ≤ autOn (fsuL0 T L) (fsuV T I) := by
     rw [hA]

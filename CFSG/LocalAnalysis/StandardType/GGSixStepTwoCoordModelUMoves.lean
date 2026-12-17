@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUComp
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -175,7 +176,7 @@ theorem ggSUPieceMoveInput_of_swap (hswap : GGSUPieceSwapInput) : GGSUPieceMoveI
   obtain ⟨F, hF⟩ := hswap f n K hK p A hA
   have hp := hA.prime
   have : NeZero p := ⟨hp.ne_zero⟩
-  set u₀ : (ZMod p)ˣ := -ZMod.unitOfCoprime (2 ^ f) (CoordSU.coprime_two_pow hp hA.ne_two f)
+  set u₀ : (ZMod p)ˣ := -ZMod.unitOfCoprime (2 ^ f) (gnrlq_coprime_two_pow hp hA.ne_two f)
     with hu₀
   have hu₀v : (u₀ : ZMod p) = -((2 ^ f : ℕ) : ZMod p) := by simp [hu₀]
   exact ⟨F, CoordSU.frameMoves_of_swapsTwists

@@ -6,6 +6,7 @@ public import Certificates.Kernel.AE6Sm.Facts
 public import CFSG.Certificates.Kernel.AE6C2Sound
 public import CFSG.Certificates.Kernel.AE6C2TSound
 public import CFSG.Certificates.Kernel.Ivk8TwoNSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -54,18 +55,8 @@ theorem ppQS : ∀ Q ∈ QS, ∀ x ∈ Q, PP 360 9 x := by
   obtain ⟨i, -, rfl⟩ := List.mem_map.1 hQ
   exact ppPLL x (List.mem_filter.1 hx).1
 
-theorem mem_of_getD {L : List (List Nat)} {i x : Nat} (h : x ∈ L.getD i []) : ∃ Q ∈ L, x ∈ Q := by
-  rw [List.getD_eq_getElem?_getD] at h
-  cases e : L[i]? with
-  | none =>
-    rw [e] at h
-    exact absurd h List.not_mem_nil
-  | some Q =>
-    rw [e] at h
-    exact ⟨Q, List.mem_of_getElem? e, h⟩
-
 theorem ppQ3 : ∀ x ∈ QS.getD 3 [], PP 360 9 x := fun x hx => by
-  obtain ⟨Q, hQ, hx⟩ := mem_of_getD hx
+  obtain ⟨Q, hQ, hx⟩ := CFSG.mem_of_getD hx
   exact ppQS Q hQ x hx
 
 theorem hBZ : ∀ u ∈ BZ, u < 360 := by decide

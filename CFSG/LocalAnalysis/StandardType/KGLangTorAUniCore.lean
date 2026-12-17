@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagUnitary
 import CFSG.LocalAnalysis.StandardType.GGL45TGSU
 import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeATorus
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -29,13 +30,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
-
-private theorem kgLangTorAUniCoreAux_dvd_add_one {p x : ℕ} (hp : p.Prime) (h : p ∣ x ^ p + 1) : p ∣ x + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((x ^ p + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h
-  rw [Nat.cast_add, Nat.cast_pow, ZMod.pow_card, Nat.cast_one] at h1
-  rw [← ZMod.natCast_eq_zero_iff]
-  simpa using h1
 
 private theorem kgLangTorAUniCoreAux_torusVec_pow_eq_one {d n : ℕ} {F : Type} [Field F] {i j : Fin d} {t : Fˣ}
     (hij : i ≠ j) (ht : t ^ (2 ^ n + 1) = 1) (k : Fin d) :
@@ -73,7 +67,7 @@ private theorem kgLangTorAUniCoreAux_torusElt_mem_su {d n : ℕ} {F : Type} [Fie
     · rw [Matrix.diagonal_apply_ne _ hab, Matrix.one_apply_ne hab]
   · simp
 
-private theorem kgLangTorAUniCoreAux_map_subtype_unitary {d n p : ℕ} {F : Type} [Field F] [Finite F]
+public theorem kgLangTorAUniCoreAux_map_subtype_unitary {d n p : ℕ} {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     {σ : F ≃+* F} (hσ : orderOf σ = p)
     (h₀ : UnitaryFieldData 2 (n / p) (semilinearFixedSubfield σ))
@@ -81,7 +75,7 @@ private theorem kgLangTorAUniCoreAux_map_subtype_unitary {d n p : ℕ} {F : Type
     (hP : P ∈ UnitaryHigher.primeFormUnitary h₀
       (RankThree.PartOne.KCUnitaryModel.idGram (semilinearFixedSubfield σ) d)) :
     Matrix.transpose (((↑(Matrix.GeneralLinearGroup.map (semilinearFixedSubfield σ).subtype P) :
-        GL (Fin d) F) : Matrix (Fin d) (Fin d) F).map (unitaryFieldData_of_card hn hF).bar) *
+        GL (Fin d) F) : Matrix (Fin d) (Fin d) F).map (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF).bar) *
       ((↑(Matrix.GeneralLinearGroup.map (semilinearFixedSubfield σ).subtype P) :
         GL (Fin d) F) : Matrix (Fin d) (Fin d) F) = 1 := by
   have hPmat : Matrix.transpose (((↑P : GL (Fin d) (semilinearFixedSubfield σ)) :
@@ -92,7 +86,7 @@ private theorem kgLangTorAUniCoreAux_map_subtype_unitary {d n p : ℕ} {F : Type
     rw [UnitaryHigher.mem_primeFormUnitary] at hp'
     simpa [RankThree.PartOne.KCUnitaryModel.idGram] using hp'
   have hbar : (((↑(Matrix.GeneralLinearGroup.map (semilinearFixedSubfield σ).subtype P) :
-        GL (Fin d) F) : Matrix (Fin d) (Fin d) F).map (unitaryFieldData_of_card hn hF).bar) =
+        GL (Fin d) F) : Matrix (Fin d) (Fin d) F).map (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF).bar) =
       (((↑P : GL (Fin d) (semilinearFixedSubfield σ)) :
         Matrix (Fin d) (Fin d) (semilinearFixedSubfield σ)).map h₀.bar).map
         (semilinearFixedSubfield σ).subtype := by
@@ -153,14 +147,14 @@ theorem kgLangTorA_uni_core_split {d n p : ℕ} {F : Type} [Field F] [Finite F]
     rw [hk, Nat.mul_div_right k hp.pos]
     exact hk1
   let h₀ : UnitaryFieldData 2 (n / p) (semilinearFixedSubfield σ) :=
-    unitaryFieldData_of_card hnpad hcard0
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hnpad hcard0
   have h2np : 2 ^ n = q₀ ^ p := by
     obtain ⟨k, hk⟩ := hpn
     have hk' : n / p = k := by rw [hk, Nat.mul_div_right k hp.pos]
     rw [hk, hq₀, hk', ← pow_mul, mul_comm]
   have hpq₀ : p ∣ q₀ + 1 := by
     have h : p ∣ q₀ ^ p + 1 := by rwa [← h2np]
-    exact kgLangTorAUniCoreAux_dvd_add_one hp h
+    exact dvd_succ_of_dvd_pow_succ hp h
   obtain ⟨X₀, hX₀ab, hX₀U, hX₀card, hX₀last⟩ :=
     kgLangTorA_uni_frame_group hF hn hd hdq hp hp2 hσ hX hXI hf₀ hXf
   have hcardX₀ : p ^ (d / p + 2) ≤ Nat.card X₀ := hcard.trans hX₀card
@@ -240,7 +234,7 @@ theorem kgLangTorA_uni_core_split {d n p : ℕ} {F : Type} [Field F] [Finite F]
     rw [← map_mul (Matrix.SpecialLinearGroup.toGL)]
     congr 1
     exact map_mul (NbrLangTypeA.torusHom i0 i1) ωF cF
-  let h : UnitaryFieldData 2 n F := unitaryFieldData_of_card hn hF
+  let h : UnitaryFieldData 2 n F := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   have h01 : i0 ≠ i1 := by
     intro hh
     have h' := congrArg Fin.val hh
@@ -472,27 +466,6 @@ private theorem kgLangTorAUniCoreAux_herm_map {d n : ℕ} {F : Type} [Field F]
     ext i j; simp [Matrix.map_apply, map_pow]
   rw [h1, ← Matrix.transpose_map, ← Matrix.map_mul]
 
-private theorem kgLangTorAUniCoreAux_projConj_mk {d : ℕ} {F : Type} [Field F]
-    (H : Subgroup (GL (Fin d) F))
-    (A : Subgroup.normalizer (H : Set (GL (Fin d) F))) (h : H) :
-    TableB.projConj H A (LargeEvenProjMk H h) =
-      LargeEvenProjMk H (H.normalizerMonoidHom A h) :=
-  TableB.projConj_mk H A h
-
-private theorem kgLangTorAUniCoreAux_eq_projConj_of_graph {d : ℕ} {F : Type} [Field F]
-    {S : Subgroup (GL (Fin d) F)} {B : GL (Fin d) F}
-    (hBnorm : B ∈ Subgroup.normalizer (S : Set (GL (Fin d) F)))
-    {x : MulAut (LargeEvenProj S)}
-    (hx : LargeEvenGraphAut (LargeEvenProjMk S)
-      (fun g g' => (g' : GL (Fin d) F) = B * g * B⁻¹) x) :
-    x = TableB.projConj S ⟨B, hBnorm⟩ := by
-  ext y
-  induction y using QuotientGroup.induction_on with
-  | H g =>
-    rw [TableB.projConj_mk]
-    exact hx g ⟨B * (g : GL (Fin d) F) * B⁻¹,
-      (Subgroup.mem_normalizer_iff.mp hBnorm g).mp g.2⟩ rfl
-
 theorem kgLangTorA_uni_core_nonsplit {d n p : ℕ} {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hd : 3 ≤ d) (hdq : (d, 2 ^ n) ≠ (3, 2))
     (hp : p.Prime) (hp2 : p ≠ 2) {σ : F ≃+* F} (hσ : orderOf σ = p)
@@ -518,7 +491,7 @@ theorem kgLangTorA_uni_core_nonsplit {d n p : ℕ} {F : Type} [Field F] [Finite 
   classical
   have hd0 : 0 < d := by omega
   have : Nonempty (Fin d) := ⟨⟨0, hd0⟩⟩
-  let h : UnitaryFieldData 2 n F := unitaryFieldData_of_card hn hF
+  let h : UnitaryFieldData 2 n F := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   have : CharP F 2 := h.charP
   have : Fintype F := Fintype.ofFinite F
   have hq2 : 2 ≤ 2 ^ n := by
@@ -560,7 +533,7 @@ theorem kgLangTorA_uni_core_nonsplit {d n p : ℕ} {F : Type} [Field F] [Finite 
   have hBgraph : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) F (2 ^ n)))
       (fun g g' => (g' : GL (Fin d) F) = B * g * B⁻¹) x := by
     intro g g' hgg'
-    rw [hBx, kgLangTorAUniCoreAux_projConj_mk]
+    rw [hBx, kgLangTorAUniFrameAux_projConj_mk]
     exact congrArg (LargeEvenProjMk (LargeEvenSUGroup (Fin d) F (2 ^ n)))
       (Subtype.ext hgg'.symm)
   obtain ⟨c, hc⟩ := kgLangTorA_uni_semifixed hF hn hd hdq hf₀ hBgu hBgraph (hXf x hxX)
@@ -600,7 +573,7 @@ theorem kgLangTorA_uni_core_nonsplit {d n p : ℕ} {F : Type} [Field F] [Finite 
   have hB₁graph : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) F (2 ^ n)))
       (fun g g' => (g' : GL (Fin d) F) = B₁ * g * B₁⁻¹) x := by
     intro g g' hgg'
-    rw [← hB₁ρ, kgLangTorAUniCoreAux_projConj_mk]
+    rw [← hB₁ρ, kgLangTorAUniFrameAux_projConj_mk]
     exact congrArg (LargeEvenProjMk (LargeEvenSUGroup (Fin d) F (2 ^ n)))
       (Subtype.ext hgg'.symm)
   obtain ⟨c', hc'⟩ := kgLangTorA_uni_semifixed hF hn hd hdq hf₀ hB₁gu hB₁graph (hXf x hxX)
@@ -696,7 +669,7 @@ theorem kgLangTorA_uni_core_nonsplit {d n p : ℕ} {F : Type} [Field F] [Finite 
     have hB'norm : B' ∈ Subgroup.normalizer
         (LargeEvenSUGroup (Fin d) F (2 ^ n) : Set (GL (Fin d) F)) := hS hB'gu
     have hB'ρ : TableB.projConj (LargeEvenSUGroup (Fin d) F (2 ^ n)) ⟨B', hB'norm⟩ = x' :=
-      (kgLangTorAUniCoreAux_eq_projConj_of_graph hB'norm hB'x').symm
+      (kgLangTorAUniFrameAux_eq_projConj_of_graph hB'norm hB'x').symm
     have hζρ : TableB.projConj (LargeEvenSUGroup (Fin d) F (2 ^ n))
         ((⟨B', hB'norm⟩ : Subgroup.normalizer
             (LargeEvenSUGroup (Fin d) F (2 ^ n) : Set (GL (Fin d) F))) *

@@ -6,6 +6,9 @@ public import Certificates.Certificate24160
 public import Certificates.Certificate24470
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinM2Abs
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -109,7 +112,7 @@ theorem fusionCheck_spec :
     comm mTab tTab = false ∧
     (bWords.length = 15 ∧ ∀ i : Fin 15, normOK (elemTabs 1) (bTab i) = true ∧
       tmul (bTab i) tTab = tmul ((elemTabs 1).getD i idTab) (bTab i)) := by
-  have h := Certificates.certificate24470
+  have h := CertificateChecks.Batch24470.fusionCheck_0
   simp only [fusionCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -186,12 +189,12 @@ theorem exists_sub_of_subOK (hS : sylowOK gensTab = true) {k : Fin 2}
   have hnd1 : (1 :: invs16 k).Nodup := List.nodup_cons.2 ⟨fun h1 => (hinv 1 h1).1 rfl, hnd⟩
   have hc : Nat.card E = Nat.card {x // x ∈ (1 :: invs16 k)} :=
     Nat.card_congr (Equiv.subtypeEquivRight fun x => by rw [hE, List.mem_cons])
-  refine ⟨E, ?_, ⟨fun x hx y hy => mul_comm_of_sq hsq hx hy, hsq⟩, ?_, hE⟩
+  refine ⟨E, ?_, ⟨fun x hx y hy => comm_of_sq hsq hx hy, hsq⟩, ?_, hE⟩
   · rintro x (rfl | hx)
     · exact Subgroup.one_mem _
     · rw [mem_sylowS_iff hS, ← mem_spanE_iff, tab_sylowGens]
       exact hL _ (hmem x hx)
-  · rw [hc, natCard_subtype_mem _ hnd1, List.length_cons, hlen]
+  · rw [hc, Quasithin.AppendixH.H12.Model.card_subtype_mem _ hnd1, List.length_cons, hlen]
 
 theorem exists_pair (h2E : TwoEAt sylowS) :
     ∃ F1 F2 : Subgroup (Carrier .M23), F1 ≤ sylowS ∧ F2 ≤ sylowS ∧ F1 ≠ F2 ∧ ElemAb F1 ∧

@@ -80,24 +80,24 @@ theorem cay_sound {n w k cnt : Nat} {G GI T PL POS SRT SRI M : Nat → Nat}
       rw [Nat.mul_succ] at this
       omega
     obtain ⟨hq, h0, hs⟩ := cayPtK_spec hj (hc _ hcj)
-    have hTi := (penumPt_specH (hp i hi)).1
+    have hTi := (PEnum.penumPt_spec (hp i hi)).1
     refine ⟨hq, ?_⟩
     rcases Nat.eq_zero_or_pos j with rfl | hjp
     · rw [h0 rfl, hT0]
       exact (pcomp_id_c hTi).1
     · have hj0 : j ≠ 0 := by omega
-      obtain ⟨hpar, hlab, hTj, -⟩ := (penumPt_specH (hp j hj)).2.1 hj0
+      obtain ⟨hpar, hlab, hTj, -⟩ := (PEnum.penumPt_spec (hp j hj)).2.1 hj0
       obtain ⟨hq', e'⟩ := ih (parOf PL j) hpar (by omega)
       obtain ⟨hpos, hTpos, -⟩ :=
-        (penumPt_specH (hp _ hq')).2.2.1 (labOf PL j) hlab
+        (PEnum.penumPt_spec (hp _ hq')).2.2.1 (labOf PL j) hlab
       have hGl := hGI (labOf PL j) hlab
       have step : ∀ t, canonK n w (mask w) (n * w) t = true →
           stepK n w (mask w) true G GI (labOf PL j) t = pcomp n w (mask w) t (GI (labOf PL j)) := by
         intro t ht
         change pcomp n w (mask w) (pcomp n w (mask w) (G (labOf PL j)) t) (GI (labOf PL j)) = _
         rw [hG _ hlab, (pcomp_id_c ht).2]
-      have hTpar := (penumPt_specH (hp _ (by omega : parOf PL j < cnt))).1
-      have hTq' := (penumPt_specH (hp _ hq')).1
+      have hTpar := (PEnum.penumPt_spec (hp _ (by omega : parOf PL j < cnt))).1
+      have hTq' := (PEnum.penumPt_spec (hp _ hq')).1
       rw [hs hj0, hTpos, step _ hTq', ← e', hTj, step _ hTpar, pcomp_assoc_c hTi hGl]
 
 end CFSG.KS.MulHCay

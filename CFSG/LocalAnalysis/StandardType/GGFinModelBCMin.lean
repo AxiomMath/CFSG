@@ -58,12 +58,12 @@ private theorem ggIsRoot_E7_aux
   change β ∈ (e7Data_valid.minDatum isFiniteType_cartan_E7 (GaloisField 2 f)).roots at h
   exact (e7Data_valid.mem_minDatum_roots isFiniteType_cartan_E7 (GaloisField 2 f)).1 h
 
-private theorem ggReidx_E6_aux
+public theorem ggReidx_E6_aux
     (n f : ℕ) (β : Fin (ggU .E6 n f).D.rank → ℤ) :
     ggLangReidx (ggRank_untw (Or.inr (Or.inl rfl)) n f) β = β :=
   rfl
 
-private theorem ggReidx_E7_aux
+public theorem ggReidx_E7_aux
     (n f : ℕ) (β : Fin (ggU .E7 n f).D.rank → ℤ) :
     ggLangReidx (ggRank_untw (Or.inr (Or.inr (Or.inl rfl))) n f) β = β :=
   rfl

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftSylowMax
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,23 +18,6 @@ theorem subgroupOf_iSup_of_le {ι : Sort*} (H : Subgroup G) (X : ι → Subgroup
   apply Subgroup.map_injective H.subtype_injective
   rw [Subgroup.map_subgroupOf_eq_of_le (iSup_le hX), Subgroup.map_iSup]
   exact iSup_congr fun i => (Subgroup.map_subgroupOf_eq_of_le (hX i)).symm
-
-theorem mem_normalizer_subgroupOf_iff {D H : Subgroup G} (hD : D ≤ H) (x : ↥H) :
-    x ∈ Subgroup.normalizer ((D.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (x : G) ∈ Subgroup.normalizer (D : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      exact (h ⟨g, hD hg⟩).1 hg
-    · intro hg
-      have hgH : g ∈ H := by
-        have := H.mul_mem (H.mul_mem (H.inv_mem x.2) (hD hg)) x.2
-        simpa [mul_assoc] using this
-      exact (h ⟨g, hgH⟩).2 hg
-  · intro h g
-    exact h g
 
 theorem normalizer_subgroupOf_eq {D H : Subgroup G} (hD : D ≤ H) :
     Subgroup.normalizer ((D.subgroupOf H : Subgroup ↥H) : Set ↥H) =
@@ -63,18 +47,10 @@ theorem map_conj_subgroupOf' {X H : Subgroup G} {t : G} (ht : t ∈ H) :
       show t * (t⁻¹ * (x : G) * t) * t⁻¹ = x
       group
 
-theorem inf_subgroupOf' (A B H : Subgroup G) :
-    (A ⊓ B).subgroupOf H = A.subgroupOf H ⊓ B.subgroupOf H := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
 theorem localNormalizer_subgroupOf {T L H : Subgroup G} (hT : T ≤ H) :
     localNormalizer (T.subgroupOf H) (L.subgroupOf H) = (localNormalizer T L).subgroupOf H := by
   unfold localNormalizer
-  rw [← inf_subgroupOf', normalizer_subgroupOf_eq (inf_le_left.trans hT), inf_subgroupOf']
-
-theorem map_top_subtype (H : Subgroup G) : (⊤ : Subgroup ↥H).map H.subtype = H := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  rw [← inf_subgroupOf, normalizer_subgroupOf_eq (inf_le_left.trans hT), inf_subgroupOf]
 
 theorem transitive_direct_product_rel [Finite G] {p : ℕ} [Fact p.Prime] {H T M K : Subgroup G}
     (hT : IsSylowOf p T H) (hTM : T ≤ M) (hMH : M < H)
@@ -104,7 +80,7 @@ theorem transitive_direct_product_rel [Finite G] {p : ℕ} [Fact p.Prime] {H T M
       (localNormalizer T (L i)).subgroupOf H := fun i => localNormalizer_subgroupOf hTH
   have hT' : IsSylowOf p (T.subgroupOf H) ⊤ := by
     refine (isSylowOf_map_subtype_iff (p := p) H (A := T.subgroupOf H) (B := ⊤)).1 ?_
-    rw [hτ T hTH, map_top_subtype]
+    rw [hτ T hTH, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     exact hT
   have hTM' : T.subgroupOf H ≤ M.subgroupOf H := fun x hx => hTM hx
   have hMH'' : M.subgroupOf H < ⊤ := by
@@ -118,7 +94,7 @@ theorem transitive_direct_product_rel [Finite G] {p : ℕ} [Fact p.Prime] {H T M
       rwa [hτ T hTH] at this
     have h2 : Y.map H.subtype < H := by
       have := (Subgroup.map_lt_map_iff_of_injective H.subtype_injective).2 hY
-      rwa [map_top_subtype] at this
+      rwa [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at this
     intro y hy
     exact hmax _ h1 h2 ⟨y, hy, rfl⟩
   have hK' : K.subgroupOf H = ⨆ i, (L i).subgroupOf H := by
@@ -175,7 +151,7 @@ theorem transitive_direct_product_rel [Finite G] {p : ℕ} [Fact p.Prime] {H T M
     hT' hTM' hMH'' hmax' hr hKn hK' hcomm' hind' hKT' htrans' hBmax'
   simp only [hNi] at c4 c5 c6 c8
   have hTL : ∀ i, T.subgroupOf H ⊓ (L i).subgroupOf H = (T ⊓ L i).subgroupOf H := fun i =>
-    (inf_subgroupOf' T (L i) H).symm
+    (inf_subgroupOf T (L i) H).symm
   refine ⟨fun i => ?_, ?_, ?_, ?_, ?_, fun i => ?_, ?_, ?_⟩
   · have := (isSylowOf_map_subtype_iff (p := p) H).2 (c1 i)
     rwa [hTL i, hτ _ (inf_le_left.trans hTH), hτ _ (hLH i)] at this
@@ -186,7 +162,7 @@ theorem transitive_direct_product_rel [Finite G] {p : ℕ} [Fact p.Prime] {H T M
     refine iSup_congr fun i => ?_
     rw [← hτ (T ⊓ L i) (inf_le_left.trans hTH), ← hTL i]
   · have := congrArg (Subgroup.map H.subtype) c3
-    rw [hτ _ hMH', ← inf_subgroupOf', normalizer_subgroupOf_eq (inf_le_left.trans hTH),
+    rw [hτ _ hMH', ← inf_subgroupOf, normalizer_subgroupOf_eq (inf_le_left.trans hTH),
       Subgroup.subgroupOf_map_subtype] at this
     exact this
   · have := congrArg (Subgroup.map H.subtype) c4

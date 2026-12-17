@@ -87,13 +87,13 @@ theorem adjointGroup_le_leviA_sup_leviB :
   · have hx : g = xUnit .G2 K i c := Units.ext hg
     rw [hx]
     rcases hi i with rfl | rfl
-    · exact mem_sup_right (xUnit_mem_g2RankOne _ c)
-    · exact mem_sup_left (xUnit_mem_g2RankOne _ c)
+    · exact Subgroup.mem_sup_right (xUnit_mem_g2RankOne _ c)
+    · exact Subgroup.mem_sup_left (xUnit_mem_g2RankOne _ c)
   · have hy : g = yUnit .G2 K i c := Units.ext hg
     rw [hy]
     rcases hi i with rfl | rfl
-    · exact mem_sup_right (yUnit_mem_g2RankOne _ c)
-    · exact mem_sup_left (yUnit_mem_g2RankOne _ c)
+    · exact Subgroup.mem_sup_right (yUnit_mem_g2RankOne _ c)
+    · exact Subgroup.mem_sup_left (yUnit_mem_g2RankOne _ c)
 
 end Model
 
@@ -162,11 +162,6 @@ theorem rootGroup_conj_wb (d : G2Data L K) (hK : 4 ≤ Nat.card K)
     have := hconj ht c
     rw [h2] at this
     exact this
-
-omit [Finite G] [Finite K] [CharP K 2] in
-theorem wa_mem_leviA (d : G2Data L K) : d.wa ∈ d.leviA :=
-  d.emb_mem_image (g := ⟨Model.wa K, Model.wa_mem_adjointGroup K⟩)
-    (weylElt_mem_g2RankOne g2ir 1)
 
 omit [Finite G] [Finite K] [CharP K 2] in
 theorem wb_mem_leviB (d : G2Data L K) : d.wb ∈ d.leviB :=
@@ -295,11 +290,11 @@ theorem weyl_facts (hK : 4 ≤ Nat.card K) :
       ProductWeylAux.conj_eq_of_mem_normalizer hwa
         (ProductWeylAux.yamadaK₁_le_normalizer_D d hK (by
           rw [yamadaK₁_eq d hK]
-          exact mem_sup_right (ProductWeylAux.wa_mem_leviA d))),
+          exact Subgroup.mem_sup_right (ProductWeylAux.wa_mem_leviA d))),
       ProductWeylAux.conj_eq_of_mem_normalizer hwb
         (ProductWeylAux.yamadaK₂_le_normalizer_M d hK (by
           rw [yamadaK₂_eq d hK]
-          exact mem_sup_right (ProductWeylAux.wb_mem_leviB d)))⟩,
+          exact Subgroup.mem_sup_right (ProductWeylAux.wb_mem_leviB d)))⟩,
     ⟨ProductWeylAux.yamadaK₁_eq_sup_conj d hK, ProductWeylAux.yamadaK₂_eq_sup_conj d hK⟩,
     ProductWeylAux.yamadaK₁_sup_yamadaK₂ d hK, ?_⟩
   · have h6 : (d.wa * d.wb) ^ 6 = 1 := by

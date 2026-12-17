@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.SporSch.Co1Orb
 public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two_2
 
 public section
 
@@ -89,58 +93,6 @@ theorem encodeF_lt (f : Fin 6 → ZMod 3) : encodeF f < 729 := by
   simp
   omega
 
-theorem foldr_add (g : Nat → Nat) : ∀ (l : List Nat) (s : Nat),
-    l.foldr (fun j s => Nat.add s (g j)) s = s + (l.map g).sum
-  | [], s => by simp
-  | j :: l, s => by
-    rw [List.foldr_cons, foldr_add g l s, List.map_cons, List.sum_cons, Nat.add_eq]
-    omega
-
-theorem range_sum (g : Nat → Nat) (n : Nat) :
-    ((List.range n).map g).sum = ∑ j ∈ Finset.range n, g j := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
-theorem foldN_add (n : Nat) (g : Nat → Nat) :
-    foldN n (fun j s => Nat.add s (g j)) 0 = ∑ j ∈ Finset.range n, g j := by
-  rw [foldN_eq, foldr_add, range_sum, Nat.zero_add]
-
-theorem nget_eq (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change nget l i = _
-      rw [ih]
-      simp
-
-theorem ngetL_eq (l : List (List Nat)) (i : Nat) : ngetL l i = l.getD i [] := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change ngetL l i = _
-      rw [ih]
-      simp
-
-theorem ngetLL_eq (l : List (List (List Nat))) (i : Nat) : ngetLL l i = l.getD i [] := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change ngetLL l i = _
-      rw [ih]
-      simp
-
 theorem cOf_eq (t : Nat × Nat × Nat) : cOf t = t.1 := by
   obtain ⟨a, b, c⟩ := t
   rfl
@@ -172,9 +124,6 @@ theorem getD_codes (T : List (Nat × Nat × Nat)) (p : Nat) :
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases T[p]? <;> rfl
 
-theorem headD_eq_getD (l : List Nat) : l.headD 0 = l.getD 0 0 := by
-  cases l <;> rfl
-
 theorem memL'_iff (x : Nat) : ∀ S : List Nat, memL' x S = true ↔ x ∈ S
   | [] => by simp [memL']
   | y :: S => by
@@ -189,11 +138,6 @@ theorem memL'_iff (x : Nat) : ∀ S : List Nat, memL' x S = true ↔ x ∈ S
         · exact absurd (Nat.eq_of_beq_eq_true hb) h
       rw [this]
       simp [h]
-
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem distinctL_sound {n : Nat} : ∀ {l : List Nat} {M : Nat}, distinctL n l M = true →
     l.Nodup ∧ ∀ x ∈ l, x < n ∧ M.testBit x = false
@@ -243,8 +187,8 @@ theorem actTP_val (CE : List (List (List Nat))) (i : Fin 3) (c : Nat) (j : Fin 6
   congr 1
   rw [Nat.cast_sum, ← Fin.sum_univ_eq_sum_range
     (fun l => ((dig3 c l * nget (ngetL (ngetLL CE i) j) l : ℕ) : ZMod 3))]
-  simp only [dotProduct, decodeF, conjVecP, Native.expVec, Nat.cast_mul, dig3, nget_eq, ngetL_eq,
-    ngetLL_eq]
+  simp only [dotProduct, decodeF, conjVecP, Native.expVec, Nat.cast_mul, dig3, PK.nget_eq, StabL.ngetL_eq,
+    StabL.ngetLL_eq]
   rfl
 
 theorem actC_eq (CE : List (List (List Nat))) (i : Fin 3) (c : Nat) :
@@ -270,7 +214,7 @@ theorem encG_eq (EC : List (List Nat)) (j : Fin 12) : encG EC j = encodeF (γP E
   rw [e, foldN_add, encodeF, ← Fin.sum_univ_eq_sum_range (fun l => Nat.mul
       (Nat.mod (nget (ngetL EC j) l) 3) (Nat.pow 3 l))]
   refine Finset.sum_congr rfl fun l _ => ?_
-  simp only [γP, ZMod.val_natCast, nget_eq, ngetL_eq]
+  simp only [γP, ZMod.val_natCast, PK.nget_eq, StabL.ngetL_eq]
   rfl
 
 theorem encNG_eq (EC : List (List Nat)) (j : Fin 12) : encNG EC j = encodeF (-γP EC j) := by
@@ -279,7 +223,7 @@ theorem encNG_eq (EC : List (List Nat)) (j : Fin 12) : encNG EC j = encodeF (-γ
   rw [e, foldN_add, encodeF, ← Fin.sum_univ_eq_sum_range (fun l => Nat.mul
       (Nat.mod (Nat.sub 3 (Nat.mod (nget (ngetL EC j) l) 3)) 3) (Nat.pow 3 l))]
   refine Finset.sum_congr rfl fun l _ => ?_
-  simp only [Pi.neg_apply, γP, nget_eq, ngetL_eq]
+  simp only [Pi.neg_apply, γP, PK.nget_eq, StabL.ngetL_eq]
   rfl
 
 theorem enc_single5 : encodeF (Pi.single (5 : Fin 6) (1 : ZMod 3)) = 243 := by decide
@@ -300,7 +244,7 @@ theorem anyG_iff (EC : List (List Nat)) (c : Nat) :
           (Nat.beq c (encG EC j))) = true := by
       rw [allN_iff]
       intro j hj
-      rw [beq_false fun h1 => hn ⟨j, hj, Or.inl h1⟩, beq_false fun h2 => hn ⟨j, hj, Or.inr h2⟩]
+      rw [nbeqF fun h1 => hn ⟨j, hj, Or.inl h1⟩, nbeqF fun h2 => hn ⟨j, hj, Or.inr h2⟩]
     rw [hall] at h
     exact absurd h (by decide)
   · rintro ⟨j, hj, hc⟩
@@ -354,7 +298,7 @@ theorem chainK_spec (CE : List (List (List Nat))) (C : List Nat) :
       · exact Or.inl h0
       · right
         have h1 := h.1
-        rw [beq_false h0, strictB_eq, strictB_eq, pOf_eq, gOf_eq, cOf_eq] at h1
+        rw [nbeqF h0, strictB_eq, strictB_eq, pOf_eq, gOf_eq, cOf_eq] at h1
         simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
         exact ⟨h1.1, h1.2.1, h1.2.2⟩
     | succ m =>
@@ -388,10 +332,10 @@ theorem treeK_spec {CE : List (List (List Nat))} {T : List (Nat × Nat × Nat)} 
   obtain ⟨hnd, hlt⟩ := distinctL_sound hd
   rw [codes_eq] at hnd hlt hh hcl hc
   rw [lenT_eq] at hl
-  refine ⟨hl, hnd, fun x hx => (hlt x hx).1, by rwa [nget_eq] at hh, fun m hm => ?_,
+  refine ⟨hl, hnd, fun x hx => (hlt x hx).1, by rwa [PK.nget_eq] at hh, fun m hm => ?_,
     clAux_spec CE _ _ hcl⟩
   have := chainK_spec CE _ T 0 hc m hm
-  rw [Nat.zero_add, nget_eq, getD_codes] at this
+  rw [Nat.zero_add, PK.nget_eq, getD_codes] at this
   exact this
 
 theorem tree_facts {CE : List (List (List Nat))} {T : List (Nat × Nat × Nat)} {r n : Nat}

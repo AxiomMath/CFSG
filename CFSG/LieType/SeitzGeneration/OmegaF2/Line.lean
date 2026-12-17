@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Twist
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,11 +22,6 @@ variable {K : Type} [Field K] {Y : Set (Matrix (Fin 2) (Fin 2) K × SpecialLinea
 theorem TwistClosed.mem_proj (hY : TwistClosed Y) {A : SpecialLinearGroup (Fin 2) K} :
     A ∈ hY.proj ↔ ∃ X, (X, A) ∈ Y := Iff.rfl
 
-private theorem line_coe_mul_inv (A : SpecialLinearGroup (Fin 2) K) :
-    (A : Matrix (Fin 2) (Fin 2) K) * ((A⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 private theorem line_eq_top_of_root_pair [Finite K] [CharP K 2]
     {k : Subfield K} (hk : Nat.card k = 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = Nat.card k ^ p) {a γ : K} (ha : a ∉ k) (hγ : γ ≠ 0)
@@ -33,8 +30,8 @@ private theorem line_eq_top_of_root_pair [Finite K] [CharP K 2]
   refine sl2_eq_top_of_root_groups hp hp2 hK (a₁ := 1) (a₂ := a) (b₀ := γ) one_ne_zero
     (by rw [div_one]; exact ha) hγ ?_ hl
   intro c₁ hc₁ c₂ hc₂
-  rcases eq_zero_or_eq_one_of_card_two' hk hc₁ with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_card_two' hk hc₂ with rfl | rfl
+  rcases zero_or_one_of_mem_card_two hk hc₁ with rfl | rfl <;>
+    rcases zero_or_one_of_mem_card_two hk hc₂ with rfl | rfl
   · rw [show (0 : K) * 1 + 0 * a = 0 by ring, u2_zero]; exact M.one_mem
   · rw [show (0 : K) * 1 + 1 * a = a by ring]; exact ha'
   · rw [show (1 : K) * 1 + 0 * a = 1 by ring]; exact h1
@@ -65,14 +62,14 @@ private theorem line_eq_of_mem_of_mem (hY : TwistClosed Y)
       ((A⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * X :=
     (neg_add_eq_zero.mp hz).symm
   calc X = (A : Matrix (Fin 2) (Fin 2) K) * ((A⁻¹ : SpecialLinearGroup (Fin 2) K) :
-        Matrix (Fin 2) (Fin 2) K) * X := by rw [line_coe_mul_inv, Matrix.one_mul]
+        Matrix (Fin 2) (Fin 2) K) * X := by rw [coe_mul_inv_SL, Matrix.one_mul]
     _ = (A : Matrix (Fin 2) (Fin 2) K) * (((A⁻¹ : SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) * X) := by rw [Matrix.mul_assoc]
     _ = (A : Matrix (Fin 2) (Fin 2) K) * (((A⁻¹ : SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) * X') := by rw [hBX]
     _ = (A : Matrix (Fin 2) (Fin 2) K) * ((A⁻¹ : SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) * X' := by rw [Matrix.mul_assoc]
-    _ = X' := by rw [line_coe_mul_inv, Matrix.one_mul]
+    _ = X' := by rw [coe_mul_inv_SL, Matrix.one_mul]
 
 theorem exists_kernel_ne_zero [Finite K] [CharP K 2] (hs : ∃ s : K, s ≠ 0 ∧ s ≠ 1)
     (hY : TwistClosed Y) (hproj : hY.proj = ⊤) (h1 : ((0 : Matrix (Fin 2) (Fin 2) K), u2 1) ∈ Y)
@@ -106,7 +103,7 @@ private theorem line_conj_mem (hY : TwistClosed Y) {X : Matrix (Fin 2) (Fin 2) K
           -(((A⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * X),
         A * 1 * A⁻¹) := by
     refine Prod.ext ?_ ?_
-    · simp only [mul_one, Matrix.mul_neg, ← Matrix.mul_assoc, line_coe_mul_inv, Matrix.one_mul]
+    · simp only [mul_one, Matrix.mul_neg, ← Matrix.mul_assoc, coe_mul_inv_SL, Matrix.one_mul]
       abel
     · simp only [mul_one, mul_inv_cancel]
   rw [key]

@@ -78,7 +78,7 @@ theorem exists_good_element_of_pair' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · rcases hN3 d p hp hp2 hchar hgf2 htits D hD hD2 hDi with h | ⟨hlpe, hself⟩
       · exact absurd h hgood
       · exact (hlp hlpe D hD hD2 hDi hself hgood T hT2 hT hDT).elim
-  · obtain ⟨b, hbD, hbi⟩ := IsConcreteLE.not_le_iff_exists.1 hDi
+  · obtain ⟨b, hbD, hbi⟩ := not_le_iff_exists_mem_notMem.1 hDi
     have hb1 : b ≠ 1 := fun h => hbi (h ▸ (innAutDerived _).one_mem)
     have hbp : b ^ p = 1 := hD.2 b hbD
     obtain ⟨J, hJ, hJp, -⟩ := hN2 d p hp hp2 hchar hdvd h3 h5 b hbp hbi
@@ -97,8 +97,8 @@ theorem goodSub_one_of_inputs' (d : ValidLieTypeIndex) {p : ℕ} (hp : p.Prime) 
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨D, hDA, hDcard⟩ := exists_sub_card_pow (n := 2) hp hA (by simpa using hcard)
   obtain ⟨a, haD, ha1, hgood⟩ := exists_good_element_of_pair' d hp hp2 hN2 hN3 hPL hchar hdvd h3 h5
-    hgf2 htits hlp (isElemAbelian_mono hA hDA) hDcard hT2 hT fun α hα => hAT α (hDA hα)
-  have hap : orderOf a = p := orderOf_eq_prime ((isElemAbelian_mono hA hDA).2 a haD) ha1
+    hgf2 htits hlp (MovingAround.l1110_isElemAbelian_of_le hA hDA) hDcard hT2 hT fun α hα => hAT α (hDA hα)
+  have hap : orderOf a = p := orderOf_eq_prime ((MovingAround.l1110_isElemAbelian_of_le hA hDA).2 a haD) ha1
   refine ⟨Subgroup.zpowers a, Subgroup.zpowers_le.2 (hDA haD), ?_, ?_⟩
   · rw [Nat.card_zpowers, hap, pow_one]
   · unfold IsGood

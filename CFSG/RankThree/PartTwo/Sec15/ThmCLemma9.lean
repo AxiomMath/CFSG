@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec15.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -121,13 +122,6 @@ private theorem thmc_two_bound {P : Type} [Group P] [Finite P] [Group.IsPerfect 
   omega
 
 omit [Finite G] in
-private theorem thmc_conj_mem {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
-    {y : G} (hy : y ∈ H) : g⁻¹ * y * g ∈ H := by
-  have h := Subgroup.mem_normalizer_iff.mp (inv_mem hg) y
-  rw [inv_inv] at h
-  exact h.mp hy
-
-omit [Finite G] in
 private theorem thmc_conj_comm {Y : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (Y : Set G)) :
     ∀ x ∈ ⁅CFSG.Open.pCoreOf 2 Y, Y⁆, g⁻¹ * x * g ∈ ⁅CFSG.Open.pCoreOf 2 Y, Y⁆ := by
@@ -140,7 +134,7 @@ private theorem thmc_conj_comm {Y : Subgroup G} {g : G}
     intro v hv y hy
     rw [Subgroup.mem_comap, map_commutatorElement]
     exact Subgroup.commutator_mem_commutator
-      (by rw [hc]; exact thmc_conj_mem hgV hv) (by rw [hc]; exact thmc_conj_mem hg hy)
+      (by rw [hc]; exact inv_conj_mem_of_mem_normalizer hgV hv) (by rw [hc]; exact inv_conj_mem_of_mem_normalizer hg hy)
   intro x hx
   have h := Subgroup.mem_comap.mp (hcomm hx)
   rwa [hc] at h
@@ -166,7 +160,7 @@ private theorem thmc_G_elt {Y : Subgroup G} {g : G} (hg : g ∈ Subgroup.normali
     have h2 := inv_mem h1
     rw [inv_inv] at h2
     exact hbD h2
-  have hw : (g⁻¹)⁻¹ * v * g⁻¹ ∈ CFSG.Open.pCoreOf 2 Y := thmc_conj_mem hg'V hv
+  have hw : (g⁻¹)⁻¹ * v * g⁻¹ ∈ CFSG.Open.pCoreOf 2 Y := inv_conj_mem_of_mem_normalizer hg'V hv
   have hrw : v * g * v⁻¹ * g⁻¹ = v * ((g⁻¹)⁻¹ * v * g⁻¹)⁻¹ := by group
   rw [commutatorElement_def, hrw]
   by_cases hvD : v ∈ ⁅CFSG.Open.pCoreOf 2 Y, Y⁆

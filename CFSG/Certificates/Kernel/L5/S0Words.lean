@@ -12,10 +12,6 @@ open Equiv Perm CFSG.GH74.GLS.C3.Layer2.L5 CFSG.KD.L5
 
 @[expose] noncomputable def evP (e : CV 16 × List ℕ) : Perm (Fin 16) × List ℕ := (ev e.1, e.2)
 
-theorem getD_map_ev {n : ℕ} [Small n] (L : List (CV n)) (i : ℕ) :
-    (L.map ev).getD i 1 = ev (L.getD i 1) := by
-  rw [one_eq_ev, List.getD_map]
-
 theorem wval_map_ev {n : ℕ} [Small n] (L : List (CV n)) (w : List ℕ) :
     wval (L.map ev) w = ev (wval L w) := by
   unfold wval

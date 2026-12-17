@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55WtModel
 public import CFSG.Sporadic.Ly.TwoWeightsSpecBase
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55WtApply
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,11 +33,11 @@ theorem ly_central
     exact CFSG.Sporadic.Ly.card_Ly'
   have hfact : (Nat.card Y).factorization 2 = 8 := by
     rw [hcardY, show (51765179004000000 : ℕ) = 2 ^ 8 * 202207730484375 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hconj : ∀ u v : Y, orderOf u = 2 → orderOf v = 2 → IsConj u v := fun u v hu hv =>
-    isConj_of_equiv_of_involutions eT (fun u v hu hv => ly_isConj_of_involutions hu hv) hu hv
+    isConj_of_mulEquiv eT (fun u v hu hv => ly_isConj_of_involutions hu hv) hu hv
   have e1 : Y ≃* CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed :=
     eT.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
   have hD := CFSG.Sporadic.Ly.two_weight_rels

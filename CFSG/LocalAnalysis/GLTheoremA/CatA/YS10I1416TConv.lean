@@ -231,7 +231,7 @@ theorem conv_unique {R Y : Type} [Group R] [Group Y] {t : CFSG.Open.StatedLieTag
     Nonempty (R ≃* Y) := by
   have hc : t ∈ classicalTags := by
     rcases ht with rfl | rfl | rfl | rfl <;> simp [classicalTags]
-  exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Seitz2313Cover.statedClassicalModel_unique_even
+  exact ClassicalInvolution.Upgrade.statedClassicalModel_unique_four
     ht (hX.statedClassicalModel hc) (hY.statedClassicalModel hc)
 
 theorem conv_unique_minus {R Y : Type} [Group R] [Group Y] {r f : ℕ} (hr : 1 ≤ r)
@@ -375,12 +375,12 @@ theorem conv_reeF4 {R : Type} [Group R] {a : ℕ} (hv : (TauCeti.LieTypeIndex.re
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
     (φ : R ≃* CFSG.Blueprint.DerivedCentralQuotient (reeFixedGroup .F4 K reeF4Perm
       fun i => if i ∈ reeF4Long then 2 ^ a else 2 ^ (a + 1))) : IsChevSimple 2 R := by
-  have : CharP K 2 := CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hhalf : (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent = a :=
     SuzukiReeIndex.halfExponent_reeF4 a hv
   have hcard : Nat.card K = 2 ^ (2 * (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent + 1) := by
     rw [hhalf, hK]
-  obtain ⟨e₁⟩ := CFSG.TauCetiBridge.reeF4_candidate_equiv_of_card (ReeF4LieIndex.of a hv) hcard
+  obtain ⟨e₁⟩ := RankThree.PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card (ReeF4LieIndex.of a hv) hcard
   rw [hhalf] at e₁
   exact conv_index (TauCeti.LieTypeIndex.reeF4 a) hv (by simp)
     ⟨φ.trans ((CFSG.TauCetiBridge.ReeF4.nativeModelEquiv (K := K) a).trans e₁.symm)⟩
@@ -388,7 +388,7 @@ theorem conv_reeF4 {R : Type} [Group R] {a : ℕ} (hv : (TauCeti.LieTypeIndex.re
 theorem conv_tits {R : Type} [Group R] (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2)
     (φ : R ≃* CFSG.Blueprint.DerivedCentralQuotient (reeFixedGroup .F4 K reeF4Perm
       fun i => if i ∈ reeF4Long then 2 ^ 0 else 2 ^ (0 + 1))) : IsChevSimple 2 R := by
-  have : CharP K 2 := CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; norm_num)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; norm_num)
   obtain ⟨e₁⟩ := CFSG.TauCetiBridge.tits_candidate_equiv_of_card TitsLieIndex.of hK
   have hv : (TauCeti.LieTypeIndex.tits).Valid := by
     simp [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
@@ -399,7 +399,7 @@ theorem conv_tits {R : Type} [Group R] (K : Type) [Field K] [Finite K] (hK : Nat
 theorem conv_B2der {R : Type} [Group R] (h : CFSG.Blueprint.LieModel R .PSL 2 3 2) :
     IsChevSimple 2 R := by
   have h6 : (5 : ℕ) ≤ 6 := by norm_num
-  obtain ⟨e6⟩ := CFSG.StandardType.nonempty_alternatingGroup_of_psl_two_nine
+  obtain ⟨e6⟩ := StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine
     (h.statedClassicalModel (by simp [classicalTags]))
   exact conv_amb (TauCeti.CFSGIndex.alternating 6 h6) (Or.inr (Or.inl ⟨rfl, Or.inl rfl⟩))
     ⟨e6.trans (MulEquiv.subgroupCongr rfl)⟩

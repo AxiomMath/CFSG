@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res2ProofNine
 public import Certificates.Certificate8178
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.Assembly.LowTwoRank (StatedScalars)
 open CFSG.RankThree.PartTwo.Sec14.L3PGLU
 
 variable {K : Type} [Field K]
-
-theorem isPrimitiveRoot_qOmega {F : Type} [Field F] [NoCubeRoot F] :
-    IsPrimitiveRoot (QExt.omega : QExt F) 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := orderOf_eq_prime (QExt.omega_pow_three (F := F)) QExt.omega_ne_one
-  rw [← h]
-  exact IsPrimitiveRoot.orderOf _
 
 theorem blockOneGL_mem_unitarySU {p f : ℕ} (h : UnitaryFieldData p f K) {g : GL (Fin 2) K}
     (hg : g ∈ unitarySU p f K 2) : blockOneGL g ∈ unitarySU p f K 3 := by
@@ -167,7 +161,7 @@ theorem heisB12_le_comap_of_eight
     rw [← ho]
     exact IsPrimitiveRoot.orderOf τ
   obtain ⟨ι, hι, hιω⟩ := exists_ringHom_omega (L := Q8) h hq3 (by rw [card_q8, h8])
-    isPrimitiveRoot_qOmega hprim
+    LieType.SeitzGeneration.HeisSmall.isPrimitiveRoot_omega hprim
   have hβN : β ^ (p ^ f + 1) = 1 := by
     have hU := (mem_glPi_false h).mp hcβ
     have e := congrFun (congrFun hU 2) 2
@@ -175,7 +169,7 @@ theorem heisB12_le_comap_of_eight
     simp [heisC, Matrix.mul_apply, Fin.sum_univ_three] at e
     rw [pow_succ, ← h.bar_apply]
     exact e
-  have hcheck := (Certificates.certificate8178 :
+  have hcheck := (CertificateChecks.Batch8178.torus_check :
     torusCheck 8 QExt.omega outerLetters8 torusTable8 = true)
   unfold torusCheck at hcheck
   rw [Bool.and_eq_true, List.all_eq_true] at hcheck

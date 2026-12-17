@@ -11,6 +11,8 @@ public import CFSG.FeitThompson.Local.MixedFittingComplementCoreEquality
 public import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
 public import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 public import CFSG.FeitThompson.OddOrder.CommutingSubgroupsJoinProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -184,7 +186,7 @@ theorem normal_sup_Q_D : (Q ⊔ D : Subgroup X).Normal := by
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← h.sup_eq_top]
   refine sup_le (le_trans le_sup_left Subgroup.le_normalizer)
     (sup_le (le_trans le_sup_right Subgroup.le_normalizer) ?_)
-  refine le_normalizer_sup (by rw [Subgroup.normalizer_eq_top]; exact le_top) ?_
+  refine le_normalizer_sup' (by rw [Subgroup.normalizer_eq_top]; exact le_top) ?_
   exact le_trans le_sup_right (Subgroup.le_normalizer_of_normal_subgroupOf
     (H := D) (K := D ⊔ K) le_sup_left)
 

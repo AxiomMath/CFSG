@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC50g
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,12 +25,12 @@ theorem not_isS7NaturalSection_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4
     lt_of_le_of_ne ((inf_le_left : fsuV1 T V ≤ V).trans (le_conjClosure V H)) fun h =>
       hbV (hV2.1 (by rw [h]; exact le_conjClosure V H hb))
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hS2 : IsPGroup 2 (T.subgroupOf H) :=
     hTsyl.2.1.comap_of_injective H.subtype H.subtype_injective
   have hDi : ¬ 2 ∣ Alt7.tsSub.index := by
     have h1 := Alt7.tsSub.card_mul_index
-    rw [Alt7.card_tsSub, Alt7.card_perm7] at h1
+    rw [Alt7.card_tsSub, card_perm_seven] at h1
     rintro ⟨m, hm⟩
     omega
   obtain ⟨σ, hσ⟩ := exists_conj_map_eq_of_sylow π hπ hS2 hTsyl.2.2 Alt7.tsSub_isPGroup hDi

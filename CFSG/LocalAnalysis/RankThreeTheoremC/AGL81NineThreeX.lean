@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightBridge
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTwE6
 import CFSG.Adapters.WholeGroupLayer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineCompetitorSplit
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -24,7 +26,7 @@ theorem pRank_le_pRank_inf_centralizer_of_normal (hp : p.Prime) {R A : Subgroup 
   have : Fact p.Prime := ⟨hp⟩
   set D : Subgroup R := A.subgroupOf R
   have : D.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAR).mpr hRA
-  have hDel : IsElemAbelian p D := isElemAbelian_subgroupOf hA R
+  have hDel : IsElemAbelian p D := RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hA R
   have hDcard : Nat.card D = p ^ 2 := by
     rw [← hAcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAR).toEquiv
@@ -146,7 +148,7 @@ theorem centralizer_sup_components_le (hp : p.Prime) (hp2 : p ≠ 2)
     have hwp' : w ^ p = 1 := by rw [← hwp, pow_orderOf_eq_one]
     have hwE : w ∈ E := by
       by_contra hwE
-      obtain ⟨hE3, hE3card⟩ := CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hE hEcard
+      obtain ⟨hE3, hE3card⟩ := GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE hEcard
         hwp' hwE fun e he => hwZ e (hER he)
       have h3 := (three_le_pRank_of_card hp hE3 hE3card).trans
         (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp
@@ -181,7 +183,7 @@ theorem centralizer_sup_components_le (hp : p.Prime) (hp2 : p ≠ 2)
   have hL₀n : L₀.Normal := hKL₀ ▸ hKn
   have hQcyc : IsCyclic ((Rb : Subgroup X) ⊓ Subgroup.centralizer (L₀ : Set X) : Subgroup X) := by
     by_contra hnc
-    have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp hp2 (Rb.isPGroup.to_le inf_le_left) hnc
+    have h2 := RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hp2 (Rb.isPGroup.to_le inf_le_left) hnc
     omega
   have huRb : ∀ r ∈ (Rb : Subgroup X), r * u * r⁻¹ ∈ Subgroup.zpowers u := fun r hr =>
     CFSG.AGLEmbedding.conj_mem_zpowers_of_isCyclic (T := T) rfl ⟨huR, huK⟩
@@ -208,12 +210,12 @@ theorem centralizer_sup_components_le (hp : p.Prime) (hp2 : p ≠ 2)
     have hcomm : ∀ e ∈ Subgroup.zpowers u, e * z = z * e := fun e he =>
       (Subgroup.mem_centralizer_iff.mp hzC) e ((Subgroup.zpowers_le.mpr huL) he)
     obtain ⟨hA, hAcard⟩ :=
-      CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hz' hzu hcomm
+      GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hz' hzu hcomm
     have hAR : Subgroup.zpowers u ⊔ Subgroup.zpowers z ≤ Rb :=
       sup_le (Subgroup.zpowers_le.mpr huR) (Subgroup.zpowers_le.mpr hzR)
     have hRA : (Rb : Subgroup X) ≤
         Subgroup.normalizer ((Subgroup.zpowers u ⊔ Subgroup.zpowers z : Subgroup X) : Set X) :=
-      fun r hr => mem_normalizer_sup_zpowers (Subgroup.mem_sup_left (huRb r hr))
+      fun r hr => RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup (Subgroup.mem_sup_left (huRb r hr))
         (Subgroup.mem_sup_right (hzRb r hr))
     exact hNorm _ hAR hA hAcard
       ((by omega : 3 ≤ CFSG.Open.pRank p (Rb : Subgroup X)).trans
@@ -222,7 +224,7 @@ theorem centralizer_sup_components_le (hp : p.Prime) (hp2 : p ≠ 2)
       c * z * c⁻¹ ∈ Subgroup.zpowers z →
       c ∈ Subgroup.normalizer ((Subgroup.zpowers u ⊔ Subgroup.zpowers z : Subgroup X) : Set X) := by
     intro z c hc hcz
-    refine mem_normalizer_sup_zpowers (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right hcz)
+    refine RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right hcz)
     have e : c * u * c⁻¹ = u := by
       rw [mul_inv_eq_iff_eq_mul]
       exact (Subgroup.mem_centralizer_iff.mp hc u huL).symm
@@ -329,7 +331,7 @@ theorem centralizer_sup_components_le (hp : p.Prime) (hp2 : p ≠ 2)
     · exact (hJ J ((CFSG.isComponent_iff_open J).mp hJc)).le
   calc Subgroup.centralizer (L₀ : Set X)
       ≤ Subgroup.centralizer (CFSG.generalizedFitting X : Set X) := Subgroup.centralizer_le hF
-    _ ≤ CFSG.fittingSubgroup X := CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup X
+    _ ≤ CFSG.fittingSubgroup X := Quasithin.G8.centralizer_generalizedFitting_le_fitting X
     _ = ⊥ := by rw [hcoreX, hO]
     _ ≤ X₀ := bot_le
 
@@ -372,7 +374,7 @@ theorem centralizer_d1KBar_le_d1X0_of_escape {p : ℕ} {P : Sylow p G} {M H₁ R
     have hEp : IsPGroup p (E.subgroupOf N) :=
       (hR.isPGroup.to_le (hEB.trans hBR)).comap_of_injective N.subtype N.subtype_injective
     refine ⟨(E.subgroupOf N).map π, ?_, CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p
-      (isElemAbelian_subgroupOf hE N) π, ?_, fun w hw hw1 => ?_⟩
+      (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hE N) π, ?_, fun w hw hw1 => ?_⟩
     · rw [hRbeq]
       exact Subgroup.map_mono fun x hx => Subgroup.mem_subgroupOf.mpr
         (hBR (hEB (Subgroup.mem_subgroupOf.mp hx)))

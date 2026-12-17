@@ -67,7 +67,7 @@ theorem rootChar_kill_of_spanGen {L : Type} [Field L] {Fr : L →+* L} {q : ℕ}
   obtain ⟨i, -, j, -, s₁, -, s₂, -, rfl⟩ := hX α hα
   have hk : ∀ m : ℕ, rootChar be (toVec Tag.E7.rank (negIter τ m)) = 1 := fun m => by
     rw [toVec_negIter, rootChar_pow_mulVec_of_mem_fixedCharTuples hFr hbe m, hτ, one_pow]
-  rw [toVec_vadd, toVec_vsmul, toVec_vsmul, rootChar_add, rootChar_zsmul, rootChar_zsmul, hk, hk,
+  rw [toVec_vadd, toVec_vsmul, toVec_vsmul, rootChar_add, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hk, hk,
     one_zpow, one_zpow, one_mul]
 
 end CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringHullChain1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,16 +33,16 @@ theorem card_quot_lt_of_llRel (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : Th
   set Y : Subgroup G := inSubgroup perfectResidual (Z ⊓ Subgroup.centralizer ({a'} : Set G))
     with hYdef
   have hYZ : Y ≤ Z :=
-    (CFSG.RankThree.PartTwo.Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hYC : Y ≤ Subgroup.centralizer ({a} : Set G) := hYZ.trans hZC
   have hYN : Y ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) Z : Set G) :=
     hYZ.trans (CFSG.RankThree.PartTwo.Sec6.le_normalizer_theta Z)
   have hZcov : Z ≤ Y ⊔ inSubgroup (aschbacherSolvableCore 3) Z := by
     have hD3 : IsPGroup 3 (Subgroup.zpowers a') :=
-      CFSG.RankThree.PartTwo.Sec6.isPGroup_zpowers_of_pow_three (hAe.2 a' ha'A)
+      isPGroup_three_zpowers (hAe.2 a' ha'A)
     have hDC : Subgroup.zpowers a' ≤ thetaQuotCentralizer Z := Subgroup.zpowers_le.mpr ha'Z
     have h := CFSG.RankThree.PartTwo.Sec6.le_residual_inf_centralizer_sup_theta hZp hD3 hDC
-    rw [CFSG.RankThree.PartTwo.Sec6.centralizer_zpowers_eq] at h
+    rw [centralizer_zpowers'] at h
     exact h
   have hJθ : Y ⊓ inSubgroup (aschbacherSolvableCore 3) K ≤
       inSubgroup (aschbacherSolvableCore 3) Z := by
@@ -51,20 +52,20 @@ theorem card_quot_lt_of_llRel (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : Th
     have hJZ : J ≤ Z := inf_le_left.trans hYZ
     have hJK : J ≤ inSubgroup (aschbacherSolvableCore 3) K := inf_le_right
     have hTsol : Group.IsSolvable T :=
-      (CFSG.RankThree.PartTwo.Sec6.theta_solvable_and_not_dvd Z).1
-    have hT3 : ¬ 3 ∣ Nat.card T := (CFSG.RankThree.PartTwo.Sec6.theta_solvable_and_not_dvd Z).2
+      (Item422Proof.inSubgroup_theta_solvable_coprime Z).1
+    have hT3 : ¬ 3 ∣ Nat.card T := (Item422Proof.inSubgroup_theta_solvable_coprime Z).2
     have hJ3 : ¬ 3 ∣ Nat.card J := fun h =>
-      (CFSG.RankThree.PartTwo.Sec6.theta_solvable_and_not_dvd K).2
+      (Item422Proof.inSubgroup_theta_solvable_coprime K).2
         (h.trans (Subgroup.card_dvd_of_le hJK))
     have hJsol : Group.IsSolvable J := by
       have : Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) K) :=
-        (CFSG.RankThree.PartTwo.Sec6.theta_solvable_and_not_dvd K).1
+        (Item422Proof.inSubgroup_theta_solvable_coprime K).1
       exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJK)
         (Subgroup.inclusion_injective hJK)
     have hJT : J ≤ Subgroup.normalizer (T : Set G) :=
       hJZ.trans (CFSG.RankThree.PartTwo.Sec6.le_normalizer_theta Z)
     have hTN : T ≤ Subgroup.normalizer ((T ⊔ J : Subgroup G) : Set G) := by
-      apply CFSG.RankThree.PartTwo.Sec6.le_normalizer_sup_of_conj
+      apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro t ht x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp
           (CFSG.RankThree.PartTwo.Sec6.le_normalizer_theta Z (hTZ ht)) x).mp hx)
@@ -79,7 +80,7 @@ theorem card_quot_lt_of_llRel (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : Th
         rw [e]
         exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hs)
     have hYJ : Y ≤ Subgroup.normalizer ((T ⊔ J : Subgroup G) : Set G) := by
-      apply CFSG.RankThree.PartTwo.Sec6.le_normalizer_sup_of_conj
+      apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro y hy x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp
           (CFSG.RankThree.PartTwo.Sec6.le_normalizer_theta Z (hYZ hy)) x).mp hx)

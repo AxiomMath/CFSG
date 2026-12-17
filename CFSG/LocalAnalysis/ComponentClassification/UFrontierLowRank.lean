@@ -24,7 +24,7 @@ theorem lowTwoRankCatalogInput_of_rankTwo (h : type_of%
   · exact .inr (.inl ⟨7, by norm_num, he⟩)
   · obtain ⟨e⟩ := hM
     exact .inr (.inr (.inr (.inr ⟨.M11, ⟨e.trans (MulEquiv.subgroupCongr
-      CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)⟩⟩)))
+      Semidihedral.GL2Recognition.statedM11_eq_nativeM11)⟩⟩)))
 
 theorem lowTwoRankCatalogInput : LowTwoRankCatalogInput :=
   lowTwoRankCatalogInput_of_rankTwo @CFSG.Milestones.lr_rank_two_isomorphism_types

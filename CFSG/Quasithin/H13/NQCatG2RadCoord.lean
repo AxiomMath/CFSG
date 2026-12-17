@@ -79,7 +79,7 @@ theorem subring_eq_top [Finite K] (h8 : 8 ≤ Nat.card K) (R : Subring K)
   classical
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   by_contra hne
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hne)
+  obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 hne)
   by_cases hr : ∃ r ∈ R, r ≠ 0 ∧ r ≠ 1
   · obtain ⟨r, hr, hr0, hr1⟩ := hr
     apply hx
@@ -495,16 +495,6 @@ theorem coord_conj_xr
     k1, k2, k3, coord_B, coord_C]
   simp only [tr, Prod.mk_add_mk, add_zero, zero_add, Prod.mk.injEq]
   exact ⟨trivial, by ring, by ring, by ring⟩
-
-theorem weyl_conj
-    (i : Fin Tag.G2.rank) {β : Fin Tag.G2.rank → ℤ} (hβ : IsRoot Tag.G2 β) (c : K) :
-    weylElt Tag.G2 K i 1 * gX β c * (weylElt Tag.G2 K i 1)⁻¹ = gX (reflect Tag.G2 i β) c := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  obtain ⟨ε, hε, h⟩ := weylElt_mul_pinnedX_mul_inv K i hβ
-  have hε1 : ε = 1 := by
-    have hsq : (ε - 1) ^ 2 = 0 := by linear_combination hε - (ε - 1) * h2
-    exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 hsq)
-  rw [h, hε1, one_mul]
 
 theorem conj_weyl_b_c
     (β c : K) : weylElt Tag.G2 K i1 1 * (gX rB β * gX rC c) * (weylElt Tag.G2 K i1 1)⁻¹ =

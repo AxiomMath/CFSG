@@ -7,6 +7,9 @@ public import CFSG.GroupTheory.PCore.Defs
 public import CFSG.Assembly.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.InvolutionCore
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -24,20 +27,6 @@ theorem oddCore_eq_twoPrimeCore : oddCore G = twoPrimeCore G := by
   congr 1
   ext N
   exact and_congr_right fun _ => Nat.coprime_two_left.symm
-
-theorem square_one_eq_one_of_odd_card {Y : Type*} [Group Y] [Finite Y]
-    (hodd : Odd (Nat.card Y)) {y : Y} (hsquare : y ^ 2 = 1) : y = 1 := by
-  have horderOdd : Odd (orderOf y) := hodd.of_dvd_nat (orderOf_dvd_natCard y)
-  rcases (Nat.dvd_prime Nat.prime_two).mp
-      (orderOf_dvd_iff_pow_eq_one.mpr hsquare) with horder | horder
-  · exact orderOf_eq_one_iff.mp horder
-  · rw [horder] at horderOdd
-    norm_num at horderOdd
-
-theorem square_one_eq_one_of_mem_odd_subgroup (R : Subgroup G)
-    (hodd : Odd (Nat.card R)) {y : G} (hy : y ∈ R) (hsquare : y ^ 2 = 1) : y = 1 := by
-  exact congrArg Subtype.val (square_one_eq_one_of_odd_card hodd
-    (y := (⟨y, hy⟩ : R)) (Subtype.ext hsquare))
 
 theorem odd_quotient_injective_on_elementary (V R : Subgroup G) [R.Normal]
     (hV : IsElemAbelian 2 V) (hR : Odd (Nat.card R)) :

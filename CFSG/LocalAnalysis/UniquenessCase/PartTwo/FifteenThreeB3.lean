@@ -47,7 +47,7 @@ theorem s15_Three_nBar_range (h : Hyp151 D V₀ V L) :
     exact ⟨⟨(g : G), hgn⟩, rfl⟩
   · rintro ⟨g, rfl⟩
     exact ⟨actTil_mem_barSub V₀ V h.isElemAbelian (s15_Three_nBar_le_M h g.2)
-      (s15_Three_M_le_stabTil h (s15_Three_nBar_le_M h g.2)), s15_Three_psi_mem_normalizer h g⟩
+      (s16h_le_stabTil h (s15_Three_nBar_le_M h g.2)), s15_Three_psi_mem_normalizer h g⟩
 
 theorem s15_Three_psi_conj_mem (h : Hyp151 D V₀ V L)
     (g : ↥(nBar D.M V₀ V h.isElemAbelian L)) {x : MulAut (Vtil V₀ V h.isElemAbelian)}
@@ -102,7 +102,7 @@ theorem s15_Three_mem_barSub_K0_iff (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
     obtain ⟨⟨l, hl⟩, rfl⟩ := s15_Three_psiL_surjective h y
     rw [s15AWEquiv_apply] at hy
     have hlK : (l : G) ∈ s15K0 h B := (s15_Three_mem_K0 h B).2 ⟨l.2, hl, hy⟩
-    exact actTil_mem_barSub V₀ V h.isElemAbelian hlK (s15_Three_M_le_stabTil h
+    exact actTil_mem_barSub V₀ V h.isElemAbelian hlK (s16h_le_stabTil h
       (s15_Three_nBar_le_M h l.2))
 
 private theorem s15_Three_comm_transfer {Γ Δ : Type*} [Group Γ] [Group Δ]
@@ -153,7 +153,7 @@ theorem s15_Three_kbar_le_comm (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
   rw [hB] at hyB
   have hpM : ∀ j : ℤ, s15Psi h (g0 ^ j) ∈ Mbar D.M V₀ V hV := fun j =>
     actTil_mem_barSub V₀ V hV (s15_Three_nBar_le_M h (g0 ^ j).2)
-      (s15_Three_M_le_stabTil h (s15_Three_nBar_le_M h (g0 ^ j).2))
+      (s16h_le_stabTil h (s15_Three_nBar_le_M h (g0 ^ j).2))
   have hpn : ∀ (j : ℤ) (x : ↥(barSub V₀ V hV L)),
       s15Psi h (g0 ^ j) * (x : MulAut (Vtil V₀ V hV)) * (s15Psi h (g0 ^ j))⁻¹ ∈
         barSub V₀ V hV L := fun j x => s15_Three_psi_conj_mem h (g0 ^ j) x.2

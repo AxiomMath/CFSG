@@ -5,6 +5,8 @@ public import Certificates.Data.L52Insp443
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermFano
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermMem
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermSix
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.Misc.GL52.Valid
 
 public section
 
@@ -14,8 +16,6 @@ open Equiv CFSG.Certificates CFSG.Literature.GL52 CFSG.Sporadic.Th CFSG.Sporadic
   CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Quasithin.KGC31
   CFSG.Quasithin.KGC31.Native CFSG.SectionRank.QTK.Insp443.PermKit
   CFSG.SectionRank.QTK.Insp443.PermKit.Native
-
-theorem hn31 : 31 < 2 ^ 32 := by norm_num
 
 theorem nodup_of_distinctT {n : ℕ} {ts : List Table} (ht : tabsOK n ts = true)
     (hd : distinctT n ts = true) : (ts.map (tabPerm n)).Nodup := by
@@ -29,7 +29,7 @@ theorem nodup_of_distinctT {n : ℕ} {ts : List Table} (ht : tabsOK n ts = true)
     obtain ⟨S, hS, hST⟩ := List.mem_map.mp hmem
     have hSt : tabOK n S (invT n S) = true := List.all_eq_true.mp ht.2 S hS
     have h2 : tblEq n T S = true :=
-      (tblEq_iff_eq (rep_tabPerm ht.1) (rep_tabPerm hSt)).mpr hST.symm
+      (KS.Tbl.tblEq_iff_eq (rep_tabPerm ht.1) (rep_tabPerm hSt)).mpr hST.symm
     have h1 := hd.1 S hS
     rw [h2] at h1
     exact absurd h1 (by decide)
@@ -62,11 +62,6 @@ theorem getD_map_lt {α β : Type*} (f : α → β) {l : List α} {i : ℕ} (hi 
   rw [List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hi), List.getD_eq_getElem _ _ hi,
     List.getElem_map]
 
-theorem getD_map_range {β : Type*} (f : ℕ → β) {m i : ℕ} (hi : i < m) (d : β) :
-    ((List.range m).map f).getD i d = f i := by
-  rw [getD_map_lt f (by rw [List.length_range]; exact hi) d 0, List.getD_eq_getElem _ _
-    (by rw [List.length_range]; exact hi), List.getElem_range]
-
 theorem length_e16 : e16.length = 7 := rfl
 
 theorem length_e64a0 : e64a0.length = 2 := rfl
@@ -80,7 +75,7 @@ theorem length_cands5 : cands5.length = 2 := rfl
 theorem mem_of_memL (h : chkOrb52 () = true) {T : Table} (hT : T ∈ memL) :
     tabPerm 31 T ∈ glCert.originalSubgroup := by
   obtain ⟨ht, hd, hc, -⟩ := orb_facts h
-  exact mem_of_count_list hn31 glCert glCert_valid ht (nodup_of_distinctT ht hd) hc hT
+  exact mem_of_count_list KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid ht (nodup_of_distinctT ht hd) hc hT
 
 theorem mem_memL {T : Table}
     (hT : T ∈ [x5T, x7T, x31T] ∨ T ∈ e16.flatten ∨ T ∈ e64a0.flatten ∨ T ∈ e64a1.flatten ∨
@@ -157,7 +152,7 @@ theorem mem_tests_cn {w : ℕ} (hw : w < 2) :
   unfold scanTests tests52
   refine List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
     (Or.inr (List.mem_map.mpr ⟨w, List.mem_range.mpr hw, ?_⟩))))))
-  rw [getD_map_range _ hw, getD_map_range _ hw]
+  rw [burnsideF48s_getD_map_range _ hw, burnsideF48s_getD_map_range _ hw]
   rfl
 
 theorem mem_tests_perm3 {w : ℕ} (hw : w < 2) :
@@ -165,7 +160,7 @@ theorem mem_tests_perm3 {w : ℕ} (hw : w < 2) :
   unfold scanTests tests52
   refine List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inr
     (List.mem_map.mpr ⟨w, List.mem_range.mpr hw, ?_⟩))))
-  rw [getD_map_range _ hw, getD_map_range _ hw]
+  rw [burnsideF48s_getD_map_range _ hw, burnsideF48s_getD_map_range _ hw]
 
 theorem mem_tests_cand {k : ℕ} (hk : k < 24) {t : Table → Bool}
     (ht : t ∈ candTests (e16.map (spanTabs 31)) ((List.range 2).map fun w => spanTabs 31 (wB w))
@@ -181,7 +176,7 @@ theorem mem_tests_s {k z w : ℕ} (hk : k < 24) (hz : z < 7) (hw : w < 2)
   rw [hkd]
   unfold candTests
   rw [ite_eq_left rfl, getD_map_lt (spanTabs 31) (by rw [length_e16]; exact hz) [] [],
-    getD_map_range _ hw]
+    burnsideF48s_getD_map_range _ hw]
   exact List.mem_cons_self
 
 theorem mem_tests_c2 {k z w : ℕ} (hk : k < 24) (hkd : kind7.getD k (3, 0, 0) = (1, z, w)) :
@@ -198,7 +193,7 @@ theorem mem_tests_cent {k z w : ℕ} (hk : k < 24) (hw : w < 2)
   refine mem_tests_cand hk ?_
   rw [hkd]
   unfold candTests
-  rw [ite_eq_right (by simp), ite_eq_left rfl, getD_map_range _ hw]
+  rw [ite_eq_right (by simp), ite_eq_left rfl, burnsideF48s_getD_map_range _ hw]
   exact List.mem_cons_self
 
 end CFSG.SectionRank.QTK.Insp443.L52

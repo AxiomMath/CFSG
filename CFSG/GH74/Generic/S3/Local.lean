@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S3.Nbhd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -208,15 +209,6 @@ theorem not_central_involution_of_odd {L : Subgroup G} (hodd : Odd (Nat.card ↥
   rw [hord] at hdvd
   exact (Nat.not_odd_iff_even.2 even_two) (Odd.of_dvd_nat hodd hdvd)
 
-theorem mem_normalizer_of_conj {L : Subgroup G} {c : G} (h1 : ∀ i ∈ L, c * i * c⁻¹ ∈ L)
-    (h2 : ∀ i ∈ L, c⁻¹ * i * c ∈ L) : c ∈ normalizer (L : Set G) := by
-  rw [mem_normalizer_iff]
-  intro i
-  refine ⟨fun hi => h1 i hi, fun hi => ?_⟩
-  have := h2 _ hi
-  have e : c⁻¹ * (c * i * c⁻¹) * c = i := by group
-  rwa [e] at this
-
 theorem side_lemma [Finite G] {L T Q : Subgroup G} {u : G} (hTpg : IsPGroup 2 ↥T)
     (hTL : ∀ s ∈ T, ∀ i ∈ L, s * i * s⁻¹ ∈ L) (hodd : Odd (Nat.card ↥(center ↥L)))
     (hZcyc : IsCyclic ↥((T ⊓ L) ⊓ centralizer ((T ⊓ L : Subgroup G) : Set G)))
@@ -260,7 +252,7 @@ theorem side_lemma [Finite G] {L T Q : Subgroup G} {u : G} (hTpg : IsPGroup 2 �
     calc a * r = (a * r * a⁻¹) * a := by group
       _ = r * a := by rw [h2]
   have hQN : Q ≤ normalizer (L : Set G) := fun q hq =>
-    mem_normalizer_of_conj (hTL q (hQT hq)) (fun i hi => by
+    mem_normalizer_of_conj' (hTL q (hQT hq)) (fun i hi => by
       have := hTL q⁻¹ (T.inv_mem (hQT hq)) i hi
       simpa using this)
   have hsplit := hksplit Q hQN (hTpg.to_le hQT) hcomm

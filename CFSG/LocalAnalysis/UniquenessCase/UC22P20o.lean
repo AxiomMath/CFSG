@@ -6,6 +6,8 @@ public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.LocalAnalysis.UniquenessCase.UC22ListB
 public import Certificates.Kernel.Sporadic.Fi22.C2068
 public import Certificates.Kernel.Sporadic.Fi22.C3151
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -81,39 +83,16 @@ structure Global22f : Prop where
       LieModel X .PSp 3 2 n ∨ IsOmega8m X n)) ∨
     IsU4 X 2 ∨ IsU5 X 2 ∨ IsOmega8m X 2 ∨ Is3D4 X 2 ∨ Is3D4 X 1
 
-theorem uc22p20o_two_pow_two_mul_sub_one (a : ℕ) : 2 ^ (2 * a) - 1 = (2 ^ a - 1) * (2 ^ a + 1) := by
-  have h2 : 2 ^ (2 * a) = 2 ^ a * 2 ^ a := by rw [← pow_add]; ring_nf
-  have h3 := Nat.mul_self_sub_mul_self_eq (2 ^ a) 1
-  rw [h2]
-  simpa [mul_comm] using h3
-
-theorem uc22p20o_two_pow_mod_three : ∀ m : ℕ, 2 ^ m % 3 = 1 ∨ 2 ^ m % 3 = 2 := by
-  intro m
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    have h' : 2 ^ (k + 1) % 3 = (2 ^ k % 3 * 2) % 3 := by rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> simp [h', h]
-
-theorem uc22p20o_prime_sub_one_ne_three {n : ℕ} (hn : 3 ≤ n) :
-    ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 ∧ p ≠ 3 := by
-  by_cases h6 : n = 6
-  · exact ⟨7, by norm_num, by subst h6; norm_num, by norm_num⟩
-  · obtain ⟨p, hp, hpd, hmin⟩ := CFSG.Timmesfeld.exists_primitive_prime_dvd_two_pow_sub_one n (by omega) h6
-    refine ⟨p, hp, hpd, ?_⟩
-    rintro rfl
-    exact hmin 2 (by norm_num) (by omega) (by norm_num)
-
 theorem uc22p20o_prime_sub_one_ne_five {n : ℕ} (hn : 2 ≤ n) :
     ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 ∧ p ≠ 5 := by
   rcases Nat.even_or_odd n with ⟨m, hm⟩ | ⟨m, hm⟩
   · refine ⟨3, Nat.prime_three, ?_, by norm_num⟩
     have : n = 2 * m := by omega
     subst this
-    rw [uc22p20o_two_pow_two_mul_sub_one]
+    rw [two_pow_double_sub_one]
     have : 3 ∣ 2 ^ m + 1 ∨ 3 ∣ 2 ^ m - 1 := by
       have h := Nat.one_le_two_pow (n := m)
-      have := uc22p20o_two_pow_mod_three m
+      have := two_pow_mod_three m
       omega
     rcases this with h | h
     · exact Dvd.dvd.mul_left h _
@@ -142,7 +121,7 @@ theorem uc22p20o_prime_sub_one_ne_five {n : ℕ} (hn : 2 ≤ n) :
 theorem uc22p20o_prime_add_one_ne_three_five {n : ℕ} (hn : 4 ≤ n) :
     ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n + 1 ∧ p ≠ 3 ∧ p ≠ 5 := by
   obtain ⟨p, hp, hpd, hmin⟩ := CFSG.Timmesfeld.exists_primitive_prime_dvd_two_pow_sub_one (2 * n) (by omega) (by omega)
-  rw [uc22p20o_two_pow_two_mul_sub_one] at hpd
+  rw [two_pow_double_sub_one] at hpd
   have hnd : ¬ p ∣ 2 ^ n - 1 := hmin n (by omega) (by omega)
   have hd : p ∣ 2 ^ n + 1 := by
     rcases (Nat.Prime.dvd_mul hp).1 hpd with h | h
@@ -189,7 +168,7 @@ theorem uc22p20o_oTwoE_top (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.
       CFSG.Quasithin.subgroupOf_mem_cComp hKt
     have hKbar := CFSG.Quasithin.map_mem_cComp_top (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) hπ
       (by rw [QuotientGroup.ker_mk']; exact hPs) hK'
-    refine ⟨?_, CFSG.Quasithin.A3.subnormal_top_iff.mp
+    refine ⟨?_, IsSubnormal.top_iff.mp
       (CFSG.Quasithin.subnormal_of_mem_cComp hKbar)⟩
     obtain ⟨e, -⟩ := uc22p20d_bar2Equiv hKtL hKtsub
     obtain ⟨f⟩ := uc22p20d_bar2_conj (t : G) K
@@ -295,7 +274,7 @@ theorem uc22p20o_rank_data4 (D : Data G) (hQ : QuasisimpleDichotomy) {H : Subgro
     have hx₀p : x₀ ^ 3 = 1 := by rw [← hx₀o]; exact pow_orderOf_eq_one x₀
     have hprops := fun i => uc22p20d_image_props (hKiY i) (hKisub i) (p := 3) (c i)
       (by rw [hc i, ← map_pow, hx₀p, map_one])
-      (by rw [hc i]; exact uc22p20d_not_mem_center_map (e i) hx₀z)
+      (by rw [hc i]; exact not_mem_center_map (e i) hx₀z)
     obtain ⟨E₀, -, hE₀, hE₀c⟩ := uc22p20d_elemAbelian_of_commuting
       (X := ↥Y ⧸ CFSG.pCore 2 ↥Y) 3 4 Nat.prime_three A
       (fun i => (QuotientGroup.mk (Subgroup.inclusion (hKiY i) (c i)) : ↥Y ⧸ CFSG.pCore 2 ↥Y))
@@ -354,7 +333,7 @@ theorem uc22p20o_rank_data4 (D : Data G) (hQ : QuasisimpleDichotomy) {H : Subgro
       infer_instance
     have := hDsolv
     have := hTs
-    have hZs : Group.IsSolvable ↥(D' ⊔ D.T) := CFSG.Quasithin.A3.isSolvable_sup_of_le_normalizer hTn
+    have hZs : Group.IsSolvable ↥(D' ⊔ D.T) := Quasithin.B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTn
     refine ⟨p, hp, hp2, E.map Y.subtype, (hEG.trans hD'Y).trans hYH,
       uc22p20d_isElemAbelian_map Y.subtype Y.subtype_injective hE, ?_,
       Or.inr ⟨D' ⊔ D.T, le_sup_right, sup_le (hD'Y.trans hYH) hH.1, hZs, hEG.trans le_sup_left⟩⟩

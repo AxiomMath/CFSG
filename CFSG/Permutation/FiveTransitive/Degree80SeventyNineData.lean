@@ -25,10 +25,10 @@ private theorem factorization_eq_one
   rw [hi] at hm
   have hn := Degree80LargePrimeFree.not_dvd_five_fixer P hcard h5 hnotAlt s hs 79
     (by norm_num) (by norm_num)
-  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',Finsupp.add_apply,
+  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',add_apply,
     Nat.factorization_eq_zero_of_not_dvd hn,add_zero]
   rw [show 2884801920 = 79 * 36516480 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num),Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num),add_apply,
     (show Nat.Prime 79 by norm_num).factorization,Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num),add_zero]
 

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
 import CFSG.Adapters.StatedQuasisimple
 import CFSG.Open.StatedCenterThree
 import CFSG.Open.StatedZModTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -11,35 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 
 open CFSG.Open
 open scoped commutatorElement
-
-private theorem k328r4p_model (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (hF : Fintype.card F = 2) :
-    ∃ (L : Type) (_ : Field L) (ℓ : L →+* Matrix (Fin 2) (Fin 2) F) (ω : L),
-      Nat.card L = 4 ∧ ℓ ω = rhoOmega F ∧
-      ∀ g : Matrix (Fin 2) (Fin 2) F, rhoOmega F * g = g * rhoOmega F → ∃ a : L, ℓ a = g := by
-  have hsq : ∀ r : F, r ^ 2 = r := fun r => by
-    have := FiniteField.pow_card r
-    rwa [hF] at this
-  have : Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r) := ⟨fun r hr => by
-    have h := hsq r
-    exact one_ne_zero (by linear_combination h - hr)⟩
-  have hM : rhoOmega F * rhoOmega F =
-      (1 : F) • (1 : Matrix (Fin 2) (Fin 2) F) + (1 : F) • rhoOmega F := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [rhoOmega, Matrix.mul_apply, Fin.sum_univ_two]
-  let ℓ : QuadraticAlgebra F 1 1 →ₐ[F] Matrix (Fin 2) (Fin 2) F :=
-    QuadraticAlgebra.lift ⟨rhoOmega F, hM⟩
-  refine ⟨QuadraticAlgebra F 1 1, inferInstance, ℓ.toRingHom, QuadraticAlgebra.omega, ?_, ?_, ?_⟩
-  · rw [Nat.card_congr (QuadraticAlgebra.equivProd 1 1), Nat.card_prod, Nat.card_eq_fintype_card,
-      hF]
-  · simp [ℓ]
-  · intro g hg
-    refine ⟨⟨g 0 0, g 0 1⟩, ?_⟩
-    have e00 := congrFun (congrFun hg 0) 0
-    have e01 := congrFun (congrFun hg 0) 1
-    simp [rhoOmega, Matrix.mul_apply, Fin.sum_univ_two] at e00 e01
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [ℓ, rhoOmega, QuadraticAlgebra.lift_apply_apply, e00, e01]
 
 private def k328r4p_Phi (F : Type) [Field F] :
     Matrix (Fin 6) (Fin 6) F ≃+* Matrix (Fin 3) (Fin 3) (Matrix (Fin 2) (Fin 2) F) :=
@@ -201,29 +175,6 @@ private theorem k328r4p_stdComp_eq {F L : Type} [Field F] [Fintype F] [Decidable
     rw [hC]
     exact hY.le.trans (Subgroup.commutator_mono hYC hYC)
 
-private theorem k328r4p_centralizer_zpowers_eq {G : Type} [Group G] (H : Subgroup G) (z₀ : G)
-    (hz₀ : z₀ ∈ H) :
-    Subgroup.centralizer ((Subgroup.zpowers (⟨z₀, hz₀⟩ : H) : Subgroup H) : Set H) =
-      (H ⊓ Subgroup.centralizer {z₀}).subgroupOf H := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    refine ⟨x.2, fun y hy => ?_⟩
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    exact congrArg Subtype.val (h _ (Subgroup.mem_zpowers _))
-  · rintro ⟨-, h⟩ y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hc : Commute (⟨z₀, hz₀⟩ : H) x := Subtype.ext (h z₀ rfl)
-    exact (hc.zpow_left k).eq
-
-private theorem k328r4p_subgroupOf_commutator_self {A : Type} [Group A] (K : Subgroup A) :
-    ⁅K, K⁆.subgroupOf K = commutator K := by
-  rw [← Subgroup.map_subtype_commutator K]
-  exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-
 private theorem k328r4p_pos_of_equiv {G : Type} [Group G] [Finite G] (H : Subgroup G) (z₀ : G)
     (hz₀ : z₀ ∈ H) (hz : z₀ ∈ stdComp H z₀) (ho : orderOf z₀ = 3) {L : Type} [Field L]
     (hL : Nat.card L = 4) (e : ↥(stdComp H z₀) ≃* ↥(StatedSL 3 L)) :
@@ -252,10 +203,10 @@ private theorem k328r4p_pos_of_equiv {G : Type} [Group G] [Finite G] (H : Subgro
       rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le inf_le_left,
         Subgroup.map_subgroupOf_eq_of_le (hSC.trans inf_le_left)]
       rfl
-    rw [h1, k328r4p_subgroupOf_commutator_self]
+    rw [h1, ggCommutator_subgroupOf]
     exact Subgroup.Normal.isSubnormal inferInstance
   · have hq := CFSG.Open.StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) le_rfl L
-    exact isQuasisimple_of_mulEquiv' eX.symm ⟨hq.1.1, hq.2.1⟩
+    exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eX.symm ⟨hq.1.1, hq.2.1⟩
   · have h3 : 3 ∣ Nat.card L - 1 := by rw [hL]
     rw [← CFSG.Open.StatedCenterThree.card_center_statedSL_three h3]
     exact Nat.card_congr (Subgroup.centerCongr eX).toEquiv

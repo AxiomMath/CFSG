@@ -349,7 +349,7 @@ theorem relayTw_mem_alignedSubgroup_of_edge {e : L ≃* adjointGroup .F4 K}
       rcases hz with rfl | rfl | rfl | rfl | rfl <;> simp
     exact hle hy
   have hJL : subgroupToG e X₀ ⊔ subgroupToG e (zpowers (chainZ K β)) ≤ L :=
-    sup_le (relay_subgroupToG_le e _) (relay_subgroupToG_le e _)
+    sup_le (subgroupToG_le e _) (subgroupToG_le e _)
   have hJ1 : ∀ y ∈ subgroupToG e X₀ ⊔ subgroupToG e (zpowers (chainZ K β)), t * y = y * t :=
     fun y hy => (mem_centralizer_iff.1 ht y (hJL hy)).symm
   have hJ2 : ∀ y ∈ subgroupToG e X₀ ⊔ subgroupToG e (zpowers (chainZ K β)),

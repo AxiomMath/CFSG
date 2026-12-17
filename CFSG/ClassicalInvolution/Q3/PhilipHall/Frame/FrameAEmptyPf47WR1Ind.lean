@@ -79,7 +79,6 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E0
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCollapse
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -90,10 +89,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingThreeOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Timmesfeld.Moufang.Three
 
@@ -119,17 +116,13 @@ set_option hygiene false in
 local notation "𝕄" => ((W.map (QuotientGroup.mk' (classicalInvolutionOddCore G))).comap
   (QuotientGroup.mk' (classicalInvolutionOddCore G)))
 
-theorem inf_oddCore_eq_bot {P : Subgroup G} (hP : IsPGroup 2 P) :
-    P ⊓ classicalInvolutionOddCore G = ⊥ :=
-  TwinThmEW.inf_bot_of_isPGroup (CFSG.ComponentClassification.OddCore.odd_card G) hP
-
 theorem eq_of_mk_eq {P : Subgroup G} (hP : IsPGroup 2 P) {a b : G} (ha : a ∈ P) (hb : b ∈ P)
     (h : πN a = πN b) : a = b := by
   have h1 : a⁻¹ * b ∈ P ⊓ classicalInvolutionOddCore G := by
     refine ⟨P.mul_mem (P.inv_mem ha) hb, ?_⟩
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h
     exact h
-  rw [inf_oddCore_eq_bot hP, Subgroup.mem_bot] at h1
+  rw [Disconnected.AschTight.inf_oddCore_eq_bot hP, Subgroup.mem_bot] at h1
   exact inv_mul_eq_one.mp h1
 
 theorem conj_eq_of_comm {H : Type*} [Group H] {a b c : H} (hb : b * c = c * b)
@@ -177,7 +170,7 @@ theorem mem_X_of_conj {A : Subgroup G} (hEA : IsSylow2In 𝕌𝕍 A) (hAX : A �
   have hconj : IsSylow2In (conjSub y 𝕌𝕍) A := by
     have := hEA.conj y
     rwa [hyA] at this
-  obtain ⟨x, hxA, hx⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hEA hconj
+  obtain ⟨x, hxA, hx⟩ := Thompson.exists_conj_of_isSylow2In hEA hconj
   have hxY : x ∈ 𝕐𝕐 := d.tor.hXY (hAX hxA)
   have hy'Y : x⁻¹ * y ∈ 𝕐𝕐 := Subgroup.mul_mem _ (Subgroup.inv_mem _ hxY) hyY
   have hy'N : conjSub (x⁻¹ * y) 𝕌𝕍 = 𝕌𝕍 := by

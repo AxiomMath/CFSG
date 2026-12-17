@@ -42,7 +42,7 @@ theorem two_mul_card_le_spOrd (hq : q.polarBilin.Nondegenerate) {k : ℕ}
     (hiso : ∀ x v, q (ρ x v) = q v) {v : V} (hv0 : v ≠ 0) (hqv : q v = 0) :
     2 * Nat.card X ≤ 2 ^ (k ^ 2) * ∏ j ∈ Finset.Icc 1 k, (2 ^ (2 * j) - 1) := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := AS35YR.finite_linearEquiv_YR
+  have : Finite (V ≃ₗ[ZMod 2] V) := O62.finite_linearEquiv
   rw [← S12DW.card_orthogonalGroup_mul_ncard_eq hq hk]
   have hle : Nat.card X ≤ Nat.card (TauCeti.QuadraticMap.orthogonalGroup q) :=
     Nat.card_le_card_of_injective

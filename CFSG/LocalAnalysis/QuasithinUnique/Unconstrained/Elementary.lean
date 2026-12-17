@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,32 +18,13 @@ section Elementary
 
 variable {G : Type*} [Group G]
 
-theorem mem_closure_pair_of_involutions {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {w : G} (hw : w ∈ Subgroup.closure ({a, b} : Set G)) :
-    w = 1 ∨ w = a ∨ w = b ∨ w = a * b := by
-  have hba : b * a = a * b := hab.symm
-  have h1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have h2 : b * (a * b) = a := by rw [← mul_assoc, hba, mul_assoc, hb, mul_one]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl <;> simp
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp [ha, hb, h1, h2, hba, mul_assoc]
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl <;> simp [hai, hbi, mul_inv_rev, hba]
-
 theorem closure_pair_eq_of_mem {a b w : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (hw : w ∈ Subgroup.closure ({a, b} : Set G)) (hw1 : w ≠ 1)
     (hwa : w ≠ a) :
     Subgroup.closure ({a, b} : Set G) = Subgroup.closure ({a, w} : Set G) := by
   have hmem : a ∈ Subgroup.closure ({a, w} : Set G) := Subgroup.subset_closure (by simp)
   have hwmem : w ∈ Subgroup.closure ({a, w} : Set G) := Subgroup.subset_closure (by simp)
-  rcases mem_closure_pair_of_involutions ha hb hab hw with h | h | h | h
+  rcases closure_pair_subset ha hb hab hw with h | h | h | h
   · exact absurd h hw1
   · exact absurd h hwa
   · rw [h]
@@ -68,7 +55,7 @@ theorem card_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a *
     ext w
     constructor
     · intro hw
-      rcases mem_closure_pair_of_involutions ha hb hab hw with h | h | h | h <;> simp [h]
+      rcases closure_pair_subset ha hb hab hw with h | h | h | h <;> simp [h]
     · intro hw
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
       rcases hw with rfl | rfl | rfl | rfl
@@ -102,39 +89,6 @@ theorem card_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a *
   rw [Set.ncard_insert_of_notMem (by simp [ha1.symm, hb1.symm, h1]),
     Set.ncard_insert_of_notMem (by simp [hne, h2]),
     Set.ncard_insert_of_notMem (by simp [h3]), Set.ncard_singleton]
-
-theorem mem_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {w : G}
-    (hw : w ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = w := by
-  rw [Subgroup.sup_eq_closure] at hw
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-    have h := hAB a₂ ha₂ b₁ hb₁
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-      _ = a₁ * (b₁ * a₂) * b₂ := by rw [h]
-      _ = a₁ * b₁ * (a₂ * b₂) := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have h := hAB a ha b hb
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-      _ = (a * b)⁻¹ := by rw [h]
-
-theorem mem_zpowers_involution {t w : G} (ht : t * t = 1) (hw : w ∈ Subgroup.zpowers t) :
-    w = 1 ∨ w = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ht, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, ht, one_zpow, one_mul, zpow_one]
 
 theorem normalizer_zpowers_eq_centralizer {t : G} (ht : t * t = 1) :
     Subgroup.normalizer (Subgroup.zpowers t : Set G) = Subgroup.centralizer ({t} : Set G) := by
@@ -171,36 +125,6 @@ theorem normalizer_zpowers_eq_centralizer {t : G} (ht : t * t = 1) :
           _ = t ^ k := by group
       rw [this]; exact Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
 
-theorem card_conjugate (H : Subgroup G) (g : G) : Nat.card (CFSG.conjugate H g) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-theorem inf_centralizer_ne_bot_of_normalizes [Finite G] {S A : Subgroup G} (hS : IsPGroup 2 S)
-    (hAS : A ≤ S) (hSA : S ≤ Subgroup.normalizer (A : Set G)) (hA1 : A ≠ ⊥) :
-    A ⊓ Subgroup.centralizer (S : Set G) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent S := hS.isNilpotent
-  have hn : (A.subgroupOf S).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAS).mpr hSA
-  have hA1' : A.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hA1
-    rw [eq_bot_iff]
-    intro b hb
-    have : (⟨b, hAS hb⟩ : S) ∈ A.subgroupOf S := Subgroup.mem_subgroupOf.mpr hb
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have h := Group.IsNilpotent.inf_center_ne_bot_of_normal hA1'
-  obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h
-  obtain ⟨hyA, hyZ⟩ := y.2
-  intro h'
-  apply hy1
-  have hyZ' : (y : S) ∈ Subgroup.center S := hyZ
-  have hmem : ((y : S) : G) ∈ A ⊓ Subgroup.centralizer (S : Set G) :=
-    ⟨Subgroup.mem_subgroupOf.mp hyA, Subgroup.mem_centralizer_iff.mpr fun g hg => by
-      have := Subgroup.mem_center_iff.mp hyZ' ⟨g, hg⟩
-      exact congrArg Subtype.val this⟩
-  rw [h', Subgroup.mem_bot] at hmem
-  exact Subtype.ext (Subtype.ext hmem)
-
 theorem inv_conj_mem_centerOf {S : Subgroup G} {y w : G}
     (hy : y ∈ Subgroup.normalizer (S : Set G)) (hw : w ∈ centerOf S) :
     y⁻¹ * w * y ∈ centerOf S := by
@@ -222,7 +146,7 @@ theorem exists_involution_center_decomp [Finite G] {S SC : Subgroup G} {zK x : G
     ∃ t ∈ SC, t ≠ 1 ∧ t * t = 1 ∧ t ∈ centerOf S ∧ centerOf S = Subgroup.closure {t, zK} := by
   have hZC : centerOf S ⊓ SC ≠ ⊥ := by
     intro hbot
-    apply inf_centralizer_ne_bot_of_normalizes hS2 hSC hSCn hSC1
+    apply inf_centralizer_ne_bot_of_normalized hS2 hSC hSCn hSC1
     rw [eq_bot_iff]
     intro c hc
     have : c ∈ centerOf S ⊓ SC := ⟨⟨hSC hc.1, hc.2⟩, hc.1⟩
@@ -241,12 +165,12 @@ theorem exists_involution_center_decomp [Finite G] {S SC : Subgroup G} {zK x : G
     intro c hc hc1
     have hcx : x⁻¹ * c * x ∈ centerOf S := inv_conj_mem_centerOf hx hc.1
     rw [hdec] at hcx
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcommAB hcx
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcommAB hcx
     rcases mem_zpowers_involution hzK2 ha with rfl | rfl
     · exfalso
       apply hc1
       have hmemC : x⁻¹ * c * x ∈ CFSG.conjugate SC x := by
-        rw [mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         simpa [mul_assoc] using hc.2
       have hmemSC : x⁻¹ * c * x ∈ SC := by rw [← hab]; simpa using hb.2
       have : x⁻¹ * c * x ∈ SC ⊓ CFSG.conjugate SC x := ⟨hmemSC, hmemC⟩
@@ -269,7 +193,7 @@ theorem exists_involution_center_decomp [Finite G] {S SC : Subgroup G} {zK x : G
     have hmemSC : x⁻¹ * (c₁ * c₂) * x ∈ SC := by
       rw [hprod]; exact SC.mul_mem hb₁.2 hb₂.2
     have hmemC : x⁻¹ * (c₁ * c₂) * x ∈ CFSG.conjugate SC x := by
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using SC.mul_mem hc₁.2 hc₂.2
     have hm : x⁻¹ * (c₁ * c₂) * x ∈ SC ⊓ CFSG.conjugate SC x := ⟨hmemSC, hmemC⟩
     rw [hSCx, Subgroup.mem_bot] at hm
@@ -287,7 +211,7 @@ theorem exists_involution_center_decomp [Finite G] {S SC : Subgroup G} {zK x : G
   refine ⟨t, ht.2, ht1', ht2, ht.1, le_antisymm ?_ ?_⟩
   · intro w hw
     rw [hdec] at hw
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcommAB hw
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcommAB hw
     refine Subgroup.mul_mem _ ?_ ?_
     · rcases mem_zpowers_involution hzK2 ha with rfl | rfl
       · exact Subgroup.one_mem _

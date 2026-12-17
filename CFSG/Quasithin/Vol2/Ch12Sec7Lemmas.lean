@@ -171,3 +171,22 @@ end S127
     T ⊓ Subgroup.centralizer (L : Set G) = ⊥
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S127
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.LieType.BorelTits
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+public theorem R2_le_M {T L V : Subgroup G} (h : Hyp1271 G T L V) :
+    R2 T L V ≤ Subgroup.normalizer (L : Set G) := by
+  have hLT : L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
+    sup_le Subgroup.le_normalizer h.hyp.normalizes
+  intro r hr
+  have hr1 : r ∈ L ⊔ pCoreOf 2 (L ⊔ T) := ((pCoreOf_le 2 _) hr).1
+  exact sup_le Subgroup.le_normalizer ((pCoreOf_le 2 _).trans hLT) hr1
+
+end CFSG.Quasithin.H13.S127

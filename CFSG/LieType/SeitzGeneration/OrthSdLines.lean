@@ -84,7 +84,7 @@ theorem exists_block_lineSpace (hK : KernelLineData Q p E) (hp : p.Prime) {M : S
   obtain ⟨a, haM⟩ := exists_notMem_line hK hp hM
   exact exists_block_of_fpf hp (polarNondegOn_of_nondegenerate (hK.regular (some ⟨M, hM⟩)))
     orthDerived_mem_orthogonalGroup (coe_pow_eq_one hK a)
-    (fun s hs => lineSpace_stable hK.comm M a hs) hVM
+    (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm M a hs) hVM
     (fun s hs hfix => fpf_of_not_mem hK hp hM haM hs hfix)
 
 omit [Finite K] [FiniteDimensional K V] in
@@ -128,7 +128,7 @@ theorem lineSpace_eq_range_eline (hQ : (polarBilin Q).Nondegenerate)
   have hVLreg : PolarNondegOn Q (lineSpace L) :=
     polarNondegOn_of_nondegenerate (hK.regular (some ⟨L, hL⟩))
   have hVL : ∀ s ∈ lineSpace L, x s ∈ lineSpace L := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm L a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L a hs
   have hA'L : LinearMap.range (eline x r u) ≤ lineSpace L := by
     rintro _ ⟨z, rfl⟩
     exact smul_mem_of_stable hVL z u hu

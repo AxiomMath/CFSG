@@ -25,10 +25,6 @@ structure AutHyp (x t : G) : Prop where
     (∀ g ∈ Xsub x t, ∀ n ∈ N, g * n * g⁻¹ ∈ N) →
       (∀ n ∈ N, n = 1 ∨ n = x ∨ n = t ∨ n = x * t) ∨ N = Rsub x t
 
-theorem eq_of_add_eq_zero' {a b : Fin 24 → ZMod 2} (h : a + b = 0) : a = b :=
-  calc a = (a + b) + b := by rw [add_assoc, vec_add_self, add_zero]
-    _ = b := by rw [h, zero_add]
-
 theorem card_Rsub
     (L : LeechSystem t) (hx : x ∈ L.typeSet 0) : Nat.card ↥(Rsub x t) = 2 ^ 24 := by
   have hind : LinearIndependent (ZMod 2) fun _ : Unit => L.vec x :=
@@ -85,7 +81,7 @@ theorem vec_Psi_eq
     have hD : ∀ r ∈ Rsub x t, r ∉ N₁ → L.vec (Ψ r) + L.vec r = L.vec x := by
       intro r hr hrN
       rcases hcorr r hr with h | h
-      · exact absurd ⟨hr, eq_of_add_eq_zero' h⟩ hrN
+      · exact absurd ⟨hr, KC.Co1Fix.eq_of_add' h⟩ hrN
       · exact h
     set Zf : Finset G := {1, x, t, x * t} with hZf
     have hZmem : ∀ n, (n = 1 ∨ n = x ∨ n = t ∨ n = x * t) → n ∈ Zf := by
@@ -104,7 +100,7 @@ theorem vec_Psi_eq
           have e : L.vec (Ψ (r * r₁)) + L.vec (r * r₁) = 0 := by
             rw [hΨvec r hr r₁ hr₁, vec_mul_Rsub L hr hr₁, add_add_add_comm, h1, h2,
               vec_add_self]
-          exact eq_of_add_eq_zero' e
+          exact KC.Co1Fix.eq_of_add' e
         refine Finset.mem_union_right _ (Finset.mem_image.2 ⟨r * r₁, hZmem _ (hZ _ hrr₁), ?_⟩)
         group
     have hle : Nat.card ↥(Rsub x t) ≤ 8 := by
@@ -331,8 +327,8 @@ theorem inv_mul_mem_Rsub
       rw [e]
       exact CoTwoAutKer.add01 h1 h3
     have h5 := CoTwoAutKer.smul01 (inv_mem hA) h4
-    rw [map_add, CoTwoModule.co1Act_inv_apply] at h5
-    rw [hphid, CoTwoModule.co1Act_mul_apply]
+    rw [map_add, Tri.co1Act_inv_co1Act] at h5
+    rw [hphid, EdgeSq.co1Act_mul_apply]
     exact h5
   have hk1 : phiG L (g⁻¹ * Ψ g) = 1 :=
     CoTwoAutKer.eq_one_of_trivial_on_perp hx.2 (phiG_mem_stab L hx hdX) hkw

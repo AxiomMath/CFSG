@@ -59,17 +59,6 @@ section Iso
 
 variable {k : Type} [Field k] [Finite k]
 
-theorem e6Isogeny_nt (a : Fin (Tag.rank .E6)) (s : kˣ) :
-    ((Isogeny.e6Isogeny k (e6Data_valid.nt k a s) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
-      weylElt .E6 k a s := by
-  rw [weylElt_eq_xUnit_mul]
-  change ((Isogeny.e6Isogeny k (e6Data_valid.xm k (Pi.single a 1) s *
-    e6Data_valid.xm k (-Pi.single a 1) (-((s⁻¹ : kˣ) : k)) *
-      e6Data_valid.xm k (Pi.single a 1) s) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) = _
-  rw [map_mul, map_mul, Isogeny.e6Isogeny_xm_single, Isogeny.e6Isogeny_xm_neg_single,
-    Isogeny.eltElement_simpleRoot_E6, Isogeny.eltElement_neg_simpleRoot_E6]
-  rfl
-
 theorem e6Isogeny_canonMin (w : WeylGroup Tag.E6) :
     ((Isogeny.e6Isogeny k (canonMin k w) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
       canonicalRep (coxeterSystem Tag.E6) k w := by

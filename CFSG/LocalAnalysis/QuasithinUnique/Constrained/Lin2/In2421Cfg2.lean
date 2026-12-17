@@ -71,7 +71,7 @@ theorem exists_f₀ : ∃ f₀ : G, f₀ ∈ S ∧ f₀ ∉ thompsonJ S ∧ f₀
   obtain ⟨⟨hFcyc, hRF, hRFS, -, -⟩, hf⟩ := E.h12 G T M H S L D n hcfg B hB
   set F := S ⊓ Subgroup.normalizer (B : Set G) with hF
   have hFS : F ≤ S := inf_le_left
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hSR : S ≤ Subgroup.normalizer (thompsonJ S : Set G) := hcfg.S_le_T.trans (E.TnR hcfg)
   have hF2 : IsPGroup 2 F := hcfg.cs.sylow.isPGroup.to_le hFS
   have hFbot : F ≠ ⊥ := by

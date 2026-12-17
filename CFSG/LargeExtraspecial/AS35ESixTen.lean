@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35ESixNine
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +43,7 @@ theorem orderOf_mul_mem_of_mem_BSet (hS : S.SixFourConcl)
   rw [mem_DAt] at haj hbj
   have h := h66 _ haj _ hbj
   rwa [show j⁻¹ * (g * S.z * g⁻¹) * j * (j⁻¹ * b * j) =
-      j⁻¹ * (g * S.z * g⁻¹ * b) * j⁻¹⁻¹ by group, orderOf_conj_eq] at h
+      j⁻¹ * (g * S.z * g⁻¹ * b) * j⁻¹⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq] at h
 
 end Setting
 

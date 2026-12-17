@@ -2,20 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixFinBB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixFinBD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s1611e3_mul_self_of_comm {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) : (a * b) * (a * b) = 1 := by
-  have ha' : a = a⁻¹ := mul_eq_one_iff_eq_inv.mp ha
-  have hb' : b = b⁻¹ := mul_eq_one_iff_eq_inv.mp hb
-  have h : (a * b)⁻¹ = a * b := by
-    rw [mul_inv_rev, ← hb', ← ha', hab]
-  exact mul_eq_one_iff_inv_eq.mpr h
 
 private theorem s1611e3_eq_of_mul_eq_one {G : Type*} [Group G] {u v : G} (hu : u * u = 1)
     (h : u * v = 1) : u = v := by
@@ -25,16 +20,6 @@ private theorem s1611e3_eq_of_mul_eq_one {G : Type*} [Group G] {u v : G} (hu : u
     _ = (u * v) * v := by rw [mul_assoc]
     _ = 1 * v := by rw [h]
     _ = v := by rw [one_mul]
-
-private theorem s1611e3_sixDiag_or_bot_invariant {K : Subgroup (SixE6 × SixE6)}
-    (hK : K = ⊥ ∨ K = sixDiag) :
-    ∀ g ∈ sixGhat, ∀ u ∈ K, (g : MulAut (SixE6 × SixE6)) u ∈ K := by
-  intro g hg u hu
-  rcases hK with rfl | rfl
-  · simp only [Subgroup.mem_bot] at hu ⊢
-    rw [hu]
-    simp
-  · exact sixDiag_invariant g hg u hu
 
 private theorem s1611e3_fixMod_mul {K : Subgroup (SixE6 × SixE6)}
     (hKinv : ∀ g ∈ sixGhat, ∀ u ∈ K, (g : MulAut (SixE6 × SixE6)) u ∈ K)
@@ -58,7 +43,7 @@ theorem sixFinCheck_of {K : Subgroup (SixE6 × SixE6)} (hK : K = ⊥ ∨ K = six
         sixFixMod K B ≠ sixFixMod K E) ∧
     (∀ E : Subgroup (MulAut (SixE6 × SixE6)), E ≤ sixGhat → IsElemAbelian2 (V := SixE6 × SixE6) E →
       Nat.card ↥E ≤ 8) := by
-  have hKinv := s1611e3_sixDiag_or_bot_invariant hK
+  have hKinv := s1611e3_K_invariant hK
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro E hE hEab hE2
     have hsq : ∀ x ∈ E, x * x = 1 := fun x hx => by simpa [pow_two] using hEab.2 x hx
@@ -118,7 +103,7 @@ theorem sixFinCheck_of {K : Subgroup (SixE6 × SixE6)} (hK : K = ⊥ ∨ K = six
     have habc : a * b = b * a := hcomm a haE b hbE
     have hac : a * c = c * a := hcomm a haE c hcE
     have hbc : b * c = c * b := hcomm b hbE c hcE
-    have hab_inv : (a * b) * (a * b) = 1 := s1611e3_mul_self_of_comm ha2 hb2 habc
+    have hab_inv : (a * b) * (a * b) = 1 := mul_mul_self_eq_one ha2 hb2 habc
     have hab1 : a * b ≠ 1 := fun h => hab (s1611e3_eq_of_mul_eq_one ha2 h)
     have hac1 : a * c ≠ 1 := fun h => hca (s1611e3_eq_of_mul_eq_one ha2 h).symm
     have hbc1 : b * c ≠ 1 := fun h => hcb (s1611e3_eq_of_mul_eq_one hb2 h).symm
@@ -182,12 +167,12 @@ theorem sixFinCheck_of {K : Subgroup (SixE6 × SixE6)} (hK : K = ⊥ ∨ K = six
       · rw [h1, h2]; intro h; apply habc1
         calc a * b * c = a * (b * c) := by rw [mul_assoc]
           _ = (b * c) * (b * c) := by rw [h]
-          _ = 1 := s1611e3_mul_self_of_comm hb2 hc2 hbc
+          _ = 1 := mul_mul_self_eq_one hb2 hc2 hbc
       · rw [h1, h2]; intro h; apply habc1
         calc a * b * c = b * a * c := by rw [habc]
           _ = b * (a * c) := by rw [mul_assoc]
           _ = (a * c) * (a * c) := by rw [h]
-          _ = 1 := s1611e3_mul_self_of_comm ha2 hc2 hac
+          _ = 1 := mul_mul_self_eq_one ha2 hc2 hac
       · rw [h1, h2]; exact hcab
       · rw [h1, h2]; intro h; exact hcb (mul_left_cancel h).symm
     obtain ⟨hBcard, hBmem⟩ := sixFin_closure_four hx2 hy2 hxy_comm hx1 hy1 hxy_ne
@@ -211,7 +196,7 @@ theorem sixFinCheck_of {K : Subgroup (SixE6 × SixE6)} (hK : K = ⊥ ∨ K = six
     have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := hEab.1
     obtain ⟨a, haE, b, hbE, c, hcE, d, hdE, ha1, hb1, hc1, hd1, hab, hca, hcb, hcab,
       hda, hdb, hdc, hdab, hdac, hdbc, hdabc⟩ := sixFin_card_gt hsq hcomm hgt
-    exact sixFin_four (hE haE) (hE hbE) (hE hcE) (hE hdE) ha1 hb1 hc1 hd1 hab hca hcb hcab
+    exact s1611e3_sixFin_four_aux (hE haE) (hE hbE) (hE hcE) (hE hdE) ha1 hb1 hc1 hd1 hab hca hcb hcab
       hda hdb hdc hdab hdac hdbc hdabc (hsq a haE) (hsq b hbE) (hsq c hcE) (hsq d hdE)
       (hcomm a haE b hbE) (hcomm a haE c hcE) (hcomm b hbE c hcE)
       (hcomm a haE d hdE) (hcomm b hbE d hdE) (hcomm c hcE d hdE)

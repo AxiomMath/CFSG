@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113BlockBC
 public import CFSG.GH74.KGroups.PSL2
 public import CFSG.Walter.ReeOrder.JT.PSL24
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,21 +20,6 @@ open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL)
 namespace BCOrd
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_inf_of_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hBA : B ≤ Subgroup.normalizer (A : Set G)) :
-    ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  refine ⟨?_, ?_⟩
-  · have h1 : b * a⁻¹ * b⁻¹ ∈ A :=
-      (Subgroup.mem_normalizer_iff.mp (hBA hb) _).mp (A.inv_mem ha)
-    have e : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
-    rw [e]
-    exact A.mul_mem ha h1
-  · have h1 : a * b * a⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp (hAB ha) b).mp hb
-    exact B.mul_mem h1 (B.inv_mem hb)
 
 theorem comm_mem_of_perfect {L Q V : Subgroup G} (hperf : ⁅L, L⁆ = L) (hQL : Q ≤ L)
     (hQV : ⁅Q, L⁆ ≤ V) {r : G} (hr : ∀ ℓ ∈ L, r * ℓ * r⁻¹ * ℓ⁻¹ ∈ Q) :
@@ -247,9 +236,9 @@ theorem le_of_qcoord (hc : QCoord L N S F ψ Y) (hYinj : Function.Injective Y) {
         exact ⟨x⁻¹, W.inv_mem hx, by rw [map_inv, toAdd_inv]⟩ }
   have hMinv : ∀ g : SL(2, F), ∀ v ∈ MW, (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v ∈ MW := by
     rintro g _ ⟨x, hx, rfl⟩
-    obtain ⟨n, hnL, hn⟩ := mem_autOn_iff.mp (ψ.symm g).2
+    obtain ⟨n, hnL, hn⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm g).2
     refine ⟨((ψ.symm g : ↥(autOn L N)) : MulAut ↥N) x, ?_, ?_⟩
-    · rw [← hn, conjAct_apply_coe]
+    · rw [← hn, Ch4.G2Ru.conjAct_apply_coe]
       exact (Subgroup.mem_normalizer_iff.mp (hLW hnL) x).mp hx
     · rw [hc.intertwine, MulEquiv.apply_symm_apply]
   have hv0 : Multiplicative.toAdd (Y ⟨w₀, hWN hw₀⟩) ≠ 0 := by
@@ -309,7 +298,7 @@ theorem inf_centralizer_eq_bot_of_omega {n : ℕ} (h : Hyp5_0_1 G T M L n)
   by_contra hne
   have hN : T ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_of_conj_mem fun x hx =>
+    mem_normalizer_of_forall_conj_mem fun x hx =>
       ⟨T.mul_mem (T.mul_mem ht hx.1) (T.inv_mem ht),
         (Subgroup.mem_normalizer_iff.mp (F7.normalizer_le_normalizer_centralizer L (hTL ht))
           x).mp hx.2⟩
@@ -363,7 +352,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
     induction q using QuotientGroup.induction_on with
     | H y =>
       rw [QuotientGroup.eq_one_iff]
-      exact (mem_pCore_iff_mem_pCoreOf L y).mpr (hle y.2)
+      exact (ASVolI.burnsideJ7_mem_pCore_iff L y).mpr (hle y.2)
   have hCTL : T ⊓ Subgroup.centralizer (L : Set G) = ⊥ := h.inf_centralizer_eq_bot_of_omega hZL
   have hVCL : V' ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
     rw [eq_bot_iff, ← hCTL]
@@ -378,7 +367,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
       obtain ⟨l, hl, t, ht, rfl⟩ := hy'
       obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
       have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-      obtain ⟨l', hl', he⟩ := pow_mul_mem_of_mem_normalizer hl (hTL ht) (2 ^ a)
+      obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTL ht) (2 ^ a)
       rw [hta, mul_one] at he
       exact ⟨a, by rw [he]; exact hl'⟩
     · have hNL : twoResidual (L ⊔ T) ⊓ L ≤ L := inf_le_right
@@ -405,7 +394,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
       exact Subgroup.le_normalizer
     · have hle : K i ≤ Subgroup.centralizer (K j : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp (hKc i j hij)
-      exact fun x hx => mem_normalizer_of_conj_mem fun y hy => by
+      exact fun x hx => mem_normalizer_of_forall_conj_mem fun y hy => by
         rw [← Subgroup.mem_centralizer_iff.mp (hle hx) y hy, mul_inv_cancel_right]
         exact hy
   have hKjeq : K j = L := (h.le_pCoreOf_or_eq hKjL hLKj).resolve_left hj
@@ -418,9 +407,9 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
     exact inf_le_inf_right _ hUT
   rw [hZb] at hZU hirr
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) :=
-    le_normalizer_commutator_of (le_normalizer_pCoreOf 2 L) Subgroup.le_normalizer
+    A5.le_normalizer_commutator (le_normalizer_pCoreOf 2 L) Subgroup.le_normalizer
   have hV'L : ⁅V', L⁆ ≤ V' ⊓ L :=
-    BCOrd.commutator_le_inf_of_le_normalizer (hVT.trans hTL) hLV
+    commutator_le_inf_of_le_normalizer (hVT.trans hTL) hLV
   have hVLQ : V' ⊓ L ≤ pCoreOf 2 L := le_pCoreOf_of_le_normalizer 2 inf_le_right
     (fun l hl => Subgroup.inf_normalizer_le_normalizer_inf ⟨hLV hl, Subgroup.le_normalizer hl⟩)
     (hT2.to_le (inf_le_left.trans hVT))
@@ -430,10 +419,10 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
       apply hV'.2.2
       have hC1 : ⁅V', L⁆ ≤ V' := hV'L.trans inf_le_left
       have hC1N : L ≤ Subgroup.normalizer ((⁅V', L⁆ : Subgroup G) : Set G) :=
-        le_normalizer_commutator_of hLV Subgroup.le_normalizer
+        A5.le_normalizer_commutator hLV Subgroup.le_normalizer
       have h1 : ⁅⁅V', L⁆, L⁆ ≤ blockU L ⊓ V' := le_inf
         (Subgroup.commutator_mono (hV'L.trans hVLQ) le_rfl)
-        ((BCOrd.commutator_le_inf_of_le_normalizer ((hC1.trans hVT).trans hTL) hC1N).trans
+        ((commutator_le_inf_of_le_normalizer ((hC1.trans hVT).trans hTL) hC1N).trans
           (inf_le_left.trans hC1))
       rw [hb, le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer] at h1
       rw [eq_bot_iff, ← hVCL]
@@ -553,13 +542,13 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
   have hSL : S ≤ L := inf_le_right
   have hAS : autOn A V' ≤ autOn S V' := by
     intro φ hφ
-    obtain ⟨n, hnA, rfl⟩ := mem_autOn_iff.mp hφ
+    obtain ⟨n, hnA, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
     obtain ⟨s, hs, has⟩ := hS.exists_mul_of_isMaxElemAbelian hVR2 hLTV hc hA hnA
     have hasV : (n : G) * s⁻¹ ∈ Subgroup.centralizer (V' : Set G) :=
       Subgroup.centralizer_le hVR2 has
     have heq : conjAct V' n = conjAct V' ⟨s, hSV hs⟩ := by
       refine MulEquiv.ext fun v => Subtype.ext ?_
-      rw [conjAct_apply_coe, conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe]
       have h1 := Subgroup.mem_centralizer_iff.mp hasV _
         ((Subgroup.mem_normalizer_iff.mp (hSV hs) v).mp v.2)
       calc (n : G) * v * (n : G)⁻¹ =
@@ -567,11 +556,11 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
         _ = (s * v * s⁻¹) * ((n : G) * s⁻¹) * ((n : G) * s⁻¹)⁻¹ := by rw [← h1]
         _ = s * v * s⁻¹ := by group
     rw [heq]
-    exact mem_autOn_iff.mpr ⟨_, hs, rfl⟩
+    exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨_, hs, rfl⟩
   have hautS : Nat.card (autOn S V') ≤ Nat.card F := (BCOrd.card_autOn_eq_of_qcoord hc hSL).le
   obtain ⟨a, haA, haR⟩ := Set.not_subset.mp hAR
   have haV : a ∉ Subgroup.centralizer (V' : Set G) := fun h' => haR ⟨hAT haA, h'⟩
-  have hφaS : conjAct V' ⟨a, hAV haA⟩ ∈ autOn S V' := hAS (mem_autOn_iff.mpr ⟨_, haA, rfl⟩)
+  have hφaS : conjAct V' ⟨a, hAV haA⟩ ∈ autOn S V' := hAS (Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨_, haA, rfl⟩)
   obtain ⟨b, hb⟩ := (hc.sylow ⟨_, A4.autOn_mono hSL hφaS⟩).mp hφaS
   have hb0 : b ≠ 0 := by
     rintro rfl
@@ -590,7 +579,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
     have h1 := hc.intertwine ⟨_, A4.autOn_mono hSL hφaS⟩ v
     have h2 : (conjAct V' ⟨a, hAV haA⟩) v = v := by
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       show a * v * a⁻¹ = v
       rw [Subgroup.mem_centralizer_iff.mp hv a haA, mul_inv_cancel_right]
     simp only at h1
@@ -614,7 +603,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
     have h2 := congrArg Subtype.val (hYinj hY)
     exact Subtype.ext h2
   have hFF := card_le_relIndex_mul_card hVe hVT hA
-  rw [← card_autOn_eq_relIndex hAV, hV16] at hFF
+  rw [← AutOn.card_autOn_eq_relIndex hAV, hV16] at hFF
   have hA4 : 4 ≤ Nat.card (autOn A V') := by
     by_contra hlt
     have hlt' : Nat.card (autOn A V') ≤ 3 := by omega
@@ -631,8 +620,8 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
       intro s hs
       have h1 : conjAct V' ⟨s, hSV hs⟩ ∈ autOn A V' := by
         rw [hAeq]
-        exact mem_autOn_iff.mpr ⟨_, hs, rfl⟩
-      obtain ⟨n, hnA, hn⟩ := mem_autOn_iff.mp h1
+        exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨_, hs, rfl⟩
+      obtain ⟨n, hnA, hn⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp h1
       have h2 := inv_mul_mem_centralizer hn
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h2
       have h3 : (n : G)⁻¹ * s ∈ R := ⟨T.mul_mem (T.inv_mem (hAT hnA)) hs.1, h2⟩
@@ -671,7 +660,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
       refine ⟨hx.1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
       exact hRcomm y hy x ⟨hAT hx.1, hx.2⟩
     have h2 := Subgroup.relIndex_le_of_le_left (L := A) h1 Subgroup.index_ne_zero_of_finite
-    rw [← card_autOn_eq_relIndex hAV, hAeq] at h2
+    rw [← AutOn.card_autOn_eq_relIndex hAV, hAeq] at h2
     exact h2.trans (hautS.trans hF4.le)
   have hle2 : Nat.card ↥(R ⊓ Subgroup.centralizer (A : Set G)) ≤ 4 :=
     (Subgroup.card_le_of_le (le_inf hCRA inf_le_right)).trans (hcardVA.trans hF4.le)
@@ -695,7 +684,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
     have hLW : L ≤ Subgroup.normalizer ((V' ⊓ Subgroup.centralizer
         ((Subgroup.zpowers t : Subgroup G) : Set G) : Subgroup G) : Set G) := by
       intro l hl
-      refine mem_normalizer_of_conj_mem fun w hw =>
+      refine mem_normalizer_of_forall_conj_mem fun w hw =>
         Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hLV hl) w).mp hw.1, ?_⟩
       rw [hcommt]
       have hw' := (hcommt w).mp hw.2
@@ -722,7 +711,7 @@ theorem card_le_two_pow_seven_of_block (h : Hyp5_0_1 G T M L 2)
       φ (QuotientGroup.mk (⟨k⁻¹, L.inv_mem hk⟩ : ↥L))) ht
     simp only [hρ, MonoidHom.comp_apply, MulAut.one_apply] at h1
     rw [conjQuotPCore_mk, QuotientGroup.eq] at h1
-    have h2 := (mem_pCore_iff_mem_pCoreOf L _).mp h1
+    have h2 := (ASVolI.burnsideJ7_mem_pCore_iff L _).mp h1
     convert h2 using 1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]
     group

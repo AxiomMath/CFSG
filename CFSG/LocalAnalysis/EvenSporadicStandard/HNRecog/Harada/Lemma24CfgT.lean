@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Sub
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Bridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +57,7 @@ theorem τY_fusion (hD3 : HData3 G t z z₁) (hat : a ∈ centralizer ({t} : Set
 
 theorem card_centralizer_tY (hD3 : HData3 G t z z₁) (hat : a ∈ centralizer ({t} : Set G))
     (ha3 : orderOf a = 3) : Nat.card ↥(centralizer ({tY hat} : Set (Y24 a))) = 1440 := by
-  have hmap := map_subtype_centralizer_singleton (centralizer ({a} : Set G)) (tY hat)
+  have hmap := map_centralizer_subtype' (centralizer ({a} : Set G)) (tY hat)
   rw [← Subgroup.card_map_of_injective (f := (centralizer ({a} : Set G)).subtype)
     (centralizer ({a} : Set G)).subtype_injective, hmap]
   exact hD3.card_C3 a hat ha3
@@ -71,7 +73,7 @@ theorem odd_normal_Y (hD3 : HData3 G t z z₁) (hat : a ∈ centralizer ({t} : S
     have h1 : N' ≤
         (centralizer ({tY hat} : Set (Y24 a))).map (centralizer ({a} : Set G)).subtype :=
       Subgroup.map_mono hN
-    rwa [map_subtype_centralizer_singleton (centralizer ({a} : Set G)) (tY hat)] at h1
+    rwa [map_centralizer_subtype' (centralizer ({a} : Set G)) (tY hat)] at h1
   have hN'norm : ∀ c ∈ centralizer ({t} : Set G) ⊓ centralizer ({a} : Set G),
       ∀ n ∈ N', c * n * c⁻¹ ∈ N' := by
     intro c hc n hn

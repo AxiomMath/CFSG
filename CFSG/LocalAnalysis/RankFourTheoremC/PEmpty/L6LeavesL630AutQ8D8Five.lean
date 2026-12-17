@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Steps
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630AutQ8D8Fix
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

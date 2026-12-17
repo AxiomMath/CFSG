@@ -10,7 +10,6 @@ public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLeviToral
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusFrame
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TwE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
@@ -62,41 +61,27 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -122,6 +107,19 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8117
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -146,43 +144,6 @@ private theorem lqRecC2_prime_odd {L : Type} [Field L] [CharP L 2] {p : ℕ}
     exact hpL (CharP.cast_eq_zero L 2)
   exact (hp.eq_two_or_odd).resolve_left hp2
 
-private theorem lqRecC2_cover_B2
-    {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
-    ∃ Ψ : StatedSp 2 K →* ModGL Tag.F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 2 K) ∧
-      Ψ.range = subsystemGroup .F4 K f4LeviB2 := by
-  obtain ⟨W, hW⟩ : ∃ W : Subgroup (adjointGroup .F4 K),
-      SymplecticBlockStandardPair K W (rankOne (f4Datum K).rootGroup (f4Node 1))
-        (rankOne (f4Datum K).rootGroup (f4Node 2)) := f4_spPair_even (K := K) hK4
-  have hle := symplecticBlockStandardPair_le_sup hW
-  obtain ⟨θ, c, hrange, hker, -, -, hU, hV⟩ := hW
-  have hUW : rankOne (f4Datum K).rootGroup (f4Node 1) ≤ W := by
-    rw [← hU, ← hrange]
-    exact Subgroup.map_le_range _ _
-  have hVW : rankOne (f4Datum K).rootGroup (f4Node 2) ≤ W := by
-    rw [← hV, ← hrange]
-    exact Subgroup.map_le_range _ _
-  have hWeq : W = rankOne (f4Datum K).rootGroup (f4Node 1) ⊔
-      rankOne (f4Datum K).rootGroup (f4Node 2) := le_antisymm hle (sup_le hUW hVW)
-  refine ⟨(adjointGroup .F4 K).subtype.comp θ, ?_, ?_⟩
-  · intro x hx
-    exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
-  · rw [MonoidHom.range_comp, hrange, hWeq, map_subtype_sup_b2]
-
-private theorem lqRecC2_center_eq_bot_of_simple_perfect {X : Type*} [Group X] [IsSimpleGroup X]
-    (hperf : commutator X = ⊤) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have : Group.IsPerfect X := Group.isPerfect_def.2 hperf
-    exact Group.IsPerfect.not_isMulCommutative X ⟨⟨fun a b => by
-      have ha : a ∈ Subgroup.center X := h ▸ Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm⟩⟩
-
-private theorem lqRecC2_hasLabel_of_model {X : Type} [Group X] {n f : ℕ}
-    (h : CFSG.Open.StatedClassicalModel X .PSp n 2 f) : GGHasLabel ⟨.C, n, f⟩ X := by
-  obtain ⟨-, K, hF, hfin, hcard, ⟨e⟩⟩ := h
-  exact ⟨K, hF, hfin, hcard, ⟨e⟩⟩
-
 private theorem lqRecC2_sl2_commutator_nontrivial {K : Type} [Field K] [Fintype K]
     (hK : Fintype.card K = 2 ^ 1) :
     ∃ g ∈ commutator (Matrix.SpecialLinearGroup (Fin 2) K), g ≠ 1 := by
@@ -193,11 +154,11 @@ private theorem lqRecC2_sl2_commutator_nontrivial {K : Type} [Field K] [Fintype 
   have hu2 : u * u = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [u, LieType.Steinberg.coe_sl2Upper, CharTwo.add_self_eq_zero]
+      simp [u, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CharTwo.add_self_eq_zero]
   have hw2 : w * w = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [w, LieType.Steinberg.coe_sl2Lower, CharTwo.add_self_eq_zero]
+      simp [w, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CharTwo.add_self_eq_zero]
   refine ⟨⁅u, w⁆, Subgroup.commutator_mem_commutator (Subgroup.mem_top _)
     (Subgroup.mem_top _), ?_⟩
   intro h1
@@ -205,7 +166,7 @@ private theorem lqRecC2_sl2_commutator_nontrivial {K : Type} [Field K] [Fintype 
     inv_eq_of_mul_eq_one_right hw2] at h1
   have hentry := congrArg
     (fun x : Matrix.SpecialLinearGroup (Fin 2) K => ((x : Matrix (Fin 2) (Fin 2) K) 0 1)) h1
-  simp [u, w, LieType.Steinberg.coe_sl2Upper, LieType.Steinberg.coe_sl2Lower,
+  simp [u, w, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
     CharTwo.add_self_eq_zero] at hentry
 
 theorem lq_rec_C2
@@ -251,7 +212,7 @@ theorem lq_rec_C2
         Ψ.ker ≤ Subgroup.center (StatedSp 2 ↥(fixSubfield σ)) ∧
           Ψ.range = rootSpan Tag.F4 ↥(fixSubfield σ)
             ((fun α => v • α) '' parabolicRoots Tag.F4 f4LeviB2) := by
-      obtain ⟨Ψ0, hk0, hr0⟩ := lqRecC2_cover_B2 (K := ↥(fixSubfield σ)) hK4
+      obtain ⟨Ψ0, hk0, hr0⟩ := LocalAnalysis.GLTheoremA.CanonTriL.spRange_f4_B2 (K := ↥(fixSubfield σ)) hK4
       have hsub : subsystemGroup Tag.F4 ↥(fixSubfield σ) f4LeviB2 =
           rootSpan Tag.F4 ↥(fixSubfield σ) (parabolicRoots Tag.F4 f4LeviB2) :=
         CFSG.RankThree.Chevalley.subsystemGroup_eq_iSup_rootSubgroup (τ := Tag.F4)
@@ -315,7 +276,7 @@ theorem lq_rec_C2
       have h1 : f (g0 x) = 1 := congrArg Subtype.val hx
       have h2 : g0 x ∈ Subgroup.center
           ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) := hker h1
-      rw [← comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
+      rw [← u3main_comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
       exact h2
     obtain ⟨e1⟩ := nonempty_centralQuotient_mulEquiv hperfSp g hgsurj hgker
     let e2 := QuotientGroup.quotientMulEquivOfEq
@@ -333,7 +294,7 @@ theorem lq_rec_C2
       rw [hpow] at h4
       norm_num at h4
     rw [h2]
-    exact lqRecC2_hasLabel_of_model hmodel
+    exact lqRecC_hasLabel_of_model hmodel
   · omega
 
 theorem lq_rec_B2der
@@ -479,7 +440,7 @@ theorem lq_rec_B2der
     have hDsimple : IsSimpleGroup ↥D := eD.symm.isSimpleGroup
     have hDperf : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.2 hperfD
     have hZD : Subgroup.center ↥D = ⊥ :=
-      lqRecC2_center_eq_bot_of_simple_perfect (Group.isPerfect_def.1 hDperf)
+      center_eq_bot_of_simple_perfect_d4cls (Group.isPerfect_def.1 hDperf)
     have hfker : f.ker = ⊥ := le_bot_iff.mp (hZD ▸ hker)
     have hfinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).1 hfker
     let eR : ↥D ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
@@ -489,10 +450,10 @@ theorem lq_rec_B2der
     have hRperf : Group.IsPerfect ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
       Group.IsPerfect.ofSurjective (f := eR.toMonoidHom) eR.surjective
     have hZR : Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) = ⊥ :=
-      lqRecC2_center_eq_bot_of_simple_perfect (Group.isPerfect_def.1 hRperf)
+      center_eq_bot_of_simple_perfect_d4cls (Group.isPerfect_def.1 hRperf)
     let H : Subgroup (GL (Fin 2 ⊕ Fin 2) ↥K') := ⁅StatedSp 2 ↥K', StatedSp 2 ↥K'⁆
     obtain ⟨eL⟩ := nonempty_largeEvenProj_equiv_of_card_two (K := ↥K') hcard H
-    obtain ⟨eC⟩ := nonempty_commutator_subgroup_equiv (StatedSp 2 ↥K')
+    obtain ⟨eC⟩ := commutator_subgroup_equiv (StatedSp 2 ↥K')
     let eZ : ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ≃*
         ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=

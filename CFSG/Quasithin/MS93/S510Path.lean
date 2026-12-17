@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S5B57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -191,13 +192,13 @@ theorem exists_step_sel (h : PUHyp M T L) (hb : 4 < critDist (puAmalgam h.le))
     · exact ⟨x⁻¹ * g'⁻¹, mul_mem (inv_mem hxst) (inv_mem hg'), by rw [mul_smul]⟩
   set μ := g • μ₀ with hμdef
   have hμγ : (puAmalgam h.le).treeGraph.dist μ γ = 2 := by
-    have h1 := dist_smul _ t₀ (geo _ (baseA (puAmalgam h.le)) (g⁻¹ • γ') 2) (baseA _)
+    have h1 := PU.dist_smul _ t₀ (geo _ (baseA (puAmalgam h.le)) (g⁻¹ • γ') 2) (baseA _)
     rw [(mem_stab _).1 ht₀] at h1
-    rw [hμdef, hγ, dist_smul, hμ₀t, h1, tdist_comm, dist_geo _ (by omega)]
+    rw [hμdef, hγ, PU.dist_smul, hμ₀t, h1, tdist_comm, dist_geo _ (by omega)]
   have hμM : IsMVtx _ μ := by
-    rw [hμdef, hμ₀t, isMVtx_smul, isMVtx_smul,
+    rw [hμdef, hμ₀t, PU.isMVtx_smul, PU.isMVtx_smul,
       isMVtx_geo _ (show 2 ≤ (puAmalgam h.le).treeGraph.dist (baseA _) (g⁻¹ • γ') by omega)]
-    exact iff_of_true (isMVtx_baseA _) ⟨1, rfl⟩
+    exact iff_of_true (PU.isMVtx_baseA _) ⟨1, rfl⟩
   have hZμ : ¬ ZM _ μ ≤ Qv _ (geo _ γ' γ 2) := by
     rw [hμdef, e3, zm_smul, qv_smul, map_conj_le_map_conj_iff]
     exact hZμ₀

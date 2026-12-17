@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddAutFrames
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddLinearFrameMatrix
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitPermutationAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,25 +22,6 @@ open CFSG.ClassicalInvolution.WeakCT (blockSL)
 
 private abbrev linearProjFrame (F : Type) [Field F] (m tail : ℕ) : Type :=
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL (2 * m + 1 + 1 + tail) F
-
-private lemma exists_odd_orderOf_lift_local {H G' : Type*} [Group H] [Finite H] [Group G']
-    (ψ : H →* G') (b : H) (hodd : Odd (orderOf (ψ b))) :
-    ∃ k : ℕ, Odd (orderOf (b ^ k)) ∧ ψ (b ^ k) = ψ b := by
-  have hN : orderOf b ≠ 0 := (orderOf_pos b).ne'
-  obtain ⟨e, m, hm, hNm⟩ := Nat.exists_eq_two_pow_mul_odd hN
-  have hcop : Nat.Coprime (2 ^ e) (orderOf (ψ b)) := Nat.Coprime.pow_left e
-    (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨k, hk1, hk2⟩ := Nat.chineseRemainder hcop 0 1
-  refine ⟨k, ?_, ?_⟩
-  · have hdvd : 2 ^ e ∣ k := (Nat.modEq_zero_iff_dvd.mp hk1)
-    obtain ⟨l, rfl⟩ := hdvd
-    have h1 : (b ^ (2 ^ e * l)) ^ m = 1 := by
-      rw [← pow_mul, show 2 ^ e * l * m = 2 ^ e * m * l by ring, pow_mul, ← hNm,
-        pow_orderOf_eq_one, one_pow]
-    exact Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one h1)
-  · rw [map_pow]
-    have h1 : (ψ b) ^ k = (ψ b) ^ 1 := (pow_eq_pow_iff_modEq).mpr hk2
-    rw [h1, pow_one]
 
 private lemma linearFrameBlock_map_mulEquiv_sl2 {F : Type} [Field F] [Finite F] {X : Type}
     [Group X] {m tail : ℕ} (hm : 1 ≤ m) (ψ : SL(2 * m + 1 + 1 + tail, F) →* X)
@@ -62,36 +44,6 @@ private lemma linearFrameBlock_map_mulEquiv_sl2 {F : Type} [Field F] [Finite F] 
     (x := (MonoidHom.ofInjective hι).symm ((MulEquiv.subgroupCongr hrange.symm) z))
   rw [MulEquiv.apply_symm_apply] at h
   exact h.symm.trans (MulEquiv.subgroupCongr_apply hrange.symm z)
-
-private lemma exists_sylow_sl2_of_isSylowOf_frame {F : Type} [Field F] {X : Type} [Group X]
-    [Finite X] {J Q : Subgroup X} (e : ↥J ≃* SL(2, F))
-    (hQ : CFSG.ABGLocalTools.IsSylowOf 2 Q J) :
-    ∃ Q' : Sylow 2 SL(2, F), ∀ A ∈ (Q' : Subgroup SL(2, F)),
-      ∃ z : ↥J, (z : X) ∈ Q ∧ e.toMonoidHom z = A := by
-  obtain ⟨T, hT⟩ := hQ
-  let Q' : Sylow 2 SL(2, F) := T.mapSurjective (f := e.toMonoidHom) e.surjective
-  have hQ'coe : (Q' : Subgroup SL(2, F)) = (T : Subgroup ↥J).map e.toMonoidHom :=
-    Sylow.coe_mapSurjective e.surjective T
-  refine ⟨Q', fun A hA => ?_⟩
-  rw [hQ'coe] at hA
-  obtain ⟨z, hzT, hzA⟩ := Subgroup.mem_map.mp hA
-  exact ⟨z, hT ▸ Subgroup.mem_map_of_mem J.subtype hzT, hzA⟩
-
-private lemma mem_normalizer_conj_of_map_eq {G : Type*} [Group G] {H K : Subgroup G} {c w : G}
-    (hw : K.map (MulAut.conj w).toMonoidHom = K)
-    (hK : H = K.map (MulAut.conj c⁻¹).toMonoidHom) :
-    c⁻¹ * w * c ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, hK, Subgroup.map_map]
-  have hcomp : (MulAut.conj (c⁻¹ * w * c)).toMonoidHom.comp
-      (MulAut.conj c⁻¹).toMonoidHom =
-      (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj w).toMonoidHom := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
-    group
-  change K.map ((MulAut.conj (c⁻¹ * w * c)).toMonoidHom.comp
-    (MulAut.conj c⁻¹).toMonoidHom) = K.map ((MulAut.conj c⁻¹).toMonoidHom)
-  rw [hcomp, ← Subgroup.map_map]
-  rw [hw]
 
 private lemma toGL_slConjugation_frame {F : Type} [Field F] {n : ℕ} (A : GL (Fin n) F)
     (g : SL(n, F)) :
@@ -210,7 +162,7 @@ private theorem normSylowIn_projectiveSL_frame {F : Type} [Field F] [Finite F] {
       ∀ A ∈ (Q' : Subgroup SL(2, F)),
         ∃ z : ↥(Jf k), (z : linearProjFrame F m tail) ∈
           (P : Subgroup (linearProjFrame F m tail)) ⊓ Jf k ∧ (eJ k).toMonoidHom z = A :=
-    fun k => exists_sylow_sl2_of_isSylowOf_frame (eJ k) ((hJΔ k).2)
+    fun k => exists_sylow_sl2_of_isSylowOf (eJ k) ((hJΔ k).2)
   choose Q hQ using hQex
   have hQmem : ∀ (k : Fin (m + 1)) (A : SL(2, F)), A ∈ (Q k : Subgroup SL(2, F)) →
       ψc (blockSL F (2 * m + 1 + 1 + tail) 2 (2 * k.val) (by have := k.isLt; omega) A) ∈
@@ -230,7 +182,7 @@ private theorem normSylowIn_projectiveSL_frame {F : Type} [Field F] [Finite F] {
       exact hθp x (hPcoe ▸ hx.1)
   obtain ⟨A, hA⟩ := (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_linearAutGroup_iff
     (n := 2 * m + 1 + 1 + tail) (K := F)).mp hθD
-  obtain ⟨l, hAodd, hAeq⟩ := exists_odd_orderOf_lift_local
+  obtain ⟨l, hAodd, hAeq⟩ := exists_odd_pow_map_eq
     (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut (2 * m + 1 + 1 + tail) F) A
     (by rwa [hA])
   let A₁ : GL (Fin (2 * m + 1 + 1 + tail)) F := A ^ l

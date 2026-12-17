@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.M15Lift
 public import CFSG.Quasithin.MS93.S5BEqv
 public import CFSG.Quasithin.MS93.S5BNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -113,7 +116,7 @@ omit [Finite G] in
 theorem imM_le_normalizer (hTM : T ≤ M) {K X : Subgroup G}
     (hKX : K ≤ Subgroup.normalizer (X : Set G)) :
     imM hTM K ≤ Subgroup.normalizer (imM hTM X : Set (puAmalgam hTM).Universal) := by
-  refine le_normalizer_of_map_conj_le ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le ?_
   rintro _ ⟨m, hm, rfl⟩ _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
   have hmx : (m : G) * x * (m : G)⁻¹ ∈ X :=
     (Subgroup.mem_normalizer_iff.1 (hKX (Subgroup.mem_subgroupOf.1 hm)) x).1
@@ -129,7 +132,7 @@ theorem le_normalizer_uq_inf_centralizer (h : PUHyp M T L) (hd : S5.IsSp4Data M 
   obtain ⟨c⟩ := MSP.nonempty_natCoord hd.2.2.2
   have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
   have hUn : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
-  refine le_normalizer_of_map_conj_le fun j hj => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun j hj => ?_
   rintro _ ⟨u, ⟨hu, huE⟩, rfl⟩
   have hju : j * u * j⁻¹ ∈ Uq M T L := (Subgroup.mem_normalizer_iff.1 (hUn (hJM hj)) u).1 hu
   refine ⟨hju, ?_⟩
@@ -152,16 +155,16 @@ theorem jOff_le_normalizer_baseA (h : PUHyp M T L) (hmin : PUMin M T L)
         Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) : Subgroup _) : Set _) := by
   have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
   rw [puAmalgam.qv_baseB] at hE
-  obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := exists_eq_imM h.le hE
+  obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := S5.exists_eq_imM h.le hE
   have hE₀2 : IsPGroup 2 E₀ := h.isPGroup.to_le hE₀T
   have hE₀O : ¬ E₀ ≤ pCoreOf 2 M := by
     intro hle
     apply hEQ
-    rw [qv_baseA_eq h]
+    rw [S5.qv_baseA_eq h]
     exact imM_mono h.le hle
   have hcard₀ : Nat.card ↥⁅Uq M T L, E₀⁆ ≤ 2 ^ k := by
     rw [uSub_baseA h, ← imM_commutator h.le (Uq_le h.L_le) hE₀M,
-      card_imM h.le (commutator_le_of_le (Uq_le h.L_le) hE₀M)] at hcard
+      S33.card_imM h.le (commutator_le_M (Uq_le h.L_le) hE₀M)] at hcard
     exact hcard
   obtain ⟨p, hp, -, hfix, hxP, -⟩ :=
     exists_point_of_card_commutator_le h hd hlift hE₀M hE₀2 hE₀O hcard₀
@@ -240,12 +243,12 @@ theorem jOff_le_normalizer (h : PUHyp M T L) (hmin : PUMin M T L)
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hγ hγε
   set E' := E.map (MulAut.conj g⁻¹).toMonoidHom with hE'
-  have hEE : E = E'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv E g).symm
+  have hEE : E = E'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj E g).symm
   rw [hEE] at hE hEQ hcard ⊢
   rw [qv_smul, map_conj_le_map_conj_iff] at hE hEQ
-  rw [uSub_smul h.le hLn, ← Subgroup.map_commutator, card_map_conj] at hcard
-  rw [jOff_smul h.le hLn, uSub_smul h.le hLn, PU.centralizer_map_mulEquiv,
-    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, normalizer_map_conj,
+  rw [uSub_smul h.le hLn, ← Subgroup.map_commutator, S5.card_map_conj] at hcard
+  rw [jOff_smul h.le hLn, uSub_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
+    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, burnsideJ4NP_normalizer_map_conj,
     map_conj_le_map_conj_iff]
   exact jOff_le_normalizer_baseA h hmin hb hd h54 hE hEQ hcard
 
@@ -254,3 +257,43 @@ end JFix
 end S5B
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S510
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G} {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
+
+public theorem lift_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
+    {m u : (puAmalgam h.le).Universal} (hm : m ∈ stab _ (baseA (puAmalgam h.le)))
+    (hu : u ∈ S5.uSub h.le L (baseA (puAmalgam h.le)))
+    (hc : m * u * m⁻¹ * u⁻¹ ∈ Subgroup.centralizer
+      (puTrans h.le L (baseA (puAmalgam h.le)) : Set (puAmalgam h.le).Universal)) :
+    m * u * m⁻¹ = u := by
+  have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
+  rw [puAmalgam.stab_baseA] at hm
+  rw [S5B.uSub_baseA h] at hu
+  rw [S5.puTrans_L_baseA h] at hc
+  obtain ⟨m₀, -, rfl⟩ := hm
+  obtain ⟨u₀, hu₀, rfl⟩ := hu
+  have hu₀' : (u₀ : G) ∈ Uq M T L := Subgroup.mem_subgroupOf.1 hu₀
+  have hcL : (m₀ : G) * u₀ * (m₀ : G)⁻¹ * (u₀ : G)⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro l hl
+    have hlA : (puAmalgam h.le).ofA ⟨l, h.L_le hl⟩ ∈ imM h.le L :=
+      ⟨⟨l, h.L_le hl⟩, Subgroup.mem_subgroupOf.2 hl, rfl⟩
+    have h1 := Subgroup.mem_centralizer_iff.1 hc _ hlA
+    rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← map_mul] at h1
+    have h2 := congrArg Subtype.val ((puAmalgam h.le).ofA_injective h1)
+    simpa using h2
+  have h3 := hlift m₀ m₀.2 u₀ hu₀' hcL
+  rw [← map_inv, ← map_mul, ← map_mul]
+  congr 1
+  exact Subtype.ext (by simpa using h3)
+
+end CFSG.Quasithin.MS93.S510

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenSetup
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenPairB
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenKFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -14,31 +17,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem s716C_conjSubgroup_le {K V : Subgroup G} (hVK : V ≤ K) {a : G} (ha : a ∈ K) :
-    conjSubgroup V a ≤ K := by
-  intro y hy
-  have h1 : a * y * a⁻¹ ∈ V := Quasithin.mem_conjSubgroup_iff.mp hy
-  have h2 : a * y * a⁻¹ ∈ K := hVK h1
-  have h3 : y = a⁻¹ * (a * y * a⁻¹) * a := by group
-  rw [h3]
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ ha) h2) ha
-
-theorem s716C_isMulCommutative_sup {Q : Type*} [Group Q] {A B : Subgroup Q}
-    (hA : IsMulCommutative ↥A) (hB : IsMulCommutative ↥B)
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsMulCommutative ↥(A ⊔ B) := by
-  have hle : (A ⊔ B : Subgroup Q) ≤ Subgroup.centralizer ((A ⊔ B : Subgroup Q) : Set Q) := by
-    rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure, Subgroup.closure_le]
-    intro t ht
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro u hu
-    rcases ht with ht | ht <;> rcases hu with hu | hu
-    · exact setLike_mul_comm hu ht
-    · exact (hAB t ht u hu).symm
-    · exact hAB u hu t ht
-    · exact setLike_mul_comm hu ht
-  exact ⟨⟨fun x y => Subtype.ext (Subgroup.mem_centralizer_iff.mp (hle x.2) y y.2).symm⟩⟩
 
 omit [Finite G] in
 theorem exists_good_conjugates (hF : PSUThreeRootFacts) {K V X : Subgroup G} (hVK : V ≤ K)
@@ -68,9 +46,9 @@ theorem exists_good_conjugates (hF : PSUThreeRootFacts) {K V X : Subgroup G} (hV
   obtain ⟨a, rfl⟩ := hψ g
   obtain ⟨b, rfl⟩ := hψ h
   have hVa : barSub K ψ (conjSubgroup V (a : G)) = conjSubgroup (barSub K ψ V) (ψ a) :=
-    barSub_conjSubgroup ψ V a
+    DichCfg.w16q_barSub_conjSubgroup ψ V a
   have hVb : barSub K ψ (conjSubgroup V (b : G)) = conjSubgroup (barSub K ψ V) (ψ b) :=
-    barSub_conjSubgroup ψ V b
+    DichCfg.w16q_barSub_conjSubgroup ψ V b
   have hVaK : conjSubgroup V (a : G) ≤ K := s716C_conjSubgroup_le hVK a.2
   have hVbK : conjSubgroup V (b : G) ≤ K := s716C_conjSubgroup_le hVK b.2
   have hsupL : barSub K ψ (V ⊔ conjSubgroup V (a : G)) =
@@ -89,7 +67,7 @@ theorem exists_good_conjugates (hF : PSUThreeRootFacts) {K V X : Subgroup G} (hV
       rw [← map_mul, ← map_mul]
       exact congrArg ψ (Subtype.ext h2)
     have : IsMulCommutative ↥(barSub K ψ V ⊔ conjSubgroup (barSub K ψ V) (ψ a)) :=
-      s716C_isMulCommutative_sup hRab.1 (isElemAbelian_conjSubgroup' hRab (ψ a)).1 hcomm
+      s716C_isMulCommutative_sup hRab.1 (Quasithin.conjSubgroup_isElemAbelian hRab (ψ a)).1 hcomm
     have htop := commutator_eq_top_of_isL2Gp hn2 hL2
     rw [(commutator_eq_bot_iff _).mpr this] at htop
     have hcard1 : Nat.card ↥(barSub K ψ V ⊔ conjSubgroup (barSub K ψ V) (ψ a)) = 1 := by

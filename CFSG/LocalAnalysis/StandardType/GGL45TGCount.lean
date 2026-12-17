@@ -1,13 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TGPairing
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
 namespace CFSG.StandardType.GGL45TG
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
-open GGL45TA (scalar_mem_center scalar_injective semi_apply)
+open GGL45TA (scalar_mem_center semi_apply)
 
 namespace GSetting
 
@@ -81,7 +82,7 @@ theorem card_E_mul_le (S : GSetting p q₀ d k D K ψ E) :
     have hsc : Matrix.GeneralLinearGroup.scalar (Fin d) (ζ ^ (i : ℕ)) =
         Matrix.GeneralLinearGroup.scalar (Fin d) (ζ ^ (i' : ℕ)) := mul_right_cancel hval
     have hd1 : 1 ≤ d := le_trans (by norm_num) S.three_le
-    have hii : ζ ^ (i : ℕ) = ζ ^ (i' : ℕ) := scalar_injective hd1 hsc
+    have hii : ζ ^ (i : ℕ) = ζ ^ (i' : ℕ) := scalar_injective_of_pos hd1 hsc
     have := hζ.pow_inj i.2 i'.2 hii
     exact Prod.ext rfl (Fin.ext this)
   calc Nat.card E * p = Nat.card (E × Fin p) := by rw [Nat.card_prod, Nat.card_fin]

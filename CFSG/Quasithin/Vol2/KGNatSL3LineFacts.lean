@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGNatSL3Line
 public import CFSG.Quasithin.Vol2.Ch11SecAFactsLine
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -13,7 +15,7 @@ open CFSG.Assembly.LowTwoRank (StatedSL)
 
 theorem vec3_decomp {K : Type} [Field K] (x : Fin 3 → K) (h2 : x 2 = 0) :
     x = x 0 • ![1, 0, 0] + x 1 • ![0, 1, 0] :=
-  vec3_eq (by simp) (by simp) (by simp [h2])
+  vec3_ext (by simp) (by simp) (by simp [h2])
 
 theorem map_one_of_mul {W : Type*} [CommGroup W] {U : Subgroup W} {θ : W → W}
     (hθ : ∀ u ∈ U, ∀ v ∈ U, θ (u * v) = θ u * θ v) : θ 1 = 1 := by
@@ -59,9 +61,9 @@ theorem factLineSL3_holds : Ch11.SecA.FactLineSL3 := by
       · rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
           ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, p01_mulVec,
           show (![(![1, 0, 0] : Fin 3 → K) 1, (![1, 0, 0] : Fin 3 → K) 0,
-            (![1, 0, 0] : Fin 3 → K) 2] : Fin 3 → K) = ![0, 1, 0] from vec3_eq rfl rfl rfl,
+            (![1, 0, 0] : Fin 3 → K) 2] : Fin 3 → K) = ![0, 1, 0] from vec3_ext rfl rfl rfl,
           hN1, p01_inv, p01_mulVec]
-        exact vec3_eq rfl rfl rfl
+        exact vec3_ext rfl rfl rfl
       · rw [show g * p01 K * ((p01 K)⁻¹ * N * p01 K) * (g * p01 K)⁻¹ = g * N * g⁻¹ by group]
       · rw [hu₁, Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, p01_mulVec]
         congr 2
@@ -111,7 +113,7 @@ theorem factLineSL3_holds : Ch11.SecA.FactLineSL3 := by
           blockSL_low_mulVec, ← Matrix.mulVec_sub, ← Matrix.mulVec_sub, ← Matrix.mulVec_add,
           ← g_ginv_mulVec g (f u), hx]
         congr 1
-        exact vec3_eq (by simp) (by simp) (by simp)
+        exact vec3_ext (by simp) (by simp) (by simp)
       obtain ⟨c₁, hc₁def⟩ : ∃ c, ((rho3 π (g * blockSL (sl2Up K) * g⁻¹) : ↥H) : MulAut W) v₁ *
           v₁⁻¹ = c := ⟨_, rfl⟩
       obtain ⟨c₂, hc₂def⟩ : ∃ c, ((rho3 π (g * blockSL (sl2Low K) * g⁻¹) : ↥H) : MulAut W) v₀ *

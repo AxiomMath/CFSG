@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item417ResProof
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
 import CFSG.RankThree.PartTwo.Sec11.Item119Used
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,16 +19,6 @@ open CFSG.RankThree.PartTwo.KFacts
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Assembly.RankThreeEven (projImage projSL)
 
-
-theorem zpowers_subgroupOf {G : Type*} [Group G] {N : Subgroup G} {x : G} (hx : x ∈ N) :
-    (Subgroup.zpowers x).subgroupOf N = Subgroup.zpowers (⟨x, hx⟩ : N) := by
-  ext y
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by rw [Subgroup.coe_zpow]; exact hk)⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, by rw [← hk, Subgroup.coe_zpow]⟩
 
 section Certs
 
@@ -88,7 +79,7 @@ theorem step430L3_holds : Step430L3 := by
   let eL : L' ≃* L := Subgroup.subgroupOfEquivOfLe hLN
   have hLq' : IsQuasisimple L' := LocalCores.isQuasisimple_of_mulEquiv eL.symm hL.1
   have hA' : Maximal (fun B : Subgroup N => CFSG.Assembly.IsElemAbelian 3 B) (A.subgroupOf N) :=
-    Sec11.maximal_subgroupOf_of_le (fun B hB hAB => hAmax.eq_of_ge hB hAB) hAmax.prop hAL
+    Sec13.RonanStep131b.maximal_subgroupOf_of_le (fun B hB hAB => hAmax.eq_of_ge hB hAB) hAmax.prop hAL
   have hcardA' : Nat.card (A.subgroupOf N) = 27 := by
     rw [← h27]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv
@@ -97,17 +88,17 @@ theorem step430L3_holds : Step430L3 := by
   have hcN : c ∈ N := hAL hcA
   have hcA' : (⟨c, hcN⟩ : N) ∈ A.subgroupOf N := Subgroup.mem_subgroupOf.mpr hcA
   have hca' : (⟨c, hcN⟩ : N) ∉ Subgroup.zpowers (⟨a, hAL haA⟩ : N) := by
-    rw [← zpowers_subgroupOf (hAL haA), Subgroup.mem_subgroupOf]
+    rw [← zpowers_subgroupOf_eq (hAL haA), Subgroup.mem_subgroupOf]
     exact hca
   have hBN : B ≤ N := (le_sup_right.trans hsup.le).trans hAL
   have hzcN : Subgroup.zpowers c ≤ N := Subgroup.zpowers_le.mpr hcN
   have hsup' : Subgroup.zpowers (⟨c, hcN⟩ : N) ⊔ B.subgroupOf N = A.subgroupOf N := by
-    rw [← zpowers_subgroupOf hcN, ← Subgroup.subgroupOf_sup hzcN hBN, hsup]
+    rw [← zpowers_subgroupOf_eq hcN, ← Subgroup.subgroupOf_sup hzcN hBN, hsup]
   have hinf' : Subgroup.zpowers (⟨c, hcN⟩ : N) ⊓ B.subgroupOf N = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
-    rw [← zpowers_subgroupOf hcN, Subgroup.mem_subgroupOf] at hx1
+    rw [← zpowers_subgroupOf_eq hcN, Subgroup.mem_subgroupOf] at hx1
     have : (x : G) ∈ Subgroup.zpowers c ⊓ B := ⟨hx1, Subgroup.mem_subgroupOf.mp hx2⟩
     rw [hinf, Subgroup.mem_bot] at this
     exact Subgroup.mem_bot.mpr (Subtype.ext this)
@@ -119,7 +110,7 @@ theorem step430L3_holds : Step430L3 := by
   have hWc' : Subgroup.normalizer ((A.subgroupOf N : Subgroup N) : Set N) ≤
       Subgroup.normalizer ((Subgroup.zpowers (⟨c, hcN⟩ : N) : Subgroup N) : Set N) := by
     intro n hn
-    rw [← zpowers_subgroupOf hcN, hnorm _ hzcN]
+    rw [← zpowers_subgroupOf_eq hcN, hnorm _ hzcN]
     exact hWc ((hnorm A hAL n).mp hn)
   have hWB' : Subgroup.normalizer ((A.subgroupOf N : Subgroup N) : Set N) ≤
       Subgroup.normalizer ((B.subgroupOf N : Subgroup N) : Set N) := by
@@ -169,7 +160,7 @@ theorem step430L3_holds : Step430L3 := by
     exact false_of_slPi hK hq hLq'.1 e hA' hcardA' ha3' hAc' hpgl hnofield' hcA' hca' hsup' hinf'
       hWc' hWB' hRL' hR2' hAR' hRc' hR1'
   ·
-    have hiso' : IsoLThreePi L' p e := Res417.isoLThreePi_congr eL hPSL
+    have hiso' : IsoLThreePi L' p e := Sec14.isoLThreePi_of_mulEquiv148 eL hPSL
     obtain ⟨π, K, _, hK, hq, hq2, ⟨e₁⟩⟩ := exists_pslPi_model he hiso' hLq'
     have hθ₁ := aschbacherSolvableCore_eq_bot_proj hK hq hLq' e₁
     have : Group.IsPerfect L' := hLq'.1

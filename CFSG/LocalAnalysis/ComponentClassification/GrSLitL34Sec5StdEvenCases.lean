@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5StdEven
 public import CFSG.LocalAnalysis.OddStandard.ChildL34
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -28,14 +30,14 @@ theorem l34StandardEvenInput_of_cases
       rcases hRank G L (GlueL34.rankTwoHyp hS hrank)
         (GlueL34.statedClassicalModel_of_lieModel_psl34 h34) (GlueL34.oddCore_eq_bot hS) with
         hSuz | ⟨-, hHe⟩
-      · exact Or.inl (GlueL34.isSporadic_of_mulEquiv hX.symm hSuz)
-      · exact Or.inr (Or.inl (GlueL34.isSporadic_of_mulEquiv hX.symm hHe))
+      · exact Or.inl (RankTwoStandard.isSporadic_of_mulEquiv hX.symm hSuz)
+      · exact Or.inr (Or.inl (RankTwoStandard.isSporadic_of_mulEquiv hX.symm hHe))
     ·
       exact Or.inr (Or.inr (hEven G L hS h34 hev S hcyc))
     ·
       have hdvd : 20160 ∣ Nat.card G := by
-        have h := GlueL34.card_quotient_center_dvd L
-        rwa [GlueL34.card_eq_of_lieModel_psl34 h34] at h
+        have h := fstd_cq_dvd_card L
+        rwa [LieModel.card_psl_three_four h34] at h
       rcases StandardRecognition.quaternion_standard_recognition hCIT hS.nonab hstd S hn hSq
         with hlie | hM11 | hM12
       · exact (hOddLie G hlie L hstd h34).elim

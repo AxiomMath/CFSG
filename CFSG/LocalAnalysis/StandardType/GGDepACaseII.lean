@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.StandardType.GGRCAbsIrred
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomial
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomialHom
 public import CFSG.LocalAnalysis.StandardType.GGRCPermMonomial
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -17,15 +19,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nDB2a_cartan_adj (n : ℕ) {i j : Fin n}
-    (h : i.val + 1 = j.val ∨ j.val + 1 = i.val) (hne : i ≠ j) :
-    CartanMatrix.A n i j = -1 := by
-  simp only [CartanMatrix.A, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_left h]
-
-private theorem l05nDB2a_cartan_self (n : ℕ) (i : Fin n) : CartanMatrix.A n i i = 2 := by
-  simp [CartanMatrix.A]
 
 private theorem l05nDA2_data {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 11 ≤ N) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] [Module.Finite (ZMod p) V] {h : Fin (N - 1) → V}
@@ -113,7 +106,7 @@ private theorem l05nDA2_data {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 11 
         using hαa
     | some i =>
       have hA : ((CartanMatrix.A (N - 1) i i : ℤ) : ZMod p) = 2 := by
-        rw [l05nDB2a_cartan_self (N - 1) i]
+        rw [ggQ2xKDa_coeff_self (N - 1) i]
         simp
       simp only [αU, hU, Option.elim_some, LinearMap.comp_apply, Submodule.subtype_apply,
         F.pair i i, hA]
@@ -182,7 +175,7 @@ private theorem l05nDA2_data {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 11 
   have haSpan : ha ∈ Submodule.span (ZMod p) (Set.range h) := by
     simpa [hHdef] using hH
   obtain ⟨bcoef, hbcoef⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod p)).mp haSpan
-  have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hsum_ne : ∑ i : Fin (N - 1), bcoef i * αa (h i) ≠ 0 := by
     have hsum : ∑ i : Fin (N - 1), bcoef i * αa (h i) = αa ha := by
       rw [← hbcoef, map_sum]
@@ -194,7 +187,7 @@ private theorem l05nDA2_data {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 11 
   have hpair_self : ∀ i : Fin (N - 1), α i (h i) = 2 := by
     intro i
     have hA : ((CartanMatrix.A (N - 1) i i : ℤ) : ZMod p) = 2 := by
-      rw [l05nDB2a_cartan_self (N - 1) i]
+      rw [ggQ2xKDa_coeff_self (N - 1) i]
       simp
     rw [F.pair i i, hA]
   have hcne : α c ha ≠ 0 := by
@@ -215,11 +208,11 @@ private theorem l05nDA2_data {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 11 
       omega
     have hA1 : ((CartanMatrix.A (N - 1) (⟨k, hk⟩ : Fin (N - 1)) ⟨k + 1, hk1⟩ : ℤ) :
         ZMod p) = -1 := by
-      rw [l05nDB2a_cartan_adj (N - 1) (Or.inl rfl) hne]
+      rw [A_apply_of_adj (N - 1) (Or.inl rfl) hne]
       simp
     have hA2 : ((CartanMatrix.A (N - 1) (⟨k + 1, hk1⟩ : Fin (N - 1)) ⟨k, hk⟩ : ℤ) :
         ZMod p) = -1 := by
-      rw [l05nDB2a_cartan_adj (N - 1) (Or.inr rfl) hne.symm]
+      rw [A_apply_of_adj (N - 1) (Or.inr rfl) hne.symm]
       simp
     constructor
     · change α ⟨k, hk⟩ (h ⟨k + 1, hk1⟩) ≠ 0
@@ -437,7 +430,7 @@ private theorem l05nDA2_end {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 5 �
     (hrestr : ∀ v ∈ Submodule.span (ZMod p) (Set.range h), ra v = ρ (Equiv.swap a b) v) :
     False := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   obtain ⟨t, β, htH, hβt, hβ⟩ := ggDepA_perm_swap_refl hp hN F r hr ρ hρ hab
   have ht0 : t ≠ 0 := by
     intro h0
@@ -631,5 +624,80 @@ theorem ggDepA_caseII_false (hKG : GGReflClassLargeInput') {p N : ℕ} [Fact p.P
     exact h2.symm.trans h1
   exact l05nDA2_end hp (by omega) F r hr ra ha αa hra hαa hw hH hnt ρ hρ hρA hρx hab hrestr
 
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem l05nRK_root_form {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
+    [AddCommGroup V] [Module (ZMod p) V] {h : Fin (N - 1) → V}
+    {α : Fin (N - 1) → Module.Dual (ZMod p) V} {x : V} (F : GGDepAFrame p N h α x)
+    (r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)) (hr : ∀ i v, r i v = v - α i v • h i)
+    (ra : V ≃ₗ[ZMod p] V) (ha : V) (αa : Module.Dual (ZMod p) V)
+    (hra : ∀ v, ra v = v - αa v • ha) (hαaha : αa ha = 2) (hαax : αa x ≠ 0)
+    (hnt : ∀ g ∈ Subgroup.closure (Set.range r ∪ {ra}),
+      ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ∀ w, g (g w - w) = g w - w))
+    (hno : ∀ c, αa (h c) = 0) :
+    (∃ f : Module.Dual (ZMod p) V, f x = 2 ∧ ∀ w, ra w = w - f w • x) ∧
+      ∀ c, r c * ra = ra * r c := by
+  classical
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
+  have hαcc : ∀ c, α c (h c) = 2 := fun c => by simpa [CartanMatrix.A] using F.pair c c
+  have h0c : ∀ c, α c ha = 0 := fun c =>
+    ggDepA_pair_zero_symm (p := p) hp2 (Subgroup.closure (Set.range r ∪ {ra})) hnt
+      (rc := ra) (ra := r c) (hc := ha) (ha := h c)
+      (αc := αa) (αa := α c)
+      (hrc := Subgroup.subset_closure (Or.inr rfl))
+      (hra := Subgroup.subset_closure (Or.inl ⟨c, rfl⟩))
+      (hc' := fun v => hra v) (ha' := fun v => hr c v)
+      (hαc := hαaha) (hαa := hαcc c) (h0 := hno c)
+  have hcomm : ∀ c, r c * ra = ra * r c := fun c =>
+    l05nTR_refl_mul_comm (rc := r c) (ra := ra) (hc := h c) (ha := ha)
+      (αc := α c) (αa := αa) (hc' := fun v => hr c v) (ha' := fun v => hra v)
+      (h0c := h0c c) (h0a := hno c)
+  have hx_fix : ∀ c, r c x = x := fun c => by rw [hr c, F.x_ker c, zero_smul, sub_zero]
+  have hrax : ∀ c, α c (ra x) = 0 := fun c => by
+    have hfixc : r c (ra x) = ra x := by
+      have hh := congrArg (fun e : V ≃ₗ[ZMod p] V => e x) (hcomm c)
+      simp only [mul_apply_eq_comp] at hh
+      rw [hh, hx_fix c]
+    have hsub : ra x - α c (ra x) • h c = ra x := by
+      rw [← hr c (ra x)]
+      exact hfixc
+    have hsm : α c (ra x) • h c = 0 := sub_eq_self.mp hsub
+    have hcne : h c ≠ 0 := by
+      intro h0
+      apply h2
+      rw [← hαcc c, h0, map_zero]
+    exact (smul_eq_zero.mp hsm).resolve_right hcne
+  obtain ⟨lam, hlam⟩ := Submodule.mem_span_singleton.mp (F.fix (ra x) hrax)
+  have hha : αa x • ha = (1 - lam) • x := by
+    have hh := hra x
+    rw [← hlam] at hh
+    have hsum : lam • x + αa x • ha = x := eq_sub_iff_add_eq.mp hh
+    have h3 : αa x • ha = x - lam • x := by
+      rw [eq_sub_iff_add_eq, add_comm]
+      exact hsum
+    rw [h3, sub_smul, one_smul]
+  let mu : ZMod p := (1 - lam) / αa x
+  have hmu_eq : mu = (1 - lam) / αa x := rfl
+  have hha_mu : ha = mu • x := by
+    have key : (αa x)⁻¹ • (αa x • ha) = (αa x)⁻¹ • ((1 - lam) • x) := by rw [hha]
+    rw [smul_smul, inv_mul_cancel₀ hαax, one_smul, smul_smul] at key
+    rw [show (αa x)⁻¹ * (1 - lam) = mu by rw [hmu_eq, div_eq_mul_inv, mul_comm]] at key
+    exact key
+  have hmu : mu * αa x = 2 := by
+    have hh := congrArg αa hha_mu
+    rw [map_smul, smul_eq_mul, hαaha] at hh
+    exact hh.symm
+  refine ⟨⟨mu • αa, ?_, ?_⟩, hcomm⟩
+  · show (mu • αa) x = 2
+    rw [LinearMap.smul_apply, smul_eq_mul]
+    exact hmu
+  · intro w
+    rw [hra w, hha_mu, smul_smul, LinearMap.smul_apply, smul_eq_mul]
+    rw [mul_comm (αa w) mu]
 
 end CFSG.StandardType

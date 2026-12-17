@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.FanoLemmas
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_three_normalizing_of_a5 {D : Type*} [Group D] (e : D ≃* A5) (U 
   obtain ⟨x, hxU, hx1, -⟩ := Fano.exists_mem_ne_of_card_four hU 1 1
   obtain ⟨y, hyU, hy1, hyx⟩ := Fano.exists_mem_ne_of_card_four hU 1 x
   have hcomm : x * y = y * x :=
-    Fano.mul_comm_of_mul_self_eq_one (hsq x hxU) (hsq y hyU) (hsq _ (mul_mem hxU hyU))
+    comm_of_sq_eq_one (hsq x hxU) (hsq y hyU) (hsq _ (mul_mem hxU hyU))
   obtain ⟨r', hr3', hr1', hr2'⟩ := Fano.a5_exists_three_cycle (e x)
     (by rw [← map_mul, hsq x hxU, map_one]) (fun h => hx1 (e.injective (h.trans (map_one e).symm)))
     (e y) (by rw [← map_mul, hsq y hyU, map_one])

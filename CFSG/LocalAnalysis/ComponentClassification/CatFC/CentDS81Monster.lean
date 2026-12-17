@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentDS81Basic
 public import CFSG.Milestones.CL_LIT_Monster_existence_Griess_Conway
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -19,13 +20,13 @@ theorem monster_centralizer_thirteen {Y : Type} [Group Y] [Finite Y] [IsSimpleGr
   obtain ⟨ε⟩ : Nonempty (Y ≃* CFSG.Monster.Generated.Gmat) :=
     CFSG.Blueprint.NativeSporadic.MonsterModel.nonempty_mulEquiv_gmat_of_isSimpleGroup e
   have hGA : CFSG.Monster.Generated.Gmat = CFSG.Monster.Griess.AutO :=
-    CFSG.Blueprint.NativeSporadic.MonsterModel.gmat_eq_griess
+    CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   let φ : Y ≃* MGriess := ε.trans (CFSG.YGroups.Y443.griessEquivGmat hGA).symm
   have hE : MonsterExistenceStatement MGriess :=
     CFSG.Milestones.cl_lit_monster_existence_griess_conway
   obtain ⟨-, a, z, -, -, -, hcl, hA, hB, -⟩ := hE
   have hφu : orderOf (φ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
-  rw [card_centralizer_eq φ u]
+  rw [card_centralizer_congr φ u]
   rcases hcl (φ u) hφu with h | h
   · obtain ⟨-, hcenter, ⟨f⟩⟩ := hA (φ u) h
     have hZ : Nat.card (center ↥(cent (φ u))) = 2 := by

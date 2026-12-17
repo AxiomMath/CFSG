@@ -85,7 +85,7 @@ theorem lieCoverRankHighLin_aux (hGA : CFSG.Open.GriessAllModelsStatement) {L : 
     have hn : 4 ≤ n := by omega
     refine ⟨hup, ?_⟩
     have hmm : CFSG.Models.LieModel (StatedProj (StatedSL n K)) .PSL n r f :=
-      Multiplier.lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK,
+      Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK,
         ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hfin, hcard⟩ := Multiplier.finite_and_card_hopf hGA hmm
     have hdv : (genericOrders .PSL n r f).1 ∣
@@ -116,7 +116,7 @@ theorem lieCoverRankHighLin_aux (hGA : CFSG.Open.GriessAllModelsStatement) {L : 
     have hn : 4 ≤ n := by omega
     refine ⟨hup, ?_⟩
     have hmm : CFSG.Models.LieModel (StatedProj (StatedSU n (r ^ f) K)) .PSU n r f :=
-      Multiplier.lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK,
+      Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK,
         ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hfin, hcard⟩ := Multiplier.finite_and_card_hopf hGA hmm
     have hdv : (genericOrders .PSU n r f).1 ∣

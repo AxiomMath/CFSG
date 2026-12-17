@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.AutSU2
 public import CFSG.ClassicalInvolution.WeakCT.Torus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -62,16 +65,6 @@ theorem coe_fieldAutSL (ψ : K ≃+* K) (d : ℕ) (A : SL(d, K)) :
 theorem coe_conjSL {d : ℕ} (g g' : Matrix (Fin d) (Fin d) K) (h : g * g' = 1) (A : SL(d, K)) :
     ((conjSL g g' h A : SL(d, K)) : Matrix (Fin d) (Fin d) K) = g * A * g' :=
   rfl
-
-theorem transposeSL_mul {d : ℕ} (A B : SL(d, K)) :
-    (A * B).transpose = B.transpose * A.transpose :=
-  Subtype.ext (Matrix.transpose_mul _ _)
-
-theorem transposeSL_one {d : ℕ} : (1 : SL(d, K)).transpose = 1 :=
-  Subtype.ext Matrix.transpose_one
-
-theorem transposeSL_transpose {d : ℕ} (A : SL(d, K)) : A.transpose.transpose = A :=
-  Subtype.ext (Matrix.transpose_transpose _)
 
 theorem transposeSL_inv {d : ℕ} (A : SL(d, K)) : (A.transpose)⁻¹ = (A⁻¹).transpose :=
   inv_eq_of_mul_eq_one_right (by rw [← transposeSL_mul, inv_mul_cancel, transposeSL_one])
@@ -322,14 +315,6 @@ theorem map_torusHom (ψ : K ≃+* K) (s : Kˣ) :
 
 variable [Finite K]
 
-theorem exists_unit_sq_ne_one (hK : 4 ≤ Nat.card K) : ∃ s : Kˣ, s ^ 2 ≠ 1 := by
-  by_contra! h
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (h g)
-  have h3 : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
-
 theorem map_B23_eq (β : SL(3, K) ≃* SL(3, K))
     (h : ∀ C : SL(2, K), β (blockSL K 3 2 1 (by omega) C) ∈ B23 K) :
     (B23 K).map β.toMonoidHom = B23 K := by
@@ -345,7 +330,7 @@ theorem exists_extend (hK : 4 ≤ Nat.card K) (α : SL(2, K) ≃* SL(2, K))
       (∀ A, β (blockSL K 3 2 0 (by omega) A) = blockSL K 3 2 0 (by omega) (α A)) ∧
         (B23 K).map β.toMonoidHom = B23 K := by
   obtain ⟨G, ψ, hG⟩ := CFSG.ClassicalInvolution.Phan.exists_toGL_eq_conj_map α
-  obtain ⟨s₀, hs₀⟩ := exists_unit_sq_ne_one hK
+  obtain ⟨s₀, hs₀⟩ := exists_unit_sq_ne_one_fin hK
   obtain ⟨t, ht⟩ : α (torusHom K s₀) ∈ diagTorus2 K := hα ⟨_, ⟨s₀, rfl⟩, rfl⟩
   have hGd := hG (torusHom K s₀)
   rw [← ht, map_torusHom] at hGd
@@ -400,3 +385,35 @@ theorem exists_extend (hK : 4 ≤ Nat.card K) (α : SL(2, K) ≃* SL(2, K))
 end Extend
 
 end CFSG.ClassicalInvolution.WeakCT
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.SpAdapt
+open Matrix
+open CFSG.ClassicalInvolution.WeakCT (diagConj2)
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem diagConj2_coe_neg_one (s : SL(2, F)) :
+    ((diagConj2 (-1) 1 s : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
+      Matrix.diagonal ![(-1 : F), 1] * (s : Matrix (Fin 2) (Fin 2) F) *
+        Matrix.diagonal ![(-1 : F), 1] := by
+  rw [CFSG.ClassicalInvolution.WeakCT.coe_diagConj2]
+  simp
+
+end CFSG.ClassicalInvolution.RouteD.SpAdapt
+
+namespace CFSG.ClassicalInvolution.Generic
+open Matrix
+open CFSG.ClassicalInvolution.WeakCT
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem diagConj2_torusHom (a b s : Fˣ) : diagConj2 a b (torusHom F s) = torusHom F s := by
+  apply sl_eq
+  rw [coe_diagConj2, coe_torusHom]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Matrix.diagonal_apply] <;> field_simp
+
+end CFSG.ClassicalInvolution.Generic

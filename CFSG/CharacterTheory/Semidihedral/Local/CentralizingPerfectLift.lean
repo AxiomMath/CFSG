@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.LayerCoveringCentralizer
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.Semidihedral.Local
 
 open CFSG.Open CFSG.Semidihedral.ActualSimpleLayerLocalPackage
   CFSG.Wreathed.PrimewisePerfectLift
-
-theorem mul_pow_orderOf_eq_of_involution {X : Type*} [Group X] {t a : X} (ht : t ^ 2 = 1)
-    (hta : Commute t a) (hd : Odd (orderOf a)) : (t * a) ^ orderOf a = t := by
-  rw [hta.mul_pow, pow_orderOf_eq_one, mul_one]
-  obtain ⟨m, hm⟩ := hd
-  rw [hm, pow_succ, pow_mul, ht, one_pow, one_mul]
 
 theorem all_local_prime_centralizer_covers_produce_actual_centralizing_perfect_lift {G : Type}
     [Group G] [Finite G] (n : ℕ) (hn : 4 ≤ n) (S0 : Sylow 2 G) (f0 : SemidihedralGroup n ≃* S0)
@@ -185,7 +180,7 @@ theorem all_local_prime_centralizer_covers_produce_actual_centralizing_perfect_l
     have htJ : tInC t ∈ J := by
       obtain ⟨j, hjJ, hj⟩ := hmapJ _ htY
       obtain ⟨a, haN, hja⟩ := (QuotientGroup.mk'_eq_mk' (N t)).mp hj.symm
-      have h := mul_pow_orderOf_eq_of_involution ht2 (htcent a) (hNord a haN)
+      have h := mul_pow_orderOf_eq_of_sq_eq_one ht2 (htcent a) (hNord a haN)
       rw [hja] at h
       rw [← h]
       exact J.pow_mem hjJ _

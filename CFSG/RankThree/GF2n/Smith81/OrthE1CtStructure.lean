@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
 import CFSG.RankThree.GF2n.Smith81.OrthE1Small
 import CFSG.RankThree.GF2n.Smith81.OrthE1KFLinear
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcClOrth
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -146,20 +149,14 @@ theorem form_invariant {V : Submodule K S.E} (hTS : S.IsTS V) {β : S.E →ₗ[K
   have hkV : k ∈ V := (beta_eq_zero_iff S hβ k).mp hβk
   have hsplit : σ ⟨g v, hgV v v.2⟩ = g (σ v) + k := by rw [hk]; abel
   have hgw : g (w : S.E) ∈ V := hgV _ w.2
-  rw [hsplit, map_add, LinearMap.add_apply, KFLin.B_isometry S hg,
-    KFLin.B_zero_of_isTS S hTS hkV hgw, add_zero]
+  rw [hsplit, map_add, LinearMap.add_apply, QSpace.B_isometry S hg,
+    QSpace.B_zero_of_ts S hTS hkV hgw, add_zero]
 
 end Lin
 
 section Scalar
 
 variable {K : Type} [Field K]
-
-theorem eq_one_of_sq_eq_one [CharP K 2] {s : K} (h : s * s = 1) : s = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (s - 1) ^ 2 = 0 := by linear_combination h + (1 - s) * h2
-  have : s - 1 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h3
-  exact sub_eq_zero.mp this
 
 theorem scalar_one_of {ι : Type} [Fintype ι] [DecidableEq ι] [CharP K 2]
     (Q : QuadraticForm K (ι → K)) (G A : Matrix ι ι K) (c0 : K)
@@ -202,7 +199,7 @@ theorem scalar_one_of {ι : Type} [Fintype ι] [DecidableEq ι] [CharP K 2]
     rcases mul_eq_zero.mp h3 with h4 | h4
     · linear_combination h4
     · exact absurd h4 hij
-  have hs1 : s = 1 := eq_one_of_sq_eq_one hsq
+  have hs1 : s = 1 := PartTwo.Census.eq_one_of_mul_self_eq_one hsq
   refine ⟨hs1, fun v => ?_⟩
   have := hQs v
   rw [hs1, one_smul] at this
@@ -230,9 +227,9 @@ theorem coordForm_dot (B : (ι → K) →ₗ[K] (ι → K) →ₗ[K] K) (a a' : 
 theorem gram_conj (B : (ι → K) →ₗ[K] (ι → K) →ₗ[K] K) (T : (ι → K) → (ι → K))
     (A : Matrix ι ι K) (hA : ∀ w, A *ᵥ w = T w) (hinv : ∀ a a', B (T a) (T a') = B a a') :
     Aᵀ * LinearMap.toMatrix₂' K B * A = LinearMap.toMatrix₂' K B := by
-  apply KFLin.matrix_eq_of_dotProduct
+  apply matrix_eq_of_dotProduct
   intro v w
-  rw [← KFLin.dotProduct_conj, hA, hA, ← coordForm_dot B (T v) (T w),
+  rw [← dotProduct_conj, hA, hA, ← coordForm_dot B (T v) (T w),
     ← coordForm_dot B v w]
   exact hinv v w
 
@@ -394,7 +391,7 @@ theorem gram_inv_of {G : Type} [Group G] {V : Submodule K S.E} (hTS : S.IsTS V)
     have ha' := hΘ ⟨c, hc⟩ (cV.symm a')
     rw [LinearEquiv.apply_symm_apply] at ha ha'
     unfold coordForm formBil
-    simp only [LinearMap.compl₁₂_apply, Submodule.coe_subtype, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, Submodule.coe_subtype, LinearEquiv.coe_toLinearMap]
     rw [← ha, ← ha', LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
     exact form_invariant S hTS hβ hσ (hO c hc) (hV c hc) (hβc c hc) (cV.symm a)
       (cV.symm a')
@@ -612,7 +609,7 @@ theorem unip_line {G : Type} [Group G] {S : QSpace K} {V : Submodule K S.E}
   let M : Matrix ι ι K := LinearMap.toMatrix' Mℓ
   have hMv : ∀ a, M *ᵥ a = Mℓ a := fun a => by
     simp only [M]
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   have hMl : ∀ a, Mℓ a = cV (αV (cV.symm a)) := fun a => rfl
   have hMcomm : ∀ g ∈ StatedOmega ⇑Q', M * (g : Matrix ι ι K) = (g : Matrix ι ι K) * M := by
     intro g hg
@@ -671,11 +668,6 @@ section Final
 
 variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem mat_eq_of_mulVec {A B : Matrix ι ι K} (h : ∀ w, A *ᵥ w = B *ᵥ w) : A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
 theorem theta_isom_of {G : Type} [Group G] [CharP K 2] {S : QSpace K} {V : Submodule K S.E}
     (hTS : S.IsTS V) {β : S.E →ₗ[K] S.E} (hβ : BetaProps S V β) {σ : V →ₗ[K] S.E}
     (hσ : ∀ v : V, β (σ v) = v) (hperp : ∀ e, (∀ v ∈ V, S.B e v = 0) → e ∈ V)
@@ -712,7 +704,7 @@ theorem theta_one_of {G : Type} [Group G] {S : QSpace K} {V : Submodule K S.E}
     (n : G) (hn : n ∈ C) (hfix : ∀ v ∈ V, ψ n v = v) : Θ ⟨n, hn⟩ = 1 := by
   apply Units.ext
   rw [Units.val_one]
-  apply mat_eq_of_mulVec
+  apply ext_mulVec
   intro w
   have h := hΘ ⟨n, hn⟩ (cV.symm w)
   rw [LinearEquiv.apply_symm_apply] at h
@@ -797,7 +789,7 @@ theorem ctStructure_of (hNK : E1NaturalKStatement) (hSplit : RtSplitStatement)
   have hhyp : AM.S.IsHyp := AM.glob.hyperbolic
   have hQH0 : Q ≤ H0 M Z := hc.Q_le_H0
   have hRH0 : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   have hNH0 : Nt M (LB M Q B) t ≤ H0 M Z := hNR.trans hRH0
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc hH.mem
   set R := Rt M (LB M Q B) t with hRdef
@@ -944,7 +936,7 @@ theorem ctStructure_of (hNK : E1NaturalKStatement) (hSplit : RtSplitStatement)
         Θ ⟨x, hXC hx⟩ = A := by
       intro x hx A hA
       apply Units.ext
-      apply mat_eq_of_mulVec
+      apply ext_mulVec
       intro w
       have h1 := hΘ ⟨x, hXC hx⟩ (cV.symm w)
       have h2 := hA (cV.symm w).1 (cV.symm w).2

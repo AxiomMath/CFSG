@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,23 +20,12 @@ theorem center_eq_bot_of_not_prime {G : Type*} [Group G] (hs : IsSimpleGroup G) 
     rw [hn] at hq
     exact hp hq
 
-theorem centralizer_map_subtype_eq {M : Type*} [Group M] (H : Subgroup M) (t : H) :
-    (centralizer ({t} : Set H)).map H.subtype = H ⊓ centralizer ({(t : M)} : Set M) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-    Subgroup.mem_inf]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, by simpa using hy⟩
-  · rintro ⟨hx, hxt⟩
-    exact ⟨⟨x, hx⟩, Subtype.ext hxt, rfl⟩
-
 theorem not_isPGroup_centralizer_of_inf {M : Type*} [Group M] {H : Subgroup M} (t : H)
     (h : ¬ IsPGroup 2 ↥(H ⊓ centralizer ({(t : M)} : Set M))) :
     ¬ IsPGroup 2 ↥(centralizer ({t} : Set H)) := by
   intro hP
   apply h
-  rw [← centralizer_map_subtype_eq]
+  rw [← CFSG.map_subtype_centralizer]
   exact hP.of_equiv (Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective)
 
 theorem not_isPGroup_centralizer_of_isConj {G : Type*} [Group G] {a t : G} (h : IsConj a t)
@@ -75,21 +65,6 @@ theorem forall_of_inner_reps {P : Type} [Group P] (hZ : center P = ⊥)
   refine forall_of_inner hZ hinn fun t ht => ?_
   obtain ⟨r, hr, hrt⟩ := hcov t ht
   exact not_isPGroup_centralizer_of_isConj hrt (hrep r hr)
-
-theorem mem_inner_of_odd_outer {G : Type*} [Group G]
-    (hodd : Odd (Nat.card (OuterAutomorphisms.Outer G))) {α : MulAut G} (hα : α ^ 2 = 1) :
-    α ∈ OuterAutomorphisms.inner G := by
-  set x : OuterAutomorphisms.Outer G := QuotientGroup.mk α
-  have hx2 : x ^ 2 = 1 := by rw [← QuotientGroup.mk_pow, hα, QuotientGroup.mk_one]
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-  have h2 : Odd (orderOf x) := Odd.of_dvd_nat hodd (orderOf_dvd_natCard x)
-  have h3 : orderOf x = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact h
-    · rw [h] at h2
-      exact absurd h2 (by decide)
-  rw [orderOf_eq_one_iff] at h3
-  exact (QuotientGroup.eq_one_iff α).mp h3
 
 theorem not_isPGroup_inf_centralizer_conj_of_normalizes {M : Type*} [Group M] {H : Subgroup M}
     {g : M} (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H) {t : M}

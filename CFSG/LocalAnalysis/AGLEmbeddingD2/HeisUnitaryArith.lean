@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.RankThree.PartOne.Q1327T.R8Homo
 public import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,24 +13,15 @@ namespace CFSG.AGLEmbeddingD2.HeisUnitary
 open CFSG.GroupTheory.WeirSylow CFSG.LieType.Universal.Unitary CFSG.Quasithin
   CFSG.LieType.BorelTits CFSG.Assembly.LowTwoRank
 
-theorem two_pow_mod_five_eq (f : ℕ) : 2 ^ f % 5 = 2 ^ (f % 4) % 5 := by
-  conv_lhs => rw [← Nat.div_add_mod f 4, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem two_pow_mod_five_cases (f : ℕ) :
     (f % 4 = 0 ∧ 2 ^ f % 5 = 1) ∨ (f % 4 = 1 ∧ 2 ^ f % 5 = 2) ∨
       (f % 4 = 2 ∧ 2 ^ f % 5 = 4) ∨ (f % 4 = 3 ∧ 2 ^ f % 5 = 3) := by
-  have h := two_pow_mod_five_eq f
+  have h := two_pow_mod_five f
   have hr : f % 4 < 4 := Nat.mod_lt _ (by norm_num)
   interval_cases hh : f % 4 <;> simp_all
 
 theorem five_dvd_two_pow_add_one_iff (f : ℕ) : 5 ∣ 2 ^ f + 1 ↔ f % 4 = 2 := by
   rcases two_pow_mod_five_cases f with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
-
-theorem not_five_dvd_two_pow (f : ℕ) : ¬ 5 ∣ 2 ^ f := fun h =>
-  absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_five Nat.prime_two).1
-    (Nat.prime_five.dvd_of_dvd_pow h)) (by norm_num)
 
 theorem orderOf_neg_two_pow_zmod_five_of_mod_two (f : ℕ) (h : f % 4 = 2) :
     orderOf (-(((2 ^ f : ℕ)) : ZMod 5)) = 1 := by

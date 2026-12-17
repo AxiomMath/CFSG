@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Sp4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -34,7 +36,7 @@ theorem pair_eq_one_of_scale_left (hcen : π.ker ≤ Subgroup.center E)
     have hadd : π (L (s + s')) = π (L s * L s') := by
       rw [map_mul, hL, hL, hL, add_smul, hρ]
     change ⁅L (s + s'), b⁆ = ⁅L s, b⁆ * ⁅L s', b⁆
-    rw [comm_eq_of_map_eq hcen hadd rfl, comm_mul_left_of_central (hc s')]
+    rw [comm_eq_of_map_eq hcen hadd rfl, LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hc s')]
     exact Subgroup.mem_center_iff.1 (hc s) _
   have hs : ∀ s, f (α * s) = f s := by
     intro s
@@ -82,13 +84,13 @@ theorem pair_eq_one_of_scalar (hcen : π.ker ≤ Subgroup.center E) (hπ : Funct
     intro x x' y
     apply Subtype.ext
     rw [Subgroup.coe_mul, hB, hB, hB, comm_eq_of_map_eq hcen (hadd x x') rfl,
-      comm_mul_left_of_central (hc x' y)]
+      LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hc x' y)]
     exact Subgroup.mem_center_iff.1 (hc x y) _
   have hadd₂ : ∀ x y y', B x (y + y') = B x y * B x y' := by
     intro x y y'
     apply Subtype.ext
     rw [Subgroup.coe_mul, hB, hB, hB, comm_eq_of_map_eq hcen rfl (hadd y y'),
-      comm_mul_right_of_central (hc x y')]
+      commutatorElement_mul_right_of_mem_center (hc x y')]
   have hinv : ∀ s : F, s ≠ 0 → ∀ x y, B (s • x) (s • y) = B x y := by
     intro s hs x y
     obtain ⟨g, hg⟩ := htor s hs

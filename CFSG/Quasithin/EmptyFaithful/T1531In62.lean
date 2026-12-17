@@ -66,7 +66,7 @@ theorem commutes_153 (h11 : StageLemma14111) (c : Ctx153 G T Mc M V₁ V₂ t)
     (hg : VZ T M ⊓ conjSubgroup (VZ T M) g ≠ ⊥) : ⁅VZ T M, conjSubgroup (VZ T M) g⁆ = ⊥ := by
   have hMN := c.hyp.le_normalizer
   have hab : ∀ a ∈ VZ T M, ∀ b ∈ VZ T M, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm c.hyp.elemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm c.hyp.elemAbelian ha hb
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro a ha
   refine Subgroup.mem_centralizer_iff.mpr fun b hb => ?_

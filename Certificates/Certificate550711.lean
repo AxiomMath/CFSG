@@ -26,7 +26,7 @@ theorem tablesGenCheck_holds : tablesGenCheck () = true := by
   have hX := lookups_of_pos enumX_repF.1 yfX_gens (by decide) ch550711pX
   have hN := lookups_of_pos enumN_repF.1 yfN_gens (by decide) ch550711pN
   have hH := lookups_of_pos enumH_repF.1 yfH_gens (by decide) ch550711pH
-  rw [tablesGenCheck, idxX0, idxN0, idxHhat, hX, hN, hH]
+  simp only [tablesGenCheck, idxX0, idxN0, idxHhat, hX, hN, hH]
   rfl
 
 end CertificateChecks.Batch550711

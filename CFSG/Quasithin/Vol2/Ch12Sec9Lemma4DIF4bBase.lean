@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,20 +14,6 @@ section Basic
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
 
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem zmod2_mul_self (c : ZMod 2) : c * c = c := by
-  rcases zmod2_cases c with rfl | rfl <;> decide
-
-theorem zmod2_add_self (c : ZMod 2) : c + c = 0 := by
-  rcases zmod2_cases c with rfl | rfl <;> decide
-
-theorem add_self_eq_zero' (v : W) : v + v = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := rfl
-  rw [← two_smul (ZMod 2) v, h2, zero_smul]
-
 theorem q_zero (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
     (hq : ∀ v w, q (v + w) = q v + q w + B v w) : q 0 = 0 := by
   have h := hq 0 0
@@ -35,8 +23,8 @@ theorem q_zero (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
 theorem B_self (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
     (hq : ∀ v w, q (v + w) = q v + q w + B v w) (v : W) : B v v = 0 := by
   have h := hq v v
-  rw [add_self_eq_zero', q_zero q B hq] at h
-  have h2 : q v + q v = 0 := zmod2_add_self _
+  rw [add_self_V, q_zero q B hq] at h
+  have h2 : q v + q v = 0 := two_add_self _
   linear_combination -h - h2
 
 theorem B_symm (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
@@ -81,7 +69,7 @@ theorem trLin_trLin (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
     simp only [map_add, LinearMap.add_apply, LinearMap.map_smul, LinearMap.smul_apply,
       smul_eq_mul, B_self q B hq u, mul_zero, add_zero]
   rw [trLin_apply B u x, trLin_apply B u (x + B x u • u), hB', add_assoc, ← add_smul,
-    zmod2_add_self, zero_smul, add_zero]
+    two_add_self, zero_smul, add_zero]
 
 @[expose] def trEquiv (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
     (hq : ∀ v w, q (v + w) = q v + q w + B v w) (u : W) : W ≃ₗ[ZMod 2] W :=
@@ -97,7 +85,7 @@ theorem trLin_q (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
     q (trLin B u x) = q x := by
   rw [trLin_apply, hq, q_smul q B hq, hu, map_smul, smul_eq_mul]
   have h2 : B x u * B x u + B x u * B x u = 0 := by
-    rw [zmod2_mul_self, zmod2_add_self]
+    rw [zmod2_mul_self, two_add_self]
   linear_combination h2
 
 theorem trEquiv_mem (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
@@ -145,11 +133,11 @@ theorem exists_nonsing_perp [FiniteDimensional (ZMod 2) W]
       intro w _
       have hw : w + B x w • a ∈ LinearMap.ker (B x) := by
         rw [LinearMap.mem_ker, map_add, map_smul, hxa, smul_eq_mul, mul_one]
-        exact zmod2_add_self _
+        exact two_add_self _
       have hmem := Submodule.add_mem_sup hw (Submodule.smul_mem _ (B x w)
         (Submodule.mem_span_singleton_self a))
       have hwe : w + B x w • a + B x w • a = w := by
-        rw [add_assoc, ← add_smul, zmod2_add_self, zero_smul, add_zero]
+        rw [add_assoc, ← add_smul, two_add_self, zero_smul, add_zero]
       rw [hwe] at hmem
       exact hmem
   have hAdim : 5 ≤ Module.finrank (ZMod 2) (LinearMap.ker (B x)) := by
@@ -169,10 +157,10 @@ theorem exists_nonsing_perp [FiniteDimensional (ZMod 2) W]
     intro w
     have hw : w + B x w • a ∈ LinearMap.ker (B x) := by
       rw [LinearMap.mem_ker, map_add, map_smul, hxa, smul_eq_mul, mul_one]
-      exact zmod2_add_self _
+      exact two_add_self _
     have h1 := hAAb y hyA _ hw
     have hwe : w + B x w • a + B x w • a = w := by
-      rw [add_assoc, ← add_smul, zmod2_add_self, zero_smul, add_zero]
+      rw [add_assoc, ← add_smul, two_add_self, zero_smul, add_zero]
     have hsplit : B y w = B y (w + B x w • a) + B y (B x w • a) := by
       rw [← map_add, hwe]
     have hsm : B y (B x w • a) = B x w * B y a := by
@@ -183,9 +171,9 @@ theorem exists_nonsing_perp [FiniteDimensional (ZMod 2) W]
     refine hB _ (fun w => ?_)
     rw [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, hpoint w]
     rw [mul_comm (B y a) (B x w)]
-    exact zmod2_add_self _
+    exact two_add_self _
   have hyc : y = B y a • x := by
-    calc y = (y + B y a • x) + B y a • x := by rw [add_assoc, add_self_eq_zero', add_zero]
+    calc y = (y + B y a • x) + B y a • x := by rw [add_assoc, add_self_V, add_zero]
       _ = B y a • x := by rw [hd, zero_add]
   rw [hyc]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)

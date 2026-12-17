@@ -73,8 +73,8 @@ theorem dvd_card_range_T (hzt : ∃ y : G, y * z * y⁻¹ = z * t) (hT : Nat.car
   have hker4 : Nat.card f.ker ≤ 4 := by
     have hle : f.ker.map T.subtype ≤ zpowers z ⊔ zpowers t := by
       rintro _ ⟨k, hk, rfl⟩
-      have hzmem : z ∈ zpowers z ⊔ zpowers t := mem_sup_left (mem_zpowers z)
-      have htmem : t ∈ zpowers z ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+      have hzmem : z ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_left (mem_zpowers z)
+      have htmem : t ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
       rcases h.C k k.2 (actOn_ker (h.T_le_normalizer hzt) hk) with h1 | h1 | h1 | h1
       · rw [Subgroup.coe_subtype, h1]
         exact one_mem _

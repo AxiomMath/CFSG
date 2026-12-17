@@ -5,6 +5,7 @@ public import CFSG.StronglyEmbedded.BenderSuzukiCenter
 public import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -237,3 +238,30 @@ theorem bender_suzuki_borel_full (a : ℕ) (ha : 1 ≤ a) :
 end
 
 end CFSG.Open
+
+end
+
+namespace CFSG.CGT.Timmesfeld75
+open CFSG.BenderSuzuki
+open Matrix
+
+public theorem isBenderGroup_of_mulEquiv_sz {K : Type*} [Group K] {a : ℕ} (ha : 1 ≤ a)
+    (e : K ≃* CFSG.Open.Sz a) : IsBenderGroup K := by
+  have hmodel : SzModel a = CFSG.Open.Sz a := CFSG.Models.benderSzModel_eq_sz a
+  exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr hmodel.symm))
+
+end CFSG.CGT.Timmesfeld75
+
+namespace CFSG.Timmesfeld.Bridge
+open CFSG.Open
+
+public theorem isBenderGroup_of_fusionIsBenderGroup {X : Type*} [Group X] (h : fusionIsBenderGroup X) :
+    CFSG.BenderSuzuki.IsBenderGroup X := by
+  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
+  · exact .isPSL2 f hf e
+  · have hmodel : CFSG.Theory.Comparator.PSU3Model f = PSU3 2 f := CFSG.Models.benderPSU3Model_eq_psu3 f
+    exact .isPSU3 f hf (e.trans (MulEquiv.subgroupCongr hmodel.symm))
+  · have hmodel : CFSG.Theory.Comparator.SzModel a = Sz a := CFSG.Models.benderSzModel_eq_sz a
+    exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr hmodel.symm))
+
+end CFSG.Timmesfeld.Bridge

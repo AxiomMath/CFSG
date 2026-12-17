@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.HexCoord
 public import CFSG.GH74.GLS.Stage4.HexD4Comm
 public import CFSG.GH74.GLS.Stage4.HexModelD4
 public import CFSG.GH74.GLS.Stage4.HexClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -162,10 +163,6 @@ theorem d4X_add
   rw [coe_d4X, Subgroup.coe_mul, coe_d4X, coe_d4X, d4Sgn_add, d43XE_add']
 
 
-theorem commute_of_val {H : Type*} [Group H] {S : Subgroup H} {a b : S}
-    (h : Commute (a : H) (b : H)) : Commute a b :=
-  Subtype.ext h.eq
-
 theorem d4Rel_model :
     D4Rel hσ (fun g : Σ i, d43Par σ i => d4X hσ g.1 g.2) where
   add i c d := d4X_add hσ i c d
@@ -219,7 +216,7 @@ theorem d4Rel_model :
   c13 s t := commute_of_val (by
     show Commute (d43XE σ 1 (-s)) (d43XE σ 3 (-t))
     rw [d43XE_one, d43XE_three]
-    exact d4g_commute13 _ _)
+    exact Timmesfeld.RankTwo.d43_commute13 _ _)
   c14 s t := commute_of_val (by
     show Commute (d43XE σ 1 (-s)) (d43XE σ 4 t)
     rw [d43XE_one, d43XE_four]
@@ -239,7 +236,7 @@ theorem d4Rel_model :
   c35 s t := commute_of_val (by
     show Commute (d43XE σ 3 (-s)) (d43XE σ 5 t)
     rw [d43XE_three, d43XE_five]
-    exact d4g_commute35 _ _)
+    exact Timmesfeld.RankTwo.d43_commute35 _ _)
   c45 s t := commute_of_val (by
     show Commute (d43XE σ 4 s) (d43XE σ 5 t)
     rw [d43XE_four, d43XE_five]

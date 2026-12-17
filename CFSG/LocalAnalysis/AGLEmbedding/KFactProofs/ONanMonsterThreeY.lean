@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCore
 public import CFSG.Sporadic.Bridge.Y443Split
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +43,7 @@ theorem closure_x_zero_mul :
     rw [x_inv] at h ⊢
     exact h
   have hnormalizer : ∀ j, x j ∈ Subgroup.normalizer (N : Set Y443) := fun j =>
-    mem_normalizer_closure_of_conj_mem_inv
+    CFSG.mem_normalizer_closure_of_conj
       (by rintro _ ⟨k, rfl⟩; exact hconj j k)
       (by rintro _ ⟨k, rfl⟩; exact hconj' j k)
   have hnormal : N.Normal := by

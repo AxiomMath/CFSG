@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Trans
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,41 +23,12 @@ section MainTransport
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem main_map_top (X : Subgroup G) : (⊤ : Subgroup X).map X.subtype = X := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, -, rfl⟩
-    exact y.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
-
-omit [Finite G] in
-theorem main_map_inf_cent {X L : Subgroup G} (hLX : L ≤ X) {x : G} (hx : x ∈ X) :
-    (L.subgroupOf X ⊓ Subgroup.centralizer ({(⟨x, hx⟩ : X)} : Set X)).map X.subtype =
-      L ⊓ Subgroup.centralizer ({x} : Set G) := by
-  have hC : (Subgroup.centralizer ({(⟨x, hx⟩ : X)} : Set X)).map X.subtype =
-      X ⊓ Subgroup.centralizer ({x} : Set G) :=
-    Y10F.map_centralizer_singleton_subtype ⟨x, hx⟩
-  rw [Subgroup.map_inf _ _ _ X.subtype_injective, Y10F.subgroupOf_map_subtype_of_le hLX, hC]
-  ext g
-  simp only [Subgroup.mem_inf]
-  exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, hLX h.1, h.2⟩⟩
-
-omit [Finite G] in
 theorem main_subgroupOf_inf_cent {X L : Subgroup G} (hLX : L ≤ X) {x : G} (hx : x ∈ X) :
     (L ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf X =
       L.subgroupOf X ⊓ Subgroup.centralizer ({(⟨x, hx⟩ : X)} : Set X) := by
   have hLC : L ⊓ Subgroup.centralizer ({x} : Set G) ≤ X := inf_le_left.trans hLX
   apply Subgroup.map_injective X.subtype_injective
-  rw [main_map_inf_cent hLX hx, Y10F.subgroupOf_map_subtype_of_le hLC]
-
-omit [Finite G] in
-theorem main_subgroupOf_zpowers {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    (Subgroup.zpowers x).subgroupOf X = Subgroup.zpowers (⟨x, hx⟩ : X) := by
-  have h : (Subgroup.zpowers (⟨x, hx⟩ : X)).map X.subtype = Subgroup.zpowers x :=
-    (MonoidHom.map_zpowers X.subtype _).trans rfl
-  rw [← h, Y10F.map_subtype_subgroupOf]
+  rw [main_map_inf_cent hLX hx, map_subgroupOf_subtype hLC]
 
 theorem main_nonInnDiag_subgroupOf {p : ℕ} {X L : Subgroup G} (hLX : L ≤ X) {x : G} (hx : x ∈ X)
     (h : NonInnDiag p x L) : NonInnDiag p (⟨x, hx⟩ : X) (L.subgroupOf X) := by
@@ -85,11 +60,6 @@ theorem main_fieldOn_subgroupOf {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (hLX
   rw [← he] at this
   simpa using this
 
-theorem main_card2_subgroupOf {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (hLX : L ≤ X) :
-    card2 p (L.subgroupOf X) = card2 p L := by
-  unfold card2
-  rw [Nat.card_congr (T156.pquotIsoOf hp (Subgroup.map_subgroupOf_eq_of_le hLX)).toEquiv]
-
 theorem main_centCard2_subgroupOf {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (hLX : L ≤ X) {x : G} (hx : x ∈ X)
     (hxn : x ∈ Subgroup.normalizer (L : Set G)) :
     centCard2 p (L.subgroupOf X) (⟨x, hx⟩ : X) = centCard2 p L x := by
@@ -119,7 +89,7 @@ theorem main_mem_centMod_subgroupOf {p : ℕ} {X K : Subgroup G} (hKX : K ≤ X)
     y ∈ centModSubgroup p (K.subgroupOf X) ↔ (y : G) ∈ centModSubgroup p K := by
   rw [← centMod_iff, ← centMod_iff]
   have h := T123C.centMod_map_iff X.subtype_injective p (K.subgroupOf X) y
-  rw [Y10F.subgroupOf_map_subtype_of_le hKX] at h
+  rw [map_subgroupOf_subtype hKX] at h
   exact h.symm
 
 omit [Finite G] in
@@ -156,13 +126,13 @@ theorem main_disj_transport {k : ℕ} {Q1 Q2 Q3 : TauCeti.CFSGIndex → Prop} {X
   obtain ⟨h1, h2, ⟨M', hM', hM'c⟩, hcard⟩ := h
   refine ⟨?_, ?_, ⟨M'.map X.subtype, ?_, ?_⟩, ?_⟩
   · have h1' := (T123C.catalogIs_pSimple_map_iff X.subtype_injective 3 (K.subgroupOf X) Q1).2 h1
-    rwa [Y10F.subgroupOf_map_subtype_of_le hKX] at h1'
+    rwa [map_subgroupOf_subtype hKX] at h1'
   · have h2' := (T123C.catalogIs_pSimple_map_iff X.subtype_injective 3 (L₁.subgroupOf X) Q2).2 h2
-    rwa [Y10F.subgroupOf_map_subtype_of_le hL₁X] at h2'
+    rwa [map_subgroupOf_subtype hL₁X] at h2'
   · rw [← main_map_inf_cent hL₁X hx₂]
     exact (T123C.glaPComponent_map_iff X.subtype_injective 3 _ _).2 hM'
   · exact (T123C.catalogIs_pSimple_map_iff X.subtype_injective 3 M' Q3).2 hM'c
-  · rw [← Y10F.card_subgroupOf hBX, hcard, main_card_inf_centModSubgroup hKX hBX]
+  · rw [← toAConfig_aux_card hBX, hcard, main_card_inf_centModSubgroup hKX hBX]
 
 end MainTransport
 
@@ -191,10 +161,10 @@ theorem i158Main_of_fact {G : Type} [Group G] [Finite G] (h : T158MainFact) :
   have hL2X : L₂ ≤ X := hL2.1.trans hKC2
   have hTop : GLAPComponent p (⊤ : Subgroup X) (K.subgroupOf X) := by
     have h1 := T123C.glaPComponent_map_iff X.subtype_injective p (⊤ : Subgroup X) (K.subgroupOf X)
-    rw [main_map_top X, Y10F.subgroupOf_map_subtype_of_le hKX] at h1
+    rw [map_top_subtype X, map_subgroupOf_subtype hKX] at h1
     exact h1.1 hK
   have hrk' : p ^ GLATwoLocalRank p ↥(⊤ : Subgroup X) ≤ Nat.card ↥(B.subgroupOf X) := by
-    rw [Y10F.card_subgroupOf hBX]
+    rw [toAConfig_aux_card hBX]
     have hmono : GLATwoLocalRank p ↥(⊤ : Subgroup X) ≤ GLATwoLocalRank p ↥X :=
       CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112b_twoLocalRank_le_of_injective hp
         (⊤ : Subgroup X).subtype (⊤ : Subgroup X).subtype_injective
@@ -206,22 +176,22 @@ theorem i158Main_of_fact {G : Type} [Group G] [Finite G] (h : T158MainFact) :
     rw [← main_subgroupOf_inf_cent hKX hx1X]
     have h1 := T123C.glaPComponent_map_iff X.subtype_injective p
       ((K ⊓ Subgroup.centralizer ({x₁} : Set G)).subgroupOf X) (L₁.subgroupOf X)
-    rw [Y10F.subgroupOf_map_subtype_of_le hKC1, Y10F.subgroupOf_map_subtype_of_le hL1X] at h1
+    rw [map_subgroupOf_subtype hKC1, map_subgroupOf_subtype hL1X] at h1
     exact h1.1 hL1
   have hL2' : GLAPComponent p (K.subgroupOf X ⊓ Subgroup.centralizer ({(⟨x₂, hx2X⟩ : X)} : Set X))
       (L₂.subgroupOf X) := by
     rw [← main_subgroupOf_inf_cent hKX hx2X]
     have h1 := T123C.glaPComponent_map_iff X.subtype_injective p
       ((K ⊓ Subgroup.centralizer ({x₂} : Set G)).subgroupOf X) (L₂.subgroupOf X)
-    rw [Y10F.subgroupOf_map_subtype_of_le hKC2, Y10F.subgroupOf_map_subtype_of_le hL2X] at h1
+    rw [map_subgroupOf_subtype hKC2, map_subgroupOf_subtype hL2X] at h1
     exact h1.1 hL2
   have hc1' : IsChevSimple 2 (PSimple p (L₁.subgroupOf X)) := by
     refine (T123C.isChevSimple_pSimple_map_iff X.subtype_injective 2 p (L₁.subgroupOf X)).1 ?_
-    rw [Y10F.subgroupOf_map_subtype_of_le hL1X]
+    rw [map_subgroupOf_subtype hL1X]
     exact hc1
   have hc2' : IsChevSimple 2 (PSimple p (L₂.subgroupOf X)) := by
     refine (T123C.isChevSimple_pSimple_map_iff X.subtype_injective 2 p (L₂.subgroupOf X)).1 ?_
-    rw [Y10F.subgroupOf_map_subtype_of_le hL2X]
+    rw [map_subgroupOf_subtype hL2X]
     exact hc2
   have hn12' : FGOn p (⟨x₁, hx1X⟩ : X) (L₂.subgroupOf X) := main_fgOn_subgroupOf hp hL2X hx1X hn12
   have hn21' : FGOn p (⟨x₂, hx2X⟩ : X) (L₁.subgroupOf X) := main_fgOn_subgroupOf hp hL1X hx2X hn21
@@ -245,12 +215,12 @@ theorem i158Main_of_fact {G : Type} [Group G] [Finite G] (h : T158MainFact) :
     have hTX : T ≤ X := hTG
     have hB' : B.subgroupOf X ≤ Subgroup.normalizer ((T.subgroupOf X : Subgroup X) : Set X) := by
       apply Y10F.le_normalizer_of_map_le
-      rw [Y10F.subgroupOf_map_subtype_of_le hBX, Y10F.subgroupOf_map_subtype_of_le hTX]
+      rw [map_subgroupOf_subtype hBX, map_subgroupOf_subtype hTX]
       exact hBT
     have key := hT (T.subgroupOf X) le_top ((Y10F.isPGroup_subgroupOf_iff hTX).2 hT2) hB'
     have hcomm : (⁅T.subgroupOf X, B.subgroupOf X⁆ : Subgroup X).map X.subtype = ⁅T, B⁆ := by
-      rw [Subgroup.map_commutator, Y10F.subgroupOf_map_subtype_of_le hTX,
-        Y10F.subgroupOf_map_subtype_of_le hBX]
+      rw [Subgroup.map_commutator, map_subgroupOf_subtype hTX,
+        map_subgroupOf_subtype hBX]
     rw [key, Subgroup.map_bot] at hcomm
     exact hcomm.symm
 

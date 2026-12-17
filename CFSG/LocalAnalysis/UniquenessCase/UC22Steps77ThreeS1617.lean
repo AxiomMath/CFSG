@@ -25,6 +25,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22FieldAutOddHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rTorus
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S219Three
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporRest
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -91,7 +93,7 @@ theorem s21_16_17_dataOfSetup
     (fun _ _ _ => trivial) (s21_12aFR34F2Sig_dataOfSetup hS hUC S) hEv
   have h212 := s21_12_dataOfSetup_of_l3PTwo_f2 hS hUC hC S h82 h207 h211 h3 h614 hL3PTwo hF2 T
   have h920J1 := PartOne.Section9.r920J1_dataOfSetup hSQ hSE5 hSE3 hK332 UCK.k32_holds
-    UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds hS S h82 h614
+    UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier hS S h82 h614
   have h17J := s21_17RJ1_of_three D T h211 h5 hn3 h6 hSg h8107 h920J1
     (pRank_seven_le_two_dataOfSetup hS hUC S)
   have h17RT := s21_17RT_of_s21_17RT2 h212 h869N hn3

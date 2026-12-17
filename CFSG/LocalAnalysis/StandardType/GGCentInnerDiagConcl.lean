@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfCentGroup
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGMarking
 public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,19 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 open CFSG.Open (StatedLieTag StatedClassicalModel)
-
-private theorem map_le_normalizer_iff {G H : Type} [Group G] [Group H]
-    (e : G →* H) (he : Function.Injective e) (E C : Subgroup G) :
-    E.map e ≤ Subgroup.normalizer (C.map e : Set H) ↔
-      E ≤ Subgroup.normalizer (C : Set G) := by
-  constructor
-  · intro h
-    have h' : E ≤ (Subgroup.normalizer (C.map e : Set H)).comap e :=
-      Subgroup.map_le_iff_le_comap.mp h
-    rwa [Subgroup.comap_normalizer_eq_of_le_range (Subgroup.map_le_range e C),
-      Subgroup.comap_map_eq_self_of_injective he] at h'
-  · intro h
-    exact (Subgroup.map_mono h).trans (Subgroup.le_normalizer_map e)
 
 private theorem largeEvenInduces_map_iff {G H : Type} [Group G] [Group H]
     (e : G →* H) (he : Function.Injective e) (E C : Subgroup G)
@@ -73,7 +61,7 @@ theorem ggE0Concl_map_iff {G H : Type} [Group G] [Group H] (e : G →* H)
     (he : Function.Injective e) (E₀ C₀ : Subgroup G) :
     GGE0Concl (E₀.map e) (C₀.map e) ↔ GGE0Concl E₀ C₀ := by
   let φc := C₀.equivMapOfInjective e he
-  have hnorm := map_le_normalizer_iff e he E₀ C₀
+  have hnorm := shapeAct_map_le_normalizer_iff e he E₀ C₀
   constructor
   · intro h
     refine ⟨hnorm.mp h.1, fun hm => ?_⟩
@@ -158,7 +146,7 @@ theorem ggE0Concl_inf_centralizer_of_injective {G U : Type} [Group G] [Group U] 
     GGE0Concl (G₀ ⊓ Subgroup.centralizer {ψ u}) C₀ := by
   have hmap : (Subgroup.centralizer ({u} : Set U)).map ψ =
       G₀ ⊓ Subgroup.centralizer {ψ u} := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective ψ hψ ⊤ u
+    have h := map_inf_centralizer_singleton ψ hψ ⊤ u
     rwa [top_inf_eq, ← MonoidHom.range_eq_map, hG₀] at h
   have hle : C₀ ≤ ψ.range :=
     hC₀.1.trans (hmap ▸ Subgroup.map_le_range ψ _)
@@ -176,7 +164,7 @@ theorem ggE0Concl_centralizer_of_mulEquiv {U V : Type} [Group U] [Group V] (e : 
     GGE0Concl (Subgroup.centralizer {u}) C := by
   have hmap : (Subgroup.centralizer ({u} : Set U)).map e.toMonoidHom =
       Subgroup.centralizer {e u} := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective e.toMonoidHom e.injective ⊤ u
+    have h := map_inf_centralizer_singleton e.toMonoidHom e.injective ⊤ u
     rwa [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at h
   exact ggE0Concl_of_mulEquiv ((Subgroup.equivMapOfInjective _ _ e.injective).trans
     (MulEquiv.subgroupCongr hmap)) hV hC
@@ -252,20 +240,6 @@ theorem ggE0Concl_of_isQuasisimple {G : Type} [Group G] {M : Subgroup G}
   exact ggE0Concl_of_inner (fun ε hε => ⟨ε, hε, fun _ _ => rfl⟩)
     (largeEvenMarking_inn_of_statedClassicalModel hM hmodel)
 
-theorem ggAutFixedSubgroup_mulAut_conj {H : Type*} [Group H] (s : H) :
-    ggAutFixedSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set H) := by
-  ext x
-  rw [mem_ggAutFixedSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have hx := congrArg (fun z : H => z * s) h
-    have h' : x * s = s * x := by
-      simpa only [mul_assoc, inv_mul_cancel, mul_one] using hx.symm
-    exact h'
-  · intro h
-    calc s * x * s⁻¹ = x * s * s⁻¹ := by rw [← h]
-      _ = x := by group
-
 theorem ggAutFixedSubgroup_inner_actor {H : Type*} [Group H]
     (hconj : Function.Injective (MulAut.conj : H →* MulAut H))
     {A : Subgroup (MulAut H)} (hA : (A : Set (MulAut H)) ⊆ LargeEvenInnSet H)
@@ -282,7 +256,7 @@ theorem ggAutFixedSubgroup_inner_actor {H : Type*} [Group H]
   classical
   have hfix : ggAutFixedSubgroup u = Subgroup.centralizer ({s} : Set H) := by
     rw [← hs]
-    exact ggAutFixedSubgroup_mulAut_conj s
+    exact D4Inner.four_ggAutFixed_conj s
   obtain ⟨hnorm, hmark⟩ := hdonor C hC
   have hnorm' : Subgroup.centralizer ({s} : Set H) ≤ Subgroup.normalizer (C : Set H) := hnorm
   have hconj_cent : ∀ t : H, MulAut.conj t ∈ A →

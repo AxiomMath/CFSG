@@ -11,12 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem injective_mk_comp_of_odd {A : Type} [Group A] (N : Subgroup A) [N.Normal]
     (hN : Odd (Nat.card N)) {f : QuaternionGroup 2 →* A} (hf : Function.Injective f) :
     Function.Injective ((QuotientGroup.mk' N).comp f) := by
@@ -51,7 +45,7 @@ theorem exists_injective_quotient_oddCore [Finite G] {I : Subgroup G}
       change Function.Injective (f.codRestrict I (fun g => hI ⟨g, rfl⟩))
       rw [MonoidHom.injective_codRestrict]
       exact hf
-    exact injective_mk_comp_of_odd (oddCore ↥I) (odd_card_oddCore' ↥I) hF
+    exact injective_mk_comp_of_odd (oddCore ↥I) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥I) hF
   · intro g
     rfl
 

@@ -59,11 +59,6 @@ private lemma l6m3_iform_smul_right
     iform (τ := .E8) x (c • y) = c * iform (τ := .E8) x y :=
   iform_smul_right (τ := .E8) c x y
 
-private lemma l6m3_iform_comm
-    (x y : Fin Tag.E8.rank → ℤ) :
-    iform (τ := .E8) x y = iform (τ := .E8) y x :=
-  iform_comm (τ := .E8) x y
-
 private lemma l6m3_iform_sum_left
     (a : Fin 8 → ℤ) (x : Fin 8 → Fin Tag.E8.rank → ℤ)
     (y : Fin Tag.E8.rank → ℤ) :
@@ -83,11 +78,6 @@ private lemma l6m3_iform_neg_left
     iform (τ := .E8) (-x) y = -iform (τ := .E8) x y := by
   rw [← neg_one_smul ℤ x, l6m3_iform_smul_left]
   ring
-
-private lemma l6m3_iform_neg_right
-    (x y : Fin Tag.E8.rank → ℤ) :
-    iform (τ := .E8) x (-y) = -iform (τ := .E8) x y := by
-  rw [l6m3_iform_comm, l6m3_iform_neg_left, l6m3_iform_comm]
 
 private lemma l6m3_iform_u
     (c : Fin 8 → Fin Tag.E8.rank → ℤ)
@@ -270,7 +260,7 @@ theorem e8_chain_extraVec
         _ = iform (τ := .E8) ((3 : ℤ) • b) ((3 : ℤ) • b) := by rw [l6m3_iform_smul_left]
         _ = iform (τ := .E8) (-U) (-U) := by rw [h3b]
         _ = iform (τ := .E8) U U := by
-              rw [l6m3_iform_neg_left, l6m3_iform_neg_right]
+              rw [l6m3_iform_neg_left, SeitzReduction.E8Pilot.iform_neg_right_E8]
               ring
     dsimp only [U] at h1
     rw [l6m3_iform_u_u c hg] at h1

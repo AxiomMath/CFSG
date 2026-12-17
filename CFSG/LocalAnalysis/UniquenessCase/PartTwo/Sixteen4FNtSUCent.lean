@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtSUPerm
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -62,7 +64,7 @@ theorem s16nt_su_cent {K : Type} [Field K] [Finite K] [CharP K 2] [Algebra (ZMod
     have hω3 : ω ^ 3 = 1 := by
       apply Units.ext
       rw [Units.val_pow_eq_pow_val]
-      simpa [ω] using s16nt_su_pow_three hK hω00
+      simpa [ω] using StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hω00
     have hω2_ne_one : ω ^ 2 ≠ 1 := by
       intro h
       have h1 : ω = 1 := by

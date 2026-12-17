@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelLUTransport
 public import CFSG.GH74.GLS.Stage2.Final.ModelOneClass
 public import CFSG.GH74.GLS.LU.Local.Setup
 public import CFSG.GH74.GLS.SP.Local.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,35 +17,14 @@ open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.LU.Local CFSG.GH74.GLS.Stage2.Fin
 
 variable {G H : Type} [Group G] [Group H]
 
-theorem mem_map_iff_symm (Φ : G ≃* H) (K : Subgroup G) (x : G) :
-    Φ x ∈ K.map Φ.toMonoidHom ↔ x ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem conj_map_comp (Φ : G ≃* H) (t : G) :
-    (MulAut.conj (Φ t)).toMonoidHom.comp Φ.toMonoidHom =
-      Φ.toMonoidHom.comp (MulAut.conj t).toMonoidHom := by
-  ext x; simp [map_mul]
-
 theorem swap_map (Φ : G ≃* H) {K₁ K₂ : Subgroup G} {t : G}
     (h : K₁.map (MulAut.conj t).toMonoidHom = K₂) :
     (K₁.map Φ.toMonoidHom).map (MulAut.conj (Φ t)).toMonoidHom = K₂.map Φ.toMonoidHom := by
-  rw [Subgroup.map_map, conj_map_comp, ← Subgroup.map_map, h]
-
-theorem normalizer_map (Φ : G ≃* H) {K : Subgroup G} {u : G}
-    (h : u ∈ Subgroup.normalizer (K : Set G)) :
-    Φ u ∈ Subgroup.normalizer ((K.map Φ.toMonoidHom : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro y
-  obtain ⟨x, rfl⟩ := Φ.surjective y
-  rw [mem_map_iff_symm]
-  have : Φ u * Φ x * (Φ u)⁻¹ = Φ (u * x * u⁻¹) := by simp [map_mul]
-  rw [this, mem_map_iff_symm]
-  exact h x
+  rw [Subgroup.map_map, conj_hom, ← Subgroup.map_map, h]
 
 theorem not_normalizer_of_map (Φ : G ≃* H) {K : Subgroup G} {s : G}
     (h : Φ s ∉ Subgroup.normalizer ((K.map Φ.toMonoidHom : Subgroup H) : Set H)) :
-    s ∉ Subgroup.normalizer (K : Set G) := fun hs => h (normalizer_map Φ hs)
+    s ∉ Subgroup.normalizer (K : Set G) := fun hs => h (s9g2_normalizer_map Φ hs)
 
 theorem luSyl_map [Finite G] [Finite H] (Φ : G ≃* H) {z : G} {S : Sylow 2 G} {S' : Sylow 2 H}
     (hS : (S' : Subgroup H) = (S : Subgroup G).map Φ.toMonoidHom) {K₁ K₂ : Subgroup G} {t u : G}
@@ -55,7 +38,7 @@ theorem luSyl_map [Finite G] [Finite H] (Φ : G ≃* H) {z : G} {S : Sylow 2 G} 
     obtain ⟨x, hx, rfl⟩ := hy
     exact ⟨x, hx, rfl⟩
   refine ⟨?_, ?_, hmem t h.t_mem, MonoidHom.map_isConj Φ.toMonoidHom h.t_conj, swap_map Φ h.t_swap,
-    hmem u h.u_mem, ?_, ?_, MonoidHom.map_isConj Φ.toMonoidHom h.u_conj, ?_, normalizer_map Φ h.u_norm,
+    hmem u h.u_mem, ?_, ?_, MonoidHom.map_isConj Φ.toMonoidHom h.u_conj, ?_, s9g2_normalizer_map Φ h.u_norm,
     ?_, ?_, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]; exact h.z_inv
   · have h1 := ((centerIs_iff _ _).1 h.z_cen).map_equiv Φ
@@ -144,11 +127,6 @@ theorem spSyl_map [Finite G] [Finite H] (Φ : G ≃* H) {z : G} {S : Sylow 2 G} 
       rw [h2]; exact Subgroup.card_map_of_injective Φ.injective
     rw [h1, h3]; exact h.index
 
-theorem inf_centralizer_map (Φ : G ≃* H) (E : Subgroup G) (u : G) :
-    (E ⊓ Subgroup.centralizer ({u} : Set G)).map Φ.toMonoidHom =
-      E.map Φ.toMonoidHom ⊓ Subgroup.centralizer ({Φ u} : Set H) := by
-  rw [Subgroup.map_inf _ _ _ Φ.injective, ModelLT.centralizer_map_equiv]
-
 theorem isCyclic_map_iff (Φ : G ≃* H) (X : Subgroup G) :
     IsCyclic ↥(X.map Φ.toMonoidHom) ↔ IsCyclic ↥X :=
   ⟨fun _ => isCyclic_of_surjective (subEquiv Φ X).symm.toMonoidHom (subEquiv Φ X).symm.surjective,
@@ -161,9 +139,9 @@ theorem luModelData_map [Finite G] [Finite H] (Φ : G ≃* H) {q : ℕ} {ε : �
   refine ⟨luComps_map Φ h.comps, luSyl_map Φ hS h.syl, h.eps, h.mod8, ?_, ?_, ?_⟩
   · rw [← card_pPrimeCore_centralizer_of_equiv Φ z]
     exact h.A0_dvd
-  · rw [← inf_centralizer_map]
+  · rw [← k1471n2_map_eq]
     exact (isCyclic_map_iff Φ _).2 h.H_cyc
-  · rw [← inf_centralizer_map, Nat.card_congr (subEquiv Φ _).toEquiv.symm]
+  · rw [← k1471n2_map_eq, Nat.card_congr (subEquiv Φ _).toEquiv.symm]
     exact h.H_card
 
 theorem spModelData_map [Finite G] [Finite H] (Φ : G ≃* H) {q : ℕ} {z : G} {S : Sylow 2 G}

@@ -11,6 +11,8 @@ import CFSG.RankThree.PartOne.KLC.D4OutCentral
 import CFSG.Quasithin.Vol2.Ch11SKFIto
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.RankThree.PartOne.MB3.OddOutOrthogonal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +39,7 @@ theorem hasNormalPComplement_of_quotient {G : Type*} [Group G] [Finite G] [hp : 
       rw [← hx, ← Subgroup.orderOf_coe]
       exact pow_orderOf_eq_one _
     have h1 : QuotientGroup.mk' H (x : G) = 1 :=
-      InputsMisc5.eq_one_of_pow_of_coprime (k := 1) hMc x.2
+      eq_one_of_pow_of_coprime (a := 1) hMc x.2
         (by rw [pow_one, ← map_pow, hxp, map_one])
     have h2 : (x : G) = 1 := hH _ ((QuotientGroup.eq_one_iff _).1 h1) hxp
     have h3 : x = 1 := Subtype.ext h2
@@ -334,15 +336,6 @@ section Arith
 theorem dvd_of_mul_eq {c d N p : ℕ} (hd : 0 < d) (h : c * d = N) (hpd : p * d ∣ N) : p ∣ c := by
   rw [← h] at hpd
   exact Nat.dvd_of_mul_dvd_mul_right hd hpd
-
-theorem three_dvd_mul_sq_sub_one (q : ℕ) : 3 ∣ q * (q ^ 2 - 1) := by
-  have h : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
-  rcases h with h | h | h
-  · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h) _
-  · refine Dvd.dvd.mul_left (Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq ?_)) _
-    rw [Nat.pow_mod, h]
-  · refine Dvd.dvd.mul_left (Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq ?_)) _
-    rw [Nat.pow_mod, h]
 
 theorem dvd_card_of_dvd_gcd_sub {c n q p : ℕ} (hn : 3 ≤ n)
     (h : c * Nat.gcd n (q - 1) = q ^ (n * (n - 1) / 2) * ∏ i ∈ Finset.Icc 2 n, (q ^ i - 1))

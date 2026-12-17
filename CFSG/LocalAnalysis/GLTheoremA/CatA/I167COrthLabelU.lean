@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultLie
 import CFSG.LocalAnalysis.StandardType.ChevTwoMarking
 import CFSG.Models.Blueprint
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S12.Inputs123
 
 public section
 
@@ -18,32 +20,6 @@ set_option linter.unusedSectionVars false
 
 
 
-private theorem i167COrth_label_isLnA_aux1 {S : Type} [Group S] {n : ℕ} (hn : 5 ≤ n)
-    (h : catalogIs S (isLnA n 2)) : CFSG.Blueprint.LieModel S .PSL n 2 1 := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  unfold isLnA at hi
-  rcases hi with hi | hs | hs | hs | hs
-  · cases i with
-    | cyclic p hp => simp [onLie] at hi
-    | alternating d hd => simp [onLie] at hi
-    | sporadic s => simp [onLie] at hi
-    | lie d =>
-      obtain ⟨t, hv⟩ := d
-      cases t with
-      | A r q =>
-        simp only [onLie, isLnEps] at hi
-        obtain ⟨hr, hq⟩ := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
-          (hq.trans (by norm_num))
-        have hm : CFSG.Models.LieModel S .PSL n 2 1 := by
-          simpa [h1, h2, hr] using CFSG.Models.lieModel_A r q hv e
-        exact CFSG.Models.LieModel.toBlueprint (by decide) hm
-      | _ => simp [onLie, isLnEps] at hi
-  · omega
-  · omega
-  · omega
-  · omega
-
 private theorem i167COrth_label_isLnA_aux2 {lab : GLALabel} {n : ℕ} (hn : 5 ≤ n)
     (hP : CFSG.StandardType.markTag lab = .PSL ∧ CFSG.StandardType.markRank lab = n ∧
       CFSG.StandardType.markChar lab = 2 ∧ CFSG.StandardType.markDeg lab = 1) :
@@ -54,22 +30,15 @@ private theorem i167COrth_label_isLnA_aux2 {lab : GLALabel} {n : ℕ} (hn : 5 �
       CFSG.StandardType.markChar, CFSG.StandardType.markDeg, canonLabel] at hP ⊢ <;>
     (try split_ifs at hP ⊢) <;> simp_all <;> omega
 
-private theorem i167COrth_label_isLnA_aux3 {X : Type} [Group X] {P : GLALabel → Prop}
-    (h : HasLabel X P) : ∃ lab : GLALabel, P lab ∧ HasLabel X (· = lab) := by
-  obtain ⟨hX, lab, hlam, hraw⟩ := h
-  obtain ⟨_, _, _, _, -, -, -, hS⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  exact ⟨lab, hS, hX, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
-
 theorem i167COrth_label_isLnA {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple X) {n : ℕ} (hn : 5 ≤ n)
     (h : catalogIs (X ⧸ Subgroup.center X) (isLnA n 2)) :
     ∃ lab : GLALabel, HasLabel X (fun l : GLALabel => l = lab) ∧ canonLabel lab = (⟨.A, n - 1, 1⟩ : GLALabel) := by
-  have hm := i167COrth_label_isLnA_aux1 hn h
+  have hm := exists_label_isLnA_aux1 hn h
   have hmark : HasLabel X (fun lab : GLALabel =>
       CFSG.StandardType.markTag lab = .PSL ∧ CFSG.StandardType.markRank lab = n ∧
         CFSG.StandardType.markChar lab = 2 ∧ CFSG.StandardType.markDeg lab = 1) :=
     CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hq.1 hm
-  obtain ⟨lab, hP, hLab⟩ := i167COrth_label_isLnA_aux3 hmark
+  obtain ⟨lab, hP, hLab⟩ := K1419.exists_label_of_marking_aux hmark
   exact ⟨lab, hLab, i167COrth_label_isLnA_aux2 hn hP⟩
 
 private theorem i167COrth_label_isUnA_aux1 {S : Type} [Group S] {m f : ℕ} (hf : 1 ≤ f)
@@ -85,9 +54,9 @@ private theorem i167COrth_label_isUnA_aux1 {S : Type} [Group S] {m f : ℕ} (hf 
     | twistedA r q =>
       simp only [onLie, isLnEps] at hi
       obtain ⟨hr, hq⟩ := hi
-      obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := f) hf hq
+      obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := f) hf hq
       have hm : CFSG.Models.LieModel S .PSU m 2 f := by
-        simpa [h1, h2, hr] using lieModel_twistedA' r q hv e
+        simpa [h1, h2, hr] using lieModel_twistedA_pp r q hv e
       exact CFSG.Models.LieModel.toBlueprint (by decide) hm
     | _ => simp [onLie, isLnEps] at hi
 
@@ -116,7 +85,7 @@ private theorem i167COrth_label_isUnA_aux3 {S : Type} [Group S] {f : ℕ} (hf : 
       | A r q =>
         simp only [onLie, isLnEps] at hi
         obtain ⟨hr, hq⟩ := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := f) hf hq
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := f) hf hq
         have hm : CFSG.Models.LieModel S .PSL 2 2 f := by
           simpa [h1, h2, hr] using CFSG.Models.lieModel_A r q hv e
         exact CFSG.Models.LieModel.toBlueprint (by decide) hm
@@ -129,7 +98,7 @@ private theorem i167COrth_label_isUnA_aux3 {S : Type} [Group S] {f : ℕ} (hf : 
       | alternating d hd =>
         have hd5 : d = 5 := hi
         subst hd5
-        exact CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e
+        exact OddStandard.Seitz77.lieModel_of_alt e
       | sporadic s => simp [isAltN] at hi
       | lie idx => simp [isAltN] at hi
     · have hf2 : f ≤ 2 := by
@@ -189,7 +158,7 @@ theorem i167COrth_label_isUnA {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple
           CFSG.StandardType.markTag lab = .PSL ∧ CFSG.StandardType.markRank lab = 2 ∧
             CFSG.StandardType.markChar lab = 2 ∧ CFSG.StandardType.markDeg lab = f) :=
         CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hq.1 hm
-      obtain ⟨lab, hP, hLab⟩ := i167COrth_label_isLnA_aux3 hmark
+      obtain ⟨lab, hP, hLab⟩ := K1419.exists_label_of_marking_aux hmark
       refine ⟨lab, hLab, ?_⟩
       rw [ite_eq_left rfl]
       exact i167COrth_label_isUnA_aux5 hf hP
@@ -200,7 +169,7 @@ theorem i167COrth_label_isUnA {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple
           CFSG.StandardType.markTag lab = .PSU ∧ CFSG.StandardType.markRank lab = m ∧
             CFSG.StandardType.markChar lab = 2 ∧ CFSG.StandardType.markDeg lab = f) :=
         CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hq.1 hm
-      obtain ⟨lab, hP, hLab⟩ := i167COrth_label_isLnA_aux3 hmark
+      obtain ⟨lab, hP, hLab⟩ := K1419.exists_label_of_marking_aux hmark
       refine ⟨lab, hLab, ?_⟩
       rw [ite_eq_right hm2]
       exact i167COrth_label_isUnA_aux2 hm3 hf hP

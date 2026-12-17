@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75StdPermNZCore
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdNZPerm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdNZGroup
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdPairRep
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,20 +14,6 @@ open Equiv Equiv.Perm Subgroup CFSG CFSG.GH74.GLS AhatData
 
 @[expose] def pairB {G : Type} [Group G] (z a : G) : Subgroup G :=
   centralizer ({z} : Set G) ⊓ centralizer ({a} : Set G)
-
-theorem mul_mem_centralizer_of_mem_normalizer {G : Type} [Group G] {L' : Subgroup G} {c x : G}
-    (hc : c ∈ normalizer (L' : Set G)) (hx : x ∈ centralizer (L' : Set G)) :
-    c * x * c⁻¹ ∈ centralizer (L' : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hc' : c⁻¹ ∈ normalizer (L' : Set G) := inv_mem hc
-  have h1 : c⁻¹ * l * c ∈ L' := by
-    have := (Subgroup.mem_normalizer_iff.1 hc' l).1 hl
-    simpa using this
-  have h2 := Subgroup.mem_centralizer_iff.1 hx _ h1
-  calc l * (c * x * c⁻¹) = c * ((c⁻¹ * l * c) * x) * c⁻¹ := by group
-    _ = c * (x * (c⁻¹ * l * c)) * c⁻¹ := by rw [h2]
-    _ = c * x * c⁻¹ * l := by group
 
 section Setup
 
@@ -81,7 +68,7 @@ theorem pairNB_mem_iff (b : ↥(pairB z a)) :
 include P in
 theorem StdPair.normal_NB : (pairNB L' z a).Normal := ⟨fun x hx b => by
   rw [pairNB_mem_iff] at hx ⊢
-  have := mul_mem_centralizer_of_mem_normalizer (P.B_le_normalizer' b.2) hx
+  have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (P.B_le_normalizer' b.2) hx
   simpa using this⟩
 
 end Setup
@@ -97,7 +84,7 @@ theorem transCount_pos_of_ne_one {n : ℕ} {σ : Perm (Fin n)} (h2 : σ * σ = 1
   by_contra h0
   have h0' : transCount σ = 0 := by omega
   rw [h0'] at hs
-  exact h1 (Equiv.Perm.card_support_eq_zero.1 (by omega))
+  exact h1 (Equiv.Perm.card_supportFinset_eq_zero.1 (by omega))
 
 include P in
 theorem StdPair.cyclic_NB (V : Subgroup ↥(pairB z a)) (hV : V ≤ pairNB L' z a)

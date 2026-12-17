@@ -46,6 +46,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -58,75 +61,18 @@ section Centralizer
 
 variable {F : Type*} [Field F]
 
-theorem exists_eq_add_smul_of_commute {A B : Matrix (Fin 2) (Fin 2) F}
-    (hA : ∀ a : F, A ≠ a • (1 : Matrix (Fin 2) (Fin 2) F)) (hAB : A * B = B * A) :
-    ∃ α β : F, B = α • (1 : Matrix (Fin 2) (Fin 2) F) + β • A := by
-  have h00 := congrFun (congrFun hAB 0) 0
-  have h01 := congrFun (congrFun hAB 0) 1
-  have h10 := congrFun (congrFun hAB 1) 0
-  have h11 := congrFun (congrFun hAB 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10 h11
-  by_cases hb : A 0 1 = 0
-  · by_cases hc : A 1 0 = 0
-    · have hd : A 0 0 - A 1 1 ≠ 0 := by
-        intro h
-        apply hA (A 0 0)
-        ext i j; fin_cases i <;> fin_cases j <;> simp [hb, hc]
-        linear_combination -h
-      refine ⟨B 0 0 - (B 0 0 - B 1 1) / (A 0 0 - A 1 1) * A 0 0,
-        (B 0 0 - B 1 1) / (A 0 0 - A 1 1), ?_⟩
-      have hB01 : B 0 1 = 0 := by
-        rw [hb] at h01
-        have : B 0 1 * (A 0 0 - A 1 1) = 0 := by linear_combination h01
-        simpa [hd] using this
-      have hB10 : B 1 0 = 0 := by
-        rw [hc] at h10
-        have : B 1 0 * (A 0 0 - A 1 1) = 0 := by linear_combination -h10
-        simpa [hd] using this
-      ext i j; fin_cases i <;> fin_cases j <;> simp [hb, hc, hB01, hB10]; field_simp; ring
-    · have hf : B 0 1 = 0 := by
-        rw [hb] at h00
-        have : B 0 1 * A 1 0 = 0 := by linear_combination -h00
-        simpa [hc] using this
-      refine ⟨B 0 0 - B 1 0 / A 1 0 * A 0 0, B 1 0 / A 1 0, ?_⟩
-      ext i j; fin_cases i <;> fin_cases j <;> simp [hb, hf] <;> field_simp
-      linear_combination -h10
-  · refine ⟨B 0 0 - B 0 1 / A 0 1 * A 0 0, B 0 1 / A 0 1, ?_⟩
-    ext i j; fin_cases i <;> fin_cases j <;> simp <;> field_simp
-    · linear_combination h00
-    · linear_combination h01
-
 theorem commute_of_commute_of_nonscalar {A B C : Matrix (Fin 2) (Fin 2) F}
     (hA : ∀ a : F, A ≠ a • (1 : Matrix (Fin 2) (Fin 2) F)) (hB : A * B = B * A)
     (hC : A * C = C * A) : B * C = C * B := by
-  obtain ⟨α, β, rfl⟩ := exists_eq_add_smul_of_commute hA hB
-  obtain ⟨α', β', rfl⟩ := exists_eq_add_smul_of_commute hA hC
+  obtain ⟨α, β, rfl⟩ := uc22p22l_commute_mem_span hA hB
+  obtain ⟨α', β', rfl⟩ := uc22p22l_commute_mem_span hA hC
   simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
   module
-
-theorem coe_scalar_eq_smul_one (u : Fˣ) :
-    ((GeneralLinearGroup.scalar (Fin 2) u : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
-      = (u : F) • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
 
 theorem coe_mul_scalar (g : GL (Fin 2) F) (u : Fˣ) :
     ((g * GeneralLinearGroup.scalar (Fin 2) u : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
       = (u : F) • (g : Matrix (Fin 2) (Fin 2) F) := by
   rw [Units.val_mul, coe_scalar_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
-
-theorem nonscalar_of_ne_one {t : GL (Fin 2) F} (ht : ProjGenLinGroup.mk t ≠ 1) (a : F) :
-    (t : Matrix (Fin 2) (Fin 2) F) ≠ a • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  intro h
-  have ha : a ≠ 0 := by
-    rintro rfl
-    have := t.ne_zero
-    exact this (by simp at h)
-  apply ht
-  have : t = GeneralLinearGroup.scalar (Fin 2) (Units.mk0 a ha) := by
-    apply Units.ext
-    rw [coe_scalar_eq_smul_one, Units.val_mk0]
-    exact h
-  rw [this, ProjGenLinGroup.mk_scalar]
 
 end Centralizer
 

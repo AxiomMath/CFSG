@@ -251,7 +251,7 @@ theorem hroot_SU (X : Subgroup (GL (Fin 3) F))
 omit [CharP F 7] in
 theorem charP_seven_of_card (h : Nat.card F = 7 ∨ Nat.card F = 49) : CharP F 7 := by
   have : Fintype F := Fintype.ofFinite F
-  have h0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+  have h0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   rw [← Nat.card_eq_fintype_card] at h0
   have h7 : ((7 : ℕ) : F) = 0 := by
     rcases h with h | h
@@ -261,11 +261,6 @@ theorem charP_seven_of_card (h : Nat.card F = 7 ∨ Nat.card F = 49) : CharP F 7
       exact mul_self_eq_zero.mp this
   exact (CharP.charP_iff_prime_eq_zero (by norm_num : Nat.Prime 7)).mpr h7
 
-omit [CharP F 7] [Finite F] in
-theorem det_of_mem_statedSL {A : GL (Fin 3) F} (h : A ∈ StatedSL 3 F) :
-    (A : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL h
-
 omit [CharP F 7] in
 theorem HX_SL (hF : Nat.card F = 7) :
     ∀ zt gt : ↥(StatedSL 3 F), zt ^ 2 = 1 → zt ≠ 1 → gt ^ 7 = 1 → gt ≠ 1 → zt * gt = gt * zt →
@@ -273,7 +268,7 @@ theorem HX_SL (hF : Nat.card F = 7) :
         c * gt = gt * c} ≤ 2 := by
   have : CharP F 7 := charP_seven_of_card (Or.inl hF)
   intro zt gt hz2 hz1 hg7 hg1 hzg
-  exact T_card_le (StatedSL 3 F) (fun x hx => det_of_mem_statedSL hx) 2 (by norm_num)
+  exact T_card_le (StatedSL 3 F) (fun x hx => QuasithinUnique.Lin2.OddRank.det_eq_one_of_mem_sl hx) 2 (by norm_num)
     (hroot_SL hF _) zt gt hz2 hz1 hg7 hg1 hzg
 
 omit [CharP F 7] [Finite F] in
@@ -296,11 +291,6 @@ theorem HX_SU (hF : Nat.card F = 49) :
   exact T_card_le (StatedSU 3 7 F) (fun x hx => ((mem_statedSU_iff7 hF x).mp hx).1) 8
     (by norm_num) (hroot_SU _ (fun x hx => ((mem_statedSU_iff7 hF x).mp hx).2)) zt gt hz2 hz1 hg7
     hg1 hzg
-
-omit [CharP F 7] in
-theorem card_statedSL_three' : Nat.card ↥(StatedSL 3 F) =
-    Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
 
 end TBound
 

@@ -30,7 +30,7 @@ private theorem braid_w : D.w₁ * D.w₂ * D.w₁ = D.w₂ * D.w₁ * D.w₂ :=
   have h := D.rank2.dih.altWord_eq
   simpa only [altWord, one_mul] using h
 
-private theorem w₀_eq_mul : D.w₀ = D.w₁ * D.w₂ * D.w₁ := by
+public theorem w₀_eq_mul : D.w₀ = D.w₁ * D.w₂ * D.w₁ := by
   simp only [w₀, altWord, one_mul]
 
 private theorem w₀_mul_self_eq_one : D.w₀ * D.w₀ = 1 := by
@@ -41,7 +41,7 @@ private theorem w₀_mul_self_eq_one : D.w₀ * D.w₀ = 1 := by
       = D.w₁ * (D.w₂ * (D.w₁ * D.w₁) * D.w₂) * D.w₁ := by simp only [mul_assoc]
     _ = 1 := by rw [ha, mul_one, hb, mul_one, ha]
 
-private theorem w₀_inv_eq : D.w₀⁻¹ = D.w₀ := inv_eq_of_mul_eq_one_right D.w₀_mul_self_eq_one
+public theorem w₀_inv_eq : D.w₀⁻¹ = D.w₀ := inv_eq_of_mul_eq_one_right D.w₀_mul_self_eq_one
 
 private theorem w₀_mul_w₁_mul_w₀ : D.w₀ * D.w₁ * D.w₀ = D.w₂ := by
   have ha := D.w₁_mul_self
@@ -78,7 +78,7 @@ private theorem oppConj_apply (τ : X ≃* X) (w x : X) : oppConj τ w x = w⁻�
 
 variable {D}
 
-private theorem mk_inv_w₀ {w : D.N} (hw : (w : D.Weyl) = D.w₀) :
+public theorem mk_inv_w₀ {w : D.N} (hw : (w : D.Weyl) = D.w₀) :
     ((w⁻¹ : D.N) : D.Weyl) = D.w₀ := by
   rw [QuotientGroup.mk_inv, hw, D.w₀_inv_eq]
 
@@ -110,7 +110,7 @@ private theorem oppConj_root₃ {τ : X ≃* X} (hτ : D.IsOpposition τ) {w : D
   have h := oppConj_root hτ hw (k := 3) (q := 5) ⟨by norm_num, by norm_num⟩ (by decide) hx
   rwa [show Rt 3 (tauA 3 3 5) = 1 by decide] at h
 
-private theorem intList_one_three : intList 1 ((3 : ℕ) : ℤ) = [1, 2, 3] := by decide
+public theorem intList_one_three : intList 1 ((3 : ℕ) : ℤ) = [1, 2, 3] := by decide
 
 private theorem oppConj_mem_U {τ : X ≃* X} (hτ : D.IsOpposition τ) {w : D.N}
     (hw : (w : D.Weyl) = D.w₀) {u : X} (hu : u ∈ D.U) : oppConj τ (w : X) u ∈ D.U := by

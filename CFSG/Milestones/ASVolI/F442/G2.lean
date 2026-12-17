@@ -5,6 +5,9 @@ public import CFSG.Milestones.ASVolI.F431.RA35G2
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F431.AInvSpAll
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Census.Criteria
 
 public section
 
@@ -95,7 +98,7 @@ theorem burnsideF42g_g2_sylow_rho [Finite k] :
     apply D.rho_not_mem
     have hJ : sEl h2 i ∈ (g2HomC h2).range := ⟨u33Tel u33GenPG i, by simp [sEl, hlt]⟩
     rw [← hsi] at hJ
-    have := (burnsideF4gG2TwoInv_J_normal h2 hk2).conj_mem _ hJ x
+    have := (Quasithin.normal_range_g2HomC h2 hk2).conj_mem _ hJ x
     rwa [show x * (x⁻¹ * g2RhoC h2 * x) * x⁻¹ = g2RhoC h2 by group] at this
   have hsq : G2Two.Tab.mulT i i = 0 := by
     rw [← G2Two.Model.sEl_sq h2 hk2 hi, ← hsi]
@@ -206,7 +209,7 @@ theorem burnsideF42g_g2_not_conj :
   obtain ⟨c, hc⟩ := isConj_iff.mp h
   apply (g2IndexTwoData h2 hk2).rho_not_mem
   rw [← hc, burnsideF4gG2TwoInv_sEl26 h2]
-  exact (burnsideF4gG2TwoInv_J_normal h2 hk2).conj_mem _ ⟨u33z, rfl⟩ c
+  exact (Quasithin.normal_range_g2HomC h2 hk2).conj_mem _ ⟨u33z, rfl⟩ c
 
 end G2Model
 
@@ -311,7 +314,7 @@ theorem burnsideF42g_A42_G2two (hyp : HypF_4_31 .G2 1 Gp M₁ M₂ β ε z) (_hL
       rw [← map_mul, hg, map_one]
     have hCθ : Subgroup.centralizer ({θ (g2RhoC h2)} : Set E) =
         (Subgroup.centralizer ({g2RhoC h2} : Set (G2Group K))).map θ.toMonoidHom :=
-      burnsideF4gG2TwoInv_centralizer_map θ (g2RhoC h2)
+      centralizer_map θ (g2RhoC h2)
     have hCθmem : ∀ c : G2Group K, θ c ∈ Subgroup.centralizer ({θ (g2RhoC h2)} : Set E) ↔
         c * g2RhoC h2 = g2RhoC h2 * c := by
       intro c
@@ -324,18 +327,18 @@ theorem burnsideF42g_A42_G2two (hyp : HypF_4_31 .G2 1 Gp M₁ M₂ β ε z) (_hL
         burnsideF4r_A35_G2 hyp (by norm_num) i j hi hj hi1 hj1 hi2 hj2) ?_
       (hθne _ hz261) (hθsq _ hz262) ?_ ?_ (hθne _ hρ1) (hθsq _ hρ2) ?_ ?_ ?_ ?_
       ((hCθmem _).mpr haρ) ((hCθmem _).mpr hbρ) (hθsq _ ha2) (hθsq _ hb2) (IsConj.refl _)
-      ((burnsideF4gG2TwoInv_isConj_map θ).mpr hab) ?_
+      ((burnsideF4gF4Inv_isConj_map θ).mpr hab) ?_
     ·
-      rw [hpc12, hθ12, burnsideF4gG2TwoInv_ctr_map θ]
+      rw [hpc12, hθ12, burnsideF4gSpInv_ctr_map θ]
       exact ⟨_, hz26c, rfl⟩
     ·
-      rw [hle, hθ2, burnsideF4gG2TwoInv_pCoreOf_map θ]
+      rw [hle, hθ2, H13.K1262Two.pCoreOf_map_mulEquiv θ]
       exact ⟨_, burnsideF4gG2TwoInv_rho_mem_pCore h2 hk2, rfl⟩
     ·
       rw [hS']
       exact ⟨_, hρS, rfl⟩
     ·
-      rw [burnsideF4gG2TwoInv_isConj_map θ]
+      rw [burnsideF4gF4Inv_isConj_map θ]
       exact burnsideF42g_g2_not_conj h2 hk2
     ·
       rw [hCθ, hθ2]
@@ -356,10 +359,10 @@ theorem burnsideF42g_A42_G2two (hyp : HypF_4_31 .G2 1 Gp M₁ M₂ β ε z) (_hL
       have hc1' : c' ≠ 1 := fun e => hc1 (by rw [e, map_one])
       have hct' : c' ≠ g2RhoC h2 := fun e => hct (by rw [e])
       rcases burnsideF42g_g2_cent_inv h2 hk2 hc' hc2' hc1' hct' with e | e
-      · exact Or.inl ((burnsideF4gG2TwoInv_isConj_map θ).mpr e)
+      · exact Or.inl ((burnsideF4gF4Inv_isConj_map θ).mpr e)
       · right
         rw [← map_mul]
-        exact (burnsideF4gG2TwoInv_isConj_map θ).mpr e
+        exact (burnsideF4gF4Inv_isConj_map θ).mpr e
     ·
       intro x hx
       obtain ⟨x', rfl⟩ := θ.surjective x

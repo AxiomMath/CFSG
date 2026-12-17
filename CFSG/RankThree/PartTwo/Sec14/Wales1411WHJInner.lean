@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJCore
 import CFSG.LargeExtraspecial.S8DimB
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WL3Ext
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -46,12 +49,6 @@ variable (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) [hXn : Xbar.Normal]
   (hcen : Function.Injective (MulAut.conj : ↥Xbar →* MulAut ↥Xbar))
   (hinner : ∀ α : MulAut ↥Xbar, α ^ 3 = 1 → α ∈ (MulAut.conj : ↥Xbar →* MulAut ↥Xbar).range)
 include hset hcen hinner
-
-omit hinner in
-omit [Finite M] hset hcen in
-theorem conjNormal_coe (x : ↥Xbar) : MulAut.conjNormal (x : M) = MulAut.conj x := by
-  ext y
-  simp [MulAut.conjNormal_apply, MulAut.conj_apply]
 
 omit [Finite M] in
 theorem exists_inner {e : M} (he : e ∈ Abar) :
@@ -133,9 +130,9 @@ theorem zpowers_inf_eq_bot : Subgroup.zpowers abar ⊓ Xbar = ⊥ := by
 theorem card_inf : Nat.card (Abar ⊓ Xbar : Subgroup M) = 9 := by
   have hB : Subgroup.zpowers abar ≤ Subgroup.normalizer ((Abar ⊓ Xbar : Subgroup M) : Set M) := by
     rw [Subgroup.zpowers_le]
-    refine Late.le_normalizer_inf (Subgroup.le_normalizer : Abar ≤ _)
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.le_normalizer : Abar ≤ _)
       (by rw [Subgroup.normalizer_eq_top (H := Xbar)]; exact le_top) hset.mem_A
-  have h := CFSG.LargeExtraspecial.S8.card_sup_mul_card_inf_of_le_normalizer' hB
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   rw [← eq_inf_sup hset hcen hinner, hset.card_A] at h
   have hbot : Abar ⊓ Xbar ⊓ Subgroup.zpowers abar = ⊥ := by
     rw [eq_bot_iff]
@@ -192,7 +189,7 @@ theorem mem_normalizer_A (hAeq : Abar = Abar ⊓ Xbar ⊔ Subgroup.zpowers abar)
     have hc : Commute n (abar ^ k) := (Commute.zpow_right hna k)
     rw [hc.eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers abar k
-  have h := le_normalizer_sup_of_le (Subgroup.zpowers_le.mpr hn) hz
+  have h := CFSG.le_normalizer_sup (Subgroup.zpowers_le.mpr hn) hz
   rw [← hAeq] at h
   exact h (Subgroup.mem_zpowers n)
 

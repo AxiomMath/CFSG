@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.Sp6SR.FactsC
 import CFSG.Certificates.Kernel.Misc.PermClosProof
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
 open CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG.RankThree.PartTwo.Sec21.FF81.Sp6SR CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
 open CertificateChecks.KernelMisc.Sp6SR
-open CertificateChecks.KernelMisc.Sp6Transv.Facts (orB_true commF_iff)
+open CertificateChecks.KernelMisc.Sp6Transv.Facts (commF_iff)
 open CFSG.KC.LQT.P (letB)
 open CFSG.KC.Ord (andB orB)
 
@@ -57,12 +58,12 @@ theorem idxOK_parts {L : ℕ → ℕ} {x : ℕ} (h : idxOK L x = true) :
     (∀ m < 8, L m < 128 ∧ commF (rt 2 (L m)) x = true) ∧
     ∀ i < 128, commF (rt 2 i) x = true → ∃ m < 8, L m = i := by
   unfold idxOK at h
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
   have hL : ∀ m < 8, L m < 128 ∧ commF (rt 2 (L m)) x = true ∧ (m < 7 → L m < L (m + 1)) := by
     intro m hm
-    obtain ⟨e1, e⟩ := andB_eq_true ((allN_iff _ _).1 h1 m hm)
-    obtain ⟨e2, e3⟩ := andB_eq_true e
-    exact ⟨Nat.blt_eq.mp e1, e2, fun hm7 => Nat.blt_eq.mp (impB_eq_true e3 (Nat.blt_eq.mpr hm7))⟩
+    obtain ⟨e1, e⟩ := CFSG.KS.Mat3.andB_true3 ((allN_iff _ _).1 h1 m hm)
+    obtain ⟨e2, e3⟩ := CFSG.KS.Mat3.andB_true3 e
+    exact ⟨Nat.blt_eq.mp e1, e2, fun hm7 => Nat.blt_eq.mp (CFSG.KC.LQT.PH.impB_true e3 (Nat.blt_eq.mpr hm7))⟩
   have hc : cntR 128 (fun i => commF (rt 2 i) x) = 8 := by
     have e128 : Nat.sub (RO (Nat.succ 2)) (RO 2) = 128 := by decide +kernel
     have e : cntT 2 x = cntR 128 (fun i => commF (rt 2 i) x) := by
@@ -81,16 +82,16 @@ theorem iz_parts :
     (∀ a < 8, ∀ b < 8, commF (rt 2 (I3 a)) (rt 2 (I2 b)) = true) := by
   have h : izB 0 = true := chIz.all 0 (by norm_num)
   unfold izB at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h5, h⟩ := andB_eq_true h
-  obtain ⟨h6, h7⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h5, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h6, h7⟩ := CFSG.KS.Mat3.andB_true3 h
   refine ⟨h1, h2, h3, fun a ha => ?_, fun a ha => (allN_iff _ _).1 ((allN_iff _ _).1 h5 a ha),
     fun a ha => (allN_iff _ _).1 ((allN_iff _ _).1 h6 a ha),
     fun a ha => (allN_iff _ _).1 ((allN_iff _ _).1 h7 a ha)⟩
-  obtain ⟨e1, e2⟩ := andB_eq_true ((allN_iff _ _).1 h4 a ha)
+  obtain ⟨e1, e2⟩ := CFSG.KS.Mat3.andB_true3 ((allN_iff _ _).1 h4 a ha)
   exact ⟨Nat.eq_of_beq_eq_true e1, (allN_iff _ _).1 e2⟩
 
 theorem Hyp.code_idx (H : Hyp z s) {L : ℕ → ℕ} {m : ℕ} (hL : idxOK L (KY m) = true) {y : H6}
@@ -143,7 +144,7 @@ theorem Hyp.r3_z0_elemAb (H : Hyp z s) : IsElemAb 2 3 (RSub 2 ⊓ Cen (z 0)) := 
     rw [ei, ej]
     exact (hsq i hi).2 j hj
   · obtain ⟨i, hi, ei⟩ := H.code_idx hz H.ez0 ha
-    exact eq_of_enc (by rw [emul, ei, enc_one]; exact (hsq i hi).1)
+    exact CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ei, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]; exact (hsq i hi).1)
 
 theorem Hyp.r3_cenS_facts (H : Hyp z s) :
     RSub 2 ⊓ Cen (z 0 * (z 1 * z 2)) ≤ CenS (RSub 2 ⊓ Cen (z 0)) ∧
@@ -201,24 +202,24 @@ theorem x_parts :
     (∀ q < 32, ∀ y < 32, commOrS (KY 0) (XA q) (XA y) = true) := by
   have h : xB 0 = true := chX.all 0 (by norm_num)
   unfold xB at h
-  rw [letB_eq] at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h5, h6⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h5, h6⟩ := CFSG.KS.Mat3.andB_true3 h
   refine ⟨rall h1, rall h2, rall h3, fun q hq => ?_, fun q hq => ?_,
     fun q hq => (allN_iff _ _).1 ((allN_iff _ _).1 h6 q hq)⟩
   · have e := (allN_iff _ _).1 h4 q hq
-    simp only [letB_eq] at e
-    rcases orB_true e with e | e
+    simp only [CFSG.KC.Misc.E6Std.letB_eq'] at e
+    rcases CFSG.KC.Hall82K.orB_eq_true82 e with e | e
     · exact Or.inl (Nat.eq_of_beq_eq_true e)
-    rcases orB_true e with e | e
+    rcases CFSG.KC.Hall82K.orB_eq_true82 e with e | e
     · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true e))
     · exact Or.inr (Or.inr e)
   · have e := (allN_iff _ _).1 h5 q hq
-    simp only [letB_eq] at e
-    rcases orB_true e with e | e
+    simp only [CFSG.KC.Misc.E6Std.letB_eq'] at e
+    rcases CFSG.KC.Hall82K.orB_eq_true82 e with e | e
     · exact Or.inl (Nat.eq_of_beq_eq_true e)
     · exact Or.inr (Nat.eq_of_beq_eq_true e)
 
@@ -233,7 +234,7 @@ theorem Hyp.X_facts (H : Hyp z s) :
   have hl : xgens.length = 16 := by simp [xgens]
   obtain ⟨h1, h2, h3, -⟩ := x_parts
   rw [← hl] at h1 h3
-  obtain ⟨e1, -, e3⟩ := clos_card_proved enc6_enc xgens hG (by norm_num) h1 h2
+  obtain ⟨e1, -, e3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc xgens hG (by norm_num) h1 h2
   obtain ⟨e4, e5⟩ := e3 h3
   exact ⟨e1, e4, e5⟩
 
@@ -269,28 +270,28 @@ theorem a_parts : (∀ l < 3, AG l < 32) ∧
     AI 0 < 8 ∧ AE (AI 0) = KY 0 := by
   have h : aB 0 = true := chA.all 0 (by norm_num)
   unfold aB at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h5, h⟩ := andB_eq_true h
-  obtain ⟨h6, h7⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h5, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h6, h7⟩ := CFSG.KS.Mat3.andB_true3 h
   refine ⟨fun l hl => Nat.blt_eq.mp ((allN_iff _ _).1 h1 l hl), rall h2, rall h3, rall h4,
     fun a ha => ?_, Nat.blt_eq.mp h6, Nat.eq_of_beq_eq_true h7⟩
-  obtain ⟨e1, e2⟩ := andB_eq_true ((allN_iff _ _).1 h5 a ha)
+  obtain ⟨e1, e2⟩ := CFSG.KS.Mat3.andB_true3 ((allN_iff _ _).1 h5 a ha)
   exact ⟨Nat.eq_of_beq_eq_true e1, (allN_iff _ _).1 e2⟩
 
 theorem commOrS_spec {q y : H6} (h : commOrS (enc6 s) (enc6 q) (enc6 y) = true) :
     q * y * q⁻¹ * y⁻¹ = 1 ∨ q * y * q⁻¹ * y⁻¹ = s := by
   unfold commOrS at h
-  simp only [letB_eq] at h
-  rcases orB_true h with e | e
-  · have e' : q * y = y * q := eq_of_enc (by rw [emul, emul]; exact Nat.eq_of_beq_eq_true e)
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h
+  rcases CFSG.KC.Hall82K.orB_eq_true82 h with e | e
+  · have e' : q * y = y * q := CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul]; exact Nat.eq_of_beq_eq_true e)
     left
     rw [e']
     group
   · have e' : q * y = s * (y * q) :=
-      eq_of_enc (by rw [emul, emul, emul]; exact Nat.eq_of_beq_eq_true e)
+      CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul]; exact Nat.eq_of_beq_eq_true e)
     right
     rw [e']
     group
@@ -306,10 +307,10 @@ theorem Hyp.x_facts (H : Hyp z s) : Nat.card XSub = 32 ∧
   refine ⟨x2, fun q hq hc => ?_, fun q hq => ?_, fun q hq y hy => ?_, ?_⟩
   · obtain ⟨i, hi, ei⟩ := x3 q hq
     rcases hcen i hi with e | e | e
-    · exact Or.inl (eq_of_enc (by rw [ei, e, enc_one]))
-    · exact Or.inr (eq_of_enc (by rw [ei, e, H.es]))
+    · exact Or.inl (CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [ei, e, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]))
+    · exact Or.inr (CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [ei, e, H.es]))
     · unfold witNC at e
-      obtain ⟨e1, e2⟩ := andB_eq_true e
+      obtain ⟨e1, e2⟩ := CFSG.KS.Mat3.andB_true3 e
       obtain ⟨y, hy, ey⟩ := x1 _ (Nat.blt_eq.mp e1)
       have hc' := commF_of_comm (hc y hy).symm
       rw [ey, ei] at hc'
@@ -317,8 +318,8 @@ theorem Hyp.x_facts (H : Hyp z s) : Nat.card XSub = 32 ∧
       exact absurd e2 (by decide)
   · obtain ⟨i, hi, ei⟩ := x3 q hq
     rcases hsq i hi with e | e
-    · exact Or.inl (eq_of_enc (by rw [emul, ei, e, enc_one]))
-    · exact Or.inr (eq_of_enc (by rw [emul, ei, e, H.es]))
+    · exact Or.inl (CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ei, e, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]))
+    · exact Or.inr (CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ei, e, H.es]))
   · obtain ⟨i, hi, ei⟩ := x3 q hq
     obtain ⟨j, hj, ej⟩ := x3 y hy
     have h := hcomm i hi j hj
@@ -334,7 +335,7 @@ theorem Hyp.x_facts (H : Hyp z s) : Nat.card XSub = 32 ∧
       rw [e, enc_eltOf ⟨g, eg⟩]
     have hl : agens.length = 3 := by simp [hag]
     rw [← hl] at at1 at3
-    obtain ⟨a1, -, a3⟩ := clos_card_proved enc6_enc agens hG (by norm_num) at1 at2
+    obtain ⟨a1, -, a3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc agens hG (by norm_num) at1 at2
     obtain ⟨a4, a5⟩ := a3 at3
     refine ⟨Subgroup.closure {g | g ∈ agens}, ?_, isElemAb_of (fun a ha b hb => ?_)
       (fun a ha => ?_) a4, ?_⟩
@@ -351,9 +352,9 @@ theorem Hyp.x_facts (H : Hyp z s) : Nat.card XSub = 32 ∧
       rw [ei, ej]
       exact (aab i hi).2 j hj
     · obtain ⟨i, hi, ei⟩ := a5 a ha
-      exact eq_of_enc (by rw [emul, ei, enc_one]; exact (aab i hi).1)
+      exact CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ei, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]; exact (aab i hi).1)
     · obtain ⟨g, hg, eg⟩ := a1 _ ai1
-      rwa [eq_of_enc (eg.trans (ai2.trans H.es.symm))] at hg
+      rwa [CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (eg.trans (ai2.trans H.es.symm))] at hg
 
 end CertificateChecks.KernelMisc.Sp6SR.Facts
 

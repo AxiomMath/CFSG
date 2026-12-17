@@ -65,9 +65,9 @@ theorem twistedE6FiveSCUnique_holds : TwistedE6FiveSCUnique := by
         Nat.card ↥(twistedE6RootGroup (GaloisField 2 (2 * f)) (frobQEquiv hf)) := rfl
     rw [hcardH,
       CFSG.HardMathSupport.Timmesfeld.CrossChar.factorization_five_card_twistedE6_of_dvd_add_one
-        Nat.prime_two hf _ (TwE6Toral.card_galoisField_two_mul f hf) (frobQEquiv hf)
+        Nat.prime_two hf _ (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQEquiv hf)
         (fun c => by change frobQ 2 f c = c ^ 2 ^ f; exact frobQ_apply 2 f c) h5,
-      hcardT, Nat.factorization_pow, Finsupp.smul_apply]
+      hcardT, Nat.factorization_pow, smul_apply]
     norm_num
   have hfix : ∀ a ∈ Subgroup.normalizer (ι₀.range : Set ↥(graphFixedRootGroup TwistTag.E6
       (GaloisField 2 (2 * f)) (frobQ 2 f))),

@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der72a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -30,7 +34,7 @@ theorem step9_11_of (h94 : Prop9_4) (h916 : Lemma9_16) (h118 : IG_11_8) : Step9_
   have hexp : ∀ x ∈ Q, x ^ p = 1 := hmin.Q_mem.2.2.1
   have hnc : ¬ Q ≤ Cen z := hmin.Q_mem.2.2.2.2.2
   have hXQ : X ≤ Q := hmin.X_le
-  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzQ)
+  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzQ)
   have hR0 : ⁅Q, zpowers z⁆ ≠ ⊥ := fun h => hnc (commutator_zpowers_eq_bot_iff.mp h)
   have hRC : Cen z ≤ normalizer ((⁅Q, zpowers z⁆ : Subgroup G) : Set G) := fun c hc =>
     le_normalizer_commutator_zpowers (hQn (hC.cen_le hc)) hc
@@ -39,9 +43,9 @@ theorem step9_11_of (h94 : Prop9_4) (h916 : Lemma9_16) (h118 : IG_11_8) : Step9_
   have hRN : NN z p (Op p M) ⁅Q, zpowers z⁆ := h94 G z k S M p hC _ (hRQ.trans hQP) hR0 hRC hRc
   have hRz : z ∈ normalizer ((⁅Q, zpowers z⁆ : Subgroup G) : Set G) := hRC (mem_Cen_self z)
   have hzY₀ : z ∈ normalizer ((Q ⊓ normalizer (X : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hzQ (Subgroup.le_normalizer hmin.X_inv)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hzQ (Subgroup.le_normalizer hmin.X_inv)
   have hR₁Y₀ : ⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ ≤ Q ⊓ normalizer (X : Set G) :=
-    commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzY₀)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzY₀)
   have hR₁z : z ∈ normalizer ((⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ : Subgroup G) : Set G) :=
     le_normalizer_commutator_zpowers hzY₀ (mem_Cen_self z)
   have hR₁Q : ⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ ≤ Q := hR₁Y₀.trans inf_le_left
@@ -80,7 +84,7 @@ theorem step9_11_of (h94 : Prop9_4) (h916 : Lemma9_16) (h118 : IG_11_8) : Step9_
     have hzZ : M ≤ normalizer ((zOf Q : Subgroup G) : Set G) := le_normalizer_zOf hQn
     have hzZ' : z ∈ normalizer ((zOf Q : Subgroup G) : Set G) := hzZ hC.z_mem
     have hQ₁le : ⁅zOf Q, zpowers z⁆ ≤ zOf Q :=
-      commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzZ')
+      commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzZ')
     have hQ₁0 : ⁅zOf Q, zpowers z⁆ ≠ ⊥ := fun h => hne (commutator_zpowers_eq_bot_iff.mp h)
     have hQ₁C : Cen z ≤ normalizer ((⁅zOf Q, zpowers z⁆ : Subgroup G) : Set G) := fun c hc =>
       le_normalizer_commutator_zpowers (hzZ (hC.cen_le hc)) hc
@@ -156,7 +160,7 @@ theorem step9_11_of (h94 : Prop9_4) (h916 : Lemma9_16) (h118 : IG_11_8) : Step9_
     have hvc : v ∈ centralizer (Q : Set G) := hZc hvZ
     have hvz : z * v = v * z := (Subgroup.mem_centralizer_singleton_iff.mp (he hvZ)).symm
     have hzv : z ∈ normalizer ((zpowers v : Subgroup G) : Set G) :=
-      mem_normalizer_zpowers_of_comm hvz
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hvz
     have hv0 : zpowers v ≠ ⊥ := by
       intro h
       apply hv1

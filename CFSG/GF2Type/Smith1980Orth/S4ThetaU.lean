@@ -7,7 +7,6 @@ public import CFSG.CGT.Timmesfeld75.Main
 public import CFSG.Fischer.NoF25.Local
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityDefs
 public import CFSG.GroupTheory.HyperplaneGeneration
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.PSL10Fix
 public import CFSG.LargeExtraspecial.S12InspUse
 public import CFSG.LargeExtraspecial.S14C12Lit
@@ -53,7 +52,6 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
@@ -70,23 +68,6 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.
 open CFSG.ClassicalGroups.Orthogonal (eichler)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
-
-private theorem finrank_le_two_mul_finrank_inf_fixSpace {V : Type*} [AddCommGroup V]
-    [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {h : V ≃ₗ[ZMod 2] V} (hh : h * h = 1)
-    {U : Submodule (ZMod 2) V} (hU : ∀ u ∈ U, h u ∈ U) :
-    finrank (ZMod 2) U ≤ 2 * finrank (ZMod 2) (U ⊓ fixSpace h : Submodule (ZMod 2) V) := by
-  have h1 := LinearMap.finrank_range_add_finrank_ker (((h : V →ₗ[ZMod 2] V) - 1).domRestrict U)
-  have h2 : U.map ((h : V →ₗ[ZMod 2] V) - 1) ≤ U ⊓ fixSpace h := by
-    rintro _ ⟨u, hu, rfl⟩
-    refine ⟨?_, commSpace_le_fixSpace hh (LinearMap.mem_range_self _ u)⟩
-    simpa using U.sub_mem (hU u hu) hu
-  have h3 : finrank (ZMod 2) (Submodule.comap U.subtype (LinearMap.ker
-        ((h : V →ₗ[ZMod 2] V) - 1))) =
-      finrank (ZMod 2) (U ⊓ fixSpace h : Submodule (ZMod 2) V) := by
-    rw [← Submodule.finrank_map_subtype_eq U, Submodule.map_comap_subtype]
-  rw [LinearMap.range_domRestrict, LinearMap.ker_domRestrict] at h1
-  have h4 := Submodule.finrank_mono h2
-  omega
 
 private theorem mul_comm_of_cl_mem_fixSpace {θ q : G} (hθM : θ ∈ S.M) (hθ3 : θ ^ 3 = 1)
     (hq : q ∈ S.QG)
@@ -176,7 +157,7 @@ private theorem two_pow_le_card_of_finrank {θ g : G} (hgM : g ∈ S.M) (hg2 : g
     rfl
   have h1 : finrank (ZMod 2) U ≤ 2 * finrank (ZMod 2) W := by
     rw [hW]
-    exact finrank_le_two_mul_finrank_inf_fixSpace hgg hU
+    exact S2.finrank_le_two_mul_inf_fixSpace hgg hU
   have hE : Nat.card (S.clPre W) = 2 * 2 ^ finrank (ZMod 2) W := by
     rw [S.card_clPre, S.card_submodule]
   have hfix : ∀ q ∈ S.clPre W, S.cl (g * q * g⁻¹) = S.cl q := by

@@ -22,16 +22,6 @@ structure CentralKernel (π : E →* G) (z : E) : Prop where
   map_eq_one : π z = 1
   ker_sub : ∀ x, π x = 1 → IsZ z x
 
-theorem evalWord_replicate_flatten' (g : ℕ → G) (w : List ℕ) (n : ℕ) :
-    evalWord g (List.replicate n w).flatten = (evalWord g w) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.replicate_succ, List.flatten_cons, evalWord_append, ih, pow_succ']
-
-theorem evalWord_pair' (g : ℕ → G) (s t m : ℕ) :
-    evalWord g (List.replicate m [s, t]).flatten = (g s * g t) ^ m := by
-  rw [evalWord_replicate_flatten', evalWord_cons, evalWord_cons, evalWord_nil, mul_one]
-
 theorem map_evalWord' {H : Type*} [Group H] (φ : E →* H) (g : ℕ → E) (w : List ℕ) :
     φ (evalWord g w) = evalWord (fun c => φ (g c)) w := by
   induction w with
@@ -65,7 +55,7 @@ theorem rels_of_flags (D : FlagData p q r) {gh : ℕ → E}
     simpa [evalWord] using this
   · have hlt : s < t := by simpa using hst
     unfold pairWord
-    rw [evalWord_pair']
+    rw [YGroups.Y443.evalWord_pair]
     by_cases he : (s, t) ∈ yEdges p q r
     · have h3 : pairExp p q r s t = 3 := by simp [pairExp, he]
       rw [h3]
@@ -92,7 +82,7 @@ theorem rels_of_flags (D : FlagData p q r) {gh : ℕ → E}
   · split_ifs at hspw with hc
     · simp only [List.mem_singleton] at hspw
       subst hspw
-      rw [evalWord_replicate_flatten']
+      rw [YGroups.Y443.evalWord_replicate_flatten]
       exact hsp
     · simp at hspw
 
@@ -107,7 +97,7 @@ theorem fam_pair {g : ℕ → G} (hrel : ∀ w ∈ yRels p q r, evalWord g w = 1
     simp only [yRels, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
       List.mem_filter]
     exact Or.inl (Or.inr ⟨s, by omega, t, ⟨ht, by simpa using hst⟩, rfl⟩))
-  rwa [pairWord, evalWord_pair'] at this
+  rwa [pairWord, YGroups.Y443.evalWord_pair] at this
 
 theorem fam_comm {g : ℕ → G} (hrel : ∀ w ∈ yRels p q r, evalWord g w = 1) {s t : ℕ}
     (h : nonadjB p q r s t = true) : g s * g t = g t * g s := by
@@ -228,7 +218,7 @@ theorem lift_family (D : FlagData p q r) {π : E →* G} {z : E} (hz : CentralKe
     exact hF
   have hsp_ev : (evalWord g (spiderWord p q)) ^ 10 = 1 := by
     have := hrel _ D.spider_mem
-    rwa [evalWord_replicate_flatten'] at this
+    rwa [YGroups.Y443.evalWord_replicate_flatten] at this
   have hsp : IsZ z ((evalWord gh (spiderWord p q)) ^ 10) := by
     apply hker
     rw [map_pow, hlt_ev _ D.spider_lt]
@@ -313,7 +303,7 @@ theorem spiderIdentity_of_eq {g : ℕ → G}
     (h : evalWord g
       (List.replicate 3 ((List.replicate 5 (spiderWord p q)).flatten ++ [0])).flatten = 1) :
     SpiderIdentity p q g := by
-  rw [evalWord_replicate_flatten', evalWord_append, evalWord_replicate_flatten'] at h
+  rw [YGroups.Y443.evalWord_replicate_flatten, evalWord_append, YGroups.Y443.evalWord_replicate_flatten] at h
   simpa [SpiderIdentity, evalWord] using h
 
 theorem exists_hom_quot (D : FlagData p q r) {F : YGroup p q r}
@@ -328,7 +318,7 @@ theorem exists_hom_quot (D : FlagData p q r) {F : YGroup p q r}
   have hFψ : ψ F = 1 := by
     rw [hFdef, map_pow, map_evalWord']
     have : evalWord (fun c => ψ (yGen p q r c)) D.Fw = evalWord g' D.Fw := by
-      apply CFSG.YGroups.evalWord_congr
+      apply KC.B433Alt.omS_evalWord_congr
       intro c hc
       exact hψ c (D.Fw_lt c hc)
     rw [this]; exact hg3

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoSpine
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_lift_of_le_range {G H : Type*} [Group G] [Group H] [Finite H] {p 
   refine ⟨S', hS'e, ?_, ?_⟩
   · rw [← MonoidHom.subtype_comp_rangeRestrict ψ, ← Subgroup.map_map, hS'map,
       Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hS]
-  · rw [← card_map_eq_of_disjoint_ker ψ.rangeRestrict hdis, hS'map]
+  · rw [← card_map_of_disjoint_ker ψ.rangeRestrict hdis, hS'map]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS).toEquiv
 
 theorem exists_conj_lift_elemAbelian {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]

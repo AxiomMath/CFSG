@@ -70,7 +70,7 @@ theorem chevTwoPClosureOddTits_holds : ChevTwoPClosureOddFamily LieFamilyTits :=
     obtain ⟨e⟩ := he
     have hiso : IsoLie L .tits := ⟨hv, ⟨e⟩⟩
     obtain ⟨eS⟩ := titsModelEquiv L 2 1 (CFSG.RankThree.PartOne.CTP.reeTitsModel_tits hiso)
-    obtain ⟨E, -, hEcard⟩ := exists_isElemAbelian_card_sq_of_pRank_eq_two hp hrk
+    obtain ⟨E, -, hEcard⟩ := exists_elemAbelian_sq_of_pRank_eq_two hp hrk
     have hdvd : p ^ 2 ∣ 17971200 := by
       rw [← card_titsD, ← Nat.card_congr eS.toEquiv, ← hEcard]
       exact Subgroup.card_subgroup_dvd_card E

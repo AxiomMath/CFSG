@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P218s
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rs
 import CFSG.LocalAnalysis.UniquenessCase.UCKP1
 import CFSG.LocalAnalysis.UniquenessCase.UCKP3Abs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -19,15 +21,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7 (Conclusion76)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem uc22s217u3b_conjClosure_le {M L : Subgroup G} (hLM : L ≤ M) :
-    conjClosure M L ≤ M := by
-  refine iSup₂_le fun K hK => ?_
-  obtain ⟨g, hg, rfl⟩ := hK
-  rintro _ ⟨l, hl, rfl⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  exact M.mul_mem (M.mul_mem hg (hLM hl)) (M.inv_mem hg)
 
 theorem uc22s217u3b_rank_gt_three (hCen : UCK.U3Center) (hFF : UCK.U3FixField) {M : Subgroup G}
     {n s r q : ℕ} (hs : Odd s) (hsn : s ∣ n) (hr : r.Prime) (hrs : r ∣ 2 ^ s - 1) (hrn : ¬ r ∣ n)
@@ -76,7 +69,7 @@ private theorem uc22s217u3b_normalizer_le (D : Data G) (hCen : UCK.U3Center)
   have hxN := hnorm x hxM hxr
   obtain ⟨hα₀r, hα₀⟩ := uc22s217u3b_inner hFF hX₀ hs hsn hr hrs hrn hxN.1 hxr
   have hZ3 : ∀ z ∈ center (Bar2 K₀), z ^ 3 = 1 := fun z hz =>
-    UCK.pow_three_eq_one_of_mem_center (hCen (Bar2 K₀) n hX₀) hz
+    ggL45E67_center_pow_three (hCen (Bar2 K₀) n hX₀) hz
   obtain ⟨A, hAK, hAc, hAr⟩ :=
     uc22s217u3b_exists_partner hr (by omega) hZ3 hX₀K hX₀c hxN.1 hxr hα₀r hα₀
   obtain ⟨hEel, hEc⟩ := uc22s217u3b_sup_elemAbelian hr hxr hxK hAK hAc hAr
@@ -86,7 +79,7 @@ private theorem uc22s217u3b_normalizer_le (D : Data G) (hCen : UCK.U3Center)
   obtain ⟨Q, hQK, hQc, hQq⟩ :=
     uc22s217u3b_exists_cent_sup hK₀ hK₁ hne hr hr2 hq hq2 hxN.2 hzo hz hAK hEel.isPGroup
   have h6 : 0 < CFSG.Open.pRank q (D.M ⊓ centralizer ((zpowers x ⊔ A : Subgroup G) : Set G)) :=
-    lt_of_lt_of_le Nat.zero_lt_one (le_pRank' (k := 1) hq (le_inf (hQK.trans hK₁.1.le) hQc)
+    lt_of_lt_of_le Nat.zero_lt_one (GLTheoremA.S11.y10xE_le_pRank (k := 1) hq (le_inf (hQK.trans hK₁.1.le) hQc)
       (UC6S898.isElemAbelian_of_card_prime hq hQq) (by rw [hQq, pow_one]))
   have h7 : ∀ X : Subgroup G, X ≤ zpowers x ⊔ A → Nat.card X = r →
       1 < CFSG.Open.pRank q (D.M ⊓ normalizer (X : Set G)) := by
@@ -98,7 +91,7 @@ private theorem uc22s217u3b_normalizer_le (D : Data G) (hCen : UCK.U3Center)
       (Subgroup.zpowers_le.2 hyX)
     subst hXy
     obtain ⟨W, hWle, hWel, hWc⟩ := hW y (hEM (hXE (Subgroup.mem_zpowers y))) hyr
-    have h2 := le_pRank' hq (hWle.trans (inf_le_inf_left _ (centralizer_le_normalizer _))) hWel hWc
+    have h2 := GLTheoremA.S11.y10xE_le_pRank hq (hWle.trans (inf_le_inf_left _ (centralizer_le_normalizer _))) hWel hWc
     omega
   have hΓ := h76 r hr _ hEM hEel hEc h6 h7
   exact (UC6S898.normalizer_le_gamma le_sup_left hr (UC6S898.isElemAbelian_of_card_prime hr hxc)
@@ -131,12 +124,12 @@ theorem uc22s217u3b_false_of
     D.sylowM.isPGroup.to_le inf_le_left
   have hTL : IsSylowOf 2 ((D.T ⊓ normalizer (L : Set G) : Subgroup G) ⊓ L) L := by
     rw [inf_assoc, inf_eq_right.2 (le_normalizer : L ≤ normalizer (L : Set G))]
-    exact uc22p2214_isSylowOf_inf D.sylowM hL.1
+    exact ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   have hone := uc22ine229_exists_mem_normalizer_of_isSU3 hT₁ inf_le_right hTL hX hs hsn hr hrs
   obtain ⟨x, hxcl, hxr, hxT⟩ :=
     exists_mem_conjClosure_orderOf_mem_normalizer D.sylowM hL hr hr2 (hZr hX) hone
   obtain ⟨x₀, hx₀L, hx₀r, -⟩ := hone
-  have hxM : x ∈ D.M := uc22s217u3b_conjClosure_le hLM hxcl
+  have hxM : x ∈ D.M := PartTwo.TwelveTwentyThree.conjClosure_le hLM hxcl
   have hxc : Nat.card (zpowers x) = r := by rw [Nat.card_zpowers, hxr]
   have hxp : IsPGroup r (zpowers x) := IsPGroup.of_card (n := 1) (by rw [hxc, pow_one])
   have hxne : zpowers x ≠ ⊥ := fun h => by
@@ -149,13 +142,13 @@ theorem uc22s217u3b_false_of
   have hrank3 : CFSG.Open.pRank r D.M ≤ 3 := s21_15_pRank_le_three hSg hr hr2 hL hnsp
   have hnN' : ¬ D.M ≤ normalizer (L : Set G) := fun h =>
     hnN ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).2 h)
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnN'
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnN'
   let f : MulAut G := MulAut.conj m
   have hMf : D.M.map f.toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hL' : L.map f.toMonoidHom ∈ calC D.M := calC_map D.M f hMf hL
   have hne : L ≠ L.map f.toMonoidHom := fun he =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 he.symm)
+    hmN (sz32b_mem_normalizer_iff_map.2 he.symm)
   have hX' : IsSU3 (Bar2 (L.map f.toMonoidHom)) n :=
     uc22p20p_isSU3_of_mulEquiv
       (bar2Equiv (Subgroup.equivMapOfInjective L f.toMonoidHom f.injective)) hX
@@ -200,9 +193,9 @@ theorem uc22s217u3b_false_of
   have hxU : zpowers x ∈ uniqueSet D.M := by
     refine ⟨Subgroup.zpowers_le.2 hxM, fun g hxg => ?_⟩
     by_cases hg : g ∈ D.M
-    · exact UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hg)
+    · exact sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hg)
     · exfalso
-      have hyM : g⁻¹ * x * g ∈ D.M := (UC6S898.mem_map_conj_iff g x).1 (hxg (Subgroup.mem_zpowers x))
+      have hyM : g⁻¹ * x * g ∈ D.M := (exists_sylow_le_normalizer_aux_mem g x).1 (hxg (Subgroup.mem_zpowers x))
       have hconj : (MulAut.conj g⁻¹).toMonoidHom x = g⁻¹ * x * g := by
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
       have hyr : orderOf (g⁻¹ * x * g) = r := by
@@ -211,7 +204,7 @@ theorem uc22s217u3b_false_of
       obtain ⟨hαr, hα⟩ := uc22s217u3b_inner hFF hX hs hsn hr hrs hrn hyN hyr
       obtain ⟨z, hzo, hz⟩ := hfix (Bar2 L) hX _ hαr hα
       obtain ⟨A, hAL, hAc, hAq⟩ := uc22s217u3b_lift_elem hr hr2 hq hq2 hyN hyr hzo hz
-      have hN := UC6S898.normalizer_map_conj_le g⁻¹ hNx
+      have hN := normalizer_map_conj_le g⁻¹ hNx
       rw [MonoidHom.map_zpowers, hconj] at hN
       have hAM : A ≤ D.M.map (MulAut.conj g⁻¹).toMonoidHom :=
         (hAc.trans (centralizer_le_normalizer _)).trans hN

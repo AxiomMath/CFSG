@@ -16,9 +16,6 @@ theorem zpow_eq_of_cast_eq (hζ : IsPrimitiveRoot ζ m) {a b : ℤ} (h : (a : ZM
     ζ ^ a = ζ ^ b :=
   zpow_eq_of_modEq hζ ((ZMod.intCast_eq_intCast_iff_dvd_sub b a m).mp h.symm)
 
-theorem intCast_val_cast (x : ZMod m) : (((x.val : ℤ)) : ZMod m) = x := by
-  rw [Int.cast_natCast, ZMod.natCast_zmod_val]
-
 variable {A : Type*} [Group A] {σ υ : A}
 
 theorem lam_zpow_mul_zpow (hζ : IsPrimitiveRoot ζ m) (lam : ZMod m → ZMod m → A →* ℂ)

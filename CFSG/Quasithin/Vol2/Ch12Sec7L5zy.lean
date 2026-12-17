@@ -20,7 +20,7 @@ theorem exists_yX
       C.cB (conjAct V ⟨y, hyN⟩) ∈ zs6 ∧ C.cB (conjAct V ⟨y, hyN⟩) ≠ B6.id := by
   have h := s.setting.hyp
   have hXN : XOf L ≤ Subgroup.normalizer (V : Set G) :=
-    (S127.L5.XOf_le L).trans (S127.Mod.L_le_normalizer h)
+    (S127.L5.XOf_le L).trans (L5.le_normalizer_V h)
   obtain ⟨a, ha⟩ := hC.1.2 w6 (zs6_sub_gm6 _ w6_mem_zs6)
   have haX : a ∈ autOn (XOf L) V := (mem_autOn_XOf h1222 h hC.1 a).2 (ha ▸ w6_mem_zs6)
   obtain ⟨x, hxN, hxX, rfl⟩ := mem_autOn'.1 haX
@@ -108,7 +108,7 @@ theorem mem_X [IsMulCommutative ↥V]
     ∃ j : ℕ, (y ^ j)⁻¹ * x ∈ pCoreOf 2 (L ⊔ T) := by
   have h := s.setting.hyp
   have hxL : x ∈ L := S127.L5.XOf_le L hx
-  have hxN : x ∈ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h hxL
+  have hxN : x ∈ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h hxL
   have hxz : C.cB (conjAct V ⟨x, hxN⟩) ∈ zs6 :=
     (mem_autOn_XOf h1222 h hC.1 _).1 (conjAct_mem_autOn hx hxN)
   have hpow : ∀ j : ℕ, ∃ hj : y ^ j ∈ Subgroup.normalizer (V : Set G),
@@ -149,7 +149,7 @@ theorem exists_mul_centralizer
     have hy := h.hyp
     have hVT : V ≤ T := S127.L713.V_le_T h1222 h
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hVT.trans le_sup_right)
-      (sup_le (S127.Mod.L_le_normalizer h) (S127.Mod.T_le_normalizer h1222 h))
+      (sup_le (L5.le_normalizer_V h) (S127.Mod.T_le_normalizer h1222 h))
       (hy.sylow.1.to_le hVT)
   have hvqV : y * q * y⁻¹ * q⁻¹ ∈ V := hcomm q hq
   have hm : ∀ w ∈ V, y * w * y⁻¹ ∈ V := fun w hw => (Subgroup.mem_normalizer_iff.mp hyN w).mp hw

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A13pDict
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A13cNonrat
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A13pVec
+import CFSG.Shared.LocalAnalysis.StandardType.PhanELocalClsT
 
 public section
 
@@ -284,7 +285,7 @@ theorem D13p_cone (hK : Nat.card K = (2 ^ f) ^ 2) :
     apply hp_notin
     rwa [← Submodule.span_insert] at hp_in
   have h3a : finrank K ↥(x ⊔ y ⊔ Submodule.span K {polar f xv yv}) = 3 :=
-    finrank_sup_sup_eq_three (a := x) (b := y) (t := Submodule.span K {polar f xv yv})
+    plh_finrank_three (a := x) (b := y) (t := Submodule.span K {polar f xv yv})
       hx hy ht_pt hxy_ne ht_notle
   have hyz_eq : y ⊔ z = x ⊔ y :=
     Submodule.eq_of_le_of_finrank_eq (sup_le le_sup_right hz_le) (by rw [hyz2, hxy2])

@@ -241,7 +241,7 @@ private theorem hmbGood_torus_inf_pair
             L.ε i (WeakCT.torusHom L.Fld s) * L.ε j (WeakCT.torusHom L.Fld t) := by
           rw [map_mul, hmbGood_rho_iota L hρ hρr κ hκ hext i _,
             hmbGood_rho_iota L hρ hρr κ hκ hext j _,
-            hmbGood_suToSL_torusTwo, hmbGood_suToSL_torusTwo]
+            hmbFam_suToSL_torusTwo, hmbFam_suToSL_torusTwo]
           rw [show Units.map κ.toMonoidHom ((u : normOne (unitaryInvolution Kf 2 f)) : Kfˣ) =
               s from Units.ext hκu,
             show Units.map κ.toMonoidHom ((v : normOne (unitaryInvolution Kf 2 f)) : Kfˣ) =
@@ -290,8 +290,8 @@ private theorem hmbGood_torus_inf_pair
               L.ε i (WeakCT.torusHom L.Fld s) * L.ε j (WeakCT.torusHom L.Fld t) := by
             rw [map_mul, hmbGood_rho_iota L hρ hρr κ hκ hext i _,
               hmbGood_rho_iota L hρ hρr κ hκ hext j _,
-              hmbGood_suToSL_torusTwo, hmbGood_suToSL_torusTwo]
-            rw [hmbGood_units_map_symm L κ s, hmbGood_units_map_symm L κ t]
+              hmbFam_suToSL_torusTwo, hmbFam_suToSL_torusTwo]
+            rw [hmbFam_units_map_symm_apply L κ s, hmbFam_units_map_symm_apply L κ t]
           have h2 : ρ ((stdFamily L hρ hρr κ hκ hext).θ i j a) =
               L.ε i (WeakCT.torusHom L.Fld s) * L.ε j (WeakCT.torusHom L.Fld t) := by
             rw [hmbGood_rho_theta L hρ hρr κ hκ hext hij' h3 a, hst, map_mul,
@@ -345,8 +345,8 @@ private theorem hmbGood_torus_inf_pair
               L.ε j (WeakCT.torusHom L.Fld s) * L.ε i (WeakCT.torusHom L.Fld t) := by
             rw [map_mul, hmbGood_rho_iota L hρ hρr κ hκ hext j _,
               hmbGood_rho_iota L hρ hρr κ hκ hext i _,
-              hmbGood_suToSL_torusTwo, hmbGood_suToSL_torusTwo]
-            rw [hmbGood_units_map_symm L κ s, hmbGood_units_map_symm L κ t]
+              hmbFam_suToSL_torusTwo, hmbFam_suToSL_torusTwo]
+            rw [hmbFam_units_map_symm_apply L κ s, hmbFam_units_map_symm_apply L κ t]
           have h2 : ρ ((stdFamily L hρ hρr κ hκ hext).θ j i a) =
               L.ε j (WeakCT.torusHom L.Fld s) * L.ε i (WeakCT.torusHom L.Fld t) := by
             rw [hmbGood_rho_theta L hρ hρr κ hκ hext hji' h3' a, hst, map_mul,

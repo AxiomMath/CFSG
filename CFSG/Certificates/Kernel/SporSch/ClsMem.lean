@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainKZTot
 public import CFSG.Certificates.Kernel.KGC31PSound
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -14,15 +16,6 @@ open CFSG.Monster.B.Mathieu CFSG.KS.SporSch.ClsSpec
 
 variable {n w : Nat} {words : List (List Int)} {k : Nat} {bv : Vector (Fin n) k}
   {PS PSI LR TR TRI : Nat → Nat} {kS BP NS CH : Nat} {gA gB : Equiv.Perm (Fin n)}
-
-theorem exists_of_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ a ∈ l₁, ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, h => absurd h List.not_mem_nil
-  | _, _, .cons hr hs, a, h => by
-    rcases List.mem_cons.1 h with rfl | h
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨b, hb, hab⟩ := exists_of_forall₂ hs a h
-      exact ⟨b, List.mem_cons_of_mem _ hb, hab⟩
 
 theorem mem_orderTables_cls (hQ : ChainK n w [gA, gB] words bv PS PSI LR TR TRI kS BP NS CH)
     (hn : 1 ≤ n) (hbs : bv.toList.Nodup) {tA tB : List Nat} (hA : tA = imageList gA)
@@ -93,10 +86,10 @@ theorem mem_orderTables_cls (hQ : ChainK n w [gA, gB] words bv PS PSI LR TR TRI 
       obtain ⟨i, -, hgi⟩ := Finset.mem_biUnion.1 hg
       exact (Finset.mem_filter.1 hgi).1
     · rw [Finset.card_biUnion hpd, hXF, ← range_map_getD (d0 := clsD0) ClsD.c rfl,
-        sum_range_list]
+        list_sum_range]
       exact (Finset.sum_congr rfl fun j hj => hCcard j (Finset.mem_range.1 hj)).ge
   intro T hT
-  obtain ⟨g, hg, hTg⟩ := exists_of_forall₂ hXf T hT
+  obtain ⟨g, hg, hTg⟩ := forall₂_mem_left hXf T hT
   have hgF : g ∈ (Finset.range L).biUnion C := by
     rw [hU]
     exact List.mem_toFinset.2 hg
@@ -109,7 +102,7 @@ theorem mem_orderTables_cls (hQ : ChainK n w [gA, gB] words bv PS PSI LR TR TRI 
       (fun _ h => absurd h List.not_mem_nil) T hT
   rw [CFSG.KS.Tbl.toTable_ext h32 hs hTg]
   exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img
-    (CFSG.KC.KGC31P.imageList_of_prep pk)
+    (imageList_of_prep pk)
 
 end CFSG.KS.SporSch.MOC
 

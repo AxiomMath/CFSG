@@ -58,7 +58,7 @@ theorem uc22s2114r4f_exists_field {Y : Type} [Group Y] {m f : ℕ} (hm : 4 ≤ m
     ext w
     simp
   obtain ⟨hrf, hcard, hbar, -, -, M₀, hM₀⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hm3 hq hr hr2
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hm3 hq hr hr2
       (MulAut.congr e θ) (orderOf_eq_prime ha ha1) σ hσ (orderOf_eq_prime hσr hσ1)
   exact ⟨K, inferInstance, h, e, σ, M₀, hrf, hcard, hbar, hM₀⟩
 

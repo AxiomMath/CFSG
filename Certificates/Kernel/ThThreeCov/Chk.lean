@@ -5,6 +5,7 @@ public import Certificates.Kernel.ThThreeCov.Data
 public import Certificates.Kernel.Th.Fam.K
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.Each
+import CFSG.Certificates.Kernel.Th.Spec.DceMat
 
 public section
 
@@ -31,34 +32,14 @@ theorem ch1023506S : seedsOK thK RB = true := by quickRfl
     (c lo n : Nat) : Bool :=
   Nat.rec (motive := fun _ => Bool) true (fun j acc => andB acc (dStep k R D c (lo + j))) n
 
-theorem andB_eq_true_iff' {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem andB_rec_iff (f : Nat → Bool) (n : Nat) :
-    Nat.rec (motive := fun _ => Bool) true (fun j acc => andB acc (f j)) n = true ↔
-      ∀ j < n, f j = true := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    show andB (Nat.rec (motive := fun _ => Bool) true (fun j acc => andB acc (f j)) n) (f n) = true ↔
-      _
-    rw [andB_eq_true_iff', ih]
-    constructor
-    · rintro ⟨h1, h2⟩ j hj
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hj with h | rfl
-      · exact h1 j h
-      · exact h2
-    · intro h
-      exact ⟨fun j hj => h j (by omega), h n (by omega)⟩
-
 theorem defsChunk_of_halves {k : CFSG.KC.Th.Expr.K} {R : Nat → Nat} {D : List (List Nat)}
     {c : Nat}
     (h1 : defsRun k R D c 0 8 = true) (h2 : defsRun k R D c 8 8 = true) :
     defsChunk k R D c = true := by
   have e : defsChunk k R D c =
       Nat.rec (motive := fun _ => Bool) true (fun j acc => andB acc (dStep k R D c j)) 16 := rfl
-  rw [e, andB_rec_iff]
-  rw [defsRun, andB_rec_iff] at h1 h2
+  rw [e, Spec.Dce.allB_iff]
+  rw [defsRun, Spec.Dce.allB_iff] at h1 h2
   intro j hj
   rcases Nat.lt_or_ge j 8 with h | h
   · have h' := h1 j h

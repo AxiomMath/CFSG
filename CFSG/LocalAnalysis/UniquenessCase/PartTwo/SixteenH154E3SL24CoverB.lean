@@ -23,7 +23,7 @@ theorem s16h_sl24_cover_sylow_fixed_aux (hW : ∀ w : W, w ^ 2 = 1) {L : Subgrou
   let U : Subgroup W := commSub ⊤ L
   have hTU : T ≤ stabSub U := fun t ht =>
     CFSG.Quasithin.StabLat.mem_stabSub_commSub (X := L) (Y := ⊤) (g := (t : MulAut W))
-      (CFSG.Quasithin.mem_stabSub_top (t : MulAut W)) (hT ht)
+      (InternalSec.mem_stabSub_top (t : MulAut W)) (hT ht)
   let ρT : ↥T →* MulAut ↥U := (resHom U).comp (Subgroup.inclusion hTU)
   let φ : ↥T →* MulAut Orth3 := (CFSG.Quasithin.H.congrHom ψ).comp ρT
   let TM : Subgroup (MulAut Orth3) := φ.range

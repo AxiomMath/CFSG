@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.BalanceSignalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,26 +13,6 @@ open Subgroup CFSG.ProperTwoGeneratedCore.Assembly
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set X) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    rwa [(MulAut.conj g).injective hyx] at hy
-
-omit [Finite X] in
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup X} {g : X} (hg : g ∈ normalizer (H : Set X)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  refine ⟨?_, fun hx => ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · refine (Subgroup.mem_normalizer_iff.mp hg _).mpr ?_
-    rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
-
 section Lift
 
 variable {b : X} (hb : orderOf b = 2) (hJ : IsTwoANine (EscapingQuotient b))
@@ -38,7 +21,7 @@ include hb hJ
 omit hb hJ in
 theorem card_escapingImage_of_card_eq {A : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2 = 1)
     (hA : Nat.card A = 16) (hAb : A ≤ centralizer {b}) : Nat.card (escapingImage A b) = 16 := by
-  rw [card_escapingImage_of_isPGroup (isPGroup_of_sq_eq_one hA2) hAb, hA]
+  rw [card_escapingImage_of_isPGroup (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hA2) hAb, hA]
 
 theorem mem_of_le_centralizer_of_card_eq {A : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2 = 1)
     (hA : Nat.card A = 16) (hAb : A ≤ centralizer {b}) : b ∈ A := by
@@ -73,7 +56,7 @@ theorem exists_le_of_le_isPGroup {A A' T : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2
     exact Subgroup.mem_subgroupOf.mp hc.2
   · rintro _ ⟨c, hc, rfl⟩
     obtain ⟨c', hc', hc'c⟩ := hV₀A' hc.1
-    rw [← eq_of_escapingMk_eq_of_isPGroup hT (hA'T (Subgroup.mem_subgroupOf.mp hc')) (hPT hc)
+    rw [← Assembly.escapingMk_injOn_twoGroup hT (hA'T (Subgroup.mem_subgroupOf.mp hc')) (hPT hc)
       hc'c]
     exact Subgroup.mem_subgroupOf.mp hc'
   · refine ⟨escapingSelf b, ⟨?_, ?_⟩, rfl⟩
@@ -106,7 +89,7 @@ theorem le_normalizer_signalizerJoin_of_le
     (hT : IsPGroup 2 T) (hTb : T ≤ centralizer {b}) (hAT : A ≤ T) :
     T ≤ normalizer (signalizerJoin A : Set X) := by
   intro s hs
-  refine mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq_self ?_
   rw [map_conj_signalizerJoin]
   refine (signalizerJoin_eq_of_le_isPGroup hall hb hA2 hA ?_ ?_ hT hTb hAT ?_).symm
   · rintro _ ⟨x, hx, rfl⟩
@@ -118,7 +101,7 @@ theorem le_normalizer_signalizerJoin_of_le
 omit [Finite X] in
 theorem normalizer_le_normalizer_signalizerJoin (A : Subgroup X) :
     normalizer (A : Set X) ≤ normalizer (signalizerJoin A : Set X) := fun g hg =>
-  mem_normalizer_of_map_conj_eq (by rw [map_conj_signalizerJoin, map_conj_eq_of_mem_normalizer hg])
+  mem_normalizer_of_map_conj_eq_self (by rw [map_conj_signalizerJoin, map_conj_eq_self hg])
 
 omit [Finite X] in
 theorem le_centralizer_of_isCentralInvolution {S : Subgroup X} {t : X}

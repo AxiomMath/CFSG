@@ -46,45 +46,6 @@ theorem exists_order_four_lift {H : Type} [Group H] [Finite H] {N : Subgroup H} 
   exact ⟨m₀ ^ (q * q), L.pow_mem hm₀L _, Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one h3) h4dvd,
     hmx⟩
 
-theorem exists_orderOf_four_of_uniqueInvolution {G : Type} [Group G] [Finite G] {M X : Subgroup G}
-    {u : G} (hu : IsUniqueInvolution M u) (hXM : X ≤ M) (hX2 : IsPGroup 2 X)
-    (hX4 : 4 ≤ Nat.card X) : ∃ x ∈ X, orderOf x = 4 := by
-  classical
-  have hex : ∃ x ∈ X, x ≠ 1 ∧ x ≠ u := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : (X : Set G) ⊆ {1, u} := fun x hx => by
-      by_cases h1 : x = 1
-      · exact Or.inl h1
-      · exact Or.inr (hcon x hx h1)
-    have hc : Nat.card X ≤ 2 := by
-      have h1 : Nat.card X = (X : Set G).ncard := Nat.card_coe_set_eq (X : Set G)
-      rw [h1]
-      refine (Set.ncard_le_ncard hsub (Set.toFinite _)).trans ?_
-      refine (Set.ncard_insert_le _ _).trans ?_
-      rw [Set.ncard_singleton]
-    omega
-  obtain ⟨x, hxX, hx1, hxu⟩ := hex
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hX2) ⟨x, hxX⟩
-  have hk' : orderOf x = 2 ^ k := by rw [← hk]; simp [← Subgroup.orderOf_coe]
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hx1 (orderOf_eq_one_iff.mp (by simpa using hk'))
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    have hx2 : x * x = 1 := by
-      have := pow_orderOf_eq_one x
-      rwa [hk', pow_one, pow_two] at this
-    rcases hu.unique x (hXM hxX) hx2 with h | h
-    · exact hx1 h
-    · exact hxu h
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-  refine ⟨x ^ (2 ^ j), X.pow_mem hxX _, ?_⟩
-  have hdvd : 2 ^ j ∣ orderOf x := by rw [hk']; exact pow_dvd_pow 2 (Nat.le_add_right j 2)
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) hdvd, hk', pow_add, Nat.mul_div_cancel_left _
-    (pow_pos two_pos j)]
-  norm_num
-
 theorem mk_ne_one_of_involution_of_odd {T : Type} [Group T] {N : Subgroup T} [N.Normal]
     (hN : Odd (Nat.card N)) {g : T} (hg2 : g * g = 1) (hg1 : g ≠ 1) :
     QuotientGroup.mk' N g ≠ 1 := by

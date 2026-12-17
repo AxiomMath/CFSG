@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75JM.L2FKlein
 public import CFSG.CGT.T75JM.L2GModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -96,7 +97,7 @@ theorem mem_normalizer_n0B (hb : bCheck = true) (ht : tCheck = true) (x : N0) :
       x⁻¹ * n0 (bGen p) * x ∈ ({1, bb0, bb1, bb0 * bb1} : Set N0) := by
   have hm := mem_n0B_iff hb ht
   have hs := mem_n0B_set hb ht
-  rw [mem_normalizer_klein ((hm _).2 (Or.inr (Or.inl rfl))) ((hm _).2 (Or.inr (Or.inr (Or.inl rfl))))
+  rw [mem_normalizer_four ((hm _).2 (Or.inr (Or.inl rfl))) ((hm _).2 (Or.inr (Or.inr (Or.inl rfl))))
     (fun y hy => (hm y).1 hy)]
   constructor
   · rintro ⟨h1, h2, h3, h4⟩ p

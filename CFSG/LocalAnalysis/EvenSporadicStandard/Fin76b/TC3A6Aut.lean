@@ -9,11 +9,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts CFSG.QuasithinUnique.Setup.X3Aut
 
-theorem cd_pow (g : AutA6) (n : ℕ) : cd (g ^ n) = Core.cpow (cd g) n := by
-  unfold cd
-  rw [← code_pow]
-  rfl
-
 theorem autA6_pow_eight (hD : A6OrdData) (g : AutA6) (h : g ^ 16 = 1) : g ^ 8 = 1 := by
   have hc : cd g ∈ Core.autL := code_mem_autL g.2
   have h1 : Core.cpow (cd g) 16 = Core.cid := by rw [← cd_pow, h, cd_one]

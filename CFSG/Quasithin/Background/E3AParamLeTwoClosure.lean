@@ -43,7 +43,7 @@ theorem aParam_le_two_of_E8GenClosure (hW : ∀ w : W, w ^ 2 = 1) (Y : Subgroup 
     have hfixbot : fixV (⊥ : Subgroup (MulAut W)) = fixV A := hAfix ⊥ bot_le hm
     have htop : fixV A = ⊤ := by
       rw [← hfixbot]
-      exact CFSG.Quasithin.B1.fixV_bot
+      exact S146zU.UF0.fixV_bot
     exact hAne (CFSG.Quasithin.B1.eq_bot_of_fixV_eq_top htop)
   have hA8 : 8 ≤ Nat.card A := by
     obtain ⟨n, hn⟩ := hAp.exists_card_eq
@@ -122,7 +122,7 @@ theorem aParam_le_two_of_E8GenClosure (hW : ∀ w : W, w ^ 2 = 1) (Y : Subgroup 
       exact hu
     refine ⟨?_, ?_⟩
     · intro u hu
-      have hau : (a : MulAut W) u = u := mem_fixV_zpowers_iff.mp (huZ u hu)
+      have hau : (a : MulAut W) u = u := mem_fixV_zpowers_iff_apply.mp (huZ u hu)
       have hay : (a : MulAut W) ((y : MulAut W) u) = (y : MulAut W) u := by
         calc (a : MulAut W) ((y : MulAut W) u)
             = ((a : MulAut W) * (y : MulAut W)) u := rfl
@@ -130,11 +130,11 @@ theorem aParam_le_two_of_E8GenClosure (hW : ∀ w : W, w ^ 2 = 1) (Y : Subgroup 
           _ = (y : MulAut W) ((a : MulAut W) u) := rfl
           _ = (y : MulAut W) u := by rw [hau]
       have hyuZ : (y : MulAut W) u ∈ fixV (Subgroup.zpowers (a : MulAut W)) :=
-        mem_fixV_zpowers_iff.mpr hay
+        mem_fixV_zpowers_iff_apply.mpr hay
       rw [hfixa] at hyuZ
       exact hyuZ
     · intro u hu
-      have hau : (a : MulAut W) u = u := mem_fixV_zpowers_iff.mp (huZ u hu)
+      have hau : (a : MulAut W) u = u := mem_fixV_zpowers_iff_apply.mp (huZ u hu)
       have hcaInv : (a : MulAut W) * (y : MulAut W)⁻¹ =
           (y : MulAut W)⁻¹ * (a : MulAut W) := by
         have hcomm : Commute (y : MulAut W) (a : MulAut W) := hca'.symm
@@ -146,7 +146,7 @@ theorem aParam_le_two_of_E8GenClosure (hW : ∀ w : W, w ^ 2 = 1) (Y : Subgroup 
           _ = (y : MulAut W)⁻¹ ((a : MulAut W) u) := rfl
           _ = (y : MulAut W)⁻¹ u := by rw [hau]
       have hyuZ : (y : MulAut W)⁻¹ u ∈ fixV (Subgroup.zpowers (a : MulAut W)) :=
-        mem_fixV_zpowers_iff.mpr hay
+        mem_fixV_zpowers_iff_apply.mpr hay
       rw [hfixa] at hyuZ
       exact hyuZ
   have hYleN : Y ≤ N := by
@@ -228,7 +228,7 @@ theorem aParam_le_two_of_E8GenClosure (hW : ∀ w : W, w ^ 2 = 1) (Y : Subgroup 
       hmem ⟨(aY : MulAut W), Subgroup.mem_zpowers (aY : MulAut W)⟩
     have hmemU : member ∈ U := by
       rw [← hfix_a aY haY haY1]
-      exact mem_fixV_zpowers_iff.mpr hamem
+      exact mem_fixV_zpowers_iff_apply.mpr hamem
     exact hxYK member hmemU
   have hx1 : (xY : MulAut W) = 1 :=
     CFSG.ComponentClassification.ThompsonAB.coprime_eq_one (V := W)

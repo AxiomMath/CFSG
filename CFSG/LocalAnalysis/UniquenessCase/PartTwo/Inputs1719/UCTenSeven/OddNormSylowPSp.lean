@@ -294,20 +294,6 @@ theorem eq_one_of_odd_of_commute_longBlock_sylow {F : Type} [Field F] [Finite F]
     · exact (mem_suppGroup.mp (hsupp k)) _ _ (fun h => h.1 (inr_mem_coords k))
   exact CFSG.LieType.Universal.Symplectic.SpExtras.mat_injective (by rw [hmat, map_one])
 
-private lemma exists_sylow_sl2_of_isSylowOf {F : Type} [Field F] {X : Type} [Group X] [Finite X]
-    {J Q : Subgroup X} (e : ↥J ≃* SL(2, F))
-    (hQ : CFSG.ABGLocalTools.IsSylowOf 2 Q J) :
-    ∃ Q' : Sylow 2 SL(2, F), ∀ A ∈ (Q' : Subgroup SL(2, F)),
-      ∃ z : ↥J, (z : X) ∈ Q ∧ e.toMonoidHom z = A := by
-  obtain ⟨T, hT⟩ := hQ
-  let Q' : Sylow 2 SL(2, F) := T.mapSurjective (f := e.toMonoidHom) e.surjective
-  have hQ'coe : (Q' : Subgroup SL(2, F)) = (T : Subgroup ↥J).map e.toMonoidHom :=
-    Sylow.coe_mapSurjective e.surjective T
-  refine ⟨Q', fun A hA => ?_⟩
-  rw [hQ'coe] at hA
-  obtain ⟨z, hzT, hzA⟩ := Subgroup.mem_map.mp hA
-  exact ⟨z, hT ▸ Subgroup.mem_map_of_mem J.subtype hzT, hzA⟩
-
 private lemma longRootSp2_map_mulEquiv_sl2 {F : Type} [Field F] [Finite F] {X : Type}
     [Group X] {n : ℕ} (hn : 2 ≤ n) (ψ : CFSG.Open.StatedSp n F →* X)
     (hker : ψ.ker ≤ Subgroup.center (CFSG.Open.StatedSp n F)) (k : Fin n) :

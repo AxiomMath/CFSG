@@ -15,6 +15,6 @@ theorem isDoubleCoverOfAlt_of_quot_bot {C : Type} [Group C] {n : ℕ} (hbot : pP
     (h : IsDoubleCoverOfAlt (C ⧸ pPrimeCore 2 C) n) : IsDoubleCoverOfAlt C n := by
   let e : C ⧸ pPrimeCore 2 C ≃* C :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  exact CFSG.GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr e h
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e h
 
 end CFSG.OddStandard.Solomon75

@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.PerfectSemidihedralRot
 public import CFSG.CharacterTheory.Semidihedral.Principal.SignedDegreeFive
 public import CFSG.CharacterTheory.Semidihedral.ActualFourGroupCentralizer
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualLayerOrderFormulas
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -206,12 +207,6 @@ theorem order_pair_of_identity {G : Type*} [Group G] [Finite G] (C' : Subgroup G
   change c₀ * a₀ * b₀ * C'.index = _
   rw [hmul]
   ring
-
-theorem padicValNat_two_twentyFour : padicValNat 2 24 = 3 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.padicValNat_def, show (24 : ℕ) = 2 ^ 3 * 3 by norm_num,
-    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem eq_four_of_modulus {n : ℕ} (hn : 4 ≤ n) (h : 2 ^ 3 = modulus n) : n = 4 := by
   rw [modulus] at h

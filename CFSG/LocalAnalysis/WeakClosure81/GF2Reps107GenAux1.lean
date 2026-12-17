@@ -17,14 +17,6 @@ theorem w107_cardFactors_le_of_dvd {a b : ℕ} (h : a ∣ b) (hb : b ≠ 0) : Ω
   rw [ArithmeticFunction.cardFactors_apply, ArithmeticFunction.cardFactors_apply]
   exact (Nat.primeFactorsList_sublist_of_dvd h hb).length_le
 
-omit [Finite W] in
-private theorem w107_commSub_top_sup_le (X Y : Subgroup (MulAut W)) :
-    commSub (⊤ : Subgroup W) (X ⊔ Y) ≤
-      commSub (⊤ : Subgroup W) X ⊔ commSub (⊤ : Subgroup W) Y := by
-  have h := CFSG.Quasithin.Asc81c.Pf.commSub_iSup (fun b : Bool => cond b X Y)
-  rw [iSup_bool_eq, iSup_bool_eq] at h
-  exact h.le
-
 theorem w107_rk_commSub_closure_le (c : ℕ) (S : Set (MulAut W))
     (hS : ∀ s ∈ S, rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers s)) ≤ c) :
     ∀ T : Finset (MulAut W), (↑T : Set (MulAut W)) ⊆ S →
@@ -83,7 +75,7 @@ theorem w107_rk_commSub_closure_le (c : ℕ) (S : Set (MulAut W))
           commSub (⊤ : Subgroup W) (Subgroup.closure (↑T' : Set (MulAut W))) ⊔
             commSub (⊤ : Subgroup W) (Subgroup.zpowers s) := by
         rw [hB]
-        exact w107_commSub_top_sup_le _ _
+        exact w16g_commSub_top_sup_le _ _
       have hrk1 : rk ↥(commSub (⊤ : Subgroup W)
             (Subgroup.closure (↑(insert s T') : Set (MulAut W)))) ≤
           rk ↥(commSub (⊤ : Subgroup W) (Subgroup.closure (↑T' : Set (MulAut W)))) +

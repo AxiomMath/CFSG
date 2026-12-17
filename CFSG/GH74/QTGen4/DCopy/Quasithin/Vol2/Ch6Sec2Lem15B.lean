@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem15B
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem15A
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,7 +56,7 @@ theorem exists_not_two_ch615_F4 (h6210 : Stmt6_2_10_F4) {v : G} (hv : v ∈ V)
       calc π g * x * (π g)⁻¹ * (π g * x * (π g)⁻¹) = π g * (x * x) * (π g)⁻¹ := by group
         _ = 1 := by rw [hx2, mul_one, mul_inv_cancel]
     obtain ⟨k, hk⟩ := hall ((g⁻¹ : ↥H) : G) (g⁻¹ : ↥H).2
-    refine isPGroup_closure_pair_involutions_ch615 hx2 hy2 (n := k) ?_
+    refine isPGroup_closure_pair_involutions hx2 hy2 (k := k) ?_
     have e : x * (π g * x * (π g)⁻¹) = π (⟨v, hvH⟩ * (g * ⟨v, hvH⟩ * g⁻¹)) := by
       simp [hx, map_mul, map_inv]
     rw [e, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
@@ -127,7 +131,7 @@ theorem two_six_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
   set VUg := conjSubgroup VU g with hVUg
   set X := V ⊔ Vg with hX
   have hV := h.toHyp611.isElemAbelian
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV ha hb
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hV16 : Nat.card V = 16 := by rw [h.natural.card_eq]; norm_num
   have hVU8 : Nat.card VU = 8 := by
     have := (stmt6_2_14_of_F4 h6210 h6211 h6212 G T M L V h hlt).2
@@ -172,20 +176,20 @@ theorem two_six_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
 
   have hN1 : VU ≤ Subgroup.normalizer (Vg : Set G) := by
     intro x hx
-    refine mem_normalizer_of_forall_conj_mem_of_le fun y hy => ?_
+    refine od_mem_normalizer_of_conj_subset fun y hy => ?_
     have h1 := hcommVUg y hy x hx.2
     have h2 : x * y * x⁻¹ = (y * x * y⁻¹ * x⁻¹)⁻¹ * y := by group
     rw [h2]
     exact Vg.mul_mem (Vg.inv_mem (hVUgVg h1)) hy
   have hN2 : VUg ≤ Subgroup.normalizer (V : Set G) := by
     intro y hy
-    refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+    refine od_mem_normalizer_of_conj_subset fun x hx => ?_
     have h1 := hcommVU x hx y (hVUgU hy)
     have h2 : y * x * y⁻¹ = (x * y * x⁻¹ * y⁻¹)⁻¹ * x := by group
     rw [h2]
     exact V.mul_mem (V.inv_mem h1.1) hx
 
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hVg2 : IsPGroup 2 Vg := by
     rw [hVg]
     exact hV2.map _
@@ -198,8 +202,8 @@ theorem two_six_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
     rw [this]
     exact C.one_mem
 
-  have hVgcard : Nat.card Vg = 16 := by rw [hVg, card_conjSubgroup, hV16]
-  have hVUgcard : Nat.card VUg = 8 := by rw [hVUg, card_conjSubgroup, hVU8]
+  have hVgcard : Nat.card Vg = 16 := by rw [hVg, S153E.card_conjSubgroup153, hV16]
+  have hVUgcard : Nat.card VUg = 8 := by rw [hVUg, S153E.card_conjSubgroup153, hVU8]
   have hU' : V ⊓ Subgroup.normalizer (Vg : Set G) = VU := by
     symm
     apply Subgroup.eq_of_le_of_card_ge (le_inf inf_le_left hN1)
@@ -256,8 +260,8 @@ theorem two_six_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
   have hUT : U ≤ T := h.uCh611_le_T_F4 h331 h432 h512 h614 h615
   have hW2 : IsPGroup 2 W := h.sylow.1.to_le (hWU.trans hUT)
   have hXW : X ≤ Subgroup.normalizer (W : Set G) := by
-    refine sup_le (fun x hx => mem_normalizer_of_forall_conj_mem_of_le fun w hw => ?_)
-      (fun y hy => mem_normalizer_of_forall_conj_mem_of_le fun w hw => ?_)
+    refine sup_le (fun x hx => od_mem_normalizer_of_conj_subset fun w hw => ?_)
+      (fun y hy => od_mem_normalizer_of_conj_subset fun w hw => ?_)
     · have hconj : W.map (MulAut.conj x).toMonoidHom ≤ W := by
         rw [hW, Subgroup.map_sup]
         refine sup_le ?_ ?_
@@ -302,10 +306,10 @@ theorem two_six_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
   have hWcard : 32 ≤ Nat.card W := by
     have hnorm : VUg ≤ Subgroup.normalizer (VU : Set G) := by
       intro y hy
-      refine mem_normalizer_of_forall_conj_mem_of_le fun a ha => ⟨?_, ?_⟩
+      refine od_mem_normalizer_of_conj_subset fun a ha => ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp (hN2 hy) a).mp ha.1
       · exact U.mul_mem (U.mul_mem (hVUgU hy) ha.2) (U.inv_mem (hVUgU hy))
-    have h1 := relIndex_sup_ch611 hnorm
+    have h1 := relIndex_sup_right_of_le_normalizer hnorm
     have h2 : Nat.card ↥(VU ⊓ VUg) ≤ 2 := by
       have : VU ⊓ VUg ≤ V ⊓ Vg := inf_le_inf inf_le_left hVUgVg
       exact hcard2 ▸ Subgroup.card_le_of_le this

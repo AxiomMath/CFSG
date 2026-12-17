@@ -23,7 +23,7 @@ theorem exists_conj_mem_wset (hΩ : HypOmegaGen Ω) {K : Subgroup G} (hK : K ∈
   obtain ⟨R, hR, -⟩ := IsSylow2In.exists_ge (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup G))
     (bot_le : ⊥ ≤ K)
   obtain ⟨S₀, hRS₀⟩ := hR.2.1.exists_le_sylow
-  obtain ⟨c, hc⟩ := exists_conjSub_eq_of_sylow S₀ S
+  obtain ⟨c, hc⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
   have hR8 : 8 ≤ Nat.card R := eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hK hR)
   have hK' : conjSub c K ∈ Ω := hΩ.conjInvariant c K hK
   have hRc : conjSub c R ≤ conjSub c K ⊓ (S : Subgroup G) := by
@@ -41,7 +41,7 @@ theorem exists_conj_mem_wset (hΩ : HypOmegaGen Ω) {K : Subgroup G} (hK : K ∈
   have hz' := hz.conj c
   obtain ⟨x, hx, hx4⟩ := AscP1Nine3.exists_orderOf_four_of_four_le hz' inf_le_left h2 h4
   have hxz : c * z * c⁻¹ ∈ ⨆ V ∈ η, V := by
-    rw [← sq_eq_of_orderOf_four hz' hx.1 hx4]
+    rw [← Uniform.U4.mul_self_eq_of_orderOf_four hz' hx.1 hx4]
     exact Subgroup.mul_mem _ hx.2 hx.2
   refine ⟨c⁻¹, ?_, hWc _⟩
   rw [mem_conjSub_iff]

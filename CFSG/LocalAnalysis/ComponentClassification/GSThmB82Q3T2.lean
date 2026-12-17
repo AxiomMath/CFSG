@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CI3Glue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_pComponent_l43 (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6
   have hLie : IsL4U4Mod4 (↥(Seven.Lay c.s.h c.s.y) ⧸ pPrimeCore 2 ↥(Seven.Lay c.s.h c.s.y))
       c.s.p c.s.f := c.lieModel_Lay hA
   set Y := centralizer ({c.b} : Set X) with hYdef
-  have hKY : SectionRank.IsKGroupCat ↥Y := isKGroupCat_of_ne_top' c.s.kProper c.centralizer_b_ne_top
+  have hKY : SectionRank.IsKGroupCat ↥Y := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux c.s.kProper c.centralizer_b_ne_top
   have hbB0 : c.b ∈ c.s.h.secB0 c.s.y := c.hbB
   have hB0Y : c.s.h.secB0 c.s.y ≤ Y := c.secB0_le_centralizer_b
   have hCB0Y : centralizer (c.s.h.secB0 c.s.y : Set X) ≤ Y :=
@@ -46,13 +48,13 @@ theorem exists_pComponent_l43 (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6
     obtain ⟨eJ⟩ := c.s.sec_J_equiv
     obtain ⟨eJb⟩ := QPUJ.nonempty_fixedLayer_quot_equiv (B5a.isQuasisimple_J c.s.h)
       c.zpowers_b_le_coreActionKernel c.isPGroup_zpowers_b
-    have h1 := CatFactsL4U4.Cover82.isSec8JType_of_mulEquiv (eJ.trans eJb.symm) c.s.J_type
+    have h1 := isSec8JType_of_mulEquiv (eJ.trans eJb.symm) c.s.J_type
     rwa [hq3.1, hq3.2] at h1
   have hJbLie : Blueprint.LieModel (↥Jb ⧸ pPrimeCore 2 ↥Jb) .PSL 2 c.s.p (2 * c.s.f) := by
     rw [hq3.1, hq3.2]
     rcases hJbty with h1 | ⟨-, -, ⟨e6⟩⟩
     · exact h1
-    · exact LieType.CurtisTits.lieModel_of_mulEquiv e6.symm
+    · exact Blueprint.LieModel.of_mulEquiv e6.symm
         Catalog82A10.lieModel_alternatingGroup_six
   have hJ0C := c.s.h.secJ0_le c.s.y
   have hJ0pc := Hyp52.isPComponent_secJ0 (h := c.s.h) (y := c.s.y)
@@ -73,7 +75,7 @@ theorem exists_pComponent_l43 (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6
   set P : Subgroup Y := (c.s.h.secB0 c.s.y).subgroupOf Y with hPdef
   have hP : IsPGroup 2 P := (c.s.h.isPGroup_secB0 c.s.y).comap_subtype
   have hCP : centralizer (P : Set Y) = (centralizer (c.s.h.secB0 c.s.y : Set X)).subgroupOf Y :=
-    B5a.centralizer_subgroupOf hB0Y
+    StandardSubgroupAPI.centralizer_subgroupOf hB0Y
   set K : Subgroup Y := (Seven.Lay c.s.h c.s.y).subgroupOf Y with hKdef
   have hKC : K ≤ centralizer (P : Set Y) := by
     rw [hCP]
@@ -91,7 +93,7 @@ theorem exists_pComponent_l43 (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6
   set J : Subgroup Y := Jb.subgroupOf Y with hJdef
   have hCtY : (centralizer ({c.s.h.a} : Set X) ⊓ Y).subgroupOf Y =
       centralizer ({a' * b'} : Set Y) := by
-    rw [QPUJ.centralizer_mul_of_mem_center hbZ]
+    rw [centralizer_mul_central hbZ]
     ext w
     simp only [mem_subgroupOf, mem_inf, SetLike.coe_mem, and_true,
       mem_centralizer_singleton_iff]
@@ -130,10 +132,10 @@ theorem exists_pComponent_l43 (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6
       map_subgroupOf_eq_of_le hLY, map_subgroupOf_eq_of_le hMC]
     exact hLM
   have hKLie : IsL4U4Mod4 (↥K ⧸ pPrimeCore 2 ↥K) c.s.p c.s.f :=
-    IsL4U4Mod4.of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    QPUJ6Cl.isL4U4Mod4_of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hLY).symm) hLie
   have hJLie : Blueprint.LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 2 c.s.p (2 * c.s.f) :=
-    OddQuot.lieModel_of_equiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    Blueprint.LieModel.of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hJbY)).symm hJbLie
   obtain ⟨hKM', hJM', hcase⟩ := QPUJ.le_and_equiv_or_config63 hMpc hP hKC hKpc hKM c.s.hp
     c.s.hp2 c.s.hf hq3 hKLie htK hab2 hgK hgw hz2 htw hwt hJC hJpc hJLie hJBK hJBJ hJBp hJB1 hJB
@@ -149,7 +151,7 @@ theorem exists_pComponent_l43 (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6
           (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
             (subgroupOfEquivOfLe hLY)))
     have hLieM : IsL4U4Mod4 (↥M ⧸ pPrimeCore 2 ↥M) c.s.p c.s.f :=
-      IsL4U4Mod4.of_mulEquiv e.symm hLie
+      QPUJ6Cl.isL4U4Mod4_of_mulEquiv e.symm hLie
     have hLieM3 : Blueprint.LieModel (↥M ⧸ pPrimeCore 2 ↥M) .PSL 4 3 1 := by
       rcases hLieM with ⟨h1, -⟩ | ⟨-, h1⟩
       · rwa [hq3.1, hq3.2] at h1
@@ -159,7 +161,7 @@ theorem exists_pComponent_l43 (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6
   ·
     exfalso
     have hKYb : SectionRank.IsKGroupCat (↥Y ⧸ pPrimeCore 2 ↥Y) :=
-      OddQuot.isKGroupCat_of_surjective hKY _ (QuotientGroup.mk'_surjective _)
+      SectionRank.IsKGroupCat.of_surjective hKY _ (QuotientGroup.mk'_surjective _)
     have := hconf.1.2.1
     exact hQ _ c.s.p c.s.f hconf (SectionRank.catalog_of_isKGroupCat_of_surjective hKYb
       ((M.subgroupOf Y).map (QuotientGroup.mk' (pPrimeCore 2 ↥Y)))

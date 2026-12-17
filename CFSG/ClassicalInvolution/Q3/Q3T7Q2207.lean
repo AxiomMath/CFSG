@@ -1,8 +1,12 @@
 module
 
-public import CFSG.ClassicalInvolution.Q3.Q3T7Q22TSFProof
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22UComp
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2206
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.ClassicalInvolution.Q3.Q3T7S23H01
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -178,7 +182,7 @@ theorem exists_W_of_isPGroup
   have hηG : η ∈ etaG Ω := ⟨S, hη, hηinv⟩
   have hηS : ∀ V ∈ η, V ≤ (S : Subgroup G) := fun V hV => (hη.1 hV).2
   refine ⟨⨆ V ∈ η, V, ⟨η, hηG, rfl⟩, fun R hR hRP => ⟨hR, ?_⟩⟩
-  exact le_normalizer_biSup_of_acts
+  exact RouteD.TWT4.le_normalizer_iSup_of_forall
     ((Q3T8.Asc77.l6_10_proved G Ω hΩ S η hηG hηS).1 R hR (hRP.trans hS))
 end Chain
 end Asc77
@@ -244,7 +248,7 @@ theorem layer_orth_six_weak
     (hrel : t = b * b' * c) :
     Q3T8.Asc77.LayerOrthType Ω c 6 (piSign 3 1) := by
   classical
-  have hcpg := Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+  have hcpg := isPGroup_two_zpowers_of_sq hc2
   set E := Q3T8.Asc77.ExactLayer.exactLayer Ω c with hE
   set N₀ := classicalInvolutionOddCore ↥E with hN₀
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥E
@@ -254,10 +258,10 @@ theorem layer_orth_six_weak
     Q3T8.Asc77.oddQuotHyp ↥E (Q3T8.Asc77.ExactLayer.exactPair Ω c) hΛ N₀ hN₀odd
   
   have hzK : z ∈ Q3T8.Asc77.ExactLayer.exactCore c K :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hK hz).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK hz).mem
   have hzE : z ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK hzK
   have htL' : t ∈ Q3T8.Asc77.ExactLayer.exactCore c L :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hL htL).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hL htL).mem
   have htE : t ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hL htL'
   have hbE : b ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK hb
   have hb'E : b' ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK' hb'
@@ -387,7 +391,7 @@ theorem layer_orth_six_weak
   have hc1' : Q3T8.Asc77.T7H.toBar Ω c c hcE ≠ 1 := by
     intro h
     have hmem : (⟨c, hcE⟩ : ↥E) ∈ N₀ := (QuotientGroup.eq_one_iff _).mp h
-    have := eq_one_of_mem_odd_of_sq hN₀odd hmem (Subtype.ext hc2)
+    have := eq_one_of_mul_self_of_odd hN₀odd hmem (Subtype.ext hc2)
     exact hc1 (congrArg Subtype.val this)
   have hrel' : Q3T8.Asc77.T7H.toBar Ω c t htE = Q3T8.Asc77.T7H.toBar Ω c b hbE *
       Q3T8.Asc77.T7H.toBar Ω c b' hb'E * Q3T8.Asc77.T7H.toBar Ω c c hcE := by
@@ -441,7 +445,7 @@ theorem layer_orth_six_weak_proved
         K') (ob : b * b = z) (ob' : b' * b' = z)
     (hrel : t = b * b' * c) :
     Q3T8.Asc77.LayerOrthType Ω c 6 (piSign 3 1) :=
-  Q3T8.Asc77.T7J.layer_orth_six_weak twinSquareFact3_proved hΩ hBelow hc2 hnc hK hK' hL hz hz'
+  Q3T8.Asc77.T7J.layer_orth_six_weak CFSG.ClassicalInvolution.Q3.Q3T7S23.twinSquareFact3_rows hΩ hBelow hc2 hnc hK hK' hL hz hz'
       hperp hperp'
     htL hzt htz hR hR' hRR' hb hb' ob ob' hrel
 end Asc77.T7J
@@ -484,7 +488,7 @@ theorem exists_conj_mod_oddCore
   have hz1 : φ (mk ⟨z, hz.mem⟩) = -1 := by
     have h1 : φ (mk ⟨z, hz.mem⟩) * φ (mk ⟨z, hz.mem⟩) = 1 := by
       rw [← map_mul, ← map_mul, hzK, map_one, map_one]
-    rcases sl2_sq_eq_one (two_ne_zero_galoisField (by norm_num)) h1 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self (two_ne_zero_of_ne_two (by norm_num)) h1 with h | h
     · exfalso
       have h2 : mk ⟨z, hz.mem⟩ = 1 := φ.injective (by rw [h, map_one])
       rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
@@ -504,10 +508,10 @@ theorem exists_conj_mod_oddCore
     have := congrArg (fun m : SL(2, GaloisField 3 1) =>
       (m : Matrix (Fin 2) (Fin 2) (GaloisField 3 1))) hr
     simpa [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg] using this
-  obtain ⟨h₁, hh₁⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (two_ne_zero_galoisField (by
+  obtain ⟨h₁, hh₁⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (two_ne_zero_of_ne_two (by
       norm_num))
     (φ (mk ⟨a, ha⟩)) (hmat _ (hx ha ha4))
-  obtain ⟨h₂, hh₂⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (two_ne_zero_galoisField (by
+  obtain ⟨h₂, hh₂⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (two_ne_zero_of_ne_two (by
       norm_num))
     (φ (mk ⟨b, hb⟩)) (hmat _ (hx hb hb4))
   obtain ⟨k, hk⟩ := QuotientGroup.mk'_surjective _ (φ.symm (h₂ * h₁⁻¹))
@@ -569,12 +573,12 @@ theorem exists_conj_pair
   have hOK' : oddCoreOf K' ≤ N₀ := by rw [hN₀]; exact le_sup_right
   have hnormK : ∀ x ∈ K, x ∈ Subgroup.normalizer (N₀ : Set G) := by
     intro x hx
-    rw [mem_normalizer_iff_conjSub_eq, hN₀, Thompson.conjSub_sup,
+    rw [mem_normalizer_iff_conjSub_eq, hN₀, Disconnected.AschTight.Sec7.conjSub_sup_eq,
       conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer hx),
       conjSub_oddCoreOf_eq_of_mem_normalizer (hK_nK' x hx)]
   have hnormK' : ∀ x ∈ K', x ∈ Subgroup.normalizer (N₀ : Set G) := by
     intro x hx
-    rw [mem_normalizer_iff_conjSub_eq, hN₀, Thompson.conjSub_sup,
+    rw [mem_normalizer_iff_conjSub_eq, hN₀, Disconnected.AschTight.Sec7.conjSub_sup_eq,
       conjSub_oddCoreOf_eq_of_mem_normalizer (hK'_nK x hx),
       conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer hx)]
   have hnorm : K ⊔ K' ≤ Subgroup.normalizer (N₀ : Set G) :=
@@ -584,7 +588,7 @@ theorem exists_conj_pair
       mem_normalizer_iff_conjSub_eq.mpr
         (conjSub_oddCoreOf_eq_of_mem_normalizer (hK_nK' g (oddCoreOf_le_self K hg)))
     have hcard :=
-      CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen.card_sup_mul_card_inf_of_le_normalizer
+      nfCard_sup_mul_card_inf
         hle
     have h1 : Odd (Nat.card ↥(oddCoreOf K ⊔ oddCoreOf K') *
         Nat.card ↥(oddCoreOf K ⊓ oddCoreOf K')) := by

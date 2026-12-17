@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightTenAS
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPCfg
 public import CFSG.LocalAnalysis.WeakClosure81.EightTwelve
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -33,18 +35,6 @@ section BarSetupB
 variable {H : Subgroup G} {Q : Type} [Group Q] {φ : ↥H →* Q}
 
 omit [Finite G] in
-private theorem wc813psb_barSub_mono {A B : Subgroup G} (hAB : A ≤ B) :
-    barSub H φ A ≤ barSub H φ B := by
-  change (A.subgroupOf H).map φ ≤ (B.subgroupOf H).map φ
-  exact Subgroup.map_mono (Subgroup.subgroupOf_mono H hAB)
-
-omit [Finite G] in
-private theorem wc813psb_barPre_top : barPre H φ (⊤ : Subgroup Q) = H := by
-  ext g
-  rw [mem_barPre]
-  exact ⟨fun h => h.1, fun h => ⟨h, trivial⟩⟩
-
-omit [Finite G] in
 private theorem wc813psb_barSub_top {C : Subgroup G} (hφ : IsBarMap H C φ) :
     barSub H φ H = ⊤ := by
   change (H.subgroupOf H).map φ = ⊤
@@ -52,15 +42,6 @@ private theorem wc813psb_barSub_top {C : Subgroup G} (hφ : IsBarMap H C φ) :
   exact Subgroup.map_top_of_surjective φ hφ.surjective
 
 end BarSetupB
-
-private theorem wc813psb_exists_isE_not_le_of_inFSqAS {V H T M₀ : Subgroup G} {i j : ℕ}
-    (hV : IsElemAbelian 2 V) (hT : IsSylowIn 2 T H) (hF : InFSqAS j H) (hTM : T ≤ M₀)
-    (hHM : ¬ H ≤ M₀) (hA : ∃ A ∈ E3.gammaSet V i T, ¬ A ≤ pCoreOf 2 H) :
-    ∃ A ∈ E3.gammaSet V i T, ∃ K : Subgroup G, E1.IsE j H T A K ∧ ¬ K ≤ M₀ := by
-  obtain ⟨A₀, ⟨hA₀T, hA₀g⟩, hA₀O⟩ := hA
-  obtain ⟨A, hAΩ, hAT, K, hK, hKM⟩ := exists_isE_not_le_of_inFSqAS hT hF hTM hHM
-    (E3.isInvColl_gammaSet hV i H) ⟨A₀, ⟨hA₀T.trans hT.le, hA₀g⟩, hA₀O⟩
-  exact ⟨A, ⟨hAT, hAΩ.2⟩, K, hK, hKM⟩
 
 theorem Pre813.not_inFSqAS_one {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H T i A) :
     ¬ InFSqAS 1 H := by
@@ -71,7 +52,7 @@ theorem Pre813.not_inFSqAS_one {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H 
   have hTM : T ≤ normalizer (V : Set G) := h.minCex.hyp.sylow.le.trans inf_le_right
   obtain ⟨A₀, hA₀, hA₀O, -⟩ := h.minCex.hyp.exists_gammaSet_not_le_normalizer
   obtain ⟨A', hA', K', hK', hK'M⟩ :=
-    wc813psb_exists_isE_not_le_of_inFSqAS (M₀ := normalizer (V : Set G)) hV7.1 hTH hF hTM
+    exists_gammaSet_isE_not_le_of_inFSqAS (M₀ := normalizer (V : Set G)) hV7.1 hTH hF hTM
       h.minCex.hyp.notLe ⟨A₀, hA₀, hA₀O⟩
   have hle := rk_le_add_of_isE_not_le_normalizer hV7 hH0 h.minCex.hyp.sylow hA' hK' hK'M
   have h3 : rk ↥V = 3 := h.concl812.1
@@ -133,24 +114,24 @@ theorem maxT_bar (h5_11 : Asch5_11AS) (h5_13 : Asch5_13AS) {V H T A : Subgroup G
       have hbarlt : Xb < barSub H φ Y := by
         refine lt_of_le_of_ne ?_ ?_
         · rw [← barSub_barPre hφ Xb]
-          exact wc813psb_barSub_mono hXY.le
+          exact wc813pbd_barSub_mono hXY.le
         · intro heq
           have : barPre H φ Xb = Y := by
-            rw [heq, barPre_barSub hφ hCY hYH]
+            rw [heq, wc813pbar_barPre_barSub hφ hCY hYH]
           exact hXY.ne this
       have hbar : barSub H φ Y = ⊤ := hXbmax (barSub H φ Y) hbarlt le_top
-      rw [← barPre_barSub hφ hCY hYH, hbar, wc813psb_barPre_top]
+      rw [← wc813pbar_barPre_barSub hφ hCY hYH, hbar, barPre_top]
     have hXmem : barPre H φ Xb ∈ calNIn H T := ⟨hTX, hXlt, hXmax⟩
     rw [MinCex88.calNIn_eq_AS h5_11 h5_13 h.minCex, Set.mem_singleton_iff] at hXmem
     rw [← barSub_barPre hφ Xb, hXmem]
   · intro Xb hXb
     rw [Set.mem_singleton_iff] at hXb
     subst hXb
-    refine ⟨wc813psb_barSub_mono hBmem.1, ?_, ?_⟩
+    refine ⟨wc813pbd_barSub_mono hBmem.1, ?_, ?_⟩
     · refine lt_of_le_of_ne le_top ?_
       intro heq
       have hpre := congrArg (barPre H φ) heq
-      rw [barPre_barSub hφ hCB inf_le_left, wc813psb_barPre_top] at hpre
+      rw [wc813pbar_barPre_barSub hφ hCB inf_le_left, barPre_top] at hpre
       exact hBmem.2.1.ne hpre
     · intro Yb hlt _
       have hYb : barSub H φ (barPre H φ Yb) = Yb := barSub_barPre hφ Yb
@@ -188,7 +169,7 @@ theorem barSub_A_basic {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H T i A)
   have hTH : T ≤ H := h.minCex.hyp.sylow.le.trans inf_le_left
   have hAH : A ≤ H := hAT.trans hTH
   have hAab : IsElemAbelian 2 A :=
-    (isElemAbelian_conjSubgroup' h.minCex.hyp.hyp7.1 g).mono hAg
+    (Quasithin.conjSubgroup_isElemAbelian h.minCex.hyp.hyp7.1 g).mono hAg
   have hCH : cGrp H T ≤ H := inf_le_left
   have hfaith := (eight_thirteen_faithful h.minCex.hyp.hyp7 h.calH0 h.minCex.hyp.sylow
     h.mem h.notLe).1
@@ -202,7 +183,7 @@ theorem barSub_A_basic {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H T i A)
     rw [CFSG.Quasithin.card_eq_two_pow_of_isPGroup
       (CFSG.Open.IsElemAbelian.isPGroup hAab), h.concl812.2.2.1]
     norm_num
-  refine ⟨wc813psb_barSub_mono hAT, isElemAbelian_barSub hAab φ, ?_⟩
+  refine ⟨wc813pbd_barSub_mono hAT, isElemAbelian_barSub hAab φ, ?_⟩
   rw [card_barSub_eq_relIndex_of_isBarMap hAH hCH hφ, hrel, hcardA]
 
 theorem kerMV_bar (_h5_11 : Asch5_11AS) (_h5_13 : Asch5_13AS) {V H T A : Subgroup G} {i : ℕ}
@@ -247,7 +228,7 @@ theorem kerMV_bar (_h5_11 : Asch5_11AS) (_h5_13 : Asch5_13AS) {V H T A : Subgrou
       rw [show s = k from Subtype.ext hsk, hkφ]
     exact Group.isSolvable_of_surjective (f := f) hfsurj
   refine ⟨hnormal, hsol, ?_⟩
-  exact wc813psb_barSub_mono (le_inf (kerMV_le_self V H) (kerMV_le_normalizer V H))
+  exact wc813pbd_barSub_mono (le_inf (kerMV_le_self V H) (kerMV_le_normalizer V H))
 
 theorem Pre813.cfg (h5_11 : Asch5_11AS) (h5_13 : Asch5_13AS) {V H T A : Subgroup G} {i : ℕ}
     (h : Pre813 V H T i A) (hK : OInf H = kerMV V H) {L₀ : Subgroup G}

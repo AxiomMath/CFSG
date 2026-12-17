@@ -17,13 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree
 
-theorem blueprintLieModel_of_models_classical {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (hm : CFSG.Models.LieModel G t n p f) (ht : t = .PSL ∨ t = .PSU) (hn : n ≠ 0) :
-    LieModel G t n p f := by
-  obtain ⟨-, hcl | ⟨h0, -⟩⟩ := hm
-  · exact Or.inl ⟨by rcases ht with rfl | rfl <;> decide, hcl⟩
-  · exact absurd h0 hn
-
 theorem lieModel_psl_of_isoLie {G : Type} [Group G] {r : ℕ} {q : TauCeti.PrimePower}
     (h : CFSG.RankThree.PartOne.Census3.IsoLie G (.A r q)) :
     LieModel G .PSL (r + 1) q.p q.exponent := by
@@ -48,7 +41,7 @@ theorem k35Ω_three (hG : Gls3StronglyThreeEmbeddedPlus)
   set K := CFSG.generalizedFitting X with hKdef
   have : K.Normal := hKn
   have : IsSimpleGroup ↥K := hKs
-  obtain ⟨U, hU⟩ := exists_sylow_coe_eq hS
+  obtain ⟨U, hU⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hS
   obtain ⟨g, hg⟩ := hN.exists_conj_ge (CFSG.ABGLocalTools.isSylowOf_iff.1 hS)
   have hN' := hN.conj g
   have hrk : 2 ≤ CFSG.Open.pRank 3 (U : Subgroup X) := by

@@ -11,6 +11,14 @@ import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
 import CFSG.FeitThompson.Local.PrimeSubgroupFixesFittingLine
 import CFSG.FeitThompson.Local.FittingModuleFaithfulAction
 import CFSG.FeitThompson.OddOrder.SemidirectReassociation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,33 +36,19 @@ section Aux
 
 variable {G : Type u} [Group G]
 
-theorem mem_conj_pointwise_smul_iff {g y : G} {D : Subgroup G} :
-    y ∈ (MulAut.conj g • D : Subgroup G) ↔ g⁻¹ * y * g ∈ D := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.conj]
-
 theorem coe_conj_inv_pointwise_smul (x : G) (D : Subgroup G) :
     ((MulAut.conj x⁻¹ • D : Subgroup G) : Set G) = (fun d => x⁻¹ * d * x) '' (D : Set G) := by
   ext y
-  simp only [SetLike.mem_coe, mem_conj_pointwise_smul_iff, Set.mem_image]
+  simp only [SetLike.mem_coe, mem_conj_smul_iff, Set.mem_image]
   refine ⟨fun h => ⟨x * y * x⁻¹, by simpa [mul_assoc] using h, by group⟩, ?_⟩
   rintro ⟨d, hd, rfl⟩
   simpa [mul_assoc] using hd
-
-theorem mem_normalizer_of_conj_pointwise_smul_eq {g : G} {D : Subgroup G}
-    (h : (MulAut.conj g • D : Subgroup G) = D) : g ∈ normalizer (D : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun y => ?_
-  have h2 : g * y * g⁻¹ ∈ (MulAut.conj g • D : Subgroup G) ↔ y ∈ D := by
-    rw [mem_conj_pointwise_smul_iff]
-    exact iff_of_eq (congrArg _ (by group))
-  rw [h] at h2
-  exact h2.symm
 
 theorem conj_pointwise_smul_le {g : G} {D E : Subgroup G} (hg : g ∈ normalizer (E : Set G))
     (hDE : D ≤ E) : (MulAut.conj g • D : Subgroup G) ≤ E := by
   intro y hy
   have h2 := (Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * y * g)).1
-    (hDE (mem_conj_pointwise_smul_iff.1 hy))
+    (hDE (mem_conj_smul_iff.1 hy))
   simpa [mul_assoc] using h2
 
 theorem natCard_conj_pointwise_smul (g : G) (D : Subgroup G) [Finite ↥D] :
@@ -75,8 +69,8 @@ theorem isMulCommutative_conj_pointwise_smul (g : G) (D : Subgroup G)
   set u : G := g⁻¹ * (a : G) * g with hu
   set v : G := g⁻¹ * (b : G) * g with hv
   have hcomm : u * v = v * u := congrArg Subtype.val
-    (hD.is_comm.comm ⟨u, mem_conj_pointwise_smul_iff.1 a.2⟩
-      ⟨v, mem_conj_pointwise_smul_iff.1 b.2⟩)
+    (hD.is_comm.comm ⟨u, mem_conj_smul_iff.1 a.2⟩
+      ⟨v, mem_conj_smul_iff.1 b.2⟩)
   have ha : (a : G) = g * u * g⁻¹ := by rw [hu]; group
   have hb : (b : G) = g * v * g⁻¹ := by rw [hv]; group
   push_cast [ha, hb]
@@ -84,45 +78,10 @@ theorem isMulCommutative_conj_pointwise_smul (g : G) (D : Subgroup G)
     _ = g * (v * u) * g⁻¹ := by rw [hcomm]
     _ = g * v * g⁻¹ * (g * u * g⁻¹) := by group
 
-theorem isMulCommutative_of_commutator_eq_bot {D : Subgroup G} (h : ⁅D, D⁆ = (⊥ : Subgroup G)) :
-    IsMulCommutative ↥D :=
-  ⟨⟨fun a b => Subtype.ext (Subgroup.mem_centralizer_iff.1
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h a.2) b b.2).symm⟩⟩
-
 theorem le_centralizer_of_isMulCommutative {D : Subgroup G} [hD : IsMulCommutative ↥D] :
     D ≤ centralizer (D : Set G) := fun a ha =>
   Subgroup.mem_centralizer_iff.2 fun b hb =>
     congrArg Subtype.val (hD.is_comm.comm (⟨b, hb⟩ : ↥D) ⟨a, ha⟩)
-
-theorem mem_centralizer_sup {A B : Subgroup G} {z : G} (hA : z ∈ centralizer (A : Set G))
-    (hB : z ∈ centralizer (B : Set G)) : z ∈ centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [show A ⊔ B = Subgroup.closure ((A : Set G) ∪ B) by rw [Subgroup.closure_union]; simp,
-    Subgroup.centralizer_closure]
-  refine Subgroup.mem_centralizer_iff.2 ?_
-  rintro y (hy | hy)
-  · exact Subgroup.mem_centralizer_iff.1 hA y hy
-  · exact Subgroup.mem_centralizer_iff.1 hB y hy
-
-theorem derived_le_self (D : Subgroup G) : ⁅D, D⁆ ≤ D :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem eq_bot_of_subgroupOf_eq_bot {A B : Subgroup G} (hAB : A ≤ B)
-    (h : A.subgroupOf B = ⊥) : A = ⊥ := by
-  rw [Subgroup.subgroupOf_eq_bot, disjoint_iff] at h
-  exact le_bot_iff.1 ((le_inf le_rfl hAB).trans h.le)
-
-theorem zpowers_eq_of_prime_natCard {R : Subgroup G} (hR : (Nat.card ↥R).Prime)
-    {k : G} (hk : k ∈ R) (hk1 : k ≠ 1) : Subgroup.zpowers k = R := by
-  have : Finite ↥R := Nat.finite_of_card_ne_zero hR.pos.ne'
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hk) ?_
-  have hdvd : orderOf k ∣ Nat.card ↥R := by
-    rw [← Nat.card_zpowers k]
-    exact Subgroup.card_dvd_of_le (Subgroup.zpowers_le.2 hk)
-  rcases (Nat.dvd_prime hR).1 hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.1 h) hk1
-  · rw [Nat.card_zpowers, h]
 
 theorem centralizer_eq_centralizer_singleton_of_prime_natCard {R : Subgroup G}
     (hR : (Nat.card ↥R).Prime) {k : G} (hk : k ∈ R) (hk1 : k ≠ 1) :
@@ -138,46 +97,18 @@ theorem le_normalizer_conj_pointwise_smul {g : G} {D E : Subgroup G}
   have hconj : g⁻¹ * e * g ∈ E := by
     have h := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) e).1 he
     simpa [mul_assoc] using h
-  rw [mem_conj_pointwise_smul_iff, mem_conj_pointwise_smul_iff,
+  rw [mem_conj_smul_iff, mem_conj_smul_iff,
     show g⁻¹ * (e * y * e⁻¹) * g = (g⁻¹ * e * g) * (g⁻¹ * y * g) * (g⁻¹ * e * g)⁻¹ by group]
   exact Subgroup.mem_normalizer_iff.1 (hED hconj) (g⁻¹ * y * g)
-
-theorem map_subtype_top' (K : Subgroup G) : (⊤ : Subgroup ↥K).map K.subtype = K := by
-  rw [← Subgroup.top_subgroupOf (H := K), Subgroup.subgroupOf_map_subtype, top_inf_eq]
-
-theorem eq_of_subgroupOf_eq_of_le {A B K : Subgroup G} (hA : A ≤ K) (hB : B ≤ K)
-    (h : A.subgroupOf K = B.subgroupOf K) : A = B := by
-  have h2 := congrArg (Subgroup.map K.subtype) h
-  rwa [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hA,
-    inf_eq_left.2 hB] at h2
-
-theorem map_subtype_fixedPoints_conjOnNormalized_subgroupOf {V E B : Subgroup G}
-    (hEN : E ≤ normalizer (V : Set G)) (hBE : B ≤ E) :
-    (FixedPoints.subgroup
-        ↥(((conjOnNormalized V hEN).comp (B.subgroupOf E).subtype).range) ↥V).map V.subtype
-      = V ⊓ centralizer (B : Set G) := by
-  rw [map_subtype_fixedPoints_conjOnNormalized hEN (B.subgroupOf E),
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hBE]
 
 theorem index_subgroupOf_eq_of_natCard_eq [Finite G] {A B K : Subgroup G} (hA : A ≤ K)
     (hB : B ≤ K) (h : Nat.card ↥A = Nat.card ↥B) :
     (A.subgroupOf K).index = (B.subgroupOf K).index := by
   have h1 := Subgroup.card_mul_index (A.subgroupOf K)
   have h2 := Subgroup.card_mul_index (B.subgroupOf K)
-  rw [natCard_subgroupOf_of_le hA, h] at h1
-  rw [natCard_subgroupOf_of_le hB] at h2
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hA, h] at h1
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hB] at h2
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans h2.symm)
-
-theorem sup_eq_top_of_ne_of_index_eq_prime {q : ℕ} (hq : q.Prime) {D E : Subgroup G}
-    (hD : D.index = q) (hE : E.index = q) (hne : D ≠ E) : D ⊔ E = ⊤ := by
-  have hcD := isCoatom_of_index_eq_prime hq hD
-  have hcE := isCoatom_of_index_eq_prime hq hE
-  rcases eq_or_lt_of_le (le_sup_left : D ≤ D ⊔ E) with h | h
-  · exfalso
-    rcases eq_or_lt_of_le (h ▸ le_sup_right : E ≤ D) with h2 | h2
-    · exact hne h2.symm
-    · exact hcD.1 (hcE.2 _ h2)
-  · exact hcD.2 _ h
 
 theorem index_inf_eq_of_sup_eq_top_of_index_eq [Finite G] {q : ℕ} {D E : Subgroup G}
     (hD : D.index = q) (hE : E.index = q) (hcard : Nat.card ↥(D ⊓ E) * Nat.card G
@@ -252,7 +183,7 @@ theorem sup_commutator_R_le_normalizer_V :
 
 theorem coprime_natCard_R_K : (Nat.card ↥R).Coprime (Nat.card ↥K) := by
   have h := hc.coprime_natCard_R_subgroupOf_K
-  rwa [natCard_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R)] at h
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R)] at h
 
 theorem commutator_commutator_K_R_eq_bot :
     (⁅(⁅K, R⁆ : Subgroup G), (⁅K, R⁆ : Subgroup G)⁆ : Subgroup G) = ⊥ := by
@@ -266,10 +197,10 @@ theorem commutator_commutator_K_R_eq_bot :
   set R' : Subgroup ↥(D ⊔ R) := R.subgroupOf (D ⊔ R) with hR'
   have hD'n : D'.Normal := normal_subgroupOf_sup hRD
   have hcompl : D'.IsComplement' R' := isComplement'_subgroupOf_sup hRD hc.disjoint_commutator_R
-  have hD1 : D' ≠ ⊥ := fun h => hc.commutator_K_R_ne_bot (eq_bot_of_subgroupOf_eq_bot hDA h)
-  have hR1 : R' ≠ ⊥ := fun h => hc.R_ne_bot (eq_bot_of_subgroupOf_eq_bot hRA h)
+  have hD1 : D' ≠ ⊥ := fun h => hc.commutator_K_R_ne_bot (eq_bot_of_subgroupOf_eq_bot' hDA h)
+  have hR1 : R' ≠ ⊥ := fun h => hc.R_ne_bot (eq_bot_of_subgroupOf_eq_bot' hRA h)
   have hRprime : (Nat.card ↥R').Prime := by
-    rw [hR', natCard_subgroupOf_of_le hRA]; exact hc.prime_natCard_R
+    rw [hR', LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hRA]; exact hc.prime_natCard_R
   have _isolvG : Group.IsSolvable G := hc.admissible.isSolvable
   have _isolvD' : Group.IsSolvable ↥D' := isSolvable_of_le (le_top : D' ≤ ⊤)
   have hfrob : ∀ k ∈ R', k ≠ 1 → D' ⊓ Subgroup.centralizer {k} = ⊥ := by
@@ -292,7 +223,7 @@ theorem commutator_commutator_K_R_eq_bot :
   obtain ⟨d, -, -, ⟨e⟩⟩ := hc.isPrimeCentralizerKernelSetup.exists_mulEquiv_V
   have hCK : Nat.card ↥(FixedPoints.subgroup ↥((ρ.comp R'.subtype).range) ↥V) = p := by
     rw [← Subgroup.card_map_of_injective (f := V.subtype) V.subtype_injective, hρ, hR',
-      map_subtype_fixedPoints_conjOnNormalized_subgroupOf hVN hRA, hc.R_eq]
+      Proofs.map_fixedPoints_conjOnNormalized_subgroupOf hVN hRA, hc.R_eq]
     exact hc.isPrimeCentralizerKernelSetup.natCard_inf_V_centralizer_R0
   have hker : ⁅D', D'⁆ ≤ ρ.ker := fun x hx =>
     eq_one_of_mem_commutator_of_natCard_fixedPoints_eq_prime hc.prime_p e hD'n hcompl hD1 hR1
@@ -303,7 +234,7 @@ theorem commutator_commutator_K_R_eq_bot :
     Subgroup.subgroupOf_map_subtype] at himg
   refine le_bot_iff.1 (le_trans (le_inf ?_ (himg.trans inf_le_left))
     hc.isPrimeCentralizerKernelSetup.inf_K_centralizer_V.le)
-  exact (derived_le_self D).trans hc.commutator_K_R_le
+  exact (Subgroup.commutator_le_self D).trans hc.commutator_K_R_le
 
 theorem isMulCommutative_commutator_K_R : IsMulCommutative ↥(⁅K, R⁆ : Subgroup G) :=
   isMulCommutative_of_commutator_eq_bot hc.commutator_commutator_K_R_eq_bot
@@ -322,7 +253,7 @@ theorem index_commutator_K_R_subgroupOf_K :
     ((⁅K, R⁆ : Subgroup G).subgroupOf K).index = q := hc.index_commutator_K_R
 
 theorem K_le_normalizer_commutator : K ≤ normalizer ((⁅K, R⁆ : Subgroup G) : Set G) :=
-  le_normalizer_of_normal_subgroupOf hc.commutator_K_R_le hc.normal_commutator_K_R_subgroupOf_K
+  le_normalizer_of_subgroupOf_normal hc.commutator_K_R_le hc.normal_commutator_K_R_subgroupOf_K
 
 theorem commutator_ne_K : (⁅K, R⁆ : Subgroup G) ≠ K := by
   intro h
@@ -336,7 +267,7 @@ theorem exists_conj_ne :
   by_contra hcon
   simp only [not_exists, not_and, ne_eq, not_not] at hcon
   have hPD : P ≤ normalizer (D : Set G) := fun x hx => by
-    have h := mem_normalizer_of_conj_pointwise_smul_eq (hcon x hx)
+    have h := mem_normalizer_of_smul_eq (hcon x hx)
     simpa using Subgroup.inv_mem _ h
   have hPC : P ≤ centralizer (D : Set G) :=
     hc.centralizes_of_lt D hc.commutator_K_R_le hc.commutator_ne_K hPD
@@ -408,12 +339,12 @@ theorem sup_conj_eq_K (hx : x ∈ P)
   have hDK : D ≤ K := hc.commutator_K_R_le
   have hEK : E ≤ K := hc.conj_le_K hx
   have hsup : D.subgroupOf K ⊔ E.subgroupOf K = ⊤ :=
-    sup_eq_top_of_ne_of_index_eq_prime hc.prime_q hc.index_commutator_K_R_subgroupOf_K
+    hyperplane_sup_eq_top hc.prime_q hc.index_commutator_K_R_subgroupOf_K
       (hc.index_conj_subgroupOf_K hx)
-      (fun h => hne (eq_of_subgroupOf_eq_of_le hEK hDK h.symm))
+      (fun h => hne (subgroupOf_injective_of_le hEK hDK h.symm))
   have h := congrArg (Subgroup.map K.subtype) hsup
   rwa [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.2 hEK, inf_eq_left.2 hDK, map_subtype_top'] at h
+    inf_eq_left.2 hEK, inf_eq_left.2 hDK, map_top_subtype] at h
 
 theorem inf_conj_le_center (hx : x ∈ P)
     (hne : (MulAut.conj x⁻¹ • (⁅K, R⁆ : Subgroup G) : Subgroup G) ≠ ⁅K, R⁆) :
@@ -437,8 +368,8 @@ theorem index_inf_conj (hx : x ∈ P)
   have hDK : D ≤ K := hc.commutator_K_R_le
   have hEK : E ≤ K := hc.conj_le_K hx
   have hEn : (E.subgroupOf K).Normal := hc.normal_conj_subgroupOf_K hx
-  have hcount := natCard_sup_mul_natCard_inf_of_le_normalizer
-    (S := E.subgroupOf K) (T := D.subgroupOf K) le_normalizer_of_normal
+  have hcount := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (A := E.subgroupOf K) (B := D.subgroupOf K) le_normalizer_of_normal
   have hsupK : E.subgroupOf K ⊔ D.subgroupOf K = ⊤ := by
     have h := congrArg (fun S : Subgroup G => S.subgroupOf K) (hc.sup_conj_eq_K hx hne)
     rwa [Subgroup.subgroupOf_sup hDK hEK, Subgroup.subgroupOf_self, sup_comm] at h

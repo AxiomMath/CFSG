@@ -40,7 +40,7 @@ theorem four_mul_card_dvd_of_symm_U4 (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     4 * Nat.card M ∣ (p ^ f) ^ 2 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨Rm, G, l, hGt, hGdet, hl0, hR1, hR2⟩ := exists_real_frame_symm h hp2 hAu hAA
   have hGK : (G.map h.fixedField.subtype).det ≠ 0 := by
     rw [show G.map h.fixedField.subtype = h.fixedField.subtype.mapMatrix G from rfl,

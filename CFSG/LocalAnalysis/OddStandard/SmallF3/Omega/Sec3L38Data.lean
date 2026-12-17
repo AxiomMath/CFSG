@@ -56,7 +56,7 @@ theorem asc82Omega8MinusData_holds : Asc82Omega8MinusData := by
   have hJcomp : IsComponentIn ((coverDerived ρ Xb).map L.subtype)
       (L ⊓ centralizer ({w} : Set G)) := by
     have := isComponentIn_map_of_injective L.subtype L.subtype_injective hDcomp
-    rwa [map_subtype_centralizer L hwL] at this
+    rwa [EvenSporadicStandard.RuStd.S2.map_centralizer_subtype L hwL] at this
   refine ⟨w, hpocketL, (coverDerived ρ Xb).map L.subtype, hJcomp, ?_⟩
   have hcov := hρ.oddCentralCover_coverDerivedHom hXq
   have hker : oddCore ↥(coverDerived ρ Xb) = (coverDerivedHom ρ Xb).ker :=

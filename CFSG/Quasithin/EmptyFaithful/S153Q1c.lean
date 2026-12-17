@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Q1b
 public import CFSG.Quasithin.EmptyFaithful.S153Q1a
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -73,7 +75,7 @@ theorem hatGrp_top {G : Type*} [Group G] (h : F6.IsHatSym 6 G) :
     · intro hσ
       obtain ⟨g, rfl⟩ := hs σ
       exact ⟨⟨g, (hmemA g).2 hσ⟩, rfl⟩
-  obtain ⟨z, hzK, hz1, hz3⟩ := exists_ne_one_of_card_three hk
+  obtain ⟨z, hzK, hz1, hz3⟩ := RankThree.PartTwo.KFacts.K412.exists_ne_one_of_card_eq_three hk
   have hzk : φ.ker = Subgroup.zpowers z :=
     (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzK)
       (by rw [Nat.card_zpowers, orderOf_eq_prime hz3 hz1, hk])).symm

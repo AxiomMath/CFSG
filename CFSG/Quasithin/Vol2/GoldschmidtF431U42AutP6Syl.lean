@@ -19,7 +19,7 @@ theorem card_centralizer_fhatA :
 
 theorem twoPart_centralizer_fhatA :
     twoPart (Subgroup.centralizer ({fhatA} : Set Ah)) = 32 := by
-  rw [twoPart_eq_of_card_eq (k := 5) (m := 45) (by norm_num) (by
+  rw [Un.OL.tfc_twoPart_eq_of_card (n := 5) (m := 45) (by norm_num) (by
     rw [card_centralizer_fhatA]; norm_num)]
   norm_num
 

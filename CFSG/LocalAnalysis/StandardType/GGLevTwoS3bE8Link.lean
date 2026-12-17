@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bE8LinkCheck
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bLink
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bSem
 public import CFSG.Mathlib.Decide.Bounded
+import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralE8
 
 public section
 
@@ -16,11 +17,6 @@ open scoped Matrix
 
 theorem levTwoS3b_e8_theta_eq :
     kacE8.θ = levTwoS3b_e8ThetaVec := rfl
-
-theorem levTwoS3b_e8_ofFn_getD (β : Fin (Tag.rank Tag.E8) → ℤ)
-    (j : Fin (Tag.rank Tag.E8)) :
-    (List.ofFn β).getD j.val 0 = β j :=
-  congrFun (levTwoS3b_vec_ofFn (Tag.rank Tag.E8) β) j
 
 theorem levTwoS3b_e8_roots_length240 : levTwoS3b_roots.length = 240 := by
   decide +kernel
@@ -83,7 +79,7 @@ theorem levTwoS3b_e8_rootsOf_iff_inPat
   rw [levTwoS3b_e8_theta_eq]
   have hmem : List.ofFn β ∈ Tag.E8.artifactRoots := (isRoot_iff_mem_artifactRoots).mp hβ
   have hbr := levTwoS3b_e8_fin2_iff_inPat D hD (List.ofFn β) hmem
-  simpa only [levTwoS3b_e8_ofFn_getD] using hbr
+  simpa only [ComponentClassification.RankTwoExceptional.E8.getD_ofFn_e8] using hbr
 
 @[expose] def levTwoS3b_e8_patSet (m : ℕ) : Set (Fin (Tag.rank Tag.E8) → ℤ) :=
   {β | ∃ i < 240, levTwoS3b_vec (Tag.rank Tag.E8) (levTwoS3b_roots.getD i []) = β ∧
@@ -123,12 +119,6 @@ theorem levTwoS3b_e8_ipf_self (v : List ℤ) (hv : v ∈ Tag.E8.artifactRoots) :
   revert v
   decide +kernel
 
-theorem levTwoS3b_e8_iform_self
-    {β : Fin (Tag.rank Tag.E8) → ℤ} (hβ : IsRoot Tag.E8 β) : iform β β = 2 := by
-  have hmem : List.ofFn β ∈ Tag.E8.artifactRoots := (isRoot_iff_mem_artifactRoots).mp hβ
-  have h := levTwoS3b_e8_ipf_self (List.ofFn β) hmem
-  rwa [levTwoS3b_ipf_eq_iform_of_length (by simp) (by simp), levTwoS3b_vec_ofFn] at h
-
 theorem levTwoS3b_e8_partOf_eq
     (D : Finset (Option (Fin (Tag.rank Tag.E8)))) (hD : D ≠ Finset.univ) :
     partOf kacE8 (D : Set (Option (Fin (Tag.rank Tag.E8)))) 2 =
@@ -147,7 +137,7 @@ theorem levTwoS3b_e8_partOf_eq
     have hmem : List.ofFn β ∈ Tag.E8.artifactRoots := (isRoot_iff_mem_artifactRoots).mp hβ
     have hpat : levTwoS3b_inPat (levTwoS3b_e8_maskOf D) (List.ofFn β) = true :=
       (levTwoS3b_e8_mem_patSet_iff (by simpa [levTwoS3b_roots] using hmem)).mp h
-    refine ⟨?_, levTwoS3b_e8_iform_self hβ⟩
+    refine ⟨?_, HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hβ⟩
     rw [levTwoS3b_e8_rootsOf_iff_inPat D hD hβ]
     exact hpat
 

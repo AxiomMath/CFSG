@@ -7,22 +7,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Dic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.S8Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.S8Outer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma orderOf_eq_of_isConj {H : Type} [Group H] {x y : H} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq (c : H) hc
-
-private lemma mul_self_eq_one_of_orderOf_eq_two {H : Type} [Group H] {x : H}
-    (h : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← h]
-  exact pow_orderOf_eq_one x
 
 private lemma mem_sSet_two {G : Type} [Group G] {a z b c : G} :
     c ∈ sSet a z b 2 ↔ c ∈ sBase a b ∧ (a * c) ^ 2 = b := by
@@ -90,15 +82,15 @@ theorem nonempty_mulEquiv_sym_eight_of_sSet (L : HLab b z z₀ b₀ u₀) {a : G
   have horder_b : orderOf b = 2 := by
     rw [← Subgroup.orderOf_mk b (self_mem_Gx b)]
     exact L.facts.orderOf_a
-  have horder_a : orderOf a = 2 := (orderOf_eq_of_isConj hbA).trans horder_b
-  have horder_c : orderOf c = 2 := (orderOf_eq_of_isConj hcA).symm.trans horder_a
+  have horder_a : orderOf a = 2 := (orderOf_eq_of_isConj_class hbA).trans horder_b
+  have horder_c : orderOf c = 2 := (orderOf_eq_of_isConj_class hcA).symm.trans horder_a
   have ha2 : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two horder_a
   have hc2 : c * c = 1 := mul_self_eq_one_of_orderOf_eq_two horder_c
   have hb2 : b ^ 2 = 1 := by rw [← horder_b]; exact pow_orderOf_eq_one b
   have hbc2 : (b * c) ^ 2 = 1 := by
     have hconj : IsConj b (b * c) := hbA.symm.trans hbcA
     have horder_bc : orderOf (b * c) = 2 :=
-      (orderOf_eq_of_isConj hconj).symm.trans horder_b
+      (orderOf_eq_of_isConj_class hconj).symm.trans horder_b
     rw [← horder_bc]
     exact pow_orderOf_eq_one (b * c)
   have hc2' : c ^ 2 = 1 := by rw [pow_two]; exact hc2

@@ -333,3 +333,15 @@ theorem treeGraph_isTree : X.treeGraph.IsTree :=
 end GoldAmalgam
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.MS93.PU
+open CFSG.Quasithin
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem treeGraph_connected : X.treeGraph.Connected :=
+  X.treeGraph_isTree.connected
+
+end CFSG.Quasithin.MS93.PU

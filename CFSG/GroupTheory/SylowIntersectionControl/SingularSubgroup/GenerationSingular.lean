@@ -47,10 +47,10 @@ private theorem commutator_gomiV_eq_g45ib1 {G M T X : Subgroup Ω}
   have hXG : X ≤ G := hX.le.trans hMG
   have hV2 : IsPGroup 2 (gomiV G) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G).to_le
-      (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hW2 : IsPGroup 2 (gomiV M) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le
-      (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hXV : X ≤ Subgroup.normalizer (gomiV G : Set Ω) :=
     hXG.trans (gomiV_moduleSetting G).2
   have hXW : X ≤ Subgroup.normalizer (gomiV M : Set Ω) :=
@@ -61,7 +61,7 @@ private theorem commutator_gomiV_eq_g45ib1 {G M T X : Subgroup Ω}
   have hsimsW := CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.commutator_commutator_eq_of_twoResidual
     hJ hW2 hXW
   have hVXW : ⁅gomiV G, X⁆ ≤ gomiV M :=
-    (Subgroup.commutator_mono (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _) le_rfl).trans
+    (Subgroup.commutator_mono (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _) le_rfl).trans
       (commutator_pCoreOf_le_gomiV_g45ib1 hMG hGM hX)
   apply le_antisymm
   · calc ⁅gomiV G, X⁆ = ⁅⁅gomiV G, X⁆, X⁆ := hsimsV.symm
@@ -98,16 +98,16 @@ private theorem le_centralizer_gomiV_of_not_commutator_le_g45ib1 {G M T X : Subg
   have hXG : X ≤ G := hX.le.trans hMG
   have hV2 : IsPGroup 2 (gomiV G) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G).to_le
-      (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hW2 : IsPGroup 2 (gomiV M) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le
-      (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hXV : X ≤ Subgroup.normalizer (gomiV G : Set Ω) :=
     hXG.trans (gomiV_moduleSetting G).2
   have hXW : X ≤ Subgroup.normalizer (gomiV M : Set Ω) :=
     hX.le.trans (gomiV_moduleSetting M).2
   have hVXW : ⁅gomiV G, X⁆ ≤ gomiV M :=
-    (Subgroup.commutator_mono (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _) le_rfl).trans
+    (Subgroup.commutator_mono (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _) le_rfl).trans
       (commutator_pCoreOf_le_gomiV_g45ib1 hMG hGM hX)
   obtain ⟨C, n, -, hnat⟩ := hX.natural
   have hXVW : X ≤ Subgroup.normalizer (gomiV G ⊓ gomiV M : Set Ω) := fun x hx =>

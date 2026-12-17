@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A515a
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -20,21 +21,17 @@ theorem mem_modO2Image' {H A : Subgroup G} {x : ↥H ⧸ CFSG.pCore 2 ↥H} :
     fun ⟨a, ha, h⟩ => ⟨a, Subgroup.mem_subgroupOf.mpr ha, h⟩⟩
 
 omit [Finite G] in
-theorem pCoreOf_subgroupOf' (H : Subgroup G) :
-    (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 ↥H := CFSG.openPCoreOf_subgroupOf 2 H
-
-omit [Finite G] in
 theorem card_modO2Image' {H X : Subgroup G} (hX : X ≤ H) :
     Nat.card (modO2Image H X) = (pCoreOf 2 H).relIndex X := by
   rw [← Subgroup.relIndex_bot_left, modO2Image, ← Subgroup.relIndex_comap,
-    MonoidHom.comap_bot, QuotientGroup.ker_mk', ← pCoreOf_subgroupOf',
+    MonoidHom.comap_bot, QuotientGroup.ker_mk', ← subgroupOf_pCoreOf_eq,
     Subgroup.relIndex_subgroupOf hX]
 
 omit [Finite G] in
 theorem relIndex_modO2Image' {H A B : Subgroup G} (hBH : B ≤ H)
     (hQA : pCoreOf 2 H ≤ A) : (modO2Image H A).relIndex (modO2Image H B) = A.relIndex B := by
   rw [modO2Image, modO2Image, ← Subgroup.relIndex_comap, Subgroup.comap_map_eq,
-    QuotientGroup.ker_mk', ← pCoreOf_subgroupOf',
+    QuotientGroup.ker_mk', ← subgroupOf_pCoreOf_eq,
     sup_eq_left.mpr (Subgroup.subgroupOf_mono _ hQA), Subgroup.relIndex_subgroupOf hBH]
 
 omit [Finite G] in
@@ -51,21 +48,11 @@ theorem modO2Image_sup_le_pCoreOf' {H A Q : Subgroup G} (hAH : A ≤ H) (hQH : Q
   have : (⟨a, hAH ha⟩ : ↥H)⁻¹ * y = ⟨q, hqH⟩ := Subtype.ext (by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, e]
     group)
-  rw [this, ← pCoreOf_subgroupOf']
+  rw [this, ← subgroupOf_pCoreOf_eq]
   exact Subgroup.mem_subgroupOf.mpr (hQH hq)
 where
   modO2Image_mono' {H A B : Subgroup G} (h : A ≤ B) : modO2Image H A ≤ modO2Image H B :=
     Subgroup.map_mono fun x hx => (h hx : (x : G) ∈ B)
-
-omit [Finite G] in
-theorem oTwoUpper_sup_le_two' {K P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G)) : oTwoUpper (K ⊔ P) ≤ K := by
-  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hPK).1 hx
-  obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
-  have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hPK hp) (2 ^ k)
-  exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
 
 theorem sl2_comm_cases : ∀ s u : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), s ^ 2 = 1 →
     u ^ 3 = 1 → s * u = u * s → s = 1 ∨ u = 1 := by
@@ -118,7 +105,7 @@ theorem H_le_N_l1 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2)
       exact hN.conj_mem _ (mem_modO2Image'.mpr ⟨⟨l, hlH⟩, hl, rfl⟩) _
     obtain ⟨l', hl', he⟩ := mem_modO2Image'.mp hlstar
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at he
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at he
     have hq' : h * q * h⁻¹ ∈ pCoreOf 2 H :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hh) q).mp hq
     have e : h * (l * q) * h⁻¹ = (l' : G) * (((l' : G))⁻¹ * (h * l * h⁻¹)) * (h * q * h⁻¹) := by
@@ -128,9 +115,9 @@ theorem H_le_N_l1 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2)
       (Subgroup.mem_sup_right hq')
     simpa using he
   have hO : oTwoUpper (l1 T L V ⊔ pCoreOf 2 H) = l1 T L V :=
-    le_antisymm (oTwoUpper_sup_le_two' (pCoreOf_isPGroup 2 H)
+    le_antisymm (oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 H)
       (hQT.trans (Setting147.T_le_N_l1 S h1332)))
-      (calc l1 T L V = oTwoUpper (l1 T L V) := (oTwoUpper_oTwoUpper _).symm
+      (calc l1 T L V = oTwoUpper (l1 T L V) := (S15221.oTwoUpper_idem_eq _).symm
         _ ≤ _ := oTwoUpper_mono le_sup_left)
   rw [← hO]
   exact hLQ.trans (normalizer_le_normalizer_oTwoUpper _)
@@ -192,7 +179,7 @@ theorem mem_V1_of_fix (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : S
     (hyu : y * u * y⁻¹ * u⁻¹ ∈ fsuV1 T V) : u ∈ fsuV1 T V := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hUab := Setting147.UH_comm S
   have hV1U : fsuV1 T V ≤ conjClosure V H :=
@@ -224,7 +211,7 @@ theorem UH_eq (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_
     ⁅conjClosure V H, l1 T L V⁆ ⊔ fsuV1 T V = conjClosure V H := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hUab := Setting147.UH_comm S
@@ -284,7 +271,7 @@ theorem T_trivSub_eq (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : St
     T ⊓ L32NSet14.trivSub V (fsuV1 T V) = pCoreOf 2 (l1 T L V ⊔ T) := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hle : pCoreOf 2 (l1 T L V ⊔ T) ≤ T ⊓ L32NSet14.trivSub V (fsuV1 T V) :=
@@ -307,7 +294,7 @@ theorem R1_star_eq (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hcomm : ∀ a b : ↥H, (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ pCoreOf 2 H →
@@ -315,7 +302,7 @@ theorem R1_star_eq (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt
         QuotientGroup.mk' (CFSG.pCore 2 ↥H) a * QuotientGroup.mk' (CFSG.pCore 2 ↥H) b := by
     intro a b hab
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf]
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
     have e : (((b * a)⁻¹ * (a * b) : ↥H) : G) =
         ((b : G) * a)⁻¹ * ((a : G) * b * (a : G)⁻¹ * (b : G)⁻¹) * ((b : G) * a)⁻¹⁻¹ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -329,7 +316,7 @@ theorem R1_star_eq (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt
       (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ pCoreOf 2 H := by
     intro a b hab
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hab
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hab
     have e : (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ =
         ((b : G) * a) * ((((b * a)⁻¹ * (a * b) : ↥H) : G)) * ((b : G) * a)⁻¹ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -392,7 +379,7 @@ theorem relIndex_R1_star (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 
     (modO2Image H (pCoreOf 2 (l1 T L V ⊔ T))).relIndex (modO2Image H T) = 2 := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   rw [relIndex_modO2Image' (Setting147.TH' S) (Setting147.O2H_le_R1 S)]

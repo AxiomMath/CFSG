@@ -8,8 +8,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.S7DecideK
 
 open Equiv Equiv.Perm CFSG.Permutation.FinPack
 
-theorem h16 : 7 ≤ 16 := by norm_num
-
 @[expose] noncomputable def commK (c d : ℕ) : Bool := Nat.beq (mulK 7 c d) (mulK 7 d c)
 
 @[expose] noncomputable def conjK (c v t₁ t₂ t₃ : ℕ) : Bool :=
@@ -17,14 +15,14 @@ theorem h16 : 7 ≤ 16 := by norm_num
     Nat.beq (mulK 7 c v) (mulK 7 t₃ c)
 
 theorem commK_iff {σ τ : Perm (Fin 7)} : commK (enc σ) (enc τ) = true ↔ σ * τ = τ * σ :=
-  comm_enc_iff h16
+  comm_enc_iff Quasithin.H13.VolI.A7WordsK.hn7
 
 theorem conjK_sound {c v t₁ t₂ t₃ : Perm (Fin 7)}
     (h : conjK (enc c) (enc v) (enc t₁) (enc t₂) (enc t₃) = true) :
     c * v * c⁻¹ = t₁ ∨ c * v * c⁻¹ = t₂ ∨ c * v * c⁻¹ = t₃ := by
-  rw [conjK.eq_1, ← enc_mul h16, ← enc_mul h16, ← enc_mul h16, ← enc_mul h16] at h
+  rw [conjK.eq_1, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7] at h
   simp only [Bool.or_eq_true] at h
-  rw [beq_enc_iff h16, beq_enc_iff h16, beq_enc_iff h16] at h
+  rw [beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7, beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7, beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7] at h
   rw [mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
   rcases h with (h | h) | h
   · exact Or.inl h

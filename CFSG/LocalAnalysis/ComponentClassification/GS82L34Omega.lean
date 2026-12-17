@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -69,10 +71,6 @@ theorem psi_apply {P : Type} [Group P] (L : Subgroup G) (t : G)
     psi L t φ q = φ (QuotientGroup.mk' (pPrimeCore 2 ↥L) ⟨q, q.2.1⟩) :=
   rfl
 
-theorem conj_mem_pPrimeCoreOf [Finite G] {Λ : Subgroup G} {g n : G} (hg : g ∈ Λ)
-    (hn : n ∈ pPrimeCoreOf 2 Λ) : g * n * g⁻¹ ∈ pPrimeCoreOf 2 Λ :=
-  (mem_normalizer_iff.mp (TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer hg)) n).mp hn
-
 variable [Finite G]
 
 omit [Finite G] in
@@ -118,7 +116,7 @@ theorem orderOf_mk_eq_two (L : Subgroup G) {t : G} (htL : t ∈ L) (ht : orderOf
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
     have h1 := Subgroup.orderOf_dvd_natCard _ h
     rw [ht'] at h1
-    exact (Nat.not_even_iff_odd.mpr (TwoThin.odd_card_pPrimeCore ↥L)) (even_iff_two_dvd.mpr h1)
+    exact (Nat.not_even_iff_odd.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥L)) (even_iff_two_dvd.mpr h1)
 
 theorem layer_image {P : Type} [Group P] [Finite P] (L : Subgroup G) {t : G} (htL : t ∈ L)
     (ht2 : t * t = 1) (φ : ↥L ⧸ pPrimeCore 2 ↥L ≃* P) :
@@ -155,8 +153,8 @@ theorem layer_image {P : Type} [Group P] [Finite P] (L : Subgroup G) {t : G} (ht
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h2
     have hn : (y : G)⁻¹ * (t⁻¹ * y * t) ∈ pPrimeCoreOf 2 L :=
       (Stage2.Signalizer.L52Two.I1.mem_pPrimeCoreOf_iff _).2 h2
-    obtain ⟨m, hmO, hym, hcomm'⟩ := exists_mul_comm_of_odd (TwoThin.pPrimeCoreOf_le L)
-      (TwoThin.card_pPrimeCoreOf_odd L) ht2 y.2 hn
+    obtain ⟨m, hmO, hym, hcomm'⟩ := exists_mul_comm_of_odd (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L)
+      (Stage2.Signalizer.L52Two.odd_card_O L) ht2 y.2 hn
     have hq : (y : G) * m ∈ Q := by
       refine ⟨hym, mem_centralizer_singleton_iff.mpr ?_⟩
       first
@@ -166,7 +164,7 @@ theorem layer_image {P : Type} [Group P] [Finite P] (L : Subgroup G) {t : G} (ht
     show φ (π ⟨(y : G) * m, hym⟩) = φ (π y)
     congr 1
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    have hm' : (⟨m⁻¹, TwoThin.pPrimeCoreOf_le L (inv_mem hmO)⟩ : ↥L) ∈ pPrimeCore 2 ↥L :=
+    have hm' : (⟨m⁻¹, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L (inv_mem hmO)⟩ : ↥L) ∈ pPrimeCore 2 ↥L :=
       (Stage2.Signalizer.L52Two.I1.mem_pPrimeCoreOf_iff _).1 (inv_mem hmO)
     convert hm' using 1
     ext
@@ -178,7 +176,7 @@ theorem layer_image {P : Type} [Group P] [Finite P] (L : Subgroup G) {t : G} (ht
       have hx' : φ (π (Subgroup.inclusion hQL x)) = 1 := congrArg Subtype.val hx
       rw [MulEquiv.map_eq_one_iff, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
       exact hx'
-    exact Odd.of_dvd_nat (TwoThin.odd_card_pPrimeCore ↥L) ((Subgroup.card_dvd_of_le hk).trans
+    exact Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥L) ((Subgroup.card_dvd_of_le hk).trans
       (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hQL)))
   have himg := ComponentClassification.TwoLayerTransport.image_of_odd_kernel Ψ hsurj hodd
   rw [TwoThin.pLayerOf_two_eq_map, ← himg, Subgroup.map_map]
@@ -337,10 +335,10 @@ theorem Eight2.CtxA0.lemmaOmega_of
       obtain ⟨hn1, hn2⟩ := mem_inf.mp hn
       refine mem_inf.mpr ⟨?_, ?_⟩
       · rw [mem_comap] at hn1 ⊢
-        simpa using L34OmegaAux.conj_mem_pPrimeCoreOf (s : ↥Q).2.2 hn1
+        simpa using GH74.GLS.Stage2.Signalizer.Ivk8.pPrimeCoreOf_conj_mem (s : ↥Q).2.2 hn1
       · exact mul_mem (mul_mem s.2 hn2) (inv_mem s.2)
     have hWodd : Odd (Nat.card W) :=
-      Odd.of_dvd_nat (GH74.GLS.TwoThin.card_pPrimeCoreOf_odd Y)
+      Odd.of_dvd_nat (GH74.GLS.Stage2.Signalizer.L52Two.odd_card_O Y)
         ((Subgroup.card_dvd_of_le inf_le_left).trans
           (Subgroup.card_comap_dvd_of_injective _ _ Q.subtype_injective))
     have hn : q'⁻¹ * q ∈ W := by

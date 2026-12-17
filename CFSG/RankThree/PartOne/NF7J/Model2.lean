@@ -15,12 +15,6 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem conjBy_mul' (a b : G) (S : Subgroup G) : conjBy (a * b) S = conjBy a (conjBy b S) := by
-  ext x
-  rw [Equivariance.mem_conjBy, Equivariance.mem_conjBy, Equivariance.mem_conjBy]
-  have : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
-  rw [this]
-
 theorem conjAut_mul' {E : Subgroup G} {w w' : G} (hw : w ∈ Subgroup.normalizer (E : Set G))
     (hw' : w' ∈ Subgroup.normalizer (E : Set G)) :
     conjAut E (w * w') ((Subgroup.normalizer (E : Set G)).mul_mem hw hw') =
@@ -218,7 +212,7 @@ theorem Base.rule (B : Base F D) (hdvd : p ∣ 2 ^ f - 1) (hodd : 2 ^ f % 3 = 2)
   have hr := F.rule_r₀ hp hp2 h5 hdvd hodd hw' hfix' hn'
   have hwu : w * B.u = B.u * (B.u⁻¹ * w * B.u) := by group
   have hconjw : ∀ S, conjBy w (conjBy B.u S) = conjBy B.u (conjBy (B.u⁻¹ * w * B.u) S) := fun S => by
-    rw [← conjBy_mul', ← conjBy_mul', hwu]
+    rw [← HESS.conjBy_mul', ← HESS.conjBy_mul', hwu]
   unfold Base.R Base.R'
   rw [hconjw, hconjw]
   rcases hr with ⟨h1, h2⟩

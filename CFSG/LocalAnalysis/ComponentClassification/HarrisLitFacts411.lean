@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma411
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -86,10 +87,10 @@ theorem eq_of_mem_X_not_tD [Finite X] (hσ : Setup42 h hS w z) {β : X}
     refine mul_mem ?_ ?_
     · rcases ha with ha | ha <;> rw [ha]
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers t)
+      · exact Subgroup.mem_sup_left (mem_zpowers t)
     · rcases hc with hc | hc <;> rw [hc]
       · exact one_mem _
-      · exact mem_sup_right hσ.z_mem
+      · exact Subgroup.mem_sup_right hσ.z_mem
   · exact ⟨a, c, ha, hc, by rw [hβ, hb]⟩
 
 theorem mem_closure_beta_z_or [Finite X] (hσ : Setup42 h hS w z) {β : X}
@@ -177,8 +178,8 @@ theorem not_mem_closure_beta_z [Finite X] (hσ : Setup42 h hS w z) {β : X}
   have hβ2 := hσ.sq_eq_one_of_mem_X hβX
   have hz2 := hσ.sq_eq_one_of_mem_X hzX
   have hz2' : z * z = 1 := by rw [← sq, hz2]
-  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := mem_sup_left (mem_zpowers t)
-  have hzD : z ∈ zpowers t ⊔ (S ⊓ L) := mem_sup_right hσ.z_mem
+  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := Subgroup.mem_sup_left (mem_zpowers t)
+  have hzD : z ∈ zpowers t ⊔ (S ⊓ L) := Subgroup.mem_sup_right hσ.z_mem
   rcases mem_closure_pair hβ2 hz2 (hσ.X_comm hβX hzX) htB with h1 | h1 | h1 | h1
   · exact h.t_ne_one h1
   · exact hβD (h1 ▸ htD)
@@ -195,7 +196,7 @@ theorem not_mem_closure_beta_z [Finite X] (hσ : Setup42 h hS w z) {β : X}
 variable {V : Subgroup X} {β : X}
 
 theorem beta_ne_z (hσ : Setup42 h hS w z) (hβ : IsBeta411 t L S w z V β) : β ≠ z :=
-  fun h1 => hβ.not_mem (h1 ▸ mem_sup_right hσ.z_mem)
+  fun h1 => hβ.not_mem (h1 ▸ Subgroup.mem_sup_right hσ.z_mem)
 
 theorem sq_mem_T_of_mem_U [Finite X] (hKC : AutPSL2CentralizerInput) (hσ : Setup42 h hS w z)
     (hV : IsSylowOf 2 V (normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X)))
@@ -223,7 +224,7 @@ theorem relIndex_T_U [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 h hS w
       S.relIndex (V ⊓ centralizer ({β} : Set X)) := by
     rw [← hUS, Subgroup.inf_relIndex_left]
   have hle : S.relIndex (V ⊓ centralizer ({β} : Set X)) ≤ S.relIndex V :=
-    Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_of_finite S V)
+    Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_of_finite' S V)
   have h4 := hσ.relIndex_le_four hKF hV hSV
   have hne1 : (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).relIndex (V ⊓ centralizer ({β} : Set X)) ≠ 1 :=
     fun h' => hβ.lt.ne (le_antisymm hβ.lt.le (Subgroup.relIndex_eq_one.mp h'))
@@ -346,7 +347,7 @@ theorem center_W [Finite X] (hKC : AutPSL2CentralizerInput) (hσ : Setup42 h hS 
     β ∈ W ⊓ centralizer (W : Set X) ∧
       W ⊓ centralizer (W : Set X) ≤ closure ({β, z} : Set X) := by
   have hTU := hβ.lt.le
-  have htW : t ∈ W := hUW (hTU (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hTU (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   constructor
   · refine Subgroup.mem_inf.mpr ⟨hUW (hTU (hσ.X_le_T hβ.mem_X)),
       mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -363,7 +364,7 @@ theorem center_W [Finite X] (hKC : AutPSL2CentralizerInput) (hσ : Setup42 h hS 
 theorem ncard_conj_t_U (hβ : IsBeta411 t L S w z V β) :
     {y : X | ∃ v ∈ V ⊓ centralizer ({β} : Set X), v * t * v⁻¹ = y}.ncard =
       (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).relIndex (V ⊓ centralizer ({β} : Set X)) := by
-  rw [ncard_conj_orbit _ (hβ.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t)))),
+  rw [ncard_conj_orbit _ (hβ.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))),
     ← inf_relIndex_right, inf_comm (centralizer ({t} : Set X)), hβ.inf_eq]
 
 theorem relIndex_T_U_eq_four_tfae [Finite X] (hKF : AutPSL2FusionInput)

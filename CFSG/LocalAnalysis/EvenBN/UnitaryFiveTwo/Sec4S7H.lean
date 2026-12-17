@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7G
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7F
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Walter.W67.Section5.Prop56A1
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -25,7 +28,7 @@ variable (h : d.Hyp) (hKU : d.KUnitary) (hf : d.IsUnitaryFactor K₀)
 include h hKU in
 theorem Data.Hyp.N₃_le_normalizer_Nn :
     Data.N₃ h hKU hf ≤ normalizer (Data.Nn h hKU hf : Set G) := fun _ hx =>
-  mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hx)
+  Walter.W67.Sec56.mem_normalizer_commutator (Subgroup.le_normalizer hx)
 
 include h hKU in
 theorem Data.Hyp.Y_le_normalizer_Nn : d.Y ≤ normalizer (Data.Nn h hKU hf : Set G) := fun _ hy =>
@@ -48,7 +51,7 @@ theorem Data.Hyp.exists_Nn_mul_I₁ {x : G} (hx : x ∈ Data.N₃ h hKU hf) :
       sup_le (le_sup_of_le_right (Subgroup.commutator_mono (Data.Cv₂_le_N₃ h hKU hf)
         (Data.Lam₁_le_N₃ h hKU hf))) le_sup_left
     exact h2 h1
-  obtain ⟨y, hy, n, hn, rfl⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨y, hy, n, hn, rfl⟩ := mem_sup_of_normalizer
     (h.Y_le_normalizer_Nn hKU hf) hz'
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_mul_of_mem_Y hKU hf hy
   refine ⟨a * n * l, mul_mem (mul_mem (h.I₀_le_Nn hKU hf ha) hn) (h.Lam₁_le_Nn hKU hf hl), b, hb, ?_⟩
@@ -68,7 +71,7 @@ include h hKU in
 theorem Data.Hyp.card_Nn : Nat.card (Data.Nn h hKU hf) = 15360 := by
   have hI : d.Y ⊓ d.tc K₀ ≤ normalizer (Data.Nn h hKU hf : Set G) := fun i hi =>
     h.N₃_le_normalizer_Nn hKU hf (h.Y_le_N₃ hKU hf hi.1)
-  have hcard := PGrp.card_sup_mul_card_inf (A := d.Y ⊓ d.tc K₀) (B := Data.Nn h hKU hf) hI
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := d.Y ⊓ d.tc K₀) (B := Data.Nn h hKU hf) hI
   have hsup : (d.Y ⊓ d.tc K₀) ⊔ Data.Nn h hKU hf = Data.N₃ h hKU hf := by
     apply le_antisymm
     · exact sup_le (inf_le_left.trans (h.Y_le_N₃ hKU hf)) (h.Nn_le_N₃ hKU hf)
@@ -76,7 +79,7 @@ theorem Data.Hyp.card_Nn : Nat.card (Data.Nn h hKU hf) = 15360 := by
       obtain ⟨n, hn, i, hi, rfl⟩ := h.exists_Nn_mul_I₁ hKU hf hx
       have hc : n * i = i * n := h.comm_N₃_I₁ hKU hf (h.Nn_le_N₃ hKU hf hn) hi
       rw [hc]
-      exact mul_mem (mem_sup_left hi) (mem_sup_right hn)
+      exact mul_mem (Subgroup.mem_sup_left hi) (Subgroup.mem_sup_right hn)
   rw [hsup, inf_comm (d.Y ⊓ d.tc K₀) (Data.Nn h hKU hf), h.Nn_inf_I₁ hKU hf, Subgroup.card_bot,
     mul_one, h.card_N₃ hKU hf, h.card_I₁ hKU hf] at hcard
   norm_num at hcard
@@ -85,7 +88,7 @@ theorem Data.Hyp.card_Nn : Nat.card (Data.Nn h hKU hf) = 15360 := by
 include h hKU in
 theorem Data.Hyp.exists_mul_of_mem_N₂ {x : G} (hx : x ∈ Data.N₂ h hKU hf) :
     ∃ n ∈ Data.Nn h hKU hf, ∃ m ∈ d.tc (Data.Nn h hKU hf), x = n * m :=
-  KProd.exists_mul_of_mem_sup_of_comm (fun _ ha _ hb => h.comm_Nn_tcNn hKU hf ha hb) hx
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun _ ha _ hb => h.comm_Nn_tcNn hKU hf ha hb) hx
 
 include h hKU in
 theorem Data.Hyp.tc_N₂ : d.tc (Data.N₂ h hKU hf) = Data.N₂ h hKU hf := by

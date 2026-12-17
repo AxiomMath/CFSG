@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailSubspaceCount
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public section
 
@@ -236,7 +237,7 @@ theorem map_tailFlag_of_mem_fixElementary {n : ℕ}
   rw [tailFlag, Submodule.map_span, ← Set.image_comp]
   congr 1
   refine Set.image_congr fun j hj => ?_
-  rw [Function.comp_apply, LinearEquiv.coe_coe]
+  rw [Function.comp_apply, LinearEquiv.coe_toLinearMap]
   exact hh.2 j (lt_of_lt_of_le hj hm)
 
 theorem polar_eq_zero_of_forall_mem {X : Submodule K ((Fin r ⊕ Fin r → K) × A)}
@@ -270,7 +271,7 @@ theorem exists_mem_map_eq_tailFlag (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a
     have hgO := orthElementaryGroup_le _ hg
     have hXs : ∀ x ∈ X, quadTail r qA x = 0 := by
       rintro _ ⟨y, hy, rfl⟩
-      rw [LinearEquiv.coe_coe, map_of_mem hgO]
+      rw [LinearEquiv.coe_toLinearMap, map_of_mem hgO]
       exact hWs i₀ y hy
     have hXd : finrank K X = n + 1 := by
       rw [hX, LinearEquiv.finrank_map_eq]
@@ -302,7 +303,7 @@ theorem exists_mem_map_eq_tailFlag (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a
     obtain ⟨h, hh, c, hc, hhw⟩ :=
       exists_fix_apply_eq hani ha₀ (by omega : n < r) (hXs w hwX) hwk hwF
     refine ⟨h * g, mul_mem hh.1 hg, fun i hi => ?_⟩
-    rw [map_mul_linearEquiv]
+    rw [map_coe_mul]
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hlt | heq
     · rw [hgW i hlt]
       exact map_tailFlag_of_mem_fixElementary hh (by omega)
@@ -314,11 +315,11 @@ theorem exists_mem_map_eq_tailFlag (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a
         rintro _ ⟨j, hj, rfl⟩
         rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hjn | hjn
         · refine ⟨hypVec K A (.inl j), hFX (Submodule.subset_span ⟨j, hjn, rfl⟩), ?_⟩
-          rw [LinearEquiv.coe_coe]
+          rw [LinearEquiv.coe_toLinearMap]
           exact hh.2 j hjn
         · have hj' : j = ⟨n, by omega⟩ := Fin.ext hjn
           refine ⟨c⁻¹ • w, X.smul_mem _ hwX, ?_⟩
-          rw [LinearEquiv.coe_coe, map_smul, hhw, smul_smul, inv_mul_cancel₀ hc, one_smul, hj']
+          rw [LinearEquiv.coe_toLinearMap, map_smul, hhw, smul_smul, inv_mul_cancel₀ hc, one_smul, hj']
       refine (Submodule.eq_of_le_of_finrank_eq hle ?_).symm
       rw [finrank_tailFlag (by omega), LinearEquiv.finrank_map_eq, hXd]
 
@@ -327,7 +328,7 @@ theorem map_map_inv (W : Submodule K ((Fin r ⊕ Fin r → K) × A))
     (g : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × A)) :
     (W.map (g : ((Fin r ⊕ Fin r → K) × A) →ₗ[K] _)).map
       ((g⁻¹ : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] _) : ((Fin r ⊕ Fin r → K) × A) →ₗ[K] _) = W := by
-  rw [← map_mul_linearEquiv, inv_mul_cancel]
+  rw [← map_coe_mul, inv_mul_cancel]
   exact Submodule.map_id W
 
 end Flags
@@ -349,7 +350,7 @@ theorem orthogonal_geometry_tail_singular_flag_transitivity {K : Type*} [Field K
     obtain ⟨g, hg, hgW⟩ := exists_mem_map_eq_tailFlag hani ha₀ hk hW
     obtain ⟨g', hg', hgW'⟩ := exists_mem_map_eq_tailFlag hani ha₀ hk hW'
     refine ⟨g'⁻¹ * g, mul_mem (inv_mem hg') hg, fun i => ?_⟩
-    rw [map_mul_linearEquiv, hgW i, ← hgW' i, map_map_inv]
+    rw [map_coe_mul, hgW i, ← hgW' i, map_map_inv]
   refine ⟨hflag, fun k hk X hX X' hX' => ?_⟩
   rcases Nat.eq_zero_or_pos k with h0 | hpos
   · subst h0

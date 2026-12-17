@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.CaseIIA4
 public import CFSG.LargeExtraspecial.S11Basic
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -52,7 +53,7 @@ theorem Nbar_eq_N0bar (hCE : S4.CentralExtInput.{u}) : Nbar S g t = N0bar S g t 
     intro hR
     have h1 := Submodule.finrank_mono (S11.Vt_le_span_of_Rbar_eq D.H D.C hR)
     have h2 := finrank_span_singleton (K := ZMod 2)
-      (cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne)
+      (Setting.cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne)
     have := D.h3
     omega
   rcases timmesfeld_4_7_a hCE D.H D.hNo D.C D.ht D.ht1 hR
@@ -176,7 +177,7 @@ theorem exists_Nbar_not_Lbar : ∃ n ∈ Nbar S g t, n ∉ S.Lbar g := by
   have h4 := D.card_Lbar_inf_Nbar
   omega
 
-@[expose] noncomputable def tN : Nbar S g t := ⟨t, self_mem_Nbar D.H D.ht⟩
+@[expose] noncomputable def tN : Nbar S g t := ⟨t, S5.mem_Nbar_self D.H D.ht⟩
 
 theorem ker_resN : D.resN.ker = zpowers D.tN := by
   ext n

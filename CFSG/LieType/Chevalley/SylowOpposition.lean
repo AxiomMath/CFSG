@@ -5,6 +5,10 @@ public import CFSG.LieType.Chevalley.BruhatCellFactorization
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -75,10 +79,6 @@ theorem not_dvd_sum_length
   exact (Fact.out : p.Prime).one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right hrest).1 (by
     rwa [add_comm] at h)))
 
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {X C : Subgroup G} (h : X ≤ C) :
-    Nat.card (X.subgroupOf C) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem isPGroup_and_not_dvd_index
     [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p]
     {X : Subgroup (ModGL τ K)} (hXC : X ≤ adjointGroup τ K)
@@ -91,7 +91,7 @@ theorem isPGroup_and_not_dvd_index
   have hqcard : Nat.card K = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
   set N := {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α}.ncard
   have hXs : Nat.card (X.subgroupOf (adjointGroup τ K)) = Nat.card K ^ N := by
-    rw [card_subgroupOf_of_le hXC, hX]
+    rw [natCard_subgroupOf_eq_natCard_of_le hXC, hX]
   refine ⟨IsPGroup.of_card (n := (n : ℕ) * N) (by rw [hXs, hqcard, ← pow_mul]), fun hdvd => ?_⟩
   have hmul := Subgroup.card_mul_index (X.subgroupOf (adjointGroup τ K))
   rw [hXs, card_adjointGroup, mul_comm (Nat.card (torusGroup τ K)), mul_assoc] at hmul
@@ -102,43 +102,10 @@ theorem isPGroup_and_not_dvd_index
   · exact not_dvd_card_torusGroup p h
   · exact not_dvd_sum_length p h
 
-theorem map_mulAut_mul {G : Type*} [Group G] (H : Subgroup G) (f g : MulAut G) :
-    H.map (f * g).toMonoidHom = (H.map g.toMonoidHom).map f.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem map_conj_self {G : Type*} [Group G] {H : Subgroup G} {h : G} (hh : h ∈ H) :
-    H.map (MulAut.conj h).toMonoidHom = H :=
-  map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hh)
-
-theorem map_conj_subgroupOf {G : Type*} [Group G] {C X : Subgroup G} (hXC : X ≤ C) (c : C) :
-    (X.subgroupOf C).map (MulAut.conj c).toMonoidHom =
-      (X.map (MulAut.conj (c : G)).toMonoidHom).subgroupOf C := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simp⟩
-  · rintro ⟨x, hx, hxy⟩
-    exact ⟨⟨x, hXC hx⟩, hx, Subtype.ext (by simpa using hxy)⟩
-
-theorem coe_smul_sylow_eq_map {G : Type*} [Group G] {p : ℕ} (g : G) (P : Sylow p G) :
-    ((g • P : Sylow p G) : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
-
-theorem coe_mulAut_smul_sylow {G : Type*} [Group G] {p : ℕ} (α : MulAut G) (P : Sylow p G) :
-    ((α • P : Sylow p G) : Subgroup G) = (P : Subgroup G).map α.toMonoidHom := by
-  ext x
-  rw [Sylow.pointwise_smul_def, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
-
 theorem map_conj_posUnipotent_of_mem_borelGroup
     {b : ModGL τ K} (hb : b ∈ borelGroup τ K) :
     (posUnipotent τ K).map (MulAut.conj b).toMonoidHom = posUnipotent τ K :=
-  map_conj_eq_of_mem_normalizer ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).1
+  LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).1
     (triangular_borel_structure.{0, 0} τ K).2.2.2.2.2.2.2.2.1 hb)
 
 theorem posUnipotent_inf_negUnipotent
@@ -204,11 +171,6 @@ theorem card_negUnipotent
   rw [← map_conj_canonicalRep_longest (K := K) hw₀,
     Subgroup.card_map_of_injective (MulAut.conj _).injective, card_posUnipotent]
 
-theorem map_mulAut_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (1 : MulAut G).toMonoidHom = H := by
-  ext x
-  simp
-
 theorem exceptional_ordinary_Sylow_opposition
     (τ : Tag) (K : Type) [Field K] [Finite K]
     (p : ℕ) [Fact p.Prime] [CharP K p] (w₀ : WeylGroup τ)
@@ -259,8 +221,8 @@ theorem exceptional_ordinary_Sylow_opposition
     intro S hS
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (adjointGroup τ K) PU S
     have hSc : (S : Subgroup (adjointGroup τ K)) = UC.map (MulAut.conj c).toMonoidHom := by
-      rw [← hc, coe_smul_sylow_eq_map, hPU]
-    rw [hSc, map_conj_subgroupOf hUC] at hS ⊢
+      rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hPU]
+    rw [hSc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hUC] at hS ⊢
     have hamb : posUnipotent τ K ⊓
         (posUnipotent τ K).map (MulAut.conj (c : ModGL τ K)).toMonoidHom = ⊥ := by
       refine eq_bot_iff.2 fun x hx => ?_
@@ -284,14 +246,14 @@ theorem exceptional_ordinary_Sylow_opposition
         (negUnipotent τ K).map (MulAut.conj u).toMonoidHom := by
       rw [← hbb, map_conj_mul, map_conj_mul, map_conj_posUnipotent_of_mem_borelGroup hb',
         map_conj_canonicalRep_longest hw₀, map_conj_mul,
-        map_conj_eq_of_mem_normalizer (torusGroup_le_normalizer_negUnipotent hh)]
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (torusGroup_le_normalizer_negUnipotent hh)]
     refine ⟨⟨u, hUC hu⟩, hu, ?_⟩
-    rw [hmapc, map_conj_subgroupOf hVC]
+    rw [hmapc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hVC]
   have hkey' : ∀ S : Sylow p (adjointGroup τ K),
       (∃ u ∈ UC, (S : Subgroup (adjointGroup τ K)) = VC.map (MulAut.conj u).toMonoidHom) →
         UC ⊓ S = ⊥ := by
     rintro S ⟨u, hu, hS⟩
-    rw [hS, ← map_conj_self hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
+    rw [hS, ← map_conj_self_of_mem hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
       Subgroup.map_bot]
   have hAut : ∀ α : MulAut (adjointGroup τ K), ∃ (c : adjointGroup τ K)
       (β : MulAut (adjointGroup τ K)), UC.map β.toMonoidHom = UC ∧ VC.map β.toMonoidHom = VC ∧
@@ -299,21 +261,44 @@ theorem exceptional_ordinary_Sylow_opposition
     intro α
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (adjointGroup τ K) PU (α • PU)
     have hαU : UC.map α.toMonoidHom = UC.map (MulAut.conj c).toMonoidHom := by
-      rw [← hPU, ← coe_mulAut_smul_sylow, ← coe_smul_sylow_eq_map, hc]
+      rw [← hPU, ← coe_mulAut_smul_sylow, ← Glauberman.sylow_smul_subgroup_eq_map_conj, hc]
     set α₁ := (MulAut.conj c)⁻¹ * α with hα₁
     have hα₁U : UC.map α₁.toMonoidHom = UC := by
-      rw [map_mulAut_mul, hαU, ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+      rw [map_mul_toMonoidHom, hαU, ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
     have hS : UC ⊓ ((α₁ • PV : Sylow p (adjointGroup τ K)) : Subgroup (adjointGroup τ K)) = ⊥ := by
       rw [coe_mulAut_smul_sylow, hPV, ← hα₁U, ← Subgroup.map_inf_eq _ _ _ α₁.injective, hUV,
         Subgroup.map_bot]
     obtain ⟨u, hu, hu'⟩ := hkey _ hS
     rw [coe_mulAut_smul_sylow, hPV] at hu'
     refine ⟨c * u, (MulAut.conj u)⁻¹ * α₁, ?_, ?_, ?_⟩
-    · rw [map_mulAut_mul, hα₁U, ← map_inv, map_conj_self (inv_mem hu)]
-    · rw [map_mulAut_mul, hu', ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+    · rw [map_mul_toMonoidHom, hα₁U, ← map_inv, map_conj_self_of_mem (inv_mem hu)]
+    · rw [map_mul_toMonoidHom, hu', ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
     · rw [hα₁, map_mul]
       group
   exact ⟨⟨PU, hPU⟩, ⟨PV, hPV⟩, posUnipotent_inf_negUnipotent, fun S => ⟨hkey S, hkey' S⟩,
     fun w g hg => posUnipotent_inf_map_conj_eq_bot_iff hw₀ hg, hAut⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartOne.KFU
+
+public theorem exists_conj_le_of_normalizes {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (U S : Sylow p G) (B P : Subgroup G)
+    (hB : B ≤ Subgroup.normalizer ((U : Subgroup G) : Set G))
+    (hS : Subgroup.normalizer ((S : Subgroup G) : Set G) ≤ P) :
+    ∃ g : G, B ≤ P.comap (MulAut.conj g).toMonoidHom := by
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G U S
+  refine ⟨g, ?_⟩
+  rw [← Subgroup.map_le_iff_le_comap]
+  calc B.map (MulAut.conj g).toMonoidHom
+      ≤ (Subgroup.normalizer ((U : Subgroup G) : Set G)).map (MulAut.conj g).toMonoidHom :=
+        Subgroup.map_mono hB
+    _ = Subgroup.normalizer (((U : Subgroup G).map (MulAut.conj g).toMonoidHom : Subgroup G) :
+          Set G) := Subgroup.map_equiv_normalizer_eq _ _
+    _ = Subgroup.normalizer ((S : Subgroup G) : Set G) := by
+      rw [← Glauberman.sylow_smul_subgroup_eq_map_conj, hg]
+    _ ≤ P := hS
+
+end CFSG.RankThree.PartOne.KFU

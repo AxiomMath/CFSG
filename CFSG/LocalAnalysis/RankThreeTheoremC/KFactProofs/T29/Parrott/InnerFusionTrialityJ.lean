@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.InnerFusionG2
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.G2Subgroup
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutG2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +56,7 @@ theorem nonempty_d4SubfieldJ_equiv (σ : K ≃+* K) :
       omega
     have h2 : (2 : CFSG.LieType.Chevalley.fixSubfield σ) = 0 := by
       have : Fintype (CFSG.LieType.Chevalley.fixSubfield σ) := Fintype.ofFinite _
-      have h := FiniteField.cast_card_eq_zero (CFSG.LieType.Chevalley.fixSubfield σ)
+      have h := Nat.cast_card_eq_zero (CFSG.LieType.Chevalley.fixSubfield σ)
       rw [← Nat.card_eq_fintype_card, hk2] at h
       exact_mod_cast h
     exact ⟨e₁.trans ((CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.trialityFieldImageEquivRoot
@@ -90,7 +92,7 @@ theorem fusesIntoFixedE9_conj_mul_of_g2 {C : Type} [Group C] {k : Type} [Field k
     intro x hx
     obtain ⟨g, hg⟩ := hT x hx
     have hy : orderOf (Φ ⟨g * x * g⁻¹, hg⟩) = 3 := by
-      rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, orderOf_conj_eq, hx]
+      rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx]
     obtain ⟨h, hh⟩ := exists_conj_mem_g2Plane hk3 hy
     refine ⟨ι h * g, ?_⟩
     have e1 : ι h * g * x * (ι h * g)⁻¹ = ι (h * Φ ⟨g * x * g⁻¹, hg⟩ * h⁻¹) := by
@@ -104,7 +106,7 @@ theorem fusesIntoFixedE9_conj_mul_of_g2 {C : Type} [Group C] {k : Type} [Field k
     exact fusesIntoFixedE9_of_reps hE hE9 hEJ hrep
   · have ht : orderOf (Φ ⟨s, hs⟩) = 3 := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
-      exact orderOf_eq_three hs3 hs1
+      exact orderOf_eq_three_of_ne_one hs3 hs1
     obtain ⟨h, hh⟩ := exists_conj_eq_g2Three hk3 ht
     have hjδ : δ (ι h) = ι h := (hJ _).1 (hιJ h)
     have hs' : ι h * s * (ι h)⁻¹ ∈ E := by

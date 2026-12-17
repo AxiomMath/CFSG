@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP3Core
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -79,7 +80,7 @@ theorem P1h_le_closure :
   · exfalso
     have h1 : (⊤ : Subgroup Ah) ≤ P1h := h ▸ inf_le_right
     have := Subgroup.card_le_of_le h1
-    rw [Subgroup.card_top, card_A, card_P1h] at this
+    rw [Subgroup.card_top, RankThree.GF2n.Parrott.card_QA45, card_P1h] at this
     omega
 
 @[expose] def Q1idx : List ℕ :=
@@ -96,20 +97,6 @@ theorem Q1l_check :
     (∀ l ∈ Q1l, ∃ m ∈ Q1l, comp c3L l = comp m c3L) ∧
     (∀ l ∈ Q1l, ∃ m ∈ Q1l, comp (DL 1) l = comp m (DL 1)) := by
   decide +kernel
-
-theorem inv_mem_of_mul_closed {G : Type*} [Group G] [Finite G] {S : Set G} (h1 : (1 : G) ∈ S)
-    (hmul : ∀ a ∈ S, ∀ b ∈ S, a * b ∈ S) {a : G} (ha : a ∈ S) : a⁻¹ ∈ S := by
-  have hpow : ∀ n : ℕ, a ^ n ∈ S := by
-    intro n
-    induction n with
-    | zero => simpa using h1
-    | succ n ih => rw [pow_succ]; exact hmul _ ih _ ha
-  have hpos := orderOf_pos a
-  have : a ^ (orderOf a - 1) = a⁻¹ := by
-    refine eq_inv_of_mul_eq_one_left ?_
-    rw [← pow_succ, Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-  rw [← this]
-  exact hpow _
 
 @[expose] def Q1 : Subgroup Ah where
   carrier := {g | ∃ l ∈ Q1l, RepL l (g : P45)}

@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParCard
 public import CFSG.Open.StatedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinCuts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphAltEightLevi
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.IIIaResidualDefs
@@ -25,12 +24,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -159,18 +156,6 @@ private theorem s16t3SlStarts_card (n : ℕ) : (s16t3SlStarts n).card = n / 2 :=
       omega
   rw [hS, Finset.card_image_of_injective Finset.univ hφinj]
   simp
-
-private theorem s16t3_card_gl_le_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {k : ℕ} (hk : k ≤ 2) : Nat.card (GL (Fin k) K) = if k = 2 then 6 else 1 := by
-  let := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2) with rfl | rfl | rfl
-  · rw [ite_eq_right (by norm_num : ¬ (0 : ℕ) = 2), Matrix.card_GL_field]
-    simp
-  · rw [ite_eq_right (by norm_num : ¬ (1 : ℕ) = 2), Matrix.card_GL_field, Fin.prod_univ_one]
-    norm_num [hq, Fin.val_zero]
-  · rw [ite_eq_left rfl, Matrix.card_GL_field, Fin.prod_univ_two]
-    norm_num [hq, Fin.val_zero, Fin.val_one]
 
 private theorem s16t3_levi_card {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (n : ℕ) :
     Nat.card (∀ a : Fin n, GL (Fin (linBlockLen n (s16t3SlCuts n) a)) K) =

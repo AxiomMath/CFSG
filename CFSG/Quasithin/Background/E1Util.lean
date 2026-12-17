@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.GroupTheory.SolvableHallNodes
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -78,40 +79,6 @@ theorem isSolvable_of_pow_mem [Finite G] {p : ℕ} [Fact p.Prime] {N H : Subgrou
       (Subgroup.subgroupOfEquivOfLe hNH).injective
   exact Group.isSolvable_of_subgroup_quotient (N.subgroupOf H)
 
-theorem isSolvable_of_isPGroup_two [Finite G] {N : Subgroup G} (hN : IsPGroup 2 N) :
-    Group.IsSolvable N := by
-  have : Group.IsNilpotent N := hN.isNilpotent
-  infer_instance
-
-theorem mul_pow_mem_of_mem_normalizer {X : Subgroup G} {x n : G} (hx : x ∈ X)
-    (hn : n ∈ Subgroup.normalizer (X : Set G)) (k : ℕ) :
-    ∃ x' ∈ X, (x * n) ^ k = x' * n ^ k := by
-  induction k with
-  | zero => exact ⟨1, X.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨x', hx', h⟩ := ih
-    have hnk : n ^ k ∈ Subgroup.normalizer (X : Set G) := Subgroup.pow_mem _ hn k
-    have h1 : n ^ k * x * (n ^ k)⁻¹ ∈ X :=
-      (Subgroup.mem_normalizer_iff.mp hnk x).mp hx
-    refine ⟨x' * (n ^ k * x * (n ^ k)⁻¹), X.mul_mem hx' h1, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-theorem exists_pow_mem_of_mem_sup {X N : Subgroup G} (hN : IsPGroup 2 N)
-    (hNX : N ≤ Subgroup.normalizer (X : Set G)) {q : G} (hq : q ∈ X ⊔ N) :
-    ∃ j : ℕ, q ^ 2 ^ j ∈ X := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left X N hNX] at hq
-  obtain ⟨x, hx, n, hn, rfl⟩ := hq
-  obtain ⟨m, hm⟩ := hN ⟨n, hn⟩
-  have hnm : n ^ 2 ^ m = 1 := by
-    have := congrArg Subtype.val hm
-    simpa using this
-  obtain ⟨x', hx', h⟩ := mul_pow_mem_of_mem_normalizer hx (hNX hn) (2 ^ m)
-  refine ⟨m, ?_⟩
-  show (x * n) ^ 2 ^ m ∈ X
-  rw [h, hnm, mul_one]
-  exact hx'
-
 theorem isSolvable_of_isTwoClosed [Finite G] {R : Subgroup G} (h : IsTwoClosed R) :
     Group.IsSolvable R := by
   obtain ⟨P, hP, hPn⟩ := h
@@ -159,3 +126,45 @@ theorem exists_hall_two_p [Finite G] {K T : Subgroup G} {p : ℕ} (hp : p.Prime)
 end E1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+variable {G : Type} [Group G]
+
+public theorem not_le_centralizer_conjugate {L A : Subgroup G} {t : G}
+    (ht : t ∈ Subgroup.normalizer (L : Set G)) (hA : ¬ A ≤ Subgroup.centralizer (L : Set G)) :
+    ¬ CFSG.conjugate A t ≤ Subgroup.centralizer (L : Set G) := by
+  intro hAt
+  apply hA
+  intro a ha
+  have ha' : t⁻¹ * a * t ∈ CFSG.conjugate A t := by
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+    simpa [mul_assoc] using ha
+  have hc := Subgroup.mem_centralizer_iff.mp (hAt ha')
+  rw [Subgroup.mem_centralizer_iff]
+  intro l hl
+  have h1 := hc _ (conj_inv_mem_of_mem_normalizer ht hl)
+  have h2 : t * (t⁻¹ * l * t * (t⁻¹ * a * t)) * t⁻¹ = t * (t⁻¹ * a * t * (t⁻¹ * l * t)) * t⁻¹ := by
+    rw [h1]
+  simpa [mul_assoc] using h2
+
+end CFSG.Quasithin.Vol2.Ch11.SecA
+
+namespace CFSG.Quasithin.C126.Nat
+
+end CFSG.Quasithin.C126.Nat
+
+namespace CFSG.Quasithin.E6.E68Proof
+variable {G : Type} [Group G]
+
+public theorem two_dvd_card_of_quasisimple [Finite G] {L : Subgroup G} (hL : CFSG.IsQuasisimple ↥L) :
+    2 ∣ Nat.card L := by
+  by_contra h
+  have hodd : Odd (Nat.card L) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
+  have hsol : Group.IsSolvable ↥L := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
+  have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hL
+  have : Group.IsPerfect ↥L := hL.1
+  exact Group.IsPerfect.not_isSolvable ↥L hsol
+
+end CFSG.Quasithin.E6.E68Proof

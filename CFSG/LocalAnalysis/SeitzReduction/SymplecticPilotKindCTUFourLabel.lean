@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUFourSiegel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignEdge
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSiegelPieces
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

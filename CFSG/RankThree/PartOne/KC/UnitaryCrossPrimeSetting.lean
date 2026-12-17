@@ -108,7 +108,7 @@ theorem LiftData.projSetting (L : LiftData h n p x)
     obtain ⟨c, -, hc⟩ := (primeFormConjHom_eq_one_iff L.three_le L.four_le u).mp hu
     refine smul_mem_centerUnitary (toLinU_mem u) (c : K) fun v => ?_
     change (Matrix.toLin' ((u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) v = (c : K) • v
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have : ((u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
         (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
       rw [hc, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]

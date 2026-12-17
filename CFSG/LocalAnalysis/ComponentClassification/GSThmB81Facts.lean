@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Conf
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Q
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -97,7 +100,7 @@ theorem facts (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CFSec
     exact mem_map_of_mem _ d.z_D
   have hz2 : d.z * d.z = 1 := by rw [← pow_two, ← d.z_ord, pow_orderOf_eq_one]
   have hD2 : IsPGroup 2 (h.D.subgroupOf h.M3) :=
-    ((Six.isPGroup_S h.toHyp52).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((Hyp52.isPGroup_S_aux h.toHyp52).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   have hR2 : IsPGroup 2 ((h.Q ⊓ h.M3).subgroupOf h.M3) := isPGroup_Q1.comap_subtype
   let c : Cat8.QConf (h.K ⧸ pPrimeCore 2 h.K) (p ^ f) := {
     a := L.rhoA
@@ -110,7 +113,7 @@ theorem facts (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CFSec
     g_inn := L.rho_mem_inn_of_mem_K d.g_K
     g_norm := le_normalizer_map L.rho (mem_map_of_mem _ hgN)
     g_not_mem := fun hg => d.g_Q (Eight.mem_of_map_mem hker hT₂ le_sup_left
-      (mem_sup_right (mem_zpowers gM)) hg)
+      (Subgroup.mem_sup_right (mem_zpowers gM)) hg)
     g_sq := by rw [← map_mul]; exact mem_map_of_mem _ hgsq
     tau_inn := by
       rw [← L.rho_aM, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
@@ -147,7 +150,7 @@ theorem facts (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CFSec
     rw [subgroupOf_sup_of_le (sup_le L.D_le_M3 (zpowers_le.mpr d.tau_mem.2))
         (zpowers_le.mpr h.toHyp52.a_mem_M3),
       subgroupOf_sup_of_le L.D_le_M3 (zpowers_le.mpr d.tau_mem.2),
-      zpowers_subgroupOf d.tau_mem.2, zpowers_subgroupOf h.toHyp52.a_mem_M3, Subgroup.map_sup,
+      zpowers_subgroupOf_eq d.tau_mem.2, zpowers_subgroupOf_eq h.toHyp52.a_mem_M3, Subgroup.map_sup,
       Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers, hrho_tau, L.rho_aM, hmapD]
     exact hc.Q_eq.symm
   have hQ1eq : h.Q ⊓ h.M3 = h.D ⊔ zpowers d.tau ⊔ zpowers h.a := by
@@ -159,11 +162,11 @@ theorem facts (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CFSec
     exact this.symm
   have hcD : Nat.card c.D = Nat.card h.D := by
     show Nat.card ↥(Q1.map L.rho ⊓ Cat8.L0 (h.K ⧸ pPrimeCore 2 h.K) L.rhoA) = _
-    rw [← hmapD, Eight.card_map_of_isPGroup hker hD2, Six.card_subgroupOf_eq,
+    rw [← hmapD, Eight.card_map_of_isPGroup hker hD2, natCard_subgroupOf_eq_inf,
       inf_eq_left.mpr L.D_le_M3]
   have hcQ : Nat.card c.Q = Nat.card ↥(h.Q ⊓ h.M3) := by
     show Nat.card ↥(Q1.map L.rho) = _
-    rw [Eight.card_map_of_isPGroup hker hQ1₂, hQ1, Six.card_subgroupOf_eq]
+    rw [Eight.card_map_of_isPGroup hker hQ1₂, hQ1, natCard_subgroupOf_eq_inf]
   have hinj : ∀ u v : H, ∀ hu : u ∈ h.Q ⊓ h.M3, ∀ hv : v ∈ h.Q ⊓ h.M3,
       L.rho ⟨u, hu.2⟩ = L.rho ⟨v, hv.2⟩ → u = v := fun u v hu hv huv =>
     congrArg Subtype.val (Eight.injOn_of_isPGroup hker hR2
@@ -193,13 +196,13 @@ theorem facts (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CFSec
     obtain ⟨k, hk, hkz⟩ := hc.z_tau
     have hkR : k ∈ L.rho.range := by
       rw [L.rho_range_eq]
-      exact mem_sup_left hk
+      exact Subgroup.mem_sup_left hk
     obtain ⟨kM, rfl⟩ := hkR
     have hτ2 : (⟨d.tau, d.tau_mem.2⟩ : ↥h.M3) * ⟨d.tau, d.tau_mem.2⟩ = 1 :=
       Subtype.ext d.tau_sq
     have hz2' : zM * zM = 1 := Subtype.ext hz2
-    obtain ⟨c', -, hc'⟩ := Eight.exists_conj_eq_of_map hker (isPGroup_zpowers_of_mul_self hz2')
-      (isPGroup_zpowers_of_mul_self hτ2) kM (by rw [hrho_tau]; exact hkz.symm)
+    obtain ⟨c', -, hc'⟩ := Eight.exists_conj_eq_of_map hker (isPGroup_two_zpowers_of_mul_self hz2')
+      (isPGroup_two_zpowers_of_mul_self hτ2) kM (by rw [hrho_tau]; exact hkz.symm)
     exact ⟨(c' : H), c'.2, (congrArg Subtype.val hc').symm⟩
 
 end Data

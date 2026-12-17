@@ -179,7 +179,7 @@ theorem R2_mem : R2 ∈ Lin.par 4 2 := by
 
 theorem M2_mem : M2 ∈ Lin.par 4 2 := by
   rw [M2_eq]
-  exact mul_mem (BinaryParabolic.unitriangular_le_flagStabilizer _ (uP_mem (by norm_num))) R2_mem
+  exact mul_mem (KG1297.unitriangular_le_flag _ (uP_mem (by norm_num))) R2_mem
 
 theorem notMem_of_uMemB {p : PP} (hp : p.Valid) (h : uMemB p.m = false) :
     toSL p ∉ unitriangular 4 (ZMod 2) := by

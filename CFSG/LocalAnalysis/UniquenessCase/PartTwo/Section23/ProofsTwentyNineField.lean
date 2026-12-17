@@ -6,6 +6,8 @@ import CFSG.GroupTheory.SqMemSubgroup
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KFieldGenerator
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyNineLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySevenPrelim
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -615,7 +617,7 @@ theorem fieldGen2329_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
           h1930 h4 h23 h208 h847 hK hKn hX htT hxK hXH_le_N hXH_le_S
   have hHbot : H = ⊥ := by
     have hbot : Sbar ⊓ H = ⊥ :=
-      CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hSbar2 hHodd
+      RankThree.OddKernel.inf_eq_bot_of_odd hSbar2 hHodd
     rwa [inf_eq_right.mpr hH_le_Sbar] at hbot
   exact hHne hHbot
 

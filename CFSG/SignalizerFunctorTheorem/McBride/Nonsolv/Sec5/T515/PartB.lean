@@ -4,6 +4,13 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.Comp
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.Orbit
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.PartA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -17,13 +24,13 @@ variable {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} {A G X J : Subgroup Γ}
 omit [Finite Γ] in
 theorem mem_normalizer_inf_orbitClosure_of_mem (hX : IsDAInvariant A G X) {a : Γ} (ha : a ∈ A) :
     a ∈ Subgroup.normalizer ((X ⊓ orbitClosure J A : Subgroup Γ) : Set Γ) :=
-  mem_normalizer_inf (hX.2.2 ha) (mem_normalizer_orbitClosure ha)
+  mem_normalizer_inf_of_mem (hX.2.2 ha) (mem_normalizer_orbitClosure ha)
 
 theorem mem_normalizer_inf_orbitClosure_of_mem_smear (hAG : A ≤ Subgroup.normalizer (G : Set Γ))
     (hsol : sol G = ⊥) (hJ : J ∈ lcal G) (hX : IsDAInvariant A G X) {c : Γ}
     (hc : c ∈ smear J A) :
     c ∈ Subgroup.normalizer ((X ⊓ orbitClosure J A : Subgroup Γ) : Set Γ) :=
-  mem_normalizer_inf (mem_normalizer_of_mem_smear hAG hsol hJ hX.2.1 hc)
+  mem_normalizer_inf_of_mem (mem_normalizer_of_mem_smear hAG hsol hJ hX.2.1 hc)
     (Subgroup.le_normalizer (smear_le_orbitClosure J A hc))
 
 theorem sol_inf_orbitClosure_eq_bot
@@ -37,7 +44,7 @@ theorem sol_inf_orbitClosure_eq_bot
         (mem_normalizer_inf_orbitClosure_of_mem_smear hAG hsol hJ.1 hX hg)
     · exact SolQuot.normalizer_le_nrm_sol _ (mem_normalizer_inf_orbitClosure_of_mem hX ha)
   have hle := le_kDown_of_sol_eq_bot (kSetting_orbitClosure h hsol hJ.1) hDA hsolL
-    (isSolvable_of_le inf_le_left (isSolvable_sol _))
+    (isSolvable_of_le_of_isSolvable inf_le_left (isSolvable_sol _))
   have hcl := orbitClosure_le_kUp (kSetting_orbitClosure h hsol hJ.1).normalizes hsolL
     (mem_lcalA_orbitClosure hAG hsol hJ)
   refine eq_bot_iff.mpr fun s hs => ?_
@@ -99,29 +106,15 @@ theorem mul_comm_of_mem_sol
   have hS : IsDAInvariant A G (sol X) :=
     ⟨(sol_le X).trans hX.1, fun g hg => SolQuot.normalizer_le_nrm_sol X (hX.2.1 hg),
       fun a ha => SolQuot.normalizer_le_nrm_sol X (hX.2.2 ha)⟩
-  have hle := le_kDown_of_sol_eq_bot h hS hsol (isSolvable_of_le inf_le_left (isSolvable_sol X))
+  have hle := le_kDown_of_sol_eq_bot h hS hsol (isSolvable_of_le_of_isSolvable inf_le_left (isSolvable_sol X))
   exact mul_comm_of_mem_kDown hsol (hle hs) (orbitClosure_le_kUp h.normalizes hsol hJ hl)
-
-omit [Finite Γ] in
-theorem isSubnormal_of_normal_chain {D M Y : Subgroup Γ} (hDM : D ≤ M) (hMY : M ≤ Y)
-    (hD : (D.subgroupOf M).Normal) (hM : (M.subgroupOf Y).Normal) :
-    (D.subgroupOf Y).IsSubnormal := by
-  have hDY : D.subgroupOf Y ≤ M.subgroupOf Y := fun x hx => hDM hx
-  refine Subgroup.IsSubnormal.trans hDY ?_ hM.isSubnormal
-  let e := Subgroup.subgroupOfEquivOfLe hMY
-  have heq : (D.subgroupOf Y).subgroupOf (M.subgroupOf Y) =
-      (D.subgroupOf M).comap e.toMonoidHom := by
-    ext x
-    rfl
-  rw [heq]
-  exact (hD.comap e.toMonoidHom).isSubnormal
 
 theorem isSubnormal_inf_orbitClosure (hAG : A ≤ Subgroup.normalizer (G : Set Γ))
     (hsol : sol G = ⊥) (hJ : J ∈ lcal G) (hXG : X ≤ G) :
     ((X ⊓ orbitClosure J A).subgroupOf X).IsSubnormal := by
   have hDM : X ⊓ orbitClosure J A ≤ X ⊓ kOf G :=
     inf_le_inf_left X (orbitClosure_le_kOf hAG hsol hJ)
-  refine isSubnormal_of_normal_chain hDM inf_le_left ?_ ?_
+  refine isSubnormal_subgroupOf_of_normal_chain hDM inf_le_left ?_ ?_
   · rw [Subgroup.normal_subgroupOf_iff hDM]
     intro d k hd hk
     obtain ⟨hkX, hkK⟩ := Subgroup.mem_inf.mp hk
@@ -131,7 +124,7 @@ theorem isSubnormal_inf_orbitClosure (hAG : A ≤ Subgroup.normalizer (G : Set �
   · rw [Subgroup.normal_subgroupOf_iff inf_le_left]
     intro m x hm hx
     exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hx (Subgroup.mem_inf.mp hm).1) (inv_mem hx),
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_kOf hsol
+      (Subgroup.mem_normalizer_iff.mp (Near.Lemma213.mem_normalizer_kOf hsol
         (Subgroup.le_normalizer (hXG hx))) m).mp (Subgroup.mem_inf.mp hm).2⟩
 
 theorem mem_normalizer_of_mem_lcal_inf
@@ -145,7 +138,7 @@ theorem mem_normalizer_of_mem_lcal_inf
   have hX' : ¬ Group.IsSolvable X := by
     intro hs
     obtain ⟨hsF, hnc⟩ := smear_fitting_isSimple h hJ
-    exact not_isSolvable_of_not_isMulCommutative hnc (isSolvable_of_le hF hs)
+    exact not_isSolvable_of_isSimpleGroup hnc (isSolvable_of_le_of_isSolvable hF hs)
   refine mem_normalizer_of_mem_khat_of_mem_lcal hX' hCX (fun s hs c hc => ?_)
     (by rw [hK]; exact hx)
   exact mul_comm_of_mem_sol h hX hsol hJ hs ((hC.1.trans inf_le_right) hc)
@@ -160,10 +153,10 @@ theorem mem_normalizer_kOf_inf
   rw [← hK'.sSup_eq]
   have hn : ∀ C ∈ lcal (X ⊓ orbitClosure J A), x ∈ Subgroup.normalizer (C : Set Γ) :=
     fun C hC => mem_normalizer_of_mem_lcal_inf h hX hsol hJ hF hK hC hx
-  refine mem_normalizer_sSup (fun C hC => ?_) (fun C hC => ?_)
-  · rw [map_conj_eq_of_mem_normalizer (hn C hC)]
+  refine mem_normalizer_sSup_of_map_mem_gn (fun C hC => ?_) (fun C hC => ?_)
+  · rw [map_conj_eq_of_mem_normalizer' (hn C hC)]
     exact hC
-  · rw [map_conj_eq_of_mem_normalizer (inv_mem (hn C hC))]
+  · rw [map_conj_eq_of_mem_normalizer' (inv_mem (hn C hC))]
     exact hC
 
 theorem normalizer_of_sol_eq_bot
@@ -221,7 +214,7 @@ theorem normalizer_of_sol_eq_bot
   have hcop : Nat.Coprime p (Nat.card X) :=
     h.hypB.2.1.coprime_dvd_right (Subgroup.card_dvd_of_le hX.1)
   intro x hx
-  exact normalizes_of_isPGroup_transitive_conj h.prime (isPGroup_of_isElemAbelian h.elemAbelian)
+  exact normalizes_of_isPGroup_transitive_conj h.prime (IsElemAbelian.isPGroup h.elemAbelian)
     hcop hX.2.2 (fun g hg E hE => hstable g (hXA hg).1 (hXA hg).2 E hE)
     (fun E hE E' hE' => exists_conj_of_mem_conjOrbit hE hE') x hx J (self_mem_conjOrbit A J)
 

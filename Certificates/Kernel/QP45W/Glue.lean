@@ -9,6 +9,8 @@ import Certificates.Kernel.QP45W.Checks
 import Certificates.Kernel.Sporadic.PSp45.Facts
 import CFSG.Certificates.Kernel.LocalQTCovPerm
 import CFSG.Certificates.NativeSchreierCard
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -128,12 +130,6 @@ theorem cnt_eq_card (s : Equiv.Perm (Fin 45)) :
     cnt s = Nat.card {g : QP45.originalSubgroup // (g : Equiv.Perm (Fin 45)) * s = s * g} :=
   (card_filter QP45 QP45_ok (fun g => g * s = s * g)).symm
 
-theorem conj_comm_iff {G : Type*} [Group G] (g h s : G) :
-    g * h * g⁻¹ * (g * s * g⁻¹) = g * s * g⁻¹ * (g * h * g⁻¹) ↔ h * s = s * h := by
-  have e1 : g * h * g⁻¹ * (g * s * g⁻¹) = g * (h * s) * g⁻¹ := by group
-  have e2 : g * s * g⁻¹ * (g * h * g⁻¹) = g * (s * h) * g⁻¹ := by group
-  rw [e1, e2, mul_left_inj, mul_right_inj]
-
 theorem cnt_conj {g : Equiv.Perm (Fin 45)} (hg : g ∈ QP45.originalSubgroup)
     (s : Equiv.Perm (Fin 45)) : cnt (g * s * g⁻¹) = cnt s := by
   rw [cnt_eq_card, cnt_eq_card]
@@ -141,7 +137,7 @@ theorem cnt_conj {g : Equiv.Perm (Fin 45)} (hg : g ∈ QP45.originalSubgroup)
     fun h => ?_)).symm
   simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply, Subgroup.coe_mul,
     Subgroup.coe_inv]
-  exact (conj_comm_iff g h s).symm
+  exact (CFSG.HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff g h s).symm
 
 theorem cnt_ev (r : CV 45) : cnt (ev r) = (centC (elemsC QP45) r).length := by
   unfold cnt centC
@@ -184,9 +180,6 @@ theorem reps_eq : ∃ a b, P43P.reps = [a, b] ∧ (centC (elemsC QP45) a).length
     simp only [List.map_cons, List.map_nil, List.cons.injEq, Function.comp_apply] at h
     exact ⟨a, b, rfl, h.1, h.2.1⟩
   · rw [e] at h; simp at h
-
-theorem x45_mem : x45 ∈ QP45.originalSubgroup :=
-  CertificateChecks.KernelSpor.PSp45.gens_mem x45 (by simp)
 
 theorem cnt_x : 576 ≤ cnt x45 := by
   rw [cnt_eq_card]
@@ -284,7 +277,7 @@ theorem qp45ProdCheck_true : qp45ProdCheck = true := by
   have hgP := (mem_elemsT QP45 QP45_ok g).1 hg
   have hri := CFSG.KC.LQT.Cov.Perm.rep_invCand (rep_toA g)
   rw [Bool.and_eq_true]
-  refine ⟨CFSG.KC.LQT.Cov.Perm.isInvA_of_rep (rep_toA g) hri, ?_⟩
+  refine ⟨CFSG.KS.Raw.isInvA_of_rep (rep_toA g) hri, ?_⟩
   have hc := rep_compA (rep_toA x45) (rep_compA (rep_compA (rep_toA g) (rep_toA x45)) hri)
   have hcm : g * x45 * g⁻¹ = tauPerm (g 0) := conj_mem hgP 0
   rw [hcm] at hc

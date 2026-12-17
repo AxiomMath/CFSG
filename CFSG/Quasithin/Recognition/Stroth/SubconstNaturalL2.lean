@@ -68,7 +68,7 @@ theorem rankOneData_psl2 (m : ℕ) (hm : 2 ≤ m) :
     have hfix : LinearModel.standardSwap K • psl2ProjectiveInfinity K =
         psl2ProjectiveInfinity K := h
     rw [hstd.2.1] at hfix
-    exact (LinearModel.infinity_ne_zero (K := K)).symm hfix
+    exact (QuasithinUnique.Setup.SL2Modules.infinity_ne_zero (k := K)).symm hfix
   have hbruhat : ∀ g : PSL2MatrixGroup K, g ∈ B ∨
       ∃ b₁ ∈ B, ∃ b₂ ∈ B, g = b₁ * LinearModel.standardSwap K * b₂ :=
     fun g => CFSG.Quasithin.Ch3E215M.bruhat_psl2Borel hKcard hwB g

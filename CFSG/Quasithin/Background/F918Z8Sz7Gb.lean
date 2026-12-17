@@ -80,8 +80,8 @@ theorem chief_exists_irr {X A : Subgroup (MulAut Y)} {M : Subgroup Y} {t : MulAu
       have hTfix : ∀ s ∈ T, s ∈ fixV X := fun s hs x hx =>
         chief_perfect_fixes hX (fun x' hx' => hTX x' hx' s hs) x hx
       exact le_antisymm (fun s hs => ⟨hTI hs, hTfix s hs⟩) hJT
-  exact ⟨I, J, hJI, hIM, le_stabSub_of_forall_mem hXI, le_stabSub_of_forall_mem hXJ',
-    le_stabSub_of_forall_mem hAI, le_stabSub_of_forall_mem hAJ', htI, htJ', hirr,
+  exact ⟨I, J, hJI, hIM, RonanD34.leStab_of_inv hXI, RonanD34.leStab_of_inv hXJ',
+    RonanD34.leStab_of_inv hAI, RonanD34.leStab_of_inv hAJ', htI, htJ', hirr,
     x₀, hx₀, w₀, hw₀, fun h => hnt₀ h.2⟩
 
 end ChiefMin

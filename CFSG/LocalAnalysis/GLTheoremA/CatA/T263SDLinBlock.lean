@@ -8,7 +8,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -255,7 +254,7 @@ theorem exists_decomp_sl (h2 : (2 : K) = 0) {A : GL (Fin n) K}
     det_eq_one_of_mem_linearSpecialBlock hsq hh hw₁
   obtain ⟨w₁', hw₁'⟩ := mem_range_slGL hw₁det
   have hgdet : LinearMap.det ((slGL n K g : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) = 1 := by
-    rw [coe_slGL, LinearMap.det_toLin']
+    rw [coe_slGL, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact g.2
   have hw₂det : LinearMap.det (w₂ : Module.End K 𝒱) = 1 := by
     have h5 := congrArg (fun z : LinearMap.GeneralLinearGroup K 𝒱 => LinearMap.det (z : Module.End K 𝒱)) hyeq

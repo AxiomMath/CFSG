@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallLocal
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -43,7 +44,7 @@ theorem OrbitTrans.of_sylow (hp : p.Prime) {T₀ : Sylow p K} (D : OrbitTrans p 
   refine OrbitTrans.of_equiv (MulAut.conj g⁻¹) (T' := T₀) ?_ D
   have h1 : (T : Subgroup K) = (T₀ : Subgroup K).map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
-    exact coe_smul_sylow_eq_map T₀ g
+    exact coe_sylow_smul_eq_map T₀ g
   rw [h1, Subgroup.map_map]
   conv_rhs => rw [← Subgroup.map_id (T₀ : Subgroup K)]
   congr 1

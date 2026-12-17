@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,8 +17,8 @@ theorem eq_of_sq_eq_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       intro hd
       exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hd)
     exact_mod_cast h
-  exact Subtype.ext ((CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 A hA hA1).trans
-    (CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 B hB hB1).symm)
+  exact Subtype.ext ((SL2_coe_eq_neg_one_of_sq h2 A hA hA1).trans
+    (SL2_coe_eq_neg_one_of_sq h2 B hB hB1).symm)
 
 variable {A : Type*} [Group A] [Finite A] {q : ℕ}
 

@@ -37,20 +37,20 @@ theorem census423_of_m12
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set e' : X ≃* G12 := e with he'
   set D' : Subgroup G12 := D.map e'.toMonoidHom with hD'
-  have hD'e : CFSG.Assembly.IsElemAbelian 3 D' := isElemAbelian_map' _ hD.prop
+  have hD'e : CFSG.Assembly.IsElemAbelian 3 D' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop
   have hD'9 : Nat.card D' = 9 := by
     rw [hD', Subgroup.card_map_of_injective e'.injective, hD9]
   have hD'p : IsPGroup 3 D' := IsPGroup.of_card (n := 2) (by rw [hD'9]; norm_num)
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card card_P0_eq hD'p
   set P' := D'.map (MulAut.conj g⁻¹).toMonoidHom with hP'
-  have hP'e : CFSG.Assembly.IsElemAbelian 3 P' := isElemAbelian_map' _ hD'e
+  have hP'e : CFSG.Assembly.IsElemAbelian 3 P' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD'e
   have hmem : P' ∈ {B : Subgroup G12 | B ≤ P0 ∧ Nat.card B = 9} :=
     ⟨Item434AltPerm.map_conj_inv_le hg,
       by rw [hP', Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hD'9]⟩
   rw [CFSG.RankThree.PartTwo.Toolkit.M12.nine_eq] at hmem
   have hPeq : D' = P'.map (MulAut.conj g).toMonoidHom :=
     (Item434AltPerm.map_conj_map_conj_inv D' g).symm
-  have hcomm := comm_of_isElemAbelian hD.prop
+  have hcomm := HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD.prop
   have hne := ne_bot_of_card_nine hD9
   rcases hmem with h | h | h | h
   · exfalso

@@ -35,14 +35,6 @@ theorem fcb : fcbK (nat_lit 11) E HB NH BN CT RB = true := by quickRfl
             (fun g GD' _ => bAnd(goodK n e HB NH big BN ctx x rest g, ih RR' GD')) GD)))) r) RR)
     CT RR GD
 
-theorem brec_tt {x y : Bool} (h : Bool.rec (motive := fun _ => Bool) false y x = true) :
-    x = true ∧ y = true := by
-  cases x <;> cases y
-  · exact absurd h Bool.false_ne_true
-  · exact absurd h Bool.false_ne_true
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, rfl⟩
-
 theorem emptyL_nil {α : Type} {L : List α} (h : emptyL L = true) : L = [] := by
   cases L
   · rfl
@@ -56,7 +48,7 @@ theorem fcrKG_append {n e S HB NH : Nat} {big : Bool} {BN ctx : List Nat} (CT₂
       fcrKG n e S HB NH big BN ctx CT₁ RR₁ GD₁ = true →
       fcrKG n e S HB NH big BN ctx (CT₁ ++ CT₂) (RR₁ ++ RR₂) (GD₁ ++ GD₂) = true
   | [], RR₁, GD₁, h => by
-    obtain ⟨e1, e2⟩ := brec_tt h
+    obtain ⟨e1, e2⟩ := KS.SporSch.Pf.band_t h
     rw [emptyL_nil e1, emptyL_nil e2]
     exact h₂
   | x :: CT₁, RR₁, GD₁, h => by
@@ -94,24 +86,24 @@ theorem fcrKG_append {n e S HB NH : Nat} {big : Bool} {BN ctx : List Nat} (CT₂
             match GD₁, h with
             | [], h => exact absurd h Bool.false_ne_true
             | g :: GD₁, h =>
-              obtain ⟨h1, h2⟩ := brec_tt h
+              obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
               show bAnd(goodK n e HB NH big BN ctx x rest g, fcrKG n e S HB NH big BN ctx
                 (CT₁ ++ CT₂) (RR₁ ++ RR₂) (GD₁ ++ GD₂)) = true
               rw [h1, ih RR₁ GD₁ h2]
           · intro h
-            obtain ⟨h1, h2⟩ := brec_tt h
-            obtain ⟨h21, h22⟩ := brec_tt h2
+            obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+            obtain ⟨h21, h22⟩ := KS.SporSch.Pf.band_t h2
             show bAnd(allL rest (fun c => Nat.ble c NH), bAnd(badK n e (prodK n e S HB x rest),
               fcrKG n e S HB NH big BN ctx (CT₁ ++ CT₂) (RR₁ ++ RR₂)
                 (GD₁ ++ GD₂))) = true
             rw [h1, h21, ih RR₁ GD₁ h22]
         · intro h
-          obtain ⟨h1, h2⟩ := brec_tt h
+          obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
           show bAnd(bIf(Nat.beq x e, true, Nat.beq x S),
             fcrKG n e S HB NH big BN ctx (CT₁ ++ CT₂) (RR₁ ++ RR₂) (GD₁ ++ GD₂)) = true
           rw [h1, ih RR₁ GD₁ h2]
       · intro h
-        obtain ⟨h1, h2⟩ := brec_tt h
+        obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
         show bAnd(notB (Nat.beq (pw n e x (nat_lit 8)) e),
           fcrKG n e S HB NH big BN ctx (CT₁ ++ CT₂) (RR₁ ++ RR₂) (GD₁ ++ GD₂)) = true
         rw [h1, ih RR₁ GD₁ h2]

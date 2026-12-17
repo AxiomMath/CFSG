@@ -7,6 +7,9 @@ import CFSG.Quasithin.MS93.S46Ker
 import CFSG.Quasithin.MS93.S46I464Lin
 import CFSG.Quasithin.MS93.S4A432I
 import CFSG.Quasithin.MS93.S4A441N
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -49,17 +52,6 @@ theorem commutator_iSup₂_le {ι : Type*} {s : Set ι} {A : ι → Subgroup G} 
   intro v hv y hy
   exact (hK hv).2 y hy
 
-theorem commutator_sup_le_of {A B Y N : Subgroup G}
-    (hAN : A ≤ Subgroup.normalizer (N : Set G)) (hBN : B ≤ Subgroup.normalizer (N : Set G))
-    (hA : ⁅A, Y⁆ ≤ N) (hB : ⁅B, Y⁆ ≤ N) : ⁅A ⊔ B, Y⁆ ≤ N := by
-  have hK : A ⊔ B ≤ commSub (A ⊔ B) Y N (sup_le hAN hBN) := by
-    refine sup_le (fun v hv => ⟨Subgroup.mem_sup_left hv, fun y hy =>
-      hA (Subgroup.commutator_mem_commutator hv hy)⟩) (fun v hv => ⟨Subgroup.mem_sup_right hv,
-      fun y hy => hB (Subgroup.commutator_mem_commutator hv hy)⟩)
-  rw [Subgroup.commutator_le]
-  intro v hv y hy
-  exact (hK hv).2 y hy
-
 end Grp
 
 section Vertex
@@ -79,14 +71,14 @@ theorem commutator_vv_qv_le_vv_of_le_bloc (hb : 4 < critDist 𝔛) {ν σ : Vtx 
   have hQs : Qv 𝔛 ν ≤ stab 𝔛 ν := qv_le_stab _ ν
   have hQνσ : Qv 𝔛 ν ≤ stab 𝔛 σ := (qv_le_qv _ h20 hν hνσ).trans (qv_le_stab _ σ)
   have hQσν : Qv 𝔛 σ ≤ stab 𝔛 ν := qv_le_stab_of_adj _ hνσ.symm
-  have hVσν : Vv 𝔛 σ ≤ Vv 𝔛 ν := D432.vv_le_vv_of_adj h hν hνσ
+  have hVσν : Vv 𝔛 σ ≤ Vv 𝔛 ν := S46.I467.vv_adj_le_vv h hν hνσ
   have hVs : Vv 𝔛 ν ≤ stab 𝔛 ν := (vv_le_qv h (by omega) hν).trans hQs
   have hZn := stab_le_normalizer_zm 𝔛 ν
   set N := ⁅Vv 𝔛 σ, Qv 𝔛 ν⁆ ⊔ ZM 𝔛 ν with hN
   have hcB : ⁅Vv 𝔛 σ, Qv 𝔛 ν⁆ ≤ Bloc h.le L ν :=
     (Subgroup.commutator_mono hVσν le_rfl).trans hB
   have hLN : Ltil h.le L ν ≤ Subgroup.normalizer (N : Set 𝔘) := by
-    refine le_normalizer_of_map_conj_le fun l hl => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => ?_
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
@@ -103,7 +95,7 @@ theorem commutator_vv_qv_le_vv_of_le_bloc (hb : 4 < critDist 𝔛) {ν σ : Vtx 
       exact Subgroup.mem_sup_right
         ((Subgroup.mem_normalizer_iff.mp (hZn (ltil_le_stab h ν hl)) z).mp hz)
   have hQσN : Qv 𝔛 σ ≤ Subgroup.normalizer (N : Set 𝔘) :=
-    (le_inf (le_normalizer_commutator ((qv_le_stab _ σ).trans (stab_le_normalizer_vv h σ))
+    (le_inf (CFSG.le_normalizer_commutator_of ((qv_le_stab _ σ).trans (stab_le_normalizer_vv h σ))
       (hQσν.trans (stab_le_normalizer_qv _ ν))) (hQσν.trans hZn)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hNn : stab 𝔛 ν ≤ Subgroup.normalizer (N : Set 𝔘) := by
@@ -116,14 +108,14 @@ theorem commutator_vv_qv_le_vv_of_le_bloc (hb : 4 < critDist 𝔛) {ν σ : Vtx 
     rwa [zv_of_isMVtx _ hν] at this
   refine le_trans ?_ hNV
   rw [S46.vv_eq_iSup_vv hν]
-  refine commutator_iSup₂_le hNn (fun ρ hρ => (D432.vv_le_vv_of_adj h hν hρ).trans hVs)
+  refine commutator_iSup₂_le hNn (fun ρ hρ => (S46.I467.vv_adj_le_vv h hν hρ).trans hVs)
     fun ρ hρ => ?_
   obtain ⟨g, hg, rfl⟩ := exists_mem_stab_smul _ hνσ hρ
   have hVg : Vv 𝔛 (g • σ) = (Vv 𝔛 σ).map (MulAut.conj g).toMonoidHom := by
     rw [show Vv 𝔛 (g • σ) = Vi 𝔛 (g • σ) 2 from rfl, vi_smul]
-  rw [hVg, ← map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ ν hg),
+  rw [hVg, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ ν hg),
     ← Subgroup.map_commutator]
-  exact (Subgroup.map_mono le_sup_left).trans (map_conj_eq_of_mem_normalizer (hNn hg)).le
+  exact (Subgroup.map_mono le_sup_left).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNn hg)).le
 
 theorem lt_relIndex_vv_of_not_isC1 (hFFcW : S4CFFcW) {F : Type} [Field F] [Fintype F]
     {φ : ↥M →* ↥(StatedSL 3 F)} (hH : Hyp40 h φ) (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
@@ -153,7 +145,7 @@ theorem lt_relIndex_vv_of_not_isC1 (hFFcW : S4CFFcW) {F : Type} [Field F] [Finty
   have hWs : conjCl (stab 𝔛 δ) (ZM 𝔛 lam) ≤ stab 𝔛 δ := hWV.trans hVs
   have hZμs : ZM 𝔛 μ ≤ stab 𝔛 δ :=
     zm_le_stab_of_isCritical _ h20 hb0 (ms22_iii _ h20 hb0 hC hc)
-  have : Finite ↥(stab 𝔛 δ) := finite_stab h hδ
+  have : Finite ↥(stab 𝔛 δ) := S310.finite_stab_of_isMVtx h hδ
   have hfinV : Finite ↥(Vv 𝔛 δ) := Finite.of_injective _ (Subgroup.inclusion_injective hVs)
   have hfinW : Finite ↥(conjCl (stab 𝔛 δ) (ZM 𝔛 lam)) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hWs)
@@ -183,7 +175,7 @@ theorem lt_relIndex_vv_of_not_isC1 (hFFcW : S4CFFcW) {F : Type} [Field F] [Finty
       (le_inf ((le_inf (hQρl.trans (stab_le_normalizer_zm _ lam))
         (hQρδ.trans (stab_le_normalizer_zm _ δ))).trans
           (Subgroup.inf_normalizer_le_normalizer_sup _ _))
-        (hQρδ.trans (le_normalizer_commutator hWn (stab_le_normalizer_qv _ δ)))).trans
+        (hQρδ.trans (CFSG.le_normalizer_commutator_of hWn (stab_le_normalizer_qv _ δ)))).trans
         (Subgroup.inf_normalizer_le_normalizer_sup _ _)
     have hLB : ∀ l ∈ Ltil h.le L δ, ∀ z ∈ ZM 𝔛 lam,
         l * z * l⁻¹ ∈ (ZM 𝔛 lam ⊔ ZM 𝔛 δ) ⊔ ⁅conjCl (stab 𝔛 δ) (ZM 𝔛 lam), Qv 𝔛 δ⁆ := by
@@ -231,7 +223,7 @@ theorem lt_relIndex_vv_of_not_isC1 (hFFcW : S4CFFcW) {F : Type} [Field F] [Finty
     rw [hlam, xm_eq_zm h hfull hδ, ← hWA]
     exact hWn
   ·
-    refine commutator_sup_le_of (inf_le_left.trans (hWs.trans (stab_le_normalizer_zm _ δ)))
+    refine CFSG.commutator_sup_le_of (inf_le_left.trans (hWs.trans (stab_le_normalizer_zm _ δ)))
       Subgroup.le_normalizer ?_ ?_
     · rw [Subgroup.commutator_comm]
       exact (Subgroup.commutator_mono le_rfl (inf_le_inf_right _ hWV)).trans h3
@@ -262,7 +254,7 @@ theorem commutator_uloc_eq_usup_of_lt {F : Type} [Field F] [Fintype F]
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hμ
   have hXs : X ≤ stab 𝔛 μ := hXQ.trans (qv_le_stab_of_adj _ hμσ.symm)
   have hUn : stab 𝔛 μ ≤ Subgroup.normalizer (Uloc h.le L μ : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hfix := commN_le_fixN_of_le_centralizer h hφ hμ hμσ hψ hXs hXc
   have hk2 := finrank_commN_qv h hφ hC hb hμ hμσ hψ
   have hcle : commN (natImage ψ X) ≤ commN (natImage ψ (Qv 𝔛 σ)) :=
@@ -438,9 +430,9 @@ theorem false_of_le_bloc (h32 : S32) (h2c : C441.S441C2Cent) (hFFcW : S4CFFcW)
       Subgroup.commutator_mono le_rfl hQαm
     have hU2 := card_usup_le_sq h hfull hφ hμ hm₁
     rw [usup_eq_commutator_uloc h hfull hμ hm₁] at hU2
-    have : Finite ↥(stab 𝔛 μ) := finite_stab h hμ
+    have : Finite ↥(stab 𝔛 μ) := S310.finite_stab_of_isMVtx h hμ
     have hUs : ⁅Uloc h.le L μ, Qv 𝔛 (geo 𝔛 μ α2 1)⁆ ≤ stab 𝔛 μ :=
-      commutator_le_of_le ((uloc_le_zm h hfull hμ).trans
+      commutator_le_M ((uloc_le_zm h hfull hμ).trans
         ((zm_le_qv_self _ hμ hb0).trans (qv_le_stab _ μ))) hm₁s
     have : Finite ↥⁅Uloc h.le L μ, Qv 𝔛 (geo 𝔛 μ α2 1)⁆ :=
       Finite.of_injective _ (Subgroup.inclusion_injective hUs)

@@ -257,8 +257,8 @@ private def T_block (k : ℕ) : Subgroup (SL (Fin 2 ⊕ (Fin 2 ⊕ Fin k))) :=
   (psi (n₁ := Fin 2) (n₂ := Fin 2 ⊕ Fin k)).range
 
 private theorem E_block_isElemAbelian (k : ℕ) : IsElemAbelian 3 (E_block k) :=
-  (isElemAbelian_prod (isElemAbelian_zpowers Z_pow_three)
-    (isElemAbelian_zpowers (Z'_pow_three k))).map
+  (isElemAbelian_prod (Quasithin.isElemAbelian_zpowers_of_pow_eq_one Z_pow_three)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (Z'_pow_three k))).map
     (blk (n₁ := Fin 2) (n₂ := Fin 2 ⊕ Fin k))
 
 private theorem E_block_card (k : ℕ) : Nat.card (E_block k) = 9 := by

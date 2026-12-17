@@ -14,7 +14,7 @@ theorem lemma2_4_s1_end (h8 : Lemma2_4_8) (h12 : Lemma2_4_12) (h21 : Lemma2_4_21
   intro G _ _ T M H S L D n hcfg
   obtain ⟨⟨-, -, hTnR⟩, -, -, -, ⟨B, hB⟩, -⟩ := h8 G T M H S L D n hcfg
   have hST : S ≤ T := hcfg.S_le_T
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   obtain ⟨-, hRlt⟩ := h22 G T M H S L D n hcfg
   obtain ⟨⟨-, hRF, hRFS, -, -⟩, -⟩ := h12 G T M H S L D n hcfg B hB

@@ -126,7 +126,7 @@ theorem rckIIp_config_classical_model
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open ↥K).mp
         hKcomp.2.2
     have htop : J.subgroupOf K = ⊤ :=
-      CFSG.LocalAnalysis.GLTheoremA.eq_top_of_isComponentOf_of_isQuasisimple
+      HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_comp_eq_top
         (Q := ↥K) hKqs hJfixOpenTop
     have hKleJ : K ≤ J := Subgroup.subgroupOf_eq_top.mp htop
     exact le_antisymm hKleJ hJK

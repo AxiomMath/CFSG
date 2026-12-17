@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3SL2
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 public import CFSG.Quasithin.Background.A3Structure314Excl
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -17,17 +18,11 @@ section Alt5
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem isSimpleGroup_of_isAlt_five (h : IsAlt 5 X) : IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact e.isSimpleGroup
-
-omit [Finite X] in
 theorem exists_ne_of_isAlt_five (h : IsAlt 5 X) : ∃ a b : X, a * b ≠ b * a := by
   obtain ⟨e⟩ := h
   by_contra hcon
   push Not at hcon
-  apply A5.G3.not_solvable_alt5
+  apply not_isSolvable_alternatingGroup_five
   apply Group.isSolvable_of_comm
   intro a b
   apply e.symm.injective
@@ -50,21 +45,7 @@ theorem isAlt_modRadical_of_isAlt_five (h : IsAlt 5 X) :
   have e : X ⧸ CFSG.solvableRadical X ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq (solvableRadical_eq_bot_of_isAlt_five h)).trans
       QuotientGroup.quotientBot
-  exact IsAlt.of_mulEquiv e.symm h
-
-theorem pCore_eq_bot_of_isAlt_five (h : IsAlt 5 X) : CFSG.pCore 2 X = ⊥ := by
-  have hs := isSimpleGroup_of_isAlt_five h
-  rcases hs.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 X) with h0 | h1
-  · exact h0
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hp : IsPGroup 2 (CFSG.pCore 2 X) := CFSG.pCore_isPGroup
-    rw [h1] at hp
-    obtain ⟨k, hk⟩ := (hp.of_equiv Subgroup.topEquiv).exists_card_eq
-    rw [A314.card_isAlt_five h] at hk
-    have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 60)
-    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-    omega
+  exact isAlt_congr e.symm h
 
 end Alt5
 
@@ -91,25 +72,11 @@ theorem isQuasisimple_modO2_of_isAlt_five {Y : Type} [Group Y] [Finite Y] {B : S
     (hB : IsAlt 5 ↥B) : CFSG.IsQuasisimple (↥B ⧸ CFSG.pCore 2 ↥B) := by
   have hs := isSimpleGroup_of_isAlt_five hB
   have hq : CFSG.IsQuasisimple ↥B :=
-    CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup
+    LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple
       (exists_ne_of_isAlt_five hB)
   have e : ↥B ⧸ CFSG.pCore 2 ↥B ≃* ↥B :=
-    (QuotientGroup.quotientMulEquivOfEq (pCore_eq_bot_of_isAlt_five hB)).trans
+    (QuotientGroup.quotientMulEquivOfEq (SecB.KRR.pCore_eq_bot_of_isAlt5 hB)).trans
       QuotientGroup.quotientBot
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq
-
-theorem card_isElemAbelianOfRank {V : Type*} [Group V] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n V) : Nat.card V = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin n →
-    ZMod p) ≃ (Fin n → ZMod p)), Nat.card_pi]
-  simp [Nat.card_zmod]
-
-theorem eleven_le_of_mod {p : ℕ} (hp : p.Prime) (h5 : p ^ 2 % 5 = 1)
-    (h8 : p % 8 = 3 ∨ p % 8 = 5) : 11 ≤ p := by
-  by_contra hlt
-  push Not at hlt
-  have h2 := hp.two_le
-  interval_cases p <;> simp_all
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10KH

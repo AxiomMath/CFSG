@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.RouteRee
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -30,39 +31,10 @@ theorem isCyclic_sylow_of_card_eq_mul (C : Subgroup L) (hC : IsCyclic C) {m : �
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hpm (dvd_zero p)
-  rw [hm, Nat.factorization_mul Nat.card_pos.ne' hm0, Finsupp.add_apply,
+  rw [hm, Nat.factorization_mul Nat.card_pos.ne' hm0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hpm, add_zero]
 
-theorem isCyclic_sylow_of_not_sq_dvd (h : ¬ p ^ 2 ∣ Nat.card L) (P : Sylow p L) :
-    IsCyclic (P : Subgroup L) := by
-  have hle : (Nat.card L).factorization p ≤ 1 := by
-    by_contra hlt
-    exact h ((Nat.Prime.pow_dvd_iff_le_factorization Fact.out Nat.card_pos.ne').mpr (by omega))
-  have hc := P.card_eq_multiplicity
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle with h0 | h1
-  · rw [h0, pow_zero, Subgroup.card_eq_one] at hc
-    rw [hc]
-    infer_instance
-  · rw [h1, pow_one] at hc
-    exact isCyclic_of_prime_card hc
-
 end Sylow
-
-theorem not_sq_dvd_1512 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : ¬ p ^ 2 ∣ 1512 := by
-  intro h
-  have hcop : Nat.Coprime (p ^ 2) 216 := by
-    refine Nat.Coprime.pow_left 2 ?_
-    rw [show (216 : ℕ) = 2 ^ 3 * 3 ^ 3 by norm_num]
-    exact Nat.Coprime.mul_right
-      (Nat.Coprime.pow_right 3 ((Nat.coprime_primes hp Nat.prime_two).mpr hp2))
-      (Nat.Coprime.pow_right 3 ((Nat.coprime_primes hp Nat.prime_three).mpr hp3))
-  rw [show (1512 : ℕ) = 216 * 7 by norm_num] at h
-  have h7 := Nat.le_of_dvd (by norm_num) (hcop.dvd_of_dvd_mul_left h)
-  have h3 : 3 ≤ p := by
-    have := hp.two_le
-    omega
-  have : 3 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left h3 2
-  omega
 
 end RCyc
 
@@ -121,12 +93,12 @@ theorem rCyclicSylow_of_hall
       rw [hLc, h3, ← hAcard]
       ring
     ·
-      refine isCyclic_sylow_of_not_sq_dvd (fun h => ?_) P
+      refine SectionRank.sylow_isCyclic_of_not_sq_dvd (fun h => ?_) P
       have h1 := (dvd_pow_self p two_ne_zero).trans h
       rw [hLc, h3] at h1
       exact hp.not_dvd_mul (hp.not_dvd_mul (hp.not_dvd_mul hc hd) hpq) hb h1
   ·
-    refine isCyclic_sylow_of_not_sq_dvd (fun h => not_sq_dvd_1512 hp hp2 hp3 (h.trans ?_)) P
+    refine SectionRank.sylow_isCyclic_of_not_sq_dvd (fun h => not_sq_dvd_1512 hp hp2 hp3 (h.trans ?_)) P
     by_cases hs : Group.IsSolvable L
     · rw [(hsolv hs).2.1]
       norm_num

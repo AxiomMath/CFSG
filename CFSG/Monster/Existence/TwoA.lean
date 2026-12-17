@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Existence.ShortCentralizer
 public import CFSG.Monster.B.TwoA.Census.CentralSqrt
 public import CFSG.Monster.Existence.TwoB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

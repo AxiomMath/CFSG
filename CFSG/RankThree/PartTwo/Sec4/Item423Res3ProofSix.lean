@@ -28,11 +28,11 @@ theorem census423_of_tits
     (h : Blueprint.ReeTitsModel X .Tits 2 f) : Census423 X := by
   obtain ⟨e⟩ := titsModelEquiv X 2 f h
   refine census423_of_alphaVanishes fun D hD hD9 => alphaVanishes_of_mulEquiv e ?_
-  have hD' : CFSG.Assembly.IsElemAbelian 3 (D.map e.toMonoidHom) := isElemAbelian_map' _ hD.prop
+  have hD' : CFSG.Assembly.IsElemAbelian 3 (D.map e.toMonoidHom) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop
   have hD'9 : Nat.card (D.map e.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective e.injective, hD9]
   exact @alphaVanishes_of_noSignalizer titsD titsD.toGroup _ titsD_center _
-    (comm_of_isElemAbelian hD') (ne_bot_of_card_nine hD'9)
+    (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD') (ne_bot_of_card_nine hD'9)
     (Item434RemTits.noSignalizer hD' hD'9)
 
 end Res423Three

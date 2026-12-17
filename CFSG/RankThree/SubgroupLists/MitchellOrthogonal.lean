@@ -22,7 +22,7 @@ theorem false_of_forall_cliffB_trivial {p : ℕ} [Fact p.Prime] [CharP K p] (hp2
       cliffB (g₀ : Matrix V₄ V₄ K) (w : Matrix V₄ V₄ K) *
         cliffB (g₀ : Matrix V₄ V₄ K) (w : Matrix V₄ V₄ K) = 1) : False := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hN : ∀ g : G, IsNCInv ((g * t * g⁻¹ : G) : GL V₄ K) := conj_isNCInv hGS ht
   have hM : ∀ {w : GL V₄ K}, IsNCInv w → (w : Matrix V₄ V₄ K) ∈ (cliffSpace : Submodule K _) :=
     fun hw => (mem_cliffSpace_of_involution h2 hw.1 hw.2.1 hw.2.2.1 hw.2.2.2).1

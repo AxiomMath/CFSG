@@ -41,7 +41,7 @@ theorem map_normalClosure_subgroupOf_eq_closureIn
   · apply CFSG.StandardType.GGPumpup.closureIn_le
     intro n hn
     exact ((CFSG.StandardType.GGPumpup.conjugate_le_conjugate_iff n).mpr hIJ).trans
-      (CFSG.StandardType.GGPumpup.conjugate_eq_of_mem_normalizer (hNJ hn)).le
+      (ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer (hNJ hn)).le
 
 private theorem orbitJoinLT_inv_eq_iSup_map_conj
     (A : Subgroup G) (x : G) (n : ℕ) :

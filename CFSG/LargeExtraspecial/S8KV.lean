@@ -2,12 +2,12 @@ module
 
 public import CFSG.LargeExtraspecial.S8ThreeB
 public import CFSG.LargeExtraspecial.S8ThreeF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -257,11 +257,11 @@ theorem finrank_U_inf : finrank (ZMod 2) ((((Wt S g t).map
 
 theorem apply_mem_clSub_a {p : S.Qt} (hp : p ∈ S.clSub (S.QG ⊓ S.Qa g)) :
     (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ S.clSub (S.QG ⊓ S.Qa g) :=
-  apply_mem_clSub_of_apply_cl_eq H.conj_mem H.conj_ne B.τM (B.fix_Vt _ (cl_a_mem_Vt ht)) hp
+  S6.apply_mem_clSub_of_fix H.conj_mem H.conj_ne B.τM (B.fix_Vt _ (cl_a_mem_Vt ht)) hp
 
 theorem apply_mem_clSub_b {p : S.Qt} (hp : p ∈ S.clSub (S.QG ⊓ S.Qa ((D.h : G) * g))) :
     (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ S.clSub (S.QG ⊓ S.Qa ((D.h : G) * g)) :=
-  apply_mem_clSub_of_apply_cl_eq (H.mul D.h).conj_mem (H.mul D.h).conj_ne B.τM
+  S6.apply_mem_clSub_of_fix (H.mul D.h).conj_mem (H.mul D.h).conj_ne B.τM
     (B.fix_Vt _ (cl_mem_Vt (mem_Lbar_of_pair H ht D.hh))) hp
 
 theorem tauBil_symm (x y : S.Qt) : tauBil S τ x y = tauBil S τ y x := by

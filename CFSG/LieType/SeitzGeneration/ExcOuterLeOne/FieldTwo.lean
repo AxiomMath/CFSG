@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.F2Entry
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.Generic
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.IrrationalRootF4
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.QBorel
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 open CFSG.LieType.SeitzGeneration
 open CFSG.Blueprint.Chevalley

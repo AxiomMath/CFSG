@@ -3,6 +3,12 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeOrthPieces
 public import CFSG.ClassicalGroups.Orthogonal.Basic
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -51,27 +57,9 @@ theorem exists_central_commutator_order_three {G : Type*} [Group G] [Finite G] (
   · exact Subgroup.pow_mem _ hz₀C _
   · exact Subgroup.pow_mem _ hz₀H _
 
-theorem card_modEq_fixed_three {α : Type*} [Finite α] (f : α → α) (hf : ∀ x, f (f (f x)) = x) :
-    Nat.card α ≡ Nat.card {x // f x = x} [MOD 3] := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let F : Function.End α := f
-  have hf3 : F ^ 3 ^ 1 = 1 := by
-    funext x
-    simp only [pow_succ, pow_zero, one_mul]
-    exact hf x
-  have h := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) hf3
-  rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at h
-  exact h
-
 section Decomp
 
 variable {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V] [Module K V]
-
-omit [CharP K 2] in
-theorem add_self_eq_zero'' [CharP K 2] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero (R := K), zero_smul]
 
 @[expose] def fixSub (z : V ≃ₗ[K] V) : Submodule K V where
   carrier := {v | z v = v}
@@ -109,7 +97,7 @@ theorem isCompl_fixSub_comSub {z : V ≃ₗ[K] V} (hz : z ^ 3 = 1) : IsCompl (fi
     have : (z ^ 3) v = z (z (z v)) := by simp [pow_succ]
     rw [← this, hz]
     rfl
-  have hadd : ∀ x : V, x + x = 0 := add_self_eq_zero'' (K := K)
+  have hadd : ∀ x : V, x + x = 0 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K)
   constructor
   · rw [Submodule.disjoint_def]
     intro v h1 h2
@@ -151,7 +139,7 @@ theorem polar_fixSub_comSub {z : V ≃ₗ[K] V}
   rw [mem_fixSub] at hc
   rw [mem_comSub] at hv
   have hv' : z (z v) + z v = v :=
-    add_right_cancel (hv.trans (add_self_eq_zero'' (K := K) v).symm)
+    add_right_cancel (hv.trans (LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K) v).symm)
   have h1 : ∀ x, polar Q c (z x) = polar Q c x := fun x => by
     have := polar_map_of_mem hzO c x
     rwa [hc] at this
@@ -198,23 +186,17 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal
 variable {K V : Type} [Field K] [CharP K 2] [Finite K] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
 
-omit [CharP K 2] [Finite K] [FiniteDimensional K V] in
-theorem pow_three_apply {z : V ≃ₗ[K] V} (hz : z ^ 3 = 1) (v : V) : z (z (z v)) = v := by
-  have : (z ^ 3) v = z (z (z v)) := by simp [pow_succ]
-  rw [← this, hz]
-  rfl
-
 theorem no_singular_in_fixed (hK : Nat.card K = 2) {z : V ≃ₗ[K] V}
     (hzO : z ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hz : z ^ 3 = 1)
     (hQ : (polarBilin Q).Nondegenerate) (hcount : Nat.card {v : V // Q v = 0} % 3 = 1)
     (hCdim : finrank K (fixSub z) ≤ 2) : ∀ c ∈ fixSub z, Q c = 0 → c = 0 := by
   classical
   have hfinV : Finite V := Module.finite_of_finite K
-  have hz3 := pow_three_apply hz
+  have hz3 := oma2_t3 hz
   let f : {v : V // Q v = 0} → {v : V // Q v = 0} :=
     fun s => ⟨z s.1, by rw [map_of_mem hzO]; exact s.2⟩
   have hf : ∀ x, f (f (f x)) = x := fun x => Subtype.ext (hz3 x.1)
-  have hmod := card_modEq_fixed_three f hf
+  have hmod := fixed_modEq f hf
   have hF : Nat.card {x // f x = x} % 3 = 1 := by
     rw [Nat.ModEq] at hmod
     rw [← hmod]
@@ -332,7 +314,7 @@ theorem commutative_of_three_subgroup (hK : Nat.card K = 2) (hQ : (polarBilin Q)
       obtain ⟨w₀, hw₀, hw⟩ := finrank_eq_one_iff'.mp h1
       obtain ⟨c, hc⟩ := hw ⟨(z : V ≃ₗ[K] V) w₀, hWE _ hζE w₀ w₀.2⟩
       have hc' : (z : V ≃ₗ[K] V) (w₀ : V) = c • (w₀ : V) := (congrArg Subtype.val hc).symm
-      rcases eq_zero_or_one_of_card_two hK c with rfl | rfl
+      rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
       · rw [zero_smul] at hc'
         apply hw₀
         apply Subtype.ext

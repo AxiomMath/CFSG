@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX6
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX7
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem z2BigNoType3_holds (r n : ℕ) :
               V ∈ USet (CoreAssembly.conjClass (tightCore R)) → False := by
   intro hr Y _ _ R S t J u R₀ T₀ P hs h1 L hL y hyL hyt _ V hV hyV hU
   obtain ⟨d, hd, hdA⟩ := hs.exists_conj_le_edgeCent_t hV.2.1 (hV.1.trans inf_le_right)
-  have hdt : d * t * d⁻¹ = t := conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hd)
+  have hdt : d * t * d⁻¹ = t := conj_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hd)
   have hV' := isSylow2In_conjSub_inf_centralizer hV d
   rw [hdt] at hV'
   refine hs.false_of_type3 hr h1 (hs.mem_cls_conj hL d) (hyL.conj d) ?_ hV' hdA

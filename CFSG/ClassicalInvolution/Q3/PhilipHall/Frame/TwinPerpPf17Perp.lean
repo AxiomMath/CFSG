@@ -41,7 +41,7 @@ theorem v3_out_gen₂ (hSp : ModelFactSp62) (hD4 : ModelFactD42) (h4 : Thm4RTwin
     Quiet c b htC ∨ TwinExitPf9.LiftedAtSec J c b htC ∨ (ExitAt J c b htC ∧ MovedOddFreeAt c b htC) := by
   have hC := CoreData.of_S hPerp.core
   have hZ : Subgroup.center Y = ⊥ :=
-    CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+    TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
   obtain ⟨S₀, h₀⟩ := TwinEdge.twinCoreHyp_core hPerp.core.toHyp
   have hid := TwinEdge.tightCore_idem R
   have hΩeq : CoreAssembly.conjClass (tightCore (tightCore R)) =

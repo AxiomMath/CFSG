@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.TwistedE6OddNormalForm
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -51,8 +52,8 @@ theorem compatDiag_map_mul_inv_mem_inner {p f : ℕ} (hp : p.Prime) (hp2 : p ≠
     exact Subgroup.mem_top ε)
   obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 hεφ
   have hδc : ∀ c : K, δ c = c ^ (p ^ k * p ^ k) := fun c => by
-    rw [← hεε, RingAut.mul_apply, ← hk, ringAut_pow_apply_of_frobenius hφ,
-      ringAut_pow_apply_of_frobenius hφ, ← pow_mul]
+    rw [← hεε, RingAut.mul_apply, ← hk, pow_apply_eq_pow_of_frobenius hφ,
+      pow_apply_eq_pow_of_frobenius hφ, ← pow_mul]
   have hδv : ∀ N : ℕ, (∀ c : K, δ c = c ^ N) →
       orbitUnitsMap σ.toRingHom (ringEquiv_comm_of_finite σ δ) v = v ^ N := by
     intro N hN

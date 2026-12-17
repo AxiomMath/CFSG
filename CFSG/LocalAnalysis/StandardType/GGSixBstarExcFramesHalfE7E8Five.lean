@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfToralDescent
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowE8Five
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

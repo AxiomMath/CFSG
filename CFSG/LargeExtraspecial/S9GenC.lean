@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S9GenB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -25,21 +28,21 @@ theorem exists_mem_apply_eq_of_containsTv {H : Subgroup (V ≃ₗ[ZMod 2] V)}
   by_cases hxv : x = v
   · exact ⟨1, one_mem _, by rw [hxv]; rfl⟩
   have hvc : v ∉ (ZMod 2) ∙ (x + v) := by
-    refine not_mem_span_singleton_of_ne hv fun h => hx ?_
+    refine Quasithin.FFC.notMem_span_singleton hv fun h => hx ?_
     calc x = x + v - v := by abel
       _ = 0 := by rw [← h, sub_self]
   obtain ⟨μ, hμv, hμc⟩ := Submodule.exists_le_ker_of_notMem hvc
   have hμc' : μ (x + v) = 0 := hμc (Submodule.mem_span_singleton_self _)
   obtain ⟨h, hh, he⟩ := hH (x + v) μ hμc'
   refine ⟨h, hh, ?_⟩
-  rw [he, zmod2_eq_one_of_ne_zero hμv, one_smul, ← add_assoc, add_comm v x, add_assoc,
-    add_self_eq_zero_zmod2, add_zero]
+  rw [he, zmod_two_eq_one hμv, one_smul, ← add_assoc, add_comm v x, add_assoc,
+    f2_add_self, add_zero]
 
 @[expose] noncomputable def stabQuot {H : Subgroup (V ≃ₗ[ZMod 2] V)} (v : V) :
     stabilizer H v →* ((V ⧸ (ZMod 2) ∙ v) ≃ₗ[ZMod 2] (V ⧸ (ZMod 2) ∙ v)) where
   toFun s := Submodule.Quotient.equiv _ _ ((s : H) : V ≃ₗ[ZMod 2] V) (by
     have hs : ((s : H) : V ≃ₗ[ZMod 2] V) v = v := mem_stabilizer_iff.mp s.2
-    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hs])
+    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hs])
   map_one' := by
     ext x
     induction x using Submodule.Quotient.induction_on with
@@ -110,7 +113,7 @@ theorem exists_actsTv_of_sub_mem {γ : Γ} {c : V} (hc : c ≠ 0)
   refine ⟨(LinearEquiv.toSpanNonzeroSingleton (ZMod 2) V c hc).symm.toLinearMap ∘ₗ f,
     fun x => ?_⟩
   have h1 := LinearEquiv.toSpanNonzeroSingleton_symm_apply_smul (ZMod 2) V c hc (f x)
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, h1]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h1]
   show ρ γ x = x + (ρ γ x - x)
   abel
 

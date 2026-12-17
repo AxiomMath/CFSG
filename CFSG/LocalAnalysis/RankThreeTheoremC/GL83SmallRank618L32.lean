@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -22,21 +23,12 @@ theorem isSimpleGroup_psl_three_two : IsSimpleGroup PSL(3, ZMod 2) :=
   (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
     (Or.inl le_rfl)).2.1
 
-private theorem l32_prime_dvd_168 {p : ℕ} (hp : p.Prime) (h : p ∣ 168) :
-    p = 2 ∨ p = 3 ∨ p = 7 := by
-  have h' : p ∣ 2 ^ 3 * 3 * 7 := h
-  rcases (Nat.Prime.dvd_mul hp).1 h' with h2 | h7
-  · rcases (Nat.Prime.dvd_mul hp).1 h2 with h2 | h3
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h3))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h7))
-
 private theorem l32_dvd_of_two_lt_card_primeFactors {n : ℕ} (hn : n ∣ 168)
     (h3 : 2 < n.primeFactors.card) : 42 ∣ n := by
   have hsub : n.primeFactors ⊆ {2, 3, 7} := by
     intro p hp
     obtain ⟨hpp, hpn, -⟩ := Nat.mem_primeFactors.1 hp
-    rcases l32_prime_dvd_168 hpp (hpn.trans hn) with rfl | rfl | rfl <;> simp
+    rcases prime_dvd_168 hpp (hpn.trans hn) with rfl | rfl | rfl <;> simp
   have hcard : ({2, 3, 7} : Finset ℕ).card = 3 := by decide
   have heq : n.primeFactors = {2, 3, 7} :=
     Finset.eq_of_subset_of_card_le hsub (by omega)

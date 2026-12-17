@@ -22,7 +22,7 @@ open Module
 
 @[expose] def GGQ2Lin.GraphList {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e : D.ι) : Prop :=
   (∃ k : ℕ, 2 ≤ k ∧ ∃ f : Fin (2 * k) ≃ {i // i ≠ e},
-      ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) ∨
+      ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) ∨
     ∃ f : Fin 4 ≃ {i // i ≠ e}, (∀ i j, D.cartan (f i) (f j) = CartanMatrix.F₄ i j) ∨
       (∀ i j, D.cartan (f i) (f j) = CartanMatrix.F₄ j i)
 
@@ -31,7 +31,7 @@ open Module
       ((∀ i j, D.cartan (f i) (f j) = CartanMatrix.A n i j) ∨
         (2 ≤ n ∧ ((∀ i j, D.cartan (f i) (f j) = CartanMatrix.B n i j) ∨
           (∀ i j, D.cartan (f i) (f j) = CartanMatrix.C n i j))) ∨
-        (4 ≤ n ∧ ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D n i j))) ∨
+        (4 ≤ n ∧ ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j))) ∨
     (∃ f : Fin 6 ≃ {k // k ≠ e}, ∀ i j, D.cartan (f i) (f j) = CartanMatrix.E 6 i j) ∨
     (∃ f : Fin 7 ≃ {k // k ≠ e}, ∀ i j, D.cartan (f i) (f j) = CartanMatrix.E 7 i j) ∨
     (∃ f : Fin 8 ≃ {k // k ≠ e}, ∀ i j, D.cartan (f i) (f j) = CartanMatrix.E 8 i j) ∨

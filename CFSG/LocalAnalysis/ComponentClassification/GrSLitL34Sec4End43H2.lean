@@ -94,7 +94,7 @@ theorem l34Lemma43HeldStep_of_inputs
       exact mem_subgroupOf.mp this
     have hnil : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
     obtain ⟨y, hyN, hyT⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hyM : (y : G) ∈ M := by
       refine GrS4.mem_normalizer_of_map_le' hWT hE₀T hE₀ ?_
       rintro _ ⟨z, hz, rfl⟩

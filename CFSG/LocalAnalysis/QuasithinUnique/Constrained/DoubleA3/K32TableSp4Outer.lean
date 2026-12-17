@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutPSpOrderThree
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableSp4Inner
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,7 +74,7 @@ theorem k32_sp4_outer_bound {α : MulAut (StatedProj (StatedSp 2 F))} (hα : α 
     exact hD (conjAut_mem_inner_of_charTwo A)
   obtain ⟨σ, hσ3, H, hαH⟩ := sp4_even_order_three_field_descent α hα hD'
   set c : MulAut (StatedProj (StatedSp 2 F)) := SymplecticHigher.conjAut 2 F H with hc
-  obtain ⟨f, hf1, hf⟩ := exists_card_eq_two_pow (K := F)
+  obtain ⟨f, hf1, hf⟩ := exists_card_eq_two_pow_of_charTwo (K := F)
   obtain ⟨h3f, hkcard⟩ := k32_card_descentField_three hf1 hf hσ3
   set k : Subfield F := descentField σ with hk
   set ψ : StatedProj (StatedSp 2 F) →* StatedProj (StatedSp 2 F) := (c⁻¹ : MulAut _).toMonoidHom

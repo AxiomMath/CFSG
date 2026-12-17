@@ -6,13 +6,14 @@ public import CFSG.GH74.Generic.S3.Defs
 public import CFSG.GH74.Generic.S3.LeavesR
 public import CFSG.GH74.Generic.S45.PumpC1
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.GH74.L5U5 CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgroup
-open CFSG.GH74.Generic.S1 (barConj barConj_xbar centralizer_map_mulEquiv)
+open CFSG.GH74.Generic.S1 (barConj barConj_xbar)
 open scoped commutatorElement
 
 section ZStar
@@ -69,22 +70,22 @@ theorem exists_involution_mem_centralizer [Finite G] {M : Subgroup G} {u : G} (h
   have hσ : σ ^ 2 = 1 := by
     ext m
     exact hconj m
-  have h2 : 2 ∣ (σ.support).card := Equiv.Perm.two_dvd_card_support hσ
-  have hcard : Fintype.card M = (σ.support).card + (σ.supportᶜ).card :=
-    (Finset.card_add_card_compl σ.support).symm
+  have h2 : 2 ∣ (σ.supportFinset).card := Equiv.Perm.two_dvd_card_supportFinset hσ
+  have hcard : Fintype.card M = (σ.supportFinset).card + (σ.supportFinsetᶜ).card :=
+    (Finset.card_add_card_compl σ.supportFinset).symm
   have hMcard : Fintype.card M = Nat.card M := Nat.card_eq_fintype_card.symm
   let C : Subgroup G := M ⊓ centralizer ({u} : Set G)
-  have hC : Nat.card C = (σ.supportᶜ).card := by
-    have e : C ≃ ↥(σ.supportᶜ : Finset M) :=
+  have hC : Nat.card C = (σ.supportFinsetᶜ).card := by
+    have e : C ≃ ↥(σ.supportFinsetᶜ : Finset M) :=
       { toFun := fun c => ⟨⟨c, c.2.1⟩, by
-          simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+          simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
           apply Subtype.ext
           have h1 : (c : G) * u = u * c := Subgroup.mem_centralizer_singleton_iff.1 c.2.2
           show u * (c : G) * u⁻¹ = c
           rw [← h1]; group⟩
         invFun := fun m => ⟨(m : M), (m : M).2, by
           have hm := m.2
-          simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hm
+          simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hm
           have h1 : u * ((m : M) : G) * u⁻¹ = ((m : M) : G) := congrArg Subtype.val hm
           show ((m : M) : G) ∈ centralizer ({u} : Set G)
           rw [Subgroup.mem_centralizer_singleton_iff]
@@ -95,7 +96,7 @@ theorem exists_involution_mem_centralizer [Finite G] {M : Subgroup G} {u : G} (h
     rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
   have hdvdC : 2 ∣ Nat.card C := by
     rw [hC]
-    have h3 : 2 ∣ (σ.support).card + (σ.supportᶜ).card := by
+    have h3 : 2 ∣ (σ.supportFinset).card + (σ.supportFinsetᶜ).card := by
       rw [← hcard, hMcard]; exact heven
     exact (Nat.dvd_add_right h2).1 h3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -119,7 +120,7 @@ theorem OnlyInvX.conj {x : G} {K : Subgroup (CentralizerBar x)} (h : OnlyInvX x 
     OnlyInvX (g * x * g⁻¹) (K.map (barConj x g).toMonoidHom) := by
   intro u hu hu2
   have hu' : u ∈ (centralizer (K : Set (CentralizerBar x))).map (barConj x g).toMonoidHom := by
-    rw [← centralizer_map_mulEquiv]; exact hu
+    rw [← centralizer_map_mulEquiv_toMonoidHom]; exact hu
   obtain ⟨u₀, hu₀, rfl⟩ := hu'
   have hord : orderOf u₀ = 2 := (MulEquiv.orderOf_eq (barConj x g) u₀).symm.trans hu2
   have := h u₀ hu₀ hord
@@ -161,7 +162,7 @@ theorem false_of_conj_component {x w g b : G} {K : Subgroup (CentralizerBar x)}
   have hKcen : center ↥K = ⊥ := center_eq_bot_of_quasisimple_lieModel_L3 hset.comp.1 hmodel
   have hK'cen : center ↥K' = ⊥ := center_map_barConj_eq_bot hKcen g
   have hbar1 : proj (g * x * g⁻¹) ⟨b, hbC⟩ ≠ 1 := fun h1 =>
-    hb1 (S45.eq_one_of_proj_eq_one_of_sq hbC h1 hb2)
+    hb1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hbC h1 hb2)
   have hbar2 : proj (g * x * g⁻¹) ⟨b, hbC⟩ * proj (g * x * g⁻¹) ⟨b, hbC⟩ = 1 := by
     rw [← map_mul]
     have : (⟨b, hbC⟩ : ↥(centralizer ({g * x * g⁻¹} : Set G))) * ⟨b, hbC⟩ = 1 := Subtype.ext hb2
@@ -201,7 +202,7 @@ theorem false_of_conj_component {x w g b : G} {K : Subgroup (CentralizerBar x)}
         _ = b * (b * (g * x * g⁻¹)) * (g * x * g⁻¹) := by rw [← hcomm']
         _ = (b * b) * ((g * x * g⁻¹) * (g * x * g⁻¹)) := by group
         _ = 1 := by rw [hb2, hww, mul_one]
-    have h1 : b * (g * x * g⁻¹) = 1 := S45.eq_one_of_proj_eq_one_of_sq hbw' hprod hsq
+    have h1 : b * (g * x * g⁻¹) = 1 := BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hbw' hprod hsq
     apply hbw
     calc b = b * ((g * x * g⁻¹) * (g * x * g⁻¹)) := by rw [hww, mul_one]
       _ = (b * (g * x * g⁻¹)) * (g * x * g⁻¹) := (mul_assoc _ _ _).symm

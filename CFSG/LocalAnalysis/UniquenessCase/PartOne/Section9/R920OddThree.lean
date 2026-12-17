@@ -49,7 +49,7 @@ theorem pRank_three_L (S : SliceCore D L D₃ Y H) : CFSG.Open.pRank 3 L = 1 := 
     rw [Nat.card_zpowers, hord, pow_one]
   have hge : 1 ≤ CFSG.Open.pRank 3 L :=
     CFSG.SectionRank.le_pRank Nat.prime_three.one_lt (Subgroup.zpowers_le.2 x.2)
-      (CFSG.Open.isElemAbelian_zpowers hx3) hcard
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hcard
   omega
 
 theorem isCyclic_sylow_three_L (S : SliceCore D L D₃ Y H) (T : Sylow 3 ↥L) :
@@ -101,7 +101,7 @@ theorem exists_order_three_le_opp (S : SliceCore D L D₃ Y H) :
       rw [← hj] at this
       simpa [MulAut.conj_apply] using Subgroup.mem_subgroupOf.1 this
   rw [heq]
-  exact PartTwo.conj_mem_uniqueSet S.D₃_mem (S.L_le_M j.2)
+  exact UC22.uc22s13a_conj_mem_uniqueSet S.D₃_mem (S.L_le_M j.2)
 
 end SliceCore
 

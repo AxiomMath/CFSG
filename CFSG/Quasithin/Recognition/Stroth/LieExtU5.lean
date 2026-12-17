@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.LieExtInner
 public import CFSG.GroupTheory.OddOrderClosurePResidual
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -35,13 +36,13 @@ theorem eq_top_of_normal_odd_index_of_two_generated_quotient {X : Type} [Group X
     {Q : Subgroup X} [Q.Normal] (hQ : IsPGroup 2 Q)
     (hgen : Subgroup.closure {x : X ⧸ Q | ∃ k : ℕ, x ^ 2 ^ k = 1} = ⊤)
     {N : Subgroup X} (hN : N.Normal) (hodd : Odd N.index) : N = ⊤ := by
-  have hQN : Q ≤ N := CFSG.GH74.Uniqueness.SU.K.KI8.le_of_isPGroup_of_odd_index hodd hQ
+  have hQN : Q ≤ N := ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hodd hQ
   have hNtop : N.map (QuotientGroup.mk' Q) = ⊤ := by
     rw [eq_top_iff, ← hgen, Subgroup.closure_le]
     rintro y ⟨k, hk⟩
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective Q y
     refine Subgroup.mem_map.mpr ⟨x, ?_, rfl⟩
-    exact CFSG.GH74.Uniqueness.SU.K.KI8.le_of_isPGroup_of_odd_index hodd
+    exact ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hodd
       (isPGroup_zpowers_of_pow_pow_eq_one
         (exists_pow_pow_eq_one_of_mk'_pow_pow_eq_one hQ hk))
       (Subgroup.mem_zpowers x)
@@ -143,17 +144,11 @@ private theorem closure_twoElements_eq_top_of_mulEquiv {X Y : Type} [Group X] [G
   · rintro ⟨x, ⟨k, hk⟩, rfl⟩
     exact ⟨k, by rw [← map_pow, hk, map_one]⟩
 
-private theorem ne_three_two_of_two_le {k : ℕ} (hk : 2 ≤ k) : ((3 : ℕ), 2 ^ k) ≠ (3, 2) := by
-  intro h
-  have h2 : 2 ^ k = 2 := (Prod.mk.inj h).2
-  have h4 : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  omega
-
 private theorem even_card_statedProj_statedSU_three {k : ℕ} (hk : 2 ≤ k) {F : Type} [Field F]
     [Finite F] (hF : Nat.card F = (2 ^ k) ^ 2) :
     Even (Nat.card (StatedProj (StatedSU 3 (2 ^ k) F))) := by
   have hk1 : 1 ≤ k := by omega
-  have hnq := ne_three_two_of_two_le hk
+  have hnq := three_pair_ne hk
   have hadm : StatedLieAdmissible .PSU 3 2 k := ⟨Nat.prime_two, hk1, by norm_num, hnq⟩
   have hSCM : StatedClassicalModel (StatedProj (StatedSU 3 (2 ^ k) F)) .PSU 3 2 k :=
     ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
@@ -176,7 +171,7 @@ private theorem closure_twoElements_eq_top_statedSU_three {k : ℕ} (hk : 2 ≤ 
     Subgroup.closure {x : StatedSU 3 (2 ^ k) F | ∃ j : ℕ, x ^ 2 ^ j = 1} = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hk1 : 1 ≤ k := by omega
-  have hnq := ne_three_two_of_two_le hk
+  have hnq := three_pair_ne hk
   obtain ⟨hq, hZ⟩ :=
     CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := k) (n := 3)
       hF le_rfl hnq
@@ -192,7 +187,7 @@ private theorem closure_twoElements_eq_top_statedProj_three {k : ℕ} (hk : 2 �
     [Field F] [Finite F] (hF : Nat.card F = (2 ^ k) ^ 2) :
     Subgroup.closure {x : StatedProj (StatedSU 3 (2 ^ k) F) | ∃ j : ℕ, x ^ 2 ^ j = 1} = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnq := ne_three_two_of_two_le hk
+  have hnq := three_pair_ne hk
   have : Finite (StatedProj (StatedSU 3 (2 ^ k) F)) := inferInstance
   exact closure_twoElements_eq_top_of_isSimpleGroup_even
     (CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F 2 k hF 3
@@ -248,7 +243,7 @@ theorem psu5_model_facts {D : Type} [Group D] {k : ℕ} (hk : 2 ≤ k)
   let : Field K := hKfield
   have : Finite K := hKfinite
   have hZ : Subgroup.center D = ⊥ :=
-    CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_card_not_prime hnotprime
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnotprime
   have hfinD : Finite D := Finite.of_equiv _ e.symm.toEquiv
   have : Finite D := hfinD
   have hTcard : ∀ T : Subgroup D, IsSylowTwoOf T ⊤ → Nat.card T = (2 ^ k) ^ 10 := by

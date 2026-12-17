@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Assembly.OrderReductions.StrongEmbedding
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -239,33 +244,6 @@ private theorem isMulCommutative_T_l7a {H : Type*} [Group H] {T : Subgroup H} {e
   have h : e.symm a * e.symm b = e.symm b * e.symm a := mul_comm _ _
   simpa using congrArg e h
 
-private theorem normalizes_T_l7a {H : Type*} [Group H] [Finite H] {T : Subgroup H} {y : H}
-    (hyT : ∀ t ∈ T, y * t * y⁻¹ ∈ T) :
-    Subgroup.zpowers y ≤ Subgroup.normalizer (T : Set H) := by
-  rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hyT x
-  · intro hx
-    let φ : MulAut H := MulAut.conj y
-    have hmap : T.map φ.toMonoidHom ≤ T := by
-      intro t ht
-      obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp ht
-      dsimp [φ]
-      simpa [MulAut.conj_apply] using hyT s hs
-    have hcard : Nat.card (T.map φ.toMonoidHom) = Nat.card T :=
-      Subgroup.card_map_of_injective φ.injective
-    have heq : T.map φ.toMonoidHom = T :=
-      Subgroup.eq_of_le_of_card_ge hmap (by rw [hcard])
-    have hmap_symm : T.map φ.symm.toMonoidHom = T := by
-      conv_lhs => rw [← heq]
-      rw [Subgroup.map_map]
-      simp
-    have hx'' : x ∈ T.map φ.symm.toMonoidHom := by
-      rw [Subgroup.mem_map]
-      exact ⟨φ x, hx, by simp⟩
-    rwa [hmap_symm] at hx''
-
 private theorem y_not_mem_T_l7a {H : Type*} [Group H] {T V : Subgroup H} {y : H}
     (hTc : IsMulCommutative ↥T) (hVT : V ≤ T)
     (hmove : ∃ v ∈ V, y * v * y⁻¹ ≠ v) : y ∉ T := by
@@ -389,16 +367,6 @@ private theorem mem_of_pow_three_l7a {H : Type*} [Group H] {T V : Subgroup H}
   intro t ht ht3
   exact (hV t).mpr ⟨ht, ht3⟩
 
-private theorem sq_eq_zero_of_isNilpotent_l7a {F : Type*} [Field F] {V : Type*}
-    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
-    (hV : Module.finrank F V = 2) {N : Module.End F V}
-    (hN : IsNilpotent N) : N ^ 2 = 0 := by
-  have h := (LinearMap.isNilpotent_iff_charpoly N).1 hN
-  rw [hV] at h
-  have h2 := LinearMap.aeval_self_charpoly N
-  rw [h] at h2
-  simpa using h2
-
 private theorem sq_sub_one_eq_zero_l7a {A : Type*} [AddCommGroup A] [Module (ZMod 3) A]
     [Finite A] (hA : Nat.card A = 9) (f : A →ₗ[ZMod 3] A) (hf : f ^ 3 = 1) :
     (f - 1) ^ 2 = 0 := by
@@ -425,7 +393,7 @@ private theorem sq_sub_one_eq_zero_l7a {A : Type*} [AddCommGroup A] [Module (ZMo
     rw [hf, one_pow] at h
     simpa using h
   have hnil : IsNilpotent (f - 1) := ⟨3, h3⟩
-  exact sq_eq_zero_of_isNilpotent_l7a hfin hnil
+  exact sq_eq_zero_of_isNilpotent hfin hnil
 
 private theorem conj_mem_V_l7a {H : Type*} [Group H] {T V : Subgroup H} {y t : H}
     (hV : ∀ x, x ∈ V ↔ x ∈ T ∧ x ^ 3 = 1)
@@ -440,13 +408,6 @@ private theorem conj_mem_V_l7a {H : Type*} [Group H] {T V : Subgroup H} {y t : H
     group
   rw [h3]
   simp [ht3]
-
-private theorem conj_three_l7a {H : Type*} [Group H] {y : H} (hy3 : y ^ 3 = 1) (a : H) :
-    y * (y * (y * a * y⁻¹) * y⁻¹) * y⁻¹ = a := by
-  have h : y * (y * (y * a * y⁻¹) * y⁻¹) * y⁻¹ = y ^ 3 * a * (y ^ 3)⁻¹ := by
-    simp only [pow_three]
-    group
-  rw [h, hy3, one_mul, inv_one, mul_one]
 
 private theorem conj_fixes_commutator_l7a {H : Type*} [Group H] [Finite H]
     {T V : Subgroup H} {y : H}
@@ -484,7 +445,7 @@ private theorem conj_fixes_commutator_l7a {H : Type*} [Group H] [Finite H]
     apply Additive.toMul.injective
     simp only [toMul_ofMul]
     apply Subtype.ext
-    exact conj_three_l7a (by rw [← orderOf_dvd_iff_pow_eq_one, hy3]) _
+    exact B_comm_conj_pow3 (by rw [← orderOf_dvd_iff_pow_eq_one, hy3]) _
   have hsq : (f - 1) ^ 2 = 0 :=
     sq_sub_one_eq_zero_l7a (A := A)
       (by rw [Nat.card_congr (Additive.toMul : A ≃ ↥V), hVcard]) f hf
@@ -504,7 +465,7 @@ theorem sd3_of_torus {H : Type*} [Group H] [Finite H] {Q T V : Subgroup H} {y : 
     SD3 H Q T V y e1 e2 := by
   have hTc : IsMulCommutative ↥T := isMulCommutative_T_l7a hT
   have hyNorm : Subgroup.zpowers y ≤ Subgroup.normalizer (T : Set H) :=
-    normalizes_T_l7a hyT
+    zpowers_le_normalizer hyT
   have hVT : V ≤ T := le_of_mem_iff_l7a hV
   have hyT' : y ∉ T := y_not_mem_T_l7a hTc hVT hmove
   have hdisj : Disjoint T (Subgroup.zpowers y) := disjoint_T_zpowers_l7a hy3 hyT'
@@ -549,24 +510,6 @@ private theorem commute_of_coprime_pow_l7a2 {G : Type*} [Group G] {u w : G} {n :
     h1.mul_left h2
   rw [← zpow_add, hbez, zpow_one] at hmul
   exact hmul
-
-private theorem pow_conj_mem_T_l7a2 {G : Type*} [Group G] {T : Subgroup G} {u : G}
-    (huT : ∀ t ∈ T, u * t * u⁻¹ ∈ T) :
-    ∀ k : ℕ, ∀ t ∈ T, u ^ k * t * (u ^ k)⁻¹ ∈ T := by
-  intro k
-  induction k with
-  | zero =>
-    intro t ht
-    simpa using ht
-  | succ k ih =>
-    intro t ht
-    have h1 : u ^ k * (u * t * u⁻¹) * (u ^ k)⁻¹ ∈ T := ih (u * t * u⁻¹) (huT t ht)
-    have h2 : u ^ k * (u * t * u⁻¹) * (u ^ k)⁻¹ =
-        u ^ (k + 1) * t * (u ^ (k + 1))⁻¹ := by
-      rw [pow_succ']
-      group
-    rw [h2] at h1
-    exact h1
 
 private theorem pow_cube_mem_W_l7a2 {G : Type*} [Group G] {T W : Subgroup G} {d n : ℕ}
     (hd : ∀ t ∈ T, t ^ d = 1) (hW : ∀ t, t ∈ W ↔ t ∈ T ∧ t ^ 3 = 1)
@@ -629,7 +572,7 @@ private theorem exists_moving_pow_l7a2 {G : Type*} [Group G] {M T W : Subgroup G
     intro v hv
     have hvT : v ∈ T := ((hW v).mp hv).1
     have hv3 : v ^ 3 = 1 := ((hW v).mp hv).2
-    have hmemT : u ^ n * v * (u ^ n)⁻¹ ∈ T := pow_conj_mem_T_l7a2 huT n v hvT
+    have hmemT : u ^ n * v * (u ^ n)⁻¹ ∈ T := conj_pow_mem huT n v hvT
     have hpow3 : (u ^ n * v * (u ^ n)⁻¹) ^ 3 = 1 := by
       rw [conj_pow, hv3, mul_one]
       group
@@ -956,27 +899,6 @@ private theorem exists_conj_le_l7a2 {H : Type*} [Group H] [Finite H] {Q W : Subg
   rw [MulAut.conj_apply, inv_inv]
   exact hmem w hw
 
-private theorem mem_normalizer_of_maps_l7a2 {H : Type*} [Group H] {W' : Subgroup H} {u : H}
-    [Finite ↥W'] (h : ∀ v ∈ W', u * v * u⁻¹ ∈ W') :
-    u ∈ Subgroup.normalizer (W' : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => h x hx
-  · intro hx
-    let f : ↥W' → ↥W' := fun v => ⟨u * v * u⁻¹, h v v.2⟩
-    have hf : Function.Injective f := by
-      intro a b hab
-      apply Subtype.ext
-      have h1 : u * (a : H) * u⁻¹ = u * (b : H) * u⁻¹ := congrArg Subtype.val hab
-      exact mul_left_cancel (mul_right_cancel h1)
-    have hsurj : Function.Surjective f := (Finite.injective_iff_surjective).mp hf
-    obtain ⟨v, hv⟩ := hsurj ⟨u * x * u⁻¹, hx⟩
-    have hv' : u * v * u⁻¹ = u * x * u⁻¹ := congrArg Subtype.val hv
-    have hxv : v = x := mul_left_cancel (mul_right_cancel hv')
-    rw [← hxv]
-    exact v.2
-
 theorem fusion27_of_movingE9 {H : Type*} [Group H] [Finite H] {Q T V W : Subgroup H} {y : H}
     {e1 e2 : ℕ} (hSD : SD3 H Q T V y e1 e2) (hW : MovingE9 ⊤ W) :
     ∀ z ∈ V, z ≠ 1 → y * z * y⁻¹ = z → Fusion27 z := by
@@ -1005,6 +927,6 @@ theorem fusion27_of_movingE9 {H : Type*} [Group H] [Finite H] {Q T V W : Subgrou
     mem_of_e9_le_l7a2 (hTn := hTn) hTQ hTc hV3 hQ hy3 hV9 hmv hzV hyz hc hW'c hW'9 hW'3
   obtain ⟨u, -, huW', hu3W', humove⟩ := hmvW' z hzW' hz1
   exact k1566l7_fusion27_of_transvection hW'c hW'9 hzW'
-    (mem_normalizer_of_maps_l7a2 huW') hu3W' humove
+    (mem_normalizer_of_mapsTo huW') hu3W' humove
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7

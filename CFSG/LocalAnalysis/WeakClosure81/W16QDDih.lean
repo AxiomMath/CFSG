@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.D2Z2
 public import CFSG.Quasithin.Background.C1PackC127Aux
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,13 +26,6 @@ structure Dihedral2p (X : Type) [Group X] (Y : Subgroup X) (p : ℕ) : Prop wher
   card_O : Nat.card (fusionOddCore X) = p
   gen : Subgroup.normalClosure (Y : Set X) = ⊤
 
-private theorem w16q_fusionOddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    fusionOddCore H = CFSG.pPrimeCore 2 H := by
-  unfold fusionOddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 namespace Dihedral2p
 
 variable {X : Type} [Group X] {Y : Subgroup X} {p : ℕ}
@@ -47,7 +41,7 @@ private theorem w16q_sq_eq_one [Finite X] (h : Dihedral2p X Y p) {y : X} (hy : y
 theorem odd [Finite X] (h : Dihedral2p X Y p) : Odd p := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcop := CFSG.pPrimeCore_coprime_card (p := 2) (G := X)
-  rw [← w16q_fusionOddCore_eq_pPrimeCore X, h.card_O] at hcop
+  rw [← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore X, h.card_O] at hcop
   exact Nat.coprime_two_left.mp hcop
 
 private theorem w16q_inf_eq_bot [Finite X] (h : Dihedral2p X Y p) :
@@ -269,31 +263,6 @@ theorem exists_mulEquiv_psl [Finite X] (h : Dihedral2p X Y 3) :
 
 end Dihedral2p
 
-omit [Finite G] in
-theorem pow_comm_mem {I W : Subgroup G} {y : G} (hyI : y ∈ normalizer (I : Set G))
-    (hyt : ∀ i ∈ I, y * i * y⁻¹ * i⁻¹ ∈ W) (k : ℕ) :
-    ∀ i ∈ I, y ^ k * i * (y ^ k)⁻¹ * i⁻¹ ∈ W := by
-  induction k with
-  | zero =>
-    intro i _
-    simp
-  | succ k ih =>
-    intro i hi
-    have hyk : y ^ k ∈ Subgroup.normalizer (I : Set G) :=
-      Subgroup.pow_mem (Subgroup.normalizer (I : Set G)) hyI k
-    have hjI : y ^ k * i * (y ^ k)⁻¹ ∈ I :=
-      (Subgroup.mem_normalizer_iff.mp hyk i).1 hi
-    have h1 : y * (y ^ k * i * (y ^ k)⁻¹) * y⁻¹ * (y ^ k * i * (y ^ k)⁻¹)⁻¹ ∈ W :=
-      hyt _ hjI
-    have h2 : y ^ k * i * (y ^ k)⁻¹ * i⁻¹ ∈ W := ih i hi
-    have hsplit : y ^ (k + 1) * i * (y ^ (k + 1))⁻¹ * i⁻¹ =
-        (y * (y ^ k * i * (y ^ k)⁻¹) * y⁻¹ * (y ^ k * i * (y ^ k)⁻¹)⁻¹) *
-          (y ^ k * i * (y ^ k)⁻¹ * i⁻¹) := by
-      rw [pow_succ']
-      group
-    rw [hsplit]
-    exact W.mul_mem h1 h2
-
 private theorem w16q_cube_centralizes_of_card_le_four {W : Subgroup G} {y : G}
     (hyW : y ∈ normalizer (W : Set G)) (hW : Nat.card W ≤ 4) (hy : Odd (orderOf y)) :
     ∀ w ∈ W, y ^ 3 * w * (y ^ 3)⁻¹ = w := by
@@ -352,7 +321,7 @@ theorem cube_mem_centralizer_of_odd {I W : Subgroup G} (hI : IsElemAbelian 2 I) 
   have haV : ∀ v ∈ W, y ^ 3 * v * (y ^ 3)⁻¹ = v :=
     w16q_cube_centralizes_of_card_le_four hyW hW hy
   have hY : ∀ i ∈ I, y ^ 3 * i * (y ^ 3)⁻¹ * i⁻¹ ∈ W :=
-    pow_comm_mem hyI hyt 3
+    pow_conj_mul_inv_mem hyI hyt 3
   have hcent : ∀ i ∈ I, y ^ 3 * i * (y ^ 3)⁻¹ = i :=
     CFSG.Quasithin.C1Pack.eq_of_odd_order_stable hodd3 hV2 haV hY
   rw [Subgroup.mem_centralizer_iff]
@@ -388,9 +357,9 @@ theorem sup_conj_le (d : DichCfg M V₀ V U S H φ) (hV₀ : mSub V₀ = 1) {x :
     have hp : IsPGroup 2 V₀ := CFSG.Open.IsElemAbelian.isPGroup d.cfg.cex.hyp.elemAbelian₀
     rw [card_eq_two_pow_mSub hp, hV₀, pow_one]
   have hJcard : Nat.card ↥(conjSubgroup V₀ x) = 2 := by
-    rw [E3.card_conjSubgroup, hV₀card]
+    rw [S153E.card_conjSubgroup153, hV₀card]
   have hcomm : ∀ a ∈ V₀, ∀ b ∈ conjSubgroup V₀ x, a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hIab (hV₀I ha) (hJI hb)
+    fun a ha b hb => RankThreeTheoremC.parity_comm hIab (hV₀I ha) (hJI hb)
   have hprod := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute V₀
     (conjSubgroup V₀ x) hcomm).1
   rw [hV₀card, hJcard] at hprod
@@ -412,13 +381,13 @@ theorem prod_acts (d : DichCfg M V₀ V U S H φ) {v x : G} (hv : v ∈ V)
     have h := le_normalizer_conjClosure (V ⊓ pCoreOf 2 H) H hxH
     simpa [iSub16] using h
   have hVcommJ : ∀ a ∈ V₀, ∀ b ∈ conjSubgroup V₀ x, a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hIab (hV₀I ha) (hJI hb)
+    fun a ha b hb => RankThreeTheoremC.parity_comm hIab (hV₀I ha) (hJI hb)
   have hdec : (↑(V₀ ⊔ conjSubgroup V₀ x) : Set G) =
       (↑V₀ : Set G) * (↑(conjSubgroup V₀ x) : Set G) :=
     (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute V₀ (conjSubgroup V₀ x) hVcommJ).2
   have hvfix : ∀ a ∈ V₀, v * a * v⁻¹ = a := by
     intro a ha
-    have hcomm := B2F.isElemAbelian_comm d.cfg.cex.hyp.h6.elemAbelian hv
+    have hcomm := RankThreeTheoremC.parity_comm d.cfg.cex.hyp.h6.elemAbelian hv
       (d.cfg.cex.hyp.h6.le ha)
     rw [hcomm]; group
   have hvJ : ∀ b ∈ conjSubgroup V₀ x, v * b * v⁻¹ ∈ V₀ ⊔ conjSubgroup V₀ x := by
@@ -457,7 +426,7 @@ theorem prod_acts (d : DichCfg M V₀ V U S H φ) {v x : G} (hv : v ∈ V)
   have hv'fix : ∀ b ∈ conjSubgroup V₀ x, (x⁻¹ * v * x) * b * (x⁻¹ * v * x)⁻¹ = b := by
     intro b hb
     have hbx : x * b * x⁻¹ ∈ V₀ := mem_conjSubgroup_iff.mp hb
-    have hcomm := B2F.isElemAbelian_comm d.cfg.cex.hyp.h6.elemAbelian hv
+    have hcomm := RankThreeTheoremC.parity_comm d.cfg.cex.hyp.h6.elemAbelian hv
       (d.cfg.cex.hyp.h6.le hbx)
     calc (x⁻¹ * v * x) * b * (x⁻¹ * v * x)⁻¹
         = x⁻¹ * (v * (x * b * x⁻¹) * v⁻¹) * x := by group
@@ -655,7 +624,7 @@ theorem exists_psl_of_dihedral [Finite X] (d : DichCfg M V₀ V U S H φ)
     intro i hi
     have hval : (y0 : G) = (yk : G) ^ e := rfl
     rw [hval]
-    exact pow_comm_mem hykN hyt e i hi
+    exact pow_conj_mul_inv_mem hykN hyt e i hi
   have hIab := Cex16.isElemAbelian_iSub16 d.cfg.one d.cfg.std d.cfg.cex d.cfg.min.fam16
   have hsup := d.sup_conj_le hV₀ xk.2
   have hcube : (y0 : G) ^ 3 ∈ centralizer (iSub16 V H : Set G) :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S5A
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S4B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -195,11 +197,11 @@ theorem le_A₁V₃_or_le_A₂V₃ (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈
     have h1 : d.ι σ ∈ d.pull (A₁sub ⊔ Fsub) := d.ι_mem_pull_iff.2 (hE hσ)
     rw [d.pull_sup] at h1
     exact mul_mem ((sup_le le_sup_left (h.F_le_V₃.trans le_sup_right) :
-      d.A₁ ⊔ d.F ≤ d.A₁ ⊔ d.V₃) h1) (mem_sup_right hv)
+      d.A₁ ⊔ d.F ≤ d.A₁ ⊔ d.V₃) h1) (Subgroup.mem_sup_right hv)
   · right
     intro b hb
     obtain ⟨σ, hσ, v, hv, rfl⟩ := hdec b hb
-    exact mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 (hE hσ) : d.ι σ ∈ d.A₂)) (mem_sup_right hv)
+    exact mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 (hE hσ) : d.ι σ ∈ d.A₂)) (Subgroup.mem_sup_right hv)
 
 theorem conj_A₁V₃_le (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m⁻¹ * v⁻¹ ∈ d.W) {g : G}
     (hgS₃ : g ∈ normalizer (d.S₃ : Set G)) (hgY : g ∈ normalizer (d.Y : Set G)) :
@@ -209,11 +211,11 @@ theorem conj_A₁V₃_le (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * 
   have hle : d.A₁ ⊔ d.V₃ ≤ d.S₃ := sup_le (d.A₁_le_S.trans h.S_le_S₃) V₃_le_S₃
   obtain ⟨hc, hs⟩ := h.A₁V₃_elemAb hK
   let B : Subgroup G := (d.A₁ ⊔ d.V₃).map (MulAut.conj g).toMonoidHom
-  have hmem : ∀ x, x ∈ B ↔ g⁻¹ * x * g ∈ d.A₁ ⊔ d.V₃ := fun x => mem_map_conj_iff _ g x
+  have hmem : ∀ x, x ∈ B ↔ g⁻¹ * x * g ∈ d.A₁ ⊔ d.V₃ := fun x => ffTorus_mem_map_conj_iff _ g x
   have hBS : B ≤ d.S₃ := fun x hx => by
     have := (mem_normalizer_iff.1 hgS₃ _).1 (hle ((hmem x).1 hx))
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this
-  have hV : d.V₃ ≤ B := fun v hv => (hmem v).2 (mem_sup_right (by
+  have hV : d.V₃ ≤ B := fun v hv => (hmem v).2 (Subgroup.mem_sup_right (by
     have := (mem_normalizer_iff.1 (inv_mem hgV) v).1 hv
     rwa [inv_inv] at this))
   have hcB : ∀ x ∈ B, ∀ y ∈ B, x * y * x⁻¹ * y⁻¹ ∈ d.Y := fun x hx y hy => by
@@ -241,11 +243,11 @@ theorem conj_A₂V₃_le (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * 
   have hle : d.A₂ ⊔ d.V₃ ≤ d.S₃ := sup_le (d.A₂_le_S.trans h.S_le_S₃) V₃_le_S₃
   obtain ⟨hc, hs⟩ := h.A₂V₃_elemAb hK
   let B : Subgroup G := (d.A₂ ⊔ d.V₃).map (MulAut.conj g).toMonoidHom
-  have hmem : ∀ x, x ∈ B ↔ g⁻¹ * x * g ∈ d.A₂ ⊔ d.V₃ := fun x => mem_map_conj_iff _ g x
+  have hmem : ∀ x, x ∈ B ↔ g⁻¹ * x * g ∈ d.A₂ ⊔ d.V₃ := fun x => ffTorus_mem_map_conj_iff _ g x
   have hBS : B ≤ d.S₃ := fun x hx => by
     have := (mem_normalizer_iff.1 hgS₃ _).1 (hle ((hmem x).1 hx))
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this
-  have hV : d.V₃ ≤ B := fun v hv => (hmem v).2 (mem_sup_right (by
+  have hV : d.V₃ ≤ B := fun v hv => (hmem v).2 (Subgroup.mem_sup_right (by
     have := (mem_normalizer_iff.1 (inv_mem hgV) v).1 hv
     rwa [inv_inv] at this))
   have hcB : ∀ x ∈ B, ∀ y ∈ B, x * y * x⁻¹ * y⁻¹ ∈ d.Y := fun x hx y hy => by
@@ -276,7 +278,7 @@ theorem D₂_le_normalizer_A₁V₃ (h : d.Hyp)
   · exfalso
     have hX : d.X₂ ≤ d.X₂ ⊓ d.D₂ := fun x hx => by
       refine Subgroup.mem_inf.2 ⟨hx, ?_⟩
-      have h3 := h2 x (mem_sup_left (X₂_le_A₁ hx))
+      have h3 := h2 x (Subgroup.mem_sup_left (X₂_le_A₁ hx))
       have h4 : u * x * u⁻¹ ∈ d.D₂ := (sup_le h.A₂_le_D₂' (h.V₃_le_D₂ hK)) h3
       have := mul_mem (mul_mem (inv_mem hu) h4) hu
       rwa [show u⁻¹ * (u * x * u⁻¹) * u = x by group] at this
@@ -309,8 +311,8 @@ theorem D₁_le_normalizer_A₁V₃ (h : d.Hyp)
         rw [h.commutator_D₁_eq_W hK, commutatorElement_def] at this
         exact this
       rw [show x * a * x⁻¹ = (x * a * x⁻¹ * a⁻¹) * a by group]
-      exact mul_mem (mem_sup_right (h.W_le_V₃ hW)) (mem_sup_left ha)
-    · exact mem_sup_right ((mem_normalizer_iff.1 hxV v).1 hv)
+      exact mul_mem (Subgroup.mem_sup_right (h.W_le_V₃ hW)) (Subgroup.mem_sup_left ha)
+    · exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 hxV v).1 hv)
   exact hle hy
 
 theorem not_A₂_le_A₁V₃ (h : d.Hyp) : ¬ d.A₂ ≤ d.A₁ ⊔ d.V₃ := fun hle => by
@@ -331,7 +333,7 @@ theorem not_A₂_le_A₁V₃ (h : d.Hyp) : ¬ d.A₂ ≤ d.A₁ ⊔ d.V₃ := fu
   rw [commutator_S_eq] at hvS'
   have hF : d.ι ξ ∈ d.A₁ ⊔ d.F := by
     rw [← hav]
-    exact mul_mem (mem_sup_left ha₁)
+    exact mul_mem (Subgroup.mem_sup_left ha₁)
       ((sup_le_sup (d.pull_mono X₄sub_le_A₁sub') le_rfl : d.X₄ ⊔ d.F ≤ d.A₁ ⊔ d.F) hvS')
   have : d.ι ξ ∈ d.pull (A₁sub ⊔ Fsub) := by
     rw [d.pull_sup]
@@ -349,7 +351,7 @@ theorem D₁_le_normalizer_A₂V₃ (h : d.Hyp)
   · exfalso
     apply h.not_A₂_le_A₁V₃
     intro a ha
-    have := (mem_normalizer_iff.1 (inv_mem hxA₁) _).1 (h1 a (mem_sup_left ha))
+    have := (mem_normalizer_iff.1 (inv_mem hxA₁) _).1 (h1 a (Subgroup.mem_sup_left ha))
     rwa [show x⁻¹ * (x * a * x⁻¹) * x⁻¹⁻¹ = a by group] at this
   · exact mem_normalizer_fintype h2
 
@@ -390,8 +392,8 @@ theorem D₂_le_cenMod_V₃_S₃ (h : d.Hyp)
           (inv_mem hu)
       have hcA : a * u * a⁻¹ * u⁻¹ ∈ d.A₁ ⊔ d.V₃ := by
         rw [show a * u * a⁻¹ * u⁻¹ = a * (u * a⁻¹ * u⁻¹) by group]
-        exact mul_mem (mem_sup_left ha)
-          ((mem_normalizer_iff.1 huA₁ a⁻¹).1 (mem_sup_left (inv_mem ha)))
+        exact mul_mem (Subgroup.mem_sup_left ha)
+          ((mem_normalizer_iff.1 huA₁ a⁻¹).1 (Subgroup.mem_sup_left (inv_mem ha)))
       exact h.D₂_inf_A₁V₃_le_V₃ hK hcD hcA
     · exact ⟨h.S_le_normalizer_V₃ (d.A₂_le_S ha), h.Y_le_V₃
         (h.D₂_commutator_mem_Y hK (h.A₂_le_D₂' ha) hu)⟩
@@ -456,7 +458,7 @@ theorem D₁_le_cenMod_V₃_S₃ (h : d.Hyp)
         rw [show x * a * x⁻¹ * a⁻¹ = x * (a * x⁻¹ * a⁻¹) by group]
         exact mul_mem hx ((mem_normalizer_iff.1 (h.R_le_normalizer_D₁ haR) x⁻¹).1 (inv_mem hx))
       have hcA : x * a * x⁻¹ * a⁻¹ ∈ d.A₂ ⊔ d.V₃ :=
-        mul_mem ((mem_normalizer_iff.1 hxA₂ a).1 (mem_sup_left ha)) (inv_mem (mem_sup_left ha))
+        mul_mem ((mem_normalizer_iff.1 hxA₂ a).1 (Subgroup.mem_sup_left ha)) (inv_mem (Subgroup.mem_sup_left ha))
       have := inv_mem (h.D₁_inf_A₂V₃_le_V₃ hK hcD hcA)
       rwa [show (x * a * x⁻¹ * a⁻¹)⁻¹ = a * x * a⁻¹ * x⁻¹ by group] at this
     · refine ⟨h.S₃_le_normalizer_V₃ (V₃_le_S₃ hv), ?_⟩

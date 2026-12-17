@@ -117,7 +117,7 @@ private theorem nmh_F_max {X : Type} [Group X] [Finite X] (S : N7MSetup X)
       exact Subgroup.mem_subgroupOf.mp this)
   have : Group.IsNilpotent Q := IsPGroup.isNilpotent hQp
   have hnc : NormalizerCondition Q := Group.normalizerCondition_of_isNilpotent
-  obtain ⟨-, n, hn, hnnot⟩ := IsConcreteLE.lt_iff_le_and_exists.mp (hnc F' hF'_lt_top)
+  obtain ⟨-, n, hn, hnnot⟩ := lt_iff_le_and_exists_mem_notMem.mp (hnc F' hF'_lt_top)
   have hn1_notin : (n : X) ∉ S.Fgrp := fun h => hnnot (Subgroup.mem_subgroupOf.mpr h)
   have hnormX : (n : X) ∈ Subgroup.normalizer S.Fgrp := by
     rw [Subgroup.mem_normalizer_iff]

@@ -41,6 +41,10 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -67,22 +71,6 @@ open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KC.Loop
     (labL PT b r = 1 →
       mul7 C (rows7 Y1 (cntL PT n b 1 r)) (rows7 XC r) = rows7 Y1 (cntL PT n b 1 r))
 
-private theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-private theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by cases v <;> rfl
-
-private theorem bAnd_iff {a b : Bool} :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-private theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-private theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-private theorem fldW_eq (r o w : ℕ) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 private theorem lo_eq (b r : ℕ) : Nat.add (Nat.shiftLeft b (nat_lit 6)) r = 64 * b + r := by
   change b <<< 6 + r = _
   rw [Nat.shiftLeft_eq]
@@ -91,14 +79,14 @@ private theorem lo_eq (b r : ℕ) : Nat.add (Nat.shiftLeft b (nat_lit 6)) r = 64
 theorem labL_lt (PT : ℕ → ℕ) (b r : ℕ) : labL PT b r < 2 := by
   unfold labL recL
   change fldW (PT b) (21 * r) 21 >>> 20 < 2
-  rw [fldW_eq, Nat.shiftRight_eq_div_pow]
+  rw [SporSch.HNXP.fldW_eq, Nat.shiftRight_eq_div_pow]
   have := Nat.mod_lt (PT b / 2 ^ (21 * r)) (Nat.two_pow_pos 21)
   omega
 
 set_option exponentiation.threshold 2331 in
 theorem getRec_lt (KX : ℕ → ℕ) (j : ℕ) : getRec KX 2331 j < 2 ^ 2331 := by
   unfold getRec
-  rw [strictN_eq, fldW_eq]
+  rw [Ord.strictN_eqO, SporSch.HNXP.fldW_eq]
   exact Nat.mod_lt _ (Nat.two_pow_pos _)
 
 private theorem cnt_succ (PT : ℕ → ℕ) (n b s r : ℕ) :
@@ -148,31 +136,31 @@ private theorem lc_walk (C : Consts) (PT : ℕ → ℕ) (n b Y0 Y1 XC : ℕ)
     rw [hs] at h
     by_cases hc : isChild n (64 * b + (63 - m)) = true
     · rw [hc] at h
-      obtain ⟨hp, hmask⟩ := bAnd_iff.1 h
-      obtain ⟨hmask, hrest⟩ := bAnd_iff.1 hmask
+      obtain ⟨hp, hmask⟩ := band_true.1 h
+      obtain ⟨hmask, hrest⟩ := band_true.1 hmask
       by_cases hl : labL PT b (63 - m) = 0
-      · have hb : Nat.beq (labL PT b (63 - m)) 0 = true := beq_iff.2 hl
+      · have hb : Nat.beq (labL PT b (63 - m)) 0 = true := beq_eq_true.2 hl
         rw [hb] at hrest
-        obtain ⟨hmul, hnext⟩ := bAnd_iff.1 hrest
+        obtain ⟨hmul, hnext⟩ := band_true.1 hrest
         rcases Nat.eq_or_lt_of_le (show 63 - m ≤ r by omega) with hr | hr
         · subst hr
-          refine ⟨blt_iff.1 hp, beq_iff.1 hmask, fun _ => ?_, fun h1 => absurd (hl ▸ h1) (by norm_num)⟩
+          refine ⟨blt_eq_true.1 hp, beq_eq_true.1 hmask, fun _ => ?_, fun h1 => absurd (hl ▸ h1) (by norm_num)⟩
           rw [← hc0]
-          exact beq_iff.1 hmul
+          exact beq_eq_true.1 hmul
         · refine ih (c0 + 1) c1 ?_ ?_ hnext r (by omega) h2 hch
           · rw [cnt_succ, ite_eq_left ⟨hc, hl⟩, hc0]
           · rw [cnt_succ, ite_eq_right (fun h => by rw [hl] at h; exact absurd h.2 (by norm_num)), hc1,
               Nat.add_zero]
       · have hl1 : labL PT b (63 - m) = 1 := by have := labL_lt PT b (63 - m); omega
         have hb : Nat.beq (labL PT b (63 - m)) 0 = false :=
-          Bool.eq_false_iff.2 fun hh => hl (beq_iff.1 hh)
+          Bool.eq_false_iff.2 fun hh => hl (beq_eq_true.1 hh)
         rw [hb] at hrest
-        obtain ⟨hmul, hnext⟩ := bAnd_iff.1 hrest
+        obtain ⟨hmul, hnext⟩ := band_true.1 hrest
         rcases Nat.eq_or_lt_of_le (show 63 - m ≤ r by omega) with hr | hr
         · subst hr
-          refine ⟨blt_iff.1 hp, beq_iff.1 hmask, fun h0 => absurd h0 hl, fun _ => ?_⟩
+          refine ⟨blt_eq_true.1 hp, beq_eq_true.1 hmask, fun h0 => absurd h0 hl, fun _ => ?_⟩
           rw [← hc1]
-          exact beq_iff.1 hmul
+          exact beq_eq_true.1 hmul
         · refine ih c0 (c1 + 1) ?_ ?_ hnext r (by omega) h2 hch
           · rw [cnt_succ, ite_eq_right (fun h => hl h.2), hc0, Nat.add_zero]
           · rw [cnt_succ, ite_eq_left ⟨hc, hl1⟩, hc1]
@@ -190,12 +178,12 @@ theorem leafCmp_walk {C : Consts} {PT : ℕ → ℕ} {n b Y0 Y1 XC : ℕ}
     ∀ r < 64, isChild n (64 * b + r) = true → ChildOK C PT n b Y0 Y1 XC r := by
   intro r hr hc
   unfold leafCmp at h
-  rw [letB_eq, letB_eq] at h
+  rw [SporSch.HNXP.letB_eq', SporSch.HNXP.letB_eq'] at h
   generalize hN : (nat_lit 64) = N at h
   have hN' : N = 64 := hN.symm
   refine lc_walk C PT n b Y0 Y1 XC _ (fun k ih c0 c1 => ?_) N (by omega) (nat_lit 0) (nat_lit 0)
     (by rw [hN']; simp [cntL]) (by rw [hN']; simp [cntL]) h r (by omega) hr hc
-  simp only [letB_eq]
+  simp only [SporSch.HNXP.letB_eq']
   rw [lo_eq]
   rfl
 
@@ -210,28 +198,6 @@ private theorem or_eq {a K W c : ℕ} (ha : a < 2 ^ (W * c)) :
     Nat.lor a (Nat.shiftLeft K (Nat.mul W c)) = a + K * 2 ^ (W * c) := by
   change a ||| K <<< (W * c) = _
   rw [Nat.lor_comm, ← Nat.shiftLeft_add_eq_or_of_lt ha, Nat.shiftLeft_eq, Nat.add_comm]
-
-private theorem blk_lo {a K W c c' : ℕ} (_ha : a < 2 ^ (W * c)) (hc : c' < c) :
-    (a + K * 2 ^ (W * c)) / 2 ^ (W * c') % 2 ^ W = a / 2 ^ (W * c') % 2 ^ W := by
-  have e : K * 2 ^ (W * c) = 2 ^ (W * c') * (K * 2 ^ (W * (c - c'))) := by
-    rw [← Nat.mul_assoc, Nat.mul_comm (2 ^ (W * c')), Nat.mul_assoc, ← Nat.pow_add]
-    congr 2
-    rw [← Nat.mul_add]
-    congr 1
-    omega
-  rw [e, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _)]
-  have e2 : K * 2 ^ (W * (c - c')) = 2 ^ W * (K * 2 ^ (W * (c - c' - 1))) := by
-    rw [← Nat.mul_assoc, Nat.mul_comm (2 ^ W), Nat.mul_assoc, ← Nat.pow_add]
-    congr 2
-    have : c - c' = (c - c' - 1) + 1 := by omega
-    rw [this, Nat.mul_add, Nat.mul_one, Nat.add_comm]
-    simp
-  rw [e2, Nat.add_mul_mod_self_left]
-
-private theorem blk_hi {a K W c : ℕ} (ha : a < 2 ^ (W * c)) (hK : K < 2 ^ W) :
-    (a + K * 2 ^ (W * c)) / 2 ^ (W * c) % 2 ^ W = K := by
-  rw [Nat.add_mul_div_right _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt ha, Nat.zero_add,
-    Nat.mod_eq_of_lt hK]
 
 private def GInv (KX PT : ℕ → ℕ) (n b s A r : ℕ) : Prop :=
   A < 2 ^ (2331 * cntL PT n b s r) ∧
@@ -279,16 +245,16 @@ private theorem g_walk (KX PT : ℕ → ℕ) (n b s : ℕ)
               rw [cnt_succ, ite_eq_left ⟨hc, hl⟩]
             have := cnt_mono PT n b s (show r' + 1 ≤ 63 - m by omega)
             omega
-          rw [blk_lo hA hlt]
+          rw [fld_low hA hlt]
           exact hblk r' hr' hc hl
         · subst hr'
-          exact blk_hi hA hK
+          exact fld_top hA hK
       · rw [hcnt] at hc
         rcases Nat.lt_succ_iff_lt_or_eq.1 hc with hc | hc
-        · rw [blk_lo hA hc]
+        · rw [fld_low hA hc]
           exact hex c hc
         · subst hc
-          exact ⟨_, hpar _ (by omega) hcs.1, blk_hi hA hK⟩
+          exact ⟨_, hpar _ (by omega) hcs.1, fld_top hA hK⟩
     · have hcnt : cntL PT n b s (63 - m + 1) = cntL PT n b s (63 - m) := by
         rw [cnt_succ, ite_eq_right hcs, Nat.add_zero]
       rw [← hcnt]
@@ -325,19 +291,19 @@ theorem gather_spec {KX PT : ℕ → ℕ} {n b : ℕ} (s : ℕ)
   obtain ⟨A, hA⟩ : ∃ A, gather KX PT n b s = A := ⟨_, rfl⟩
   rw [hA]
   unfold gather at hA
-  rw [strictN_eq] at hA
+  rw [Ord.strictN_eqO] at hA
   generalize hN : (nat_lit 64) = N at hA
   refine gather_core hpar _ (fun k ih acc cnt => ?_) hN.symm hA
-  simp only [strictN_eq]
+  simp only [Ord.strictN_eqO]
   change Bool.rec (motive := fun _ => ℕ) _ _ (Bool.rec (motive := fun _ => Bool) false
     (Nat.beq (labL PT b (63 - k)) s) (isChild n (Nat.add (Nat.shiftLeft b (nat_lit 6)) (63 - k)))) = _
   rw [lo_eq]
   by_cases hc : isChild n (64 * b + (63 - k)) = true
   · by_cases hl : labL PT b (63 - k) = s
-    · rw [ite_eq_left ⟨hc, hl⟩, hc, beq_iff.2 hl]
+    · rw [ite_eq_left ⟨hc, hl⟩, hc, beq_eq_true.2 hl]
       rfl
     · have hb : Nat.beq (labL PT b (63 - k)) s = false :=
-        Bool.eq_false_iff.2 fun hh => hl (beq_iff.1 hh)
+        Bool.eq_false_iff.2 fun hh => hl (beq_eq_true.1 hh)
       rw [ite_eq_right (fun h => hl h.2), hc, hb]
   · have hcf : isChild n (64 * b + (63 - k)) = false := by simpa using hc
     rw [ite_eq_right (fun h => hc h.1), hcf]

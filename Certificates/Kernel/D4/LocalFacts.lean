@@ -37,14 +37,14 @@ theorem local_okA : localOK 2457 2457 d4Lines[0]! d4CACert.pts d4SelfPtA d4PairW
   refine localK_sound (nu := 168) (ny := 279) (SP := SPA) (PW := PWA) (UI := UIA) (YI := YIA)
     (RU := RUA) (RY := RYA) szOK' x0 (permB_pts okA pGA) h2 h3 (fun i hi => ?_)
     (fun j hj => wit_get (by norm_num) hj) ?_ endsA.1 ?_ endsA.2
-    (forall_of_slices (L := 8) (K := 21) (by norm_num) PRA.all)
+    (forall_of_slices (k := 8) (S := 21) (by norm_num) PRA.all)
   · rw [hN] at hi
     have := wit_get (o := 0) (by norm_num) hi
     rwa [Nat.zero_add] at this
   · rw [hN]
-    exact forall_of_slices (L := 56) (K := 27) (by norm_num) RKUA.all
+    exact forall_of_slices (k := 56) (S := 27) (by norm_num) RKUA.all
   · rw [hN]
-    exact forall_of_slices (L := 56) (K := 27) (by norm_num) RKYA.all
+    exact forall_of_slices (k := 56) (S := 27) (by norm_num) RKYA.all
 
 theorem local_okB : localOK 2457 2457 d4Lines[1]! d4CBCert.pts d4SelfPtB d4PairWitB = true := by
   rw [lineX1]
@@ -53,13 +53,13 @@ theorem local_okB : localOK 2457 2457 d4Lines[1]! d4CBCert.pts d4SelfPtB d4PairW
   refine localK_sound (nu := 168) (ny := 63) (SP := SPB) (PW := PWB) (UI := UIB) (YI := YIB)
     (RU := RUB) (RY := RYB) szOK' x1 (permB_pts okB pGB) h2 h3 (fun i hi => ?_)
     (fun j hj => wit_get (by norm_num) hj) ?_ endsB.1 ?_ endsB.2
-    (forall_of_slices (L := 8) (K := 21) (by norm_num) PRB.all)
+    (forall_of_slices (k := 8) (S := 21) (by norm_num) PRB.all)
   · rw [hN] at hi
     exact wit_get (by norm_num) hi
   · rw [hN]
-    exact forall_of_slices (L := 54) (K := 12) (by norm_num) RKUB.all
+    exact forall_of_slices (k := 54) (S := 12) (by norm_num) RKUB.all
   · rw [hN]
-    exact forall_of_slices (L := 54) (K := 12) (by norm_num) RKYB.all
+    exact forall_of_slices (k := 54) (S := 12) (by norm_num) RKYB.all
 
 end CertificateChecks.KernelD4
 

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GClsSympA6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GClsOrth
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T14
 public import CFSG.LocalAnalysis.StandardType.GGStructSOnePrimeRoot
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S12.CanonInnBridge
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,10 +20,6 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10F (HasLabel centerQuotAut centerQuotAut_mk
   center_centerQuot_eq_bot)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField (InnDiagKind FieldKind FamExc)
 open CFSG.LocalAnalysis.GLTheoremA.K144 (I144OutFact I144Cat)
-
-theorem card_pSimple_dvd_card {G : Type} [Group G] (p : ℕ) (X : Subgroup G) :
-    Nat.card (PSimple p X) ∣ Nat.card ↥X :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
 
 theorem canonLabel_of_tag_triD4 {lab : GLALabel} (h : lab.tag = .triD4) : canonLabel lab = lab := by
   obtain ⟨t, r, n⟩ := lab
@@ -55,7 +53,7 @@ section Holds
 theorem i144OutFact_holds : I144OutFact := by
   intro K _ _ α J hK hchev hα3 hJ hcat hnot
   have hp3 : Nat.Prime 3 := Nat.prime_three
-  have hqK := isQuasisimple_of_openQuasisimple hK
+  have hqK := Quasithin.E2.isQuasisimple_of_open hK
   have hsimple : IsSimpleGroup (K ⧸ Subgroup.center K) := hqK.2.1
   have hna : ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a := hqK.2.2
   have hcen : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := center_centerQuot_eq_bot hK
@@ -66,7 +64,7 @@ theorem i144OutFact_holds : I144OutFact := by
       (QuotientGroup.mk'_surjective _)).commutator_eq_top
   have hXS : HasLabel (K ⧸ Subgroup.center K) (fun _ => True) :=
     CFSG.StandardType.largeEvenMarking_of_isChevSimple hSperf hsimple hna hchev
-  obtain ⟨labK, -, hXSK⟩ := exists_label_of_hasLabel hXS
+  obtain ⟨labK, -, hXSK⟩ := K1419.exists_label_of_marking_aux hXS
   set π := QuotientGroup.mk' (Subgroup.center K) with hπ
   have hJb : GLAPComponent 3 (fixSubgroup (centerQuotAut K α)) (J.map π) :=
     glaPComponent_map_fixSubgroup π (by rw [QuotientGroup.ker_mk']) α (centerQuotAut K α)
@@ -74,7 +72,7 @@ theorem i144OutFact_holds : I144OutFact := by
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_map hp3 π hJ hJb
   have hcatJb : catalogIs (PSimple 3 (J.map π)) I144Cat := (catalogIs_congr eJ).1 hcat
   have h5J : 5 ∣ Nat.card ↥(J.map π) :=
-    (five_dvd_card_of_i144Cat hcatJb).trans (card_pSimple_dvd_card 3 _)
+    (five_dvd_card_of_i144Cat hcatJb).trans (S265C.card_pSimple_dvd 3 _)
   have h5fix : 5 ∣ Nat.card ↥(fixSubgroup (centerQuotAut K α)) :=
     h5J.trans (Subgroup.card_dvd_of_le hJb.1)
   have h5S : 5 ∣ Nat.card (K ⧸ Subgroup.center K) :=
@@ -84,7 +82,7 @@ theorem i144OutFact_holds : I144OutFact := by
     · rw [hβ1]
       exact perfectInLayer_one_of_simple hsimple hna
     rcases hchev with hlie | hamb
-    · obtain ⟨d, hv, hd2, ⟨e⟩⟩ := exists_lieIndex_of_catalogIs_onLie hlie
+    · obtain ⟨d, hv, hd2, ⟨e⟩⟩ := CatB.exists_lieIndex hlie
       have hd2' : d.characteristic = 2 := hd2
       have hpd : (3 : ℕ) ≠ (⟨d, hv⟩ : TauCeti.ValidLieTypeIndex).1.characteristic := by
         show (3 : ℕ) ≠ d.characteristic
@@ -98,7 +96,7 @@ theorem i144OutFact_holds : I144OutFact := by
       have hge : 25920 ≤ Nat.card (PSimple 3 (J.map π)) := by
         rcases card_of_i144Cat hcatJb with h | h | h <;> rw [h] <;> norm_num
       have hdvd : Nat.card (PSimple 3 (J.map π)) ∣ Nat.card (K ⧸ Subgroup.center K) :=
-        ((card_pSimple_dvd_card 3 _).trans (Subgroup.card_dvd_of_le hJb.1)).trans
+        ((S265C.card_pSimple_dvd 3 _).trans (Subgroup.card_dvd_of_le hJb.1)).trans
           (Subgroup.card_subgroup_dvd_card _)
       have hle := Nat.le_of_dvd Nat.card_pos hdvd
       omega
@@ -110,7 +108,7 @@ theorem i144OutFact_holds : I144OutFact := by
   obtain ⟨labJ, hlabJ, hJL⟩ := i144Cat_label_cases hJc.2.2 hcatb
   have hcJ : canonLabel labJ = labJ := by rcases hlabJ with rfl | rfl | rfl <;> rfl
   by_cases hin : InnDiagKind (K ⧸ Subgroup.center K) labK (centerQuotAut K α)
-  · exact absurd (i144Inner_of_innDiagKind hK hin) hnot
+  · exact absurd (K144.inner_of_innDiagKind hK hin) hnot
   by_cases htri : labK.tag = .triD4
   ·
     exfalso

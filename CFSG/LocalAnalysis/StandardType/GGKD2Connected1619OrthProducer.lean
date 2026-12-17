@@ -26,16 +26,11 @@ private theorem ltromp_matrixIsometries_eq_isometryCore {K : Type} [Field K] {d 
   exact (CFSG.ClassicalGroups.Orthogonal.closure_isometries_eq_comap
     (Q := Q) (Q₀ := ⇑Q) rfl).symm
 
-private theorem ltromp_matrixDerived_eq_statedOmega {K : Type} [Field K] {d : ℕ}
-    (Q : QuadraticForm K (Fin d → K)) : matrixDerived Q = StatedOmega ⇑Q := by
-  simp only [matrixDerived, StatedOmega, CFSG.MatrixModel.isometryCore,
-    ltromp_matrixIsometries_eq_isometryCore Q]
-
 private noncomputable def ltromp_reindexEquiv {K : Type} [Field K] {ι : Type} [Fintype ι]
     [DecidableEq ι] {d : ℕ} (e : ι ≃ Fin d) (Q : QuadraticForm K (ι → K)) :
     StatedOmega ⇑Q ≃* StatedOmega ⇑(reindexQuadraticForm e Q) :=
   (statedMatrixDerivedEquiv e Q).trans
-    (MulEquiv.subgroupCongr (ltromp_matrixDerived_eq_statedOmega (reindexQuadraticForm e Q)))
+    (MulEquiv.subgroupCongr (RankThree.PartOne.AUTSL.matrixDerived_eq_statedOmega (reindexQuadraticForm e Q)))
 
 private noncomputable def ltromp_ePlus (m : ℕ) : Fin m ⊕ Fin m ≃ Fin (2 * m) :=
   (finSumFinEquiv : Fin m ⊕ Fin m ≃ Fin (m + m)).trans (finCongr (by omega : m + m = 2 * m))

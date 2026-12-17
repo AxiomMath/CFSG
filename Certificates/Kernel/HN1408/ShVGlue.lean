@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.HN1408.ShVChk
 public import Certificates.Kernel.HN1408.CayleyGlue
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -13,37 +15,32 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH CF
 open CFSG.EvenSporadicStandard.HNRecog CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore
 open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 
-theorem shvNot {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
-
 theorem shvConj_of {c : List Nat} {CI X Z : Nat} (hc : lettersOK c = true) (hX : Cn X) (hZ : Cn Z)
     (h : shvConj (WK c) CI X Z = true) :
     conjEqOK c (tabT (unpack 1408 11 X)) (tabT (unpack 1408 11 Z)) = true := by
   unfold shvConj at h
-  obtain ⟨h1, h2⟩ := cyBA h
-  obtain ⟨h3, h4⟩ := cyBA h2
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
   exact conjEqOK_of hc h1 h3 hX hZ h4
 
 theorem shvUK_spec {u r a z C CI : Nat} (h : shvUK u r a z C CI = true) :
     Nat.beq (ppK u 2) idK = true ∧ Nat.beq u idK = false ∧ Nat.beq u a = false ∧
       commP u r = true ∧ shvConj C CI z u = true := by
   unfold shvUK at h
-  obtain ⟨h1, h⟩ := cyBA h
-  obtain ⟨h2, h⟩ := cyBA h
-  obtain ⟨h3, h⟩ := cyBA h
-  obtain ⟨h4, h5⟩ := cyBA h
-  exact ⟨h1, shvNot h2, shvNot h3, h4, h5⟩
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h
+  exact ⟨h1, MaxD2.bnot_e h2, MaxD2.bnot_e h3, h4, h5⟩
 
 theorem shvA8K_spec {p r b : Nat} {CK CI : Nat → Nat} (h : shvA8K p r b CK CI = true) :
     Nat.beq (ppK p 5) idK = true ∧ Nat.beq p idK = false ∧ commP p b = true ∧
       ∀ k < 4, shvConj (CK k) (CI (k + 1)) r (ppK p (k + 1)) = true := by
   unfold shvA8K at h
-  obtain ⟨h1, h⟩ := cyBA h
-  obtain ⟨h2, h⟩ := cyBA h
-  obtain ⟨h3, h4⟩ := cyBA h
-  exact ⟨h1, shvNot h2, h3, fun k hk => allN_spec h4 k hk⟩
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
+  exact ⟨h1, MaxD2.bnot_e h2, h3, fun k hk => allN_spec h4 k hk⟩
 
 theorem shv_d5_letters : ∀ w ∈ d5Words, lettersOK w = true := by decide
 
@@ -97,11 +94,6 @@ theorem shapeA8OK_true : shapeA8OK = true := by
   rw [k1, k2, k3, k4, gensOK_true, wordOK_of (w := fix5C.rep) (by decide),
     wordOK_of (w := rpWord) (by decide), rp.1, b.1, primeOrderOK_eq rp.2, commTT_eq rp.2 b.2, h1,
     h2, h3]
-  rfl
-
-theorem shapesVOK_true : shapesVOK = true := by
-  unfold shapesVOK
-  rw [shapeD5OK_true, shapeUOK_true, shapeA8OK_true]
   rfl
 
 end CFSG.KD.HN1408

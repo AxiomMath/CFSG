@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalizedStatements
 import CFSG.RankThree.Chevalley.SteinbergBTTrialityCanonicalField
 import CFSG.RankThree.Chevalley.ExceptionalModelOrderThree
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -64,7 +65,7 @@ theorem fieldClauses_triality
   obtain ⟨φ, hφ, -, -, -, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ
     (by omega : 1 ≤ 3 * f) hK3
   obtain ⟨δ, hδ⟩ : ∃ δ : K ≃+* K, ∀ c, δ c = c ^ ℓ ^ (3 * d) :=
-    ⟨φ ^ (3 * d), fun c => ringAut_pow_apply_of_frobenius hφ (3 * d) c⟩
+    ⟨φ ^ (3 * d), fun c => pow_apply_eq_pow_of_frobenius hφ (3 * d) c⟩
   have hK' : Nat.card K = ℓ ^ (3 * d * p) := by
     rw [hK3, hd]
     ring_nf

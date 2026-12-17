@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.IdxFourOrbCK
 public import CFSG.Certificates.Kernel.IdxFourReachSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -11,7 +12,7 @@ open CFSG.KC.IF4C CFSG.KC.IF4O CFSG.KC.IF4L CFSG.KC.IF4W CFSG.GF2Type.Smith1979.
 open CFSG.GF2Type.Smith1979.IdxFour
 
 theorem o1701K_eq (n : Nat) : o1701K n = Orb.inO1701b n := by
-  simp only [o1701K, Orb.inO1701b, nbeq, wtK_eq, peK_eq, bne]
+  simp only [o1701K, Orb.inO1701b, nbeq_eq, wtK_eq, peK_eq, bne]
 
 theorem inCK_eq (n : Nat) : inCK n = (Orb.inO1701b n && !f0b n 3) := by
   rw [inCK, o1701K_eq, CFSG.KC.IF4T.f0K_eq]

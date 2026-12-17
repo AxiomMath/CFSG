@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinTail
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -39,7 +42,7 @@ abbrev conjAct (S E : Subgroup G) (h : ∀ s ∈ S, ∀ e ∈ E, s * e * s⁻¹ 
     intro a b
     apply Subtype.ext
     have h1 : (s * (a : G) * s⁻¹) * (b : G) = (b : G) * (s * (a : G) * s⁻¹) :=
-      comm_of_sq hE.sq (hE.normal s hsX a a.2) b.2
+      four_comm hE.sq (hE.normal s hsX a a.2) b.2
     have key : (a : G) * (b : G) * (s * ((a : G) * (b : G)) * s⁻¹) =
         ((a : G) * (s * (a : G) * s⁻¹)) * ((b : G) * (s * (b : G) * s⁻¹)) := by
       calc (a : G) * (b : G) * (s * ((a : G) * (b : G)) * s⁻¹)
@@ -78,7 +81,7 @@ theorem fixed_card_four {X E : Subgroup G} (hE : E8Struct X E) {s : G} (hsX : s 
     set f : G := s * (e : G) * s⁻¹ with hf
     have hfE : f ∈ E := hE.normal s hsX e e.2
     have hs2e : ∀ x ∈ E, s * s * x * (s * s)⁻¹ = x := fun x hx => by
-      have := comm_of_sq hE.sq hs2 hx
+      have := four_comm hE.sq hs2 hx
       calc s * s * x * (s * s)⁻¹ = (s * s * x) * (s * s)⁻¹ := rfl
         _ = x * (s * s) * (s * s)⁻¹ := by rw [this]
         _ = x := by group
@@ -91,7 +94,7 @@ theorem fixed_card_four {X E : Subgroup G} (hE : E8Struct X E) {s : G} (hsX : s 
       calc s * (s * (e : G) * s⁻¹) * s⁻¹ = s * s * e * (s * s)⁻¹ := by group
         _ = e := this
     rw [e1, e2]
-    exact comm_of_sq hE.sq hfE e.2
+    exact four_comm hE.sq hfE e.2
   have hprod := Subgroup.card_ker_mul_card_range ψ
   rw [hE.card] at hprod
   have hle : Nat.card ψ.range ≤ Nat.card ψ.ker := Subgroup.card_le_of_le hrange
@@ -142,7 +145,7 @@ theorem le_of_card_thirtyTwo {X E S : Subgroup G} (hE : E8Struct X E) (hSX : S �
       simp only [Finset.mem_univ, true_iff, MulAction.mem_fixedBy]
       apply Subtype.ext
       show (s : G) * (e : G) * (s : G)⁻¹ = e
-      rw [comm_of_sq hE.sq hsE e.2]
+      rw [four_comm hE.sq hsE e.2]
       group
     · simp only [hsE, ↓reduceIte]
       rw [← Nat.card_eq_fintype_card]
@@ -198,55 +201,6 @@ theorem le_of_card_thirtyTwo {X E S : Subgroup G} (hE : E8Struct X E) (hSX : S �
   have : (s.1 : G) = e := congrArg Subtype.val hs
   rw [← this]
   exact s.1.2
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-omit [Finite G] in
-theorem le_normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key : ∀ a ∈ A, b * a * b⁻¹ = a := fun a ha => by
-    rw [← h a ha b hb]; group
-  constructor
-  · intro hx
-    rw [key x hx]
-    exact hx
-  · intro hx
-    have h1 := h _ hx b hb
-    have h2 : b * x = b * (b * x * b⁻¹) := by
-      calc b * x = (b * x * b⁻¹) * b := by group
-        _ = b * (b * x * b⁻¹) := h1
-    rw [mul_left_cancel h2]
-    exact hx
 
 theorem pow_four_of_card_eight {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {N : Subgroup G}
     (hN : N ∈ Ω) (h8 : Nat.card N = 8) {x : G} (hxN : x ∈ N) : x * x * (x * x) = 1 := by
@@ -305,9 +259,9 @@ theorem le_sup_of_e8 {E : Subgroup G} (hE : E8Struct (conjSub g (piGen π)) E) :
   have h8 := S.card8
   have hz2ord : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact S.hz.sq) S.hz.ne_one
   have hcardinf : Nat.card ↥(K ⊓ K') = 2 := by rw [hinf, Nat.card_zpowers, hz2ord]
-  have hnormK' : K' ≤ Subgroup.normalizer (K : Set G) := E8.le_normalizer_of_commute hcomm
+  have hnormK' : K' ≤ Subgroup.normalizer (K : Set G) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm
   have hcardS : Nat.card ↥(K ⊔ K') = 32 := by
-    have := E8.card_sup_mul_card_inf hnormK'
+    have := GroupTheory.card_sup_mul_card_inf_of_normalizes hnormK'
     rw [hcardinf, h8 K S.hK, h8 K' hK'Ω] at this
     omega
   have hSX : K ⊔ K' ≤ conjSub g (piGen π) :=

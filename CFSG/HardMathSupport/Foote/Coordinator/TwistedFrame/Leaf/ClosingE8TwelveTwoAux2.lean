@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Basic
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TwelveTwoAux1
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -161,10 +166,6 @@ section Main
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem eq_one_of_mul_self_eq_one {R : Type} [Field R] [CharP R 2] {ε : R} (h : ε * ε = 1) :
-    ε = 1 :=
-  CharTwo.sq_injective (show ε ^ 2 = 1 ^ 2 by rw [one_pow, sq, h])
-
 theorem pinnedX_eq_one_iff {τ : Tag} {R : Type} [Field R] (α : Fin τ.rank → ℤ) (c : R) :
     pinnedX τ R α c = 1 ↔ c = 0 :=
   ⟨fun h => pinnedX_injective τ R α (h.trans (pinnedX_zero τ R α).symm), fun h => by
@@ -183,8 +184,8 @@ theorem exists_goodC {w : WeylGroup Tag.E8} (D : LangLevi Tag.E8 K w) (hK : Nat.
     (hSm : (-Pi.single (iθ Tag.E8) 1 : Fin Tag.E8.rank → ℤ) ∈ S) :
     E8Two.GoodC (D.frame S) := by
   classical
-  have hK2 : ∀ s : K, s = 0 ∨ s = 1 := E8Two.eq_zero_or_one_of_card_two hK
-  have hcK : CharP K 2 := E8Two.charP_two_of_card_two hK
+  have hK2 : ∀ s : K, s = 0 ∨ s = 1 := eq_zero_or_one_of_card_two hK
+  have hcK : CharP K 2 := charP_two_of_card_two hK
   have hcL : CharP D.L 2 := charP_of_injective_algebraMap (algebraMap K D.L).injective 2
   have hAC : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
   have hFr2 : ∀ c : D.L, D.Fr c = c ^ 2 := fun c => by rw [D.hFr, hK]
@@ -226,8 +227,8 @@ theorem exists_goodC {w : WeylGroup Tag.E8} (D : LangLevi Tag.E8 K w) (hK : Nat.
       (canonicalRep (coxeterSystem Tag.E8) D.L w)⁻¹ = u := by
     obtain ⟨ε, hε, hconj⟩ := exists_canonicalRep_mul_pinnedX_mul_inv D.L w heR
     obtain ⟨ε', hε', hconj'⟩ := exists_canonicalRep_mul_pinnedX_mul_inv D.L w hneR
-    have h1 : ε = 1 := eq_one_of_mul_self_eq_one hε
-    have h1' : ε' = 1 := eq_one_of_mul_self_eq_one hε'
+    have h1 : ε = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε
+    have h1' : ε' = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε'
     have hwne : w • (-e) = -e := by rw [smul_neg, hwj]
     set n := canonicalRep (coxeterSystem Tag.E8) D.L w with hn
     calc n * u * n⁻¹ = (n * pinnedX Tag.E8 D.L e 1 * n⁻¹) *
@@ -257,7 +258,7 @@ theorem exists_goodC {w : WeylGroup Tag.E8} (D : LangLevi Tag.E8 K w) (hK : Nat.
     exact mul_mem (mul_mem (pinnedX_mem_rootSpan hSp 1) (pinnedX_mem_rootSpan hSm (-1)))
       (pinnedX_mem_rootSpan hSp 1)
   have hx₀X : x₀ ∈ D.frame S := by
-    refine (TwBasicAux.mem_frame_iff D S x₀).2 ⟨hx₀G, ?_⟩
+    refine (LangLevi.frame_mem_iff D S x₀).2 ⟨hx₀G, ?_⟩
     rw [hx₀y, hy]
     have : g⁻¹ * (g * u * g⁻¹) * g = u := by group
     rw [this]
@@ -315,7 +316,7 @@ theorem exists_goodC {w : WeylGroup Tag.E8} (D : LangLevi Tag.E8 K w) (hK : Nat.
     rw [hbc]
     obtain ⟨t', ht', -⟩ := hconjθ (algebraMap K D.L s)
     rw [ht']
-    exact Lθ_conj_mem_Qθ D.g_mem (pinnedX_mem_Qθ_of_mem_Deg1 hρ₂Deg t')
+    exact Lθ_conj_mem_Qθ D.g_mem (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hρ₂Deg t')
   obtain ⟨t', ht'c, ht'ne⟩ := hconjθ 1
   have ht'0 : t' ≠ 0 := ht'ne one_ne_zero
   have hnegθ : ∃ t₀ : D.L, t₀ ≠ 0 ∧ pinnedX Tag.E8 D.L (-highRoot Tag.E8) 1 =
@@ -495,7 +496,7 @@ theorem neg_single_mem_S₁ :
     (-Pi.single (iθ TwClass.e8Twelve.tag) 1 : Fin TwClass.e8Twelve.tag.rank → ℤ) ∈
       TwClass.e8Twelve.S₁ :=
   ⟨isRoot_neg_single TwClass.e8Twelve.tag (iθ TwClass.e8Twelve.tag), fun _ hα => by
-    rw [iform_neg_left, iform_single_eq_zero_of_mem_S₂ hα, neg_zero]⟩
+    rw [Timmesfeld.CrossChar.iform_neg_fst, iform_single_eq_zero_of_mem_S₂ hα, neg_zero]⟩
 
 end E8TwoL
 

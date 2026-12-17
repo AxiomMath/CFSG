@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.WitTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 
 open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Section3
   CFSG.EvenSporadicStandard.HNRecog.CompatModel
-
-private theorem orderOf_eq_four_of_sq {G : Type} [Group G] {g : G} (h : orderOf (g ^ 2) = 2) :
-    orderOf g = 4 := by
-  have h1 : ¬ g ^ 2 ^ 1 = 1 := by
-    intro e
-    rw [pow_one] at e
-    rw [e, orderOf_one] at h
-    exact absurd h (by norm_num)
-  have h2 : g ^ 2 ^ (1 + 1) = 1 := by
-    have e := pow_orderOf_eq_one (g ^ 2)
-    rw [h] at e
-    rw [show 2 ^ (1 + 1) = 2 * 2 by norm_num, pow_mul]
-    exact e
-  simpa using orderOf_eq_prime_pow h1 h2
 
 section Cert
 
@@ -62,8 +50,8 @@ theorem wit4a_holds : Wit4A := by
   obtain ⟨w, hw1, hw2, hw3, hw4, hw5⟩ := exists_vertex_in_Gx h hdA.1 hay ht' htd hta hta'
   refine ⟨w, mem_Gxy.2 ⟨(mem_Gxy.1 hw1).2, (mem_Gxy.1 hw1).1⟩, hw2, hw3, ?_, ?_, ?_⟩
   · rintro ⟨-, hzw⟩
-    have h4 := orderOf_eq_four_of_sq (h.orderOf_eq_two (Or.inr hzw))
-    exact not_isConj_of_isF5Type h.iface h.typ ((hw5 h4).trans hzw.symm)
+    have h4 := perp_orderOf_eq_four (h.orderOf_eq_two (Or.inr hzw))
+    exact Section3.not_isConj_of_isF5Type' h.iface h.typ ((hw5 h4).trans hzw.symm)
   · exact fun hw => hw4 hw.2.1
   · exact fun hw => hw4 hw.2.1
 

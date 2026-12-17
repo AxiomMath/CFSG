@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSelectedRootMatch
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeRankOne
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public noncomputable section
 
@@ -33,7 +34,7 @@ theorem exists_unit_scalar_of_upper_action {K k : Type*} [Group K] [Field k]
       _ = phi (sl2Upper (c * d)) := by rw [mul_one]
   have hcd : (1 : k) = c * d := by
     have h := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) k => A.val 0 1) (hinj heq)
-    simpa [CFSG.LieType.Steinberg.coe_sl2Upper] using h
+    simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] using h
   have hc0 : c ≠ 0 := by
     intro h0
     rw [h0, zero_mul] at hcd
@@ -64,7 +65,7 @@ theorem SelectedSL2Model.ofRootMap_range {K k : Type*} [Group K] [Field k]
       D.rootGroup gamma ⊔ D.rootGroup (-gamma) := by
   change phi.range = D.rootGroup gamma ⊔ D.rootGroup (-gamma)
   apply le_antisymm
-  · rw [MonoidHom.range_eq_map, ← closure_sl2Upper_sl2Lower_eq_top (k := k),
+  · rw [MonoidHom.range_eq_map, ← HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top (k := k),
       MonoidHom.map_closure, Subgroup.closure_le]
     rintro z ⟨M, hM, rfl⟩
     rcases hM with ⟨t, rfl⟩ | ⟨t, rfl⟩
@@ -103,9 +104,9 @@ theorem exists_model_of_rankOneModel {K k : Type} [Group K] [Field k]
     · rintro ⟨a, ha, rfl⟩
       obtain ⟨c, rfl⟩ := mem_sl2UpperUniSub_iff.mp ha
       rw [hupper c]
-      exact ((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩
+      exact ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩
     · intro hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, mem_sl2UpperUniSub_iff.mpr ⟨c, rfl⟩, (hupper c).trans hc⟩
   have hscalar : ∀ h ∈ ggTorus D, ∃ c : k, ∀ t : k,
       h * phi (sl2Upper t) * h⁻¹ = phi (sl2Upper (c * t)) := by
@@ -113,7 +114,7 @@ theorem exists_model_of_rankOneModel {K k : Type} [Group K] [Field k]
     obtain ⟨c, hc⟩ := hlin h hh i
     exact ⟨c, fun t => by simpa only [hupper] using hc t⟩
   let model : SelectedSL2Model D k (Pi.single i 1) :=
-    SelectedSL2Model.ofRootMap D (Pi.single i 1) (single_mem_roots i) phi hinj hup
+    SelectedSL2Model.ofRootMap D (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) phi hinj hup
       (fun a => map_sl2Diag_mem_ggTorus hE i phi hupper hlower a) hscalar
   refine ⟨model, ?_⟩
   change phi.range = rankOne D.rootGroup i

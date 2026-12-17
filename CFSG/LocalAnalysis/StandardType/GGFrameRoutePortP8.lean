@@ -85,7 +85,7 @@ theorem P8c_innerDiag_fieldOne (hTCJ : GGTCJKnown) (hRigid : GGLabelRigidInput)
   obtain ⟨j, hj, hhasj⟩ := hJlab
   have hJlab' : ∃ j, GGFrameJTag j ∧
       GGHasLabel j ((J₁.subgroupOf K) ⧸ Subgroup.center (J₁.subgroupOf K)) :=
-    ⟨j, hj, ggHasLabel_of_mulEquiv
+    ⟨j, hj, ggTP_hasLabel_of_mulEquiv
       (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
         (Subgroup.map_center_eq _)).symm hhasj⟩
   let P : LargeEvenMarkProp ↥K := fun lab R _ I F θ =>

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.WielandtProductSetup
 public import CFSG.GroupTheory.WielandtProductAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,35 +13,6 @@ namespace CFSG.GroupTheory.WielandtProduct
 
 open Subgroup
 open scoped Pointwise
-
-theorem card_subgroupOf_eq {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup G) := by
-  rw [← Subgroup.inf_subgroupOf_right H K]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-
-theorem mem_normalizer_map_subtype {G : Type*} [Group G] {K : Subgroup G} {T : Subgroup K}
-    {x : K} (hx : x ∈ normalizer (T : Set K)) :
-    (x : G) ∈ normalizer ((T.map K.subtype : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨x * t * x⁻¹, (mem_normalizer_iff.mp hx t).mp ht, rfl⟩
-  · rintro ⟨t, ht, hty⟩
-    refine ⟨x⁻¹ * t * x, ?_, ?_⟩
-    · have := (mem_normalizer_iff.mp (inv_mem hx) t).mp ht
-      simpa using this
-    · have hty' : (t : G) = x * y * (x : G)⁻¹ := hty
-      simp only [coe_subtype, coe_mul, coe_inv, hty']
-      group
-
-theorem mem_normalizer_inf_of_mem_normalizer_subgroupOf {G : Type*} [Group G]
-    {K P : Subgroup G} {x : K} (hx : x ∈ normalizer ((P.subgroupOf K : Subgroup K) : Set K)) :
-    (x : G) ∈ normalizer ((P ⊓ K : Subgroup G) : Set G) := by
-  have hmap : (P.subgroupOf K).map K.subtype = P ⊓ K := by
-    rw [Subgroup.subgroupOf_map_subtype]
-  have := mem_normalizer_map_subtype hx
-  rwa [hmap] at this
 
 namespace MinCounter
 
@@ -155,7 +130,7 @@ theorem exists_sylow_eq_subgroupOf {K : Subgroup G} (hZK : zOf A ≤ K) {p : ℕ
     ⟨⟨z, hZK hzZ⟩, hT (show ((⟨z, hZK hzZ⟩ : K) : G) ∈ sylowOf A p from hzP), rfl⟩
   have hmemS : ∀ y, y ∈ (S' : Subgroup G) → x⁻¹ * y * x ∈ sylowOf A p := by
     intro y hy
-    rw [← hx, Sylow.coe_subgroup_smul, mem_conj_smul_iff, h.coe_sylow] at hy
+    rw [← hx, Sylow.coe_subgroup_smul, FeitThompson.mem_conj_smul_iff, h.coe_sylow] at hy
     exact hy
   have hxN := h.mem_normalizer_of_mem_zOf_conj hzZ hz1 (sylowOf_le (hmemS z (hS' hzT')))
   intro t ht
@@ -179,7 +154,7 @@ theorem le_of_forall_prime_dvd {K M : Subgroup G} (hZK : zOf A ≤ K) (hMK : M �
     · have hpA := hpr p hp hpM
       obtain ⟨T, hT⟩ := h.exists_sylow_eq_subgroupOf hZK hpA
       have hcK : Nat.card (sylowOf A p ⊓ K : Subgroup G) = p ^ (Nat.card K).factorization p := by
-        rw [← card_subgroupOf_eq, ← hT]
+        rw [← Monster.B.TwoA.Fischer.natCard_subgroupOf, ← hT]
         exact Sylow.card_eq_multiplicity T
       have hPM : sylowOf A p ⊓ K ≤ M := (inf_le_inf_right K sylowOf_le).trans hAM
       have hPMeq : sylowOf A p ⊓ M = sylowOf A p ⊓ K :=
@@ -191,7 +166,7 @@ theorem le_of_forall_prime_dvd {K M : Subgroup G} (hZK : zOf A ≤ K) (hMK : M �
         · exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2
             (Subgroup.card_dvd_of_le hMK) p
       have hcS : Nat.card ((sylowOf A p).subgroupOf M) = p ^ (Nat.card M).factorization p := by
-        rw [card_subgroupOf_eq, hPMeq, hcK, hv]
+        rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, hPMeq, hcK, hv]
       refine ⟨Sylow.ofCard _ hcS, fun x hx => ?_⟩
       rw [Sylow.coe_ofCard, mem_subgroupOf] at hx
       exact mem_subgroupOf.mpr (sylowOf_le hx)
@@ -224,7 +199,7 @@ theorem le_of_normalizer_le {K : Subgroup G} (hZK : zOf A ≤ K)
     intro x hx
     rw [hR] at hx
     exact mem_subgroupOf.mpr (hN r hr hrA x x.2
-      (mem_normalizer_inf_of_mem_normalizer_subgroupOf hx))
+      (mem_normalizer_inf_of_subgroupOf hx))
   have hH : ∀ y ∈ A.subgroupOf K, ∃ k : ℕ, ∀ s ∈ (S : Subgroup K), Commute (y ^ p ^ k) s := by
     intro y hy
     rw [mem_subgroupOf] at hy
@@ -271,7 +246,7 @@ theorem le_of_normalizer_le {K : Subgroup G} (hZK : zOf A ≤ K)
   have ha₀T' : (⟨a₀, ha₀K⟩ : K) ∈ normalizer ((T' : Subgroup K) : Set K) :=
     (Subgroup.sylow_mem_fixedPoints_iff _).mp hT' (mem_zpowers _)
   set W : Subgroup G := (T' : Subgroup K).map K.subtype with hWdef
-  have ha₀W : a₀ ∈ normalizer (W : Set G) := mem_normalizer_map_subtype ha₀T'
+  have ha₀W : a₀ ∈ normalizer (W : Set G) := coe_mem_normalizer_map ha₀T'
   have hWq : IsPGroup q W := T'.isPGroup.map _
   have hWb : W ≠ ⊥ := fun hb =>
     T'.ne_bot_of_dvd_card hqK ((map_eq_bot_iff_of_injective _ K.subtype_injective).mp hb)
@@ -284,7 +259,7 @@ theorem le_of_normalizer_le {K : Subgroup G} (hZK : zOf A ≤ K)
     intro v hv
     rw [hmemW'] at hv
     have h1 := hS'' hv
-    rw [← hx, Sylow.coe_subgroup_smul, mem_conj_smul_iff, h.symm.coe_sylow] at h1
+    rw [← hx, Sylow.coe_subgroup_smul, FeitThompson.mem_conj_smul_iff, h.symm.coe_sylow] at h1
     have h2 := (mem_normalizer_iff.mp (le_normalizer_sylowOf (A := B) (p := q) hb) _).mp h1
     have e : b * ((a * b)⁻¹ * (a * v * a⁻¹) * (a * b)) * b⁻¹ = v := by group
     rwa [e] at h2

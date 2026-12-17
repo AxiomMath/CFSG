@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3OFAlphaF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +34,7 @@ theorem commute_of_commutator_mem_odd {Q : Subgroup G} (hodd : Odd (Nat.card Q))
       _ = d * (a * d) * a := by rw [← hac]
       _ = (d * a) * (d * a) := by simp only [mul_assoc]
       _ = 1 := hsq
-  have h5 : d = 1 := eq_one_of_mul_self_eq_one_of_mem_odd hodd hcomm hdd
+  have h5 : d = 1 := eq_one_of_mul_self_of_odd hodd hcomm hdd
   have h6 : ⁅l, a⁆ = 1 := h5
   exact commutatorElement_eq_one_iff_mul_comm.mp h6
 

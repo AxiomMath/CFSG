@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotEnd
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2Neighbour
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib
 
 public section
 
@@ -126,17 +129,17 @@ theorem neighbour_data_2E6_nonsplit_two (hset : SeitzSetting G L) (hk : Nat.card
   have hXne : modelToG e A ≠ ⊥ := map_symm_subgroupOf_ne_bot hAC e hAne
   obtain ⟨hDs, hDp, hDo⟩ := su6Levi_subgroupOf_facts hf hk hK hσ
   obtain ⟨-, hZD, -⟩ := lemmaA_data_of_simple (G := G) e hDo
-  have hlie : LieModel (modelToG e (su6Levi σ)) .PSU 6 2 1 := lieModel_of_mulEquiv
+  have hlie : LieModel (modelToG e (su6Levi σ)) .PSU 6 2 1 := LieModel.of_mulEquiv
     ((subgroupOfEquivOfLe (su6Levi_le_graphFixedRootGroup σ)).symm.trans
       ((((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).equivMapOfInjective
         e.symm.toMonoidHom e.symm.injective).trans
         ((((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
           e.symm.toMonoidHom).equivMapOfInjective L.subtype L.subtype_injective)))
     (lieModel_su6Levi hf hk hK hσ)
-  exact ⟨hXne, F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple
+  exact ⟨hXne, centralizer_ne_top_of_ne_bot hset.standardSetting.simple
       hset.standardSetting.nonab hXne,
     le_centralizer_iff.1 (F4Pilot.map_le_centralizer_map _ (F4Pilot.map_le_centralizer_map _
-      (subgroupOf_le_centralizer_subgroupOf hXD))),
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hXD))),
     (neighbour_layer_2E6_nonsplit_two hk hK hσ e hAJ hA hcyc rfl rfl).2, hZD, hlie⟩
 
 theorem neighbour_overgroup_2E6_nonsplit_two (hcat : SUmCatalogueClausesAtF 6 1)
@@ -171,7 +174,7 @@ theorem false_of_seitzSetting_twistedE6_two_of_mulEquiv (hcat : SUmCatalogueClau
     (hset : SeitzSetting G L) {k K : Type} [Field k] [Field K] [Algebra k K]
     (hk : Nat.card k = 2 ^ 1) (hK : Nat.card K = (2 ^ 1) ^ 2) {σ : K →+* K}
     (hσ : ∀ c, σ c = c ^ 2 ^ 1) (e : L ≃* graphFixedRootGroup TwistTag.E6 K σ) : False := by
-  obtain ⟨t, htC, ht⟩ := F4Pilot.exists_orderOf_eq_two_mem_centralizer hset.standardSetting
+  obtain ⟨t, htC, ht⟩ := OmegaEight.Stage1.exists_involution_mem_centralizer hset.standardSetting
   obtain ⟨A, hAJ, hcyc, hA⟩ := exists_nonsplit_le_thetaRankOneGroup (f := 1) le_rfl hk hK
   have htX : t ∈ centralizer (modelToG e A : Set G) := centralizer_le (map_subtype_le _) htC
   exact hrows G L k K hset hk hK σ hσ e t htC ht A hAJ hA hcyc htX

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85Bar
 public import CFSG.GH74.GLS.LU.Local.Transport
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYComp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -77,7 +79,7 @@ theorem isCompIn_normalizer_imgM {M K V : Subgroup G} (hKM : K ≤ M)
     (hVC : V ≤ CMbar M K) :
     IsCompIn (normalizer ((imgM M V : Subgroup (Mb M)) : Set (Mb M))) (imgM M K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v₀, hv₀V, hv₀2⟩ := Th2.exists_involution_mem hV2 hVne
+  obtain ⟨v₀, hv₀V, hv₀2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hV2 hVne
   have hv₀M : v₀ ∈ M := (inf_le_left : CMbar M K ≤ M) (hVC hv₀V)
   have hVK : imgM M V ≤ centralizer ((imgM M K : Subgroup (Mb M)) : Set (Mb M)) := by
     rw [← imgM_cmbar_eq hKM]
@@ -99,7 +101,7 @@ theorem isCompIn_normalizer_imgM {M K V : Subgroup G} (hKM : K ≤ M)
   have hC₁C₀ : centralizer ((imgM M V : Subgroup (Mb M)) : Set (Mb M)) ≤
       centralizer ({barMk ↥M (⟨v₀, hv₀M⟩ : ↥M)} : Set (Mb M)) :=
     Subgroup.centralizer_le (by simpa using hev₀)
-  have h1 := LU.Local.isCompIn_mono' h0 hKC₁ hC₁C₀
+  have h1 := E2.isCompIn_mono h0 hKC₁ hC₁C₀
   refine LU.Local.isCompIn_of_normal h1 (Subgroup.centralizer_le_normalizer _) ?_
   intro c hc a ha
   rw [Subgroup.mem_centralizer_iff]
@@ -127,7 +129,7 @@ theorem Y_comm_K_term {x y : G} {K T S V : Subgroup G} (hS : HYSetup x y K T S V
   let Ō : Subgroup (barQ ↥M) := imgM M (OV V)
   have hLK' : lamV K V ≤ K := (twoGen_le _).trans inf_le_left
   have hAK : A ≤ imgM M K := imgM_mono hLK'
-  have hWK : W ≤ imgM M K := imgM_mono (TwoThin.pPrimeCoreOf_le K)
+  have hWK : W ≤ imgM M K := imgM_mono (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hKq : CFSG.IsQuasisimple ↥(imgM M K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hΦ.1) hΦ.2.1
   have hWn : ∀ l ∈ imgM M K, ∀ w ∈ W, l * w * l⁻¹ ∈ W := by
@@ -144,8 +146,8 @@ theorem Y_comm_K_term {x y : G} {K T S V : Subgroup G} (hS : HYSetup x y K T S V
     rw [h2] at h1
     exact hBodd.of_dvd_nat h1
   have hWodd : Odd (Nat.card ↥W) :=
-    hcardW ((TwoThin.pPrimeCoreOf_le K).trans hKM) (TwoThin.card_pPrimeCoreOf_odd K)
-  have hŌodd : Odd (Nat.card ↥Ō) := hcardW hO (TwoThin.card_pPrimeCoreOf_odd _)
+    hcardW ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K).trans hKM) (Stage2.Signalizer.L52Two.odd_card_O K)
+  have hŌodd : Odd (Nat.card ↥Ō) := hcardW hO (Stage2.Signalizer.L52Two.odd_card_O _)
   have hKeven : ¬ Odd (Nat.card ↥(imgM M K)) := by
     intro hodd
     have hsolv : Group.IsSolvable ↥(imgM M K) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
@@ -157,7 +159,7 @@ theorem Y_comm_K_term {x y : G} {K T S V : Subgroup G} (hS : HYSetup x y K T S V
     obtain ⟨k, hk, rfl⟩ := mem_imgM_iff.1 hl
     obtain ⟨lam, hlam, oK, hoK, hkk⟩ := hS.lam_cover k hk
     have hlamM : lam ∈ M := hKM (hLK' hlam)
-    have hoKM : oK ∈ M := hKM (TwoThin.pPrimeCoreOf_le K hoK)
+    have hoKM : oK ∈ M := hKM (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hoK)
     refine ⟨π ⟨lam, hlamM⟩, mem_imgM_iff.2 ⟨⟨lam, hlamM⟩, hlam, rfl⟩,
       π ⟨oK, hoKM⟩, mem_imgM_iff.2 ⟨⟨oK, hoKM⟩, hoK, rfl⟩, ?_⟩
     rw [← map_mul]
@@ -197,7 +199,7 @@ theorem Y_comm_K_term {x y : G} {K T S V : Subgroup G} (hS : HYSetup x y K T S V
   have hŌΦ : Ō ≤ normalizer ((imgM M V : Subgroup (Mb M)) : Set (Mb M)) := by
     intro o ho
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 ho
-    exact barMk_mem_normalizer_imgM m.2 (TwoThin.pPrimeCoreOf_le _ hm)
+    exact barMk_mem_normalizer_imgM m.2 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hm)
   have hcen := comp_centralizes_in hΦ (hAeq ▸ hgen) hŌodd hŌΦ hyΦ (fun σ hσ => hc σ (hAeq ▸ hσ))
   intro k hk
   have hkM : k ∈ M := hKM hk
@@ -228,7 +230,7 @@ theorem Q₁_sylow_YV_term (hG : C3Hyp G) {x y : G} {K T S V : Subgroup G}
   have hYM : YV K V ≤ M := hS.YV_le_M hO hU hFM
   have hYC : YV K V ≤ normalizer (V : Set G) ⊓ CMbar M K := fun y' hy =>
     ⟨hy.1, mem_CMbar_of_comm hKM (hYM hy) (Y_comm_K_term hS hKM hO hterm hVC hy (hYM hy))⟩
-  exact isSylowOf_of_le_of_le hQ1 (hS.Q₁_le_YV hG) hYC
+  exact C3.Layer1.Thm1.isSylowOf_of_le hQ1 (hS.Q₁_le_YV hG) hYC
 
 end YComm
 

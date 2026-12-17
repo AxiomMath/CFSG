@@ -27,25 +27,6 @@ theorem t2_omega1_extend {A : Subgroup G} (hA : IsElemAbelian 2 A) {k : ℕ}
       (involution_zpowers_disjoint A y hyo hyA)
   exact ⟨E, hAE, hyE (mem_zpowers y), hE, hEcard, hEle⟩
 
-theorem t2_omega1_mem_of_card_four {E : Subgroup G} (hE : Nat.card E = 4) {a b c d : G}
-    (ha : a ∈ E) (hb : b ∈ E) (hc : c ∈ E) (hd : d ∈ E) (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ∀ x ∈ E, x = a ∨ x = b ∨ x = c ∨ x = d := by
-  classical
-  intro x hx
-  by_contra hne
-  simp only [not_or] at hne
-  obtain ⟨hxa, hxb, hxc, hxd⟩ := hne
-  let T : Finset E := {⟨x, hx⟩, ⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩}
-  have hT : T.card = 5 := by
-    simp [T, Finset.card_insert_of_notMem, Subtype.ext_iff, hxa, hxb, hxc, hxd, hab, hac, had, hbc,
-      hbd, hcd]
-  have hle : T.card ≤ Nat.card E := by
-    have := Fintype.ofFinite E
-    rw [Nat.card_eq_fintype_card]
-    exact Finset.card_le_univ T
-  omega
-
 theorem t2_omega1_le (hr : CFSG.pRank 2 G = 3) {H U : Subgroup G} {w₀ : G}
     (hHc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (hUH : U ≤ H) (hU4 : Nat.card ↥U = 4)
     (hUe : ∀ x ∈ U, x * x = 1) (hw₀2 : w₀ * w₀ = 1) (hw₀H : w₀ ∉ H)

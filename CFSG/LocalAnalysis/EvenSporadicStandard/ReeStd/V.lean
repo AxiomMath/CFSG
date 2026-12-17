@@ -31,14 +31,14 @@ theorem mem_V_iff {x : G} : x ∈ H.V ↔ x ∈ H.E ∨ x * H.z ∈ H.E := by
         simp [← H.order_z]
       rw [this, mul_assoc, H.z_mul_self, mul_one]; exact he
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : x = (x * H.z) * H.z⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left h) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left h) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem E_le_V : H.E ≤ H.V := le_sup_left
 
-theorem z_mem_V : H.z ∈ H.V := mem_sup_right (mem_zpowers _)
+theorem z_mem_V : H.z ∈ H.V := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem mem_V_iff' {x : G} : x ∈ H.V ↔ x ∈ H.E ∨ ∃ e ∈ H.E, x = e * H.z := by
   rw [H.mem_V_iff]

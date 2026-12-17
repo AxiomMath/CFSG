@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -76,20 +80,6 @@ private theorem align_signedPerm_single {p N : ℕ} (π : Equiv.Perm (Fin N))
     rw [hiff.2 h, mul_one]
   · rw [ite_eq_right h, ite_eq_right (fun hh => h (hiff.1 hh)), mul_zero]
 
-private theorem align_two_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have hp2le : 2 ≤ p := (Fact.out : p.Prime).two_le
-  have hple : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  omega
-
-private theorem align_one_ne_zero_zmod {p : ℕ} [Fact p.Prime] : (1 : ZMod p) ≠ 0 := by
-  intro h
-  have hp1 : p = 1 := (ZMod.one_eq_zero_iff).mp h
-  have hp2le : 2 ≤ p := (Fact.out : p.Prime).two_le
-  omega
-
 private theorem align_neg_two_eq_zmod {p : ℕ} [Fact p.Prime] :
     (-2 : ZMod p) = -1 + -1 := by
   have h2 : (2 : ZMod p) = 1 + 1 := by norm_num
@@ -105,16 +95,6 @@ private theorem align_eq_smul_inv {p N : ℕ} [Fact p.Prime] {v d : Fin N → ZM
     (ht : d = t • v) (htne : t ≠ 0) : v = t⁻¹ • d := by
   rw [ht]
   rw [smul_smul, inv_mul_cancel₀ htne, one_smul]
-
-private theorem align_exists_ne_ne {N : ℕ} (hN : 3 ≤ N) (k l : Fin N) :
-    ∃ m : Fin N, m ≠ k ∧ m ≠ l := by
-  have hcard : ({k, l} : Finset (Fin N)).card < Fintype.card (Fin N) := by
-    have hle : ({k, l} : Finset (Fin N)).card ≤ 2 := by
-      simpa using Finset.card_insert_le (a := k) (s := ({l} : Finset (Fin N)))
-    rw [Fintype.card_fin]
-    omega
-  obtain ⟨m, -, hm⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨m, fun h => hm (by rw [h]; simp), fun h => hm (by rw [h]; simp)⟩
 
 private theorem align_t_inv_sub_eq_single {p N : ℕ} (π : Equiv.Perm (Fin N))
     (ε : Fin N → ZMod p) (i : Fin N) (t : ZMod p) :
@@ -205,7 +185,7 @@ private theorem alignShort_long_false {p N M : ℕ} [Fact p.Prime] (hp2 : p ≠ 
     (hspan : ∀ m, ∃ a, v a m ≠ 0) (a : Fin M) {k l : Fin N} (hkl : k ≠ l)
     {c σ : ZMod p} (hc : c ≠ 0) (hσ : σ = 1 ∨ σ = -1)
     (hva : v a = Pi.single k c + Pi.single l (σ * c)) : False := by
-  obtain ⟨m, hmk, hml⟩ := align_exists_ne_ne hN k l
+  obtain ⟨m, hmk, hml⟩ := exists_ne_ne hN k l
   obtain ⟨b, hbm⟩ := hspan m
   have hvam : v a m = 0 := by
     rw [hva, Pi.add_apply, Pi.single_eq_of_ne hmk, Pi.single_eq_of_ne hml, zero_add]
@@ -231,9 +211,9 @@ private theorem alignShort_long_false {p N M : ℕ} [Fact p.Prime] (hp2 : p ≠ 
     exact neg_ne_zero.mpr hbm
   have hσne : σ ≠ 0 := by
     rcases hσ with h | h
-    · rw [h]; exact align_one_ne_zero_zmod
-    · rw [h]; exact neg_ne_zero.mpr align_one_ne_zero_zmod
-  have h2ne : (2 : ZMod p) ≠ 0 := align_two_ne_zero_zmod hp2
+    · rw [h]; exact mw_one_ne_zero
+    · rw [h]; exact neg_ne_zero.mpr mw_one_ne_zero
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hsr := hadd a b hab
   have hdr := hsub a b hab
   by_cases hboth : v b k = 0 ∧ v b l = 0
@@ -249,7 +229,7 @@ private theorem alignRoot_of_signedPerm_fixed {p N : ℕ} [Fact p.Prime] (hp2 : 
       (fun k => ε (π.symm k) * y (π.symm k)) - y = t • v)
     (hne : ∃ y : Fin N → ZMod p, (fun k => ε (π.symm k) * y (π.symm k)) ≠ y)
     (hfix : ∀ i, π i = i) : AlignRoot v := by
-  have h2ne : (2 : ZMod p) ≠ 0 := align_two_ne_zero_zmod hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hneg2 : (-2 : ZMod p) ≠ 0 := neg_ne_zero.mpr h2ne
   have hεne : ∃ k, ε k ≠ 1 := by
     by_contra h
@@ -308,7 +288,7 @@ private theorem alignRoot_of_signedPerm_moved {p N : ℕ} [Fact p.Prime]
     intro h
     have h' := congrFun h i
     rw [hdi] at h'
-    exact align_one_ne_zero_zmod (neg_eq_zero.mp h')
+    exact mw_one_ne_zero (neg_eq_zero.mp h')
   have htne : t ≠ 0 := by
     intro h0
     exact hd0 (by rw [hd, h0, zero_smul])
@@ -472,7 +452,7 @@ private theorem toAdd_T_sum {p r : ℕ} [Fact p.Prime]
   have h1 : Pi.mulSingle (M := fun _ : Fin (r + 2) => Multiplicative (ZMod p)) j (x j) =
       Pi.mulSingle (M := fun _ : Fin (r + 2) => Multiplicative (ZMod p)) j
         (Multiplicative.ofAdd (1 : ZMod p)) ^ (Multiplicative.toAdd (x j)).val := by
-    conv_lhs => rw [← ofAdd_toAdd (x j), SpCoord.mulSingle_ofAdd_eq_pow]
+    conv_lhs => rw [← ofAdd_toAdd (x j), mulSingle_ofAdd_eq_pow]
   rw [h1, map_pow, SpCoord.toAdd_pow_apply, ZMod.natCast_zmod_val]
 
 private theorem ker_eq_axis {p r : ℕ} [Fact p.Prime] {i0 : Fin (r + 2)}
@@ -567,7 +547,7 @@ private theorem v_pair_linearIndependent {p r : ℕ} [Fact p.Prime] {i0 : Fin (r
   have hx_eq : x = (Pi.mulSingle a (Multiplicative.ofAdd (1 : ZMod p))) ^ c.val *
       (Pi.mulSingle b (Multiplicative.ofAdd (1 : ZMod p))) ^ d.val := by
     dsimp [x]
-    rw [SpCoord.mulSingle_ofAdd_eq_pow a c, SpCoord.mulSingle_ofAdd_eq_pow b d]
+    rw [mulSingle_ofAdd_eq_pow a c, mulSingle_ofAdd_eq_pow b d]
   have hT : T x = 1 := by
     funext k
     have hk := congrFun h k
@@ -754,7 +734,7 @@ private theorem exists_align_aux {p r : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hr 
     ∃ π' : Fin (r + 2) ≃ Fin (r + 2), π' 0 = i0 ∧ ∃ c : ZMod p, c ≠ 0 ∧
       ∃ ε : Fin (r + 1) → ZMod p, (∀ k, ε k = 1 ∨ ε k = -1) ∧
         ∀ x k, toAdd (T x k) = ε k * c * toAdd (x (π' k.succ)) := by
-  have h2 : (2 : ZMod p) ≠ 0 := SpCoord.coord_two_ne_zero Fact.out hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod Fact.out hp2
   let v : Fin (r + 2) → Fin (r + 1) → ZMod p := fun j l =>
     toAdd (T (Pi.mulSingle j (ofAdd (1 : ZMod p))) l)
   have hsg : ∀ j, j ≠ i0 → SpCoord.sgnAut j ∈ bCoordinateBlock (r + 2) p i0 := fun j hj =>

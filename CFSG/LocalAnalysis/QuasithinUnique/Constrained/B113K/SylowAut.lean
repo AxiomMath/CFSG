@@ -12,32 +12,6 @@ namespace CFSG.QuasithinUnique.Bridge
 
 open Equiv Equiv.Perm Subgroup CFSG.QuasithinUnique.L246C127.AltBig
 
-private theorem bk1_omega_fix {α : Type} [Fintype α] [DecidableEq α] (q : OddInv α) {e : Perm α}
-    (h : ∀ x, x ≠ q.ω → e x = x ∨ e x = q.μ x) : e q.ω = q.ω := by
-  by_contra hne
-  obtain ⟨y, hy⟩ : ∃ y, e q.ω = y := ⟨_, rfl⟩
-  have hyω : y ≠ q.ω := fun h' => hne (hy.trans h')
-  rcases h y hyω with h1 | h1
-  · exact hyω (e.injective (h1.trans hy.symm))
-  · rcases h (q.μ y) (q.mu_ne_omega hyω) with h2 | h2
-    · exact q.fpf y hyω (e.injective (h2.trans h1.symm))
-    · rw [q.inv y] at h2
-      exact hyω (q.mu_eq_omega_iff.1 (e.injective (h2.trans hy.symm)))
-
-private theorem bk1_sylOddSub_mul_self {α : Type} [Fintype α] [DecidableEq α] {p : OddInv α}
-    {σ : Perm α} (hσ : σ ∈ sylOddSub p) : σ * σ = 1 := by
-  have hσ' := mem_sylOddSub.mp hσ
-  ext z
-  rw [Perm.mul_apply, Perm.one_apply]
-  rcases hσ' z with h | h
-  · rw [h, h]
-  · rw [h]
-    rcases hσ' (p.μ z) with h' | h'
-    · by_cases hzω : z = p.ω
-      · exact h'.trans (by rw [hzω]; exact p.fix)
-      · exact absurd (σ.injective (h.trans h'.symm)).symm (p.fpf z hzω)
-    · rw [h', p.inv]
-
 theorem perm_sq_eq_one_of_commute_even {n : ℕ} (h6 : 6 ≤ n) (hev : Even n)
     {T : Subgroup ↥(alternatingGroup (Fin n))} (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤)
     {σ : Perm (Fin n)} (hσ : ∀ t ∈ T, σ * (t : Perm (Fin n)) = (t : Perm (Fin n)) * σ) :
@@ -103,19 +77,10 @@ theorem perm_sq_eq_one_of_commute_odd {n : ℕ} (h7 : 7 ≤ n) (hodd : Odd n)
     by_cases hx : x = p.ω
     · left
       rw [hx]
-      exact bk1_omega_fix p (fun z hz => hfix z hz)
+      exact L246C127.AltBig.ao6_omega_fix p (fun z hz => hfix z hz)
     · exact hfix x hx
   have hmem : σ ∈ sylOddSub p := mem_sylOddSub.mpr hall
-  exact bk1_sylOddSub_mul_self hmem
-
-private theorem bk2_isSylowTwoOf_top (G : Type) [Group G] [Finite G] (P : Sylow 2 G) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (P : Subgroup G) ⊤ := by
-  unfold CFSG.QuasithinUnique.IsSylowTwoOf
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  have h1 : ((P : Subgroup G).subgroupOf ⊤).index = (P : Subgroup G).index :=
-    Subgroup.relIndex_top_right (P : Subgroup G)
-  rw [h1]
-  exact Sylow.not_dvd_index P
+  exact L246C127.AltBig.ao1_sylOddSub_mul_self hmem
 
 private theorem bk2_sq_eq_one {n : ℕ} (hn : 7 ≤ n)
     {T : Subgroup ↥(alternatingGroup (Fin n))} (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤)
@@ -151,7 +116,7 @@ theorem sylowAutTrivial_alt_ge_seven {n : ℕ} (hn : 7 ≤ n) :
       rw [← hσ t, hfix t ht]
     calc σ * (t : Perm (Fin n)) = σ * (t : Perm (Fin n)) * σ⁻¹ * σ := by group
       _ = (t : Perm (Fin n)) * σ := by rw [← h1]
-  have hT := bk2_isSylowTwoOf_top ↥(alternatingGroup (Fin n)) P
+  have hT := RankThree.PartTwo.Late.parab_isSylowTwoOf_top ↥(alternatingGroup (Fin n)) P
   have hσσ : σ * σ = 1 := bk2_sq_eq_one hn hT hcomm
   have hsq : α * α = 1 := bk2_mulAut_mul_self α σ hσ hσσ
   have hdvd : orderOf α ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)

@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.Sporadic.Schreier.J1Centralizer
 public import Certificates.Certificate7400
 public import CFSG.Quasithin.Background.F7TwoInvSporGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,27 +14,22 @@ namespace CFSG.Quasithin.F7Two
 open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
 
-theorem j1_seed_words_check :
-    wordsTest 3080 2 3 [([3, 0, 1, 0, 3, 2, 1, 2], 19), ([3, 0, 1, 2], 19)] j1ATbl j1BTbl =
-      true :=
-  Certificates.certificate7400
-
 theorem j1_commutator_orders :
     orderOf ((j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹) * j1A1 * (j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹)⁻¹ * j1A1⁻¹) = 19 ∧
       orderOf ((j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹) * j1A2 * (j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹)⁻¹ * j1A2⁻¹) =
         19 := by
   obtain ⟨ha, hb, -⟩ := at_j1_image_pair_count
   have h := (wordsTest_iff perm_faithful rep_j1ATbl rep_j1BTbl ha hb (by norm_num)
-    (by norm_num) (by decide)).1 j1_seed_words_check
-  have h1 := h ([3, 0, 1, 0, 3, 2, 1, 2], 19) (by simp)
-  have h2 := h ([3, 0, 1, 2], 19) (by simp)
+    (by norm_num) (by decide)).1 Certificates.certificate7400
+  have h1 := h ([3, 0, 1, 0, 3, 2, 1, 2], 19) (by simp -implicitDefEqProofs)
+  have h2 := h ([3, 0, 1, 2], 19) (by simp -implicitDefEqProofs)
   have e1 : (j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹) * j1A1 * (j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹)⁻¹ * j1A1⁻¹ =
       evalW j1A1 j1A2 [3, 0, 1, 0, 3, 2, 1, 2] := by
-    simp [evalW, letterW]
+    simp -implicitDefEqProofs [evalW, letterW]
     group
   have e2 : (j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹) * j1A2 * (j1A2⁻¹ * j1A1 * j1A2⁻¹⁻¹)⁻¹ * j1A2⁻¹ =
       evalW j1A1 j1A2 [3, 0, 1, 2] := by
-    simp [evalW, letterW]
+    simp -implicitDefEqProofs [evalW, letterW]
     group
   exact ⟨by rw [e1]; exact h1, by rw [e2]; exact h2⟩
 
@@ -65,7 +62,7 @@ theorem j1Emb_s₂ :
 theorem j1_closure_seeds :
     Subgroup.closure ({j1s₁, j1s₂} : Set NativeSporadic.J1) = ⊤ := by
   have h : Subgroup.closure ({j1a, j1b} : Set j1P) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl j1A1_mem j1A2_mem
+    closure_pair_top rfl j1A1_mem j1A2_mem
   have h2 := congrArg (Subgroup.map (j1PermEquiv.symm : j1P →* NativeSporadic.J1)) h
   rw [MonoidHom.map_closure, Set.image_pair, Subgroup.map_top,
     MonoidHom.range_eq_top.2 j1PermEquiv.symm.surjective] at h2
@@ -98,7 +95,7 @@ theorem invAutGen_J1 :
     have h2 := (at_j1_image_pair_count).2.2.2.1
     rw [h1, mul_inv_cancel_right, mul_inv_cancel, orderOf_one] at h2
     omega
-  have hZ := center_eq_bot_of_isSimpleGroup CFSG.Sporadic.J1.isSimpleGroup_J1 hnonab
+  have hZ := sd_center_eq_bot_of_simple CFSG.Sporadic.J1.isSimpleGroup_J1 hnonab
   have hin : ∀ φ : MulAut NativeSporadic.J1, ∃ x, MulAut.conj x = φ := fun φ =>
     (at_j1_schreier.2.1 φ).imp fun g hg => hg.symm
   refine invAutGen_of_inner_conj hZ hin fun x hxx hx1 => ?_

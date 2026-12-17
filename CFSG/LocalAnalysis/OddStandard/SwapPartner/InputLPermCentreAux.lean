@@ -8,11 +8,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 
 open Equiv Equiv.Perm Subgroup
 
-theorem perm_mul_self_apply {π : Perm (Fin 12)} (hπ : π * π = 1) (x : Fin 12) :
-    π (π x) = x := by
-  have h := congrArg (fun f : Perm (Fin 12) => f x) hπ
-  simpa only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply] using h
-
 theorem commute_of_fixes_moved {π g : Perm (Fin 12)}
     (hg : ∀ w, π w ≠ w → g w = w) : g * π = π * g := by
   apply Equiv.ext

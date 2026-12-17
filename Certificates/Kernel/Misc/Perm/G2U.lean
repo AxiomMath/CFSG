@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.Misc.Perm.G2UK
 public import CFSG.Certificates.Kernel.Misc.PermG2USound
 public import CFSG.Quasithin.Background.G2UGroupsInputs
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -16,17 +19,6 @@ private theorem fld14_lt (y o : Nat) : fldN y o 14 < 2 ^ 14 :=
 private noncomputable def bitG (x y i j n : Nat) : Bool :=
   Nat.rec (motive := fun _ => Bool) false
     (fun k acc => acc ^^ (x.testBit (14 * i + k) && (fldN y (14 * k) 14).testBit j)) n
-
-private theorem blt_land (x p : Nat) :
-    Nat.blt 0 (Nat.land x (Nat.shiftLeft 1 p)) = x.testBit p := by
-  have h : Nat.land x (Nat.shiftLeft 1 p) = (x.testBit p).toNat * 2 ^ p := by
-    change x &&& 1 <<< p = _
-    rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow]
-  rw [h]
-  cases x.testBit p
-  · rw [Bool.toNat_false, Nat.zero_mul]
-    rfl
-  · simp [Nat.blt_eq]
 
 private theorem row2N_spec (x y i j n : Nat) :
     (Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -43,7 +35,7 @@ private theorem row2N_spec (x y i j n : Nat) :
   | zero => exact ⟨by simp [bitG], Nat.two_pow_pos 14⟩
   | succ n ih =>
     simp only [bitG] at ih ⊢
-    rw [blt_land]
+    rw [CFSG.KC.CoPair.blt_land_shiftLeft]
     cases hb : x.testBit (Nat.add (Nat.mul 14 i) n)
     · refine ⟨?_, ih.2⟩
       simp only [ih.1]
@@ -379,7 +371,7 @@ theorem closD : (∀ k < 6048, ∃ g ∈ Dg, encGP g = DE k) ∧ 6048 ≤ Nat.ca
 theorem pair_spec (E : Nat → Nat) (k : Nat) (h : pairAt (rows2 id2) (codes9 id3) E k = true) :
     Nat.shiftRight (E k) 36 = rows2 id2 ↔ fldN (E k) 0 36 = codes9 id3 := by
   unfold pairAt at h
-  rw [letB_eq] at h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
   generalize E k = c at h ⊢
   generalize rows2 id2 = I2 at h ⊢
   generalize codes9 id3 = I9 at h ⊢

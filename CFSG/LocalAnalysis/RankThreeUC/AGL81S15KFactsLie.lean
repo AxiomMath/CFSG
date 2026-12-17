@@ -21,7 +21,6 @@ import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
 import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.Certificates.WordSubgroupRel
-public import CFSG.Foundations
 public import CFSG.LieType.Chevalley.RootCommutatorData
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.LieType.Multipliers.U42Bridge
@@ -29,7 +28,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
@@ -37,7 +35,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSylowMaximality
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -55,27 +52,15 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate116
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
 public import Certificates.Certificate3008
@@ -91,8 +76,6 @@ import CFSG.LargeExtraspecial.DW2AOutInput
 import CFSG.LargeExtraspecial.Types
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 import CFSG.LieType.SteinbergBROddSylowCore
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.SpinOmega
 import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
@@ -106,7 +89,6 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.GroupTheory.ClassTwoThree
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 import CFSG.RankThree.LocalRank.SelectorCases
@@ -117,6 +99,21 @@ import CFSG.Timmesfeld.Outcome
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.Algebra.Ring.Parity
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -349,9 +346,6 @@ theorem ksm_card_center_dvd (hG : CFSG.Open.GriessAllModelsStatement) {K : Type}
     simp only [Nat.card_prod, Nat.card_zmod, Nat.card_congr (Multiplicative.toAdd : _ ≃ _)]
   rwa [h2] at h1
 
-theorem ksm_odd_dvd {z m k : ℕ} (hz : Odd z) (h : z ∣ m * 2 ^ k) : z ∣ m :=
-  (Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hz)).dvd_of_dvd_mul_right h
-
 theorem KSMU4_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSMU4 := by
   intro K _ _ hq d ⟨Q, hQ, hd⟩ ⟨e⟩ hodd
   obtain ⟨d1, hv⟩ := d
@@ -376,16 +370,6 @@ theorem KSMU4_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSMU4 := by
   have := ksm_odd_dvd (m := 1) (k := k) hodd (by simpa using hdvd)
   exact Nat.dvd_one.1 this
 
-theorem ksm_gcd_three_two_pow_odd {f : ℕ} (hf : Odd f) : Nat.gcd 3 (2 ^ f - 1) = 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h1 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h2 : 0 < 2 ^ (2 * k + 1) := by positivity
-  apply (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2
-  generalize 2 ^ (2 * k + 1) = x at h1 h2 ⊢
-  omega
-
 theorem KSML3_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSML3 := by
   intro K _ _ hq d ⟨e⟩ hodd
   refine ⟨?_, ?_⟩
@@ -393,7 +377,7 @@ theorem KSML3_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSML3 := by
     · obtain ⟨d1, hv⟩ := d
       simp only at hd
       subst hd
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hQ] at hm
       have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (2 + 1) 2 Q.exponent := ⟨hm.1, Or.inl hm⟩
       have hdvd := ksm_card_center_dvd hG hq hLM
@@ -404,13 +388,13 @@ theorem KSML3_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSML3 := by
         unfold exceptionalOrders
         split <;> first | exact ⟨1, rfl⟩ | exact ⟨0, rfl⟩ | exact ⟨4, rfl⟩ | simp_all
       obtain ⟨k, hk⟩ := hexc
-      rw [hgen, hk, ksm_gcd_three_two_pow_odd hQodd] at hdvd
+      rw [hgen, hk, gcd_three_two_pow_sub_one hQodd] at hdvd
       have := ksm_odd_dvd (m := 1) (k := k) hodd (by simpa using hdvd)
       exact Nat.dvd_one.1 this
     · obtain ⟨d1, hv⟩ := d
       simp only at hd
       subst hd
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp (ksm_card_eq hq7)
       rw [hp7, he1] at hm
       have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (1 + 1) 7 1 := ⟨hm.1, Or.inl hm⟩
@@ -431,7 +415,7 @@ theorem KSML3_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSML3 := by
     obtain ⟨d1, hv⟩ := d
     simp only at hd
     subst hd
-    have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hQ] at hm
     have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (2 + 1) 2 Q.exponent := ⟨hm.1, Or.inl hm⟩
     have hdvd := ksm_card_center_dvd hG hq hLM
@@ -450,19 +434,6 @@ theorem ksm_exc_two (t : StatedLieTag) (n f : ℕ) :
     ∃ k, (exceptionalOrders t n 2 f).1 * (exceptionalOrders t n 2 f).2 = 2 ^ k := by
   unfold exceptionalOrders
   split <;> first | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | exact ⟨2, rfl⟩ | exact ⟨4, rfl⟩ | simp_all
-
-theorem ksm_odd_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f - 1) := by
-  have h1 : 2 ≤ 2 ^ f := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  exact Nat.Even.sub_odd (by omega) (Nat.even_pow.2 ⟨even_two, by omega⟩) odd_one
-
-theorem ksm_gcd_four_odd {m : ℕ} (hm : Odd m) : Nat.gcd 4 m = 1 := by
-  have h : Nat.Coprime 2 m := Nat.coprime_two_left.2 hm
-  simpa using Nat.Coprime.pow_left 2 h
-
-theorem ksm_gcd_two_odd {m : ℕ} (hm : Odd m) : Nat.gcd 2 m = 1 :=
-  Nat.coprime_two_left.2 hm
 
 theorem ksm_dvd_of_values (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group K] [Finite K]
     (hq : CFSG.Open.IsQuasisimple K) {t : StatedLieTag} {n p f : ℕ}
@@ -491,7 +462,7 @@ theorem ksm_odd_cases (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
     · exact absurd h (by simp [In1512])
     · exact absurd rfl (hA2 Q)
     · have hQ : Q.p = 2 := h
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hQ] at hm
       have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (3 + 1) 2 Q.exponent := ⟨hm.1, Or.inl hm⟩
       obtain ⟨k, hk⟩ := ksm_exc_two .PSL (3 + 1) Q.exponent
@@ -499,11 +470,11 @@ theorem ksm_odd_cases (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
         (by
           show Nat.gcd (3 + 1) (2 ^ Q.exponent - 1) * 1 = 1
           rw [mul_one]
-          exact ksm_gcd_four_odd (ksm_odd_two_pow_sub_one Q.exponent_pos)) hk hodd
+          exact Timmesfeld.ClassicalOrders.gcd_four_eq_one (odd_two_pow_sub_one' Q.exponent_pos)) hk hodd
       exact ⟨hz.trans (by norm_num), fun _ => Nat.dvd_one.1 hz⟩
     · have hQc : Q.card = 2 := h
       obtain ⟨hp2, he1⟩ := (Nat.Prime.pow_eq_iff Nat.prime_two).mp (ksm_card_eq hQc)
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp2, he1] at hm
       have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (4 + 1) 2 1 := ⟨hm.1, Or.inl hm⟩
       obtain ⟨k, hk⟩ := ksm_exc_two .PSL (4 + 1) 1
@@ -514,7 +485,7 @@ theorem ksm_odd_cases (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
       exact ⟨hz.trans (by norm_num), fun _ => Nat.dvd_one.1 hz⟩
     · have hQc : Q.card = 2 := h
       obtain ⟨hp2, he1⟩ := (Nat.Prime.pow_eq_iff Nat.prime_two).mp (ksm_card_eq hQc)
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp2, he1] at hm
       have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (5 + 1) 2 1 := ⟨hm.1, Or.inl hm⟩
       obtain ⟨k, hk⟩ := ksm_exc_two .PSL (5 + 1) 1
@@ -525,7 +496,7 @@ theorem ksm_odd_cases (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
       exact ⟨hz.trans (by norm_num), fun _ => Nat.dvd_one.1 hz⟩
     · have hQc : Q.card = 2 := h
       obtain ⟨hp2, he1⟩ := (Nat.Prime.pow_eq_iff Nat.prime_two).mp (ksm_card_eq hQc)
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp2, he1] at hm
       have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (6 + 1) 2 1 := ⟨hm.1, Or.inl hm⟩
       obtain ⟨k, hk⟩ := ksm_exc_two .PSL (6 + 1) 1
@@ -578,7 +549,7 @@ theorem ksm_odd_cases (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
         (by
           show Nat.gcd 2 (2 ^ Q.exponent - 1) * 1 = 1
           rw [mul_one]
-          exact ksm_gcd_two_odd (ksm_odd_two_pow_sub_one Q.exponent_pos)) hk hodd
+          exact ksm_gcd_two_odd (odd_two_pow_sub_one' Q.exponent_pos)) hk hodd
       exact ⟨hz.trans (by norm_num), fun _ => Nat.dvd_one.1 hz⟩
     · have hQ : Q.p = 2 := h
       have hm := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even 3 Q hv hQ
@@ -590,7 +561,7 @@ theorem ksm_odd_cases (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
         (by
           show Nat.gcd 2 (2 ^ Q.exponent - 1) * 1 = 1
           rw [mul_one]
-          exact ksm_gcd_two_odd (ksm_odd_two_pow_sub_one Q.exponent_pos)) hk hodd
+          exact ksm_gcd_two_odd (odd_two_pow_sub_one' Q.exponent_pos)) hk hodd
       exact ⟨hz.trans (by norm_num), fun _ => Nat.dvd_one.1 hz⟩
     · obtain ⟨r', rfl⟩ : ∃ r', r = r' + 4 := ⟨r - 4, by omega⟩
       exact absurd h (by simp [In1512])
@@ -612,7 +583,7 @@ theorem ksm_odd_cases (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
         (by
           show Nat.gcd 4 ((2 ^ Q.exponent) ^ 4 + 1) * 1 = 1
           rw [mul_one]
-          exact ksm_gcd_four_odd
+          exact Timmesfeld.ClassicalOrders.gcd_four_eq_one
             ((Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, Q.exponent_pos.ne'⟩, by norm_num⟩).add_one))
         hk hodd
       exact ⟨hz.trans (by norm_num), fun _ => Nat.dvd_one.1 hz⟩
@@ -688,17 +659,6 @@ section OutProofs
 
 open CFSG.Assembly.LowTwoRank
 
-theorem kout_of_isPGroup {S : Type} [Group S]
-    (h : IsPGroup 2 (CFSG.ComponentClassification.OuterAutomorphisms.Outer S)) (φ : MulAut S) :
-    ∃ k : ℕ, φ ^ (2 ^ k) ∈ (MulAut.conj : S →* MulAut S).range := by
-  obtain ⟨k, hk⟩ := h (QuotientGroup.mk φ)
-  refine ⟨k, ?_⟩
-  have h1 : (QuotientGroup.mk (φ ^ 2 ^ k) :
-      CFSG.ComponentClassification.OuterAutomorphisms.Outer S) = 1 := by
-    rw [QuotientGroup.mk_pow]
-    exact hk
-  exact (QuotientGroup.eq_one_iff (N := CFSG.ComponentClassification.OuterAutomorphisms.inner S) _).1 h1
-
 theorem ksm_psl27_psl32 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 2 7 1) :
     StatedClassicalModel X .PSL 3 2 1 := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
@@ -737,7 +697,7 @@ theorem KOut_holds : KOut := by
     rcases hd with ⟨Q, hQ, hd1⟩ | ⟨Q, hQ, hd1⟩ | ⟨Q, hQ, hd1⟩
     · simp only at hd1
       subst hd1
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       obtain ⟨hp, he⟩ := (Nat.Prime.pow_eq_iff Nat.prime_two).mp (ksm_card_eq hQ)
       rw [hp, he] at hm
       have h : CFSG.Blueprint.LieModel S .PSL (4 + 1) 2 1 := Or.inl ⟨by decide, hm⟩
@@ -751,7 +711,7 @@ theorem KOut_holds : KOut := by
       exact CFSG.LargeExtraspecial.DW.isPGroup_outer_psu h
     · simp only at hd1
       subst hd1
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       obtain ⟨hp, he⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp (ksm_card_eq hQ)
       rw [hp, he] at hm
       have h : CFSG.Blueprint.LieModel S .PSL 3 2 1 := Or.inl ⟨by decide, ksm_psl27_psl32 hm⟩

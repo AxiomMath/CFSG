@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Definitions.LocalTypesIIThroughV
 import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -19,37 +21,33 @@ theorem isComplement'_subgroupOf_commutator_of_sup_of_disjoint {M W : Subgroup G
     (hsup : ⁅M, M⁆ ⊔ W = M) (hdisj : Disjoint (⁅M, M⁆ : Subgroup G) W) :
     ((⁅M, M⁆ : Subgroup G).subgroupOf M).IsComplement' (W.subgroupOf M) := by
   have hWM : W ≤ M := hsup ▸ le_sup_right
-  have := normal_subgroupOf_commutator_self M
+  have := normal_commutator_subgroupOf M
   refine (isComplement'_of_sup_eq_top_of_inf_eq_bot ?_ ?_).symm
   · rw [← Subgroup.subgroupOf_sup (Subgroup.commutator_le_self M) hWM, hsup,
       Subgroup.subgroupOf_self]
   · rw [Subgroup.subgroupOf, Subgroup.subgroupOf, ← Subgroup.comap_inf, disjoint_iff.1 hdisj]
     simp
 
-private theorem natCard_subgroupOf_eq_of_le {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem relIndex_eq_natCard_commutator_of_sup_of_disjoint {M W : Subgroup G}
     (hsup : ⁅M, M⁆ ⊔ W = M) (hdisj : Disjoint (⁅M, M⁆ : Subgroup G) W) :
     W.relIndex M = Nat.card (⁅M, M⁆ : Subgroup G) := by
   have h := (isComplement'_subgroupOf_commutator_of_sup_of_disjoint hsup hdisj).index_eq_card
-  rwa [natCard_subgroupOf_eq_of_le (Subgroup.commutator_le_self M)] at h
+  rwa [natCard_subgroupOf_eq_natCard_of_le (Subgroup.commutator_le_self M)] at h
 
 theorem natCard_eq_mul_of_sup_of_disjoint {M W : Subgroup G}
     (hsup : ⁅M, M⁆ ⊔ W = M) (hdisj : Disjoint (⁅M, M⁆ : Subgroup G) W) :
     Nat.card M = Nat.card (⁅M, M⁆ : Subgroup G) * Nat.card W := by
   have hWM : W ≤ M := hsup ▸ le_sup_right
   have h := (isComplement'_subgroupOf_commutator_of_sup_of_disjoint hsup hdisj).card_mul_card
-  rwa [natCard_subgroupOf_eq_of_le (Subgroup.commutator_le_self M),
-    natCard_subgroupOf_eq_of_le hWM, eq_comm] at h
+  rwa [natCard_subgroupOf_eq_natCard_of_le (Subgroup.commutator_le_self M),
+    natCard_subgroupOf_eq_natCard_of_le hWM, eq_comm] at h
 
 theorem isHallSubgroup_subgroupOf_primeFactors {M W : Subgroup G} (hWM : W ≤ M)
     (h : (Nat.card W).Coprime (W.relIndex M)) :
     IsHallSubgroup ((Nat.card W).primeFactors : Set ℕ) (W.subgroupOf M) := by
   rw [isHallSubgroup_iff]
   refine ⟨?_, ?_⟩
-  · rw [isPiNumber_iff, natCard_subgroupOf_eq_of_le hWM]
+  · rw [isPiNumber_iff, natCard_subgroupOf_eq_natCard_of_le hWM]
     exact fun p hp => hp
   · rw [isPiNumber_iff]
     intro p hp

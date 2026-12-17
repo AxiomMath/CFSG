@@ -34,7 +34,7 @@ theorem caseA_star (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgro
     rw [mem_normalizer_iff]
     intro h
     have h1 := SetLike.ext_iff.mp heq h
-    rw [UnbalancedLayer.mem_conjugate_iff] at h1
+    rw [SolAltLit.mem_conjugate_iff_conj] at h1
     exact h1
   have hconf : IsUnbalancingConfig γ a M E :=
     isUnbalancingConfig_of_actsProperly hC.hγ hC.ha hC.haγ hM hMc hC.hEa
@@ -101,8 +101,8 @@ theorem caseA_star (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgro
         exact (mem_centralizer_iff.mp (hS₁₂ hy) z hzS).symm
     have hzmem : z ∈ S₁ ⊔ S₂ := by
       rcases hz with ⟨hzS, -⟩ | ⟨hzS, -⟩
-      · exact mem_sup_left hzS
-      · exact mem_sup_right hzS
+      · exact Subgroup.mem_sup_left hzS
+      · exact Subgroup.mem_sup_right hzS
     exact ⟨⟨z, hzmem⟩, mem_center_iff.mpr fun g =>
       Subtype.ext (mem_centralizer_singleton_iff.mp (hle g.2)), rfl⟩
   have hz₁V := eq_of_mem_sup_zpowers huu hc2 huc (hzV z₁ (.inl ⟨hz₁S, hz₁c⟩))

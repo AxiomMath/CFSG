@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.E2SeventeenDecomp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -140,7 +143,7 @@ theorem x_comm_mem (s : Setting17 H T M V U x z) {y : G} (hy : y ∈ s.W) :
     rw [hUk] at hyk
     rcases hi with rfl | hi
     · rw [cjSub_one] at hyk
-      rw [isElemAbelian_comm s.dp.elem s.dp.xV (s.dp.UV hyk)]
+      rw [LocalAnalysis.RankThreeTheoremC.parity_comm s.dp.elem s.dp.xV (s.dp.UV hyk)]
       have : y * x * x⁻¹ * y⁻¹ = 1 := by group
       rw [this]
       exact U.one_mem
@@ -190,7 +193,7 @@ theorem le_sup_Q (s : Setting17 H T M V U x z) {X : Subgroup G} (hXK : X ≤ two
   have hXQ : X ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     (hXK.trans (twoResidual_le H)).trans s.QN
   have hT : T ≤ Subgroup.normalizer ((X ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-    B2F.le_normalizer_sup (s.dp.TH.trans hXN) (s.dp.TH.trans s.QN)
+    A1a.le_normalizer_sup (s.dp.TH.trans hXN) (s.dp.TH.trans s.QN)
   have hkR : k ∈ (((X ⊔ pCoreOf 2 H) ⊔ T : Subgroup G) : Set G) := by
     rw [hR]
     exact twoResidual_le H hk
@@ -312,11 +315,11 @@ theorem H_le_normalizer_L (s : Setting17 H T M V U x z) :
       rw [e]
       exact Subgroup.inv_mem _ ha
   have hTN : T ≤ Subgroup.normalizer ((⁅twoResidual H, V⁆ : Subgroup G) : Set G) := fun t ht =>
-    B6.mem_normalizer_of_forall_mem (hT t ht)
+    r5e_mem_normalizer_of_conj (hT t ht)
       (fun y hy => by simpa using hT t⁻¹ (T.inv_mem ht) y hy)
   have hKN : twoResidual H ≤
       Subgroup.normalizer ((⁅twoResidual H, V⁆ : Subgroup G) : Set G) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (hK g hg)
+    r5e_mem_normalizer_of_conj (hK g hg)
       (fun y hy => by simpa using hK g⁻¹ ((twoResidual H).inv_mem hg) y hy)
   exact (sup_twoResidual_eq s.mp.isSylow).symm.le.trans (sup_le hTN hKN)
 
@@ -415,7 +418,7 @@ theorem comm_Q_mem (s : Setting17 H T M V U x z) {k q : G} (hk : k ∈ twoResidu
 
 theorem H_le_normalizer_W (s : Setting17 H T M V U x z) :
     H ≤ Subgroup.normalizer (s.W : Set G) := fun g hg =>
-  B6.mem_normalizer_of_forall_mem (fun y hy => s.conj_mem_W hg hy)
+  r5e_mem_normalizer_of_conj (fun y hy => s.conj_mem_W hg hy)
     (fun y hy => by simpa using s.conj_mem_W (H.inv_mem hg) hy)
 
 theorem inf_le_W (s : Setting17 H T M V U x z) : twoResidual H ⊓ pCoreOf 2 H ≤ s.W := by
@@ -462,7 +465,7 @@ theorem inf_le_W (s : Setting17 H T M V U x z) : twoResidual H ⊓ pCoreOf 2 H �
     simpa using this.symm
   set B := twoResidual H ⊓ pCoreOf 2 H ⊓ s.W with hB
   have hBn : H ≤ Subgroup.normalizer (B : Set G) :=
-    B2F.le_normalizer_inf (B2F.le_normalizer_inf (le_normalizer_twoResidual H) s.QN)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_twoResidual H) s.QN)
       s.H_le_normalizer_W
   set N₁ := S ⊔ B with hN₁
   have hN₁K : N₁ ≤ twoResidual H := sup_le hSK (inf_le_left.trans inf_le_left)
@@ -573,7 +576,7 @@ theorem H_le_normalizer_Kc (_s : Setting17 H T M V U x z) :
       rw [e]
       exact Subgroup.inv_mem _ ha
   intro g hg
-  exact B6.mem_normalizer_of_forall_mem (key g hg)
+  exact r5e_mem_normalizer_of_conj (key g hg)
     (fun y hy => by simpa using key g⁻¹ (H.inv_mem hg) y hy)
 
 theorem commutator_le_M (s : Setting17 H T M V U x z) :

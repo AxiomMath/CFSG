@@ -52,7 +52,7 @@ private theorem Ctx.layerT_transport (hZcard : Sec7ZCardStatement) (hZc : Sec7Ce
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hZ0M hsZ0
   have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q Z0 :=
-    (mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0
+    (mk_mem_bar_iff hQZ0 _).mpr hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) := hVH hsbar
   have ha₀V : (⟨_, hsH⟩ : ↥(bar M Q (H0 M Z))) ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :=
     Subgroup.mem_subgroupOf.mpr hsbar

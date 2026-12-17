@@ -146,7 +146,7 @@ theorem s16c167_four_bad_stab {E : Subgroup (MulAut W)} {𝒴 : Set (Subgroup W)
     have h0 : E3.mQuot E H = 0 := by rw [hHE', E3.mQuot_self]
     rw [h0] at hH
     exact zero_ne_one hH
-  obtain ⟨e, heE, heH⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hHE hHneE)
+  obtain ⟨e, heE, heH⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hHE hHneE)
   have heK : e ∉ E ⊓ stabSub Y := fun h => heH (hYH h)
   obtain ⟨w₀, hw₀Y, hw₀ne, hw₀fix⟩ := s16c167_four_exists_fixed F hY
   by_cases hHK : H = E ⊓ stabSub Y
@@ -300,7 +300,7 @@ theorem s16c167_four_bad_cent {E : Subgroup (MulAut W)} {𝒴 : Set (Subgroup W)
   have hKleE : E ⊓ stabSub Y ≤ E := inf_le_left
   have hNleK : E ⊓ centSub Y ≤ E ⊓ stabSub Y := inf_le_inf_left E (centSub_le_stabSub Y)
   have hNKne : E ⊓ centSub Y ≠ E ⊓ stabSub Y := hne
-  obtain ⟨e₁, he₁K, he₁N⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hNleK hNKne)
+  obtain ⟨e₁, he₁K, he₁N⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hNleK hNKne)
   have he₁E : e₁ ∈ E := (Subgroup.mem_inf.mp he₁K).1
   have he₁ncent : e₁ ∉ centSub Y := fun hc =>
     he₁N (Subgroup.mem_inf.mpr ⟨he₁E, hc⟩)

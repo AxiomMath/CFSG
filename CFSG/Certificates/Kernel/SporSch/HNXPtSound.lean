@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.SporSch.HNXPt
 public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Cert
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -10,11 +13,6 @@ set_option maxRecDepth 100000
 namespace CFSG.KS.SporSch.HNXP
 
 open CFSG.KC.Enum CFSG.KC.LL CFSG.KC.LL.HNX CFSG.KS.SporSch CFSG.KS.Ord Finset Matrix
-
-theorem letB_eq' (v : Nat) (k : Nat → Bool) : letB v k = k v := by cases v <;> rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 set_option exponentiation.threshold 1729 in
 theorem eq_zero_of_lanes {x : Nat} (hx : x < 2 ^ (13 * 133))
@@ -151,7 +149,7 @@ theorem fixLeaf_one {T : Nat → Nat} {CM3 M V : Nat} (hc : constsOK CM3 M = tru
       ((range c).filter fun r => ordMat 5 133 13 1729 V *ᵥ xvec T (64 * b + r) = 0).card := by
   have e0 : fixLeaf T 464 CM3 M [trM V] b c = zeroRows (mulC CM3 (leafA (T b) 464 c M) (trM V)) c := by
     unfold fixLeaf
-    rw [strictN_eq']
+    rw [Ord.strictN_eqO]
     change (zeroRows (mulC CM3 (leafA (T b) 464 c M) (trM V)) c <<< 0) ||| 0 = _
     rw [Nat.shiftLeft_zero, Nat.or_zero]
   rw [e0, zeroRows_eq]
@@ -187,7 +185,7 @@ theorem fixSum_eq (T : Nat → Nat) (CM3 M G lo : Nat) : ∀ n, fixSum T CM3 M G
   | n + 1 => by
     change CFSG.KC.Loop.strictN (fixSum T CM3 M G lo n) (fun a => Nat.add a
       (fixLeaf T 464 CM3 M [G] (Nat.add lo n) (hnxC (Nat.add lo n)))) = _
-    rw [strictN_eq', fixSum_eq T CM3 M G lo n, Finset.sum_range_succ]
+    rw [Ord.strictN_eqO, fixSum_eq T CM3 M G lo n, Finset.sum_range_succ]
     rfl
 
 theorem card_fix_eq {T : Nat → Nat} {CM3 M V : Nat} (hc : constsOK CM3 M = true)
@@ -224,7 +222,7 @@ theorem lanesEq_sound {W : Nat} {Y : Nat → Nat} (h : lanesEq W Y = true) :
   rw [letB_eq', letB_eq'] at h1
   have h2 : fldW (fldW W (1729 * r) 1729) (13 * c) 13 = lane5 (Y r) c :=
     Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h1 c hc)
-  rw [← h2, fldW_eq, fldW_eq, lanes_dm _ _ _ _ (by omega), Nat.div_div_eq_div_mul, ← Nat.pow_add]
+  rw [← h2, fldW_eq, fldW_eq, HNLocal.GatPf.mod_div_mod _ _ _ _ (by omega), Nat.div_div_eq_div_mul, ← Nat.pow_add]
   rfl
 
 end CFSG.KS.SporSch.HNXP

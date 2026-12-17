@@ -49,7 +49,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure38Part3
@@ -68,16 +67,14 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import Certificates.Certificate7014
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
 
 public section
 
@@ -86,13 +83,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Matrix CFSG.RankThree.CALinearPlane
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.RankThree.PartOne.KCPrimary
-
-private theorem tptdB_sylow_two_card_projectiveSL {F : Type} [Field F] [Finite F] [CharP F 2]
-    {n : ℕ} (hn : 1 ≤ n) :
-    ∃ T : Sylow 2 (projectiveSL n F),
-      Nat.card (T : Subgroup (projectiveSL n F)) = Nat.card F ^ (n * (n - 1) / 2) := by
-  obtain ⟨T, hT⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := n) hn
-  exact ⟨T, by rw [hT, card_projUnitriangular]⟩
 
 private theorem tptdB_card_pow_eq_of_equiv_projectiveSL {m n : ℕ} {E K : Type}
     [Field E] [Finite E] [CharP E 2] [Field K] [Finite K] [CharP K 2]
@@ -194,7 +184,7 @@ theorem tptdB_block_numerics
   let : Field K' := hFld
   have : Finite K' := hFin
   have hK'char : ringChar K' = 2 :=
-    CFSG.RankThree.Chevalley.ringChar_eq_of_card Nat.prime_two hf1 hK'card
+    ComponentClassification.CatLeafProof.ringChar_eq_of_card Nat.prime_two hf1 hK'card
   have : CharP K' 2 := ringChar.of_eq hK'char
   obtain ⟨eQ⟩ := hQ
   have eJ : (↥C ⧸ Subgroup.center ↥C) ≃* projectiveSL (d - 1) K' :=

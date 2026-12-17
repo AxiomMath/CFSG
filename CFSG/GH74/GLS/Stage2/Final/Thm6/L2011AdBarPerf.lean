@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P34Bar
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
 import CFSG.GH74.GLS.Stage2.Local.Lemma23e
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,14 +44,6 @@ theorem perf_bar {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G} (hxH :
   rw [Subgroup.map_sup] at this
   exact this
 
-theorem eq_one_of_mul_self_of_odd_orderOf {M : Type} [Group M] {u : M} (hu : u * u = 1)
-    (ho : Odd (orderOf u)) : u = 1 := by
-  have hdvd : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hu)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at ho
-    exact absurd ho (by decide)
-
 theorem cent_barIn_core {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G} (hxH : x ∈ H)
     (hx2 : orderOf x = 2) {K : Subgroup G} (hKH : K ≤ H) (hxK : x ∈ K) {q : ℕ}
     (hsl : HasSL2Model (↥K ⧸ pPrimeCore 2 ↥K) (fun r => r = q)) (hqodd : Odd q) :
@@ -65,7 +58,7 @@ theorem cent_barIn_core {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G}
     have h2 := odd_orderOf_of_mem_core H h1
     rwa [orderOf_injective _ (Subgroup.inclusion_injective hKH)] at h2
   have hker : ρ.ker ≤ pPrimeCore 2 ↥K :=
-    GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker ρ)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ρ)
       (Nat.coprime_two_left.2 (IVK.Proofs2.Ivk93Adapt.odd_card_of_forall_odd ρ.ker hodd))
   let π : ↥K →* (↥K ⧸ pPrimeCore 2 ↥K) := QuotientGroup.mk' _
   let xK : ↥K := ⟨x, hxK⟩
@@ -78,7 +71,7 @@ theorem cent_barIn_core {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G}
   have hπx1 : π xK ≠ 1 := by
     intro h
     have h' : xK ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff xK).1 h
-    have := odd_orderOf_of_mem_pPrimeCore h'
+    have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' h'
     rw [hxK2] at this
     exact absurd this (by decide)
   have hπx : orderOf (π xK) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hπx2) hπx1
@@ -101,7 +94,7 @@ theorem cent_barIn_core {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G}
   by_cases h1 : π k' = 1
   · left
     have hk'O : k' ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff k').1 h1
-    have hodd' := odd_orderOf_of_mem_pPrimeCore hk'O
+    have hodd' := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hk'O
     refine eq_one_of_mul_self_of_odd_orderOf hu2 ?_
     rw [← hρk]
     exact Odd.of_dvd_nat hodd' (orderOf_map_dvd ρ k')
@@ -112,7 +105,7 @@ theorem cent_barIn_core {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G}
       refine (QuotientGroup.eq_one_iff _).1 ?_
       show π (k' * xK⁻¹) = 1
       rw [map_mul, map_inv, heq, mul_inv_cancel]
-    have hodd' := odd_orderOf_of_mem_pPrimeCore hdiff
+    have hodd' := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hdiff
     have hxbar : mkH H ⟨x, hxH⟩ ∈ barIn H K :=
       Subgroup.mem_map.2 ⟨⟨x, hxH⟩, Subgroup.mem_subgroupOf.2 hxK, rfl⟩
     have hc : Commute u (mkH H ⟨x, hxH⟩) := hcen _ hxbar

@@ -5,6 +5,7 @@ public import CFSG.LieType.SteinbergBRLinearSmallParabolic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K136Parab
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherExtremalParabolics
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -177,8 +178,8 @@ theorem projSL3_levi {F : Type} [Field F] [Finite F] [CharP F 2] {p : ℕ} (hp :
     (CFSG.LieType.SteinbergBR.BlockPar.radU F W).map (proj 3 F) with hNr
   have hm : max d (3 - d) = 2 := by interval_cases d <;> rfl
   rw [hm] at e1 e2
-  have hsl2 : IsSimpleGroup SL(2, F) := Parrott.P614.P614K136.isSimpleGroup_SL2 F (by omega)
-  have hnc : ∃ a b : SL(2, F), a * b ≠ b * a := Parrott.P614.P614K136.SL2_nonabelian F
+  have hsl2 : IsSimpleGroup SL(2, F) := CGT.PushingUpLit.A78.isSimpleGroup_SL2_charTwo F (by omega)
+  have hnc : ∃ a b : SL(2, F), a * b ≠ b * a := SL2_not_comm F
   have hDn : (Nr.subgroupOf B).Normal := by rw [← hrad]; infer_instance
   let e : ↥B ⧸ Nr.subgroupOf B ≃* SL(2, F) :=
     (QuotientGroup.quotientMulEquivOfEq hrad).symm.trans (e1.trans e2)

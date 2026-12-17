@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcGFE
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -22,7 +28,7 @@ theorem fix_of_fixed_normal_simple {S : Type} [Group S] [Finite S] (hZ : center 
     (hJn : ∀ s : S, i s = s → ∀ j ∈ J, s * j * s⁻¹ ∈ J) (hJs : IsSimpleGroup J)
     (hJna : ∃ a b : J, a * b ≠ b * a) {r : MulAut S} (hr : r ∈ R) {j : S} (hj : j ∈ J) :
     r j = j := by
-  have hperf : _root_.commutator J = ⊤ := commutator_eq_top_of_simple' hJna
+  have hperf : _root_.commutator J = ⊤ := commutator_eq_top_of_simple hJna
   have hJT : J ≤ oddFixed i := by
     refine (le_oddClosure_of_perfect le_rfl hperf).trans (closure_mono ?_)
     rintro g ⟨hgJ, hgo⟩
@@ -41,24 +47,6 @@ theorem fix_of_fixed_normal_simple {S : Type} [Group S] [Finite S] (hZ : center 
       exact hJn t (hTfix t ht) j hj
     exact hn.isSubnormal
   exact fix_of_isComponentOf hRi hRc hZ hRodd hr hcomp hj
-
-theorem odd_card_of_ringChar_ne_two {F : Type} [Field F] [Finite F] (hF : ringChar F ≠ 2) :
-    Odd (Nat.card F) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card F (ringChar F)
-  rw [Nat.card_eq_fintype_card, hcard]
-  exact (hp.eq_two_or_odd'.resolve_left hF).pow
-
-theorem ringChar_subfield_ne_two' {K : Type} [Field K] (hK : ringChar K ≠ 2) (S : Subfield K) :
-    ringChar S ≠ 2 := by
-  intro h
-  have h0 : ((2 : ℕ) : S) = 0 := by
-    rw [← h]
-    exact ringChar.Nat.cast_ringChar
-  apply Ring.two_ne_zero hK
-  have := congrArg S.subtype h0
-  rw [map_natCast, map_zero] at this
-  exact_mod_cast this
 
 theorem outerCoreTrivAt_entrywise_field_E
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K]
@@ -108,7 +96,7 @@ theorem outerCoreTrivAt_entrywise_field_E
   intro R hRodd hRi hRc r hr
   have hrJ : ∀ j ∈ (fixedFieldImage τ δ).subgroupOf (adjointGroup τ K), r j = j :=
     fun j hj => fix_of_fixed_normal_simple hZ hRodd hRi hRc hJfix hJnorm hJs hJna hr hj
-  have hro : Odd (orderOf r) := odd_orderOf_of_mem hRodd hr
+  have hro : Odd (orderOf r) := ABGTheoremB.odd_orderOf_of_mem hRodd hr
   obtain ⟨g, a, φ, ε, hgaφ⟩ := hNF r
   have hε : (ε : ℕ) = 0 := by
     rcases hτ with rfl | rfl | rfl
@@ -138,7 +126,7 @@ theorem outerCoreTrivAt_entrywise_field_E
   set K₁ : Subfield K := fixSubfield φ ⊓ fixSubfield δ with hK₁def
   have : Finite K₁ := Subtype.finite
   have hK₁ : Odd (Nat.card K₁) :=
-    odd_card_of_ringChar_ne_two (ringChar_subfield_ne_two' hK2 K₁)
+    odd_natCard_of_ringChar_ne_two (ringChar_subfield_ne_two hK2 K₁)
   have hK₁δ : K₁ ≤ fixSubfield δ := inf_le_right
   have hφK₁ : φ.toRingHom.comp K₁.subtype = K₁.subtype :=
     RingHom.ext fun c => (mem_fixSubfield φ).1 ((show K₁ ≤ fixSubfield φ from inf_le_left) c.2)
@@ -156,7 +144,7 @@ theorem outerCoreTrivAt_entrywise_field_E
     rw [h1] at h2
     change baseChangeGL K₁.subtype g₁ = x * Units.map (entrywiseHom φ.toRingHom)
       (baseChangeGL K₁.subtype g₁) * x⁻¹ at h2
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hφK₁] at h2
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hφK₁] at h2
     calc x * baseChangeGL K₁.subtype g₁ =
         (x * baseChangeGL K₁.subtype g₁ * x⁻¹) * x := by group
       _ = baseChangeGL K₁.subtype g₁ * x := by rw [← h2]
@@ -165,7 +153,7 @@ theorem outerCoreTrivAt_entrywise_field_E
   obtain ⟨-, -, hfaith, -⟩ :=
     exceptional_Lang_finite_root_centralizer_faithfulness τ K₁ hK₁ L (ι.comp K₁.subtype)
   have hzG : baseChangeGL ι x ∈ adjointGroup τ L := by
-    rw [hx, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hx, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup ι g.2)
       (exceptional_Lang_adjoint_diagonal_lift τ L _).1
   have hz1 : baseChangeGL ι x = 1 := by
@@ -190,7 +178,7 @@ theorem outerCoreTrivAt_entrywise_field_E
   have hφz : φ ∈ zpowers δ := UnbalancedCatalog.mem_zpowers_of_fixed hφK₀
   have hid : ∀ y : ModGL τ K, Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) y = y :=
     fun y => Units.ext (entrywise_id _)
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq hδ2 hφz with rfl | rfl
+  rcases mem_zpowers_of_sq hδ2 hφz with rfl | rfl
   · refine MulEquiv.ext fun h => Subtype.ext ?_
     rw [hr', hx1, hid]
     simp

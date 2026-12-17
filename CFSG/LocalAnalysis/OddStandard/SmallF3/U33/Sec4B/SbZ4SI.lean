@@ -40,7 +40,7 @@ theorem not_comm_tau_Q : ¬ ∀ q ∈ ctxQ t tau x₁ x₂ rho, tau * q = q * ta
       (mem_centralizer_iff.mp (hMle hgM) tau (Set.mem_singleton tau)).symm
     rw [hgc]; group
   have hmem : tau * x₁ ^ 2 ∈ tau • (fourGrp x₁ x₂ : Set G) :=
-    Set.mem_smul_set.mpr ⟨x₁ ^ 2, CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V, rfl⟩
+    Set.mem_smul_set.mpr ⟨x₁ ^ 2, FritzII.x1sq_mem, rfl⟩
   rw [← hp.tauM] at hmem
   obtain ⟨g, hgM, hgconj⟩ := hmem
   rw [hC g hgM] at hgconj

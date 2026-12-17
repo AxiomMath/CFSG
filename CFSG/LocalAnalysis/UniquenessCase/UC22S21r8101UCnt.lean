@@ -72,7 +72,7 @@ theorem u81_exists_elem (u : U4X D L K n) (hsp : IsStronglyPEmbedded n D.M)
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hy
     refine uc22ine229_mk_mem_normalizer (uc22p2214_mem_normalizer_of_odd u.hc2 m.2 ?_)
     exact (hn.odd_of_ne_two hn2).of_dvd_nat (orderOf_dvd_of_pow_eq_one (hEel.2 _ hm))
-  · rw [barImage, UC6S846.card_map_of_disjoint_ker _ _ hdisj, ← hEc]
+  · rw [barImage, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj, ← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv
 
 theorem u81_exists_mem_centralizer (u : U4X D L K n)
@@ -114,7 +114,7 @@ theorem u81_exists_mem_centralizer (u : U4X D L K n)
             Set (Bar2 D.M)) := by
         refine ⟨?_, pow_mem hcC n⟩
         rw [h1]
-        exact pow_mem (inv_mem (mul_mem (mem_sup_left hy) (mem_sup_right hx₁))) n
+        exact pow_mem (inv_mem (mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hx₁))) n
       rw [hXC, Subgroup.mem_bot] at h2
       exact h2
     have hc1 : (e : Bar2 D.M) * (y * x₁)⁻¹ = 1 := by
@@ -122,7 +122,7 @@ theorem u81_exists_mem_centralizer (u : U4X D L K n)
       exact hno _ hcC (orderOf_eq_prime hcn hc1)
     show (e : Bar2 D.M) ∈ barImage D.M L ⊔ barImage D.M K
     rw [mul_inv_eq_one.1 hc1]
-    exact mul_mem (mem_sup_left hy) (mem_sup_right hx₁)
+    exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hx₁)
   have hel : IsElemAbelian n (χ.ker.map E.subtype) := hEel.mono (Subgroup.map_subtype_le _)
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hel.isPGroup
   have hj3 : 3 ≤ j := by

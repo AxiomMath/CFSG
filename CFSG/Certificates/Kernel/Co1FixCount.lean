@@ -3,6 +3,10 @@ module
 
 public import CFSG.Certificates.Kernel.Co1BMulSound
 public import CFSG.Sporadic.Co1.Module.InvSpec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -13,40 +17,8 @@ open CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.Sporadic.SmallF2
 
 @[expose] noncomputable def vecOf (x : Nat) : Fin 24 → ZMod 2 := toVecD 24 x
 
-theorem bit_eq' (X i : Nat) : bit X i = X.testBit i := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Bool.eq_iff_iff, Nat.beq_eq,
-    decide_eq_true_iff]
-
-private theorem blt_iff' {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-private theorem andB_iff {a b : Bool} : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [CFSG.KLie.CT.andB]
-
-private theorem beq_iff' {a b : Nat} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-private theorem lenL_eq' : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenL_eq' L)
-
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem pw2_eq' (w : Nat) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
-
-theorem addZ : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
-
-theorem add_self' (x : Fin 24 → ZMod 2) : x + x = 0 := by
-  funext j
-  have : ∀ a : ZMod 2, a + a = 0 := by decide
-  exact this (x j)
-
 theorem eq_of_add' {x y : Fin 24 → ZMod 2} (h : x + y = 0) : x = y :=
-  funext fun j => addZ _ _ (congrFun h j)
+  funext fun j => zmod_two_eq_of_add _ _ (congrFun h j)
 
 theorem zero_smul' (x : Fin 24 → ZMod 2) : (0 : ZMod 2) • x = 0 := by
   funext j
@@ -72,7 +44,7 @@ theorem lowR_spec (v : Nat) : ∀ n ≤ 24, lowR v n < 24 → v.testBit (lowR v 
         (v.testBit (23 - n)) := by
       change Bool.rec (motive := fun _ => Nat) (lowR v n) (Nat.sub (Nat.sub 24 1) n)
         (bit v (Nat.sub (Nat.sub 24 1) n)) = _
-      rw [bit_eq']
+      rw [F2W.bit_eq]
       rfl
     cases hb : v.testBit (23 - n)
     · have e' : lowR v (n + 1) = lowR v n := by rw [e, hb]
@@ -98,12 +70,12 @@ theorem pivK_spec : ∀ (L : List Nat) (acc : Nat), pivK 24 L acc = true →
   | v :: L, acc, h => by
     change CFSG.KC.M1F2.strictB (lowK 24 v) (fun p => CFSG.KLie.CT.andB (Nat.blt p 24)
       (CFSG.KLie.CT.andB (CFSG.KLie.CT.notB (bit acc p)) (pivK 24 L (Nat.lor acc (pw2 p))))) = true at h
-    rw [strictB_eq'] at h
-    obtain ⟨h1, h2⟩ := andB_iff.1 h
-    obtain ⟨h2, h3⟩ := andB_iff.1 h2
-    have hp : lowK 24 v < 24 := blt_iff'.1 h1
+    rw [SurjK.Pf.strictB_m] at h
+    obtain ⟨h1, h2⟩ := SortTree.andB_true_iff.1 h
+    obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h2
+    have hp : lowK 24 v < 24 := blt_eq_true.1 h1
     have hacc : acc.testBit (lowK 24 v) = false := by
-      rw [← bit_eq']
+      rw [← F2W.bit_eq]
       cases e : bit acc (lowK 24 v)
       · rfl
       · rw [e] at h2
@@ -112,7 +84,7 @@ theorem pivK_spec : ∀ (L : List Nat) (acc : Nat), pivK 24 L acc = true →
     have hor : ∀ j, (Nat.lor acc (pw2 (lowK 24 v))).testBit j =
         (acc.testBit j || decide (j = lowK 24 v)) := fun j => by
       change (acc ||| pw2 (lowK 24 v)).testBit j = _
-      rw [Nat.testBit_or, pw2_eq', Nat.testBit_two_pow]
+      rw [Nat.testBit_or, KS.SporSch.PF2.pw2_eq, Nat.testBit_two_pow]
       by_cases hj : j = lowK 24 v <;> simp [hj, eq_comm]
     refine ⟨fun w hw => ?_, ?_⟩
     · rcases List.mem_cons.1 hw with rfl | hw
@@ -181,9 +153,9 @@ theorem piv_indep {L : List Nat} {n : Nat} (hn : n ≤ L.length) (hlow : ∀ v �
 
 theorem comb_injective {L : List Nat} {n : Nat} (hn : n ≤ L.length) (hlow : ∀ v ∈ L, lowK 24 v < 24)
     (hnd : (L.map (lowK 24)).Nodup) : Function.Injective (comb L n) := fun c c' e => by
-  have h := piv_indep hn hlow hnd (c + c') (by rw [comb_add, e, add_self'])
+  have h := piv_indep hn hlow hnd (c + c') (by rw [comb_add, e, word_add_self])
   funext i
-  exact addZ _ _ (congrFun h i)
+  exact zmod_two_eq_of_add _ _ (congrFun h i)
 
 theorem comb_act (N : Matrix (Fin 24) (Fin 24) (ZMod 2)) (L : List Nat) (n : Nat)
     (c : Fin n → ZMod 2) : comb L n c ᵥ* N + comb L n c =
@@ -201,7 +173,7 @@ theorem dotK_eq (x y : Nat) : ∀ d, dotK d x y =
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← dotK_eq x y d]
     change Bool.rec (motive := fun _ => Bool) (dotK d x y) (CFSG.KLie.CT.notB (dotK d x y))
       (CFSG.KLie.CT.andB (bit x d) (bit y d)) = _
-    rw [bit_eq', bit_eq']
+    rw [F2W.bit_eq, F2W.bit_eq]
     cases x.testBit d <;> cases y.testBit d <;> cases dotK d x y <;> rfl
 
 theorem dotK_dotN (x y : Nat) : dotK 24 x y = dotN x y := by
@@ -212,7 +184,7 @@ theorem qCountK_cons (Qt f : Nat) (F : List Nat) (acc : Nat) :
     qCountK 24 Qt (f :: F) acc = qCountK 24 Qt F acc + qCountK 24 Qt F (acc ^^^ f) := by
   change CFSG.KC.Loop.strictN (qCountK 24 Qt F acc) (fun a => CFSG.KC.Loop.strictN
     (qCountK 24 Qt F (Nat.xor acc f)) fun b => Nat.add a b) = _
-  rw [strictN_eq', strictN_eq']
+  rw [CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq]
   rfl
 
 @[expose] def spanL : List Nat → Nat → List Nat
@@ -292,8 +264,8 @@ private theorem listRec_all2 {P Q : Nat → Bool} : ∀ L : List Nat,
       true → ∀ f ∈ L, P f = true ∧ Q f = true
   | [], _, f, hf => absurd hf List.not_mem_nil
   | g :: L, h, f, hf => by
-    obtain ⟨h1, h2⟩ := andB_iff.1 h
-    obtain ⟨h2, h3⟩ := andB_iff.1 h2
+    obtain ⟨h1, h2⟩ := SortTree.andB_true_iff.1 h
+    obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h2
     rcases List.mem_cons.1 hf with rfl | hf
     · exact ⟨h1, h2⟩
     · exact listRec_all2 L h3 f hf
@@ -303,21 +275,21 @@ theorem fixK_spec {Mt Qt k a b : Nat} {F Y : List Nat} (h : fixK 24 Mt Qt F Y k 
       pivK 24 F 0 = true ∧ pivK 24 (Y.map fun y => Nat.xor (vmF 24 Mt y) y) 0 = true ∧
       qCountK 24 Qt F 0 = b := by
   unfold fixK at h
-  obtain ⟨hk, h⟩ := andB_iff.1 h
-  obtain ⟨hlen, h⟩ := andB_iff.1 h
-  obtain ⟨ha, h⟩ := andB_iff.1 h
-  obtain ⟨hF, h⟩ := andB_iff.1 h
-  obtain ⟨hpF, h⟩ := andB_iff.1 h
-  obtain ⟨-, h⟩ := andB_iff.1 h
-  obtain ⟨hpY, hq⟩ := andB_iff.1 h
-  rw [lenL_eq'] at hk hlen
+  obtain ⟨hk, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hlen, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨ha, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hF, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hpF, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨-, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hpY, hq⟩ := SortTree.andB_true_iff.1 h
+  rw [Co1Sub.lenL_eq_length] at hk hlen
   have hF' := listRec_all2 (P := fun f => Nat.blt f (pw2 24)) (Q := fun f => Nat.beq (vecK 24 Mt f) f)
     F hF
   rw [mapImg_eq] at hpY
-  refine ⟨beq_iff'.1 hk, beq_iff'.1 hlen, by rw [← pw2_eq']; exact beq_iff'.1 ha,
-    fun f hf => ⟨?_, beq_iff'.1 (hF' f hf).2⟩, hpF, hpY, beq_iff'.1 hq⟩
+  refine ⟨beq_eq_true.1 hk, beq_eq_true.1 hlen, by rw [← KS.SporSch.PF2.pw2_eq]; exact beq_eq_true.1 ha,
+    fun f hf => ⟨?_, beq_eq_true.1 (hF' f hf).2⟩, hpF, hpY, beq_eq_true.1 hq⟩
   have := (hF' f hf).1
-  rw [blt_iff', pw2_eq'] at this
+  rw [blt_eq_true, KS.SporSch.PF2.pw2_eq] at this
   exact this
 
 theorem fixed_set {Mt : Nat} {F Y : List Nat} (hFfix : ∀ f ∈ F, vmF 24 Mt f = f)
@@ -336,7 +308,7 @@ theorem fixed_set {Mt : Nat} {F Y : List Nat} (hFfix : ∀ f ∈ F, vmF 24 Mt f 
     rw [comb_act]
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [vecMul_eq, hFfix _ (by rw [List.getD_eq_getElem _ _ i.2]; exact List.getElem_mem _),
-      add_self', smul_zero']
+      word_add_self, smul_zero']
   have hYact : ∀ d : Fin Y.length → ZMod 2,
       comb Y Y.length d ᵥ* N + comb Y Y.length d = comb Z Y.length d := by
     intro d
@@ -356,7 +328,7 @@ theorem fixed_set {Mt : Nat} {F Y : List Nat} (hFfix : ∀ f ∈ F, vmF 24 Mt f 
     rintro ⟨c, d⟩ ⟨c', d'⟩ e
     change comb F F.length c + comb Y Y.length d = comb F F.length c' + comb Y Y.length d' at e
     have e2 : comb F F.length (c + c') + comb Y Y.length (d + d') = 0 := by
-      rw [comb_add, comb_add, add_add_add_comm, e, add_self']
+      rw [comb_add, comb_add, add_add_add_comm, e, word_add_self]
     have e3 : (comb F F.length (c + c') + comb Y Y.length (d + d')) ᵥ* N +
         (comb F F.length (c + c') + comb Y Y.length (d + d')) = 0 := by
       rw [e2, Matrix.zero_vecMul, add_zero]
@@ -364,8 +336,8 @@ theorem fixed_set {Mt : Nat} {F Y : List Nat} (hFfix : ∀ f ∈ F, vmF 24 Mt f 
     have hd := piv_indep hZl hlowZ' hndZ _ e3
     rw [hd, comb_zero, add_zero] at e2
     have hc := piv_indep le_rfl hlowF' hndF _ e2
-    have hc' : c = c' := funext fun i => addZ _ _ (congrFun hc i)
-    have hd' : d = d' := funext fun i => addZ _ _ (congrFun hd i)
+    have hc' : c = c' := funext fun i => zmod_two_eq_of_add _ _ (congrFun hc i)
+    have hd' : d = d' := funext fun i => zmod_two_eq_of_add _ _ (congrFun hd i)
     rw [hc', hd']
   have hΦ : Function.Bijective Φ := by
     rw [Fintype.bijective_iff_injective_and_card]
@@ -381,7 +353,7 @@ theorem fixed_set {Mt : Nat} {F Y : List Nat} (hFfix : ∀ f ∈ F, vmF 24 Mt f 
       change comb F F.length c + comb Y Y.length d = v at hcd
       have h0 : (comb F F.length c + comb Y Y.length d) ᵥ* N +
           (comb F F.length c + comb Y Y.length d) = 0 := by
-        rw [hcd, hv, add_self']
+        rw [hcd, hv, word_add_self]
       rw [hact_add, hFact, zero_add, hYact] at h0
       have hd := piv_indep hZl hlowZ' hndZ _ h0
       refine ⟨c, ?_⟩

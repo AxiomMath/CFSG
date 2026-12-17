@@ -34,3 +34,17 @@ theorem card_autOn_mul {K V : Subgroup G} (hK : K ≤ Subgroup.normalizer (V : S
   exact h1
 
 end CFSG.Quasithin.AutOn
+
+end
+
+namespace CFSG.Quasithin.H13.L32A.S2
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem card_eq_card_autOn_mul {A X : Subgroup G} (hX : X ≤ Subgroup.normalizer (A : Set G)) :
+    Nat.card X = Nat.card (autOn X A) * Nat.card ↥(X ⊓ Subgroup.centralizer (A : Set G)) :=
+  (CFSG.Quasithin.AutOn.card_autOn_mul hX).symm
+
+end CFSG.Quasithin.H13.L32A.S2

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ICitedTenFourteenThree
 import CFSG.RankThree.PartTwo.Sec18.Item186a
 import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.RankThree.PartTwo.Sec19.Item194Proof
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,11 +38,11 @@ theorem nonempty_quot_mulEquiv_of_sup_eq_top {Λ : Type*} [Group Λ] [Finite Λ]
       rw [hf, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
     apply le_antisymm
     · rw [hk]
-      exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (hNn.comap _)
+      exact SteinbergCC.le_pCore_of_normal_of_isPGroup (hNn.comap _)
         (IsPGroup.comap_of_injective CFSG.pCore_isPGroup _ K.subtype_injective)
     · rw [← Subgroup.map_eq_bot_iff, ← le_bot_iff,
         ← CFSG.RankThree.PartTwo.Sec18.pCore_quotient_pCore_eq_bot (X := Λ) 2]
-      exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (CFSG.pCore_normal.map f hsurj)
+      exact SteinbergCC.le_pCore_of_normal_of_isPGroup (CFSG.pCore_normal.map f hsurj)
         (CFSG.pCore_isPGroup.map f)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective f hsurj)⟩
@@ -137,11 +138,11 @@ theorem exists_isTwoPrimeComponent_centralizer_iso {M L : Subgroup G}
       rw [show (n : G) = c⁻¹ * l from hnl]
       group
     rw [hlc]
-    exact mul_mem (mem_sup_left (by
+    exact mul_mem (Subgroup.mem_sup_left (by
       rw [hC₀', mem_subgroupOf]
-      exact ⟨hcL, hcC, hL.le hcL⟩)) (mem_sup_right hn)
+      exact ⟨hcL, hcC, hL.le hcL⟩)) (Subgroup.mem_sup_right hn)
   have hLperf : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = (⊤ : Subgroup ↥L) := by
-    have := CFSG.RankThree.PartTwo.Sec18.commutator_subgroupOf_eq (le_refl L) hL.perfect
+    have := perfect_subgroupOf (le_refl L) hL.perfect
     rwa [subgroupOf_self] at this
   have hqtop : ⁅(⊤ : Subgroup (↥L ⧸ P)), (⊤ : Subgroup (↥L ⧸ P))⁆ = (⊤ : Subgroup (↥L ⧸ P)) := by
     have h := congrArg (Subgroup.map q) hLperf
@@ -181,7 +182,7 @@ theorem exists_isTwoPrimeComponent_centralizer_iso {M L : Subgroup G}
       (CFSG.Quasithin.A3.subnormal_inf_right hL.subnormal inf_le_right)
   refine ⟨I, CFSG.RankThree.PartTwo.Sec19.Item194Proof.isTwoPrimeComponent_of_mem_oTwoComponentsIn
     (CFSG.RankThree.PartTwo.Sec18.mem_oTwoComponentsIn_of_quasisimple hIC
-      (CFSG.RankThree.PartTwo.Sec19.Item194Proof.isSubnormal_subgroupOf_of_open hIsn) hIperf hIq),
+      (ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top' hIsn) hIperf hIq),
     hIL, ⟨(QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e)).symm.trans e₁⟩,
     fun r hr hr2 hrL => ?_⟩
   have hcardL := Subgroup.card_eq_card_quotient_mul_card_subgroup P

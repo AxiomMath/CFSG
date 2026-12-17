@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S1Split
 public import CFSG.GH74.Generic.BProg.B3.FalseCtxS45Comp
 public import CFSG.GH74.Generic.BProg.B3.KG531Red
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -295,11 +296,11 @@ theorem s1_lemma283b_of_table (hT : KG531Table) (hc : Ctx21 G x K A a D J)
       B1.isPCompIn_of_isSubnormal 2 (inf_le_inf_right _ hK.1) hsubK hJi
     have hT₁ := TwoThin.isTwoComponent_map_barMk (TwoThin.orderOf_mk_centralizer hxY hx)
       (TwoThin.le_centralizer_mk hW.1 hxY) (TwoThin.isTwoComponent_centralizer_mk hW hxY)
-    exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hT₁.1
+    exact Open.IsSubnormal.mathlib hT₁.1
       Subgroup.IsSubnormal.top
-  have hsub₁ := CFSG.ComponentClassification.CatalogueBPrimeJoin.subgroupOf_isSubnormal_of_le hCt
+  have hsub₁ := subgroupOf_isSubnormal_of_le hCt
     (hsub hS.comp₁)
-  have hsub₂ := CFSG.ComponentClassification.CatalogueBPrimeJoin.subgroupOf_isSubnormal_of_le hCt
+  have hsub₂ := subgroupOf_isSubnormal_of_le hCt
     (hsub hS.comp₂)
   have hq₁ := B1.PilotS3.isQuasisimple_of_equiv_sl2 h4 ((Subgroup.subgroupOfEquivOfLe hL₁C).trans e₁)
   have hq₂ := B1.PilotS3.isQuasisimple_of_equiv_sl2 h4 ((Subgroup.subgroupOfEquivOfLe hL₂C).trans e₂)

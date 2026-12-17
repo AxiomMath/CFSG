@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2ConnRows
 public import CFSG.GH74.GLS.C3.Layer1.Th2Tstar
 public import CFSG.GH74.GLS.C3.Layer1.BkIv81Aux
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -24,22 +28,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem commutator_self_of_perfect' {X : Type} [Group X] (C : Subgroup X) (hC : Group.IsPerfect C) :
-    ⁅C, C⁆ = C := by
-  have h1 : ⁅(⊤ : Subgroup C), (⊤ : Subgroup C)⁆ = ⊤ := by
-    rw [← commutator_def]
-    exact hC.commutator_eq_top
-  have h2 := Subgroup.map_commutator (⊤ : Subgroup C) ⊤ C.subtype
-  have h3 : (⊤ : Subgroup C).map C.subtype = C := by
-    rw [← MonoidHom.range_eq_map]
-    exact Subgroup.range_subtype C
-  rw [h1, h3] at h2
-  exact h2.symm
-
 theorem commute_of_mem_pPrimeCoreOf [Finite G] {K : Subgroup G} (hK : CFSG.IsQuasisimple ↥K) {o : G}
     (ho : o ∈ pPrimeCoreOf 2 K) {k : G} (hk : k ∈ K) : o * k = k * o := by
   obtain ⟨-, hsimple, a, b, hab⟩ := hK
-  obtain ⟨hoK, hoO⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 ho
+  obtain ⟨hoK, hoO⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
   have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) := by
     have := CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥K)
     exact Nat.coprime_two_left.1 this
@@ -67,7 +59,7 @@ theorem commute_of_mem_pPrimeCoreOf [Finite G] {K : Subgroup G} (hK : CFSG.IsQua
 
 theorem commute_of_mem_cSec [Finite G] {K : Subgroup G} (hK : CFSG.IsQuasisimple ↥K) {q : G}
     (hq : q ∈ centralizerSection K (pPrimeCoreOf 2 K)) : ∀ k ∈ K, q * k = k * q := by
-  have hperf : ⁅K, K⁆ = K := commutator_self_of_perfect' K hK.1
+  have hperf : ⁅K, K⁆ = K := LocalAnalysis.UniquenessCase.PartTwo.Seven.ksu3s_commutator_eq_self K hK.1
   set H : Subgroup G := zpowers q with hH
   have hHcs : H ≤ centralizerSection K (pPrimeCoreOf 2 K) := zpowers_le.2 hq
   have h1 : ⁅K, H⁆ ≤ pPrimeCoreOf 2 K := by
@@ -93,7 +85,7 @@ theorem commute_of_mem_cSec [Finite G] {K : Subgroup G} (hK : CFSG.IsQuasisimple
 theorem pumpUp_eq_self [Finite G] {u : G} {K : Subgroup G}
     (hKC : K ≤ centralizer ({u} : Set G)) (hK : IsPCompIn 2 (centralizer ({u} : Set G)) K) :
     pumpUp 2 K u = K ∧ IsPCompIn 2 K K := by
-  have hKK : IsPCompIn 2 K K := C3.Layer1.Bk.isPCompIn_of_le hK le_rfl hKC
+  have hKK : IsPCompIn 2 K K := C3.Layer1.Iv251.isPCompIn_of_le hK le_rfl hKC
   have hlayerK : pLayerOf 2 (K ⊓ centralizer ({u} : Set G)) = K := by
     rw [inf_eq_left.2 hKC]
     refine le_antisymm (sSup_le fun L hL => hL.1) (le_sSup hKK)
@@ -106,7 +98,7 @@ theorem pumpUp_eq_self [Finite G] {u : G} {K : Subgroup G}
   unfold pumpUp
   rw [hlayerK]
   refine le_antisymm (iSup₂_le fun g hg => ?_) ?_
-  · exact (Th2Tstar.map_conj_eq_of_mem_normalizer (hnorm hg)).le
+  · exact (map_conj_eq_self (hnorm hg)).le
   · exact le_iSup₂_of_le 1 (one_mem _) (by
       intro k hk
       exact ⟨k, hk, by simp⟩)
@@ -156,7 +148,7 @@ theorem sylow_Q_centralizer_of_terminal [Finite G] (hG : C3Hyp G) (hL34 : B_gen4
   have hQs2 : IsPGroup 2 ↥Qs := hQs.isPGroup
   have hCK_cs : centralizer (K : Set G) ≤ centralizerSection K (pPrimeCoreOf 2 K) := fun c hc =>
     C3.Layer1.Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (TwoThin.pPrimeCoreOf_le K)
+      (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hxQ : x ∈ T ⊓ CxK x K := ⟨h.x_mem_T, h.x_mem_CxK⟩
   have hxQs : x ∈ Qs := hQQs hxQ
   have hW : Qs ⊓ centralizer ({x} : Set G) = T ⊓ CxK x K :=
@@ -168,7 +160,7 @@ theorem sylow_Q_centralizer_of_terminal [Finite G] (hG : C3Hyp G) (hL34 : B_gen4
     rw [Subgroup.mem_bot] at this
     have := h.orderOf_x
     simp_all
-  obtain ⟨u, huQs, hu2, huc⟩ := exists_central_involution hQs2 hQsne
+  obtain ⟨u, huQs, hu2, huc⟩ := exists_central_involution_of_isPGroup hQs2 hQsne
   have hux : u ∈ T ⊓ CxK x K := by
     rw [← hW]
     exact ⟨huQs, mem_centralizer_singleton_iff.2 (huc x hxQs)⟩

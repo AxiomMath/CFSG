@@ -7,6 +7,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFourE9
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityModule
 public import CFSG.GroupTheory.CoprimeSectionStability
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndNat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -171,8 +173,8 @@ theorem hermSub_one_coreMod_five_equiv :
   have hcard4 : Nat.card (Fq 2) = 4 := by
     rw [GaloisField.card 2 2 (by norm_num)]
     norm_num
-  obtain ⟨ω, hω⟩ := CFSG.Quasithin.H13.OrthFour.f4_exists_omega (K := Fq 2) hcard4
-  have h4 := CFSG.Quasithin.H13.OrthFour.f4_pow_four (K := Fq 2) hcard4
+  obtain ⟨ω, hω⟩ := GLTheoremA.u42_exists_cube_root (K := Fq 2) hcard4
+  have h4 := pow_four_eq_self (k := Fq 2) hcard4
   obtain ⟨e', he'⟩ := CFSG.Quasithin.H13.OrthFour.exists_equiv_alt hω h4 hcard4
   let e : Matrix.SpecialLinearGroup (Fin 2) (Fq 2) ≃* alternatingGroup (Fin 5) :=
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 (Fq 2)).trans e'
@@ -228,14 +230,6 @@ private theorem a5_N₁_lt_N₀ (hN1le : N₁ ≤ N₀) (hidx : N₁.relIndex N�
   intro hEq
   rw [hEq, Subgroup.relIndex_self] at hidx
   omega
-
-omit [Finite G] in
-private theorem a5_N₀_le_normalizer_N₁ (hN1le : N₁ ≤ N₀)
-    (hcomm : ∀ x ∈ N₀, ∀ y ∈ N₀, ⁅x, y⁆ ∈ N₁) :
-    N₀ ≤ Subgroup.normalizer (N₁ : Set G) := by
-  rw [Subgroup.le_normalizer_iff_commutator_le_right, Subgroup.commutator_le]
-  intro x hx y hy
-  exact hcomm x hx y (hN1le hy)
 
 omit [Finite G] in
 private theorem a5_conj_mem_N₁ (hN1le : N₁ ≤ N₀)
@@ -693,7 +687,7 @@ theorem a5MinusModule : A5MinusModule := by
     a5_rho_d_ne_one hN1le h2grp hDN0 hDN1 hN₀norm hdD hd3 hdidx
   have hC_not_le : ¬ (N₀ ⊓ Subgroup.centralizer ({d} : Set G)) ≤ N₁ :=
     a5_centralizer_not_le hdidx hidx
-  obtain ⟨c, hc, hcN1⟩ := IsConcreteLE.not_le_iff_exists.mp hC_not_le
+  obtain ⟨c, hc, hcN1⟩ := not_le_iff_exists_mem_notMem.mp hC_not_le
   have hfix_exists : ∃ v : V, v ≠ 1 ∧ a5Rho hDN0 hDN1 ⟨d, hdD⟩ v = v :=
     a5_exists_fixed hDN0 hDN1 hdD hc hcN1
   have hGiso : Nonempty (↥(a5G' hDN0 hDN1) ≃* Matrix.SpecialLinearGroup (Fin 2) (Fq 2)) :=

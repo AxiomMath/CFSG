@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCoreIntrinsicActionStmt
 public import CFSG.Quasithin.H13.NQCoreSChainStmts
 public import CFSG.Quasithin.H13.NQCoreRadicalCentralizerProof
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -19,7 +20,7 @@ theorem quasithinOmegaOneCenter_le_reduced {T E : Subgroup G} (hT : quasithinIsS
     quasithinOmegaOneCenter T ≤ (primeReducedAggregate ↥E 2).map E.subtype := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcharP : CFSG.IsCharacteristicP 2 E := EscapingLocal.isCharacteristicP_of_charTwo hchar
+  have hcharP : CFSG.IsCharacteristicP 2 E := Ch3E213M.isCharacteristicP_of_charTwo hchar
   have hTs : IsPGroup 2 (T.subgroupOf E) :=
     hT.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTE).symm
   have hTi : ¬ 2 ∣ (T.subgroupOf E).index := fun hd =>

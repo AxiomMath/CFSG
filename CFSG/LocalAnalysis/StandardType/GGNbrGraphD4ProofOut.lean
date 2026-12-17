@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrGraphD4ProofKG
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4BstarRankTri
 public import CFSG.RankThree.PartOne.KFOUT3.Galois
 public import CFSG.RankThree.PartOne.KFOUT3.Torus
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -249,7 +250,7 @@ theorem card_inf_inner_le_nine {A : Subgroup (MulAut (Om8 K))} (hA : IsElemAbeli
     intro γ hγ
     apply conj_injective
     have h2 := hcomm α hαA _ hγ
-    rw [D4Rank.mulAut_mul_conj α γ] at h2
+    rw [aut_mul_conj α γ] at h2
     exact mul_right_cancel h2
   have h9 := card_le_nine_of_not_mem (hA.2 α hαA) hα hE hfix
   have heq : A ⊓ Inn (Om8 K) =
@@ -341,7 +342,7 @@ theorem largeEvenLabelAll_d4TrialityAutRank {lab : LargeEvenLabel} (ht : lab.tag
     (h4 : lab.rank = 4) (hn : 1 ≤ lab.n) :
     LargeEvenLabelAll lab fun _ _ I F => GGD4TrialityAutRank I F := by
   refine largeEvenLabelAll_omegaPlus ht (by omega) fun K _ _ _ hK => ?_
-  have : IsCyclic (K ≃+* K) := CFSG.RankThree.PartOne.KFOUT3.isCyclic_aut hn hK
+  have : IsCyclic (K ≃+* K) := RankThree.PartOne.Sec66T.isCyclic_ringAut hn hK
   rw [h4]
   exact NbrGraphD4.ggD4TrialityAutRank_omegaPlus
 

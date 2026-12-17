@@ -10,10 +10,6 @@ open Module CFSG.EvenSporadicStandard.HNRecog.Fpf
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-private lemma a₀_pow_five : (a₀ : A5) ^ 5 = 1 := by
-  have := pow_orderOf_eq_one a₀
-  rwa [orderOf_a₀] at this
-
 private lemma pow_mul_pow_comm (a : A5) (m n : ℕ) : a ^ m * a ^ n = a ^ n * a ^ m := by
   rw [← pow_add, ← pow_add, Nat.add_comm]
 
@@ -22,7 +18,7 @@ private lemma n₀_conj_a₀_pow (m : ℕ) : n₀ * a₀ ^ m * n₀⁻¹ = (a₀
 
 private lemma a₀_inv_pow (m : ℕ) (hm : m ≤ 5) : (a₀ ^ m)⁻¹ = a₀ ^ (5 - m) := by
   apply inv_eq_of_mul_eq_one_right
-  rw [← pow_add, Nat.add_sub_of_le hm, a₀_pow_five]
+  rw [← pow_add, Nat.add_sub_of_le hm, Fpf.a0_pow_five]
 
 omit [Finite V] in
 private lemma σ_conj (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (g h : A5 × A5) :
@@ -30,7 +26,7 @@ private lemma σ_conj (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (g h : A5 × A5)
   rw [← map_mul, ← map_inv, ← map_mul]
 
 omit [Finite V] in
-private lemma σ_mul_comm_apply (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (g h : A5 × A5)
+public lemma σ_mul_comm_apply (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (g h : A5 × A5)
     (hgh : g * h = h * g) (v : V) : σ g (σ h v) = σ h (σ g v) := by
   have h1 : σ g * σ h = σ h * σ g := by rw [← map_mul, ← map_mul, hgh]
   rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
@@ -61,7 +57,7 @@ omit [Finite V] in
 private lemma σ_alpha_pow_five (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) :
     (σ (a₀, 1)) ^ 5 = 1 := by
   have h1 : (((a₀, (1 : A5)) : A5 × A5) ^ 5) = 1 := by
-    ext <;> simp [a₀_pow_five]
+    ext <;> simp [Fpf.a0_pow_five]
   calc (σ (a₀, 1)) ^ 5 = σ (((a₀, (1 : A5)) : A5 × A5) ^ 5) := (map_pow σ _ _).symm
     _ = σ 1 := by rw [h1]
     _ = 1 := map_one σ
@@ -129,7 +125,7 @@ theorem exists_eigenData (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : StdHyp 
     exact hvk
   have hα5 : α ^ 5 = 1 := by
     have h1 : (((a₀, (1 : A5)) : A5 × A5) ^ 5) = 1 := by
-      ext <;> simp [a₀_pow_five]
+      ext <;> simp [Fpf.a0_pow_five]
     calc α ^ 5 = φ (a₀, 1) ^ 5 := rfl
       _ = φ (((a₀, (1 : A5)) : A5 × A5) ^ 5) := (map_pow φ _ _).symm
       _ = φ 1 := by rw [h1]
@@ -157,7 +153,7 @@ theorem exists_eigenData (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : StdHyp 
     intro w _ hw
     exact hα0 w (by simpa [α, hφ] using hw)
   have h4dvd : 4 ∣ finrank (ZMod 2) Fp :=
-    four_dvd_finrank_of_fixedFree α hα5 Fp hUα hfixα
+    Fpf.four_dvd_finrank_of_fixedFree_aux α hα5 Fp hUα hfixα
   have hFp_le : finrank (ZMod 2) Fp ≤ 8 := by
     have := Submodule.finrank_le Fp
     rwa [hS.finrank_eq] at this

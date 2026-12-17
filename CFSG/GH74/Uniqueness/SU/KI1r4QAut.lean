@@ -8,20 +8,14 @@ public meta import CFSG.GH74.Uniqueness.SU.KI1r4QAbs
 public import CFSG.GH74.Uniqueness.SU.KI1r4QAutInputs
 public meta import CFSG.GH74.Uniqueness.SU.KI1r4QAutInputs
 public import Certificates.Certificate5141
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Certificates.Kernel.UT3F4.Sound
 
 public section
 
 namespace CFSG.GH74.Uniqueness.SU.K.R4.Q64
 
 open Subgroup CFSG.GH74.Uniqueness.SU.SU5 CFSG.GH74.GLS.Bg.TwoGroups
-
-theorem prod_wordOf : ∀ g : L34Syl, ((wordOf g).map gen).prod = g := by decide +kernel
-
-theorem wordOf_one : wordOf 1 = [] := by decide
-
-theorem wordOf_gen : ∀ i, wordOf (gen i) = [i] := by decide
-
-theorem mem_allP : ∀ g : L34Syl, g ∈ allP := by decide +kernel
 
 theorem nodup_allP : allP.Nodup := by decide +kernel
 
@@ -40,7 +34,7 @@ theorem mem_candList (α : MulAut L34Syl) :
   have hmem : ∀ i, α (gen i) ∈ involList := fun i => by
     unfold involList
     rw [List.mem_filter]
-    exact ⟨mem_allP _, by simpa using hsq i⟩
+    exact ⟨Certificates.Kernel.UT3F4.mem_allP' _, by simpa using hsq i⟩
   have hfun : (fun i => α (gen i)) = ![α (gen 0), α (gen 1), α (gen 2), α (gen 3)] := by
     funext i; fin_cases i <;> rfl
   rw [hfun]
@@ -58,22 +52,13 @@ theorem mem_candList (α : MulAut L34Syl) :
   rw [List.mem_filter]
   exact ⟨hmem 3, by simpa using hc23⟩
 
-theorem key_check : ∀ t ∈ candList,
-    (∀ i, evalT wordOf t (evalT wordOf t (gen i)) = gen i) →
-    IsAutT allP gen wordOf t →
-    (allP.filter (fun g => evalT wordOf t g = g)).length = 8 →
-    (allP.filter (fun g => evalT wordOf t g = g ∧ g * g = 1)).length = 2 →
-    ∃ p ∈ pairList, IsAutT allP gen wordOf (mkS t p) ∧
-      ∀ i, evalT wordOf (mkS t p) (phiFun (gen i)) = evalT wordOf t (mkS t p i) :=
-  Certificates.certificate5141
-
 theorem exists_conj_phi (α : MulAut L34Syl) (hα : α * α = 1)
     (hfix : Nat.card {g // α g = g} = 8) (hfix2 : Nat.card {g // α g = g ∧ g * g = 1} = 2) :
     ∃ β : MulAut L34Syl, β * phi = α * β :=
-  exists_conj_of_check gen wordOf prod_wordOf wordOf_one wordOf_gen allP mem_allP nodup_allP phi
+  exists_conj_of_check gen wordOf Certificates.Kernel.UT3F4.prod_wordOf' Certificates.Kernel.UT3F4.wordOf_one' Certificates.Kernel.UT3F4.wordOf_gen' allP Certificates.Kernel.UT3F4.mem_allP' nodup_allP phi
     candList (fun α _ _ _ => mem_candList α)
     (fun t ht h0 h1 h2 h3 => by
-      obtain ⟨p, -, hp1, hp2⟩ := key_check t ht h0 h1 h2 h3
+      obtain ⟨p, -, hp1, hp2⟩ := Certificates.certificate5141 t ht h0 h1 h2 h3
       exact ⟨mkS t p, hp1, hp2⟩) α hα hfix hfix2
 
 section Extension
@@ -145,11 +130,6 @@ theorem alphaOf_mul_self (R : Subgroup H) (x : H) (hx2 : x * x = 1)
       _ = c.1 := by group⟩
   left_inv g := by simp
   right_inv c := by simp
-
-theorem card_sq_one_quaternion : Nat.card {q : QuaternionGroup 2 // q * q = 1} = 2 := by
-  classical
-  rw [Nat.card_eq_fintype_card]
-  decide
 
 theorem card_sq_one_of_mulEquiv {X : Type*} [Group X] (e : X ≃* QuaternionGroup 2) :
     Nat.card {c : X // c * c = 1} = 2 := by

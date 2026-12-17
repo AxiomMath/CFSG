@@ -1,26 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporNum
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1.SporRow
 
 open CFSG Assembly.LowTwoRank CatLeaf
-
-private lemma three_dvd_of_coprime {m d N : ℕ} (h : m * d = N) (hN : 3 ∣ N)
-    (hd : ¬ 3 ∣ d) : 3 ∣ m := by
-  have hcop : Nat.Coprime 3 d := (Nat.prime_three.coprime_iff_not_dvd).2 hd
-  rw [← h] at hN
-  exact hcop.dvd_of_dvd_mul_right hN
-
-private lemma three_dvd_of_sq_dvd {m d e N : ℕ} (h : m * d = N) (hd : 0 < d)
-    (hde : d ∣ e) (h3e : 3 ∣ e) (heN : e ^ 2 ∣ N) : 3 ∣ m := by
-  have h3d : 3 * d ∣ e * e := Nat.mul_dvd_mul h3e hde
-  have h3d2 : 3 * d ∣ e ^ 2 := by simpa [pow_two] using h3d
-  have h3dN : 3 * d ∣ N := h3d2.trans heN
-  rw [← h] at h3dN
-  exact Nat.dvd_of_mul_dvd_mul_right hd h3dN
 
 theorem three_dvd_of_classical {τ : StatedLieTag} {n p f m : ℕ}
     (ha : StatedLieAdmissible τ n p f)
@@ -66,7 +54,7 @@ theorem three_dvd_of_classical {τ : StatedLieTag} {n p f m : ℕ}
         simp only [lieOrderNumerator]
         have hmem : (2 : ℕ) ∈ Finset.Icc 2 n := Finset.mem_Icc.2 ⟨le_rfl, hn⟩
         exact Dvd.dvd.mul_left (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) hmem) _
-      exact (three_dvd_sq_sub_one hq).trans hfac
+      exact (rest_three_dvd_sq_sub_one hq).trans hfac
   ·
     simp only [StatedLieAdmissible] at ha
     obtain ⟨hp, hf, hn, -⟩ := ha
@@ -116,7 +104,7 @@ theorem three_dvd_of_classical {τ : StatedLieTag} {n p f m : ℕ}
           rw [ite_eq_left (even_two : Even (2 : ℕ))]
         rw [hf2] at hdvd
         exact Dvd.dvd.mul_left hdvd _
-      exact (three_dvd_sq_sub_one hq).trans hfac
+      exact (rest_three_dvd_sq_sub_one hq).trans hfac
   ·
     simp only [StatedLieAdmissible] at ha
     obtain ⟨hp, hf, hn, -⟩ := ha
@@ -128,7 +116,7 @@ theorem three_dvd_of_classical {τ : StatedLieTag} {n p f m : ℕ}
         have hmem : (1 : ℕ) ∈ Finset.Icc 1 n := Finset.mem_Icc.2 ⟨le_rfl, by omega⟩
         simpa using Dvd.dvd.mul_left
           (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) hmem) _
-      exact (three_dvd_sq_sub_one hq).trans hfac
+      exact (rest_three_dvd_sq_sub_one hq).trans hfac
     · intro hd
       have h32 : 3 ∣ 2 := hd.trans (Nat.gcd_dvd_left 2 (q - 1))
       norm_num at h32
@@ -143,7 +131,7 @@ theorem three_dvd_of_classical {τ : StatedLieTag} {n p f m : ℕ}
         have hmem : (1 : ℕ) ∈ Finset.Icc 1 n := Finset.mem_Icc.2 ⟨le_rfl, by omega⟩
         simpa using Dvd.dvd.mul_left
           (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) hmem) _
-      exact (three_dvd_sq_sub_one hq).trans hfac
+      exact (rest_three_dvd_sq_sub_one hq).trans hfac
     · norm_num
   ·
     simp only [StatedLieAdmissible] at ha
@@ -156,7 +144,7 @@ theorem three_dvd_of_classical {τ : StatedLieTag} {n p f m : ℕ}
         have hmem : (1 : ℕ) ∈ Finset.Icc 1 (n - 1) := Finset.mem_Icc.2 ⟨le_rfl, by omega⟩
         simpa using Dvd.dvd.mul_left
           (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) hmem) _
-      exact (three_dvd_sq_sub_one hq).trans hfac
+      exact (rest_three_dvd_sq_sub_one hq).trans hfac
     · intro hd
       have h34 : 3 ∣ 4 := hd.trans (Nat.gcd_dvd_left 4 (q ^ n - 1))
       norm_num at h34
@@ -171,7 +159,7 @@ theorem three_dvd_of_classical {τ : StatedLieTag} {n p f m : ℕ}
         have hmem : (1 : ℕ) ∈ Finset.Icc 1 (n - 1) := Finset.mem_Icc.2 ⟨le_rfl, by omega⟩
         simpa using Dvd.dvd.mul_left
           (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) hmem) _
-      exact (three_dvd_sq_sub_one hq).trans hfac
+      exact (rest_three_dvd_sq_sub_one hq).trans hfac
     · intro hd
       have h34 : 3 ∣ 4 := hd.trans (Nat.gcd_dvd_left 4 (q ^ n + 1))
       norm_num at h34

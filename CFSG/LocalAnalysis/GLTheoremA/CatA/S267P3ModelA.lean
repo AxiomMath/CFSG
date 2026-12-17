@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Quasithin.Vol2.KGFactC31Orb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -34,7 +37,7 @@ theorem P3Hyp.comm_of_mem_centMod (H : P3Hyp q S B) {b : Ω} (hb : b ∈ centMod
   have hmem : ⁅s, b⁆ ∈ S := by
     rw [commutatorElement_def, mul_assoc, mul_assoc]
     exact S.mul_mem hs (by rw [← mul_assoc]; exact H.normal.conj_mem _ (S.inv_mem hs) b)
-  have h2 := (S267.mem_glaPPrimeCoreOf_iff' (p := 3) (S := S) ⟨_, hmem⟩).1 h1
+  have h2 := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff (p := 3) (H := S) ⟨_, hmem⟩).1 h1
   rw [H.core, Subgroup.mem_bot] at h2
   have h3 : ⁅s, b⁆ = 1 := congrArg Subtype.val h2
   exact ((commutatorElement_eq_one_iff_mul_comm).1 h3).symm
@@ -45,22 +48,6 @@ theorem P3Hyp.eq_one_of_mem_centMod (H : P3Hyp q S B) (hZ : Subgroup.center ↥S
     Subtype.ext (H.comm_of_mem_centMod hc g.2).symm
   rw [hZ, Subgroup.mem_bot] at h
   exact congrArg Subtype.val h
-
-omit [Finite Ω] in
-theorem map_centralizer_eq {X : Type} [Group X] (φ : X →* Ω) (hφ : Function.Injective φ)
-    (A : Subgroup X) :
-    (Subgroup.centralizer (A : Set X)).map φ =
-      φ.range ⊓ Subgroup.centralizer ((A.map φ : Subgroup Ω) : Set Ω) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_iff.1 hx) a ha]
-  · rintro ⟨⟨x, rfl⟩, hy⟩
-    refine ⟨x, Subgroup.mem_centralizer_iff.2 fun a ha => hφ ?_, rfl⟩
-    rw [map_mul, map_mul]
-    exact (Subgroup.mem_centralizer_iff.1 hy) (φ a) ⟨a, ha, rfl⟩
 
 omit [Finite Ω] in
 private theorem mem_centralizer_sup {y : Ω} {H K : Subgroup Ω} (hH : ∀ h ∈ H, h * y = y * h)
@@ -80,20 +67,6 @@ private theorem inf_centralizer_sup {H K L : Subgroup Ω} (hHL : ∀ h ∈ H, �
   · rintro y ⟨hyL, hyK⟩
     exact ⟨hyL, mem_centralizer_sup (fun h hh => hHL h hh y hyL)
       (fun k hk => Subgroup.mem_centralizer_iff.1 hyK k hk)⟩
-
-omit [Finite Ω] in
-private theorem mem_normalizer_of_comm {g : Ω} {K : Subgroup Ω} (hg : ∀ k ∈ K, g * k = k * g) :
-    g ∈ Subgroup.normalizer (K : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hg y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have e : g * (g * y * g⁻¹) = g * y := by rw [hg _ hy]; group
-    rw [mul_left_cancel e] at hy
-    exact hy
 
 theorem concA_of_modelA (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X : Type} [Group X]
     [Finite X] (φ : X →* Ω) (hφ : Function.Injective φ) (hφS : φ.range = S) (hM : ModelA X) :
@@ -134,15 +107,15 @@ theorem concA_of_modelA (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
   have htS : φ t ∈ S := hφS ▸ ⟨t, rfl⟩
   have hSD : S ⊓ Subgroup.centralizer (D : Set Ω) =
       (Subgroup.centralizer (A₁ : Set X)).map φ := by
-    rw [hD, inf_centralizer_sup (fun b hb s hs => hB₀S b hb s hs), map_centralizer_eq φ hφ,
+    rw [hD, inf_centralizer_sup (fun b hb s hs => hB₀S b hb s hs), Quasithin.KGC31.map_centralizer_eq φ hφ,
       hφS]
   have hJE : Jφ ⊓ Subgroup.centralizer (E : Set Ω) =
       (J ⊓ Subgroup.centralizer (A₁₂ : Set X)).map φ := by
     rw [hE, inf_centralizer_sup (fun b hb s hs => hB₀S b hb s (hJS hs)),
-      Subgroup.map_inf_eq _ _ φ hφ, map_centralizer_eq φ hφ, ← inf_assoc,
+      Subgroup.map_inf_eq _ _ φ hφ, Quasithin.KGC31.map_centralizer_eq φ hφ, ← inf_assoc,
       inf_eq_left.2 (show Jφ ≤ φ.range from hφS ▸ hJS)]
   have hB'N : B' ≤ Subgroup.normalizer (Jφ : Set Ω) := by
-    refine sup_le (fun b hb => mem_normalizer_of_comm fun k hk => hB₀S b hb k (hJS hk)) ?_
+    refine sup_le (fun b hb => sec35_mem_normalizer_of_comm fun k hk => hB₀S b hb k (hJS hk)) ?_
     rintro _ ⟨a, ha, rfl⟩
     exact Subgroup.le_normalizer_map φ ⟨a, hAN ha, rfl⟩
   have hDcent : D ≤ Subgroup.centralizer (Jφ : Set Ω) := by
@@ -157,8 +130,8 @@ theorem concA_of_modelA (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
     constructor
     · intro hc
       obtain ⟨b₀, hb₀, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute (hcomm A) hb
-      have hb₀c : b₀ ∈ centModSubgroup 3 Jφ := centMod_iff.1 (centMod_of_mem_centralizer
+        mem_sup_of_comm (hcomm A) hb
+      have hb₀c : b₀ ∈ centModSubgroup 3 Jφ := centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
         (Subgroup.mem_centralizer_iff.2 fun j hj => (hB₀S b₀ hb₀ j (hJS hj)).symm))
       have hac : CentMod 3 Jφ (φ a) := by
         have e : φ a = b₀⁻¹ * (b₀ * φ a) := by group
@@ -170,7 +143,7 @@ theorem concA_of_modelA (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb₀)
         (Subgroup.mem_sup_right ⟨a, hax, rfl⟩)
     · intro hbD
-      exact centMod_of_mem_centralizer (hDcent hbD)
+      exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hDcent hbD)
   have hEl : GLAPLayer 3 (Jφ ⊓ Subgroup.centralizer (E : Set Ω)) ≠ ⊥ := by
     rw [hJE]
     exact CFSG.LocalAnalysis.GLTheoremA.I2611.glaPLayer_map_ne_bot Nat.prime_three φ hφ hlay
@@ -178,7 +151,7 @@ theorem concA_of_modelA (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
     apply le_antisymm
     · rintro b ⟨hb, hbC⟩
       obtain ⟨b₀, hb₀, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute (hcomm A) hb
+        mem_sup_of_comm (hcomm A) hb
       have haC : φ a ∈ centModSubgroup 3 S := by
         have e : φ a = b₀⁻¹ * (b₀ * φ a) := by group
         rw [e]
@@ -206,7 +179,7 @@ theorem concA_of_modelA (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
     exact this)
   have hB'T : B' ≤ Subgroup.normalizer ((Subgroup.zpowers (φ t) : Subgroup Ω) : Set Ω) := by
     intro b hb
-    refine mem_normalizer_of_comm fun k hk => ?_
+    refine sec35_mem_normalizer_of_comm fun k hk => ?_
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (hB'cent hb)) m).eq
   refine ⟨B', D, Jφ, hB'el, ⟨⟨hDB', by rw [hDc], by rw [hDc, hB'c]; norm_num⟩,

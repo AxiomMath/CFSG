@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherLinTwo
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -28,12 +29,8 @@ theorem isElemAbelian_P₀ : CFSG.Assembly.IsElemAbelian 3 P₀ ∧ Nat.card P�
       (blk_smul_fst_ne _))
     (commute_blk_blk _ _ (by decide) (by decide) (by decide) (by decide)).eq
 
-theorem card_SL5 : Nat.card SL(5, GaloisField 2 1) = 9999360 := by
-  rw [card_SL_gf2 (by norm_num)]
-  decide
-
 theorem factorization_card_SL5 : (Nat.card SL(5, GaloisField 2 1)).factorization 3 = 2 := by
-  rw [card_SL5, show (9999360 : ℕ) = 3 ^ 2 * 1111040 by norm_num,
+  rw [card_SL_five_two, show (9999360 : ℕ) = 3 ^ 2 * 1111040 by norm_num,
     Item434AltPerm.factorization_three_pow_mul 2 (by norm_num)]
 
 theorem closure_hyperCent_P₀ : Subgroup.closure (hyperCent P₀) = ⊤ := by
@@ -76,7 +73,7 @@ theorem gen_SL5 (h : Ctx434Core G A M Q) :
     exact closure_hyperCent_map_conj closure_hyperCent_P₀ g
   · rw [h27] at hPc
     have hd := Subgroup.card_subgroup_dvd_card P
-    rw [hPc, card_SL5] at hd
+    rw [hPc, card_SL_five_two] at hd
     norm_num at hd
 
 theorem false_of_L52

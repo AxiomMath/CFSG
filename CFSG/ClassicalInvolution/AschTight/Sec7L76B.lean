@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.E2StarTargets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -11,21 +15,9 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G]
 
-theorem comm_mem_symm {H : Subgroup G} {x y : G} (h : x * y * x⁻¹ * y⁻¹ ∈ H) :
-    y * x * y⁻¹ * x⁻¹ ∈ H := by
-  have e : y * x * y⁻¹ * x⁻¹ = (x * y * x⁻¹ * y⁻¹)⁻¹ := by group
-  rw [e]
-  exact H.inv_mem h
-
-theorem comm_mem_of_left_mem {H : Subgroup G} {x y : G} (hx : x ∈ H)
-    (hy : y ∈ Subgroup.normalizer (H : Set G)) : x * y * x⁻¹ * y⁻¹ ∈ H := by
-  have e : x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) := by group
-  rw [e]
-  exact H.mul_mem hx ((Subgroup.mem_normalizer_iff.mp hy _).mp (H.inv_mem hx))
-
 theorem comm_mem_of_right_mem {H : Subgroup G} {x y : G} (hy : y ∈ H)
     (hx : x ∈ Subgroup.normalizer (H : Set G)) : x * y * x⁻¹ * y⁻¹ ∈ H :=
-  comm_mem_symm (comm_mem_of_left_mem hy hx)
+  comm_mem_swap (comm_mem_of_mem hy hx)
 
 @[expose] def modCent (H N : Subgroup G) (hN : N ≤ Subgroup.normalizer (H : Set G))
     (s : Set G) : Subgroup G where
@@ -49,45 +41,14 @@ theorem mem_modCent_iff {H N : Subgroup G} {hN : N ≤ Subgroup.normalizer (H : 
     {x : G} : x ∈ modCent H N hN s ↔ x ∈ N ∧ ∀ y ∈ s, x * y * x⁻¹ * y⁻¹ ∈ H :=
   Iff.rfl
 
-theorem normalizer_le_normalizer_centralizer (W : Subgroup G) :
-    Subgroup.normalizer (W : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key : ∀ m ∈ Subgroup.normalizer (W : Set G), ∀ y ∈ Subgroup.centralizer (W : Set G),
-      m * y * m⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-    intro m hm y hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : m⁻¹ * w * m⁻¹⁻¹ ∈ W :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hm) w).mp hw
-    have h1 : m⁻¹ * w * m⁻¹⁻¹ * y = y * (m⁻¹ * w * m⁻¹⁻¹) :=
-      (Subgroup.mem_centralizer_iff.mp hy) _ hw'
-    calc w * (m * y * m⁻¹) = m * ((m⁻¹ * w * m⁻¹⁻¹) * y) * m⁻¹ := by group
-      _ = m * (y * (m⁻¹ * w * m⁻¹⁻¹)) * m⁻¹ := by rw [h1]
-      _ = m * y * m⁻¹ * w := by group
-  refine ⟨key n hn x, fun hx => ?_⟩
-  have := key n⁻¹ (Subgroup.inv_mem _ hn) _ hx
-  rwa [show n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x by group] at this
-
 theorem normalizer_le_normalizer_OCW [Finite G] (W : Subgroup G) :
     Subgroup.normalizer (W : Set G) ≤ Subgroup.normalizer ((OCW W : Subgroup G) : Set G) :=
-  fun _ hn => mem_normalizer_oddCoreOf_of_mem_normalizer (normalizer_le_normalizer_centralizer W hn)
-
-theorem mem_normalizer_sup {A B : Subgroup G} {n : G} (hA : n ∈ Subgroup.normalizer (A : Set G))
-    (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  rw [conjSub, Subgroup.map_sup, ← conjSub, ← conjSub, hA, hB]
+  fun _ hn => mem_normalizer_oddCoreOf_of_mem_normalizer (normalizer_le_normalizer_CE W hn)
 
 theorem normalizer_le_normalizer_sup_OCW [Finite G] (W : Subgroup G) :
     Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer ((W ⊔ OCW W : Subgroup G) : Set G) :=
-  fun _ hn => mem_normalizer_sup hn (normalizer_le_normalizer_OCW W hn)
-
-theorem OCW_le_normalizer (W : Subgroup G) : OCW W ≤ Subgroup.normalizer (W : Set G) :=
-  (oddCoreOf_le_self _).trans (Subgroup.centralizer_le_normalizer (W : Set G))
+  fun _ hn => mem_normalizer_sup_of_mem hn (normalizer_le_normalizer_OCW W hn)
 
 variable [Finite G]
 
@@ -105,12 +66,12 @@ theorem forall_comm_mem_of_generators {Ω : Set (Subgroup G)} {W : Subgroup G}
   have stepA : ∀ T ∈ DSet Ω W, MGrp Ω W ⊔ OCW W ≤ modCent (W ⊔ OCW W) _ le_rfl (T : Set G) := by
     intro T hT
     refine sup_le (iSup₂_le fun R hR r hr => ⟨hDN R hR hr, fun t ht => hcomm R hR T hT r hr t ht⟩)
-      fun x hx => ⟨hXN hx, fun t ht => comm_mem_of_left_mem (hXH hx) (hDN T hT ht)⟩
+      fun x hx => ⟨hXN hx, fun t ht => comm_mem_of_mem (hXH hx) (hDN T hT ht)⟩
   have stepB : MGrp Ω W ⊔ OCW W ≤
       modCent (W ⊔ OCW W) _ le_rfl ((MGrp Ω W ⊔ OCW W : Subgroup G) : Set G) := by
     refine sup_le (iSup₂_le fun R hR r hr => ⟨hDN R hR hr, fun y hy => ?_⟩)
-      fun x hx => ⟨hXN hx, fun y hy => comm_mem_of_left_mem (hXH hx) (hMN hy)⟩
-    exact comm_mem_symm ((stepA R hR hy).2 r hr)
+      fun x hx => ⟨hXN hx, fun y hy => comm_mem_of_mem (hXH hx) (hMN hy)⟩
+    exact comm_mem_swap ((stepA R hR hy).2 r hr)
   exact fun x hx y hy => (stepB hx).2 y hy
 
 omit [Finite G] in

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FactorwiseFixedLayer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -20,8 +21,8 @@ theorem isComponentOf_map_iff {f : G →* G'} (hf : Function.Injective f) {Q K :
     rw [AssemblyBPredicates.isQuasisimple_iff_native, AssemblyBPredicates.isQuasisimple_iff_native]
     exact (isQuasisimple_congr (Q.equivMapOfInjective f hf)).symm
   refine ⟨fun h => ⟨(map_le_map_iff_of_injective hf).1 h.1, ?_, hq.1 h.2.2⟩,
-    fun h => ⟨map_mono h.1, assembly_isSubnormal_map f h.2.1, hq.2 h.2.2⟩⟩
-  have := assembly_isSubnormal_comap f h.2.1
+    fun h => ⟨map_mono h.1, Assembly.IsSubnormal.map f h.2.1, hq.2 h.2.2⟩⟩
+  have := Assembly.IsSubnormal.comap f h.2.1
   rwa [Subgroup.comap_map_eq_self_of_injective hf,
     Subgroup.comap_map_eq_self_of_injective hf] at this
 
@@ -99,10 +100,6 @@ theorem isSolvable_iff_of_surjective_of_ker_le_center (f : G →* G') (hf : Func
       Subtype.ext (Subgroup.mem_center_iff.1 (hker b.2) a)
     exact Group.isSolvable_of_ker_le_range f.ker.subtype f (by rw [Subgroup.range_subtype])
 
-theorem isSolvable_congr (e : G ≃* G') : Group.IsSolvable G ↔ Group.IsSolvable G' :=
-  ⟨fun _ => Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective,
-    fun _ => Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective⟩
-
 end Solvable
 
 theorem derived_central_quotient_involution_fixed_layer_and_solvability [Finite T]
@@ -159,12 +156,12 @@ theorem derived_central_quotient_involution_fixed_layer_and_solvability [Finite 
     constructor
     · intro hQ
       have hQB₀ : Q ≤ B₀ := by
-        calc Q = ⁅Q, Q⁆ := (commutator_self_of_isQuasisimple hQ.2.2).symm
+        calc Q = ⁅Q, Q⁆ := (StandardType.commutator_self_eq_of_isQuasisimple hQ.2.2).symm
           _ ≤ ⁅B, B⁆ := commutator_mono hQ.1 hQ.1
           _ ≤ B₀ := hBB
-      exact isComponentOf_of_le hQ hQB₀ inf_le_left
+      exact Assembly.IsComponentOf.of_le_of_le hQ hQB₀ inf_le_left
     · intro hQ
-      exact ⟨hQ.1.trans inf_le_left, assembly_isSubnormal_trans hQ.2.1
+      exact ⟨hQ.1.trans inf_le_left, Assembly.IsSubnormal.trans hQ.2.1
         (CFSG.Assembly.IsSubnormal.step inf_le_left hB₀n (CFSG.Assembly.IsSubnormal.refl _)),
         hQ.2.2⟩
   have hlayerB : (layer B).map B.subtype = (layer B₀).map B₀.subtype := by
@@ -230,8 +227,8 @@ theorem derived_central_quotient_involution_fixed_layer_and_solvability [Finite 
   have hKc : K ≤ center H := inf_le_left.trans hK
   have hsolv : Group.IsSolvable B ↔ Group.IsSolvable C := by
     have h1 := isSolvable_iff_of_isMulCommutative_quotient hBab
-    have h2 := isSolvable_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : B₀ ≤ B))
-    have h3 := isSolvable_congr ((MulEquiv.subgroupCongr hB₀H).symm.trans
+    have h2 := isSolvable_iff_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (inf_le_left : B₀ ≤ B))
+    have h3 := isSolvable_iff_of_mulEquiv ((MulEquiv.subgroupCongr hB₀H).symm.trans
       ((fixedSubgroup bH).equivMapOfInjective H.subtype H.subtype_injective).symm)
     let f : fixedSubgroup bH →* I := (π.comp (fixedSubgroup bH).subtype).codRestrict I
       fun x => ⟨x, x.2, rfl⟩
@@ -248,7 +245,7 @@ theorem derived_central_quotient_involution_fixed_layer_and_solvability [Finite 
       exact Subtype.ext (Subgroup.mem_center_iff.1 (hK hxK) y)
     have h4 := isSolvable_iff_of_surjective_of_ker_le_center f hf hfker
     have hIC : I ≤ C := map_fixed_le hcomm
-    have h5 := isSolvable_congr (Subgroup.subgroupOfEquivOfLe hIC)
+    have h5 := isSolvable_iff_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hIC)
     have h6 := isSolvable_iff_of_isMulCommutative_quotient (N := I.subgroupOf C)
       hIab.toIsMulCommutative
     rw [h1, h2, h3, h4, ← h5, ← h6]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Center59
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Prop41
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5StdEven
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -53,7 +55,7 @@ theorem false_of_mem_zStarIn_component
   have hZn : ((zStarIn L).subgroupOf L).Normal := by
     have h1 : (zStarIn L).subgroupOf L = Open.fusionZStar L :=
       comap_map_eq_self_of_injective L.subtype_injective _
-    rw [h1, Sol78.fusionZStar_eq_comap]
+    rw [h1, GrS4.fusionZStar_eq_comap_pPrimeCore]
     exact Subgroup.Normal.comap inferInstance _
   have hZsyl : IsSylowTwoIn (S ⊓ L ⊓ zStarIn L) (zStarIn L) :=
     isSylowTwoIn_inf_of_isSubnormal hS₀ (map_subtype_le _) hZn.isSubnormal
@@ -102,8 +104,8 @@ theorem false_of_mem_zStarIn_component
     have hL'K : L' = K₁ := by
       rw [hL', pumpUp, gsFixedLayer_eq_of_le hK₁u hK₁p hK₁u]
       apply le_antisymm
-      · exact iSup₂_le fun g hg => (conjugate_eq_self (layerIn_le_normalizer hK₁u hK₁p hg)).le
-      · exact le_iSup₂_of_le 1 (one_mem _) (conjugate_one K₁).ge
+      · exact iSup₂_le fun g hg => (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (layerIn_le_normalizer hK₁u hK₁p hg)).le
+      · exact le_iSup₂_of_le 1 (one_mem _) (LiteratureLocal.conjugate_one' K₁).ge
     rw [hL'K] at hb'
     obtain ⟨hsF, hnF, hoF⟩ := fstar_facts hbase
     have : IsSimpleGroup G := hbase.1
@@ -143,7 +145,7 @@ theorem false_of_mem_zStarIn_component
     have hu2' : u * u = 1 := by rw [← pow_two, ← hu2, pow_orderOf_eq_one]
     have huv' : u * v = v * u := mem_centralizer_singleton_iff.mp (hL'v huL'')
     have hun : u ∉ zpowers v := fun h => by
-      rcases eq_one_or_eq_of_mem_zpowers' hv2' h with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv2' h with h | h
       · exact hu1 h
       · exact huv h
     obtain ⟨-, hcard⟩ := elemTwo_zpowers_sup hu2' (isElemTwo_zpowers hv2') (fun y hy => by

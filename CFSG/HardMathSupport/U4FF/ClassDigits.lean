@@ -3,40 +3,17 @@ module
 public import CFSG.HardMathSupport.U4FF.ClassComb
 public import Mathlib.Algebra.BigOperators.ModEq
 public import Mathlib.Combinatorics.Colex
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.U4FF
 
-theorem digits_sum_range_add_one (m : ℕ) : ∑ j ∈ Finset.range m, 2 ^ j + 1 = 2 ^ m := by
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ, pow_succ]
-    omega
-
 theorem digits_sum_lt_pow {m : ℕ} {C : Finset ℕ} (hC : C ⊆ Finset.range m) :
     ∑ j ∈ C, 2 ^ j < 2 ^ m := by
   have h1 : ∑ j ∈ C, 2 ^ j ≤ ∑ j ∈ Finset.range m, 2 ^ j := Finset.sum_le_sum_of_subset hC
-  have h2 := digits_sum_range_add_one m
+  have h2 := sum_range_two_pow m
   omega
-
-theorem digits_sum_lt_sub_one {m : ℕ} {C : Finset ℕ} (hC : C ⊆ Finset.range m)
-    (hne : C ≠ Finset.range m) : ∑ j ∈ C, 2 ^ j < 2 ^ m - 1 := by
-  obtain ⟨i, hi, hiC⟩ := Finset.exists_of_ssubset (Finset.ssubset_iff_subset_ne.mpr ⟨hC, hne⟩)
-  have h1 : ∑ j ∈ C, 2 ^ j ≤ ∑ j ∈ (Finset.range m).erase i, 2 ^ j :=
-    Finset.sum_le_sum_of_subset (fun j hj => Finset.mem_erase.mpr
-      ⟨fun h => hiC (h ▸ hj), hC hj⟩)
-  have h2 : ∑ j ∈ (Finset.range m).erase i, 2 ^ j + 2 ^ i = ∑ j ∈ Finset.range m, 2 ^ j :=
-    Finset.sum_erase_add _ _ hi
-  have h3 := digits_sum_range_add_one m
-  have h4 : 1 ≤ 2 ^ i := Nat.one_le_two_pow
-  omega
-
-theorem digits_eq_of_sum_eq {C C' : Finset ℕ} (h : ∑ j ∈ C, 2 ^ j = ∑ j ∈ C', 2 ^ j) :
-    C = C' := by
-  have h1 := congrArg (fun k => k.bitIndices.toFinset) h
-  simpa only [Finset.toFinset_bitIndices_sum_two_pow] using h1
 
 theorem exists_set_sum (m : ℕ) : ∀ e : ℕ, e < 2 ^ m →
     ∃ C : Finset ℕ, C ⊆ Finset.range m ∧ ∑ j ∈ C, 2 ^ j = e := by
@@ -88,7 +65,7 @@ theorem sum_ite_two_pow_eq_top_iff (m : ℕ) (g : ℕ → Bool) :
       ∑ j ∈ Finset.range m, (if g j then 0 else 2 ^ j) = 2 ^ m - 1 := by
     rw [← Finset.sum_add_distrib]
     simp only [hpt]
-    have h := digits_sum_range_add_one m
+    have h := sum_range_two_pow m
     omega
   have hz : ∑ j ∈ Finset.range m, (if g j then 0 else 2 ^ j) = 0 ↔
       ∀ j ∈ Finset.range m, g j = true := by
@@ -164,7 +141,7 @@ theorem digits_image_shift_eq {m d : ℕ} (hm : 1 ≤ m) {C : Finset ℕ}
             rw [← pow_mul, ← pow_add, Nat.mod_add_div, pow_add, mul_comm]
     have hsum : ∑ j ∈ C.image (fun i => (i + d) % m), 2 ^ j = ∑ j ∈ C, 2 ^ j :=
       Nat.ModEq.eq_of_lt_of_lt (hval.trans hmod)
-        (digits_sum_lt_sub_one hsub hne) (digits_sum_lt_sub_one hC hfull)
+        (sum_two_pow_lt hsub hne) (sum_two_pow_lt hC hfull)
     exact digits_eq_of_sum_eq hsum
 
 theorem digits_mem_shift_iff {m d : ℕ} (hm : 1 ≤ m) {C : Finset ℕ} (hC : C ⊆ Finset.range m)

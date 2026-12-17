@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRCert
-public import Certificates.Certificate22970
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4TShape
+import Certificates.Kernel.LocalComp.L34Idx.Glue
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4RIdxCertInputs
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_of_mem_zT0Tabs {ET : Array Tab} (hET : Enumerates T0 ET.toList) {
     intro g hg
     obtain ⟨j, hj, rfl⟩ := mem_wordSet_iff.mp hg
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    rw [allBelow_eq_true] at hzc
+    rw [KS.BfsReplay.allBelow_iff] at hzc
     have hj' : j < (wordTabs wT₀).size := by rw [size_wordTabs]; exact hj
     have h := (commT_iff hrep (tabRep_wordTabs wT₀ hj)).1 (hzc j hj')
     rw [getElem!_pos wT₀ j hj]
@@ -42,7 +43,7 @@ theorem exists_pos_r2Tabs {ER ES ZT : Array Tab} (hER : Enumerates R ER.toList)
     simp only [r2Tabs, Array.toList_filter, List.mem_filter, Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨getElem!_mem hk, ⟨?_, ?_⟩, ?_⟩
     · exact ((tabRep_powTab hrep 4).beq_iff TabRep.idTab).2 hy4
-    · rw [allBelow_eq_true]
+    · rw [KS.BfsReplay.allBelow_iff]
       intro i hi
       obtain ⟨z, hzT, hzrep, hzc⟩ := hZT _ (getElem!_mem hi)
       exact (commT_iff hrep hzrep).2 (hyZ z hzT hzc)
@@ -62,7 +63,7 @@ open CFSG.ComponentClassification.GrSLit.L34Facts GrS4
 theorem l34GraphCosetIndexFact :
     L34GraphCosetIndexFact := by
   intro y hyR y' hy'R _ _ hZc hy4 hy'4 hd4 hyS hy'S
-  have h := Certificates.certificate22970
+  have h := CertificateChecks.KernelLC.L34Idx.graphIdx_true
   unfold graphIdxOK at h
   set ER := enumBFS 42 gTabs 241920 with hER
   set ES := enumBFS 42 gensS 20160 with hES
@@ -72,7 +73,7 @@ theorem l34GraphCosetIndexFact :
     hy4 hyS fun z hz hzc => (hZc z hz hzc).1
   obtain ⟨j, hj, hjrep⟩ := exists_pos_r2Tabs (ER := ER.tabs) enumerates_R enumerates_S hZT hy'R
     hy'4 hy'S fun z hz hzc => (hZc z hz hzc).2
-  simp only [r2PairsOK, allBelow_eq_true, Bool.and_eq_true, Bool.or_eq_true,
+  simp only [r2PairsOK, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, Bool.or_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨hinv, h2⟩ := h i hi j hj
   have hirep' := tabRep_invTab_of_invOK hinv hjrep

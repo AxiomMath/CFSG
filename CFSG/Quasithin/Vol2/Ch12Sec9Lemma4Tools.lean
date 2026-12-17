@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Perm
 public import CFSG.Dihedral.Glauberman.DicksonMaxB
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -32,15 +34,11 @@ theorem not_seven_dvd {N Γ : Subgroup G} (hNΓ : N ≤ Γ) (h7 : ∀ g ∈ Γ, 
   obtain ⟨g, hg, hg7, hg1⟩ := exists_pow_seven hd
   exact hg1 (h7 g (hNΓ hg) hg7)
 
-theorem card_sl_three : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [card_sl_zmod_two]
-  decide
-
 theorem card_of_quot_sl3 {L : Subgroup G}
     (e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
     ∃ k, Nat.card L = 2 ^ k * 21 := by
   have h1 := (CFSG.pCore 2 ↥L).card_mul_index
-  rw [Subgroup.index, Nat.card_congr e.toEquiv, card_sl_three] at h1
+  rw [Subgroup.index, Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at h1
   obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
   exact ⟨a + 3, by rw [← h1, ha, pow_add]; ring⟩
 

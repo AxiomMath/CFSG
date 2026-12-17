@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmMain
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpNs
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitOmExcl
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,29 +30,23 @@ theorem map_centralizer (hφ : Function.Injective φ) (a : ↥Ω) :
   · rintro ⟨⟨y, rfl⟩, hy⟩
     exact ⟨y, hφ (by rw [map_mul, map_mul]; exact hy), rfl⟩
 
-theorem map_subtype_centralizer (a : ↥Ω) :
-    (Subgroup.centralizer ({a} : Set ↥Ω)).map Ω.subtype =
-      Ω ⊓ Subgroup.centralizer {(a : H)} := by
-  have := map_centralizer (φ := Ω.subtype) Ω.subtype_injective a
-  rwa [Subgroup.range_subtype] at this
-
 theorem isComponentOf_transport (hφ : Function.Injective φ) (a : ↥Ω) {L₁ : Subgroup G}
     (hL₁ : IsComponentOf L₁ (φ.range ⊓ Subgroup.centralizer {φ a})) :
     IsComponentOf ((L₁.comap φ).map Ω.subtype) (Ω ⊓ Subgroup.centralizer {(a : H)}) ∧
       (L₁.comap φ).map φ = L₁ := by
   rw [← map_centralizer hφ a] at hL₁
   obtain ⟨h1, h2⟩ := isComponentOf_comap_of_injective φ hφ hL₁
-  have h3 := isComponentOf_map_of_injective Ω.subtype Ω.subtype_injective h1
-  rw [map_subtype_centralizer] at h3
+  have h3 := E6ThreeModel.isComponentOf_map_of_injective Ω.subtype Ω.subtype_injective h1
+  rw [LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer] at h3
   exact ⟨h3, h2⟩
 
 theorem isComponentOf_transport' (hφ : Function.Injective φ) (a : ↥Ω) {L₂ : Subgroup H}
     (hL₂ : IsComponentOf L₂ (Ω ⊓ Subgroup.centralizer {(a : H)})) :
     IsComponentOf ((L₂.comap Ω.subtype).map φ) (φ.range ⊓ Subgroup.centralizer {φ a}) ∧
       (L₂.comap Ω.subtype).map Ω.subtype = L₂ := by
-  rw [← map_subtype_centralizer a] at hL₂
+  rw [← LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer a] at hL₂
   obtain ⟨h1, h2⟩ := isComponentOf_comap_of_injective Ω.subtype Ω.subtype_injective hL₂
-  have h3 := isComponentOf_map_of_injective φ hφ h1
+  have h3 := E6ThreeModel.isComponentOf_map_of_injective φ hφ h1
   rw [map_centralizer hφ a] at h3
   exact ⟨h3, h2⟩
 

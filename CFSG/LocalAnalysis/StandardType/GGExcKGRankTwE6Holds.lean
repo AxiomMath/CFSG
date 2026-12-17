@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGExcKnownGroups
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesIsogenyTwE6
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwistedTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,21 +53,6 @@ private theorem ktw_regime_arith (f : ℕ) (_hf : f ≠ 0) (p : ℕ) (hp : p.Pri
     rw [Nat.cast_sub ha, h1]; simp
   exact (ZMod.natCast_eq_zero_iff _ p).1 this
 
-private theorem ktw_isElemAbelian_comap {H H' : Type*} [Group H] [Group H'] {p : ℕ} (χ : H →* H')
-    (hχ : Function.Injective χ) {E : Subgroup H'} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap χ) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (hχ ?_)⟩⟩, fun x hx => hχ ?_⟩
-  · have h := congrArg Subtype.val (hE.1.1.1 ⟨χ x, x.2⟩ ⟨χ y, y.2⟩)
-    simpa only [map_mul, Subgroup.coe_mul] using h
-  · rw [map_pow, hE.2 _ hx, map_one]
-
-private theorem ktw_card_comap {H H' : Type*} [Group H] [Group H'] (χ : H →* H')
-    (hχ : Function.Injective χ) {E : Subgroup H'} (hER : E ≤ χ.range) :
-    Nat.card (E.comap χ) = Nat.card E := by
-  have h := Subgroup.card_map_of_injective (K := E.comap χ) hχ
-  rw [Subgroup.map_comap_eq_self hER] at h
-  exact h.symm
-
 section ExcCertTwE6Holds
 
 theorem ggExcKGRankTwE6_holds : GGExcKGRankTwE6 := by
@@ -98,7 +84,7 @@ theorem ggExcKGRankTwE6_holds : GGExcKGRankTwE6 := by
   have hcardE4 : p ^ 4 ≤ Nat.card E := by
     rw [hk]
     exact (Nat.pow_le_pow_iff_right hp.one_lt).mpr hk4
-  have hAel : IsElemAbelian p (E.comap χ) := ktw_isElemAbelian_comap χ hχinj hE
+  have hAel : IsElemAbelian p (E.comap χ) := ExcFrames.isElemAbelian_comap_frame χ hχinj hE
   have hAc : p ^ 4 ≤ Nat.card (E.comap χ) := by
     rw [ktw_card_comap χ hχinj hER]
     exact hcardE4

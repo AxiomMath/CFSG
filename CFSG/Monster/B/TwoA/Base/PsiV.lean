@@ -198,7 +198,7 @@ theorem Ehat_mul_self (e : Ehat) (h : qV (psiW e) = 0) : (e : Dfull) * e = 1 := 
   have hqq : q * q = 1 := (mul_self_eq_one_iff_qL q).2 h
   have e2 : (⟨rhoEquiv q, rhoEquiv_mem_Cgen hq⟩ : Cgen) * ⟨rhoEquiv q, rhoEquiv_mem_Cgen hq⟩ =
       1 := Subtype.ext (by
-        rw [Subgroup.coe_mul, ← rhoEquiv_mul, hqq, OneMemClass.coe_one, rhoEquiv_one'])
+        rw [Subgroup.coe_mul, ← rhoEquiv_mul, hqq, OneMemClass.coe_one, Short.rhoEquiv_one])
   change iotaD (kappa ⟨rhoEquiv q, rhoEquiv_mem_Cgen hq⟩) *
     iotaD (kappa ⟨rhoEquiv q, rhoEquiv_mem_Cgen hq⟩) = 1
   rw [← map_mul, ← map_mul, e2, map_one, map_one]

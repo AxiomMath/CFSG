@@ -365,3 +365,30 @@ theorem layer_eq_top_of_surjective {S T : Type*} [Group S] [Group T] [Finite S]
 end Semisimple
 
 end CFSG.LocalCores
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item21Res7Proof
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isPerfect_inSubgroup_layer (H : Subgroup G) :
+    Group.IsPerfect ↥(inSubgroup CFSG.layer H) := by
+  have : Group.IsPerfect ↥(CFSG.layer ↥H) := CFSG.LocalCores.layer_isPerfect
+  exact Group.IsPerfect.ofSurjective
+    (f := ((CFSG.layer ↥H).equivMapOfInjective H.subtype H.subtype_injective).toMonoidHom)
+    (MulEquiv.surjective _)
+
+end CFSG.RankThree.PartTwo.Sec21.Item21Res7Proof
+
+namespace CFSG.GH74.GLS.IVK.Prod3.LangF
+
+public theorem _root_.CFSG.WholeGroup.layer_eq_top_of_isQuasisimple {M : Type*} [Group M] (hM : IsQuasisimple M) : layer M = ⊤ :=
+  eq_top_iff.mpr (CFSG.LocalCores.component_le_layer
+    (K := (⊤ : Subgroup M))
+    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hM,
+      Subgroup.IsSubnormal.top⟩)
+
+end CFSG.GH74.GLS.IVK.Prod3.LangF

@@ -12,6 +12,8 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -102,7 +104,7 @@ theorem exists_EV (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
   have ha3 : a ^ 3 = 1 := hAe.2 a h.a_mem
   have hb3 : b ^ 3 = 1 := hAe.2 b hbA
   have hc3 : c ^ 3 = 1 := hAe.2 c h.mem_A
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   have hCA : A ⊓ thetaQuotCentralizer L = Subgroup.zpowers c := by
     have hset := Sec13.sectionCentralizer_eq_inf hAN
     rw [h.sectionCentralizer_eq] at hset
@@ -137,7 +139,7 @@ theorem exists_EV (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
   have hHA : Subgroup.zpowers c ⊔ Subgroup.zpowers a ≤ A :=
     sup_le (Subgroup.zpowers_le.mpr h.mem_A) (Subgroup.zpowers_le.mpr h.a_mem)
   obtain ⟨hHe, hHcard⟩ := Sec5.isElemAbelian_sup_zpowers (p := 3)
-    (isElemAbelian_zpowers hc3) hac ha3 (fun u hu => by
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3) hac ha3 (fun u hu => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
       exact (Commute.zpow_left (show Commute c a from hcomm c h.mem_A a h.a_mem) i).eq)
   have hH9 : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers a : Subgroup G) = 9 := by
@@ -166,7 +168,7 @@ theorem exists_EV (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
   have hE27 : Nat.card E = 27 := by rw [hE, hEcard, hH9]
   have hEA : E ≤ A := sup_le hHA (Subgroup.zpowers_le.mpr hbA)
   have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEA.trans hAN
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEe
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEe
   have hcE : c ∈ E :=
     Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers c))
   have haE : a ∈ E :=
@@ -258,7 +260,7 @@ theorem exists_frame (h45 : Sec4.Item4_5) (h : Hyp81 G A c L a) (h81 : Nat.card 
   have hEe := D.E_elem
   have hE27 := D.E_card
   have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEA.trans hAN
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEe
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEe
   have hcE := D.c_mem
   have haE := D.a_mem
   have hac := D.a_not_mem
@@ -327,7 +329,7 @@ theorem exists_frame (h45 : Sec4.Item4_5) (h : Hyp81 G A c L a) (h81 : Nat.card 
       apply hbmove
       exact mul_inv_eq_iff_eq_mul.mpr hmem.symm
     have hYN : E ≤ Subgroup.normalizer (Y : Set G) :=
-      Sec6.Res611Field.le_normalizer_commutator_of hET (fun g hg => Subgroup.le_normalizer hg)
+      le_normalizer_commutator_of hET (fun g hg => Subgroup.le_normalizer hg)
     have hYcard : Nat.card Y ∣ 4 := by
       rw [← hTcard]
       exact Subgroup.card_dvd_of_le hYT

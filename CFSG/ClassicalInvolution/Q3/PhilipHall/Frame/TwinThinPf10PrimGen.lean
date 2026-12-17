@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Prim
+import CFSG.Mathlib.Data.Finset.Defs
 
 public section
 
@@ -77,14 +78,6 @@ theorem exists_perm_pair (α β δ : Finset (Fin n)) (_hα : α.card = 4) (hβ :
     simpa using this
   · have := congrArg Prod.snd (hp x)
     simpa using this
-
-theorem swap_mem_iff {S : Finset (Fin n)} {x y : Fin n} (h : x ∈ S ↔ y ∈ S) (w : Fin n) :
-    Equiv.swap x y w ∈ S ↔ w ∈ S := by
-  by_cases hx : w = x
-  · subst hx; rw [Equiv.swap_apply_left]; exact h.symm
-  · by_cases hy : w = y
-    · subst hy; rw [Equiv.swap_apply_right]; exact h
-    · rw [Equiv.swap_apply_of_ne_of_ne hx hy]
 
 theorem map_eq_of_iff (p : Equiv.Perm (Fin n)) (s t : Finset (Fin n))
     (h : ∀ x, p x ∈ t ↔ x ∈ s) : s.map p.toEmbedding = t := by

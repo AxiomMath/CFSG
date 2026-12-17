@@ -40,10 +40,10 @@ theorem le_of_sub_mem {ρ : G →* Module.End (ZMod 2) W} {z : G} (hz : z ^ 3 = 
   rw [hzzp, hzp] at hs
   have h1 : p + ρ z q = 0 := by
     have e : p + (p + q) + (p + q + ρ z q) = (p + ρ z q) + ((p + p) + (q + q)) := by abel
-    rw [e, K57StepB.add_self_eq_zero, K57StepB.add_self_eq_zero, add_zero, add_zero] at hs
+    rw [e, ZModModule.add_self, ZModModule.add_self, add_zero, add_zero] at hs
     exact hs
   have h2 : p = ρ z q := by
-    calc p = (p + ρ z q) + ρ z q := by rw [add_assoc, K57StepB.add_self_eq_zero, add_zero]
+    calc p = (p + ρ z q) + ρ z q := by rw [add_assoc, ZModModule.add_self, add_zero]
       _ = ρ z q := by rw [h1, zero_add]
   rw [h2]
   exact hPz q hq

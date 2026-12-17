@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32A716b
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -8,15 +11,6 @@ namespace CFSG.Quasithin.H13.L32A
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
-
-theorem zpow_eq_one_or_self {M : Type*} [Group M] {x : M} (hx : x ^ 2 = 1) (n : ℤ) :
-    x ^ n = 1 ∨ x ^ n = x := by
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h0
-  · left
-    rw [← Int.emod_add_mul_ediv n 2, h0, zero_add, zpow_mul, zpow_two, ← sq, hx, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv n 2, h0, zpow_add, zpow_one, zpow_mul, zpow_two, ← sq, hx, one_zpow,
-      mul_one]
 
 namespace Ctx7153
 
@@ -75,7 +69,7 @@ theorem fixV_y {c y : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V)}
   have hle : Wsub h V ≤ fixV (Subgroup.zpowers (ρ (QuotientGroup.mk' _ r))) := by
     intro w hw
     obtain ⟨v, hvU, hvV, rfl⟩ := exists_clsU_of_mem_Wsub h hVU hw
-    rw [HeisMod.mem_fixV_zpowers, QuotientGroup.mk'_apply, hρ, rhoDot_mk, rhoH_clsU_eq_iff]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, QuotientGroup.mk'_apply, hρ, rhoDot_mk, rhoH_clsU_eq_iff]
     exact comm_mem_of_R1 hF (by rw [l1_eq_L₁Of]; exact hrR) hvV
   have hcard : Nat.card (fixV (Subgroup.zpowers (ρ (QuotientGroup.mk' _ r)))) = 4 := by
     rw [hfix, h4c]
@@ -97,7 +91,7 @@ theorem cent_q : ∀ u ∈ fsuU T V,
   have huU : u ∈ conjClosure V (hz T V) := E.fsuU_eq ▸ hu
   have hmem : clsU hF.toHypF91 huU ∈
       fixV (Subgroup.zpowers (rhoDot hF.toHypF91 (QuotientGroup.mk' _ q))) := by
-    rw [HeisMod.mem_fixV_zpowers, QuotientGroup.mk'_apply, rhoDot_mk, rhoH_clsU_eq_iff]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, QuotientGroup.mk'_apply, rhoDot_mk, rhoH_clsU_eq_iff]
     exact hqu q hqQ
   rw [hfix] at hmem
   obtain ⟨v, hvU, hvV, hve⟩ := exists_clsU_of_mem_Wsub hF.toHypF91 (le_conjClosure V _) hmem
@@ -119,7 +113,7 @@ theorem ualpha_eq {γ γ' : F8.Geom T L (hz T V)} {g k : ↥((L ⊔ T) ⊔ hz T 
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have h := E.S.hyp
   have h2 := E.relIndex_uα hF N
-  rw [A4.relIndex_sup_eq_of_le_normalizer' (N.uα_le_normalizer h hF)] at h2
+  rw [relIndex_sup_of_le_normalizer_ctl (N.uα_le_normalizer h hF)] at h2
   have hAR : Quasithin.conjSub (k : G) (F8.Uγ V (hz T V) (g : G)) ≤
       pCoreOf 2 (l1 T L V ⊔ T) := by
     rw [← l1_eq_L₁Of]
@@ -253,7 +247,7 @@ theorem comm_ualpha :
         obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hxA
         rw [← hn]
         have hsq : (y ^ 2) ^ 2 = 1 := by rw [sq]; exact hy22
-        exact zpow_eq_one_or_self hsq n
+        exact zpow_sq_eq hsq n
       rcases hxo with h0 | h0
       · rw [hcls, h0, map_one, MulAut.one_apply, mul_inv_cancel]
         exact Subgroup.one_mem _
@@ -280,7 +274,7 @@ theorem comm_ualpha :
       exact ⟨_, e, rfl⟩
     rw [← hn] at hs1 ⊢
     have hsq : (y ^ 2) ^ 2 = 1 := by rw [sq]; exact hy22
-    rcases zpow_eq_one_or_self hsq n with h0 | h0
+    rcases zpow_sq_eq hsq n with h0 | h0
     · exact absurd h0 hs1
     · exact h0
   have hge : V ≤ ⁅fsuU T V, Quasithin.conjSub (k : G) (F8.Uγ V (hz T V) (g : G))⁆ ⊔

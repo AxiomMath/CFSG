@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OILh
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OILf
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -130,7 +132,7 @@ theorem outer_fus_L4 (F : Type) [Field F] [Fintype F] {p f : ℕ} (hp : p.Prime)
   have hβ := conj_beta_eq R (SpecialLinearGroup.toGL D) (rowOHom δ ψ g) hD
   rw [conjAut_toGL] at hβ
   refine ⟨χ (proj 4 F D), ?_⟩
-  rw [← CSL.mul_conj_mul_inv, hφC, ← hr]
+  rw [← Fischer.mul_conj_mul_inv, hφC, ← hr]
   calc (χ * MulAut.conj (proj 4 F D) * χ⁻¹)⁻¹ * (χ * (conjAut 4 F R⁻¹ * dualAut 4 F) * χ⁻¹) *
         (χ * MulAut.conj (proj 4 F D) * χ⁻¹)
       = χ * ((MulAut.conj (proj 4 F D))⁻¹ * (conjAut 4 F R⁻¹ * dualAut 4 F) *

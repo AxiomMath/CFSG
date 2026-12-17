@@ -264,8 +264,8 @@ theorem hasBLift_of_le_map_centralizer {E : Subgroup (H ⧸ oddCore H)}
     have hn : c⁻¹ * y ∈ oddCore H := by
       rw [← QuotientGroup.ker_mk' (oddCore H), MonoidHom.mem_ker, map_mul, map_inv, ← hπ, hcy,
         inv_mul_cancel]
-    have := mul_mem (mem_sup_left ⟨hcY, hc⟩ : c ∈ (Y ⊓ C) ⊔ oddCore H)
-      (mem_sup_right hn : c⁻¹ * y ∈ (Y ⊓ C) ⊔ oddCore H)
+    have := mul_mem (Subgroup.mem_sup_left ⟨hcY, hc⟩ : c ∈ (Y ⊓ C) ⊔ oddCore H)
+      (Subgroup.mem_sup_right hn : c⁻¹ * y ∈ (Y ⊓ C) ⊔ oddCore H)
     rwa [mul_inv_cancel_left] at this
   have hsolv : Group.IsSolvable (oddCore H) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd

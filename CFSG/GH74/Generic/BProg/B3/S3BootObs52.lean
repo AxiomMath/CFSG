@@ -34,7 +34,7 @@ theorem exists_obs52_of_isElementaryAbelian {B : Subgroup G} (hBel : CFSG.IsElem
     obtain ⟨hD₀B, hD₀el, hD₀rk⟩ := hD₀
     obtain ⟨D, hDD₀, hDcard⟩ := Th2Sig6.exists_sub_card hD₀el (k := 3) hD₀rk
     have hDB : D ≤ B := hDD₀.trans hD₀B
-    have hDel : CFSG.IsElementaryAbelian 2 ↥D := Th2Sig6.isElementaryAbelian_of_le hBel hDB
+    have hDel : CFSG.IsElementaryAbelian 2 ↥D := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hDB
     have hDrk : pRank 2 ↥D = 3 := CFSG.pRank_eq_of_card_eq_pow one_lt_two hDcard
     obtain ⟨-, hDsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hDel
     have hb2 : orderOf b = 2 := orderOf_eq_prime (by rw [sq]; exact hBsq b hbB) hb1
@@ -43,7 +43,7 @@ theorem exists_obs52_of_isElementaryAbelian {B : Subgroup G} (hBel : CFSG.IsElem
     set Y : Subgroup G := AG D ⊓ H with hYdef
     have hY : ∀ d ∈ D, d ≠ 1 → Y ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G)) :=
       fun d hd hd1 => inf_le_left.trans (iInf₂_le d ⟨hd, hd1⟩)
-    obtain ⟨c, hc, hcn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨c, hc, hcn⟩ := not_le_iff_exists_mem_notMem.mp hnle
     have hcY : c ∈ Y := ⟨Th2Sig6.AG_anti hDD₀ hc.1, hc.2⟩
     have hN1 : (Y.subgroupOf H).map (piBar b) ≠ ⊥ := by
       intro h
@@ -69,7 +69,7 @@ theorem exists_obs52_of_isElementaryAbelian {B : Subgroup G} (hBel : CFSG.IsElem
     obtain ⟨hD₀B, hD₀el, hD₀rk⟩ := hD₀
     obtain ⟨D, hDD₀, hDcard⟩ := Th2Sig6.exists_sub_card hD₀el (k := 2) hD₀rk
     have hDB : D ≤ B := hDD₀.trans hD₀B
-    have hDel : CFSG.IsElementaryAbelian 2 ↥D := Th2Sig6.isElementaryAbelian_of_le hBel hDB
+    have hDel : CFSG.IsElementaryAbelian 2 ↥D := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hDB
     have hDrk : pRank 2 ↥D = 2 := CFSG.pRank_eq_of_card_eq_pow one_lt_two hDcard
     obtain ⟨-, hDsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hDel
     have hb2 : orderOf b = 2 := orderOf_eq_prime (by rw [sq]; exact hBsq b hbB) hb1

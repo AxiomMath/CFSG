@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicDefs
 public import CFSG.LocalAnalysis.OddStandard.GlueL34
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Suz
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitTripleBranch
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -27,7 +28,7 @@ theorem card_sylow_centralizer_eq_two_of_suz
     ⟨inferInstance, hnonab, hK, CFSG.IsStandardSubgroup.standardComponentIsStandard hA⟩
   have hrow := (EvenSporadicStandard.HypOne.Suz.fullRowData_of_isSporadic hSuz).rowData
   have h7 : 7 ∣ Nat.card G := by
-    have hdvd := OddStandard.GlueL34.card_quotient_center_dvd A
+    have hdvd := fstd_cq_dvd_card A
     obtain ⟨e⟩ := hSuz
     have hcard : Nat.card (↥A ⧸ center ↥A) = 448345497600 :=
       (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Suz.card_Suz

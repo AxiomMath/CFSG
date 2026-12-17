@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResIFixJ
 public import CFSG.LocalAnalysis.StandardType.GGResILineInputs
 public import CFSG.LocalAnalysis.StandardType.GGResIQEight
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -34,14 +35,14 @@ theorem ggDichotomy_step (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) {G : T
   have hpJ : p ∣ Nat.card J := hP G p B x L D J hI hDJ
   have hJJ : ⁅J, J⁆ = J :=
     commutator_self_eq_of_isQuasisimple hDJ.1.2.2.2.2.2.1.2.2
-  have hBsL : Bs ≤ normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hInn.1
+  have hBsL : Bs ≤ normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hInn.1
   have hBsJ : Bs ≤ normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hcomm hBsB.1 hDJ.1 hBsL
   have hEBs : ggFixG Bs t ≤ Bs := Subgroup.map_subtype_le _
   have hT : CFSG.Open.lBalanceIsPComponent p (centralizer (ggFixG Bs t : Set G)) Jt :=
     (CatalogueBAlternating.pComponent_subgroupOf_iff_lBalance p _ Jt hJC).mp hpc
   have hKGroup : CFSG.Open.lBalanceIsKGroup ↥(centralizer ({d} : Set G)) :=
-    lBalanceIsKGroup_of_kProper hKP (centralizer_singleton_ne_top_of_isSimpleGroup hnab hd1)
+    lBalanceIsKGroup_of_kProper hKP (centralizer_ne_top hnab hd1)
   have hBsd : Bs ≤ centralizer ({d} : Set G) := fun b hb =>
     mem_centralizer_singleton_iff.mpr (hcomm b hb d (hEBs hdE))
   have hBsX := GGDichotomy.le_normalizer_of_pComponent hBsd hX hJX hJJ hpJ hBsJ
@@ -122,7 +123,7 @@ theorem ggResI_line_exit (hLB : GGLBalanceInput) (hSP : GGStdSubPrimeInput)
   obtain ⟨hDfix, hI1⟩ := ggResI_fixJ_le_D hH ι hφ (fun j _ => hr (some j)) hdim hJ hindJ
   have hαx : ∀ i : Λ, α (some i) (ι (Additive.ofMul ⟨x, hxBs⟩)) = 0 := fun i =>
     ggResI_alpha_eq_zero_of_refl ι (hφ (some i)) (hr (some i))
-      ((ggLin_fix_iff (p := p) ι _ _).mp (ggResI_automizer_fix hxBs hLx (φ (some i))
+      ((ggLin_fix_iff (p := p) ι _ _).mp (ggResII_automizer_fix hxBs hLx (φ (some i))
         (hAL ▸ Subgroup.subset_closure ⟨i, rfl⟩)))
   set dB : ↥Bs := Additive.toMul (ι.symm z) with hdB
   have hιd : ι (Additive.ofMul dB) = z := by simp [hdB]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1ShortOmMS1
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1ShortOmMS2
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.ClassicalGroups.Orthogonal.Models
+import CFSG.Shared.LieType.Universal.Spin.Twisted.Frame
 
 public section
 
@@ -57,7 +58,7 @@ theorem rckSOmM_pCore_le [Finite K] [CharP K 2] (hirr : ∀ t : K, t ^ 2 + b * t
   refine rckSOmM_pCore_le_of_eichler hQ (spinAction (quadMinus m K b c))
     (rckSOmM_spinAction_injective hirr) ?_ ?_ (quadMinus_minusVec m b c i s) ?_
     (polar_minusVec_planeVec m b c i s p) ?_
-    (rckSOmM_spinAction_twShortRoot_eq_eichler hirr i s p)
+    (ClassicalInvolution.ModelFacts.OrthAut.spinAction_twShortRoot_eq_eichler hirr i s p)
   · intro g
     have hle : (spinAction (quadMinus m K b c)).range ≤ elementaryGroup (quadMinus m K b c) :=
       range_spinAction_le_elementaryGroup hQ

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Center
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransvModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,13 +13,6 @@ open CFSG Subgroup CFSG.PSL3Four CFSG.ComponentClassification.PSL3Four
 open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34
 
 variable {G : Type} [Group G]
-
-theorem exists_odd_pow [Finite G] (g : G) : ∃ b : ℕ, Odd (orderOf (g ^ (2 ^ b))) := by
-  obtain ⟨b, m, hm, hbm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨b, ?_⟩
-  rw [orderOf_pow_of_dvd (by positivity) (hbm ▸ dvd_mul_right _ _), hbm,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
 
 theorem exists_pow_mul_self_eq {f : G} (hf : Odd (orderOf f)) : ∃ n : ℕ, (f * f) ^ n = f := by
   obtain ⟨m, hm⟩ := hf

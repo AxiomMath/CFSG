@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,10 +16,6 @@ namespace SBc17
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_pCoreOf {J : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (J : Set G))
-    {y : G} (hy : y ∈ pCoreOf 2 J) : g * y * g⁻¹ ∈ pCoreOf 2 J :=
-  (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_pCoreOf 2 J hg) y).mp hy
-
 @[expose] def cMod (J : Subgroup G) : Subgroup G where
   carrier := {c | c ∈ Subgroup.normalizer (J : Set G) ∧ ∀ x ∈ J, ⁅x, c⁆ ∈ pCoreOf 2 J}
   one_mem' := ⟨one_mem _, fun x _ => by simp [one_mem]⟩
@@ -29,7 +26,7 @@ theorem conj_mem_pCoreOf {J : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalize
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact mul_mem (ha' x hx) (conj_mem_pCoreOf ha (hb' x hx))
+    exact mul_mem (ha' x hx) (LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf ha (hb' x hx))
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨inv_mem ha, fun x hx => ?_⟩
@@ -37,7 +34,7 @@ theorem conj_mem_pCoreOf {J : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalize
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact conj_mem_pCoreOf (inv_mem ha) (inv_mem (ha' x hx))
+    exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (inv_mem ha) (inv_mem (ha' x hx))
 
 theorem mem_cMod {J : Subgroup G} {c : G} :
     c ∈ cMod J ↔ c ∈ Subgroup.normalizer (J : Set G) ∧ ∀ x ∈ J, ⁅x, c⁆ ∈ pCoreOf 2 J :=
@@ -54,7 +51,7 @@ theorem normalizer_le_normalizer_cMod (J : Subgroup G) :
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact conj_mem_pCoreOf hg (hc.2 _ hx')
+    exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf hg (hc.2 _ hx')
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro c
@@ -89,24 +86,12 @@ theorem exists_five_not_mem_innerSub {K J : Subgroup G}
   push Not at hcon
   exact h (hgen.trans ((Subgroup.closure_le _).mpr fun x hx => hcon x hx.1 hx.2))
 
-theorem exists_pow_mul_eq {C : Subgroup G} {g c : G} (hg : g ∈ Subgroup.normalizer (C : Set G))
-    (hc : c ∈ C) (m : ℕ) : ∃ c' ∈ C, (g * c) ^ m = g ^ m * c' := by
-  induction m with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ m ih =>
-    obtain ⟨c', hc', h⟩ := ih
-    have h1 : g⁻¹ * c' * g⁻¹⁻¹ ∈ C := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) c').mp hc'
-    rw [inv_inv] at h1
-    refine ⟨g⁻¹ * c' * g * c, mul_mem h1 hc, ?_⟩
-    rw [pow_succ (g * c), h, pow_succ g]
-    group
-
 theorem mem_cMod_of_orderOf_five [Finite G] {J : Subgroup G} (hno : ∀ a ∈ J, orderOf a ≠ 5)
     {k : G} (hk5 : orderOf k = 5) (hk : k ∈ innerSub J) : k ∈ cMod J := by
   obtain ⟨j, hj, c, hc, rfl⟩ := mem_innerSub_iff.mp hk
   have hjN : j ∈ Subgroup.normalizer (cMod J : Set G) :=
     normalizer_le_normalizer_cMod J (Subgroup.le_normalizer hj)
-  obtain ⟨c', hc', h⟩ := exists_pow_mul_eq hjN hc 5
+  obtain ⟨c', hc', h⟩ := exists_pow_mul_eq_pow_mul hjN hc 5
   have h1 : (j * c) ^ 5 = 1 := by
     have := pow_orderOf_eq_one (j * c)
     rwa [hk5] at this

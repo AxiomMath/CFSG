@@ -144,7 +144,7 @@ theorem conjSub_omegaNbrGen_of_conjSub_eq (hcl : ConjInvariant Ω) {b : G}
 omit [Finite G] in
 theorem omegaNbrGen_le_sigmaNorm (hcl : ConjInvariant Ω) (hK : K ∈ Ω) :
     omegaNbrGen Ω K ≤ sigmaNorm Ω K :=
-  iSup₂_le fun _ hM => s26_le_sigmaNorm_of_mem_dComp hcl hK (mem_dComp_of_mem_omegaNbr hM)
+  iSup₂_le fun _ hM => T7A.le_sigmaNorm_of_mem_dComp hcl hK (T7A.mem_dComp_of_mem_omegaNbr hM)
 
 end Section
 

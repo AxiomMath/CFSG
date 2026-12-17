@@ -37,10 +37,10 @@ theorem isCycle_shiftPerm (q : ℕ) (hq : 2 ≤ q) [NeZero q] : (shiftPerm q).Is
   exact isCycle_finRotate
 
 theorem support_shiftPerm (q : ℕ) (hq : 2 ≤ q) [NeZero q] :
-    (shiftPerm q).support = Finset.univ := by
+    (shiftPerm q).supportFinset = Finset.univ := by
   obtain ⟨n, rfl⟩ : ∃ n, q = n + 2 := ⟨q - 2, by omega⟩
   rw [shiftPerm_eq_finRotate]
-  exact support_finRotate
+  exact supportFinset_finRotate
 
 noncomputable def factorLinearActOn {L : Type u} [Group L] {W : Type u} [AddCommGroup W]
     (p : ℕ) [Module (ZMod p) W] (B : Subgroup L)

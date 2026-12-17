@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970API
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -24,29 +25,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-/-- `O_π(G)` is normal. -/
-public theorem piCore_normal_local {G : Type u} [Group G] [Finite G]
-    (π : Set ℕ) : (piCore π G).Normal := by
-  refine ⟨?_⟩
-  intro n hn g
-  change n ∈ sSup (normalPiSubgroups (G := G) π) at hn
-  rw [sSup_eq_iSup', Subgroup.iSup_eq_closure] at hn
-  have hgen : ∀ y : G,
-      y ∈ ⋃ N : {N : Subgroup G // N ∈ normalPiSubgroups (G := G) π},
-        (N.1 : Set G) → g * y * g⁻¹ ∈ piCore π G := by
-    intro y hy
-    rcases (Set.mem_iUnion).1 hy with ⟨N, hN⟩
-    have hNnorm : (N : Subgroup G).Normal := N.2.1
-    have hy' : g * y * g⁻¹ ∈ (N : Subgroup G) := hNnorm.conj_mem y hN g
-    exact Subgroup.mem_sSup_of_mem N.2 hy'
-  refine Subgroup.closure_induction'' hgen ?_ ?_ ?_ hn
-  · intro y hy
-    simpa [mul_assoc] using (piCore π G).inv_mem (hgen y hy)
-  · simp
-  · intro a b _ _ ha hb
-    simpa [mul_assoc, mul_left_comm, mul_right_comm] using
-      (piCore π G).mul_mem ha hb
 
 /-- `O_q(H) ≤ O_π(F(H))` whenever `q ∈ π`. -/
 public theorem qCoreOf_le_piCoreOf_fittingSubgroupOf
@@ -142,7 +120,7 @@ public theorem fittingSubgroupOf_le_sup_piCoreOf_compl
   let F : Subgroup G := fittingSubgroupOf H
   have hFnil : Group.IsNilpotent (↥F) := by
     dsimp [F]
-    exact fittingSubgroupOf_isNilpotent H
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent H
   have : Group.IsNilpotent (↥F) := hFnil
   have hFtop : fittingSubgroup (↥F) = ⊤ := by
     apply le_antisymm le_top
@@ -180,33 +158,6 @@ public theorem fittingSubgroupOf_eq_sup_piCoreOf_compl
   · exact fittingSubgroupOf_le_sup_piCoreOf_compl H π
   · exact sup_le (piCoreOf_le (fittingSubgroupOf H) π)
       (piCoreOf_le (fittingSubgroupOf H) πᶜ)
-
-/-- Two subgroups with disjoint prime divisors have coprime orders. -/
-private theorem natCard_coprime_of_primeDivisors_compl
-    {G : Type u} [Group G] [Finite G] (K L : Subgroup G) (π : Set ℕ)
-    (hKπ : ∀ q : ℕ, q ∈ (Nat.card (↥K)).primeFactors → q ∈ π)
-    (hLπ : ∀ q : ℕ, q ∈ (Nat.card (↥L)).primeFactors → q ∈ πᶜ) :
-    Nat.Coprime (Nat.card (↥K)) (Nat.card (↥L)) := by
-  classical
-  rw [Nat.coprime_iff_gcd_eq_one]
-  apply le_antisymm
-  · by_contra hnot
-    have hgt : 1 < (Nat.card (↥K)).gcd (Nat.card (↥L)) := by
-      have hpos : 0 < (Nat.card (↥K)).gcd (Nat.card (↥L)) :=
-        Nat.gcd_pos_of_pos_left _ (Nat.card_pos (α := K))
-      omega
-    rcases Nat.exists_prime_and_dvd (by omega : (Nat.card (↥K)).gcd (Nat.card (↥L)) ≠ 1) with
-      ⟨p, hp, hpdvd⟩
-    have hpK : p ∣ Nat.card (↥K) := hpdvd.trans (Nat.gcd_dvd_left _ _)
-    have hpL : p ∣ Nat.card (↥L) := hpdvd.trans (Nat.gcd_dvd_right _ _)
-    have hpK' : p ∈ (Nat.card (↥K)).primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨hp, hpK, Nat.card_pos.ne'⟩
-    have hpL' : p ∈ (Nat.card (↥L)).primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨hp, hpL, Nat.card_pos.ne'⟩
-    exact hLπ p hpL' (hKπ p hpK')
-  · have hpos : 0 < (Nat.card (↥K)).gcd (Nat.card (↥L)) :=
-      Nat.gcd_pos_of_pos_left _ (Nat.card_pos (α := K))
-    omega
 
 /-- The `π`- and `πᶜ`-parts of the Fitting subgroup intersect trivially. -/
 public theorem piCoreOf_inf_piCoreOf_compl_eq_bot

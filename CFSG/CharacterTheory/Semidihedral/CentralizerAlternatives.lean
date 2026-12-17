@@ -2,6 +2,11 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.CoreFreeDihedral
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -100,32 +105,18 @@ theorem card_of_dihedral_equiv {H : Type u} [Group H]
     _ = 2 ^ (k - 1 + 1) := by rw [pow_succ]; omega
     _ = 2 ^ k := by rw [Nat.sub_add_cancel hk]
 
-theorem factorization_two_pow_mul_three (k : ℕ) :
-    (2 ^ k * 3).factorization 2 = k := by
-  rw [Nat.factorization_mul_apply_of_coprime
-      ((by decide : Nat.Coprime 2 3).pow_left k),
-    Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 3), Nat.add_zero]
-
 theorem sylow_two_card_of_card {G : Type u} [Group G] [Finite G]
     (S : Sylow 2 G) (k : ℕ) (hcard : Nat.card G = 2 ^ k * 3) :
     Nat.card S = 2 ^ k := by
   rw [S.card_eq_multiplicity, hcard, factorization_two_pow_mul_three]
 
-theorem alternatingFour_card : Nat.card (alternatingGroup (Fin 4)) = 12 :=
-  alternatingGroup.card_of_card_eq_four (by simp)
-
 theorem alternatingFour_sylow_two_card (S : Sylow 2 (alternatingGroup (Fin 4))) :
     Nat.card S = 4 := by
-  exact sylow_two_card_of_card S 2 (by rw [alternatingFour_card]; norm_num)
-
-theorem symmetricFour_card : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm]
-  norm_num [Nat.card_eq_fintype_card, Fintype.card_fin, Nat.factorial]
+  exact sylow_two_card_of_card S 2 (by rw [card_alternatingGroup_four]; norm_num)
 
 theorem symmetricFour_sylow_two_card (S : Sylow 2 (Equiv.Perm (Fin 4))) :
     Nat.card S = 8 := by
-  exact sylow_two_card_of_card S 3 (by rw [symmetricFour_card]; norm_num)
+  exact sylow_two_card_of_card S 3 (by rw [card_perm_four]; norm_num)
 
 theorem not_twoGroup_of_residual {G : Type u} [Group G] [Finite G]
     (n : ℕ) (hn : 4 ≤ n) (J : Subgroup G) (T : Sylow 2 J)
@@ -150,7 +141,7 @@ theorem not_alternatingFour_of_supplied {G : Type u} [Group G] [Finite G]
     (eS : S ≃* DihedralGroup (2 ^ (n - 2))) :
     ¬ Nonempty (G ≃* alternatingGroup (Fin 4)) := by
   rintro ⟨e⟩
-  have hGcard : Nat.card G = 12 := (Nat.card_congr e.toEquiv).trans alternatingFour_card
+  have hGcard : Nat.card G = 12 := (Nat.card_congr e.toEquiv).trans card_alternatingGroup_four
   have hScard : Nat.card S = 4 :=
     sylow_two_card_of_card S 2 (by rw [hGcard]; norm_num)
   have hSdihedral : Nat.card S = 2 ^ (n - 1) :=
@@ -163,7 +154,7 @@ theorem not_alternatingFour_of_supplied {G : Type u} [Group G] [Finite G]
 theorem n_eq_four_of_symmetricFour {G : Type u} [Group G] [Finite G]
     (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 G)
     (eS : S ≃* DihedralGroup (2 ^ (n - 2))) (e : G ≃* Equiv.Perm (Fin 4)) : n = 4 := by
-  have hGcard : Nat.card G = 24 := (Nat.card_congr e.toEquiv).trans symmetricFour_card
+  have hGcard : Nat.card G = 24 := (Nat.card_congr e.toEquiv).trans card_perm_four
   have hScard : Nat.card S = 2 ^ 3 :=
     sylow_two_card_of_card S 3 (by rw [hGcard]; norm_num)
   have hSdihedral : Nat.card S = 2 ^ (n - 1) :=
@@ -221,7 +212,7 @@ theorem generic_structural_alternatives
   · obtain ⟨hsimple, hnonabelian, hC, hSylow⟩ := hL
     let : IsSimpleGroup (CFSG.generalizedFitting G) := hsimple
     let : Group.IsPerfect (CFSG.generalizedFitting G) :=
-      CoreFreeDihedral.isPerfect_of_simple_nonabelian hnonabelian
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnonabelian
     have hLJ := perfect_le_index_two (CFSG.generalizedFitting G) J hJ
     refine Or.inr ⟨hsimple, hnonabelian, hLJ, hC, ?_,
       actualConjugation_injective hC, inner_le_actualConjugation_range G⟩

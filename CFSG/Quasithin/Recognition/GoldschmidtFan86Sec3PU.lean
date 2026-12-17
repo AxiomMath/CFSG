@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec3Bot
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86LocPU
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -14,6 +13,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

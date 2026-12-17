@@ -14,8 +14,6 @@ open CFSG.HardMathSupport.Lang.D4Three CFSG.HardMathSupport.Solomon.LocalBalance
 
 namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export.D4Diag
 
-theorem exactQ_D4_eq_one {K : Type} [Field K] (ε : ℕ) : exactQ Tag.D4 K ε = 1 := rfl
-
 theorem exactPerm_D4_eq_one (ε : ℕ) : exactPerm Tag.D4 ε = 1 := rfl
 
 theorem cartanD4_apply (i j : Fin 4) :
@@ -50,7 +48,7 @@ theorem graph_mul_normal (ε : ℕ) (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* 
 theorem normal_one_one_zero :
     exactNormalAut Tag.D4 K (1 : Fin Tag.D4.rank → Kˣ) (1 : K ≃+* K) 0 = 1 := by
   refine MulEquiv.ext fun h => Subtype.ext ?_
-  rw [coe_exactNormalAut, rootDiagUnit_one, exactQ_D4_eq_one]
+  rw [coe_exactNormalAut, rootDiagUnit_one, Lang.E6Descent.exactQ_D4]
   simp only [one_mul, inv_one, mul_one, MulAut.one_apply]
   exact Units.ext (entrywise_id _)
 
@@ -92,7 +90,7 @@ theorem conj_eq_normal_of_eq_rootDiagUnit {c : adjointGroup Tag.D4 K}
     {b : Fin Tag.D4.rank → Kˣ} (hb : (c : ModGL Tag.D4 K) = rootDiagUnit Tag.D4 b) :
     MulAut.conj c = exactNormalAut Tag.D4 K b 1 0 := by
   refine MulEquiv.ext fun g => Subtype.ext ?_
-  rw [coe_exactNormalAut, exactQ_D4_eq_one, inv_one, mul_one, mul_one, ← hb]
+  rw [coe_exactNormalAut, Lang.E6Descent.exactQ_D4, inv_one, mul_one, mul_one, ← hb]
   change (c : ModGL Tag.D4 K) * g * (c : ModGL Tag.D4 K)⁻¹ = _
   congr 2
   exact (Units.ext (entrywise_id _)).symm

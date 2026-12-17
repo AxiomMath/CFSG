@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Sec
 public import CFSG.ClassicalInvolution.Q3.TL4SepDefs
 public import CFSG.ClassicalInvolution.Q3.Q3T7LayerAEQ
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -70,7 +71,7 @@ theorem secImg_ne (h : TypeRFam r Ω) {L M : Subgroup G} (hL : XMem Ω x L) (hM 
       _ = (z * z) * (y * y) := by group
       _ = 1 := by rw [hz.sq, hy.sq]; group
   have h2el : IsPGroup 2 (Subgroup.zpowers (z' * y')) :=
-    isPGroup_zpowers_of_sq hsq
+    isPGroup_zpowers_of_mul_self hsq
   have h3 := eq_one_of_isPGroup_of_mem_odd odd_natCard_oddCore_layerY hmem h2el
   apply hne
   have h4 : z * y = 1 := congrArg Subtype.val h3
@@ -212,31 +213,6 @@ theorem layerY_le_sigmaNorm_of_conn (h : TypeRFam r Ω) {K : Subgroup G} (hK : X
     ((sigmaNorm Ω K).inv_mem hνN) h1) hνN
   simpa [mul_assoc] using h2
 
-theorem mem_omegaNbr_of_commutes {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
-    {K J : Subgroup X} (hJ : J ∈ Φ) (hne : J ≠ K) (hc : Commutes K J) : J ∈ omegaNbr Φ K := by
-  obtain ⟨P, hP, -⟩ := IsSylow2In.exists_ge (P := J) (IsPGroup.of_bot (p := 2)) bot_le
-  refine ⟨hJ, hne, P, mem_RSet_of_isSylow2In hJ hP, hP.1, fun p hp => ?_⟩
-  rw [mem_normalizer_iff_conjSub_eq]
-  refine le_antisymm ?_ ?_
-  · intro y hy
-    rw [mem_conjSub_iff] at hy
-    have hcomm : (p⁻¹ * y * p) * p = p * (p⁻¹ * y * p) := hc _ hy _ (hP.1 hp)
-    have e : y = p⁻¹ * y * p := by
-      calc y = p * (p⁻¹ * y * p) * p⁻¹ := by group
-        _ = (p⁻¹ * y * p) * p * p⁻¹ := by rw [hcomm]
-        _ = p⁻¹ * y * p := by group
-    rw [e]
-    exact hy
-  · intro y hy
-    rw [mem_conjSub_iff]
-    have hcomm : y * p = p * y := hc _ hy _ (hP.1 hp)
-    have e : p⁻¹ * y * p = y := by
-      calc p⁻¹ * y * p = p⁻¹ * (y * p) := by group
-        _ = p⁻¹ * (p * y) := by rw [hcomm]
-        _ = y := by group
-    rw [e]
-    exact hy
-
 theorem centralizer_le_sigmaNorm_of_layerY_le (h : TypeRFam r Ω) {n : ℕ} (hT4 : Thm4RBelow r n)
     (hn : Nat.card (SecQuot Ω x) < n) {K : Subgroup G} (hK : XMem Ω x K)
     (hcomp : dComp Ω K = dstarComp Ω K) (hY : layerY Ω x ≤ sigmaNorm Ω K) :
@@ -271,7 +247,7 @@ theorem centralizer_le_sigmaNorm_of_layerY_le (h : TypeRFam r Ω) {n : ℕ} (hT4
       (secImg Ω x (conjSub c K)) (secImg_mem hKc) hconj
     have hne : secImg Ω x (conjSub c K) ≠ secImg Ω x K := fun e =>
       hconj ⟨1, by rw [conjSub_one, e]⟩
-    have hnbr := mem_omegaNbr_of_commutes (secImg_mem hKc) hne hc'
+    have hnbr := C25J.mem_omegaNbr_of_commutes' (secImg_mem hKc) hne hc'
     have hst := Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΦ.hyp _ hnbr
     obtain ⟨m, hm, hmn⟩ := exists_conj_omegaStarNbr_of_secImg h hK hKc hst
     have hmK : conjSub (m : G) K ∈ dComp Ω K := (mem_sigmaNorm_iff hcl hK.1).mp (hY m.2)

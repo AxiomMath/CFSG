@@ -74,7 +74,7 @@ open TauCeti.QuadraticMap (orthogonalGroup)
 open CFSG.LieType.Universal.Spin (quadMinus)
 open CFSG.SeitzReduction.F4Pilot (coordEmbedGL coordEmbedMat IsCoordSplit coe_coordEmbedGL
   coordEmbedMat_apply_image coordEmbedMat_mulVec_comp coordEmbedMat_mulVec_of_not_mem
-  sum_eq_sum_comp_of_vanish isometry_of_mem_statedOmega)
+  sum_eq_sum_comp_of_vanish)
 open CFSG.SeitzReduction.SymplecticPilot (kOmMLongEmb kOmMLongEmb_injective
   kOmM_isCoordSplit_long kOmM_exists_of_not_mem_range_longEmb)
 
@@ -305,7 +305,7 @@ variable (b c) in
       (apply_inr_inl_zero_sixMinusLongEmb (M := (((h : ↥(StatedOmega (StatedQuadMinus 3 F b c))) :
         GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) :
         Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F))
-        (isometry_of_mem_statedOmega h.1.2) h.2)
+        (LieType.Steinberg.preserves_of_mem_statedOmega h.1.2) h.2)
 
 variable (b c) in
 @[expose] noncomputable def sixMinusRes :
@@ -323,7 +323,7 @@ theorem sixMinusRes_spec [Finite F] [CharP F 2] (hirr : ∀ s : F, s ^ 2 + b * s
   · have hM : sixMinusResMat b c g = 1 := by
       have := congrArg Units.val hg
       simpa [sixMinusRes] using this
-    have h4 := pow_four_eq_one_of_submatrix_eq_one (isometry_of_mem_statedOmega g.1.2) g.2 hM
+    have h4 := pow_four_eq_one_of_submatrix_eq_one (LieType.Steinberg.preserves_of_mem_statedOmega g.1.2) g.2 hM
     apply Subtype.ext
     apply Subtype.ext
     apply Units.ext
@@ -355,7 +355,7 @@ theorem sixMinusRes_spec [Finite F] [CharP F 2] (hirr : ∀ s : F, s ^ 2 + b * s
     ext x y
     exact coordEmbedMat_apply_image sixMinusLongEmb_injective _ x y
   · exact odd_isometry_mem_omega_four hirr
-      (fun v => isometry_submatrix_sixMinusLongEmb (isometry_of_mem_statedOmega g.1.2) g.2 v) hodd
+      (fun v => isometry_submatrix_sixMinusLongEmb (LieType.Steinberg.preserves_of_mem_statedOmega g.1.2) g.2 v) hodd
 
 theorem nonempty_vecStab_omegaSixMinus_equiv [Finite F] [CharP F 2]
     (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {w₀ w : Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → F}

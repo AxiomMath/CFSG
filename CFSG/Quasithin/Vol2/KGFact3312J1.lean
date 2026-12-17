@@ -7,6 +7,12 @@ public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Walter.J1Props.Factor
 public import CFSG.Walter.Models
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,33 +20,6 @@ namespace CFSG.Quasithin.H13.KG3312
 
 open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped Pointwise
-
-theorem exists_conj_of_mulEquiv {X Γ : Type} [Group X] [Group Γ] (e : X ≃* Γ)
-    (h : ∀ φ : MulAut Γ, ∃ g : Γ, φ = MulAut.conj g) (α : MulAut X) :
-    ∃ g : X, α = MulAut.conj g := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr e α)
-  refine ⟨e.symm g, MulEquiv.ext fun x => e.injective ?_⟩
-  have h1 : e (α x) = g * e x * g⁻¹ := by
-    have := congrArg (fun φ : MulAut Γ => φ (e x)) hg
-    simpa [MulAut.congr_apply] using this
-  rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-theorem card_centralizer_equiv {X Γ : Type} [Group X] [Group Γ] (e : X ≃* Γ) (x : X) :
-    Nat.card (Subgroup.centralizer ({x} : Set X)) =
-      Nat.card (Subgroup.centralizer ({e x} : Set Γ)) := by
-  have h : (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Γ) := by
-    ext y
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      have := congrArg e h
-      simpa [commute_iff_eq] using this
-    · intro h
-      apply e.injective
-      simpa [commute_iff_eq] using h
-  rw [← h, Subgroup.card_map_of_injective e.injective]
 
 theorem comm_of_isSylowTwoOf_of_mulEquiv {X Γ : Type} [Group X] [Finite X] [Group Γ]
     (e : X ≃* Γ) (hΓ : ∀ P : Sylow 2 Γ, IsMulCommutative (P : Subgroup Γ)) {T : Subgroup X}
@@ -55,27 +34,6 @@ theorem comm_of_isSylowTwoOf_of_mulEquiv {X Γ : Type} [Group X] [Finite X] [Gro
   have h' : e x * e y = e y * e x := congrArg Subtype.val h
   rw [map_mul, map_mul]
   exact h'
-
-theorem card_of_isSylowTwoOf {X : Type} [Group X] [Finite X] {T : Subgroup X}
-    (hT : IsSylowTwoOf T ⊤) {k m : ℕ} (hX : Nat.card X = 2 ^ k * m) (hm : ¬ 2 ∣ m) :
-    Nat.card T = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT
-  obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hp
-  have hmul := Subgroup.card_mul_index T
-  rw [hj, hX] at hmul
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
-  have hidx0 : T.index ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero] at hmul
-    exact (mul_ne_zero (pow_ne_zero k two_ne_zero) hm0) hmul.symm
-  have hv : (2 ^ j * T.index).factorization 2 = (2 ^ k * m).factorization 2 := by rw [hmul]
-  rw [Nat.factorization_mul (pow_ne_zero j two_ne_zero) hidx0,
-    Nat.factorization_mul (pow_ne_zero k two_ne_zero) hm0, Finsupp.add_apply, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_two,
-    Finsupp.single_eq_same, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hi,
-    Nat.factorization_eq_zero_of_not_dvd hm] at hv
-  rw [hj, show j = k by omega]
 
 open CFSG.Blueprint in
 theorem j1_card_centralizer
@@ -103,10 +61,10 @@ theorem j1_facts
     rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.J1.card_J1]
   have : IsSimpleGroup Q :=
     @MulEquiv.isSimpleGroup Q _ NativeSporadic.J1 _ CFSG.Sporadic.J1.isSimpleGroup_J1 e
-  refine ⟨hcard, center_eq_bot_of_isSimpleGroup (by rw [hcard]; norm_num),
-    exists_conj_of_mulEquiv e CFSG.Sporadic.Schreier.at_j1_schreier.2.1, fun u hu => ?_,
+  refine ⟨hcard, ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num),
+    exists_conj_of_equiv e CFSG.Sporadic.Schreier.at_j1_schreier.2.1, fun u hu => ?_,
     fun T hT => ?_⟩
-  · rw [card_centralizer_equiv e u]
+  · rw [card_centralizer_mulEquiv_ex e u]
     exact j1_card_centralizer (e u) (by rw [MulEquiv.orderOf_eq]; exact hu)
   · let e' : Q ≃* ↥CFSG.Open.walterJ1 := e.trans CFSG.Walter.walterJ1EquivNative.symm
     exact @comm_of_isSylowTwoOf_of_mulEquiv Q ↥CFSG.Open.walterJ1 _ _ (Subgroup.toGroup _) e'
@@ -114,11 +72,11 @@ theorem j1_facts
 
 theorem alt5_facts {B : Type} [Group B] (f : B ≃* alternatingGroup (Fin 5)) :
     Nat.card B = 60 ∧ Subgroup.center B = ⊥ := by
-  have hcard : Nat.card B = 60 := by rw [Nat.card_congr f.toEquiv, card_alt5']
+  have hcard : Nat.card B = 60 := by rw [Nat.card_congr f.toEquiv, card_alternatingGroup_fin_five]
   have : Finite B := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup B := MulEquiv.isSimpleGroup f
-  exact ⟨hcard, center_eq_bot_of_isSimpleGroup (by rw [hcard]; norm_num)⟩
+  exact ⟨hcard, ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)⟩
 
 theorem j1_odd_centralizing
     {Q : Type} [Group Q] [Finite Q]
@@ -128,7 +86,7 @@ theorem j1_odd_centralizing
   obtain ⟨f⟩ := hB
   obtain ⟨hB60, hZB⟩ := alt5_facts f
   obtain ⟨g, rfl⟩ := hinn α
-  have hog : orderOf (MulAut.conj g) = orderOf g := orderOf_injective _ (conj_injective hZ) g
+  have hog : orderOf (MulAut.conj g) = orderOf g := orderOf_injective _ (conj_inj_of_center_bot hZ) g
   rw [hog] at hα
   have hgB : ∀ y ∈ B, g * y = y * g := by
     intro y hy
@@ -169,7 +127,7 @@ theorem j1_odd_centralizing
     rw [hZB] at hcx
     have := congrArg Subtype.val (Subgroup.mem_bot.mp hcx)
     exact Subgroup.mem_bot.mpr this
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hinf, Subgroup.card_bot, mul_one, hB60, Nat.card_zpowers] at hprod
   have h2926 : orderOf g ∣ 2926 := by
     have h1 : 60 * orderOf g ∣ 60 * 2926 := by
@@ -196,11 +154,11 @@ theorem j1_inner_on
   obtain ⟨f⟩ := hB
   obtain ⟨hB60, -⟩ := alt5_facts f
   set T : Subgroup Q := S.comap (MulAut.conj : Q →* MulAut Q) with hTdef
-  have hT : IsSylowTwoOf T ⊤ := isSylowTwoOf_comap_conj (conj_injective hZ) hA hS
+  have hT : IsSylowTwoOf T ⊤ := isSylowTwoOf_comap_conj (conj_inj_of_center_bot hZ) hA hS
   have hT8 : Nat.card T = 8 :=
-    card_of_isSylowTwoOf hT (k := 3) (m := 21945) (by rw [hcard]; norm_num) (by norm_num)
+    ModH.card_eq_pow_of_isSylowTwoOf_top hT (a := 3) (m := 21945) (by rw [hcard]; norm_num) (by norm_num)
   have hTN : T ≤ Subgroup.normalizer (B : Set Q) := comap_conj_le_normalizer hSB
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hTN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTN
   rw [hB60, hT8] at hprod
   have hc4 : Nat.card ↥(B ⊓ T) = 4 := by
     have hc60 : Nat.card ↥(B ⊓ T) ∣ 60 := hB60 ▸ Subgroup.card_dvd_of_le inf_le_left

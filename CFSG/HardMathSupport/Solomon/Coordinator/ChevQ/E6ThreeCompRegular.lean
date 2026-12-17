@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTorusDet
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSinger
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 
 open Matrix
 open CFSG.RankThree.PartTwo.Sec4 (isUnit_colMat mul_colMat_cyclic linearIndependent_cyclic
-  exists_normal_form companionThree det_companionThree one_add_tau_add_sq)
+  exists_normal_form companionThree det_companionThree)
 
 @[expose] def HasCyclicVec3 {K : Type*} [Field K] (A : Matrix (Fin 3) (Fin 3) K) : Prop :=
   ∃ v : Fin 3 → K, LinearIndependent K ![v, A *ᵥ v, A *ᵥ (A *ᵥ v)]

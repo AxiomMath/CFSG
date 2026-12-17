@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4ExitDichA
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3C
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3G
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3X
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -25,7 +27,7 @@ theorem concl163Syl_of_psl3 {X : Type} [Group X] [Finite X] {R : Subgroup X} {S 
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f)
     (e : ↥(genFittingFStar X) ≃* projectiveSL 3 K) : Concl163Syl R S z := by
   set N := genFittingFStar X with hNdef
-  have hNn : N.Normal := genFittingFStar_normal X
+  have hNn : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hD := hm.datum
   have hoddK : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have h4 : 4 ≤ Nat.card K := by omega
@@ -204,7 +206,7 @@ theorem concl163Syl_of_psl3 {X : Type} [Group X] [Finite X] {R : Subgroup X} {S 
   have hbc : b (proj 3 K (blkP 1 (GeneralLinearGroup.scalar (Fin 2) l))) =
       proj 3 K (blkP 1 (GeneralLinearGroup.scalar (Fin 2) l)) := by
     rw [← he's]
-    apply apply_eq_of_comm_conj hZP
+    apply apply_eq_of_commute_conj hZP
     rw [← congr_conjNormal_of_mem e' hqN]
     exact hbK _ (hιqS q)
   have hbσ := hbK _ (hιqS q')
@@ -214,7 +216,7 @@ theorem concl163Syl_of_psl3 {X : Type} [Group X] [Finite X] {R : Subgroup X} {S 
   · right
     rw [h, congr_conjNormal_of_mem e' hzN]
     have hz : (⟨z, hzN⟩ : N) = ⟨π ⟨-1, Subgroup.mem_top _⟩, hπN _⟩ := Subtype.ext hπ1.symm
-    rw [hz, he'π, ← conjAut_toGL, toGL_blkP, one_mul, inv_one, mul_one]
+    rw [hz, he'π, ← LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq, toGL_blkP, one_mul, inv_one, mul_one]
 
 theorem concl163_of_psl3 {X : Type} [Group X] [Finite X] {R : Subgroup X} {S : Sylow 2 R} {z : X}
     (hm : EdgelessMember3 R S z) [IsSimpleGroup ↥(genFittingFStar X)] {p f : ℕ} (hp : p.Prime)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big9
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big12
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +25,7 @@ theorem rho_comm_qEmb (E : PGamEmb X F) (e : ↥Q ≃* QuaternionGroup (2 ^ (r -
     E.ρ β * qEmb E e c = qEmb E e c * E.ρ β := by
   have hconj : β * MulAut.conj ((e.symm c : ↥Q) : X) * β⁻¹ =
       MulAut.conj ((e.symm c : ↥Q) : X) := by
-    rw [mulAut_mul_conj_mul_inv, hβ _ (e.symm c).2]
+    rw [mul_conj_mul_inv, hβ _ (e.symm c).2]
   have hcomm : β * MulAut.conj ((e.symm c : ↥Q) : X) =
       MulAut.conj ((e.symm c : ↥Q) : X) * β := by
     calc β * MulAut.conj ((e.symm c : ↥Q) : X)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporBFS
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHash
 public import Std.Data.HashSet.Lemmas
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -407,11 +408,6 @@ variable {Γ : Type*} [Group Γ] {Ω : Type*} [MulAction Γ Ω]
     (st : BfsState Ω ℕ) : Prop :=
   OInv enc x₀ Tr st ∧ i ≤ st.O.toList.length ∧
     ∀ x ∈ st.O.toList.take i, ∀ g ∈ gens, g • x ∈ st.O.toList
-
-private theorem mem_of_append_eq {α : Type*} {l l' e : List α} {a : α} (h : l' = l ++ e)
-    (ha : a ∈ l) : a ∈ l' := by
-  rw [h]
-  exact List.mem_append_left _ ha
 
 private theorem oinv_push (enc : Ω → ℕ) (x₀ : Ω) (Tr : List Ω) (st : BfsState Ω ℕ)
     (z : Ω) (par lab : Array ℕ) (hI : OInv enc x₀ Tr st) (hz : z ∈ Tr)

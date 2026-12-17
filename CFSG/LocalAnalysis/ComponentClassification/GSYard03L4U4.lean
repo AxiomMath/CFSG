@@ -26,10 +26,9 @@ import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassPoint
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphSymm
 import CFSG.Quasithin.Vol2.KGFactC31RuRef
 import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
-import CFSG.Walter.J1Recog
 import Certificates.Certificate10025
 import Certificates.Certificate5007
-import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -141,19 +140,13 @@ section Finish
 
 variable {F : Type} [Field F]
 
-private theorem ne_four_of_ne_two (h2 : (2 : F) ≠ 0) : (4 : F) ≠ 0 := by
-  intro h
-  apply h2
-  have h' : (2 : F) * 2 = 0 := by linear_combination h
-  exact (mul_self_eq_zero.1 h')
-
 private theorem exists_klein_of_involution (h2 : (2 : F) ≠ 0) (H : Subgroup (GL (Fin 4) F))
     (hneg : (-1 : GL (Fin 4) F) ∈ H) (x : H) (U : Matrix (Fin 4) (Fin 4) F) (hUU : U * U = 1)
     (htr : U.trace = 0) (hUH : (⟨U, U, hUU, hUU⟩ : GL (Fin 4) F) ∈ H)
     (hUx : U * ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
       ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * U) :
     ∃ A : Subgroup H, IsKleinFour A ∧ A ≤ centralizer {x} := by
-  have h4 := ne_four_of_ne_two h2
+  have h4 := four_ne_zero_of h2
   let n : H := ⟨-1, hneg⟩
   let w : H := ⟨⟨U, U, hUU, hUU⟩, hUH⟩
   have hn : n * n = 1 := Subtype.ext (by simp [n])
@@ -206,9 +199,9 @@ private theorem exists_pair_of_not_scalar (M : Matrix (Fin 4) (Fin 4) F)
     by_contra hcon
     push Not at hcon
     obtain ⟨a, ha⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent
-      (f := Matrix.toLin' M) (fun v => by rw [Matrix.toLin'_apply]; exact hcon v)
+      (f := Matrix.toLin' M) (fun v => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hcon v)
     have : Matrix.toLin' M = Matrix.toLin' (a • (1 : Matrix (Fin 4) (Fin 4) F)) := by
-      rw [map_smul, Matrix.toLin'_one, ha]; rfl
+      rw [map_smul, Matrix.toLin'_apply' (1 : Matrix (Fin 4) (Fin 4) F), Matrix.mulVecLin_one, ha]; rfl
     exact hns a (Matrix.toLin'.injective this)
   obtain ⟨v, hv⟩ := hex
   have hnot : M *ᵥ v ∉ Submodule.span F {v} := by
@@ -274,7 +267,7 @@ theorem centralSquareFour_statedSL4 {F : Type} [Field F] [Finite F] (h2 : (2 : F
     CentralSquareFour ↥(CFSG.Open.StatedSL 4 F) := by
   intro x hx
   have hx' : ((x * x : ↥(StatedSL 4 F)) : GL (Fin 4) F) ∈ StatedScalars (Fin 4) F := by
-    rw [CFSG.GH74.L5U5.center_statedSL_eq 4, Subgroup.mem_subgroupOf] at hx
+    rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL 4, Subgroup.mem_subgroupOf] at hx
     exact hx
   rw [StatedScalars, MonoidHom.mem_range] at hx'
   obtain ⟨c, hc⟩ := hx'
@@ -687,7 +680,7 @@ theorem centralSquareFour_statedSU4 {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {
   have hbb : ∀ y : K, hU.bar (hU.bar y) = y := hU.bar_bar
   have hq_odd : Odd (p ^ f) := ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   have h2 : (2 : K) ≠ 0 :=
-    CFSG.GH74.L5U5.two_ne_zero_of_odd_card (by rw [hK]; exact hq_odd.pow)
+    ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hK]; exact hq_odd.pow)
   have hmem : ∀ A : GL (Fin 4) K, A ∈ StatedSU 4 (p ^ f) K ↔
       (A : Matrix (Fin 4) (Fin 4) K).det = 1 ∧
         uniDescAdj hU.bar (A : Matrix (Fin 4) (Fin 4) K) * (A : Matrix (Fin 4) (Fin 4) K) = 1 :=

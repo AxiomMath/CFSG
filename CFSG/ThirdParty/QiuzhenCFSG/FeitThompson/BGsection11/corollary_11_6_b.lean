@@ -40,15 +40,15 @@ public theorem CFSG.corollary_11_6_b
     have hginvA : g⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
       Subgroup.inv_mem (Subgroup.normalizer (A : Set G)) hgA
     have hA_conj_inv : A.conjBy g⁻¹ = A :=
-      section11_conjBy_eq_of_mem_normalizer hginvA
+      CFSG.conjBy_eq_of_mem_normalizer_local hginvA
     have hA_conj_inv_le_M : A.conjBy g⁻¹ ≤ M := by
       simpa [hA_conj_inv] using h11.A_le_M
     simpa using
-      (section11_le_conjBy_inv_of_conjBy_le
+      (CFSG.section9_c93_le_conjBy_inv_of_conjBy_le
         (G := G) (H := A) (K := M) (g := g⁻¹) hA_conj_inv_le_M)
   have hA0g_le_A : A0.conjBy g ≤ A := by
     have hA_conj : A.conjBy g = A :=
-      section11_conjBy_eq_of_mem_normalizer hgA
+      CFSG.conjBy_eq_of_mem_normalizer_local hgA
     calc
       A0.conjBy g ≤ A.conjBy g := Subgroup.map_mono h11.A0_le_A
       _ = A := hA_conj

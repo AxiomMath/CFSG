@@ -74,7 +74,7 @@ theorem isSubnormal_of_central {L : Subgroup Y} {z : Y} (h : IsClassicalMember3 
     exact Subgroup.mem_centralizer_singleton_iff.mpr (hzc y).symm
   have hsn := h.subnormal
   rw [hCz] at hsn
-  exact Components.mathlib_subnormal_of_chain hsn Subgroup.IsSubnormal.top
+  exact IsSubnormal.mathlib hsn Subgroup.IsSubnormal.top
 
 theorem member_properties (hsolv : Group.IsSolvable Y)
     (hO : ∀ N : Subgroup Y, N.Normal → Odd (Nat.card N) → N = ⊥) {Λ : Set (Subgroup Y)}

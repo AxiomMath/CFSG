@@ -23,19 +23,6 @@ theorem isPSU_of_lieModel {Q : Type} [Group Q] (h : LieModel Q .PSU 3 3 1) : IsP
   · simp [reeTitsTags] at ht
   · cases ht
 
-theorem center_eq_bot_of_simple_card {Q : Type} [Group Q] [Finite Q] (hs : IsSimpleGroup Q)
-    (hc : ¬ (Nat.card Q).Prime) : Subgroup.center Q = ⊥ := by
-  haveI : (Subgroup.center Q).Normal := inferInstance
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have hcomm : IsMulCommutative Q := ⟨⟨fun a b => by
-      have ha : a ∈ Subgroup.center Q := by rw [h]; trivial
-      exact ((Subgroup.mem_center_iff.1 ha) b).symm⟩⟩
-    letI : CommGroup Q :=
-      { (inferInstance : Group Q) with mul_comm := fun a b => hcomm.is_comm.comm a b }
-    exact hc IsSimpleGroup.prime_card
-
 theorem isPSU_quot_center {Q : Type} [Group Q] (h : IsPSU 3 3 1 Q) (hc : Subgroup.center Q = ⊥) :
     IsPSU 3 3 1 (Q ⧸ Subgroup.center Q) := by
   obtain ⟨hadm, K, hK, hKf, hKc, ⟨e⟩⟩ := h
@@ -46,7 +33,7 @@ theorem isRankTwoLie2Derived_u33 [Finite G] {L : Subgroup G}
     (hlie : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSU 3 3 1) :
     IsRankTwoLie2Derived ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) := by
   have hc : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ :=
-    center_eq_bot_of_simple_card (isSimple_u33 hlie) (by rw [card_of_psu33 hlie]; norm_num)
+    RankThree.PartTwo.Sec21.Hering214.center_eq_bot_of_simple_of_not_prime (isSimple_u33 hlie) (by rw [card_of_psu33 hlie]; norm_num)
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
     (isPSU_quot_center (isPSU_of_lieModel hlie) hc)))))))
 
@@ -91,7 +78,7 @@ theorem hVL' : ⁅V, L⁆ ≠ ⊥ := by
 theorem hOL : pCoreOf 2 L ≤ centralizer (V : Set G) :=
   (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans h.hLX)
     (h.hn.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)).trans
-    (C124.pCoreOf_le_centralizer h.hred)
+    (pCoreOf_le_centralizer_of_reduced h.hred)
 
 theorem hkerL : pCoreOf 2 L = L ⊓ centralizer (V : Set G) :=
   pCoreOf_eq_inf_u33 h.hVe h.hLN (isSimple_u33 h.hlie) h.hOL h.hVL'
@@ -99,7 +86,7 @@ theorem hkerL : pCoreOf 2 L = L ⊓ centralizer (V : Set G) :=
 theorem toBaum : BaumCtx X T V L P :=
   ⟨h.hT, h.hprod, h.hL, h.hL2, Or.inl (isQuasisimple_u33 h.hlie), isRankTwoLie2Derived_u33 h.hlie,
     h.hTP, h.hPX, h.hred, h.hVL', by
-      rw [← h.hkerL, ← pCoreOf_subgroupOf_eq h.hLX]
+      rw [← h.hkerL, ← RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 h.hLX]
       exact pCoreOf_le_oTwoPhi _⟩
 
 theorem isPGroup_C : IsPGroup 2 ↥(X ⊓ centralizer (V : Set G)) := by

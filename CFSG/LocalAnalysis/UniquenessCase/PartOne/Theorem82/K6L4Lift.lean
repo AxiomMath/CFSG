@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Defs
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Generic
 public import CFSG.RankThree.PartOne.KF.CentralQuot
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_lift_E27 (hπ : TwoQuot π) {A : Subgroup Y} (hA : IsElemAbelian 
       (not_dvd_card_ker hπ Nat.prime_three (by norm_num)) hA
   have hcard : Nat.card Ã = Nat.card A := by
     rw [← hmap]
-    exact (CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π hdis).symm
+    exact (card_map_of_disjoint_ker π hdis).symm
   exact ⟨Ã, hE, by rw [hcard, h27], hmap⟩
 
 omit [Finite Y] in
@@ -168,7 +169,7 @@ theorem factorization_card_map (hπ : TwoQuot π) (C : Subgroup H) {p : ℕ} (hp
   have h2' : Nat.card ↥(C ⊓ π.ker) ≠ 0 :=
     Nat.card_ne_zero.mpr ⟨⟨1, Subgroup.one_mem _⟩, inferInstance⟩
   rw [card_eq_card_map_mul_card_inf_ker (π := π) C, Nat.factorization_mul h1 h2']
-  simp only [Finsupp.add_apply, hzero, add_zero]
+  simp only [add_apply, hzero, add_zero]
 
 theorem pRank_map (hπ : TwoQuot π) (C : Subgroup H) {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
     pRank p (C.map π) = pRank p C := by

@@ -254,7 +254,7 @@ theorem noFaceAt_proved (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) : NoFaceAt 
   obtain ⟨hA₃₁, hA'₃₁, hA₃₂, hA'₃₂, h5₃₁, h5₃₂, nd₃⟩ :=
     edge_data hyp s₃ hA₃ LF₃ hA₁ hA₂ C₃₁ C₃₂ e₃ F₃₁ F₃₂ T₃
   have hom5 := CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.om5StabDiag_proved
-  have hcent5 := CFSG.ClassicalInvolution.Q3.Q3T7P25.cent5Three_proved
+  have hcent5 := CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C25W.cent5_proved
   obtain ⟨ψ₁₂, m₁₂, m'₁₂, r₁₂, r'₁₂⟩ := vertexIso hom5 hcent5 hyp s₁ s₂ hA₁ hA₂ C₁₂ C₂₁ T₁ T₂
     hA₁₂ hA'₁₂ hA₂₁ hA'₂₁ h5₁₂ h5₂₁
   obtain ⟨ψ₁₃, m₁₃, m'₁₃, r₁₃, r'₁₃⟩ := vertexIso hom5 hcent5 hyp s₁ s₃ hA₁ hA₃ C₁₃ C₃₁ T₁ T₃

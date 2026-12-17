@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeBlocks
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwist
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -110,16 +114,6 @@ theorem twoCentralElt_mem_complSp_zero :
     twoCentralElt 3 (1 : Fin 3) 2 (0 : K) 1 ∈ complSp K (0 : Fin 3) :=
   twoCentralElt_mem_complSp (by decide) (by decide) 0 1
 
-theorem units_ne_inv_of_ne_one {κ : Kˣ} (hκ : κ ≠ 1) : (κ : K) ≠ ((κ⁻¹ : Kˣ) : K) := by
-  intro h
-  have h1 : (κ : K) * κ = 1 := by
-    calc (κ : K) * κ = (κ : K) * ((κ⁻¹ : Kˣ) : K) := by rw [← h]
-      _ = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have h2 : ((κ : K) - 1) ^ 2 = 0 := by
-    have h22 : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination h1 + (1 - (κ : K)) * h22
-  exact hκ (Units.ext (by simpa [sub_eq_zero] using h2))
-
 @[expose] def shortWt : Fin 3 ⊕ Fin 3 → Fin 3 :=
   Sum.elim ![0, 1, 2] ![0, 2, 1]
 
@@ -199,7 +193,7 @@ theorem exists_eq_mul_of_mem_centralizer_shortTorus {κ : Kˣ} (hκ : κ ≠ 1) 
       Commute u (diagSp K 3 ![1, κ, κ⁻¹]) ∧
       u * twoCentralElt 3 (1 : Fin 3) 2 (0 : K) 1 = twoCentralElt 3 (1 : Fin 3) 2 (0 : K) 1 * u ∧
       x = u * a := by
-  obtain ⟨a, ha, u, hu, rfl⟩ := F4Pilot.exists_mul_eq_of_mem_sup_of_commute
+  obtain ⟨a, ha, u, hu, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute
     (fun a ha u hu => commute_of_mem_longRootSp2_of_mem_complSp ha hu)
     (centralizer_shortTorus_le hκ hxT)
   have hau : Commute a u := commute_of_mem_longRootSp2_of_mem_complSp ha hu
@@ -232,7 +226,7 @@ theorem le_longRootSp2_of_perfect_of_le_centralizer_shortTorus {κ : Kˣ} (hκ :
     exists_eq_mul_of_mem_centralizer_shortTorus hκ (hPa hp₂) (hPT hp₂)
   have c : ∀ {u a : StatedSp 3 K}, u ∈ complSp K (0 : Fin 3) → a ∈ longRootSp2 K 3 (0 : Fin 3) →
       Commute u a := fun hu ha => (commute_of_mem_longRootSp2_of_mem_complSp ha hu).symm
-  rw [commutatorElement_mul_mul_of_commute (c hu₁ ha₁) (c hu₁ ha₂)
+  rw [commutatorElement_central_mul (c hu₁ ha₁) (c hu₁ ha₂)
     (commute_of_mem_shortCent hκ hu₁ hd₁ hz₁ hu₂ hd₂ hz₂) (c hu₂ ha₁) (c hu₂ ha₂),
     commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem ha₁ ha₂) (inv_mem ha₁)) (inv_mem ha₂)

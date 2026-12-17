@@ -26,12 +26,6 @@ private theorem conjByElt_eq_self {K : Subgroup G} {r : G}
   simp only [inv_inv] at h
   rw [← h]
 
-private theorem card_quot_eq_of_surj {K : Subgroup G} {Q : Type*} [Group Q] (φ : ↥K →* Q)
-    (hφ : Function.Surjective φ) (hker : φ.ker = CFSG.pCore 2 ↥K) :
-    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = Nat.card Q :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective φ hφ)).toEquiv
-
 variable [Finite G]
 
 theorem Hyp27.conjClosure_sup_eq {H R M K : Subgroup G} (h : Hyp27 H R M K) :
@@ -94,7 +88,7 @@ theorem not_isChi0Block_of_card {X K : Subgroup G}
   · rw [card_quot_eq_of_surj α hα hker, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
       Nat.card_eq_fintype_card, hF] at hK
     exact two_pow_mul_ne n hK
-  · rw [C2Six.natCard_pCore_quotient_of_isAltType_three h3] at hK
+  · rw [H13.Sec77.card_quot_of_isAltType_three h3] at hK
     norm_num at hK
   · rw [card_quot_eq_of_surj α hα hker, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin] at hK
@@ -106,7 +100,7 @@ theorem lin2_or_alt5_of_isChi0Block {X K : Subgroup G} (hK : IsChi0Block X K)
   rcases hK.2 with h1 | h3 | h5
   · exact Or.inl h1
   · exfalso
-    have hc := C2Six.natCard_pCore_quotient_of_isAltType_three h3
+    have hc := H13.Sec77.card_quot_of_isAltType_three h3
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hcyc : IsCyclic (↥K ⧸ CFSG.pCore 2 ↥K) := isCyclic_of_prime_card hc
     have hnt : Nontrivial (↥K ⧸ CFSG.pCore 2 ↥K) :=
@@ -119,7 +113,7 @@ theorem isChiBlock2_of_sylow (hC129 : ASC129Statement G) {H R M K : Subgroup G}
     (h : Hyp27 H R M K) (hS : IsSylowTwoOf R (K ⊔ R)) : IsChiBlock2 H K := by
   have hc := (chi0_of_sylow hC129 h hS).1
   have hKH : K ≤ H := le_of_mem_cComp h.comp
-  refine ⟨⟨hc.1.1, hKH, (isSubnormal_iff_subgroupOf hKH).mp (subnormal_of_mem_cComp h.comp)⟩, ?_⟩
+  refine ⟨⟨hc.1.1, hKH, (IsSubnormal.iff_subgroupOf hKH).mp (subnormal_of_mem_cComp h.comp)⟩, ?_⟩
   rcases lin2_or_alt5_of_isChi0Block hc h.quasi with h1 | h5
   · exact Or.inl h1
   · exact Or.inr ⟨5, by decide, h5⟩

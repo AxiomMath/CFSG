@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.GroupAction.Blocks
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,13 +28,9 @@ theorem commute_of_inf_eq_bot {M K L : Subgroup G} (hKM : K ≤ M) (hLM : L ≤ 
   calc k * l = (k * l * k⁻¹ * l⁻¹) * (l * k) := by group
     _ = l * k := by rw [h3, one_mul]
 
-theorem pow_eq_self_of_sq_eq_one {s : G} (hs : s ^ 2 = 1) {k : ℕ} (hk : Odd k) : s ^ k = s := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [pow_succ, pow_mul, hs, one_pow, one_mul]
-
 theorem eq_inv_pow_of_commute {u s : G} (hus : Commute u s) (hs : s ^ 2 = 1) {k : ℕ}
     (hk : Odd k) (h : (u * s) ^ k = 1) : s = (u ^ k)⁻¹ := by
-  rw [hus.mul_pow, pow_eq_self_of_sq_eq_one hs hk] at h
+  rw [hus.mul_pow, pow_odd_of_sq_eq_one hs hk] at h
   exact eq_inv_of_mul_eq_one_right h
 
 theorem conj_mem_inf_centralizer {A M : Subgroup G} {T : Set G}

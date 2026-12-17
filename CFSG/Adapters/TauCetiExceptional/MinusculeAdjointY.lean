@@ -18,14 +18,14 @@ theorem yOp_hVec' (i j : Fin τ.rank) (c : R) :
 
 theorem yOp_rootVec_neg_single' (i : Fin τ.rank) (c : R) :
     yOp τ R i c (rootVec τ R (-Pi.single i 1)) = rootVec τ R (-Pi.single i 1) := by
-  rw [rootVec_eq_single R (isRoot_neg_single τ i), yOp, Finsupp.linearCombination_single,
+  rw [LieType.Ree.rootVec_eq_single R (isRoot_neg_single τ i), yOp, Finsupp.linearCombination_single,
     one_smul]
   exact ite_eq_left rfl
 
 theorem yOp_rootVec_single' (i : Fin τ.rank) (c : R) :
     yOp τ R i c (rootVec τ R (Pi.single i 1)) =
       rootVec τ R (Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (-Pi.single i 1) := by
-  rw [rootVec_eq_single R (IsRoot.basis i), yOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Ree.rootVec_eq_single R (IsRoot.basis i), yOp, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right (single_ne_neg_single i)).trans (ite_eq_left rfl)
 
 theorem yOp_rootVec_of_ne' (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
@@ -34,7 +34,7 @@ theorem yOp_rootVec_of_ne' (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ} 
       ∑ k ∈ Finset.range (stringDown τ i α + 1),
         (((stringUp τ i α + k).choose k : R) * c ^ k) •
           rootVec τ R (α - (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_eq_single R hα, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Ree.rootVec_eq_single R hα, yOp, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₂).trans (ite_eq_right h₁)
 
 variable (hpd : (τ.cartan.map (Int.cast : ℤ → ℚ)).PosDef)
@@ -181,7 +181,7 @@ theorem rootUnit_neg_conj_adjMap_single
     · rw [h0, he]
       push_cast
       ring
-  · rw [← rootVec_eq_single R hα, adjMap_rootVec]
+  · rw [← LieType.Ree.rootVec_eq_single R hα, adjMap_rootVec]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [yOp_rootVec_neg_single', adjMap_rootVec, mul_smul_comm, smul_mul_assoc, sub_self,

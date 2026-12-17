@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -10,13 +11,9 @@ namespace TerminalPerm
 
 open Equiv
 
-theorem odd_involution_exists : ∀ σ : Perm (Fin 5), σ * σ = 1 → Perm.sign σ = -1 →
-    ∃ x y : Fin 5, x ≠ y ∧ σ = swap x y := by
-  decide +kernel
-
 theorem isSwap_of_odd_involution (σ : Perm (Fin 5)) (h1 : σ * σ = 1) (h2 : Perm.sign σ = -1) :
     σ.IsSwap := by
-  obtain ⟨x, y, hxy, h⟩ := odd_involution_exists σ h1 h2
+  obtain ⟨x, y, hxy, h⟩ := perm_five_swap σ h1 h2
   exact ⟨x, y, hxy, h⟩
 
 theorem swap_conj_swap (σ τ : Perm (Fin 5)) (hσ : σ.IsSwap) (hτ : τ.IsSwap) :
@@ -111,65 +108,6 @@ theorem exists_fixed_point_of_card_24 (H : Subgroup (Perm (Fin 5))) (hH : Nat.ca
     have := Subgroup.index_mul_card (MulAction.stabilizer H (0 : Fin 5))
     rw [hidx, hH] at this
     omega
-
-theorem exists_pi_of_equiv {A : Type*} [Group A] {Γ Y : Subgroup A}
-    (e : Y ≃* alternatingGroup (Fin 5)) (hYΓ : Y ≤ Γ)
-    (hYn : ∀ g ∈ Γ, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) :
-    ∃ π : Γ →* Perm (Fin 5),
-      (∀ (y : A) (hy : y ∈ Y),
-        π ⟨y, hYΓ hy⟩ = ((e ⟨y, hy⟩ : alternatingGroup (Fin 5)) : Perm (Fin 5))) ∧
-      ∀ g : Γ, π g = 1 → ∀ y ∈ Y, (g : A) * y = y * g := by
-  classical
-  have hN : (Y.subgroupOf Γ).Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hYn g g.2 n hn⟩
-  let eN : (Y.subgroupOf Γ) ≃* alternatingGroup (Fin 5) :=
-    (Subgroup.subgroupOfEquivOfLe hYΓ).trans e
-  have bij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl
-    (by norm_num)
-  let c : Perm (Fin 5) ≃* MulAut (alternatingGroup (Fin 5)) := MulEquiv.ofBijective _ bij
-  let π : Γ →* Perm (Fin 5) :=
-    c.symm.toMonoidHom.comp
-      ((MulAut.congr eN).toMonoidHom.comp (MulAut.conjNormal (H := Y.subgroupOf Γ)))
-  have key : ∀ γ : Γ, c (π γ) =
-      MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) := fun γ => by
-    simp [π]
-  refine ⟨π, ?_, ?_⟩
-  · intro y hy
-    set γ : Γ := ⟨y, hYΓ hy⟩ with hγ
-    set n : Y.subgroupOf Γ := ⟨γ, hy⟩ with hn
-    have h1 : MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) =
-        c ((eN n : alternatingGroup (Fin 5)) : Perm (Fin 5)) := by
-      refine MulEquiv.ext fun a => ?_
-      have h3 : MulAut.conjNormal (H := Y.subgroupOf Γ) γ (eN.symm a) = n * eN.symm a * n⁻¹ :=
-        Subtype.ext (MulAut.conjNormal_apply γ _)
-      have h5 : MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) a =
-          eN (n * eN.symm a * n⁻¹) := by
-        show eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ (eN.symm a)) = _
-        rw [h3]
-      rw [h5, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-      refine Subtype.ext ?_
-      show _ = ((MulAut.conjNormal ((eN n : alternatingGroup (Fin 5)) : Perm (Fin 5))) a :
-        alternatingGroup (Fin 5)).1
-      rw [MulAut.conjNormal_apply]
-      rfl
-    have h2 : π γ = ((eN n : alternatingGroup (Fin 5)) : Perm (Fin 5)) := by
-      apply c.injective
-      rw [key, ← h1]
-    rw [h2]
-    rfl
-  · intro γ hγ y hy
-    have h1 : MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) = 1 := by
-      rw [← key, hγ, map_one]
-    have h2 : MulAut.conjNormal (H := Y.subgroupOf Γ) γ = 1 := by
-      have := (MulAut.congr eN).injective (h1.trans (map_one (MulAut.congr eN)).symm)
-      exact this
-    have h3 := congrArg (fun φ : MulAut (Y.subgroupOf Γ) =>
-      ((φ ⟨⟨y, hYΓ hy⟩, hy⟩ : Y.subgroupOf Γ) : Γ)) h2
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h3
-    have h4 := congrArg Subtype.val h3
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h4
-    exact mul_inv_eq_iff_eq_mul.mp h4
 
 theorem reflection_class_bijective {A : Type*} [Group A] {Γ : Subgroup A}
     (π : Γ →* Perm (Fin 5)) (δ : Γ →* (ZMod 5)ˣ) {R : Set A} (hRΓ : R ⊆ Γ)

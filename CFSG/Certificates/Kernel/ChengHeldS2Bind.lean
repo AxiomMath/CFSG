@@ -36,14 +36,14 @@ theorem m_eq_mK (hd : RegData n gens E p) (hE : E = penumRec n w n T PL)
     have hr : (a * n + b) % n < n := Nat.mod_lt _ hn
     obtain ⟨hi, h0⟩ := hIX _ hj
     have e0 : (E.tabs[IX ((a * n + b) / n)]!)[0]! = (a * n + b) / n := by
-      rw [tabs_get hE hi, unpack_get' hn, h0]
+      rw [tabs_get hE hi, SporSch.unpack_getT hn, h0]
     have hpe := peArr_get hd.hdist hd.hlt (i := IX ((a * n + b) / n)) (by rw [hd.size]; exact hi)
     rw [e0, tabs_get hE hi] at hpe
     unfold RegModel.m mkRegGen
     simp only
     rw [getElem!_pos _ _ (by simpa using hk), Array.getElem_ofFn]
     simp only
-    rw [hpe, unpack_get' hr]
+    rw [hpe, SporSch.unpack_getT hr]
   · rw [ite_eq_right hk]
     unfold RegModel.m mkRegGen
     simp only

@@ -11,36 +11,18 @@ public import CFSG.Quasithin.Background.SmithC27RCaseIIStar
 public import CFSG.Quasithin.Background.SmithC27RCaseIMain
 public import CFSG.Quasithin.Background.SmithC27RTypeCases
 public import CFSG.Quasithin.Vol2.KGFactLem1211G2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Open
-
-theorem burnsideC4h_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
-    (h : 2 ^ a * u = 2 ^ b * w) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exfalso
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    have h2 : 2 ^ a * u = 2 ^ a * (2 ^ (k + 1) * w) := by
-      rw [h, show a + k + 1 = a + (k + 1) by ring, pow_add, mul_assoc]
-    have h3 : u = 2 ^ (k + 1) * w := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    have : Even u := by
-      rw [h3]
-      exact (Nat.even_pow.mpr ⟨even_two, by omega⟩).mul_right _
-    exact (Nat.not_even_iff_odd.mpr hu) this
-  · exact hab
-  · exfalso
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    have h2 : 2 ^ b * (2 ^ (k + 1) * u) = 2 ^ b * w := by
-      rw [← h]
-      ring
-    have h3 : 2 ^ (k + 1) * u = w := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    have : Even w := by
-      rw [← h3]
-      exact (Nat.even_pow.mpr ⟨even_two, by omega⟩).mul_right _
-    exact (Nat.not_even_iff_odd.mpr hw) this
 
 theorem burnsideC4h_sl2_ne {n : ℕ} (hn : 2 ≤ n) {e : ℕ}
     (he : e = 360 ∨ e = 979200 ∨ e = 20160 ∨ e = 9999360 ∨ e = 2520) :
@@ -55,12 +37,6 @@ theorem burnsideC4h_sl2_ne {n : ℕ} (hn : 2 ≤ n) {e : ℕ}
       omega
     rcases he with rfl | rfl | rfl | rfl | rfl <;> omega
   interval_cases n <;> rcases he with rfl | rfl | rfl | rfl | rfl <;> norm_num at h
-
-theorem burnsideC4h_odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  rw [pow_succ]
-  have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  exact ⟨2 ^ j - 1, by omega⟩
 
 theorem burnsideC4h_sl3_ne_sl2 {m n : ℕ} (hm : 1 ≤ m) :
     (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
@@ -77,14 +53,14 @@ theorem burnsideC4h_sl3_ne_sl2 {m n : ℕ} (hm : 1 ≤ m) :
     omega
   have hodd1 : Odd (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) := by
     refine Odd.mul ?_ ?_
-    · rw [← pow_mul]; exact burnsideC4h_odd_two_pow_sub_one (by omega)
-    · rw [← pow_mul]; exact burnsideC4h_odd_two_pow_sub_one (by omega)
+    · rw [← pow_mul]; exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
+    · rw [← pow_mul]; exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
   have hodd2 : Odd ((2 ^ n) ^ 2 - 1) := by
-    rw [← pow_mul]; exact burnsideC4h_odd_two_pow_sub_one (by omega)
+    rw [← pow_mul]; exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
   have e1 : (2 ^ m) ^ 3 = 2 ^ (3 * m) := by rw [← pow_mul, mul_comm]
   have h' : 2 ^ (3 * m) * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) =
       2 ^ n * ((2 ^ n) ^ 2 - 1) := by rw [← e1]; exact h
-  have hn3 : 3 * m = n := burnsideC4h_two_pow_mul_odd_inj hodd1 hodd2 h'
+  have hn3 : 3 * m = n := eq_of_pow_mul_odd hodd1 hodd2 h'
   subst hn3
   set a := 2 ^ m with ha
   have ha2 : 2 ≤ a := by
@@ -176,11 +152,6 @@ theorem burnsideC4h_card_quot_eq {G X : Type} [Group G] [Group X] {K : Subgroup 
   Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
 
-theorem burnsideC4h_card_alt {m : ℕ} (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 open CFSG.Quasithin CFSG.Quasithin.SmithC27 CFSG.QuasithinUnique in
 theorem burnsideC4h_card_chi {G : Type} [Group G] [Finite G] {H R M K : Subgroup G}
     (h : Hyp27 H R M K) (hchi : IsChiBlock2 H K) :
@@ -195,11 +166,11 @@ theorem burnsideC4h_card_chi {G : Type} [Group G] [Finite G] {H R M K : Subgroup
   · rcases five_or_seven_of_isAltType h hm htype with rfl | rfl
     · left
       obtain ⟨e⟩ := nonempty_quotEquiv_of_isAltType htype
-      rw [Nat.card_congr e.toEquiv, burnsideC4h_card_alt (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
       decide
     · right; left
       obtain ⟨e⟩ := nonempty_quotEquiv_of_isAltType htype
-      rw [Nat.card_congr e.toEquiv, burnsideC4h_card_alt (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
       decide
 
 section
@@ -278,7 +249,7 @@ theorem burnsideC4h_c46_core {G : Type} [Group G] [Finite G]
         hαw.2.1 htR htV hσ hconj hMK hP.le (C2Nine.conjClosure_le_M h)
         (C2Nine.perfect_conjClosure_of_hyp h))
     have hcardn : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = n.factorial / 2 := by
-      rw [burnsideC4h_card_quot_eq α hαw.1 hαw.2.1, burnsideC4h_card_alt (by omega)]
+      rw [burnsideC4h_card_quot_eq α hαw.1 hαw.2.1, card_altGroup (by omega)]
     have hn7' : n = 7 := by
       rcases (show n = 7 ∨ n = 8 by omega) with h7 | h8
       · exact h7
@@ -300,7 +271,7 @@ theorem burnsideC4h_c46_core {G : Type} [Group G] [Finite G]
       · rcases five_or_seven_of_isAltType h27 hm htype with rfl | rfl
         · exfalso
           obtain ⟨e⟩ := nonempty_quotEquiv_of_isAltType htype
-          rw [Nat.card_congr e.toEquiv, burnsideC4h_card_alt (by norm_num)] at hcard2520
+          rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)] at hcard2520
           revert hcard2520
           decide
         · exact htype
@@ -324,7 +295,7 @@ theorem burnsideC4h_c46_core {G : Type} [Group G] [Finite G]
     exfalso
     rcases hA6Sp4.1 with hA6 | hSp
     · obtain ⟨-, α, hαw⟩ := hA6
-      rw [burnsideC4h_card_quot_eq α hαw.1 hαw.2.1, burnsideC4h_card_alt (by norm_num)] at hclash
+      rw [burnsideC4h_card_quot_eq α hαw.1 hαw.2.1, card_altGroup (by norm_num)] at hclash
       exact hclash.1 (by decide)
     · obtain ⟨-, F, _, _, hF4, α, hα, hker, -⟩ := hSp
       have hq : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, hF4]
@@ -362,7 +333,7 @@ theorem as_C_4_6
       CFSG.Quasithin.H13.a3ForSQTK_holds.2.1
   exact burnsideC4h_c46_core
     (fun {H R M K} h hchi => SmithC27.c27Concl_of_cases (CFSG.Quasithin.H13.VolI.asc129Statement_holds G)
-      (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+      (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
       asA21SQTKSection asA36NoOddCover_holds B5.asB51_holds h (Or.inl hchi))
     (C41Pf.c41Elim_of H13.KGG2.lem1211NNG2_holds) C41Pf.c46Block_holds
     (fun hH hK hKM => C41Pf.not_commutator_le_pCoreOf (H13.VolI.asc129Statement_holds G)
@@ -395,13 +366,13 @@ theorem burnsideC4h_cent_le_sup {K R S : Subgroup G}
   have h3 : (D ⊓ K).relIndex D = K.relIndex D := by
     rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.inf_subgroupOf_left]
   have h4 : K.relIndex D = K.relIndex (D ⊔ K) :=
-    (A4.relIndex_sup_eq_of_le_normalizer' hDN).symm
+    (relIndex_sup_of_le_normalizer_ctl hDN).symm
   have h5 : K.relIndex (D ⊔ K) ∣ K.relIndex (K ⊔ R) :=
     Dvd.intro _ (Subgroup.relIndex_mul_relIndex K (D ⊔ K) (K ⊔ R) le_sup_right
       (sup_le (inf_le_left) le_sup_left))
   have h6 : K.relIndex (K ⊔ R) = K.relIndex R := by
     rw [sup_comm]
-    exact A4.relIndex_sup_eq_of_le_normalizer' hRN
+    exact relIndex_sup_of_le_normalizer_ctl hRN
   obtain ⟨n, hn⟩ := hR2.index (K.subgroupOf R)
   have h7 : T.relIndex D ∣ 2 ^ n := by
     have : K.relIndex R = 2 ^ n := hn
@@ -523,7 +494,7 @@ theorem burnsideC4h_c45_two {H R M L V K : Subgroup G} (h : HypC28 H R M L V) (h
     have e : g⁻¹ * k * y * (g⁻¹ * k)⁻¹ = g⁻¹ * (k * y * k⁻¹) * g := by group
     rw [e]
     exact this
-  obtain ⟨S, hS, -⟩ := A4.exists_isSylowTwoOf_ge (P := ⊥) (H := D) bot_le
+  obtain ⟨S, hS, -⟩ := Loc442Q.exists_sylowTwo_ge (P := ⊥) (H := D) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   obtain ⟨-, hSO⟩ := C41Pf.le_pCoreOf_of_isSylowTwoOf_cent hRN h.pgroup hS
   have hSR : S ≤ R := hSO.trans hO2
@@ -864,7 +835,7 @@ theorem burnsideC4h_c47_of_wip
     exfalso
     obtain ⟨n', hn', -, -, ⟨-, α, hαw⟩, -⟩ := c1
     have hcA : Nat.card (ModO2 K) = (n' + 2).factorial / 2 := by
-      rw [burnsideC4h_card_quot_eq α hαw.1 hαw.2.1, burnsideC4h_card_alt (by omega)]
+      rw [burnsideC4h_card_quot_eq α hαw.1 hαw.2.1, card_altGroup (by omega)]
     rcases hn' with rfl | rfl
     · exact hne 2520 (by norm_num) (by rw [hcA]; decide)
     · exact hne 20160 (by norm_num) (by rw [hcA]; decide)
@@ -1019,13 +990,6 @@ theorem burnsideC4h_exists_elemAbelian_sp4_gen {F : Type} [Field F] [Fintype F] 
     exact hu1 h1'.symm
   exact exists_elemAbelian_sq hr ha hb hab hbn
 
-theorem burnsideC4h_isElemAbelian_of_le {X : Type*} [Group X] {p : ℕ} {E F : Subgroup X}
-    (hE : IsElemAbelian p E) (hFE : F ≤ E) : IsElemAbelian p F := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-  have h := hE.1.is_comm.comm ⟨a, hFE a.2⟩ ⟨b, hFE b.2⟩
-  have h' : (a : X) * b = b * a := congrArg Subtype.val h
-  exact Subtype.ext h'
-
 theorem burnsideC4h_exists_elemAbelian_of_two_le_pRank {S : Type} [Group S] [Finite S] {p : ℕ}
     (hp : p.Prime) (h : 2 ≤ CFSG.pRank p S) :
     ∃ E : Subgroup S, IsElemAbelian p E ∧ Nat.card ↥E = p ^ 2 := by
@@ -1037,7 +1001,7 @@ theorem burnsideC4h_exists_elemAbelian_of_two_le_pRank {S : Type} [Group S] [Fin
   obtain ⟨K, hK, -, hKE⟩ :=
     Sylow.exists_subgroup_card_pow_prime_le_le hp (H := (⊥ : Subgroup S)) (L := E)
       (by simp) hdvd bot_le
-  exact ⟨K, burnsideC4h_isElemAbelian_of_le hE hKE, hK⟩
+  exact ⟨K, IsElemAbelian.mono hE hKE, hK⟩
 
 theorem burnsideC4h_oddRankLeOne_of_no_sq {S : Type} [Group S] [Finite S]
     (h : ∀ p : ℕ, p.Prime → p ≠ 2 →
@@ -1046,10 +1010,6 @@ theorem burnsideC4h_oddRankLeOne_of_no_sq {S : Type} [Group S] [Finite S]
   intro r hr hr2
   by_contra hlt
   exact h r hr hr2 (burnsideC4h_exists_elemAbelian_of_two_le_pRank hr (by omega))
-
-theorem burnsideC4h_le_pCore_two {K : Type*} [Group K] {N : Subgroup K} (hN : N.Normal)
-    (hp : IsPGroup 2 N) : N ≤ CFSG.pCore 2 K :=
-  le_sSup ⟨hN, hp⟩
 
 theorem burnsideC4h_isPGroup_center_of_ker {K X : Type*} [Group K] [Group X]
     (φ : K →* X) (hφ : Function.Surjective φ) (hker : IsPGroup 2 φ.ker)
@@ -1103,7 +1063,7 @@ theorem burnsideC4h_exists_elemAbelian_of_caseII {R K V : Subgroup G} {n : ℕ}
     (C : CaseIICtx R K V n) (hn : n = 6 ∨ n = 8) :
     ∃ E : Subgroup ↥(autOn K V), IsElemAbelian 3 E ∧ Nat.card ↥E = 3 ^ 2 := by
   let incl : ↥(autOn K V) →* ↥(autOn (K ⊔ R) V) :=
-    Subgroup.inclusion (CFSG.Quasithin.C41Pf.autOn_le_autOn le_sup_left)
+    Subgroup.inclusion (SBc17.autOn_mono_left le_sup_left)
   let ψ : ↥(autOn K V) →* ↥(alternatingGroup (Fin n)) :=
     (C.ι.toMonoidHom.comp incl).codRestrict (alternatingGroup (Fin n))
       (fun x => (C.mem_K (incl x)).1 x.2)
@@ -1281,7 +1241,7 @@ theorem burnsideC4h_kzero_of_residue
       apply hab
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, h0]
       exact Subgroup.mem_top _
-  have hKN : K ≤ Subgroup.normalizer (W : Set G) := le_normalizer_omegaOneCenter K R
+  have hKN : K ≤ Subgroup.normalizer (W : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   let φ : ↥K →* ↥(autOn K W) :=
     ((conjAct W).comp (Subgroup.inclusion hKN)).codRestrict (autOn K W) fun k =>
       ⟨Subgroup.inclusion hKN k, k.2, rfl⟩
@@ -1293,7 +1253,7 @@ theorem burnsideC4h_kzero_of_residue
     have hxC : ((x : ↥K) : G) ∈ Subgroup.centralizer (W : Set G) := by
       have h0 : conjAct W (Subgroup.inclusion hKN (x : ↥K)) = 1 :=
         congrArg Subtype.val (MonoidHom.mem_ker.mp x.2)
-      exact (conjAct_eq_one_iff' _).mp h0
+      exact (Quasithin.a6br_conjAct_eq_one_iff _).mp h0
     have hxZ : ((x : ↥K) : G) ∈ oTwoZIn K := inf_centralizer_le_oTwoZIn h1 ⟨(x : ↥K).2, hxC⟩
     obtain ⟨w, hw, hwx⟩ := hxZ
     have hw1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) w = 1 := by
@@ -1316,7 +1276,7 @@ theorem burnsideC4h_kzero_of_residue
     exact hrank p hp hp2 F hFK hF hFc
   have hcenter : IsPGroup 2 ↥(Subgroup.center ↥(autOn K W)) :=
     burnsideC4h_isPGroup_center_of_ker φ hφ hker hZ
-  have hsub : autOn (M ⊓ K) W ≤ autOn (K ⊔ R) W := autOn_le_autOn (inf_le_right.trans le_sup_left)
+  have hsub : autOn (M ⊓ K) W ≤ autOn (K ⊔ R) W := SBc17.autOn_mono_left (inf_le_right.trans le_sup_left)
   by_cases hc : IsChiBlock2 H K ∨ IsExcA7Block K ∨ IsSylowTwoOf R (K ⊔ R)
   swap
   · exact hres H R M K h27 hsolv hliftstar hcenter hc
@@ -1340,8 +1300,8 @@ theorem burnsideC4h_kzero_of_residue
       ⟨-, -, -, e, Pt, hPt, he⟩ | ⟨⟨n, α, hn5, hn8, -, hαw, t', ht'R, ht'V, -, -, σ, hσ, hconj⟩,
         hMK⟩ | ⟨hHat, hidx, -⟩ | ⟨hExc, hidx⟩ | ⟨hA6 | hSp, hmax⟩ | ⟨-, hG2two, hmax⟩ |
       ⟨⟨n, F, _, _, hn1, hFc, ⟨e⟩⟩, hmax, -⟩ | ⟨he4 | he5, -, -⟩
-  · exact hsolv (isSolvable_of_isBorelIn hB)
-  · exact hsolv (isSolvable_of_isBorelIn hB)
+  · exact hsolv (H13.Sec1211Nq.isSolvable_of_isBorelIn hB)
+  · exact hsolv (H13.Sec1211Nq.isSolvable_of_isBorelIn hB)
   · exact hsolv (isSolvable_of_map_eq hsub e he (isSolvable_stabilizer_of_type_43 hPt))
   · exact hsolv (isSolvable_of_map_eq hsub e he (isSolvable_stabilizer_of_type_2221 hPt))
   ·
@@ -1414,12 +1374,12 @@ theorem burnsideC4h_kzero_holds
     H13.KGG2.lem1211NNG2_holds
   · intro H R M K h hc
     exact SmithC27.c27Concl_of_cases (H13.VolI.asc129Statement_holds G)
-      (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+      (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
       asA21SQTKSection asA36NoOddCover_holds B5.asB51_holds h hc
   · refine burnsideC4h_kzeroResidue_core ?_ ?_ ?_ ?_
     · intro H R M K h hnchi hnexc
       exact SmithC27.residue_cases asA21SQTKSection B5.asB51_holds
-        (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+        (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
         (C124.c124StatementSQTK_of_e22 e22StatementNoN_proved G) h h.starHyp hnchi hnexc
     · intro H R M K h hJ hnS ht
       exact (SmithC27.maxParabolic_msPair h h.starHyp ht.isRadicalParabolic
@@ -1427,7 +1387,7 @@ theorem burnsideC4h_kzero_holds
     · intro F _ _ n S _ _ hn hF he
       obtain ⟨e⟩ := he
       have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-      have : CharP F 2 := B42G2Id.charP_two_of_card hF'
+      have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
       obtain ⟨e'⟩ := B42G2Id.nonempty_quasithinG2_mulEquiv_adjointQuotient hF' hn
       exact CFSG.RankThree.Chevalley.exists_two_le_pRank_of_G2_even hn
         ⟨F, inferInstance, inferInstance, hF', ⟨e.trans e'⟩⟩

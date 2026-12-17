@@ -31,7 +31,7 @@ theorem certificate5107 : (QP.check = true ∧ QP.orderCertificate = 60)
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← ev_cOf pa, ← ev_cOf pb, orderIs_C, orderIs_C, pairInvB_C]
     exact K5107.kOrd
-  · rw [← map_cOf_ev QA.original.toList, ← ev_cOf pa, ← ev_cOf pb, norm_C]
+  · rw [← Gs03.map_ev_cOf QA.original.toList, ← ev_cOf pa, ← ev_cOf pb, norm_C]
     exact K5107.kNorm
   · rw [elemsT_eq_elemsC, ← ev_cOf pa, ← ev_cOf pb, centTriv_C]
     exact K5107.kCent

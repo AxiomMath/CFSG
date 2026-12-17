@@ -220,31 +220,6 @@ theorem fs_isClassicalMember {K : Subgroup G} {z : G} (hI : IsUniqueInvolution K
     exact ⟨(QuotientGroup.congr _ _ e₁
       (CFSG.ComponentClassification.OddCore.equiv_invariant e₁)).trans ψ⟩
 
-theorem fs_card_centralizer_lt [IsSimpleGroup G] (hnc : ∃ x y : G, x * y ≠ y * x)
-    {b : G} (hb1 : b ≠ 1) :
-    Nat.card ↥(Subgroup.centralizer ({b} : Set G)) < Nat.card G := by
-  have hne : Subgroup.centralizer ({b} : Set G) ≠ ⊤ := by
-    intro htop
-    have hb : b ∈ Subgroup.center G := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have : g ∈ Subgroup.centralizer ({b} : Set G) := htop ▸ Subgroup.mem_top g
-      exact Subgroup.mem_centralizer_singleton_iff.mp this
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · rw [h, Subgroup.mem_bot] at hb
-      exact hb1 hb
-    · obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have hx : x ∈ Subgroup.center G := h ▸ Subgroup.mem_top x
-      exact (Subgroup.mem_center_iff.mp hx y).symm
-  have h := Subgroup.card_mul_index (Subgroup.centralizer ({b} : Set G))
-  have hidx : (Subgroup.centralizer ({b} : Set G)).index ≠ 1 := fun h1 =>
-    hne (Subgroup.index_eq_one.mp h1)
-  have hpos : 0 < Nat.card (Subgroup.centralizer ({b} : Set G)) := Nat.card_pos
-  have hidx0 : (Subgroup.centralizer ({b} : Set G)).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have : 2 ≤ (Subgroup.centralizer ({b} : Set G)).index := by omega
-  nlinarith
-
 end Gen
 
 end CFSG.ClassicalInvolution.Asc77.C25V

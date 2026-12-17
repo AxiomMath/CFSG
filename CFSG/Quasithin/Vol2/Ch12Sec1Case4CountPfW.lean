@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Case4CountPf
 public import CFSG.Quasithin.Vol2.Ch3Sec3Case4CountGenW
 public import CFSG.Quasithin.Vol2.KGFactH91C
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -151,7 +152,7 @@ theorem notCase4Min_holds :
     · intro t ht
       have htL := c.S.ctx.hTL ht.1
       have ht₂ : t ∈ Subgroup.normalizer (V₂ : Set G) :=
-        OperatorJH.mem_normalizer_of_conj_mem_of fun x hx => c.S.ctx.conj_V₂ htL ht.2 hx
+        mem_normalizer_of_forall_conj_mem fun x hx => c.S.ctx.conj_V₂ htL ht.2 hx
       obtain ⟨l, hl, hlV⟩ := hKG.exists_eq_conj htL ht.2 ht₂
       refine ⟨l, hl, l⁻¹ * t, ?_, by group⟩
       refine Case4Count.mem_qL_of_central c.S.ctx.hTL c.S.ctx.hyp.sylow.1 hρs hρk

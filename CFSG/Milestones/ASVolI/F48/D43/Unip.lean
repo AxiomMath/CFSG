@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.D43.Rels
 public import Certificates.Certificate7804
 public import Certificates.Certificate7805
 public import CFSG.Milestones.ASVolI.A3Aut.Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -90,15 +91,9 @@ theorem burnsideF48d_rels_Ws3 : ∀ w ∈ burnsideF48d_Ws3,
     (burnsideF48d_ev_restrict burnsideF48d_SBL _
       (burnsideF48d_ev_restrict burnsideF48d_S1L _ burnsideF48d_rels_Ws))
 
-theorem burnsideF48d_tc2_parts :
-    (Finite (PG _ burnsideF48d_Ws3) ∧ Nat.card (PG _ burnsideF48d_Ws3) ≤ 729 * 729) ∧
-    (Finite (PG _ burnsideF48d_Ws1) ∧
-      Nat.card (PG _ burnsideF48d_Ws1) ≤ 28 * (52 * (729 * 729))) :=
-  Certificates.certificate7805
-
 theorem burnsideF48d_card_U_le :
     Nat.card ↥burnsideF48d_U ≤ 531441 := by
-  obtain ⟨⟨f3, d3⟩, -⟩ := burnsideF48d_tc2_parts
+  obtain ⟨⟨f3, d3⟩, -⟩ := Certificates.certificate7805
   have hle := burnsideF48d_card_closure_le (ws := burnsideF48d_Ws3)
     (fun i => burnsideF48d_L (burnsideF48d_back3 i)) burnsideF48d_rels_Ws3
   have hU : Subgroup.closure (burnsideF48d_L '' {j | 5 ≤ j.val}) = burnsideF48d_U := rfl
@@ -128,7 +123,7 @@ theorem burnsideF48d_card_U_ge : 531441 ≤ Nat.card ↥burnsideF48d_U := by
     obtain ⟨u, hu, t, ht, rfl⟩ := (burnsideAut_mem_sup_iff burnsideF48d_T_le_normalizer).1 hb
     exact ⟨(⟨u, hu⟩, ⟨t, ht⟩), rfl⟩
   have := Nat.card_le_card_of_surjective f hf
-  rw [Nat.card_prod, burnsideF48d_card_B, burnsideF48d_card_T] at this
+  rw [Nat.card_prod, burnsideF48d_card_B, CFSG.ASVolI.burnsideF48d_card_lvT] at this
   omega
 
 theorem burnsideF48d_card_U : Nat.card ↥burnsideF48d_U = 531441 :=
@@ -153,7 +148,7 @@ theorem burnsideF48d_hconj : ∀ K'' : Subgroup ↥burnsideF48d_X,
     IsPGroup.of_card (n := 12) (by rw [burnsideF48d_card_U]; norm_num)
   have hKn : K'' ≤ Subgroup.normalizer (burnsideF48d_U : Set ↥burnsideF48d_X) :=
     le_trans hle burnsideF48d_B_le_normalizer
-  have hT3 : ¬ 3 ∣ Nat.card ↥burnsideF48d_T := by rw [burnsideF48d_card_T]; decide
+  have hT3 : ¬ 3 ∣ Nat.card ↥burnsideF48d_T := by rw [CFSG.ASVolI.burnsideF48d_card_lvT]; decide
   have hdisj : ∀ H : Subgroup ↥burnsideF48d_X, Nat.card ↥H = 52 → Disjoint burnsideF48d_U H :=
     fun H hH => Subgroup.disjoint_of_coprime_natCard (by rw [burnsideF48d_card_U, hH]; decide)
   have hsupB : ∀ H : Subgroup ↥burnsideF48d_X, H ≤ burnsideF48d_P1 ⊓ burnsideF48d_P2 →
@@ -170,8 +165,8 @@ theorem burnsideF48d_hconj : ∀ K'' : Subgroup ↥burnsideF48d_X,
     rw [burnsideF48d_card_B]
     exact Nat.le_of_dvd Nat.card_pos h3
   obtain ⟨e, he, hmap⟩ := burnsideAut_conj_of_complements (p := 3) burnsideF48d_T_le_normalizer hKn
-    hU3 hT3 (hdisj _ burnsideF48d_card_T) (hdisj _ hcard)
-    (by rw [hsupB K'' hle hcard, hsupB _ burnsideF48d_T_le burnsideF48d_card_T])
+    hU3 hT3 (hdisj _ CFSG.ASVolI.burnsideF48d_card_lvT) (hdisj _ hcard)
+    (by rw [hsupB K'' hle hcard, hsupB _ burnsideF48d_T_le CFSG.ASVolI.burnsideF48d_card_lvT])
   refine ⟨e, burnsideF48d_U_le he, fun z => ⟨fun hz => ?_, fun hz => ?_⟩⟩
   · rw [← hmap]
     exact ⟨z, hz, rfl⟩
@@ -185,7 +180,7 @@ theorem burnsideF48d_hconj : ∀ K'' : Subgroup ↥burnsideF48d_X,
 theorem burnsideF48d_card_PG :
     Finite (PG 17 burnsideF48d_Ws) ∧ Nat.card (PG 17 burnsideF48d_Ws) ≤ 20560831566912 := by
   obtain ⟨f0, d0⟩ := CFSG.KC.MiscCoset.card_le_of_index_restrict burnsideF48d_Ws
-    (subsetOf 17 burnsideF48d_tS1) Certificates.certificate7804 burnsideF48d_tc2_parts.2
+    (subsetOf 17 burnsideF48d_tS1) Certificates.certificate7804 Certificates.certificate7805.2
   exact ⟨f0, d0.trans (by norm_num)⟩
 
 end Model

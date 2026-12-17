@@ -1,12 +1,13 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.Native
-public import Certificates.Certificate320002
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G23Words
 public meta import CFSG.RankThree.PartTwo.Sec4.T444.Item434G23Check
 public meta import CFSG.RankThree.PartTwo.Sec4.T444.Item434G23Words
 public meta import CFSG.GH74.QTGen4.Recog.G23.Native
 public meta import CFSG.RankThree.PartTwo.Census.Carrier.G2ThreeData
+import Certificates.Kernel.G2Three.SylFinal
+public import Certificates.Data.G23RecogNativeFactsInputs
 
 public section
 
@@ -19,7 +20,7 @@ theorem eWord_lt : ∀ i, ∀ l ∈ eWord i, l < 8 := by decide +kernel
 
 section CodeWordCheck
 
-theorem wordCode_eWord : ∀ i, wordCode (eWord i) = eCode i := Certificates.certificate320002.1
+theorem wordCode_eWord : ∀ i, wordCode (eWord i) = eCode i := KD.G2Three.ok320002.1
 
 end CodeWordCheck
 
@@ -122,9 +123,9 @@ theorem relator_eEl (r : List (Fin 6 × Bool)) (hr : r ∈ g23Words) :
   apply Units.ext
   rw [lift_mk_eq, coe_Lt_prod, rels_code r hr, Units.val_one, dec14_one14]
 
-theorem x1Word_eval : evalCode x1Word = x0c := Certificates.certificate320002.2.1
+theorem x1Word_eval : evalCode x1Word = x0c := KD.G2Three.ok320002.2.1
 
-theorem y1Word_eval : evalCode y1Word = y0c := Certificates.certificate320002.2.2
+theorem y1Word_eval : evalCode y1Word = y0c := KD.G2Three.ok320002.2.2
 
 theorem eCode_zero : eCode 0 = x1c := by decide +kernel
 

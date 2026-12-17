@@ -24,7 +24,7 @@ theorem exists_uModel [IsMulCommutative ↥(fsuVM T L I)] (_hfsu : FSU G T L I)
       Nonempty (UModel (fsuVM T L I) (fsuUL T L I)
         (fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)) L K) := by
   obtain ⟨n, K, hF, hfin, hcard, hlie, hds⟩ := hiv
-  have hn : 2 ≤ n := two_le_of_lieModel_psl_two hlie
+  have hn : 2 ≤ n := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hlie
   have hK4 : 4 ≤ Nat.card K := by
     rw [hcard]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
@@ -83,7 +83,7 @@ theorem exists_uModel [IsMulCommutative ↥(fsuVM T L I)] (_hfsu : FSU G T L I)
         (l : G) * (x : G) * (l : G)⁻¹ := by
     intro l x
     rw [show π (γ l) = ψ₀ l from π.apply_symm_apply (ψ₀ l)]
-    exact coe_conjAct_apply' (Subgroup.inclusion hLN l) x
+    exact Ch4.G2Ru.conjAct_apply_coe (Subgroup.inclusion hLN l) x
   have hequiv : ∀ (l : ↥L) (u : ↥(fsuUL T L I))
       (hu : (l : G) * (u : G) * (l : G)⁻¹ ∈ fsuUL T L I),
       ψ ⟨(l : G) * (u : G) * (l : G)⁻¹, hu⟩ =

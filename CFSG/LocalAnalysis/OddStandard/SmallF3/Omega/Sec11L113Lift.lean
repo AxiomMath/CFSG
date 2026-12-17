@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Card
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,12 +11,6 @@ open Subgroup CFSG.Blueprint Equiv
 
 variable {G : Type} [Group G] {t : G} {L S : Subgroup G} {z : G} {K1 K2 T : Subgroup G}
   {Alt : Subgroup (Perm (Fin 6))} {φ : (Fin 6 → ZMod 2) → G}
-
-theorem sec113_isPGroup_zpowers {y : G} (hy : y * y = 1) : IsPGroup 2 (Subgroup.zpowers y) := by
-  have hdvd : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hy)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem sec113_rho_inv (hm : Sec11Model t L S z K1 K2 T Alt φ) {m : G}
     (hmM : m ∈ secM t S L) : hm.perm.rho m⁻¹ = (hm.perm.rho m)⁻¹ := by
@@ -50,7 +45,7 @@ theorem sec113_lift [Finite G] {R : Subgroup G} (hctx : Sec11Ctx G t L S z K1 K2
     apply hctx.sylowT.2.2
     rw [← Subgroup.relIndex_mul_relIndex T U (secM t S L) hTU hUM]
     exact Dvd.dvd.mul_right h2 _
-  obtain ⟨Q', hQ'syl, hyQ'⟩ := exists_isSylow2Of_ge (sec113_isPGroup_zpowers hy2)
+  obtain ⟨Q', hQ'syl, hyQ'⟩ := sec68_exists_sylow_ge (isPGroup_zpowers_of_mul_self hy2)
     (Subgroup.zpowers_le.mpr hyU)
   obtain ⟨u, huU, hu⟩ := hSylT.exists_conj_mem hQ'syl
   have hx0T : u⁻¹ * y * u ∈ T := (hu y).1 (hyQ' (Subgroup.mem_zpowers y))

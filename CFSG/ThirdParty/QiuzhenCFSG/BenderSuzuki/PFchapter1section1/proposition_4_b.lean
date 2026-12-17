@@ -17,22 +17,6 @@ open PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 4(b)
 -/
 
-private theorem proposition_4_b_rightConjugateElem_isInvolution
-    {G : Type*} [Group G] {s k : G} (hs : IsInvolution s) :
-    IsInvolution (rightConjugateElem s k) := by
-  constructor
-  · intro h
-    apply hs.ne_one
-    have h' := congrArg (fun z : G => k * z * k⁻¹) h
-    simpa [rightConjugateElem, mul_assoc] using h'
-  · have hs2 : s * s = 1 := by
-      simpa [pow_two] using hs.sq_eq_one
-    calc
-      (rightConjugateElem s k) ^ 2 =
-          k⁻¹ * (s * s) * k := by
-            simp [rightConjugateElem, pow_two, mul_assoc]
-      _ = 1 := by simp [hs2]
-
 private theorem proposition_4_b_conj_by_t_isInvolution
     {G : Type*} [Group G] {s t : G}
     (hs : IsInvolution s) (ht : IsInvolution t) :
@@ -40,7 +24,7 @@ private theorem proposition_4_b_conj_by_t_isInvolution
   have htinv : t⁻¹ = t :=
     ht.inv_eq_self
   simpa [rightConjugateElem, htinv] using
-    (proposition_4_b_rightConjugateElem_isInvolution (s := s) (k := t) hs)
+    (PFAppendixIII.isInvolution_rightConjugateElem (x := s) (g := t) hs)
 
 private theorem proposition_4_b_no_involution_in_D
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -59,26 +43,6 @@ private theorem proposition_4_b_no_involution_in_D
   have hdiv : 2 ∣ Nat.card D := by
     simpa [horder] using orderOf_dvd_natCard dD
   exact hA1.D_odd.not_two_dvd_nat hdiv
-
-private theorem proposition_4_b_exists_H_involution
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) :
-    ∃ u : G, u ∈ H ∧ IsInvolution u := by
-  classical
-  have : Fintype Q := Fintype.ofFinite Q
-  have : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have hdiv : 2 ∣ Fintype.card Q := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hA1.Q_even.two_dvd
-  rcases exists_prime_orderOf_dvd_card (G := Q) 2 hdiv with ⟨q, hq⟩
-  have hq' : (q : Q) ^ 2 = 1 ∧ (q : Q) ≠ 1 := by
-    exact (orderOf_eq_prime_iff (x := q) (p := 2)).1 hq
-  refine ⟨q, hA1.Q_le_H q.property, ?_⟩
-  constructor
-  · intro h
-    exact hq'.2 (Subtype.ext h)
-  · simpa using congrArg Subtype.val hq'.1
 
 
 private theorem proposition_4_b_mem_rightConjugate_of_conj_mem
@@ -271,7 +235,7 @@ private theorem proposition_4_b_exists
       p.1 ∈ H ∧ IsInvolution p.1 ∧ p.2 ∈ Q ∧
         t * p.1 * t = p.2⁻¹ * t * p.2 := by
   classical
-  rcases proposition_4_b_exists_H_involution H D Q t hA1 with ⟨u, huH, huI⟩
+  rcases exists_involution_mem_H H D Q t hA1 with ⟨u, huH, huI⟩
   have htinv : t⁻¹ = t :=
     hA1.involution_t.inv_eq_self
   have ht2 : t * t = 1 := by
@@ -355,7 +319,7 @@ private theorem proposition_4_b_exists
     exact H.mul_mem (H.mul_mem (H.inv_mem (hA1.D_le_H hkD)) huH) (hA1.D_le_H hkD)
   have hsI : IsInvolution s := by
     simpa [s, rightConjugateElem] using
-      (proposition_4_b_rightConjugateElem_isInvolution (s := u) (k := k) huI)
+      (PFAppendixIII.isInvolution_rightConjugateElem (x := u) (g := k) huI)
   have hrQ : r ∈ Q := by
     simpa [r] using hy_conj_Q
   have hx_eq : (x : G) = (y : G)⁻¹ * (k⁻¹ * k⁻¹) := by

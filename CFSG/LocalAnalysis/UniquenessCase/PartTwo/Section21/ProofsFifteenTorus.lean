@@ -11,6 +11,9 @@ public import CFSG.Quasithin.EmptyFaithful.S153UMain
 public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.StatementsNineFifteen
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -30,12 +33,6 @@ private def TorusWitness (M T L : Subgroup G) (r : ℕ) (S : Subgroup G) : Prop 
     ∃ h : ↥M, (h : G) ∈ conjJoin L S ∧ orderOf h = r ∧
       (h : G) ∈ normalizer (S : Set G) ∧
         ¬ ∀ a ∈ barImage M L, uc22p21cPi M h * a = a * uc22p21cPi M h
-
-omit [Finite G] in
-private theorem map_conj_le {M L : Subgroup G} (hLM : L ≤ M) {s : G} (hs : s ∈ M) :
-    L.map (MulAut.conj s).toMonoidHom ≤ M := by
-  rintro x ⟨l, hl, rfl⟩
-  exact M.mul_mem (M.mul_mem hs (hLM hl)) (M.inv_mem hs)
 
 private theorem map_conj_mem_calC {M L : Subgroup G} (hL : L ∈ calC M) {x : G} (hx : x ∈ M) :
     L.map (MulAut.conj x).toMonoidHom ∈ calC M := by
@@ -67,13 +64,6 @@ private theorem conjJoin_le_conjClosure (M L S : Subgroup G) (hSM : S ≤ M) :
     (L.map (MulAut.conj (s : G)).toMonoidHom) ⟨(s : G), hSM s.2, rfl⟩ le_rfl
 
 omit [Finite G] in
-private theorem conjClosure_le_of_le {M L : Subgroup G} (hLM : L ≤ M) :
-    conjClosure M L ≤ M := by
-  refine iSup₂_le fun K hK => ?_
-  obtain ⟨g, hg, rfl⟩ := hK
-  exact map_conj_le hLM hg
-
-omit [Finite G] in
 private theorem map_conj_conjJoin (L S : Subgroup G) (t : G) :
     (conjJoin L S).map (MulAut.conj t).toMonoidHom =
       ⨆ s : S, L.map (MulAut.conj (t * (s : G))).toMonoidHom := by
@@ -93,7 +83,7 @@ private theorem barImage_conjJoin {M L S : Subgroup G} (hLM : L ≤ M) (hSM : S 
       ⨆ s : S, barImage M (L.map (MulAut.conj (s : G)).toMonoidHom) := by
   simpa only [conjJoin] using barImage_iSup
     (fun s : S => L.map (MulAut.conj (s : G)).toMonoidHom)
-    (fun s => map_conj_le hLM (hSM s.2))
+    (fun s => conj_le_s4c2 hLM (hSM s.2))
 
 omit [Finite G] in
 private theorem conj_ne_of_mem_not_mem {T L S : Subgroup G}
@@ -139,7 +129,7 @@ private theorem barImage_conjJoin_commute {M T L S : Subgroup G} (hL : L ∈ cal
   intro a ha b hb
   rw [barImage_conjJoin hLM hSM] at ha
   rw [map_conj_conjJoin, barImage_iSup (fun s : S => L.map (MulAut.conj (t * (s : G))).toMonoidHom)
-    (fun s => map_conj_le hLM (hTM (T.mul_mem htT (hST s.2))))] at hb
+    (fun s => conj_le_s4c2 hLM (hTM (T.mul_mem htT (hST s.2))))] at hb
   exact ((Subgroup.mem_centralizer_iff.mp (hcomm ha)) b hb).symm
 
 omit [Finite G] in
@@ -392,7 +382,7 @@ theorem exists_mem_conjClosure_orderOf_mem_normalizer {M T L : Subgroup G}
     refine le_inf ?_ (uc22p22u_pCore_normalizes_calC hL)
     obtain ⟨Q, hQ⟩ := hT
     rw [← hQ]
-    exact map_mono (CFSG.fitting_pCore_le_sylow Q)
+    exact map_mono (BenderSuzuki.External.hkt_pCore_le_sylow Q)
   obtain ⟨-, -, h, hD, horder, hN, -⟩ :=
     torusWitness_top hT hL hr hr2 hO (torusWitness_base hL hr hr2 hZ hone)
   exact ⟨(h : G), conjJoin_le_conjClosure M L T hT.le hD,
@@ -409,7 +399,7 @@ theorem s21_15Torus_of_szHone (D : Data G) (Ch : Choice2011 G)
     D.sylowM.isPGroup.to_le inf_le_left
   have hTL : IsSylowOf 2 ((D.T ⊓ normalizer (L : Set G) : Subgroup G) ⊓ L) L := by
     rw [inf_assoc, inf_eq_right.2 (le_normalizer : L ≤ normalizer (L : Set G))]
-    exact uc22p2214_isSylowOf_inf D.sylowM hL.1
+    exact ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   have hone : ∃ x ∈ L, orderOf x = r ∧
       x ∈ normalizer ((D.T ⊓ normalizer (L : Set G) : Subgroup G) : Set G) := by
     rcases hshape with hX | hX
@@ -418,17 +408,17 @@ theorem s21_15Torus_of_szHone (D : Data G) (Ch : Choice2011 G)
   have hZ : ¬ r ∣ Nat.card (center (Bar2 L)) := by
     rcases hshape with hX | hX
     · have := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hX
-      rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.card_bot]
+      rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.card_bot]
       exact hr.not_dvd_one
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.card_bot]
+      rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.card_bot]
       exact hr.not_dvd_one
   obtain ⟨x, hxcl, hxo, hxN⟩ :=
     exists_mem_conjClosure_orderOf_mem_normalizer D.sylowM hL hr hr2 hZ hone
   refine ⟨Subgroup.zpowers x, ?_, ?_, ?_⟩
   · rw [Nat.card_zpowers, hxo]
   · exact (Subgroup.zpowers_le.2 hxcl).trans
-      (conjClosure_le_of_le (CFSG.Quasithin.A3.subnormal_le hL.1))
+      (PartTwo.TwelveTwentyThree.conjClosure_le (CFSG.Quasithin.A3.subnormal_le hL.1))
   · exact Subgroup.zpowers_le.2 hxN
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

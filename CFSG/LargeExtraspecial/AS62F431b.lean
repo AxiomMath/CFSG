@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.AS62F431
 public import CFSG.LargeExtraspecial.AS62Defs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Holds
 public import CFSG.LargeExtraspecial.AS62Iso2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +57,7 @@ theorem pCoreOf_H (hc : ConfHyp S H) : pCoreOf 2 H = closure (S.zConj H) := by
     · exfalso
       have hN2 : IsPGroup 2 N := hP'.comap_of_injective _ Subtype.val_injective
       obtain ⟨k, hk⟩ := hN2.exists_card_eq
-      rw [ht, card_top, card_alternatingGroup_five] at hk
+      rw [ht, card_top, card_alternatingGroup_fin_five] at hk
       have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   · intro v hv
@@ -138,7 +141,7 @@ theorem normalizer_V (hc : ConfHyp S H) (h18 : Nat.card S.Mbar = 18) {y : G} (hy
   have hNM : N ⊓ S.M ≤ S.M ⊓ H := by
     intro n hn
     by_contra hnB
-    have hle := le_of_relIndex_prime_of_mem (B := S.M ⊓ H) (R := N ⊓ S.M) (P := S.M)
+    have hle := CFSG.le_of_relIndex_prime (T := S.M ⊓ H) (C := N ⊓ S.M) (N := S.M)
       (le_inf (inf_le_right.trans hHN) inf_le_left) inf_le_right
       (by rw [hc.relIndex_inf_M h18]; exact Nat.prime_three) hn hnB
     exact hyN (hle hy.mem_M).1
@@ -148,7 +151,7 @@ theorem normalizer_V (hc : ConfHyp S H) (h18 : Nat.card S.Mbar = 18) {y : G} (hy
     rintro _ ⟨n, hn, rfl⟩
     exact g.mem_zConj_of_mem_V hc ((mem_normalizer_iff.mp hn S.z).mp hz) (isConj_iff.mpr ⟨n, rfl⟩)
   have h1 := Setting.card_eq_relIndex_mul N S.M
-  rw [Setting.relIndex_centralizer_eq_ncard] at h1
+  rw [relIndex_centralizer_eq_ncard] at h1
   have h2 : Nat.card ↥(N ⊓ S.M) ≤ 192 := (Subgroup.card_le_of_le hNM).trans hc.card_M_inf.le
   have hN960 : Nat.card N ≤ Nat.card H := by
     rw [h1, hc.card_H]

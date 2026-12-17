@@ -15,6 +15,7 @@ import CFSG.RankThree.PartTwo.Sec14.Concrete
 import CFSG.RankThree.PartTwo.Sec14.Item148Proof
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -45,7 +46,7 @@ theorem step148KThetaOuter_of_typed (hKF : KF148ThetaTyped) (h41 : Sec4.Item4_1L
   have hKe : K ≤ Subgroup.centralizer {e} := hKYe.trans inf_le_right
   have hKp : Group.IsPerfect K := isPerfect_of_mem_thetaComponentsIn hK
   have hKq : IsQuasisimple (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+    Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hKαp : Group.IsPerfect ↥(img148 A Y K) := isPerfect_img148 hKM
   have hAK : A ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_eq_deltaZero hKΔ
   have hKtype : Type148 (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=
@@ -162,16 +163,16 @@ theorem step148KThetaOuter_of_typed (hKF : KF148ThetaTyped) (h41 : Sec4.Item4_1L
     have hYnorm : (Y.subgroupOf (Y ⊔ A)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hMN
     have hJsn : (J.subgroupOf (Y ⊔ A)).IsSubnormal :=
-      isSubnormal_subgroupOf_trans148 hJY le_sup_left (mem_thetaComponentsIn_iff.mp hJ).2.2.1
+      isSubnormal_subgroupOf_trans' hJY le_sup_left (mem_thetaComponentsIn_iff.mp hJ).2.2.1
         hYnorm.isSubnormal
     have hJYA : J ∈ thetaComponentsIn (Y ⊔ A) :=
       Sec6.mem_thetaComponentsIn_of hJM (isPerfect_of_mem_thetaComponentsIn hJ) hJsn
-        (Sec6.isQuasisimple_of_mem_thetaComponentsIn hJ)
+        (Sec18.quasisimple_of_mem_thetaComponentsIn hJ)
     have hb := Sec6.bThreeProperty_of_three_dvd hGW hM4 hJYA (Subgroup.mem_sup_right he)
       (hA3 e he) (le_inf hKJ hKe) hKp hKsubJ hKq h3K
     have hθJ : inSubgroup (aschbacherSolvableCore 3) J ≤ pPrimeCoreOf 3 Y := by
       rw [Sec6.theta_eq_inf_of_mem_thetaComponentsIn hJ]
-      exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf Y)
+      exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le Y)
     exact theta_le_center_img148 hKM ψ hψs hψker hθeq (hb.trans hθJ)
   have hθKα := hKF _ (img148 A Y (J ⊔ A)) hC4 hCθ hCE (img148 A Y A) (img148 A Y J)
     (img148 A Y K) (alpha148 A Y e he) hAC hLC (img148_isE27 hA) (alpha148_mem_img148 he)

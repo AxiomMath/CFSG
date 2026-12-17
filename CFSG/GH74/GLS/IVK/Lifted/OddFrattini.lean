@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Lem31c
 public import CFSG.GH74.GLS.IVK.Lifted.GroupAux
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -48,15 +50,15 @@ theorem exists_odd_centralizing (K : Subgroup G) {z : G} (hz2 : z * z = 1) (hz1 
     have : z * u⁻¹ = o₂⁻¹ := by rw [hu_eq]; group
     rw [this]
     exact O.inv_mem ho₂O
-  obtain ⟨g, hg, hgz⟩ := exists_conj_of_mul_mem_odd (TwoThin.card_pPrimeCoreOf_odd K) hz2 hu2 hz1 hu1
+  obtain ⟨g, hg, hgz⟩ := exists_conj_of_mul_mem_odd (Stage2.Signalizer.L52Two.odd_card_O K) hz2 hu2 hz1 hu1
     hnorm hxO
   have huS : u ∈ O ⊔ zpowers z := by
     rw [hu_eq]
-    exact mul_mem (mem_sup_left ho₂O) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left ho₂O) (Subgroup.mem_sup_right (mem_zpowers z))
   have hzS : z ∈ O ⊔ zpowers u := by
     have : z = o₂⁻¹ * u := by rw [hu_eq]; group
     rw [this]
-    exact mul_mem (mem_sup_left (O.inv_mem ho₂O)) (mem_sup_right (mem_zpowers u))
+    exact mul_mem (Subgroup.mem_sup_left (O.inv_mem ho₂O)) (Subgroup.mem_sup_right (mem_zpowers u))
   have hsup : O ⊔ zpowers u ≤ O ⊔ zpowers z := sup_le le_sup_left (zpowers_le.2 huS)
   obtain ⟨o, hoO, i, rfl⟩ := exists_mul_zpow_of_mem_sup hzN (hsup hg)
   have hconj : u = o * z * o⁻¹ := by
@@ -72,7 +74,7 @@ theorem exists_odd_centralizing (K : Subgroup G) {z : G} (hz2 : z * z = 1) (hz1 
 omit [Finite G] in
 theorem pPrimeCoreOf_le_cSec (K : Subgroup G) : pPrimeCoreOf 2 K ≤ cSec K := by
   intro o ho
-  have hoK : o ∈ K := TwoThin.pPrimeCoreOf_le K ho
+  have hoK : o ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho
   refine ⟨Subgroup.le_normalizer hoK,
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hoK), ?_⟩
   intro k hk
@@ -110,7 +112,7 @@ theorem relIndex_centralizer_odd (K : Subgroup G) {z : G} (hz2 : z * z = 1) (hz1
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOY).toEquiv
   have hodd : Odd (Nat.card ↥(O.subgroupOf Y)) := by
     rw [hcardN]
-    exact TwoThin.card_pPrimeCoreOf_odd K
+    exact Stage2.Signalizer.L52Two.odd_card_O K
   have : Odd ((Y₀.subgroupOf Y).index) := by
     rw [hrel]
     exact Odd.of_dvd_nat hodd hdvd

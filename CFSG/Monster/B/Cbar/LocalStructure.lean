@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Cbar.FourGroupBar
 public import CFSG.Monster.B.Cbar.Fusion
 public import CFSG.Monster.B.Short.ParityCentralizer
 public import CFSG.Monster.B.Cbar.LocalE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,9 +16,6 @@ namespace CFSG.Monster.B
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.ScalarKernel CFSG.Monster.VisQuot
-
-theorem isShortCoord_zQ_mul_rStar : IsShortCoord (coordOf (zQ * rStar)) :=
-  isShortCoord_zQ_mul isShortCoord_rStar
 
 theorem Jbar_le_centralizer_xbar : Jbar ≤ Subgroup.centralizer {xbar} := by
   rintro _ ⟨g, hg, rfl⟩
@@ -219,3 +217,43 @@ theorem short_centralizer_quotient_local_structure :
     taubar_conj_zbar, center_Cbar⟩
 
 end CFSG.Monster.B
+
+end
+
+namespace CFSG.ComponentClassification.BMCase
+open CFSG
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.B
+
+public theorem exists_mul_ne_mul_Cbar : ∃ a b : Cbar, a * b ≠ b * a := by
+  by_contra h
+  push Not at h
+  have htop : Subgroup.center Ebar = ⊤ := by
+    rw [eq_top_iff]
+    intro e _
+    rw [Subgroup.mem_center_iff]
+    intro f
+    exact Subtype.ext (h f e)
+  have hc := Ebar_extraspecial.1.2.2.2
+  rw [htop, Subgroup.card_top, Ebar_extraspecial.2] at hc
+  norm_num at hc
+
+end CFSG.ComponentClassification.BMCase
+
+namespace CFSG.EvenSporadicStandard.Solomon78
+open Subgroup
+open CFSG.Monster.B
+
+public theorem ebar_comm_xbar {q : Cbar} (hq : q ∈ Ebar) : q * xbar = xbar * q := by
+  have hx : xbar ∈ (Subgroup.center Ebar).map Ebar.subtype := by
+    rw [map_center_Ebar]
+    exact Subgroup.mem_zpowers xbar
+  obtain ⟨z, hz, hzx⟩ := hx
+  have h := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨q, hq⟩)
+  rw [← hzx]
+  change q * (z : Cbar) = (z : Cbar) * q
+  simpa using h
+
+end CFSG.EvenSporadicStandard.Solomon78

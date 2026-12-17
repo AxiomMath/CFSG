@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2RigidModel
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2BLift
+import CFSG.Shared.Mathlib
 
 public section
 
@@ -348,7 +349,7 @@ theorem twistedE6TwoDiagonalRigidity_holds : TwistedE6TwoDiagonalRigidity := by
   rw [centralizer_nonsplit_subgroupOf hf hk hK hσ hAJ hA hcyc] at hgA
   obtain ⟨-, -, hXD, -⟩ := centralizer_nonsplit_twistedE6 hf hk hK hσ hAJ hA hcyc
   have hAD : A' ≤ centralizer (D' : Set (graphFixedRootGroup TwistTag.E6 K σE.toRingHom)) :=
-    subgroupOf_le_centralizer_subgroupOf hXD
+    FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hXD
   have hAN : A' ≤ normalizer (D' : Set (graphFixedRootGroup TwistTag.E6 K σE.toRingHom)) :=
     hAD.trans (centralizer_le_normalizer _)
   have hg' : g ∈ ((A' ⊔ D' : Subgroup _) : Set (graphFixedRootGroup TwistTag.E6 K σE.toRingHom)) :=

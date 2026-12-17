@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.OddKernel.SemisimpleSectionTransport
 public import CFSG.RankThree.OddKernel.RankOneQuotients
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 
 public section
 

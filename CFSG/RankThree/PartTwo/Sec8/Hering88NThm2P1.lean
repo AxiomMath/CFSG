@@ -92,7 +92,7 @@ theorem kF88Case1ClassBPGU_of
   have hk := h84 G A x L a b X n h
   have haX : a ∈ Subgroup.normalizer (X : Set G) :=
     hk.elim (fun h' => h'.mem_normalizer) (fun h' => h'.mem_normalizer)
-  have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJY : sec8J X a ≤ Y := le_sup_right.trans hIJ
   have hJX_img : imageModTheta X (sec8J X a) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) X) :=

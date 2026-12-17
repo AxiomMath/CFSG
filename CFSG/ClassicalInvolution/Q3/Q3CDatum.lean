@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CSBase
 public import CFSG.ClassicalInvolution.Q3.M11Branch
 public import CFSG.ClassicalInvolution.Balance.PassTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -99,7 +102,7 @@ theorem mul_mem_of_not_mem_of_not_mem {A B : Subgroup G} (hA : IsElemAbelian 2 A
   have h4 : ((⟨x, hx⟩ : A) * a) * ((⟨y, hy⟩ : A) * a)⁻¹ = ⟨x, hx⟩ * (⟨y, hy⟩ : A)⁻¹ := by group
   rw [h4] at h3
   have h5 : x * y⁻¹ ∈ B := h3
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (elem_sq hA hy)
+  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hy)
   rwa [hyi] at h5
 
 theorem sBaseDatum_of_datumL [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
@@ -122,7 +125,7 @@ theorem sBaseDatum_of_datumL [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b 
     intro htop
     have hC : Subgroup.centralizer ({b} : Set G) = ⊤ := top_unique (htop ▸ hHb)
     exact not_subset_center_of_ne_one hnab hb1 (Subgroup.centralizer_eq_top_iff_subset.mp hC)
-  have hcard : Nat.card ↥H < Nat.card G := card_lt_of_ne_top hHtop
+  have hcard : Nat.card ↥H < Nat.card G := natCard_lt_natCard_of_ne_top hHtop
   have hcls : ∀ c ∈ Subgroup.centralizer ({b} : Set G), ∃ z : ↥H,
       IsClassicalMember3 ((conjSub c L).subgroupOf H) z := by
     intro c hc

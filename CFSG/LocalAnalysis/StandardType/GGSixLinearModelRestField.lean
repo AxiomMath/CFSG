@@ -18,7 +18,7 @@ variable {m : ℕ} {G : Type*} [Group G] {f : ℕ}
 
 theorem prod_range_pow_apply_zero {M : Type*} [CommMonoid M] {p : ℕ} [Fact p.Prime]
     (hmp : m + 1 = p) {π : Equiv.Perm (Fin (m + 1))} (hcyc : π.IsCycle)
-    (hsupp : π.support = Finset.univ) (hπp : π ^ p = 1) (a : Fin (m + 1) → M) :
+    (hsupp : π.supportFinset = Finset.univ) (hπp : π ^ p = 1) (a : Fin (m + 1) → M) :
     ∏ j ∈ Finset.range p, a ((π ^ j) 0) = ∏ i, a i := by
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   have hbij := cycleIdx_bijective (p := p) hmp hcyc hsupp hπp
@@ -86,7 +86,7 @@ theorem exists_mem_ggInducedPairs_of_mem_normalizer_rootTorus (hf : f ≠ 0) {p 
   have hord : orderOf π = p := orderOf_eq_prime hπp hπ1
   have hcyc : π.IsCycle := Equiv.Perm.isCycle_of_prime_order' (by rw [hord]; exact hp)
     (by rw [Fintype.card_fin, hord, hmp]; omega)
-  have hsupp : π.support = Finset.univ := by
+  have hsupp : π.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcyc.orderOf, hord, Fintype.card_fin, hmp]
   have hσl : σ (l₀ : GaloisField 2 f) = l₀ := by
@@ -137,8 +137,8 @@ theorem exists_mem_ggInducedPairs_of_mem_normalizer_rootTorus (hf : f ≠ 0) {p 
       rw [← GeneralLinearGroup.val_det_apply, hA'det, Units.val_one]⟩ with hs
   have hsA : Matrix.SpecialLinearGroup.toGL s = A' := Units.ext rfl
   have hsN : ψ s ∈ Subgroup.normalizer (ψ.range : Set G) :=
-    mem_normalizer_of_mem_ggInducedPairs (map_toGL_mem_ggInducedPairs ψ s)
-  have hs' := (autOf_eq_conjAut_iff hker hC hsN _).mpr (map_toGL_mem_ggInducedPairs ψ s)
+    mem_normalizer_of_mem_ggInducedPairs (LinFusion.mem_ggInducedPairs_toGL ψ s)
+  have hs' := (autOf_eq_conjAut_iff hker hC hsN _).mpr (LinFusion.mem_ggInducedPairs_toGL ψ s)
   have hy''N : (ψ s)⁻¹ * y ∈ Subgroup.normalizer (ψ.range : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hsN) hy
   have hα'' : autOf hker hC ⟨(ψ s)⁻¹ * y, hy''N⟩ =
@@ -180,7 +180,7 @@ theorem exists_mem_ggInducedPairs_of_dvd {G : Type} [Group G] [Finite G] {p f : 
   obtain ⟨P, hBsD, hW⟩ := exists_frame_of_sl hp hp5 hmp hf hpq hker hC hBsM hBsE hBsI hom hU
   set ψ' := ψ.comp (InnerDiagA.conjSL P⁻¹) with hψ'
   have hker' := LinTorus.ker_comp_conjSL_le hker P⁻¹
-  have hrange' : ψ'.range = ψ.range := LinTorus.range_comp_conjSL ψ P⁻¹
+  have hrange' : ψ'.range = ψ.range := LinSemisimple.range_comp_conjSL ψ P⁻¹
   have hC' : Subgroup.centralizer (ψ'.range : Set G) = ⊥ := by rw [hrange']; exact hC
   have hBs : rootTorus p ψ' = Bs := le_antisymm hW (le_rootTorus hker' hBsD hBsE.2)
   obtain ⟨ζ', hζ'⟩ := exists_pow_eq_of_sq_dvd hp

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.CarterFS79Fusion
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79TP
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -66,11 +69,6 @@ theorem exists_central_complement {R Z : Subgroup H} (hZR : Z ≤ R)
     exact hcopN
 
 omit [Finite H] in
-theorem orderOf_conj_eq (g x : H) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using h
-
-omit [Finite H] in
 theorem mem_complement_of_coprime_orderOf {R Z O : Subgroup H}
     (hZc : ∀ r ∈ R, ∀ z ∈ Z, r * z = z * r) (hZ3 : Nat.card Z = 3) (hOR : O ≤ R)
     (hdec : ∀ r ∈ R, ∃ z ∈ Z, ∃ x ∈ O, r = z * x) (hOc : Nat.Coprime 3 (Nat.card O))
@@ -109,7 +107,7 @@ theorem conj_mem_complement {R Z O : Subgroup H}
     (hdec : ∀ r ∈ R, ∃ z ∈ Z, ∃ x ∈ O, r = z * x) (hOc : Nat.Coprime 3 (Nat.card O))
     {g x : H} (hx : x ∈ O) (hgx : g * x * g⁻¹ ∈ R) : g * x * g⁻¹ ∈ O := by
   refine mem_complement_of_coprime_orderOf hZc hZ3 hOR hdec hOc hgx ?_
-  rw [orderOf_conj_eq]
+  rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   exact hOc.coprime_dvd_right (Subgroup.orderOf_dvd_natCard O hx)
 
 omit [Finite H] in
@@ -122,7 +120,7 @@ theorem conj_eq_of_coprime_normal {X Q : Subgroup H}
     apply hx1
     calc x = q⁻¹ * (q * x * q⁻¹) * q := by group
       _ = 1 := by rw [h1]; group
-  rcases eq_or_inv_of_mem_zpowers_of_pow_three hx3 hx1 hqx hne with h1 | h2
+  rcases zpowers_three_cases hx3 hx1 hqx hne with h1 | h2
   · exact h1
   · exfalso
     have hcomm : q * (x * q⁻¹ * x⁻¹) = x := by

@@ -34,7 +34,7 @@ theorem elemR_succ (n w m nw : Nat) (LR TR : Nat → Nat) (d j acc : Nat) :
     elemR n w m nw LR TR (d + 1) j acc = elemR n w m nw LR TR d (j / rcnt (LR d))
       (pcomp n w m (TR (roff n nw (LR d) + j % rcnt (LR d))) acc) := by
   unfold elemR
-  simp only [strictN_eq]
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem products_append_single {M : Type*} [Monoid M] (T : List M) :

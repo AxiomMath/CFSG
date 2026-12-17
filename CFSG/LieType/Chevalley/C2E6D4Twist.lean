@@ -103,17 +103,17 @@ theorem phiD_apply_natD
     {w : RootModule Tag.E6 K} (hw : w ∈ moduleD) (j : Fin 8) :
     phiD ⟨w, hw⟩ (natD j) = w (labD j) := by
   have key : (LinearMap.proj (natD j) : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] K).comp phiD.toLinearMap =
-      (Finsupp.lapply (labD j)).comp moduleD.subtype := by
+      (FunLike.evalLinearMap K (RootModule Tag.E6 K) (labD j)).comp moduleD.subtype := by
     refine basisD.ext fun j' => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, basisD_apply, LinearEquiv.coe_coe, phiD_vecD,
-      LinearMap.proj_apply, Submodule.subtype_apply, Finsupp.lapply_apply]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, basisD_apply, LinearEquiv.coe_toLinearMap, phiD_vecD,
+      LinearMap.proj_apply, Submodule.subtype_apply, FunLike.evalLinearMap_apply]
     change (Pi.single (natD j') 1 : Fin 4 ⊕ Fin 4 → K) (natD j) =
       rootVec Tag.E6 K (rootD j') (labD j)
-    rw [rootVec_eq_single (isRoot_rootD j'), Pi.single_apply, Finsupp.single_apply]
+    rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j'), Pi.single_apply, Finsupp.single_apply]
     by_cases h : j' = j
     · subst h
       simp
-    · rw [ite_eq_right (natD_injective.ne (Ne.symm h)), ite_eq_right (labD_injective.ne h)]
+    · rw [ite_eq_right (natD_injective.ne (Ne.symm h)), ite_eq_right (labD_injective.ne (Ne.symm h))]
   exact LinearMap.congr_fun key ⟨w, hw⟩
 
 theorem psiD_single_natD
@@ -129,11 +129,11 @@ theorem psiD_betaD
   ext s t
   obtain ⟨j, rfl⟩ := exists_natD_eq t
   obtain ⟨j', rfl⟩ := exists_natD_eq s
-  rw [Matrix.map_apply, LinearMap.toMatrix'_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe,
-    LinearEquiv.coe_coe, psiD_single_natD, psiD_single_natD]
+  rw [Matrix.map_apply, LinearMap.toMatrix'_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, psiD_single_natD, psiD_single_natD]
   change (entrywise barHom ((g : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)))
     (vecD j) (labD j') = _
-  rw [vecD, rootVec_eq_single (isRoot_rootD j), entrywise_single, Finsupp.mapRange_apply]
+  rw [vecD, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j), entrywise_single, Finsupp.mapRange_apply]
   rfl
 
 end CFSG.LieType.Chevalley.C2E6Std

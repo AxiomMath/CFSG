@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222TwoB
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -29,9 +30,10 @@ theorem exists_algEquiv_sqZeroStd_rank {N : Matrix ι ι K} (hN : N * N = 0) (hN
         ∀ Y, (φ.symm Y).det = Y.det := by
   classical
   set Nl := Matrix.toLin' N with hNl
-  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, ← Matrix.toLin'_mul, hN, map_zero]
+  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
   obtain ⟨r, b, hb1, hb2⟩ := exists_basis_sq_eq_zero Nl hNl2
-  have hrank : finrank K (LinearMap.range Nl) = N.rank := rfl
+  have hrank : finrank K (LinearMap.range Nl) = N.rank :=
+    (N.rank_eq_finrank_range_toLin (Pi.basisFun K ι) (Pi.basisFun K ι)).symm
   have hcard : Fintype.card ι = 2 * finrank K (LinearMap.range Nl) + r := by
     have h := Module.finrank_eq_card_basis b
     rw [Module.finrank_fintype_fun_eq_card] at h
@@ -41,7 +43,7 @@ theorem exists_algEquiv_sqZeroStd_rank {N : Matrix ι ι K} (hN : N * N = 0) (hN
     intro h
     apply hN0
     rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
-    rw [← LinearMap.toMatrix'_toLin' N, ← hNl, h, map_zero]
+    rw [← Matrix.toMatrix'_mulVecLin N, ← Matrix.toLin'_apply', ← hNl, h, map_zero]
   generalize finrank K (LinearMap.range Nl) = ℓ at b hb1 hb2 hcard hℓ0 hrank
   let φ : Matrix ι ι K ≃ₐ[K] Matrix (Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) (Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) K :=
     Matrix.toLinAlgEquiv'.trans (LinearMap.toMatrixAlgEquiv b)
@@ -49,11 +51,11 @@ theorem exists_algEquiv_sqZeroStd_rank {N : Matrix ι ι K} (hN : N * N = 0) (hN
   · ext m m'
     simp only [φ, AlgEquiv.trans_apply, LinearMap.toMatrixAlgEquiv_apply,
       Matrix.toLinAlgEquiv'_apply, sqZeroStd_apply]
-    have hNv : ∀ v, N *ᵥ v = Nl v := fun v => by rw [hNl, Matrix.toLin'_apply]
+    have hNv : ∀ v, N *ᵥ v = Nl v := fun v => by rw [hNl, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hNv]
     rcases m' with c | c
     · rw [hb1, b.repr_self, Finsupp.single_apply]
-      simp [eq_comm]
+      simp
     · rw [hb2, map_zero]
       rfl
   · have h1 : φ.symm Y = LinearMap.toMatrix' (Matrix.toLin b b Y) := by
@@ -138,7 +140,7 @@ theorem commute_of_root_commutator (hZ : Odd (Nat.card (center ↥A)))
   have hX2 : (X : Matrix ι ι K) * X = 1 := by
     have h1 : (1 + E * F) * (1 + E * F) = (1 : Matrix κ κ K) := by
       rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-        Matrix.one_mul, hEF2, add_zero, add_assoc, matrix_add_self, add_zero]
+        Matrix.one_mul, hEF2, add_zero, add_assoc, matrix_add_self_wedge, add_zero]
     rw [hX, ← map_mul, h1, map_one]
   have hMX2 : (M * X) ^ 2 = 1 := Units.ext (by
     rw [sq, Units.val_mul, Units.val_mul, Units.val_one]
@@ -232,23 +234,12 @@ section Linear
 
 variable {G : Type} [Group G] {A : Subgroup G}
 
-private theorem exists_ne_ne_fin {ℓ : ℕ} (hℓ : 3 ≤ ℓ) (i j : Fin ℓ) : ∃ m, m ≠ i ∧ m ≠ j := by
-  classical
-  have h : 0 < ((Finset.univ.erase i).erase j).card := by
-    have h1 := Finset.pred_card_le_card_erase (s := Finset.univ.erase i) (a := j)
-    have h2 := Finset.pred_card_le_card_erase (s := (Finset.univ : Finset (Fin ℓ))) (a := i)
-    rw [Finset.card_univ, Fintype.card_fin] at h2
-    omega
-  obtain ⟨m, hm⟩ := Finset.card_pos.mp h
-  simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hm
-  exact ⟨m, hm.2, hm.1⟩
-
 theorem noPairOrbit_linear_two (D : ClassicalModel A) (hD : D.family = .linear)
     (hZ : Odd (Nat.card (center ↥A))) (hq : D.q = 2) {p : G} {ℓ0 : ℕ} (hp : D.HasRank p ℓ0)
     (hℓ2 : ℓ0 ≠ 2) : NoPairOrbit A p := by
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hm1 : m = 1 := Nat.pow_right_injective (le_refl 2) (show 2 ^ m = 2 ^ 1 from hq)
     subst hm1
     have hn5 : 5 ≤ n := by
@@ -324,7 +315,7 @@ theorem noPairOrbit_linear_two (D : ClassicalModel A) (hD : D.family = .linear)
       rcases hl13 with h1 | h3
       · subst h1
         exact absurd (Subsingleton.elim i j) hij
-      obtain ⟨m, hmi, hmj⟩ := exists_ne_ne_fin h3 i j
+      obtain ⟨m, hmi, hmj⟩ := exists_ne_ne h3 i j
       have h := key (sqZeroLevi i m) (sqZeroLevi m j) (sqZeroLevi_mul_self hmi.symm)
         (sqZeroLevi_mul_self hmj)
         (sqZeroLevi_mul_eq_zero hij) (sqZeroLevi_commute i m) (sqZeroLevi_commute m j)
@@ -342,7 +333,7 @@ theorem noPairOrbit_linear_two (D : ClassicalModel A) (hD : D.family = .linear)
           (single_one_mul_single_one_of_ne (by simp)) (single_one_mul_single_one_of_ne (by simp))
           (hYY k k') (hYX k' j)
         rwa [single_one_mul_single_one] at h
-      · obtain ⟨m, hmj, -⟩ := exists_ne_ne_fin h3 j j
+      · obtain ⟨m, hmj, -⟩ := exists_ne_ne h3 j j
         have h := key (Matrix.single (.inr (.inr k)) (.inl m) 1) (sqZeroLevi m j)
           (single_one_mul_single_one_of_ne (by simp)) (sqZeroLevi_mul_self hmj)
           (by rw [sqZeroLevi, Matrix.add_mul, single_one_mul_single_one_of_ne (by simp),
@@ -362,7 +353,7 @@ theorem noPairOrbit_linear_two (D : ClassicalModel A) (hD : D.family = .linear)
           (single_one_mul_single_one_of_ne (by simpa using hk'.symm))
           (single_one_mul_single_one_of_ne (by simp)) (hWY i k') (hYY k' k)
         rwa [single_one_mul_single_one] at h
-      · obtain ⟨m, hmi, -⟩ := exists_ne_ne_fin h3 i i
+      · obtain ⟨m, hmi, -⟩ := exists_ne_ne h3 i i
         have h := key (sqZeroLevi i m) (Matrix.single (.inr (.inl m)) (.inr (.inr k)) 1)
           (sqZeroLevi_mul_self hmi.symm) (single_one_mul_single_one_of_ne (by simp))
           (by rw [sqZeroLevi, Matrix.mul_add, single_one_mul_single_one_of_ne (by simp),

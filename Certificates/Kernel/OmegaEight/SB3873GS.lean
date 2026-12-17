@@ -24,7 +24,7 @@ theorem clsAtF_of_T {k m z : ℕ} {r : ℕ × ℕ} (h : clsAtT k m z r = true) :
     clsAtF k m z r = true := by
   unfold clsAtT at h
   unfold clsAtF
-  simp only [cen_strictB] at h ⊢
+  simp only [CFSG.KC.C690.gcSB] at h ⊢
   exact clsChk_imp _ _ _ h
 
 theorem all_clsAt_of_T {k m z : ℕ} {L : List (ℕ × ℕ)} (h : L.all (clsAtT k m z) = true) :

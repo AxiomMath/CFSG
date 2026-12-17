@@ -43,7 +43,6 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
@@ -64,7 +63,6 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -72,7 +70,6 @@ import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -91,20 +88,15 @@ import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -143,21 +135,14 @@ private theorem rootO2E6_map_castHom_surjective :
 
 private def rootO2E6_word : List (Fin (Tag.rank .E6)) := [3, 1, 4, 3, 2, 5, 4, 3, 1]
 
-private theorem rootO2E6_wordProd_smul (l : List (Fin (Tag.rank .E6)))
-    (v : Fin (Tag.rank .E6) → ℤ) :
-    (coxeterSystem .E6).wordProd l • v = l.foldr (reflect .E6) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 private theorem rootO2E6_word_smul_highRoot :
     (coxeterSystem .E6).wordProd rootO2E6_word • highRoot .E6 = a5Root 0 2 := by
-  rw [rootO2E6_wordProd_smul]
+  rw [HardMathSupport.Malle.SeitzCube.wordProd_smul_E6]
   decide +kernel
 
 private theorem rootO2E6_word_smul_a5Root :
     (coxeterSystem .E6).wordProd rootO2E6_word • a5Root 0 5 = highRoot .E6 := by
-  rw [rootO2E6_wordProd_smul]
+  rw [HardMathSupport.Malle.SeitzCube.wordProd_smul_E6]
   decide +kernel
 
 private theorem rootO2E6_neg_a5Root : -a5Root 0 2 = a5Root 2 0 := by

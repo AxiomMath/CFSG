@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentFrame
 import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Commutator
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OrthBlocksComp
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Comp
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,12 +18,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.PartOne CFSG.RankThree.PartOn
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V}
-
-private theorem comp_cases_orthDerived_gen_aux1 {G G' : Type} [Group G] [Group G'] (φ : G →* G')
-    (hφ : Function.Injective φ) {L K : Subgroup G} (h : CFSG.Open.IsComponentOf L K) :
-    CFSG.Open.IsComponentOf (L.map φ) (K.map φ) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map φ h.2.1,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.equivMapOfInjective L φ hφ).symm h.2.2⟩
 
 private theorem comp_cases_orthDerived_gen_aux2 {p : ℕ} {x : ↥(orthDerived Q)}
     (hx : OddOrderIsometry Q p (x : V ≃ₗ[F] V)) (hlist : FixedLayerListed Q (x : V ≃ₗ[F] V))
@@ -127,7 +122,7 @@ theorem comp_cases_orthDerived_of_prime (hQ : (QuadraticMap.polarBilin Q).Nondeg
     oddOrderIsometry_of_orthDerived hp hpl hQ x hx
   have hL' : CFSG.Open.IsComponentOf (L.map (piOrth Q))
       (centralizerImage Q (x : V ≃ₗ[F] V)) := by
-    have h := comp_cases_orthDerived_gen_aux1 (piOrth Q) hinj hL
+    have h := S172B.Cent.comp_cases_orthDerived_aux1 (piOrth Q) hinj hL
     rwa [map_centralizer_eq_centralizerImage x] at h
   rcases comp_cases_orthDerived_gen_aux3 hQ hp hp2 hxo hL' with
     ⟨h, hh, hne, hq, hLh⟩ | ⟨G, hGq, hGle, hGn, hGdim, hLG⟩
@@ -264,7 +259,7 @@ theorem eq_one_of_commute_orthDerived {W : Type} [AddCommGroup W] [Module F W] [
   have h1 : R (g w) = R w := TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hg w
   have h2 : g w = c • w := hcs w
   have h3 : c ^ 2 = 1 := by
-    rw [h2, map_smul_eq_sq, hns, mul_one] at h1
+    rw [h2, ClassicalGroups.Orthogonal.map_smul_eq_sq, hns, mul_one] at h1
     exact h1
   have hc1 : c = 1 := CharTwo.sq_inj.mp (by rw [h3, one_pow])
   refine LinearEquiv.ext fun v => ?_
@@ -274,3 +269,32 @@ theorem eq_one_of_commute_orthDerived {W : Type} [AddCommGroup W] [Module F W] [
 end CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
 
 end
+
+namespace CFSG.StandardType.OmNsRootGen
+open Module
+open QuadraticMap
+open CFSG.RankThree.Classical2
+open CFSG.RankThree.PartOne.KCOrthogonal
+open CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ} {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)}
+
+omit [Finite F] [FiniteDimensional F V] in
+public theorem oddOrderIsometry_of_mem_frame (hF : IsPlaneFrame Q p U e E)
+    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime) (hp2 : p ≠ 2)
+    {x : ↥(orthDerived Q)} (hxE : x ∈ E) :
+    OddOrderIsometry Q p (x : V ≃ₗ[F] V) := by
+  have hpl : p ≠ ringChar F := by rw [ringChar.eq F 2]; exact hp2
+  have hpF : (p : F) ≠ 0 := by
+    intro h0
+    have h1 := (ringChar.spec F p).mp h0
+    rw [ringChar.eq F 2] at h1
+    rcases (Nat.dvd_prime hp).mp h1 with h2 | h2
+    · exact absurd h2 (by norm_num)
+    · exact hp2 h2.symm
+  refine ⟨orthDerived_le_orthogonalGroup x.2, ?_, hpF, fun v hv => hQ.1 v fun w => ?_⟩
+  · have hxp : x ^ p = 1 := hF.isElemAbelian.2 x hxE
+    simpa [Subgroup.coe_pow] using
+      congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V)) hxp
+  · simpa using hv w
+
+end CFSG.StandardType.OmNsRootGen

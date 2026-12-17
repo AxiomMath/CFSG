@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitQuotientHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,18 +17,7 @@ theorem footeFamilyType_of_fusionZStar_equiv {X Y : Type} [Group X] [Group Y] {A
     (h : FooteFamilyType B) : FooteFamilyType A := by
   rcases h with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
   · exact Or.inl ⟨e.trans e7⟩
-  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hL⟩
-
-theorem le_pRank_of_card {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    (hE : IsElementaryAbelian 2 E) {r : ℕ} (hcard : Nat.card E = 2 ^ r) :
-    r ≤ CFSG.pRank 2 H := by
-  apply le_csSup
-  · refine ⟨Nat.card H, ?_⟩
-    rintro k ⟨B, -, hB⟩
-    have h1 : k < 2 ^ k := Nat.lt_two_pow_self
-    have h2 : Nat.card B ≤ Nat.card H := Subgroup.card_le_card_group B
-    omega
-  · exact ⟨E, hE, hcard⟩
+  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e.symm hL⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -42,7 +34,7 @@ theorem card_le_two_of_odd_inf {A C S : Subgroup G} {t : G} (ht : orderOf t = 2)
     have h1 : s ∈ zpowers t ⊔ A := by rw [sup_comm]; exact (hSX hs).1
     rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right (zpowers t) A hle] at h1
     obtain ⟨u, hu, a, ha, rfl⟩ := h1
-    rcases UnbalancedGS.OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers htt hu with rfl | rfl
+    rcases mem_zpowers_involution htt hu with rfl | rfl
     · exact absurd (show (1 : G) * a ∈ A by rw [one_mul]; exact ha) hsA
     · exact ⟨a, ha, rfl⟩
   have hinj : Function.Injective fun s : S => decide ((s : G) ∈ A) := by
@@ -117,7 +109,7 @@ theorem footeConclusion_of_map {t : G} {L A J : Subgroup G} (hL : IsTwoComponent
     have hne : conjugate J t ≠ J := by
       intro hJt
       have h1 : conjugate (J.map π) (π t) = J.map π := by
-        rw [← UnbalancedLayer.map_conjugate, hJt]
+        rw [← Quasithin.H13.NQRigid.map_conjugate_hom, hJt]
       rcases eq_or_eq_of_isPComponent_le_sup le_top le_top le_top hπJ hKqtop hKqt' hle with
         h2 | h2
       · exact hKqt (by rw [← h2, h1])
@@ -144,10 +136,10 @@ theorem footeConclusion_of_map {t : G} {L A J : Subgroup G} (hL : IsTwoComponent
       rw [h1]
       exact inf_le_right
     have htA : t ∈ normalizer (A : Set G) := by
-      apply mem_normalizer_of_conjugate_eq
-      rw [hAJ, UnbalancedLayer.conjugate_sup, conjugate_conjugate_self_of_mul_self htt, sup_comm]
+      apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
+      rw [hAJ, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, conjugate_conjugate_self_of_mul_self htt, sup_comm]
     have htX : t ∈ (A ⊔ zpowers t) ⊓ coreActionKernel L :=
-      mem_inf.mpr ⟨mem_sup_right (mem_zpowers t),
+      mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers t),
         GSLit.mem_coreActionKernel_of_le_centralizer hL.2.1⟩
     have hXmap : ((A ⊔ zpowers t) ⊓ coreActionKernel L).map π ≤
         (A.map π ⊔ zpowers (π t)) ⊓ coreActionKernel (L.map π) := by
@@ -162,7 +154,7 @@ theorem footeConclusion_of_map {t : G} {L A J : Subgroup G} (hL : IsTwoComponent
         have hPcard : Nat.card P = 2 := by
           rw [hP, Nat.card_congr (subgroupOfEquivOfLe (show zpowers (π t) ≤ _ from
             (zpowers_le).mpr (hXmap (mem_map_of_mem π htX)))).toEquiv, Nat.card_zpowers,
-            orderOf_mk_eq_two ht]
+            OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two ht]
         rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity P, hPcard]
       ·
         have hle1 : CFSG.pRank 2 ↥(A ⊓ coreActionKernel L) ≤ 1 := by

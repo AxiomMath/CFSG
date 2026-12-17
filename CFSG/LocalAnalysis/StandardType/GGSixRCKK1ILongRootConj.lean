@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IDefs
 public import CFSG.ClassicalInvolution.ModelFacts.Models
 public import CFSG.LieType.HighestRoot.RootsUnitary
+import CFSG.Shared.LocalAnalysis.StandardType.GGInterfaceDefs
 
 public section
 
@@ -15,54 +16,6 @@ open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open CFSG.StandardType.RCKSmall (RCKSmallTag)
 open CFSG.LieType.Steinberg CFSG.LieType.HighestRoot CFSG.ClassicalInvolution.ModelFacts
 open CFSG.LieType.CurtisTits CFSG.LieType.Universal.Unitary
-
-private theorem rckK1Ilrc_isLongestRoot_of_maxHeight
-    {K : Type*} [Group K] {D : UniversalRootDatum K}
-    (hirr : IsIrreducible D.cartan) (hdiv : D.divisible = ∅)
-    {γ₀ : Fin D.rank → ℤ} (hγ₀ : γ₀ ∈ D.roots)
-    (hmax : ∀ δ ∈ D.roots, ht δ ≤ ht γ₀) : IsLongestRoot D γ₀ := by
-  have hrank : 0 < D.rank := by
-    obtain ⟨w, i, -⟩ | ⟨w, i, -, -⟩ := hγ₀
-    · exact Fin.pos i
-    · exact Fin.pos i
-  obtain ⟨r, hr⟩ := exists_isHighestRoot D hirr hdiv hrank
-  have hdom : IsDominant D.isFiniteType γ₀ :=
-    isDominant_of_ht_le D.isFiniteType fun k =>
-      hmax _ (weylAction_mem_roots D.isFiniteType _ hγ₀)
-  have h0 : (0 : Fin D.rank → ℤ) ≤ γ₀ := nonneg_of_isDominant D.isFiniteType hγ₀ hdom
-  rcases hr.mem_roots with ⟨w, i, hwi⟩ | ⟨w, i, hi, hwi⟩
-  · have hle : γ₀ ≤ r :=
-      le_of_nonneg D.isFiniteType hirr hwi hr.longest hr.dominant hγ₀ h0
-    have hht : ht γ₀ = ht r :=
-      le_antisymm (hr.height_le γ₀ hγ₀) (hmax r hr.mem_roots)
-    have hsum : ∑ k, (r - γ₀) k = 0 := by
-      have h1 : (∑ k, r k) - (∑ k, γ₀ k) = 0 := by
-        have : ht r = ht γ₀ := hht.symm
-        simpa only [ht] using sub_eq_zero.mpr this
-      calc ∑ k, (r - γ₀) k = (∑ k, r k) - (∑ k, γ₀ k) := by
-            simp only [Pi.sub_apply, Finset.sum_sub_distrib]
-        _ = 0 := h1
-    have heq : γ₀ = r := by
-      have hsub : r - γ₀ = 0 := by
-        by_contra hne
-        have h0' : 0 ≤ r - γ₀ := sub_nonneg.mpr hle
-        have h1 := one_le_sum_of_nonneg h0' hne
-        omega
-      exact (sub_eq_zero.mp hsub).symm
-    rw [heq]
-    exact hr.isLongestRoot
-  · rw [hdiv] at hi
-    exact absurd hi (Set.notMem_empty i)
-
-theorem rckK1Ilrc_isLongestRoot_of_longRoot
-    {K : Type*} [Group K] {D : UniversalRootDatum K}
-    (hirr : IsIrreducible D.cartan) (hdiv : D.divisible = ∅)
-    {β : Fin D.rank → ℤ} (hβ : GGLongRoot D β) : IsLongestRoot D β := by
-  obtain ⟨w, γ₀, hγ₀, hmax, hβeq⟩ := hβ
-  have hL : IsLongestRoot D γ₀ :=
-    rckK1Ilrc_isLongestRoot_of_maxHeight hirr hdiv hγ₀ hmax
-  have hmap : IsLongestRoot D (weylAction D.isFiniteType w γ₀) := hL.map_weylAction w
-  simpa [hβeq] using hmap
 
 private theorem rckK1Ilrc_toStd_two_eq {n : ℕ} (hn : ¬ Even n) (hn3 : 3 ≤ n) :
     Unitary.toStd n (fun _ : Fin (n / 2) => (2 : ℤ)) =
@@ -153,8 +106,8 @@ theorem rckK1I_longRootConj
     obtain ⟨hirr, hratio⟩ := cartanOK .PSL (m + 1) 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .PSL (m + 1) f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     have hf : 1 ≤ f := hadm.2.1
     have hDm : modelUniv .PSU n 2 f Nat.prime_two =
@@ -169,8 +122,8 @@ theorem rckK1I_longRootConj
       obtain ⟨ν, H, hct, -⟩ := hasBruhatDatum .PSU n 2 f Nat.prime_two (by trivial) hadm
       obtain ⟨hirr, hratio⟩ := cartanOK .PSU n 2 f Nat.prime_two (by trivial) hadm
       exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-        (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-        (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+        (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+        (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
     · have hn3 : 3 ≤ n := hadm.2.2.1
       have hF : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := card_galoisField_two_mul 2 f hf
       have hggU : ggU .PSU n f =
@@ -211,8 +164,8 @@ theorem rckK1I_longRootConj
     obtain ⟨hirr, hratio⟩ := cartanOK .PSp n 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .PSp n f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     have hn : 3 ≤ n := by have := hadm.2.2; omega
     have hDm : modelUniv .POmegaPlus n 2 f Nat.prime_two =
@@ -226,49 +179,49 @@ theorem rckK1I_longRootConj
       rw [modelUniv_POmegaPlus (p := 2) (f := f) (n := n) hn]
       rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     obtain ⟨ν, H, hct, -⟩ := hasBruhatDatum .POmegaMinus n 2 f Nat.prime_two (by trivial) hadm
     obtain ⟨hirr, hratio⟩ := cartanOK .POmegaMinus n 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .POmegaMinus n f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     obtain ⟨ν, H, hct, -⟩ := hasBruhatDatum .F4 n 2 f Nat.prime_two (by trivial) hadm
     obtain ⟨hirr, hratio⟩ := cartanOK .F4 n 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .F4 n f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     obtain ⟨ν, H, hct, -⟩ := hasBruhatDatum .E6 n 2 f Nat.prime_two (by trivial) hadm
     obtain ⟨hirr, hratio⟩ := cartanOK .E6 n 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .E6 n f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     obtain ⟨ν, H, hct, -⟩ := hasBruhatDatum .E7 n 2 f Nat.prime_two (by trivial) hadm
     obtain ⟨hirr, hratio⟩ := cartanOK .E7 n 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .E7 n f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     obtain ⟨ν, H, hct, -⟩ := hasBruhatDatum .E8 n 2 f Nat.prime_two (by trivial) hadm
     obtain ⟨hirr, hratio⟩ := cartanOK .E8 n 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .E8 n f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
   ·
     obtain ⟨ν, H, hct, -⟩ := hasBruhatDatum .twistedE6 n 2 f Nat.prime_two (by trivial) hadm
     obtain ⟨hirr, hratio⟩ := cartanOK .twistedE6 n 2 f Nat.prime_two (by trivial) hadm
     have hdiv : (ggU .twistedE6 n f).D.divisible = ∅ := rfl
     exact rckK1Ilrc_conj_of_isLongest hct hirr hratio
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong)
-      (rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong')
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong)
+      (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hlong')
 
 end CFSG.StandardType.RCKK1I

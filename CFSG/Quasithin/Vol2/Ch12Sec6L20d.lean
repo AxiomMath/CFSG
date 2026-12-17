@@ -119,8 +119,8 @@ theorem card_permGrp (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_
   have hg' := hg.inv
   have hV : Nat.card V = 64 := by
     rw [card_V F, hZ, Subgroup.card_bot]
-  have hVg : Nat.card (conjSubgroup V g) = 64 := by rw [E3.card_conjSubgroup, hV]
-  have hVg' : Nat.card (conjSubgroup V g⁻¹) = 64 := by rw [E3.card_conjSubgroup, hV]
+  have hVg : Nat.card (conjSubgroup V g) = 64 := by rw [S153E.card_conjSubgroup153, hV]
+  have hVg' : Nat.card (conjSubgroup V g⁻¹) = 64 := by rw [S153E.card_conjSubgroup153, hV]
   have e1 := card_conj_eq h331 h1222 F hH hg
   have e2 := card_conj_eq h331 h1222 F hH hg'
   have n1 := card_centralizer h331 h1222 F hH hg hZ

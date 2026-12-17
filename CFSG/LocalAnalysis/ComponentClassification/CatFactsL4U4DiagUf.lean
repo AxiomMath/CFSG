@@ -24,11 +24,6 @@ variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
     rw [MulAut.inv_apply, MulEquiv.symm_apply_eq]
     exact (ha x hx).symm
 
-theorem glAut_refl (X : GL (Fin 4) K) : glAut (RingEquiv.refl K) X = X := by
-  change glAut 1 X = X
-  rw [map_one]
-  rfl
-
 theorem IsCU.of_eq_smul {A B : GL (Fin 4) K} {α : MulAut (StatedProj (StatedSU 4 (p ^ f) K))}
     (hα : IsCU h A α) (hB : B ∈ uMat h 4) {c : K}
     (hBA : (B : Matrix (Fin 4) (Fin 4) K) = c • (A : Matrix (Fin 4) (Fin 4) K)) : IsCU h B α := by

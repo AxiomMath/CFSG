@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Coord
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Adapt
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2H1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -107,16 +108,13 @@ theorem witCheck_spec :
     (∀ i ∈ w0List, (w0Wit i).1 < 4 ∧
       (bmulVec 18 18 (eBits18 (w0Wit i).1) (w0Wit i).2 ^^^ (w0Wit i).2) = 2 ^ i) ∧
     (∀ i ∈ [0, 9], ∀ c < 18, (w0Wit i).2.testBit c = true → inW0 c = true) := by
-  have h := witCheck_eq_true
+  have h := CertificateChecks.Batch3701.witCheck_eq_true_6
   simp only [witCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq,
     List.mem_range, Bool.or_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at h
   refine ⟨fun i hi => h.1 i hi, fun i hi c hc hb => ?_⟩
   rcases h.2 i hi c hc with h' | h'
   · rw [hb] at h'; exact absurd h' (by decide)
   · exact h'
-
-theorem toVec_xor (n a b : ℕ) : toVec n (a ^^^ b) = toVec n a + toVec n b := by
-  ext i; simp [toVec, Nat.testBit_xor, bz_xor]
 
 theorem mem_w0List (i : Fin 18) (hi : clsN i ≤ 1) : (i : ℕ) ∈ w0List := by
   revert i; decide
@@ -130,7 +128,7 @@ theorem e_add (d : Γ) (y : W) : e (π d y + y) = matOfN e (π d) *ᵥ e y + e y
 theorem wit_eq {i : ℕ} (hi : i ∈ w0List) (hi18 : i < 18) :
     eM (w0Wit i).1 *ᵥ toVec 18 (w0Wit i).2 + toVec 18 (w0Wit i).2 = Pi.single ⟨i, hi18⟩ 1 := by
   have := congrArg (toVec 18) (witCheck_spec.1 i hi).2
-  rw [toVec_xor, toVec_bmulVec, toVec_two_pow 18 ⟨i, hi18⟩] at this
+  rw [OmegaEight.NSplit.toVec_xorN, toVec_bmulVec, toVec_two_pow 18 ⟨i, hi18⟩] at this
   exact this
 
 theorem R3bHyp.single_mem_W0 (h : R3bHyp π θ τW ι D W₀ V τ)
@@ -207,7 +205,7 @@ theorem R3bHyp.flagM (h : R3bHyp π θ τW ι D W₀ V τ)
       obtain ⟨y', hy', hy'e⟩ := this
       have : y' = y := by rw [← LinearEquiv.symm_apply_apply e y']; exact congrArg e.symm hy'e
       rw [← this]; exact hy'
-    rw [h.W2 d hd y hyV, add_self_W, map_zero, Pi.zero_apply]
+    rw [h.W2 d hd y hyV, f2_add_self, map_zero, Pi.zero_apply]
   · by_cases hc2 : clsN c = 2
     · have hr : ¬ clsN r ≤ 1 := fun h' => hrc (Or.inl ⟨h', hc2⟩)
       exact hS0 _ ⟨_, h.W0 d hd y, rfl⟩ r fun h' => hr ((mem_I0 r).mp h')

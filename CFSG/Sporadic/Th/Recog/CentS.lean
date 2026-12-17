@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.CentralSplitTransfer
 public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 

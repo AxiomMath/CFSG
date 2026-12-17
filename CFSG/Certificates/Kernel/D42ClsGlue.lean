@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.D42ClsLane
 public import CFSG.Certificates.Kernel.D42ClsSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42LinkCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -60,47 +63,13 @@ theorem wE_reverse (w : List Nat) : wE w.reverse = (wE w)⁻¹ := by
   change wordGL w * wordGL w.reverse = (1 : GL (Fin 8) GF8)
   exact wordGL_mul_reverse w
 
-theorem ofNat'_toNat' (a : GF8) : GF8.ofNat' a.toNat = a := by
-  obtain ⟨⟨v, hv⟩⟩ := a
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt hv]
-
-theorem exists_letter_of_mem_gens {M : Matrix (Fin 8) (Fin 8) GF8}
-    (hM : M ∈ trialityGens8) : ∃ j < 18, M = letterMat j := by
-  rcases hM with ⟨a, s, rfl⟩ | ⟨s, rfl⟩
-  · have ha : a.toNat < 8 := a.val.isLt
-    cases s
-    · refine ⟨8 + a.toNat, by omega, ?_⟩
-      have h1 : ¬ (8 + a.toNat < 8) := by omega
-      have h2 : 8 + a.toNat < 16 := by omega
-      rw [letterMat, ite_eq_right h1, ite_eq_left h2, Nat.add_sub_cancel_left, ofNat'_toNat']
-    · refine ⟨a.toNat, by omega, ?_⟩
-      rw [letterMat, ite_eq_left ha, ofNat'_toNat']
-  · cases s
-    · exact ⟨17, by norm_num, by simp [letterMat]⟩
-    · exact ⟨16, by norm_num, by simp [letterMat]⟩
-
-theorem exists_mem_of_mem_closure {G : Type*} [Group G] {K : Subgroup G} (H : Subgroup K)
-    {S : Set G} (hS : ∀ A ∈ S, ∃ hA : A ∈ K, (⟨A, hA⟩ : K) ∈ H) :
-    ∀ g ∈ Subgroup.closure S, ∃ hg : g ∈ K, (⟨g, hg⟩ : K) ∈ H := by
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem A hA => exact hS A hA
-  | one => exact ⟨one_mem _, one_mem _⟩
-  | mul x y hx hy ihx ihy =>
-    obtain ⟨hx', hxH⟩ := ihx
-    obtain ⟨hy', hyH⟩ := ihy
-    exact ⟨mul_mem hx' hy', mul_mem hxH hyH⟩
-  | inv x hx ih =>
-    obtain ⟨hx', hxH⟩ := ih
-    exact ⟨inv_mem hx', inv_mem hxH⟩
-
 theorem eq_top_of_letters (H : Subgroup trialityGroup8)
     (hl : ∀ j < 18, (⟨letterGL j, letterGL_mem j⟩ : trialityGroup8) ∈ H) : H = ⊤ := by
   rw [eq_top_iff]
   rintro ⟨g, hg⟩ -
   refine (exists_mem_of_mem_closure H (S := {A : GL (Fin 8) GF8 |
     (A : Matrix (Fin 8) (Fin 8) GF8) ∈ trialityGens8}) (fun A hA => ?_) g hg).2
-  obtain ⟨j, hj, hjA⟩ := exists_letter_of_mem_gens hA
+  obtain ⟨j, hj, hjA⟩ := AGLEmbedding.D4Two.exists_letter_of_mem_gens hA
   have : A = letterGL j := Units.ext hjA
   subst this
   exact ⟨letterGL_mem j, hl j hj⟩
@@ -323,10 +292,6 @@ theorem key_eq_of_conj {G : Type*} [Group G] (C : Set G) (hmul : ∀ a ∈ C, �
   rw [e2, hbk] at h2
   omega
 
-theorem getD_map_lt {α β : Type} (f : α → β) (l : List α) (d : α) (d' : β) {i : Nat}
-    (hi : i < l.length) : (l.map f).getD i d' = f (l.getD i d) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getD_eq_getElem _ _ hi]
-
 theorem class_spec {ls : List Nat} (hL : ∀ i < 18, packA (letterArr i) = ls.getD i 0)
     {N n : Nat} {T TW : List Nat} {DP Vm : Nat} {sW : List (List Nat)} {kW : List Nat}
     {rows : List (List (Nat × Nat × Nat × List Nat))} {CR : List (List N3)} {W1 W2 : List N3}
@@ -352,7 +317,7 @@ theorem class_spec {ls : List Nat} (hL : ∀ i < 18, packA (letterArr i) = ls.ge
   have hSl : S.length = sW.length := by simp [S]
   have hS : ∀ g < S.length, pk (wE (sW.getD g [])) = S.getD g oneP := by
     intro g hg
-    rw [pk_wE hL, hSdef, getD_map_lt _ _ [] oneP (by simpa [hSl] using hg)]
+    rw [pk_wE hL, hSdef, getD_mapT _ _ [] oneP (by simpa [hSl] using hg)]
   have hR := rowsOK_spec hrows hN
   have hex : ∀ c < N, ∃ y : trialityGroup8, pk y = fldT T c := by
     have : ∀ d, ∀ c < N, byteD DP c ≤ d → ∃ y : trialityGroup8, pk y = fldT T c := by
@@ -558,8 +523,8 @@ theorem class_spec {ls : List Nat} (hL : ∀ i < 18, packA (letterArr i) = ls.ge
     have hke := key_eq_of_conj (C : Set trialityGroup8) hmul hinv κ _ _ _ _ (hsw i hi').2.1
       (hsw i hi').2.2 (hsw j hj').2.1 (hsw j hj').2.2 c c' hc hc' h
     have hlt := strictL_lt _ hkeys
-    have hgi : (roots.map fun rt => rt.2.2.1).getD i 0 = (rt i).2.2.1 := getD_map_lt _ _ _ _ hi'
-    have hgj : (roots.map fun rt => rt.2.2.1).getD j 0 = (rt j).2.2.1 := getD_map_lt _ _ _ _ hj'
+    have hgi : (roots.map fun rt => rt.2.2.1).getD i 0 = (rt i).2.2.1 := getD_mapT _ _ _ _ hi'
+    have hgj : (roots.map fun rt => rt.2.2.1).getD j 0 = (rt j).2.2.1 := getD_mapT _ _ _ _ hj'
     rcases lt_trichotomy i j with h' | h' | h'
     · have := hlt i j h' (by simpa using hj')
       rw [hgi, hgj] at this

@@ -14,15 +14,6 @@ macro "cgroup" : tactic =>
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_of_conj {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y) :
-    X ≤ Subgroup.normalizer (Y : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
 theorem conj_mem_commutator {H A : Subgroup G} {b : G} (hb : b ∈ A) {x : G} (hx : x ∈ ⁅H, A⁆) :
     b * x * b⁻¹ ∈ ⁅H, A⁆ := by
   rw [Subgroup.commutator_def] at hx ⊢
@@ -46,7 +37,7 @@ theorem conj_mem_of_commutator_eq {H A : Subgroup G} (h : ⁅H, A⁆ = H) {b : G
 
 theorem le_normalizer_of_commutator_eq {H A : Subgroup G} (h : ⁅H, A⁆ = H) :
     A ≤ Subgroup.normalizer (H : Set G) :=
-  le_normalizer_of_conj fun _ hx _ hy => conj_mem_of_commutator_eq h hx hy
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun _ hx _ hy => conj_mem_of_commutator_eq h hx hy
 
 theorem commutator_pow_mem {H K N : Subgroup G} {b : G} (hNH : N ≤ H)
     (hKn : ∀ g ∈ H, ∀ k ∈ K, g * k * g⁻¹ ∈ K) (hcent : ⁅N, H⁆ ≤ K)

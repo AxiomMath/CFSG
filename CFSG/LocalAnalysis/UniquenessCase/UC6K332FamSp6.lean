@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 import CFSG.RankThree.PartTwo.Sec4.RonanK432OuterTools
 import CFSG.RankThree.PartOne.FOC.SpOuter
 import CFSG.LieType.SeitzGeneration.OuterSpData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -20,16 +22,6 @@ open CFSG.RankThree.PartOne.Sec66T (fixSub)
 open CFSG.ComponentClassification.UnbalancedCatalog (descentField)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
-theorem orderOf_natCast_mod_three {q : ℕ} (hq : ¬ 3 ∣ q) :
-    orderOf ((q : ℕ) : ZMod 3) = 1 ∨ orderOf ((q : ℕ) : ZMod 3) = 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hne : ((q : ℕ) : ZMod 3) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact hq
-  have h2 : ((q : ℕ) : ZMod 3) ^ 2 = 1 := by
-    simpa using ZMod.pow_card_sub_one_eq_one hne
-  exact (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h2)
-
 theorem listRow_statedProj_sp_three {K : Type} [Field K] [Finite K] (hK3 : ¬ 3 ∣ Nat.card K) :
     ListRow (StatedProj (StatedSp 3 K)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -40,7 +32,7 @@ theorem listRow_statedProj_sp_three {K : Type} [Field K] [Finite K] (hK3 : ¬ 3 
   obtain ⟨e, he⟩ : ∃ e, orderOf ((Fintype.card K : ℕ) : ZMod 3) = e := ⟨_, rfl⟩
   have he12 : e = 1 ∨ e = 2 := by
     rw [← he]
-    exact orderOf_natCast_mod_three hpK
+    exact orderOf_natCast_three hpK
   have hr : (if Even e then 2 * 3 else 3) / e = 3 := by
     rcases he12 with rfl | rfl <;> decide
   obtain ⟨a, ha_def⟩ : ∃ a, padicValNat 3 (Fintype.card K ^ e - 1) = a := ⟨_, rfl⟩
@@ -130,7 +122,7 @@ theorem card_statedProj_sp_mul {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (h�
     exact CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo n
   · rw [ite_eq_right h2]
     exact CFSG.ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero
-      (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hℓ h2 hK) hn
+      (two_ne_zero_of_card_eq hℓ h2 hK) hn
 
 theorem card_statedProj_sp_eq {K K' : Type} [Field K] [Finite K] [Field K'] [Finite K']
     {ℓ f f' : ℕ} (hℓ : ℓ.Prime) (hK : Nat.card K = ℓ ^ f) (hK' : Nat.card K' = ℓ ^ f')

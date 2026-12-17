@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.GilmanCensus.RelSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -13,9 +14,6 @@ open Certificates.Census
 @[expose] def okAt (a : Nat × Nat) (i : Nat) : Prop := ¬(a.1.testBit i = true ∧ a.2.testBit i = true)
 
 @[expose] def valAt (a : Nat × Nat) (i : Nat) : Nat := f3v (a.1.testBit i) (a.2.testBit i)
-
-theorem full_testBit (N i : Nat) : ((1 <<< N) - 1).testBit i = decide (i < N) := by
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
 
 theorem addS_bits (full i : Nat) (hf : full.testBit i = true) (a b : Nat × Nat)
     (ha : okAt a i) (hb : okAt b i) :
@@ -224,9 +222,9 @@ theorem zerosK_eq (dk : DK) (hz : zpOkK dk = true) (hlen : ∀ r ∈ dk.F, r.len
   intro j
   rw [zerosL_testBit]
   simp only [zerosK, DK.full]
-  rw [Nat.testBit_xor, Nat.testBit_or, full_testBit]
+  rw [Nat.testBit_xor, Nat.testBit_or, CFSG.full_testBit]
   by_cases hj : j < dk.N
-  · have hf : ((1 <<< dk.N) - 1).testBit j = true := by rw [full_testBit]; simpa using hj
+  · have hf : ((1 <<< dk.N) - 1).testBit j = true := by rw [CFSG.full_testBit]; simpa using hj
     have hjF : j < dk.F.length := by omega
     have hrow : fK dk j ∈ dk.F := by
       rw [fK, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hjF]
@@ -268,7 +266,7 @@ theorem zerosK_eq (dk : DK) (hz : zpOkK dk = true) (hlen : ∀ r ∈ dk.F, r.len
     intro h1 h2
     rw [← h2, decide_eq_true hj, Bool.true_and]
     exact fin_bit _ _ h1
-  · have hf : ((1 <<< dk.N) - 1).testBit j = false := by rw [full_testBit]; simpa using hj
+  · have hf : ((1 <<< dk.N) - 1).testBit j = false := by rw [CFSG.full_testBit]; simpa using hj
     obtain ⟨h1, h2⟩ := fold_hi ((1 <<< dk.N) - 1) j hf (List.zip v dk.zp) (0, 0) (by simp)
       (by simp)
     rw [h1, h2, decide_eq_false hj]

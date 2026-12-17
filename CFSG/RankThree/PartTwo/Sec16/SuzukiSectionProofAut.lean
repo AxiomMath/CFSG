@@ -36,7 +36,7 @@ theorem closure_pow_three_eq_top {P : Type*} [Group P] (hPq : IsQuasisimple P) {
     closure {x : P | ∃ k : ℕ, x ^ 3 ^ k = 1} = ⊤ := by
   have hn : (closure {x : P | ∃ k : ℕ, x ^ 3 ^ k = 1}).Normal :=
     normal_closure_of_conj fun g x ⟨k, hk⟩ => ⟨k, by rw [conj_pow, hk, mul_one, mul_inv_cancel]⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hPq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hPq
       (closure {x : P | ∃ k : ℕ, x ^ 3 ^ k = 1}) with h | h
   · exact absurd (h (subset_closure hy)) hyc
   · exact h

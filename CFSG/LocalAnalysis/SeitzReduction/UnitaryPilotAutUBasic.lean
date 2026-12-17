@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotOuter
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadicalNode
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {f : ℕ} {K : Type} [Field K] {n : ℕ}
-
-theorem exists_conj_mem_sylow_of_isPGroup {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup X} (hP : IsPGroup p P) (U : Sylow p X) :
-    ∃ x : X, ∀ y ∈ P, x * y * x⁻¹ ∈ (U : Subgroup X) := by
-  obtain ⟨U', hU'⟩ := hP.exists_le_sylow
-  obtain ⟨x, rfl⟩ := MulAction.exists_smul_eq X U' U
-  refine ⟨x, fun y hy => ?_⟩
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-  simpa [mul_assoc] using hU' hy
 
 theorem forall_eq_of_semilinear_lines {V : Type*} [AddCommGroup V] [Module K V] {φ : K →+* K}
     {T : V → V} (hTadd : ∀ x y, T (x + y) = T x + T y) (hTsmul : ∀ (c : K) x, T (c • x) = φ c • T x)
@@ -117,7 +109,7 @@ theorem eq_one_of_mem_centralizer_radicalImage (hn : 3 ≤ n) {W : Submodule K (
     rw [← mulVec_smul]
     congr 1
     funext i
-    simp only [Pi.smul_apply, smul_eq_mul, map_mul, RingEquiv.coe_toRingHom]
+    simp only [Pi.smul_apply, smul_eq_mul, map_mul, RingHom.coe_coe]
   have hTline : ∀ u ∈ W, ∃ μ : K, T u = μ • u := by
     intro u hu
     by_cases hu0 : u = 0
@@ -131,7 +123,7 @@ theorem eq_one_of_mem_centralizer_radicalImage (hn : 3 ≤ n) {W : Submodule K (
     rw [htx, htx, one_mul, one_mul] at h1
     have h2 : φ (Hf u x₀) • T u = Hf u (T x₀) • u := by
       have h3 := hTadd x₀ (Hf u x₀ • u)
-      rw [hTsmul, RingEquiv.coe_toRingHom] at h3
+      rw [hTsmul, RingHom.coe_coe] at h3
       exact add_left_cancel (h3.symm.trans h1)
     refine ⟨(φ (Hf u x₀))⁻¹ * Hf u (T x₀), ?_⟩
     rw [mul_smul, ← h2, smul_smul, inv_mul_cancel₀ ((map_ne_zero φ).mpr hx₀), one_smul]
@@ -171,7 +163,7 @@ theorem mem_inner_of_fix_radical_of_pow (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f 
         MulAut.conj (gs : primeFormP h (C : Matrix (Fin n) (Fin n) K)) :=
       primeFormConjHom_eq_conj h _ gs
     rw [e1]
-    exact CFSG.SeitzReduction.conj_mul_eq_mul_conj_of_apply_eq (hfix gs hgs)
+    exact mulAut_conj_commute_of_fixed (hfix gs hgs)
   have hφ := eq_one_of_mem_centralizer_radicalImage h hC hn hWiso hv hw hind hcen
   subst hφ
   have hD : primeFormPsi h hC ⟨A, 1⟩ ∈ primeFormD h (C : Matrix (Fin n) (Fin n) K) := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsFinal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -92,7 +95,7 @@ theorem isPGroup_flagGroup [CharP K 2] (F₁ F₂ F₃ F₄ : Submodule K (Fin d
     rw [hN, Matrix.sub_mulVec, Matrix.one_mulVec]
     rfl
   have h5 : N ^ 5 = 0 := by
-    refine CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.eq_zero_of_forall_mulVec_eq_zero
+    refine eq_zero_of_forall_mulVec_eq_zero
       fun v => ?_
     have e : N ^ 5 *ᵥ v = N *ᵥ (N *ᵥ (N *ᵥ (N *ᵥ (N *ᵥ v)))) := by
       simp only [pow_succ, pow_zero, one_mul, Matrix.mulVec_mulVec, mul_assoc]
@@ -247,11 +250,6 @@ end LeviData
 section EichlerAux
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem eichler_apply_of_polar_left {u w x : V} (hu : Q u = 0) (huw : polar Q u w = 0)
-    (hxu : polar Q x u = 0) : eichler Q u w x = x - polar Q x w • u := by
-  rw [eichler_apply hu huw, hxu]
-  simp
 
 theorem lagrangian_exponent_le {n m : ℕ} (h1 : n - 1 ≤ m) (h2 : m ≤ n) (hn : 1 ≤ n) :
     n * (n - 1) / 2 ≤ m * (2 * n - (2 * m + 1)) + m * (m - 1) / 2 := by
@@ -577,7 +575,7 @@ theorem exists_twoSubgroup_centralizer_of_lagrangian {n : ℕ} (hn : 5 ≤ n)
     rw [hHdef, ← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv,
       Nat.card_congr (Multiplicative.toAdd : Multiplicative (K × K) ≃ _), Nat.card_prod,
       _root_.sq]
-  have hcount := card_mul_card_le_card_of_inf_eq_bot hR₀R hHR hR₀H
+  have hcount := card_mul_card_le_of_inf_eq_bot hR₀R hHR hR₀H
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   have hR₀' : Nat.card K ^ (n * (n - 1) / 2) ≤ Nat.card R₀ :=
     le_trans (Nat.pow_le_pow_right hq (lagrangian_exponent_le hm1 hm2 (by omega))) hR₀card

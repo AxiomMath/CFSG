@@ -42,7 +42,7 @@ theorem exists_odd_normal_above_pCoreOf {H : Subgroup G} (hsolv : Group.IsSolvab
   have hp2 : p ≠ 2 := by
     rintro rfl
     have hle : N ≤ CFSG.pCore 2 (↥H ⧸ Q₀) :=
-      CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hNn hpg
+      SteinbergCC.le_pCore_of_normal_of_isPGroup hNn hpg
     have h0 : CFSG.pCore 2 (↥H ⧸ Q₀) = ⊥ := pCore_two_quot_eq_bot H
     exact hNbot (le_bot_iff.mp (h0 ▸ hle))
   set Y' : Subgroup ↥H := N.comap π with hY'

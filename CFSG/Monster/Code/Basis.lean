@@ -16,7 +16,7 @@ open F4
   [0x11111e, 0x1111e1, 0x111e11, 0x11e111, 0x1e1111, 0xe11111, 0xa6c00c, 0x6ca00a, 0x6ac0c0,
     0xc6a0a0, 0xcccc00, 0xaaaa00].getD i 0
 
-theorem B_eq_bvec : ∀ i : Fin 12, B i = bvec 24 (Bmask i) := by decide
+theorem B_eq_bvec : ∀ i : Fin 12, B i = bvec 24 (Bmask i) := by decide +kernel
 
 theorem B_mem_C : ∀ i, B i ∈ C := by decide
 

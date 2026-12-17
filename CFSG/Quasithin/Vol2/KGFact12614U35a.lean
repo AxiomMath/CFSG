@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+public import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -259,19 +261,8 @@ section Gens
 
 variable (h : UnitaryFieldData 5 1 K)
 
-theorem scalar_mul_comm (c : Kˣ) (A : GL (Fin 3) K) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) c * A =
-      A * Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
-  apply Units.ext
-  simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  exact (Matrix.scalar_commute (c : K) (fun r' => Commute.all _ r') _).eq
-
-theorem omega_ne_zero {ω : K} (hω : ω ^ 3 = 1) : ω ≠ 0 := by
-  rintro rfl
-  norm_num at hω
-
 theorem dU_cU {ω : K} (hω : ω ^ 3 = 1) :
-    dU ω hω * cU = Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 ω (omega_ne_zero hω)) *
+    dU ω hω * cU = Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 ω (ω_ne_zero hω)) *
       (cU * dU ω hω) := by
   apply Units.ext
   simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0]
@@ -282,7 +273,7 @@ theorem dU_cU {ω : K} (hω : ω ^ 3 = 1) :
 theorem x_comm {ω : K} (hω : ω ^ 3 = 1) :
     (g₁ h hω : unitaryPSU h 3) * (g₂ h : unitaryPSU h 3) = (g₂ h : unitaryPSU h 3) * g₁ h hω := by
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, mem_unitaryScalars]
-  set u : Kˣ := Units.mk0 ω (omega_ne_zero hω) with hu
+  set u : Kˣ := Units.mk0 ω (ω_ne_zero hω) with hu
   have hu3 : u ^ 3 = 1 := Units.ext (by simp [hu, hω])
   refine ⟨u⁻¹, ?_, ?_, ?_⟩
   · rw [UnitaryFieldData.norm, h.bar_apply]
@@ -293,7 +284,7 @@ theorem x_comm {ω : K} (hω : ω ^ 3 = 1) :
     simp
   · rw [inv_pow, hu3, inv_one]
   · show (dU ω hω * cU)⁻¹ * (cU * dU ω hω) = _
-    rw [dU_cU hω, _root_.mul_inv_rev, mul_assoc, ← hu, ← map_inv, scalar_mul_comm,
+    rw [dU_cU hω, _root_.mul_inv_rev, mul_assoc, ← hu, ← map_inv, km4_scalar_comm,
       inv_mul_cancel_left]
 
 theorem x1_pow {ω : K} (hω : ω ^ 3 = 1) : (g₁ h hω : unitaryPSU h 3) ^ 3 = 1 := by

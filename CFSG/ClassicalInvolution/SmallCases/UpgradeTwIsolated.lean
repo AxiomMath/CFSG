@@ -120,7 +120,7 @@ theorem isolated_of_orthogonal (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
     have h0 := horth β₁ hβ₁ β hβ (Ne.symm hbb)
     rcases hγβ with rfl | rfl
     · exact hγ h0
-    · exact hγ (by rw [iform_neg_right_eq, h0, neg_zero])
+    · exact hγ (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero])
 
 end Classes
 
@@ -218,10 +218,6 @@ theorem uniqueIsolated_of_check (hC : C.check = true) (hS : τ.symmetrizedCartan
 
 end Check
 
-theorem e6_symmetrizedCartan : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
-  change Tag.E6.symmetrizer * Tag.E6.cartan = Tag.E6.cartan
-  rw [show Tag.E6.symmetrizer = 1 from rfl, one_mul]
-
 theorem e6_uniqueIsolatedCheck_zero : uniqueIsolatedCheck e6Certificate 0 = true := by
   decide +kernel
 
@@ -232,11 +228,11 @@ theorem e6_uniqueIsolatedCheck_two : uniqueIsolatedCheck e6Certificate 2 = true 
   decide +kernel
 
 theorem e6_uniqueIsolated_zero : UniqueIsolated (signMaskChar Tag.E6 0) :=
-  uniqueIsolated_of_check e6Certificate_check e6_symmetrizedCartan e6_uniqueIsolatedCheck_zero
+  uniqueIsolated_of_check CertificateChecks.Batch113.e6Certificate_check Q3.e6_symmetrizedCartan e6_uniqueIsolatedCheck_zero
 
 theorem e6_uniqueIsolated_twenty : UniqueIsolated (signMaskChar Tag.E6 20) :=
-  uniqueIsolated_of_check e6Certificate_check e6_symmetrizedCartan e6_uniqueIsolatedCheck_twenty
+  uniqueIsolated_of_check CertificateChecks.Batch113.e6Certificate_check Q3.e6_symmetrizedCartan e6_uniqueIsolatedCheck_twenty
 
 theorem e6_uniqueIsolated_two : UniqueIsolated (signMaskChar Tag.E6 2) :=
-  uniqueIsolated_of_check e6Certificate_check e6_symmetrizedCartan e6_uniqueIsolatedCheck_two
+  uniqueIsolated_of_check CertificateChecks.Batch113.e6Certificate_check Q3.e6_symmetrizedCartan e6_uniqueIsolatedCheck_two
 end CFSG.ClassicalInvolution.Upgrade

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K35Holds
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerMain
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Main
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -21,7 +22,7 @@ theorem sporTwo_cases
     (h2 : Open.pRank p (⊤ : Subgroup K) ≤ 2) (h3 : p ^ 3 ∣ Nat.card K) :
     IsNineThreeIndex p (.sporadic s) ∨ IsSporPlanePair s p := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   have hcard : Nat.card K = sporOrd s := (Nat.card_congr (e.trans b.symm).toEquiv).trans
     (card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness s)
   have h3' : p ^ 3 ∣ sporOrd s := hcard ▸ h3

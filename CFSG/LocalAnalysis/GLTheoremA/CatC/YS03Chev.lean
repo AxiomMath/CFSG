@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS03Core
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Final
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,15 +17,8 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 section Amb
 
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Dickson.I271
-open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char (amb_lie_order card_alt)
+open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char (amb_lie_order)
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
-
-theorem ys03_card_isLTwoTwentySeven {X : Type} [Group X]
-    (h : CFSG.HardMathSupport.Solomon.Coordinator.IsLTwoTwentySeven X) : Nat.card X = 9828 := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv,
-    CFSG.Open.StatedAPI.card_statedProj_statedSL_two_of_odd (by rw [hF]; decide), hF]
-  norm_num
 
 
 theorem ys03_not_amb_of_card {r : ℕ} {X : Type} [Group X] [Finite X] (hcard : Nat.card X = 9828)
@@ -35,7 +30,7 @@ theorem ys03_not_amb_of_card {r : ℕ} {X : Type} [Group X] [Finite X] (hcard : 
   | alternating n hn5 =>
     simp only [ambiguousChev] at hi
     have hc : Nat.card X = n.factorial / 2 :=
-      (Nat.card_congr e.toEquiv).trans (card_alt n (by omega))
+      (Nat.card_congr e.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
     rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> rw [hcard] at hc <;>
       norm_num [Nat.factorial] at hc
   | lie d =>
@@ -55,7 +50,7 @@ theorem ys03_dvd_card_amb {p : ℕ} (hp2 : p ≠ 2) {X : Type} [Group X] [Finite
   | alternating n hn5 =>
     simp only [ambiguousChev] at hi
     have hc : Nat.card X = n.factorial / 2 :=
-      (Nat.card_congr e.toEquiv).trans (card_alt n (by omega))
+      (Nat.card_congr e.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
     rw [hc]
     rcases hi with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩
     · exact absurd rfl hp2
@@ -115,7 +110,7 @@ theorem ys03_strongBal_amb {S : Type} [Group S] [Finite S] {p : ℕ} (hp : p.Pri
   have hH : Chev204Hyp p K B := ⟨hp, hp2, hcore, hcomp, hB, hBN, Or.inr hambK⟩
   have hne : ¬ ChevExc p K B := by
     rintro ⟨hp3, h | h⟩
-    · exact ys03_not_amb_of_card (ys03_card_isLTwoTwentySeven h.1) hambK
+    · exact ys03_not_amb_of_card (HardMathSupport.Dickson.DefCharOuter.Export.Sporth.card_of_isLTwoTwentySeven h.1) hambK
     · have h3 := h.1.2.1
       rw [hZK, Subgroup.card_bot] at h3
       omega

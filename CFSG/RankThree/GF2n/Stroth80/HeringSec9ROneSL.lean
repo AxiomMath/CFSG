@@ -127,7 +127,7 @@ theorem not_slMNat_of_three_le (h34 : Stroth34Statement) (h311a : Stroth311aStat
     have h2 : Nat.card Z ^ (m - 1) ≤ Nat.card Z := Nat.le_of_dvd Nat.card_pos h1
     have h3 : Nat.card Z ^ 2 ≤ Nat.card Z ^ (m - 1) := Nat.pow_le_pow_right (by omega) (by omega)
     nlinarith
-  obtain ⟨e, he, heN⟩ := IsConcreteLE.not_le_iff_exists.mp hEN
+  obtain ⟨e, he, heN⟩ := not_le_iff_exists_mem_notMem.mp hEN
   have h35all := stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen
   have hVQB : Vt M (LB M Q B) B Z x ≤ QB B :=
     stroth310SL_of_34 h34 G M Q Z B hc n x hsx ⟨K, inferInstance, inferInstance, hK, m, by omega,
@@ -137,7 +137,7 @@ theorem not_slMNat_of_three_le (h34 : Stroth34Statement) (h311a : Stroth311aStat
       c • e ∈ M₀.img (Vt M (LB M Q B) B Z x) :=
     fun c e he => hc.smul_mem_img_Vt hglob x c he
   obtain ⟨m', φ', hnorm', ψ', c', hker', hequiv', -, -, hSeq'⟩ :=
-    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q x) sec39_Z_le_Vt (hc.Rt_le_H0 x)
+    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q x) aux_Z_le_Vt (hc.Rt_le_H0 x)
       (hc.Rt_normalizes_Vt hxL) (fun _ => Ctx.mem_CN (hc := hc)) hglob hS
   obtain ⟨b, hbV, hb0, hu0, hBb, hP1, hP2, hcount⟩ := hc.matrix_elation_data hs5.width hs5.n_gt
     hs5.noA2 h35all.2.2.1 h35all.2.2.2 hglob (hc.B_le_Vt hxL) (le_inf (hc.Vt_le_Q x) hVQB) hS

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2OrthStatements
 import CFSG.ClassicalGroups.Symplectic.StandardForm
 import CFSG.ClassicalGroups.Orthogonal.MatrixIsometry
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksGroup
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthBlocksDefs
 
 public section
 
@@ -26,29 +27,12 @@ lemma liftV_apply_natAdd (t : ℕ) (δ : Fin 2) (u : PlaneRaw.V t) (j : Fin δ.v
   rw [Fin.append_right]
   rfl
 
-theorem liftV_injective (t : ℕ) (δ : Fin 2) : Function.Injective (liftV t δ) := by
-  intro u v h
-  funext i
-  have := congrFun h (Fin.castAdd δ.val i)
-  simpa [liftV_apply_castAdd] using this
-
 private lemma natAdd_ne_castAdd {t : ℕ} {δ : Fin 2} (j : Fin δ.val) (i : Fin t) :
     Fin.natAdd t j ≠ Fin.castAdd δ.val i := by
   intro h
   have hv := congrArg Fin.val h
   rw [Fin.val_natAdd, Fin.val_castAdd] at hv
   omega
-
-lemma mem_liftSupport_castAdd {t : ℕ} {δ : Fin 2} {S : Finset (Fin t)} {i : Fin t} :
-    Fin.castAdd δ.val i ∈ liftSupport t δ S ↔ i ∈ S := by
-  rw [liftSupport, Finset.mem_union, Finset.mem_map, Finset.mem_map]
-  constructor
-  · rintro (⟨j, hj, hji⟩ | ⟨j, -, hji⟩)
-    · rw [show j = i from Fin.castAdd_injective t δ.val hji] at hj
-      exact hj
-    · exact absurd hji (natAdd_ne_castAdd j i)
-  · intro hi
-    exact Or.inl ⟨i, hi, rfl⟩
 
 private lemma mem_liftSupport_natAdd {t : ℕ} {δ : Fin 2} {S : Finset (Fin t)}
     (j : Fin δ.val) : Fin.natAdd t j ∈ liftSupport t δ S := by
@@ -148,21 +132,21 @@ theorem orthOccursLiftIff_holds :
     · intro hS j
       induction j using Fin.addCases with
       | left i =>
-        rw [mem_liftSupport_castAdd, hS i, forall_map_liftV_castAdd]
+        rw [otb_mem_liftSupport_castAdd, hS i, forall_map_liftV_castAdd]
       | right k =>
         exact iff_of_true (mem_liftSupport_natAdd k) (forall_map_liftV_natAdd U k)
     · intro hS i
-      rw [← mem_liftSupport_castAdd (S := S) (i := i), hS (Fin.castAdd δ.val i),
+      rw [← otb_mem_liftSupport_castAdd (S := S) (a := i), hS (Fin.castAdd δ.val i),
         forall_map_liftV_castAdd]
   | extension e =>
     constructor
     · intro hE
       obtain ⟨he, χ, hχ, hsupp, hzero⟩ := hE
-      let φ := Submodule.equivMapOfInjective (liftV t δ) (liftV_injective t δ) U
+      let φ := Submodule.equivMapOfInjective (liftV t δ) (OrthPlacement.oef_liftV_injective t δ) U
       let χ' : ↥(U.map (liftV t δ)) →ₗ[ZMod 3] ZMod 3 := χ.comp φ.symm.toLinearMap
       have hφ : ∀ u : ↥U,
           ((φ u : ↥(U.map (liftV t δ))) : PlaneRaw.V (t + δ.val)) = liftV t δ (u : PlaneRaw.V t) :=
-        fun u => Submodule.coe_equivMapOfInjective_apply (liftV t δ) (liftV_injective t δ) U u
+        fun u => Submodule.coe_equivMapOfInjective_apply (liftV t δ) (OrthPlacement.oef_liftV_injective t δ) U u
       have hχ'apply : ∀ u : ↥U, χ' (φ u) = χ u := by
         intro u
         simp [χ']
@@ -232,11 +216,11 @@ theorem orthOccursLiftIff_holds :
       exact ⟨hne, χ', hχ', hsupp', hzero'⟩
     · intro hE
       obtain ⟨he', χ', hχ', hsupp', hzero'⟩ := hE
-      let φ := Submodule.equivMapOfInjective (liftV t δ) (liftV_injective t δ) U
+      let φ := Submodule.equivMapOfInjective (liftV t δ) (OrthPlacement.oef_liftV_injective t δ) U
       let χ : ↥U →ₗ[ZMod 3] ZMod 3 := χ'.comp φ.toLinearMap
       have hφ : ∀ u : ↥U,
           ((φ u : ↥(U.map (liftV t δ))) : PlaneRaw.V (t + δ.val)) = liftV t δ (u : PlaneRaw.V t) :=
-        fun u => Submodule.coe_equivMapOfInjective_apply (liftV t δ) (liftV_injective t δ) U u
+        fun u => Submodule.coe_equivMapOfInjective_apply (liftV t δ) (OrthPlacement.oef_liftV_injective t δ) U u
       have hχapply : ∀ u : ↥U, χ u = χ' (φ u) := by
         intro u
         rfl
@@ -311,7 +295,7 @@ theorem orthExistsLift_holds :
     have hsupp : liftSupport t δ S₀ = S := by
       ext j
       induction j using Fin.addCases with
-      | left i => rw [mem_liftSupport_castAdd, hmem i]
+      | left i => rw [otb_mem_liftSupport_castAdd, hmem i]
       | right k =>
         have hk : Fin.natAdd t k ∈ S :=
           (hE (Fin.natAdd t k)).2 (forall_map_liftV_natAdd U k)

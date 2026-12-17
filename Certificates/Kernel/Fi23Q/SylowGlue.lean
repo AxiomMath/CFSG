@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PcSylow
 public import Certificates.Kernel.Fi23Q.ChainDefs
 import CFSG.Certificates.Kernel.Fi23Q.ChainSound
 import Certificates.Kernel.Fi23Q.ChainChk
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.Sporadic.Fi23 CFSG.KC.Fi23K CFSG.KC.Fi23Q CFSG.KC.Pc3 CFSG.KS.Pc3 CFSG
   CFSG.Perm CFSG.KD.Fi23K
 open CFSG.Sporadic.Th hiding J a b closure_ab gA gB rows_B_cube
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23 (t3)
-open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow (qG factorization_three_pow_mul)
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow (qG)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PcSylow (pcSub pc_card_le)
 
 open scoped Pointwise
@@ -54,13 +55,9 @@ theorem nv_mem (v : ℕ) :
   have hk' : aE k ∈ aE '' Set.Iio 13 := ⟨k, List.mem_range.1 hk, rfl⟩
   exact Subgroup.pow_mem _ (Subgroup.subset_closure hk') _
 
-theorem lowV_eq (u k : ℕ) : lowV u k = u % 4 ^ k := by
-  change u &&& ((1 <<< (k <<< 1)) - 1) = _
-  rw [Nat.shiftLeft_eq 1 (k <<< 1), one_mul, Nat.and_two_pow_sub_one_eq_mod, pow4]
-
 theorem dg_zero_of_mod {c j : ℕ} (h : c % 4 ^ j = 0) {m : ℕ} (hm : m < j) : dg c m = 0 := by
   obtain ⟨q, rfl⟩ := Nat.dvd_of_mod_eq_zero h
-  rw [dg_eq, show (4 : ℕ) ^ j = 4 ^ m * (4 * 4 ^ (j - 1 - m)) by
+  rw [CFSG.KS.Pc3.pc3S_dg, show (4 : ℕ) ^ j = 4 ^ m * (4 * 4 ^ (j - 1 - m)) by
       rw [← pow_succ', ← pow_add]; congr 1; omega,
     mul_assoc, Nat.mul_div_cancel_left _ (by positivity), mul_assoc, Nat.mul_mod_right]
 
@@ -110,7 +107,7 @@ theorem card_Qa_le :
   refine (pc_card_le (p := 3) (by norm_num) qa qa_gen (fun i => ?_) (fun i j hij => ?_)).2
   · apply mem_pcSub
     have hw := (hd.2 i i.isLt).2.1
-    rw [lowV_eq] at hw
+    rw [CFSG.KS.Pc3.pc3S_low] at hw
     have hw' := Nat.eq_of_beq_eq_true hw
     have e : (((qa i) ^ 3 : Subgroup.closure (aE '' Set.Iio 13)) : CFSG.Sporadic.Fi23.J) =
         (nv aE 13 (f32 CFSG.KD.Fi23Q.PW i))⁻¹ := by
@@ -125,8 +122,8 @@ theorem card_Qa_le :
     have hc := Nat.eq_of_beq_eq_true hcj.2
     have h4 : Nat.shiftLeft 1 (Nat.shiftLeft j.val 1) = 4 ^ j.val := by
       change 1 <<< (j.val <<< 1) = _
-      rw [Nat.shiftLeft_eq 1, one_mul, pow4]
-    rw [lowV_eq, h4] at hc
+      rw [Nat.shiftLeft_eq 1, one_mul, CFSG.KS.Pc3.pc3S_four_pow]
+    rw [CFSG.KS.Pc3.pc3S_low, h4] at hc
     have hc' : f32 CFSG.KD.Fi23Q.CJ (16 * i + j) % 4 ^ j.val = 0 := by
       rw [← Nat.mod_mod_of_dvd _ (pow_dvd_pow 4 (Nat.le_succ j.val)), hc, Nat.mod_self]
     have e : ((qa i * qa j * (qa i)⁻¹ : Subgroup.closure (aE '' Set.Iio 13)) : CFSG.Sporadic.Fi23.J) =
@@ -173,7 +170,7 @@ theorem exists_sylow_Q :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcard : Nat.card (Subgroup.closure (qG '' Set.Iio 3)) = 3 ^ (Nat.card CFSG.Sporadic.Fi23.J).factorization 3 := by
     rw [card_Q, card_J, show (4089470473293004800 : ℕ) = 3 ^ 13 * 2565020057600 by norm_num,
-      factorization_three_pow_mul 13 _ (by norm_num)]
+      CFSG.factorization_three_pow_mul 13 _ (by norm_num)]
   exact ⟨Sylow.ofCard _ hcard, Sylow.coe_ofCard _ _⟩
 
 theorem orderOf_three_J

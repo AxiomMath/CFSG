@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Monster.B.GSide.EdgeHom
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -20,14 +25,14 @@ theorem card_fixed_perm_modEq {α : Type*} [Finite α] (σ : Equiv.Perm α) {p :
     (hσ : σ ^ p = 1) : Nat.card {x // σ x = x} ≡ Nat.card α [MOD p] := by
   classical
   have := Fintype.ofFinite α
-  have h := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := σ)
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := σ)
     (by rw [pow_one]; exact hσ)
   rw [Nat.card_eq_fintype_card (α := α)]
   refine Eq.trans ?_ h
   rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
   congr 1
   exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not])
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not])
 
 theorem exists_dvd_two_pow_sub_one [Finite G] {Y : Subgroup G} {k : ℕ} (hY : Nat.card Y = 2 ^ k)
     {g : G} (hgY : ∀ y : G, y ∈ Y ↔ g * y * g⁻¹ ∈ Y) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
@@ -165,11 +170,6 @@ theorem ncard_conj_dvd [Finite G] (N : Subgroup G) {d : G} (hd : d ∈ N) :
   rw [e, Set.ncard_image_of_injective _ Subtype.val_injective, ← Nat.card_coe_set_eq,
     natCard_conjugatesOf]
   exact Subgroup.index_dvd_card _
-
-theorem mul_self_of_isConj {d x : G} (hd2 : d * d = 1) (h : IsConj d x) : x * x = 1 := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  calc c * d * c⁻¹ * (c * d * c⁻¹) = c * (d * d) * c⁻¹ := by group
-    _ = 1 := by rw [hd2]; group
 
 theorem map_mem_normalizer {B : Type*} [Group B] (φ : B →* G) {Q : Subgroup B} (hQn : Q.Normal)
     (b : B) : φ b ∈ Subgroup.normalizer ((Q.map φ : Subgroup G) : Set G) := by
@@ -388,12 +388,6 @@ theorem map_mul_mul_inv {B : Type*} [Group B] (φ : B →* G) (a b : B) :
     φ (a * b * a⁻¹) = φ a * φ b * (φ a)⁻¹ := by
   simp only [map_mul, map_inv]
 
-theorem mul_mul_cancel_of_mul_self {u x : G} (hu : u * u = 1) : u * (u * x) = x := by
-  rw [← mul_assoc, hu, one_mul]
-
-theorem mul_mul_eq_of_comm {u x : G} (hu : u * u = 1) (hc : u * x = x * u) : u * x * u = x := by
-  rw [mul_assoc, ← hc, ← mul_assoc, hu, one_mul]
-
 theorem commute_map_mul {A : Type*} [Group A] (i : A →* G) {c : G} {a x : A}
     (ha : c * i a = i a * c) (hx : c * i x = i x * c) : c * i (a * x) = i (a * x) * c := by
   rw [map_mul]
@@ -423,17 +417,6 @@ theorem mulEquiv_comm {K H : Type*} [Group K] [Group H] (ψ : K ≃* H) (k : K) 
   have h1 := congrArg ψ h
   rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
 
-theorem natCard_centralizer_mulEquiv {K H : Type*} [Group K] [Group H] (φ : K ≃* H) (k : K) :
-    Nat.card (Subgroup.centralizer {φ k}) = Nat.card (Subgroup.centralizer {k}) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨φ.symm x, Subgroup.mem_centralizer_singleton_iff.2 (by
-        have h := congrArg φ.symm (Subgroup.mem_centralizer_singleton_iff.1 x.2)
-        rwa [map_mul, map_mul, MulEquiv.symm_apply_apply] at h)⟩
-      invFun := fun x => ⟨φ x, Subgroup.mem_centralizer_singleton_iff.2
-        (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 x.2) φ)⟩
-      left_inv := fun x => Subtype.ext (MulEquiv.apply_symm_apply φ x)
-      right_inv := fun x => Subtype.ext (MulEquiv.symm_apply_apply φ x) }
-
 theorem natCard_centralizer_centralizer {a b : G} (hb : b ∈ Subgroup.centralizer {a}) :
     Nat.card (Subgroup.centralizer {(⟨b, hb⟩ : Subgroup.centralizer {a})}) =
       Nat.card ↥(Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b}) :=
@@ -446,13 +429,6 @@ theorem natCard_centralizer_centralizer {a b : G} (hb : b ∈ Subgroup.centraliz
           (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 x.2).2))⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-
-theorem mul_mul_self_of_comm {a b : G} (hab : a * b = b * a) (ha : a * a = 1) (hb : b * b = 1) :
-    a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [← hab]
-    _ = a * a * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
 
 theorem exists_conj_of_mem_orbit {A : Type*} [Group A] (i : A →* G) {O : Set G} {x₀ : G}
     (hO : O = {y | ∃ a : A, y = i a * x₀ * (i a)⁻¹}) :
@@ -636,7 +612,7 @@ theorem gAdj_of_two_part
     hne (congrArg Subtype.val ((psiAt ψ ha).injective (h.trans (psiAt_self hd1 ψ ha).symm)))
   have hcard : Nat.card (Subgroup.centralizer {psiAt ψ ha ⟨b, hbC⟩}) =
       Nat.card ↥(Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b}) :=
-    (natCard_centralizer_mulEquiv (psiAt ψ ha) _).trans (natCard_centralizer_centralizer hbC)
+    (card_centralizer_equiv (psiAt ψ ha) _).trans (natCard_centralizer_centralizer hbC)
   have h2' : 2 ^ 38 ∣ Nat.card (Subgroup.centralizer {psiAt ψ ha ⟨b, hbC⟩}) := by
     rw [hcard]
     exact h2
@@ -657,8 +633,8 @@ theorem commute_cEdgeIncl_xhat
   · have c0 : Commute (b : Shat) (clabelS cv0) := (commute_clabelS_iff_mem cv0 b).2 h0
     have c1 : Commute (b : Shat) (clabelS cw0) := (commute_clabelS_iff_mem cw0 b).2 h1
     exact (c0.mul_right c1).eq
-  · have e0 := GSide.clabelS_cvMul cv0 (b : Shat)
-    have e1 := GSide.clabelS_cvMul cw0 (b : Shat)
+  · have e0 := Amalgam.clabelS_cvMul cv0 (b : Shat)
+    have e1 := Amalgam.clabelS_cvMul cw0 (b : Shat)
     rw [h0] at e0
     rw [h1] at e1
     calc (b : Shat) * (clabelS cv0 * clabelS cw0) = (b : Shat) *
@@ -823,7 +799,7 @@ theorem exists_mem_normalizer_conj
     (map_mul _ _ _).symm.trans ((congrArg (edgeTheta ψ) (hug.trans hgu'.symm)).trans
       (map_mul _ _ _))
   have hx2 : lamV0 * lamW0 * (lamV0 * lamW0) = 1 :=
-    mul_mul_self_of_comm lamV0_mul_comm lamV0_mul_self lamW0_mul_self
+    z4j_mul_sq_of_comm lamV0_mul_comm lamV0_mul_self lamW0_mul_self
   have hx1 : lamV0 * lamW0 ≠ 1 := fun h =>
     lamV0_ne_lamW0 ((eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right lamW0_mul_self))
   have hne : edgeTheta ψ (u * (lamV0 * lamW0)) ≠ edgeTheta ψ u := fun h =>

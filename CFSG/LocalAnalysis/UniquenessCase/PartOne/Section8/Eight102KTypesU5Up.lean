@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.RankThree.PartOne.KF.LayerModelRow
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.CentralizerSup
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -22,7 +23,7 @@ open CFSG.RankThree.PartOne.KFU (IsCentralPQuot bA6 coe_bA6 phiA6 ker_phiA6 su3E
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-private theorem bA6_pow_three {ζ : Kˣ}
+public theorem bA6_pow_three {ζ : Kˣ}
     (hζ : unitaryInvolution K 2 2 (ζ : K) = ζ) (h3 : ζ ^ 3 = 1) :
     bA6 (unitaryInvolution K 2 2) ζ hζ ^ 3 = 1 := by
   apply Subtype.ext
@@ -33,28 +34,6 @@ private theorem bA6_pow_three {ζ : Kˣ}
     fin_cases i <;> simp [dvec5, h3]
   rw [diagU_pow, hd, diagU_one]
   rfl
-
-omit [Finite K] [CharP K 2] in
-private theorem zeta_sq_ne_one {ζ : Kˣ} (h1 : ζ ≠ 1) (h3 : ζ ^ 3 = 1) : ζ ^ 2 ≠ 1 := by
-  intro h
-  apply h1
-  have h4 : ζ ^ 3 = ζ ^ 2 * ζ := pow_succ ζ 2
-  rw [h3, h, one_mul] at h4
-  exact h4.symm
-
-private theorem card_ker_suQ_five (hK : Nat.card K = (2 ^ 2) ^ 2) :
-    Nat.card (suQ 5 hK).ker = 5 := by
-  have hker : (suQ 5 hK).ker =
-      ((StatedScalars (Fin 5) K).subgroupOf (StatedSU 5 (2 ^ 2) K)).comap
-        (CFSG.LieType.Universal.Unitary.equivStatedSU hK 5).toMonoidHom := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_comap]
-    exact QuotientGroup.eq_one_iff _
-  rw [hker, Subgroup.comap_equiv_eq_map_symm',
-    Subgroup.card_map_of_injective
-      (CFSG.LieType.Universal.Unitary.equivStatedSU hK 5).symm.injective,
-    (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (by norm_num : 1 ≤ 5)).2.2]
-  norm_num
 
 private theorem card_centralizer_bA6_dvd (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     (hζ : unitaryInvolution K 2 2 (ζ : K) = ζ) (h1 : ζ ≠ 1) (h2 : ζ ^ 2 ≠ 1) :
@@ -138,7 +117,7 @@ theorem pRank_five_centralizer_bA6_le (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     Open.pRank 5 ((⊤ : Subgroup (StatedProj (StatedSU 5 (2 ^ 2) K))) ⊓
       centralizer (zpowers (suQ 5 hK (bA6 (unitaryInvolution K 2 2) ζ hζ)) :
         Set (StatedProj (StatedSU 5 (2 ^ 2) K)))) ≤ 2 := by
-  have h2 : ζ ^ 2 ≠ 1 := zeta_sq_ne_one h1 h3
+  have h2 : ζ ^ 2 ≠ 1 := zeta_sq_ne_one_of_cube h1 h3
   have hx3 : bA6 (unitaryInvolution K 2 2) ζ hζ ^ 3 = 1 := bA6_pow_three hζ h3
   have hq : IsCentralPQuot 3 (suQ 5 hK) :=
     isCentralPQuot_suQ Nat.prime_three (by norm_num) (by norm_num) (by norm_num)

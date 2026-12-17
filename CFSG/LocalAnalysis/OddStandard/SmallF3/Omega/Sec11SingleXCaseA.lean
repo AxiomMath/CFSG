@@ -162,9 +162,9 @@ theorem caseA_star2 {h s σ b : G} (hh : h ∈ centralizer ({z} : Set G)) (hs : 
       rw [← hdconj', hel]
     · have hel : (⟨d⁻¹ * σ * d, hmem⟩ : ↥R) = ⟨s * z, hszR⟩ := Subtype.ext hcase
       rw [← hdconj', hel, hsz_rho]
-  set b' : ↥(K1 ⊔ K2) := ⟨b, Subgroup.mem_sup_left (twoCoreIn_le_self K1 hb)⟩ with hb'def
+  set b' : ↥(K1 ⊔ K2) := ⟨b, Subgroup.mem_sup_left (twoCoreIn_le K1 hb)⟩ with hb'def
   have hb'A : b' ∈ K1.subgroupOf (K1 ⊔ K2) :=
-    Subgroup.mem_subgroupOf.mpr (twoCoreIn_le_self K1 hb)
+    Subgroup.mem_subgroupOf.mpr (twoCoreIn_le K1 hb)
   have hφb : ρ ⟨σ, hσR⟩ b' = b' := hσA b' hb'A
   have hψb : ((ρ ⟨s, hsR⟩ b' : ↥(K1 ⊔ K2)) : G) = s * b * s⁻¹ := by
     have h := c.rho_Q ⟨s, hsR⟩ b' (c.Q1_le_Q hb)

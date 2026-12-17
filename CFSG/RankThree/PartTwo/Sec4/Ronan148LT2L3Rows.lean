@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2L3
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2Syl
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LE27Four
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -46,14 +48,14 @@ theorem noCQ425_projSL3_mod_one (he : 1 ≤ e) (hq : p ^ e % 3 = 1) :
     have := Nat.one_lt_pow (by omega : e ≠ 0) (Fact.out : p.Prime).one_lt
     omega
   obtain ⟨a, m, hm, hqm⟩ := exists_three_pow_succ (n := p ^ e - 1) (by omega) (by omega)
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd (F := GaloisField p e) (d := 3 ^ (a + 1)) (by
+  obtain ⟨ζ, hζ⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := GaloisField p e) (d := 3 ^ (a + 1)) (by
     rw [hcardF, hqm]
     exact Dvd.intro m rfl)
   obtain ⟨k, hk, hcard⟩ := card_SL3_eq hq2 hm hqm
-  rw [← CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 3 (GaloisField p e)]
+  rw [← PGLModel.projImage_statedSL 3 (GaloisField p e)]
   refine noCQ425_projImage_three le_rfl hζ (fun t _ ht => ?_) ?_ ?_ hk
   · refine CFSG.Open.StatedAPI.mem_statedSL_of_det ?_
-    rw [TauCeti.diagGL_coe, det_diagonal, Fin.prod_univ_three]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal, Fin.prod_univ_three]
     have := congrArg (fun u : (GaloisField p e)ˣ => (u : GaloisField p e)) ht
     simpa using this
   · exact CFSG.Open.StatedAPI.mem_statedSL_of_det (by rw [coe_permGL3]; exact det_permMat3)
@@ -95,9 +97,9 @@ variable {p e : ℕ} [Fact p.Prime]
 
 theorem unitary_diagGL_q {F : Type} [Field F] {q : ℕ} (hq : q ≠ 0) (t : Fin 3 → Fˣ)
     (ht : ∀ i, t i ^ q * t i = 1) :
-    (((TauCeti.diagGL t : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).map (· ^ q))ᵀ *
-      (TauCeti.diagGL t : GL (Fin 3) F) = 1 := by
-  rw [TauCeti.diagGL_coe, diagonal_map (f := fun x : F => x ^ q) (zero_pow hq),
+    (((Matrix.GeneralLinearGroup.diagonal t : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).map (· ^ q))ᵀ *
+      (Matrix.GeneralLinearGroup.diagonal t : GL (Fin 3) F) = 1 := by
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_map (f := fun x : F => x ^ q) (zero_pow hq),
     diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   funext i
@@ -117,7 +119,7 @@ theorem noCQ425_projSU3_mod_two (he : 1 ≤ e) (hq : p ^ e % 3 = 2) :
     rw [hU.card, ← pow_mul, mul_comm e 2]
   have hq0 : p ^ e ≠ 0 := pow_ne_zero e (Fact.out : p.Prime).ne_zero
   obtain ⟨a, m, hm, hqm⟩ := exists_three_pow_succ (n := p ^ e + 1) (by omega) (by omega)
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd (F := GaloisField p (2 * e)) (d := 3 ^ (a + 1)) (by
+  obtain ⟨ζ, hζ⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := GaloisField p (2 * e)) (d := 3 ^ (a + 1)) (by
     rw [hcardF, show (p ^ e) ^ 2 - 1 = (p ^ e - 1) * (p ^ e + 1) by
       have : 1 ≤ p ^ e := Nat.one_le_iff_ne_zero.mpr hq0
       zify [this, Nat.one_le_pow 2 (p ^ e) (by omega)]
@@ -128,13 +130,13 @@ theorem noCQ425_projSU3_mod_two (he : 1 ≤ e) (hq : p ^ e % 3 = 2) :
   refine noCQ425_projImage_three (CFSG.Open.StatedAPI.statedSU_le_statedSL 3 (p ^ e) _) hζ
     (fun t ht hprod => ?_) ?_ ?_ hk
   · refine Subgroup.subset_closure ⟨?_, unitary_diagGL_q hq0 t fun i => ?_⟩
-    · rw [TauCeti.diagGL_coe, det_diagonal, Fin.prod_univ_three]
+    · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal, Fin.prod_univ_three]
       have := congrArg (fun u : (GaloisField p (2 * e))ˣ => (u : GaloisField p (2 * e))) hprod
       simpa using this
     · rw [← pow_succ, hqm, pow_mul, ht i, one_pow]
   · exact Subgroup.subset_closure ⟨by rw [coe_permGL3]; exact det_permMat3,
       unitary_permGL3_q hq0⟩
-  · have h := CFSG.RankThree.PartTwo.Sec4.RonanK429.RowV.card_statedSU_eq_int hU (n := 3)
+  · have h := GH74.GLS.Stage2.Final.ModelOrd.card_statedSU_int hU (n := 3)
       (by norm_num)
     have e3 : Finset.Icc 2 3 = {2, 3} := by decide
     rw [e3] at h

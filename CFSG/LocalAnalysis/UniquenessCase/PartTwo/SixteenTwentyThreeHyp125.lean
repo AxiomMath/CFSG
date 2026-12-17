@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.StronglyPEmbeddedRank
 public import CFSG.LocalAnalysis.StronglyEmbedded.GammaOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenEighteen
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -70,7 +71,7 @@ theorem barSub_mem_calABar_of_gammaSet_gen (D : Data G) (hSg : UC6S846.SigmaStd 
   obtain ⟨hAM, g, hAg, hmA⟩ := id hA
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
   have hAst : A ≤ stabTil V₀ V := hAM.trans hMst
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   refine ⟨barSub_mono V₀ V hV hAM, hA1, isElemAbelian2_barSub hV hAel, ?_⟩
   intro C hC hlt
   have hBA : preBarSub A V₀ V hV C ≤ A := inf_le_left
@@ -100,7 +101,7 @@ theorem barSub_mem_calABar_of_gammaSet_gen (D : Data G) (hSg : UC6S846.SigmaStd 
     have h1 := mQuot_le_rk_of_le hVg.isPGroup (inf_le_left : conjSubgroup V g ⊓ D.M ≤ _)
     have h2 : rk ↥(conjSubgroup V g) = rk ↥V := by
       unfold rk
-      rw [E3.card_conjSubgroup]
+      rw [S153E.card_conjSubgroup153]
     unfold mSub
     omega
   have hδj : ((E3.mQuot A B + i : ℕ) : ℕ∞) <

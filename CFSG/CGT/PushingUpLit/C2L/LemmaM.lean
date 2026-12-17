@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.T2KSW.ClassThreeWC
 import CFSG.CGT.PushingUpLit.E3A.Borel
 import CFSG.CGT.PushingUpLit.T2K.SixD
 import CFSG.CGT.PushingUpLit.A78.OppSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,11 +17,6 @@ open CFSG CFSG.ABGLocalTools CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.T2K
 open CFSG.EvenSporadicStandard.Finkelstein77 (Asc76Lemma25)
 open scoped commutatorElement
 open T2KSW.Aux
-
-theorem sylow_of_isSylowOf_top {G : Type} [Group G] [Finite G] {T : Subgroup G}
-    (hT : IsSylowOf 2 T ⊤) : ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
-  have h := isSylowOf_iff.1 hT
-  exact ⟨h.2.1.toSylow (by simpa [Subgroup.relIndex_top_right] using h.2.2), rfl⟩
 
 structure ClassTwoSetup (G : Type) [Group G] [Finite G] (L M T : Subgroup G) (n : ℕ) : Prop where
   sec4 : Sec4 G L M T n
@@ -52,8 +49,8 @@ theorem eq_bot_of_normal_odd {K : Subgroup G} (hKM : K ≤ M)
     (hKn : M ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) : K = ⊥ := by
   have hloc : CFSG.Assembly.IsTwoLocal M := hc.sec4.hyp.maxLocal.1
   have h1 := hc.sec4.hyp.charTwo M hloc
-  rw [assembly_pCoreOf_two_eq_oTwoIn] at h1
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (isPGroup_oTwoIn M)
+  rw [T2K.assembly_pCoreOf_eq_oTwoIn] at h1
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (SixThree.isPGroup_oTwoIn M)
   have hdisj : Disjoint K (oTwoIn M) := Subgroup.disjoint_of_coprime_natCard (by
     rw [hk]
     exact Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hodd))
@@ -61,7 +58,7 @@ theorem eq_bot_of_normal_odd {K : Subgroup G} (hKM : K ≤ M)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro o ho
-    have hoM : o ∈ M := (oTwoIn_le M) ho
+    have hoM : o ∈ M := (SixThree.oTwoIn_le M) ho
     have h2 : ⁅x, o⁆ ∈ K := by
       have : o * x⁻¹ * o⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 (hKn hoM) x⁻¹).1 (K.inv_mem hx)
       have e : ⁅x, o⁆ = x * (o * x⁻¹ * o⁻¹) := by simp [commutatorElement_def, mul_assoc]
@@ -78,11 +75,11 @@ theorem eq_bot_of_normal_odd {K : Subgroup G} (hKM : K ≤ M)
     have := commutatorElement_eq_one_iff_mul_comm.1 h4
     exact this.symm
   have hKO : K ≤ oTwoIn M := fun x hx => h1 (Subgroup.mem_inf.2 ⟨hKM hx, hKC hx⟩)
-  exact ClassThree.eq_bot_of_isPGroup_of_le_of_odd ((isPGroup_oTwoIn M).to_le hKO) le_rfl hodd
+  exact eq_bot_of_isPGroup_of_le_of_odd ((SixThree.isPGroup_oTwoIn M).to_le hKO) le_rfl hodd
 
 theorem le_normalizer_C0 :
     M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-  fun _ hm => mem_normalizer_inf (Subgroup.le_normalizer hm)
+  fun _ hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm)
     (mem_normalizer_centralizer_of_le hc.MN hm)
 
 theorem isSylowOf_Ec_C0 :
@@ -110,7 +107,7 @@ theorem C0_inf_centralizer_Ec :
   have hZM : Z ≤ M := inf_le_left.trans inf_le_left
   have hEsyl : IsSylowOf 2 (Ec L T) Z := hc.isSylowOf_Ec_C0.of_le hEZ inf_le_left
   have hZn : M ≤ Subgroup.normalizer (Z : Set G) := fun m hm =>
-    mem_normalizer_inf (hc.le_normalizer_C0 hm) (mem_normalizer_centralizer (hc.ME hm))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hc.le_normalizer_C0 hm) (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (hc.ME hm))
   obtain ⟨P, hP⟩ := hEsyl.exists_sylow_eq_subgroupOf
   have hcent : ∀ z : ↥Z, ∀ e ∈ (P : Subgroup ↥Z), e * z = z * e := by
     intro z e he
@@ -191,7 +188,7 @@ theorem Dc_eq_inf_centralizer_Ec :
     have hDn : Dc L T ≤ Subgroup.normalizer
         ((M ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
       (Dc_le_T.trans hc.TM).trans hc.le_normalizer_C0
-    obtain ⟨d, hd, c, hc0, rfl⟩ := (mem_sup_iff_mul hDn).1 hxQ
+    obtain ⟨d, hd, c, hc0, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hDn).1 hxQ
     have hcE : c ∈ Subgroup.centralizer (Ec L T : Set G) := by
       have := (Subgroup.centralizer (Ec L T : Set G)).mul_mem
         ((Subgroup.centralizer (Ec L T : Set G)).inv_mem (hc.Dc_le_centralizer_Ec hd)) hxE
@@ -204,13 +201,13 @@ theorem Dc_eq_inf_centralizer_Ec :
 theorem M_le_normalizer_Dc : M ≤ Subgroup.normalizer (Dc L T : Set G) := by
   intro m hm
   rw [hc.Dc_eq_inf_centralizer_Ec]
-  exact mem_normalizer_inf (NatBlock.le_normalizer_centralizer hc.MN hm)
-    (mem_normalizer_centralizer (hc.ME hm))
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (NatBlock.le_normalizer_centralizer hc.MN hm)
+    (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (hc.ME hm))
 
 theorem oTwoIn_le_cenW {N : Subgroup G} (hLN : L ≤ N) (hNM : N ≤ M) :
     oTwoIn N ≤ cenW L M := by
   intro x hx
-  have hxN : x ∈ N := oTwoIn_le N hx
+  have hxN : x ∈ N := SixThree.oTwoIn_le N hx
   refine mem_cenW.2 ⟨hNM hxN, hc.MN (hNM hxN), fun l hl => ?_⟩
   have h1 : ⁅x, l⁆ ∈ oTwoIn N := by
     have : l * x⁻¹ * l⁻¹ ∈ oTwoIn N :=
@@ -224,15 +221,15 @@ theorem oTwoIn_le_cenW {N : Subgroup G} (hLN : L ≤ N) (hNM : N ≤ M) :
     rw [e]
     exact L.mul_mem this (L.inv_mem hl)
   have hnorm : L ≤ Subgroup.normalizer ((oTwoIn N ⊓ L : Subgroup G) : Set G) := fun l' hl' =>
-    mem_normalizer_inf (le_normalizer_oTwoIn N (hLN hl')) (Subgroup.le_normalizer hl')
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (SixThree.le_normalizer_oTwoIn N (hLN hl')) (Subgroup.le_normalizer hl')
   have hle : oTwoIn N ⊓ L ≤ oTwoIn L :=
-    le_oTwoIn_of_normal inf_le_right hnorm ((isPGroup_oTwoIn N).to_le inf_le_left)
+    le_oTwoIn_of_normal inf_le_right hnorm ((SixThree.isPGroup_oTwoIn N).to_le inf_le_left)
   exact hle ⟨h1, h2⟩
 
 theorem oTwoIn_eq_Dc {N : Subgroup G} (hLN : L ≤ N) (hTN : T ≤ N) (hNM : N ≤ M) :
     oTwoIn N = Dc L T := by
   apply le_antisymm
-  · have h1 : oTwoIn N ≤ T := oTwoIn_le_of_isSylowOf (hc.hT.of_le hTN hNM)
+  · have h1 : oTwoIn N ≤ T := A78One.oTwoIn_le_of_isSylowOf (hc.hT.of_le hTN hNM)
     rw [Dc_eq_inf_cenW hc.natBlock hc.MN hc.hT]
     exact le_inf h1 (hc.oTwoIn_le_cenW hLN hNM)
   · exact le_oTwoIn_of_normal (Dc_le_T.trans hTN) (fun x hx => hc.M_le_normalizer_Dc (hNM hx))
@@ -254,7 +251,7 @@ theorem not_twoClosed_M : ¬ TwoClosed M := by
   have hu := twoClosed_iff_forall_eq.1 h2
   obtain ⟨S, hS, hMS⟩ := h2
   have hST : S = T := hu S T hS hc.hT
-  obtain ⟨S', hS'⟩ := sylow_of_isSylowOf_top hc.sec4.sylowG
+  obtain ⟨S', hS'⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hc.sec4.sylowG
   have hsolv := E3A.isSolvable_normalizer_sylow S'
   have hLT : L ≤ Subgroup.normalizer ((S' : Subgroup G) : Set G) := by
     rw [hS', ← hST]
@@ -284,17 +281,17 @@ theorem card_T : Nat.card T = 2 ^ n * Nat.card (Dc L T) := by
   rwa [hc.Rl_sup_Dc_eq] at this
 
 theorem oTwoIn_le_Rl : oTwoIn L ≤ Rl L T :=
-  fun _ hw => ⟨NatBlock.oTwoIn_le_sylow hc.LM hc.MN hc.hT hw, oTwoIn_le L hw⟩
+  fun _ hw => ⟨NatBlock.oTwoIn_le_sylow hc.LM hc.MN hc.hT hw, SixThree.oTwoIn_le L hw⟩
 
 theorem L_inf_Dc : L ⊓ Dc L T = oTwoIn L := by
   apply le_antisymm
   · rw [← L_inf_cenW hc.natBlock hc.LM]
     exact inf_le_inf_left L (by rw [Dc_eq_inf_cenW hc.natBlock hc.MN hc.hT]; exact inf_le_right)
-  · exact le_inf (oTwoIn_le L) (oTwoIn_le_Dc hc.natBlock hc.LM hc.MN hc.hT)
+  · exact le_inf (SixThree.oTwoIn_le L) (oTwoIn_le_Dc hc.natBlock hc.LM hc.MN hc.hT)
 
 theorem map_conj_oTwoIn {a : G} (ha : a ∈ M) :
     (oTwoIn L).map (MulAut.conj a).toMonoidHom = oTwoIn L :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 (normalizer_le_normalizer_oTwoIn L (hc.MN ha))
+  Subgroup.mem_normalizer_iff_map_conj_eq.1 (ThreeFromEight.normalizer_le_normalizer_oTwoIn L (hc.MN ha))
 
 theorem map_conj_L {a : G} (ha : a ∈ M) : L.map (MulAut.conj a).toMonoidHom = L :=
   Subgroup.mem_normalizer_iff_map_conj_eq.1 (hc.MN ha)
@@ -326,7 +323,7 @@ theorem card_map_phi {H : Subgroup G} (hHL : H ≤ L) (hWH : oTwoIn L ≤ H) :
           left_inv := fun _ => rfl
           right_inv := fun _ => rfl }
     rw [h1, hc.ker_phi]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (oTwoIn_le L)).toEquiv
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (SixThree.oTwoIn_le L)).toEquiv
   have hKH : Nat.card K = Nat.card H := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHL).toEquiv
   rw [← hKH, Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
@@ -396,8 +393,8 @@ theorem inf_map_conj_eq_Dc {a : G} (ha : a ∈ M) (hna : a ∉ Subgroup.normaliz
       rintro _ ⟨r, hr, rfl⟩
       exact hc.M_le_normalizer_Dc (M.mul_mem (M.mul_mem ha (hc.TM (Rl_le_T hr))) (M.inv_mem ha))
     rw [hTa] at hxTa
-    obtain ⟨r, hr, d, hd, hxrd⟩ := (mem_sup_iff_mul hRn).1 hx1
-    obtain ⟨r', hr', d', hd', hxrd'⟩ := (mem_sup_iff_mul hRn').1 hxTa
+    obtain ⟨r, hr, d, hd, hxrd⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 hx1
+    obtain ⟨r', hr', d', hd', hxrd'⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn').1 hxTa
     have hrL : r ∈ L := Rl_le_L hr
     have hr'L : r' ∈ L := by
       have := Subgroup.map_mono (f := (MulAut.conj a).toMonoidHom) (Rl_le_L : Rl L T ≤ L)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutHS29
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR8C
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -123,10 +124,10 @@ theorem n4_mem_normalizer_R (h : L41GPh8 t L S x₁ x₂ lam rho) :
   have hρN : rho ∈ l41N t x₁ x₂ := n4_rho_mem_N h.toL41GPh1
   have hlamN : lam ∈ l41N t x₁ x₂ :=
     n4_K_le_N h.toL41GPh1 (Subgroup.subset_closure (by simp))
-  have htN : t ∈ l41N t x₁ x₂ := pCoreOf_two_le _ (n4_t_mem_O h.toL41GPh3)
-  exact ⟨mem_normalizer_of_conj_mem fun r hr => hN.2 rho hρN r hr,
-    mem_normalizer_of_conj_mem fun r hr => hN.2 lam hlamN r hr,
-    mem_normalizer_of_conj_mem fun r hr => hN.2 t htN r hr⟩
+  have htN : t ∈ l41N t x₁ x₂ := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (n4_t_mem_O h.toL41GPh3)
+  exact ⟨HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun r hr => hN.2 rho hρN r hr,
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun r hr => hN.2 lam hlamN r hr,
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun r hr => hN.2 t htN r hr⟩
 
 theorem l41_hs29_of (h : L41GPh8 t L S x₁ x₂ lam rho) : L41HS29Fact t x₁ x₂ lam rho := by
   classical
@@ -145,10 +146,10 @@ theorem l41_hs29_of (h : L41GPh8 t L S x₁ x₂ lam rho) : L41HS29Fact t x₁ x
       calc lam * t * (lam * t) = lam * (t * lam) * t := by group
         _ = lam * (lam * t) * t := by rw [htc lam hlamL]
         _ = (lam * lam) * (t * t) := by group
-        _ = 1 := by rw [hlam2, t_mul_self h.hyp, one_mul]
+        _ = 1 := by rw [hlam2, S4B.p12a_hyp_t_sq h.hyp, one_mul]
     have hconj2 : lam * t * rho * (lam * t)⁻¹ = rho⁻¹ := by
       calc lam * t * rho * (lam * t)⁻¹ = lam * (t * rho * t⁻¹) * lam⁻¹ := by group
-        _ = lam * rho * lam⁻¹ := by rw [n4_conj_eq_of_comm (htc rho hρL).symm]
+        _ = lam * rho * lam⁻¹ := by rw [comm_of_conj_eq_inv (htc rho hρL).symm]
         _ = rho⁻¹ := h.lam_rho
     obtain ⟨hiso, hfix1⟩ := hs29_transport hcard hab hρN hlamN hρ3 hlam2 h.lam_rho
       h.rfacts.cent_rho

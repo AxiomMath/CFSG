@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockTransporter
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Conjugation
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Semisimple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -15,13 +18,6 @@ open CFSG.Open (aschbacherThm5OddCore aschbacherThm5Core aschbacherThm5Preimage
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutator_self_eq_of_assemblyQuasisimple {K : Subgroup G}
-    (hq : CFSG.Assembly.IsQuasisimple K) : ⁅K, K⁆ = K := by
-  have h := congrArg (Subgroup.map K.subtype) hq.1
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
 
 theorem mem_centralizer_of_centralizes_modulo {K C : Subgroup G} [Group.IsPerfect K]
     (hCK : ⁅C, K⁆ = ⊥) (hCC : ⁅C, C⁆ = ⊥) {y : G}
@@ -98,7 +94,7 @@ variable [Finite G] {J : Subgroup G}
 omit [Finite G] in
 theorem blockGroup_le_normalizer_core (J : Subgroup G) :
     blockGroup J ≤ normalizer (aschbacherThm5Core (blockGroup J) : Set G) := by
-  have hle := CFSG.ComponentClassification.AschbacherTheorem5.core_le (blockGroup J)
+  have hle := ComponentClassification.AS76b.Lemma22Full.core_le (blockGroup J)
   rw [← normal_subgroupOf_iff_le_normalizer hle]
   have : (aschbacherThm5Core (blockGroup J)).subgroupOf (blockGroup J) =
       aschbacherThm5OddCore (blockGroup J) :=
@@ -111,7 +107,7 @@ theorem commutator_eq_bot_core_of_mem_block (hq : CFSG.Assembly.IsQuasisimple J)
     (hK : K ∈ block J) : ⁅K, aschbacherThm5Core (blockGroup J)⁆ = ⊥ := by
   set D := blockGroup J
   set O := aschbacherThm5Core D
-  have hOD : O ≤ D := CFSG.ComponentClassification.AschbacherTheorem5.core_le D
+  have hOD : O ≤ D := ComponentClassification.AS76b.Lemma22Full.core_le D
   have hKD : K ≤ D := le_blockGroup hK
   have hDK : D ≤ normalizer (K : Set G) :=
     (normal_subgroupOf_iff_le_normalizer hKD).1 (normal_of_mem_block hJ heven hK)
@@ -130,7 +126,7 @@ theorem commutator_eq_bot_core_of_mem_block (hq : CFSG.Assembly.IsQuasisimple J)
       rwa [card_conjSub]
     exact (Nat.not_even_iff_odd.2 hodd)
       (even_iff_two_dvd.2 (hevenK.two_dvd.trans (Subgroup.card_dvd_of_le hKO)))
-  · apply perfect_double_commutator (commutator_self_eq_of_assemblyQuasisimple hqK)
+  · apply perfect_double_commutator (StandardType.commutator_self_eq_of_isQuasisimple hqK)
     rw [commutator_eq_bot_iff_le_centralizer]
     intro c hc
     rw [mem_centralizer_iff]
@@ -150,7 +146,7 @@ theorem commutator_core_blockGroup_eq_bot (hq : CFSG.Assembly.IsQuasisimple J)
     ⁅aschbacherThm5Core (blockGroup J), aschbacherThm5Core (blockGroup J)⁆ = ⊥ := by
   rw [commutator_eq_bot_iff_le_centralizer]
   exact (core_blockGroup_le_centralizer hq hJ heven).trans
-    (centralizer_le (CFSG.ComponentClassification.AschbacherTheorem5.core_le (blockGroup J)))
+    (centralizer_le (ComponentClassification.AS76b.Lemma22Full.core_le (blockGroup J)))
 
 @[expose] def blockSection (J K : Subgroup G) :
     Subgroup (blockGroup J ⧸ aschbacherThm5OddCore (blockGroup J)) :=
@@ -291,7 +287,7 @@ theorem mem_normalizer_blockGroup_of_two_element (hJ : IsUniversalComponent J)
     exact pow_mem htL _
   have hD : t₀ ∈ blockInvolutions J := ⟨ht₀2, K, hK, ht₀K⟩
   have hDg : g⁻¹ * t₀ * g ∈ blockInvolutions J :=
-    ⟨by rw [orderOf_inv_mul_mul, ht₀2], L, hL, ht₀L⟩
+    ⟨by rw [orderOf_conj_inv, ht₀2], L, hL, ht₀L⟩
   exact mem_normalizer_of_inv_mul_mul_mem hJ heven hD hDg
 
 end Transporter

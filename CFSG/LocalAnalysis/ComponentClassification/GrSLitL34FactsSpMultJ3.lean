@@ -9,6 +9,10 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Janko.Three
 import all TauCeti.GroupTheory.Presentation.GroupPresentation
 import all TauCeti.GroupTheory.Presentation.Relator
 public import CFSG.Sporadic.SmallOddCore.J3WordBoundBase
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import Certificates.Kernel.J3.Bridge
+import Certificates.Kernel.Sporadic.J3.Rels
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -69,12 +73,6 @@ theorem j3Rels_one_three : ∃ i₀ i₁ : Fin j3Gens, i₀.val = 0 ∧ i₁.val
       j3Rels.getD 3 [] = (List.replicate 19 [(i₀, true), (i₁, true)]).flatten :=
   ⟨⟨0, by decide⟩, ⟨1, by decide⟩, rfl, rfl, by decide, by decide⟩
 
-theorem lift_mk_append {m : ℕ} {E : Type*} [Group E] (f : Fin m → E)
-    (u v : List (Fin m × Bool)) :
-    FreeGroup.lift f (FreeGroup.mk (u ++ v)) =
-      FreeGroup.lift f (FreeGroup.mk u) * FreeGroup.lift f (FreeGroup.mk v) := by
-  rw [← FreeGroup.mul_mk, map_mul]
-
 theorem lift_mk_replicate {m : ℕ} {E : Type*} [Group E] (f : Fin m → E)
     (w : List (Fin m × Bool)) (k : ℕ) :
     FreeGroup.lift f (FreeGroup.mk (List.replicate k w).flatten) =
@@ -82,10 +80,6 @@ theorem lift_mk_replicate {m : ℕ} {E : Type*} [Group E] (f : Fin m → E)
   induction k with
   | zero => rw [List.replicate_zero, List.flatten_nil, pow_zero, ← FreeGroup.one_eq_mk, map_one]
   | succ k ih => rw [List.replicate_succ, List.flatten_cons, lift_mk_append, ih, pow_succ']
-
-theorem lift_mk_single {m : ℕ} {E : Type*} [Group E] (f : Fin m → E) (i : Fin m) :
-    FreeGroup.lift f (FreeGroup.mk [(i, true)]) = f i :=
-  FreeGroup.lift_apply_of
 
 theorem lift_mk_pair {m : ℕ} {E : Type*} [Group E] (f : Fin m → E) (i j : Fin m) :
     FreeGroup.lift f (FreeGroup.mk [(i, true), (j, true)]) = f i * f j := by
@@ -154,10 +148,10 @@ theorem exists_injective_J_of
       (Sporadic.Bridge.TwoGen.img2 (Sporadic.J3.a Sporadic.J3.Native.j3Data)
         (Sporadic.J3.b Sporadic.J3.Native.j3Data)) v = 1 := by
     rw [hP]
-    exact Sporadic.Bridge.J3.relators_eval
+    exact CertificateChecks.KernelSpor.J3Rels.relators
   have hgc : P.generatorCount = 2 := by
     rw [hP]
-    exact Sporadic.Bridge.J3.generatorCount_eq
+    exact TauCeti.Sporadic.j3Presentation_generatorCount
   obtain ⟨ψ, hψ⟩ : ∃ ψ : P.Group →* Sporadic.J3.J Sporadic.J3.Native.j3Data,
       ∀ i : Fin P.generatorCount, ψ (PresentedGroup.of i) =
         Sporadic.Bridge.TwoGen.img2 (Sporadic.J3.a Sporadic.J3.Native.j3Data)
@@ -188,7 +182,7 @@ theorem exists_injective_native
           (Sporadic.J3.b Sporadic.J3.Native.j3Data) i.val) ∧
       ∀ (k : Fin 2 → Blueprint.NativeSporadic.J3) (w : List (Fin 2 × Bool)),
         χ (FreeGroup.lift k (FreeGroup.mk w)) = FreeGroup.lift (fun i => χ (k i)) (FreeGroup.mk w) := by
-  obtain ⟨hfin, hcard⟩ := Sporadic.Presentation.J3.finite_card_le
+  obtain ⟨hfin, hcard⟩ := CertificateChecks.KernelJ3.j3
   exact exists_injective_J_of (P := SporadicName.J3.presentation) rfl hfin hcard β
 
 theorem j3_card_le

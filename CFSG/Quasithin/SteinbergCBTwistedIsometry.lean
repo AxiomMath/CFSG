@@ -193,11 +193,11 @@ theorem card_stabilizer_stabilizer_le [Finite F] {ω : F} (hω : σ ω ≠ ω) :
     have hL : L k₁ = L k₂ := by
       apply LinearEquiv.toLinearMap_injective
       apply linearMap_ext_twMk hinv hω
-      · simp only [LinearEquiv.coe_coe, he]
-      · simp only [LinearEquiv.coe_coe, hf]
-      · simp only [LinearEquiv.coe_coe]
+      · simp only [LinearEquiv.coe_toLinearMap, he]
+      · simp only [LinearEquiv.coe_toLinearMap, hf]
+      · simp only [LinearEquiv.coe_toLinearMap]
         rw [hmem k₁ 1, hmem k₂ 1, hc]
-      · simp only [LinearEquiv.coe_coe]
+      · simp only [LinearEquiv.coe_toLinearMap]
         have h₁ := isometry_omega_cases hinv ω (hO k₁) (he k₁) (hf k₁)
         have h₂ := isometry_omega_cases hinv ω (hO k₂) (he k₂) (hf k₂)
         rw [hc] at h₁ hd

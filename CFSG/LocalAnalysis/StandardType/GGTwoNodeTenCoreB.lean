@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeTenCoreA
 public import CFSG.LocalAnalysis.StandardType.GGRCAbsIrred
 public import CFSG.LocalAnalysis.StandardType.ZS.MovedAction
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 
 public section
 
@@ -204,20 +205,6 @@ theorem ggTen_Q_reflGen {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι : Ty
     rintro s ⟨hs, _⟩
     exact hs
 
-private lemma tenCoreBAux_apply_eq_neg_of_mem_move
-    {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    (a : V ≃ₗ[ZMod p] V) (ha : a * a = 1) {w : V} (hw : w ∈ ggLinMove a) :
-    (a : V →ₗ[ZMod p] V) w = -w := by
-  rcases hw with ⟨v, hv⟩
-  rw [← hv]
-  have hφφ : (a : V →ₗ[ZMod p] V) ((a : V →ₗ[ZMod p] V) v) = v := by
-    have h : (a * a) v = (1 : V ≃ₗ[ZMod p] V) v := congrArg (fun e => e v) ha
-    rw [mul_apply_eq_comp] at h
-    simpa using h
-  change (a : V →ₗ[ZMod p] V) ((((a : V →ₗ[ZMod p] V) - LinearMap.id : V →ₗ[ZMod p] V)) v) =
-    -((((a : V →ₗ[ZMod p] V) - LinearMap.id : V →ₗ[ZMod p] V)) v)
-  rw [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hφφ, neg_sub]
-
 private lemma tenCoreBAux_finrank_move_restrictHom_eq
     {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
     (hp2 : p ≠ 2) (A : Subgroup (V ≃ₗ[ZMod p] V)) (W : Submodule (ZMod p) V)
@@ -249,7 +236,7 @@ private lemma tenCoreBAux_finrank_move_restrictHom_eq
       refine ⟨(-2 : ZMod p)⁻¹ • w, ?_, ?_⟩
       · exact Submodule.smul_mem _ _ (hmove hw)
       · have hwφ : (a : V →ₗ[ZMod p] V) w = -w :=
-          tenCoreBAux_apply_eq_neg_of_mem_move (p := p) (V := V) a ha hw
+          apply_eq_neg_of_mem_move (p := p) (V := V) a ha hw
         have hfw : (((a : V →ₗ[ZMod p] V) - LinearMap.id : V →ₗ[ZMod p] V)) w =
             (-2 : ZMod p) • w := by
           simp only [LinearMap.sub_apply, LinearMap.id_apply]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Frame
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

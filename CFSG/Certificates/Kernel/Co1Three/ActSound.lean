@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Co1Three.TermSound
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -29,11 +31,6 @@ theorem commute_epM {M : Type*} [Monoid M] (f : Nat → M) (p : Nat) (z : M) :
     rw [epM]
     exact commute_epM f p z G (fun x hx => hG x (List.mem_cons_of_mem g hx)) _ _
       (h.mul_right ((hG g List.mem_cons_self).pow_right _))
-
-theorem pow_mod_eq {M : Type*} [Monoid M] {x : M} {p : Nat} (h : x ^ p = 1) (k : Nat) :
-    x ^ (k % p) = x ^ k := by
-  conv_rhs => rw [← Nat.div_add_mod k p]
-  rw [pow_add, pow_mul, h, one_pow, one_mul]
 
 theorem addVK_succ (p n x y : Nat) :
     addVK p (n + 1) x y = (x % p + y % p) % p + p * addVK p n (x / p) (y / p) := rfl
@@ -78,10 +75,10 @@ theorem epM_actK {M : Type*} [Monoid M] (f : Nat → M) {p : Nat} (hp : 0 < p) (
       | succ e ih =>
         change epM f p G (strictN (Nat.rec (motive := fun _ => Nat) a
           (fun _ b => strictN b fun b => addVK p G.length b r) e) fun b => addVK p G.length b r) 1 = _
-        rw [strictN_eq, epM_addVK f hp G hc ho, ih, pow_succ, mul_assoc]
+        rw [KS.QMdlK.strictN_q, epM_addVK f hp G hc ho, ih, pow_succ, mul_assoc]
     change epM f p G (strictN (v % p) fun e => strictN (Nat.rec (motive := fun _ => Nat) acc
       (fun _ b => strictN b fun b => addVK p G.length b r) e) fun acc' => actK p G.length rows (v / p) acc') 1 = _
-    rw [strictN_eq, strictN_eq, epM_actK f hp G hc ho rows, iter, epM, one_mul,
+    rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, epM_actK f hp G hc ho rows, iter, epM, one_mul,
       epM_eq_mul (fun c => epM f p G c 1) p rows (v / p) (epM f p G r 1 ^ (v % p)), mul_assoc]
 
 theorem conj_epM {M : Type*} [Group M] (f F : Nat → M) (p : Nat) (g : M) :

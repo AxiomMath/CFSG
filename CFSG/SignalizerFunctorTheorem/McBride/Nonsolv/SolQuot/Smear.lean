@@ -26,12 +26,6 @@ structure QSetting (p : ℕ) (R A G : Subgroup Γ) : Prop where
 
 variable {p : ℕ} {A G M : Subgroup Γ}
 
-theorem orbitClosure_le_of_normalizes {M G A : Subgroup Γ} (hM : M ≤ G)
-    (hAG : A ≤ Subgroup.normalizer (G : Set Γ)) : orbitClosure M A ≤ G :=
-  orbitClosure_le fun a ha => by
-    rintro _ ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp (hAG ha) x).mp (hM hx)
-
 theorem le_normalizer_orbitClosure [Finite Γ] (M A : Subgroup Γ) :
     A ≤ Subgroup.normalizer (orbitClosure M A : Set Γ) := by
   intro b hb
@@ -66,7 +60,7 @@ variable [Finite Γ]
 
 theorem qimg_smear (h : QSetting p R A G) (hM : M ≤ G) :
     qimg R (smear M A) = smear (qimg R M) (qimg R A) := by
-  have hOG := orbitClosure_le_of_normalizes hM h.normalizes
+  have hOG := Near.Lemma27.orbitClosure_le_of_le_of_normalizes hM h.normalizes
   have hcop : Nat.Coprime p (Nat.card (orbitClosure M A)) :=
     h.coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hOG)
   unfold smear
@@ -76,7 +70,7 @@ theorem qimg_smear (h : QSetting p R A G) (hM : M ≤ G) :
 omit [Finite Γ] in
 theorem smear_le_nrm (h : QSetting p R A G) (hM : M ≤ G) : smear M A ≤ nrm R :=
   (smear_le_orbitClosure M A).trans
-    ((orbitClosure_le_of_normalizes hM h.normalizes).trans h.le_nrm_G)
+    ((Near.Lemma27.orbitClosure_le_of_le_of_normalizes hM h.normalizes).trans h.le_nrm_G)
 
 theorem isSolvable_smear_qimg_iff (h : QSetting p R A G) (hM : M ≤ G) :
     Group.IsSolvable (smear (qimg R M) (qimg R A)) ↔ Group.IsSolvable (smear M A) := by

@@ -101,7 +101,7 @@ theorem toLinearMap_generalLinearEquiv_toLin {ι : Type*} [Fintype ι] [Decidabl
         (Matrix.GeneralLinearGroup.toLin A)).toLinearMap = Matrix.toLin' (A : Matrix ι ι K) := by
   ext v
   simp [Matrix.GeneralLinearGroup.coe_toLin,
-    LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap, Matrix.toLin'_apply]
+    LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap, Matrix.toLin'_apply']
 
 theorem exists_commute_eight_add_finrank_le_card {ι : Type*} [Fintype ι] [DecidableEq ι]
     {K : Type*} [Field K] [Finite K] (hK : (3 : K) ≠ 0) (X : Subgroup (GL ι K))

@@ -30,10 +30,6 @@ theorem sec5cn_commutator_onto (κ : SL23) (hκ3 : κ ^ 3 = 1) (hκ1 : κ ≠ 1)
     ∃ q₁ : SL23, q₁ ^ 4 = 1 ∧ (q₁⁻¹ * κ⁻¹ * q₁ * κ = q ∨ q₁⁻¹ * κ⁻¹ * q₁ * κ = -q))
     κ hκ3 hκ1 q hq
 
-theorem sec5cn_centralizer_q8 (k : SL23) (hk : ∀ p : SL23, p ^ 4 = 1 → k * p = p * k) :
-    k = 1 ∨ k = -1 :=
-  (by decide : ∀ k : SL23, (∀ p : SL23, p ^ 4 = 1 → k * p = p * k) → k = 1 ∨ k = -1) k hk
-
 theorem sec5cn_pair_expand (x₁ x₂ p : SL23) (h₁ : x₁ * x₁ = -1) (h₂ : x₂ * x₂ = -1)
     (h₁₂ : x₁ * x₂ = -(x₂ * x₁)) (hp : p ^ 4 = 1) :
     ∃ i j k : Fin 2, p = (-1) ^ (k : ℕ) * x₁ ^ (i : ℕ) * x₂ ^ (j : ℕ) ∧

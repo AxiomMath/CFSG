@@ -57,7 +57,7 @@ theorem exists_sylow_index_two {G : Type*} [Group G] [Finite G] {L : Subgroup G}
       have : Nonempty ↥L := ⟨⟨1, L.one_mem⟩⟩
       exact Nat.card_pos.ne'
     have hfac : (Nat.card ↥M).factorization 2 = (Nat.card ↥L).factorization 2 + 1 := by
-      rw [hcardM, Nat.factorization_mul (by norm_num) hLne, Finsupp.add_apply,
+      rw [hcardM, Nat.factorization_mul (by norm_num) hLne, add_apply,
         Nat.Prime.factorization_self Nat.prime_two, Nat.add_comm]
     rw [h1, hfac, pow_succ']
   have hcardrel : (Ts ⊓ L).relIndex Ts * Nat.card ↥(Ts ⊓ L) = Nat.card ↥Ts := by

@@ -33,7 +33,7 @@ theorem conclude_of_Y {C₁ C₂ : Subgroup G → Subgroup G} (hC : IsGNChoice C
   have hS0 : baum R ≠ ⊥ := C1GN.baum_ne_bot hR2 hR0
   obtain ⟨hC1ne, hC1Z, hC1char, hC2ne, h2B, h2char, -⟩ := hC.pair (baum R) hSp hS0
   rw [C1GN.baum_baum] at h2B h2char
-  have hC1B : C₁ (baum R) ≤ baum R := hC1Z.trans (C1GN.omegaOneCenterOf_le_self _)
+  have hC1B : C₁ (baum R) ≤ baum R := hC1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hN₁ := normalizer_le_normalizer_of_characteristic_subgroupOf hC1B hC1char
   have hN₂ := normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char
   have hdich : Y ≤ Subgroup.centralizer (C₁ (baum R) : Set G) ∨

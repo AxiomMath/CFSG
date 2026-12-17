@@ -9,20 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I167
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 
 
-private theorem exc_root_eq_or_neg_aux1 {τ : Tag} {α β : Fin τ.rank → ℤ} {m : ℤ}
-    (hα : IsRoot τ α) (h : α = m • β) : m = 1 ∨ m = -1 := by
-  classical
-  obtain ⟨w, j, hw⟩ := isRoot_iff_exists_smul_single.1 hα
-  have hthis : w⁻¹ • α = w⁻¹ • (m • β) := by rw [h]
-  rw [← hw, inv_smul_smul] at hthis
-  have hz : w⁻¹ • (m • β) = m • (w⁻¹ • β) := by
-    rw [smul_def, smul_def]
-    exact map_zsmul (CFSG.LieType.RootSystem.weylAction (isFiniteType_cartan τ) w⁻¹).toAddMonoidHom m β
-  rw [hz] at hthis
-  have hj := congrFun hthis j
-  simp only [Pi.smul_apply, smul_eq_mul, Pi.single_eq_same] at hj
-  exact Int.eq_one_or_neg_one_of_mul_eq_one hj.symm
-
 theorem exc_root_eq_or_neg {τ : Tag} {x γ : Fin τ.rank → ℤ} (hx : IsRoot τ x) (hγ : IsRoot τ γ)
     {c : ℤ} (h : (2 : ℤ) • x = c • γ) : x = γ ∨ x = -γ := by
   rcases Int.even_or_odd c with hc | hc
@@ -33,7 +19,7 @@ theorem exc_root_eq_or_neg {τ : Tag} {x γ : Fin τ.rank → ℤ} (hx : IsRoot 
       simp only [Pi.smul_apply, smul_eq_mul] at hk ⊢
       have hmul : 2 * x k = 2 * (c' * γ k) := by rw [hk]; ring
       omega
-    rcases exc_root_eq_or_neg_aux1 (β := γ) (m := c') hx h2 with h1 | h1
+    rcases IsRoot.eq_one_or_neg_one_of_eq_smul (β := γ) (m := c') hx h2 with h1 | h1
     · left; rw [h2, h1, one_smul]
     · right; rw [h2, h1, neg_one_smul]
   · obtain ⟨c', rfl⟩ := hc
@@ -43,31 +29,8 @@ theorem exc_root_eq_or_neg {τ : Tag} {x γ : Fin τ.rank → ℤ} (hx : IsRoot 
       simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul] at hk ⊢
       have hmul : 2 * x k = 2 * (c' * γ k) + γ k := by rw [hk]; ring
       omega
-    have hcontra := exc_root_eq_or_neg_aux1 (β := x - c' • γ) (m := 2) hγ hy
+    have hcontra := IsRoot.eq_one_or_neg_one_of_eq_smul (β := x - c' • γ) (m := 2) hγ hy
     omega
-
-private theorem exc_card_pos_odd_aux1 {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    corootPair β β = 2 := by
-  have hpos := iform_self_pos_of_isRoot hβ
-  have h := corootPair_mul hβ β
-  exact mul_right_cancel₀ hpos.ne' (by rw [h])
-
-private theorem exc_card_pos_odd_aux2 {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (v : Fin τ.rank → ℤ) : corootPair β (-v) = - corootPair β v := by
-  have hpos := iform_self_pos_of_isRoot hβ
-  have hneg : iform β (-v) = - iform β v := by
-    rw [show -v = (-1 : ℤ) • v by rw [neg_one_smul], iform_smul_right]
-    ring
-  have h1 := corootPair_mul hβ (-v)
-  have h2 := corootPair_mul hβ v
-  rw [hneg] at h1
-  apply mul_right_cancel₀ hpos.ne'
-  rw [h1]
-  have e : (2 : ℤ) * -iform β v = - (corootPair β v * iform β β) := by
-    have h3 : (2 : ℤ) * -iform β v = -(2 * iform β v) := by ring
-    rw [h3, ← h2]
-  rw [e]
-  ring
 
 private theorem exc_card_pos_odd_aux3 {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (v : Fin τ.rank → ℤ) :
@@ -119,7 +82,7 @@ private theorem exc_card_pos_odd_aux5 {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)
     · exact hv
     · exfalso
       have hpos := hxP.2
-      rw [hv, exc_card_pos_odd_aux2 hγr, exc_card_pos_odd_aux1 hγr] at hpos
+      rw [hv, exc_card_pos_odd_aux2 hγr, StandardType.QTwoCav.corootPair_self_eq_two hγr] at hpos
       norm_num at hpos
   · intro hx
     apply Subtype.ext
@@ -135,7 +98,7 @@ theorem exc_card_pos_odd {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRo
   have hPfin : P.Finite :=
     (finite_setOf_isRoot τ).subset fun x hx => hΨ.isRoot x hx.1
   have : Fintype ↥P := hPfin.fintype
-  have hγP : γ ∈ P := ⟨hγ, by rw [exc_card_pos_odd_aux1 hγr]; norm_num⟩
+  have hγP : γ ∈ P := ⟨hγ, by rw [StandardType.QTwoCav.corootPair_self_eq_two hγr]; norm_num⟩
   have hθmem : ∀ x : ↥P, -(rootReflection γ • (x : Fin τ.rank → ℤ)) ∈ P := by
     intro x
     refine ⟨hΨ.neg_mem _ (hΨ.reflection_mem x.1 x.2.1 γ hγ), ?_⟩

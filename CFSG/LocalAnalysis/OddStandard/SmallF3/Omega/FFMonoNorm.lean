@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFMonoDef
+import CFSG.Init.Core
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma exists_ne_pair (i m : Fin 6) : ∃ k : Fin 6, k ≠ i ∧ k ≠ m := by
-  revert i m
-  decide
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ffMono_eigen_frame (fr : NFrame Q (Fin 6) 1) {v : V} (hv : v ≠ 0)
@@ -29,7 +26,7 @@ theorem ffMono_eigen_frame (fr : NFrame Q (Fin 6) 1) {v : V} (hv : v ≠ 0)
   have hother : ∀ m : Fin 6, m ≠ j → fr.b.repr v m = 0 := by
     intro m hm
     by_contra hm0
-    obtain ⟨k, hkj, hkm⟩ := exists_ne_pair j m
+    obtain ⟨k, hkj, hkm⟩ := exists_ne_ne_fin_six j m
     have hjK : j ∈ ({j, k} : Finset (Fin 6)) := by simp
     have hmK : m ∉ ({j, k} : Finset (Fin 6)) := by
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
@@ -45,7 +42,7 @@ theorem ffMono_eigen_frame (fr : NFrame Q (Fin 6) 1) {v : V} (hv : v ≠ 0)
         exact eq_neg_iff_add_eq_zero.mp hc.symm
       exact hj ((mul_eq_zero.mp h2).resolve_left (by decide))
     · have hc := congrArg (fun w : V => fr.b.repr w m) hvv
-      rw [fr.repr_signChange ({j, k}) v m, ite_eq_right hmK, map_neg, Finsupp.neg_apply] at hc
+      rw [fr.repr_signChange ({j, k}) v m, ite_eq_right hmK, map_neg, neg_apply] at hc
       have h2 : (2 : ZMod 3) * fr.b.repr v m = 0 := by
         rw [two_mul]
         exact eq_neg_iff_add_eq_zero.mp hc
@@ -53,7 +50,7 @@ theorem ffMono_eigen_frame (fr : NFrame Q (Fin 6) 1) {v : V} (hv : v ≠ 0)
   refine ⟨j, fr.b.repr v j, hj, ?_⟩
   apply fr.b.ext_elem
   intro i
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, Module.Basis.repr_self]
+  rw [map_smul, smul_apply, smul_eq_mul, Module.Basis.repr_self]
   by_cases hij : i = j
   · subst hij; simp
   · rw [Finsupp.single_eq_of_ne hij, mul_zero]
@@ -103,7 +100,7 @@ theorem ffMono_of_normalizes (fr : NFrame Q (Fin 6) 1) (γ : simGroup Q)
       simp [smul_smul, mul_comm]
     have hlin : a i' • fr.b i - a i • fr.b i' = 0 :=
       X.injective (by rw [hzero, map_zero])
-    exact ffMono_index_eq fr (ha i') (sub_eq_zero.mp hlin)
+    exact NFrame.eq_of_smul_basis_eq_smul_basis fr (ha i') (sub_eq_zero.mp hlin)
   have hσ'bij : Function.Bijective σ' := hσ'inj.bijective_of_finite
   let σ : Equiv.Perm (Fin 6) := Equiv.ofBijective σ' hσ'bij
   let K : Finset (Fin 6) := Finset.univ.filter (fun i => a i = -1)
@@ -119,7 +116,7 @@ theorem ffMono_of_normalizes (fr : NFrame Q (Fin 6) 1) (γ : simGroup Q)
   have hXeq : X = ((fr.permOrth σ * fr.signChange K : OGroup Q) : V ≃ₗ[ZMod 3] V) := by
     apply fr.b.ext'
     intro i
-    rw [hXb i, ffMono_basis, show σ i = σ' i from rfl, ha_eq i]
+    rw [hXb i, NFrame.permOrth_mul_signChange_basis, show σ i = σ' i from rfl, ha_eq i]
   exact ⟨σ, K, Subtype.ext (by rw [coe_orthToSim]; exact hXeq)⟩
 
 end CFSG.OddStandard.SmallF3.Omega

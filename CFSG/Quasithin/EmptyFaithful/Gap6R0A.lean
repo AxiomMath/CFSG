@@ -15,13 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 
 variable {V : Type*} [CommGroup V]
 
-theorem conj_mem_Jhat [Finite V] {X : Subgroup (MulAut V)} {g j : MulAut V} (hg : g ∈ X)
-    (hj : j ∈ Jhat X) : g * j * g⁻¹ ∈ Jhat X := by
-  have h : Jhat X ≤ (Jhat X).comap (MulAut.conj g).toMonoidHom := by
-    refine iSup₂_le fun A hA a ha => ?_
-    exact le_Jhat (conjBy_mem_QhatStar hA hg) (mem_conjBy_of_mem ha)
-  exact h hj
-
 theorem conj_mem_fittingOf_of_normalizes {J : Subgroup (MulAut V)} [Finite V] {g f : MulAut V}
     (hg : g ∈ Subgroup.normalizer (J : Set (MulAut V))) (hf : f ∈ fittingOf J) :
     g * f * g⁻¹ ∈ fittingOf J := by
@@ -40,8 +33,8 @@ theorem conj_mem_fittingOf_Jhat [Finite V] {X : Subgroup (MulAut V)} {g f : MulA
   refine conj_mem_fittingOf_of_normalizes ?_ hf
   rw [Subgroup.mem_normalizer_iff]
   intro j
-  exact ⟨fun hj => conj_mem_Jhat hg hj, fun hj => by
-    have := conj_mem_Jhat (X.inv_mem hg) hj
+  exact ⟨fun hj => mem_Jhat_conj hg hj, fun hj => by
+    have := mem_Jhat_conj (X.inv_mem hg) hj
     simpa [mul_assoc] using this⟩
 
 theorem map_conj_Jhat [Finite V] {X : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ X) :
@@ -49,10 +42,10 @@ theorem map_conj_Jhat [Finite V] {X : Subgroup (MulAut V)} {g : MulAut V} (hg : 
   ext x
   constructor
   · rintro ⟨j, hj, rfl⟩
-    exact conj_mem_Jhat hg hj
+    exact mem_Jhat_conj hg hj
   · intro hx
     refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · have := conj_mem_Jhat (X.inv_mem hg) hx
+    · have := mem_Jhat_conj (X.inv_mem hg) hx
       simpa [mul_assoc] using this
     · simp [MulAut.conj_apply, mul_assoc]
 

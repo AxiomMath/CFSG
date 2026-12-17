@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLie49
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,49 +70,6 @@ theorem normalizer_le_normalizer_oddCenter (B : Subgroup H) :
   have := key g⁻¹ (inv_mem hg) _ hz
   simpa [mul_assoc] using this
 
-theorem mem_centralizer_of_perfect {B : Subgroup H} (hB : commutator B = ⊤) {c : H}
-    (hc : c ∈ normalizer (B : Set H))
-    (hz : ∀ b ∈ B, ∀ b' ∈ B, c * b * c⁻¹ * b⁻¹ * b' = b' * (c * b * c⁻¹ * b⁻¹)) :
-    c ∈ centralizer (B : Set H) := by
-  have hcB : ∀ b ∈ B, c * b * c⁻¹ ∈ B := fun b hb => (mem_normalizer_iff.mp hc b).mp hb
-  let u : B → B := fun b => ⟨(b : H)⁻¹ * (c * b * c⁻¹), B.mul_mem (B.inv_mem b.2) (hcB b b.2)⟩
-  have hu : ∀ b : B, u b ∈ center B := by
-    intro b
-    rw [Subgroup.mem_center_iff]
-    intro b'
-    apply Subtype.ext
-    have h2 := hz b b.2 b b.2
-    have e : (b : H)⁻¹ * (c * b * c⁻¹) = c * b * c⁻¹ * (b : H)⁻¹ := by
-      calc (b : H)⁻¹ * (c * b * c⁻¹) = (b : H)⁻¹ * ((c * b * c⁻¹ * (b : H)⁻¹) * b) := by group
-        _ = (b : H)⁻¹ * (b * (c * b * c⁻¹ * (b : H)⁻¹)) := by rw [h2]
-        _ = c * b * c⁻¹ * (b : H)⁻¹ := by group
-    simp only [Subgroup.coe_mul, u]
-    rw [e]
-    exact (hz b b.2 b' b'.2).symm
-  have hconj : ∀ b : B, ((b * u b : B) : H) = c * b * c⁻¹ := fun b => by
-    simp only [Subgroup.coe_mul, u]
-    group
-  have hcomm : commutator B ≤ (centralizer ({c} : Set H)).subgroupOf B := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [mem_subgroupOf, mem_centralizer_singleton_iff]
-    have h1 := congrArg Subtype.val (commutatorElement_mul_center x y (hu x) (hu y))
-    have e1 : ((⁅x, y⁆ : B) : H) = ⁅(x : H), (y : H)⁆ := map_commutatorElement B.subtype x y
-    have e2 : ((⁅x * u x, y * u y⁆ : B) : H) = c * ⁅(x : H), (y : H)⁆ * c⁻¹ := by
-      rw [show ((⁅x * u x, y * u y⁆ : B) : H) = ⁅((x * u x : B) : H), ((y * u y : B) : H)⁆ from
-        map_commutatorElement B.subtype _ _, hconj, hconj]
-      exact (map_commutatorElement (MulAut.conj c) (x : H) (y : H)).symm
-    rw [e2, e1] at h1
-    rw [e1]
-    calc ⁅(x : H), (y : H)⁆ * c = c * ⁅(x : H), (y : H)⁆ * c⁻¹ * c := by rw [h1]
-      _ = c * ⁅(x : H), (y : H)⁆ := by group
-  rw [hB] at hcomm
-  rw [mem_centralizer_iff]
-  intro b hb
-  have := hcomm (Subgroup.mem_top ⟨b, hb⟩)
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff] at this
-  exact this
-
 abbrev imgIn {H' : Type} [Group H'] {M : Subgroup H} (ψ : ↥M →* H') (S : Subgroup H) :
     Subgroup H' :=
   (S.subgroupOf M).map ψ
@@ -164,13 +125,6 @@ theorem imgIn_le_normalizer (ψ : ↥M →* H') {T B : Subgroup H}
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   exact mem_normalizer_iff.mp (hTB ht) x
 
-theorem isSylowOf_map_hom {G G' : Type*} [Group G] [Group G'] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup G} (h : IsSylowOf p P K) (f : G →* G') : IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem isSylowOf_imgIn [Finite H] (ψ : ↥M →* H') {T X : Subgroup H} (hTM : T ≤ M) (hXM : X ≤ M)
     (h : IsSylowOf 2 T X) : IsSylowOf 2 (imgIn ψ T) (imgIn ψ X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -178,7 +132,7 @@ theorem isSylowOf_imgIn [Finite H] (ψ : ↥M →* H') {T X : Subgroup H} (hTM :
     rw [← isSylowOf_map_subtype_iff M, subgroupOf_map_subtype, subgroupOf_map_subtype,
       inf_eq_left.mpr hTM, inf_eq_left.mpr hXM]
     exact h
-  exact isSylowOf_map_hom h' ψ
+  exact Quasithin.H13.NQBlock.isSylowOf_map' h' ψ
 
 theorem relIndex_map_dvd {G G' : Type*} [Group G] [Group G'] [Finite G] (f : G →* G')
     {N X : Subgroup G} (hNX : N ≤ X) : (N.map f).relIndex (X.map f) ∣ N.relIndex X := by
@@ -221,40 +175,6 @@ theorem isTwoNilpotent_imgIn [Finite H] (ψ : ↥M →* H') {X : Subgroup H} (hX
 
 end Image
 
-theorem two_element_mem_of_odd_index {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
-    (hN : Odd N.index) {x : G} {k : ℕ} (hx : x ^ (2 ^ k) = 1) : x ∈ N := by
-  have hdvd1 : orderOf (QuotientGroup.mk' N x) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hx, map_one])
-  have hdvd2 : orderOf (QuotientGroup.mk' N x) ∣ N.index := by
-    rw [Subgroup.index]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) N.index := Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hN)
-  have h1 : orderOf (QuotientGroup.mk' N x) = 1 := Nat.eq_one_of_dvd_coprimes hcop hdvd1 hdvd2
-  rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact h1
-
-theorem mem_of_two_element_of_mem_sup [Finite H] {X O : Subgroup H}
-    (hO : O ≤ normalizer (X : Set H)) (hodd : Odd (Nat.card O)) {w : H} (hw : w ∈ X ⊔ O) {k : ℕ}
-    (hwk : w ^ (2 ^ k) = 1) : w ∈ X := by
-  set Y := X ⊔ O
-  have hXY : X ≤ Y := le_sup_left
-  have hYN : Y ≤ normalizer (X : Set H) := sup_le le_normalizer hO
-  have : (X.subgroupOf Y).Normal := (normal_subgroupOf_iff_le_normalizer hXY).mpr hYN
-  have hidx : Odd (X.subgroupOf Y).index := by
-    have htop : (O.subgroupOf Y).map (QuotientGroup.mk' (X.subgroupOf Y)) = ⊤ := by
-      have h1 : X.subgroupOf Y ⊔ O.subgroupOf Y = ⊤ := by
-        rw [← subgroupOf_sup le_sup_left le_sup_right, subgroupOf_self]
-      have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (X.subgroupOf Y))) h1
-      rw [Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq, ← MonoidHom.range_eq_map,
-        QuotientGroup.range_mk'] at h2
-      exact h2
-    rw [Subgroup.index, ← card_top (G := ↥Y ⧸ X.subgroupOf Y), ← htop]
-    refine hodd.of_dvd_nat ((card_map_dvd _ _).trans ?_)
-    rw [Nat.card_congr (subgroupOfEquivOfLe le_sup_right).toEquiv]
-  have := two_element_mem_of_odd_index (N := X.subgroupOf Y) hidx (x := ⟨w, hw⟩) (k := k)
-    (Subtype.ext (by simpa using hwk))
-  exact mem_subgroupOf.mp this
-
 theorem tightlyEmbedded_subgroupOf_of {G : Type*} [Group G] [Finite G] {Q M : Subgroup G}
     (hQM : Q ≤ M) (heven : Even (Nat.card Q))
     (hN : ∀ y ∈ M, ∀ x ∈ Q, x ≠ 1 → x ^ 2 = 1 → y * x * y⁻¹ ∈ Q →
@@ -278,11 +198,6 @@ theorem tightlyEmbedded_subgroupOf_of {G : Type*} [Group G] [Finite G] {Q M : Su
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   exact mem_normalizer_iff.mp hgN z
 
-theorem oddLieType_of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (h : CFSG.Blueprint.OddLieType S) : CFSG.Blueprint.OddLieType S' := by
-  obtain ⟨t, n, p, f, hp, hp2, hadm, hm⟩ := h
-  exact ⟨t, n, p, f, hp, hp2, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
-
 section Quotient
 
 variable [Finite H] {B T X : Subgroup H} {H' : Type} [Group H']
@@ -292,8 +207,8 @@ theorem mem_centralizer_of_imgIn (hB : commutator B = ⊤) {ψ : ↥(T ⊔ B) �
     (hker : ∀ m, ψ m = 1 ↔ (m : H) ∈ oddCenter B) {m : ↥(T ⊔ B)}
     (hmN : (m : H) ∈ normalizer (B : Set H)) (hmC : ψ m ∈ centralizer (imgIn ψ B : Set H')) :
     (m : H) ∈ centralizer (B : Set H) := by
-  refine mem_centralizer_of_perfect hB hmN fun b hb b' hb' => ?_
-  have hbM : b ∈ T ⊔ B := mem_sup_right hb
+  refine LocalAnalysis.GLTheoremA.S10.casegamma_centralizes_of_perfect hB hmN fun b hb b' hb' => ?_
+  have hbM : b ∈ T ⊔ B := Subgroup.mem_sup_right hb
   have h1 : ψ ⟨b, hbM⟩ * ψ m = ψ m * ψ ⟨b, hbM⟩ :=
     (mem_centralizer_iff.mp hmC) _ (mem_imgIn_of ψ (m := ⟨b, hbM⟩) hb)
   have h2 : ψ (m * ⟨b, hbM⟩ * m⁻¹ * (⟨b, hbM⟩ : ↥(T ⊔ B))⁻¹) = 1 := by
@@ -379,8 +294,8 @@ theorem Hyp46.map_quotient [Finite H'] (h : Hyp46 B T X) (hB : commutator B = �
           simp only [Subgroup.coe_mul, Subgroup.coe_inv]
           group
         rw [e]
-        exact mul_mem (mem_sup_left hwX) (mem_sup_right hO)
-      refine mem_of_two_element_of_mem_sup hON (odd_card_oddCenter B) hmem (k := a) ?_
+        exact mul_mem (Subgroup.mem_sup_left hwX) (Subgroup.mem_sup_right hO)
+      refine mem_of_mem_sup_odd_of_pow hON (odd_card_oddCenter B) hmem (k := a) ?_
       rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, conj_pow, hn2]
       group
     have hmN := h.mem_normalizer_of_mem m.2 hnrX (by simpa using hconj) hnr1 a hn2
@@ -436,7 +351,7 @@ theorem Hyp46.as76b_4_9_of_hom (hI : OddLieInputs) (hHRD : ModelHighestRootData)
     exact hkerC
   have hZmap := CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel f' hf's hf'k
   have hZcomap :=
-    CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel f' hf's hf'k
+    comap_center_eq_center f' hf's hf'k
   have hZ2 : IsPGroup 2 (center fB.range) := by
     intro z'
     have hz' : (z' : ↥fB.range) ∈ (center B).map f' := by rw [hZmap]; exact z'.2
@@ -480,7 +395,7 @@ theorem Hyp46.as76b_4_9_of_hom (hI : OddLieInputs) (hHRD : ModelHighestRootData)
     exact odd_card_oddCenter B
   · intro t ht
     obtain ⟨b', hb', c', hc', he⟩ :=
-      exists_mul_of_mem_sup_centralizer (hTin (mem_imgIn_of ψ (m := ⟨t, hTM ht⟩) ht))
+      exists_mul_of_mem_sup_centralizer' (hTin (mem_imgIn_of ψ (m := ⟨t, hTM ht⟩) ht))
     obtain ⟨mb, hmbB, rfl⟩ := mem_imgIn.mp hb'
     have hc : ψ (mb⁻¹ * ⟨t, hTM ht⟩) = c' := by
       rw [map_mul, map_inv, he]
@@ -492,7 +407,7 @@ theorem Hyp46.as76b_4_9_of_hom (hI : OddLieInputs) (hHRD : ModelHighestRootData)
     have e2 : t = (mb : H) * ((mb⁻¹ * ⟨t, hTM ht⟩ : ↥(T ⊔ B)) : H) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
     rw [e2]
-    exact mul_mem (mem_sup_left hmbB) (mem_sup_right hcC)
+    exact mul_mem (Subgroup.mem_sup_left hmbB) (Subgroup.mem_sup_right hcC)
   · intro h5 t ht
     obtain ⟨mb, hmbB, hmb⟩ := mem_imgIn.mp (hTle h5 (mem_imgIn_of ψ (m := ⟨t, hTM ht⟩) ht))
     have hO : ((mb⁻¹ * ⟨t, hTM ht⟩ : ↥(T ⊔ B)) : H) ∈ oddCenter B := by
@@ -523,9 +438,9 @@ theorem hypII_of_oddLieType (hI : OddLieInputs) (hHRD : ModelHighestRootData) (A
     HypII A := by
   intro H _ _ B T ⟨e⟩ hT hK
   obtain ⟨X, hX⟩ := Hyp46.exists_of hT hK
-  have hB : Open.IsQuasisimple B := isQuasisimple_of_mulEquiv e.symm hA
+  have hB : Open.IsQuasisimple B := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hA
   have hLB : CFSG.Blueprint.OddLieType (B ⧸ center B) :=
-    oddLieType_of_equiv (QuotientGroup.congr (center B) (center A) e (map_center_mulEquiv e)).symm
+    oddLieType_of_equiv (QuotientGroup.congr (center B) (center A) e (center_map_mulEquiv e)).symm
       hL
   obtain ⟨-, p, f, -, -, -, -, -, hTin, -⟩ := hX.as76b_4_9_general hI hHRD hB hLB
   exact hTin

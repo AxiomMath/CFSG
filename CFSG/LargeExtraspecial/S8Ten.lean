@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S8Three
 public import CFSG.LargeExtraspecial.S8Four
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -48,7 +50,7 @@ theorem Std.pos_finrank_WV (D : Std H C ht ht1 hVQ)
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
   have hle : zpowers t ≤ S.Lbar g ⊓ Nbar S g t := by
-    rw [zpowers_le]; exact ⟨ht, self_mem_Nbar H ht⟩
+    rw [zpowers_le]; exact ⟨ht, S5.mem_Nbar_self H ht⟩
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [hcard, Nat.card_zpowers, hto]
 
@@ -167,8 +169,8 @@ theorem false_of_transvection_ten (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
         polar_smul_right, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
       ring
     rw [h0, hd, he, hde] at hQv
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_eq_one b with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+      rcases A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · simp
     · exact absurd hQv (by decide)
     · exact absurd hQv (by decide)

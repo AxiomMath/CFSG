@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwent
 public import CFSG.RankThree.PartTwo.Sec17.G1724J2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.CentSectionConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSeventeen
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
@@ -251,7 +252,7 @@ theorem center_bar2_eq_bot
   obtain ⟨e⟩ := hJ2
   have : IsSimpleGroup (Bar2 L) :=
     (MulEquiv.isSimpleGroup_congr e).mpr CFSG.Sporadic.J2.isSimpleGroup_J2
-  refine CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_card_not_prime ?_
+  refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
   rw [(Nat.card_congr e.toEquiv).trans CFSG.Sporadic.J2.card_J2]
   norm_num
 
@@ -538,7 +539,7 @@ theorem pRank_five_centSection_eq_one
       exact pow_orderOf_eq_one x
     have hX5 : (x : G) ^ 5 = 1 := by
       simpa using congrArg (fun y : ↥(centSection D.M L (pCoreOf 2 L)) => (y : G)) hxpow
-    have hXel : IsElemAbelian 5 X := CFSG.Open.isElemAbelian_zpowers hX5
+    have hXel : IsElemAbelian 5 X := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hX5
     have hXcard : Nat.card X = 5 ^ 1 := by
       rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx5, pow_one]
     exact CFSG.SectionRank.le_pRank (p := 5) (by norm_num) hXle hXel hXcard

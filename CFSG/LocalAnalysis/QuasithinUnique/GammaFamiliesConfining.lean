@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -91,13 +94,13 @@ theorem unique_of_isSylowTwoOf_M {S : Subgroup G} (hS : IsSylowTwoOf S M) :
       rw [this, Subgroup.map_id]
     rwa [h2] at h1
   have hEq := h.unique _ hmax hTle
-  have : M' = (M'.map f.toMonoidHom).map f.symm.toMonoidHom := (map_equiv_symm_map_equiv f M').symm
+  have : M' = (M'.map f.toMonoidHom).map f.symm.toMonoidHom := (SignalizerFunctorTheorem.Glauberman.map_map_symm f M').symm
   rw [this, hEq]
   have hsymm : f.symm = MulAut.conj g := by
     ext x
     simp [hf, MulAut.conj_apply, mul_assoc]
   rw [hsymm]
-  exact map_conj_eq_self_of_mem hgM
+  exact map_conj_self_of_mem hgM
 
 theorem le_of_isTwoLocal_of_isSylowTwoOf_M {S K : Subgroup G} (hS : IsSylowTwoOf S M)
     (hK : IsTwoLocal K) (hSK : S ≤ K) : K ≤ M := by
@@ -265,5 +268,21 @@ theorem maximal_escaping_normalizer_witness (h : UniqueSetting G T M) {D S : Sub
     _ = Nat.card T := h.card_eq_of_isSylowTwoOf_M hT'
 
 end MaximalEscaping
+
+end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.QuasithinUnique
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem pCoreOf_le_pCoreOf_of_sylow_le {H S J : Subgroup G} (hS : IsSylowTwoOf S H)
+    (hSJ : S ≤ J) (hJH : J ≤ H) : pCoreOf 2 H ≤ pCoreOf 2 J :=
+  CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ J (hS.pCoreOf_le.trans hSJ)
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer (hS.pCoreOf_le.trans hSJ)).mpr
+      (hJH.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H)))
+    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
 
 end CFSG.QuasithinUnique

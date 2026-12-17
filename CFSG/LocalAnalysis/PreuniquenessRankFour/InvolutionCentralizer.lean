@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.CriticalSymplectic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -83,7 +85,7 @@ theorem selfcentralizing_critical_cyclic_center_whole_center_isCyclic
     (hcenter : IsCyclic (Subgroup.center critical)) : IsCyclic (Subgroup.center source) := by
   let : IsCyclic (Subgroup.center critical) := hcenter
   have hcontained : Subgroup.center source ≤ (Subgroup.center critical).map critical.subtype := by
-    rw [subgroup_center_image_eq_inf_centralizer]
+    rw [center_map_subtype_eq_inf_centralizer]
     exact le_inf ((Subgroup.center_le_centralizer _).trans hcritical) (Subgroup.center_le_centralizer _)
   have himage : IsCyclic ((Subgroup.center critical).map critical.subtype) :=
     ((Subgroup.center critical).equivMapOfInjective critical.subtype Subtype.val_injective).isCyclic.mp inferInstance
@@ -129,40 +131,6 @@ theorem normal_order_two_subgroup_with_cyclic_center_normalizer_eq
     rw [← hequal, Subgroup.map_subgroupOf_eq_of_le hsubgroup]
   rw [← hmap]
   exact normalizer_le_normalizer_characteristic _ (centralPrimeTorsion_characteristic 2)
-
-theorem local_sylow_with_confined_normalizer_is_ambient_sylow
-    {ambient : Type u} [Group ambient] [Finite ambient]
-    (prime : ℕ) [Fact prime.Prime] (localGroup : Subgroup ambient)
-    (localSylow : Sylow prime localGroup)
-    (hnormalizer : Subgroup.normalizer
-      ((localSylow : Subgroup localGroup).map localGroup.subtype : Set ambient) ≤ localGroup) :
-    ∃ ambientSylow : Sylow prime ambient,
-      (ambientSylow : Subgroup ambient) = (localSylow : Subgroup localGroup).map localGroup.subtype := by
-  let mapped := (localSylow : Subgroup localGroup).map localGroup.subtype
-  obtain ⟨ambientSylow, hcontained⟩ := (localSylow.isPGroup.map localGroup.subtype).exists_le_sylow
-  let subgroup := mapped.subgroupOf (ambientSylow : Subgroup ambient)
-  let : Group.IsNilpotent (ambientSylow : Subgroup ambient) := ambientSylow.isPGroup.isNilpotent
-  have hnormalizerInside : Subgroup.normalizer (subgroup : Set (ambientSylow : Subgroup ambient)) = subgroup := by
-    apply le_antisymm _ Subgroup.le_normalizer
-    rw [← Subgroup.subgroupOf_normalizer_eq hcontained]
-    intro member hmember
-    have hmemberLocal : (member : ambient) ∈ localGroup := hnormalizer hmember
-    have hlocalIntersectionGroup : IsPGroup prime
-        ((ambientSylow : Subgroup ambient).subgroupOf localGroup) := ambientSylow.isPGroup.comap_subtype
-    have hlocalContains : (localSylow : Subgroup localGroup) ≤
-        (ambientSylow : Subgroup ambient).subgroupOf localGroup := by
-      intro scalar hscalar
-      exact hcontained (Subgroup.mem_map_of_mem localGroup.subtype hscalar)
-    have hlocalEqual := localSylow.maximal_isPGroup.eq_of_le hlocalIntersectionGroup hlocalContains
-    have hmemberSylow : (⟨(member : ambient), hmemberLocal⟩ : localGroup) ∈
-        (localSylow : Subgroup localGroup) := hlocalEqual ▸ member.property
-    exact Subgroup.mem_map_of_mem localGroup.subtype hmemberSylow
-  have htop := (normalizerCondition_iff_only_full_group_self_normalizing.mp
-    (Group.normalizerCondition_of_isNilpotent (G := (ambientSylow : Subgroup ambient))))
-      subgroup hnormalizerInside
-  have hequal : mapped = (ambientSylow : Subgroup ambient) :=
-    le_antisymm hcontained (Subgroup.subgroupOf_eq_top.mp htop)
-  exact ⟨ambientSylow, hequal.symm⟩
 
 theorem selfcentralizing_twoCore_cyclic_critical_center_sylow_center_isCyclic
     {source : Type u} [Group source] [Finite source]
@@ -253,7 +221,7 @@ theorem involution_centralizer_with_cyclic_sylow_center_has_common_sylow
     (Subgroup.normal_subgroupOf_iff_le_normalizer hsubgroupSylow).mpr
       ((Subgroup.map_subtype_le (sylow : Subgroup localGroup)).trans
         (hcentralizer ▸ Subgroup.centralizer_le_normalizer _))
-  apply local_sylow_with_confined_normalizer_is_ambient_sylow 2 localGroup sylow
+  apply sylow_extension_of_normalizer_le 2 localGroup sylow
   exact (normal_order_two_subgroup_with_cyclic_center_normalizer_eq mapped subgroup
     (sylow.isPGroup.map localGroup.subtype) hmappedCenter hsubgroupSylow hcard hnormal).trans
       ((order_two_subgroup_normalizer_eq_centralizer subgroup hcard).le.trans hcentralizer.le)
@@ -273,6 +241,6 @@ theorem maximal_local_cyclic_critical_center_has_common_two_sylow
   have hsylowCenter := selfcentralizing_twoCore_cyclic_critical_center_sylow_center_isCyclic
     (charTwo_local_twoCore_selfcentralizing hchar localGroup hmaximal.1) critical hcritical hcenter sylow
   exact involution_centralizer_with_cyclic_sylow_center_has_common_sylow localGroup subgroup hcard
-    hcentralizer (hcontained.trans (pCoreOf_le 2 localGroup)) sylow hsylowCenter
+    hcentralizer (hcontained.trans (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 localGroup)) sylow hsylowCenter
 
 end CFSG.PreuniquenessRankFour.Helpers

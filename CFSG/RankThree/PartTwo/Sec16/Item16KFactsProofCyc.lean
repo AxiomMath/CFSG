@@ -20,7 +20,7 @@ theorem mem_of_normal (hO3 : CFSG.pPrimeCore 3 X = ⊥)
   have h3 : 3 ∣ Nat.card N := by
     by_contra h3
     have hle : N ≤ CFSG.pPrimeCore 3 X :=
-      CFSG.le_pPrimeCore_of_normal_coprime hN
+      LocalAnalysis.ComponentInitial.le_pPrimeCore hN
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)
     rw [hO3, le_bot_iff] at hle
     exact hN1 hle

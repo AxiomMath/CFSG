@@ -49,7 +49,7 @@ private theorem gnYComponent_map_starEquiv (e : G ≃* H) {S S₁ S₂ : Subgrou
     GNYComponent (S.map e.toMonoidHom) (S₁.map e.toMonoidHom) (S₂.map e.toMonoidHom)
       (K.map (starEquiv e S).toMonoidHom) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := CFSG.isComponentOf_map_mulEquiv (starEquiv e S) hK.1
+  · have h := WeakClosure81.fourFive_isComponentOf_map (starEquiv e S) hK.1
     rwa [Subgroup.map_top_of_surjective (starEquiv e S).toMonoidHom
       (starEquiv e S).surjective] at h
   · rw [Subgroup.coe_map, MulEquiv.coe_toMonoidHom, centralizer_image_eq, ← map_gnImg_mulEquiv,

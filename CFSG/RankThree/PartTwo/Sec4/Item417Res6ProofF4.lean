@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec21.ReeF4Cent2Proof
 import CFSG.RankThree.SteinbergR3ELargeReeOrder
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -151,15 +152,6 @@ end Certs
       Subgroup.centralizer ({x} : Set X) ≤ Subgroup.normalizer (P : Set X) ∧
       ∀ y ∈ Subgroup.centralizer ({x} : Set X), y ^ 3 = 1 → y ∈ P
 
-theorem eq_one_of_mem_pGroup_two_three {X : Type*} [Group X] {P T : Subgroup X}
-    (hP : IsPGroup 3 P) (hT : IsPGroup 2 T) {x : X} (hxP : x ∈ P) (hxT : x ∈ T) : x = 1 := by
-  obtain ⟨i, hi⟩ := hP ⟨x, hxP⟩
-  obtain ⟨j, hj⟩ := hT ⟨x, hxT⟩
-  have h1 : orderOf x ∣ 3 ^ i := orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hi)
-  have h2 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hj)
-  have hcop : Nat.Coprime (3 ^ i) (2 ^ j) := Nat.Coprime.pow i j (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem not_isDatum417_tits
     (hT3 : K417TitsCentThree) {X : Type} [Group X] {f : ℕ} (hX : ReeTitsModel X .Tits 2 f)
     (D : Subgroup X) : ¬ IsDatum417 X D := by
@@ -197,7 +189,7 @@ theorem not_isDatum417_tits
     have : r * w * r⁻¹ * w⁻¹ = r * (w * r⁻¹ * w⁻¹) := by group
     rw [this]
     exact P.mul_mem (hFP r hr) h1
-  have h1 := eq_one_of_mem_pGroup_two_three hP3 hT2 hcP hcT
+  have h1 := eq_one_of_isPGroup_three_two hP3 hT2 hcP hcT
   have key : r * w = (r * w * r⁻¹ * w⁻¹) * (w * r) := by group
   rw [key, h1, one_mul]
 

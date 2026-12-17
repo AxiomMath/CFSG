@@ -109,9 +109,6 @@ theorem edge_eq {g k : Nat} (hg : g < 2) (hk : k < 3510) :
 theorem GL_zero : KernelFi22C.GL 0 = LA := rfl
 theorem GL_one : KernelFi22C.GL 1 = LB := rfl
 
-theorem rowsWF_unlane {X : V} (h : X.wf = true) : RowsWF (unlane 77 X) :=
-  RowsWF.of_canonM (canonM_unlane 77 h)
-
 theorem conj_lane {G Gi Kp Kk : V} (hG : G.wf = true) (hGi : Gi.wf = true)
     (hKk : Kk.wf = true) (hid : mulF G Gi = LI) (he : mulF G Kp = mulF Kk G) :
     conjM 77 (unlane 77 G) (unlane 77 Gi) (unlane 77 Kp) = unlane 77 Kk := by
@@ -123,11 +120,11 @@ theorem conj_lane {G Gi Kp Kk : V} (hG : G.wf = true) (hGi : Gi.wf = true)
   have hs : (mul 77 (unlane 77 Kk) (unlane 77 G)).size = 77 := by
     unfold mul
     rw [Array.size_map, unlane_size]
-  have hw := RowsWF.mul _ 77 (rowsWF_unlane hKk) (rowsWF_unlane hG)
+  have hw := RowsWF.mul _ 77 (F3152.rowsWF_unlane hKk) (F3152.rowsWF_unlane hG)
   apply eq_of_canonM (canonM_mul hs hw (canonM_unlane 77 hGi)) (canonM_unlane 77 hKk)
-  rw [toMat_mul hs hw (rowsWF_unlane hGi),
-    toMat_mul (unlane_size 77 Kk) (rowsWF_unlane hKk) (rowsWF_unlane hG), Matrix.mul_assoc,
-    ← toMat_mul (unlane_size 77 G) (rowsWF_unlane hG) (rowsWF_unlane hGi), mul_eq', hid, ← idM_eq,
+  rw [toMat_mul hs hw (F3152.rowsWF_unlane hGi),
+    toMat_mul (unlane_size 77 Kk) (F3152.rowsWF_unlane hKk) (F3152.rowsWF_unlane hG), Matrix.mul_assoc,
+    ← toMat_mul (unlane_size 77 G) (F3152.rowsWF_unlane hG) (F3152.rowsWF_unlane hGi), mul_eq', hid, ← idM_eq,
     toMat_idM, Matrix.mul_one]
 
 theorem conjA {p k : Nat} (hp : p < 3510) (hk : k < 3510) (h : lk (orbT 0) p = k) :
@@ -261,7 +258,7 @@ theorem conj_ok (chunks : Nat) : conjOrbitOK 77 (matA ()) (matA ()) (matB ()) (m
   refine ⟨⟨⟨by rw [keys_size]; norm_num, by rw [keys_size]; norm_num⟩, ?_⟩, ?_⟩
   · rw [keys_get 0 (by norm_num), eqF_iff.1 root_ok, ← matA_eq]
     exact eqM_self (by rw [matA_eq]; exact unlane_size 77 _)
-  · exact CFSG.KS.PC.parAll_of fun k hk => check_at (by rwa [keys_size] at hk)
+  · exact CFSG.KC.VecK.parAll_of fun k hk => check_at (by rwa [keys_size] at hk)
 
 end CertificateChecks.KernelFi22C
 

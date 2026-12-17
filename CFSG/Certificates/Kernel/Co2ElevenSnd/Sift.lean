@@ -1,16 +1,13 @@
 module
 
 public import CFSG.Certificates.Kernel.Co2ElevenSnd.Tree
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
 namespace CFSG.KC.Co2Eleven.Snd
 
 open CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.KS.PK CFSG.KS.TW CFSG.KC.Co2Eleven
-
-private theorem arr_getD' (a : Array Nat) (i : Nat) : a[i]! = a.toList.getD i 0 := by
-  rw [← Array.getElem!_toList, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
 
 private theorem tupleEq_eq (a b : Array Nat) : tupleEq a b = decide (a.toList = b.toList) := by
   rw [Bool.eq_iff_iff, tupleEq_iff, decide_eq_true_iff, Array.toList_inj]
@@ -33,7 +30,7 @@ private theorem sift_step {trees : Array Tree} {letters : Array Table} {m : Nat}
   have hqb : (Array.range m)[l]! = l := by
     rw [getElem!_pos _ l (by simpa using hlm), Array.getElem_range]
   have htl : trees[l] = trees[l]! := (getElem!_pos trees l hl).symm
-  simp only [hqb, htl, arr_getD' img]
+  simp only [hqb, htl, get!_nat img]
 
 theorem sift_eq {trees : Array Tree} {letters : Array Table} {LC R : Nat → Nat}
     {base : Array Nat} {szs : List Nat} {m : Nat} (hsz : trees.size = m)

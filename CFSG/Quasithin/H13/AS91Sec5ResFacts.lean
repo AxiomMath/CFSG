@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec3Twelve
 public import Certificates.Certificate89021
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.ASVolI.ChH CFSG.Quasithin.H.Mathieu CFSG.Monster.Code
 @[expose] noncomputable def sextClass (U : Finset (Finset (Fin 24))) : W11 :=
   if h : U.Nonempty then setClass h.choose else 1
 
-theorem W11_mul_self (w : W11) : w * w = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
 private theorem eY_union_of_disjoint {S T : Finset (Fin 24)} (h : Disjoint S T) :
     eY (S ∪ T) = eY S * eY T := by
   apply Multiplicative.toAdd.injective
@@ -32,7 +27,7 @@ private theorem eY_union_of_disjoint {S T : Finset (Fin 24)} (h : Disjoint S T) 
     simp [hS, hT]
   · by_cases hT : i ∈ T <;> simp [hS, hT]
 
-private theorem eY_mem_coreMod {T : Finset (Fin 24)} (hT : Even T.card) :
+public theorem eY_mem_coreMod {T : Finset (Fin 24)} (hT : Even T.card) :
     eY T ∈ G6.coreMod 24 := by
   rw [mem_coreMod_iff, sum_toAdd_eY]
   exact (ZMod.natCast_eq_zero_iff_even).2 hT
@@ -45,7 +40,7 @@ theorem setClass_eq_of_octad {S T : Finset (Fin 24)} (hS : Even S.card) (hT : Ev
     · rw [← eY_union_of_disjoint hd]
       exact hO.2
   rw [map_mul] at h1
-  have h2 : setClass T * setClass T = 1 := W11_mul_self _
+  have h2 : setClass T * setClass T = 1 := EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _
   have h3 : setClass S = (setClass T)⁻¹ := eq_inv_of_mul_eq_one_left h1
   rw [h3]
   exact inv_eq_of_mul_eq_one_right h2
@@ -68,7 +63,7 @@ theorem setClass_smul {σ : S24} (hσ : σ ∈ M24g) {T : Finset (Fin 24)} (hT :
   exact cocodeCoords.κ_permAct_rho AutPerm (fun _ hσ => preserves_cocode hσ) ⟨σ, hσ⟩
     (eY_mem_coreMod hT)
 
-private theorem sextet_nonempty {U : Finset (Finset (Fin 24))} (hU : IsSextet U) : U.Nonempty := by
+public theorem sextet_nonempty {U : Finset (Finset (Fin 24))} (hU : IsSextet U) : U.Nonempty := by
   rw [← Finset.card_pos, hU.1]
   norm_num
 
@@ -342,7 +337,7 @@ theorem mem_trioSpace {t : Finset (Finset (Fin 24))} (ht : IsTrio t) {w : W11} :
     have key : w ∈ QSet t := by
       refine Subgroup.closure_induction (p := fun x _ => x ∈ QSet t) (fun x hx => Or.inr hx)
         (Or.inl rfl) (fun x y _ _ hx hy => QSet_mul ht hx hy) (fun x _ hx => ?_) h
-      have e : x⁻¹ = x := inv_eq_of_mul_eq_one_right (W11_mul_self x)
+      have e : x⁻¹ = x := inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self x)
       exact (congrArg (· ∈ QSet t) e).mpr hx
     exact key
   · rintro (rfl | h)
@@ -542,7 +537,7 @@ theorem ncard_orbit_tup0 : 63 ≤ (MulAction.orbit StabTrio0 (tupF Native.tup0))
   have key := exists_smul_of_tree (G := S24) (X := Tup3) StabTrio0 lPerm lPerm_mem_stab
     (valid := Native.validOSP) (steps := Native.lTabs.map Native.imgOSP)
     (by simp [Native.lTabs]) tupF (fun j a _ => by
-      rw [getD_map_of_lt _ Native.lTabs #[] id j.2]
+      rw [getD_mapT _ Native.lTabs #[] id j.2]
       exact tupF_img (repT_lPerm j) a) hr
   set c := r.1.toList with hc
   have hcnd : c.Nodup := List.Nodup.of_map _ hnd
@@ -587,7 +582,7 @@ theorem card_sylS0_ge : 1024 ≤ Nat.card sylS0 := by
   have key := exists_smul_of_tree (G := S24) (X := Fin 24 × Fin 24 × Fin 24) sylS0 s0Perm
     s0Perm_mem_sylS0 (valid := Native.validTriple) (steps := Native.s0Tabs.map Native.imgTriple)
     (by simp [Native.s0Tabs]) trF (fun j a ha => by
-      rw [getD_map_of_lt _ Native.s0Tabs #[] id j.2]
+      rw [getD_mapT _ Native.s0Tabs #[] id j.2]
       unfold Native.validTriple at ha
       simp only [Bool.and_eq_true, decide_eq_true_eq] at ha
       obtain ⟨⟨h1, h2⟩, h3⟩ := ha
@@ -634,7 +629,7 @@ theorem exists_conj_sylS0 (P : Subgroup S24) (hP : P ≤ M24g) (hcard : Nat.card
   have hfac : (Nat.card ↥M24g).factorization 2 = 10 := by
     rw [hG]
     have : (244823040 : ℕ) = 2 ^ 10 * 239085 := by norm_num
-    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -654,38 +649,6 @@ theorem exists_conj_sylS0 (P : Subgroup S24) (hP : P ≤ M24g) (hcard : Nat.card
   exact Iff.rfl
 
 end Sylow
-
-private theorem img_eq_permM {a : Array ℕ} {σ : Equiv.Perm (Fin 24)} (h : RepT a σ) (x : ℕ) :
-    Native.img a x = permM a x := by
-  have hasarr : HasArr σ a := fun i => (h i).symm
-  have hlt : permM a x < 2 ^ 24 := by
-    refine actM_lt (cs := permCols a) (fun c hc => ?_) x
-    simp only [permCols, List.mem_map, List.mem_range] at hc
-    obtain ⟨j, hj, rfl⟩ := hc
-    have hj' : a[j]! < 24 := by
-      have h1 := h ⟨j, hj⟩
-      simp only at h1
-      rw [h1]
-      exact (σ ⟨j, hj⟩).2
-    exact Nat.pow_lt_pow_right (by norm_num) hj'
-  apply bvec_inj (img_lt h x) hlt
-  rw [← permWord_bvec hasarr x]
-  funext i
-  have key : (Native.img a x).testBit i = x.testBit ((σ⁻¹ i : Fin 24) : ℕ) := by
-    rw [Bool.eq_iff_iff, testBit_img]
-    constructor
-    · rintro ⟨i', hi', hx, hai⟩
-      have h1 := h ⟨i', hi'⟩
-      simp only at h1
-      have h2 : σ ⟨i', hi'⟩ = i := Fin.ext (h1.symm.trans hai)
-      have h3 : (σ⁻¹ i : Fin 24) = ⟨i', hi'⟩ := by rw [← h2]; simp
-      rw [h3]
-      exact hx
-    · intro hx
-      refine ⟨((σ⁻¹ i : Fin 24) : ℕ), (σ⁻¹ i).2, hx, ?_⟩
-      rw [h (σ⁻¹ i)]
-      simp
-  simp only [bvec_apply, permWord, Function.comp_apply, key]
 
 private theorem toddAct_eq {a : Array ℕ} {σ : Equiv.Perm (Fin 24)} (h : RepT a σ) (m : ℕ) :
     Native.toddAct a m = act11 a m := by
@@ -849,7 +812,7 @@ theorem mem_spOf {L : List ℕ} (hc : ∀ a ∈ L, ∀ b ∈ L, a ^^^ b ∈ L) (
     · rintro x y _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
       exact ⟨a ^^^ b, hc a ha b hb, toW_xor 11 a b⟩
     · rintro x _ ⟨a, ha, rfl⟩
-      exact ⟨a, ha, (inv_eq_of_mul_eq_one_right (W11_mul_self _)).symm⟩
+      exact ⟨a, ha, (inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _)).symm⟩
   · rintro ⟨m, hm, rfl⟩
     exact Subgroup.subset_closure ⟨m, hm, rfl⟩
 
@@ -911,7 +874,7 @@ theorem ncard_orbit_vp : 3796 ≤ (MulAction.orbit ↥M24g (spOf Native.vpList))
     (fun j => Subgroup.mem_top _) (valid := Native.validSp)
     (steps := Native.genTabs.map Native.stepSp) (by simp [Native.genTabs]) spOf
     (fun j a _ => by
-      rw [getD_map_of_lt _ Native.genTabs #[] id j.2]
+      rw [getD_mapT _ Native.genTabs #[] id j.2]
       exact spOf_step (genPerm_mem j) (genTabs_rep j) a) hr
   set c := r.1.toList with hc
   have hcnd : c.Nodup := List.Nodup.of_map _ hnd

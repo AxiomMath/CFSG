@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.S4Free.Stellmacher31
 import CFSG.Quasithin.Background.AutOnElemAb
 import CFSG.Quasithin.Background.AutOnIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -16,19 +19,11 @@ section ThompsonJ
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem isElemAbelian_of_map {f : G →* G'} (hf : Function.Injective f) {A : Subgroup G}
-    (h : IsElemAbelian 2 (A.map f)) : IsElemAbelian 2 A := by
-  refine isElemAbelian_of_forall (fun a ha b hb => hf ?_) (fun a ha => hf ?_)
-  · rw [map_mul, map_mul]
-    exact isElemAbelian_comm h ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-  · rw [map_pow, map_one]
-    exact h.2 _ ⟨a, ha, rfl⟩
-
 theorem isMaxElemAbelian_map_iff {f : G →* G'} (hf : Function.Injective f) {H A : Subgroup G} :
     IsMaxElemAbelian (H.map f) (A.map f) ↔ IsMaxElemAbelian H A := by
   constructor
   · rintro ⟨hAH, hA, hmax⟩
-    refine ⟨(Subgroup.map_le_map_iff_of_injective hf).mp hAH, isElemAbelian_of_map hf hA,
+    refine ⟨(Subgroup.map_le_map_iff_of_injective hf).mp hAH, KC.FixBoundK.isElemAbelian_of_map hf hA,
       fun B hBH hB => ?_⟩
     have := hmax (B.map f) (Subgroup.map_mono hBH) (CFSG.RankThree.S4Free.isElemAbelian_map hB f)
     rwa [Subgroup.card_map_of_injective hf, Subgroup.card_map_of_injective hf] at this
@@ -42,7 +37,7 @@ theorem isMaxElemAbelian_map_iff {f : G →* G'} (hf : Function.Injective f) {H 
       intro b hb
       obtain ⟨h, hh, hfh⟩ := hB'H hb
       rwa [hf hfh] at hh
-    have h1 := hmax (B'.comap f) hcomapH (isElemAbelian_of_map hf (by rw [hB'eq]; exact hB'))
+    have h1 := hmax (B'.comap f) hcomapH (KC.FixBoundK.isElemAbelian_of_map hf (by rw [hB'eq]; exact hB'))
     rw [← hB'eq, Subgroup.card_map_of_injective hf, Subgroup.card_map_of_injective hf]
     exact h1
 
@@ -63,18 +58,9 @@ theorem thompsonJ_map_of_injective {f : G →* G'} (hf : Function.Injective f) (
 
 variable [Finite G]
 
-theorem exists_isMaxElemAbelian (H : Subgroup G) : ∃ A, IsMaxElemAbelian H A := by
-  classical
-  have : Finite (Subgroup G) :=
-    Finite.of_injective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective
-  obtain ⟨A, hA, hmax⟩ := Set.exists_max_image {B : Subgroup G | B ≤ H ∧ IsElemAbelian 2 B}
-    (fun B => Nat.card B) (Set.toFinite _) ⟨⊥, bot_le, ⟨⟨⟨fun a b => Subsingleton.elim _ _⟩⟩,
-      fun x hx => by rw [Subgroup.mem_bot.1 hx, one_pow]⟩⟩
-  exact ⟨A, hA.1, hA.2, fun B hBH hB => hmax B ⟨hBH, hB⟩⟩
-
 theorem thompsonJ_eq_of_le {Q T : Subgroup G} (hQT : Q ≤ T) (hJ : thompsonJ T ≤ Q) :
     thompsonJ Q = thompsonJ T := by
-  obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian T
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian T
   have hA₀Q : A₀ ≤ Q := (le_iSup₂_of_le A₀ hA₀ le_rfl).trans hJ
   have key : ∀ A, IsMaxElemAbelian Q A ↔ IsMaxElemAbelian T A := by
     intro A
@@ -125,25 +111,6 @@ variable {G : Type*} [Group G]
           rw [hC (p.2 : G) p.2.2 (q.1 : G) q.1.2]
       _ = ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G)) := by simp only [mul_assoc]
 
-theorem map_conj_centralizer (T : Subgroup G) (x : G) :
-    (centralizer (T : Set G)).map (MulAut.conj x).toMonoidHom =
-      centralizer ((T.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
-  ext g
-  rw [mem_map_conj, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨c, hc, rfl⟩ _ ⟨t, ht, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have := Subgroup.mem_centralizer_iff.mp hc t ht
-    calc x * t * x⁻¹ * (x * c * x⁻¹) = x * (t * c) * x⁻¹ := by group
-      _ = x * (c * t) * x⁻¹ := by rw [this]
-      _ = x * c * x⁻¹ * (x * t * x⁻¹) := by group
-  · intro h
-    refine ⟨x⁻¹ * g * x, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_, by group⟩
-    have := h (x * t * x⁻¹) ⟨t, ht, rfl⟩
-    calc t * (x⁻¹ * g * x) = x⁻¹ * ((x * t * x⁻¹) * g) * x := by group
-      _ = x⁻¹ * (g * (x * t * x⁻¹)) * x := by rw [this]
-      _ = x⁻¹ * g * x * t := by group
-
 variable [Finite G]
 
 theorem relIndex_le_of_isMaxElemAbelian {P Y A : Subgroup G} (hA : IsMaxElemAbelian P A)
@@ -158,10 +125,10 @@ theorem relIndex_le_of_isMaxElemAbelian {P Y A : Subgroup G} (hA : IsMaxElemAbel
   have hcommD : ∀ p q : ↥Y × ↥C, p * q = q * p := by
     rintro ⟨y, c⟩ ⟨y', c'⟩
     ext
-    · exact isElemAbelian_comm hY y.2 y'.2
-    · exact isElemAbelian_comm hA.2.1 (hCA c.2) (hCA c'.2)
+    · exact StandardType.a8nr_comm_of_mem hY y.2 y'.2
+    · exact StandardType.a8nr_comm_of_mem hA.2.1 (hCA c.2) (hCA c'.2)
   have hrangeEl : IsElemAbelian 2 f.range := by
-    refine isElemAbelian_of_forall ?_ ?_
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
     · rintro _ ⟨p, rfl⟩ _ ⟨q, rfl⟩
       rw [← map_mul, ← map_mul, hcommD]
     · rintro _ ⟨p, rfl⟩
@@ -180,7 +147,7 @@ theorem relIndex_le_of_isMaxElemAbelian {P Y A : Subgroup G} (hA : IsMaxElemAbel
       have h1 : (p.1.1 : G) = (p.1.2 : G)⁻¹ := eq_inv_of_mul_eq_one_left hp
       refine Subgroup.mem_inf.mpr ⟨p.1.1.2, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
       rw [h1]
-      exact isElemAbelian_comm hA.2.1 ha (A.inv_mem (hCA p.1.2.2))
+      exact StandardType.a8nr_comm_of_mem hA.2.1 ha (A.inv_mem (hCA p.1.2.2))
     · intro p q hpq
       have h1 : (p.1.1 : G) = q.1.1 := congrArg (fun z : K => (z : G)) hpq
       have hp : (p.1.1 : G) * (p.1.2 : G) = 1 := p.2
@@ -270,16 +237,16 @@ theorem ale_one_autOn_of_conj {P A : Subgroup G} [IsMulCommutative A] (hA2 : ∀
     have e1 : (A ⊓ centralizer (B' : Set G)).relIndex A =
         (B ⊓ centralizer (A : Set G)).relIndex B := by
       rw [← Subgroup.relIndex_map_map_of_injective _ _ hinj, Subgroup.map_inf_eq _ _ _ hinj,
-        map_conj_centralizer, ← hc, hB'c]
+        burnsideMag568_map_conj_centralizer, ← hc, hB'c]
     have e2 : (B' ⊓ centralizer (A : Set G)).relIndex B' =
         (A ⊓ centralizer (B : Set G)).relIndex A := by
       rw [← Subgroup.relIndex_map_map_of_injective _ _ hinj, Subgroup.map_inf_eq _ _ _ hinj,
-        map_conj_centralizer, ← hc, hB'c]
+        burnsideMag568_map_conj_centralizer, ← hc, hB'c]
     have hB'A : ¬ B' ≤ centralizer (A : Set G) := by
       intro h
       apply hcomm
       have h1 := Subgroup.map_mono (f := c) h
-      rw [hB'c, hc, map_conj_centralizer, ← hc] at h1
+      rw [hB'c, hc, burnsideMag568_map_conj_centralizer, ← hc] at h1
       exact Subgroup.le_centralizer_iff.mp h1
     exact ale_one_autOn_of_relIndex_le hA2 hPA hx' hB'el hB'A (by rw [e1, e2]; exact hle.le)
 
@@ -296,7 +263,7 @@ theorem _root_.CFSG.RankThree.S4Free.F2Host.not_map_thompsonJ_le_oTwo {𝒦 : Ho
   apply h.not_normal_thompsonJ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := h.admissible.sylow
-  have hOT : oTwo X ≤ ι.range := hP ▸ (isPGroup_oTwo X).le_sylow_of_normal P
+  have hOT : oTwo X ≤ ι.range := hP ▸ (oTwo_isPGroup X).le_sylow_of_normal P
   rw [← thompsonJ_map_of_injective h.admissible.injective, ← MonoidHom.range_eq_map] at hle ⊢
   rw [← thompsonJ_eq_of_le hOT hle]
   exact normal_thompsonJ inferInstance
@@ -319,7 +286,7 @@ theorem _root_.CFSG.RankThree.S4Free.F2Host.pResidual_le_centralizer_or_not_le_o
   obtain ⟨hres, hUO⟩ := hcon
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := hι.admissible.sylow
-  have hOT : oTwo X ≤ ι.range := hP ▸ (isPGroup_oTwo X).le_sylow_of_normal P
+  have hOT : oTwo X ≤ ι.range := hP ▸ (oTwo_isPGroup X).le_sylow_of_normal P
   have hS2 : IsPGroup 2 ι.range := hP ▸ P.isPGroup
   have hSi : ¬ 2 ∣ ι.range.relIndex ⊤ := by
     rw [Subgroup.relIndex_top_right, ← hP]
@@ -344,7 +311,7 @@ theorem _root_.CFSG.RankThree.S4Free.F2Host.pResidual_le_centralizer_or_not_le_o
     set Y := normalClosure ((U.map ι : Subgroup X) : Set X) with hY
     have hYel : IsElemAbelian 2 Y := by
       rw [hY, Subgroup.normalClosure]
-      refine isElemAbelian_closure_of_commute ?_ ?_
+      refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
       · intro a ha b hb
         obtain ⟨a', ha', hca⟩ := Group.mem_conjugatesOfSet_iff.mp ha
         obtain ⟨b', hb', hcb⟩ := Group.mem_conjugatesOfSet_iff.mp hb

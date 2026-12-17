@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Final
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,10 +32,6 @@ variable {G : Type*} [Group G] {S : Subgroup G} {a b y x : G}
 
 theorem pow_fin4_add {g : G} (hg : g ^ 4 = 1) (i j : Fin 4) :
     g ^ (i + j : Fin 4).val = g ^ i.val * g ^ j.val := by
-  rw [Fin.val_add, ← pow_eq_pow_mod _ hg, pow_add]
-
-theorem pow_fin2_add {g : G} (hg : g ^ 2 = 1) (i j : Fin 2) :
-    g ^ (i + j : Fin 2).val = g ^ i.val * g ^ j.val := by
   rw [Fin.val_add, ← pow_eq_pow_mod _ hg, pow_add]
 
 theorem pow_fin4_neg {g : G} (hg : g ^ 4 = 1) (m : Fin 4) :
@@ -121,7 +118,7 @@ theorem nu_mul (p q : NF) : nu a b y x p * nu a b y x q = nu a b y x (nfMul p q)
   obtain ⟨i', j', k', l'⟩ := q
   have hs := act_spec h k l i' j'
   unfold nu nfMul
-  simp only [pow_fin4_add h.ha, pow_fin4_add h.hb, pow_fin2_add (y_sq h), pow_fin2_add (x_sq h)]
+  simp only [pow_fin4_add h.ha, pow_fin4_add h.hb, pow_fin_add (y_sq h), pow_fin_add (x_sq h)]
   calc a ^ i.val * b ^ j.val * (y ^ k.val * x ^ l.val) *
         (a ^ i'.val * b ^ j'.val * (y ^ k'.val * x ^ l'.val))
       = a ^ i.val * b ^ j.val * (((y ^ k.val * x ^ l.val) * (a ^ i'.val * b ^ j'.val)) *

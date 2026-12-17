@@ -80,33 +80,6 @@ theorem parP_inf_centralizer_radQ_le_zRad_u4 :
   calc r * x = r * x * r⁻¹ * r := by group
     _ = x * r := by rw [hgc x hx]
 
-private theorem exists_fixed_ne_u4ExtAut (hm : 2 ≤ m) :
-    ∃ l : K, h.bar l = l ∧ l ≠ 0 ∧ l ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have := h.finite
-  have hsurj : Function.Surjective
-      (fun b : Bool => (if b then 1 else 0 : h.fixedField)) := by
-    rintro ⟨l, hl⟩
-    by_cases h0 : l = 0
-    · exact ⟨false, Subtype.ext (by simp [h0])⟩
-    · exact ⟨true, Subtype.ext (by simp [hcon l ((h.mem_fixedField).mp hl) h0])⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, h.card_fixedField] at hle
-  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  omega
-
-include h in
-private theorem ne_inv_u4ExtAut {l : K} (hl0 : l ≠ 0) (hl1 : l ≠ 1) : l ≠ l⁻¹ := by
-  have := h.charP
-  intro e
-  apply hl1
-  have e2 : l ^ 2 = 1 ^ 2 := by
-    rw [sq, one_pow]
-    nth_rewrite 2 [e]
-    exact mul_inv_cancel₀ hl0
-  exact CharTwo.sq_inj.mp e2
-
 private theorem eq_one_of_mem_zRad_comm_u4ExtAut (hm : 2 ≤ m) {v : hypSU h 2 0}
     (hv : v ∈ zRad h) (hc : ∀ b ∈ parP h ⊓ parP2 h, b * v = v * b) : v = 1 := by
   have hmem : v ∈ radQ h ⊓ Subgroup.centralizer (u4PtTorus h : Set (hypSU h 2 0)) :=
@@ -117,8 +90,8 @@ private theorem eq_one_of_mem_zRad_comm_u4ExtAut (hm : 2 ≤ m) {v : hypSU h 2 0
 
 private theorem eq_one_of_mem_radQ2_comm_u4ExtAut (hm : 2 ≤ m) {v : hypSU h 2 0}
     (hv : v ∈ radQ2 h) (hc : ∀ b ∈ parP h ⊓ parP2 h, b * v = v * b) : v = 1 := by
-  obtain ⟨l, hl, hl0, hl1⟩ := exists_fixed_ne_u4ExtAut h hm
-  have hll : l ≠ l⁻¹ := ne_inv_u4ExtAut h hl0 hl1
+  obtain ⟨l, hl, hl0, hl1⟩ := exists_fixed_ne_zero_ne_one_tor h hm
+  have hll : l ≠ l⁻¹ := ne_inv_u4 h hl0 hl1
   obtain ⟨d₁, hd₁, q₁, hq₁, e11, -, e13, e14⟩ :=
     exists_mem_hypTorus_u4 h hl0 one_ne_zero (by rw [mul_one]; exact hl)
   obtain ⟨d₂, hd₂, q₂, hq₂, -, e22, e23, e24⟩ :=
@@ -181,7 +154,7 @@ theorem eq_one_of_forall_fix_inf_parP_u4 (hm : 2 ≤ m) (α : MulAut ↥(parP h)
       apply hypSU_ext h
       rw [coe_mul_hypSU, hvc, sMat_mul]
       simp only [map_zero, zero_mul, CharTwo.add_self_eq_zero]
-      rw [sMat_zero_u4]
+      rw [H13.Sec53F.Unit.sMat_zero_zero_zero]
       rfl)
     (fun p hp v hv => conj_mem_zRad_of_mem_normalizer h p (parP_le_normalizer_radQ h hp) v hv)
     (parP_inf_centralizer_radQ_le_zRad_u4 h)

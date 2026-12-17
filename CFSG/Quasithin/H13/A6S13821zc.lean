@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A6S13821zb
 public import CFSG.Quasithin.Vol2.GoldschmidtP778A5Setup
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.NParamRootFourLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,20 +15,6 @@ open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Lie
 open CFSG.Quasithin.E1.LiftS5
 
 namespace A6L24
-
-theorem pow_eight_of_pow_two_pow {σ : Perm (Fin 5)} {k : ℕ} (h : σ ^ 2 ^ k = 1) : σ ^ 8 = 1 := by
-  have h1 : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have h2 : orderOf σ ∣ 120 := by
-    have h3 := orderOf_dvd_natCard σ
-    rwa [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at h3
-  rw [hj] at h2
-  have hj3 : j ≤ 3 := by
-    by_contra hj3
-    have h4 : 2 ^ 4 ∣ 120 := (Nat.pow_dvd_pow 2 (by omega)).trans h2
-    norm_num at h4
-  rw [← orderOf_dvd_iff_pow_eq_one, hj]
-  exact (Nat.pow_dvd_pow 2 hj3).trans (by norm_num)
 
 theorem card_eq_four_of_sylow {X : Type*} [Group X] [Finite X] (hX : Nat.card X = 60)
     {U : Subgroup X} (hU : IsSylowTwoOf U ⊤) : Nat.card U = 4 := by
@@ -52,10 +39,6 @@ theorem card_eq_four_of_sylow {X : Type*} [Group X] [Finite X] (hX : Nat.card X 
 
 variable {G : Type} [Group G] {H K : Subgroup G}
 
-omit [Group G] in
-theorem mem_pCore_iff' {G : Type} [Group G] {K : Subgroup G} (k : ↥K) :
-    k ∈ CFSG.pCore 2 ↥K ↔ (k : G) ∈ pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff k).symm
-
 theorem quotConj_mk (g : ↥(Subgroup.normalizer (K : Set G))) (k : ↥K) :
     quotConj K g (QuotientGroup.mk k) = QuotientGroup.mk
       (⟨(g : G) * k * (g : G)⁻¹, (Subgroup.mem_normalizer_iff.mp g.2 k).mp k.2⟩ : ↥K) := by
@@ -75,13 +58,13 @@ theorem quotPerm_eq_one_iff (hHK : H ≤ Subgroup.normalizer (K : Set G))
     have h2 := congrArg (fun φ : MulAut (↥K ⧸ CFSG.pCore 2 ↥K) =>
       φ (QuotientGroup.mk (⟨u, hu⟩ : ↥K))) h1
     simp only [MulAut.one_apply] at h2
-    rw [quotConj_mk, QuotientGroup.eq_iff_div_mem, mem_pCore_iff'] at h2
+    rw [quotConj_mk, QuotientGroup.eq_iff_div_mem, szN4_mem_pCore_iff] at h2
     simpa [div_eq_mul_inv] using h2
   · intro h1
     refine MulEquiv.ext fun q => ?_
     induction q using QuotientGroup.induction_on with
     | H k =>
-      rw [MulAut.one_apply, quotConj_mk, QuotientGroup.eq_iff_div_mem, mem_pCore_iff']
+      rw [MulAut.one_apply, quotConj_mk, QuotientGroup.eq_iff_div_mem, szN4_mem_pCore_iff]
       simpa [div_eq_mul_inv] using h1 k k.2
 
 theorem quotPerm_eq_one_iff_of_mem (hHK : H ≤ Subgroup.normalizer (K : Set G))
@@ -91,11 +74,11 @@ theorem quotPerm_eq_one_iff_of_mem (hHK : H ≤ Subgroup.normalizer (K : Set G))
   constructor
   · intro h1
     have h2 : e (QuotientGroup.mk ⟨h, hk⟩) = 1 := Subtype.ext h1
-    rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, mem_pCore_iff'] at h2
+    rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h2
     exact h2
   · intro h1
     have h2 : (QuotientGroup.mk ⟨h, hk⟩ : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 := by
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff']
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
       exact h1
     rw [h2, map_one]
     rfl
@@ -126,7 +109,7 @@ theorem quotPerm_eq_one_of_mem_pCoreOf [Finite G] (hKH : K ≤ H)
       rw [e']
       exact (pCoreOf 2 H).mul_mem hg h1
     have hcO : (g : G) * k * (g : G)⁻¹ * (k : G)⁻¹ ∈ pCoreOf 2 K :=
-      (mem_pCore_iff' ⟨_, hc⟩).mp (E1.ThinA5.mem_pCore_of_mem_pCoreOf hKH ⟨_, hc⟩ hcQ)
+      (szN4_mem_pCore_iff ⟨_, hc⟩).mp (E1.ThinA5.mem_pCore_of_mem_pCoreOf hKH ⟨_, hc⟩ hcQ)
     have h2 := (quotPerm_eq_one_iff_of_mem hHK e (g * k * g⁻¹ * k⁻¹) hc).mpr hcO
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
     have h3 := mul_inv_eq_one.mp h2
@@ -153,7 +136,7 @@ theorem pow_four_eq_one (hHK : H ≤ Subgroup.normalizer (K : Set G))
     (hg : (g : G) ^ 2 ^ k = 1) : quotPerm hHK e g ^ 4 = 1 := by
   apply pow_four_of_pow_eight
   have h1 : g ^ 2 ^ k = 1 := Subtype.ext (by simpa using hg)
-  exact pow_eight_of_pow_two_pow (k := k) (by rw [← map_pow, h1, map_one])
+  exact CFSG.Quasithin.H13.A5.pow_eight_of_pow_two_pow (k := k) (by rw [← map_pow, h1, map_one])
 
 theorem exists_p0 [Finite G] (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (K : Set G))
     (e : ↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5)) {T₀ : Subgroup G}

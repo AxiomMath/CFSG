@@ -111,7 +111,7 @@ theorem E186Cent2.quot_cent (hH : H ≠ ⊤) (hN2 : IsPGroup 2 ↥N)
   obtain ⟨u, huR₁, hu4, hub⟩ : ∃ u ∈ R₁, orderOf u = 4 ∧ u * b = b * u := by
     rcases hc with hcomm | rfl
     · obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ :=
-        CFSG.ClassicalInvolution.Asc77.AscE186.exists_mul_of_mem_sup_of_commutes hcomm hb
+        ModelFacts.TG3.mem_sup_of_commutes hcomm hb
       obtain ⟨u, huR₁, hu4, huy₁⟩ := exists_orderOf_four_commute_of_isQuatSub hQ hy₁
       refine ⟨u, huR₁, hu4, ?_⟩
       calc u * (y₁ * y₂) = (u * y₁) * y₂ := by group

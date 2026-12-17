@@ -27,13 +27,10 @@ open Classical in
 
 theorem planeX_finite : planeX.Finite := Set.toFinite _
 
-theorem closure_ab_J :
-    Subgroup.closure ({a, b} : Set J) = ⊤ := closure_ab
-
 open Classical in
 theorem iotaList_facts :
     iotaList.Nodup ∧ (∀ U, U ∈ iotaList ↔ U ∈ planeX) ∧ iotaList.length ≤ planeX.ncard :=
-  bfsList_orbit closure_ab_J planeWSet planeX_finite le_rfl
+  bfsList_orbit CFSG.Sporadic.Th.closure_ab planeWSet planeX_finite le_rfl
 
 theorem iotaList_nodup : iotaList.Nodup := iotaList_facts.1
 

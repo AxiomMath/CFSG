@@ -81,7 +81,7 @@ theorem section_dataT (hT : Thm4RTwinBelow 3 n) (ctx : LemLCtx n Y R S t K' W u 
   have hP₀C : P₀ ≤ Subgroup.centralizer (V : Set Y) := hP₀C'.trans (Subgroup.centralizer_le hVU)
   have hP₀'C : P₀' ≤ Subgroup.centralizer (V : Set Y) := hP₀'C'.trans (Subgroup.centralizer_le hVU)
   obtain ⟨hKb, hKb', hne', ⟨zb, hzb, hzb'⟩, hperp, -⟩ :=
-    p23_twin_pair_of_sylow' hc hL hP₀ hP₀' hP₀C hP₀'C
+    L7.p23_twin_pair_of_sylow hc hL hP₀ hP₀' hP₀C hP₀'C
   have hcent : ∀ {Q : Subgroup Y},
       Q ≤ Subgroup.centralizer ((V ⊔ Subgroup.zpowers f₁ : Subgroup Y) : Set Y) →
       secImage (rLayerSub (Om R) V) Q ≤ Subgroup.centralizer

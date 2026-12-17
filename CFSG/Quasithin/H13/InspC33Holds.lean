@@ -11,6 +11,7 @@ public import CFSG.Walter.Models
 public import CFSG.Walter.J1.Local
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -245,7 +246,7 @@ theorem isSolvable_normalizer_sl2 {n : ℕ} (hF : Nat.card F = 2 ^ n)
       rw [h1, orderOf_one] at hu2
       exact absurd hu2 (by norm_num)
     intro s hs
-    refine CFSG.Quasithin.H13.KG14726.mul_self_eq_one_of_commute_sl2 huu hu1 ?_
+    refine sl2_mul_self_of_comm huu hu1 ?_
     have hc := mem_center_iff.mp z₀.2 ⟨s, hs⟩
     have hc' : s * w = w * s := congrArg Subtype.val hc
     exact (Commute.pow_right (hc' : Commute s w) _).eq
@@ -267,7 +268,7 @@ theorem isSolvable_normalizer_sl2 {n : ℕ} (hF : Nat.card F = 2 ^ n)
     have hC2 : IsPGroup 2 (centralizer ({u} : Set (Matrix.SpecialLinearGroup (Fin 2) F))) :=
       fun x => ⟨1, Subtype.ext (by
         rw [pow_one, coe_pow, pow_two]
-        exact CFSG.Quasithin.H13.KG14726.mul_self_eq_one_of_commute_sl2 huu hu1
+        exact sl2_mul_self_of_comm huu hu1
           (mem_centralizer_singleton_iff.mp x.2))⟩
     have hSC : (S : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) ≤
         centralizer ({u} : Set (Matrix.SpecialLinearGroup (Fin 2) F)) :=

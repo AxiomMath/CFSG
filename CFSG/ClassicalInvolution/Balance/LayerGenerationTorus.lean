@@ -12,14 +12,6 @@ section Scalar
 
 variable {k : Type*} [Field k] {X : Type*} [Group X]
 
-private theorem coe_sl2Upper' (c : k) :
-    ((sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
-      !![1, c; 0, 1] := rfl
-
-private theorem coe_sl2Lower' (c : k) :
-    ((sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
-      !![1, 0; c, 1] := rfl
-
 @[expose] def ActsByScalar (u l : k → X) (e : X) (a : kˣ) : Prop :=
   (∀ c : k, e * u c * e⁻¹ = u ((a : k) * c)) ∧ ∀ c : k, e * l c * e⁻¹ = l (((a⁻¹ : kˣ) : k) * c)
 
@@ -171,7 +163,7 @@ theorem eq_zero_of_ker_le_center_simple (hX : ChevalleyExtras D k x C O) {ψ : K
   have := hφinj hcomm
   have h00 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) k =>
     (A : Matrix (Fin 2) (Fin 2) k) 0 0) this
-  simp [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper', coe_sl2Lower', Matrix.mul_apply,
+  simp [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
     Fin.sum_univ_two] at h00
   exact h00
 

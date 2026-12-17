@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -130,15 +131,6 @@ private theorem conjRestrict_pow_apply {K : Type*} [Group K] (H : Subgroup K) (g
     change g * (((conjRestrict H g h₁ h₂) ^ n) a : K) * g⁻¹ = _
     rw [ih]
     group
-
-private theorem conj_mem_closure {K : Type*} [Group K] {C : Set K} {g : K}
-    (hgC : ∀ c ∈ C, g * c * g⁻¹ ∈ C) {a : K} (ha : a ∈ closure C) :
-    g * a * g⁻¹ ∈ closure C := by
-  have : closure C ≤ (closure C).comap (MulAut.conj g).toMonoidHom := by
-    rw [closure_le]
-    intro c hc
-    simpa using subset_closure (hgC c hc)
-  simpa using this ha
 
 theorem conjugate_involution_affine_obstruction {K : Type*} [Group K] [Finite K]
     (D : ConjClasses K) (hD : ∀ x ∈ D.carrier, orderOf x = 2)
@@ -235,11 +227,11 @@ theorem conjugate_involution_affine_obstruction {K : Type*} [Group K] [Finite K]
     exact hℓ.one_lt.ne hfℓ
   have hgA : ∀ a ∈ A₀, g * a * g⁻¹ ∈ A₀ := fun a ha => by
     rw [hmemA₀] at ha ⊢
-    exact ⟨conj_mem_closure hgC ha.1,
+    exact ⟨conj_mem_closure_of_gen hgC ha.1,
       (inferInstance : (commutator K).Normal).conj_mem a ha.2 g⟩
   have hgA' : ∀ a ∈ A₀, g⁻¹ * a * g ∈ A₀ := fun a ha => by
     rw [hmemA₀] at ha ⊢
-    have h1 := conj_mem_closure hgC' ha.1
+    have h1 := conj_mem_closure_of_gen hgC' ha.1
     rw [inv_inv] at h1
     exact ⟨h1, by simpa using
       (inferInstance : (commutator K).Normal).conj_mem a ha.2 g⁻¹⟩

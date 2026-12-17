@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch10StatementsB
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -19,7 +22,7 @@ theorem fsuVM_le_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQT
     (hyp : Hyp10 G T L I) : fsuVM T L I ≤ T1 T L := by
   have hV := SecA.isElemAbelian_fsuVM hyp
   refine (le_inf (SecA.fsuVM_le_T hyp) fun v hv => Subgroup.mem_centralizer_iff.mpr
-    fun w hw => B2F.isElemAbelian_comm hV hw hv).trans (SecA.inf_centralizer_le_T1 h37 h38 hyp)
+    fun w hw => LocalAnalysis.RankThreeTheoremC.parity_comm hV hw hv).trans (SecA.inf_centralizer_le_T1 h37 h38 hyp)
 
 theorem pCoreOf_fsuM_le_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h1011 : Stmt10_1_1) (hyp : Hyp10 G T L I) : pCoreOf 2 (fsuM T L) ≤ T1 T L := by
@@ -47,21 +50,9 @@ theorem fsuL0_perfect' (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38For
       _ ≤ _ := sup_le (Subgroup.commutator_mono le_sup_left le_sup_left)
         (Subgroup.commutator_mono le_sup_right le_sup_right)
 
-theorem inf_eq_bot_of_two_odd {A B : Subgroup G} (hA : IsPGroup 2 A) (hB : Odd (Nat.card B)) :
-    A ⊓ B = ⊥ := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hA.to_le inf_le_left : IsPGroup 2 ↥(A ⊓ B))
-  have h2 := Subgroup.card_dvd_of_le (inf_le_right : A ⊓ B ≤ B)
-  rw [hn] at h2
-  rcases n with _ | n
-  · rw [pow_zero] at hn
-    exact Subgroup.card_eq_one.mp hn
-  · exfalso
-    have h3 : 2 ∣ Nat.card B := (dvd_pow_self 2 (Nat.succ_ne_zero n)).trans h2
-    exact (Nat.not_even_iff_odd.mpr hB) (even_iff_two_dvd.mpr h3)
-
 theorem odd_card_oddCoreOf (H : Subgroup G) : Odd (Nat.card (A37.oddCoreOf H)) := by
   rw [A37.oddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
-  exact CFSG.ABGLocalTools.odd_card_oddCore
+  exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
 
 omit [Finite G] in
 theorem le_normalizer_oddCoreOf' (H : Subgroup G) :
@@ -111,7 +102,7 @@ theorem oddCoreOf_eq_bot (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38F
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((hPM.trans hT1H).trans (le_normalizer_oddCoreOf' H))
   have hinf : pCoreOf 2 (fsuM T L) ⊓ A37.oddCoreOf H = ⊥ :=
-    inf_eq_bot_of_two_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) (odd_card_oddCoreOf H)
+    inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) (odd_card_oddCoreOf H)
   have hc : ⁅pCoreOf 2 (fsuM T L), A37.oddCoreOf H⁆ = ⊥ := le_bot_iff.mp (hinf ▸ le_inf h1 h2)
   have hOC : A37.oddCoreOf H ≤ Subgroup.centralizer (pCoreOf 2 (fsuM T L) : Set G) :=
     Subgroup.le_centralizer_iff.mp

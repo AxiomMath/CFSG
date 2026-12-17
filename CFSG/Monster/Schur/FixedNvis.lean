@@ -135,7 +135,7 @@ theorem fixed_Nvis_L2 (v : L2) (hv : ∀ g ∈ Nvis, (g : GLV) • v = v) : v = 
       exact hzero t ht
   have hv_eq : v = coordVec v 0 • dec 63 := by
     refine ellBasis.ext_elem fun i => ?_
-    rw [map_smul, Finsupp.smul_apply, repr_dec, smul_eq_mul]
+    rw [map_smul, smul_apply, repr_dec, smul_eq_mul]
     have h63 : bitZ 63 i = if (i : ℕ) < 6 then 1 else 0 := bvec_63 i
     rw [h63]
     by_cases h0 : (i : ℕ) = 0

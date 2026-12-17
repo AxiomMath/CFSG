@@ -125,7 +125,7 @@ theorem spanAtL_eq : ∀ (L : List Nat) (Ls : List Pm), List.Forall₂ HasP L Ls
     have ih := spanAtL_eq L Ls hL (c / 2) y hy
     change nIf(Nat.beq (Nat.mod c 2) 1, pg 13 (mask 13) X (spanAtL 13 (mask 13) L (Nat.div c 2) y),
       spanAtL 13 (mask 13) L (Nat.div c 2) y) = _
-    rw [CFSG.KS.Raw.Orb.nIf_eq, spanP, Equiv.Perm.mul_apply]
+    rw [CFSG.KC.SlpM.chk_nIf, spanP, Equiv.Perm.mul_apply]
     have ih' : spanAtL 13 (mask 13) L (Nat.div c 2) y = (spanP Ls (c / 2) ⟨y, hy⟩ : Nat) := ih
     by_cases hm : c % 2 = 1
     · have e : Nat.beq (Nat.mod c 2) 1 = true := by

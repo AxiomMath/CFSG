@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCShortRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,20 +18,6 @@ variable {M : Type*} [Group M]
   ∃ x ∈ TA, ∃ y ∈ TB, x * y ∉ Subgroup.center M ∧
     ¬ Subgroup.centralizer ({x * y} : Set M) ≤ Subgroup.centralizer ({zA} : Set M) ∧
     S = ⁅Subgroup.centralizer ({x * y} : Set M), Subgroup.centralizer ({x * y} : Set M)⁆
-
-theorem map_centralizer_singleton {M' : Type*} [Group M'] (e : M ≃* M') (d : M) :
-    (Subgroup.centralizer ({d} : Set M)).map e.toMonoidHom =
-      Subgroup.centralizer ({e d} : Set M') := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa using hy.map e.toMonoidHom
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx
 
 theorem mem_center_map_iff {M' : Type*} [Group M'] (e : M ≃* M') (d : M) :
     e d ∈ Subgroup.center M' ↔ d ∈ Subgroup.center M := by
@@ -56,17 +43,17 @@ theorem isAdaptedShort_map_iff {M' : Type*} [Group M'] (e : M ≃* M') (TA TB : 
     refine ⟨e x, ⟨x, hx, rfl⟩, e y, ⟨y, hy, rfl⟩, ?_, ?_, ?_⟩
     · rw [← map_mul, mem_center_map_iff]
       exact h1
-    · rw [← map_mul, ← map_centralizer_singleton, ← map_centralizer_singleton, hle]
+    · rw [← map_mul, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hle]
       exact h2
-    · rw [← map_mul, ← map_centralizer_singleton, ← Subgroup.map_commutator, h3]
+    · rw [← map_mul, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, ← Subgroup.map_commutator, h3]
   · rintro ⟨x', ⟨x, hx, rfl⟩, y', ⟨y, hy, rfl⟩, h1, h2, h3⟩
     simp only [MulEquiv.coe_toMonoidHom] at h1 h2 h3
     refine ⟨x, hx, y, hy, ?_, ?_, ?_⟩
     · rw [← map_mul, mem_center_map_iff] at h1
       exact h1
-    · rw [← map_mul, ← map_centralizer_singleton, ← map_centralizer_singleton, hle] at h2
+    · rw [← map_mul, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hle] at h2
       exact h2
-    · rw [← map_mul, ← map_centralizer_singleton, ← Subgroup.map_commutator] at h3
+    · rw [← map_mul, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, ← Subgroup.map_commutator] at h3
       exact Subgroup.map_injective e.injective h3
 
 end Predicate
@@ -74,18 +61,6 @@ end Predicate
 section Ambient
 
 variable {Γ : Type*} [Group Γ]
-
-theorem map_subtype_centralizer_singleton (M : Subgroup Γ) (d : M) :
-    (Subgroup.centralizer ({d} : Set M)).map M.subtype =
-      M ⊓ Subgroup.centralizer ({(d : Γ)} : Set Γ) := by
-  ext g
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨g', hg', rfl⟩
-    exact ⟨g'.2, congrArg Subtype.val hg'⟩
-  · rintro ⟨hg, hc⟩
-    exact ⟨⟨g, hg⟩, Subtype.ext hc, rfl⟩
 
 theorem isAdaptedShortIn_iff_isAdaptedShort {M TA TB : Subgroup Γ} {zA : Γ} {S : Subgroup Γ}
     (hTA : TA ≤ M) (hTB : TB ≤ M) (hz : zA ∈ M) (hS : S ≤ M) :
@@ -96,7 +71,7 @@ theorem isAdaptedShortIn_iff_isAdaptedShort {M TA TB : Subgroup Γ} {zA : Γ} {S
     set x' : M := ⟨x, hTA hx⟩ with hx'
     set y' : M := ⟨y, hTB hy⟩ with hy'
     have hd : ((x' * y' : M) : Γ) = x * y := rfl
-    have hmap := map_subtype_centralizer_singleton M (x' * y')
+    have hmap := map_subtype_centralizer M (x' * y')
     rw [hd] at hmap
     refine ⟨x', hx, y', hy, ?_, ?_, ?_⟩
     · intro hc
@@ -116,7 +91,7 @@ theorem isAdaptedShortIn_iff_isAdaptedShort {M TA TB : Subgroup Γ} {zA : Γ} {S
       exact Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
   · rintro ⟨x', hx, y', hy, h1, h2, h3⟩
     have hd : ((x' * y' : M) : Γ) = (x' : Γ) * (y' : Γ) := rfl
-    have hmap := map_subtype_centralizer_singleton M (x' * y')
+    have hmap := map_subtype_centralizer M (x' * y')
     rw [hd] at hmap
     refine ⟨x', hx, y', hy, ?_, ?_, ?_⟩
     · intro h

@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K148S5Split
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148Split
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148SplitFac
 import CFSG.Quasithin.Background.G119Group2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_mem_calP_fitting_commutator_ne_bot [Finite G] (hO : CFSG.pCore 2 
   refine hG (eq_bot_iff.2 ?_)
   rw [← hH]
   refine iSup₂_le fun A hA => ?_
-  have h := CFSG.ABGLocalTools.le_pCore_of_isPGroup_of_le_fitting hA.2.1.isPGroup
+  have h := Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup hA.2.1.isPGroup
     ((le_hP_of_mem_calP hA).trans (hle.trans hF))
   rwa [hO] at h
 
@@ -105,7 +106,7 @@ theorem hasFactors148_of_card_three
       (invariant_commOn_top hNN).2 g (Subgroup.mem_top g) u hu)
     fun r hr2 hrK hrQK _ => Or.inr (Or.inl ?_)
   have hrb : r * b ∈ cenOn ρ ⊤ (commOn ρ Q ⊤) := by
-    rcases CFSG.Quasithin.G11.g119_mem_or_mul_mem_of_sup_zpowers hb2
+    rcases g119_mem_or_mul_mem_of_sup_zpowers hb2
       (fun k hk => hK.conj_mem k hk b) hrK with h | h
     · exact (hrQK (Subgroup.mem_sup_right h)).elim
     · exact h

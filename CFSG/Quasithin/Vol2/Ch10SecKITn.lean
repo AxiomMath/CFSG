@@ -65,7 +65,7 @@ theorem inf_eq_U_of_card (h : IsNatBlock X n) (hn : 2 ≤ n) (hXL : X ≤ L)
 theorem isAlt5_xbar (h : IsNatBlock X 2) (hXL : X ≤ L) (hB : X ⊓ pCoreOf 2 L = blockU X) :
     IsAlt 5 ↥(modO2Image L X) := by
   obtain ⟨⟨F, _, _, hF, ⟨e⟩⟩, -⟩ := xbar_card_B h le_rfl hXL hB
-  obtain ⟨e₅⟩ := CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.nonempty_sl2_equiv_alt5 (K := F)
+  obtain ⟨e₅⟩ := S153D.nonempty_SL_two_four_equiv_alt_five (K := F)
     (by rw [hF]; norm_num)
   exact ⟨e.trans e₅⟩
 
@@ -74,7 +74,7 @@ theorem isAlt5_modO2_xbar (h : IsNatBlock X 2) (hXL : X ≤ L) :
     IsAlt 5 (ModO2 (modO2Image L X)) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h.nonempty_quot
   obtain ⟨eL⟩ := CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.lbar_modO2_equiv (Γ := G) hXL
-  obtain ⟨e₅⟩ := CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.nonempty_sl2_equiv_alt5 (K := F)
+  obtain ⟨e₅⟩ := S153D.nonempty_SL_two_four_equiv_alt_five (K := F)
     (by rw [hF]; norm_num)
   exact ⟨(eL.trans e).trans e₅⟩
 

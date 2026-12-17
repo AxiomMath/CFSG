@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.Bridge.SD
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,8 +60,6 @@ instance : Inv (PHat n) := ⟨fun a => ⟨(sw₁ a.e a)⁻¹, (sw₂ a.e a)⁻¹
 @[simp] theorem inv_x₃ (a : PHat n) : a⁻¹.x₃ = a.x₃⁻¹ := rfl
 
 @[simp] theorem inv_e (a : PHat n) : a⁻¹.e = a.e := rfl
-
-theorem one_add_one_zmod_two : (1 : ZMod 2) + 1 = 0 := rfl
 
 theorem one_add_one_add_zmod_two (x : ZMod 2) : 1 + (1 + x) = x := by
   rw [← add_assoc, one_add_one_zmod_two, zero_add]

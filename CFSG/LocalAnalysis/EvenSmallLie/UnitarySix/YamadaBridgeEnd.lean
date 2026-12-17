@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDV1Sq
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndSection4
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDD1
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDD2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -39,25 +41,25 @@ theorem centerSub_eq (hSL : d.S ≤ d.L)
     YamadaEnd.centerSub (d.S ⊔ zpowers d.t) = d.ZR := by
   have hSt : ∀ b ∈ d.S, b * d.t = d.t * b := fun b hb => h.comm_of_mem_L (hSL hb)
   have htC : d.t ∈ centralizer ((d.S ⊔ zpowers d.t : Subgroup G) : Set G) := by
-    refine mem_centralizer_sup (mem_centralizer_iff.mpr fun b hb => hSt b hb) ?_
+    refine FeitThompson.mem_centralizer_sup (mem_centralizer_iff.mpr fun b hb => hSt b hb) ?_
     rw [mem_centralizer_iff]
     intro g hg
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
     exact (Commute.zpow_left (Commute.refl d.t) k)
   have hzZ : d.z ∈ d.S ⊓ centralizer (d.S : Set G) := hZS ▸ mem_zpowers _
-  refine le_antisymm (fun x hx => ?_) (sup_le (zpowers_le.mpr ⟨mem_sup_left hzZ.1, ?_⟩)
-    (zpowers_le.mpr ⟨mem_sup_right (mem_zpowers _), htC⟩))
+  refine le_antisymm (fun x hx => ?_) (sup_le (zpowers_le.mpr ⟨Subgroup.mem_sup_left hzZ.1, ?_⟩)
+    (zpowers_le.mpr ⟨Subgroup.mem_sup_right (mem_zpowers _), htC⟩))
   · obtain ⟨hxR, hxC⟩ := mem_inf.mp hx
     have hcS : ∀ {s : G}, s ∈ d.S → s ∈ centralizer ((d.S ⊔ zpowers d.t : Subgroup G) : Set G) →
         s ∈ zpowers d.z := fun hs hsC => hZS ▸ mem_inf.mpr ⟨hs,
-          mem_centralizer_iff.mpr fun b hb => mem_centralizer_iff.mp hsC b (mem_sup_left hb)⟩
+          mem_centralizer_iff.mpr fun b hb => mem_centralizer_iff.mp hsC b (Subgroup.mem_sup_left hb)⟩
     rcases (mem_sup_zpowers_iff h.t_sq hSt).mp hxR with hxS | hxS
-    · exact mem_sup_left (hcS hxS hxC)
+    · exact Subgroup.mem_sup_left (hcS hxS hxC)
     · have hz := hcS hxS (mul_mem hxC htC)
       have e : x = (x * d.t) * d.t := by rw [mul_assoc, h.t_sq, mul_one]
       rw [e]
-      exact mul_mem (mem_sup_left hz) (mem_sup_right (mem_zpowers _))
-  · exact mem_centralizer_sup hzZ.2 (by
+      exact mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right (mem_zpowers _))
+  · exact FeitThompson.mem_centralizer_sup hzZ.2 (by
       rw [mem_centralizer_iff]
       intro g hg
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg

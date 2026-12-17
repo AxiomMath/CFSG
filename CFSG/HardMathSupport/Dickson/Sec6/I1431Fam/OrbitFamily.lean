@@ -16,8 +16,7 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.RankThree.PartTwo.KFacts CFSG.LocalAnalysis.GLTheoremB
-open CFSG.RankThree.PartOne.KCUnitary (commutator_iSup_commuting commutator_self_le
-  conj_mem_commutator_self)
+open CFSG.RankThree.PartOne.KCUnitary (commutator_iSup_commuting)
 open scoped commutatorElement
 
 section Family
@@ -53,8 +52,8 @@ theorem conj_mem_commutator_of_orbit_family (i : ι) :
   · intro j x hx g hg
     by_cases hji : j = i
     · subst hji
-      exact conj_mem_commutator_self hx hg
-    · have hgF : g ∈ F i := commutator_self_le (F i) hg
+      exact twE6Two_conj_mem_commutator hx hg
+    · have hgF : g ∈ F i := Subgroup.commutator_le_self (F i) hg
       rw [(hc j i hji x hx g hgF).eq, mul_inv_cancel_right]
       exact hg
   · intro g hg
@@ -71,7 +70,7 @@ private def dsubOrb (H : Subgroup Xs) : ℕ → Subgroup Xs
 
 omit hc in
 private theorem dsubOrb_succ_le (H : Subgroup Xs) (n : ℕ) : dsubOrb H (n + 1) ≤ dsubOrb H n :=
-  commutator_self_le _
+  Subgroup.commutator_le_self _
 
 omit hc in
 private theorem dsubOrb_anti (H : Subgroup Xs) : Antitone (dsubOrb H) :=
@@ -157,7 +156,7 @@ theorem lift_blocks_of_orbit_family (q : ℕ) (a : Xs) {ι : Type} [Finite ι] (
   refine ⟨{i // CFSG.IsQuasisimple ↥⁅F i, F i⁆}, inferInstance, fun i => ⁅F i.1, F i.1⁆,
     fun i => ?_, fun i g hg m hm => ?_, fun i => i.2, ?_, fun i hT b hb hb3 => ?_⟩
   · rw [← hjoin]
-    exact (commutator_self_le (F i.1)).trans (le_iSup F i.1)
+    exact (Subgroup.commutator_le_self (F i.1)).trans (le_iSup F i.1)
   · rw [← hjoin] at hg
     exact conj_mem_commutator_of_orbit_family F hc i.1 g hg m hm
   · rw [← hjoin]
@@ -179,7 +178,7 @@ theorem lift_blocks_of_orbit_family (q : ℕ) (a : Xs) {ι : Type} [Finite ι] (
       exact (this.inv_left).eq
     obtain ⟨s, hs, hsm⟩ := key i.1 i.2 hT bi hbi hcomm3
     refine ⟨s, hs, fun m hm => ?_⟩
-    have hmF : m ∈ F i.1 := commutator_self_le (F i.1) hm
+    have hmF : m ∈ F i.1 := Subgroup.commutator_le_self (F i.1) hm
     have hwm : w * m = m * w := hw m hmF
     calc bi * w * m * (bi * w)⁻¹ = bi * (w * m * w⁻¹) * bi⁻¹ := by group
       _ = bi * m * bi⁻¹ := by rw [hwm]; group

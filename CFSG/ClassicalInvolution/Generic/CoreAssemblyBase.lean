@@ -107,21 +107,53 @@ section Simple
 
 variable [IsSimpleGroup G]
 
-theorem center_eq_bot (hnab : ∃ x y : G, x * y ≠ y * x) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnab
-    have hx : x ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top x
-    exact hxy ((Subgroup.mem_center_iff.mp hx y).symm)
-
-theorem singleton_not_subset_center (hnab : ∃ x y : G, x * y ≠ y * x) {z : G} (hz : z ≠ 1) :
-    ¬ ({z} : Set G) ⊆ Subgroup.center G := by
-  intro h
-  have : z ∈ Subgroup.center G := h (Set.mem_singleton z)
-  rw [center_eq_bot hnab, Subgroup.mem_bot] at this
-  exact hz this
-
 end Simple
 
 end CFSG.ClassicalInvolution.Generic.CoreAssembly
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {Y : Type} [Group Y] {K : Subgroup Y}
+
+public theorem iSup_conjClass_eq (K : Subgroup Y) :
+    (⨆ J ∈ CoreAssembly.conjClass K, J) = ⨆ g : Y, conjSub g K := by
+  apply le_antisymm
+  · refine iSup₂_le fun J hJ => ?_
+    obtain ⟨g, rfl⟩ := hJ
+    exact le_iSup (fun g : Y => conjSub g K) g
+  · exact iSup_le fun g =>
+      le_biSup (fun J => J) (show conjSub g K ∈ CoreAssembly.conjClass K from ⟨g, rfl⟩)
+
+end CFSG.ClassicalInvolution.Q3
+
+namespace CFSG.ClassicalInvolution.Asc77.AscFusion
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {K₀ : Subgroup G}
+
+omit [Finite G] in
+public theorem conjSub_mem_conjClass {X : Subgroup G} (hX : X ∈ CoreAssembly.conjClass K₀) (c : G) :
+    conjSub c X ∈ CoreAssembly.conjClass K₀ := by
+  obtain ⟨g, rfl⟩ := CoreAssembly.single_class K₀ X hX
+  exact ⟨c * g, conjSub_mul c g K₀⟩
+
+end CFSG.ClassicalInvolution.Asc77.AscFusion
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Vtx
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] {K₀ : Subgroup G}
+
+public theorem isPGroup_of_mem_conjClass (h2 : IsPGroup 2 ↥K₀) {J : Subgroup G}
+    (hJ : J ∈ CoreAssembly.conjClass K₀) : IsPGroup 2 ↥J := by
+  obtain ⟨g, rfl⟩ := hJ
+  exact h2.map (MulAut.conj g).toMonoidHom
+
+end CFSG.ClassicalInvolution.Q3.TL4.Vtx

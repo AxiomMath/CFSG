@@ -7,6 +7,8 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.LceSP.Base
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -63,15 +65,8 @@ theorem pc_eq (x : ℕ) : pc x = ∑ j ∈ range 1024, x / 2 ^ j % 2 := by
     simp
   rw [h10, c9, c8, c7, c6, c5, c4, c3, c2, c1, ds_one]
 
-theorem sum_bits_eq_card (x N : ℕ) :
-    ∑ j ∈ range N, x / 2 ^ j % 2 = #((range N).filter (fun j => x.testBit j = true)) := by
-  rw [card_filter]
-  refine sum_congr rfl fun j _ => ?_
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ j) with h | h <;> simp [h]
-
 theorem pc_eq_card (x : ℕ) : pc x = #((range 1024).filter (fun j => x.testBit j = true)) := by
-  rw [pc_eq, sum_bits_eq_card]
+  rw [pc_eq, sum_bits]
 
 theorem pf_xor (a b s : ℕ) : pf (a ^^^ b) s = pf a s ^^^ pf b s := by
   apply Nat.eq_of_testBit_eq
@@ -246,21 +241,6 @@ theorem ycRows_spec {YE NY : ℕ} : ∀ (rows : List (List ℕ)) (i₀ : ℕ), y
       exact ⟨_, this.1, by simpa using this.2⟩
     · have := ycRows_spec rows (i₀ + 1) h.2 k (by simpa using _hk)
       simpa [Nat.add_assoc, Nat.add_comm 1 k] using this
-
-private theorem testBit_of_dyadic {x t : ℕ} (h1 : 2 ^ t ≤ x) (h2 : x < 2 ^ (t + 1)) :
-    x.testBit t = true := Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt h1 h2
-
-private theorem xor_lt_dyadic {x y t : ℕ} (hx : 2 ^ t ≤ x) (hx' : x < 2 ^ (t + 1))
-    (hy : 2 ^ t ≤ y) (hy' : y < 2 ^ (t + 1)) : x ^^^ y < 2 ^ t := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [Nat.testBit_xor]
-  rcases Nat.eq_or_lt_of_le hi with rfl | hi
-  · rw [testBit_of_dyadic hx hx', testBit_of_dyadic hy hy']
-    rfl
-  · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx' (Nat.pow_le_pow_right (by norm_num) hi)),
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le hy' (Nat.pow_le_pow_right (by norm_num) hi))]
-    rfl
 
 theorem ycOK_cover {YE NY : ℕ} {YC : List (List ℕ)} (h : ycOK YE NY YC = true) (hNY : 0 < NY)
     {C : Finset ℕ}

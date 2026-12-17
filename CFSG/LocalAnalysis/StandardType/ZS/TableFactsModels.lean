@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSix
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtTable
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtModelRing
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtTable
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -146,7 +147,7 @@ private lemma tfmd_h3Mats_blockSucc_orth (hp : p ≠ 2) {α : ZMod p} (hα : α 
   have h := tfmd_blockSucc_orth_last K ![1 + α, 1 + α, 1] (1 + α) h3
   simpa using h
 
-private lemma tfmd_h4Mats_orth (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
+public lemma tfmd_h4Mats_orth (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
     ∀ M ∈ h4Mats α,
       M.transpose * Matrix.diagonal ![1 + α, 1 + α, 1, 1 + α, 1] * M =
         Matrix.diagonal ![1 + α, 1 + α, 1, 1 + α, 1] := by
@@ -165,7 +166,7 @@ private lemma tfmd_h4Mats_orth (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α +
     obtain ⟨K, hK, rfl⟩ := hN
     exact tfmd_h3Mats_blockSucc_orth hp hα hK
 
-private lemma tfmd_f4ExtMats_orth (hp : p ≠ 2) :
+public lemma tfmd_f4ExtMats_orth (hp : p ≠ 2) :
     ∀ M ∈ (f4ExtMats : Set (Matrix (Fin 5) (Fin 5) (ZMod p))),
       M.transpose * Matrix.diagonal 1 * M = Matrix.diagonal 1 := by
   intro M hM
@@ -185,16 +186,6 @@ theorem one_add_ne_zero_of_sq_eq {α : ZMod p} (hα : α ^ 2 = α + 1) : 1 + α 
       _ = -1 + 1 := by rw [← hα']; exact hα
       _ = 0 := by ring_nf
   exact one_ne_zero h1
-
-theorem h4Mats_orthogonal (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
-    ∀ M ∈ h4Mats α, M.transpose * Matrix.diagonal ![1 + α, 1 + α, 1, 1 + α, 1] * M =
-      Matrix.diagonal ![1 + α, 1 + α, 1, 1 + α, 1] := by
-  exact tfmd_h4Mats_orth hp hα
-
-theorem f4ExtMats_orthogonal (hp : p ≠ 2) :
-    ∀ M ∈ (f4ExtMats : Set (Matrix (Fin 5) (Fin 5) (ZMod p))),
-      M.transpose * Matrix.diagonal 1 * M = Matrix.diagonal 1 := by
-  exact tfmd_f4ExtMats_orth hp
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
@@ -216,11 +207,6 @@ private lemma tfmd_h3_pair_exists : ∀ j : Fin 15, h3Ord j = 5 →
           reflZ (h3Tab.root k) (h3Tab.coroot k) -
           (4 : ZAl) • (1 : Matrix (Fin 4) (Fin 4) ZAl)) q.1 q.2)) := by
   decide +kernel
-
-open CFSG.StandardType.ZS.PrimModel in
-private lemma tfmd_orderOf_conj (g x : U ≃ₗ[ZMod p] U) :
-    orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (by unfold SemiconjBy; group)).symm
 
 open CFSG.StandardType.ZS.PrimModel in
 private lemma tfmd_h3_pair_orders (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1)

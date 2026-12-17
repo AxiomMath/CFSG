@@ -24,16 +24,16 @@ theorem Em2_apply (k : ℕ) (i j : Ix) :
 theorem E_single (k : ℕ) (hk : k < 72) (p a : Fin e6Data.d) (h : tgt k p = a.val + 1) :
     e6Data.E K k (Finsupp.single p 1) = Finsupp.single a 1 := by
   ext i
-  rw [coe_E k hk, Finsupp.single_eq_pi_single, Matrix.mulVec_single_one]
+  rw [coe_E k hk, Finsupp.coe_single, Matrix.mulVec_single_one]
   simp only [Finsupp.single_apply]
   by_cases hi : a = i
   · subst hi; simp [Em2_apply, h]
   · have : ¬ tgt k p = i.val + 1 := fun h' => hi (Fin.ext (by omega))
-    simp [Em2_apply, this, hi]
+    simp [Em2_apply, this, Ne.symm hi]
 
 theorem E_zero_v0 : e6Data.E K 0 (v0 K) = Finsupp.single (⟨10, by decide⟩ : Fin e6Data.d) 1 := by
   ext i
-  rw [coe_E 0 (by decide), coe_v0, s3K, map_mulVec', Em2_start, Finsupp.single_eq_pi_single]
+  rw [coe_E 0 (by decide), coe_v0, s3K, map_mulVec', Em2_start, Finsupp.coe_single]
   by_cases hi : (⟨10, by decide⟩ : Fin e6Data.d) = i
   · subst hi; simp
   · simp [Ne.symm hi]

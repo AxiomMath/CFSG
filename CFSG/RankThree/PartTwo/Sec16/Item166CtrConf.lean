@@ -121,7 +121,7 @@ private theorem mem_thetaComponentsIn_of_le_of_le {H : Subgroup G} {J X : Subgro
     have h := CFSG.Assembly.isSubnormal_iff_open.mp
       (CFSG.Assembly.IsSubnormal.inf_of_le hsubH hXH)
     rwa [inf_eq_left.mpr hJX] at h
-  have hperfJ : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hJ
+  have hperfJ : Group.IsPerfect ↥J := Sec18.isPerfect_of_mem_thetaComponentsIn189 hJ
   have hε := Subgroup.subgroupOfEquivOfLe hJX
   have hperf : Group.IsPerfect ↥(J.subgroupOf X) := by
     have := hperfJ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC17
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,19 +66,6 @@ theorem q13b_mem_closure_pair {a b x : G} (ha : a * a = 1) (hb : b * b = 1)
     rcases hx with rfl | rfl | rfl | rfl <;>
       simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
 
-omit [Finite G] in
-theorem q13b_mem_zpowers_sq {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    simpa [pow_two] using hz
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
 theorem q13b_normal_meets_center {𝒮 F : Subgroup G} (h𝒮 : IsPGroup 2 𝒮) (hF : NormalIn F 𝒮)
     (hne : F ≠ ⊥) : ∃ c ∈ F, c ≠ 1 ∧ c ∈ 𝒮 ⊓ centralizer ((𝒮 : Subgroup G) : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -111,20 +99,6 @@ theorem q13b_normal_meets_center {𝒮 F : Subgroup G} (h𝒮 : IsPGroup 2 𝒮)
       (Subgroup.mem_center_iff.mp (Subgroup.mem_inf.mp c'.2).2) ⟨s, hs⟩
     exact congrArg Subtype.val hcomm
   exact ⟨(c'.1 : G), hc'F, hc'1, Subgroup.mem_inf.mpr ⟨c'.1.2, hc'cent⟩⟩
-
-private theorem q13b_om_not_comm_t (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    om * t ≠ t * om := by
-  intro hc
-  have homt : om * t = t * tau * om := by
-    calc om * t = (om * t * om⁻¹) * om := by group
-      _ = (t * tau) * om := by rw [h.t_om]
-  have h2 : tau * om = 1 * om := by
-    apply mul_left_cancel (a := t)
-    calc t * (tau * om) = t * tau * om := by group
-      _ = om * t := homt.symm
-      _ = t * om := hc
-      _ = t * (1 * om) := by group
-  exact q13b_tau_ne_one h (mul_right_cancel h2)
 
 theorem q13b_Z_eq (h : Q13Om t L S x₁ x₂ lam rho tau om) {𝒮 : Subgroup G}
     (h𝒮 : IsPGroup 2 𝒮) (hU : ctxU t tau x₁ x₂ lam ≤ 𝒮) :
@@ -176,7 +150,7 @@ theorem q13b_Z_eq (h : Q13Om t L S x₁ x₂ lam rho tau om) {𝒮 : Subgroup G}
   have hnorm : NormalIn 𝒮 𝒮 :=
     ⟨le_rfl, fun g hg k hk => 𝒮.mul_mem (𝒮.mul_mem hg hk) (𝒮.inv_mem hg)⟩
   obtain ⟨c, _, hc1, hcZ⟩ := q13b_normal_meets_center h𝒮 hnorm hne
-  rcases q13b_mem_zpowers_sq hz2 (hZle hcZ) with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (hZle hcZ) with h1 | h1
   · exact absurd h1 hc1
   · rw [← h1]; exact hcZ
 
@@ -192,7 +166,7 @@ theorem q13b_z_mem_of_normal (h : Q13Om t L S x₁ x₂ lam rho tau om) {𝒮 F 
     (x₁ * x₂) ^ 2 ∈ F := by
   obtain ⟨c, hcF, hc1, hcZ⟩ := q13b_normal_meets_center h𝒮 hF hne
   rw [q13b_Z_eq h h𝒮 hU] at hcZ
-  rcases q13b_mem_zpowers_sq (q13b_z_facts h).2 hcZ with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (q13b_z_facts h).2 hcZ with h1 | h1
   · exact absurd h1 hc1
   · rw [← h1]; exact hcF
 

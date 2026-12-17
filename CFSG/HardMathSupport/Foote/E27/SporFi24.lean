@@ -24,7 +24,6 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import Certificates.Certificate1016Base
 
 public section
 
@@ -265,13 +264,10 @@ end Certificate
 section Kill
 
 
-theorem finite_Fi24 : Finite NativeSporadic.Fi24prime :=
-  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_Fi24prime]; norm_num)
-
 theorem factorization_card_Fi24 : (Nat.card NativeSporadic.Fi24prime).factorization 3 = 16 := by
   rw [CFSG.Sporadic.Fi24.card_Fi24prime,
     show (1255205709190661721292800 : ℕ) = 3 ^ 16 * 29159148014796800 by norm_num,
-    Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

@@ -8,6 +8,7 @@ import CFSG.Timmesfeld.Orders.Exceptional
 import CFSG.Assembly.OrderReductions.OrderParity
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Open.OrderForm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,7 +68,7 @@ theorem two_dvd_card_of_lieModel_twistedF4 {S : Type} [Group S] [Finite S] [Nont
   have hr := (LieModel.reeTitsModel h (by decide)).2
   obtain ⟨-, -, -, -, -, hiso⟩ := CFSG.LieType.Ree.ReeTag.large_Ree_model_Schreier S 2 f hr
   obtain ⟨-, a, rfl, K, _, _, hK, he⟩ := hr
-  have : CharP K 2 := CFSG.ASVolI.ChIJK.burnsideI2BN_charP_of_card Nat.prime_two (by omega) hK
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two (by omega) hK
   have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := ‹CharP K 2›
   obtain ⟨e⟩ := hiso a K rfl hK he
   by_contra h2

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Card
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Bridge
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Out
 public import CFSG.LocalAnalysis.RankThreeTheoremC.NormalPlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -15,22 +18,6 @@ section Basic
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} [L.Normal] {z g : Y}
   {D : Subgroup Y}
-
-theorem I294Cross.le_normalizer_inf_normal {Y : Type*} [Group Y] (Q L : Subgroup Y) [L.Normal] :
-    Q ≤ normalizer ((Q ⊓ L : Subgroup Y) : Set Y) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · rintro ⟨hnQ, hnL⟩
-    exact ⟨Q.mul_mem (Q.mul_mem hy hnQ) (Q.inv_mem hy),
-      (inferInstance : L.Normal).conj_mem n hnL y⟩
-  · rintro ⟨hnQ, hnL⟩
-    refine ⟨?_, ?_⟩
-    · have := Q.mul_mem (Q.mul_mem (Q.inv_mem hy) hnQ) hy
-      simpa [mul_assoc] using this
-    · have := (inferInstance : L.Normal).conj_mem _ hnL y⁻¹
-      simpa [mul_assoc] using this
 
 theorem I294Cfg.isPGroup_plane (h : I294Cfg p L z g D) : IsPGroup p D := by
   have := Fact.mk h.prime
@@ -98,7 +85,7 @@ theorem I294Cfg.not_isMulCommutative_inf (h : I294Cfg p L z g D) (hDL : D ≤ L)
   have h2 : (P : Subgroup Y) ⊓ L = D := le_antisymm h1 (le_inf hDP hDL)
   refine h.not_le_normalizer hDP ?_
   rw [← h2]
-  exact I294Cross.le_normalizer_inf_normal (P : Subgroup Y) L
+  exact le_normalizer_inf_normal (P : Subgroup Y) L
 
 theorem I294Cfg.pRank_normal_le_three (h : I294Cfg p L z g D) :
     CFSG.Open.pRank p (⊤ : Subgroup ↥L) ≤ 3 := by
@@ -138,7 +125,7 @@ theorem I294Cfg.le_of_pAut_inner (h : I294Cfg p L z g D)
   have h2 : MulAut.conjNormal (H := L) (l : Y) = MulAut.conjNormal (H := L) y := by
     rw [MulAut.conjNormal_val]
     exact hl
-  have h3 : (l : Y) = y := i294_conjNormal_injective h.cent h2
+  have h3 : (l : Y) = y := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective h.cent h2
   rw [← h3]
   exact l.2
 

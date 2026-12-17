@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TWT8V
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,17 +24,17 @@ theorem plane_aniso_of_orth (h2 : (2 : K) ≠ 0) {u v : V} (huv : polar Q u v = 
       ¬ HasSingularVector Q (Submodule.span K {u, v}) := by
   have hQ2 : ∀ s t : K, Q (s • u + t • v) = s ^ 2 * a + t ^ 2 * b := by
     intro s t
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, polar_smul_left_eq,
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_left_eq,
       polar_smul_right_eq, huv, hQu, hQv]
     ring
   have hind : ∀ s t : K, s • u + t • v = 0 → s = 0 ∧ t = 0 := by
     intro s t h
     have h1 : polar Q u (s • u + t • v) = 0 := by rw [h, polar_zero_right]
     have h3 : polar Q v (s • u + t • v) = 0 := by rw [h, polar_zero_right]
-    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, huv, polar_self_eq_two_mul,
+    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, huv, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       hQu] at h1
     rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, polar_comm Q v u, huv,
-      polar_self_eq_two_mul, hQv] at h3
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQv] at h3
     refine ⟨?_, ?_⟩
     · have : s * (2 * a) = 0 := by linear_combination h1
       exact (mul_eq_zero.mp this).resolve_right (mul_ne_zero h2 ha)
@@ -69,7 +70,7 @@ theorem plane_aniso_of_orth (h2 : (2 : K) ≠ 0) {u v : V} (huv : polar Q u v = 
       linear_combination -hQx
 
 theorem Q_e_add_smul_f (P : HypPair Q) (t : K) : Q (P.e + t • P.f) = t := by
-  rw [QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq, P.Q_e, P.Q_f, P.polar_ef]
+  rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq, P.Q_e, P.Q_f, P.polar_ef]
   ring
 
 theorem polar_e_add_smul_f (P : HypPair Q) (s t : K) :
@@ -191,7 +192,7 @@ theorem polarNondegOn_of_aniso (h2 : (2 : K) ≠ 0) {P : Submodule K V}
   apply hs
   refine ⟨x, hx, hx0, ?_⟩
   have h1 := h x hx
-  rw [polar_self_eq_two_mul] at h1
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h1
   exact (mul_eq_zero.mp h1).resolve_left h2
 
 end Planes

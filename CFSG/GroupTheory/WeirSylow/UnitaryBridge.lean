@@ -105,7 +105,7 @@ theorem mem_stdHermIsom_iff (g : (Fin n → L) ≃ₗ[L] (Fin n → L)) :
       (B := ((stdHerm h n).comp g.toLinearMap).compl₂ g.toLinearMap) (B' := stdHerm h n)
       fun j k => by
         simp only [Pi.basisFun_apply, LinearMap.compl₂_apply, LinearMap.comp_apply,
-          LinearEquiv.coe_coe]
+          LinearEquiv.coe_toLinearMap]
         rw [hentry, hAq, stdHerm_single, Matrix.one_apply]
     have := congrArg (fun B : (Fin n → L) →ₛₗ[h.bar] (Fin n → L) →ₗ[L] L => B x y) hB
     simpa using this
@@ -263,9 +263,9 @@ theorem exists_injective_isom_statedGU {q : ℕ} (hq : q = p₀ ^ f) [Finite L]
     have := LinearMap.ext_basis e e
       (B := ((stdHerm h n).comp e.equivFun.toLinearMap).compl₂ e.equivFun.toLinearMap) (B' := B)
       fun i j => by
-        simp only [LinearMap.compl₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.compl₂_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
         rw [Module.Basis.equivFun_apply, Module.Basis.equivFun_apply, Module.Basis.repr_self,
-          Module.Basis.repr_self, Finsupp.single_eq_pi_single, Finsupp.single_eq_pi_single,
+          Module.Basis.repr_self, Finsupp.coe_single, Finsupp.coe_single,
           stdHerm_single, he]
     intro x y
     have h' := congrArg (fun C : S.V →ₛₗ[h.bar] S.V →ₗ[L] L => C x y) this
@@ -285,3 +285,18 @@ theorem exists_injective_isom_statedGU {q : ℕ} (hq : q = p₀ ^ f) [Finite L]
 end Spaces
 
 end CFSG.GroupTheory.WeirSylow
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open scoped Matrix
+open CFSG.GroupTheory.WeirSylow
+open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
+variable {L : Type} [Field L] [Finite L] {ℓ : ℕ} {f : ℕ}
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.famU_field (hL : Nat.card L = (ℓ ^ f) ^ 2) :
+    ∃ f', ℓ ^ f = ringChar L ^ f' ∧ UnitaryFieldData (ringChar L) f' L := by
+  have := Fintype.ofFinite L
+  exact exists_unitaryFieldData L (by rw [Fintype.card_eq_nat_card]; exact hL)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis

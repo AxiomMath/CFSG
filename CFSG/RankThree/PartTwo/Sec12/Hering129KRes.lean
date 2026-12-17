@@ -9,6 +9,7 @@ import CFSG.CGT.PushingUpLit.Transport
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_quotTheta_resCent_equiv {G : Type} [Group G] [Finite G] {Y : Subg
   have hIY : I ≤ Y := (resCent_le Y c).trans inf_le_left
   set Î := resCent (⊤ : Subgroup (↥Y ⧸ N)) (π c₀) with hÎdef
   have hQÎ : CFSG.IsQuasisimple ↥Î := isQuasisimple_of_isSLThreePiAt hI hm
-  have hZÎ : Nat.card (Subgroup.center ↥Î) = 3 := card_center_eq_three_of_isSLThreePi ⟨m, hI⟩
+  have hZÎ : Nat.card (Subgroup.center ↥Î) = 3 := Sec13.card_center_of_isSLThreePi ⟨m, hI⟩
   set R := inSubgroup perfectResidual (Subgroup.centralizer ({c₀} : Set ↥Y)) with hR
   have hIR : I = R.map Y.subtype := resCent_eq_map Y hcY
   have hRÎ : R.map π = Î := map_resCent_quot N hθ3 hc₀3
@@ -137,7 +138,7 @@ theorem false_of_threeA_image {X Q : Type} [Group X] [Finite X] [Group Q]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := resCent (⊤ : Subgroup Q) z with hC
   have hQ := isQuasisimple_of_isSLThreePiAt hz hm
-  have hZ3 : Nat.card (Subgroup.center ↥C) = 3 := card_center_eq_three_of_isSLThreePi ⟨m, hz⟩
+  have hZ3 : Nat.card (Subgroup.center ↥C) = 3 := Sec13.card_center_of_isSLThreePi ⟨m, hz⟩
   have : Group.IsPerfect X := hXp
   have hPperf : Group.IsPerfect φ.range :=
     Group.IsPerfect.ofSurjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
@@ -154,7 +155,7 @@ theorem false_of_threeA_image {X Q : Type} [Group X] [Finite X] [Group Q]
     rw [h, Subgroup.mem_bot] at this
     have := congrArg Subtype.val this
     exact Subgroup.mem_bot.mpr this
-  have htop := Sec11.FieldCentRigid82.eq_top_of_isSubnormal_of_isQuasisimple hQ hsub hP'perf hP'ne
+  have htop := PartOne.eq_top_of_isSubnormal_perfect_of_quasisimple hQ hsub hP'perf hP'ne
   let φ' : X →* ↥C := φ.codRestrict C (fun x => hPz ⟨x, rfl⟩)
   have hφ' : Function.Surjective φ' := by
     intro q

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceDefs
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Items
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDefs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.StandardType.LieKnownR2.Short
 
 open CFSG.Open CFSG.StandardType CFSG.LieType.Universal
 open scoped commutatorElement
-
-theorem mem_ggCenterOf_iff {G : Type} [Group G] (Y : Subgroup G) (x : G) :
-    x ∈ ggCenterOf Y ↔ x ∈ Y ∧ ∀ y ∈ Y, y * x = x * y := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, fun y hy => congrArg Subtype.val ((Subgroup.mem_center_iff.mp hz) ⟨y, hy⟩)⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (h y y.2), rfl⟩
 
 theorem itemOne_of_core
     {U X : Type} [Group U] [Group X] [Finite X] {ψ : U →* X}
@@ -28,7 +21,7 @@ theorem itemOne_of_core
       (Rr.map ψ ⊔ Rm.map ψ) = ψ.range := by
   rw [← Subgroup.map_sup]
   exact pCoreOf_range_inf_normalizer_sup_eq_range hker hodd hRr
-    (GGRootNorm.isPGroup_pCoreOf _) (GGRootNorm.pCoreOf_le _)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup _) (RCKC1.rckGL1_pCoreOf_le _)
     (GGRootNorm.le_normalizer_pCoreOf _) hcore
 
 theorem itemFour_of_core

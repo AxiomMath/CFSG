@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec8Natural
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -11,13 +14,6 @@ open scoped commutatorElement
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
 namespace Sec9
-
-theorem commutatorElement_mul_right_of_commute {z n n' : G} (h : Commute n ⁅z, n'⁆) :
-    ⁅z, n * n'⁆ = ⁅z, n⁆ * ⁅z, n'⁆ := by
-  have h' : n * ⁅z, n'⁆ * n⁻¹ = ⁅z, n'⁆ := by rw [h.eq, mul_inv_cancel_right]
-  calc ⁅z, n * n'⁆ = ⁅z, n⁆ * (n * ⁅z, n'⁆ * n⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅z, n⁆ * ⁅z, n'⁆ := by rw [h']
 
 theorem exists_commuting_of_le_M (h : Hyp G R) {A P₁ P₂ Z : Subgroup G} (hA : A ∈ R)
     (hP₁ : P₁ ∈ R) (hP₂ : P₂ ∈ lambdaSet R P₁) (hℓ : P₁ ⊔ P₂ ≤ M R A) (hZ : Z ∈ R)
@@ -37,7 +33,7 @@ theorem exists_commuting_of_le_M (h : Hyp G R) {A P₁ P₂ Z : Subgroup G} (hA 
       map_one' := by simp
       map_mul' := fun n n' => by
         change ⁅z, (n : G) * n'⁆ = ⁅z, (n : G)⁆ * ⁅z, (n' : G)⁆
-        exact commutatorElement_mul_right_of_commute
+        exact Quasithin.F112R.St84.commutatorElement_mul_right_eq
           ((hcen _ (hmemA n' n'.2) n (hℓ n.2)).symm) }
   have hrange : f.range ≤ A := by
     rintro _ ⟨n, rfl⟩

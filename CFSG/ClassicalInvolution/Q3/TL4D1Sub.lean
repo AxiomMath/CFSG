@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,12 +11,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Q3.TC.Thin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_of_normal_subgroupOf {H K : Subgroup G} (hHK : H ≤ K)
-    (hN : (H.subgroupOf K).Normal) {k : G} (hk : k ∈ K) {h : G} (hh : h ∈ H) :
-    k * h * k⁻¹ ∈ H :=
-  (Subgroup.normal_subgroupOf_iff hHK).mp hN h k hh hk
 
 omit [Finite G] in
 theorem le_pCore_of_isSubnormal {p : ℕ} {W : Subgroup G} (hW : W.IsSubnormal)
@@ -36,9 +31,9 @@ theorem le_pCore_of_isSubnormal {p : ℕ} {W : Subgroup G} (hW : W.IsSubnormal)
     refine hPC.trans (ih ((Subgroup.map_subtype_le _).trans hHK) ?_ (pCore_isPGroup.map _))
     rintro k hk _ ⟨c, hc, rfl⟩
     let e : ↥H ≃* ↥H :=
-      { toFun := fun h => ⟨k * h * k⁻¹, conj_mem_of_normal_subgroupOf hHK hN hk h.2⟩
+      { toFun := fun h => ⟨k * h * k⁻¹, CFSG.conj_mem_of_normal_subgroupOf hHK hN hk h.2⟩
         invFun := fun h => ⟨k⁻¹ * h * k, by
-          simpa using conj_mem_of_normal_subgroupOf hHK hN (K.inv_mem hk) h.2⟩
+          simpa using CFSG.conj_mem_of_normal_subgroupOf hHK hN (K.inv_mem hk) h.2⟩
         left_inv := fun h => Subtype.ext (by simp [mul_assoc])
         right_inv := fun h => Subtype.ext (by simp [mul_assoc])
         map_mul' := fun a b => Subtype.ext (by simp [mul_assoc]) }
@@ -46,12 +41,6 @@ theorem le_pCore_of_isSubnormal {p : ℕ} {W : Subgroup G} (hW : W.IsSubnormal)
       rw [← pCore_map_iso p e]
       exact ⟨c, hc, rfl⟩
     exact ⟨e c, hmem, rfl⟩
-
-omit [Finite G] in
-theorem isSubnormal_open {W : Subgroup G} (hW : W.IsSubnormal) : CFSG.Open.IsSubnormal W ⊤ := by
-  induction hW with
-  | top => exact CFSG.Open.IsSubnormal.refl _
-  | step H K hHK _ hN ih => exact CFSG.Open.IsSubnormal.step hHK hN ih
 
 theorem oddCore_eq_bot_of_isSubnormal (hO : classicalInvolutionOddCore G = ⊥) {W : Subgroup G}
     (hW : W.IsSubnormal) : classicalInvolutionOddCore ↥W = ⊥ :=
@@ -102,7 +91,7 @@ theorem mem_of_odd_of_mem_sup {W Q : Subgroup G} (hW : W.IsSubnormal) (hQn : Q.N
       rw [this]
       exact K.mul_mem (K.inv_mem (hHK hh)) hgK
     have hqn : ∀ n : ℕ, ∀ x ∈ H, q ^ n * x * (q ^ n)⁻¹ ∈ H := fun n x hx =>
-      conj_mem_of_normal_subgroupOf hHK hN (K.pow_mem hqK n) hx
+      CFSG.conj_mem_of_normal_subgroupOf hHK hN (K.pow_mem hqK n) hx
     obtain ⟨h', hh', he⟩ := exists_pow_mul_eq hqn hh (orderOf (h * q))
     rw [pow_orderOf_eq_one] at he
     have hqo : q ^ orderOf (h * q) ∈ H := by

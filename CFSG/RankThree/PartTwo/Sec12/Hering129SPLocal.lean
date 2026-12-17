@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Schur.Defs
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,16 +25,6 @@ section Local
 
 variable {W : Type} [Group W] [Finite W]
 
-theorem center_eq_bot_of_simple_nonabelian {Q : Type} [Group Q] (hQs : IsSimpleGroup Q)
-    (hQn : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  have := hQs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hQn
-    have : a ∈ Subgroup.center Q := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.mp this b).symm)
-
 theorem psi_central_eq_one {P Q : Type} [Group P] [Group Q] (hQs : IsSimpleGroup Q)
     (hQn : ∃ a b : Q, a * b ≠ b * a) (ψ : P →* Q) (hψ : Function.Surjective ψ) {z : P}
     (hz : z ∈ Subgroup.center P) : ψ z = 1 := by
@@ -42,7 +33,7 @@ theorem psi_central_eq_one {P Q : Type} [Group P] [Group Q] (hQs : IsSimpleGroup
     intro g
     obtain ⟨y, rfl⟩ := hψ g
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz y)]
-  rw [center_eq_bot_of_simple_nonabelian hQs hQn] at h1
+  rw [center_eq_bot_of_simple' hQs hQn] at h1
   exact h1
 
 theorem card_eq_ker_mul {P Q : Type} [Group P] [Group Q] (ψ : P →* Q)
@@ -56,7 +47,7 @@ theorem false_of_threeA {C : Subgroup W} (hCq : CFSG.IsQuasisimple ↥C)
     (hsub : (P.subgroupOf C).IsSubnormal) (hPp : Group.IsPerfect P) {Q : Type} [Group Q]
     (hQs : IsSimpleGroup Q) (hQn : ∃ a b : Q, a * b ≠ b * a) (ψ : P →* Q)
     (hψ : Function.Surjective ψ) (hψker : ¬ 3 ∣ Nat.card ψ.ker) : False := by
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hCq hsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hCq hsub with h | h
   ·
     have hPC : P = C := by
       apply le_antisymm hP

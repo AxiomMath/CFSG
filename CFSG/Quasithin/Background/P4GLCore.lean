@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -13,8 +14,6 @@ variable {m : ℕ}
 abbrev Mt (m : ℕ) := Matrix (Fin (m + 3)) (Fin (m + 3)) (ZMod 2)
 
 abbrev Gm (m : ℕ) := GL (Fin (m + 3)) (ZMod 2)
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
 
 theorem zmod2_mul_eq_one (a b : ZMod 2) (h : a * b = 1) : a = 1 ∧ b = 1 := by
   revert a b; decide

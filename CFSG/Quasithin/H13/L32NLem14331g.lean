@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NLem14331f
 public import CFSG.Quasithin.Background.F6Cat
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.A5Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 
 namespace L14331
-
-theorem map_pCoreOf_subgroupOf' {G : Type*} [Group G] {I X : Subgroup G} (hXI : X ≤ I) :
-    (pCoreOf 2 (X.subgroupOf I)).map I.subtype = pCoreOf 2 X := by
-  set e : ↥(X.subgroupOf I) ≃* ↥X := Subgroup.subgroupOfEquivOfLe hXI
-  have h := CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← h, Subgroup.map_map]
-  rfl
 
 end L14331
 
@@ -172,7 +165,7 @@ theorem caseI_le_centralizer (X : CaseI T L V g D e) :
   have hP : p128 T L V ≤ Subgroup.centralizer ({e} : Set G) := by
     intro p hp
     have hpN : p ∈ Subgroup.normalizer (centerOf (i128 T L V (fsuV1 T V)) : Set G) :=
-      L14332.normalizer_le_normalizer_centerOf _ (le_normalizer_conjClosure _ _ hp)
+      normalizer_le_normalizer_centerOf_self _ (le_normalizer_conjClosure _ _ hp)
     have hpe : p * e * p⁻¹ ∈ centerOf (i128 T L V (fsuV1 T V)) :=
       (Subgroup.mem_normalizer_iff.mp hpN e).mp X.he
     have hne : p * e * p⁻¹ ≠ 1 := by
@@ -180,7 +173,7 @@ theorem caseI_le_centralizer (X : CaseI T L V g D e) :
       apply X.he1
       calc e = p⁻¹ * (p * e * p⁻¹) * p := by group
         _ = 1 := by rw [h1]; group
-    rcases eq_one_or_eq_of_card_two h2 X.he X.he1 hpe with h | h
+    rcases eq_one_or_eq_of_mem_of_card_eq_two h2 X.he X.he1 hpe with h | h
     · exact absurd h hne
     · rw [Subgroup.mem_centralizer_singleton_iff]
       calc p * e = p * e * p⁻¹ * p := by group
@@ -263,7 +256,7 @@ theorem caseI_f618 (hF618 : F6.TheoremF618Cat) (X : CaseI T L V g D e) :
     have hcomm : u * (g⁻¹ * z * g) * u⁻¹ * (g⁻¹ * z * g)⁻¹ = 1 := by
       rw [← Subgroup.mem_centralizer_iff.mp (hUC hu) _ C.a_mem]
       group
-    have h0 := (D.B_spec u hu _ (V_le_U C.a_V)).mpr hcomm
+    have h0 := (D.B_spec u hu _ (L1447.V_le_U C.a_V)).mpr hcomm
     rw [h0] at hua
     exact zero_ne_one hua
 

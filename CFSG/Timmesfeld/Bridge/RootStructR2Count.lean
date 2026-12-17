@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Incidence
 public import CFSG.Timmesfeld.Bridge.RootStructR2Orbit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem ncard_biUnion_eq_mul {ι α : Type*} [Finite α] {t : Set ι} (ht : t.Finite)
-    {s : ι → Set α} (hd : t.PairwiseDisjoint s) {m : ℕ} (hm : ∀ i ∈ t, (s i).ncard = m) :
-    (⋃ i ∈ t, s i).ncard = t.ncard * m := by
-  rw [ht.ncard_biUnion (fun _ _ => Set.toFinite _) hd, finsum_mem_congr rfl hm,
-    finsum_mem_eq_finite_toFinset_sum _ ht, Finset.sum_const, smul_eq_mul,
-    ← Set.ncard_eq_toFinset_card t ht]
 
 @[expose] def pointLines (D : Set G) (C : Subgroup G) : Set (Subgroup G) :=
   {L | ∃ c ∈ D, C = rootGroup D c ∧ L ∈ rootLines D c}
@@ -106,7 +101,7 @@ theorem LineSetting.ncard_offPoints (hL : LineSetting G D) {Q : ℕ}
     exact ncard_linePoints_diff h hc hs heD hb heb hebD hbT
   have hcnt : (rootLines D e \ {L}).ncard = Q := by
     rw [Set.ncard_sdiff_singleton_of_mem hLe, hQ e heD, Nat.add_sub_cancel]
-  rw [ncard_biUnion_eq_mul (α := Subgroup G) (Set.toFinite _) hdisj hpiece, hcnt]
+  rw [ncard_biUnion_const (α := Subgroup G) (Set.toFinite _) hdisj hpiece, hcnt]
 
 section Paths
 
@@ -189,7 +184,7 @@ theorem LineSetting.ncard_pathPoints (hL : LineSetting G D) (hAll : AllLinesTI D
     obtain ⟨e, he, rfl, hce, hceD, heT, -⟩ := (mem_offPoints_iff h hc hs hcD hTc).1 hE
     rw [hL.ncard_offPoints hQ he (mem_rootLines_of_mem h hc hs hcD he hce hceD heT he
       (right_mem_line he)), card_rootGroup_eq hclass he hcD]
-  rw [pathPoints, ncard_biUnion_eq_mul (α := Subgroup G) (Set.toFinite _) hdisj hpiece,
+  rw [pathPoints, ncard_biUnion_const (α := Subgroup G) (Set.toFinite _) hdisj hpiece,
     hL.ncard_offPoints hQ hcD hTc]
 
 theorem gatedPoints_eq_biUnion (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
@@ -219,7 +214,7 @@ theorem gatedPoints_eq_biUnion (h : Hyp G D) (hc : RootClosure D) (hs : SpecialC
     obtain ⟨hac, hacD, hcTa, hTeq⟩ := collinear_of_mem_rootLines h hc hs ha hcD hT hcT hca
     have hG := GateConfig.of h hc hs hconn hAll ha hx hcD hac hacD hopp.1 hopp.2 h4
     have hTc := mem_rootLines_of_mem_rootLines h hc hs ha hT hcD hcT
-    have hxc : ¬ Commute x c := not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hx)
+    have hxc : ¬ Commute x c := Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hx)
       (hD.mul_self_eq_one hcD) h4
     refine ⟨rootGroup D c, ⟨⟨c, hcD, hcT, rfl⟩, hca⟩, (mem_pathPoints_iff h hc hs hcD hTc).2
       ⟨_, hG.heD, x, hx, rfl, hG.hce, hG.hceD, fun h' => hG.hcTe (mem_rootSet_comm hcD h'),
@@ -302,7 +297,7 @@ theorem LineSetting.ncard_gatedPoints (hL : LineSetting G D) (hAll : AllLinesTI 
     rw [hL.ncard_pathPoints hAll hQ hcD (mem_rootLines_of_mem_rootLines h hc hs ha hT hcD hcT),
       card_rootGroup_eq hclass hcD ha]
   rw [gatedPoints_eq_biUnion h hc hs hL.conn hAll ha hT,
-    ncard_biUnion_eq_mul (α := Subgroup G) (Set.toFinite _) hdisj hpiece,
+    ncard_biUnion_const (α := Subgroup G) (Set.toFinite _) hdisj hpiece,
     ncard_linePoints_diff h hc hs ha hb hab habD hbT]
 
 theorem LineSetting.ncard_oneOmega_mul (hL : LineSetting G D) (hAll : AllLinesTI D) {Q k : ℕ}
@@ -319,7 +314,7 @@ theorem LineSetting.ncard_oneOmega_mul (hL : LineSetting G D) (hAll : AllLinesTI
   set P : Set (Subgroup G × Subgroup G) := ⋃ T ∈ rootLines D a, gatedPoints D a T ×ˢ {T}
     with hP
   have h1 : P.ncard = (Q + 1) * N := by
-    rw [hP, ncard_biUnion_eq_mul (α := Subgroup G × Subgroup G) (Set.toFinite _) ?_ ?_, hQ a ha]
+    rw [hP, ncard_biUnion_const (α := Subgroup G × Subgroup G) (Set.toFinite _) ?_ ?_, hQ a ha]
     · intro T₁ _ T₂ _ hne
       refine Set.disjoint_left.2 fun p hp₁ hp₂ => hne ?_
       exact (Set.mem_singleton_iff.1 (Set.mem_prod.1 hp₁).2).symm.trans
@@ -351,7 +346,7 @@ theorem LineSetting.ncard_oneOmega_mul (hL : LineSetting G D) (hAll : AllLinesTI
     · rintro ⟨B', hB', rfl, hT, hB⟩
       exact ⟨T, hT, hB, rfl⟩
   have h2 : P.ncard = (oneOmega D a).ncard * k := by
-    rw [hPeq, ncard_biUnion_eq_mul (α := Subgroup G × Subgroup G) (Set.toFinite _) ?_ ?_]
+    rw [hPeq, ncard_biUnion_const (α := Subgroup G × Subgroup G) (Set.toFinite _) ?_ ?_]
     · intro B₁ _ B₂ _ hne
       refine Set.disjoint_left.2 fun p hp₁ hp₂ => hne ?_
       exact (Set.mem_singleton_iff.1 (Set.mem_prod.1 hp₁).1).symm.trans
@@ -380,7 +375,7 @@ theorem map_conj_mem_gatedLines (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
   obtain ⟨hL, p, hp, hpL, h4⟩ := hL
   refine ⟨map_conj_mem_rootLines_conj hclass hL g, g * p * g⁻¹, conj_mem_of_isClass hclass g hp,
     ⟨p, hpL, rfl⟩, ?_⟩
-  rw [show g * x * g⁻¹ * (g * p * g⁻¹) = g * (x * p) * g⁻¹ by group, orderOf_conj_eq]
+  rw [show g * x * g⁻¹ * (g * p * g⁻¹) = g * (x * p) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
   exact h4
 
 theorem ncard_gatedLines_le_conj [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
@@ -406,7 +401,7 @@ theorem ncard_gatedLines_eq {G : Type} [Group G] {D : Set G} (h : Hyp G D) (hc :
     exact fun h' => ha'x' ((Commute.conj_iff g).1 h')
   have hodday : Odd (orderOf (a * y)) := by
     rw [← hg, hy, show g * a' * g⁻¹ * (g * x' * g⁻¹) = g * (a' * x') * g⁻¹ by group,
-      orderOf_conj_eq]
+      Monster.GMS.orderOf_conj_aux]
     exact hodda'x'
   have hy1 : OneOpposite D a y := by
     obtain ⟨e, he, ha'e, ha'eD, h4⟩ := hx'1
@@ -414,7 +409,7 @@ theorem ncard_gatedLines_eq {G : Type} [Group G] {D : Set G} (h : Hyp G D) (hc :
     · rw [← hg]; exact (Commute.conj_iff g).2 ha'e
     · rw [← hg, show g * a' * g⁻¹ * (g * e * g⁻¹) = g * (a' * e) * g⁻¹ by group]
       exact conj_mem_of_isClass hclass g ha'eD
-    · rw [hy, show g * x' * g⁻¹ * (g * e * g⁻¹) = g * (x' * e) * g⁻¹ by group, orderOf_conj_eq]
+    · rw [hy, show g * x' * g⁻¹ * (g * e * g⁻¹) = g * (x' * e) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
       exact h4
   have h1 : (gatedLines D a' x').ncard = (gatedLines D a y).ncard := by
     refine le_antisymm ?_ ?_

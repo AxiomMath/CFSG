@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs2
 public import CFSG.Quasithin.EmptyFaithful.S153E55B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,18 +18,6 @@ namespace S153E56a
 section Counting
 
 variable {G : Type} [Group G]
-
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hBN : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hBN
-  have h2 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h3 := Subgroup.relIndex_mul_card A B
-  have h4 : A ⊓ (B ⊔ A) = A := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [sup_comm] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
 
 theorem card_multiplicative_fun (s : ℕ) :
     Nat.card (Multiplicative (Fin s → Fin 2 → ZMod 2)) = 2 ^ (2 * s) := by
@@ -57,7 +48,7 @@ theorem card_P_of_pdecomp [Finite G] {I P V N₁ N₂ P₁ P₂ : Subgroup G}
     Nat.card P = Nat.card V * 2 ^ (4 * s) := by
   have hN : P₁ ≤ Subgroup.normalizer (P₂ : Set G) :=
     (h.P₁_le_P.trans h.P_le_I).trans h.I_le_normalizer_P₂
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
   rw [sup_comm, h.sup, inf_comm, h.inf, h₁, h₂] at h1
   have hV : 0 < Nat.card V := Nat.card_pos
   have h3 : (2 : ℕ) ^ (4 * s) = 2 ^ (2 * s) * 2 ^ (2 * s) := by
@@ -67,13 +58,6 @@ theorem card_P_of_pdecomp [Finite G] {I P V N₁ N₂ P₁ P₂ : Subgroup G}
   rw [h1, h3]
   ring
 
-theorem le_of_prod {P W W' : Subgroup G} (hprod : (P : Set G) = (W : Set G) * (W' : Set G)) :
-    W' ≤ P := by
-  intro x hx
-  have : x ∈ (W : Set G) * (W' : Set G) := ⟨1, W.one_mem, x, hx, one_mul x⟩
-  rw [← hprod] at this
-  exact this
-
 theorem card_W_sq {U P : Subgroup G} {g : G}
     (hprod : (P : Set G) = ((U ⊓ P : Subgroup G) : Set G) * (conjSubgroup (U ⊓ P) g : Set G))
     (hWg : conjSubgroup (U ⊓ P) g ≤ Subgroup.normalizer (U : Set G)) :
@@ -81,11 +65,11 @@ theorem card_W_sq {U P : Subgroup G} {g : G}
       Nat.card ↥(U ⊓ P) * Nat.card ↥(U ⊓ P) := by
   have hWP : conjSubgroup (U ⊓ P) g ≤ P := le_of_prod hprod
   have hN : conjSubgroup (U ⊓ P) g ≤ Subgroup.normalizer ((U ⊓ P : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf hWg (hWP.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hWg (hWP.trans Subgroup.le_normalizer)
   have hsup : U ⊓ P ⊔ conjSubgroup (U ⊓ P) g = P := by
     apply SetLike.coe_injective
     rw [hprod, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hN]
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
   have hc : Nat.card ↥(conjSubgroup (U ⊓ P) g) = Nat.card ↥(U ⊓ P) :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   rw [hsup, hc] at h1

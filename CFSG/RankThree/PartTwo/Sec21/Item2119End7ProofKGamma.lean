@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQTools
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem card_ker_comp_le {H : Type*} [Group H] [Finite H] (ψ χ : H →* H) :
     Nat.card (χ.comp ψ).ker ≤ Nat.card ψ.ker * Nat.card χ.ker := by
   set K := (χ.comp ψ).ker with hK
   let ψ' : K →* χ.ker := (ψ.comp K.subtype).codRestrict χ.ker (fun k => k.2)
-  have h1 := Item2119End6Proof.card_eq_card_ker_mul_card_range ψ'
+  have h1 := card_eq_ker_mul_range ψ'
   have h2 : Nat.card ψ'.ker ≤ Nat.card ψ.ker := by
     refine Nat.card_le_card_of_injective (fun k => ⟨((k : K) : H), ?_⟩) ?_
     · have hk : ψ' (k : K) = 1 := k.2

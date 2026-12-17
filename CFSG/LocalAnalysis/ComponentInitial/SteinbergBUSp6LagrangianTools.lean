@@ -49,20 +49,6 @@ theorem pPrimeCore_two_quotient_eq_map {F : Type*} [Group F] [Finite F] (N : Sub
   · exact le_sSup ⟨CFSG.pPrimeCore_normal.map _ (QuotientGroup.mk'_surjective N),
       Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) CFSG.pPrimeCore_coprime_card⟩
 
-theorem exists_mul_ne_mul_GL_three_two : ∃ x y : GL (Fin 3) (ZMod 2), x * y ≠ y * x := by
-  by_contra h
-  push Not at h
-  have hZ : center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨c, rfl⟩
-    rw [mem_bot, Subsingleton.elim c 1, map_one]
-  have htop : center (GL (Fin 3) (ZMod 2)) = ⊤ :=
-    eq_top_iff.2 fun x _ => mem_center_iff.2 fun y => h y x
-  have h1 : Nat.card (GL (Fin 3) (ZMod 2)) = 1 := by
-    rw [← card_top (G := GL (Fin 3) (ZMod 2)), ← htop, hZ, card_bot]
-  rw [BinarySymplecticSix.FusionOrbits.card_GL_three_two] at h1
-  exact absurd h1 (by norm_num)
-
 @[expose] def firstRowUnipotent (x y : ZMod 2) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   !![1, x, y; 0, 1, 0; 0, 0, 1]
 

@@ -2,69 +2,14 @@ module
 
 public import CFSG.Quasithin.Recognition.J2RecGlobal
 public import CFSG.Open.BenderStronglyEmbedded
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
 namespace CFSG.Quasithin.Kleidman
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-theorem fusionStronglyEmbedded_of_isStronglyEmbedded {G : Type*} [Group G] [Finite G]
-    {M : Subgroup G} (hM : CFSG.BenderSuzuki.IsStronglyEmbedded M) : fusionStronglyEmbedded M := by
-  obtain ⟨hne, ⟨x, hxM, hx⟩, hodd⟩ := hM
-  refine ⟨hne, ?_, fun g hg => ?_⟩
-  · have hx2 : orderOf (⟨x, hxM⟩ : M) = 2 := by
-      rw [Subgroup.orderOf_mk]
-      exact orderOf_eq_prime hx.2 hx.1
-    exact even_iff_two_dvd.mpr (hx2 ▸ orderOf_dvd_natCard _)
-  · rw [Nat.odd_iff]
-    by_contra h2
-    have h2' : 2 ∣ Nat.card ↥(M ⊓ M.map (MulAut.conj g⁻¹).toMonoidHom) := by omega
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 2 h2'
-    have hyM : (y : G) ∈ M := (Subgroup.mem_inf.mp y.2).1
-    have hyc : (y : G) ∈ CFSG.BenderSuzuki.PFchapter1section1.rightConjugate M g :=
-      (Subgroup.mem_inf.mp y.2).2
-    apply hodd hg hyM hyc
-    refine ⟨fun h1 => ?_, ?_⟩
-    · have : y = 1 := Subtype.ext h1
-      rw [this, orderOf_one] at hy
-      exact absurd hy (by norm_num)
-    · have := pow_orderOf_eq_one y
-      rw [hy] at this
-      exact congrArg Subtype.val this
-
-theorem quaternion_eq_a_of_sq_eq_one {n : ℕ} [NeZero n] {w : QuaternionGroup n} (hw : w * w = 1)
-    (hw1 : w ≠ 1) : w = QuaternionGroup.a (n : ZMod (2 * n)) := by
-  cases w with
-  | a i =>
-    rw [QuaternionGroup.a_mul_a, QuaternionGroup.one_def] at hw
-    have hii : i + i = 0 := QuaternionGroup.a.inj hw
-    have hi0 : i ≠ 0 := fun h0 => hw1 (by rw [h0, QuaternionGroup.one_def])
-    have hpos : 0 < 2 * n := Nat.mul_pos (by norm_num) (Nat.pos_of_ne_zero (NeZero.ne n))
-    have : NeZero (2 * n) := ⟨hpos.ne'⟩
-    have hval := congrArg ZMod.val hii
-    rw [ZMod.val_add, ZMod.val_zero] at hval
-    have hlt : i.val < 2 * n := ZMod.val_lt i
-    have hv0 : i.val ≠ 0 := fun h0 => hi0 ((ZMod.val_eq_zero i).mp h0)
-    have hvn : i.val = n := by
-      obtain ⟨k, hk⟩ := Nat.dvd_of_mod_eq_zero hval
-      rcases k with _ | _ | k
-      · omega
-      · omega
-      · nlinarith
-    congr 1
-    apply ZMod.val_injective
-    rw [hvn, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
-  | xa i =>
-    exfalso
-    rw [QuaternionGroup.xa_mul_xa, add_sub_cancel_right, QuaternionGroup.one_def] at hw
-    have hn : ((n : ℕ) : ZMod (2 * n)) = 0 := QuaternionGroup.a.inj hw
-    have hpos : 0 < 2 * n := Nat.mul_pos (by norm_num) (Nat.pos_of_ne_zero (NeZero.ne n))
-    have : NeZero (2 * n) := ⟨hpos.ne'⟩
-    have := congrArg ZMod.val hn
-    rw [ZMod.val_natCast, ZMod.val_zero, Nat.mod_eq_of_lt (by omega)] at this
-    exact NeZero.ne n this
 
 theorem not_cyclic_or_quaternion {P : Type*} [Group P] [Finite P] {a b : P} (ha2 : a * a = 1)
     (hb2 : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) :
@@ -92,8 +37,8 @@ theorem not_cyclic_or_quaternion {P : Type*} [Group P] [Finite P] {a b : P} (ha2
     have heb : e b * e b = 1 := by rw [← map_mul, hb2, map_one]
     have hea1 : e a ≠ 1 := fun h1 => ha1 (e.injective (h1.trans (map_one e).symm))
     have heb1 : e b ≠ 1 := fun h1 => hb1 (e.injective (h1.trans (map_one e).symm))
-    exact hab (e.injective ((quaternion_eq_a_of_sq_eq_one hea hea1).trans
-      (quaternion_eq_a_of_sq_eq_one heb heb1).symm))
+    exact hab (e.injective ((quat_invol_unique hea hea1).trans
+      (quat_invol_unique heb heb1).symm))
 
 namespace IsTypeH2
 
@@ -199,12 +144,12 @@ theorem eq_top_of_conj_z [IsSimpleGroup G] (h : IsTypeH2 G z)
     rw [← hk₁, ← hk₂]
     group
   have hSE := CFSG.Quasithin.isStronglyEmbedded_of_centralizer_le hne hzM hzinv hcent hfus
-  have hF := fusionStronglyEmbedded_of_isStronglyEmbedded hSE
+  have hF := ShultStronglyClosedTI.order_strong_embedding_of_native hSE
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hG2 : Even (Nat.card G) := by
     have hzo : orderOf z = 2 := orderOf_eq_prime h.sq h.ne_one
     exact even_iff_two_dvd.mpr (hzo ▸ orderOf_dvd_natCard z)
-  rcases CFSG.Open.Thm.bender_strongly_embedded G M hF with hcyc |
+  rcases Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_3 G M hF with hcyc |
       ⟨M', N', hM', hN', hMN', -, hodd, hidx, hB⟩
   ·
     obtain ⟨g, hgQ, hgz⟩ := h.notWeaklyClosed
@@ -253,13 +198,13 @@ theorem eq_top_of_conj_z [IsSimpleGroup G] (h : IsTypeH2 G z)
       rw [h2, ← hmap, Subgroup.card_map_of_injective ψ.injective, hS] at hcard
       omega
     rcases hB with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-    · exact key (e₀.symm.trans e) (CFSG.Open.Thm.bender_psl2_borel f hf)
+    · exact key (e₀.symm.trans e) (Open.bender_psl2_borel_full f hf)
         (by calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf)
-    · exact key (e₀.symm.trans e) (CFSG.Open.Thm.bender_psu3_borel f hf)
+    · exact key (e₀.symm.trans e) (CFSG.Open.bender_psu3_borel_full f hf)
         (by calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf)
-    · exact key (e₀.symm.trans e) (CFSG.Open.Thm.bender_suzuki_borel a ha)
+    · exact key (e₀.symm.trans e) (CFSG.Open.bender_suzuki_borel_full a ha)
         (by calc 4 ≤ 2 ^ 3 := by norm_num
           _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega))
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S13FiveD
 public import CFSG.LargeExtraspecial.S13SevenF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,10 +23,6 @@ theorem cl_pow {w : G} (hw : w ∈ S.QG) (n : ℕ) : S.cl (w ^ n) = n • S.cl w
   induction n with
   | zero => rw [pow_zero, S.cl_one, zero_smul]
   | succ n ih => rw [pow_succ, S.cl_mul (pow_mem hw n) hw, ih, succ_nsmul]
-
-theorem val_nsmul_zmod2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (c : ZMod 2) (v : V) :
-    c.val • v = c • v := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), ZMod.natCast_zmod_val]
 
 omit [Finite G] in
 theorem linearIndependent_conj {T : Subgroup G} (hTQ : T ≤ S.QG) {c X₀ : G}
@@ -66,14 +63,14 @@ theorem linearIndependent_conj {T : Subgroup G} (hTQ : T ≤ S.QG) {c X₀ : G}
   have hPT : P ∈ T := mul_mem (mul_mem (mul_mem hP0 hP1) hP2) hP3
   have hψP : ψ P = 0 := by
     rw [hP, hψmul _ (mul_mem (mul_mem hP0 hP1) hP2) _ hP3, hψmul _ (mul_mem hP0 hP1) _ hP2,
-      hψmul _ hP0 _ hP1, hψpow _ h₀, hψpow _ h₁, hψpow _ h₂, hψpow _ hzT, val_nsmul_zmod2,
-      val_nsmul_zmod2, val_nsmul_zmod2, val_nsmul_zmod2]
+      hψmul _ hP0 _ hP1, hψpow _ h₀, hψpow _ h₁, hψpow _ h₂, hψpow _ hzT, val_nsmul_eq_smul,
+      val_nsmul_eq_smul, val_nsmul_eq_smul, val_nsmul_eq_smul]
     exact hk
   have hclP : S.cl P = k 0 • S.cl w₀ + k 1 • S.cl w₁ + k 2 • S.cl w₂ := by
     rw [hP, S.cl_mul (mul_mem (mul_mem (hTQ hP0) (hTQ hP1)) (hTQ hP2)) (hTQ hP3),
       S.cl_mul (mul_mem (hTQ hP0) (hTQ hP1)) (hTQ hP2), S.cl_mul (hTQ hP0) (hTQ hP1),
       cl_pow (hTQ h₀), cl_pow (hTQ h₁), cl_pow (hTQ h₂), cl_pow (hTQ hzT), S.cl_z, smul_zero,
-      add_zero, val_nsmul_zmod2, val_nsmul_zmod2, val_nsmul_zmod2]
+      add_zero, val_nsmul_eq_smul, val_nsmul_eq_smul, val_nsmul_eq_smul]
   have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
   rcases hψ0 P hPT hψP with h1 | hX0
   ·
@@ -120,7 +117,7 @@ theorem exists_M_conj {k : G} (hQ : k * (g * S.z * g⁻¹) * k⁻¹ ∈ S.QG)
     (hz : k * (g * S.z * g⁻¹) * k⁻¹ ≠ S.z) :
     ∃ m : S.M, (m : G) * g * S.z * ((m : G) * g)⁻¹ = k * (g * S.z * g⁻¹) * k⁻¹ := by
   obtain ⟨m, hm, hmk⟩ := S.lemma_3_13 (by have := Y.seven_le; omega) Y.noAll Y.haQ
-    (conj_z_ne_one S g) Y.hne hQ hz
+    (Setting.s12_conj_z_ne_one S g) Y.hne hQ hz
   exact ⟨⟨m, hm⟩, by show m * g * S.z * (m * g)⁻¹ = _; rw [← hmk]; group⟩
 
 omit Y in

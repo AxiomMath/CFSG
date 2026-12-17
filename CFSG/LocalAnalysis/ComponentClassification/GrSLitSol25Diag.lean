@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25Comp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -72,7 +76,7 @@ theorem factor_mem {A K L : Subgroup H} (hL : L ∈ orbitFinset A K) {k : H} (hk
 theorem isComponent_of_mem_orbitFinset {A K L : Subgroup H} (hK : IsComponent K)
     (hL : L ∈ orbitFinset A K) : IsComponent L := by
   rw [← conjSub_orbitRep (mem_orbitFinset.mp hL)]
-  exact isComponent_map_of_isComponent _ hK
+  exact LocalCores.isComponent_map_mulEquiv _ hK
 
 theorem factor_commute {A K : Subgroup H} (hK : IsComponent K) {k k' : H} (hk : k ∈ K)
     (hk' : k' ∈ K) {L₁ L₂ : Subgroup H} (hL₁ : L₁ ∈ orbitFinset A K) (hL₂ : L₂ ∈ orbitFinset A K)
@@ -253,7 +257,7 @@ theorem le_centralizer_of_stabilizer_le {A Y K : Subgroup H} (hK : IsComponent K
     have hδ : diag (A := A) hK κ ∈ Y := by
       have h : κ ∈ V := hVtop ▸ mem_top κ
       exact h
-    obtain ⟨m, hm⟩ := odd_orderOf_of_mem hY hδ
+    obtain ⟨m, hm⟩ := ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hY hδ
     set n := orderOf (diag (A := A) hK κ) with hn
     obtain ⟨c, hc, hce⟩ := exists_diag_eq_mul hK hN (κ ^ n)
     have h1 : diag (A := A) hK (κ ^ n) = 1 := by rw [map_pow, hn, pow_orderOf_eq_one]
@@ -261,7 +265,7 @@ theorem le_centralizer_of_stabilizer_le {A Y K : Subgroup H} (hK : IsComponent K
     have hkn : k₀ ^ n ∈ (center K).map K.subtype := by
       have hkn' : ((κ ^ n : K) : H) = c⁻¹ := by
         rw [eq_inv_iff_mul_eq_one, ← hce]
-      refine LocalAnalysis.ComponentInitial.mem_map_center_iff.mpr ⟨pow_mem hk₀K n,
+      refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨pow_mem hk₀K n,
         fun e he => ?_⟩
       have h2 : ((κ ^ n : K) : H) = k₀ ^ n := by rw [Subgroup.coe_pow]
       rw [← h2, hkn']
@@ -288,7 +292,7 @@ theorem le_centralizer_of_stabilizer_le {A Y K : Subgroup H} (hK : IsComponent K
       intro x hx
       rw [mem_centralizer_iff]
       intro k hk
-      exact (LocalAnalysis.ComponentInitial.mem_map_center_iff.mp (h1 hx)).2 k hk
+      exact (Quasithin.SteinbergBQ.mem_map_center_subtype.mp (h1 hx)).2 k hk
     have h3 := perfect_double_commutator hK.1.1 h2
     rw [le_centralizer_iff]
     exact commutator_eq_bot_iff_le_centralizer.mp h3

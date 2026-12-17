@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisStructure
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 public import CFSG.Quasithin.Background.A1bGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -154,12 +156,6 @@ theorem not_isSolvable_parN (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (i : Axis) 
     ¬ Group.IsSolvable ↥(parN K i) := fun _ =>
   not_isSolvable_parC hK hn i
     (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective (parC_le_parN i)))
-
-theorem mem_normalizer_sup' {X : Type*} [Group X] {A B : Subgroup X} {g : X}
-    (hA : g ∈ Subgroup.normalizer (A : Set X)) (hB : g ∈ Subgroup.normalizer (B : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [← A1b.conjSub_eq_iff_mem_normalizer] at hA hB ⊢
-  rw [A1b.conjSub, Subgroup.map_sup, ← A1b.conjSub, ← A1b.conjSub, hA, hB]
 
 theorem parN_inf_eq (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     parN K .one ⊓ parN K .two = Subgroup.normalizer (antiUnipotent K : Set (antiSp K)) := by

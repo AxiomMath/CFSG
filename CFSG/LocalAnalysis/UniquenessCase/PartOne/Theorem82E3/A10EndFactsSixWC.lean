@@ -23,14 +23,6 @@ namespace Ctx82E3.A10Frame
 
 variable {c : Ctx82E3 D}
 
-private theorem A_le_centralizer (F : A10Frame c) {B : Subgroup G} (hBA : B ≤ F.A) :
-    F.A ≤ Subgroup.centralizer (B : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact congrArg (fun z : ↥F.A => (z : G))
-    (F.elemAbelian.1.is_comm.comm ⟨y, hBA hy⟩ ⟨x, hx⟩)
-
 private theorem deg_zpowers_eq_deg_of_card_three (F : A10Frame c) {B : Subgroup G}
     (hBA : B ≤ F.A) (hB3 : Nat.card B = 3) {b : G} (hb : b ∈ B) (hb1 : b ≠ 1) :
     F.deg (Subgroup.zpowers b) = F.deg B := by
@@ -91,7 +83,7 @@ private theorem map_subgroupOf_eq_atilde (F : A10Frame c)
   let b : G := bB
   have hb : b ∈ B := bB.2
   have hb1 : b ≠ 1 := fun h => hbB1 (Subtype.ext h)
-  have hx6 : (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support.card = 6 := by
+  have hx6 : (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset.card = 6 := by
     rw [← F.deg_zpowers_eq (F.P_le_L (F.A_le (hBA hb))),
       deg_zpowers_eq_deg_of_card_three F hBA hB3 hb hb1, hB6]
   have hx_at : F.phiA ⟨b, F.A_le_M (hBA hb)⟩ ∈ A10Perm.atilde := by
@@ -345,16 +337,16 @@ private theorem support_setup (F : A10Frame c) {B : Subgroup G} (hBA : B ≤ F.A
       F.phiA n * F.phiA ⟨a, F.A_le_M haA⟩ * (F.phiA n)⁻¹)
     (hxcomm : F.phiA n * F.phiA ⟨b, F.A_le_M (hBA hb)⟩ =
       F.phiA ⟨b, F.A_le_M (hBA hb)⟩ * F.phiA n) :
-    (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support.card = 6 ∧
+    (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset.card = 6 ∧
       F.phiA ⟨b, F.A_le_M (hBA hb)⟩ ∈ A10Perm.atilde ∧
       F.phiA ⟨a, F.A_le_M haA⟩ ∈ A10Perm.atilde ∧
-      (F.phiA ⟨a', F.A_le_M ha'A⟩).support =
-        (F.phiA ⟨a, F.A_le_M haA⟩).support.map (Equiv.toEmbedding (F.phiA n)) ∧
-      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support.map
+      (F.phiA ⟨a', F.A_le_M ha'A⟩).supportFinset =
+        (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.map (Equiv.toEmbedding (F.phiA n)) ∧
+      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset.map
         (Equiv.toEmbedding (F.phiA n)) =
-        (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support ∧
+        (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset ∧
       F.phiA ⟨a', F.A_le_M ha'A⟩ ∈ A10Perm.atilde := by
-  have hx6 : (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support.card = 6 := by
+  have hx6 : (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset.card = 6 := by
     rw [← F.deg_zpowers_eq (F.P_le_L (F.A_le (hBA hb))),
       deg_zpowers_eq_deg_of_card_three F hBA hB3 hb hb1, hB6]
   have hx_at : F.phiA ⟨b, F.A_le_M (hBA hb)⟩ ∈ A10Perm.atilde := by
@@ -363,13 +355,13 @@ private theorem support_setup (F : A10Frame c) {B : Subgroup G} (hBA : B ≤ F.A
   have hw_at : F.phiA ⟨a, F.A_le_M haA⟩ ∈ A10Perm.atilde := by
     rw [← F.map_A_phiA]
     exact Subgroup.mem_map_of_mem F.phiA (Subgroup.mem_subgroupOf.mpr haA)
-  have hφsupp : (F.phiA ⟨a', F.A_le_M ha'A⟩).support =
-      (F.phiA ⟨a, F.A_le_M haA⟩).support.map (Equiv.toEmbedding (F.phiA n)) := by
-    rw [hφeq, Equiv.Perm.support_conj]
-  have hxmap : (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support.map
+  have hφsupp : (F.phiA ⟨a', F.A_le_M ha'A⟩).supportFinset =
+      (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.map (Equiv.toEmbedding (F.phiA n)) := by
+    rw [hφeq, Equiv.Perm.supportFinset_conj]
+  have hxmap : (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset.map
       (Equiv.toEmbedding (F.phiA n)) =
-      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support := by
-    rw [← Equiv.Perm.support_conj, hxcomm]
+      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset := by
+    rw [← Equiv.Perm.supportFinset_conj, hxcomm]
     simp
   have hφa'_at : F.phiA ⟨a', F.A_le_M ha'A⟩ ∈ A10Perm.atilde := by
     rw [← F.map_A_phiA]
@@ -380,8 +372,8 @@ theorem isWeaklyClosedIn_of_disjoint (F : A10Frame c)
     (hNA : Subgroup.normalizer (F.A : Set G) ≤ D.M) {B : Subgroup G} (hBA : B ≤ F.A)
     (hB3 : Nat.card B = 3) (hB6 : F.deg B = 6) {a b : G} (hb : b ∈ B) (hb1 : b ≠ 1)
     (haA : a ∈ F.A) (ha1 : a ≠ 1)
-    (hdisj : Disjoint (F.phiA ⟨a, F.A_le_M haA⟩).support
-      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support) :
+    (hdisj : Disjoint (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset
+      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset) :
     IsWeaklyClosedIn ((Subgroup.zpowers a).subgroupOf (Subgroup.centralizer (B : Set G)))
       (F.A.subgroupOf (Subgroup.centralizer (B : Set G))) := by
   classical
@@ -399,10 +391,10 @@ theorem isWeaklyClosedIn_of_disjoint (F : A10Frame c)
   have hw1 : F.phiA ⟨a, F.A_le_M haA⟩ ≠ 1 := phiA_ne_one_of_mem_A F haA ha1
   obtain ⟨y, -, -, -, hy3, -, hyuniq, -⟩ :=
     A10Perm.exists_basis_of_card_support_eq_six hx_at hx6
-  have hw3 : (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 3 := by
+  have hw3 : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 3 := by
     rw [hyuniq (F.phiA ⟨a, F.A_le_M haA⟩) hw_at hw1 hdisj, hy3]
-  have hvx : Disjoint (F.phiA ⟨a', F.A_le_M ha'A⟩).support
-      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support := by
+  have hvx : Disjoint (F.phiA ⟨a', F.A_le_M ha'A⟩).supportFinset
+      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset := by
     rw [hφsupp, ← hxmap]
     exact (Finset.disjoint_map _).2 hdisj
   have hφa'_1 : F.phiA ⟨a', F.A_le_M ha'A⟩ ≠ 1 := by
@@ -411,8 +403,8 @@ theorem isWeaklyClosedIn_of_disjoint (F : A10Frame c)
     apply hw1
     have := congrArg (fun z => (F.phiA n)⁻¹ * z * F.phiA n) h
     simpa [mul_assoc] using this
-  have hsupp_eq : (F.phiA ⟨a', F.A_le_M ha'A⟩).support =
-      (F.phiA ⟨a, F.A_le_M haA⟩).support :=
+  have hsupp_eq : (F.phiA ⟨a', F.A_le_M ha'A⟩).supportFinset =
+      (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset :=
     A10Perm.support_eq_of_disjoint hx_at hx6 hw_at hw1 hdisj hφa'_at hφa'_1 hvx
   have hmem : F.phiA ⟨a', F.A_le_M ha'A⟩ ∈
       Subgroup.zpowers (F.phiA ⟨a, F.A_le_M haA⟩) :=
@@ -425,7 +417,7 @@ theorem isWeaklyClosedIn_of_support_eq (F : A10Frame c)
     (hNA : Subgroup.normalizer (F.A : Set G) ≤ D.M) {B : Subgroup G} (hBA : B ≤ F.A)
     (hB3 : Nat.card B = 3) (hB6 : F.deg B = 6) {a b : G} (hb : b ∈ B) (hb1 : b ≠ 1)
     (haA : a ∈ F.A)
-    (hsupp : (F.phiA ⟨a, F.A_le_M haA⟩).support = (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support)
+    (hsupp : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset = (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset)
     (hab : F.phiA ⟨a, F.A_le_M haA⟩ ∉ Subgroup.zpowers (F.phiA ⟨b, F.A_le_M (hBA hb)⟩)) :
     IsWeaklyClosedIn ((Subgroup.zpowers a).subgroupOf (Subgroup.centralizer (B : Set G)))
       (F.A.subgroupOf (Subgroup.centralizer (B : Set G))) := by
@@ -441,8 +433,8 @@ theorem isWeaklyClosedIn_of_support_eq (F : A10Frame c)
     exists_fusion_data F hNA hBA hB3 hB6 hb haA ha'A (by rfl) hg
   obtain ⟨hx6, hx_at, hw_at, hφsupp, hxmap, hφa'_at⟩ :=
     support_setup F hBA hB3 hB6 hb hb1 haA ha'A hφeq hxcomm
-  have hsupp_a' : (F.phiA ⟨a', F.A_le_M ha'A⟩).support =
-      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).support := by
+  have hsupp_a' : (F.phiA ⟨a', F.A_le_M ha'A⟩).supportFinset =
+      (F.phiA ⟨b, F.A_le_M (hBA hb)⟩).supportFinset := by
     rw [hφsupp, hsupp, hxmap]
   have hφa'_not : F.phiA ⟨a', F.A_le_M ha'A⟩ ∉
       Subgroup.zpowers (F.phiA ⟨b, F.A_le_M (hBA hb)⟩) := by

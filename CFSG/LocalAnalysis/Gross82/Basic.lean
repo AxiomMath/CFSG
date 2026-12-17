@@ -8,7 +8,7 @@ public section
 
 namespace CFSG.LocalAnalysis.Gross82
 
-open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer congr_mem_inner_iff)
+open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8 (R891GrossCore)
 

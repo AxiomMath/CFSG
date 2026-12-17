@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeNodeMatrix
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeLeviMain
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeNodeTorus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_lift_of_normalizes (S : CSetupW p f 2 Ω K z)
     (hc : conjSub c ψ.range = ψ.range) :
     ∃ (A : gsp 2 (GaloisField p f)) (σ : GaloisField p f ≃+* GaloisField p f), ∀ x,
       c * ψ x * c⁻¹ = ψ (conjSp 2 (GaloisField p f) A (fieldSp 2 (GaloisField p f) σ x)) := by
-  have hodd : ringChar (GaloisField p f) ≠ 2 := ringChar_ne_two_of_two_ne_zero' S.two_ne_zero
+  have hodd : ringChar (GaloisField p f) ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two S.two_ne_zero
   have hker : ψ.ker ≤ Subgroup.center (StatedSp 2 (GaloisField p f)) := by
     rw [(MonoidHom.ker_eq_bot_iff ψ).mpr hψ]
     exact bot_le

@@ -117,7 +117,7 @@ theorem A6.mem_of_mem_normalizer_sylow {G : Type*} [Group G] [Finite G] {p : ℕ
   have heq : zpowers x ⊔ (P : Subgroup G) = P :=
     P.maximal_isPGroup.eq_of_ge hsup le_sup_right
   rw [← heq]
-  exact mem_sup_left (mem_zpowers x)
+  exact Subgroup.mem_sup_left (mem_zpowers x)
 
 end Odd
 

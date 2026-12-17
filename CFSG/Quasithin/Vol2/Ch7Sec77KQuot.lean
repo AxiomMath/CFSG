@@ -65,7 +65,7 @@ theorem quot_equiv_of_autOn
   have hpρ : CFSG.pCore 2 ↥K ≤ ρ'.ker := by
     intro k hk
     rw [MonoidHom.mem_ker, hρ'1]
-    exact hO (coe_mem_pCoreOf hk)
+    exact hO (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hk)
   let ρb : (↥K ⧸ CFSG.pCore 2 ↥K) →* ↥(autOn K W) := QuotientGroup.lift _ ρ' hpρ
   have hρbs : Function.Surjective ρb := by
     intro x
@@ -112,7 +112,7 @@ theorem quot_equiv_of_autOn
     ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ρb hρbs)).trans eK
   have hO2 : CFSG.pCore 2 (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-    CFSG.RankThree.PartOne.Extract.pCore_two_quotient_eq_bot
+    Timmesfeld.Bridge.pCore_two_quotient_pCore_eq_bot
   have hZ1 := SLMult.center_eq_bot_of_quot_statedSL hm eZ hO2
   rw [← hker] at hZ1
   have hinj : Function.Injective ρb := (MonoidHom.ker_eq_bot_iff ρb).mp hZ1
@@ -120,7 +120,7 @@ theorem quot_equiv_of_autOn
   have h1 : ρb (QuotientGroup.mk ⟨c, hc.1⟩) = 1 := (hρ'1 ⟨c, hc.1⟩).mpr hc.2
   have h2 : (QuotientGroup.mk ⟨c, hc.1⟩ : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 :=
     hinj (h1.trans (map_one _).symm)
-  exact coe_mem_pCoreOf ((QuotientGroup.eq_one_iff _).mp h2)
+  exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ((QuotientGroup.eq_one_iff _).mp h2)
 
 theorem nonempty_mulEquiv_of_map_eq {A B P : Type*} [Group A] [Group B] [Group P]
     {X : Subgroup A} {Y : Subgroup B} (φ : A →* B) (hφ : Function.Injective φ) (h : X.map φ = Y)

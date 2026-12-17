@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphClassify
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphSwap
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphFinish
 public import CFSG.LocalAnalysis.StandardType.GGQTwoK1OfI1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -16,20 +18,19 @@ open CFSG CFSG.Assembly Module
 
 private lemma ggQ2gx_D_fork_nbr {m : ℕ} (hm : 4 ≤ m) {i : Fin m}
     (hi : i.val = m - 2 ∨ i.val = m - 1) :
-    CartanMatrix.D m i ⟨m - 3, by omega⟩ ≠ 0 := by
+    (CartanMatrix.D m).submatrix Fin.rev Fin.rev i ⟨m - 3, by omega⟩ ≠ 0 := by
   rcases hi with hi | hi
-  · rw [CartanMatrix.D, Matrix.of_apply, hi]
+  · rw [D_apply', hi]
     simp only
     split_ifs <;> omega
-  · rw [CartanMatrix.D, Matrix.of_apply, hi]
+  · rw [D_apply', hi]
     simp only
     split_ifs <;> omega
 
 private lemma ggQ2gx_D_fork_nbr_eq {m : ℕ} (hm : 4 ≤ m) {i j : Fin m}
     (hi : i.val = m - 2 ∨ i.val = m - 1) (hij : i ≠ j)
-    (h : CartanMatrix.D m i j ≠ 0) : j.val = m - 3 := by
-  rw [CartanMatrix.D, Matrix.of_apply] at h
-  simp only [hij, ite_false] at h
+    (h : (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j ≠ 0) : j.val = m - 3 := by
+  rw [D_apply', ite_eq_right (fun e => hij (Fin.ext e))] at h
   rcases hi with hi | hi
   · rw [hi] at h
     split_ifs at h <;> omega
@@ -38,7 +39,7 @@ private lemma ggQ2gx_D_fork_nbr_eq {m : ℕ} (hm : 4 ≤ m) {i j : Fin m}
 
 theorem ggQ2g_second_leaf {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {k : ℕ} (hk : 2 ≤ k)
     (f : Fin (2 * k) ≃ {i // i ≠ D.a})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) :
+    (hf : ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) :
     ∃ c : D.ι, c ≠ D.a ∧ ∃! d, d ≠ c ∧ D.cartan c d ≠ 0 := by
   classical
   have hm : 4 ≤ 2 * k := by omega
@@ -76,7 +77,7 @@ theorem ggQ2g_second_leaf {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {k : ℕ} (hk
       have hfi : (f i : D.ι) = d := by
         dsimp [i]
         exact congrArg Subtype.val (f.apply_symm_apply ⟨d, hda⟩)
-      have hD : CartanMatrix.D (2 * k) j i ≠ 0 := by
+      have hD : (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev j i ≠ 0 := by
         intro hzero
         apply hdnbr
         rw [← hfi, hf j i]
@@ -90,39 +91,6 @@ theorem ggQ2g_second_leaf {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {k : ℕ} (hk
       calc d = (f i : D.ι) := hfi.symm
         _ = (f ⟨2 * k - 3, by omega⟩ : D.ι) := by
           rw [show i = (⟨2 * k - 3, by omega⟩ : Fin (2 * k)) from Fin.ext hEq]
-
-private lemma ggQ2gx_D_succ_succ {k : ℕ} (hk : 2 ≤ k) (i j : Fin (2 * k)) :
-    CartanMatrix.D (2 * k + 1) i.succ j.succ = CartanMatrix.D (2 * k) i j := by
-  simp only [CartanMatrix.D, Matrix.of_apply]
-  rw [if_congr (show i.succ = j.succ ↔ i = j from
-    ⟨fun h => Fin.succ_injective (2 * k) h, fun h => by rw [h]⟩) rfl ?_]
-  rw [ite_eq_right (by omega : ¬ 2 * k + 1 ≤ 2), ite_eq_right (by omega : ¬ 2 * k ≤ 2)]
-  have hsi : (i.succ : Fin (2 * k + 1)).val = i.val + 1 := rfl
-  have hsj : (j.succ : Fin (2 * k + 1)).val = j.val + 1 := rfl
-  have h1 : (i.succ.val + 1 = j.succ.val ∧ j.succ.val + 2 < 2 * k + 1) ↔
-      (i.val + 1 = j.val ∧ j.val + 2 < 2 * k) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  have h2 : (j.succ.val + 1 = i.succ.val ∧ i.succ.val + 2 < 2 * k + 1) ↔
-      (j.val + 1 = i.val ∧ i.val + 2 < 2 * k) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  have h3 : (i.succ.val + 3 = 2 * k + 1 ∧
-      (j.succ.val + 2 = 2 * k + 1 ∨ j.succ.val + 1 = 2 * k + 1)) ↔
-      (i.val + 3 = 2 * k ∧ (j.val + 2 = 2 * k ∨ j.val + 1 = 2 * k)) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  have h4 : (j.succ.val + 3 = 2 * k + 1 ∧
-      (i.succ.val + 2 = 2 * k + 1 ∨ i.succ.val + 1 = 2 * k + 1)) ↔
-      (j.val + 3 = 2 * k ∧ (i.val + 2 = 2 * k ∨ i.val + 1 = 2 * k)) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  rw [if_congr h1 rfl (if_congr h2 rfl (if_congr h3 rfl (if_congr h4 rfl rfl)))]
-
-private lemma ggQ2gx_fin4_perm (π : Equiv.Perm (Fin 4)) (h0 : π 0 = 0) (h1 : π 1 = 1) :
-    π = 1 ∨ π = Equiv.swap (2 : Fin 4) 3 := by
-  revert π
-  decide +kernel
 
 theorem ggQ2_gammaXGraph_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h5 : GGQTwoCentralizerInput) (hD5 : GGQ2GammaXGraphD5Input) (hE7 : GGQ2GammaXGraphE7Input) :
@@ -140,7 +108,8 @@ theorem ggQ2_gammaXGraph_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     ⟨e, hecart, hcox, he0, -⟩ | ⟨rfl, e, hecart, he0, -⟩
   · let e' : Fin (2 * k + 1) ≃ M.ι := e
     have hecart' : ∀ i j : Fin (2 * k + 1),
-        M.cartan (e' i) (e' j) = CartanMatrix.D (2 * k + 1) i j := hecart
+        M.cartan (e' i) (e' j) =
+            (CartanMatrix.D (2 * k + 1)).submatrix Fin.rev Fin.rev i j := hecart
     have hcox' : M.toLin.coxeter = (ggCoxeterMatrixD (2 * k + 1)).reindex e' := hcox
     have he0' : M.a = e' ⟨0, by omega⟩ := he0
     let σf : Fin (2 * k) → {i : M.ι // i ≠ M.a} := fun i =>
@@ -162,11 +131,13 @@ theorem ggQ2_gammaXGraph_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
         have hσfj : (σf j : M.ι) = e' j.succ := rfl
         exact ⟨j, Subtype.ext (by rw [hσfj, hj])⟩
     let σ : Fin (2 * k) ≃ {i : M.ι // i ≠ M.a} := Equiv.ofBijective σf hσf_bij
-    have hσ : ∀ i j, M.cartan (σ i) (σ j) = CartanMatrix.D (2 * k) i j := by
+    have hσ : ∀ i j, M.cartan (σ i) (σ j) =
+        (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j := by
       intro i j
       have h1 := hecart' i.succ j.succ
-      change M.cartan (e' i.succ) (e' j.succ) = CartanMatrix.D (2 * k) i j
-      rw [h1, ggQ2gx_D_succ_succ hk i j]
+      change M.cartan (e' i.succ) (e' j.succ) =
+          (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j
+      rw [h1, ggQ2xa_D_succ_succ hk i j]
     obtain ⟨π', μ', hμ'0, hrel, hπσ, hμσ⟩ := ggQ2g_transport M.toLin M.a σ hσ hSc
     have hπσv : ∀ i, ((π (σ i) : {k // k ≠ M.a}) : M.ι) =
         ((σ (π' i) : {k // k ≠ M.a}) : M.ι) := fun i => congrArg Subtype.val (hπσ i)
@@ -228,13 +199,16 @@ theorem ggQ2_gammaXGraph_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
               (e' ⟨2 * k + 1 - 2, by omega⟩) (e' ⟨2 * k + 1 - 1, by omega⟩) i))
         rw [show μ' ⟨0, by omega⟩ = μ (σ j) from (hμc j).symm.trans (hμσ j).symm]
         exact h1
-      have hM : M.cartan = (CartanMatrix.D (2 * k + 1)).submatrix e'.symm e'.symm := by
+      have hM : M.cartan =
+          ((CartanMatrix.D (2 * k + 1)).submatrix Fin.rev Fin.rev).submatrix e'.symm e'.symm := by
         ext i j
-        simp only [Matrix.submatrix_apply]
-        rw [← hecart' (e'.symm i) (e'.symm j)]
+        rw [Matrix.submatrix_apply, ← hecart' (e'.symm i) (e'.symm j)]
         simp
       have hdet : ((M.cartan.det : ℤ) : ZMod 3) ≠ 0 := by
-        rw [hM, Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
+        rw [hM, Matrix.det_submatrix_equiv_self,
+          show (CartanMatrix.D (2 * k + 1)).submatrix Fin.rev Fin.rev =
+            (CartanMatrix.D (2 * k + 1)).submatrix Fin.revPerm Fin.revPerm from rfl,
+          Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
         have h4 : (((4 : ℤ) : ZMod 3)) = (((1 : ℤ) : ZMod 3)) := by
           rw [ZMod.intCast_eq_intCast_iff']
           norm_num
@@ -254,7 +228,7 @@ theorem ggQ2_gammaXGraph_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
       subst hk2
       obtain ⟨hμc, hπ1⟩ := ggQ2g_scaledD4 π' μ' hμ'0 hrel
       by_cases hπ0 : π' 0 = 0
-      · have hperm := ggQ2gx_fin4_perm π' hπ0 hπ1
+      · have hperm := ggQ2gk_perm4 π' hπ0 hπ1
         have hπ' : π' = Equiv.swap (⟨2, by omega⟩ : Fin 4) ⟨3, by omega⟩ := by
           rcases hperm with h | h
           · exact absurd h hπ'ne

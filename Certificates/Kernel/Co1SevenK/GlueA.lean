@@ -8,6 +8,7 @@ public import Certificates.Kernel.Co1SevenK.CenAF
 public import Certificates.Kernel.Co1SevenK.CenAZ
 public import Certificates.Kernel.Co1B.C17330
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -44,10 +45,10 @@ theorem boundA : boundOK (colsOf (powList (unpackR 24 SK) 7)) 7 BD.baseA BD.cond
   have hN := kNA
   simp only [Bool.and_eq_true, Nat.beq_eq] at hN
   obtain ⟨⟨⟨⟨⟨hb, hc⟩, hn⟩, -⟩, -⟩, hall⟩ := hN
-  rw [cs_of hT.1 (CFSG.KC.Co1BSpin.allN_true' hT.2)]
+  rw [cs_of hT.1 (CFSG.KC.Co1F2.ctAllN_spec hT.2)]
   refine CertificateChecks.KernelCo1B.Bound17330.boundOK_of_sel (m := 4) hT.1 hb hc hn
     (of_decide_eq_true kCFA) (fun i hi => ?_) chunksA kSpanA
-  have h' := CFSG.KC.Co1BSpin.allN_true' hall i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec hall i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -59,11 +60,11 @@ theorem card_le_A : Nat.card (Subgroup.centralizer ({sE} : Set ↥GA)) ≤ 17640
   have rk : MRep (unpackR 24 SK) ((sE : ↥GA) : GL24) := by
     rw [unpackR_eq_unpack]
     exact rep_SK
-  have h := card_inf_GA_le_of_powBound rk 7 boundA
+  have h := CFSG.HardMathSupport.Dickson.I271.TabCo1.card_cent_le_of_powBoundN rk 7 boundA
   have hp := kNA
   simp only [Bool.and_eq_true, Nat.beq_eq] at hp
   rw [hp.1.2] at h
-  rw [card_centralizer_GA_eq_inf]
+  rw [CFSG.card_centralizer_sub]
   exact h
 
 theorem gensA : Inst7.gens instA = [68, 69] := by unfold instA; rfl
@@ -75,7 +76,7 @@ theorem rep_GA' : ∀ l < 2, MRep (U (GA' l)) ((gE ((Inst7.gens instA).getD l 0)
 
 theorem comm_GA' : ∀ l < 2, gE ((Inst7.gens instA).getD l 0) * sE = sE * gE ((Inst7.gens instA).getD l 0) := by
   have h := kGA
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   have hx : Inst7.xi instA = iS := by unfold instA; rfl
   have hb : MRep (U BA) ((sE : ↥GA) : GL24) := by
     unfold BA
@@ -93,7 +94,7 @@ theorem comm_69 : gE 69 * sE = sE * gE 69 := by
 
 theorem nA : CA.N = 17640 := by
   have h := kTA
-  rw [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   exact h.1
 
 theorem cenA : Nat.card (Subgroup.centralizer ({sE} : Set ↥GA)) = 17640 ∧
@@ -101,12 +102,9 @@ theorem cenA : Nat.card (Subgroup.centralizer ({sE} : Set ↥GA)) = 17640 ∧
       f i ∈ Subgroup.centralizer ({sE} : Set ↥GA)) ∧
       ∀ c ∈ Subgroup.centralizer ({sE} : Set ↥GA), ∃ i < 17640, c = f i := by
   have h := kTA
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   rw [← nA]
   exact cen_tree h.2 (by rw [nA]; decide) rep_GA' comm_GA' (by rw [nA]; exact card_le_A)
-
-theorem qs_17640 (q : ℕ) (hq : q.Prime) (hd : q ∣ 17640) (h7 : q ≠ 7) : q ∈ qsList :=
-  qs_A q hq hd h7
 
 theorem factsA : Nat.card (Subgroup.centralizer ({sE} : Set ↥GA)) = 17640 ∧
     gE 68 ∈ Subgroup.centralizer ({sE} : Set ↥GA) ∧
@@ -121,7 +119,7 @@ theorem factsA : Nat.card (Subgroup.centralizer ({sE} : Set ↥GA)) = 17640 ∧
     rw [← nA]
     exact kZA
   exact ⟨hcard, (mem_Cen (g := sE)).2 comm_68, (mem_Cen (g := sE)).2 comm_69,
-    bot_tree hf hall hcard qs_17640 hF, cent_tree hf hall rep_TK hZ⟩
+    bot_tree hf hall hcard CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1S.qs_A hF, cent_tree hf hall rep_TK hZ⟩
 
 end CertificateChecks.KernelCo1SevenK
 

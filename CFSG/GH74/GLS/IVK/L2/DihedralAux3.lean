@@ -2,33 +2,14 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.DihedralAux
 
 open DihedralGroup
-
-private theorem two_mul_eq_zero_iff'' {k : ℕ} [NeZero k] (i : ZMod k) (h : i + i = 0) :
-    i = 0 ∨ i = ((k / 2 : ℕ) : ZMod k) := by
-  have hneg : -i = i := neg_eq_of_add_eq_zero_right h
-  rcases (ZMod.neg_eq_self_iff i).mp hneg with h0 | h1
-  · left; exact h0
-  · right
-    have hk2 : k % 2 = 0 := by
-      have := ZMod.val_lt i
-      omega
-    rw [← ZMod.natCast_zmod_val i]
-    congr 1
-    omega
-
-private theorem pow_mem_iff_even'' {G : Type*} [Group G] (H : Subgroup G) (hH : H.index = 2) {ρ : G}
-    (hρ : ρ ∉ H) (k : ℕ) : ρ ^ k ∈ H ↔ Even k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, Subgroup.mul_mem_iff_of_index_two hH, ih, Nat.even_add_one]
-    simp [hρ]
 
 theorem subset_of_comm_sr {N : ℕ} [NeZero N] (E : Subgroup (DihedralGroup N))
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) {j : ZMod N} (hj : sr j ∈ E) :
@@ -41,14 +22,14 @@ theorem subset_of_comm_sr {N : ℕ} [NeZero N] (E : Subgroup (DihedralGroup N))
     have h2 : i + i = 0 := by
       have := sr.inj hc
       linear_combination (-1 : ZMod N) * this
-    rcases two_mul_eq_zero_iff'' i h2 with h | h
+    rcases two_mul_eq_zero_iff' i h2 with h | h
     · left; rw [h]
     · right; left; rw [h]
   · rw [sr_mul_sr, sr_mul_sr] at hc
     have h2 : (m - j) + (m - j) = 0 := by
       have := r.inj hc
       linear_combination (-1 : ZMod N) * this
-    rcases two_mul_eq_zero_iff'' (m - j) h2 with h | h
+    rcases two_mul_eq_zero_iff' (m - j) h2 with h | h
     · right; right; left
       have : m = j := by linear_combination h
       rw [this]
@@ -68,7 +49,7 @@ theorem exists_sr_mem_of_card_four {N : ℕ} [NeZero N] (E : Subgroup (DihedralG
     · have h := hsq _ hx
       rw [r_mul_r, one_def] at h
       have h2 : i + i = 0 := r.inj h
-      rcases two_mul_eq_zero_iff'' i h2 with h | h
+      rcases two_mul_eq_zero_iff' i h2 with h | h
       · left; rw [h]
       · right; rw [h]
     · exact absurd hx (hno m)
@@ -158,7 +139,7 @@ theorem dihedral_conj_four {N : ℕ} [NeZero N] (H : Subgroup (DihedralGroup N))
     have := H.mul_mem (h₁ hj₁) (h₂ hj₂)
     rwa [sr_mul_sr] at this
   have heven : Even (j₂ - j₁).val := by
-    rw [← pow_mem_iff_even'' H hH hρ, r_one_pow, ZMod.natCast_zmod_val]
+    rw [← pow_mem_iff_even H hH hρ, r_one_pow, ZMod.natCast_zmod_val]
     exact hmem
   obtain ⟨c, hc⟩ := heven
   have ha : j₂ - j₁ = (c : ZMod N) + c := by

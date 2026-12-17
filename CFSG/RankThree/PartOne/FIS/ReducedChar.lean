@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.FIS.SymBuild
 public import CFSG.RankThree.PartOne.FIS.LocalTransport
 public import CFSG.RankThree.PartOne.FIS.AutTop
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_commuting_pair {X : Type} [Group X] {E : Set X} {d : X} {n : ℕ}
   have h1 : (swap a b).IsSwap := ⟨a, b, hab, rfl⟩
   have h2 : (swap c e).IsSwap := ⟨c, e, hce, rfl⟩
   have hcomm : swap a b * swap c e = swap c e * swap a b :=
-    PermFacts.swap_mul_comm_of_disjoint hac hae hbc hbe
+    Permutation.SymmetricCoxeter.swap_mul_swap_comm hac hae hbc hbe
   refine ⟨_, L.mem_of_swap h1, _, L.mem_of_swap h2, ?_, ?_⟩
   · intro h
     have h' := L.φ.symm.injective (Subtype.ext h)

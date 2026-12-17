@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshExt
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem kapP_injective : Function.Injective kapP := by
     simp [this]
   · exfalso
     have hv : a.toAdd = 1 := by
-      rcases zmod_two_cases a.toAdd with h0 | h1
+      rcases zmod2_cases a.toAdd with h0 | h1
       · exact absurd (Multiplicative.toAdd.injective (by simpa using h0)) ha
       · exact h1
     have h12 := congrArg (fun f : Equiv.Perm (Fin 14) => f ⟨12, by omega⟩) h
@@ -48,22 +49,17 @@ theorem tp14_eq_of_rep {T : Table} {g : Equiv.Perm (Fin 14)} (hT : Rep 14 T g) :
   change (natArr T)[(x : ℕ)]! = _
   exact h x
 
-theorem tp_tbl14_eq (σ : Equiv.Perm (Fin 12)) : tp 14 (tbl14 σ) = extHom σ :=
-  tp14_eq_of_rep (rep_tbl14 σ)
+theorem eK_coe : (Spec.eK : Equiv.Perm (Fin 14)) = tauP := KD.Yosh26900.tp_tauT
 
-theorem tp_tauT_eq : tp 14 tauT = tauP := tp14_eq_of_rep rep_tauT
-
-theorem eK_coe : (Spec.eK : Equiv.Perm (Fin 14)) = tauP := tp_tauT_eq
-
-theorem sK_coe : (Spec.sK : Equiv.Perm (Fin 14)) = extHom sP := tp_tbl14_eq sP
+theorem sK_coe : (Spec.sK : Equiv.Perm (Fin 14)) = extHom sP := KD.Yosh26900.tp_tbl14 sP
 
 theorem cK_coe : (Spec.cK : Equiv.Perm (Fin 14)) = extHom bfJ := by
   change ((Spec.fK ^ 4 : ↥Spec.yK) : Equiv.Perm (Fin 14)) = extHom (bfF ^ 4)
   rw [Subgroup.coe_pow, map_pow]
-  exact congrArg (· ^ 4) (tp_tbl14_eq bfF)
+  exact congrArg (· ^ 4) (KD.Yosh26900.tp_tbl14 bfF)
 
 theorem u_coe : tp 14 tauT * tp 14 u1T = tauP * extHom u1P := by
-  rw [tp_tauT_eq, u1T, tp_tbl14_eq]
+  rw [KD.Yosh26900.tp_tauT, u1T, KD.Yosh26900.tp_tbl14]
 
 @[expose] def pv (σ : Equiv.Perm (Fin 12)) (j : ℕ) : ℕ :=
   if h : j < 12 then (σ ⟨j, h⟩).val else j
@@ -89,7 +85,7 @@ theorem epsY_kapP (a : Multiplicative (ZMod 2)) (σ : Equiv.Perm (Fin 12)) :
     rw [h12, kapP_apply, Equiv.Perm.coe_mul, Function.comp_apply,
       extHom_apply_ge σ ⟨12, by omega⟩ (by simp), tauPow_apply_twelve]
   have hv : (Multiplicative.toAdd a).val = 0 ∨ (Multiplicative.toAdd a).val = 1 := by
-    rcases zmod_two_cases (Multiplicative.toAdd a) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd a) with h | h
     · left; rw [h]; rfl
     · right; rw [h]; rfl
   unfold Spec.epsY
@@ -193,15 +189,13 @@ theorem Cgen_eq : Cgen = centralizerIn NativeSporadic.M12 bfJ := by
   have hge : 192 ≤ Nat.card Cgen := Nat.le_of_dvd hpos h192
   exact (Subgroup.eq_of_le_of_card_ge Cgen_le (by rw [card_centralizerIn_bfJ]; exact hge)).ge
 
-theorem tp_mem_yK {x : Table} (hx : x ∈ yGens) : tp 14 x ∈ yK := Spec.tp_mem_yK hx
-
 theorem extHom_mem_yK_of (σ : Equiv.Perm (Fin 12)) (hx : tbl14 σ ∈ yGens) : extHom σ ∈ yK := by
-  rw [← tp_tbl14_eq σ]
-  exact tp_mem_yK hx
+  rw [← KD.Yosh26900.tp_tbl14 σ]
+  exact CFSG.EvenSporadicStandard.M12Std.Yosh.Spec.tp_mem_yK hx
 
 theorem tauP_mem_yK : tauP ∈ yK := by
-  rw [← tp_tauT_eq]
-  exact tp_mem_yK (by simp [yGens])
+  rw [← KD.Yosh26900.tp_tauT]
+  exact CFSG.EvenSporadicStandard.M12Std.Yosh.Spec.tp_mem_yK (by simp [yGens])
 
 theorem tauPow_mem_yK (a : Multiplicative (ZMod 2)) : tauPow a ∈ yK :=
   pow_mem tauP_mem_yK _
@@ -229,7 +223,7 @@ theorem gens_repr {x : Table} (hx : x ∈ yGens) :
   have hext : ∀ σ : Equiv.Perm (Fin 12), x = tbl14 σ → tp 14 x = extHom σ := by
     intro σ hσ
     subst hσ
-    exact tp_tbl14_eq σ
+    exact KD.Yosh26900.tp_tbl14 σ
   have hgen : ∀ σ ∈ ({bfE, bfN, bfF, sP} : Set (Equiv.Perm (Fin 12))), x = tbl14 σ →
       ∃ (a : Multiplicative (ZMod 2)) (σ : Equiv.Perm (Fin 12)), σ ∈ Cgen ∧
         tp 14 x = kapP (a, σ) := by
@@ -241,7 +235,7 @@ theorem gens_repr {x : Table} (hx : x ∈ yGens) :
   rcases hx' with rfl | rfl | rfl | rfl | rfl
   · refine ⟨Multiplicative.ofAdd 1, 1, one_mem _, ?_⟩
     rw [kapP_apply, tauPow_ofAdd_one, map_one, mul_one]
-    exact tp_tauT_eq
+    exact KD.Yosh26900.tp_tauT
   · exact hgen _ (by simp) rfl
   · exact hgen _ (by simp) rfl
   · exact hgen _ (by simp) rfl

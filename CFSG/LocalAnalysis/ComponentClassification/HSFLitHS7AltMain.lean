@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitHS7Alt
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLocal
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitIsoTransport
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitHS7Inner
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem seven_le_of_alternating {n : ℕ} (θ : ↥(generalizedFitting G) ≃* a
   have h1 : Nat.card ↥L ≤ Nat.card ↥(generalizedFitting G) := Subgroup.card_le_of_le hLN
   have h2 : Nat.card (GSThmB.OddBar L) ≤ Nat.card ↥L :=
     Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
-  rw [Nat.card_congr e7.toEquiv, nat_card_alternating_seven] at h2
+  rw [Nat.card_congr e7.toEquiv, card_alt7] at h2
   have h3 : Nat.card ↥(generalizedFitting G) ≤ n.factorial := by
     rw [Nat.card_congr θ.toEquiv]
     calc Nat.card (alternatingGroup (Fin n)) ≤ Nat.card (Equiv.Perm (Fin n)) :=
@@ -97,7 +99,7 @@ theorem eq_nine_of_alternating (hF : IsSimpleGroup ↥(generalizedFitting G)) {n
         unfold GSThmB.OddBar
         rw [h]
         exact Subgroup.index_top
-      rw [Nat.card_congr e7.toEquiv, nat_card_alternating_seven] at h1
+      rw [Nat.card_congr e7.toEquiv, card_alt7] at h1
       omega
   have hfix : Nat.card ↥(MulAction.fixedPoints P (Fin n)) = 7 := by
     let e8 : alternatingGroup (Fin 7) ≃* alternatingGroup ↥(MulAction.fixedPoints P (Fin n)) :=
@@ -106,7 +108,7 @@ theorem eq_nine_of_alternating (hF : IsSimpleGroup ↥(generalizedFitting G)) {n
     have h1 := Nat.card_congr e8.toEquiv
     have : Nontrivial ↥(MulAction.fixedPoints P (Fin n)) :=
       Finite.one_lt_card_iff_nontrivial.mp (by omega)
-    rw [nat_card_alternating_seven, nat_card_alternatingGroup] at h1
+    rw [card_alt7, nat_card_alternatingGroup] at h1
     set m := Nat.card ↥(MulAction.fixedPoints P (Fin n))
     by_contra hm
     rcases Nat.lt_or_ge m 8 with h8 | h8
@@ -114,18 +116,18 @@ theorem eq_nine_of_alternating (hF : IsSimpleGroup ↥(generalizedFitting G)) {n
     · have h9 : (8 : ℕ).factorial ≤ m.factorial := Nat.factorial_le h8
       have h10 : (8 : ℕ).factorial = 40320 := by decide
       omega
-  have hsum : Nat.card ↥(MulAction.fixedPoints P (Fin n)) + σ.support.card = n :=
+  have hsum : Nat.card ↥(MulAction.fixedPoints P (Fin n)) + σ.supportFinset.card = n :=
     card_fixedPoints_add_card_support σ
-  have hsupp : σ.support.card < 4 := by
+  have hsupp : σ.supportFinset.card < 4 := by
     by_contra h4
     push Not at h4
     exact false_of_support_ge_four hcyc e' hL'N hL'pN hP2 h4
-  have hne : σ.support.card ≠ 0 := by
+  have hne : σ.supportFinset.card ≠ 0 := by
     intro h0
-    rw [Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at h0
+    rw [Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff] at h0
     rw [h0, orderOf_one] at hσo
     exact absurd hσo (by decide)
-  have hev : 2 ∣ σ.support.card := Equiv.Perm.two_dvd_card_support (by
+  have hev : 2 ∣ σ.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset (by
     rw [← hσo]; exact pow_orderOf_eq_one σ)
   omega
 

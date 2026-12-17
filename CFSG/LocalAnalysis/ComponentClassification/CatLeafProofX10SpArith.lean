@@ -9,6 +9,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Finset.Slice
 
 public noncomputable section
 
@@ -29,20 +30,6 @@ theorem prod_Icc_pow_sub_one_le (q n : ℕ) :
     ∏ i ∈ Finset.Icc 2 n, (q ^ i - 1) ≤ q ^ (∑ i ∈ Finset.Icc 2 n, i) := by
   rw [← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_le_prod fun i _ => Nat.sub_le _ _
-
-theorem sum_Icc_one_two_mul (m : ℕ) : ∑ i ∈ Finset.Icc 1 m, 2 * i = m * (m + 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih]
-    ring
-
-theorem prod_Icc_pow_two_mul_sub_one_le (q m : ℕ) :
-    ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) ≤ q ^ (m * (m + 1)) := by
-  have h1 : ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) ≤ ∏ i ∈ Finset.Icc 1 m, q ^ (2 * i) :=
-    Finset.prod_le_prod fun i _ => Nat.sub_le _ _
-  rw [Finset.prod_pow_eq_pow_sum, sum_Icc_one_two_mul] at h1
-  exact h1
 
 theorem four_mul_prod_Icc_pow_add_one_mul_le {q n : ℕ} (hq : 3 ≤ q) (hn : 2 ≤ n) :
     (4 : ℤ) * (∏ i ∈ Finset.Icc 2 n, ((q : ℤ) ^ i + 1)) * (q : ℤ) ^ n ≤

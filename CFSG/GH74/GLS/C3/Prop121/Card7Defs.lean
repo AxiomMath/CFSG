@@ -71,3 +71,19 @@ theorem f0_ne_one : f0 ≠ 1 := by
   Nat.card {c : M // c * u = u * c ∧ c * v = v * c}
 
 end CFSG.GH74.GLS.C3.Prop121.Card7
+
+end
+
+namespace CFSG.GH74.GLS.C3.Prop121.Card7.FF
+open Subgroup
+open Equiv
+open CFSG.GH74.GLS.C3.Layer2
+open CFSG.GH74.GLS.C3.Layer2.Model
+
+public theorem nm7_conj (k f : F7) : nm7 ((k * f * k⁻¹ : F7) : Amb 7) = nm7 (f : Amb 7) := by
+  unfold nm7
+  have h1 : ((k * f * k⁻¹ : F7) : Amb 7).1 = (k : Amb 7).1 * (f : Amb 7).1 * (k : Amb 7).1⁻¹ := rfl
+  have h2 : ((k * f * k⁻¹ : F7) : Amb 7).2 = (k : Amb 7).2 * (f : Amb 7).2 * (k : Amb 7).2⁻¹ := rfl
+  rw [h1, h2, numMoved_conj, numMoved_conj]
+
+end CFSG.GH74.GLS.C3.Prop121.Card7.FF

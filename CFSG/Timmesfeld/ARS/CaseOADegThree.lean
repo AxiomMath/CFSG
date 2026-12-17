@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseOADegLevi
 public import CFSG.Timmesfeld.ARS.Sec12Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -91,7 +93,7 @@ theorem exists_conjSub_eq_of_special₁
   obtain ⟨m, hm, hmD⟩ := hmoved D hD₁'
   obtain ⟨d, hd, hd1⟩ := hR.exists_ne_one hDB.1.1.1
   have hD2 := hS.card_eq_two_of_mem hq hDB.1.1.1
-  have hdd := CaseM.mul_self_eq_one_of_card_eq_two hD2 hd
+  have hdd := sq_of_card_two hD2 hd
   have hn : d * (m * d * m⁻¹) ∈ N := Sec12.mul_conj_mem hnorm hDB.1 hd hdd hm
   set n := d * (m * d * m⁻¹) with hndef
   have hcent : ∀ {W : Subgroup G}, W ∈ deltaSet R A A₀ B → D ≠ W → ∀ w ∈ W, Commute n w := by
@@ -117,7 +119,7 @@ theorem exists_conjSub_eq_of_special₁
     rw [hndef, conjSub_mul] at h
     apply hDd'
     have h' := congrArg (fun H => conjSub H d⁻¹) h
-    simp only [Plane.conjSub_conjSub_inv] at h'
+    simp only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h'
     rw [h', conjSub_of_mem (D.inv_mem hd)]
   have hnB : conjSub B n ≠ B := by
     intro hBn
@@ -140,7 +142,7 @@ theorem exists_conjSub_eq_of_special₁
     have hle : B' ≤ B ⊔ ⁅B, Y⁆ := hS.le_sup_of_mem_lambdaSet hB hK hB' hKB hB'B hB'K
     obtain ⟨y', hy', hy'B⟩ := CaseB.exists_conjSub_eq_of_le_sup hR hiso hB.1.1.1 hYl.1.1
       hB'.1.1.1 hs hle h2
-    rcases CaseM.eq_one_or_eq_of_card_eq_two hY2 hy hy1 hy' with rfl | rfl
+    rcases eq_one_or_eq_of_card_eq_two hY2 hy hy1 hy' with rfl | rfl
     · left
       rw [← hy'B, conjSub_one]
     · right; left

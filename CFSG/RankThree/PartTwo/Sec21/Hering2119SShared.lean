@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SA
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SStep2
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SNA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem item2119EndStep2Pair_holds : Item2119EndStep2Pair := by
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hD : Hering2119S.IsElem3 (CFSG.Open.thompsonSubgroup P₀) := ⟨hDc, fun x hx => hDe.2 x hx⟩
   have hD3 : IsPGroup 3 (CFSG.Open.thompsonSubgroup P₀) :=
-    Item2119End8Proof.isPGroup_of_pow hDe.2
+    isPGroup_of_pow hDe.2
   have hAe : IsElemAbelian 3 A := hE.cfg.pair.mem_S.1.1
   have hA27 : Nat.card A = 27 := by rw [hE.cfg.card]; norm_num
   have hAFQ : ∀ b ∈ A, b ∉ Subgroup.zpowers d → A ⊔ F b ≤ Q := fun b hb hbd =>

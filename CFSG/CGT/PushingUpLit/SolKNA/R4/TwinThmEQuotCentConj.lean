@@ -67,7 +67,7 @@ theorem MinCex.conj {K R W H : Subgroup G} {S : Sylow 2 G} (c : MinCex r Ω K S 
     intro h
     apply c.proper
     have := congrArg (conjSub g⁻¹) h
-    rwa [conjSub_inv_conjSub, conjSub_top_eq_top] at this
+    rwa [conjSub_inv_conjSub, T3CII.conjSub_top] at this
   minimal := c.minimal
 
 theorem MinCex.conj_of_mem (c : MinCex r Ω K S R W H) {x : G} (hx : x ∈ H) :

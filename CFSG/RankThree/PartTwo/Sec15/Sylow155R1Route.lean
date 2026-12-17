@@ -16,7 +16,7 @@ theorem coverInputs46_closed
     : Sec4.Census.CoverInputs46 :=
   Sec4.Census.CoverInputs46.of_open Sec4.Census.coverSLThree46
     (Sec4.Census.coverCenterThree_of_rest
-      (Sec4.Census.coverCenterThreeRest_of Sec11.Close.closed_tBLitGriessMultipliersAllModels))
+      (Sec4.Census.coverCenterThreeRest_of CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds))
     Sec4.Census.nineCoverU43RankFour
 
 end CFSG.RankThree.PartTwo.Sec15.Sylow155R1

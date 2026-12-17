@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Defs
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.ThmB
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -101,7 +102,7 @@ private theorem WJ_Fa_commutator_le_Six1 (h : IsSeed S ρ (Ecore G) ψ)
           aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)⁆ :=
         Subgroup.commutator_comm _ _
     _ = aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S) :=
-        commutator_thompsonJ_aimgJ_Fcore h α
+        commutator_thompsonJ_aimgJ_Fcore_aux h α
 
 private theorem WJ_cj_Fa_commutator_le_Six1 (h : IsSeed S ρ (Ecore G) ψ)
     (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G)))
@@ -194,7 +195,7 @@ private theorem WJ_sq_mem_Six1 (h : IsSeed S ρ (Ecore G) ψ)
           Subgroup.mem_iSup_of_mem v hx
         rwa [← WJ_eq_iSup_Six1] at this
       · have hel := isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Fcore) (v : G)
-        rw [(isElemAbelian_iff.mp hel).2 x hx]
+        rw [(Quasithin.B6.isElemAbelian_iff.mp hel).2 x hx]
         exact one_mem _
     · exact ⟨one_mem _, by simp⟩
     · rintro a b ⟨ha, ha2⟩ ⟨hb, hb2⟩

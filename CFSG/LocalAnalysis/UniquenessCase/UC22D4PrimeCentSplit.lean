@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22D4PrimeCentRank
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralMain
 import CFSG.RankThree.Chevalley.SteinbergBLTrialitySplitInner
 import CFSG.RankThree.PartOne.FOC.ExcD4Split
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,8 +69,8 @@ theorem uc22d4_centShape_split {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
     change (centralizer ({x} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))).map
         ((graphFixedRootGroup TwistTag.D4 K σ.toRingHom).subtype.comp
           (MulAut.conj g).toMonoidHom) = _
-    rw [← Subgroup.map_map, map_conj_centralizer_singleton_eq,
-      CFSG.RankThree.Chevalley.map_subtype_centralizer_singleton, hxa]
+    rw [← Subgroup.map_map, map_conj_cen,
+      map_subtype_centralizer, hxa]
   let F : ↥(centralizer ({x} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) →*
       ModGL TwistTag.D4.tag K :=
     Fx.comp

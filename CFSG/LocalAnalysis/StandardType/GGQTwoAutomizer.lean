@@ -12,13 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggQ2x_isPGroup {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
-    (hBs : IsElemAbelian p Bs) : IsPGroup p Bs := by
-  intro x
-  exact ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (by simpa using hBs.2 (x : G) x.2)⟩
-
 private theorem ggQ2x_ne_bot_of_witness {G : Type} [Group G] {Bs J : Subgroup G} {n : G}
     (hnJ : n ∈ J) (hnN : n ∈ Subgroup.normalizer (Bs : Set G))
     (hnC : n ∉ Subgroup.centralizer (Bs : Set G)) :
@@ -370,7 +363,7 @@ theorem ggQ2_automizer_ne_bot {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
       IsPGroup p (Subgroup.zpowers j) → j ∈ Bs) :
     ggAutomizer J Bs ≠ ⊥ := by
   classical
-  have hBsP : IsPGroup p Bs := ggQ2x_isPGroup hBs
+  have hBsP : IsPGroup p Bs := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs
   have hwit : ∃ n : G, n ∈ J ∧ n ∈ Subgroup.normalizer (Bs : Set G) ∧
       n ∉ Subgroup.centralizer (Bs : Set G) := by
     by_contra hno

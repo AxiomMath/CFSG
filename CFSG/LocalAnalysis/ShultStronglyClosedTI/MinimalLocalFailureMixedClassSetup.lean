@@ -115,7 +115,7 @@ theorem conj_mem_point_subgroup_of_fixed {H Q : Subgroup G} {z : G}
     g * s * g⁻¹ ∈ Q := by
   have hsH : g * s * g⁻¹ ∈ H := (translate_mk_fixed_iff H g s).mp hfix
   have hsD : g * s * g⁻¹ ∈ involutionPointClass z := by
-    simpa only [inv_inv] using conj_mem_pointClass hs g⁻¹
+    simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hs g⁻¹
   have hsQ : g * s * g⁻¹ ∈ (Q : Set G) \ {1} := by
     rw [← class_inter_point h hQclass]
     exact ⟨hsD, hsH⟩
@@ -174,7 +174,7 @@ theorem mul_mem_of_coset_mem {H Q : Subgroup G} {z : G}
   change Commute (x⁻¹ * u * x) r at hvr
   set r' := x * r * x⁻¹ with hr'
   have hr'D : r' ∈ involutionPointClass z := by
-    simpa only [inv_inv] using conj_mem_pointClass hr x⁻¹
+    simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hr x⁻¹
   have hr'u : Commute r' u := by
     have hc := (hvr.conj x).symm
     rwa [show x * (x⁻¹ * u * x) * x⁻¹ = u by group] at hc
@@ -187,7 +187,7 @@ theorem mul_mem_of_coset_mem {H Q : Subgroup G} {z : G}
   obtain ⟨y, hy, hyγ⟩ := hγmem
   set r'' := y * r' * y⁻¹ with hr''
   have hr''D : r'' ∈ involutionPointClass z := by
-    simpa only [inv_inv] using conj_mem_pointClass hr'D y⁻¹
+    simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hr'D y⁻¹
   have hr''H : r'' ∈ H := by
     apply (translate_base_iff H _).mp
     rw [hr'', ← rightCosetTranslate_mul, ← rightCosetTranslate_mul, hyγ, hγ, ← hyγ,

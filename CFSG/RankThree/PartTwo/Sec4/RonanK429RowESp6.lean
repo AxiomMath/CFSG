@@ -117,7 +117,7 @@ theorem noCfgS429_sp62 {S : Type} [Group S] [Finite S] (hna : ∃ a b : S, a * b
   have hout : ¬ 3 ∣ Nat.card (Outer H6) := by
     rw [Item434SmallTwoIII.card_outer_H6]
     norm_num
-  exact noCfgS429_of_model φ (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_model φ (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv φ hout) Sp6.good429_H6
 
 theorem eight_Sp6 : RowSOf429 (projSp 3 (GaloisField 2 1)) :=

@@ -21,7 +21,7 @@ theorem MOrbit.refl (R : Set (Subgroup G)) (A B : Subgroup G) : MOrbit R A B B :
 theorem MOrbit.symm {A B B' : Subgroup G} (h : MOrbit R A B B') : MOrbit R A B' B := by
   obtain ⟨m, hm, e⟩ := h
   refine ⟨m⁻¹, (M R A).inv_mem hm, ?_⟩
-  rw [← e, Plane.conjSub_conjSub_inv]
+  rw [← e, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
 
 theorem MOrbit.trans {A B B' B'' : Subgroup G} (h : MOrbit R A B B') (h' : MOrbit R A B' B'') :
     MOrbit R A B B'' := by

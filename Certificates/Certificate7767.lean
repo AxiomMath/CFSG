@@ -12,7 +12,6 @@ public import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
-import CFSG.ClassicalGroups
 import CFSG.GH74.Statements
 import CFSG.LieType.Simplicity.Classical
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
@@ -31,7 +30,6 @@ import CFSG.Milestones.ASVolI.F48.Rest.Eng
 import CFSG.Milestones.ASVolI.F48.Rest.Perm
 import CFSG.Milestones.ASVolI.F48.Small.Base
 import CFSG.Milestones.ASVolI.F4Native
-import CFSG.Permutation.BurnsideSchur
 import CFSG.Quasithin.Background.F6Basic
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import CFSG.Quasithin.Recognition.CertTwoLocalPair
@@ -44,6 +42,10 @@ import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
 import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizers
 import CFSG.Sporadic.Schreier.J4SSylow
 import Certificates.Kernel.J4Count.FixCE
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Milestones.ASVolI.F48.Rest.Perm
+import CFSG.Shared.Milestones.ASVolI.F48.Rest.Perm_2
 
 set_option maxRecDepth 400000
 
@@ -51,10 +53,6 @@ namespace CertificateChecks.Batch7767
 
 open CFSG.ASVolI CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.WordF CFSG.KC.Misc.ArrEnum
   CertificateChecks.KernelU52
-
-private theorem bX : ∀ j < 6, arrBind (burnsideF48t_u52Gens ())[j]! 462 9 (CX.S j) = true := by
-  intro j hj
-  interval_cases j <;> quickRfl
 
 private theorem bP1 : ∀ j < 3, arrBind burnsideF48t_u52P1Arr[j]! 462 9 (CP1.S j) = true := by
   intro j hj
@@ -67,10 +65,6 @@ private theorem bP2 : ∀ j < 3, arrBind burnsideF48t_u52P2Arr[j]! 462 9 (CP2.S 
 private theorem bB : ∀ j < 2, arrBind burnsideF48t_u52BArr[j]! 462 9 (CB.S j) = true := by
   intro j hj
   interval_cases j <;> quickRfl
-
-private theorem bS0 : allN 4 (fun j => Nat.beq
-    (evFK 462 9 (mask 9) (pidn 462 9) LP LPI (burnsideF48t_u52SW.getD j [])) (CS0.S j)) = true := by
-  quickRfl
 
 private theorem bK : allN 2 (fun j => Nat.beq (evFK 462 9 (mask 9) (pidn 462 9) LP LPI
     (burnsideF48t_u52KW.getD (burnsideF48t_u52KGenIdx.getD j 0) [])) (CK.S j)) = true := by

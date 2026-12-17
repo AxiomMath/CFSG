@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemL43Mat
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.RankTransport
 
 public section
 
@@ -76,21 +80,6 @@ theorem rHom_injective : Function.Injective rHom := by
   · exact congrFun (congrFun h' 0) 3
   · exact congrFun (congrFun h' 1) 2
   · exact congrFun (congrFun h' 1) 3
-
-theorem pow_three_mult {ι : Type*} (x : Multiplicative (ι → ZMod 3)) : x ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext k
-  rw [toAdd_pow, toAdd_one, Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-  rw [show ((3 : ℕ) : ZMod 3) = 0 by decide, zero_mul]
-
-theorem isElemAbelian_range_mult {ι : Type*} {Y : Type*} [Group Y]
-    (f : Multiplicative (ι → ZMod 3) →* Y) : CFSG.Assembly.IsElemAbelian 3 f.range := by
-  rw [MonoidHom.range_eq_map]
-  exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 f ⊤
-    ⟨inferInstance, fun x _ => pow_three_mult x⟩
-
-theorem card_mult (k : ℕ) : Nat.card (Multiplicative (Fin k → ZMod 3)) = 3 ^ k := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
 
 theorem isElemAbelian_rGrp : CFSG.Assembly.IsElemAbelian 3 rGrp := isElemAbelian_range_mult rHom
 
@@ -184,12 +173,6 @@ theorem exists_of_mem_bZeroGrp {x : SL4} (hx : x ∈ bZeroGrp) :
     ∃ i j : ZMod 3, (x : Mat4) = phiMat (i, j, 0) := by
   obtain ⟨s, rfl⟩ := hx
   exact ⟨s.toAdd 0, s.toAdd 1, rfl⟩
-
-theorem units_zmod_three (c : (ZMod 3)ˣ) : (c : ZMod 3) = 1 ∨ (c : ZMod 3) = -1 := by
-  have hc : (c : ZMod 3) ≠ 0 := c.ne_zero
-  generalize (c : ZMod 3) = x at hc ⊢
-  revert x
-  decide
 
 theorem val_eq_one_or_neg_one_of_mem_scalars {x : SL4} (hx : x ∈ scalars 4 (ZMod 3)) :
     (x : Mat4) = 1 ∨ (x : Mat4) = -1 := by

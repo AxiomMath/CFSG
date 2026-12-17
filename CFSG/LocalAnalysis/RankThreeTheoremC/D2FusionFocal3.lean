@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.FusionControl
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -56,21 +57,12 @@ theorem exists_mem_conj_eq_of_map_le_of_gamma_two (hS : Setting G) {p : ℕ}
   obtain ⟨c, hdec, hc⟩ := CFSG.RankTwoShapes.alperin_centric_radical_fusion P hA hg
   exact ⟨c, mem_of_alperinDecomposition_of_gamma_two hS hp hM hU hdec, hc⟩
 
-omit [Finite G] in
-private theorem commutator_eq_top_focal3 [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with
-    h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
-
 theorem sylow_le_commutator_of_gamma_two (hS : Setting G) {p : ℕ} [Fact p.Prime]
     (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M : Subgroup G} (hM : IsCoreMaxLocal p P M)
     (hU : rankThreeGamma 2 p (P : Subgroup G) ≤ M) : (P : Subgroup G) ≤ ⁅M, M⁆ := by
   have := hS.simple
   have hfoc := Subgroup.commutator_inf_eq_focalSubgroup P
-  rw [commutator_eq_top_focal3 hS.nonab, top_inf_eq] at hfoc
+  rw [commutator_eq_top_of_nonabelian hS.nonab, top_inf_eq] at hfoc
   rw [hfoc, Subgroup.focalSubgroup_def, Subgroup.closure_le]
   rintro _ ⟨hgP, x, hxP, u, rfl⟩
   have hux : u * x * u⁻¹ ∈ (P : Subgroup G) := by

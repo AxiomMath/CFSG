@@ -27,7 +27,7 @@ theorem mem_qtkSporadicNames_of_cover
     omega
   have hY4 : 4 ≤ CFSG.twoLocalOddRank ↥Y → False := fun h => by
     rw [CFSG.RankThree.GroupTheory.SteinbergBY.twoLocalOddRank_eq_evenRank] at h
-    exact hE4 (h.trans (CFSG.RankThree.PartTwo.evenRank_subgroup_le Y))
+    exact hE4 (h.trans (RankThree.PartOne.Sec9A.evenRank_subgroup_le Y))
   have hfin : Finite (CFSG.Blueprint.NativeSporadic.Carrier s) := Finite.of_equiv _ e.toEquiv
   cases s with
   | M11 | M12 | M22 | M23 | M24 | J1 | J2 | J3 | J4 | HS | He | Ru | McL =>

@@ -83,7 +83,7 @@ public theorem CFSG.theorem_12_5_e
       simpa [K] using
         section12_rankTwo_le_normalizer_msigma_inf_pre (M := M) (Mstar := Mstar) hAinf
     have hC_le_K : C ≤ K := by
-      simp [C, section12_commutator_le_left_of_le_normalizer_pre hAK]
+      simp [C, Quasithin.F112W.commutator_le_self_of_le_normalizer hAK]
     have hK_le_Msigma : K ≤ section10Msigma M := by
       dsimp [K]
       exact inf_le_left

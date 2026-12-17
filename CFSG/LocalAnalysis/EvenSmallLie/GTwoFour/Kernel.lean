@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public noncomputable section
 
@@ -39,7 +42,7 @@ theorem sq_eq_t_of_mul {l r : G} (hl : l ∈ L) (hr : r ∈ centralizer (L : Set
     ⟨mul_mem hl hl, by
       have := inv_mem (mul_mem hr hr)
       rwa [hrr, inv_inv] at this⟩
-  rw [inf_centralizer_eq_center] at hllR
+  rw [inf_centralizer_self_eq] at hllR
   obtain ⟨z, hz, hzl⟩ := hllR
   rcases (S.mem_center_iff z).1 hz with h | h
   · exfalso
@@ -156,7 +159,7 @@ theorem mem_L_of_mem_sup
       rw [← key l' hl' hl't, mul_inv_cancel_right])
   set Λ := ((rankOneA K).map (MulAut.conj k).toMonoidHom).comap S.π with hΛ
   have hΛcent : (rankOneA K).map (MulAut.conj k).toMonoidHom ≤ centralizer {S.π lL} := by
-    rw [← hk, Setup.centralizer_conj]
+    rw [← hk, Assembly.Dichotomy.centralizer_conj_eq]
     exact map_mono rankOneA_le_centralizer
   have hΛ' : ⁅Λ, Λ⁆ ≤ centralizer {lL} := by
     refine le_trans (commutator_mono (comap_mono hΛcent) (comap_mono hΛcent)) ?_

@@ -27,11 +27,6 @@ theorem exists_isSylowIn_of_le {K U : Subgroup G} (hUK : U ≤ K) (hU : IsPGroup
     have : (⟨u, hUK hu⟩ : K) ∈ (U.subgroupOf K) := hu
     exact ⟨⟨u, hUK hu⟩, hP' this, rfl⟩
 
-omit [Finite G] in
-theorem isPGroup_pCoreOf (H : Subgroup G) : IsPGroup 2 (CFSG.Open.pCoreOf 2 H) := by
-  rw [CFSG.Open.pCoreOf]
-  exact (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-
 theorem eq_of_forall_normalizes {𝒯 T : Subgroup G} (h𝒯 : IsPGroup 2 𝒯) (hT : T ≤ 𝒯)
     (hN : ∀ n ∈ 𝒯, (∀ x ∈ T, n * x * n⁻¹ ∈ T) → n ∈ T) : T = 𝒯 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -40,7 +35,7 @@ theorem eq_of_forall_normalizes {𝒯 T : Subgroup G} (h𝒯 : IsPGroup 2 𝒯) 
   have htop : T.subgroupOf 𝒯 = ⊤ := by
     by_contra hne
     have hlt : T.subgroupOf 𝒯 < ⊤ := lt_of_le_of_ne le_top hne
-    obtain ⟨n, hnN, hnT⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (T.subgroupOf 𝒯) hlt)
+    obtain ⟨n, hnN, hnT⟩ := _root_.exists_mem_notMem_of_lt (hnc (T.subgroupOf 𝒯) hlt)
     have hmem : (n : G) ∈ T := by
       refine hN (n : ↥𝒯) n.2 ?_
       intro x hx

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0Kernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0Bad
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0BasicFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -62,7 +63,7 @@ theorem eq_of_typeOne (hc : A0Config Q B z u N)
       exact h.centralElt_ne_one (by simpa using h1.symm)
     · have hke := hc.eq_centralElt_of_mem_a0Kernel hzxK
         (orderOf_eq_prime (by rw [pow_two]; exact hkk) hk1)
-      rw [hke, Setting.conj_eq_of_mem_center h.centralElt_mem_center,
+      rw [hke, conj_of_central h.centralElt_mem_center,
         h.centralElt_mul_self] at h1
       exact h.centralElt_ne_one h1
 
@@ -114,7 +115,7 @@ theorem not_escapingLift
       exact (Subgroup.center J).one_mem
     · exfalso
       apply hz.not_mem_center
-      rw [hzk, h1, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+      rw [hzk, h1, conj_of_central h.centralElt_mem_center]
       exact h.centralElt_mem_center
     · rw [mul_inv_cancel]
       exact (Subgroup.center J).one_mem

@@ -8,6 +8,7 @@ import Certificates.Kernel.J4.ChecksPts
 import Certificates.Kernel.J4.ChecksMFix
 import CFSG.Certificates.Kernel.J4.KShapeSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 

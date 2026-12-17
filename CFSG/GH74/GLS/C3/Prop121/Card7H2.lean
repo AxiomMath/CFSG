@@ -20,13 +20,10 @@ namespace CFSG.GH74.GLS.C3.Prop121.Card7.HC
 
 open Subgroup Equiv Perm CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model CFSG.GH74.GLS.Layer3
 
-theorem ord3Check_true : ord3Check = true :=
-  Certificates.certificate5081.1
-
 theorem ord3_field
     (τ : H11) (h3 : τ ^ 3 = 1) (h1 : τ ≠ 1) :
     ((τ = tau1 ∨ τ = tau1⁻¹) ∧ ccard H11 τ τ = 576) ∨ ccard H11 τ τ ≤ 36 := by
-  have h := of_decide_eq_true (List.all_eq_true.1 ord3Check_true (ev τ) (HL_complete τ))
+  have h := of_decide_eq_true (List.all_eq_true.1 CertificateChecks.Batch5081.ord3Check_true_0 (ev τ) (HL_complete τ))
   have h3' : ev τ ^ 3 = 1 := by rw [← map_pow, h3, map_one]
   have h1' : ev τ ≠ 1 := fun h => h1 (ev_injective (by rw [h, map_one]))
   have h2 := h h3' h1'
@@ -49,37 +46,28 @@ theorem inv_tau1_field : ∃ b : H11, b * tau1 * b⁻¹ = tau1⁻¹ := by
   unfold T1
   decide
 
-theorem centerCheck_true : centerCheck = true :=
-  Certificates.certificate5081.2.1
-
 theorem center_field
     (c : H11) (hc : ∀ h : H11, h * c = c * h) : c = 1 ∨ c = ystar := by
-  have h := of_decide_eq_true (List.all_eq_true.1 centerCheck_true (ev c) (HL_complete c))
+  have h := of_decide_eq_true (List.all_eq_true.1 CertificateChecks.Batch5081.centerCheck_true_1 (ev c) (HL_complete c))
   have h2 : (HL.all fun h => decide (h * ev c = ev c * h)) = true := by
     rw [List.all_eq_true]
     intro h' hh'
     rw [decide_eq_true_iff]
-    have := hc (mkH h' (HL_hp h' hh'))
+    have := hc (mkH h' (CertificateChecks.Batch5080.hp_of_mem_HL h' hh'))
     rw [ev_comm_iff, ev_mkH] at this
     exact this
   rcases h h2 with h3 | h3
   · left; exact ev_injective (by rw [h3, map_one])
   · right; exact ev_injective (by rw [h3, ev_ystar])
 
-theorem ccL_T1_T1 : ccL T1 T1 = 576 :=
-  Certificates.certificate5081.2.2.1
-
 theorem card_B0_field :
     ccard H11 tau1 tau1 = 576 := by
-  rw [ccard_eq, ev_tau1]; exact ccL_T1_T1
-
-theorem B0invCheck_true : B0invCheck = true :=
-  Certificates.certificate5081.2.2.2
+  rw [ccard_eq, ev_tau1]; exact CertificateChecks.Batch5081.ccL_T1_T1_2
 
 theorem B0inv_field
     (b : H11) (hb : b * tau1 = tau1 * b) (hi : IsInv b) (hy : b ≠ ystar) :
     ccard H11 tau1 b = 48 ∨ ccard H11 tau1 b = 96 := by
-  have h := of_decide_eq_true (List.all_eq_true.1 B0invCheck_true (ev b) (HL_complete b))
+  have h := of_decide_eq_true (List.all_eq_true.1 CertificateChecks.Batch5081.B0invCheck_true_3 (ev b) (HL_complete b))
   rw [ev_isInv] at hi
   rw [ev_comm_iff, ev_tau1] at hb
   have hy' : ev b ≠ Y11 := fun h' => hy (ev_injective (by rw [h', ev_ystar]))

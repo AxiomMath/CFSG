@@ -23,34 +23,12 @@ section Core
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K J : Subgroup G}
   {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-theorem layerCentralizer_conjSub_eq (hs : Std8 Ω K J S R T W z t) {M : Subgroup G} {a : G}
-    (hM : M ∈ Ω) (ha : IsUniqueInvolution M a) :
-    ∀ g ∈ Subgroup.centralizer ({a} : Set G), conjSub g M = M := by
-  have hΩ : HypOmegaMod Ω := hs.stand.hyp
-  have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
-    T8.noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM
-  exact fun g hg => mem_normalizer_iff_conjSub_eq.mp
-    (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hM (hnt M hM) ha hg)
-
-theorem centralizer_le_normalizer_nbrLayer_of_std8 (hs : Std8 Ω K J S R T W z t)
-    {M : Subgroup G} {a : G} (hM : M ∈ Ω) (ha : IsUniqueInvolution M a) :
-    Subgroup.centralizer ({a} : Set G) ≤
-      Subgroup.normalizer ((nbrLayer Ω M a : Subgroup G) : Set G) := by
-  have hΩ : HypOmegaMod Ω := hs.stand.hyp
-  have hCM := layerCentralizer_conjSub_eq hs hM ha
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => conj_mem_nbrLayer hΩ hCM hg hy, fun hy => ?_⟩
-  have := conj_mem_nbrLayer hΩ hCM (Subgroup.inv_mem _ hg) hy
-  simpa [mul_assoc] using this
-
 theorem layerT_le_centralizer (hs : Std8 Ω K J S R T W z t) :
     T ≤ Subgroup.centralizer ({z} : Set G) := by
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   have hcomm : Commutes T R :=

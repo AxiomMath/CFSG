@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F7
 public import CFSG.Quasithin.Background.F1Weak
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,7 +22,7 @@ theorem relIndex_sup_eq_relIndex_inf {N B : Subgroup G}
   have h2 : (B ⊓ N).relIndex N * N.relIndex (N ⊔ B) = (B ⊓ N).relIndex (N ⊔ B) :=
     Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_left
   have h3 : N.relIndex (N ⊔ B) = (B ⊓ N).relIndex B := by
-    rw [sup_comm, F1.relIndex_sup_eq_of_le_normalizer hB]
+    rw [sup_comm, Lin2.relIndex_sup_of_le_normalizer hB]
     exact (Subgroup.inf_relIndex_left B N).symm
   have h4 : 0 < (B ⊓ N).relIndex B :=
     Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := ((B ⊓ N).subgroupOf B)))
@@ -70,9 +72,9 @@ theorem isSylowTwoOf_bigB (h : Hyp111R L1 L2 S) : IsSylowTwoOf S (bigB L1 L2 S) 
   have hB2S2 : borelOf L2 S ≤ Subgroup.normalizer ((S ⊓ L2 : Subgroup G) : Set G) :=
     F1.borelOf_le_normalizer L2 S
   have hB1K : borelOf L1 S ≤ Subgroup.normalizer (((S ⊓ L1) ⊔ (S ⊓ L2) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hB1S1 hB1S2
+    A1a.le_normalizer_sup hB1S1 hB1S2
   have hB2K : borelOf L2 S ≤ Subgroup.normalizer (((S ⊓ L1) ⊔ (S ⊓ L2) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hB2S1 hB2S2
+    A1a.le_normalizer_sup hB2S1 hB2S2
   have hS1B1 : S ⊓ L1 ≤ borelOf L1 S := F1.sylow_le_borelOf L1 S
   have hS2B2 : S ⊓ L2 ≤ borelOf L2 S := F1.sylow_le_borelOf L2 S
   set K : Subgroup G := (S ⊓ L1) ⊔ (S ⊓ L2) with hKdef
@@ -83,13 +85,13 @@ theorem isSylowTwoOf_bigB (h : Hyp111R L1 L2 S) : IsSylowTwoOf S (bigB L1 L2 S) 
     sup_le (hS1B1.trans le_sup_left) (hS2B2.trans le_sup_right)
   have hMN : M ≤ N := sup_le le_sup_left hKN
   have hKM : K ≤ M := le_sup_right
-  have hB2M : borelOf L2 S ≤ Subgroup.normalizer (M : Set G) := F1.le_normalizer_sup hB2N1 hB2K
+  have hB2M : borelOf L2 S ≤ Subgroup.normalizer (M : Set G) := A1a.le_normalizer_sup hB2N1 hB2K
   have hNM : N = borelOf L2 S ⊔ M := by
     apply le_antisymm
     · exact sup_le (le_sup_left.trans le_sup_right) (le_sup_left)
     · exact sup_le le_sup_right hMN
   have hKM_odd : ¬ 2 ∣ K.relIndex M := by
-    rw [hMdef, F1.relIndex_sup_eq_of_le_normalizer hB1K]
+    rw [hMdef, Lin2.relIndex_sup_of_le_normalizer hB1K]
     have h1 : K.relIndex (borelOf L1 S) = (K ⊓ borelOf L1 S).relIndex (borelOf L1 S) :=
       (Subgroup.inf_relIndex_right K (borelOf L1 S)).symm
     rw [h1]
@@ -98,7 +100,7 @@ theorem isSylowTwoOf_bigB (h : Hyp111R L1 L2 S) : IsSylowTwoOf S (bigB L1 L2 S) 
     have hS1 : S ⊓ L1 ≤ K ⊓ borelOf L1 S := le_inf le_sup_left hS1B1
     exact hd.trans (Subgroup.relIndex_dvd_of_le_left _ hS1)
   have hMN_odd : ¬ 2 ∣ M.relIndex N := by
-    rw [hNM, F1.relIndex_sup_eq_of_le_normalizer hB2M]
+    rw [hNM, Lin2.relIndex_sup_of_le_normalizer hB2M]
     have h1 : M.relIndex (borelOf L2 S) = (M ⊓ borelOf L2 S).relIndex (borelOf L2 S) :=
       (Subgroup.inf_relIndex_right M (borelOf L2 S)).symm
     rw [h1]
@@ -115,10 +117,10 @@ theorem isSylowTwoOf_bigB (h : Hyp111R L1 L2 S) : IsSylowTwoOf S (bigB L1 L2 S) 
   have hKsyl : IsSylowTwoOf K N :=
     F7.isSylowTwoOf_of_relIndex hKN (h.hyp.h1.pgroup.to_le hKS) hKN_odd
   have hSN : S ≤ Subgroup.normalizer (N : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_borelOf h.hyp.h1.normalizes)
+    A1a.le_normalizer_sup (F1.le_normalizer_borelOf h.hyp.h1.normalizes)
       (F1.le_normalizer_borelOf h.hyp.h2.normalizes)
   have hSB : S ≤ bigB L1 L2 S := le_sup_right
-  obtain ⟨S', hS', hSS'⟩ := F1.exists_isSylowTwoOf_ge hSB h.hyp.h1.pgroup
+  obtain ⟨S', hS', hSS'⟩ := Loc442Q.exists_sylowTwo_ge hSB h.hyp.h1.pgroup
   have hle : S' ≤ S := by
     intro x hx
     have hxB : x ∈ N ⊔ S := hS'.1 hx
@@ -172,10 +174,6 @@ theorem amalgamHyp_beta (h : Hyp111R L1 L2 S) :
   sylow₂ := isSylowTwoOf_parabolic' h
   o2_trivial := h.hyp.o2
 
-omit [Finite G] in
-theorem charTwo_beta (h : Hyp111R L1 L2 S) : CharTwo (L1 ⊔ bigB L1 L2 S) :=
-  F1.parabolic_charTwo h
-
 theorem coreIn_eq_bot_of_amalgamHyp {G₀ G₁ G₂ T : Subgroup G} (hyp : AmalgamHyp G₀ G₁ G₂ T) :
     coreIn (G₁ ⊓ G₂) G₀ = ⊥ := by
   set Y : Subgroup G := coreIn (G₁ ⊓ G₂) G₀ with hY
@@ -201,44 +199,18 @@ theorem coreIn_eq_bot_of_amalgamHyp {G₀ G₁ G₂ T : Subgroup G} (hyp : Amalg
   have hYQ : Y ≤ pCoreOf 2 G₁ := fun x hx => hyp.charTwo ⟨hYP1 hx, hcent hx⟩
   exact le_bot_iff.mp ((le_inf hYQ le_rfl).trans hinf)
 
-theorem perm3_card : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  rfl
-
 theorem perm3_conj_card : ∀ σ : Equiv.Perm (Fin 3), σ ≠ 1 →
     3 ≤ (insert (1 : Equiv.Perm (Fin 3))
       (Finset.univ.image fun ρ : Equiv.Perm (Fin 3) => ρ⁻¹ * σ * ρ)).card := by
   decide
 
-theorem perm3_order (τ : Equiv.Perm (Fin 3)) (hτ : ∃ k : ℕ, τ ^ (2 ^ k) = 1) : τ ^ 2 = 1 := by
-  obtain ⟨k, hk⟩ := hτ
-  have h1 : orderOf τ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf τ ∣ 6 := by
-    have := orderOf_dvd_natCard (G := Equiv.Perm (Fin 3)) τ
-    rwa [perm3_card] at this
-  have h3 : orderOf τ ∣ 2 := by
-    have h4 : orderOf τ ∣ Nat.gcd (2 ^ k) 6 := Nat.dvd_gcd h1 h2
-    have hg : Nat.gcd (2 ^ k) 6 ∣ 2 := by
-      rcases k with _ | k
-      · simp
-      · rw [pow_succ]
-        have e : Nat.gcd (2 ^ k * 2) 6 = 2 * Nat.gcd (2 ^ k) 3 := by
-          rw [mul_comm (2 ^ k) 2, show (6 : ℕ) = 2 * 3 by norm_num, Nat.gcd_mul_left]
-        rw [e]
-        have e3 : Nat.gcd (2 ^ k) 3 = 1 := by
-          apply Nat.Coprime.pow_left
-          norm_num
-        rw [e3]
-    exact h4.trans hg
-  exact orderOf_dvd_iff_pow_eq_one.mp h3
-
 theorem perm3_false {H : Subgroup (Equiv.Perm (Fin 3))} (hH : H ≠ ⊤)
     {τ σ : Equiv.Perm (Fin 3)} (hτ : τ ∈ H) (hτ1 : τ ≠ 1) (hτ2 : τ ^ 2 = 1) (hσ : σ ≠ 1)
     (hconj : ∀ ρ : Equiv.Perm (Fin 3), ρ⁻¹ * σ * ρ ∈ H) : False := by
   have hord : orderOf τ = 2 := orderOf_eq_prime hτ2 hτ1
-  have hdvd : Nat.card H ∣ 6 := perm3_card ▸ Subgroup.card_subgroup_dvd_card H
+  have hdvd : Nat.card H ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card H
   have h2 : 2 ∣ Nat.card H := hord ▸ Subgroup.orderOf_dvd_natCard H hτ
-  have hne6 : Nat.card H ≠ 6 := fun h => hH (Subgroup.eq_top_of_card_eq H (h.trans perm3_card.symm))
+  have hne6 : Nat.card H ≠ 6 := fun h => hH (Subgroup.eq_top_of_card_eq H (h.trans card_perm_three.symm))
   have hle : (insert (1 : Equiv.Perm (Fin 3))
       (Finset.univ.image fun ρ : Equiv.Perm (Fin 3) => ρ⁻¹ * σ * ρ)).card ≤ Nat.card H := by
     classical
@@ -276,7 +248,7 @@ theorem centralizer_conjClosure_le_pCoreOf {L Z R : Subgroup G}
   have hφker : ∀ x : ↥L, φ x = 1 ↔ (x : G) ∈ pCoreOf 2 L := by
     intro x
     have hx : φ x = e (QuotientGroup.mk x) := rfl
-    rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe]
+    rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe']
   set N : Subgroup G := L ⊓ Subgroup.normalizer (Z : Set G) with hN
   set Nl : Subgroup ↥L := N.subgroupOf L with hNl
   set Hb : Subgroup (Equiv.Perm (Fin 3)) := Nl.map φ with hHb
@@ -305,7 +277,7 @@ theorem centralizer_conjClosure_le_pCoreOf {L Z R : Subgroup G}
         unfold pCoreOf Subgroup.subgroupOf
         exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
       show ((pCoreOf 2 L).subgroupOf L).index = 6
-      rw [h3, Subgroup.index, ← perm3_card]
+      rw [h3, Subgroup.index, ← card_perm_three]
       exact Nat.card_congr e.toEquiv
     rw [h2] at h1
     exact F7.isSylowTwoOf_odd_relIndex hR ((by norm_num : (2 : ℕ) ∣ 6).trans h1)
@@ -380,7 +352,7 @@ theorem inf_eq_pCoreOf_of_quotient {P C N T : Subgroup G} (hT : IsSylowTwoOf T P
     simpa [pow_add, pow_mul] using this
   have hYC : Y ≤ C := inf_le_left
   have hCY : C ≤ Subgroup.normalizer (Y : Set G) := fun c hc =>
-    mem_normalizer_inf (hC (hCP hc)) (hX (hCP hc))
+    ABGLocalTools.mem_normalizer_inf (hC (hCP hc)) (hX (hCP hc))
   have hTY : T ⊓ C ≤ Y := le_inf inf_le_right (inf_le_left.trans le_sup_left)
   have hEq : T ⊓ C = Y := F1.eq_of_isSylowTwoOf_le hsyl hYC hY2 hTY
   apply le_antisymm
@@ -425,12 +397,12 @@ theorem amalgamHypV_alpha (h : Hyp111R L1 L2 S) (hSB : bigB L1 L2 S ≤ Subgroup
   have hPL2 : P ≤ Subgroup.normalizer (L2 : Set G) :=
     sup_le Subgroup.le_normalizer (F1.bigB_le_normalizer_left h).2
   have hPN' : P ≤ Subgroup.normalizer ((pCoreOf 2 P ⊔ L2 : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (le_normalizer_pCoreOf 2 P) hPL2
+    A1a.le_normalizer_sup (le_normalizer_pCoreOf 2 P) hPL2
   have hX : P ≤ Subgroup.normalizer ((S ⊔ (pCoreOf 2 P ⊔ L2) : Subgroup G) : Set G) := by
     refine sup_le ?_ ?_
     · exact (le_sup_right.trans le_sup_right :
         L2 ≤ S ⊔ (pCoreOf 2 P ⊔ L2)).trans Subgroup.le_normalizer
-    · exact F1.le_normalizer_sup hSB (le_sup_right.trans hPN')
+    · exact A1a.le_normalizer_sup hSB (le_sup_right.trans hPN')
   have hQV : pCoreOf 2 P ≤ Subgroup.centralizer (conjClosure Z P : Set G) := fun q hq =>
     Subgroup.mem_centralizer_iff.mpr fun v hv =>
       (Subgroup.mem_centralizer_iff.mp (hVle hv).2 q hq).symm
@@ -450,7 +422,7 @@ theorem amalgamHypV_alpha (h : Hyp111R L1 L2 S) (hSB : bigB L1 L2 S ≤ Subgroup
   have hCP : P ⊓ Subgroup.centralizer (conjClosure Z P : Set G) ≤ P := inf_le_left
   have hCnorm : P ≤ Subgroup.normalizer
       ((P ⊓ Subgroup.centralizer (conjClosure Z P : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (hPN.trans (normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hPN.trans (normalizer_le_normalizer_centralizer _))
   have hT := inf_eq_pCoreOf_of_quotient hSP hCP hCnorm hPN' hX hCN
   refine { toAmalgamHyp := hA, reduced := hred, cT := ?_ }
   rw [← hT, ← inf_assoc, inf_eq_left.mpr hSP.1]

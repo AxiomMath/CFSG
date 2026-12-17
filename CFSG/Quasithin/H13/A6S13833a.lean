@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13834P
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,7 +125,7 @@ theorem case1_symm (hn : ¬ F8.Uγ V S.G1 (g : G) ≤ ballStab 1 (F8.γ₁ T L S
     simpa using this
   have eA : conjSub (y : G)⁻¹ (fsuV1 T V) = F8.A₁ (fsuV1 T V) (g : G) := by
     have e : (y : G)⁻¹ = (g : G) * ((y : G) * (g : G))⁻¹ := by group
-    rw [F8.A₁, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+    rw [F8.A₁, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (hF.H_normalizes_V₁ (S.G1.inv_mem hyg))]
   have eUH : conjSub (y : G)⁻¹ (F8.Uγ S.V3 S.G1 (k : G)) = conjClosure S.V3 S.G1 := by
     rw [eU, conjSub_conjSub_inv]
@@ -223,10 +224,10 @@ theorem case1_transp {c : G} (hc : c ∈ S.G1)
       ∃ u₀ ∈ conjClosure S.V3 S.G1, (x : G) * u₀ * (x : G)⁻¹ * u₀⁻¹ ∉ fsuV1 T V := by
   set U := conjClosure S.V3 S.G1 with hU
   set A := conjSub c (F8.A₁ (fsuV1 T V) (g : G)) with hAdef
-  have hUc : conjSub c U = U := F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure _ _ hc)
+  have hUc : conjSub c U = U := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure _ _ hc)
   have hXA' : ⁅conjSub c X, U⁆ = A := by
     rw [← hUc, conjSub_commutator, hXA]
-  have hcardA : Nat.card A = 2 := (card_conjSub _ _).trans (hF.card_A₁ (g := g))
+  have hcardA : Nat.card A = 2 := (Loc442Q.card_conjSub_eq _ _).trans (hF.card_A₁ (g := g))
   have hAV1 : ∀ a ∈ A, a ∈ fsuV1 T V → a = 1 := by
     intro a ha haV
     have h1 : c⁻¹ * a * c ∈ fsuV1 T V ⊓ F8.A₁ (fsuV1 T V) (g : G) := by
@@ -252,7 +253,7 @@ theorem case1_transp {c : G} (hc : c ∈ S.G1)
   have hxO : x ∈ pCoreOf 2 (S.L1 ⊔ T) := hcV (conjSub_mono c hXV hx)
   have hxH : x ∈ S.G1 := hF.toHypF91.L₁T_le_H (pCoreOf_le 2 _ hxO)
   have hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
-    isElemAbelian_comm hF.F911_3 ha hb
+    StandardType.a8nr_comm_of_mem hF.F911_3 ha hb
   have hxU : ∀ u ∈ U, x * u * x⁻¹ ∈ U := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure S.V3 S.G1 hxH) u).mp hu
   have hcomm : ∀ u ∈ U, x * u * x⁻¹ * u⁻¹ ∈ A := fun u hu => by
@@ -347,7 +348,7 @@ theorem cover_V3_weight {v : G} (hv : v ∈ S.V3) (hv1 : v ∉ fsuV1 T V) :
           (Or.inr (Or.inr (Or.inr ?_))) hl
         rw [← vp_add]
         congr 1
-        rw [add_comm a b, add_assoc, vadd_self, add_zero]
+        rw [add_comm a b, add_assoc, w6_add_self, add_zero]
     rcases hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ⟨key _ hka (Or.inr (Or.inl rfl)), key _ hkb (Or.inr (Or.inr (Or.inl rfl)))⟩
     · exact ⟨key _ hkb (Or.inr (Or.inr (Or.inl rfl))), key _ hka (Or.inr (Or.inl rfl))⟩
@@ -356,8 +357,8 @@ theorem cover_V3_weight {v : G} (hv : v ∈ S.V3) (hv1 : v ∉ fsuV1 T V) :
       exact inL_add hka hkb
   have hsum : ∀ w : Fin 6 → ZMod 2, ∑ i, w i = 0 → ∑ i, vp τ⁻¹ w i = 0 := fun w hw => by
     rw [sum_vp]; exact hw
-  have sa : ∑ i, a i = 0 := sum_eq_zero _
-  have sb : ∑ i, b i = 0 := sum_eq_zero _
+  have sa : ∑ i, a i = 0 := A6Coc.sum_eq_zero_of_mem _
+  have sb : ∑ i, b i = 0 := A6Coc.sum_eq_zero_of_mem _
   have sab : ∑ i, (a + b) i = 0 := by
     simp only [Pi.add_apply]; rw [Finset.sum_add_distrib, sa, sb, add_zero]
   have hne : ∀ w : Fin 6 → ZMod 2, w ≠ 0 → vp τ⁻¹ w ≠ 0 := fun w hw h =>
@@ -377,8 +378,8 @@ theorem cover_V3_weight {v : G} (hv : v ∈ S.V3) (hv1 : v ∉ fsuV1 T V) :
     refine cA6_line_weight _ _ (hsum _ sab) (hsum a sa) (hne _ hab0) (hne a ha0) ?_
       (hinv (a + b) a (Or.inr (Or.inr ⟨rfl, rfl⟩)))
     refine hinj _ _ fun h => hb0 ?_
-    calc b = a + (a + b) := by rw [← add_assoc, vadd_self, zero_add]
-      _ = 0 := by rw [h, vadd_self]
+    calc b = a + (a + b) := by rw [← add_assoc, w6_add_self, zero_add]
+      _ = 0 := by rw [h, w6_add_self]
   rcases S.cover_inL_of_V3 hβk hv with h | h | h | h
   · exact absurd h (hvec0 _ hv hv1)
   · rw [h]; exact wa
@@ -452,7 +453,7 @@ theorem cover_b_ne_three {R : G → (Fin 6 → ZMod 2) → Prop} (hR : S.RepRel 
     have hr : τ * ρ' x * τ⁻¹ = ρ x := by rw [hρ']; group
     rw [vp_add, vp_vp_inv, ← vp_mul, ← vp_mul, hr, hprod, toAdd_mul, toAdd_inv, e2]
     simp only [AddSubgroup.coe_add, AddSubgroup.coe_neg]
-    have hneg : ∀ w : Fin 6 → ZMod 2, -w = w := fun w => neg_eq_of_add_eq_zero_left (vadd_self w)
+    have hneg : ∀ w : Fin 6 → ZMod 2, -w = w := fun w => neg_eq_of_add_eq_zero_left (w6_add_self w)
     congr 1
     exact hneg _
   have hmem : ρ' x ∈ [swap (0 : Fin 6) 1, swap 2 3, swap 4 5] := by

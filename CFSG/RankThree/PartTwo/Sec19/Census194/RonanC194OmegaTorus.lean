@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.OrthRot
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -92,19 +93,6 @@ theorem diagGL_mem_statedOmega {Q : (ι → K) → K} {σ : Equiv.Perm ι}
   rw [← hcomm]
   exact Subgroup.commutator_mem_commutator haO hPO
 
-theorem rootsOfUnity_pow_eq_one' {r : ℕ} (x : rootsOfUnity r K) : x ^ r = 1 := by
-  apply Subtype.ext
-  rw [SubmonoidClass.coe_pow, OneMemClass.coe_one]
-  exact (mem_rootsOfUnity r (x : Kˣ)).mp x.2
-
-theorem card_rootsOfUnity_of_dvd' [Finite K] {r : ℕ} (hr : r.Prime)
-    (hdvd : r ∣ Nat.card Kˣ) : Nat.card (rootsOfUnity r K) = r := by
-  have : Fact r.Prime := ⟨hr⟩
-  have : NeZero r := ⟨hr.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' r hdvd
-  have hprim : IsPrimitiveRoot ζ r := hζ ▸ IsPrimitiveRoot.orderOf ζ
-  exact hprim.card_rootsOfUnity'
-
 theorem le_pRank_torus [Finite K] {Q : (ι → K) → K} {σ : Equiv.Perm ι}
     (hσ : ∀ v, Q (v ∘ σ) = Q v) {r k : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hK : r ∣ Nat.card Kˣ) (E : (Fin k → Kˣ) →* (ι → Kˣ))
@@ -118,7 +106,7 @@ theorem le_pRank_torus [Finite K] {Q : (ι → K) → K} {σ : Equiv.Perm ι}
   set incl := μ.subtype
   have hinc : ∀ s : Fin k → μ, (incl.compLeft (Fin k) s) ^ r = 1 := fun s => funext fun i => by
     rw [Pi.pow_apply, MonoidHom.compLeft_apply, Function.comp_apply, ← map_pow,
-      rootsOfUnity_pow_eq_one', map_one, Pi.one_apply]
+      rootsOfUnity_pow_eq_one, map_one, Pi.one_apply]
   set τ0 : (Fin k → μ) →* GL ι K := (diagGL.comp E).comp (incl.compLeft (Fin k)) with hτ0
   have hτ : ∀ s, τ0 s ∈ StatedOmega Q := fun s => by
     have ht := hinc s
@@ -147,7 +135,7 @@ theorem le_pRank_torus [Finite K] {Q : (ι → K) → K} {σ : Equiv.Perm ι}
     exact Subtype.ext (congrFun h1 i)
   exact CFSG.SectionRank.le_pRank_of_injective hr.one_lt (fun a b => mul_comm a b)
     (fun a => funext fun i => by
-      rw [Pi.pow_apply, rootsOfUnity_pow_eq_one', Pi.one_apply])
+      rw [Pi.pow_apply, rootsOfUnity_pow_eq_one, Pi.one_apply])
     (by rw [Nat.card_fun, hμ, Nat.card_fin]) φ hφ le_top
 
 theorem unit_eq_one_of_sq_eq_one {r : ℕ} (hr : Odd r) {x : Kˣ} (h2 : x ^ 2 = 1) (hx : x ^ r = 1) :
@@ -263,3 +251,36 @@ end Minus
 end OmegaEven
 
 end CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+open Matrix
+open CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven
+
+public theorem k328r3f_z_eq {F : Type} [Field F] {ω : F} (hω0 : ω ≠ 0) (h3 : ω ^ 3 = 1)
+    {z₀ : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
+    (hz : (z₀ : Matrix _ _ F) =
+      Matrix.diagonal (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1]))) :
+    z₀ = diagGL (torusEntMinus 3 F fun _ => Units.mk0 ω hω0) := by
+  have hinv : ω⁻¹ = ω ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact h3)
+  apply Units.ext
+  rw [hz, coe_diagGL]
+  congr 1
+  funext i
+  rcases i with i | i | i <;> fin_cases i <;> simp [torusEntMinus, hinv]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+open Matrix
+open CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven
+
+public theorem k328r3f_pow_three {F : Type} [Field F] (d : Fin 3 → Fˣ) (h : ∀ i, d i ^ 3 = 1) :
+    (diagGL (torusEntMinus 3 F d) : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) ^ 3 = 1 := by
+  rw [← map_pow, ← map_one (diagGL (ι := Fin 3 ⊕ Fin 3 ⊕ Fin 2) (K := F))]
+  congr 1
+  funext j
+  rcases j with i | i | i <;> simp [torusEntMinus, inv_pow, h]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328

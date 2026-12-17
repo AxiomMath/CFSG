@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM12Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem quasisimple_le_of_normal {G : Type} [Group G] {K J : Subgroup G}
     (hJn : ∀ j ∈ K, ∀ m ∈ J, j * m * j⁻¹ ∈ J) : K ≤ J := by
   rcases quasisimple_dichot hK (M := J) hJK hJn with hcen | hdec
   · exfalso
-    apply not_all_commute_of_quasisimple hJq
+    apply S11.y10xD_not_comm hJq
     intro x y
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
@@ -161,19 +162,6 @@ theorem core_diag {F : Type} [Field F] [DecidableEq F] [CharP F 2] [Finite F]
     ext i j
     simp [Matrix.diagonal_apply, Matrix.one_apply]
 
-theorem mem_conj_map' {G : Type} [Group G] (K : Subgroup G) (P x : G) :
-    x ∈ K.map (MulAut.conj P).toMonoidHom ↔ P⁻¹ * x * P ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    have e : P⁻¹ * (P * k * P⁻¹) * P = k := by group
-    show P⁻¹ * (P * k * P⁻¹) * P ∈ K
-    rw [e]
-    exact hk
-  · intro h
-    refine ⟨P⁻¹ * x * P, h, ?_⟩
-    show P * (P⁻¹ * x * P) * P⁻¹ = x
-    group
-
 @[expose] def UnitaryDiagFact : Prop :=
   ∀ (F : Type) [Field F] [DecidableEq F] [CharP F 2] [Finite F], Nat.card F = (2 ^ 2) ^ 2 →
     ∀ g : ↥(StatedSU 6 (2 ^ 2) F), g ^ 5 = 1 →
@@ -221,7 +209,7 @@ theorem core_general {F : Type} [Field F] [DecidableEq F] [CharP F 2] [Finite F]
   have hK'C : K.map (MulAut.conj P).toMonoidHom ≤
       Subgroup.centralizer ({P * g * P⁻¹} : Set ↥(StatedSU 6 (2 ^ 2) F)) := by
     intro x hx
-    rw [mem_conj_map'] at hx
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hx
     rw [hcentr]
     have hx' : x = P * (P⁻¹ * x * P) * P⁻¹ := by group
     rw [hx']
@@ -235,7 +223,7 @@ theorem core_general {F : Type} [Field F] [DecidableEq F] [CharP F 2] [Finite F]
       ∀ j ∈ K.map (MulAut.conj P).toMonoidHom, c * j * c⁻¹ ∈ K.map (MulAut.conj P).toMonoidHom := by
     intro c hc j hj
     rw [hcentr] at hc
-    rw [mem_conj_map'] at hj ⊢
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hj ⊢
     have hc0 : P⁻¹ * c * P ∈ Subgroup.centralizer ({g} : Set ↥(StatedSU 6 (2 ^ 2) F)) := by
       rw [hcentr]
       have h1 : c * (P * g * P⁻¹) = (P * g * P⁻¹) * c := hc.symm
@@ -247,7 +235,7 @@ theorem core_general {F : Type} [Field F] [DecidableEq F] [CharP F 2] [Finite F]
     exact hnorm _ hc0 _ hj
   have hmem' : P * g * P⁻¹ ∈ K.map (MulAut.conj P).toMonoidHom :=
     core_diag hF hPd hd5 hg'1 hK'q hK'C hnorm' h41'
-  rw [mem_conj_map'] at hmem'
+  rw [gamma_le_of_le_lift_aux_mem_map_conj] at hmem'
   have e : P⁻¹ * (P * g * P⁻¹) * P = g := by group
   rw [e] at hmem'
   exact hmem'

@@ -12,24 +12,6 @@ namespace CFSG.Quasithin.H13.NF314pt
 open CFSG.Open
 open scoped commutatorElement
 
-theorem f2_mem_pCore_iff {G : Type} [Group G] {K : Subgroup G} (y : ↥K) :
-    y ∈ CFSG.pCore 2 ↥K ↔ (y : G) ∈ pCoreOf 2 K :=
-  (Subgroup.mem_map_iff_mem K.subtype_injective).symm
-
-theorem f2_mem_cComp_of_le {G : Type} [Group G] {X Y B : Subgroup G}
-    (hB : B ∈ CFSG.Quasithin.cComp X) (hBY : B ≤ Y) (hYX : Y ≤ X) :
-    B ∈ CFSG.Quasithin.cComp Y := by
-  obtain ⟨hne, hperf, hsub, hmin⟩ := hB
-  show CFSG.Open.quasithinIsCComponent B Y
-  unfold CFSG.Open.quasithinIsCComponent
-  refine ⟨hne, hperf, ?_, ?_⟩
-  · have h := CFSG.Open.IsSubnormal.inf_of_le hsub hYX
-    rwa [inf_eq_left.2 hBY] at h
-  · intro K' hlt hK'ne hK'perf hK'Y
-    have h1 := CFSG.Open.IsSubnormal.inf_of_le hK'Y hBY
-    rw [inf_eq_left.2 hlt.le] at h1
-    exact hmin K' hlt hK'ne hK'perf (CFSG.Open.IsSubnormal.trans h1 hsub)
-
 theorem f2_center_mod {G : Type} [Group G] [Finite G] {H K : Subgroup G} (hKH : K ≤ H)
     (hK2 : pCoreOf 2 K ≤ pCoreOf 2 H)
     (hsimp : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K))
@@ -56,7 +38,7 @@ theorem f2_center_mod {G : Type} [Group G] [Finite G] {H K : Subgroup G} (hKH : 
       exact Subgroup.mem_inf.2 ⟨hyK, (hnk y).2 hkyQ⟩
   have hcomK : ∀ y : ↥K, ⁅(⟨a, ha⟩ : ↥K), y⁆ ∈ CFSG.pCore 2 ↥K := by
     intro y
-    rw [f2_mem_pCore_iff]
+    rw [szN4_mem_pCore_iff]
     show ⁅a, (y : G)⁆ ∈ pCoreOf 2 K
     have hmem : ⁅a, (y : G)⁆ ∈ K ⊓ pCoreOf 2 H := by
       refine Subgroup.mem_inf.2 ⟨?_, hcomm _ y.2⟩
@@ -79,7 +61,7 @@ theorem f2_center_mod {G : Type} [Group G] [Finite G] {H K : Subgroup G} (hKH : 
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) with hbot | htop
   · rw [hbot, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcentre
-    exact hK2 ((f2_mem_pCore_iff ⟨a, ha⟩).1 hcentre)
+    exact hK2 ((szN4_mem_pCore_iff ⟨a, ha⟩).1 hcentre)
   · exfalso
     obtain ⟨u, v, huv⟩ := hnab
     have hu : u ∈ Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) := by
@@ -114,7 +96,7 @@ theorem f2_isLocal_TL {G : Type} [Group G] [Finite G] {T TL K₀ B : Subgroup G}
   have hTLsyl' : CFSG.QuasithinUnique.IsSylowTwoOf TL (B ⊔ TL) :=
     CFSG.Quasithin.A4.isSylowTwoOf_mono hTLsyl le_sup_right (sup_le_sup_right hBK₀ TL)
   have hBTL : B ∈ CFSG.Quasithin.cComp (B ⊔ TL) :=
-    f2_mem_cComp_of_le hB le_sup_left (sup_le_sup_left hTL B)
+    L32A.C.mem_cComp_of_le_of_le hB le_sup_left (sup_le_sup_left hTL B)
   have he_cent : e ∈ Subgroup.centralizer ({e} : Set G) :=
     Subgroup.mem_centralizer_iff.2 fun h hh => by rw [Set.mem_singleton_iff.1 hh]
   have heTL : e ∈ TL := by

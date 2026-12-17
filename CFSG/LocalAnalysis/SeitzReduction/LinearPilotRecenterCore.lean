@@ -113,8 +113,8 @@ theorem map_perfectCore_fieldAut_ne_inner {f : ℕ} (hK : Nat.card K = 2 ^ f)
     have hmemQ : proj n K (Matrix.SpecialLinearGroup.transvection hab (1 : K)) ∈
         P.radicalP K := by
       rw [h, hΛeq]
-      exact mem_sup_right (mem_sup_right hmem)
-    have h1 := disjoint_def.1 hdisj hmemQ (mem_sup_right hmem)
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_right hmem)
+    have h1 := disjoint_def.1 hdisj hmemQ (Subgroup.mem_sup_right hmem)
     exact proj_transvection_ne_one hab one_ne_zero h1
   exact false_of_map_eq_of_isSimpleGroup hφ₁ hφ₂
     (isSimpleGroup_perfectCore_autFixSubgroup_fieldAut hK hn σ hσ) hXY hQΛ hΛN hQ1 hQΛ'
@@ -143,7 +143,7 @@ theorem InvPlacement.leviOne_transvection_not_commute {k : ℕ} (P : InvPlacemen
   set B := P.leviOneHom K (Matrix.SpecialLinearGroup.transvection h01 (1 : K)) with hB
   set A := Matrix.SpecialLinearGroup.transvection (P.u_ne_w a1 a1) (1 : K) with hA
   have hcomm : B * A = A * B :=
-    InvPlacement.commute_of_proj_commute (InvPlacement.transvection_mul_self _ _) h
+    InvPlacement.commute_of_proj_commute (StandardType.HypSixTypeA.transvection_mul_self _ _) h
   have h1 := congrFun (congrFun (congrArg (fun X : Matrix.SpecialLinearGroup (Fin n) K =>
     (X : Matrix (Fin n) (Fin n) K)) hcomm) (P.u a0)) (P.w a1)
   have hu : P.u a0 ≠ P.u a1 := fun h' => h01 (P.u_injective h')
@@ -225,7 +225,7 @@ theorem map_perfectCore_fieldAut_ne_inner_of_two_le {f : ℕ} (hK : Nat.card K =
       exact hM₁Λ hmM
     have hmQ : m ∈ Q := (mem_inf.1 hmΛQ).2
     have hm1 : m = 1 :=
-      disjoint_def.1 P.disjoint_radicalP hmQ (mem_sup_left hmM)
+      disjoint_def.1 P.disjoint_radicalP hmQ (Subgroup.mem_sup_left hmM)
     apply hnc
     rw [hm1, one_mul, mul_one]
   exact false_of_map_eq_of_isSimpleGroup hφ₁ hφ₂

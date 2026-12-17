@@ -6,6 +6,8 @@ public import CFSG.Sporadic.SmallOddCore.ClassSimple
 public import CFSG.Sporadic.HeldB.OuterArithCheckInputs
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import Certificates.Data.Kernel.BfsPin
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_11
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -23,10 +25,6 @@ open CFSG.PSL3Four.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SuzOddCore
 @[expose] noncomputable def restrictK (w w' : Nat) (L : List Nat) (p : Nat) : Nat :=
   packA w' (L.map fun x => L.idxOf (pg w (mask w) p x))
 
-theorem comp_eq (n : Nat) (p q : Array Nat) : comp n p q = compA n p q := rfl
-
-theorem idTab_eq (n : Nat) : idTab n = idA n := rfl
-
 theorem canonK_wordTabK {n w : Nat} {G : Nat → Nat} (hid : canonK n w (mask w) (n * w) (pidn n w) = true) :
     ∀ wd : List Nat, (∀ j ∈ wd, canonK n w (mask w) (n * w) (G j) = true) →
       canonK n w (mask w) (n * w) (wordTabK n w G wd) = true
@@ -40,14 +38,14 @@ theorem wordTabS_unpack {n w : Nat} {gs : Array (Array Nat)} {G : Nat → Nat}
       (∀ j ∈ wd, gs[j]! = unpack n w (G j)) → wordTabS n gs wd = unpack n w (wordTabK n w G wd)
   | [], _, _ => by
     unfold wordTabS
-    rw [List.foldr_nil, idTab_eq, hidA]
+    rw [List.foldr_nil, SuzCentreK.idTab_eq_idA, hidA]
     rfl
   | j :: wd, hG, h => by
     have hG' : ∀ i ∈ wd, canonK n w (mask w) (n * w) (G i) = true :=
       fun i hi => hG i (List.mem_cons_of_mem j hi)
     have ih := wordTabS_unpack hid hidA wd hG' fun i hi => h i (List.mem_cons_of_mem j hi)
     unfold wordTabS at ih ⊢
-    rw [List.foldr_cons, ih, h j List.mem_cons_self, comp_eq,
+    rw [List.foldr_cons, ih, h j List.mem_cons_self, SuzCentreK.comp_eq_compA,
       compA_unpack (hG j List.mem_cons_self) (canonK_wordTabK hid wd hG')]
     rfl
 
@@ -97,31 +95,19 @@ theorem wordK_chain {n w m idn : Nat} {S SI R : Nat → Nat} {wd : List Int} {k 
         e2, ih (by omega), ← e, h _ (by omega)]
   simpa using key N le_rfl
 
-theorem pg_mask_eq (w p i : Nat) : pg w (mask w) p i = p / 2 ^ (w * i) % 2 ^ w := by
-  have hm : mask w = 2 ^ w - 1 := by
-    change 1 <<< w - 1 = _
-    rw [Nat.shiftLeft_eq, Nat.one_mul]
-  change (p >>> (w * i)) &&& mask w = _
-  rw [hm, Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem packA_cons_eq {w x : Nat} (M : List Nat) (hx : x < 2 ^ w) :
-    packA w (x :: M) = packA w M * 2 ^ w + x := by
-  change x ||| (packA w M <<< w) = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt hx, Nat.shiftLeft_eq]
-
 theorem pg_packA {w : Nat} : ∀ {M : List Nat}, (∀ x ∈ M, x < 2 ^ w) →
     ∀ i (hi : i < M.length), pg w (mask w) (packA w M) i = M[i]
   | [], _, i, hi => absurd hi (Nat.not_lt_zero i)
   | x :: M, h, i, hi => by
     have hx := h x List.mem_cons_self
-    rw [pg_mask_eq, packA_cons_eq M hx]
+    rw [PEnumR.pg_div, packA_cons_eq M hx]
     rcases i with _ | i
     · rw [Nat.mul_zero, Nat.pow_zero, Nat.div_one, Nat.add_comm, Nat.add_mul_mod_self_right,
         Nat.mod_eq_of_lt hx, List.getElem_cons_zero]
     · have e : 2 ^ (w * (i + 1)) = 2 ^ w * 2 ^ (w * i) := by
         rw [Nat.mul_succ, Nat.pow_add, Nat.mul_comm]
       rw [e, ← Nat.div_div_eq_div_mul, Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos w),
-        Nat.div_eq_of_lt hx, Nat.zero_add, ← pg_mask_eq, List.getElem_cons_succ]
+        Nat.div_eq_of_lt hx, Nat.zero_add, ← PEnumR.pg_div, List.getElem_cons_succ]
       exact pg_packA (fun y hy => h y (List.mem_cons_of_mem x hy)) i (Nat.lt_of_succ_lt_succ hi)
 
 theorem restrictArr_unpack {n w w' : Nat} {L : List Nat} {p : Nat}

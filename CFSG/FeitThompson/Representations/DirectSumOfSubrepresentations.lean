@@ -36,7 +36,7 @@ noncomputable def directSumEquivCongr {ι : Type*} [DecidableEq ι] {M N : ι �
     (Representation.directSum ρs).Equiv (Representation.directSum σs) :=
   Representation.Equiv.mk (DirectSum.congrLinearEquiv fun i => (F i).toLinearEquiv) fun g => by
     refine DirectSum.linearMap_ext k fun i => LinearMap.ext fun x => ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       Representation.directSum_apply, DirectSum.coe_congrLinearEquiv, DirectSum.lmap_lof]
     congr 1
     exact Representation.IntertwiningMap.isIntertwining _ _ (F i).toIntertwiningMap g x
@@ -58,7 +58,7 @@ noncomputable def equivOfIsInternal {ρ : Representation k G V} {ι : Type*} [De
     (LinearEquiv.ofBijective (DirectSum.coeLinearMap fun i => (σ i).toSubmodule) h)
     fun g => by
       refine DirectSum.linearMap_ext k fun i => LinearMap.ext fun x => ?_
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
         Representation.directSum_apply, LinearEquiv.ofBijective_apply, DirectSum.lmap_lof]
       rw [DirectSum.lof_eq_of, DirectSum.coeLinearMap_of, DirectSum.lof_eq_of,
         DirectSum.coeLinearMap_of]

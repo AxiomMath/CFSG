@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22H
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22C
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +53,7 @@ theorem facts_of_pre (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_1
   have hV2 : ∀ x ∈ V, x ^ 2 = 1 := fun x hx => by simpa using congrArg Subtype.val (hV2' ⟨x, hx⟩)
   have hmin := Lem7.minParabolic h331 hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hO2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hOH : Q ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
@@ -61,7 +64,7 @@ theorem facts_of_pre (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_1
     ((Lem21.eq_or_le_of_relIndex_eq_two (inf_le_inf_right V hUO) inf_le_right hidx).resolve_right
       fun hle => hVO (hle.trans inf_le_left)).symm
   have hidx' : (V ⊓ Q).relIndex V = 2 := by rw [inf_comm, ← hUV]; exact hidx
-  obtain ⟨v, hvV, hvO⟩ := IsConcreteLE.not_le_iff_exists.mp hVO
+  obtain ⟨v, hvV, hvO⟩ := not_le_iff_exists_mem_notMem.mp hVO
   have hv2 := hV2 v hvV
   have hvH : v ∈ H := hTH (hVT hvV)
   have hVL := le_pCoreOf_L hyp hVT hV2
@@ -145,7 +148,7 @@ theorem facts_of_pre (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_1
     have hfA : ∀ w ∈ A, f * w * f⁻¹ ∈ A := fun w hw =>
       (Subgroup.mem_normalizer_iff.mp (hHA hfH) w).mp hw
     have hfm : f * m = m * f := (hmcomm f hf).symm
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨w, hw, rfl⟩ := hXmem x hx
     have hc : f * (m * w * m⁻¹) * f⁻¹ = m * (f * w * f⁻¹) * m⁻¹ := by
       calc f * (m * w * m⁻¹) * f⁻¹ = (f * m) * w * (f * m)⁻¹ := by group

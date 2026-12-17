@@ -15,12 +15,8 @@ open CFSG.SectionRank.Native CFSG.Sporadic.SmallF2.Native
 
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 
-private theorem getElem!_eq_getD'' (C : Array Nat) (j : Nat) : C[j]! = C[j]?.getD 0 := by
-  rw [getElem!_def]
-  cases C[j]? <;> rfl
-
 private theorem vmul_lt {X : Array Nat} (hX : WfN X) (v : Nat) : vecMulN 112 X v < 2 ^ 112 :=
-  vecMulN_lt (fun j hj => by rw [← getElem!_eq_getD'']; exact hX.2 j hj) v
+  vecMulN_lt (fun j hj => by rw [← J4B.get!_eq]; exact hX.2 j hj) v
 
 private theorem app_lt {X : Array Nat} (hX : WfN X) :
     ∀ (n _v : Nat), _v < 2 ^ 112 → O.app X n _v < 2 ^ 112
@@ -39,7 +35,7 @@ private theorem app_enc (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Arr
   | 0, v => rfl
   | n + 1, v => by
     have h : vecPowK rm (encN X) (n + 1) v = vecPowK rm (encN X) n (vecJ rm v (encN X)) := rfl
-    rw [h, ← vec_enc hK hX v]
+    rw [h, ← J4B.vec_enc' hK hX v]
     exact app_enc hK hX n _
 
 private theorem appBase_enc (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) (b : Nat) :

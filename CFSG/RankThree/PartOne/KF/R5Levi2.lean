@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.R6Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -358,7 +359,7 @@ theorem torus5_conj_rootUB (hσσ : ∀ x, σ (σ x) = x) {p : ℕ} {g : ↥(SU 
 
 theorem torus5_le_normalizer_rootUB (hσσ : ∀ x, σ (σ x) = x) {p : ℕ} :
     torus5 σ p ≤ Subgroup.normalizer (rootUB σ hσσ : Set ↥(SU σ 4)) := fun g hg =>
-  mem_normalizer_of_conj_mem (torus5_conj_rootUB hσσ hg) (fun y hy => by
+  mem_normalizer_of_both (torus5_conj_rootUB hσσ hg) (fun y hy => by
     have := torus5_conj_rootUB hσσ ((torus5 σ p).inv_mem hg) y hy
     simpa using this)
 

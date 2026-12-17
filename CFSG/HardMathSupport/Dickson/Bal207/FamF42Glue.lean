@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.CompShape
 public import CFSG.HardMathSupport.Dickson.Bal207.Glue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal207Aux
 
 open scoped commutatorElement
-
-theorem famShape_map_fixSubgroup_of_commute {S : Type} [Group S] (β ω : MulAut S)
-    (hω : ω * β = β * ω) : (fixSubgroup β).map ω.toMonoidHom = fixSubgroup β := by
-  have hcomm : ∀ x, ω (β x) = β (ω x) := fun x => congrArg (fun φ : MulAut S => φ x) hω
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : β x = x := hx
-    show β (ω x) = ω x
-    rw [← hcomm, hx']
-  · intro hy
-    have hy' : β y = y := hy
-    refine ⟨ω.symm y, ?_, ω.apply_symm_apply y⟩
-    show β (ω.symm y) = ω.symm y
-    apply ω.injective
-    rw [hcomm, ω.apply_symm_apply]
-    exact hy'
 
 theorem compShape_of_subsingleton {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S]
     (β : MulAut S) (hlayer : PerfectInLayer β)
@@ -41,7 +25,7 @@ theorem compShape_of_subsingleton {T : ∀ (Q : Type) [Group Q], Prop} {S : Type
   norm := fun ω hω L hL => by
     have h1 : CFSG.Open.IsComponentOf (L.map ω.toMonoidHom) ((fixSubgroup β).map ω.toMonoidHom) :=
       CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (ω : S ≃* S) hL
-    rw [famShape_map_fixSubgroup_of_commute β ω hω] at h1
+    rw [excRee_map_fixSubgroup_of_commute β ω hω] at h1
     exact hall _ _ h1 hL
 
 theorem bal207PlusFamClauses_of_compShape {G : ∀ (S : Type) [Group S], MulAut S → Prop}
@@ -65,7 +49,7 @@ theorem bal207PlusFamClauses_of_compShape {G : ∀ (S : Type) [Group S], MulAut 
       rw [ctx.scp.2.1.2 a haB]
       exact one_mem _
     exact compShape_lift hT ctx.prime ctx.comp.2.2 e hS (ctx.norm haB) hap
-      (not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1) hJ
+      (not_mem_centralizer_of_faithful ctx.disj haA ha1) hJ
   have hBJ : ∀ a ∈ A, a ≠ 1 → ∀ J : Subgroup X,
       GLAPComponent p (K ⊓ Subgroup.centralizer ({a} : Set X)) J →
         B ≤ Subgroup.normalizer (J : Set X) := by

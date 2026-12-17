@@ -35,11 +35,6 @@ section Perm
 
 variable {K : Type} [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime] [CharP K ℓ]
 
-omit [Finite K] [Fact ℓ.Prime] [CharP K ℓ] in
-theorem permMatrix_apply (π : Equiv.Perm (Fin 6)) (i j : Fin 6) :
-    (π.permMatrix K) i j = if π i = j then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-
 @[expose] noncomputable def permSU (π : Equiv.Perm (Fin 6)) (hπ : Equiv.Perm.sign π = 1) :
     Su K ℓ f 6 :=
   ⟨(Matrix.permMatrixHom (n := Fin 6) (R := K)).toHomUnits π, by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10Reselect.ActML2
 public import CFSG.Quasithin.Vol2.Ch10Reselect.GLemma
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,35 +14,6 @@ open CFSG.Quasithin.Vol2.Ch10 CFSG.Quasithin.Vol2.Ch10.SecA
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {K : Type} [Field K]
-
-omit [Finite G] in
-private theorem h2_conj_mem_centralizer {X : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (X : Set G)) {x : G}
-    (hx : x ∈ Subgroup.centralizer (X : Set G)) :
-    n * x * n⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro b hb
-  have hb' : n⁻¹ * b * n ∈ X :=
-    (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * b * n)).mpr (by
-      rw [show n * (n⁻¹ * b * n) * n⁻¹ = b by group]
-      exact hb)
-  have h1 := hx (n⁻¹ * b * n) hb'
-  calc b * (n * x * n⁻¹) = n * (n⁻¹ * b * n * x) * n⁻¹ := by group
-    _ = n * (x * (n⁻¹ * b * n)) * n⁻¹ := by rw [h1]
-    _ = n * x * n⁻¹ * b := by group
-
-omit [Finite G] in
-private theorem h2_mem_normalizer_centralizer {X : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (X : Set G)) :
-    n ∈ Subgroup.normalizer ((Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hc
-    exact h2_conj_mem_centralizer hn hc
-  · intro hc
-    have h' := h2_conj_mem_centralizer (Subgroup.inv_mem _ hn) hc
-    rwa [show n⁻¹ * (n * h * n⁻¹) * n⁻¹⁻¹ = h by group] at h'
 
 theorem pow_eq_one_of_corrector (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (hfsu : FSU G T L I) (hlt : L < fsuL0 T L)
@@ -66,7 +39,7 @@ theorem pow_eq_one_of_corrector (h37 : Vol2Native.A37ForSQTKCat)
       actML M ⟨z ^ m, hzm⟩ * rhoSL K g = rhoSL K g * actML M ⟨z ^ m, hzm⟩ := by
     intro g
     rw [hφzm]
-    exact bPerm_comm_rhoSL (B ^ m) g
+    exact bPerm_rho (B ^ m) g
   have hL1 : ∀ l ∈ L, ⁅z ^ m, l⁆ ∈ Subgroup.centralizer (fsuVM T L I : Set G) :=
     commutator_mem_centralizer_of_actML M ⟨z ^ m, hzm⟩ hcomm_zm
   have hts : t * z * t⁻¹ ∈ fsuML T L := conj_mem_fsuML h37 h38 hfsu hlt (le_fsuM T L ht) hz
@@ -84,7 +57,7 @@ theorem pow_eq_one_of_corrector (h37 : Vol2Native.A37ForSQTKCat)
         rhoSL K g * actML M ⟨t * z ^ m * t⁻¹, hs'⟩ := by
     intro g
     rw [hφs']
-    exact bPerm_comm_rhoSL B' g
+    exact bPerm_rho B' g
   have hL1' : ∀ l ∈ L, ⁅t * z ^ m * t⁻¹, l⁆ ∈ Subgroup.centralizer (fsuVM T L I : Set G) :=
     commutator_mem_centralizer_of_actML M ⟨t * z ^ m * t⁻¹, hs'⟩ hcomm_s'
   have htC : t⁻¹ ∈ Subgroup.normalizer (fsuVM T L I : Set G) :=
@@ -92,21 +65,21 @@ theorem pow_eq_one_of_corrector (h37 : Vol2Native.A37ForSQTKCat)
   have hQ2 : ∀ l' ∈ CFSG.conjugate L t,
       ⁅z ^ m, l'⁆ ∈ Subgroup.centralizer (fsuVM T L I : Set G) := by
     intro l' hl'
-    have hl : t * l' * t⁻¹ ∈ L := mul_mem_L_of_mem_conjugate hl'
+    have hl : t * l' * t⁻¹ ∈ L := GH74.GLS.C3.Layer1.U1a.conj_mul_mem_of_mem_conjugate hl'
     have e : ⁅z ^ m, l'⁆ = t⁻¹ * ⁅t * z ^ m * t⁻¹, t * l' * t⁻¹⁆ * t⁻¹⁻¹ := by
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact h2_conj_mem_centralizer htC (hL1' _ hl)
+    exact HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer htC (hL1' _ hl)
   have hLN : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans ((fsuL0_le_fsuM T L).trans (fsuM_le_normalizer_fsuVM T L I))
   have hLQN : CFSG.conjugate L t ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (conjugate_le_fsuL0 ht).trans ((fsuL0_le_fsuM T L).trans (fsuM_le_normalizer_fsuVM T L I))
   have hPN : L ≤ Subgroup.normalizer ((Subgroup.centralizer (fsuVM T L I : Set G) : Subgroup G) :
-      Set G) := fun x hx => h2_mem_normalizer_centralizer (hLN hx)
+      Set G) := fun x hx => mem_normalizer_centralizer_of_mem_normalizer (hLN hx)
   have hQN : CFSG.conjugate L t ≤
       Subgroup.normalizer ((Subgroup.centralizer (fsuVM T L I : Set G) : Subgroup G) : Set G) :=
-    fun x hx => h2_mem_normalizer_centralizer (hLQN hx)
+    fun x hx => mem_normalizer_centralizer_of_mem_normalizer (hLQN hx)
   have hL0 : ∀ x ∈ L ⊔ CFSG.conjugate L t,
       ⁅z ^ m, x⁆ ∈ Subgroup.centralizer (fsuVM T L I : Set G) :=
     commutator_mem_sup hPN hQN hL1 hQ2

@@ -11,29 +11,13 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-private theorem s16h_H5_row_L3_three_le_stabSub (L : Subgroup (MulAut W)) :
-    L ≤ stabSub (commSub ⊤ L) := by
-  intro l hl
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    have h1 : l⁻¹ (l u) ∈ commSub ⊤ L :=
-      commSub_top_stable151b
-        (fun x hx => L.mul_mem (L.mul_mem (L.inv_mem hl) hx) (L.inv_mem (L.inv_mem hl)))
-        (l u) hu
-    simpa using h1
-  · intro hu
-    exact commSub_top_stable151b (fun x hx => L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)) u hu
-
 private theorem s16h_H5_row_L3_three_Z_subgroupOf_eq_fixV {A L : Subgroup (MulAut W)}
     {t : MulAut W} (_hc : s16h_H5Cfg A L t) :
     (commSub ⊤ L ⊓ fixV L).subgroupOf (commSub ⊤ L) =
       fixV (autSub L (commSub ⊤ L)) := by
   apply Subgroup.map_injective (commSub ⊤ L).subtype_injective
   rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_left : commSub ⊤ L ⊓ fixV L ≤ commSub ⊤ L),
-    map_subtype_fixV_autSub (s16h_H5_row_L3_three_le_stabSub L)]
+    map_subtype_fixV_autSub (s16h_L3_le_stabSub L)]
 
 private theorem s16h_H5_row_L3_three_seven_fix_Z {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t)
@@ -162,9 +146,9 @@ theorem s16h_H5_row_L3_three_central_seven_eq_one {A L : Subgroup (MulAut W)} {t
       apply le_antisymm
       · intro u hu
         rw [Subgroup.mem_subgroupOf]
-        exact hfix u (mem_fixV_zpowers_iff.mp hu)
+        exact hfix u (Quasithin.mem_fixV_zpowers_iff_apply.mp hu)
       · intro u hu
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         exact hgZ u (by rwa [Subgroup.mem_subgroupOf] at hu)
     have hCfixH : fixV (Subgroup.zpowers g) = fixV H := by
       rw [hCeq, hZc]

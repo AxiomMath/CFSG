@@ -42,16 +42,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec3
 
 variable {B : Type*} [CommGroup B]
-
-theorem mulAut_apply_apply_of_mul_self {σ : MulAut B} (hσ : σ * σ = 1) (b : B) :
-    σ (σ b) = b := by
-  rw [← MulAut.mul_apply, hσ, MulAut.one_apply]
 
 theorem exists_apply_eq_inv_of_mul_self_eq_one {σ : MulAut B} (hσ : σ * σ = 1)
     (hσ1 : σ ≠ 1) : ∃ d : B, d ≠ 1 ∧ σ d = d⁻¹ :=

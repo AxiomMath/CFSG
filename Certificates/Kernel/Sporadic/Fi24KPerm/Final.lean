@@ -18,6 +18,9 @@ public import Certificates.Kernel.Sporadic.Fi24Seven.Layout
 import CFSG.Certificates.Kernel.Common.ForallTree
 import CFSG.Certificates.Kernel.Orders.He.RelsBind
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Fi24K.Group
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 set_option maxRecDepth 200000
 
@@ -191,10 +194,10 @@ theorem words_eq (hB : Bridge) : ∀ e ∈ SL, wordElt e.2.2 = sK e.1 := by
         rw [hsh, hfu, hland]
         by_cases hev : z % 2 = 0
         · have hd : decC z = ((z / 2 : ℕ) : ℤ) := by unfold decC; rw [ite_eq_right (by omega)]
-          rw [beq_of hev, lIf_true, hIH, sK,
+          rw [beq_t hev, lIf_true, hIH, sK,
             ite_eq_left (by rw [hd]; exact_mod_cast (by omega : 0 < z / 2))]
         · have hd : decC z = -((z / 2 : ℕ) : ℤ) := by unfold decC; rw [ite_eq_left (by omega)]
-          rw [beq_ne hev, lIf_false, wordElt_invC hB (sl_codes e'' he''), hIH, sK,
+          rw [CFSG.KS.Fi24Net.beq_false hev, lIf_false, wordElt_invC hB (sl_codes e'' he''), hIH, sK,
             ite_eq_right (by rw [hd]; omega)]
   exact fun e he => key e.1 e he rfl
 
@@ -233,15 +236,15 @@ theorem mW_eq (hB : Bridge) : ∀ (w : List ℕ), (∀ l ∈ w, l / 2 ∈ roots)
     have hland : Nat.land l 1 = l % 2 := Nat.and_one_is_mod l
     rw [hsh, hland, List.map_cons, List.prod_cons]
     by_cases hev : l % 2 = 0
-    · rw [beq_of hev, lIf_true, ite_eq_left hev]
+    · rw [beq_t hev, lIf_true, ite_eq_left hev]
       change wordElt (CFSG.KD.Fi24KPerm.U (l / 2) ++ mW SL w) = _ ∧
         ∀ x ∈ CFSG.KD.Fi24KPerm.U (l / 2) ++ mW SL w, x < 26
-      exact ⟨by rw [wordElt_append, ih1, U_eq hB hk], app_lt (U_lt hk) ih2⟩
-    · rw [beq_ne hev, lIf_false, ite_eq_right hev]
+      exact ⟨by rw [Fi24Pump.wordElt_append, ih1, U_eq hB hk], app_lt (U_lt hk) ih2⟩
+    · rw [CFSG.KS.Fi24Net.beq_false hev, lIf_false, ite_eq_right hev]
       change wordElt (invC (CFSG.KD.Fi24KPerm.U (l / 2)) ++ mW SL w) = _ ∧
         ∀ x ∈ invC (CFSG.KD.Fi24KPerm.U (l / 2)) ++ mW SL w, x < 26
       refine ⟨?_, app_lt (CFSG.KD.Fi24ThreeO.invC_lt (U_lt hk)) ih2⟩
-      rw [wordElt_append, ih1, wordElt_invC hB (U_lt hk), U_eq hB hk]
+      rw [Fi24Pump.wordElt_append, ih1, wordElt_invC hB (U_lt hk), U_eq hB hk]
 
 theorem heL_cons (x y : ℕ) (l : ℕ × Bool) (v : List (ℕ × Bool)) :
     CFSG.KD.Fi24KPerm.heL x y (l :: v) =
@@ -350,7 +353,7 @@ theorem pure_of (hB : Bridge) {p : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ} (hp :
   dsimp only at eX eY eH
   rw [U_eq hB rX, U_eq hB (k := 64) (by decide)] at eX
   rw [U_eq hB rY, U_eq hB (k := 66) (by decide)] at eY
-  rw [wordElt_append, wordElt_append, wordElt_append, wordElt_pw, U_eq hB rh,
+  rw [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, wordElt_pw, U_eq hB rh,
     U_eq hB (k := 64) (by decide), U_eq hB (k := 66) (by decide),
     U_eq hB (k := 67) (by decide)] at eH
   refine ⟨?_, eX, eY, eH⟩
@@ -385,7 +388,7 @@ theorem comm_of (hB : Bridge) {i k : ℕ} (hi : i ∈ roots) (hk : k ∈ roots)
       CFSG.KD.Fi24KPerm.U k ++ CFSG.KD.Fi24KPerm.U i) ∈ CFSG.KD.Fi24KPerm.fqL) :
     sK i * sK k = sK k * sK i := by
   have e := fqL_spec hB hp
-  rwa [wordElt_append, wordElt_append, U_eq hB hi, U_eq hB hk] at e
+  rwa [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, U_eq hB hi, U_eq hB hk] at e
 
 theorem eq_of (hB : Bridge) {i k : ℕ} (hi : i ∈ roots) (hk : k ∈ roots)
     (hp : (CFSG.KD.Fi24KPerm.U i, CFSG.KD.Fi24KPerm.U k) ∈ CFSG.KD.Fi24KPerm.fqL) :

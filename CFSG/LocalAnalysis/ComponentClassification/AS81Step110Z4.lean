@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step110Lag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,75 +15,11 @@ section Cosets
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_inv_mul_mem_of_inj_mod {B D I : Subgroup G} (hIB : I ≤ B) (hID : I ≤ D)
-    (f : G → G) (hf : ∀ d ∈ D, f d ∈ B)
-    (hmul : ∀ d ∈ D, ∀ e ∈ D, (f d)⁻¹ * f (d * e) * (f e)⁻¹ ∈ I)
-    (hfI : ∀ i ∈ I, f i ∈ I) (hker : ∀ d ∈ D, f d ∈ I → d ∈ I)
-    (hcard : Nat.card B ≤ Nat.card D) : ∀ b ∈ B, ∃ d ∈ D, (f d)⁻¹ * b ∈ I := by
-  have hrel : ∀ d ∈ D, ∀ e ∈ D, (f d)⁻¹ * f (d * e) ∈ I ↔ e ∈ I := by
-    intro d hd e he
-    have h1 := hmul d hd e he
-    constructor
-    · intro h2
-      apply hker e he
-      have : f e = ((f d)⁻¹ * f (d * e) * (f e)⁻¹)⁻¹ * ((f d)⁻¹ * f (d * e)) := by group
-      rw [this]
-      exact mul_mem (inv_mem h1) h2
-    · intro h2
-      have : (f d)⁻¹ * f (d * e) = ((f d)⁻¹ * f (d * e) * (f e)⁻¹) * f e := by group
-      rw [this]
-      exact mul_mem h1 (hfI e h2)
-  have hrel' : ∀ d d' : ↥D, (f d)⁻¹ * f d' ∈ I ↔ (d : G)⁻¹ * d' ∈ I := by
-    intro d d'
-    have := hrel d d.2 ((d : G)⁻¹ * d') (mul_mem (inv_mem d.2) d'.2)
-    rwa [mul_inv_cancel_left] at this
-  let Φ : ↥D ⧸ I.subgroupOf D → ↥B ⧸ I.subgroupOf B :=
-    Quotient.map' (fun d : ↥D => (⟨f d, hf d d.2⟩ : ↥B)) (fun d d' hdd' => by
-      rw [QuotientGroup.leftRel_apply, mem_subgroupOf] at hdd' ⊢
-      simpa using (hrel' d d').2 (by simpa using hdd'))
-  have hΦ : ∀ d : ↥D, Φ (d : ↥D ⧸ I.subgroupOf D) = ((⟨f d, hf d d.2⟩ : ↥B) : _) := fun _ => rfl
-  have hinj : Function.Injective Φ := by
-    intro x y hxy
-    induction x using QuotientGroup.induction_on with | H d => ?_
-    induction y using QuotientGroup.induction_on with | H d' => ?_
-    rw [hΦ, hΦ, QuotientGroup.eq, mem_subgroupOf] at hxy
-    rw [QuotientGroup.eq, mem_subgroupOf]
-    simpa using (hrel' d d').1 (by simpa using hxy)
-  have hcD : Nat.card D = Nat.card (↥D ⧸ I.subgroupOf D) * Nat.card I := by
-    rw [card_eq_card_quotient_mul_card_subgroup (I.subgroupOf D),
-      Nat.card_congr (subgroupOfEquivOfLe hID).toEquiv]
-  have hcB : Nat.card B = Nat.card (↥B ⧸ I.subgroupOf B) * Nat.card I := by
-    rw [card_eq_card_quotient_mul_card_subgroup (I.subgroupOf B),
-      Nat.card_congr (subgroupOfEquivOfLe hIB).toEquiv]
-  have hI0 : 0 < Nat.card I := Nat.card_pos
-  have hge : Nat.card (↥B ⧸ I.subgroupOf B) ≤ Nat.card (↥D ⧸ I.subgroupOf D) := by
-    rw [hcB, hcD] at hcard
-    exact Nat.le_of_mul_le_mul_right hcard hI0
-  have hbij := hinj.bijective_of_nat_card_le hge
-  intro b hb
-  obtain ⟨x, hx⟩ := hbij.2 ((⟨b, hb⟩ : ↥B) : ↥B ⧸ I.subgroupOf B)
-  induction x using QuotientGroup.induction_on with | H d => ?_
-  refine ⟨d, d.2, ?_⟩
-  rw [hΦ, QuotientGroup.eq, mem_subgroupOf] at hx
-  simpa using hx
-
 end Cosets
 
 section Extra
 
 variable {G : Type} [Group G] [Finite G] {X : Subgroup G} {z : G}
-
-omit [Finite G] in
-theorem comm_mem_of_mem_normalizer {x d : G} (hx : x ∈ X) (hd : d ∈ normalizer (X : Set G)) :
-    x * d * x⁻¹ * d⁻¹ ∈ X := by
-  have h := X.mul_mem hx ((mem_normalizer_iff.mp hd _).mp (X.inv_mem hx))
-  rwa [show x * (d * x⁻¹ * d⁻¹) = x * d * x⁻¹ * d⁻¹ by group] at h
-
-omit [Finite G] in
-theorem commute_of_mem_zpowers_of_commute {w c : G} (hw : w * z = z * w) (hc : c ∈ zpowers z) :
-    w * c = c * w := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  exact ((Commute.zpow_right (show Commute w z from hw) k)).eq
 
 omit [Finite G] in
 theorem barMap_eq_iff [(zpowers z).Normal] {a b : G} :
@@ -163,15 +102,15 @@ theorem comm_commute_of_comm_mem {x y d : G} (hx : x ∈ X) (hy : y ∈ X)
       _ = z * d⁻¹ := by group
   have heZ : d⁻¹ * y * d * y⁻¹ ∈ zpowers z := by
     have h1 : d⁻¹ * y * d * y⁻¹ = d⁻¹ * (y * d * y⁻¹ * d⁻¹) * d := by group
-    rw [h1, mul_assoc d⁻¹, ← commute_of_mem_zpowers_of_commute hzd hyd, inv_mul_cancel_left]
+    rw [h1, mul_assoc d⁻¹, ← threeComm_cent hzd hyd, inv_mul_cancel_left]
     exact hyd
   have hfZ : x⁻¹ * y * x * y⁻¹ ∈ zpowers z := by
     have h1 := hX.commutator_mem (X.inv_mem hx) hy
     rwa [inv_inv] at h1
   refine comm_commute_of_conj (e := d⁻¹ * y * d * y⁻¹) (f := x⁻¹ * y * x * y⁻¹) (by group)
-    (by group) (commute_of_mem_zpowers_of_commute hzx heZ)
-    (commute_of_mem_zpowers_of_commute hzd heZ) (commute_of_mem_zpowers_of_commute hzx hfZ)
-    (commute_of_mem_zpowers_of_commute hzd hfZ) ?_
+    (by group) (threeComm_cent hzx heZ)
+    (threeComm_cent hzd heZ) (threeComm_cent hzx hfZ)
+    (threeComm_cent hzd hfZ) ?_
   obtain ⟨a, ha⟩ := mem_zpowers_iff.mp heZ
   obtain ⟨b, hb⟩ := mem_zpowers_iff.mp hfZ
   rw [← ha, ← hb]
@@ -189,13 +128,13 @@ theorem exists_comm_of_le_centralizer [(zpowers z).Normal] {d : G}
         show barMap z (((u * v : ↥X) : G) * d * ((u * v : ↥X) : G)⁻¹ * d⁻¹) =
           barMap z ((u : G) * d * (u : G)⁻¹ * d⁻¹) * barMap z ((v : G) * d * (v : G)⁻¹ * d⁻¹)
         rw [← map_mul, barMap_eq_iff, Subgroup.coe_mul]
-        have haX : (u : G) * d * (u : G)⁻¹ * d⁻¹ ∈ X := comm_mem_of_mem_normalizer u.2 hd
-        have hbX : (v : G) * d * (v : G)⁻¹ * d⁻¹ ∈ X := comm_mem_of_mem_normalizer v.2 hd
+        have haX : (u : G) * d * (u : G)⁻¹ * d⁻¹ ∈ X := comm_mem_of_mem u.2 hd
+        have hbX : (v : G) * d * (v : G)⁻¹ * d⁻¹ ∈ X := comm_mem_of_mem v.2 hd
         have hc₁ := hX.commutator_mem u.2 (X.inv_mem hbX)
         have hc₂ := hX.commutator_mem (X.inv_mem haX) (X.inv_mem hbX)
         rw [inv_inv] at hc₁
         rw [inv_inv, inv_inv] at hc₂
-        have hcomm := commute_of_mem_zpowers_of_commute (hX.commute (X.inv_mem haX)) hc₁
+        have hcomm := threeComm_cent (hX.commute (X.inv_mem haX)) hc₁
         set a := (u : G) * d * (u : G)⁻¹ * d⁻¹ with ha
         set b := (v : G) * d * (v : G)⁻¹ * d⁻¹ with hb
         have e1 : ((u : G) * v * d * ((u : G) * v)⁻¹ * d⁻¹)⁻¹ * (a * b) =
@@ -221,7 +160,7 @@ theorem exists_comm_of_le_centralizer [(zpowers z).Normal] {d : G}
   have hzW : z ∈ W := ⟨hX.mem, mem_centralizer_iff.mpr fun y hy => (hX.commute (hC₀X hy))⟩
   have hrange : ψ.range ≤ W.map (barMap z) := by
     rintro _ ⟨u, rfl⟩
-    refine ⟨(u : G) * d * (u : G)⁻¹ * d⁻¹, ⟨comm_mem_of_mem_normalizer u.2 hd,
+    refine ⟨(u : G) * d * (u : G)⁻¹ * d⁻¹, ⟨comm_mem_of_mem u.2 hd,
       mem_centralizer_iff.mpr fun y hy => ?_⟩, rfl⟩
     exact (hX.comm_commute_of_comm_mem u.2 (hC₀X hy) hd (hmemC₀ y hy)).symm
   have hcard1 := card_ker_mul_card_range ψ
@@ -264,12 +203,12 @@ theorem exists_comm_mem (card_eq : Nat.card (tim77B X g) = Nat.card (tim77D X g)
       x * d * x⁻¹ * d⁻¹ ∈ tim77I X g → x ∈ tim77B X g)
     {x₀ : K} (hx₀ : x₀ ∈ X) (hx₀B : x₀ ∉ tim77B X g) :
     ∀ b ∈ tim77B X g, ∃ d ∈ tim77D X g, (x₀ * d * x₀⁻¹ * d⁻¹)⁻¹ * b ∈ tim77I X g := by
-  refine exists_inv_mul_mem_of_inj_mod tim77I_le_tim77B tim77I_le_tim77D
+  refine exists_mem_of_inj_mod tim77I_le_tim77B tim77I_le_tim77D
     (fun d => x₀ * d * x₀⁻¹ * d⁻¹) (fun d hd => hc.comm_X_D hx₀ hd) (fun d hd e he => ?_)
     (fun i hi => hc.zpowers_le_I (hc.extra.commutator_mem hx₀ hi.1))
     (fun d hd h => by_contra fun hdI => hx₀B (fixD d hd hdI x₀ hx₀ h)) card_eq.le
   have hb := hc.comm_X_D hx₀ he
-  have h1 := comm_tim77B_tim77D hb hd
+  have h1 := commutator_mem_tim77I hb hd
   have e1 : (x₀ * d * x₀⁻¹ * d⁻¹)⁻¹ * (x₀ * (d * e) * x₀⁻¹ * (d * e)⁻¹) *
       (x₀ * e * x₀⁻¹ * e⁻¹)⁻¹ =
       ((x₀ * e * x₀⁻¹ * e⁻¹) * d * (x₀ * e * x₀⁻¹ * e⁻¹)⁻¹ * d⁻¹)⁻¹ := by group
@@ -298,7 +237,7 @@ theorem tim77B_le_centralizer_of_Z4 {i : K} (hiI : i ∈ tim77I X g)
     (fixD : ∀ d ∈ tim77D X g, d ∉ tim77I X g → ∀ x ∈ X,
       x * d * x⁻¹ * d⁻¹ ∈ tim77I X g → x ∈ tim77B X g)
     (lt_B : tim77B X g < X) : tim77B X g ≤ centralizer ({i} : Set K) := by
-  obtain ⟨x₀, hx₀X, hx₀B⟩ := IsConcreteLE.exists_of_lt lt_B
+  obtain ⟨x₀, hx₀X, hx₀B⟩ := exists_mem_notMem_of_lt lt_B
   intro b hb
   obtain ⟨d, hd, hdb⟩ := hc.exists_comm_mem card_eq fixD hx₀X hx₀B b hb
   set χ := hc.commHom hiI with hχ
@@ -417,11 +356,11 @@ theorem false_of_natural' (card_eq : Nat.card (tim77B X g) = Nat.card (tim77D X 
     have hBne : ¬ X ≤ tim77B X g := by
       intro hXB
       obtain ⟨d, hd, hdI⟩ := hc.exists_mem_D_not_mem_I
-      exact hdI (hc.mem_I_of_comm hd fun x hx => hI (comm_tim77B_tim77D (hXB hx) hd))
+      exact hdI (hc.mem_I_of_comm hd fun x hx => hI (commutator_mem_tim77I (hXB hx) hd))
     exact false_of_lagrangian (Y := X) (B₁ := tim77B X g) (D₀ := tim77D X g) hc.center
       hc.extra.order hY2 inf_le_left hc.z_mem_B hBne
       (hc.extra.card_centralizer inf_le_left hc.z_mem_B).le (by omega)
-      (fun d hd y hy => hc.comm_X_D hy hd) (fun d hd b hb => hI (comm_tim77B_tim77D hb hd))
+      (fun d hd y hy => hc.comm_X_D hy hd) (fun d hd b hb => hI (commutator_mem_tim77I hb hd))
       (fun d hd hdz x hx hxd => fixD d hd (fun h => hdz (hI h)) x hx (hc.zpowers_le_I hxd))
       card_eq.le
   · exact hc.false_of_Z4 hiI hii hIi card_eq fixD lt_B
@@ -447,17 +386,17 @@ theorem false_of_natural' (card_eq : Nat.card (tim77B X g) = Nat.card (tim77D X 
         rw [hc.card_zpowers_z] at h1
         omega
       exact hdz (hc.mem_zpowers_of_comm_of_Q8 h8 hd fun y hy =>
-        hZI _ (comm_tim77B_tim77D (mem_inf.mp (hYB hy)).1 (mem_inf.mp hd).1)
-          (commutator_mem_of_mem (mem_inf.mp hy).2 (mem_inf.mp hd).2))
+        hZI _ (commutator_mem_tim77I (mem_inf.mp (hYB hy)).1 (mem_inf.mp hd).1)
+          (comm_mem_self (mem_inf.mp hy).2 (mem_inf.mp hd).2))
     exact false_of_lagrangian (Y := X ⊓ centralizer (tim77I X g : Set K))
       (B₁ := tim77B X g ⊓ centralizer (tim77I X g : Set K))
       (D₀ := tim77D X g ⊓ centralizer (tim77I X g : Set K)) hc.center hc.extra.order
       (fun y hy => hY2 y (mem_inf.mp hy).1) (inf_le_inf_right _ inf_le_left)
       ⟨hc.z_mem_B, hzC⟩ hBne (hc.card_centralizer_le_of_Q8' h8) (by omega)
       (fun d hd y hy => ⟨hc.comm_X_D (mem_inf.mp hy).1 (mem_inf.mp hd).1,
-        commutator_mem_of_mem (mem_inf.mp hy).2 (mem_inf.mp hd).2⟩)
-      (fun d hd b hb => hZI _ (comm_tim77B_tim77D (mem_inf.mp hb).1 (mem_inf.mp hd).1)
-        (commutator_mem_of_mem (mem_inf.mp hb).2 (mem_inf.mp hd).2))
+        comm_mem_self (mem_inf.mp hy).2 (mem_inf.mp hd).2⟩)
+      (fun d hd b hb => hZI _ (commutator_mem_tim77I (mem_inf.mp hb).1 (mem_inf.mp hd).1)
+        (comm_mem_self (mem_inf.mp hb).2 (mem_inf.mp hd).2))
       (fun d hd hdz y hy hyd => by
         have hdI : d ∉ tim77I X g := fun h => hdz (hZI d h (mem_inf.mp hd).2)
         exact ⟨fixD d (mem_inf.mp hd).1 hdI y (mem_inf.mp hy).1 (hc.zpowers_le_I hyd),

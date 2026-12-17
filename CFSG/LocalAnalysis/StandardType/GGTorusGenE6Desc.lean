@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenE6Odd
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelHolds
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.StandardType.E6ThreeModel
 
 open CFSG CFSG.Assembly TableB CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBExc.E6Three
 open CFSG.StandardType.U63TB
-
-private lemma twoSub_eq_one_of_odd {G : Type} [Group G] [Finite G]
-    {N : Subgroup G} (hN : N ≤ Subgroup.center G) {z : G}
-    (hz : z ∈ twoSub N hN) (hodd : Odd (orderOf z)) : z = 1 := by
-  rw [mem_twoSub] at hz
-  have hdvd : orderOf z ∣ 2 ^ Nat.card G := orderOf_dvd_of_pow_eq_one hz.2
-  have hcop : Nat.Coprime (orderOf z) (2 ^ Nat.card G) :=
-    (hodd.coprime_two_right).pow_right (Nat.card G)
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd hdvd)
-
-private lemma twoSub_eq_one_of_odd_pow {G : Type} [Group G] [Finite G]
-    {N : Subgroup G} (hN : N ≤ Subgroup.center G) {z : G} {m : ℕ}
-    (hz : z ∈ twoSub N hN) (hm : Odd m) (hzm : z ^ m = 1) : z = 1 :=
-  twoSub_eq_one_of_odd hN hz (hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one hzm))
-
-private lemma odd_orderOf_mul_of_commute {G : Type} [Group G] {s t : G}
-    (h : Commute s t) (hs : Odd (orderOf s)) (ht : Odd (orderOf t)) :
-    Odd (orderOf (s * t)) :=
-  (Nat.odd_mul.mpr ⟨hs, ht⟩).of_dvd_nat h.orderOf_mul_dvd_mul_orderOf
-
-private lemma odd_three_pow (k : ℕ) : Odd (3 ^ k) := by
-  induction k with
-  | zero => exact odd_one
-  | succ k ih => rw [pow_succ]; exact ih.mul (by decide : Odd 3)
 
 private theorem strong_descent {R : Type} [Group R] {L' : Type} [Group L'] [Finite L']
     {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.center L') (hperf : commutator L' = ⊤)
@@ -77,7 +54,7 @@ private theorem strong_descent {R : Type} [Group R] {L' : Type} [Group L'] [Fini
         rintro s t ⟨hs, hso⟩ ⟨ht, hto⟩
         refine ⟨?_, ?_⟩
         · rw [QuotientGroup.mk_mul]; exact Tb.mul_mem hs ht
-        · exact odd_orderOf_mul_of_commute ((commute_iff_eq _ _).mpr (hPcomm s t hs ht hto)) hso hto
+        · exact GH74.GLS.Stage2.Final.Thm6.L208g2.odd_orderOf_mul_of_commute ((commute_iff_eq _ _).mpr (hPcomm s t hs ht hto)) hso hto
       inv_mem' := by
         rintro s ⟨hs, hso⟩
         refine ⟨?_, ?_⟩
@@ -194,7 +171,7 @@ private theorem strong_descent {R : Type} [Group R] {L' : Type} [Group L'] [Fini
     obtain ⟨sJ, hsJ, hsJmk⟩ := hsbJb
     obtain ⟨k0, hk0⟩ := hsb3
     have hrodd : Odd (orderOf sb) :=
-      (odd_three_pow k0).of_dvd_nat (orderOf_dvd_of_pow_eq_one hk0)
+      (three_pow_odd k0).of_dvd_nat (orderOf_dvd_of_pow_eq_one hk0)
     have hsInt : ∃ s : L', s ∈ J ∧ (s : L' ⧸ Z2) = sb ∧ s ∈ S ∧ ∃ k, s ^ 3 ^ k = 1 := by
       by_cases hr : orderOf sb = 1
       · refine ⟨1, J.one_mem, ?_, S.one_mem, ⟨0, by simp⟩⟩
@@ -248,7 +225,7 @@ private theorem strong_descent {R : Type} [Group R] {L' : Type} [Group L'] [Fini
   · subst hc1; exact G.one_mem
   · have hodd : Odd (orderOf c) := by
       obtain ⟨k, hk⟩ := hc3
-      exact (odd_three_pow k).of_dvd_nat (orderOf_dvd_of_pow_eq_one hk)
+      exact (three_pow_odd k).of_dvd_nat (orderOf_dvd_of_pow_eq_one hk)
     have hne0 : orderOf c ≠ 0 := by
       rintro h0; rw [h0] at hodd; obtain ⟨k, hk⟩ := hodd; omega
     have ho1 : orderOf c ≠ 1 := fun h => hc1 (orderOf_eq_one_iff.mp h)
@@ -268,7 +245,7 @@ theorem strongSCr_of_good {R : Type} [Group R] (hAL : GGAbelianLift) (D : FrameD
     (hM4 : GGE6ThreeCoverCommSCr R I) : GGE6ThreeStrongSCr R I := by
   intro L' _ _ ψ hψ hker hperf A hA hAI h5 hsc
   have : Finite R := Finite.of_surjective ψ hψ
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hD.center
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hD.center
   let ρ : MulAut L' →* MulAut R := BstarDesc.descAut hψ hZ
   have hρ : ∀ a l, ρ a (ψ l) = ψ (a l) := fun a l => BstarDesc.descAut_apply hψ hZ a l
   have hρinj : Function.Injective ρ := BstarDesc.descAut_injective hψ hZ hperf
@@ -312,7 +289,7 @@ theorem strongSCr_of_good {R : Type} [Group R] (hAL : GGAbelianLift) (D : FrameD
       (Nat.Coprime.pow_right k hodd.coprime_two_right).dvd_of_dvd_mul_left hk
     rcases (Nat.dvd_prime Nat.prime_three).1 h3 with h | h
     exacts [Or.inl h, Or.inr h]
-  have hZb := BstarDesc.ker_eq_center hψb hkerb hD.center
+  have hZb := ComponentClassification.RankTwoL3Four.ker_eq_center hψb hkerb hD.center
   let ρb := BstarDesc.descAut hψb hZb
   have hρb : ∀ a l, ρb a (U63TB.psi1 hker' l) = U63TB.psi1 hker' (a l) := fun a l =>
     BstarDesc.descAut_apply hψb hZb a l

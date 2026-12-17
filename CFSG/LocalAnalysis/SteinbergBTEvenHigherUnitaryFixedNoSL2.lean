@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBTEvenSymplecticFixedNoSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -19,7 +20,7 @@ theorem unitary_fixed_false {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.
     (φ : W ≃* unitaryPSU h n) {ρ : A →* MulAut (unitaryPSU h n)} (hinj : Function.Injective ρ)
     (hρW : ∀ w : W, ρ w = MulAut.conj (φ w)) (h4 : ∀ x : L, orderOf x ≠ 4) : False := by
   classical
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have hn3 : 3 ≤ n := by omega
   have hq : ¬(n = 3 ∧ 2 ^ e = 2) := fun h' => by omega

@@ -139,7 +139,7 @@ theorem card_commSubgroup_Wv_le (hc : CritAmalgam G₀ G₁ G₂ T Z) {p : ℕ} 
   obtain ⟨X₁, h₁⟩ :=
     exists_isLocalReg_of_vtype hloc (vtype_eq_true_of_mem_nbrs CosetGeom.vtype_γ₀ hα₁)
   exact card_commSubgroup_le_aux hc h₁ hα₁ hα₂ (fun v hv => by rw [← pow_two]; exact hel.2 v hv)
-    (isPGroup_of_isElemAbelian hel) hW hodd hne hz (stab_le_normalizer_Wv hc α' hzα')
+    (G92.isPGroup_two_of_elem hel) hW hodd hne hz (stab_le_normalizer_Wv hc α' hzα')
 
 end CFSG.Quasithin.F112Crit
 

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Tower.T2Sq
 public import CFSG.Certificates.Kernel.Tower.L3QSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -62,7 +63,7 @@ theorem ninv2_eq (M : IsModel (⊤ : Subgroup X) n mul dec) (D : ExtData X) {t H
     Nat.card {x : centralizer {CycExt.incl D (dec t)} // x ^ 2 = 1 ∧ x ≠ 1} =
       ninv2 mul HL FT g := by
   have hH' := hH
-  simp only [hOK, Bool.and_eq_true, allB_eq_true] at hH'
+  simp only [hOK, Bool.and_eq_true, allB_true_iff] at hH'
   have hlt : ∀ j < 128, hL HL j < n := fun j hj => Nat.le_of_ble_eq_true (hH'.1.1 j hj).1
   have hcm : ∀ j < 128, dec (hL HL j) * dec t = dec t * dec (hL HL j) := fun j hj =>
     (M.comm_iff (hlt j hj) ht).1 (Nat.eq_of_beq_eq_true (hH'.1.1 j hj).2)
@@ -86,7 +87,7 @@ theorem ninv2_eq (M : IsModel (⊤ : Subgroup X) n mul dec) (D : ExtData X) {t H
   have hp0 : ∀ j < 128, (!Nat.beq (hL HL j) 0 && Nat.beq (mul (hL HL j) (hL HL j)) 0) = true ↔
       dec (hL HL j) * dec (hL HL j) = 1 ∧ dec (hL HL j) ≠ 1 := by
     intro j hj
-    rw [Bool.and_eq_true, Bool.not_eq_true', nbeq, nbeq, beq_iff_eq, beq_eq_false_iff_ne,
+    rw [Bool.and_eq_true, Bool.not_eq_true', CFSG.nbeq_eq, CFSG.nbeq_eq, beq_iff_eq, beq_eq_false_iff_ne,
       ← M.dec_mul _ (hlt j hj) _ (hlt j hj), ne_eq, ne_eq,
       M.dec_eq_one_iff (M.mul_lt _ (hlt j hj) _ (hlt j hj)), M.dec_eq_one_iff (hlt j hj)]
     exact And.comm
@@ -96,7 +97,7 @@ theorem ninv2_eq (M : IsModel (⊤ : Subgroup X) n mul dec) (D : ExtData X) {t H
     have h1 := hlt j hj
     have h2 := (hFA _ h1).1
     rw [(hFA _ h1).2, ← hdg, ← M.dec_mul _ h1 _ h2, ← M.dec_mul _ (M.mul_lt _ h1 _ h2) _ hg,
-      M.dec_eq_one_iff (M.mul_lt _ (M.mul_lt _ h1 _ h2) _ hg), nbeq, beq_iff_eq]
+      M.dec_eq_one_iff (M.mul_lt _ (M.mul_lt _ h1 _ h2) _ hg), CFSG.nbeq_eq, beq_iff_eq]
   rw [ninvC_eq, ninv2, cntB_eq, cntB_eq, length_filter_range, length_filter_range]
   change _ = Nat.card _ + Nat.card _
   have hf0 : Finite {c : ℕ // c < 128 ∧

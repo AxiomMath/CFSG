@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdDiag
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestUnitary
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUModel
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -216,7 +217,7 @@ theorem layer_eq_block [Finite L'] (hM : Model φ) {a : MulAut L'} {σ : Fin d �
     LargeEvenLayer (ggFix a) = (blockSU S).map φ := by
   have hKc := isComponentOf_block hM ha hS hq
   have hKE : (blockSU S).map φ ≤ LargeEvenLayer (ggFix a) := le_sSup hKc
-  exact (eq_of_isComponentOf_le hKc hE hKE).symm
+  exact (QTwo.plh_eq_of_isComponentOf_of_le hKc hE hKE).symm
 
 theorem comm_mem_cent0 (hM : Model φ) {a : MulAut L'} {σ : Fin d → Kˣ} (ha : ActsU φ a σ)
     {l₁ l₂ : L'} (h₁ : l₁ ∈ ggFix a) (h₂ : l₂ ∈ ggFix a) :
@@ -235,7 +236,7 @@ theorem comm_mem_cent0 (hM : Model φ) {a : MulAut L'} {σ : Fin d → Kˣ} (ha 
     have h3 := map_commutatorElement (MulAut.conj D) G₁ G₂
     simp only [MulAut.conj_apply] at h3
     rw [h3, e1, e2]
-    exact comm_mul_central hZ₁ hZ₂ G₁ G₂
+    exact commutator_central_mul hZ₁ hZ₂ G₁ G₂
   have hc : ((⁅γ₁, γ₂⁆ : ↥(unitarySU 2 n K d)) : GL (Fin d) K) = ⁅G₁, G₂⁆ := by
     simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
     rfl
@@ -279,7 +280,7 @@ theorem not_isComponentOf_of_injective [Finite L'] (hM : Model φ) {a : MulAut L
       ← map_mul, centSU_comm_of_injective hσ hg hg', mul_inv_cancel_right, mul_inv_cancel,
       map_one]
   have hn : Nontrivial ↥E :=
-    CFSG.LocalCores.isQuasisimple_nontrivial ((TableBSymp.isQuasisimple_iff E).mp hE.2.2)
+    CFSG.LocalCores.isQuasisimple_nontrivial ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native E).mp hE.2.2)
   rw [hbot] at hn
   exact not_nontrivial_iff_subsingleton.mpr inferInstance hn
 

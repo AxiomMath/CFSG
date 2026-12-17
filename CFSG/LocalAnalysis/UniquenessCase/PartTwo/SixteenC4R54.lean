@@ -23,7 +23,7 @@ theorem s16c4_calO2_one_eq_empty_of_mBarGT (D : Data G) {V : Subgroup G} (h : Hy
   rintro X ⟨g, rfl, -, ⟨I, hI, hb⟩, -, -⟩
   obtain ⟨hIX, g', hIg', hmI⟩ := hI
   have hIV : I ≤ V := hIX.trans inf_le_left
-  obtain ⟨b, hbmem, hbV⟩ := IsConcreteLE.not_le_iff_exists.1 hb
+  obtain ⟨b, hbmem, hbV⟩ := not_le_iff_exists_mem_notMem.1 hb
   obtain ⟨⟨hbVg, hbM⟩, hbI⟩ := hbmem
   have hb2 : b * b = 1 := by
     have := (E3.isElemAbelian_conjSubgroup hV g).2 b hbVg

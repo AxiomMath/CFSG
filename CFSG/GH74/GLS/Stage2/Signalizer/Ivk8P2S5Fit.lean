@@ -29,7 +29,7 @@ theorem Fpi_le_Fpi_of_normal {σ : Set ℕ} (hσ : ∀ q ∈ σ, q.Prime) {K N :
     have : K.map (MulAut.conj n).toMonoidHom = K := cj_eq_of_mem_normalizer (hn hn')
     rw [this]
   have hle : Op q K ≤ Op q N :=
-    le_Op_of_normal ((Op_le q K).trans hKN) hnormOp (isPGroup_Op q (hσ q hq) K)
+    le_Op_of_normal ((Bender.Thm2.Op_le' q K).trans hKN) hnormOp (isPGroup_Op q (hσ q hq) K)
   rw [← Op_Fm_eq (hσ q hq) N] at hle
   exact hle.trans (le_iSup₂_of_le q hq le_rfl)
 

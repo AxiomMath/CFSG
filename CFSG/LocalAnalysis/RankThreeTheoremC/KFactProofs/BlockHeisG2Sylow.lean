@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisHomC
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcG2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.RankThree.PartOne.K133H.G2Plane
 
 public section
 
@@ -14,7 +16,6 @@ open CFSG.RankThree.PartOne.OutStructure (Inn)
 open CFSG.RankThree.PartOne.K128
   (sylowShape_G2 pRank_le_one_G2 dvd_card_of_pRank_pos dvd_sq_sub_one_of_dvd_pow
     factorization_sq_pow)
-open CFSG.LocalAnalysis.RankFourTheoremC (crossExc_not_dvd_pow_of_ne)
 
 theorem heisG2_two_le_factorization {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {m₀ : ℕ} (hm₀ : 1 ≤ m₀)
     (hd : p ∣ ((2 ^ m₀) ^ p) ^ 2 - 1) : 2 ≤ (((2 ^ m₀) ^ p) ^ 2 - 1).factorization p := by
@@ -22,7 +23,7 @@ theorem heisG2_two_le_factorization {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {m�
   have hq2 : 2 ≤ 2 ^ m₀ := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ m₀ := Nat.pow_le_pow_right (by norm_num) hm₀
-  have hpq : ¬ p ∣ 2 ^ m₀ := crossExc_not_dvd_pow_of_ne hp Nat.prime_two (by omega)
+  have hpq : ¬ p ∣ 2 ^ m₀ := not_dvd_pow hp Nat.prime_two (by omega)
   have hd' : p ∣ (2 ^ m₀) ^ 2 - 1 := dvd_sq_sub_one_of_dvd_pow hp hp2 hq2 hpq hd
   have hlte := factorization_sq_pow hp hp2 hq2 hpq
   simp only [hd', ↓reduceIte] at hlte
@@ -49,11 +50,11 @@ theorem heisG2_sylow_data
   have : Finite (adjointGroup .G2 K) := Finite.of_equiv X eK.toEquiv
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp Nat.prime_two (by omega)
+    exact not_dvd_pow hp Nat.prime_two (by omega)
   have hab : ∀ S : Sylow p X, IsMulCommutative (S : Subgroup X) := fun S =>
     CFSG.LocalAnalysis.RankFourTheoremC.isMulCommutative_sylow_of_mulEquiv eK
       (fun R => CFSG.LocalAnalysis.RankFourTheoremC.isMulCommutative_sylow_adjointGroup hp
-        (CFSG.LocalAnalysis.RankFourTheoremC.crossExc_not_dvd_card_weylGroup_G2 hp hp5) hpK R) S
+        (GLTheoremA.T171Sh.not_dvd_card_weylGroup_G2 hp hp5) hpK R) S
   intro S
   have habS : ∀ x ∈ (S : Subgroup X), ∀ y ∈ (S : Subgroup X), x * y = y * x := fun x hx y hy => by
     have := hab S
@@ -90,7 +91,7 @@ theorem heisG2_sylow_data
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.IsElementaryAbelian.isPGroup p
       (torsionSubgroup (S : Subgroup X) habS p))
     have hkle : k ≤ CFSG.pRank p X :=
-      CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt _ hEA hk
+      RankThree.PartOne.le_pRank_of_elementaryAbelian hp.one_lt _ hEA hk
     rw [torsionSubgroup_card] at hk
     calc Nat.card {x : S // x ^ p = 1} = p ^ k := hk
       _ ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (hkle.trans hrank)

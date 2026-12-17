@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Centralizers
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Normalizer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Unique
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -18,27 +21,21 @@ namespace CaseC3
   ∀ n ∈ Subgroup.normalizer (Subgroup.zpowers u : Set G),
     n ∈ Subgroup.normalizer (T : Set G) → (∃ k : ℕ, n ^ 2 ^ k = 1) → n ∈ T
 
-omit [Finite G] in
-theorem exists_pow_eq_one_of_mem {S : Subgroup G} (hS : IsPGroup 2 S) {s : G} (hs : s ∈ S) :
-    ∃ k : ℕ, s ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem mul_mem_of_not_mem (h : CaseC3 T Q P₁ e u y) (hmax : MaxInNormalizer T u)
     {S : Subgroup G} (hS : IsPGroup 2 S) {x s : G} (hxS : x ∈ S)
     (hxT : x ∈ Subgroup.normalizer (T : Set G)) (hx : x ∉ T) (hsS : s ∈ S)
     (hsT : s ∈ Subgroup.normalizer (T : Set G)) (hs : s ∉ T) : s * x ∈ T := by
   have hxP : ∀ p ∈ P₁, x * p * x⁻¹ ∈ Q :=
-    (h.conj_swap hmax hxT hx (exists_pow_eq_one_of_mem hS hxS)).1
+    (h.conj_swap hmax hxT hx (Quasithin.St84.Setup.exists_pow_two_of_mem hS hxS)).1
   have hsQ : ∀ q ∈ Q, s * q * s⁻¹ ∈ P₁ :=
-    (h.conj_swap hmax hsT hs (exists_pow_eq_one_of_mem hS hsS)).2
+    (h.conj_swap hmax hsT hs (Quasithin.St84.Setup.exists_pow_two_of_mem hS hsS)).2
   have hnP : s * x ∈ Subgroup.normalizer (P₁ : Set G) := by
-    refine mem_normalizer_of_conj_mem fun p hp => ?_
+    refine mem_normalizer_of_forall fun p hp => ?_
     rw [show s * x * p * (s * x)⁻¹ = s * (x * p * x⁻¹) * s⁻¹ by group]
     exact hsQ _ (hxP p hp)
   have hnT : s * x ∈ Subgroup.normalizer (T : Set G) := Subgroup.mul_mem _ hsT hxT
   exact hmax _ (h.mem_normalizer_zpowers hnT hnP) hnT
-    (exists_pow_eq_one_of_mem hS (S.mul_mem hsS hxS))
+    (Quasithin.St84.Setup.exists_pow_two_of_mem hS (S.mul_mem hsS hxS))
 
 variable (Z : Subgroup G) [Z.Normal]
 
@@ -57,7 +54,7 @@ theorem conj_mem_sup_of_mem_normalizer_inf (h : CaseC3 T Q P₁ e u y)
   have hWS₀ : Q ⊔ P₁ ≤ S₀ := hc.sup_le.trans hTS₀
   have hswap : ∀ s ∈ S₀, s ∉ T →
       (∀ p ∈ P₁, s * p * s⁻¹ ∈ Q) ∧ (∀ q ∈ Q, s * q * s⁻¹ ∈ P₁) := fun s hs hsT =>
-    h.conj_swap hmax hs.2 hsT (exists_pow_eq_one_of_mem hS hs.1)
+    h.conj_swap hmax hs.2 hsT (Quasithin.St84.Setup.exists_pow_two_of_mem hS hs.1)
   set π := QuotientGroup.mk' Z with hπ
   have hWT : (Q ⊔ P₁).map π ≤ T.map π := Subgroup.map_mono hc.sup_le
   have hTS' : T.map π ≤ S₀.map π := Subgroup.map_mono hTS₀
@@ -110,19 +107,19 @@ theorem exists_two_group_structure (h : CaseC3 T Q P₁ e u y)
       (∀ p ∈ P₁, x * p * x⁻¹ ∈ Q) ∧ (∀ q ∈ Q, x * q * x⁻¹ ∈ P₁) ∧
       ∀ s ∈ S, s ∉ T → s * x ∈ T := by
   have hc := h.partC
-  obtain ⟨x, hxS, hxT, hx⟩ := caseC3_exists_mem_normalizer_not_mem hS hTS hne
+  obtain ⟨x, hxS, hxT, hx⟩ := exists_mem_normalizer_sub hS hTS hne
   set S₀ := S ⊓ Subgroup.normalizer (T : Set G) with hS₀
   have hTS₀ : T ≤ S₀ := le_inf hTS Subgroup.le_normalizer
   have hxS₀ : x ∈ S₀ := ⟨hxS, hxT⟩
-  obtain ⟨hxP, hxQ⟩ := h.conj_swap hmax hxT hx (exists_pow_eq_one_of_mem hS hxS)
+  obtain ⟨hxP, hxQ⟩ := h.conj_swap hmax hxT hx (Quasithin.St84.Setup.exists_pow_two_of_mem hS hxS)
   have hkey : ∀ n ∈ S, n ∈ Subgroup.normalizer (S₀ : Set G) →
       (∀ p ∈ P₁, n * p * n⁻¹ ∈ P₁) → n ∈ S₀ := by
     intro n hnS hnN hnP
-    have hnP' : n ∈ Subgroup.normalizer (P₁ : Set G) := mem_normalizer_of_conj_mem hnP
-    refine ⟨hnS, mem_normalizer_of_conj_mem fun t ht => ?_⟩
+    have hnP' : n ∈ Subgroup.normalizer (P₁ : Set G) := mem_normalizer_of_forall hnP
+    refine ⟨hnS, mem_normalizer_of_forall fun t ht => ?_⟩
     have htS₀ : n * t * n⁻¹ ∈ S₀ := (Subgroup.mem_normalizer_iff.mp hnN t).mp (hTS₀ ht)
     by_contra hntT
-    obtain ⟨hsw, -⟩ := h.conj_swap hmax htS₀.2 hntT (exists_pow_eq_one_of_mem hS htS₀.1)
+    obtain ⟨hsw, -⟩ := h.conj_swap hmax htS₀.2 hntT (Quasithin.St84.Setup.exists_pow_two_of_mem hS htS₀.1)
     have hQ' := hsw u hc.self_mem
     have hP' : n * t * n⁻¹ * u * (n * t * n⁻¹)⁻¹ ∈ P₁ := by
       rw [show n * t * n⁻¹ * u * (n * t * n⁻¹)⁻¹ = n * (t * (n⁻¹ * u * n⁻¹⁻¹) * t⁻¹) * n⁻¹ by
@@ -144,12 +141,12 @@ theorem exists_two_group_structure (h : CaseC3 T Q P₁ e u y)
         n * g * n⁻¹ ∈ R.map (MulAut.conj n).toMonoidHom := fun {R g} hg =>
       ⟨g, hg, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
     have hP := h.map_conj_eq_or_eq_of_conj_mem hnW (R := P₁) le_sup_right
-      (by rw [Nat.card_congr φ.toEquiv, PartC.card_quaternionGroup_two])
+      (by rw [Nat.card_congr φ.toEquiv, card_quaternion_two])
       (fun r hr h1 h2 => quaternion_mul_self_of_ne φ hc.mem_right hc.order hr h1 h2)
     rcases hP with hP | hP
     · exact hkey n hnS hnN fun p hp => hP ▸ hmem hp
     · have hQ := h.map_conj_eq_or_eq_of_conj_mem hnW (R := Q) le_sup_left
-        (by rw [Nat.card_congr φQ.toEquiv, PartC.card_quaternionGroup_two])
+        (by rw [Nat.card_congr φQ.toEquiv, card_quaternion_two])
         (fun r hr h1 h2 => quaternion_mul_self_of_ne φQ hc.mem_left hc.order hr h1 h2)
       have hQP : Q.map (MulAut.conj n).toMonoidHom = P₁ := by
         refine hQ.resolve_right fun hQ' => ?_
@@ -168,7 +165,7 @@ theorem exists_two_group_structure (h : CaseC3 T Q P₁ e u y)
       exact S₀.mul_mem hnx (S₀.inv_mem hxS₀)
   have hS₀S : S₀ = S := by
     by_contra hne'
-    obtain ⟨n, hnS, hnN, hnS₀⟩ := caseC3_exists_mem_normalizer_not_mem hS inf_le_left hne'
+    obtain ⟨n, hnS, hnN, hnS₀⟩ := exists_mem_normalizer_sub hS inf_le_left hne'
     exact hnS₀ (hnorm n hnS hnN)
   have hSN : S ≤ Subgroup.normalizer (T : Set G) := hS₀S ▸ inf_le_right
   exact ⟨x, hxS, hx, hSN, hxP, hxQ, fun s hs hsT =>

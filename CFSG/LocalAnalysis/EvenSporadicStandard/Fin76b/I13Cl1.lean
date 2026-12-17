@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13R
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

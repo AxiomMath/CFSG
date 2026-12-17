@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyDelE
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -253,7 +254,7 @@ theorem deleted_offenderSplit (ctx : FamilyCtx H T n F r Lc)
   refine ⟨D, hDE, hAD, hED, ?_⟩
   by_cases hD : D = ⊥
   · exact Or.inl hD
-  · exact Or.inr ⟨hDE.trans hE.1, hD, isElementaryAbelian_of_le hDE hE.2.2.1, hDw.ge⟩
+  · exact Or.inr ⟨hDE.trans hE.1, hD, Quasithin.BlueprintB2.isElementaryAbelian_of_le hDE hE.2.2.1, hDw.ge⟩
 
 end DelSplit
 

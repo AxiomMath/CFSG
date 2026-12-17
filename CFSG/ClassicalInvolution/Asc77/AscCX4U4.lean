@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX4U3
 public import CFSG.ClassicalInvolution.Asc77.AscCX4L2
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -65,12 +66,6 @@ theorem j_mul_ji {m n : K} (hm : m ≠ 0) (hn : n ≠ 0) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four, hm, hn]
 
-theorem comm_of_sq {X : Type} [Group X] {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : b * a = a * b :=
-  calc b * a = b * a * (a * b * (a * b)) := by rw [hab, mul_one]
-    _ = b * (a * a) * b * (a * b) := by group
-    _ = a * b := by rw [ha, mul_one, hb, one_mul]
-
 theorem twisted_witness (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {X : Type} [Group X]
     (θ : Su K p f 4 →* X) (hker : θ.ker ≤ Subgroup.center (Su K p f 4))
     (hneg : ∀ x : Su K p f 4, suMat x = -1 → θ x = 1) (s : MulAut X)
@@ -87,7 +82,7 @@ theorem twisted_witness (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {X : Type
           θ (rootInvSU K p f (show 2 ≤ 4 by norm_num)) =
         θ (rootInvSU K p f (show 2 ≤ 4 by norm_num)) *
           (x * θ (rootInvSU K p f (show 2 ≤ 4 by norm_num)) * x⁻¹) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=
@@ -140,7 +135,7 @@ theorem twisted_witness (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {X : Type
       fin_cases i <;> fin_cases j <;> simp
     have h1 := hneg _ hzw
     rw [map_mul, map_mul] at h1
-    refine comm_of_sq ?_ ?_ h1
+    refine s11s_ca_involutions_commute ?_ ?_ h1
     · rw [← map_mul, rootInvSU_mul_self_four, map_one]
     · rw [← map_mul, hww, map_one]
 

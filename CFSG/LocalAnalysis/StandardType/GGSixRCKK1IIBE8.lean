@@ -12,6 +12,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Form
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2LongExcDatum
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2LongExcC2
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiLeviExc.E8
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -30,18 +31,6 @@ private abbrev rckp8_θ : Fin (Tag.rank .E8) → ℤ := highRoot .E8
 
 private abbrev rckp8_γ : Fin (Tag.rank .E8) → ℤ := reflect .E8 rckp8_j rckp8_θ
 
-private theorem rckp8_elem_zero_or_one (c : GaloisField 2 1) : c = 0 ∨ c = 1 := by
-  have hcard : Nat.card (GaloisField 2 1) = 2 := GaloisField.card 2 1 (by decide)
-  have hunits : Nat.card (GaloisField 2 1)ˣ = 1 := by
-    rw [Nat.card_units, hcard]
-  have : Subsingleton (GaloisField 2 1)ˣ :=
-    Finite.card_le_one_iff_subsingleton.mp (by rw [hunits])
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    have h : (Units.mk0 c hc : (GaloisField 2 1)ˣ) = 1 := Subsingleton.elim _ _
-    simpa using congrArg (fun u : (GaloisField 2 1)ˣ => (u : GaloisField 2 1)) h
-
 private theorem rckp8_rootGroup_eq_zpowers :
     (e8Datum (GaloisField 2 1)).rootGroup rckp8_θ =
       Subgroup.zpowers (xPar (F := rootOperatorFamily .E8) (K := GaloisField 2 1) rckp8_θ 1) := by
@@ -49,7 +38,7 @@ private theorem rckp8_rootGroup_eq_zpowers :
   apply le_antisymm
   · intro g hg
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily .E8) hθ g).1 hg
-    rcases rckp8_elem_zero_or_one c with rfl | rfl
+    rcases gf2_eq_zero_or_one c with rfl | rfl
     · rw [xPar_zero]
       exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _

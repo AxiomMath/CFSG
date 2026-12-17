@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,19 +26,6 @@ section Generic
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
 omit [Finite Γ] in
-theorem isElemAbelian_subgroupOf_of {p : ℕ} {X E : Subgroup Γ} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.subgroupOf X) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · exact isElemAbelian_commute hE (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
-  · rw [Subgroup.coe_pow, Subgroup.coe_one]
-    exact hE.2 _ (Subgroup.mem_subgroupOf.1 hx)
-
-omit [Finite Γ] in
-theorem card_subgroupOf_of_le {X E : Subgroup Γ} (hE : E ≤ X) :
-    Nat.card (E.subgroupOf X) = Nat.card E :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
-
-omit [Finite Γ] in
 theorem isPGroup_subgroupOf_of {p : ℕ} {X U : Subgroup Γ} (hU : IsPGroup p U) (hUX : U ≤ X) :
     IsPGroup p (U.subgroupOf X) :=
   IsPGroup.of_injective hU (Subgroup.subgroupOfEquivOfLe hUX).toMonoidHom
@@ -53,7 +42,7 @@ theorem isElemAbelian_map_of_injective {A : Type} [Group A] [Finite A] {p : ℕ}
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.1 hy
     apply Subtype.ext
     show f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, isElemAbelian_commute hE ha hb]
+    rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE ha hb]
   · obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx
     show f a ^ p = 1
     rw [← map_pow, hE.2 a ha, map_one]
@@ -73,10 +62,10 @@ theorem pRank_subgroupOf_eq {p : ℕ} {X B : Subgroup Γ} (hBX : B ≤ X) :
     · rw [Subgroup.card_map_of_injective X.subtype_injective]
       exact hcard
   · rintro ⟨E, hE, hel, hcard⟩
-    refine ⟨E.subgroupOf X, ?_, isElemAbelian_subgroupOf_of hel, ?_⟩
+    refine ⟨E.subgroupOf X, ?_, RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hel, ?_⟩
     · intro x hx
       exact Subgroup.mem_subgroupOf.2 (hE (Subgroup.mem_subgroupOf.1 hx))
-    · rw [card_subgroupOf_of_le (hE.trans hBX)]
+    · rw [toAConfig_aux_card (hE.trans hBX)]
       exact hcard
 
 omit [Finite Γ] in
@@ -118,9 +107,9 @@ theorem le_normalizer_subgroupOf_iff {X B K : Subgroup Γ} (hB : B ≤ X) (hK : 
 theorem glaIsBmax_subgroupOf {p : ℕ} {X B : Subgroup Γ} (h : S10.IsBmaxIn p X B) :
     GLAIsBmax p (B.subgroupOf X) := by
   obtain ⟨hBX, hel, hcard, U, hUX, hU0, hU2, hBU⟩ := h
-  refine glaIsBmax_iff.2 ⟨isElemAbelian_subgroupOf_of hel, ?_, U.subgroupOf X, ?_,
+  refine glaIsBmax_iff.2 ⟨RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hel, ?_, U.subgroupOf X, ?_,
     isPGroup_subgroupOf_of hU2 hUX, ?_⟩
-  · rw [card_subgroupOf_of_le hBX]
+  · rw [toAConfig_aux_card hBX]
     exact hcard
   · intro hbot
     apply hU0
@@ -128,11 +117,6 @@ theorem glaIsBmax_subgroupOf {p : ℕ} {X B : Subgroup Γ} (h : S10.IsBmaxIn p X
     exact hbot
   · intro g hg
     exact (mem_normalizer_subgroupOf_iff hUX g.2).2 (hBU (Subgroup.mem_subgroupOf.1 hg))
-
-theorem glaPComponent_top_of {p : ℕ} (hp : p.Prime) {X K : Subgroup Γ} (hK : GLAPComponent p X K) :
-    GLAPComponent p (⊤ : Subgroup ↥X) (K.subgroupOf X) := by
-  have h := glaPComponent_subgroupOf hp (le_refl X) hK
-  rwa [Subgroup.subgroupOf_self] at h
 
 theorem glaPComponent_inf_centralizer_subgroupOf {p : ℕ} (hp : p.Prime) {X K M : Subgroup Γ} {y : Γ}
     (hyX : y ∈ X) (hKX : K ≤ X) (hM : GLAPComponent p (K ⊓ Subgroup.centralizer ({y} : Set Γ)) M) :
@@ -147,19 +131,11 @@ theorem twoLocalRank_le_subgroup {p : ℕ} (hp : p.Prime) (X : Subgroup Γ) :
   CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112b_twoLocalRank_le_of_injective hp X.subtype
     (Subgroup.subtype_injective X)
 
-theorem isChevSimple_congr {r : ℕ} {S S' : Type} [Group S] [Group S'] (e : S ≃* S') :
-    IsChevSimple r S ↔ IsChevSimple r S' := by
-  simp only [IsChevSimple, catalogIs_congr e]
-
-theorem nonempty_centerQuot_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B) :=
-  ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
-
 omit [Finite Γ] in
 theorem nonempty_pSimple_subgroupOf (p : ℕ) {X K : Subgroup Γ} (hK : K ≤ X) :
     Nonempty (PSimple p (K.subgroupOf X) ≃* PSimple p K) := by
   obtain ⟨e⟩ := nonempty_pQuot_equiv_subgroupOf p hK
-  exact nonempty_centerQuot_of_equiv e
+  exact psimple_equiv e
 
 theorem glaMarking_congr_const {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
     (Q : CFSG.Assembly.LargeEvenLabel → Prop) :
@@ -170,7 +146,7 @@ theorem glaMarking_congr_const {L L' : Type} [Group L] [Group L'] (e : L ≃* L'
       unfold commutator
       rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ f.surjective]
     rw [← hmap, h, Subgroup.map_top_of_surjective _ f.surjective]
-  obtain ⟨ε⟩ := nonempty_centerQuot_of_equiv e
+  obtain ⟨ε⟩ := psimple_equiv e
   have hθ : ∀ (lab : CFSG.Assembly.LargeEvenLabel) (R : Type) [Group R],
       (∃ _ : L ⧸ Subgroup.center L ≃* R, Q lab) ↔ (∃ _ : L' ⧸ Subgroup.center L' ≃* R, Q lab) := by
     intro lab R _

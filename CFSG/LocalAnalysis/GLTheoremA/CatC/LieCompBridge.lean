@@ -25,7 +25,7 @@ theorem lieCompsExport_isChevSimple {p q : ℕ} (hp : p.Prime) {S : Type} [Group
   have hO : GLAPPrimeCore p ↥J ≤ Subgroup.center ↥J := by
     by_cases htop : GLAPPrimeCore p ↥J = ⊤
     · exfalso
-      have := isQuasisimple_nontrivial hq
+      have := ComponentClassification.Quasisimple.nontrivial hq
       obtain ⟨a, b, hab⟩ := exists_pair_ne (PQuot p J)
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
@@ -41,8 +41,8 @@ theorem lieCompsExport_isChevSimple {p q : ℕ} (hp : p.Prime) {S : Type} [Group
     intro x hx
     have h1 : f x ∈ Subgroup.center ↥J := hπk hx
     have h2 : x ∈ (Subgroup.center ↥J).comap f := h1
-    rwa [comap_center_of_surjective hX.perfect f hf hfk] at h2
+    rwa [StandardType.u3main_comap_center_of_surjective hX.perfect f hf hfk] at h2
   obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hX.perfect (π.comp f) (hπ.comp hf) hk
-  exact isChevSimple_congr e hX.chev
+  exact I141F.isChevSimple_congr' e hX.chev
 
 end CFSG.LocalAnalysis.GLTheoremA

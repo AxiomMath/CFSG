@@ -5,6 +5,9 @@ public import Certificates.Kernel.J4Q.VlOk
 public import Certificates.Kernel.J4Q.X0OrbOk
 public import Certificates.Kernel.J4Q.D2B3
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import Certificates.Kernel.J4Q.C4027I
 
 public section
 
@@ -20,17 +23,6 @@ theorem inLK_eq (x : Nat) : ∀ l : List Nat, inLK x l = l.any (Nat.beq x)
   | y :: l => by
     change orB (Nat.beq x y) (inLK x l) = _
     rw [orB_eq'', inLK_eq x l, List.any_cons]
-
-theorem beq_comm' (a b : Nat) : Nat.beq a b = Nat.beq b a := by
-  apply Bool.eq_iff_iff.2
-  rw [Nat.beq_eq, Nat.beq_eq]
-  exact eq_comm
-
-theorem inLK_mem' {x : Nat} {l : List Nat} (h : inLK x l = true) : x ∈ l := by
-  rw [inLK_eq, List.any_eq_true] at h
-  obtain ⟨y, hy, e⟩ := h
-  rw [Nat.eq_of_beq_eq_true e]
-  exact hy
 
 theorem allAny_enc {A B : List (Array V2)} (hA : ∀ X ∈ A, WfA X) (hB : ∀ X ∈ B, WfA X) :
     (A.all fun X => B.any (eqRows X)) = allLK (fun x => inLK x (B.map encR)) (A.map encR) := by
@@ -48,7 +40,7 @@ theorem allAny_enc' {A B : List (Array V2)} (hA : ∀ X ∈ A, WfA X) (hB : ∀ 
   refine forall₂_congr fun X hX => ?_
   simp only [List.any_eq_true]
   refine exists_congr fun Y => and_congr_right fun hY => ?_
-  rw [eqRows_of ⟨hB Y hY, rfl⟩ ⟨hA X hX, rfl⟩, eqRows_of ⟨hA X hX, rfl⟩ ⟨hB Y hY, rfl⟩, beq_comm']
+  rw [eqRows_of ⟨hB Y hY, rfl⟩ ⟨hA X hX, rfl⟩, eqRows_of ⟨hA X hX, rfl⟩ ⟨hB Y hY, rfl⟩, CFSG.beq_comm']
 
 theorem vlCx_size : vlCx.size = 6720 := by
   rw [vlCx_def]
@@ -102,7 +94,7 @@ theorem vlAll_size' (h : VlK4011) : vlAll.size = 149 := by
   simp [lines17_len, vlGroups_len h]
 
 theorem il17_lt (hl : allR 272 (fun i => Nat.blt (getN 0 IL17 i) 2048) = true) {i : Nat}
-    (hi : i < 272) : getN 0 IL17 i < 2048 := lt_of_blt (allR_spec hl i hi)
+    (hi : i < 272) : getN 0 IL17 i < 2048 := CFSG.lt_of_blt (allR_spec hl i hi)
 
 theorem vlAll_toList : vlAll.toList =
     (lines17.map fun S => (S.map etaE).toArray) ++ vlGroups.map List.toArray := rfl
@@ -190,10 +182,10 @@ theorem cls_of (h : VlK4011) (hl : allR 272 (fun i => Nat.blt (getN 0 IL17 i) 20
   unfold vcK at hv'
   simp only [andB_eq, Bool.and_eq_true] at hv'
   obtain ⟨hr, hr', hcc, -, hcan, hm, hs⟩ := hv'
-  refine ⟨_, inLK_mem' hr, _, lt_of_blt hcc, ?_, ?_⟩
-  · rw [conjEq_eq h hl (lt_of_blt hr') hg (lt_of_blt hcc) hcan hm]
+  refine ⟨_, inLK_mem hr, _, CFSG.lt_of_blt hcc, ?_, ?_⟩
+  · rw [conjEq_eq h hl (CFSG.lt_of_blt hr') hg (CFSG.lt_of_blt hcc) hcan hm]
     exact hs
-  · rw [eqRows_of (mul_enc hK (cx_enc (lt_of_blt hcc)) (cxi_enc (lt_of_blt hcc) hcan hm))
+  · rw [eqRows_of (mul_enc hK (cx_enc (CFSG.lt_of_blt hcc)) (cxi_enc (CFSG.lt_of_blt hcc) hcan hm))
       (id_enc hK)]
     exact hm
 
@@ -272,7 +264,7 @@ theorem nmK_parts {k : Nat} (hn : nmK k = true) :
   beta_reduce at hn
   simp only [andB_eq, Bool.and_eq_true] at hn
   obtain ⟨hc, hl, hg, hs, hd, hr, hsr, hlt⟩ := hn
-  refine ⟨hc, hl, allR_spec hg, hs, hd, lt_of_blt hr, hsr, fun g hg' => ?_⟩
+  refine ⟨hc, hl, allR_spec hg, hs, hd, CFSG.lt_of_blt hr, hsr, fun g hg' => ?_⟩
   have := allR_spec hlt g hg'
   rw [notB_eq, Bool.not_eq_true'] at this
   exact this
@@ -312,7 +304,7 @@ theorem named_one (h : VlK4011) (hl : allR 272 (fun i => Nat.blt (getN 0 IL17 i)
   have hmem : ∀ {X : Array V2} {x : Nat}, WfA X ∧ encR X = x → inLK x (gaK (getN 0 VREP k)) = true →
       A.any (eqRows X) = true := fun hX hx => by
     rw [← Array.any_toList, List.any_eq_true]
-    exact any_of_mem hw hX (he ▸ inLK_mem' hx)
+    exact any_of_mem hw hX (he ▸ inLK_mem hx)
   unfold closedK at hc
   rw [andB_eq, Bool.and_eq_true] at hc
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range]
@@ -345,7 +337,7 @@ theorem named_one (h : VlK4011) (hl : allR 272 (fun i => Nat.blt (getN 0 IL17 i)
     · left
       have := allR_spec (allR_spec hd m' hm') m hlt
       rw [notB_eq] at this
-      rw [beq_comm']
+      rw [CFSG.beq_comm']
       exact this
     · exact Or.inr heq
     · left

@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.Simproc.Divisors
+import CFSG.Mathlib.Data.Nat.Totient
 
 public section
 
@@ -57,16 +58,9 @@ theorem sylow1039_card {G : Type*} [Group G] [Finite G]
   have hp : Fact (Nat.Prime 1039) := ⟨by norm_num⟩
   have h : (Nat.card G).factorization 1039 = 1 := by
     rw [hcard, show 518400 * (7 * 1039 * 5851) = 1039 * (518400 * 7 * 5851) by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       hp.out.factorization_self, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [Q.card_eq_multiplicity, h, pow_one]
-
-theorem relIndex_centralizer_normalizer_dvd_totient {G : Type*} [Group G] [Finite G]
-    (Q : Subgroup G) [IsCyclic Q] :
-    (centralizer (Q : Set G)).relIndex (normalizer (Q : Set G)) ∣ Nat.totient (Nat.card Q) := by
-  have key := card_dvd_of_injective _ (QuotientGroup.kerLift_injective Q.normalizerMonoidHom)
-  rw [normalizerMonoidHom_ker, ← index, ← relIndex] at key
-  rwa [IsCyclic.card_mulAut] at key
 
 theorem not_dvd_card_centralizer_of_sylow1039 {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
     (hQ : Nat.card Q = 1039)

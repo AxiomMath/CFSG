@@ -33,7 +33,7 @@ theorem K541CountEven_holds : K541CountEven := by
   have hb : IsBestOffenderOn (gnRep hV) A ⊤ := (isBestOffender_iff_on _ A hfaith).mp ⟨hA2, hAb⟩
   have hKnt : ¬ Ls ≤ cenOn (gnRep hV) Ls ⊤ := by
     intro hle
-    apply ne_bot_of_isComponentOf hL
+    apply AGLEmbedding.ne_bot_of_component hL
     rw [eq_bot_iff]
     intro l hl
     rw [Subgroup.mem_bot]

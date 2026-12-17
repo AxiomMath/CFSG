@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
 public import CFSG.ClassicalInvolution.Asc77.AscT7K5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem B_isElemAbelian_of {U Z E : G} (hU : U * U = 1) (hZ : Z * Z = 1) (hE : E
     (cUZ : U * Z = Z * U) (cUE : U * E = E * U) (cZE : Z * E = E * Z) :
     IsElemAbelian 2 (Subgroup.closure ({U * E, U, Z} : Set G)) := by
   have hgen := comm_gen_of cUZ cUE cZE
-  have hcomm := T7A.commutes_closure hgen
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hgen
   have hsq : ∀ a ∈ ({U * E, U, Z} : Set G), a * a = 1 := by
     intro a ha
     rcases ha with rfl | rfl | rfl
@@ -50,7 +52,7 @@ theorem B_isElemAbelian_of {U Z E : G} (hU : U * U = 1) (hZ : Z * Z = 1) (hE : E
     · exact hZ
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure hsq hgen x hx
+  exact sq_closure hsq hgen x hx
 
 theorem closure_eq_sup (U Z E : G) :
     Subgroup.closure ({U * E, U, Z} : Set G) =
@@ -95,11 +97,11 @@ theorem B_natCard_of [Finite G] {U Z E : G} (hU : U * U = 1) (hZ : Z * Z = 1) (h
   have hinf : Subgroup.closure ({U, Z} : Set G) ⊓ Subgroup.zpowers E = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases T7A.eq_one_or_eq_of_mem_zpowers he2 hx.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two he2 hx.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exact absurd (h1 ▸ hx.1) hEn
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, he2, hD.1, mul_one] at hN
   rw [closure_eq_sup, sup_comm, hN]
   norm_num

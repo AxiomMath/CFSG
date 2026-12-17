@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicCentralizers
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -19,12 +20,6 @@ theorem le_sq_self (q : ℕ) : q ≤ q ^ 2 := by
   · exact le_rfl
   · rw [sq]
     exact Nat.le_mul_of_pos_left q hq
-
-theorem zmod_phiSix_eq_zero {p q : ℕ} (hpd : p ∣ q ^ 2 - q + 1) :
-    (q : ZMod p) ^ 2 - q + 1 = 0 := by
-  have h := (ZMod.natCast_eq_zero_iff _ p).2 hpd
-  push_cast [Nat.cast_sub (le_sq_self q)] at h
-  exact h
 
 theorem ne_zero_of_dvd_phiSix {p q : ℕ} [Fact p.Prime] (hpd : p ∣ q ^ 2 - q + 1) :
     (q : ZMod p) ≠ 0 := by
@@ -63,9 +58,9 @@ theorem F4_not_dvd_index_phiSix
     rw [hcardZ]
     ring
   have two : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast natCast_zmod_ne_zero_of_pos_of_lt (by norm_num) (by omega : 2 < p)
+    exact_mod_cast natCast_zmod_ne_zero (by norm_num) (by omega : 2 < p)
   have three : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast natCast_zmod_ne_zero_of_pos_of_lt (by norm_num) hp3
+    exact_mod_cast natCast_zmod_ne_zero (by norm_num) hp3
   set x : ZMod p := ((Nat.card K : ℕ) : ZMod p) with hx
   have hf : x ^ 2 - x + 1 = 0 := zmod_phiSix_eq_zero hpd
   intro hdvd

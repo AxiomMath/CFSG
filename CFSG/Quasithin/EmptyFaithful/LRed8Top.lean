@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.LRed8A7
 public import CFSG.Quasithin.EmptyFaithful.LRed8Alt6
 public import CFSG.Quasithin.EmptyFaithful.LRed8G2
 public import CFSG.Quasithin.EmptyFaithful.LRed6ModLemma
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,24 +18,6 @@ open scoped commutatorElement
 namespace LRed8
 
 section Fix
-
-theorem eq_of_card_le_two {S : Type*} [Group S] [Finite S] (h : Nat.card S ≤ 2) {a b : S}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have hinj : Function.Injective (![1, a, b] : Fin 3 → S) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      first
-        | rfl
-        | exact absurd hij.symm ha
-        | exact absurd hij ha
-        | exact absurd hij.symm hb
-        | exact absurd hij hb
-        | exact absurd hij hab
-        | exact absurd hij.symm hab
-  have h3 := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin] at h3
-  omega
 
 variable {V : Type*} [CommGroup V]
 
@@ -51,7 +36,7 @@ theorem fixV_le_fixV_of_card_le_two [Finite V] {H L : Subgroup (MulAut V)}
   by_cases hv1 : v = 1
   · rw [hv1, map_one]
   · have hxv1 : x v ≠ 1 := fun h' => hv1 (by simpa using h')
-    have := eq_of_card_le_two h (a := ⟨x v, hxv⟩) (b := ⟨v, hv⟩)
+    have := eq_of_ne_one_of_card_le_two h (a := ⟨x v, hxv⟩) (b := ⟨v, hv⟩)
       (fun e => hxv1 (congrArg Subtype.val e)) (fun e => hv1 (congrArg Subtype.val e))
     exact congrArg Subtype.val this
 
@@ -71,7 +56,7 @@ theorem irrFixShape_of_b56
   have hS3 : ¬ Nonempty (↥H ≃* Equiv.Perm (Fin 3)) := by
     rintro ⟨e⟩
     have hmem := (LRed4.inspList_facts hI).1
-    rw [Nat.card_congr e.toEquiv, LRed4.card_perm_fin] at hmem
+    rw [Nat.card_congr e.toEquiv, card_perm_fin] at hmem
     simp [LRed4.inspOrders, Nat.factorial] at hmem
   have h1 : B56Case1 H := by
     rcases h56 V hV H hH1 hB with h1 | h2 | h3 | h4 | h5
@@ -158,28 +143,28 @@ theorem irrFixShape_of_b56
     · right
       obtain ⟨π, hπ⟩ := hA7
       have hc : Nat.card ↥L = 2520 := by
-        rw [LRed6.card_eq_of_faithful (FFC.altDn_faithful (by norm_num)) hπ]
+        rw [card_eq_of_realizesVia_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ]
         show Nat.card ↥(alternatingGroup (Fin 7)) = 2520
-        rw [card_alternatingGroup1527d 7 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
         norm_num [Nat.factorial]
       exact hbot2520 hc
     · right
       obtain ⟨α, π, hπ⟩ := hA7F
       have hc : Nat.card ↥L = 2520 := by
-        rw [LRed6.card_eq_of_faithful (FFC.a7Four_faithful α) hπ]
+        rw [card_eq_of_realizesVia_faithful_sec (FFC.a7Four_faithful α) hπ]
         show Nat.card ↥(alternatingGroup (Fin 7)) = 2520
-        rw [card_alternatingGroup1527d 7 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
         norm_num [Nat.factorial]
       exact hbot2520 hc
     · exfalso
       obtain ⟨K, hK, hKf, Γ₀, hK4, hdet, hhat, hsc, π, hπ⟩ := hHat
       have hc : Nat.card ↥L = 1080 := by
-        have h1 := LRed6.card_eq_of_faithful (FFModel.nat_faithful _) hπ
+        have h1 := card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
         rw [h1]
         have : Finite ↥Γ₀ := inferInstance
         show Nat.card ↥Γ₀ = 1080
         exact card_of_isHat1527d hhat (by
-          rw [card_alternatingGroup1527d 6 (by norm_num)]
+          rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
           norm_num [Nat.factorial])
       exact h1080 hc
     · left

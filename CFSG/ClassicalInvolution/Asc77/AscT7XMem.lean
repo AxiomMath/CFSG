@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7XLat
 import CFSG.ClassicalInvolution.Asc77.AscT7HC4
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +104,7 @@ theorem K'_not_mem_tq {c : ℕ} (hc : 2 * c = D.m)
       _ = (D.eEl c * D.eEl c) * D.F.z := by rw [h3]; group
       _ = D.F.z := by rw [he2, one_mul]
   rw [h2] at h1
-  exact D.F.hz'.ne_one (T7H.eq_one_of_mem_odd_of_sq (Balance.odd_card_oddCoreIn _) h1
+  exact D.F.hz'.ne_one (eq_one_of_mul_self_of_odd (Balance.odd_card_oddCoreIn _) h1
     D.F.hz'.sq)
 
 end Frame24

@@ -46,30 +46,14 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.FreeAlgebra
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
 namespace CFSG.Monster.B.Generic
 
 open Polynomial Module Matrix
-
-theorem natDegree_dvd_finrank_of_aeval_eq_zero {K M : Type*} [Field K] [AddCommGroup M]
-    [Module K M] {f : K[X]} (hf : Irreducible f) (T : Module.End K M) (hT : aeval T f = 0) :
-    f.natDegree ∣ Module.finrank K M := by
-  have := Fact.mk hf
-  let φ : AdjoinRoot f →ₐ[K] Module.End K M := Ideal.Quotient.liftₐ (Ideal.span {f}) (aeval T)
-    fun a ha => by
-      obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton'.1 ha
-      rw [map_mul, hT, mul_zero]
-  let _ : Module (AdjoinRoot f) M := Module.compHom M φ.toRingHom
-  have : IsScalarTower K (AdjoinRoot f) M := ⟨fun c a m => by
-    change φ (c • a) m = c • φ a m
-    rw [map_smul]
-    rfl⟩
-  have h1 : Module.finrank K (AdjoinRoot f) = f.natDegree := by
-    rw [(AdjoinRoot.powerBasis hf.ne_zero).finrank, AdjoinRoot.powerBasis_dim]
-  rw [← Module.finrank_mul_finrank K (AdjoinRoot f) M, h1]
-  exact dvd_mul_right _ _
 
 theorem apply_mem_ker_aeval {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
     (T : Module.End K M) (p : K[X]) {v : M} (hv : v ∈ LinearMap.ker (aeval T p)) :
@@ -81,23 +65,12 @@ theorem apply_mem_ker_aeval {K M : Type*} [Field K] [AddCommGroup M] [Module K M
       _ = T * aeval T p := by rw [map_mul, aeval_X]
   rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp, hv, map_zero]
 
-theorem coe_aeval_restrict_apply {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
-    (T : Module.End K M) {W : Submodule K M} (hW : ∀ v ∈ W, T v ∈ W) (p : K[X]) (w : W) :
-    ((aeval (T.restrict hW) p w : W) : M) = aeval T p w := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply,
-      Submodule.coe_add, hp, hq]
-  | monomial n a =>
-    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
-      Module.algebraMap_end_apply, Module.algebraMap_end_apply, Module.End.pow_restrict,
-      Submodule.coe_smul, LinearMap.restrict_apply]
-
 theorem natDegree_dvd_finrank_ker_aeval {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
     {f : K[X]} (hf : Irreducible f) (T : Module.End K M) :
     f.natDegree ∣ Module.finrank K (LinearMap.ker (aeval T f)) := by
   refine natDegree_dvd_finrank_of_aeval_eq_zero hf
     (T.restrict fun v hv => apply_mem_ker_aeval T f hv) (LinearMap.ext fun w => Subtype.ext ?_)
-  rw [coe_aeval_restrict_apply, LinearMap.zero_apply, Submodule.coe_zero]
+  rw [aeval_restrict_apply, LinearMap.zero_apply, Submodule.coe_zero]
   exact w.2
 
 variable {V ι : Type*} [Fintype V] [DecidableEq V] [Fintype ι] [DecidableEq ι]
@@ -185,7 +158,7 @@ theorem finrank_ker_aeval_X_sub_C_eq_one {Γ : SimpleGraph V} [DecidableRel Γ.A
       (X - C (k : ℚ))) ↔ Γ.adjMatrix ℚ *ᵥ v = (k : ℚ) • v := by
     intro v
     rw [LinearMap.mem_ker, map_sub, aeval_X, aeval_C, LinearMap.sub_apply,
-      Module.algebraMap_end_apply, Matrix.toLin'_apply, sub_eq_zero]
+      Module.algebraMap_end_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_eq_zero]
   have heq : LinearMap.ker (aeval (Matrix.toLin' (Γ.adjMatrix ℚ)) (X - C (k : ℚ))) =
       ℚ ∙ (fun _ => (1 : ℚ)) := by
     ext v

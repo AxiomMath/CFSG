@@ -121,7 +121,7 @@ theorem natEig_V (hV₁V : V₁ ≤ V) {x : G} (hxL : x ∈ L) {c : GaloisField 
   · have hkL : (k : G) ∈ L := lOf_le k.2
     have he := D.equiv ⟨k, hkL⟩ v
     have hvv : conjAct V ⟨(k : G), D.hnorm hkL⟩ v = v' := Subtype.ext (by
-      rw [conjAct_coe_apply, hv'])
+      rw [AutOn.coe_conjAct_apply, hv'])
     rw [hvv] at he
     show ![Multiplicative.toAdd (D.ψ v') 1, Multiplicative.toAdd (D.ψ v') 2] = _
     rw [he, natAct3_apply, toAdd_ofAdd]
@@ -133,7 +133,7 @@ theorem natEig_V (hV₁V : V₁ ≤ V) {x : G} (hxL : x ∈ L) {c : GaloisField 
     rfl
   · have he := D.equiv ⟨x, hxL⟩ v
     have hvv : conjAct V ⟨x, D.hnorm hxL⟩ v = v' := Subtype.ext (by
-      rw [conjAct_coe_apply, hv'])
+      rw [AutOn.coe_conjAct_apply, hv'])
     rw [hvv] at he
     show ![Multiplicative.toAdd (D.ψ v') 1, Multiplicative.toAdd (D.ψ v') 2] =
       c • ![Multiplicative.toAdd (D.ψ v) 1, Multiplicative.toAdd (D.ψ v) 2]

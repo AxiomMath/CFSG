@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenOuterPSL
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterOmega
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExc
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -19,7 +20,7 @@ theorem false_of_omegaOuterFixed_su {m : ℕ} (hdet : SUmEvenTypeDetAt m) (hm : 
   rcases h with h | h
   · exact false_of_spFixedOrNoPComponent_su hdet hm h hD hDm
   · obtain ⟨t, n, f', ht, hadm, hmD⟩ :=
-      h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+      h D (GH74.E2.isPComponent_two_of_component hD)
     obtain ⟨rfl, -, -⟩ := sumTypeDet_of_simple hdet hD.1
       (LinearPilot.isSimpleGroup_of_lieModel_POmega ht hmD) hDm hadm hmD
     rcases ht with h | h <;> exact absurd h (by decide)
@@ -42,7 +43,7 @@ theorem no_sum_component_of_excInput {m : ℕ} (hm : 4 ≤ m) (hdet : SUmEvenTyp
     (hσ : orderOf σ = 2) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {f : ℕ}
     {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D)
     (hDm : LieModel (D ⧸ center D) .PSU m 2 f) : False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have hX := h S n e hadm hmS σ hσ hout D hP
   have hZ : Open.fusionZStar D = center D :=
     ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hD.1
@@ -50,10 +51,10 @@ theorem no_sum_component_of_excInput {m : ℕ} (hm : 4 ≤ m) (hdet : SUmEvenTyp
   let E : D ⧸ Open.fusionZStar D ≃* D ⧸ center D := QuotientGroup.quotientMulEquivOfEq hZ
   rcases hX with ⟨τ', e', hτ', hadm', hm'⟩ | hU
   · obtain ⟨rfl, -, -⟩ :=
-      hdet (D ⧸ center D) f τ' 0 e' hDm hadm' (LieType.CurtisTits.lieModel_of_mulEquiv E hm')
+      hdet (D ⧸ center D) f τ' 0 e' hDm hadm' (LieModel.of_mulEquiv E hm')
     exact hτ' (by decide)
   · have h1 := GH74.card_of_lieModel_PSU (by norm_num) (by norm_num)
-      (LieType.CurtisTits.lieModel_of_mulEquiv E hU)
+      (LieModel.of_mulEquiv E hU)
     rw [show Open.ordTwistedA (3 - 1) (3 ^ 1) = 6048 by decide] at h1
     have h64 := two_pow_six_dvd_card_of_lieModel_PSU hm hDm
     rw [h1] at h64

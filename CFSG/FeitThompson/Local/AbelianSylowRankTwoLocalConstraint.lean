@@ -12,6 +12,8 @@ import CFSG.FeitThompson.Local.SelfCentralizingAbelianSylowConstraint
 import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
 import CFSG.FeitThompson.OddOrder.NontrivialPSubgroupProper
 import CFSG.FeitThompson.OddOrder.RankTwoKernelSmallerComplementPrimes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -46,7 +48,7 @@ theorem mem_elementaryAbelianRanks_subgroupOf (hp : p.Prime) {A Q : Subgroup G} 
     exact Subtype.ext (hcomm _ (Subgroup.mem_subgroupOf.1 hx) _ (Subgroup.mem_subgroupOf.1 hy))
   · intro x hx
     exact Subtype.ext (by simpa using hexp _ (Subgroup.mem_subgroupOf.1 hx))
-  · rw [natCard_subgroupOf_of_le (hDA.trans hAQ), hcard]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (hDA.trans hAQ), hcard]
 
 theorem ne_bot_of_two_mem_elementaryAbelianRanks (hp : p.Prime) {A : Subgroup G}
     (hA : 2 ∈ elementaryAbelianRanks p ↥A) : A ≠ ⊥ := by

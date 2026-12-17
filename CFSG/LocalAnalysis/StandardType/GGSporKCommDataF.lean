@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKFGen
 public import CFSG.Monster.B.Pinned.Primes.Extraspecial
 import CFSG.GroupTheory.ABGLocalTools.Basic
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -80,18 +81,6 @@ theorem commData_inf_centralizer {p n : ℕ} [Fact p.Prime] [Finite G] {q : Fin 
     refine ⟨hD.mem_z, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
     exact hD.commute_of_mem hh (Subgroup.mem_zpowers z)
 
-private theorem gkd_conj_pow_z {z l : G} {c : ℕ} (h : l * z * l⁻¹ = z ^ c) (j : ℕ) :
-    l ^ j * z * (l ^ j)⁻¹ = z ^ (c ^ j) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    calc l ^ (j + 1) * z * (l ^ (j + 1))⁻¹ = l * (l ^ j * z * (l ^ j)⁻¹) * l⁻¹ := by
-          simp only [pow_succ', mul_inv_rev, mul_assoc]
-      _ = l * z ^ (c ^ j) * l⁻¹ := by rw [ih]
-      _ = (l * z * l⁻¹) ^ (c ^ j) := conj_pow.symm
-      _ = (z ^ c) ^ (c ^ j) := by rw [h]
-      _ = z ^ (c ^ (j + 1)) := by rw [← pow_mul, pow_succ, mul_comm]
-
 private theorem gkd_exists_exp {p : ℕ} (hp : 0 < p) {z l : G} (hz : orderOf z = p)
     (h : l * z * l⁻¹ ∈ Subgroup.zpowers z) : ∃ c : ℕ, l * z * l⁻¹ = z ^ c := by
   obtain ⟨e, he⟩ := Subgroup.mem_zpowers_iff.1 h
@@ -104,7 +93,7 @@ private theorem gkd_pgroup_centralizes {p : ℕ} [hp : Fact p.Prime] {z s : G} (
     (hs : s * z * s⁻¹ ∈ Subgroup.zpowers z) {k : ℕ} (hsk : s ^ (p ^ k) = 1) :
     s * z = z * s := by
   obtain ⟨c, hc⟩ := gkd_exists_exp hp.out.pos hz hs
-  have h1 := gkd_conj_pow_z hc (p ^ k)
+  have h1 := conj_pow_iterate hc (p ^ k)
   rw [hsk, one_mul, inv_one, mul_one] at h1
   have h2 : (c ^ (p ^ k)) ≡ 1 [MOD p] := by
     have : z ^ (c ^ (p ^ k)) = z ^ 1 := by rw [pow_one]; exact h1.symm
@@ -145,7 +134,7 @@ private theorem gkd_pow_m_commute {p : ℕ} [hp : Fact p.Prime] {z l : G} (hz : 
     refine (ZMod.natCast_eq_natCast_iff _ _ _).1 ?_
     push_cast
     rw [pow_mul, hf, one_pow]
-  have h1 := gkd_conj_pow_z hc m
+  have h1 := conj_pow_iterate hc m
   have h2 : z ^ (c ^ m) = z := by
     have : z ^ (c ^ m) = z ^ 1 := by rw [pow_eq_pow_iff_modEq, hz]; exact hcm
     rwa [pow_one] at this

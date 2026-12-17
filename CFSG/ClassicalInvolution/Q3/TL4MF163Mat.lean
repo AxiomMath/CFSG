@@ -8,6 +8,7 @@ public import Mathlib.Algebra.NoZeroSMulDivisors.Basic
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -19,26 +20,10 @@ open Matrix
 
 variable {K : Type*} [Field K]
 
-theorem mul_self_eq (A : Matrix (Fin 2) (Fin 2) K) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
 theorem adjugate_eq (A : Matrix (Fin 2) (Fin 2) K) :
     adjugate A = A.trace • (1 : Matrix (Fin 2) (Fin 2) K) - A := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.adjugate_fin_two, Matrix.trace_fin_two]
-
-theorem traceless_anticomm {B N : Matrix (Fin 2) (Fin 2) K} (hB : B.trace = 0)
-    (hN : N.trace = 0) :
-    B * N + N * B = (B * N).trace • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  rw [Matrix.trace_fin_two] at hB hN
-  have hB' : B 1 1 = -B 0 0 := by linear_combination hB
-  have hN' : N 1 1 = -N 0 0 := by linear_combination hN
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, hB', hN'] <;> ring
 
 theorem pow_four_eq (A : Matrix (Fin 2) (Fin 2) K) :
     A * A * (A * A) = (A.trace ^ 3 - 2 * A.trace * A.det) • A +
@@ -65,7 +50,7 @@ theorem det_twoTraceless (A : Matrix (Fin 2) (Fin 2) K) :
 theorem two_mul_self_eq (A : Matrix (Fin 2) (Fin 2) K) :
     (2 : K) • (A * A) = A.trace • twoTraceless A +
       (A.trace ^ 2 - 2 * A.det) • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  rw [mul_self_eq, twoTraceless]
+  rw [cayley_hamilton_two, twoTraceless]
   module
 
 section Order4
@@ -75,7 +60,7 @@ variable {A : Matrix (Fin 2) (Fin 2) K}
 theorem trace_ne_zero (hA2 : ∀ a : K, A * A ≠ a • 1) : A.trace ≠ 0 := by
   intro ht
   apply hA2 (-A.det)
-  rw [mul_self_eq, ht, zero_smul, zero_sub, neg_smul]
+  rw [cayley_hamilton_two, ht, zero_smul, zero_sub, neg_smul]
 
 theorem trace_sq_eq (hA2 : ∀ a : K, A * A ≠ a • 1) (hA4 : ∃ a : K, A * A * (A * A) = a • 1) :
     A.trace ^ 2 = 2 * A.det := by
@@ -113,7 +98,7 @@ theorem det_ne_zero_of_order4 : A.det ≠ 0 := by
 
 theorem twoTraceless_mul_self :
     twoTraceless A * twoTraceless A = (-(2 * A.det)) • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  have hN := mul_self_eq (twoTraceless A)
+  have hN := cayley_hamilton_two (twoTraceless A)
   rw [trace_twoTraceless, zero_smul, zero_sub, det_twoTraceless, trace_sq_eq hA2 hA4] at hN
   rw [hN, ← neg_smul]
   congr 2
@@ -192,7 +177,7 @@ theorem mul_self_scalar_of_rel (h2 : (2 : K) ≠ 0) {V : Matrix (Fin 2) (Fin 2) 
     · exact absurd h (mul_ne_zero h2 (mul_ne_zero h2 hd))
     · exact h
   refine ⟨-V.det, ?_⟩
-  rw [mul_self_eq, htrV, zero_smul, zero_sub, neg_smul]
+  rw [cayley_hamilton_two, htrV, zero_smul, zero_sub, neg_smul]
 
 end Order4
 

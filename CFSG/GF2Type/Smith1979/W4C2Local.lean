@@ -51,7 +51,7 @@ theorem commSpace_conjEquiv (T : V ≃ₗ[ZMod 2] V') (t : V ≃ₗ[ZMod 2] V) :
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨t (T.symm v) - T.symm v, sub_mem_commSpace t _, ?_⟩
-    rw [map_sub, LinearEquiv.coe_coe, conjEquiv_apply, T.apply_symm_apply]
+    rw [map_sub, LinearEquiv.coe_toLinearMap, conjEquiv_apply, T.apply_symm_apply]
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hy
     refine ⟨T w, ?_⟩
@@ -166,7 +166,7 @@ theorem transport (T : S.Qt ≃ₗ[ZMod 2] Vm)
     obtain ⟨v₀, rfl⟩ := T.surjective v
     rw [polar_q0_T T hTq] at hv
     refine ⟨_, hLD ℓ hℓ v₀ hv, ?_⟩
-    rw [LinearEquiv.coe_coe, map_sub, cT_apply]
+    rw [LinearEquiv.coe_toLinearMap, map_sub, cT_apply]
   · rw [Subgroup.card_map_of_injective hinj, LinearEquiv.finrank_map_eq]
     exact hcard
   · intro h4 ℓh hℓh hfixD

@@ -44,7 +44,7 @@ theorem slotLabel_ne_slotLabel {s t : Fin 3} {a b : ℕ} (h : a ≠ b) :
     exact h (Finset.singleton_injective this)
   · have := congrFun h' s
     rw [slotLabel_self, slotLabel_of_ne hst] at this
-    exact Finset.singleton_ne_empty a this
+    exact (Finset.singleton_nonempty a).ne_empty this
 
 theorem slotLabel_comp_swap (s t : Fin 3) (A : Finset ℕ) :
     slotLabel s A ∘ Equiv.swap s t = slotLabel t A := by

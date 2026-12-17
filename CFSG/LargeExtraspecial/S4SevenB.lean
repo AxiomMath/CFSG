@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S4EightF3
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,7 +83,7 @@ theorem exists_mem_Rbar_beta_eq_one (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     obtain ⟨k, rfl⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar hx)
     have he : e (aV ht) = orbV H.conj_mem ht hx := Subtype.ext (hex _)
     rw [he]
-    exact (zmod2_eq_zero_or_eq_one _).resolve_right (h k hx)
+    exact (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right (h k hx)
   | zero => simp
   | add u w _ _ hu hw => rw [map_add, hu, hw, add_zero]
   | smul c u _ hu => rw [map_smul, hu, smul_zero]

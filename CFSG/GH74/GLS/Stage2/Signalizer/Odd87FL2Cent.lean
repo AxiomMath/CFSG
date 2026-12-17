@@ -37,26 +37,7 @@ theorem fixedSubgroup_eq_map_of_conj {y f a : MulAut K} (h : a * y * a⁻¹ = f)
   ((a : K ≃* K).subgroupMap (fixedSubgroup K y)).trans
     (MulEquiv.subgroupCongr (fixedSubgroup_eq_map_of_conj h).symm)
 
-theorem fixedSubgroup_conj_eq_centralizer (u : K) :
-    fixedSubgroup K (MulAut.conj u) = centralizer ({u} : Set K) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  show MulAut.conj u x = x ↔ x * u = u * x
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    have := congrArg (fun z => z * u) h
-    simpa [mul_assoc] using this.symm
-  · intro h
-    rw [← h]; group
-
 end Conj
-
-theorem card_of_isDihedralOrder {Y : Type} [Group Y] {d : ℕ} (h : IsDihedralOrder Y d) :
-    Nat.card Y = d := by
-  obtain ⟨k, hd, hk, ⟨e⟩⟩ := h
-  have : NeZero k := ⟨by omega⟩
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card, hd]
 
 theorem exists_eps_d (q : ℕ) (hq : Odd q) (hq3 : 3 < q) :
     ∃ (d₁ d₂ : ℕ) (ε : ℤ), (ε = 1 ∨ ε = -1) ∧ (q : ℤ) ≡ ε [ZMOD 4] ∧ (d₁ : ℤ) = q - ε ∧
@@ -128,10 +109,10 @@ theorem fixedSubgroup_classify (hF : L2Field F) (e : K ≃* L2 F) (α : MulAut K
       have hdih := (ivk_1_3a F hF K e ε hε hmod d₁ hd₁ u hordu).2.1
       refine ⟨d₁, ?_, hd₁''⟩
       rw [← hu, fixedSubgroup_conj_eq_centralizer]
-      exact card_of_isDihedralOrder hdih
+      exact SP.Local.CtW.card_of_isDihedralOrder hdih
     · have hαo : orderOf α = 2 := hα2
       have hdih := (ivk_1_3b F hF K e ε hε hmod d₂ hd₂ α hαD hin hαo).2.1
-      exact ⟨d₂, card_of_isDihedralOrder hdih, hd₂''⟩
+      exact ⟨d₂, SP.Local.CtW.card_of_isDihedralOrder hdih, hd₂''⟩
   · right
     set σ : F ≃+* F := x.right with hσdef
     have hσ2 : orderOf σ = 2 := by

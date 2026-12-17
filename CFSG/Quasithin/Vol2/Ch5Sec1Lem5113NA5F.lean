@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113NA5K
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113NA5L
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Pos
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -46,10 +48,10 @@ theorem stmt5_1_13_four_nA5_four_of (h5171 : A5.Stmt5_1_7_one)
     A4.isSylowTwoOf_inf_normal hTLT le_sup_left (sup_le Subgroup.le_normalizer hTL)
   have hred := hV'.isTwoReducedIn
   have hV'T : V' ≤ T :=
-    (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans (F7.isSylowTwoOf_pCoreOf_le hTLT)
+    (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (F7.isSylowTwoOf_pCoreOf_le hTLT)
   have hVL : ⁅V', L⁆ ≤ V' :=
-    A7ZK.commutator_le_left_of_le_normalizer (le_sup_left.trans hred.2.1)
-  have hWe : IsElemAbelian 2 ⁅V', L⁆ := A7ZK.isElemAbelian_of_le hVL hred.2.2.1
+    commutator_le_left_of_le_normalizer (le_sup_left.trans hred.2.1)
+  have hWe : IsElemAbelian 2 ⁅V', L⁆ := LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_of_le hVL hred.2.2.1
   have hJW' : ¬ thompsonJ T ≤ Subgroup.centralizer ((⁅V', L⁆ : Subgroup G) : Set G) := by
     intro hle
     apply hJV

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.O2Coord
 public import CFSG.Quasithin.Recognition.Kleidman.F204.O2Alg
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalPU
 public import CFSG.RankThree.PartOne.FTL.Frattini
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -21,8 +23,6 @@ variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
 instance instFactPGroupQ1 (L1 L2 S : Subgroup G) : Fact (IsPGroup 2 ↥(Q1 L1 L2 S)) :=
   ⟨pCoreOf_isPGroup 2 (P1 L1 L2 S)⟩
-
-instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 instance instElemAbQ1 (L1 L2 S : Subgroup G) :
     IsElementaryAbelian 2 (↥(Q1 L1 L2 S) ⧸ frattini ↥(Q1 L1 L2 S)) :=
@@ -197,7 +197,7 @@ abbrev R0Q (L1 L2 S : Subgroup G) : Subgroup ↥(Q1 L1 L2 S) := (Q2 L1 L2 S).sub
 theorem card_Q1_quot_R0 : Nat.card (↥(Q1 L1 L2 S) ⧸ R0Q L1 L2 S) = 4 := by
   have hN : Q1 L1 L2 S ≤ Subgroup.normalizer ((Q2 L1 L2 S : Subgroup G) : Set G) := fun q hq =>
     P2_le_normalizer_Q2 L1 L2 S (Q1_mem_P2 F hq)
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer hN
+  have h1 := Lin2.relIndex_sup_of_le_normalizer hN
   rw [Q1_sup_Q2 F, relIndex_Q2_S F] at h1
   rw [← Subgroup.index]
   exact h1.symm
@@ -357,7 +357,7 @@ theorem mem_Q2_of_fix {x0 a : G} (ha : a ∈ Frame.Z2 L1 L2 S Z) (haQ : a ∉ Q1
     rw [hW0, Submodule.span_le]
     rintro _ ⟨r, hr, rfl⟩
     show (t : UQ L1 L2 S →ₗ[ZMod 2] UQ L1 L2 S) (mu r) - mu r = 0
-    rw [LinearEquiv.coe_coe, htmuR r hr, sub_self]
+    rw [LinearEquiv.coe_toLinearMap, htmuR r hr, sub_self]
   have hcardW : Nat.card (UQ L1 L2 S ⧸ W0) ≤ 4 := by
     let g : (↥(Q1 L1 L2 S) ⧸ R0Q L1 L2 S) → UQ L1 L2 S ⧸ W0 :=
       Quotient.lift (fun q => Submodule.Quotient.mk (mu q)) (by
@@ -394,7 +394,7 @@ theorem mem_Q2_of_fix {x0 a : G} (ha : a ∈ Frame.Z2 L1 L2 S Z) (haQ : a ∉ Q1
   have hqker : mu q ∈ LinearMap.ker ((t : UQ L1 L2 S →ₗ[ZMod 2] UQ L1 L2 S) - LinearMap.id) := by
     have h := hfix (mu q) hq
     show (t : UQ L1 L2 S →ₗ[ZMod 2] UQ L1 L2 S) (mu q) - mu q = 0
-    rw [LinearEquiv.coe_coe, h, sub_self]
+    rw [LinearEquiv.coe_toLinearMap, h, sub_self]
   rw [← hWeq] at hqker
   obtain ⟨r, hr, hqr⟩ := mem_span_mu_image (R0Q L1 L2 S) hqker
   have hfr : q⁻¹ * r ∈ frattini ↥(Q1 L1 L2 S) := (mu_eq_iff q r).mp hqr
@@ -440,7 +440,7 @@ theorem theta_d_nontrivial {x0 a : G} (ha : a ∈ Frame.Z2 L1 L2 S Z) (haQ : a �
   have h2 : mu ((⟨d * q * d⁻¹, theta_mem_conj D0 q0⟩ : ↥(Q1 L1 L2 S)) * q0⁻¹) ∈
       O2Alg.fixSub (theta L1 L2 S ⟨x0, F.mem_P1_of_mem_X hx0⟩) := by
     rw [mu_mul, mu_inv]
-    rw [O2Alg.neg_eq_self']
+    rw [neg_eq_self']
     exact h1
   have := mem_Q2_of_fix F hZ ha haQ hx0 hx05 hx01 _ h2
   rw [hmem] at this
@@ -482,7 +482,7 @@ theorem exists_y0 {x0 a : G} (ha : a ∈ Frame.Z2 L1 L2 S Z) (haQ : a ∉ Q1 L1 
     have hsum : t (mu q) + mu q = mu yE := by
       rw [ht, theta_apply]
       have : (⟨a * (q : G) * a⁻¹, theta_mem_conj ⟨a, haP⟩ q⟩ : ↥(Q1 L1 L2 S)) * q⁻¹ = yE := rfl
-      rw [← this, mu_mul, mu_inv, O2Alg.neg_eq_self']
+      rw [← this, mu_mul, mu_inv, neg_eq_self']
     rw [hsum, hconj, theta_apply]
     have hcomm : (x0 * a * x0⁻¹) * (a * (q : G) * a⁻¹ * (q : G)⁻¹) =
         (a * (q : G) * a⁻¹ * (q : G)⁻¹) * (x0 * a * x0⁻¹) := by

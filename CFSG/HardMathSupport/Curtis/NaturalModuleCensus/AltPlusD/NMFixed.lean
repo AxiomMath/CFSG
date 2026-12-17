@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltPlusD.NMCase2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -35,7 +37,7 @@ theorem NM_B_T_left_fix (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {y : V} (hy : T y = y
 theorem NM_B_theta_left (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {y : V} (hy : T y = y) (g : V) :
     Φ.polar.β (NM_theta T g) y = Φ.polar.β g y := by
   have h1 := NM_B_T_left_fix Φ T hTQ hy
-  have h2 : (2 : K) = 0 := NM_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   simp only [NM_theta, Φ.polar.add_left, h1]
   linear_combination (2 * Φ.polar.β g y) * h2
 
@@ -74,7 +76,7 @@ theorem NM_false_of_fixed [FiniteDimensional K V] (hT5 : T ^ 5 = 1)
     (hE : ∀ x y, Φ.Q x = 0 → Φ.polar.β x y = 0 →
       (∀ v, Φ.eichler x y (T v) = T (Φ.eichler x y v)) → ∀ w ∈ W, Φ.eichler x y w ∈ W)
     (hfix : ∀ w ∈ W, T w = w) (hdim : 2 ≤ Module.finrank K W) : False := by
-  have h2K : (2 : K) = 0 := NM_two_eq_zero
+  have h2K : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   obtain ⟨f1, hf1W, hf10⟩ : ∃ f1 ∈ W, f1 ≠ 0 := by
     by_contra! h
     have : W = ⊥ := (Submodule.eq_bot_iff W).mpr h

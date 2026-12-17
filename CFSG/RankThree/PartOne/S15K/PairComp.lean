@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.S12.Sec158
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartOne.S12.Sec12Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -64,13 +66,13 @@ theorem map_centralizer_singleton_eq_of_sup {D C : Subgroup G} {y : G}
   rw [← hsup]
   constructor
   · rintro ⟨hh, hhc, rfl⟩
-    rw [Sec158.mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
+    rw [n1_mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
       Subgroup.mem_centralizer_singleton_iff]
     refine ⟨hh.2, ?_⟩
     have := Subgroup.mem_centralizer_singleton_iff.1 hhc
     exact congrArg Subtype.val this
   · intro hg
-    rw [Sec158.mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
+    rw [n1_mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
       Subgroup.mem_centralizer_singleton_iff] at hg
     have hy' : (⟨g, hg.1⟩ : ↥(Subgroup.centralizer (D : Set G))) ∈
         Subgroup.centralizer ({(⟨y, hy⟩ : ↥(Subgroup.centralizer (D : Set G)))} :
@@ -100,7 +102,7 @@ theorem exists_thetaComp_of_kZero (hS : SchreierFor InCatalog)
   obtain ⟨hne, hmod, hcent, hmov, -⟩ := hAt
   have hKθ : kZero p E t ∈ thetaCompCentralizer p (autFixedInG E t) :=
     kZero_mem_thetaCompCentralizer hp (isQuasisimple_of_model hmod) rfl
-  obtain ⟨hKC', hKθ'⟩ := mem_image_map_subtype_iff_of_le.1 hKθ
+  obtain ⟨hKC', hKθ'⟩ := mem_image_map_subtype_iff.1 hKθ
   have hDC := map_centralizer_singleton_eq_of_sup hyC hsup
   have hKy : (kZero p E t).subgroupOf C ∈ thetaComponentsAt p (⟨y, hyC⟩ : ↥C) :=
     Sec158.mem_thetaComponentsAt_subgroupOf_of_centralizer hp (⟨y, hyC⟩ : ↥C) hDC hKC' hKθ'
@@ -112,7 +114,7 @@ theorem exists_thetaComp_of_kZero (hS : SchreierFor InCatalog)
   have hCne : C ≠ ⊤ := by
     intro htop
     have hb : Subgroup.centralizer ({b} : Set G) ≠ ⊤ :=
-      EmbeddingFixedResidual.centralizer_ne_top_of_simple h.setup.2.1 hb1
+      HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.setup.2.1 hb1
     apply hb
     rw [eq_top_iff, ← htop]
     exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 hbD)
@@ -126,23 +128,7 @@ theorem exists_thetaComp_of_kZero (hS : SchreierFor InCatalog)
 omit [Finite G] in
 theorem kZero_le_centralizer_of_le {p : ℕ} {E : Subgroup G} {t : MulAut E} {D : Subgroup G}
     (hD : D ≤ autFixedInG E t) : kZero p E t ≤ Subgroup.centralizer (D : Set G) :=
-  (kZero_le_centralizer p E t).trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hD))
-
-omit [Finite G] in
-theorem isPerfect_subgroupOf {X C : Subgroup G} (hXC : X ≤ C) (h : Group.IsPerfect ↥X) :
-    Group.IsPerfect ↥(X.subgroupOf C) :=
-  Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hXC).symm.toMonoidHom)
-    (Subgroup.subgroupOfEquivOfLe hXC).symm.surjective
-
-omit [Finite G] in
-theorem subgroupOf_ne_bot {X C : Subgroup G} (hXC : X ≤ C) (h : X ≠ ⊥) : X.subgroupOf C ≠ ⊥ := by
-  intro hbot
-  apply h
-  rw [eq_bot_iff]
-  intro z hz
-  have : (⟨z, hXC hz⟩ : ↥C) ∈ X.subgroupOf C := Subgroup.mem_subgroupOf.2 hz
-  rw [hbot, Subgroup.mem_bot] at this
-  exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
+  (S13K.kZero_le_centralizer_fixed p E t).trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hD))
 
 theorem exists_thetaComp_pair (hS : SchreierFor InCatalog)
     (h82 : LocalThetaComponentEmbeddingFrontier) {p : ℕ} {A : Subgroup G} {c : G}
@@ -193,7 +179,7 @@ theorem exists_thetaComp_pair (hS : SchreierFor InCatalog)
       ((MulEquiv.subgroupCongr hsupeq).trans
         (Subgroup.subgroupOfEquivOfLe (sup_le hK1C hK2C))).symm hU
   rcases eq_or_commute_of_thetaComponents hp hM₁ hM₂ hKM₁ hKM₂
-      (isPerfect_subgroupOf hK1C hperf) (subgroupOf_ne_bot hK1C hne) hf' hU' with heq | hcomm
+      (isPerfect_subgroupOf hK1C hperf) (Quasithin.H13.Ch4.E443.subgroupOf_ne_bot hK1C hne) hf' hU' with heq | hcomm
   · exact ⟨M₁, hM₁, hKM₁, heq ▸ hKM₂⟩
   · exfalso
     obtain ⟨kt, hkt, hktK, hktt⟩ := hlift

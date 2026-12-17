@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU4P189a
 public import CFSG.GH74.Uniqueness.SU.SU4L187
 public import CFSG.GH74.Uniqueness.SU.SU5Facts
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -27,14 +29,6 @@ theorem ZP_eq_Zc {H : Type} [Group H] (T : Sylow 2 H) :
   · rintro ⟨hy, hyc⟩
     refine ⟨⟨y, hy⟩, Subgroup.mem_center_iff.mpr (fun q => ?_), rfl⟩
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hyc q q.2)
-
-omit [Finite G] in
-theorem Conf18H.x_mem_S {S : Sylow 2 G} {M V : Subgroup G} {x z : G} (hc : Conf18H S M V x z) :
-    x ∈ (S : Subgroup G) := by
-  obtain ⟨K', -, -, hK, -, -⟩ := hc.K_ex
-  have : x ∈ zpowers x ⊔ K' := Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
-  rw [hK] at this
-  exact (Subgroup.mem_inf.mp this).2
 
 theorem concl189_of_J2 {S : Sylow 2 G} {U M V : Subgroup G} {x z : G} (h : Hyp184Core S U M)
     (hc : Conf18H S M V x z) (T : Sylow 2 (Mbar M))
@@ -71,12 +65,12 @@ theorem concl189_of_J2 {S : Sylow 2 G} {U M V : Subgroup G} {x z : G} (h : Hyp18
     rcases hAB.invol xb hxP hxb1 hxb2' with hA | hB
     · have hle : A ≤ centralizer ({xb} : Set (Mbar M)) := fun a ha =>
         Subgroup.mem_centralizer_singleton_iff.mpr
-          ((SU1.isElemAbelian_iff.mp hAB.A_E.1).1 a ha xb hA)
+          ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hAB.A_E.1).1 a ha xb hA)
       have := SU1.le_pRank (p := 2) (by norm_num) hle hAB.A_E.1 hAB.A_E.2
       omega
     · have hle : B ≤ centralizer ({xb} : Set (Mbar M)) := fun a ha =>
         Subgroup.mem_centralizer_singleton_iff.mpr
-          ((SU1.isElemAbelian_iff.mp hAB.B_E.1).1 a ha xb hB)
+          ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hAB.B_E.1).1 a ha xb hB)
       have := SU1.le_pRank (p := 2) (by norm_num) hle hAB.B_E.1 hAB.B_E.2
       omega
   have hemb := SU5.J2Emb.of_types hSJ2 hPleT hPL hxbS hxbP hxb2'
@@ -201,7 +195,7 @@ theorem prop189 (hKI1 : K.KI1) (hKI2 : K.KI2) : Prop189Stmt := by
   have hx2 : x * x = 1 := by rw [← pow_two]; exact hc.hx ▸ pow_orderOf_eq_one x
   have hGH : SU0.GHGroup (Mbar M) :=
     SU0.GHGroup.of_kgh_quotient h.kgh h.maximal.1 (pPrimeCore 2 ↥M)
-  have hO : pPrimeCore 2 (Mbar M) = ⊥ := GLS.pPrimeCore_quotient_eq_bot (↥M)
+  have hO : pPrimeCore 2 (Mbar M) = ⊥ := pPrimeCore_quotient_pPrimeCore (↥M)
   obtain ⟨T, hT⟩ := exists_sylow_barImage M hSyl
   have hrank : 3 ≤ Open.twoRank (Mbar M) := by
     unfold Open.twoRank
@@ -233,7 +227,7 @@ theorem prop189 (hKI1 : K.KI1) (hKI2 : K.KI2) : Prop189Stmt := by
     rw [this, map_one]
   obtain ⟨K', hK1, hK2, hK3, hK4, hK5⟩ := hc.K_ex
   have hV4 : IsFour M V := hc.iso.isFour
-  have hVgen : V = zpowers x ⊔ zpowers z := by rw [hc.gen, closure_pair_eq]
+  have hVgen : V = zpowers x ⊔ zpowers z := by rw [hc.gen, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
   have hrk2 : Open.pRank 2 (centralizer ({xb} : Set (Mbar M))) = 2 :=
     pRank_centralizer_xbar M hxM hx2 hc.syl_c hV4 hVgen hK1 hK3 hK4 hK5
   rcases hKI1 (Mbar M) hGH hO hrank hcenter T xb hxbT hxb2 hrk2 with

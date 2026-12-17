@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step24
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,7 +26,7 @@ theorem exists_not_mem_conj_mem {P C : Subgroup G} (hne : ¬ P ≤ C)
     (hnP : n ∈ normalizer (P : Set G))
     (hn2 : ∀ p ∈ P, p⁻¹ * (n * n * p * (n * n)⁻¹) ∈ C) :
     ∃ h ∈ P, h ∉ C ∧ h⁻¹ * (n * h * n⁻¹) ∈ C := by
-  obtain ⟨h₁, hh₁, hh₁C⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨h₁, hh₁, hh₁C⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hh₂ : n * h₁ * n⁻¹ ∈ P := (mem_normalizer_iff.mp hnP h₁).mp hh₁
   by_cases H : h₁⁻¹ * (n * h₁ * n⁻¹) ∈ C
   · exact ⟨h₁, hh₁, hh₁C, H⟩
@@ -51,7 +54,7 @@ theorem sec2S_inf_sec2P
     sec2S A R E F ⊓ sec2P E = centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F) := by
   obtain ⟨hD, T, hT⟩ := exists_pointsData h11 hE16 hF hL hodd
   have hCE := mem_of_mem_centralizer_of_frame hF hL hodd
-  have hPR := sec2P_inf_normalizer_eq hD hT hCE (isPGroup_two_of_isElemAbelian hF.elemE)
+  have hPR := sec2P_inf_normalizer_eq hD hT hCE (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE)
   have hSF := sec2S_le_normalizer h11 hE16 hF hL hodd
   have hFcomm : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hF.elemF.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -108,7 +111,7 @@ theorem card_conjSet_sec2P
   have hCP : C ≤ sec2P E := fun c hc => (mem_centralizerMod.mp hc).1
   have hPF : sec2P E ⊓ normalizer (F : Set G) = C := by
     refine le_antisymm (fun p hp => ?_) (le_inf hCP ((le_sup_right : C ≤ sec2S A R E F).trans hSF))
-    have h1 : p ∈ (sec2P E ⊔ sec2S A R E F) ⊓ normalizer (F : Set G) := ⟨mem_sup_left hp.1, hp.2⟩
+    have h1 : p ∈ (sec2P E ⊔ sec2S A R E F) ⊓ normalizer (F : Set G) := ⟨Subgroup.mem_sup_left hp.1, hp.2⟩
     rw [hPN] at h1
     rw [← hSP]
     exact ⟨h1, hp.1⟩
@@ -194,7 +197,7 @@ theorem mem_of_mem_normalizer_of_not_le'
     (mem_centralizer_iff.mpr fun q hq => hD.comm q (hQ.1 hq) x hx.1)
   have hsup : Q ⊔ (E ⊓ F) = E := by
     refine eq_of_le_of_card_ge (sup_le hQ.1 inf_le_left) ?_
-    have h := card_sup_mul_card_inf (H := Q) (R := E ⊓ F) hN
+    have h := card_sup_mul_card_inf_ch62 (A := Q) (C := E ⊓ F) hN
     rw [hbot, card_bot, mul_one, hQ4, hF.card_inf] at h
     rw [hF.cardE]
     omega
@@ -274,7 +277,7 @@ theorem exists_mem_commutator
         calc (f : G) * h * (f : G)⁻¹ = (f : G)⁻¹ * h * f := by rw [hfinv]
           _ = h * (h⁻¹ * (f : G)⁻¹ * h * f) := by group
       have hfQ : (f : G) ∈ normalizer (rightConjugate R h⁻¹ : Set G) := by
-        refine Sec2.mem_normalizer_of_forall_conj_mem fun q hq => ?_
+        refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
         rw [mem_rightConjugate_iff, inv_inv] at hq ⊢
         obtain ⟨r, hr, rfl⟩ : ∃ r ∈ R, h * r * h⁻¹ = q := ⟨h⁻¹ * q * h, hq, by group⟩
         have hfr : (f : G) * r * (f : G)⁻¹ = r := by
@@ -403,7 +406,7 @@ theorem exists_mem_of_mem_normalizer_of_centralizes
   have hQ : rightConjugate R h⁻¹ ∈ pointsIn R E :=
     rightConjugate_mem_pointsIn hD.self_mem (inv_mem hhN)
   have hmQ : m ∈ normalizer (rightConjugate R h⁻¹ : Set G) := by
-    refine Sec2.mem_normalizer_of_forall_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
     rw [mem_rightConjugate_iff, inv_inv] at hq ⊢
     obtain ⟨r, hr, rfl⟩ : ∃ r ∈ R, h * r * h⁻¹ = q := ⟨h⁻¹ * q * h, hq, by group⟩
     have hmr : m * r * m⁻¹ = r := by rw [hmc r (hREF hr), mul_inv_cancel_right]
@@ -466,7 +469,7 @@ theorem le_normalizer_sec2S {A R E F : Subgroup G} :
   have hxP := Sec2.normalizer_le_normalizer_sec2P E hxE
   have hxC : x ∈ normalizer
       (centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F) : Set G) :=
-    Sec2.mem_normalizer_of_forall_conj_mem fun c hc => by
+    mem_normalizer_of_forall_conj_mem fun c hc => by
       obtain ⟨hcP, hcZ, hcc⟩ := mem_centralizerMod.mp hc
       refine mem_centralizerMod.mpr ⟨(mem_normalizer_iff.mp hxP c).mp hcP,
         mul_mem (mul_mem hxZ hcZ) (inv_mem hxZ), fun y hy => ?_⟩
@@ -478,7 +481,7 @@ theorem le_normalizer_sec2S {A R E F : Subgroup G} :
           x * ((x⁻¹ * y * x)⁻¹ * c⁻¹ * (x⁻¹ * y * x) * c) * x⁻¹ := by group
       rw [heq]
       exact h2
-  exact mem_normalizer_sup hxF hxC
+  exact mem_normalizer_sup_of_mem hxF hxC
 
 theorem isSylowOf_sec2S
     (h11 : Step11) {d : L34E16Cert} (hE16 : RankTwoL3Four.HypII.l34CheckWE16 d = true)
@@ -512,7 +515,7 @@ theorem isSylowOf_sec2S
   have hTX : T ≤ X := hTsyl.le
   suffices hTS : T ≤ sec2S A R E F by rwa [le_antisymm hTS hST] at hTsyl
   by_contra hTS
-  obtain ⟨t, htT, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hTS
+  obtain ⟨t, htT, htS⟩ := not_le_iff_exists_mem_notMem.mp hTS
   obtain ⟨t', ht'T, ht'S, ht'2⟩ : ∃ t' ∈ T, t' ∉ sec2S A R E F ∧ t' * t' ∈ sec2S A R E F := by
     classical
     obtain ⟨k, hk⟩ := hT2 ⟨t, htT⟩
@@ -549,7 +552,7 @@ theorem isSylowOf_sec2S
   obtain ⟨⟨⟨hnZ, hnM⟩, hnE⟩, -⟩ := hTX hnT
   have hnRc : ∀ r ∈ R, r * n = n * r := by
     intro r hr
-    have h1 := (mem_centralizerMod.mp hnM).2.2 r (mem_sup_left hr)
+    have h1 := (mem_centralizerMod.mp hnM).2.2 r (Subgroup.mem_sup_left hr)
     have h2 : r⁻¹ * n⁻¹ * r * n ∈ R := by
       have := R.mul_mem (R.inv_mem hr) ((mem_normalizer_iff.mp (inv_mem hnR) r).mp hr)
       simpa [mul_assoc] using this

@@ -10,6 +10,8 @@ import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.Walter.Transitivity.OddCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -251,10 +253,6 @@ private theorem isSylowOf_three_of_card_eq_mul {X : Type} [Group X] [Finite X]
   rw [hidx]
   exact hDcop
 
-private theorem map_conj_eq_self_of_mem {X : Type} [Group X] {A : Subgroup X} {a : X}
-    (ha : a ∈ A) : A.map (MulAut.conj a).toMonoidHom = A :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer ha)
-
 theorem exists_mem_inf_conj_eq_of_isSylowOf {X : Type} [Group X] [Finite X]
     {A D C P : Subgroup X} (hAC : A ≤ C)
     (hDnorm : C ≤ Subgroup.normalizer (D : Set X))
@@ -297,7 +295,7 @@ theorem exists_mem_inf_conj_eq_of_isSylowOf {X : Type} [Group X] [Finite X]
   obtain ⟨d, hdD, a, haA, hda⟩ := hkDA
   refine ⟨d, hdD, ?_⟩
   rw [hPk, ← hda]
-  have haMap : A.map (MulAut.conj a).toMonoidHom = A := map_conj_eq_self_of_mem haA
+  have haMap : A.map (MulAut.conj a).toMonoidHom = A := ggRCS_map_conj_eq_of_mem haA
   have hcomp : (MulAut.conj d * MulAut.conj a).toMonoidHom =
       (MulAut.conj d).toMonoidHom.comp (MulAut.conj a).toMonoidHom := by
     ext x

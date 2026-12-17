@@ -55,7 +55,7 @@ theorem mem_normalizer_of_isPComponent_centralizer {d g : X} (hgd : g * d = d * 
   rw [mem_normalizer_iff]
   intro x
   conv_lhs => rw [heq]
-  exact UnbalancedLayer.mem_conjugate_iff
+  exact SolAltLit.mem_conjugate_iff_conj
 
 theorem exists_not_mem_oddCoreIn_of_le {S H : Subgroup X} (hSH : S ≤ H) {g : X}
     (hgS : g ∈ normalizer (S : Set X)) (h : ¬ ∀ s ∈ S, ⁅s, g⁆ ∈ oddCoreIn S) :
@@ -89,28 +89,7 @@ theorem isUnbalancingConfig_of_actsProperly {d a : X} (hd : orderOf d = 2) (ha :
 theorem isKGroupCat_centralizer (hK : Assembly.KProper Catalog X) {d : X} (hd : d ∉ center X) :
     SectionRank.IsKGroupCat (centralizer ({d} : Set X)) :=
   UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-    (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK _
+    (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hK _
     (UnbalancingLocal.centralizer_lt_top hd).ne
-
-theorem le_pLayer_of_isPComponent_inf (hS : LocalAnalysis.ComponentInitial.SchreierFor Catalog)
-    {H : Subgroup X} (hK : SectionRank.IsKGroupCat H) {e : X} (heH : e ∈ H) (he : orderOf e = 2)
-    {T : Subgroup X} (hT : T ≤ centralizer ({e} : Set X) ⊓ H)
-    (hTpc : IsPComponent 2 (T.subgroupOf (centralizer ({e} : Set X) ⊓ H))) :
-    T ≤ (pLayer H 2).map H.subtype := by
-  have he' : orderOf (⟨e, heH⟩ : H) = 2 := by rw [Subgroup.orderOf_mk]; exact he
-  have hcena := UGSChain.centralizer_mk_eq_subgroupOf heH
-  have hT'C : T.subgroupOf H ≤ centralizer ({(⟨e, heH⟩ : H)} : Set H) := by
-    rw [hcena]
-    intro y hy
-    exact mem_subgroupOf.mpr (hT (mem_subgroupOf.mp hy))
-  have hT'pc : IsPComponent 2 ((T.subgroupOf H).subgroupOf
-      (centralizer ({(⟨e, heH⟩ : H)} : Set H))) := by
-    rw [hcena, UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_right 2
-      Nat.prime_two]
-    exact hTpc
-  have h := (UGSChain.kGroup_involution_fixed_two_layer_containment_of_schreier hS hK he').1
-    _ hT'C hT'pc
-  intro t ht
-  exact ⟨⟨t, (hT ht).2⟩, h (show (⟨t, (hT ht).2⟩ : H) ∈ T.subgroupOf H from ht), rfl⟩
 
 end CFSG.ComponentClassification.TBLit

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate7151
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,11 +40,6 @@ theorem pow_twelve_of_mem {M : Matrix (Fin 4) (Fin 4) (ZMod 2)}
   inv := M ^ 11
   val_inv := by rw [← pow_succ', pow_twelve_of_mem hM]
   inv_val := by rw [← pow_succ, pow_twelve_of_mem hM]
-
-theorem natCard_subtype_mem_of_nodup {α : Type*} [DecidableEq α] {l : List α} (h : l.Nodup) :
-    Nat.card {x // x ∈ l} = l.length := by
-  rw [← List.toFinset_card_of_nodup h, ← Nat.card_eq_finsetCard]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun x => List.mem_toFinset.symm)
 
 theorem length_o4List : o4List.length = 72 := rfl
 

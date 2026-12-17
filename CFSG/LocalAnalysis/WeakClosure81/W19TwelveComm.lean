@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19TwelveE
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,11 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-private lemma mul_inv_mem_of_notMem_of_index_two {A : Type*} [Group A] {K : Subgroup A}
-    (hK : K.index = 2) {x y : A} (hx : x ∉ K) (hy : y ∉ K) : x * y⁻¹ ∈ K := by
-  rw [Subgroup.mul_mem_iff_of_index_two hK]
-  exact iff_of_false hx (mt (inv_mem_iff (x := y)).mp hy)
 
 theorem commutator_mem_of_card_four {I V₀ : Subgroup G} {t : G} (hI : Nat.card I = 4)
     (hV : Nat.card V₀ = 2) (hVI : V₀ ≤ I) (htI : t ∈ normalizer (I : Set G))
@@ -42,7 +39,7 @@ theorem commutator_mem_of_card_four {I V₀ : Subgroup G} {t : G} (hI : Nat.card
             (Subgroup.mem_set_normalizer_iff.mp (inv_mem htV) (t * a * t⁻¹)).mp hbV
         have h2 : t⁻¹ * (t * a * t⁻¹) * t = a := by group
         rwa [h2] at h1
-      exact mul_inv_mem_of_notMem_of_index_two hVidx haV hbV
+      exact mul_inv_mem_of_index_two hVidx haV hbV
   rw [Subgroup.mem_subgroupOf] at hmem
   have hcoe : (((⟨a, ha⟩ : I) * (⟨t * a * t⁻¹, hb⟩ : I)⁻¹ : I) : G) = ⁅a, t⁆ := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, commutatorElement_def]
@@ -71,7 +68,7 @@ theorem commutator_mem_of_mem_conjClosure {H O I V₀ : Subgroup G} (hIH : I ≤
     simp
   · intro x y hx hy ihx ihy o ho
     have hxH : x ∈ H :=
-      conjClosure_le_of_le hIH (show x ∈ CFSG.Quasithin.conjClosure I H from hx)
+      Quasithin.Vol2.Ch10.SecF.C10E4.conjClosure_le_self hIH (show x ∈ CFSG.Quasithin.conjClosure I H from hx)
     have hw₂ : ⁅y, o⁆ ∈ V₀ := ihy o ho
     have hw₁ : ⁅x, o⁆ ∈ V₀ := ihx o ho
     have key : ⁅x * y, o⁆ = x * ⁅y, o⁆ * x⁻¹ * ⁅x, o⁆ := by
@@ -85,7 +82,7 @@ theorem commutator_mem_of_mem_conjClosure {H O I V₀ : Subgroup G} (hIH : I ≤
     exact V₀.mul_mem hw₂ hw₁
   · intro x hx ih o ho
     have hxH : x ∈ H :=
-      conjClosure_le_of_le hIH (show x ∈ CFSG.Quasithin.conjClosure I H from hx)
+      Quasithin.Vol2.Ch10.SecF.C10E4.conjClosure_le_self hIH (show x ∈ CFSG.Quasithin.conjClosure I H from hx)
     have hw : ⁅x, o⁆ ∈ V₀ := ih o ho
     have key : ⁅x⁻¹, o⁆ = x⁻¹ * ⁅x, o⁆⁻¹ * x := by
       simp only [commutatorElement_def]

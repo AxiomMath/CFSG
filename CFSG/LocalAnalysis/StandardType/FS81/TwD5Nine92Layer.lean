@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.Dihedral.GorensteinWalter.Helpers
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,7 +78,7 @@ theorem isQuasisimple_nineJ {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Su
     have := hJsimple.toNontrivial
     exact bot_ne_top ((center_nineJ_eq_bot hstd hB hrec).symm.trans
       (Subgroup.center_eq_top_iff.mpr inferInstance))
-  refine ⟨CFSG.GorensteinWalter.Helpers.commutator_eq_top_of_noncommutative hnonab, ?_⟩
+  refine ⟨commutator_eq_top_of_simple hnonab, ?_⟩
   let e : (↥(nineJ K (B.b 2)) ⧸ Subgroup.center ↥(nineJ K (B.b 2))) ≃*
       ↥(nineJ K (B.b 2)) :=
     (QuotientGroup.quotientMulEquivOfEq

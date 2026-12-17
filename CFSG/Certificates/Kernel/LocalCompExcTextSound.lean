@@ -15,10 +15,6 @@ theorem splitOn_colon (cs : List Char) :
     (String.ofList cs).splitOn ":" = (cs.splitOn ':').map String.ofList :=
   splitOn_one ":" ':' rfl rfl (by decide) rfl (by decide) cs
 
-theorem splitOn_comma (cs : List Char) :
-    (String.ofList cs).splitOn "," = (cs.splitOn ',').map String.ofList :=
-  splitOn_one "," ',' rfl rfl (by decide) rfl (by decide) cs
-
 theorem stepC_ok {S : List Char} (h1 : '-' ∈ S) (h2 : ',' ∈ S) (h3 : ':' ∈ S)
     (s : Nat × List Int × Nat) : OkC S (stepC s) := by
   unfold stepC
@@ -58,7 +54,7 @@ theorem toInt_empty : String.toInt? "" = none := by
 theorem parseWord (wd : List Int) :
     ((String.ofList ([','].intercalate (wd.map intC))).splitOn ",").filterMap String.toInt? =
       wd := by
-  rw [splitOn_comma]
+  rw [Co1P.splitOn_comma]
   by_cases hw : wd = []
   · subst hw
     simp only [List.map_nil, List.intercalate_nil, List.splitOn_nil, List.map_cons,

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432L3HardMat
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowTools
 import CFSG.Quasithin.Background.A318PC4
 import CFSG.RankThree.PartTwo.Sec4.LThreePiIrred
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -19,26 +21,10 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem pow_conj_eq {w y s : G} (hs : ∀ g : G, g * s = s * g) (h : w * y * w⁻¹ = s * y) (k : ℕ) :
-    w ^ k * y * (w ^ k)⁻¹ = s ^ k * y := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hc : Commute w s := hs w
-    have hws : w * s ^ k = s ^ k * w := (hc.pow_right k).eq
-    calc w ^ (k + 1) * y * (w ^ (k + 1))⁻¹ = w * (w ^ k * y * (w ^ k)⁻¹) * w⁻¹ := by
-          rw [pow_succ']
-          group
-      _ = w * (s ^ k * y) * w⁻¹ := by rw [ih]
-      _ = (w * s ^ k) * y * w⁻¹ := by group
-      _ = (s ^ k * w) * y * w⁻¹ := by rw [hws]
-      _ = s ^ k * (w * y * w⁻¹) := by group
-      _ = s ^ (k + 1) * y := by rw [h, ← mul_assoc, ← pow_succ]
-
 theorem mul_pow_three_eq {w y s : G} (hs : ∀ g : G, g * s = s * g) (h : w * y * w⁻¹ = s * y)
     (hw : w ^ 3 = 1) : (w * y) ^ 3 = y ^ 3 := by
-  have h2 := pow_conj_eq hs h 2
-  have h3 := pow_conj_eq hs h 3
+  have h2 := conj_pow_scalar hs h 2
+  have h3 := conj_pow_scalar hs h 3
   rw [hw, inv_one, mul_one, one_mul] at h3
   have hs3 : s ^ 3 = 1 := by
     have : s ^ 3 * y = 1 * y := by rw [one_mul, ← h3]
@@ -87,12 +73,6 @@ end Group
 section Matrix
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem coe_pow_three_eq_smul {g : GL (Fin 3) K} {u : Kˣ}
-    (h : g ^ 3 = GeneralLinearGroup.scalar (Fin 3) u) :
-    (g : Matrix (Fin 3) (Fin 3) K) ^ 3 = (u : K) • 1 := by
-  rw [← Units.val_pow_eq_pow_val, h, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.smul_one_eq_diagonal]
 
 theorem exists_witness_of_type_three (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {x : GL (Fin 3) K} (hxH : x ∈ glPi π 3 (p ^ f) K) (hx3 : x ^ 3 ∈ zPi π 3 (p ^ f) K)

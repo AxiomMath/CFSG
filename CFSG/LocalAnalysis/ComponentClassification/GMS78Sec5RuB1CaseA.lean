@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Ru
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -94,7 +96,7 @@ theorem centralizer_le_normalizer_of_oddCoreIn_ne_bot
   have hL₁N : H ≤ normalizer
       (((rankTwoX (L.subgroupOf H)).map H.subtype : Subgroup G) : Set G) := by
     have : (rankTwoX (L.subgroupOf H)).Normal := normalClosure_normal
-    exact AS76b.le_normalizer_map_subtype_of_normal H _
+    exact uc22s218_le_normalizer_map_subtype H _
   have hLL₁ : L ≤ (rankTwoX (L.subgroupOf H)).map H.subtype := fun l hl =>
     ⟨⟨l, hLH hl⟩, subset_normalClosure (mem_subgroupOf.mpr hl), rfl⟩
   have hL₀L₁ : L₀ ≤ (rankTwoX (L.subgroupOf H)).map H.subtype :=

@@ -415,3 +415,59 @@ theorem dataS_params (t : (Vec × Vec × Vec) × UHc × UHc) (ht : t ∈ tabS) :
 end L23
 
 end CFSG.GH74.GLS.Bg.TwoGroups
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux
+open CFSG.GH74.GLS.Bg.TwoGroups
+open CFSG.GH74.GLS.Bg.TwoGroups.L23
+open CFSG
+open scoped commutatorElement
+
+public theorem F4c_add_self (x : F4c) : x + x = 0 := by revert x; decide
+
+end CFSG.GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux
+
+namespace CFSG.ComponentClassification.GHarris.ThmC
+open CFSG
+open CFSG.GH74.GLS.Bg.TwoGroups
+open CFSG.GH74.GLS.Bg.TwoGroups.L23
+
+public theorem ut_mul_comm_iff (x y : UT3 F4c) : x * y = y * x ↔ x.a * y.b = y.a * x.b := by
+  constructor
+  · intro h
+    have hc := congrArg UT3.c h
+    simp only [UT3.mul_def] at hc
+    have h' : x.c + y.c + x.a * y.b = x.c + y.c + y.a * x.b := by rw [hc]; ring
+    exact add_left_cancel h'
+  · intro h
+    rw [UT3.mul_def, UT3.mul_def]
+    ext : 1
+    · exact add_comm _ _
+    · exact add_comm _ _
+    · change x.c + y.c + x.a * y.b = y.c + x.c + y.a * x.b
+      rw [h]
+      ring
+
+end CFSG.ComponentClassification.GHarris.ThmC
+
+namespace CFSG.ComponentClassification.GHarris.ThmC
+open CFSG
+open CFSG.GH74.GLS.Bg.TwoGroups
+open CFSG.GH74.GLS.Bg.TwoGroups.L23
+
+public theorem f4_two : (2 : F4c) = 0 := by decide
+
+end CFSG.ComponentClassification.GHarris.ThmC
+
+namespace CFSG.ComponentClassification.GHarris.ThmC
+open CFSG
+open CFSG.GH74.GLS.Bg.TwoGroups
+open CFSG.GH74.GLS.Bg.TwoGroups.L23
+
+public theorem ut_a_eq_zero_of_comm_F {q x : UT3 F4c} (hqa : q.a = 0) (hqb : q.b ≠ 0)
+    (hx : x * q = q * x) : x.a = 0 := by
+  rw [ut_mul_comm_iff, hqa, zero_mul] at hx
+  exact (mul_eq_zero.mp hx).resolve_right hqb
+
+end CFSG.ComponentClassification.GHarris.ThmC

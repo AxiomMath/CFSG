@@ -25,7 +25,7 @@ theorem inf_centralizer_eq_bot_of_natData (D : NatData3 n L K V V₁) :
     have h1 := D.equiv l ⟨v, hvV⟩
     have h2 : conjAct V ⟨l, D.hnorm l.2⟩ ⟨v, hvV⟩ = ⟨v, hvV⟩ := by
       apply Subtype.ext
-      rw [conjAct_coe_apply, Subgroup.mem_centralizer_iff.mp hvC l l.2, mul_inv_cancel_right]
+      rw [AutOn.coe_conjAct_apply, Subgroup.mem_centralizer_iff.mp hvC l l.2, mul_inv_cancel_right]
     rw [h2, natAct3_apply] at h1
     have h3 := congrArg Multiplicative.toAdd h1
     rw [toAdd_ofAdd] at h3
@@ -109,7 +109,7 @@ theorem le_sup_centralizer_of_I16 (hI16 : ASInputs.AS_I_1_6) (hn : 1 < n)
     refine le_antisymm ?_ fun u hu => ?_
     · rw [commV, Subgroup.closure_le]
       rintro _ ⟨_, ⟨x, hx, rfl⟩, w, rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_mul, conjAct_coe_apply,
+      rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_mul, AutOn.coe_conjAct_apply,
         Subgroup.coe_inv]
       exact hLS x hx w (hWS w.2)
     · have hle : ⁅V, L⁆ ≤ (commV (autOn L W)).map W.subtype := by

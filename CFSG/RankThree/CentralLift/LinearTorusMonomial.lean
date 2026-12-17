@@ -66,11 +66,6 @@ theorem sl2ConjDiag_inv_wSL_one (a : kˣ) : sl2ConjDiag a⁻¹ (wSL (1 : kˣ)) =
   rw [coe_sl2ConjDiag, coe_wSL, coe_wSL]
   fin_cases x <;> fin_cases y <;> simp
 
-theorem sl2ConjDiag_one (g : SpecialLinearGroup (Fin 2) k) : sl2ConjDiag 1 g = g := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [coe_sl2ConjDiag]
-  fin_cases x <;> fin_cases y <;> simp
-
 end SL2
 
 section Images
@@ -754,12 +749,6 @@ theorem coxeter_A_adj {i j : Fin m} (h : i.val + 1 = j.val ∨ j.val + 1 = i.val
     coxeterMatrix (isFiniteType_A m) i j = 3 := by
   have hij : i ≠ j := fun e => by subst e; omega
   simp [CartanMatrix.A, hij, Ne.symm hij, h, h.symm]
-
-theorem coxeter_A_far {i j : Fin m} (hij : i ≠ j)
-    (h : ¬(i.val + 1 = j.val ∨ j.val + 1 = i.val)) :
-    coxeterMatrix (isFiniteType_A m) i j = 2 := by
-  have h' : ¬(j.val + 1 = i.val ∨ i.val + 1 = j.val) := fun h'' => h h''.symm
-  simp [CartanMatrix.A, hij, Ne.symm hij, h, h']
 
 variable [Finite k] [Finite E] (hk : ringChar k ≠ 2) (hπ : IsLargeCentralExt π)
 include hk hπ

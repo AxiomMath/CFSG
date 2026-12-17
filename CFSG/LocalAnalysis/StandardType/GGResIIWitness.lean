@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResIIFormal
 public import CFSG.LocalAnalysis.StandardType.GGResIINegOne
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,12 +48,12 @@ theorem ggResII_tv_of_root {V : Type} [AddCommGroup V] [Module (ZMod p) V] (hp2 
   have hmove : ggLinMove (r * r') = Submodule.span (ZMod p) {hv - hv'} := by
     apply le_antisymm
     · rintro v ⟨w, rfl⟩
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hmul, add_sub_cancel_left]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hmul, add_sub_cancel_left]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       refine ⟨(2 : ZMod p)⁻¹ • hv, ?_⟩
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hmul, add_sub_cancel_left,
-        map_smul, hβ, smul_eq_mul, inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_smul]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hmul, add_sub_cancel_left,
+        map_smul, hβ, smul_eq_mul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul]
   refine ⟨by rw [hmove]; exact finrank_span_singleton hd0, fun w => ?_⟩
   rw [hmul w, add_sub_cancel_left, hmul, map_smul, map_sub, hβ, hβ', sub_self, smul_zero,
     zero_smul, add_zero]

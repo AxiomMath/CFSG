@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Local.SelfCentralizingAbelianSylowConstraint
 import CFSG.FeitThompson.OddOrder.RankTwoKernelSmallerComplementPrimes
 import CFSG.FeitThompson.Definitions.AlphaPrimesOfAFiniteGroup
 import CFSG.FeitThompson.Local.ConjugationUniqueMaximalOvergroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 namespace CFSG.FeitThompson
 
@@ -73,7 +74,7 @@ theorem exists_mem_pComplCoreIn_centralizer_forall_mem_iff_of_rank_three_sylow [
     ∃ k ∈ pComplCoreIn p (centralizer (A : Set G)), ∀ x : G, x ∈ Q₂ ↔ k * x * k⁻¹ ∈ Q₁ := by
   obtain ⟨k, hk, hkeq⟩ := exists_mem_pComplCoreIn_centralizer_conj_inv_smul_eq_of_rank_three_sylow
     hGnc hGodd hsolv hp P hAnormal hAself hA hq hqp hQ₁ hQ₂
-  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul_iff]⟩
+  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul]⟩
 
 end
 

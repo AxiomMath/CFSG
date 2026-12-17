@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectF
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,13 +27,7 @@ theorem mem_normalizer_alphaOf_of_centralizes {c z g : G} (hgc : g * c = c * g)
     calc g * z * g⁻¹ = (z * g) * g⁻¹ := by rw [hgz]
       _ = z := by group
   refine mem_normalizer_iff_conjSub_eq.mpr ?_
-  rw [← alphaOf_conjSub, T7A.conjSub_closure_pair, hc, hz]
-
-omit [Finite G] in
-theorem commutator_oddCore_le_alphaOf {c : G} (hc1 : c ≠ 1) (A₀ : Subgroup G) (hcA : c ∈ A₀) :
-    ⁅oddCoreOf (Subgroup.centralizer ({c} : Set G)), A₀⁆ ≤ alphaOf A₀ := by
-  unfold alphaOf
-  exact le_sup_of_le_left (le_iSup₂_of_le c hcA (le_iSup_of_le hc1 le_rfl))
+  rw [← alphaOf_conjSub, conjSub_closure_pair, hc, hz]
 
 theorem oddCoreOf_centralizer_le_normalizer_alphaOf {c z : G} (hz2 : z * z = 1) (hc1 : c ≠ 1)
     (hcz : c * z = z * c) :
@@ -110,7 +107,7 @@ theorem exists_conj_tqMembers_of_connected (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hcA : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hc2
   have hcent : Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) =
       Subgroup.centralizer ({c} : Set G) := by
-    rw [CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton']
+    rw [centralizer_zpowers']
   have hBm : B ∈ sectionMembers Ω (Subgroup.zpowers c) := by
     rw [sectionMembers_zpowers]; exact hB
   intro M hM
@@ -221,7 +218,7 @@ theorem Hyp21.sectionConnected_tz (h : Hyp21 p f Ω K K' z u J t W)
       (by omega) hTz
   have hcent : Subgroup.centralizer ((A : Subgroup G) : Set G) =
       Subgroup.centralizer ({c} : Set G) := by
-    rw [hAdef, CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton']
+    rw [hAdef, centralizer_zpowers']
   have hTCA : T ≤ Subgroup.centralizer ((A : Subgroup G) : Set G) := by rw [hcent]; exact hTc
   have hTNKA : T ≤ Subgroup.normalizer ((secMember A K : Subgroup G) : Set G) := fun x hx =>
     mem_normalizer_iff_conjSub_eq.mpr (conjSub_secMember_of_normalizer (hTCA hx) (hTNK hx))
@@ -289,7 +286,7 @@ theorem Hyp21.centralizer_tz_le_normalizer_alpha (h : Hyp21 p f Ω K K' z u J t 
   have hmα : (n * x)⁻¹ * c' ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
   have e : c' = (n * x) * ((n * x)⁻¹ * c') := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα
@@ -336,7 +333,7 @@ theorem Hyp21.centralizer_u_le_normalizer_alpha (h : Hyp21 p f Ω K K' z u J t W
   have hmα : (n * x)⁻¹ * (c' * x₀) ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
   have e : c' = ((n * x) * ((n * x)⁻¹ * (c' * x₀))) * x₀⁻¹ := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα)

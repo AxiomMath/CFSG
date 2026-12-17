@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenGenA
 import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenGenB
 import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenWeyl
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
+import CFSG.Shared.LocalAnalysis.StandardType.GGOmegaNsRootGenWeyl_2
 
 public section
 
@@ -36,177 +37,10 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ} {k : ℕ} {U : Fin k → Submodule F V}
   {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)} {u : Fin k → V} {c t : F}
 
-private theorem frameSwap_conj_omPlusRefl_false [NeZero p]
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {ℓ : ℕ}
-    (hdim : Module.finrank F V = 2 * ℓ) (h3 : 3 ≤ ℓ)
-    (hF : IsCoherentFrame Q p U e E u c t)
-    (τ : (Fin k → Multiplicative (ZMod p)) →* ↥(orthDerived Q))
-    (hτ : ∀ d, τ (Pi.mulSingle d (Multiplicative.ofAdd 1)) = e d)
-    {i j : Fin k} (hij : i < j) (f : Fin k → Multiplicative (ZMod p)) :
-    (⟨frameSwap Q e u c t i j, frameSwap_mem_orthDerived hQ hdim h3⟩ :
-        ↥(orthDerived Q)) * τ f *
-      (⟨frameSwap Q e u c t i j, frameSwap_mem_orthDerived hQ hdim h3⟩ :
-        ↥(orthDerived Q))⁻¹ =
-      τ (omPlusRefl p (⟨(i, j), hij⟩, false) f) := by
-  let sw : ↥(orthDerived Q) :=
-    ⟨frameSwap Q e u c t i j, frameSwap_mem_orthDerived hQ hdim h3⟩
-  have hsw2 : sw * sw = 1 := Subtype.ext (frameSwap_mul_self hF hij.ne)
-  have hswinv : sw⁻¹ = sw := inv_eq_of_mul_eq_one_right hsw2
-  refine conj_eq_of_mulSingle τ sw (omPlusRefl p (⟨(i, j), hij⟩, false)) ?_ f
-  intro d
-  rw [hswinv]
-  by_cases hdi : d = i
-  · subst d
-    have hs : omPlusRefl p (⟨(i, j), hij⟩, false) (Pi.mulSingle i (ofAdd 1)) =
-        Pi.mulSingle j (ofAdd 1) := by
-      rw [omPlusRefl_false (p := p) (i := i) (j := j) hij, SpCoord.permAut_mulSingle,
-        Equiv.swap_apply_left]
-    rw [hs, hτ j, hτ i]
-    exact Subtype.ext (frameSwap_conj_left hF hij.ne)
-  · by_cases hdj : d = j
-    · subst d
-      have hs : omPlusRefl p (⟨(i, j), hij⟩, false) (Pi.mulSingle j (ofAdd 1)) =
-          Pi.mulSingle i (ofAdd 1) := by
-        rw [omPlusRefl_false (p := p) (i := i) (j := j) hij, SpCoord.permAut_mulSingle,
-          Equiv.swap_apply_right]
-      rw [hs, hτ i, hτ j]
-      exact Subtype.ext (frameSwap_conj_right hF hij.ne)
-    · have hs : omPlusRefl p (⟨(i, j), hij⟩, false) (Pi.mulSingle d (ofAdd 1)) =
-          Pi.mulSingle d (ofAdd 1) := by
-        rw [omPlusRefl_false (p := p) (i := i) (j := j) hij, SpCoord.permAut_mulSingle,
-          Equiv.swap_apply_of_ne_of_ne hdi hdj]
-      rw [hs, hτ d]
-      exact Subtype.ext (frameSwap_conj_of_ne hF hij.ne hdi hdj)
-
-private theorem signedSwap_conj_omPlusRefl_true [NeZero p]
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {ℓ : ℕ}
-    (hdim : Module.finrank F V = 2 * ℓ) (h3 : 3 ≤ ℓ)
-    (hF : IsCoherentFrame Q p U e E u c t)
-    (τ : (Fin k → Multiplicative (ZMod p)) →* ↥(orthDerived Q))
-    (hτ : ∀ d, τ (Pi.mulSingle d (Multiplicative.ofAdd 1)) = e d)
-    {i j : Fin k} (hij : i < j) (f : Fin k → Multiplicative (ZMod p)) :
-    (⟨signedSwap Q e u c t i j, signedSwap_mem_orthDerived hQ hdim h3 hF⟩ :
-        ↥(orthDerived Q)) * τ f *
-      (⟨signedSwap Q e u c t i j, signedSwap_mem_orthDerived hQ hdim h3 hF⟩ :
-        ↥(orthDerived Q))⁻¹ =
-      τ (omPlusRefl p (⟨(i, j), hij⟩, true) f) := by
-  let sw : ↥(orthDerived Q) :=
-    ⟨signedSwap Q e u c t i j, signedSwap_mem_orthDerived hQ hdim h3 hF⟩
-  have hsw2 : sw * sw = 1 := Subtype.ext (signedSwap_mul_self hF hij.ne)
-  have hswinv : sw⁻¹ = sw := inv_eq_of_mul_eq_one_right hsw2
-  refine conj_eq_of_mulSingle τ sw (omPlusRefl p (⟨(i, j), hij⟩, true)) ?_ f
-  intro d
-  rw [hswinv]
-  by_cases hdi : d = i
-  · subst d
-    have hs : omPlusRefl p (⟨(i, j), hij⟩, true) (Pi.mulSingle i (ofAdd 1)) =
-        (Pi.mulSingle j (ofAdd 1))⁻¹ := by
-      rw [omPlusRefl_true (p := p) (i := i) (j := j) hij, MulAut.mul_apply, MulAut.mul_apply,
-        SpCoord.permAut_mulSingle, Equiv.swap_apply_left, SpCoord.sgnAut_mulSingle_self,
-        ← Pi.mulSingle_inv, SpCoord.sgnAut_mulSingle_of_ne hij.ne']
-    rw [hs, map_inv, hτ j, hτ i]
-    exact Subtype.ext (signedSwap_conj_left hF hij.ne)
-  · by_cases hdj : d = j
-    · subst d
-      have hs : omPlusRefl p (⟨(i, j), hij⟩, true) (Pi.mulSingle j (ofAdd 1)) =
-          (Pi.mulSingle i (ofAdd 1))⁻¹ := by
-        rw [omPlusRefl_true (p := p) (i := i) (j := j) hij, MulAut.mul_apply, MulAut.mul_apply,
-          SpCoord.permAut_mulSingle, Equiv.swap_apply_right, SpCoord.sgnAut_mulSingle_of_ne
-            hij.ne, SpCoord.sgnAut_mulSingle_self]
-      rw [hs, map_inv, hτ i, hτ j]
-      exact Subtype.ext (signedSwap_conj_right hF hij.ne)
-    · have hs : omPlusRefl p (⟨(i, j), hij⟩, true) (Pi.mulSingle d (ofAdd 1)) =
-          Pi.mulSingle d (ofAdd 1) := by
-        rw [omPlusRefl_true (p := p) (i := i) (j := j) hij, MulAut.mul_apply, MulAut.mul_apply,
-          SpCoord.permAut_mulSingle, Equiv.swap_apply_of_ne_of_ne hdi hdj,
-          SpCoord.sgnAut_mulSingle_of_ne hdj, SpCoord.sgnAut_mulSingle_of_ne hdi]
-      rw [hs, hτ d]
-      exact Subtype.ext (signedSwap_conj_of_ne hF hij.ne hdi hdj)
-
-private theorem frameSwap_mem_pairBlock_false
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ Nat.card F + 1) {ℓ : ℕ}
-    (hdim : Module.finrank F V = 2 * ℓ) (h3 : 3 ≤ ℓ)
-    (hF : IsCoherentFrame Q p U e E u c t) {a b : Fin k} (hab : a ≠ b) :
-    (⟨frameSwap Q e u c t a b, frameSwap_mem_orthDerived hQ hdim h3⟩ : ↥(orthDerived Q)) ∈
-      pairBlock Q e t a b false := by
-  let sw : ↥(orthDerived Q) :=
-    ⟨frameSwap Q e u c t a b, frameSwap_mem_orthDerived hQ hdim h3⟩
-  have hsw2 : sw * sw = 1 := Subtype.ext (frameSwap_mul_self hF hab)
-  have h1 : sw * e a * sw = e b := Subtype.ext (frameSwap_conj_left hF hab)
-  have h2 : sw * e b * sw = e a := Subtype.ext (frameSwap_conj_right hF hab)
-  have hcomm : Commute (e a) (e b) := by
-    have h := (isMulCommutative_iff.mp hF.isElemAbelian.1)
-      (⟨e a, IsPlaneFrame.mem hF.toIsPlaneFrame a⟩ : ↥E)
-        (⟨e b, IsPlaneFrame.mem hF.toIsPlaneFrame b⟩ : ↥E)
-    exact Subtype.ext_iff.mp h
-  have hy : sw * (e a * e b) * sw = e a * e b := by
-    calc sw * (e a * e b) * sw
-        = sw * e a * (sw * sw) * e b * sw := by rw [hsw2]; group
-      _ = (sw * e a * sw) * (sw * e b * sw) := by group
-      _ = e b * e a := by rw [h1, h2]
-      _ = e a * e b := hcomm.eq.symm
-  have hgy : sw * (e a * e b) = (e a * e b) * sw := by
-    calc sw * (e a * e b)
-        = sw * (e a * e b) * (sw * sw) := by rw [hsw2, mul_one]
-      _ = (sw * (e a * e b) * sw) * sw := by group
-      _ = (e a * e b) * sw := by rw [hy]
-  refine mem_pairBlock_of_mul_self hQ hp hp2 hpq hF hab false ?_ ?_ hsw2
-  · exact hgy
-  · intro x hx
-    exact frameSwap_apply_of_mem_polarPerp hF hx
-
-private theorem signedSwap_mem_pairBlock_true
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ Nat.card F + 1) {ℓ : ℕ}
-    (hdim : Module.finrank F V = 2 * ℓ) (h3 : 3 ≤ ℓ)
-    (hF : IsCoherentFrame Q p U e E u c t) {a b : Fin k} (hab : a ≠ b) :
-    (⟨signedSwap Q e u c t a b, signedSwap_mem_orthDerived hQ hdim h3 hF⟩ :
-        ↥(orthDerived Q)) ∈ pairBlock Q e t a b true := by
-  let sw : ↥(orthDerived Q) :=
-    ⟨signedSwap Q e u c t a b, signedSwap_mem_orthDerived hQ hdim h3 hF⟩
-  have hsw2 : sw * sw = 1 := Subtype.ext (signedSwap_mul_self hF hab)
-  have hswinv : sw⁻¹ = sw := inv_eq_of_mul_eq_one_right hsw2
-  have h1 : sw * e a * sw = (e b)⁻¹ := Subtype.ext (signedSwap_conj_left hF hab)
-  have h2 : sw * e b * sw = (e a)⁻¹ := Subtype.ext (signedSwap_conj_right hF hab)
-  have h2' : sw * (e b)⁻¹ * sw = e a := by
-    have h := congrArg Inv.inv h2
-    rw [mul_inv_rev, mul_inv_rev, hswinv, inv_inv, ← mul_assoc] at h
-    exact h
-  have hcomm0 : Commute (e a) (e b) := by
-    have h := (isMulCommutative_iff.mp hF.isElemAbelian.1)
-      (⟨e a, IsPlaneFrame.mem hF.toIsPlaneFrame a⟩ : ↥E)
-        (⟨e b, IsPlaneFrame.mem hF.toIsPlaneFrame b⟩ : ↥E)
-    exact Subtype.ext_iff.mp h
-  have hcomm : Commute (e a) ((e b)⁻¹) := hcomm0.inv_right
-  have hy : sw * (e a * (e b)⁻¹) * sw = e a * (e b)⁻¹ := by
-    calc sw * (e a * (e b)⁻¹) * sw
-        = sw * e a * (sw * sw) * (e b)⁻¹ * sw := by rw [hsw2]; group
-      _ = (sw * e a * sw) * (sw * (e b)⁻¹ * sw) := by group
-      _ = (e b)⁻¹ * e a := by rw [h1, h2']
-      _ = e a * (e b)⁻¹ := hcomm.eq.symm
-  have hgy : sw * (e a * (e b)⁻¹) = (e a * (e b)⁻¹) * sw := by
-    calc sw * (e a * (e b)⁻¹)
-        = sw * (e a * (e b)⁻¹) * (sw * sw) := by rw [hsw2, mul_one]
-      _ = (sw * (e a * (e b)⁻¹) * sw) * sw := by group
-      _ = (e a * (e b)⁻¹) * sw := by rw [hy]
-  refine mem_pairBlock_of_mul_self hQ hp hp2 hpq hF hab true ?_ ?_ hsw2
-  · exact hgy
-  · intro x hx
-    exact signedSwap_apply_of_mem_polarPerp hF hx
-
 end Weyl
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V]
-
-omit [CharP F 2] in
-private theorem finite_gsp (B : LinearMap.BilinForm F V) : Finite (Gsp B) := by
-  have : Finite V := Module.finite_of_finite F
-  exact Finite.of_injective (fun g : Gsp B => g.app) fun g h hgh => by
-    apply Subtype.ext
-    apply Units.ext
-    exact LinearMap.ext fun v => congrFun hgh v
 
 theorem ggTorusModelAt_gsp {B : LinearMap.BilinForm F V} (hB : B.IsAlt)
     (hBn : B.Nondegenerate) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1)
@@ -217,7 +51,7 @@ theorem ggTorusModelAt_gsp {B : LinearMap.BilinForm F V} (hB : B.IsAlt)
   classical
   have : NeZero p := ⟨hp.ne_zero⟩
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (Gsp B) := finite_gsp B
+  have : Finite (Gsp B) := RealKGSpRoot.finite_gsp B
   have hodd : Odd (Nat.card E) := by
     have hpg : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
     obtain ⟨n, hn⟩ := hpg.exists_card_eq
@@ -262,14 +96,14 @@ theorem ggTorusModelAt_gsp {B : LinearMap.BilinForm F V} (hB : B.IsAlt)
             (omegaToGsp Q ⟨frameSwap Q e u c t i j, frameSwap_mem_orthDerived hBn hdim h3⟩)⁻¹ =
           omegaToGsp Q (τ (omPlusRefl p (⟨(i, j), hij⟩, false) f))
         rw [← map_inv, ← map_mul, ← map_mul,
-          frameSwap_conj_omPlusRefl_false hBn hdim h3 hC τ hτc hij f]
+          OmNsRootGen.frameSwap_conj_omPlusRefl_false hBn hdim h3 hC τ hτc hij f]
       · show omegaToGsp Q ⟨signedSwap Q e u c t i j, signedSwap_mem_orthDerived hBn hdim h3 hC⟩ *
             omegaToGsp Q (τ f) *
             (omegaToGsp Q
               ⟨signedSwap Q e u c t i j, signedSwap_mem_orthDerived hBn hdim h3 hC⟩)⁻¹ =
           omegaToGsp Q (τ (omPlusRefl p (⟨(i, j), hij⟩, true) f))
         rw [← map_inv, ← map_mul, ← map_mul,
-          signedSwap_conj_omPlusRefl_true hBn hdim h3 hC τ hτc hij f]
+          OmNsRootGen.signedSwap_conj_omPlusRefl_true hBn hdim h3 hC τ hτc hij f]
     · exact frameSignSwap_conj_torus hBn hp hC τ hτc a f
   · rintro (x | a)
     · exact omPlusRefl_mul_self x
@@ -282,9 +116,9 @@ theorem ggTorusModelAt_gsp {B : LinearMap.BilinForm F V} (hB : B.IsAlt)
   · rintro (⟨⟨⟨i, j⟩, hij⟩, b⟩ | a)
     · cases b
       · exact Subgroup.mem_map_of_mem _
-          (frameSwap_mem_pairBlock_false hBn hp hp2 hpq hdim h3 hC hij.ne)
+          (OmNsRootGen.frameSwap_mem_pairBlock_false hBn hp hp2 hpq hdim h3 hC hij.ne)
       · exact Subgroup.mem_map_of_mem _
-          (signedSwap_mem_pairBlock_true hBn hp hp2 hpq hdim h3 hC hij.ne)
+          (OmNsRootGen.signedSwap_mem_pairBlock_true hBn hp hp2 hpq hdim h3 hC hij.ne)
     · exact frameSignSwap_mem_gspFixPerp hC a
   · rintro (⟨⟨⟨i, j⟩, hij⟩, b⟩ | a)
     · obtain ⟨z, hzX, hz⟩ := exists_fixedPointFree_mem_image_fix_omPlusRefl hBn hp
@@ -350,7 +184,7 @@ theorem ggTorusRootGenAvoidKG_gsp {B : LinearMap.BilinForm F V} (hB : B.IsAlt)
     (hZ : Subgroup.center (Gsp B) = ⊥) (r : ℕ) :
     CFSG.StandardType.GGTorusRootGenAvoidKG p r (Gsp B)
       (Set.range (MulAut.conj : Gsp B →* MulAut (Gsp B))) := by
-  have : Finite (Gsp B) := finite_gsp B
+  have : Finite (Gsp B) := RealKGSpRoot.finite_gsp B
   exact ggTorusRootGenAvoidKG_of_scTorusModel hp hinj hZ (fun _ h => h)
     fun E hE _ _ hsc => ggTorusModelAt_gsp hB hBn hp hp2 hpq hF4 hdim hℓ hE hsc
 

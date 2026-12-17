@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.BlueprintB2Thompson
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -8,25 +12,7 @@ namespace CFSG.Quasithin.SteinbergBQ
 
 open CFSG CFSG.Quasithin.BlueprintB2
 
-theorem mem_fixedPoints_subgroup_mulAut_iff {V : Type*} [Group V] {E : Subgroup (MulAut V)}
-    {v : V} : v ∈ FixedPoints.subgroup E V ↔ ∀ σ ∈ E, σ v = v :=
-  ⟨fun h σ hσ => h ⟨σ, hσ⟩, fun h σ => h σ σ.2⟩
-
 variable {T : Type*} [Group T]
-
-theorem ker_conjNormal (V : Subgroup T) [V.Normal] :
-    (MulAut.conjNormal : T →* MulAut V).ker = Subgroup.centralizer (V : Set T) := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h v hv
-    have h1 := congrArg (fun σ : MulAut V => ((σ ⟨v, hv⟩ : V) : T)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc v * x = x * v * x⁻¹ * x := by rw [h1]
-      _ = x * v := by group
-  · intro h
-    refine MulEquiv.ext fun v => Subtype.ext ?_
-    rw [MulAut.conjNormal_apply, MulAut.one_apply, ← h v v.2, mul_inv_cancel_right]
 
 theorem card_map_eq_relIndex_ker {H : Type*} [Group H] (f : T →* H) (A : Subgroup T) :
     Nat.card (A.map f) = f.ker.relIndex A := by
@@ -101,6 +87,6 @@ theorem strict_fixed_space_inequality_centralizes_elementary_thompson_subgroup {
     have hAR := hA A hAf
     refine ⟨A.subgroupOf _, ⟨isElementaryAbelian_subgroupOf hAf.1, ?_⟩,
       Subgroup.map_subgroupOf_eq_of_le hAR⟩
-    rw [card_subgroupOf_eq hAR, hAf.2, hrk]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAR, hAf.2, hrk]
 
 end CFSG.Quasithin.SteinbergBQ

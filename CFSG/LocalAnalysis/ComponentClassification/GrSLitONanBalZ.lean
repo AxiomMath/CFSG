@@ -2,7 +2,20 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanBalBasic
 public import CFSG.LocalAnalysis.OddStandard.ONanIdOne
-public import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -44,43 +57,6 @@ theorem conj_mem_oddCore_map {K : Subgroup G} {n : G} (hn : n ∈ normalizer (K 
   obtain ⟨k, hk, rfl⟩ := hy
   rw [← hmap]
   exact ⟨α k, ⟨k, hk, rfl⟩, rfl⟩
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {y n : G} (h : n * y * n⁻¹ = y ∨ n * y * n⁻¹ = y⁻¹) :
-    n ∈ normalizer (centralizer ({y} : Set G) : Set G) := by
-  have key : ∀ m : G, (m * y * m⁻¹ = y ∨ m * y * m⁻¹ = y⁻¹) →
-      ∀ k : G, k ∈ centralizer ({y} : Set G) → m * k * m⁻¹ ∈ centralizer ({y} : Set G) := by
-    intro m hm k hk
-    rw [mem_centralizer_singleton_iff] at hk ⊢
-    have hk' : k * y⁻¹ = y⁻¹ * k := by
-      calc k * y⁻¹ = y⁻¹ * (y * k) * y⁻¹ := by group
-        _ = y⁻¹ * (k * y) * y⁻¹ := by rw [hk]
-        _ = y⁻¹ * k := by group
-    have e : m * k * m⁻¹ * (m * y * m⁻¹) = m * y * m⁻¹ * (m * k * m⁻¹) := by
-      calc m * k * m⁻¹ * (m * y * m⁻¹) = m * (k * y) * m⁻¹ := by group
-        _ = m * (y * k) * m⁻¹ := by rw [hk]
-        _ = m * y * m⁻¹ * (m * k * m⁻¹) := by group
-    rcases hm with h1 | h1
-    · rwa [h1] at e
-    · rw [h1] at e
-      calc m * k * m⁻¹ * y = y * (y⁻¹ * (m * k * m⁻¹)) * y⁻¹ * y * y := by group
-        _ = y * (m * k * m⁻¹ * y⁻¹) * y⁻¹ * y * y := by rw [e]
-        _ = y * (m * k * m⁻¹) := by group
-  have hinv : n⁻¹ * y * n⁻¹⁻¹ = y ∨ n⁻¹ * y * n⁻¹⁻¹ = y⁻¹ := by
-    rcases h with h1 | h1
-    · left
-      calc n⁻¹ * y * n⁻¹⁻¹ = n⁻¹ * y * n := by rw [inv_inv]
-        _ = n⁻¹ * (n * y * n⁻¹) * n := by rw [h1]
-        _ = y := by group
-    · right
-      calc n⁻¹ * y * n⁻¹⁻¹ = n⁻¹ * (y⁻¹)⁻¹ * n := by rw [inv_inv, inv_inv]
-        _ = n⁻¹ * (n * y * n⁻¹)⁻¹ * n := by rw [h1]
-        _ = y⁻¹ := by group
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨key n h k, fun hk => ?_⟩
-  have := key n⁻¹ hinv _ hk
-  rwa [show n⁻¹ * (n * k * n⁻¹) * n⁻¹⁻¹ = k by group] at this
 
 end General
 
@@ -162,11 +138,11 @@ theorem exists_conj_x_mod_theta (D : FusCtx G v1 v2 v3 s t) (hone : OneClass G) 
   set u : Cz := ⟨c * 𝔵, hcxC⟩ with hu
   set v : Cz := ⟨g * 𝔵 * g⁻¹, mul_mem (mul_mem hg D.x_mem_Cz) (inv_mem hg)⟩ with hv
   have hu2 : IsPGroup 2 (zpowers u) :=
-    isPGroup_zpowers_of_pow_two (k := 2) (Subtype.ext (by
+    HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2) (Subtype.ext (by
       rw [SubgroupClass.coe_pow]
       exact hx4))
   have hv2 : IsPGroup 2 (zpowers v) :=
-    isPGroup_zpowers_of_pow_two (k := 2) (Subtype.ext (by
+    HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2) (Subtype.ext (by
       rw [SubgroupClass.coe_pow]
       exact hgx4))
   have hvo : (v : G) = o' * (u : G) := by
@@ -210,7 +186,7 @@ theorem theta_x_le_theta_z (D : FusCtx G v1 v2 v3 s t) (hone : OneClass G) :
     obtain ⟨o, ho, hoc⟩ := exists_conj_x_mod_theta D hone c.2
     obtain ⟨o₀, ho₀, ho₀e⟩ := ho
     have hn : (o : G) * c ∈ normalizer (centralizer ({𝔵} : Set G) : Set G) :=
-      mem_normalizer_centralizer hoc
+      normalizer_cent_of_conj hoc
     have hnA : (o : G) * c * a * ((o : G) * c)⁻¹ ∈ theta 𝔵 :=
       conj_mem_oddCore_map hn (mem_subgroupOf.1 ha)
     have hc : c = o₀⁻¹ * (o₀ * c) := by group

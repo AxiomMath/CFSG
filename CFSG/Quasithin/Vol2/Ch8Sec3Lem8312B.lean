@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.HL3WrV5
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837E
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -330,10 +334,10 @@ theorem almostSpecialHyp [Finite G]
   have hXT : ch83X T L z ⊔ T ≤ fsuM T L ⊓ Subgroup.centralizer ({z} : Set G) :=
     sup_le (le_inf (hXL.trans Subgroup.le_normalizer) hXz) (le_inf hTM hTz)
   have hNz : Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) =
-      Subgroup.centralizer ({z} : Set G) := Ch8313.normalizer_zpowers_eq hz2
+      Subgroup.centralizer ({z} : Set G) := normalizer_zpowers_eq hz2
   have hlOne : lOne (fsuL0 T L) (Subgroup.zpowers z) = ch83X T L z := by
     unfold lOne
-    rw [hNz, ← F6.twoResidual_eq_oTwoUpper]
+    rw [hNz, ← twoResidual_eq_oTwoUpper_bridge]
     rfl
   have hnn := Ch837.not_le_normalizer_of_row hrow
   obtain ⟨t, ht, htn⟩ := Set.not_subset.mp hnn
@@ -342,7 +346,7 @@ theorem almostSpecialHyp [Finite G]
     rw [Vol2.Ch10.SecA.conjugate_eq_map, ← Subgroup.map_commutator, hL]
   have hL0 : ⁅fsuL0 T L, fsuL0 T L⁆ = fsuL0 T L := by
     rw [Vol2.Ch10.SecA.fsuL0_eq_sup_of_fsu h37 h38 hyp.fsu hnn ht htn]
-    exact Ch837.commutator_sup_eq hL hLt
+    exact perfect_sup hL hLt
   have hzO : Subgroup.zpowers z ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) :=
     Ch837.zpowers_le_pCoreOf hz2 (Subgroup.mem_centralizer_singleton_iff.mpr rfl) le_rfl
   have hPGz : pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) ≠ ⊥ := fun h => by
@@ -350,7 +354,7 @@ theorem almostSpecialHyp [Finite G]
     exact hz1 (Subgroup.zpowers_eq_bot.mp (le_bot_iff.mp hzO))
   have hVT : fsuV T I ≤ T := fsuV_le_T hyp.fsu hV hN
   refine
-    { elemAbelian := B2F.isElemAbelian_mono (ch83V5_le e) hV
+    { elemAbelian := Fan86.Sigma3.elem_mono (ch83V5_le e) hV
       ne_bot := fun h => hz1 (Subgroup.zpowers_eq_bot.mp h)
       le_V := (Subgroup.zpowers_le).mpr (mem_ch83V5_z e hz hez)
       oTwo_eq := eq_oTwoUpper_of_perfect hL0
@@ -358,10 +362,10 @@ theorem almostSpecialHyp [Finite G]
       T_le_normV₁ := by rw [hNz]; exact hTz
       T_le_normV := (le_inf hTM hTz).trans (le_normalizer_ch83V5 e he hz hez hMV)
       T_le_normL := le_normalizer_conjClosure L T
-      sylow_LT := Ch837.isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right
+      sylow_LT := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right
       H_le := by rw [hNz]
       lOne_sup_le := by rw [hlOne]; exact sup_le hXz hTz
-      sylow_H := Ch837.isSylowTwoOf_of_le hyp.fsu.sylow hTz
+      sylow_H := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTz
       charTwo := charTwo_of_inH' hyp.fsu.qtke hyp.fsu.sylow ⟨hTz, hPGz⟩
       irred := ?_ }
   rw [hlOne]

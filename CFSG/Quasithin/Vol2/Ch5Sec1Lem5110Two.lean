@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch1Inputs
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSetting
 public import CFSG.Quasithin.Background.A3Structure36AQuasi
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -39,14 +42,10 @@ theorem odd_card_center_o2q (K : Subgroup G) : Odd (Nat.card (Subgroup.center (O
   have hPp : IsPGroup 2 (Subgroup.zpowers (z : O2Q K)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzo, pow_one])
   have hle : Subgroup.zpowers (z : O2Q K) ≤ CFSG.pCore 2 (O2Q K) := le_sSup ⟨hPn, hPp⟩
-  rw [Setup.Campbell.pCore_quotient_pCore_eq_bot' 2] at hle
+  rw [SteinbergBS.pCore_quotient_pCore_eq_bot 2] at hle
   have h1 : (z : O2Q K) = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers _))
   rw [h1, orderOf_one] at hzo
   exact absurd hzo (by norm_num)
-
-theorem nonempty_mulEquiv_quot_center {X : Type} [Group X] (h : Subgroup.center X = ⊥) :
-    Nonempty (X ≃* X ⧸ Subgroup.center X) :=
-  ⟨QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq h.symm)⟩
 
 namespace Set510
 
@@ -63,7 +62,7 @@ theorem case_two_data (hT : T ≤ Subgroup.normalizer (K : Set G)) :
   have hc := s.cases
   dsimp only [E22FieldCases] at hc
   rcases hc with ⟨-, t, ht, hcj, -, -⟩ | ⟨-, hker, h2⟩
-  · exact absurd (A38.map_conj_eq_iff.mpr (hT ht)) hcj
+  · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hT ht)) hcj
   · refine ⟨hker, ?_⟩
     rcases h2 with ⟨hBen, -⟩ | ⟨hk2, htype, hD, -⟩
     · exact Or.inl hBen
@@ -136,7 +135,7 @@ theorem o2q_quot_equiv_star (hT : T ≤ Subgroup.normalizer (K : Set G)) :
       have h2 : (((y * x)⁻¹ * (x * y) : ↥K) : G) =
           (x : G)⁻¹ * (y : G)⁻¹ * (x : G)⁻¹⁻¹ * (y : G)⁻¹⁻¹ := by simp [mul_assoc]
       rw [h2]
-      refine Vol2.Ch11.SecB.inf_pCoreOf_le_pCoreOf s.K_le_H ⟨?_, h1⟩
+      refine U3.inf_pCoreOf_le_pCoreOf_of_le s.K_le_H ⟨?_, h1⟩
       exact K.mul_mem (K.mul_mem (K.mul_mem (K.inv_mem x.2) (K.inv_mem y.2))
         (K.inv_mem (K.inv_mem x.2))) (K.inv_mem (K.inv_mem y.2))
     · intro hc
@@ -185,7 +184,7 @@ theorem card_center_o2q (h36 : A36ForSQTK) :
   rcases hcases with ⟨hgF, -⟩ | ⟨hFZ, -, h13⟩
   · exfalso
     have htop : CFSG.fittingSubgroup ↥(modO2Image H K) = ⊤ := by
-      rw [← hgF, A36A.generalizedFitting_eq_top hqK]
+      rw [← hgF, WholeGroup.generalizedFitting_eq_top_of_isQuasisimple hqK]
     have hsolv : Group.IsSolvable ↥(modO2Image H K) := by
       have : Group.IsSolvable ↥(CFSG.fittingSubgroup ↥(modO2Image H K)) := inferInstance
       exact Group.isSolvable_of_surjective (f := (CFSG.fittingSubgroup ↥(modO2Image H K)).subtype)

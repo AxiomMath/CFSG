@@ -48,11 +48,6 @@ private def e6tBridge_cstep (K : List Vec) (a : Vec) (p : List Vec × List Vec) 
 private theorem e6tBridge_classStep_eq (K acc frontier : List Vec) :
     classStep K acc frontier = (frontier.foldl (fun p a => e6tBridge_cstep K a p) (acc, [])).2 := rfl
 
-private theorem e6tBridge_classAux_succ (fuel : Nat) (K acc frontier : List Vec) :
-    classAux (fuel + 1) K acc frontier =
-      (if (classStep K acc frontier).isEmpty then acc
-       else classAux fuel K (acc ++ classStep K acc frontier) (classStep K acc frontier)) := rfl
-
 private theorem e6tBridge_classes_facts_repA2 :
     e6tBridge_classesDataK (classes repA2) = true ∧
     e6tBridge_classesSubK (kerRoots repA2) (classes repA2) = true ∧
@@ -93,9 +88,6 @@ private def e6tBridge_new1aD5 : List Vec :=
 
 private def e6tBridge_lD5 : List Vec := e6tBridge_xD5 :: e6tBridge_new0D5 ++ e6tBridge_new1aD5
 
-private theorem e6tBridge_kerRoots_repD5_length : (kerRoots repD5).length = 40 := by
-  decide +kernel
-
 private theorem e6tBridge_classStep_repD5_1 :
     classStep (kerRoots repD5) ([e6tBridge_xD5] ++ e6tBridge_new0D5) e6tBridge_new0D5 =
       e6tBridge_new1aD5 := by
@@ -118,16 +110,16 @@ private theorem e6tBridge_classStep_repD5_2 :
 private theorem e6tBridge_classAux_repD5 :
     classAux (kerRoots repD5).length (kerRoots repD5) [e6tBridge_xD5] [e6tBridge_xD5] =
       e6tBridge_lD5 := by
-  rw [show (kerRoots repD5).length = 40 from e6tBridge_kerRoots_repD5_length]
-  rw [e6tBridge_classAux_succ]
+  rw [show (kerRoots repD5).length = 40 from kerRoots_repD5_length]
+  rw [classAux_succ]
   rw [show classStep (kerRoots repD5) [e6tBridge_xD5] [e6tBridge_xD5] = e6tBridge_new0D5 from rfl]
   split_ifs with h0
   · exact absurd h0 (by decide +kernel)
-  · rw [e6tBridge_classAux_succ]
+  · rw [classAux_succ]
     rw [e6tBridge_classStep_repD5_1]
     split_ifs with h1
     · exact absurd h1 (by decide +kernel)
-    · rw [e6tBridge_classAux_succ]
+    · rw [classAux_succ]
       rw [e6tBridge_classStep_repD5_2]
       simp only [List.isEmpty_nil, ite_true]
       simp [e6tBridge_lD5]
@@ -155,7 +147,7 @@ private theorem e6tBridge_foldl_repD5_skip (acc : List (List Vec)) (L : List Vec
 private theorem e6tBridge_classesOf_repD5 : classesOf (kerRoots repD5) = [e6tBridge_lD5] := by
   have hne : kerRoots repD5 ≠ [] := by
     intro h
-    have hlen := e6tBridge_kerRoots_repD5_length
+    have hlen := kerRoots_repD5_length
     rw [h] at hlen
     simp at hlen
   obtain ⟨a, t, hK⟩ := List.exists_cons_of_ne_nil hne
@@ -231,43 +223,6 @@ private theorem e6tBridge_classesCoverK_eq_true (k : Fin 5) :
   · exact e6tBridge_classes_facts_repD4.2.2.2
   · exact e6tBridge_classes_facts_repA5.2.2.2
   · exact e6tBridge_classesCoverK_repD5
-
-theorem e6Two_classes_facts (k : Fin 5) :
-    (∀ l ∈ classes (reps.getD k []),
-        l.Nodup ∧ (∀ x ∈ l, x.length = 6) ∧ l ≠ [] ∧
-        (∀ x ∈ l, x ∈ kerRoots (reps.getD k [])) ∧
-        (∀ x ∈ l, ∀ y ∈ kerRoots (reps.getD k []), iform x y ≠ 0 → y ∈ l)) ∧
-    (∀ x ∈ kerRoots (reps.getD k []), ∃ l ∈ classes (reps.getD k []), x ∈ l) := by
-  have hd := e6tBridge_classesDataK_eq_true k
-  have hs := e6tBridge_classesSubK_eq_true k
-  have hc := e6tBridge_classesClosedK_eq_true k
-  have hcv := e6tBridge_classesCoverK_eq_true k
-  rw [e6tBridge_classesDataK, List.all_eq_true] at hd
-  rw [e6tBridge_classesSubK, List.all_eq_true] at hs
-  rw [e6tBridge_classesClosedK, List.all_eq_true] at hc
-  rw [e6tBridge_classesCoverK, List.all_eq_true] at hcv
-  constructor
-  · intro l hl
-    have h1 := hd l hl
-    have h2 := hs l hl
-    have h3 := hc l hl
-    rw [Bool.and_eq_true_iff, Bool.and_eq_true_iff] at h1
-    obtain ⟨⟨hdd, hlen⟩, hne⟩ := h1
-    refine ⟨(List.nodup_iff_length_dedup_eq).2 (beq_iff_eq.mp hdd), ?_, ?_, ?_, ?_⟩
-    · intro x hx
-      exact beq_iff_eq.mp (List.all_eq_true.mp hlen x hx)
-    · exact List.isEmpty_eq_false_iff.mp (by simpa [Bool.not_eq_true'] using hne)
-    · intro x hx
-      exact _root_.List.contains_iff_mem.mp (List.all_eq_true.mp h2 x hx)
-    · intro x hx y hy hif
-      have hy' := List.all_eq_true.mp (List.all_eq_true.mp h3 x hx) y hy
-      rw [Bool.or_eq_true_iff, Bool.not_eq_true', bne_eq_false_iff_eq] at hy'
-      rcases hy' with h0 | hyl
-      · exact absurd h0 hif
-      · exact _root_.List.contains_iff_mem.mp hyl
-  · intro x hx
-    rcases List.any_eq_true.mp (hcv x hx) with ⟨l, hl, hc'⟩
-    exact ⟨l, hl, _root_.List.contains_iff_mem.mp hc'⟩
 
 private abbrev e6tBridge_ofVec (x : Fin Tag.E6.rank → ℤ) : Vec := List.ofFn x
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977StandardCyclic
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -99,17 +100,6 @@ theorem hypothesisOne_of_inner_outer {Y : Type*} [Group Y]
   · exact hinner M hM x hx hx2
   · exact (houter M hM x hxM hx hx2).noNormalZ4OrZ2xZ4
 
-theorem eq_one_or_eq_of_mem_zpowers {A : Type*} [Group A] {η x : A} (hη2 : η ^ 2 = 1)
-    (hx : x ∈ zpowers η) : x = 1 ∨ x = η := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hη2' : η ^ (2 : ℤ) = 1 := by rw [zpow_ofNat]; exact hη2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, add_zero, zpow_mul, hη2', one_zpow]
-  · right
-    rw [hk, h, zpow_add, zpow_mul, hη2', one_zpow, one_mul, zpow_one]
-
 theorem eq_bot_of_normal_of_isSimpleGroup {A : Type*} [Group A] {η : A} (hη2 : η ^ 2 = 1)
     {N : Subgroup A} [IsSimpleGroup N] (hNη : N ≤ centralizer ({η} : Set A)) (hηN : η ∉ N)
     (hcent : ∀ c ∈ centralizer ({η} : Set A), (∀ n ∈ N, c * n = n * c) → c ∈ zpowers η) :
@@ -123,7 +113,7 @@ theorem eq_bot_of_normal_of_isSimpleGroup {A : Type*} [Group A] {η : A} (hη2 :
       intro m hm
       have := hPab n (h ▸ mem_top n) ⟨m, hm⟩ (h ▸ mem_top _)
       exact congrArg Subtype.val this
-    rcases eq_one_or_eq_of_mem_zpowers hη2 (hcent n (hNη n.2) hcomm) with h1 | h1
+    rcases mem_zpowers_of_sq hη2 (hcent n (hNη n.2) hcomm) with h1 | h1
     · exact hn (Subtype.ext h1)
     · exact hηN (h1 ▸ n.2)
 

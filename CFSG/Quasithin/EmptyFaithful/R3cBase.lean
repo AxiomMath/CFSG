@@ -1,31 +1,16 @@
 module
 
 public import CFSG.Quasithin.Vol2.F134Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
 namespace CFSG.Quasithin.R3c
 
-theorem two_pow_mod_three_of_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem charP_two_of_natCard_eq_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (h : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 theorem exists_cube_root_of_card_two_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hn : Even n)
     (hK : Nat.card K = 2 ^ n) : ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_of_even hn
+  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_even hn
   have hdvd : 3 ∣ Nat.card Kˣ := by
     rw [Nat.card_units, hK]
     omega

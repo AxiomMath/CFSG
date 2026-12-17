@@ -185,7 +185,7 @@ theorem torus_conj {r : ℕ} [Fact r.Prime] (hr2 : Odd r) (hrq : (Nat.card K : Z
     have h2 := congrArg (fun n => n.factorization r) h1
     rw [Nat.factorization_mul (by rw [hScard]; exact pow_ne_zero _ hr.ne_zero) hS0, hScard,
       Nat.factorization_pow, hfac] at h2
-    simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, hr.factorization_self] at h2
+    simp only [add_apply, _root_.smul_apply, smul_eq_mul, hr.factorization_self] at h2
     rw [hr.dvd_iff_one_le_factorization hS0]
     omega
   have hWG : IsPGroup r (W.map (Φ K p s).toMonoidHom) :=
@@ -231,7 +231,7 @@ variable (K : Type) [Field K] [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (s
 theorem det_ΦA (M : Matrix (Fin (4 + s)) (Fin (4 + s)) K) :
     LinearMap.det (ΦA K p s M) = M.det := by
   have h := LinearMap.det_conj (Matrix.toLin' M) ((bEm K p s).equivFun.symm)
-  rw [LinearMap.det_toLin'] at h
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin] at h
   simp only [ΦA, AlgEquiv.trans_apply, LinearEquiv.conjAlgEquiv_apply]
   exact h
 

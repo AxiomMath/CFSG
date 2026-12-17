@@ -14,6 +14,8 @@ import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -78,15 +80,6 @@ theorem card_le_mul_card_inf_centralizer {Γ : Type*} [Group Γ] [Finite Γ] {U 
   rw [hcard, hker']
   exact Nat.mul_le_mul_right _ hrange
 
-theorem isPGroup_of_isElemAbelian {X : Type*} [Group X] {F : Subgroup X}
-    (hF : CFSG.Assembly.IsElemAbelian 3 F) : IsPGroup 3 F := CFSG.Open.IsElemAbelian.isPGroup hF
-
-theorem card_mulAut_five : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-      (by norm_num))), Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem card_le_three_of_mulAut_five {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5))
     (F : Subgroup (MulAut X)) (hF : IsPGroup 3 F) : Nat.card F ≤ 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -139,9 +132,6 @@ theorem card_mulAut_six : Nat.card (MulAut (alternatingGroup (Fin 6))) = 720 ∨
   have hk2 : k ≤ 2 := by omega
   interval_cases k <;> omega
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 :=
-  KFacts.K412.card_alternating_six_seven.1
-
 theorem finite_mulAut_six {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
     Finite (MulAut X) := by
   have : Finite X := Finite.of_equiv _ e.toEquiv.symm
@@ -156,15 +146,6 @@ theorem card_le_nine_of_mulAut_six {X : Type*} [Group X] (e : X ≃* alternating
   have h := card_le_of_isPGroup_of_not_dvd (n := 2) hF (by rcases hcard with h | h <;> rw [h] <;>
     norm_num)
   simpa using h
-
-theorem center_eq_bot_six {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
-    Subgroup.center X = ⊥ := by
-  have h := OuterAutomorphisms.center_map_equiv e
-  rw [Sec15.Y4Core.good3_alternatingGroup_six.2.1] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
-
-theorem card_six {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) : Nat.card X = 360 :=
-  (Nat.card_congr e.toEquiv).trans card_alternatingGroup_six
 
 theorem mem_inner_of_pow_eq_one_six {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6))
     {σ : MulAut X} {k : ℕ} (hσ : σ ^ (3 ^ k) = 1) : σ ∈ OuterAutomorphisms.inner X := by
@@ -230,7 +211,7 @@ theorem eq_top_or_card_eq_sixty_six {X : Type*} [Group X] (e : X ≃* alternatin
   rcases Sec4.Census.perfect_perm_six hT' hne with h6 | hφ
   · left
     have hcard : Nat.card T = Nat.card X := by
-      rw [← Subgroup.card_map_of_injective hfi, h6, card_six e, card_alternatingGroup_six]
+      rw [← Subgroup.card_map_of_injective hfi, h6, card_six e, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Subgroup.eq_top_of_card_eq T hcard
   · right
     obtain ⟨φ⟩ := hφ
@@ -527,18 +508,11 @@ theorem exists_elemAbelian_nine_of_card_eq {P : Type*} [Group P] [Finite P]
   rw [Subgroup.card_map_of_injective f.ker.subtype_injective, hE]
   norm_num
 
-theorem card_tripleCover {U : Type*} [Group U]
-    (htc : Sec4.IsTripleCover U (alternatingGroup (Fin 6))) : Nat.card U = 1080 := by
-  obtain ⟨h3, ⟨φ⟩⟩ := htc
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center U)
-  rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_six, h3] at h
-  exact h
-
 theorem exists_elemAbelian_nine_tripleCover {U : Type*} [Group U] [Finite U]
     (hU : Group.IsPerfect U) (htc : Sec4.IsTripleCover U (alternatingGroup (Fin 6))) :
     ∃ E : Subgroup U, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hU1080 := card_tripleCover htc
+  have hU1080 := Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 htc
   obtain ⟨H, hH⟩ := Sylow.exists_subgroup_card_pow_prime (G := U) 3 (n := 3)
     (by rw [hU1080]; norm_num)
   have hH27 : Nat.card H = 27 := by rw [hH]; norm_num
@@ -572,7 +546,7 @@ theorem card_le_nine_of_j2 {X : Type} [Group X] [Finite X]
     (hF : CFSG.Assembly.IsElemAbelian 3 F) : Nat.card F ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hX : Nat.card X = 604800 := (Nat.card_congr e.toEquiv).trans KFacts.KS14.card_nativeJ2
-  have hF3 : IsPGroup 3 F := isPGroup_of_isElemAbelian hF
+  have hF3 : IsPGroup 3 F := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hF
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hF3
   have hk3 : k ≤ 3 := by
     by_contra h
@@ -660,11 +634,11 @@ end J2
 
 theorem card_le_three_of_mulAut_five' {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5))
     (F : Subgroup (MulAut X)) (hF : CFSG.Assembly.IsElemAbelian 3 F) : Nat.card F ≤ 3 :=
-  card_le_three_of_mulAut_five e F (isPGroup_of_isElemAbelian hF)
+  card_le_three_of_mulAut_five e F (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hF)
 
 theorem card_le_nine_of_mulAut_tripleCover' {U : Type*} [Group U] [Finite U]
     (hU : Group.IsPerfect U) (htc : Sec4.IsTripleCover U (alternatingGroup (Fin 6)))
     (F : Subgroup (MulAut U)) (hF : CFSG.Assembly.IsElemAbelian 3 F) : Nat.card F ≤ 9 :=
-  card_le_nine_of_mulAut_tripleCover hU htc F (isPGroup_of_isElemAbelian hF)
+  card_le_nine_of_mulAut_tripleCover hU htc F (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hF)
 
 end CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag

@@ -8,6 +8,10 @@ public import CFSG.Certificates.Kernel.SporSch.PtCntSound
 public import CFSG.Certificates.Kernel.SporSch.J1CentSound
 public import CFSG.Sporadic.Schreier.J1CentData
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -52,7 +56,7 @@ theorem rep_listTbl_of_bind {l : List Nat} {P : Nat} (hb : bindListK 3080 12 P l
   have e : l.getD x 0 = (g ⟨x, hx⟩ : Nat) := by
     have e1 : l[x] = (unpack 3080 12 P)[x]! := by
       rw [← ha, getElem!_pos l.toArray x (by simpa using hx'), List.getElem_toArray]
-    rw [List.getD_eq_getElem _ _ hx', e1, unpack_get hx]
+    rw [List.getD_eq_getElem _ _ hx', e1, SporSch.unpack_getT hx]
     exact hg ⟨x, hx⟩
   rw [CFSG.Sporadic.Th.idx_of_lt _ hx, listTbl, CFSG.Sporadic.Th.ap_ofFn _ hx,
     UInt32.toNat_ofNat', e, Nat.mod_eq_of_lt ((g ⟨x, hx⟩).isLt.trans n32)]
@@ -79,14 +83,6 @@ theorem card_GJ : Nat.card GJ = 175560 := by
 
 theorem rep_toTable' (g : Equiv.Perm (Fin 3080)) : CFSG.Sporadic.Th.Rep 3080 (toTable g) g :=
   rep_toTable n32 g
-
-theorem orderTwo_len : (j1OrderTables 2).length = 1463 := by
-  have h1 : Nat.ble (rcnt (J1L.LR 0)) (J1PC.CS.length * 64) = true := by quickRfl
-  have h2 : Nat.blt (64 * (rcnt (J1L.LR 1) * rcnt (J1L.LR 2))) 1048576 = true := by quickRfl
-  have h3 : Nat.beq (J1PC.CS.map (· % 1048576)).sum 1463 = true := by quickRfl
-  rw [orderTables_eq, ptLen_sound chainCK (mx := 2) (by norm_num) (Nat.le_of_ble_eq_true h1)
-    J1PC.hc (by rw [Nat.blt_eq] at h2; exact h2)]
-  exact Nat.eq_of_beq_eq_true h3
 
 noncomputable abbrev gl (l : Nat) : Equiv.Perm (Fin 3080) := if l = 0 then ea else eb
 
@@ -137,24 +133,14 @@ theorem eJ_root : eJ J1PB.jR = ea := by
   exact (eqB_iff_eq chainCK (acts_elJ chainCK _) (fun y => (prepS 0 (by norm_num)).1 y)
     (el_mem chainCK hj) ea_mem).1 J1PB.root
 
-theorem pair0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := by
-  rw [getElem!_pos _ 0 (by simp)]
-  rfl
-
-theorem pair1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := by
-  rw [getElem!_pos _ 1 (by simp)]
-  rfl
-
-theorem size_pair {α : Type} (a b : α) : (#[a, b] : Array α).size = 2 := rfl
-
 theorem gens_rep {l : Nat} (hl : l < 2) :
     CFSG.Sporadic.Th.Rep 3080 j1GenTbls[l]! (gl l) ∧
       CFSG.Sporadic.Th.Rep 3080 j1GenInvTbls[l]! (gl l)⁻¹ := by
   unfold j1GenTbls j1GenInvTbls gl
   rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-  · rw [pair0, pair0, ite_eq_left rfl]
+  · rw [CFSG.arr2_get0, CFSG.arr2_get0, ite_eq_left rfl]
     exact ⟨rep_A, rep_AI⟩
-  · rw [pair1, pair1, ite_eq_right (by norm_num)]
+  · rw [CFSG.arr2_get1, CFSG.arr2_get1, ite_eq_right (by norm_num)]
     exact ⟨rep_B, rep_BI⟩
 
 theorem replayB : KReplay 3080 (fun l y => conjT 3080 j1GenTbls[l]! j1GenInvTbls[l]! y) 2 j1ATbl
@@ -175,21 +161,11 @@ theorem conjClosure_eq' : conjClosure 3080 j1GenTbls j1GenInvTbls j1ATbl 2000 =
       Array.ofFn (n := J1PB.c) fun i => J1PB.PA i.val,
       Array.ofFn (n := J1PB.c) fun i => J1PB.LB i.val) := by
   have h := keyBfs_replay replayB bfsB.2.1
-  rewrite [CFSG.KS.KeyBfs.conjClosure_eq, show j1GenTbls.size = 2 from size_pair j1ATbl j1BTbl]
+  rewrite [CFSG.KS.KeyBfs.conjClosure_eq, show j1GenTbls.size = 2 from CFSG.size_pair j1ATbl j1BTbl]
   beta_reduce at h
   exact h
 
 theorem c_B : J1PB.c = 1463 := rfl
-
-theorem getElem!_ofFn' {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {i : Nat} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem tblEq_refl (n : Nat) (T : Table) : tblEq n T T = true := by
-  unfold tblEq
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
-  intro i _ _
-  exact beq_self_eq_true _
 
 private theorem repsOK_one (n : Nat) (gens gensInv : Array Table) (X : List Table) (r : Table)
     (cap : Nat) :
@@ -208,24 +184,24 @@ theorem reps_facts : repsOK 3080 j1GenTbls j1GenInvTbls (j1OrderTables 2) [j1ATb
   have R := replayB
   refine ⟨?_, by rewrite [conjClosure_eq', Array.size_ofFn]; exact c_B⟩
   rw [repsOK_one]
-  rewrite [conjClosure_eq', orderTwo_len]
+  rewrite [conjClosure_eq', CFSG.Sporadic.Schreier.j1_count_two]
   simp only [Array.size_ofFn]
   refine ⟨⟨?_, ?_⟩, c_B⟩
   · unfold conjTreeOK
     simp only [Bool.and_eq_true, decide_eq_true_eq, Array.size_ofFn,
-      CFSG.Sporadic.Th.allIn_eq_true]
+      PK.mth_allIn_iff]
     refine ⟨⟨R.pos_cnt, ?_⟩, fun k hk1 hk => ?_⟩
-    · rw [getElem!_ofFn' _ R.pos_cnt]
+    · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ R.pos_cnt]
       change tblEq 3080 (toTable (eJ (J1PB.J 0))) j1ATbl = true
       rw [← R.root_eq]
-      exact tblEq_refl _ _
+      exact MulH.tblEqH_self _ _
     · obtain ⟨t1, t2, t3⟩ := R.tree k (by omega) hk
-      rw [getElem!_ofFn' _ hk, getElem!_ofFn' _ hk, getElem!_ofFn' _ hk,
-        getElem!_ofFn' _ (t1.trans hk)]
+      rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk,
+        CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (t1.trans hk)]
       refine ⟨⟨t1, by simpa [j1GenTbls] using t2⟩, ?_⟩
       change tblEq 3080 (toTable (eJ (J1PB.J k))) _ = true
       rw [t3]
-      exact tblEq_refl _ _
+      exact MulH.tblEqH_self _ _
   · apply keysDistinct_of_nodup
     rw [List.nodup_iff_injective_get]
     intro x y e
@@ -301,7 +277,7 @@ theorem cent_forall₂ : List.Forall₂ (CFSG.Sporadic.Th.Rep 3080) j1CentTables
 theorem mem_centL (x : Equiv.Perm (Fin 3080)) : x ∈ centL ↔ x ∈ GJ ∧ x * ea = ea * x := by
   obtain ⟨hm, -⟩ := products_spec chainCK 3 0 (by omega)
   simp only [centL, List.append_nil, List.mem_reverse, List.mem_filter, List.mem_map, one_mul,
-    exists_eq_right, decide_eq_true_eq, hm, fix_zero]
+    exists_eq_right, decide_eq_true_eq, hm, CFSG.KS.Raw.Orb.Fix_zero]
 
 theorem centL_len : centL.length = 120 := by
   have := card_filter chainCK (P := fun h => h * ea = ea * h)

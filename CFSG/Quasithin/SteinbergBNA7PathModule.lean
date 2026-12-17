@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.SteinbergBNA7DeletedModule
 public import CFSG.Quasithin.SteinbergBNA7TreePath
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public noncomputable section
 
@@ -282,16 +285,6 @@ end Main
 
 section Small
 
-theorem card_gl_of_finrank_two {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    [FiniteDimensional (ZMod 2) W] (h : Module.finrank (ZMod 2) W = 2) :
-    Nat.card (LinearMap.GeneralLinearGroup (ZMod 2) W) = 6 := by
-  let e : W ≃ₗ[ZMod 2] (Fin 2 → ZMod 2) :=
-    LinearEquiv.ofFinrankEq _ _ (by rw [h, Module.finrank_fin_fun])
-  rw [Nat.card_congr (LinearMap.GeneralLinearGroup.congrLinearEquiv e).toEquiv,
-    ← Nat.card_congr (Matrix.GeneralLinearGroup.toLin (n := Fin 2) (R := ZMod 2)).toEquiv,
-    Matrix.card_GL_field]
-  simp [Fin.prod_univ_two, ZMod.card]
-
 theorem finrank_deletedW_three : Module.finrank (ZMod 2) (deletedW (2 + 1)) = 2 := by
   have h := finrank_of_path (wForm_isAlt (2 + 1)) (wForm_nondegenerate (2 + 1)) le_rfl
     (pathW (n := 2)) span_pathW pairGraph_pathW
@@ -408,7 +401,7 @@ theorem actual_transvection_path_fully_deleted_module [FiniteDimensional (ZMod 2
         ext i j
         rw [pairGraph_adj, SimpleGraph.pathGraph_adj]
         fin_cases i <;> fin_cases j <;>
-          simp [b, hβ.self_eq_zero, h01, isAlt_apply_comm hβ (a 1) (a 0)]
+          simp [b, hβ.self_eq_zero, h01, alt_comm hβ (a 1) (a 0)]
       obtain ⟨ψ', hψ', hψ'b, -⟩ := path_module_core hβ hnd le_rfl b hbspan hbpath
       obtain ⟨-, himg'⟩ := path_module_group hβ b ψ' hψ' hψ'b
       have hcl : Subgroup.closure (Set.range fun i => transv hβ (a i)) =

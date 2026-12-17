@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIClassicalCo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityFieldCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.EvenOrthSelectorSymmetry
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaHigherRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -144,7 +145,7 @@ theorem false_of_field {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 
     have hbot : N = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
-      rcases eq_one_or_eq_of_mem_zpowers hα2 (hNz hy) with h1 | h1
+      rcases mem_zpowers_of_sq hα2 (hNz hy) with h1 | h1
       · exact (mem_bot).mpr h1
       · exact absurd (h1 ▸ hinner hy) hαX
     have h1 : Nat.card N = 1 := by rw [hbot]; exact Subgroup.card_bot
@@ -231,7 +232,7 @@ theorem false_of_symmetry {f : ℕ} (hK : Nat.card K = 2 ^ f) (hn : 4 ≤ n)
       intro y hy
       have hyN : y ∈ centralizer (N : Set _) :=
         mem_centralizer_iff.mpr fun z hz => congrArg Subtype.val (hcomm ⟨z, hz⟩ ⟨y, hy⟩)
-      rcases eq_one_or_eq_of_mem_zpowers hα2 (mem_zpowers_of_commute hQ hT hE (by omega) hv
+      rcases mem_zpowers_of_sq hα2 (mem_zpowers_of_commute hQ hT hE (by omega) hv
           (hinnerQ hy.1) (mem_centralizer_singleton_iff.mp hy.2) hyN) with h1 | h1
       · exact (mem_bot).mpr h1
       · exact absurd (h1 ▸ hy.1) hαX

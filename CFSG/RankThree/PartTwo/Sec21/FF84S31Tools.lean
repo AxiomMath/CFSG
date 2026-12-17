@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,32 +13,9 @@ section Tools
 
 variable {G : Type} [Group G]
 
-theorem mem_conjBy_iff {g x : G} {H : Subgroup G} : x ∈ conjBy g H ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem conjBy_conjBy_inv (g : G) (H : Subgroup G) : conjBy g⁻¹ (conjBy g H) = H := by
-  ext x
-  rw [mem_conjBy_iff, mem_conjBy_iff]
-  simp [mul_assoc]
-
-theorem normal_subgroupOf_of_conj {H M : Subgroup G} (_hMH : M ≤ H)
-    (hn : ∀ h ∈ H, ∀ m ∈ M, h * m * h⁻¹ ∈ M) : (M.subgroupOf H).Normal := by
-  refine ⟨fun n hn' g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn' ⊢
-  simpa using hn g g.2 n hn'
-
-theorem Op_le (p : ℕ) (H : Subgroup G) : Op p H ≤ H := Subgroup.map_subtype_le _
-
-theorem Op_isPGroup (p : ℕ) (H : Subgroup G) : IsPGroup p (Op p H) :=
-  (CFSG.pCore_isPGroup (p := p) (G := H)).map H.subtype
-
 theorem le_Op_of_normal (p : ℕ) (H M : Subgroup G) (hMH : M ≤ H) (hM : IsPGroup p M)
     (hn : ∀ h ∈ H, ∀ m ∈ M, h * m * h⁻¹ ∈ M) : M ≤ Op p H := by
-  have hMn := normal_subgroupOf_of_conj hMH hn
+  have hMn := res822_subgroupOf_normal hMH hn
   have hMp : IsPGroup p (M.subgroupOf H) :=
     IsPGroup.of_injective hM (Subgroup.subgroupOfEquivOfLe hMH).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hMH).injective
@@ -85,29 +63,16 @@ theorem Opp_conjBy (p : ℕ) (g : G) (H : Subgroup G) :
 
 theorem Nor_conjBy (g : G) (H : Subgroup G) : Nor (conjBy g H) = conjBy g (Nor H) := by
   ext x
-  rw [mem_conjBy_iff, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
+  rw [StandardType.GGFF.mem_conjBy, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
   constructor
   · intro h y
     have := h (g * y * g⁻¹)
-    rw [mem_conjBy_iff, mem_conjBy_iff] at this
+    rw [StandardType.GGFF.mem_conjBy, StandardType.GGFF.mem_conjBy] at this
     simpa [mul_assoc] using this
   · intro h y
-    rw [mem_conjBy_iff, mem_conjBy_iff]
+    rw [StandardType.GGFF.mem_conjBy, StandardType.GGFF.mem_conjBy]
     have := h (g⁻¹ * y * g)
     simpa [mul_assoc] using this
-
-theorem Cen_conjBy (g x : G) : Cen (g * x * g⁻¹) = conjBy g (Cen x) := by
-  ext y
-  rw [mem_conjBy_iff, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' : g⁻¹ * y * g * x = x * (g⁻¹ * y * g) := by
-      have := congrArg (fun z => g⁻¹ * z * g) h
-      simpa [mul_assoc] using this
-    first | exact h'
-  · intro h
-    have := congrArg (fun z => g * z * g⁻¹) h
-    first | simpa [Commute, SemiconjBy, mul_assoc] using this
 
 end Tools
 

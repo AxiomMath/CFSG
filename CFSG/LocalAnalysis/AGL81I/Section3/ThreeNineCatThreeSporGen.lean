@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGen
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineCatThreeSpor
 public import CFSG.RankThree.OddKernel.ComponentRanks
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -54,38 +55,6 @@ theorem commute_of_coprime_of_mk {K : Type*} [Group K] {Z : Subgroup K} [Z.Norma
   rw [hgcd, Nat.dvd_one, orderOf_eq_one_iff] at hdvd
   rw [hxbc, hdvd, mul_one]
 
-theorem eq_top_of_sup_center_eq_top {K : Type*} [Group K] [Group.IsPerfect K] {H Z : Subgroup K}
-    (hZc : Z ≤ Subgroup.center K) (h : H ⊔ Z = ⊤) : H = ⊤ := by
-  have hZn : Z.Normal := ⟨fun z hz g => by
-    rw [Subgroup.mem_center_iff.mp (hZc hz) g]
-    simpa using hz⟩
-  have hdecomp : ∀ x : K, ∃ y ∈ H, ∃ z ∈ Z, y * z = x := fun x =>
-    Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  have hcomm : commutator K ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [commutatorElement_def]
-    obtain ⟨u, hu, z, hz, rfl⟩ := hdecomp x
-    obtain ⟨v, hv, w, hw, rfl⟩ := hdecomp y
-    have hzc := Subgroup.mem_center_iff.mp (hZc hz)
-    have hwc := Subgroup.mem_center_iff.mp (hZc hw)
-    have : u * z * (v * w) * (u * z)⁻¹ * (v * w)⁻¹ = u * v * u⁻¹ * v⁻¹ := by
-      calc u * z * (v * w) * (u * z)⁻¹ * (v * w)⁻¹
-          = u * (z * (v * w)) * z⁻¹ * u⁻¹ * w⁻¹ * v⁻¹ := by group
-        _ = u * ((v * w) * z) * z⁻¹ * u⁻¹ * w⁻¹ * v⁻¹ := by rw [← hzc (v * w)]
-        _ = u * v * (w * u⁻¹) * w⁻¹ * v⁻¹ := by group
-        _ = u * v * (u⁻¹ * w) * w⁻¹ * v⁻¹ := by rw [← hwc u⁻¹]
-        _ = u * v * u⁻¹ * v⁻¹ := by group
-    rw [this]
-    exact H.mul_mem (H.mul_mem (H.mul_mem hu hv) (H.inv_mem hu)) (H.inv_mem hv)
-  rw [eq_top_iff, ← (Group.isPerfect_def.mp inferInstance)]
-  exact hcomm
-
-theorem finite_outer {L : Type*} [Group L] [Finite L] : Finite (Outer L) := by
-  have : Finite (MulAut L) :=
-    Finite.of_injective (fun f : MulAut L => (f : L → L)) DFunLike.coe_injective
-  infer_instance
-
 theorem le_gammaOver_of_coverGen {X : Type} [Group X] [Finite X] {K E : Subgroup X}
     [hKn : K.Normal] (hKq : CFSG.IsQuasisimple ↥K) (hZ : IsPGroup 3 (Subgroup.center ↥K))
     (hout : Nat.card (Outer (↥K ⧸ Subgroup.center ↥K)) ≤ 2)
@@ -95,7 +64,7 @@ theorem le_gammaOver_of_coverGen {X : Type} [Group X] [Finite X] {K E : Subgroup
     K ≤ gammaOver 1 3 E K := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Group.IsPerfect ↥K := hKq.1
-  have : Finite (Outer (↥K ⧸ Subgroup.center ↥K)) := finite_outer
+  have : Finite (Outer (↥K ⧸ Subgroup.center ↥K)) := ClassicalInvolution.Q3.TL4.Bend.finite_outer'
   have hout' : Nat.card (Outer ↥K) ≤ 2 :=
     (Nat.card_le_card_of_injective _ (centerQuotient_outer_injective ↥K)).trans hout
   have hinn : ∀ e ∈ E, ∃ k ∈ K, ∀ x ∈ K, e * x * e⁻¹ = k * x * k⁻¹ := fun e he =>
@@ -182,7 +151,7 @@ theorem le_gammaOver_of_coverGen {X : Type} [Group X] [Finite X] {K E : Subgroup
       Subgroup.centralizer ({kk e he} : Set ↥K) ≤ H := fun e he he1 =>
     le_iSup_of_le e (le_iSup_of_le he (le_iSup_of_le he1 le_rfl))
   have hHtop : H = ⊤ := by
-    refine eq_top_of_sup_center_eq_top (Z := Z) le_rfl ?_
+    refine ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (Z := Z) le_rfl ?_
     rw [← QuotientGroup.ker_mk' Z, ← Subgroup.comap_map_eq, eq_top_iff,
       ← Subgroup.map_le_iff_le_comap,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective Z), ← hcov]
@@ -231,7 +200,7 @@ theorem le_gammaOver_of_coverGen {X : Type} [Group X] [Finite X] {K E : Subgroup
 theorem card_outer_le_of_quasisimple {K : Type*} [Group K] [Finite K] (hKq : CFSG.IsQuasisimple K)
     (hout : Nat.card (Outer (K ⧸ Subgroup.center K)) ≤ 2) : Nat.card (Outer K) ≤ 2 := by
   have : Group.IsPerfect K := hKq.1
-  have : Finite (Outer (K ⧸ Subgroup.center K)) := finite_outer
+  have : Finite (Outer (K ⧸ Subgroup.center K)) := ClassicalInvolution.Q3.TL4.Bend.finite_outer'
   exact (Nat.card_le_card_of_injective _ (centerQuotient_outer_injective K)).trans hout
 
 theorem four_le_pRank_sup_of_not_mem {X : Type} [Group X] [Finite X] {K E : Subgroup X}

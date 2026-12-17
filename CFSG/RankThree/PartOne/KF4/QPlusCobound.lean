@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KF4.QPlusRoots
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
 public import CFSG.RankThree.PartOne.KE.A1Main
 public import CFSG.RankThree.PartOne.KF4.QPlusWeyl
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -19,20 +22,18 @@ section SL2
 
 variable {Ω : Type} [Field Ω] [CharP Ω 2]
 
-theorem qp_two_eq_zero : (2 : Ω) = 0 := CharP.cast_eq_zero Ω 2
-
 @[expose] def qpA (ω : Ω) : SL2 Ω :=
   ⟨!![ω, ω + 1; 1, 1], by
     rw [Matrix.det_fin_two_of]
-    linear_combination (-1 : Ω) * (qp_two_eq_zero (Ω := Ω))⟩
+    linear_combination (-1 : Ω) * (GF2n.Smith81.seg_two (K := Ω))⟩
 
 @[expose] def qpW : SL2 Ω :=
   ⟨!![0, 1; 1, 0], by
     rw [Matrix.det_fin_two_of]
-    linear_combination (-1 : Ω) * (qp_two_eq_zero (Ω := Ω))⟩
+    linear_combination (-1 : Ω) * (GF2n.Smith81.seg_two (K := Ω))⟩
 
 theorem qpW_eq : (qpW : SL2 Ω) = uSL 1 * vSL 1 * uSL 1 := by
-  have h2 : (2 : Ω) = 0 := qp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;>
@@ -41,7 +42,7 @@ theorem qpW_eq : (qpW : SL2 Ω) = uSL 1 * vSL 1 * uSL 1 := by
 
 theorem qpA_inv_mul_map (f : ℕ) {ω : Ω} (hω : ω ^ 2 ^ f = ω + 1) :
     (qpA ω)⁻¹ * Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 f) (qpA ω) = qpW := by
-  have h2 : (2 : Ω) = 0 := qp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   have hF : iterateFrobenius Ω 2 f ω = ω + 1 := by
     rw [iterateFrobenius_def]
     exact hω
@@ -56,7 +57,7 @@ theorem qpA_inv_mul_map (f : ℕ) {ω : Ω} (hω : ω ^ 2 ^ f = ω + 1) :
     first | linear_combination h2 | linear_combination (-1 : Ω) * h2
 
 theorem qpW_mul_self : (qpW : SL2 Ω) * qpW = 1 := by
-  have h2 : (2 : Ω) = 0 := qp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;> simp [qpW, Matrix.mul_apply, Fin.sum_univ_two]
@@ -102,40 +103,21 @@ theorem QPCascade.pairwise_commute (hC : QPCascade J C) (M N : SL2 Ω) :
 @[expose] def qpCas (C : List (Fin Tag.F4.rank → ℤ)) (M : SL2 Ω) : ModGL Tag.F4 Ω :=
   (C.map fun β => rootSL2 Tag.F4 Ω β M).prod
 
-theorem list_prod_map_mul_of_pairwise {G : Type*} [Group G] {α : Type*} (l : List α)
-    (f g : α → G) (h : l.Pairwise fun a b => Commute (g a) (f b)) :
-    (l.map fun a => f a * g a).prod = (l.map f).prod * (l.map g).prod := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.pairwise_cons] at h
-    obtain ⟨ha, hl⟩ := h
-    rw [List.map_cons, List.map_cons, List.map_cons, List.prod_cons, List.prod_cons,
-      List.prod_cons, ih hl]
-    have hc : Commute (g a) (l.map f).prod :=
-      Commute.list_prod_right _ _ (fun b hb => by
-        obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hb
-        exact ha x hx)
-    calc f a * g a * ((l.map f).prod * (l.map g).prod)
-        = f a * (g a * (l.map f).prod) * (l.map g).prod := by group
-      _ = f a * ((l.map f).prod * g a) * (l.map g).prod := by rw [hc.eq]
-      _ = f a * (l.map f).prod * (g a * (l.map g).prod) := by group
-
 omit [CharP Ω 2] in
 theorem qpCas_mem_rootSpan (hC : QPCascade J C) (M : SL2 Ω) :
     qpCas C M ∈ rootSpan Tag.F4 Ω (parabolicRoots Tag.F4 (J : Set (Fin Tag.F4.rank))) :=
   list_prod_mem fun x hx => by
     obtain ⟨β, hβ, rfl⟩ := List.mem_map.1 hx
     have h : rootSL2 Tag.F4 Ω β M ∈ (rootSL2 Tag.F4 Ω β).range := ⟨M, rfl⟩
-    rw [range_rootSL2_of_isRoot (hC.isRoot hβ)] at h
-    exact sup_le (rootSubgroup_le_rootSpan (hC.mem_parabolicRoots hβ))
-      (rootSubgroup_le_rootSpan (hC.neg_mem_parabolicRoots hβ)) h
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq (hC.isRoot hβ)] at h
+    exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hC.mem_parabolicRoots hβ))
+      (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hC.neg_mem_parabolicRoots hβ)) h
 
 theorem qp_entrywise_rootSL2 (f : ℕ) {β : Fin Tag.F4.rank → ℤ} (hβ : IsRoot Tag.F4 β)
     (M : SL2 Ω) :
     Units.map (entrywiseHom (iterateFrobenius Ω 2 f)) (rootSL2 Tag.F4 Ω β M) =
       rootSL2 Tag.F4 Ω β (Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 f) M) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_rootSL2_of_charTwo _ hβ]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_rootSL2_of_charTwo _ hβ]
 
 theorem qp_entrywise_qpCas (f : ℕ) (hC : QPCascade J C) (M : SL2 Ω) :
     Units.map (entrywiseHom (iterateFrobenius Ω 2 f)) (qpCas C M) =
@@ -149,20 +131,20 @@ theorem canonicalRep_rootReflection_eq {β : Fin Tag.F4.rank → ℤ} (hβ : IsR
     canonicalRep (coxeterSystem Tag.F4) Ω (rootReflection β) =
       rootSL2 Tag.F4 Ω β (qpW : SL2 Ω) := by
   obtain ⟨w, j, hwj⟩ := isRoot_iff_exists_smul_single.1 hβ
-  have hm := CFSG.RankThree.PartOne.KE.qplus_canonicalRep_mul (τ := Tag.F4) (K := Ω)
+  have hm := StandardType.KG87B.canonicalRep_mul_two (τ := Tag.F4) (K := Ω)
   have hinv : canonicalRep (coxeterSystem Tag.F4) Ω w⁻¹ =
       (canonicalRep (coxeterSystem Tag.F4) Ω w)⁻¹ := by
     refine eq_inv_of_mul_eq_one_right ?_
     rw [← hm, mul_inv_cancel, canonicalRep_one]
-  have h2 : (2 : Ω) = 0 := qp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   have hj : IsRoot Tag.F4 (Pi.single j 1) := isRoot_single Tag.F4 j
   have hX : ∀ c : Ω, canonicalRep (coxeterSystem Tag.F4) Ω w * pinnedX Tag.F4 Ω (Pi.single j 1) c *
       (canonicalRep (coxeterSystem Tag.F4) Ω w)⁻¹ = pinnedX Tag.F4 Ω β c := fun c => by
-    rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hj c, hwj]
+    rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hj c, hwj]
   have hY : ∀ c : Ω, canonicalRep (coxeterSystem Tag.F4) Ω w *
       pinnedX Tag.F4 Ω (-(Pi.single j 1)) c * (canonicalRep (coxeterSystem Tag.F4) Ω w)⁻¹ =
         pinnedX Tag.F4 Ω (-β) c := fun c => by
-    rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.neg hj) c, smul_neg, hwj]
+    rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.neg hj) c, smul_neg, hwj]
   have hneg : (-1 : Ω) = 1 := CharTwo.neg_eq 1
   rw [rootReflection_eq_conj hwj, hm, hm, hinv, canonicalRep_simple,
     CFSG.LieType.Chevalley.weylElt_eq_xUnit_mul, qpW_eq, map_mul, map_mul,
@@ -174,7 +156,7 @@ theorem canonicalRep_rootReflection_eq {β : Fin Tag.F4.rank → ℤ} (hβ : IsR
     WeylGroup Tag.F4 →* ModGL Tag.F4 Ω where
   toFun := canonicalRep (coxeterSystem Tag.F4) Ω
   map_one' := canonicalRep_one _ _
-  map_mul' := CFSG.RankThree.PartOne.KE.qplus_canonicalRep_mul
+  map_mul' := StandardType.KG87B.canonicalRep_mul_two
 
 theorem prod_rootReflection_smul {l : List (Fin Tag.F4.rank → ℤ)}
     (hl : ∀ x ∈ l, IsRoot Tag.F4 x) (v : Fin Tag.F4.rank → ℤ) :
@@ -219,15 +201,15 @@ theorem qp_centralizes (hC : QPCascade J C) :
     rootSpan Tag.F4 Ω (parabolicRoots Tag.F4 (J : Set (Fin Tag.F4.rank))) ≤
       Subgroup.centralizer (({(qpRep Ω * canonicalRep (coxeterSystem Tag.F4) Ω
         (C.map rootReflection).prod)} : Set (ModGL Tag.F4 Ω))) := by
-  have h2 : (2 : Ω) = 0 := qp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   have hm : qpRep Ω * canonicalRep (coxeterSystem Tag.F4) Ω (C.map rootReflection).prod =
       canonicalRep (coxeterSystem Tag.F4) Ω (qpNeg * (C.map rootReflection).prod) := by
-    rw [qpRep, CFSG.RankThree.PartOne.KE.qplus_canonicalRep_mul]
+    rw [qpRep, StandardType.KG87B.canonicalRep_mul_two]
   refine iSup₂_le fun α hα => ?_
   rw [rootSubgroup, Subgroup.closure_le]
   rintro _ ⟨c, rfl⟩
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, hm]
-  have := canonicalRep_mul_pinnedX_mul_inv_of_two h2 (qpNeg * (C.map rootReflection).prod) hα.1 c
+  have := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 (qpNeg * (C.map rootReflection).prod) hα.1 c
   rw [qp_prod_reflections_mul_neg hC hα.2] at this
   exact (mul_inv_eq_iff_eq_mul.1 this).symm
 
@@ -256,12 +238,6 @@ theorem qp_Phi_cas_inv (f : ℕ) (hC : QPCascade J C) {ω : Ω} (hω : ω ^ 2 ^ 
   simp only [hmul]
   exact list_prod_map_mul_of_pairwise _ (fun β => rootSL2 Tag.F4 Ω β qpW)
     (fun β => rootSL2 Tag.F4 Ω β (qpA ω)⁻¹) (hC.pairwise_commute _ _)
-
-theorem qp_frobenius_bijective [IsAlgClosed Ω] (f : ℕ) :
-    Function.Bijective (iterateFrobenius Ω 2 f) :=
-  ⟨RingHom.injective _, fun y => by
-    obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq y (show 0 < 2 ^ f from pow_pos two_pos f)
-    exact ⟨x, by rw [iterateFrobenius_def]; exact hx⟩⟩
 
 @[expose] def qpFrobEquiv [IsAlgClosed Ω] (f : ℕ) : Ω ≃+* Ω :=
   RingEquiv.ofBijective (iterateFrobenius Ω 2 f) (qp_frobenius_bijective f)

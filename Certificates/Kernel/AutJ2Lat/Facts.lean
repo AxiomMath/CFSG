@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.AutJ2Lat.Glue
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Batteries.Data.List.Basic
 
 set_option maxRecDepth 100000
 
@@ -20,24 +21,6 @@ theorem fa_mem {α β : Type} {Rl : α → β → Prop} {P : α → Prop} :
   | _, _, .nil, _ => .nil
   | _, _, .cons r h, hP =>
     .cons ⟨hP _ List.mem_cons_self, r⟩ (fa_mem h fun a ha => hP a (List.mem_cons_of_mem _ ha))
-
-theorem fa_right {α β : Type} {Rl : α → β → Prop} :
-    ∀ {l1 : List α} {l2 : List β}, List.Forall₂ Rl l1 l2 → ∀ b ∈ l2, ∃ a ∈ l1, Rl a b
-  | _, _, .nil, _, hb => absurd hb List.not_mem_nil
-  | _, _, .cons r h, b, hb => by
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, r⟩
-    · obtain ⟨a, ha, e⟩ := fa_right h b hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, e⟩
-
-theorem fa_left {α β : Type} {Rl : α → β → Prop} :
-    ∀ {l1 : List α} {l2 : List β}, List.Forall₂ Rl l1 l2 → ∀ a ∈ l1, ∃ b ∈ l2, Rl a b
-  | _, _, .nil, _, ha => absurd ha List.not_mem_nil
-  | _, _, .cons r h, a, ha => by
-    rcases List.mem_cons.1 ha with rfl | ha
-    · exact ⟨_, List.mem_cons_self, r⟩
-    · obtain ⟨b, hb, e⟩ := fa_left h a ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, e⟩
 
 theorem fa_get {α β : Type} {Rl : α → β → Prop} :
     ∀ {l1 : List α} {l2 : List β}, List.Forall₂ Rl l1 l2 →

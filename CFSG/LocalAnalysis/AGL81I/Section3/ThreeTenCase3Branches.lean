@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase4SylowFive
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactAutAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Orbits
 public import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -132,50 +134,6 @@ theorem pCore_two_eq_of_normal_isPGroup_of_simple_quotient {X : Type} [Group X] 
     simpa [q, QuotientGroup.ker_mk'] using this
   exact le_antisymm hleN hNle
 
-theorem normal_card_two_le_center {X : Type} [Group X] {N : Subgroup X} [N.Normal]
-    (hN : Nat.card N = 2) : N ≤ Subgroup.center X := by
-  classical
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro g
-  by_cases hz1 : z = 1
-  · rw [hz1, mul_one, one_mul]
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : N)).mp hN
-  have hzN : (⟨z, hz⟩ : N) = y := huniq _ (by simpa using hz1)
-  have hconj : (⟨g * z * g⁻¹, (inferInstance : N.Normal).conj_mem z hz g⟩ : N) = y :=
-    huniq _ (by
-      intro h
-      have h' : g * z * g⁻¹ = 1 := congrArg Subtype.val h
-      have hz' : z = 1 := by
-        have := congrArg (fun t => g⁻¹ * t * g) h'
-        simpa [mul_assoc] using this
-      exact hz1 hz')
-  have hzz : g * z * g⁻¹ = z := congrArg Subtype.val (hconj.trans hzN.symm)
-  calc g * z = (g * z * g⁻¹) * g := by group
-    _ = z * g := by rw [hzz]
-
-theorem card_map_mk'_eq_of_inf_bot {X : Type} [Group X] {N H : Subgroup X} [N.Normal]
-    (h : H ⊓ N = ⊥) : Nat.card (H.map (QuotientGroup.mk' N)) = Nat.card H := by
-  classical
-  let f : H → H.map (QuotientGroup.mk' N) := fun x =>
-    ⟨QuotientGroup.mk' N (x : X), ⟨x, x.2, rfl⟩⟩
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    have hxy' : (f x : X ⧸ N) = (f y : X ⧸ N) := congrArg Subtype.val hxy
-    have hq : (QuotientGroup.mk (x : X) : X ⧸ N) = QuotientGroup.mk (y : X) := hxy'
-    have hmemN : x.1 / y.1 ∈ N := (QuotientGroup.eq_iff_div_mem).mp hq
-    have hmemH : x.1 / y.1 ∈ H := H.div_mem x.2 y.2
-    have hbot : x.1 / y.1 ∈ (⊥ : Subgroup X) := by
-      rw [← h]
-      exact ⟨hmemH, hmemN⟩
-    exact Subtype.ext (div_eq_one.mp (Subgroup.mem_bot.mp hbot))
-  have hsurj : Function.Surjective f := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-    exact ⟨⟨x, hx⟩, rfl⟩
-  let e : H ≃ H.map (QuotientGroup.mk' N) := Equiv.ofBijective f ⟨hinj, hsurj⟩
-  exact Nat.card_congr e.symm
-
 theorem subsingleton_mulAut_of_natCard_two {N : Type} [Group N] (hN : Nat.card N = 2) :
     Subsingleton (MulAut N) := by
   refine ⟨fun a b => MulEquiv.ext fun x => ?_⟩
@@ -241,28 +199,6 @@ theorem eq_three_of_prime_dvd_1920 {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2) (hd5
     · exact (Nat.prime_dvd_prime_iff_eq hd Nat.prime_three).mp h3
   · exact absurd ((Nat.prime_dvd_prime_iff_eq hd Nat.prime_five).mp h5) hd5
 
-theorem natCard_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-theorem alt6_eq_top_of_index_le_five {H : Subgroup (alternatingGroup (Fin 6))}
-    (hH : H.index ≤ 5) : H = ⊤ := by
-  classical
-  by_contra hne
-  let x : alternatingGroup (Fin 6) ⧸ H := QuotientGroup.mk 1
-  have hcases := CFSG.QuasithinUnique.Setup.X3.orbit_card_cases
-    (Γ := alternatingGroup (Fin 6)) (X := alternatingGroup (Fin 6) ⧸ H)
-    (MulEquiv.refl _) x
-  have hstab : MulAction.stabilizer (alternatingGroup (Fin 6)) x = H := by
-    simp [x]
-  have hidx : H.index = (MulAction.orbit (alternatingGroup (Fin 6)) x).ncard := by
-    rw [← MulAction.index_stabilizer (G := alternatingGroup (Fin 6)) (x := x), hstab]
-  rcases hcases with h1 | ⟨h6, -⟩
-  · rw [← hidx] at h1
-    exact hne (Subgroup.index_eq_one.mp h1)
-  · rw [← hidx] at h6
-    omega
-
 theorem alternatingGroup_six_eq_top_of_card_five_card_nine
     {P E : Subgroup (alternatingGroup (Fin 6))}
     (hP : Nat.card P = 5) (hE : Nat.card E = 9) : P ⊔ E = ⊤ := by
@@ -280,7 +216,7 @@ theorem alternatingGroup_six_eq_top_of_card_five_card_nine
     have hcop : Nat.Coprime 5 9 := by norm_num
     simpa using hcop.mul_dvd_of_dvd_of_dvd h5 h9
   have hHdvd : Nat.card H ∣ 360 := by
-    rw [← natCard_alternatingGroup_six]
+    rw [← CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Subgroup.card_subgroup_dvd_card H
   obtain ⟨k, hk⟩ := h45
   have hkdvd : k ∣ 8 := by
@@ -297,18 +233,18 @@ theorem alternatingGroup_six_eq_top_of_card_five_card_nine
       exact CFSG.QuasithinUnique.Setup.X3.no_subgroup_order (K := H) (Or.inr (Or.inr (by
         rw [h]; norm_num))))
   · have hidx : H.index ≤ 5 := by
-      rw [Subgroup.index_eq_card_div, natCard_alternatingGroup_six, hk45]
+      rw [Subgroup.index_eq_card_div, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hk45]
       norm_num
-    have htop := alt6_eq_top_of_index_le_five hidx
-    rw [htop, Subgroup.card_top, natCard_alternatingGroup_six] at hk45
+    have htop := UniquenessCase.PartTwo.Inputs1719.alt6_eq_top_of_index_le_five hidx
+    rw [htop, Subgroup.card_top, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk45
     norm_num at hk45
   · have hidx : H.index ≤ 5 := by
-      rw [Subgroup.index_eq_card_div, natCard_alternatingGroup_six, hk45]
+      rw [Subgroup.index_eq_card_div, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hk45]
       norm_num
-    have htop := alt6_eq_top_of_index_le_five hidx
-    rw [htop, Subgroup.card_top, natCard_alternatingGroup_six] at hk45
+    have htop := UniquenessCase.PartTwo.Inputs1719.alt6_eq_top_of_index_le_five hidx
+    rw [htop, Subgroup.card_top, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk45
     norm_num at hk45
-  · exact Subgroup.eq_top_of_card_eq H (by rw [hk45, natCard_alternatingGroup_six]; norm_num)
+  · exact Subgroup.eq_top_of_card_eq H (by rw [hk45, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
 
 theorem natCard_sylow_five_of_z5_extension {X : Type} [Group X] [Finite X]
     (hX : IsExtNotation (fun A _ => Nat.card A = 5) (fun B _ => IsQ8D8Type B) X) :
@@ -706,9 +642,9 @@ theorem normalizer_sup_eq_top_of_isExtNotation_alternating_six_two {X : Type} [G
     norm_num
   let q : X →* X ⧸ N := QuotientGroup.mk' N
   have hPmapCard : Nat.card (P.map q) = 5 := by
-    rw [card_map_mk'_eq_of_inf_bot hPN, hPcard]
+    rw [card_map_mk_eq hPN, hPcard]
   have hEmapCard : Nat.card (E.map q) = 9 := by
-    rw [card_map_mk'_eq_of_inf_bot hEN, hEcard]
+    rw [card_map_mk_eq hEN, hEcard]
   let Pbar : Subgroup (alternatingGroup (Fin 6)) := (P.map q).map e.toMonoidHom
   let Ebar : Subgroup (alternatingGroup (Fin 6)) := (E.map q).map e.toMonoidHom
   have hPbar : Nat.card Pbar = 5 := by
@@ -782,7 +718,7 @@ theorem dvd_card_of_isExtNotation_alternating_six_two {X : Type} [Group X] [Fini
     intro h2
     obtain ⟨n, hn⟩ := h2.exists_card_dvd_pow
     have h3' : 3 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-      rw [natCard_alternatingGroup_six]
+      rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       norm_num
     exact absurd (Nat.prime_three.dvd_of_dvd_pow (h3'.trans hn)) (by norm_num)
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)

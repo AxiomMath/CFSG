@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartE
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartD
 public import CFSG.Quasithin.Vol2.Ch11SecSFactsCartan
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

@@ -111,15 +111,6 @@ theorem card_mult_fun (F : Type) [Fintype F] (k : ℕ) :
   rw [Nat.card_eq_fintype_card]
   simp [Fintype.card_multiplicative]
 
-omit [Finite G] in
-theorem comm_of_sq {W : Subgroup G} (hsq : ∀ a ∈ W, a * a = 1) {a b : G} (ha : a ∈ W) (hb : b ∈ W) :
-    a * b = b * a := by
-  have h1 : a * b * (a * b) = 1 := hsq _ (W.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-  have h2 : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-  rw [h2, mul_inv_rev, ha', hb']
-
 theorem three_of_card_two {C : Subgroup G} (h : Nat.card C = 2) {a b c : G} (ha : a ∈ C) (hb : b ∈ C)
     (hc : c ∈ C) : a = b ∨ a = c ∨ b = c := by
   classical

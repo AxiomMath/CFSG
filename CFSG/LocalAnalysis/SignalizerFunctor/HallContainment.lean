@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantFusion
 public import CFSG.LocalAnalysis.SignalizerFunctor.ComplementConjugacy
 public import CFSG.LocalAnalysis.SignalizerFunctor.ComplementRestriction
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 

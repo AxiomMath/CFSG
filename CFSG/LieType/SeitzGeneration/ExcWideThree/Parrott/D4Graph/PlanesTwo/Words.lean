@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTw
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.G2Pair
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcConj
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -109,13 +110,10 @@ theorem wordG_eq (h2 : (2 : K) = 0) {v w : List ℕ} (hv : v.all (· < 24) = tru
     (hw : w.all (· < 24) = true) (h : wordN v = wordN w) : wordG K v = wordG K w :=
   wordG_eq_of_wordN_eq h2 (rt_lt_of_mem hv) (rt_lt_of_mem hw) h
 
-theorem two_eq_zero_of_card_two' [Finite K] (hK : Nat.card K = 2) : (2 : K) = 0 :=
-  CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.two_eq_zero_of_card_eq_two hK
-
 theorem eq_top_of_psi [Finite K] (hK : Nat.card K = 2) {M : Subgroup ↥(adjointGroup Tag.D4 K)}
     (h0 : wordG K [0, 4] ∈ M) (h1 : wordG K [1, 6] ∈ M) (h3 : wordG K [3, 10] ∈ M)
     (hx : wordG K [2] ∈ M) (hy : wordG K [8] ∈ M) : M = ⊤ := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   have hmem : ∀ v : List ℕ, v.all (· < 24) = true → wordG K v ∈ M → wordG K v.reverse ∈ M :=
     fun v _ hv => by rw [← wordG_inv h2]; exact M.inv_mem hv
   have h0' := hmem [0, 4] rfl h0

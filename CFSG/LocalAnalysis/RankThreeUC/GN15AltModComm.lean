@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.CanonicalHeart
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,33 +17,10 @@ section Generic
 
 variable {Γ : Type*} [Group Γ]
 
-theorem altMod_commutator_le_of_conj_mem {W K : Subgroup Γ}
-    (hWK : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W) : ⁅W, K⁆ ≤ W := by
-  rw [Subgroup.commutator_le]
-  intro w hw k hk
-  have : ⁅w, k⁆ = w * (k * w⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact W.mul_mem hw (hWK k hk w⁻¹ (W.inv_mem hw))
-
-theorem altMod_mem_normalizer_commutator {W K : Subgroup Γ} {g : Γ}
-    (hW : g ∈ Subgroup.normalizer (W : Set Γ)) (hK : g ∈ Subgroup.normalizer (K : Set Γ)) :
-    g ∈ Subgroup.normalizer ((⁅W, K⁆ : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hW hK ⊢
-  rw [Subgroup.map_commutator, hW, hK]
-
-theorem altMod_mem_normalizer_of_conj_mem {W K : Subgroup Γ}
-    (hWK : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W) {k : Γ} (hk : k ∈ K) :
-    k ∈ Subgroup.normalizer (W : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨hWK k hk w, fun h => ?_⟩
-  have := hWK k⁻¹ (K.inv_mem hk) _ h
-  simpa [mul_assoc] using this
-
 theorem altMod_conj_mem_commutator {W K : Subgroup Γ}
     (hWK : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W) {k : Γ} (hk : k ∈ K) {m : Γ}
     (hm : m ∈ (⁅W, K⁆ : Subgroup Γ)) : k * m * k⁻¹ ∈ (⁅W, K⁆ : Subgroup Γ) := by
-  have h := altMod_mem_normalizer_commutator (altMod_mem_normalizer_of_conj_mem hWK hk)
+  have h := mem_normalizer_commutator' (altMod_mem_normalizer_of_conj_mem hWK hk)
     (Subgroup.le_normalizer hk)
   exact (Subgroup.mem_normalizer_iff.mp h m).mp hm
 

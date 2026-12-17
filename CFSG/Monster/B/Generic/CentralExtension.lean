@@ -37,6 +37,10 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -44,29 +48,6 @@ namespace CFSG.Monster.B.Generic
 
 open Subgroup
 open scoped commutatorElement
-
-theorem center_eq_bot_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ¬ IsMulCommutative G) : center G = ⊥ :=
-  (IsSimpleGroup.eq_bot_or_eq_top_of_normal _).resolve_right fun h =>
-    hnonab (center_eq_top_iff.mp h)
-
-theorem commutator_eq_top_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ¬ IsMulCommutative G) : commutator G = ⊤ :=
-  (IsSimpleGroup.eq_bot_or_eq_top_of_normal _).resolve_left fun h =>
-    hnonab ((commutator_eq_bot_iff G).mp h)
-
-theorem commutatorElement_mul_center {G : Type*} [Group G] {z₁ z₂ : G} (h₁ : z₁ ∈ center G)
-    (h₂ : z₂ ∈ center G) (a b : G) : ⁅z₁ * a, z₂ * b⁆ = ⁅a, b⁆ := by
-  have c₁ : ∀ g : G, ⁅z₁, g⁆ = 1 := fun g =>
-    commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp h₁ g).symm
-  have c₂ : ∀ g : G, ⁅g, z₂⁆ = 1 := fun g =>
-    commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp h₂ g)
-  have d₁ : ∀ g : G, z₁ * g * z₁⁻¹ = g := fun g => by
-    rw [← mem_center_iff.mp h₁ g, mul_inv_cancel_right]
-  have d₂ : ∀ g : G, z₂ * g * z₂⁻¹ = g := fun g => by
-    rw [← mem_center_iff.mp h₂ g, mul_inv_cancel_right]
-  rw [commutatorElement_mul_left_eq_conj_mul, c₁, mul_one, d₁,
-    commutatorElement_mul_right_eq_mul_conj, c₂, one_mul, d₂]
 
 theorem central_double_extension_derived_perfect {E : Type*} [Group E] (Z : Subgroup E)
     [Z.Normal] (hZc : Z ≤ center E) (hZ2 : Nat.card Z = 2) (hZd : Z ≤ commutator E)
@@ -90,7 +71,7 @@ theorem central_double_extension_derived_perfect {E : Type*} [Group E] (Z : Subg
   have hindexD : D.index = 2 := by
     rw [← hcomapQ, index_comap_of_surjective _ hπs, hindex]
   have hQperf : ⁅commutator (E ⧸ Z), commutator (E ⧸ Z)⁆ = commutator (E ⧸ Z) :=
-    Subgroup.isPerfect_iff.mp ⟨commutator_eq_top_of_isSimpleGroup hnonab⟩
+    Subgroup.isPerfect_iff.mp ⟨LocalAnalysis.RankThreeUC.AGL81C.commutator_eq_top_of_simple hnonab⟩
   have hDD : ⁅D, D⁆.map π = commutator (E ⧸ Z) := by rw [map_commutator, hmapD, hQperf]
   have hD_eq : D = ⁅D, D⁆ ⊔ Z := by
     rw [← hker, ← comap_map_eq, hDD, hcomapQ]
@@ -134,7 +115,7 @@ theorem central_double_extension_derived_perfect {E : Type*} [Group E] (Z : Subg
       obtain ⟨d, hd, rfl⟩ := hy
       have := congrArg (fun x : D => π x) (mem_center_iff.mp hg ⟨d, hd⟩)
       exact Subtype.ext (by simpa using this)
-    rw [center_eq_bot_of_isSimpleGroup hnonab, mem_bot] at hcent
+    rw [TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnonab, mem_bot] at hcent
     rw [← hker]
     exact congrArg Subtype.val hcent
   let φ : D →* commutator (E ⧸ Z) := (π.comp D.subtype).codRestrict _ hmemQ
@@ -157,7 +138,7 @@ theorem central_double_extension_derived_perfect {E : Type*} [Group E] (Z : Subg
     rw [← hZLD] at hg₁ hg₂
     obtain ⟨z₁, hz₁, l₁, hl₁, rfl⟩ := mem_sup_of_normal_left.mp hg₁
     obtain ⟨z₂, hz₂, l₂, hl₂, rfl⟩ := mem_sup_of_normal_left.mp hg₂
-    rw [commutatorElement_mul_center (hZc hz₁) (hZc hz₂), commutatorElement_def]
+    rw [commutatorElement_mul_central' (hZc hz₁) (hZc hz₂), commutatorElement_def]
     exact L.mul_mem (L.mul_mem (L.mul_mem hl₁ hl₂) (L.inv_mem hl₁)) (L.inv_mem hl₂)
   have hZL' : Z ≤ L := hZd.trans (hperf ▸ hDL)
   rw [inf_eq_left.mpr hZL'] at hZL

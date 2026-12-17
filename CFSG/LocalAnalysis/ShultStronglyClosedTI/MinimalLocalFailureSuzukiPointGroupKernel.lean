@@ -154,11 +154,11 @@ theorem pair_stabilizer_le_normalizer_flip {H K T : Subgroup G} {z : G}
     have h2 := hb.2
     rwa [flip_coset_eq H ht, rightCosetStabilizer_mk] at h2
   have hc : t * b * t⁻¹ ∈ Subgroup.normalizer (T : Set G) := by
-    refine hNT ⟨?_, (mem_rightConjugate_iff' H t b).mp hbt⟩
+    refine hNT ⟨?_, (ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem H t b).mp hbt⟩
     have htN : t ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer htK
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ htN (hBK hb)) (Subgroup.inv_mem _ htN)
   refine Subgroup.mem_normalizer_iff.mpr fun x => ?_
-  rw [mem_rightConjugate_iff', mem_rightConjugate_iff', Subgroup.mem_normalizer_iff.mp hc]
+  rw [ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem, ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem, Subgroup.mem_normalizer_iff.mp hc]
   constructor <;> intro hx <;> convert hx using 1 <;> group
 
 theorem hull_centralizer_eq_of_exclusion

@@ -5,6 +5,9 @@ public import CFSG.CGT.Foote82.T66.BASThreeA6Defs
 import CFSG.CGT.Foote82.T66.CertProofsInvolAutA6
 import CFSG.LocalAnalysis.ComponentClassification.AS81NXKernelCover
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Misc.Perm.A6AutFacts
 
 public section
 
@@ -15,14 +18,6 @@ open scoped commutatorElement
 namespace BAS3A6
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_inv_left {x y : G} (h : ⁅x, y⁆ ∈ Subgroup.center G) :
-    ⁅x⁻¹, y⁆ = ⁅x, y⁆⁻¹ := by
-  have hc := Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ h)
-  calc ⁅x⁻¹, y⁆ = x⁻¹ * ⁅x, y⁆⁻¹ * x := by
-        rw [commutatorElement_def, commutatorElement_def]
-        group
-    _ = ⁅x, y⁆⁻¹ := by rw [mul_assoc, ← hc x, ← mul_assoc, inv_mul_cancel, one_mul]
 
 theorem mem_zpowers_of_zpow_mem {a b : G} (hob : orderOf b = 3) {n : ℤ}
     (hn : b ^ n ∈ Subgroup.zpowers a) (h3 : ¬ (3 : ℤ) ∣ n) : b ∈ Subgroup.zpowers a := by
@@ -126,19 +121,6 @@ theorem card_closure_pair {a b : G} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (ha1 : a
       exact ⟨p, Subtype.ext hp⟩⟩
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_eq_fintype_card, Fintype.card_prod,
     Fintype.card_fin]
-
-theorem orderOf_eq_six {x : G} (h6 : x ^ 6 = 1) (h2 : x ^ 2 ≠ 1) (h3 : x ^ 3 ≠ 1) :
-    orderOf x = 6 := by
-  have hd : orderOf x ∣ 6 := orderOf_dvd_of_pow_eq_one h6
-  have hle : orderOf x ≤ 6 := Nat.le_of_dvd (by norm_num) hd
-  have hpos : 0 < orderOf x := orderOf_pos_iff.mpr ⟨6, by norm_num, (isPeriodicPt_mul_iff_pow_eq_one x).mpr h6⟩
-  interval_cases h : orderOf x
-  · exact absurd (by rw [orderOf_eq_one_iff.mp h, one_pow]) h2
-  · exact absurd (by rw [← h]; exact pow_orderOf_eq_one x) h2
-  · exact absurd (by rw [← h]; exact pow_orderOf_eq_one x) h3
-  · exact absurd hd (by norm_num)
-  · exact absurd hd (by norm_num)
-  · rfl
 
 end BAS3A6
 
@@ -290,14 +272,14 @@ theorem basThreeA6_of_cases (hA6 : InvolAutA6Cases) :
         have hn₂ : b'⁻¹ * δ b' ∈ α.ker := by
           rw [MonoidHom.mem_ker, map_mul, map_inv, ← hθ, h2, inv_mul_cancel]
         rw [show δ a' = a'⁻¹ * (a' * δ a') by group, show δ b' = b' * (b'⁻¹ * δ b') by group,
-          CFSG.HardMathSupport.Solomon.Coordinator.commutator_mul_central (hcen hn₁) (hcen hn₂),
-          commutatorElement_inv_left hzc]
+          commutatorElement_mul_center (hcen hn₁) (hcen hn₂),
+          commutatorElement_inv_left_of_mem_center hzc]
       · have hn₁ : b'⁻¹ * δ a' ∈ α.ker := by
           rw [MonoidHom.mem_ker, map_mul, map_inv, ← hθ, h1, inv_mul_cancel]
         have hn₂ : a'⁻¹ * δ b' ∈ α.ker := by
           rw [MonoidHom.mem_ker, map_mul, map_inv, ← hθ, h2, inv_mul_cancel]
         rw [show δ a' = b' * (b'⁻¹ * δ a') by group, show δ b' = a' * (a'⁻¹ * δ b') by group,
-          CFSG.HardMathSupport.Solomon.Coordinator.commutator_mul_central (hcen hn₁) (hcen hn₂),
+          commutatorElement_mul_center (hcen hn₁) (hcen hn₂),
           commutatorElement_inv]
     set z := ⁅a', b'⁆ with hzdef
     have hz3 : z ^ 3 = 1 := hZpow z hzZ
@@ -383,6 +365,6 @@ theorem basThreeA6_of_cases (hA6 : InvolAutA6Cases) :
 
 theorem basThreeA6_holds :
     BASThreeA6 :=
-  basThreeA6_of_cases involAutA6Cases_holds
+  basThreeA6_of_cases CertificateChecks.KernelMisc.A6Aut.involAutA6Cases_kernel
 
 end CFSG.CGT.Foote82

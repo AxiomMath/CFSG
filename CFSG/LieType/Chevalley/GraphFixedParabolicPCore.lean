@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 

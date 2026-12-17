@@ -4,13 +4,15 @@ module
 public import CFSG.Fischer.Polar.LinesBase
 
 public import CFSG.Fischer.Polar.Span
-public import CFSG.Fischer.Polar.Cert
 public import Certificates.Data.CFSGNative.Fischer.Xi22
 public import Certificates.Data.CFSGNative.Fischer.Polar
 public import Certificates.Data.CFSGNative.F4.T46Simple
 public import CFSG.Fischer.UnitaryAction
 public import Certificates.Data.CFSGNative.Fi22.Local
 public import Certificates.Data.Kernel.Fi22.Orb
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Misc.LinesBridge
+public import Certificates.Certificate1000
 
 public section
 
@@ -27,14 +29,14 @@ local notation "LL" => lineList (perpTab ()) (lineTab (perpTab ()))
 local notation "LI" => lineIdx (lineList (perpTab ()) (lineTab (perpTab ())))
 
 theorem polarLinesFacts : PolarLinesFacts := by
-  have h := polarLines_certificate
+  have h := KD.Misc.Lines.polarLines_true
   unfold polarLinesCertificate polarLinesChecks at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
 theorem ncard_setOf_perp
     (p : Fin 693) : {q | perp p q}.ncard = 181 := by
-  have h := (allIn_eq_true.1 polarLinesFacts.size) p.val (Nat.zero_le _) p.2
+  have h := (KS.PK.mth_allIn_iff.1 polarLinesFacts.size) p.val (Nat.zero_le _) p.2
   rw [beq_iff_eq] at h
   have : {q | perp p q} = {q : Fin 693 | q.val ∈ PL[p.val]!.toList} := by
     ext q
@@ -54,8 +56,8 @@ theorem lineC_facts
     {x y : Fin 693} (hlt : x < y) (h : perp x y) :
     distinct5 (lineC x.val y.val) = true ∧ (∀ i ∈ lineC x.val y.val, i < 693) ∧
       ∀ z : Fin 693, z.val ∈ lineC x.val y.val ↔ ∀ w, perp x w → perp w y → perp z w := by
-  have h1 := (allIn_eq_true.1 polarLinesFacts.lines) x.val (Nat.zero_le _) x.2
-  have h2 := (allIn_eq_true.1 h1) y.val (Nat.zero_le _) y.2
+  have h1 := (KS.PK.mth_allIn_iff.1 polarLinesFacts.lines) x.val (Nat.zero_le _) x.2
+  have h2 := (KS.PK.mth_allIn_iff.1 h1) y.val (Nat.zero_le _) y.2
   have hxy : (decide (x.val < y.val) && (PT[x.val]!)[y.val]!) = true := by
     rw [Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨hlt, (perpTab_spec x y).2 h⟩
@@ -64,7 +66,7 @@ theorem lineC_facts
   obtain ⟨⟨hall, hd⟩, hz⟩ := h2
   rw [lineTab_get h] at hall hd hz
   refine ⟨hd, fun i hi => of_decide_eq_true (Array.all_eq_true'.1 hall i hi), fun z => ?_⟩
-  have hz' := (allIn_eq_true.1 hz) z.val (Nat.zero_le _) z.2
+  have hz' := (KS.PK.mth_allIn_iff.1 hz) z.val (Nat.zero_le _) z.2
   rw [beq_iff_eq, Bool.eq_iff_iff, Array.contains_iff_mem, Array.all_eq_true'] at hz'
   rw [hz']
   constructor
@@ -111,7 +113,7 @@ theorem lineC_nodup
   rw [List.nodup_iff_getElem?_ne_getElem?]
   intro a b hab hb
   rw [Array.length_toList, hs] at hb
-  have := (allIn_eq_true.1 ((allIn_eq_true.1 hd) a (Nat.zero_le _) (by omega)))
+  have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hd) a (Nat.zero_le _) (by omega)))
     b (Nat.zero_le _) hb
   rw [Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at this
   rcases this with h1 | h1
@@ -140,12 +142,12 @@ theorem lineList_facts {i : ℕ} (hi : i < 6237) :
   have h := polarLinesFacts.list
   unfold lineListOK at h
   simp only [Bool.and_eq_true] at h
-  have h1 := (allIn_eq_true.1 h.1.2) i (Nat.zero_le _) hi
+  have h1 := (KS.PK.mth_allIn_iff.1 h.1.2) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, Array.all_eq_true',
     Array.contains_iff_mem, decide_eq_true_eq] at h1
   obtain ⟨⟨⟨⟨⟨hs, hlt⟩, h01⟩, hp⟩, hm1, hm2⟩, hab⟩ := h1
   refine ⟨hs, hlt, h01, hp, hm1, hm2, fun a ha b hb hne => ?_⟩
-  have := (allIn_eq_true.1 ((allIn_eq_true.1 hab) a (Nat.zero_le _) ha)) b (Nat.zero_le _) hb
+  have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hab) a (Nat.zero_le _) ha)) b (Nat.zero_le _) hb
   simp only [Bool.or_eq_true, beq_iff_eq] at this
   rcases this with h2 | h2
   · exact absurd h2 hne
@@ -189,7 +191,7 @@ theorem lineThru_eq_lineSet
   have hl := polarLinesFacts.list
   unfold lineListOK at hl
   simp only [Bool.and_eq_true] at hl
-  have h1 := (allIn_eq_true.1 ((allIn_eq_true.1 hl.2) x.val (Nat.zero_le _) x.2)) y.val
+  have h1 := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hl.2) x.val (Nat.zero_le _) x.2)) y.val
     (Nat.zero_le _) y.2
   have hne : (x.val == y.val) = false := by
     rw [beq_eq_false_iff_ne]
@@ -276,7 +278,7 @@ theorem ncard_lines_through
   have h := polarLinesFacts.list
   unfold lineListOK at h
   simp only [Bool.and_eq_true] at h
-  have hc := (allIn_eq_true.1 h.1.1.2) p.val (Nat.zero_le _) p.2
+  have hc := (KS.PK.mth_allIn_iff.1 h.1.1.2) p.val (Nat.zero_le _) p.2
   rw [beq_iff_eq] at hc
   have hset : {L | IsLine L ∧ p ∈ L} =
       lineSet '' {i : ℕ | i ∈ (List.range 6237).filter fun i => LL[i]!.contains p.val} := by
@@ -395,10 +397,10 @@ theorem twins_iff_line
   have ha := isPolarAut_of_mem hg
   have hx' : perp 0 (g⁻¹ x) := by
     have := (ha.inv.map_perp (g 0) x).2 hpx
-    rwa [perm_inv_apply_self] at this
+    rwa [pinv_apply_self] at this
   have hy' : perp 0 (g⁻¹ y) := by
     have := (ha.inv.map_perp (g 0) y).2 hpy
-    rwa [perm_inv_apply_self] at this
+    rwa [pinv_apply_self] at this
   have hx0 : g⁻¹ x ≠ 0 := fun h => hxp (by rw [← h, perm_apply_inv_self])
   have hy0 : g⁻¹ y ≠ 0 := fun h => hyp (by rw [← h, perm_apply_inv_self])
   have hxy' : g⁻¹ x ≠ g⁻¹ y := g⁻¹.injective.ne hxy
@@ -407,11 +409,11 @@ theorem twins_iff_line
     constructor
     · intro H w hw hw0
       have := H (g w) ((ha.map_perp 0 w).2 hw) (g.injective.ne hw0)
-      rwa [← ha.inv.map_perp (g w) x, ← ha.inv.map_perp (g w) y, perm_inv_apply_self] at this
+      rwa [← ha.inv.map_perp (g w) x, ← ha.inv.map_perp (g w) y, pinv_apply_self] at this
     · intro H w hw hw0
       have h1 : perp 0 (g⁻¹ w) := by
         have := (ha.inv.map_perp (g 0) w).2 hw
-        rwa [perm_inv_apply_self] at this
+        rwa [pinv_apply_self] at this
       have := H (g⁻¹ w) h1 (fun h => hw0 (by rw [← h, perm_apply_inv_self]))
       rwa [ha.inv.map_perp, ha.inv.map_perp] at this
   rw [e1, twins_iff_line_zero hx' hy' hx0 hy0 hxy']
@@ -422,7 +424,7 @@ theorem twins_iff_line
       ⟨g⁻¹ y, H, perm_apply_inv_self g y⟩⟩
   · rintro ⟨L, hL, hp, hx, hy⟩
     have hL' : IsLine (⇑g⁻¹ '' L) := hL.image ha.inv
-    have h0 : (0 : Fin 693) ∈ ⇑g⁻¹ '' L := ⟨g 0, hp, perm_inv_apply_self g 0⟩
+    have h0 : (0 : Fin 693) ∈ ⇑g⁻¹ '' L := ⟨g 0, hp, pinv_apply_self g 0⟩
     rw [← hL'.eq_lineThru h0 ⟨x, hx, rfl⟩ hx0.symm]
     exact ⟨y, hy, rfl⟩
 

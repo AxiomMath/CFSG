@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -13,36 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 open Matrix
-
-theorem ringAut_fix_of_cube_root {K : Type} [Field K] {σ : K ≃+* K} (hσ : σ ^ 3 = 1) {ω : K}
-    (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : σ ω = ω := by
-  have hω0 : ω ≠ 0 := by
-    rintro rfl
-    norm_num at hω3
-  have hωω : ω * ω + ω + 1 = 0 := by
-    have h : (ω - 1) * (ω * ω + ω + 1) = 0 := by linear_combination hω3
-    rcases mul_eq_zero.mp h with h | h
-    · exact absurd (sub_eq_zero.mp h) hω1
-    · exact h
-  have hσ3 : ∀ x : K, σ (σ (σ x)) = x := fun x => iterate_three_apply_of_pow hσ x
-  have hroot : σ ω ^ 3 = 1 := by rw [← map_pow, hω3, map_one]
-  have hσω1 : σ ω ≠ 1 := fun h => hω1 (σ.injective (h.trans (map_one σ).symm))
-  have hfac : (σ ω - 1) * ((σ ω - ω) * (σ ω - ω * ω)) = 0 := by
-    linear_combination hroot - (σ ω - 1) * σ ω * hωω + (σ ω - 1) * hω3
-  rcases mul_eq_zero.mp hfac with h | h
-  · exact absurd (sub_eq_zero.mp h) hσω1
-  rcases mul_eq_zero.mp h with h | h
-  · exact sub_eq_zero.mp h
-  · have h2 : σ ω = ω * ω := sub_eq_zero.mp h
-    have h3 : σ (σ ω) = ω := by
-      rw [h2, map_mul, h2]
-      linear_combination ω * hω3
-    have h4 := hσ3 ω
-    rw [h3, h2] at h4
-    have : ω * (ω - 1) = 0 := by linear_combination h4
-    rcases mul_eq_zero.mp this with h5 | h5
-    · exact absurd h5 hω0
-    · exact absurd (sub_eq_zero.mp h5) hω1
 
 section Elements
 
@@ -134,18 +105,6 @@ theorem fieldSp_spRoot (σ : F ≃+* F) (t : F) :
     · simp [Matrix.one_apply_ne h]
   · split_ifs <;> simp
 
-theorem fieldSp_torusHom (σ : F ≃+* F) (τ : Fin 2 → Fˣ) :
-    fieldSp 2 F σ (SymplecticTorusWeyl.torusHom τ) =
-      SymplecticTorusWeyl.torusHom fun i => Units.map (σ : F →* F) (τ i) := by
-  apply statedSp_ext
-  rw [coe_fieldSp, SymplecticTorusWeyl.coe_torusHom, SymplecticTorusWeyl.coe_torusHom]
-  ext x y
-  rw [Matrix.map_apply]
-  by_cases h : x = y
-  · subst h
-    rcases x with i | i <;> simp [Matrix.diagonal_apply_eq]
-  · simp [Matrix.diagonal_apply_ne _ h]
-
 theorem exists_eq_scalar_of_mem_spScalars {z : StatedSp 2 F} (hz : z ∈ spScalars 2 F) :
     ∃ c : F, ((z : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
       Matrix.scalar (Fin 2 ⊕ Fin 2) c := by
@@ -190,7 +149,7 @@ theorem hasLocalWitness_fieldAut_sp4 [Finite F] [CharP F 2] (h3 : 3 ∣ Nat.card
     norm_num at hωo
   have hω3' : (ω : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
   have hω1' : (ω : F) ≠ 1 := fun h => hω1 (Units.ext h)
-  have hσω : σ ω = ω := ringAut_fix_of_cube_root hσ hω3' hω1'
+  have hσω : σ ω = ω := ringEquiv_fix_cube_root hσ hω3' hω1'
   have hσωu : Units.map (σ : F →* F) ω = ω := Units.ext hσω
   set τ₁ : Fin 2 → Fˣ := ![ω, 1] with hτ₁
   set τ₂ : Fin 2 → Fˣ := ![1, ω] with hτ₂
@@ -231,8 +190,8 @@ theorem hasLocalWitness_fieldAut_sp4 [Finite F] [CharP F 2] (h3 : 3 ∣ Nat.card
   refine ⟨proj 2 F (SymplecticTorusWeyl.torusHom τ₁), proj 2 F (SymplecticTorusWeyl.torusHom τ₂),
     U, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     hconjU τ₁, hconjU τ₂, ?_⟩
-  · rw [fieldAut_proj, fieldSp_torusHom, hστ₁]
-  · rw [fieldAut_proj, fieldSp_torusHom, hστ₂]
+  · rw [fieldAut_proj, Quasithin.F7Two.sp4_fieldSp_torusHom, hστ₁]
+  · rw [fieldAut_proj, Quasithin.F7Two.sp4_fieldSp_torusHom, hστ₂]
   · rw [← map_pow, ← map_pow]
     have : τ₁ ^ 3 = 1 := by
       funext i

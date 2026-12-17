@@ -278,7 +278,7 @@ theorem exists_toral_of_model {n : ℕ} (hn3 : 3 ≤ n) (h3 : 3 ∣ 2 ^ n + 1) {
       have h3' := ((hVchar z).mp hyV).2.2
       obtain ⟨c, hc⟩ := mem_sc_iff.mp hsc
       have hc3 : c ^ 3 = 1 := by
-        apply scal_injective
+        apply HardMathSupport.Malle.Coordinator.CoverThreeNoInner.scal_injective
         rw [scal_pow, scal_one, ← hc]
         have := congrArg Subtype.val h3'
         rwa [SubgroupClass.coe_pow, OneMemClass.coe_one] at this
@@ -311,7 +311,7 @@ theorem exists_toral_of_model {n : ℕ} (hn3 : 3 ≤ n) (h3 : 3 ∣ 2 ^ n + 1) {
         Subtype.ext ?_⟩
       rw [SubgroupClass.coe_pow, hM₀]
       change (g⁻¹ * diagGL E 1 (b * a⁻¹) (c * a⁻¹) * g) ^ 3 = 1
-      rw [conj_diagGL_pow, one_pow, hb3, hc3, diagGL_one, mul_one, inv_mul_cancel]
+      rw [conj_diagGL_pow, one_pow, hb3, hc3, HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU.diagGL_one_one_one, mul_one, inv_mul_cancel]
     · have hu2 : ((Ψ u).2 : GL (Fin 3) E) = g⁻¹ * diagGL E a b c * g := by
         rw [← habc]
         group

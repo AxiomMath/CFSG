@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.B4Ext.Inv
 public import CFSG.Milestones.ASVolI.B4Ext.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -212,7 +214,7 @@ theorem burnsideB49x_KresDual_transv
   ext ψ y
   rw [burnsideB49_KresDual_apply, hk]
   have hsymm : (LinearEquiv.transvection hd'x).symm = LinearEquiv.transvection hd'x :=
-    transvection_inv hd'x
+    GF2Type.Smith1979.Case2.Sp.transvection_inv hd'x
   have e1 : (LinearEquiv.transvection hd'x) y = y + d' y • x := transvection_apply hd'x y
   have e2 : (LinearEquiv.transvection h ψ) = ψ + f' ψ • d' := transvection_apply h ψ
   rw [hsymm, e1, e2, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hx' ψ,
@@ -281,9 +283,9 @@ theorem burnsideB49x_kstepN (hdim : 4 ≤ finrank (ZMod 2) ↥(LinearMap.ker φ)
     simp only [coboundaryA_apply, he'] at this
     exact this.symm
   · rw [(burnsideB49x_blocks_sub hw₀ _ _).2.1, burnsideB49x_bC_muN, hbC]
-    rw [show burnsideB49x_bC hw₀ (δ k') = _ from hc k', two_sub]
+    rw [show burnsideB49x_bC hw₀ (δ k') = _ from hc k', e_sub]
   · rw [(burnsideB49x_blocks_sub hw₀ _ _).2.2.1, burnsideB49x_bR_muN, hbR]
-    rw [show burnsideB49x_bR φ (δ k') = _ from hr k', two_sub]
+    rw [show burnsideB49x_bR φ (δ k') = _ from hr k', e_sub]
   · rw [(burnsideB49x_blocks_sub hw₀ _ _).2.2.2, burnsideB49x_bA_muN, hbA, hA k', sub_self]
 
 end KEquivN

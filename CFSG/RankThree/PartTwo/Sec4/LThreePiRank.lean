@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFrob
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -12,22 +16,11 @@ variable {K : Type} [Field K]
 
 section Scalar
 
-theorem coe_scalar_eq_smul (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (c : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.smul_one_eq_diagonal]
-  rfl
-
-theorem det_scalar_three (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (c : K) ^ 3 := by
-  rw [coe_scalar_eq_smul, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin]
-
 theorem pow_three_eq_one_of_conj_eq_scalar_mul {g y : GL (Fin 3) K} {c : Kˣ}
     (h : g * y * g⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * y) : c ^ 3 = 1 := by
   have hd := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K).det) h
   simp only [Units.val_mul, Matrix.det_mul] at hd
-  rw [det_scalar_three] at hd
+  rw [det_scalar_val] at hd
   have hg : (g : Matrix (Fin 3) (Fin 3) K).det * ((g⁻¹ : GL (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K).det = 1 := by
     rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
@@ -38,17 +31,6 @@ theorem pow_three_eq_one_of_conj_eq_scalar_mul {g y : GL (Fin 3) K} {c : Kˣ}
       linear_combination -hd + (y : Matrix (Fin 3) (Fin 3) K).det * hg
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hy)
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, h1, Units.val_one])
-
-theorem trace_eq_zero_of_conj_eq_scalar_mul {g y : GL (Fin 3) K} {c : Kˣ} (hc : c ≠ 1)
-    (h : g * y * g⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * y) :
-    (y : Matrix (Fin 3) (Fin 3) K).trace = 0 := by
-  have ht := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K).trace) h
-  simp only [Units.val_mul] at ht
-  rw [Matrix.trace_units_conj, coe_scalar_eq_smul, Matrix.smul_mul, Matrix.one_mul,
-    Matrix.trace_smul, smul_eq_mul] at ht
-  have hc' : (c : K) ≠ 1 := fun h1 => hc (Units.ext h1)
-  have : ((c : K) - 1) * (y : Matrix (Fin 3) (Fin 3) K).trace = 0 := by linear_combination -ht
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hc')
 
 end Scalar
 
@@ -208,7 +190,7 @@ theorem exists_inner_of_det_eq_cube (hK : PiField π p f K) {y : GL (Fin 3) K}
   set l := y * (GeneralLinearGroup.scalar (Fin 3) μ)⁻¹ with hl
   have hlH : l ∈ glPi π 3 (p ^ f) K := mul_mem hy (inv_mem hμ)
   have hldet : (l : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    rw [hl, Units.val_mul, Matrix.det_mul, ← map_inv, det_scalar_three, hdet,
+    rw [hl, Units.val_mul, Matrix.det_mul, ← map_inv, det_scalar_val, hdet,
       Units.val_inv_eq_inv_val, inv_pow, mul_inv_cancel₀ (pow_ne_zero 3 μ.ne_zero)]
   have hlS : l ∈ slPi π 3 (p ^ f) K := (mem_slPi_iff hπ).mpr ⟨hlH, hldet⟩
   refine ⟨l, hlS, ⟨μ, by rw [hl, inv_mul_cancel_right]⟩, fun m => ?_⟩
@@ -241,7 +223,7 @@ theorem exists_det_eq_cube_of_inner (hK : PiField π p f K) (hq : ModThree π (p
   · rw [hμ]
     exact mul_mem (inv_mem (slPi_le_glPi hπ hl)) hy
   · have hldet : (l : Matrix (Fin 3) (Fin 3) K).det = 1 := ((mem_slPi_iff hπ).mp hl).2
-    rw [hyl', Units.val_mul, Matrix.det_mul, hldet, one_mul, det_scalar_three]
+    rw [hyl', Units.val_mul, Matrix.det_mul, hldet, one_mul, det_scalar_val]
 
 end Inner
 
@@ -358,7 +340,7 @@ theorem exists_eq_tau_pow_of_commute_irred {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : �
     (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ) {y : Matrix (Fin 3) (Fin 3) K} (hy : y ^ 3 = ℓ • 1)
     {m : Matrix (Fin 3) (Fin 3) K} (hm : m * y = y * m) (hm3 : m ^ 3 = 1) :
     ∃ j : Fin 3, m = τ ^ (j : ℕ) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   obtain ⟨e, rfl⟩ := (mem_range_cubeHom hℓ hy m).mpr hm
   have he3 : e ^ 3 = 1 := cubeHom_injective hℓ hy (by rw [map_pow, hm3, map_one])
   have hs := one_add_tau_add_sq hτ hτ1
@@ -831,7 +813,7 @@ theorem frame_or_heis (h3 : (3 : K) ≠ 0) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : �
     set W := LinearMap.ker (Matrix.toLin' (z₁ - τ ^ (k : ℕ) • 1)) with hW
     have hWinv : ∀ v ∈ W, (y₂ : Matrix (Fin 3) (Fin 3) K) *ᵥ v ∈ W := by
       intro v hv
-      rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply] at hv ⊢
+      rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
       have hc : z₁ * y₂ = y₂ * z₁ := by
         rw [hz₁, ← Units.val_mul, ← Units.val_mul]
         congr 1
@@ -844,7 +826,7 @@ theorem frame_or_heis (h3 : (3 : K) ≠ 0) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : �
       rw [Matrix.mulVec_mulVec, e, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]
     rcases eq_bot_or_eq_top_of_invariant hs₂ hy₂c hWinv with hbot | htop
     · have h0 : b 0 ∈ W := by
-        rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, hk0,
+        rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, hk0,
           Matrix.smul_mulVec, Matrix.one_mulVec, sub_self]
       rw [hbot, Submodule.mem_bot] at h0
       exact hb.ne_zero 0 h0
@@ -852,7 +834,7 @@ theorem frame_or_heis (h3 : (3 : K) ≠ 0) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : �
       have h1 : ∀ v : Fin 3 → K, (z₁ - τ ^ (k : ℕ) • 1) *ᵥ v = 0 := by
         intro v
         have : v ∈ W := htop ▸ Submodule.mem_top
-        rwa [hW, LinearMap.mem_ker, Matrix.toLin'_apply] at this
+        rwa [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
       have h2 : z₁ - τ ^ (k : ℕ) • 1 = 0 := by
         ext i j
         have := congrFun (h1 (Pi.single j 1)) i
@@ -959,5 +941,40 @@ theorem card_le_nine_of_comm (h3 : (3 : K) ≠ 0) {τ : K} (hτ : τ ^ 3 = 1) (h
   · omega
 
 end Classification
+
+end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem offdiag_eq_zero_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
+    {M : GL (Fin 3) K} (h : M * diagTau hτ = diagTau hτ * M) :
+    ∀ i j, i ≠ j → (M : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
+  have hdinj : Function.Injective (![τ, τ ^ 2, 1] : Fin 3 → K) := by
+    have hv : (![τ, τ ^ 2, 1] : Fin 3 → K) = fun i => τ ^ ((i + 1 : Fin 3) : ℕ) := by
+      funext i
+      fin_cases i <;> simp
+    rw [hv]
+    exact (tau_pow_injective hτ hτ1).comp (add_left_injective 1)
+  intro i j hij
+  have h1 : ((M : Matrix (Fin 3) (Fin 3) K) *
+      ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) i j =
+      (((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
+        (M : Matrix (Fin 3) (Fin 3) K)) i j := by
+    rw [← Units.val_mul, ← Units.val_mul, h]
+  rw [coe_diagTau_eq_diagonal, mul_diagonal, diagonal_mul] at h1
+  have hne : (![τ, τ ^ 2, 1] : Fin 3 → K) j - ![τ, τ ^ 2, 1] i ≠ 0 :=
+    sub_ne_zero.mpr fun h' => hij (hdinj h').symm
+  have h2 : (M : Matrix (Fin 3) (Fin 3) K) i j * ((![τ, τ ^ 2, 1] : Fin 3 → K) j -
+      ![τ, τ ^ 2, 1] i) = 0 := by
+    rw [mul_sub, h1]
+    ring
+  exact (mul_eq_zero.mp h2).resolve_right hne
 
 end CFSG.RankThree.PartTwo.Sec4

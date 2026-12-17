@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompLie2TwoL52
 public import CFSG.Sporadic.Schreier.TitsInner
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2Tits
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.CoreD2K.Tits.Glue
 
 public section
 
@@ -17,9 +19,9 @@ theorem exists_E9_tits :
     ∃ E : Subgroup titsD, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := titsD_nontrivial
-  obtain ⟨E, Γ, -, hΓ, hY⟩ := CFSG.AGLEmbeddingD2.coreGenerationOf_tits
+  obtain ⟨E, Γ, -, hΓ, hY⟩ := CertificateChecks.KernelCoreD2K.Tits.coreGenerationOf_titsD_three
   obtain ⟨g, hg⟩ : Γ.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     rw [Subgroup.closure_empty] at hΓ
     exact bot_ne_top hΓ
@@ -50,7 +52,7 @@ theorem noInvCommNine_tits : NoInvCommNine titsD := by
       Nat.card (Subgroup.centralizer {t}) = Nat.card (Subgroup.centralizer {c}) := by
     intro c h
     obtain ⟨g, hg⟩ := isConj_iff.1 h
-    rw [← hg, ← map_conj_centralizer g c, Subgroup.card_map_of_injective (MulAut.conj g).injective]
+    rw [← hg, ← map_conj_cen g c, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   rcases titsD_involution_conj t h2 with h | h
   · rw [hconj _ h, card_centralizer_titsZD] at hdvd
     norm_num at hdvd

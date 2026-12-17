@@ -28,7 +28,7 @@ theorem le_sup_pCoreOf_of_le {N B : Subgroup G} (hBN : B ≤ N) {F F₀ : Type} 
   obtain ⟨b, hb, hbx⟩ := Subgroup.mem_map.mp hmem
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hbx
   have h1 : ((b⁻¹ * ⟨x, hx⟩ : ↥N) : G) ∈ pCoreOf 2 N := by
-    rw [← SecD.pCoreOf_subgroupOf] at hbx
+    rw [← subgroupOf_pCoreOf_eq] at hbx
     exact hbx
   have h2 : x = (b : G) * ((b⁻¹ * ⟨x, hx⟩ : ↥N) : G) := by simp
   rw [h2]
@@ -50,7 +50,7 @@ theorem rOf_eq_of_le_normalizer (h1110 : Stmt11_1_0) {T L I K I' : Subgroup G} {
       ((sup_le Subgroup.le_normalizer
         (SecA.T_le_normalizer_lOf hK.normal (SecA.IsVi.le_normalizer hU))).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (SecE.rOf_le_T hK U)
+      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (SecD.ROf_le_T hK U)
   have heq : LOf L V₁ ⊔ T = LOf K U ⊔ T :=
     le_antisymm (sup_le_sup_right hle T)
       (sup_le (hsup.trans (sup_le le_sup_left (hOT.trans le_sup_right))) le_sup_right)

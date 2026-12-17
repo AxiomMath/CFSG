@@ -1,29 +1,13 @@
 module
 
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.RankThree.PartOne.KFU
 
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.BorelTits
-
-theorem exists_conj_le_of_normalizes {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (U S : Sylow p G) (B P : Subgroup G)
-    (hB : B ≤ Subgroup.normalizer ((U : Subgroup G) : Set G))
-    (hS : Subgroup.normalizer ((S : Subgroup G) : Set G) ≤ P) :
-    ∃ g : G, B ≤ P.comap (MulAut.conj g).toMonoidHom := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G U S
-  refine ⟨g, ?_⟩
-  rw [← Subgroup.map_le_iff_le_comap]
-  calc B.map (MulAut.conj g).toMonoidHom
-      ≤ (Subgroup.normalizer ((U : Subgroup G) : Set G)).map (MulAut.conj g).toMonoidHom :=
-        Subgroup.map_mono hB
-    _ = Subgroup.normalizer (((U : Subgroup G).map (MulAut.conj g).toMonoidHom : Subgroup G) :
-          Set G) := Subgroup.map_equiv_normalizer_eq _ _
-    _ = Subgroup.normalizer ((S : Subgroup G) : Set G) := by
-      rw [← coe_smul_sylow_eq_map, hg]
-    _ ≤ P := hS
 
 section Borel
 

@@ -88,12 +88,12 @@ theorem fi22_false {M V Q P H : Subgroup G} {n : ℕ}
   have hMcard : Nat.card ↥M = 53084160 := by
     rw [← hcent]
     exact hCa
-  obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hv1 : v ≠ 1 := fun h => hvW (by rw [h]; exact (wOf V H).one_mem)
   have hv2 : orderOf v = 2 := by
     have hsq : v ^ 2 = 1 := by
       rw [pow_two]
-      exact elemAbelian_mul_self hc.elemAb hvV
+      exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.elemAb hvV
     exact orderOf_eq_prime hsq hv1
   have h13v := h13 G M V Q P H hH cfg.centre cfg.iw v hvV hvW
   have hvcard : Nat.card ↥(Subgroup.centralizer ({v} : Set G)) = 26542080 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.PrimaryDecomposition
 public import Mathlib
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -13,23 +14,15 @@ section Det
 
 variable {K : Type*} [Field K]
 
-theorem irreducible_X_pow_three_sub_C_of_not_cube {c : K} (hc : ∀ d : K, d ^ 3 ≠ c) :
-    Irreducible (X ^ 3 - C c : K[X]) := by
-  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C c
-  refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
-    fun μ hμ => ?_
-  rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hμ
-  exact hc μ hμ
-
 theorem det_eq_sq_of_pow_three_eq_smul {c : K} (hc : ∀ d : K, d ^ 3 ≠ c)
     {M : Matrix (Fin 6) (Fin 6) K} (hM : M ^ 3 = c • (1 : Matrix (Fin 6) (Fin 6) K)) :
     M.det = c ^ 2 := by
   classical
   set a : K[X] := X ^ 3 - C c with ha
-  have : Fact (Irreducible a) := ⟨irreducible_X_pow_three_sub_C_of_not_cube hc⟩
+  have : Fact (Irreducible a) := ⟨irreducible_X_pow_three_sub_C hc⟩
   set x : Module.End K (Fin 6 → K) := Matrix.toLin' M with hx
   have hax : aeval x a = 0 := by
-    rw [ha, map_sub, map_pow, aeval_X, aeval_C, hx, ← Matrix.toLin'_pow, hM]
+    rw [ha, map_sub, map_pow, aeval_X, aeval_C, hx, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM]
     ext v i
     simp [Module.algebraMap_end_apply]
   have htop : primaryComponent x a = ⊤ := by
@@ -68,7 +61,7 @@ theorem det_eq_sq_of_pow_three_eq_smul {c : K} (hc : ∀ d : K, d ^ 3 ≠ c)
     set e : primaryComponent x a ≃ₗ[K] (Fin 6 → K) := LinearEquiv.ofTop _ htop with he
     rw [← LinearMap.det_conj (primaryRestrict x a) e]
     congr 1
-  rw [← LinearMap.det_toLin' M, ← hx, hdet3, hdet1, hdet2, map_pow, hnorm]
+  rw [← Matrix.det_mulVecLin M, ← Matrix.toLin'_apply', ← hx, hdet3, hdet1, hdet2, map_pow, hnorm]
 
 theorem det_smul_ne_one_of_pow_three_eq_smul {c : K} (hc : ∀ d : K, d ^ 3 ≠ c)
     {M : Matrix (Fin 6) (Fin 6) K} (hM : M ^ 3 = c • (1 : Matrix (Fin 6) (Fin 6) K)) (t : K) :

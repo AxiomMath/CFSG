@@ -110,7 +110,7 @@ theorem grun_focal_eq_four {K0 : Subgroup D.X} (hK0 : K0.Normal) (hidx : K0.inde
       have hv_conj : g * D.v * g⁻¹ ∈ zpowers D.v := by
         rw [← hconj_der]
         exact Subgroup.mem_map_of_mem _ (Subgroup.mem_zpowers D.v)
-      rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_v).mp hv_conj with hv1 | hv2
+      rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_v).mp hv_conj with hv1 | hv2
       · exfalso
         have hv_eq_one : D.v = 1 := by
           have := congrArg (fun t => g⁻¹ * t * g) hv1
@@ -199,7 +199,7 @@ theorem grun_focal_eq_four {K0 : Subgroup D.X} (hK0 : K0.Normal) (hidx : K0.inde
     · have hy_conj : g * y * g⁻¹ ∈ Pder := mem_rc.mp hyg
       have hmem : f (g * y * g⁻¹) ∈ Pder.map f := Subgroup.mem_map_of_mem f hy_conj
       rw [map_mul, map_mul, map_inv, hPder_map] at hmem
-      rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_v).mp hmem with h1 | hveq
+      rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_v).mp hmem with h1 | hveq
       · have hfy1 : f y = 1 := by
           have := congrArg (fun t => (f g)⁻¹ * t * (f g)) h1
           simpa [mul_assoc] using this

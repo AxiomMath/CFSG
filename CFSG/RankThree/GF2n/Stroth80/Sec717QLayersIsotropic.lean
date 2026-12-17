@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec717QLayersProof
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -233,7 +234,7 @@ theorem isotropic_of_layerModel [Finite K] [CharP K 2] [FiniteDimensional K E]
     ext i
     simp only [hτv, Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec, Matrix.mulVec,
       dotProduct, Matrix.SpecialLinearGroup.map_apply_coe, 
-      Matrix.map_apply, map_sum, map_mul, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+      Matrix.map_apply, map_sum, map_mul, RingHom.coe_coe, RingEquiv.apply_symm_apply]
   have hτvinv : ∀ u, τv (fun i => τe.symm (u i)) = u := fun u => by
     ext i
     simp [hτv]

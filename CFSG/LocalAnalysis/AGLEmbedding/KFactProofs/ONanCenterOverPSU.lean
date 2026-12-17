@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCenterOverUnital
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolution
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem not_dvd_div_sq_sub_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) :
     ¬ p ∣ ((p ^ f) ^ 2 - 1) / Nat.gcd (p ^ f + 1) 3 := by
   intro h
   have hg : Nat.gcd (p ^ f + 1) 3 ∣ (p ^ f) ^ 2 - 1 :=
-    (Nat.gcd_dvd_left _ _).trans (succ_dvd_sq_sub_one _)
+    (Nat.gcd_dvd_left _ _).trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)
   have h1 : p ∣ (p ^ f) ^ 2 - 1 := h.trans (Nat.div_dvd_of_dvd hg)
   have hq1 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ (pow_pos hp.pos f)
   have h2 : p ∣ (p ^ f) ^ 2 := dvd_pow (dvd_pow_self p (by omega)) (by norm_num)

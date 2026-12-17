@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCensus
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,92 +20,21 @@ open scoped commutatorElement
 
 variable {W : Type*} [Group W]
 
-theorem commutator_self_of_commutator_eq_top {G : Type*} [Group G] {H : Subgroup G}
-    (h : commutator ↥H = ⊤) : ⁅H, H⁆ = H := by
-  rw [← Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem commute_of_mem_zpowers {G : Type*} [Group G] {a g z : G} (h : g * a = a * g)
     (hz : z ∈ zpowers a) : z * g = g * z := by
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
   exact ((Commute.zpow_left (Commute.eq h).symm k)).eq
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {x w : G} (hx : x ^ 2 = 1)
-    (hw : w ∈ zpowers x) : w = 1 ∨ w = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  have hx2 : x ^ (2 : ℤ) = 1 := by exact_mod_cast hx
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, h, add_zero, zpow_mul, hx2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, h, zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one]
-
-theorem zpow_mul_comm_of_mul_comm {G : Type*} [Group G] {a m : G} (h : a * m = m * a)
-    (k : ℤ) : a ^ k * m = m * a ^ k :=
-  ((Commute.zpow_left h k)).eq
-
-theorem exists_zpow_mul_of_mem_sup {G : Type*} [Group G] {a : G} {M : Subgroup G}
-    (ha : ∀ m ∈ M, a * m = m * a) {g : G} (hg : g ∈ zpowers a ⊔ M) :
-    ∃ k : ℤ, ∃ m ∈ M, g = a ^ k * m := by
-  have hc : ∀ k : ℤ, ∀ m ∈ M, a ^ k * m = m * a ^ k := fun k m hm =>
-    ((Commute.zpow_left (ha m hm) k)).eq
-  let S : Subgroup G :=
-    { carrier := {g | ∃ k : ℤ, ∃ m ∈ M, g = a ^ k * m}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, m₁, hm₁, rfl⟩ ⟨k₂, m₂, hm₂, rfl⟩
-        refine ⟨k₁ + k₂, m₁ * m₂, M.mul_mem hm₁ hm₂, ?_⟩
-        rw [zpow_add, mul_assoc, ← mul_assoc m₁, ← hc k₂ m₁ hm₁]
-        group
-      one_mem' := ⟨0, 1, M.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨k, m, hm, rfl⟩
-        refine ⟨-k, m⁻¹, M.inv_mem hm, ?_⟩
-        rw [mul_inv_rev, ← zpow_neg, hc (-k) m⁻¹ (M.inv_mem hm)] }
-  have hle : zpowers a ⊔ M ≤ S := sup_le
-    (fun x hx => by
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-      exact ⟨k, 1, M.one_mem, by simp⟩)
-    (fun m hm => ⟨0, m, hm, by simp⟩)
-  exact hle hg
-
 theorem exists_mem_eq_or_eq_mul_of_mem_sup {G : Type*} [Group G] {a : G} {M : Subgroup G}
     (ha : ∀ m ∈ M, a * m = m * a) (ha2 : a * a = 1) {g : G} (hg : g ∈ zpowers a ⊔ M) :
     ∃ m ∈ M, g = m ∨ g = a * m := by
-  obtain ⟨k, m, hm, rfl⟩ := exists_zpow_mul_of_mem_sup ha hg
+  obtain ⟨k, m, hm, rfl⟩ := gfr1_mem_sup ha hg
   refine ⟨m, hm, ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers (by rw [sq]; exact ha2) (zpow_mem_zpowers a k) with h | h
+  rcases mem_zpowers_of_sq (by rw [sq]; exact ha2) (zpow_mem_zpowers a k) with h | h
   · left
     rw [h, one_mul]
   · right
     rw [h]
-
-theorem commutator_le_of_relIndex_two {G : Type*} [Group G] {M N : Subgroup G}
-    (h : (N.subgroupOf M).index = 2) : ⁅M, M⁆ ≤ N := by
-  rw [commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  have k := Subgroup.mul_mem_iff_of_index_two h (a := (⟨g₁ * g₂, M.mul_mem hg₁ hg₂⟩ : ↥M))
-    (b := ⟨g₁⁻¹ * g₂⁻¹, M.mul_mem (M.inv_mem hg₁) (M.inv_mem hg₂)⟩)
-  have k1 := Subgroup.mul_mem_iff_of_index_two h (a := (⟨g₁, hg₁⟩ : ↥M)) (b := ⟨g₂, hg₂⟩)
-  have k2 := Subgroup.mul_mem_iff_of_index_two h (a := (⟨g₁⁻¹, M.inv_mem hg₁⟩ : ↥M))
-    (b := ⟨g₂⁻¹, M.inv_mem hg₂⟩)
-  have i1 : (⟨g₁⁻¹, M.inv_mem hg₁⟩ : ↥M) ∈ N.subgroupOf M ↔ (⟨g₁, hg₁⟩ : ↥M) ∈ N.subgroupOf M :=
-    inv_mem_iff (x := (⟨g₁, hg₁⟩ : ↥M))
-  have i2 : (⟨g₂⁻¹, M.inv_mem hg₂⟩ : ↥M) ∈ N.subgroupOf M ↔ (⟨g₂, hg₂⟩ : ↥M) ∈ N.subgroupOf M :=
-    inv_mem_iff (x := (⟨g₂, hg₂⟩ : ↥M))
-  have hmem : (⟨g₁ * g₂, M.mul_mem hg₁ hg₂⟩ * ⟨g₁⁻¹ * g₂⁻¹, M.mul_mem (M.inv_mem hg₁)
-      (M.inv_mem hg₂)⟩ : ↥M) ∈ N.subgroupOf M := by
-    rw [k]
-    change (⟨g₁, hg₁⟩ * ⟨g₂, hg₂⟩ : ↥M) ∈ N.subgroupOf M ↔
-      (⟨g₁⁻¹, M.inv_mem hg₁⟩ * ⟨g₂⁻¹, M.inv_mem hg₂⟩ : ↥M) ∈ N.subgroupOf M
-    rw [k1, k2, i1, i2]
-  have he : ⁅g₁, g₂⁆ = g₁ * g₂ * (g₁⁻¹ * g₂⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [he]
-  exact mem_subgroupOf.mp hmem
-
-theorem centDer_le {G : Type*} [Group G] (X : Subgroup G) (t : G) :
-    centDer X t ≤ X ⊓ centralizer {t} :=
-  Subgroup.commutator_le_self _
 
 theorem autModel_top {T : Type*} [Group T] (hc : center T = ⊥)
     (hinn : ∀ α : MulAut T, ∃ g : T, α = MulAut.conj g) :
@@ -115,29 +51,9 @@ section MulAut
 
 variable {G : Type*} [Group G]
 
-theorem mulAut_mul_conj_mul_inv (β : MulAut G) (g : G) :
-    β * MulAut.conj g * β⁻¹ = MulAut.conj (β g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem conj_injective_of_center_eq_bot (hc : center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro x y hxy
-  have hmem : y⁻¹ * x ∈ center G := by
-    rw [mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut G => φ g) hxy
-    simp only [MulAut.conj_apply] at h
-    calc g * (y⁻¹ * x) = y⁻¹ * (y * g * y⁻¹) * y * y⁻¹ * x := by group
-      _ = y⁻¹ * (x * g * x⁻¹) * y * y⁻¹ * x := by rw [h]
-      _ = y⁻¹ * x * g := by group
-  rw [hc, mem_bot] at hmem
-  calc x = y * (y⁻¹ * x) := by group
-    _ = y := by rw [hmem, mul_one]
-
 theorem autModel_mulAut_of_center {X₀ : Type*} [Group X₀] (e : G ≃* X₀) (hc : center G = ⊥) :
     AutModel X₀ (MulAut G) (OuterAutomorphisms.inner G) := by
-  have hinj := conj_injective_of_center_eq_bot hc
+  have hinj := conj_injective_of_center_bot hc
   set φ : G ≃* OuterAutomorphisms.inner G := MonoidHom.ofInjective hinj with hφ
   have hφv : ∀ g : G, ((φ g : OuterAutomorphisms.inner G) : MulAut G) = MulAut.conj g :=
     fun g => rfl
@@ -150,13 +66,13 @@ theorem autModel_mulAut_of_center {X₀ : Type*} [Group X₀] (e : G ≃* X₀) 
     have h1 : β * MulAut.conj g * β⁻¹ = MulAut.conj g := by
       rw [← hc']
       group
-    rw [mulAut_mul_conj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hinj h1
   · refine ⟨(φ.trans α).trans φ.symm, fun x => ?_⟩
     obtain ⟨g, rfl⟩ := φ.surjective x
     have hβg : φ (((φ.trans α).trans φ.symm) g) = α (φ g) := by
       simp only [MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
-    rw [← hβg, hφv, hφv, mulAut_mul_conj_mul_inv]
+    rw [← hβg, hφv, hφv, Fischer.mul_conj_mul_inv]
 
 end MulAut
 
@@ -258,7 +174,7 @@ theorem fourProp_of_quasisimple {P : Subgroup W} (hq : CFSG.Open.IsQuasisimple �
     ⟨fun x hx g => by
       rw [mem_subgroupOf] at hx ⊢
       simpa using hNn g g.2 x hx⟩
-  rcases Quasisimple.normal_le_center_or_eq_top hq (N.subgroupOf P) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (N.subgroupOf P) with h | h
   · exfalso
     have hc := mem_center_iff.mp (h (show (⟨y, hNP hyN⟩ : ↥P) ∈ N.subgroupOf P from hyN))
       ⟨p, hpP⟩
@@ -334,7 +250,7 @@ theorem yWitness_of_isConj_mem {X : Subgroup W} (hX : X.Normal) {t₀ : W}
   have hmem : t₀ ∈ E.map σ.toMonoidHom :=
     ⟨g * t₀ * g⁻¹, ht, by simp [σ, mul_assoc]⟩
   have hw := h _ (isElemAbelian_map hE _) (by rwa [card_map_of_injective σ.injective]) hmem
-  rwa [← map_conj_eq_of_normal hX g⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective] at hw
+  rwa [← map_conj_of_normal hX g⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective] at hw
 
 theorem exists_mem_inf_ne_one_of_index_dvd_two {X : Subgroup W} (hX : X.Normal)
     (hidx : X.index ∣ 2) {E : Subgroup W} (hE4 : 4 ≤ Nat.card E) :
@@ -408,9 +324,6 @@ theorem yCensus_of_classes {X : Subgroup W} (hX : X.Normal) (P : W → Prop)
   obtain ⟨t, htE, t₀, ht₀, hconj⟩ := hE E hE2 hE4
   exact yWitness_of_isConj_mem hX (hrep t₀ ht₀) hE2 hE4 htE hconj
 
-theorem mul_comm_of_isElemAbelian {E : Subgroup W} (hE : IsElemAbelian 2 E) {a b : W}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
 theorem exists_orderOf_eq_two_of_isElemAbelian {E : Subgroup W} (hE : IsElemAbelian 2 E)
     (hE4 : 4 ≤ Nat.card E) : ∃ t ∈ E, orderOf t = 2 := by
   have : Finite ↥E := Nat.finite_of_card_ne_zero (by omega)
@@ -437,7 +350,7 @@ theorem yCensus_inner_of_derived {T : Type*} [Group T] [Finite T] {z : T} {C L :
     (hC : C = centralizer {z}) (hL : L = ⁅C, C⁆) (hperf : ⁅L, L⁆ = L) (h4 : FourProp L)
     (hfix : ∀ α : MulAut T, α * α = 1 → (∀ l ∈ L, α l = l) → α = 1 ∨ α = MulAut.conj z) :
     YCensus (OuterAutomorphisms.inner T) (fun _ => False) := by
-  have hinj := conj_injective_of_center_eq_bot hc
+  have hinj := conj_injective_of_center_bot hc
   set X := OuterAutomorphisms.inner T with hX
   have hz2 : z ^ 2 = 1 := hz ▸ pow_orderOf_eq_one z
   have hι2 : MulAut.conj z ^ 2 = 1 := by rw [← map_pow, hz2, map_one]
@@ -465,7 +378,7 @@ theorem yCensus_inner_of_derived {T : Type*} [Group T] [Finite T] {z : T} {C L :
       congrArg Subtype.val (hE.1.is_comm.comm ⟨β, hβE⟩ ⟨MulAut.conj z, hιE⟩)
     have hβfix : β z = z := by
       apply hinj
-      rw [← mulAut_mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
     have hβC : ∀ c, c ∈ C ↔ β c ∈ C := by
       intro c
       rw [hC, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
@@ -512,11 +425,11 @@ theorem yCensus_inner_of_derived {T : Type*} [Group T] [Finite T] {z : T} {C L :
       intro n
       constructor
       · rintro ⟨l, hl, rfl⟩
-        exact ⟨β l, (hβL l).mp hl, (mulAut_mul_conj_mul_inv β l).symm⟩
+        exact ⟨β l, (hβL l).mp hl, (Fischer.mul_conj_mul_inv β l).symm⟩
       · rintro ⟨l, hl, he⟩
         refine ⟨β⁻¹ l, (hβL _).mpr (by simpa using hl), ?_⟩
         have h1 : MulAut.conj (β⁻¹ l) = β⁻¹ * MulAut.conj l * β := by
-          simpa using (mulAut_mul_conj_mul_inv β⁻¹ l).symm
+          simpa using (Fischer.mul_conj_mul_inv β⁻¹ l).symm
         change MulAut.conj (β⁻¹ l) = n
         rw [h1]
         change MulAut.conj l = β * n * β⁻¹ at he
@@ -528,7 +441,7 @@ theorem yCensus_inner_of_derived {T : Type*} [Group T] [Finite T] {z : T} {C L :
         intro l hl
         apply hinj
         have h := mem_centralizer_iff.mp hc' (MulAut.conj l) ⟨l, hl, rfl⟩
-        rw [← mulAut_mul_conj_mul_inv, ← h, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h, mul_inv_cancel_right]
       have hβ2 : β * β = 1 := by rw [← sq]; exact hE.2 β hβE
       rcases hfix β hβ2 hfixL with h | h
       · exact hβz (h ▸ one_mem _)

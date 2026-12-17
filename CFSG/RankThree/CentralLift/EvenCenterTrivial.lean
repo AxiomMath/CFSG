@@ -5,6 +5,9 @@ public import CFSG.RankThree.Classical.EvenSurvivingScalarRank
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Orthogonal
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.RankOne
 
 public section
 
@@ -18,35 +21,11 @@ section Transport
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem isTwoLocal_map_of_mulEquiv {K : Subgroup G} (hK : CFSG.Assembly.IsTwoLocal K)
-    (e : G ≃* H) : CFSG.Assembly.IsTwoLocal (K.map e.toMonoidHom) := by
-  obtain ⟨P, hP, hP2, rfl⟩ := hK
-  refine ⟨P.map e.toMonoidHom, ?_, hP2.map _, Subgroup.map_equiv_normalizer_eq P e⟩
-  rwa [Ne, Subgroup.map_eq_bot_iff_of_injective P e.injective]
-
-theorem localRank_le_of_mulEquiv [Finite G] [Finite H] (e : G ≃* H) {p : ℕ} (hp : p.Prime) :
-    localRank p G ≤ localRank p H := by
-  apply csSup_le'
-  rintro _ ⟨K, hK, rfl⟩
-  calc CFSG.Assembly.pRank p K ≤ CFSG.Assembly.pRank p (K.map e.toMonoidHom) :=
-        CFSG.RankThreeEvenClassification.Helpers.pRank_le_map_of_injective p hp e.toMonoidHom
-          e.injective K
-    _ ≤ localRank p H :=
-        CFSG.RankThree.Classical.pRank_le_localRank hp.one_lt (isTwoLocal_map_of_mulEquiv hK e)
-
 end Transport
 
 section Scalar
 
 variable {p f n : ℕ} {L : Type} [Group L] [Finite L]
-
-theorem prime_dvd_card_of_isPGroup_of_ne_bot {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {Z : Subgroup G} (hZ : IsPGroup p Z) (hne : Z ≠ ⊥) : p ∣ Nat.card Z := by
-  obtain ⟨k, hk⟩ := hZ.exists_card_eq
-  rcases k with _ | k
-  · exact absurd (Subgroup.eq_bot_of_card_eq _ (by rw [hk, pow_zero])) hne
-  · rw [hk]
-    exact dvd_pow_self p (Nat.succ_ne_zero k)
 
 theorem even_linear_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 : 3 < p)
     (hL : CFSG.IsQuasisimple L) (hZ : IsPGroup p (Subgroup.center L)) (hloc : localRank p L ≤ 2)
@@ -74,7 +53,7 @@ theorem even_linear_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 : 
       rw [Nat.card_congr ψ.toEquiv]
       rfl
     rw [← h1, hηker]
-    exact prime_dvd_card_of_isPGroup_of_ne_bot hZ hne
+    exact dvd_card_of_isPGroup hZ hne
   set ι := specialLinearGroupEquivStatedSL n K
   have hscal : (scalars n K).map ι.toMonoidHom =
       (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) := by
@@ -102,7 +81,7 @@ theorem even_unitary_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 :
   have h : UnitaryFieldData 2 f K := ⟨Nat.prime_two, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   let η : L →* StatedProj (StatedSU n (2 ^ f) K) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
-  have hηker : η.ker = Subgroup.center L := CFSG.LieType.Steinberg.ker_comp_mk' _ e
+  have hηker : η.ker = Subgroup.center L := ker_mulEquiv_comp_mk _ e
   have : Group.IsPerfect L := hL.1
   obtain ⟨⟨φ, hφ, -⟩, hprop⟩ := even_field_unitary_perfect_central_large_prime_scalar_cover hp hp3
     h hn η (e.surjective.comp (QuotientGroup.mk'_surjective _)) hηker.le
@@ -116,7 +95,7 @@ theorem even_unitary_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 :
       rw [Nat.card_congr ψ.toEquiv]
       rfl
     rw [← h1, hηker]
-    exact prime_dvd_card_of_isPGroup_of_ne_bot hZ hne
+    exact dvd_card_of_isPGroup hZ hne
   obtain ⟨-, -, -, hrank, h3⟩ := CFSG.RankThree.Classical.even_unitary_surviving_scalar_local_rank
     hp hp3 h hn φ.ker hker hpB
   have hrank' : n - 2 ≤ localRank p (StatedSU n (2 ^ f) K ⧸ φ.ker) := hrank

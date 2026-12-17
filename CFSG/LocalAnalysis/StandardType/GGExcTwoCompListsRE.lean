@@ -202,9 +202,6 @@ private theorem ltqRe_eq_top_of_central
   rw [hperf] at hcomm
   exact top_le_iff.mp hcomm
 
-private theorem ltqRe_lambda2_E6 : LargeEvenInLambda2 ⟨.E6, 0, 1⟩ := by
-  simp [LargeEvenInLambda2]
-
 private theorem ltqRe_lambda2_twE6 : LargeEvenInLambda2 ⟨.twE6, 0, 1⟩ := by
   simp [LargeEvenInLambda2]
 
@@ -265,7 +262,7 @@ theorem ggE6TwoThreeComp_of_K0RE
     (h : GGK0CompRE) : GGE6TwoThreeComp :=
   ltqRe_assembly (lab := ⟨.E6, 0, 1⟩)
     (S := fun l : LargeEvenLabel => l ∈ ([⟨.A, 5, 1⟩, ⟨.twD, 4, 1⟩, ⟨.A, 2, 2⟩] : List LargeEvenLabel))
-    ltqRe_lambda2_E6 ltqRe_re_E6 ltqRe_card_E6 (by decide +kernel)
+    largeEvenInLambda2_e6 ltqRe_re_E6 ltqRe_card_E6 (by decide +kernel)
     (fun D hV o ho hqs => ltqRe_E6_false_table D (ltqRe_mem_E6_false hV) o ho hqs) h
 
 theorem ggTwE6TwoThreeComp_of_K0RE

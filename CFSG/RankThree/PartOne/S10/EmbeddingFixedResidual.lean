@@ -7,6 +7,7 @@ import CFSG.GroupTheory.SolvableHallNodes
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuotientKernelMonotonicity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,22 +51,6 @@ theorem eq_of_perfect_le_of_mem_thetaComponentsAt [Finite G] {p : ℕ} (hp : p.P
   have heq := theta_component_eq_of_perfect_le hp hX' hJ' hV' hVp'
     (Subgroup.subgroupOf_mono C hVX) (Subgroup.subgroupOf_mono C hVJ)
   rw [← Subgroup.map_subgroupOf_eq_of_le hXC, ← Subgroup.map_subgroupOf_eq_of_le hJC, heq]
-
-theorem centralizer_ne_top_of_simple [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
-    {a : G} (ha : a ≠ 1) : Subgroup.centralizer ({a} : Set G) ≠ ⊤ := by
-  intro htop
-  have hz : a ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g => by
-    have : g ∈ Subgroup.centralizer ({a} : Set G) := htop ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp this
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact ha (Subgroup.mem_bot.mp (h ▸ hz))
-  · obtain ⟨x, y, hxy⟩ := hnonab
-    exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top x) y).symm
-
-theorem orderOf_eq_of_isElementaryAbelian {p : ℕ} (hp : p.Prime) {A : Subgroup G}
-    [IsElementaryAbelian p A] {a : G} (haA : a ∈ A) (ha1 : a ≠ 1) : orderOf a = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact orderOf_eq_prime (elemPow_eq_one_of_isElementaryAbelian a haA) ha1
 
 theorem commute_mem_centralizer {a c : G} (h : c * a = a * c) :
     c ∈ Subgroup.centralizer ({a} : Set G) :=
@@ -181,7 +166,7 @@ theorem fixed_residual_ambient [Finite G] (hp : p.Prime) {c a : G} (hac : c * a 
   have hCD : (Subgroup.centralizer (Subgroup.zpowers a₀ : Set H₀)).map H₀.subtype =
       H₀ ⊓ Subgroup.centralizer ({a} : Set G) := by
     rw [← centralizer_singleton_eq_centralizer_zpowers]
-    exact map_subtype_centralizer_singleton H₀ a₀
+    exact map_subtype_centralizer H₀ a₀
   have hW₀CD : (W₀ ⊓ Subgroup.centralizer (Subgroup.zpowers a₀ : Set H₀)).map H₀.subtype =
       W ⊓ Subgroup.centralizer ({a} : Set G) := by
     rw [Subgroup.map_inf_eq _ _ H₀.subtype H₀.subtype_injective, hW₀map, hCD, ← inf_assoc,
@@ -197,7 +182,7 @@ theorem fixed_residual_ambient [Finite G] (hp : p.Prime) {c a : G} (hac : c * a 
     have hZ : (Subgroup.centralizer (Subgroup.zpowers a₀ : Set H₀)).map H₀.subtype =
         (Subgroup.centralizer ({c'} : Set (Subgroup.centralizer ({a} : Set G)))).map
           (Subgroup.centralizer ({a} : Set G)).subtype := by
-      rw [hCD, map_subtype_centralizer_singleton, inf_comm]
+      rw [hCD, map_subtype_centralizer, inf_comm]
     obtain ⟨T₂, hT₂, hT₂eq⟩ := exists_mem_thetaComponents_of_map_eq hp hZ hmem
     refine ⟨_, ⟨T₂, hT₂, rfl⟩, ?_⟩
     rw [hT₂eq, Subgroup.map_subgroupOf_eq_of_le hle, hP₀]
@@ -296,11 +281,6 @@ theorem not_isSolvable_inf_centralizer [Finite G] (hp : p.Prime) {L M : Subgroup
   have := LocalCores.isQuasisimple_nontrivial hq
   have := hq.1
   exact Group.IsPerfect.not_isSolvable _ hsolQ
-
-theorem isPerfect_inSubgroup_perfectResidual [Finite G] (X : Subgroup G) :
-    Group.IsPerfect (inSubgroup perfectResidual X) := by
-  have := (perfect_residual_characterization (G := X)).2.2.1
-  exact Group.IsPerfect.map X.subtype
 
 theorem ne_bot_inSubgroup_perfectResidual_of_not_isSolvable [Finite G] {X : Subgroup G}
     (h : ¬ Group.IsSolvable X) : inSubgroup perfectResidual X ≠ ⊥ := fun hbot =>

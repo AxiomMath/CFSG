@@ -87,7 +87,7 @@ theorem psp4Facts : PSp4Facts := by
   intro G _ _ E q hq hq5 hE
   obtain ⟨F, hF, hfin, hqF, ⟨e⟩⟩ := hE
   have hFodd : Odd (Nat.card F) := hqF ▸ hq
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hFodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hFodd
   have h4 : 4 ≤ Nat.card F := by omega
   refine ⟨?_, ?_⟩
   ·

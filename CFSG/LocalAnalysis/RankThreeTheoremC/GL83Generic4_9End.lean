@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9End2
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9End3
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem gen49e_core {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
       ¬ normalizer (Y' : Set G) ≤ M → Nat.card Y' ≤ Nat.card Y) : False := by
   have hp' : p.Prime := Fact.out
   set H := normalizer (Y : Set G) with hH
-  have hYcop : Nat.Coprime p (Nat.card Y) := gen49e_coprime_card_two hp' hp hY2
+  have hYcop : Nat.Coprime p (Nat.card Y) := coprime_card_of_isPGroup_two hp' hp hY2
   have hYMle : Y ≤ M := hinv Y ((Nat.Prime.coprime_iff_not_dvd hp').mp hYcop) hRY
   have hHtop : H ≠ ⊤ := hproper Y hY0 hY2
   have hrank : CFSG.Open.pRank p H ≤ 2 := by
@@ -44,7 +45,7 @@ theorem gen49e_core {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
   have hXnorm : H ≤ normalizer (X : Set G) := (normal_subgroupOf_iff_le_normalizer hXH).mp hXn
   have hRp : IsPGroup p R := IsPGroup.of_card hRc
   have he := gen49e_inf_le hp hT2 hNT hRM hRp hxR hfpf hY0 hY2 hRY hmax hDM hXH hXnorm hXc hXM
-  have hTY : T ≤ Y := gen49e_le_of_inf_le hT2 hY2 (hNT ▸ hYMle) he
+  have hTY : T ≤ Y := le_of_inf_normalizer_le hT2 hY2 (hNT ▸ hYMle) he
   have hxT : x ∈ normalizer (T : Set G) := hNT ▸ hRM hxR
   have hCH := gen49e_centralizer_le hxT hfpf hTY (hcomm Y hY2 hYMle hRY)
   have hxord : orderOf x = p := orderOf_eq_prime (hRe.2 x hxR) hx1

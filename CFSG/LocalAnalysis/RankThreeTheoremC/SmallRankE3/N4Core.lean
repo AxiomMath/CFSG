@@ -230,7 +230,7 @@ theorem n4_exists_kgData3Pre (hKF : KFact64iiL) {p : ℕ} {P : Sylow p G} {M : S
   have hp2 : p ≠ 2 := sigmaA_odd p hsit.mem_sigmaA
   have hPM : (P : Subgroup G) ≤ M :=
     (sylow_le_of_isCoreMaxLocal hS hsit.mem_sigmaA hsit.isCoreMaxLocal).1
-  have hHtop : H ≠ ⊤ := n4_isTwoLocal_ne_top hS hopt.ext.pair.isTwoLocal
+  have hHtop : H ≠ ⊤ := TenThirteen.SolvThree.ne_top_of_isTwoLocal hS hopt.ext.pair.isTwoLocal
   have hcat : ∀ X : Subgroup G, X ≤ H → CFSG.AGLEmbedding.CatalogSimpleSections ↥X := fun X hXH =>
     CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper X
       (fun h => hHtop (top_le_iff.mp (h ▸ hXH)))

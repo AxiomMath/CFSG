@@ -16,6 +16,7 @@ import CFSG.LargeExtraspecial.OfFStar
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
 import CFSG.LocalAnalysis.GLTheoremA.PartI.I1412
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -54,11 +55,6 @@ theorem qtwoDU5_center_eq_bot (hF0 : Nat.card F0 = 4) {n : ℕ} (hn : 3 ≤ n) (
   simp
 
 omit [Finite F0] [CharP F0 2] in
-private theorem qtwoDU5_pow_val_add {ω : F0ˣ} (hω : orderOf ω = 3) (a b : ZMod 3) :
-    ω ^ (a + b).val = ω ^ a.val * ω ^ b.val := by
-  rw [← pow_add, pow_inj_mod, hω, ZMod.val_add, Nat.mod_mod]
-
-omit [Finite F0] [CharP F0 2] in
 private theorem qtwoDU5_prod_pow_val {ω : F0ˣ} (hω : orderOf ω = 3) (a : Fin 5 → ZMod 3) :
     ∏ i, ω ^ (a i).val = ω ^ (∑ i, a i).val := by
   rw [Finset.prod_pow_eq_pow_sum, pow_inj_mod, hω]
@@ -67,18 +63,12 @@ private theorem qtwoDU5_prod_pow_val {ω : F0ˣ} (hω : orderOf ω = 3) (a : Fin
     simp
   rw [← h, ZMod.val_natCast, Nat.mod_mod]
 
-omit [Finite F0] [CharP F0 2] in
-private theorem qtwoDU5_pow_val_inj {ω : F0ˣ} (hω : orderOf ω = 3) {a b : ZMod 3}
-    (h : ω ^ a.val = ω ^ b.val) : a = b := by
-  rw [pow_inj_mod, hω, Nat.mod_eq_of_lt (ZMod.val_lt a), Nat.mod_eq_of_lt (ZMod.val_lt b)] at h
-  exact ZMod.val_injective 3 h
-
 theorem qtwoDU5_fixed_isSolvable (hF0 : Nat.card F0 = 4) {ω : F0ˣ} (hω : orderOf ω = 3)
     (v : Fin 5 → ZMod 3) (hcnt : ∀ k : ZMod 3, (Finset.univ.filter fun i => v i = k).card ≤ 3) :
     Group.IsSolvable ↥(fixedGroup (qtwoDB39_conjAut hF0 (fun i => ω ^ (v i).val))) := by
   classical
-  obtain ⟨φ⟩ := CFSG.GH74.Generic.S3.exists_ringEquiv_of_card_eq (K := F0)
-    (F := CFSG.Fischer.F4) (by rw [hF0, Nat.card_eq_fintype_card, CFSG.Fischer.F4.card])
+  obtain ⟨φ⟩ := nonempty_ringEquiv_of_card (F := F0)
+    (G := CFSG.Fischer.F4) (by rw [hF0, Nat.card_eq_fintype_card, CFSG.Fischer.F4.card])
   have hF : Nat.card F0 = (2 ^ 1) ^ 2 := by rw [hF0]; norm_num
   set δ := qtwoDB39_conjAut hF0 (fun i => ω ^ (v i).val) with hδ
   set k : ZMod 3 := ∑ i, v i with hk
@@ -90,7 +80,7 @@ theorem qtwoDU5_fixed_isSolvable (hF0 : Nat.card F0 = 4) {ω : F0ˣ} (hω : orde
     decide
   have hw0 : qTwoChartTwoThree_diag w ∈
       CFSG.LieType.Universal.Unitary.SUid (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1) 5 := by
-    refine CFSG.LieType.Universal.Unitary.mem_SUid.mpr ⟨?_, qtwoDB39_diag_conjTr_mul hF0 w⟩
+    refine CFSG.LieType.Universal.Unitary.mem_SUid.mpr ⟨?_, qTwoChartTwoThree_diag_conjTr_mul hF0 w⟩
     change (Matrix.diagonal fun i => (w i : F0)).det = 1
     rw [Matrix.det_diagonal, ← Units.coe_prod, hw, qtwoDU5_prod_pow_val hω, hsum]
     simp
@@ -133,7 +123,7 @@ theorem qtwoDU5_fixed_isSolvable (hF0 : Nat.card F0 = 4) {ω : F0ˣ} (hω : orde
       rw [← Matrix.diagonal_smul]
       congr 1
       funext i
-      simp only [hw, qtwoDU5_pow_val_add hω, Units.val_mul, Pi.smul_apply, smul_eq_mul]
+      simp only [hw, ggQTUca_pow_add hω, Units.val_mul, Pi.smul_apply, smul_eq_mul]
       ring
     change (Matrix.diagonal fun i => (w i : F0)) * ((u : GL (Fin 5) F0) : Matrix _ _ F0) =
       ((u : GL (Fin 5) F0) : Matrix _ _ F0) * Matrix.diagonal fun i => (w i : F0)

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenBN.U5.LinSec43OutGen
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTables
 public import CFSG.RankThree.GF2n.Smith81.TiRecognition
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -127,7 +128,7 @@ theorem descendAut_injective_of_two_le {K : Type} [Field K] [Finite K] (hn : 2 �
         exact h4
       obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := Finset.univ) hcard
       exact CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨s, hs⟩
-    · exact CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect h3
+    · exact ClassicalModels.specialLinear_isPerfect_of_three_le h3
   have : Group.IsPerfect (SpecialLinearGroup (Fin n) K) := hperf
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro e he
@@ -209,8 +210,8 @@ private theorem factorization_ker_le_of_dvd {k c f n : ℕ}
   have hb : 2 ^ (f * (2 * n + 1)) * (c * (2 ^ f - 1)) ≠ 0 := mul_ne_zero hpow hcq
   have hk0 : k ≠ 0 := fun h0 => hb (Nat.eq_zero_of_zero_dvd (h0 ▸ hk))
   have h := (Nat.factorization_le_iff_dvd hk0 hb).mpr hk 2
-  rw [Nat.factorization_mul hpow hcq, Finsupp.add_apply,
-    Nat.factorization_mul hc0 hm1, Finsupp.add_apply,
+  rw [Nat.factorization_mul hpow hcq, add_apply,
+    Nat.factorization_mul hc0 hm1, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd] at h
   omega
@@ -227,10 +228,10 @@ private theorem factorization_range_le_of_dvd {k f n : ℕ}
     mul_ne_zero hOut0 hS0
   have hk0 : k ≠ 0 := fun h0 => hb (Nat.eq_zero_of_zero_dvd (h0 ▸ hk))
   have h := (Nat.factorization_le_iff_dvd hk0 hb).mpr hk 2
-  rw [Nat.factorization_mul hOut0 hS0, Finsupp.add_apply,
+  rw [Nat.factorization_mul hOut0 hS0, add_apply,
     Nat.factorization_mul (mul_ne_zero (by norm_num) (by omega)) hd0,
-    Finsupp.add_apply, Nat.factorization_mul (by norm_num) (by omega),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+    add_apply, Nat.factorization_mul (by norm_num) (by omega),
+    add_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd hdodd, add_zero,
     factorization_ordSL_two hf1] at h
   omega
@@ -346,7 +347,7 @@ theorem factorization_card_H0_le_of_centDvdN (hc : Ctx M Q Z B) (hS : LinSetup M
     factorization_range_le_of_dvd (hrdvd.trans (mul_dvd_mul hOut hT)) hOut0 hS0 hd0 hdodd hf1
   have hv : (Nat.card Ψ.ker * Nat.card Ψ.range).factorization 2 =
       (Nat.card Ψ.ker).factorization 2 + (Nat.card Ψ.range).factorization 2 := by
-    rw [Nat.factorization_mul hker0 hran0, Finsupp.add_apply]
+    rw [Nat.factorization_mul hker0 hran0, add_apply]
   rw [← hcard, hv]
   omega
 
@@ -364,7 +365,7 @@ theorem factorization_card_le_lin_of_centDvdN (hc : Ctx M Q Z B)
   have hr0 : (H0 M Z).relIndex M ≠ 0 := fun h0 => by
     rw [h0, zero_mul] at hrel
     exact Nat.card_pos.ne' hrel.symm
-  rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', Finsupp.add_apply]
+  rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', add_apply]
   omega
 
 end CFSG.RankThree.GF2n.Smith81.Insp

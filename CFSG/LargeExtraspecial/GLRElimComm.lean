@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.GLRElimPhi
 public import CFSG.LargeExtraspecial.GLRElimSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,25 +15,6 @@ open Subgroup Module CFSG.GH74.GLS.Bg.Thompson
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_closure_of_commute {s : Set G} (hcomm : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a)
-    (hsq : ∀ a ∈ s, a * a = 1) : IsPGroup 2 (closure s) := by
-  have hc := Subgroup.isMulCommutative_closure (k := s) fun a ha b hb _ => hcomm a ha b hb
-  have key : ∀ x ∈ closure s, x * x = 1 := by
-    intro x hx
-    induction hx using closure_induction with
-    | mem x hx => exact hsq x hx
-    | one => exact mul_one 1
-    | mul x y hx hy ihx ihy =>
-      have hxy : x * y = y * x :=
-        congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : closure s) ⟨y, hy⟩)
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [hxy]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [ihx, ihy, mul_one]
-    | inv x _ ihx => rw [← mul_inv_rev, ihx, inv_one]
-  intro g
-  exact ⟨1, Subtype.ext (by rw [pow_one, pow_two]; exact key g g.2)⟩
 
 variable [Finite G] {S : Setting G} {C : Config S}
 

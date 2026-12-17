@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.GMS.Facts.Co1Local
 public import CFSG.Sporadic.Co1.Module.Forms
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -108,9 +109,6 @@ theorem exists_bil₀_eq
 
 theorem neg_eq_self (w : Fin 24 → ZMod 2) : -w = w := neg_eq_of_add_eq_zero_right (vec_add_self w)
 
-theorem sub_eq_add (a b : Fin 24 → ZMod 2) : a - b = a + b := by
-  rw [sub_eq_add_neg, neg_eq_self]
-
 theorem co1Act_co1Act_of_mul_self_eq_one {g : Co1} (hg : g * g = 1) (v : Fin 24 → ZMod 2) :
     co1Act g (co1Act g v) = v := by
   have h := congrArg (fun m : Module.End (ZMod 2) (Fin 24 → ZMod 2) => m v) (map_mul co1Act g g)
@@ -125,7 +123,7 @@ theorem exists_add_eq_of_forall_bil₀_eq_zero
   let T : (Fin 24 → ZMod 2) →ₗ[ZMod 2] (Fin 24 → ZMod 2) := co1Act g - LinearMap.id
   have hT : ∀ x, T x = co1Act g x + x := fun x => by
     simp only [T, LinearMap.sub_apply, LinearMap.id_apply]
-    exact sub_eq_add _ _
+    exact sub_eq_add2 _ _
   have hnot : u ∉ LinearMap.range T := by
     rintro ⟨w, hw⟩
     exact hne w (by rw [← hw, hT])

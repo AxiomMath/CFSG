@@ -147,7 +147,7 @@ theorem sq_eq_one_of_commute_orbitGroups_two
       · exact ⟨4, by funext i; fin_cases i <;> rfl⟩
     obtain ⟨i, hi⟩ := hj'
     have h := hχb _ (Or.inl ⟨i, hi⟩)
-    rwa [rootChar_single'] at h
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
   have hb1 : b (e6Node 1) ^ 2 = 1 := by
     have h := hχb hiE6 (Or.inr rfl)
     have h' := (rootChar_E6 b hiE6).symm.trans h

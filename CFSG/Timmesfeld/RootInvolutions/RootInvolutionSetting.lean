@@ -135,3 +135,109 @@ structure Context (A Abar S₀ B : Subgroup G) (s : G) : Prop where
 end Section5
 
 end CFSG.Timmesfeld.RootInvolutions
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Abar : Subgroup G} {s : G}
+
+omit [Finite G] in
+public theorem sa_conj_Abar0_le_N : conjSubgroup s (Section3.Abar0 A Abar) ≤ Section3.N A Abar s := by
+  unfold Section3.N
+  exact le_sup_right
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Abar : Subgroup G} {s : G}
+
+omit [Finite G] in
+public theorem sa_Abar0_le_N : Section3.Abar0 A Abar ≤ Section3.N A Abar s := by
+  unfold Section3.N
+  exact le_sup_right.trans le_sup_left
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Abar : Subgroup G} {s : G}
+
+omit [Finite G] in
+public theorem sa_A0_le_N : Section3.A0 A Abar ≤ Section3.N A Abar s := by
+  unfold Section3.N
+  exact le_sup_left.trans le_sup_left
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Abar : Subgroup G} {s : G}
+
+omit [Finite G] in
+public theorem sa_conj_Abar_le_Y : conjSubgroup s Abar ≤ Section3.Y A Abar s := by
+  unfold Section3.Y
+  exact le_sup_right
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec41_mem_D {A Abar : Subgroup G} {s t : G} :
+    t ∈ Section4.D A Abar s ↔
+      ∃ y ∈ Section3.Y A Abar s, ∃ a ∈ A, a ∉ Section3.A0 A Abar ∧ t = y * a * y⁻¹ := by
+  unfold Section4.D
+  exact Iff.rfl
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Abar : Subgroup G} {s : G}
+
+omit [Finite G] in
+public theorem sa_Abar_le_Y : Abar ≤ Section3.Y A Abar s := by
+  unfold Section3.Y
+  exact le_sup_right.trans le_sup_left
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Abar : Subgroup G} {s : G}
+
+omit [Finite G] in
+public theorem sa_A_le_Y : A ≤ Section3.Y A Abar s := by
+  unfold Section3.Y
+  exact le_sup_left.trans le_sup_left
+
+end CFSG.RankThree.GF2n.Tim77

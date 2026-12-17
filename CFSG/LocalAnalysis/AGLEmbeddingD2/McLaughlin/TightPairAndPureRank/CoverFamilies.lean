@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeSL
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeSp
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeSpin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeSpinMinus
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +30,7 @@ theorem rankOne_six_of_sl2 {i : Fin D.rank} {k : Type} [Field k] [Finite k] [Cha
       ∃ a ∈ rankOne D.rootGroup i, ∃ b ∈ rankOne D.rootGroup i, a * b ≠ b * a := by
   have hrange := rankOne_eq_range_of_sl2 hx hU hL
   refine ⟨?_, ?_⟩
-  · rw [hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, card_sl2, hk]
+  · rw [hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, card_specialLinearGroup_two, hk]
     norm_num
   · refine ⟨ρ (sl2Upper (1 : k) * sl2Lower 1), hrange ▸ ⟨_, rfl⟩, ρ (sl2Upper 1),
       hrange ▸ ⟨_, rfl⟩, fun h => ?_⟩
@@ -192,7 +194,7 @@ theorem CoverCtx.false_su_two (ctx : CoverCtx L S₀ A₁ A₂) (hF : Nat.card F
   have h := borelQuotient_su hF (by omega) ζ hζ e
   have hk : 0 + 1 < n / 2 := by omega
   exact ctx.false_of_node h (hasOrderThree_su hF (⟨0, by omega⟩ : Fin (n / 2)))
-    (commutator_eq_self_of_isPerfect (su_short_isPerfect hF (k := ⟨0, by omega⟩) hk))
+    (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF (k := ⟨0, by omega⟩) hk))
 
 end SU
 

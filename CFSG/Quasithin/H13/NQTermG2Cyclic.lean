@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQTermCommonSylow
 public import CFSG.Quasithin.SteinbergCDEvenOrdinaryThreeFreeBorel
 public import CFSG.LieType.Chevalley.NoncentralNormalSolvable
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -72,7 +74,7 @@ theorem even_G2_common_sylow_odd_subgroup_normalizer_action_is_cyclic
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (adjointGroup .G2 k) P₀ U
   have hUc : (U : Subgroup (adjointGroup .G2 k)) =
       ((posUnipotent .G2 k).subgroupOf (adjointGroup .G2 k)).map (MulAut.conj c).toMonoidHom := by
-    rw [← hc, coe_smul_sylow_eq_map, hP₀]
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hP₀]
   have hdat := (threeFreeBorelDatum_adjoint .G2 k).map (MulAut.conj c)
   rw [← hUc] at hdat
   obtain ⟨-, -, hcomm, hfix⟩ := hdat.commute_of_permutable A hAodd hA3 hAU
@@ -80,7 +82,7 @@ theorem even_G2_common_sylow_odd_subgroup_normalizer_action_is_cyclic
       (MulAut.conj : adjointGroup .G2 k →* MulAut (adjointGroup .G2 k)).range,
         ∀ a ∈ A, α a = a := by
     rintro α ⟨hαΓ, g, rfl⟩ a ha
-    exact hfix g (mem_normalizer_of_map_conj_eq hαΓ.2) (mem_normalizer_of_map_conj_eq hαΓ.1) a ha
+    exact hfix g (mem_normalizer_of_map_conj_eq' hαΓ.2) (mem_normalizer_of_map_conj_eq' hαΓ.1) a ha
   refine ⟨hcomm, hinner, ?_⟩
   obtain ⟨Θ, -, -, hΘker, -⟩ :=
     (ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form hf k hk).2

@@ -15,7 +15,7 @@ universe u v w
 
 private theorem aux_exists_algHom_ker_eq (k : Type u) [Field k] [IsAlgClosed k]
     (A : Type v) [CommRing A] [Algebra k A] [Algebra.FiniteType k A]
-    (m : Ideal A) [m.IsMaximal] : ∃ x : A →ₐ[k] k, RingHom.ker x = m := by
+    (m : Ideal A) [m.IsMaximal] : ∃ x : A →ₐ[k] k, RingHom.ker x.toRingHom = m := by
   let : Field (A ⧸ m) := Ideal.Quotient.field m
   have : Algebra.FiniteType k (A ⧸ m) :=
     Algebra.FiniteType.trans (S := A) inferInstance inferInstance
@@ -26,7 +26,8 @@ private theorem aux_exists_algHom_ker_eq (k : Type u) [Field k] [IsAlgClosed k]
   let e : k ≃ₐ[k] (A ⧸ m) := AlgEquiv.ofBijective (Algebra.ofId k (A ⧸ m)) hbij
   refine ⟨e.symm.toAlgHom.comp (Ideal.Quotient.mkₐ k m), ?_⟩
   ext a
-  simp only [RingHom.mem_ker, AlgHom.coe_comp, Function.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
+  simp only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.coe_comp,
+    Function.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
   constructor
   · intro h
     rw [← Ideal.Quotient.eq_zero_iff_mem]

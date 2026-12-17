@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Act
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,7 +38,7 @@ noncomputable def rhoEquiv (c : K) : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 �
         by group]
     exact hadd _ hca _ hcb
   map_smul' r u := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul, ← psi_one hadd,
         act_psi hadd hsurj hker (hK c.2).1 (hK c.2).2 Q.one_mem, mul_one, mul_inv_cancel]
     · rw [one_smul, RingHom.id_apply, one_smul]
@@ -76,8 +77,8 @@ theorem rho_mem_orthogonalGroup (hsq : ∀ a ∈ Q, qMinus (ψ a) = 0 ↔ a * a 
       rw [h]
       group
   have key := (hsq _ hca).trans (h3.trans (hsq a ha).symm)
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (qMinus (ψ a)) with h | h <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+  rcases zmod2_cases (qMinus (ψ a)) with h | h <;>
+    rcases zmod2_cases
       (qMinus (ψ ((c : G) * a * (c : G)⁻¹))) with h' | h'
   · rw [h, h']
   · exact absurd (key.mpr h) (by rw [h']; exact one_ne_zero)

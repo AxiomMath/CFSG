@@ -4,6 +4,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Definitions
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -28,7 +34,7 @@ namespace CFSG.GorensteinWalter
 
 open Glauberman
 
-private theorem exists_qd_parameters {p : ℕ} [Fact p.Prime] :
+public theorem exists_qd_parameters {p : ℕ} [Fact p.Prime] :
     ∃ a b : ZMod p, a ^ 2 + b ^ 2 = -1 := by
   rcases Nat.sq_add_sq_zmodEq p (-1) with ⟨a, b, _ha, _hb, hab⟩
   refine ⟨(a : ZMod p), (b : ZMod p), ?_⟩
@@ -77,22 +83,6 @@ private lemma qi_mul_qj {p : ℕ} [Fact p.Prime]
   fin_cases i <;> fin_cases j <;>
     simp [qi, qj, Matrix.mul_apply, Fin.sum_univ_two]
 
-private lemma neg_one_ne_one_qdSL {p : ℕ} [Fact p.Prime]
-    (hpodd : p ≠ 2) : -(1 : qdSL p) ≠ 1 := by
-  intro h
-  have hentry := congrArg
-    (fun A : qdSL p => (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0) h
-  have hz : (-1 : ZMod p) = 1 := by simpa using hentry
-  have htwo : (2 : ZMod p) = 0 := by
-    calc
-      (2 : ZMod p) = 1 + 1 := by norm_num
-      _ = -1 + 1 := by rw [hz]
-      _ = 0 := neg_add_cancel 1
-  have hpdiv : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp htwo
-  rcases (Nat.dvd_prime Nat.prime_two).mp hpdiv with hp1 | hp2
-  · exact (Fact.out : p.Prime).ne_one hp1
-  · exact hpodd hp2
-
 private lemma qi_inv {p : ℕ} [Fact p.Prime] :
     (qi (p := p))⁻¹ = -qi := by
   apply inv_eq_of_mul_eq_one_right
@@ -127,91 +117,6 @@ private lemma qi_order {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) :
       _ = (-(1 : qdSL p)) ^ 2 := by rw [qi_sq]
       _ = 1 := by simp
 
-private lemma pow_val_add_eq {D : Type*} [Group D] [Finite D]
-    {ρ : D} {n : ℕ} (hn : orderOf ρ = n)
-    (i j : ZMod n) : ρ ^ ((i + j).val) = ρ ^ i.val * ρ ^ j.val := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hcong : (i.val + j.val) % n ≡ i.val + j.val [MOD n] :=
-    Nat.mod_modEq (i.val + j.val) n
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  calc
-    ρ ^ ((i + j).val) = ρ ^ ((i.val + j.val) % n) := by
-      rw [ZMod.val_add (n := n) i j]
-    _ = ρ ^ (i.val + j.val) := pow_eq_pow_of_modEq hcong hx
-    _ = ρ ^ i.val * ρ ^ j.val := by rw [pow_add]
-
-private lemma pow_val_sub_zpow {D : Type*} [Group D] [Finite D]
-    {ρ : D} {n : ℕ} (hn : orderOf ρ = n)
-    (i j : ZMod n) : ρ ^ ((j - i).val) = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hji : (i + (j - i) : ZMod n) = j := by
-    simp [sub_eq_add_neg]
-  have hval : j.val = (i.val + (j - i).val) % n := by
-    calc
-      j.val = (i + (j - i) : ZMod n).val := by rw [hji]
-      _ = (i.val + (j - i).val) % n := ZMod.val_add (n := n) i (j - i)
-  have hcong : j.val ≡ i.val + (j - i).val [MOD n] := by
-    rw [hval]
-    exact Nat.mod_modEq _ _
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  have hp : ρ ^ j.val = ρ ^ i.val * ρ ^ ((j - i).val) := by
-    calc
-      ρ ^ j.val = ρ ^ (i.val + (j - i).val) :=
-        pow_eq_pow_of_modEq hcong hx
-      _ = ρ ^ i.val * ρ ^ ((j - i).val) := by rw [pow_add]
-  calc
-    ρ ^ ((j - i).val) = (ρ ^ i.val)⁻¹ * ρ ^ j.val := by rw [hp]; group
-    _ = ρ ^ (-(i.val : ℤ)) * ρ ^ (j.val : ℤ) := by
-      rw [← zpow_natCast (a := ρ) (n := i.val),
-        ← zpow_neg (a := ρ) (n := (i.val : ℤ)),
-        ← zpow_natCast (a := ρ) (n := j.val)]
-    _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-      rw [← zpow_add]
-      congr 1
-      ring
-
-private lemma rel_zpow_mul {D : Type*} [Group D] {ρ σ : D}
-    (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    σ * ρ ^ t = ρ ^ (-(t : ℤ)) * σ := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      have h' : σ * ρ = ρ⁻¹ * σ := by
-        simpa [mul_assoc] using congrArg (fun x : D => x * σ) hrel
-      calc
-        σ * ρ ^ (t + 1) = σ * (ρ ^ t * ρ) := by rw [pow_succ]
-        _ = (σ * ρ ^ t) * ρ := by rw [mul_assoc]
-        _ = (ρ ^ (-(t : ℤ)) * σ) * ρ := by rw [ih]
-        _ = ρ ^ (-(t : ℤ)) * (σ * ρ) := by rw [mul_assoc]
-        _ = ρ ^ (-(t : ℤ)) * (ρ⁻¹ * σ) := by rw [h']
-        _ = (ρ ^ (-(t : ℤ)) * ρ⁻¹) * σ := by rw [mul_assoc]
-        _ = ρ ^ (-((t + 1 : ℕ) : ℤ)) * σ := by
-          rw [← zpow_neg_one ρ, ← zpow_add]
-          exact congrArg (fun e : ℤ => ρ ^ e * σ) (by omega)
-
-private lemma pow_mul_rel {D : Type*} [Group D] {ρ σ : D}
-    (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    ρ ^ t * σ = σ * ρ ^ (-(t : ℤ)) := by
-  have hconjInv : σ * ρ⁻¹ * σ⁻¹ = ρ := by
-    have h := congrArg Inv.inv hrel
-    simpa [mul_assoc] using h
-  have hρσ : ρ * σ = σ * ρ⁻¹ := by
-    calc
-      ρ * σ = (σ * ρ⁻¹ * σ⁻¹) * σ := by rw [hconjInv]
-      _ = σ * ρ⁻¹ := by group
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      calc
-        ρ ^ (t + 1) * σ = (ρ ^ t * ρ) * σ := by rw [pow_succ]
-        _ = ρ ^ t * (ρ * σ) := by rw [mul_assoc]
-        _ = ρ ^ t * (σ * ρ⁻¹) := by rw [hρσ]
-        _ = (ρ ^ t * σ) * ρ⁻¹ := by rw [mul_assoc]
-        _ = (σ * ρ ^ (-(t : ℤ))) * ρ⁻¹ := by rw [ih]
-        _ = σ * ρ ^ (-((t + 1 : ℕ) : ℤ)) := by
-          rw [mul_assoc, ← zpow_neg_one ρ, ← zpow_add]
-          exact congrArg (fun e : ℤ => σ * ρ ^ e) (by omega)
-
 private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
     (hpodd : p ≠ 2) (a b : ZMod p) (hab : a ^ 2 + b ^ 2 = -1) :
     QuaternionGroup 2 →* qdSL p where
@@ -227,7 +132,7 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
       qj_conj_qi a b hab
     rintro (i | i) (j | j)
     · change qi ^ (i + j).val = qi ^ i.val * qi ^ j.val
-      exact pow_val_add_eq hn i j
+      exact pow_val_add_eq' hn i j
     · change qj a b hab * qi ^ (j - i).val =
         qi ^ i.val * (qj a b hab * qi ^ j.val)
       symm
@@ -235,7 +140,7 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
         qi ^ i.val * (qj a b hab * qi ^ j.val) =
             (qi ^ i.val * qj a b hab) * qi ^ j.val := by rw [mul_assoc]
         _ = (qj a b hab * qi ^ (-(i.val : ℤ))) * qi ^ j.val := by
-          rw [pow_mul_rel hrel i.val]
+          rw [pow_mul_rel' hrel i.val]
         _ = qj a b hab *
             (qi ^ (-(i.val : ℤ)) * qi ^ (j.val : ℤ)) := by
           rw [mul_assoc, zpow_natCast]
@@ -243,10 +148,10 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
           rw [← zpow_add]
           congr 2
           ring
-        _ = qj a b hab * qi ^ (j - i).val := by rw [pow_val_sub_zpow hn i j]
+        _ = qj a b hab * qi ^ (j - i).val := by rw [pow_val_sub_zpow' hn i j]
     · change qj a b hab * qi ^ (i + j).val =
         (qj a b hab * qi ^ i.val) * qi ^ j.val
-      rw [pow_val_add_eq hn]
+      rw [pow_val_add_eq' hn]
       simp [mul_assoc]
     · change qi ^ (((2 : ZMod 4) + j - i).val) =
         (qj a b hab * qi ^ i.val) * (qj a b hab * qi ^ j.val)
@@ -255,7 +160,7 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
         (qj a b hab * qi ^ i.val) * (qj a b hab * qi ^ j.val) =
             qj a b hab * (qi ^ i.val * qj a b hab) * qi ^ j.val := by group
         _ = qj a b hab * (qj a b hab * qi ^ (-(i.val : ℤ))) *
-            qi ^ j.val := by rw [pow_mul_rel hrel i.val]
+            qi ^ j.val := by rw [pow_mul_rel' hrel i.val]
         _ = (qj a b hab) ^ 2 *
             (qi ^ (-(i.val : ℤ)) * qi ^ (j.val : ℤ)) := by
           rw [pow_two]
@@ -267,10 +172,10 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
           rw [← zpow_add]
           congr 2
           ring
-        _ = qi ^ 2 * qi ^ (j - i).val := by rw [pow_val_sub_zpow hn i j]
+        _ = qi ^ 2 * qi ^ (j - i).val := by rw [pow_val_sub_zpow' hn i j]
         _ = qi ^ ((2 : ZMod 4) + (j - i)).val := by
           simpa only [show (2 : ZMod 4).val = 2 by decide] using
-            (pow_val_add_eq hn (2 : ZMod 4) (j - i)).symm
+            (pow_val_add_eq' hn (2 : ZMod 4) (j - i)).symm
         _ = qi ^ ((2 : ZMod 4) + j - i).val := by
           congr 2
           ring
@@ -339,23 +244,6 @@ private lemma quaternionToQdSL_injective {p : ℕ} [Fact p.Prime]
     congr 1
     apply hpows
     exact mul_left_cancel h
-
-private lemma quaternionGroupTwo_not_isMulCommutative :
-    ¬ IsMulCommutative (QuaternionGroup 2) := by
-  intro h
-  let : IsMulCommutative (QuaternionGroup 2) := h
-  have hcomm := (IsMulCommutative.is_comm
-    (M := QuaternionGroup 2)).comm
-      (QuaternionGroup.a 1 : QuaternionGroup 2)
-      (QuaternionGroup.xa 0 : QuaternionGroup 2)
-  simp only [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at hcomm
-  have hbad := QuaternionGroup.xa.inj hcomm
-  exact (by decide : (-(1 : ZMod 4)) ≠ 1) hbad
-
-private lemma quaternionGroupTwo_not_isCyclic :
-    ¬ IsCyclic (QuaternionGroup 2) := by
-  intro h
-  exact quaternionGroupTwo_not_isMulCommutative h.isMulCommutative
 
 private lemma quaternionGroupTwo_eq_a_two_of_involution
     {x : QuaternionGroup 2} (hx : GorensteinWalter.IsInvolution x) :
@@ -441,11 +329,6 @@ private lemma quaternionGroupTwo_not_dihedral {k : ℕ} (hk : 1 ≤ k) :
   have hval := congrArg ZMod.val h01
   norm_num [ZMod.val_zero, ZMod.val_one] at hval
 
-private lemma quaternionGroupTwo_isPGroup : IsPGroup 2 (QuaternionGroup 2) := by
-  rw [IsPGroup.iff_card]
-  refine ⟨3, ?_⟩
-  norm_num [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 private theorem qdSL_not_hasCyclicOrDihedralSylowTwo
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) :
     ¬ GorensteinWalter.HasCyclicOrDihedralSylowTwo (qdSL p) := by
@@ -455,7 +338,7 @@ private theorem qdSL_not_hasCyclicOrDihedralSylowTwo
   have hφinj : Function.Injective φ := by
     simpa [φ] using quaternionToQdSL_injective hpodd a b hab
   have hR : IsPGroup 2 φ.range :=
-    quaternionGroupTwo_isPGroup.of_surjective φ.rangeRestrict
+    q8_isPGroup.of_surjective φ.rangeRestrict
       φ.rangeRestrict_surjective
   obtain ⟨S, hRS⟩ := hR.exists_le_sylow
   have eφ : QuaternionGroup 2 ≃* φ.range :=
@@ -473,7 +356,7 @@ private theorem qdSL_not_hasCyclicOrDihedralSylowTwo
       simpa [T] using
         (Subgroup.equivMapOfInjective Rsub eS.toMonoidHom eS.injective)
     let eQT : QuaternionGroup 2 ≃* T := eφ.trans (eRS.trans eRT)
-    rcases GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm T with
+    rcases isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm T with
       hTcyc | ⟨k, hk, ⟨eTk⟩⟩
     · exact quaternionGroupTwo_not_isCyclic ((eQT.isCyclic).mpr hTcyc)
     · exact quaternionGroupTwo_not_dihedral hk ⟨eQT.trans eTk⟩
@@ -502,61 +385,11 @@ private theorem hasCyclicOrDihedralSylowTwo_subgroup
       (Subgroup.equivMapOfInjective (S'.subgroupOf (Q : Subgroup G))
         eQ.toMonoidHom eQ.injective)
   let e : S ≃* S'' := eSS'.trans (eS'Q.trans eQS'')
-  rcases GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm S'' with
+  rcases isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm S'' with
     hcyc | ⟨k, hk, ⟨ek⟩⟩
   · exact Or.inl ((e.isCyclic).mpr hcyc)
   · exact Or.inr ⟨k, hk, ⟨e.trans ek⟩⟩
 
-
-private lemma dihedralGroup_cases_probe {n : ℕ} (x : DihedralGroup n) :
-    (∃ i : ZMod n, x = DihedralGroup.r i) ∨
-      ∃ i : ZMod n, x = DihedralGroup.sr i := by
-  cases x with
-  | r i => exact Or.inl ⟨i, rfl⟩
-  | sr i => exact Or.inr ⟨i, rfl⟩
-
-private lemma r_mem_zpowers_r_one_probe {n : ℕ} [NeZero n] (i : ZMod n) :
-    DihedralGroup.r i ∈
-      Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup n) := by
-  refine ⟨i.val, ?_⟩
-  change (DihedralGroup.r 1 : DihedralGroup n) ^ i.val = DihedralGroup.r i
-  rw [DihedralGroup.r_one_pow]
-  congr 1
-  exact ZMod.natCast_zmod_val i
-
-private lemma dihedral_two_group_generated_probe {m : ℕ} :
-    Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m)) ⊔
-      Subgroup.zpowers (DihedralGroup.sr 1 : DihedralGroup (2 ^ m)) = ⊤ := by
-  let : NeZero (2 ^ m) := ⟨pow_ne_zero m (by norm_num : 2 ≠ 0)⟩
-  apply le_antisymm
-  · exact le_top
-  · intro x hx
-    rcases dihedralGroup_cases_probe x with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    · exact (le_sup_left :
-          Subgroup.zpowers (DihedralGroup.r 1) ≤
-            Subgroup.zpowers (DihedralGroup.r 1) ⊔
-              Subgroup.zpowers (DihedralGroup.sr 1))
-        (r_mem_zpowers_r_one_probe i)
-    · have hsr : DihedralGroup.sr i =
-          DihedralGroup.sr 1 * DihedralGroup.r (i - 1) := by
-        rw [DihedralGroup.sr_mul_r]
-        congr 1
-        rw [sub_eq_add_neg]
-        abel
-      rw [hsr]
-      exact Subgroup.mul_mem
-        (Subgroup.zpowers (DihedralGroup.r 1) ⊔
-          Subgroup.zpowers (DihedralGroup.sr 1))
-        ((le_sup_right :
-            Subgroup.zpowers (DihedralGroup.sr 1) ≤
-              Subgroup.zpowers (DihedralGroup.r 1) ⊔
-                Subgroup.zpowers (DihedralGroup.sr 1))
-          (Subgroup.mem_zpowers (DihedralGroup.sr 1)))
-        ((le_sup_left :
-            Subgroup.zpowers (DihedralGroup.r 1) ≤
-              Subgroup.zpowers (DihedralGroup.r 1) ⊔
-                Subgroup.zpowers (DihedralGroup.sr 1))
-          (r_mem_zpowers_r_one_probe (i - 1)))
 
 private theorem cyclic_or_dihedral_of_surjective_dihedral_twoGroup
     {H : Type*} [Group H] [Finite H] {m : ℕ} (_hm : 1 ≤ m)
@@ -605,7 +438,7 @@ private theorem cyclic_or_dihedral_of_surjective_dihedral_twoGroup
       have hy : y ∈
           Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m)) ⊔
             Subgroup.zpowers (DihedralGroup.sr 1 : DihedralGroup (2 ^ m)) := by
-        rw [dihedral_two_group_generated_probe]
+        rw [dihedral_two_group_generated]
         trivial
       have hfy : f y ∈
           (Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m)) ⊔
@@ -670,5 +503,198 @@ public theorem qdSL_not_involved_of_hasDihedralSylowTwo
     GorensteinWalter.hasCyclicOrDihedralSylowTwo_of_mulEquiv e.symm hKN
   exact qdSL_not_hasCyclicOrDihedralSylowTwo hpodd hSL
 
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+open CFSG
+open scoped Pointwise
+open scoped commutatorElement
+open scoped IsMulCommutative
+
+/-- Lift a centralizer element from `E/Z(E)` to an element of `E` fixed by
+the normalizing involution `s`: if `[s,x] ∈ Z(E)`, then `s` fixes some
+`z*x` with `z ∈ Z(E)`. -/
+public lemma centralizer_lift_of_odd_center
+    {G : Type u} [Group G] [Finite G]
+    (E : Subgroup G) (s : G)
+    (hsE : Subgroup.zpowers s ≤ Subgroup.normalizer (E : Set G))
+    (hs2 : s * s = 1)
+    (hZodd : Odd (Nat.card ((Subgroup.center E).map E.subtype)))
+    {x : E}
+    (hxfix : s * (x : G) * s⁻¹ * (x : G)⁻¹ ∈
+      (Subgroup.center E).map E.subtype) :
+    ∃ z : (Subgroup.center E).map E.subtype,
+      s * ((z : G) * (x : G)) * s⁻¹ = (z : G) * (x : G) := by
+  classical
+  by_cases hs1 : s = 1
+  · refine ⟨1, ?_⟩
+    simp [hs1]
+  let A : Subgroup G := Subgroup.zpowers s
+  let Z : Subgroup G := (Subgroup.center E).map E.subtype
+  have hmap (a : G) (ha : a ∈ A) : ∀ y : G, y ∈ Z → a * y * a⁻¹ ∈ Z := by
+    intro y hy
+    rcases Subgroup.mem_map.mp hy with ⟨c, hc, rfl⟩
+    have haE : a ∈ Subgroup.normalizer (E : Set G) := hsE ha
+    have hconj_mem : a * (c : G) * a⁻¹ ∈ E :=
+      ((Subgroup.mem_normalizer_iff.mp haE) (c : G)).mp (c : E).2
+    have hconj_center : (⟨a * (c : G) * a⁻¹, hconj_mem⟩ : E) ∈
+        Subgroup.center E := by
+      rw [Subgroup.mem_center_iff]
+      intro e
+      have hainv : a⁻¹ ∈ Subgroup.normalizer (E : Set G) :=
+        (Subgroup.normalizer (E : Set G)).inv_mem haE
+      have hback : a⁻¹ * (e : G) * a ∈ E :=
+        by
+          have h := ((Subgroup.mem_normalizer_iff.mp hainv) (e : G)).mp e.property
+          simpa using h
+      have hc_comm : (c : G) * (a⁻¹ * (e : G) * a) =
+          (a⁻¹ * (e : G) * a) * (c : G) := by
+        have h := Subgroup.mem_center_iff.mp hc
+          (⟨a⁻¹ * (e : G) * a, hback⟩ : E)
+        exact (congrArg Subtype.val h).symm
+      apply Subtype.ext
+      change (e : G) * (a * (c : G) * a⁻¹) =
+        (a * (c : G) * a⁻¹) * (e : G)
+      calc
+        (e : G) * (a * (c : G) * a⁻¹) =
+            a * ((a⁻¹ * (e : G) * a) * (c : G)) * a⁻¹ := by group
+        _ = a * ((c : G) * (a⁻¹ * (e : G) * a)) * a⁻¹ := by
+          rw [← hc_comm]
+        _ = (a * (c : G) * a⁻¹) * (e : G) := by group
+    exact Subgroup.mem_map.mpr
+      ⟨⟨a * (c : G) * a⁻¹, hconj_mem⟩, hconj_center, rfl⟩
+  have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := by
+    intro a ha
+    rw [Subgroup.mem_normalizer_iff]
+    intro y
+    constructor
+    · intro hy
+      exact hmap a ha y hy
+    · intro hy
+      have hainvA : a⁻¹ ∈ A := A.inv_mem ha
+      have hback := hmap a⁻¹ hainvA (a * y * a⁻¹) hy
+      change a⁻¹ * (a * y * a⁻¹) * (a⁻¹)⁻¹ ∈ Z at hback
+      simpa [mul_assoc] using hback
+  let : MulDistribMulAction A Z :=
+    Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
+  let : MulDistribMulAction (↥A) (↥Z) :=
+    Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
+  let : CommGroup Z := by
+    dsimp [Z]
+    infer_instance
+  have hAcard : Nat.card A = 2 := by
+    dsimp [A]
+    have hord : orderOf s = 2 :=
+      orderOf_eq_prime (by simpa [pow_two] using hs2) hs1
+    rw [Nat.card_zpowers, hord]
+  have hcop : Nat.Coprime (Nat.card A) (Nat.card Z) := by
+    rw [hAcard]
+    exact hZodd.coprime_two_right.symm
+  have hdefect (a : A) : (x : G)⁻¹ * (a : G) * (x : G) * (a : G)⁻¹ ∈ Z := by
+    rcases Subgroup.mem_zpowers_iff.mp a.2 with ⟨k, hk⟩
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hs2 k with h1 | hs
+    · have ha : (a : G) = 1 := by
+        simpa [hk] using h1
+      rw [ha]
+      simp
+    · have ha : (a : G) = s := by
+        simpa [hk] using hs
+      rw [ha]
+      have hrewrite : (x : G)⁻¹ * s * (x : G) * s⁻¹ =
+          (x : G)⁻¹ * (s * (x : G) * s⁻¹ * (x : G)⁻¹) * (x : G) := by group
+      rw [hrewrite]
+      obtain ⟨d0, hd0, hd0val⟩ := hxfix
+      have hd0center : (d0 : E) ∈ Subgroup.center E := hd0
+      have hfix : (x : G)⁻¹ * (d0 : G) * x = (d0 : G) := by
+        have h := Subgroup.mem_center_iff.mp hd0center x
+        have hd : (d0 : G) * (x : G) = (x : G) * (d0 : G) :=
+          by simpa using (congrArg Subtype.val h).symm
+        calc
+          (x : G)⁻¹ * (d0 : G) * x = (x : G)⁻¹ * ((d0 : G) * (x : G)) := by group
+          _ = (x : G)⁻¹ * ((x : G) * (d0 : G)) := by rw [hd]
+          _ = d0 := by group
+      rw [← hd0val]
+      rw [Subgroup.mem_map]
+      refine ⟨d0, hd0, ?_⟩
+      simp [hfix]
+  let c : A → Z := fun a =>
+    ⟨(x : G)⁻¹ * (a : G) * (x : G) * (a : G)⁻¹, hdefect a⟩
+  have hcocycle : @IsCocycle₁ (↥A) (↥Z) _ _
+      (Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ) c := by
+    intro a b
+    apply Subtype.ext
+    let : MulDistribMulAction (↥A) (↥Z) :=
+      Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
+    change (x : G)⁻¹ * (a * b : G) * (x : G) * (a * b : G)⁻¹ =
+      ((x : G)⁻¹ * (a : G) * (x : G) * (a : G)⁻¹) *
+        (a * ((x : G)⁻¹ * (b : G) * (x : G) * (b : G)⁻¹) * a⁻¹)
+    simp only [Subgroup.coe_inv]
+    group
+  obtain ⟨z, hz⟩ :=
+    @exists_coboundary_of_cocycle_of_coprime_card (↥A) (↥Z) _ _ _ _
+      (Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ) c hcocycle hcop
+  let sA : A := ⟨s, Subgroup.mem_zpowers s⟩
+  let a : G := (x : G)⁻¹ * s * (x : G) * s⁻¹
+  have hcs : a = ((sA • z : Z) : G)⁻¹ * (z : G) := by
+    let : MulDistribMulAction (↥A) (↥Z) :=
+      Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
+    have h := congrArg Subtype.val (hz sA)
+    change (x : G)⁻¹ * s * (x : G) * s⁻¹ = ((sA • z : Z) : G)⁻¹ * (z : G) at h
+    simpa [a, c, sA] using h
+  have hzsmul : ((sA • z : Z) : G) = s * (z : G) * s⁻¹ := by
+    let : MulDistribMulAction (↥A) (↥Z) :=
+      Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
+    change s * (z : G) * s⁻¹ = s * (z : G) * s⁻¹
+    rfl
+  obtain ⟨d0, hd0, hd0val⟩ := hxfix
+  have hd0center : (d0 : E) ∈ Subgroup.center E := hd0
+  have hfix : (x : G)⁻¹ * (d0 : G) * x = (d0 : G) := by
+    have h := Subgroup.mem_center_iff.mp hd0center x
+    have hd : (d0 : G) * (x : G) = (x : G) * (d0 : G) :=
+      by simpa using (congrArg Subtype.val h).symm
+    calc
+      (x : G)⁻¹ * (d0 : G) * x = (x : G)⁻¹ * ((d0 : G) * (x : G)) := by group
+      _ = (x : G)⁻¹ * ((x : G) * (d0 : G)) := by rw [hd]
+      _ = d0 := by group
+  have ha_eq : a = (d0 : G) := by
+    dsimp [a]
+    calc
+      (x : G)⁻¹ * s * (x : G) * s⁻¹ =
+          (x : G)⁻¹ * (s * (x : G) * s⁻¹) := by group
+      _ = (x : G)⁻¹ * ((d0 : G) * (x : G)) := by
+        congr 1
+        calc
+          s * (x : G) * s⁻¹ = s * (x : G) * s⁻¹ * (x : G)⁻¹ * (x : G) := by group
+          _ = (d0 : G) * (x : G) := by
+            exact congrArg (fun y : G => y * (x : G)) hd0val.symm
+      _ = (d0 : G) := by
+        calc
+          (x : G)⁻¹ * ((d0 : G) * (x : G)) =
+              (x : G)⁻¹ * (d0 : G) * (x : G) := by group
+          _ = (d0 : G) := hfix
+  have hzs : s * (z : G) * s⁻¹ = (z : G) * a⁻¹ := by
+    have h1 : (s * (z : G) * s⁻¹) * a = (z : G) := by
+      rw [hcs, hzsmul]
+      group
+    calc
+      s * (z : G) * s⁻¹ = (s * (z : G) * s⁻¹) * 1 := by simp
+      _ = (s * (z : G) * s⁻¹) * (a * a⁻¹) := by group
+      _ = ((s * (z : G) * s⁻¹) * a) * a⁻¹ := by group
+      _ = (z : G) * a⁻¹ := by rw [h1]
+  have hxs : s * (x : G) * s⁻¹ = a * (x : G) := by
+    calc
+      s * (x : G) * s⁻¹ = s * (x : G) * s⁻¹ * (x : G)⁻¹ * (x : G) := by group
+      _ = (d0 : G) * (x : G) := by
+        exact congrArg (fun y : G => y * (x : G)) hd0val.symm
+      _ = a * (x : G) := by
+        exact congrArg (fun y : G => y * (x : G)) ha_eq.symm
+  refine ⟨z, ?_⟩
+  calc
+    s * ((z : G) * (x : G)) * s⁻¹ =
+        (s * (z : G) * s⁻¹) * (s * (x : G) * s⁻¹) := by group
+    _ = ((z : G) * a⁻¹) * (a * (x : G)) := by rw [hzs, hxs]
+    _ = (z : G) * (x : G) := by group
 
 end CFSG.GorensteinWalter

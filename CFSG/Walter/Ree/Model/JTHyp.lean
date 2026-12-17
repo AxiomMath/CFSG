@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.Ree.Model.PSL2
 public import CFSG.Walter.ReeOrder.JTMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -11,18 +13,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.LieType.Ree.ReeTag
 open scoped MatrixGroups Pointwise
 
-theorem three_pow_odd_mod_sixteen (a : ℕ) :
-    3 ^ (2 * a + 1) % 16 = 3 ∨ 3 ^ (2 * a + 1) % 16 = 11 := by
-  induction a with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by ring, pow_add, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
 theorem card_reeGamma_mod_sixteen (a : ℕ) :
     (3 ^ (2 * a + 1)) ^ 3 * (3 ^ (2 * a + 1) - 1) * ((3 ^ (2 * a + 1)) ^ 3 + 1) % 16 = 8 := by
   have hq1 : 1 ≤ 3 ^ (2 * a + 1) := Nat.one_le_pow _ _ (by norm_num)
-  rcases three_pow_odd_mod_sixteen a with h | h
+  rcases pow_three_mod_sixteen a with h | h
   · have h3 : (3 ^ (2 * a + 1)) ^ 3 % 16 = 11 := by rw [Nat.pow_mod, h]
     have h1 : (3 ^ (2 * a + 1) - 1) % 16 = 2 := by omega
     have h4 : ((3 ^ (2 * a + 1)) ^ 3 + 1) % 16 = 12 := by omega
@@ -119,23 +113,6 @@ theorem five_le_card_of_nodup {G : Type*} [Group G] {S : Subgroup G} [Finite S]
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
   exact hle
 
-theorem index_ne_two_of_commutator_eq_top {X : Type*} [Group X] (hX : commutator X = ⊤)
-    (H : Subgroup X) : H.index ≠ 2 := by
-  intro hidx
-  have : H.Normal := Subgroup.normal_of_index_eq_two hidx
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcyc : IsCyclic (X ⧸ H) := isCyclic_of_prime_card (p := 2) (by
-    rw [← Subgroup.index_eq_card, hidx])
-  have hle : commutator X ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro u _ v _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_commute]
-    exact hcyc.commGroup.mul_comm _ _
-  rw [hX, top_le_iff] at hle
-  rw [hle, Subgroup.index_top] at hidx
-  omega
-
 section SL2
 
 variable {K : Type} [Field K]
@@ -148,9 +125,6 @@ theorem coe_smallReeMSL : (smallReeMSL K : Matrix (Fin 2) (Fin 2) K) = !![-2, -1
   fin_cases i <;> fin_cases j <;>
     simp [smallReeMSL, coe_uSL, coe_WSL, Matrix.mul_apply, Fin.sum_univ_two]
   ring
-
-theorem WSL_mul_self : (WSL : SL2 K) * WSL = -1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_WSL, Matrix.mul_apply, Fin.sum_univ_two]
 
 variable (h3 : (3 : K) = 0)
 include h3
@@ -428,3 +402,46 @@ theorem small_Ree_reeTypeHyp
   ((smallReeJTHyp ha hK).jt_theoremA_of_ne_two (by show (3 : ℕ) ≠ 2; decide)).2.2.2.2
 
 end CFSG.Walter.Ree.Model
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+public theorem isPGroup_two_quotient_of_dihedral {C : Type} [Group C] [Finite C]
+    (h3 : ¬ 3 ∣ Nat.card C) (hD : CFSG.GorensteinWalter.HasDihedralSylowTwo C) :
+    IsPGroup 2 (C ⧸ CFSG.pPrimeCore 2 C) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  rcases (CFSG.GorensteinWalter.gorensteinWalter : CFSG.GorensteinWalter.gorensteinWalterStatement)
+      C hD with ⟨_, hq⟩ | ⟨_, ⟨e⟩⟩ | ⟨_, K, hKp, L, hLn, hLi, hLm⟩
+  · exact hq
+  · exfalso
+    apply h3
+    have h7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
+      rw [Nat.card_eq_fintype_card, card_alternatingGroup]
+      simp [Nat.factorial]
+    have h1 : Nat.card (C ⧸ CFSG.pPrimeCore 2 C) = 2520 := by
+      rw [Nat.card_congr e.toEquiv, h7]
+    exact (show 3 ∣ 2520 by norm_num).trans (h1 ▸ Subgroup.card_quotient_dvd_card _)
+  · exfalso
+    apply h3
+    refine Dvd.dvd.trans ?_ ((Subgroup.card_subgroup_dvd_card L).trans
+      (Subgroup.card_quotient_dvd_card _))
+    have hodd : Odd (Nat.card K) := by
+      obtain ⟨p, n, hp, hpodd, hn, hpn⟩ := hKp
+      rw [hpn]
+      exact hpodd.pow
+    have h2 : 2 ∣ Nat.card K * (Nat.card K ^ 2 - 1) := by
+      have hK1 : Nat.card K % 2 = 1 := Nat.odd_iff.mp hodd
+      have hK2 : Nat.card K ^ 2 % 2 = 1 := by rw [Nat.pow_mod, hK1]
+      exact Dvd.dvd.mul_left (Nat.dvd_of_mod_eq_zero (by omega)) _
+    rcases hLm with ⟨⟨eL⟩⟩ | ⟨⟨eL⟩⟩
+    · rw [Nat.card_congr eL.toEquiv, CFSG.GorensteinWalter.psl2_card_formula K hKp]
+      have h3' := three_dvd_mul_sq_sub_one (Nat.card K)
+      obtain ⟨m, hm⟩ := h2
+      rw [hm, Nat.mul_div_cancel_left _ (by norm_num)]
+      rw [hm] at h3'
+      omega
+    · rw [Nat.card_congr eL.toEquiv, CFSG.GorensteinWalter.pgl2_card_formula K]
+      exact three_dvd_mul_sq_sub_one _
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

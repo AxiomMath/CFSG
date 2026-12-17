@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.ThmOne.AmbKSharp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,7 +38,7 @@ theorem eq_top_of_normal_of_omegaFourOutcomeSharp {V Y D : Subgroup L} [V.Normal
   have heq : autOn (N.map D.subtype) V = autOn D V := hNo _ (autOn_le_autOn V hYN₀) hle (by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle, ← map_ambRho V D, ← map_ambRho V]
     rintro _ ⟨d, hd, rfl⟩
-    exact map_mem_normalizer_map (ambRho V) (hDN hd))
+    exact map_mem_normalizer (ambRho V) (hDN hd))
   have hfac : ∀ d ∈ D, ∃ c ∈ D ⊓ Subgroup.centralizer (V : Set L), d⁻¹ * c ∈ N.map D.subtype := by
     intro d hd
     have h1 : ambRho V d ∈ (N.map D.subtype).map (ambRho V) := by

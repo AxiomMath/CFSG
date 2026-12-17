@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -103,58 +106,6 @@ section Quat
 
 open QuaternionGroup
 
-theorem natCast_ne_zero_two_mul (N : ℕ) [NeZero N] : ((N : ℕ) : ZMod (2 * N)) ≠ 0 := by
-  intro h
-  have h1 := (ZMod.natCast_eq_zero_iff N (2 * N)).1 h
-  have hpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have h2 := Nat.le_of_dvd hpos h1
-  omega
-
-theorem zmod_add_self_eq_zero (N : ℕ) [NeZero N] (j : ZMod (2 * N)) (h : j + j = 0) :
-    j = 0 ∨ j = (N : ZMod (2 * N)) := by
-  have h1 : ((2 * j.val : ℕ) : ZMod (2 * N)) = 0 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val]
-    linear_combination h
-  have h2 := (ZMod.natCast_eq_zero_iff (2 * j.val) (2 * N)).1 h1
-  have h3 : N ∣ j.val := by
-    obtain ⟨c, hc⟩ := h2
-    exact ⟨c, Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (by rw [hc]; ring)⟩
-  have hv : j.val < 2 * N := ZMod.val_lt j
-  obtain ⟨c, hc⟩ := h3
-  have hpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hc2 : c = 0 ∨ c = 1 := by
-    have : c < 2 := by
-      by_contra hcon
-      push Not at hcon
-      have : N * 2 ≤ N * c := Nat.mul_le_mul_left N hcon
-      omega
-    omega
-  rcases hc2 with rfl | rfl
-  · left
-    have : j.val = 0 := by omega
-    rw [← ZMod.natCast_zmod_val j, this]
-    simp
-  · right
-    have : j.val = N := by omega
-    rw [← ZMod.natCast_zmod_val j, this]
-
-theorem quat_sq_eq_one {N : ℕ} [NeZero N] (g : QuaternionGroup N) (hg : g * g = 1) :
-    g = 1 ∨ g = a (N : ZMod (2 * N)) := by
-  cases g with
-  | a i =>
-    rw [a_mul_a, one_def] at hg
-    have h := QuaternionGroup.a.inj hg
-    rcases zmod_add_self_eq_zero N i h with h0 | h0
-    · left; rw [h0, one_def]
-    · right; rw [h0]
-  | xa i =>
-    rw [xa_mul_xa, one_def] at hg
-    have h := QuaternionGroup.a.inj hg
-    exfalso
-    apply natCast_ne_zero_two_mul N
-    linear_combination h
-
 theorem quat_central {N : ℕ} [NeZero N] (hN : 2 ≤ N) (g : QuaternionGroup N)
     (hg : ∀ h : QuaternionGroup N, h * g = g * h) :
     g = 1 ∨ g = a (N : ZMod (2 * N)) := by
@@ -178,17 +129,6 @@ theorem quat_central {N : ℕ} [NeZero N] (hN : 2 ≤ N) (g : QuaternionGroup N)
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     omega
 
-theorem quat_mul_ne {N : ℕ} (hN : 2 ≤ N) : (a 1 : QuaternionGroup N) * xa 0 ≠ xa 0 * a 1 := by
-  rw [a_mul_xa, xa_mul_a]
-  intro h
-  have h' : (0 : ZMod (2 * N)) - 1 = 0 + 1 := QuaternionGroup.xa.inj h
-  have h2 : ((2 : ℕ) : ZMod (2 * N)) = 0 := by
-    push_cast
-    linear_combination -h'
-  have hdvd := (ZMod.natCast_eq_zero_iff 2 (2 * N)).mp h2
-  have hle := Nat.le_of_dvd (by norm_num) hdvd
-  omega
-
 variable {X : Type} [Group X]
 
 theorem quat_facts {P : Subgroup X} {z : X} {N : ℕ} [NeZero N] (hN : 2 ≤ N)
@@ -203,7 +143,7 @@ theorem quat_facts {P : Subgroup X} {z : X} {N : ℕ} [NeZero N] (hN : 2 ≤ N)
       rw [← map_mul, ← map_one θ]
       congr 1
       exact Subtype.ext hx2
-    rcases quat_sq_eq_one _ h with h1 | h1
+    rcases quat_invol _ h with h1 | h1
     · exfalso
       apply hx1
       have := θ.injective (h1.trans (map_one θ).symm)
@@ -234,51 +174,6 @@ end Quat
 section Decomp
 
 variable {X : Type} [Group X]
-
-theorem mem_sup_cases {P : Subgroup X} {y : X} (hyy : y * y = 1)
-    (hnorm : ∀ x ∈ P, y * x * y⁻¹ ∈ P) {h : X} (hh : h ∈ P ⊔ Subgroup.zpowers y) :
-    h ∈ P ∨ h * y ∈ P := by
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
-  let Wd : Subgroup X :=
-    { carrier := {g | g ∈ P ∨ g * y ∈ P}
-      mul_mem' := by
-        rintro a b (ha | ha) (hb | hb)
-        · exact Or.inl (P.mul_mem ha hb)
-        · refine Or.inr ?_
-          rw [mul_assoc]
-          exact P.mul_mem ha hb
-        · refine Or.inr ?_
-          have e : a * b * y = (a * y) * (y * b * y⁻¹) := by
-            rw [hyinv]
-            calc a * b * y = a * (y * y) * b * y := by rw [hyy, mul_one]
-              _ = a * y * (y * b * y) := by simp only [mul_assoc]
-          rw [e]
-          exact P.mul_mem ha (hnorm b hb)
-        · refine Or.inl ?_
-          have e : a * b = (a * y) * (y * (b * y) * y⁻¹) := by
-            rw [hyinv]
-            calc a * b = a * (y * y) * b * (y * y) := by rw [hyy]; simp
-              _ = a * y * (y * (b * y) * y) := by simp only [mul_assoc]
-          rw [e]
-          exact P.mul_mem ha (hnorm _ hb)
-      one_mem' := Or.inl P.one_mem
-      inv_mem' := by
-        rintro a (ha | ha)
-        · exact Or.inl (P.inv_mem ha)
-        · refine Or.inr ?_
-          have h1 : y * a⁻¹ ∈ P := by
-            have := P.inv_mem ha
-            rwa [mul_inv_rev, hyinv] at this
-          have e : a⁻¹ * y = y * (y * a⁻¹) * y⁻¹ := by
-            rw [hyinv]
-            calc a⁻¹ * y = (y * y) * a⁻¹ * y := by rw [hyy, one_mul]
-              _ = y * (y * a⁻¹) * y := by simp only [mul_assoc]
-          rw [e]
-          exact hnorm _ h1 }
-  have hle : P ⊔ Subgroup.zpowers y ≤ Wd :=
-    sup_le (fun x hx => Or.inl hx)
-      (Subgroup.zpowers_le.2 (Or.inr (by rw [hyy]; exact P.one_mem)))
-  exact hle hh
 
 end Decomp
 
@@ -441,7 +336,7 @@ theorem sdq_data {X : Type} [Group X] {P : Subgroup X} {y z : X} {nP mP : ℕ}
   refine SDQ.sdq_core ψ ?_ hyy hyP hzP hz2 hz1 ?_ ?_ ?_ θ hn3P hm4
   · exact Subtype.val_injective.comp φ.symm.injective
   · intro g
-    exact SDQ.mem_sup_cases hyy hnorm (φ.symm g).2
+    exact mem_sup_cases hyy hnorm (φ.symm g).2
   · intro x hx
     exact ⟨φ ⟨x, Subgroup.mem_sup_left hx⟩, by simp [ψ]⟩
   · exact ⟨φ ⟨y, hyH⟩, by simp [ψ]⟩

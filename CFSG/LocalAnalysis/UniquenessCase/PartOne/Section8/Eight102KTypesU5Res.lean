@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 public import CFSG.RankThree.PartOne.KF.R6LeviA
 public import CFSG.RankThree.PartOne.KF.R56Final
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofStar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,8 +22,7 @@ open CFSG.RankThree.PartOne (suQ isCentralPQuot_suQ)
 open CFSG.RankThree.PartOne.KFU (bA6 b6)
 open CFSG.RankThree.PartOne.KFU (dvec5 diagU diagU_pow diagU_one diagU_val coe_bA6 coe_b6 gu5 su3Emb
   su3Emb_injective suBlock6 suBlock6_injective perfectResidual_centralizer_bA6
-  perfectResidual_centralizer_b6 card_center_SU_three card_center_SL_two card_center_mulEquiv
-  IsCentralPQuot)
+  perfectResidual_centralizer_b6 IsCentralPQuot)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -40,7 +43,7 @@ private theorem derInf8_centralizer_suQ (hK : Nat.card K = (2 ^ 2) ^ 2)
         Set (StatedProj (StatedSU 5 (2 ^ 2) K))) =
       Subgroup.centralizer ({suQ 5 hK x} :
         Set (StatedProj (StatedSU 5 (2 ^ 2) K))) := by
-    rw [top_inf_eq, CFSG.RankThree.PartTwo.Sec21.Item222Proof.centralizer_zpowers_eq]
+    rw [top_inf_eq, centralizer_zpowers']
   set H := inSubgroup perfectResidual (Subgroup.centralizer
     ({x} : Set ↥(SU (unitaryInvolution K 2 2) 5))) with hH
   have hmap : inSubgroup perfectResidual (Subgroup.centralizer
@@ -103,9 +106,9 @@ theorem nonempty_derInf8_bA6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
   have hc : Nat.card (Subgroup.center (inSubgroup perfectResidual
       (Subgroup.centralizer ({bA6 (unitaryInvolution K 2 2) ζ hζ} :
         Set ↥(SU (unitaryInvolution K 2 2) 5))))) = 1 := by
-    rw [hH, card_center_mulEquiv
+    rw [hH, card_center_congr
       (MonoidHom.ofInjective (su3Emb_injective (unitaryInvolution K 2 2))).symm,
-      card_center_SU_three hK le_rfl]
+      LieType.Universal.Unitary.card_center_SU_three_of_card hK le_rfl]
     norm_num
   obtain ⟨e⟩ := derInf8_centralizer_suQ hK hx3 hc
   rw [hH] at e
@@ -146,9 +149,9 @@ theorem nonempty_derInf8_b6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
   have hc : Nat.card (Subgroup.center (inSubgroup perfectResidual
       (Subgroup.centralizer ({b6 (unitaryInvolution K 2 2) ζ hζ} :
         Set ↥(SU (unitaryInvolution K 2 2) 5))))) = 1 := by
-    rw [hH, card_center_mulEquiv
+    rw [hH, card_center_congr
       (MonoidHom.ofInjective (suBlock6_injective (unitaryInvolution K 2 2) hσσ)).symm,
-      card_center_SL_two]
+      RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two]
   obtain ⟨e⟩ := derInf8_centralizer_suQ hK hx3 hc
   rw [hH] at e
   exact ⟨e.trans (MonoidHom.ofInjective

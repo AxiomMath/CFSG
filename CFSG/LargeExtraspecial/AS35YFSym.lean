@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.G118S3
 public import CFSG.Monster.B.TwoA.Base.SymFiveAut
 public import CFSG.LargeExtraspecial.AS35YFOut
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -27,11 +29,6 @@ theorem asc_mem_inner_of_equiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y)
   have : α' = α := (MulAut.congr ψ).injective he
   rwa [← this]
 
-theorem asc_card_centralizer_equiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) (x : X) :
-    Nat.card (centralizer ({x} : Set X)) = Nat.card (centralizer ({ψ x} : Set Y)) := by
-  obtain ⟨e⟩ := asc_nonempty_centralizer_mulEquiv ψ x
-  exact Nat.card_congr e.toEquiv
-
 theorem asc_card_centralizer_eq_filter {Y : Type*} [Group Y] [Fintype Y] [DecidableEq Y] (s : Y) :
     Nat.card (centralizer ({s} : Set Y)) = (Finset.univ.filter (fun g => g * s = s * g)).card := by
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
@@ -51,7 +48,7 @@ theorem card_centralizer_swap_eq {m : ℕ} {a b c d : Fin m} (hab : a ≠ b) (hc
     Nat.card (centralizer ({swap a b} : Set (Perm (Fin m)))) =
       Nat.card (centralizer ({swap c d} : Set (Perm (Fin m)))) := by
   obtain ⟨g, hg⟩ := isConj_iff.mp (isConj_swap hab hcd)
-  rw [asc_card_centralizer_equiv (MulAut.conj g) (swap a b), MulAut.conj_apply, hg]
+  rw [card_centralizer_congr (MulAut.conj g) (swap a b), MulAut.conj_apply, hg]
 
 section Generic
 
@@ -113,12 +110,12 @@ theorem asc_false_of_perm_three (hP : S14.Asc512PbarStmt) (hS : S.SixHyp) {g : G
     (φ : S.LbarAsc ⧸ center S.LbarAsc ≃* Perm (Fin 3))
     (hφ : ∀ x : S.LbarAsc ⧸ center S.LbarAsc, x ∈ S.EhatAsc ↔ (φ x).IsSwap) : False := by
   refine asc_false_of_inner hst hP hS htD htM (asc_mem_inner_of_equiv φ fun β => ?_) ?_
-  · obtain ⟨c, hc⟩ := CFSG.Quasithin.G11.G118.g118_perm_three_aut_inner β
+  · obtain ⟨c, hc⟩ := perm_three_aut_inner β
     exact ⟨c, MulEquiv.ext fun x => (hc x).symm⟩
   · obtain ⟨a, b, hab, hτ⟩ : ∃ a b : Fin 3, a ≠ b ∧
         φ (QuotientGroup.mk (ascTL htD htM)) = swap a b :=
       (hφ _).mp ⟨ascTL htD htM, S.ρ_mem_DbarAsc htD htM, rfl⟩
-    rw [asc_card_centralizer_equiv φ, hτ,
+    rw [card_centralizer_congr φ, hτ,
       card_centralizer_swap_eq hab (by decide : (0 : Fin 3) ≠ 1), card_centralizer_swap_three]
     decide
 
@@ -132,7 +129,7 @@ theorem asc_false_of_perm_five (hP : S14.Asc512PbarStmt) (hS : S.SixHyp) {g : G}
   · obtain ⟨a, b, hab, hτ⟩ : ∃ a b : Fin 5, a ≠ b ∧
         φ (QuotientGroup.mk (ascTL htD htM)) = swap a b :=
       (hφ _).mp ⟨ascTL htD htM, S.ρ_mem_DbarAsc htD htM, rfl⟩
-    rw [asc_card_centralizer_equiv φ, hτ,
+    rw [card_centralizer_congr φ, hτ,
       card_centralizer_swap_eq hab (by decide : (0 : Fin 5) ≠ 1), card_centralizer_swap_five]
     decide
 

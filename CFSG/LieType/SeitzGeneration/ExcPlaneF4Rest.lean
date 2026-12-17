@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcPlaneLow
 public import CFSG.RankThree.PartOne.N143X.ReeRank
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicThreeTorus
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem card_le_sq_of_F4_phiThree (K : Type) [Field K] [Finite K] {p : ℕ} (hp 
   set T := T₀.map (MulAut.conj g).toMonoidHom with hT
   obtain ⟨-, ⟨eT⟩, -, -, hp', -⟩ := hmain g hg hgn Γ T₀ T rfl rfl rfl
   obtain ⟨-, hconj, -⟩ := hp' p hp hp3 hpd
-  obtain ⟨c, hc⟩ := hconj E (isPGroup_of_pow_eq_one hE)
+  obtain ⟨c, hc⟩ := hconj E (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE)
   let ι : ↥(adjointGroup .F4 K) →* ModGL .F4 (AlgebraicClosure K) :=
     (baseChangeGL (algebraMap K (AlgebraicClosure K))).comp (adjointGroup .F4 K).subtype
   let φ : ↥(adjointGroup .F4 K) →* ModGL .F4 (AlgebraicClosure K) :=
@@ -113,14 +115,14 @@ theorem rankLE2_adjointGroup_F4 (K : Type) [Field K] [Finite K] {p : ℕ} (hp : 
       simpa using h
     · obtain ⟨-, -, hcyc⟩ := F4_eight_cyclic_sylow cyclic_torus_prime_centralizers_F4 K hp hp3 hpm
       obtain ⟨T, -, -, -, -, hQ, -⟩ := hcyc
-      exact rankLE2_of_elemAbelian_cyclic hp (fun F hF => hQ F (isPGroup_of_isElemAbelian hF)) E hE
+      exact rankLE2_of_elemAbelian_cyclic hp (fun F hF => hQ F (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF)) E hE
     · obtain ⟨-, -, hcyc⟩ := F4_twelve_cyclic_sylow cyclic_torus_prime_centralizers_F4 K hp hp3 hpm
       obtain ⟨T, -, -, -, -, hQ, -⟩ := hcyc
-      exact rankLE2_of_elemAbelian_cyclic hp (fun F hF => hQ F (isPGroup_of_isElemAbelian hF)) E hE
+      exact rankLE2_of_elemAbelian_cyclic hp (fun F hF => hQ F (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF)) E hE
   ·
     have : Fact p.Prime := ⟨hp⟩
     have hfin : Finite (adjointGroup .F4 K) := inferInstance
-    obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+    obtain ⟨n, hn⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_card_eq
     have hnn : n = 0 := by
       by_contra h
       apply hdvd
@@ -147,7 +149,7 @@ theorem excPlaneF4Rest : ExcPlaneF4Rest := by
   have hnd' : ¬ p ∣ Nat.card K ^ 2 - 1 := by
     rw [hK]
     exact hnd
-  exact RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_F4 K hp hp2 hpK hnd')
+  exact HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_F4 K hp hp2 hpK hnd')
 
 theorem excPlaneF4 : ExcPlaneF4 := excPlaneF4_of_parts excPlaneF4Low excPlaneF4Rest
 

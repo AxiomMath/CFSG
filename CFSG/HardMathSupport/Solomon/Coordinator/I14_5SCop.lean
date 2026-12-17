@@ -59,11 +59,6 @@ theorem i145s_centralizer_map {A : Type*} [Group A] [Finite A] (U : Subgroup A) 
       exact hk
     exact (commutatorElement_eq_one_iff_mul_comm.1 h2).symm
 
-theorem i145s_openKGroup_of_surjective {A B : Type*} [Group A] [Group B]
-    (hA : CFSG.Open.IsKGroup A) (f : A →* B) (hf : Function.Surjective f) :
-    CFSG.Open.IsKGroup B :=
-  hA.of_surjective f hf
-
 theorem i145s_primeCore_three_quotient (A : Type*) [Group A] [Finite A] :
     GLAPPrimeCore 3 (A ⧸ GLAPPrimeCore 3 A) = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

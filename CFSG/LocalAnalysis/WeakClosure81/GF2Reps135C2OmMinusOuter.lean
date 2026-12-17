@@ -9,6 +9,8 @@ import CFSG.Blueprint.SourceClassicalTransport
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 import CFSG.Monster.B.Fischer.Fi22Order
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -104,30 +106,15 @@ private theorem ommOuter_c_longRoot (i j : Fin 3) (hij : i ≠ j) (s t : Bool) (
     · exact ommOuter_r0_fVec i
     · exact ommOuter_r0_eVec i
 
-private theorem ommOuter_eq_zero_or_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (x : K) : x = 0 ∨ x = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 := by rwa [Fintype.card_eq_nat_card]
-  have huniv : ({0, 1} : Finset K) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [hcard]; simp [zero_ne_one]
-  have hx : x ∈ ({0, 1} : Finset K) := by rw [huniv]; exact Finset.mem_univ x
-  simpa using hx
-
-private theorem ommOuter_mul_self {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (x : K) :
-    x * x = x := by
-  rcases ommOuter_eq_zero_or_one hK x with h | h <;> simp [h]
-
 private theorem ommOuter_negStar_eq_sq {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hK : Nat.card K = 2) (t : ShortField b c) :
     CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.negStar t = t ^ 2 := by
   have hc : c = 1 := by
-    rcases ommOuter_eq_zero_or_one hK c with h | h
+    rcases eq_zero_or_one_of_card_two hK c with h | h
     · exact absurd h (by simpa using hirrQ 0)
     · exact h
   have hb : b = 1 := by
-    rcases ommOuter_eq_zero_or_one hK b with h | h
+    rcases eq_zero_or_one_of_card_two hK b with h | h
     · exfalso
       apply hirrQ 1
       rw [h, hc]
@@ -137,7 +124,7 @@ private theorem ommOuter_negStar_eq_sq {K : Type} [Field K] [Finite K] [CharP K 
     · exact h
   ext <;>
     simp [CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.negStar, pow_two,
-      QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul, hb, hc, ommOuter_mul_self hK,
+      QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul, hb, hc, StandardType.TraceFrame.card_two_mul_self hK,
       CharTwo.neg_eq, CharTwo.add_self_eq_zero, add_comm, mul_comm]
 
 omit [Finite K] [CharP K 2] in
@@ -241,19 +228,6 @@ private theorem ommOuter_planeRefl_ne_zero {a : Fin 2 → K} (ha : a ≠ 0) :
   have := congrArg (planeRefl b c planeOne) h
   rwa [planeRefl_planeRefl planeNorm_planeOne_ne_zero, planeRefl_zero] at this
 
-omit [CharP K 2] in
-private theorem ommOuter_units_subsingleton (hK : Nat.card K = 2) : Subsingleton Kˣ := by
-  refine ⟨fun u v => ?_⟩
-  have hu : (u : K) = 1 := by
-    rcases ommOuter_eq_zero_or_one hK (u : K) with h | h
-    · exact absurd h u.ne_zero
-    · exact h
-  have hv : (v : K) = 1 := by
-    rcases ommOuter_eq_zero_or_one hK (v : K) with h | h
-    · exact absurd h v.ne_zero
-    · exact h
-  exact Units.ext (hu.trans hv.symm)
-
 private theorem ommOuter_c_le_comap_longRootGroup (v : Fin 3 → ℤ) :
     (minusFrame 4 b c).longRootGroup v ≤
       ((minusFrame 4 b c).longRootGroup v).comap (o8mOuterAut hirrQ).toMonoidHom := by
@@ -328,7 +302,7 @@ private theorem ommOuter_c_mem_shortTorus (i : Fin 3) {x : spinGroup (quadMinus 
 
 private theorem ommOuter_c_le_comap_minusTorus (hK : Nat.card K = 2) (i : Fin 3) :
     minusTorus 4 hirrQ i ≤ (minusTorus 4 hirrQ i).comap (o8mOuterAut hirrQ).toMonoidHom := by
-  have : Subsingleton Kˣ := ommOuter_units_subsingleton hK
+  have : Subsingleton Kˣ := Monster.Existence.Compat.subsingleton_units_of_card_two hK
   intro x hx
   rw [Subgroup.mem_comap]
   match i with
@@ -522,7 +496,7 @@ private theorem ommOuter_twist_chi {G : Type*} [Group G] [Finite G] {B : Type*}
 
 private theorem ommOuter_o8mDatum_H_eq (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (hK : Nat.card K = 2) : (o8mDatum hirrQ).H = shortTorus 4 hirrQ 2 := by
-  have : Subsingleton Kˣ := ommOuter_units_subsingleton hK
+  have : Subsingleton Kˣ := Monster.Existence.Compat.subsingleton_units_of_card_two hK
   have h2 : minusTorus 4 hirrQ 2 = shortTorus 4 hirrQ 2 :=
     minusTorus_of_not_lt 4 hirrQ (k := 2) (by norm_num)
   change (⨆ i : Fin 3, minusTorus 4 hirrQ i) = shortTorus 4 hirrQ 2

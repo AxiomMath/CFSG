@@ -26,10 +26,10 @@ theorem sporadic_M22 {G L Γ A : Subgroup (GLV V)} {m : ℕ} [Finite ↥G] (h : 
       (Module.finrank (ZMod 2) V = 12 ∧ ∃ N : Subgroup ↥G, N.Normal ∧ N.index = 2 ∧
         IsHat ↥N ↥NativeSporadic.M22) := by
   have : Finite (GLV V) :=
-    CFSG.Quasithin.Background.Harris.OrdinaryProofs.finite_GLV_of_finite (V := V)
+    SzG11S.M12Vec.finite_glv (V := V)
   have hperf : Group.IsPerfect ↥L := ⟨h.L_comp.2.2.1⟩
   obtain ⟨e⟩ := hM
-  rcases m22_center_card_odd_cases (odd_card_center_of_irr' h.H_irr) e with h1 | h3
+  rcases m22_center_card_odd_cases (Background.Harris.CaseClassificationAndDescent.odd_card_center_of_irr h.H_irr) e with h1 | h3
   ·
     left
     have hZ : Subgroup.center ↥L = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
@@ -51,7 +51,7 @@ theorem sporadic_M22 {G L Γ A : Subgroup (GLV V)} {m : ℕ} [Finite ↥G] (h : 
     obtain ⟨hm5, hAL⟩ := case2_rank h e
     have hm : m = 5 := by omega
     have hAL' : ¬ A ≤ L := hAL hm
-    obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.1 hAL'
+    obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.1 hAL'
     have haG : a ∈ G := hΓG (h.A_le haA)
     have hLn : (L.subgroupOf G).Normal :=
       (Subgroup.normal_subgroupOf_iff hLG).2 fun l g hl hg => hnorm g hg l hl

@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwo
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralE7
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -16,25 +21,10 @@ set_option linter.unusedSectionVars false
 
 section Transport
 
-theorem map_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) (t : A) :
-    (Subgroup.centralizer ({t} : Set A)).map φ.toMonoidHom = Subgroup.centralizer {φ t} := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg φ h
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-    exact this
-  · intro h
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
 theorem gLAPPrimeCoreOf_centralizer_eq_bot_iff {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
     (t : A) : GLAPPrimeCoreOf 3 (Subgroup.centralizer ({t} : Set A)) = ⊥ ↔
       GLAPPrimeCoreOf 3 (Subgroup.centralizer ({φ t} : Set B)) = ⊥ := by
-  rw [← map_centralizer_mulEquiv φ t,
+  rw [← map_centralizer_singleton_eq φ t,
     gLAPPrimeCoreOf_map_of_injective 3 φ.toMonoidHom φ.injective]
   constructor
   · intro h
@@ -120,21 +110,6 @@ section Two
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem charP_two_of_card_two (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h)
-
-theorem eq_zero_or_eq_one_of_card_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-    have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.1 h1).1
-    have h2 : Units.mk0 c hc = 1 := Subsingleton.elim _ _
-    exact congrArg Units.val h2
-
 theorem mem_innerAut_of_card_two
     (hK : Nat.card K = 2)
     {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) (α : MulAut (adjointGroup τ K)) :
@@ -145,7 +120,7 @@ theorem mem_innerAut_of_card_two
   obtain ⟨⟨g, σ⟩, hgσ, -⟩ := hnf α
   simp only at hgσ
   have hσ : σ = RingEquiv.refl K := RingEquiv.ext fun c => by
-    rcases eq_zero_or_eq_one_of_card_two hK c with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK c with rfl | rfl
     · rw [map_zero]; rfl
     · rw [map_one]; rfl
   have h1 : Θ α = σ := hΘ α g σ hgσ
@@ -195,7 +170,7 @@ theorem innerOneBalanceThree_E8_two
   exact innerOneBalanceThree_of_model mulAut_conj_injective_adjointGroup
     (langModelEquiv Tag.E8 K (AlgebraicClosure K) g0) hMW
     (fun u hu m hm => hWM (mul_mem (mul_mem hu (hMW hm)) (inv_mem hu))) hG
-    (fun s hs hs3 => exists_conj_dV_twModel (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (fun s hs hs3 => exists_conj_dV_twModel (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_E8) e8Neg_smul hLang hω hs hs3)
     (fun x hx => gLAPPrimeCoreOf_centralizer_dV_two rootDiagUnit_mem_torusGroup_E8 e8Neg_smul
       hMW (fun g hg _ => hWM hg) hω hG Certificates.certificate13666.2.2.1 hx)
@@ -257,7 +232,7 @@ theorem innerOneBalanceThree_E7_two
       (canonicalRep_conj_rootDiagUnit_sq e7Neg_smul ha3) c hc
   exact innerOneBalanceThree_of_model mulAut_conj_injective_adjointGroup
     (e7ModelEquiv K (AlgebraicClosure K) g0) hMW hnorm hG
-    (fun s hs hs3 => exists_conj_dV_twModel (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (fun s hs hs3 => exists_conj_dV_twModel (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_E7) e7Neg_smul hLang hω hs hs3)
     (fun x hx => gLAPPrimeCoreOf_centralizer_dV_two rootDiagUnit_mem_torusGroup_E7 e7Neg_smul
       hMW h3 hω hG Certificates.certificate13666.2.1 hx)

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KL
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,17 +18,6 @@ namespace S143
 
 open A6Model
 
-theorem card_map_mul_card_inf_ker_of_hom {G H : Type*} [Group G] [Group H] (K : Subgroup G)
-    (f : G →* H) : Nat.card ↥(K.map f) * Nat.card ↥(K ⊓ f.ker) = Nat.card K := by
-  have h1 : f.ker.relIndex K = Nat.card (K.map f) := Subgroup.relIndex_ker K f
-  have h2 := Subgroup.relIndex_mul_card f.ker K
-  rw [h1, inf_comm] at h2
-  exact h2
-
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 section CardRU
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g : G} (c : Counter T M g)
@@ -34,7 +28,7 @@ theorem Counter.card_rOf_sup_uOfL22 : Nat.card ↥(rOf T M ⊔ uOfL22 T M) = 128
   have hUI : ∀ u ∈ uOfL22 T M, u ∈ iTwo T M := fun u hu => le_conjClosure _ _ hu
   have hURN : uOfL22 T M ≤ Subgroup.normalizer (rOf T M : Set G) := fun u hu =>
     le_normalizer_pCoreOf 2 (iTwo T M) (hUI u hu)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hURN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hURN
   have hinf : rOf T M ⊓ uOfL22 T M = Hyp1281Two.wOfU T M := by
     apply le_antisymm
     · intro w hw
@@ -67,7 +61,7 @@ theorem Setup.inf_centralizer_le_Ac {p : G} (hp : p ∈ rOf T M ⊔ uOfL22 T M)
   have hRN := c.rOf_le_normalizer_Ac hrW hrV hr2
   have hURN : uOfL22 T M ≤ Subgroup.normalizer (rOf T M : Set G) := fun u hu =>
     le_normalizer_pCoreOf 2 (iTwo T M) (hUI u hu)
-  obtain ⟨ρ', hρ', u, hu, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hURN).1 hp
+  obtain ⟨ρ', hρ', u, hu, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hURN).1 hp
   have hAC : ∀ w ∈ c.Ac hrW hrV hr2, w ∈ Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) :=
     fun w hw => Subgroup.mem_centralizer_iff.mpr fun a' ha' => hB.comm a' ha' w hw
   have hRC := c.centralizer_inf_rOf_Ac hrW hrV hr2 htT htRQ
@@ -116,7 +110,7 @@ theorem Setup.inf_centralizer_le_Ac {p : G} (hp : p ∈ rOf T M ⊔ uOfL22 T M)
         ((uOfL22 T M).mul_mem ((uOfL22 T M).inv_mem hwU) hu) h3
     have hww : w * w ∈ c.Ac hrW hrV hr2 := hZA _ (c.mul_self_mem_Z hwU)
     have hconj : w⁻¹ * (w⁻¹ * ρ') * w⁻¹⁻¹ ∈ c.Ac hrW hrV hr2 :=
-      conj_mem_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hwN) ha₁
+      conj_mem_of_norm ((Subgroup.normalizer _).inv_mem hwN) ha₁
     have e : ρ' * u = (w * w) * (w⁻¹ * (w⁻¹ * ρ') * w⁻¹⁻¹) * (w⁻¹ * u) := by group
     rw [e]
     exact (c.Ac hrW hrV hr2).mul_mem ((c.Ac hrW hrV hr2).mul_mem hww hconj) ha₂
@@ -199,7 +193,7 @@ theorem Setup.kOf_inf_centralizer_le :
     exact c.card_Ac hrW hrV hr2
   have hCardK : Nat.card ↥K = 360 * Nat.card Ck := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Ck,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective q hsurj).toEquiv, card_alt6]
+      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective q hsurj).toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hCardKbar : Nat.card (↥K ⧸ AK) * 16 = Nat.card ↥K := by
     have := Subgroup.index_mul_card AK
     rw [hAcard] at this
@@ -216,7 +210,7 @@ theorem Setup.kOf_inf_centralizer_le :
   have hNnorm : Pbar0 ≤ Subgroup.normalizer (Nbar : Set (↥K ⧸ AK)) := by
     rw [Subgroup.normalizer_eq_top]; exact le_top
   have hNPcard : Nat.card ↥(Nbar ⊔ Pbar0) = Nat.card Nbar * Nat.card Pbar0 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hNnorm
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hNnorm
     rw [hNP, Subgroup.card_bot, mul_one] at h
     exact h
   have hn : 0 < Nat.card Nbar := Nat.card_pos
@@ -249,7 +243,7 @@ theorem Setup.kOf_inf_centralizer_le :
   have hpow : ∀ x ∈ K, ∃ m : ℕ, x ^ 2 ^ m ∈ (D.comap π).map K.subtype := by
     intro x hx
     have hk : π ⟨x, hx⟩ ∈ Nbar ⊔ D := by rw [hNDsup]; exact Subgroup.mem_top _
-    obtain ⟨n, hn', d, hd, hnd⟩ := (Lin2.mem_sup_iff_of_le_normalizer hDN).1 hk
+    obtain ⟨n, hn', d, hd, hnd⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hk
     obtain ⟨m, hm⟩ := hN2 ⟨n, hn'⟩
     have hnm : n ^ 2 ^ m = 1 := congrArg Subtype.val hm
     refine ⟨m, ⟨⟨x, hx⟩ ^ 2 ^ m, ?_, rfl⟩⟩

@@ -42,16 +42,6 @@ theorem exists_mem_not_mem_centralizer {p : ℕ} (hp : p.Prime) [Finite G] {A R 
   have h2 : p ^ 2 < p ^ 3 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
   omega
 
-theorem mem_normalizer_zpowers_of_commute {a b : G} (hab : a * b = b * a) :
-    a ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  have h : a ∈ Subgroup.centralizer ({b} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr hab
-  rw [CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at h
-  exact Subgroup.centralizer_le_normalizer _ h
-
-theorem isPGroup_of_forall_pow_eq_one {q : ℕ} {X : Subgroup G} (h : ∀ x ∈ X, x ^ q = 1) :
-    IsPGroup q ↥X := fun x => ⟨1, Subtype.ext (by simpa using h x x.2)⟩
-
 theorem commutator_zpowers_eq {p : ℕ} (hp : p.Prime) [Finite G] {A R : Subgroup G}
     (hA : IsElementaryAbelian p ↥A) (hAcard : Nat.card ↥A = p ^ 3)
     (hAN : A ≤ Subgroup.normalizer (R : Set G)) (hRA : ⁅R, A⁆ = R)

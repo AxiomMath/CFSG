@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P412Cls
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.IG1516
 public import CFSG.GH74.GLS.C3.Layer1.Th2P615Fus
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,7 +68,7 @@ theorem isConj_x_or_v_of_involution [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2S
     rw [e]
     exact mem_zpowers u
   have hord : orderOf (g * u * g⁻¹) = 2 := by
-    rw [CFSG.BenderGlauberman.orderOf_conj_eq]; exact hu2
+    rw [Monster.GMS.orderOf_conj_aux]; exact hu2
   have hsq : (g * u * g⁻¹) * (g * u * g⁻¹) = 1 := by
     calc (g * u * g⁻¹) * (g * u * g⁻¹) = g * (u * u) * g⁻¹ := by group
       _ = 1 := by rw [hu1]; group

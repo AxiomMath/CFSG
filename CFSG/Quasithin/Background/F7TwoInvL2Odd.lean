@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvL2OddSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoDescentNative
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -48,7 +50,7 @@ theorem invAutGen_psl2_odd_of_nonsplit {p f : ℕ} [Fact p.Prime] (hKcard : Nat.
   have hx2 : x * x = 1 :=
     pGammaL2ToMulAutPSL2_injective K hK hcard (by rw [map_mul, map_one]; exact hφ2)
   have hx1 : x ≠ 1 := fun h => hφ1 (by rw [h, map_one])
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard (odd_of_isOddPrimePower hK)
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' (GH74.GLS.IVK.odd_of_isOddPrimePower hK)
   by_cases hfield : x.right = 1
   · have hxa : SemidirectProduct.inl x.left = x := by
       simpa [hfield] using SemidirectProduct.inl_left_mul_inr_right x
@@ -80,10 +82,10 @@ theorem invAutGen_psl2_odd_of_nonsplit {p f : ℕ} [Fact p.Prime] (hKcard : Nat.
       by_cases hamem : x.left ∈ commutator (PGL2 K)
       · by_cases hε : IsSquare (-1 : K)
         · obtain ⟨g, -, hg⟩ :=
-            pgl2_inner_involutions_conjugate hK hcard hamem hainv (hS0mem.2 hε) hS0
+            GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard hamem hainv (hS0mem.2 hε) hS0
           exact Or.inl (isConj_iff.mpr ⟨g, hg⟩)
         · obtain ⟨g, -, hg⟩ :=
-            pgl2_inner_involutions_conjugate hK hcard hamem hainv (hN0mem.2 hε) hN0
+            GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard hamem hainv (hN0mem.2 hε) hN0
           exact Or.inr (isConj_iff.mpr ⟨g, hg⟩)
       · by_cases hε : IsSquare (-1 : K)
         · exact Or.inr (pgl2_outer_involutions_conjugate K hK hcard hainv hN0 hamem

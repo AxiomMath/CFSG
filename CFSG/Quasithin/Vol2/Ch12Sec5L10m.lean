@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5L7m
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -147,7 +148,7 @@ theorem le_urad {E : Subgroup SL5} (h1 : ∀ u ∈ E, S125.IsUpperTri u) (h2 : �
           exact com1 _ hu4
     · simp only [not_forall] at hA
       obtain ⟨u₀, hu₀, h0⟩ := hA
-      have h01 : cv u₀ 0 = 1 := (S125L7m.zmod2_cases _).resolve_left h0
+      have h01 : cv u₀ 0 = 1 := (zmod2_cases _).resolve_left h0
       have hB4' : ∀ v ∈ E, cv v 4 = 0 := fun v hv => by
         have h := hc u₀ hu₀ v hv
         rw [h01, one_mul] at h
@@ -302,7 +303,7 @@ theorem ybM_row : ∀ b : Fin 4 → ZMod 2,
 theorem det_ybM {b : Fin 4 → ZMod 2} (hb : b ≠ 0) : (ybM b).det = 1 := by
   have h := congrArg Matrix.det (ybM_spec b hb).2
   rw [Matrix.det_mul, Matrix.det_one] at h
-  rcases S125L7m.zmod2_cases (ybM b).det with h0 | h0
+  rcases zmod2_cases (ybM b).det with h0 | h0
   · rw [h0, zero_mul] at h
     exact absurd h (by decide)
   · exact h0

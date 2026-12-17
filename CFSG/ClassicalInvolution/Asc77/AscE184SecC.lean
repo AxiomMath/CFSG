@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscE186QuotOdd
 public import CFSG.ClassicalInvolution.Asc77.AscE184OddQuot
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sec
 public import CFSG.ClassicalInvolution.Asc77.AscIHThm4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -130,7 +131,7 @@ theorem MinCex.section_le_H (c : MinCex p f Ω K S R W H) {Y : Subgroup G} (hY :
   set N₀ : Subgroup ↥Y := classicalInvolutionOddCore ↥Y with hN₀def
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   have hΛ' : HypOmegaMod p f (quotFamily Λ N₀) := oddQuotHyp p f hp hq ↥Y Λ hΛ N₀ hN₀odd
-  have hltY := natCard_lt_of_ne_top hY
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)

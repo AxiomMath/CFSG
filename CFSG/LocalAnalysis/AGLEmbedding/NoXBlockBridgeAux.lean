@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.CGT.PushingUp.ResidualTwo
 public import CFSG.GH74.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,7 +17,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 theorem blockQ_eq_oTwoIn (L : Subgroup G) : blockQ L = CGT.PushingUpLit.oTwoIn L := by
-  rw [blockQ, CFSG.Open.pCoreOf, CGT.PushingUpLit.oTwoIn_eq_map]
+  rw [blockQ, CFSG.Open.pCoreOf, CGT.PushingUpLit.ThreeFromEight.oTwoIn_eq_map]
 
 theorem blockU_eq_lit (L : Subgroup G) :
     QuasithinUnique.blockU L = CGT.PushingUpLit.blockU L := by
@@ -25,9 +26,6 @@ theorem blockU_eq_lit (L : Subgroup G) :
 theorem blockZ_eq_lit (L : Subgroup G) :
     QuasithinUnique.blockZ L = CGT.PushingUpLit.blockZ L := by
   rw [QuasithinUnique.blockZ, CGT.PushingUpLit.blockZ, blockU_eq_lit]
-
-theorem blockQ_eq_map (L : Subgroup G) : blockQ L = (CFSG.pCore 2 ↥L).map L.subtype := by
-  rw [blockQ_eq_oTwoIn, CGT.PushingUpLit.oTwoIn_eq_map]
 
 theorem map_shortU_eq_blockU (L : Subgroup G) :
     (shortU ↥L).map L.subtype = QuasithinUnique.blockU L := by
@@ -165,7 +163,7 @@ variable [Finite G]
 theorem isShortGroup_of_isShort2 {L : Subgroup G} (hL : IsShort2 L) : IsShortGroup ↥L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hres, hchar, ⟨hUQ, -⟩, htype, hlt, hirr⟩ := hL
-  have hQ := blockQ_eq_map L
+  have hQ := C56.blockQ_eq_map L
   have hU := map_shortU_eq_blockU L
   have hC := map_shortC_eq_blockZ L
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -233,55 +231,9 @@ theorem inClassX_of_inClassXBlock {L : Subgroup G} (h : InClassXBlock L) : InCla
       Or.inr ⟨n, hn, isNaturalSLTwoModule_of_isLin2Type (by omega) hlin⟩⟩
   · exact ⟨isShortGroup_of_isShort2 hshort, Or.inl ⟨n, hn, isNaturalAltModule_of_isAltType halt⟩⟩
 
-theorem card_specialLinearGroup_galoisField_two_one :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 6 :=
-  CFSG.CGT.PushingUp.card_specialLinear_two_galoisField_one
-
-theorem not_isPerfect_of_card_eq_six {Q : Type*} [Group Q] (h : Nat.card Q = 6) :
-    ¬ Group.IsPerfect Q := by
-  intro hperf
-  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Q) 3 (by rw [h]; norm_num)
-  have hN : Nat.card (Subgroup.zpowers x) = 3 := by rw [Nat.card_zpowers, hx]
-  have hidx : (Subgroup.zpowers x).index = 2 := by
-    have := Subgroup.card_mul_index (Subgroup.zpowers x)
-    rw [hN, h] at this
-    omega
-  have hle : commutator Q ≤ Subgroup.zpowers x := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have key : ⁅a, b⁆ = a * b * (a⁻¹ * b⁻¹) := by simp [commutatorElement_def, mul_assoc]
-    rw [key, Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-      Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff, inv_mem_iff]
-  have htop : Subgroup.zpowers x = ⊤ := top_le_iff.mp (hperf.commutator_eq_top ▸ hle)
-  have hcard := congrArg (fun H : Subgroup Q => Nat.card H) htop
-  simp only [Subgroup.card_top, hN, h] at hcard
-  omega
-
-theorem not_isNaturalSLTwoModule_one {X : Type} [Group X] [Finite X] (hX : IsShortGroup X) :
-    ¬ IsNaturalSLTwoModule X 1 := by
-  rintro ⟨φ, -⟩
-  have hcard : Nat.card (X ⧸ CFSG.pCore 2 X) = 6 :=
-    (Nat.card_congr φ.toEquiv).trans card_specialLinearGroup_galoisField_two_one
-  rcases hX.quotient_type with hq | hq
-  · exact not_isPerfect_of_card_eq_six hcard hq.1
-  · rw [hcard] at hq
-    exact absurd hq (by decide)
-
 theorem not_isLin2Type_one {L : Subgroup G} (hL : IsShort2 L) : ¬ IsLin2Type L 1 := fun h =>
-  not_isNaturalSLTwoModule_one (isShortGroup_of_isShort2 hL)
+  CGT.PushingUp.not_isNaturalSLTwoModule_one (isShortGroup_of_isShort2 hL)
     (isNaturalSLTwoModule_of_isLin2Type one_ne_zero h)
-
-omit [Finite G] in
-theorem isMaximalTwoLocal_of_glb {M : Subgroup G} (hM : CFSG.Open.GLBIsMaxTwoLocal M) :
-    CFSG.IsMaximalTwoLocal M :=
-  ⟨hM.1, fun H hlt hH => hlt.ne (hM.2 H hH hlt.le).symm⟩
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf_of_open {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
 
 omit [Finite G] in
 theorem assembly_isCharTwoType_of_open (h : CFSG.Open.IsCharTwoType G) :

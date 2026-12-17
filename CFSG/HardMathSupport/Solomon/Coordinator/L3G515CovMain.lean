@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515CovTab
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515CovQ8
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBIInput6_1Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +33,7 @@ theorem center_ne_bot_of_type {Y : Type} [Group Y] [Finite Y] (hq : CFSG.Open.Is
     rw [Subgroup.mem_center_iff]
     intro w
     exact Subtype.ext ((Subgroup.mem_center_iff.1 z.2) w)
-  have hZS' : Subgroup.center ↥S = ⊥ := center_eq_bot_of_mulEquiv' (barEquivOfCore hO) hZ'
+  have hZS' : Subgroup.center ↥S = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv (barEquivOfCore hO) hZ'
   rw [hZS', Subgroup.mem_bot] at hzcen
   have h' : (z : Y) = 1 := by
     have := congrArg (fun w : ↥S => (w : Y)) hzcen
@@ -41,7 +43,7 @@ theorem center_ne_bot_of_type {Y : Type} [Group Y] [Finite Y] (hq : CFSG.Open.Is
 theorem inputCoverFixedCentre_of_griess (hG : GriessAllModelsStatement) :
     InputCoverFixedCentre := by
   intro Y _ _ hq hO hZ α h3 hf S hS
-  have hZp := isPGroup_center_of_core_eq_bot hO
+  have hZp := LocalAnalysis.GLTheoremA.SFM5.isPGroup_center_of_glaPPrimeCore_eq_bot hO
   have hf0 := hf
   have key1 : α = 1 → Subgroup.center (barOf 3 S) ≠ ⊥ := by
     rintro rfl

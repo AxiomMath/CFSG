@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S97RXRho
 public import CFSG.LargeExtraspecial.S9SevenB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -62,10 +64,10 @@ theorem pi97_eq_one_of_fix (hsimp : IsSimpleGroup (Lam97 S k m)) {x : ↥(S9.X97
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
     rw [e, coe_mul_apply, h2, h3]
   have haF : S.cl (k * S.z * k⁻¹) ∈ fixSub S (S.Lbar ((m : G) * k)) :=
-    (mem_fixSub S).mpr fun l hl => hall ⟨l, mem_sup_right hl⟩ _ (S9.cl_mem_Ut _)
-  rw [P.hy'.hyp4.fixSub_eq, mem_span_cl_iff] at haF
+    (mem_fixSub S).mpr fun l hl => hall ⟨l, Subgroup.mem_sup_right hl⟩ _ (S9.cl_mem_Ut _)
+  rw [P.hy'.hyp4.fixSub_eq, mem_span_singleton_iff] at haF
   rcases haF with h0 | h1
-  · exact cl_conj_z_ne_zero S P.memQ P.ne h0
+  · exact Setting.cl_conj_z_ne_zero S P.memQ P.ne h0
   · exact P.cl_ne h1
 
 theorem modCfg_inj (hsimp : IsSimpleGroup (Lam97 S k m)) :
@@ -88,11 +90,11 @@ theorem modCfg_stab (u y : Lam97 S k m) :
 theorem modCfg_fix0 (v : ↥(S9.Ut S k (S9.X97 S k m)))
     (hv : ∀ u : Lam97 S k m, H97.rhoLam97 (P.hyp97 hE) hodd u v = v) : v = 0 := by
   have hfa : (v : S.Qt) ∈ fixSub S (S.Lbar k) := (mem_fixSub S).mpr fun l hl =>
-    congrArg Subtype.val (hv (pi97 S k m ⟨l, mem_sup_left hl⟩))
+    congrArg Subtype.val (hv (pi97 S k m ⟨l, Subgroup.mem_sup_left hl⟩))
   have hfb : (v : S.Qt) ∈ fixSub S (S.Lbar ((m : G) * k)) := (mem_fixSub S).mpr fun l hl =>
-    congrArg Subtype.val (hv (pi97 S k m ⟨l, mem_sup_right hl⟩))
-  rw [P.hy.hyp4.fixSub_eq, mem_span_cl_iff] at hfa
-  rw [P.hy'.hyp4.fixSub_eq, mem_span_cl_iff] at hfb
+    congrArg Subtype.val (hv (pi97 S k m ⟨l, Subgroup.mem_sup_right hl⟩))
+  rw [P.hy.hyp4.fixSub_eq, mem_span_singleton_iff] at hfa
+  rw [P.hy'.hyp4.fixSub_eq, mem_span_singleton_iff] at hfb
   refine Subtype.ext ?_
   rcases hfa with h0 | h1
   · exact h0
@@ -127,7 +129,7 @@ theorem modCfg (hsimp : IsSimpleGroup (Lam97 S k m)) :
   inj := P.modCfg_inj hE hodd hsimp
   comm := fun _ hx _ hy => elemAbelian_mul_comm (isElemAbelian_T97 P.hy.hyp4) hx hy
   sq := fun _ hx => mul_self_of_mem_T97 P.hy.hyp4 hx
-  ne_zero := fun h0 => cl_conj_z_ne_zero S P.memQ P.ne (congrArg Subtype.val h0)
+  ne_zero := fun h0 => Setting.cl_conj_z_ne_zero S P.memQ P.ne (congrArg Subtype.val h0)
   stab := P.modCfg_stab hE hodd
   fix0 := P.modCfg_fix0 hE hodd
   cubic := fun _ h₁ _ h₂ _ h₃ v => cubic_of_lift (P.hyp97 hE)
@@ -170,20 +172,6 @@ theorem exists_lift_normalizer {c : Lam97 S k m}
   exact ⟨y, rfl, (H97.pi97_mem_normalizer_iff (P.hyp97 hE) hodd le_sup_left P.hy.hyp4 P.hy.cons
     y).mp hc⟩
 
-omit P hE hodd in
-theorem exists_ne_ne_of_three {K : Type*} [Group K] [Finite K] {T : Subgroup K}
-    (h3 : 3 ≤ Nat.card T) (t : K) : ∃ t' ∈ T, t' ≠ 1 ∧ t' ≠ t := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (T : Set K) ⊆ {1, t} := fun x hx => by
-    by_cases h1 : x = 1
-    · exact Or.inl h1
-    · exact Or.inr (hcon x hx h1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, t} : Set K).ncard ≤ 2 := (Set.ncard_insert_le _ _).trans (by simp)
-  have h3' : Nat.card T = (T : Set K).ncard := Nat.card_coe_set_eq _
-  omega
-
 theorem exists_move (htr : ∀ x ∈ T97 S k m k, x ≠ 1 → ∀ y ∈ T97 S k m k, y ≠ 1 →
       ∃ c ∈ normalizer (T97 S k m k : Set (Lam97 S k m)), c * x * c⁻¹ = y)
     (h3 : 3 ≤ Nat.card (T97 S k m k)) {l : S.O} (hl : l ∈ S.Lbar k)
@@ -192,17 +180,17 @@ theorem exists_move (htr : ∀ x ∈ T97 S k m k, x ≠ 1 → ∀ y ∈ T97 S k 
       l⁻¹ * (y * l * y⁻¹) ∉ Ebar S k ((m : G) * k) := by
   have X := P.hyp97 hE
   have hlO : l ∉ O2Sub (S9.X97 S k m) := fun h0 => hlE (P.inf_O2Sub_eq ▸ ⟨hl, h0⟩)
-  have ht1 : pi97 S k m ⟨l, mem_sup_left hl⟩ ≠ 1 := fun h0 =>
-    hlO ((H97.pi97_eq_one_iff X hodd P.hy.hyp4 (x := ⟨l, mem_sup_left hl⟩) hl).mp h0)
-  obtain ⟨t', ht', ht'1, ht'l⟩ := exists_ne_ne_of_three h3 (pi97 S k m ⟨l, mem_sup_left hl⟩)
-  obtain ⟨c, hcN, hc⟩ := htr _ (pi97_mem_T97 (x := ⟨l, mem_sup_left hl⟩) hl) ht1 t' ht' ht'1
+  have ht1 : pi97 S k m ⟨l, Subgroup.mem_sup_left hl⟩ ≠ 1 := fun h0 =>
+    hlO ((H97.pi97_eq_one_iff X hodd P.hy.hyp4 (x := ⟨l, Subgroup.mem_sup_left hl⟩) hl).mp h0)
+  obtain ⟨t', ht', ht'1, ht'l⟩ := exists_ne_one_ne h3 (pi97 S k m ⟨l, Subgroup.mem_sup_left hl⟩)
+  obtain ⟨c, hcN, hc⟩ := htr _ (pi97_mem_T97 (x := ⟨l, Subgroup.mem_sup_left hl⟩) hl) ht1 t' ht' ht'1
   obtain ⟨y, rfl, hyN⟩ := P.exists_lift_normalizer hE hodd hcN
   refine ⟨y, y.2, hyN, fun hmem => ht'l ?_⟩
   rw [← P.inf_O2Sub_eq] at hmem
   have hz := (mem_inf.mp hmem).1
   have hO := (mem_inf.mp hmem).2
   have h1 := (H97.pi97_eq_one_iff X hodd P.hy.hyp4
-    (x := (⟨l, mem_sup_left hl⟩ : ↥(S9.X97 S k m))⁻¹ * (y * ⟨l, mem_sup_left hl⟩ * y⁻¹))
+    (x := (⟨l, Subgroup.mem_sup_left hl⟩ : ↥(S9.X97 S k m))⁻¹ * (y * ⟨l, Subgroup.mem_sup_left hl⟩ * y⁻¹))
     (by simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hz)).mpr
     (by simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hO)
   simp only [map_mul, map_inv] at h1

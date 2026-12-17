@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigDich
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
 
 public section
 
@@ -26,13 +27,13 @@ theorem pump_type (hPump : Sol78.AlternatingPumpUpInput) {Y : Type} [Group Y] [F
   have hTE : T ≤ pLayer Y 2 := FooteLit.le_pLayer_of_isPComponent_centralizer_singleton hx hTC hTpc
   obtain ⟨M, hM, hTM, hTMpc⟩ := UnbalancedLayer.two_layer_fixed_component_orbit_location hx hTC
     hTpc hTE
-  have hZT : Open.fusionZStar ↥T = pPrimeCore 2 ↥T := fusionZStar_eq_of_alt (by omega) eT
+  have hZT : Open.fusionZStar ↥T = pPrimeCore 2 ↥T := EvenPump.fusionZStar_eq_of_alt (by omega) eT
   let eTZ : ↥T ⧸ Open.fusionZStar ↥T ≃* alternatingGroup (Fin k) :=
     (QuotientGroup.quotientMulEquivOfEq hZT).trans eT
   refine ⟨M, hM, hTM, hTMpc, ?_⟩
   by_cases hfix : conjugate M x = M
   · refine Or.inl ⟨hfix, ?_⟩
-    have hxN : x ∈ normalizer (M : Set Y) := mem_normalizer_of_conjugate_eq' hfix
+    have hxN : x ∈ normalizer (M : Set Y) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hfix
     rw [hfix, sup_idem] at hTM
     have hZ : (Open.fusionZStar ↥T).map T.subtype ≤
         (pPrimeCore 2 ↥T).map T.subtype ⊔ (Open.fusionZStar ↥M).map M.subtype := by

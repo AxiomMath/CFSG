@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaSiegPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaBMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem commutator_le_commutator_inf_centralizer_two (hset : SeitzSetting G L)
     (hPx : P ≤ centralizer ({x} : Set G)) :
     ⁅P, P⁆ ≤ ⁅L ⊓ centralizer ({x} : Set G), L ⊓ centralizer ({x} : Set G)⁆ := by
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hM : ∀ r ∈ P, ∃ r' ∈ L ⊓ centralizer ({x} : Set G), r = r' ∨ r = t * r' := by
     intro r hr
     have hrx : r * x = x * r := mem_centralizer_singleton_iff.1 (hPx hr)

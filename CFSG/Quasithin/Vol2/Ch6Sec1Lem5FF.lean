@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,21 +15,10 @@ section DirectProduct
 
 variable {Γ : Type*} [Group Γ] {G₁ G₂ : Subgroup Γ}
 
-theorem mem_sup_iff_of_commute_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) {g : Γ} :
-    g ∈ G₁ ⊔ G₂ ↔ ∃ a ∈ G₁, ∃ b ∈ G₂, a * b = g := by
-  have hN : G₁ ≤ Subgroup.normalizer (G₂ : Set Γ) :=
-    Lin2.le_normalizer_of_commute fun b hb a ha => (hc a ha b hb).symm
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right G₁ G₂ hN]
-  exact Set.mem_mul
-
-theorem sup_le_normalizer_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) :
-    G₁ ⊔ G₂ ≤ Subgroup.normalizer (G₁ : Set Γ) :=
-  sup_le Subgroup.le_normalizer (Lin2.le_normalizer_of_commute hc)
-
 theorem mem_of_commute_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a)
     (hZ : ∀ g ∈ G₁, (∀ x ∈ G₁, g * x = x * g) → g = 1) {g : Γ} (hg : g ∈ G₁ ⊔ G₂)
     (hgc : ∀ x ∈ G₁, g * x = x * g) : g ∈ G₂ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute_ch615 hc).mp hg
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hg
   have ha1 : a = 1 := hZ a ha fun x hx => by
     have h1 := hgc x hx
     have h2 : b * x = x * b := (hc x hx b hb).symm
@@ -52,7 +43,7 @@ theorem map_conj_eq_or_le_ch615 [Finite Γ] (hc : ∀ a ∈ G₁, ∀ b ∈ G₂
     rintro g hg _ ⟨a, ha, rfl⟩
     have hg' : x⁻¹ * g * x⁻¹⁻¹ ∈ G₁ ⊔ G₂ := (Subgroup.mem_normalizer_iff.mp hxi g).mp hg
     rw [inv_inv] at hg'
-    have h1 := (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_ch615 hc hg') a).mp ha
+    have h1 := (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_commute hc hg') a).mp ha
     refine ⟨_, h1, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
@@ -60,7 +51,7 @@ theorem map_conj_eq_or_le_ch615 [Finite Γ] (hc : ∀ a ∈ G₁, ∀ b ∈ G₂
     (Subgroup.equivMapOfInjective G₁ _ (MulAut.conj x).injective).symm.isSimpleGroup
   have hnorm : (G₁.subgroupOf N).Normal := ⟨fun n hn k => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_ch615 hc (hNG k.2)) n).mp hn
+    have := (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_commute hc (hNG k.2)) n).mp hn
     simpa using this⟩
   rcases hnorm.eq_bot_or_eq_top with hb | ht
   · right
@@ -71,7 +62,7 @@ theorem map_conj_eq_or_le_ch615 [Finite Γ] (hc : ∀ a ∈ G₁, ∀ b ∈ G₂
       have h2 := N.mul_mem hn this
       simpa [mul_assoc] using h2
     have h2 : n * y * n⁻¹ * y⁻¹ ∈ G₁ :=
-      G₁.mul_mem ((Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_ch615 hc (hNG hn)) y).mp hy)
+      G₁.mul_mem ((Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_commute hc (hNG hn)) y).mp hy)
         (G₁.inv_mem hy)
     have h3 : (⟨_, h1⟩ : ↥N) ∈ G₁.subgroupOf N := Subgroup.mem_subgroupOf.mpr h2
     rw [hb, Subgroup.mem_bot] at h3
@@ -90,11 +81,11 @@ theorem le_sup_inf_of_isSylowTwoOf_ch615 [Finite Γ] (hc : ∀ a ∈ G₁, ∀ b
     P ≤ (P ⊓ G₁) ⊔ (P ⊓ G₂) := by
   have hc' : ∀ a ∈ G₂, ∀ b ∈ G₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
   have hn₁ : (G₁.subgroupOf (G₁ ⊔ G₂)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le_normalizer_ch615 hc)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le_normalizer_of_commute hc)
   have hn₂ : (G₂.subgroupOf (G₁ ⊔ G₂)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr ?_
     rw [sup_comm]
-    exact sup_le_normalizer_ch615 hc'
+    exact sup_le_normalizer_of_commute hc'
   have hP₁ : IsSylowTwoOf (P ⊓ G₁) G₁ :=
     RankOneRecog.isSylowTwoOf_inf_of_subnormal hP le_sup_left hn₁.isSubnormal
   have hP₂ : IsSylowTwoOf (P ⊓ G₂) G₂ :=
@@ -108,10 +99,10 @@ theorem commutator_le_sup_inf_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b 
     (hPK : P ≤ Subgroup.normalizer (K : Set Γ)) : ⁅K, J⁆ ≤ (K ⊓ G₁) ⊔ (K ⊓ G₂) := by
   have hc' : ∀ a ∈ G₂, ∀ b ∈ G₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
   have hcP : ∀ a ∈ P ⊓ G₁, ∀ b ∈ P ⊓ G₂, a * b = b * a := fun a ha b hb => hc a ha.2 b hb.2
-  have hN₁ := sup_le_normalizer_ch615 hc
+  have hN₁ := sup_le_normalizer_of_commute hc
   have hN₂ : G₁ ⊔ G₂ ≤ Subgroup.normalizer (G₂ : Set Γ) := by
     rw [sup_comm]
-    exact sup_le_normalizer_ch615 hc'
+    exact sup_le_normalizer_of_commute hc'
   have key : ∀ k ∈ K, ∀ (G' : Subgroup Γ), G₁ ⊔ G₂ ≤ Subgroup.normalizer (G' : Set Γ) →
       ∀ y ∈ P ⊓ G', ⁅k, y⁆ ∈ K ⊓ G' := by
     intro k hk G' hG' y hy
@@ -123,7 +114,7 @@ theorem commutator_le_sup_inf_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b 
         (G'.inv_mem hy.2)
   rw [Subgroup.commutator_le]
   intro k hk j hj
-  obtain ⟨j₁, hj₁, j₂, hj₂, rfl⟩ := (mem_sup_iff_of_commute_ch615 hcP).mp (hJ hj)
+  obtain ⟨j₁, hj₁, j₂, hj₂, rfl⟩ := (mem_sup_iff_of_comm hcP).mp (hJ hj)
   have h1 := key k hk G₁ hN₁ j₁ hj₁
   have h2 := key k hk G₂ hN₂ j₂ hj₂
   have e : ⁅k, j₁ * j₂⁆ = ⁅k, j₁⁆ * (j₁ * ⁅k, j₂⁆ * j₁⁻¹) := by
@@ -165,11 +156,6 @@ theorem sq_eq_one_of_pow_four_ch615 (h2 : (2 : K) = 0) (M : Matrix (Fin 2) (Fin 
     have : (t ^ 2) ^ 2 = 0 := hdet2.symm
     exact pow_eq_zero_iff (by norm_num) |>.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
   rw [hsq, ht0, zero_smul, zero_add]
-
-theorem det_eq_one_of_mem_statedSL_ch615 {n : ℕ} {A : GL (Fin n) K}
-    (hA : A ∈ CFSG.Assembly.LowTwoRank.StatedSL n K) :
-    (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
 
 theorem not_four_dvd_orderOf_ch615 [Finite K] (h2 : (2 : K) = 0)
     (A : CFSG.Assembly.LowTwoRank.StatedSL 2 K) : ¬ 4 ∣ orderOf A := by

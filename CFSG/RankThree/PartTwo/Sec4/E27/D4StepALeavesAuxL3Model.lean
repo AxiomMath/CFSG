@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusLayerAux
 public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4U
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -42,7 +45,7 @@ theorem heisIn_of_conj (h x : G)
     have : u = h * (h⁻¹ * u * h) * h⁻¹ := by group
     rw [this, h1]
     group
-  · have := TorusLayerAux.pow_conj_eq h⁻¹ u 3
+  · have := conj_pow_gl h⁻¹ u 3
     rw [inv_inv] at this
     rw [this, hu3]
     group
@@ -71,7 +74,7 @@ theorem cubeCenter_of_conj (h x : G)
       _ = h * ((h⁻¹ * d * h) * t) * h⁻¹ := by rw [key]
       _ = d * (h * t * h⁻¹) := by group
   have h3 := H _ ht' hc
-  rw [TorusLayerAux.pow_conj_eq] at h3
+  rw [conj_pow_gl] at h3
   have : h * t ^ 3 * h⁻¹ = 1 := h3
   calc t ^ 3 = h⁻¹ * (h * t ^ 3 * h⁻¹) * h := by group
     _ = 1 := by rw [this]; group
@@ -104,14 +107,14 @@ theorem layer_facts_even (P : D4Par n X σ) (hn : 2 ≤ n) (hev : Even n) {x : C
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hf : 1 ≤ n := by omega
   have hK : Nat.card X = (2 ^ n) ^ 3 := P.card
   have hσ : ∀ c : X, σ c = c ^ (2 ^ n) := P.frob
   obtain ⟨m, hm⟩ := hev
   have hq1 : 2 ^ n % 3 = 1 := by
     rw [hm, ← two_mul]
-    exact TorusLayerAux.two_pow_mod_three_even m
+    exact two_pow_two_mul_mod_three m
   obtain ⟨c, R, hcR, hRc, hcomm, hq, F, hFi, hFf, hFcard, ⟨e⟩⟩ :=
     d4_threeA_model Nat.prime_two hf (by norm_num) hq1 hK hσ hg hy3 hy1
   have hD : layerSub σ (c * (g * x * g⁻¹) * c⁻¹) = R :=
@@ -163,14 +166,14 @@ theorem layer_facts_odd (P : D4Par n X σ) (hn : 2 ≤ n) (hodd : Odd n) {x : C0
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hf : 1 ≤ n := by omega
   have hK : Nat.card X = (2 ^ n) ^ 3 := P.card
   have hσ : ∀ c : X, σ c = c ^ (2 ^ n) := P.frob
   obtain ⟨m, hm⟩ := hodd
   have hq1 : 2 ^ n % 3 = 2 := by
     rw [hm]
-    exact TorusLayerAux.two_pow_mod_three_odd m
+    exact two_pow_odd_mod_three m
   have h2n : 2 < 2 ^ n := lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn)
   obtain ⟨c, R, hcR, hRc, hcomm, hq, U, hU, e, hcen⟩ :=
     d4_threeA_model_unitary Nat.prime_two hf (by norm_num) hq1 h2n hK hσ hg hy3 hy1
@@ -247,14 +250,14 @@ theorem layer_card_even (P : D4Par n X σ) (hn : 2 ≤ n) (hev : Even n) {x : C0
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hf : 1 ≤ n := by omega
   have hK : Nat.card X = (2 ^ n) ^ 3 := P.card
   have hσ : ∀ c : X, σ c = c ^ (2 ^ n) := P.frob
   obtain ⟨m, hm⟩ := hev
   have hq1 : 2 ^ n % 3 = 1 := by
     rw [hm, ← two_mul]
-    exact TorusLayerAux.two_pow_mod_three_even m
+    exact two_pow_two_mul_mod_three m
   obtain ⟨c, R, hcR, hRc, hcomm, hq, F, hFi, hFf, hFcard, ⟨e⟩⟩ :=
     d4_threeA_model Nat.prime_two hf (by norm_num) hq1 hK hσ hg hy3 hy1
   have hD : layerSub σ (c * (g * x * g⁻¹) * c⁻¹) = R :=
@@ -276,14 +279,14 @@ theorem layer_model_odd (P : D4Par n X σ) (hn : 2 ≤ n) (hodd : Odd n) {x : C0
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hf : 1 ≤ n := by omega
   have hK : Nat.card X = (2 ^ n) ^ 3 := P.card
   have hσ : ∀ c : X, σ c = c ^ (2 ^ n) := P.frob
   obtain ⟨m, hm⟩ := hodd
   have hq1 : 2 ^ n % 3 = 2 := by
     rw [hm]
-    exact TorusLayerAux.two_pow_mod_three_odd m
+    exact two_pow_odd_mod_three m
   have h2n : 2 < 2 ^ n := lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn)
   obtain ⟨c, R, hcR, hRc, hcomm, hq, U, hU, e, hcen⟩ :=
     d4_threeA_model_unitary Nat.prime_two hf (by norm_num) hq1 h2n hK hσ hg hy3 hy1

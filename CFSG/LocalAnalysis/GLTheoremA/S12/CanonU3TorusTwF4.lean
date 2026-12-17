@@ -61,7 +61,7 @@ theorem isElemAbelian_closure_three_of_zpowers {G : Type} [Group G] [Finite G]
   have hcardx : Nat.card ↥(Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
   have hAx : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers hx3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
   have hcommAy : ∀ a ∈ Subgroup.zpowers x, a * y = y * a := by
     intro a ha
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -130,21 +130,21 @@ theorem false_of_twF4_torus {S : Type} [Group S] [Finite S] {labL : GLALabel}
   obtain ⟨s₁, hs₁⟩ := hinn hβ₁mem
   obtain ⟨s₂, hs₂⟩ := hinn hβ₂mem
   have hs₁3 : s₁ ^ 3 = 1 := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot h.center_eq_bot
+    apply conj_injective_of_center_bot h.center_eq_bot
     rw [map_pow, hs₁, h₁, map_one]
   have hs₂3 : s₂ ^ 3 = 1 := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot h.center_eq_bot
+    apply conj_injective_of_center_bot h.center_eq_bot
     rw [map_pow, hs₂, h₂, map_one]
   have hss₁ : Commute s s₁ := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot h.center_eq_bot
+    apply conj_injective_of_center_bot h.center_eq_bot
     rw [map_mul, map_mul, hs, hs₁]
     exact hc₁.eq
   have hss₂ : Commute s s₂ := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot h.center_eq_bot
+    apply conj_injective_of_center_bot h.center_eq_bot
     rw [map_mul, map_mul, hs, hs₂]
     exact hc₂.eq
   have hs₁s₂ : Commute s₁ s₂ := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot h.center_eq_bot
+    apply conj_injective_of_center_bot h.center_eq_bot
     rw [map_mul, map_mul, hs₁, hs₂]
     exact hc₁₂.eq
   have hs₁J : s₁ ∈ J := by

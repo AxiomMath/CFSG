@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeUnique
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

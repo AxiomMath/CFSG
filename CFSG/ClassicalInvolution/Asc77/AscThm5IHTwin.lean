@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscThm5IHSplit
 public import CFSG.ClassicalInvolution.Asc77.AscIHThm2
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinStd
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,22 +17,6 @@ section Four
 
 variable {H : Type} [Group H]
 
-theorem thm5IH_mem_zpowers_involution {z x : H} (hz : z * z = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ 2 = 1 := by rw [sq]; exact hz
-  have h : z ^ n = z ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul]
-    simp [h2]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [h, h0]
-    simp
-  · right
-    rw [h, h1]
-    simp
-
 theorem thm5IH_mem_four {A : Subgroup H} (hA2 : ∀ a ∈ A, a * a = 1) (hA4 : Nat.card A = 4)
     {z u : H} (hz : z ∈ A) (hu : u ∈ A) (hz1 : z ≠ 1) (hu1 : u ≠ 1) (huz : u ≠ z) :
     ∀ a ∈ A, a = 1 ∨ a = z ∨ a = u ∨ a = z * u := by
@@ -43,15 +28,15 @@ theorem thm5IH_mem_four {A : Subgroup H} (hA2 : ∀ a ∈ A, a * a = 1) (hA4 : N
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact hzz) hz1]
   have huE : u ∉ Subgroup.zpowers z := by
     intro h
-    rcases thm5IH_mem_zpowers_involution hzz h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz h with h1 | h1
     · exact hu1 h1
     · exact huz h1
   rcases thm5IH_mem_or_mul_mem hE hA4 hcard hu huE ha with h | h
-  · rcases thm5IH_mem_zpowers_involution hzz h with h1 | h1
+  · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz h with h1 | h1
     · exact Or.inl h1
     · exact Or.inr (Or.inl h1)
   · have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right huu
-    rcases thm5IH_mem_zpowers_involution hzz h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz h with h1 | h1
     · right; right; left
       calc a = a * u * u⁻¹ := by group
         _ = u := by rw [h1, one_mul, hui]

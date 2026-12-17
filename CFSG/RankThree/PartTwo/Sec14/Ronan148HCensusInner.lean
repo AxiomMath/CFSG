@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,44 +92,6 @@ theorem InnerCfg.map {S T : Type} [Group S] [Group T] (e : S ≃* T) {B V : Subg
 section Reduction
 
 variable {X : Type} [Group X]
-
-theorem mem_normalizer_centralizer {L : Subgroup X} {x : X}
-    (hx : x ∈ Subgroup.normalizer (L : Set X)) :
-    x ∈ Subgroup.normalizer ((Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc l hl
-    have hm : x⁻¹ * l * x⁻¹⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) l).mp hl
-    have h1 := hc _ hm
-    calc l * (x * c * x⁻¹) = x * ((x⁻¹ * l * x⁻¹⁻¹) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * l * x⁻¹⁻¹)) * x⁻¹ := by rw [h1]
-      _ = x * c * x⁻¹ * l := by group
-  · intro hc l hl
-    have hm : x * l * x⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hx l).mp hl
-    have h1 := hc _ hm
-    calc l * c = x⁻¹ * ((x * l * x⁻¹) * (x * c * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * c * x⁻¹) * (x * l * x⁻¹)) * x := by rw [h1]
-      _ = c * l := by group
-
-theorem le_normalizer_of_conj_mem' [Finite X] {Z R : Subgroup X}
-    (h : ∀ z ∈ Z, ∀ r ∈ R, z * r * z⁻¹ ∈ R) : Z ≤ Subgroup.normalizer (R : Set X) := by
-  intro z hz
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨r, hr, rfl⟩
-    exact h z hz r hr
-  · rw [Subgroup.card_map_of_injective (MulAut.conj z).injective]
-
-theorem center_eq_bot_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases (inferInstance : (Subgroup.center S).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
 
 @[expose] noncomputable def conjAut {L : Subgroup X} {x : X} (hx : x ∈ Subgroup.normalizer (L : Set X)) :
     MulAut L :=
@@ -280,7 +245,7 @@ theorem olRow_of_inner (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
     OLRow (fun T _ => Nonempty (T ≃* S)) := by
   intro X _ _ P L Q hcfg ⟨e⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hZS := center_eq_bot_of_simple hnab
+  have hZS := center_eq_bot_of_nonabelian hnab
   have hZL : Subgroup.center L = ⊥ := by
     rw [← Subgroup.map_center_eq e.symm, hZS, Subgroup.map_bot]
   have hCP : IsPGroup 3 (Subgroup.centralizer (P : Set X)) :=
@@ -325,7 +290,7 @@ theorem olRow_of_inner (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
   have hCQ : Q ⊓ Subgroup.centralizer (L : Set X) = ⊥ := by
     have hPn : P ≤ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) :=
       fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨hcfg.normQ hx,
-        mem_normalizer_centralizer (hcfg.normL hx)⟩
+        mem_normalizer_centralizer_of_mem_normalizer (hcfg.normL hx)⟩
     rcases eq_bot_or_eq_of_le_kleinFour hcfg.klein inf_le_left hPn hCP with h | h
     · exact h
     · exact absurd (h ▸ inf_le_right) hcfg.Qnc
@@ -376,7 +341,7 @@ theorem olRow_of_inner (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
         by rw [← Monoid.exponent_eq_of_mulEquiv e', Monoid.exponent_eq_of_mulEquiv eQ];
            exact hcfg.klein.exponent_two⟩
     ·
-      refine le_normalizer_of_conj_mem' fun b hb v hv => ?_
+      refine le_normalizer_of_conj_mem fun b hb v hv => ?_
       obtain ⟨x, hx, rfl⟩ := hb
       obtain ⟨y, hy, rfl⟩ := hv
       refine ⟨x * y * x⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
@@ -423,7 +388,7 @@ theorem olRow_of_inner (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
         rw [Subgroup.card_map_of_injective L.subtype_injective]
         exact not_dvd_of_isPiSubgroup hR.2.1
       have hPR : P ≤ Subgroup.normalizer (RX : Set X) := by
-        refine le_normalizer_of_conj_mem' fun x hx r hr => ?_
+        refine le_normalizer_of_conj_mem fun x hx r hr => ?_
         obtain ⟨r', hr', rfl⟩ := hr
         set x' : I := ⟨x, hPI hx⟩
         have h1 := innerHom_spec hZL x' r'

@@ -43,22 +43,6 @@ theorem coprime_index_of_subset_mul {G : Type*} [Group G] {R H T : Subgroup G} [
     exact fun h => hpndvd (h.trans hdvd)
   exact (Nat.coprime_comm).2 ((Nat.Prime.coprime_iff_not_dvd hp).2 hnotdvd)
 
-theorem eq_one_of_mem_torusGroup_of_pow_eq_one
-    {τ : Tag} {k : Type} [Field k] {p : ℕ} [Fact p.Prime]
-    [CharP k p] {t : ModGL τ k} (ht : t ∈ torusGroup τ k) (htp : t ^ p = 1) : t = 1 := by
-  classical
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-  rw [rootDiagUnit_pow, ← rootDiagUnit_one] at htp
-  have hb : b ^ p = 1 := rootDiagUnit_injective htp
-  have hb1 : b = 1 := funext fun i => by
-    have hval : ((b i : k)) ^ p = 1 := by
-      simpa using congrArg (fun u : kˣ => (u : k)) (congrFun hb i)
-    have hzero : ((b i : k) - 1) ^ p = 0 := by
-      rw [sub_pow_char, hval, one_pow, sub_self]
-    have hp0 : p ≠ 0 := Nat.Prime.ne_zero (Fact.out : p.Prime)
-    exact Units.ext (sub_eq_zero.mp ((pow_eq_zero_iff hp0).1 hzero))
-  rw [hb1, rootDiagUnit_one]
-
 theorem coprime_index_twistedFixedGroup
     (t : TwistTag) {p f : ℕ} (hp : p.Prime)
     (hf : 1 ≤ f) (hodd : Odd (p ^ f)) (K : Type) [Field K]
@@ -81,6 +65,6 @@ theorem coprime_index_twistedFixedGroup
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf1 hK'
   have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
   exact coprime_index_of_subset_mul (graphFixedTorus_le t L Fr) hset.le hp
-    (fun x hx hxp => eq_one_of_mem_torusGroup_of_pow_eq_one (Subgroup.mem_inf.1 hx).1 hxp)
+    (fun x hx hxp => GLTheoremB.MovingAround.Inputs2311j.eq_one_of_mem_torusGroup_of_pow_char_j (Subgroup.mem_inf.1 hx).1 hxp)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive

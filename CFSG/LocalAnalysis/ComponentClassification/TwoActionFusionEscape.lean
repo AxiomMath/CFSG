@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionOddIntersectio
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoSubgroupSylowConjugacy
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +64,7 @@ theorem escape {G : Type*} [Group G] [Finite G] (ambient acting intersection : S
       exact OddCore.odd_card intersection
     have hcyclicTwo : IsPGroup 2 (Subgroup.zpowers displacement) :=
       (sylow.isPGroup.map intersection.subtype).to_le (Subgroup.zpowers_le.mpr hdisplacementFixed)
-    have hbot := TwoActionOddIntersection.two_in_odd_eq_bot (Subgroup.zpowers displacement)
+    have hbot := two_in_odd_eq_bot (Subgroup.zpowers displacement)
       ((componentClassificationOddCore intersection).map intersection.subtype) hcyclicTwo hcoreOdd
         (Subgroup.zpowers_le.mpr hcore)
     have hone : displacement = 1 := Subgroup.mem_bot.mp (hbot ▸ Subgroup.mem_zpowers displacement)

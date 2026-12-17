@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm4.L98d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,17 +20,6 @@ variable {G : Type} [Group G] [Finite G] {Lh : Type} [Group Lh] {z t : G} {S K :
 
 include h
 
-theorem t_ne_z : t ≠ z := by
-  intro htz
-  apply h.std.comm_nle
-  rw [htz]
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have hc : Commute a z := h.z_comm ha
-  have : ⁅a, z ^ k⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hc.zpow_right k).eq
-  rw [this]
-  exact one_mem _
-
 theorem P_conj (hC : IVK_5_1f) (hF : Step9_8_Fstar) (h96 : Lemma9_6) {n : ℕ} (hn8 : 8 ≤ n)
     (hn11 : n ≤ 11) (hcov : IsDoubleCoverOfAlt Lh n) :
     ∀ u ∈ S ⊓ K, orderOf u = 2 → IsConj z u := by
@@ -40,7 +31,7 @@ theorem P_conj (hC : IVK_5_1f) (hF : Step9_8_Fstar) (h96 : Lemma9_6) {n : ℕ} (
   have : (K.subgroupOf (Cz z)).Normal := h.K_normal_C
   have hyp := h.hypC hF hn8 hn11 hcov
   have hconj := core_P_conj (N := pPrimeCore 2 ↥(Cz z)) (K := K.subgroupOf (Cz z))
-    (S := S.subgroupOf (Cz z)) hC hyp odd_card_pPrimeCore h.sylowC
+    (S := S.subgroupOf (Cz z)) hC hyp ComponentClassification.Burgoyne.C.odd_card_pPrimeCore h.sylowC
     (zc := ⟨z, CFSG.GH74.GLS.Stage1.Thm4.Ctx98.z_cen⟩) h.z_mem (fun k hk => Subtype.ext (h.z_comm hk))
     (by rw [Subgroup.orderOf_mk]; exact h.z_ord)
     (t := ⟨t, htC⟩) ⟨h.std.t_mem, htK⟩ (by rw [Subgroup.orderOf_mk]; exact h.std.t_ord)
@@ -57,7 +48,7 @@ theorem relIndex_le (hA : IVK_5_1_index) (hF : Step9_8_Fstar) {n : ℕ} (hn8 : 8
   have : (K.subgroupOf (Cz z)).Normal := h.K_normal_C
   have hyp := h.hypC hF hn8 hn11 hcov
   have hle := core_relIndex_le (N := pPrimeCore 2 ↥(Cz z)) (K := K.subgroupOf (Cz z))
-    (S := S.subgroupOf (Cz z)) hA hyp odd_card_pPrimeCore h.sylowC.isPGroup
+    (S := S.subgroupOf (Cz z)) hA hyp ComponentClassification.Burgoyne.C.odd_card_pPrimeCore h.sylowC.isPGroup
   have e := Subgroup.relIndex_subgroupOf (H := S ⊓ K) (K := S) (L := Cz z) h.S_le
   have e2 : (S ⊓ K).subgroupOf (Cz z) = S.subgroupOf (Cz z) ⊓ K.subgroupOf (Cz z) :=
     Subgroup.ext fun x => Iff.rfl
@@ -85,7 +76,7 @@ theorem inv_S_conj (hA : IVK_5_1_index) (hC : IVK_5_1f) (hF : Step9_8_Fstar) (h9
   obtain ⟨g, hg⟩ := exists_conj_mem_of_relIndex_two hsimple hnab ((CFSG.ABGLocalTools.isSylowOf_iff).1 hS)
     inf_le_left hnorm h2 huS huP hu2
   have hv2 : orderOf (g⁻¹ * u * g) = 2 := by
-    have := orderOf_conj_eq' g⁻¹ u
+    have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ u
     rw [inv_inv] at this
     rw [this]
     exact hu2
@@ -102,7 +93,7 @@ theorem one_class (hA : IVK_5_1_index) (hB : IVK_5_1g) (hC : IVK_5_1f) (hF : Ste
     have hpg : IsPGroup 2 ↥(zpowers a) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha]; norm_num)
     obtain ⟨g, hg⟩ := exists_conj_mem_sylow hSylG hpg
-    have hga : orderOf (g * a * g⁻¹) = 2 := by rw [orderOf_conj_eq']; exact ha
+    have hga : orderOf (g * a * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact ha
     have h1 := h.inv_S_conj hA hC hF h96 hn8 hn11 hcov hsimple hnab hSylG _ hg hga
     exact h1.trans (isConj_iff.2 ⟨g⁻¹, by group⟩)
   intro a b ha hb

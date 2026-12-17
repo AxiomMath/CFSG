@@ -19,6 +19,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -176,13 +178,13 @@ variable {F : Type} [Field F]
 
 theorem card_spTorus (hF : Nat.card F = 4) : Nat.card (spTorus (F := F)) = 9 := by
   rw [spTorus, MonoidHom.range_eq_map, Subgroup.card_map_of_injective spDiagHom_injective,
-    Subgroup.card_top, Nat.card_prod, LinearThreeFourOuter.card_units_eq_three hF]
+    Subgroup.card_top, Nat.card_prod, nat_card_units_of_card_four hF]
 
 theorem pow_three_of_mem_spTorus (hF : Nat.card F = 4) {x : StatedSp 2 F}
     (hx : x ∈ spTorus (F := F)) : x ^ 3 = 1 := by
   obtain ⟨p, rfl⟩ := hx
-  rw [← map_pow, show p ^ 3 = 1 from Prod.ext (LinearThreeFourOuter.units_pow_three hF _)
-    (LinearThreeFourOuter.units_pow_three hF _), map_one]
+  rw [← map_pow, show p ^ 3 = 1 from Prod.ext (units_pow_three_of_card_four hF _)
+    (units_pow_three_of_card_four hF _), map_one]
 
 theorem isElemAbelian_spTorus (hF : Nat.card F = 4) : IsElemAbelian 3 (spTorus (F := F)) := by
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => pow_three_of_mem_spTorus hF hx⟩
@@ -206,9 +208,9 @@ theorem noInvCommNine_sp44 (hF : Nat.card F = 4) : NoInvCommNine (StatedSp 2 F) 
   have := LinearFieldFour.charP_two_of_card_eq_four hF
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Nontrivial Fˣ := Finite.one_lt_card_iff_nontrivial.mp (by
-    rw [LinearThreeFourOuter.card_units_eq_three hF]; norm_num)
+    rw [nat_card_units_of_card_four hF]; norm_num)
   obtain ⟨ω, hω1⟩ := exists_ne (1 : Fˣ)
-  have hω3 := LinearThreeFourOuter.units_pow_three hF ω
+  have hω3 := units_pow_three_of_card_four hF ω
   intro P hP t ht hc
   let SP : Sylow 3 (StatedSp 2 F) :=
     Sylow.ofCard P (by rw [hP, factorization_card_statedSp_four hF]; norm_num)

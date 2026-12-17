@@ -114,3 +114,40 @@ theorem sqt_odd_classical_restriction {X : Type} [Group X] [Finite X]
   · omega
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198
+open CFSG
+open CFSG.Open (StatedLieAdmissible StatedClassicalModel)
+
+public theorem four_le_pRank_psu {G : Type} [Group G] [Finite G] {n p f : ℕ} (hp2 : p ≠ 2)
+    (hn : 4 ≤ n) (h : StatedClassicalModel G .PSU n p f) :
+    4 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by
+  obtain ⟨-, -, hr⟩ := CFSG.SectionRank.classical_model_rank hp2 h
+  rcases hr with ⟨ht, -⟩ | ⟨-, ⟨hn3, -⟩ | h4⟩ | ⟨ht, -⟩ | h4
+  · exact absurd ht (by decide)
+  · omega
+  · exact h4
+  · exact absurd ht (by decide)
+  · exact h4
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198
+open CFSG
+open CFSG.Open (StatedLieAdmissible StatedClassicalModel)
+
+public theorem four_le_pRank_psl {G : Type} [Group G] [Finite G] {n p f : ℕ} (hp2 : p ≠ 2)
+    (hn : 4 ≤ n) (h : StatedClassicalModel G .PSL n p f) :
+    4 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by
+  obtain ⟨-, -, hr⟩ := CFSG.SectionRank.classical_model_rank hp2 h
+  rcases hr with ⟨-, ⟨hn2, -⟩ | ⟨hn3, -⟩ | h4⟩ | ⟨ht, -⟩ | ⟨ht, -⟩ | h4
+  · omega
+  · omega
+  · exact h4
+  · exact absurd ht (by decide)
+  · exact absurd ht (by decide)
+  · exact h4
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198

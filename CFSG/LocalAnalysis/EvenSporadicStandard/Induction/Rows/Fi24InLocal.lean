@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -114,7 +116,7 @@ theorem fi24in_sol78Fusion39_of_base (hodd : Odd (Nat.card (center ↥L)))
     (h35 : K = componentProduct K u) (hbase : Fi24InCoverBase L K u huL) :
     Sol78Fusion39 L K u :=
   sol78Fusion39_of_induced hKu
-    (fun _ hg => Solomon78.mem_normalizer_iff_map_conj_eq.2 (map_conj_eq_of_hyp35 h35 hg).2)
+    (fun _ hg => sz32b_mem_normalizer_iff_map.2 (map_conj_eq_of_hyp35 h35 hg).2)
     (fi24in_inducedByCentralizer_of_base hodd hKq huL hu2 hKL hbase)
 
 end CFSG.EvenSporadicStandard.Induction

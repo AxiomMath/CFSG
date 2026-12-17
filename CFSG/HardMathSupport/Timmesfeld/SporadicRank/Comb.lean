@@ -71,7 +71,7 @@ theorem rank_le_nine {V G : Type*} [Fintype V] [DecidableEq V] [DecidableEq G]
       · omega
       · exact h
     omega
-  obtain ⟨g0, hg0⟩ := Finset.nonempty_iff_ne_empty.mpr hSe
+  obtain ⟨g0, hg0⟩ := Finset.ne_empty_iff_nonempty.mp hSe
   have ha5 : a ≤ 5 := by
     have h' : 3 ^ a ≤ 243 := hB ▸ (Finset.card_le_card (hfix g0 hg0)).trans (h2 g0 (hSO hg0))
     by_contra ha

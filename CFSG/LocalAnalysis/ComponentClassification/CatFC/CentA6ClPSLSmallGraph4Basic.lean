@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallInner4
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBPureGraph
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallBasic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -71,16 +73,6 @@ theorem eq_of_quad_eq (h2 : (2 : K) ≠ 0) {n : ℕ} {S₁ S₂ : Matrix (Fin n)
   have : (2 : K) * S₁ i j = 2 * S₂ i j := by linear_combination hsum
   exact mul_left_cancel₀ h2 this
 
-theorem quad_congr {n : ℕ} (P G : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
-    v ⬝ᵥ (Pᵀ * G * P) *ᵥ v = (P *ᵥ v) ⬝ᵥ G *ᵥ (P *ᵥ v) := by
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-    Matrix.vecMul_transpose]
-
-theorem units_sq_eq_one {K : Type} [Field K] [Finite K] (hK3 : Nat.card K = 3) (u : Kˣ) :
-    u ^ 2 = 1 := by
-  have := pow_card_eq_one' (G := Kˣ) (x := u)
-  rwa [card_units_of_card_three hK3] at this
-
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourNonsplit
 open CFSG.ComponentClassification.CatalogueBProjectiveCoordinates
 open CFSG.ComponentClassification.CatalogueBLinearHigherB
@@ -94,16 +86,16 @@ theorem exists_coords [Finite K] (hK3 : Nat.card K = 3) (R : GL (Fin 4) K)
       (R : Matrix (Fin 4) (Fin 4) K) =
         (P : Matrix (Fin 4) (Fin 4) K)ᵀ * Gc w * (P : Matrix (Fin 4) (Fin 4) K) := by
   have hodd : Odd (Nat.card K) := by rw [hK3]; decide
-  have hodd' := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hodd' := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have hQ := polarBilin_matrixQuadraticForm_nondegenerate hodd' R hR
   have hdim : Module.finrank K (Fin 4 → K) = 4 := Module.finrank_fin_fun K
   obtain ⟨w, ha, ⟨e⟩⟩ := exists_plane_binary_isometry hodd (matrixQuadraticForm R) hQ hdim hno
   have hnsq := binary_tail_nonsquare w ha
   have hw : ((w 0 : Kˣ) : K) = ((w 1 : Kˣ) : K) := by
     have h0 : ((w 0 : Kˣ) : K) ^ 2 = 1 := by
-      simpa using congrArg Units.val (units_sq_eq_one hK3 (w 0))
+      simpa using congrArg Units.val (units_sq_eq_one_of_card_three hK3 (w 0))
     have h1 : ((w 1 : Kˣ) : K) ^ 2 = 1 := by
-      simpa using congrArg Units.val (units_sq_eq_one hK3 (w 1))
+      simpa using congrArg Units.val (units_sq_eq_one_of_card_three hK3 (w 1))
     simp only [Units.val_div_eq_div_val, Units.val_neg] at hnsq
     rcases sq_eq_one_iff.mp h0 with ha | ha <;> rcases sq_eq_one_iff.mp h1 with hb | hb
     · rw [ha, hb]
@@ -137,7 +129,7 @@ theorem exists_coords [Finite K] (hK3 : Nat.card K = 3) (R : GL (Fin 4) K)
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hodd'
   refine ⟨((w 0 : Kˣ) : K), matrixActionEquiv.symm ε, ?_, ?_⟩
   · have h0 : ((w 0 : Kˣ) : K) ^ 2 = 1 := by
-      simpa using congrArg Units.val (units_sq_eq_one hK3 (w 0))
+      simpa using congrArg Units.val (units_sq_eq_one_of_card_three hK3 (w 0))
     exact sq_eq_one_iff.mp h0
   · apply eq_of_quad_eq h2 hR
     · simp [Matrix.transpose_mul, Gc_transpose, Matrix.mul_assoc]
@@ -200,7 +192,7 @@ theorem nonsplit_evidence (hK3 : Nat.card K = 3) (A : GL (Fin 4) K)
   have hR := transpose_inv_of_transpose_eq A hA
   obtain ⟨w, P, hw, hRP⟩ := exists_coords hK3 A⁻¹ hR hno
   have hodd : Odd (Nat.card K) := by rw [hK3]; decide
-  have hodd' := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hodd' := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hodd'
   have h3 : (3 : K) = 0 := by
     have : CharP K 3 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
@@ -248,7 +240,7 @@ theorem nonsplit_evidence (hK3 : Nat.card K = 3) (A : GL (Fin 4) K)
     apply Units.ext
     rw [Matrix.GeneralLinearGroup.val_det_apply, hdett]
     simp
-  have hunits : ∀ c : Kˣ, c ^ 2 = 1 := units_sq_eq_one hK3
+  have hunits : ∀ c : Kˣ, c ^ 2 = 1 := units_sq_eq_one_of_card_three hK3
   let e1 := fixedPSLEquivT 4 K A
   let x : fixedPSL 4 K A := e1.symm ⟨⟨ProjGenLinGroup.mk t, hfix⟩, hpsl⟩
   have hex : e1 x = ⟨⟨ProjGenLinGroup.mk t, hfix⟩, hpsl⟩ := e1.apply_symm_apply _

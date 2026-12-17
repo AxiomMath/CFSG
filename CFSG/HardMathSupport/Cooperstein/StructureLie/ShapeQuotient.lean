@@ -25,7 +25,7 @@ theorem exists_rep_quotient (N : Submodule (ZMod 2) A)
     intro m
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
-      rw [LinearEquiv.coe_coe, he]
+      rw [LinearEquiv.coe_toLinearMap, he]
       exact hN m x hx
     · intro y hy
       refine ⟨e m⁻¹ y, ?_, ?_⟩

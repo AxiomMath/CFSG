@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3WordsLinExc
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -18,15 +20,6 @@ variable {K : Type} [Field K]
 private def l317Yg : Matrix (Fin 3) (Fin 3) K := !![-1, -1, 0; -1, 0, -1; 0, -1, 0]
 
 private def l317Yi : Matrix (Fin 3) (Fin 3) K := !![-1, -2, 0; -2, -1, -2; 0, -2, 1]
-
-private theorem mat3_congr {K : Type} {a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ : K}
-    {b₁₁ b₁₂ b₁₃ b₂₁ b₂₂ b₂₃ b₃₁ b₃₂ b₃₃ : K}
-    (h₁₁ : a₁₁ = b₁₁) (h₁₂ : a₁₂ = b₁₂) (h₁₃ : a₁₃ = b₁₃) (h₂₁ : a₂₁ = b₂₁) (h₂₂ : a₂₂ = b₂₂)
-    (h₂₃ : a₂₃ = b₂₃) (h₃₁ : a₃₁ = b₃₁) (h₃₂ : a₃₂ = b₃₂) (h₃₃ : a₃₃ = b₃₃) :
-    (!![a₁₁, a₁₂, a₁₃; a₂₁, a₂₂, a₂₃; a₃₁, a₃₂, a₃₃] : Matrix (Fin 3) (Fin 3) K) =
-      !![b₁₁, b₁₂, b₁₃; b₂₁, b₂₂, b₂₃; b₃₁, b₃₂, b₃₃] := by
-  subst h₁₁ h₁₂ h₁₃ h₂₁ h₂₂ h₂₃ h₃₁ h₃₂ h₃₃
-  rfl
 
 private theorem pow_eq_one_of_sq_chain_307 {G : Type*} [Monoid G]
     {m s2 s4 s8 s16 s32 s64 s128 s256 : G}
@@ -590,7 +583,7 @@ private theorem not_dvd_307 : ∀ e : ℕ, 1 ≤ e → e ≤ 12 → ¬ 307 ^ 1 �
 
 private theorem excl1412_dualAut_L3_17 : Excl1412 (dualAut 3 (GaloisField 17 1)) := by
   have hsym : (l317YgSL⁻¹).transpose = l317YgSL⁻¹ := by
-    rw [inv_transpose_eq_transpose_inv_exc]
+    rw [slTranspose_inv]
     congr 1
     ext i j
     fin_cases i <;> fin_cases j <;> rfl

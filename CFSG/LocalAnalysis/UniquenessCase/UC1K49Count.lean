@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K49Setup
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.E9TwoGroup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,46 +58,6 @@ private lemma inf_X_Z49_eq_bot {X A : Subgroup G} (hXA : XReg49 X A) :
   rw [← inf_assoc, inf_X_A_eq_bot hXA, bot_inf_eq]
 
 omit [Finite G] in
-private lemma card_sup_eq_mul_of_inf_eq_bot {H K : Subgroup G}
-    (hK : H ≤ Subgroup.normalizer (K : Set G)) (hinf : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have hcarrier : ((H ⊔ K : Subgroup G) : Set G) = (H : Set G) * (K : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right H K hK
-  have hbij : Function.Bijective (fun p : H × K =>
-      (⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem _
-        (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ :
-        (H ⊔ K : Subgroup G))) := by
-    constructor
-    · rintro ⟨h1, k1⟩ ⟨h2, k2⟩ heq
-      have heq' : (h1 : G) * k1 = (h2 : G) * k2 := congrArg Subtype.val heq
-      have hmem : (h2 : G)⁻¹ * h1 ∈ H ⊓ K := by
-        refine ⟨H.mul_mem (H.inv_mem h2.2) h1.2, ?_⟩
-        have h4 : (h2 : G)⁻¹ * h1 * k1 = k2 := by
-          rw [mul_assoc, heq', inv_mul_cancel_left]
-        have h3 : (h2 : G)⁻¹ * h1 = k2 * (↑k1)⁻¹ := by
-          have h5 := congrArg (fun t : G => t * (↑k1)⁻¹) h4
-          rw [mul_assoc, mul_inv_cancel, mul_one] at h5
-          exact h5
-        rw [h3]
-        simpa using K.mul_mem k2.2 (K.inv_mem k1.2)
-      rw [hinf] at hmem
-      have hh : (h1 : G) = h2 := by
-        exact (inv_mul_eq_one.mp (Subgroup.mem_bot.mp hmem)).symm
-      have hk : (k1 : G) = k2 := by
-        rw [hh] at heq'
-        exact mul_left_cancel heq'
-      exact Prod.ext (Subtype.ext hh) (Subtype.ext hk)
-    · intro t
-      have ht : (t : G) ∈ (H : Set G) * (K : Set G) := by
-        rw [← hcarrier]
-        exact t.2
-      obtain ⟨h, hh, k, hk, hkeq⟩ := Set.mem_mul.mp ht
-      exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hkeq⟩
-  have hcard := Nat.card_congr (Equiv.ofBijective _ hbij)
-  rw [Nat.card_prod] at hcard
-  exact hcard.symm
-
-omit [Finite G] in
 private lemma orderOf_eq_three_of_mem {H : Subgroup G} {x : G} (hcard : Nat.card H = 3)
     (hxH : x ∈ H) (hx1 : x ≠ 1) : orderOf x = 3 := by
   have hdvd : orderOf x ∣ 3 := by
@@ -103,12 +66,6 @@ private lemma orderOf_eq_three_of_mem {H : Subgroup G} {x : G} (hcard : Nat.card
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
   · exact absurd (orderOf_eq_one_iff.mp h1) hx1
   · exact h3
-
-private lemma eq_zpowers_of_mem_of_card {H : Subgroup G} {x : G} (hcard : Nat.card H = 3)
-    (hxH : x ∈ H) (hx3 : orderOf x = 3) : H = Subgroup.zpowers x := by
-  refine (Subgroup.eq_of_le_of_card_ge (H := Subgroup.zpowers x) (K := H)
-    (Subgroup.zpowers_le.mpr hxH) ?_).symm
-  rw [Nat.card_zpowers, hx3, hcard]
 
 omit [Finite G] in
 private lemma isInvariant_Z49_subgroupOf {X A : Subgroup G} (hXA : XReg49 X A)
@@ -280,7 +237,7 @@ private lemma exists_order_three_gen_Z49 {X A : Subgroup G} (hXA : XReg49 X A) :
 
 private lemma sup_Z49_card_nine {X A : Subgroup G} (hXA : XReg49 X A) :
     Nat.card ↥(X ⊔ Z49 X A) = 9 := by
-  rw [card_sup_eq_mul_of_inf_eq_bot (le_normalizer_Z49 hXA) (inf_X_Z49_eq_bot hXA),
+  rw [card_sup_mul (le_normalizer_Z49 hXA) (inf_X_Z49_eq_bot hXA),
     hXA.1, hXA.2.2.2.2]
 
 omit [Finite G] in
@@ -289,17 +246,6 @@ private lemma sup_Z49_le_normalizer {X A Q : Subgroup G}
     (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) :
     X ⊔ Z49 X A ≤ Subgroup.normalizer (Q : Set G) :=
   sup_le hXQ fun _z hz => hAQ (Subgroup.mem_inf.mp hz).1
-
-private lemma coprime_card_three_of_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 Q) :
-    Nat.Coprime (Nat.card Q) 3 := by
-  obtain ⟨n, hn⟩ := hQ.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_left n (by norm_num)
-
-private lemma isSolvable_of_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 Q) :
-    Group.IsSolvable Q := by
-  have := hQ.isNilpotent
-  infer_instance
 
 theorem count49 {X A Q : Subgroup G} (hXA : XReg49 X A)
     (hQ : IsPGroup 2 Q) (hXQ : X ≤ Subgroup.normalizer (Q : Set G))

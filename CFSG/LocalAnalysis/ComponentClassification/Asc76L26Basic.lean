@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Defs
 public import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -52,14 +54,6 @@ theorem exists_conj_mem_of_le [Finite G] {S K : Subgroup G} (hS : IsSylowOf 2 S 
   rw [this]
   exact mem_zpowers y
 
-theorem isPGroup_zpowers_conj {S : Subgroup G} (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S) (g : G) :
-    IsPGroup 2 (zpowers (g * x * g⁻¹)) := by
-  have h : (zpowers x).map (MulAut.conj g).toMonoidHom = zpowers (g * x * g⁻¹) := by
-    rw [MonoidHom.map_zpowers]
-    rfl
-  rw [← h]
-  exact (hS.to_le (zpowers_le.mpr hx)).map _
-
 theorem mem_rightConjugate_fusionGen_iff [Finite G] {S : Subgroup G} (hS : IsSylowOf 2 S ⊤)
     (hcl : fusionStronglyClosed Γ S) (hΓS : Γ ⊆ S) {x : G} (hx : x ∈ Γ) (g : G) :
     x ∈ rightConjugate (fusionGen Γ) g ↔ g ∈ fusionGen Γ := by
@@ -67,7 +61,7 @@ theorem mem_rightConjugate_fusionGen_iff [Finite G] {S : Subgroup G} (hS : IsSyl
   constructor
   · intro hgx
     obtain ⟨c, hcH, hc⟩ := exists_conj_mem_of_le hS (le_fusionGen hcl hΓS ⟨x, hx⟩) hgx
-      (isPGroup_zpowers_conj hS.isPGroup (hΓS hx) g)
+      (OddStandard.HigherRank.YamadaG23.isPGroup_zpowers_mul_conj hS.isPGroup (hΓS hx) g)
     have h1 : (g⁻¹ * c)⁻¹ * x * (g⁻¹ * c) ∈ S := by
       have : (g⁻¹ * c)⁻¹ * x * (g⁻¹ * c) = c⁻¹ * (g * x * g⁻¹) * c := by group
       rwa [this]
@@ -133,12 +127,6 @@ theorem mem_memberSet {T : Subgroup G} (hT : T ∈ 𝒯) {x : G} (hx : x ∈ T) 
     x ∈ memberSet 𝒯 :=
   ⟨hx1, T, hT, hx⟩
 
-theorem commute_of_commutator_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ B) : a * b = b * a := by
-  have hc : ⁅a, b⁆ ∈ ⁅A, B⁆ := commutator_mem_commutator ha hb
-  rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-  exact hc
-
 end Family
 
 section Induction
@@ -184,10 +172,6 @@ theorem SylowShapeT.of_mulEquiv {P Q : Type*} [Group P] [Group Q] (h : SylowShap
   · exact ⟨⟨fun a b => e.injective (by rw [map_mul, map_mul, mul_comm' (e a) (e b)])⟩⟩
 
 omit [Group G] in
-theorem pRank_eq_open {G : Type} [Group G] [Finite G] (p : ℕ) (H : Subgroup G) :
-    CFSG.pRank p H = CFSG.Open.pRank p H := CFSG.SectionRank.pRank_coe_eq_openPRank p H
-
-omit [Group G] in
 theorem pRank_eq_of_mulEquiv {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G'] {p : ℕ}
     (hp : 1 < p) {A : Subgroup G} {B : Subgroup G'} (e : A ≃* B) :
     CFSG.pRank p A = CFSG.pRank p B := by
@@ -195,23 +179,10 @@ theorem pRank_eq_of_mulEquiv {G G' : Type} [Group G] [Group G'] [Finite G] [Fini
     CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp e]
 
 omit [Group G] in
-theorem isElemAbelian_of_mulEquiv {G G' : Type*} [Group G] [Group G'] {p : ℕ} {A : Subgroup G}
-    {B : Subgroup G'} (e : A ≃* B) (hA : IsElemAbelian p A) : IsElemAbelian p B := by
-  have := hA.1
-  refine ⟨⟨⟨fun a b => e.symm.injective ?_⟩⟩, fun y hy => ?_⟩
-  · rw [map_mul, map_mul, mul_comm' (e.symm a) (e.symm b)]
-  · have h1 := hA.2 _ (e.symm ⟨y, hy⟩).2
-    have h2 : (e.symm ⟨y, hy⟩) ^ p = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact h1)
-    have h3 : (⟨y, hy⟩ : B) ^ p = 1 := by
-      rw [← e.apply_symm_apply ⟨y, hy⟩, ← map_pow, h2, map_one]
-    have h4 := congrArg Subtype.val h3
-    rwa [Subgroup.coe_pow] at h4
-
-omit [Group G] in
 theorem IsBig.of_mulEquiv {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G']
     {A : Subgroup G} {B : Subgroup G'} (h : IsBig A) (e : A ≃* B) : IsBig B := by
   have h1 : Open.pRank 2 A = Open.pRank 2 B := by
-    rw [← pRank_eq_open, ← pRank_eq_open]
+    rw [← LocalAnalysis.UniqueFourCatalog.groupPRank_eq_pRank, ← LocalAnalysis.UniqueFourCatalog.groupPRank_eq_pRank]
     exact pRank_eq_of_mulEquiv one_lt_two e
   exact ⟨h1 ▸ h.1, fun hB => h.2 (isElemAbelian_of_mulEquiv e.symm hB)⟩
 
@@ -278,16 +249,6 @@ section Conj
 variable {G : Type} [Group G] [Finite G] {S : Subgroup G} {𝒯 : Set (Subgroup G)}
   {R : Subgroup G}
 
-omit [Finite G] in
-theorem rightConjugate_mono {A B : Subgroup G} (h : A ≤ B) (y : G) :
-    rightConjugate A y ≤ rightConjugate B y :=
-  map_mono h
-
-omit [Finite G] in
-theorem rightConjugate_inv (A : Subgroup G) (y : G) :
-    rightConjugate (rightConjugate A y) y⁻¹ = A := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
 theorem IsBig.rightConjugate {A : Subgroup G} (h : IsBig A) (y : G) :
     IsBig (rightConjugate A y) :=
   h.of_mulEquiv (equivMapOfInjective A (MulAut.conj y⁻¹).toMonoidHom (MulAut.conj y⁻¹).injective)
@@ -335,7 +296,7 @@ theorem commutator_subgroupOf_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) :
   intro a ha
   rw [mem_centralizer_iff]
   intro b hb
-  exact Subtype.ext (commute_of_commutator_eq_bot h ha hb).symm
+  exact Subtype.ext (comm_of_commutator_eq_bot h ha hb).symm
 
 theorem hypCore_subFamily [Finite G] {S' : Subgroup G} (hS'Y : S' ≤ Y)
     (hsyl : IsSylowOf 2 S' Y) (hle : ∀ T ∈ 𝒯, T ≤ S')
@@ -358,13 +319,6 @@ theorem hypCore_subFamily [Finite G] {S' : Subgroup G} (hS'Y : S' ≤ Y)
   comm := by
     rintro _ ⟨T₁, hT₁, rfl⟩ _ ⟨T₂, hT₂, rfl⟩ hne
     exact commutator_subgroupOf_eq_bot (hcomm T₁ hT₁ T₂ hT₂ fun h => hne (by rw [h]))
-
-theorem rightConjugate_le_of_mem {R : Subgroup G} (hRY : R ≤ Y) {g : G} (hg : g ∈ Y) :
-    rightConjugate R g ≤ Y := by
-  intro x hx
-  rw [mem_rightConjugate_iff] at hx
-  have h := Y.mul_mem (Y.mul_mem (Y.inv_mem hg) (hRY hx)) hg
-  simpa [mul_assoc] using h
 
 theorem concl26_of_sub [Finite G] {n : ℕ} (IH : Statement26 n) {S' R : Subgroup G}
     (hYn : Nat.card Y ≤ n) (hS'Y : S' ≤ Y) (hsyl : IsSylowOf 2 S' Y) (hle : ∀ T ∈ 𝒯, T ≤ S')
@@ -452,7 +406,7 @@ theorem sylowLift [Finite G] {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) : SylowLi
     rwa [sup_comm] at hk
   obtain ⟨o, ho, s, hs, rfl⟩ := hk'
   refine ⟨o, ho, ?_⟩
-  have h1 := rightConjugate_mono hle s⁻¹
+  have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate hle s⁻¹
   rw [rightConjugate_mul, mul_assoc, mul_assoc, mul_inv_cancel, mul_one] at h1
   refine h1.trans ?_
   intro x hx

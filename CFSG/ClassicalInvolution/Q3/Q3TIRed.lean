@@ -46,7 +46,7 @@ theorem isClassicalMember3_map_centralizer (hO : classicalInvolutionOddCore Y = 
       show π' c * π' z = π' z * π' c
       rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.mp hc).eq]
     have hsub : IsSubnormal L Ct :=
-      isSubnormal_trans hz.subnormal
+      IsSubnormal.trans hz.subnormal
         (IsSubnormal.step hCC (centralizer_subgroupOf_normal_comap_center z)
           (IsSubnormal.refl Ct))
     have hP : (Subgroup.centralizer ({π z} : Set (Y ⧸ D))).comap π = Ct := by
@@ -86,7 +86,7 @@ theorem isClassicalMember3_map_centralizer (hO : classicalInvolutionOddCore Y = 
         have h1 : ⁅y, z⁆ ∈ Subgroup.center Y := (QuotientGroup.eq_one_iff _).mp h0
         have h2 : π ⁅y, z⁆ = 1 := (QuotientGroup.eq_one_iff _).mpr (hcenD h1)
         rwa [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h2
-    have := Components.chain_map π (hP ▸ hsub)
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map π (hP ▸ hsub)
     rwa [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)] at this
   · obtain ⟨e⟩ := hz.nonempty_equiv
     have hker : Odd (Nat.card (π.subgroupMap L).ker) := by

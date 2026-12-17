@@ -59,7 +59,7 @@ theorem oTwoUpper_top_eq_top_of_equiv_L32 {X : Type} [Group X] [Finite X]
   have hsimple : IsSimpleGroup X := e.isSimpleGroup
   have hcard : Nat.card X = 168 := by
     rw [Nat.card_congr e.toEquiv]
-    exact S153E59.card_statedSL_three_two
+    exact StatedAPI.card_statedSL_three_zmod_two
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := X) 3 (by rw [hcard]; norm_num)
   have hc1 : c ≠ 1 := by
@@ -122,7 +122,7 @@ theorem stage1531InspectBCatNoTwo_of_inputs (h113 : StageLemma14113) (h56 : AsB5
     exact hy
   have hB53 := b53Hyp_autI_thompsonJ_of_faithful hV0 hIN hVI _ ρ hρ
     (fun g => S1567.alpha153 T Mc M E s r68.le_normalizer g = 1) hρα hJ hD
-    (sqtkGroup_of_le hSQ (B6.thompsonJ_le _))
+    (InternalSec.sqtkGroup_mono hSQ (B6.thompsonJ_le _))
   have hmapN := map_barQ_eq_autI hV0 hIN _ ρ
     (fun g => S1567.alpha153 T Mc M E s r68.le_normalizer g = 1) hρα
     (B6.thompsonJ_le (G0_153 T Mc M E s)) hJ

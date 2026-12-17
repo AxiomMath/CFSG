@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma65Comm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,9 +28,9 @@ theorem isKleinFour_sup_zpowers {z t : G} (hz2 : z * z = 1) (ht2 : t * t = 1) (h
   have hdisj : Disjoint (zpowers z) (zpowers t) := by
     rw [Subgroup.disjoint_def]
     intro x hxz hxt
-    rcases mem_zpowers_sq_eq_one hz2 hxz with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 hxz with h1 | h1
     · exact h1
-    · rcases mem_zpowers_sq_eq_one ht2 hxt with h2 | h2
+    · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hxt with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) hzt
   have hcard : Nat.card ↥(zpowers z ⊔ zpowers t) = 4 := by
@@ -40,11 +42,11 @@ theorem isKleinFour_sup_zpowers {z t : G} (hz2 : z * z = 1) (ht2 : t * t = 1) (h
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hzt' hg
     have hab : a * b = b * a := mem_centralizer_iff.1 (hzt' hb) a ha
     have ha2 : a * a = 1 := by
-      rcases mem_zpowers_sq_eq_one hz2 ha with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 ha with h1 | h1
       · rw [h1, one_mul]
       · rw [h1]; exact hz2
     have hb2 : b * b = 1 := by
-      rcases mem_zpowers_sq_eq_one ht2 hb with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hb with h1 | h1
       · rw [h1, one_mul]
       · rw [h1]; exact ht2
     apply Subtype.ext
@@ -59,7 +61,7 @@ theorem isKleinFour_sup_zpowers {z t : G} (hz2 : z * z = 1) (ht2 : t * t = 1) (h
     Monoid.exponent_dvd_of_forall_pow_eq_one hsq
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h1
   · exfalso
-    have hz' : (⟨z, mem_sup_left (mem_zpowers z)⟩ : ↥(zpowers z ⊔ zpowers t)) ^
+    have hz' : (⟨z, Subgroup.mem_sup_left (mem_zpowers z)⟩ : ↥(zpowers z ⊔ zpowers t)) ^
         Monoid.exponent ↥(zpowers z ⊔ zpowers t) = 1 := Monoid.pow_exponent_eq_one _
     rw [h1, pow_one] at hz'
     exact hz1 (congrArg Subtype.val hz')
@@ -75,8 +77,8 @@ theorem klein_sylow_no_swap {M : Subgroup G} {z t : G} (hz2 : z * z = 1) (ht2 : 
   intro hsw
   set S := zpowers z ⊔ zpowers t with hS
   have hSM : S ≤ M := sup_le (zpowers_le.2 hzM) (zpowers_le.2 htM)
-  have hzS : z ∈ S := mem_sup_left (mem_zpowers z)
-  have htS : t ∈ S := mem_sup_right (mem_zpowers t)
+  have hzS : z ∈ S := Subgroup.mem_sup_left (mem_zpowers z)
+  have htS : t ∈ S := Subgroup.mem_sup_right (mem_zpowers t)
   let Ssyl : Sylow 2 M := sylowOfMaximal M S hS2 hSM hmax
   have hK : IsKleinFour ↥S := isKleinFour_sup_zpowers hz2 ht2 hz1 ht1 hzt hc
   have : IsKleinFour ↥S := hK

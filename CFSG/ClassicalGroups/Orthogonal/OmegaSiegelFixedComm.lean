@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelPointMeet
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeRootSub
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeStab
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -117,19 +119,12 @@ private theorem exists_fixed_pair (hnd : (polarBilin QN).Nondegenerate)
   obtain ⟨α, β, hαβ⟩ := Submodule.mem_span_pair.mp haℓ
   obtain ⟨γ, δ, hγδ⟩ := Submodule.mem_span_pair.mp hbℓ
   have key := eichler_eq_of_coords (hvan e heℓ) (hvan p hpℓ)
-    (polar_eq_zero_of_totallySingular hvan heℓ hpℓ) ha hb hab hαβ.symm hγδ.symm
-  refine ⟨e, p, hvan e heℓ, he0, hvan p hpℓ, polar_eq_zero_of_totallySingular hvan heℓ hpℓ, hli,
+    (polar_eq_zero_of_totally_singular hvan heℓ hpℓ) ha hb hab hαβ.symm hγδ.symm
+  refine ⟨e, p, hvan e heℓ, he0, hvan p hpℓ, polar_eq_zero_of_totally_singular hvan heℓ hpℓ, hli,
     hLe, hLp, α * δ - β * γ, ?_, hs₀eq.trans key⟩
   intro hc0
   rw [hc0, zero_smul, eichler_zero_right] at key
   exact hs₀.ne_one (hs₀eq.trans key)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem pow_apply_of_apply_eq {h : N ≃ₗ[K'] N} {x : N} (hx : h x = x) (n : ℕ) :
-    (h ^ n) x = x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
 
 omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
 private theorem exists_mem_rootGroup_pow_eq {e : N} {s h : N ≃ₗ[K'] N}
@@ -140,7 +135,7 @@ private theorem exists_mem_rootGroup_pow_eq {e : N} {s h : N ≃ₗ[K'] N}
   | succ n ih =>
     obtain ⟨t, ht, hn⟩ := ih
     have hconj := conj_mem_rootGroup (pow_mem hhO n) hs
-    rw [pow_apply_of_apply_eq hhe n] at hconj
+    rw [LocalAnalysis.GLTheoremA.T173U.exists_mem_normalizer_map_eq_aux20 hhe n] at hconj
     refine ⟨t * (h ^ n * s * (h ^ n)⁻¹), mul_mem ht hconj, ?_⟩
     rw [pow_succ, hn]
     group
@@ -195,7 +190,7 @@ private theorem exists_eichler_mul_eichler {e f p p' u v : N}
       have : h ^ 2 ^ k = t⁻¹ := eq_inv_of_mul_eq_one_right htt.symm
       rw [this]
       exact inv_mem ht
-    exact eq_one_of_mem_rootGroup_of_apply_eq hF.e_sing hef hmem (pow_apply_of_apply_eq hhf _)
+    exact eq_one_of_mem_rootGroup_of_apply_eq hF.e_sing hef hmem (LocalAnalysis.GLTheoremA.T173U.exists_mem_normalizer_map_eq_aux20 hhf _)
   have hBp : IsPGroup 2 (Subgroup.zpowers h) := by
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hpow)
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
@@ -384,7 +379,7 @@ private theorem Ctx.eq_zero_of_hstar (ctx : Ctx Qf ρ e f p p' u v) (he0 : e ≠
       movedSpace_le_axisSpace hyp (sub_mem_movedSpace _ z)⟩
   have hb₀e : b₀ ∈ axisSpace ρ e := (ctx.movedSpace_le_inf hb₀).1
   have hpol : ∀ z ∈ axisSpace ρ e, polar Qf b₀ z = 0 := fun z hz =>
-    polar_eq_zero_of_totallySingular (A := axisSpace ρ e)
+    polar_eq_zero_of_totally_singular (M := axisSpace ρ e)
       (fun x hx => ctx.hs.qf_eq_zero_of_mem_iSup_movedSpace_rhoE ctx.htop ctx.hfix ctx.hK ctx.hF
         ctx.h8 ctx.hF.e_sing he0 hx) hb₀e hz
   let T : V →ₗ[K] V := (rhoE ρ p y : V →ₗ[K] V) - 1

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -74,20 +75,6 @@ theorem exists_proj {K W : Subgroup X} (hZ : Subgroup.center K = ⊥)
     have h2 := congrArg Subtype.val h1
     rwa [MonoidHom.ofInjective_apply] at h2
   exact inv_mul_mem_centralizer_of_conj_eq (hWN w.2) (k := ρ w) (by rw [hρw]; rfl)
-
-theorem eq_one_of_commute_of_isSimpleGroup {Λ : Type*} [Group Λ] [IsSimpleGroup Λ]
-    (hΛab : ∃ a b : Λ, a * b ≠ b * a) {y : Λ} (hy : ∀ l : Λ, y * l = l * y) : y = 1 := by
-  have hZ : Subgroup.center Λ = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Λ) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hΛab
-      apply hab
-      have hb : b ∈ Subgroup.center Λ := h ▸ Subgroup.mem_top b
-      exact (Subgroup.mem_center_iff.mp hb a)
-  have hyZ : y ∈ Subgroup.center Λ := Subgroup.mem_center_iff.mpr fun l => (hy l).symm
-  rw [hZ] at hyZ
-  exact hyZ
 
 variable [Finite X]
 
@@ -202,7 +189,7 @@ theorem mem_centralizer_of_cyclic_sylow {p : ℕ} [hp : Fact p.Prime] {K : Subgr
     rw [h1]
     exact Subgroup.zpow_mem _ s.2 j
   have hfk : f ⟨k, hkA'⟩ = 1 := by
-    apply eq_one_of_commute_of_isSimpleGroup hΛab
+    apply struct_center_trivial hΛab
     intro l
     obtain ⟨⟨a, ha⟩, rfl⟩ := hfs l
     rw [← map_mul, ← map_mul]

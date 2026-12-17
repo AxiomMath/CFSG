@@ -270,7 +270,7 @@ theorem fixed_U_le_root_three (s : fixedUnits σ) (hs1 : ((s : Kˣ) : K) ≠ 1)
     rw [← R.carrier_eq]
     exact hwU
   obtain ⟨f, hf, hfw⟩ :=
-    (chain_mem_chainProd_iff (hexGroup (twistedX σ)) _ (chain_intList_nodup 1 6) w).1 hwU'
+    (chain_mem_chainProd_iff (hexGroup (twistedX σ)) _ (GH74.BNPair.intList_nodup 1 6) w).1 hwU'
   let g : ℤ → twistedGroup σ := fun k => tor hσ s 1 * f k * (tor hσ s 1)⁻¹
   have hf' : ∀ k ∈ intList 1 (6 : ℤ), f k ∈ hexGroup (twistedX σ) k := hf
   have hg : ∀ k ∈ intList 1 (6 : ℤ), g k ∈ hexGroup (twistedX σ) k := by

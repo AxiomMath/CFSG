@@ -128,7 +128,7 @@ namespace EndHyp
 variable {Ω : Set (Subgroup G)} (h : EndHyp Ω)
 include h
 
-private theorem involution_mem_of_mem_dSet {W : Subgroup G} (hW : W ∈ WSet Ω) {K : Subgroup G}
+public theorem involution_mem_of_mem_dSet {W : Subgroup G} (hW : W ∈ WSet Ω) {K : Subgroup G}
     (hK : K ∈ DSet Ω W) {z : G} (hz : IsUniqueInvolution K z) : z ∈ W := by
   have hKΩ : K ∈ Ω := (h.mem_dSet_iff.mp hK).1
   have hKK : IsSylow2In K K :=

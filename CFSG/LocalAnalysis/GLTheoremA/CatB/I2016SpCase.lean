@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8c
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -82,7 +84,7 @@ theorem exclude_m1 {g : StatedSp 4 (ZMod 2)} {A₀ A₁ : Subgroup (StatedSp 4 (
       have hc : (c : StatedSp 4 (ZMod 2)) ∈ A₀ ⊔ A₁ := by
         rw [← hcenter_eq]
         exact hI.le c.2
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup hcomm hc
+      obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hc
       exact ⟨⟨b, hb⟩, a, ha, hab⟩
     choose φ ψ hψA hψ using hdec
     have hinj : Function.Injective φ := by
@@ -141,7 +143,7 @@ theorem exclude_m1 {g : StatedSp 4 (ZMod 2)} {A₀ A₁ : Subgroup (StatedSp 4 (
         have hnC : n ∈ A₀ ⊔ A₁ := by
           rw [← hcenter_eq]
           exact hI.le (hNSI hn)
-        obtain ⟨a, ha, b, hb, hnab⟩ := exists_mul_of_mem_sup hcomm hnC
+        obtain ⟨a, ha, b, hb, hnab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hnC
         have hnx : ∀ x ∈ A₀, n * x = x * n := by
           intro x hx
           have hmemNS : n * x * n⁻¹ * x⁻¹ ∈ NS := by

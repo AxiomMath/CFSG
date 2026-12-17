@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS5.FiveFive
 public import CFSG.CGT.PushingUpLit.BHS.FourSymI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,26 +11,6 @@ namespace CFSG.CGT.PushingUpLit.BHS7
 
 open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit.BHS
   CFSG.CGT.PushingUpLit.BHS5
-
-theorem le_normalizer_of_comm {G : Type*} [Group G] {K E : Subgroup G}
-    (h : ∀ k ∈ K, ∀ e ∈ E, k * e = e * k) : K ≤ Subgroup.normalizer (E : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : k * x * k⁻¹ = x := by rw [h k hk x hx]; group
-    rw [this]
-    exact hx
-  · intro hx
-    have h1 := h k hk _ hx
-    have hx' : x = k * x * k⁻¹ := by
-      calc x = k⁻¹ * (k * x * k⁻¹) * k := by group
-        _ = k⁻¹ * ((k * x * k⁻¹) * k) := by rw [mul_assoc]
-        _ = k⁻¹ * (k * (k * x * k⁻¹)) := by rw [← h1]
-        _ = k * x * k⁻¹ := by group
-    rw [hx']
-    exact hx
 
 variable {V : Type} [CommGroup V]
 
@@ -124,16 +106,16 @@ theorem component_of_hyp43 {P T M P' M' : Subgroup (MulAut V)}
   refine ⟨le_compGen, iSup₂_le fun B hB => hD1 B (compOf_subset hout hB).1, ?_, ?_, ?_⟩
   ·
     refine hSup.le.trans (sup_le (iSup₂_le fun C hC => ?_) (iSup₂_le fun A hA => ?_))
-    · exact le_normalizer_of_comm fun c hc e he => (hCoreComm A₀ hout C hC e he c hc).symm
+    · exact shift_le_normalizer_of_comm fun c hc e he => (hCoreComm A₀ hout C hC e he c hc).symm
     · by_cases hEA : compGen P' D (P' ⊓ M) A = compGen P' D (P' ⊓ M) A₀
       · rw [hEA]
         exact Subgroup.le_normalizer
-      · exact le_normalizer_of_comm fun k hk e he => hComm A hA A₀ hout hEA k hk e he
+      · exact shift_le_normalizer_of_comm fun k hk e he => hComm A hA A₀ hout hEA k hk e he
   ·
     by_cases h3 : 3 ≤ Nat.card A₀
     · exact Or.inl (slType2_of_card_ge_three hH' hV hout h3)
     · right
-      have hA2 : IsPGroup 2 A₀ := isPGroup_of_isElemAbelian2 (hH'.elemAb A₀ hout.1)
+      have hA2 : IsPGroup 2 A₀ := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (hH'.elemAb A₀ hout.1)
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hA2
       have hbot : A₀ ≠ ⊥ := hH'.ne_bot A₀ hout.1
       have hcard : Nat.card A₀ = 2 := by

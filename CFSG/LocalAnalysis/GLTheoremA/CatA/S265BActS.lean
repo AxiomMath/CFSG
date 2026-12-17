@@ -33,7 +33,7 @@ theorem QUNL.nlAct_of_simple {S B T : Subgroup Ω} {x b : Ω} (h : QUNL p S B T 
     S8.CfgI.glaPLayer_isComponent_of_isSimple hc.prime hs
   have hBb : B ≤ cx b := fun g hg => Subgroup.mem_centralizer_iff.2 fun y hy => by
     rw [Set.mem_singleton_iff.1 hy]
-    exact isElemAbelian_commute hc.elem hc.hb hg
+    exact RankThreeUC.S15.tiPair_comm hc.elem hc.hb hg
   have hBX : B ≤ Subgroup.normalizer ((S ⊓ cx b : Subgroup Ω) : Set Ω) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨(Subgroup.normalizer_eq_top_iff.2 hc.normal) ▸ Subgroup.mem_top g,

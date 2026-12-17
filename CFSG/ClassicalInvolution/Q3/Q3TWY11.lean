@@ -30,7 +30,7 @@ theorem twinYPatternAtL3_b3 (h3 : OddThreeFreeInput) :
   have hΩ : InClass3 (conjClass3 K) := hR.inClass
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hadm : StatedLieAdmissible .POmegaOdd 3 3 1 :=
     ⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩
   obtain ⟨c⟩ := nonempty_tctx3 (yData3_odd (le_refl 3) hadm) h3 hR hshape
@@ -80,7 +80,7 @@ theorem twinYPatternAtL3_b3 (h3 : OddThreeFreeInput) :
   have hcommg : ∀ {R : Subgroup (spinGroup (quadOdd 3 𝔽₃))},
       R ∈ fundamentalSubgroups .POmegaOdd (oddDatum 3 𝔽₃) → (∀ r ∈ R, σ (θ r) = θ r) →
       ∀ l ∈ R.map (spinAction (quadOdd 3 𝔽₃)), g₀ * l = l * g₀ :=
-    fun hR' hfix => commute_of_fixed3 θ c.d.ker_le c.ker_cop σ α hαθ (cq.pow3 _ hR') hfix hconj
+    fun hR' hfix => Q3TD.commute_spin_of_fixed3 θ c.d.ker_le c.ker_cop σ α hαθ (cq.pow3 _ hR') hfix hconj
   have hKJ : Commutes K J := hT.comm_K J hJz hcfg.J_ne_K
   have hKJ' : Commutes K J' := hT.comm_K J' hJ'z hcfg.J'_ne_K
   have hKu : K ∈ centralizingMembers (conjClass3 K) {e'.u} :=
@@ -93,14 +93,14 @@ theorem twinYPatternAtL3_b3 (h3 : OddThreeFreeInput) :
     · exact ⟨N₂, hN₂, hKN₂, hβN₂, fun h' => hne₁₂ (h.trans h'.symm)⟩
     · exact ⟨N₁, hN₁, hKN₁, hβN₁, h⟩
   have hN₀z : N₀ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hN₀u.1 hR.cls.mem (commutes_symm hKN₀)
+    mem_centralizingMembers_of_commutes hN₀u.1 hR.cls.mem (Commutes.symm hKN₀)
   have hN₀K : N₀ ≠ K := fun h => not_commutes_self3 hR.cls (by rw [h] at hKN₀; exact hKN₀)
   have hN₀Q : ¬ locImg (conjClass3 K) z N₀ ≤ c.d.Q₁ := fun hle =>
     hN₀T (c.eq_of_locImg_le_Q₁ hN₀z hTz hle hTQ)
   obtain ⟨RN, hRN, hN₀R⟩ := c.exists_fund_of_ne hN₀z hN₀K hN₀Q
   obtain ⟨W₁, hW₁⟩ := hβN₀
   obtain ⟨W₂, hW₂⟩ : ∃ W, LinearBlockStandardPair 𝔽₃ W N₀ β :=
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩
   have hN₀t : conjSub s N₀ = N₀ :=
     conjSub_eq_of_standardPair h2 hW₂ ht.mem ht.orderOf_eq_two
   obtain ⟨x₁, hx₁N, hx₁1, hx₁p, hx₁inv⟩ :=

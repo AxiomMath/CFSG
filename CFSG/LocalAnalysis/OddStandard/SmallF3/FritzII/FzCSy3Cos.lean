@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,35 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem fzc_eq_or_eq_or_eq_or_eq_of_card_four {V : Type*} [Finite V]
-    (hV : Nat.card V = 4) {a b c d : V} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) (w : V) :
-    w = a ∨ w = b ∨ w = c ∨ w = d := by
-  classical
-  let : Fintype V := Fintype.ofFinite V
-  have hsub : ({a, b, c, d} : Finset V) ⊆ Finset.univ := Finset.subset_univ _
-  have hcard : ({a, b, c, d} : Finset V).card = 4 := by
-    rw [Finset.card_eq_four]
-    exact ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, rfl⟩
-  have huniv : (Finset.univ : Finset V).card = 4 := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hV]
-  have heq : ({a, b, c, d} : Finset V) = Finset.univ :=
-    Finset.eq_of_subset_of_card_le hsub (by rw [huniv, hcard])
-  have hw : w ∈ ({a, b, c, d} : Finset V) := by rw [heq]; exact Finset.mem_univ w
-  simpa using hw
-
-private theorem fzc_cos_rho_sq_eq_inv {rho : G} (hrho : rho ^ 3 = 1) : rho ^ 2 = rho⁻¹ := by
-  have h : rho ^ 2 * rho = 1 := by rw [← pow_succ, hrho]
-  exact mul_eq_one_iff_eq_inv.mp h
-
-private theorem fzc_cos_conj_inv_eq {rho w : G} (hrho : rho ^ 3 = 1) :
-    rho * (rho * w * rho⁻¹) * rho⁻¹ = rho⁻¹ * w * rho := by
-  have h2 := fzc_cos_rho_sq_eq_inv hrho
-  calc rho * (rho * w * rho⁻¹) * rho⁻¹
-      = rho ^ 2 * w * (rho ^ 2)⁻¹ := by rw [pow_two]; group
-    _ = rho⁻¹ * w * (rho⁻¹)⁻¹ := by rw [h2]
-    _ = rho⁻¹ * w * rho := by group
 
 private theorem fzc_quot_eq_iff {W Q : Subgroup G} {a b : G} (ha : a ∈ Q) (hb : b ∈ Q) :
     ((⟨a, ha⟩ : ↥Q) : ↥Q ⧸ W.subgroupOf Q) = ((⟨b, hb⟩ : ↥Q) : ↥Q ⧸ W.subgroupOf Q) ↔
@@ -69,12 +43,12 @@ theorem fzc_sy3_rho_cosets [Finite G] {W Q : Subgroup G} {rho : G} (hWQ : W ≤ 
     exact hnrm (g : G) g.2 (n : G) hn⟩
   have hrWinv : ∀ w ∈ W, rho⁻¹ * w * rho ∈ W := by
     intro w hw
-    rw [← fzc_cos_conj_inv_eq hrho]
+    rw [← fzrAux_conj_sq hrho]
     exact hrW _ (hrW w hw)
   have hx₂ : rho * x * rho⁻¹ ∈ Q := hrQ x hx
   have hx₃ : rho⁻¹ * x * rho ∈ Q := by
     rw [show rho⁻¹ * x * rho = rho * (rho * x * rho⁻¹) * rho⁻¹ from
-      (fzc_cos_conj_inv_eq hrho).symm]
+      (fzrAux_conj_sq hrho).symm]
     exact hrQ _ hx₂
   have hDcard : Nat.card (↥Q ⧸ W.subgroupOf Q) = 4 := by
     have hW'card : Nat.card (W.subgroupOf Q) = Nat.card W :=
@@ -149,7 +123,7 @@ theorem fzc_sy3_rho_cosets [Finite G] {W Q : Subgroup G} {rho : G} (hWQ : W ≤ 
       rwa [show ((rho⁻¹ * x * rho) * (rho * x * rho⁻¹)⁻¹)⁻¹ =
         (rho * x * rho⁻¹) * (rho⁻¹ * x * rho)⁻¹ by group] at this
     have hb : rho⁻¹ * x * rho = rho * (rho * x * rho⁻¹) * rho⁻¹ :=
-      (fzc_cos_conj_inv_eq hrho).symm
+      (fzrAux_conj_sq hrho).symm
     have hconj : rho⁻¹ * ((rho * x * rho⁻¹) * (rho⁻¹ * x * rho)⁻¹) * rho ∈ W :=
       hrWinv _ hx₂x₃mem
     have hfin : rho * x * rho⁻¹ * x⁻¹ ∈ W := by
@@ -158,7 +132,7 @@ theorem fzc_sy3_rho_cosets [Finite G] {W Q : Subgroup G} {rho : G} (hWQ : W ≤ 
         rho * x * rho⁻¹ * x⁻¹ by rw [hb]; group] at this
     exact hfpf x hx hfin
   intro q hq
-  have hcases := fzc_eq_or_eq_or_eq_or_eq_of_card_four hDcard
+  have hcases := eq_or_eq_or_eq_or_eq_of_card_four hDcard
     (a := (1 : ↥Q ⧸ W.subgroupOf Q)) (b := ((⟨x, hx⟩ : ↥Q) : ↥Q ⧸ W.subgroupOf Q))
     (c := ((⟨rho * x * rho⁻¹, hx₂⟩ : ↥Q) : ↥Q ⧸ W.subgroupOf Q))
     (d := ((⟨rho⁻¹ * x * rho, hx₃⟩ : ↥Q) : ↥Q ⧸ W.subgroupOf Q))

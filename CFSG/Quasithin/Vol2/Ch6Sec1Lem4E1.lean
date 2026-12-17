@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.F8Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,23 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem_ch614 {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 : g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := h1
-  have : y = x := by simpa [MulAut.conj_apply] using hyx
-  rw [← this]
-  exact hy
 
 theorem not_commutator_le_pCoreOf_ch614 {T M₁ K₁ X : Subgroup G} (hsyl : IsSylowTwoOf T M₁)
     (hK₁ : K₁ ∈ cComp M₁) (hTX : T ≤ Subgroup.normalizer (X : Set G))
@@ -67,7 +51,7 @@ theorem not_commutator_le_pCoreOf_ch614 {T M₁ K₁ X : Subgroup G} (hsyl : IsS
     exact (Subgroup.mem_normalizer_iff.mp (hM₁P htM) _).mp hkx
   apply hnot
   intro x hx
-  apply mem_normalizer_of_conj_mem_ch614
+  apply mem_normalizer_of_forall_conj_mem
   intro s hs
   have hsC := hK₀C hs.2
   have hxs : s * x * s⁻¹ * x⁻¹ ∈ P := hsC.2.2 x hx

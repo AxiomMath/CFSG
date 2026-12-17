@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsShape
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HSFLitL2Model
 
 public noncomputable section
 
@@ -22,33 +25,7 @@ theorem conj_refl_not_comm : ∀ u : (ZMod 8)ˣ, ∀ b e : ZMod 8, dbit8 b = 1 �
   revert u b e
   decide
 
-theorem mem_R8_of_bits : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, dbit8 b = 0 → fbit8 u = 0 →
-    aff8 u b ∈ R8 := by decide
-
-theorem mul_k8_mem_R8 : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, dbit8 b = 0 → fbit8 u = 1 →
-    aff8 u b * k8 ∈ R8 := by decide
-
-theorem d8_k8 : d8 * k8 * d8⁻¹ = z8 * k8 := by decide
-
-theorem d8_sq : d8 ^ 2 = 1 := by decide
-
 theorem d8_ne_one : d8 ≠ 1 := by decide
-
-theorem dbit8_eq : ∀ b : ZMod 8, dbit8 b = 0 ∨ dbit8 b = 1 := by decide
-
-theorem fbit8_eq (u : ZMod 8) : fbit8 u = 0 ∨ fbit8 u = 1 := by
-  unfold fbit8
-  split_ifs <;> simp
-
-theorem refl_of_mem_R8 {σ : Perm (ZMod 8)} (hσ : σ ∈ R8) (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1)
-    (hz : σ ≠ z8) : ∃ e : ZMod 8, dbit8 e = 0 ∧ σ = aff8 (-1) e := by
-  obtain ⟨u, c, hu, rfl⟩ := hσ
-  rcases hu with rfl | rfl
-  · exfalso
-    revert h2 h1 hz
-    revert c
-    decide
-  · exact ⟨2 * c, by revert c; decide, rfl⟩
 
 variable {X : Type} [Group X] {t : X} {L : Subgroup X} {A : L2Data t L}
 
@@ -128,7 +105,7 @@ theorem commute_k {r : X} (hr : r ∈ A.R) : C.k * r = r * C.k := by
 include C in
 theorem eq_one_or_eq_t_of_sq {g : X} (hg : g ∈ centralizer ({t} : Set X))
     (hgC : g ∈ coreActionKernel L) (hg2 : g ^ 2 = 1) : g = 1 ∨ g = t := by
-  obtain ⟨c, hc, hcP⟩ := exists_conj_le_T (A := A) (isPGroup_zpowers_of_sq hg2)
+  obtain ⟨c, hc, hcP⟩ := exists_conj_le_T (A := A) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hg2)
     (zpowers_le.mpr hg)
   have hcgT : c * g * c⁻¹ ∈ A.T := hcP ⟨g, mem_zpowers g, rfl⟩
   have hcgK : c * g * c⁻¹ ∈ A.K := by

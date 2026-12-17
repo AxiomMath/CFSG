@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.ResidualA8Gen
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34He
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.HLF
 
 public section
 
@@ -18,9 +19,9 @@ section He
 theorem heD_not_equiv_alt_eight :
     ¬ Nonempty (↥(genGroup 105 heDGens heDPerm) ≃* alternatingGroup (Fin 8)) := by
   obtain ⟨-, hDcard, -, -⟩ := heD_facts
-  refine not_equiv_alt_eight_of_classes (classEquivS tabRep_heDGens heD_cert)
-    (fun l => heDClassSizes.getD l 0) (card_classS tabRep_heDGens heD_cert) ⟨0, by norm_num⟩
-    (classEquivS_zero tabRep_heDGens heD_cert (by norm_num)) ?_
+  refine not_equiv_alt_eight_of_classes (classEquivS tabRep_heDGens CertificateChecks.KernelLQT.He4148.d_cert)
+    (fun l => heDClassSizes.getD l 0) (card_classS tabRep_heDGens CertificateChecks.KernelLQT.He4148.d_cert) ⟨0, by norm_num⟩
+    (classEquivS_zero tabRep_heDGens CertificateChecks.KernelLQT.He4148.d_cert (by norm_num)) ?_
   intro l hl
   rw [hDcard]
   revert l

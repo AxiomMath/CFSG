@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYF3Exact
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6CascadeBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerTBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -23,15 +27,6 @@ local instance twistedE6PilotCentralizerUBasicNeZeroTw : NeZero TwistTag.E6.tag.
 section General
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_inv_map_conj (H : Subgroup G) (n : G) :
-    (H.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id H
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MonoidHom.id_apply]
-  change n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x
-  group
 
 end General
 
@@ -79,16 +74,16 @@ theorem perfectCore_centralizer_e6ASRep_one [Finite K] [CharP K 2] :
         (n : ModGL .E6 K) := by group
     rw [e]
     exact mul_mem (mul_mem (inv_mem n.2) hx') n.2
-  rw [← hy, centralizer_conj_eq_map, ← map_perfectCore, (E6Pilot.factF3y (K := K)).1,
+  rw [← hy, Assembly.Dichotomy.centralizer_conj_eq, ← map_perfectCore, (E6Pilot.factF3y (K := K)).1,
     Subgroup.map_sup]
   congr 1
-  · rw [E6Pilot.yRadical, CFSG.LieType.Chevalley.map_conj_subgroupOf
+  · rw [E6Pilot.yRadical, Timmesfeld.Bridge.map_conj_subgroupOf_eq
       (E6Pilot.rootSpan_yRadicalRoots_le_adjointGroup) n⁻¹,
       E6Pilot.rootSpan_yRadicalRoots_eq_map, coe_inv]
-    rw [map_conj_inv_map_conj]
-  · rw [E6Pilot.yLevi, CFSG.LieType.Chevalley.map_conj_subgroupOf
+    rw [conj_conj_inv]
+  · rw [E6Pilot.yLevi, Timmesfeld.Bridge.map_conj_subgroupOf_eq
       E6Pilot.yLeviGL_le_adjointGroup n⁻¹, E6Pilot.yLeviGL_eq_map_yLeviF4, coe_inv]
-    rw [map_conj_inv_map_conj]
+    rw [conj_conj_inv]
 
 end Core
 

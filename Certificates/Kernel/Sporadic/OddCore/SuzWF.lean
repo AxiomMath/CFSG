@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import Certificates.Kernel.Sporadic.L2.Vtx
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.B0SuzK.Glue
 
 public section
 
@@ -19,29 +20,12 @@ open CFSG.Monster.B.Co2.Native CFSG.Sporadic.SuzRecog.LevelTwo CFSG.Sporadic.Suz
 open CFSG.ComponentClassification.AS81.SuzB0
 open CertificateChecks.KernelSpor CertificateChecks.KernelLC CertificateChecks.KernelSpor.SuzWK
 
-theorem pg_lt {p i : Nat} (hp : canonK 1782 11 (mask 11) (1782 * 11) p = true) (hi : i < 1782) :
-    pg 11 (mask 11) p i < 1782 := by
-  unfold canonK at hp
-  simp only [bAnd_iff] at hp
-  simpa [Nat.blt_eq] using allN_spec hp.2.2 i hi
-
-theorem unpack_get {p i : Nat} (hi : i < 1782) : (unpack 1782 11 p)[i]! = pg 11 (mask 11) p i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem compA_get {t u : Array Nat} {x : Nat} (hx : x < 1782) :
-    (compA 1782 t u)[x]! = t[u[x]!]! := by
-  rw [compA, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
 theorem fp_of_get {a : Array Nat} {f : Nat → Nat} (h : ∀ x < 1782, a[x]! = f x) :
     fp a = fpOf f := by
   unfold fp
   rw [h 17 (by norm_num), h 333 (by norm_num), h 901 (by norm_num), h 1500 (by norm_num),
     h 1234 (by norm_num), h 77 (by norm_num)]
   rfl
-
-theorem map_get {a : Array (Array Nat)} {f : Array Nat → Array Nat} {i : Nat} (hi : i < a.size) :
-    (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
 
 theorem t1_eq : t1Arr = unpack 1782 11 (SuzInvT1.F 0) := SuzInv.run_eq1 (k := 0) (by norm_num)
 
@@ -65,7 +49,7 @@ theorem gens_eq {s : Nat} (hs : s < 2) : gens[s]! = unpack 1782 11 (SuzXS.F s) :
     exact h
 
 theorem gi_eq {s : Nat} (hs : s < 2) : gensInv[s]! = unpack 1782 11 (SuzWGI s) := by
-  have hg : gensInv[s]! = invCand 1782 gens[s]! := map_get (by simp [gens]; omega)
+  have hg : gensInv[s]! = invCand 1782 gens[s]! := KernelOm2.get_map (by simp [gens]; omega)
   rw [hg, gens_eq hs]
   interval_cases s
   · exact (invEqK_sound gi0).1
@@ -122,12 +106,6 @@ theorem fp_aPts {i : Nat} (hi : i < 343) : fp aPts[i]! = SuzWFP i := by
   rw [search.2 i hi, fp_unpack]
   exact (Nat.eq_of_beq_eq_true (allN_spec fpT i hi)).symm
 
-theorem bitB_eq (v i : Nat) : bitB v i = v.testBit i := by
-  unfold bitB Nat.testBit
-  change Nat.beq ((v >>> i) &&& 1) 1 = (1 &&& (v >>> i) != 0)
-  rw [Nat.and_comm 1 (v >>> i), Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (v >>> i) with h | h <;> rw [h] <;> rfl
-
 theorem fold_get (v : Nat) : ∀ k ≤ 6,
     ((List.range k).foldl (fun r i => if v.testBit i then compA 1782 r (qArr i) else r)
       (CFSG.PSL3Four.Native.idTab 1782)).size = 1782 ∧
@@ -149,15 +127,15 @@ theorem fold_get (v : Nat) : ∀ k ≤ 6,
     by_cases hb : v.testBit k = true
     · simp only [hb, ↓reduceIte]
       refine ⟨by simp [compA], fun x hx => ?_⟩
-      rw [compA_get hx, B0Suz.q_eq (by omega), unpack_get hx, hg _ (pg_lt hc hx)]
+      rw [CFSG.KS.FpBfs.compA_get hx, B0Suz.q_eq (by omega), S2307.upk_get hx, hg _ (CFSG.KS.FpBfs.canon_lt hc hx)]
       change _ = qPtK SuzB0Q.F v k (nIf(bitB v k, pg 11 (mask 11) (SuzB0Q.F k) x, x))
-      rw [bitB_eq, hb]
+      rw [CFSG.KC.B0SuzK.bitB_eq, hb]
     · rw [Bool.not_eq_true] at hb
       simp only [hb, Bool.false_eq_true, ↓reduceIte]
       refine ⟨hs, fun x hx => ?_⟩
       rw [hg x hx]
       change _ = qPtK SuzB0Q.F v k (nIf(bitB v k, pg 11 (mask 11) (SuzB0Q.F k) x, x))
-      rw [bitB_eq, hb]
+      rw [CFSG.KC.B0SuzK.bitB_eq, hb]
 
 theorem qProd_get {v x : Nat} (hx : x < 1782) : (qProd v)[x]! = qPtK SuzB0Q.F v 6 x :=
   (fold_get v 6 le_rfl).2 x hx
@@ -168,7 +146,7 @@ theorem qf_get {v : Nat} (hv : v < 64) : SuzWQF (2 * v) = fp (qProd v) ∧
   rw [bAnd_iff] at h
   refine ⟨(Nat.eq_of_beq_eq_true h.1).trans (fp_of_get fun x hx => qProd_get hx).symm,
     (Nat.eq_of_beq_eq_true h.2).trans (fp_of_get fun x hx => ?_).symm⟩
-  rw [compA_get hx, t1_eq, unpack_get hx, qProd_get (pg_lt canT hx)]
+  rw [CFSG.KS.FpBfs.compA_get hx, t1_eq, S2307.upk_get hx, qProd_get (CFSG.KS.FpBfs.canon_lt canT hx)]
 
 theorem foldl_contains (y : Nat) (a b : Nat → Nat) : ∀ (L : List Nat) (m : Std.HashSet Nat),
     (L.foldl (fun m v => (m.insert (a v)).insert (b v)) m).contains y =

@@ -13,6 +13,9 @@ import CFSG.FeitThompson.Representations.IrreducibleDegreeDividesOrder
 import CFSG.FeitThompson.Representations.AbelianQuotientExtensionInducedFamily
 import CFSG.FeitThompson.Representations.NormalInducedBlockPartition
 import CFSG.FeitThompson.Representations.CoprimeDegreeInvariantCharExtends
+import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.FeitThompson.Representations.FrobeniusReciprocityClassFunctions
 
 public section
 
@@ -71,14 +74,10 @@ theorem isMulCommutative_quotient
   have : (H.subgroupOf (inertiaGroup H lam)).Normal := ‹H.Normal›.subgroupOf _
   have : IsMulCommutative
       ((U ⊓ inertiaGroup H lam).subgroupOf (inertiaGroup H lam) : Type _) :=
-    isMulCommutative_of_mulEquiv
+    Proofs.isMulComm_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (inf_le_right : U ⊓ inertiaGroup H lam ≤ _))
-  exact isMulCommutative_of_mulEquiv
+  exact Proofs.isMulComm_of_mulEquiv
     (isComplement'_subgroupOf_inertiaGroup (U := U) hlam hsup hinf).QuotientMulEquiv
-
-omit [H.Normal] in
-theorem coe_subgroupOfEquivOfLe {K : Subgroup L} (hHK : H ≤ K) (x : H.subgroupOf K) :
-    ((Subgroup.subgroupOfEquivOfLe hHK x : H) : L) = ((x : K) : L) := rfl
 
 noncomputable abbrev lamSub (hlam : lam ∈ Irr H) : H.subgroupOf (inertiaGroup H lam) → ℂ :=
   lam ∘ Subgroup.subgroupOfEquivOfLe (le_inertiaGroup H (Irr_subset_classFun hlam))
@@ -104,7 +103,7 @@ theorem lamSub_invariant (U : Subgroup L) (hlam : lam ∈ Irr H)
       = MulAut.conjNormal (((u : inertiaGroup H lam) : L))⁻¹
         (Subgroup.subgroupOfEquivOfLe hHI h) := by
     apply Subtype.ext
-    rw [MulAut.conjNormal_apply, coe_subgroupOfEquivOfLe, coe_subgroupOfEquivOfLe,
+    rw [MulAut.conjNormal_apply, Subgroup.subgroupOfEquivOfLe_apply_coe, Subgroup.subgroupOfEquivOfLe_apply_coe,
       MulAut.conjNormal_apply]
     push_cast
     ring_nf
@@ -142,23 +141,6 @@ theorem exists_extension [Finite L] (hlam : lam ∈ Irr H) (hsup : H ⊔ U = ⊤
 
 variable [Fintype L]
 
-theorem indClassFun_sum (K : Subgroup L) {ι : Type*} (s : Finset ι) (F : ι → K → ℂ) :
-    indClassFun K (∑ i ∈ s, F i) = ∑ i ∈ s, indClassFun K (F i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, indClassFun_add, ih, Finset.sum_insert ha]
-
-theorem inductionTransitivity_indClassFun_eq (K : Subgroup L) (θ : K → ℂ) :
-    InductionTransitivity.indClassFun K θ = indClassFun K θ := by
-  classical
-  funext y
-  rw [InductionTransitivity.indClassFun_apply, indClassFun_eq_sum_extendByZero]
-  refine congrArg _ (Finset.sum_congr rfl fun x _ => ?_)
-  by_cases hx : x⁻¹ * y * x ∈ K
-  · rw [InductionTransitivity.extendByZero_of_mem _ _ hx, extendByZero_apply_dite, dite_eq_left hx]
-  · rw [InductionTransitivity.extendByZero_of_notMem _ _ hx, extendByZero_of_notMem _ _ hx]
-
 omit [H.Normal] in
 theorem indClassFun_indClassFun (K : Subgroup L) [Fintype K] (hHK : H ≤ K) (f : H → ℂ) :
     indClassFun K (indClassFun (H.subgroupOf K) (f ∘ Subgroup.subgroupOfEquivOfLe hHK))
@@ -170,7 +152,7 @@ theorem indClassFun_indClassFun (K : Subgroup L) [Fintype K] (hHK : H ≤ K) (f 
 theorem indClassFun_ne_zero (K : Subgroup L) {θ : K → ℂ} (hθ : θ 1 ≠ 0) :
     indClassFun K θ ≠ 0 := by
   intro h
-  have h1 := NormalInducedFamily.indClassFun_one_eq_index_mul K θ
+  have h1 := indClassFun_apply_one K θ
   rw [h] at h1
   have hidx : (K.index : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Subgroup.index_ne_zero_of_finite
   simp only [Pi.zero_apply] at h1
@@ -262,7 +244,7 @@ theorem exists_finset_Irr_indClassFun (hlam : lam ∈ Irr H) (hsup : H ⊔ U = �
     fun β => indClassFun I (eta * (β ∘ (QuotientGroup.mk : I → Q))) with hF
   have hFapply : ∀ β, F β = indClassFun I (eta * (β ∘ (QuotientGroup.mk : I → Q))) := fun _ => rfl
   have hsum : indClassFun H lam = ∑ β ∈ s, F β := by
-    rw [hF, ← indClassFun_sum,
+    rw [hF, ← NormalInducedSupportBasis.indClassFun_sum,
       ← AbelianQuotientExtension.indClassFun_resClassFun_eq_sum (Irr_subset_classFun hetaIrr),
       hetares]
     exact (indClassFun_indClassFun I hHI lam).symm
@@ -291,7 +273,7 @@ theorem exists_finset_Irr_indClassFun (hlam : lam ∈ Irr H) (hsup : H ⊔ U = �
     AbelianQuotientExtension.injOn_of_cfInner_self_eq_card s F hIrr hnorm
   have hdeg : ∀ β ∈ s, F β 1 = (I.index : ℂ) * lam 1 := by
     intro β hβ
-    rw [hFapply, NormalInducedFamily.indClassFun_one_eq_index_mul,
+    rw [hFapply, indClassFun_apply_one,
       AbelianQuotientExtension.mul_comp_mk_one (mem_irrFinset.1 hβ), hetares, lamSub_one hlam]
   refine ⟨s.image F, ?_, ?_, ?_, ?_⟩
   · intro χ hχ

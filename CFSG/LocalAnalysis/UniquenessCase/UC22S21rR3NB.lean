@@ -54,8 +54,8 @@ theorem s21_21U3_three_of_r847E3
   exfalso
   obtain ⟨hpp, -⟩ := (PartTwo.Three.dataOfSetup hS S).sig_prime p hp
   have hns : PartTwo.s13_NormalSimple (Bar2 S.M) := PartTwo.s13_normalSimple hThin _ hS13
-  have hLc := PartTwo.s13_barImage_isComponent hL
-  have hKc := PartTwo.s13_barImage_isComponent hK
+  have hLc := uc22p22l_barImage_isComponent hL
+  have hKc := uc22p22l_barImage_isComponent hK
   have hE2 : CFSG.layer (Bar2 S.M) = barImage S.M L ⊔ barImage S.M K := by
     refine le_antisymm ?_ (sup_le (CFSG.LocalCores.component_le_layer hLc)
       (CFSG.LocalCores.component_le_layer hKc))

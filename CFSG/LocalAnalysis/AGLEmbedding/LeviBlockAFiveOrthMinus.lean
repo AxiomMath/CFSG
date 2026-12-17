@@ -5,6 +5,7 @@ import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusFives
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverTorus
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28OrthMinusBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +51,7 @@ private theorem three_le_pRank_of_twistedD {X : Type} [Group X] [Finite X]
       CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even n q hv hq2 e
     rw [hq2] at hmodel
     obtain ⟨⟨-, -, hn⟩, K, hKf, hKfin, hK, b, c, -, ⟨e'⟩⟩ := hmodel
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e']
     exact CFSG.SectionRank.ClassicalEven.omegaMinus_three_le_pRank_three hn b c
   | _ => exact hdI.elim
@@ -91,7 +92,7 @@ theorem kFactCompParabTwoFivesOn_twistedD (hLB : LeviBlocksOfFiveComponents)
   obtain ⟨j₁, j₂, hj, hq₁, hq₂, h60₁, h60₂⟩ := (hLB Y L P hCP.parab.1 _ ρ.toMonoidHom
     ρ.surjective hkerρ (Fin s ⊕ Unit) (orthLeviGroup K r dc) (orthLeviBlock K r dc b c) β hker
     hpi hcomm (isQuasisimple_or_isSolvable_orthLeviBlock hirr)).2 C₁ C₂ hne hC₁ hC₂
-  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (K := K)
+  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (F := K)
   obtain ⟨h4, hr4⟩ : Nat.card K = 4 ∧ 4 ≤ r := by
     rcases j₁ with l | u <;> rcases j₂ with l' | u'
     · obtain ⟨e₁, e₄⟩ := orthLeviBlock_inl_of_sixty hK l hq₁ h60₁

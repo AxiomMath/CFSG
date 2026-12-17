@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.B68Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -64,12 +65,6 @@ theorem Inv.ne_one {k : Fin 4} {t : G} (h : Inv N k t) : t ≠ 1 := by
   have := h.1
   simp at this
 
-theorem pow_four_eq_mul (t : G) : t ^ 4 = (t * t) * (t * t) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
-
-theorem pow_four_of_mul_self_eq_one {t : G} (h : t * t = 1) : t ^ 4 = 1 := by
-  rw [pow_four_eq_mul, h, one_mul]
-
 theorem Inv.pow_four {k : Fin 4} {t : G} (h : Inv N k t) : t ^ 4 = 1 :=
   pow_four_of_mul_self_eq_one h.mul_self
 
@@ -81,15 +76,10 @@ theorem Inv.of_isConj [Finite G] {k : Fin 4} {s t : G} (h : Inv N k s) (hst : Is
     Inv N k t := by
   obtain ⟨c, hc⟩ := isConj_iff.1 hst
   refine ⟨?_, ?_⟩
-  · rw [← hc, orderOf_conj_eq]
+  · rw [← hc, ComponentClassification.RankTwoClassical.orderOf_conj']
     exact h.1
   · rw [CFSG.Monster.Existence.StdOdd.Cert.card_centralizer_eq_of_isConj hst]
     exact h.2
-
-theorem comm_of_mul_self_eq_one {r s : G} (hr : r * r = 1) (hs : s * s = 1)
-    (h : r * s * (r * s) = 1) : r * s = s * r := by
-  have h1 : r * s = (r * s)⁻¹ := eq_inv_of_mul_eq_one_left h
-  rw [h1, mul_inv_rev, inv_eq_of_mul_eq_one_right hr, inv_eq_of_mul_eq_one_right hs]
 
 theorem Orb.conj [Finite G] {k : Fin 4} {r s h : G} (hh : h * r = r * h) (ho : Orb N k r s) :
     Orb N k r (h * s * h⁻¹) := by
@@ -105,27 +95,11 @@ theorem Orb.conj [Finite G] {k : Fin 4} {r s h : G} (hh : h * r = r * h) (ho : O
     rw [e]
     exact Inv.of_isConj ho (hc _)
   · show orderOf (r * (h * s * h⁻¹)) = 3
-    rw [e, orderOf_conj_eq]
+    rw [e, ComponentClassification.RankTwoClassical.orderOf_conj']
     exact ho
   · show orderOf (r * (h * s * h⁻¹)) = 4 ∧ Inv N 1 ((r * (h * s * h⁻¹)) ^ 2)
-    rw [e, orderOf_conj_eq, conj_pow]
+    rw [e, ComponentClassification.RankTwoClassical.orderOf_conj', conj_pow]
     exact ⟨ho.1, Inv.of_isConj ho.2 (hc _)⟩
-
-theorem commute_conj_of_commute {n c x : G} (hn : n * x = x * n) (hc : c * x = x * c) :
-    n * c * n⁻¹ * x = x * (n * c * n⁻¹) := by
-  have hn' : n⁻¹ * x = x * n⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hn, mul_inv_cancel_right]
-  calc n * c * n⁻¹ * x = n * c * (n⁻¹ * x) := by rw [mul_assoc]
-    _ = n * c * (x * n⁻¹) := by rw [hn']
-    _ = n * (c * x) * n⁻¹ := by group
-    _ = n * (x * c) * n⁻¹ := by rw [hc]
-    _ = (n * x) * c * n⁻¹ := by group
-    _ = (x * n) * c * n⁻¹ := by rw [hn]
-    _ = x * (n * c * n⁻¹) := by group
-
-theorem commute_mul_of_commute {a b x : G} (ha : a * x = x * a) (hb : b * x = x * b) :
-    a * b * x = x * (a * b) := by
-  rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
 
 theorem exists_five_of_order_four {n v : G} (hn : orderOf n = 4) (hv : v * v = 1) (hv1 : v ≠ 1)
     (hva : v ≠ n * n) :

@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.ThmOne.ThreeSixMap
 public import CFSG.Quasithin.Background.B6Offenders
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.CGT.PushingUpLit.ThmOne.SchurAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,11 +53,11 @@ theorem ThreeTen.card_mul_lt_of_isNatBy {W D B : Subgroup G} (hW : IsElemAbelian
   rw [inf_of_le_left inf_le_left] at hrel
   have hd : 0 < Nat.card ↥(B ⊓ Subgroup.centralizer (W : Set G)) := Nat.card_pos
   have hcard : Nat.card ↥W ≤ Nat.card ↥(autOn B W) * Nat.card ↥(fixV (autOn B W)) := by
-    rw [card_autOn_eq_relIndex hBW, card_fixV_autOn_eq hW hBW]
+    rw [AutOn.card_autOn_eq_relIndex hBW, card_fixV_autOn_eq hW hBW]
     rw [← hrel, mul_right_comm] at hlt
     exact Nat.le_of_mul_le_mul_right hlt hd
   obtain ⟨A, hA⟩ := B6.exists_isFFStarOffender (X := autOn B W)
-    ⟨autOn B W, le_rfl, autOn_ne_bot_of_not_le_centralizer hBW hne, isElemAbelian2_autOn hW hB hBW,
+    ⟨autOn B W, le_rfl, AutOn.autOn_ne_bot_of_not_le_centralizer hBW hne, isElemAbelian2_autOn hW hB hBW,
       hcard⟩
   have hAN : autOn B W ≤ Subgroup.normalizer (autOn D W : Set (MulAut ↥W)) := by
     intro x hx
@@ -69,10 +71,6 @@ theorem ThreeTen.card_mul_lt_of_isNatBy {W D B : Subgroup G} (hW : IsElemAbelian
     rwa [h28, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
   exact eq_one_of_commute_irreducible_of_pow_two_pow hWp hirr hcomm (k := 1)
     (by rw [pow_one]; exact hA.2.2.1.2 t ht)
-
-omit [Finite G] in
-theorem ThreeTen.isElemAbelian_two_map_of_hom {Γ : Type} [Group Γ] (f : G →* Γ) {W : Subgroup G}
-    (hW : IsElemAbelian 2 W) : IsElemAbelian 2 (W.map f) := CFSG.Open.IsElemAbelian.map hW _
 
 theorem ThreeTen.le_centralizer_of_isNatBy {W D : Subgroup G} (hW : IsElemAbelian 2 W)
     (hDW : D ≤ Subgroup.normalizer (W : Set G)) {n : ℕ} (hn : 2 ≤ n)
@@ -91,10 +89,10 @@ theorem ThreeTen.le_centralizer_of_isNatBy {W D : Subgroup G} (hW : IsElemAbelia
     (h1.trans inf_le_left) (h1.trans inf_le_right) hne
   have hDW' : D.map f ≤ Subgroup.normalizer ((W.map f : Subgroup G) : Set G) := by
     rintro _ ⟨d, hd, rfl⟩
-    exact (ThreeSix.map_mem_normalizer_map_iff hf W d).mpr (hDW hd)
+    exact (map_mem_normalizer_map_iff hf W d).mpr (hDW hd)
   have hnat' := hnat.imp (ThreeSix.isNatBy_map hf) (ThreeSix.isNatBy_map hf)
   have hWC' : W.map f ⊓ Subgroup.centralizer ((D.map f : Subgroup G) : Set G) = ⊥ := by
-    rw [← ThreeSix.map_inf_centralizer_eq_inf_centralizer_map hf, hWC, Subgroup.map_bot]
+    rw [← map_inf_centralizer_subgroup hf, hWC, Subgroup.map_bot]
   have hWD' : ⁅D.map f, W.map f⁆ = W.map f := by rw [← Subgroup.map_commutator, hWD]
   have hback : ∀ w ∈ W, f (k⁻¹ * w * k) = w ∧
       k⁻¹ * w * k ∈ Subgroup.normalizer (D : Set G) ⊓ Subgroup.normalizer (W : Set G) := by
@@ -103,10 +101,10 @@ theorem ThreeTen.le_centralizer_of_isNatBy {W D : Subgroup G} (hW : IsElemAbelia
     simp
   have hBD' : W ≤ Subgroup.normalizer ((D.map f : Subgroup G) : Set G) := fun w hw => by
     rw [← (hback w hw).1]
-    exact (ThreeSix.map_mem_normalizer_map_iff hf D _).mpr (Subgroup.mem_inf.mp (hback w hw).2).1
+    exact (map_mem_normalizer_map_iff hf D _).mpr (Subgroup.mem_inf.mp (hback w hw).2).1
   have hBW' : W ≤ Subgroup.normalizer ((W.map f : Subgroup G) : Set G) := fun w hw => by
     rw [← (hback w hw).1]
-    exact (ThreeSix.map_mem_normalizer_map_iff hf W _).mpr (Subgroup.mem_inf.mp (hback w hw).2).2
+    exact (map_mem_normalizer_map_iff hf W _).mpr (Subgroup.mem_inf.mp (hback w hw).2).2
   have hne' : ¬ W ≤ Subgroup.centralizer ((W.map f : Subgroup G) : Set G) :=
     fun h => hne (Subgroup.le_centralizer_iff.mp h)
   have hlt2 := ThreeTen.card_mul_lt_of_isNatBy hW' hDW' hn hnat' hWC' hWD' hW hBD' hBW' hne'

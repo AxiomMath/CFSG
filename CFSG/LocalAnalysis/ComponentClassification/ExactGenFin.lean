@@ -40,6 +40,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -132,19 +133,6 @@ theorem mem_closure_of_commutes {P : Subgroup Γ} [Finite P] (ν : Γ) (L : List
   rw [← heq, hC', Subgroup.mem_subgroupOf] at this
   exact this
 
-theorem inv_conj_mem_of_conj_mem [Finite Γ] {X : Subgroup Γ} {g : Γ}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : ∀ x ∈ X, g⁻¹ * x * g ∈ X := by
-  let f : X → X := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have : g * (a : Γ) * g⁻¹ = g * (b : Γ) * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using this)
-  intro x hx
-  obtain ⟨y, hy⟩ := Finite.surjective_of_injective hinj ⟨x, hx⟩
-  have : g * (y : Γ) * g⁻¹ = x := congrArg Subtype.val hy
-  have : g⁻¹ * x * g = y := by rw [← this]; group
-  rw [this]; exact y.2
-
 theorem commutator_le_of_gen [Finite Γ] {C X : Subgroup Γ} {cg : Set Γ} (hC : C = closure cg)
     (hXC : X ≤ C) (hnorm : ∀ c ∈ cg, ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (hcomm : ∀ c ∈ cg, ∀ c' ∈ cg, ⁅c, c'⁆ ∈ X) : ⁅C, C⁆ ≤ X := by
@@ -158,7 +146,7 @@ theorem commutator_le_of_gen [Finite Γ] {C X : Subgroup Γ} {cg : Set Γ} (hC :
       intro x hx
       have := ha _ (hb x hx)
       simpa [mul_assoc] using this
-    | inv a _ ha => intro x hx; simpa using inv_conj_mem_of_conj_mem ha x hx
+    | inv a _ ha => intro x hx; simpa using conj_mem_inv ha x hx
   have hA : ∀ c ∈ cg, ∀ g' ∈ closure cg, ⁅c, g'⁆ ∈ X := by
     intro c hc g' hg'
     induction hg' using Subgroup.closure_induction with
@@ -472,7 +460,7 @@ theorem normalizes_of_gens {Γ : Type*} [Group Γ] [Finite Γ] {P N : Subgroup �
       simpa [mul_assoc] using this
     | inv a _ ha =>
       intro x hx
-      have := inv_conj_mem_of_conj_mem (X := P) ha x hx
+      have := conj_mem_inv (H := P) ha x hx
       simpa using this
   intro μ hμ x
   constructor

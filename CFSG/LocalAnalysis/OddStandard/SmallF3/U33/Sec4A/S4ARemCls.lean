@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGenB
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,22 +13,14 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma ht2_of (h : Ctx t L S x₁ x₂ lam rho tau) : t * t = 1 := t_mul_self h.hyp
+public lemma ht2_of (h : Ctx t L S x₁ x₂ lam rho tau) : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
 
-omit [Finite G] in
-private lemma htau2_of (h44 : tau ^ 2 = 1) : tau * tau = 1 := by
-  simpa [pow_two] using h44
-
-private lemma tau_mem_invCent (h : Ctx t L S x₁ x₂ lam rho tau) : tau ∈ invCent t :=
+public lemma tau_mem_invCent (h : Ctx t L S x₁ x₂ lam rho tau) : tau ∈ invCent t :=
   h.le_invCent h.tau_mem
 
 private lemma ht_comm_tau_of (h : Ctx t L S x₁ x₂ lam rho tau) (_h44 : tau ^ 2 = 1) :
     t * tau = tau * t := by
   exact (mem_invCent_iff.mp (tau_mem_invCent h)).symm
-
-private lemma tau_ne_one_of (h : Ctx t L S x₁ x₂ lam rho tau) : tau ≠ 1 := by
-  intro h1
-  exact h.tau_not_mem (by rw [h1]; exact Subgroup.one_mem _)
 
 private lemma tau_not_mem_L_of (h : Ctx t L S x₁ x₂ lam rho tau) : tau ∉ L := by
   intro hl
@@ -68,16 +61,7 @@ private lemma t_mul_tau_ne_tau (h : Ctx t L S x₁ x₂ lam rho tau) : t * tau �
   intro h1
   exact t_ne_one h.hyp (mul_right_cancel (by rw [h1, one_mul]))
 
-private lemma twoCore_eq_one_or_eq_t (h : Ctx t L S x₁ x₂ lam rho tau)
-    (h43 : twoCore t = zpowers t) {a : G} (ha : a ∈ twoCore t) : a = 1 ∨ a = t := by
-  have ha' : a ∈ zpowers t := h43 ▸ ha
-  have hdvd : orderOf a ∣ orderOf t := orderOf_dvd_of_mem_zpowers ha'
-  have ha2 : a ^ 2 = 1 := by
-    have h2 : orderOf a ∣ 2 := by rw [← h.hyp.ord_t]; exact hdvd
-    exact orderOf_dvd_iff_pow_eq_one.mp h2
-  exact h.hyp.eq_one_or_eq a ha ha2
-
-private lemma mem_PL_or_mul_tau_mem (h : Ctx t L S x₁ x₂ lam rho tau) {g : G}
+public lemma mem_PL_or_mul_tau_mem (h : Ctx t L S x₁ x₂ lam rho tau) {g : G}
     (hg : g ∈ invCent t) : g ∈ twoCore t ⊔ L ∨ g * tau ∈ twoCore t ⊔ L := by
   have hPLH : twoCore t ⊔ L ≤ invCent t :=
     sup_le (twoCore_le_invCent t) (L_le_invCent h.hyp)
@@ -87,7 +71,7 @@ private lemma mem_PL_or_mul_tau_mem (h : Ctx t L S x₁ x₂ lam rho tau) {g : G
   · exact absurd h1 h.tau_not_mem
   · exact Or.inr h1
 
-private lemma mem_sup_iff_mem_L_or (h : Ctx t L S x₁ x₂ lam rho tau)
+public lemma mem_sup_iff_mem_L_or (h : Ctx t L S x₁ x₂ lam rho tau)
     (h43 : twoCore t = zpowers t) {x : G} :
     x ∈ twoCore t ⊔ L ↔ x ∈ L ∨ t * x ∈ L := by
   constructor
@@ -134,7 +118,7 @@ private lemma mem_Q_iff (h : Ctx t L S x₁ x₂ lam rho tau) {g : G} :
       subst hx
       exact hgtau.symm)⟩
 
-private lemma conj_eq_of_mem_twoCore (h : Ctx t L S x₁ x₂ lam rho tau)
+public lemma conj_eq_of_mem_twoCore (h : Ctx t L S x₁ x₂ lam rho tau)
     (h43 : twoCore t = zpowers t) {a x : G} (ha : a ∈ twoCore t) (hx : x ∈ invCent t) :
     a * x * a⁻¹ = x := by
   rcases twoCore_eq_one_or_eq_t h h43 ha with ha1 | ha1
@@ -167,12 +151,12 @@ private lemma commute_closure_pair {a b : G} (hab : a * b = b * a) (_ha : a * a 
 
 private lemma E4_comm (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) {a b : G}
     (ha : a ∈ closure {t, tau}) (hb : b ∈ closure {t, tau}) : a * b = b * a :=
-  commute_closure_pair (ht_comm_tau_of h h44) (ht2_of h) (htau2_of h44) ha hb
+  commute_closure_pair (ht_comm_tau_of h h44) (ht2_of h) (S4B.mul_self_eq_one_of_sq h44) ha hb
 
 private lemma E4_sq_mul (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) {x : G}
     (hx : x ∈ closure {t, tau}) : x * x = 1 := by
   have ht2 := ht2_of h
-  have htau2 := htau2_of h44
+  have htau2 := S4B.mul_self_eq_one_of_sq h44
   have hcomm := ht_comm_tau_of h h44
   rcases mem_closure_pair_cases hcomm ht2 htau2 hx with hx1 | hx1 | hx1 | hx1
   · subst x; rw [one_mul]
@@ -203,7 +187,7 @@ private lemma E4_isElemAbelian (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau 
 private lemma E4_card (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) :
     Nat.card (closure {t, tau} : Subgroup G) = 4 := by
   have ht2 := ht2_of h
-  have htau2 := htau2_of h44
+  have htau2 := S4B.mul_self_eq_one_of_sq h44
   have hcomm := ht_comm_tau_of h h44
   have hset : (closure {t, tau} : Set G) = {1, t, tau, t * tau} := by
     ext x
@@ -234,11 +218,11 @@ private lemma E4_inf_Q_eq_bot (h : Ctx t L S x₁ x₂ lam rho tau)
   have hgE : g ∈ closure {t, tau} := hg.1
   have hgL : g ∈ L := (mem_Q_iff h).mp hg.2 |>.1
   have ht2 := ht2_of h
-  have htau2 := htau2_of h44
+  have htau2 := S4B.mul_self_eq_one_of_sq h44
   have hcomm := ht_comm_tau_of h h44
   rcases mem_closure_pair_cases hcomm ht2 htau2 hgE with hg1 | hg1 | hg1 | hg1
   · subst g; rfl
-  · subst g; exact absurd hgL (t_not_mem_L h.hyp)
+  · subst g; exact absurd hgL (S4B.p12a_hyp_t_not_mem_L h.hyp)
   · subst g; exact absurd hgL (tau_not_mem_L_of h)
   · subst g; exact absurd hgL (t_mul_tau_not_mem_L h)
 
@@ -250,7 +234,7 @@ private lemma commute_E4_Q (h : Ctx t L S x₁ x₂ lam rho tau)
   have hbH : b ∈ invCent t := L_le_invCent h.hyp hbL
   have hbt : b * t = t * b := mem_invCent_iff.mp hbH
   have ht2 := ht2_of h
-  have htau2 := htau2_of h44
+  have htau2 := S4B.mul_self_eq_one_of_sq h44
   have hcomm := ht_comm_tau_of h h44
   rcases mem_closure_pair_cases hcomm ht2 htau2 ha with ha1 | ha1 | ha1 | ha1
   · subst a; rw [one_mul, mul_one]
@@ -321,12 +305,12 @@ private lemma centralizer_le_sup (h : Ctx t L S x₁ x₂ lam rho tau)
         calc tau * (g * tau) = (tau * g) * tau := by group
           _ = (g * tau) * tau := by rw [← hgtau]
           _ = g * (tau * tau) := by group
-          _ = g := by rw [htau2_of h44, mul_one]
+          _ = g := by rw [S4B.mul_self_eq_one_of_sq h44, mul_one]
       calc (g * tau) * tau = g * (tau * tau) := by group
-        _ = g := by rw [htau2_of h44, mul_one]
+        _ = g := by rw [S4B.mul_self_eq_one_of_sq h44, mul_one]
         _ = tau * (g * tau) := hval.symm
     have hx := mem_sup_of_mem_PL h h43 h44 hxH hxPL hxtau
-    have hg_eq : g = (g * tau) * tau := by rw [mul_assoc, htau2_of h44, mul_one]
+    have hg_eq : g = (g * tau) * tau := by rw [mul_assoc, S4B.mul_self_eq_one_of_sq h44, mul_one]
     rw [hg_eq]
     exact Subgroup.mul_mem _ hx (Subgroup.mem_sup_left htauE)
 
@@ -349,7 +333,7 @@ private lemma tau_coset_caseA (h : Ctx t L S x₁ x₂ lam rho tau)
     {p : G} (hp : p ∈ twoCore t)
     (hconj : g₀ * (eps * tau * u) * g₀⁻¹ = p * tau) :
     ∃ c ∈ L, c * (eps * tau) * c⁻¹ = eps * tau * u := by
-  have htau2 := htau2_of h44
+  have htau2 := S4B.mul_self_eq_one_of_sq h44
   have hepsP := eps_mem_twoCore h heps
   have hepsH : eps ∈ invCent t := twoCore_le_invCent t hepsP
   have heps_tau := eps_tau_comm h h44 heps
@@ -420,7 +404,7 @@ private lemma tau_coset_of_eps (h : Ctx t L S x₁ x₂ lam rho tau)
     ∀ u ∈ L, (eps * tau * u) * (eps * tau * u) = 1 →
       ∃ c ∈ L, c * (eps * tau) * c⁻¹ = eps * tau * u := by
   intro u hu hγ2
-  have htau2 := htau2_of h44
+  have htau2 := S4B.mul_self_eq_one_of_sq h44
   have hepsP := eps_mem_twoCore h heps
   have hepsH : eps ∈ invCent t := twoCore_le_invCent t hepsP
   have heps_tau := eps_tau_comm h h44 heps
@@ -512,7 +496,7 @@ private lemma conj_tau_of_mem_PL_ne (h : Ctx t L S x₁ x₂ lam rho tau)
           = tau⁻¹ * (tau * ((tau⁻¹ * l * tau) * l⁻¹)) := by group
         _ = tau⁻¹ * (t * tau) := by rw [h1]
     rw [h2, ht_comm_tau_of h h44, ← mul_assoc, inv_mul_cancel, one_mul]
-  exact t_not_mem_L h.hyp (hm_t ▸ hm_L)
+  exact S4B.p12a_hyp_t_not_mem_L h.hyp (hm_t ▸ hm_L)
 
 private lemma conj_tau_ne_t_mul_tau (h : Ctx t L S x₁ x₂ lam rho tau)
     (h43 : twoCore t = zpowers t) (h44 : tau ^ 2 = 1) :
@@ -520,10 +504,10 @@ private lemma conj_tau_ne_t_mul_tau (h : Ctx t L S x₁ x₂ lam rho tau)
   intro g hgH
   rcases mem_PL_or_mul_tau_mem h hgH with hgPL | hgPL
   · exact conj_tau_of_mem_PL_ne h h43 h44 hgPL
-  · have hg_eq : g = (g * tau) * tau := by rw [mul_assoc, htau2_of h44, mul_one]
+  · have hg_eq : g = (g * tau) * tau := by rw [mul_assoc, S4B.mul_self_eq_one_of_sq h44, mul_one]
     have hginv : g⁻¹ = tau * (g * tau)⁻¹ := by
       conv_lhs => rw [hg_eq]
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (htau2_of h44)]
+      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (S4B.mul_self_eq_one_of_sq h44)]
     have hconj_eq : g * tau * g⁻¹ = (g * tau) * tau * (g * tau)⁻¹ := by
       rw [hginv]
       group

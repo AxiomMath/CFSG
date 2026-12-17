@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeACompatFarCore
 public import CFSG.LocalAnalysis.StandardType.GGPresentationWeyl
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -90,7 +91,7 @@ theorem slPerm_swap_eq_transvections (h2 : (2 : F) = 0) {m : ℕ} {i j : Fin m} 
     coe_transvection_mul_transvection_mul_transvection hij, weylMatrix]
   congr 1
   funext r
-  exact (eq_one_of_mul_self_of_two h2 (weylSign_mul_self i r)).symm
+  exact (eq_one_of_sq h2 (weylSign_mul_self i r)).symm
 
 theorem slLowerBlockHom_slPerm_swap (h2 : (2 : F) = 0) {n : ℕ} (i j : Fin n) :
     slLowerBlockHom n F (slPerm h2 (Equiv.swap i j)) = slPerm h2 (Equiv.swap i.succ j.succ) := by

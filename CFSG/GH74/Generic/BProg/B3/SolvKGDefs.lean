@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Glue
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Iso
 public import CFSG.GH74.Generic.BProg.B3.SolvStab
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -90,12 +92,12 @@ theorem oddCoreIn_eq_bot_of_xform {T : Type} [Group T] [Finite T] (hc : center T
   let S : Subgroup ↥B := (MulAut.conj : T →* MulAut T).range.subgroupOf B
   have : S.Normal := Subgroup.Normal.subgroupOf inferInstance _
   let e : S ≃* T := (Subgroup.subgroupOfEquivOfLe hinn).trans
-    (MonoidHom.ofInjective (Stage2.Bender.Thm2.P911.conj_injective_of_center_eq_bot hc)).symm
+    (MonoidHom.ofInjective (conj_inj_of_center_bot hc)).symm
   have hC : centralizer (S : Set ↥B) = ⊥ := by
     rw [eq_bot_iff]
     intro φ hφ
     rw [Subgroup.mem_centralizer_iff] at hφ
-    refine Subgroup.mem_bot.mpr (Subtype.ext (Stage2.Bender.Thm2.P911.eq_one_of_commute_conj hc
+    refine Subgroup.mem_bot.mpr (Subtype.ext (eq_one_of_forall_commute_conj hc
       fun g => ?_))
     have hs' : (⟨MulAut.conj g, hinn ⟨g, rfl⟩⟩ : ↥B) ∈ S := Subgroup.mem_subgroupOf.mpr ⟨g, rfl⟩
     have := hφ _ hs'
@@ -135,7 +137,7 @@ theorem oddCoreIn_eq_bot_of_xform {T : Type} [Group T] [Finite T] (hc : center T
     refine (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPCle).toEquiv).trans ?_
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (fun y hy => (hPC y hy).1)).toEquiv
   have hle : PC ≤ CFSG.oddCore ↥C :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal hnorm (hcardPC ▸ hcardP)
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm (hcardPC ▸ hcardP)
   rw [hodd, le_bot_iff] at hle
   rw [eq_bot_iff]
   intro y hy
@@ -150,36 +152,6 @@ theorem oddCoreIn_eq_bot_of_xform {T : Type} [Group T] [Finite T] (hc : center T
 section Transport
 
 variable {T T' : Type} [Group T] [Group T']
-
-theorem congr_conj' (e : T ≃* T') (g : T) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem oddCoreIn_map {N N' : Type} [Group N] [Group N'] (Φ : N ≃* N') (B : Subgroup N) (t : N) :
-    (oddCoreIn B t).map Φ.toMonoidHom = oddCoreIn (B.map Φ.toMonoidHom) (Φ t) := by
-  have hC : (B ⊓ centralizer ({t} : Set N)).map Φ.toMonoidHom =
-      B.map Φ.toMonoidHom ⊓ centralizer ({Φ t} : Set N') := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      obtain ⟨hzB, hzt⟩ := Subgroup.mem_inf.1 hz
-      refine Subgroup.mem_inf.2 ⟨⟨z, hzB, rfl⟩, ?_⟩
-      rw [mem_centralizer_singleton_iff] at hzt ⊢
-      simp only [MulEquiv.coe_toMonoidHom]
-      exact hzt.map Φ.toMonoidHom
-    · intro hy
-      obtain ⟨⟨z, hzB, rfl⟩, hzt⟩ := Subgroup.mem_inf.1 hy
-      refine ⟨z, Subgroup.mem_inf.2 ⟨hzB, ?_⟩, rfl⟩
-      rw [mem_centralizer_singleton_iff] at hzt ⊢
-      exact hzt.of_map Φ.injective
-  set C : Subgroup N := B ⊓ centralizer ({t} : Set N) with hCdef
-  set C' : Subgroup N' := B.map Φ.toMonoidHom ⊓ centralizer ({Φ t} : Set N') with hC'def
-  let ψ : ↥C ≃* ↥C' := (Φ.subgroupMap C).trans (MulEquiv.subgroupCongr hC)
-  have h := pPrimeCore_map_iso 2 ψ
-  unfold oddCoreIn
-  rw [← h, Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem kgAut_of_mulEquiv (e : T ≃* T') (h : KGAut T) : KGAut T' := by
   intro B' hB' t' htB' ht' I _ _ hI ψ' hψ' a ha y' hy'

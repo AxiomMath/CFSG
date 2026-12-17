@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.FooteSimple
 public import CFSG.CGT.PushingUpLit.LIT.FooteSplit
 public import CFSG.CGT.PushingUpLit.T2K.FourFiveD
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -24,7 +27,7 @@ structure T2Hyp (G : Type) [Group G] [Finite G] (L M : Subgroup G) (n : ℕ) : P
   nat : IsNaturalSLTwoModule ↥L n
 
 theorem isPGroup_blockU' {G : Type} [Group G] (L : Subgroup G) : IsPGroup 2 (blockU L) :=
-  (isPGroup_oTwoIn L).to_le (blockU_le_oTwoIn L)
+  (SixThree.isPGroup_oTwoIn L).to_le (blockU_le_oTwoIn L)
 
 namespace NatBlock
 
@@ -36,10 +39,10 @@ theorem not_isPGroup (h : NatBlock L n) : ¬ IsPGroup 2 ↥L := by
   have hS : IsPGroup 2 (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
     hL.of_surjective h.natData.φ h.natData.φ_surj
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hS
-  rw [card_sl2_field, GaloisField.card 2 n (by omega)] at hk
+  rw [card_specialLinearGroup_two, GaloisField.card 2 n (by omega)] at hk
   have hdvd : (2 ^ n) ^ 2 - 1 ∣ 2 ^ k := ⟨2 ^ n, by rw [← hk]; ring⟩
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hodd := odd_sq_two_pow_sub_one hn
+  have hodd := StandardType.l02qu6_odd_card_sub_one hn
   have hi0 : i = 0 := by
     by_contra hne
     have : Even ((2 ^ n) ^ 2 - 1) := by
@@ -57,7 +60,7 @@ theorem sixty_le_card (h : NatBlock L n) : 60 ≤ Nat.card ↥L := by
   have hn : 2 ≤ n := h.two_le
   have hle : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) ≤ Nat.card ↥L :=
     Nat.card_le_card_of_surjective _ h.natData.φ_surj
-  rw [card_sl2_field, GaloisField.card 2 n (by omega)] at hle
+  rw [card_specialLinearGroup_two, GaloisField.card 2 n (by omega)] at hle
   have hq : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -126,3 +129,19 @@ theorem centralizer_le (hE1 : FooteNonsolvableSimple) :
 end T2Hyp
 
 end CFSG.CGT.PushingUpLit.T2K
+
+end
+
+namespace CFSG.CGT.PushingUpLit.C2L
+open CFSG
+open CFSG.CGT.PushingUpLit
+open CFSG.CGT.PushingUpLit.T2K
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ}
+
+public theorem _root_.CFSG.CGT.PushingUpLit.T2KSW.ClassThree.ne_bot_of_natBlock {L : Subgroup G} (h : NatBlock L n) : L ≠ ⊥ := by
+  intro hL
+  have := h.sixty_le_card
+  rw [hL, Subgroup.card_bot] at this
+  omega
+
+end CFSG.CGT.PushingUpLit.C2L

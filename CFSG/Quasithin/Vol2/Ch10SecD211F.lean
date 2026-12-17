@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch10SecDBasicZ
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -28,8 +30,8 @@ theorem fsuL0_le_normalizer_V12 (h37 : Vol2Native.A37ForSQTKCat)
       fsuL0 T L ≤ Subgroup.normalizer
         ((⁅fsuVM T L I, CFSG.conjugate L t⁆ : Subgroup G) : Set G) := by
   obtain ⟨h1, h2⟩ := fsuL0_le_normalizer_L h37 h38 h ht htn
-  exact ⟨SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I) h1,
-    SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I) h2⟩
+  exact ⟨A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I) h1,
+    A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I) h2⟩
 
 theorem fsuL0_inf_centralizer_z_le (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (h : Hyp10 G T L I) (hc : fsuCVM T L I = ⊥)
@@ -80,41 +82,6 @@ theorem fsuL0_inf_centralizer_z_le (h37 : Vol2Native.A37ForSQTKCat)
       _ = l * w := by group
   · calc w * l = (l * w * l⁻¹) * l := by rw [hqv']
       _ = l * w := by group
-
-omit [Finite G] in
-theorem mem_of_odd_of_mem_sup {N S : Subgroup G}
-    (hSN : S ≤ Subgroup.normalizer (N : Set G)) (hS : IsPGroup 2 S) {x : G} (hx : x ∈ N ⊔ S)
-    (hxo : Odd (orderOf x)) : x ∈ N := by
-  have hNS : N ⊔ S ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hSN
-  set N' := N.subgroupOf (N ⊔ S) with hN'
-  set S' := S.subgroupOf (N ⊔ S) with hS'
-  have : N'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hNS
-  have htop : N' ⊔ S' = ⊤ := by
-    apply Subgroup.map_injective (N ⊔ S).subtype_injective
-    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le le_sup_left,
-      Subgroup.map_subgroupOf_eq_of_le le_sup_right, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  have hS2 : IsPGroup 2 (S'.map (QuotientGroup.mk' N')) :=
-    (hS.comap_of_injective _ (Subgroup.subtype_injective _)).map _
-  have htop' : (⊤ : Subgroup (↥(N ⊔ S) ⧸ N')) ≤ S'.map (QuotientGroup.mk' N') := by
-    rw [← Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N'), ← htop,
-      Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-  obtain ⟨k, hk⟩ := hS2 ⟨QuotientGroup.mk' N' ⟨x, hx⟩, htop' (Subgroup.mem_top _)⟩
-  have hk' : (QuotientGroup.mk' N' ⟨x, hx⟩) ^ 2 ^ k = 1 := by
-    simpa using congrArg Subtype.val hk
-  have hdvd1 : orderOf (QuotientGroup.mk' N' ⟨x, hx⟩) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hdvd2 : orderOf (QuotientGroup.mk' N' ⟨x, hx⟩) ∣ orderOf (⟨x, hx⟩ : ↥(N ⊔ S)) :=
-    orderOf_map_dvd _ _
-  rw [Subgroup.orderOf_mk] at hdvd2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd1
-  have hodd := Odd.of_dvd_nat hxo hdvd2
-  rw [hj] at hodd
-  have hj0 : j = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow' hne).mpr even_two)
-  rw [hj0, pow_zero, orderOf_eq_one_iff, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff] at hj
-  exact hj
 
 omit [Finite G] in
 theorem oTwoUpper_P_eq (hT : IsPGroup 2 T) {z : G} :

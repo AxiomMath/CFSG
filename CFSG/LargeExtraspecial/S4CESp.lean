@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S4CELin
 public import CFSG.Timmesfeld.Transvection.PresSp
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 public import CFSG.LargeExtraspecial.S4SpU
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem IsSpBasis.of_pairs (hβ : β.IsAlt) {c : Basis (Fin n ⊕ Fin n) (ZMod 2
     simp
   · rw [h3]
     simp [eq_comm]
-  · rw [OrthoF2.isAlt_symm hβ, h3]
+  · rw [alt_comm hβ, h3]
     simp
   · rw [h2]
     simp
@@ -72,7 +74,7 @@ theorem spIota_injective : Function.Injective (spIota c) :=
 theorem toMatrix_glAut (M : GL (Fin n ⊕ Fin n) (ZMod 2)) :
     LinearMap.toMatrix c c ((glAut c M : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) = M := by
   ext i j
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, glAut_apply, ← Basis.equivFun_apply,
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, glAut_apply, ← Basis.equivFun_apply,
     LinearEquiv.apply_symm_apply]
   have : c.equivFun (c j) = Pi.single j 1 := by
     funext k
@@ -102,7 +104,7 @@ theorem IsSpBasis.toMatrix_eq (hc : IsSpBasis β c) :
     simp
 
 theorem IsSpBasis.le_range_spIota (hc : IsSpBasis β c) :
-    LinearMap.BilinForm.isometryGroup β ≤ (spIota c).range := by
+    LinearMap.isometryGroup β ≤ (spIota c).range := by
   intro f hf
   set M := (glAut c).symm f
   have hM : M ∈ StatedSp n (ZMod 2) := by
@@ -110,7 +112,7 @@ theorem IsSpBasis.le_range_spIota (hc : IsSpBasis β c) :
     have hcomp : β.comp ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)
         ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) = β := by
       ext x y
-      exact LinearMap.BilinForm.mem_isometryGroup_iff.mp hf x y
+      exact LinearMap.mem_isometryGroup_iff.mp hf x y
     have h := LinearMap.BilinForm.toMatrix_comp c c β ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)
       ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)
     rw [hcomp, show f = glAut c M from (MulEquiv.apply_symm_apply _ f).symm, toMatrix_glAut,
@@ -155,7 +157,7 @@ theorem IsSpBasis.spIota_spElt_one (hβ : β.IsAlt) (hc : IsSpBasis β c) {p q :
 
 theorem IsSpBasis.spIota_spElt_mem (hβ : β.IsAlt) (hc : IsSpBasis β c) {p q : Fin n ⊕ Fin n}
     (hq : q ≠ Sum.swap p) (t : ZMod 2) : spIota c (spElt p q t) ∈ spPointRadical β (c p) := by
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one t with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
   · rw [spElt_zero, map_one]
     exact one_mem _
   · by_cases hqp : q = p

@@ -145,11 +145,11 @@ theorem exactCore_mul_eq [Finite G] {L : Subgroup G} (hL : L ≤ Subgroup.centra
 
 theorem Ctx.exactCore_az (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) :
     ExactLayer.exactCore (a * z) K = ExactLayer.exactCore a K :=
-  exactCore_mul_eq (le_centralizer_of_isUniqueInvolution C.hyp.std.setting.hz) a
+  exactCore_mul_eq (PhilipHall.Frame.le_centralizer_of_unique C.hyp.std.setting.hz) a
 
 theorem Ctx.exactCore_az' (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) :
     ExactLayer.exactCore (a * z) K' = ExactLayer.exactCore a K' :=
-  exactCore_mul_eq (le_centralizer_of_isUniqueInvolution
+  exactCore_mul_eq (PhilipHall.Frame.le_centralizer_of_unique
     (isUniqueInvolution_of_mem_twinSet C.hyp.std.setting.hz C.hyp.std.setting.hK')) a
 end Ctx
 end Asc77.C5O

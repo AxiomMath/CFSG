@@ -67,11 +67,6 @@ theorem exists_isComponent_of_normal {M H : Subgroup G} (hHM : H ≤ M) (hn : (H
     let ef := e1.trans (e2.trans e3)
     exact ⟨QuotientGroup.congr _ _ ef (Subgroup.map_center_eq ef)⟩
 
-theorem isComponent_subgroupOf_of_open {N I : Subgroup G} (hI : CFSG.Open.IsComponentOf I N) :
-    CFSG.IsComponent (I.subgroupOf N) :=
-  (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hI.1).1
-    (CFSG.Assembly.isComponentOf_iff_open.2 hI)
-
 end Dichotomy
 
 end CFSG.HardMathSupport.Dickson.Sec6.SsOrth

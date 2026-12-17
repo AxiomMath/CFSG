@@ -6,6 +6,8 @@ import CFSG.GroupTheory.WeirSylow.UniqueE27Linear
 import CFSG.GroupTheory.WeirSylow.UniqueE27Orthogonal
 import CFSG.GroupTheory.WeirSylow.UniqueE27Symplectic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811ModelUnpack
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -28,7 +30,7 @@ theorem two_le_pRank_centralizer_map_mk_of_coprime {H : Type} [Group H] [Finite 
 theorem signedModelK6c_of_lieModel_psp (hF : Sp6K6cFacts) {Y : Type} [Group Y] {r f : ℕ}
     (hr3 : r ≠ 3) (h : LieModel (Y ⧸ center Y) .PSp 3 r f) : SignedModelK6c Y := by
   obtain ⟨K, _, _, _, _, hK3, ⟨e⟩⟩ := ModelUnpack.exists_model_of_lieModel_psp hr3 h
-  obtain ⟨c₀, h₀⟩ := hF K (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3)
+  obtain ⟨c₀, h₀⟩ := hF K (od_three_ne_zero_of_charP h.admissible.1 hr3)
   unfold SignedModelK6c
   exact ⟨StatedSp 3 K, inferInstance, inferInstance, _, inferInstance, c₀, e, h₀,
     ModelUnpack.not_dvd_card_scalars_statedSp (by norm_num) Nat.prime_three (by norm_num),
@@ -37,7 +39,7 @@ theorem signedModelK6c_of_lieModel_psp (hF : Sp6K6cFacts) {Y : Type} [Group Y] {
 theorem signedModelK6r_of_lieModel_psp (hF : Sp6K6rFacts) {Y : Type} [Group Y] {r f : ℕ}
     (hr3 : r ≠ 3) (h : LieModel (Y ⧸ center Y) .PSp 3 r f) : SignedModelK6r Y r := by
   obtain ⟨K, _, _, hchar, _, hK3, ⟨e⟩⟩ := ModelUnpack.exists_model_of_lieModel_psp hr3 h
-  obtain ⟨c₀, h₀, hr⟩ := hF K (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3)
+  obtain ⟨c₀, h₀, hr⟩ := hF K (od_three_ne_zero_of_charP h.admissible.1 hr3)
   unfold SignedModelK6r
   exact ⟨StatedSp 3 K, inferInstance, inferInstance, _, inferInstance, c₀, e, h₀,
     ModelUnpack.not_dvd_card_scalars_statedSp (by norm_num) Nat.prime_three (by norm_num),
@@ -48,7 +50,7 @@ theorem signedModelK6r_of_lieModel_psp (hF : Sp6K6rFacts) {Y : Type} [Group Y] {
 theorem signedModelK7_of_lieModel_psp (hF : Sp6K7Facts) {Y : Type} [Group Y] {r f : ℕ}
     (hr3 : r ≠ 3) (h : LieModel (Y ⧸ center Y) .PSp 3 r f) : SignedModelK7 Y .psp6 r f := by
   obtain ⟨K, _, _, _, hK, hK3, ⟨e⟩⟩ := ModelUnpack.exists_model_of_lieModel_psp hr3 h
-  obtain ⟨c₀, h₀, ha, hb⟩ := hF K (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3)
+  obtain ⟨c₀, h₀, ha, hb⟩ := hF K (od_three_ne_zero_of_charP h.admissible.1 hr3)
   have hN : ∀ p : ℕ, p.Prime → 5 ≤ p →
       ¬ p ∣ Nat.card ((StatedScalars (Fin 3 ⊕ Fin 3) K).subgroupOf (StatedSp 3 K)) :=
     fun p hp hp5 => ModelUnpack.not_dvd_card_scalars_statedSp (by norm_num) hp (by omega)
@@ -66,8 +68,8 @@ theorem signedModelK6c_of_lieModel_pomegaOdd (hF : Omega7K6cFacts) {Y : Type} [G
     SignedModelK6c Y := by
   obtain ⟨K, _, _, _, _, hodd, hK3, ⟨e⟩⟩ :=
     ModelUnpack.exists_model_of_lieModel_pomegaOdd hr3 h
-  obtain ⟨c₀, h₀⟩ := hF K (ModelUnpack.two_ne_zero_of_charP h.admissible.1 h.admissible.2.2.2)
-    (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3)
+  obtain ⟨c₀, h₀⟩ := hF K (two_ne_zero_of_charP_odd h.admissible.1 h.admissible.2.2.2)
+    (od_three_ne_zero_of_charP h.admissible.1 hr3)
   unfold SignedModelK6c
   exact ⟨StatedOmega (StatedQuadOdd 3 K), inferInstance, inferInstance, _, inferInstance, c₀, e,
     h₀, ModelUnpack.not_dvd_card_scalars_statedOmega_quadOdd Nat.prime_three (by norm_num),
@@ -79,8 +81,8 @@ theorem signedModelK6r_of_lieModel_pomegaOdd (hF : Omega7K6rFacts) {Y : Type} [G
   obtain ⟨K, _, _, hchar, _, hodd, hK3, ⟨e⟩⟩ :=
     ModelUnpack.exists_model_of_lieModel_pomegaOdd hr3 h
   obtain ⟨c₀, h₀, hr⟩ := hF K
-    (ModelUnpack.two_ne_zero_of_charP h.admissible.1 h.admissible.2.2.2)
-    (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3)
+    (two_ne_zero_of_charP_odd h.admissible.1 h.admissible.2.2.2)
+    (od_three_ne_zero_of_charP h.admissible.1 hr3)
   unfold SignedModelK6r
   exact ⟨StatedOmega (StatedQuadOdd 3 K), inferInstance, inferInstance, _, inferInstance, c₀, e,
     h₀, ModelUnpack.not_dvd_card_scalars_statedOmega_quadOdd Nat.prime_three (by norm_num),
@@ -94,8 +96,8 @@ theorem signedModelK7_of_lieModel_pomegaOdd (hF : Omega7K7Facts) {Y : Type} [Gro
   obtain ⟨K, _, _, _, hK, hodd, hK3, ⟨e⟩⟩ :=
     ModelUnpack.exists_model_of_lieModel_pomegaOdd hr3 h
   obtain ⟨c₀, h₀, ha, hb⟩ := hF K
-    (ModelUnpack.two_ne_zero_of_charP h.admissible.1 h.admissible.2.2.2)
-    (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3)
+    (two_ne_zero_of_charP_odd h.admissible.1 h.admissible.2.2.2)
+    (od_three_ne_zero_of_charP h.admissible.1 hr3)
   have hN : ∀ p : ℕ, p.Prime → 5 ≤ p →
       ¬ p ∣ Nat.card ((StatedScalars (Fin 3 ⊕ Fin 3 ⊕ Unit) K).subgroupOf
         (StatedOmega (StatedQuadOdd 3 K))) := fun p hp hp5 =>
@@ -114,7 +116,7 @@ theorem signedModelK6c_of_lieModel_pomegaMinus (hF : Omega8MinusK6cFacts) {Y : T
     SignedModelK6c Y := by
   obtain ⟨K, _, _, _, _, hK3, b, c, hbc, ⟨e⟩⟩ :=
     ModelUnpack.exists_model_of_lieModel_pomegaMinus hr3 h
-  obtain ⟨c₀, h₀⟩ := hF K (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3) b c hbc
+  obtain ⟨c₀, h₀⟩ := hF K (od_three_ne_zero_of_charP h.admissible.1 hr3) b c hbc
   unfold SignedModelK6c
   exact ⟨StatedOmega (StatedQuadMinus 4 K b c), inferInstance, inferInstance, _, inferInstance,
     c₀, e, h₀,
@@ -126,7 +128,7 @@ theorem signedModelK6r_of_lieModel_pomegaMinus (hF : Omega8MinusK6rFacts) {Y : T
     SignedModelK6r Y r := by
   obtain ⟨K, _, _, hchar, _, hK3, b, c, hbc, ⟨e⟩⟩ :=
     ModelUnpack.exists_model_of_lieModel_pomegaMinus hr3 h
-  obtain ⟨c₀, h₀, hr⟩ := hF K (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3) b c hbc
+  obtain ⟨c₀, h₀, hr⟩ := hF K (od_three_ne_zero_of_charP h.admissible.1 hr3) b c hbc
   unfold SignedModelK6r
   exact ⟨StatedOmega (StatedQuadMinus 4 K b c), inferInstance, inferInstance, _, inferInstance,
     c₀, e, h₀,
@@ -140,7 +142,7 @@ theorem signedModelK7_of_lieModel_pomegaMinus (hF : Omega8MinusK7Facts) {Y : Typ
     SignedModelK7 Y .pomega8m r f := by
   obtain ⟨K, _, _, _, hK, hK3, b, c, hbc, ⟨e⟩⟩ :=
     ModelUnpack.exists_model_of_lieModel_pomegaMinus hr3 h
-  obtain ⟨c₀, h₀, ha⟩ := hF K (ModelUnpack.three_ne_zero_of_charP h.admissible.1 hr3) b c hbc
+  obtain ⟨c₀, h₀, ha⟩ := hF K (od_three_ne_zero_of_charP h.admissible.1 hr3) b c hbc
   unfold SignedModelK7
   exact ⟨StatedOmega (StatedQuadMinus 4 K b c), inferInstance, inferInstance, _, inferInstance,
     c₀, e, h₀,
@@ -194,7 +196,7 @@ theorem signedModelK7_of_lieModel_psl {n : ℕ} (hF : SLK7Facts n) (hn : n = 6 �
   · rw [qMinusPi_of_mod_two hq, ← hK] at hpq
     exact ⟨ModelUnpack.not_dvd_card_scalars_of_not_dvd_card_sub_one hp
       (not_dvd_sub_one_of_dvd_add_one hp5 Nat.card_pos hpq) _, ha p hp hp5 hpq⟩
-  · rw [qPlusPi_of_mod_two hq, ← hK] at hpq
+  · rw [K7Rank.qPlusPi_eq_sub_one hq, ← hK] at hpq
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨h2, h3⟩ := hb p hp hp5 hpq
     rcases hn with rfl | rfl

@@ -3,6 +3,11 @@ module
 public import CFSG.Permutation.SymmetricCoxeter
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -13,25 +18,6 @@ open CFSG.Permutation.SymmetricCoxeter Equiv Equiv.Perm
 section Relations
 
 variable {H : Type*} [Group H]
-
-theorem braid_of_pow_three {u v : H} (hu : u * u = 1) (hv : v * v = 1) (h : (u * v) ^ 3 = 1) :
-    u * v * u = v * u * v := by
-  have h6 : (u * v * u) * (v * u * v) = 1 := by
-    have h' : (u * v) ^ 3 = (u * v * u) * (v * u * v) := by
-      simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rw [← h', h]
-  have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  rw [eq_inv_of_mul_eq_one_left h6]
-  simp [mul_assoc, hu', hv']
-
-theorem pow_three_of_braid {u v : H} (hu : u * u = 1) (hv : v * v = 1) (h : u * v * u = v * u * v) :
-    (u * v) ^ 3 = 1 := by
-  calc (u * v) ^ 3 = (u * v * u) * (v * u * v) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (v * u * v) * (v * u * v) := by rw [h]
-    _ = v * u * (v * v) * u * v := by simp only [mul_assoc]
-    _ = 1 := by rw [hv]; simp only [mul_one, mul_assoc, hu, hv]
 
 theorem IsCoxeterA.pow_three {n : ℕ} {x : ℕ → H} (hx : IsCoxeterA n x) {i : ℕ} (hi : i + 1 < n) :
     (x i * x (i + 1)) ^ 3 = 1 :=
@@ -47,23 +33,6 @@ end Relations
 section Swaps
 
 variable {α : Type*} [DecidableEq α]
-
-theorem swap_eq_swap {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) (h : swap a b = swap c d) :
-    (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  have h1 := congrArg (fun f => f a) h
-  simp only [swap_apply_left] at h1
-  by_cases hac : a = c
-  · subst hac
-    left
-    refine ⟨rfl, ?_⟩
-    simpa [swap_apply_left] using h1
-  · by_cases had : a = d
-    · subst had
-      right
-      refine ⟨rfl, ?_⟩
-      simpa [swap_apply_right] using h1
-    · rw [swap_apply_of_ne_of_ne hac had] at h1
-      exact absurd h1.symm hab
 
 theorem exists_two_ne [Fintype α] (h3 : 3 ≤ Fintype.card α) (a : α) :
     ∃ b c : α, a ≠ b ∧ a ≠ c ∧ b ≠ c := by
@@ -88,16 +57,6 @@ theorem eq_one_of_forall_swap_conj [Fintype α] (h3 : 3 ≤ Fintype.card α) {σ
 
 end Swaps
 
-theorem injective_vec3 {β : Type*} {p q r : β} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
-    Function.Injective ![p, q, r] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp at h ⊢ <;> tauto
-
-theorem injective_vec4 {β : Type*} {p q r s : β} (hpq : p ≠ q) (hpr : p ≠ r) (hps : p ≠ s)
-    (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s) : Function.Injective ![p, q, r, s] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp at h ⊢ <;> tauto
-
 section Kernel
 
 variable {H : Type*} [Group H] {n : ℕ}
@@ -119,8 +78,8 @@ theorem hom_swap_ne_overlap (hn : 2 ≤ n) {x : ℕ → H} {ψ : Perm (Fin (n + 
     ψ (swap p q) ≠ ψ (swap p r) := by
   have hf : Function.Injective
       ![(⟨1, by omega⟩ : Fin (n + 1)), ⟨0, by omega⟩, ⟨2, by omega⟩] :=
-    injective_vec3 (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
-  obtain ⟨σ, hσ⟩ := Perm.exists_extending_pair _ ![p, q, r] hf (injective_vec3 hpq hpr hqr)
+    vec3_injective (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+  obtain ⟨σ, hσ⟩ := Perm.exists_extending_pair _ ![p, q, r] hf (vec3_injective hpq hpr hqr)
   have e1 : σ ⟨1, by omega⟩ = p := hσ 0
   have e0 : σ ⟨0, by omega⟩ = q := hσ 1
   have e2 : σ ⟨2, by omega⟩ = r := hσ 2
@@ -139,10 +98,10 @@ theorem hom_swap_ne_disjoint (hn : 3 ≤ n) {x : ℕ → H} {ψ : Perm (Fin (n +
     (hqs : q ≠ s) (hrs : r ≠ s) : ψ (swap p q) ≠ ψ (swap r s) := by
   have hf : Function.Injective
       ![(⟨0, by omega⟩ : Fin (n + 1)), ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩] :=
-    injective_vec4 (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+    vec_injective (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
       (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
   obtain ⟨σ, hσ⟩ := Perm.exists_extending_pair _ ![p, q, r, s] hf
-    (injective_vec4 hpq hpr hps hqr hqs hrs)
+    (vec_injective hpq hpr hps hqr hqs hrs)
   have e0 : σ ⟨0, by omega⟩ = p := hσ 0
   have e1 : σ ⟨1, by omega⟩ = q := hσ 1
   have e2 : σ ⟨2, by omega⟩ = r := hσ 2
@@ -188,7 +147,7 @@ theorem swap_eq_of_hom_swap_eq (hn : 2 ≤ n) {x : ℕ → H} {ψ : Perm (Fin (n
             have : n = 2 := by omega
             subst this
             have hinj : Function.Injective ![a, b, c, d] :=
-              injective_vec4 hab hac had hbc hbd hcd
+              vec_injective hab hac had hbc hbd hcd
             have := Fintype.card_le_of_injective _ hinj
             simp at this
 

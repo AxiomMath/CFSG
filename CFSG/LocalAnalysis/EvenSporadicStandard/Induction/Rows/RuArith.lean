@@ -1,18 +1,14 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction
 
 open CFSG.Open
-
-theorem orderOf_two_zmod_twentyNine : orderOf (2 : ZMod 29) = 28 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, ?_⟩
-  intro m hm hm0
-  interval_cases m <;> decide
 
 theorem dvd_of_dvd_two_pow_sub_one {k : ℕ} (h : 29 ∣ 2 ^ k - 1) : 28 ∣ k := by
   have h1 : ((2 ^ k - 1 : ℕ) : ZMod 29) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h
@@ -111,13 +107,6 @@ theorem dvd29_ordA {n m : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4) :
     exact (dvd29_pow_four h7).trans
       (Finset.dvd_prod_of_mem (fun i => (2 ^ m) ^ i - 1) (by rw [Finset.mem_Icc]; omega))
 
-theorem toNat_pow_sub_neg_one_pow_even {q : ℕ} (hq : 1 ≤ q) {i : ℕ} (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  have hqi : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have hc : ((q : ℤ) ^ i) = ((q ^ i : ℕ) : ℤ) := by push_cast; rfl
-  rw [hc, hi.neg_one_pow]
-  omega
-
 theorem toNat_pow_sub_neg_one_pow_odd {q : ℕ} (hq : 1 ≤ q) {i : ℕ} (hi : Odd i) :
     ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
   have hqi : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
@@ -137,7 +126,7 @@ theorem dvd29_ordTwistedA {n m : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4) :
     have h2 := Finset.dvd_prod_of_mem
       (fun i => (((2 ^ m : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) (by
         rw [Finset.mem_Icc]; omega : 2 ∈ Finset.Icc 2 (n + 1))
-    rw [toNat_pow_sub_neg_one_pow_even hq1 even_two] at h2
+    rw [twisted_factor_of_even hq1 even_two] at h2
     exact h2
   have hsub : 2 ^ m + 1 ∣ (2 ^ m) ^ 2 - 1 := by
     have h : (2 ^ m) ^ 2 - 1 = (2 ^ m + 1) * (2 ^ m - 1) := by
@@ -158,7 +147,7 @@ theorem dvd29_ordTwistedA {n m : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4) :
       rw [Finset.mem_Icc] at hi
       refine seven_dvd_of_mul (i := i) (by omega) (by omega) (seven_dvd_mul_of_dvd_pow_pm ?_)
       rcases Nat.even_or_odd i with he | ho
-      · rw [toNat_pow_sub_neg_one_pow_even hq1 he] at hdvd
+      · rw [twisted_factor_of_even hq1 he] at hdvd
         exact Or.inl hdvd
       · rw [toNat_pow_sub_neg_one_pow_odd hq1 ho] at hdvd
         exact Or.inr hdvd
@@ -167,7 +156,7 @@ theorem dvd29_ordTwistedA {n m : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4) :
     have h4 := Finset.dvd_prod_of_mem
       (fun i => (((2 ^ m : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) (by
         rw [Finset.mem_Icc]; omega : 4 ∈ Finset.Icc 2 (n + 1))
-    rw [toNat_pow_sub_neg_one_pow_even hq1 (by decide : Even 4)] at h4
+    rw [twisted_factor_of_even hq1 (by decide : Even 4)] at h4
     exact (dvd29_pow_four h7).trans h4
 
 theorem dvd29_ordBC_two (m : ℕ) : 29 ∣ ordBC 2 (2 ^ m) ↔ 7 ∣ m := by

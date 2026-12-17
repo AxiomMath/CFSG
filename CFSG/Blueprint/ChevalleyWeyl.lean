@@ -12,66 +12,23 @@ namespace CFSG.Blueprint.Chevalley
 
 variable {τ : Tag} {R : Type*} [CommRing R]
 
-private theorem rootVec_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
 private theorem natAbs_cartan_self (i : Fin τ.rank) : (((τ.cartan i i).natAbs : ℕ) : R) = 2 := by
   rw [τ.cartan_self]
   norm_num
 
-private theorem xOp_hVec (i j : Fin τ.rank) (c : R) :
-    xOp τ R i c (hVec τ R j) =
-      hVec τ R j + (((τ.cartan j i).natAbs : R) * c) • rootVec τ R (Pi.single i 1) := by
-  change xOp τ R i c (Finsupp.single (Sum.inl j) 1) = _
-  rw [xOp, Finsupp.linearCombination_single, one_smul]
-
-private theorem xOp_hVec_self (i : Fin τ.rank) (c : R) :
+public theorem xOp_hVec_self (i : Fin τ.rank) (c : R) :
     xOp τ R i c (hVec τ R i) = hVec τ R i + (2 * c) • rootVec τ R (Pi.single i 1) := by
-  rw [xOp_hVec, natAbs_cartan_self]
-
-private theorem xOp_rootVec_single (i : Fin τ.rank) (c : R) :
-    xOp τ R i c (rootVec τ R (Pi.single i 1)) = rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), xOp, Finsupp.linearCombination_single, one_smul]
-  exact ite_eq_left rfl
-
-private theorem xOp_rootVec_neg_single (i : Fin τ.rank) (c : R) :
-    xOp τ R i c (rootVec τ R (-Pi.single i 1)) =
-      rootVec τ R (-Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
-    one_smul]
-  exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
-
-private theorem xOp_rootVec_of_ne (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
-    xOp τ R i c (rootVec τ R α) =
-      ∑ k ∈ Finset.range (stringUp τ i α + 1),
-        (((stringDown τ i α + k).choose k : R) * c ^ k) •
-          rootVec τ R (α + (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
-  exact (ite_eq_right h₁).trans (ite_eq_right h₂)
-
-private theorem yOp_hVec (i j : Fin τ.rank) (c : R) :
-    yOp τ R i c (hVec τ R j) =
-      hVec τ R j + (((τ.cartan j i).natAbs : R) * c) • rootVec τ R (-Pi.single i 1) := by
-  change yOp τ R i c (Finsupp.single (Sum.inl j) 1) = _
-  rw [yOp, Finsupp.linearCombination_single, one_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_hVec_eq, natAbs_cartan_self]
 
 private theorem yOp_hVec_self (i : Fin τ.rank) (c : R) :
     yOp τ R i c (hVec τ R i) = hVec τ R i + (2 * c) • rootVec τ R (-Pi.single i 1) := by
-  rw [yOp_hVec, natAbs_cartan_self]
+  rw [HardMathSupport.Cooperstein.Coordinator.Survivors.yOp_hVec_eq, natAbs_cartan_self]
 
 private theorem yOp_rootVec_neg_single (i : Fin τ.rank) (c : R) :
     yOp τ R i c (rootVec τ R (-Pi.single i 1)) = rootVec τ R (-Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), yOp, Finsupp.linearCombination_single,
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), yOp, Finsupp.linearCombination_single,
     one_smul]
   exact ite_eq_left rfl
-
-private theorem yOp_rootVec_single (i : Fin τ.rank) (c : R) :
-    yOp τ R i c (rootVec τ R (Pi.single i 1)) =
-      rootVec τ R (Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (-Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), yOp, Finsupp.linearCombination_single, one_smul]
-  exact (ite_eq_right (single_ne_neg_single i)).trans (ite_eq_left rfl)
 
 private theorem yOp_rootVec_of_ne (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ}
     (hα : IsRoot τ α) (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
@@ -79,17 +36,17 @@ private theorem yOp_rootVec_of_ne (i : Fin τ.rank) (c : R) {α : Fin τ.rank �
       ∑ k ∈ Finset.range (stringDown τ i α + 1),
         (((stringUp τ i α + k).choose k : R) * c ^ k) •
           rootVec τ R (α - (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₂).trans (ite_eq_right h₁)
 
-private theorem end_ext {f g : Module.End R (RootModule τ R)}
+public theorem end_ext {f g : Module.End R (RootModule τ R)}
     (hh : ∀ j, f (hVec τ R j) = g (hVec τ R j))
     (hr : ∀ α, IsRoot τ α → f (rootVec τ R α) = g (rootVec τ R α)) : f = g := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   rcases b with j | ⟨α, hα⟩
   · exact hh j
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     exact hr α hα
 
 section Definitions
@@ -210,8 +167,8 @@ theorem weylElt_torusElt_mem_adjointGroup {K : Type*} [Field K] (i : Fin τ.rank
 private theorem word_hVec (i j : Fin τ.rank) {t s : R} (hts : t * s = 1) :
     xOp τ R i t (yOp τ R i (-s) (xOp τ R i t (hVec τ R j))) =
       hVec τ R j - ((τ.cartan j i).natAbs : R) • hVec τ R i := by
-  simp only [xOp_hVec, map_add, map_smul, yOp_hVec, yOp_rootVec_single, xOp_rootVec_neg_single,
-    xOp_rootVec_single, natAbs_cartan_self]
+  simp only [HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_hVec_eq, map_add, map_smul, HardMathSupport.Cooperstein.Coordinator.Survivors.yOp_hVec_eq, LieType.Chevalley.yOp_apply_rootVec_single, HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_neg_single_eq,
+    HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_single_eq, natAbs_cartan_self]
   linear_combination (norm := module) hts •
     ((((τ.cartan j i).natAbs : R) * t * (t * s - 2)) • rootVec τ R (Pi.single i 1) +
       (((τ.cartan j i).natAbs : R) * (t * s - 1)) • hVec τ R i +
@@ -220,16 +177,16 @@ private theorem word_hVec (i j : Fin τ.rank) {t s : R} (hts : t * s = 1) :
 private theorem word_rootVec_single (i : Fin τ.rank) {t s : R} (hts : t * s = 1) :
     xOp τ R i t (yOp τ R i (-s) (xOp τ R i t (rootVec τ R (Pi.single i 1)))) =
       s ^ 2 • rootVec τ R (-Pi.single i 1) := by
-  simp only [xOp_rootVec_single, yOp_rootVec_single, map_add, map_smul, xOp_hVec_self,
-    xOp_rootVec_neg_single]
+  simp only [HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_single_eq, LieType.Chevalley.yOp_apply_rootVec_single, map_add, map_smul, xOp_hVec_self,
+    HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_neg_single_eq]
   linear_combination (norm := module) hts •
     ((t * s - 1) • rootVec τ R (Pi.single i 1) + s • hVec τ R i)
 
 private theorem word_rootVec_neg_single (i : Fin τ.rank) {t s : R} (hts : t * s = 1) :
     xOp τ R i t (yOp τ R i (-s) (xOp τ R i t (rootVec τ R (-Pi.single i 1)))) =
       t ^ 2 • rootVec τ R (Pi.single i 1) := by
-  simp only [xOp_rootVec_neg_single, map_add, map_smul, yOp_rootVec_neg_single, yOp_hVec_self,
-    yOp_rootVec_single, xOp_hVec_self, xOp_rootVec_single]
+  simp only [HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_neg_single_eq, map_add, map_smul, yOp_rootVec_neg_single, yOp_hVec_self,
+    LieType.Chevalley.yOp_apply_rootVec_single, xOp_hVec_self, HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_single_eq]
   linear_combination (norm := module) hts •
     ((t ^ 2 * (t * s - 3)) • rootVec τ R (Pi.single i 1) + (t * (t * s - 2)) • hVec τ R i +
       (t * s - 1) • rootVec τ R (-Pi.single i 1))
@@ -314,7 +271,7 @@ private theorem xOp_stringMap {i : Fin τ.rank} {α : Fin τ.rank → ℤ} (hα 
   refine Finsupp.lhom_ext' fun j => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   obtain ⟨r, r₁, r₂, hu, hd⟩ := stringRoot_spec hα h₁ h₂ (Nat.le_of_lt_succ j.2)
-  rw [stringMap_single, xOp_rootVec_of_ne i c r r₁ r₂, hu, hd, binomX_single, map_sum,
+  rw [stringMap_single, HardMathSupport.Cooperstein.Coordinator.CurtisExc.xOp_rootVec_of_ne_eq i c r r₁ r₂, hu, hd, binomX_single, map_sum,
     Finset.sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [map_smul, stringMap_single, stringRoot_add]
@@ -460,17 +417,17 @@ theorem weylElt_mul_xOp (i : Fin τ.rank) (t : Rˣ) (c : R) :
       yOp τ R i (-c * ((t⁻¹ : Rˣ) : R) ^ 2) *
         (weylElt τ R i t : Module.End R (RootModule τ R)) := by
   refine end_ext (fun j => ?_) (fun α hα => ?_)
-  · simp only [mul_apply_eq_comp, xOp_hVec, map_add, map_smul, weylElt_hVec,
-      weylElt_rootVec_single, map_sub, yOp_hVec, natAbs_cartan_self]
+  · simp only [mul_apply_eq_comp, HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_hVec_eq, map_add, map_smul, weylElt_hVec,
+      weylElt_rootVec_single, map_sub, HardMathSupport.Cooperstein.Coordinator.Survivors.yOp_hVec_eq, natAbs_cartan_self]
     module
   simp only [mul_apply_eq_comp]
   by_cases h₁ : α = Pi.single i 1
   · subst h₁
-    rw [xOp_rootVec_single, weylElt_rootVec_single, map_smul, yOp_rootVec_neg_single]
+    rw [HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_single_eq, weylElt_rootVec_single, map_smul, yOp_rootVec_neg_single]
   by_cases h₂ : α = -Pi.single i 1
   · subst h₂
-    simp only [xOp_rootVec_neg_single, map_add, map_smul, weylElt_rootVec_neg_single,
-      weylElt_hVec_self, weylElt_rootVec_single, yOp_rootVec_single]
+    simp only [HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_neg_single_eq, map_add, map_smul, weylElt_rootVec_neg_single,
+      weylElt_hVec_self, weylElt_rootVec_single, LieType.Chevalley.yOp_apply_rootVec_single]
     linear_combination (norm := module) (Units.mul_inv t) •
       ((c * ((t : R) * ((t⁻¹ : Rˣ) : R) + 1)) • hVec τ R i -
         (c ^ 2 * ((t⁻¹ : Rˣ) : R) ^ 2 * ((t : R) * ((t⁻¹ : Rˣ) : R) + 1)) •
@@ -486,21 +443,21 @@ theorem weylElt_mul_yOp (i : Fin τ.rank) (t : Rˣ) (c : R) :
     (weylElt τ R i t : Module.End R (RootModule τ R)) * yOp τ R i c =
       xOp τ R i (-c * (t : R) ^ 2) * (weylElt τ R i t : Module.End R (RootModule τ R)) := by
   refine end_ext (fun j => ?_) (fun α hα => ?_)
-  · simp only [mul_apply_eq_comp, yOp_hVec, map_add, map_smul, weylElt_hVec,
-      weylElt_rootVec_neg_single, map_sub, xOp_hVec, natAbs_cartan_self]
+  · simp only [mul_apply_eq_comp, HardMathSupport.Cooperstein.Coordinator.Survivors.yOp_hVec_eq, map_add, map_smul, weylElt_hVec,
+      weylElt_rootVec_neg_single, map_sub, HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_hVec_eq, natAbs_cartan_self]
     module
   simp only [mul_apply_eq_comp]
   by_cases h₁ : α = Pi.single i 1
   · subst h₁
-    simp only [yOp_rootVec_single, map_add, map_smul, weylElt_rootVec_single,
-      weylElt_hVec_self, weylElt_rootVec_neg_single, xOp_rootVec_neg_single]
+    simp only [LieType.Chevalley.yOp_apply_rootVec_single, map_add, map_smul, weylElt_rootVec_single,
+      weylElt_hVec_self, weylElt_rootVec_neg_single, HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_neg_single_eq]
     linear_combination (norm := module) (Units.mul_inv t) •
       ((c * ((t : R) * ((t⁻¹ : Rˣ) : R) + 1)) • hVec τ R i -
         (c ^ 2 * (t : R) ^ 2 * ((t : R) * ((t⁻¹ : Rˣ) : R) + 1)) •
           rootVec τ R (Pi.single i 1))
   by_cases h₂ : α = -Pi.single i 1
   · subst h₂
-    rw [yOp_rootVec_neg_single, weylElt_rootVec_neg_single, map_smul, xOp_rootVec_single]
+    rw [yOp_rootVec_neg_single, weylElt_rootVec_neg_single, map_smul, HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_single_eq]
   have hq : stringDown τ i α < stringUp τ i α + stringDown τ i α + 1 := by omega
   have key := LinearMap.congr_fun (binomN_mul_binomY t c)
     (Finsupp.single (⟨stringDown τ i α, hq⟩ : Fin (stringUp τ i α + stringDown τ i α + 1)) 1)
@@ -555,3 +512,135 @@ theorem simple_weyl_rank_one_conjugation (i : Fin τ.rank) (t : Rˣ) (c : R) :
   ⟨weylElt_mul_xOp_mul_inv i t c, weylElt_mul_yOp_mul_inv i t c, coe_weylElt_eq_yOp_mul i t⟩
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {tag : Tag} {K : Type} [Field K]
+
+public theorem burnsideF4h_ree_wordUnit_append (w₁ w₂ : List (Fin tag.rank)) :
+    ((w₁ ++ w₂).map fun i => weylElt tag K i 1).reverse.prod =
+      (w₂.map fun i => weylElt tag K i 1).reverse.prod *
+        (w₁.map fun i => weylElt tag K i 1).reverse.prod := by
+  simp [List.map_append, List.reverse_append, List.prod_append]
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.SmithCurtis.Chev
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem xUnit_injective
+    (i : Fin τ.rank) : Function.Injective (xUnit τ K i) :=
+  fun _ _ h => xOp_injective i (congrArg Units.val h)
+
+end CFSG.Quasithin.SmithCurtis.Chev
+
+namespace CFSG.Quasithin.SmithCurtis.Chev
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem weylElt_conj_xUnit
+    (i : Fin τ.rank) (c : K) :
+    weylElt τ K i 1 * xUnit τ K i c * (weylElt τ K i 1)⁻¹ = yUnit τ K i (-c) := by
+  refine Units.ext ?_
+  rw [Units.val_mul, Units.val_mul, coe_xUnit, weylElt_mul_xOp_mul_inv, coe_yUnit]
+  simp
+
+end CFSG.Quasithin.SmithCurtis.Chev
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.Min
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
+
+public theorem weylElt_one_rootVec' (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
+    (weylElt τ K i 1 : Module.End K (RootModule τ K)) (rootVec τ K α) =
+      rootVec τ K (reflect τ i α) := by
+  rw [weylElt_rootVec i 1 hα]
+  simp [CharTwo.neg_eq]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.Min
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable (K : Type) [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.CrossChar.weylElt_eq_xUnit_yUnit (i : Fin Tag.E8.rank) :
+    weylElt Tag.E8 K i 1 = xUnit Tag.E8 K i 1 * yUnit Tag.E8 K i (-1) * xUnit Tag.E8 K i 1 := by
+  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
+  simp
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+
+namespace CFSG.StandardType.SCFourCover
+open CFSG.Blueprint.Chevalley
+variable {Ω : Type} [Field Ω]
+
+public theorem _root_.CFSG.StandardType.ggL45E67_torusElt_pow (i : Fin Tag.E6.rank) (s : Ωˣ) (k : ℕ) :
+    torusElt Tag.E6 Ω i s ^ k = torusElt Tag.E6 Ω i (s ^ k) := by
+  induction k with
+  | zero => rw [pow_zero, pow_zero, torusElt_one]
+  | succ k ih => rw [pow_succ, ih, pow_succ, torusElt_mul]
+
+end CFSG.StandardType.SCFourCover
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem weylElt_one_xyx (τ : Tag) (K : Type) [Field K] (i : Fin τ.rank) :
+    weylElt τ K i 1 = xUnit τ K i 1 * yUnit τ K i (-1) * xUnit τ K i 1 := by
+  apply Units.ext
+  simp [weylElt, xUnit, yUnit]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+
+namespace CFSG.RankThree.PartTwo.Sec12.Hering129D4H
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {Ω : Type} [Field Ω]
+
+public theorem _root_.CFSG.Quasithin.B45Tor.weylElt_inv_of_charTwo [CharP Ω 2] (i : Fin TwistTag.D4.tag.rank) :
+    (weylElt TwistTag.D4.tag Ω i 1)⁻¹ = weylElt TwistTag.D4.tag Ω i 1 := by
+  rw [weylElt_inv]
+  congr 1
+  exact Units.ext (CharTwo.neg_eq (1 : Ω))
+
+end CFSG.RankThree.PartTwo.Sec12.Hering129D4H
+
+namespace CFSG.AGLEmbedding.ParabAutIrr
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.torusElt_pow_eq (i : Fin τ.rank) (t : Kˣ) (n : ℕ) :
+    torusElt τ K i (t ^ n) = torusElt τ K i t ^ n := by
+  induction n with
+  | zero => simpa using torusElt_one (τ := τ) (R := K) i
+  | succ n ih => rw [pow_succ, torusElt_mul, ih, pow_succ]
+
+end CFSG.AGLEmbedding.ParabAutIrr
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem weylElt_one_eq (i : Fin τ.rank) :
+    weylElt τ K i 1 = xUnit τ K i 1 * yUnit τ K i (-1) * xUnit τ K i 1 :=
+  Units.ext (by simp [weylElt, xUnit, yUnit])
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus

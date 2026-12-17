@@ -93,8 +93,6 @@ theorem false_of_u2 (hz : W2Data (projectiveSL 4 (ZMod 3)) (proj 4 (ZMod 3) nSL)
   rw [phi43_proj, phi43_nSL] at h
   exact false_of_nineInvolution h
 
-theorem nonzero_three : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = -1 := by decide
-
 theorem pow_four_three : ∀ x : ZMod 3, x ≠ 0 → x ^ 4 = 1 := by decide
 
 theorem eq_two_of_not_isSquare {x : ZMod 3} (h0 : x ≠ 0) (h : ¬ IsSquare x) : x = 2 := by

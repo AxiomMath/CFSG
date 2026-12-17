@@ -6,6 +6,8 @@ public import CFSG.FeitThompson.Local.ChiefFactorIrreducibleModule
 import CFSG.FeitThompson.Local.FixedFreeComplementNilpotentSections
 import CFSG.FeitThompson.Foundations.SolvablePerfectTrivial
 import CFSG.FeitThompson.Foundations.CharacteristicSubgroupInvariance
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,10 +19,6 @@ namespace CFSG.FeitThompson
 open Subgroup QuotientGroup
 
 variable {L : Type*} [Group L] {H E : Subgroup L}
-
-theorem commutator_self_subgroupOf_self : (⁅H, H⁆).subgroupOf H = _root_.commutator ↥H := by
-  rw [Subgroup.subgroupOf, ← Subgroup.map_subtype_commutator,
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
 
 theorem relIndex_commutator_self_eq_index_commutator :
     (⁅H, H⁆).relIndex H = (_root_.commutator ↥H).index := by
@@ -61,7 +59,7 @@ theorem not_lt_lt_commutator_self_of_isComplement' [Finite L] [H.Normal] [Group.
     (hC : ∀ v ∈ E, v ≠ 1 → H ⊓ Subgroup.centralizer {v} = ⊥)
     (hbd : (⁅H, H⁆).relIndex H ≤ 4 * H.index ^ 2 + 1)
     (J : Subgroup L) [J.Normal] (h₁ : ⁅H, H⁆ < J) (h₂ : J < H) : False := by
-  rw [index_eq_natCard_of_isComplement' hHE] at hbd
+  rw [index_eq_card_of_isComplement' hHE] at hbd
   exact not_lt_lt_commutator_self (E := E) hL hC hbd J h₁ h₂
 
 theorem isChiefFactor_commutator_self [Finite L] [H.Normal] [Group.IsNilpotent ↥H]
@@ -79,7 +77,7 @@ theorem isChiefFactor_commutator_self_of_isComplement' [Finite L] [H.Normal]
     (hC : ∀ v ∈ E, v ≠ 1 → H ⊓ Subgroup.centralizer {v} = ⊥)
     (hbd : (⁅H, H⁆).relIndex H ≤ 4 * H.index ^ 2 + 1) :
     IsChiefFactor H ⁅H, H⁆ := by
-  rw [index_eq_natCard_of_isComplement' hHE] at hbd
+  rw [index_eq_card_of_isComplement' hHE] at hbd
   exact isChiefFactor_commutator_self (E := E) hL hH hC hbd
 
 theorem nontrivial_quotientFactor_commutator_self [Finite L] [H.Normal] [Group.IsNilpotent ↥H]

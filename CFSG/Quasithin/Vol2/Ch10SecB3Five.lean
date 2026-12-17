@@ -40,13 +40,13 @@ theorem realizes_subgroupOf {D : FFModel} {L U W : Subgroup G} [IsMulCommutative
       exact this
   · rw [Subgroup.mem_bot] at hz ⊢
     rw [hz, map_one]
-  · obtain ⟨⟨l, hlN⟩, hl, hg⟩ := SecB.mem_autOn_iff.mp g.2
-    have hg' : g = ⟨conjAct W ⟨l, hLW hl⟩, SecB.mem_autOn_iff.mpr ⟨⟨l, hLW hl⟩, hl, rfl⟩⟩ :=
+  · obtain ⟨⟨l, hlN⟩, hl, hg⟩ := SecA.mem_autOn_iff'.mp g.2
+    have hg' : g = ⟨conjAct W ⟨l, hLW hl⟩, SecA.mem_autOn_iff'.mpr ⟨⟨l, hLW hl⟩, hl, rfl⟩⟩ :=
       Subtype.ext hg.symm
     subst hg'
     rw [hψ l hl]
     apply Subtype.ext
-    rw [conjAct_apply_coe, he, he, conjAct_apply_coe]
+    rw [M22F.conjAct_apply_m22f, he, he, M22F.conjAct_apply_m22f]
 
 theorem realizes_conjugate_subgroupOf {D : FFModel} {L U W : Subgroup G} [IsMulCommutative ↥U]
     {s : G} (hsL : s ∈ Subgroup.normalizer (L : Set G)) (hsU : s ∈ Subgroup.normalizer (U : Set G))
@@ -58,11 +58,11 @@ theorem realizes_conjugate_subgroupOf {D : FFModel} {L U W : Subgroup G} [IsMulC
   have hH : (autOn L U).map (MulAut.conj σ).toMonoidHom = autOn L U := by
     rw [hσ, ← SecA.autOn_conjugate hsU, SecA.conjugate_eq_self_iff.mpr hsL]
   have hσs : ∀ v : ↥U, ((σ.symm v : ↥U) : G) = s * v * s⁻¹ := fun v =>
-    conjAct_apply_coe U ⟨s, hsU⟩ v
+    M22F.conjAct_apply_m22f U ⟨s, hsU⟩ v
   have hW : (W.subgroupOf U).map σ.toMonoidHom = (CFSG.conjugate W s).subgroupOf U := by
     ext v
     rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
-      SecA.mem_conjugate_iff, hσs]
+      ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hσs]
   have h3 : D.Realizes (V := ↥U) ((autOn L U).map (MulAut.conj σ).toMonoidHom)
       ((W.subgroupOf U).map σ.toMonoidHom) ((⊥ : Subgroup ↥U).map σ.toMonoidHom) := ⟨_, h2⟩
   rwa [hH, hW, Subgroup.map_bot] at h3
@@ -79,7 +79,7 @@ theorem mem_centralizer_iff_of_le_fsuUL
   intro l hl
   refine ⟨fun h => Subgroup.centralizer_le hWU h, fun h => ?_⟩
   have h1 := SecA.inf_centralizer_le_pCoreOf h37 h38 hyp hLW hne ⟨hl, h⟩
-  exact Subgroup.centralizer_le (fsuUL_le' T L I) (SecA.pCoreOf_le_centralizer_fsuVM h322 hyp h1)
+  exact Subgroup.centralizer_le (SecA.fsuUL_le_fsuVM T L I) (SecA.pCoreOf_le_centralizer_fsuVM h322 hyp h1)
 
 omit [Finite G] in
 theorem le_centralizer_conjugate_iff {L W : Subgroup G} {s : G}
@@ -90,7 +90,7 @@ theorem le_centralizer_conjugate_iff {L W : Subgroup G} {s : G}
       X ≤ Subgroup.centralizer (L : Set G) →
       CFSG.conjugate X g ≤ Subgroup.centralizer (L : Set G) := by
     intro X g hg hX x hx
-    rw [SecA.mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     have hgl : g * l * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hg l).mp hl
@@ -112,12 +112,12 @@ theorem commutator_fsuUL_eq_bot_five
   obtain ⟨-, s, hsT, hsN, W, hWU, hLW, hsum, hinf, ⟨hWab, K, hKf, hKfin, hK, hR⟩, hnot⟩ := h5
   set U := fsuUL T L I with hUdef
   have hVab : IsMulCommutative ↥(fsuVM T L I) := (SecA.isElemAbelian_fsuVM hyp).1
-  have hUab : IsMulCommutative ↥U := SecA.isMulCommutative_of_le (fsuUL_le' T L I)
+  have hUab : IsMulCommutative ↥U := SecA.isMulCommutative_of_le (SecA.fsuUL_le_fsuVM T L I)
   have hLV := L_le_normalizer_fsuVM T L I
   have hLU : L ≤ Subgroup.normalizer (U : Set G) :=
-    SecA.le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hsU : s ∈ Subgroup.normalizer (U : Set G) :=
-    SecA.le_normalizer_commutator
+    A5.le_normalizer_commutator
       (Subgroup.zpowers_le.mpr (SecA.le_normalizer_fsuVM T L I hsT))
       (Subgroup.zpowers_le.mpr hsN) (Subgroup.mem_zpowers s)
   have hWsU : CFSG.conjugate W s ≤ U := le_sup_right.trans hsum.le
@@ -141,20 +141,20 @@ theorem commutator_fsuUL_eq_bot_five
   have R2 := realizes_conjugate_subgroupOf hsN hsU R1
   have hnot' := InternalSec.not_secIsoL_of_not_isXSectionIso hWU hWsU hLU hLW hLWs hnot
   have hc : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ * l⁻¹ ∈ Subgroup.centralizer (U : Set G) :=
-    fun a ha l hl => Subgroup.centralizer_le (fsuUL_le' T L I)
+    fun a ha l hl => Subgroup.centralizer_le (SecA.fsuUL_le_fsuVM T L I)
       ((mem_cenL0.mp (hA ha)).2 l (SecA.le_fsuL0 T L hl))
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro u hu
   rw [Subgroup.mem_centralizer_iff]
   intro a ha
   have haN := cenL0_le_normalizer_fsuUL T L I (hA ha)
-  have hx : conjAct U ⟨a, haN⟩ ∈ autOn A U := SecB.mem_autOn_iff.mpr ⟨⟨a, haN⟩, ha, rfl⟩
+  have hx : conjAct U ⟨a, haN⟩ ∈ autOn A U := SecA.mem_autOn_iff'.mpr ⟨⟨a, haN⟩, ha, rfl⟩
   have hx1 := hF ↥U (autOn L U) (W.subgroupOf U) ((CFSG.conjugate W s).subgroupOf U)
     (InternalSec.sup_subgroupOf_eq_top hWU hWsU hsum) (InternalSec.inf_subgroupOf_eq_bot hinf)
     ⟨K, hKf, hKfin, hK, R1⟩ ⟨K, hKf, hKfin, hK, R2⟩ hnot' (conjAct U ⟨a, haN⟩)
     (fun h hh => autOn_comm hc _ hx h hh)
   have h1 := congrArg (fun φ : MulAut ↥U => ((φ ⟨u, hu⟩ : ↥U) : G)) hx1
-  simp only [conjAct_apply_coe, MulAut.one_apply] at h1
+  simp only [M22F.conjAct_apply_m22f, MulAut.one_apply] at h1
   calc a * u = a * u * a⁻¹ * a := by group
     _ = u * a := by rw [h1]
 

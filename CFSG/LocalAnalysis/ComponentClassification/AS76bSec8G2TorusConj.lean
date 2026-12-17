@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Centr
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveFixedPoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -128,7 +131,7 @@ theorem exists_fixed_of_card [Finite K] [CharP K 2]
   have hX : Nat.card (ℙ K (Fin 2 → K)) = Nat.card K + 1 := card_of_finrank_two K _ (by simp)
   have hq1 : 1 < Nat.card K := Finite.one_lt_card
   have h2q : 2 ∣ Nat.card K := by
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [Fintype.card_eq_nat_card] at h
     exact (CharP.cast_eq_zero_iff K 2 _).1 h
   have hodd : Odd (Nat.card K - 1) := by
@@ -225,47 +228,9 @@ theorem exists_conj_upper_of_card [Finite K] [CharP K 2]
 
 end SL2
 
-theorem card_sup_eq_mul_of_inf_eq_bot {G : Type*} [Group G] {N T : Subgroup G}
-    (hT : T ≤ normalizer (N : Set G)) (hNT : N ⊓ T = ⊥) :
-    Nat.card ↥(N ⊔ T) = Nat.card N * Nat.card T := by
-  let f : N × T → ↥(N ⊔ T) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨n, t⟩ ⟨n', t'⟩ heq
-      have e : (n : G) * t = n' * t' := congrArg Subtype.val heq
-      have h1 : (n' : G)⁻¹ * n = t' * (t : G)⁻¹ := by
-        calc (n' : G)⁻¹ * n = (n' : G)⁻¹ * (n * t) * (t : G)⁻¹ := by group
-          _ = (n' : G)⁻¹ * (n' * t') * (t : G)⁻¹ := by rw [e]
-          _ = t' * (t : G)⁻¹ := by group
-      have hmem : (n' : G)⁻¹ * n ∈ N ⊓ T :=
-        mem_inf.mpr ⟨mul_mem (inv_mem n'.2) n.2, h1 ▸ mul_mem t'.2 (inv_mem t.2)⟩
-      rw [hNT, mem_bot, inv_mul_eq_one] at hmem
-      have hn : n = n' := Subtype.ext hmem.symm
-      subst hn
-      have ht : t = t' := Subtype.ext (mul_left_cancel e)
-      rw [ht]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ ((N ⊔ T : Subgroup G) : Set G) := hx
-      rw [coe_mul_of_right_le_normalizer_left N T hT] at hx'
-      obtain ⟨n, hn, t, ht, rfl⟩ := hx'
-      exact ⟨(⟨n, hn⟩, ⟨t, ht⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
-
 section TorusConj
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [CharP K 2] in
-theorem odd_card_sub_one [CharP K 2] : Odd (Nat.card K - 1) := by
-  have := Fintype.ofFinite K
-  have hq1 : 1 < Nat.card K := Finite.one_lt_card
-  have h2q : 2 ∣ Nat.card K := by
-    have h := FiniteField.cast_card_eq_zero K
-    rw [Fintype.card_eq_nat_card] at h
-    exact (CharP.cast_eq_zero_iff K 2 _).1 h
-  obtain ⟨k, hk⟩ := h2q
-  exact ⟨k - 1, by omega⟩
 
 omit [Finite K] [CharP K 2] in
 theorem card_g2TorusR
@@ -342,14 +307,14 @@ theorem exists_conj_g2TorusR
     have hlS : l ∈ S ⊔ g2LongRadical K := by
       have e : l = q⁻¹ * s := by rw [← hql]; group
       rw [e]
-      exact mul_mem (mem_sup_right (inv_mem hq)) (mem_sup_left hs)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hq)) (Subgroup.mem_sup_left hs)
     rw [← hql]
-    exact mul_mem (mem_sup_left hq) (mem_sup_right (mem_inf.2 ⟨hlS, hl⟩))
+    exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mem_inf.2 ⟨hlS, hl⟩))
   have hSQeq : S ⊔ g2LongRadical K = g2LongRadical K ⊔ Sb :=
     le_antisymm (sup_le hSle le_sup_left) (sup_le le_sup_right inf_le_left)
   have hcardSb : Nat.card Sb = Nat.card K - 1 := by
-    have h1 := card_sup_eq_mul_of_inf_eq_bot (hSP.trans hPN) hSQ
-    have h2 := card_sup_eq_mul_of_inf_eq_bot hSbN (by
+    have h1 := inv_card_sup (hSP.trans hPN) hSQ
+    have h2 := inv_card_sup hSbN (by
       rw [eq_bot_iff]
       exact (inf_le_inf_left _ hSbL).trans hQL.le)
     rw [sup_comm, hSQeq, h2] at h1
@@ -405,10 +370,10 @@ theorem exists_conj_g2TorusR
       simp only [hn₀, map_mul, map_inv, inv_inv]
       group
     rw [e]
-    refine mul_mem (mem_sup_left (hQU ((mem_normalizer_iff.1
+    refine mul_mem (Subgroup.mem_sup_left (hQU ((mem_normalizer_iff.1
       (inv_mem (hPN (hLP hn₀L))) q).1 hq))) ?_
     rw [hcell0 _ (hg₀ g hgT), xUnit_g2ir]
-    refine mul_mem (mem_sup_right ⟨_, rfl⟩) (mem_sup_left ?_)
+    refine mul_mem (Subgroup.mem_sup_right ⟨_, rfl⟩) (Subgroup.mem_sup_left ?_)
     rw [pinnedX_r_eq_g2N]
     exact g2N_mem_posUnipotent _ _ _ _ _ _
   have hcardS' : Nat.card S' = Nat.card K - 1 := by
@@ -429,7 +394,7 @@ theorem exists_conj_g2TorusR
       (Group.isNilpotent_congr (subgroupOfEquivOfLe le_sup_left)).2 hU2.isNilpotent
     have hrep : ∀ x : M, ∃ t : Kˣ, (QuotientGroup.mk x : M ⧸ U') =
         QuotientGroup.mk (⟨LieType.Chevalley.torusEltHom .G2 K g2ir t,
-          mem_sup_right ⟨t, rfl⟩⟩ : M) := by
+          Subgroup.mem_sup_right ⟨t, rfl⟩⟩ : M) := by
       intro x
       have hx : (x : ModGL .G2 K) ∈ ((posUnipotent .G2 K ⊔ g2TorusR K :
           Subgroup (ModGL .G2 K)) : Set (ModGL .G2 K)) := x.2
@@ -450,10 +415,10 @@ theorem exists_conj_g2TorusR
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
       obtain ⟨t, ht⟩ := hrep x
       obtain ⟨t', ht'⟩ := hrep y
-      have e : (⟨LieType.Chevalley.torusEltHom .G2 K g2ir t, mem_sup_right ⟨t, rfl⟩⟩ : M) *
-          ⟨LieType.Chevalley.torusEltHom .G2 K g2ir t', mem_sup_right ⟨t', rfl⟩⟩ =
-            ⟨LieType.Chevalley.torusEltHom .G2 K g2ir t', mem_sup_right ⟨t', rfl⟩⟩ *
-              ⟨LieType.Chevalley.torusEltHom .G2 K g2ir t, mem_sup_right ⟨t, rfl⟩⟩ := by
+      have e : (⟨LieType.Chevalley.torusEltHom .G2 K g2ir t, Subgroup.mem_sup_right ⟨t, rfl⟩⟩ : M) *
+          ⟨LieType.Chevalley.torusEltHom .G2 K g2ir t', Subgroup.mem_sup_right ⟨t', rfl⟩⟩ =
+            ⟨LieType.Chevalley.torusEltHom .G2 K g2ir t', Subgroup.mem_sup_right ⟨t', rfl⟩⟩ *
+              ⟨LieType.Chevalley.torusEltHom .G2 K g2ir t, Subgroup.mem_sup_right ⟨t, rfl⟩⟩ := by
         refine Subtype.ext ?_
         show LieType.Chevalley.torusEltHom .G2 K g2ir t *
             LieType.Chevalley.torusEltHom .G2 K g2ir t' =
@@ -463,7 +428,7 @@ theorem exists_conj_g2TorusR
     exact Group.isSolvable_of_ker_le_range U'.subtype (QuotientGroup.mk' U')
       (by rw [QuotientGroup.ker_mk', range_subtype])
   have hcardM : Nat.card M = Nat.card K ^ 6 * (Nat.card K - 1) := by
-    rw [hM, card_sup_eq_mul_of_inf_eq_bot hHU hUH, card_posUnipotent_g2, card_g2TorusR]
+    rw [hM, inv_card_sup hHU hUH, card_posUnipotent_g2, card_g2TorusR]
   have hq1 : 0 < Nat.card K - 1 := by
     have : 1 < Nat.card K := Finite.one_lt_card
     omega

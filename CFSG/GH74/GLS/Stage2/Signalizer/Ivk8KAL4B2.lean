@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4OutC
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4Odd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAProj
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls1Frame
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -249,10 +251,6 @@ theorem kaL4B2_mat_comm (h4 : (4 : F) ≠ 0) {g h : SL(4, F)}
   rw [hc1, one_smul] at hc'
   exact hc'.symm
 
-theorem kaL4B2_smul_one_mul (a b : F) :
-    (a • (1 : Matrix (Fin 2) (Fin 2) F)) * (b • 1) = (a * b) • 1 := by
-  rw [Matrix.smul_mul, Matrix.one_mul, smul_smul]
-
 theorem kaL4B2_trace_bd {a b : Matrix (Fin 2) (Fin 2) F} (ha : Matrix.trace a = 2)
     (hb : Matrix.trace b = 2) : Matrix.trace (bd a b) = 4 := by
   rw [trace_bd, ha, hb]
@@ -266,7 +264,7 @@ theorem kaL4B2_trace_bd {a b : Matrix (Fin 2) (Fin 2) F} (ha : Matrix.trace a = 
   map_mul' u v := Subtype.ext (by
     show bd ((((u * v : Fˣ)) : F) • 1) ((((u * v)⁻¹ : Fˣ) : F) • 1) =
       bd ((u : F) • 1) (((u⁻¹ : Fˣ) : F) • 1) * bd ((v : F) • 1) (((v⁻¹ : Fˣ) : F) • 1)
-    rw [bd_mul, kaL4B2_smul_one_mul, kaL4B2_smul_one_mul, mul_inv, Units.val_mul, Units.val_mul])
+    rw [bd_mul, sc_mul_sc, sc_mul_sc, mul_inv, Units.val_mul, Units.val_mul])
 
 theorem kaL4B2_coe_T (u : Fˣ) :
     ((kaL4B2_tor F u : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
@@ -317,7 +315,7 @@ theorem kaL4B2_sq_mem_torus (h4 : (4 : F) ≠ 0) {g : SL(4, F)}
     exact inv_eq_of_mul_eq_one_right hlm
   have hgg : g * g = kaL4B2_tor F (Units.mk0 (l * l) (mul_ne_zero hl0 hl0)) := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, e, bd_mul, kaL4B2_smul_one_mul, kaL4B2_smul_one_mul,
+    rw [Matrix.SpecialLinearGroup.coe_mul, e, bd_mul, sc_mul_sc, sc_mul_sc,
       kaL4B2_coe_T, hinv, Units.val_mk0]
   show proj 4 F (kaL4B2_tor F (Units.mk0 (l * l) (mul_ne_zero hl0 hl0))) =
     proj 4 F g * proj 4 F g
@@ -335,7 +333,7 @@ theorem kaL4B2_hcyc [Finite F] (h2 : (2 : F) ≠ 0) :
     intro x hx
     obtain ⟨g, rfl⟩ := proj_surjective 4 F x
     exact ka_odd_mem_of_sq_mem (kaL4B2_sq_mem_torus h4 (hXc _ hx))
-      (ka_odd_of_mem_pGroup hp hp2 hXp hx)
+      (odd_orderOf_of_isPGroup hp hp2 hXp hx)
   let φ : Fˣ →* projectiveSL 4 F := (proj 4 F).comp (kaL4B2_tor F)
   let ψ : ↥(X.comap φ) →* ↥X := (φ.comp (X.comap φ).subtype).codRestrict X (fun u => u.2)
   have hψ : Function.Surjective ψ := by
@@ -367,12 +365,6 @@ theorem kaL4B2_coe_iota1_uu (c : F) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_iota1, coe_uuSL, bd, kaL4B2_N]
 
-theorem kaL4B2_B0_sq : B0 F * B0 F = GeneralLinearGroup.scalar (Fin 4) (1 : Fˣ) := by
-  rw [map_one]
-  apply Units.ext
-  rw [Units.val_mul, coe_B0, Units.val_one]
-  exact X1_one_mul_self
-
 theorem kaL4B2_B0 [Finite F] (hodd : ringChar F ≠ 2) (h5 : 5 ≤ Nat.card F) :
     KAAll (conjAut 4 F (B0 F)) := by
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hodd
@@ -388,11 +380,6 @@ theorem kaL4B2_B0 [Finite F] (hodd : ringChar F ≠ 2) (h5 : 5 ≤ Nat.card F) :
       (kaL4B2_L F) (kaL4B2_N F) kaL4B2_N_ne_zero kaL4B2_N_sq fun c => ?_
     exact ⟨iota1 (uuSL c), kaL4B2_coe_iota1_uu c, Subgroup.mem_sup_left ⟨uuSL c, rfl⟩⟩
 
-theorem kaL4B2_congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) :
-    MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem kaL4B2_thm : KAL4B2 := by
   intro F _ _ hodd h5 B hB hr
   obtain ⟨P, hP⟩ := exists_frame_cls1 (Ring.two_ne_zero hodd) hB hr
@@ -400,7 +387,7 @@ theorem kaL4B2_thm : KAL4B2 := by
     (kaL4B2_B0 hodd h5)
   have key : MulAut.congr (conjAut 4 F P : projectiveSL 4 F ≃* projectiveSL 4 F)
       (conjAut 4 F (B0 F)) = conjAut 4 F B := by
-    rw [kaL4B2_congr_eq_mul, hP, map_mul, map_mul, map_inv]
+    rw [congr_self_eq, hP, map_mul, map_mul, map_inv]
   rwa [key] at h'
 
 end Assembly

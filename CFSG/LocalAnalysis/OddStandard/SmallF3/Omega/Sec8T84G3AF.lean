@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AS
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F3E0
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,41 +15,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G}
   {E Y1 Y2 T T1 T2 V1 V2 F1 F2 : Subgroup G}
-
-private lemma sec8t84g3a_af_mem_normalizer_of_conj_le {H : Subgroup G} {c : G}
-    (h : ∀ x ∈ H, c * x * c⁻¹ ∈ H) : c ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro x ⟨s, hs, rfl⟩
-    change c * s * c⁻¹ ∈ H
-    exact h s hs
-  · exact (Subgroup.card_map_of_injective (f := (MulAut.conj c).toMonoidHom)
-      (MulAut.conj c).injective).ge
-
-omit [Finite G] in
-private lemma sec8t84g3a_af_oddCoreIn_le (X : Subgroup G) : oddCoreIn X ≤ X := by
-  show (CFSG.oddCore ↥X).map X.subtype ≤ X
-  exact Subgroup.map_subtype_le (CFSG.oddCore ↥X)
-
-private lemma sec8t84g3a_af_odd_card_oddCoreIn (X : Subgroup G) :
-    Odd (Nat.card (oddCoreIn X)) := by
-  show Odd (Nat.card ((CFSG.oddCore ↥X).map X.subtype))
-  rw [Subgroup.card_map_of_injective X.subtype_injective]
-  have hEq : CFSG.oddCore ↥X = CFSG.Open.componentClassificationOddCore ↥X := rfl
-  rw [hEq]
-  exact CFSG.ComponentClassification.OddCore.odd_card ↥X
-
-omit [Finite G] in
-private lemma sec8t84g3a_af_le_normalizer_oddCoreIn (X : Subgroup G) :
-    X ≤ normalizer (oddCoreIn X : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro x hx y hy
-  change y ∈ (CFSG.oddCore ↥X).map X.subtype at hy
-  change x * y * x⁻¹ ∈ (CFSG.oddCore ↥X).map X.subtype
-  rw [Subgroup.mem_map] at hy ⊢
-  obtain ⟨n, hn, rfl⟩ := hy
-  refine ⟨⟨x, hx⟩ * n * ⟨x, hx⟩⁻¹, ?_, rfl⟩
-  exact (inferInstance : (CFSG.oddCore ↥X).Normal).conj_mem n hn ⟨x, hx⟩
 
 private noncomputable def sec8t84g3a_af_sylow {A N : Subgroup G}
     (hAN : A ≤ normalizer (N : Set G))
@@ -120,7 +86,7 @@ private lemma sec8t84g3a_af_frattini_aux {A N : Subgroup G} (hAN : A ≤ normali
             Subgroup.map_mono (le_sup_left : A ≤ A ⊔ N)
         _ = A ⊔ N := Subgroup.mem_normalizer_iff_map_conj_eq.mp hxH)
   have hcx : c * x ∈ normalizer (A : Set G) := by
-    refine sec8t84g3a_af_mem_normalizer_of_conj_le (H := A) (c := c * x) fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem (H := A) (y := c * x) fun a ha => ?_
     have hk : x * a * x⁻¹ ∈ A.map (MulAut.conj x).toMonoidHom :=
       Subgroup.mem_map.mpr ⟨a, ha, by simp [MulAut.conj_apply]⟩
     have h := hcA (x * a * x⁻¹) hk
@@ -155,13 +121,13 @@ theorem sec8t84g3a_frattini (h : Sec8T84GSet G t E Y1 Y2 T T1 T2 V1 V2 F1 F2) {x
       (sec8t84g3a_af_le_normalizer_oddCoreIn X)
   have hA2 : IsPGroup 2 A :=
     CFSG.Open.IsElemAbelian.isPGroup (sec8t84_E0_isElemAb2 h.D).1
-  have hNodd : Odd (Nat.card N) := sec8t84g3a_af_odd_card_oddCoreIn X
+  have hNodd : Odd (Nat.card N) := s888GT3_odd_card_oddCoreIn X
   have hxN : x ∈ normalizer (N : Set G) := sec8t84g3a_af_le_normalizer_oddCoreIn X hx
   have hxH : x ∈ normalizer ((A ⊔ N : Subgroup G) : Set G) := hx0
   obtain ⟨m, hmN, hmA⟩ :=
     sec8t84g3a_af_frattini_aux (A := A) (N := N) hAN hA2 hNodd hxN hxH
   refine ⟨m, hmN, ?_⟩
-  have hNX : N ≤ X := sec8t84g3a_af_oddCoreIn_le X
+  have hNX : N ≤ X := oddCoreIn_le_X X
   have hxE : x * m ∈ normalizer (E : Set G) :=
     (normalizer (E : Set G)).mul_mem hx (hNX hmN)
   unfold sec8t84g_Q

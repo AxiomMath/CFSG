@@ -36,24 +36,6 @@ private theorem ggAutAct_apply {G : Type} [Group G] (H B : Subgroup G)
     (x : ↥(H ⊓ Subgroup.normalizer (B : Set G))) :
     ggAutAct H B x = ggConjAut B (Subgroup.mem_inf.mp x.2).2 := rfl
 
-private theorem ggConjAut_eq_one_iff {G : Type} [Group G] (B : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (B : Set G)) :
-    ggConjAut B hg = 1 ↔ g ∈ Subgroup.centralizer (B : Set G) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    have h1 := congrArg (fun f : MulAut ↥B => ((f ⟨b, hb⟩ : ↥B) : G)) h
-    simp only [ggConjAut_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  · intro hx
-    apply MulEquiv.ext
-    intro b
-    apply Subtype.ext
-    rw [ggConjAut_apply, MulAut.one_apply]
-    have hb := (Subgroup.mem_centralizer_iff.mp hx) b b.2
-    rw [← hb, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem ggSolvQuotLeTwo_PSL {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K - 1) (hd : 5 ≤ d) (_h4 : 4 ≤ Nat.card K)
     (hsec : SLHasSections d K) {Eb : Subgroup (MulAut (projectiveSL d K))}

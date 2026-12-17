@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection9.corollary_9_2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import Mathlib.GroupTheory.Schreier
 import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG
 end CFSG
@@ -34,7 +36,7 @@ public theorem CFSG.section9_c93_exists_pSubgroup_three_le_generatorRank_of_thre
     intro n hn
     rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
     exact hnA.trans <|
-      (section9_c92_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
+      (CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A)
   have hTnonempty : T.Nonempty := by
     by_contra hT
     have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
@@ -66,18 +68,18 @@ public theorem CFSG.section9_c93_groupRank_at_least_two_of_generatorRank_subgrou
       intro n hn
       rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
       exact hnB.trans <|
-        (section9_c92_generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
+        (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
     · exact ⟨A', hA'p, hA'comm, by simpa [hgen_eq] using hAgen⟩
   rw [groupRank]
   refine le_csSup ?_ ?_
   · refine ⟨Nat.card K, ?_⟩
     intro n hn
     rcases hn with ⟨r, _hr, hnr⟩
-    exact hnr.trans (section9_c92_primeRank_le_natCard (p := r) K)
+    exact hnr.trans (CFSG.primeRank_le_natCard (p := r) K)
   · exact ⟨q, hq, hqrankK⟩
 
 omit [IsMinCE G] in
-private theorem CFSG.section9_c93_groupRank_at_least_two_of_noncyclic_pgroup
+public theorem CFSG.section9_c93_groupRank_at_least_two_of_noncyclic_pgroup
     {p : ℕ} [Fact p.Prime] (R : Type*) [Group R] [Finite R] [Fact (IsPGroup p R)]
     (hpodd : p ≠ 2) (hncyc : ¬ IsCyclic R) :
     2 ≤ groupRank R := by
@@ -93,28 +95,15 @@ private theorem CFSG.section9_c93_groupRank_at_least_two_of_noncyclic_pgroup
       intro n hn
       rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
       exact hnA.trans <|
-        (section9_c92_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
+        (CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A)
     · exact ⟨E, IsElementaryAbelian.isPGroup p E, inferInstance, hEgen⟩
   rw [groupRank]
   refine le_csSup ?_ ?_
   · refine ⟨Nat.card R, ?_⟩
     intro n hn
     rcases hn with ⟨q, _hq, hnq⟩
-    exact hnq.trans (section9_c92_primeRank_le_natCard (p := q) R)
+    exact hnq.trans (CFSG.primeRank_le_natCard (p := q) R)
   · exact ⟨p, Fact.out, hprank⟩
-
-omit [IsMinCE G] in
-public theorem CFSG.section9_c93_prime_dvd_card_of_nontrivial_pSubgroup
-    {p : ℕ} [Fact p.Prime] {B : Subgroup G}
-    (hBp : IsPGroup p B) (hBnontrivial : Nontrivial B) :
-    p ∣ Nat.card G := by
-  obtain ⟨n, hn_pos, hBcard⟩ :=
-    (IsPGroup.nontrivial_iff_card (p := p) (G := B) (hG := hBp)).mp hBnontrivial
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn_pos)
-  have hp_dvd_B : p ∣ Nat.card B := by
-    rw [hBcard, pow_succ']
-    exact dvd_mul_right p (p ^ m)
-  exact hp_dvd_B.trans (Subgroup.card_subgroup_dvd_card B)
 
 private theorem CFSG.section9_c93_prime_odd_of_noncyclic_pSubgroup
     {p : ℕ} [Fact p.Prime] {B : Subgroup G}
@@ -125,7 +114,7 @@ private theorem CFSG.section9_c93_prime_odd_of_noncyclic_pSubgroup
     let : Subsingleton B := not_nontrivial_iff_subsingleton.mp hnt
     exact hBnoncyclic (isCyclic_of_subsingleton (α := B))
   exact Odd.ne_two_of_dvd_nat IsMinCE.odd_order
-    (section9_c93_prime_dvd_card_of_nontrivial_pSubgroup (G := G) hBp hBnontrivial)
+    (CFSG.section9_t91_prime_dvd_card_of_nontrivial_pSubgroup (G := G) hBp hBnontrivial)
 
 omit [IsMinCE G] in
 private theorem CFSG.section9_c93_conjNormal_ker_not_isCyclic
@@ -205,7 +194,7 @@ private theorem CFSG.section9_c93_groupRank_map_subtype_at_least_two_of_elementa
   have hDgen : 2 ≤ generatorRank D :=
     section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq (p := p) hDcard
   have hgen_map : generatorRank (D.map P.subtype) = generatorRank D :=
-    section9_c92_generatorRank_map_injective_eq
+    CFSG.section9_t91_generatorRank_map_injective_eq
       (A := D) P.subtype P.subtype_injective
   have hDmap_p : IsPGroup p (D.map P.subtype) :=
     IsPGroup.map (IsElementaryAbelian.isPGroup p D) P.subtype
@@ -222,11 +211,11 @@ private theorem CFSG.section9_c93_generatorRank_conjBy_eq
     (H : Subgroup G) (g : G) :
     generatorRank (H.conjBy g) = generatorRank H := by
   exact
-    section9_c92_generatorRank_map_injective_eq
+    CFSG.section9_t91_generatorRank_map_injective_eq
       (A := H) (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section9_c93_conjBy_le_centralizer_conjBy
+public theorem CFSG.section9_c93_conjBy_le_centralizer_conjBy
     {C B : Subgroup G} (hCB : C ≤ Subgroup.centralizer (B : Set G)) (g : G) :
     C.conjBy g ≤ Subgroup.centralizer ((B.conjBy g) : Set G) := by
   intro x hx
@@ -240,15 +229,6 @@ private theorem CFSG.section9_c93_conjBy_le_centralizer_conjBy
   have hcomm : b * c = c * b := (Subgroup.mem_centralizer_iff.mp (hCB hc)) b hb
   rw [← hcx, ← hby]
   simpa [mul_assoc] using congrArg (fun t : G => t * g⁻¹) hcomm
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section9_c93_le_centralizer_symm
-    {C B : Subgroup G} (hCB : C ≤ Subgroup.centralizer (B : Set G)) :
-    B ≤ Subgroup.centralizer (C : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro c hc
-  exact ((Subgroup.mem_centralizer_iff.mp (hCB hc)) b hb).symm
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section9_c93_conjNormal_ker_image_le_centralizer_map
@@ -276,33 +256,7 @@ private theorem CFSG.section9_c93_conjNormal_ker_image_le_centralizer_map
   exact congrArg Subtype.val hcommP
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section9_c93_conjBy_inv (H : Subgroup G) (g : G) :
-    (H.conjBy g).conjBy g⁻¹ = H := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subgroup.conjBy, Subgroup.mem_map] at hx
-    rcases hx with ⟨y, hy, hyx⟩
-    rw [Subgroup.conjBy, Subgroup.mem_map] at hy
-    rcases hy with ⟨z, hz, hzy⟩
-    have hxz : x = z := by
-      rw [← hyx, ← hzy]
-      simp [mul_assoc]
-    simpa [hxz] using hz
-  · intro hx
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    refine ⟨g * x * g⁻¹, ?_, ?_⟩
-    · rw [Subgroup.conjBy, Subgroup.mem_map]
-      exact ⟨x, hx, by simp [mul_assoc]⟩
-    · simp [mul_assoc]
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section9_c93_conjBy_inv' (H : Subgroup G) (g : G) :
-    (H.conjBy g⁻¹).conjBy g = H := by
-  simpa using section9_c93_conjBy_inv (G := G) H g⁻¹
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section9_c93_top_conjBy (g : G) :
+public theorem CFSG.section9_c93_top_conjBy (g : G) :
     ((⊤ : Subgroup G).conjBy g) = ⊤ := by
   ext x
   constructor
@@ -312,7 +266,7 @@ private theorem CFSG.section9_c93_top_conjBy (g : G) :
     exact ⟨g⁻¹ * x * g, Subgroup.mem_top _, by simp [mul_assoc]⟩
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section9_c93_le_conjBy_inv_of_conjBy_le
+public theorem CFSG.section9_c93_le_conjBy_inv_of_conjBy_le
     {H K : Subgroup G} {g : G} (hHK : H.conjBy g ≤ K) :
     H ≤ K.conjBy g⁻¹ := by
   intro h hh
@@ -320,14 +274,6 @@ private theorem CFSG.section9_c93_le_conjBy_inv_of_conjBy_le
   refine ⟨g * h * g⁻¹, ?_, ?_⟩
   · exact hHK (Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hh)
   · simp [mul_assoc]
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section9_c93_maximal_conjBy
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (g : G) :
-    M.conjBy g ∈ section9MaximalSubgroups G := by
-  have h_map : M.conjBy g = Subgroup.map ((MulAut.conj g : G ≃* G) : G →* G) M := rfl
-  rw [h_map]
-  exact ((MulAut.conj g : G ≃* G).mapSubgroup.isCoatom_iff M).mpr hM
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section9_c93_unique_conjBy
@@ -342,7 +288,7 @@ private theorem CFSG.section9_c93_unique_conjBy
   · intro htop
     have hHtop : H = ⊤ := by
       calc
-        H = (H.conjBy g).conjBy g⁻¹ := (section9_c93_conjBy_inv (G := G) H g).symm
+        H = (H.conjBy g).conjBy g⁻¹ := (Subgroup.conjBy_inv (G := G) H g).symm
         _ = (⊤ : Subgroup G).conjBy g⁻¹ := by rw [htop]
         _ = ⊤ := section9_c93_top_conjBy (G := G) g⁻¹
     exact hHproper hHtop
@@ -350,7 +296,7 @@ private theorem CFSG.section9_c93_unique_conjBy
     constructor
     · intro hN
       have hNinv_max : N.conjBy g⁻¹ ∈ section9MaximalSubgroups G :=
-        section9_c93_maximal_conjBy (G := G) hN.1 g⁻¹
+        CFSG.section10_maximal_conjBy (G := G) hN.1 g⁻¹
       have hH_le_Ninv : H ≤ N.conjBy g⁻¹ :=
         section9_c93_le_conjBy_inv_of_conjBy_le (G := G) hN.2
       have hNinv_cont : N.conjBy g⁻¹ ∈ section9MaximalSubgroupsContaining H :=
@@ -361,13 +307,13 @@ private theorem CFSG.section9_c93_unique_conjBy
         simpa using hsingle
       have hN_eq : N = M.conjBy g := by
         calc
-          N = (N.conjBy g⁻¹).conjBy g := (section9_c93_conjBy_inv' (G := G) N g).symm
+          N = (N.conjBy g⁻¹).conjBy g := (Subgroup.conjBy_inv' (G := G) N g).symm
           _ = M.conjBy g := by rw [hNinv_eq]
       simp [hN_eq]
     · intro hN
       have hN_eq : N = M.conjBy g := by simpa using hN
       subst N
-      refine ⟨section9_c93_maximal_conjBy (G := G) hMcont.1 g, ?_⟩
+      refine ⟨CFSG.section10_maximal_conjBy (G := G) hMcont.1 g, ?_⟩
       exact Subgroup.map_mono hMcont.2
 
 /-- Corollary 9.3. -/
@@ -401,7 +347,7 @@ public theorem CFSG.corollary_9_3
         (f := (Subgroup.centralizer (B : Set G)).subtype) (H := C₀))
   have hCgen_eq : generatorRank C = generatorRank C₀ := by
     simpa [C] using
-      section9_c92_generatorRank_map_injective_eq
+      CFSG.section9_t91_generatorRank_map_injective_eq
         (A := C₀) (Subgroup.centralizer (B : Set G)).subtype
         (Subgroup.centralizer (B : Set G)).subtype_injective
   have hCgen : 3 ≤ generatorRank C := by
@@ -524,7 +470,7 @@ public theorem CFSG.corollary_9_3
       section9_c93_conjNormal_ker_image_le_centralizer_map
         (G := G) (P := Psub) (D := D) (A := Aₚ)
   have hDG_le_cent_KA : DG ≤ Subgroup.centralizer (KA : Set G) :=
-    section9_c93_le_centralizer_symm hKA_le_cent_DG
+    FeitThompson.Proofs.le_centralizer_comm hKA_le_cent_DG
   have hDGunique : DG ∈ section9UniqueSubgroups G :=
     corollary_9_2 (L := KA) (K := DG) hKAunique hDG_le_cent_KA hDGrank
   let φC : Cₚ →* MulAut D := (MulAut.conjNormal (H := D)).comp Cₚ.subtype
@@ -562,11 +508,11 @@ public theorem CFSG.corollary_9_3
     exact section9_c93_groupRank_at_least_two_of_noncyclic_pgroup
       (p := p) Bc hpodd hBcnoncyclic
   have hBc_le_cent_Cc : Bc ≤ Subgroup.centralizer (Cc : Set G) :=
-    section9_c93_le_centralizer_symm hCc_le_cent_Bc
+    FeitThompson.Proofs.le_centralizer_comm hCc_le_cent_Bc
   have hBcunique : Bc ∈ section9UniqueSubgroups G :=
     corollary_9_2 (L := Cc) (K := Bc) hCcunique hBc_le_cent_Cc hBcrank
   have hBback : Bc.conjBy g⁻¹ ∈ section9UniqueSubgroups G :=
     section9_c93_unique_conjBy hBcunique g⁻¹
-  simpa [Bc, section9_c93_conjBy_inv] using hBback
+  simpa [Bc, Subgroup.conjBy_inv] using hBback
 
 end Section9

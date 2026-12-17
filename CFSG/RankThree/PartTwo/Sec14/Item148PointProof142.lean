@@ -124,7 +124,7 @@ theorem pPrimeCoreOf_sup_le_k142 {A : Subgroup G} {LB : Subgroup G → Subgroup 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcA : c ∈ A := (zpowers_mem_omegaA_iff.mp hcΩ).1
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
-  have hCH : Subgroup.centralizer ({c} : Set G) ≤ H := centralizer_singleton_le_normalizer_zpowers c
+  have hCH : Subgroup.centralizer ({c} : Set G) ≤ H := ggCentralizer_le_normalizer_zpowers c
   have hAC : A ≤ Subgroup.centralizer (A : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => hAab y hy x hx
   have hAH : A ≤ H := fun x hx =>

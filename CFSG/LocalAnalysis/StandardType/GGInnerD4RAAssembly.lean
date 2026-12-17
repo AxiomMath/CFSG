@@ -46,17 +46,17 @@ theorem raComponentLabel_of_branches
     exact (ggInducedAut_apply θ σ x).symm
   have : Finite R := Finite.of_surjective π hπ
   obtain ⟨hJb, hequiv⟩ :=
-    S2MathAs51600.centralFixedComponentTransfer_holds π hπ hker σ (ggInducedAut θ σ) hcomm J hJ
+    CFSG.StandardType.S2MathAs51600.centralFixedComponentTransfer_of_normal π hπ hker σ (ggInducedAut θ σ) hcomm J hJ
   obtain ⟨e⟩ := hequiv
   have hβ3 : (ggInducedAut θ σ) ^ 3 = 1 := by
     rw [← map_pow (ggInducedAut θ) σ 3, hA.2 σ hσ, map_one]
   rcases hRA with ⟨htag, -, -⟩ | ⟨htag, -, -⟩
   · obtain ⟨labC, hΛC, hTypeA, hlabC⟩ :=
       hLin R lab (ggInducedAut θ σ) (J.map π) hcen hΛ htag hβ3 hkind hJb
-    exact ⟨labC, hΛC, hTypeA, ggHasLabel_of_mulEquiv e.symm hlabC⟩
+    exact ⟨labC, hΛC, hTypeA, ggTP_hasLabel_of_mulEquiv e.symm hlabC⟩
   · obtain ⟨labC, hΛC, hTypeA, hlabC⟩ :=
       hUni R lab (ggInducedAut θ σ) (J.map π) hcen hΛ htag hβ3 hkind hJb
-    exact ⟨labC, hΛC, hTypeA, ggHasLabel_of_mulEquiv e.symm hlabC⟩
+    exact ⟨labC, hΛC, hTypeA, ggTP_hasLabel_of_mulEquiv e.symm hlabC⟩
 
 end CFSG.StandardType.GGInnerD4RAParts
 

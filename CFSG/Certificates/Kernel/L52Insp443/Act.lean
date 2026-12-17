@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.L52Insp443.Bridge
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_6
 
 public section
 
@@ -9,23 +12,17 @@ namespace CFSG.KC.L52I
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.GLM CFSG.KC.Misc.GLM.Ech
   CFSG.Literature.GL52 Matrix
 
-theorem orB_true {a b : Bool} : CFSG.KC.Ord.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem notB_true {a : Bool} : CFSG.KC.Ord.notB a = true ↔ a = false := by
-  cases a <;> decide
-
 theorem allK_iff {α : Type} (p : α → Bool) : ∀ L : List α, allK p L = true ↔ ∀ x ∈ L, p x = true
   | [] => by simp [allK]
   | x :: L => by
     change CFSG.KC.Ord.andB (p x) (allK p L) = true ↔ _
-    rw [andB_true, allK_iff p L, List.forall_mem_cons]
+    rw [LQT.P.andB_iff, allK_iff p L, List.forall_mem_cons]
 
 theorem anyK_iff {α : Type} (p : α → Bool) : ∀ L : List α, anyK p L = true ↔ ∃ x ∈ L, p x = true
   | [] => by simp [anyK]
   | x :: L => by
     change CFSG.KC.Ord.orB (p x) (anyK p L) = true ↔ _
-    rw [orB_true, anyK_iff p L]
+    rw [KS.SlpPc.slw_or, anyK_iff p L]
     simp only [List.mem_cons, exists_eq_or_imp]
 
 theorem memK_iff (x : ℕ) (L : List ℕ) : memK x L = true ↔ x ∈ L := by
@@ -64,11 +61,6 @@ theorem mvK_one {v : ℕ} (hv : v < 32) : mvK (mcode ((1 : G) : Mat)) v = v := b
   refine bvo5_inj h1 hv ?_
   rw [e1, Units.val_one, one_mulVec]
 
-theorem bitK_eq_testBit (x i : ℕ) : bitK x i = x.testBit i := bitK_testBit x i
-
-theorem lor_testBit (x y v : ℕ) : (Nat.lor x y).testBit v = (x.testBit v || y.testBit v) :=
-  Nat.testBit_or x y v
-
 theorem shl_one_testBit (u v : ℕ) : (Nat.shiftLeft 1 v).testBit u = decide (u = v) := by
   change (1 <<< v).testBit u = _
   rw [Nat.testBit_shiftLeft]
@@ -88,7 +80,7 @@ theorem actRec_testBit (c F u : ℕ) : ∀ k : ℕ,
   | k + 1 => by
     change (Bool.rec (motive := fun _ => ℕ) _ (Nat.lor _ (Nat.shiftLeft 1 (mvK c k)))
       (bitK F k)).testBit u = true ↔ _
-    rw [bitK_eq_testBit]
+    rw [Pf.bitK_eq]
     cases hF : F.testBit k
     · change (Nat.rec (motive := fun _ => ℕ) 0 _ k : ℕ).testBit u = true ↔ _
       rw [actRec_testBit c F u k]
@@ -101,7 +93,7 @@ theorem actRec_testBit (c F u : ℕ) : ∀ k : ℕ,
         · rw [hF] at h1
           exact absurd h1 Bool.false_ne_true
     · change (Nat.lor (Nat.rec (motive := fun _ => ℕ) 0 _ k : ℕ) _).testBit u = true ↔ _
-      rw [lor_testBit, Bool.or_eq_true, actRec_testBit c F u k, shl_one_testBit,
+      rw [tb_lor, Bool.or_eq_true, actRec_testBit c F u k, shl_one_testBit,
         decide_eq_true_iff]
       constructor
       · rintro (⟨v, hv, h⟩ | h)
@@ -170,7 +162,7 @@ theorem fixK_testBit (bs : List ℕ) (v : ℕ) :
         (CFSG.KC.Ord.andB (CFSG.KC.Ord.notB (Nat.beq k 0)) (allK (fun b => Nat.beq (mvK b k) k) bs))).testBit v = true ↔ _
       have hc : CFSG.KC.Ord.andB (CFSG.KC.Ord.notB (Nat.beq k 0)) (allK (fun b => Nat.beq (mvK b k) k) bs) = true ↔
           k ≠ 0 ∧ ∀ b ∈ bs, mvK b k = k := by
-        rw [andB_true, notB_true, allK_iff]
+        rw [LQT.P.andB_iff, KS.SlpPc.slw_not, allK_iff]
         refine and_congr ?_ (forall₂_congr fun b _ => ⟨Nat.eq_of_beq_eq_true, fun h => by
           rw [h]
           exact Nat.beq_refl _⟩)
@@ -188,7 +180,7 @@ theorem fixK_testBit (bs : List ℕ) (v : ℕ) :
           · rw [hc.mpr ⟨h2, h3⟩] at hb
             exact absurd hb (by decide)
       · change (Nat.lor (Nat.rec (motive := fun _ => ℕ) 0 _ k : ℕ) _).testBit v = true ↔ _
-        rw [lor_testBit, Bool.or_eq_true, ih, shl_one_testBit, decide_eq_true_iff]
+        rw [tb_lor, Bool.or_eq_true, ih, shl_one_testBit, decide_eq_true_iff]
         obtain ⟨hk0, hkb⟩ := hc.mp hb
         constructor
         · rintro (⟨h1, h2, h3⟩ | rfl)

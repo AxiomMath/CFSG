@@ -54,7 +54,7 @@ theorem ffTs_ne_one (fr : PFrame Q (Option (Fin 5)) ffC) : ffTs fr ≠ 1 := by
     rw [← ffTs, fr.signChange_empty, map_one, map_one]
     exact h
   rcases (ff6p_toProj_signChange_eq_iff fr {none} ∅).mp h1 with h2 | h2
-  · exact Finset.singleton_ne_empty none h2
+  · exact (Finset.singleton_nonempty none).ne_empty h2
   · have hcard : ({none} : Finset (Option (Fin 5))).card = 6 := by
       rw [h2, Finset.card_compl, Finset.card_empty, Fintype.card_option, Fintype.card_fin]
     rw [Finset.card_singleton] at hcard

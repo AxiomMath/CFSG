@@ -29,6 +29,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S215SetupThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC7R71Three
 public import CFSG.LocalAnalysis.UniquenessCase.UC22R847E3Thin
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07CardThree
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -44,7 +46,7 @@ theorem steps77Three_dataOfSetup
     (hS : Standing G) (hUC : CFSG.Open.rankThreeUC G)
     (hC : AGL81TheoremC G) (S : Setup G) (hMS : S.InMSigma) :
     Steps77Three (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) := by
-  have hGA := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hK108 : F10.K108H207 := F10.k108H207_holds
   have hK331 : InS3.K331 := InS3.k331_of_residue InS3.k331Residue_holds
   have hGy : Global22yNo := global22yNo_holds
@@ -65,12 +67,12 @@ theorem steps77Three_dataOfSetup
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hSg := UC6S846.sigmaStd_dataOfSetup hS S
   have hr66 := PartTwo.Three.r6_6_dataOfSetup hS hUC hC S
@@ -93,7 +95,7 @@ theorem steps77Three_dataOfSetup
     s21_5_dataOfSetup hSQ hSE5 hSE3 KBridge.kThinSimple_holds hS S h82
       (s21_15Two_of_certificate113 _ _ (h211 Ch) hSg (uc22r899e3_dataOfSetup hS hUC S))
   have h3NN4 : S21_3RestNN4 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) :=
-    s21_3RestNN4_of_tables CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    s21_3RestNN4_of_tables CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
       (CFSG.RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M22) UCK.k32_holds

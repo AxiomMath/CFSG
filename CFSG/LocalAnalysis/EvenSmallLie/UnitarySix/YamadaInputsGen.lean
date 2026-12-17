@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.Chevalley.E6GraphLeviUnitary
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -73,7 +76,7 @@ theorem coe_conj_eq_genMat (h2 : (2 : F) = 0) {i j : Fin 6} (hij : i ≠ j) (hji
   have hjj : j ≠ Fin.rev j := (rev_ne_self_fin6 j).symm
   have hij' : i ≠ Fin.rev j := fun h => hji (by rw [h, Fin.rev_rev])
   rw [coe_conj_transvection_fin6, _root_.mul_inv_rev, SpecialLinearGroup.transvection_inv,
-    SpecialLinearGroup.transvection_inv, neg_eq_self_of_two h2, neg_eq_self_of_two h2,
+    SpecialLinearGroup.transvection_inv, sixTorus_neg_eq h2, sixTorus_neg_eq h2,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   simp only [SpecialLinearGroup.transvection_coe, Matrix.mul_add, Matrix.add_mul, Matrix.one_mul,
     Matrix.mul_one, single_mul_single_same, single_mul_single_of_ne, hii.symm, hjj, hji.symm,
@@ -172,40 +175,6 @@ theorem transvection_mem_of_diag (h2 : (2 : F) = 0) {σ : F →+* F} (hσ : ∀ 
     rw [e]
     exact M.mul_mem (M.mul_mem (M.mul_mem (hg _ _) (hg _ _)) (hg _ _)) (hX c)
 
-theorem two_eq_zero_of_card_eq_four [Finite F] (hF : Nat.card F = 4) : (2 : F) = 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card, hF] at h
-  have h4 : (2 : F) * 2 = 0 := by
-    rw [← h]
-    norm_num
-  exact mul_self_eq_zero.mp h4
-
-theorem pow_four_of_card_eq_four [Finite F] (hF : Nat.card F = 4) (x : F) : x ^ 4 = x := by
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, hF] at h
-
-theorem exists_sq_add_self_add_one_eq_zero_of_card_eq_four [Finite F] (hF : Nat.card F = 4) :
-    ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨ω, hω⟩ : ∃ ω : F, ω ∉ ({0, 1} : Finset F) := by
-    by_contra h
-    push Not at h
-    have h1 := Finset.card_le_card (fun x (_ : x ∈ (Finset.univ : Finset F)) => h x)
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF] at h1
-    have h3 : ({0, 1} : Finset F).card ≤ 2 := Finset.card_le_two
-    omega
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
-  refine ⟨ω, ?_⟩
-  have h : ω * (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination pow_four_of_card_eq_four hF ω
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact absurd h hω.1
-    · exact absurd (sub_eq_zero.mp h) hω.2
-  · exact h
-
 end Field
 
 theorem closure_unitarySL_transvection_eq_top {F : Type} [Field F] [Finite F]
@@ -216,11 +185,11 @@ theorem closure_unitarySL_transvection_eq_top {F : Type} [Field F] [Finite F]
   set M := closure ((unitarySL σ : Set (SpecialLinearGroup (Fin 6) F)) ∪
       Set.range (fun c : F =>
         SpecialLinearGroup.transvection (show (0 : Fin 6) ≠ 5 by decide) c)) with hMdef
-  have h2 := two_eq_zero_of_card_eq_four hF
+  have h2 := two_eq_zero_of_card_four hF
   have hσσ : ∀ c, σ (σ c) = c := fun c => by
     rw [hσ, hσ, ← pow_mul]
-    exact pow_four_of_card_eq_four hF c
-  obtain ⟨ω, hω⟩ := exists_sq_add_self_add_one_eq_zero_of_card_eq_four hF
+    exact pow_four_eq_self hF c
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hF
   have hM : unitarySL σ ≤ M := fun g hg => subset_closure (Or.inl hg)
   have h05 : ∀ t, SpecialLinearGroup.transvection (rev_ne_self_fin6 0).symm t ∈ M := fun t =>
     subset_closure (Or.inr ⟨t, rfl⟩)

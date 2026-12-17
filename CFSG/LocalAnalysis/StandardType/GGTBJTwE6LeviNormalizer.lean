@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwE6Model
 public import CFSG.LocalAnalysis.StandardType.GGTBJE6ParabolicMod
 public import CFSG.LocalAnalysis.StandardType.GGTwE6PlusRootGenGen
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -82,7 +83,7 @@ theorem adMulAutHom_mem_sectionFrameAut_of_weyl_point
     adMulAutHom TwistTag.E6.tag p w ∈ FrameBs.sectionFrameAut s H := by
   have hp : p.Prime := Fact.out
   have hsp : ∀ f, (s f) ^ p = 1 := fun f => by
-    rw [← map_pow, ReflInner.pow_eq_one_of_zmod f, map_one]
+    rw [← map_pow, pow_eq_one_of_fin f, map_one]
   refine ⟨a, ha, fun f => ?_⟩
   apply eq_of_lift_pow_eq_one hp hker hcp
   · simp only [map_mul, map_inv, hs]

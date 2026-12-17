@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.MemQz
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -8,22 +9,14 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog Subgroup
 
-private theorem orderOf_eq_of_isConj' {G : Type} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  have hsem : SemiconjBy c x y := by
-    rw [SemiconjBy, ← hc]
-    group
-  exact SemiconjBy.orderOf_eq c hsem
-
 private theorem exists_conj_b0_of_mem_orb2A (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
     (h : IsF5Type a z) (hF1 : Fusion1Facts a z) (hF2 : Fusion2Facts a z)
     {z₀ b₀ u₀ : ↥(Gx a)} (hF : TwoHSFacts ↥(Gx a) (GxSelf a) z₀ b₀ u₀)
     (hz₀ : IsConj z (z₀ : G)) {b : G} (hb : b ∈ orb2A a a) :
     ∃ k : ↥(Gx a), (k : G) * (b₀ : G) * (k : G)⁻¹ = b := by
   have ha2 : a ^ 2 = 1 := by rw [← h.orderOf_a]; exact pow_orderOf_eq_one a
-  have hbord : orderOf b = 2 := (orderOf_eq_of_isConj' hb.1).symm.trans h.orderOf_a
-  have habord : orderOf (a * b) = 2 := (orderOf_eq_of_isConj' hb.2).symm.trans h.orderOf_a
+  have hbord : orderOf b = 2 := (orderOf_eq_of_isConj_class hb.1).symm.trans h.orderOf_a
+  have habord : orderOf (a * b) = 2 := (orderOf_eq_of_isConj_class hb.2).symm.trans h.orderOf_a
   have hb2 : b ^ 2 = 1 := by rw [← hbord]; exact pow_orderOf_eq_one b
   have hab2 : (a * b) ^ 2 = 1 := by rw [← habord]; exact pow_orderOf_eq_one (a * b)
   have hbinv : b⁻¹ = b := by rw [inv_eq_iff_mul_eq_one, ← pow_two]; exact hb2
@@ -40,7 +33,7 @@ private theorem exists_conj_b0_of_mem_orb2A (hI : TwoHSInterface) {G : Type} [Gr
       have h2 := hb.2
       rw [h1] at h2
       simpa [← pow_two, ha2] using h2
-    have hord := orderOf_eq_of_isConj' hconj1
+    have hord := orderOf_eq_of_isConj_class hconj1
     rw [h.orderOf_a, orderOf_one] at hord
     exact absurd hord (by norm_num)
   have hb_notderived : b ∉ derivedOf (Gx a) :=
@@ -73,7 +66,7 @@ private theorem exists_conj_b0_of_mem_orb2A (hI : TwoHSInterface) {G : Type} [Gr
       refine isConj_iff.mpr ⟨(k : G), ?_⟩
       have := congrArg Subtype.val hk
       simpa using this
-    exact not_isConj_of_isF5Type hI h ((hb.1.trans hiG.symm).trans hu0z.symm)
+    exact not_isConj_of_isF5Type' hI h ((hb.1.trans hiG.symm).trans hu0z.symm)
 
 theorem exists_conj_of_mem_orb2A (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
     (h : IsF5Type a z) (hF1 : Fusion1Facts a z) (hF2 : Fusion2Facts a z) {b b' : G}

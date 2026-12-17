@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.IVK33B
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Lift
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -41,12 +44,6 @@ theorem q8_hom_eq (f : QuaternionGroup 2 →* QuaternionGroup 2) (x : Quaternion
     rw [this, map_mul, map_pow]
     simp [q8Ev]
 
-theorem q8_center_one_or_two : ∀ g : QuaternionGroup 2, (∀ h, h * g = g * h) → g = 1 ∨ g = .a 2 := by
-  decide
-
-theorem q8_two_central : ∀ h : QuaternionGroup 2, h * .a 2 = .a 2 * h := by
-  decide
-
 theorem q8_distinct : (.a 1 : QuaternionGroup 2) ≠ 1 ∧ (.xa 0 : QuaternionGroup 2) ≠ 1 ∧
     (.a 1 : QuaternionGroup 2) ≠ .xa 0 := by
   decide
@@ -84,7 +81,7 @@ theorem q8_central_eq {K : Type} [Group K] (e : K ≃* QuaternionGroup 2) {c : K
     g = 1 ∨ g = c := by
   have hcen : ∀ {k : K}, k ∈ Subgroup.center K → e k = 1 ∨ e k = QuaternionGroup.a 2 := by
     intro k hk
-    apply q8_center_one_or_two
+    apply q8_center
     intro h
     obtain ⟨k', rfl⟩ := e.surjective h
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hk k']
@@ -103,7 +100,7 @@ theorem q8_two_eq {K : Type} [Group K] (e : K ≃* QuaternionGroup 2) {c : K}
     intro k
     apply e.injective
     rw [map_mul, map_mul, e.apply_symm_apply]
-    exact q8_two_central (e k)
+    exact q8_a_two_comm (e k)
   rcases q8_central_eq e hc hc1 hz with h | h
   · exfalso
     have h1 : e (e.symm (QuaternionGroup.a 2)) = e 1 := by rw [h]
@@ -163,7 +160,7 @@ theorem mem_snd_of_comm_central_prod {Q₁ Q₂ : Subgroup Y} (hcomm : ∀ a ∈
     (hxc : ∀ q ∈ Q₁, q * x = x * q) : x ∈ Q₂ := by
   obtain ⟨c, hc₁, hc₂, hc1, -, -, hz₁, -⟩ := exists_inf_central hcomm hcard
   have hc1₁ : (⟨c, hc₁⟩ : ↥Q₁) ≠ 1 := fun h => hc1 (congrArg Subtype.val h)
-  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hx
+  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   have hcent : (⟨q₁, hq₁⟩ : ↥Q₁) ∈ Subgroup.center ↥Q₁ := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -233,11 +230,11 @@ theorem prop21h_of_m12 (hz : z * z = 1) (h : Stage1M12 G z S) : Prop21h z := by
         _ = (t * x * t⁻¹) * q := by group
   have hbar : ∀ g ∈ barOf z (zpowers z), ∀ g' ∈ barOf z (zpowers z), g = 1 ∨ g' = 1 ∨ g = g' := by
     rintro g ⟨c, hc, rfl⟩ g' ⟨c', hc', rfl⟩
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz (Subgroup.mem_subgroupOf.1 hc) with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz (Subgroup.mem_subgroupOf.1 hc) with h1 | h1
     · left
       have e1 : c = 1 := Subtype.ext h1
       rw [e1, map_one]
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz (Subgroup.mem_subgroupOf.1 hc') with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz (Subgroup.mem_subgroupOf.1 hc') with h2 | h2
     · right
       left
       have e2 : c' = 1 := Subtype.ext h2

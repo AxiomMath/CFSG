@@ -15,38 +15,6 @@ namespace CFSG.ClassicalGroups.Symplectic.Sp4
 open Matrix Subgroup CFSG.Open
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 
-theorem eq_one_of_lam_zero_eq_lam_one {K : Type} [Field K]
-    {h h' : SpecialLinearGroup (Fin 2) K}
-    (heq : lam (r := 2) (k := K) 0 h = lam (r := 2) (k := K) 1 h') :
-    h = 1 := by
-  have hm := congrArg (fun z : StatedSp 2 K =>
-    ((z : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) heq
-  simp only [coe_lam] at hm
-  obtain ⟨a1, a2, a3, a4⟩ := pairMat_apply_pair
-    (R := K) (Sum.inl_ne_inr : (Sum.inl (0 : Fin 2) : Fin 2 ⊕ Fin 2) ≠ Sum.inr 0)
-    (h : Matrix (Fin 2) (Fin 2) K)
-  rw [hm] at a1 a2 a3 a4
-  have e00 : (h : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := by
-    rw [pairMat_apply_of_ne (x := Sum.inl (0 : Fin 2)) (by simp) (by simp)] at a1
-    simpa using a1.symm
-  have e01 : (h : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by
-    rw [pairMat_apply_of_ne (x := Sum.inl (0 : Fin 2)) (y := Sum.inr (0 : Fin 2))
-      (by simp) (by simp)] at a2
-    simpa using a2.symm
-  have e10 : (h : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-    rw [pairMat_apply_of_ne (x := Sum.inr (0 : Fin 2)) (y := Sum.inl (0 : Fin 2))
-      (by simp) (by simp)] at a3
-    simpa using a3.symm
-  have e11 : (h : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 := by
-    rw [pairMat_apply_of_ne (x := Sum.inr (0 : Fin 2)) (by simp) (by simp)] at a4
-    simpa using a4.symm
-  ext j k
-  fin_cases j <;> fin_cases k
-  · simpa using e00
-  · simpa using e01
-  · simpa using e10
-  · simpa using e11
-
 theorem exists_isElemAbelian_card_sq_of_dvd_card_add_one {K : Type} [Field K] [Finite K]
     {p : ℕ} (hp : p.Prime) (hpd : p ∣ Nat.card K + 1) :
     ∃ E : Subgroup (StatedSp 2 K), IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
@@ -95,7 +63,7 @@ theorem exists_isElemAbelian_card_sq_of_dvd_card_add_one {K : Type} [Field K] [F
       _ = 1 := by rw [hg1, map_one]
   refine ⟨Subgroup.zpowers x ⊔ Subgroup.zpowers y, ?_, ?_⟩
   · refine IsElemAbelian.sup_of_commute
-      (isElemAbelian_zpowers (p := p) (x := x) ?_) (isElemAbelian_zpowers (p := p) (x := y) ?_) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := p) (x := x) ?_) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := p) (x := y) ?_) ?_
     · rw [← hx]; exact pow_orderOf_eq_one x
     · rw [← hy]; exact pow_orderOf_eq_one y
     · intro a ha b hb

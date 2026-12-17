@@ -91,11 +91,6 @@ theorem ggTwTorus_recipe_of_pieces {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R
   subst hk
   exact ⟨hrk, KGA.kga_card_automizer hp hp2 Θ hsgn hperm hsp⟩
 
-theorem ggTw_cast_three_ne_zero {K : Type} [Field K] [CharP K 2] : ((3 : ℕ) : K) ≠ 0 := by
-  intro hzero
-  have h := (CharP.cast_eq_zero_iff K 2 3).mp hzero
-  omega
-
 end CFSG.StandardType
 
 end

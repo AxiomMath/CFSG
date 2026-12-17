@@ -141,7 +141,7 @@ theorem decomposition (hZE : Z ⊓ E = ⊥) (z : MonoidAlgebra ℂ K)
       MonoidAlgebra.mapDomainRingHom ℂ (Subgroup.inclusion hEK) (component hZK hEK z a) := by
   have hι : Function.Injective (Subgroup.inclusion hEK) := Subgroup.inclusion_injective hEK
   ext k
-  rw [MonoidAlgebra.coeff_sum, Finset.sum_apply' (s := Finset.univ)]
+  rw [MonoidAlgebra.coeff_sum, sum_apply (s := Finset.univ)]
   by_cases hk : ∃ a ∈ Z, ∃ x ∈ E, (k : G) = a * x
   · obtain ⟨b, hb, x, hx, hkbx⟩ := hk
     have hk' : k = toK hZK ⟨b, hb⟩ * Subgroup.inclusion hEK ⟨x, hx⟩ := Subtype.ext hkbx
@@ -216,8 +216,8 @@ theorem single_mem (hZc : ∀ (a : Z) (k : K), toK hZK a * k = k * toK hZK a) (r
       (Finsupp.single (toK hZK a) (1 : ℂ)) v
     rw [Finsupp.single_apply, Finsupp.single_apply]
     by_cases hv : toK hZK a = v
-    · rw [ite_eq_left hv, ite_eq_left (hiff.mpr hv)]
-    · rw [ite_eq_right hv, ite_eq_right fun h => hv (hiff.mp h)]
+    · rw [ite_eq_left hv.symm, ite_eq_left (hiff.mpr hv).symm]
+    · rw [ite_eq_right (Ne.symm hv), ite_eq_right fun h => hv (hiff.mp (Eq.symm h))]
   refine Subring.mem_inf.mpr ⟨fun w => ?_, Subring.mem_center_iff.mpr fun o =>
     (hcent o).eq.symm⟩
   simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply]
@@ -410,45 +410,6 @@ theorem embSupport_unique {θ ν : eb.index} {χ : kb.index} (hθ : χ ∈ embSu
   exact one_ne_zero h0
 
 end Support
-
-omit [Group G] in
-theorem mem_centralizer_subgroupOf_iff {G : Type*} [Group G] {S K : Subgroup G} (hSK : S ≤ K)
-    (x : K) : x ∈ Subgroup.centralizer ((S.subgroupOf K : Subgroup K) : Set K) ↔
-      (x : G) ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h g hg
-    exact congrArg Subtype.val (h ⟨g, hSK hg⟩ (Subgroup.mem_subgroupOf.mpr hg))
-  · intro h y hy
-    exact Subtype.ext (h y (Subgroup.mem_subgroupOf.mp hy))
-
-theorem coefficientBlockDefect_of_normal_sylow [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
-    [ideal.IsMaximal] (p : ℕ) [Fact p.Prime] [CharP (ComplexAlgebraicIntegers ⧸ ideal) p]
-    (P : Sylow p G) [(P : Subgroup G).Normal] (χ : basis.index) :
-    coefficientBlockDefect basis ideal p χ P := by
-  obtain ⟨D, hD⟩ := coefficientBlockDefect_exists basis ideal p χ
-  have hPD := normal_p_le_coefficientBlockDefect basis ideal p P P.isPGroup hD
-  have hDP := CompatibleFamily.pSubgroup_subconjugate_sylow P
-    (coefficientBlockDefect_isPGroup basis ideal hD)
-  have heq : (P : Subgroup G) = D :=
-    Subgroup.eq_of_le_of_card_ge hPD (subgroupSubconjugate_card_le hDP)
-  rw [heq]
-  exact hD
-
-omit [Group G] in
-theorem brauer_eq_of_same {K : Type*} [Group K] [Fintype K]
-    (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] (p : ℕ) [Fact p.Prime]
-    [CharP (ComplexAlgebraicIntegers ⧸ ideal) p] (P : Subgroup K) (hP : IsPGroup p P)
-    (L : Subgroup K) (hCL : Subgroup.centralizer (P : Set K) ≤ L)
-    (hLN : L ≤ Subgroup.normalizer (P : Set K)) (lb : FiniteIrreducibleCharacterBasis L)
-    {γ₁ γ₂ : lb.index} (hsame : sameCoefficientBlock lb (localizedComplexIntegerRing ideal) γ₁ γ₂) :
-    brauerNormalizerCharacterResidueHom ideal p P hP L hCL hLN lb γ₁ =
-      brauerNormalizerCharacterResidueHom ideal p P hP L hCL hLN lb γ₂ := by
-  apply RingHom.ext
-  intro z
-  change centralCharacterResidueHom lb ideal γ₁ _ = centralCharacterResidueHom lb ideal γ₂ _
-  rw [(sameCoefficientBlock_iff_centralCharacterResidueHom_eq lb ideal γ₁ γ₂).mp hsame]
 
 theorem oddCore_le_normalizer (S : Sylow 2 G) :
     BaseFourCentralizerStructure.ambientOddCore (Subgroup.centralizer ((S : Subgroup G) : Set G)) ≤
@@ -734,7 +695,7 @@ theorem full_defect_block_canonical_sylow_centralizer_labels {G : Type*} [Group 
     infer_instance
   have hdef : ∀ χ : nb.index, coefficientBlockDefect nb ideal 2 χ
       ((S : Subgroup G).subgroupOf (Subgroup.normalizer ((S : Subgroup G) : Set G))) := fun χ =>
-    coefficientBlockDefect_of_normal_sylow nb ideal 2 SN χ
+    KleinFourFiber.coefficientBlockDefect_of_normal_sylow nb ideal 2 SN χ
   obtain ⟨himg, hmapdef, hsurj, hinj⟩ :=
     defect_normalizer_brauer_correspondence basis ideal 2 (S : Subgroup G) S.isPGroup nb
   have hsingle : ∀ θ : eb.index,
@@ -764,7 +725,7 @@ theorem full_defect_block_canonical_sylow_centralizer_labels {G : Type*} [Group 
     exact ⟨B, hB, hmapdef θhat B (hdef θhat) hB⟩
   · obtain ⟨χ, -, hχ⟩ := hsurj B hB
     obtain ⟨θ, θhat, h, hsame⟩ := hcover χ
-    exact ⟨θ, θhat, h, (brauer_eq_of_same ideal 2 _ S.isPGroup _ _ le_rfl nb hsame).trans hχ⟩
+    exact ⟨θ, θhat, h, (KleinFourFiber.brauer_eq_of_same ideal 2 _ S.isPGroup _ _ le_rfl nb hsame).trans hχ⟩
   · exact hlabel_inj θ₁ θ₂ θhat₁ θhat₂ h₁ h₂ (hinj θhat₁ θhat₂ (hdef θhat₁) (hdef θhat₂) hBr)
   · have hchar : (nb.representation θhat).character = 1 := by
       funext k

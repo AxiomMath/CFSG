@@ -33,10 +33,6 @@ theorem inducedFunction_eq_of_mem_ti {D : Set G} {L : Subgroup G} (hTI : IsTISub
   inducedFunction_eq_on_trivial_intersection_support L D α (fun x c => hα x c) hαD
     (ti_conj_not_mem hTI) d hd
 
-theorem inducedFunction_isClassFunction (L : Subgroup G) (α : L → ℂ) :
-    BlocksIsClassFunction (inducedFunction L α) :=
-  fun g h => inducedFunction_conjugate L α g h
-
 theorem ti_supported_induction_isometry {D : Set G} {L : Subgroup G} (hTI : IsTISubset D L)
     {α β : L → ℂ} (hα : BlocksIsClassFunction α) (hβ : BlocksIsClassFunction β)
     (hαD : ∀ x : L, (x : G) ∉ D → α x = 0) (hβD : ∀ x : L, (x : G) ∉ D → β x = 0) :
@@ -46,7 +42,7 @@ theorem ti_supported_induction_isometry {D : Set G} {L : Subgroup G} (hTI : IsTI
         BlocksInnerProduct α β := by
   refine ⟨fun g hg => inducedFunction_eq_zero_off_conjugates hαD hg,
     inducedFunction_eq_of_mem_ti hTI hα hαD, ?_⟩
-  rw [blocksInnerProduct_inducedFunction_left L α _ (inducedFunction_isClassFunction L β)]
+  rw [blocksInnerProduct_inducedFunction_left L α _ (Wreathed.CentralSL2.inducedFunction_classFunction L β)]
   unfold BlocksInnerProduct
   congr 1
   refine Finset.sum_congr rfl fun x _ => ?_

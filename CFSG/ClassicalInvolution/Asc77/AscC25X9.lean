@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.ModelFacts.MF15Basic
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Mat
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
 import CFSG.ClassicalInvolution.ModelFacts.Orth15Basic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,7 +15,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 open QuadraticMap CFSG.ClassicalInvolution.Models.OrthogonalPairs
   CFSG.ClassicalInvolution.ModelFacts.MF15 CFSG.ClassicalGroups.Orthogonal
   CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 CFSG.ClassicalInvolution.ModelFacts
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (two_ne_zero_of_odd_card)
 open scoped MatrixGroups
 
 namespace C25X
@@ -36,10 +38,10 @@ variable {a b c d : V}
 theorem Ortho4.polar_comb (h : Ortho4 Q a b c d) (α β γ δ α' β' γ' δ' : F) :
     polar Q (α • a + β • b + γ • c + δ • d) (α' • a + β' • b + γ' • c + δ' • d) =
       2 * (α * α' + β * β' + γ * γ' + δ * δ') := by
-  have h2a : polar Q a a = 2 := by rw [polar_self_eq_two_mul, h.qa]; ring
-  have h2b : polar Q b b = 2 := by rw [polar_self_eq_two_mul, h.qb]; ring
-  have h2c : polar Q c c = 2 := by rw [polar_self_eq_two_mul, h.qc]; ring
-  have h2d : polar Q d d = 2 := by rw [polar_self_eq_two_mul, h.qd]; ring
+  have h2a : polar Q a a = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.qa]; ring
+  have h2b : polar Q b b = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.qb]; ring
+  have h2c : polar Q c c = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.qc]; ring
+  have h2d : polar Q d d = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.qd]; ring
   have hba : polar Q b a = 0 := by rw [polar_comm]; exact h.ab
   have hca : polar Q c a = 0 := by rw [polar_comm]; exact h.ac
   have hda : polar Q d a = 0 := by rw [polar_comm]; exact h.ad
@@ -53,7 +55,7 @@ theorem Ortho4.polar_comb (h : Ortho4 Q a b c d) (α β γ δ α' β' γ' δ' : 
 theorem Ortho4.Q_comb (h2 : (2 : F) ≠ 0) (h : Ortho4 Q a b c d) (α β γ δ : F) :
     Q (α • a + β • b + γ • c + δ • d) = α * α + β * β + γ * γ + δ * δ := by
   have := h.polar_comb α β γ δ α β γ δ
-  rw [polar_self_eq_two_mul] at this
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at this
   have h3 : (2 : F) *
       (Q (α • a + β • b + γ • c + δ • d) - (α * α + β * β + γ * γ + δ * δ)) = 0 := by
     linear_combination this
@@ -92,13 +94,9 @@ theorem orthoFrame_incl (X : Matrix (Fin 2) (Fin 2) F) :
       (-X 0 1) • ((0 : F) • a + (-(4 : F)⁻¹) • b + (-(4 : F)⁻¹ * y) • c + ((4 : F)⁻¹ * x) • d) +
       X 1 0 • ((0 : F) • a + (-1 : F) • b + y • c + (-x) • d) := rfl
 
-theorem four_ne_zero' (h2 : (2 : F) ≠ 0) : (4 : F) ≠ 0 := by
-  have : (4 : F) = 2 * 2 := by norm_num
-  rw [this]; exact mul_ne_zero h2 h2
-
 theorem orthoFrame_incl_a :
     (orthoFrame x y h2 hxy h).incl !![2 * (4 : F)⁻¹, 0; 0, 2] = a := by
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of h2
   rw [orthoFrame_incl]
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', Matrix.cons_val_fin_one, neg_zero, zero_smul, add_zero]
@@ -108,7 +106,7 @@ theorem orthoFrame_incl_a :
 
 theorem orthoFrame_incl_b :
     (orthoFrame x y h2 hxy h).incl !![0, 2; -(2 * (4 : F)⁻¹), 0] = b := by
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of h2
   rw [orthoFrame_incl]
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', Matrix.cons_val_fin_one, zero_smul, add_zero, zero_add]
@@ -119,7 +117,7 @@ theorem orthoFrame_incl_b :
 theorem orthoFrame_incl_c :
     (orthoFrame x y h2 hxy h).incl !![-(2 * (4 : F)⁻¹ * x), -(2 * y); -(2 * (4 : F)⁻¹ * y), 2 * x]
       = c := by
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of h2
   rw [orthoFrame_incl]
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', Matrix.cons_val_fin_one, neg_neg]
@@ -130,7 +128,7 @@ theorem orthoFrame_incl_c :
 theorem orthoFrame_incl_d :
     (orthoFrame x y h2 hxy h).incl !![-(2 * (4 : F)⁻¹ * y), 2 * x; 2 * (4 : F)⁻¹ * x, 2 * y]
       = d := by
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of h2
   rw [orthoFrame_incl]
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', Matrix.cons_val_fin_one]
@@ -206,13 +204,13 @@ theorem exists_unit_split (hodd : Odd (Nat.card F)) {U : Submodule F V} (hU : Po
     (h2 : 2 ≤ Module.finrank F U) :
     ∃ v ∈ U, Q v = 1 ∧ ∃ U' : Submodule F V, U' ≤ U ∧ (∀ x ∈ U', polar Q v x = 0) ∧
       PolarNondegOn Q U' ∧ Module.finrank F U ≤ Module.finrank F U' + 1 := by
-  have h2' : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2' : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   let _ : Invertible (2 : F) := invertibleOfNonzero h2'
   obtain ⟨v, hvU, hvQ⟩ : ∃ v ∈ U, Q v = (1 : Fˣ) :=
     exists_mem_eq_unit hodd (QuadraticMap.nondegenerate_polar_iff.mp
       (nondegenerate_polarBilin_restrict hU)) h2 1
   rw [Units.val_one] at hvQ
-  have hvv : polar Q v v = 2 := by rw [polar_self_eq_two_mul, hvQ]; ring
+  have hvv : polar Q v v = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hvQ]; ring
   let φ : U →ₗ[F] F := (polarBilin Q v).domRestrict U
   let U' : Submodule F V := (LinearMap.ker φ).map U.subtype
   have hmem : ∀ x, x ∈ U' ↔ x ∈ U ∧ polar Q v x = 0 := by

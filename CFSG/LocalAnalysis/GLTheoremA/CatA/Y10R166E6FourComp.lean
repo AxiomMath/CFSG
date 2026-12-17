@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166E6FourCent2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcLang.Family
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -87,8 +88,8 @@ private theorem isSolvable_toralCentralizer_J :
   have hMnorm : (J.subgroupOf M).Normal :=
     Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
   have hMJs : Group.IsSolvable (↥M ⧸ (J.subgroupOf M)) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isSolvable_sup_quotient_of_comm
-      (fun x hx y hy => CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm hx hy) hT
+    isSolvable_sup_quotient_of_comm
+      (fun x hx y hy => RankThree.Chevalley.commute_of_mem_torusGroup hx hy) hT
   have hMnormal : (M.subgroupOf C).Normal := by
     rw [show M = toralRootGroup Tag.E6 K e6FourToralParam from
       e6FourToralRootGroup_eq_sup.symm]

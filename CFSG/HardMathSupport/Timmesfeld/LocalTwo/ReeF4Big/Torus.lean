@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4ElementCentralizerTorus
 public import CFSG.RankThree.PartOne.KLR.A1Pair
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4PlaneCentralizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -141,8 +143,8 @@ theorem a1_inf [CharP L 2] [IsAlgClosed L] (h : A1Pair i j) :
     show s₁ ^ Tag.F4.cartan i j * s₂ ^ Tag.F4.cartan j j = _
     rw [hij, hjj]
     simp
-  have hs1 : s₁ = 1 := unit_sq_eq_one_charTwo (by rw [← e1, he1])
-  have hs2 : s₂ = 1 := unit_sq_eq_one_charTwo (by rw [← e2, he2])
+  have hs1 : s₁ = 1 := units_eq_one_of_sq_eq_one (by rw [← e1, he1])
+  have hs2 : s₂ = 1 := units_eq_one_of_sq_eq_one (by rw [← e2, he2])
   show rootDiagUnit ReeTag.F4.tag e = 1
   rw [hs, hs1, hs2]
   exact torus2Elt_one i j

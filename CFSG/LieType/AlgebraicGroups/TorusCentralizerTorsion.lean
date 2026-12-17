@@ -152,8 +152,7 @@ private theorem torus_centralizer_detector_of_coordinates
     exact E.injective.eq_iff
   have heq (t) : BialgHom.mapDomain (A := k) q (E t) = BialgHom.mapDomain π.hom t := by
     change BialgHom.mapDomain (A := k)
-      ((e.symm : ↑T.obj →ₐc[k] MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))).comp
-        π.hom) (E t) = _
+      (e.symm.toBialgHom.comp π.hom) (E t) = _
     rw [BialgHom.mapDomain_comp, MonoidHom.comp_apply]
     congr 1
     rw [← BialgEquiv.mapDomainMulEquiv_symm_apply (A := k) e, MulEquiv.symm_apply_apply]

@@ -3,14 +3,15 @@ module
 public import Certificates.Data.Kernel.Stroth77.MnsK
 public import CFSG.Certificates.Kernel.Stroth77.SplitSound
 public import CFSG.CGT.Stroth77.NonSplit.StrothTInputs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.KC.Stroth77MN
 
 open Equiv Equiv.Perm CFSG.CGT.Stroth77
-open CFSG.KC.Stroth77SP (vb im iv pk mulK invK permOf conjK selK pk_fields zval_lt fin6_lt
-  zval_add im_eq_permOf)
+open CFSG.KC.Stroth77SP (vb im iv pk mulK invK permOf conjK selK pk_fields fin6_lt im_eq_permOf)
 
 @[expose] def encN (a : Mns) : ℕ :=
   pk (a.vec 0).val (a.vec 1).val (a.vec 2).val (a.vec 3).val (a.vec 4).val

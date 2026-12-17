@@ -104,3 +104,17 @@ structure SULinData (p : ℕ) [Fact p.Prime] (m : ℕ) (V : Type) [AddCommGroup 
       ggAutomizer J Bs ≤ ggAutomizer L Bs ⊓ ggAutomizer K Bs
 
 end CFSG.StandardType.HdRo7SU
+
+end
+
+namespace CFSG.StandardType.HdRo7SU
+
+public theorem hdRo7SUNormAux_coord_ones {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (k : Fin m) :
+    b.coord k (SUOnes p b) = 1 := by
+  unfold SUOnes
+  rw [map_sum]
+  simp only [Module.Basis.coord_apply, Module.Basis.repr_self_apply]
+  simp
+
+end CFSG.StandardType.HdRo7SU

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Vocab
 public import CFSG.Quasithin.Vol2.Ch1Prop121
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.Vol2.Ch6Remark612
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -133,7 +134,7 @@ theorem stmt5_1_2_FF_of (hF : L2FFModuleFact) : Stmt5_1_2_FF := by
   have hSY : SQTKGroup ↥(L ⊔ T) :=
     sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian h.maximal.1.2.2.2
   have hSL : SQTKGroup ↥L := by
-    have h1 := InternalSec.sqtkGroup_subgroup hSY (L.subgroupOf (L ⊔ T))
+    have h1 := SBd19F.sqtkGroup_subgroup hSY (L.subgroupOf (L ⊔ T))
     refine InternalSec.sqtkGroup_of_surjective
       (Subgroup.subgroupOfEquivOfLe (le_sup_left : L ≤ L ⊔ T)).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe (le_sup_left : L ≤ L ⊔ T)).surjective ?_ h1
@@ -157,13 +158,13 @@ theorem stmt5_1_2_FF_of (hF : L2FFModuleFact) : Stmt5_1_2_FF := by
     hnat | ⟨hn2, hdir, heX, hsym⟩
   · left
     refine ⟨hLV, hVc, ?_⟩
-    rw [← fixV_autOn hLV]
+    rw [← Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
     exact hnat
   · right
-    have hcomm : (commV K).map V.subtype = ⁅V, L⁆ := map_commV_autOn hLV
+    have hcomm : (commV K).map V.subtype = ⁅V, L⁆ := NQRigid.commV_autOn_map hLV
     have hfix : (fixV X).map V.subtype =
         V ⊓ Subgroup.centralizer ((L ⊔ T : Subgroup G) : Set G) := by
-      rw [fixV_autOn hYV, Subgroup.subgroupOf_map_subtype, inf_comm]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hYV, Subgroup.subgroupOf_map_subtype, inf_comm]
     have hWV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
     refine ⟨hn2, ⟨?_, ?_⟩, heX, ?_⟩
     · rw [← hcomm, ← hfix, ← Subgroup.map_inf_eq _ _ _ V.subtype_injective, hdir.2,
@@ -171,7 +172,7 @@ theorem stmt5_1_2_FF_of (hF : L2FFModuleFact) : Stmt5_1_2_FF := by
     · rw [← hcomm, ← hfix, ← Subgroup.map_sup, hdir.1, ← MonoidHom.range_eq_map,
         Subgroup.range_subtype]
     · have hYW : L ⊔ T ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
-        le_normalizer_commutator_of hYV hYL
+        A5.le_normalizer_commutator hYV hYL
       let hWc : IsMulCommutative ↥⁅V, L⁆ := ⟨⟨fun a b => Subtype.ext (by
         have := hVel.1
         exact setLike_mul_comm (hWV a.2) (hWV b.2))⟩⟩

@@ -115,7 +115,7 @@ theorem d4_rational_quasisimple (S : LangSetup Tag.E6 L p₀) {Fr : L →+* L}
     have h1 : P ≤ S.D.model := inf_le_right
     rw [← hperf]
     exact Subgroup.commutator_mono h1 h1
-  have hΓm : S.Γ ≤ S.D.model := commutator_le_self_of_subgroup S.D.model
+  have hΓm : S.Γ ≤ S.D.model := Subgroup.commutator_le_self S.D.model
   have hspan : rationalSpan S.ρ S.Γ (rootCharHom a) i = P := by
     unfold rationalSpan
     rw [hR]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_20Cases
 import CFSG.Quasithin.Background.G8Dihedral
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -46,25 +47,7 @@ theorem i1021_caseA {X : Type} [Group X] [Finite X] {q n : ℕ} (hq : q.Prime) (
     (hDF.independent.mono fun i => zpowers_le.2 (hxH i))
   exact CFSG.SectionRank.le_pRank hq.one_lt le_top hE (by rw [hEc, Fintype.card_fin])
 
-theorem i1021_exists_prime_ne {X : Type} [Group X] [Finite X] {q : ℕ} {Y : Subgroup X}
-    (hY : ¬ IsPGroup q Y) : ∃ p : ℕ, p.Prime ∧ p ≠ q ∧ p ∣ Nat.card Y := by
-  by_contra hno
-  push Not at hno
-  apply hY
-  refine IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' ?_)
-  intro d hd hdd
-  by_contra hne
-  exact hno d hd hne hdd
-
 end Reduce
-
-theorem i1021_center_eq_bot {F : Type} [Group F] [IsSimpleGroup F]
-    (hnc : ∃ a b : F, a * b ≠ b * a) : Subgroup.center F = ⊥ := by
-  rcases (Subgroup.center F).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
 
 section Main
 
@@ -79,7 +62,7 @@ theorem i1021_main {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨a₀, b₀, hab₀⟩ := hnc
   have : Nontrivial F := ⟨⟨a₀, 1, fun h => hab₀ (by rw [h]; simp)⟩⟩
-  have hF1 : ⁅(⊤ : Subgroup F), (⊤ : Subgroup F)⁆ = ⊤ := i1020_commutator_top ⟨a₀, b₀, hab₀⟩
+  have hF1 : ⁅(⊤ : Subgroup F), (⊤ : Subgroup F)⁆ = ⊤ := commutator_top_eq_top ⟨a₀, b₀, hab₀⟩
   intro m
   induction m with
   | zero =>

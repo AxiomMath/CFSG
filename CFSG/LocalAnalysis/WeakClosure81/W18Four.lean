@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W18Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

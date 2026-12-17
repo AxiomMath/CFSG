@@ -111,7 +111,7 @@ theorem Lemma212ConfigGe.of_extremal {n : ℕ} (hS : ObstructionSetting G) {p : 
     rw [hPsub]
     exact fun x hx => hDP hx
   ·
-    exact CFSG.AGLEmbedding.isElemAbelian_subgroupOf hDe H
+    exact crossRank_isElemAbelian_subgroupOf hDe H
   ·
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDH).toEquiv, hDc]
   ·

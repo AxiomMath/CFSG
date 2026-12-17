@@ -190,7 +190,7 @@ theorem exists_sylow_seven_labeling (G : Type*) [Group G] [Finite G] [IsSimpleGr
     intro P
     have hfac : (Nat.card G).factorization 7 = 1 := by
       rw [hcard, show (168 : ℕ) = 7 * 24 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_self Nat.prime_seven,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [P.card_eq_multiplicity, hfac, pow_one]

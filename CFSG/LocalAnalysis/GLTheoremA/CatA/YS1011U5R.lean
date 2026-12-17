@@ -33,7 +33,7 @@ theorem mem_conjImage_of_pow_five {n : ℕ} (F : Type) [Field F] [Finite F] (hn 
     φ ∈ CFSG.Assembly.LargeEvenMatConjImage
       (CFSG.Assembly.LargeEvenProjMk (CFSG.Assembly.LargeEvenSUGroup (Fin 5) F (2 ^ n)))
       (CFSG.Assembly.LargeEvenGUSet (Fin 5) F (2 ^ n)) := by
-  have hU := CFSG.StandardType.unitaryFieldData_of_card hn hF
+  have hU := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   obtain ⟨Θ, -, hker, -⟩ := CFSG.StandardType.RecipeFieldSU.exists_fieldFactor hU
     (by norm_num : 3 ≤ 5) (by norm_num)
   have hcard2 : Nat.card F = 2 ^ (2 * n) := by rw [hF, ← pow_mul, mul_comm]
@@ -206,7 +206,7 @@ theorem rank_holds (G : Type) [Group G] [Finite G] : RankAutSmallAt G := by
     Subtype.val_injective.comp Subtype.val_injective
   have hkerCard : Nat.card ψ.ker = Nat.card ↥(A ⊓ centModSubgroup p K) := by
     rw [← hmap, Subgroup.card_map_of_injective hf]
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hA
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hA
   have hsplitA : Nat.card A = Nat.card ψ.range * Nat.card ψ.ker := by
     rw [← hcardH, hsplit]
   have hdvdR : Nat.card ψ.range ∣ p ^ m := by

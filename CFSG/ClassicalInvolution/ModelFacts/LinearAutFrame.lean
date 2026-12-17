@@ -6,7 +6,6 @@ public import CFSG.ClassicalInvolution.RouteD.TypeAFrame
 public import CFSG.ClassicalInvolution.RouteD.TypeAModel
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -21,6 +20,7 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,17 +35,6 @@ open scoped MatrixGroups Matrix commutatorElement
 section OddCore
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_mul_central (a b : G) {z w : G} (hz : z ∈ Subgroup.center G)
-    (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g, z * g * z⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-  have h2 : ∀ g, w * g * w⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hw g, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [h1]; group
-    _ = ⁅a, b⁆ := by rw [h2, commutatorElement_def]
 
 theorem oddCore_eq_bot_of_quasisimple [Finite G] (hG : CFSG.Open.IsQuasisimple G)
     (hZ : Nat.card (Subgroup.center G) = 2) : classicalInvolutionOddCore G = ⊥ := by
@@ -93,7 +82,7 @@ theorem oddCore_eq_bot_of_quasisimple [Finite G] (hG : CFSG.Open.IsQuasisimple G
       have hb' : b ∈ N ⊔ Subgroup.center G := by rw [hNZ]; exact Subgroup.mem_top b
       obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp ha'
       obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hb'
-      rw [commutatorElement_mul_mul_central _ _ hz₁ hz₂, commutatorElement_def]
+      rw [comm_mul_central _ _ hz₁ hz₂, commutatorElement_def]
       exact N.mul_mem (hN' n₁ n₂ hn₂ hn₁) (N.inv_mem hn₂)
     have hNtop : N = ⊤ := by
       rw [eq_top_iff, ← hG.1]
@@ -118,7 +107,7 @@ theorem isClassicalMember_map_equiv {Y Y' : Type} [Group Y] [Group Y'] {L : Subg
     have := h.perfect
     exact Group.IsPerfect.map φ.toMonoidHom
   subnormal := by
-    have h1 := isSubnormal_comap φ.symm.toMonoidHom h.subnormal
+    have h1 := IsSubnormal.comap φ.symm.toMonoidHom h.subnormal
     have e1 : L.comap φ.symm.toMonoidHom = L.map φ.toMonoidHom := by
       ext x
       rw [Subgroup.mem_comap, Subgroup.mem_map_equiv]
@@ -190,7 +179,7 @@ theorem isClassicalMember_of_isLongRootSL2 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n
     rw [oddCore_sl2_eq_bot h2 h4] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
   refine ⟨hcl.orderOf_eq_two, hcl.mem, hcl.isPerfect h4, ?_, ⟨?_⟩⟩
-  · refine isSubnormal_of_normal_subgroupOf hcl.le_centralizer ?_
+  · refine Quasithin.A3.subnormal_of_normal hcl.le_centralizer ?_
     rw [Subgroup.normal_subgroupOf_iff hcl.le_centralizer]
     intro l k hl hk
     exact ((Subgroup.mem_normalizer_iff.mp (hcl.centralizer_le_normalizer hk) l).mp hl)

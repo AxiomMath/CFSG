@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem card_centralizerIn_eq_of_mem_conjClass {M : Type*} [Group M] (H : Subgro
 theorem card_centralizer_eq_centralizerIn {L M : Type*} [Group L] [Group M] (H : Subgroup M)
     (e : L ≃* ↥H) (y : L) :
     Nat.card ↥(centralizer ({y} : Set L)) = Nat.card (centralizerIn H ((e y : ↥H) : M)) := by
-  rw [card_centralizer_eq_of_mulEquiv e y, card_centralizer_subtype H (e y)]
+  rw [card_centralizer_congr e y, card_centralizer_subgroup H (e y)]
   rfl
 
 @[expose] noncomputable def centralizerSubtypeEquiv {M : Type*} [Group M] (H : Subgroup M) (x : ↥H) :

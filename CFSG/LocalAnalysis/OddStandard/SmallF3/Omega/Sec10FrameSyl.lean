@@ -29,7 +29,7 @@ theorem img_conjugate_psi (g : ↥L) :
   have key : ∀ l : ↥L, F.ψ l ∈ F.img (CFSG.conjugate X (g : G)) ↔
       F.ψ l ∈ CFSG.conjugate (F.img X) (F.ψ g) := by
     intro l
-    rw [psi_mem_img, mem_conjugate_iff', mem_conjugate_iff']
+    rw [psi_mem_img, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have h1 : (g : G) * (l : G) * (g : G)⁻¹ = ((g * l * g⁻¹ : ↥L) : G) := rfl
     rw [h1, ← psi_mem_img (F := F), map_mul, map_mul, map_inv]
   ext p
@@ -39,7 +39,7 @@ theorem img_conjugate_psi (g : ↥L) :
     exact (key l).1 hp
   · intro hp
     have hP : p ∈ QP45.originalSubgroup := by
-      rw [mem_conjugate_iff'] at hp
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hp
       have h0 := QP45.originalSubgroup.mul_mem (QP45.originalSubgroup.mul_mem
         (QP45.originalSubgroup.inv_mem (F.ψ_mem g)) (img_le_P X hp)) (F.ψ_mem g)
       have h3 : (F.ψ g)⁻¹ * (F.ψ g * p * (F.ψ g)⁻¹) * F.ψ g = p := by group
@@ -52,7 +52,7 @@ theorem img_conjugate_phi (y : ↥(normalizer (L : Set G))) :
   have key : ∀ l : ↥L, F.ψ l ∈ F.img (CFSG.conjugate X (y : G)) ↔
       F.ψ l ∈ CFSG.conjugate (F.img X) (F.φ y) := by
     intro l
-    rw [psi_mem_img, mem_conjugate_iff', mem_conjugate_iff']
+    rw [psi_mem_img, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have h1 : (y : G) * (l : G) * (y : G)⁻¹ = ((conjL y l : ↥L) : G) := rfl
     rw [h1, ← psi_mem_img (F := F), psi_conjL]
   ext p
@@ -62,13 +62,10 @@ theorem img_conjugate_phi (y : ↥(normalizer (L : Set G))) :
     exact (key l).1 hp
   · intro hp
     have hP : p ∈ QP45.originalSubgroup := by
-      rw [mem_conjugate_iff'] at hp
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hp
       exact (F.mem_P_conj y p).2 (img_le_P X hp)
     obtain ⟨l, rfl⟩ := F.ψ_surj hP
     exact (key l).2 hp
-
-theorem oTwoRes_le (X : Subgroup G) : oTwoRes X ≤ X :=
-  (Subgroup.closure_le X).2 fun _ hx => hx.1
 
 theorem img_oTwoRes (hX : X ≤ L) : F.img (oTwoRes X) = oTwoRes (F.img X) := by
   have hle : oTwoRes (F.img X) ≤ QP45.originalSubgroup :=

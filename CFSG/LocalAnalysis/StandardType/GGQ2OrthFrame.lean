@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2CentInternal
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import CFSG.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
 import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
 
 public section
 
@@ -19,13 +20,6 @@ open CFSG.StandardType.GGQ2Frame.OrthBlocks
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 noncomputable section
-
-private theorem oef_liftV_injective (t : ℕ) (δ : Fin 2) :
-    Function.Injective (liftV t δ) := by
-  intro u v h
-  funext i
-  have h' := congrFun h (Fin.castAdd δ.val i)
-  simpa [liftV, Fin.append] using h'
 
 private theorem oef_omegaQ_conj_mem {K : Type} [Field K] (t : ℕ) (δ : Fin 2)
     {P x : GL (Fin (t + δ.val) ⊕ Fin (t + δ.val)) K}
@@ -85,10 +79,10 @@ theorem existsOrthFrame_of_torusConj (hT : OrthTorusConj) : ExistsOrthFrame := b
   have hπ₀ker : (ggQuotHom θ).ker = Subgroup.center ↥H := ker_ggQuotHom θ
   have hπ₀surj : Function.Surjective (ggQuotHom θ) := ggQuotHom_surjective θ
   have hZcent : Subgroup.center ↥(omegaQ (K := K) t δ) = ⊥ :=
-    GGQ2CentPort.ggQ2Cent_center_eq_bot hperf θ
+    center_eq_bot_of_marking hperf θ
   have hconjinj : Function.Injective (MulAut.conj : ↥(omegaQ (K := K) t δ) →*
       MulAut ↥(omegaQ (K := K) t δ)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZcent
+    conj_injective_of_center_bot hZcent
   have hmem : ∀ b : ↥E, ∃ a : ↥Ω, MulAut.conj a = ggLAut H θ ⟨b, hEN b.2⟩ := by
     intro b
     exact hI b b.2

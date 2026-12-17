@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -123,7 +126,7 @@ theorem burnsideAut_case5_core2 {Lb I J Φ Sb Bb : Subgroup A}
     exact hIΦ' hx2 hx1.1
   have hcardY : Nat.card Y = Nat.card NI * Nat.card Φ := by
     rw [hYeq]
-    exact burnsideAut_card_sup_of_le_normalizer hΦNI hNIΦ
+    exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hΦNI hNIΦ
   have hidxY : ¬ 2 ∣ Sb.relIndex Y := by
     have hSbNI : Sb ≤ NI := le_inf hSbI' Subgroup.le_normalizer
     have h1 := Subgroup.relIndex_mul_relIndex Sb NI Y hSbNI hNIY
@@ -137,9 +140,9 @@ theorem burnsideAut_case5_core2 {Lb I J Φ Sb Bb : Subgroup A}
     · exact (Nat.not_even_iff_odd.2 hΦodd) (even_iff_two_dvd.2 h)
   obtain ⟨C₀, hC₀Y, hC₀d, hC₀s⟩ := burnsideAut_exists_complement (p := 2) hSbY hYN hSb2 hidxY
   have hmapY : ∀ {e : A}, e ∈ Sb → Y.map (MulAut.conj e).toMonoidHom = Y := fun he =>
-    burnsideAut_map_conj_self (hSbY he)
+    ggRCS_map_conj_eq_of_mem (hSbY he)
   have hmapSb : ∀ {e : A}, e ∈ Sb → Sb.map (MulAut.conj e).toMonoidHom = Sb := fun he =>
-    burnsideAut_map_conj_self he
+    ggRCS_map_conj_eq_of_mem he
   have hconjC : ∀ {e : A} {C : Subgroup A}, e ∈ Sb → C ≤ Y → Sb ⊓ C = ⊥ → Sb ⊔ C = Y →
       C.map (MulAut.conj e).toMonoidHom ≤ Y ∧ Sb ⊓ C.map (MulAut.conj e).toMonoidHom = ⊥ ∧
         Sb ⊔ C.map (MulAut.conj e).toMonoidHom = Y := by
@@ -164,7 +167,7 @@ theorem burnsideAut_case5_core2 {Lb I J Φ Sb Bb : Subgroup A}
   have hIΦ'' : I ⊓ Φ' = ⊥ := by
     rw [eq_bot_iff]
     intro x ⟨hxI, hxΦ⟩
-    have h1 : e₂⁻¹ * x * e₂ ∈ Φ := burnsideAut_mem_map_conj.1 hxΦ
+    have h1 : e₂⁻¹ * x * e₂ ∈ Φ := mem_conj_map.1 hxΦ
     have h2 : e₂⁻¹ * x * e₂ ∈ I := I.mul_mem (I.mul_mem (I.inv_mem he₂I) hxI) he₂I
     have h3 := hIΦ' h1 h2
     have : x = e₂ * (e₂⁻¹ * x * e₂) * e₂⁻¹ := by group
@@ -178,7 +181,7 @@ theorem burnsideAut_case5_core2 {Lb I J Φ Sb Bb : Subgroup A}
   have hCodd : Odd (Nat.card C) := by
     have h1 : Nat.card Y = Nat.card Sb * Nat.card C := by
       rw [← hCs]
-      exact burnsideAut_card_sup_of_le_normalizer hCN hCd
+      exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hCN hCd
     have h2 : Sb.relIndex Y * Nat.card ↥(Sb ⊓ Y) = Nat.card Y := Subgroup.relIndex_mul_card Sb Y
     rw [inf_eq_left.2 hSbY, h1, mul_comm] at h2
     have hpos : 0 < Nat.card Sb := Nat.card_pos

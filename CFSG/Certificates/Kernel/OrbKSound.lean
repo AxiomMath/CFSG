@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.OrbK
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordSound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 

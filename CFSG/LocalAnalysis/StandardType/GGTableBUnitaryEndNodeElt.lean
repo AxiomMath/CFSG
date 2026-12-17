@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeLift
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvdComb
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -134,7 +136,7 @@ theorem exists_node_ratio (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K
         apply this <;> simp [h1, h2]
       exact Subtype.ext (mul_inv_eq_one.mp hab')
     have hle := Nat.card_le_card_of_injective f hf
-    rw [Nat.card_prod, TypeA.card_rootsOfUnity_of_dvd hp hpK] at hle
+    rw [Nat.card_prod, card_rootsOfUnity_prime hp hpK] at hle
     have : p * p < p ^ 3 := by
       have h2 := hp.two_le
       nlinarith
@@ -195,7 +197,7 @@ theorem exists_isEndNode_diag (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Prime)
     ∃ t, TableBOrth.IsEndNode (A.map (LargeEvenProjMk (unitarySU 2 n K d))) t := by
   classical
   set π := LargeEvenProjMk (unitarySU 2 n K d) with hπ
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
   have hpK := dvd_card_sub_one hK hpq
   set k₀ : Fin d := ⟨3, by omega⟩ with hk₀
   set W := diagVec A with hW
@@ -304,7 +306,7 @@ theorem card_le_of_diag_three (hp : p.Prime) (hpK : p ∣ Nat.card K - 1)
     · exact h1
     · exact h2
   have hle := Nat.card_le_card_of_injective f hf
-  rwa [Nat.card_prod, TypeA.card_rootsOfUnity_of_dvd hp hpK] at hle
+  rwa [Nat.card_prod, card_rootsOfUnity_prime hp hpK] at hle
 
 include h in
 theorem ggEndNodeElt_unitary (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Prime)

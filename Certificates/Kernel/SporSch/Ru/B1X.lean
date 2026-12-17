@@ -3,7 +3,6 @@ module
 public import Certificates.Kernel.SporSch.Ru.B1W
 public import Certificates.Kernel.SporSch.Ru.RowsGen
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
-public import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 
@@ -93,8 +92,6 @@ theorem nat_any_of {n : Nat} {f : Nat → Bool} {i : Nat} (hi : i < n) (h : f i 
 theorem cX' {j : Nat} (hj : j < 35) : canonK 4060 12 (mask 12) (4060 * 12) (XA j) = true :=
   allN_spec cX j hj
 
-theorem idA_eq : idA 4060 = unpack 4060 12 (pidn 4060 12) := (idK_sound idOK).symm
-
 theorem pow_eq {p e : Nat} (hc : canonK 4060 12 (mask 12) (4060 * 12) p = true) :
     powA 4060 (unpack 4060 12 p) e = unpack 4060 12 (ppow 4060 12 (mask 12) (pidn 4060 12) p e) :=
   powEqRK_sound (by rw [powEqRK, hc]; exact Nat.beq_refl _)
@@ -128,16 +125,14 @@ theorem g5_eq : g5A = unpack 4060 12 g5P := by
   rw [g5A, c0_eq, pow_eq RuCe.cC0]
   rfl
 
-theorem sb_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem xPC_sym {a b : Nat} (h : xPC a b = true) : xPC b a = true := by
-  rw [xPC, sb_eq] at h ⊢
+  rw [xPC, CFSG.KS.PF.strictB_eqP] at h ⊢
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   rw [← Nat.eq_of_beq_eq_true h2]
   exact (bAnd_iff _ _).2 ⟨h1, Nat.beq_refl _⟩
 
 theorem xPC_diag {a : Nat} (h : Nat.beq (pc a a) (pidn 4060 12) = true) : xPC a a = true := by
-  rw [xPC, sb_eq, h]
+  rw [xPC, CFSG.KS.PF.strictB_eqP, h]
   exact (bAnd_iff _ _).2 ⟨rfl, Nat.beq_refl _⟩
 
 theorem xKp_false {j : Nat} (hj : j < 35) (h : xKp j = false) : XA j = XA 0 := by
@@ -215,9 +210,9 @@ theorem xCheck : ruB1XCheck = true := by
     fun j hj g hg => ?_⟩, fun j hj j' hj' => ?_⟩, fun j hj => ?_⟩, fun k hk => ?_⟩, ?_⟩, ?_⟩,
     fun j hj => ?_⟩
   · have h := xPC_all hj hj'
-    rw [xPC, sb_eq] at h
+    rw [xPC, CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨h1, -⟩ := (bAnd_iff _ _).1 h
-    rw [prod_eq hj hj', idA_eq, eqA_canon (cpc hj hj') cId]
+    rw [prod_eq hj hj', RuPres.hidA, eqA_canon (cpc hj hj') cId]
     cases e : Nat.beq (pc (XA j) (XA j')) (pidn 4060 12)
     · rw [e] at h1
       obtain ⟨j'', hj'', h3⟩ := anyK_spec h1
@@ -226,15 +221,15 @@ theorem xCheck : ruB1XCheck = true := by
       rw [xl_eq hj'', eqA_canon (cpc hj hj') (cX' hj''), h3]
     · rfl
   · have h := xPC_all hj hj'
-    rw [xPC, sb_eq] at h
+    rw [xPC, CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 h
     rw [prod_eq hj hj', prod_eq hj' hj, eqA_canon (cpc hj hj') (cpc hj' hj), h2]
-  · rw [prod_eq hj hj, idA_eq, eqA_canon (cpc hj hj) cId]
+  · rw [prod_eq hj hj, RuPres.hidA, eqA_canon (cpc hj hj) cId]
     exact allN_spec x3 j hj
   · obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 (X4.all j hj)
     exact siftK_sound bindsS4 RuS4M.perm RuS4.hl (xl_eq hj) (range_of_canonK (cX' hj)) h2
   · have h := allN_spec (X5.all j hj) g hg
-    rw [sb_eq] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨j', hj', h3⟩ := anyK_spec h
     refine nat_any_of hj' ?_
     have hc : canonK 4060 12 (mask 12) (4060 * 12)
@@ -246,13 +241,13 @@ theorem xCheck : ruB1XCheck = true := by
     rw [conj_eq hg hj, xl_eq hj', eqA_canon hc (cX' hj'), h3]
   · rw [xl_eq hj, xl_eq hj', eqA_canon (cX' hj) (cX' hj')]
     exact allN_spec (allN_spec x6 j hj) j' hj'
-  · rw [xl_eq hj, idA_eq, eqA_canon (cX' hj) cId]
+  · rw [xl_eq hj, RuPres.hidA, eqA_canon (cX' hj) cId]
     exact allN_spec x7 j hj
   · rw [xl_eq (by omega), z_eq, eqA_canon (cX' (by omega)) RuF.zCanon]
     exact allN_spec x8 k hk
-  · rw [c0_eq, pow_eq RuCe.cC0, idA_eq, eqA_canon cP20 cId]
+  · rw [c0_eq, pow_eq RuCe.cC0, RuPres.hidA, eqA_canon cP20 cId]
     exact x9
-  · rw [g5_eq, idA_eq, eqA_canon cG5 cId]
+  · rw [g5_eq, RuPres.hidA, eqA_canon cG5 cId]
     exact x10
   · rw [g5_eq, xl_eq hj, compA_unpack cG5 (cX' hj), compA_unpack (cX' hj) cG5,
       eqA_canon (canonK_pcomp cG5 (cX' hj)) (canonK_pcomp (cX' hj) cG5), z_eq,

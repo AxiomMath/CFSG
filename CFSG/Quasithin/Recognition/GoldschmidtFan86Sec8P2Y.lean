@@ -14,9 +14,6 @@ namespace D10Set
 
 variable {L : ZLab Γ G} {α : V} (D : D10Set L α)
 
-theorem y_zero (δ' : V) : D.y δ' 0 = L.z (D.delta 0) * L.z δ' := by
-  simp [D10Set.y]
-
 theorem y_shift (δ' : V) (i : Fin 5) : D.x⁻¹ * D.y δ' i * D.x = D.y δ' (i + 1) := by
   have h5 := D.x_pow_five
   by_cases hi : i = 4

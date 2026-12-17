@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.FamOpen
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Centralizer
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3ResidualQ
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LieType.Universal.Symplectic
 
 public section
 
@@ -66,26 +68,26 @@ theorem isLocallyBalancedAbs_two_psp_three_two {r : ℕ} {K : Type} [Field K]
   have hNN : NoNormalPPrime 3 (Subgroup.centralizer ({proj r K x} :
       Set (StatedProj (StatedSp r K)))) := by
     have blocks := spBlocks_three_two hK hr hx3 hx1
-    rw [blocks.centralizer_eq, W2.noNormalPPrime_map_iff _ hprojinj]
+    rw [blocks.centralizer_eq, AQ2.noNormalPPrime_map_iff _ hprojinj]
     exact W2.noNormalPPrime_three_centralizer_statedSp hK hr hx3 hx1
   have hcore : GLAPPrimeCoreOf 3 (H ⊓ Subgroup.centralizer
       ({d} : Set (MulAut (StatedProj (StatedSp r K))))) = ⊥ := by
     rw [hCH]
-    exact W2.core_eq_bot_of_noNormalPPrime Nat.prime_three
-      ((W2.noNormalPPrime_map_iff _ hinj _).2 hNN)
-  exact localDeltaIn_eq_bot_of_core_bot hdD hd1 hcore
+    exact AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three
+      ((AQ2.noNormalPPrime_map_iff _ hinj _).2 hNN)
+  exact Timmesfeld.CrossChar.localDeltaIn_eq_bot_of_core_eq_bot hdD hd1 hcore
 
 theorem spTwoThreeBalance_holds : SpTwoThreeBalance := by
   rintro ⟨d, hv⟩ _ ⟨r, q, hd, hr3, hq⟩ _ _
   change d = _ at hd
   subst hd
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = 2 := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField]
     simpa [TauCeti.ValidLieTypeIndex.fieldOrder] using hq
-  have hqp : q.p = 2 := primePower_p_eq_two_of_card_eq_two hq
+  have hqp : q.p = 2 := p_eq_two_of_card_eq_two hq
   exact IsLocallyBalancedAbs.of_mulEquiv
     (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj r q hv hqp hr3)
     (isLocallyBalancedAbs_two_psp_three_two hK hr3)

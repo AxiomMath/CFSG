@@ -85,10 +85,6 @@ theorem map_l (σ : S.Qt →ₗ[ZMod 2] S.Qt) (hσ : ∀ v, T.zL (σ v) = σ (T.
 theorem act_l (c : K) (x : Fin 3 → K) : AS35QTh.act T.zL c (T.l x) = T.l (c • x) :=
   (T.l_smul c x).symm
 
-theorem apply_O (s s' : S.O) (v : S.Qt) :
-    ((s * s' : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
-      (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s' : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := rfl
-
 theorem zL_comm {s : S.O} (hs : s * T.ζ = T.ζ * s) (v : S.Qt) :
     T.zL ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (T.zL v) := by
   have := congrArg (fun r : S.O => (r : S.Qt ≃ₗ[ZMod 2] S.Qt) v) hs
@@ -129,7 +125,7 @@ theorem eq_zero_of_alpha_fix {y : Fin 3 → K}
 theorem inv_apply_of_apply {s : S.O} {v : S.Qt} (h : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v) :
     ((s⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
   conv_lhs => rw [← h]
-  rw [← apply_O, inv_mul_cancel]
+  rw [← GF2Type.Smith1979.W4C2.Dual.apply_mul, inv_mul_cancel]
   rfl
 
 theorem beta_inv_apply (v : S.Qt) :
@@ -145,7 +141,7 @@ theorem tb_beta (v : S.Qt) : (T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) ((T.β : S.Qt ≃
   have e : T.tb * T.β = T.β⁻¹ * T.tb := by
     calc T.tb * T.β = T.tb * T.β * T.tb⁻¹ * T.tb := (inv_mul_cancel_right _ _).symm
       _ = T.β⁻¹ * T.tb := by rw [T.htβ]
-  rw [← apply_O, ← apply_O, e]
+  rw [← GF2Type.Smith1979.W4C2.Dual.apply_mul, ← GF2Type.Smith1979.W4C2.Dual.apply_mul, e]
 
 theorem alpha_tb (v : S.Qt) : (T.α : S.Qt ≃ₗ[ZMod 2] S.Qt) ((T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
     (T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) (((T.α⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
@@ -155,14 +151,14 @@ theorem alpha_tb (v : S.Qt) : (T.α : S.Qt ≃ₗ[ZMod 2] S.Qt) ((T.tb : S.Qt �
           rw [← mul_assoc, ← mul_assoc, T.tb_mul_self, one_mul]
       _ = T.tb * T.α⁻¹ := by
         rw [show T.tb * T.α * T.tb = T.tb * T.α * T.tb⁻¹ by rw [hinv], T.htα]
-  rw [← apply_O, ← apply_O, e]
+  rw [← GF2Type.Smith1979.W4C2.Dual.apply_mul, ← GF2Type.Smith1979.W4C2.Dual.apply_mul, e]
 
 theorem tb_zL (v : S.Qt) : T.zL ((T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
     (T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) (T.zL v) := T.zL_comm T.zeta_comm_tb.symm v
 
 theorem tb_tb (v : S.Qt) :
     (T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) ((T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
-  rw [← apply_O, T.tb_mul_self]
+  rw [← GF2Type.Smith1979.W4C2.Dual.apply_mul, T.tb_mul_self]
   rfl
 
 theorem tb_act (c : K) (v : S.Qt) :
@@ -194,7 +190,7 @@ theorem tb_l_e2 : (T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) (T.l ![0, 0, 1]) = T.l ![0, 
 theorem tb_l (x : Fin 3 → K) :
     (T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt) (T.l x) = T.l ![x 0, x 2, x 1] := by
   have h := T.map_l (T.tb : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap (fun v => T.tb_zL v) x
-  simp only [LinearEquiv.coe_coe] at h
+  simp only [LinearEquiv.coe_toLinearMap] at h
   rw [h, tb_l_e0, tb_l_e1, tb_l_e2, T.l_eq_sum ![x 0, x 2, x 1]]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.tail_cons, Matrix.head_cons]

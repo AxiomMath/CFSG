@@ -41,7 +41,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -91,8 +90,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecSI3
 public import CFSG.Quasithin.Vol2.Ch11SecSObl
 public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-public import CFSG.Walter.J1Props
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -278,10 +277,6 @@ private theorem ltrd3j6_specialBlock_le_map_fix {K : Type} [Field K] {n : ℕ}
     change Matrix.GeneralLinearGroup.toLin h = g
     exact htoLin
 
-private theorem ltrd3j6_quot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B) :=
-  ⟨QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (Subgroup.map_center_eq e)⟩
-
 private theorem ltrd3j6_specialBlock_equiv_unitarySU {ℓ f : ℕ} {K : Type} [Field K] [Finite K]
     {hK : UnitaryFieldData ℓ f K} {V : Type} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {B : V →ₛₗ[hK.bar] V →ₗ[K] K}
@@ -335,7 +330,7 @@ private theorem ltrd3j6_component_tail {L Q U : Type*} [Group L] [Group Q] [Grou
     exact Subgroup.mem_center_iff.mp hxc (y : L)
   obtain ⟨eJM⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.center_quot_equiv_of_surjective
     hperf fJ hfJ hkerJ
-  obtain ⟨eZZ⟩ := ltrd3j6_quot_of_mulEquiv eMU
+  obtain ⟨eZZ⟩ := CFSG.nonempty_center_quot_mulEquiv eMU
   exact ⟨eJM.trans eZZ⟩
 
 private theorem ltrd3j6_component_lift
@@ -454,7 +449,7 @@ private theorem ltrd3j6_component_lift
   have hMperf_sub : ⁅M.map (ltrd3j6_F h0 d), M.map (ltrd3j6_F h0 d)⁆ =
       M.map (ltrd3j6_F h0 d) := by
     have : Group.IsPerfect ↥(M.map (ltrd3j6_F h0 d)) := ⟨hperfM⟩
-    exact CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup
+    exact Subgroup.commutator_eq_self
   have hcommU : ⁅unitaryCentralizer (idForm h0 d) (toLinU h0 d ⟨S, hS⟩),
       unitaryCentralizer (idForm h0 d) (toLinU h0 d ⟨S, hS⟩)⁆ =
       specialBlock (idForm h0 d) (toLinU h0 d ⟨S, hS⟩) (a : K[X]) := by
@@ -475,7 +470,7 @@ private theorem ltrd3j6_component_lift
     exact (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).1 h2
   have hK : CFSG.Open.IsQuasisimple
       ↥(specialBlock (idForm h0 d) (toLinU h0 d ⟨S, hS⟩) (a : K[X])) :=
-    CFSG.LocalAnalysis.GLTheoremA.T263.DX.open_of_native_dx (hfacts.quasisimple hm2)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (hfacts.quasisimple hm2)
   have hMq : CFSG.Open.IsQuasisimple ↥(M.map (ltrd3j6_F h0 d)) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.equivMapOfInjective M _ hF_inj).symm
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).1 hMcomp.2.2)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2f
 public import CFSG.Quasithin.H13.L32AL3c
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -51,7 +52,7 @@ theorem V_le_TY_F4 (hF : HypF98 T V L (fsuV1 T V) V (A6.g1 T V)) (h1222 : Stmt12
   have hL1L : l1 T L V ≤ L := (oTwoUpper_le _).trans inf_le_left
   have hVR : V ≤ pCoreOf 2 (l1 T L V ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 (S14.VT_F4.trans le_sup_right)
-      ((sup_le_sup_right hL1L T).trans hLTV) (F7.isPGroup_of_isElemAbelian hVel)
+      ((sup_le_sup_right hL1L T).trans hLTV) (G92.isPGroup_two_of_elem hVel)
   refine le_inf hVR fun v hv => ?_
 
   have hUe := hF.F911_3
@@ -61,7 +62,7 @@ theorem V_le_TY_F4 (hF : HypF98 T V L (fsuV1 T V) V (A6.g1 T V)) (h1222 : Stmt12
   rw [Subgroup.mem_normalizer_iff]
   intro w
   have hcomm : ∀ w ∈ conjClosure V (A6.g1 T V), v * w * v⁻¹ = w := fun w hw => by
-    rw [F7.isElemAbelian_comm hUe hvU hw, mul_inv_cancel_right]
+    rw [StandardType.a8nr_comm_of_mem hUe hvU hw, mul_inv_cancel_right]
   constructor
   · intro hw
     rw [hcomm w (hVYU hw)]

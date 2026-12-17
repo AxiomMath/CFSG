@@ -54,3 +54,63 @@ theorem distinguished_mem_localInvolutionPointHull {z u : G} (huz : Commute u z)
   mem_localInvolutionPointHull (distinguished_mem_pointClass z) huz.symm
 
 end CFSG.ShultStronglyClosedTI
+
+end
+
+namespace CFSG.ShultStronglyClosedTI.LinearChain
+open CFSG.BenderSuzuki
+open CFSG.BenderSuzuki.PFAppendixIII
+variable {G : Type} [Group G]
+
+public theorem isConj_of_mem_pointClass {z r : G} (h : r ∈ involutionPointClass z) : IsConj z r := by
+  obtain ⟨g, rfl⟩ := h
+  exact isConj_iff.mpr ⟨g⁻¹, by simp [rightConjugateElem]⟩
+
+end CFSG.ShultStronglyClosedTI.LinearChain
+
+namespace CFSG.ProperTwoGeneratedCore.CosetNormalizer
+open CFSG.ShultStronglyClosedTI
+open CFSG.BenderSuzuki.PFAppendixIII
+open scoped IsMulCommutative
+variable {G : Type*} [Group G]
+
+public theorem mem_involutionPointClass_iff {z w : G} : w ∈ involutionPointClass z ↔ IsConj z w := by
+  rw [isConj_iff]
+  constructor
+  · rintro ⟨g, rfl⟩
+    exact ⟨g⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
+  · rintro ⟨c, rfl⟩
+    exact ⟨c⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
+
+end CFSG.ProperTwoGeneratedCore.CosetNormalizer
+
+namespace CFSG.ShultStronglyClosedTI
+open CFSG.BenderSuzuki
+open CFSG.BenderSuzuki.PFAppendixIII
+universe u
+variable {G : Type u} [Group G]
+
+public theorem localInduction_pointClass_eq_conjugatesOf (z : G) :
+    involutionPointClass z = conjugatesOf z := by
+  ext x
+  constructor
+  · rintro ⟨g, rfl⟩
+    exact isConj_iff.mpr ⟨g⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
+  · intro hx
+    obtain ⟨g, rfl⟩ := isConj_iff.mp hx
+    exact ⟨g⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
+
+end CFSG.ShultStronglyClosedTI
+
+namespace CFSG.ComponentClassification.AschbacherStrongEmbedding
+open CFSG.ShultStronglyClosedTI
+open CFSG.BenderSuzuki.PFAppendixIII
+variable {G : Type*} [Group G] {z : G}
+
+public theorem class_conj_mem {s : G} (hs : s ∈ involutionPointClass z) (g : G) :
+    g⁻¹ * s * g ∈ involutionPointClass z := by
+  obtain ⟨k, rfl⟩ := hs
+  refine ⟨k * g, ?_⟩
+  simp only [rightConjugateElem, mul_inv_rev, mul_assoc]
+
+end CFSG.ComponentClassification.AschbacherStrongEmbedding

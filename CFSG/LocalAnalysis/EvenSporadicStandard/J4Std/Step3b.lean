@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Step3
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,7 +68,7 @@ theorem card_N_of_trans [Finite G] :
 theorem factorization_N [Finite G] : (Nat.card (Nsub U z)).factorization 11 = 1 := by
   rw [card_N_of_trans hS hD htrans, hD.card_H]
   have e : 2 ^ 12 * 501397585920 = 11 * (2 ^ 12 * 45581598720) := by norm_num
-  rw [e, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [e, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num : Nat.Prime 11),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -126,19 +129,6 @@ theorem exists_swap [Finite G] {p q u0 : G} (hD11 : LocalData11 L U p q u0) :
     have h2 := mem_subgroupOf.1 h1
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv] using h2
 
-omit hS hD htrans in
-theorem conj_pow_eq_of_q {p q : G} (hq : q * p * q⁻¹ = p ^ 2) (b : ℕ) :
-    q ^ b * p * (q ^ b)⁻¹ = p ^ (2 ^ b) := by
-  induction b with
-  | zero => simp
-  | succ b ih =>
-    calc q ^ (b + 1) * p * (q ^ (b + 1))⁻¹ = q * (q ^ b * p * (q ^ b)⁻¹) * q⁻¹ := by
-          rw [pow_succ']; group
-      _ = q * p ^ (2 ^ b) * q⁻¹ := by rw [ih]
-      _ = (q * p * q⁻¹) ^ (2 ^ b) := (conj_pow).symm
-      _ = (p ^ 2) ^ (2 ^ b) := by rw [hq]
-      _ = p ^ (2 ^ (b + 1)) := by rw [← pow_mul, pow_succ, mul_comm]
-
 theorem false_of_Csub_eq_V [Finite G] {p q u0 : G} (hD11 : LocalData11 L U p q u0)
     (hCV : Csub U z = Vsub U z) : False := by
   have hUL : U ≤ L := hD.U_le_T0.trans hD.T0_le_L
@@ -191,7 +181,7 @@ theorem false_of_Csub_eq_V [Finite G] {p q u0 : G} (hD11 : LocalData11 L U p q u
       rw [hb] at this
       exact this.symm
     rw [h1, pow_add, pow_mul, hp11, one_pow, one_mul, pow_one]
-  have hqb : q ^ b * p * (q ^ b)⁻¹ = p ^ (2 ^ b) := conj_pow_eq_of_q hD11.q_conj b
+  have hqb : q ^ b * p * (q ^ b)⁻¹ = p ^ (2 ^ b) := OddStandard.SmallF3.Omega.conj_pow_two_iterate hD11.q_conj b
   have hqbH : q ^ b ∈ Hloc L U := pow_mem hqH b
   have hqbL : q ^ b ∈ L := Hloc_le_L hqbH
   have hqbz : (q ^ b) * z = z * (q ^ b) := (hS.z_comm _ hqbL).symm

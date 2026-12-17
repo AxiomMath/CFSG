@@ -25,10 +25,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstructi
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieFrame
 public import CFSG.Quasithin.Background.B5Statement
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -44,6 +40,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,14 +61,14 @@ theorem centralIndex_of_isLieChar2Big
     exact centralIndex_linear (.linear k hk e)
   ·
     obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-    have : CharP F 2 := LieMult.charP_two_of_card hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact CentralIndex.of_mulEquiv (e.trans (Setup.X7a.statedSLEquivProjectiveSL 3 F))
       (L3.centralIndex_l3 (hF ▸ hk4))
   ·
     exact U3.centralIndex_psu3 hk h
   ·
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-    have : CharP K 2 := LieMult.charP_two_of_card hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact CentralIndex.of_mulEquiv e (Sp4.centralIndex_projSp4 (hK ▸ hk4))
   ·
     obtain ⟨hf, F, _, _, _, hF, ⟨e⟩⟩ := exists_mulEquiv_G2_model h

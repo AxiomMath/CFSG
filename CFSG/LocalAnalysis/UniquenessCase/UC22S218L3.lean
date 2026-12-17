@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3LinAut
 import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 import CFSG.RankThree.PartOne.LIT.RankPSL3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P218c
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -21,37 +24,17 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL proj proj_eq_o
   projUnitriangular conjAut fieldAut fieldAut_proj semilinearAutGroup mem_semilinearAutGroup_iff)
 open CFSG.Quasithin.H13.KG4413 (dg3 coe_dg3 dL3 dL3_inf dL3_le_normalizer gammaZero_dL3 w0L3
   wJ_mul_dg3_mul_wJ conjAut_dL3_mem not_dvd_index_of_isPSL3 pow_eq_one_of_isPSL3)
-open CFSG.Quasithin.H13.L32A.C.SkPf (mem_centMod centMod_map normalizer_map isSylowTwoOf_sylow)
+open CFSG.Quasithin.H13.L32A.C.SkPf (mem_centMod centMod_map isSylowTwoOf_sylow)
 open CFSG.Quasithin.SteinbergBS (gammaZero upperTriangular_of_semilinear_normalizes
   exists_eq_semilinear_mul_gammaZero)
 open CFSG.QuasithinUnique.Setup.X7a (wJ wJ_inv even_rank_two_residual_linear)
-open CFSG.AGLEmbedding.ParabAutIrr (lin_power_map exists_pow_two_of_ringEquiv)
+open CFSG.AGLEmbedding.ParabAutIrr (lin_power_map)
 open CFSG.LocalAnalysis.GLTheoremA.H81.LinA3 (exists_eq_conjAut_mul_fieldAut_of_odd_pow)
-
-theorem uc22s218_l3_not_three_dvd {s : ℕ} (hs : Odd s) : ¬ 3 ∣ 2 ^ s - 1 := by
-  obtain ⟨k, rfl⟩ := hs
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  have h3 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [h2]
-    omega
-  generalize 2 ^ (2 * k + 1) = X at h3 ⊢
-  omega
 
 private theorem mem_of_mem_map_equiv {M M' : Type} [Group M] [Group M'] (e : M ≃* M')
     {U : Subgroup M} {x : M} (h : e x ∈ U.map e.toMonoidHom) : x ∈ U := by
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at h
   exact h
-
-private theorem congr_apply_apply {M M' : Type} [Group M] [Group M'] (e : M ≃* M') (α : MulAut M)
-    (x : M) : MulAut.congr e α (e x) = e (α x) := by
-  show e (α (e.symm (e x))) = e (α x)
-  rw [MulEquiv.symm_apply_apply]
 
 private theorem map_congr_eq {M M' : Type} [Group M] [Group M'] (e : M ≃* M') {U : Subgroup M}
     {α : MulAut M} (h : U.map α.toMonoidHom = U) :
@@ -62,12 +45,12 @@ private theorem map_congr_eq {M M' : Type} [Group M] [Group M'] (e : M ≃* M') 
     have h1 : α u ∈ U.map α.toMonoidHom := ⟨u, hu, rfl⟩
     rw [h] at h1
     refine ⟨α u, h1, ?_⟩
-    exact (congr_apply_apply e α u).symm
+    exact (congr_apply_mk e α u).symm
   · rintro ⟨u, hu, rfl⟩
     have h1 : u ∈ U.map α.toMonoidHom := by rw [h]; exact hu
     obtain ⟨v, hv, rfl⟩ := h1
     refine ⟨e v, ⟨v, hv, rfl⟩, ?_⟩
-    exact (congr_apply_apply e α v).trans rfl
+    exact (congr_apply_mk e α v).trans rfl
 
 private theorem mem_iff_of_map_eq {M : Type} [Group M] {U : Subgroup M} {α : MulAut M}
     (h : U.map α.toMonoidHom = U) (z : M) : z ∈ U ↔ α z ∈ U := by
@@ -90,24 +73,24 @@ variable {K : Type} [Field K]
 
 private theorem dt_apply (x : Kˣ) : uc22s218_l3_dt K x = proj 3 K (dg3 (x, 1)) := rfl
 
-private theorem dt_mem (x : Kˣ) : uc22s218_l3_dt K x ∈ dL3 K :=
+public theorem dt_mem (x : Kˣ) : uc22s218_l3_dt K x ∈ dL3 K :=
   ⟨dg3 (x, 1), ⟨(x, 1), rfl⟩, rfl⟩
 
-private theorem dg3_scalar {t : Kˣ × Kˣ} (h : dg3 t ∈ scalars 3 K) :
+public theorem dg3_scalar {t : Kˣ × Kˣ} (h : dg3 t ∈ scalars 3 K) :
     ∃ c : Kˣ, c ^ 3 = 1 ∧ t = (c, c) := by
   obtain ⟨c, hc, hA⟩ := h
   refine ⟨c, hc, Prod.ext (Units.ext ?_) (Units.ext ?_)⟩
   · simpa [coe_dg3, Matrix.scalar_apply] using congrFun (congrFun hA 0) 0
   · simpa [coe_dg3, Matrix.scalar_apply] using congrFun (congrFun hA 1) 1
 
-private theorem dt_injective : Function.Injective (uc22s218_l3_dt K) := by
+public theorem dt_injective : Function.Injective (uc22s218_l3_dt K) := by
   rw [injective_iff_map_eq_one]
   intro x hx
   have hx' : proj 3 K (dg3 (x, 1)) = 1 := hx
   obtain ⟨c, -, hc⟩ := dg3_scalar (proj_eq_one_iff.1 hx')
   exact (congrArg Prod.fst hc).trans (congrArg Prod.snd hc).symm
 
-private theorem dL3_comm {a b : projectiveSL 3 K} (ha : a ∈ dL3 K) (hb : b ∈ dL3 K) :
+public theorem dL3_comm {a b : projectiveSL 3 K} (ha : a ∈ dL3 K) (hb : b ∈ dL3 K) :
     a * b = b * a := by
   obtain ⟨_, ⟨s, rfl⟩, rfl⟩ := ha
   obtain ⟨_, ⟨t, rfl⟩, rfl⟩ := hb
@@ -178,7 +161,7 @@ private theorem semilinear_dt {A : GL (Fin 3) K}
     (hA : ∀ i j : Fin 3, j < i → (A : Matrix (Fin 3) (Fin 3) K) i j = 0) (σ : K ≃+* K) :
     ∃ j : ℕ, ∀ x : Kˣ, (conjAut 3 K A * fieldAut 3 K σ) (uc22s218_l3_dt K x) *
       (uc22s218_l3_dt K (x ^ 2 ^ j))⁻¹ ∈ projUnitriangular 3 K := by
-  obtain ⟨j, hj⟩ := exists_pow_two_of_ringEquiv σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   refine ⟨j, fun x => ?_⟩
   have h1 : fieldAut 3 K σ (uc22s218_l3_dt K x) = uc22s218_l3_dt K (x ^ 2 ^ j) := by
     rw [dt_apply, fieldAut_proj, map_dg3 σ hj, dt_apply]
@@ -274,7 +257,7 @@ theorem uc22s218_l3_pRank_eq_two {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY :
     {s r : ℕ} (hs : Odd s) (hsn : s ∣ n) (hr : r.Prime) (hrs : r ∣ 2 ^ s - 1) :
     CFSG.Open.pRank r (⊤ : Subgroup Y) = 2 := by
   have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd hs.pos hrs
-  have hr3 : r ≠ 3 := fun h => uc22s218_l3_not_three_dvd hs (h ▸ hrs)
+  have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs)
   refine le_antisymm (uc22s218_l3_pRank_le_two hY hr hr2) ?_
   obtain ⟨T, -, hT⟩ := uc22s218_l3_torus hY
   obtain ⟨A, -, hAe, hAc⟩ := hT r hr (hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)) hr3
@@ -288,7 +271,7 @@ theorem uc22s218_l3_not_dvd_card_sylow {Y : Type} [Group Y] [Finite Y] {n : ℕ}
   obtain ⟨P⟩ : Nonempty (Sylow 2 Y) := inferInstance
   rw [Sylow.card_eq_index_normalizer P]
   have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd hs.pos hrs
-  have hr3 : r ≠ 3 := fun h => uc22s218_l3_not_three_dvd hs (h ▸ hrs)
+  have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs)
   have hr5 := hr.five_le_of_ne_two_of_ne_three hr2 hr3
   exact not_dvd_index_of_isPSL3 hY' (isSylowTwoOf_sylow P) hr (by omega)
     (hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn))
@@ -318,11 +301,11 @@ theorem uc22s218_l3_pow_action {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY : I
   obtain ⟨k, hk⟩ := uc22s218_l3_pow_action_model hβU hm hβm
   refine ⟨k, fun b hb => ?_⟩
   have hb' : ψ b ∈ normalizer (projUnitriangular 3 K : Set (projectiveSL 3 K)) := by
-    rw [← hψU, normalizer_map]
+    rw [← hψU, WeakClosure81.w183finSp44Pair_normalizer_map]
     exact Subgroup.mem_map_of_mem ψ.toMonoidHom hb
   have h := hk (ψ b) hb'
   have e1 : MulAut.congr ψ α (ψ b) * ((ψ b) ^ k)⁻¹ = ψ (α b * (b ^ k)⁻¹) := by
-    rw [map_mul, map_inv, map_pow, congr_apply_apply]
+    rw [map_mul, map_inv, map_pow, congr_apply_mk]
   rw [e1, ← hψU] at h
   exact mem_of_mem_map_equiv ψ h
 
@@ -345,7 +328,7 @@ theorem torusFacts218_L3 {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     TorusFacts218 Y n (fun p => p ∣ 2 ^ n - 1 ∧ p ≠ 3) (fun p => ¬ p ∣ 2 ^ n - 1) where
   tor_of_dvd := fun hs hsn _ hrs =>
     ⟨hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn),
-      fun h => uc22s218_l3_not_three_dvd hs (h ▸ hrs)⟩
+      fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs)⟩
   pRank_eq_two := fun hs hsn hr hrs => uc22s218_l3_pRank_eq_two hY hs hsn hr hrs
   not_dvd_card_sylow := fun hs hsn hr hrs => uc22s218_l3_not_dvd_card_sylow hY hs hsn hr hrs
   pow_action := fun {U} hU {α} hα {m} hm hαm => uc22s218_l3_pow_action hY hU hα hm hαm
@@ -353,7 +336,7 @@ theorem torusFacts218_L3 {Y : Type} [Group Y] [Finite Y] {n : ℕ}
   exists_pair := by
     obtain ⟨T, hTc, hTE⟩ := uc22s218_l3_torus hY
     intro s r p hs hsn hr hrd hp hTp _
-    have hr3 : r ≠ 3 := fun h => uc22s218_l3_not_three_dvd hs (h ▸ hrd)
+    have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrd)
     obtain ⟨A, hAT, hAe, hAc⟩ :=
       hTE r hr (hrd.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)) hr3
     obtain ⟨Q, hQT, hQe, hQc⟩ := hTE p hp hTp.1 hTp.2

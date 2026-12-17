@@ -2,23 +2,18 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3T326K
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.T326
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-open CFSG.Quasithin.Vol2.Ch10.SecA (conjugate_eq_self_iff mem_conjugate_iff)
+open CFSG.Quasithin.Vol2.Ch10.SecA (conjugate_eq_self_iff)
 
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
 
 end Basic
 
@@ -55,8 +50,8 @@ theorem sup_U (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38ForSQTKCat
     refine sup_le (fun g hg => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨?_, ?_⟩)
       (fun g hg => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨?_, ?_⟩)
     · exact Subgroup.normalizer_commutator_ge_right _ _ hg
-    · exact mem_normalizer_commutator (hLVM hg) (hLLt hg)
-    · exact mem_normalizer_commutator (hLtVM hg) (hLtL hg)
+    · exact mem_normalizer_commutator_of_mem (hLVM hg) (hLLt hg)
+    · exact mem_normalizer_commutator_of_mem (hLtVM hg) (hLtL hg)
     · exact Subgroup.normalizer_commutator_ge_right _ _ hg
   have hVM' : VM = ⁅L ⊔ Lt, VM⁆ := by
     rw [← hL₀, Subgroup.commutator_comm]
@@ -76,15 +71,15 @@ theorem conjugate_le_centralizer (hA37 : Vol2Native.A37ForSQTKCat)
   have ht2 : CFSG.conjugate L (t * t) = L := conjugate_eq_self_iff.mpr
     (Vol2.Ch10.SecA.mul_self_mem_normalizer_of_fsu hA37 hA38 c.fsu c.not_le_normalizer ht htn)
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
   have hl' : t * l * t⁻¹ ∈ CFSG.conjugate L t := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have h1 : l ∈ CFSG.conjugate L (t * t) := by
       rw [ht2]
       exact hl
-    rw [mem_conjugate_iff] at h1
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
     have e : t * (t * l * t⁻¹) * t⁻¹ = t * t * l * (t * t)⁻¹ := by group
     rw [e]
     exact h1

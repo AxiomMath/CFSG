@@ -2,23 +2,13 @@ module
 
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallSylowCentralCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Census
 
 namespace CenterThreeTransfer
-
-theorem pow_prime_eq_one_of_card_eq_sq {Q : Type*} [Group Q] {p : ℕ} [hp : Fact p.Prime]
-    (hQ : Nat.card Q = p ^ 2) (hcyc : ¬ IsCyclic Q) (x : Q) : x ^ p = 1 := by
-  have : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQ]; exact pow_ne_zero 2 hp.out.ne_zero)
-  obtain ⟨m, hm, hx⟩ := (Nat.dvd_prime_pow hp.out).1 (hQ ▸ orderOf_dvd_natCard x)
-  interval_cases m
-  · rw [pow_zero, orderOf_eq_one_iff] at hx
-    rw [hx, one_pow]
-  · rw [pow_one] at hx
-    rw [← hx, pow_orderOf_eq_one]
-  · exact absurd (isCyclic_of_orderOf_eq_card x (hx.trans hQ.symm)) hcyc
 
 theorem card_center_dvd_three_of_factorization {X : Type*} [Group X] [Finite X]
     [Group.IsPerfect X] (hZ : IsPGroup 3 (Subgroup.center X))

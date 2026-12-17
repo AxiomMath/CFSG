@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenSubMain
 public import CFSG.ClassicalInvolution.Q3.Q3T8ThompsonD
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24A02
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonHooksEng
 
 public section
 
@@ -97,7 +99,7 @@ theorem exists_fixed_member (hΩ : HypOmegaMod Ω) {R₀ : Subgroup G}
   set N₁ : Subgroup G := J ⊓ Subgroup.normalizer (W : Set G) with hN₁
   have ha2g : IsPGroup 2 (Subgroup.zpowers a) := isPGroup_zpowers_of_mul_self_eq_one ha2 ha1
   have hzN : Subgroup.zpowers a ≤ Subgroup.normalizer (N₁ : Set G) :=
-    Subgroup.zpowers_le.mpr (normalizer_inf_normalizer_conj haK haN)
+    Subgroup.zpowers_le.mpr (Thompson.normalizer_inf_normalizer_conjE haK haN)
   obtain ⟨R, hRN, hRfix⟩ := AscL62.exists_sylow_normalized ha2g hzN
   have hR₀N₁ : R₀ ≤ N₁ := le_inf hR₀K hR₀.2
   have hle : Nat.card R₀ ≤ Nat.card R := hRN.natCard_le hRJ.2.1 hR₀N₁
@@ -248,8 +250,8 @@ theorem exists_perm_four_of_wv (c : Q3CL.Thompson.Ctx Ω W) (hTT : Star3T.IsTT (
   have hvK : v ∈ K₂ ⊓ W := ⟨hR₂K.1 hv.1, hv.2⟩
   obtain ⟨z₁, hz₁⟩ := hΩ.exists_uniqueInvolution hK₁
   obtain ⟨z₂, hz₂⟩ := hΩ.exists_uniqueInvolution hK₂
-  have hw2 : w * w = z₁ := sq_eq_involution_of_orderOf_four hz₁ hwK.1 hw4
-  have hv2 : v * v = z₂ := sq_eq_involution_of_orderOf_four hz₂ hvK.1 hv4
+  have hw2 : w * w = z₁ := Uniform.U4.mul_self_eq_of_orderOf_four hz₁ hwK.1 hw4
+  have hv2 : v * v = z₂ := Uniform.U4.mul_self_eq_of_orderOf_four hz₂ hvK.1 hv4
   
   have f1 : r₁ * w * r₁⁻¹ = w⁻¹ := c.conj_inv ρ₁ hwK
   have f2 : r₁ * v * r₁⁻¹ = v := by
@@ -556,7 +558,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3CL.Thompson.Ctx.exists_conj_reps_of
     mem_normalizer_iff_conjSub_eq.mpr (hRU u hu)
   obtain ⟨S₁, hS₁⟩ := (hU2.to_sup_of_normal_right' hRK.2.1 hUR).exists_le_sylow
   obtain ⟨S, hWS⟩ := exists_sylow_ge_of_mem_WSet c.hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₁ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S
   have hUS : conjSub g U ≤ (S : Subgroup G) := by
     have := conjSub_mono (n := g) (le_sup_left.trans hS₁)
     rwa [hg] at this
@@ -685,7 +687,7 @@ theorem l7_12_proved : L7_12 := by
     exact Star3T.exists_fixed_of_perm_four (Thompson.conjQ hΩ haN) hαα hS (H := ⊤)
       (fun _ _ => Subgroup.mem_top _) (Subgroup.topEquiv.trans e) fun x _ => he x
   · obtain ⟨R, hR, r, hr, hrW, hxr⟩ := id hd
-    exact Thompson.exists_fixed_muDelta_wylD4' ⟨hΩ, hW, Q3CL.thompsonKey hP W hW, hP.aEmpty⟩
+    exact Thompson.exists_fixed_muDelta_wylD4' ⟨hΩ, hW, Q3CL.Sec7.l7_1Key hP W hW, hP.aEmpty⟩
       hTT hSt haN ha2 hR hr hrW hd hxr ha₀ hconn hk
 end Asc77
 

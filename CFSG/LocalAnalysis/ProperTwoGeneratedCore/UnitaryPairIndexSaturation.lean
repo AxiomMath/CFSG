@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ThreePointLeastFailure
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ShultCentralizerIndices
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryPairIndexTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -26,27 +28,6 @@ open scoped commutatorElement
 namespace Saturation
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {t : G} (hA : t ∈ Subgroup.normalizer (A : Set G))
-    (hB : t ∈ Subgroup.normalizer (B : Set G)) :
-    t ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ s : G, s ∈ Subgroup.normalizer (A : Set G) →
-      s ∈ Subgroup.normalizer (B : Set G) → ∀ h ∈ A ⊔ B, s * h * s⁻¹ ∈ A ⊔ B := by
-    intro s hsA hsB h hh
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj s).toMonoidHom := by
-      apply sup_le
-      · intro a ha
-        exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hsA a).mp ha)
-      · intro b hb
-        exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hsB b).mp hb)
-    exact hle hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact key t hA hB h
-  · intro hh
-    have := key t⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hh
-    simpa [mul_assoc] using this
 
 theorem eq_one_of_mul_self_eq_one_of_odd [Finite G] {c : G} {I : Subgroup G}
     (hIodd : Odd (Nat.card I)) (hc : c ∈ I) (hcc : c * c = 1) : c = 1 := by
@@ -77,7 +58,7 @@ theorem unitaryMonomialTheorem_of_pairGeneration
   obtain ⟨k, _, _, _, J, hJ, hk, hfixJ, hW₀wt, φ, hφ⟩ :=
     Transfer.unitary_pair_torus_in_wt h hbeta ht hrank hwB hw hwz hwt hdeg hKv hoddv hf hq hW₀L
       hW₀U hW₀card hgL hgz hgW
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   have hz2 := h.local_datum.distinguished_order
   have htclass : t ∈ involutionPointClass z := ht.1
@@ -229,7 +210,7 @@ theorem unitaryMonomialTheorem_of_pairGeneration
       simpa only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using this
   have htH' : t ∈ Subgroup.normalizer
       (((W₀ ⊔ pairOddCore H beta) ⊓ localInvolutionPointHull z (w * t) : Subgroup G) : Set G) := by
-    have h1 := mem_normalizer_sup htW₀ htI
+    have h1 := mem_normalizer_sup_of_mem htW₀ htI
     rw [Subgroup.mem_normalizer_iff] at h1 htL ⊢
     intro x
     exact and_congr (h1 x) (htL x)

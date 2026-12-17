@@ -56,13 +56,13 @@ theorem alternatingGroup_le_of_fixed_action_of_two_not_dvd
       let F :=
         MulAction.fixedPoints (R.subgroupOf N) X
       let g : Equiv.Perm X := ((r : R) : P)
-      let gSupport : Equiv.Perm g.support :=
-        g.subtypePerm (fun _ => g.apply_mem_support)
+      let gSupport : Equiv.Perm g.supportFinset :=
+        g.subtypePerm (fun _ => g.apply_mem_supportFinset)
       ¬Nat.card (alternatingGroup F) ∣
         Nat.card
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support)))) :
+              Set (Equiv.Perm g.supportFinset)))) :
     alternatingGroup X ≤ P := by
   classical
   let N : Subgroup P :=
@@ -97,8 +97,8 @@ theorem alternatingGroup_le_of_fixed_action_of_two_not_dvd
             hAutNotDvd' q hq
     exact ⟨⟨n, hnCentral⟩, hnFixed⟩
   let g : Equiv.Perm X := ((r : R) : P)
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   let baseMap : C →* Equiv.Perm X :=
     P.subtype.comp (N.subtype.comp C.subtype)
   have hbaseMapMem :
@@ -124,13 +124,13 @@ theorem alternatingGroup_le_of_fixed_action_of_two_not_dvd
       (Subgroup.centralizer
         ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (Degree19.centralizerToSupport g).comp centMap
   have hsupportMapMem :
       ∀ c : C, supportMap c ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro c
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -148,18 +148,18 @@ theorem alternatingGroup_le_of_fixed_action_of_two_not_dvd
       C →*
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) :=
+            Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   have hSupportNotDvd' :
       ¬Nat.card (alternatingGroup F) ∣
         Nat.card
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support))) := by
+              Set (Equiv.Perm g.supportFinset))) := by
     simpa only [N, SN, F, g, gSupport] using
       hSupportNotDvd
   have hSupportRangeNotDvd :
@@ -174,7 +174,7 @@ theorem alternatingGroup_le_of_fixed_action_of_two_not_dvd
       ∀ q : Equiv.Perm F,
         q ∈ alternatingGroup F →
         ∃ c : N, ρ c = q ∧
-          ∀ x ∈ g.support,
+          ∀ x ∈ g.supportFinset,
             (((c : N) : P) : Equiv.Perm X) x = x := by
     intro q hq
     obtain ⟨c, hcFixed, hcSupport⟩ :=
@@ -182,7 +182,7 @@ theorem alternatingGroup_le_of_fixed_action_of_two_not_dvd
         C (Equiv.Perm F)
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support)))
+              Set (Equiv.Perm g.supportFinset)))
         ρC supportCentMap (alternatingGroup F)
           hAltC hSupportRangeNotDvd q hq
     refine ⟨(c : N), hcFixed, ?_⟩
@@ -191,7 +191,7 @@ theorem alternatingGroup_le_of_fixed_action_of_two_not_dvd
       congrFun
         (congrArg DFunLike.coe
           (congrArg Subtype.val hcSupport))
-        (⟨x, hx⟩ : g.support)
+        (⟨x, hx⟩ : g.supportFinset)
     exact congrArg Subtype.val happ
   apply
     NormalizerGoursat.alternatingGroup_le_of_fixed_action_of_support_lift

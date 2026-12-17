@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.OmegaFacts
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPDGen
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918OmegaLinear
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918OmegaTransv
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem nonempty_mulEquiv_statedSp_plus_of_induced
     have hT : ∃ T : Submodule (ZMod 2) (Fin 4 ⊕ Fin 4 → ZMod 2),
         Module.finrank (ZMod 2) T = 3 ∧
           ∀ x ∈ T, CFSG.LieType.Universal.Spin.quadPlus 4 (ZMod 2) x = 0 :=
-      CFSG.SeitzReduction.SymplecticPilot.pd_exists_totallySingular_of
+      exists_totallySingular_of
         (CFSG.LieType.Universal.Spin.quadPlus 4 (ZMod 2))
         (fun k : Fin 3 => (Sum.inl (Fin.castSucc k) : Fin 4 ⊕ Fin 4))
         (Sum.inl_injective.comp (Fin.castSucc_injective 3))

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.ComponentClassification.CatFactsSp4
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem mem_or_mul_mem_of_mem_sup {I : Subgroup G} [I.Normal] {a : G} (ha2 : a * a = 1)
-    {x : G} (hx : x ∈ I ⊔ zpowers a) : x ∈ I ∨ x * a ∈ I := by
-  have hx' : x ∈ ((I ⊔ zpowers a : Subgroup G) : Set G) := hx
-  rw [normal_mul] at hx'
-  obtain ⟨i, hi, z, hz, rfl⟩ := hx'
-  show i * z ∈ I ∨ i * z * a ∈ I
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-  have hord : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha2)
-  have hk : a ^ k = a ^ (k % 2) := by
-    rw [← zpow_mod_orderOf]
-    rcases (Nat.dvd_prime Nat.prime_two).mp hord with h1 | h2
-    · rw [h1, Int.natCast_one, Int.emod_one, zpow_zero]
-      rw [orderOf_eq_one_iff] at h1
-      rw [h1, one_zpow]
-    · rw [h2]
-      rfl
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [hk, h0, zpow_zero, mul_one]
-    exact hi
-  · right
-    rw [hk, h1, zpow_one, mul_assoc, ha2, mul_one]
-    exact hi
 
 variable [Finite G]
 
@@ -50,7 +27,7 @@ theorem exists_inner_normalizing {I : Subgroup G} [I.Normal] {a : G} (ha2 : a * 
     have h := T.isPGroup
     rw [hT] at h
     exact h.of_equiv (subgroupOfEquivOfLe hQC)
-  have haC : a ∈ C := ⟨mem_sup_right (mem_zpowers a), mem_centralizer_singleton_iff.mpr rfl⟩
+  have haC : a ∈ C := ⟨Subgroup.mem_sup_right (mem_zpowers a), mem_centralizer_singleton_iff.mpr rfl⟩
   have haQ : a ∈ Q := by
     set a' : C := ⟨a, haC⟩
     have hn : (zpowers a').Normal := by
@@ -120,7 +97,7 @@ theorem exists_inner_normalizing {I : Subgroup G} [I.Normal] {a : G} (ha2 : a * 
       exact (hyn ⟨q, hqN⟩).mpr hq
   have hg₀1 : g₀ ∉ Q := fun h => hy1 h
   have hg₀2 : g₀ * g₀ ∈ Q := hy2
-  rcases mem_or_mul_mem_of_mem_sup ha2 hg₀N with hI | hI
+  rcases mem_sup_zpowers_or ha2 hg₀N with hI | hI
   · refine ⟨g₀, hI, hg₀Q, hg₀1, hg₀2, ?_⟩
     have h1 : a * g₀⁻¹ * a⁻¹ ∈ I := (inferInstance : I.Normal).conj_mem _ (inv_mem hI) a
     have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3E27Cla
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerA6
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.SporStruct
 public import CFSG.Sporadic.Bridge.J3Surj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -12,23 +14,14 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29
 open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction CFSG.RankThree.PartTwo.KFacts.K426
   CFSG.Sporadic.Schreier
 
-theorem j3_fixN_pow {c : Equiv.Perm (Fin 6156)} (hc : c ^ 3 = 1) {e : ℕ} (he : e = 1 ∨ e = 2) :
-    fixN (c ^ e) = fixN c := by
-  rcases he with rfl | rfl
-  · rw [pow_one]
-  · have h2 : c ^ 2 = c⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← pow_succ]
-      exact hc
-    rw [h2, fixN_inv]
-
 theorem cent_conj_transport {S : Type} [Group S] {c : S} (hc : c ^ 3 = 1) {k₁ k₂ : S}
     {e₁ e₂ : ℕ} (he₁ : e₁ = 1 ∨ e₁ = 2) (he₂ : e₂ = 1 ∨ e₂ = 2) {E : Subgroup S}
     (hE : E ≤ Subgroup.centralizer {k₁ * c ^ e₁ * k₁⁻¹}) :
     E.map (MulAut.conj (k₂ * k₁⁻¹)).toMonoidHom ≤ Subgroup.centralizer {k₂ * c ^ e₂ * k₂⁻¹} := by
-  rw [CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.centralizer_conj_map',
-    CFSG.RankThree.PartTwo.KFacts.K426Rest.centralizer_pow_eq hc he₁] at hE
-  rw [CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.centralizer_conj_map',
-    CFSG.RankThree.PartTwo.KFacts.K426Rest.centralizer_pow_eq hc he₂]
+  rw [Assembly.Dichotomy.centralizer_conj_eq,
+    centralizer_pow_eq_of_pow_three hc he₁] at hE
+  rw [Assembly.Dichotomy.centralizer_conj_eq,
+    centralizer_pow_eq_of_pow_three hc he₂]
   intro w hw
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hw
   obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.1 (hE hu)
@@ -71,7 +64,7 @@ theorem j3P_exists_E27_centralizer {y : Equiv.Perm (Fin 6156)} (hy : y ∈ j3P)
     ∃ E : Subgroup (Equiv.Perm (Fin 6156)), E ≤ j3P ∧ E ≤ Subgroup.centralizer {y} ∧
       CFSG.IsElementaryAbelian 3 ↥E ∧ Nat.card ↥E = 27 := by
   obtain ⟨B₀, B₁, hB₀P, hB₀el, hB₀27, hB₁B₀, hB₁9, hB₁fix, hB₀fix⟩ := j3P_e27_split
-  have hB₀' := CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.1 hB₀el
+  have hB₀' := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hB₀el
   have hcomm : ∀ x ∈ B₀, ∀ z ∈ B₀, x * z = z * x := hB₀'.1
   obtain ⟨a, ha, haB₁⟩ : ∃ a ∈ B₀, a ∉ B₁ := by
     by_contra hcon
@@ -105,14 +98,14 @@ theorem j3P_exists_E27_centralizer {y : Equiv.Perm (Fin 6156)} (hy : y ∈ j3P)
     · exfalso
       have hc3 : ca ^ 3 = 1 := by rw [h]; exact hB3
       have h0 : fixN a = 0 := by
-        rw [ha_eq, fixN_conj, j3_fixN_pow hc3 hea, h, fixN_XB]
+        rw [ha_eq, fixN_conj, RankThree.PartTwo.Sec4.RonanK432.fixN_pow_of_pow_three hc3 hea, h, fixN_XB]
       omega
   have hcbB : cb = j3tXB := by
     rcases hcb with h | h
     · exfalso
       have hc3 : cb ^ 3 = 1 := by rw [h]; exact hA3
       have h36 : fixN b = 36 := by
-        rw [hb_eq, fixN_conj, j3_fixN_pow hc3 heb, h, fixN_XA]
+        rw [hb_eq, fixN_conj, RankThree.PartTwo.Sec4.RonanK432.fixN_pow_of_pow_three hc3 heb, h, fixN_XA]
       omega
     · exact h
   rcases hcy with h | h
@@ -136,9 +129,9 @@ theorem j3P_three_le_pRank_centralizer (y : ↥j3P) (hy : orderOf y = 3) :
     intro h hh
     rw [Set.mem_singleton_iff.1 hh]
     exact Subtype.ext hc
-  have hE0 := CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.1 hEel
+  have hE0 := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hEel
   have hE'el : CFSG.IsElementaryAbelian 3 ↥(E.subgroupOf j3P) := by
-    refine CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+    refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · exact Subtype.ext (hE0.1 a.1 ha b.1 hb)
     · exact Subtype.ext (hE0.2 a.1 ha)
   have hE'27 : Nat.card ↥(E.subgroupOf j3P) = 27 := by

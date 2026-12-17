@@ -1,11 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ4FinkCheck
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCore
 public import CFSG.Sporadic.J4.QT2LocMain
-public import CFSG.Sporadic.J4.QT2LocUniqCheck
 public import CFSG.Sporadic.J4.QT2LocHProof
 public import CFSG.Sporadic.J4.QT2LocCntProofBase
+import Certificates.Kernel.J4Q.C4010
+public import Certificates.Certificate15039
+public import Certificates.Certificate15040
 
 public section
 
@@ -120,7 +121,7 @@ theorem card_Eg_inf_centralizer_le
 
 theorem c2_facts {v : ℕ} (hv : v ∈ tMasks) (hv1 : v ≠ 1) :
     ∃ w ∈ c2Words, (∀ l ∈ w, l ∈ letters) ∧ actWord w 1 = 1 ∧ v ^^^ actWord w v ∈ zMasks := by
-  have h := fink_c2Check
+  have h := Certificates.certificate15040
   unfold chkFinkC2 at h
   rw [Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true, List.all_eq_true,
     List.all_eq_true] at h
@@ -168,7 +169,7 @@ theorem false_of_twoB
   have hME4 : 4 ≤ Nat.card ↥(M ⊓ Eg uJ 11) := by
     by_cases hPE : P ≤ Eg uJ 11
     · exact hP4.trans (card_le_of_le (le_inf hP.le hPE))
-    · obtain ⟨t, htP, htE⟩ := IsConcreteLE.not_le_iff_exists.mp hPE
+    · obtain ⟨t, htP, htE⟩ := not_le_iff_exists_mem_notMem.mp hPE
       have htM : t ∈ M := hP.le htP
       have htH : t ∈ Hj := hCH t (hMy htM)
       have hle := card_le_card_inf_centralizer_mul (N := M ⊓ Eg uJ 11)
@@ -193,7 +194,7 @@ theorem false_of_twoB
     have hord : orderOf (eta uJ 11 1) = 2 := orderOf_eq_prime (by rw [sq]; exact hy2) hy1
     rw [Nat.card_zpowers, hord] at h1
     omega
-  obtain ⟨m, hmME, hmz⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨m, hmME, hmz⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨v, hv, rfl⟩ := (mem_Eg_iff hel).1 (mem_inf.mp hmME).2
   have hv0 : v ≠ 0 := by
     rintro rfl
@@ -206,7 +207,7 @@ theorem false_of_twoB
     intro c hc hcME
     obtain ⟨g, -, hg⟩ := exists_conj_eta_three hM hc
     exact hP2A _ (hMEP hcME) g hg
-  rcases mask_cover v hvlt with h0 | hT | hZ
+  rcases CertificateChecks.KernelJ4Q.c4010 v hvlt with h0 | hT | hZ
   · exact hv0 h0
   · obtain ⟨w, -, hlet, hw1, hwz⟩ := c2_facts hT hv1
     have hconj := fun d => word_conj XJ act w (fun l hl d => hX_all hM (hlet l hl) d) d

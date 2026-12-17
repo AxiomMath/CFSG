@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinModel
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
 public import CFSG.ClassicalInvolution.Q3.Q3PBranch
 public import CFSG.ClassicalInvolution.Q3.Q3WStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

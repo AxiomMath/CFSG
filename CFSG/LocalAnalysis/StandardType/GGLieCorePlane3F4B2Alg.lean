@@ -27,53 +27,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType
 open CFSG.Open (StatedLieTag StatedSp)
 open scoped Matrix
 
-private theorem l10lG5_ncard_pair (j : Fin Tag.F4.rank) :
-    ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)).ncard = 2 := by
-  rw [Set.ncard_pair]
-  intro h
-  have := congrFun h j
-  simp at this
-
-private theorem l10lG5_ncard_parabolicRoots_f4LongSupport :
-    (parabolicRoots Tag.F4 f4LongSupport).ncard = 6 := by
-  have hnone : none ∉ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) := by
-    decide +kernel
-  have hCJ : ∀ j : Fin Tag.F4.rank,
-      some j ∈ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) ↔ j ∈ f4LongSupport := by
-    intro j; rw [mem_f4LongSupport]; revert j; decide +kernel
-  have hroots : kacF4.rootsOf (↑({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :
-      Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 f4LongSupport :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LongSupport) hnone hCJ
-  have hθ : kacF4.θ = ![2, 3, 4, 2] := rfl
-  calc (parabolicRoots Tag.F4 f4LongSupport).ncard
-      = (kacF4.rootsOf (↑({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :
-          Set (Option (Fin Tag.F4.rank)))).ncard := by rw [hroots]
-    _ = kacCount Tag.F4 kacF4.θ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :=
-        ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = kacCount Tag.F4 ![2, 3, 4, 2]
-        ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) := by rw [hθ]
-    _ = 6 := by decide +kernel
-
-private theorem l10lG5_ncard_parabolicRoots_f4ShortSupport :
-    (parabolicRoots Tag.F4 f4ShortSupport).ncard = 6 := by
-  have hnone : none ∉ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by
-    decide +kernel
-  have hCJ : ∀ j : Fin Tag.F4.rank,
-      some j ∈ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) ↔ j ∈ f4ShortSupport := by
-    intro j; rw [mem_f4ShortSupport]; revert j; decide +kernel
-  have hroots : kacF4.rootsOf (↑({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :
-      Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 f4ShortSupport :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4ShortSupport) hnone hCJ
-  have hθ : kacF4.θ = ![2, 3, 4, 2] := rfl
-  calc (parabolicRoots Tag.F4 f4ShortSupport).ncard
-      = (kacF4.rootsOf (↑({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :
-          Set (Option (Fin Tag.F4.rank)))).ncard := by rw [hroots]
-    _ = kacCount Tag.F4 kacF4.θ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :=
-        ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = kacCount Tag.F4 ![2, 3, 4, 2]
-        ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by rw [hθ]
-    _ = 6 := by decide +kernel
-
 private theorem l10lG5_shape_b2
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {D : LangDatum Tag.F4 L}
     {ρ : Equiv.Perm (Fin Tag.F4.rank → ℤ)} {a₁ a₂ : Fin Tag.F4.rank → Lˣ}
@@ -83,8 +36,8 @@ private theorem l10lG5_shape_b2
       (componentRoots (jointChar a₁ a₂) i).ncard = 8) :
     ∃ w : WeylGroup Tag.F4,
       componentRoots (jointChar a₁ a₂) i = (fun α => w • α) '' b2LeviRoots := by
-  have ha : ∀ j, a₁ j ^ 3 = 1 := pow_eq_one_of_rootDiagUnit_pow (a := a₁) h.pow₁
-  have hd : ∀ j, a₂ j ^ 3 = 1 := pow_eq_one_of_rootDiagUnit_pow (a := a₂) h.pow₂
+  have ha : ∀ j, a₁ j ^ 3 = 1 := LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) h.pow₁
+  have hd : ∀ j, a₂ j ^ 3 = 1 := LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) h.pow₂
   have hne : rootDiagUnit Tag.F4 a₁ ≠ 1 ∨ rootDiagUnit Tag.F4 a₂ ≠ 1 := by
     by_contra hc
     push Not at hc
@@ -104,17 +57,17 @@ private theorem l10lG5_shape_b2
   · exfalso
     have h8 := hshape.2
     rw [hj, ncard_image_smul] at h8
-    rw [l10lG5_ncard_pair j] at h8
+    rw [RCKRP.spB2_ncard_pair j] at h8
     omega
   · exfalso
     have h8 := hshape.2
     rw [hlong, ncard_image_smul] at h8
-    rw [l10lG5_ncard_parabolicRoots_f4LongSupport] at h8
+    rw [F4ExplicitPos.FiveToralKernel.ncard_long] at h8
     omega
   · exfalso
     have h8 := hshape.2
     rw [hshort, ncard_image_smul] at h8
-    rw [l10lG5_ncard_parabolicRoots_f4ShortSupport] at h8
+    rw [F4ExplicitPos.FiveToralKernel.ncard_short] at h8
     omega
   · exact ⟨w, hb2⟩
   · exfalso

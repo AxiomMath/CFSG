@@ -5,6 +5,7 @@ public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Vol2.Ch10SecABasicCent
 public import CFSG.Quasithin.Vol2.Ch10StatementsB
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem inf_centralizer_le_pCoreOf (h37 : Vol2Native.A37ForSQTKCat)
       exact Subgroup.mem_top _
     obtain ⟨d, hd, hdx⟩ := hx'
     refine ⟨d, hd, ?_⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf,
+    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at hdx
     simpa using hdx
   apply hne
@@ -65,14 +66,8 @@ omit [Finite G] in
 theorem card_quot_dvd_card_autOn {L W : Subgroup G} (hLW : L ≤ Subgroup.normalizer (W : Set G))
     (hC : L ⊓ Subgroup.centralizer (W : Set G) ≤ pCoreOf 2 L) :
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ∣ Nat.card ↥(autOn L W) := by
-  rw [card_autOn_eq_index hLW, ← Subgroup.index, ← subgroupOf_pCoreOf]
+  rw [card_autOn_eq_index hLW, ← Subgroup.index, ← subgroupOf_pCoreOf_eq]
   exact Subgroup.index_dvd_of_le (Subgroup.subgroupOf_mono L hC)
-
-omit [Finite G] in
-theorem card_SL_two (K : Type) [Field K] [Fintype K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Fintype.card K * (Fintype.card K ^ 2 - 1) :=
-  (Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).toEquiv).trans
-    (card_statedSL_two K)
 
 omit [Finite G] in
 theorem lBarL32_of_shape_dvd {L : Subgroup G} (hsh : Shape701 L)
@@ -81,7 +76,7 @@ theorem lBarL32_of_shape_dvd {L : Subgroup G} (hsh : Shape701 L)
   · exfalso
     have := Fintype.ofFinite K
     have hK' : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hK]
-    rw [Nat.card_congr e.toEquiv, card_SL_two, hK'] at hdvd
+    rw [Nat.card_congr e.toEquiv, card_sl_two_of_fintype, hK'] at hdvd
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     rcases Nat.lt_or_ge n 3 with h3 | h3
     · obtain rfl : n = 2 := by omega

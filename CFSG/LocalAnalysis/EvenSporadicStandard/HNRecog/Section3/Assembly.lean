@@ -10,27 +10,26 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.A8Pi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.GzOrbit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.GzClass
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Main
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.Y4a
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.Gz9
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.StructGz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.StructX
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.TableIII
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.Parity
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.TableIV
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.Perp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.TableV
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Main
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.S7
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.SixA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.TableVI
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVIIProof.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.LinesProof.Main
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.OddInv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.FiveCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.Five
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Step.Order
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Segev28Proof
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Gz9.Main
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvProof.Main
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpMain
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.S7Proof.Main
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SixAProof.Main
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGzProof.Main
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.Main
 
 public section
 
@@ -46,21 +45,21 @@ theorem f5Local_of_isF5Type_of_inputs (hI : TwoHSInterface) (hS : SuborbitFacts)
   have iGzOrbit := gzOrbitInput_holds
   have iGzClass := gzClassInput_holds
   have iGzNo := @gzNo_of_hyps
-  have iY4a := y4aInput_holds
-  have iGz9 := gz9Input_holds
-  have iStructGz := structGzInput_holds
+  have iY4a := y4a_of_hyps
+  have iGz9 := gz9_of_hyps
+  have iStructGz := structGz_of_hyps
   have iStructX := structXInput_holds
-  have iTableIII := tableIIIInput_holds
+  have iTableIII := tableIII_of_hyps
   have iTableIV := tableIVInput_holds
-  have iPerp := perpInput_holds
+  have iPerp := perp_of_hyps
   have iTableV := tableVInput_holds
   have iFourB := @fourB_of_hyps
-  have iS7 := @s7Input_holds
-  have iSixA := @sixAInput_holds
+  have iS7 := @s7_of_hyps
+  have iSixA := @sixA_of_hyps
   have iTableVI := tableVIInput_holds
   have iTableVII := @tableVII_of_hyps
   have iLines := @lines_of_hyps
-  have iOddInv := @oddInvInput_holds
+  have iOddInv := @oddInv_of_hyps
   have iGamma := @gamma_of_hyps
   have hF1 : Vert Fusion1Facts a z := fun x w hx hw =>
     fusion1_of_isF5Type hI hS hC (isF5Type_of_isConj h hx hw)

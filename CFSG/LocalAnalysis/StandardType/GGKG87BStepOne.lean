@@ -17,12 +17,10 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04F
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 import CFSG.Quasithin.Background.B216Quotient
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.F2Equiv
 import CFSG.Quasithin.Background.G2Relaxed
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 import CFSG.Quasithin.EmptyFaithful.S14117Rank
 import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -33,6 +31,7 @@ import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -43,36 +42,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.RankThree.Chevalley
 
 namespace KG87B
-
-open CFSG.LocalAnalysis.GLTheoremA in
-private theorem inner_of_inndiag_comm_fieldActor
-    {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type}
-    [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K)
-    (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) (h3 : 3 ∣ ℓ ^ f + 1) {η : K ≃+* K} (hη : orderOf η = 3)
-    {δ : MulAut (twistedE6RootGroup K σ)} (hδ : δ ∈ twistedE6Inn K σ ⊔ twistedE6Diag K σ)
-    (hcomm : δ * fieldActor σ η = fieldActor σ η * δ) : δ ∈ twistedE6Inn K σ := by
-  classical
-  have hσ2 : σ ^ 2 = 1 := by
-    obtain ⟨σ', hσ', hord, -⟩ := finite_graph_field_parameter_fields TwistTag.E6 hℓ hf K hK
-    have hσσ' : σ' = σ := RingEquiv.ext fun c => by rw [hσ', hσ]
-    rw [hσσ'] at hord
-    rw [← pow_orderOf_eq_one σ, hord]
-    rfl
-  have hσσ : ∀ c, σ (σ c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
-  have h3K : 3 ∣ Nat.card K - 1 := by
-    have hq : ℓ ^ f % 3 = 2 := by omega
-    have h1 : (ℓ ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-    rw [hK]
-    omega
-  have hT' := YS04E6F.exists_cube_of_fixed η hη h3K
-  obtain ⟨g, u, hδ'⟩ := (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.mem_twJ_iff σ).1 hδ
-  rw [hδ'] at hcomm
-  have hmat := YS04E6F.eq_of_comm_tw σ η hcomm
-  have hdC := YS04E6F.rootDiagUnit_mem_adjointGroup_of_twist η (YS04E6F.hcube_E6 η hT')
-    (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.twistedE6RootGroup_le σ g.2) _ hmat
-  rw [hδ']
-  exact YS04E6F.mem_inner_of_diag_mem σ hσσ g u hdC
 
 private theorem mem_range_conj_model
     {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -116,7 +85,7 @@ private theorem mem_range_conj_model
     rw [← hfΨ, ← map_mul, ← map_mul, hφf]
   have hinn : Ψ φ ∈ twistedE6Inn K σ := by
     by_cases h3 : 3 ∣ 2 ^ n + 1
-    · exact inner_of_inndiag_comm_fieldActor Nat.prime_two hn hK σ hσ h3 hηo hmem hcomm
+    · exact mem_inn_of_comm_fieldActor_kg87bRat Nat.prime_two hn hK σ hσ h3 hηo hmem hcomm
     · have h0 : ¬ 3 ∣ 2 ^ n := fun h => by
         have := Nat.le_of_dvd (by norm_num) (Nat.prime_three.dvd_of_dvd_pow h)
         omega
@@ -126,7 +95,7 @@ private theorem mem_range_conj_model
   obtain ⟨c, hc⟩ := hinn
   refine ⟨(centerQuotEquivOfBot hZ).symm c, Ψ.injective ?_⟩
   calc Ψ (MulAut.conj ((centerQuotEquivOfBot hZ).symm c)) = MulAut.conj c := by
-        rw [hΨ, CFSG.mulAut_congr_conj, MulEquiv.apply_symm_apply]
+        rw [hΨ, congr_conj_eq, MulEquiv.apply_symm_apply]
     _ = Ψ φ := hc
 
 private theorem mem_range_conj_on

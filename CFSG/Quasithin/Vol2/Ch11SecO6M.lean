@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -104,14 +106,14 @@ theorem exists_zpow_of_comm
       rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, SubgroupClass.coe_pow,
         SubgroupClass.coe_pow]
       exact Subgroup.mul_mem _ (Subgroup.pow_mem _ hvH m) (Subgroup.pow_mem _ hwH n)
-    have htop := CFSG.lemma_1_7_a (R := ↥P) (p := r) _ hsup
+    have htop := frattini_nongenerating_of_isPGroup (R := ↥P) (p := r) _ hsup
     intro d hd
     have h1 : (⟨d, hd⟩ : ↥P) ∈ H.subgroupOf P := by
       rw [htop]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp h1
   have hvw : Commute v w := hab v hvP w hwP
-  obtain ⟨a, b, hσv⟩ := exists_zpow_of_mem_closure_pair hvw (hPH _ (map_mem_pCore r σ hvP))
+  obtain ⟨a, b, hσv⟩ := m42_closure_pair_zpow hvw (hPH _ (map_mem_pCore r σ hvP))
   let K : Subgroup X :=
     { carrier := {d | d ∈ P ∧ σ d = d ^ a * (x * d * x⁻¹) ^ b}
       mul_mem' := fun {d e} hd he => by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.F112Crit.RigidLocal
 public import CFSG.Quasithin.Recognition.F112Crit.BenderCartan
 public import CFSG.Quasithin.Recognition.F112Crit.CoprimeCentralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,7 +95,7 @@ theorem le_sup_ballStab_of_rigidAt {μ δ : CosetGeom G₀ G₁ G₂} {L U Q : S
     rw [hc]
     exact CosetGeom.mem_stab_of_smul_eq h
   have hcH : c ∈ Q ⊔ (U ⊔ ballStab 1 μ) :=
-    hc ▸ mul_mem (mem_sup_right (mem_sup_left (inv_mem hu))) (mem_sup_left hg)
+    hc ▸ mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (inv_mem hu))) (Subgroup.mem_sup_left hg)
   have hcd : ∀ d ∈ L ⊓ stab δ ⊓ stab δ', c * d * c⁻¹ * d⁻¹ ∈ ballStab 1 μ := by
     intro d hd
     obtain ⟨hd1, hdδ'⟩ := mem_inf.mp hd
@@ -104,8 +105,8 @@ theorem le_sup_ballStab_of_rigidAt {μ δ : CosetGeom G₀ G₁ G₂} {L U Q : S
     have hdH : ∀ x ∈ Q ⊔ (U ⊔ ballStab 1 μ), d * x * d⁻¹ ∈ Q ⊔ (U ⊔ ballStab 1 μ) := by
       have hle : Q ⊔ (U ⊔ ballStab 1 μ) ≤
           (Q ⊔ (U ⊔ ballStab 1 μ)).comap (MulAut.conj d).toMonoidHom :=
-        sup_le (fun x hx => mem_comap.mpr (mem_sup_left ((mem_normalizer_iff.mp hdQ x).mp hx)))
-          (fun x hx => mem_comap.mpr (mem_sup_right ((mem_normalizer_iff.mp hdM x).mp hx)))
+        sup_le (fun x hx => mem_comap.mpr (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hdQ x).mp hx)))
+          (fun x hx => mem_comap.mpr (Subgroup.mem_sup_right ((mem_normalizer_iff.mp hdM x).mp hx)))
       exact fun x hx => mem_comap.mp (hle hx)
     have hkH : c * d * c⁻¹ * d⁻¹ ∈ Q ⊔ (U ⊔ ballStab 1 μ) := by
       have e : c * d * c⁻¹ * d⁻¹ = c * (d * c⁻¹ * d⁻¹) := by group
@@ -121,7 +122,7 @@ theorem le_sup_ballStab_of_rigidAt {μ δ : CosetGeom G₀ G₁ G₂} {L U Q : S
     hrig c (mem_inf.mpr ⟨mem_inf.mpr ⟨hcμ, hcδ⟩, hcδ'⟩) ⟨m, hm c hcH⟩ hcd
   have e : g = (u : G) * c := by rw [hc]; group
   rw [e]
-  exact mul_mem (mem_sup_left hu) (mem_sup_right hcB)
+  exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hcB)
 
 omit [Finite G] in
 theorem mem_ballStab_of_le_sup {μ δ : CosetGeom G₀ G₁ G₂} {U Q : Subgroup G}

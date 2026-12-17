@@ -14,16 +14,6 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 omit [Finite G] in
-theorem conj_mem_autOn {V L : Subgroup G} {z : G} (hzN : z ∈ Subgroup.normalizer (V : Set G))
-    (hzL : z ∈ Subgroup.normalizer (L : Set G)) {φ : MulAut ↥V} (hφ : φ ∈ autOn L V) :
-    conjAct V ⟨z, hzN⟩ * φ * (conjAct V ⟨z, hzN⟩)⁻¹ ∈ autOn L V := by
-  obtain ⟨ℓ, hℓL, rfl⟩ := SecA.mem_autOn_iff'.mp hφ
-  refine SecA.mem_autOn_iff'.mpr ⟨⟨z, hzN⟩ * ℓ * ⟨z, hzN⟩⁻¹, ?_, ?_⟩
-  · have := (Subgroup.mem_normalizer_iff.mp hzL _).mp hℓL
-    simpa using this
-  · rw [map_mul, map_mul, map_inv]
-
-omit [Finite G] in
 theorem commutator_fix_of_torus [IsMulCommutative ↥(fsuUL T L I)] {F : Type} [Field F]
     [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 3 ≤ n) (c : SecA.NatCoord T L I F)
     {z : G} (hzN : z ∈ Subgroup.normalizer (fsuUL T L I : Set G))
@@ -44,10 +34,10 @@ theorem commutator_fix_of_torus [IsMulCommutative ↥(fsuUL T L I)] {F : Type} [
       autOn L V := by
     apply le_antisymm
     · rintro _ ⟨φ, hφ, rfl⟩
-      exact conj_mem_autOn hzN hzL hφ
+      exact Sec77.conj_mem_autOn hzN hzL hφ
     · intro φ hφ
       refine ⟨A⁻¹ * φ * A, ?_, ?_⟩
-      · have h := conj_mem_autOn hzN' hzL' hφ
+      · have h := Sec77.conj_mem_autOn hzN' hzL' hφ
         rwa [← hAinv, inv_inv] at h
       · change A * (A⁻¹ * φ * A) * A⁻¹ = φ
         group
@@ -103,7 +93,7 @@ theorem commutator_fix_of_torus [IsMulCommutative ↥(fsuUL T L I)] {F : Type} [
     have e : α = (MulAut.conj x⁻¹)⁻¹ * β * MulAut.conj x⁻¹ := by rw [hβ]; group
     rw [e, hβ1, mul_one, inv_mul_cancel]
   intro l hl w hw
-  have hlN : l ∈ Subgroup.normalizer (V : Set G) := le_normalizer_fsuUL T L I hl
+  have hlN : l ∈ Subgroup.normalizer (V : Set G) := Ch10Reselect.L_le_normalizer_fsuUL T L I hl
   have hAl : conjAct V ⟨l, hlN⟩ ∈ autOn L V := SecA.mem_autOn_iff'.mpr ⟨_, hl, rfl⟩
   have h1 := hkey (c.eρ.symm ⟨_, hAl⟩)
   rw [hα1, MulAut.one_apply, MulEquiv.apply_symm_apply] at h1
@@ -117,7 +107,7 @@ theorem commutator_fix_of_torus [IsMulCommutative ↥(fsuUL T L I)] {F : Type} [
       rfl
     rw [e, ← h1, mul_inv_cancel]
   have h3 := congrArg (fun f : MulAut ↥V => ((f ⟨w, hw⟩ : ↥V) : G)) h2
-  simp only [SecA.coe_conjAct_apply', MulAut.one_apply] at h3
+  simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h3
   exact h3
 
 theorem mem_centralizer_of_fix (h37 : Vol2Native.A37ForSQTKCat)

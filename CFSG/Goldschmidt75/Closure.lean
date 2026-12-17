@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt75.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,9 +93,9 @@ theorem normalizer_le_normalizer_inf [Finite G] (hS : fusionStronglyClosed (S : 
     {Q : Subgroup G} (hQ : Q ≤ P) :
     normalizer (Q : Set G) ≤ normalizer ((S ⊓ Q : Subgroup G) : Set G) := by
   intro h hh
-  apply mem_normalizer_of_conjSub_eq
+  apply ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq
   have hQh : conjSub h Q = Q := by
-    have := conjSub_eq_of_mem_normalizer ((normalizer (Q : Set G)).inv_mem hh)
+    have := G2.conjSub_eq_of_mem_normalizer ((normalizer (Q : Set G)).inv_mem hh)
     have e : conjSub h (conjSub h⁻¹ Q) = Q := by
       rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
     rw [this] at e
@@ -132,22 +133,6 @@ theorem exists_mem_center [Finite G] [Fact p.Prime] (hSP : S ≤ P)
   have := mem_center_iff.mp (mem_inf.1 z.2).2 ⟨y, hy⟩
   exact congrArg Subtype.val this
 
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {S S₀ : Subgroup G} (hle : S₀ ≤ S)
-    {s : S} (hs : s ∈ normalizer ((S₀.subgroupOf S : Subgroup S) : Set S)) :
-    (s : G) ∈ normalizer (S₀ : Set G) := by
-  rw [mem_normalizer_iff] at hs ⊢
-  intro x
-  by_cases hx : x ∈ S
-  · have := hs ⟨x, hx⟩
-    simpa [mem_subgroupOf] using this
-  · have h1 : x ∉ S₀ := fun h => hx (hle h)
-    have h2 : (s : G) * x * (s : G)⁻¹ ∉ S₀ := by
-      intro h
-      apply hx
-      have := S.mul_mem (S.mul_mem (S.inv_mem s.2) (hle h)) s.2
-      simpa [mul_assoc] using this
-    exact iff_of_false h1 h2
-
 theorem lt_inf_normalizer [Finite G] [Fact p.Prime] {S S₀ : Subgroup G} (hSp : IsPGroup p S)
     (hlt : S₀ < S) : S₀ < S ⊓ normalizer (S₀ : Set G) := by
   have : Group.IsNilpotent S := hSp.isNilpotent
@@ -157,15 +142,12 @@ theorem lt_inf_normalizer [Finite G] [Fact p.Prime] {S S₀ : Subgroup G} (hSp :
     intro h
     rw [subgroupOf_eq_top] at h
     exact hlt.not_ge h
-  obtain ⟨s, hs, hsn⟩ := IsConcreteLE.exists_of_lt (hnc _ hH)
+  obtain ⟨s, hs, hsn⟩ := exists_mem_notMem_of_lt (hnc _ hH)
   refine lt_of_le_of_ne (le_inf hlt.le Subgroup.le_normalizer) fun heq => hsn ?_
   have hsG : (s : G) ∈ S ⊓ normalizer (S₀ : Set G) :=
-    ⟨s.2, mem_normalizer_of_mem_normalizer_subgroupOf hlt.le hs⟩
+    ⟨s.2, GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hlt.le hs⟩
   rw [← heq] at hsG
   exact hsG
-
-theorem conjSub_mono {g : G} {A B : Subgroup G} (h : A ≤ B) : conjSub g A ≤ conjSub g B :=
-  Subgroup.map_mono h
 
 theorem card_le_of_isPGroup [Finite G] [Fact p.Prime] {H K : Subgroup G} (hHK : H ≤ K)
     (hH : IsPGroup p H) : Nat.card H ≤ p ^ (Nat.card K).factorization p := by
@@ -199,16 +181,16 @@ theorem exists_conj_fullyNormalized [Finite G] [Fact p.Prime] (hSP : S ≤ P)
   obtain ⟨Q, hQ⟩ := (R.isPGroup.map N.subtype).exists_le_sylow
   obtain ⟨y, hy⟩ := exists_conjSub_eq P Q
   have hAR : A ≤ RG := fun a ha => ⟨⟨a, ha.2⟩, hR (by simpa [mem_subgroupOf] using ha), rfl⟩
-  have hRP : conjSub y RG ≤ P := hy ▸ conjSub_mono hQ
+  have hRP : conjSub y RG ≤ P := hy ▸ G310.conjSub_mono hQ
   have hS₀A : S₀ ≤ A := le_inf (hS₀.trans hSP) Subgroup.le_normalizer
-  refine ⟨y, (conjSub_mono hAR).trans hRP,
-    conjSub_le P hS hS₀ ((conjSub_mono (hS₀A.trans hAR)).trans hRP), ?_⟩
+  refine ⟨y, (G310.conjSub_mono hAR).trans hRP,
+    conjSub_le P hS hS₀ ((G310.conjSub_mono (hS₀A.trans hAR)).trans hRP), ?_⟩
   unfold FullyNormalized
   rw [normalizer_conjSub, card_conjSub]
   refine le_antisymm ((card_le_of_isPGroup (K := conjSub y N) inf_le_right
     (P.isPGroup.to_le inf_le_left)).trans_eq (by rw [card_conjSub])) ?_
   have hRN : conjSub y RG ≤ (P : Subgroup G) ⊓ conjSub y N :=
-    le_inf hRP (conjSub_mono (Subgroup.map_subtype_le _))
+    le_inf hRP (G310.conjSub_mono (Subgroup.map_subtype_le _))
   calc p ^ (Nat.card N).factorization p = Nat.card R := (Sylow.card_eq_multiplicity R).symm
     _ = Nat.card RG := (Nat.card_congr
         ((R : Subgroup N).equivMapOfInjective _ N.subtype_injective).toEquiv)

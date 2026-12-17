@@ -27,7 +27,7 @@ theorem stmt10_1_0C_of (h326 : Stmt3_2_6C) (hnFF : AS_p696_notFF) : Stmt10_1_0C 
       · rw [SecA.card_fsuV_of_omegaPlus hn] at hV
         have := Nat.pow_right_injective (le_refl 2) hV
         omega
-      · rw [SecA.card_fsuV_of_l3Wreath hw] at hV
+      · rw [H13.card_fsuV_wreath hw] at hV
         norm_num at hV
     · have hA := SecA.card_autOn_of_orth hOrth
       rcases hrow with ⟨n, hn⟩ | hw

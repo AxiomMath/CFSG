@@ -342,7 +342,7 @@ private theorem involution_mem_factor_of_odd
   have hzpowNM : Subgroup.zpowers z ≤ NM :=
     Subgroup.zpowers_le.mpr hzNM
   have hzpow2 : IsPGroup 2 (Subgroup.zpowers z) :=
-    isPGroup_two_zpowers_of_isInvolution hzInv
+    isPGroup_zpowers_of_involution hzInv
   have hzpowS : Subgroup.zpowers z ≤ S :=
     hlocal.two_subgroup_le_of_odd hNDNM hNDodd hzpowNM hzpow2
   exact hzpowS (Subgroup.mem_zpowers z)

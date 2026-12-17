@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16h_finite_mulAut [Finite W] : Finite (MulAut W) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut W => (f : W → W))
-    (fun f g h => MulEquiv.ext (congrFun h))
 
 private theorem s16h_eq_of_subnormal_of_quasisimple {A L K : Subgroup (MulAut W)}
     (hLq : CFSG.Open.IsQuasisimple ↥L) (hKsn : CFSG.Open.IsSubnormal K A)
@@ -38,7 +35,7 @@ theorem s16h_H5_not_pgroup [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
   classical
   obtain ⟨p, hp, hLp, hcomm, -⟩ := h
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut W) := s16h_finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   have hLne : L ≠ ⊥ := by
     intro hbot
     exact hcomm (by rw [hbot, Subgroup.commutator_bot_left])
@@ -71,7 +68,7 @@ theorem s16h_H5_not_tensor [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
     s16h_eq_of_subnormal_of_quasisimple hc.comp.2.2 hKA.2.1 hc.comp.1 hKA.2.2 hKleL hKne
   have hKg_le_K : K.map (MulAut.conj g).toMonoidHom ≤ K := by
     simpa only [← hKL] using hKg_le_L
-  have : Finite (MulAut W) := s16h_finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   have hcard : Nat.card ↥(K.map (MulAut.conj g).toMonoidHom) = Nat.card ↥K :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   have hKgeq : K.map (MulAut.conj g).toMonoidHom = K :=

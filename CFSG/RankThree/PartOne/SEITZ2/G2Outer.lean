@@ -151,7 +151,7 @@ theorem fieldAutData_G2 (hpair : SubfieldPairG2) {p f : ℕ} (hp : p.Prime) (hp5
     (hf : 2 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ f) :
     FieldAutData (adjointGroup .G2 K) p := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact p.Prime := ⟨hp⟩
   refine fieldAutData_of_standard (MulAut.conj : adjointGroup .G2 K →* MulAut _).range
     {g | ∃ σ : K ≃+* K, orderOf σ = p ∧ g = entrywiseAdjointAut .G2 σ} ?_ ?_ ?_ ?_ ?_
@@ -200,3 +200,43 @@ theorem extSeitzAtOuter_G2_of_pair (hpair : SubfieldPairG2) {q : TauCeti.PrimePo
 end Index
 
 end CFSG.RankThree.PartOne.SEITZ2
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open CFSG.RankThree.PartOne.CTP
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.SEITZ2
+
+public theorem g2Fixed_le_closure {K : Type} [Field K] [Finite K] (σ : K ≃+* K) :
+    g2Fixed σ ≤ Subgroup.closure {x : adjointGroup .G2 K |
+      entrywiseAdjointAut .G2 σ x = x ∧ x ^ ringChar K = 1} := by
+  have hchar : ringChar (fixSubfield σ) = ringChar K := by
+    have : CharP (fixSubfield σ) (ringChar K) := inferInstance
+    exact ringChar.eq _ _
+  intro y hy
+  have hz : g2FixedEquiv σ ⟨y, hy⟩ ∈ Subgroup.closure {z : adjointGroup .G2 (fixSubfield σ) |
+      z ^ ringChar (fixSubfield σ) = 1} := by
+    rw [closure_pow_ringChar_adjointGroup]
+    exact Subgroup.mem_top _
+  have h1 : (⟨y, hy⟩ : ↥(g2Fixed σ)) ∈ (Subgroup.closure {z : adjointGroup .G2 (fixSubfield σ) |
+      z ^ ringChar (fixSubfield σ) = 1}).map (g2FixedEquiv σ).symm.toMonoidHom := ⟨_, hz, by simp⟩
+  rw [MonoidHom.map_closure] at h1
+  have h2 := Subgroup.mem_map_of_mem (g2Fixed σ).subtype h1
+  rw [MonoidHom.map_closure] at h2
+  refine Subgroup.closure_mono ?_ h2
+  rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
+  refine ⟨?_, ?_⟩
+  · have hmem : (((g2FixedEquiv σ).symm z : ↥(g2Fixed σ)) : adjointGroup .G2 K) ∈
+        fixedSubgroup (entrywiseAdjointAut .G2 σ) := by
+      rw [fixedSubgroup_entrywise_eq]
+      exact ((g2FixedEquiv σ).symm z).2
+    exact hmem
+  · have hz' : z ^ ringChar K = 1 := by rw [← hchar]; exact hz
+    simp only [MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
+    rw [← Subgroup.coe_pow, ← map_pow, hz', map_one, Subgroup.coe_one]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L1110Q8
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,65 +11,22 @@ open Subgroup
 
 variable {E : Type} [Group E] {z : E} {Q1 Q2 : Subgroup E}
 
-private lemma sq_eq_one_of_mem_zpowers {x : E} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x * x = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_left hz
-  have hpow : (z ^ k)⁻¹ = z ^ k := by rw [← inv_zpow z k, hzinv]
-  calc z ^ k * z ^ k = z ^ k * (z ^ k)⁻¹ := by rw [hpow]
-    _ = 1 := mul_inv_cancel _
-
-private lemma zpow_eq_one_or_eq_z (hz : z * z = 1) (k : ℤ) : z ^ k = 1 ∨ z ^ k = z := by
-  have hz2 : z ^ (2 : ℤ) = 1 := by
-    show z ^ ((2 : ℕ) : ℤ) = 1
-    rw [zpow_natCast, pow_two, hz]
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, hz2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, hz2, one_zpow, one_mul, zpow_one]
-
-private lemma mem_zpowers_eq_one_or_eq_z (hz : z * z = 1) {x : E} (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact zpow_eq_one_or_eq_z hz k
-
 private lemma natCard_zpowers_eq_two (P : Sec11Q8Pair z Q1 Q2) : Nat.card (zpowers z) = 2 := by
   have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact P.z_sq
   have h : orderOf z = 2 := orderOf_eq_prime hz2 P.z_ne
   rw [Nat.card_zpowers, h]
 
-private lemma exists_notMem_zpowers₁ (P : Sec11Q8Pair z Q1 Q2) :
-    ∃ a ∈ Q1, a ∉ zpowers z := by
-  by_contra h
-  push Not at h
-  have hle : Q1 ≤ zpowers z := fun a ha => h a ha
-  have : Finite ↥(zpowers z) := by
-    apply Nat.finite_of_card_ne_zero
-    rw [natCard_zpowers_eq_two P]
-    norm_num
-  have hcard : Nat.card ↥Q1 ≤ Nat.card ↥(zpowers z) := Subgroup.card_le_of_le hle
-  rw [P.card1, natCard_zpowers_eq_two P] at hcard
-  exact absurd hcard (by norm_num)
-
-private lemma sq_eq_z_of_mem₁ (P : Sec11Q8Pair z Q1 Q2) {a : E} (ha : a ∈ Q1)
-    (hna : a ∉ zpowers z) : a * a = z := by
-  have hmem : a * a ∈ zpowers z := (P.elem1 a ha a ha).2
-  rcases mem_zpowers_eq_one_or_eq_z P.z_sq hmem with h1 | hz
-  · exact absurd (P.invol1 a ha h1) hna
-  · exact hz
-
 theorem Sec11Q8Pair.swap_crit (P : Sec11Q8Pair z Q1 Q2) {s : E} (_hsz : s * z * s⁻¹ = z)
     (hs : ∀ a ∈ Q1, s * a * s⁻¹ ∈ Q2) :
     ∃ q ∈ Q1 ⊔ Q2, q * (s * q⁻¹ * s⁻¹) * (q * (s * q⁻¹ * s⁻¹)) = 1 ∧
       q * (s * q⁻¹ * s⁻¹) ∉ zpowers z := by
-  obtain ⟨a, ha1, hna⟩ := exists_notMem_zpowers₁ P
-  have haa : a * a = z := sq_eq_z_of_mem₁ P ha1 hna
+  obtain ⟨a, ha1, hna⟩ := Sec11Q8Pair.exists_outside1 P
+  have haa : a * a = z := Sec11Q8Pair.sq_eq1 P ha1 hna
   let a' := s * a * s⁻¹
   have ha'2 : a' ∈ Q2 := hs a ha1
   have hna' : a' ∉ zpowers z := by
     intro hmem
-    have hsq : a' * a' = 1 := sq_eq_one_of_mem_zpowers P.z_sq hmem
+    have hsq : a' * a' = 1 := mul_self_of_mem_zpowers P.z_sq hmem
     have haa1 : a * a = 1 := by
       have haeq : a = s⁻¹ * a' * s := by
         show a = s⁻¹ * (s * a * s⁻¹) * s
@@ -77,7 +35,7 @@ theorem Sec11Q8Pair.swap_crit (P : Sec11Q8Pair z Q1 Q2) {s : E} (_hsz : s * z * 
       calc (s⁻¹ * a' * s) * (s⁻¹ * a' * s) = s⁻¹ * (a' * a') * s := by group
         _ = 1 := by rw [hsq]; group
     exact P.z_ne (by rw [← haa, haa1])
-  have ha'a' : a' * a' = z := sq_eq_z_of_mem₁ P.symm ha'2 hna'
+  have ha'a' : a' * a' = z := Sec11Q8Pair.sq_eq1 P.symm ha'2 hna'
   have hinv : s * a⁻¹ * s⁻¹ = a'⁻¹ := by
     show s * a⁻¹ * s⁻¹ = (s * a * s⁻¹)⁻¹
     group
@@ -134,8 +92,8 @@ theorem Sec11Q8Pair.double_crit (P : Sec11Q8Pair z Q1 Q2) {s : E} (_hsz : s * z 
       group
     rw [← hcinv]
     exact inv_mem hmem
-  have hc1sq : c1 * c1 = z := sq_eq_z_of_mem₁ P hc1mem hc1
-  have hc2sq : c2 * c2 = z := sq_eq_z_of_mem₁ P.symm hc2mem hc2
+  have hc1sq : c1 * c1 = z := Sec11Q8Pair.sq_eq1 P hc1mem hc1
+  have hc2sq : c2 * c2 = z := Sec11Q8Pair.sq_eq1 P.symm hc2mem hc2
   have hqinv : s * q⁻¹ * s⁻¹ = σ2⁻¹ * σ1⁻¹ := by
     simp only [q]
     calc s * (a1 * a2)⁻¹ * s⁻¹ = (s * a2 * s⁻¹)⁻¹ * (s * a1 * s⁻¹)⁻¹ := by

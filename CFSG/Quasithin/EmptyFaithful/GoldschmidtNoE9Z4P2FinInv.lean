@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,24 +13,6 @@ open CFSG.QuasithinUnique Subgroup
 section Basic
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_mem_of_pow_three {U : Subgroup G} (hU : IsPGroup 2 U) {x : G} (hx : x ∈ U)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hU ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hd : 2 ^ k ∣ 3 := hk ▸ orderOf_dvd_of_pow_eq_one h3
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact absurd ((dvd_pow_self 2 hne).trans hd) (by decide)
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.mp hk
-
-theorem isSylowTwoOf_top_of_sylow [Finite G] (P : Sylow 2 G) : IsSylowTwoOf (P : Subgroup G) ⊤ :=
-  ⟨le_top, P.isPGroup, by
-    rw [show ((P : Subgroup G).subgroupOf ⊤).index = (P : Subgroup G).index from
-      Subgroup.relIndex_top_right _]
-    exact P.not_dvd_index⟩
 
 theorem normalizer_eq_of_conj {U U₀ : Subgroup G} (g : G)
     (hU : U = U₀.map (MulAut.conj g).toMonoidHom) (h0 : normalizer (U₀ : Set G) = U₀) :
@@ -45,30 +29,13 @@ theorem normalizer_eq_of_isSylowTwoOf [Finite G] {U U₀ : Subgroup G} (hU : IsS
 theorem eq_one_of_mem_normalizer_of_pow_three {U : Subgroup G} (hU : IsPGroup 2 U)
     (hN : normalizer (U : Set G) = U) {x : G} (hx : x ∈ normalizer (U : Set G)) (h3 : x ^ 3 = 1) :
     x = 1 :=
-  eq_one_of_mem_of_pow_three hU (hN ▸ hx) h3
+  RankThree.S4Free.eq_one_of_pow_three hU (hN ▸ hx) h3
 
 end Basic
 
 section Prod
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem isPGroup_prod {H : Subgroup A} {K : Subgroup B} (hH : IsPGroup 2 H) (hK : IsPGroup 2 K) :
-    IsPGroup 2 (H.prod K) := by
-  intro x
-  obtain ⟨i, hi⟩ := hH ⟨x.1.1, (Subgroup.mem_prod.1 x.2).1⟩
-  obtain ⟨j, hj⟩ := hK ⟨x.1.2, (Subgroup.mem_prod.1 x.2).2⟩
-  have hi' : x.1.1 ^ 2 ^ i = 1 := congrArg Subtype.val hi
-  have hj' : x.1.2 ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  refine ⟨i + j, Subtype.ext (Prod.ext ?_ ?_)⟩
-  · change x.1.1 ^ 2 ^ (i + j) = 1
-    rw [pow_add, pow_mul, hi', one_pow]
-  · change x.1.2 ^ 2 ^ (i + j) = 1
-    rw [add_comm, pow_add, pow_mul, hj', one_pow]
-
-theorem card_prod (H : Subgroup A) (K : Subgroup B) :
-    Nat.card (H.prod K) = Nat.card H * Nat.card K := by
-  rw [Nat.card_congr (Subgroup.prodEquiv H K).toEquiv, Nat.card_prod]
 
 theorem isSylowTwoOf_map_fst {U : Subgroup (A × B)} (hU : IsSylowTwoOf U ⊤) :
     IsSylowTwoOf (U.map (MonoidHom.fst A B)) ⊤ := by
@@ -95,7 +62,7 @@ theorem eq_prod_map [Finite A] [Finite B] {U : Subgroup (A × B)} (hU : IsSylowT
   have hle : U ≤ (U.map (MonoidHom.fst A B)).prod (U.map (MonoidHom.snd A B)) := fun x hx =>
     Subgroup.mem_prod.2 ⟨⟨x, hx, rfl⟩, ⟨x, hx, rfl⟩⟩
   exact (hU.eq_of_le hle le_top
-    (isPGroup_prod (isSylowTwoOf_map_fst hU).isPGroup (isSylowTwoOf_map_snd hU).isPGroup)).symm
+    (EvenSporadicStandard.Fin76b.isPGroup_prod (isSylowTwoOf_map_fst hU).isPGroup (isSylowTwoOf_map_snd hU).isPGroup)).symm
 
 theorem closure_involutions_prod {H : Subgroup A} {K : Subgroup B}
     (hH : closure {x | x ∈ H ∧ x * x = 1} = H) (hK : closure {x | x ∈ K ∧ x * x = 1} = K) :

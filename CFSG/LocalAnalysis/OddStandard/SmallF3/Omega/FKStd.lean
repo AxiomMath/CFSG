@@ -37,10 +37,6 @@ private theorem fk_congr_conj_eq {G H : Type} [Group G] [Group H] (e : G ≃* H)
       MulAut.congr e τ * MulAut.congr e f * (MulAut.congr e τ)⁻¹ := by
   rw [map_mul, map_mul, map_inv]
 
-private theorem fk_congr_congr_symm {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (α : MulAut H) : MulAut.congr e (MulAut.congr e.symm α) = α :=
-  MulEquiv.ext fun y => by simp [MulAut.congr_apply]
-
 section Std
 
 
@@ -84,7 +80,7 @@ theorem fkStmt_std_of_multNegOne (h : FKMultNegOne) :
     intro p hp
     apply hinner
     refine ⟨β⁻¹ p, ?_⟩
-    rw [← inv_mul_conj_mul, ← hp]
+    rw [← ggOmW6dA_conj_conj, ← hp]
     group
   rcases fk_sq_eq_of_orth hQa ha2 with rfl | rfl
   · refine ⟨β⁻¹, fkOrth ha, ?_, ?_, ?_⟩
@@ -99,7 +95,7 @@ theorem fkStmt_std_of_multNegOne (h : FKMultNegOne) :
       exact hcongr
   · exfalso
     have hK : Nat.card 𝔽₃ = 3 :=
-      CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+      Q3Z.natCard_galoisField_three
     have hcomm := mem_commutator_of_sq_neg_one hK (nondegenerate_polarBilin_quadPlus 4 𝔽₃)
       finrank_d4 ha (fun v => by rw [ha2, neg_one_smul])
     rw [← range_spinAction_quadPlus_eq_commutator (n := 4) (K := 𝔽₃) (by norm_num)] at hcomm

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryHeis
 public import CFSG.LieType.SeitzGeneration.OutdiagPlane
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -11,13 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitaryModel
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
-
-theorem isPrimitiveRoot_three_of_pow_eq_one {z : K} (h3 : z ^ 3 = 1) (h1 : z ≠ 1) :
-    IsPrimitiveRoot z 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := orderOf_eq_prime h3 h1
-  rw [← this]
-  exact IsPrimitiveRoot.orderOf z
 
 theorem bar_mul_inv_eq_one (h : UnitaryFieldData ℓ f K) {s : Kˣ} (hs : h.bar (s : K) * s = 1) :
     h.bar ((s⁻¹ : Kˣ) : K) * ((s⁻¹ : Kˣ) : K) = 1 := by
@@ -53,13 +48,13 @@ theorem pair_of_normalizedU (hcoreI : UnitaryHeisCore) (hcoreO : UnitaryOuterHei
           (Matrix.GeneralLinearGroup.scalar (Fin 3) w * (x * g)) := by rw [hrel]
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) w *
           (Matrix.GeneralLinearGroup.scalar (Fin 3) s⁻¹ * (x * g)) := by
-        rw [← mul_assoc, (commute_scalarGL s⁻¹
+        rw [← mul_assoc, (scalar_commute_n s⁻¹
           (Matrix.GeneralLinearGroup.scalar (Fin 3) w)).eq, mul_assoc]
       _ = _ := by
         congr 1
-        rw [← mul_assoc, ← mul_assoc, (commute_scalarGL s⁻¹ x).eq]
+        rw [← mul_assoc, ← mul_assoc, (scalar_commute_n s⁻¹ x).eq]
   have hy3 : y' ^ 3 = 1 := by
-    rw [hy', Commute.mul_pow (commute_scalarGL s⁻¹ g) 3, ← map_pow, hg3, ← map_mul, ← mul_pow,
+    rw [hy', Commute.mul_pow (scalar_commute_n s⁻¹ g) 3, ← map_pow, hg3, ← map_mul, ← mul_pow,
       inv_mul_cancel, one_pow, map_one]
   have hmat : ∀ {a b : GL (Fin 3) K} {c : Kˣ},
       a * b = Matrix.GeneralLinearGroup.scalar (Fin 3) c * (b * a) →
@@ -76,7 +71,7 @@ theorem pair_of_normalizedU (hcoreI : UnitaryHeisCore) (hcoreO : UnitaryOuterHei
   have hw3K : (w : K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hw3, Units.val_one]
   have hw1K : (w : K) ≠ 1 := fun h' => hw1 (Units.val_eq_one.1 h')
-  have hωK := isPrimitiveRoot_three_of_pow_eq_one hw3K hw1K
+  have hωK := isPrimitiveRoot_of_pow_three hw3K hw1K
   obtain ⟨hn1, hn2, hn3, hn4⟩ := nonScalarGL_lines_of_quasi hrel' (by norm_num) hw1
   have hαN : h.bar (α : K) * α = 1 :=
     bar_mul_eq_one_of_pow_three h hxU (lam := (α : K)) (by
@@ -103,19 +98,19 @@ theorem pair_of_normalizedU (hcoreI : UnitaryHeisCore) (hcoreO : UnitaryOuterHei
       rw [hx₁]
       calc y' * (Matrix.GeneralLinearGroup.scalar (Fin 3) u * x)
           = Matrix.GeneralLinearGroup.scalar (Fin 3) u * (y' * x) := by
-            rw [← mul_assoc, ← (commute_scalarGL u y').eq, mul_assoc]
+            rw [← mul_assoc, ← (scalar_commute_n u y').eq, mul_assoc]
         _ = Matrix.GeneralLinearGroup.scalar (Fin 3) u *
             (Matrix.GeneralLinearGroup.scalar (Fin 3) w * (x * y')) := by rw [hrel']
         _ = Matrix.GeneralLinearGroup.scalar (Fin 3) w *
             (Matrix.GeneralLinearGroup.scalar (Fin 3) u * (x * y')) := by
-            rw [← mul_assoc, (commute_scalarGL u (Matrix.GeneralLinearGroup.scalar (Fin 3) w)).eq,
+            rw [← mul_assoc, (scalar_commute_n u (Matrix.GeneralLinearGroup.scalar (Fin 3) w)).eq,
               mul_assoc]
         _ = _ := by rw [mul_assoc]
     have hxy₁ : (x₁ : Matrix (Fin 3) (Fin 3) K) * y' =
         ((w⁻¹ : Kˣ) : K) • ((y' : Matrix (Fin 3) (Fin 3) K) * x₁) := by
       rw [hmat hrel₁, smul_smul, Units.val_inv_eq_inv_val, inv_mul_cancel₀ w.ne_zero, one_smul]
     have hω' : IsPrimitiveRoot ((w⁻¹ : Kˣ) : K) 3 := by
-      refine isPrimitiveRoot_three_of_pow_eq_one ?_ ?_
+      refine isPrimitiveRoot_of_pow_three ?_ ?_
       · rw [← Units.val_pow_eq_pow_val, inv_pow, hw3, inv_one, Units.val_one]
       · intro h1; exact hw1 (inv_eq_one.1 (Units.val_eq_one.1 h1))
     obtain ⟨hm1, hm2, hm3, hm4⟩ := nonScalarGL_lines_of_quasi hrel₁ (by norm_num) hw1
@@ -163,7 +158,7 @@ theorem exists_pair_closure_planeFixU (hcoreI : UnitaryHeisCore) (hcoreO : Unita
     · exact closure_planeFixU_abelian h hq3 hq (hHU hx) (hHU hy) hxy α.ne_zero β.ne_zero hx3M
         hy3M hind'
   · have hw : ∀ g, Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) ω) g :=
-      fun g => commute_scalarGL ω g
+      fun g => scalar_commute_n ω g
     have hw3 : (Matrix.GeneralLinearGroup.scalar (Fin 3) ω : GL (Fin 3) K) ^ 3 = 1 := by
       rw [← map_pow, hω3, map_one]
     obtain ⟨a, b, s, hs0, hab, hs3⟩ := exists_cube_line hF3 hw hw3 hyx α.ne_zero β.ne_zero hx3M
@@ -172,7 +167,7 @@ theorem exists_pair_closure_planeFixU (hcoreI : UnitaryHeisCore) (hcoreO : Unita
     have hg3 : (x ^ a * y ^ b) ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) (su ^ 3) := by
       apply Units.ext
       rw [hs3, coe_scalarGL, Units.val_pow_eq_pow_val, hsu]
-    have hxc := fun (c : Kˣ) => (commute_scalarGL (F := K) (n := 3) c x).eq
+    have hxc := fun (c : Kˣ) => (scalar_commute_n (F := K) (n := 3) c x).eq
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · simp only [pow_one, pow_zero, mul_one] at hg3
       refine pair_of_normalizedU hcoreI hcoreO h hq3 hq H hHU hH hy hx (w := ω⁻¹) (α := β)

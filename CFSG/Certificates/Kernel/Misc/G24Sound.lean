@@ -6,6 +6,9 @@ import CFSG.Certificates.Kernel.Misc.Spec.F2Blow
 import CFSG.Certificates.Kernel.Misc.Spec.RowsArr
 import CFSG.Certificates.Kernel.Misc.Spec.F3Lanes
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Char
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -81,15 +84,15 @@ theorem kerCheck_eq : kerCheck = kerCheckG liftRows := rfl
 
 open CFSG.KC.Misc.Spec
 
-private theorem asciiK_iff {rs : List (List ℕ)} :
+public theorem asciiK_iff {rs : List (List ℕ)} :
     asciiK rs = true ↔ ∀ r ∈ rs, ∀ c ∈ r, c < 128 := by
   unfold asciiK
-  rw [CFSG.KS.PK.allLL_iff]
+  rw [Sp6.Snd.allLL_eq_true]
   refine forall_congr' fun r => forall_congr' fun _ => ?_
   rw [CFSG.KS.PK.allL_lqt_iff]
   simp only [Nat.blt_eq]
 
-private theorem digitsOf_eq (rs : List (List ℕ)) :
+public theorem digitsOf_eq (rs : List (List ℕ)) :
     digitsOf rs = rs.map (List.map fun c => (c - 48) % 4) := by
   induction rs with
   | nil => rfl
@@ -122,10 +125,6 @@ private theorem gen_shape {rows : List (List ℕ)} (hs : shape4 (digitsOf rows) 
   have := (h2 (r.map fun c => (c - 48) % 4) (List.mem_map_of_mem hr)).1
   simpa using this
 
-private theorem toNat_ofNat_lt {c : ℕ} (hc : c < 128) : (Char.ofNat c).toNat = c := by
-  rw [Char.toNat_ofNat, ite_eq_left]
-  exact Or.inl (by omega)
-
 private theorem rowsArr_f4 {rows : List (List ℕ)} (ha : asciiK rows = true)
     (hs : shape4 (digitsOf rows) = true) :
     toMat 14 (rowsArr f4Digit rows) = digMat (digitsOf rows) ∧
@@ -145,7 +144,7 @@ private theorem rowsArr_f4 {rows : List (List ℕ)} (ha : asciiK rows = true)
       show ((rowsArr f4Digit rows).getD i.val #[]).getD j.val 0 = _
       exact getD_rowsArr f4Digit rows hj
     have hc : (rows.getD i.val []).getD j.val 0 < 128 :=
-      hascii _ (hmem _ hi) _ (getD_mem_of_lt hj)
+      hascii _ (hmem _ hi) _ (getD_mem hj)
     have e2 : ((digitsOf rows).getD i.val []).getD j.val 0 =
         ((rows.getD i.val []).getD j.val 0 - 48) % 4 := by
       rw [digitsOf_eq]
@@ -160,7 +159,7 @@ private theorem rowsArr_f4 {rows : List (List ℕ)} (ha : asciiK rows = true)
     unfold f4Digit
     congr 1
     refine Fin.ext ?_
-    simp only [e2, toNat_ofNat_lt hc]
+    simp only [e2, charOfNat_toNat hc]
     omega
   refine ⟨hT, ?_⟩
   rw [← hT]
@@ -174,17 +173,10 @@ private theorem digitRows_getD (M : Matrix (Fin 14) (Fin 14) F4) (i j : Fin 14) 
   unfold digitRows ofMat
   simp [List.map_map, Function.comp_def, List.getD_eq_getElem?_getD]
 
-private theorem f4_ext {x y : F4} (h : x.code.val = y.code.val) : x = y := by
-  obtain ⟨⟨a, ha⟩⟩ := x
-  obtain ⟨⟨b, hb⟩⟩ := y
-  simp only at h
-  subst h
-  rfl
-
 private theorem digMat_digitRows (M : Matrix (Fin 14) (Fin 14) F4) :
     digMat (digitRows M) = M := by
   ext i j
-  refine f4_ext ?_
+  refine Quasithin.H.L34Z.f4_eq_of_code ?_
   show ((digitRows M).getD i.val []).getD j.val 0 % 4 = (M i j).code.val
   rw [digitRows_getD]
   exact Nat.mod_eq_of_lt (M i j).code.isLt
@@ -217,7 +209,7 @@ theorem g24F4_sound {GRs : List (List String)} {RSs XSs YSs : List String}
   have h' := h
   unfold g24F4K at h'
   simp only [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.PK.allN_lqt_iff,
-    CFSG.KS.PK.allLL_iff] at h'
+    Sp6.Snd.allLL_eq_true] at h'
   obtain ⟨-, hgen, hinv, hrel, hcomm, hroot⟩ := h'
   set gs := genArrsOf (GR.map (List.map strOf)) with hgs
   set Mg : ℕ → Matrix (Fin 14) (Fin 14) F4 := fun i => digMat (digitsOf (nthLL GR i)) with hMgdef
@@ -369,7 +361,7 @@ private theorem rowsArr_z3 {rows : List (List ℕ)} (ha : asciiK rows = true)
       show ((rowsArr z3Digit rows).getD i.val #[]).getD j.val 0 = _
       exact getD_rowsArr z3Digit rows hj
     have hc : (rows.getD i.val []).getD j.val 0 < 128 :=
-      hascii _ (hmem _ hi) _ (getD_mem_of_lt hj)
+      hascii _ (hmem _ hi) _ (getD_mem hj)
     have e2 : ((res3Of rows).getD i.val []).getD j.val 0 =
         ((rows.getD i.val []).getD j.val 0 - 48) % 3 := by
       rw [res3Of_eq]
@@ -383,7 +375,7 @@ private theorem rowsArr_z3 {rows : List (List ℕ)} (ha : asciiK rows = true)
     show _ = (((((res3Of rows).getD i.val []).getD j.val 0 : ℕ)) : ZMod 3)
     rw [e2, ZMod.natCast_mod]
     unfold z3Digit
-    rw [toNat_ofNat_lt hc]
+    rw [charOfNat_toNat hc]
   refine ⟨hT, ?_⟩
   rw [← hT]
   symm
@@ -403,7 +395,7 @@ theorem g24F3_sound {LRs : List (List String)} {RSs : List String}
   have h' := h
   unfold g24F3K at h'
   simp only [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.PK.allN_lqt_iff,
-    CFSG.KS.PK.allLL_iff, CFSG.KS.PK.letB_eq, CFSG.KS.PK.notB_eq] at h'
+    Sp6.Snd.allLL_eq_true, CFSG.KS.PK.letB_eq, CFSG.KS.PK.notB_eq] at h'
   obtain ⟨-, hgen, hcube, hunit, hcover, hker1, hker2⟩ := h'
   set gs := liftArrsOf (LR.map (List.map strOf)) with hgs
   set Ml : ℕ → Matrix (Fin 12) (Fin 12) (ZMod 3) := fun i => digMat3 (res3Of (nthLL LR i))

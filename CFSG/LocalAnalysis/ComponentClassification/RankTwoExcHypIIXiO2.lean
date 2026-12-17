@@ -41,7 +41,7 @@ theorem exists_config_secondGraphO2 [Finite C] {ξ : MulAut C} {G' : Type*} [Gro
     intro E M h t htE htX
     have ht1 : t ≠ 1 := fun h1 => htX (h1 ▸ one_mem _)
     exact (hrig t htX (h.elemAbelian.2 t htE)).resolve_left (h.not_rigidInvolution htE ht1)
-  obtain ⟨t₀, ht₀E, ht₀X⟩ := IsConcreteLE.not_le_iff_exists.mp h.not_le
+  obtain ⟨t₀, ht₀E, ht₀X⟩ := not_le_iff_exists_mem_notMem.mp h.not_le
   obtain ⟨φ, hφ⟩ := hconj h t₀ ht₀E ht₀X
   set E' := E.map (MulAut.conj φ).toMonoidHom
   set M' := M.map (MulAut.conj φ).toMonoidHom
@@ -96,7 +96,7 @@ theorem not_config_secondGraphO2 [Finite C] {ξ : MulAut C} {G' : Type*} [Group 
   have hE₀ξ : E₀ ≤ centralizer {ξ} := fun x hx =>
     mem_centralizer_singleton_iff.mpr (h'.commute hx.1 hξE)
   have hξ1 : ξ ≠ 1 := fun h1 => by
-    obtain ⟨t, htE, htX⟩ := IsConcreteLE.not_le_iff_exists.mp h'.not_le
+    obtain ⟨t, htE, htX⟩ := not_le_iff_exists_mem_notMem.mp h'.not_le
     obtain ⟨ψ, hψ⟩ := ((hrig t htX (h'.elemAbelian.2 t htE)).resolve_left
       (h'.not_rigidInvolution htE fun ht1 => htX (ht1 ▸ one_mem _)))
     rw [h1, show ψ * t * ψ⁻¹ = 1 ↔ t = 1 by

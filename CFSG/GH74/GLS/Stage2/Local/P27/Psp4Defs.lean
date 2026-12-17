@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Quat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -100,10 +101,6 @@ theorem σ_mem₁ (h : Data S P₁ P₂ z t a) {p : G} (hp : p ∈ P₁) : t * p
 theorem comm_σ (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
     p * (t * q * t⁻¹) = (t * q * t⁻¹) * p := h.comm p hp _ (h.swap q hq)
 
-theorem σ_mul (g g' : G) :
-    t * (g * g') * t⁻¹ = (t * g * t⁻¹) * (t * g' * t⁻¹) := by
-  group
-
 theorem σ_inv (g : G) : t * g⁻¹ * t⁻¹ = (t * g * t⁻¹)⁻¹ := by
   group
 
@@ -142,7 +139,7 @@ theorem mem_sup_iff (h : Data S P₁ P₂ z t a) {g : G} :
       (fun q hq => ⟨1, one_mem _, q, hq, (one_mul q).symm⟩)
     exact this hg
   · rintro ⟨p, hp, q, hq, rfl⟩
-    exact mul_mem (mem_sup_left hp) (mem_sup_right hq)
+    exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hq)
 
 theorem rr_mul (h : Data S P₁ P₂ z t a) {p q p' q' : G} (hq : q ∈ P₁) (hp' : p' ∈ P₁) :
     rr t p q * rr t p' q' = rr t (p * p') (q * q') := by
@@ -152,7 +149,7 @@ theorem rr_mul (h : Data S P₁ P₂ z t a) {p q p' q' : G} (hq : q ∈ P₁) (h
       = p * ((t * q * t⁻¹) * p') * (t * q' * t⁻¹) := by simp only [mul_assoc]
     _ = p * (p' * (t * q * t⁻¹)) * (t * q' * t⁻¹) := by rw [h1]
     _ = (p * p') * ((t * q * t⁻¹) * (t * q' * t⁻¹)) := by simp only [mul_assoc]
-    _ = (p * p') * (t * (q * q') * t⁻¹) := by rw [Data.σ_mul]
+    _ = (p * p') * (t * (q * q') * t⁻¹) := by rw [swap_conj_mul]
 
 theorem rr_one (t : G) : rr t 1 1 = 1 := by simp [rr]
 
@@ -168,7 +165,7 @@ theorem rr_inv (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) (hq : q 
 theorem σ_rr (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
     t * rr t p q * t⁻¹ = rr t q p := by
   unfold rr
-  rw [Data.σ_mul, h.sg_sg, h.comm_σ hq hp]
+  rw [swap_conj_mul, h.sg_sg, h.comm_σ hq hp]
 
 theorem rr_mul_t (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
     t * rr t p q = rr t q p * t := by
@@ -217,7 +214,7 @@ theorem rr_eq_iff (h : Data S P₁ P₂ z t a) {p q p' q' : G} (hp : p ∈ P₁)
     · rfl
     · unfold rr
       have hz1 : t * (z * q) * t⁻¹ = z * (t * q * t⁻¹) := by
-        rw [Data.σ_mul, h.σ_z]
+        rw [swap_conj_mul, h.σ_z]
       have hzp : z * p = p * z := h.z_cent' (h.P₁_le hp)
       calc p * (t * q * t⁻¹) = (z * z) * p * (t * q * t⁻¹) := by rw [h.z_sq, one_mul]
         _ = z * (z * p) * (t * q * t⁻¹) := by simp only [mul_assoc]
@@ -313,3 +310,15 @@ end Data
 end CoordsFin
 
 end CFSG.GH74.GLS.Stage2.Local.P27.Psp4
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Local.P27.L4
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local.P27.Psp4
+variable {G : Type} [Group G] {z : G} {t : G}
+
+public theorem z_mul_rr_left (z t p q : G) : z * rr t p q = rr t (z * p) q := by
+  simp only [rr, mul_assoc]
+
+end CFSG.GH74.GLS.Stage2.Local.P27.L4

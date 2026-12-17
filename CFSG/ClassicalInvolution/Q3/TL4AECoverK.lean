@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverF
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverJ
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,28 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.AECov
 open CFSG CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 open CFSG.ClassicalInvolution.Q3.AE.Wr
-
-theorem exists_alt_map {k : ℕ} (hk : 3 ≤ k) (p₀ p : Fin k) :
-    ∃ σ ∈ alternatingGroup (Fin k), σ p₀ = p := by
-  by_cases hp : p = p₀
-  · exact ⟨1, Subgroup.one_mem _, by rw [hp]; rfl⟩
-  obtain ⟨q, hq₀, hqp⟩ : ∃ q : Fin k, q ≠ p₀ ∧ q ≠ p := by
-    by_contra h
-    push Not at h
-    have hsub : (Finset.univ : Finset (Fin k)) ⊆ {p₀, p} := fun q _ => by
-      by_cases hq : q = p₀
-      · simp [hq]
-      · simp [h q hq]
-    have h1 := Finset.card_le_card hsub
-    rw [Finset.card_univ, Fintype.card_fin] at h1
-    have h2 := Finset.card_insert_le p₀ ({p} : Finset (Fin k))
-    rw [Finset.card_singleton] at h2
-    omega
-  refine ⟨Equiv.swap p₀ q * Equiv.swap p₀ p, ?_, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (Ne.symm hq₀),
-      Equiv.Perm.sign_swap (Ne.symm hp)]
-    rfl
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hp (Ne.symm hqp)]
 
 variable {G : Type} [Group G] [Finite G] {P : Set (Subgroup G)} {k : ℕ}
 

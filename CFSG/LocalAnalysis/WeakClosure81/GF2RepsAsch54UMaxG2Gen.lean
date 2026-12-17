@@ -4,6 +4,7 @@ public import CFSG.Blueprint.Catalog
 
 import CFSG.ClassicalInvolution.RouteD.G2D4G2NonToralFive
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeMax
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,25 +12,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch80G2
 
 open Subgroup CFSG.ClassicalInvolution.G2D4Models CFSG.GH74.GLS.IVK.Proofs2
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-private theorem comap_centralizer_singleton {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (z : A) : (centralizer ({e z} : Set B)).comap e.toMonoidHom = centralizer ({z} : Set A) := by
-  ext x
-  simp only [mem_comap, MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
-  exact commute_map_iff (f := e.toMonoidHom) e.injective
-
-private theorem sup_centralizer_eq_top_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {z z' : A} (h : centralizer ({e z} : Set B) ⊔ centralizer ({e z'} : Set B) = ⊤) :
-    centralizer ({z} : Set A) ⊔ centralizer ({z'} : Set A) = ⊤ := by
-  rw [← comap_centralizer_singleton e z, ← comap_centralizer_singleton e z',
-    comap_sup_eq e.toMonoidHom _ _ e.surjective, h, comap_top]
-
-private theorem eqLocus_conj_eq_centralizer {X : Type} [Group X] (z : X) :
-    (MulAut.conj z).toMonoidHom.eqLocus (MonoidHom.id X) = centralizer ({z} : Set X) := by
-  ext x
-  rw [mem_centralizer_singleton_iff]
-  show z * x * z⁻¹ = x ↔ x * z = z * x
-  rw [mul_inv_eq_iff_eq_mul, eq_comm]
 
 private theorem sup_centralizer_eq_top_of_isCoatom {X : Type} [Group X] {z z' : X} (hz1' : z' ≠ 1)
     (hne : z ≠ z')
@@ -63,7 +45,7 @@ theorem g2_sup_centralizer_eq_top {X : Type} [Group X] [Finite X] {r : ℕ} (hr 
           have := congrArg (fun σ : MulAut X => σ x) h1
           simp only [MulAut.conj_apply, MulAut.one_apply] at this
           exact (mul_inv_eq_iff_eq_mul.mp this).symm
-      rwa [eqLocus_conj_eq_centralizer] at h
+      rwa [eqLocus_conj] at h
     by_cases hzc : ∀ x : X, x * z = z * x
     · have : centralizer ({z} : Set X) = ⊤ :=
         eq_top_iff.mpr fun x _ => mem_centralizer_singleton_iff.mpr (hzc x)
@@ -82,7 +64,7 @@ theorem g2_sup_centralizer_eq_top {X : Type} [Group X] [Finite X] {r : ℕ} (hr 
     obtain ⟨F, hF, hFin, hcard, ⟨ψ⟩⟩ := Ivk47ab.exists_equiv_of_lieModel hX
     have hcard' : Nat.card F = r := by simpa using hcard
     have hodd : Odd (Nat.card F) := Ivk47ab.odd_card_of_model hr hr2 hcard
-    refine sup_centralizer_eq_top_of_equiv ψ ?_
+    refine centralizer_sup_eq_top_of_mulEquiv ψ ?_
     have hψz : ψ z * ψ z = 1 := by rw [← map_mul, hz, map_one]
     have hψz' : ψ z' * ψ z' = 1 := by rw [← map_mul, hz', map_one]
     have hψ1 : ψ z ≠ 1 := fun h => hz1 (ψ.injective (by rw [h, map_one]))
@@ -97,7 +79,7 @@ theorem g2_sup_centralizer_eq_top {X : Type} [Group X] [Finite X] {r : ℕ} (hr 
         exact absurd hr (by norm_num)
       have h5 : Nat.card F = 5 := by rw [hcard']; omega
       by_cases hT : ToralPair (F := F) (ψ z) (ψ z')
-      · have hK2 : ringChar F ≠ 2 := CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hodd
+      · have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
         have hneg : (-1 : Fˣ) ≠ 1 := fun h =>
           Ring.neg_one_ne_one_of_char_ne_two hK2 (by simpa using congrArg Units.val h)
         exact centralizer_sup_eq_top_of_toralPair hneg hT

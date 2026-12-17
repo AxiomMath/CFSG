@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCoreX
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpCent
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationTransport
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ theorem conjProj_range_normal : (conjProj r K).range.Normal := by
       MonoidHom.range_eq_top.mpr (SymplecticHigher.proj_surjective (r := r) (K := K)),
       ← MonoidHom.range_eq_map]
   rw [h]
-  exact conj_range_normal
+  exact CFSG.ComponentClassification.Burgoyne.PSL.conj_range_normal
 
 variable {i : MulAut (StatedProj (StatedSp r K))}
   {R : Subgroup (MulAut (StatedProj (StatedSp r K)))}
@@ -54,7 +55,7 @@ theorem fix_of_component (φ : StatedSp r K ≃* StatedSp r K)
       i * conjProj r K (1 * x * 1⁻¹) * i⁻¹ = conjProj r K (1 * φ x * 1⁻¹) := fun x => by
     simp only [one_mul, inv_one, mul_one]
     change i * MulAut.conj (proj r K x) * i⁻¹ = MulAut.conj (proj r K (φ x))
-    rw [mul_conj_mul_inv, hφ]
+    rw [Fischer.mul_conj_mul_inv, hφ]
   have hmain := ClassicalInvolution.Balance.isComponentOf_map_centralizer hker 1 i φ hδ hQ
   have e : (conjProj r K).comp (MulAut.conj (1 : StatedSp r K)).toMonoidHom = conjProj r K := by
     ext
@@ -67,7 +68,7 @@ theorem fix_of_component (φ : StatedSp r K ≃* StatedSp r K)
     have hxi' := mem_centralizer_singleton_iff.1 hxi
     have hfix : i (proj r K x) = proj r K x := by
       apply hinj
-      rw [← mul_conj_mul_inv]
+      rw [← Fischer.mul_conj_mul_inv]
       change i * conjProj r K x * i⁻¹ = conjProj r K x
       rw [← hxi', mul_inv_cancel_right]
     have hodd' : Odd (orderOf (proj r K x)) := by
@@ -75,7 +76,7 @@ theorem fix_of_component (φ : StatedSp r K ≃* StatedSp r K)
     exact hRc _ hfix hodd' y hy
   have h := commute_of_isComponentOf hRodd hRi hRconj hmain hy ⟨g, hg, rfl⟩
   apply hinj
-  rw [← mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   change y * conjProj r K g * y⁻¹ = conjProj r K g
   rw [h, mul_inv_cancel_right]
 
@@ -86,7 +87,7 @@ theorem fix_of_normal (φ : StatedSp r K ≃* StatedSp r K)
     (hQq : IsQuasisimple Q) {y} (hy : y ∈ R) {g : StatedSp r K} (hg : g ∈ Q) :
     y (proj r K g) = proj r K g := by
   refine fix_of_component hinj hRodd hRi hRc φ hφ ⟨hQF, ?_, ?_⟩ hy hg
-  · refine ClassicalInvolution.isSubnormal_of_normal_subgroupOf hQF ?_
+  · refine Quasithin.A3.subnormal_of_normal hQF ?_
     rw [Subgroup.normal_subgroupOf_iff hQF]
     exact fun q f hq hf => hQn f hf q hq
   · exact ⟨hQq.1.commutator_eq_top, hQq.2.1⟩

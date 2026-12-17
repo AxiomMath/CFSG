@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.SigmaDich
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 

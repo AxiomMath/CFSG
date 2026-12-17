@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OnePara
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma8
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma7Act
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -180,7 +182,7 @@ theorem exists_rotation_mem_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n :
       rw [this] at hmem'
       exact hmem'
     rw [hc0, zero_add] at hcq
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · exact hx0 (by rw [← hcq, zero_smul])
     · exact hxy (by rw [← hcq, one_smul])
   obtain ⟨ρ, hρ3, hρa, hρb, hρC⟩ := exists_rotation (hnot haS hbS ha0 hab')
@@ -254,7 +256,7 @@ theorem pCoreOf_le_centralizer_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {
   set K := oTwoUpper (p128 T L V) with hK
   have hTsyl : QuasithinUnique.IsSylowTwoOf T (K ⊔ T) :=
     isSylowTwoOf_of_quasithinIsSylowTwo h.hyp.sylow le_sup_right
-  have hOT : pCoreOf 2 (K ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hOT : pCoreOf 2 (K ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hkN : k ∈ Subgroup.normalizer (pCoreOf 2 (K ⊔ T) : Set G) :=
     LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T) (Subgroup.mem_sup_left hk)
   have hfix : ∀ o ∈ pCoreOf 2 (K ⊔ T), o * a * o⁻¹ = a := fun o ho =>
@@ -293,7 +295,7 @@ theorem mem_centralizer_iff_mem_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subg
   have hD : (K ⊔ T) ⊓ Subgroup.centralizer (V₂ : Set G) ≤ pCoreOf 2 (K ⊔ T) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
       ((le_inf Subgroup.le_normalizer
-        (hKTN.trans (normalizer_le_normalizer_centralizer'' V₂))).trans
+        (hKTN.trans (normalizer_le_centralizer_normalizer V₂))).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
       ((isPGroup_centralizer_p128_F4 h1222 h hV₁ hle).to_le (inf_le_inf_right _ hKTP))
   exact hD ⟨Subgroup.mem_sup_left hx, hxC⟩
@@ -338,7 +340,7 @@ theorem almostSpecialHyp_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) {T
         fun x hx => hsq x (hV₂.1 hx)⟩
       ne_bot := hA.ne_bot
       le_V := hle
-      oTwo_eq := (oTwoUpper_oTwoUpper _).symm
+      oTwo_eq := (S15221.oTwoUpper_idem_eq _).symm
       V_le_T := hV₂.1.trans hA.V_le_T
       T_le_normV₁ := hV₁.2.2
       T_le_normV := hV₂.2.2
@@ -376,7 +378,7 @@ theorem isNaturalSL2Module_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) 
   obtain ⟨a, ha, ha1, b, hb, hbV₁⟩ := exists_gens hV₁2 hV₂4
   obtain ⟨k, hk, hka, -, -⟩ :=
     exists_rotation_mem_F4 h1222 hs.hyp hs.v1 hs.v2 hs.le ha ha1 hb hbV₁
-  refine isNaturalSL2Module_one_of ((oTwoUpper_le _).trans (p128_le_normalizer le_rfl hs.v2))
+  refine NatSL2.isNaturalSL2Module_one_of ((oTwoUpper_le _).trans (p128_le_normalizer le_rfl hs.v2))
     hA.elemAbelian hV₂4 hA.oTwo_eq
     (fun x hx => mem_centralizer_iff_mem_pCoreOf_F4 h1222 hs.hyp hs.v1 hs.v2 hs.le hx)
     (fun hKC => hbV₁ ?_) hs.le hV₁2

@@ -8,6 +8,9 @@ import CFSG.Goldschmidt.Steps.G73Basic
 import CFSG.Walter.Bender1970.S4.ComponentTools
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Goldschmidt.StatementsG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Walter.Bender1970.S2.Layer
 
 public section
 
@@ -52,14 +55,14 @@ theorem le_of_isComponentOf (h31 : S_G31) {M L : Subgroup G} (hS : IsSStarIn M A
   rw [hpre] at hSK hK
   set K := L ⊔ oddCoreOf M with hKdef
   have hLM := G73.isComponentOf_of_normalClosureIn hL
-  have hLO : L ≤ Subgroup.centralizer (oddCoreOf M : Set G) := G73.le_centralizer_oddCoreOf hLM
+  have hLO : L ≤ Subgroup.centralizer (oddCoreOf M : Set G) := G37.le_centralizer_oddCoreOf_of_isComponentOf hLM
   have hLK : L ≤ K := le_sup_left
   have hAKL : A ⊓ K ≤ L := fun x hx =>
     G73.mem_of_mem_sup_of_sq_eq_one hLO (odd_card_oddCoreOf M) hx.2 (hA.2 x hx.1)
   have hLnot : ¬ L ≤ oddCoreOf K := by
     intro h
     have : Group.IsPerfect L := Walter.isPerfect_of_isComponentOf hL
-    exact Walter.ne_bot_of_isComponentOf hL (Walter.eq_bot_of_isPerfect_of_le_isSolvable h
+    exact Walter.Bender37.ne_bot_of_isComponentOf hL (Walter.eq_bot_of_isPerfect_of_le_isSolvable h
       (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCoreOf K)))
   have hdvd : Nat.card (A ⊓ K : Subgroup G) ∣ 2 ^ 2 := by
     rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h4]
@@ -69,7 +72,7 @@ theorem le_of_isComponentOf (h31 : S_G31) {M L : Subgroup G} (hS : IsSStarIn M A
   · exfalso
     have hbot : A ⊓ K = ⊥ := Subgroup.card_eq_one.mp (by simpa using hcard)
     have hN : normalClosureIn K (A ⊓ K) ≤ oddCoreOf K :=
-      normalClosureIn_le (oddCoreOf_le K) (le_normalizer_oddCoreOf K)
+      normalClosureIn_le (G310.oddCoreOf_le K) (Completion.le_normalizer_oddCoreOf K)
         (inf_le_left.trans (hbot ▸ bot_le))
     exact hLnot (hLK.trans (hK.le.trans (sup_le hN le_rfl)))
   · exfalso
@@ -80,8 +83,8 @@ theorem le_of_isComponentOf (h31 : S_G31) {M L : Subgroup G} (hS : IsSStarIn M A
     have hb1' : b ≠ 1 := fun h => hb1 (by ext; exact h)
     obtain ⟨-, -, T, hT, hBT, hcl, -⟩ := hSK
     have hiso : ∀ k ∈ K, k⁻¹ * b * k ∈ T → k⁻¹ * b * k = b := fun k hk hkT => by
-      rcases mem_two hcard hbB hb1' (hcl b hbB k hk hkT) with h | h
-      · exact absurd h (by simpa using conj_ne_one (n := k⁻¹) hb1')
+      rcases CFSG.eq_one_or_eq_of_card_eq_two hcard hbB hb1' (hcl b hbB k hk hkT) with h | h
+      · exact absurd h (by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := k⁻¹) hb1')
       · exact h
     have hTb : T ≤ Subgroup.centralizer ({b} : Set G) := fun t ht => by
       have h1 := hiso t (hT.1 ht) (T.mul_mem (T.mul_mem (T.inv_mem ht) (hBT hbB)) ht)
@@ -90,20 +93,20 @@ theorem le_of_isComponentOf (h31 : S_G31) {M L : Subgroup G} (hS : IsSStarIn M A
         _ = b * t := by group
     have hz : ∀ c ∈ A ⊓ K, ∀ k ∈ K, k * c * k⁻¹ * c⁻¹ ∈ oddCoreOf K := by
       intro c hc k hk
-      rcases mem_two hcard hbB hb1' hc with rfl | rfl
+      rcases CFSG.eq_one_or_eq_of_card_eq_two hcard hbB hb1' hc with rfl | rfl
       · simp
-      · exact commutator_mem_oddCoreOf hT (hBT hbB) hTb (mul_self_eq_one hA hbB.1) hb1' hiso hk
+      · exact commutator_mem_oddCoreOf hT (hBT hbB) hTb (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA hbB.1) hb1' hiso hk
     have hNle : normalClosureIn K (A ⊓ K) ≤ (A ⊓ K) ⊔ oddCoreOf K :=
-      normalClosureIn_le (sup_le inf_le_right (oddCoreOf_le K))
+      normalClosureIn_le (sup_le inf_le_right (G310.oddCoreOf_le K))
         (le_normalizer_sup_oddCoreOf hz) (inf_le_left.trans le_sup_left)
     have hBb : A ⊓ K ≤ Subgroup.zpowers b := fun c hc => by
-      rcases mem_two hcard hbB hb1' hc with rfl | rfl
+      rcases CFSG.eq_one_or_eq_of_card_eq_two hcard hbB hb1' hc with rfl | rfl
       · exact Subgroup.one_mem _
       · exact Subgroup.mem_zpowers _
     have hLle : L ≤ Subgroup.zpowers b ⊔ oddCoreOf K :=
       hLK.trans (hK.le.trans (sup_le (hNle.trans (sup_le_sup_right hBb _)) le_sup_right))
-    exact hLnot (le_of_isPerfect_of_le_zpowers_sup (le_normalizer_oddCoreOf K hbB.2) hLle
-      (G73.commutator_self_of_isComponentOf hL))
+    exact hLnot (le_of_isPerfect_of_le_zpowers_sup (Completion.le_normalizer_oddCoreOf K hbB.2) hLle
+      (G55.commutator_self_eq_of_isComponentOf hL))
   · have hAK : A ⊓ K = A :=
       Subgroup.eq_of_le_of_card_ge (inf_le_left : A ⊓ K ≤ A) (by rw [hcard, h4]; norm_num)
     exact hAK ▸ hAKL

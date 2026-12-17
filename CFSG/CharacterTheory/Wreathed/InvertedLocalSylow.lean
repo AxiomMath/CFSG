@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.InvertedLocalSylowSupport
 public import CFSG.CharacterTheory.Wreathed.LocalOddCorePerfectNormalizer
 public import CFSG.CharacterTheory.Wreathed.StationaryScalarCoverage
 public import CFSG.CharacterTheory.Wreathed.OddEigenCyclicActor
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -127,7 +128,7 @@ theorem inverted_local_sylow_has_actual_cyclic_actor_and_controlled_eigensubgrou
       Subgroup.card_map_of_injective (CFSG.oddCore H0).subtype_injective]
   have hWodd : Odd (Nat.card Wι) := by
     rw [hcardW]
-    exact (CFSG.Wreathed.weakClosure_oddCore_card H0).of_dvd_nat
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H0).of_dvd_nat
       (Subgroup.card_subgroup_dvd_card _)
   have hWne : Wι ≠ ⊥ := by
     intro hbot
@@ -161,7 +162,7 @@ theorem inverted_local_sylow_has_actual_cyclic_actor_and_controlled_eigensubgrou
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
   have hAinv : ∀ a ∈ A, orderOf a = 2 → a = x := by
     intro a ha hao
-    have h := CFSG.Semidihedral.Principal.eq_of_orderOf_eq_two_of_isCyclic
+    have h := eq_of_orderOf_two
       (a := (⟨a, ha⟩ : A)) (b := ⟨x, hxA⟩) (by rw [Subgroup.orderOf_mk]; exact hao)
       (by rw [Subgroup.orderOf_mk]; exact hx2)
     exact congrArg Subtype.val h

@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizerAux
 import CFSG.LocalAnalysis.AGLEmbedding.A15ComponentsAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIVTypes
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimUnitaryLie
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -26,7 +28,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem odd_card_center_barM {M L : Subgroup G} (hL : IsTwoPrimeComponent M L) :
     Odd (Nat.card (Subgroup.center ↥(barM M L))) := by
   rw [card_center_eq_card_inf_centralizer, ← Nat.coprime_two_left]
-  exact coprime_two_card_inf_centralizer (pCore_quotient_pCore_eq_bot' 2) hL.component.2.1
+  exact coprime_two_card_inf_centralizer (SteinbergBS.pCore_quotient_pCore_eq_bot 2) hL.component.2.1
 
 theorem compParab_of_nineThreeTwo {M S L : Subgroup G} (hA : Asc81bHyp M S)
     (hL : IsWeakSBlock M S L) (hS : ¬ IsSylowTwoOf (S ⊓ L) L) (h2 : NineThreeTwo M S L) :
@@ -80,10 +82,6 @@ theorem card_eq_of_quotient_pCore {X Q : Type*} [Group X] [Group Q] [Finite X]
   exact ⟨a, by rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 X),
     Nat.card_congr e.toEquiv, ha, mul_comm]⟩
 
-theorem dvd_of_dvd_two_pow_mul {p a m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 2 ^ a * m) :
-    p ∣ m :=
-  (Nat.Coprime.pow_right a ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)).dvd_of_dvd_mul_left h
-
 theorem three_pow_seven_dvd_factorial {n : ℕ} (h : 19 ∣ n.factorial) : 3 ^ 7 ∣ n.factorial := by
   have h19 : 19 ≤ n := (Nat.Prime.dvd_factorial (by norm_num)).mp h
   exact (show 3 ^ 7 ∣ (19 : ℕ).factorial by decide).trans (Nat.factorial_dvd_factorial h19)
@@ -118,7 +116,7 @@ theorem kFactBlockNoSU38_of (hTPL : CitedBlockTransvectionPL) (hA7 : CitedBlockA
   rcases h93 with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8
   · exact absurd h1 hX
   · exact hC _ _ _ (LeviBlock.compParab_of_nineThreeTwo hA hL hS h2) O (barM M V) hO hPO hOc hV
-      hPVO (commutator_barM_eq_self hVM hVV) d ψ' hd hψ'
+      hPVO (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV) d ψ' hd hψ'
   · rcases hTPL G M S L hK hA hL hX hS h3 with ⟨k, d', hk, ⟨q', hq', hdq'⟩, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩
     · obtain ⟨a, ha⟩ := LeviBlock.card_eq_of_quotient_pCore e
       have hq2 : q'.p = 2 ∧ q'.exponent = 1 := by

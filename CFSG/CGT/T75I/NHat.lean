@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75I.NAct
 public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.CGT.T75I.CenBasic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem hGamma_iso_of [Finite G] (hC : Subgroup.centralizer (T : Set G) = T)
   obtain ⟨eY⟩ := hGamma_equiv (T₁ := T₁) hC e
   have hdvd : Nat.card ↥(hGamma T₁ e) ∣ 20160 := by
     have := Subgroup.card_subgroup_dvd_card (hGamma T₁ e)
-    rwa [CFSG.GH74.Exceptional.card_GL_four_two] at this
+    rwa [card_GL_four_two] at this
   have hcardΓ : Nat.card ↥(hGamma T₁ e) =
       Nat.card (↥(hSub T (normIn T₁ T)) ⧸ T.subgroupOf (hSub T (normIn T₁ T))) :=
     (Nat.card_congr eY.toEquiv).symm

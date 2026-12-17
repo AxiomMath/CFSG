@@ -16,17 +16,6 @@ namespace S143
 
 namespace InspW2
 
-theorem pCoreOf_eq_map_pCore {G : Type*} [Group G] (H : Subgroup G) :
-    pCoreOf 2 H = (CFSG.pCore 2 ↥H).map H.subtype := CFSG.openPCoreOf_eq_map_pCore 2 H
-
-theorem isComponentIn_map {G : Type*} [Group G] {H : Subgroup G} {K : Subgroup ↥H}
-    (hK : CFSG.IsComponent K) : IsComponentIn (K.map H.subtype) H :=
-  ⟨Subgroup.map_subtype_le K, by
-    have e : (K.map H.subtype).subgroupOf H = K :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective K
-    rw [e]
-    exact hK⟩
-
 theorem charTwo_of_no_component {G : Type*} [Group G] [Finite G] {H : Subgroup G}
     (hO : oddCoreIn H = ⊥) (hL : ∀ L : Subgroup G, ¬ IsComponentIn L H) : CharTwo H :=
   CFSG.QuasithinUnique.charTwo_of_forall_not_isComponentIn hL hO

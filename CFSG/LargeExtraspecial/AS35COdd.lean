@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35CHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,31 +14,6 @@ namespace CFSG.LargeExtraspecial
 open Subgroup QuadraticMap
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conj_eq_inv_of_fixedPointFree {N : Subgroup G} {y : G}
-    (hyN : ∀ k ∈ N, y * k * y⁻¹ ∈ N) (hy2 : y * y = 1)
-    (hfix : ∀ k ∈ N, k * y = y * k → k = 1) {k : G} (hk : k ∈ N) : y * k * y⁻¹ = k⁻¹ := by
-  let φ : N →* N :=
-    { toFun := fun a => ⟨y * a * y⁻¹, hyN a a.2⟩
-      map_one' := by ext; simp
-      map_mul' := fun a b => by ext; simp [mul_assoc] }
-  have hφ : MonoidHom.FixedPointFree φ := by
-    intro a ha
-    have h : y * (a : G) * y⁻¹ = a := congrArg Subtype.val ha
-    apply Subtype.ext
-    apply hfix a a.2
-    calc (a : G) * y = y * a * y⁻¹ * y := by rw [h]
-      _ = y * a := by group
-  have hinv : Function.Involutive φ := by
-    intro a
-    apply Subtype.ext
-    change y * (y * (a : G) * y⁻¹) * y⁻¹ = a
-    have hy : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-    rw [hy]
-    calc y * (y * (a : G) * y) * y = (y * y) * a * (y * y) := by group
-      _ = a := by rw [hy2]; group
-  have h := congrFun (MonoidHom.FixedPointFree.coe_eq_inv_of_involutive hφ hinv) ⟨k, hk⟩
-  exact congrArg Subtype.val h
 
 namespace Setting
 
@@ -54,7 +31,7 @@ theorem eq_one_of_mem_M_of_odd {e : G} (he : e ∈ S.QG) {N : Subgroup G}
       have := mul_mem haN (hNn b hbC a⁻¹ (inv_mem haN))
       simpa [mul_assoc] using this
     have hQ' : a * b * a⁻¹ * b⁻¹ ∈ S.QG := mul_mem (S.conj_mem_QG haM hb) (inv_mem hb)
-    have h := eq_one_of_mem_of_odd hodd S.isPGroup_QG hN' hQ'
+    have h := ggEq_one_of_mem_odd_of_mem_two hodd S.isPGroup_QG hN' hQ'
     calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
       _ = b * a := by rw [h, one_mul]
   have h2 : ∀ q ∈ S.QG, a * q = q * a := by
@@ -102,7 +79,7 @@ theorem eq_one_of_mem_M_of_odd {e : G} (he : e ∈ S.QG) {N : Subgroup G}
     have hn1 : n = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd)
     calc a * q = n * (q * a) := by rw [hn_def]; group
       _ = q * a := by rw [hn1, one_mul]
-  exact eq_one_of_mem_of_odd hodd S.isPGroup_QG haN (S.mem_QG_of_commute haM h2)
+  exact ggEq_one_of_mem_odd_of_mem_two hodd S.isPGroup_QG haN (S.mem_QG_of_commute haM h2)
 
 theorem mem_M_of_commute_of_zInOTwo {e : G} (he : e ∈ S.QG) {N : Subgroup G}
     (hNn : ∀ c ∈ centralizer ({e} : Set G), ∀ k ∈ N, c * k * c⁻¹ ∈ N)
@@ -116,7 +93,7 @@ theorem mem_M_of_commute_of_zInOTwo {e : G} (he : e ∈ S.QG) {N : Subgroup G}
     simpa [mul_assoc] using this
   have h2 : k * S.z * k⁻¹ * S.z⁻¹ ∈ oTwoCent y :=
     mul_mem (conj_mem_oTwoCent hkC hy) (inv_mem hy)
-  have h := eq_one_of_mem_of_odd hodd (isPGroup_oTwoCent y) h1 h2
+  have h := ggEq_one_of_mem_odd_of_mem_two hodd (isPGroup_oTwoCent y) h1 h2
   rw [S.mem_M_iff]
   calc k * S.z = k * S.z * k⁻¹ * S.z⁻¹ * (S.z * k) := by group
     _ = S.z * k := by rw [h, one_mul]
@@ -141,8 +118,8 @@ theorem eq_bot_of_odd {e : G} (he : e ∈ S.QG) {N : Subgroup G}
   intro k hk
   rw [mem_bot]
   apply hftz k hk
-  have hinvz := conj_eq_inv_of_fixedPointFree (hNn S.z hzC) S.z_mul_z hfz hk
-  have hinvt := conj_eq_inv_of_fixedPointFree (hNn t htC) ht2 hft hk
+  have hinvz := conj_eq_inv_of_trivial_inf (hNn S.z hzC) S.z_mul_z hfz hk
+  have hinvt := conj_eq_inv_of_trivial_inf (hNn t htC) ht2 hft hk
   have h1 : t * S.z * k * (t * S.z)⁻¹ = k := by
     calc t * S.z * k * (t * S.z)⁻¹ = t * (S.z * k * S.z⁻¹) * t⁻¹ := by group
       _ = t * k⁻¹ * t⁻¹ := by rw [hinvz]

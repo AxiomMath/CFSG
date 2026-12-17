@@ -106,9 +106,9 @@ theorem exists_swap (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
     (htw : E2.IsDiagramNontrivial T L (T ⊓ L)) :
     ∃ t ∈ T, (radA1 K).map (autHom ψ t).toMonoidHom = radA2 K := by
   obtain ⟨hmax, hB⟩ := isMaxParabolic2_parN ψ hK hn hψ hT .one
-  obtain ⟨t, htT, htN⟩ := IsConcreteLE.not_le_iff_exists.mp (htw _ hmax hB)
+  obtain ⟨t, htT, htN⟩ := not_le_iff_exists_mem_notMem.mp (htw _ hmax hB)
   refine ⟨t, htT, ?_⟩
-  rcases fix_or_swap ψ hψ (SecE3.le_normalizer_inf htT) with ⟨h1, -⟩ | ⟨h1, -⟩
+  rcases fix_or_swap ψ hψ (LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal htT) with ⟨h1, -⟩ | ⟨h1, -⟩
   · exfalso
     apply htN
     rw [mem_normalizer_map_emb_iff]
@@ -121,7 +121,7 @@ theorem isCoatom_normalizer (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
     (hsw : ∃ t ∈ T, (radA1 K).map (autHom ψ t).toMonoidHom = radA2 K) :
     IsCoatom (Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G)) := by
   set D := Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) with hD
-  have hTD : T ≤ D := SecE3.le_normalizer_inf
+  have hTD : T ≤ D := LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal
   obtain ⟨t₀, ht₀T, ht₀⟩ := hsw
   have ht₀' : (radA2 K).map (autHom ψ t₀).toMonoidHom = radA1 K := by
     rcases fix_or_swap ψ hψ (hTD ht₀T) with ⟨h1, -⟩ | ⟨-, h2⟩

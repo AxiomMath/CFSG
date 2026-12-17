@@ -92,7 +92,7 @@ theorem isSylowTwoOf_trS_iff {S Y : Subgroup Γ₀} (hSY : S ≤ Y) (hY : Y ≤ 
     IsSylowTwoOf S Y ↔ IsSylowTwoOf (trS ι S) (trS ι Y) := by
   constructor
   · intro h
-    exact isSylowTwoOf_map' ι.toMonoidHom (isSylowTwoOf_subgroupOf h hY)
+    exact isSylowTwoOf_map' ι.toMonoidHom (AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf h hY)
   · intro h
     have h1 := isSylowTwoOf_map' ι.symm.toMonoidHom h
     have hmap : ∀ A : Subgroup Γ₀, (trS ι A).map ι.symm.toMonoidHom = A.subgroupOf X := by

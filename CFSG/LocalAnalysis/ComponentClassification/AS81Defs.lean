@@ -189,3 +189,54 @@ theorem sec4HeXR_of (h : Sec4He) : Sec4HeXR :=
   fun G _ _ A R g E F hF hL he hb _ => h G A R g E F hF hL he hb
 
 end CFSG.ComponentClassification.AS81
+
+end
+
+namespace CFSG.ComponentClassification.AS81.Sec2
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inf_centerIn_ne_bot {T Q : Subgroup G} (hT : IsPGroup 2 T) (hQT : Q ≤ T)
+    (hTQ : T ≤ normalizer (Q : Set G)) (hQ : Q ≠ ⊥) : Q ⊓ centerIn T ≠ ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Group.IsNilpotent T := hT.isNilpotent
+  have hn : (Q.subgroupOf T).Normal := (normal_subgroupOf_iff_le_normalizer hQT).mpr hTQ
+  have hne : Q.subgroupOf T ≠ ⊥ := by
+    intro h
+    apply hQ
+    rw [eq_bot_iff]
+    intro q hq
+    have : (⟨q, hQT hq⟩ : T) ∈ Q.subgroupOf T := hq
+    rw [h, mem_bot] at this
+    exact congrArg Subtype.val this
+  have h := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
+  intro hbot
+  apply h
+  rw [eq_bot_iff]
+  rintro t ⟨htQ, htc⟩
+  have hmem : (t : G) ∈ Q ⊓ centerIn T :=
+    ⟨htQ, t.2, mem_centralizer_iff.mpr fun x hx => congrArg Subtype.val
+      (mem_center_iff.mp htc ⟨x, hx⟩)⟩
+  rw [hbot, mem_bot] at hmem
+  exact Subtype.ext hmem
+
+end CFSG.ComponentClassification.AS81.Sec2
+
+namespace CFSG.ComponentClassification.AS81.Sec2
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem centerIn_eq_map (H : Subgroup G) : centerIn H = (center H).map H.subtype := by
+  ext x
+  constructor
+  · rintro ⟨hx, hxc⟩
+    exact ⟨⟨x, hx⟩, mem_center_iff.mpr fun h => Subtype.ext (mem_centralizer_iff.mp hxc h h.2),
+      rfl⟩
+  · rintro ⟨h, hh, rfl⟩
+    exact ⟨h.2, mem_centralizer_iff.mpr fun y hy =>
+      congrArg Subtype.val (mem_center_iff.mp hh ⟨y, hy⟩)⟩
+
+end CFSG.ComponentClassification.AS81.Sec2

@@ -21,27 +21,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Fou
 
 open CFSG.Timmesfeld.ExceptionalOrders (zpowMatrix_apply)
 
-private theorem ggKGSf_weylTuple_eq_mactC {τ : Tag} (w : WeylGroup τ) {L : Type} [Field L]
-    (a : Fin τ.rank → Lˣ) : weylTuple w a = mactC (Atw w) a := by
-  funext i
-  rw [weylTuple_eq_zpowMatrix, zpowMatrix_apply]
-  simp [mactC, Atw]
-
-private theorem ggKGSf_mactC_subtype_coe {G : Type} [CommGroup G] {r : ℕ} (H : Subgroup G)
-    (M : Matrix (Fin r) (Fin r) ℤ) (a : Fin r → H) :
-    mactC M (fun i => (a i : G)) = fun i => ((mactC M a i : H) : G) := by
-  funext i
-  simp only [mactC]
-  rw [Subgroup.val_finsetProd]
-  exact Finset.prod_congr rfl fun j _ => by rw [Subgroup.coe_zpow]
-
-private theorem ggKGSf_canonicalRep_pow_charTwo
-    {τ : Tag} {L : Type} [Field L] [CharP L 2] (v : WeylGroup τ) (k : ℕ) :
-    canonicalRep (coxeterSystem τ) L (v ^ k) = (canonicalRep (coxeterSystem τ) L v) ^ k := by
-  induction k with
-  | zero => simp [canonicalRep_one]
-  | succ k ih => rw [pow_succ, canonicalRep_mul_of_charTwo, ih, pow_succ]
-
 private theorem ggKGSf_pow_conj
     {K : Type} [Field K]
     {ET : Subgroup (adjointGroup .E6 K)} {u : adjointGroup .E6 K}
@@ -182,7 +161,7 @@ theorem card_fixed_le_five_cube
         rw [← canonicalRep_conj_rootDiagUnit v a, ← ha, ← hc]
         exact hEq
       have hwt : weylTuple v a = a := rootDiagUnit_injective hconj
-      calc mactC (Atw v) a = weylTuple v a := (ggKGSf_weylTuple_eq_mactC v a).symm
+      calc mactC (Atw v) a = weylTuple v a := (HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.weylTuple_eq_mactC v a).symm
         _ = a := hwt
     exact ⟨a, ha, ha5, hfix⟩
   let f : {e : adjointGroup .E6 K // e ∈ ET ∧ u * e = e * u} →

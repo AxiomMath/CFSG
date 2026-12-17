@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryNotSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,16 +21,16 @@ variable {G : Type*} [Group G]
 theorem sup_zpowers_mul_eq {R : Subgroup G} {a b : G} (hb : b ∈ R) :
     R ⊔ zpowers (a * b) = R ⊔ zpowers a := by
   apply le_antisymm
-  · exact sup_le le_sup_left (zpowers_le.mpr (mul_mem (mem_sup_right (mem_zpowers a))
-      (mem_sup_left hb)))
+  · exact sup_le le_sup_left (zpowers_le.mpr (mul_mem (Subgroup.mem_sup_right (mem_zpowers a))
+      (Subgroup.mem_sup_left hb)))
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
     have h1 : a * b * b⁻¹ ∈ R ⊔ zpowers (a * b) :=
-      mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (inv_mem hb))
+      mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (inv_mem hb))
     rwa [mul_inv_cancel_right] at h1
 
 theorem map_conj_sup_zpowers {R : Subgroup G} {x y : G} (hy : y ∈ normalizer (R : Set G)) :
     (R ⊔ zpowers x).map (MulAut.conj y).toMonoidHom = R ⊔ zpowers (y * x * y⁻¹) := by
-  rw [Subgroup.map_sup, SzPartition.map_conj_zpowers]
+  rw [Subgroup.map_sup, a10yK_map_conj_zpowers]
   congr 1
   exact mem_normalizer_iff_map_conj_eq.mp hy
 
@@ -90,7 +92,7 @@ theorem exists_mul_of_mem_normalizer_szR_of_card_sylow (h : U3Start G L f t T)
   have hyt : y * t * y⁻¹ ∈ szR (szT₁ L T) R₂ t :=
     (mem_normalizer_iff.mp hy t).mp (mem_szR_right _ _ _)
   obtain ⟨w', hw', z, hz, hwz⟩ := exists_mul_of_mem_szR hR hyt
-  rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+  rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
   · exfalso
     rw [hz1, mul_one] at hwz
     have h1 : y⁻¹ * (y * t * y⁻¹) * y ∈ szT₁ L T ⊔ R₂ :=
@@ -141,7 +143,7 @@ theorem u3OmegaPoint_injective_of_card_sylow (h : U3Start G L f t T)
     exact hR.le (hsq _ w.2)
   have hmem : (w' : G) * t ∈ R₂ ⊔ zpowers ((w : G) * t) := by
     rw [hab]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hmem' : (w' : G) * t ∈ ((R₂ ⊔ zpowers ((w : G) * t) : Subgroup G) : Set G) := hmem
   rw [coe_mul_of_right_le_normalizer_left _ _ (zpowers_le.mpr hwN)] at hmem'
   obtain ⟨r, hr, z, hz, hrz⟩ := Set.mem_mul.mp hmem'
@@ -155,7 +157,7 @@ theorem u3OmegaPoint_injective_of_card_sylow (h : U3Start G L f t T)
     have h1 : t ∈ szT₁ L T ⊔ R₂ := by
       have h2 : t = (w' : G)⁻¹ * (r * ((w : G) * t) ^ (j + j)) := by rw [hrz]; group
       rw [h2]
-      exact mul_mem (mem_sup_left (inv_mem w'.2)) (mem_sup_right (mul_mem hr hz2))
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem w'.2)) (Subgroup.mem_sup_right (mul_mem hr hz2))
     exact htH h1
   · have hz2 : ((w : G) * t) ^ (2 * j) ∈ R₂ := by
       rw [zpow_mul]
@@ -207,7 +209,7 @@ theorem one_lt_ncard_u3Omega_of_card_sylow (h : U3Start G L f t T)
     rw [map_conj_sup_zpowers (mem_inf.mp (hNR₁ hy)).2] at heq
     apply hyt
     rw [← heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hfin : (u3Omega L T R₂ t).Finite :=
     (Set.finite_range (u3OmegaPoint L T R₂ t hR.le h.mem_centralizer_szT₁)).subset
       (h.u3Omega_subset_range_of_card_sylow hS2 hR)

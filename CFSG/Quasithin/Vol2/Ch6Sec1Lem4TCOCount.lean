@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCOSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -123,16 +124,10 @@ section Unipotent
 
 variable {F : Type} [Field F]
 
-theorem unipSL_mul_unipSL' (b c : F) : unipSL b * unipSL c = unipSL (b + c) := by
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_unipSL, coe_unipSL, coe_unipSL]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
-
 theorem not_comm_order_five [CharP F 2] {s : SL(2, F)} (hs : orderOf s = 5) {c : F} (hc : c ≠ 0)
     (hcomm : unipSL c * s = s * unipSL c) : False := by
   have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hdet := det_sl s
+  have hdet := det_two s
   have e00 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) hcomm
   have e01 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) hcomm
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_unipSL, Matrix.mul_apply, Fin.sum_univ_two,
@@ -176,7 +171,7 @@ theorem not_normalized_order_five [CharP F 2] [Finite F] (hF : Nat.card F = 16) 
         show unipSL (c + d) * s = s * unipSL (c + d)
         have hc' : unipSL c * s = s * unipSL c := hc
         have hd' : unipSL d * s = s * unipSL d := hd
-        rw [← unipSL_mul_unipSL', mul_assoc, hd', ← mul_assoc, hc', mul_assoc]
+        rw [← Vol2.Ch10.SecB.C11AmS.unipSL_mul_unipSL, mul_assoc, hd', ← mul_assoc, hc', mul_assoc]
       zero_mem' := by
         show unipSL 0 * s = s * unipSL 0
         rw [unipSL_zero, one_mul, mul_one]
@@ -195,7 +190,7 @@ theorem not_normalized_order_five [CharP F 2] [Finite F] (hF : Nat.card F = 16) 
   have hfadd : ∀ b c, c ∈ Stab → f (b + c) = f b := by
     intro b c hc
     show unipSL (b + c) * s * (unipSL (b + c))⁻¹ = unipSL b * s * (unipSL b)⁻¹
-    rw [← unipSL_mul_unipSL']
+    rw [← Vol2.Ch10.SecB.C11AmS.unipSL_mul_unipSL]
     calc unipSL b * unipSL c * s * (unipSL b * unipSL c)⁻¹
         = unipSL b * (unipSL c * s * (unipSL c)⁻¹) * (unipSL b)⁻¹ := by group
       _ = unipSL b * s * (unipSL b)⁻¹ := by rw [hconjS c hc]
@@ -241,7 +236,7 @@ theorem not_normalized_order_five [CharP F 2] [Finite F] (hF : Nat.card F = 16) 
     intro a b hab
     rw [hStab]
     have ha : unipSL a = unipSL b * unipSL (a - b) := by
-      rw [unipSL_mul_unipSL']
+      rw [Vol2.Ch10.SecB.C11AmS.unipSL_mul_unipSL]
       congr 1
       abel
     have h1 : f a = unipSL b * (unipSL (a - b) * s * (unipSL (a - b))⁻¹) * (unipSL b)⁻¹ := by
@@ -305,47 +300,6 @@ theorem not_normalized_order_five [CharP F 2] [Finite F] (hF : Nat.card F = 16) 
     exact hx0 (hcon x hx)
   obtain ⟨c, hcS, hc0⟩ := hex
   exact not_comm_order_five hs hc0 ((hStab c).mp hcS)
-
-theorem eq_one_of_central [CharP F 2] {g : SL(2, F)} (hg : ∀ x : SL(2, F), g * x = x * g) :
-    g = 1 := by
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  let l : SL(2, F) := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two_of]⟩
-  have hu := hg (unipSL 1)
-  have hl := hg l
-  have hu00 := congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 0 0) hu
-  have hu01 := congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 0 1) hu
-  have hlc : ((l : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![1, 0; 1, 1] := rfl
-  have hl00 : ((g * l : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
-      ((l * g : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 :=
-    congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 0 0) hl
-  have hl01 : ((g * l : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 1 =
-      ((l * g : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 1 :=
-    congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 0 1) hl
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hlc] at hl00 hl01
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at hl00 hl01
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_unipSL, Matrix.mul_apply, Fin.sum_univ_two,
-    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at hu00 hu01
-  have hl' : l = l := rfl
-  have g10 : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
-    first | linear_combination -hu00
-  have g11 : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = (g : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-    first | linear_combination -hu01
-  have g01 : (g : Matrix (Fin 2) (Fin 2) F) 0 1 = 0 := by
-    first | linear_combination hl00
-  have hdet := det_sl g
-  have hsq : (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    rw [g10, g01, g11] at hdet
-    linear_combination hdet
-  have ha : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    have h : ((g : Matrix (Fin 2) (Fin 2) F) 0 0 - 1) ^ 2 = 0 := by
-      linear_combination hsq - (g : Matrix (Fin 2) (Fin 2) F) 0 0 * h2 + h2
-    linear_combination (pow_eq_zero_iff two_ne_zero).mp h
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  rw [Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [g10, g01, g11, ha]
 
 end Unipotent
 

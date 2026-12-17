@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KE.E6FourGraph
 public import CFSG.RankThree.PartOne.KE.E8Rigid
 public import CFSG.LieType.Chevalley.EvenExceptionalActorCoverage
 public import CFSG.RankThree.PartOne.KE.E6FourData
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -31,7 +34,7 @@ theorem core_fixes_commutator {C : Type*} [Group C] [Finite C] {p : ℕ}
       Subgroup C), η d = d := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set D : Subgroup C := Subgroup.centralizer ({x} : Set C) with hD
   set D₀ : Subgroup C := ⁅D, D⁆ with hD₀
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
@@ -103,7 +106,7 @@ theorem core_fixes_commutator {C : Type*} [Group C] [Finite C] {p : ℕ}
     rintro ⟨m, hm⟩ _ ⟨d, hd, rfl⟩
     refine ⟨m d, hmD₀ m hm d hd, ?_⟩
     change MulAut.conj (m d) = m * MulAut.conj d * m⁻¹
-    rw [aut_mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
   have hVn : (S.subgroupOf M).Normal := ⟨fun s hs m => by
     rw [Subgroup.mem_subgroupOf] at hs ⊢
     exact hSnorm m m.2 s hs⟩
@@ -115,7 +118,7 @@ theorem core_fixes_commutator {C : Type*} [Group C] [Finite C] {p : ℕ}
   have h1 : ψ ⟨η, hSM hη⟩ * MulAut.conj d = MulAut.conj d * ψ ⟨η, hSM hη⟩ :=
     hcomm ⟨η, hSM hη⟩ (Subgroup.mem_subgroupOf.2 hη) _ ⟨d, hd, rfl⟩
   apply hinj
-  rw [← aut_mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   have h2 : η * MulAut.conj d = MulAut.conj d * η := h1
   rw [h2, mul_assoc, mul_inv_cancel, mul_one]
 
@@ -163,7 +166,7 @@ theorem exists_column_of_fixed {τ : Tag} {L : Type} [Field L] (M : Matrix (Fin 
   have hcq : rootChar a (M *ᵥ Pi.single j 1) = rootChar a ((q : ℤ) • (Pi.single j 1 :
       Fin τ.rank → ℤ)) := by
     rw [mem_fixedCharTuples_iff.1 ha (Pi.single j 1), CTTorus.map_units_eq_pow hFr,
-      rootChar_zsmul, zpow_natCast]
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
   have h1 := (hker _ _).1 hcq
   rw [charVal_smul, charVal_single] at h1
   have h3 : ∀ i, (M *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ)) i = M i j := fun i => by
@@ -328,8 +331,8 @@ theorem e6_four_core_normal_form (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [
   have hG₃adj : G₃ ∈ adjointGroup .E6 L := by
     refine mul_mem (mul_mem (mul_mem (mul_mem (inv_mem hg0C) (adjEmb_mem c)) (adjEmb_mem g)) ?_)
       (hQconj _ (mul_mem (inv_mem (adjEmb_mem c)) hg0C))
-    rw [hιdef, baseChangeGL_rootDiagUnit]
-    exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)
+    rw [hιdef, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+    exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
   have hfixψ : ∀ d : adjointGroup .E6 K, mK * (d : ModGL .E6 K) * mK⁻¹ = (d : ModGL .E6 K) →
       m' * (g0⁻¹ * adjEmb .E6 K L (c * d * c⁻¹) * g0) * m'⁻¹ =
         g0⁻¹ * adjEmb .E6 K L (c * d * c⁻¹) * g0 := by

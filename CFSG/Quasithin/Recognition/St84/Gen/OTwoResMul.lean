@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.OTwoResL2
 
 import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerBasic
 import CFSG.Quasithin.Recognition.St84.AppTreeL2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem f112_oTwoRes_le_of_le_mul {L1 L2 S : Subgroup H} {n : ℕ}
     intro b hb
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show conjSub b (oTwoRes L2) = oTwoRes L2
-    rw [conjSub_oTwoRes, F1.conjSub_eq_of_mem_normalizer (hBL2 hb)]
+    rw [conjSub_oTwoRes, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hBL2 hb)]
   have hP2_normM : L2 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (M : Set H) :=
     sup_le (le_normalizer_oTwoRes L2) hB_normM
   have hB_normQ : bigB L1 L2 S ≤ Subgroup.normalizer (Q : Set H) :=
@@ -89,7 +90,7 @@ theorem f112_oTwoRes_le_of_le_mul {L1 L2 S : Subgroup H} {n : ℕ}
         exact hmem
       have hxpc : (⟨x, hxM⟩ : ↥M) ∈ CFSG.pCore 2 ↥M := by
         rwa [QuotientGroup.ker_mk'] at hxker
-      have hxQ : x ∈ pCoreOf 2 M := (F1.mem_pCore_iff_coe _).mp hxpc
+      have hxQ : x ∈ pCoreOf 2 M := (A38c8.mem_pCore_iff_coe' _).mp hxpc
       have hxMQ : x ∈ M ⊓ Q := by
         rw [inf_pCoreOf_eq_pCoreOf hML (le_normalizer_oTwoRes L2)]
         exact hxQ
@@ -213,7 +214,7 @@ theorem f112_oTwoRes_le_of_le_mul {L1 L2 S : Subgroup H} {n : ℕ}
         rw [hn1, one_mul]
       exact (CFSG.pCore_isPGroup (G := ↥M) (p := 2)).of_surjective f hf
     have hoddN : ∀ x : ↥M, Odd (orderOf x) → x ∈ N.subgroupOf M :=
-      fun x hx => CFSG.QuasiDihedralFusion.mem_of_odd_orderOf_of_isPGroup_quotient _
+      fun x hx => mem_of_odd_orderOf_of_isPGroup_quotient _
         hquot2 hx
     have hMN : M ≤ N := by
       change Subgroup.closure {x : H | x ∈ L2 ∧ ∃ m : ℕ, Odd m ∧ x ^ m = 1} ≤ N

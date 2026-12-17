@@ -14,6 +14,8 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGal
 import CFSG.Monster.B.Fischer.Fi22Order
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -40,10 +42,10 @@ private theorem factorization_card_sl_four {K : Type} [Field K] [Finite K] {r : 
     omega
   rw [card_SL_eq (by norm_num : 1 ≤ 4), Nat.factorization_mul (by positivity)
     (Finset.prod_ne_zero_iff.mpr fun j hj => hne j (by have := (Finset.mem_Icc.mp hj).1; omega)),
-    Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    add_apply, Nat.factorization_pow, smul_apply,
     Nat.factorization_eq_zero_of_not_dvd hqr, smul_zero, zero_add,
     Nat.factorization_prod (fun j hj => hne j (by have := (Finset.mem_Icc.mp hj).1; omega)),
-    _root_.Finsupp.finsetSum_apply]
+    sum_apply]
   have h : ∀ j ∈ Finset.Icc 2 4, (Nat.card K ^ j - 1).factorization r =
       (Nat.card K - 1).factorization r := by
     intro j hj
@@ -173,7 +175,7 @@ private theorem exists_field_sylow_four {K : Type} [Field K] [Finite K] [CharP K
         zpowers (fieldAut 4 K σ)).index := by
   classical
   have : Fact r.Prime := ⟨hr⟩
-  have : IsCyclic (RingAut K) := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.isCyclic_ringAut K
+  have : IsCyclic (RingAut K) := isCyclic_ringEquiv K
   obtain ⟨P⟩ : Nonempty (Sylow r (RingAut K)) := inferInstance
   obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := (P : Subgroup (RingAut K)))
   have hPgen : (P : Subgroup (RingAut K)) = zpowers (σ : RingAut K) := by

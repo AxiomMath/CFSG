@@ -77,7 +77,7 @@ theorem lemma9_12 (h512 : IG_5_12) (h19 : B_signalizer_19_9) (h118 : IG_11_8) (h
     calc Fm N ≤ Op p N ⊔ Dcore p N := Fm_le_Op_sup_Dcore N
       _ = Op p N := by rw [hD, sup_bot_eq]
   refine ⟨hFm, fun hEm => hnot ?_⟩
-  rw [Fs_eq_sup, hFm, hEm, sup_bot_eq]
+  rw [Thm1.Fs_eq_sup, hFm, hEm, sup_bot_eq]
 
 end Lem912
 

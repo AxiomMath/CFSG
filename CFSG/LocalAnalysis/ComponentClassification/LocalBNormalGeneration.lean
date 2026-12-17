@@ -91,7 +91,7 @@ theorem normalClosure_sup_two_eq_top {G : Type*} [Group G] [Finite G]
       (hproper _ hproperJoin)
   have hbadClosure := BadSolvableQuotients.bad_sup_normal_two normalClosure twoSubgroup htwo
   have hclosureSubnormal : IsSubnormal normalClosure ⊤ :=
-    Components.chain_of_mathlib_subnormal (Subgroup.IsSubnormal.step normalClosure ⊤ le_top
+    IsSubnormal.of_mathlib (Subgroup.IsSubnormal.step normalClosure ⊤ le_top
       Subgroup.IsSubnormal.top inferInstance)
   exact hnotContained (hbadJoin.trans (hbadClosure.trans
     (BadComponentDetection.subnormal_monotone normalClosure hclosureSubnormal)))

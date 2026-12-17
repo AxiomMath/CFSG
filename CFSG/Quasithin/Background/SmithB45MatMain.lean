@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.SmithB45ExcEngine
 public import CFSG.Quasithin.Background.F9Tilde
 public import CFSG.Quasithin.Background.SmithB42L2Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeListAux
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -24,9 +25,9 @@ variable {V : Type} [CommGroup V] [Finite V]
 theorem b4Hyp_facts {G L : Subgroup (MulAut V)} (hHyp : B4Hyp G L) :
     Nontrivial V ∧ (∀ U : Subgroup V, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤) ∧
       L ≤ G ∧ G ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
-  refine ⟨?_, Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2, (FFC.b4hyp_data hHyp).1,
+  refine ⟨?_, B42Ln.irr_of_isIrrSec hHyp.2.2.2, (FFC.b4hyp_data hHyp).1,
     B42L2.le_normalizer_of_b4Hyp hHyp⟩
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
+  obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hHyp.2.2.2.1
   exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
 
 noncomputable def cqEquiv {L : Subgroup (MulAut V)} (hZ : Subgroup.center ↥L = ⊥) {S : Type}
@@ -45,7 +46,7 @@ theorem card_le_of_offender_mem {L : Subgroup (MulAut V)} {S : Type} [Group S] (
   have hb2 : b * b = 1 := by simpa [sq] using hAe.2 b hbA
   have h3 := card_le_index_pow_three θ hS hirr hbL hb2 hb1
   have h1 : (fixV (Subgroup.zpowers b)).index ≤ (fixV A).index :=
-    Subgroup.index_antitone (CFSG.QuasithinUnique.Setup.X1.fixV_anti
+    Subgroup.index_antitone (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
       ((Subgroup.zpowers_le).2 hbA))
   have h2 := B45Exc.index_le_sq_of_offender2 A hAV
   calc Nat.card V ≤ (fixV (Subgroup.zpowers b)).index ^ 3 := h3
@@ -77,7 +78,7 @@ theorem asB45M24_of_smallIrr
   have hAV := (rAV_le_two_iff hV hA).mp hAr
   have e := cqEquiv hZ θ'
   have hAL : A ≤ L := le_of_autInner hW hHyp.2.2.1.1 hirr' (hA.1.trans hGN) hA.isElemAbelian2 e
-    (autInner_of_card_le m24_center_eq_bot' m24_mulAut_card)
+    (autInner_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card)
   have hcardA : Nat.card A ≤ 2 ^ 6 :=
     card_le_two_pow_of_le hW hirr' hAL hA.isElemAbelian2 e m24_rank_le
   obtain ⟨⟨b, hbA⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA.ne_bot
@@ -130,7 +131,7 @@ theorem asB45M22_of_smallIrr
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hV30 : Nat.card V ≤ 2 ^ 30 := by
     rcases out2_dichotomy_gen hW hHyp.2.2.1.1 hirr' (hA.1.trans hGN) hA.isElemAbelian2 e
-      m22_center_eq_bot' m22_mulAut_card (k := 3 + 1) (p := 11) (by norm_num)
+      H13.J4.center_M22 m22_mulAut_card (k := 3 + 1) (p := 11) (by norm_num)
       (fun ψ hψ hψ2 => m22_outer_gen ψ hψ2 hψ) with hAL | ⟨hdisp, hcardE⟩
     · have hcardA : Nat.card A ≤ 2 ^ 4 :=
         card_le_two_pow_of_le hW hirr' hAL hA.isElemAbelian2 e m22_rank_le
@@ -147,7 +148,7 @@ theorem asB45M22_of_smallIrr
       have hA4 : 4 ≤ Nat.card A := by
         by_contra hlt
         push Not at hlt
-        have hc := B45Mat.card_eq_two_pow_rk hA.isElemAbelian2
+        have hc := B1.card_elemAbelian hA.isElemAbelian2
         have hA2 : Nat.card A ≤ 2 := by
           rw [hc] at hlt ⊢
           have : rk ↥A < 2 := by

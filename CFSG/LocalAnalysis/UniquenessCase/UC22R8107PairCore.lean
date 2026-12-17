@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251c
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCRankOneCenter
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_elemAbelian_of_fixed_pair {M K L : Subgroup G} (hK : K ∈ calC M
   obtain ⟨a₁, ha₁K, ha₁, ha₁Q, ha₁₂⟩ := P2251c.exists_orderOf_three (P₂ := zpowers a₂) hp2 hQp hz₂
     (zpowers_le.2 ha₂Q) hQK hz₂K hb₁K hb₁ hb₁Q fun v hv =>
     P2251c.inv_mul_conj_mem_of_mem_centralizerMod (hLC (zpowers_le.2 ha₂L hv)) hb₁K
-  have hna : a₂ ∉ zpowers a₁ := fun h => P2251c.not_mem_of_orderOf_eq_three
+  have hna : a₂ ∉ zpowers a₁ := fun h => RankThree.PartTwo.Late.not_mem_of_isPGroup_two
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) ha₂
     (P2251c.mem_pCoreOf_of_mem_centralizerMod hKZ (zpowers_le.2 ha₁K h) (hLC ha₂L))
   obtain ⟨hEel, hEc⟩ :=
@@ -62,8 +63,8 @@ theorem exists_elemAbelian_of_fixed_pair {M K L : Subgroup G} (hK : K ∈ calC M
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hR.isPGroup
     rw [hn]
     exact (Nat.prime_three.odd_of_ne_two (by norm_num)).pow
-  have ha₁R : a₁ ∈ R := hER (mem_sup_left (mem_zpowers a₁))
-  have ha₂R : a₂ ∈ R := hER (mem_sup_right (mem_zpowers a₂))
+  have ha₁R : a₁ ∈ R := hER (Subgroup.mem_sup_left (mem_zpowers a₁))
+  have ha₂R : a₂ ∈ R := hER (Subgroup.mem_sup_right (mem_zpowers a₂))
   have ha₁C := P2251c.mem_centralizer_of_isCyclic hR.isPGroup (hKN R hR.le hRodd)
     (hKc _ inf_le_right (hR.isPGroup.to_le inf_le_left)) ha₁R ha₁K ha₁
   have ha₂C := P2251c.mem_centralizer_of_isCyclic hR.isPGroup (hLN R hR.le hRodd)

@@ -69,29 +69,6 @@ theorem noR_of_pow_mem {Y : Type} [Group Y] [Finite Y] {r e : ℕ} (hr : r.Prime
   have := (pow_gcd_eq_one (a := b)).2 ⟨hbr, hbe⟩
   rwa [hre, pow_one] at this
 
-theorem center_quotient_eq_bot {X : Type} [Group X] (hX : CFSG.Open.IsQuasisimple X) :
-    Subgroup.center (X ⧸ Subgroup.center X) = ⊥ := by
-  obtain ⟨hcomm, hs⟩ := hX
-  have : Group.IsPerfect X := (Group.isPerfect_def).2 hcomm
-  have hp : Group.IsPerfect (X ⧸ Subgroup.center X) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center X))
-      (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (X ⧸ Subgroup.center X))
-    with h | h
-  · exact h
-  · exfalso
-    have hbot : commutator (X ⧸ Subgroup.center X) = ⊥ := by
-      rw [commutator_def, commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a)) b
-    have htop : (⊤ : Subgroup (X ⧸ Subgroup.center X)) = ⊥ := by
-      rw [← (Group.isPerfect_def).1 hp, hbot]
-    obtain ⟨a, b, hab⟩ := hs.exists_pair_ne
-    exact hab ((Subgroup.mem_bot.mp (htop ▸ Subgroup.mem_top a)).trans
-      (Subgroup.mem_bot.mp (htop ▸ Subgroup.mem_top b)).symm)
-
 theorem eq_one_of_bar {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsQuasisimple X) {r : ℕ}
     (hbar : ∀ (σ : MulAut (X ⧸ Subgroup.center X)) (T : Sylow 2 (X ⧸ Subgroup.center X)),
       σ ^ r = 1 → (∀ y ∈ (T : Subgroup (X ⧸ Subgroup.center X)),

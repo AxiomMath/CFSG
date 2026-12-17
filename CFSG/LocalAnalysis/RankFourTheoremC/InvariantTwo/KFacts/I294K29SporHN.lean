@@ -1,10 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29SporOut
-public import Certificates.Certificate425002
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29SporWit
 public import CFSG.RankThree.PartOne.KS.HNFiveCheck
 public import CFSG.Sporadic.HNSchreier.Algebra
+import Certificates.Kernel.HN.PcFive.Witness
 
 public section
 
@@ -21,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {k : ℕ} {q : Fin 4 → G} {z x : G} {
 theorem rankThreeWitness_hn_five_of {m : ℕ}
     (hcard : Nat.card G = 5 ^ 6 * m) (hm : ¬ 5 ∣ m) (hR : Rel q z x r Mm XU cx BU cr) :
     ∀ s : G, orderOf s = 5 → RankThreeWitness 5 s :=
-  Certificates.certificate425002 hcard hm hR
+  CertificateChecks.KernelHN.PcFive.hnFiveWitness hcard hm hR
 
 end Census
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverIn
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverPinned
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Data
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSONLocal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -69,7 +71,7 @@ theorem on_inFacts {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
   have hv₀c : (k₁ : G) ∉ (Subgroup.center ↥K).map K.subtype := by
     rintro ⟨y, hy, hyv⟩
     apply hxc
-    have hyc := (mem_center_iff_of_equiv eK y).1 hy
+    have hyc := (mem_center_equiv_iff eK y).1 hy
     have hex : ((eK y : onL) : Equiv.Perm (Fin N)) = x := by
       rw [heK]
       have : (⟨(y : G), hKL y.2⟩ : ↥L) = k₁ := Subtype.ext hyv
@@ -77,7 +79,7 @@ theorem on_inFacts {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
     exact ⟨eK y, hyc, hex⟩
   have hv₀cand : (k₁ : G) ∈ vCandidates K u := by
     have hsup : K ⊔ zpowers u = K := sup_eq_left.2 (zpowers_le.2 huK)
-    refine ⟨?_, hv₀c, orderOf_eq_two_of_mul_self hv₀sq hv₀1⟩
+    refine ⟨?_, hv₀c, OddStandard.Solomon75.sca_orderOf_two hv₀sq hv₀1⟩
     rw [hsup]
     exact hv₀K
   obtain ⟨l₀, hl₀⟩ := hΨR c hcP

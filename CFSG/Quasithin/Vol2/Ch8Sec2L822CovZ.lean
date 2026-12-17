@@ -1,17 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
 namespace CFSG.Quasithin.H13
-
-theorem pow_three_pow_two_eq_one_cv {G : Type} [Group G] {g : G} {n : ℕ} (h3 : g ^ 3 = 1)
-    (h2 : g ^ 2 ^ n = 1) : g = 1 := by
-  have hg : Nat.gcd 3 (2 ^ n) = 1 := Nat.Coprime.pow_right n (by norm_num)
-  have h := pow_gcd_eq_one.2 ⟨h3, h2⟩
-  rw [hg, pow_one] at h
-  exact h
 
 theorem central_image_of_hat_cv {B N₀ : Type} [Group B] [Finite B] [Group N₀] [Finite N₀]
     (ρ : B →* N₀) (O : Subgroup B) [hOn : O.Normal] (hO2 : IsPGroup 2 O)

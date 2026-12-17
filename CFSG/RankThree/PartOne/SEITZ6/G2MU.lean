@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.SEITZ6.G2MSwap
 public import CFSG.LieType.Steinberg.Collection
 public import CFSG.RankThree.PartOne.RF4.Basic
 public import CFSG.RankThree.PartOne.SEITZ6.G2Close
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -241,25 +243,10 @@ theorem commute_Xp [CharP K 2] {p q : ℕ} (hp : p < 12) (hq : q < 12)
   obtain ⟨y, rfl⟩ := (mem_Xp_iff hq g').1 hg'
   exact (h x y).eq
 
-theorem le_normalizer_of_commute {G : Type*} [Group G] {H N : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ N, x * y = y * x) : H ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h x hx y hy]
-    simpa using hy
-  · intro hy
-    have h1 := h x⁻¹ (H.inv_mem hx) _ hy
-    have : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-    rw [this, h1]
-    simpa using hy
-
 theorem mem_Up_iff [CharP K 2] {g : adjointGroup .G2 K} :
     g ∈ Up K ↔ ∃ a b : K, g = xp 7 a * xp 1 b := by
   have hle : Xp K 7 ≤ Subgroup.normalizer ((Xp K 1 : Subgroup (adjointGroup .G2 K)) : Set _) :=
-    le_normalizer_of_commute (commute_Xp (by norm_num) (by norm_num)
+    shift_le_normalizer_of_comm (commute_Xp (by norm_num) (by norm_num)
       (fun x y => (commute_17 y x).symm))
   have h := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle
   rw [← SetLike.mem_coe]

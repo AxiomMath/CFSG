@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.F431.A42Engine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -51,20 +53,20 @@ theorem burnsideF4m_A42_engine3 (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hL3
   have hcen := burnsideF4m_center_Gp hyp.amalgam.toHypF_4_4g
   have hodd' := burnsideF4m_not_two_dvd hyp.amalgam.toHypF_4_4g hyam hgen hcen hodd
   set A := (burnsideF4d_lieExtE hyp.amalgam.toHypF_4_4g hyam).toLieAmalgamExt with hA
-  have hU : A.TD.map ψ.symm.toMonoidHom = U := burnsideF4m_A42_map_symm_map ψ U
+  have hU : A.TD.map ψ.symm.toMonoidHom = U := map_symm_map_equiv ψ U
   have hQP : A.P1.map ψ.symm.toMonoidHom = P := by
     show (M₁.subgroupOf Gp).map ψ.symm.toMonoidHom = P
     rw [hP]
-    exact burnsideF4m_A42_map_symm_map ψ P
+    exact map_symm_map_equiv ψ P
   have hQP' : A.P2.map ψ.symm.toMonoidHom = P' := by
     show (M₂.subgroupOf Gp).map ψ.symm.toMonoidHom = P'
     rw [hP']
-    exact burnsideF4m_A42_map_symm_map ψ P'
+    exact map_symm_map_equiv ψ P'
   have H := Lift.twoClassD_of_std A ψ.symm S1 (Or.inl ⟨rfl, rfl⟩) hQP hQP' hU
   have HL := Lift.locD_of_std A ψ.symm S2 hU
   have HO := Lift.orientD3_of_std3 ψ.symm S3 hQP hQP'
   have hinj : Function.Injective (MulAut.conj : ↥Gp →* MulAut ↥Gp) :=
-    F45.conj_injective_of_center hcen
+    conj_inj_of_center_bot hcen
   have habove' := Lift.above_of_std A ψ.symm habove hQP hQP' hU
   have hag : ∀ E' : Subgroup ↥A.K, IsAGMember (A.TD.map (Lift.iK A hgen)) E' →
       Subgroup.normalizer (E' : Set ↥A.K) ≤ A.Mb1 ∨

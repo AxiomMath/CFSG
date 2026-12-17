@@ -128,11 +128,6 @@ theorem indS_piS (p : ℕ) [Fact p.Prime] (L : Subgroup G) (t : ↥(Subgroup.nor
     (x : ↥L) : indS p L t (piS p L x) = piS p L (indL L t x) :=
   indS_mk p L t x
 
-omit [Finite G] in
-theorem glaPPrimeCoreOf_eq_map (p : ℕ) (L : Subgroup G) :
-    GLAPPrimeCoreOf p L = (GLAPPrimeCore p ↥L).map L.subtype :=
-  rfl
-
 theorem centMod_of_indS_eq_one (p : ℕ) [Fact p.Prime] {L : Subgroup G}
     (hperf : commutator (PQuot p L) = ⊤) (t : ↥(Subgroup.normalizer (L : Set G)))
     (ht : indS p L t = 1) : (t : G) ∈ centModSubgroup p L := by
@@ -178,7 +173,7 @@ theorem centMod_of_indS_eq_one (p : ℕ) [Fact p.Prime] {L : Subgroup G}
   have hu : (indL L t x)⁻¹ * x ∈ GLAPPrimeCore p ↥L := QuotientGroup.eq.1 hxβ
   have key : ⁅l, (t : G)⁆ = ((x * ((indL L t x)⁻¹ * x) * x⁻¹ : ↥L) : G) := by
     simp [indL_apply, commutatorElement_def, mul_assoc, mul_inv_rev, x]
-  rw [key, glaPPrimeCoreOf_eq_map]
+  rw [key, K1419.glaPPrimeCoreOf_eq_map']
   exact Subgroup.mem_map.2 ⟨_, (GLAPPrimeCore.normal p ↥L).conj_mem _ hu x, rfl⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.I131

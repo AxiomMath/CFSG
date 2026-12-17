@@ -49,11 +49,11 @@ theorem exists_map_flagSpace_eq (W : Submodule K (Fin n → K)) :
     · rintro _ ⟨v, hv, rfl⟩
       have h := hg₀ ⟨v, hv⟩
       change _ = g₀ v at h
-      rw [LinearEquiv.coe_coe, ← h]
+      rw [LinearEquiv.coe_toLinearMap, ← h]
       exact Submodule.coe_mem _
     · set f := LinearEquiv.ofFinrankEq _ _ hFk
       refine ⟨f.symm ⟨w, hw⟩, (f.symm ⟨w, hw⟩).2, ?_⟩
-      rw [LinearEquiv.coe_coe, ← hg₀, LinearEquiv.apply_symm_apply]
+      rw [LinearEquiv.coe_toLinearMap, ← hg₀, LinearEquiv.apply_symm_apply]
   set d := LinearMap.det (g₀ : (Fin n → K) →ₗ[K] Fin n → K) with hd
   have hd0 : d ≠ 0 := (LinearEquiv.isUnit_det' g₀).ne_zero
   set e : Fin n → K := Pi.mulSingle ⟨0, hn⟩ d⁻¹ with he
@@ -68,8 +68,8 @@ theorem exists_map_flagSpace_eq (W : Submodule K (Fin n → K)) :
       mul_inv_cancel₀ hd0]
   refine ⟨⟨M, hdet⟩, ?_⟩
   change (flagSpace n K (finrank K W)).map (mulVecLin M) = W
-  rw [hM, mulVecLin_mul, Submodule.map_comp, map_diagonal_flagSpace he0, ← toLin'_apply',
-    toLin'_toMatrix', hmap₀]
+  rw [hM, mulVecLin_mul, Submodule.map_comp, map_diagonal_flagSpace he0,
+    LinearMap.mulVecLin_toMatrix', hmap₀]
 
 theorem exists_map_eq_of_finrank_eq {W W' : Submodule K (Fin n → K)}
     (h : finrank K W = finrank K W') :

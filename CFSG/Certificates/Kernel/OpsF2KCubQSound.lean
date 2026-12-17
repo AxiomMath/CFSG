@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.OpsF2KCubQ
 public import CFSG.Certificates.Kernel.LocalCompCubSound
 import CFSG.Certificates.Kernel.Misc.F2BfsRec2Sound
 public import CFSG.Certificates.Kernel.OpsF2KFusQSound
+import CFSG.Shared.Certificates.Kernel.LocalCompCubSound
 
 public section
 
@@ -14,19 +15,11 @@ open CFSG.KC.M1F2 CFSG.KLie.CT CFSG.SectionRank.Native
 open CFSG.KC.Misc.G24 (mulF2)
 open CFSG.KC.F2BfsRec (mulF2_eq_mulF mulF_lt)
 
-theorem stepK_eq_cubStepK (d : Nat) : stepK d = CFSG.KC.LocalComp.Cub.stepK d := by
-  funext R op
-  cases op <;> rfl
-
-theorem expOK_eq_cubExpOK : expOK = CFSG.KC.LocalComp.Cub.expOK := by
-  funext op
-  cases op <;> rfl
-
 theorem runK_eq_cubFoldl (d A B n : Nat) (prog : List Op) :
     runK d A B n prog =
       prog.foldl (CFSG.KC.LocalComp.Cub.stepK d) (CFSG.KC.LocalComp.Cub.initK d A B n) := by
   unfold runK
-  rw [stepK_eq_cubStepK]
+  rw [stepK_eq_cub]
   rfl
 
 theorem getR_eq_cubGetR (d : Nat) (R : List Nat) (i : Nat) :
@@ -70,7 +63,7 @@ theorem cubicQ_eq {d A B : Nat} {D : CubData} (hs : seedsOK d A B = true)
     have := hb' D.r (by simp)
     omega
   simp only [cubicQ, CFSG.KC.LocalComp.Cub.cubicK, CFSG.KC.LocalComp.Cub.conjK, seedsOK, hR,
-    commMQ, commQ, conjQ, mulF2_eq_mulF, expOK_eq_cubExpOK, getR_eq_cubGetR,
+    commMQ, commQ, conjQ, mulF2_eq_mulF, expOK_eq_cub, getR_eq_cubGetR,
     appBaseK_eq_cubAppBaseK, distinctK_eq_allDistinct]
   generalize D.prog.foldl (CFSG.KC.LocalComp.Cub.stepK d)
     (CFSG.KC.LocalComp.Cub.initK d A B D.nregs) = Rl at hbd ⊢

@@ -40,7 +40,7 @@ theorem data619_of_hyp (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) {f : â†
   f_surj := hfs
   f_ker := hfk
   z_mem_K := z_mem_K h618
-  z_mem_B := mem_sup_right (mem_zpowers z)
+  z_mem_B := Subgroup.mem_sup_right (mem_zpowers z)
   z_order := orderOf_z hyp
 
 theorem l32Data_of_hyp (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)

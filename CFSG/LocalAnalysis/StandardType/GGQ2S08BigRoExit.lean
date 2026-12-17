@@ -92,7 +92,7 @@ theorem ggQ2s08_big_roExit_of_facts [Finite G] (hLB : GGLBalanceInput) (hP : GGS
     have hmono : GGQ2S08MonoEven (fun i => κ (f i)) (ggLinConj κ g') := by
       obtain ⟨σ, ε, hε, hprod, hg'f⟩ := hg'
       refine ⟨σ, ε, hε, hprod, fun i => ?_⟩
-      exact (ggLinConj_apply κ g' (κ (f i))).trans
+      exact (ggQ2xT_apply κ g' (κ (f i))).trans
         ((congrArg (fun y => κ (g' y)) (LinearEquiv.symm_apply_apply κ (f i))).trans
           ((congrArg κ (hg'f i)).trans (map_smul κ (ε i) (f (σ i)))))
     have haMg : ggLinConj κ g' ∈ Mg := hM0le ((hM0 (ggLinConj κ g')).mpr hmono)

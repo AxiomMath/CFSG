@@ -13,15 +13,7 @@ variable {X : Type} [Group X] [Finite X]
 omit [Finite X] in
 theorem normalizer_ne_top_of_not_le_twoCore {V : Subgroup X} (hV : IsPGroup 2 V)
     (hVO : ¬ V ≤ CFSG.Open.pCore 2 X) : Subgroup.normalizer (V : Set X) ≠ ⊤ := fun htop =>
-  hVO (le_twoCore (Subgroup.normalizer_eq_top_iff.mp htop) hV)
-
-theorem card_quotient_subgroup_lt {N : Subgroup X} (hN : N ≠ ⊤) (K : Subgroup N) :
-    Nat.card (N ⧸ K) < Nat.card X := by
-  have h₁ : Nat.card (N ⧸ K) ≤ Nat.card N :=
-    Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card K)
-  have h₂ := Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hN)
-  rw [Subgroup.card_top] at h₂
-  omega
+  hVO (Quasithin.Stellmacher.PU.L3YC.le_pCore_two' (Subgroup.normalizer_eq_top_iff.mp htop) hV)
 
 theorem exists_sylow_eq_subgroupOf_of_card_max {N R : Subgroup X} (hRN : R ≤ N)
     (hR : IsPGroup 2 R)
@@ -97,7 +89,7 @@ theorem rankThree_quotient_coreConfig {Y : Subgroup X} {u z : X} (hc : CoreConfi
     rintro _ ⟨s, hs, rfl⟩
     have hsR : (s : X) ∈ R := Subgroup.mem_subgroupOf.mp (hS ▸ hs)
     exact (show Commute s ⟨z', hRN hz'R⟩ from Subtype.ext (hz'c _ hsR).eq).map _
-  · exact orderOf_mk_eq_two hKodd hz'N
+  · exact ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two hKodd hz'N
   · intro heq
     apply hne
     have hz'z' : (⟨z', hRN hz'R⟩ : N) * ⟨z', hRN hz'R⟩ = 1 := by

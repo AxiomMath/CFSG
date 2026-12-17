@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKL2OutAux
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -69,13 +70,13 @@ theorem center_of_conj (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (-1
   rw [Subgroup.mem_inf] at hw
   obtain ⟨hwD, hwC⟩ := hw
   have hwD' := hwD
-  rw [← hh, mem_smul_sylow_iff, coe_stdSylow] at hwD'
+  rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow] at hwD'
   have hv : h⁻¹ * w * h ∈ stdT F ⊓ centralizer ((stdT F : Subgroup (PSL2 F)) : Set (PSL2 F)) := by
     rw [Subgroup.mem_inf]
     refine ⟨hwD', mem_centralizer_iff.mpr ?_⟩
     intro s hs
     have hhs : h * s * h⁻¹ ∈ (D : Subgroup (PSL2 F)) := by
-      rw [← hh, mem_smul_sylow_iff, show h⁻¹ * (h * s * h⁻¹) * h = s by group, coe_stdSylow]
+      rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, show h⁻¹ * (h * s * h⁻¹) * h = s by group, coe_stdSylow]
       exact hs
     have hw' := (mem_centralizer_iff.mp hwC) (h * s * h⁻¹) hhs
     calc s * (h⁻¹ * w * h) = h⁻¹ * ((h * s * h⁻¹) * w) * h := by group

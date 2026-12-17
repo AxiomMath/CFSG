@@ -47,7 +47,7 @@ theorem quotO2Equiv_conjEquiv_mk {L : Subgroup G} (t : G) {l : G} (hl : l ∈ L)
 omit [Finite G] in
 theorem conj_mem_conjugate' {L : Subgroup G} (t : G) {l : G} (hl : l ∈ L) :
     t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-  rw [SecA.mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   simpa [mul_assoc] using hl
 
 theorem exists_L0Coord
@@ -89,7 +89,7 @@ theorem exists_L0Coord
     have := Subgroup.inv_mem _ (SecA.mul_self_mem_normalizer h37 h38 hyp ht htn)
     simpa [mul_inv_rev] using this
   obtain ⟨c, hc, hcx⟩ := exists_inner_coord hinner ψ1 hψ1 ht2
-  have hLt_iff : ∀ {x : G}, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := SecA.mem_conjugate_iff
+  have hLt_iff : ∀ {x : G}, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   refine ⟨Ψ, c, ⟨fun p => ?_, fun y => ?_, hc, fun l hl0 hl => ?_, fun l hl0 hl => ?_, ?_, ?_, ?_⟩⟩
   ·
     obtain ⟨y, hy⟩ := hφs (ψ1.symm p.1, ψ2.symm p.2)

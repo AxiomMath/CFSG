@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveL66i
 public import CFSG.GH74.GLS.LU.Local.FiveL66g
 public import CFSG.GH74.GLS.LU.Local.FiveL83c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {z u : G}
 
 theorem mem_NN_of_conj_mem_UU (hz2 : z * z = 1) (hu2 : u * u = 1) (hzu : z * u = u * z) {g : G}
     (h1 : g * z * g⁻¹ ∈ UU z u) (h2 : g * u * g⁻¹ ∈ UU z u) : g ∈ NN z u := by
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro k hk
   rcases (mem_UU_iff hz2 hu2 hzu).mp hk with h | h | h | h
   · rw [h]; simp

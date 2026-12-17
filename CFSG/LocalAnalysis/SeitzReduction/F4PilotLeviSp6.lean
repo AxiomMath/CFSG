@@ -5,6 +5,8 @@ public import CFSG.LieType.Universal.Catalog
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LieType.Chevalley.PinnedBridge
 public import CFSG.LieType.Universal.Unitary.Model
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,18 +106,10 @@ end FieldMap
 
 section FieldFacts
 
-theorem finite_of_natCard_eq_two_pow {α : Type*} {f : ℕ} (h : Nat.card α = 2 ^ f) : Finite α :=
-  Nat.finite_of_card_ne_zero (by rw [h]; positivity)
-
 variable {K : Type} [Field K] {f : ℕ}
 
-theorem charP_two_of_natCard_eq_two_pow (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have := finite_of_natCard_eq_two_pow hK
-  let := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem one_le_of_natCard_eq_two_pow (hK : Nat.card K = 2 ^ f) : 1 ≤ f := by
-  have := finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   have h := Finite.one_lt_card (α := K)
   rw [hK] at h
   rcases Nat.eq_zero_or_pos f with rfl | hf
@@ -124,7 +118,7 @@ theorem one_le_of_natCard_eq_two_pow (hK : Nat.card K = 2 ^ f) : 1 ≤ f := by
 
 theorem nonempty_ringEquiv_galoisField (hK : Nat.card K = 2 ^ f) :
     Nonempty (K ≃+* GaloisField 2 f) := by
-  have := finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   have hf := one_le_of_natCard_eq_two_pow hK
   let := Fintype.ofFinite K
   let := Fintype.ofFinite (GaloisField 2 f)
@@ -334,7 +328,7 @@ noncomputable def c3LeviCenterQuotientEquiv :
     QuotientGroup.quotientBot).trans (c3LeviEquiv K)
 
 theorem isQuasisimple_C3Levi : CFSG.IsQuasisimple (C3Levi K) :=
-  Unitary.isQuasisimple_of_mulEquiv (c3LeviEquiv K)
+  LocalCores.isQuasisimple_of_mulEquiv (c3LeviEquiv K)
     (Symplectic.isQuasisimple 3 K (by norm_num) sp6_field_condition)
 
 theorem isSimpleGroup_C3Levi : IsSimpleGroup (C3Levi K) := by
@@ -354,21 +348,21 @@ variable {K : Type} [Field K] {f : ℕ}
 
 theorem C3Levi_mulEquiv (hK : Nat.card K = 2 ^ f) :
     Nonempty (↥(C3Levi K) ≃* (lieUniversal .PSp 3 2 f Nat.prime_two).K) := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨e⟩ := nonempty_ringEquiv_galoisField hK
   exact ⟨c3LeviEquivOfRingEquiv K e⟩
 
 theorem lieModel_C3Levi (hK : Nat.card K = 2 ^ f) :
     CFSG.Blueprint.LieModel (C3Levi K) .PSp 3 2 f := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf := one_le_of_natCard_eq_two_pow hK
   have hadm : StatedLieAdmissible .PSp 3 2 f :=
     ⟨Nat.prime_two, hf, by norm_num, by simp⟩
   have hmodel : CFSG.Blueprint.LieModel (↥(StatedSp 3 K) ⧸ center ↥(StatedSp 3 K)) .PSp 3 2 f :=
     Or.inl ⟨by decide, Symplectic.statedClassicalModel_center_quotient 3 K hadm hK⟩
-  exact CurtisTits.lieModel_of_mulEquiv (c3LeviCenterQuotientEquiv K) hmodel
+  exact Blueprint.LieModel.of_mulEquiv (c3LeviCenterQuotientEquiv K) hmodel
 
 end Main
 

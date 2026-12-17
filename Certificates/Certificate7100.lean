@@ -62,7 +62,7 @@ private theorem check_0M : (List.range 64).all tOK = true := by
   | 3, _ => exact t_chunk_3
   | j + 4, h => exact absurd h (by omega)
 
-private theorem check_0 : CFSG.Quasithin.H13.KGCert.sp4QuadCheck = true := by
+public theorem check_0 : CFSG.Quasithin.H13.KGCert.sp4QuadCheck = true := by
   unfold CFSG.Quasithin.H13.KGCert.sp4QuadCheck
   rw [qPresN_eq]
   exact check_0M
@@ -72,8 +72,6 @@ end CertificateChecks.Batch7100
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate7100 : CFSG.Quasithin.H13.KGCert.sp4QuadCheck = true := CertificateChecks.Batch7100.check_0
 
 end Certificates
 

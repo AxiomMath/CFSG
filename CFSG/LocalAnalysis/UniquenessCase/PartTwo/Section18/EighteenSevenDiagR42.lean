@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GLaye
 public import CFSG.Timmesfeld.Bridge.RootClosureL2Chief
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.BarMNormalizer
 public import CFSG.LocalAnalysis.WeakClosure81.CFAutTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -321,9 +323,9 @@ theorem shape_of_two_components {Q : Type} [Group Q] [Finite Q] {A B : Subgroup 
           exact hAnb ((le_bot_iff).mp (le_sup_left.trans (le_of_eq h)))
         · exact h.symm
       have hL₀ : CFSG.Open.IsComponentOf (L.map e.toMonoidHom) X₀ :=
-        CFSG.Goldschmidt.G310.isComponentOf_map_mulEquiv e hL
+        Goldschmidt.G37.open_isComponentOf_map e hL
       have hL₀sub : (L.map e.toMonoidHom).IsSubnormal :=
-        CFSG.Quasithin.A3.isSubnormal_of_subnormal hL₀.2.1
+        IsSubnormal.mathlib hL₀.2.1
           (by rw [hX₀eq]; exact hFnorm.isSubnormal)
       have hcases := CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10_subnormal_direct
         hAs hAn hBs hBn hcomm hinf (hL₀.1.trans (le_of_eq hX₀eq)) hL₀sub
@@ -526,7 +528,7 @@ theorem hasComponentShapes_bar2_sup {D : Data G} {L : Subgroup G} {x : G}
   set A' : Subgroup (Bar2 X) := imageBar2 X L with hA'def
   set B' : Subgroup (Bar2 X) := imageBar2 X K with hB'def
   have hLcX : L ∈ calC X :=
-    (conjSetOf_subset_calC_conjClosure hL).2.2 L (self_mem_conjSetOf D.M L)
+    (conjSetOf_subset_calC_conjClosure hL).2.2 L (PartOne.Section8.mem_conjSetOf_self D.M L)
   have hKcX : K ∈ calC X :=
     (conjSetOf_subset_calC_conjClosure hL).2.2 K ⟨x⁻¹, D.M.inv_mem hxM, rfl⟩
   obtain ⟨eA'⟩ := nonempty_bar2_image_mulEquiv_of_isSubnormal hLX hLcX.1
@@ -669,10 +671,10 @@ theorem hasComponentShapes_bar2_sup {D : Data G} {L : Subgroup G} {x : G}
       exact IsPGroup.of_injective hquotF _ hinj
     have hCO2 : Subgroup.centralizer ((A ⊔ B : Subgroup (Bar2 (X ⊔ D.T))) :
         Set (Bar2 (X ⊔ D.T))) ≤ pCoreOf 2 (⊤ : Subgroup (Bar2 (X ⊔ D.T))) :=
-      CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.le_pCoreOf_of_normalized le_top
+      OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two le_top
         (fun k _ a ha => hCnormal.conj_mem a ha k) hC2
     have hO2 : pCoreOf 2 (⊤ : Subgroup (Bar2 (X ⊔ D.T))) = ⊥ := by
-      rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq, pCore_two_bar2_eq_bot (X ⊔ D.T)]
+      rw [ASVolI.burnsideB2d_pCoreOf_top, s13_pCore_bar_eq_bot (X ⊔ D.T)]
     rw [hO2] at hCO2
     exact le_bot_iff.mp hCO2
   have hFmin : ∀ N : Subgroup (Bar2 (X ⊔ D.T)), N.Normal → N ≤ A ⊔ B → N = ⊥ ∨ N = A ⊔ B := by
@@ -683,7 +685,7 @@ theorem hasComponentShapes_bar2_sup {D : Data G} {L : Subgroup G} {x : G}
         rw [hBconj]
         calc (A.map (MulAut.conj q).toMonoidHom) ≤ N.map (MulAut.conj q).toMonoidHom :=
               Subgroup.map_mono hAN
-          _ = N := CFSG.Goldschmidt.G310.map_conj_eq_of_normal hNn q
+          _ = N := map_conj_of_normal hNn q
       exact le_antisymm hNle (sup_le hAN hBN)
     · rcases CFSG.LocalCores.component_normal_subgroup hBcomp hNn with hBN | hBcN
       · right
@@ -698,7 +700,7 @@ theorem hasComponentShapes_bar2_sup {D : Data G} {L : Subgroup G} {x : G}
                   rw [uc22p22d_map_conj_map_conj, inv_mul_cancel]
                   ext y
                   simp,
-            CFSG.Goldschmidt.G310.map_conj_eq_of_normal hNn q⁻¹] at h1
+            map_conj_of_normal hNn q⁻¹] at h1
           exact h1
         exact le_antisymm hNle (sup_le hAN hBN)
       · left

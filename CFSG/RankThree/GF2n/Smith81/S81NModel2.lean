@@ -97,10 +97,6 @@ theorem ker_range_eq2 :
     (linearIndependent_of_pivots_mask _ kerP2 kerP2_card kerG2_pivots)
     (linearIndependent_of_pivots_mask _ ranP2 ranP2_card ranG2_pivots)
 
-private theorem cube_add_self_eq_zero (x : Cube K) : x + x = 0 := by
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  rw [← two_smul K x, h2, zero_smul]
-
 private theorem ι3_e_eq_ub {a b c : Fin 6} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (i j k : Fin 6) (hij : i < j) (hjk : j < k)
     (hI : ({i, j, k} : Finset (Fin 6)) = {a, b, c}) :

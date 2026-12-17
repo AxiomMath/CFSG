@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -32,43 +34,9 @@ theorem isExt_of_mulEquiv {PV PY : ∀ (V : Type) [Group V], Prop}
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_map_subtype_iff (L : Subgroup G) (S : Subgroup ↥L) (g : ↥L) :
-    g ∈ Subgroup.normalizer (S : Set ↥L) ↔
-      (g : G) ∈ Subgroup.normalizer ((S.map L.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg x
-    constructor
-    · rintro ⟨h, hh, rfl⟩
-      exact ⟨g * h * g⁻¹, (hg h).mp hh, rfl⟩
-    · rintro ⟨k, hk, hkx⟩
-      have hkx' : (k : G) = (g : G) * x * (g : G)⁻¹ := hkx
-      have hxL : x ∈ L := by
-        have : x = (g : G)⁻¹ * (k : G) * g := by rw [hkx']; group
-        rw [this]
-        exact L.mul_mem (L.mul_mem (L.inv_mem g.2) k.2) g.2
-      refine ⟨⟨x, hxL⟩, ?_, rfl⟩
-      refine (hg ⟨x, hxL⟩).mpr ?_
-      have : g * ⟨x, hxL⟩ * g⁻¹ = k := Subtype.ext (by simp [hkx'])
-      rw [this]
-      exact hk
-  · intro hg h
-    have h1 := hg (h : G)
-    constructor
-    · intro hh
-      obtain ⟨k, hk, hkx⟩ := h1.mp ⟨h, hh, rfl⟩
-      have : k = g * h * g⁻¹ := Subtype.ext (by simpa using hkx)
-      rw [← this]
-      exact hk
-    · intro hh
-      obtain ⟨k, hk, hkx⟩ := h1.mpr ⟨g * h * g⁻¹, hh, rfl⟩
-      have : k = h := Subtype.ext hkx
-      rw [← this]
-      exact hk
-
 theorem isSylowTwoOf_top_iff_map (L : Subgroup G) (S : Subgroup ↥L) :
     IsSylowTwoOf S (⊤ : Subgroup ↥L) ↔ IsSylowTwoOf (S.map L.subtype) L := by
-  have h1 : (S.map L.subtype).subgroupOf L = S := A4.subgroupOf_map_subtype' L S
+  have h1 : (S.map L.subtype).subgroupOf L = S := subgroupOf_subtype_map L S
   have h2 : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right S
   let eS : ↥S ≃* ↥(S.map L.subtype) := S.equivMapOfInjective L.subtype L.subtype_injective
   constructor
@@ -85,7 +53,7 @@ theorem isParabolic2_top_iff (L : Subgroup G) (P : Subgroup ↥L) :
     intro g hg
     obtain ⟨hgL, hgN⟩ := hg
     have h1 : (⟨g, hgL⟩ : ↥L) ∈ Subgroup.normalizer (S : Set ↥L) :=
-      (mem_normalizer_map_subtype_iff L S ⟨g, hgL⟩).mpr hgN
+      (mem_normalizer_subtype_iff L S ⟨g, hgL⟩).mpr hgN
     exact ⟨⟨g, hgL⟩, hN ⟨trivial, h1⟩, rfl⟩
   · rintro ⟨-, S, hS, hN⟩
     have hmap : (S.subgroupOf L).map L.subtype = S := Subgroup.map_subgroupOf_eq_of_le hS.1
@@ -94,7 +62,7 @@ theorem isParabolic2_top_iff (L : Subgroup G) (P : Subgroup ↥L) :
       exact hS
     · intro g hg
       have hgN : (g : G) ∈ Subgroup.normalizer ((S.subgroupOf L).map L.subtype : Set G) :=
-        (mem_normalizer_map_subtype_iff L (S.subgroupOf L) g).mp hg.2
+        (mem_normalizer_subtype_iff L (S.subgroupOf L) g).mp hg.2
       rw [hmap] at hgN
       obtain ⟨p, hp, hpg⟩ := hN ⟨g.2, hgN⟩
       have : p = g := Subtype.ext hpg
@@ -108,7 +76,7 @@ theorem isMaxParabolic2_top_map (L : Subgroup G) (P : Subgroup ↥L)
   · intro hPL
     apply hne
     have := congrArg (fun K : Subgroup G => K.subgroupOf L) hPL
-    simpa [A4.subgroupOf_map_subtype', Subgroup.subgroupOf_self] using this
+    simpa [subgroupOf_subtype_map, Subgroup.subgroupOf_self] using this
   · intro Q hQ hQL hPQ
     have hQL' : Q ≤ L := hQ.1
     have hQ' : IsParabolic2 (⊤ : Subgroup ↥L) (Q.subgroupOf L) := by
@@ -134,21 +102,21 @@ theorem A312C6.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A
   obtain ⟨hB, hL⟩ := h
   refine ⟨?_, ?_⟩
   · rcases hB with h | h
-    · exact Or.inl (IsAlt.of_mulEquiv eB h)
+    · exact Or.inl (isAlt_congr eB h)
     · exact Or.inr (IsPSL.of_mulEquiv eB h)
   · rcases hL with h | h
-    · exact Or.inl (IsAlt.of_mulEquiv eL h)
+    · exact Or.inl (isAlt_congr eL h)
     · exact Or.inr (IsHat.of_mulEquiv eL h)
 
 theorem A312C7.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C7 B L) : A312C7 B₂ L₂ := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Or.inl ⟨IsAlt.of_mulEquiv eB h1, IsAlt.of_mulEquiv eL h2⟩
+  · exact Or.inl ⟨isAlt_congr eB h1, isAlt_congr eL h2⟩
   · exact Or.inr ⟨IsHat.of_mulEquiv eB h1, IsHat.of_mulEquiv eL h2⟩
 
 theorem A312C8.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C8 B L) : A312C8 B₂ L₂ := by
   rcases h with ⟨p, hp, hp3, h1, h2⟩ | ⟨h1, p, hp, h2, h3, h4⟩
   · exact Or.inl ⟨p, hp, hp3, IsPSL.of_mulEquiv eB h1, IsPSL.of_mulEquiv eL h2⟩
-  · exact Or.inr ⟨IsAlt.of_mulEquiv eB h1, p, hp, IsPSL.of_mulEquiv eL h2, h3, h4⟩
+  · exact Or.inr ⟨isAlt_congr eB h1, p, hp, IsPSL.of_mulEquiv eL h2, h3, h4⟩
 
 theorem A312C9.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C9 B L) : A312C9 B₂ L₂ := by
   rcases h with ⟨s, p, hp, hp3, h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -156,7 +124,7 @@ theorem A312C9.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A
     rcases h2 with h2 | h2
     · exact Or.inl (IsPSLEps3.of_mulEquiv eL h2)
     · exact Or.inr (IsSLEps3.of_mulEquiv eL h2)
-  · exact Or.inr (Or.inl ⟨IsAlt.of_mulEquiv eB h1, IsPSU.of_mulEquiv eL h2⟩)
+  · exact Or.inr (Or.inl ⟨isAlt_congr eB h1, IsPSU.of_mulEquiv eL h2⟩)
   · exact Or.inr (Or.inr ⟨IsHat.of_mulEquiv eB h1, IsSU3.of_mulEquiv eL h2⟩)
 
 theorem A312C10.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C10 B L) :
@@ -171,21 +139,21 @@ theorem A312C10.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : 
 
 theorem A312C11.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C11 B L) :
     A312C11 B₂ L₂ :=
-  ⟨IsAlt.of_mulEquiv eB h.1, IsSporadic.of_mulEquiv eL h.2⟩
+  ⟨isAlt_congr eB h.1, isSporadic_congr eL h.2⟩
 
 theorem A312C12.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C12 B L) :
     A312C12 B₂ L₂ := by
   have hE4 : ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsE2 4 V → IsE2 4 W :=
     fun V W _ _ e h => IsE2.of_mulEquiv e h
   have hA5 : ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsAlt 5 V → IsAlt 5 W :=
-    fun V W _ _ e h => IsAlt.of_mulEquiv e h
+    fun V W _ _ e h => isAlt_congr e h
   have hA6 : ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsAlt 6 V → IsAlt 6 W :=
-    fun V W _ _ e h => IsAlt.of_mulEquiv e h
+    fun V W _ _ e h => isAlt_congr e h
   have hH6 : ∀ (V W : Type) [Group V] [Group W], (V ≃* W) →
       IsHat V (alternatingGroup (Fin 6)) → IsHat W (alternatingGroup (Fin 6)) :=
     fun V W _ _ e h => IsHat.of_mulEquiv e h
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · refine Or.inl ⟨?_, IsSporadic.of_mulEquiv eL h2⟩
+  · refine Or.inl ⟨?_, isSporadic_congr eL h2⟩
     rcases h1 with h1 | h1
     · exact Or.inl (A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsE2.of_mulEquiv e h) hA5 eB h1)
     · exact Or.inr (A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsE2.of_mulEquiv e h) hA6 eB h1)
@@ -197,15 +165,15 @@ theorem A312C12.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : 
 theorem A312C13.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C13 B L) :
     A312C13 B₂ L₂ := by
   obtain ⟨h1, h2⟩ := h
-  refine ⟨?_, IsSporadic.of_mulEquiv eL h2⟩
+  refine ⟨?_, isSporadic_congr eL h2⟩
   have hE : ∀ n, ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsE2 n V → IsE2 n W :=
     fun n V W _ _ e h => IsE2.of_mulEquiv e h
   have hA : ∀ n, ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsAlt n V → IsAlt n W :=
-    fun n V W _ _ e h => IsAlt.of_mulEquiv e h
+    fun n V W _ _ e h => isAlt_congr e h
   have hP : ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsPSL 3 2 1 V → IsPSL 3 2 1 W :=
     fun V W _ _ e h => IsPSL.of_mulEquiv e h
   rcases h1 with h | h | h | h | h | h | h
-  · exact Or.inl (IsSporadic.of_mulEquiv eB h)
+  · exact Or.inl (isSporadic_congr eB h)
   · exact Or.inr (Or.inl (IsPSL.of_mulEquiv eB h))
   · exact Or.inr (Or.inr (Or.inl (A312.isExt_of_mulEquiv (hE 4) (hA 7) eB h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (A312.isExt_of_mulEquiv (hE 4) hP eB h))))
@@ -218,7 +186,7 @@ theorem A312C13.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : 
 theorem A312C14.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C14 B L) :
     A312C14 B₂ L₂ := by
   obtain ⟨h1, h2⟩ := h
-  refine ⟨?_, IsSporadic.of_mulEquiv eL h2⟩
+  refine ⟨?_, isSporadic_congr eL h2⟩
   have hE : ∀ n, ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsE2 n V → IsE2 n W :=
     fun n V W _ _ e h => IsE2.of_mulEquiv e h
   have hP : ∀ (V W : Type) [Group V] [Group W], (V ≃* W) → IsPSL 3 2 1 V → IsPSL 3 2 1 W :=
@@ -238,24 +206,24 @@ theorem A312C14.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : 
 
 theorem A312C15.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C15 B L) :
     A312C15 B₂ L₂ :=
-  ⟨IsAlt.of_mulEquiv eB h.1, IsSporadic.of_mulEquiv eL h.2⟩
+  ⟨isAlt_congr eB h.1, isSporadic_congr eL h.2⟩
 
 theorem A312C16.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C16 B L) :
     A312C16 B₂ L₂ :=
   ⟨A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsExtraspecial2.of_mulEquiv e h)
-    (fun _ _ _ _ e h => IsAlt.of_mulEquiv e h) eB h.1, IsSporadic.of_mulEquiv eL h.2⟩
+    (fun _ _ _ _ e h => isAlt_congr e h) eB h.1, isSporadic_congr eL h.2⟩
 
 theorem A312C17.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C17 B L) :
     A312C17 B₂ L₂ := by
   obtain ⟨h2, h1⟩ := h
-  refine ⟨IsSporadic.of_mulEquiv eL h2, ?_⟩
+  refine ⟨isSporadic_congr eL h2, ?_⟩
   let eM := A312.modO2Equiv eB
   rcases h1 with h | h | h | h | h | h
   · exact Or.inl (A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsExtraspecial2.of_mulEquiv e h)
       (fun _ _ _ _ e h => IsHat.of_mulEquiv e h) eB h)
   · exact Or.inr (Or.inl (A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsE2.of_mulEquiv e h)
-      (fun _ _ _ _ e h => IsSporadic.of_mulEquiv e h) eB h))
-  · exact Or.inr (Or.inr (Or.inl (IsAlt.of_mulEquiv eM h)))
+      (fun _ _ _ _ e h => isSporadic_congr e h) eB h))
+  · exact Or.inr (Or.inr (Or.inl (isAlt_congr eM h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (IsHat.of_mulEquiv eM h))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsPSL.of_mulEquiv eM h)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (IsPSL.of_mulEquiv eM h)))))
@@ -263,10 +231,10 @@ theorem A312C17.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : 
 theorem A312C18.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C18 B L) :
     A312C18 B₂ L₂ := by
   obtain ⟨h1, h2⟩ := h
-  refine ⟨?_, IsSporadic.of_mulEquiv eL h2⟩
+  refine ⟨?_, isSporadic_congr eL h2⟩
   rcases h1 with h | h
   · exact Or.inl (A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsZ4StarExtra2.of_mulEquiv e h)
-      (fun _ _ _ _ e h => IsAlt.of_mulEquiv e h) eB h)
+      (fun _ _ _ _ e h => isAlt_congr e h) eB h)
   · exact Or.inr (A312.isExt_of_mulEquiv
       (fun _ _ _ _ e h => h.elim fun f => ⟨e.symm.trans f⟩)
       (fun _ _ _ _ e h => IsPSL.of_mulEquiv e h) eB h)
@@ -274,7 +242,7 @@ theorem A312C18.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : 
 theorem A312C19.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : A312C19 B L) :
     A312C19 B₂ L₂ := by
   obtain ⟨h1, h2⟩ := h
-  refine ⟨?_, IsSporadic.of_mulEquiv eL h2⟩
+  refine ⟨?_, isSporadic_congr eL h2⟩
   rcases h1 with h | h
   · exact Or.inl (A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsExtraspecial2.of_mulEquiv e h)
       (fun _ _ _ _ e h => IsPSL.of_mulEquiv e h) eB h)
@@ -285,9 +253,9 @@ theorem A312C20.of_equiv (eB : ↥B ≃* ↥B₂) (eL : ↥L ≃* ↥L₂) (h : 
     A312C20 B₂ L₂ := by
   obtain ⟨h1, h2, h3⟩ := h
   let eM := A312.modO2Equiv eB
-  refine ⟨?_, by rw [A312.card_pCore_eq eB, h2], IsSporadic.of_mulEquiv eL h3⟩
+  refine ⟨?_, by rw [A312.card_pCore_eq eB, h2], isSporadic_congr eL h3⟩
   rcases h1 with h | h
-  · exact Or.inl (IsAlt.of_mulEquiv eM h)
+  · exact Or.inl (isAlt_congr eM h)
   · exact Or.inr (IsPSL.of_mulEquiv eM h)
 
 theorem IsRank2LieChar2.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
@@ -410,3 +378,26 @@ theorem A312Case.of_subgroupOf (hBL : B ≤ L) (h : A312Case (B.subgroupOf L) (�
 end Parabolic
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.L3312
+open CFSG.QuasithinUnique
+open scoped Pointwise
+variable {X : Type} [Group X]
+
+public theorem isMaxParabolic2_subgroupOf {L P : Subgroup X} (h : IsMaxParabolic2 L P) :
+    IsMaxParabolic2 (⊤ : Subgroup ↥L) (P.subgroupOf L) := by
+  obtain ⟨hP, hne, hmax⟩ := h
+  have hmapP : (P.subgroupOf L).map L.subtype = P := Subgroup.map_subgroupOf_eq_of_le hP.1
+  refine ⟨(A312.isParabolic2_top_iff L _).mpr (by rw [hmapP]; exact hP), fun htop => hne ?_,
+    fun Q hQ hQne hPQ => ?_⟩
+  · rw [← hmapP, htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  · have h1 := hmax (Q.map L.subtype) ((A312.isParabolic2_top_iff L Q).mp hQ)
+      (fun hQL => hQne ?_) (by rw [← hmapP]; exact Subgroup.map_mono hPQ)
+    · apply Subgroup.map_injective L.subtype_injective
+      rw [h1, hmapP]
+    · apply Subgroup.map_injective L.subtype_injective
+      rw [hQL, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+
+end CFSG.Quasithin.H13.L3312

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M3Co1Rank
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.Defs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,19 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M3
 
 open CFSG.Open CFSG.Sporadic.Co1Schreier CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 open scoped Matrix
-
-private theorem exists_conj_le_full {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Q R : Subgroup G} (hQ : Nat.card Q = p ^ (Nat.card G).factorization p) (hR : IsPGroup p R) :
-    ∃ g : G, ∀ r ∈ R, g⁻¹ * r * g ∈ Q := by
-  obtain ⟨S, hS⟩ := hR.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G (Sylow.ofCard Q hQ) S
-  refine ⟨g, fun r hr => ?_⟩
-  have hmem : r ∈ ((g • Sylow.ofCard Q hQ : Sylow p G) : Subgroup G) := by
-    rw [hg]
-    exact hS hr
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv, Sylow.coe_ofCard] at hmem
-  exact hmem
 
 private theorem conjInv_apply (g x : ↥GA) : (MulAut.conj g⁻¹).toMonoidHom x = g⁻¹ * x * g := by
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
@@ -47,14 +35,11 @@ private theorem eq_zero_of_mulVec_conj (g k : GL24)
     _ = 0 := by rw [← Matrix.mulVec_mulVec, h2, Matrix.mulVec_zero]
 
 
-private theorem card_Qg_full : Nat.card Co1T.Qg = 3 ^ (Nat.card ↥GA).factorization 3 := by
-  rw [Co1T.card_Qg, ← Subgroup.card_top (G := ↥GA), Co1T.factorization_card_GA]
-
 private theorem exists_conj_le_Qg {F : Subgroup ↥GA} (hF : IsElemAbelian 3 F) :
     ∃ g : ↥GA, F.map (MulAut.conj g⁻¹).toMonoidHom ≤ Co1T.Qg := by
   have : Finite ↥GA := Co1T.finite_GA
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hg⟩ := exists_conj_le_full card_Qg_full hF.isPGroup
+  obtain ⟨g, hg⟩ := exists_conj_le_of_card KD264Gen.Co13.card_Qg_full hF.isPGroup
   refine ⟨g, ?_⟩
   rintro _ ⟨r, hr, rfl⟩
   rw [conjInv_apply]

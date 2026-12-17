@@ -28,7 +28,7 @@ theorem not_isoCorrSub_conjugate_B {g β : H} (hβ : β ∈ h.B) (hga : g * h.a 
     exact le_sup_left
   have hTa : GSLit.fixedLayer h.J (conjugate h.B g) ≤ centralizer ({h.a} : Set H) :=
     (GSLit.fixedLayer_le_inf _ _).trans (inf_le_left.trans h.J_le)
-  have haL : h.a ∈ normalizer (L : Set H) := mem_normalizer_of_conjugate_eq' hLa
+  have haL : h.a ∈ normalizer (L : Set H) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hLa
   have hLO : ⁅L, zpowers h.a⁆ ≤ oddCoreIn L := commutator_le_oddCoreIn haL hJL hTa hsup
   set M := conjugate L g⁻¹ with hMdef
   have hNg : conjugate (normalizer (conjugate h.B g : Set H)) g⁻¹ =
@@ -58,11 +58,11 @@ theorem not_isoCorrSub_conjugate_B {g β : H} (hβ : β ∈ h.B) (hga : g * h.a 
     mem_centralizer_iff.mpr fun m hm => (mem_centralizer_iff.mp (hMC hm) β hβ).symm
   have hMβ : conjugate M β = M := conjugate_eq_of_mem_normalizer (centralizer_le_normalizer _ hβM)
   have hMa : conjugate M (β * h.a) = M := by
-    rw [← hga, hMdef, conjugate_conjugate, show g⁻¹ * (g * h.a * g⁻¹) = h.a * g⁻¹ by group,
-      ← conjugate_conjugate, hLa]
+    rw [← hga, hMdef, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show g⁻¹ * (g * h.a * g⁻¹) = h.a * g⁻¹ by group,
+      ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hLa]
   have hMa' : conjugate M h.a = M := by
     calc conjugate M h.a = conjugate (conjugate M β) h.a := by rw [hMβ]
-      _ = conjugate M (β * h.a) := conjugate_conjugate M β h.a
+      _ = conjugate M (β * h.a) := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M β h.a
       _ = M := hMa
   have haa : h.a * h.a = 1 := by rw [← pow_two, ← h.orderOf_a, pow_orderOf_eq_one]
   by_cases hKa : conjugate h.K h.a = h.K
@@ -85,7 +85,7 @@ theorem not_isoCorrSub_conjugate_B {g β : H} (hβ : β ∈ h.B) (hga : g * h.a 
       exact h1
     rw [hMK'] at hMO hβM
     have hβa : Commute β h.a := h.comm_a (h.B_le_S hβ)
-    have haK : h.a ∈ normalizer (h.K : Set H) := mem_normalizer_of_conjugate_eq' hKa
+    have haK : h.a ∈ normalizer (h.K : Set H) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hKa
     have hKO : ⁅h.K, zpowers h.a⁆ ≤ oddCoreIn h.K := by
       rw [commutator_le]
       intro k hk x hx
@@ -119,7 +119,7 @@ theorem not_isoCorrSub_conjugate_B {g β : H} (hβ : β ∈ h.B) (hga : g * h.a 
       Subgroup.isPerfect_iff.mp (B5a.isPerfect_of_isPComponent_subgroupOf hKW hKpc)
     have hodd : Odd (Nat.card ↥(oddCoreIn h.K)) := by
       rw [oddCoreIn, card_map_of_injective h.K.subtype_injective]
-      exact OddQuot.odd_card_pPrimeCore
+      exact Burgoyne.C.odd_card_pPrimeCore
     have hbot := Pump516.eq_bot_of_perfect_of_le_odd hKp hKKO hodd
     have hnt := B5a.nontrivial_of_isPComponent_subgroupOf hKW hKpc
     rw [hbot] at hnt
@@ -130,7 +130,7 @@ theorem not_isoCorrSub_conjugate_B {g β : H} (hβ : β ∈ h.B) (hga : g * h.a 
       rw [h1'] at hMa'
       exact hKa hMa'
     · have h1' : M = conjugate h.K h.a := h1
-      rw [h1', conjugate_conjugate, haa, conjugate_one] at hMa'
+      rw [h1', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one'] at hMa'
       exact hKa hMa'.symm
 
 theorem card_inf_normalizer_conjugate_B_le {g β : H} (hβ : β ∈ h.B)

@@ -29,16 +29,16 @@ theorem exists_conj_negDiag3 (h2 : (2 : K) ≠ 0) {t : GL (Fin 3) K} (ht2 : t * 
     rw [← Units.val_mul, ht2, Units.val_one]
   have hinv : Function.Involutive a := by
     intro v
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, htt,
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, htt,
       Matrix.one_mulVec]
   have hdeta : LinearMap.det a = 1 := by
-    rw [ha, LinearMap.det_toLin', hdet]
+    rw [ha, Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
   have hne : a ≠ LinearMap.id := by
     intro h
     apply ht1
     apply Units.ext
-    rw [Units.val_one, ← Matrix.toLin'_one] at *
-    exact Matrix.toLin'.injective (by rw [← ha, h])
+    rw [Units.val_one, Matrix.toLin'_apply', ← Matrix.mulVecLin_one] at *
+    exact Matrix.mulVecLin_injective (by rw [← ha, h])
   obtain ⟨hm, hp⟩ := CFSG.Wreathed.OddLinearThreeCentralizerCore.involution_finrank_three
     h2 a hinv (by simp) hdeta hne
   have hc := CFSG.Wreathed.OddLinearThreeCentralizerCore.involution_spaces_isCompl h2 a hinv
@@ -66,7 +66,7 @@ theorem exists_conj_negDiag3 (h2 : (2 : K) ≠ 0) {t : GL (Fin 3) K} (ht2 : t * 
     have h := hb₀ (finSumFinEquiv.symm j)
     rw [hd j] at h
     rw [Module.Basis.reindex_apply]
-    rwa [ha, Matrix.toLin'_apply] at h
+    rwa [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
   set U : Matrix (Fin 3) (Fin 3) K := (Pi.basisFun K (Fin 3)).toMatrix b with hU
   have hUij : ∀ i j, U i j = b j i := fun i j => by
     rw [hU, Module.Basis.toMatrix_apply, Pi.basisFun_repr]
@@ -354,3 +354,21 @@ theorem card_le_four_of_sq_eq_one_sl3 (h2 : (2 : K) ≠ 0) (E : Subgroup (GL (Fi
     _ ≤ 4 := hF
 
 end CFSG.RankThree.SubgroupLists
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.RankThree.SubgroupLists
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem negDiag3_mul_self_L3core :
+    negDiag3 F * negDiag3 F = (1 : GL (Fin 3) F) := by
+  apply Units.ext
+  rw [Units.val_mul, coe_negDiag3, Units.val_one, Matrix.diagonal_mul_diagonal,
+    ← Matrix.diagonal_one]
+  congr 1
+  funext i
+  fin_cases i <;> norm_num
+
+end CFSG.Quasithin.H13

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterRestBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -216,7 +217,7 @@ theorem outerRest_exists_u3C1U_of_transitive (hcf : U3C1OuterConf G L f t T R₂
       rw [hA₁card]
       calc 2 < 2 ^ 2 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.two_le
-    obtain ⟨s, hs, s', hs', hs1, hs'1, hss'⟩ := exists_two_ne_one h2
+    obtain ⟨s, hs, s', hs', hs1, hs'1, hss'⟩ := exists_two_ne_one_of_two_lt h2
     have hex : ∃ p ∈ A₁, p ≠ 1 ∧ P p := by
       by_cases h1 : P s
       · exact ⟨s, hs, hs1, h1⟩

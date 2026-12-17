@@ -25,20 +25,12 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGF4SmallBook
 import CFSG.LocalAnalysis.StandardType.GGNbrReflGenTables
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
@@ -70,14 +62,6 @@ open CFSG CFSG.Assembly
 
 namespace F4H4Lin
 
-theorem not_dvd_both {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h1 : p ∣ 2 ^ n - 1)
-    (h2 : p ∣ 2 ^ n + 1) : False := by
-  have h0 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h3 : p ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h2 h1
-  have h4 : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by omega
-  rw [h4] at h3
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h3)
-
 theorem factorial_succ_ne {n : ℕ} (h : (n + 1).factorial = 48) : False := by
   rcases Nat.lt_or_ge n 4 with hn | hn
   · interval_cases n <;> norm_num [Nat.factorial] at h
@@ -94,13 +78,6 @@ theorem rank_two_of_dvd {p l : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h1 : 1 ≤ l
     exact ⟨rfl, (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd⟩
   · have h2 : p ∣ 2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 2 by simpa using hd)
     exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2) hp2
-
-theorem label_eq {lab : LargeEvenLabel} {t : LargeEvenLieTag} {l n : ℕ} (h1 : lab.tag = t)
-    (h2 : lab.rank = l) (h3 : lab.n = n) : lab = ⟨t, l, n⟩ := by
-  obtain ⟨t', l', n'⟩ := lab
-  dsimp only at h1 h2 h3
-  subst h1 h2 h3
-  rfl
 
 theorem halfSplit_A {p : ℕ} {lab : LargeEvenLabel} {c : Prop} (ht : lab.tag = .A)
     (h : LargeEvenHalfSplit p lab c) :
@@ -153,16 +130,6 @@ theorem halfSplit_D {p : ℕ} {lab : LargeEvenLabel} {c : Prop}
   · rcases ht with ht | ht <;> simp [ht] at h
   · rcases ht with ht | ht <;> simp [ht] at h
   · rcases ht with ht | ht <;> simp [ht] at h
-
-theorem halfSplit_true {p : ℕ} {lab : LargeEvenLabel} {c : Prop}
-    (h : LargeEvenHalfSplit p lab c) : LargeEvenHalfSplit p lab True := by
-  rcases h with h | h | h | ⟨h1, h2, h3, -, h5⟩ | h | h
-  · exact Or.inl h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2, h3, trivial, h5⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
 
 theorem linear_of_iso {lab lab₁ : LargeEvenLabel} (htag : GGF4TagLinear lab.tag)
     (hiso : GGLabelIso lab lab₁) :
@@ -386,7 +353,7 @@ theorem small_false
     · omega
     all_goals rw [ht] at h; simp at h
   exact ggTBWeylRowResRest_small_false_nbr hcfg hnb
-    (hmark _ ⟨⟨⟨hcov, halfSplit_true hHS, fun h => hp7 h.1, htw.1, htw.2⟩, hU⟩, hsmall⟩)
+    (hmark _ ⟨⟨⟨hcov, CFSG.StandardType.largeEvenHalfSplit_true hHS, fun h => hp7 h.1, htw.1, htw.2⟩, hU⟩, hsmall⟩)
 
 end Config
 
@@ -401,9 +368,9 @@ theorem list_of_A5 {p : ℕ} {K : Subgroup G} {lab : LargeEvenLabel} (hp : p.Pri
   rcases halfSplit_A ht hHS with hq' | ⟨hn1, hp3⟩ | ⟨-, hn2, hc, hp5⟩ | ⟨hr8, -, -⟩
   · exact (not_dvd_both hp hp2 hq' hq).elim
   · refine Or.inr (Or.inl ⟨hp3, Or.inl ?_⟩)
-    rwa [label_eq ht hr5 hn1] at hhas
+    rwa [gnhs_lab_eq ht hr5 hn1] at hhas
   · refine Or.inr (Or.inr (Or.inl ⟨hp5, ?_, hc⟩))
-    rwa [label_eq ht hr5 hn2] at hhas
+    rwa [gnhs_lab_eq ht hr5 hn2] at hhas
   · omega
 
 theorem list_of_twA5 {p : ℕ} {K : Subgroup G} {lab : LargeEvenLabel} (hp : p.Prime)
@@ -511,7 +478,7 @@ theorem ggF4H4ListLin_holds
       by_cases hr6 : lab₁.rank = 6
       ·
         refine Or.inr (Or.inl ⟨rfl, Or.inr ?_⟩)
-        rwa [label_eq htA hr6 hn1] at hhas₁
+        rwa [gnhs_lab_eq htA hr6 hn1] at hhas₁
       exfalso
       refine false_of_nbr_torusLift_ge_four hcfg hcard hnb (hmark (fun _ l => l = lab₁) rfl) ?_
       intro l _ hl
@@ -523,7 +490,7 @@ theorem ggF4H4ListLin_holds
     ·
       subst hp7
       have hA8 : GGHasLabel ⟨.A, 8, 1⟩ (↥K ⧸ Subgroup.center ↥K) := by
-        rwa [label_eq htA hr8 hn1] at hhas₁
+        rwa [gnhs_lab_eq htA hr8 hn1] at hhas₁
       exact (ggForkNbrSevenExcl'_of_notRefl (ggForkA8NotReflInput_of_mp ggInnerDiagMpInput_holds)
         G B Bs x L D J hcfg hrest.2.1 hrest.2.2.1 hrest.2.2.2.1 y K hnb
         (reflGenerated_of_weylOfType (hB K hK)) hA8).elim

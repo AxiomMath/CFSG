@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFitting
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -12,32 +15,6 @@ open Subgroup CFSG CFSG.LocalCores CFSG.ComponentClassification.CatalogueBPrimeJ
 open scoped commutatorElement
 
 section Generic
-
-theorem mem_center_of_commutators_central {J : Type*} [Group J] (hperf : Group.IsPerfect J) {x : J}
-    (hx : ∀ y : J, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center J) : x ∈ Subgroup.center J := by
-  let φ : J →* J :=
-    { toFun := fun y => x * y * x⁻¹ * y⁻¹
-      map_one' := by simp
-      map_mul' := fun y w => by
-        have hw := Subgroup.mem_center_iff.mp (hx w) y
-        calc x * (y * w) * x⁻¹ * (y * w)⁻¹
-            = (x * y * x⁻¹ * y⁻¹) * (y * (x * w * x⁻¹ * w⁻¹) * y⁻¹) := by group
-          _ = (x * y * x⁻¹ * y⁻¹) * (x * w * x⁻¹ * w⁻¹) := by rw [hw]; group }
-  have hφ : ∀ y, φ y = x * y * x⁻¹ * y⁻¹ := fun y => rfl
-  have hle : commutator J ≤ φ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have h : φ b * φ a = φ a * φ b := Subgroup.mem_center_iff.mp (hx a) (φ b)
-    simp only [commutatorElement_def, MonoidHom.mem_ker, map_mul, map_inv]
-    calc φ a * φ b * (φ a)⁻¹ * (φ b)⁻¹ = φ b * φ a * (φ a)⁻¹ * (φ b)⁻¹ := by rw [h]
-      _ = 1 := by group
-  rw [Group.IsPerfect.commutator_eq_top] at hle
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : φ y = 1 := hle (Subgroup.mem_top y)
-  rw [hφ] at h1
-  calc y * x = (x * y * x⁻¹ * y⁻¹) * (y * x) := by rw [h1]; group
-    _ = x * y := by group
 
 theorem isQuasisimple_of_perfect_central_cover {J K : Type*} [Group J] [Group K] (φ : J →* K)
     (hφ : Function.Surjective φ) (hperf : Group.IsPerfect J) (hker : φ.ker ≤ Subgroup.center J)
@@ -85,11 +62,6 @@ theorem layer_le_pLayer : layer X ≤ pLayer X 2 := by
   exact solvable_prime_complement_core_perfect_layer_lift pPrimeCore_solvable layer_isPerfect
     map_layer_le
 
-omit [Finite X] in
-theorem conj_eq_of_comm {j f : X} (h : j * f = f * j) : j * f * j⁻¹ = f := by
-  rw [h]
-  group
-
 theorem commute_of_perfect_subnormal {J : Subgroup X} (hJ : J.IsSubnormal) (hperf : Group.IsPerfect ↥J)
     (hcent : ∀ j ∈ J, ∀ f ∈ fitOdd X, j * f = f * j) :
     ∀ j ∈ J, ∀ r ∈ J ⊓ pPrimeCore 2 X, j * r = r * j := by
@@ -113,13 +85,13 @@ theorem commute_of_perfect_subnormal {J : Subgroup X} (hJ : J.IsSubnormal) (hper
       (r⁻¹ * (j * r * j⁻¹)) * f = f * (r⁻¹ * (j * r * j⁻¹)) := by
     intro j hj r hr f hf
     have hjf : j⁻¹ * f * j = f := by
-      have := conj_eq_of_comm (hcent j⁻¹ (J.inv_mem hj) f (hF2 f hf))
+      have := conj_of_comm (hcent j⁻¹ (J.inv_mem hj) f (hF2 f hf))
       simpa using this
     have hf' : r * f * r⁻¹ ∈ R ⊓ fittingSubgroup X :=
       ⟨R.mul_mem (R.mul_mem hr hf.1) (R.inv_mem hr),
         (inferInstance : (fittingSubgroup X).Normal).conj_mem f hf.2 r⟩
     have hjf' : j * (r * f * r⁻¹) * j⁻¹ = r * f * r⁻¹ :=
-      conj_eq_of_comm (hcent j hj _ (hF2 _ hf'))
+      conj_of_comm (hcent j hj _ (hF2 _ hf'))
     have key : (j * r * j⁻¹) * f * (j * r * j⁻¹)⁻¹ = r * f * r⁻¹ := by
       calc (j * r * j⁻¹) * f * (j * r * j⁻¹)⁻¹
           = j * r * (j⁻¹ * f * j) * r⁻¹ * j⁻¹ := by group
@@ -144,7 +116,7 @@ theorem commute_of_perfect_subnormal {J : Subgroup X} (hJ : J.IsSubnormal) (hper
     have : r⁻¹ * (j * r * j⁻¹) ∈ (fittingSubgroup ↥R).map R.subtype := ⟨_, hmem, rfl⟩
     rwa [hFR] at this
   have hfix : ∀ j ∈ J, ∀ a ∈ R ⊓ fittingSubgroup X, j * a * j⁻¹ = a := fun j hj a ha =>
-    conj_eq_of_comm (hcent j hj a (hF2 a ha))
+    conj_of_comm (hcent j hj a (hF2 a ha))
   have hcomm : ∀ j₁ ∈ J, ∀ j₂ ∈ J, ∀ r ∈ R,
       (j₁ * j₂) * r * (j₁ * j₂)⁻¹ = (j₂ * j₁) * r * (j₂ * j₁)⁻¹ := by
     intro j₁ hj₁ j₂ hj₂ r hr

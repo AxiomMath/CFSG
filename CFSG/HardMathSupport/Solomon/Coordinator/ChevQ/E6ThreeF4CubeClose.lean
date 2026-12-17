@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.HyperEx
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4Torus
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZTorusClose
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -53,33 +55,6 @@ theorem mem_of_conj_pair {G : Type*} [Group G] {K : Type*} [Field K] (H : Subgro
   refine ⟨hXmem, ?_⟩
   have h := H.mul_mem (H.inv_mem hXmem) (hP c)
   rwa [inv_mul_cancel_left] at h
-
-theorem exists_unit_pow_succ_eq_one_of_five_le (K : Type) [Field K] [Finite K] (q : ℕ)
-    (hK : Nat.card K = q ^ 2) (hq : 5 ≤ q) :
-    ∃ t : Kˣ, (t : K) ^ (q + 1) = 1 ∧ (t : K) ^ 4 ≠ 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hord : orderOf g = q ^ 2 - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hK]
-  have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    zify [Nat.one_le_pow 2 q (by omega), (by omega : 1 ≤ q)]
-    ring
-  have hdvd : (q - 1) ∣ orderOf g := by
-    rw [hord, hfac]
-    exact dvd_mul_right _ _
-  have hto : orderOf (g ^ (q - 1)) = q + 1 := by
-    rw [orderOf_pow_of_dvd (by omega) hdvd, hord, hfac]
-    exact Nat.mul_div_cancel_left _ (by omega)
-  refine ⟨g ^ (q - 1), ?_, ?_⟩
-  · have h1 := pow_orderOf_eq_one (g ^ (q - 1))
-    rw [hto] at h1
-    have h2 := congrArg Units.val h1
-    simpa using h2
-  · intro h4
-    have h5 : (g ^ (q - 1)) ^ 4 = 1 := Units.ext (by simpa using h4)
-    have h6 := orderOf_dvd_of_pow_eq_one h5
-    rw [hto] at h6
-    have h7 := Nat.le_of_dvd (by norm_num) h6
-    omega
 
 end Generic
 
@@ -164,32 +139,28 @@ theorem conj_yE_of_coe {K : Type} [Field K] {s : adjointGroup .E6 K}
   rw [hs]
   exact (root_diagonal_conjugation Tag.E6 K a).2.1 i c
 
-theorem conj_mul_conj {G : Type*} [Group G] (s x y : G) :
-    s * (x * y) * s⁻¹ = (s * x * s⁻¹) * (s * y * s⁻¹) := by
-  group
-
 theorem e6AntiA_conj_xE (K : Type) [Field K] (u : Kˣ) (c : K) :
     e6AntiA K u * (xE Tag.E6 K (e6Index 0) c * xE Tag.E6 K (e6Index 5) c) * (e6AntiA K u)⁻¹ =
       xE Tag.E6 K (e6Index 0) (((u⁻¹ : Kˣ) : K) * c) * xE Tag.E6 K (e6Index 5) ((u : K) * c) := by
-  rw [conj_mul_conj, conj_xE_of_coe (coe_e6AntiA K u), conj_xE_of_coe (coe_e6AntiA K u),
+  rw [aux_conj_mul, conj_xE_of_coe (coe_e6AntiA K u), conj_xE_of_coe (coe_e6AntiA K u),
     antiCharA_zero, antiCharA_five]
 
 theorem e6AntiA_conj_yE (K : Type) [Field K] (u : Kˣ) (c : K) :
     e6AntiA K u * (yE Tag.E6 K (e6Index 0) c * yE Tag.E6 K (e6Index 5) c) * (e6AntiA K u)⁻¹ =
       yE Tag.E6 K (e6Index 0) ((u : K) * c) * yE Tag.E6 K (e6Index 5) (((u⁻¹ : Kˣ) : K) * c) := by
-  rw [conj_mul_conj, conj_yE_of_coe (coe_e6AntiA K u), conj_yE_of_coe (coe_e6AntiA K u),
+  rw [aux_conj_mul, conj_yE_of_coe (coe_e6AntiA K u), conj_yE_of_coe (coe_e6AntiA K u),
     antiCharA_zero, antiCharA_five, inv_inv]
 
 theorem e6AntiB_conj_xE (K : Type) [Field K] (u : Kˣ) (c : K) :
     e6AntiB K u * (xE Tag.E6 K (e6Index 2) c * xE Tag.E6 K (e6Index 4) c) * (e6AntiB K u)⁻¹ =
       xE Tag.E6 K (e6Index 2) (((u⁻¹ : Kˣ) : K) * c) * xE Tag.E6 K (e6Index 4) ((u : K) * c) := by
-  rw [conj_mul_conj, conj_xE_of_coe (coe_e6AntiB K u), conj_xE_of_coe (coe_e6AntiB K u),
+  rw [aux_conj_mul, conj_xE_of_coe (coe_e6AntiB K u), conj_xE_of_coe (coe_e6AntiB K u),
     antiCharB_two, antiCharB_four]
 
 theorem e6AntiB_conj_yE (K : Type) [Field K] (u : Kˣ) (c : K) :
     e6AntiB K u * (yE Tag.E6 K (e6Index 2) c * yE Tag.E6 K (e6Index 4) c) * (e6AntiB K u)⁻¹ =
       yE Tag.E6 K (e6Index 2) ((u : K) * c) * yE Tag.E6 K (e6Index 4) (((u⁻¹ : Kˣ) : K) * c) := by
-  rw [conj_mul_conj, conj_yE_of_coe (coe_e6AntiB K u), conj_yE_of_coe (coe_e6AntiB K u),
+  rw [aux_conj_mul, conj_yE_of_coe (coe_e6AntiB K u), conj_yE_of_coe (coe_e6AntiB K u),
     antiCharB_two, antiCharB_four, inv_inv]
 
 end Anti
@@ -296,7 +267,7 @@ theorem twE6_hyperGen_of_anti {k K : Type} [Field k] [Finite k] [Field K] [Finit
       (t : K) ^ (Nat.card k + 1) = 1 → Commute (g * f * g⁻¹) (torusWord σ hσ hK t)) :
     HyperGen 3 ⊤ E₀ := by
   obtain ⟨F, hFE, hFi, g, hg, hcomm⟩ := hF
-  obtain ⟨t, ht, ht4⟩ := exists_unit_pow_succ_eq_one_of_five_le K (Nat.card k) hK hk
+  obtain ⟨t, ht, ht4⟩ := exists_unit_pow_succ_eq_one K (Nat.card k) hK hk
   exact hyperGen_iff_le.2 (top_le_iff.2 (closure_top_of_torusWord σ hσ hfix hK _ hcl t ht ht4
     (mem_hyperClosure_of_conj_commute hFE hFi (hcl hg) fun f hf => hcomm f hf t ht)))
 

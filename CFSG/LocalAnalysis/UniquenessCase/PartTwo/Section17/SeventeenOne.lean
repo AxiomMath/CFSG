@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEleven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSevenA
 import CFSG.LocalAnalysis.WeakClosure81.SixSixteenOneII
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 

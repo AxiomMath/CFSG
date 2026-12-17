@@ -11,6 +11,8 @@ public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Certificates.Certificate43
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,15 +42,15 @@ theorem sectionMap_mk (A C : Submodule K (σ → K)) (g : GL σ K)
     (hA : ∀ a ∈ A, Matrix.toLin' (g : Matrix σ σ K) a ∈ A) (x : C) :
     sectionMap A C g hC hA (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨(g : Matrix σ σ K) *ᵥ (x : σ → K), by
-        simpa [Matrix.toLin'_apply] using hC x x.2⟩ := by
+        simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hC x x.2⟩ := by
   simp only [sectionMap, Submodule.mapQ_apply]
   rfl
 
 noncomputable def sectionEnd (G : Subgroup (GL σ K)) {A C : Submodule K (σ → K)}
     (hA : IsInvariant G A) (hC : IsInvariant G C) :
     G →* Module.End K (C ⧸ A.comap C.subtype) where
-  toFun g := sectionMap A C g (fun c hc => by simpa [Matrix.toLin'_apply] using hC g g.2 c hc)
-    (fun a ha => by simpa [Matrix.toLin'_apply] using hA g g.2 a ha)
+  toFun g := sectionMap A C g (fun c hc => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hC g g.2 c hc)
+    (fun a ha => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hA g g.2 a ha)
   map_one' := by
     apply Submodule.linearMap_qext
     ext x
@@ -66,8 +68,8 @@ theorem sectionEnd_mk (G : Subgroup (GL σ K)) {A C : Submodule K (σ → K)}
     (hA : IsInvariant G A) (hC : IsInvariant G C) (g : G) (x : C) :
     sectionEnd G hA hC g (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨((g : GL σ K) : Matrix σ σ K) *ᵥ (x : σ → K), hC g g.2 x x.2⟩ :=
-  sectionMap_mk A C g (fun c hc => by simpa [Matrix.toLin'_apply] using hC g g.2 c hc)
-    (fun a ha => by simpa [Matrix.toLin'_apply] using hA g g.2 a ha) x
+  sectionMap_mk A C g (fun c hc => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hC g g.2 c hc)
+    (fun a ha => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hA g g.2 a ha) x
 
 theorem sectionEnd_eq_one_iff (G : Subgroup (GL σ K)) {A C : Submodule K (σ → K)}
     (hA : IsInvariant G A) (hC : IsInvariant G C) (g : G) :
@@ -305,14 +307,6 @@ theorem sectionRep_bot_eq_one_iff {K : Type*} [Field K] {σ : Type*} [Fintype σ
   rw [sectionRep_eq_one_iff]
   simp [sub_eq_zero]
 
-theorem sq_eq_one_of_mem_center_sl2 {F : Type*} [CommRing F] {x : SL(2, F)}
-    (hx : x ∈ Subgroup.center SL(2, F)) : x ^ 2 = 1 := by
-  obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hx
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrx, ← map_pow, hr, map_one]
-  rfl
-
 theorem sq_eq_one_of_mem_center_of_mulEquiv {J : Type*} [Group J] {F : Type*} [CommRing F]
     (f : J ≃* SL(2, F)) {x : J} (hx : x ∈ Subgroup.center J) : x ^ 2 = 1 := by
   have hfc : f x ∈ Subgroup.center SL(2, F) := by
@@ -453,13 +447,6 @@ local notation "V₄" => Fin 2 ⊕ Fin 2
 
 open CFSG.Assembly.LowTwoRank
 
-theorem gl_fin_one_comm {K : Type*} [CommRing K] (a b : GL (Fin 1) K) : a * b = b * a := by
-  apply Units.ext
-  ext i j
-  fin_cases i
-  fin_cases j
-  simp [Matrix.mul_apply, mul_comm]
-
 theorem eq_span_of_finrank_eq_one {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {U : Submodule K V} (h : Module.finrank K U = 1) :
     ∃ u ∈ U, U = K ∙ u := by
@@ -533,7 +520,7 @@ theorem quasisimple_reducible_sp4 (hp2 : p ≠ 2) {G : Subgroup (GL V₄ (ZMod p
     ·
       let b₁ := Module.finBasisOfFinrankEq (ZMod p) _ ((finrank_section_bot T).trans h1)
       have hχ : sectionRep G (isInvariant_bot G) hT b₁ = 1 :=
-        perfect_hom_eq_one_of_commute hperf _ fun a _ b _ => gl_fin_one_comm a b
+        perfect_hom_eq_one_of_commute hperf _ fun a _ b _ => GL_one_comm a b
       have hfix : ∀ g : G, ∀ t ∈ T,
           ((g : GL V₄ (ZMod p)) : Matrix V₄ V₄ (ZMod p)) *ᵥ t = t := fun g =>
         (sectionRep_bot_eq_one_iff G hT b₁ g).mp (by rw [hχ]; rfl)
@@ -606,3 +593,14 @@ theorem quasisimple_reducible_sp4 (hp2 : p ≠ 2) {G : Subgroup (GL V₄ (ZMod p
 end Reducible
 
 end CFSG.RankThree.SubgroupLists
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4
+open CFSG.RankThree.SubgroupLists
+variable {K : Type} [Field K]
+
+public theorem eq_zero_of_forall_spForm {y : Fin 2 ⊕ Fin 2 → K} (h : ∀ v, spForm 2 K v y = 0) : y = 0 :=
+  spForm_separatingLeft y fun v => spForm_isRefl _ _ (h v)
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4

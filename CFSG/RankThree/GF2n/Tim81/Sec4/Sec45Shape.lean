@@ -261,3 +261,17 @@ theorem exists_mem_conj_of_mem_classD (h : RootHyp M V) (hS : Sec45Shape M V H h
 end Sec45Shape
 
 end CFSG.RankThree.GF2n.Tim81
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim81
+open CFSG
+open CFSG.RankThree.GF2n
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {V : Subgroup G} {H : Subgroup G} {h₀ : G}
+
+public theorem xOf_comm (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {a b : G}
+    (ha : a ∈ Tim79a.xOf V H) (hb : b ∈ Tim79a.xOf V H) : a * b = b * a :=
+  congrArg Subtype.val ((hS.isElemAbelian h).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
+
+end CFSG.RankThree.GF2n.Tim81

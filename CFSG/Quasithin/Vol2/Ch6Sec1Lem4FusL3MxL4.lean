@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3MxDefs
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15ChainLModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3 CFSG.RankThree.SubgroupLists
 open scoped MatrixGroups
-
-private theorem two_ne_zero_factB_std {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime)
-    (hp5 : 5 ≤ p) (hF : Nat.card F = p) : (2 : F) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  let : Fintype F := Fintype.ofFinite F
-  have hFc : Fintype.card F = p ^ 1 := by rw [pow_one, ← Nat.card_eq_fintype_card, hF]
-  let : CharP F p := charP_of_card_eq_prime_pow hFc
-  intro h
-  have h2 : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F p] at h2
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
 
 private theorem rootSL2_mem_longRootSet_factB {F : Type} [Field F] :
     CFSG.ClassicalInvolution.Models.rootSL2 F (show 2 ≤ 3 by norm_num) ∈
@@ -87,7 +76,7 @@ theorem factB_std_statedSL {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Pri
         v * ψ A = ψ A * v) →
       v = 1 ∨ ∃ A : ↥(StatedSL 3 F), (A : GL (Fin 3) F) = negDiag3 F ∧ v = ψ A := by
   intro v hv2 hvA
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_factB_std hp hp5 hF
+  have h2 : (2 : F) ≠ 0 := cent1_two_ne_zero hp hp5 hF
   have : Group.IsPerfect SL(3, F) :=
     CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   set ι : SL(3, F) ≃* ↥(StatedSL 3 F) :=

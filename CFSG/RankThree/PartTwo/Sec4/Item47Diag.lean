@@ -20,16 +20,10 @@ open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearT
 
 variable {K : Type*} [Field K]
 
-theorem det_coe_scalar {n : ℕ} (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
-      (c : K) ^ n := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin]
-
 theorem det_pow_mul_scalar_inv {n : ℕ} (A : GL (Fin n) K) :
     (((A ^ n * GeneralLinearGroup.scalar (Fin n) (GeneralLinearGroup.det A)⁻¹ : GL (Fin n) K)) :
       Matrix (Fin n) (Fin n) K).det = 1 := by
-  rw [Units.val_mul, Matrix.det_mul, det_coe_scalar, Units.val_pow_eq_pow_val, Matrix.det_pow,
+  rw [Units.val_mul, Matrix.det_mul, LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA.det_scalar_eq, Units.val_pow_eq_pow_val, Matrix.det_pow,
     ← GeneralLinearGroup.val_det_apply, ← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val,
     ← Units.val_mul, inv_pow, mul_inv_cancel, Units.val_one]
 

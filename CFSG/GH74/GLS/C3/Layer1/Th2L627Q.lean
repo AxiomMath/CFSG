@@ -65,7 +65,7 @@ theorem twoPartCard_centralizer_eq_eight_mul
   have hpos : Nat.card ↥(CxK v H) ≠ 0 := Nat.card_pos.ne'
   have h120 : (Nat.factorization 120) 2 = 3 := by decide +kernel
   unfold twoPartCard
-  rw [hcard, Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply, h120, pow_add]
+  rw [hcard, Nat.factorization_mul hpos (by norm_num), add_apply, h120, pow_add]
   ring
 
 end CFSG.GH74.GLS.Th2.L625

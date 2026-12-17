@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.GenericTargetFacts
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Gls3PlusU3Model
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.CyclicCriterion
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -175,6 +178,6 @@ theorem card_normalizer_sylow_unitary_dvd {L : Type} [Group L] [Finite L] {p : ‚
   rw [‚Üê Subgroup.card_map_of_injective (f := e'.toMonoidHom) e'.injective, hN, hcard]
   refine Nat.mul_dvd_mul_left _ (Nat.div_dvd_of_dvd ?_)
   exact (Nat.gcd_dvd_left (p ^ d.1.fieldExponent + 1) 3).trans
-    (succ_dvd_sq_sub_one (p ^ d.1.fieldExponent))
+    (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (p ^ d.1.fieldExponent))
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CentralLift

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25P
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25N
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -230,7 +232,7 @@ theorem phi_surjective
     exact huV ((hD.phi_eq_one_iff ⟨u, huR⟩).mp (Subtype.ext h1))
   have hYB : YY L U V ≤ Subgroup.normalizer (B : Set G) := by
     intro y hy
-    refine mem_normalizer_of_conj_mem fun b hb => ?_
+    refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
     obtain ⟨_, ⟨r, rfl⟩, rfl⟩ := hb
     have hyr : y * (r : G) * y⁻¹ ∈ RR T U :=
       (Subgroup.mem_normalizer_iff.mp (hYN hy) r).mp r.2

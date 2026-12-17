@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec1LH
 public import CFSG.Quasithin.Vol2.Ch8Sec1C48
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneCComp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem pCore_le_ker_rhoLH (hN : N = 20160 ∨ N = 443520) (hx : O2Data (autI S.
     CFSG.pCore 2 ↥(S.cLH x) ≤ (S.rhoLH x).ker := by
   intro p hp
   rw [MonoidHom.mem_ker, rhoLH_eq_one_iff]
-  exact S.pCoreOf_LH_le hN hx ((mem_pCoreOf_iff' p).2 hp)
+  exact S.pCoreOf_LH_le hN hx ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 p).2 hp)
 
 noncomputable def psiLH (hN : N = 20160 ∨ N = 443520) (hx : O2Data (autI S.elem L) x N) :
     ModO2 (S.cLH x) →* ↥(S.cY x) :=
@@ -83,7 +84,7 @@ theorem ker_psiLH_le_center (hN : N = 20160 ∨ N = 443520) (hx : O2Data (autI S
   have hc : ⁅(k : G), (l : G)⁆ ∈ pCoreOf 2 L :=
     S.commutator_mem_pCoreOf hN hx ⟨((S.LH_le x) k.2).1, hkV⟩ ((S.LH_le x) l.2).1
   have hc' : ⁅k, l⁆ ∈ CFSG.pCore 2 ↥(S.cLH x) := by
-    rw [← mem_pCoreOf_iff']
+    rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     have e : ((⁅k, l⁆ : ↥(S.cLH x)) : G) = ⁅(k : G), (l : G)⁆ := by
       simp [commutatorElement_def]
     rw [e]
@@ -114,8 +115,8 @@ theorem isQuasisimple_LH (hN : N = 20160 ∨ N = 443520) (hx : O2Data (autI S.el
     le_antisymm (S.center_le_ker_psiLH hN hx) (S.ker_psiLH_le_center hN hx)
   let e := (QuotientGroup.quotientMulEquivOfEq hker).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ (S.psiLH_surjective hN hx))
-  refine ⟨Group.isPerfect_def.2 (commutator_quotient_eq_top
-    (commutator_coe_eq_top_of_perfect (perfectCore_perfect _)) _), e.isSimpleGroup, ?_⟩
+  refine ⟨Group.isPerfect_def.2 (HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU.U6LocalAux.commutator_quotient_eq_top
+    (commutator_top_of_perfect (perfectCore_perfect _)) _), e.isSimpleGroup, ?_⟩
   have hZ := center_eq_bot_of_card hN hx.2.1
   by_contra hc
   push Not at hc
@@ -136,7 +137,7 @@ theorem mem_cComp_LH (hN : N = 20160 ∨ N = 443520) (hx : O2Data (autI S.elem L
     (A3.subnormal_of_normal (S.LH_le_MH x) ((Subgroup.normal_subgroupOf_iff_le_normalizer
       (S.LH_le_MH x)).2 (S.MH_le_normalizer_LH x)))
   have hc : commutator (↥(S.cLH x) ⧸ Nn) = ⊤ :=
-    commutator_quotient_eq_top (commutator_coe_eq_top_of_perfect (perfectCore_perfect _)) _
+    HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU.U6LocalAux.commutator_quotient_eq_top (commutator_top_of_perfect (perfectCore_perfect _)) _
   rw [eq_top_iff]
   intro g _
   have := eq_one_of_isPGroup_of_perfect hp hc (g : ↥(S.cLH x) ⧸ Nn)
@@ -381,27 +382,12 @@ theorem centralizer_le_of_sylow
   exact false_of_c48Conclusion (S.psiLH hN hx) (S.psiLH_surjective hN hx)
     (by rw [hx.2.1]; exact hN) S.card (hC48 _ _ _ _ _ (S.hypC28 hN hx hx1 hsyl) hlt)
 
-omit [Finite G] S in
-theorem isSylowTwoOf_cjSub {E X : Subgroup G} (hE : IsSylowTwoOf E X) (g : G) :
-    IsSylowTwoOf (cjSub g E) (cjSub g X) := by
-  refine ⟨Subgroup.map_mono hE.1, hE.2.1.map _, ?_⟩
-  have h : ((cjSub g E).subgroupOf (cjSub g X)).index = (E.subgroupOf X).index :=
-    Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) E X
-      (MulAut.conj g).injective
-  rw [h]
-  exact hE.2.2
-
-omit [Finite G] S in
-theorem isSylowTwoOf_of_le {A B X : Subgroup G} (hA : IsSylowTwoOf A X) (hAB : A ≤ B)
-    (hBX : B ≤ X) (hB : IsPGroup 2 B) : IsSylowTwoOf B X :=
-  ⟨hBX, hB, fun h => hA.2.2 (h.trans (Subgroup.relIndex_dvd_of_le_left X hAB))⟩
-
 theorem centralizer_le
     (hC48 : ASC48Statement G) (hN : N = 20160 ∨ N = 443520)
     (hx : O2Data (autI S.elem L) x N) (hx1 : x ≠ 1) : S.cH x ≤ M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hXN := S.MH_le_normalizer hx1
-  obtain ⟨E, hE, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : ⊥ ≤ S.cH x ⊓ M) IsPGroup.of_bot
+  obtain ⟨E, hE, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : ⊥ ≤ S.cH x ⊓ M) IsPGroup.of_bot
   have hTN : IsSylowTwoOf T (Subgroup.normalizer (V : Set G)) := by
     refine ⟨S.T_le_normalizer, S.sylow.2.1, fun h => S.sylow.2.2 ?_⟩
     have h1 := Subgroup.relIndex_dvd_index_of_le (H := T) S.T_le_normalizer
@@ -438,7 +424,7 @@ theorem centralizer_le
     rw [Subgroup.mem_inf, hCx', mem_cjSub, mem_cjSub, Subgroup.mem_inf, hMiff]
   have hsyl' : IsSylowTwoOf (T ⊓ S.cH x') (S.cH x' ⊓ M) := by
     rw [hX']
-    refine isSylowTwoOf_of_le (isSylowTwoOf_cjSub hE g) ?_ ?_
+    refine S127.L5.isSylowTwoOf_of_ge (E2.isSylowTwoOf_cjSub hE g) ?_ ?_
       (S.sylow.2.1.to_le inf_le_left)
     · refine le_inf hgE ?_
       rw [hCx']

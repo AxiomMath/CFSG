@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecA12Out2
 public import CFSG.Quasithin.Vol2.Ch11SecBK2G
 public import CFSG.Quasithin.Vol2.Ch11SecBK7E
 public import CFSG.Quasithin.Vol2.Ch11SecBK7G
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -155,12 +157,12 @@ theorem exists_rad2_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutati
     have e : (![(![0, 1, 0] : Fin 3 → K) 0 + t * (![0, 1, 0] : Fin 3 → K) 1 +
         0 * (![0, 1, 0] : Fin 3 → K) 2, (![0, 1, 0] : Fin 3 → K) 1 +
         0 * (![0, 1, 0] : Fin 3 → K) 2, (![0, 1, 0] : Fin 3 → K) 2] : Fin 3 → K) =
-        t • ![1, 0, 0] + ![0, 1, 0] := KGNat.vec3_eq (by simp) (by simp) (by simp)
+        t • ![1, 0, 0] + ![0, 1, 0] := vec3_ext (by simp) (by simp) (by simp)
     rw [e, hTc_add, hTc_smul] at h
     simpa [← hy₀, ← hy₁, hy₁0, hy₁2] using h
   have hμ0 : y₀ 0 ≠ 0 := by
     intro h0
-    have hy : y₀ = 0 := KGNat.vec3_eq (by simp [h0]) (by simp [hy₀1]) (by simp [hy₀2])
+    have hy : y₀ = 0 := vec3_ext (by simp [h0]) (by simp [hy₀1]) (by simp [hy₀2])
     obtain ⟨w₀, hw₀⟩ := hf.surj (gM *ᵥ ![1, 0, 0])
     have hgw : giM *ᵥ f w₀ = ![1, 0, 0] := by rw [hw₀, hgM, hgiM, ginv_g_mulVec]
     have h1 : giM *ᵥ f (k w₀) = 0 := by rw [hTcf, hgw, ← hy₀, hy]
@@ -186,10 +188,10 @@ theorem exists_rad2_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutati
       y₂ 2 * x 2] := by
     intro x
     have hx : x = x 0 • ![1, 0, 0] + x 1 • ![0, 1, 0] + x 2 • ![0, 0, 1] :=
-      KGNat.vec3_eq (by simp) (by simp) (by simp)
+      vec3_ext (by simp) (by simp) (by simp)
     conv_lhs => rw [hx]
     rw [hTc_add, hTc_add, hTc_smul, hTc_smul, hTc_smul, hσid, hσid, hσid, ← hy₀, ← hy₁, ← hy₂]
-    refine KGNat.vec3_eq ?_ ?_ ?_ <;> simp [hy₀1, hy₀2, hy₁0, hy₁2, hμ] <;> ring
+    refine vec3_ext ?_ ?_ ?_ <;> simp [hy₀1, hy₀2, hy₁0, hy₁2, hμ] <;> ring
   obtain ⟨m, hm⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (LOf L V₂ ⊔ T) ⟨r, hr⟩
   have hrm : r ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hkm : k ^ 2 ^ m = 1 := SecA.conjV_pow_eq_one V hrV hrm
@@ -211,7 +213,7 @@ theorem exists_rad2_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutati
     | zero => simp
     | succ j ih =>
       rw [Function.iterate_succ_apply', ih, hlin]
-      refine KGNat.vec3_eq ?_ (by simp) (by simp)
+      refine vec3_ext ?_ (by simp) (by simp)
       simp only [Matrix.cons_val_zero, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_two,
         Matrix.tail_cons, Matrix.head_cons, mul_one, mul_zero, add_zero]
       ring
@@ -234,8 +236,8 @@ theorem exists_rad2_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutati
     rw [hid] at h
     exact eq_one_of_pow_two_pow (by simpa using h.symm)
   refine ⟨y₂ 0, y₂ 1, ?_⟩
-  refine BK2.eq_pi_of_modZ_nat hf (fun h hh z hz => SecA.autOn_fixes_cV h hh z hz)
-    (K7.commV_autOn_eq_top hfl.le_normalizer hfl.commutator_eq) hkH
+  refine BK2.eq_pi_of_modZ_nat hf (fun h hh z hz => K7.fix_of_autOn h hh z hz)
+    (BK4.commV_autOn_top hfl.le_normalizer hfl.commutator_eq) hkH
     (γ := specialLinearGroupEquivStatedSL 3 K (g * uSL 0 (y₂ 0) (y₂ 1) * g⁻¹)) fun w => ?_
   have e1 : f (k w) = gM *ᵥ Tc (giM *ᵥ f w) := by
     rw [← hTcf, hgM, hgiM, g_ginv_mulVec]
@@ -244,7 +246,7 @@ theorem exists_rad2_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutati
         SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) from rfl, gconj_mulVec,
     coe_uSL, uMat_mulVec, hμ1, hν1, hgM, hgiM]
   congr 1
-  refine KGNat.vec3_eq ?_ ?_ ?_ <;> simp
+  refine vec3_ext ?_ ?_ ?_ <;> simp
 
 end BK6
 

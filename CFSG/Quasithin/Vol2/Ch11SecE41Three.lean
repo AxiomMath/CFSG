@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecE41R
 public import CFSG.Quasithin.Vol2.Ch11SecD556F
 public import CFSG.Quasithin.Vol2.Ch11SecE41Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,16 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_sup_of {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply A4.mem_normalizer_of_conj_mem
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-    · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb)
-  exact fun x hx => hle hx
 
 theorem mem_normalizer_sup_of_comm {A B : Subgroup G} {g : G}
     (hB : g ∈ Subgroup.normalizer (B : Set G)) (hc : ∀ a ∈ A, a * g * a⁻¹ * g⁻¹ ∈ B) :
@@ -48,7 +42,7 @@ theorem inf_sectionCentralizer_le_pCoreOf_sup {K T : Subgroup G} (hT : IsPGroup 
   have hN2 : IsPGroup 2 ↥(C ⊔ Q) := (hT.to_le inf_le_left).to_sup_of_normal_right'
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) (inf_le_left.trans hTQ)
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
-    SecD.mem_normalizer_inf (Subgroup.le_normalizer ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
       (SecD.mem_normalizer_sectionCentralizer (hTK ht) (hTQ ht))
   have hKN : K ≤ Subgroup.normalizer ((C ⊔ Q : Subgroup G) : Set G) := fun g hg =>
     mem_normalizer_sup_of_comm (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hg)
@@ -150,7 +144,7 @@ theorem stmt11_4_1_three (hF : Facts41) (hI : In41) (h : Hyp11 G T L I n) {V₁ 
       (Or.inl ⟨rfl, SecA.IsVi.ne_bot h hV₁ le_rfl, le_rfl, hsyl⟩)
     have hKN : quasithinIsCComponent K (Subgroup.normalizer (V₁ : Set G)) :=
       cComp_of_normal (Subgroup.centralizer_le_normalizer (V₁ : Set G))
-        (fun t ht => SecA.mem_normalizer_centralizer ht) hK
+        (fun t ht => mem_normalizer_centralizer_of_mem_normalizer ht) hK
     have hKK' : K = K' := cComp_eq_of_normal hKN hK' hNK' (SecD.lOf_ne_bot hI.s1110 h hV₁)
       (perfectCore_perfect _) hle hLK'
     have hlists : List11_1_1Two (↥K ⧸ CFSG.pCore 2 ↥K) 2 ∨
@@ -181,7 +175,7 @@ theorem stmt11_4_1_three (hF : Facts41) (hI : In41) (h : Hyp11 G T L I n) {V₁ 
       intro r hr x hx
       have hcR : ⁅r, x⁆ ∈ ROf T L V₁ := hcommR (Subgroup.commutator_mem_commutator hr hx)
       rw [commutatorElement_def] at hcR ⊢
-      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hR2 hcR
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hR2 hcR
       have hxK : x ∈ Subgroup.normalizer (K : Set G) :=
         hNK (SecD.cartan_le_normalizer_V₁ hF.nat hI.s1102 h hV₁ hX hx)
       exact hsc _ (hRT hcR) (hF.case1Comm G K 2 hlists ⟨p, hp, hp5, φ, hφs, hφk⟩ hK.2.1 r x

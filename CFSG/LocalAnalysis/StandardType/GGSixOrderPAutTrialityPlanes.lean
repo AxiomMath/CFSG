@@ -30,14 +30,6 @@ theorem suppLE_uvec_one_sub {i j : Fin 4} (hji : j ≠ i) : SuppLE (uvec j) (1 -
   have key : ∀ i j : Fin 4, j ≠ i → ∀ k, uvec j k ≠ 0 → (1 - uvec i) k ≠ 0 := by decide
   exact key i j hji
 
-theorem ofAdd_pow_three {H : Type*} [Group H] (ι₁ : Multiplicative (Fin 4 → ZMod 3) →* H)
-    (x : Fin 4 → ZMod 3) : ι₁ (ofAdd x) ^ 3 = 1 := by
-  rw [← map_pow, ← ofAdd_nsmul]
-  have h : (3 • x : Fin 4 → ZMod 3) = 0 := by
-    funext i
-    rw [Pi.smul_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul, Pi.zero_apply]
-  rw [h, ofAdd_zero, map_one]
-
 theorem one_sub_uvec_add (i : Fin 4) : (1 - uvec i) + uvec i = 1 := by
   rw [sub_add_cancel]
 
@@ -101,7 +93,7 @@ theorem fr_comm_apply (s t : Fin 4 → ZMod 3) (v : Fin (2 * 4) → K) :
 
 omit [CharP K 2] in
 theorem fr_cube (s : Fin 4 → ZMod 3) : fr ι₁ s ^ 3 = 1 := by
-  rw [fr, ← map_pow, ofAdd_pow_three, map_one]
+  rw [fr, ← map_pow, frame_pow_three, map_one]
 
 omit [CharP K 2] in
 theorem fr_cube_apply (s : Fin 4 → ZMod 3) (v : Fin (2 * 4) → K) :
@@ -114,8 +106,6 @@ theorem fr_injective (s : Fin 4 → ZMod 3) : Function.Injective (fr ι₁ s) :=
   intro v w h
   have h' : fr ι₁ s (fr ι₁ s (fr ι₁ s v)) = fr ι₁ s (fr ι₁ s (fr ι₁ s w)) := by rw [h]
   rwa [fr_cube_apply, fr_cube_apply] at h'
-
-theorem add_self (v : Fin (2 * 4) → K) : v + v = 0 := CharTwo.add_self_eq_zero v
 
 omit [CharP K 2] in
 theorem pr_apply (i : Fin 4) (v : Fin (2 * 4) → K) :
@@ -161,7 +151,7 @@ theorem eq_of_add_eq_zero {f : Module.End K (Fin (2 * 4) → K)} {v : Fin (2 * 4
     (h : v + f v = 0) : f v = v := by
   calc f v = f v + (v + f v) := by rw [h, add_zero]
     _ = (f v + f v) + v := by abel
-    _ = v := by rw [add_self, zero_add]
+    _ = v := by rw [D4Rank.two_smul_vec, zero_add]
 
 theorem pr_apply_of_mem (h : Frame4 ι₁) {i : Fin 4} {v : Fin (2 * 4) → K}
     (hv : v ∈ plane ι₁ i) : pr ι₁ i v = v := by
@@ -180,7 +170,7 @@ theorem pr_apply_of_mem (h : Frame4 ι₁) {i : Fin 4} {v : Fin (2 * 4) → K}
         rw [hw]
         calc fr ι₁ (uvec i) v + fr ι₁ (uvec i) (fr ι₁ (uvec i) v)
             = (v + v) + (fr ι₁ (uvec i) v + fr ι₁ (uvec i) (fr ι₁ (uvec i) v)) := by
-              rw [add_self, zero_add]
+              rw [D4Rank.two_smul_vec, zero_add]
           _ = v + fr ι₁ (uvec i) v + fr ι₁ (uvec i) (fr ι₁ (uvec i) v) + v := by abel
     _ = v := by rw [hw0, zero_add]
 
@@ -196,7 +186,7 @@ theorem ker_pr (i : Fin 4) : LinearMap.ker (pr ι₁ i) = LinearMap.ker (fr ι�
     rw [eq_of_add_eq_zero h2, sub_self]
   · intro h0
     have h3 : fr ι₁ (uvec i) v = v := sub_eq_zero.mp h0
-    rw [h3, h3, add_self]
+    rw [h3, h3, D4Rank.two_smul_vec]
 
 theorem finrank_range_pr (h : Frame4 ι₁) (i : Fin 4) :
     finrank K (LinearMap.range (pr ι₁ i)) = 2 := by
@@ -222,7 +212,7 @@ theorem fix_of_mem_plane (h : Frame4 ι₁) {i j : Fin 4} (hji : j ≠ i) {v : F
 
 theorem pr_eq_zero (h : Frame4 ι₁) {i j : Fin 4} (hji : j ≠ i) {v : Fin (2 * 4) → K}
     (hv : v ∈ plane ι₁ i) : pr ι₁ j v = 0 := by
-  rw [pr_apply, h.fix_of_mem_plane hji hv, h.fix_of_mem_plane hji hv, add_self]
+  rw [pr_apply, h.fix_of_mem_plane hji hv, h.fix_of_mem_plane hji hv, D4Rank.two_smul_vec]
 
 theorem eq_sum_pr (h : Frame4 ι₁) (v : Fin (2 * 4) → K) : v = ∑ i, pr ι₁ i v := by
   set w := v - ∑ i, pr ι₁ i v with hw
@@ -310,7 +300,7 @@ theorem exists_eq_smul_add (h : Frame4 ι₁) (h3 : ¬ 3 ∣ Nat.card K - 1) {i 
     calc v + fr ι₁ (uvec i) v + fr ι₁ (uvec i) (fr ι₁ (uvec i) v)
         = v + (fr ι₁ (uvec i) v + fr ι₁ (uvec i) (fr ι₁ (uvec i) v)) := by abel
       _ = v + v := by rw [h1]
-      _ = 0 := add_self v
+      _ = 0 := D4Rank.two_smul_vec v
   have hli : LinearIndependent K ![v, fr ι₁ (uvec i) v] := by
     rw [LinearIndependent.pair_iff]
     intro a c hac
@@ -323,7 +313,7 @@ theorem exists_eq_smul_add (h : Frame4 ι₁) (h3 : ¬ 3 ∣ Nat.card K - 1) {i 
         have e1 : c • fr ι₁ (uvec i) v = a • v := by
           have e2 : a • v + c • fr ι₁ (uvec i) v + a • v = a • v := by rw [hac, zero_add]
           calc c • fr ι₁ (uvec i) v = (a • v + a • v) + c • fr ι₁ (uvec i) v := by
-                rw [add_self, zero_add]
+                rw [D4Rank.two_smul_vec, zero_add]
             _ = a • v + c • fr ι₁ (uvec i) v + a • v := by abel
             _ = a • v := e2
         calc fr ι₁ (uvec i) v = c⁻¹ • (c • fr ι₁ (uvec i) v) := by

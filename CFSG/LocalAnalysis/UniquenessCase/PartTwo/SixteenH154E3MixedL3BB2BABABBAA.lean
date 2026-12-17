@@ -43,7 +43,7 @@ theorem s16h_e3_l3_bb2bababba_good
   have hV := h.hyp151.isElemAbelian
   have h3 : 3 ∈ D.sig := by rw [hsig]; exact Set.mem_singleton 3
   obtain ⟨v, hv1mem, hv1, hvT⟩ := s16h_e3_l3_three_ne_bot_v1_fixed D h hZ
-  have hvV : v ∈ V := s15_Infra_v1Sub_le h.hyp151.hyp125 hV hv1mem
+  have hvV : v ∈ V := s15_LP_v1Sub_le h.hyp151.hyp125 hV hv1mem
   obtain ⟨X, hXM, hXp, hXnc, hXcent⟩ :=
     s16h_e3_l3_three_ne_bot_three_cent D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin
       hZ hbad hrow hL3 hd2 hsig

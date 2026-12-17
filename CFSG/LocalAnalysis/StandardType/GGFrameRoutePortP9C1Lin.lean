@@ -78,10 +78,10 @@ theorem P9C1_matrices {n : ℕ} (S : Set (Matrix (Fin n) (Fin n) (ZMod 2)))
       Matrix.SpecialLinearGroup.coe_one]
   let Ainv : (Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
     LinearEquiv.ofLinearMap (Matrix.toLin' Ai) (Matrix.toLin' A)
-      (by rw [← Matrix.toLin'_mul, hAiA, Matrix.toLin'_one])
-      (by rw [← Matrix.toLin'_mul, hAAi, Matrix.toLin'_one])
+      (by simp only [Matrix.toLin'_apply']; rw [← Matrix.mulVecLin_mul, hAiA, Matrix.mulVecLin_one])
+      (by simp only [Matrix.toLin'_apply']; rw [← Matrix.mulVecLin_mul, hAAi, Matrix.mulVecLin_one])
   have hAinv : ∀ v, Ainv v = Ai *ᵥ v := fun v => by
-    simp [Ainv, Matrix.toLin'_apply]
+    simp [Ainv, Matrix.toLin'_apply']
   let fc := CoordSL.frameCoords g ε
   let Θ0 : (Fin n → ZMod 2) ≃ₗ[ZMod 2] ((Fin s → AdjoinRoot g) × (Fin r → ZMod 2)) :=
     Ainv.trans fc.symm
@@ -127,19 +127,19 @@ theorem P9_C1_linear {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     fun e => LinearMap.toMatrix' ((Ψ.symm.trans (e.trans Ψ)).toLinearMap)
   have hmat_apply : ∀ (e : V ≃ₗ[ZMod 2] V) (v : V), mat e *ᵥ Ψ v = Ψ (e v) := by
     intro e v
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     simp
   have hmat_mul : ∀ e e' : V ≃ₗ[ZMod 2] V, mat (e * e') = mat e * mat e' := by
     intro e e'
-    refine Matrix.toLin'.injective ?_
-    rw [Matrix.toLin'_mul]
+    refine Matrix.mulVecLin_injective ?_
+    rw [Matrix.mulVecLin_mul]
     refine LinearMap.ext fun w => ?_
-    simp [mat, Matrix.toLin'_toMatrix']
+    simp [mat, LinearMap.mulVecLin_toMatrix']
   have hmat_one : mat 1 = 1 := by
-    refine Matrix.toLin'.injective ?_
-    rw [Matrix.toLin'_one]
+    refine Matrix.mulVecLin_injective ?_
+    rw [Matrix.mulVecLin_one]
     refine LinearMap.ext fun w => ?_
-    simp [mat, Matrix.toLin'_toMatrix']
+    simp [mat, LinearMap.mulVecLin_toMatrix']
   obtain ⟨t, d, Θ, hΘ⟩ := P9C1_matrices (Set.image mat (E : Set (V ≃ₗ[ZMod 2] V)))
     (by
       rintro _ ⟨e, he, rfl⟩ _ ⟨e', he', rfl⟩

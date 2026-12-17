@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SmithD6.IdCheck
 public import CFSG.GF2Type.SmithTypeE.DMod.CliffordEx
 import CFSG.Certificates.Kernel.SmithD6WtSound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,11 +78,6 @@ theorem tvCols_size (k : ℕ) : (tvCols k).size = 32 := by
   unfold tvCols
   simp
 
-theorem tvCols_lt (k : ℕ) {c : ℕ} (hc : c < 32) : (tvCols k)[c]! < 2 ^ 32 := by
-  rw [tvCols_getElem k hc]
-  refine Nat.xor_lt_two_pow ?_ (Nat.pow_lt_pow_right (by norm_num) hc)
-  exact Nat.and_lt_two_pow _ (by norm_num)
-
 theorem foldl_applyCols_lt (cols : Array ℕ) (c : ℕ) (h : ∀ m < cols.size, cols[m]! < 2 ^ 32) :
     ∀ n, n ≤ cols.size → ∀ a < 2 ^ 32,
       (List.range n).foldl (fun acc m => if c.testBit m then acc ^^^ cols[m]! else acc) a < 2 ^ 32 := by
@@ -103,7 +99,7 @@ theorem applyCols_tvCols_lt (k x : ℕ) : applyCols (tvCols k) x < 2 ^ 32 := by
 
 theorem w64_add_self (y : W64) : y + y = 0 := by
   funext T
-  exact zmod2_add_self _
+  exact two_add_self _
 
 theorem id7Vec_decode {k u w x v : ℕ} (hl : linePair k = (u, w))
     (hv : exC v = rhoK u (rhoK w (exC x))) :
@@ -117,7 +113,7 @@ theorem id7Vec_decode {k u w x v : ℕ} (hl : linePair k = (u, w))
 theorem id7VecOK_sound {u w x : ℕ} (h : id7VecOK u w x = true) :
     id7VecK u w x < 2 ^ 32 ∧ exC (id7VecK u w x) = rhoK u (rhoK w (exC x)) := by
   unfold id7VecOK at h
-  obtain ⟨h1, h2⟩ := band_true h
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem id7Vec_eq {k u w x : ℕ} (hl : linePair k = (u, w)) (h : id7VecOK u w x = true)
@@ -148,7 +144,7 @@ theorem id7QaGo_sound {ps : List (ℕ × ℕ)} :
   | x :: l, h, s, hs => by
     have e : id7QaGo ps (x :: l) = bAnd(id7QaWtOK ps x, id7QaGo ps l) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases List.mem_cons.1 hs with rfl | hs
     · exact h1
     · exact id7QaGo_sound l h2 s hs

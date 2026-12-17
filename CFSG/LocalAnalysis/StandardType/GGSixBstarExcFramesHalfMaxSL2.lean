@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S1IdentSl2
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxRational
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxSL2Tools
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxTorus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,47 +21,12 @@ open scoped Matrix
 section FixedRoot
 
 
-theorem eq_one_of_commute_uSL_vSL_charTwo {L : Type} [Field L] [CharP L 2] {M : SL2 L}
-    (hu : M * uSL 1 = uSL 1 * M) (hv : M * vSL 1 = vSL 1 * M) : M = 1 := by
-  have hu' := congrArg (fun N : SL2 L => (N : Matrix (Fin 2) (Fin 2) L)) hu
-  have hv' := congrArg (fun N : SL2 L => (N : Matrix (Fin 2) (Fin 2) L)) hv
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at hu' hv'
-  have e00 := congrFun (congrFun hu' 0) 0
-  have e01 := congrFun (congrFun hu' 0) 1
-  have f00 := congrFun (congrFun hv' 0) 0
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 f00
-  have hr : (M : Matrix (Fin 2) (Fin 2) L) 1 0 = 0 := by
-    linear_combination e00
-  have hq : (M : Matrix (Fin 2) (Fin 2) L) 0 1 = 0 := by
-    linear_combination f00
-  have hps : (M : Matrix (Fin 2) (Fin 2) L) 0 0 = (M : Matrix (Fin 2) (Fin 2) L) 1 1 := by
-    linear_combination e01
-  have hdet := M.2
-  rw [Matrix.det_fin_two] at hdet
-  have hp : (M : Matrix (Fin 2) (Fin 2) L) 0 0 = 1 := by
-    have h2 : ((M : Matrix (Fin 2) (Fin 2) L) 0 0 - 1) ^ 2 = 0 := by
-      linear_combination hdet + (M : Matrix (Fin 2) (Fin 2) L) 0 0 * hps +
-        (M : Matrix (Fin 2) (Fin 2) L) 0 1 * hr +
-        (1 - (M : Matrix (Fin 2) (Fin 2) L) 0 0) * (CharTwo.two_eq_zero (R := L))
-    exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h2)
-  have hs : (M : Matrix (Fin 2) (Fin 2) L) 1 1 = 1 := hps ▸ hp
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hp, hq, hr, hs]
-
-theorem map_specialLinearGroup_injective {K L : Type} [Field K] [Field L] (φ : K →+* L) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) φ) := by
-  intro X Y h
-  apply Subtype.ext
-  ext i j
-  have h1 := congrFun (congrFun (congrArg Subtype.val h) i) j
-  simpa using φ.injective h1
-
 theorem exists_sl2_orderOf_prime {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hpq : p ∣ Nat.card K + 1) : ∃ b : SL2 K, orderOf b = p := by
   have : Fact p.Prime := ⟨hp⟩
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   have hdvd : p ∣ Nat.card (SL2 K) := by
-    rw [CFSG.GH74.Generic.BProg.B3.S1IdentSl2.card_sl2]
+    rw [card_specialLinearGroup_two]
     refine Dvd.dvd.mul_left ?_ _
     have : Nat.card K ^ 2 - 1 = (Nat.card K + 1) * (Nat.card K - 1) := by
       zify [hq, Nat.one_le_pow 2 _ hq]
@@ -189,7 +155,7 @@ theorem false_of_fixed_root {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K L : Type
     · exact (rootSL2_injective_of_field β (hcommA (uSL 1)))
     · exact (rootSL2_injective_of_field β (hcommA (vSL 1)))
   have hb1 : b = 1 := by
-    apply map_specialLinearGroup_injective (algebraMap K L)
+    apply sl2_map_injective (algebraMap K L)
     rw [hbL1, map_one]
   rw [hb1, orderOf_one] at hb
   exact hp.one_lt.ne hb

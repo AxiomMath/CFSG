@@ -44,3 +44,15 @@ theorem fieldExponent_eq_of_isChar2LieShape {X : Type} [Group X] {t : StatedLieT
   (lieModel_eq_of_isChar2LieShape h hshape h').2.2
 
 end CFSG.ComponentClassification.CatLeafProof
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
+open CFSG.Open
+open CFSG.ComponentClassification.CatLeafProof
+open scoped Pointwise commutatorElement
+
+public theorem isChar2LieShape_PSU_five : IsChar2LieShape .PSU 5 :=
+  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))))
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18

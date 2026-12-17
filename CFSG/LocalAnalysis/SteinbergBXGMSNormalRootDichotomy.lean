@@ -44,7 +44,7 @@ theorem mem_gmsPermStabilizer {x : Equiv.Perm (gmsRootConjugates (U ⊔ R) R)} :
 theorem action_R_eq_iff (l : normalizer ((U ⊔ R : Subgroup D) : Set D)) :
     gmsRootConjugateAction (U ⊔ R) R l ⟨R, gms_R_mem⟩ = ⟨R, gms_R_mem⟩ ↔
       (l : D) ∈ normalizer (R : Set D) := by
-  rw [← map_conj_eq_self_iff, Subtype.ext_iff, gmsRootConjugateAction_apply]
+  rw [← ClassicalInvolution.map_conj_eq_iff_mem_normalizer, Subtype.ext_iff, gmsRootConjugateAction_apply]
 
 theorem gmsPermStabilizer_eq_map :
     gmsPermStabilizer U R = ((normalizer (R : Set D)).subgroupOf
@@ -243,7 +243,7 @@ theorem exists_conj_eq_pow [Finite D] (h : GMSNormalRootData J R X U P n) {l : D
   have hσinj : Function.Injective σ := σ.injective
   let σe : K ≃+* K :=
     RingEquiv.ofBijective σ ⟨hσinj, Finite.injective_iff_surjective.1 hσinj⟩
-  let σa : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := σe) fun x =>
+  let σa : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes (e := σe) fun x =>
     DFunLike.congr_fun
       (RingHom.ext_zmod (σe.toRingHom.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K)) x
   obtain ⟨j, hj⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) K).2 σa
@@ -552,13 +552,13 @@ theorem affine_branch [Finite D] (h : GMSNormalRootData J R X U P n)
       rw [hm]
       group
     rw [heq]
-    exact mul_mem (mul_mem (mul_mem (mem_sup_left ha) (mem_sup_left hmb)) (mem_sup_right hmt))
-      (inv_mem (mem_sup_left ha))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left hmb)) (Subgroup.mem_sup_right hmt))
+      (inv_mem (Subgroup.mem_sup_left ha))
   ·
     rw [← (isCyclic_gmsSingerPermImage h h3).2, ← hAcard, ← Nat.card_prod]
     symm
     refine Nat.card_congr (Equiv.ofBijective (fun p : A × gmsSingerPermImage X U R =>
-      (⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ :
+      (⟨p.1 * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ :
         (A ⊔ gmsSingerPermImage X U R : Subgroup _))) ⟨?_, ?_⟩)
     · rintro ⟨a, t⟩ ⟨a', t'⟩ hEq
       obtain ⟨a, ha⟩ := a
@@ -587,14 +587,14 @@ theorem affine_branch [Finite D] (h : GMSNormalRootData J R X U P n)
   ·
     intro Q Z
     obtain ⟨a, ha, -⟩ := hreg Q Z
-    exact ⟨a, mem_sup_left a.2, ha⟩
+    exact ⟨a, Subgroup.mem_sup_left a.2, ha⟩
   ·
     intro f hf hf1 Q Z hfQ hfZ
     by_contra hQZ
     obtain ⟨⟨a₀, ha₀⟩, ha₀Q, -⟩ := hreg R₀ Q
     have ha₀Q' : a₀ R₀ = Q := ha₀Q
     have hf' : a₀⁻¹ * f * a₀ ∈ A ⊔ gmsSingerPermImage X U R :=
-      mul_mem (mul_mem (inv_mem (mem_sup_left ha₀)) hf) (mem_sup_left ha₀)
+      mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left ha₀)) hf) (Subgroup.mem_sup_left ha₀)
     obtain ⟨a, ha, t, ht, hat⟩ := hFmem _ hf'
     have hf'R : (a₀⁻¹ * f * a₀) R₀ = R₀ := by
       rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ha₀Q', hfQ, ← ha₀Q', ← Equiv.Perm.mul_apply,

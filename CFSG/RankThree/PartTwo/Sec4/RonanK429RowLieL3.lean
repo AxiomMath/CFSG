@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieType
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieField
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3OuterUni
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCrossUnit
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -43,21 +46,6 @@ omit [Finite S] in
 theorem fix_of_le {σ : MulAut S} {C K : Subgroup S} (hC : ∀ x, x ∈ C ↔ σ x = x) (hKC : K ≤ C) :
     ∀ k ∈ K, σ k = k := fun k hk => (hC k).mp (hKC hk)
 
-theorem exists_ne_one_pow_three {E : Subgroup S} (hE3 : ∀ a ∈ E, a ^ 3 = 1)
-    (hE9 : Nat.card E = 9) : ∃ k ∈ E, k ≠ 1 ∧ k ^ 3 = 1 := by
-  have : Nontrivial E := by
-    rw [← Finite.one_lt_card_iff_nontrivial, hE9]
-    norm_num
-  obtain ⟨k, hk⟩ := exists_ne (1 : E)
-  exact ⟨k, k.2, fun h => hk (Subtype.ext h), hE3 k k.2⟩
-
-theorem two_pow_mod_three (n : ℕ) : 2 ^ n % 3 = 1 ∨ 2 ^ n % 3 = 2 := by
-  induction n with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
 theorem rowLie_SL3 (_hs : IsSimpleGroup S) (_hna : ∃ a b : S, a * b ≠ b * a) {n : ℕ} (hn : 1 ≤ n)
     (eS : S ≃* projSL 3 (GaloisField 2 n)) {σ : MulAut S} (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1)
     {C K : Subgroup S} (hC : ∀ x, x ∈ C ↔ σ x = x) (hKC : K ≤ C) [Group.IsPerfect K]
@@ -90,7 +78,7 @@ theorem rowLie_SL3 (_hs : IsSimpleGroup S) (_hna : ∃ a b : S, a * b ≠ b * a)
   by_cases hD : α ∈ linearAutGroup 3 F
   ·
     exfalso
-    obtain ⟨p, f, hPi, hq⟩ := RonanK432.L3Outer.exists_piField_true (K := F) (by rw [hFcard]; exact hmod)
+    obtain ⟨p, f, hPi, hq⟩ := HardMathSupport.Solomon.Coordinator.l3b_exists_piField_true (K := F) (by rw [hFcard]; exact hmod)
     refine false_of_fix_e9_of_mulEquiv τ (linearAutGroup 3 F) ?_ ?_ ?_ hD hσ3 hσ1 hEK hEc hE3
       hE9 hfix hEZ
     · intro B hB h3 hc
@@ -103,7 +91,7 @@ theorem rowLie_SL3 (_hs : IsSimpleGroup S) (_hna : ∃ a b : S, a * b ≠ b * a)
       rw [conj_proj_eq_conjAut]
       exact conjAut_mem_linearAutGroup _
     · intro s hs'
-      have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (k := F) (n := 3)
+      have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (K := F) (n := 3)
         le_rfl
       have hsZ : s ∈ Subgroup.center (projectiveSL 3 F) :=
         Subgroup.mem_center_iff.mpr fun t => (hs' t).symm

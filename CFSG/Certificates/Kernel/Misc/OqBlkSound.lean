@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.OqSound
 public import Certificates.Data.Kernel.Misc.OqBlk
+import CFSG.Certificates.Kernel.Misc.OqCertSound
+import CFSG.Certificates.Kernel.Misc.OqValidSound
 
 public section
 
@@ -22,7 +24,7 @@ theorem certLetK_sound {CD : List (List (List ℕ) × ℕ × ℕ)} (h : certLetK
   | nil => simp
   | cons c t ih =>
     change andB (allLL c.1 fun x => allL x fun a => Nat.blt a 4) (certLetK t) = true at h
-    rw [andB_iff] at h
+    rw [KS.SlpPc.slw_and] at h
     have hc : ∀ (W : List (List ℕ)), allLL W (fun x => allL x fun a => Nat.blt a 4) = true →
         ∀ x ∈ W, ∀ a ∈ x, a < 4 := by
       intro W
@@ -32,7 +34,7 @@ theorem certLetK_sound {CD : List (List (List ℕ) × ℕ × ℕ)} (h : certLetK
         intro hW x hx a ha
         change andB (allL y fun a => Nat.blt a 4)
           (allLL W fun x => allL x fun a => Nat.blt a 4) = true at hW
-        rw [andB_iff] at hW
+        rw [KS.SlpPc.slw_and] at hW
         rcases List.mem_cons.1 hx with rfl | hx
         · have h4 := allL_iff'.1 hW.1 a ha
           rwa [Nat.blt_eq] at h4
@@ -55,7 +57,7 @@ theorem certsK_let_sound {u : ℕ} {KR : List ℕ} {CD : List (List (List ℕ) �
       exact absurd h (by decide)
     | cons c s =>
       change andB (andB (validK u P) (certK u P c.1 c.2.1 c.2.2)) (certsK u t s) = true at h
-      rw [andB_iff, andB_iff] at h
+      rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and] at h
       intro x hx
       rcases List.mem_cons.1 hx with rfl | hx
       · exact ⟨h.1.1, c.1, c.2.1, c.2.2, hl c List.mem_cons_self, h.1.2⟩
@@ -113,14 +115,14 @@ theorem facts_of (u : Bool) (b n nR nS nV : ℕ) (parts : List (List ℕ)) (hn :
     (∀ k, k < (killReps u).length → validT u ((killReps u).getD k ([], [])).1 = true ∧
       ∃ c, validCert u ((killReps u).getD k ([], [])).1 c = true) := by
   unfold repOK at hrep
-  simp only [andB_iff] at hrep
+  simp only [KS.SlpPc.slw_and] at hrep
   obtain ⟨hsort, hhead, hbad, hinv, hconj, hcert, hlet, hlR, hlS, hnil, hRv⟩ := hrep
   have hblocks : ∀ i < n, fstsK (levels2K (b2n u) 4 (takeK b (dropK (0 + b * i) (lev3K (b2n u))))) =
       parts.getD i [] := by
     intro i hi
     have h := hblk i hi
     unfold blkK at h
-    rw [andB_iff] at h
+    rw [KS.SlpPc.slw_and] at h
     rw [Nat.zero_add]
     exact eqLN_sound h.1
   have hnil' : (lev3K (b2n u)).drop (0 + b * n) = [] := by
@@ -141,27 +143,27 @@ theorem facts_of (u : Bool) (b n nR nS nV : ℕ) (parts : List (List ℕ)) (hn :
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hl
     have h := hblk i (hn ▸ hi)
     unfold blkK at h
-    rw [andB_iff, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at h
+    rw [KS.SlpPc.slw_and, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at h
     exact allL_iff'.1 h.2 s hsl
-  refine ⟨?_, fun t ht hR => badK_sound u hbad ht hR, ?_, ?_, ?_, sortedK_sound hsort,
+  refine ⟨?_, fun t ht hR => badK_sound u hbad ht hR, ?_, ?_, ?_, sortedK_sound' hsort,
     fun x hx => ?_, fun x hx => ?_, fun r hr s hs => ?_, fun e he => ?_, fun k hk => ?_⟩
   · rw [← search2K_sound u (by decide : 1 < 64), hsearch]
   · rw [← headK_eq]
     exact nodupK_sound hhead
-  · rw [← lenK_eq, Nat.eq_of_beq_eq_true hlR, hR]
-  · rw [← lenK_eq, Nat.eq_of_beq_eq_true hlS, hS]
+  · rw [← lenK_eq', Nat.eq_of_beq_eq_true hlR, hR]
+  · rw [← lenK_eq', Nat.eq_of_beq_eq_true hlS, hS]
   · have h := allL_iff'.1 hRv x hx
-    rw [andB_iff] at h
+    rw [KS.SlpPc.slw_and] at h
     exact ⟨validK_sound u h.1, sgnK_sound u h.2⟩
   · have h := hstab x hx
-    rw [andB_iff, andB_iff] at h
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and] at h
     exact ⟨validK_sound u h.1.1, sgnK_sound u h.1.2⟩
   · have h := elem_sound u (R := repP u) (S := stabP u) hinv
-      (fun s hs => (andB_iff.1 (hstab s hs)).2) r hr s hs
+      (fun s hs => (KS.SlpPc.slw_and.1 (hstab s hs)).2) r hr s hs
     rw [fstIK_eq, List.map_map] at h
     exact h
   · obtain ⟨hk, hc⟩ := conjsK_sound hconj e he
-    obtain ⟨h3, heq⟩ := conjK_sound hc
+    obtain ⟨h3, heq⟩ := conjK_sound' hc
     rw [hkl] at hk
     refine ⟨h3, e.2.2, hk, ?_⟩
     rw [heq, hkr _ hk]

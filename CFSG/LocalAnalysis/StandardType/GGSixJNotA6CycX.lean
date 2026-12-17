@@ -41,23 +41,4 @@ namespace CFSG.StandardType
 
 variable {G : Type*} [Group G]
 
-theorem le_zpowers_of_isCyclic_of_pow_eq_one [Finite G] {p : ℕ} (hp : p.Prime) {K : Subgroup G}
-    (hK : IsCyclic K) (hKp : ∀ c ∈ K, c ^ p = 1) {x : G} (hxK : x ∈ K) (hx1 : x ≠ 1) :
-    K ≤ Subgroup.zpowers x := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨g, hg⟩ := hK.exists_generator
-  have horder_g : orderOf g = Nat.card K := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := by
-    apply Subtype.ext
-    simpa using hKp (g : G) g.2
-  have hcardK_dvd : Nat.card K ∣ p := horder_g ▸ orderOf_dvd_of_pow_eq_one hgp
-  have hcardK_le : Nat.card K ≤ p := Nat.le_of_dvd hp.pos hcardK_dvd
-  have horder_x : orderOf x = p := orderOf_eq_prime (hKp x hxK) hx1
-  have hzx : Subgroup.zpowers x ≤ K := Subgroup.zpowers_le.mpr hxK
-  have hcard_le : Nat.card K ≤ Nat.card (Subgroup.zpowers x) := by
-    rw [Nat.card_zpowers, horder_x]
-    exact hcardK_le
-  have heq : Subgroup.zpowers x = K := Subgroup.eq_of_le_of_card_ge hzx hcard_le
-  exact heq.ge
-
 end CFSG.StandardType

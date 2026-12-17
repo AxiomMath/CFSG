@@ -15,23 +15,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 
 namespace GGHalfCtx
 
-private theorem centralizer_zpowers_eq' {G : Type} [Group G] (c : G) :
-    Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) =
-      Subgroup.centralizer ({c} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx
-    exact (hx c (Subgroup.mem_zpowers c)).symm
-  · intro hx g hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    exact ((Commute.zpow_left (show Commute c x from hx.symm) k)).eq
-
-private theorem centralizer_singleton_eq_of_zpowers_eq' {G : Type} [Group G] {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  rw [← centralizer_zpowers_eq' a, ← centralizer_zpowers_eq' b, h]
-
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J K : Subgroup G} {m : ℕ} {y : G}
   {φ₁ φ₂ : SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2 →* G}
@@ -39,37 +22,13 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
 
 include h
 
-omit [Finite G] h in
-theorem endT₂_conj_wElt : endT₂ φ₂ * wElt φ₂ * (endT₂ φ₂)⁻¹ = (wElt φ₂)⁻¹ := by
-  have hW : (weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩)⁻¹ =
-      weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩ :=
-    inv_eq_of_mul_eq_one_right
-      (weylRep_mul_self (F := F2) (m := m + 1 + 1) gf2_two ⟨m + 1, by omega⟩)
-  have hmain : weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩ *
-        omegaBlock (m + 1 + 1) ⟨m + 1, by omega⟩ *
-        (weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩)⁻¹ =
-      (omegaBlock (m + 1 + 1) ⟨m + 1, by omega⟩)⁻¹ := by
-    rw [hW, weylRep_mul_omegaBlock_mul_weylRep]
-  calc endT₂ φ₂ * wElt φ₂ * (endT₂ φ₂)⁻¹
-      = φ₂ (weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩) *
-          φ₂ (omegaBlock (m + 1 + 1) ⟨m + 1, by omega⟩) *
-          (φ₂ (weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩))⁻¹ := by
-        rw [endT₂, wElt]
-    _ = φ₂ (weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩ *
-          omegaBlock (m + 1 + 1) ⟨m + 1, by omega⟩ *
-          (weylRep (m + 1 + 1) F2 ⟨m + 1, by omega⟩)⁻¹) := by
-        rw [map_mul, map_mul, map_inv]
-    _ = φ₂ ((omegaBlock (m + 1 + 1) ⟨m + 1, by omega⟩)⁻¹) := by rw [hmain]
-    _ = (φ₂ (omegaBlock (m + 1 + 1) ⟨m + 1, by omega⟩))⁻¹ := by rw [map_inv]
-    _ = (wElt φ₂)⁻¹ := by rw [wElt]
-
 theorem zpowers_conj_endT₂_x :
     Subgroup.zpowers (endT₂ φ₂ * x * (endT₂ φ₂)⁻¹) = Subgroup.zpowers x := by
   have hxw : Subgroup.zpowers x = Subgroup.zpowers (wElt φ₂) := by
     simpa only [wElt] using h.zpowers_x
   have hf : (MulAut.conj (endT₂ φ₂)).toMonoidHom (wElt φ₂) = (wElt φ₂)⁻¹ := by
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact endT₂_conj_wElt
+    exact sk_w
   calc Subgroup.zpowers (endT₂ φ₂ * x * (endT₂ φ₂)⁻¹)
       = (Subgroup.zpowers x).map (MulAut.conj (endT₂ φ₂)).toMonoidHom := by
         rw [MonoidHom.map_zpowers]
@@ -121,7 +80,7 @@ theorem endT₂_normalizes_L : L.map (MulAut.conj (endT₂ φ₂)).toMonoidHom =
       _ = L := h.coords.range₁
   have hc : Subgroup.centralizer ({endT₂ φ₂ * x * (endT₂ φ₂)⁻¹} : Set G) =
       Subgroup.centralizer ({x} : Set G) :=
-    centralizer_singleton_eq_of_zpowers_eq' h.zpowers_conj_endT₂_x
+    centralizer_singleton_eq_of_zpowers_eq h.zpowers_conj_endT₂_x
   have hA : LargeEvenPComponent 3
       (Subgroup.centralizer ({endT₂ φ₂ * x * (endT₂ φ₂)⁻¹} : Set G))
       (L.map (MulAut.conj (endT₂ φ₂)).toMonoidHom) :=

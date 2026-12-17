@@ -70,7 +70,7 @@ theorem ggFMat_eq (hT : GGFTable φ T h 0 α) (hg : ∀ k w, g k w = w - α k w 
   apply LinearEquiv.toLinearMap_injective
   apply LinearMap.ext_on_range hspan
   intro l
-  simp only [LinearEquiv.coe_coe]
+  simp only [LinearEquiv.coe_toLinearMap]
   rw [ggFMat_apply hT hg, ggFMat_apply hT hg]
   simp only [hlm]
 

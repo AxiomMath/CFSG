@@ -9,6 +9,7 @@ public import CFSG.LieType.SpecialLinear.NormalizerLift.Lift
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -110,7 +111,7 @@ theorem commute_of_mem_offender (hm : 3 ≤ m)
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) W
   let L : Subgroup (Module.End (ZMod 2) W)ˣ := ρ.asGroupHom.range
   have hWnt : Nontrivial W :=
-    ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
+    ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).1
   have : Nontrivial W := hWnt
   have hLperf : Group.IsPerfect ↥L := by
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin m) K) :=
@@ -125,7 +126,7 @@ theorem commute_of_mem_offender (hm : 3 ≤ m)
         rwa [hbot, Subgroup.mem_bot] at hmem
       have := congrArg Units.val hg
       simpa [Representation.asGroupHom_apply] using this
-    obtain ⟨-, hirr'⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr
+    obtain ⟨-, hirr'⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr
     have hinv : ∀ U : Submodule (ZMod 2) W,
         ∀ g, ∀ u ∈ U, (ρ g) u ∈ U := by
       intro U g u hu
@@ -224,8 +225,8 @@ theorem commute_of_mem_offender (hm : 3 ≤ m)
     rw [hcard, hfix]
     exact hoff
   have hLirr : (CFSG.QuasithinUnique.Setup.SL2Modules.repOfSubgroup L).IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
-    obtain ⟨hnt, hirr'⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr
+    rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
+    obtain ⟨hnt, hirr'⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr
     refine ⟨hnt, fun U hU => hirr' U (fun g u hu => ?_)⟩
     have := hU ⟨ρ.asGroupHom g, ⟨g, rfl⟩⟩ u hu
     simpa [CFSG.QuasithinUnique.Setup.SL2Modules.repOfSubgroup_apply,

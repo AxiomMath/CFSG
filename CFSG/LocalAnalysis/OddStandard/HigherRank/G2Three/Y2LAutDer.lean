@@ -13,7 +13,7 @@ variable {X : Type} [Group X] {M : Subgroup X}
 
 theorem y2l_card_mulAut (eM : M ≃* (Fin 3 → Multiplicative (ZMod 2))) :
     Nat.card (MulAut M) = 168 := by
-  refine CFSG.OddStandard.ChengHeld.card_mulAut_elemAb8 ?_ fun v => eM.injective ?_
+  refine ChengHeld.GL32Aux.card_mulAut_aux ?_ fun v => eM.injective ?_
   · rw [Nat.card_congr eM.toEquiv, Nat.card_pi]
     simp
   · rw [map_mul, map_one]

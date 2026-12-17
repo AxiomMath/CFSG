@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421LQ1
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamilies
 
 public section
 
@@ -35,7 +36,7 @@ theorem centralizer_S_Z_le_R (hc : centerOf L = ⊥) {s : G} (hs : s ∈ S)
       apply htS
       have : t = r⁻¹ * s := by rw [hsr]; group
       rw [this]
-      exact S.mul_mem (S.inv_mem ((thompsonJ_le_self S) hr)) hs
+      exact S.mul_mem (S.inv_mem ((Setup.Campbell.thompsonJ_le_self' S) hr)) hs
 
 theorem isSylowTwoOf_R_inf (hc : centerOf L = ⊥) :
     IsSylowTwoOf (thompsonJ S)
@@ -50,7 +51,7 @@ theorem isSylowTwoOf_R_inf (hc : centerOf L = ⊥) :
       Subgroup.centralizer (centerOf (thompsonJ S) : Set G) :=
     le_inf (E.R_le_normalizer_U hcfg) hRC
   have hR2 : IsPGroup 2 (thompsonJ S) :=
-    hcfg.sylowT.isPGroup.to_le ((thompsonJ_le_self S).trans hcfg.S_le_T)
+    hcfg.sylowT.isPGroup.to_le ((Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T)
   obtain ⟨P₁, hRP₁, hP₁⟩ := exists_isSylowTwoOf_of_le hR_le hR2
   obtain ⟨x, hx, hxS⟩ := hcfg.exists_mem_T_not_mem_S
   have hUne : blockU L ≠ ⊥ := by

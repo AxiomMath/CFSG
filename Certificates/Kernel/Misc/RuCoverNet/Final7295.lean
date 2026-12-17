@@ -229,10 +229,6 @@ theorem slotRunA_flag {n : ℕ} (rows : List SlotRow) {t₁ t₂ : Array ℕ}
   exact key rows _ [(1, g₁), (2, g₂)]
     (List.Forall₂.cons ⟨rfl, h₁⟩ (List.Forall₂.cons ⟨rfl, h₂⟩ List.Forall₂.nil)) rfl
 
-theorem rep_inv' {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ :=
-  rep_inv_of_isInvA ht (CertificateChecks.KernelCosetJ.RhoPerm.isInvA_of_rep ht)
-
 theorem rep_wordA2 {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)} (ht : Rep n t g)
     (hu : Rep n u h) (w : List ℤ) (hw : lettersOK 2 w = true) :
     Rep n (wordA n #[t, u] #[invCand n t, invCand n u] w) (evalSigned [g, h] w) := by
@@ -241,8 +237,8 @@ theorem rep_wordA2 {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)} (ht : 
     · exact ht
     · exact hu
   · interval_cases i
-    · exact rep_inv' ht
-    · exact rep_inv' hu
+    · exact CFSG.KS.Raw.rep_invCand ht
+    · exact CFSG.KS.Raw.rep_invCand hu
 
 theorem rep_wordA3 {n : ℕ} {t u v : Array ℕ} {g h f : Equiv.Perm (Fin n)} (ht : Rep n t g)
     (hu : Rep n u h) (hv : Rep n v f) (w : List ℤ) (hw : lettersOK 3 w = true) :
@@ -252,24 +248,22 @@ theorem rep_wordA3 {n : ℕ} {t u v : Array ℕ} {g h f : Equiv.Perm (Fin n)} (h
     · exact ht
     · exact hu
     · exact hv
-  · rw [getElem!_map_of_lt (A := #[t, u, v]) (by simpa using hi)]
+  · rw [KernelOm2.get_map (a := #[t, u, v]) (by simpa using hi)]
     interval_cases i
-    · exact rep_inv' ht
-    · exact rep_inv' hu
-    · exact rep_inv' hv
+    · exact CFSG.KS.Raw.rep_invCand ht
+    · exact CFSG.KS.Raw.rep_invCand hu
+    · exact CFSG.KS.Raw.rep_invCand hv
 
 section Main
 
-
-theorem hRho : ruRhoCheck = true := Certificates.certificate15025
 
 theorem hS : ∀ j < 3, Rep 16240 ruRhoArrs[j]! (Ψ j) ∧
     (ruRhoArrs.map (invCand 16240))[j]! = invCand 16240 ruRhoArrs[j]! := by
   intro j hj
   have hs : ruRhoArrs.size = 3 := rfl
-  refine ⟨?_, getElem!_map_of_lt (by omega)⟩
-  rw [(psi_letter hRho j hj).2]
-  exact rep_of_allPermsOK (rho_facts hRho).1 (by omega)
+  refine ⟨?_, KernelOm2.get_map (by omega)⟩
+  rw [(psi_letter KernelCosetJ.RhoRu.check j hj).2]
+  exact rep_of_allPermsOK (rho_facts KernelCosetJ.RhoRu.check).1 (by omega)
 
 theorem rep_elem {i : Nat} (hi : i < 17) {w : List ℤ}
     (hc : (CFSG.KC.YModel.Sch.codesL 6 (CFSG.KD.RuCoverNet.GP i) (CFSG.KD.RuCoverNet.GL i)).map
@@ -284,7 +278,7 @@ theorem rep_elem {i : Nat} (hi : i < 17) {w : List ℤ}
     exact h
   have h := CFSG.KC.YModel.Chain.rep_wordA (J := 3) hS _ hcodes
   rw [hc] at h
-  rw [psi_val hRho hi rfl]
+  rw [psi_val KernelCosetJ.RhoRu.check hi rfl]
   exact h
 
 theorem codes_ab : (CFSG.KC.YModel.Sch.codesL 6 (CFSG.KD.RuCoverNet.GP 0)
@@ -300,85 +294,85 @@ theorem rep_p1 : Rep 16240 (p1A ()) (Ψ 4) :=
   rep_elem (i := 1) (by norm_num) codes_b codes_ab.2
 
 theorem e5 : Ψ 5 = Ψ 3 * Ψ 4 := by
-  have h := psi_val hRho (i := 2) (by norm_num) codes_rows.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 2) (by norm_num) codes_rows.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 3, cperm_ev 4] at h
   exact h
 
 theorem e6 : Ψ 6 = Ψ 5 * Ψ 4 := by
-  have h := psi_val hRho (i := 3) (by norm_num) codes_rows.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 3) (by norm_num) codes_rows.2.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 5, cperm_ev 4] at h
   exact h
 
 theorem e7 : Ψ 7 = Ψ 5 * Ψ 6 := by
-  have h := psi_val hRho (i := 4) (by norm_num) codes_rows.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 4) (by norm_num) codes_rows.2.2.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 5, cperm_ev 6] at h
   exact h
 
 theorem e8 : Ψ 8 = Ψ 5 * Ψ 7 := by
-  have h := psi_val hRho (i := 5) (by norm_num) codes_rows.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 5) (by norm_num) codes_rows.2.2.2.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 5, cperm_ev 7] at h
   exact h
 
 theorem e9 : Ψ 9 = Ψ 8 * Ψ 7 := by
-  have h := psi_val hRho (i := 6) (by norm_num) codes_rows.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 6) (by norm_num) codes_rows.2.2.2.2.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 8, cperm_ev 7] at h
   exact h
 
 theorem e10 : Ψ 10 = Ψ 9 ^ 5 := by
-  have h := psi_val hRho (i := 7) (by norm_num) codes_rows.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 7) (by norm_num) codes_rows.2.2.2.2.2.1
   simp only [cpermL_cons, cpermL_nil, mul_one] at h
   rw [cperm_ev 9] at h
   rw [h]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem e11 : Ψ 11 = Ψ 7 ^ 11 := by
-  have h := psi_val hRho (i := 8) (by norm_num) codes_rows.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 8) (by norm_num) codes_rows.2.2.2.2.2.2.1
   simp only [cpermL_cons, cpermL_nil, mul_one] at h
   rw [cperm_ev 7] at h
   rw [h]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem e12 : Ψ 12 = Ψ 5 * Ψ 11 := by
-  have h := psi_val hRho (i := 9) (by norm_num) codes_rows.2.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 9) (by norm_num) codes_rows.2.2.2.2.2.2.2.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 5, cperm_ev 11] at h
   exact h
 
 theorem e13 : Ψ 13 = (Ψ 12)⁻¹ := by
-  have h := psi_val hRho (i := 10) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 10) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.1
   rw [cpermL_cons, cpermL_nil, mul_one, cperm_od 12] at h
   exact h
 
 theorem e14 : Ψ 14 = Ψ 13 * Ψ 10 := by
-  have h := psi_val hRho (i := 11) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 11) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 13, cperm_ev 10] at h
   exact h
 
 theorem e15 : Ψ 15 = Ψ 14 * Ψ 12 := by
-  have h := psi_val hRho (i := 12) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 12) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.1
   rw [cpermL_cons, cpermL_cons, cpermL_nil, mul_one, cperm_ev 14, cperm_ev 12] at h
   exact h
 
 theorem e16 : Ψ 16 = Ψ 15 * (Ψ 15 * (Ψ 3 * Ψ 15)) := by
-  have h := psi_val hRho (i := 13) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 13) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [cpermL_cons, cpermL_nil, mul_one] at h
   rw [cperm_ev 15, cperm_ev 3] at h
   exact h
 
 theorem e17 : Ψ 17 = Ψ 15 * (Ψ 3 * (Ψ 15 * Ψ 15)) := by
-  have h := psi_val hRho (i := 14) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 14) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [cpermL_cons, cpermL_nil, mul_one] at h
   rw [cperm_ev 15, cperm_ev 3] at h
   exact h
 
 theorem e18 : Ψ 18 = Ψ 17 * (Ψ 16 * (Ψ 3 * (Ψ 17 * (Ψ 16 * Ψ 3)))) := by
-  have h := psi_val hRho (i := 15) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 15) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [cpermL_cons, cpermL_nil, mul_one] at h
   rw [cperm_ev 17, cperm_ev 16, cperm_ev 3] at h
   exact h
 
 theorem e19 : Ψ 19 = Ψ 16 * (Ψ 3 * (Ψ 16 * (Ψ 17 * (Ψ 16 * (Ψ 3 * (Ψ 16 * (Ψ 3 * (Ψ 16 *
     (Ψ 3 * Ψ 3))))))))) := by
-  have h := psi_val hRho (i := 16) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  have h := psi_val KernelCosetJ.RhoRu.check (i := 16) (by norm_num) codes_rows.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   simp only [cpermL_cons, cpermL_nil, mul_one] at h
   rw [cperm_ev 17, cperm_ev 16, cperm_ev 3] at h
   exact h
@@ -389,9 +383,9 @@ theorem ez : Ψ 3 * Ψ 3 * Ψ 4 = Ψ 4 * (Ψ 3 * Ψ 3) := by
     intro x hx
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl
-    · exact psi_good hRho (by decide)
-    · exact psi_good hRho (by decide)
-    · exact psi_good hRho (by decide)
+    · exact psi_good KernelCosetJ.RhoRu.check (by decide)
+    · exact psi_good KernelCosetJ.RhoRu.check (by decide)
+    · exact psi_good KernelCosetJ.RhoRu.check (by decide)
   have g' : ∀ x ∈ ([10, 8, 8] : List Nat), CFSG.KC.YModel.Sch.Good 14 16240
       (CFSG.KD.RuCoverNet.U ((x >>> 1) - 1)) := fun x hx => g x (by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hx ⊢
@@ -439,7 +433,7 @@ theorem rel_net : ∀ v ∈ szRels, pval (Ψ 18) (Ψ 19) v = 1 := by
     obtain ⟨l, -, rfl⟩ := List.mem_map.1 hx
     unfold encR
     split_ifs
-    all_goals exact psi_good hRho (by decide)
+    all_goals exact psi_good KernelCosetJ.RhoRu.check (by decide)
   have hg0 : CFSG.KC.YModel.Sch.CodesGood 14 16240 CFSG.KD.RuCoverNet.U
       (CFSG.KC.YModel.Sch.codesL 6 0 0) := fun x hx => by
     simp [CFSG.KC.YModel.Sch.codesL] at hx
@@ -476,14 +470,14 @@ theorem szCoverChk_true : szCoverChk () = true := by
   set Hg := (Wg * Rg * Wg⁻¹ * Ψ 3) ^ 7 * Wg with hHg
   have rW : Rep 16240 (szWA 16240 (p0A ()) (p1A ())) Wg := rep_wordA2 r0 r1 _ (by decide)
   have rU : Rep 16240 (szUA 16240 (p0A ()) (p1A ())) (Wg * Rg * Wg⁻¹ * Ψ 3) :=
-    rep_compA (rep_compA (rep_compA rW (rMW _ (by decide))) (rep_inv' rW)) r0
+    rep_compA (rep_compA (rep_compA rW (rMW _ (by decide))) (CFSG.KS.Raw.rep_invCand rW)) r0
   have rH : Rep 16240 (szHA 16240 (p0A ()) (p1A ())) Hg := rep_compA (rep_powA rU 7) rW
   have rL : ∀ i < 3, Rep 16240 (szLA 16240 (p0A ()) (p1A ()) i)
       (Hg * evalSigned [Ψ 3, Ψ 15] (ruLMWords.getD i []) * Hg⁻¹) := by
     intro i hi
     have hw : lettersOK 2 (ruLMWords.getD i []) = true := by
       interval_cases i <;> decide
-    exact rep_compA (rep_compA rH (rMW _ hw)) (rep_inv' rH)
+    exact rep_compA (rep_compA rH (rMW _ hw)) (CFSG.KS.Raw.rep_invCand rH)
   set f : Equiv.Perm (Fin 16240) →* Equiv.Perm (Fin 16240) := (MulAut.conj Hg).toMonoidHom
     with hf
   have hfx : ∀ x, f x = Hg * x * Hg⁻¹ := fun x => rfl
@@ -542,7 +536,7 @@ theorem szCoverChk_true : szCoverChk () = true := by
     unfold szRelsOK
     rw [List.all_eq_true]
     intro v hv
-    refine (eqA_iff (rep_szPwordA rSA (rep_inv' rSA) rTA (rep_inv' rTA) v) rep_idA).2 ?_
+    refine (eqA_iff (rep_szPwordA rSA (CFSG.KS.Raw.rep_invCand rSA) rTA (CFSG.KS.Raw.rep_invCand rTA) v) rep_idA).2 ?_
     rw [hS_eq, hT_eq]
     exact hrel v hv
   unfold szCoverChk

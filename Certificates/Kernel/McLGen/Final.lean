@@ -15,6 +15,7 @@ public import CFSG.Certificates.Kernel.Misc.O73Defs
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import Certificates.Data.CFSGNative.Fischer.Xi22
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -25,15 +26,6 @@ namespace CertificateChecks.KernelMcLGen
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC CFSG.KS.SC CFSG.KS.VO
 open CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.Sporadic.Fi23.Native
   CFSG.Sporadic.LevelChain.Native CFSG.Sporadic.PairGen CFSG.Sporadic.McL.Gen45
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem blt_true {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rw [Nat.blt_eq] at h
-  exact h
 
 theorem notK_true {b : Bool} (h : notK b = true) : b = false := by
   cases b
@@ -48,8 +40,8 @@ theorem gen_facts {x : Nat} (hx : x < 275) :
   have h := allN_spec gen_ok x hx
   simp only [bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
-  exact ⟨blt_true h1, beq_true h2, blt_true h3, blt_true h4, beq_true h5, blt_true h6,
-    beq_true h7, beq_true h8⟩
+  exact ⟨CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2, CFSG.lt_of_blt h3, CFSG.lt_of_blt h4, Nat.eq_of_beq_eq_true h5, CFSG.lt_of_blt h6,
+    Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8⟩
 
 theorem tbl_get {k : Nat} (hk : k < 2) {x : Nat} (hx : x < 275) :
     ap (mclGenTbl k) x = pg 9 (mask 9) (CertificateChecks.KernelCensus.McLS.F k) x := by
@@ -61,7 +53,7 @@ theorem tbl_get {k : Nat} (hk : k < 2) {x : Nat} (hx : x < 275) :
   unfold ap mclGenTbl
   rw [CertificateChecks.KernelThFamC.K19766.strong_eq k (by omega)]
   rw [getElem!_pos _ x (by simp [CFSG.KS.Raw.unpack]; omega), Array.getElem_map,
-    ← getElem!_pos _ x (by simp [CFSG.KS.Raw.unpack]; omega), CFSG.KC.Child3.unpack_get' hx,
+    ← getElem!_pos _ x (by simp [CFSG.KS.Raw.unpack]; omega), SporSch.unpack_getT hx,
     UInt32.toNat_ofNat', Nat.mod_eq_of_lt hb]
 
 theorem invA : invOK 275 (mclGenTbl 0) (invT 275 (mclGenTbl 0)) = true ∧
@@ -83,16 +75,16 @@ theorem GJ_other {z : Int} (h1 : z ≠ 1) (h2 : z ≠ -1) (h3 : z ≠ 2) (x : Na
   · have e1 : Nat.beq k 1 = false := by
       cases hq : Nat.beq k 1
       · rfl
-      · exact absurd (by rw [beq_true hq]; rfl) h1
+      · exact absurd (by rw [Nat.eq_of_beq_eq_true hq]; rfl) h1
     have e2 : Nat.beq k 2 = false := by
       cases hq : Nat.beq k 2
       · rfl
-      · exact absurd (by rw [beq_true hq]; rfl) h3
+      · exact absurd (by rw [Nat.eq_of_beq_eq_true hq]; rfl) h3
     simp only [e1, e2]
   · have e0 : Nat.beq k 0 = false := by
       cases hq : Nat.beq k 0
       · rfl
-      · exact absurd (by rw [beq_true hq]; rfl) h2
+      · exact absurd (by rw [Nat.eq_of_beq_eq_true hq]; rfl) h2
     simp only [e0]
 
 theorem gens_get (z : Int) {x : Nat} (hx : x < 275) :
@@ -116,7 +108,7 @@ theorem gens_get (z : Int) {x : Nat} (hx : x < 275) :
   exact ⟨invB.2 x hx, hf.2.2.2.2.2.1⟩
 
 theorem slp_ok : slpOK mclGenWords = true := by
-  simp only [slpOK, CFSG.KC.Misc.Xi.allIn_iff']
+  simp only [slpOK, PK.mth_allIn_iff]
   decide +kernel
 
 theorem words_size : mclGenWords.size = 18 := rfl
@@ -127,7 +119,7 @@ theorem inv_spec {j x : Nat} (hj : j < 18) (hx : x < 275) : LJ (2 * j) x < 275 �
   unfold invK at h0
   have hj' : j < Nat.div 36 2 := by change j < 36 / 2; omega
   have h := allN_spec (allN_spec h0 j hj') x hx
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PK.strictB_eq] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
@@ -146,7 +138,7 @@ theorem letters_get : (slpLetters 275 (mclLetters (mclGenTbl 0) (mclGenTbl 1)) m
   have hw : ∀ j < mclGenWords.size, ∀ x < 275, LJ (2 * j) x = List.foldr (slpG GJ LJ) x mclGenWords[j]! := by
     intro j hj x hx
     rw [words_size] at hj
-    exact beq_true (allN_spec (allN_spec words_ok j hj) x hx)
+    exact Nat.eq_of_beq_eq_true (allN_spec (allN_spec words_ok j hj) x hx)
   have hinv : ∀ j < mclGenWords.size, ∀ x < 275, LJ (2 * j) x < 275 ∧ LJ (2 * j + 1) x < 275 ∧
       LJ (2 * j + 1) (LJ (2 * j) x) = x := by
     intro j hj x hx
@@ -227,7 +219,7 @@ theorem pairOK_spec : (∀ x < 275, LJ 0 (LJ 0 x) = x ∧ LJ 6 (LJ 6 x) = x ∧
   · have h' := allN_spec h1 x hx
     simp only [bAnd_iff] at h'
     obtain ⟨a, b, c, d, e⟩ := h'
-    exact ⟨beq_true a, beq_true b, beq_true c, beq_true d, beq_true e⟩
+    exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b, Nat.eq_of_beq_eq_true c, Nat.eq_of_beq_eq_true d, Nat.eq_of_beq_eq_true e⟩
   · intro e
     have := notK_true h2
     rw [e] at this
@@ -246,7 +238,7 @@ theorem fix_spec (i : Nat) (hi : i < 4) (j : Nat) (h3 : STJ (i + 1) ≤ j) (h4 :
   have hd : j - STJ (i + 1) < Nat.sub (STJ (Nat.succ (Nat.succ i))) (STJ (Nat.succ i)) := by
     change j - STJ (i + 1) < STJ (i + 1 + 1) - STJ (i + 1)
     omega
-  have h := beq_true (allN_spec (allN_spec fix_ok i hi) (j - STJ (i + 1)) hd)
+  have h := Nat.eq_of_beq_eq_true (allN_spec (allN_spec fix_ok i hi) (j - STJ (i + 1)) hd)
   have e : Nat.add (STJ (Nat.succ i)) (j - STJ (i + 1)) = j := by
     change STJ (i + 1) + (j - STJ (i + 1)) = j
     omega
@@ -320,13 +312,13 @@ theorem gen_cert : mclGenCertificate () = true := by
   · rfl
   · rfl
   · rfl
-  · simp only [CFSG.KC.Misc.Xi.allIn_iff']
+  · simp only [PK.mth_allIn_iff]
     decide +kernel
-  · simp only [nestAt, CFSG.KC.Misc.Xi.allIn_iff']
+  · simp only [nestAt, PK.mth_allIn_iff]
     decide +kernel
-  · rw [CFSG.KC.Misc.Xi.allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro i h1 h2
-    rw [CFSG.KC.Misc.Xi.allIn_iff']
+    rw [PK.mth_allIn_iff]
     intro j h3 h4
     have h2' : i < 5 := h2
     rw [st_get (by omega)] at h3

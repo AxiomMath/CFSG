@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Representations.TypeIINonfrobeniusCrossedColumnD
 public import CFSG.FeitThompson.Representations.TypeThreeFiveTypeIISupportDisjoint
 public import CFSG.FeitThompson.Representations.CoherentRowColumnDisjointDadeSupport
 public import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem cyclicTIIsometry_data {ω : classFun ↥(W₁ ⊔ W₂) →ₗ[ℂ] clas
   · rw [cfIP_eq_cfInner, cfIP_eq_cfInner, hω.inner_eq]
   · have hfp : f = principalClassFun ↥(W₁ ⊔ W₂) := Subtype.ext (by rw [hf, coe_principalClassFun])
     rw [hfp, hω.map_principalClassFun, coe_principalClassFun]
-  · rw [indToTop_eq_indClassFun]
+  · rw [Proofs.indToTop_eq_indClassFun]
     refine hω.eq_indClassFun f fun z hz => hf z ?_
     rwa [cyclicTIset_eq_cyclicTIDiff]
 
@@ -76,7 +77,7 @@ theorem conjClosure_fixedSet_eq [Finite G] (N : Subgroup G) :
           Prep06.hallCoreIn N ⊓ centralizer ({a} : Set G) ≠ ⊥} := by
     ext a
     simp only [CFSG.FeitThompson.Prep05.mem_fixedSet, CFSG.FeitThompson.Prep05.centralizerIn_eq,
-      centralizer_coe_zpowers, Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_singleton_iff,
+      centralizer_zpowers_om, Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_singleton_iff,
       CFSG.FeitThompson.Prep05.hallCoreOf_eq, Prep06.hallCoreIn_eq]
     tauto
   rw [CFSG.FeitThompson.Prep05.conjClosure, hbase]
@@ -117,7 +118,7 @@ theorem FPF_type_iii_v_coherence_forces_frobenius_partner
     ⟨hG.odd, hG.simple, hG.nonabelian, hG.solvable⟩
   obtain ⟨hω1, hω2, hω3, hω4⟩ := cyclicTIIsometry_data (W₁ := W₁) (W₂ := W₂) hω
   obtain ⟨i₁, hi₁, ε, hε, lam, hlamZ, hlamS, hlamne, hlamη, hlamD, hgsupp⟩ :=
-    FPF_type_ii_nonfrobenius_crossed_column_data.{u, u} h₇ h₈ G hMSO N E W₁ W₂ hN hNII hcN
+    FPF_type_ii_nonfrobenius_crossed_column_data_aux.{u, u} h₇ h₈ G hMSO N E W₁ W₂ hN hNII hcN
       ↑(Irr ↥W₁) ↑(Irr ↥W₂) Subtype.val Subtype.val (principalIrr ↥W₁) (principalIrr ↥W₂)
       Subtype.val_injective Subtype.range_coe (coe_principalIrr _)
       Subtype.val_injective Subtype.range_coe (coe_principalIrr _)
@@ -133,7 +134,7 @@ theorem FPF_type_iii_v_coherence_forces_frobenius_partner
         rw [hW.prodCharEta_eq_coe_apply])
       ⟨e, heE, he1, by
         rw [_root_.CFSG.FeitThompson.Prep05.centralizerIn_eq,
-          centralizer_coe_zpowers,
+          centralizer_zpowers_om,
           _root_.CFSG.FeitThompson.Prep05.hallCoreOf_eq]
         exact hne⟩
   obtain ⟨hdisj, -⟩ :=

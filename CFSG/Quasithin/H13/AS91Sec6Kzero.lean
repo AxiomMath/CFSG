@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec5ResFacts
 public import Certificates.Certificate89023
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -34,9 +35,6 @@ theorem kz_repT_conj {p : Array ℕ × Array ℕ} {σ : S24} (h1 : RepT p.1 σ) 
   unfold Native.kzeroConj
   rw [mul_assoc]
   exact kz_repT_mul h1 (kz_repT_mul hx h2)
-
-theorem kz_repT_unique {a : Array ℕ} {σ τ : S24} (hσ : RepT a σ) (hτ : RepT a τ) : σ = τ :=
-  Equiv.ext fun i => Fin.ext ((hσ i).symm.trans (hτ i))
 
 theorem kz_eq_of_repT {a b : Array ℕ} {σ : S24} (ha : RepT a σ) (hb : RepT b σ)
     (sa : a.size = 24) (sb : b.size = 24) : a = b := by
@@ -91,7 +89,7 @@ theorem kz_repT_of_tree {H : Subgroup S24} {gens : List (Array ℕ)} {m : ℕ}
         refine ⟨P ⟨r.2.2[j]!, hgm⟩ * σ, H.mul_mem (hP _) hσ, ?_⟩
         have e : ((gens.map Native.kzeroMul).getD r.2.2[j]! id) r.1[r.2.1[j]!]! =
             Native.kzeroMul (gens.getD r.2.2[j]! #[]) r.1[r.2.1[j]!]! := by
-          rw [getD_map_of_lt _ gens #[] id (hm ▸ hgm)]
+          rw [getD_mapT _ gens #[] id (hm ▸ hgm)]
         rw [← hstp, e]
         exact kz_repT_mul (hrep ⟨r.2.2[j]!, hgm⟩) hσf
   intro q hq

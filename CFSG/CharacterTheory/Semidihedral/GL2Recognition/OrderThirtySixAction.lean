@@ -53,7 +53,7 @@ theorem sylow_three_card_of_card_thirty_six (hH : Nat.card H = 36) (V : Sylow 3 
   rw [Sylow.card_eq_multiplicity, hH]
   have : (36 : ℕ).factorization 3 = 2 := by
     rw [show (36 : ℕ) = 3 ^ 2 * 4 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three]
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 4 by norm_num)]
   rw [this]
   norm_num
@@ -147,7 +147,7 @@ theorem exists_card_orbit_eq_two [Finite G] [Finite Ω] (hG : Nat.card G = 36)
     omega
   set T := (Finset.univ.erase q₁).erase q₂ with hT
   have hTne : T.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     rw [h, Finset.sum_empty] at hTsum
     omega

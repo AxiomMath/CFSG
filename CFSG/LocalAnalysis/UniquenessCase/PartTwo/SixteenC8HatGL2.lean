@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rF
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PerfectCoreCover
 public import CFSG.Quasithin.H13.GoldschmidtC137SQL32
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Centralization
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -140,7 +144,7 @@ theorem c8h_gl2_of_op {Γ : Type} [Group Γ] [Finite Γ] {d : Γ} {p : ℕ} (hp 
     hDp hDexp hDrank
   obtain ⟨k, hk⟩ := (hDp.to_quotient (frattini ↥D)).exists_card_eq
   have hk2 : k ≤ 2 := (Nat.pow_le_pow_iff_right hp1).1 (hk ▸ hW2)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hWcomm hWpow hk
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWpow hk
   have hk2' : k = 2 := by
     by_contra hkne
     have hk1 : k ≤ 1 := by omega
@@ -148,7 +152,7 @@ theorem c8h_gl2_of_op {Γ : Type} [Group Γ] [Finite Γ] {d : Γ} {p : ℕ} (hp 
       intro a b
       apply (CFSG.SectionRank.Ccomm.elemAutEquivGL e).injective
       rw [map_mul, map_mul]
-      exact CFSG.SectionRank.Ccomm.GL_comm_of_le_one hk1 _ _
+      exact gl_comm_of_le_one hk1 _ _
     have hE1 : ρ.comp E.subtype = 1 := by
       apply CFSG.SectionRank.Ccomm.perfect_hom_eq_one_of_range_comm
       intro a _ b _
@@ -204,7 +208,7 @@ theorem c8h_gl2_of_op {Γ : Type} [Group Γ] [Finite Γ] {d : Γ} {p : ℕ} (hp 
     ((e : W →* Multiplicative (Fin 2 → ZMod p)).comp
       (QuotientGroup.mk' (frattini ↥D))).comp Φ.symm.toMonoidHom
   have hfr : frattiniIn Oh = Zh :=
-    CFSG.Quasithin.A37.frattiniIn_map_subtype R D
+    A36B.frattiniIn_map_subtype R D
   have hZ : Zh = UC22.fratSub Oh := by
     rw [show Zh = frattiniIn Oh from hfr.symm]
     rfl

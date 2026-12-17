@@ -35,8 +35,8 @@ private theorem cycleType_eq_replicate_five {s : Perm (Fin 10)} (hs : s * s = 1)
   have hall : ∀ n ∈ s.cycleType, n = 2 := fun n hn =>
     (Nat.le_of_dvd two_pos ((dvd_of_mem_cycleType hn).trans hord)).antisymm
       (two_le_of_mem_cycleType hn)
-  have hsupp : s.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun i => mem_support.mpr (hsf i)
+  have hsupp : s.supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun i => mem_supportFinset_iff.mpr (hsf i)
   have hsum : s.cycleType.sum = 10 := by
     rw [sum_cycleType, hsupp]
     simp

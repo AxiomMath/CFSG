@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,14 +14,8 @@ open CFSG.Open CFSG.Quasithin
 
 variable {G : Type*} [Group G]
 
-theorem IsElemAbelian.mono {E F : Subgroup G} (hFE : F ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 theorem IsElemAbelian.comm {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
     (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-theorem isElemAbelian_bot : IsElemAbelian 2 (⊥ : Subgroup G) :=
-  CFSG.Open.isElemAbelian_bot _
 
 theorem isElemAbelian_map_equiv_iff (f : G ≃* G) (A : Subgroup G) :
     IsElemAbelian 2 (A.map f.toMonoidHom) ↔ IsElemAbelian 2 A := by
@@ -69,7 +66,7 @@ theorem isMaxElemAbelian_map_equiv_iff (f : G ≃* G) (S A : Subgroup G) :
     IsMaxElemAbelian (S.map f.toMonoidHom) (A.map f.toMonoidHom) ↔ IsMaxElemAbelian S A := by
   refine ⟨fun h => ?_, isMaxElemAbelian_map_equiv_of f⟩
   have := isMaxElemAbelian_map_equiv_of f.symm h
-  rwa [map_equiv_symm_map_equiv, map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm, SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem thompsonJ_map_equiv (f : G ≃* G) (S : Subgroup G) :
     thompsonJ (S.map f.toMonoidHom) = (thompsonJ S).map f.toMonoidHom := by
@@ -77,7 +74,7 @@ theorem thompsonJ_map_equiv (f : G ≃* G) (S : Subgroup G) :
   · refine iSup₂_le fun A hA => ?_
     have hA' : IsMaxElemAbelian S (A.map f.symm.toMonoidHom) := by
       have := isMaxElemAbelian_map_equiv_of f.symm hA
-      rwa [map_equiv_symm_map_equiv] at this
+      rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
     have h1 : A.map f.symm.toMonoidHom ≤ thompsonJ S := le_iSup₂_of_le _ hA' le_rfl
     have h2 := Subgroup.map_mono (f := f.toMonoidHom) h1
     rwa [map_equiv_map_equiv_symm] at h2
@@ -89,7 +86,7 @@ theorem thompsonJ_map_equiv (f : G ≃* G) (S : Subgroup G) :
 theorem centerOf_map_equiv (f : G ≃* G) (X : Subgroup G) :
     centerOf (X.map f.toMonoidHom) = (centerOf X).map f.toMonoidHom := by
   unfold centerOf
-  rw [centralizer_map_equiv, map_equiv_inf]
+  rw [H13.NQCore.L3Odd.centralizer_map_equiv, Literature.GL52.map_inf_equiv]
 
 theorem omegaOneOf_map_equiv (f : G ≃* G) (X : Subgroup G) :
     omegaOneOf (X.map f.toMonoidHom) = (omegaOneOf X).map f.toMonoidHom := by

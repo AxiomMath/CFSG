@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoRank
 public import CFSG.HardMathSupport.Lang.AnisoE6.FieldEmbed
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE8FiveConjClass
 public import CFSG.Sporadic.HN.F5Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE8Twelve
 
 public section
 
@@ -49,28 +51,11 @@ private theorem orderOf_card_eq_rk2Ord {K : Type} [Field K] [Finite K] {p n : �
 
 
 
-private theorem rk2_E8_toralRankInput {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1) :
-    CFSG.StandardType.GGExcToralRankInput Tag.E8 K p := by
-  by_cases hp11 : p < 11
-  · have h2le := hp.two_le
-    interval_cases p
-    · exact absurd rfl hp2
-    · exact CFSG.StandardType.TableBExc.Three.ggExcToralRankInput_E8_three hpq
-    · exact absurd hp (by norm_num)
-    · exact CFSG.StandardType.TableBExc.ggExcToralRankInput_E8_five hpq
-    · exact absurd hp (by norm_num)
-    · exact CFSG.StandardType.TableBExc.ggExcToralRankInput_E8_seven hpq
-    · exact absurd hp (by norm_num)
-    · exact absurd hp (by norm_num)
-    · exact absurd hp (by norm_num)
-  · exact CFSG.StandardType.TableBExc.ggExcToralRankInput_E8_of_eleven_le hp (by omega) hpq
-
 private theorem rk2_E8_adjoint_card_le_eight {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1) :
     ∀ _E : Subgroup (adjointGroup Tag.E8 K), IsElemAbelian p _E → Nat.card _E ≤ p ^ 8 :=
   fun _E hE => CFSG.StandardType.GGExcToralRankInput.card_le
-    (rk2_E8_toralRankInput hp hp2 hpq)
+    (StandardType.excToralRankInput_E8_of_dvd hp hp2 hpq)
     (CFSG.StandardType.TableBExc.card_torusPow_E8 hp hpq) hE
 
 private theorem rk2_E8_adjoint_card_le_of_baseChange {K K' : Type} [Field K] [Finite K]
@@ -91,7 +76,7 @@ private theorem rk2_E8_adjoint_five_card_le {K : Type} [Field K] [Finite K]
   · obtain ⟨A, hAel, hAcard⟩ := exists_elemAbelian_E8_four K Nat.prime_five he
     have hA4 : 5 ^ 4 ≤ Nat.card A := by rw [hAcard]
     obtain ⟨c, hc⟩ := CFSG.StandardType.NoOffE8Five.exists_conj_map_eq_E8_five
-      (by simpa [pow_two] using dvd_sq_add_one_of_orderOf_eq_four Nat.prime_five he)
+      (by simpa [pow_two] using dvd_sq_add_one_of_orderOf Nat.prime_five he)
       hE hAel hE4 hA4
     have hEq : Nat.card E = 5 ^ 4 := by
       calc Nat.card E = Nat.card (E.map (MulAut.conj c).toMonoidHom) :=
@@ -144,7 +129,7 @@ private theorem rk2_E8_adjoint_card_le
   ·
     intro E hE
     have hpq1 : p ∣ Nat.card K - 1 :=
-      CFSG.LieType.SeitzGeneration.ExcHigh.dvd_sub_one_of_orderOf_eq_one Nat.card_pos he
+      dvd_sub_one_of_orderOf_eq_one' Nat.card_pos he
     have : CharP K 2 := CFSG.StandardType.charP_two_of_card hcard
     have h8 : degCount Tag.E8 1 = 8 := by decide
     rw [h8]

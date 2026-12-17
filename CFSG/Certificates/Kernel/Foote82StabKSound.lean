@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Foote82StabK
 public import Certificates.Data.Foote82OmegaEightMax
 public import CFSG.Certificates.Kernel.Census.SoundProof
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -89,8 +90,6 @@ theorem decQ_one {r : Nat} (hr : r < 2 ^ 8) : #[r] = decQ (pset 8 0 0 r) 1 := by
     subst this
     simp [decQ, CFSG.KC.Census.at'_pset hr]
 
-theorem lt8 {y : Nat} (h : y < 256) : y < 2 ^ 8 := by norm_num; exact h
-
 variable {G : Nat → Nat → Nat}
 
 theorem innerK_mono (c x : Nat) (t : St) (l : Nat) : (innerK G c x t l).ok = true → t.ok = true := by
@@ -122,9 +121,9 @@ theorem innerK_pres {c x : Nat} (hc : c < 2 ^ 8) {l : Nat} (hl : l < 2 ^ 8) {t :
     simp only [_root_.Bool.cond_true, Bool.and_eq_true, decide_eq_true_eq] at hok hb
     obtain ⟨⟨⟨-, hx⟩, hd⟩, hn⟩ := hok
     have hy : G l x < 136 := hb.1.1
-    exact ⟨canon_set hI.1 hy (lt8 hx), canon_set hI.2.1 hy hl,
+    exact ⟨canon_set hI.1 hy (lt_256_two_pow hx), canon_set hI.2.1 hy hl,
       canon_set hI.2.2.1 hy (by norm_num; omega), canon_set hI.2.2.2.1 hy hc,
-      canon_set hI.2.2.2.2 hn (lt8 (by omega))⟩
+      canon_set hI.2.2.2.2 hn (lt_256_two_pow (by omega))⟩
 
 theorem queueK_mono (c : Nat) (t : St) (a : Nat) : (queueK G c t a).ok = true → t.ok = true := by
   unfold queueK
@@ -192,7 +191,7 @@ theorem colK_pres {c : Nat} (hc : c < 2 ^ 8) {t : St} (hI : Inv t) (hok : (colK 
       ⟨t.P, t.L, pset 16 t.D r 0, pset 8 t.C r c, pset 8 0 0 r, 1, 0, t.R.push r,
         t.ok && decide (r < 136)⟩
       ⟨hI.1, hI.2.1, canon_set hI.2.2.1 h1.2 (by norm_num), canon_set hI.2.2.2.1 h1.2 hc,
-        canon_set (by rfl) (by omega) (lt8 (by omega))⟩ hok
+        canon_set (by rfl) (by omega) (lt_256_two_pow (by omega))⟩ hok
 
 @[expose] noncomputable def decI (t : St) : Array ℕ × Array ℕ × Array ℕ × Array ℕ × Array ℕ :=
   (dec 8 t.P, dec 8 t.L, dec 16 t.D, dec 8 t.C, decQ t.Q t.n)
@@ -270,7 +269,7 @@ theorem stabTree_eq (hG : ∀ l < 16, ∀ x, (gs0[l]!)[x]! = G l x) (hok : (stab
       simp only [↓reduceIte, _root_.Bool.cond_true] at hokc ⊢
       have h1 := foldl_ok (fun t a => queueK_mono c t a) _ _ hokc
       simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-      have hr8 : r < 2 ^ 8 := lt8 (by omega)
+      have hr8 : r < 2 ^ 8 := lt_256_two_pow (by omega)
       rw [dec_set hI.2.2.1 h1.2 (by norm_num), dec_set hI.2.2.2.1 h1.2 hc8, decQ_one hr8]
       rw [forIn_eq (G := queueK G c) (dec := decL) (ok := St.ok) (I := Inv)
         (fun t a => queueK_mono c t a) (List.range' 0 136 1)
@@ -312,10 +311,10 @@ theorem stabTree_eq (hG : ∀ l < 16, ∀ x, (gs0[l]!)[x]! = G l x) (hok : (stab
               simp only [Bool.and_eq_true, decide_eq_true_eq] at hi hb
               obtain ⟨⟨⟨-, hx⟩, hd⟩, hn⟩ := hi
               have hy := hb.1.1
-              simp only [dec_get hIu.2.2.1 (at' 8 t.Q t.h), dec_set hIu.1 hy (lt8 hx),
-                dec_set hIu.2.1 hy (lt8 (by omega : l < 256)),
+              simp only [dec_get hIu.2.2.1 (at' 8 t.Q t.h), dec_set hIu.1 hy (lt_256_two_pow hx),
+                dec_set hIu.2.1 hy (lt_256_two_pow (by omega : l < 256)),
                 dec_set hIu.2.2.1 hy (by norm_num; omega), dec_set hIu.2.2.2.1 hy hc8,
-                decQ_push (Q := u.Q) (n := u.n) (lt8 (by omega : G l (at' 8 t.Q t.h) < 256))]
+                decQ_push (Q := u.Q) (n := u.n) (lt_256_two_pow (by omega : G l (at' 8 t.Q t.h) < 256))]
         · simp only [hh, decide_false, Bool.cond_false, ↓reduceIte]
 
 theorem countP_range (g : ℕ → Bool) :

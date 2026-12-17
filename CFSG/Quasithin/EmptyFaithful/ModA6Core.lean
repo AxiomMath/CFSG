@@ -10,6 +10,11 @@ public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -64,22 +69,6 @@ theorem card_core : Nat.card (G6.coreMod 6) = 32 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
-private theorem card_modEq_fixed {α : Type*} [Finite α] (f : α → α) (hf : f^[5] = id) :
-    Nat.card α ≡ Nat.card {a // f a = a} [MOD 5] := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have hp : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  let g : Function.End α := f
-  have h5 : g ^ 5 ^ 1 = (1 : Function.End α) := by
-    rw [pow_one]
-    funext a
-    exact congrFun hf a
-  have h := Equiv.Perm.card_fixedPoints_modEq (α := α) (f := g) (p := 5) (n := 1) h5
-  have e : Nat.card {a // f a = a} = Nat.card ↑(Function.fixedPoints g) :=
-    Nat.card_congr (Equiv.refl _)
-  rw [e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact h
-
 section Element
 
 variable {W : Type*} [CommGroup W]
@@ -133,7 +122,7 @@ variable [Finite W]
 
 private theorem card_ker_cm (h32 : Nat.card W = 32) {x : MulAut W} (hx : x ^ 5 = 1) (hx1 : x ≠ 1) :
     Nat.card (cm x).ker = 2 := by
-  have h := card_modEq_fixed (⇑x) (iterate5_eq_id hx)
+  have h := S153Q.Q3A.card_modEq_fixed (⇑x) (iterate5_eq_id hx)
   have e : Nat.card {a // x a = a} = Nat.card (cm x).ker :=
     Nat.card_congr (Equiv.subtypeEquivRight fun w => mem_ker_cm.symm)
   rw [e, h32] at h
@@ -218,7 +207,7 @@ private theorem eq_range_of_invariant (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.ca
       | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ih]
     rw [this, iterate5_eq_id hx]
     rfl
-  have h := card_modEq_fixed xD hxD
+  have h := S153Q.Q3A.card_modEq_fixed xD hxD
   have hfix : Nat.card {d : D // xD d = d} = 1 := by
     rw [Nat.card_eq_one_iff_unique]
     refine ⟨⟨fun a b => ?_⟩, ⟨⟨1, Subtype.ext (by simp [xD])⟩⟩⟩
@@ -259,11 +248,6 @@ private noncomputable def chiOf (H : Subgroup W) : W →* ℂˣ :=
         by_cases ha : a ∈ H <;> by_cases hb : b ∈ H <;> simp [ha, hb, key] }
   else 1
 
-private theorem neg_one_ne_one : (-1 : ℂˣ) ≠ 1 := by
-  intro h
-  have := congrArg (fun u : ℂˣ => (u : ℂ)) h
-  norm_num at this
-
 open scoped Classical in
 private theorem chiOf_apply {H : Subgroup W} (h : H.index = 2) (w : W) :
     chiOf H w = if w ∈ H then 1 else -1 := by
@@ -276,7 +260,7 @@ private theorem chiOf_injOn : Set.InjOn (chiOf (W := W)) {H : Subgroup W | H.ind
   have h2 := chiOf_apply hK w
   rw [hHK] at h1
   rw [h1] at h2
-  by_cases hwH : w ∈ H <;> by_cases hwK : w ∈ K <;> simp_all [neg_one_ne_one.symm]
+  by_cases hwH : w ∈ H <;> by_cases hwK : w ∈ K <;> simp_all [neg_one_units_ne.symm]
 
 private theorem chiOf_ne_one {H : Subgroup W} (h : H.index = 2) : chiOf H ≠ 1 := by
   intro h1
@@ -320,10 +304,6 @@ private theorem mem_smul_iff (g : MulAut W) (H : Subgroup W) (w : W) : w ∈ g �
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
   rfl
 
-private theorem card_smul (g : MulAut W) (H : Subgroup W) : Nat.card ↥(g • H) = Nat.card ↥H := by
-  rw [Subgroup.pointwise_smul_def]
-  exact Subgroup.card_map_of_injective (fun a b (h : g • a = g • b) => g.injective h)
-
 private theorem false_of_invariant (h32 : Nat.card W = 32) {L : Subgroup (MulAut W)}
     (hcomm : commV L = ⊤) {Y : Subgroup W} (hY16 : Nat.card Y = 16)
     (hinv : ∀ g ∈ L, g • Y = Y) : False := by
@@ -352,7 +332,7 @@ private theorem smul_range_cm {x : MulAut W} : x • (cm x).range = (cm x).range
   · intro w hw
     obtain ⟨s, ⟨v, rfl⟩, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hw
     exact ⟨x v, (x_cm v).symm⟩
-  · rw [card_smul]
+  · rw [card_smul_subgroup]
 
 private theorem ncard_orbit_cm (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.card W = 32)
     {L : Subgroup (MulAut W)} (hcomm : commV L = ⊤) (hL : Nat.card L = 360)
@@ -365,7 +345,7 @@ private theorem ncard_orbit_cm (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.card W = 
   have hcard16 : ∀ O ∈ MulAction.orbit L Y, Nat.card O = 16 := by
     rintro O ⟨g, rfl⟩
     rw [← hY16]
-    exact card_smul (g : MulAut W) Y
+    exact card_smul_subgroup (g : MulAut W) Y
   let f : MulAction.orbit L Y → MulAction.orbit L Y := fun O => xL • O
   have hfiter : ∀ n : ℕ, ∀ O, f^[n] O = (xL ^ n) • O := by
     intro n
@@ -378,7 +358,7 @@ private theorem ncard_orbit_cm (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.card W = 
     funext O
     rw [hfiter, hxL5, one_smul]
     rfl
-  have hmod := card_modEq_fixed f hf5
+  have hmod := S153Q.Q3A.card_modEq_fixed f hf5
   have hfix : Nat.card {O : MulAction.orbit L Y // f O = O} = 1 := by
     rw [Nat.card_eq_one_iff_unique]
     have hbase : f ⟨Y, MulAction.mem_orbit_self Y⟩ = ⟨Y, MulAction.mem_orbit_self Y⟩ :=
@@ -426,10 +406,6 @@ section Rep
 
 variable {W : Type*} [CommGroup W] [Finite W]
 
-private theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 private theorem exists_rep (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.card W = 32)
     (L : Subgroup (MulAut W)) (hL : Nonempty (↥L ≃* ↥(alternatingGroup (Fin 6))))
     (hcomm : commV L = ⊤) :
@@ -439,7 +415,7 @@ private theorem exists_rep (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.card W = 32)
       (∀ g : ↥L, ρ g ∈ alternatingGroup (Fin 6)) ∧
       (∀ σ ∈ alternatingGroup (Fin 6), ∃ g : ↥L, ρ g = σ) := by
   obtain ⟨θ⟩ := hL
-  have hL360 : Nat.card L = 360 := by rw [Nat.card_congr θ.toEquiv, card_alt6]
+  have hL360 : Nat.card L = 360 := by rw [Nat.card_congr θ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hsimple : IsSimpleGroup ↥L := by
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact θ.isSimpleGroup
@@ -455,7 +431,7 @@ private theorem exists_rep (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.card W = 32)
   have hcard16 : ∀ O ∈ MulAction.orbit L Y, Nat.card O = 16 := by
     rintro O ⟨g, rfl⟩
     rw [← hY16]
-    exact card_smul (g : MulAut W) Y
+    exact card_smul_subgroup (g : MulAut W) Y
   have hNat : Nat.card (MulAction.orbit L Y) = 6 := by rw [Nat.card_coe_set_eq, hcard6]
   let e : MulAction.orbit L Y ≃ Fin 6 := (Finite.equivFin _).trans (finCongr hNat)
   let ρ : ↥L →* Equiv.Perm (Fin 6) :=
@@ -507,7 +483,7 @@ private theorem exists_rep (hW2 : ∀ w : W, w ^ 2 = 1) (h32 : Nat.card W = 32)
       rw [← hL360]
       exact (Nat.card_congr (MonoidHom.ofInjective hfaith).toEquiv).symm
     have heq : ρ.range = alternatingGroup (Fin 6) :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_alt6, hcard])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcard])
     intro σ hσ
     have : σ ∈ ρ.range := heq ▸ hσ
     exact this

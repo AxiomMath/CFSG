@@ -4,6 +4,10 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.RingTheory.PrincipalIdealDomain
 public import Mathlib.Algebra.EuclideanDomain.Int
 public import Mathlib.Data.Nat.Prime.Int
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,18 +18,6 @@ open Subgroup
 section Orbit
 
 variable {G X : Type*} [Group G] [MulAction G X]
-
-theorem card_eq_ncard_orbit_mul (H : Subgroup G) (b : X) :
-    Nat.card H = (MulAction.orbit H b).ncard * Nat.card ↥(H ⊓ MulAction.stabilizer G b) := by
-  have h := Subgroup.index_mul_card (MulAction.stabilizer (↥H) b)
-  rw [MulAction.index_stabilizer] at h
-  have e : ↥(H ⊓ MulAction.stabilizer G b) ≃ ↥(MulAction.stabilizer (↥H) b) :=
-    { toFun := fun g => ⟨⟨g.1, g.2.1⟩, g.2.2⟩
-      invFun := fun g => ⟨g.1.1, g.1.2, g.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  rw [Nat.card_congr e]
-  exact h.symm
 
 end Orbit
 
@@ -158,33 +150,6 @@ theorem commute_of_mem_zpowers {x y g : G} (hy : y ∈ zpowers x) (h : Commute g
   obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hy
   exact h.zpow_right m
 
-theorem centralizer_singleton_eq_of_zpowers_eq {x y : G} (h : zpowers x = zpowers y) :
-    centralizer ({x} : Set G) = centralizer ({y} : Set G) := by
-  ext g
-  simp only [mem_centralizer_singleton_iff]
-  have hy : y ∈ zpowers x := h ▸ mem_zpowers y
-  have hx : x ∈ zpowers y := h ▸ mem_zpowers x
-  exact ⟨fun hg => (commute_of_mem_zpowers hy hg : Commute g y), fun hg =>
-    (commute_of_mem_zpowers hx hg : Commute g x)⟩
-
-theorem centralizer_singleton_eq_of_mem_zpowers [Finite G] {x y : G} (hy : y ∈ zpowers x)
-    (h : orderOf y = orderOf x) : centralizer ({y} : Set G) = centralizer ({x} : Set G) := by
-  refine centralizer_singleton_eq_of_zpowers_eq (Subgroup.eq_of_le_of_card_ge ?_ ?_)
-  · exact zpowers_le.2 hy
-  · rw [Nat.card_zpowers, Nat.card_zpowers, h]
-
-theorem exists_sylow_eq_of_card_eq_prime {p : ℕ} [Fact p.Prime] (hp2 : ¬ p ^ 2 ∣ Nat.card G)
-    (P : Subgroup G) (hP : Nat.card P = p) : ∃ S : Sylow p G, (S : Subgroup G) = P := by
-  have hPp : IsPGroup p P := IsPGroup.of_card (n := 1) (by rw [hP, pow_one])
-  have hidx : ¬ p ∣ P.index := by
-    intro h
-    apply hp2
-    have := Subgroup.card_mul_index P
-    rw [hP] at this
-    rw [← this, pow_two]
-    exact mul_dvd_mul_left p h
-  exact ⟨hPp.toSylow hidx, rfl⟩
-
 theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] (S : Sylow p G) {y : G}
     (hy : IsPGroup p (zpowers y)) : ∃ g : G, g⁻¹ * y * g ∈ (S : Subgroup G) := by
   obtain ⟨Q, hQ⟩ := hy.exists_le_sylow
@@ -203,7 +168,7 @@ theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] (S : Sylow p G
 theorem card_centralizer_eq_of_sylow_prime [Finite G] {p : ℕ} [Fact p.Prime]
     (hp2 : ¬ p ^ 2 ∣ Nat.card G) {x y : G} (hx : orderOf x = p) (hy : orderOf y = p) :
     Nat.card (centralizer ({y} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  obtain ⟨S, hS⟩ := exists_sylow_eq_of_card_eq_prime hp2 (zpowers x) (by rw [Nat.card_zpowers, hx])
+  obtain ⟨S, hS⟩ := exists_sylow_eq hp2 (zpowers x) (by rw [Nat.card_zpowers, hx])
   have hyp : IsPGroup p (zpowers y) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one])
   obtain ⟨g, hg⟩ := exists_conj_mem_sylow S hyp
@@ -348,7 +313,7 @@ theorem exists_card_centralizer_eq_of_sylow_elementary [Finite G] {p : ℕ} [Fac
         (zpowers_le.2 (mem_zpowers_iff.2 ⟨v, hz⟩))
     obtain ⟨r, hr, hrc⟩ := hi i hip
     refine ⟨r, hr, ?_⟩
-    rw [← hcy, centralizer_singleton_eq_of_zpowers_eq hzp, card_centralizer_eq_of_isConj hrc]
+    rw [← hcy, centralizer_eq_of_zpowers_eq hzp, card_centralizer_eq_of_isConj hrc]
 
 theorem card_centralizer_dvd_of_sylow_elementary [Finite G] {p D : ℕ} [Fact p.Prime]
     (hp3 : ¬ p ^ 3 ∣ Nat.card G) {x₀ y₀ : G} (hx₀ : orderOf x₀ = p) (hy₀ : orderOf y₀ = p)

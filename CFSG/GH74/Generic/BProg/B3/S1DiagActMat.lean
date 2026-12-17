@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -224,12 +225,6 @@ variable (P : GL (Fin 4) F)
 @[expose] def cjB (B : Matrix (Fin 4) (Fin 4) F) : Matrix (Fin 4) (Fin 4) F :=
   ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * B *
     ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ
-
-theorem coe_mul_inv : (P : Matrix (Fin 4) (Fin 4) F) * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem coe_inv_mul : ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
 
 theorem cj_mul (X Y : Matrix (Fin 4) (Fin 4) F) : cj P (X * Y) = cj P X * cj P Y := by
   unfold cj

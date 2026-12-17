@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19b
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +29,7 @@ theorem card_Tbar (F : Frame126 T L V) (hH : Hyp126 G T L V) : Nat.card (Tbar F 
   have hyp := hH.hyp
   have hsylTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
+      (isSylowTwoOf_of_isSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
       (sup_le Subgroup.le_normalizer hyp.normalizes)
   have hp : IsPGroup 2 (Tbar F hH) := by
     have h1 : IsPGroup 2 ((T ⊓ L).subgroupOf L) :=
@@ -49,13 +51,13 @@ theorem card_Tbar (F : Frame126 T L V) (hH : Hyp126 G T L V) : Nat.card (Tbar F 
       change ¬ 2 ∣ (Tbar F hH).relIndex ⊤
       rwa [h]⟩
   exact card_of_isSylowTwoOf hS (m := 315)
-    (by rw [Subgroup.card_top, card_A8]; norm_num) (by decide)
+    (by rw [Subgroup.card_top, card_alt8]; norm_num) (by decide)
 
 omit [IsMulCommutative ↥V] in
 theorem exists_conjSub_le {M X : Subgroup G} (hT : quasithinIsSylowTwo T) (hTM : T ≤ M)
     (hXM : X ≤ M) (hX : IsPGroup 2 X) : ∃ m ∈ M, B6.conjSub m X ≤ T := by
   obtain ⟨m, hm, hmX⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_conj_mem_of_isPGroup hTM hT.1
-    (isSylowTwoOf_of_quasithinIsSylowTwo hT hTM).2.2 hXM hX
+    (isSylowTwoOf_of_isSylowTwo hT hTM).2.2 hXM hX
   refine ⟨m, hm, fun y hy => ?_⟩
   rw [B6.mem_conjSub] at hy
   have := hmX _ hy
@@ -183,7 +185,7 @@ theorem exists_eq_conjSub (F : Frame126 T L V) (hH : Hyp126 G T L V) {h : G}
     rw [← mem_0123]
     by_cases ha : i ∈ ({0, 1, 2, 3} : Finset (Fin 8)) <;>
       by_cases hb : (σ₀ : Perm (Fin 8)) i ∈ S <;> simp_all
-  obtain ⟨l₀, hl₀, hl₀L, hl₀a⟩ := mem_autOn_iff_exists.mp (F.π σ₀).2
+  obtain ⟨l₀, hl₀, hl₀L, hl₀a⟩ := FLc.mem_autOn_iff.mp (F.π σ₀).2
   have hl₀act : ActsAs F l₀ σ₀ := actsAs_of_pi F hl₀ σ₀ hl₀a
   have hk : B6.conjSub (l₀⁻¹ * h) (Li L F.V1) ≤ L ⊓ Subgroup.normalizer (F.V1 : Set G) := by
     intro y hy
@@ -203,11 +205,11 @@ theorem exists_eq_conjSub (F : Frame126 T L V) (hH : Hyp126 G T L V) {h : G}
     rcases hτS with h1 | h1
     · left
       intro i
-      rw [← hσ₀S i, ← h1, ← hσ₀S, Perm.mul_apply, Perm.mul_apply, S126Ex.perm_apply_inv]
+      rw [← hσ₀S i, ← h1, ← hσ₀S, Perm.mul_apply, Perm.mul_apply, CFSG.perm_apply_inv]
     · right
       intro i
       have e1 := hσ₀S ((σ₀ : Perm (Fin 8))⁻¹ (τ ((σ₀ : Perm (Fin 8)) i)))
-      rw [S126Ex.perm_apply_inv] at e1
+      rw [CFSG.perm_apply_inv] at e1
       rw [Perm.mul_apply, Perm.mul_apply]
       have e2 := h1 ((σ₀ : Perm (Fin 8)) i)
       rw [hσ₀S] at e2

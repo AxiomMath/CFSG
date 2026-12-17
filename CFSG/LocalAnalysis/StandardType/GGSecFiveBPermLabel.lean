@@ -5,8 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordBLabelDefs
 public import Certificates.Certificate1952
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate2261
-public import Certificates.Certificate2269
 public import Certificates.Certificate8032
 public import Certificates.Certificate13657
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordBLabelCore
@@ -19,6 +17,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBFourPermExcCoord
 import CFSG.LocalAnalysis.StandardType.GGTBTorLiftRowsHolds
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermLabelRows
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsOrder
+public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
 
 public section
 
@@ -114,7 +114,7 @@ theorem ggSecFiveBPermLabel_of_res {G : Type} [Group G] [Finite G] {p : ℕ}
       exact ⟨ht, rfl, hd⟩
     obtain ⟨e, -⟩ := ggTwE6Bad_weylOfType hR.1 hTwE6'
     exact (hnf (c := 51840) (a := 8) (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial])
-      (by rw [← Nat.card_congr e.toEquiv, card_coxeterE6_group])).elim
+      (by rw [← Nat.card_congr e.toEquiv, OrthF3.ct_od2_card_coxeterE6])).elim
   · have hcardTwA : Nat.card ↥(ggAutomizer L Bs) = 720 :=
       card_ggAutomizer_of_twA5Three hcfg hTwA
     have h720 : (6 : ℕ).factorial = 720 := by norm_num [Nat.factorial]

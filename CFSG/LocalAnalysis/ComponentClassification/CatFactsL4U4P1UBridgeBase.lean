@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1UTabs
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import Certificates.Kernel.Multipliers.U43BFacts
 
 @[expose] public section
 
@@ -16,7 +17,7 @@ noncomputable def uChainQ : RawSchreierDatum 820 :=
   RawSchreierDatum.ofArrays 820 (by norm_num) chainS 2 (by decide) chainBase (by decide) chainW
 
 theorem uChainArrays : ChainArrays uChainQ (chainS.extract 0 2) chainS uBase chainW :=
-  chainArrays_ofArrays (chainCheckFacts chain_check).strong_inv
+  chainArrays_ofArrays (chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv
 
 theorem uChainQ_eq : uChainQ.originalSubgroup = Subgroup.closure {psi xElt, psi yElt} := by
   rw [RawSchreierDatum.originalSubgroup]
@@ -24,8 +25,8 @@ theorem uChainQ_eq : uChainQ.originalSubgroup = Subgroup.closure {psi xElt, psi 
   ext g
   simp only [uChainQ, Set.mem_ofPred_eq, RawSchreierDatum.mem_ofArrays_original,
     Set.mem_insert_iff, Set.mem_singleton_iff]
-  have h0 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 0 (by decide))).1
-  have h1 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 1 (by decide))).1
+  have h0 := (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 0 (by decide))).1
+  have h1 := (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 1 (by decide))).1
   have e0 : permOfArr 820 chainS[0]! = psi xElt := h0.unique rep_tabA
   have e1 : permOfArr 820 chainS[1]! = psi yElt := h1.unique rep_tabB
   constructor
@@ -74,7 +75,7 @@ theorem u43_groupData : GroupData 820 psi.range uPg uGens uSift where
     rw [himg, range_psi]
   sift T g hT := by
     rw [range_psi, ← uChainQ_eq]
-    exact siftA_iff_mem_originalSubgroup uChainArrays (by norm_num) chain_check
+    exact siftA_iff_mem_originalSubgroup uChainArrays (by norm_num) CertificateChecks.KernelU43B.chain_check
       (co2Rep_natArr_iff.mpr hT)
 
 end CFSG.ComponentClassification.HarrisLit.P1.U43

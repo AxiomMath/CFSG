@@ -81,7 +81,7 @@ theorem img_word {wd : List Int} {P : Nat} (hw : abOK wd = true)
     (h : Nat.beq (abWordK 22 5 (mask 5) (pidn 22 5) (M22Q.S 0) (M22Q.SI 0) (M22Q.S 1) (M22Q.SI 1)
       wd) P = true) :
     imageList (evalCodes [m22gA, m22gB] wd) = (unpack 22 5 P).toList := by
-  rw [abWordK_rep szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
+  rw [SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
 
 theorem imgOne : imageList (1 : Equiv.Perm (Fin 22)) = (unpack 22 5 One).toList := by
   decide
@@ -171,7 +171,7 @@ theorem comm_of {ws : List (List Int)} {P : Nat → Nat} {R c : Nat} {r : Equiv.
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hh
   have himg := hg j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  exact commT_of_commK himg hr (allN_spec hk j (by simpa [hc] using hj))
+  exact SporSch.MOC.commT_of_commK' himg hr (allN_spec hk j (by simpa [hc] using hj))
 
 theorem cent1 : m22CentQ1.check = true ∧ m22CentQ1.orderCertificate = 384 ∧
       (m22CentWords1.map (evalCodes [m22gA, m22gB])).all
@@ -211,9 +211,9 @@ theorem aut : ordTest 22 2 (toTable m22gA) = true ∧ ordTest 22 4 (toTable m22g
       repsTotal 22 (pairTables m22gA m22gB) (pairTables m22gA⁻¹ m22gB⁻¹)
         (m22InvReps.map toTable) (orderTables m22Certificate 4) 2000
         (wordsTest 22 2 4 m22AutWords) = 887040 := by
-  refine ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-    ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB,
-    wordsTest_of_wordOrdK szOK' imgA imgB wordsAB, ?_⟩
+  refine ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+    SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB,
+    SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsAB, ?_⟩
   exact (zReps_sound (by decide) (by decide) chainQ classEq (by norm_num) tA_eq tB_eq clsOK2
     siftR hR (by norm_num) (by norm_num) (by norm_num) (by decide) scansZA).trans
     (Nat.eq_of_beq_eq_true totA)

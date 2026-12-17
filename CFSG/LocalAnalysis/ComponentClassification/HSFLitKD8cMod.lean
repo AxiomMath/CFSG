@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cCertInputs
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cLift
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,20 +19,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t 
 
 @[expose] noncomputable def cntX (P : Subgroup X) (h : X) : ℕ :=
   Nat.card {g : P // (g : X) * g = 1 ∨ (g : X) * g = h}
-
-omit [Finite X] in
-theorem conj_eq_conj_iff (c a b : X) : c * a * c⁻¹ = c * b * c⁻¹ ↔ a = b := by
-  constructor
-  · intro h
-    have := congrArg (fun x => c⁻¹ * x * c) h
-    simpa [mul_assoc] using this
-  · rintro rfl
-    rfl
-
-omit [Finite X] in
-theorem conj_eq_one_iff' (c a : X) : c * a * c⁻¹ = 1 ↔ a = 1 := by
-  have h := conj_eq_conj_iff c a 1
-  rwa [mul_one, mul_inv_cancel] at h
 
 omit [Finite X] in
 theorem cntX_map (P : Subgroup X) (h c : X) :

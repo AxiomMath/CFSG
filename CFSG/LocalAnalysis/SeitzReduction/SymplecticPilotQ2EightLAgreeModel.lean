@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLAgreeCent
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphLevi
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -193,7 +194,7 @@ theorem q2SwapEMat_mul_self : q2SwapEMat (K := K) * q2SwapEMat = 1 := by
 theorem det_q2EmbedMat_q2SwapEMat (hK : Nat.card K = 2) :
     (q2EmbedMat 0 (q2SwapEMat (K := K))).det = 1 := by
   rw [det_q2EmbedMat]
-  refine q2_eq_one_of_ne_zero hK fun h0 => ?_
+  refine eq_one_of_card_two hK fun h0 => ?_
   have h1 := congrArg Matrix.det (q2SwapEMat_mul_self (K := K))
   rw [det_mul, h0, zero_mul, det_one] at h1
   exact zero_ne_one h1

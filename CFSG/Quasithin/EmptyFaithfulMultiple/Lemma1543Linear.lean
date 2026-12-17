@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A1bPGroups
 import CFSG.SignalizerFunctorTheorem.Quadratic.SL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,22 +15,10 @@ section Matrices
 
 variable {F : Type*} [Field F]
 
-private theorem mul_self_fin_two (m : Matrix (Fin 2) (Fin 2) F) :
-    m * m = m.trace • m - m.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two] <;> ring
-
-private theorem det_eq_zero_of_mul_self_eq_zero {m : Matrix (Fin 2) (Fin 2) F} (h : m * m = 0) :
-    m.det = 0 := by
-  have := congrArg Matrix.det h
-  rw [Matrix.det_mul, Matrix.det_zero] at this
-  exact mul_self_eq_zero.mp this
-
 private theorem trace_eq_zero_of_mul_self_eq_zero {m : Matrix (Fin 2) (Fin 2) F}
     (h : m * m = 0) : m.trace = 0 := by
   by_contra ht
-  have h1 := mul_self_fin_two m
+  have h1 := QuasithinUnique.Unc25K1.mul_self_fin_two m
   rw [h, det_eq_zero_of_mul_self_eq_zero h, zero_smul, sub_zero] at h1
   have hm : m = 0 := by
     have := congrArg (fun z => m.trace⁻¹ • z) h1
@@ -66,15 +56,6 @@ private theorem mul_eq_zero_of_trace_mul_eq_zero {m n : Matrix (Fin 2) (Fin 2) F
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
     assumption
 
-private theorem mul_add_mul_eq_trace_smul {m n : Matrix (Fin 2) (Fin 2) F} (hm : m.trace = 0)
-    (hn : n.trace = 0) : m * n + n * m = (m * n).trace • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.trace_fin_two] at hm hn
-  have hd : m 1 1 = -m 0 0 := by linear_combination hm
-  have hh : n 1 1 = -n 0 0 := by linear_combination hn
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, hd, hh] <;> ring
-
 end Matrices
 
 section GL2
@@ -99,7 +80,7 @@ private theorem sub_one_mul_self_eq_zero {x : GL (Fin 2) (ZMod p)} {k : ℕ} (hx
     have := congrArg Matrix.det hNp
     rw [Matrix.det_pow, Matrix.det_zero] at this
     exact pow_eq_zero_iff (pow_ne_zero k hp.out.ne_zero) |>.mp this
-  rw [mul_self_fin_two, htr, hdet, zero_smul, zero_smul, sub_self]
+  rw [QuasithinUnique.Unc25K1.mul_self_fin_two, htr, hdet, zero_smul, zero_smul, sub_self]
 
 theorem commute_of_isSolvable (hp5 : 5 ≤ p) {S : Subgroup (GL (Fin 2) (ZMod p))}
     (hS : Group.IsSolvable S) {x y : GL (Fin 2) (ZMod p)} (hxS : x ∈ S) (hyS : y ∈ S) {k l : ℕ}
@@ -113,7 +94,7 @@ theorem commute_of_isSolvable (hp5 : 5 ≤ p) {S : Subgroup (GL (Fin 2) (ZMod p)
   have htr2 := trace_eq_zero_of_mul_self_eq_zero h2
   have ex : (x : Matrix (Fin 2) (Fin 2) (ZMod p)) = 1 + N₁ := by rw [hN₁]; abel
   have ey : (y : Matrix (Fin 2) (Fin 2) (ZMod p)) = 1 + N₂ := by rw [hN₂]; abel
-  have hsum := mul_add_mul_eq_trace_smul htr1 htr2
+  have hsum := ClassicalInvolution.Q3.TL4.MF163.traceless_anticomm htr1 htr2
   set t := (N₁ * N₂).trace with ht
   by_cases ht0 : t = 0
   · have h12 : N₁ * N₂ = 0 := mul_eq_zero_of_trace_mul_eq_zero h1 h2 ht0

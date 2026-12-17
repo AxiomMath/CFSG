@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGNatSL3BorelOdd
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4Block
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -114,7 +115,7 @@ theorem exists_SL2_le_of_weylRep_mem {Y : Subgroup (StatedSp 2 F)} (hU : unipote
       · obtain ⟨t, rfl⟩ := CFSG.CGT.Timmesfeld75.mem_ltri_iff.mp hl'
         exact hl t
     exact hle (htop ▸ Subgroup.mem_top A)
-  rcases CFSG.QuasithinUnique.Vol2Native.A312L.fin_two_cases k with rfl | rfl
+  rcases fin_two_cases k with rfl | rfl
   · refine hmk (spLevi 1) (spLevi_injective 1) (fun s => ?_) (fun t => ?_)
     · rw [spLevi1_utri]
       exact hpos (rootVec_inl0_inl1 ▸ pairRootElt_mem_rootSubgroup _ s)
@@ -178,7 +179,7 @@ theorem factBorelOddSp4_holds : Ch11.SecC.FactBorelOddSp4 := by
     ext i
     constructor
     · rintro ⟨k, rfl, -⟩
-      rcases CFSG.QuasithinUnique.Vol2Native.A312L.fin_two_cases k with rfl | rfl <;> simp
+      rcases fin_two_cases k with rfl | rfl <;> simp
     · intro hi
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hi
       rcases hi with rfl | rfl
@@ -190,7 +191,7 @@ theorem factBorelOddSp4_holds : Ch11.SecC.FactBorelOddSp4 := by
         (r := 2) (K := F)).1 Y' hUY').1
     rwa [hcuts, ← CFSG.QuasithinUnique.Setup.X7a.borelSubgroup_eq_flagStabilizer] at h1
   intro y hy
-  rw [← hg, mem_normalizer_conjSubgroup, hP₀,
+  rw [← hg, CGT.T75JM.mem_normalizer_conj, hP₀,
     CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.normalizer_unipotent]
   exact hY'B ((hmemY' _).mpr (by rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]))
 

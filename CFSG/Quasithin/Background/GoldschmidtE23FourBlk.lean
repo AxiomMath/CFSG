@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C126A5Core4
 public import CFSG.Quasithin.Background.C126Glue
 public import CFSG.Quasithin.Background.C2Six
 public import CFSG.Quasithin.Background.GoldschmidtE23FourY0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem twoResidual_le_of_isSubnormal {L P : Subgroup G} (h : IsSubnormal L P)
   | refl H => exact fun _ => twoResidual_le H
   | @step H M K hHM hN hMK ih =>
     rintro ⟨n, hn⟩
-    have hMKle : M ≤ K := A4.subnormal_le hMK
+    have hMKle : M ≤ K := IsSubnormal.le hMK
     have hmul : H.relIndex M * M.relIndex K = H.relIndex K :=
       Subgroup.relIndex_mul_relIndex H M K hHM hMKle
     have h1 : M.relIndex K ∣ 2 ^ n := hn ▸ hmul ▸ dvd_mul_left _ _
@@ -35,7 +36,7 @@ theorem twoResidual_le_of_isSubnormal {L P : Subgroup G} (h : IsSubnormal L P)
     have hMH : twoResidual M ≤ H := twoResidual_le_of_isTwoQuotient hHM hMN fun y hy =>
       ⟨i, B6.pow_mem_of_relIndex_eq_two_pow hMN hi y hy⟩
     exact (twoResidual_twoResidual K).symm.le.trans
-      ((C126.A5.twoResidual_mono hK).trans hMH)
+      ((ASVolI.burnsideJ2b_twoResidual_mono hK).trans hMH)
 
 variable {H T M V Y : Subgroup G} {hV : IsElemAbelian 2 V}
 
@@ -49,10 +50,10 @@ theorem isShort2_and_isAltType_three_Y (h129 : ASC129Statement G)
   have hcgs : cgsIn (Y ⊔ baum T) (baum T) ≤ baum T := by
     refine iSup_le fun C => iSup_le fun hCS => iSup_le fun hC0 => iSup_le fun hchar => ?_
     have hSN : baum T ≤ Subgroup.normalizer (C : Set G) :=
-      Subgroup.le_normalizer.trans (normalizer_le_of_characteristic hCS hchar)
+      Subgroup.le_normalizer.trans (normalizer_le_normalizer_of_characteristic hCS hchar)
     have hTN : T ≤ Subgroup.normalizer (C : Set G) :=
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)).trans
-        (normalizer_le_of_characteristic hCS hchar)
+        (normalizer_le_normalizer_of_characteristic hCS hchar)
     rcases s.sandwich_P₃ (le_inf le_sup_right hSN) inf_le_left with h | h
     · exact h.le
     · exfalso
@@ -81,7 +82,7 @@ theorem isShort2_and_isAltType_three_Y (h129 : ASC129Statement G)
     obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥(Lb i))).exists_card_eq
     refine ⟨b, ?_⟩
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥(Lb i)),
-      C2Six.natCard_pCore_quotient_of_isAltType_three hA3, hb]
+      H13.Sec77.card_quot_of_isAltType_three hA3, hb]
   have hcardP : ∃ a : ℕ, Nat.card ↥(Y ⊔ baum T) = 3 * 2 ^ a := by
     obtain ⟨a, ha⟩ := (s.hT.2.1.to_le s.S_le_T).exists_card_eq
     refine ⟨a, ?_⟩

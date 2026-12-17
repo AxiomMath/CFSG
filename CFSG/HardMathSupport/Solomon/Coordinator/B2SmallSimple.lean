@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B2OddCore
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -38,21 +39,9 @@ theorem isSolvable_of_card_dvd_168 {H : Type*} [Group H] [Finite H] (h1 : Nat.ca
   exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
     (by rw [← Nat.card_eq_fintype_card, hc])
 
-theorem card_dvd_factorial_index {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
-    {H : Subgroup S} (hH : H ≠ ⊤) : Nat.card S ∣ (H.index).factorial := by
-  have hcore : H.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (eq_top_iff.2 (h ▸ Subgroup.normalCore_le H)) hH
-  have hinj : Function.Injective (MulAction.toPermHom S (S ⧸ H)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hcore]
-  have hdvd : Nat.card S ∣ Nat.card (Equiv.Perm (S ⧸ H)) :=
-    Subgroup.card_dvd_of_injective _ hinj
-  rwa [Nat.card_perm, ← Subgroup.index_eq_card] at hdvd
-
 theorem isSolvable_of_card_168 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hS : Nat.card S = 168) {H : Subgroup S} (hH : H ≠ ⊤) : Group.IsSolvable H := by
-  have hfac := card_dvd_factorial_index hH
+  have hfac := Quasithin.H13.U3.GC137.SQ.card_dvd_factorial_index hH
   rw [hS] at hfac
   have hmul := Subgroup.card_mul_index H
   rw [hS] at hmul

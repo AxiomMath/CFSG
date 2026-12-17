@@ -225,6 +225,6 @@ theorem false_of_six (hD8 : D8NoThreeAdjPairs p .POmegaPlus 8 f) (hp2 : p ≠ 2)
       first
       | exact absurd rfl hii'
       | assumption
-      | exact commutes_symm ‹_›
+      | exact Commutes.symm ‹_›
 
 end CFSG.ClassicalInvolution.RouteD.TypeE8

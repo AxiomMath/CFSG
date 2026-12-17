@@ -33,10 +33,6 @@ theorem commute_of_mem_centerOf_ROf (h : Hyp11 G T L I n) {z : G}
     (hz : z ∈ centerOf (ROf T L V₁)) {k : G} (hk : k ∈ pCoreOf 2 L) : k * z = z * k :=
   Subgroup.mem_centralizer_iff.mp hz.2 k (pCoreOf_le_ROf h hk)
 
-omit [Finite G] in
-theorem mem_pCoreOf_of_mem_pCore {k : ↥L} (hk : k ∈ CFSG.pCore 2 ↥L) : (k : G) ∈ pCoreOf 2 L :=
-  (CFSG.mem_openPCoreOf_iff k).mpr hk
-
 theorem exists_blockU_of_sl3Block (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2)
     (h : Hyp11 G T L I n) (hB : IsSL3Block L) {z : G} (hz : z ∈ centerOf (ROf T L V₁)) :
     ∃ u₀ ∈ blockU L, u₀⁻¹ * z ∈ Subgroup.centralizer (L : Set G) := by
@@ -53,9 +49,9 @@ theorem exists_blockU_of_sl3Block (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2
     (fun l u v huv i => by
       simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply, he]
       exact hβ l u v huv)
-    (L_le_normalizer_blockU L) (commutator_mem_blockU h hz0)
+    (C1GN.le_normalizer_blockU' L) (commutator_mem_blockU h hz0)
     (fun l hl => commute_of_mem_centerOf_ROf h hz
-      (mem_pCoreOf_of_mem_pCore (hker ▸ (MonoidHom.mem_ker.mpr hl))))
+      (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (hker ▸ (MonoidHom.mem_ker.mpr hl))))
   refine ⟨u₀, hu₀, mem_centralizer_of_perfect h.fsu.faithful.1.2.1.2.1 (blockZ_comm hS)
     blockZ_commute_L fun l hl => ?_⟩
   obtain ⟨w, hw1, hweq⟩ := hw l hl

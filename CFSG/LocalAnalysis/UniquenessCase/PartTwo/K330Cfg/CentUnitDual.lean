@@ -15,7 +15,7 @@ private lemma k330c_finrank_ker_toLin' {n : ℕ} {F : Type} [Field F]
   have h := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' M)
   have hrank : M.rank = Module.finrank F (LinearMap.range (Matrix.toLin' M)) := by
     rw [Matrix.toLin'_apply']
-    rfl
+    exact (Matrix.finrank_range_mulVecLin M).symm
   rw [← hrank] at h
   simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
   omega
@@ -34,7 +34,7 @@ private lemma k330c_finrank_ker_map_eq {n : ℕ} {F : Type} [Field F] [Finite F]
       Φ v ∈ LinearMap.ker (Matrix.toLin' (M.map σ)) := by
     intro v
     rw [hΦ]
-    simp only [LinearMap.mem_ker, Matrix.toLin'_apply]
+    simp only [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hmap v]
     constructor
     · intro h
@@ -125,9 +125,11 @@ theorem finrank_ker_unitary_eq {n q : ℕ} {F : Type} [Field F] [Finite F] (σ :
       _ = ((A - ω ^ 2 • 1).map σ).rank := by rw [hmapσ]
       _ = (A - ω ^ 2 • 1).rank := k330c_rank_map_eq σ (A - ω ^ 2 • 1)
   have htoLin₁ : Matrix.toLin' (A - ω • 1) = Matrix.toLin' A - ω • 1 := by
-    rw [map_sub, map_smul, Matrix.toLin'_one, Module.End.one_eq_id]
+    rw [map_sub, map_smul, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one,
+      Module.End.one_eq_id]
   have htoLin₂ : Matrix.toLin' (A - ω ^ 2 • 1) = Matrix.toLin' A - ω ^ 2 • 1 := by
-    rw [map_sub, map_smul, Matrix.toLin'_one, Module.End.one_eq_id]
+    rw [map_sub, map_smul, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one,
+      Module.End.one_eq_id]
   rw [← htoLin₁, ← htoLin₂, k330c_finrank_ker_toLin', k330c_finrank_ker_toLin', hrank]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg

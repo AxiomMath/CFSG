@@ -78,7 +78,7 @@ theorem V_evalT (f g : Fin 5 → Array (Fin 22)) : ∀ w, V (evalT f g w)
 
 theorem pevT_cons (f g : Fin 5 → Nat) (x : Fin 5 × Bool) (w : List (Fin 5 × Bool)) :
     pevT f g (x :: w) = pm (cond x.2 (f x.1) (g x.1)) (pevT f g w) :=
-  strictN_eq' _ _
+  CFSG.KS.PK.strictN_eq _ _
 
 theorem evalT_nil (f g : Fin 5 → Array (Fin 22)) : evalT f g [] = tid := rfl
 
@@ -162,9 +162,6 @@ theorem nodup_map_encT {l : List (Array (Fin 22))} (hl : ∀ T ∈ l, V T) :
   · exact List.Nodup.of_map _
   · exact fun h => h.map_on fun a ha b hb e => encT_inj (hl a ha) (hl b hb) e
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem a2Check_eq (gT gTi : List (Array (Fin 22))) :
     a2Check gT gTi = a2CheckP (gT.map encT) (gTi.map encT) := by
   unfold a2Check a2CheckP
@@ -185,14 +182,14 @@ theorem pqCheck_eq {gT gTi crdT : List (Array (Fin 22))} (hc : ∀ T ∈ crdT, V
 theorem invCheck_eq {gT gTi crdT : List (Array (Fin 22))} (hc : ∀ T ∈ crdT, V T) :
     invCheck gT gTi crdT = invCheckP (gT.map encT) (gTi.map encT) (crdT.map encT) := by
   unfold invCheck invCheckP
-  simp only [strictB_eq', beq_eq, contains_eq hc, fixesF_eq, encT_tmul, encT_tid, encT_wtab,
+  simp only [CFSG.KS.PK.strictB_eq, beq_eq, contains_eq hc, fixesF_eq, encT_tmul, encT_tid, encT_wtab,
     V_tmul, V_tid, V_wtab]
 
 theorem conjCheck_eq {gT gTi : List (Array (Fin 22))} (hg : ∀ T ∈ gT, V T)
     (hgi : ∀ T ∈ gTi, V T) :
     conjCheck gT gTi = conjCheckP (gT.map encT) (gTi.map encT) := by
   unfold conjCheck conjCheckP
-  simp only [strictB_eq', beq_eq, encT_tmul, encT_tid, encT_wtab, encT_wtabI, encT_getD, V_tmul,
+  simp only [CFSG.KS.PK.strictB_eq, beq_eq, encT_tmul, encT_tid, encT_wtab, encT_wtabI, encT_getD, V_tmul,
     V_tid, V_wtab, V_getD hg, V_getD hgi]
 
 theorem fun5 (f : Fin 5 → Nat) : f = fun i => [f 0, f 1, f 2, f 3, f 4].getD i.val pI := by
@@ -203,7 +200,7 @@ theorem s1Check_eq (gT gTi : List (Array (Fin 22))) :
     s1Check gT gTi = s1CheckP (gT.map encT) (gTi.map encT) := by
   unfold s1Check s1CheckP
   refine List.all_congr rfl fun σ => ?_
-  simp only [strictB_eq', presF_eq, beq_eq, encT_evalT, encT_tid, encT_wtab, encT_wtabI,
+  simp only [CFSG.KS.PK.strictB_eq, presF_eq, beq_eq, encT_evalT, encT_tid, encT_wtab, encT_wtabI,
     V_evalT, V_tid]
   rw [fun5 (fun i : Fin 5 => pwtab (gT.map encT) (gTi.map encT) (σ.getD i.val "")),
     fun5 (fun i : Fin 5 => pwtabI (gT.map encT) (gTi.map encT) (σ.getD i.val ""))]
@@ -229,7 +226,7 @@ theorem glueCheck_eq {gT gTi crdT : List (Array (Fin 22))} (hc : ∀ T ∈ crdT,
     (_hg : ∀ T ∈ gT, V T) :
     glueCheck gT gTi crdT = glueCheckP (gT.map encT) (gTi.map encT) (crdT.map encT) := by
   unfold glueCheck glueCheckP
-  simp only [strictB_eq', contains_eq hc, fixesF_eq, beq_eq, encT_evalT, encT_candT, encT_ite,
+  simp only [CFSG.KS.PK.strictB_eq, contains_eq hc, fixesF_eq, beq_eq, encT_evalT, encT_candT, encT_ite,
     encT_wtab, encT_getD, V_wtab, V_evalT]
 
 theorem encT_tab (g : M22) : encT (tab g) = pkw 5 (g : Equiv.Perm (Fin 22)) := by

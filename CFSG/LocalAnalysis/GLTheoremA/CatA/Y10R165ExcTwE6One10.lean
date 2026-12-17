@@ -17,6 +17,7 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Census.Exceptional.TwistedE6Local
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public section
 
@@ -106,7 +107,7 @@ theorem e6Isogeny_te6SL2_three_HSL {f : ℕ} (_hf : 1 ≤ f) {k : Type} [Field k
       rootDiagUnit Tag.E6 (fun j => u ^ Tag.E6.cartan 3 j) := by
     rw [fixSL2_val, map_HSL]
     have hsl : HSL u = sl2Diag u := rfl
-    rw [hsl, simpleSL2_diag, e6Isogeny_hm_eq]
+    rw [hsl, simpleSL2_diag, StandardType.InnerDiagTwE6.e6Isogeny_hm]
     rfl
   have hN : ((e6Isogeny (GaloisField 2 (2 * f)) (te6N (frobQ 2 f) 3) :
       adjointGroup Tag.E6 (GaloisField 2 (2 * f))) :

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.Sp48NRank
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeLift
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSP
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -118,7 +119,7 @@ theorem exists_involution_of_ree {Tb : Sylow 3 X} {X₀ : Subgroup X}
     rw [show J = 1 from Subtype.ext h, orderOf_one] at hJ2
     omega
   have hUN : ∀ y ∈ (Tb : Subgroup X), y ∈ Subgroup.normalizer (U : Set X) := fun y hy =>
-    mem_normalizer_inf_of_mem_normalizer (Subgroup.le_normalizer hy)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       ((Subgroup.normalizer_eq_top K).symm ▸ Subgroup.mem_top y)
   obtain ⟨t', ht'Tb, ht'⟩ := exists_mem_sylow_cube (Tb := Tb) hz hzp ht
   set A : Subgroup X := Subgroup.zpowers t' with hA

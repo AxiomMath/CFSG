@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3GaussBasis
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -114,7 +115,7 @@ theorem thetaHom_mem_orthogonalGroup (ab : AdaptedBasis Q g m) (h2 : (2 : F) ≠
   rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
   intro x
   have h := (polar_thetaEnd_iff ab (X : Matrix (Fin m) (Fin m) (GaussField F))).mpr hX x x
-  rw [polar_self_eq_two_mul, polar_self_eq_two_mul] at h
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
   exact mul_left_cancel₀ h2 h
 
 theorem exists_unitary_of_commute (ab : AdaptedBasis Q g m) (hg2 : ∀ x, g (g x) = -x)

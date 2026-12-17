@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvL2
 public import CFSG.GH74.Uniqueness.Bender.Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.Parts
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -23,32 +26,12 @@ theorem card_zpowers_sup_zpowers {G : Type*} [Group G] [Finite G] {a b : G}
     rw [eq_bot_iff]
     rintro x ⟨hxa, hxb⟩
     rw [Subgroup.mem_bot]
-    rcases eq_one_or_eq_of_mem_zpowers (mul_self_eq_one_of_orderOf_eq_two ha) hxa with h | h
+    rcases mem_zpowers_involution (mul_self_of_orderOf_eq_two ha) hxa with h | h
     · exact h
-    · rcases eq_one_or_eq_of_mem_zpowers (mul_self_eq_one_of_orderOf_eq_two hb) hxb with h' | h'
+    · rcases mem_zpowers_involution (mul_self_of_orderOf_eq_two hb) hxb with h' | h'
       · exact h'
       · exact absurd (h.symm.trans h') hne
-  rw [card_sup_eq_mul_of_commute hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers, ha, hb]
-
-theorem isElemAbelian_closure_of_commute {G : Type*} [Group G] {k : Set G}
-    (hcomm : k.Pairwise Commute) (hsq : ∀ x ∈ k, x * x = 1) :
-    CFSG.Open.IsElemAbelian 2 (closure k) := by
-  have : IsMulCommutative (closure k) := isMulCommutative_closure hcomm
-  refine ⟨this, fun x hx => ?_⟩
-  have hc : ∀ y ∈ closure k, ∀ z ∈ closure k, y * z = z * y := fun y hy z hz =>
-    congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨y, hy⟩ : closure k) ⟨z, hz⟩)
-  have key : x * x = 1 := by
-    refine closure_induction (p := fun y _ => y * y = 1) (fun y hy => hsq y hy) ?_ ?_ ?_ hx
-    · simp
-    · intro y z hy hz hy2 hz2
-      calc y * z * (y * z) = y * (z * y) * z := by group
-        _ = y * (y * z) * z := by rw [← hc y hy z hz]
-        _ = (y * y) * (z * z) := by group
-        _ = 1 := by rw [hy2, hz2, one_mul]
-    · intro y hy hy2
-      calc y⁻¹ * y⁻¹ = (y * y)⁻¹ := by group
-        _ = 1 := by rw [hy2, inv_one]
-  simpa [pow_two] using key
+  rw [reduce_card_sup hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers, ha, hb]
 
 namespace TwoCfg
 
@@ -98,10 +81,10 @@ theorem exists_elemAbelian_sixteen (htop : centralizer ({t} : Set G) ≠ ⊤) :
         intro x hx
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
         rcases hx with hx | hx | hx | hx <;> rw [hx]
-        · exact mem_sup_left (mem_sup_left (mem_zpowers t))
-        · exact mem_sup_left (mem_sup_right (mem_zpowers v))
-        · exact mem_sup_right (mem_sup_left (mem_zpowers a))
-        · exact mem_sup_right (mem_sup_right (mem_zpowers b))
+        · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
+        · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers v))
+        · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers a))
+        · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers b))
     rw [hE]
     have ctv : Commute t v := h.tv_comm
     have cta : Commute t a :=
@@ -113,7 +96,7 @@ theorem exists_elemAbelian_sixteen (htop : centralizer ({t} : Set G) ≠ ⊤) :
     have cvb : Commute v b :=
       h.hcomm v (h.mem_fourGroup.2 (Or.inr (Or.inr (Or.inl rfl)))) b hbJ
     have cab : Commute a b := hab
-    refine isElemAbelian_closure_of_commute ?_ ?_
+    refine HFI.isElemAbelian_closure ?_ ?_
     · intro x hx y hy _
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
       rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
@@ -125,7 +108,7 @@ theorem exists_elemAbelian_sixteen (htop : centralizer ({t} : Set G) ≠ ⊤) :
       · exact h.hv
       · exact haa
       · exact hbb
-  · rw [card_sup_eq_mul_of_commute hVW hVWdisj, h.card_fourGroup htop, hWcard]
+  · rw [reduce_card_sup hVW hVWdisj, h.card_fourGroup htop, hWcard]
 
 end TwoCfg
 
@@ -149,7 +132,7 @@ theorem no_E16_of_normal {D : Type*} [Group D] [Finite D] (S : Subgroup D) [S.No
 theorem no_E16_of_L35 {D : Type} [Group D] [Finite D] (S : Subgroup D) [S.Normal]
     (hC : centralizer (S : Set D) = ⊥) (hL : CFSG.Blueprint.LieModel ↥S .PSL 3 5 1) :
     ¬ ∃ A : Subgroup D, CFSG.Open.IsElemAbelian 2 A ∧ Nat.card ↥A = 16 := by
-  have hM := CFSG.EvenSporadicStandard.HSStd.HOv.statedClassicalModel_of_lieModel (by norm_num) hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   obtain ⟨-, -, -, -, hout⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound ↥S 3 5 1 hM
   refine no_E16_of_normal S hC
@@ -162,7 +145,7 @@ theorem no_E16_of_L35 {D : Type} [Group D] [Finite D] (S : Subgroup D) [S.Normal
 theorem no_E16_of_U35 {D : Type} [Group D] [Finite D] (S : Subgroup D) [S.Normal]
     (hC : centralizer (S : Set D) = ⊥) (hL : CFSG.Blueprint.LieModel ↥S .PSU 3 5 1) :
     ¬ ∃ A : Subgroup D, CFSG.Open.IsElemAbelian 2 A ∧ Nat.card ↥A = 16 := by
-  have hM := CFSG.EvenSporadicStandard.HSStd.HOv.statedClassicalModel_of_lieModel (by norm_num) hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hout := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound ↥S 3 5 1
     hM).2.2.1
   have h6 : 2 * 1 * Nat.gcd 3 (5 ^ 1 + 1) = 6 := by decide
@@ -186,7 +169,7 @@ theorem no_E16_of_L225 {D : Type} [Group D] [Finite D] (S : Subgroup D) [S.Norma
     (hC : centralizer (S : Set D) = ⊥) (hL : CFSG.Blueprint.LieModel ↥S .PSL 2 5 2) :
     ¬ ∃ A : Subgroup D, CFSG.Open.IsElemAbelian 2 A ∧ Nat.card ↥A = 16 := by
   rintro ⟨A, hA, hcardA⟩
-  have hM := CFSG.EvenSporadicStandard.HSStd.HOv.statedClassicalModel_of_lieModel (by norm_num) hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   obtain ⟨-, K, _, _, hK, ⟨e1⟩⟩ := hM
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hK25 : Nat.card K = 5 ^ 2 := hK

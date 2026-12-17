@@ -15,40 +15,40 @@ theorem cycleFactor_support_injective
     {Y : Type} [Fintype Y] [DecidableEq Y]
     (g : Equiv.Perm Y) :
     Function.Injective
-      (fun c : g.cycleFactorsFinset => c.1.support) := by
+      (fun c : g.cycleFactorsFinset => c.1.supportFinset) := by
   intro c d hsupport
-  change c.1.support = d.1.support at hsupport
+  change c.1.supportFinset = d.1.supportFinset at hsupport
   apply Subtype.ext
   apply Equiv.ext
   intro y
-  by_cases hy : y ∈ c.1.support
-  · have hyd : y ∈ d.1.support := by
+  by_cases hy : y ∈ c.1.supportFinset
+  · have hyd : y ∈ d.1.supportFinset := by
       rwa [← hsupport]
     exact
       ((Equiv.Perm.mem_cycleFactorsFinset_iff.mp c.2).2
         y hy).trans
         ((Equiv.Perm.mem_cycleFactorsFinset_iff.mp d.2).2
           y hyd).symm
-  · have hyd : y ∉ d.1.support := by
+  · have hyd : y ∉ d.1.supportFinset := by
       rwa [← hsupport]
-    rw [Equiv.Perm.notMem_support.mp hy,
-      Equiv.Perm.notMem_support.mp hyd]
+    rw [Equiv.Perm.notMem_supportFinset_iff.mp hy,
+      Equiv.Perm.notMem_supportFinset_iff.mp hyd]
 
 theorem subtype_cycleFactor_support_mem_cycleSupportFinset
     {Y : Type} [Fintype Y] [DecidableEq Y]
     (g : Equiv.Perm Y)
     (a :
       (g.subtypePerm
-        (fun _ => g.apply_mem_support)).cycleFactorsFinset) :
-    a.1.support.map
+        (fun _ => g.apply_mem_supportFinset)).cycleFactorsFinset) :
+    a.1.supportFinset.map
           (Function.Embedding.subtype
-            (fun y : Y => y ∈ g.support)) ∈
+            (fun y : Y => y ∈ g.supportFinset)) ∈
       cycleSupportFinset g := by
   classical
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   obtain ⟨x, hx⟩ :=
-    Equiv.Perm.IsCycle.nonempty_support
+    Equiv.Perm.IsCycle.nonempty_supportFinset
       (Equiv.Perm.mem_cycleFactorsFinset_iff.mp a.2).1
   let c : Equiv.Perm Y := g.cycleOf x.1
   have hc :
@@ -68,32 +68,32 @@ theorem subtype_cycleFactor_support_mem_cycleSupportFinset
   · intro hy
     have hsame :
         g.SameCycle x.1 y :=
-      (Equiv.Perm.mem_support_cycleOf_iff.mp hy).1
-    have hySupport : y ∈ g.support :=
-      Equiv.Perm.mem_cycleFactorsFinset_support_le hc hy
+      (Equiv.Perm.mem_supportFinset_cycleOf_iff.mp hy).1
+    have hySupport : y ∈ g.supportFinset :=
+      Equiv.Perm.mem_cycleFactorsFinset_supportFinset_le hc hy
     refine ⟨hySupport, ?_⟩
     rw [haCycle,
-      Equiv.Perm.mem_support_cycleOf_iff]
+      Equiv.Perm.mem_supportFinset_cycleOf_iff]
     refine ⟨?_, ?_⟩
     · obtain ⟨i, hi⟩ := hsame
       refine ⟨i, Subtype.ext ?_⟩
       simpa only [gSupport] using
         (Equiv.Perm.subtypePerm_apply_zpow_of_mem
-          (fun _ => g.apply_mem_support) x.2).trans hi
+          (fun _ => g.apply_mem_supportFinset) x.2).trans hi
     · exact
-        Equiv.Perm.mem_cycleFactorsFinset_support_le
+        Equiv.Perm.mem_cycleFactorsFinset_supportFinset_le
           a.2 hx
   · rintro ⟨hySupport, hy⟩
     rw [haCycle,
-      Equiv.Perm.mem_support_cycleOf_iff] at hy
-    rw [Equiv.Perm.mem_support_cycleOf_iff]
+      Equiv.Perm.mem_supportFinset_cycleOf_iff] at hy
+    rw [Equiv.Perm.mem_supportFinset_cycleOf_iff]
     refine ⟨?_, x.2⟩
     obtain ⟨i, hi⟩ := hy.1
     refine ⟨i, ?_⟩
     have hiVal := congrArg Subtype.val hi
     simpa only [gSupport] using
       (Equiv.Perm.subtypePerm_apply_zpow_of_mem
-        (fun _ => g.apply_mem_support) x.2).symm.trans
+        (fun _ => g.apply_mem_supportFinset) x.2).symm.trans
           hiVal
 
 end FiveTransitive.Degree24

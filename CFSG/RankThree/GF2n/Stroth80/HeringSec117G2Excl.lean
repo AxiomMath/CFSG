@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec117G2
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,9 +21,6 @@ theorem not_dvd_two_of_dvd_two_pow_sub_one {p n : ℕ} (hp : p.Prime) (hn : 0 < 
     Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, by omega⟩) odd_one
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
 
-theorem two_pow_mul_eq (e k : ℕ) : (2 ^ e) ^ k = 2 ^ (k * e) := by
-  rw [← pow_mul, mul_comm]
-
 theorem not_card_g2_dvd_o6_plus {e : ℕ} (he : 2 ≤ e) :
     ¬ (2 ^ e) ^ 6 * ((2 ^ e) ^ 6 - 1) * ((2 ^ e) ^ 2 - 1) ∣
       2 * (2 ^ e) ^ 6 * ((2 ^ e) ^ 3 - 1) * ((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 4 - 1) := by
@@ -29,11 +28,11 @@ theorem not_card_g2_dvd_o6_plus {e : ℕ} (he : 2 ≤ e) :
   obtain ⟨p, hp, hpd, hpk⟩ :=
     CFSG.Timmesfeld.exists_primitive_prime_dvd_two_pow_sub_one (6 * e) (by omega) (by omega)
   have hpL : p ∣ (2 ^ e) ^ 6 * ((2 ^ e) ^ 6 - 1) * ((2 ^ e) ^ 2 - 1) := by
-    rw [two_pow_mul_eq e 6]
+    rw [two_pow_pow e 6]
     exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hpd _) _
   have h2 := not_dvd_two_of_dvd_two_pow_sub_one hp (by omega) hpd
   have hpR := hpL.trans h
-  simp only [two_pow_mul_eq e] at hpR
+  simp only [two_pow_pow e] at hpR
   rcases (Nat.Prime.dvd_mul hp).mp hpR with hpR | h4
   · rcases (Nat.Prime.dvd_mul hp).mp hpR with hpR | h2'
     · rcases (Nat.Prime.dvd_mul hp).mp hpR with hpR | h3
@@ -58,11 +57,11 @@ theorem not_card_g2_dvd_o6_minus {e : ℕ} (he : 2 ≤ e) :
     have := Nat.sub_dvd_pow_sub_pow (2 ^ (3 * e)) 1 2
     rwa [one_pow, ← pow_mul, show 3 * e * 2 = 6 * e by ring] at this
   have hpL : p ∣ (2 ^ e) ^ 6 * ((2 ^ e) ^ 6 - 1) * ((2 ^ e) ^ 2 - 1) := by
-    rw [two_pow_mul_eq e 6]
+    rw [two_pow_pow e 6]
     exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hpd.trans h6) _) _
   have h2 := not_dvd_two_of_dvd_two_pow_sub_one hp (by omega) hpd
   have hpR := hpL.trans h
-  simp only [two_pow_mul_eq e] at hpR
+  simp only [two_pow_pow e] at hpR
   rcases (Nat.Prime.dvd_mul hp).mp hpR with hpR | h4
   · rcases (Nat.Prime.dvd_mul hp).mp hpR with hpR | h2'
     · rcases (Nat.Prime.dvd_mul hp).mp hpR with hpR | h3

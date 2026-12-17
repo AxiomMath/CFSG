@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidDx4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem rigidCore_unitary_four (hf : 2 ≤ f) (hker : θ.ker = center ↥A)
     map_theta_eq_stdW h (le_refl 2) hs hXA hΘ hWX (fun w hw => theta_mem_of_mem_levLift hw)
       (fun u hu => exists_mem_levLift hθ (commutator_uBarW hK hf) hu)
   have hstdperf : ⁅stdW (ε := 2) h, stdW (ε := 2) h⁆ = stdW (ε := 2) h := by
-    rw [← hWstd, ← Subgroup.map_commutator, perfect_subgroupOf hWX hWperf]
+    rw [← hWstd, ← Subgroup.map_commutator, subgroupOf_perfect hWX hWperf]
   have hDW := liftSub_uBarT_le_centralizer hker hWperf
   have hDp := liftSub_uBarT_le_centralizer_p hker hodd hpA hp2 hpL
   have hc1 : h.bar 1 = 1 := map_one h.bar
@@ -82,7 +83,7 @@ theorem rigidCore_unitary_four (hf : 2 ≤ f) (hker : θ.ker = center ↥A)
   obtain ⟨β, hβ⟩ := exists_beta_conjAut h hs hΘ hker hodd hΘs hXx
   have hDx : ∀ a ∈ liftSub θ (uBarT K f),
       x⁻¹ * a * x ∈ rightConjugate (liftSub θ (uBarT K f) ⊔ uLeviW θ) x := fun a ha =>
-    ⟨a, mem_sup_left ha, by simp⟩
+    ⟨a, Subgroup.mem_sup_left ha, by simp⟩
   obtain ⟨ζ, hζ, hζ1⟩ := exists_norm_one_ne_one hK
   obtain ⟨c₀, -, hc₀⟩ := exists_rootsOfUnity_ne_one hζ hζ1
   obtain ⟨d', hd'⟩ := hθ (uProj K (2 + 2) f (torusU K f c₀))

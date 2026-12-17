@@ -44,10 +44,10 @@ theorem lift_excl [Finite G] {L S : Subgroup G} {H : Type} [Group H] [Finite H] 
     rw [Subgroup.map_commutator, ← hK, ← hR, ← hcore]
   have hQR : ⁅pCoreOf 2 (liftK L π Kb ⊔ S), liftK L π Kb⁆ ≤ (C ⊓ Rb.comap π).map L.subtype := by
     rw [← hR, ← hcore]
-    exact Excl.commutator_pCoreOf_sup_le hSK
+    exact S152Y.commutator_pCore_le hSK
   have hRQ : (⁅C ⊓ Rb.comap π, C⁆).map L.subtype ≤
       ⁅pCoreOf 2 (liftK L π Kb ⊔ S), liftK L π Kb⁆ :=
-    hQcK.trans (Subgroup.commutator_mono (Excl.pCoreOf_le_pCoreOf_sup hSK) le_rfl)
+    hQcK.trans (Subgroup.commutator_mono (pCoreOf_le_pCoreOf_sup_of_normalizer hSK) le_rfl)
   have hQL : ⁅pCoreOf 2 (liftK L π Kb ⊔ S), liftK L π Kb⁆ ≤ L :=
     hQR.trans (Subgroup.map_subtype_le _)
   have hB : ∀ y, y ∈ Rb ↔ ∃ q : G, ∃ hq : q ∈ ⁅pCoreOf 2 (liftK L π Kb ⊔ S), liftK L π Kb⁆,

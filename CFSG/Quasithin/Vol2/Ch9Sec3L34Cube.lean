@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.Quasithin.Vol2.Ch5Statements
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,7 +22,7 @@ theorem eq_one_of_isPSL_of_commute {Γ : Type} [Group Γ] {L : Subgroup Γ}
     (hL : IsPSL 3 2 2 ↥L) {z : Γ} (hz : z ∈ L) (hc : ∀ l ∈ L, z * l = l * z) : z = 1 := by
   have hS : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 hL).2
   have hnab : ∃ a b : ↥L, a * b ≠ b * a :=
-    Vol2Native.A312L.Seven.nonabelian_of_card_not_prime (by
+    exists_noncomm_of_simple_not_prime (by
       rw [Ch1Four.card_of_isPSL_three_four hL]; norm_num)
   have hZ : Subgroup.center ↥L = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥L) with h | h
@@ -87,7 +89,7 @@ theorem isPSL_chiefImg {H T M₂ K U L N : Subgroup G} (hmp : MinParabolic H T M
       exact le_sSup ⟨inferInstance, hker2⟩
   have e : O2Q K ≃* ↥(chiefImg hHL hHN K) :=
     (QuotientGroup.quotientMulEquivOfEq heq).trans (QuotientGroup.quotientKerEquivOfSurjective ρ hρ)
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e hKL
+  exact StatedAPI.statedClassicalModel_of_mulEquiv e hKL
 
 omit [Finite G] in
 theorem isQuadratic_chief {L N A : Subgroup G} (hE : IsElemAbelian 2 (chiefMod L N))
@@ -152,7 +154,7 @@ theorem cube_of_chief (hKG : FactL34QuadThree) {H T M₂ K U : Subgroup G}
   · have hCA : centralizerMod L A N = A := le_antisymm (centralizerMod_le_left _ _ _)
       fun b hb => ⟨hb, hAL hb, hnt b hb⟩
     rw [hCA, Subgroup.relIndex_self, one_pow]
-    exact Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero _ _)
+    exact Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)
   let _ : CommGroup ↥(chiefMod L N) := commGroupOfElemAbelian hE
   have hsq : ∀ v : ↥(chiefMod L N), v ^ 2 = 1 := fun v => Subtype.ext (hE.2 v v.2)
   set X := chiefAut H L N with hXdef
@@ -165,7 +167,7 @@ theorem cube_of_chief (hKG : FactL34QuadThree) {H T M₂ K U : Subgroup G}
   have hirr : XMod.IsIrrSec ↥X (⊥ : Subgroup ↥(chiefMod L N)) ⊤ := by
     refine ⟨bot_lt_iff_ne_bot.mpr ?_, fun J hJ _ _ => ?_⟩
     · intro htop
-      obtain ⟨n, hnN, hnL⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hstep.2.2.1).2
+      obtain ⟨n, hnN, hnL⟩ := (lt_iff_le_and_exists_mem_notMem.mp hstep.2.2.1).2
       have h1 : chiefIota hNL ⟨n, hnN⟩ ∈ (⊤ : Subgroup ↥(chiefMod L N)) := Subgroup.mem_top _
       rw [htop, Subgroup.mem_bot, chiefIota_eq_one_iff] at h1
       exact hnL h1
@@ -264,7 +266,7 @@ theorem cube_of_chief (hKG : FactL34QuadThree) {H T M₂ K U : Subgroup G}
     secImg_le_normalizer_secImg hAN
   have hA'X : A' ≤ X := autOn_le_autOn _ (secImg_mono hAH)
   have hA'ne : A' ≠ ⊥ := by
-    refine autOn_ne_bot_of_not_le_centralizer hAn ?_
+    refine AutOn.autOn_ne_bot_of_not_le_centralizer hAn ?_
     intro hle'
     apply hnt
     intro b hb e he

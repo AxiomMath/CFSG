@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4OverU
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocT
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4OverBlocks
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -15,9 +16,6 @@ set_option linter.unusedSectionVars false
 
 
 section Card
-
-theorem finite_D' : Finite D :=
-  Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
 
 theorem card_flag : Nat.card Flag = 7371 := by
   rw [← Nat.card_congr flagEquiv, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -33,7 +31,7 @@ theorem card_d4B : Nat.card d4B = 28672 := by
     Set.eq_univ_of_forall fun u => MulAction.mem_orbit_iff.2 (exists_smul_flag0_eq u)
   rw [horb, Set.ncard_univ, stabilizer_flag0, card_flag] at h1
   have h2 := Subgroup.card_mul_index d4B
-  rw [h1, card_trialityGroup8] at h2
+  rw [h1, CertificateChecks.KernelD4.card8078] at h2
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) (h2.trans (by norm_num))
 
 end Card
@@ -62,14 +60,12 @@ theorem d4Zeta_ne_one : d4Zeta ≠ 1 := by
   intro h
   exact d4Zeta_not_comm_gen0 (by rw [h]; simp)
 
-theorem d4Zeta_mem_B' : d4Zeta ∈ d4B := d4Zeta_mem_B
-
 variable (hs : IsSimpleGroup D)
 include hs
 
 theorem d4Zeta_normalizes :
     d4Zeta ∈ Subgroup.normalizer (d4U : Set D) := by
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   apply Subgroup.mem_normalizer_fintype
   intro n hn
   have key : d4U.map (MulAut.conj d4Zeta).toMonoidHom ≤ d4U := by
@@ -85,10 +81,10 @@ theorem d4Zeta_normalizes :
 
 theorem d4B_le_normalizer :
     d4B ≤ Subgroup.normalizer (d4U : Set D) := by
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   set C : Subgroup D := Subgroup.normalizer (d4U : Set D) ⊓ d4B with hC
-  have hUC : d4U ≤ C := le_inf Subgroup.le_normalizer d4U_le_d4B'
-  have hzC : d4Zeta ∈ C := ⟨d4Zeta_normalizes hs, d4Zeta_mem_B'⟩
+  have hUC : d4U ≤ C := le_inf Subgroup.le_normalizer CFSG.Quasithin.D4Hex.d4U_le_d4B
+  have hzC : d4Zeta ∈ C := ⟨d4Zeta_normalizes hs, CFSG.Quasithin.D4Hex.d4Zeta_mem_B⟩
   have hdiv1 : 4096 ∣ Nat.card C := by
     have := Subgroup.card_dvd_of_le hUC
     rwa [card_d4U'] at this
@@ -153,9 +149,9 @@ include hs
 
 theorem mem_d4U_of_comm {x : D} (hxB : x ∈ d4B)
     (hc : ∀ u ∈ d4U, x * u = u * x) : x ∈ d4U := by
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   set K := d4U ⊔ Subgroup.zpowers x with hK
-  have hKB : K ≤ d4B := sup_le d4U_le_d4B' ((Subgroup.zpowers_le).2 hxB)
+  have hKB : K ≤ d4B := sup_le CFSG.Quasithin.D4Hex.d4U_le_d4B ((Subgroup.zpowers_le).2 hxB)
   have hKM : K ≤ innU := by
     apply sup_le
     · intro u hu
@@ -179,7 +175,7 @@ theorem mem_d4U_of_comm {x : D} (hxB : x ∈ d4B)
     exact (le_sup_right : Subgroup.zpowers x ≤ K) (Subgroup.mem_zpowers x)
   · exfalso
     have hKB' : K = d4B := Subgroup.eq_of_le_of_card_ge hKB (by rw [card_d4B, hm])
-    have hzM : d4Zeta ∈ innU := hKM (hKB' ▸ d4Zeta_mem_B')
+    have hzM : d4Zeta ∈ innU := hKM (hKB' ▸ CFSG.Quasithin.D4Hex.d4Zeta_mem_B)
     obtain ⟨u, hu, hact⟩ := hzM
     have h7 := d4Zeta_pow_seven hs
     have hz4096 : d4Zeta ^ 4096 = d4Zeta := by
@@ -199,7 +195,7 @@ theorem mem_d4U_of_comm {x : D} (hxB : x ∈ d4B)
 
 theorem centralizer_d4U {x : D} (hc : ∀ u ∈ d4U, x * u = u * x) :
     x = 1 ∨ x = d4z := by
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   have hxN : x ∈ Subgroup.normalizer (d4U : Set D) := by
     apply Subgroup.mem_normalizer_fintype
     intro n hn
@@ -217,7 +213,7 @@ theorem d4_hZH :
   intro x hx hc
   apply centralizer_d4U hs
   intro u hu
-  exact (hc u ((Subgroup.mem_inf.1 (d4U_le_d4B' hu)).1)).symm
+  exact (hc u ((Subgroup.mem_inf.1 (CFSG.Quasithin.D4Hex.d4U_le_d4B hu)).1)).symm
 
 end Centralizer
 

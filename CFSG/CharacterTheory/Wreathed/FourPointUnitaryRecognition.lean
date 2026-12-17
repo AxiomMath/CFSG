@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.FourPointUnitaryRecognitionCore
 public import CFSG.CharacterTheory.Wreathed.FourPointConnectedGraph
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagonSupport
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -14,18 +15,6 @@ open Equiv Matrix CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.GroupTheory.SevenI
 open scoped Classical commutatorElement
 
 variable {G : Type} [Group G] [Fintype G] [IsSimpleGroup G]
-
-omit [Fintype G] in
-theorem isPerfect_of_simple (hnonab : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have hmem : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp hmem)
-  · exact h
 
 omit [Fintype G] [IsSimpleGroup G] in
 theorem incidenceColoring_conjAction (g : G)

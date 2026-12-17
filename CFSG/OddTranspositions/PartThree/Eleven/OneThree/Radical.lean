@@ -103,7 +103,7 @@ theorem map_solvableRadical_eq_center_of_oddCore_le_center {X : Type} [Group X] 
       refine Group.isSolvable_of_comm ?_
       intro a b
       exact Subtype.ext ((Subgroup.mem_center_iff.mp a.2 b.val).symm)
-    exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    exact Timmesfeld.Bridge.le_solvableRadical'
       hcenter_normal hcenter_solvable
   have hmap : (CFSG.solvableRadical X).map (QuotientGroup.mk' N) = CFSG.solvableRadical (X ⧸ N) :=
     CFSG.OddTranspositions.PartThree.EightOne.map_solvableRadical_eq hN
@@ -118,10 +118,10 @@ theorem oddCore_le_center_of_map_solvableRadical_eq_center {X : Type} [Group X] 
   let N := CFSG.pCore 2 X
   have hO_solvable : Group.IsSolvable (CFSG.oddCore (X ⧸ N)) := by
     have hodd : Odd (Nat.card (CFSG.oddCore (X ⧸ N))) :=
-      CFSG.OddTranspositions.PartThree.EightOne.odd_card_oddCore
+      oddCore_odd_cfsg
     exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hO_le_Rad : CFSG.oddCore (X ⧸ N) ≤ CFSG.solvableRadical (X ⧸ N) :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    Timmesfeld.Bridge.le_solvableRadical'
       (CFSG.oddCore_normal (X ⧸ N)) hO_solvable
   have hRad_eq : CFSG.solvableRadical (X ⧸ N) = Subgroup.center (X ⧸ N) := by
     have hN : N ≤ CFSG.solvableRadical X := CFSG.pCore_le_solvableRadical 2 X

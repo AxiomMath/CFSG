@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Statements
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeSU
 import CFSG.RankThree.PartTwo.Sec4.Census.CoverSLThree46
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models_2
 
 public section
 
@@ -34,12 +35,6 @@ theorem fixCommInner_of_isSLThreeEpsAt {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e)
       ⟨hp, he, by rw [hK, ← pow_mul, mul_comm]⟩
     exact FixCommInner.of_mulEquiv f (fixCommInner_unitarySU h hq
       (map_mem_center_of_mulEquiv f hz) (by rw [MulEquiv.orderOf_eq, hz3]))
-
-theorem isoLThreePi_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) {p e' : ℕ}
-    [Fact p.Prime] (h : IsoLThreePi T p e') : IsoLThreePi S p e' := by
-  rcases h with ⟨h1, ⟨f⟩⟩ | ⟨h2, ⟨f⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨h2, ⟨e.trans f⟩⟩
 
 omit [Finite X] in
 theorem two_lt_of_isoLThreePi (hq : IsQuasisimple X) {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
@@ -86,7 +81,7 @@ theorem fixCommInner_of_isoLThreePi (hq : IsQuasisimple X) {z : X}
   obtain ⟨hq', ⟨ε⟩, hz'⟩ := quotient_centerThreePrime_facts hq hz
   refine FixCommInner.of_centerThreePrime hq ?_
   exact fixCommInner_of_isoLThreePi_of_isPGroup hq' (isPGroup_center_quotient_centerThreePrime hq)
-    hz' (orderOf_mk_centerThreePrime hz3) he hb (isoLThreePi_of_mulEquiv ε hpi)
+    hz' (orderOf_mk_centerThreePrime hz3) he hb (Sec14.isoLThreePi_of_mulEquiv148 ε hpi)
 
 end Cover
 

@@ -69,7 +69,7 @@ private theorem UniqueElemSylow.exists_pair_card_pow_of_lt [Finite G] [Fact p.Pr
     UniqueElemSylow.disjoint_zpowers_of_card (fun hy => hyH (hH₁H hy)) hWcard
   have hH₁ea : CFSG.Open.IsElemAbelian p H₁ := hE.mono (hH₁H.trans hHE)
   have hWea : CFSG.Open.IsElemAbelian p (Subgroup.zpowers y) :=
-    CFSG.Open.isElemAbelian_zpowers (hE.2 y hyE)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hE.2 y hyE)
   have hcomm_y : ∀ a ∈ H₁, a * y = y * a :=
     fun a ha => hE.comm (hHE (hH₁H ha)) hyE
   have hWnorm : Subgroup.zpowers y ≤ Subgroup.normalizer (H₁ : Set G) :=
@@ -152,7 +152,7 @@ theorem UniqueElemSylow.exists_conj_mem [Finite G] [Fact p.Prime] (hk : 1 ≤ k)
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (Commute.zpow_right (hcomm_y a ha) m).eq
     have hKea : CFSG.Open.IsElemAbelian p (E₀ ⊔ Subgroup.zpowers x) :=
-      hE₀ea.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hxpow) hcomm
+      hE₀ea.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxpow) hcomm
     have hKcard : Nat.card (E₀ ⊔ Subgroup.zpowers x : Subgroup G) = p ^ (k + 1) := by
       rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E₀
         (Subgroup.zpowers x) hWnorm hdisj, hE₀card', hWcard, ← pow_succ]

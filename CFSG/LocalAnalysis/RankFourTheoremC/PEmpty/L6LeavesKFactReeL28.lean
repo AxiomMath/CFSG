@@ -17,9 +17,6 @@ open CFSG.Yardstones.Md0ec50421ce4 (catalogIs onLie)
 
 namespace ReeL28
 
-theorem exists_reeG2 {d : TauCeti.LieTypeIndex} (h : IsReeIndex d) : ∃ a, d = .reeG2 a := by
-  cases d <;> first | exact ⟨_, rfl⟩ | exact False.elim h
-
 theorem exists_mul_ne_of_card_504 {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
     (h : Nat.card X = 504) : ∃ a b : X, a * b ≠ b * a := by
   by_contra hcon

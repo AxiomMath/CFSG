@@ -35,6 +35,10 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -48,19 +52,6 @@ open CFSG.FeitThompson Subgroup Pointwise
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem map_subtype_commutator_eq_commutator (S : Subgroup G) :
-    Subgroup.map S.subtype (_root_.commutator ↥S) = ⁅S, S⁆ := by
-  have hmapS : Subgroup.map S.subtype (⊤ : Subgroup ↥S) = S :=
-    le_antisymm (Subgroup.map_subtype_le _) fun x hx => ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
-  rw [_root_.commutator_def, Subgroup.map_commutator, hmapS]
-
-theorem subgroupOf_le_of_le_map_subtype {S : Subgroup G} {C : Subgroup ↥S} {X : Subgroup G}
-    (h : X ≤ Subgroup.map S.subtype C) : X.subgroupOf S ≤ C := by
-  intro x hx
-  obtain ⟨y, hyC, hy⟩ := h (mem_subgroupOf.1 hx)
-  have hyx : y = x := Subtype.ext hy
-  exact hyx ▸ hyC
 
 theorem FTS_beta_or_derived_line_centralizer_unique
     (h₁ : Statements.FBG_sigma_core_normal_hall.{u})
@@ -166,7 +157,7 @@ theorem FTS_beta_or_derived_line_centralizer_unique
       have hCrank :
           elementaryAbelianPRank p
             ↥(centralizer ((X.subgroupOf P : Subgroup ↥P) : Set ↥P)) ≤ 2 := by
-        rw [centralizer_subgroupOf hXP,
+        rw [CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq hXP,
           elementaryAbelianPRank_subgroupOf hp.one_lt (inf_le_left : _ ≤ P)]
         exact hle2
       have hnarrow : IsPNarrow p ↥P := by
@@ -217,8 +208,8 @@ theorem FTS_beta_or_derived_line_centralizer_unique
           (Sylow.ofCard (P.subgroupOf (sigmaCore M)) hQcard)
         rw [Sylow.coe_ofCard] at hinf
         have hXcomm : X.subgroupOf (sigmaCore M) ≤ _root_.commutator ↥(sigmaCore M) :=
-          subgroupOf_le_of_le_map_subtype
-            (by rw [map_subtype_commutator_eq_commutator]; exact hXder)
+          subgroupOf_le_of_le_map
+            (by rw [Subgroup.map_subtype_commutator]; exact hXder)
         have h1 : X.subgroupOf (sigmaCore M) ≤
             ⁅P.subgroupOf (sigmaCore M), P.subgroupOf (sigmaCore M)⁆ := by
           rw [← hinf]
@@ -232,8 +223,8 @@ theorem FTS_beta_or_derived_line_centralizer_unique
         have hbot := inf_commutator_eq_bot_of_elementaryAbelianPRank_centralizer_le
           (P := ↥P) (X := X.subgroupOf P) hp hpodd hPp hr3 hXPcard hCrank
         have h1 : X.subgroupOf P ≤ _root_.commutator ↥P :=
-          subgroupOf_le_of_le_map_subtype
-            (by rw [map_subtype_commutator_eq_commutator]; exact hXPder)
+          subgroupOf_le_of_le_map
+            (by rw [Subgroup.map_subtype_commutator]; exact hXPder)
         have h2 : X.subgroupOf P = ⊥ := le_bot_iff.1 (hbot ▸ le_inf le_rfl h1)
         have h3 := Subgroup.map_subgroupOf_eq_of_le hXP
         rw [h2] at h3
@@ -289,7 +280,7 @@ theorem FTS_beta_or_derived_line_centralizer_unique
     exists_mem_map_conj_eq_of_le (E := sigmaCore M) hPS hP'.1 hPcardS hP'.2
   have heM : e ∈ M := sigmaCore_le M heS
   have hMfix : MulAut.conj e • M = M :=
-    conj_smul_eq_self_iff_mem_normalizer.2 (Subgroup.le_normalizer heM)
+    conj_smul_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer heM)
   have hconj := hPuniq.smul e
   rwa [hMfix, conj_smul_eq_map_conj, hePP'] at hconj
 

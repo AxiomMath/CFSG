@@ -262,7 +262,7 @@ theorem exists_transl_mem (u : Fin 2 → K) : ∃ x ∈ H, ∀ v, qgInduced x v 
   have hσA : (fun i => σ (((A : Matrix (Fin 2) (Fin 2) K) *ᵥ w) i)) =
       (A' : Matrix (Fin 2) (Fin 2) K) *ᵥ fun i => σ (w i) := by
     funext i
-    have := RingHom.map_mulVec (σ : K →+* K) (A : Matrix (Fin 2) (Fin 2) K) w i
+    have := RingHom.map_mulVec σ.toRingHom (A : Matrix (Fin 2) (Fin 2) K) w i
     simp only [RingEquiv.coe_toRingHom] at this
     rw [this, hAσ]
     rfl

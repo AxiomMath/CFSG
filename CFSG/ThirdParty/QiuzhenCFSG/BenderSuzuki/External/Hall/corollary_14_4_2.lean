@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.theorem_14_4_1
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 namespace CFSG
 end CFSG
@@ -20,30 +21,6 @@ namespace External
 open scoped commutatorElement
 
 universe u
-
-private theorem hall_normal_commutator_lt_of_nilpotent
-    {S : Type*} [Group S] [Group.IsNilpotent S]
-    (A : Subgroup S) [A.Normal] (hA : A ≠ ⊥) :
-    ⁅A, (⊤ : Subgroup S)⁆ < A := by
-  have hle : ⁅A, (⊤ : Subgroup S)⁆ ≤ A := Subgroup.commutator_le_left A ⊤
-  refine lt_of_le_of_ne hle ?_
-  intro heq
-  have hseries : ∀ n : ℕ, A ≤ (⊤ : Subgroup S).lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero => simp [Subgroup.lowerCentralSeries_zero]
-    | succ n ih =>
-        rw [← heq]
-        rw [show (⊤ : Subgroup S).lowerCentralSeries (n + 1) =
-          ⁅(⊤ : Subgroup S).lowerCentralSeries n, (⊤ : Subgroup S)⁆ by
-            exact Subgroup.lowerCentralSeries_succ (⊤ : Subgroup S) n]
-        exact Subgroup.commutator_mono ih le_rfl
-  obtain ⟨n, hn⟩ := Subgroup.nilpotent_iff_lowerCentralSeries.mp
-    (inferInstance : Group.IsNilpotent S)
-  apply hA
-  apply le_antisymm
-  · simpa [hn] using hseries n
-  · exact bot_le
 
 /-- If the p-residual of H is proper in Hall's intersection setup, then the
 transfer modulus is proper as well. -/
@@ -93,7 +70,7 @@ public theorem hallTransferModulus_proper_of_residual_lt
         (hallPResidual p H).map H.subtype :=
     hallPResidual_map_inf_eq p H₁ G₀ H hG₀ hH
   have hA_ne_bot : A ≠ ⊥ := by
-    obtain ⟨x, hxH, hxnot⟩ := _root_.IsConcreteLE.exists_of_lt hres_lt
+    obtain ⟨x, hxH, hxnot⟩ := _root_.exists_mem_notMem_of_lt hres_lt
     let x₁ : H₁ := ⟨x, hH_le_H₁ hxH⟩
     have hx₁_not : x₁ ∉ R := by
       intro hxR
@@ -111,7 +88,7 @@ public theorem hallTransferModulus_proper_of_residual_lt
   let : Group.IsNilpotent (H₁ ⧸ R) := hquot_p.isNilpotent
   let C : Subgroup (H₁ ⧸ R) := ⁅A, (⊤ : Subgroup (H₁ ⧸ R))⁆
   have hC_lt : C < A :=
-    hall_normal_commutator_lt_of_nilpotent A hA_ne_bot
+    Section6.nilpotent_commutator_lt_self_of_normal A hA_ne_bot
   have hC_le : C ≤ A := hC_lt.le
   let T : Subgroup A := C.subgroupOf A ⊔ frattini A
   have hT_lt : T < (⊤ : Subgroup A) := by

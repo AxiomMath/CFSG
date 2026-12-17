@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecSymp
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -24,7 +27,7 @@ theorem pairConfig_projectiveSymplectic_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (
     {K₁ K₂ : Subgroup (projectiveSymplectic B)} (hc : PairConfig _ x K₁ K₂) : False := by
   classical
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hℓ.odd_of_ne_two hℓ2).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (scalarSigns B) x
   have hsim : ∀ v w, B (g.val v) (g.val w) = ((1 : Kˣ) : K) * B v w := fun v w => by
@@ -189,10 +192,10 @@ theorem pairConfig_projectiveSymplectic_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (
           _ = (-l) • v := by rw [h3, smul_neg, neg_smul]
       have hcompl : IsCompl (eigenPlus l (A : Module.End K V))
           (eigenMinus l (A : Module.End K V)) :=
-        isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 (by rw [hl]; exact hdd))
+        isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 (by rw [hl]; exact hdd))
       have hsum := Submodule.finrank_add_eq_of_isCompl hcompl
-      obtain ⟨a, ha⟩ := even_finrank _ haltP hndP
-      obtain ⟨b, hb⟩ := even_finrank _ haltM hndM
+      obtain ⟨a, ha⟩ := even_finrank_of_alt_nondegenerate _ haltP hndP
+      obtain ⟨b, hb⟩ := even_finrank_of_alt_nondegenerate _ haltM hndM
       have hP2 := two_le_finrank_of_ne_bot hP _ haltP hndP
       have hM2 := two_le_finrank_of_ne_bot hM _ haltM hndM
       by_cases h4 : 4 ≤ finrank K (eigenPlus l (A : Module.End K V))

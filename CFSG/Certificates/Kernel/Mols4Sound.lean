@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Mols4
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneSquaresInputs
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
 
 public section
 
@@ -28,35 +31,6 @@ end
 namespace CFSG.KC.Mols4
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.ComponentClassification.WittDesign
-
-theorem andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-theorem orB_eq_true {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [orB]
-
-theorem notB_eq_true {a : Bool} : notB a = true ↔ a = false := by
-  cases a <;> simp [notB]
-
-theorem beq_true_of_eq {a b : Nat} (h : a = b) : Nat.beq a b = true := h ▸ Nat.beq_refl a
-
-theorem nIf_eq (b : Bool) (x y : Nat) :
-    Bool.rec (motive := fun _ => Nat) y x b = if b = true then x else y := by
-  cases b <;> rfl
-
-theorem allN_eq_true {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
-  | succ n ih =>
-    change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
-      · exact h2 i h
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
 theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
 
@@ -140,18 +114,11 @@ theorem code_ext {c c' : Nat} (hc : c < 256) (hc' : c' < 256)
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hc h256),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hc' h256)]
 
-theorem sumN_eq (n : Nat) (g : Nat → Nat) : sumN n g = ∑ i ∈ Finset.range n, g i := by
-  induction n with
-  | zero => rw [Finset.sum_range_zero]; rfl
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    exact Nat.add_comm _ _
-
 theorem popc_eq_card (w X : Nat) :
     popc w X = ((Finset.range w).filter fun j => X.testBit j = true).card := by
   rw [Finset.card_filter]
   unfold popc
-  rw [sumN_eq]
+  rw [GmsPath.sumN_eq]
   refine Finset.sum_congr rfl fun j _ => ?_
   have e : Nat.land (Nat.shiftRight X j) 1 = (X >>> j) % 2 := Nat.and_one_is_mod _
   have e2 : X.testBit j = decide ((X >>> j) % 2 = 1) := by
@@ -166,7 +133,7 @@ theorem popc_eq_card (w X : Nat) :
 theorem pc_inj {PL : Nat} (hP : permsOK PL = true) {i j : Nat} (hi : i < 24) (hj : j < 24)
     (h : pc PL i = pc PL j) : i = j := by
   have h2 : popc 256 (orN 24 fun i => pw2 (pc PL i)) = 24 :=
-    Nat.eq_of_beq_eq_true (andB_eq_true.1 hP).2
+    Nat.eq_of_beq_eq_true (SortTree.andB_true_iff.1 hP).2
   rw [popc_eq_card] at h2
   have himg : ((Finset.range 256).filter fun j =>
       (orN 24 fun i => pw2 (pc PL i)).testBit j = true) = (Finset.range 24).image (pc PL) := by
@@ -186,7 +153,7 @@ noncomputable def cf (PL i : Nat) (y : Fin 4) : Fin 4 := ⟨img (pc PL i) y.val,
 theorem cf_inj {PL : Nat} (hP : permsOK PL = true) {i : Nat} (hi : i < 24) :
     Function.Injective (cf PL i) :=
   (orN_eq_mask_iff_inj (f := fun y => img (pc PL i) y) (cf PL i) (fun _ _ => rfl)).1
-    (Nat.eq_of_beq_eq_true (allN_eq_true.1 (andB_eq_true.1 hP).1 i hi))
+    (Nat.eq_of_beq_eq_true (FixBoundK.Pair.fbkP_allN.1 (SortTree.andB_true_iff.1 hP).1 i hi))
 
 theorem exists_code {PL : Nat} (hP : permsOK PL = true) (σ : Equiv.Perm (Fin 4)) :
     ∃ i < 24, ∀ y : Fin 4, (σ y).val = img (pc PL i) y.val := by
@@ -252,13 +219,13 @@ theorem ent_eq {PL t : Nat} {r : Fin 3 → Equiv.Perm (Fin 4)} (ht : IsTriple PL
 theorem latinT_iff {PL t : Nat} {r : Fin 3 → Equiv.Perm (Fin 4)} (ht : IsTriple PL t r) :
     latinT PL t = true ↔ ColumnsInj (latinSq r) := by
   unfold latinT
-  rw [allN_eq_true]
+  rw [FixBoundK.Pair.fbkP_allN]
   constructor
   · intro h y x x' hxx'
     exact (orN_eq_mask_iff_inj (f := fun x => ent PL t x y) (fun x => latinSq r x y)
       (fun i hi => ent_eq ht hi y.isLt)).1 (Nat.eq_of_beq_eq_true (h y.val y.isLt)) hxx'
   · intro h y hy
-    exact beq_true_of_eq ((orN_eq_mask_iff_inj (f := fun x => ent PL t x y)
+    exact beq_t ((orN_eq_mask_iff_inj (f := fun x => ent PL t x y)
       (fun x => latinSq r x ⟨y, hy⟩) (fun i hi => ent_eq ht hi hy)).2
       (fun x x' hxx' => h ⟨y, hy⟩ x x' hxx'))
 
@@ -293,18 +260,9 @@ theorem orthT_of_orth {PL t u : Nat} {r s : Fin 3 → Equiv.Perm (Fin 4)} (ht : 
     rw [ent_eq ht (x := c / 4) (y := c % 4) (by omega) (by omega),
       ent_eq hu (x := c / 4) (y := c % 4) (by omega) (by omega)]
     rfl
-  exact beq_true_of_eq ((orN_eq_mask_iff_inj
+  exact beq_t ((orN_eq_mask_iff_inj
     (f := fun c => 4 * ent PL t (c / 4) (c % 4) + ent PL u (c / 4) (c % 4))
     (pairF (latinSq r) (latinSq s)) hv).2 (pairF_inj h))
-
-theorem rec_sum (G : Nat → Nat) (k : Nat) :
-    Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-      ∑ l ∈ Finset.range k, G l := by
-  induction k with
-  | zero => rw [Finset.sum_range_zero]; rfl
-  | succ k ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    exact Nat.add_comm _ _
 
 theorem sumBelow_eq (m hi : Nat) (f : Nat → Nat) :
     sumBelow m hi f = ∑ i ∈ Finset.range (64 * hi), if i < m then f i else 0 := by
@@ -326,13 +284,13 @@ theorem sumBelow_eq (m hi : Nat) (f : Nat → Nat) :
 
 theorem mem_list {PL LL : Nat} (hL : listOK PL LL = true) {t : Nat} (ht : t < 13824)
     (hlat : latinT PL t = true) : ∃ a < 24, lt LL a = t := by
-  obtain ⟨h1, h'⟩ := andB_eq_true.1 hL
-  obtain ⟨h2, h''⟩ := andB_eq_true.1 h'
-  obtain ⟨h3, h4⟩ := andB_eq_true.1 h''
-  have h1 := allN_eq_true.1 h1
+  obtain ⟨h1, h'⟩ := SortTree.andB_true_iff.1 hL
+  obtain ⟨h2, h''⟩ := SortTree.andB_true_iff.1 h'
+  obtain ⟨h3, h4⟩ := SortTree.andB_true_iff.1 h''
+  have h1 := FixBoundK.Pair.fbkP_allN.1 h1
   have h3 : lt LL 23 < 13824 := Nat.le_of_ble_eq_true h3
   have hsucc : ∀ i < 23, lt LL i < lt LL (i + 1) :=
-    fun i hi => Nat.le_of_ble_eq_true (allN_eq_true.1 h2 i hi)
+    fun i hi => Nat.le_of_ble_eq_true (FixBoundK.Pair.fbkP_allN.1 h2 i hi)
   have hmono : ∀ i j, i < j → j < 24 → lt LL i < lt LL j := by
     intro i j hij hj
     induction j with
@@ -397,30 +355,30 @@ theorem sound {PL LL tA tB tC : Nat} {ra rb rc : Fin 3 → Equiv.Perm (Fin 4)}
   obtain ⟨b, hb, rfl⟩ := mem_list hL ht₃.1 ((latinT_iff ht₃).2 hl3)
   obtain ⟨c, hc, rfl⟩ := mem_list hL ht₄.1 ((latinT_iff ht₄).2 hl4)
   have hrow : allN 3 (fun x => Nat.beq (img (pc PL (sel (lt LL a) x)) 0) (Nat.succ x)) = true :=
-    allN_eq_true.2 fun x hx => by
+    FixBoundK.Pair.fbkP_allN.2 fun x hx => by
       have e := ht₂.2 ⟨x, hx⟩ 0
       rw [h0 ⟨x, hx⟩] at e
-      exact beq_true_of_eq e.symm
-  have k1 := allN_eq_true.1 h a ha
+      exact beq_t e.symm
+  have k1 := FixBoundK.Pair.fbkP_allN.1 h a ha
   beta_reduce at k1
-  rcases orB_eq_true.1 k1 with hn | k2
-  · exact absurd ((notB_eq_true.1 hn).symm.trans hrow) Bool.false_ne_true
-  have k2 := allN_eq_true.1 k2 b hb
+  rcases Sporadic.Co1.Module.Odd.orB73.1 k1 with hn | k2
+  · exact absurd ((U45.notB45.1 hn).symm.trans hrow) Bool.false_ne_true
+  have k2 := FixBoundK.Pair.fbkP_allN.1 k2 b hb
   beta_reduce at k2
-  rcases orB_eq_true.1 k2 with hn | k3
-  · exact absurd ((notB_eq_true.1 hn).symm.trans (orthT_of_orth ht₂ ht₃ ho23)) Bool.false_ne_true
-  have k3 := allN_eq_true.1 k3 c hc
+  rcases Sporadic.Co1.Module.Odd.orB73.1 k2 with hn | k3
+  · exact absurd ((U45.notB45.1 hn).symm.trans (orthT_of_orth ht₂ ht₃ ho23)) Bool.false_ne_true
+  have k3 := FixBoundK.Pair.fbkP_allN.1 k3 c hc
   beta_reduce at k3
-  rcases orB_eq_true.1 k3 with hn | k4
-  · exact absurd ((notB_eq_true.1 hn).symm.trans (andB_eq_true.2
+  rcases Sporadic.Co1.Module.Odd.orB73.1 k3 with hn | k4
+  · exact absurd ((U45.notB45.1 hn).symm.trans (SortTree.andB_true_iff.2
       ⟨orthT_of_orth ht₂ ht₄ ho24, orthT_of_orth ht₃ ht₄ ho34⟩)) Bool.false_ne_true
-  obtain ⟨e2, k5⟩ := andB_eq_true.1 k4
+  obtain ⟨e2, k5⟩ := SortTree.andB_true_iff.1 k4
   have r2 := triple_eq ht₂ hA (Nat.eq_of_beq_eq_true e2)
-  rcases orB_eq_true.1 k5 with k6 | k6
-  · obtain ⟨e3, e4⟩ := andB_eq_true.1 k6
+  rcases Sporadic.Co1.Module.Odd.orB73.1 k5 with k6 | k6
+  · obtain ⟨e3, e4⟩ := SortTree.andB_true_iff.1 k6
     exact Or.inl ⟨r2, triple_eq ht₃ hB (Nat.eq_of_beq_eq_true e3),
       triple_eq ht₄ hC (Nat.eq_of_beq_eq_true e4)⟩
-  · obtain ⟨e3, e4⟩ := andB_eq_true.1 k6
+  · obtain ⟨e3, e4⟩ := SortTree.andB_true_iff.1 k6
     exact Or.inr ⟨r2, triple_eq ht₃ hC (Nat.eq_of_beq_eq_true e3),
       triple_eq ht₄ hB (Nat.eq_of_beq_eq_true e4)⟩
 

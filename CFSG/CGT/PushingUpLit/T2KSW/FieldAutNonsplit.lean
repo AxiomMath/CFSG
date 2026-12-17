@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.T2KSW.FieldAutHarada
 import CFSG.CGT.PushingUpLit.T2KSW.FieldAutCount
 import CFSG.CGT.PushingUpLit.LIT.A4.T211Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,7 +26,7 @@ theorem two_mul_card_le_of_not_wleVE (hs : Sec4 G L M T n) (hE1 : FooteNonsolvab
   have hlt : blockU L ⊔ Ec L T < oTwoIn L ⊔ Ec L T := by
     refine lt_of_le_of_ne (sup_le_sup_right (blockU_le_oTwoIn L) _) fun h => hNS ?_
     exact le_sup_left.trans h.ge
-  have := two_mul_card_le_of_lt hlt
+  have := card_ge_of_lt hlt
   rwa [card_sup_blockU_Ec hs hE1] at this
 
 theorem two_mul_card_le_family (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
@@ -57,7 +60,7 @@ theorem exists_two_roots (hT : IsSylowOf 2 T M) (H : CoordData G L M n) (hA : H.
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
     exact ⟨X.mul_mem (X.inv_mem x.2) y.2, hxy⟩
   have hdec : ∀ x : ↥X, ∃ r ∈ Rl L T, ∃ q ∈ Dc L T, (x : G) = r * q := fun x =>
-    (mem_sup_iff_mul hRn).1 (hX x.2)
+    (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 (hX x.2)
   choose r hr q hqD hxrq using hdec
   have hrL : ∀ x : ↥X, r x ∈ L := fun x => (hr x).2
   have hs : ∀ x : ↥X, ∃ s : Fq n, H.D.φ ⟨r x, hrL x⟩ = uMat s := fun x =>
@@ -153,8 +156,8 @@ theorem thetaG_eq_zero_or_of_mem_sup (hs : Sec4 G L M T n) (hE1 : FooteNonsolvab
     have hwD := oTwoIn_le_Dc h hLM hMN hT hw
     exact ⟨hT.le hwD.1, hwD.2⟩
   have hWn : oTwoIn L ≤ Subgroup.normalizer (Ec L T : Set G) := fun w hw =>
-    mem_normalizer_of_forall_comm fun e he => oTwoIn_Ec_comm hw he
-  obtain ⟨w, hw, e, he, rfl⟩ := (mem_sup_iff_mul hWn).1 hy
+    normalizer_of_commute fun e he => oTwoIn_Ec_comm hw he
+  obtain ⟨w, hw, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hWn).1 hy
   have heQ : e ∈ Qc L M := ⟨hT.le he.1, Subgroup.centralizer_le
     (SetLike.coe_subset_coe.2 (blockU_le L)) he.2⟩
   rw [thetaG_mul H (hWQ w hw) heQ, (coordsG_of_mem_Ec H hT he).2, add_zero]
@@ -196,7 +199,7 @@ theorem false_of_le_two (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
   have hRn : Rl L T ≤ Subgroup.normalizer (Dc L T : Set G) :=
     Rl_le_T.trans (le_normalizer_Dc hMN hT.le)
   obtain ⟨x, hxB, hxD⟩ := Set.not_subset.1 hBD
-  obtain ⟨r, hr, q', hq', hxe⟩ := (mem_sup_iff_mul hRn).1 (hBT hxB)
+  obtain ⟨r, hr, q', hq', hxe⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 (hBT hxB)
   obtain ⟨s, hφ⟩ := hAd r hr.2 hr.1
   have hs0 : s ≠ 0 := by
     rintro rfl
@@ -313,7 +316,7 @@ theorem sylow_type_of_not_wleVE (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSim
     calc g' * a * g'⁻¹ * (g' * b * g'⁻¹) = g' * (a * b) * g'⁻¹ := by group
       _ = g' * (b * a) * g'⁻¹ := by rw [hA.1.comm a ha b hb]
       _ = g' * b * g'⁻¹ * (g' * a * g'⁻¹) := by group
-  have hcard : Nat.card B = Nat.card A := card_map_conj A g'
+  have hcard : Nat.card B = Nat.card A := card_map_mulAutConj A g'
   have hg'M : g' ∈ M := by
     by_cases hT1 : B ≤ Rl L T ⊔ Dc L T
     · exact mem_of_map_conj_le_Dc hs hE1 hA (le_Dc_of_card_eq hs hE1 hNS hA hT1 hcomm hcard)
@@ -342,7 +345,7 @@ theorem t_le_rd_of_not_wleVE_of_cnt (hs : Sec4 G L M T n) (hE1 : FooteNonsolvabl
     Rl_le_T.trans (le_normalizer_Dc hMN hT.le)
   have hfT1 : ∀ y : ↥M, (y : G) ∈ Rl L T ⊔ Dc L T → f y = 1 := by
     intro y hy
-    obtain ⟨r, hr, d, hd, hyrd⟩ := (mem_sup_iff_mul hRn).1 hy
+    obtain ⟨r, hr, d, hd, hyrd⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 hy
     have hr1 : WeakCl.chi H ⟨r, hLM hr.2⟩ = 1 := WeakCl.chi_of_mem_L H hr.2
     have hdc : d ∈ cenW L M := by
       have := hd

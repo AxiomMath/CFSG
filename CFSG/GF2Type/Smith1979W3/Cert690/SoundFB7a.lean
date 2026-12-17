@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFB1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -162,7 +163,7 @@ theorem codePow_go_mul (a n acc : ℕ) :
 
 theorem codePow_succ {a : ℕ} (ha : a < 2 ^ 36) (n : ℕ) :
     codePow a (n + 1) = Code.mul (codePow a n) a := by
-  have h1 : Code.mul Code.one a = a := EnumCert.code_one_mul_of_lt ha
+  have h1 : Code.mul Code.one a = a := KC.Misc.O62.one_cmul ha
   have hgo := codePow_go_mul a n Code.one
   rw [h1] at hgo
   calc
@@ -277,13 +278,6 @@ theorem foldl_push_any_ite {α β : Type*} (l : List β) (cond : β → Bool) (v
     · simp [hb, List.any_cons]
     · simp [hb, List.any_cons, Bool.or_assoc]
 
-theorem testBit_one_shift (i j : ℕ) : (1 <<< j).testBit i = decide (i = j) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  exact Bool.decide_congr eq_comm
-
-theorem testBit_or_pow (m j i : ℕ) :
-    (m ||| (1 <<< j)).testBit i = (m.testBit i || decide (i = j)) := by
-  rw [Nat.testBit_lor, testBit_one_shift]
 theorem foldl_or_pow_testBit (n mask : ℕ) (f : ℕ → Bool) (j : ℕ) :
     ((List.range n).foldl (fun m i => if f i then m ||| (1 <<< i) else m) mask).testBit j =
       (mask.testBit j || (j < n && f j)) := by

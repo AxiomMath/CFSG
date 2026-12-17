@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFMod
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFRep
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ theorem L34FF.pCore_two_autOn_eq_bot (hR : IsPGroup 3 R)
   have hXH : X ≤ H := sup_le hLH hVH
   have hVL : V ≤ Subgroup.normalizer (L : Set G) := hVH.trans L34FF.le_normalizer_threeComp
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := hXH.trans L34FF.le_normalizer_threeComp
-  have hXCW := L34FF.le_normalizer_centralizer_of_normalizes hXW
+  have hXCW := le_normalizer_centralizer_of_le_normalizer hXW
   have hT : IsPGroup 3 (d1LiftX 3 H R K) := hR.to_le (d1LiftX_le 3 H R K)
   show sSup _ = ⊥
   rw [sSup_eq_bot]
@@ -77,7 +79,7 @@ theorem L34FF.pCore_two_autOn_eq_bot (hR : IsPGroup 3 R)
     simpa [mul_assoc] using this
   have hDL : D ⊓ L ≤ Y := by
     have hLDL : L ≤ Subgroup.normalizer ((D ⊓ L : Subgroup G) : Set G) :=
-      L34FF.le_normalizer_inf_of_normalizes_both (le_sup_left.trans hXD) (le_sup_left.trans hXL)
+      le_normalizer_inf' (le_sup_left.trans hXD) (le_sup_left.trans hXL)
     rcases hdich (N := D ⊓ L) inf_le_right hLDL with h | h
     · exact h
     · exfalso
@@ -146,7 +148,7 @@ theorem L34FF.pCore_two_autOn_eq_bot (hR : IsPGroup 3 R)
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hN2
   have hVDN : V ⊓ D ≤ Subgroup.normalizer
       ((D ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) :=
-    L34FF.le_normalizer_inf_of_normalizes_both ((inf_le_left.trans le_sup_right).trans hXD)
+    le_normalizer_inf' ((inf_le_left.trans le_sup_right).trans hXD)
       ((inf_le_left.trans le_sup_right).trans hXCW)
   have hED : (D ⊓ Subgroup.centralizer (W : Set G)) ⊔ (V ⊓ D) ≤ D := sup_le inf_le_left inf_le_right
   have h1 : ((D ⊓ Subgroup.centralizer (W : Set G)) ⊔ (V ⊓ D)).relIndex D ∣

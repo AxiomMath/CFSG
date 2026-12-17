@@ -1,6 +1,9 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Lifts
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.FrameY
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.FusionDefs
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
@@ -113,7 +116,7 @@ theorem le_center_of_frame (G : Type) [Group G] [Finite G] {V H E : Subgroup G}
       show g⁻¹ * d₁ * g⁻¹⁻¹ = s
       rw [← hg]; group] at this
   have hd : ∀ i, d i * d i = 1 := fun i => hsq _ (hdD i)
-  have hRodd := OddCentral.odd_card_fusionOddCore Y
+  have hRodd := OddCoreLiftSC.odd_card_fusionOddCore Y
   by_contra hcen
   have hP : ∃ i, ∃ f ∈ fusionOddCore Y, d i * f ≠ f * d i := by
     by_contra hall
@@ -158,7 +161,7 @@ theorem le_center_of_frame (G : Type) [Group G] [Finite G] {V H E : Subgroup G}
   have hRc := comm_c_of_comm (R := fusionOddCore Y) hSi
   have hc := (s3_prime hZP hPodd hP' hmax hRodd hd hdc hcO hRc hLA hmove0).1
   have hc2 : (d 0 * d 1 * d 2) * (d 0 * d 1 * d 2) = 1 :=
-    mul_sq_eq_one (mul_sq_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
+    mul_mul_self_eq_one (mul_mul_self_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
       (by rw [mul_assoc, hdc 1 2, ← mul_assoc, hdc 0 2, mul_assoc])
   have hYR := exists_mul_centralizer hRodd hc2 hcO
   have hnt := invSet_nontrivial hZc hP' hPodd hd hdc ht hc hLA hmove0

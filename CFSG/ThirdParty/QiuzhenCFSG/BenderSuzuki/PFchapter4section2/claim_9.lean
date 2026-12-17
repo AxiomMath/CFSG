@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section2.claim_
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section1.claim_H3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section2.claim_5_a
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -468,22 +469,6 @@ private theorem claim_9_conjugation_calc_obligation
       rw [hx_mul]
       simp
 
-private theorem claim_9_sq_surjective_of_odd_card
-    {X : Type*} [Group X] [Finite X] (hXodd : Odd (Nat.card X)) :
-    Function.Surjective (fun x : X => x ^ 2) := by
-  intro x
-  have hxord_dvd : orderOf x ∣ Nat.card X := orderOf_dvd_natCard x
-  have hxord_odd : Odd (orderOf x) := hXodd.of_dvd_nat hxord_dvd
-  have hxord_coprime : Nat.Coprime 2 (orderOf x) := by
-    simpa using hxord_odd.coprime_two_left
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (x := x) (n := 2) hxord_coprime
-  refine ⟨x ^ m, ?_⟩
-  calc
-    (x ^ m) ^ 2 = x ^ (m * 2) := by rw [pow_mul]
-    _ = x ^ (2 * m) := by rw [Nat.mul_comm]
-    _ = (x ^ 2) ^ m := by rw [pow_mul]
-    _ = x := hm
-
 private theorem claim_9_K_square_root_obligation
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 KW : Subgroup G) (t s zeta : G) (f g h : G → G)
@@ -542,8 +527,8 @@ private theorem claim_9_K_square_root_obligation
   have _ := n
   have hsec2 := hsection3.1
   have hKodd : Odd (Nat.card K) :=
-    odd_of_card_dvd hsec2.hA.A1.D_odd (Subgroup.card_dvd_of_le hsec2.K_le_D)
-  rcases claim_9_sq_surjective_of_odd_card (X := K) hKodd ⟨k, hk⟩ with ⟨a, ha⟩
+    Odd.of_dvd_nat hsec2.hA.A1.D_odd (Subgroup.card_dvd_of_le hsec2.K_le_D)
+  rcases sq_surjective_of_odd_card (X := K) hKodd ⟨k, hk⟩ with ⟨a, ha⟩
   refine ⟨a, a.property, ?_⟩
   exact congrArg (fun x : K => (x : G)) ha
 

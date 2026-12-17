@@ -47,7 +47,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 
 public section
@@ -115,7 +114,7 @@ theorem l154_J_equiv_abstract {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [F
     obtain ⟨m, hm⟩ := hρΨ l
     have hqm : q₁ m = 1 := by rw [← hΘ l m hm]; exact hl
     have hmc : m ∈ Subgroup.center G₁ := hq₁k (MonoidHom.mem_ker.2 hqm)
-    refine mem_center_of_commutator_mem_center hperfJ fun j => ?_
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ fun j => ?_
     apply hρJker
     rw [MonoidHom.mem_ker, map_commutatorElement]
     obtain ⟨m', hm'⟩ := hρΨ j

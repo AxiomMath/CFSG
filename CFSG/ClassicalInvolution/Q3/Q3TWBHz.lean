@@ -26,8 +26,8 @@ theorem twinFrameHyp51zC_proved : TwinFrameHyp51zC := by
   have hc₁ : Q3T8.Generic.IsClassicalMember K z := isClassicalMember_of_twin hΩ hKΩ hzK
   have hc₂ : Q3T8.Generic.IsClassicalMember K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
   have hz1 : z ≠ 1 := hzK.ne_one
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hc₁.subnormal
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hc₂.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hc₁.subnormal
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hc₂.subnormal
   have hB : IsElemAbelian 2 (Subgroup.closure ({z, u, t} : Set G)) :=
     twinFrame_isElemAbelian hΩ hd
   have hzB : z ∈ Subgroup.closure ({z, u, t} : Set G) := Subgroup.subset_closure (by simp)

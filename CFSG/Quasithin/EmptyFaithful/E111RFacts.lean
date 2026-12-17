@@ -77,7 +77,7 @@ theorem card_le_of_isSz_socle {Z : Type} [Group Z] [Finite Z] {L : Subgroup Z}
   have hAL : A ≤ L := fun x hx => by
     have hx2 : x ^ 2 = 1 := hA.2 x hx
     exact SecE3.mem_of_pow_two_pow_eq_one hAS.centralizer_eq hOut (k := 1) (by simpa using hx2)
-  have hA' := SecE3.isElemAbelian_map e.toMonoidHom (SecE3.isElemAbelian_subgroupOf hA L)
+  have hA' := KC.FixBoundK.isElemAbelian_map e.toMonoidHom (CGT.T75I.isElemAbelian_comap_subtype hA L)
   have h1 : Nat.card ↥((A.subgroupOf L).map e.toMonoidHom) = Nat.card A := by
     rw [Subgroup.card_map_of_injective e.injective]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv
@@ -93,11 +93,11 @@ theorem autRankLe_of_isSz [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a
     refine ⟨CFSG.LieType.Ree.suzukiSElt a K 0 1, fun h1 => ?_, ?_⟩
     · rw [← CFSG.LieType.Ree.suzukiSElt_zero_zero hK', CFSG.LieType.Ree.suzukiSElt_inj] at h1
       exact one_ne_zero h1.2
-    · exact (SecE3.isElemAbelian_suzukiZ0 (a := a) hK').2 _
+    · exact (ShultStronglyClosedTI.SuzukiModel.isElemAbelian_suzukiZ0 (a := a) hK').2 _
         ((CFSG.LieType.Ree.mem_suzukiZ0_iff hK').2 ⟨1, rfl⟩)
   refine ⟨⟨e.symm y, fun h1 => hy1 (by simpa using congrArg e h1), by
     rw [← map_pow, hy2, map_one]⟩, autRank_bound_of_inn hnab fun B _ hAS A hA => ?_⟩
   exact card_le_of_isSz_socle hAS
-    (CFSG.SectionRank.suzukiModel_of_mulEquiv (SecB.generalizedFittingEquiv hnab B) h') hA
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (SecB.generalizedFittingEquiv hnab B) h') hA
 
 end CFSG.Quasithin.E2.E22N

@@ -141,7 +141,7 @@ private theorem ct_om_Refl3_toMatrix :
 
 private theorem ct_om_Refl_matrix (i : Fin 4) :
     (ct_om_Refl i : Module.End (ZMod 3) (Fin 4 → ZMod 3)) = Matrix.toLin' (ct_om_M i) := by
-  rw [← Matrix.toLin'_toMatrix' (ct_om_Refl i : Module.End (ZMod 3) (Fin 4 → ZMod 3))]
+  rw [Matrix.toLin'_apply', ← LinearMap.mulVecLin_toMatrix' (ct_om_Refl i : Module.End (ZMod 3) (Fin 4 → ZMod 3))]
   congr 1
   fin_cases i
   · exact ct_om_Refl0_toMatrix
@@ -167,8 +167,9 @@ private theorem ct_om_Refl_pow (i j : Fin 4) :
     ct_om_Refl_matrix i, ct_om_Refl_matrix j]
   have hprod : Matrix.toLin' (ct_om_M i) * Matrix.toLin' (ct_om_M j) =
       Matrix.toLin' (ct_om_M i * ct_om_M j) := by
-    rw [Matrix.toLin'_mul, Module.End.mul_eq_comp]
-  rw [hprod, ← Matrix.toLin'_pow, ct_om_M_pow i j, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_mul]
+  rw [hprod, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ct_om_M_pow i j, Matrix.mulVecLin_one]
 
 private theorem ct_om_S_pow (i j : Fin 4) :
     (ct_om_S i * ct_om_S j) ^ (CoxeterMatrix.F₄ i j) = 1 := by
@@ -201,7 +202,7 @@ private theorem ct_om_OrthRefl (i : Fin 4) :
 
 private theorem ct_om_Nondeg : f4ModelForm.Nondegenerate := by
   have : Invertible (2 : ZMod 3) := ct_om_I2
-  exact QuadraticMap.nondegenerate_weightedSumSquares (fun _ => isRegular_one)
+  exact QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr (fun _ => isRegular_one)
 
 private def ct_om_Act (i : Fin 4) (v : Fin 4 → ZMod 3) : Fin 4 → ZMod 3 :=
   Matrix.toLin' (ct_om_M i) v
@@ -430,7 +431,7 @@ theorem f4Model_isometric {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (Q : Q
     exact (squareClass_eq_zero_iff (∏ i, w4 i)).mpr hsq
   obtain ⟨eQH⟩ := hQ'.equivalent_hyperbolicPlane_prod_self hd hdiscr hiso
   have hQ0 : f4ModelForm.Nondegenerate :=
-    QuadraticMap.nondegenerate_weightedSumSquares (fun _ => isRegular_one)
+    QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr (fun _ => isRegular_one)
   have hMH : f4ModelForm.Equivalent
       ((hyperbolicPlane (ZMod 3)).prod (hyperbolicPlane (ZMod 3))) := by
     refine hQ0.equivalent_hyperbolicPlane_prod_self (by simp) ?_ ?_

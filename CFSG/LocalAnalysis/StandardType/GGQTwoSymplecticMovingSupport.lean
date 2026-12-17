@@ -66,7 +66,7 @@ theorem conj_mem_movingFactor_of_fix_fixed (hK : Nat.card K = 2) (a : StatedSp n
       change spEnd t (spEnd a⁻¹ w) - spEnd a⁻¹ w = 0
       rw [← mul_apply_eq_comp, ← spEnd_mul,
         show t * a⁻¹ = a⁻¹ * (a * t * a⁻¹) by group, spEnd_mul, mul_apply_eq_comp, hwfix, sub_self]
-    apply spEnd_injective' a⁻¹
+    apply LocalAnalysis.WeakClosure81.spUCited_spEnd_injective a⁻¹
     rw [← mul_apply_eq_comp, ← spEnd_mul,
       show a⁻¹ * (a * g * a⁻¹) = g * a⁻¹ by group, spEnd_mul, mul_apply_eq_comp]
     exact hfix _ hw₀

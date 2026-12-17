@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpHNComps
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -17,7 +18,7 @@ theorem not_isHNType_of_properFixedComponent_M
     (h : ProperFixedComponent σ P) : ¬ IsHNType (P ⧸ Open.fusionZStar P) :=
   not_isHNType_of_comps hna
     (fun σ hσ => oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree CatalogueU.sporadicOddCoreFree_M hna e) hσ)
+      (HarrisLit.N36.mulAut_oddCore_eq_bot CatalogueU.sporadicOddCoreFree_M hna e) hσ)
     (fun t ht K hK hc => by
       obtain ⟨h41, -⟩ := CatLeafProof.monsterLocalComponentsInput S hs ⟨e⟩ t ht K hK
       rw [hc] at h41

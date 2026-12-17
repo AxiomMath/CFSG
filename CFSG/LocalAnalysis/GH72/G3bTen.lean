@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseGen
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.GH72.DDAut
 public import CFSG.LocalAnalysis.GH72.G3bEight
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,7 +16,6 @@ namespace CFSG.GH72
 
 open Subgroup
 open MulAction
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm)
 open CFSG.CGT.Foote81L6.TStruct
 open scoped Pointwise
 
@@ -387,7 +388,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     intro x hx
     have hxsplit : x ∈ A₁ ⊔ A₂ := hAsplit ▸ hx
     obtain ⟨u, hu, v, hv, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hA₁A₂comm)).1 hxsplit
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hA₁A₂comm)).1 hxsplit
     have huA : u ∈ A := hAsplit ▸ Subgroup.mem_sup_left hu
     have hvA : v ∈ A := hAsplit ▸ Subgroup.mem_sup_right hv
     have hfv : f₁ * v * f₁⁻¹ = v := by
@@ -407,7 +408,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     intro x hx
     have hxsplit : x ∈ A₁ ⊔ A₂ := hAsplit ▸ hx
     obtain ⟨u, hu, v, hv, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hA₁A₂comm)).1 hxsplit
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hA₁A₂comm)).1 hxsplit
     have huA : u ∈ A := hAsplit ▸ Subgroup.mem_sup_left hu
     have hvA : v ∈ A := hAsplit ▸ Subgroup.mem_sup_right hv
     have hfu : f₂ * u * f₂⁻¹ = u := by
@@ -613,10 +614,10 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     rw [← map_mul, hmul, map_one]
   have hτ₁1 : τ₁ ≠ 1 := by
     intro h
-    exact hf₁C ((normalizerMonoidHom_eq_one_iff hf₁K).mp h)
+    exact hf₁C ((StandardType.normalizerMonoidHom_eq_one_iff hf₁K).mp h)
   have hτ₂1 : τ₂ ≠ 1 := by
     intro h
-    exact hf₂C ((normalizerMonoidHom_eq_one_iff hf₂K).mp h)
+    exact hf₂C ((StandardType.normalizerMonoidHom_eq_one_iff hf₂K).mp h)
   have hτcomm : τ₁ * τ₂ = τ₂ * τ₁ := by
     change φ ⟨f₁, hf₁K⟩ * φ ⟨f₂, hf₂K⟩ = φ ⟨f₂, hf₂K⟩ * φ ⟨f₁, hf₁K⟩
     have hmul : (⟨f₁, hf₁K⟩ : K) * ⟨f₂, hf₂K⟩ = ⟨f₂, hf₂K⟩ * ⟨f₁, hf₁K⟩ :=
@@ -686,9 +687,9 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
         exact (show Commute τ₁ τ₂ from hτcomm).zpow_zpow m n |>.eq
     obtain ⟨u, hu, v, hv, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 hy
-    rcases eq_one_or_eq_of_mem_zpowers hτ₁2 hu with hu1 | hu1 <;>
-      rcases eq_one_or_eq_of_mem_zpowers hτ₂2 hv with hv1 | hv1
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 hy
+    rcases mem_zpowers_involution hτ₁2 hu with hu1 | hu1 <;>
+      rcases mem_zpowers_involution hτ₂2 hv with hv1 | hv1
     · exact Or.inl (by simp [hu1, hv1])
     · exact Or.inr (Or.inr (Or.inl (by simp [hu1, hv1])))
     · exact Or.inr (Or.inl (by simp [hu1, hv1]))
@@ -855,7 +856,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     intro x hx
     have hxK : x ∈ K := Subgroup.centralizer_le_normalizer (A : Set G) hx
     have hxφ : φ ⟨x, hxK⟩ = 1 :=
-      (normalizerMonoidHom_eq_one_iff hxK).mpr hx
+      (StandardType.normalizerMonoidHom_eq_one_iff hxK).mpr hx
     refine Subgroup.mem_map.mpr ⟨⟨x, hxK⟩, ?_, rfl⟩
     change φ ⟨x, hxK⟩ ∈ Qbar.map L.subtype
     rw [hxφ]
@@ -916,7 +917,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     let σ : MulAut A := φ ⟨q, hqK⟩
     have hσ1 : σ ≠ 1 := by
       intro h
-      exact hqC ((normalizerMonoidHom_eq_one_iff hqK).mp h)
+      exact hqC ((StandardType.normalizerMonoidHom_eq_one_iff hqK).mp h)
     have hσmem : σ ∈ QbarAmb := by
       have hqsub : (⟨q, hqK⟩ : K) ∈ Q.subgroupOf K := hq
       rw [hQsub_eq] at hqsub
@@ -995,7 +996,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     intro τ hτ
     rw [hPsub_eq] at hτ
     obtain ⟨u, hu, v, hv, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm (fun u hu v hv => by
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute (fun u hu v hv => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
         exact (show Commute τ₁ τ₂ from hτcomm).zpow_zpow m n |>.eq))).1 hτ
@@ -1018,7 +1019,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     intro τ hτ
     rw [hPsub_eq] at hτ
     obtain ⟨u, hu, v, hv, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm (fun u hu v hv => by
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute (fun u hu v hv => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
         exact (show Commute τ₁ τ₂ from hτcomm).zpow_zpow m n |>.eq))).1 hτ
@@ -1208,10 +1209,10 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     exact Subgroup.mem_comap.mp hqsub
   have hσ₁1 : σ₁ ≠ 1 := by
     intro h
-    exact hu₁C ((normalizerMonoidHom_eq_one_iff (hQ_le_K hu₁Q)).mp h)
+    exact hu₁C ((StandardType.normalizerMonoidHom_eq_one_iff (hQ_le_K hu₁Q)).mp h)
   have hσ₂1 : σ₂ ≠ 1 := by
     intro h
-    exact hu₂C ((normalizerMonoidHom_eq_one_iff (hQ_le_K hu₂Q)).mp h)
+    exact hu₂C ((StandardType.normalizerMonoidHom_eq_one_iff (hQ_le_K hu₂Q)).mp h)
   have hQbarAmb_card9 : Nat.card QbarAmb = 9 := by
     rw [hQbarAmb_card', ← hQ_index_card, hQ9]
   have hσ₁odd : Odd (orderOf σ₁) :=
@@ -1255,7 +1256,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
       rw [← hL_decomp]
       exact MonoidHom.mem_range.mpr ⟨k', rfl⟩
     obtain ⟨qbar, hqbar, p, hp, hqp⟩ :=
-      (mem_sup_iff_of_le_normalizer (show Psub ≤
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (show Psub ≤
         Subgroup.normalizer (QbarAmb : Set (MulAut A)) from
           fun x hx => hQbarAmb_norm (hPsub_le_L hx))).1 hxdecomp
     have hQmap : (Q.subgroupOf K).map φ = QbarAmb := by
@@ -1333,7 +1334,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
       rw [← hL_decomp]
       exact MonoidHom.mem_range.mpr ⟨k', rfl⟩
     obtain ⟨qbar, hqbar, p, hp, hqp⟩ :=
-      (mem_sup_iff_of_le_normalizer (show Psub ≤
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (show Psub ≤
         Subgroup.normalizer (QbarAmb : Set (MulAut A)) from
           fun x hx => hQbarAmb_norm (hPsub_le_L hx))).1 hxdecomp
     have hQmap : (Q.subgroupOf K).map φ = QbarAmb := by

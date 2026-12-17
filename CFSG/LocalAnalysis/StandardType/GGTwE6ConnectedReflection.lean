@@ -28,6 +28,7 @@ public import CFSG.LieType.AlgebraicGroups.ClosedIdentityComponentFunctorial
 public import CFSG.LieType.AlgebraicGroups.FiniteNormalizerComponentAction
 public import CFSG.LieType.AlgebraicGroups.ConnectedMatrixCentralizer
 import CFSG.GroupTheory.OddKernelImage
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public noncomputable section
 namespace CFSG.StandardType.SCFourCover
@@ -89,7 +90,7 @@ theorem recipeActorModelEquiv_apply (a : A) (l : L') :
   have hc : rgrpConjAut hn hK σ hσ Fr hFr r (ε.symm (ψ l)) = ε.symm (ψ (a.1 l)) := by
     apply Subtype.ext
     apply baseChangeGL_injective (τ := Tag.E6) (algebraMap K Ω)
-    rw [baseChange_rgrpConjAut]
+    rw [E6ThreeModel.baseChange_rgrpConjAut]
     exact hact
   have h := rgrpRecipeAut_apply hn hK σ hσ Fr hFr ε r (ε.symm (ψ l))
   rwa [hc, ε.apply_symm_apply, ε.apply_symm_apply] at h
@@ -267,7 +268,7 @@ theorem negative_mem_full_connected_centralizer_of_actual_reflection
       hTB.1 hTB.2.1 hTB.2.2.1 hTB.2.2.2.1 hTB.2.2.2.2.1 hnt) hTB.2.2.2.2.2.1
   have hcardE : Nat.card E = 3 ^ 4 := (Nat.card_congr γ.toEquiv).symm.trans hcardA
   let φE := MulAut.congr γ φ
-  have hφE : GGIsReflection 3 φE := (F4AutRefl.ggIsReflection_congr_iff γ φ).mpr hφ
+  have hφE : GGIsReflection 3 φE := (ggIsReflection_congr_iff γ φ).mpr hφ
   let t := recipeMatrixHom (Ω := Ω) σ ε (ψ := ψ) g
   have htG : t ∈ adjointGroup .E6 Ω := ((TwistedDiag.mem_Rgrp _).mp
     (recipeMatrixHom_mem_Rgrp hn hK σ hσ Fr hFr ε g)).1

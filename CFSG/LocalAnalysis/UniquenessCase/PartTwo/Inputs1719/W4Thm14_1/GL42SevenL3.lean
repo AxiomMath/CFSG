@@ -13,6 +13,9 @@ import CFSG.Blueprint.SourceClassicalTransport
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.RankThree.PartOne.S11d.OutAbstract
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -37,7 +40,7 @@ private theorem apply_eq_self_of_card_eq_two {M : Subgroup (MulAut U)} {F : Subg
   have hmf1 : m f ≠ 1 := by
     intro h
     exact hf1 (by simpa using congrArg m.symm h)
-  exact CFSG.Quasithin.EmptyFaithfulMultiple.L15420.eq_of_card_eq_two hF hmf hf hmf1 hf1
+  exact LieType.Multipliers.L34Upper.eq_of_card_two hF hmf hf hmf1 hf1
 
 private theorem ker_quotHom_comp_inclusion_eq_bot (hU2 : ∀ u : U, u ^ 2 = 1)
     {M : Subgroup (MulAut U)} (hO2 : O2Trivial M) {F : Subgroup U}
@@ -100,7 +103,7 @@ private theorem false_of_card_eq_seven_or_twentyOne (h16 : Nat.card U = 16)
         rw [hZcard, h21] at h
         omega
       exact Subgroup.normal_of_index_eq_minFac_card (by rw [hidx, h21]; norm_num)
-  have hstabV : g ∈ stabSub V := CFSG.Quasithin.SmithD37.mem_stabSub_of_maps hgV
+  have hstabV : g ∈ stabSub V := RonanH163.mem_stabSub_of_forward hgV
   have hstable : StableUnder M V := by
     intro m hm v hv
     let mM : ↥M := ⟨m, hm⟩
@@ -154,7 +157,7 @@ theorem nonempty_mulEquiv_GL32 (hU2 : ∀ u : U, u ^ 2 = 1) (h16 : Nat.card U = 
     induction u using QuotientGroup.induction_on with
     | H v => rw [← QuotientGroup.mk_pow, hU2 v, QuotientGroup.mk_one]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e₀⟩ := CFSG.Sporadic.RuSchreier.ru_nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := U ⧸ F) (fun a b => mul_comm a b) hU2q (n := 3) (by rw [hcardQ]; norm_num)
   let e : MulAut (U ⧸ F) ≃* GL (Fin 3) (ZMod 2) :=
     (MulAut.congr e₀).trans (CFSG.Sporadic.RuSchreier.ruMulAutEquivGL (p := 2) 3)

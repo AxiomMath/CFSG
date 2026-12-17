@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQS1345B
 public import CFSG.Quasithin.H13.U3S1343
 public import CFSG.Quasithin.H13.U3S134Defs
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -21,7 +22,7 @@ theorem cZL_K_eq_bot (S : A6.Setting134 G T L V) {K : Subgroup G}
   by_contra hD
   set D := quasithinOmegaOneCenter T ⊓ centralizer (L : Set G) ⊓ centralizer (K : Set G)
     with hDdef
-  have hDT : D ≤ T := (inf_le_left.trans inf_le_left).trans (U3.s134_Z_le_center T |>.trans
+  have hDT : D ≤ T := (inf_le_left.trans inf_le_left).trans (SzF53B2.B2Base.zb_le_S T |>.trans
     inf_le_left)
   have hD2 : IsPGroup 2 D := S.h13.sylow.1.to_le hDT
   have hloc : IsTwoLocal (normalizer (D : Set G)) := ⟨D, hD, hD2, rfl⟩
@@ -29,8 +30,8 @@ theorem cZL_K_eq_bot (S : A6.Setting134 G T L V) {K : Subgroup G}
     fun hX => (le_centralizer_iff.mp hX).trans (centralizer_le_normalizer _)
   have hLTD : L ⊔ T ≤ normalizer (D : Set G) := by
     refine sup_le (hDC (inf_le_left.trans inf_le_right)) (hDC ?_)
-    exact (inf_le_left.trans inf_le_left).trans ((U3.s134_Z_le_center T).trans inf_le_right)
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    exact (inf_le_left.trans inf_le_left).trans ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'M := S.uniqueM.2 M' ⟨hM', hLTD.trans hle⟩
   exact hKM ((hDC inf_le_right).trans (hM'M ▸ hle))
 
@@ -80,7 +81,7 @@ theorem b51Part1_K (h56 : AsB56) (S : A6.Setting134 G T L V) {K : Subgroup G}
         (autOn K (reducedAggregate (K ⊔ T))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set W := reducedAggregate (K ⊔ T) with hWdef
-  have hred : IsTwoReducedIn (K ⊔ T) W := twoReduced_R2 (K ⊔ T)
+  have hred : IsTwoReducedIn (K ⊔ T) W := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hWe : IsElemAbelian 2 W := hred.2.2.1
   have hWc : IsMulCommutative ↥W := hWe.1
   refine ⟨hWc, ?_⟩

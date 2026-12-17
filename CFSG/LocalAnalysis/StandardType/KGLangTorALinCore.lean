@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.StandardType.GGPGLToralityMain
 import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeATorus
 import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeAFrame
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,28 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
-
-private theorem kgLangTorALinCoreAux_toGL_map {d : ℕ} {F F' : Type} [Field F] [Field F']
-    (f : F →+* F') (g : Matrix.SpecialLinearGroup (Fin d) F) :
-    (Matrix.SpecialLinearGroup.toGL (Matrix.SpecialLinearGroup.map f g) : GL (Fin d) F') =
-      Matrix.GeneralLinearGroup.map f (Matrix.SpecialLinearGroup.toGL g) := Units.ext rfl
-
-private theorem kgLangTorALinCoreAux_map_slConjugation {d : ℕ} {F : Type} [Field F]
-    (σ : F ≃+* F) (A : GL (Fin d) F) (g : Matrix.SpecialLinearGroup (Fin d) F) :
-    Matrix.SpecialLinearGroup.map σ.toRingHom
-        (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d F A g) =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d F
-        (Matrix.GeneralLinearGroup.map (σ : F →+* F) A)
-        (Matrix.SpecialLinearGroup.map σ.toRingHom g) := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  conv_lhs =>
-    rw [kgLangTorALinCoreAux_toGL_map,
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-      map_mul, map_mul, map_inv]
-  conv_rhs =>
-    rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-      kgLangTorALinCoreAux_toGL_map]
-  rfl
 
 private theorem kgLangTorALinCoreAux_isDiag_map {d : ℕ} {F F' : Type} [Field F] [Field F']
     (f : F →+* F') {M : Matrix (Fin d) (Fin d) F} (hM : M.IsDiag) :
@@ -81,7 +61,7 @@ theorem kgLangTorA_lin_core_split {d n p : ℕ} {F : Type} [Field F] [Finite F] 
     obtain ⟨k, hk⟩ := hpdvdn
     rw [hq₀, hk, Nat.mul_div_right k hp.pos, ← pow_mul, mul_comm]
   have hpq0 : p ∣ q₀ - 1 := by
-    apply NbrLangTypeA.dvd_sub_one_of_dvd_pow_sub_one hp hq₀1
+    apply dvd_sub_one_of_dvd_pow_sub_one hp hq₀1
     rwa [← h2np]
   have hpF₀ : p ∣ Nat.card (semilinearFixedSubfield σ) - 1 := by
     rw [hF0q]

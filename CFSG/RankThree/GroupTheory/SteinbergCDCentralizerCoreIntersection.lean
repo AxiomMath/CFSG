@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.RankThree.PGroups.SolvableFittingSelfCentralizing
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,16 +18,6 @@ theorem mem_iff_smul_mem_of_characteristic {B K : Type*} [Group B] [Group K]
   have h := Subgroup.characteristic_iff_comap_eq.mp hN (MulDistribMulAction.toMulAut B K a)
   have h2 : x ∈ N.comap (MulDistribMulAction.toMulAut B K a).toMonoidHom ↔ x ∈ N := by rw [h]
   exact h2.symm
-
-theorem eq_one_of_mem_of_isPGroup_of_coprime {G : Type*} [Group G] {r : ℕ} {P L : Subgroup G}
-    (hP : IsPGroup r P) (hL : Nat.Coprime r (Nat.card L)) {x : G} (hxP : x ∈ P) (hxL : x ∈ L) :
-    x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have h1 : orderOf x ∣ r ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  rw [← orderOf_eq_one_iff]
-  exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 (hL.pow_left k))
-    (Subgroup.orderOf_dvd_natCard L hxL)
 
 theorem exists_smul_eq_self_of_inv_mul_smul_mem {p : ℕ} [Fact p.Prime] {B K : Type*} [Group B]
     [Finite B] [Group K] [Finite K] [MulDistribMulAction B K] (hBp : IsPGroup p B)
@@ -113,7 +104,7 @@ theorem iInf_pCore_fixedPoint_eq_bot_of_pCore_eq_bot {p r : ℕ} [Fact p.Prime] 
         (pCore r (fixedPointSubgroup (zpowers b) K)).map
           (fixedPointSubgroup (zpowers b) K).subtype := ⟨_, hc1, rfl⟩
     have hc : y * (x' : K) * y⁻¹ * (x' : K)⁻¹ = 1 :=
-      eq_one_of_mem_of_isPGroup_of_coprime (pCore_isPGroup.map _) hLcop hc1' hc2
+      eq_one_of_mem_of_mem_of_coprime (pCore_isPGroup.map _) hLcop hc1' hc2
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hc
     exact hc.symm
   have hLinv : ∀ (a : B) (x : K), x ∈ L ↔ a • x ∈ L :=
@@ -147,7 +138,7 @@ theorem iInf_pCore_fixedPoint_eq_bot_of_pCore_eq_bot {p r : ℕ} [Fact p.Prime] 
   have hxO := iInf₂_le (f := fun (b : B) (_ : b ≠ 1) =>
     (pCore r (fixedPointSubgroup (zpowers b) K)).map
       (fixedPointSubgroup (zpowers b) K).subtype) b₀ hb₀ hx
-  exact eq_one_of_mem_of_isPGroup_of_coprime (pCore_isPGroup.map _) hLcop hxO (hXL hx)
+  exact eq_one_of_mem_of_mem_of_coprime (pCore_isPGroup.map _) hLcop hxO (hXL hx)
 
 theorem coprime_solvable_centralizer_core_intersection {p r : ℕ} [Fact p.Prime] (hr : r.Prime)
     {B K : Type*} [Group B] [Finite B] [IsElementaryAbelian p B] [Group K] [Finite K]

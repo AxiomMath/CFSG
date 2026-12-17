@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,36 +11,13 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630
 
 open CFSG.Open Subgroup
 
-theorem prime_eq_two_three_or_five {q : ℕ} (hq : q.Prime) (h : q ∣ 720) :
-    q = 2 ∨ q = 3 ∨ q = 5 := by
-  have h' : q ∣ 2 ^ 4 * 3 ^ 2 * 5 := by
-    norm_num
-    exact h
-  rcases (Nat.Prime.dvd_mul hq).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hq).mp h1 with h2 | h2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp
-        (hq.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h1))
-
-theorem card_perm_fin_six : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem card_dvd_of_isInvolvedIn {H : Type} [Group H]
     (hH : IsInvolvedIn H (Equiv.Perm (Fin 6))) : Nat.card H ∣ 720 := by
   have hH' : ∃ (A : Subgroup (Equiv.Perm (Fin 6))) (N : Subgroup A) (_ : N.Normal),
       Nonempty ((A ⧸ N) ≃* H) := hH
   obtain ⟨A, N, _, ⟨e⟩⟩ := hH'
-  rw [← card_perm_fin_six, ← Nat.card_congr e.toEquiv]
+  rw [← card_perm_six, ← Nat.card_congr e.toEquiv]
   exact (Subgroup.card_quotient_dvd_card N).trans (Subgroup.card_subgroup_dvd_card A)
-
-theorem pow_fixes {E : Type} [Group E] {δ : MulAut E} {a : E} (h : δ a = a) (n : ℕ) :
-    (δ ^ n) a = a := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, h, ih]
 
 theorem scalar_eq_one {E : Type} [Group E] {f : ℕ} (hf : f.Prime) (hexp : ∀ e : E, e ^ f = 1)
     (g : MulAut E) {k : ℕ} (hk : ∀ e : E, g e = e ^ k) {a : E} (ha1 : a ≠ 1) (hga : g a = a) :
@@ -90,7 +70,7 @@ theorem two_pow_mem_ker_of_fixed {Γ : Type} [Group Γ] [Finite Γ] {E : Type} [
     have hord : orderOf (((ψ g) ^ (2 ^ k)) ^ (m / q)) = q := by
       rw [orderOf_pow_of_dvd hqpos (by rw [hβ]; exact hqdiv), hβ, Nat.div_div_self hqm hm0]
     have hfixβ : (((ψ g) ^ (2 ^ k)) ^ (m / q)) a = a :=
-      pow_fixes (pow_fixes hga (2 ^ k)) (m / q)
+      HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed (HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hga (2 ^ k)) (m / q)
     have hmap : ψ (g ^ (2 ^ k * (m / q))) = ((ψ g) ^ (2 ^ k)) ^ (m / q) := by
       rw [map_pow, pow_mul]
     have hg' : orderOf (ψ (g ^ (2 ^ k * (m / q)))) = q := by

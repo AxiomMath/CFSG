@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L58C
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -33,7 +36,7 @@ theorem mem_S_of_commute_t_of_lemmas (hD : Foote5AutData 𝕊 Lin)
     have h2 : y ∈ Sst := mem_inf.mpr ⟨hyT, mem_centralizer_singleton_iff.mpr hyt⟩
     rwa [← h1] at h2
   obtain ⟨s, hsSst, hsS, hsN⟩ :=
-    exists_mem_normalizer_not_mem_of_lt (h.sylT.isPGroup.to_le inf_le_left) hSS
+    exists_mem_normalizer_of_lt (h.sylT.isPGroup.to_le inf_le_left) hSS
   have hsT := (mem_inf.mp hsSst).1
   have hst : s * t = t * s := mem_centralizer_singleton_iff.mp (mem_inf.mp hsSst).2
   have hsQ := h.not_mem_normalizer_Q hsT hsS
@@ -41,7 +44,7 @@ theorem mem_S_of_commute_t_of_lemmas (hD : Foote5AutData 𝕊 Lin)
   have hQsR : conjugate Q s ⊓ (S ⊓ L) = ⊥ := by
     by_contra hne
     have hSN : S ≤ normalizer ((conjugate Q s ⊓ (S ⊓ L) : Subgroup G) : Set G) :=
-      le_normalizer_of_conj_mem fun g hg w hw => mem_inf.mpr
+      le_normalizer_of_conj fun g hg w hw => mem_inf.mpr
         ⟨h.conj_mem_conjugate_Q hsN hg (mem_inf.mp hw).1, h.conj_mem_R hg (mem_inf.mp hw).2⟩
     obtain ⟨u, huN, hu2, huS⟩ :=
       exists_involution_center h.isPGroup_S (inf_le_left.trans hQsS) hSN hne
@@ -50,7 +53,7 @@ theorem mem_S_of_commute_t_of_lemmas (hD : Foote5AutData 𝕊 Lin)
     · rw [h1, orderOf_one] at hu2
       omega
     · apply h.t_not_mem_Q
-      have h2 := mem_conjugate_iff.mp (h1 ▸ (mem_inf.mp huN).1 : t ∈ conjugate Q s)
+      have h2 := SolAltLit.mem_conjugate_iff_conj.mp (h1 ▸ (mem_inf.mp huN).1 : t ∈ conjugate Q s)
       rwa [hst, mul_inv_cancel_right] at h2
   have hcent : ∀ a ∈ conjugate Q s, ∀ r ∈ S ⊓ L, a * r = r * a := by
     intro a ha r hr
@@ -64,7 +67,7 @@ theorem mem_S_of_commute_t_of_lemmas (hD : Foote5AutData 𝕊 Lin)
       _ = r * a := by rw [h1, one_mul]
   obtain ⟨q, hq, hqq⟩ := h.exists_mul_self_ne_one_Q hQ
   have hq' : s⁻¹ * q * s ∈ conjugate Q s := by
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     group
     exact hq
   have hPN : conjugate Q s ≤ normalizer (L : Set G) := hQsS.trans h.S_le
@@ -80,7 +83,7 @@ theorem mem_S_of_commute_t_of_lemmas (hD : Foote5AutData 𝕊 Lin)
     exact hsq
   have h2 : s⁻¹ * q * s * (s⁻¹ * q * s) ∈ Q ⊓ conjugate Q s :=
     mem_inf.mpr ⟨h1, mul_mem hq' hq'⟩
-  rw [h.inf_conjugate_Q_eq_bot_of_ne hsT (fun h3 => hsQ (mem_normalizer_of_conjugate_eq h3)),
+  rw [h.inf_conjugate_Q_eq_bot_of_ne hsT (fun h3 => hsQ (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h3)),
     mem_bot] at h2
   apply hqq
   calc q * q = s * (s⁻¹ * q * s * (s⁻¹ * q * s)) * s⁻¹ := by group

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183Abs3
 import CFSG.LocalAnalysis.WeakClosure81.W183K3Quasi
 import CFSG.SignalizerFunctorTheorem.Quadratic.Invariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,16 +17,6 @@ namespace Assumption131
 
 variable {G : Subgroup (LGL 2 V)} {Γ : Set (Subgroup (LGL 2 V))}
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V} {i : ℕ}
-
-private theorem w183k3_self_mul_eq_one_comm {Q : Type*} [Group Q] {X : Subgroup Q}
-    (hel : ∀ x ∈ X, x * x = 1) : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
-  intro x hx y hy
-  have hxy : (x * y) * (x * y) = 1 := hel (x * y) (X.mul_mem hx hy)
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hel x hx)
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hel y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hxinv, hyinv]
 
 theorem exists_three_members_quasi (h : Assumption131 G Γ VA i)
     {L₁ L₂ X₁ X₂ D₀ : Subgroup (LGL 2 V)}
@@ -44,7 +35,7 @@ theorem exists_three_members_quasi (h : Assumption131 G Γ VA i)
   classical
   obtain ⟨a, b, ha, hb, ha1, hb1, hab, hXchar, hna, hnb⟩ :=
     w183_exists_klein_basis hX₁c hX₁sq hnX hfpf
-  have hcommX₁ : ∀ x ∈ X₁, ∀ y ∈ X₁, x * y = y * x := w183k3_self_mul_eq_one_comm hX₁sq
+  have hcommX₁ : ∀ x ∈ X₁, ∀ y ∈ X₁, x * y = y * x := comm_of_sq_one hX₁sq
   have hX₁0 : X₁ ≠ ⊥ := by
     intro hb0
     rw [hb0, Subgroup.card_bot] at hX₁c

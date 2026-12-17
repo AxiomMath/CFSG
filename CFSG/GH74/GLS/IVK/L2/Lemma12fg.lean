@@ -166,15 +166,6 @@ theorem inn_involutions_conj (h : L2Field F) {x y : MulAut K} (hx : x ∈ innAut
   rw [← map_inv, ← map_mul, ← map_mul, h1]
 
 omit [Finite K] in
-theorem innDiagHom_toPGL (k : K) :
-    innDiagHom e (Matrix.ProjectiveSpecialLinearGroup.toPGL (toPSL e k)) = MulAut.conj k := by
-  ext x
-  apply (toPSL e).injective
-  apply Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
-  rw [toPGL_toPSL_innDiagHom]
-  simp [MulAut.conj_apply]
-
-omit [Finite K] in
 theorem innDiagHom_mem_innAut_iff (A : PGL2 F) :
     innDiagHom e A ∈ innAut K ↔
       A ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by

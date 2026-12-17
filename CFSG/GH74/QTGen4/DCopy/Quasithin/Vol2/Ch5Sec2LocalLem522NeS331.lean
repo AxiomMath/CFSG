@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522BotS331
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 namespace CFSG.Quasithin.H13
@@ -29,14 +30,14 @@ theorem T_le_normalizer_sDp_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h331 :
     T ≤ Subgroup.normalizer ((Dp ⊔ sec52S M H : Subgroup G) : Set G) := by
   obtain ⟨-, hTS, -⟩ := hyp.S_facts_F4 h510 h331 hR
   rw [← hyp.sup_Y_eq_F4 h510 h331 hR]
-  exact le_normalizer_sup_of_le_of_le (hyp.T_le_normalizer_Y hF) hTS
+  exact Ch4.CentK.le_normalizer_sup_centKU5 (hyp.T_le_normalizer_Y hF) hTS
 
 theorem B_le_normalizer_sDp_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4)
     (hR : L2RankOneSylowFact) :
     B ≤ Subgroup.normalizer ((Dp ⊔ sec52S M H : Subgroup G) : Set G) := by
   obtain ⟨-, -, hBS, -⟩ := hyp.S_facts_F4 h510 h331 hR
   rw [← hyp.sup_Y_eq_F4 h510 h331 hR]
-  exact le_normalizer_sup_of_le_of_le (hyp.B_le_normalizer_Y_F4 hF h510 h331 hR) hBS
+  exact Ch4.CentK.le_normalizer_sup_centKU5 (hyp.B_le_normalizer_Y_F4 hF h510 h331 hR) hBS
 
 theorem le_normalizer_G0_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4)
     (hR : L2RankOneSylowFact) (hLie : Stmt5_2_L2Lie_F4) :
@@ -45,9 +46,9 @@ theorem le_normalizer_G0_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h331 : St
   have e : Dp ⊔ (L₂ ⊔ sec52S M H) = (Dp ⊔ sec52S M H) ⊔ L₂ := by
     rw [sup_comm L₂, ← sup_assoc, sup_comm _ L₂, ← sup_assoc, sup_comm L₂ Dp]
   rw [e]
-  exact sup_le (le_normalizer_sup_of_le_of_le
+  exact sup_le (Ch4.CentK.le_normalizer_sup_centKU5
       (inf_le_left.trans (hyp.T_le_normalizer_sDp_F4 hF h510 h331 hR)) inf_le_right)
-    (le_normalizer_sup_of_le_of_le (hyp.B_le_normalizer_sDp_F4 hF h510 h331 hR)
+    (Ch4.CentK.le_normalizer_sup_centKU5 (hyp.B_le_normalizer_sDp_F4 hF h510 h331 hR)
       (hyp.B_le_normalizer_L2_F4 h510 h331 hR hLie))
 
 theorem Dp_not_le_normalizer_L2_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4)

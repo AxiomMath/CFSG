@@ -303,7 +303,7 @@ theorem s17_exists_conj_not_le_cTilde_of_add_lt (D : Data G) (hx : DataExt D)
       have hupre : u ∈ preCTilde V₀ V (conjSubgroup V g) hV.isElemAbelian := by
         rw [mem_preCTilde_iff hV.isElemAbelian hAst hu]
         intro d hd
-        have h1 := (FourteenTwo.mem_cTilde_iff_comm.1 (hAC hd)).2.2 u hu
+        have h1 := (c23ne_mem_cTilde_iff.1 (hAC hd)).2.2 u hu
         have h2 : ⁅u, d⁆ = (d * u * d⁻¹ * u⁻¹)⁻¹ := by
           rw [commutatorElement_def]; group
         rw [h2]
@@ -343,7 +343,7 @@ theorem s17_exists_conj_not_le_cTilde_of_add_lt (D : Data G) (hx : DataExt D)
   have hU : InCalU D.M (D.M ⊓ normalizer (E3.wClos V 0 D.T : Set G)) :=
     InCalU.mono D.maxLocal (hs.v1 Q ((CFSG.ABGLocalTools.isSylowOf_iff (p := 2)).2 hSyl))
       (inf_le_inf_left D.M hNQ) inf_le_left
-  have hVT : V ≤ D.T := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22p_le_T_of_inCalV D
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D
     hV.inCalV
   have hVW : V ≤ E3.wClos V 0 D.T :=
     E3.le_wClos ⟨hVT, 1, by rw [conjSubgroup_one], by
@@ -723,7 +723,7 @@ theorem uc2_17_39_case_succ (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
         exact h0 ((CFSG.Quasithin.rk_eq_zero_iff_of_isPGroup hP.elemAbelian₀.isPGroup).1 hz)
       omega
     have hcard : Nat.card ↥(conjSubgroup V₀ g) = 2 := by
-      rw [E3.card_conjSubgroup,
+      rw [S153E.card_conjSubgroup153,
         CFSG.Quasithin.card_eq_two_pow_of_isPGroup hP.elemAbelian₀.isPGroup, hrk0]
       norm_num
     have hsub : Subgroup.zpowers ⁅a, u⁆ ≤ conjSubgroup V₀ g := Subgroup.zpowers_le.2 hcommV₀g

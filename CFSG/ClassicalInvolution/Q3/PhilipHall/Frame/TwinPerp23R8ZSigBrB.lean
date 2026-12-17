@@ -72,8 +72,8 @@ theorem exists_three_of_twinE4 (mv : E4ModelMove) (F : LemL.Q8Pre G Φ) {K : Sub
   let e : (G ⧸ f.ker) ≃* Q := QuotientGroup.quotientKerEquivOfSurjective f hfs
   have hMq : CFSG.Blueprint.LieModel (G ⧸ f.ker) .PSp 3 2 1 ∨
       CFSG.Blueprint.LieModel (G ⧸ f.ker) .POmegaPlus 4 2 1 :=
-    hM.imp (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-      (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    hM.imp (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
+      (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
   have hnab := TwinDisc.ExitE4.exists_noncomm F.hyp F.two hK
   have hinvK : IsUniqueInvolution (K.map (QuotientGroup.mk' f.ker)) (QuotientGroup.mk' f.ker t) :=
     AscQuot.isUniqueInvolution_map_mk (hmeet K hK) ht

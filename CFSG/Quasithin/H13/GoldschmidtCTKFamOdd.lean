@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.GoldschmidtCTKFamCore
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamEA
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamOddLift
 public import CFSG.GH74.SmallRanks.PSL
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 
 public section
 
@@ -60,7 +62,7 @@ theorem false_of_model_gl3 {S : Type} [Group S] [Finite S] {K : Type} [Field K] 
     rw [hker]
     exact odd_card_scalars H hdet
   obtain ⟨P, hsq, hcomm, hP⟩ := exists_elemAbelian_of_odd_ker ψ hψ hodd
-    (V := V) hV.2 fun a ha b hb => mul_comm_of_isElemAbelian hV ha hb
+    (V := V) hV.2 fun a ha b hb => QuasithinUnique.Lin2.IsElemAbelian.comm hV ha hb
   let P' : Subgroup (GL (Fin 3) K) := P.map H.subtype
   have hP'card : Nat.card P' = 16 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, hP, hV16]
@@ -75,17 +77,6 @@ theorem false_of_model_gl3 {S : Type} [Group S] [Finite S] {K : Type} [Field K] 
       exact congrArg Subtype.val (hcomm y hy z hz))
   rw [hP'card] at hle
   norm_num at hle
-
-theorem two_ne_zero_of_odd_card {K : Type} [Field K] [Finite K] (h : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 := by
-  intro h2
-  have h1 : addOrderOf (1 : K) ∣ 2 := addOrderOf_dvd_of_nsmul_eq_zero (by simpa using h2)
-  have h3 : addOrderOf (1 : K) ∣ Nat.card K := addOrderOf_dvd_natCard 1
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h4 | h4
-  · rw [AddMonoid.addOrderOf_eq_one_iff] at h4
-    exact one_ne_zero h4
-  · rw [h4] at h3
-    exact (Nat.not_even_iff_odd.2 h) (even_iff_two_dvd.2 h3)
 
 theorem four_le_twoRank {S : Type} [Group S] [Finite S] {V : Subgroup S}
     (hV : CFSG.Open.IsElemAbelian 2 V) (hV16 : Nat.card V = 16) : 4 ≤ CFSG.Open.twoRank S := by
@@ -107,13 +98,13 @@ theorem not_core_odd {S : Type} [Group S] [Finite S] (hS : SQTKOddFam S) :
     have hodd : Odd (Nat.card F) := by
       rw [hF]
       exact hpodd.pow
-    exact false_of_model_gl3 (two_ne_zero_of_odd_card hodd) (StatedSL 3 F)
+    exact false_of_model_gl3 (two_ne_zero_of_odd_card' hodd) (StatedSL 3 F)
       (fun A hA => det_eq_one_of_mem_statedSL 3 F hA) e hel hV16
   · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hm
     have hodd : Odd (Nat.card F) := by
       rw [hF]
       exact (hpodd.pow).pow
-    exact false_of_model_gl3 (two_ne_zero_of_odd_card hodd) (StatedSU 3 (p ^ 1) F)
+    exact false_of_model_gl3 (two_ne_zero_of_odd_card' hodd) (StatedSU 3 (p ^ 1) F)
       (fun A hA => det_eq_one_of_mem_statedSU 3 (p ^ 1) F hA) e hel hV16
 
 theorem exclA5BlockFor_odd : ExclA5BlockFor fun S _ => SQTKOddFam S :=

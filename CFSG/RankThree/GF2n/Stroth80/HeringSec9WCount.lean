@@ -29,9 +29,9 @@ theorem relIndex_X_LB {t : G} {X Y : Subgroup G} (hsplit : Split95 M Q Z B t X Y
     · exact hLsplit.le.trans (sup_le (inf_le_right.trans le_sup_right) le_sup_left)
     · exact (inf_le_left.trans le_sup_left)
   have h1 : X.relIndex (LB M Q B ⊔ X) = X.relIndex (LB M Q B) :=
-    relIndex_sup_right_of_le_normalizer hLN
+    Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hLN
   have h2 : X.relIndex ((LB M Q B ⊓ Y) ⊔ X) = X.relIndex (LB M Q B ⊓ Y) :=
-    relIndex_sup_right_of_le_normalizer hSN
+    Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hSN
   have h3 : X.relIndex (LB M Q B ⊓ Y) = Q.relIndex (LB M Q B ⊓ Y) := by
     unfold Subgroup.relIndex
     congr 1
@@ -117,7 +117,7 @@ theorem exists_swap_point (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
     have := hc.hyp.q4
     omega
   have hWcard : Nat.card Z ^ 3 ≤ Nat.card W' := by
-    rw [hW', card_conjSubgroup]
+    rw [hW', natCard_conjSubgroup]
     exact card_inf_centralizer_ge hc hF hU₁Q hU₁
   have hW'mem : ∀ x ∈ W', g * x * g⁻¹ ∈ W := by
     intro x hx
@@ -144,7 +144,7 @@ theorem exists_swap_point (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
       simpa [mul_assoc] using hdZ
     calc Nat.card ↥(W' ⊓ (LB M Q B ⊓ X) ⊓ Q) ≤ Nat.card ↥(conjSubgroup g⁻¹ Z) :=
         Subgroup.card_le_of_le hle
-      _ = Nat.card Z := card_conjSubgroup _ _
+      _ = Nat.card Z := natCard_conjSubgroup _ _
   obtain ⟨x, ⟨hxW', hxLX⟩, hxQ⟩ := exists_mem_not_mem_of_card hq hWcard hW'L hidx hcap
   have hxW := hW'mem x hxW'
   refine ⟨g * x * g⁻¹, hxW.1, hxW.2, ?_, ?_⟩

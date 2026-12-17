@@ -8,6 +8,10 @@ import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ2
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LangQuasisimpleOfNotSmallSolv
 import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsExcToral
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,30 +22,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141f
 
 section GroupTheory
-
-theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have h := (hAB a' ha' b hb).eq
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h := (hAB a ha b hb).eq
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [h] }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
 
 theorem commute_of_mem_iSup_iSup {G : Type*} [Group G] {ι : Type*} (A : ι → Subgroup G)
     (s t : Set ι) (h : ∀ i ∈ s, ∀ j ∈ t, ∀ x ∈ A i, ∀ y ∈ A j, Commute x y) :
@@ -80,7 +60,7 @@ theorem exists_mul_of_mem_iSup {G : Type*} [Group G] {ι : Type*} (A : ι → Su
       exact le_sup_left
     · exact le_sup_of_le_right
         (le_iSup₂_of_le (f := fun j (_ : j ∈ {j | j ≠ i₀}) => A j) i hi le_rfl)
-  obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup_of_commute hcB (hle hg)
+  obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_eq_of_mem_sup_of_commute hcB (hle hg)
   exact ⟨x, hx, y, fun z hz => (hcB z hz y hy).symm, hxy⟩
 
 theorem exists_odd_pow_eq_one_of_no_two {G : Type*} [Group G] (Z : Subgroup G) [Finite Z]
@@ -163,7 +143,7 @@ theorem mem_iSup_small {G : Type*} [Group G] {ι : Type*} [Fintype ι] (A N : ι
         le_rfl)
     · exact le_sup_of_le_right (le_iSup₂_of_le (f := fun i (_ : i ∈ {i | ¬ small i}) => A i) i hi
         le_rfl)
-  obtain ⟨b, hb, c, hc, hbc⟩ := exists_mul_of_mem_sup_of_commute hBC (hle hg)
+  obtain ⟨b, hb, c, hc, hbc⟩ := exists_mul_eq_of_mem_sup_of_commute hBC (hle hg)
   have hcc : ∀ i, ¬ small i → ∀ x ∈ N i, Commute c x := by
     intro i hi x hx
     have hxC : x ∈ C :=
@@ -318,18 +298,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256j
 
-private theorem exists_unit_sq_ne_one_algClosed {L : Type} [Field L] [IsAlgClosed L] :
-    ∃ u : Lˣ, u ^ 2 ≠ 1 := by
-  classical
-  obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
-  have hc0 : c ≠ 0 := fun h => hc (by simp [h])
-  refine ⟨Units.mk0 c hc0, fun h => hc ?_⟩
-  have h2 : c ^ 2 = 1 := by simpa using congrArg (fun x : Lˣ => (x : L)) h
-  have h3 : (c - 1) * (c + 1) = 0 := by linear_combination h2
-  rcases mul_eq_zero.1 h3 with h | h
-  · simp [sub_eq_zero.1 h]
-  · simp [eq_neg_of_add_eq_zero_left h]
-
 private theorem two_lt_ncard_of_ne_two {τ : Tag} {M : Type} [CommGroup M]
     (χ : Multiplicative (Fin τ.rank → ℤ) →* M) (i : KernelComponent χ)
     (h : (componentRoots χ i).ncard ≠ 2) : 2 < (componentRoots χ i).ncard := by
@@ -462,7 +430,7 @@ private theorem compCharElem_inner_of_perf {τ : Tag} {K : Type} [Field K] [Fini
     obtain ⟨Nt, hNt, hlN⟩ := exists_coprime_pow_eq_one_algClosure Nat.prime_two hK2 l
     have htN : t ^ Nt = 1 := by
       rw [hl]
-      exact rootDiagUnit_pow_eq_one_of_forall hlN
+      exact HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN
     have hvC : v ∈ CQ σ i := by
       rw [hvtx]
       exact mem_of_charElem_of_mul htN' htN hNt hx (by rw [← hvtx]; exact hvn)
@@ -493,7 +461,7 @@ theorem orbitTwo_inner {τ : Tag} {K : Type} [Field K] [Finite K]
   obtain ⟨σ, z₀, hσ, hnorm, hz⟩ := exists_untwistT S hT i hs0 hinner
   have hσ' : ∀ c, σ c = c ^ (2 ^ s) := fun c => by rw [hσ, hq2]
   have hperfC := hperf σ hσ
-  obtain ⟨u, hu⟩ := exists_unit_sq_ne_one_algClosed (L := AlgebraicClosure K)
+  obtain ⟨u, hu⟩ := exists_unit_sq_ne_one_alg (L := AlgebraicClosure K)
   obtain ⟨f, hf1, hker, hf2⟩ :=
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z₀ hnorm hz ⟨u, hu⟩
   have hfR : f.range ≤ rationalComponent S.ρ S.Γ (rootCharHom a) i :=
@@ -859,10 +827,9 @@ end Selection
 section Adjoint
 
 open CFSG.Open
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
-  (isComponentOf_comap_of_injective map_fixSubgroup_eq_of_conj)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
-  (open_isQuasisimple monomialToralAt_exc monomialToralAt_E6_five monomialToralAt_E7_five)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (isComponentOf_comap_of_injective)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (monomialToralAt_exc
+  monomialToralAt_E6_five monomialToralAt_E7_five)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
   (exists_langSetup_of_inner_untw_of_prime_eq)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (MonomialToralAt)
@@ -927,7 +894,7 @@ theorem modelSelQ2_adjointGroup_two_of {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 �
     have hcomp : IsComponentOf (R.comap ι)
         (Subgroup.centralizer ({r} : Set ↥(adjointGroup τ K))) := by
       have h := isComponentOf_comap_of_injective ι hinj hRrange hFrange
-        ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hiq⟩
+        ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_of_native hiq⟩
       rwa [Subgroup.comap_map_eq_self_of_injective hinj] at h
     obtain ⟨hact', hinn'⟩ := comap_act_of_map ι hinj hle hact hinn
     exact ⟨R.comap ι, hact', hinn', Or.inl hcomp⟩

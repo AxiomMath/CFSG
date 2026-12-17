@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.L2.GroupAux
 public import CFSG.GH74.GLS.IVK.L2.DihedralAux2
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SelfCentralizingFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -104,7 +105,7 @@ theorem ivk_1_2i_b : IVK_1_2i_b := by
   have hS1 : ∀ x ∈ S, (fieldProj e x = 1 → x ∈ N.P) ∧
       (fieldProj e x ≠ 1 → ∃ p ∈ N.P, x = p * g) := by
     intro x hx
-    obtain ⟨p, hp, k, rfl⟩ := (mem_sup_zpowers_iff hgnorm).mp hx
+    obtain ⟨p, hp, k, rfl⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff hgnorm).mp hx
     have hpf : fieldProj e p = 1 := (mem_innDiagSub_iff e p).mp
       (innAut_le_innDiagSub e (hPinn hp))
     have hxf : fieldProj e (p * g ^ k) = σ ^ k := by

@@ -150,8 +150,8 @@ theorem psi_eq_of {φ : MulAut T} {M : GL (Fin 6) (ZMod 2)}
     obtain ⟨v, w, rfl⟩ := exists_eq_append x
     rw [← psi_apply_cT, h]
   apply Units.ext
-  apply Matrix.toLin'.injective
-  exact LinearMap.ext fun x => by rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hx]
+  apply Matrix.mulVecLin_injective
+  exact LinearMap.ext fun x => by rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hx]
 
 theorem conj_eq_psi_normAct (g : normalizer (T : Set G)) (v w : Fin 3 → ZMod 2) :
     (g : G) * cT v w * (g : G)⁻¹ =

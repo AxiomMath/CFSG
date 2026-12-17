@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
 
 public section
 
@@ -12,7 +13,7 @@ theorem m24_involution_conj_reps
     {u : Equiv.Perm (Fin 24)} (hu : u ∈ NativeSporadic.M24) (hu2 : orderOf u = 2) :
     ∃ r ∈ m24InvReps, ∃ c ∈ NativeSporadic.M24, u = c * r * c⁻¹ := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, -⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)

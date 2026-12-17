@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5z
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
 public import CFSG.Quasithin.Vol2.Ch10SecG31L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +34,7 @@ variable {W : Type} [CommGroup W] [Finite W]
 theorem nonempty_mulAut_equiv (hW : ∀ w : W, w ^ 2 = 1) {d : ℕ} (hd : Nat.card W = 2 ^ d) :
     Nonempty (MulAut W ≃* Matrix.SpecialLinearGroup (Fin d) (ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : W => mul_comm a b) hW hd
   exact ⟨(CFSG.SectionRank.Ccomm.elemAutEquivGL e).trans (gl2EquivSL d)⟩
 

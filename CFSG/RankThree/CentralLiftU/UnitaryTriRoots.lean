@@ -16,19 +16,13 @@ variable {ℓ f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K} {r ε
 
 section Order
 
-theorem val_swap (i j x : Fin r) :
-    (Equiv.swap i j x).val =
-      if x.val = i.val then j.val else if x.val = j.val then i.val else x.val := by
-  rw [Equiv.swap_apply_def]
-  split_ifs with h1 h2 h3 h4 h5 <;> simp_all [Fin.ext_iff]
-
 theorem swapIdx_order {i j : Fin r} (hj : j.val = i.val + 1) {a b : HypIndex r ε}
     (hab : fullPos a < fullPos b) (hba : fullPos (swapIdx i j b) < fullPos (swapIdx i j a)) :
     (a = .inl i ∧ b = .inl j) ∨ (a = .inr (.inr j) ∧ b = .inr (.inr i)) := by
   have hi := i.isLt
   rcases a with a | k | a <;> rcases b with b | l | b <;>
     simp only [swapIdx_inl, swapIdx_z, swapIdx_inr, fullPos_inl, fullPos_inr_inl,
-      fullPos_inr_inr, val_swap, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, false_and,
+      fullPos_inr_inr, LieType.Universal.Unitary.val_swap_apply, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, false_and,
       or_false, false_or, Fin.ext_iff] at hab hba ⊢ <;>
     (try have := a.isLt) <;> (try have := b.isLt) <;> (try have := k.isLt) <;>
     (try have := l.isLt) <;> (try split_ifs at hba) <;> omega

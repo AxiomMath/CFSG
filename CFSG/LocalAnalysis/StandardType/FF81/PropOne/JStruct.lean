@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFFModelSL
 import CFSG.Adapters.StatedSLTwoField
 import CFSG.Open.StatedZModTwo
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -31,23 +33,6 @@ structure JData {G : Type} [Group G] (n : ℕ) (L : Subgroup G) (z : Fin 3 → �
   model : StatedClassicalModel ↥J .PSL (n - 1) 2 1
 
 private abbrev mat {n : ℕ} (x : SL(n, ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2) := x
-
-private theorem zmod_three_ne_zero : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = 2 := by
-  decide
-
-private theorem map_centralizer_mulEquiv {H H' : Type} [Group H] [Group H'] (f : H ≃* H')
-    (s : Set H) : (Subgroup.centralizer s).map f.toMonoidHom =
-      Subgroup.centralizer (f '' s) := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image s f.toMonoidHom
-  · intro y hy
-    rw [Subgroup.mem_map]
-    refine ⟨f.symm y, ?_, f.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro h hh
-    have h1 := hy (f h) ⟨h, hh, rfl⟩
-    apply f.injective
-    simpa using h1
 
 private theorem wt_image_eq_one {H : Type} [Group H] {T T' : Fin 3 → H}
     (hT : Model H T) (hT' : Model H T')
@@ -106,7 +91,7 @@ private theorem exists_monomial_of_model {H : Type} [Group H] {T T' : Fin 3 → 
         (Pi.single i (1 : ZMod 3) : Fin 3 → ZMod 3) (hsingle i) (hwt i))
   have hi : ∀ i, T' i = T (j i) ^ (ε i).val := fun i => by
     rw [← vecElt_single_one (z := T') i, hf, hεe i, vecElt_single]
-  have ha' : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = 2 := zmod_three_ne_zero
+  have ha' : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = 2 := zmod3_eq_one_or_two
   refine ⟨j, ε, ?_, hε0, hi⟩
   intro i i' hjj
   apply hT'.eq_of_z_eq
@@ -147,7 +132,7 @@ private theorem orderOf_pow_zmod_three {m : ℕ} {T : Fin 3 → SL(m + 2, ZMod 2
   · rw [← pow_mul, mul_comm, pow_mul, h3, one_pow]
   · intro h1
     have hk : (ε).val = 1 ∨ (ε).val = 2 := by
-      rcases zmod_three_ne_zero ε hε with hε1 | hε2
+      rcases zmod3_eq_one_or_two ε hε with hε1 | hε2
       · left; rw [hε1]; decide
       · right; rw [hε2]; decide
     rcases hk with hk | hk
@@ -168,7 +153,7 @@ private theorem W6_finrank (a : Fin 3) (ε : ZMod 3) (hε : ε ≠ 0) :
     Module.finrank (ZMod 2)
       (LinearMap.ker (Matrix.toLin' (mat ((W6.T a) ^ (ε).val) - 1))) = 4 := by
   apply finrank_ker_eq_of_card
-  rcases zmod_three_ne_zero (ε) hε with h1 | h1
+  rcases zmod3_eq_one_or_two (ε) hε with h1 | h1
   · rw [h1]; fin_cases a <;> decide +kernel
   · rw [h1]; fin_cases a <;> decide +kernel
 
@@ -178,8 +163,8 @@ private theorem W6_comm (a b : Fin 3) : W6.T b * W6.T a = W6.T a * W6.T b := by
 private theorem W6_mul_sub (a b : Fin 3) (h : a ≠ b) (εa εb : ZMod 3)
     (hεa : εa ≠ 0) (hεb : εb ≠ 0) :
     (mat ((W6.T b) ^ (εb).val) - 1) * (mat ((W6.T a) ^ (εa).val) - 1) = 0 := by
-  rcases zmod_three_ne_zero (εa) hεa with rfl | rfl <;>
-    rcases zmod_three_ne_zero (εb) hεb with rfl | rfl <;>
+  rcases zmod3_eq_one_or_two (εa) hεa with rfl | rfl <;>
+    rcases zmod3_eq_one_or_two (εb) hεb with rfl | rfl <;>
     fin_cases a <;> fin_cases b <;> simp_all <;> decide +kernel
 
 private theorem W7_orderOf (a : Fin 3) : orderOf (W7.T a) = 3 := by
@@ -191,7 +176,7 @@ private theorem W7_finrank (a : Fin 3) (ε : ZMod 3) (hε : ε ≠ 0) :
     Module.finrank (ZMod 2)
       (LinearMap.ker (Matrix.toLin' (mat ((W7.T a) ^ (ε).val) - 1))) = 5 := by
   apply finrank_ker_eq_of_card
-  rcases zmod_three_ne_zero (ε) hε with h1 | h1
+  rcases zmod3_eq_one_or_two (ε) hε with h1 | h1
   · rw [h1]; fin_cases a <;> decide +kernel
   · rw [h1]; fin_cases a <;> decide +kernel
 
@@ -201,8 +186,8 @@ private theorem W7_comm (a b : Fin 3) : W7.T b * W7.T a = W7.T a * W7.T b := by
 private theorem W7_mul_sub (a b : Fin 3) (h : a ≠ b) (εa εb : ZMod 3)
     (hεa : εa ≠ 0) (hεb : εb ≠ 0) :
     (mat ((W7.T b) ^ (εb).val) - 1) * (mat ((W7.T a) ^ (εa).val) - 1) = 0 := by
-  rcases zmod_three_ne_zero (εa) hεa with rfl | rfl <;>
-    rcases zmod_three_ne_zero (εb) hεb with rfl | rfl <;>
+  rcases zmod3_eq_one_or_two (εa) hεa with rfl | rfl <;>
+    rcases zmod3_eq_one_or_two (εb) hεb with rfl | rfl <;>
     fin_cases a <;> fin_cases b <;> simp_all <;> decide +kernel
 
 private theorem aux_transport {G : Type} [Group G] {m : ℕ} {L : Subgroup G} {z : Fin 3 → ↥L}
@@ -288,7 +273,7 @@ private theorem aux_transport {G : Type} [Group G] {m : ℕ} {L : Subgroup G} {z
     have h1 : (Subgroup.zpowers X).map ψ.toMonoidHom = Subgroup.zpowers (ψ X) := by
       rw [MonoidHom.map_zpowers]; rfl
     have h := congrArg (fun K : Subgroup SL(m + 2, ZMod 2) => K.map ψ.toMonoidHom) hJXcen
-    rw [map_centralizer_mulEquiv, Set.image_singleton, Subgroup.map_sup, h1, hψX] at h
+    rw [ggKGLe_map_centralizer, Set.image_singleton, Subgroup.map_sup, h1, hψX] at h
     exact h
   have hcen : L ⊓ Subgroup.centralizer ({GGFF.zs z 0} : Set G) =
       Subgroup.zpowers (GGFF.zs z 0) ⊔ J := by
@@ -364,11 +349,6 @@ private theorem exists_J_standard {G : Type} [Group G] {m : ℕ} {L : Subgroup G
   have hY2g : Y2 = g₀⁻¹ * e (z 2) * g₀ := by
     rw [show Y2 = T (j 2) ^ (ε 2).val from rfl, ← hT'i 2]
   exact aux_transport e g₀ X Y1 Y2 hX hfix hY1c hY1f hY2c hY2f hXg hY1g hY2g
-
-private theorem statedClassicalModel_of_mulEquiv_SL {m : ℕ} (hm : 3 ≤ m) {X : Type} [Group X]
-    (e : X ≃* SL(m, ZMod 2)) : StatedClassicalModel X .PSL m 2 1 :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two hm
-    (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m (ZMod 2)))
 
 theorem exists_jData {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) : ∃ J : Subgroup G, JData n L z J := by

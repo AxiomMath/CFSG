@@ -146,7 +146,7 @@ abbrev BlockN (L : Subgroup G) : Type := ↥(blockU L) ⧸ (blockZ L).subgroupOf
 
 theorem s151u_conj_mem_U {L : Subgroup G} (l : ↥L) (u : ↥(blockU L)) :
     (l : G) * u * (l : G)⁻¹ ∈ blockU L :=
-  (Subgroup.mem_normalizer_iff.mp (s151v_L_le_normalizer_blockU L l.2) u).mp u.2
+  (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L l.2) u).mp u.2
 
 @[expose] def s151uSmul (L : Subgroup G) (l : ↥L) : BlockN L → BlockN L :=
   Quotient.map' (fun u : ↥(blockU L) =>

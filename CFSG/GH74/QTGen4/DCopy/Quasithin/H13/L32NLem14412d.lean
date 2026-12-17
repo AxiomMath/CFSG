@@ -105,7 +105,7 @@ theorem planeData_F4 {k : ℕ} (hk : k < 2) {a : G} (ha : a ∈ V₂) (haV : a �
   have key : ∀ w ∈ (D.hat (l32nE T V V₂ g)).map e.toLinearMap,
       e.symm w ∈ D.hat (l32nE T V V₂ g) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hx
   obtain ⟨⟨p₁, hp₁, hp₁w⟩, ⟨p₂, hp₂, hp₂w⟩⟩ := oWs_wits hk
   have hE₁ := C.mem_hatE_F4 p₁ hp₁
@@ -135,7 +135,7 @@ theorem exists_j_F4 : ∃ j < 2, imgN D e (lOne L (fsuV1 T V) ⊔ T) = Mi j := b
   have hcard : Nat.card (imgN D e (lOne L (fsuV1 T V) ⊔ T)) = 768 := by
     rw [C.base.card_img_L1TN_F4 e, C.imgT, card_PM]
   obtain ⟨l, hl, hlmove⟩ := C.base.exists_L1_move_F4 (D := D) ha haV
-  have hlN := HN (L14411.L1H hl)
+  have hlN := HN (L14332.lOne_le_l32nH hl)
   refine eq_Mi_of hle hP hcard (y := matOfN e (D.ρ ⟨l, hlN⟩))
     ((mem_imgN D e).mpr ⟨l, Subgroup.mem_sup_left hl, hlN, rfl⟩) ?_
   rw [← C.e_pi_a_F4 ha haV, matOfN_mulVec]
@@ -152,7 +152,7 @@ theorem img_X_F4 {k : ℕ} (hk : k < 2) : imgN D e (xMN D e (Mi k)) = OS k := by
 
 
 theorem JH_F4 (k : ℕ) : lOne L (fsuV1 T V) ⊔ xMN D e (Mi k) ⊔ T ≤ l32nH T V :=
-  sup_le (sup_le L14411.L1H (xMN_le_H e _)) C.base.TH_F4
+  sup_le (sup_le L14332.lOne_le_l32nH (xMN_le_H e _)) C.base.TH_F4
 
 theorem nonempty_quot_F4 {j k : ℕ} (hjk : (j = 0 ∧ k = 1) ∨ (j = 1 ∧ k = 0))
     (hjeq : imgN D e (lOne L (fsuV1 T V) ⊔ T) = Mi j) :
@@ -164,8 +164,8 @@ theorem nonempty_quot_F4 {j k : ℕ} (hjk : (j = 0 ∧ k = 1) ∨ (j = 1 ∧ k =
   have hJN : lOne L (fsuV1 T V) ⊔ xMN D e (Mi k) ⊔ T ≤
       Subgroup.normalizer (fsuU T V : Set G) := (C.JH_F4 k).trans HN
   have himg : imgN D e (lOne L (fsuV1 T V) ⊔ xMN D e (Mi k) ⊔ T) = M12 := by
-    rw [imgN_sup D e (sup_le L14411.L1H (xMN_le_H e _) |>.trans HN) (C.base.TH_F4.trans HN),
-      imgN_sup D e (L14411.L1H.trans HN) ((xMN_le_H e _).trans HN), C.img_L1_F4 hj hjeq,
+    rw [imgN_sup D e (sup_le L14332.lOne_le_l32nH (xMN_le_H e _) |>.trans HN) (C.base.TH_F4.trans HN),
+      imgN_sup D e (L14332.lOne_le_l32nH.trans HN) ((xMN_le_H e _).trans HN), C.img_L1_F4 hj hjeq,
       C.img_X_F4 hk, C.imgT, M12_eq]
     rcases hjk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · rfl

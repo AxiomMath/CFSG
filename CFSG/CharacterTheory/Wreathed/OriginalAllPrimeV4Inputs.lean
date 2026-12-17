@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeV4InputsTransport
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFacts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.ABGTheoremB
 variable {G : Type} [Group G]
 
 namespace V4InputsW
-
-theorem four_dvd_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ∣ 2 ^ n := by
-  rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-  exact pow_dvd_pow 2 hn
 
 theorem wreathedSetting_exists_mul_self_eq_x₂ (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) (p f : ℕ) :
@@ -47,7 +44,7 @@ theorem wreathedSetting_lemmaII42Input
     IVFacts.wreathedSetting_exists_isWModel hnonab n hn S e hfour p f hp hpodd hf hlocal
   exact V4InputsW.lemmaII42Input_of_isWModel hW
     (wreathedSetting_isValid hnonab n hn S e hfour p f hp hpodd hf hq hlocal)
-    (wreathedSetting_C_odd_le_oddCore n hn S e p f) hJ
+    (IVFacts.wreath_C_odd_le_oddCore n hn S e p f) hJ
 
 theorem wreathedSetting_lemmaII46Input
     (hnonab : ∃ a b : G, a * b ≠ b * a)
@@ -76,7 +73,7 @@ theorem wreathedSetting_lemmaII49Input
   intro J _ W _ Y hYN hY hDY _
   obtain ⟨F, _, _, Sigma, b, hSigma, φ, hW⟩ :=
     IVFacts.wreathedSetting_exists_isWModel hnonab n hn S e hfour p f hp hpodd hf hlocal
-  exact V4InputsW.le_C_sup_ON_of_odd hW (V4InputsW.four_dvd_two_pow hn)
+  exact V4InputsW.le_C_sup_ON_of_odd hW (four_dvd_two_pow hn)
     (V4InputsW.wreathedSetting_exists_mul_self_eq_x₂ n hn S e p f) hYN hY hDY
 
 theorem wreathedSetting_x₂_commutator_mem_ON
@@ -94,7 +91,7 @@ theorem wreathedSetting_x₂_commutator_mem_ON
   intro X hXN hX hDX y hy
   obtain ⟨F, _, _, Sigma, b, hSigma, φ, hW⟩ :=
     IVFacts.wreathedSetting_exists_isWModel hnonab n hn S e hfour p f hp hpodd hf hlocal
-  exact V4InputsW.x₂_commutator_mem_ON hW (V4InputsW.four_dvd_two_pow hn)
+  exact V4InputsW.x₂_commutator_mem_ON hW (four_dvd_two_pow hn)
     (V4InputsW.wreathedSetting_exists_mul_self_eq_x₂ n hn S e p f) hXN hX hDX hy
 
 end CFSG.Wreathed.OriginalAllPrime

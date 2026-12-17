@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.RankThreeUC.GN15FFOD4LargeSetup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

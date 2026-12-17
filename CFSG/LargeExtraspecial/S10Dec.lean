@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S10ModelD
 public import CFSG.LargeExtraspecial.S10TwoC
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,26 +17,6 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 
 universe u
-
-theorem exists_mul_of_mem_sup_of_commute {X : Type*} [Group X] {A B : Subgroup X}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup X :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
 
 theorem involution_cases : ∀ e : Gm, e * e = 1 → e ≠ 1 → ∃ δ : Gm,
     e = δ * τ₁ * δ⁻¹ ∨ e = δ * τ₂ * δ⁻¹ ∨ e = δ * (τ₁ * τ₂) * δ⁻¹ := by
@@ -103,12 +86,6 @@ theorem normal_card_six {N : Subgroup Gm} (hN : ∀ δ : Gm, ∀ n ∈ N, δ * n
 theorem mem_Γ₁_of_comm_Γ₂ : ∀ γ : Gm, (∀ δ : Gm, δ.1 = 1 → γ * δ = δ * γ) → γ.2 = 1 := by
   decide +kernel
 
-theorem perm_three_exists_conj_mul : ∀ σ : Equiv.Perm (Fin 3), σ * σ = 1 → σ ≠ 1 →
-    ∃ τ : Equiv.Perm (Fin 3), (σ * (τ * σ * τ⁻¹)) ^ 3 = 1 ∧ σ * (τ * σ * τ⁻¹) ≠ 1 := by
-  decide +kernel
-
-theorem perm_three_pow_six : ∀ σ : Equiv.Perm (Fin 3), σ ^ 6 = 1 := by decide +kernel
-
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
 
 variable (S g t) in
@@ -133,7 +110,7 @@ theorem card_Yb : Nat.card Yb = 6 := by
   rfl
 
 theorem exists_mul {r : S.O} (hr : r ∈ Rbar S g t) : ∃ a ∈ Xb, ∃ b ∈ Yb, r = a * b :=
-  exists_mul_of_mem_sup_of_commute D.comm (D.sup ▸ hr)
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm D.comm (D.sup ▸ hr)
 
 theorem conj_mem_Yb {r : S.O} (hr : r ∈ Rbar S g t) {y : S.O} (hy : y ∈ Yb) :
     r * y * r⁻¹ ∈ Yb := by

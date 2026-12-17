@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering2119KN
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SShareK
 import all CFSG.RankThree.PartTwo.Sec21.Hering2119SShareK
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -27,13 +30,6 @@ theorem omega4_add_right (a u w : V4) : omega4 a (u + w) = omega4 a u + omega4 a
 
 theorem omega4_smul_right (a : V4) (c : F3) (u : V4) : omega4 a (c • u) = c * omega4 a u := by
   simp [omega4]; ring
-
-theorem mem_normalizer_zpowers_of_mem {g d : G} (h : g * d * g⁻¹ ∈ Subgroup.zpowers d) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← conj_zpow]
-  exact Subgroup.zpow_mem _ h k
 
 namespace SympBasis
 
@@ -87,13 +83,13 @@ theorem hxd : x * d * x⁻¹ = d := by
   rw [this]; group
 
 theorem hxNQ : x ∈ NQ Q d := by
-  refine ⟨h.hxN, mem_normalizer_zpowers_of_mem ?_⟩
+  refine ⟨h.hxN, mem_normalizer_zpowers ?_⟩
   rw [h.hxd]; exact Subgroup.mem_zpowers d
 
 theorem htd : t * d * t⁻¹ = d⁻¹ := h.htD d h.hT.hdD
 
 theorem htNQ : t ∈ NQ Q d := by
-  refine ⟨h.htN, mem_normalizer_zpowers_of_mem ?_⟩
+  refine ⟨h.htN, mem_normalizer_zpowers ?_⟩
   rw [h.htd]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers d)
 
 theorem hx3 : x ^ 3 = 1 := h.hT.hDe.2 x h.hxD
@@ -141,14 +137,14 @@ theorem mem_DQ_of_fix {b : G} (hb : b ∈ Q)
         rintro y y' ⟨hy, hy1⟩ ⟨hy', hy1'⟩
         refine ⟨Q.mul_mem hy hy', ?_⟩
         have e : x * (y * y') * x⁻¹ = (x * y * x⁻¹) * (x * y' * x⁻¹) := by group
-        rw [e, hS.Phi_mul (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem h.hxN hy) (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem h.hxN hy'), hS.Phi_mul hy hy', hy1,
+        rw [e, hS.Phi_mul (conj_mem_of_mem_normalizer' h.hxN hy) (conj_mem_of_mem_normalizer' h.hxN hy'), hS.Phi_mul hy hy', hy1,
           hy1']
       one_mem' := ⟨Q.one_mem, by simp [hS.Phi_one]⟩
       inv_mem' := by
         rintro y ⟨hy, hy1⟩
         refine ⟨Q.inv_mem hy, ?_⟩
         have e : x * y⁻¹ * x⁻¹ = (x * y * x⁻¹)⁻¹ := by group
-        rw [e, hS.Phi_inv (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem h.hxN hy), hS.Phi_inv hy, hy1] }
+        rw [e, hS.Phi_inv (conj_mem_of_mem_normalizer' h.hxN hy), hS.Phi_inv hy, hy1] }
   have hCQ : C ≤ Q := fun y hy => hy.1
   have hCN : C ≤ Subgroup.normalizer (A : Set G) := hCQ.trans hS.hQS.le
   have hDQC : D ⊓ Q ≤ C := by
@@ -161,7 +157,7 @@ theorem mem_DQ_of_fix {b : G} (hb : b ∈ Q)
     refine hS.Phi_ker hyQ ?_
     by_contra hne
     exact h.xi_noFix _ (hS.inA_Phi hyA) hne (by rw [← h.xi_Phi hyQ]; exact hyx)
-  have hm := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hm := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := A) (B := C) hCN
   have h1 : Nat.card (A ⊔ C : Subgroup G) ≤ 243 := by
     rw [← h.hT.hQ243]
@@ -228,7 +224,7 @@ theorem T_sq : Mg d a₀ a₁ f₀ f₁ t * Mg d a₀ a₁ f₀ f₁ t = 1 := by
   intro v
   obtain ⟨b, hb, rfl⟩ : ∃ b ∈ Q, Phi d a₀ a₁ f₀ f₁ b = v := ⟨_, h.hS.rep_mem v, h.hS.Phi_rep v⟩
   rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec, ← h.T_Phi hb,
-    ← h.T_Phi (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem h.htN hb), h.t_sq_conj hb]
+    ← h.T_Phi (conj_mem_of_mem_normalizer' h.htN hb), h.t_sq_conj hb]
 
 theorem T_fixa : (Mg d a₀ a₁ f₀ f₁ t).mulVec (Phi d a₀ a₁ f₀ f₁ e) = Phi d a₀ a₁ f₀ f₁ e := by
   rw [← h.T_Phi h.heQ]

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL66a
 public import CFSG.GH74.GLS.LU.Local.Torus4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -33,20 +37,13 @@ theorem mem_PP {x : G} : x ∈ PP z u ↔ x * z = z * x ∧ x * u = u * x := by
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hg)
 
 omit [Finite G] in
-theorem commute_zpowers_zu (hzu : z * u = u * z) : ∀ a ∈ zpowers z, ∀ b ∈ zpowers u, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact ((Commute.zpow_right (Commute.zpow_left (hzu : Commute z u) i) j)).eq
-
-omit [Finite G] in
 theorem mem_UU_iff (hz2 : z * z = 1) (hu2 : u * u = 1) (hzu : z * u = u * z) {a : G} :
     a ∈ UU z u ↔ a = 1 ∨ a = z ∨ a = u ∨ a = z * u := by
   constructor
   · intro ha
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_of_commute (commute_zpowers_zu hzu)).mp ha
-    rcases mem_zpowers_of_sq_eq_one hz2 hx with h | h <;>
-      rcases mem_zpowers_of_sq_eq_one hu2 hy with h' | h' <;> simp [h, h']
+    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_of_forall_commute (zpowers_commute hzu)).mp ha
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hx with h | h <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2 hy with h' | h' <;> simp [h, h']
   · rintro (rfl | rfl | rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
@@ -56,7 +53,7 @@ theorem mem_UU_iff (hz2 : z * z = 1) (hu2 : u * u = 1) (hzu : z * u = u * z) {a 
 
 theorem mem_NN_of_conj {g : G} (hz : g * z * g⁻¹ ∈ UU z u) (hu : g * u * g⁻¹ ∈ UU z u) :
     g ∈ NN z u := by
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have hle : UU z u ≤ (UU z u).comap (MulAut.conj g).toMonoidHom := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
@@ -69,9 +66,6 @@ theorem mem_NN_of_conj {g : G} (hz : g * z * g⁻¹ ∈ UU z u) (hu : g * u * g�
   exact this
 
 omit [Finite G] in
-theorem conj_mul' (g a b : G) : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-
-omit [Finite G] in
 theorem exists_perm_rep (hz2 : z * z = 1) (hu2 : u * u = 1) (hzu : z * u = u * z) {w x : G}
     (hwz : w * z * w⁻¹ = z) (hwu : w * u * w⁻¹ = u * z) (hxz : x * z * x⁻¹ = u)
     (hxu : x * u * x⁻¹ = z * u) {a b : G} (ha : a ∈ UU z u) (hb : b ∈ UU z u) (ha1 : a ≠ 1)
@@ -80,14 +74,14 @@ theorem exists_perm_rep (hz2 : z * z = 1) (hu2 : u * u = 1) (hzu : z * u = u * z
       m * z * m⁻¹ = a ∧ m * u * m⁻¹ = b := by
   have hzu' : u * z = z * u := hzu.symm
   have hxzu : x * (z * u) * x⁻¹ = z := by
-    rw [conj_mul', hxz, hxu]
+    rw [conj_mul_eq_mul_conj, hxz, hxu]
     calc u * (z * u) = (u * z) * u := by group
       _ = (z * u) * u := by rw [hzu']
       _ = z * (u * u) := by group
       _ = z := by rw [hu2, mul_one]
   have hxuz : x * (u * z) * x⁻¹ = z := by rw [hzu']; exact hxzu
   have hwzu : w * (z * u) * w⁻¹ = u := by
-    rw [conj_mul', hwz, hwu]
+    rw [conj_mul_eq_mul_conj, hwz, hwu]
     calc z * (u * z) = z * (z * u) := by rw [hzu']
       _ = (z * z) * u := by group
       _ = u := by rw [hz2, one_mul]

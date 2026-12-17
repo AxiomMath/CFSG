@@ -99,8 +99,8 @@ theorem symmetric_normalizer_pComponent {Ω : Type*} [Fintype Ω] [DecidableEq �
   obtain ⟨hdegree, hJ⟩ := symmetric_perfect_subnormal J hsubnormal
   refine ⟨hdegree, hmap.symm.trans (congrArg (Subgroup.map f) hJ), ?_⟩
   apply quasisimple_iff_native.mpr
-  apply Components.quasisimple_of_equiv e.symm
-  exact Components.quasisimple_of_equiv (MulEquiv.subgroupCongr hJ)
+  apply Open.IsQuasisimple.of_mulEquiv e.symm
+  exact Open.IsQuasisimple.of_mulEquiv (MulEquiv.subgroupCongr hJ)
     (alternating_quasisimple hdegree)
 
 theorem symmetric_normalizer_badSubgroup_eq_bot {Ω : Type*} [Fintype Ω] [DecidableEq Ω]

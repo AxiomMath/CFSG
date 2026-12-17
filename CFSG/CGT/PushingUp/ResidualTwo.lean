@@ -2,21 +2,13 @@ module
 
 public import CFSG.RankThree.PartOne.S12.PushingUp
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.CGT.PushingUp
 
 open CFSG CFSG.RankThree.PartOne
-
-theorem card_specialLinear_two_galoisField_one :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 6 := by
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    simpa using GaloisField.card 2 1 one_ne_zero
-  rw [Matrix.card_SL_field (𝔽 := GaloisField 2 1) 2, hq]
-  decide
 
 theorem not_isNaturalSLTwoModule_one {L : Type} [Group L] [Finite L] (hL : IsShortGroup L) :
     ¬ IsNaturalSLTwoModule L 1 := by

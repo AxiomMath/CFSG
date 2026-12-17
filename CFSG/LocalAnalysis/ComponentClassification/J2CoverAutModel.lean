@@ -6,6 +6,12 @@ public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.Schreier.ClassSum
 public import CFSG.Sporadic.Mathieu.Simple
 public import CFSG.Sporadic.J2.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import Certificates.Kernel.J2Cover.AutChain
+import Certificates.Kernel.J2Cover.K19A
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -34,7 +40,7 @@ theorem autBase_eq : (([0, 4, 3] : List (Fin 315)).map Fin.val).toArray = autBas
 theorem autChain_ok : rawChainOK 315 (autStrong.extract 0 2) autStrong
     (([0, 4, 3] : List (Fin 315)).map Fin.val).toArray autWords 4 = true := by
   rw [autBase_eq]
-  exact autChain_check.1
+  exact CertificateChecks.KernelJ2Cover.autChain.1
 
 theorem autChain_valid : ValidSchreier autChain :=
   ofArrays_valid (by norm_num) autChain_ok
@@ -44,14 +50,10 @@ theorem autStrong_size : autStrong.size = 7 := rfl
 theorem rep_strong {j : ℕ} (hj : j < 7) : Rep 315 autStrong[j]! (perm autStrong[j]!) :=
   rep_permOfArr_of_chainOK autChain_ok (by rw [autStrong_size]; exact hj)
 
-theorem getElem!_rawInvs {m : ℕ} {S : Array (Array ℕ)} {j : ℕ} (hj : j < S.size) :
-    (rawInvs m S)[j]! = invCand m S[j]! := by
-  rw [rawInvs, getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos S j hj]
-
 theorem rep_strong_inv {j : ℕ} (hj : j < 7) :
     Rep 315 (invCand 315 autStrong[j]!) (perm autStrong[j]!)⁻¹ := by
   have h := (chainCheckFacts autChain_ok).strong_inv j (by rw [autStrong_size]; exact hj)
-  rw [getElem!_rawInvs (by rw [autStrong_size]; exact hj)] at h
+  rw [KS.Raw.Orb.rawInvs_get (by rw [autStrong_size]; exact hj)] at h
   exact (rep_permOfArr h).2
 
 theorem autChain_originalSubgroup : autChain.originalSubgroup = P := by
@@ -70,7 +72,7 @@ theorem autChain_originalSubgroup : autChain.originalSubgroup = P := by
 
 theorem card_P : Nat.card P = 604800 := by
   rw [← autChain_originalSubgroup, autChain, ofArrays_card (by norm_num) autChain_ok, autBase_eq,
-    autChain_check.2]
+    CertificateChecks.KernelJ2Cover.autChain.2]
   rfl
 
 theorem mem_P_iff {t : Array ℕ} {g : Equiv.Perm (Fin 315)} (h : Rep 315 t g) :
@@ -109,7 +111,7 @@ theorem actionHom_apply (g : J) (x : Fin 315) : actionHom g x = g • x := rfl
 
 theorem orb_point {i : ℕ} (hi : i < 315) :
     ap orb.alpha i = (autStrong[0]!)[i]! ∧ ap orb.beta i = (autStrong[1]!)[i]! := by
-  have h := allLt_spec orb_check hi
+  have h := allLt_spec CertificateChecks.KernelJ2Cover.orbC hi
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -163,7 +165,7 @@ end Action
 @[expose] noncomputable def pb : P := ⟨permB, permB_mem⟩
 
 theorem closure_pa_pb : Subgroup.closure ({pa, pb} : Set P) = ⊤ :=
-  CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl permA_mem permB_mem
+  closure_pair_top rfl permA_mem permB_mem
 
 theorem rep_tblA : CFSG.Sporadic.Th.Rep 315 tblA permA :=
   rep_arrTable (by norm_num) (rep_strong (j := 0) (by norm_num))

@@ -217,9 +217,9 @@ noncomputable def tangentEquivOfBialgEquiv
     (e : A ≃ₐc[L] B) :
     TangentSpace L B (Bialgebra.counitAlgHom L B) ≃ₗ[L]
       TangentSpace L A (Bialgebra.counitAlgHom L A) where
-  toFun := tangentMap (e : A →ₐ[L] B) (BialgHom.counitAlgHom_comp (e : A →ₐc[L] B))
+  toFun := tangentMap (e : A →ₐ[L] B) (BialgHom.counitAlgHom_comp e.toBialgHom)
   invFun := tangentMap (e.symm : B →ₐ[L] A)
-    (BialgHom.counitAlgHom_comp (e.symm : B →ₐc[L] A))
+    (BialgHom.counitAlgHom_comp e.symm.toBialgHom)
   left_inv D := by
     apply Subtype.ext
     apply LinearMap.ext
@@ -234,10 +234,10 @@ noncomputable def tangentEquivOfBialgEquiv
     rw [show (e.symm : B →ₐ[L] A) ((e : A →ₐ[L] B) x) = x by simp]
   map_add' D E :=
     (tangentMap (e : A →ₐ[L] B)
-      (BialgHom.counitAlgHom_comp (e : A →ₐc[L] B))).map_add D E
+      (BialgHom.counitAlgHom_comp e.toBialgHom)).map_add D E
   map_smul' a D :=
     (tangentMap (e : A →ₐ[L] B)
-      (BialgHom.counitAlgHom_comp (e : A →ₐc[L] B))).map_smul a D
+      (BialgHom.counitAlgHom_comp e.toBialgHom)).map_smul a D
 
 section PrimeTorsion
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25X03
 public import CFSG.ClassicalInvolution.Asc77.AscC25W3
 public import CFSG.ClassicalInvolution.Asc77.AscC25W4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -262,7 +263,7 @@ theorem sq_mem_zConj (hnc4 : C25X.NC4Fact) (hM6 : C25Y.Layer6Cen4 3 1) (h5 : Lay
   have htt : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
     calc (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [hz2]; group
-  rcases C25X.layer_a_typed_proved hnc4 hyp ha2 ha1 haR haR' with h1 | h1 | h1
+  rcases C25X.layer_a_typed hnc4 hyp ha2 ha1 haR haR' with h1 | h1 | h1
   · exact absurd h1 hbad
   ·
     obtain ⟨t', n, hT, D, hD1, i₀, hDt, hDn⟩ := h1
@@ -350,7 +351,7 @@ theorem no_mixed (hnc4 : C25X.NC4Fact) (hM6 : C25Y.Layer6Cen4 3 1) (h5 : Layer5S
     obtain ⟨⟨hyV, -⟩, hyw⟩ := (Subgroup.mem_inf.mp hy) |>.imp Subgroup.mem_inf.mp id
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyw' : y * w = w * y := Subgroup.mem_centralizer_singleton_iff.mp hyw
-    rcases C25Y.mem_closure_pair h.ha2 hz2 haz' hw with h1 | h1 | h1 | h1
+    rcases mem_closure_pair_of_comm h.ha2 hz2 haz' hw with h1 | h1 | h1 | h1
     · exact absurd h1 hw1
     · rw [h1] at hyw'
       exact hyw'
@@ -503,7 +504,7 @@ theorem twisted_false {hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂} {a y : G}
         _ = z := by rw [hy'sq, hzS s hs]
     have hwf : w = (w * y'⁻¹) * y' := by group
     have hf := hy'c s hs
-    rcases C25Y.mem_closure_pair ha2 hz2 haz' hf with h | h | h | h
+    rcases mem_closure_pair_of_comm ha2 hz2 haz' hf with h | h | h | h
     · have : w = y' := by rw [hwf]; show (s * y' * s⁻¹ * y'⁻¹) * y' = y'; rw [h, one_mul]
       rw [this]
       exact Subgroup.mem_zpowers y'
@@ -622,7 +623,7 @@ theorem fourExhausts_of_centExt (hExt : CentExt)
   obtain ⟨y, hyA, hyF, hy2, hyc⟩ := exists_sq_mem_mod S.isPGroup inf_le_left hAn hFA hFn hFne
   have hyS : y ∈ (S : Subgroup G) := hyA.1
   have hyaF : y * a * y⁻¹ ∈ F := hFc y hyS a (Subgroup.subset_closure (by simp))
-  rcases C25Y.mem_closure_pair ha2 hz2 haz' hyaF with h | h | h | h
+  rcases mem_closure_pair_of_comm ha2 hz2 haz' hyaF with h | h | h | h
   · exfalso
     apply ha1
     calc a = y⁻¹ * (y * a * y⁻¹) * y := by group
@@ -721,9 +722,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.Low
 namespace C25W
 open CFSG.ClassicalInvolution.Asc77.C25W
 
-theorem c25_9_of_centExt (hnc4 : C25X.NC4Fact) (hM6 : C25Y.Layer6Cen4 3 1) (h5 : Layer5Sq)
-    (hExt : CentExt) : C25_9 :=
-  c25_9_of_residuals hnc4 hM6 h5 hExt
 end C25W
 end Asc77
 

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossLargeSp
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossLargeUni
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossLargeOmTransfer
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossPSL
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -63,10 +64,6 @@ private theorem not_five_pow_six_dvd {K : Type} [Group K] [Finite K] (S : Sylow 
   have h' := S.pow_dvd_card_of_pow_dvd_card h
   rw [hS] at h'
   exact absurd (Nat.le_of_dvd (by norm_num) h') (by norm_num)
-
-private theorem not_five_dvd_pow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ5 : ℓ ≠ 5) : ¬ 5 ∣ ℓ ^ f :=
-  fun h => hℓ5 ((Nat.prime_dvd_prime_iff_eq Nat.prime_five hℓ).1
-    (Nat.prime_five.dvd_of_dvd_pow h)).symm
 
 private theorem commOrRank_psl {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
     (hm : StatedClassicalModel K .PSL n ℓ f) (hℓ5 : ℓ ≠ 5) (hdiag : ¬ FiveDiagType K)
@@ -156,7 +153,7 @@ private theorem commOrRank_psp {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
   refine I294Large.CommOrRank.of_mulEquiv Nat.prime_five e.symm ?_
   exact I294Large.CommOrRank.of_surjective_coprime_ker Nat.prime_five (QuotientGroup.mk' _)
     (QuotientGroup.mk'_surjective _)
-    (I294Large.not_dvd_card_ker_statedSp Nat.prime_five le_rfl (by omega)) hSp
+    (WeakClosureHeis.not_dvd_card_ker_statedSp Nat.prime_five le_rfl (by omega)) hSp
 
 private theorem commOrRank_pOmegaOdd {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
     (hm : StatedClassicalModel K .POmegaOdd n ℓ f) (hℓ5 : ℓ ≠ 5) :

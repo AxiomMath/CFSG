@@ -16,17 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
     Nat.card (Multiplicative (ZMod x)) = x :=
   (Nat.card_congr (Multiplicative.toAdd (α := ZMod x))).trans (Nat.card_zmod x)
 
-private theorem s16t3_card_generic_exceptional (t : CFSG.Assembly.LowTwoRank.StatedLieTag)
-    (n p f : ℕ) :
-    Nat.card (CFSG.Blueprint.Multiplier.generic t n p f ×
-      CFSG.Blueprint.Multiplier.exceptional t n p f) =
-      (CFSG.Blueprint.Multiplier.genericOrders t n p f).1 *
-        (CFSG.Blueprint.Multiplier.genericOrders t n p f).2 *
-        ((CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).1 *
-          (CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).2) := by
-  simp [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional,
-    Nat.card_prod]
-
 private theorem s16t3_two_pow_card_generic_exceptional
     {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
     (hg : CFSG.Blueprint.Multiplier.genericOrders t n p f = (1, 1))
@@ -36,9 +25,9 @@ private theorem s16t3_two_pow_card_generic_exceptional
     ∃ k, Nat.card (CFSG.Blueprint.Multiplier.generic t n p f ×
       CFSG.Blueprint.Multiplier.exceptional t n p f) = 2 ^ k := by
   rcases he with he | he | he
-  · exact ⟨0, by rw [s16t3_card_generic_exceptional, hg, he]; norm_num⟩
-  · exact ⟨1, by rw [s16t3_card_generic_exceptional, hg, he]; norm_num⟩
-  · exact ⟨2, by rw [s16t3_card_generic_exceptional, hg, he]; norm_num⟩
+  · exact ⟨0, by rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hg, he]; norm_num⟩
+  · exact ⟨1, by rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hg, he]; norm_num⟩
+  · exact ⟨2, by rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hg, he]; norm_num⟩
 
 private theorem s16t3_genericOrders_psl (n : ℕ) :
     CFSG.Blueprint.Multiplier.genericOrders .PSL n 2 1 = (1, 1) := by
@@ -46,10 +35,6 @@ private theorem s16t3_genericOrders_psl (n : ℕ) :
 
 private theorem s16t3_genericOrders_psp (n : ℕ) :
     CFSG.Blueprint.Multiplier.genericOrders .PSp n 2 1 = (1, 1) := by
-  simp [CFSG.Blueprint.Multiplier.genericOrders]
-
-private theorem s16t3_genericOrders_pomegaPlus (n : ℕ) :
-    CFSG.Blueprint.Multiplier.genericOrders .POmegaPlus n 2 1 = (1, 1) := by
   simp [CFSG.Blueprint.Multiplier.genericOrders]
 
 private theorem s16t3_genericOrders_pomegaMinus (n : ℕ) (hn : n ≠ 0) :
@@ -66,10 +51,6 @@ private theorem s16t3_genericOrders_pomegaMinus (n : ℕ) (hn : n ≠ 0) :
     have h4 : Nat.Coprime (2 ^ 2) (2 ^ n + 1) := h2.pow_left 2
     simpa using h4
   simp [CFSG.Blueprint.Multiplier.genericOrders, hgcd]
-
-private theorem s16t3_genericOrders_psu_four :
-    CFSG.Blueprint.Multiplier.genericOrders .PSU 4 2 1 = (1, 1) := by
-  decide
 
 private theorem s16t3_exceptionalOrders_psl (n : ℕ) (hn : 4 ≤ n) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSL n 2 1 = (1, 1) ∨
@@ -107,7 +88,7 @@ private theorem s16t3_exceptionalOrders_pomegaMinus (n : ℕ) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .POmegaMinus n 2 1 = (2, 2) := by
   refine Or.inl ?_
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
-  split <;> simp_all
+  rfl
 
 private theorem s16t3_exceptionalOrders_psu_four :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 4 2 1 = (1, 1) ∨
@@ -115,7 +96,7 @@ private theorem s16t3_exceptionalOrders_psu_four :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 4 2 1 = (2, 2) :=
   Or.inr (Or.inl (by decide))
 
-private theorem s16t3_statedClassicalModel_statedSL_two {K : Type} [Field K] [Finite K]
+public theorem s16t3_statedClassicalModel_statedSL_two {K : Type} [Field K] [Finite K]
     {n : ℕ} (hn : 3 ≤ n) (hK : Nat.card K = 2) :
     StatedClassicalModel (StatedSL n K) .PSL n 2 1 := by
   have hbot : (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) = ⊥ := by
@@ -158,21 +139,6 @@ private theorem s16t3_two_pow_of_lieModel (hGA : CFSG.Open.GriessAllModelsStatem
   obtain ⟨-, ⟨m⟩⟩ := hGA X t n p f hmodel
   obtain ⟨k, hk⟩ := hcard
   exact ⟨k, by rw [Nat.card_congr m.toEquiv, hk]⟩
-
-private theorem s16t3_alt_mult
-    (hSchur : CFSG.ComponentClassification.SolAltLit.SchurAlternatingMultiplierInput)
-    {X : Type} [Group X] {n : ℕ} (hX : UC22.IsAlt X n) (hn : 8 ≤ n) :
-    ∃ k : ℕ, Nat.card (CFSG.Open.griessHopfMultiplier X) = 2 ^ k := by
-  obtain ⟨e⟩ := hX
-  have hcard : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
-      (alternatingGroup (Fin n))) = 2 := by
-    have h := (hSchur n (by omega)).2
-    rwa [ite_eq_right (by omega : ¬ (n = 6 ∨ n = 7))] at h
-  refine ⟨1, ?_⟩
-  rw [Nat.card_congr (CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv,
-    Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess
-      (alternatingGroup (Fin n))).toEquiv]
-  simpa using hcard
 
 theorem s16t3_card_mult_eq_two_pow_of_shape (hGA : CFSG.Open.GriessAllModelsStatement)
     (hSchur : CFSG.ComponentClassification.SolAltLit.SchurAlternatingMultiplierInput)
@@ -217,7 +183,7 @@ theorem s16t3_card_mult_eq_two_pow_of_shape (hGA : CFSG.Open.GriessAllModelsStat
       have hmodel : CFSG.Models.LieModel X .POmegaPlus (n / 2) 2 1 :=
         ⟨hclass.1, Or.inl hclass⟩
       exact s16t3_two_pow_of_lieModel hGA hmodel
-        (s16t3_two_pow_card_generic_exceptional (s16t3_genericOrders_pomegaPlus (n / 2))
+        (s16t3_two_pow_card_generic_exceptional (HardMathSupport.Cooperstein.StructureLie.genericOrders_POmegaPlus_two (n / 2))
           (s16t3_exceptionalOrders_pomegaPlus (n / 2) hn4))
   · by_cases h6 : n = 6
     · subst h6
@@ -227,7 +193,7 @@ theorem s16t3_card_mult_eq_two_pow_of_shape (hGA : CFSG.Open.GriessAllModelsStat
           hU4
       have hmodel : CFSG.Models.LieModel X .PSU 4 2 1 := ⟨hclass.1, Or.inl hclass⟩
       exact s16t3_two_pow_of_lieModel hGA hmodel
-        (s16t3_two_pow_card_generic_exceptional s16t3_genericOrders_psu_four
+        (s16t3_two_pow_card_generic_exceptional HardMathSupport.Cooperstein.StructureLie.genericOrders_PSU_four_two
           s16t3_exceptionalOrders_psu_four)
     · obtain ⟨hEven, K, hKf, hKfin, b, c, hKcard, hirr, ⟨e⟩⟩ := hOM
       let : Field K := hKf

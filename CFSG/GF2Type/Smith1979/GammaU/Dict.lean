@@ -76,7 +76,7 @@ theorem irred_Mtr (hirr : ¬ S.IsReducible) (φ : S.Qt ≃ₗ[ZMod 2] V12)
     simpa using this
   · intro m v hv
     rw [Submodule.mem_comap] at hv ⊢
-    simp only [LinearEquiv.coe_coe] at hv ⊢
+    simp only [LinearEquiv.coe_toLinearMap] at hv ⊢
     have := hU _ (tr_mem_Mtr (φ := φ) (MonoidHom.mem_range.2 ⟨m, rfl⟩)) _ hv
     rwa [trEquiv_apply_φ] at this
 

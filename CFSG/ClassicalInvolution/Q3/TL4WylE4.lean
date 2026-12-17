@@ -82,7 +82,7 @@ theorem ncard_omegaNbr_of_labels8 (hd : TightDatum R S t) (hc : TightCls Y R S t
     · exact AE.memBar_true_ne_false (by norm_num) α hα (hl₁.symm.trans hl₀)
     · exact AE.memBar_true_ne_false (by norm_num) α hα (hl₀.symm.trans hl₁)
   have hn₁ : N₁ ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R) := by
-    refine mem_omegaNbr_of_commutes hN₁ (Ne.symm hne₁) ?_
+    refine C25J.mem_omegaNbr_of_commutes' hN₁ (Ne.symm hne₁) ?_
     cases b
     · intro x hx y hy
       exact (commutes_of_true_false_labels hD φ hker hN₁ hK (Ne.symm hne₁) hl₁ hl₀ y hy x hx).symm

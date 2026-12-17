@@ -4,6 +4,8 @@ public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312B
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,26 +17,10 @@ namespace CFSG.Quasithin.H13.L3312.NQ
 open CFSG.Open CFSG.QuasithinUnique
 open scoped Pointwise
 
-theorem mem_zpowers_iff_of_sq {G : Type} [Group G] {w : G} (hw : w * w = 1) {x : G} :
-    x ∈ Subgroup.zpowers w ↔ x = 1 ∨ x = w := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have hw2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two, hw]
-    obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-    · left
-      show w ^ k = 1
-      rw [hm, zpow_mul, hw2, one_zpow]
-    · right
-      show w ^ k = w
-      rw [hm, zpow_add, zpow_mul, hw2, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
 theorem center_eq_zpowers {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
     {w : Matrix.SpecialLinearGroup (Fin 2) (ZMod p)} (hw : w * w = 1) (hw1 : w ≠ 1) :
     Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) = Subgroup.zpowers w := by
-  have h2 := CFSG.SectionRank.Ccomm.two_ne_zero_zmod hp
+  have h2 := two_ne_zero_of_ne_two hp
   have hwm : (w : Matrix (Fin 2) (Fin 2) (ZMod p)) = -1 := by
     have hsq : (w : Matrix (Fin 2) (Fin 2) (ZMod p)) * w = 1 := by
       rw [← Matrix.SpecialLinearGroup.coe_mul, hw, Matrix.SpecialLinearGroup.coe_one]
@@ -55,11 +41,6 @@ theorem center_eq_zpowers {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
       rw [← hrA, hwm, map_neg, map_one]
   · rw [Subgroup.zpowers_le, Matrix.SpecialLinearGroup.mem_center_iff]
     exact ⟨-1, by rw [Fintype.card_fin, neg_one_sq], by rw [hwm, map_neg, map_one]⟩
-
-theorem isPSL_of_equiv {X Y : Type} [Group X] [Group Y] {n p e : ℕ} (f : X ≃* Y)
-    (h : IsPSL n p e Y) : IsPSL n p e X := by
-  obtain ⟨hadm, K, hK, hfin, hcard, ⟨g⟩⟩ := h
-  exact ⟨hadm, K, hK, hfin, hcard, ⟨f.trans g⟩⟩
 
 theorem isPSL_of_surjective {Y : Type} [Group Y] {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
     (π : Y →* Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) (hπ : Function.Surjective π)
@@ -224,7 +205,7 @@ theorem isAlt_five_map {B M : Subgroup Q} [M.Normal]
       · exact Or.inl (congrArg Subtype.val h)
       · exact Or.inr (congrArg Subtype.val h)
   have hpsl := isPSL_of_surjective le_rfl e.toMonoidHom e.surjective f.ker hker
-  exact isAlt_five_of_isPSL (isPSL_of_equiv
+  exact isAlt_five_of_isPSL (H.ZTrans.isPSL_of_mulEquiv'
     ((MulEquiv.subgroupCongr hrange).trans (QuotientGroup.quotientKerEquivRange f).symm) hpsl)
 
 end CFSG.Quasithin.H13.L3312.NQ

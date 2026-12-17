@@ -5,6 +5,10 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327o
 public import CFSG.Quasithin.H13.A5S1327l
 public import CFSG.Quasithin.H13.A5S1327o
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -52,7 +56,7 @@ theorem centralizer_UH_le_pCoreOf_two_F4 (h331 : Stmt3_3_1_F4)
   have hHJ : H ≤ Subgroup.normalizer (J : Set G) := fun h hh =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hh, B6.le_normalizer_centralizer hHN hh⟩
-  have hO2T : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hO2T : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hO2U : pCoreOf 2 H ≤ Subgroup.centralizer (U : Set G) :=
     Subgroup.le_centralizer_iff.mp (hUO.trans inf_le_right)
   have hHO : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := le_normalizer_pCoreOf 2 H
@@ -149,7 +153,7 @@ theorem centralizer_UH_le_pCoreOf_two_F4 (h331 : Stmt3_3_1_F4)
   have hHX : H ≤ Subgroup.normalizer (X : Set G) :=
     hHJ.trans (normalizer_le_normalizer_oTwoUpper J)
   have hsylXT : IsSylowTwoOf T (X ⊔ T) := isSylowTwoOf_of_le S.h13.sylow le_sup_right
-  have hRT : R ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylXT
+  have hRT : R ≤ T := F53Push.pCoreOf_le_of_sylow hsylXT
   have hXTR : X ⊔ T ≤ Subgroup.normalizer (R : Set G) := le_normalizer_pCoreOf 2 _
   have hO2R : pCoreOf 2 H ≤ R :=
     le_pCoreOf_of_le_normalizer (hO2T.trans le_sup_right) ((sup_le hXH hTH).trans hHO)
@@ -330,7 +334,7 @@ theorem centralizer_UH_le_pCoreOf_two_F4 (h331 : Stmt3_3_1_F4)
           hLcomm u ((Subgroup.zpowers_le).2 hxsL hu) v ((Subgroup.zpowers_le).2 hysL hv)
       have hgenL : Subgroup.zpowers xs ⊔ Subgroup.zpowers ys = autI hUel (twoResidual H) := by
         have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-        have h1 := B2F.card_sup_mul_card_inf_of_commute hcomm'
+        have h1 := card_sup_mul_card_inf_of_comm hcomm'
         rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
           orderOf_eq_prime (hLcube xs hxsL) hxs1, orderOf_eq_prime (hLcube ys hysL) hys1] at h1
         exact Subgroup.eq_of_le_of_card_ge (sup_le ((Subgroup.zpowers_le).2 hxsL)
@@ -340,7 +344,7 @@ theorem centralizer_UH_le_pCoreOf_two_F4 (h331 : Stmt3_3_1_F4)
       have hgL : convI hUel ⟨g, hHN hgH⟩ ∈ Subgroup.zpowers xs ⊔ Subgroup.zpowers ys := by
         rw [hgenL]
         exact convI_mem_autI hUel hg (hHN hgH)
-      obtain ⟨u, hu, v, hv, huv⟩ := S1417.exists_mul_of_mem_sup_of_commute hcomm' hgL
+      obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm hcomm' hgL
       obtain ⟨i, rfl⟩ := hu
       obtain ⟨j, rfl⟩ := hv
       refine ⟨i, j, hJK (hmemJ _ (H.mul_mem (H.inv_mem (H.mul_mem (H.zpow_mem hxH i)

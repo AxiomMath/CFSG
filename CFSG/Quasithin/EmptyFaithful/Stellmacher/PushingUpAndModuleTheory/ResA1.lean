@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss26D12Shape
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Main
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResA2
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -43,7 +46,7 @@ theorem eq_one_of_mem_pCore_perm3 {X : Type*} [Group X] [Finite X] (T : Subgroup
     have : (⟨z, hzT⟩ * (gt * ⟨z, hzT⟩ * gt⁻¹) : ↥T) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk')
     have := congrArg eT this
     simpa [hgt] using this
-  exact hg (sq_of_two_pow_perm3 hk'')
+  exact hg (perm3_sq_of_two_pow hk'')
 
 namespace ConfR
 
@@ -69,11 +72,6 @@ theorem vtype_mu (hA : F53Amalgam H M S) (h : ConfR δ μ U) : vtype μ = true :
   · exact absurd hv.symm h2
   · rfl
 
-omit [Finite G] in
-theorem card_pCoreOf (X : Subgroup G) :
-    Nat.card (pCoreOf 2 X) = Nat.card (CFSG.Open.pCore 2 ↥X) :=
-  Subgroup.card_map_of_injective (Subgroup.subtype_injective X)
-
 theorem card_U (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
     Nat.card U = 3 * Nat.card (Qv μ) := by
   obtain ⟨e⟩ := h.sig.shape_three_of_not_le hA h.normal_P h.hR
@@ -87,7 +85,7 @@ theorem card_U (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
       Nat.card (Qv μ ⊓ U : Subgroup G) := by
     have := Subgroup.relIndex_mul_card (pCoreOf 2 U) (Qv μ ⊓ U)
     rwa [inf_of_le_left (h.sig.R_le_P)] at this
-  rw [h2, card_pCoreOf, h.inf_eq] at h3
+  rw [h2, RankThree.PartTwo.Sec18.Item18ResProof.card_pCoreOf_eq, h.inf_eq] at h3
   rw [h1, h6]
   omega
 
@@ -96,7 +94,7 @@ theorem eq_bot_of_char (hA : F53Amalgam H M S) (h : ConfR δ μ U)
     (hK : U ≤ Subgroup.normalizer ((K.map (Qv μ).subtype : Subgroup G) : Set G)) : K = ⊥ := by
   have hμC : stab μ ≤ Subgroup.normalizer ((K.map (Qv μ).subtype : Subgroup G) : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (stab μ)).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic K)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map K)
   have hδC : stab δ ≤ Subgroup.normalizer ((K.map (Qv μ).subtype : Subgroup G) : Set G) := by
     rw [← h.sig.gen]; exact sup_le hK (inf_le_right.trans hμC)
   have hle : (K.map (Qv μ).subtype : Subgroup G) ≤ stab δ ⊓ stab μ :=
@@ -182,7 +180,7 @@ theorem pushing_up (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
     have ht₃T : t₃ ∈ T := (eT.symm (swap 0 1 * swap 1 2)).2
     have hcen : ∀ ρ ∈ CFSG.Open.pCore 2 ↥U, t₃ * ρ = ρ * t₃ := by
       intro ρ hρ
-      obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcomm (hsup ▸ Subgroup.mem_top ρ)
+      obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hsup ▸ Subgroup.mem_top ρ)
       have hz : t₃ * a * t₃⁻¹ * a⁻¹ = 1 := by
         refine eq_one_of_mem_pCore_perm3 T eT (z := t₃ * a * t₃⁻¹ * a⁻¹)
           (T.mul_mem (T.mul_mem (T.mul_mem ht₃T ha) (T.inv_mem ht₃T)) (T.inv_mem ha)) ?_
@@ -219,7 +217,7 @@ theorem pushing_up (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
     have h2 : (eT.symm (swap 0 1 * swap 1 2) : ↥T) ^ 2 ^ k = 1 := Subtype.ext h1
     have h3 := congrArg eT h2
     rw [map_pow, MulEquiv.apply_symm_apply, map_one] at h3
-    have h4 := sq_of_two_pow_perm3 h3
+    have h4 := perm3_sq_of_two_pow h3
     revert h4
     decide +kernel
   · refine ⟨T.map U.subtype, C.map U.subtype, ⟨Subgroup.map_subtype_le T,

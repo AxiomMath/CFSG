@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.NaturalSectionLS
 public import CFSG.Alternating.Multipliers.OddKernel
 public import CFSG.Alternating.Multipliers.Small
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,12 +30,6 @@ theorem card_ker_dvd_card_hopfMultiplier {E S : Type} [Group E] [Group S] [Group
   rw [← CFSG.RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hq hker]
   exact Subgroup.card_map_dvd _ _
 
-theorem ker_comp_mk'_center {K Y : Type} [Group K] [Group Y] (e : K ⧸ Subgroup.center K ≃* Y) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))).ker = Subgroup.center K := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    map_eq_one_iff e e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 section Seven
 
 
@@ -42,8 +37,8 @@ theorem card_center_dvd_six_of_alt7 {K : Type} [Group K] (hK : CFSG.IsQuasisimpl
     (e : K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 7)) : Nat.card (Subgroup.center K) ∣ 6 := by
   have := hK.1
   have h := card_ker_dvd_card_hopfMultiplier (e.toMonoidHom.comp (QuotientGroup.mk' _))
-    (e.surjective.comp (QuotientGroup.mk'_surjective _)) (ker_comp_mk'_center e).le
-  rwa [ker_comp_mk'_center, (CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_seven).2]
+    (e.surjective.comp (QuotientGroup.mk'_surjective _)) (SectionRank.center_eq_ker_of_mulEquiv e).le
+  rwa [SectionRank.center_eq_ker_of_mulEquiv, (CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_seven).2]
     at h
 
 end Seven
@@ -59,7 +54,7 @@ theorem map_commV_autOn_blockV {K : Subgroup G}
   apply le_antisymm
   · rw [Subgroup.map_le_iff_le_comap, commV, Subgroup.closure_le]
     rintro _ ⟨σ, hσ, v, rfl⟩
-    obtain ⟨g, hgK, rfl⟩ := Setup.mem_autOn_iff.1 hσ
+    obtain ⟨g, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hσ
     show (g : G) * v * (g : G)⁻¹ * (v : G)⁻¹ ∈ ⁅blockV S L, K⁆
     have e : (g : G) * v * (g : G)⁻¹ * (v : G)⁻¹ = ⁅(v : G), (g : G)⁆⁻¹ := by
       rw [commutatorElement_def]
@@ -70,7 +65,7 @@ theorem map_commV_autOn_blockV {K : Subgroup G}
     intro w hw k hk
     have hmem : conjAct (blockV S L) ⟨k, hK hk⟩ ⟨w, hw⟩ * (⟨w, hw⟩ : ↥(blockV S L))⁻¹ ∈
         commV (autOn K (blockV S L)) :=
-      Subgroup.subset_closure ⟨_, Setup.mem_autOn_iff.2 ⟨⟨k, hK hk⟩, hk, rfl⟩, ⟨w, hw⟩, rfl⟩
+      Subgroup.subset_closure ⟨_, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hK hk⟩, hk, rfl⟩, ⟨w, hw⟩, rfl⟩
     refine ⟨_, (commV (autOn K (blockV S L))).inv_mem hmem, ?_⟩
     show ((k : G) * w * (k : G)⁻¹ * (w : G)⁻¹)⁻¹ = ⁅w, k⁆
     rw [commutatorElement_def]
@@ -83,14 +78,14 @@ theorem mem_fixV_autOn_blockV_iff {K : Subgroup G}
   rw [mem_fixV, Subgroup.mem_centralizer_iff]
   constructor
   · intro hw k hk
-    have h1 := congrArg Subtype.val (hw _ (Setup.mem_autOn_iff.2 ⟨⟨k, hK hk⟩, hk, rfl⟩))
-    rw [Setup.coe_conjAct_apply] at h1
+    have h1 := congrArg Subtype.val (hw _ (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hK hk⟩, hk, rfl⟩))
+    rw [Quasithin.F95gens_conjAct_apply] at h1
     calc k * (w : G) = k * w * k⁻¹ * k := by group
       _ = w * k := by rw [h1]
   · intro hw x hx
-    obtain ⟨g, hgK, rfl⟩ := Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply, hw g hgK, mul_inv_cancel_right]
+    rw [Quasithin.F95gens_conjAct_apply, hw g hgK, mul_inv_cancel_right]
 
 variable [Finite G] {X : Subgroup G}
 
@@ -141,7 +136,7 @@ theorem nonempty_autOn_equiv_alternating (hA : Asc81bHyp X S)
   set Gs := autOn (L ⊔ S) V with hGs
   set Ls := autOn L V with hLs
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v =>
-    Subtype.ext ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _).2 _ v.2)
+    Subtype.ext ((Sec15.SimsBaumann.sbred_isElemAbelian _).2 _ v.2)
   have hLF : Ls = quasithinGenFitting Gs := (quasithinGenFitting_autOn_sup hA hL hSL).symm
   have hq := isQuasisimple_autOn hA hL hSL
   obtain ⟨B, hB⟩ := exists_isFFStarOffender_of_isFFModule (isFFModule_autOn_blockV hA hL hSL)
@@ -165,9 +160,9 @@ theorem nonempty_autOn_equiv_alternating (hA : Asc81bHyp X S)
     · obtain ⟨m', rfl⟩ : ∃ m', m = m' + 2 := ⟨m - 2, by omega⟩
       have h1 := CFSG.Alternating.Multipliers.card_ker_eq_one_of_odd (by omega : 6 ≤ m')
         (eq.toMonoidHom.comp (QuotientGroup.mk' _))
-        (eq.surjective.comp (QuotientGroup.mk'_surjective _)) (ker_comp_mk'_center eq).le
-        (by rw [ker_comp_mk'_center]; exact hodd)
-      rw [ker_comp_mk'_center] at h1
+        (eq.surjective.comp (QuotientGroup.mk'_surjective _)) (SectionRank.center_eq_ker_of_mulEquiv eq).le
+        (by rw [SectionRank.center_eq_ker_of_mulEquiv]; exact hodd)
+      rw [SectionRank.center_eq_ker_of_mulEquiv] at h1
       exact Subgroup.eq_bot_of_card_eq _ h1
   exact ⟨(QuotientGroup.quotientBot (G := ↥Ls)).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hZ.symm).trans eq)⟩
@@ -189,7 +184,7 @@ theorem gf2NaturalSection_of (hX : CFSG.Open.IsKGroup ↥X)
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hPV
   have hLG : Ls ≤ Gs := InternalSec.autOn_le_autOn_of_le le_sup_left
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v =>
-    Subtype.ext ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _).2 _ v.2)
+    Subtype.ext ((Sec15.SimsBaumann.sbred_isElemAbelian _).2 _ v.2)
   obtain ⟨hLF, -, -, -⟩ := ffHyp_autOn hA hL hSL hX
   obtain ⟨B, hB⟩ := exists_isFFStarOffender_of_isFFModule (isFFModule_autOn_blockV hA hL hSL)
   have hiso := nonempty_autOn_equiv_alternating hA hL hSL hm he h94
@@ -221,13 +216,13 @@ theorem gf2NaturalSection_of (hX : CFSG.Open.IsKGroup ↥X)
       exact ⟨fun h => ⟨t.2, h⟩, fun h => h.2⟩
     · intro σ hσ
       obtain ⟨x, hx⟩ := hrange hσ
-      obtain ⟨g, hgL, hgx⟩ := Setup.mem_autOn_iff.1 x.2
+      obtain ⟨g, hgL, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 x.2
       refine ⟨⟨g, hgL⟩, ?_⟩
       rw [MonoidHom.comp_apply, ← hx, MonoidHom.comp_apply]
       congr 1
       apply Subtype.ext
       refine MulEquiv.ext fun v => Subtype.ext ?_
-      rw [hρ, Subgroup.coe_inclusion, ← hgx, Setup.coe_conjAct_apply]
+      rw [hρ, Subgroup.coe_inclusion, ← hgx, Quasithin.F95gens_conjAct_apply]
     · intro g u u' hu' x hx
       refine hequiv (ρ g) (ι.symm u) (ι.symm u') ?_ x hx
       apply Subtype.ext
@@ -242,10 +237,10 @@ theorem gf2NaturalSection_of (hX : CFSG.Open.IsKGroup ↥X)
       have hsG : Setup.rho V (L ⊔ S) hPV ⟨s, Subgroup.mem_sup_right hs⟩ ∈ Ls := by
         rw [← hGL]
         exact (Setup.range_rho hPV).le ⟨_, rfl⟩
-      obtain ⟨g, hgL, hg⟩ := Setup.mem_autOn_iff.1 hsG
+      obtain ⟨g, hgL, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hsG
       refine ⟨g, hgL, fun v hv => ?_⟩
       have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) hg
-      simp only [Setup.coe_conjAct_apply, Setup.rho_apply_coe] at h1
+      simp only [Quasithin.F95gens_conjAct_apply, Setup.rho_apply_coe] at h1
       exact h1.symm
     · have hc : Nat.card ↥(commV Ls) = 2 ^ 4 := by rw [← hGL]; exact hcard
       rw [← hmap, Subgroup.card_map_of_injective V.subtype_injective]

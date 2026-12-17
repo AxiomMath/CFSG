@@ -2,7 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Block
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
-public import Certificates.Certificate4202
+import Certificates.Kernel.J4M2.C4202Glue
+public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2PermData
 
 public section
 
@@ -11,24 +12,9 @@ namespace CFSG.Quasithin.J4M2
 open CFSG.Blueprint CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
   CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
 
-theorem chkSig_true : chkSig = true :=
-  Certificates.certificate4202.1
-
-theorem chkHex_true : chkHex = true :=
-  Certificates.certificate4202.2.1
-
-theorem chkWords_true : chkWords = true :=
-  Certificates.certificate4202.2.2.1
-
-theorem chkT_true : chkT = true :=
-  Certificates.certificate4202.2.2.2.1
-
-theorem chkClass_true : chkClass = true :=
-  Certificates.certificate4202.2.2.2.2
-
 theorem hexB_injective : Function.Injective hexB := by
   intro i j hij
-  have h := chkHex_true
+  have h := CertificateChecks.KernelJ4M2.chkHex_k
   unfold chkHex at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨-, -⟩, h3⟩, -⟩ := h
@@ -42,7 +28,7 @@ theorem hexB_injective : Function.Injective hexB := by
 
 theorem permutesHex_of_mem {g : Equiv.Perm (Fin 22)}
     (hg : g ∈ blockGens) : ∀ i, ∃ j, (hexB i).image g = hexB j := by
-  have h := chkHex_true
+  have h := CertificateChecks.KernelJ4M2.chkHex_k
   unfold chkHex at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨-, h4⟩ := h
@@ -98,7 +84,7 @@ theorem phiRN_eq_one_of_fix (g : Equiv.Perm (Fin 22))
 
 theorem phiRN_mGens_zero_ne_one :
     phiRN (mGens.getD 0 1) ≠ 1 := by
-  have h := chkWords_true
+  have h := CertificateChecks.KernelJ4M2.chkWords_k
   unfold chkWords at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, -⟩, -⟩, -⟩ := h
@@ -133,7 +119,7 @@ theorem M22_le_of_mGens {X : Subgroup (Equiv.Perm (Fin 22))} (h : ∀ g ∈ mGen
 
 theorem phiRN_genA22_eq :
     phiRN (mGens.getD 0 1) = evalW (oddPerms.map RN.enc) wordPhiA := by
-  have h := chkWords_true
+  have h := CertificateChecks.KernelJ4M2.chkWords_k
   unfold chkWords at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨-, h2⟩, -⟩, -⟩ := h
@@ -141,7 +127,7 @@ theorem phiRN_genA22_eq :
 
 theorem phiRN_genB22_eq :
     phiRN (mGens.getD 1 1) = evalW (oddPerms.map RN.enc) wordPhiB := by
-  have h := chkWords_true
+  have h := CertificateChecks.KernelJ4M2.chkWords_k
   unfold chkWords at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨-, h3⟩, -⟩ := h
@@ -150,7 +136,7 @@ theorem phiRN_genB22_eq :
 theorem enc_oddPerms_eq {k : ℕ} (hk : k < 5) :
     RN.enc (oddPerms.getD k 1) =
       evalW [phiRN (mGens.getD 0 1), phiRN (mGens.getD 1 1)] (wordsOdd.getD k []) := by
-  have h := chkWords_true
+  have h := CertificateChecks.KernelJ4M2.chkWords_k
   unfold chkWords at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨-, h4⟩ := h

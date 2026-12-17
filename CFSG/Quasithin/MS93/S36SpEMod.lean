@@ -34,7 +34,7 @@ theorem modLemma
     obtain ⟨n, F, iF, fF, -, hcard, ⟨eK⟩, -, -⟩ := hSL
     obtain ⟨hn, -, hc⟩ := isPSL_quot_of_equiv_statedSL_three hcard eK.symm
     rcases htype with ⟨-, h⟩ | ⟨hk2, h⟩
-    · exact absurd (hc.symm.trans h) (S32.ordA_two_ne_360 hn)
+    · exact absurd (hc.symm.trans h) (ordA_two_ne_360 hn)
     · exact absurd (hc.symm.trans h) (ordA_two_ne_ordBC_two hk2)
   ·
     have hc : Nat.card (↥K ⧸ Subgroup.center ↥K) = 360 := card_quot_of_isHat hhat.2.1
@@ -49,9 +49,9 @@ theorem modLemma
         card_quot_of_equiv_statedSp hcard hn2 (FFC.equivOfRealizes (FFModel.nat_faithful _) hπ)
       rcases htype with ⟨rfl, h⟩ | ⟨hk2, h⟩
       · exact absurd (hc.symm.trans h) (S32.ordBC_two_ne (by omega)).2.1
-      · have hnk : n = k := eq_of_ordBC_two_eq (by omega) (by omega) (hc.symm.trans h)
+      · have hnk : n = k := RankThree.PartOne.S12K.ordBC_two_inj (by omega) (by omega) (hc.symm.trans h)
         subst hnk
-        have : CharP F 2 := FFC.charP_two_of_card_pow hcard
+        have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
         obtain ⟨φ, θ, hθ⟩ := coord_of_natSp4 hπ
         obtain ⟨h1, h2, h3⟩ := offender_coord φ θ hθ (hkey hk2) hEp (by rwa [hcard])
           (by rwa [hcard])
@@ -70,7 +70,7 @@ theorem modLemma
       · exact absurd (h.symm.trans hc) (h360 le_rfl hk2)
   ·
     rcases hG2 with ⟨n, hn2, F, iF, fF, hcard, π, hπ⟩ | ⟨⟨F, iF, fF, hcard, π, hπ⟩, -⟩
-    · have : CharP F 2 := FFC.charP_two_of_card_pow hcard
+    · have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
       have hc : Nat.card (↥K ⧸ Subgroup.center ↥K) = ordG2 (2 ^ n) :=
         card_quot_of_equiv_quasithinG2 hcard hn2
           (FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ)
@@ -78,7 +78,7 @@ theorem modLemma
       · exact absurd (hc.symm.trans h) (S32.ordG2_ne (by omega)).2.1
       · exact absurd (hc.symm.trans h) (ordG2_ne_ordBC_two (by omega) (by omega))
     · have hcard' : Nat.card F = 2 := by rw [hcard]; norm_num
-      have : CharP F 2 := FFC.charP_two_of_card_pow hcard
+      have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
       have hc : Nat.card (↥K ⧸ Subgroup.center ↥K) = 6048 :=
         (card_quot_of_equiv_g2Derived hcard'
           (FFC.equivOfRealizes (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ)).2

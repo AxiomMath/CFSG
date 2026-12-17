@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS21AutThree
 public import CFSG.RankThree.PartTwo.KFacts.KS21L44
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -64,7 +65,7 @@ theorem mem_range_conj_of_pow (α : MulAut PL) (hα : ∃ k : ℕ, α ^ 3 ^ k = 
   exact Subgroup.mul_mem _ hc (conj_range_normal.conj_mem _ hc r)
 
 theorem center_PL : Subgroup.center PL = ⊥ :=
-  center_eq_bot_of_mulEquiv ((L44.equivSL.symm).trans
+  kdSporC_center_eq_bot_of_equiv ((L44.equivSL.symm).trans
     (CFSG.RankThree.PartTwo.Sec4.projSLEquivProjectiveSL 4 F4)) L44.center_M
 
 theorem autThree_projSL : AutThree (projSL 4 F4) 3 :=
@@ -72,3 +73,26 @@ theorem autThree_projSL : AutThree (projSL 4 F4) 3 :=
     (CFSG.RankThree.PartTwo.Sec4.projSLEquivProjectiveSL 4 F4).symm
 
 end CFSG.RankThree.PartTwo.KFacts.KS21.L44
+
+end
+
+namespace CFSG.EvenSporadicStandard.M24Std.L44Atlas
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.RankThree.PartTwo.KFacts.KS21.L44 (F4 M PL center_M center_PL)
+
+public theorem scalars_F4 : scalars 4 F4 = ⊥ := (scalars_eq_center 4 F4).trans center_M
+
+end CFSG.EvenSporadicStandard.M24Std.L44Atlas
+
+namespace CFSG.EvenSporadicStandard.M24Std.L44Atlas
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.RankThree.PartTwo.KFacts.KS21.L44 (F4 M PL center_M center_PL)
+
+public theorem proj_injective_F4 : Function.Injective (proj 4 F4) :=
+  (MonoidHom.ker_eq_bot_iff _).mp (by rw [ker_proj, scalars_F4])
+
+end CFSG.EvenSporadicStandard.M24Std.L44Atlas

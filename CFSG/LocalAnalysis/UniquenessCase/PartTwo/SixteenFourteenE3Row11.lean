@@ -45,7 +45,7 @@ theorem s1614e3_row11_noP (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127
     (hs2 : orderOf s = 2) (hUs : imgTil ⊥ V hV U = fixV (Subgroup.zpowers s)) : False := by
   classical
   obtain ⟨hcyc, hrk, hs, hσ⟩ := h11
-  have hT := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hT := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
   have hA7 : Nat.card ↥(barSub ⊥ V hV L) = 7 :=
     show Nat.card ↥(barSub ⊥ V hV L) = 7 from hcyc.2
   have hodd : Odd (Nat.card ↥(barSub ⊥ V hV L)) := by
@@ -79,8 +79,8 @@ theorem s1614e3_row11_close (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     E3.mQuot V U = D.k + 2 ∧ Residual1614At D V L hV U := by
   classical
   have hP : PairFacts D.M ⊥ V := hc.setting.hyp16.hyp125.pairFacts
-  have hT := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
-  have hk2 := s16c167_k_le_two D
+  have hT := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hk2 := TwelveSeven.k_le_two D
   obtain ⟨hcyc, hrk, hs, hσ⟩ := h11
   have hodd : Odd (Nat.card ↥(barSub ⊥ V hV L)) := by
     rw [show Nat.card ↥(barSub ⊥ V hV L) = 7 from hcyc.2]

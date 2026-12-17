@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419PinNum
+import CFSG.Shared.Mathlib.NumberTheory.Fermat
 
 public section
 
@@ -72,7 +73,7 @@ theorem explicit_false {M p e D : ℕ} (hX : XOrd M p e) (hp : p.Prime) (he : 2 
         (fun j hj => by have := (mem_Icc.mp hj).1; show 1 ≤ j; omega)
     have hpg : ¬ p ∣ g := by
       intro hpg
-      have h2 := not_dvd_pow_pow_sub_one (p := p) (e := e) (j := 1) hp (by omega) le_rfl
+      have h2 := not_dvd_pow_sub_one (p := p) (a := e) (k := 1) hp (by omega) le_rfl
       rw [pow_one] at h2
       exact h2 (hpg.trans hg)
     have hdvd : p ^ (e * (n * (n - 1) / 2)) ∣ M :=

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FinalGR
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,7 +94,7 @@ theorem Seven.conj_a {D : Data G} (H : D.Seven) : ∃ g : G, H.c' = g⁻¹ * D.a
   refine false_of_transfer_simple D.simple D.nab D.sylow D.P₁_le_S D.relIndex_P₁ H.orderOf_c'
     fun g hg => ?_
   have hord : orderOf (g⁻¹ * H.c' * g) = 2 := by
-    rw [show g⁻¹ * H.c' * g = g⁻¹ * H.c' * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq]
+    rw [show g⁻¹ * H.c' * g = g⁻¹ * H.c' * g⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact H.orderOf_c'
   obtain ⟨k, hk⟩ := D.conj_a_of_mem_P₁ hg hord
   exact hna ⟨k * g⁻¹, by
@@ -97,7 +102,7 @@ theorem Seven.conj_a {D : Data G} (H : D.Seven) : ∃ g : G, H.c' = g⁻¹ * D.a
       _ = (k * g⁻¹)⁻¹ * D.a * (k * g⁻¹) := by rw [hk]; group⟩
 
 theorem N_le_N_kernel : normalizer (D.J : Set G) ≤ normalizer (coreActionKernel D.J : Set G) :=
-  fun _ hn => GrS4.mem_normalizer_of_map_le_self (by
+  fun _ hn => mem_normalizer_of_map_le (by
     rintro _ ⟨q, hq, rfl⟩
     exact conj_mem_coreActionKernel hn hq)
 
@@ -145,7 +150,7 @@ theorem false_of_noFrobenius (hNo : L34NoFrobeniusFact) : False := by
   have hh'N : h' ∈ normalizer (D.J : Set G) := D.centralizer_le hh'a
   have hB'N : B' ≤ normalizer (D.J : Set G) := hB'a.trans D.centralizer_le
   have hB'8 : IsEightGroup B' := isEightGroup_map_conj D.eight g
-  have hh'B' : h' ∈ normalizer (B' : Set G) := GrS4.mem_normalizer_of_map_le_self (by
+  have hh'B' : h' ∈ normalizer (B' : Set G) := mem_normalizer_of_map_le (by
     rintro _ ⟨e, he, rfl⟩
     have he' : g⁻¹ * e * g ∈ D.B := hconj.mp he
     have := (mem_normalizer_iff.mp (D.L_le_N_B H.h_mem) _).mp he'
@@ -169,7 +174,7 @@ theorem false_of_noFrobenius (hNo : L34NoFrobeniusFact) : False := by
     group
   have hK : B' ⊓ coreActionKernel D.J = ⊥ := by
     have hD : h' ∈ normalizer ((B' ⊓ coreActionKernel D.J : Subgroup G) : Set G) :=
-      GrS4.inf_mem_normalizer hh'B' (D.N_le_N_kernel hh'N)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hh'B' (D.N_le_N_kernel hh'N)
     have hdvd : Nat.card ↥(B' ⊓ coreActionKernel D.J) ∣ 8 := by
       rw [← hB'8.2]
       exact card_dvd_of_le inf_le_left
@@ -196,7 +201,7 @@ theorem l34GraphFinalStep_of_inputs (hSol : SolomonFixedLayerStep)
   obtain ⟨hsimple, hnab, -, -, -, -, -, -⟩ := id hbase
   obtain ⟨ha2, -, -, hJa, hJc, -, -⟩ := hU3
   have : IsSimpleGroup G := hsimple
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hZJle : zStarIn J ≤ J := map_subtype_le _
   have hZP : S ⊓ J ⊓ zStarIn J = S ⊓ zStarIn J := by rw [inf_assoc, inf_eq_right.mpr hZJle]
   have ha1 : a ≠ 1 := by

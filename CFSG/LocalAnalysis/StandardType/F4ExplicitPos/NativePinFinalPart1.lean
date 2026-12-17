@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.ConnectedJoint
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.Prop98Defs
+import CFSG.Mathlib.Algebra.Field.ULift
 
 @[expose] public section
 
@@ -51,19 +52,6 @@ def normalizesAll
     g ∈ rootSpan Tag.F4 Ω (componentRoots χ j) ↔
       z * g * z⁻¹ ∈ rootSpan Tag.F4 Ω (componentRoots χ j)
 
-theorem WSL_mul_uSL_native {L : Type} [Field L] (c : L) :
-    (WSL : SL2 L) * uSL c = vSL (-c) * WSL := by
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_WSL, coe_uSL, coe_vSL]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sq_eq_one_fixed_native {L : Type} [Field L] (σ : L ≃+* L) {ε : L}
-    (h : ε * ε = 1) : σ ε = ε := by
-  have : (ε - 1) * (ε + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 this with h1 | h1
-  · rw [sub_eq_zero.1 h1, map_one]
-  · rw [eq_neg_of_add_eq_zero_left h1, map_neg, map_one]
-
 theorem entrywise_eq_of_baseChange_native {τ : Tag} {R : Type} [CommRing R] (σ : R →+* R)
     {A B : Module.End R (RootModule τ R)}
     (h : CFSG.LieType.Steinberg.Adjoint.BaseChange σ A B) : entrywise σ A = B := by
@@ -79,22 +67,10 @@ theorem baseChange_pinnedX_native
     CFSG.LieType.Steinberg.Adjoint.BaseChange f
       (pinnedX τ R α c : Module.End R (RootModule τ R))
       (pinnedX τ S α (f c) : Module.End S (RootModule τ S)) := by
-  have h := CFSG.StandardType.F4ExplicitPos.ConnectedJoint.baseChange_wordUnit (τ := τ) f
+  have h := LieType.AlgebraicGroups.baseChange_wordUnit (τ := τ) f
     (pinnedWord τ R α c)
   rw [mapWord_pinnedWord, wordUnit_pinnedWord, wordUnit_pinnedWord] at h
   exact h
-
-theorem entrywise_pinnedX_native
-    {τ : Tag} {L : Type} [Field L] (σ : L →+* L)
-    (γ : Fin τ.rank → ℤ) (c : L) :
-    entrywise σ (pinnedX τ L γ c : Module.End L (RootModule τ L)) = pinnedX τ L γ (σ c) :=
-  entrywise_eq_of_baseChange_native σ (baseChange_pinnedX_native σ γ c)
-
-theorem frobGL_pinnedX_native
-    {τ : Tag} {L : Type} [Field L] (σ : L ≃+* L)
-    (γ : Fin τ.rank → ℤ) (c : L) :
-    frobGL σ (pinnedX τ L γ c) = pinnedX τ L γ (σ c) :=
-  Units.ext (entrywise_pinnedX_native σ.toRingHom γ c)
 
 theorem rank_one_scalar_compat_root_of_two
     {τ : Tag} {L : Type} [Field L] (h2 : (2 : L) = 0)
@@ -111,7 +87,7 @@ theorem rank_one_scalar_compat_root_of_two
     simp [hM, map_mul]
   have h1 : ψ (rootSL2 τ L β WSL) * ψ (rootSL2 τ L β (uSL 1)) =
       ψ (rootSL2 τ L β (vSL (-1))) * ψ (rootSL2 τ L β WSL) := by
-    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, WSL_mul_uSL_native]
+    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, HardMathSupport.Timmesfeld.LangTorus.WSL_mul_uSL]
   rw [hψN, hu, hv] at h1
   simp only [map_one, mul_one, map_neg, mul_neg] at h1
   rw [← map_mul, ← map_mul] at h1
@@ -130,108 +106,6 @@ theorem rank_one_scalar_compat_of_two
     (hv : ∀ c, ψ (rootSL2 τ L β (vSL c)) = rootSL2 τ L β (vSL (b * σ c))) : a * b = 1 :=
   rank_one_scalar_compat_root_of_two h2 hβ ψ σ ha hu hv
 
-theorem exists_lift_mem_closure_reflections_native
-    {τ : Tag} {L : Type} [Field L]
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    (i : KernelComponent χ) {w : WeylGroup τ}
-    (hw : w ∈ Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ componentRoots χ i, s = rootReflection γ}) :
-    ∃ g ∈ rootSpan τ L (componentRoots χ i), g ∈ monomialSubgroup τ L ∧ MapsRootLines g w := by
-  induction hw using Subgroup.closure_induction with
-  | mem s hs =>
-    obtain ⟨γ, hγ, rfl⟩ := hs
-    have hγr : IsRoot τ γ := isRoot_of_mem_componentRoots hγ
-    have hneg : -γ ∈ componentRoots χ i := (isRootComponent_componentRoots i).neg_mem γ hγ
-    obtain ⟨hsup, hmon, hmaps⟩ := rootWeylOne_spec (K := L) hγr
-    refine ⟨rootWeylOne τ L γ, ?_, hmon, hmaps⟩
-    exact sup_le (rootSubgroup_le_rootSpan hγ) (rootSubgroup_le_rootSpan hneg) hsup
-  | one => exact ⟨1, one_mem _, one_mem _, mapsRootLines_one⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    obtain ⟨n', hn', hn'N, hn'y⟩ := hy
-    exact ⟨n * n', mul_mem hn hn', mul_mem hnN hn'N, hnx.mul hn'y⟩
-  | inv x _ hx =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    exact ⟨n⁻¹, inv_mem hn, inv_mem hnN, hnx.inv⟩
-
-theorem exists_mem_iSup_rootRankOne_mapsRootLines_native
-    {τ : Tag} {L : Type} [Field L]
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    (i : KernelComponent χ) {w : WeylGroup τ}
-    (hw : w ∈ componentWeylGroup (componentRoots χ i)) :
-    ∃ n ∈ ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)),
-        rootRankOneGroup τ L β, n ∈ monomialSubgroup τ L ∧ MapsRootLines n w := by
-  induction hw using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨β, hβ, rfl⟩ := hw
-    have hβi : β ∈ simpleRoots (componentRoots χ i) := hβ
-    obtain ⟨-, -, hn, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L
-      (simpleRoots_isRoot hβi)
-    obtain ⟨hnN, hπ⟩ := hn 1
-    refine ⟨rootWeylSL2 τ L β 1, ?_, hnN, ?_⟩
-    · exact le_iSup₂_of_le (f := fun β (_ : β ∈ (simpleRoots (componentRoots χ i) :
-        Set (Fin τ.rank → ℤ))) => rootRankOneGroup τ L β) β hβi le_rfl ⟨nSL 1, rfl⟩
-    · have h := mapsRootLines_weylQuotientHom (R := L) ⟨_, hnN⟩
-      rwa [hπ] at h
-  | one => exact ⟨1, one_mem _, one_mem _, mapsRootLines_one⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    obtain ⟨n', hn', hn'N, hn'y⟩ := hy
-    exact ⟨n * n', mul_mem hn hn', mul_mem hnN hn'N, hnx.mul hn'y⟩
-  | inv x _ hx =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    exact ⟨n⁻¹, inv_mem hn, inv_mem hnN, hnx.inv⟩
-
-theorem rootSubgroup_le_iSup_rootRankOne_native
-    {τ : Tag} {L : Type} [Field L]
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    (i : KernelComponent χ) {α : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ i) :
-    rootSubgroup τ L α ≤
-      ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)), rootRankOneGroup τ L β := by
-  obtain ⟨w, hw, β₀, hβ₀, rfl⟩ := exists_smul_simpleRoot (isRootComponent_componentRoots i) hα
-  obtain ⟨n, hn, hnN, hnw⟩ := exists_mem_iSup_rootRankOne_mapsRootLines_native (L := L) i hw
-  have hβ₀r : IsRoot τ β₀ := simpleRoots_isRoot hβ₀
-  have hL : rootSubgroup τ L β₀ ≤
-      ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)), rootRankOneGroup τ L β := by
-    refine le_trans ?_ (le_iSup₂_of_le (f := fun β (_ : β ∈ (simpleRoots (componentRoots χ i) :
-      Set (Fin τ.rank → ℤ))) => rootRankOneGroup τ L β) β₀ hβ₀ le_rfl)
-    rw [(exceptional_Lang_root_rank_one_torus_transport τ L hβ₀r).1]
-    exact le_sup_left
-  intro y hy
-  have h1 := conj_mem_rootSpan_of_mapsRootLines (inv_mem hnN) hnw.inv (S := {w • β₀})
-    (by rintro _ rfl; exact IsRoot.smul hβ₀r w) (by rwa [rootSpan_singleton])
-  rw [Set.image_singleton, inv_smul_smul, inv_inv, rootSpan_singleton] at h1
-  have h2 := mul_mem (mul_mem hn (hL h1)) (inv_mem hn)
-  simpa [mul_assoc] using h2
-
-theorem rootSpan_le_iSup_rootRankOne_native
-    {τ : Tag} {L : Type} [Field L]
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    (i : KernelComponent χ) :
-    rootSpan τ L (componentRoots χ i) ≤
-      ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)), rootRankOneGroup τ L β :=
-  iSup₂_le fun _ hα => rootSubgroup_le_iSup_rootRankOne_native i hα
-
-theorem frobGL_rootSL2_native
-    {τ : Tag} {L : Type} [Field L] (σ : L ≃+* L)
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (A : SL2 L) :
-    frobGL σ (rootSL2 τ L β A) =
-      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom A) := by
-  obtain ⟨η, hη, hv⟩ := exists_rootSL2_vSL_eq (K := L) hβ
-  have hση : σ η = η := sq_eq_one_fixed_native σ hη
-  have h := MonoidHom.eq_of_eqOn_dense (sl2_closure_upper_lower (K := L))
-    (f := (frobGL σ).comp (rootSL2 τ L β))
-    (g := (rootSL2 τ L β).comp (Matrix.SpecialLinearGroup.map σ.toRingHom)) ?_
-  · exact DFunLike.congr_fun h A
-  rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-  · change frobGL σ (rootSL2 τ L β (uSL c)) =
-      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom (uSL c))
-    rw [map_uSL, rootSL2_uSL_eq, rootSL2_uSL_eq, frobGL_pinnedX_native, map_zsmul]
-    rfl
-  · change frobGL σ (rootSL2 τ L β (vSL c)) =
-      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom (vSL c))
-    rw [map_vSL, hv, hv, frobGL_pinnedX_native, map_mul, hση]
-    rfl
-
 theorem exists_pin_of_two
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] (h2 : (2 : L) = 0)
     {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
@@ -243,7 +117,7 @@ theorem exists_pin_of_two
     ∃ y ∈ torusGroup τ L ⊔ rootSpan τ L (componentRoots χ i),
       ∀ g ∈ rootSpan τ L (componentRoots χ i), y * φ g * y⁻¹ = frobGL σ g := by
   classical
-  obtain ⟨gw, hgwS, hgwM, hgwmaps⟩ := exists_lift_mem_closure_reflections_native (L := L) i hw
+  obtain ⟨gw, hgwS, hgwM, hgwmaps⟩ := HardMathSupport.Timmesfeld.LangTorus.exists_lift_mem_closure_reflections (L := L) i hw
   set h : ModGL τ L := gw⁻¹ with hh
   have hhM : h ∈ monomialSubgroup τ L := inv_mem hgwM
   have hhmaps : MapsRootLines h w⁻¹ := hgwmaps.inv
@@ -261,7 +135,7 @@ theorem exists_pin_of_two
     obtain ⟨μ', hμ'⟩ := monomial_conj_pinnedX hhM (IsRoot.smul (IsRoot.neg hβr) w)
     rw [hπ, inv_smul_smul] at hμ hμ'
     obtain ⟨η, hη, hv⟩ := exists_rootSL2_vSL_eq (K := L) hβr
-    have hση : σ η = η := sq_eq_one_fixed_native σ hη
+    have hση : σ η = η := sq_eq_one_fixed σ hη
     have hu : ∀ c, h * φ (rootSL2 τ L β (uSL c)) * h⁻¹ =
         rootSL2 τ L β (uSL (((μ : L) * m) * σ c)) := by
       intro c
@@ -340,8 +214,8 @@ theorem exists_pin_of_two
     rintro _ ⟨A, rfl⟩
     have hβr : IsRoot τ β := simpleRoots_isRoot hβ
     change y * φ (rootSL2 τ L β A) * y⁻¹ = frobGL σ (rootSL2 τ L β A)
-    rw [hpin β hβ A, frobGL_rootSL2_native σ hβr]
-  exact hle (rootSpan_le_iSup_rootRankOne_native i hg)
+    rw [hpin β hβ A, HardMathSupport.Timmesfeld.LangTorus.frobGL_rootSL2 σ hβr]
+  exact hle (HardMathSupport.Timmesfeld.LangTorus.rootSpan_le_iSup_rootRankOne i hg)
 
 end CFSG.StandardType.F4ExplicitPos.NativePinFinal
 end

@@ -6,6 +6,12 @@ import CFSG.Open.MatrixFixedVectors
 public import CFSG.Quasithin.Background.B1Basic
 public import CFSG.Quasithin.Background.B4Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.B4Models_3
 
 public section
 
@@ -14,15 +20,6 @@ namespace CFSG.Quasithin.S146zU.UC2
 open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 section Alg
-
-theorem card_eq_card_ker_mul_card_range {G Q : Type} [Group G] [Group Q] (f : G →* Q) :
-    Nat.card G = Nat.card ↥f.ker * Nat.card ↥f.range := by
-  rw [← Subgroup.card_mul_index f.ker, Subgroup.index_ker]
-
-theorem card_multiplicative_fin_two_fun (K : Type) [Finite K] :
-    Nat.card (Multiplicative (Fin 2 → K)) = Nat.card K ^ 2 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun]
-  simp
 
 @[expose] def fixNat {K : Type} [Field K] (B : Subgroup ↥(StatedSL 2 K)) :
     Subgroup (Multiplicative (Fin 2 → K)) where
@@ -33,12 +30,6 @@ theorem card_multiplicative_fin_two_fun (K : Type) [Finite K] :
   inv_mem' := fun {a} ha g hg => by
     rw [SzN15.natAct_inv_elt, ha g hg]
 
-theorem card_natAct_fixed_le {K : Type} [Field K] [Finite K] (g : ↥(StatedSL 2 K))
-    (hg : g ≠ 1) :
-    Nat.card {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x} ≤ Nat.card K :=
-  (Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)).le.trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le fun h => hg (Subtype.ext (Units.ext h)))
-
 theorem card_fixNat_le_of_ne_bot {K : Type} [Field K] [Finite K] {B : Subgroup ↥(StatedSL 2 K)}
     (hB : B ≠ ⊥) : Nat.card ↥(fixNat B) ≤ Nat.card K := by
   obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hB
@@ -46,20 +37,16 @@ theorem card_fixNat_le_of_ne_bot {K : Type} [Field K] [Finite K] {B : Subgroup �
   refine le_trans (Nat.card_le_card_of_injective
     (fun x : ↥(fixNat B) => (⟨x.1, x.2 (a : ↥(StatedSL 2 K)) a.2⟩ :
       {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) (a : ↥(StatedSL 2 K)) x = x}))
-    ?_) (card_natAct_fixed_le _ hg1)
+    ?_) (R3c23.card_fixed_le_field _ hg1)
   intro x y h
   have h1 : (x : Multiplicative (Fin 2 → K)) = (y : Multiplicative (Fin 2 → K)) :=
     congrArg (fun z : {x : Multiplicative (Fin 2 → K) //
       natAct (StatedSL 2 K) (a : ↥(StatedSL 2 K)) x = x} => (z : Multiplicative (Fin 2 → K))) h
   exact Subtype.ext h1
 
-theorem card_statedSL_two (K : Type) [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two K
-
 theorem card_field_eq_sixteen {K : Type} [Field K] [Finite K]
     (h : Nat.card ↥(StatedSL 2 K) = 4080) : Nat.card K = 16 := by
-  rw [card_statedSL_two] at h
+  rw [Open.StatedAPI.card_statedSL_two] at h
   have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
   generalize Nat.card K = q at h h2
   by_contra hne
@@ -77,7 +64,7 @@ theorem card_le_field_of_exp_two {K : Type} [Field K] [Finite K] {m : ℕ}
     Nat.card ↥B ≤ Nat.card K := by
   have hdvd : Nat.card ↥B ∣ Nat.card ↥(StatedSL 2 K) := Subgroup.card_subgroup_dvd_card B
   have hcard : Nat.card ↥(StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-    card_statedSL_two K
+    Open.StatedAPI.card_statedSL_two K
   have hp : IsPGroup 2 ↥B := fun g => ⟨1, Subtype.ext (by simpa using hB g g.2)⟩
   obtain ⟨k, hk⟩ := hp.exists_card_eq
   have hm1 : 1 ≤ m := by
@@ -88,7 +75,7 @@ theorem card_le_field_of_exp_two {K : Type} [Field K] [Finite K] {m : ℕ}
     omega
   have hodd : Odd (Nat.card K ^ 2 - 1) := by
     rw [hK, ← pow_mul]
-    exact S153L.ks_odd_two_pow_sub_one (by omega)
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   have hcop : Nat.Coprime (2 ^ k) (Nat.card K ^ 2 - 1) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   rw [hk, hcard] at hdvd
@@ -132,7 +119,7 @@ theorem card_le_of_map_le {V N : Type} [Group V] [Group N] [Finite V] [Finite N]
     Nat.card ↥D ≤ Nat.card ↥C * Nat.card ↥F := by
   obtain ⟨θ, hθ⟩ : ∃ θ : ↥D →* ↥F, ∀ d, ((θ d : ↥F) : N) = Θ (d : V) :=
     ⟨(Θ.comp D.subtype).codRestrict F (fun d => hDF ⟨d, d.2, rfl⟩), fun d => rfl⟩
-  rw [card_eq_card_ker_mul_card_range θ]
+  rw [elation_count_card θ]
   refine Nat.mul_le_mul ?_ (Subgroup.card_le_card_group _)
   have hker : ∀ c : ↥θ.ker, ((c : ↥D) : V) ∈ C := fun c => by
     have h1 : θ (c : ↥D) = 1 := c.2
@@ -208,11 +195,6 @@ end Alg
 section Offender
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem card_le_of_isFFStarOffender {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) :
-    Nat.card V ≤ Nat.card ↥A * Nat.card ↥(fixV A) := by
-  have h1 := hA.2.2.2 ⊥ bot_le
-  rwa [B1.card_bot_mul_card_fixV] at h1
 
 end Offender
 

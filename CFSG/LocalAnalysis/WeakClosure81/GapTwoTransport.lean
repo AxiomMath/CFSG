@@ -5,6 +5,7 @@ public import CFSG.CGT.Timmesfeld75.MultPrime
 public import CFSG.CGT.Timmesfeld75.OddCenter
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitDefs
 public import CFSG.LocalAnalysis.WeakClosure81.TransvectionCenterCard
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -33,7 +33,7 @@ theorem typeRHyp_oddQuot (h : TypeRHyp Φ) (hN : Odd (Nat.card N)) :
     have hq := TwinThmE.q8_quot_odd hN hq8
     intro L hL P hP
     obtain ⟨P₀, hP₀, ⟨e⟩⟩ := hq L hL
-    obtain ⟨x, -, hx⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP₀ hP
+    obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hP₀ hP
     let e2 : ↥P₀ ≃* ↥(conjSub x P₀) :=
       P₀.equivMapOfInjective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective
     exact ⟨(MulEquiv.subgroupCongr hx.symm |>.trans e2.symm).trans e⟩

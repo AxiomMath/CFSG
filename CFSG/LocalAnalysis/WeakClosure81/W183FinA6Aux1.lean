@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.P34RealL2C
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutBridge
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6CodeK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -68,7 +69,7 @@ theorem w183fin_noTI_sound (B : Subgroup P10) (l : List (List Nat))
       ∃ t ∈ A, t ≠ 1 ∧ ∃ g ∈ B, g * t = t * g ∧ g ∉ Subgroup.normalizer (A : Set P10) := by
   intro A hAB hcard hsq
   obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.P34Real.exists_two_ne_one_of_four hcard
+    exists_two_of_card_four hcard
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
   have hab_mem : a * b ∈ A := A.mul_mem ha hb
@@ -91,7 +92,7 @@ theorem w183fin_noTI_sound (B : Subgroup P10) (l : List (List Nat))
     apply ha1
     simpa using h1
   have hcases : ∀ w ∈ A, w = 1 ∨ w = a ∨ w = b ∨ w = a * b := fun w hw =>
-    CFSG.RankTwoShapes.eq_of_mem_card_four hcard ha hb ha1 hb1 hab hab1 haba habb hw
+    eq_of_mem_card_four hcard ha hb ha1 hb1 hab hab1 haba habb hw
   have hla : code a ∈ l := (hl a).1 (hAB ha)
   have hlb : code b ∈ l := (hl b).1 (hAB hb)
   have hia : w183fin_isInvC (code a) = true := (w183fin_code_isInv a).2 ⟨hsq a ha, ha1⟩
@@ -338,7 +339,7 @@ theorem w183fin_g3_sound :
   intro A hAB hcard hsq
   obtain ⟨hl, hs⟩ := w183fin_autL_spec
   obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.P34Real.exists_two_ne_one_of_four hcard
+    exists_two_of_card_four hcard
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
   have hab_mem : a * b ∈ A := A.mul_mem ha hb

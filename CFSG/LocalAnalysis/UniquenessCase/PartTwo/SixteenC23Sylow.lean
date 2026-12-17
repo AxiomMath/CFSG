@@ -107,7 +107,7 @@ theorem c23_not_isCyclic_inf_centralizer {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p
       have hf : Function.Injective f := by
         intro q₁ q₂ h
         revert h
-        refine Quotient.inductionOn₂' q₁ q₂ (fun a b hab => ?_)
+        refine Quotient.inductionOn₂ q₁ q₂ (fun a b hab => ?_)
         have hab' : φ a = φ b := hab
         apply Quotient.sound
         change QuotientGroup.leftRel (C.subgroupOf E) a b

@@ -10,7 +10,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139GapEndA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139GapEndU33
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139GapEndL32
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139GapOut
-public import CFSG.LocalAnalysis.WeakClosure81.U43TripleHolds
+import Certificates.Kernel.U43Triple.Glue
 
 public section
 
@@ -54,7 +54,7 @@ theorem hyp139_of_inputs (h134 : W4Lem13_4) (h135 : W4Lem13_5)
 
 theorem hyp139_of_inputs_closed
     (h134 : W4Lem13_4) (h135 : W4Lem13_5) : Hyp139 :=
-  hyp139_of_inputs h134 h135 u43TripleGen_holds gapEndU33_holds gapEndSp62_holds
+  hyp139_of_inputs h134 h135 CertificateChecks.KernelU43T.u43TripleGen_kernel gapEndU33_holds gapEndSp62_holds
     gapEndL52_holds gapEndM22_holds gapEndL32_holds (show GapOutU43 from gapOutU43_le_eight)
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps139

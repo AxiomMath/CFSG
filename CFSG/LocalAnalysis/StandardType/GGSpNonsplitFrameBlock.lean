@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameCyc
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -76,7 +78,7 @@ theorem bilin_eq_zero_of_disjoint [FiniteDimensional K V] {B : LinearMap.BilinFo
     (hcomm : Commute y y') (hdisj : ∀ v, aeval y g v = 0 → aeval y' g v = 0 → v = 0) {u u' : V}
     (hu : aeval y g u = 0) (hu' : aeval y g u' = 0) : B u u' = 0 := by
   have hmaps : ∀ v ∈ LinearMap.ker (aeval y g), aeval y' g v ∈ LinearMap.ker (aeval y g) :=
-    OrdPNS.mapsTo_ker_aeval (OrdPNS.commute_aeval hcomm.symm g).symm g
+    OrdPNS.mapsTo_ker_aeval (GH74.GLS.Stage2.OddAut.commute_aeval hcomm.symm g).symm g
   set T := (aeval y' g).restrict hmaps with hT
   have hinj : Function.Injective T := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -159,7 +161,7 @@ theorem exists_base {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional 
       (∀ u w, B (y u) (y w) = B u w) ∧ LinearMap.ker (aeval y g) ≠ ⊥ := by
   obtain ⟨x₀, hx₀, hx₀1⟩ := h1
   obtain ⟨j, hj⟩ := NSFrame.exists_pow_ker_ne_bot hℓ hℓK hgd (hSp x₀ hx₀) hx₀1
-  refine ⟨x₀ ^ j, fun x hx => (hSc x hx x₀ hx₀).pow_right j, ?_, bilin_pow_pow (hSB x₀ hx₀) j,
+  refine ⟨x₀ ^ j, fun x hx => (hSc x hx x₀ hx₀).pow_right j, ?_, isom_pow (hSB x₀ hx₀) j,
     hj⟩
   rw [← pow_mul, mul_comm, pow_mul, hSp x₀ hx₀, one_pow]
 
@@ -172,7 +174,7 @@ theorem spBlockExists_selfDual (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hℓK : (
   have hℓ1 : 1 ≤ ℓ := hℓ.one_lt.le
   set y' := y ^ (ℓ - 1) with hy'
   have hy'y : y' * y = 1 := pow_pred_mul hℓ1 hyℓ
-  have hy'B : ∀ u w, B (y' u) (y' w) = B u w := bilin_pow_pow hyB _
+  have hy'B : ∀ u w, B (y' u) (y' w) = B u w := isom_pow hyB _
   obtain ⟨u₁, u₂, hu₁, hu₂, h12, hchar⟩ := exists_pair hℓ hℓK hgd hnd hSc hSp hSB hyS hyℓ hyB hker
   have hζ := NSFrame.root_isPrimitiveRoot (g := g) hℓ hℓK hgd
   have hu₂' : aeval y g u₂ = 0 := by
@@ -258,7 +260,7 @@ theorem spBlockExists_paired (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd :
   set y' := y ^ (ℓ - 1) with hy'
   have hyy : y * y' = 1 := mul_pow_pred hℓ1 hyℓ
   have hy'y : y' * y = 1 := pow_pred_mul hℓ1 hyℓ
-  have hy'B : ∀ u w, B (y' u) (y' w) = B u w := bilin_pow_pow hyB _
+  have hy'B : ∀ u w, B (y' u) (y' w) = B u w := isom_pow hyB _
   have hcomm : Commute y y' := (Commute.refl y).pow_right _
   have hyy' : y' ^ (ℓ - 1) = y := pow_pred_pow_pred hℓ.two_le hyℓ
   obtain ⟨u₁, u₂, hu₁, hu₂, h12, hchar⟩ := exists_pair hℓ hℓK hgd hnd hSc hSp hSB hyS hyℓ hyB hker

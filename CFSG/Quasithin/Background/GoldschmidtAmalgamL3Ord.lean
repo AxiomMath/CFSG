@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Str
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,16 +72,16 @@ theorem inf_centralizer_le_zpowers (hU : Nat.card (conjClosure V B) = 8) :
     rwa [pow_two] at this
   have hVU : V ≤ U := le_conjClosure V B
   have hUab : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u := fun u hu v hv =>
-    isElemAbelian_comm h.abelian hu hv
+    StandardType.a8nr_comm_of_mem h.abelian hu hv
   have hUsq : ∀ u ∈ U, u * u = 1 := fun u hu => by
     have := isElemAbelian_pow_eq_one h.abelian hu
     rwa [pow_two] at this
   have hzC : z ∈ C := ⟨hVU hzV, Subgroup.mem_centralizer_iff.mpr fun q hq =>
-    mul_eq_of_conj_eq (h.central q (pCoreOf_le 2 B hq))⟩
+    CFSG.commute_of_conj_eq (h.central q (pCoreOf_le 2 B hq))⟩
   have hCB : ∀ b ∈ B, ∀ w ∈ C, b * w * b⁻¹ ∈ C := by
     intro b hb w hw
     exact ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V B hb) w).mp hw.1,
-      conj_mem_centralizer' (le_normalizer_pCoreOf 2 B hb) hw.2⟩
+      conj_mem_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 B hb) hw.2⟩
   have hVC : ¬ V ≤ C := by
     intro hVC
     apply h.coreIn_ne_pCoreOf_right
@@ -301,7 +303,7 @@ theorem zpowers_le_inf_centralizer :
     Subgroup.zpowers z ≤ conjClosure V B ⊓ Subgroup.centralizer (pCoreOf 2 B : Set D) := by
   refine Subgroup.zpowers_le.mpr ⟨le_conjClosure V B h.natural.z_mem_V, ?_⟩
   refine Subgroup.mem_centralizer_iff.mpr fun q hq => ?_
-  exact mul_eq_of_conj_eq (h.central q (pCoreOf_le 2 B hq))
+  exact CFSG.commute_of_conj_eq (h.central q (pCoreOf_le 2 B hq))
 
 theorem card_inf_centralizer_eq_two (hU : Nat.card (conjClosure V B) = 8) :
     Nat.card ↥(conjClosure V B ⊓ Subgroup.centralizer (pCoreOf 2 B : Set D)) = 2 := by

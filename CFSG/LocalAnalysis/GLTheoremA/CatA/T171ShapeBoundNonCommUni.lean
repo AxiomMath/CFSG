@@ -41,9 +41,7 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -83,6 +81,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -167,7 +166,7 @@ theorem uniTypeOneNonComm_holds : UniTypeOneNonComm := by
         have := congrArg (fun t => d⁻¹ * t) hx'
         simpa [mul_assoc] using this.symm
     rw [hfix]
-    exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b.glaPComponent_subgroupOf hp
+    exact GLTheoremB.MovingAround.Lemma1315b.glaPComponent_subgroupOf hp
       inf_le_left hsetup.pcomp
   have hcompat : ∀ x : ↥L, π (α x) = TableB.projConj (unitarySU 2 n K N) ⟨D, hDnorm⟩ (π x) := by
     intro x

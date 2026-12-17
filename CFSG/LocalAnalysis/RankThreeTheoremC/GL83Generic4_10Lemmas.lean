@@ -128,20 +128,4 @@ theorem u3main_pRank_map {J K : Type} [Group J] [Finite J] [Group K] [Finite K] 
   rw [e1] at h2
   rw [h1, h2]
 
-theorem u3main_mem_normalizer_map {G : Type} [Group G] {J : Subgroup G} {T : Subgroup ↥J}
-    {g : ↥J} (hg : g ∈ normalizer (T : Set ↥J)) :
-    (g : G) ∈ normalizer ((T.map J.subtype : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro h
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨g * t * g⁻¹, (hg t).mp ht, rfl⟩
-  · rintro ⟨t', ht', hh⟩
-    refine ⟨g⁻¹ * t' * g, ?_, ?_⟩
-    · exact (hg (g⁻¹ * t' * g)).mpr (by simpa [mul_assoc] using ht')
-    · show ((g⁻¹ * t' * g : ↥J) : G) = h
-      have h1 : (t' : G) = (g : G) * h * (g : G)⁻¹ := hh
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, h1]
-      group
-
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.AutBigKit
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.Sec21.Item21LateProofOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,46 +28,6 @@ private def k330cM23Letter (l : ℤ) : Equiv.Perm (Fin 23) :=
 
 private def k330cM23Word (w : List ℤ) : Equiv.Perm (Fin 23) :=
   w.foldr (fun l acc => acc * k330cM23Letter l) 1
-
-private theorem k330cMemClosurePair {M : Type*} [Group M] {a b : M} (ha : a ^ 3 = 1)
-    (hb : b ^ 3 = 1) (hab : a * b = b * a) (x : M) :
-    x ∈ Subgroup.closure ({a, b} : Set M) ↔ ∃ i j, i < 3 ∧ j < 3 ∧ x = a ^ i * b ^ j := by
-  have hc : Commute a b := hab
-  have hmod : ∀ (c : M), c ^ 3 = 1 → ∀ n : ℕ, c ^ n = c ^ (n % 3) := by
-    intro c hc3 n
-    conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hc3, one_pow, one_mul]
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact ⟨1, 0, by norm_num, by norm_num, by simp⟩
-      · exact ⟨0, 1, by norm_num, by norm_num, by simp⟩
-    | one => exact ⟨0, 0, by norm_num, by norm_num, by simp⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨i, j, hi, hj, rfl⟩ := hx
-      obtain ⟨i', j', hi', hj', rfl⟩ := hy
-      refine ⟨(i + i') % 3, (j + j') % 3, Nat.mod_lt _ (by norm_num),
-        Nat.mod_lt _ (by norm_num), ?_⟩
-      rw [← hmod a ha, ← hmod b hb, pow_add, pow_add]
-      have h1 : b ^ j * a ^ i' = a ^ i' * b ^ j := (hc.pow_pow i' j).symm.eq
-      calc a ^ i * b ^ j * (a ^ i' * b ^ j') = a ^ i * (b ^ j * a ^ i') * b ^ j' := by group
-        _ = a ^ i * (a ^ i' * b ^ j) * b ^ j' := by rw [h1]
-        _ = a ^ i * a ^ i' * (b ^ j * b ^ j') := by group
-    | inv x _ hx =>
-      obtain ⟨i, j, hi, hj, rfl⟩ := hx
-      refine ⟨(3 - i) % 3, (3 - j) % 3, Nat.mod_lt _ (by norm_num),
-        Nat.mod_lt _ (by norm_num), ?_⟩
-      rw [← hmod a ha, ← hmod b hb]
-      have hai : (a ^ i)⁻¹ = a ^ (3 - i) := by
-        rw [inv_eq_iff_mul_eq_one, ← pow_add, Nat.add_sub_cancel' hi.le, ha]
-      have hbj : (b ^ j)⁻¹ = b ^ (3 - j) := by
-        rw [inv_eq_iff_mul_eq_one, ← pow_add, Nat.add_sub_cancel' hj.le, hb]
-      rw [mul_inv_rev, hai, hbj]
-      exact (hc.pow_pow (3 - i) (3 - j)).symm.eq
-  · rintro ⟨i, j, -, -, rfl⟩
-    exact mul_mem (pow_mem (subset_closure (by simp)) i)
-      (pow_mem (subset_closure (by simp)) j)
 
 private theorem k330cM23Gen₁_mem :
     k330cM23Gen₁ ∈ CFSG.Blueprint.NativeSporadic.M23 := by

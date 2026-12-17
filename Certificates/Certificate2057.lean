@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.SixCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
 public meta import CFSG.Sporadic.Co2Schreier.ChainCheck
 public meta import CFSG.Sporadic.Co2Schreier.Lin
 import Certificates.Kernel.SporSch.Co2M.Six

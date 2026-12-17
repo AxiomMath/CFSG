@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Cent6
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAMC
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Pair
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -116,7 +117,7 @@ theorem cent_sq7_aux {α : Finset (Fin 7)} (hα : α.card = 4) {x : AEQ 7}
     have hw : w * w = 1 := by
       refine Wr.ext (funext fun y => ?_) hww_perm
       rw [mul_vec, hsymm, hid]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     rw [← map_mul, hw, map_one]
   · push Not at hall
     obtain ⟨p, hp, hσp⟩ := hall
@@ -158,7 +159,7 @@ theorem cent_sq7_aux {α : Finset (Fin 7)} (hα : α.card = 4) {x : AEQ 7}
                 at hcard
               omega
           rw [hy]
-          exact zmod_two_add_self _
+          exact zmod2_add_self _
     have hvec : w * w = ofVec (fun y => if y = p ∨ y = q then c else 0) :=
       Wr.ext (funext hu) hww_perm
     rcases zmod_two_cases c with hc0 | hc1

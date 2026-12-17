@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLeviRoots
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2IsogenyCenter
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 public import CFSG.ClassicalInvolution.ModelFacts.ChevAutLift
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,16 +90,6 @@ section Commutators
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem intCast_eq_one_of_charTwo {C : ℤ} (h : C = 1 ∨ C = -1) : (C : K) = 1 := by
-  rcases h with rfl | rfl
-  · exact Int.cast_one
-  · rw [Int.cast_neg, Int.cast_one, CharTwo.neg_eq]
-
-theorem eq_one_of_isSign_of_charTwo {σ : K} (h : IsSign σ) : σ = 1 := by
-  rcases h with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
-
 theorem not_isRoot_add_self_E7 {α : Fin (Tag.rank .E7) → ℤ} :
     ¬ IsRoot .E7 (α + α) := by
   intro h
@@ -155,7 +147,7 @@ theorem commutator_xm_of_isRoot_of_charTwo
     (c d : K) :
     ⁅e7Data_valid.xm K α c, e7Data_valid.xm K β d⁆ = e7Data_valid.xm K (α + β) (c * d) := by
   obtain ⟨σ, hσ, h⟩ := (e7Data_valid.commutator_xm K hα hβ hne).1 hr
-  rw [h, eq_one_of_isSign_of_charTwo hσ, one_mul]
+  rw [h, Timmesfeld.LieEmbed.isSign_eq_one hσ, one_mul]
 
 theorem sameCommutators_xm_e7LeviPar
     {α β : Fin (Tag.rank .E7) → ℤ} (hα : IsRoot .E7 α) (hβ : IsRoot .E7 β) (hne : α + β ≠ 0) :
@@ -261,7 +253,7 @@ theorem center_minGroup_e7_eq_bot : center ↥(e7Data_valid.minGroup K) = ⊥ :=
       (fun i _ hh => CFSG.ClassicalInvolution.ModelFacts.ChevAut.torus_pow_card_sub_one
         e7Data_valid K i hh) z hz
   have hodd : Nat.gcd 2 (Nat.card K - 1) = 1 := by
-    obtain ⟨m, hm⟩ := F4Pilot.two_dvd_natCard_of_charP_two (K := K)
+    obtain ⟨m, hm⟩ := two_dvd_natCard (K := K)
     have hpos : 0 < Nat.card K := Nat.card_pos
     have hm' : Nat.card K - 1 = 2 * (m - 1) + 1 := by omega
     rw [hm', Nat.gcd_comm, Nat.gcd_mul_left_add_left, Nat.gcd_one_left]

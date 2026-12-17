@@ -1,7 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocLin
-public import Certificates.Certificate397502
+import Certificates.Kernel.L43Q8.Facts
+public import Certificates.Data.L43TwinQ8
 
 public section
 
@@ -158,7 +159,7 @@ theorem pair_classify (h𝕜 : Nat.card 𝕜 = 3)
           b * (cw 𝕜 * a * (cw 𝕜)⁻¹) ≠ cw 𝕜 * a * (cw 𝕜)⁻¹ * b ∨
           b * (cw 𝕜 * b * (cw 𝕜)⁻¹) ≠ cw 𝕜 * b * (cw 𝕜)⁻¹ * b)) := by
   have hn : (0 : ℕ) < 4 := by norm_num
-  have hc := checkFacts Certificates.certificate397502
+  have hc := checkFacts CertificateChecks.KernelL43Q8.check_true
   obtain ⟨hmem, -⟩ := S0_spec h𝕜 hc
   obtain ⟨i, hi, rfl⟩ := (hmem a).1 ha
   obtain ⟨j, hj, rfl⟩ := (hmem b).1 hb

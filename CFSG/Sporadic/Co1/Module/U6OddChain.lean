@@ -21,9 +21,6 @@ attribute [local instance] Odd.vecAct Odd.vecSMul
 
 variable {rr : ℕ → Array ℕ} {reg : ℕ → NativeSporadic.Co1}
 
-theorem finite_co1 : Finite NativeSporadic.Co1 :=
-  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
-
 @[expose] def vstab (v : Vec24) : Subgroup NativeSporadic.Co1 where
   carrier := {g | co1Act g v = v}
   mul_mem' {g h} hg hh := by

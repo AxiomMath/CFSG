@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 import CFSG.LocalAnalysis.GLTheoremB.Prop95Ii
 import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -92,7 +94,7 @@ private theorem fam_img_pCoreOf_le {M : Subgroup G} (N : Subgroup ↥M) [N.Norma
       (IsPGroup.comap_subtype (K := M) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 S))
       (QuotientGroup.mk' N)
 
-private theorem fam_pCoreOf_tl_le {M S : Subgroup G} (hS : S ≤ M) :
+public theorem fam_pCoreOf_tl_le {M S : Subgroup G} (hS : S ≤ M) :
     pCoreOf 2 (tl M S) ≤ tl M (pCoreOf 2 S) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨π, hπ⟩ : ∃ π : ↥S →* Mt M,
@@ -130,14 +132,6 @@ private theorem fam_tl_pCoreOf_eq {M S : Subgroup G} (hS : S ≤ M) :
     tl M (pCoreOf 2 S) = pCoreOf 2 (tl M S) :=
   le_antisymm (fam_img_pCoreOf_le (CFSG.pCore 2 ↥M) S) (fam_pCoreOf_tl_le hS)
 
-private theorem fam_not_dvd_pCoreOf {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ∣ Nat.card (pCoreOf 2 M) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).exists_card_eq
-  rw [hk]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-
 omit [Finite G] in
 private theorem fam_eq_one_of_mem {N : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hN : ¬ p ∣ Nat.card N) {d : G} (hdN : d ∈ N) (hd : d ^ p = 1) : d = 1 := by
@@ -165,29 +159,6 @@ private theorem fam_barX_mk_ne_one {M D : Subgroup G} {p : ℕ} (hp : p.Prime)
   have hdN : d ∈ GLAPPrimeCoreOf p M := Subgroup.mem_map.2 ⟨⟨d, hdM⟩, hmem, rfl⟩
   exact hd1 (fam_eq_one_of_mem hp (not_dvd_card_glaPPrimeCoreOf hp M) hdN (hDp d hdD))
 
-private theorem fam_normalizer_iSup {X : Type*} [Group X] {ι : Sort*} (H : ι → Subgroup X) {g : X}
-    (hg : ∀ i, g ∈ Subgroup.normalizer (H i : Set X)) :
-    g ∈ Subgroup.normalizer ((⨆ i, H i : Subgroup X) : Set X) := by
-  have fwd : ∀ g' : X, (∀ i, g' ∈ Subgroup.normalizer (H i : Set X)) →
-      ∀ y ∈ (⨆ i, H i : Subgroup X), g' * y * g'⁻¹ ∈ (⨆ i, H i : Subgroup X) := by
-    intro g' hg' y hy
-    refine Subgroup.iSup_induction H (C := fun y => g' * y * g'⁻¹ ∈ (⨆ i, H i : Subgroup X))
-      hy (fun i y hy => ?_) (by simp) (fun x y hx hy => ?_)
-    · exact Subgroup.mem_iSup_of_mem i ((Subgroup.mem_normalizer_iff.1 (hg' i) y).1 hy)
-    · show g' * (x * y) * g'⁻¹ ∈ (⨆ i, H i : Subgroup X)
-      have e : g' * (x * y) * g'⁻¹ = (g' * x * g'⁻¹) * (g' * y * g'⁻¹) := by group
-      rw [e]
-      exact (⨆ i, H i).mul_mem hx hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact fwd g hg y
-  · intro hy
-    have h' := fwd g⁻¹ (fun i => (Subgroup.normalizer (H i : Set X)).inv_mem (hg i)) _ hy
-    have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-    rw [e] at h'
-    exact h'
-
 omit [Finite G] in
 private theorem fam_tl_term {M D : Subgroup G} {d : G} (hdM : d ∈ M) (hdD : d ∈ D) :
     tl M (pCoreOf 2 (Subgroup.centralizer ({d} : Set G))) ≤
@@ -210,13 +181,13 @@ private theorem fam_barX_centralizer {M : Subgroup G} {p : ℕ} (hp : p.Prime) {
 theorem tl_centralizer_eq (h : IvSetting m p M D L) {d : G} (hdD : d ∈ D) (hdM : d ∈ M) :
     tl M (Subgroup.centralizer ({d} : Set G)) =
       Subgroup.centralizer ({QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨d, hdM⟩} : Set (Mt M)) := by
-  have hp : p.Prime := prime_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
   have : Fact p.Prime := ⟨hp⟩
   have hdP : IsPGroup p (Subgroup.zpowers d) :=
-    isPGroup_zpowers_of_pow_eq_one' (h.hyp.plane.1.2 d hdD)
+    zjr_isPGroup_zpowers (h.hyp.plane.1.2 d hdD)
   have hdN : d ∈ Subgroup.normalizer ((pCoreOf 2 M : Subgroup G) : Set G) :=
     le_normalizer_pCoreOf 2 M hdM
-  have hV : ¬ p ∣ Nat.card (pCoreOf 2 M) := fam_not_dvd_pCoreOf hp (ne_two_of_standing h.standing)
+  have hV : ¬ p ∣ Nat.card (pCoreOf 2 M) := fam_not_dvd_pCoreOf hp (GLStanding.ne_two h.standing)
   apply le_antisymm
   · rintro _ ⟨x, hxC, rfl⟩
     have hxd : (x : G) * d = d * (x : G) :=
@@ -252,7 +223,7 @@ theorem tl_centralizer_eq (h : IvSetting m p M D L) {d : G} (hdD : d ∈ D) (hdM
     exact Subgroup.mem_map.2 ⟨⟨(x : G) * v, hwM⟩, Subgroup.mem_subgroupOf.2 hvc, rfl⟩
 
 theorem hfam_family (h : IvSetting m p M D L) : SignalizerFamily p (tl M D) (Hfam M D) := by
-  have hp : p.Prime := prime_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
   have : Fact p.Prime := ⟨hp⟩
   have hE : IsElemAbelian p D := h.hyp.plane.1
   have hDc : ∀ u ∈ D, ∀ v ∈ D, u * v = v * u := fun u hu v hv =>
@@ -276,8 +247,8 @@ theorem hfam_family (h : IvSetting m p M D L) : SignalizerFamily p (tl M D) (Hfa
 
 theorem sigmaFam_hfam (h : IvSetting m p M D L) :
     sigmaFam (tl M D) (Hfam M D) = tl M (sigmaStar D) := by
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   have hE : IsElemAbelian p D := h.hyp.plane.1
   have hDp : ∀ x ∈ D, x ^ p = 1 := hE.2
   apply le_antisymm
@@ -328,7 +299,7 @@ theorem tl_gammaD_le_pCore (h : IvSetting m p M D L) :
 
 theorem hbar_family (h : IvSetting m p M D L) :
     SignalizerFamily p (barX p M D) (Hbar p M D) ∧ SignalizerFamily.CInvariant (barX p M D) (Hbar p M D) := by
-  have hp : p.Prime := prime_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
   have : Fact p.Prime := ⟨hp⟩
   have hE : IsElemAbelian p D := h.hyp.plane.1
   have hDc : ∀ u ∈ D, ∀ v ∈ D, u * v = v * u := fun u hu v hv =>
@@ -339,7 +310,7 @@ theorem hbar_family (h : IvSetting m p M D L) :
         pCoreOf 2 (Subgroup.centralizer
           ({QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨d, hdM⟩} : Set (↥M ⧸ GLAPPrimeCore p ↥M))) := by
     intro d hdM hdD hd1
-    have hdP : IsPGroup p (Subgroup.zpowers d) := isPGroup_zpowers_of_pow_eq_one' (hDp d hdD)
+    have hdP : IsPGroup p (Subgroup.zpowers d) := zjr_isPGroup_zpowers (hDp d hdD)
     have hHM : pCoreOf 2 (Subgroup.centralizer ({d} : Set G)) ≤ M := h.hyp.clause_a d hdD hd1
     rw [← fam_barX_centralizer hp hdM hdP]
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_
@@ -375,7 +346,7 @@ theorem hbar_family (h : IvSetting m p M D L) :
     refine fam_normalizer_iSup _ fun d' => fam_normalizer_iSup _ fun hd'M =>
       fam_normalizer_iSup _ fun hd'D => fam_normalizer_iSup _ fun hmk => ?_
     rw [← hmk] at hc
-    have hd'P : IsPGroup p (Subgroup.zpowers d') := isPGroup_zpowers_of_pow_eq_one' (hDp d' hd'D)
+    have hd'P : IsPGroup p (Subgroup.zpowers d') := zjr_isPGroup_zpowers (hDp d' hd'D)
     rw [← fam_barX_centralizer hp hd'M hd'P] at hc
     obtain ⟨z, hz, rfl⟩ := (fam_mem_img (GLAPPrimeCore p ↥M)).1 hc
     exact fam_img_normalizes _ (le_normalizer_pCoreOf 2 _ (Subgroup.mem_inf.1 hz).2)
@@ -385,7 +356,7 @@ theorem sigmaFam_hbar (h : IvSetting m p M D L) :
       barX p M (gammaD D) ≤ pCoreOf 2 (sigmaFam (barX p M D) (Hbar p M D)) ∧
       ∀ e ∈ barX p M D, e ∈ Subgroup.normalizer
         ((barX p M (gammaD D) : Subgroup (↥M ⧸ GLAPPrimeCore p ↥M)) : Set (↥M ⧸ GLAPPrimeCore p ↥M)) := by
-  have hp : p.Prime := prime_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
   have : Fact p.Prime := ⟨hp⟩
   have hE : IsElemAbelian p D := h.hyp.plane.1
   have hDp : ∀ x ∈ D, x ^ p = 1 := hE.2

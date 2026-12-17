@@ -39,15 +39,6 @@ theorem normal_subgroupOf_iSup {G : Type*} [Group G] {N : Subgroup G} {ι : Sort
   have := hle ⟨h, hh, rfl⟩
   simpa using this
 
-theorem ne_bot_of_isQuasisimple {G : Type*} [Group G] {J : Subgroup G}
-    (hq : CFSG.IsQuasisimple ↥J) : J ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  have : Subsingleton ↥(⊥ : Subgroup G) := inferInstance
-  have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
-    Quotient.instSubsingletonQuotient _
-  exact hab (Subsingleton.elim _ _)
-
 end Helpers
 
 section Layer

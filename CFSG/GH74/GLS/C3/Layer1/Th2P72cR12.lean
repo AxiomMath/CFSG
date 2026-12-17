@@ -300,7 +300,7 @@ theorem exists_fixed_nq {P X₀ : Subgroup G} (hP : IsPGroup p ↥P) (hp2 : p �
       simp only [one_mul, inv_one, mul_one, inv_mul_cancel]
       exact O.one_mem
     · have hvo : orderOf v = 2 := orderOf_eq_prime (by rw [sq]; exact hv2) hv1
-      rcases mem_zpowers_two hvo hf with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two hvo hf with rfl | rfl
       · simp only [one_mul, inv_one, mul_one, inv_mul_cancel]
         exact O.one_mem
       · exact hvfix

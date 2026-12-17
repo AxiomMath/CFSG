@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritS2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3Lift
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -62,7 +63,7 @@ theorem s16h_e3_CycTwoRank_two_le
     have h3rank : 3 ≤ CFSG.Open.pRank 3 D.M := by
       rw [s16h_pRank_eq_three D S hr3 h3]
     have h3rank' : 3 ≤ CFSG.pRank 3 D.M := by
-      rw [UC6.groupPRank_eq_pRank]
+      rw [UniqueFourCatalog.groupPRank_eq_pRank]
       exact h3rank
     obtain ⟨E, hEM, hEea, hEcard⟩ :=
       c23_exists_elemAbelian_card_pow (p := 3) (M := D.M) (k := 3) hp3 h3rank'

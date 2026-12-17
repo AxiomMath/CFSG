@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36AltMain
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -42,11 +43,6 @@ theorem alternatingGroup_le_of_two {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {N
     · exact hNA
     · exact hNB
 
-theorem isThreeCycle_swap_mul_swap {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {x y z : Ω} (hxy : x ≠ y) (hyz : y ≠ z)
-    (hxz : x ≠ z) : (swap x y * swap y z).IsThreeCycle := by
-  rw [swap_comm x y]
-  exact isThreeCycle_swap_mul_swap_same (Ne.symm hxy) hyz hxz
-
 end Alt36
 
 namespace Hyp36
@@ -61,7 +57,7 @@ theorem normalizer_le_rankThreeGamma {X S : Subgroup G} (hXS : X ≤ S) (hX : 1 
 
 theorem one_le_pRank_zpowers {x : G} (hx : orderOf x = 3) : 1 ≤ CFSG.Open.pRank 3 (zpowers x) :=
   CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl
-    (CFSG.Open.isElemAbelian_zpowers (p := 3) (by rw [← hx]; exact pow_orderOf_eq_one x))
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) (by rw [← hx]; exact pow_orderOf_eq_one x))
     (by rw [Nat.card_zpowers, hx, pow_one])
 
 theorem rankThreeGamma_eq_top_of_alt (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : CFSG.IsComponent L)
@@ -79,11 +75,11 @@ theorem rankThreeGamma_eq_top_of_alt (h : Hyp36 G M p E) {L : Subgroup G} [L.Nor
   set c : Fin 2 → alternatingGroup (Fin n) := fun i => tcyc hn (Fin.castLE (by norm_num) i) with hc
   have hc3 : ∀ i, ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).IsThreeCycle := fun i =>
     tcyc_isThreeCycle hn _
-  have hcdisj : Disjoint ((c 0 : alternatingGroup (Fin n)) : Perm (Fin n)).support
-      ((c 1 : alternatingGroup (Fin n)) : Perm (Fin n)).support :=
+  have hcdisj : Disjoint ((c 0 : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset
+      ((c 1 : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset :=
     tcyc_disjoint hn _ _ (by decide)
   have hccomm : c 0 * c 1 = c 1 * c 0 :=
-    Subtype.ext (disjoint_iff_disjoint_support.2 hcdisj).commute.eq
+    Subtype.ext (disjoint_iff_disjoint_supportFinset.2 hcdisj).commute.eq
   choose y hy using fun i => hψs (c i)
   have hyo : ∀ i, orderOf ((y i : ↥L) : G) = 3 := fun i => by
     rw [Subgroup.orderOf_coe, ← orderOf_injective ψ hψi, hy i, ← Subgroup.orderOf_coe, (hc3 i).orderOf]
@@ -119,17 +115,17 @@ theorem rankThreeGamma_eq_top_of_alt (h : Hyp36 G M p E) {L : Subgroup G} [L.Nor
     exact (hl'.zpow_left k).eq
   set N : Subgroup (Perm (Fin n)) := ((Γ.subgroupOf L).map ψ).map (alternatingGroup (Fin n)).subtype with hN
   have hNi : ∀ i, ∀ k : Perm (Fin n), k.IsThreeCycle →
-      Disjoint k.support ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).support → k ∈ N := by
+      Disjoint k.supportFinset ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset → k ∈ N := by
     intro i k hk hkd
     obtain ⟨l, hl⟩ := hψs ⟨k, hk.mem_alternatingGroup⟩
     have hlc : l * y i = y i * l := by
       apply hψi
       rw [map_mul, map_mul, hl, hy]
-      exact Subtype.ext (disjoint_iff_disjoint_support.2 hkd).commute.eq
+      exact Subtype.ext (disjoint_iff_disjoint_supportFinset.2 hkd).commute.eq
     refine ⟨⟨k, hk.mem_alternatingGroup⟩, ⟨l, hcent i l hlc, hl⟩, rfl⟩
-  have hC3 : ∀ i, ∀ x y z, x ≠ y → y ≠ z → x ≠ z → x ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportᶜ →
-      y ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportᶜ →
-      z ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportᶜ → C3 N x y z := by
+  have hC3 : ∀ i, ∀ x y z, x ≠ y → y ≠ z → x ≠ z → x ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinsetᶜ →
+      y ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinsetᶜ →
+      z ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinsetᶜ → C3 N x y z := by
     intro i x y z hxy hyz hxz hx hy' hz
     refine hNi i _ (isThreeCycle_swap_mul_swap hxy hyz hxz) (Finset.disjoint_left.2 fun w hw hwc => ?_)
     have hw' : w = y ∨ w = x ∨ w = z := by
@@ -139,16 +135,16 @@ theorem rankThreeGamma_eq_top_of_alt (h : Hyp36 G M p E) {L : Subgroup G} [L.Nor
     · exact Finset.mem_compl.1 hy' hwc
     · exact Finset.mem_compl.1 hx hwc
     · exact Finset.mem_compl.1 hz hwc
-  have hval : ∀ i : Fin 2, ∀ x, x ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).support →
+  have hval : ∀ i : Fin 2, ∀ x, x ∈ ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset →
       3 * i.val + 1 ≤ x.val ∧ x.val ≤ 3 * i.val + 3 := by
     intro i x hx
     have h1 := val_of_mem_support_tcyc hn hx
     simpa using h1
-  have hcard3 : ∀ i, (((c i : alternatingGroup (Fin n)) : Perm (Fin n)).support).card = 3 := fun i =>
-    (hc3 i).card_support
-  have hsd : ∀ i j : Fin 2, i ≠ j → ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportᶜ \
-      ((c j : alternatingGroup (Fin n)) : Perm (Fin n)).supportᶜ =
-      ((c j : alternatingGroup (Fin n)) : Perm (Fin n)).support := by
+  have hcard3 : ∀ i, (((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset).card = 3 := fun i =>
+    (hc3 i).card_supportFinset
+  have hsd : ∀ i j : Fin 2, i ≠ j → ((c i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinsetᶜ \
+      ((c j : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinsetᶜ =
+      ((c j : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset := by
     intro i j hij
     ext x
     simp only [Finset.mem_sdiff, Finset.mem_compl, not_not]

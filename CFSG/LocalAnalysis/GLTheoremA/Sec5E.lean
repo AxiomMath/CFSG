@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5D
 public import CFSG.LocalAnalysis.GLTheoremA.PCompJoin
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710XA1
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,26 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_bot_of_isPGroup_two_of_le {T O : Subgroup G} (hT : IsPGroup 2 T) (hTO : T ≤ O)
-    (hO : Odd (Nat.card O)) : T = ⊥ := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hT
-  have hd : Nat.card T ∣ Nat.card O := Subgroup.card_dvd_of_le hTO
-  rcases n with _ | n
-  · rw [pow_zero] at hn
-    exact Subgroup.card_eq_one.1 hn
-  · exfalso
-    rw [hn] at hd
-    have h2 : 2 ∣ Nat.card O := (dvd_pow_self 2 (Nat.succ_ne_zero n)).trans hd
-    exact (Nat.not_even_iff_odd.2 hO) (even_iff_two_dvd.2 h2)
-
-theorem tripleLevel_le_five (p : ℕ) (B L : Subgroup G) : tripleLevel p B L ≤ 5 := by
-  classical
-  unfold tripleLevel
-  by_cases h : IsGStar p B L
-  · rw [ite_eq_left h]
-  · rw [ite_eq_right h]
-    exact (Nat.min_le_left 4 _).trans (by norm_num)
 
 theorem exists_isS0 {p : ℕ} (hS3 : Stage3 G p) (hBex : ∃ B : Subgroup G, GLAIsBmax p B) :
     ∃ (B : Subgroup G) (x : G) (L : Subgroup G), IsS0 p B x L := by
@@ -67,7 +48,7 @@ theorem odd_card_glaPPrimeCoreOf_of_not_prop55 {p : ℕ} (hp : p.Prime)
     exact CFSG.pPrimeCore_coprime_card
   obtain ⟨P, -, hPO, hP2, hPidx, hBP⟩ :=
     CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.exists_invariant_sylow_containing_of_pGroup
-      hp Nat.prime_two (isPGroup_of_isElemAbelian hB.1) hBO
+      hp Nat.prime_two (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1) hBO
       ((Nat.Prime.coprime_iff_not_dvd hp).1 hcop) (bot_le : (⊥ : Subgroup G) ≤ O) IsPGroup.of_bot
       (fun b _ => Subgroup.mem_normalizer_iff.2 fun h => by simp)
   by_cases hPbot : P = ⊥
@@ -111,7 +92,7 @@ theorem lemma57i {p : ℕ} (hc : Sec5Ctx G p) (hno : ¬ Prop55At G p) {B L J : S
     have hTle : T ≤ nGen B (closureIn J B) := by
       rw [hcl]
       exact le_iSup₂_of_le T ⟨hTJ, hT2, hBT⟩ le_rfl
-    exact hTne (eq_bot_of_isPGroup_two_of_le hT2 (hTle.trans hle) hodd)
+    exact hTne (eq_bot_of_isPGroup_of_le_of_odd hT2 (hTle.trans hle) hodd)
   have h' := hS4.2.2.2.2.2.1 (B, x, J) (B', x', L') hrel hnG
   apply hno
   by_contra hP

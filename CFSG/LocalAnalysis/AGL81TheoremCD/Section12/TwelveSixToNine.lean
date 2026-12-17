@@ -96,35 +96,4 @@ theorem twelveSix_of_parts {M H : Subgroup G} {p d : ℕ} {L₁ L₂ L₃ : Subg
     TwelveSix M H p d L₁ L₂ L₃ n₁ n₂ n₃ :=
   fun _ => ⟨h1₁, h1₂, h1₃, h2₁, h2₂, h2₃, h3, h4, h5, h6⟩
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centerIn (D : Subgroup G) :
-    normalizer (D : Set G) ≤ normalizer (CFSG.centerIn D : Set G) := by
-  have hstep : ∀ y ∈ normalizer (D : Set G), ∀ w ∈ CFSG.centerIn D,
-      y * w * y⁻¹ ∈ CFSG.centerIn D := by
-    intro y hy w hw
-    obtain ⟨hwD, hwC⟩ := hw
-    have hwC' : w ∈ Subgroup.centralizer (D : Set G) := hwC
-    rw [Subgroup.mem_centralizer_iff] at hwC'
-    refine ⟨(Subgroup.mem_normalizer_iff.mp hy w).1 hwD, ?_⟩
-    change y * w * y⁻¹ ∈ Subgroup.centralizer (D : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro d hd
-    have hyinv : y⁻¹ ∈ normalizer (D : Set G) := (normalizer (D : Set G)).inv_mem hy
-    have hd' : y⁻¹ * d * y ∈ D := by
-      simpa using (Subgroup.mem_normalizer_iff.mp hyinv d).1 hd
-    have h := hwC' (y⁻¹ * d * y) hd'
-    calc d * (y * w * y⁻¹) = y * ((y⁻¹ * d * y) * w) * y⁻¹ := by group
-      _ = y * (w * (y⁻¹ * d * y)) * y⁻¹ := by rw [h]
-      _ = (y * w * y⁻¹) * d := by group
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro z
-  constructor
-  · exact hstep x hx z
-  · intro hz
-    have hxinv : x⁻¹ ∈ normalizer (D : Set G) := (normalizer (D : Set G)).inv_mem hx
-    have h := hstep x⁻¹ hxinv (x * z * x⁻¹) hz
-    have hz' : x⁻¹ * (x * z * x⁻¹) * (x⁻¹)⁻¹ = z := by group
-    rwa [hz'] at h
-
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

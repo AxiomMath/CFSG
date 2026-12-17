@@ -20,6 +20,8 @@ public import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
 public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 public import CFSG.RankThree.PartOne.CTP.StrongPFinal
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -100,7 +102,7 @@ theorem step189Q_of (h1812 : Item181_2) (h184 : Item184_1) (h1842 : Item184_2)
         K).symm.trans hr)).le
   have : IsSimpleGroup G := hH.isSimpleGroup
   have hMtop : M ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot hH.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.mem_scriptM.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hH.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.mem_scriptM.1)
   have hKtop : K ≠ ⊤ := ne_top_of_le_ne_top hMtop (mem_thetaComponentsIn_iff.mp hK).1
   have hKG : IsKGroup ↥K := (hH.toTheoremFourHyp.sectionFourHyp hKtop).kGroup
   obtain ⟨i, ⟨e⟩⟩ : Assembly.InCatalog (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=
@@ -151,7 +153,7 @@ theorem step189Q_of (h1812 : Item181_2) (h184 : Item184_1) (h1842 : Item184_2)
     have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := Sec19.le_centralizer_of_mem hA.1.1 hcA
     have hdN : d ∈ Subgroup.normalizer
         ((CFSG.Open.pCoreOf 2 M ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf (hAM.trans hMP) (hAC.trans Subgroup.le_normalizer) hdA
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAM.trans hMP) (hAC.trans Subgroup.le_normalizer) hdA
     have hxC : x ∈ Subgroup.centralizer ({c} : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro y hy

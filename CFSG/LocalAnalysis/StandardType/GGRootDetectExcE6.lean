@@ -96,7 +96,7 @@ theorem hdiag_E6
   rw [e6Data_valid.hm_conj_xm k hδ' j t c, ht, e6Isogeny_xm k hδ', e6Isogeny_xm k hδ',
     CFSG.LieType.Steinberg.Isogeny.yPar, CFSG.LieType.Steinberg.Isogeny.yPar,
     xPar_of_isRoot hδ', xPar_of_isRoot hδ', RootOperatorFamily.coe_eltElement,
-    RootOperatorFamily.coe_eltElement, rootDiagUnit_conj_eltUnit]
+    RootOperatorFamily.coe_eltElement, LieType.SeitzGeneration.ExcHigh.rootDiagUnit_conj_rootElt]
   congr 1
   ring
 

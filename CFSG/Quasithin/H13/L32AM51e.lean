@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.P4GLAut
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.Background.SmithB42LnL4Grp
 
 public section
 
@@ -20,23 +23,11 @@ namespace Lin
 
 local notation "𝕄₄" => Matrix (Fin 4) (Fin 4) (ZMod 2)
 
-theorem x4_mem_uni (s : Fin 3) : B42Ln.x4 s ∈ unitriangular 4 (ZMod 2) :=
-  ⟨fun i j hij => ((B42Ln.isUp4_xM4 s) i j).1 hij, fun i => ((B42Ln.isUp4_xM4 s) i i).2 rfl⟩
-
 theorem inv_mul_coe (g : SLn 4) : ((g⁻¹ : SLn 4) : 𝕄₄) * (g : 𝕄₄) = 1 := by
   rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
 
 theorem mul_inv_coe (g : SLn 4) : (g : 𝕄₄) * ((g⁻¹ : SLn 4) : 𝕄₄) = 1 := by
   rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem entry_eq_zero {n : ℕ} {K : Type*} [Field K] {i : ℕ} {g : SpecialLinearGroup (Fin n) K}
-    (hg : g ∈ stabilizer (flagSpace n K i)) {a b : Fin n} (hb : (b : ℕ) < i) (ha : i ≤ (a : ℕ)) :
-    (g : Matrix (Fin n) (Fin n) K) a b = 0 := by
-  have h1 : (g : Matrix (Fin n) (Fin n) K) *ᵥ Pi.single b 1 ∈ flagSpace n K i := by
-    rw [← mem_stabilizer.mp hg]
-    exact ⟨_, BinaryParabolic.single_mem_flagSpace hb, rfl⟩
-  have h2 := mem_flagSpace.mp h1 a ha
-  rwa [mulVec_single_one] at h2
 
 theorem wedge_eq_of_fixU {w : Fin 6 → ZMod 2}
     (hw : ∀ u ∈ unitriangular 4 (ZMod 2), B42Ln.wedgeRep4' u w = w) :
@@ -47,10 +38,10 @@ theorem wedge_eq_of_fixU {w : Fin 6 → ZMod 2}
 
 theorem wedge_fix_stab2 {g : SLn 4} (hg : g ∈ stabilizer (flagSpace 4 (ZMod 2) 2)) :
     B42Ln.wedgeRep4' g (Pi.single 0 1) = Pi.single 0 1 := by
-  have h20 : (g : 𝕄₄) 2 0 = 0 := entry_eq_zero hg (a := 2) (b := 0) (by decide) (by decide)
-  have h21 : (g : 𝕄₄) 2 1 = 0 := entry_eq_zero hg (a := 2) (b := 1) (by decide) (by decide)
-  have h30 : (g : 𝕄₄) 3 0 = 0 := entry_eq_zero hg (a := 3) (b := 0) (by decide) (by decide)
-  have h31 : (g : 𝕄₄) 3 1 = 0 := entry_eq_zero hg (a := 3) (b := 1) (by decide) (by decide)
+  have h20 : (g : 𝕄₄) 2 0 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg (k := 2) (l := 0) (by decide) (by decide)
+  have h21 : (g : 𝕄₄) 2 1 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg (k := 2) (l := 1) (by decide) (by decide)
+  have h30 : (g : 𝕄₄) 3 0 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg (k := 3) (l := 0) (by decide) (by decide)
+  have h31 : (g : 𝕄₄) 3 1 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg (k := 3) (l := 1) (by decide) (by decide)
   set c := (g : 𝕄₄) 0 0 * (g : 𝕄₄) 1 1 - (g : 𝕄₄) 0 1 * (g : 𝕄₄) 1 0 with hc
   have hcol : B42Ln.wedgeRep4' g (Pi.single 0 1) = c • Pi.single 0 1 := by
     rw [B42Ln.wedgeRep4'_apply]
@@ -65,7 +56,7 @@ theorem wedge_fix_stab2 {g : SLn 4} (hg : g ∈ stabilizer (flagSpace 4 (ZMod 2)
     rw [hcol, h0, zero_smul, map_zero] at h1
     have := congrFun h1 0
     simp at this
-  rw [hcol, BinaryParabolic.eq_one_of_ne_zero c hc0, one_smul]
+  rw [hcol, zmod2_eq_one c hc0, one_smul]
 
 theorem wedge_fix_of_fixU {w : Fin 6 → ZMod 2}
     (hw : ∀ u ∈ unitriangular 4 (ZMod 2), B42Ln.wedgeRep4' u w = w) {g : SLn 4}
@@ -76,9 +67,9 @@ theorem wedge_fix_of_fixU {w : Fin 6 → ZMod 2}
 
 theorem mulVec_e0 {g : SLn 4} (hg : g ∈ stabilizer (flagSpace 4 (ZMod 2) 1)) :
     (g : 𝕄₄) *ᵥ Pi.single 0 1 = Pi.single 0 1 := by
-  have h1 : (g : 𝕄₄) 1 0 = 0 := entry_eq_zero hg (a := 1) (b := 0) (by decide) (by decide)
-  have h2 : (g : 𝕄₄) 2 0 = 0 := entry_eq_zero hg (a := 2) (b := 0) (by decide) (by decide)
-  have h3 : (g : 𝕄₄) 3 0 = 0 := entry_eq_zero hg (a := 3) (b := 0) (by decide) (by decide)
+  have h1 : (g : 𝕄₄) 1 0 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg (k := 1) (l := 0) (by decide) (by decide)
+  have h2 : (g : 𝕄₄) 2 0 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg (k := 2) (l := 0) (by decide) (by decide)
+  have h3 : (g : 𝕄₄) 3 0 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg (k := 3) (l := 0) (by decide) (by decide)
   have hcol : (g : 𝕄₄) *ᵥ Pi.single 0 1 = (g : 𝕄₄) 0 0 • Pi.single 0 1 := by
     ext k
     fin_cases k <;> simp [mulVec, dotProduct, Pi.single_apply, h1, h2, h3]
@@ -88,15 +79,15 @@ theorem mulVec_e0 {g : SLn 4} (hg : g ∈ stabilizer (flagSpace 4 (ZMod 2) 1)) :
     simp only [mulVec_mulVec, inv_mul_coe, one_mulVec, h0, zero_smul, mulVec_zero] at h4
     have := congrFun h4 0
     simp at this
-  rw [hcol, BinaryParabolic.eq_one_of_ne_zero _ hc0, one_smul]
+  rw [hcol, zmod2_eq_one _ hc0, one_smul]
 
 theorem invT_e3 {g : SLn 4} (hg : g ∈ stabilizer (flagSpace 4 (ZMod 2) 3)) :
     ((g⁻¹ : SLn 4) : 𝕄₄)ᵀ *ᵥ Pi.single 3 1 = Pi.single 3 1 := by
   have hg' : g⁻¹ ∈ stabilizer (flagSpace 4 (ZMod 2) 3) := inv_mem hg
   set h := g⁻¹ with hh
-  have h0 : (h : 𝕄₄) 3 0 = 0 := entry_eq_zero hg' (a := 3) (b := 0) (by decide) (by decide)
-  have h1 : (h : 𝕄₄) 3 1 = 0 := entry_eq_zero hg' (a := 3) (b := 1) (by decide) (by decide)
-  have h2 : (h : 𝕄₄) 3 2 = 0 := entry_eq_zero hg' (a := 3) (b := 2) (by decide) (by decide)
+  have h0 : (h : 𝕄₄) 3 0 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg' (k := 3) (l := 0) (by decide) (by decide)
+  have h1 : (h : 𝕄₄) 3 1 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg' (k := 3) (l := 1) (by decide) (by decide)
+  have h2 : (h : 𝕄₄) 3 2 = 0 := QuasithinUnique.Vol2Native.A312L.stabilizer_entries hg' (k := 3) (l := 2) (by decide) (by decide)
   have hcol : (h : 𝕄₄)ᵀ *ᵥ Pi.single 3 1 = (h : 𝕄₄) 3 3 • Pi.single 3 1 := by
     ext k
     fin_cases k <;> simp [mulVec, dotProduct, Pi.single_apply, transpose_apply, h0, h1, h2]
@@ -108,7 +99,7 @@ theorem invT_e3 {g : SLn 4} (hg : g ∈ stabilizer (flagSpace 4 (ZMod 2) 3)) :
     simp only [mulVec_mulVec, hT, one_mulVec, hz, zero_smul, mulVec_zero] at h4
     have := congrFun h4 3
     simp at this
-  rw [hcol, BinaryParabolic.eq_one_of_ne_zero _ hc0, one_smul]
+  rw [hcol, zmod2_eq_one _ hc0, one_smul]
 
 theorem par2_le_stab1 : par 4 2 ≤ stabilizer (flagSpace 4 (ZMod 2) 1) := fun _ hg =>
   mem_flagStabilizer.mp hg 1 ⟨⟨le_rfl, by norm_num⟩, by simp⟩

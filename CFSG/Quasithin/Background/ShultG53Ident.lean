@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.ShultG53Layers
 public import CFSG.Quasithin.Background.ShultG53IdentPack
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -13,33 +14,6 @@ open CFSG.CharacterTheory.SteinbergBY CFSG.Quasithin.RonanG51 CFSG.Quasithin.H13
 
 instance decMemG5 (σ : Perm (Fin 6)) : Decidable (σ ∈ g5G1) :=
   (inferInstance : Decidable (Perm.sign σ = 1 ∧ ((σ 4 = 4 ∧ σ 5 = 5) ∨ (σ 4 = 5 ∧ σ 5 = 4))))
-
-instance decMemCA (σ : Perm (Fin 6)) : Decidable (σ ∈ cA6) :=
-  (inferInstance : Decidable (σ * iota0 = iota0 * σ ∧ Perm.sign σ = 1))
-
-theorem Hx0_iff : ∀ σ : Perm (Fin 6), Perm.sign σ = 1 →
-    (Matrix.mulVec (Rm 0 σ) (![1, 0, 1, 0] : V4) = ![1, 0, 1, 0] ↔ σ ∈ g5G1) :=
-  IdentPack.Hx0_iff_code
-
-theorem Hx1_iff : ∀ σ : Perm (Fin 6), Perm.sign σ = 1 →
-    (Matrix.mulVec (Rm 1 σ) (![1, 0, 0, 0] : V4) = ![1, 0, 0, 0] ↔ σ ∈ cA6) :=
-  IdentPack.Hx1_iff_code
-
-theorem Hl0_iff : ∀ σ : Perm (Fin 6), Perm.sign σ = 1 →
-    ((∀ y : V4, predLine4a y → predLine4a (Matrix.mulVec (Rm 0 σ) y)) ↔ σ ∈ cA6) :=
-  IdentPack.Hl0_iff_code
-
-theorem Hl1_iff : ∀ σ : Perm (Fin 6), Perm.sign σ = 1 →
-    ((∀ y : V4, predLine4b y → predLine4b (Matrix.mulVec (Rm 1 σ) y)) ↔ σ ∈ g5G1) :=
-  IdentPack.Hl1_iff_code
-
-theorem nofix_g5G1 : ∀ m : V4, m ≠ 0 →
-    ∃ σ : Perm (Fin 6), σ ∈ g5G1 ∧ Matrix.mulVec (Rm 1 σ) m ≠ m :=
-  IdentPack.nofix_g5G1_code
-
-theorem nofix_cA6 : ∀ m : V4, m ≠ 0 →
-    ∃ σ : Perm (Fin 6), σ ∈ cA6 ∧ Matrix.mulVec (Rm 0 σ) m ≠ m :=
-  IdentPack.nofix_cA6_code
 
 
 theorem identify_module (V : Md ↥(alternatingGroup (Fin 6))) (hirr : V.IsIrred)
@@ -97,9 +71,6 @@ theorem no_point_of_conj {k : Fin 2} (V : Md ↥(alternatingGroup (Fin 6))) (e :
   | 0 => predLine4a
   | 1 => predLine4b
 
-theorem fin2_cases (k : Fin 2) : k = 0 ∨ k = 1 := by
-  fin_cases k <;> simp
-
 theorem identify (G₁ G₂ : Subgroup (Perm (Fin 6))) (c : Perm (Fin 6))
     (hc : c ∈ alternatingGroup (Fin 6))
     (hconj : ((∀ g, g ∈ G₁ ↔ c * g * c⁻¹ ∈ g5G1) ∧ (∀ g, g ∈ G₂ ↔ c * g * c⁻¹ ∈ cA6)) ∨
@@ -128,63 +99,63 @@ theorem identify (G₁ G₂ : Subgroup (Perm (Fin 6))) (c : Perm (Fin 6))
   rcases hconj with ⟨hG1, hG2⟩ | ⟨hG2, hG1⟩
   ·
     have hk1 : k₁ = 0 := by
-      rcases fin2_cases k₁ with h | h
+      rcases fin_two_cases k₁ with h | h
       · exact h
       · subst h
         exfalso
         exact no_point_of_conj V₁ e₁ he₁ cA (inG G₁) (fun σ => σ ∈ g5G1)
           (fun g => hG1 (g : Perm (Fin 6)))
           (fun m hm => by
-            obtain ⟨σ, h1, h2⟩ := nofix_g5G1 m hm
+            obtain ⟨σ, h1, h2⟩ := CFSG.Quasithin.ShultG53.IdentPack.nofix_g5G1_code m hm
             exact ⟨σ, h1, h1.1, h2⟩) hpt₁
     have hk2 : k₂ = 1 := by
-      rcases fin2_cases k₂ with h | h
+      rcases fin_two_cases k₂ with h | h
       · subst h
         exfalso
         exact no_point_of_conj V₂ e₂ he₂ cA (inG G₂) (fun σ => σ ∈ cA6)
           (fun g => hG2 (g : Perm (Fin 6)))
           (fun m hm => by
-            obtain ⟨σ, h1, h2⟩ := nofix_cA6 m hm
+            obtain ⟨σ, h1, h2⟩ := CFSG.Quasithin.ShultG53.IdentPack.nofix_cA6_code m hm
             exact ⟨σ, h1, h1.2, h2⟩) hpt₂
       · exact h
     subst hk1
     subst hk2
     refine ⟨0, cA, e₁, e₂, he₁, he₂, fun g => ?_, fun g => ?_⟩
     · rw [ρk_apply]
-      have h := Hx0_iff _ (hsign g)
+      have h := IdentPack.Hx0_iff_code _ (hsign g)
       exact (hG1 (g : Perm (Fin 6))).trans h.symm
-    · have h := Hl0_iff _ (hsign g)
+    · have h := IdentPack.Hl0_iff_code _ (hsign g)
       refine (hG2 (g : Perm (Fin 6))).trans (h.symm.trans ?_)
       simp only [ρk_apply]
       exact Iff.rfl
   ·
     have hk1 : k₁ = 1 := by
-      rcases fin2_cases k₁ with h | h
+      rcases fin_two_cases k₁ with h | h
       · subst h
         exfalso
         exact no_point_of_conj V₁ e₁ he₁ cA (inG G₁) (fun σ => σ ∈ cA6)
           (fun g => hG1 (g : Perm (Fin 6)))
           (fun m hm => by
-            obtain ⟨σ, h1, h2⟩ := nofix_cA6 m hm
+            obtain ⟨σ, h1, h2⟩ := CFSG.Quasithin.ShultG53.IdentPack.nofix_cA6_code m hm
             exact ⟨σ, h1, h1.2, h2⟩) hpt₁
       · exact h
     have hk2 : k₂ = 0 := by
-      rcases fin2_cases k₂ with h | h
+      rcases fin_two_cases k₂ with h | h
       · exact h
       · subst h
         exfalso
         exact no_point_of_conj V₂ e₂ he₂ cA (inG G₂) (fun σ => σ ∈ g5G1)
           (fun g => hG2 (g : Perm (Fin 6)))
           (fun m hm => by
-            obtain ⟨σ, h1, h2⟩ := nofix_g5G1 m hm
+            obtain ⟨σ, h1, h2⟩ := CFSG.Quasithin.ShultG53.IdentPack.nofix_g5G1_code m hm
             exact ⟨σ, h1, h1.1, h2⟩) hpt₂
     subst hk1
     subst hk2
     refine ⟨1, cA, e₁, e₂, he₁, he₂, fun g => ?_, fun g => ?_⟩
     · rw [ρk_apply]
-      have h := Hx1_iff _ (hsign g)
+      have h := IdentPack.Hx1_iff_code _ (hsign g)
       exact (hG1 (g : Perm (Fin 6))).trans h.symm
-    · have h := Hl1_iff _ (hsign g)
+    · have h := IdentPack.Hl1_iff_code _ (hsign g)
       refine (hG2 (g : Perm (Fin 6))).trans (h.symm.trans ?_)
       simp only [ρk_apply]
       exact Iff.rfl

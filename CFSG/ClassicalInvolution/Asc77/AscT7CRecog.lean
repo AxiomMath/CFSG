@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.DLWeakAgree
 public import CFSG.ClassicalInvolution.Asc77.AscSix63
 public import CFSG.ClassicalInvolution.Asc77.WP2Stand
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,15 +26,6 @@ variable (p f : ℕ) [Fact p.Prime]
 variable {p f}
 
 namespace T7C
-
-theorem center_eq_bot_of_exists_not_commute {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 noncomputable def centerQuotientEquivOfCenterEqBot {G : Type} [Group G]
     (h : Subgroup.center G = ⊥) : G ⧸ Subgroup.center G ≃* G :=
@@ -72,8 +65,8 @@ theorem oddLieType_of_linearChain3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   obtain ⟨-, -, -, -, hmodel⟩ := weakCT_recognition_of_pairs (GaloisField p f) p f Fact.out hK
     (by omega) (n := 3) (by norm_num) hcomm hpair hgen
   have hmodel' : LieModel G .PSL 4 p f :=
-    lieModel_of_mulEquiv (T7C.centerQuotientEquivOfCenterEqBot
-      (T7C.center_eq_bot_of_exists_not_commute hnab)) hmodel
+    LieModel.of_mulEquiv (T7C.centerQuotientEquivOfCenterEqBot
+      (center_eq_bot_of_nonabelian hnab)) hmodel
   exact ⟨.PSL, 4, p, f, Fact.out, hp2, ⟨Fact.out, by omega, by norm_num, by simp [Prod.ext_iff],
     by simp [Prod.ext_iff]⟩, hmodel'⟩
 
@@ -103,7 +96,7 @@ theorem oddLieType_of_symplecticPair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hVle : V ≤ θ.range := hV ▸ Subgroup.map_le_range θ _
   have hsurj : Function.Surjective θ :=
     MonoidHom.range_eq_top.mp (eq_top_iff.mpr (hgen ▸ sup_le hUle hVle))
-  have hcen : Subgroup.center G = ⊥ := T7C.center_eq_bot_of_exists_not_commute hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hkerc : θ.ker = Subgroup.center (StatedSp 2 (GaloisField p f)) := by
     refine le_antisymm hker fun x hx => ?_
     rw [MonoidHom.mem_ker]
@@ -120,7 +113,7 @@ theorem oddLieType_of_symplecticPair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have e : StatedSp 2 (GaloisField p f) ⧸ Subgroup.center (StatedSp 2 (GaloisField p f)) ≃* G :=
     (QuotientGroup.quotientMulEquivOfEq hkerc.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective θ hsurj)
-  have hmodel := statedClassicalModel_of_mulEquiv e
+  have hmodel := Open.StatedAPI.statedClassicalModel_of_mulEquiv e
     (CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 (GaloisField p f)
       hadm hF)
   exact ⟨.PSp, 2, p, f, Fact.out, hp2, hadm, Or.inl ⟨by decide, hmodel⟩⟩

@@ -14,26 +14,13 @@ private lemma conj_mem_oddCoreIn_self {G : Type} [Group G] {N : Subgroup G} {x y
   exact Subgroup.mem_map.mpr ⟨⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹,
     (inferInstance : (CFSG.oddCore ↥N).Normal).conj_mem y' hy' ⟨x, hx⟩, rfl⟩
 
-private lemma le_normalizer_oddCoreIn {G : Type} [Group G] (N : Subgroup G) :
-    N ≤ normalizer (oddCoreIn N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact conj_mem_oddCoreIn_self hy hx
-  · intro hy
-    have h := conj_mem_oddCoreIn_self hy (inv_mem hx)
-    have heq : x⁻¹ * (x * y * x⁻¹) * (x⁻¹)⁻¹ = y := by group
-    rwa [heq] at h
-
 private lemma mem_oddCoreIn_of_centralizes {G : Type} [Group G] {V K : Subgroup G}
     (hC : centralizer (V : Set G) = V ⊔ oddCoreIn (normalizer (V : Set G)))
     (hKO : oddCoreIn (normalizer (V : Set G)) ≤ K) (hKV : K ⊓ V = ⊥)
     {k : G} (hk : k ∈ K) (hkcent : k ∈ centralizer (V : Set G)) :
     k ∈ oddCoreIn (normalizer (V : Set G)) := by
   have hVO : V ≤ normalizer (oddCoreIn (normalizer (V : Set G)) : Set G) :=
-    le_trans Subgroup.le_normalizer (le_normalizer_oddCoreIn (normalizer (V : Set G)))
+    le_trans Subgroup.le_normalizer (sec8t84g3a_af_le_normalizer_oddCoreIn (normalizer (V : Set G)))
   have hksup : k ∈ V ⊔ oddCoreIn (normalizer (V : Set G)) := by
     rw [← hC]
     exact hkcent

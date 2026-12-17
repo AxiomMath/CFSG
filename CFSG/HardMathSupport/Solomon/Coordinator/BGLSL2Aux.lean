@@ -8,31 +8,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.BGL
 
 open scoped commutatorElement
 
-theorem comm_mul_central {G : Type*} [Group G] {b b' z z' : G} (hz : z ∈ Subgroup.center G)
-    (hz' : z' ∈ Subgroup.center G) : ⁅b * z, b' * z'⁆ = ⁅b, b'⁆ := by
-  have h1 : ∀ y : G, ⁅b * z, y⁆ = ⁅b, y⁆ := fun y => by
-    have hzy : z * y = y * z := (Subgroup.mem_center_iff.1 hz y).symm
-    simp only [commutatorElement_def, mul_inv_rev]
-    calc b * z * y * (z⁻¹ * b⁻¹) * y⁻¹ = b * (z * y) * z⁻¹ * b⁻¹ * y⁻¹ := by group
-      _ = b * (y * z) * z⁻¹ * b⁻¹ * y⁻¹ := by rw [hzy]
-      _ = b * y * b⁻¹ * y⁻¹ := by group
-  have hzb : z' * b⁻¹ = b⁻¹ * z' := (Subgroup.mem_center_iff.1 hz' b⁻¹).symm
-  rw [h1]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc b * (b' * z') * b⁻¹ * (z'⁻¹ * b'⁻¹) = b * b' * (z' * b⁻¹) * z'⁻¹ * b'⁻¹ := by group
-    _ = b * b' * (b⁻¹ * z') * z'⁻¹ * b'⁻¹ := by rw [hzb]
-    _ = b * b' * b⁻¹ * b'⁻¹ := by group
-
-theorem eq_top_of_sup_center {G : Type*} [Group G] (hG : commutator G = ⊤) {M : Subgroup G}
-    (h : M ⊔ Subgroup.center G = ⊤) : M = ⊤ := by
-  rw [eq_top_iff, ← hG, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨m, hm, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨m', hm', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  rw [comm_mul_central hz hz']
-  show m * m' * m⁻¹ * m'⁻¹ ∈ M
-  exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
-
 variable {E : Type} [Field E] [Finite E]
 
 theorem kappa_mem_of_sq_mem {p : ℕ} [hp : Fact p.Prime] [CharP E p] (K k : Subfield E) {κ : E}

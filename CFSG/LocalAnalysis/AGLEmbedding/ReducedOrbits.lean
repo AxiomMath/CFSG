@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -19,7 +21,7 @@ theorem center_eq_bot_of_isCyclic (h : ReducedNongeneration p X R X₀) {L : Sub
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨P, hP⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   rw [← hP] at hcyc
   have : IsCyclic (P : Subgroup L) :=
@@ -109,7 +111,7 @@ theorem sylow_le_normalizer_component (h : ReducedNongeneration p X R X₀) {L :
     (ComponentClassification.LocalComponents.equiv_iff (MulAut.conj r) L).mpr hL
   have hL₂ : IsComponentOf ((L.map f).map f) ⊤ :=
     (ComponentClassification.LocalComponents.equiv_iff (MulAut.conj r) _).mpr hL₁
-  have h₀₁ : L ≠ L.map f := fun heq => hrN (mem_normalizer_of_conj_map_le heq.ge)
+  have h₀₁ : L ≠ L.map f := fun heq => hrN (CFSG.mem_normalizer_of_map_conj_le heq.ge)
   have h₁₂ : L.map f ≠ (L.map f).map f :=
     fun heq => h₀₁ (Subgroup.map_injective (MulAut.conj r).injective heq)
   refine h.false_of_three_components hL hL₁ hL₂ h₀₁ (fun heq => ?_) h₁₂
@@ -117,7 +119,7 @@ theorem sylow_le_normalizer_component (h : ReducedNongeneration p X R X₀) {L :
     ext x
     simp [f, pow_two, mul_assoc]
   have hr2 : r ^ 2 ∈ Subgroup.normalizer (L : Set X) := by
-    refine mem_normalizer_of_conj_map_le (le_of_eq ?_)
+    refine CFSG.mem_normalizer_of_map_conj_le (le_of_eq ?_)
     rw [hcomp, ← Subgroup.map_map, ← heq]
   obtain ⟨k, hk⟩ := R.isPGroup ⟨r, hr⟩
   have hrk : r ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
@@ -188,7 +190,7 @@ theorem inf_normalizer_le_of_pRank_le_one (h : ReducedNongeneration p X R X₀) 
     omega
   rintro k ⟨hkK, hkN⟩
   apply h.normalizer_sup_zpowers_le hnc hzR hzK hzp hzc (hU hcU) hc
-  apply mem_normalizer_of_conj_map_le
+  apply CFSG.mem_normalizer_of_map_conj_le
   rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   refine sup_le ((Subgroup.zpowers_le.mpr ?_).trans le_sup_left) (Subgroup.zpowers_le.mpr ?_)
@@ -203,7 +205,7 @@ theorem normalizer_inf_le_of_rankOne (h : ReducedNongeneration p X R X₀) {K : 
     Subgroup.normalizer (((R : Subgroup X) ⊓ K : Subgroup X) : Set X) ≤ X₀ :=
   h.normalizer_le_of_mem_centralizer hzR (fun hz => hzK hz.2) hzp
     (Subgroup.centralizer_le inf_le_right hzc) inf_le_left
-    (two_le_pRank_of_isPGroup_not_isCyclic h.prime h.ne_two (R.isPGroup.to_le inf_le_left) hnc)
+    (LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic h.prime h.ne_two (R.isPGroup.to_le inf_le_left) hnc)
 
 theorem not_le_of_rankOne (h : ReducedNongeneration p X R X₀) {K : Subgroup X}
     (hK : IsComponentOf K ⊤) (hnc : ¬ IsCyclic ((R : Subgroup X) ⊓ K : Subgroup X)) {z : X}
@@ -213,7 +215,7 @@ theorem not_le_of_rankOne (h : ReducedNongeneration p X R X₀) {K : Subgroup X}
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
   have hrank : 2 ≤ Open.pRank p ((R : Subgroup X) ⊓ K) :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (R.isPGroup.to_le inf_le_left) hnc
+    LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (R.isPGroup.to_le inf_le_left) hnc
   by_cases hn : K.Normal
   · exact not_le_of_normalizer_inf_le R (h.normalizer_inf_le_of_rankOne hnc hzR hzK hzp hzc)
       h.ne_top hKX₀
@@ -258,13 +260,13 @@ theorem center_eq_bot_of_rankOne (h : ReducedNongeneration p X R X₀) {K : Subg
   obtain ⟨hN, hK₀⟩ := h.rankOne_principle hK hnc hzR hzK hzp hzc
   by_contra hne
   obtain ⟨P, hP⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hZP : Subgroup.center K ≤ P :=
     (isPGroup_center_of_isComponentOf hp h.core_eq_bot hK).le_sylow_of_normal P
   refine hK₀ fun k hk => hN _ ((Subgroup.map_mono hZP).trans hP.le) ?_ ⟨hk, ?_⟩
   · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective]
-  · apply mem_normalizer_of_conj_map_le
+  · apply CFSG.mem_normalizer_of_map_conj_le
     rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
     refine ⟨y, hy, ?_⟩
     have hky : k * (y : X) = y * k := congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨k, hk⟩)

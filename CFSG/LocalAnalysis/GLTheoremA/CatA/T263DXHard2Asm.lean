@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXIVac
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXHard2Small
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -15,13 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 @[expose] def AdjSelQ2 : Prop :=
   ∀ {τ : Tag}, (τ = .E6 ∨ τ = .E7 ∨ τ = .E8) → ∀ (K : Type) [Field K] [Finite K],
     Nat.card K = 2 → ∀ p : ℕ, p.Prime → (p = 5 ∨ p = 7) → ModelSelQ2 p ↥(adjointGroup τ K)
-
-private theorem p_eq_two_of_card_two {q : TauCeti.PrimePower} (h : q.card = 2) : q.p = 2 := by
-  have hdvd : q.p ∣ q.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  rw [h] at hdvd
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hdvd
 
 
 private theorem exists_modelSelH_untw_cat_two (hQ : AdjSelQ2)
@@ -81,15 +75,15 @@ theorem t263SelWP_hard2Small_of (hQ : AdjSelQ2)
         obtain ⟨hq, hp57⟩ := hi
         exact inducesInnerMod_e6Inner hp hp2 hSn hSq hSp
           ⟨_, (show t263GE6Inner p (.lie ⟨.E6 q, hv⟩) from
-            ⟨p_eq_two_of_card_two hq, fun h3 => by rcases hp57 with rfl | rfl <;> omega⟩), he⟩
+            ⟨p_eq_two_of_card_eq_two hq, fun h3 => by rcases hp57 with rfl | rfl <;> omega⟩), he⟩
           hxp hInn
       | E7 q =>
         exact inducesInnerMod_excInner hp hp2 hSn hSq hSp
-          ⟨_, (show t263GExcInner p (.lie ⟨.E7 q, hv⟩) from p_eq_two_of_card_two hi.1), he⟩
+          ⟨_, (show t263GExcInner p (.lie ⟨.E7 q, hv⟩) from p_eq_two_of_card_eq_two hi.1), he⟩
           hxp hInn
       | E8 q =>
         exact inducesInnerMod_excInner hp hp2 hSn hSq hSp
-          ⟨_, (show t263GExcInner p (.lie ⟨.E8 q, hv⟩) from p_eq_two_of_card_two hi.1), he⟩
+          ⟨_, (show t263GExcInner p (.lie ⟨.E8 q, hv⟩) from p_eq_two_of_card_eq_two hi.1), he⟩
           hxp hInn
       | _ => exact hi.elim
     | cyclic r hr => exact hi.elim

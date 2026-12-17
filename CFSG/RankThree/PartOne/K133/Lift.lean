@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartOne.HNB.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -291,7 +293,7 @@ theorem exists_invariant_two_subgroup (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgro
     exact (thetaMk_mul_theta hrI hn _).symm
   · exact sup_le (Subgroup.normalizer_commutator_ge_right R (Subgroup.zpowers b))
       (le_normalizer_commutator' D R (Subgroup.zpowers b) hDR (fun d hd =>
-        HNB.mem_normalizer_zpowers_of_commute
+        normalizer_zpowers_of_commute
           (congrArg Subtype.val (hE.is_comm.comm ⟨d, hDE hd⟩ ⟨b, hbE⟩))))
   · have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers b)) (Nat.card R) := by
       obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hRp
@@ -300,7 +302,7 @@ theorem exists_invariant_two_subgroup (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgro
       exact Nat.Coprime.pow_right m (Nat.Coprime.coprime_dvd_left hord
         ((Nat.coprime_primes hp Nat.prime_two).2 hp2))
     have : Group.IsNilpotent R := hRp.isNilpotent
-    exact HNB.commutator_double_eq_self_of_coprime_solvable (Subgroup.zpowers b) R hbR hcop
+    exact GL83.commutator_double_eq_self (Subgroup.zpowers b) R hbR hcop
       inferInstance
 
 end Lift

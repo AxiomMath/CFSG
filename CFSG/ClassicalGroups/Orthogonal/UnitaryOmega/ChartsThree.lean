@@ -25,18 +25,6 @@ private theorem exists_anchorBlock_of_mem_normBlock_pair_three {x : normOmega E 
   refine ⟨normOmegaCast E (by norm_num : 2 ≤ 3) w, MonoidHom.mem_range.mpr ⟨w, rfl⟩, ?_⟩
   rw [← hw, ← MonoidHom.comp_apply, normOmegaCast_comp]
 
-private theorem deletionChart_apply_of_coe_eq {H : Type} [Group H] {m : ℕ} (κ : normOmega E m →* H)
-    (x : normBlock E (m + 1) (deletionSet (Fin.last m))) {z : normOmega E m}
-    (hx : (x : normOmega E (m + 1)) = normOmegaCast E (Nat.le_succ m) z) :
-    deletionChart E m κ x = κ z := by
-  have hmem : normOmegaCast E (Nat.le_succ m) z ∈
-      normBlock E (m + 1) (deletionSet (Fin.last m)) := by
-    rw [← hx]
-    exact x.2
-  have hx' : x = ⟨normOmegaCast E (Nat.le_succ m) z, hmem⟩ := Subtype.ext hx
-  rw [hx']
-  exact deletionChart_apply E m κ z hmem
-
 theorem deletionChart_pairCovariance_three {H : Type} [Group H]
     (t : Equiv.Perm (Fin (3 + 1)) →* H) (κ : normOmega E 3 →* H)
     (hT1 : t.comp (Equiv.Perm.viaEmbeddingHom Fin.castSuccEmb) = κ.comp (normPerm E le_rfl))
@@ -69,7 +57,7 @@ theorem deletionChart_pairCovariance_three {H : Type} [Group H]
     intro y
     obtain ⟨z, hz, hyz⟩ := exists_anchorBlock_of_mem_normBlock_pair_three E y.2
     have hval : deletionChart E 3 κ (Subgroup.inclusion hineq y) = κ z := by
-      refine deletionChart_apply_of_coe_eq E κ _ ?_
+      refine deletionChart_apply_mem E κ _ ?_
       rw [Subgroup.coe_inclusion]
       exact hyz
     rw [hval]

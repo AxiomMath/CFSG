@@ -13,56 +13,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_omegaOneCenter_ne_bot_of_normal {T N : Subgroup G} (hT : IsPGroup 2 T)
-    (hNT : N ≤ T) (hN : T ≤ Subgroup.normalizer (N : Set G)) (hN1 : N ≠ ⊥) :
-    N ⊓ quasithinOmegaOneCenter T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hnorm : (N.subgroupOf T).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNT]
-    exact hN
-  have hne : N.subgroupOf T ≠ ⊥ := by
-    intro h0
-    apply hN1
-    rw [eq_bot_iff]
-    intro v hv
-    have : (⟨v, hNT hv⟩ : ↥T) ∈ N.subgroupOf T := hv
-    rw [h0, Subgroup.mem_bot] at this
-    exact congrArg Subtype.val this
-  have hK1 : N.subgroupOf T ⊓ Subgroup.center ↥T ≠ ⊥ :=
-    Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  have hK2 : IsPGroup 2 ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) := hT.to_subgroup _
-  obtain ⟨k, hk⟩ := hK2.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    apply hK1
-    rw [pow_zero] at hk
-    exact Subgroup.card_eq_one.mp hk
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card'
-    (G := ↥(N.subgroupOf T ⊓ Subgroup.center ↥T)) 2 (by rw [hk]; exact dvd_pow_self 2 hk0)
-  have hx1 : x ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hx
-    exact absurd hx (by norm_num)
-  have hx2 : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  have hxN : (((x : ↥T) : G)) ∈ N := (Subgroup.mem_inf.mp x.2).1
-  have hxZ : (x : ↥T) ∈ Subgroup.center ↥T := (Subgroup.mem_inf.mp x.2).2
-  have hxsq : ((x : ↥T) : G) ^ 2 = 1 := by
-    have := congrArg (fun y : ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) => ((y : ↥T) : G)) hx2
-    simpa using this
-  have hmem : ((x : ↥T) : G) ∈ quasithinOmegaOneCenter T := by
-    refine Subgroup.subset_closure ⟨⟨(x : ↥T).2, ?_⟩, hxsq⟩
-    show ((x : ↥T) : G) ∈ Subgroup.centralizer (T : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    have := Subgroup.mem_center_iff.mp hxZ ⟨t, ht⟩
-    exact congrArg Subtype.val this
-  intro h0
-  apply hx1
-  have : ((x : ↥T) : G) ∈ (⊥ : Subgroup G) := h0 ▸ ⟨hxN, hmem⟩
-  rw [Subgroup.mem_bot] at this
-  exact Subtype.ext (Subtype.ext this)
-
 variable {T M L V : Subgroup G} {n : ℕ}
 
 omit [Finite G] in
@@ -129,7 +79,7 @@ theorem inf_centralizer_eq_bot (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stm
     intro y
     rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp
       (Subgroup.le_normalizer ht) y, Subgroup.mem_normalizer_iff.mp h2 y]
-  apply inf_omegaOneCenter_ne_bot_of_normal h.sylow.1 inf_le_left hN hne
+  apply A5.exists_omegaOneCenter_of_normal h.sylow.1 inf_le_left hN hne
   rw [eq_bot_iff, ← h.omegaOneCenter_inf_centralizer_eq_bot h331 h432 h615]
   rintro x ⟨⟨-, hxC⟩, hxZ⟩
   exact ⟨hxZ, hxC⟩
@@ -155,7 +105,7 @@ theorem eq_commutator_of (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2
     apply h.module.2.2
     have hJO : thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
       rw [← h.centralizer_eq]
-      exact le_inf (GammaExtra.thompsonJ_le fun A hA => hA.1) (hJV.trans inf_le_right)
+      exact le_inf (Setup.Campbell.thompsonJ_le_of_forall fun A hA => hA.1) (hJV.trans inf_le_right)
     have hLO : L ≤ pCoreOf 2 (L ⊔ T) := by
       have h1 : ⁅L, thompsonJ T⁆ ≤ pCoreOf 2 (L ⊔ T) :=
         (Subgroup.commutator_mono le_rfl hJO).trans

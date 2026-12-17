@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3cTheta
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_K_apply_eq_one [FiniteDimensional (ZMod 2) V] (hW2 : 2 ≤ finran
   by_contra h
   push Not at h
   have hall : ∀ w : W, (w : V) ∈ (ZMod 2) ∙ a := fun w =>
-    C.mem_span_of_forall_K w.2 fun φ => (zmod2_eq_zero_or_eq_one _).resolve_right (h w φ)
+    C.mem_span_of_forall_K w.2 fun φ => (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right (h w φ)
   have hle : W ≤ (ZMod 2) ∙ a := fun w hw => hall ⟨w, hw⟩
   have := Submodule.finrank_mono hle
   rw [finrank_span_singleton C.ha0] at this
@@ -136,7 +137,7 @@ theorem finrank_fix_le [FiniteDimensional (ZMod 2) V] {v : V} (hv : polar q a v 
     refine C.mem_span_of_forall_K hxW fun φ => ?_
     have h1 := (hF x).mp x.2 _ (C.sOf_mem φ)
     rw [show (x : V) = ((⟨x, hxW⟩ : W) : V) from rfl, C.sOf_apply] at h1
-    rcases zmod2_eq_zero_or_eq_one (φ (Submodule.Quotient.mk ⟨x, hxW⟩)) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (φ (Submodule.Quotient.mk ⟨x, hxW⟩)) with h | h
     · exact h
     · rw [h, one_smul] at h1
       exact absurd (add_eq_left.mp h1) C.ha0

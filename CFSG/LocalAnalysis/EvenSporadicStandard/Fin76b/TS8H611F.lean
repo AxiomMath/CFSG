@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8H611E
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,71 +14,6 @@ open scoped Pointwise
 namespace OClasses
 
 variable {G : Type*} [Group G] {α t : G}
-
-theorem sqA_mul (hα : α * α = 1) {q q' : G} (hq : q = 1 ∨ q = α) (hq' : q' = 1 ∨ q' = α) :
-    q * q' = 1 ∨ q * q' = α := by
-  rcases hq with h1 | h1 <;> rcases hq' with h2 | h2 <;> rw [h1, h2]
-  · left; rw [mul_one]
-  · right; rw [one_mul]
-  · right; rw [mul_one]
-  · left; exact hα
-
-theorem sqA_inv (hα : α * α = 1) {q : G} (hq : q = 1 ∨ q = α) : q⁻¹ = 1 ∨ q⁻¹ = α := by
-  rcases hq with h1 | h1 <;> rw [h1]
-  · left; simp
-  · right; exact inv_eq_of_mul_eq_one_right hα
-
-theorem sqB_mul_sqB (hα : α * α = 1) (ht : t * t = 1) (hc : α * t = t * α) {q q' : G}
-    (hq : q = t ∨ q = α * t) (hq' : q' = t ∨ q' = α * t) : q * q' = 1 ∨ q * q' = α := by
-  rcases hq with h1 | h1 <;> rcases hq' with h2 | h2 <;> rw [h1, h2]
-  · left; exact ht
-  · right
-    calc t * (α * t) = (t * α) * t := by group
-      _ = (α * t) * t := by rw [← hc]
-      _ = α * (t * t) := by group
-      _ = α := by rw [ht, mul_one]
-  · right
-    calc α * t * t = α * (t * t) := by group
-      _ = α := by rw [ht, mul_one]
-  · left
-    calc α * t * (α * t) = α * (t * α) * t := by group
-      _ = α * (α * t) * t := by rw [← hc]
-      _ = (α * α) * (t * t) := by group
-      _ = 1 := by rw [hα, ht, mul_one]
-
-theorem sqA_sqB_false (ht1 : t ≠ 1) (hαt : α ≠ t) (hαt1 : α * t ≠ 1) (hαta : α * t ≠ α) {q : G}
-    (hA : q = 1 ∨ q = α) (hB : q = t ∨ q = α * t) : False := by
-  rcases hA with h1 | h1 <;> rcases hB with h2 | h2
-  · exact ht1 (h2.symm.trans h1)
-  · exact hαt1 (h2.symm.trans h1)
-  · exact hαt (h1.symm.trans h2)
-  · exact hαta (h2.symm.trans h1)
-
-theorem orbit_parity {E : Subgroup G} {E2 E4 : Set G} {P0 P1 : G → Prop} (hE2 : E2 ⊆ E)
-    (hP01 : ∀ x ∈ E2, P0 x ∨ P1 x) (hP : ∀ x ∈ E2, P0 x → P1 x → False)
-    (horb2 : ∀ x ∈ E2, ∀ y ∈ E2, P1 x → P1 y) (horb4 : ∀ x ∈ E4, ∀ y ∈ E4, P0 x → P0 y)
-    (h11 : ∀ x ∈ E, ∀ y ∈ E, P1 x → P1 y → P0 (x * y))
-    (h00 : ∀ x ∈ E, ∀ y ∈ E, P0 x → P0 y → P0 (x * y)) (hinv : ∀ x ∈ E, P0 x → P0 x⁻¹)
-    {x y z : G} (hx : x ∈ E2) (hy : y ∈ E2) (hz : z ∈ E2) (hxy : x * y ∈ E4)
-    (hxyz : x * y * z ∈ E4) : ∀ e ∈ E2, P0 e := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨e, he, hne⟩ := hcon
-  have h1e : P1 e := (hP01 e he).resolve_left hne
-  have h1x := horb2 e he x hx h1e
-  have h1y := horb2 e he y hy h1e
-  have h1z := horb2 e he z hz h1e
-  have hxE := hE2 hx
-  have hyE := hE2 hy
-  have hzE := hE2 hz
-  have h0xy : P0 (x * y) := h11 x hxE y hyE h1x h1y
-  have h0xyz : P0 (x * y * z) := horb4 _ hxy _ hxyz h0xy
-  have hxyE : x * y ∈ E := mul_mem hxE hyE
-  have h0z : P0 z := by
-    have := h00 _ (inv_mem hxyE) _ (mul_mem hxyE hzE) (hinv _ hxyE h0xy) h0xyz
-    rw [inv_mul_cancel_left] at this
-    exact this
-  exact hP z hz h0z h1z
 
 end OClasses
 
@@ -369,7 +306,7 @@ theorem sqEven_E2 (hF : EFacts611 E t) (hM : OuterMFacts E S z t) {α : G}
     (hc : ∀ w ∈ Wsub h hα (zpowers α), ∀ w' ∈ Wsub h hα (zpowers α),
       w * w' * w⁻¹ * w'⁻¹ = 1 ∨ w * w' * w⁻¹ * w'⁻¹ = α) : ∀ e ∈ E2 E t, SqEven h hα e := by
   obtain ⟨x, hx, y, hy, z', hz', hxy, hxyz⟩ := h.exists_triple
-  refine orbit_parity (E := E) (E4 := E4 E t) (P0 := SqEven h hα) (P1 := SqOdd h hα) (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E))
+  refine orbit_parity (E := E) (E4 := E4 E t) (P0 := SqEven h hα) (P1 := SqOdd h hα) (Hyp69.E2_sub (t := t) (E := E))
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ hx hy hz' hxy hxyz
   · intro e he
     exact h.sqEven_or_sqOdd hF hM hα he.1

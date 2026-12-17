@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319G6Hall
 public import CFSG.Quasithin.Vol2.Ch3zTorus
 public import CFSG.Quasithin.Vol2.Ch3zSetup
+import CFSG.Shared.FeitThompson.OddOrderTheorem_12
 
 public section
 
@@ -97,15 +98,6 @@ section Chief
 
 variable {G : Type} [Group G] [Finite G] {H T M₂ U L N : Subgroup G}
 
-theorem isSolvable_kerIn_G6 {Γ : Type} [Group Γ] [Finite Γ] {X Tx Mx : Subgroup Γ}
-    (hmin : MinParabolic X Tx Mx) : Group.IsSolvable ↥(kerIn Mx X) := by
-  have h1 := hmin.subgroupOf.isSolvable_kerIn
-  rw [B6.kerIn_subgroupOf_top] at h1
-  have hle : kerIn Mx X ≤ X := hmin.kerIn_le_H
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (Subgroup.subgroupOfEquivOfLe hle).symm.toMonoidHom)
-    (Subgroup.subgroupOfEquivOfLe hle).symm.injective
-
 theorem isSolvable_of_chief_G6 (hmp : MinParabolic H T M₂) (hUT : U ≤ T)
     (hstep : IsChiefStep H U L N) (hnc : ¬ IsCentralStep H L N)
     (hsolv : Group.IsSolvable ↥(chiefImg (D14.le_normalizer_of_isNormalIn hstep.2.1)
@@ -125,7 +117,7 @@ theorem isSolvable_of_chief_G6 (hmp : MinParabolic H T M₂) (hUT : U ≤ T)
     have h2 : chiefHom hHL hHN (x : ↥H) = 1 := Subtype.ext h1
     have h3 := (chiefHom_eq_one_iff hHL hHN hNL (x : ↥H)).1 h2
     exact centralizerMod_le_kerIn hmp hUT hstep hnc h3
-  have : Group.IsSolvable ↥(kerIn M₂ H) := isSolvable_kerIn_G6 hmp
+  have : Group.IsSolvable ↥(kerIn M₂ H) := AGLEmbeddingD2.Tits.GN516.isSolvable_kerIn hmp
   let g₀ : ↥ψS.ker →* G := H.subtype.comp (S₀.subtype.comp ψS.ker.subtype)
   let g : ↥ψS.ker →* ↥(kerIn M₂ H) := g₀.codRestrict (kerIn M₂ H) (fun k => hker k.1 k.2)
   have hginj : Function.Injective g := by

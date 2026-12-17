@@ -188,10 +188,10 @@ theorem mem_saturation_span_iff (hPP : P * P' = 1)
       rw [Submodule.span_le]
       rintro _ ⟨_, ⟨j, rfl⟩, rfl⟩
       simp only [SetLike.mem_coe, LinearMap.mem_ker, φ, LinearMap.coe_comp, Function.comp_apply,
-        Matrix.toLin'_apply, LinearMap.coe_proj, Function.eval, ← castLin_mulVec, castLin_apply,
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.coe_proj, Function.eval, ← castLin_mulVec, castLin_apply,
         hzero i hi j, Int.cast_zero]
     have h := hle hv
-    simp only [LinearMap.mem_ker, φ, LinearMap.coe_comp, Function.comp_apply, Matrix.toLin'_apply,
+    simp only [LinearMap.mem_ker, φ, LinearMap.coe_comp, Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       LinearMap.coe_proj, Function.eval, ← castLin_mulVec, castLin_apply] at h
     exact_mod_cast h
   · intro hv

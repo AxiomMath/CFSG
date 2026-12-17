@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.Quasithin.SteinbergBYEvenUnitaryTwoThreeControl
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,13 +19,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.RankThree.PartTwo.KFacts CFSG.Assembly.LowTwoRank CFSG.ClassicalGroups.UnitaryFlag
   CFSG.HardMathSupport.Solomon.LocalBalance
-
-theorem centerDescend_conj {Y : Type*} [Group Y] (g : Y) :
-    centerDescend Y (MulAut.conj g) = MulAut.conj (g : Y ⧸ Subgroup.center Y) := by
-  ext x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [centerDescend_mk, MulAut.conj_apply, MulAut.conj_apply]
-  simp
 
 theorem pow_eq_two_of_not_two_lt {p f : ℕ} {F : Type} [Field F] (hF : UnitaryFieldData p f F)
     (hle : ¬ 2 < p ^ f) : p ^ f = 2 := by
@@ -61,7 +57,7 @@ theorem two_lt_pow_of_quasisimple {Y : Type*} [Group Y] (hY : CFSG.Open.IsQuasis
     Group.isSolvable_of_isSolvable_injective (f := (e.trans (psuO hF)).toMonoidHom)
       (e.trans (psuO hF)).injective
   have hsolY : Group.IsSolvable Y :=
-    CFSG.Quasithin.isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Y))
+    isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Y))
       (by rw [QuotientGroup.ker_mk'])
   have : Group.IsPerfect Y := (Group.isPerfect_def (G := Y)).2 hY.1
   have : Nontrivial Y := by
@@ -76,7 +72,7 @@ theorem input7_fieldInn_holds : LocalBalance.Lemma53Ns.Input7_FieldInn := by
   · exact h1
   · obtain ⟨F, _, _, e, σ, γ, he⟩ := fieldAutPSL3_data hL
     have hfin : γ * fieldAut 3 F σ * γ⁻¹ ∈ (stdPinnedPSL 3 F).inndiag := by
-      rw [← he, centerDescend_conj, congr_mulAutConj]
+      rw [← he, RankThree.PartTwo.KFacts.centerDescend_conj, congr_mulAutConj]
       exact (stdPinnedPSL 3 F).inn_le ⟨_, rfl⟩
     have h0 := eq_one_of_isField_mem_inndiag (stdPinnedPSL 3 F) (stdPinnedPSL_separated le_rfl)
       (stdPinnedPSL_stable le_rfl).normal ⟨σ, rfl⟩ γ hfin
@@ -86,7 +82,7 @@ theorem input7_fieldInn_holds : LocalBalance.Lemma53Ns.Input7_FieldInn := by
   · obtain ⟨p, f, F, _, hF, e, σ, γ, -, he⟩ := fieldAutPSU3_data hU
     have hq := two_lt_pow_of_quasisimple hK hF e
     have hfin : γ * psuField hF σ * γ⁻¹ ∈ (stdPinnedPSU3 hF).inndiag := by
-      rw [← he, centerDescend_conj, congr_mulAutConj]
+      rw [← he, RankThree.PartTwo.KFacts.centerDescend_conj, congr_mulAutConj]
       exact (stdPinnedPSU3 hF).inn_le ⟨_, rfl⟩
     have h0 := eq_one_of_isField_mem_inndiag (stdPinnedPSU3 hF) (stdPinnedPSU3_separated hF)
       (stdPinnedPSU3_stable hq).normal ⟨σ, rfl⟩ γ hfin
@@ -117,7 +113,7 @@ theorem centerDescend_eq_one_of_field_inner {Y : Type*} [Group Y] {y : Y}
   · exact ⟨by rw [h1, map_one], Or.inl h1⟩
   · obtain ⟨F, _, _, e, σ, γ, he⟩ := fieldAutPSL3_data hL
     have hfin : γ * fieldAut 3 F σ * γ⁻¹ ∈ (stdPinnedPSL 3 F).inndiag := by
-      rw [← he, centerDescend_conj, congr_mulAutConj]
+      rw [← he, RankThree.PartTwo.KFacts.centerDescend_conj, congr_mulAutConj]
       exact (stdPinnedPSL 3 F).inn_le ⟨_, rfl⟩
     have h0 := eq_one_of_isField_mem_inndiag (stdPinnedPSL 3 F) (stdPinnedPSL_separated le_rfl)
       (stdPinnedPSL_stable le_rfl).normal ⟨σ, rfl⟩ γ hfin
@@ -128,7 +124,7 @@ theorem centerDescend_eq_one_of_field_inner {Y : Type*} [Group Y] {y : Y}
     have hmain : γ * psuField hF σ * γ⁻¹ = 1 := by
       by_cases hq : 2 < p ^ f
       · have hfin : γ * psuField hF σ * γ⁻¹ ∈ (stdPinnedPSU3 hF).inndiag := by
-          rw [← he, centerDescend_conj, congr_mulAutConj]
+          rw [← he, RankThree.PartTwo.KFacts.centerDescend_conj, congr_mulAutConj]
           exact (stdPinnedPSU3 hF).inn_le ⟨_, rfl⟩
         exact eq_one_of_isField_mem_inndiag (stdPinnedPSU3 hF) (stdPinnedPSU3_separated hF)
           (stdPinnedPSU3_stable hq).normal ⟨σ, rfl⟩ γ hfin
@@ -173,7 +169,7 @@ theorem isPerfect_nontrivial_projectiveSL (F : Type) [Field F] :
       (Or.inl le_rfl)).2.1
     exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F).symm.isSimpleGroup
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   exact ⟨Group.IsPerfect.ofSurjective (proj_surjective 3 F),
     hsimple.toNontrivial⟩
 
@@ -201,11 +197,11 @@ theorem inputL3FieldInner_holds : LocalBalance.Lemma511Ns.InputL3FieldInner := b
   have key : Subgroup.center Y = ⊥ → MulAut.conj y = 1 := fun hZ =>
     eq_one_of_centerDescend_eq_one_of_center_bot hZ hcd
   rcases hExt with ⟨F, _, _, -, ⟨e⟩⟩ | ⟨F, _, _, q, hcard, -, -, ⟨e⟩⟩
-  · exact key (center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (psiO F))
+  · exact key (GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (psiO F))
       (CFSG.GH74.KGroups.L3Eps.center_projectiveSL_three_eq_bot))
   · obtain ⟨p, f, rfl, ⟨hF⟩⟩ := exists_unitaryFieldData hcard
     by_cases hq : 2 < p ^ f
-    · exact key (center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (psuO hF).symm)
+    · exact key (GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (psuO hF).symm)
         (center_unitaryPSU_three_eq_bot hF hq))
     · have h2 := pow_eq_two_of_not_two_lt hF hq
       have hsolY : Group.IsSolvable Y := by

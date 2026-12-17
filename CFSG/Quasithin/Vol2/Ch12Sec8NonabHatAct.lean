@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,10 +11,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] {T M L : Subgroup G}
-
-theorem zmod_two_eq_of_iff {a b : ZMod 2} (h : a = 0 ↔ b = 0) : a = b := by
-  revert a b
-  decide
 
 namespace HatModel
 

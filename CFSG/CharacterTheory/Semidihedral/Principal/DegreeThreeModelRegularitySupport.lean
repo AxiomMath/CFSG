@@ -3,31 +3,15 @@ module
 public import CFSG.CharacterTheory.Wreathed.OddUnitaryThreeCentralizerCore
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.NumberTheory.Fermat
 
 public section
 
 namespace CFSG.Semidihedral.Principal.DegreeThreeModel
 
 open CFSG.Assembly.LowTwoRank CFSG.Wreathed.OddLinearThreeCentralizerCore
-
-theorem not_dvd_pow_sub_one {p a k : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hk : 1 ≤ k) :
-    ¬ p ∣ (p ^ a) ^ k - 1 := by
-  intro h
-  have h1 : p ∣ (p ^ a) ^ k := by
-    rw [← pow_mul]
-    exact dvd_pow_self p (by positivity)
-  have h2 : 1 ≤ (p ^ a) ^ k := Nat.one_le_pow _ _ (pow_pos hp.pos _)
-  have h3 := Nat.dvd_sub h1 h
-  rw [Nat.sub_sub_self h2] at h3
-  exact hp.one_lt.ne' (Nat.dvd_one.mp h3)
-
-theorem not_dvd_pow_add_one {p a k : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hk : 1 ≤ k) :
-    ¬ p ∣ (p ^ a) ^ k + 1 := by
-  intro h
-  have h1 : p ∣ (p ^ a) ^ k := by
-    rw [← pow_mul]
-    exact dvd_pow_self p (by positivity)
-  exact hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h1).mp h))
 
 theorem padicValNat_pow_mul {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
     padicValNat p (p ^ k * m) = k := by
@@ -73,22 +57,6 @@ theorem padicValNat_statedProj {K : Type} [Field K] [Finite K] {n : ℕ} {p a : 
     ((StatedScalars (Fin n) K).subgroupOf H)
   rw [hcard, mul_comm, padicValNat_mul_of_not_dvd_left hp
     (not_dvd_card_scalars_subgroupOf hp ha hK H) Nat.card_pos.ne']
-
-theorem card_centralizer_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (g : G) :
-    Nat.card (Subgroup.centralizer ({e g} : Set G')) =
-      Nat.card (Subgroup.centralizer ({g} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨e.symm x, ?_⟩
-      invFun := fun y => ⟨e y, ?_⟩
-      left_inv := fun x => Subtype.ext (e.apply_symm_apply x)
-      right_inv := fun y => Subtype.ext (e.symm_apply_apply y) }
-  · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hx]
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hy.map e
 
 section Linear
 
@@ -162,7 +130,7 @@ theorem padicValNat_centralizer_psl3 {p a : ℕ} (hp : p.Prime) (hpodd : Odd p) 
     · have h2 := not_dvd_pow_sub_one (k := 1) hp ha le_rfl
       rw [pow_one] at h2
       exact h2 (hp.dvd_of_dvd_pow h1)
-    · have h2 := not_dvd_pow_add_one (k := 1) hp ha le_rfl
+    · have h2 := not_dvd_pow_pow_add_one (k := 1) hp ha le_rfl
       rw [pow_one] at h2
       exact h2 h1
 
@@ -356,7 +324,7 @@ theorem padicValNat_card_psu3 (hf : 1 ≤ f) (hK : Nat.card K = (p ^ f) ^ 2) :
   intro h
   rcases (Nat.Prime.dvd_mul hp).mp h with h1 | h1
   · exact not_dvd_pow_sub_one hp hf (by norm_num) h1
-  · exact not_dvd_pow_add_one hp hf (by norm_num) h1
+  · exact not_dvd_pow_pow_add_one hp hf (by norm_num) h1
 
 theorem padicValNat_centralizer_psu3 (hpodd : Odd p) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 2) (t : StatedProj (StatedSU 3 (p ^ f) K))
@@ -372,7 +340,7 @@ theorem padicValNat_centralizer_psu3 (hpodd : Odd p) (hf : 1 ≤ f)
   have hdim : Module.finrank K (Fin 3 → K) = 3 := Module.finrank_fin_fun K
   have : Finite (isometryGroup h) := isometryGroup_finite h
   let φ := quotientEquivStatedProj hK
-  have hcard := card_centralizer_mulEquiv φ.symm t
+  have hcard := card_centralizer_equiv φ.symm t
   rw [← hcard]
   have ht' : orderOf (φ.symm t) = 2 := by
     rw [MulEquiv.orderOf_eq]

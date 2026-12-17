@@ -73,7 +73,7 @@ theorem exists_tcoord (hU : U3U1Data G L f t T R₂ U₁) (hR : U3R2 G L (szT₁
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   have hA₁R : szA₁ (szT₁ L T) ≤ R₂ := hR.le
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have hUR : ∀ x ∈ U₁, ∀ r ∈ R₂, x * r = r * x := fun x hx r hr =>
     (mem_centralizer_iff.mp (hU.le_centralizer hx) r hr).symm
   have hkey : ∀ x : G, t * (t * x * t⁻¹) * t⁻¹ = x := by
@@ -128,7 +128,7 @@ theorem exists_tcoord (hU : U3U1Data G L f t T R₂ U₁) (hR : U3R2 G L (szT₁
     have e : (n * yT z * n⁻¹) * (n * rT z * n⁻¹) = n * z * n⁻¹ := by
       calc (n * yT z * n⁻¹) * (n * rT z * n⁻¹) = n * (yT z * rT z) * n⁻¹ := by group
         _ = n * z * n⁻¹ := by rw [hyr z hz]
-    rw [hũeq _ (e ▸ mul_mem (mem_sup_left hy') (mem_sup_right hr')) _ hy' _ hr' e,
+    rw [hũeq _ (e ▸ mul_mem (Subgroup.mem_sup_left hy') (Subgroup.mem_sup_right hr')) _ hy' _ hr' e,
       hφ _ (hyT z hz)]
   have hψ : ∀ x ∈ U₁, x * (t * x * t⁻¹) ∈ szT₁ L T ⊔ R₂ := by
     intro x hx
@@ -160,8 +160,8 @@ theorem exists_tcoord (hU : U3U1Data G L f t T R₂ U₁) (hR : U3R2 G L (szT₁
     fun n hnT hnR hnt φ hφ x hx => ?_⟩
   · obtain ⟨c, hcR, hce⟩ := hψmul x hx x' hx'
     beta_reduce
-    rw [hce, hũmul _ (mul_mem (hψ x hx) (hψ x' hx')) c (mem_sup_right hcR),
-      (hũR c (mem_sup_right hcR)).mpr hcR, add_zero, hũmul _ (hψ x hx) _ (hψ x' hx')]
+    rw [hce, hũmul _ (mul_mem (hψ x hx) (hψ x' hx')) c (Subgroup.mem_sup_right hcR),
+      (hũR c (Subgroup.mem_sup_right hcR)).mpr hcR, add_zero, hũmul _ (hψ x hx) _ (hψ x' hx')]
   · have hx' : t * x * t⁻¹ ∈ U₁ := (mem_normalizer_iff.mp htU _).mp hx
     have hc : (t * x * t⁻¹)⁻¹ * x⁻¹ * (t * x * t⁻¹)⁻¹⁻¹ * x⁻¹⁻¹ ∈ R₂ :=
       hU.comm_mem _ (inv_mem hx') _ (inv_mem hx)
@@ -170,7 +170,7 @@ theorem exists_tcoord (hU : U3U1Data G L f t T R₂ U₁) (hR : U3R2 G L (szT₁
       rw [hkey]
       group
     beta_reduce
-    rw [e, hũmul _ (hψ x hx) _ (mem_sup_right hc), (hũR _ (mem_sup_right hc)).mpr hc, add_zero]
+    rw [e, hũmul _ (hψ x hx) _ (Subgroup.mem_sup_right hc), (hũR _ (Subgroup.mem_sup_right hc)).mpr hc, add_zero]
   · have htn : t * (n * x * n⁻¹) * t⁻¹ = n * (t * x * t⁻¹) * n⁻¹ := by
       calc t * (n * x * n⁻¹) * t⁻¹ = (t * n) * x * (t * n)⁻¹ := by group
         _ = (n * t) * x * (n * t)⁻¹ := by rw [hnt]

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC1.PairData
 public import CFSG.RankThree.PartOne.KC1.SylowConj
 public import CFSG.RankThree.PartOne.KE8F.Toral5
 public import CFSG.RankThree.PartOne.KE8F.E8Arith5
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -62,24 +64,6 @@ theorem card_comap_of_le_range {G H : Type*} [Group G] [Group H] (ι : G →* H)
     rw [Subgroup.map_comap_eq]
     exact inf_eq_right.2 hX
   rw [← Subgroup.card_map_of_injective hι, h1]
-
-theorem card_range_of_injective' {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) : Nat.card f.range = Nat.card G :=
-  Nat.card_congr (MonoidHom.ofInjective hf).toEquiv.symm
-
-theorem factorization_eq_of_card {q : ℕ} (C N : ℕ)
-    (hC : ordProj[5] C = 5 * ordProj[5] ((q * q + 1) ^ 4)) (hN : N = (q * q + 1) ^ 4 * 5) :
-    N.factorization 5 = C.factorization 5 := by
-  have h0 : (q * q + 1) ^ 4 ≠ 0 := by positivity
-  have h2 : ordProj[5] N = ordProj[5] ((q * q + 1) ^ 4) * 5 := by
-    rw [hN, Nat.ordProj_mul 5 h0 (by norm_num)]
-    have : ordProj[5] 5 = 5 := by
-      simpa using Nat.ordProj_self_pow (p := 5) (k := 1) Nat.prime_five
-    rw [this]
-  have h3 : 5 ^ N.factorization 5 = 5 ^ C.factorization 5 := by
-    show ordProj[5] N = ordProj[5] C
-    rw [h2, hC, mul_comm]
-  exact Nat.pow_right_injective (by norm_num) h3
 
 end Count
 

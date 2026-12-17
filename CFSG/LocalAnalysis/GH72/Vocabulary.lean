@@ -191,3 +191,165 @@ end Sec4Setting
 
 end CFSG.GH72
 
+end
+
+namespace CFSG.GH72.G4b
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem mem_oddCore_iff {H : Subgroup G} (h : H) : h ∈ CFSG.oddCore H ↔ (h : G) ∈ O H := by
+  constructor
+  · intro hh
+    exact ⟨h, hh, rfl⟩
+  · rintro ⟨h', hh', he⟩
+    rwa [← Subtype.ext he]
+
+end CFSG.GH72.G4b
+
+namespace CFSG.GH72.G4c
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem le_xySup {X Y : Subgroup G} {f : G → G → Subgroup G} {x y : G} (hx : x ∈ X) (hx1 : x ≠ 1)
+    (hy : y ∈ Y) (hy1 : y ≠ 1) : f x y ≤ xySup X Y f :=
+  le_iSup_of_le x (le_iSup_of_le hx (le_iSup_of_le hx1
+    (le_iSup_of_le y (le_iSup_of_le hy (le_iSup_of_le hy1 le_rfl)))))
+
+end CFSG.GH72.G4c
+
+namespace CFSG.GH72.G5d
+open Subgroup
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH72.exists_isMaxInvIn_le {p : ℕ} {A H Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsPGroup p Q)
+    (hAQ : A ≤ normalizer (Q : Set G)) : ∃ P, IsMaxInvIn p A H P ∧ Q ≤ P := by
+  set 𝒮 : Set (Subgroup G) :=
+    {P | P ≤ H ∧ IsPGroup p P ∧ A ≤ normalizer (P : Set G) ∧ Q ≤ P}
+  obtain ⟨P, hQP, hP⟩ := (Set.toFinite 𝒮).exists_le_maximal
+    (show Q ∈ 𝒮 from ⟨hQH, hQ, hAQ, le_rfl⟩)
+  obtain ⟨⟨hPH, hPp, hAP, -⟩, hmax⟩ := hP
+  refine ⟨P, ⟨hPH, hPp, hAP, fun R hRH hR hAR hPR => ?_⟩, hQP⟩
+  exact le_antisymm (hmax ⟨hRH, hR, hAR, hQP.trans hPR⟩ hPR) hPR
+
+end CFSG.GH72.G5d
+
+namespace CFSG.GH72.G5d
+open Subgroup
+open scoped Pointwise
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.GH72.G4b.bar_le_centralizer_bar {J X P : Subgroup G} (h : X ≤ centralizer (P : Set G)) :
+    bar J X ≤ centralizer (bar J P : Set (Bar J)) := by
+  rintro _ ⟨x, hx, rfl⟩
+  rw [mem_centralizer_iff]
+  rintro _ ⟨y, hy, rfl⟩
+  rw [← map_mul, ← map_mul]
+  congr 1
+  exact Subtype.ext (mem_centralizer_iff.mp (h hx) y hy)
+
+end CFSG.GH72.G5d
+
+namespace CFSG.GH72.G4b
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH72.exists_isMaxInvIn_ge_of_le {p : ℕ} {A H R : Subgroup G} (hRH : R ≤ H) (hR : IsPGroup p R)
+    (hAR : A ≤ normalizer (R : Set G)) : ∃ P, IsMaxInvIn p A H P ∧ R ≤ P := by
+  set 𝓢 : Set (Subgroup G) :=
+    {Q | Q ≤ H ∧ IsPGroup p Q ∧ A ≤ normalizer (Q : Set G) ∧ R ≤ Q} with h𝓢
+  have hne : 𝓢.Nonempty := ⟨R, hRH, hR, hAR, le_rfl⟩
+  obtain ⟨P, ⟨hPH, hPp, hAP, hRP⟩, hmax⟩ :=
+    Set.exists_max_image 𝓢 (fun Q : Subgroup G => Nat.card Q) (Set.toFinite _) hne
+  refine ⟨P, ⟨hPH, hPp, hAP, fun Q hQH hQp hAQ hPQ => ?_⟩, hRP⟩
+  exact (eq_of_le_of_card_ge hPQ (hmax Q ⟨hQH, hQp, hAQ, hRP.trans hPQ⟩)).symm
+
+end CFSG.GH72.G4b
+
+namespace CFSG.GH72.G4c
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.GH72.G4b.O_le_self (H : Subgroup G) : O H ≤ H := by
+  rintro _ ⟨x, -, rfl⟩
+  exact x.2
+
+end CFSG.GH72.G4c
+
+namespace CFSG.GH72.Sec7
+open Subgroup
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.GH72.G5a.covers_mono {K J M₀ OM : Subgroup G} (h : Covers K M₀ OM) (hKJ : K ≤ J) :
+    Covers J M₀ OM :=
+  h.trans (sup_le_sup_right (inf_le_inf_right _ hKJ) _)
+
+end CFSG.GH72.Sec7
+
+namespace CFSG.GH72.G4b
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem bar_mono {H K L : Subgroup G} (hKL : K ≤ L) : bar H K ≤ bar H L :=
+  map_mono (comap_mono hKL)
+
+end CFSG.GH72.G4b
+
+namespace CFSG.GH72
+open Subgroup
+
+public theorem card_O_odd {G : Type*} [Group G] [Finite G] (H : Subgroup G) : Odd (Nat.card (O H)) := by
+  show Odd (Nat.card ((CFSG.oddCore H).map H.subtype))
+  rw [card_map_of_injective H.subtype_injective]
+  exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
+
+end CFSG.GH72
+
+namespace CFSG.GH72.Sec4Setting
+open Subgroup
+variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G)
+
+public theorem S_le_C_z₁ : (𝔖.S : Subgroup G) ≤ C 𝔖.z₁ := by
+  rw [← 𝔖.decomp.sup_eq]
+  exact sup_le 𝔖.hz₁.2.2
+    (𝔖.decomp.commute.trans (centralizer_le (Set.singleton_subset_iff.2 𝔖.hz₁.1)))
+
+end CFSG.GH72.Sec4Setting
+
+namespace CFSG.GH72.G4b
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isPGroup_bar {H K : Subgroup G} (hK : IsPGroup 2 K) : IsPGroup 2 (bar H K) :=
+  (hK.comap_subtype (K := H)).map _
+
+end CFSG.GH72.G4b
+
+namespace CFSG.GH72.G4c
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem le_normalizer_O (H : Subgroup G) : H ≤ normalizer (O H : Set G) :=
+  le_normalizer_map_subtype' H (CFSG.oddCore H)
+
+end CFSG.GH72.G4c
+
+namespace CFSG.GH72.G4b
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem odd_card_bar {H K : Subgroup G} (hK : Odd (Nat.card K)) : Odd (Nat.card (bar H K)) := by
+  refine Odd.of_dvd_nat ?_ (Subgroup.card_map_dvd _ _)
+  have h : Nat.card (K.subgroupOf H) ∣ Nat.card K := by
+    rw [← card_map_of_injective H.subtype_injective, subgroupOf_map_subtype]
+    exact card_dvd_of_le inf_le_left
+  exact Odd.of_dvd_nat hK h
+
+end CFSG.GH72.G4b

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynTri
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265CDynE
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OutTriD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynExc
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -50,7 +51,7 @@ theorem rck_tagLie_trialityModel
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
   have hxp : x ^ p = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_pow, hβp, map_one])
+    conj_injective_of_center_bot hZ (by rw [map_pow, hβp, map_one])
   have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
   have hmon : MonomialToralAt Tag.D4 p := by
     by_cases hp3 : p = 3
@@ -65,10 +66,10 @@ theorem rck_tagLie_trialityModel
       hq₀ hmon x hxp hx1
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne q.prime_p hp hK hpq
-  have hTame := langSetup_hTame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1
+  have hTame := LieSemisimple.langSetup_tame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S hp ι hinj hrange (MulAut.conj x) hconj hT hap h1 hTame hJ
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hA := typeAShape_d4Class S hp hpL hTp h1 i
   have hAC : ringChar (AlgebraicClosure K) = 2 := by
     rw [ringChar_algebraicClosure, ← hq2]
@@ -110,7 +111,7 @@ theorem rck_tagLie_triD4
     rw [CFSG.Assembly.LargeEvenInLambda2] at hlam
     exact hlam.1
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .trialityD4 0 2 n := hM
-  have hce := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+  have hce := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   obtain ⟨-, K₀, _, _, hK₀, σ₀, hσ₀, ⟨e₀⟩⟩ := hce
   let q : TauCeti.PrimePower := ⟨2, n, Nat.prime_two, by omega⟩
   have hq : q.card = 2 ^ n := TauCeti.PrimePower.card_def q

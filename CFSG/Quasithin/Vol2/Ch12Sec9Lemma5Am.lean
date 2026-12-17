@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4MinParabolic
 public import CFSG.Quasithin.Vol2.Ch3yB69
 public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,14 +20,6 @@ open scoped IsMulCommutative
 namespace L1295A
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} {n : ℕ} {V₁ H₁ : Subgroup G}
-
-theorem card_map_of_ker {Γ Δ : Type*} [Group Γ] [Group Δ] (f : Γ →* Δ) {K : Subgroup Γ}
-    (hK : ∀ k ∈ K, f k = 1 → k = 1) : Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective (f.subgroupMap K) := by
-    rw [injective_iff_map_eq_one]
-    intro k hk
-    exact Subtype.ext (hK k k.2 (congrArg Subtype.val hk))
-  exact (Nat.card_congr (Equiv.ofBijective _ ⟨hinj, f.subgroupMap_surjective K⟩)).symm
 
 namespace Am
 
@@ -110,7 +105,7 @@ theorem pCoreOf_eq_bot [Finite Vt] (hθL : ∀ l (hl : l ∈ A.Ls), θ ⟨l, Sub
   have hPbot : P = ⊥ := by
     rw [eq_bot_iff, ← A.pCoreOf_range_eq_bot]
     refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (fun c hc => ((hmemP c).1 hc).1)
-      (LinearS3.le_normalizer_of_conj_mem fun g hg c hc => ?_) ?_
+      (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg c hc => ?_) ?_
     · obtain ⟨x, rfl⟩ := hg
       obtain ⟨hcR, hcC, hcQ⟩ := (hmemP c).1 hc
       refine (hmemP _).2 ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ ⟨x, rfl⟩ hcR)
@@ -181,7 +176,7 @@ theorem false_of (h331 : Stmt3_3_1) (hB : B69One) : False := by
     A.span_eq_top
   obtain ⟨B, hBL, hBH, hBel, hnt, -, hr⟩ := A.hF.F916_3_aux
   rw [← lOne_eq_L₁Of] at hBL
-  have hBT : B ≤ T := hBL.trans (pCoreOf_two_le_of_isSylowTwoOf
+  have hBT : B ≤ T := hBL.trans (F53Push.pCoreOf_le_of_sylow
     (isSylowTwoOf_of_quasithinIsSylowTwo A.cx.hyp.hyp.sylow le_sup_right))
   have hBH₁ : B ≤ H₁ := hBT.trans A.T_le
   have hBs : autOn (tildeOf V₁ B) (tildeOf V₁ (conjClosure V (H₁ ⊔ lOne L V₁))) =
@@ -260,12 +255,12 @@ theorem false_of (h331 : Stmt3_3_1) (hB : B69One) : False := by
         hO2
     · exfalso
       rw [MonoidHom.ker_rangeRestrict] at hker
-      obtain ⟨k, hk, hkM⟩ := IsConcreteLE.not_le_iff_exists.1 hker
+      obtain ⟨k, hk, hkM⟩ := not_le_iff_exists_mem_notMem.1 hker
       have hkM' : (k : G) ∉ Subgroup.normalizer (L : Set G) := fun h => hkM ⟨k.2, h⟩
       set K' := (A.psi1 θ).ker.map H₁.subtype with hK'
       have hK'H : K' ≤ H₁ := Subgroup.map_subtype_le _
       have hTK' : T ≤ Subgroup.normalizer (K' : Set G) := by
-        refine LinearS3.le_normalizer_of_conj_mem fun t ht x hx => ?_
+        refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun t ht x hx => ?_
         obtain ⟨y, hy, rfl⟩ := hx
         have htH : t ∈ H₁ := A.T_le ht
         refine ⟨⟨t, htH⟩ * y * ⟨t, htH⟩⁻¹, ?_, rfl⟩

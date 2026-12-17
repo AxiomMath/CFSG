@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveECBar
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveOTwoBar
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveBridge
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailReduction
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -34,7 +35,7 @@ variable {G : Type} [Group G] [Finite G]
         KBarCenterShape V H T (fun X _ => IsPSUGp X m n))
 
 omit [Finite G] in
-private theorem not_isCyclic_of_isElemAbelian_of_two_lt_card {A : Subgroup G}
+public theorem not_isCyclic_of_isElemAbelian_of_two_lt_card {A : Subgroup G}
     (hA : IsElemAbelian 2 A) (hcard : 2 < Nat.card A) : ¬ IsCyclic A := by
   intro hcyc
   obtain ⟨g, hg⟩ := hcyc.exists_generator
@@ -52,10 +53,10 @@ theorem w3Lem85TwoBad_of_dispatch (hd : W3Lem85TwoDispatch G) : W3Lem85TwoBad G 
   obtain ⟨g, hg⟩ := id hUconj
   have hUab : IsElemAbelian 2 U := by
     rw [hg]
-    exact isElemAbelian_conjSubgroup' hV7.1 g
+    exact Quasithin.conjSubgroup_isElemAbelian hV7.1 g
   have hUnc : ¬ IsCyclic U := by
     refine not_isCyclic_of_isElemAbelian_of_two_lt_card hUab ?_
-    rw [hg, E3.card_conjSubgroup]
+    rw [hg, S153E.card_conjSubgroup153]
     exact hV7.2.1
   refine hd V H T U hV7 hH hH0 hT hKT hUconj hUT hUV hUC hbot hcent hcomm ?_ ?_ ?_
   · intro Q hQK hUQ hQodd

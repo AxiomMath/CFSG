@@ -17,7 +17,7 @@ theorem lamCocode_mk (x : Fin 24 → ZMod 2) : lamCocode (Submodule.Quotient.mk 
 
 @[expose] noncomputable def lamT (a : C) : L2 := lamX a + lamCocode (thetaD a)
 
-private theorem add_self' (x : L2) : x + x = 0 := by
+public theorem add_self' (x : L2) : x + x = 0 := by
   rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem lamCocode_Acocode (a b : C) : lamCocode (Acocode a b) = lamVec ((a : Fin 24 → ZMod 2) * b) :=

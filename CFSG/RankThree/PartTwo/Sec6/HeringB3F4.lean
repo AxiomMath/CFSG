@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.RF4.FinalKFacts
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.KFacts.K71Residual
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem perfSubnormalBot_centralizer_reeF4 (ha : 1 ≤ a) (hK : Nat.card K = 2 ^
       exact (mul_one z).trans (one_mul z).symm
     rw [hC]
     have : IsSimpleGroup (ReeTag.F4.reeGamma K a) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 ha hK
+      StandardType.gff_isSimpleGroup_reeGamma ha hK
     obtain ⟨x, hx1, hx3⟩ := exists_order_three_reeGamma hK
     exact perfSubnormalBot_of_isSimpleGroup Subgroup.topEquiv.isSimpleGroup
       ⟨x, Subgroup.mem_top x, hx1, hx3⟩
@@ -61,7 +62,7 @@ theorem perfSubnormalBot_centralizer_reeF4 (ha : 1 ≤ a) (hK : Nat.card K = 2 ^
     have hcard := Sec8.Item87Proof.card_statedSU_three_two (F := K') (f := 2 * a + 1) hK'
     have h3 : 3 ∣ Nat.card (CFSG.Open.StatedSU 3 (2 ^ (2 * a + 1)) K') := by
       rw [hcard]
-      refine Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one
+      refine Dvd.dvd.mul_left (Dvd.dvd.mul_right (rest_three_dvd_sq_sub_one
         (not_three_dvd_two_pow _)) _) _
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
     have hx3 : x ^ 3 = 1 := by
@@ -86,7 +87,7 @@ theorem b3Fix_reeF4_of_outer (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     have : CharP (fixSubfield σ) ReeTag.F4.prime := hchar
     by_cases hb : 1 ≤ b
     · have : IsSimpleGroup (ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-        CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hcard
+        StandardType.gff_isSimpleGroup_reeGamma hb hcard
       have hs' : IsSimpleGroup ι.range := (MonoidHom.ofInjective hιinj).symm.isSimpleGroup
       obtain ⟨x₃, hx1, hx3⟩ := exists_order_three_reeGamma (K := fixSubfield σ) hcard
       refine b3Fix_of_perfSubnormalBot (perfSubnormalBot_of_isSimpleGroup hs'

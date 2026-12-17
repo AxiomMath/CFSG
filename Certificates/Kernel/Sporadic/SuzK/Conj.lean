@@ -166,7 +166,7 @@ theorem conj_okW (chunks : Nat) :
     rw [hs] at hi
     have h1 := be_lt hi
     rw [beta_ap hi, beta_ap h1, beta_ap (be_lt h1), beta_ord hi, beq_self_eq_true]
-  · exact CFSG.KS.PC.parAll_of fun k hk => check_atW (by rwa [hs] at hk)
+  · exact CFSG.KC.VecK.parAll_of fun k hk => check_atW (by rwa [hs] at hk)
 
 end CertificateChecks.KernelSpor.SuzK
 

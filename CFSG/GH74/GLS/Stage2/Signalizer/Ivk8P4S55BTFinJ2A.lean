@@ -4,6 +4,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,38 +13,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem conj_eq_or_inv {σ u : G} {p : ℕ} (hp : p.Prime) (hσ : orderOf σ = p) (hu : u * u = 1)
-    (h : u * σ * u⁻¹ ∈ zpowers σ) : u * σ * u⁻¹ = σ ∨ u * σ * u⁻¹ = σ⁻¹ := by
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hk2 : σ ^ (k * k) = σ ^ (1 : ℤ) := by
-    have e1 : u * σ ^ k * u⁻¹ = (u * σ * u⁻¹) ^ k := by
-      rw [← MulAut.conj_apply, ← MulAut.conj_apply, map_zpow]
-    rw [zpow_one, zpow_mul, hk, ← e1, hk, huinv]
-    calc u * (u * σ * u) * u = (u * u) * σ * (u * u) := by group
-      _ = σ := by rw [hu, one_mul, mul_one]
-  rw [zpow_eq_zpow_iff_modEq, hσ] at hk2
-  have hdvd : (p : ℤ) ∣ (k - 1) * (k + 1) := by
-    have := (Int.ModEq.dvd hk2.symm)
-    have he : k * k - 1 = (k - 1) * (k + 1) := by ring
-    rw [he] at this
-    exact this
-  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hpos : (0 : ℤ) < p := by exact_mod_cast hp.pos
-  rcases hpZ.dvd_or_dvd hdvd with h1 | h1
-  · left
-    rw [← hk]
-    have : σ ^ k = σ ^ (1 : ℤ) := by
-      rw [zpow_eq_zpow_iff_modEq, hσ]
-      exact (Int.modEq_iff_dvd.mpr h1).symm
-    rw [this, zpow_one]
-  · right
-    rw [← hk]
-    have : σ ^ k = σ ^ (-1 : ℤ) := by
-      rw [zpow_eq_zpow_iff_modEq, hσ]
-      exact (Int.modEq_iff_dvd.mpr (by rw [sub_neg_eq_add]; exact h1)).symm
-    rw [this, zpow_neg_one]
 
 theorem card_le_two_mul [Finite G] {E : Subgroup G} {x : G} (hx : x ≠ x⁻¹)
     (h : ∀ e ∈ E, e * x * e⁻¹ = x ∨ e * x * e⁻¹ = x⁻¹) :

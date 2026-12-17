@@ -2,6 +2,7 @@ module
 
 public import CFSG.Yardstones.Md8ed6d263d89.Definitions
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 

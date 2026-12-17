@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SimsG4Defs
 public import Mathlib.LinearAlgebra.Trace
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 public section
 
@@ -113,7 +114,7 @@ theorem reflK_mul_eq (Q : QuadraticForm K W) (r s : W) :
         ((QuadraticMap.polarBilin Q).flip r).smulRight r +
           (QuadraticMap.polar Q s r • (QuadraticMap.polarBilin Q).flip s).smulRight r := by
   ext x
-  simp only [LinearEquiv.coe_toLinearMap_mul, mul_apply_eq_comp, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.coe_toLinearMap_mul, mul_apply_eq_comp, LinearEquiv.coe_toLinearMap,
     reflK_apply, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply,
     LinearMap.flip_apply, QuadraticMap.polarBilin_apply_apply, LinearMap.smul_apply,
     QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left, smul_eq_mul, add_smul, mul_smul]
@@ -131,20 +132,6 @@ theorem trace_reflK_mul [FiniteDimensional K W] (Q : QuadraticForm K W)
   simp only [LinearMap.flip_apply, QuadraticMap.polarBilin_apply_apply, LinearMap.smul_apply,
     polar_self_eq_zero, smul_eq_mul, zero_add]
   rw [QuadraticMap.polar_comm Q s r, sq]
-
-theorem mem_of_sq_mem_subfield [Finite K] (K₁ : Subfield K) {z : K} (hz : z ^ 2 ∈ K₁) :
-    z ∈ K₁ := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hcard⟩ := FiniteField.card K 2
-  have hq : z ^ (2 ^ (f : ℕ)) = z := by
-    have := FiniteField.pow_card z
-    rwa [hcard] at this
-  obtain ⟨g, hg⟩ : ∃ g, (f : ℕ) = g + 1 := ⟨(f : ℕ) - 1, by have := f.pos; omega⟩
-  have h : z = (z ^ 2) ^ (2 ^ g) := by
-    rw [← pow_mul, ← pow_succ', ← hg]
-    exact hq.symm
-  rw [h]
-  exact K₁.pow_mem hz _
 
 end Trace
 

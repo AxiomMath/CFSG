@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,23 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem case1_mem_normalizer_of_comm {T : Subgroup G} {x : G}
-    (hxcT : ∀ t ∈ T, x * t = t * x) : x ∈ normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    rw [hxcT n hn, mul_inv_cancel_right]
-    exact hn
-  · intro hn
-    have hc := hxcT _ hn
-    have e : x * n * x⁻¹ * x = x * n := inv_mul_cancel_right (x * n) x
-    have hc' : x * (x * n * x⁻¹) = x * n := hc.trans e
-    have key : x * n * x⁻¹ = n := mul_left_cancel hc'
-    rw [key] at hn
-    exact hn
 
 private theorem case1_arith_A {p a A B C r k : ℕ} (hp0 : 0 < p) (h1 : A * p ^ (k + 1) = C)
     (h2 : C * B = r * p ^ k * (2 ^ a * p)) : A * B = r * 2 ^ a := by
@@ -56,16 +43,6 @@ private theorem case1_arith_rel {p a ρ : ℕ} (h : ρ * 2 ^ a = 2 ^ a * p) : ρ
   apply Nat.eq_of_mul_eq_mul_right (show 0 < 2 ^ a by positivity)
   rw [h]
   ring
-
-private theorem case1_not_two_dvd {p r k : ℕ} (hp2' : Nat.Coprime 2 p) (hr : r ≠ 0)
-    (hd : 2 ^ (r.factorization 2) * 2 ∣ r * p ^ k) : False := by
-  have hcop : Nat.Coprime (2 ^ (r.factorization 2 + 1)) (p ^ k) :=
-    Nat.Coprime.pow _ _ hp2'
-  have hpow : 2 ^ (r.factorization 2 + 1) ∣ r * p ^ k := by
-    rw [pow_succ (2 : ℕ) (r.factorization 2)]
-    exact hd
-  have h3 : 2 ^ (r.factorization 2 + 1) ∣ r := Nat.Coprime.dvd_of_dvd_mul_right hcop hpow
-  exact Nat.pow_succ_factorization_not_dvd hr Nat.prime_two h3
 
 theorem case1_orders_gen {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {R T Y : Subgroup G} {x : G}
@@ -99,7 +76,7 @@ theorem case1_orders_gen {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     exact hYp
   have hYx_card : Nat.card ↥(Y ⊓ zpowers x) = 1 := Subgroup.card_eq_one.mpr hYx_bot
   have hYK : Nat.card ↥(Y ⊔ zpowers x) = 2 ^ a * p := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (N := Y) (K := zpowers x)
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Y) (B := zpowers x)
       (Subgroup.zpowers_le.mpr hxY)
     rw [hYx_card, mul_one, ha, hxord] at h
     exact h
@@ -110,7 +87,7 @@ theorem case1_orders_gen {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     exact Nat.Coprime.pow_right k hRcop.symm
   have hRT_card : Nat.card ↥(R ⊓ T) = 1 := Subgroup.card_eq_one.mpr hRT_bot
   have hTR : Nat.card ↥(T ⊔ R) = Nat.card R * p ^ k := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (N := R) (K := T) hTn
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := R) (B := T) hTn
     rw [hRT_card, mul_one, hTcard, sup_comm] at h
     exact h
   have hTx_card : Nat.card ↥(T ⊓ zpowers x) = 1 := by
@@ -127,13 +104,13 @@ theorem case1_orders_gen {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       rw [heq] at h2
       exact hxT (h2 (Subgroup.mem_zpowers x))
   have hzN : zpowers x ≤ normalizer (T : Set G) :=
-    Subgroup.zpowers_le.mpr (case1_mem_normalizer_of_comm hxcT)
-  have hTx := card_sup_mul_card_inf_of_le_normalizer (N := T) (K := zpowers x) hzN
+    Subgroup.zpowers_le.mpr (normalizer_of_commute hxcT)
+  have hTx := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := T) (B := zpowers x) hzN
   rw [hTx_card, mul_one, hTcard, hxord] at hTx
   have hV : Nat.card ↥(T ⊔ zpowers x) = p ^ (k + 1) := by
     rw [hTx]
     ring
-  have hH := card_sup_mul_card_inf_of_le_normalizer (N := T ⊔ R) (K := Y ⊔ zpowers x) hKn
+  have hH := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := T ⊔ R) (B := Y ⊔ zpowers x) hKn
   rw [hTR, hYK] at hH
   have hVle : T ⊔ zpowers x ≤ (T ⊔ R) ⊔ (Y ⊔ zpowers x) :=
     sup_le (le_trans le_sup_left le_sup_left) (le_trans le_sup_right le_sup_right)
@@ -175,7 +152,7 @@ theorem case1_orders_gen {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       intro h2m
       have hd := mul_dvd_mul hYRdvd h2m
       rw [mul_comm _ ((Y ⊔ zpowers x).relIndex ((T ⊔ R) ⊔ (Y ⊔ zpowers x))), hmB] at hd
-      exact case1_not_two_dvd hp2' hRne hd
+      exact szj_not_two_dvd hp2' hRne hd
     rw [← hsplit]
     intro h2
     rcases (Nat.Prime.dvd_mul Nat.prime_two).1 h2 with h3 | h3

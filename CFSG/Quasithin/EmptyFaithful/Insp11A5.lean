@@ -32,7 +32,7 @@ theorem conj_V₁_cases_of_mem_M (c : Ctx153 G T Mc M V₁ V₂ t) {g : G} (hg :
       have h1 : q ⟨v, hvV⟩ = 1 := (hq v hvV).mpr ⟨Or.inl hv, hv1⟩
       have h2 := hφ ⟨v, hvV⟩
       have hcoe : ((conjAct (VZ T M) ⟨g, hgN⟩ ⟨v, hvV⟩ : ↥(VZ T M)) : G) = g * v * g⁻¹ :=
-        conjAct_apply_coe''' _ _ _
+        AutOn.coe_conjAct_apply _ _ _
       have hmem : g * v * g⁻¹ ∈ VZ T M := by
         have := (conjAct (VZ T M) ⟨g, hgN⟩ ⟨v, hvV⟩ : ↥(VZ T M)).2
         rwa [hcoe] at this

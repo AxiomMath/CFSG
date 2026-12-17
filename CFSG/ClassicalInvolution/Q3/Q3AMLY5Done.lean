@@ -15,7 +15,7 @@ section Done
 
 
 theorem cfby_proved : CFBY :=
-  cfby_of_axis_vertexA e1Y_proved Q3T8.Asc77.vertexALeafY_proved
+  cfby_of_axis_vertexA e1Y_proved CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.vertexALeafY_of_layerShape
 
 end Done
 

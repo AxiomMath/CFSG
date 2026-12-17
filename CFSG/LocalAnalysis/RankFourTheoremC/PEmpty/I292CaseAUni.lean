@@ -71,14 +71,6 @@ theorem mem_gramSU_one_of_stated {n : ℕ} {g : GL (Fin n) K} (hg : g ∈ Stated
   have hg' : g ∈ unitarySU r f K n := hg
   rwa [unitarySU_eq_gramSU h n] at hg'
 
-theorem mem_stated_of_mem_gramSU_one {n : ℕ} {g : GL (Fin n) K}
-    (hg : g ∈ gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
-    g ∈ StatedSU n (r ^ f) K := by
-  have : g ∈ unitarySU r f K n := by
-    rw [unitarySU_eq_gramSU h n]
-    exact hg
-  exact this
-
 @[expose] noncomputable def statedEquiv {n : ℕ} (hn : 1 ≤ n) :
     StatedProj (StatedSU n (r ^ f) K) ≃*
       primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
@@ -146,7 +138,7 @@ theorem kd292CaseAUni_holds : KD292CaseAUni := by
   have hp2 : p ≠ 2 := by omega
   have hL := hcfg.comp
   have hLu := hcfg.uniq
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   have hCp : IsPGroup p (centralizer (L : Set Y)) :=

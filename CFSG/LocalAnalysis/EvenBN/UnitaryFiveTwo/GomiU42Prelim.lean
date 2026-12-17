@@ -102,18 +102,6 @@ theorem centralizer_quotient_zpowers {B : Type*} [Group B] {e t : B} [(zpowers e
     rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, commute_iff_eq]
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hy.eq]
 
-theorem isPerfect_normalClosure_of_perfect {B : Type*} [Group B] {J : Subgroup B}
-    (hJ : ⁅J, J⁆ = J) :
-    ⁅normalClosure (J : Set B), normalClosure (J : Set B)⁆ = normalClosure (J : Set B) := by
-  apply le_antisymm
-  · exact commutator_le_left _ _
-  · apply normalClosure_le_normal
-    have hJle : J ≤ ⁅normalClosure (J : Set B), normalClosure (J : Set B)⁆ :=
-      calc J = ⁅J, J⁆ := hJ.symm
-        _ ≤ ⁅normalClosure (J : Set B), normalClosure (J : Set B)⁆ :=
-          commutator_mono Subgroup.le_normalClosure Subgroup.le_normalClosure
-    exact fun x hx => hJle hx
-
 theorem exists_not_comm_of_dvd {F : Type*} [Group F] [Finite F] {a : F} {k : ℕ}
     (hF : 2 ^ k ∣ Nat.card F) (hC : ¬ 2 ^ k ∣ Nat.card (centralizer ({a} : Set F))) :
     ∀ S : Sylow 2 F, a ∈ S → ∃ s ∈ S, s * a ≠ a * s := by

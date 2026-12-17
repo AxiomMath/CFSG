@@ -19,13 +19,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.AGLEmbedding Subgroup TenThreeThree
 
-theorem pCore_eq_bot_of_pCoreOf_eq_bot {A : Type} [Group A] {Y : Subgroup A}
-    (hO : pCoreOf 2 Y = ⊥) : CFSG.pCore 2 ↥Y = ⊥ := by
-  have hmap : (CFSG.pCore 2 ↥Y).map Y.subtype = ⊥ := by
-    rw [← Open.pCoreOf]
-    exact hO
-  exact (Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp hmap
-
 theorem index_wSup_eq_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') :
     (wSup Q).index = (wSup Q').index := by
   rw [← map_wSup_eq e]
@@ -58,10 +51,6 @@ theorem odd_relIndex_pCoreOf_of_le_normalizer {A : Type} [Group A] {T P Y : Subg
   · exact fun h =>
       hoddT (h.trans ((Subgroup.relIndex_dvd_of_le_left P hTleO).trans hdvdTP))
   · exact fun h => hoddT (h.trans (Subgroup.relIndex_dvd_of_le_left Y hTP))
-
-theorem isComponentOf_top_top_of_isQuasisimple {Q : Type} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : IsComponentOf (⊤ : Subgroup Q) ⊤ :=
-  ⟨le_top, IsSubnormal.refl ⊤, CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hQ⟩
 
 theorem card_center_top {Q : Type} [Group Q] :
     Nat.card (center ↥(⊤ : Subgroup Q)) = Nat.card (center Q) :=
@@ -96,11 +85,6 @@ theorem isClassicalTwoOrG2_quotient_center_top {Q : Type} [Group Q]
   · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans f⟩⟩)
   · exact Or.inr (Or.inr ⟨d, hd, ⟨e.trans f⟩⟩)
 
-theorem odd_card_center_of_pCoreOf_eq_bot {A : Type} [Group A] [Finite A] {Y : Subgroup A}
-    (hO : pCoreOf 2 Y = ⊥) : Odd (Nat.card (center ↥Y)) :=
-  CFSG.Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot
-    (pCore_eq_bot_of_pCoreOf_eq_bot hO)
-
 theorem parabolic_cases {A : Type} [Group A] [Finite A] {Y P : Subgroup A}
     (hY : CFSG.Open.IsQuasisimple ↥Y) (hO : pCoreOf 2 Y = ⊥)
     (hcl : IsClassicalTwoOrG2 (↥Y ⧸ center ↥Y)) (hP : IsParabolicTwo Y P) :
@@ -115,9 +99,9 @@ theorem parabolic_cases {A : Type} [Group A] [Finite A] {Y P : Subgroup A}
   refine Or.inr (Or.inr ?_)
   have hodd : Odd (Nat.card (center ↥(⊤ : Subgroup ↥Y))) := by
     rw [card_center_top]
-    exact odd_card_center_of_pCoreOf_eq_bot hO
+    exact UniquenessCase.PartOne.Section8.odd_card_center_of_pCoreOf_two_eq_bot hO
   have hcomp : IsComponentOf (⊤ : Subgroup ↥Y) ⊤ :=
-    isComponentOf_top_top_of_isQuasisimple hY
+    KFactProofs.heis_isComponentOf_top hY
   have htype : IsClassicalTwoOrG2 (↥(⊤ : Subgroup ↥Y) ⧸ center ↥(⊤ : Subgroup ↥Y)) :=
     isClassicalTwoOrG2_quotient_center_top (Q := ↥Y) hcl
   have hparab : IsParabolicTwo (⊤ : Subgroup ↥Y) (P.subgroupOf Y) := by
@@ -170,10 +154,10 @@ theorem exists_mulEquiv_statedSp_of_isQuasisimple (hZ : OddCenterRest) {A : Type
     (hB2 : IsLieOf IdxBTwo (↥Y ⧸ center ↥Y)) :
     ∃ (r : ℕ) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), 3 ≤ r ∧
       Nat.card K = 2 ∧ Nonempty (↥Y ≃* CFSG.Open.StatedSp r K) := by
-  have hcomp := isComponentOf_top_top_of_isQuasisimple hY
+  have hcomp := KFactProofs.heis_isComponentOf_top hY
   have hodd : Odd (Nat.card (center ↥(⊤ : Subgroup ↥Y))) := by
     rw [card_center_top]
-    exact odd_card_center_of_pCoreOf_eq_bot hO
+    exact UniquenessCase.PartOne.Section8.odd_card_center_of_pCoreOf_two_eq_bot hO
   have hB2' : IsLieOf IdxBTwo
       (↥(⊤ : Subgroup ↥Y) ⧸ center ↥(⊤ : Subgroup ↥Y)) :=
     isLieOf_quotient_center_top (Q := ↥Y) hB2
@@ -219,7 +203,7 @@ theorem isSpTwoLeviProduct_of_parabolic (hZ : OddCenterRest) {A : Type} [Group A
     let : Field K := hKf
     let : Finite K := hKfin
     let : CharP K 2 := hKchar
-    have hpc := pCore_eq_bot_of_pCoreOf_eq_bot hO
+    have hpc := Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf hO
     have hquot : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥Y :=
       (QuotientGroup.quotientMulEquivOfEq hpc).trans QuotientGroup.quotientBot
     refine ⟨1, fun _ => StatedSp r K, fun _ => inferInstance, fun _ => inferInstance, ?_⟩
@@ -307,7 +291,7 @@ theorem not_two_dvd_index_wSup_of_parabolic (hGA : GriessAllModelsStatement) {A 
   classical
   rcases parabolic_cases hY hO hcl hP with hPY | ⟨T, hT, hPNeq⟩ | hCP
   · subst P
-    have hpc := pCore_eq_bot_of_pCoreOf_eq_bot hO
+    have hpc := Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf hO
     have hquot : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥Y :=
       (QuotientGroup.quotientMulEquivOfEq hpc).trans QuotientGroup.quotientBot
     rw [index_wSup_eq_of_mulEquiv hquot]
@@ -339,11 +323,11 @@ theorem kFactParabolicLeviMember_of_griess (hGA : GriessAllModelsStatement) :
   rcases parabolic_cases hY hO hcl hP with hPY | ⟨T, hT, hPNeq⟩ | hCP
   ·
     subst P
-    have hpc := pCore_eq_bot_of_pCoreOf_eq_bot hO
+    have hpc := Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf hO
     have hquot : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥Y :=
       (QuotientGroup.quotientMulEquivOfEq hpc).trans QuotientGroup.quotientBot
     exact CFSG.LocalAnalysis.RankThreeTheoremC.TenOneCZero.HasWGen.of_mulEquiv hquot
-      ⟨⊤, IsSubnormal.refl ⊤, Or.inl (isComponentOf_top_top_of_isQuasisimple hY)⟩
+      ⟨⊤, IsSubnormal.refl ⊤, Or.inl (KFactProofs.heis_isComponentOf_top hY)⟩
   ·
     have hTP : T ≤ P := by
       rw [hPNeq]

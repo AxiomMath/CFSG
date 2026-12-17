@@ -19,7 +19,7 @@ open scoped MatrixGroups
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem sqDichotomyC_psl4 (hadm : StatedLieAdmissible .PSL 4 3 1) :
     SqDichotomyC (CompData.model .PSL 4) := by
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Group.IsPerfect (modelUniv .PSL 4 3 1 Nat.prime_three).K :=
     Group.isPerfect_def.2 (modelClauseZero .PSL 4 3 1 Nat.prime_three trivial hadm).1.1
   have hπk : (proj 4 (GaloisField 3 1)).ker = Subgroup.center SL(4, GaloisField 3 1) :=

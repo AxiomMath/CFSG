@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExcOrders
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 
 public noncomputable section
@@ -62,7 +64,7 @@ theorem twoPart_card_inf_entrywise (F : Subgroup (ModGL TwistTag.E6.tag K)) (σ'
   set A : Subgroup ↥Γ := F.subgroupOf Γ with hA
   have : N.Normal := fixedFieldImage_normal
   have h2 : N.relIndex A * Nat.card ↥(N ⊓ A) = Nat.card ↥A := Subgroup.relIndex_mul_card N A
-  obtain ⟨-, hdq⟩ := fixedFieldImage_index_dvd_card (τ := TwistTag.E6.tag) σ'
+  obtain ⟨-, hdq⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := TwistTag.E6.tag) σ'
   have hodd : Odd (N.relIndex A) := by
     refine Odd.of_dvd_nat ?_ ((Subgroup.relIndex_dvd_index_of_normal N A).trans hdq)
     rw [he]
@@ -97,7 +99,7 @@ theorem twistedE6_perfect_card {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ (
         twistedFixedGroup TwistTag.E6 K σ.toRingHom ∧
       Nat.card ↥(twistedFixedGroup TwistTag.E6 K σ.toRingHom) = CFSG.Open.ordTwistedE6 (2 ^ f) := by
   have hσσ : ∀ c, σ (σ c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
   obtain ⟨hperf, hcard⟩ :=
     CFSG.SeitzReduction.TwistedE6Pilot.fixSubgroup_graphField_perfect_card_twistedE6 hf hK σ hσ2 hσ1
   rw [CFSG.SeitzReduction.TwistedE6Pilot.fixSubgroup_graphField_eq_twistedE6 σ hσσ,
@@ -130,7 +132,7 @@ theorem exists_frobInvolution {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 
   obtain ⟨φ, hφ, hφord, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 2 * n) hK
-  refine ⟨φ ^ n, ?_, ?_, fun c => ringAut_pow_apply_of_frobenius hφ n c⟩
+  refine ⟨φ ^ n, ?_, ?_, fun c => pow_apply_eq_pow_of_frobenius hφ n c⟩
   · rw [← pow_mul, show n * 2 = 2 * n by ring, ← hφord]
     exact pow_orderOf_eq_one φ
   · intro h
@@ -246,7 +248,7 @@ theorem stOrderBody_twE6 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K
   have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
   obtain ⟨σe, hσ2, hσ1, hσe⟩ := exists_frobInvolution hn hK'
   have hσσ : ∀ c, σe (σe c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
   obtain ⟨hperf, hcardF⟩ := twistedE6_perfect_card hn hK' σe hσ2 hσ1
   have hσe' : ∀ c, σe.toRingHom c = c ^ 2 ^ n := hσe
   have hcardH : Nat.card ↥(LargeEvenTwistedH TwistTag.E6.tag.cartan K TwistTag.E6.perm n) =

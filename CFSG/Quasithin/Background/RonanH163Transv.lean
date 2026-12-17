@@ -27,29 +27,20 @@ theorem fullTr_T4 :
 theorem fullTr_T5 : ∀ u < 32, u ≠ 0 → ∃ m < 2 ^ 10, actC10 (nq2Arr u) m ^^^ m ∉ combos b4 := by
   decide +kernel
 
-theorem fullTr_b9 : ∀ a ∈ b9, a < 2 ^ 10 := by decide +kernel
-
-theorem fullTr_b4 : ∀ a ∈ b4, a < 2 ^ 10 := by decide +kernel
-
-theorem toW10_inv (k : ℕ) : (toW 10 k)⁻¹ = toW 10 k := by
-  have h : toW 10 k * toW 10 k = 1 :=
-    (toW_xor 10 k k).symm.trans (by rw [Nat.xor_self]; exact toW_zero 10)
-  exact inv_eq_of_mul_eq_one_right h
-
 theorem mem_U4_of_mask {k : ℕ} (hk : k ∈ combos b4) : toW 10 k ∈ U4 :=
-  (toW_mem_U4_iff (combos_lt fullTr_b4 k hk)).2 hk
+  (toW_mem_U4_iff (combos_lt CFSG.Quasithin.RonanH163.mask_lt_b4 k hk)).2 hk
 
 theorem mem_U9_of_mask {k : ℕ} (hk : k ∈ combos b9) : toW 10 k ∈ U9 :=
-  (toW_mem_U9_iff (combos_lt fullTr_b9 k hk)).2 hk
+  (toW_mem_U9_iff (combos_lt CFSG.Quasithin.RonanH163.mask_lt_b9 k hk)).2 hk
 
 theorem R_mul_inv (u : Fin 32) (k : ℕ) :
     R (nq2Elt u) (toW 10 k) * (toW 10 k)⁻¹ = toW 10 (actC10 (nq2Arr u) k ^^^ k) := by
-  rw [R_nq2, toW10_inv, toW_xor]
+  rw [R_nq2, RonanH154.ftc_inv_self, toW_xor]
 
 theorem R_mul_inv_mul_inv (u : Fin 32) (k m : ℕ) :
     R (nq2Elt u) (toW 10 k) * (toW 10 k)⁻¹ * (toW 10 m)⁻¹ =
       toW 10 ((actC10 (nq2Arr u) k ^^^ k) ^^^ m) := by
-  rw [R_mul_inv, toW10_inv, ← toW_xor]
+  rw [R_mul_inv, RonanH154.ftc_inv_self, ← toW_xor]
 
 theorem fullTr_diff (u : Fin 32) {m : ℕ} (hm : m ∈ combos b9) :
     actC10 (nq2Arr u) m ^^^ m ∈ combos b4 := by

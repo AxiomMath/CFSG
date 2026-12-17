@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHL4Diag
 import CFSG.RankThree.PartTwo.Sec4.RonanK432DiagThree
 import CFSG.RankThree.PartOne.Q1327C.BU5Diag
 import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSU4Two
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -136,32 +138,6 @@ theorem u4_exists_diag {p f : ℕ} (h : UnitaryFieldData p f K) {ω : K} (hω2 :
 
 end SU
 
-theorem u4_exists_cube_root {F : Type} [Field F] [Finite F] (h3 : 3 ∣ Nat.card F - 1) :
-    ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
-  have hdvdU : 3 ∣ Nat.card Fˣ := by
-    rw [Nat.card_units]
-    exact h3
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g3, hg3⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 hdvdU
-  have hω3 : (g3 : F) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← hg3, pow_orderOf_eq_one, Units.val_one]
-  have hω1 : (g3 : F) ≠ 1 := by
-    intro h1
-    have hg1 : g3 = 1 := Units.ext h1
-    rw [hg1, orderOf_one] at hg3
-    exact absurd hg3 (by norm_num)
-  refine ⟨g3, ?_⟩
-  have h1 : ((g3 : F) - 1) * ((g3 : F) ^ 2 + (g3 : F) + 1) = 0 := by
-    linear_combination hω3
-  rcases mul_eq_zero.mp h1 with h2 | h2
-  · exact absurd (sub_eq_zero.mp h2) hω1
-  · exact h2
-
-theorem u4_card_galoisField (p : ℕ) [Fact p.Prime] :
-    Nat.card (GaloisField p (2 * 1)) = (p ^ 1) ^ 2 := by
-  rw [GaloisField.card p (2 * 1) (by norm_num)]
-  ring
-
 
 theorem u4_good429_SUid {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {p f : ℕ}
     (h : UnitaryFieldData p f K) (hσ : ∀ c, σ c = h.bar c) {ω : K} (hω2 : ω ^ 2 + ω + 1 = 0)
@@ -209,7 +185,7 @@ theorem u4_good429_SU4 {p : ℕ} [Fact p.Prime] (hp : 3 < p) (hp2 : p % 3 = 2)
       Set (GL (Fin 4) (GaloisField p (2 * 1)))) ⊓
         SUid (unitaryInvolution (GaloisField p (2 * 1)) p 1) 4) := by
   have hpp : p.Prime := Fact.out
-  have hK := u4_card_galoisField p
+  have hK := card_galoisField_two_mul_one p
   have h := Sec4.unitaryFieldData_galoisField p 1 le_rfl
   have hσ : ∀ c, unitaryInvolution (GaloisField p (2 * 1)) p 1 c = h.bar c := fun c => by
     rw [unitaryInvolution_apply, h.bar_apply]
@@ -241,7 +217,7 @@ theorem u4_good429_SU4 {p : ℕ} [Fact p.Prime] (hp : 3 < p) (hp2 : p % 3 = 2)
 theorem u4_good429_projSU {p : ℕ} [Fact p.Prime] (hp : 3 < p) (hp2 : p % 3 = 2)
     (x : projSU 4 p 1) (hx : orderOf x = 3) :
     Good429 (Subgroup.centralizer ({x} : Set (projSU 4 p 1))) := by
-  have hK := u4_card_galoisField p
+  have hK := card_galoisField_two_mul_one p
   have hproj : projSU 4 p 1 =
       projImage (SUid (unitaryInvolution (GaloisField p (2 * 1)) p 1) 4) := by
     rw [SUid_eq_statedSU hK 4, CFSG.PGLModel.projImage_statedSU]
@@ -262,7 +238,7 @@ theorem rowSOf429_four_SU_mod_two : ∀ (p : ℕ) [Fact p.Prime], 3 < p → p % 
     RowSOf429 (projSU 4 p 1) := by
   intro p _ hp hp2
   refine rowSOf429_of_noCfg fun S _ _ _ hna ⟨e⟩ => ?_
-  exact noCfgS429_of_model e (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_model e (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e RonanK432.not_three_dvd_card_outer_projSU_four_prime)
     (fun x hx => u4_good429_projSU hp hp2 x hx)
 

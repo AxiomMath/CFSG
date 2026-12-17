@@ -83,3 +83,17 @@ theorem thm6A_of_steps (hW : W69 p f) (h2 : C19_2 p f) (h4 : C19_4 p f) (hmain :
   · exact hmain G Ω K S R z hstd W hWmem hWS hS3
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem gammaGen_le_centralizer (Ω : Set (Subgroup G)) (z : G) :
+    gammaGen Ω z ≤ Subgroup.centralizer ({z} : Set G) :=
+  iSup₂_le fun _ hA => hA.2
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196

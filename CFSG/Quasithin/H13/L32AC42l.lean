@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.G64Realize
 public import CFSG.Quasithin.H13.L32AC44d
 public import CFSG.Quasithin.H13.L32ACSk10
 public import CFSG.Quasithin.Vol2.KGNatG2Order
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -92,10 +94,10 @@ theorem mem_upperUni_of_borel (hF : Nat.card F = 2) {g : SL(3, F)} (hg : g ∈ b
     g ∈ upperUni F := by
   have : Finite F := Nat.finite_of_card_ne_zero (by omega)
   refine mem_upperUni_of hg ?_ ?_
-  · rcases G64.eq_zero_or_eq_one_of_card_two hF ((g : Matrix (Fin 3) (Fin 3) F) 0 0) with h | h
+  · rcases eq_zero_or_eq_one_of_natCard_two hF ((g : Matrix (Fin 3) (Fin 3) F) 0 0) with h | h
     · exact absurd h (diag00_ne_zero (e10 hg) (e20 hg) (e21 hg))
     · exact h
-  · rcases G64.eq_zero_or_eq_one_of_card_two hF ((g : Matrix (Fin 3) (Fin 3) F) 2 2) with h | h
+  · rcases eq_zero_or_eq_one_of_natCard_two hF ((g : Matrix (Fin 3) (Fin 3) F) 2 2) with h | h
     · exact absurd h (diag22_ne_zero (e10 hg) (e20 hg) (e21 hg))
     · exact h
 

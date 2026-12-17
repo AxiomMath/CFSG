@@ -6,6 +6,7 @@ import Mathlib.GroupTheory.Sylow
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 import Mathlib.GroupTheory.IsPerfect
 import CFSG.Mathlib.Decide.Bounded
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,16 +45,12 @@ private theorem p0_card : Nat.card p0 = 9 := by
   rw [Nat.card_eq_finsetCard]
   exact p0_set_card
 
-private theorem card_permFinSix : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  decide
-
 private theorem p0_isPGroup : IsPGroup 3 p0 :=
   IsPGroup.of_card (n := 2) (by rw [p0_card]; norm_num)
 
 private theorem p0_index : p0.index = 80 := by
   have h := p0.index_mul_card
-  rw [p0_card, card_permFinSix] at h
+  rw [p0_card, card_perm_six] at h
   omega
 
 private theorem p0_existsSylow :
@@ -113,7 +110,7 @@ private theorem exists_conj_p0_eq (e : ↥H ≃* Equiv.Perm (Fin 6)) (hQH : Q �
       _ = 9 := hQ
   have hQ1index : Q₁.index = 80 := by
     have h := Q₁.index_mul_card
-    rw [hQ1card, card_permFinSix] at h
+    rw [hQ1card, card_perm_six] at h
     omega
   have hQ1isP : IsPGroup 3 Q₁ :=
     IsPGroup.of_card (n := 2) (by rw [hQ1card]; norm_num)

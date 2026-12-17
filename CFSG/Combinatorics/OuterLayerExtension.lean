@@ -23,7 +23,7 @@ theorem dist_map_point (H : MooreHyp G) (H' : MooreHyp G') {f : G ≃g G'}
     (pointGraph G' col').dist w' ⟨f x, (hf x).trans x.2⟩ = (pointGraph G col).dist w x := by
   apply (point_dist_eq_iff H'.conn col' w' ⟨f x, (hf x).trans x.2⟩ _).mpr
   change G'.dist (w' : V') (f x) = 2 * (pointGraph G col).dist w x
-  rw [← hfw, dist_iso f, dist_eq_two_mul H w x]
+  rw [← hfw, SimpleGraph.Iso.dist_eq f, dist_eq_two_mul H w x]
 
 theorem eq_of_agree (H : MooreHyp G) (H' : MooreHyp G') {i : ℕ} (hi : i = 1 ∨ i = 2)
     {f g : G ≃g G'} (hf : ∀ v, col' (f v) = col v) (hg : ∀ v, col' (g v) = col v)
@@ -47,12 +47,12 @@ theorem eq_of_agree (H : MooreHyp G) (H' : MooreHyp G') {i : ℕ} (hi : i = 1 �
     have hadjf : (pointGraph G' col').Adj ⟨f y, (hf y).trans y.2⟩ ⟨f x, (hf x).trans x.2⟩ :=
       (point_adj_iff H'.conn col' _ _).mpr (by
         change G'.dist (f y) (f x) = 2
-        rw [dist_iso f]
+        rw [SimpleGraph.Iso.dist_eq f]
         exact hyx2)
     have hadjg : (pointGraph G' col').Adj ⟨f y, (hf y).trans y.2⟩ ⟨g x, (hg x).trans x.2⟩ :=
       (point_adj_iff H'.conn col' _ _).mpr (by
         change G'.dist (f y) (g x) = 2
-        rw [hfy, dist_iso g]
+        rw [hfy, SimpleGraph.Iso.dist_eq g]
         exact hyx2)
     have := (existsUnique_pred H' hi hfy').unique
       ⟨(dist_map_point H H' hf hfw x).trans hx1, hadjf⟩

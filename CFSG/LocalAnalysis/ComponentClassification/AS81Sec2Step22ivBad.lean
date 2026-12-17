@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -132,10 +133,10 @@ theorem conjClosure_inf_eq (hT : ¬ E ⊓ A ≤ conjClosure (F ⊓ A) (sec2P E))
 theorem card_conjClosure_inf_sec2P (hT : ¬ E ⊓ A ≤ conjClosure (F ⊓ A) (sec2P E)) :
     Nat.card (conjClosure (F ⊓ A) (sec2P E) ⊓ sec2P E : Subgroup G) = 16 := by
   obtain ⟨hEC, hCidx, -⟩ := centralizerMod_facts h11 hE16 hF hL hodd
-  have hEP : E ≤ sec2P E := Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer
+  have hEP : E ≤ sec2P E := Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer
     le_rfl
-  have hprod := card_sup_mul_card_inf_of_le_normalizer_left
-    (X := conjClosure (F ⊓ A) (sec2P E) ⊓ sec2P E) (N := E)
+  have hprod := nfCard_sup_mul_card_inf
+    (A := conjClosure (F ⊓ A) (sec2P E) ⊓ sec2P E) (B := E)
     (inf_le_right.trans (Sec2.sec2P_le E))
   rw [sup_inf_sec2P_eq h11 hE16 hF hL hodd, inf_assoc, inf_eq_right.mpr hEP,
     conjClosure_inf_eq h11 hE16 hF hL hodd hT, hF.card_sec2Z hodd, hF.cardE] at hprod

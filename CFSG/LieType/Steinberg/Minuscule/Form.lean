@@ -142,3 +142,18 @@ theorem posDef_cartan_E7 : ((Tag.cartan .E7).map (Int.cast : ℤ → ℚ)).PosDe
   exact TauCeti.posDef_map_intCast_cartanMatrix_E7
 
 end CFSG.LieType.Steinberg.Minuscule
+
+end
+
+namespace CFSG.Timmesfeld.ARS.CaseE
+open scoped commutatorElement
+open CFSG.Blueprint.Chevalley
+
+public theorem posDef_E8 : ((Tag.cartan .E8).map (Int.cast : ℤ → ℚ)).PosDef := by
+  have e : Tag.cartan .E8 = CartanMatrix.E 8 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  rw [e]
+  exact TauCeti.posDef_map_intCast_cartanMatrix_E8
+
+end CFSG.Timmesfeld.ARS.CaseE

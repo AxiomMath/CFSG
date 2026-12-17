@@ -14,10 +14,10 @@ section FromItem41
 
 theorem rank3II_13_1a_narrow
     : Item131a :=
-  rank3II_13_1a_of_item1134E27N Sec11.Close.closed_sec4Item4_23
-    (KFacts.rank3II_4_22_of_items_noItem41 Sec11.Close.closed_sec4Item4_5
-      Sec11.Close.closed_tBLitGriessMultipliersAllModels Sec11.Close.closed_sec4Item4_3)
-    Sec11.Close.closed_sec4Item4_5
+  rank3II_13_1a_of_item1134E27N CFSG.RankThree.PartTwo.Sec4.item4_23_holds
+    (KFacts.rank3II_4_22_of_items_noItem41 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
+      CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds CFSG.RankThree.PartTwo.Sec4.diag_item43_holds)
+    CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
     (ks131AlphaInvolutionCentral_of_item4_6 Sec11.Close.closed_sec4Item4_6)
     (Sec11.item1134E27N_of Sec11.Close.narrow_sec9Hyp91SmallNever)
 

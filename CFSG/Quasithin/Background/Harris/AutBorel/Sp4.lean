@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Even
 public import CFSG.RankThree.CentralLiftSO.SymplecticTriangular
 public import CFSG.Quasithin.H13.A6S13820AutL3b
 public import CFSG.Quasithin.H13.A6S13820AutT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -47,16 +51,6 @@ theorem tauSp_mem_unipotent {g : StatedSp 2 F} (hg : g ∈ unipotent 2 F) :
       tauPair_ι₃]
     simp [z10, z30, z21, z23, d0, d1, d2, d3]
 
-theorem tauSp_torusHom (t : Fin 2 → Fˣ) :
-    tauSp (torusHom t) = torusHom ![t 0 * t 1, t 0 * (t 1)⁻¹] := by
-  apply CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.statedSp_ext
-  rw [coe_tauSp, coe_torusHom, coe_torusHom]
-  refine Matrix.ext fun x y => ?_
-  revert x y
-  simp only [Sum.forall, Fin.forall_fin_two, tauMat_apply, tauPair_ι₀, tauPair_ι₁, tauPair_ι₂,
-    tauPair_ι₃]
-  simp [mul_comm]
-
 omit [CharP F 2] in
 theorem fieldSp_torusHom (σ : F ≃+* F) (t : Fin 2 → Fˣ) :
     fieldSp 2 F σ (torusHom t) = torusHom (fun i => Units.map σ.toMonoidHom (t i)) := by
@@ -93,7 +87,7 @@ theorem torusHom_pow_three_mem {C : Subgroup (StatedSp 2 F)}
     rw [normalizer_unipotent]
     exact torusHom_mem_borel w
   rw [map_pow]
-  exact Aut20.pow_three_mem20 hCn hidx hmem
+  exact pow_three_mem hCn hidx hmem
 
 omit [CharP F 2] in
 theorem eq_of_torusHom_mem {C : Subgroup (StatedSp 2 F)} {α : MulAut (StatedSp 2 F)}
@@ -111,7 +105,7 @@ theorem eq_of_torusHom_mem {C : Subgroup (StatedSp 2 F)} {α : MulAut (StatedSp 
     rw [Subgroup.card_map_of_injective hβ]
   have heq := Subgroup.eq_of_le_of_card_ge hle hcard
   have hyN : y ∈ Subgroup.normalizer (unipotent 2 F : Set (StatedSp 2 F)) := by
-    apply Aut20.mem_normalizer_of_conj_le20
+    apply mem_normalizer_of_forall
     intro x hx
     rw [← heq] at hx
     obtain ⟨x', hx', rfl⟩ := hx
@@ -150,7 +144,7 @@ theorem exists_torusHom_mem_ne_one (hF : Nat.card F = 4) {C : Subgroup (StatedSp
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
       Subgroup.mem_subgroupOf]
     rfl
-  have hcard := L2Case.card_eq_ker_mul_range φ
+  have hcard := card_eq_ker_mul_range φ
   have hunits : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
   have hdom : Nat.card (Fin 2 → Fˣ) = 9 := by
     rw [Nat.card_pi, Fin.prod_univ_two, hunits]
@@ -267,14 +261,6 @@ theorem F4_contra (hF : Nat.card F = 4) (hc : ∀ a : F, a ≠ 0 → a ^ 3 = 1) 
       · have hx2 : x ^ 2 = 1 := by linear_combination h2' + hy3
         exact hx1 (by linear_combination (-x) * hx2 + hx3)
 
-omit [Finite F] in
-theorem cube_eq_one_of_card_four [Finite F] (hF : Nat.card F = 4) : ∀ a : F, a ≠ 0 → a ^ 3 = 1 := by
-  intro a ha
-  have h := pow_card_eq_one' (G := Fˣ) (x := Units.mk0 a ha)
-  have hu : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  rw [hu] at h
-  simpa using congrArg Units.val h
-
 end F4
 
 section Conclude
@@ -302,7 +288,7 @@ theorem sigma_eq_one_of_bar {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) (
       push Not at hcon
       exact ht1 (funext hcon)
     have hfi : σ (t i : F) = t i := by simpa using congrArg Units.val (congr_fun hfix i)
-    have hc3 := cube_eq_one_of_card_four hF4
+    have hc3 := unit_pow_three_of_card_four hF4
     have hx0 : (t i : F) ≠ 0 := Units.ne_zero _
     have hx1 : (t i : F) ≠ 1 := fun h => hi (Units.ext h)
     have h4 := four_elts hF4 hx0 hx1 (hc3 _ hx0)
@@ -335,7 +321,7 @@ theorem false_of_bar_graph {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) (�
   have h0 := congrArg Units.val (congr_fun hfix 0)
   have h1 := congrArg Units.val (congr_fun hfix 1)
   simp at h0 h1
-  obtain ⟨hx, hy⟩ := F4_contra hF4 (cube_eq_one_of_card_four hF4) σ (Units.ne_zero (t 0))
+  obtain ⟨hx, hy⟩ := F4_contra hF4 (unit_pow_three_of_card_four hF4) σ (Units.ne_zero (t 0))
     (Units.ne_zero (t 1)) (by simpa using h0) (by simpa using h1)
   have : ∀ i, t i = 1 := by
     rw [Fin.forall_fin_two]
@@ -415,7 +401,7 @@ theorem inner_of_borel {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n)
       (fun t => fun i => Units.map σ.toMonoidHom (![t 0 * t 1, t 0 * (t 1)⁻¹] i))
       (fun t => by
         show fieldSp 2 F σ (tauSp (torusHom t)) = _
-        rw [tauSp_torusHom, fieldSp_torusHom]) t ht
+        rw [LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TorusRed.tauSp_torusHom, fieldSp_torusHom]) t ht
 
 end Main
 

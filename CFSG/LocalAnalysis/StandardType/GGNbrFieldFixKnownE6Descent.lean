@@ -80,11 +80,11 @@ theorem exists_inndiagGroup_of_fixed
     simp only [RingHom.comp_apply, hFrdef, iterateFrobenius_def, map_pow]
   have hWfix : Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K L) w) =
       baseChangeGL (algebraMap K L) w := by
-    rw [units_map_entrywiseHom_eq_baseChangeGL Fr]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL Fr]
     rw [baseChangeGL_baseChangeGL (f := algebraMap K L) (f' := Fr)]
     rw [hFrc]
     rw [← baseChangeGL_baseChangeGL (f := iterateFrobenius K 2 e) (f' := algebraMap K L)]
-    rw [← units_map_entrywiseHom_eq_baseChangeGL (iterateFrobenius K 2 e)]
+    rw [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL (iterateFrobenius K 2 e)]
     rw [hTfix]
   obtain ⟨a, u, hu, hWu⟩ :=
     exists_rootDiagUnit_mul_of_frobenius_fixed (K := fixSubfield σ) (L := L) τ Fr hFr hW hWfix

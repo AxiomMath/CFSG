@@ -141,14 +141,8 @@ theorem card_section_le_four (A B : Submodule (ZMod 2) (Fin r ⊕ Fin r → ZMod
         Nat.pow_le_pow_right (by norm_num) (by omega)
     _ = 4 := by norm_num
 
-theorem add_self_vec (x : Fin r ⊕ Fin r → ZMod 2) : x + x = 0 := by
-  funext k
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize x k = t
-  revert t; decide
-
 theorem neg_vec (x : Fin r ⊕ Fin r → ZMod 2) : -x = x := by
-  rw [neg_eq_iff_add_eq_zero]; exact add_self_vec x
+  rw [neg_eq_iff_add_eq_zero]; exact NaturalModuleCensus.PerfThreeB.vec_add_self x
 
 theorem orthogonal_isoFlag_eq {i : ℕ} (hir : i < r) :
     (pairedSympForm (ZMod 2) r).orthogonal (isoFlag r (ZMod 2) i) = flag r (ZMod 2) (2 * r - i) := by
@@ -300,7 +294,7 @@ theorem KillData.false_of_one_three_mem {v : StatedSp r (ZMod 2)} (h : KillData 
         rw [← hfd]; abel
       rw [h1, sub_eq_add_neg, neg_vec]
       calc (spMat v *ᵥ x + x) + spMat v *ᵥ x = (spMat v *ᵥ x + spMat v *ᵥ x) + x := by abel
-        _ = x := by rw [add_self_vec, zero_add]
+        _ = x := by rw [NaturalModuleCensus.PerfThreeB.vec_add_self, zero_add]
     have := hvvv x
     rw [hvvx] at this
     exact this

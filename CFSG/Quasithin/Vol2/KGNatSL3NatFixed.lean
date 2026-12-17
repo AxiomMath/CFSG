@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGNatSL3Line
 public import CFSG.Quasithin.Vol2.KGNatSL3PointT
 public import CFSG.Quasithin.Vol2.Ch11SecSZL2
 public import CFSG.Quasithin.Vol2.Ch11SecAFactsLine
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

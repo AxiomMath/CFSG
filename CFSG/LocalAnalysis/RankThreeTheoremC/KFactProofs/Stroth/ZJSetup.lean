@@ -5,6 +5,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,47 +26,6 @@ theorem zjW_le (S : Subgroup X) : zjW S ≤ S :=
 theorem zjW_characteristic (S : Subgroup X) : ((zjW S).subgroupOf S).Characteristic :=
   CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf S
 
-theorem zj_omegaOneCenter_le_centerOf (N : Subgroup X) :
-    CFSG.Quasithin.omegaOneCenterOf N ≤ CFSG.Quasithin.centerOf N :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
-theorem zj_isElemAbelian_omegaOneCenter (N : Subgroup X) :
-    CFSG.Open.IsElemAbelian 2 (CFSG.Quasithin.omegaOneCenterOf N) := by
-  have hle := zj_omegaOneCenter_le_centerOf N
-  have hcomm : ∀ a ∈ CFSG.Quasithin.omegaOneCenterOf N, ∀ b ∈ CFSG.Quasithin.omegaOneCenterOf N,
-      a * b = b * a := fun a ha b hb =>
-    Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (hle hb)).2 a
-      (Subgroup.mem_inf.mp (hle ha)).1
-  refine ⟨CFSG.Quasithin.isMulCommutative_subgroup_iff.mpr hcomm, fun x hx => ?_⟩
-  change x ∈ Subgroup.closure _ at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact hy.2
-  | one => exact one_pow 2
-  | mul a b ha hb iha ihb => rw [Commute.mul_pow (hcomm a ha b hb) 2, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
-
-theorem zj_conj_map_eq (N : Subgroup X) [N.Normal] (g : X) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (‹N.Normal›).conj_mem z hz g
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · have h := (‹N.Normal›).conj_mem y hy g⁻¹
-      rwa [inv_inv] at h
-    · show g * (g⁻¹ * y * g) * g⁻¹ = y
-      group
-
-theorem zj_omegaOneCenter_normal (N : Subgroup X) [N.Normal] :
-    (CFSG.Quasithin.omegaOneCenterOf N).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have hmem : (MulAut.conj g).toMonoidHom x ∈
-      (CFSG.Quasithin.omegaOneCenterOf N).map (MulAut.conj g).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hx
-  rw [CFSG.Quasithin.omegaOneCenterOf_map_mulEquiv, zj_conj_map_eq N g] at hmem
-  exact hmem
-
 theorem zjW_le_omegaOneCenter_pCore {S : Subgroup X} (hcore : CFSG.pCore 2 X ≤ S)
     (hcent : centralizer (CFSG.pCore 2 X : Set X) ≤ CFSG.pCore 2 X) :
     zjW S ≤ CFSG.Quasithin.omegaOneCenterOf (CFSG.pCore 2 X) := by
@@ -81,7 +42,7 @@ theorem zjV_le_omegaOneCenter_pCore {S : Subgroup X} (hcore : CFSG.pCore 2 X ≤
     (hcent : centralizer (CFSG.pCore 2 X : Set X) ≤ CFSG.pCore 2 X) :
     zjV S ≤ CFSG.Quasithin.omegaOneCenterOf (CFSG.pCore 2 X) := by
   have : (CFSG.Quasithin.omegaOneCenterOf (CFSG.pCore 2 X)).Normal :=
-    zj_omegaOneCenter_normal (CFSG.pCore 2 X)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_normal (CFSG.pCore 2 X)
   unfold zjV
   refine Subgroup.normalClosure_le_normal (fun x hx => ?_)
   exact zjW_le_omegaOneCenter_pCore hcore hcent hx

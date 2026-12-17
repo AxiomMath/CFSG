@@ -29,7 +29,7 @@ theorem exists_commuting_lifts {K : Subgroup G} (hKM : K ≤ M)
     intro k hk
     exact ⟨(actM_eq_one_iff hU hMN ⟨k, hKM k.2⟩).1 hk, hKM k.2⟩
   set Q : Subgroup (MulAut (IntMod V hU)) := Subgroup.closure {g₁, g₂} with hQ
-  have hQp : IsPGroup 3 Q := isPGroup_three_closure_pair hc ho₁ ho₂
+  have hQp : IsPGroup 3 Q := RankThree.PartTwo.Sec11.Item1115Bypass.isPGroup_closure_pair hc ho₁ ho₂
   have hQK : Q ≤ autI hU K := (Subgroup.closure_le _).2 (by
     intro a ha; rcases ha with rfl | ha; exact h₁; simp at ha; subst ha; exact h₂)
   set R : Subgroup ↥K := Q.comap φ with hR

@@ -17,21 +17,17 @@ open scoped MatrixGroups
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-theorem T1_mul_self : T1 K * T1 K = 1 :=
-  sp_ext (by rw [Subgroup.coe_mul, Units.val_mul, coe_T1, blk_mul]; simp [blk_one_one])
-
-omit [Finite K] in
 theorem u1_mul_self : u1 K * u1 K = 1 := by rw [u1, ← map_mul, T1_mul_self, map_one]
 
 theorem eq_one_or_conj_of_fix_X0 (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K)
     (β : MulAut (StatedProj (StatedSp 2 K))) (hβ : ∀ x ∈ X0 K, β x = x) :
     β = 1 ∨ β = MulAut.conj (u1 K) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨-, hform⟩ := RankThree.PartOne.AUTSL.SpTwo.automorphism_generation_two (K := K) h2
   obtain ⟨A, σ, rfl⟩ := hform β
   set τ := conjSp 2 K A * fieldSp 2 K σ with hτdef
   have hτ : ∀ x, (SymplecticHigher.conjAut 2 K A * fieldAut 2 K σ) (proj 2 K x) =
-      proj 2 K (τ x) := proj_lift A σ
+      proj 2 K (τ x) := GH74.GLS.Stage2.Signalizer.Odd87.fieldAlpha_proj A σ
   have : Group.IsPerfect SL(2, K) := sl2_isPerfect h4
   have := Group.IsPerfect.range ((blkSL K).comp (MonoidHom.inl SL(2, K) SL(2, K)))
   have := Group.IsPerfect.range ((blkSL K).comp (MonoidHom.inr SL(2, K) SL(2, K)))
@@ -60,12 +56,6 @@ theorem noQ8Fix_X0 (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) :
     · exact mul_one 1
     · rw [← map_mul, u1_mul_self, map_one])
 
-omit [Finite K] in
-theorem X0_eq_sup (h2 : (2 : K) ≠ 0) : X0 K = E1 K ⊔ E2 K := by
-  refine le_antisymm (fun x hx => ?_) (sup_le (E1_le_X0 h2) (E2_le_X0 h2))
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_X0 h2 hx
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
-
 theorem isPerfect_sl2_prod (h4 : 4 ≤ Nat.card K) : Group.IsPerfect (SL(2, K) × SL(2, K)) := by
   have h := (sl2_isPerfect (F := K) h4).commutator_eq_top
   refine ⟨?_⟩
@@ -74,7 +64,7 @@ theorem isPerfect_sl2_prod (h4 : 4 ≤ Nat.card K) : Group.IsPerfect (SL(2, K) �
 
 theorem isPerfect_X0 (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) :
     Group.IsPerfect (X0 K) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have : Group.IsPerfect (SL(2, K) × SL(2, K)) := isPerfect_sl2_prod h4
   have hX : X0 K = ((proj 2 K).comp (blkSL K)).range := by
     ext x
@@ -85,7 +75,7 @@ theorem isPerfect_X0 (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) :
 
 theorem sq_eq_one_of_central_E1 (hodd : Odd (Nat.card K)) {e : StatedProj (StatedSp 2 K)}
     (he : e ∈ E1 K) (hc : ∀ a ∈ E1 K, e * a = a * e) : e * e = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have hZ : (⟨e, he⟩ : E1 K) ∈ Subgroup.center (E1 K) :=
     Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hc g g.2).symm
   rw [mem_center_iff_of_equiv_sl2 (E1Equiv h2).symm, mem_center_sl2_iff] at hZ
@@ -99,7 +89,7 @@ theorem sq_eq_one_of_central_E1 (hodd : Odd (Nat.card K)) {e : StatedProj (State
 
 theorem sq_eq_one_of_central_E2 (hodd : Odd (Nat.card K)) {e : StatedProj (StatedSp 2 K)}
     (he : e ∈ E2 K) (hc : ∀ a ∈ E2 K, e * a = a * e) : e * e = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have hZ : (⟨e, he⟩ : E2 K) ∈ Subgroup.center (E2 K) :=
     Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hc g g.2).symm
   rw [mem_center_iff_of_equiv_sl2 (E2Equiv h2).symm, mem_center_sl2_iff] at hZ
@@ -112,7 +102,7 @@ theorem sq_eq_one_of_central_E2 (hodd : Odd (Nat.card K)) {e : StatedProj (State
   exact this
 
 theorem noOddNormal_X0 (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) : NoOddNormal (X0 K) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   rw [X0_eq_sup h2]
   refine noOddNormal_sup (fun a ha b hb => commute_E1_E2 ha hb)
     (noOddNormal_of_equiv_sl2 hodd h4 (E1Equiv h2).symm)

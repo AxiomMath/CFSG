@@ -65,31 +65,6 @@ theorem compTypeD_easyB_or_hardB {L : Subgroup G} (h : CompTypeD15120 L) :
           ¬ L ≤ Subgroup.centralizer (centerOf B : Set G) →
             IsMaxSubgroupIn L (L ⊓ Subgroup.centralizer (centerOf B : Set G)))
 
-theorem pCore_le_center_of_quasisimple {L : Type*} [Group L] [Finite L]
-    (hq : CFSG.Open.IsQuasisimple L) : CFSG.pCore 2 L ≤ Subgroup.center L := by
-  have hQ : CFSG.IsQuasisimple L :=
-    ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian L hq⟩
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ (CFSG.pCore_normal (p := 2) (G := L)) with
-    h | h
-  · exfalso
-    have hperf : Group.IsPerfect L := ⟨hq.1⟩
-    have hL2 : IsPGroup 2 L := by
-      have h2 := CFSG.pCore_isPGroup (p := 2) (G := L)
-      rw [h] at h2
-      exact h2.of_equiv Subgroup.topEquiv
-    have hsolv : Group.IsSolvable L := by
-      have := hL2.isNilpotent
-      infer_instance
-    have : Nontrivial L := by
-      have hnt : Nontrivial (L ⧸ Subgroup.center L) := hq.2.toNontrivial
-      exact (QuotientGroup.mk'_surjective (Subgroup.center L)).nontrivial
-    exact Group.IsPerfect.not_isSolvable L hsolv
-  · exact h
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf (L : Subgroup G) : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L :=
-  CFSG.openPCoreOf_subgroupOf 2 L
-
 omit [Finite G] in
 theorem sylow_map {L B : Subgroup G} {Q : Type} [Group Q] (hB : IsSylowTwoOf B L) (π : ↥L →* Q)
     (hπ : Function.Surjective π) :
@@ -119,12 +94,12 @@ theorem input15120CentLocB_of_simple (hA : Input15120AutFixSimple) (hM : Input15
   have hP₂ := sylow_map hB π₂ hπ₂
   have hker₂ : π₂.ker ≤ Subgroup.center ↥L := by
     rw [hk₂]
-    exact pCore_le_center_of_quasisimple hq
+    exact L3Aut.pCore_le_center_of_quasisimple hq
   have hK₂ : IsPGroup 2 ↥π₂.ker := by
     rw [hk₂]
     exact CFSG.pCore_isPGroup
   have hKg₂ : π₂.ker = (pCoreOf 2 L).subgroupOf L := by
-    rw [hk₂, pCoreOf_subgroupOf]
+    rw [hk₂, subgroupOf_pCoreOf_eq]
   have hN₂ : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L
   refine ⟨?_, ?_⟩

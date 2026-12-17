@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Rows
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -97,7 +99,7 @@ theorem nonabelian_bar (h : Config G p w v L K) :
 theorem ne_top (h : Config G p w v L K) : K ≠ ⊤ := by
   intro hK
   have := h.simple
-  have hZ : center G = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian
+  have hZ : center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian
   have hw : w ∈ center G := by
     rw [mem_center_iff]
     intro g
@@ -111,7 +113,7 @@ theorem ne_top (h : Config G p w v L K) : K ≠ ⊤ := by
 theorem catalog_bar (h : Config G p w v L K) :
     Blueprint.Catalog (↥K ⧸ Open.fusionZStar ↥K) := by
   have := h.simple_bar
-  exact QuasithinUnique.catalog_of_kProper_of_surjective h.kProper K h.ne_top _
+  exact EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective h.kProper K h.ne_top _
     h.nonabelian_bar (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
 
 end Config

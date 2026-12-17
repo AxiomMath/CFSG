@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.D36GluedL24
 public import CFSG.Quasithin.Background.RealizesFaithful
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -20,15 +22,6 @@ theorem mem_kerN24 {N : Matrix (Fin 2) (Fin 2) K} {y : Fin 2 → K} :
     y ∈ kerN24 N ↔ N *ᵥ y = 0 := by
   simp [kerN24, LinearMap.mem_ker]
 
-theorem exists_mulVec_ne_zero24 {N : Matrix (Fin 2) (Fin 2) K} (hN : N ≠ 0) :
-    ∃ w, N *ᵥ w ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hN
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single] using this
-
 theorem finrank_kerN24_eq_and_range {N : Matrix (Fin 2) (Fin 2) K} (hN2 : N * N = 0)
     (hN : N ≠ 0) :
     Module.finrank K (kerN24 N) = 1 ∧ LinearMap.range (Matrix.toLin' N) = kerN24 N := by
@@ -36,7 +29,7 @@ theorem finrank_kerN24_eq_and_range {N : Matrix (Fin 2) (Fin 2) K} (hN2 : N * N 
     rintro _ ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
     have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => Matrix.toLin' M x) hN2
-    simpa [Matrix.toLin'_mul] using h
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_mul] using h
   have hsum := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' N)
   have hdim : Module.finrank K (Fin 2 → K) = 2 := by simp
   rw [hdim] at hsum
@@ -175,23 +168,6 @@ theorem natural_section_coords {π : ↥Γ →* ↥H} (h : (FFModel.nat Γ).Real
     exact (congrArg e h').trans (he _)
 
 end Coords
-
-theorem charTwo_of_card_four (K : Type) [Field K] [Finite K] (h : Nat.card K = 4) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have := hp
-  obtain ⟨n, hpp, hn⟩ := FiniteField.card K p
-  have h4 : p ^ (n : ℕ) = 4 := by
-    rw [← hn]
-    simpa [Nat.card_eq_fintype_card] using h
-  have hdvd : p ∣ 2 ^ 2 := by
-    have : p ∣ p ^ (n : ℕ) := dvd_pow_self p n.ne_zero
-    rw [h4] at this
-    simpa using this
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp (hpp.dvd_of_dvd_pow hdvd)
-  rw [hp2] at hp
-  exact hp
 
 section Data
 

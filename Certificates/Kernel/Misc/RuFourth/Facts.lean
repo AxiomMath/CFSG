@@ -19,7 +19,7 @@ theorem entry_eq {k i : Nat} (hk : k < 3) (hi : i < 16240) :
     exacts [line0, line1, line2]
   have ha : asciiK (RuFRT.chars.take (64960 * k + 4 * 16240)) = true :=
     asciiK_take (by omega) (asciiBlocks_spec asciiB)
-  have h := CFSG.KC.Misc.RuFourth.lineK_sound_at ha hl i hi
+  have h := CFSG.KS.Text.lineK_sound_at ha hl i hi
   rw [hexAt_eq, RuFRT.eq]
   rw [show 4 * (16240 * k + i) = 64960 * k + 4 * i by omega]
   exact h

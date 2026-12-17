@@ -31,6 +31,7 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldAlign
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

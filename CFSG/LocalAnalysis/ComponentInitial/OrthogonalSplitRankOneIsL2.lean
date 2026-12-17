@@ -8,6 +8,7 @@ public import CFSG.CharacterTheory.Burnside
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryPositive
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -142,20 +143,10 @@ theorem isPerfect_rootSubgroup_sup_simpleRoot (hr : 2 ≤ r) (i : Fin r) [CharP 
     CFSG.LinearGroups.special_linear_dimension_two_perfect h4
   exact Group.IsPerfect.range (etaLin hab)
 
-theorem isSolvable_sl2_F2 [Finite K] (hK : Nat.card K = 2) :
-    Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := by
-  let : Fintype K := Fintype.ofFinite K
-  let : Fintype (SpecialLinearGroup (Fin 2) K) := Fintype.ofFinite _
-  have hcard : Fintype.card (SpecialLinearGroup (Fin 2) K) = 2 ^ 1 * 3 ^ 1 := by
-    rw [← Nat.card_eq_fintype_card, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK]
-    norm_num
-  exact Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
-    Nat.prime_two Nat.prime_three (by norm_num) hcard
-
 theorem isSolvable_etaLin_range_F2 [Finite K] (hK : Nat.card K = 2)
     {a b : Fin r ⊕ Fin r} (hab : coordIdx a ≠ coordIdx b) :
     Group.IsSolvable ↥(etaLin (k := K) hab).range := by
-  have : Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := isSolvable_sl2_F2 hK
+  have : Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := isSolvable_SL_two hK
   exact Group.isSolvable_of_surjective (f := (etaLin (k := K) hab).rangeRestrict)
     (etaLin (k := K) hab).rangeRestrict_surjective
 
@@ -356,26 +347,10 @@ theorem map_conj_weylElt_rankOneA_le (hr : 2 ≤ r) (i : Fin r) :
     rw [map_neg, simpleRefl_simpleRoot hr i, neg_neg]
     exact rootSubgroup_simpleRoot_le_rankOneA (K := K) i
 
-theorem mem_normalizer_of_map_conj_le {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom ≤ A)
-    (hinv : A.map (MulAut.conj g⁻¹).toMonoidHom ≤ A) :
-    g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine le_antisymm h ?_
-  have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hinv
-  rw [Subgroup.map_map] at h1
-  have hcomp : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    change g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x
-    group
-  rw [hcomp, Subgroup.map_id] at h1
-  exact h1
-
 theorem torus_le_normalizer_rankOneA (hr : 2 ≤ r) (i : Fin r) :
     torus r K ≤ Subgroup.normalizer (rankOneA K r i : Set _) := by
   rintro _ ⟨-, d, rfl⟩
-  exact mem_normalizer_of_map_conj_le
+  exact Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le
     (map_conj_torusElt_rankOneA_le hr i d)
     (by simpa using map_conj_torusElt_rankOneA_le hr i d⁻¹)
 
@@ -383,7 +358,7 @@ theorem rootSubgroup_le_normalizer_rankOneA (hr : 2 ≤ r) (i : Fin r) {γ : Fin
     (hγ : γ ∈ posRoots r) :
     rootSubgroup r K γ ≤ Subgroup.normalizer (rankOneA K r i : Set _) := by
   rintro _ ⟨s, rfl⟩
-  exact mem_normalizer_of_map_conj_le
+  exact Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le
     (map_conj_rootElt_rankOneA_le hr i hγ s)
     (by simpa [rootElt_inv] using map_conj_rootElt_rankOneA_le hr i hγ (-s))
 
@@ -421,7 +396,7 @@ theorem map_conj_weylElt_inv_rankOneA_le (hr : 2 ≤ r) (i : Fin r) :
 
 theorem weylElt_mem_normalizer_rankOneA (hr : 2 ≤ r) (i : Fin r) :
     weylElt r K i ∈ Subgroup.normalizer (rankOneA K r i : Set _) :=
-  mem_normalizer_of_map_conj_le (map_conj_weylElt_rankOneA_le hr i)
+  Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le (map_conj_weylElt_rankOneA_le hr i)
     (map_conj_weylElt_inv_rankOneA_le hr i)
 
 theorem borel_le_normalizer_rankOneA (hr : 2 ≤ r) (i : Fin r) :
@@ -460,7 +435,7 @@ theorem unipotent_le_normalizer_unipotentExcept (hr : 2 ≤ r) (i : Fin r) :
 theorem torus_le_normalizer_unipotentExcept (i : Fin r) :
     torus r K ≤ Subgroup.normalizer (unipotentExcept r K i : Set _) := by
   rintro _ ⟨-, d, rfl⟩
-  exact mem_normalizer_of_map_conj_le
+  exact Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le
     (map_conj_torusElt_unipotentExcept_le_self i d)
     (by simpa using map_conj_torusElt_unipotentExcept_le_self i d⁻¹)
 
@@ -488,7 +463,7 @@ theorem map_conj_weylElt_inv_unipotentExcept_le_self (hr : 2 ≤ r) (i : Fin r) 
 
 theorem weylElt_mem_normalizer_unipotentExcept (hr : 2 ≤ r) (i : Fin r) :
     weylElt r K i ∈ Subgroup.normalizer (unipotentExcept r K i : Set _) :=
-  mem_normalizer_of_map_conj_le (map_conj_weylElt_unipotentExcept_le_self hr i)
+  Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le (map_conj_weylElt_unipotentExcept_le_self hr i)
     (map_conj_weylElt_inv_unipotentExcept_le_self hr i)
 
 theorem borel_le_normalizer_unipotentExcept (hr : 2 ≤ r) (i : Fin r) :

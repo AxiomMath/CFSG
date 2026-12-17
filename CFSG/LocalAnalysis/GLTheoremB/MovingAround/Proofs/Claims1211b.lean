@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1211
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -138,17 +142,6 @@ section A0bar
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_pow_three {Γ : Type} [Group Γ] {H : Subgroup Γ} {x : Γ} (hx3 : x ^ 3 = 1)
-    (hH : ∀ n ∈ H, x * n * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨hH n, fun hn => ?_⟩
-  have h1 := hH _ (hH _ hn)
-  have e : x * (x * (x * n * x⁻¹) * x⁻¹) * x⁻¹ = x ^ 3 * n * (x ^ 3)⁻¹ := by
-    simp only [pow_succ, pow_zero, one_mul, mul_inv_rev, mul_assoc]
-  rw [e, hx3, one_mul, inv_one, mul_one] at h1
-  exact h1
-
 theorem claim1211_A0bar_holds : Claim1211_A0bar := by
   intro G _ _ m p B M E A N D h K hK
   obtain ⟨hcom, hp3, -, -, hAK, φ, hOrb, F, a, hF⟩ := hK
@@ -167,14 +160,14 @@ theorem claim1211_A0bar_holds : Claim1211_A0bar := by
   obtain ⟨c₀, hcfg, hAmap⟩ := config_unpack ι hιinj _ _ rfl rfl hAN hAK hEk haA hAeq hFix hreg hBth
   have hUN : E ⊓ A ≤ N := inf_le_right.trans hAN
   have hbarU : barX 3 N (E ⊓ A) ≤ barX 3 N K :=
-    (Lemma1210.barX_mono_left (inf_le_right : E ⊓ A ≤ A)).trans hAK
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.t2_barX_mono' (inf_le_right : E ⊓ A ≤ A)).trans hAK
   set Zh : Subgroup (Equiv.Perm (Fin 13)) := ((barX 3 N (E ⊓ A)).subgroupOf (barX 3 N K)).map ι
     with hZh
   have hZle : Zh ≤ ((barX 3 N A).subgroupOf (barX 3 N K)).map ι :=
     Subgroup.map_mono fun x hx => Subgroup.mem_subgroupOf.2
-      (Lemma1210.barX_mono_left (inf_le_right : E ⊓ A ≤ A) (Subgroup.mem_subgroupOf.1 hx))
+      (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.t2_barX_mono' (inf_le_right : E ⊓ A ≤ A) (Subgroup.mem_subgroupOf.1 hx))
   rw [hAmap] at hZle
-  have hUe : IsElemAbelian 3 (E ⊓ A) := Lemma1112.isElemAbelian_of_le hAel inf_le_right
+  have hUe : IsElemAbelian 3 (E ⊓ A) := l1110_isElemAbelian_of_le hAel inf_le_right
   have hUcard : Nat.card ↥(E ⊓ A) = 9 := by
     rw [Lemma1112.card_eq_pow_pRank hUe, hcom.2.1.2]
     norm_num
@@ -202,7 +195,7 @@ theorem claim1211_A0bar_holds : Claim1211_A0bar := by
     rwa [← hιinj hveq]
   refine ⟨(y : ↥N ⧸ GLAPPrimeCore 3 ↥N), ⟨1, ?_⟩, ?_, ?_⟩
   · rw [pow_one, ← Subgroup.coe_pow, hy3, Subgroup.coe_one]
-  · refine mem_normalizer_of_pow_three (by rw [← Subgroup.coe_pow, hy3, Subgroup.coe_one]) ?_
+  · refine normalizer_of_conj_mem (by rw [← Subgroup.coe_pow, hy3, Subgroup.coe_one]) ?_
     intro n hn
     have h1 := hconj ⟨n, hbarU hn⟩ (Subgroup.mem_subgroupOf.2 hn)
     exact Subgroup.mem_subgroupOf.1 h1
@@ -242,19 +235,9 @@ structure CoverData (p : ℕ) (X : Type) [Group X] [Finite X] (S Mb : Subgroup X
   toSubgroup := S
   maximal_isPGroup := ⟨hS.2.1, fun {Q} hQ hle => (hS.2.2 Q le_top hQ hle).le⟩
 
-omit [Finite X] in
-theorem top_le_normalizer {V : Subgroup X} (hV : V.Normal) :
-    (⊤ : Subgroup X) ≤ Subgroup.normalizer (V : Set X) := by
-  intro x _
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => hV.conj_mem n hn x, fun hn => ?_⟩
-  have h := hV.conj_mem _ hn x⁻¹
-  simpa [mul_assoc] using h
-
 theorem not_dvd_relIndex_of_isSylowIn [Fact p.Prime] {O R : Subgroup X} (h : IsSylowIn p O R) :
     ¬ p ∣ R.relIndex O := by
-  obtain ⟨S', hS'⟩ := exists_sylow_of_isSylowIn h
+  obtain ⟨S', hS'⟩ := Claims126b.exists_sylow_of_isSylowIn' h
   have e : R.subgroupOf O = (S' : Subgroup ↥O) := by
     rw [← hS']
     exact Subgroup.comap_map_eq_self_of_injective O.subtype_injective _
@@ -313,12 +296,12 @@ theorem CoverData.cover_pPrime [Fact p.Prime] (hd : CoverData p X S Mb) {U V : S
     rw [e]
     exact Mb.mul_mem hm' (hUM h2)
   have hUn : (U : Subgroup X).Normal := inferInstance
-  have hSU : IsSylowIn p U (S ⊓ U) := isSylowIn_inf hd.syl le_top (top_le_normalizer hUn)
+  have hSU : IsSylowIn p U (S ⊓ U) := Claims1110d.isSylowIn_inf' hd.syl le_top (u4x_top_le_normalizer hUn)
   obtain ⟨H, hHS, hHe, hHc⟩ := hd.rank5
   by_cases hHU : H ≤ U
   · have h4 : 4 ≤ CFSG.Open.pRank p (S ⊓ U) :=
       le_trans (by norm_num) (le_pRank_of_card (le_inf hHS hHU) hHe hHc)
-    have hFr := le_sup_normalizer_inf hd.syl (le_top : U ≤ ⊤) (top_le_normalizer hUn)
+    have hFr := le_sup_normalizer_inf hd.syl (le_top : U ≤ ⊤) (u4x_top_le_normalizer hUn)
     exact fun v _ => sup_le hUM (hd.gamma _ inf_le_left h4) (hFr (Subgroup.mem_top v))
   set Hb : Subgroup (X ⧸ U) := H.map π with hHb
   have : CFSG.IsElementaryAbelian p ↥Hb := (hHe.map π).isElementaryAbelian
@@ -327,7 +310,7 @@ theorem CoverData.cover_pPrime [Fact p.Prime] (hd : CoverData p X S Mb) {U V : S
     hh₀U ((hπker h₀).1 (congrArg Subtype.val he))⟩⟩
   have hVbn : (V.map π).Normal := hVn.map π hπs
   have hgen := CFSG.RankThree.PartOne.KE8F.le_iSup_hyperplane_centralizers (A := Hb)
-    (V := V.map π) (le_top.trans (top_le_normalizer hVbn)) hV
+    (V := V.map π) (le_top.trans (u4x_top_le_normalizer hVbn)) hV
   set f : ↥H →* ↥Hb := (π.comp H.subtype).codRestrict Hb fun h => Subgroup.mem_map_of_mem π h.2
     with hf
   have hfs : Function.Surjective f := by
@@ -384,7 +367,7 @@ theorem CoverData.cover_pPrime [Fact p.Prime] (hd : CoverData p X S Mb) {U V : S
         exact ⟨f h, hh, rfl⟩
       refine le_pRank_of_card hle (hHe.mono (Subgroup.map_subtype_le _)) ?_
       rw [Subgroup.card_map_of_injective H.subtype_injective, hcard]
-    obtain ⟨R', hR', hQR'⟩ := exists_isSylowIn_above' (X := Subgroup.normalizer (L : Set X))
+    obtain ⟨R', hR', hQR'⟩ := Claims1110.exists_sylowIn_above'' (X := Subgroup.normalizer (L : Set X))
       (inf_le_right.trans Subgroup.le_normalizer) hQp
     have hRL : R' ⊓ L = S ⊓ L :=
       hSyl.2.2 _ inf_le_right (isPGroup_of_le' hR'.2.1 inf_le_left) (le_inf hQR' inf_le_right)
@@ -647,7 +630,7 @@ theorem commutator_omegaC_le_center {T : Type} [Group T] {C : Subgroup T} (hC : 
   have hWC : omegaC p C ≤ C := Subgroup.map_subtype_le _
   rw [Subgroup.commutator_le]
   intro a ha b hb
-  rw [mem_centerOf_iff']
+  rw [Lemma1314b.mem_centerOf_iff_aux]
   have hmem : ⁅a, b⁆ ∈ C ⊓ Subgroup.centralizer (C : Set T) :=
     hcomm (Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (hWC hb))
   refine ⟨?_, fun w hw => Subgroup.mem_centralizer_iff.1 hmem.2 w (hWC hw)⟩
@@ -777,7 +760,7 @@ theorem exists_ekIn' [Fact p.Prime] {R : Subgroup G} (hR : IsSylowIn p ⊤ R) {Y
     exists_conj_le_pGroup' (le_top : R ≤ ⊤) hR.2.1 (le_top : E₄ ≤ ⊤) hE₄.isPGroup
   have hTR : T = R := hR.2.2 T le_top hTp hRT
   rw [hTR] at hE₄T
-  exact ⟨GLBConj x E₄, hE₄T, isElemAbelian_gLBConj x hE₄, by rw [card_gLBConj, hE₄c]⟩
+  exact ⟨GLBConj x E₄, hE₄T, isElemAbelian_GLBConj x hE₄, by rw [Lemma1112b.card_glbConj, hE₄c]⟩
 
 theorem glaPPrimeCoreOf_le_of_hyperplanes' [Fact p.Prime] {X H M' : Subgroup G} (hHX : H ≤ X)
     (hH : IsElemAbelian p H) (hHc : Nat.card ↥H = p ^ 4)
@@ -838,7 +821,7 @@ theorem sylow_facts' [Fact p.Prime] (h : Cex127 G m p B M E A N D) (hA3 : CFSG.O
   have hR₀S : IsSylowIn p (Cg z) R₀ :=
     ⟨le_cg_of_mem_centerOf hzR₀, hR₀G.2.1, fun R' _ hR'p hle => hR₀G.2.2 R' le_top hR'p hle⟩
   obtain ⟨x, -, hx⟩ := exists_gLBConj_eq hR hR₀S
-  have hRG : IsSylowIn p ⊤ R := hx ▸ isSylowIn_top_gLBConj hR₀G x
+  have hRG : IsSylowIn p ⊤ R := hx ▸ isSylowIn_gLBConj' hR₀G x
   have hRMs : IsSylowIn p M R := ⟨hRM, hR.2.1, fun R' _ hR'p hle => hRG.2.2 R' le_top hR'p hle⟩
   obtain ⟨-, h2, h3⟩ := setting_facts' h hA3 hk hRMs
   exact ⟨hRG, h2, h3⟩
@@ -909,7 +892,7 @@ theorem coverData_of' [Fact p.Prime] (h : Cex127 G m p B M E A N D)
   have hOM' : O ≤ M.subgroupOf (Cg z) := fun o ho =>
     Subgroup.mem_subgroupOf.2 (hOM ⟨o, ho, rfl⟩)
   set P : Subgroup (↥(Cg z) ⧸ O) := R'.map π with hPdef
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowIn hR
+  obtain ⟨S, hS⟩ := Claims126b.exists_sylow_of_isSylowIn' hR
   have hSR' : (S : Subgroup ↥(Cg z)) = R' := by
     rw [hR'def, ← hS]
     exact (Subgroup.comap_map_eq_self_of_injective (Cg z).subtype_injective _).symm
@@ -1029,7 +1012,7 @@ theorem pCore_facts' [Fact p.Prime] {z : G}
         rw [← this]
         exact hc
       · intro x hx
-        obtain ⟨S, hS⟩ := exists_sylow_of_isSylowIn hR
+        obtain ⟨S, hS⟩ := Claims126b.exists_sylow_of_isSylowIn' hR
         have hle := (CFSG.pCore_isPGroup (p := p) (G := X)).le_sylow_of_normal (S.mapSurjective hπs)
         have h1 := hle hx
         rw [Sylow.coe_mapSurjective] at h1
@@ -1148,8 +1131,8 @@ open CFSG.SectionRank.Ccomm (IsThompsonCritical)
 theorem map_centerOf_le {Γ Γ' : Type} [Group Γ] [Group Γ'] (f : Γ →* Γ') (H : Subgroup Γ) :
     (centerOf H).map f ≤ centerOf (H.map f) := by
   rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨hxH, hxc⟩ := (mem_centerOf_iff' H x).1 hx
-  rw [mem_centerOf_iff']
+  obtain ⟨hxH, hxc⟩ := (Lemma1314b.mem_centerOf_iff_aux H x).1 hx
+  rw [Lemma1314b.mem_centerOf_iff_aux]
   refine ⟨Subgroup.mem_map_of_mem f hxH, ?_⟩
   rintro _ ⟨h, hh, rfl⟩
   rw [← map_mul, ← map_mul, hxc h hh]
@@ -1353,7 +1336,7 @@ theorem zR_of_A0' [Fact p.Prime] (hp2 : p ≠ 2) (h : Cex127 G m p B M E A N D)
   have hR₀S : IsSylowIn p (Cg z) R₀ :=
     ⟨le_cg_of_mem_centerOf hzR₀, hR₀G.2.1, fun R' _ hR'p hle => hR₀G.2.2 R' le_top hR'p hle⟩
   obtain ⟨c, -, hc⟩ := exists_gLBConj_eq hR hR₀S
-  have hRG : IsSylowIn p ⊤ R := hc ▸ isSylowIn_top_gLBConj hR₀G c
+  have hRG : IsSylowIn p ⊤ R := hc ▸ isSylowIn_gLBConj' hR₀G c
   have hEAp : IsPGroup p ↥(E ⊔ A) := lemma104_i_holds hF hEA
   obtain ⟨g, -, T, hTp, -, hRT, hEAT⟩ :=
     exists_conj_le_pGroup' (le_top : R ≤ ⊤) hRG.2.1 (le_top : E ⊔ A ≤ ⊤) hEAp
@@ -1362,7 +1345,7 @@ theorem zR_of_A0' [Fact p.Prime] (hp2 : p ≠ 2) (h : Cex127 G m p B M E A N D)
   have hEARs : E ⊔ A ≤ GLBConj g⁻¹ R := by
     have := gLBConj_mono g⁻¹ hEAT
     rwa [gLBConj_inv_gLBConj] at this
-  have hRsG : IsSylowIn p ⊤ (GLBConj g⁻¹ R) := isSylowIn_top_gLBConj hRG g⁻¹
+  have hRsG : IsSylowIn p ⊤ (GLBConj g⁻¹ R) := isSylowIn_gLBConj' hRG g⁻¹
   suffices hcyc : IsCyclic ↥(centerOf (GLBConj g⁻¹ R)) by
     have hmap : (GLBConj g⁻¹ R).map (MulAut.conj g⁻¹).toMonoidHom = R :=
       gLBConj_gLBConj_inv g R
@@ -1382,7 +1365,7 @@ theorem zR_of_A0' [Fact p.Prime] (hp2 : p ≠ 2) (h : Cex127 G m p B M E A N D)
   have hVc : Nat.card ↥V = p ^ 2 := by
     rw [hVdef, Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hS₂c]
   have hVcomm : ∀ v ∈ V, ∀ r ∈ GLBConj g⁻¹ R, r * v = v * r := fun v hv r hr =>
-    ((mem_centerOf_iff' (GLBConj g⁻¹ R) v).1 (hVZ hv)).2 r hr
+    ((Lemma1314b.mem_centerOf_iff_aux (GLBConj g⁻¹ R) v).1 (hVZ hv)).2 r hr
   have hSC := lemma104_ii_holds hF hEA
   have hVle : ∀ X : Subgroup G, IsSCp p ⊤ X → X ≤ GLBConj g⁻¹ R → V ≤ X := by
     intro X hX hXR
@@ -1468,8 +1451,8 @@ theorem cTilde_isPConstrained' (hI : Input24_5) [Fact p.Prime] (h : Cex127 G m p
       have hb : b ∈ Subgroup.center G := htop' ▸ Subgroup.mem_top b
       exact hab (Subgroup.mem_center_iff.1 hb a)
   have hKX : CFSG.Open.IsKGroup (↥(Cg z) ⧸ O) :=
-    CFSG.KCore.KGroupNonab.quotient CFSG.Open.isCatalogGroup_isoInvariant
-      (CFSG.KCore.KProperNonab.kGroupNonab CFSG.Open.isCatalogGroup_isoInvariant
+    CFSG.KCore.KGroupNonab.quotient GLTheoremA.H248.isoInvariant_isCatalogGroup
+      (CFSG.KCore.KProperNonab.kGroupNonab GLTheoremA.H248.isoInvariant_isCatalogGroup
         h.standing.kProper (Cg z) hCne) O
   have hOX : GLAPPrimeCore p (↥(Cg z) ⧸ O) = ⊥ :=
     CFSG.pPrimeCore_quotient_eq_bot (G := ↥(Cg z)) Fact.out

@@ -50,11 +50,6 @@ theorem jSub_bot : jSub L (⊥ : Subgroup G) = ⊥ := by
     exact actsAs_unique L hag (actsAs_one L)
   · exact bot_le
 
-omit [Finite G] in
-theorem jSub_sup {V W : Subgroup G} (hV : V ≤ normalizer (L : Set G))
-    (hW : W ≤ normalizer (L : Set G)) : jSub L (V ⊔ W) = jSub L V ⊔ jSub L W := by
-  simp only [jSub, Subgroup.subgroupOf_sup hV hW, Subgroup.map_sup]
-
 theorem jSub_sup_zL [Group.IsPerfect ↥L] {V : Subgroup G} (hV : V ≤ L) :
     jSub L (zL L ⊔ V) = jSub L V := by
   rw [jSub_sup (V := zL L) (W := V) ((zL_le (L := L)).trans L.le_normalizer)
@@ -215,27 +210,24 @@ theorem jSub_inf [Group.IsPerfect ↥L] {V W : Subgroup G} (hV : V ≤ L) (hW : 
       exact hmem
     exact (mem_jSub L).mpr ⟨w, ⟨hwV, hwW⟩, hwα⟩
 
-theorem jSub_closure_of_actsAs (S : Set G) (_hS : ∀ x ∈ S, x ∈ normalizer (L : Set G))
-    (f : G → MulAut (L ⧸ center L)) (hf : ∀ x ∈ S, ActsAs L x (f x)) :
-    jSub L (closure S) = closure (f '' S) := by
-  apply le_antisymm
-  · intro α hα
-    obtain ⟨g, hg, hag⟩ := (mem_jSub L).mp hα
-    have key : ∀ g ∈ closure S, ∃ β ∈ closure (f '' S), ActsAs L g β := by
-      intro g hg
-      refine Subgroup.closure_induction
-        (p := fun g _ => ∃ β ∈ closure (f '' S), ActsAs L g β) ?_ ?_ ?_ ?_ hg
-      · intro x hx
-        exact ⟨f x, Subgroup.subset_closure ⟨x, hx, rfl⟩, hf x hx⟩
-      · exact ⟨1, one_mem _, actsAs_one L⟩
-      · intro a b _ _ ⟨β, hβ, haβ⟩ ⟨γ, hγ, haγ⟩
-        exact ⟨β * γ, mul_mem hβ hγ, actsAs_mul L haβ haγ⟩
-      · intro a _ ⟨β, hβ, haβ⟩
-        exact ⟨β⁻¹, inv_mem hβ, actsAs_inv L haβ⟩
-    obtain ⟨β, hβ, haβ⟩ := key g hg
-    rwa [actsAs_unique L hag haβ]
-  · rw [Subgroup.closure_le]
-    rintro y ⟨x, hxS, rfl⟩
-    exact (mem_jSub L).mpr ⟨x, Subgroup.subset_closure hxS, hf x hxS⟩
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem y7c_zL_le_normIn {X : Subgroup G} (hX : X ≤ L) : zL L ≤ normIn L X := by
+  intro z hz
+  obtain ⟨hzL, hzC⟩ := mem_zL_iff.mp hz
+  refine Subgroup.mem_inf.mpr ⟨hzL, ?_⟩
+  exact Subgroup.centralizer_le_normalizer (X : Set G)
+    (Subgroup.mem_centralizer_iff.mpr fun x hx =>
+      Subgroup.mem_centralizer_iff.mp hzC x (hX hx))
 
 end CFSG.OddStandard.HigherRank.YamadaG23

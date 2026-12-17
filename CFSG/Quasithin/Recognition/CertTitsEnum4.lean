@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.TitsEnum
 public import CFSG.Sporadic.Schreier.TitsBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -86,21 +87,11 @@ theorem table4_spec {Q : RawSchreierDatum n} {O S : Array (Array ℕ)} {base : A
     rw [this, hie, ← hprod]
     exact rep_compA (rep_compA (rep_compA ra rb) rc) rd
 
-theorem eq_one_of_fix_base {Q : RawSchreierDatum n} (hQ : ValidSchreier Q)
-    {g : Equiv.Perm (Fin n)} (hg : g ∈ Q.originalSubgroup) (hfix : ∀ b ∈ Q.base.toList, g b = b) :
-    g = 1 := by
-  have hmem : g ∈ Q.levelSubgroup Q.baseCount := by
-    rw [Q.mem_levelSubgroup_iff hQ Q.baseCount le_rfl]
-    refine ⟨hg, fun b hb => hfix b ?_⟩
-    rwa [List.take_of_length_le (by simp)] at hb
-  rw [Q.levelSubgroup_terminal_eq_bot hQ] at hmem
-  exact hmem
-
 theorem eq_of_agree_base {Q : RawSchreierDatum n} (hQ : ValidSchreier Q)
     {g h : Equiv.Perm (Fin n)} (hg : g ∈ Q.originalSubgroup) (hh : h ∈ Q.originalSubgroup)
     (hbase : ∀ b ∈ Q.base.toList, g b = h b) : g = h := by
-  have := eq_one_of_fix_base hQ (Q.originalSubgroup.mul_mem (Q.originalSubgroup.inv_mem hh) hg)
-    (fun b hb => by rw [Equiv.Perm.mul_apply, hbase b hb]; exact perm_inv_apply h b)
+  have := EvenSporadicStandard.TwoRu.HypOne.eq_one_of_fix_base hQ (Q.originalSubgroup.mul_mem (Q.originalSubgroup.inv_mem hh) hg)
+    (fun b hb => by rw [Equiv.Perm.mul_apply, hbase b hb]; exact pinv_apply_self h b)
   exact (inv_mul_eq_one.1 this).symm
 
 end CFSG.Quasithin

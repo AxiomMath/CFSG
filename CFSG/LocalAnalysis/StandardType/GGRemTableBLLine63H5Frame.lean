@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5ClassFrame
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Cover
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

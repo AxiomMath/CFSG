@@ -15,6 +15,7 @@ public import CFSG.HardMathSupport.Lang.TwE6Step3.SylowTorusSix
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Recipe
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaCenter
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormE8PowerMap
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -61,7 +62,7 @@ theorem w0_twistHom_pinnedX {Ω : Type} [Field Ω] (h2 : (2 : Ω) = 0) (Fr : Ω 
         (canonicalRep (coxeterSystem TwistTag.E6.tag) Ω w0)⁻¹ =
       pinnedX TwistTag.E6.tag Ω (-α) (Fr d) := by
   rw [E6GraphRadical.twistHom_pinnedX_of_two h2 Fr hα,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w0
+    RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w0
       (hα.permLattice fun i j => TwistTag.cartan_perm TwistTag.E6 i j) (Fr d),
     e6W0_smul_permLattice]
 
@@ -86,21 +87,6 @@ theorem sl3_transvection_commutator {L : Type} [Field L] {i j k : Fin 3} (hij : 
     Matrix.single_mul_single_of_ne _ _ _ _ hik.symm]
   simp only [zero_mul, add_zero, mul_neg, neg_mul, neg_neg, ← Matrix.single_neg]
   abel
-
-theorem sl3_hom_ext {L : Type} [Field L] {G : Type*} [Group G] {ψ₁ ψ₂ : SL(3, L) →* G}
-    (h : ∀ (i j : Fin 3) (hij : i ≠ j) (c : L),
-      ψ₁ (Matrix.SpecialLinearGroup.transvection hij c) =
-        ψ₂ (Matrix.SpecialLinearGroup.transvection hij c)) : ψ₁ = ψ₂ := by
-  have hle : Subgroup.closure (Set.range (Matrix.TransvectionStruct.toSpecialLinearGroup :
-      Matrix.TransvectionStruct (Fin 3) L → SL(3, L))) ≤ ψ₁.eqLocus ψ₂ := by
-    rw [Subgroup.closure_le]
-    rintro _ ⟨⟨i, j, hij, c⟩, rfl⟩
-    show ψ₁ (Matrix.TransvectionStruct.toSpecialLinearGroup ⟨i, j, hij, c⟩) =
-      ψ₂ (Matrix.TransvectionStruct.toSpecialLinearGroup ⟨i, j, hij, c⟩)
-    rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk]
-    exact h i j hij c
-  rw [Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field] at hle
-  exact MonoidHom.ext fun x => hle (Subgroup.mem_top x)
 
 @[expose] def diagConj {L : Type} [Field L] (d : Fin 3 → Lˣ) : SL(3, L) →* SL(3, L) where
   toFun g := ⟨Matrix.diagonal (fun i => (d i : L)) * (g : Matrix (Fin 3) (Fin 3) L) *
@@ -290,7 +276,7 @@ theorem w0_twistHom_frame {Ω : Type} [Field Ω] (h2 : (2 : Ω) = 0) (Fr : Ω �
         (canonicalRep (coxeterSystem TwistTag.E6.tag) Ω w0)⁻¹ = ρ (unitaryFrob Fr g) := by
   have key : (MulAut.conj (canonicalRep (coxeterSystem TwistTag.E6.tag) Ω w0)).toMonoidHom.comp
       ((twistHom TwistTag.E6 Ω Fr).comp ρ) = ρ.comp (unitaryFrob Fr) := by
-    apply sl3_hom_ext
+    apply sl_hom_ext
     intro i j hij c
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulAut.conj_apply, hpin, unitaryFrob_transvection h2, hpin, hneg i j,
@@ -490,7 +476,7 @@ theorem exists_twisted_reference {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [
       map_one' := by simp
       map_mul' := fun v w => by
         simp only [toAdd_mul, Pi.add_apply, ofAdd_add, map_mul]
-        exact E6PhiThree.mul_rearrange (hYcomm 0 1 (by decide) _ _) (hYcomm 0 2 (by decide) _ _)
+        exact twHeisThree_shuffle (hYcomm 0 1 (by decide) _ _) (hYcomm 0 2 (by decide) _ _)
           (hYcomm 1 2 (by decide) _ _) }
   have htΩ : ∀ v, tΩ v = Y 0 (u (Multiplicative.ofAdd (Multiplicative.toAdd v 0))) *
       Y 1 (u (Multiplicative.ofAdd (Multiplicative.toAdd v 1))) *

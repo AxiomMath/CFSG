@@ -26,7 +26,7 @@ theorem fixDimV_eq_two_of_qH_sigma2 (h : Tim79a.ParrottHyp z)
       (uH (z := z) D * sigma1Nine (z := z) D * (uH (z := z) D)⁻¹) = _
     rw [map_mul, map_mul, map_inv, qH_uH, qH_sigma1Nine]
     apply Subtype.ext
-    exact sigma1_conj_u
+    exact CertificateChecks.Parrott946.Alg.sigma1_conj_u
   have hτdim : fixDimV h τ = 2 := by
     calc fixDimV h τ = fixDimV h (sigma1Nine (z := z) D) :=
           fixDimV_conj (z := z) h (x := sigma1Nine (z := z) D) (y := τ)

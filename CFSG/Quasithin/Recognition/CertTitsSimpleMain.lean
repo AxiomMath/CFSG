@@ -19,30 +19,30 @@ private theorem titsPair_mem_closure :
       permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData2)} ∧
     permOfArr 1755 titsB ∈ Subgroup.closure {permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData1),
       permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData2)} := by
-  obtain ⟨hp1, hp2, -⟩ := titsChain_check
-  obtain ⟨hA, hB, hlA, hlB, -⟩ := titsPair_check
+  obtain ⟨hp1, hp2, -⟩ := Certificates.certificate8071
+  obtain ⟨hA, hB, hlA, hlB, -⟩ := CertificateChecks.Batch8077.titsPair_check_0
   have hinv : ∀ j < 2, isInvA 1755 titsGens[j]! (rawInvs 1755 titsGens)[j]! = true := by
     intro j hj
-    have hj' : j < titsGens.size := by rw [titsGens_size']; exact hj
+    have hj' : j < titsGens.size := by rw [titsGens_size]; exact hj
     rw [rawInvs_getElem! hj']
     interval_cases j
-    · rw [titsGens_zero']; exact hp1
-    · rw [titsGens_one']; exact hp2
+    · rw [titsGens_zero]; exact hp1
+    · rw [titsGens_one]; exact hp2
   have hmem : ∀ j < 2, permOfArr 1755 titsGens[j]! ∈ Subgroup.closure
       {permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData1),
         permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData2)} := by
     intro j hj
     interval_cases j
-    · rw [titsGens_zero']
+    · rw [titsGens_zero]
       exact Subgroup.subset_closure (Set.mem_insert _ _)
-    · rw [titsGens_one']
+    · rw [titsGens_one]
       exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have key : ∀ w : List ℤ, lettersOK titsGens.size w = true →
       ∃ g ∈ Subgroup.closure {permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData1),
         permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData2)},
         Rep 1755 (wordA 1755 titsGens (rawInvs 1755 titsGens) w) g := by
     intro w hw
-    rw [titsGens_size'] at hw
+    rw [titsGens_size] at hw
     exact wordA_mem' (K := Subgroup.closure {permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData1),
         permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData2)}) (m := 2) (fun _ => True)
       (fun j hj => (rep_permOfArr (hinv j hj)).1) (fun j hj => (rep_permOfArr (hinv j hj)).2)
@@ -60,7 +60,7 @@ private theorem titsPair_mem_closure :
 theorem isSimpleGroup_quasithinTits
     : IsSimpleGroup CFSG.Open.quasithinTits := by
   obtain ⟨hA, hB, -, -, hOS, hSO, hchain, horb, hprim, hA2, hA1, hB3, hB1, hab13, hab1⟩ :=
-    titsPair_check
+    CertificateChecks.Batch8077.titsPair_check_0
   have hrA := (rep_permOfArr hA).1
   have hrB := (rep_permOfArr hB).1
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
@@ -91,7 +91,7 @@ theorem isSimpleGroup_quasithinTits
       exact titsPair_mem_closure.2
   have hcard' : Nat.card (Subgroup.closure {g | ∃ k < titsPairO.size,
       permOfArr 1755 titsPairO[k]! = g}) = 17971200 := by
-    have := card_closure_permOfArr_of_rawChainOK (n := 1755) (by norm_num) (O := titsPairO)
+    have := EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 1755) (by norm_num) (O := titsPairO)
       (S := titsPairStrong) (W := titsPairRawWords) (by decide) (chunks := 4) (by norm_num)
       hOS hSO hchain
     rw [horb] at this
@@ -102,7 +102,7 @@ theorem isSimpleGroup_quasithinTits
       permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData2)}) := by
     rw [← heq]
     exact hJ'
-  obtain ⟨hp1, hp2, -⟩ := titsChain_check
+  obtain ⟨hp1, hp2, -⟩ := Certificates.certificate8071
   exact (unitsClosurePairEquiv _ _ _ _ (coe_permOfArr_titsArray CFSG.Open.quasithinTitsData1 hp1)
     (coe_permOfArr_titsArray CFSG.Open.quasithinTitsData2 hp2)).isSimpleGroup
 

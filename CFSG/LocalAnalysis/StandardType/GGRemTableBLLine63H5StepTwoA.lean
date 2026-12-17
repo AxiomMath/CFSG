@@ -33,7 +33,7 @@ theorem ggLAut_eq_projConj_of_actsAs {G : Type} [Group G] {L : Subgroup G}
   have h1 : (LargeEvenProjMk (unitarySU 2 n K 6) s) =
       θ ((⟨φ s, hφL s⟩ : ↥L) : L ⧸ Subgroup.center L) := (hψ s (hφL s)).symm
   have h2 : ((L.normalizerMonoidHom ⟨b, hb⟩ ⟨φ s, hφL s⟩ : ↥L) : G) = φ (conjN M hMN' s) := by
-    rw [normalizerMonoidHom_coe]
+    rw [nmh_coe]
     exact hact s
   have h3 : (L.normalizerMonoidHom ⟨b, hb⟩ ⟨φ s, hφL s⟩ : ↥L) =
       ⟨φ (conjN M hMN' s), hφL _⟩ := Subtype.ext h2

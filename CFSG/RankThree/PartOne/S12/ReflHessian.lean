@@ -86,7 +86,7 @@ theorem hessian_relations [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (h3 : (3 
   have hs : ∀ x, T₁.symm x = T₁ x := fun x => by
     rw [LinearEquiv.symm_apply_eq]
     exact (hinv x).symm
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hs, d₁.apply, map_sub, map_smul,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hs, d₁.apply, map_sub, map_smul,
     smul_eq_mul] at e
   refine ⟨e12, e13, e23, ?_⟩
   linear_combination (-1 : K) * e + e23 + (φ₃ r₁ * φ₁ r₃) * e12 + e13

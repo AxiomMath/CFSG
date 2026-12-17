@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.CTIB.DistThreeProduct
 public import CFSG.Monster.B.CTIB.Component
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -18,9 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 section Swap
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_centralizer_iff {d g : G} : g ∈ Subgroup.centralizer {d} ↔ g * d * g⁻¹ = d := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
 
 theorem conj_mem_centralizer_pair_iff {c e g : G} :
     g ∈ Subgroup.centralizer {c, e} ↔ g * c * g⁻¹ = c ∧ g * e * g⁻¹ = e := by
@@ -51,18 +49,6 @@ theorem image_conj_pair_eq_iff {c e g : G} (hne : c ≠ e) :
     · rw [h1, h2, Set.pair_comm]
 
 end Swap
-
-theorem le_of_isPerfect_of_card_quotient {C : Type*} [Group C] [Finite C] {F K : Subgroup C}
-    [F.Normal] {n : ℕ} (hq : Nat.card (C ⧸ F) = 2 ^ n) (hK : Group.IsPerfect K) : K ≤ F := by
-  have hp : IsPGroup 2 (C ⧸ F) := IsPGroup.of_card hq
-  have : Group.IsNilpotent (C ⧸ F) := hp.isNilpotent
-  have hmap : Group.IsPerfect (K.map (QuotientGroup.mk' F)) := Group.IsPerfect.map _
-  by_contra hnot
-  have hne : K.map (QuotientGroup.mk' F) ≠ ⊥ := by
-    rw [Ne, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    exact hnot
-  have : Nontrivial (K.map (QuotientGroup.mk' F)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-  exact Group.IsPerfect.not_isSolvable (K.map (QuotientGroup.mk' F)) inferInstance
 
 theorem unique_component_of_normal_quasisimple {C : Type*} [Group C] [Finite C] {F : Subgroup C}
     [hn : F.Normal] {n : ℕ} (hq : Nat.card (C ⧸ F) = 2 ^ n) (hF : CFSG.IsQuasisimple F) :
@@ -118,8 +104,8 @@ theorem mem_centralizer_mul_iff
       (g * clabelS v * g⁻¹ = clabelS w ∧ g * clabelS w * g⁻¹ = clabelS v) := by
   have hLvw := hL v w hvw
   obtain ⟨-, -, hne, hce⟩ := hLvw
-  have hc2 := clabelS_mul_clabelS v
-  have he2 := clabelS_mul_clabelS w
+  have hc2 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v
+  have he2 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w
   have hdc : clabelS v * clabelS w * clabelS v = clabelS w := by
     rw [mul_assoc, hce.eq, ← mul_assoc, hc2, one_mul]
   have hde : clabelS v * clabelS w * clabelS w = clabelS v := by rw [mul_assoc, he2, mul_one]

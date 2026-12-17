@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanS10Edge
 public import CFSG.ClassicalInvolution.Phan.PhanS11Col
 public import CFSG.ClassicalInvolution.Phan.PhanS9O4Plane
 import CFSG.ClassicalInvolution.Phan.PhanP17Ell
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -27,11 +28,6 @@ theorem quad_eq_zero_of_polar_self (h2 : (2 : K) ≠ 0) {x : W7 K}
   rw [QuadraticMap.polar_self] at h
   have h' : (2 : K) * quadOdd 3 K x = 0 := by simpa [nsmul_eq_mul] using h
   exact (mul_eq_zero.mp h').resolve_left h2
-
-theorem four_ne_zero_of (h2 : (2 : K) ≠ 0) : (4 : K) ≠ 0 := by
-  have : (4 : K) = 2 * 2 := by norm_num
-  rw [this]
-  exact mul_ne_zero h2 h2
 
 theorem sixteen_ne_zero_of (h2 : (2 : K) ≠ 0) : (16 : K) ≠ 0 := by
   have : (16 : K) = 4 * 4 := by norm_num
@@ -66,7 +62,7 @@ theorem emb_P_decomp (s z : F) :
 theorem polar_perp_plSpan (h2 : (2 : K) ≠ 0) {y : W7 K}
     (h1 : polar (quadOdd 3 K) y (vXi D) = 0) (h3 : hrm D y (vXi D) = 0) :
     ∀ r ∈ plSpan F, polar (quadOdd 3 K) y (emb r) = 0 := by
-  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (theta_ne_zero D)
+  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (A0.theta_ne D)
   have h6 : polar (quadOdd 3 K) y (conjV D (vXi D)) = 0 := h3
   have ha : polar (quadOdd 3 K) y (emb (K := K) (mk7 1 0 0 1 0 0 0 : W7 F)) = 0 := by
     have h5 := congrArg (polar (quadOdd 3 K) y) (two_smul_emb_a (F := F) D)
@@ -83,10 +79,6 @@ theorem polar_perp_plSpan (h2 : (2 : K) ≠ 0) {y : W7 K}
   rintro _ ⟨⟨s, z⟩, rfl⟩
   rw [plMap_apply, emb_P_decomp, QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right,
     QuadraticMap.polar_smul_right, ha, hb]
-  simp
-
-theorem finrank_plSpan' : Module.finrank F (plSpan F) = 2 := by
-  rw [LinearMap.finrank_range_of_inj plMap_injective]
   simp
 
 theorem col7_vXi_l0 (h2 : (2 : K) ≠ 0) {a b : K} (hb : b ≠ 0) :
@@ -194,7 +186,7 @@ theorem Setup.exists_move_perpP {y : W7 (GaloisField p (2 * f))} (hy : IsFF7 D y
     polar_perp_plSpan D S.h2K (by rw [QuadraticMap.polar_comm]; exact polar_vXi_vE2 D)
       (hrm_vE2_vXi D)
   exact S.witt.move S.hodd S.h2K S.hn1 (plSpan_regular h2)
-    (by rw [finrank_plSpan']; norm_num) hy (isFF7_vE2 D S.h2K) hyP hPe
+    (by rw [finrank_plSpan]; norm_num) hy (isFF7_vE2 D S.h2K) hyP hPe
 
 theorem Setup.fixP_mem_parab {g : spinGroup (quadOdd 3 (GaloisField p f))}
     (hg : ∀ r ∈ plSpan (GaloisField p f), spinAction (quadOdd 3 (GaloisField p f)) g r = r) :

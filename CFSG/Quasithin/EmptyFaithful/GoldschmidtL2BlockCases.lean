@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockCtx
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeList
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,18 +17,6 @@ namespace L2Block
 
 variable {S : Type} [CommGroup S] [Finite S] {G L A : Subgroup (MulAut S)} {n : ℕ}
 
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {m : ℕ} (h : Nat.card K = 2 ^ m) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 ^ m := by rw [← Nat.card_eq_fintype_card, h]
-  have hm : 1 ≤ m := TypeList.one_le_of_card_eq_pow h
-  exact charP_of_card_eq_prime_pow (p := 2) (f := m) hcard
-
-theorem card_statedSp_two (K : Type) [Field K] [Finite K] :
-    Nat.card (StatedSp 2 K) =
-      Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two K
-
 namespace Ctx
 
 variable (C : Ctx G L n)
@@ -34,7 +26,7 @@ include C
 theorem case2_false (h : B42Case2 G L) : False := by
   obtain ⟨-, ⟨m, hm⟩, -⟩ := h
   obtain ⟨K, hK, hKfin, hcard, ⟨e⟩⟩ := BinaryNaturalSL.exists_equiv hm
-  have := charP_two_of_card hcard
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   let f : Matrix.SpecialLinearGroup (Fin 3) K ≃* ↥L :=
     (specialLinearGroupEquivStatedSL 3 K).trans e
   have h4 : f (GoldL2.unitri3 K) ^ 4 = 1 := by
@@ -64,14 +56,14 @@ theorem case3_false (hq : CFSG.IsQuasisimple ↥L) {A : Subgroup (MulAut S)}
     have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf (ffJ G)) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (C.le_ffJ hA)).symm hq
     obtain ⟨f⟩ := TypeList.perm_perfect_normal_equiv (n := 6) (by norm_num) π hπ _ C.hnorm
-      hq'.1.commutator_eq_top (TypeList.exists_noncomm_of_quasisimple hq')
+      hq'.1.commutator_eq_top (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq')
     have h1 : Nat.card ↥L = 360 := by
-      rw [← card_alt_six, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (C.le_ffJ hA)).toEquiv.symm,
+      rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (C.le_ffJ hA)).toEquiv.symm,
         Nat.card_congr f.toEquiv]
     exact GoldL2.sl2_card_ne_fixed C.three_le (Or.inr (Or.inl rfl)) (C.card_eq.symm.trans h1)
   · have heq : ffJ G = L := hm2 hge
     have h1 : Nat.card ↥L = Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) := by
-      rw [← card_statedSp_two, Nat.card_congr e.toEquiv, Nat.card_congr
+      rw [← LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two, Nat.card_congr e.toEquiv, Nat.card_congr
         (MulEquiv.subgroupCongr heq).toEquiv]
     rw [hcard, C.card_eq] at h1
     exact GoldL2.sl2_card_ne_sp4 C.three_le hge h1
@@ -83,14 +75,14 @@ theorem case5_false (hq : CFSG.IsQuasisimple ↥L) {A : Subgroup (MulAut S)}
   have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf (ffJ G)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (C.le_ffJ hA)).symm hq
   obtain ⟨f⟩ := TypeList.perm_perfect_normal_equiv hm5 π hπ.1 _ C.hnorm hq'.1.commutator_eq_top
-    (TypeList.exists_noncomm_of_quasisimple hq')
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq')
   have h1 : Nat.card ↥L = Nat.card (alternatingGroup (Fin m)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (C.le_ffJ hA)).toEquiv.symm,
       Nat.card_congr f.toEquiv]
   rcases hm with rfl | rfl
-  · rw [card_alt_five] at h1
+  · rw [card_alternatingGroup_fin_five] at h1
     exact GoldL2.sl2_card_ne_fixed C.three_le (Or.inl rfl) (C.card_eq.symm.trans h1)
-  · rw [card_alt_seven] at h1
+  · rw [card_alt7] at h1
     exact GoldL2.sl2_card_ne_fixed C.three_le (Or.inr (Or.inr (Or.inl rfl)))
       (C.card_eq.symm.trans h1)
 
@@ -102,7 +94,7 @@ theorem case6_false (h : B42Case6 G L A) : False := by
   obtain ⟨e⟩ := exists_mulEquiv_of_surjective_of_simple
     (Γ := alternatingGroup (Fin 6)) (H := ↥L) π hπ.1
   have h1 := Nat.card_congr e.toEquiv
-  rw [card_alt_six] at h1
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   exact GoldL2.sl2_card_ne_fixed C.three_le (Or.inr (Or.inl rfl)) (C.card_eq.symm.trans h1.symm)
 
 theorem case7_false (h : B42Case7 G L A) : False := by
@@ -113,7 +105,7 @@ theorem case7_false (h : B42Case7 G L A) : False := by
   obtain ⟨e⟩ := exists_mulEquiv_of_surjective_of_simple
     (Γ := alternatingGroup (Fin 7)) (H := ↥L) π hπ.1
   have h1 := Nat.card_congr e.toEquiv
-  rw [card_alt_seven] at h1
+  rw [card_alt7] at h1
   exact GoldL2.sl2_card_ne_fixed C.three_le (Or.inr (Or.inr (Or.inl rfl)))
     (C.card_eq.symm.trans h1.symm)
 
@@ -165,10 +157,10 @@ theorem case_sl_false {m : ℕ} (hm : m = 4 ∨ m = 5) (π : ↥(StatedSL m (ZMo
     rw [← Nat.card_congr e.toEquiv,
       Nat.card_congr (specialLinearGroupEquivStatedSL m (ZMod 2)).toEquiv]
   rcases hm with rfl | rfl
-  · rw [card_sl4] at h1
+  · rw [card_SL_four_two] at h1
     exact GoldL2.sl2_card_ne_fixed C.three_le (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
       (C.card_eq.symm.trans h1)
-  · rw [card_sl5] at h1
+  · rw [card_sl_five_zmod_two] at h1
     exact GoldL2.sl2_card_ne_fixed C.three_le (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
       (C.card_eq.symm.trans h1)
 

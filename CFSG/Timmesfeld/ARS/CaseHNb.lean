@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseHA
 public import CFSG.Timmesfeld.ARS.CaseHTF
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -172,7 +174,7 @@ theorem T_add_left (s s' r : E) : c.T (s + s') r = c.T s r + c.T s' r := by
   have hc : Commute (c.x1 s) ⁅c.x1 s', c.x3 r⁆ :=
     (positive_relations S.hyp S.hH S.hT S.hA S.h3 S.hA₀ S.hP S.hP' S.hPP').2.1 _ (c.x1_mem s) _
       (c.comm13_mem s' r)
-  rw [c.x2_add, c.x2_T, c.x2_T, c.x2_T, c.x1_add, Plane.commutatorElement_mul_left_of_commute hc]
+  rw [c.x2_add, c.x2_T, c.x2_T, c.x2_T, c.x1_add, Quasithin.F112R.St84.commutatorElement_mul_left_eq hc]
   exact (S.hyp.root.commuting_self S.hP'.2.1 _ (c.comm13_mem s' r) _ (c.comm13_mem s r)).eq
 
 theorem T_beta [Finite F] (e : F →+* E) (he : ∀ s u, c.c5 s u = c.c5 (e u * s) 1) (s r : E) :

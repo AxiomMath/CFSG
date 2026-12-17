@@ -24,14 +24,7 @@ omit [Finite G] in
 private theorem zetaRel_iff {m z : G} :
     ZetaRel Q Z x m z ↔ z ∈ Z ∧ ∃ q ∈ Q, m * x * m⁻¹ = q * x * q⁻¹ * z := Iff.rfl
 
-omit [Finite G] in
-private theorem H0_conj_Z {a : G} (ha : a ∈ H0 M Z) {z : G} (hz : z ∈ Z) :
-    a * z * a⁻¹ = z := by
-  have hc : z * a = a * z := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp ha).2 z hz
-  rw [← hc]
-  group
-
-private theorem x_mul_Z_comm (hs : Sit M Q Z X x) {z : G} (hz : z ∈ Z) : x * z = z * x :=
+public theorem x_mul_Z_comm (hs : Sit M Q Z X x) {z : G} (hz : z ∈ Z) : x * z = z * x :=
   mul_inv_eq_iff_eq_mul.mp (hs.x_cent (smith_1_12 hs) z hz)
 
 theorem zetaRel_of_piComm (hs : Sit M Q Z X x) (Tx : XAct M₀ x) {u : G} (_hu0 : u ∈ H0 M Z)
@@ -59,7 +52,7 @@ theorem zetaRel_mul (hs : Sit M Q Z X x) {a b za zb : G} (ha0 : a ∈ H0 M Z) (_
   have hr : a * q' * a⁻¹ ∈ Q := conj_mem_Q hs.hyp haM hq'
   have hcom : za * (a * q' * a⁻¹)⁻¹ = (a * q' * a⁻¹)⁻¹ * za :=
     Z_central hs.hyp hzaZ (Q.inv_mem hr)
-  have hzbc : a * zb * a⁻¹ = zb := H0_conj_Z ha0 hzbZ
+  have hzbc : a * zb * a⁻¹ = zb := Stroth80.n12l3_conj_eq_of_H0 ha0 hzbZ
   refine zetaRel_iff.mpr ⟨Z.mul_mem hzaZ hzbZ, a * q' * a⁻¹ * q, Q.mul_mem hr hq, ?_⟩
   calc (a * b) * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by group
     _ = a * (q' * x * q'⁻¹ * zb) * a⁻¹ := by rw [hB]
@@ -83,7 +76,7 @@ theorem zetaRel_inv (hs : Sit M Q Z X x) {a za : G} (ha0 : a ∈ H0 M Z)
     rw [mul_assoc, hzq]
     group
   have hza_a : za * a = a * za := by
-    calc za * a = (a * za * a⁻¹) * a := by rw [H0_conj_Z ha0 hzaZ]
+    calc za * a = (a * za * a⁻¹) * a := by rw [Stroth80.n12l3_conj_eq_of_H0 ha0 hzaZ]
       _ = a * za := by group
   have hkey : a⁻¹ * q⁻¹ * a * x * (a⁻¹ * q⁻¹ * a)⁻¹ = a⁻¹ * x * a * za := by
     calc a⁻¹ * q⁻¹ * a * x * (a⁻¹ * q⁻¹ * a)⁻¹ = a⁻¹ * q⁻¹ * (a * x * a⁻¹) * q * a := by
@@ -257,7 +250,7 @@ theorem caseI_D_bot (hD : GlobalModelData M Q Z γ M₀) (hs : Sit M Q Z X x) (T
     have hzZ : d⁻¹ * w ∈ Z := by
       rw [← M₀.π_ker _ hzQ, M₀.π_mul _ (Q.inv_mem hdQ) w hw, Tim79.QuadModel.pi_inv M₀ hdQ,
         hwd, neg_add_cancel]
-    have hcen : u * (d⁻¹ * w) * u⁻¹ = d⁻¹ * w := H0_conj_Z (hU0 u hu) hzZ
+    have hcen : u * (d⁻¹ * w) * u⁻¹ = d⁻¹ * w := Stroth80.n12l3_conj_eq_of_H0 (hU0 u hu) hzZ
     have hudQ : u * d * u⁻¹ ∈ Q :=
       conj_mem_Q hs.hyp (Subgroup.mem_inf.mp (hU0 u hu)).1 hdQ
     have e : u * w * u⁻¹ = (u * d * u⁻¹) * (d⁻¹ * w) := by

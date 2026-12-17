@@ -32,11 +32,9 @@ theorem t0Check_parts :
     · exact Or.inl h
     · exact Or.inr h
 
-theorem validN_tG : ∀ g ∈ tG, ValidN 12 g := fun g hg => validB_iff.mp (t0Check_parts.2.2.2.1 g hg)
-
 theorem mem_T0_iff' (u : GL (Fin 12) (ZMod 2)) :
     u ∈ T0 ↔ colsN (u : Matrix (Fin 12) (Fin 12) (ZMod 2)) ∈ t0L := by
-  refine mem_genSubN_iff tG t0L validN_tG tG_unit (fun x hx => ?_) t0Check_parts.2.2.1
+  refine mem_genSubN_iff tG t0L CFSG.Quasithin.H.Mathieu.H12Cert.tG_validN tG_unit (fun x hx => ?_) t0Check_parts.2.2.1
     t0Check_parts.2.1 u
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hx
   exact ⟨p.2, (t0Check_parts.1 p hp).symm⟩

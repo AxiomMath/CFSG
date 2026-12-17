@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Defs
 public import CFSG.LieType.Universal.SpinOmega.CommutatorEquiv
 public import CFSG.RankThree.PartOne.KC.OrthogonalPlanePermutations
 import CFSG.Mathlib.LinearAlgebra.QuadraticForm.OrthogonalSum
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem d5Tau_add_sigma : d5Tau E + unitaryInvolution K 2 f (d5Tau E) = 1 :=
     (0, d5PlaneVec 0 1 (d5Tau E * unitaryInvolution K 2 f (d5Tau E)) (d5Tau E ^ 2)),
     ((0, 1), 0)]
 
-private theorem d5Tau_sigma :
+public theorem d5Tau_sigma :
     unitaryInvolution K 2 f (d5Tau E) = 1 + d5Tau E := by
   have h := d5Tau_add_sigma E
   rw [← CharTwo.sub_eq_add]
@@ -313,7 +314,7 @@ private noncomputable def d5HypFrame : HypFrame (normHypForm E 4) 5 where
     cases s <;> simp [polar_d5FrameVecE_F_self, polar_d5FrameVecF_E_self]
   exists_aux i j := by
     obtain ⟨k, hki, hkj⟩ :=
-      CFSG.LieType.Universal.Spin.exists_ne_and_ne (by norm_num : 3 ≤ 5) i j
+      exists_ne_ne (by norm_num : 3 ≤ 5) i j
     refine ⟨d5FrameVecE E k + d5FrameVecF E k, ?_, fun s => ⟨?_, ?_⟩⟩
     · have h : normHypForm E 4 (d5FrameVecE E k + d5FrameVecF E k) = 1 := by
         rw [QuadraticMap.map_add (normHypForm E 4), d5_E_Q, d5_F_Q,
@@ -610,15 +611,9 @@ private theorem d5_H2f_mem :
   rw [← hf, hypH2]
   exact Submodule.subset_span (by right; rfl)
 
-private theorem d5_sigma_tau :
-    unitaryInvolution K 2 f (d5Tau E) = 1 + d5Tau E := by
-  have h1 : unitaryInvolution K 2 f (d5Tau E) = 1 - d5Tau E := by
-    linear_combination d5Tau_add_sigma E
-  rw [h1, CharTwo.sub_eq_add]
-
 private theorem d5_tau_mul_sigma_tau :
     d5Tau E * unitaryInvolution K 2 f (d5Tau E) = d5Tau E + d5Tau E ^ 2 := by
-  rw [d5_sigma_tau E]
+  rw [d5Tau_sigma E]
   ring
 
 private theorem d5Tau_add_iterate :
@@ -633,14 +628,14 @@ private theorem d5_add_smul_tau_fixed (x : K) (b : F)
     (hb : algebraMap F K b = x + unitaryInvolution K 2 f x) :
     unitaryInvolution K 2 f (x + algebraMap F K b * d5Tau E) =
       x + algebraMap F K b * d5Tau E := by
-  rw [map_add, map_mul, E.fix, d5_sigma_tau E]
+  rw [map_add, map_mul, E.fix, d5Tau_sigma E]
   have hbx : unitaryInvolution K 2 f x = x + algebraMap F K b := by
     rw [hb, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
   rw [hbx, mul_add, mul_one, add_assoc,
     ← add_assoc (algebraMap F K b) (algebraMap F K b) (algebraMap F K b * d5Tau E),
     CharTwo.add_self_eq_zero, zero_add]
 
-private theorem d5_exists_decomp (x : K) :
+public theorem d5_exists_decomp (x : K) :
     ∃ a b : F, x = algebraMap F K a + algebraMap F K b * d5Tau E := by
   obtain ⟨b, hb⟩ := CFSG.ClassicalInvolution.PhanDn.exists_trace_eq E x
   obtain ⟨a, ha⟩ := E.exists_of_fix (x + algebraMap F K b * d5Tau E)

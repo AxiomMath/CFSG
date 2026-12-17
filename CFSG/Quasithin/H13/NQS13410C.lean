@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.NQS1342
 public import CFSG.Quasithin.H13.U3S1344A
 public import CFSG.Quasithin.H13.A6Set14
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -47,9 +52,9 @@ theorem mem_L_of_orderOf_three (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       have := Nat.card_congr e5.toEquiv
       rw [h60] at this
       omega
-    · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+    · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
       have := Nat.card_congr e3.toEquiv
-      rw [HSType.card_SL_three_two] at this
+      rw [E9P2.FinL3.card_sl3] at this
       omega
   · rw [h]
     exact subset_closure ⟨hx, hx3⟩
@@ -78,9 +83,9 @@ theorem mem_L_of_pow_three (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       have := Nat.card_congr e5.toEquiv
       rw [h60] at this
       omega
-    · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+    · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
       have := Nat.card_congr e3.toEquiv
-      rw [HSType.card_SL_three_two] at this
+      rw [E9P2.FinL3.card_sl3] at this
       omega
   · exfalso
     rw [hcen, Subgroup.card_bot] at hz
@@ -99,7 +104,7 @@ theorem mem_L1_of_pow_three (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
   have hxN : x ∈ normalizer (fsuV1 T V : Set G) :=
     centralizer_le_normalizer _ (centralizer_le (SetLike.coe_subset_coe.mpr
       (inf_le_right : fsuV1 T V ≤ quasithinOmegaOneCenter T)) hxZ)
-  exact U3.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, hxN⟩) (Odd.pow (by decide : Odd 3)) hxk
+  exact A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, hxN⟩) (Odd.pow (by decide : Odd 3)) hxk
 
 theorem mem_L1_of_orderOf_three (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
     (S : A6.Setting134 G T L V) {x : G}
@@ -113,7 +118,7 @@ theorem mem_L1_of_orderOf_three (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
   have hxN : x ∈ normalizer (fsuV1 T V : Set G) :=
     centralizer_le_normalizer _ (centralizer_le (SetLike.coe_subset_coe.mpr
       (inf_le_right : fsuV1 T V ≤ quasithinOmegaOneCenter T)) hxZ)
-  exact U3.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, hxN⟩) (by decide : Odd 3)
+  exact A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, hxN⟩) (by decide : Odd 3)
     (by rw [← hx3, pow_orderOf_eq_one])
 
 theorem isPGroup_inf_centralizer_of_a6 (S : A6.Setting134 G T L V)
@@ -131,21 +136,6 @@ theorem mem_C3_of_inA4 : ∀ a : Perm (Fin 6), U3.InA4 a → a ^ 3 = 1 → a ∈
 theorem c3_conj_pow : ∀ a ∈ S14.C3, a ≠ 1 → ∀ τ ∈ S14.C3, ∃ c ∈ S14.C3, ∃ i : Fin 3,
     τ = (c * a * c⁻¹) ^ (i : ℕ) := by
   decide +kernel
-
-omit [Finite G] in
-theorem mem_of_pow_odd_mem {Y : Subgroup G} {n : G} {s m : ℕ} (hs : n ^ 2 ^ s = 1)
-    (hm : Odd m) (hnm : n ^ m ∈ Y) : n ∈ Y := by
-  have hcop : Nat.Coprime m (2 ^ s) := Nat.Coprime.pow_right s (Nat.coprime_two_right.2 hm)
-  rcases Nat.eq_zero_or_pos s with rfl | hs0
-  · simp only [pow_zero, pow_one] at hs
-    rw [hs]
-    exact one_mem _
-  have h1 : 1 < 2 ^ s := Nat.one_lt_two_pow hs0.ne'
-  obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h1
-  have key : n ^ (m * u) = n := by
-    rw [← Nat.mod_add_div (m * u) (2 ^ s), hu, pow_add, pow_mul, hs, one_pow, mul_one, pow_one]
-  rw [← key, pow_mul]
-  exact pow_mem hnm u
 
 theorem L1_le_of_mem (S : A6.Setting134 G T L V)
     (he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6))) {X : Subgroup G}
@@ -167,14 +157,14 @@ theorem L1_le_of_mem (S : A6.Setting134 G T L V)
   have haA4 : U3.InA4 a := U3.s134_rho_L1 S hyN hyL1
   have hym' : (⟨y, hyN⟩ : ↥(normalizer (V : Set G))) ^ my = 1 :=
     Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one, hym])
-  have ha45 : a ^ 45 = 1 := U3.pow_45_of_odd' hmy (by rw [ha, ← map_pow, hym', map_one])
+  have ha45 : a ^ 45 = 1 := pow_45_of_odd hmy (by rw [ha, ← map_pow, hym', map_one])
   have ha3 : a ^ 3 = 1 := U3.cube_of_inA4 a haA4 ha45
   have ha1 : a ≠ 1 := by
     intro h
     have hyC := (U3.s134_rho_eq_one_iff S ⟨y, hyN⟩).1 h
     obtain ⟨k, hk⟩ := hP ⟨y, ⟨hL1L hyL1, hyC⟩⟩
     have hk' : y ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    have h1 : y ∈ (⊥ : Subgroup G) := mem_of_pow_odd_mem hk' hmy (by rw [hym]; exact one_mem _)
+    have h1 : y ∈ (⊥ : Subgroup G) := LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hk' hmy (by rw [hym]; exact one_mem _)
     exact hy1 (mem_bot.1 h1)
   have haC3 : a ∈ S14.C3 := mem_C3_of_inA4 a haA4 ha3
   have hlift : ∀ τ ∈ S14.C3, ∃ w ∈ Y, ∃ hw : w ∈ normalizer (V : Set G),
@@ -229,7 +219,7 @@ theorem L1_le_of_mem (S : A6.Setting134 G T L V)
     obtain ⟨s, hs⟩ := hP ⟨n, hwl⟩
     have hs' : n ^ 2 ^ s = 1 := by simpa using congrArg Subtype.val hs
     rw [hgwn]
-    exact mul_mem hw (mem_of_pow_odd_mem hs' hm hnm)
+    exact mul_mem hw (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm hnm)
   have hL1eq : oTwoRes L₁ = L₁ := S14.oTwoRes_idem _
   intro g hg
   rw [← hL1eq] at hg

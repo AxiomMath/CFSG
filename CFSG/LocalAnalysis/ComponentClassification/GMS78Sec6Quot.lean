@@ -2,6 +2,10 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -10,25 +14,10 @@ namespace CFSG.ComponentClassification.GMS78
 open Subgroup Matrix CFSG.Open
 open scoped commutatorElement
 
-theorem u3_center_SL2_eq_bot (F : Type*) [Field F] [CharP F 2] :
-    center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-    have h : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h)
-  rw [mem_bot]
-  ext i j
-  rw [← hrA, hr1]
-  simp
-
 noncomputable def u3SL2EquivPSL2 (F : Type*) [Field F] [CharP F 2] :
     Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
   QuotientGroup.quotientBot.symm.trans
-    (QuotientGroup.quotientMulEquivOfEq (u3_center_SL2_eq_bot F).symm)
+    (QuotientGroup.quotientMulEquivOfEq (center_sl_eq_bot F).symm)
 
 theorem u3_isSimpleGroup_SL2 (F : Type*) [Field F] [CharP F 2] (h4 : ∃ s : Finset F, s.card = 4) :
     IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
@@ -46,7 +35,7 @@ theorem u3_even_card_SL2 (F : Type*) [Field F] [Finite F] [CharP F 2] :
     intro h
     have h' := congrArg
       (fun y : Matrix.SpecialLinearGroup (Fin 2) F => (y : Matrix (Fin 2) (Fin 2) F) 0 1) h
-    simp [hx, Matrix.SpecialLinearGroup.transvection_coe] at h'
+    simp [hx] at h'
   have : Finite (Matrix.SpecialLinearGroup (Fin 2) F) := inferInstance
   have hord : orderOf x = 2 := orderOf_eq_prime hx2 hx1
   have h := _root_.orderOf_dvd_natCard x
@@ -163,23 +152,6 @@ noncomputable def quotCenterCongr {A B : Type*} [Group A] [Group B] (e : A ≃* 
     · intro hb
       refine ⟨e.symm b, mem_center_iff.mpr fun x => e.injective ?_, by simp⟩
       rw [map_mul, map_mul, e.apply_symm_apply, (mem_center_iff.mp hb) (e x)])
-
-theorem card_comap_of_surjective' {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (hf : Function.Surjective f) (H : Subgroup B) :
-    Nat.card (H.comap f) = Nat.card H * Nat.card f.ker := by
-  have : Finite B := Finite.of_surjective f hf
-  have h1 := (H.comap f).card_mul_index
-  have h2 := H.card_mul_index
-  have h3 : (H.comap f).index = H.index := H.index_comap_of_surjective hf
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  have h5 : Nat.card (A ⧸ f.ker) = Nat.card B :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  have hpos : 0 < (H.comap f).index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc Nat.card (H.comap f) * (H.comap f).index = Nat.card A := h1
-    _ = Nat.card B * Nat.card f.ker := by rw [h4, h5]
-    _ = Nat.card H * H.index * Nat.card f.ker := by rw [h2]
-    _ = Nat.card H * Nat.card f.ker * (H.comap f).index := by rw [h3]; ring
 
 theorem nonempty_quotCenter_commutator_equiv {M P : Type*} [Group M] [Group P] (ρ : M →* P)
     (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ center M) {A J : Subgroup P}
@@ -300,46 +272,6 @@ instance u3_standardComponentOddCore_normal (H : Type*) [Group H] :
     (standardComponentOddCore H).Normal :=
   sSup_normal _ fun _ hN => hN.1
 
-theorem le_standardComponentOddCore' {H : Type*} [Group H] {N : Subgroup H} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ standardComponentOddCore H :=
-  le_sSup ⟨hN, hodd⟩
-
-theorem u3_odd_card_sup_of_normal {H : Type*} [Group H] [Finite H] {A B : Subgroup H}
-    (hA : A.Normal) (hB : B.Normal) (hAo : Odd (Nat.card A)) (hBo : Odd (Nat.card B)) :
-    Odd (Nat.card (A ⊔ B : Subgroup H)) := by
-  have : A.Normal := hA
-  have : B.Normal := hB
-  have hindexOdd : Odd (A.relIndex (A ⊔ B)) := by
-    rw [Subgroup.relIndex_sup_left]
-    exact hBo.of_dvd_nat (A.relIndex_dvd_card B)
-  have hwithin : Nat.card (A.subgroupOf (A ⊔ B)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show A ≤ A ⊔ B from le_sup_left)).toEquiv
-  have hproduct := (A.subgroupOf (A ⊔ B)).index_mul_card
-  have hindex : (A.subgroupOf (A ⊔ B)).index = A.relIndex (A ⊔ B) := rfl
-  rw [hindex, hwithin] at hproduct
-  rw [← hproduct]
-  exact hindexOdd.mul hAo
-
-theorem odd_card_standardComponentOddCore' {H : Type*} [Group H] [Finite H] :
-    Odd (Nat.card (standardComponentOddCore H)) := by
-  classical
-  have hbot : (⊥ : Subgroup H).Normal ∧ Odd (Nat.card (⊥ : Subgroup H)) :=
-    ⟨inferInstance, by rw [card_bot]; decide⟩
-  obtain ⟨M, -, hM⟩ := Finite.exists_le_maximal (α := Subgroup H)
-    (p := fun N => N.Normal ∧ Odd (Nat.card N)) hbot
-  have hle : ∀ N : Subgroup H, N.Normal → Odd (Nat.card N) → N ≤ M := by
-    intro N hN hNo
-    have : M.Normal := hM.prop.1
-    have : N.Normal := hN
-    have hsup := u3_odd_card_sup_of_normal hM.prop.1 hN hM.prop.2 hNo
-    have heq := hM.eq_of_le ⟨inferInstance, hsup⟩ le_sup_left
-    exact heq ▸ le_sup_right
-  have hEq : standardComponentOddCore H = M :=
-    le_antisymm (sSup_le fun N hN => hle N hN.1 hN.2)
-      (le_standardComponentOddCore' hM.prop.1 hM.prop.2)
-  rw [hEq]
-  exact hM.prop.2
-
 theorem standardComponentOddCore_quot_eq_bot {H : Type*} [Group H] [Finite H] :
     standardComponentOddCore (H ⧸ standardComponentOddCore H) = ⊥ := by
   set O := standardComponentOddCore H
@@ -364,7 +296,7 @@ theorem standardComponentOddCore_quot_eq_bot {H : Type*} [Group H] [Finite H] :
         _ = Nat.card N * Nat.card O * M.index := by rw [h3]; ring
     rw [hM]
     exact hNo.mul odd_card_standardComponentOddCore'
-  have hMO : M ≤ O := le_standardComponentOddCore' hMn hMo
+  have hMO : M ≤ O := RankTwoSporadic.le_standardComponentOddCore hMn hMo
   intro x hx
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective O x
   have hy : y ∈ M := hx

@@ -225,7 +225,7 @@ theorem rank_permMat_sub_one (σ : Equiv.Perm κ) (hσ : σ * σ = 1) :
     rw [Finset.sum_congr rfl fun x _ => hterm x] at hcy
     simpa using hcy
   have hrank : A.rank = S.card := by
-    rw [Matrix.rank, Matrix.range_mulVecLin, hspan, finrank_span_eq_card hli, Fintype.card_coe]
+    rw [← Matrix.cRank_toNat_eq_rank, Matrix.cRank_toNat_eq_finrank, hspan,finrank_span_eq_card hli, Fintype.card_coe]
   have hcardS' : S'.card = S.card := by
     refine Finset.card_bij (fun x _ => σ x) ?_ ?_ ?_
     · intro x hx
@@ -375,7 +375,7 @@ theorem rank_kron_sub_one [CharP k 2] [Nonempty κ] (z : ι → Matrix κ κ k) 
 
 theorem one_le_rank_of_ne_zero {m : Type*} [Fintype m] {n : Type*} [Fintype n] [DecidableEq n]
     (N : Matrix m n k) (hN : N ≠ 0) : 1 ≤ N.rank := by
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.cRank_toNat_eq_rank, Matrix.cRank_toNat_eq_finrank]
   obtain ⟨i, j, hij⟩ : ∃ i j, N i j ≠ 0 := by
     by_contra h
     push Not at h
@@ -510,25 +510,25 @@ omit [Fintype F] in
 theorem invX_mul_self : invX F * invX F = 1 := by
   have h := uElt_mul_self (K := F) 0 0 1 0
   rw [invX]
-  simpa [uElt_zero_eq_one] using h
+  simpa [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] using h
 
 omit [Fintype F] in
 theorem invY_mul_self : invY F * invY F = 1 := by
   have h := uElt_mul_self (K := F) 0 1 0 0
   rw [invY]
-  simpa [uElt_zero_eq_one] using h
+  simpa [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] using h
 
 omit [Fintype F] in
 theorem invX_ne_one : invX F ≠ 1 := by
   intro h
-  have h1 : uElt (0 : F) 0 1 0 = uElt 0 0 0 0 := by rw [uElt_zero_eq_one]; exact h
+  have h1 : uElt (0 : F) 0 1 0 = uElt 0 0 0 0 := by rw [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]; exact h
   have := (uElt_inj h1).2.2.1
   exact one_ne_zero this
 
 omit [Fintype F] in
 theorem invY_ne_one : invY F ≠ 1 := by
   intro h
-  have h1 : uElt (0 : F) 1 0 0 = uElt 0 0 0 0 := by rw [uElt_zero_eq_one]; exact h
+  have h1 : uElt (0 : F) 1 0 0 = uElt 0 0 0 0 := by rw [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]; exact h
   have := (uElt_inj h1).2.1
   exact one_ne_zero this
 

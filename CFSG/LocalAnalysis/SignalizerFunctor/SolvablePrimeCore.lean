@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.FixedGrowth
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableFitting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -105,17 +106,6 @@ theorem solvable_abelian_sylow_normalizer_factorization [Group.IsSolvable GroupT
   rw [← factorization, ← core_eq]
   exact sup_le le_sup_right (sup_le le_sup_left (Subgroup.le_normalizer.trans le_sup_right))
 
-omit [Finite GroupType] in
-theorem commutator_le_of_normalizing (target actor : Subgroup GroupType)
-    (normalized : actor ≤ Subgroup.normalizer (target : Set GroupType)) : ⁅target, actor⁆ ≤ target := by
-  apply Subgroup.commutator_le.mpr
-  intro element member actorElement actor_member
-  change element * actorElement * element⁻¹ * actorElement⁻¹ ∈ target
-  have conjugated := Subgroup.le_normalizer_iff.mp normalized actorElement actor_member element⁻¹
-    (target.inv_mem member)
-  have product := target.mul_mem member conjugated
-  simpa only [mul_assoc] using product
-
 theorem solvable_sylow_normalized_complement_le_core [Group.IsSolvable GroupType]
     (prime : ℕ) (prime_prime : prime.Prime) (sylow : Sylow prime GroupType)
     (target : Subgroup GroupType) (coprime : Nat.Coprime prime (Nat.card target))
@@ -146,7 +136,7 @@ theorem solvable_sylow_normalized_complement_le_core [Group.IsSolvable GroupType
   have commutator_bot : ⁅image, core⁆ = ⊥ := by
     apply le_bot_iff.mp
     rw [← intersection_bot]
-    exact le_inf (commutator_le_of_normalizing image core core_normalizes) (Subgroup.commutator_le_right _ _)
+    exact le_inf (commutator_le_of_normalized image core core_normalizes) (Subgroup.commutator_le_right _ _)
   have image_le : image ≤ core :=
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mp commutator_bot).trans
       (solvable_complement_core_quotient_characteristic_prime prime prime_prime)

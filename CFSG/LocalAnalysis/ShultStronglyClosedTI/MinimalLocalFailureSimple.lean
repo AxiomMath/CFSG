@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureIndexT
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureOddCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNormalStabilizer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionIndexTwo
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 

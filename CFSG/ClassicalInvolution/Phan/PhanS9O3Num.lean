@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,30 +20,6 @@ theorem exists_nonsquare_of_two_ne_zero {K : Type*} [Field K] [Finite K] (h2 : (
     have := (ringChar.spec K 2).2 (by rw [h])
     exact_mod_cast this
   exact FiniteField.exists_nonsquare hring
-
-theorem card_range_eq_of_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) : Nat.card f.range = Nat.card G :=
-  (Nat.card_congr (MonoidHom.ofInjective hf).toEquiv).symm
-
-theorem card_specialLinear_two {F : Type*} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card F with hq
-  have hq1 : 1 ≤ q := Nat.card_pos
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [h1, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring,
-    Nat.mul_div_cancel _ (by
-      rcases Nat.lt_or_ge q 2 with h | h
-      · have : 2 ≤ q := by
-          have := Fintype.one_lt_card (α := F)
-          rw [← Nat.card_eq_fintype_card] at this
-          omega
-        omega
-      · omega)]
 
 theorem card_orthogonalGroup_quadOdd_two {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadOdd 2 F)) =

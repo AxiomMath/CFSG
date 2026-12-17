@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvablePrimeCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem solvable_abelian_sylow_complement_commutator_le_core
   have image_le : (⁅target, actor⁆ : Subgroup GroupType).map projection ≤ core := by
     rw [Subgroup.map_commutator]
     exact (Subgroup.commutator_mono le_rfl actor_image_le).trans (Subgroup.commutator_le_right _ _)
-  have commutator_le : ⁅target, actor⁆ ≤ target := commutator_le_of_normalizing target actor normalized
+  have commutator_le : ⁅target, actor⁆ ≤ target := commutator_le_of_normalized target actor normalized
   have image_coprime : Nat.Coprime prime (Nat.card ((⁅target, actor⁆ : Subgroup GroupType).map projection)) :=
     (coprime.of_dvd_right (Subgroup.card_dvd_of_le commutator_le)).of_dvd_right
       (Subgroup.card_map_dvd _ projection)

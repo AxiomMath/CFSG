@@ -69,19 +69,9 @@ theorem q2cFCo_isCut_012 : IsCut 2 [0, 1, 2] := by
   have hi' : i < 2 := by simp only [List.length_cons, List.length_nil] at hi; omega
   interval_cases i <;> decide
 
-theorem q2cFCo_isCut_02 : IsCut 2 [0, 2] := by
-  refine ⟨rfl, rfl, fun i hi => ?_⟩
-  have hi' : i < 1 := by simp only [List.length_cons, List.length_nil] at hi; omega
-  interval_cases i; decide
-
 theorem q2cFCo_isCut_0123 : IsCut 3 [0, 1, 2, 3] := by
   refine ⟨rfl, rfl, fun i hi => ?_⟩
   have hi' : i < 3 := by simp only [List.length_cons, List.length_nil] at hi; omega
-  interval_cases i <;> decide
-
-theorem q2cFCo_isCut_013 : IsCut 3 [0, 1, 3] := by
-  refine ⟨rfl, rfl, fun i hi => ?_⟩
-  have hi' : i < 2 := by simp only [List.length_cons, List.length_nil] at hi; omega
   interval_cases i <;> decide
 
 theorem q2cFCo_isCut_03 : IsCut 3 [0, 3] := by
@@ -104,11 +94,6 @@ theorem q2cFCo_isCut_0134 : IsCut 4 [0, 1, 3, 4] := by
   have hi' : i < 3 := by simp only [List.length_cons, List.length_nil] at hi; omega
   interval_cases i <;> decide
 
-theorem q2cFCo_isCut_024 : IsCut 4 [0, 2, 4] := by
-  refine ⟨rfl, rfl, fun i hi => ?_⟩
-  have hi' : i < 2 := by simp only [List.length_cons, List.length_nil] at hi; omega
-  interval_cases i <;> decide
-
 theorem q2cFCo_isCut_014 : IsCut 4 [0, 1, 4] := by
   refine ⟨rfl, rfl, fun i hi => ?_⟩
   have hi' : i < 2 := by simp only [List.length_cons, List.length_nil] at hi; omega
@@ -126,32 +111,6 @@ private theorem q2cFCo_flagPsi'_eq (hK : Nat.card K = (2 ^ f) ^ 2) {n : ℕ} {d 
   unfold flagPsi'
   rw [dite_eq_left hd]
 
-private theorem q2cFCo_prod_isGallery_inl {I J : Type} {C D : Type}
-    {X : ChamberSystem I C} {Y : ChamberSystem J D} {x : C × D} {γ : List (I × C)}
-    (hγ : X.IsGallery x.1 γ) :
-    (X.prod Y).IsGallery x (γ.map fun p => ((Sum.inl p.1 : I ⊕ J), (p.2, x.2))) ∧
-      galleryEnd x (γ.map fun p => ((Sum.inl p.1 : I ⊕ J), (p.2, x.2))) =
-        (galleryEnd x.1 γ, x.2) := by
-  induction γ generalizing x with
-  | nil => exact ⟨trivial, rfl⟩
-  | cons p γ ih =>
-    obtain ⟨h1, h2⟩ := hγ
-    obtain ⟨ihg, ihe⟩ := ih (x := (p.2, x.2)) h2
-    exact ⟨⟨⟨h1, rfl⟩, ihg⟩, by simpa using ihe⟩
-
-private theorem q2cFCo_prod_isGallery_inr {I J : Type} {C D : Type}
-    {X : ChamberSystem I C} {Y : ChamberSystem J D} {x : C × D} {γ : List (J × D)}
-    (hγ : Y.IsGallery x.2 γ) :
-    (X.prod Y).IsGallery x (γ.map fun p => ((Sum.inr p.1 : I ⊕ J), (x.1, p.2))) ∧
-      galleryEnd x (γ.map fun p => ((Sum.inr p.1 : I ⊕ J), (x.1, p.2))) =
-        (x.1, galleryEnd x.2 γ) := by
-  induction γ generalizing x with
-  | nil => exact ⟨trivial, rfl⟩
-  | cons p γ ih =>
-    obtain ⟨h1, h2⟩ := hγ
-    obtain ⟨ihg, ihe⟩ := ih (x := (x.1, p.2)) h2
-    exact ⟨⟨⟨rfl, h1⟩, ihg⟩, by simpa using ihe⟩
-
 theorem q2cFCo_prod_connected {I J : Type} {C D : Type}
     {X : ChamberSystem I C} {Y : ChamberSystem J D} (hX : X.Connected) (hY : Y.Connected) :
     (X.prod Y).Connected := by
@@ -161,30 +120,11 @@ theorem q2cFCo_prod_connected {I J : Type} {C D : Type}
   refine ⟨α.map (fun p => (Sum.inl p.1, (p.2, a.2))) ++
       β.map (fun p => (Sum.inr p.1, (b.1, p.2))), ?_, ?_⟩
   · refine (ChamberSystem.isGallery_append (X := X.prod Y) a _ _).mpr
-      ⟨(q2cFCo_prod_isGallery_inl (X := X) (Y := Y) hα).1, ?_⟩
-    rw [(q2cFCo_prod_isGallery_inl (X := X) (Y := Y) hα).2, heα]
-    exact (q2cFCo_prod_isGallery_inr (X := X) (Y := Y) (x := (b.1, a.2)) hβ).1
-  · rw [galleryEnd_append, (q2cFCo_prod_isGallery_inl (X := X) (Y := Y) hα).2, heα,
-      (q2cFCo_prod_isGallery_inr (X := X) (Y := Y) (x := (b.1, a.2)) hβ).2, heβ]
-
-theorem q2cFCo_flagSg_stdFlag (hK : Nat.card K = (2 ^ f) ^ 2) (n : ℕ) :
-    flagSg hK (stdFlag K n) = stdFlag K n := by
-  apply FlagK.ext
-  intro j
-  rw [flagSg_E]
-  exact sgS_Vsub j
-
-omit [Finite K] [CharP K 2] in
-theorem q2cFCo_adj_flagSys_one (x y : FlagK K 2) (i : Fin 1) :
-    (flagSys K 1).adj i x y := by
-  intro j hj
-  have hi : i.val = 0 := Nat.lt_one_iff.mp i.isLt
-  have hj' : j ≠ 1 := by simpa [hi] using hj
-  rcases lt_or_ge j 2 with h | h
-  · interval_cases j
-    · rw [FlagK.E_zero, FlagK.E_zero]
-    · exact absurd rfl hj'
-  · rw [x.top j h, y.top j h]
+      ⟨(p9uFL_prod_isGallery_inl (X := X) (Y := Y) hα).1, ?_⟩
+    rw [(p9uFL_prod_isGallery_inl (X := X) (Y := Y) hα).2, heα]
+    exact (p9uFL_prod_isGallery_inr (X := X) (Y := Y) (x := (b.1, a.2)) hβ).1
+  · rw [galleryEnd_append, (p9uFL_prod_isGallery_inl (X := X) (Y := Y) hα).2, heα,
+      (p9uFL_prod_isGallery_inr (X := X) (Y := Y) (x := (b.1, a.2)) hβ).2, heβ]
 
 omit [Finite K] [CharP K 2] in
 theorem q2cFCo_adj_refSet_013 (x y : FlagK K 3) (hx : x ∈ refSet K 3 [0, 1, 3])

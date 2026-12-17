@@ -22,7 +22,7 @@ theorem cnMul {a b : ℕ} (ha : Cn a) (hb : Cn b) : Cn (mulK a b) :=
 
 theorem comp_eqK {a b : ℕ} (ha : Cn a) (hb : Cn b) :
     comp 42 (unpack 42 6 a) (unpack 42 6 b) = unpack 42 6 (mulK a b) :=
-  comp_unpack' ha hb
+  CFSG.KD.LQT.HO.comp_unp ha hb
 
 theorem comT_eq {a b : ℕ} (ha : Cn a) (hb : Cn b) :
     comT (unpack 42 6 a) (unpack 42 6 b) = comK a b := by
@@ -35,11 +35,6 @@ theorem r4_eqK : r₄T () = unpack 42 6 (vK 2) ∧ Cn (vK 2) := by
   rw [e, gT4.1, gT5.1, comp_eqK gT4.2 gT5.2]
   exact ⟨rfl, cnMul gT4.2 gT5.2⟩
 
-theorem not_true' {x : Bool} (h : (!x) = true) : x = false := by
-  cases x
-  · rfl
-  · exact absurd h (by decide)
-
 theorem q8_of {p m₁ m₂ : ℕ} (hp : Cn p) (h : q8PairT (unpack 42 6 p) m₁ m₂ = true) :
     q8K p m₁ m₂ = true := by
   obtain ⟨e1, c1⟩ := tgT_eq m₁
@@ -50,22 +45,22 @@ theorem q8_of {p m₁ m₂ : ℕ} (hp : Cn p) (h : q8PairT (unpack 42 6 p) m₁ 
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   unfold q8K
-  exact andB_iff.2 ⟨h1, andB_iff.2 ⟨h2, andB_iff.2 ⟨notB_iff.2 (not_true' h3),
-    andB_iff.2 ⟨h4, notB_iff.2 (not_true' h5)⟩⟩⟩⟩
+  exact SortTree.andB_true_iff.2 ⟨h1, SortTree.andB_true_iff.2 ⟨h2, SortTree.andB_true_iff.2 ⟨U45.notB45.2 (Bool.eq_false_of_not_eq_true' h3),
+    SortTree.andB_true_iff.2 ⟨h4, U45.notB45.2 (Bool.eq_false_of_not_eq_true' h5)⟩⟩⟩⟩
 
 theorem sigmaCase_of {p : ℕ} (hp : Cn p) (h : sigK p = true) :
     sigmaCase (unpack 42 6 p) = true := by
   unfold sigK at h
   unfold sigmaCase
   rw [Bool.or_eq_true, Bool.or_eq_true]
-  rcases orB_iff.1 h with h1 | h2
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h1 | h2
   · left
     left
-    rw [notB_iff] at h1
+    rw [U45.notB45] at h1
     rw [comp_eqK hp hp, idTab42, beq_unpack (cnMul hp hp) cn_pidn]
     rw [h1]
     rfl
-  · rcases orB_iff.1 h2 with h3 | h4
+  · rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h2 with h3 | h4
     · right
       obtain ⟨m, hm, hb⟩ := List.any_eq_true.1 h3
       refine List.any_eq_true.2 ⟨m, hm, ?_⟩
@@ -75,7 +70,7 @@ theorem sigmaCase_of {p : ℕ} (hp : Cn p) (h : sigK p = true) :
       exact hb
     · left
       right
-      rw [notB_iff] at h4
+      rw [U45.notB45] at h4
       cases hq : (List.range 64).any fun m₁ => (List.range 64).any fun m₂ =>
           q8PairT (unpack 42 6 p) m₁ m₂
       · rfl
@@ -85,8 +80,8 @@ theorem sigmaCase_of {p : ℕ} (hp : Cn p) (h : sigK p = true) :
         have hk := q8_of hp hq2
         have hk' := hk
         unfold q8K at hk'
-        obtain ⟨c1, hk'⟩ := andB_iff.1 hk'
-        obtain ⟨c2, -⟩ := andB_iff.1 hk'
+        obtain ⟨c1, hk'⟩ := SortTree.andB_true_iff.1 hk'
+        obtain ⟨c2, -⟩ := SortTree.andB_true_iff.1 hk'
         have hm₁ : m₁ ∈ cK p := List.mem_filter.2 ⟨r₁, c1⟩
         have hm₂ : m₂ ∈ cK p := List.mem_filter.2 ⟨r₂, c2⟩
         have : ((cK p).any fun m₁ => (cK p).any fun m₂ => q8K p m₁ m₂) = true :=
@@ -99,7 +94,7 @@ theorem sigmaOK_k : sigmaOK = true := by
   rw [List.all_eq_true]
   intro k hk
   rw [List.mem_range] at hk
-  have hj := allN' (allN' ch6147s_k k hk)
+  have hj := CFSG.KS.allN_spec (CFSG.KS.allN_spec ch6147s_k k hk)
   obtain ⟨e, c⟩ := tgT_eq k
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
   refine ⟨?_, ?_, ?_⟩

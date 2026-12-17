@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma55
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SKuDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +78,7 @@ theorem normalizer_of_setting_ku
     have hwC : w ∈ C := mem_centralizer_singleton_iff.mpr hwu
     obtain ⟨hK₁wC, hK₁wp⟩ := GSThmB.isPComponent_conjugate_centralizer_singleton hK₁C hK₁p hwC
     by_contra hwN
-    have hne : K₁ ≠ conjugate K₁ w := fun h => hwN (mem_normalizer_of_conjugate_eq h.symm)
+    have hne : K₁ ≠ conjugate K₁ w := fun h => hwN (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h.symm)
     have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
     have hxw : x⁻¹ ∈ K₁ ⊓ conjugate K₁ w := by
       refine mem_inf.mpr ⟨inv_mem hxK₁, ⟨x, hxK₁, ?_⟩⟩
@@ -112,7 +114,7 @@ theorem normalizer_of_setting_ku
       have hle : ⁅K₁, zpowers t⁆ ≤ oddIn K₁ := by
         rw [commutator_le]
         intro k hk s hs
-        rcases eq_one_or_eq_of_mem_zpowers' ht2 hs with h | h
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hs with h | h
         · rw [h, commutatorElement_one_right]
           exact one_mem _
         · have h1 := (mem_coreActionKernel.mp htK₁').2 k⁻¹ (inv_mem hk)
@@ -127,7 +129,7 @@ theorem normalizer_of_setting_ku
       have h3 : x * x ∈ oddIn K₁ := by
         have := inv_mem h1
         rwa [mul_inv_rev, inv_inv] at this
-      exact mem_of_mul_self_mem_of_odd hxo h3
+      exact mem_of_sq_mem_of_odd hxo h3
 
 theorem isElemTwo_omegaOne_of_setting_ku
     (hS : SchreierFor Blueprint.Catalog)
@@ -177,7 +179,7 @@ theorem isElemTwo_omegaOne_of_setting_ku
   have hSp : IsPGroup 2 S := IsSylowTwoIn.isPGroup hSyl
   refine hFour G u t K₁ (omegaOne Q) hU₁ (hUtypes u t K₁ hU₁) (le_inf hFN ?_)
     (hSp.to_le (hFQ.trans inf_le_left)) (subset_closure ⟨mem_inf.mpr ⟨htS, htK⟩, ht2⟩)
-    (omegaOne_omegaOne Q).symm ?_ ((pRank_le_of_le hFQ).trans hQr)
+    (omegaOne_omegaOne Q).symm ?_ ((GH74.GLS.C3.Layer1.Back.pRank_mono' hFQ).trans hQr)
   · intro x hx
     exact mem_centralizer_singleton_iff.mpr (hZS x ((hFQ.trans inf_le_left) hx))
   · apply le_bot_iff.mp

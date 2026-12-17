@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Asc83Table.Automizer
 public import CFSG.RankThree.Asc83Table.GL23
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.RankThree.Asc83Table
 open Subgroup
 
 variable {L : Type*} [Group L]
-
-omit [Group L] in
-theorem range_pair (a b : L) : Set.range ![a, b] = {a, b} := by
-  rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-    Set.singleton_union]
 
 structure E9Basis (L : Type*) [Group L] where
   a : L
@@ -45,7 +41,7 @@ theorem vec_comm (i j : Fin 2) : Commute (E.vec i) (E.vec j) := by
   · exact Commute.refl _
 
 theorem closure_range : closure (Set.range E.vec) = E.sub := by
-  rw [range_pair]
+  rw [range_two]
 
 theorem basisProd_vec (v : Fin 2 → ZMod 3) :
     basisProd E.vec v = E.a ^ (v 0).val * E.b ^ (v 1).val := by
@@ -256,7 +252,7 @@ theorem card_closure_pair_eq_nine {x y : L} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (h
     · exact hxy
     · exact hxy.symm
     · exact Commute.refl _
-  have hrange : closure (Set.range v) = closure {x, y} := by rw [range_pair]
+  have hrange : closure (Set.range v) = closure {x, y} := by rw [range_two]
   have hdvd : Nat.card (closure (Set.range v)) ∣ 9 := by
     have := Subgroup.card_dvd_of_surjective (basisHom_surjective hv hc)
     simpa [Nat.card_eq_fintype_card] using this
@@ -287,3 +283,15 @@ theorem card_closure_pair_eq_nine {x y : L} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (h
 
 
 end CFSG.RankThree.Asc83Table
+
+end
+
+namespace CFSG.Quasithin.H13.S126C
+open CFSG.Open
+
+public theorem exists_elemAbelian_nine_of_e9Basis {G : Type*} [Group G]
+    (E : CFSG.RankThree.Asc83Table.E9Basis G) :
+    ∃ A : Subgroup G, IsElemAbelian 3 A ∧ Nat.card A = 9 :=
+  ⟨E.sub, LocalAnalysis.GLTheoremB.MovingAround.Inputs256c.isElemAbelian_closure_pair_three E.ha E.hb E.hab, E.card⟩
+
+end CFSG.Quasithin.H13.S126C

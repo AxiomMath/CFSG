@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153YSPortB
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Tail
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,7 +17,7 @@ theorem card_eq_of_rank1_data {G : Type*} [Group G] [Finite G] {Q U D Z : Subgro
     (hUZ : Nat.card U = Nat.card Z * q ^ 2) : Nat.card Q = q ^ 2 * Nat.card D := by
   have h1 : Nat.card Q * Nat.card Z = Nat.card U * Nat.card D := by
     have := C5.card_sup_mul_card_inf_of_le_normalizer (A := U) (B := D)
-      (C5.le_normalizer_of_commute hDc)
+      (shift_le_normalizer_of_comm hDc)
     rw [← hQ, hUD] at this
     exact this
   have hz : 0 < Nat.card Z := Nat.card_pos
@@ -46,7 +49,7 @@ theorem single_card_data (hN : NaturalModuleStructure)
   obtain ⟨-, -, -, -, -, -, -, -, o8', -, -, -⟩ := hmain x₀⁻¹ (inv_mem hx₀) hxinvS
   set Q := baum S ⊓ centralizer (blockU L : Set G) with hQdef
   set D := Q ⊓ centralizer (L : Set G) with hDdef
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hUQ : blockU L ≤ Q := by
     rw [o1]
     exact le_sup_left

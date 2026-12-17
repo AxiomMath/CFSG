@@ -6,7 +6,6 @@ import CFSG.Open.StatedDefs
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeChevTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
@@ -27,12 +26,12 @@ public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import Certificates.Certificate43
 import CFSG.LieType.Multipliers.U42Bridge
-import Certificates.Certificate10010
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,13 +44,6 @@ namespace KlingenSylowFive
 section Exponent
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem matrix_pow_card_eq_zero {K ι : Type*} [Field K] [Fintype ι] [DecidableEq ι]
-    {N : Matrix ι ι K} (hN : IsNilpotent N) : N ^ Fintype.card ι = 0 := by
-  have h := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN
-  have h2 : N.charpoly = Polynomial.X ^ Fintype.card ι := sub_eq_zero.mp h.eq_zero
-  have h3 := Matrix.aeval_self_charpoly N
-  rwa [h2, map_pow, Polynomial.aeval_X] at h3
 
 theorem matrix_pow_prime_eq_one {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hp : Fintype.card ι ≤ p) {h : Matrix ι ι (ZMod p)} {k : ℕ} (hk : h ^ p ^ k = 1) :
@@ -68,13 +60,6 @@ theorem matrix_pow_prime_eq_one {ι : Type*} [Fintype ι] [DecidableEq ι]
   have h1 := add_pow_char_of_commute (R := Matrix ι ι (ZMod p)) p (x := h - 1) (y := 1)
     (Commute.one_right _)
   rwa [sub_add_cancel, hNp, one_pow, zero_add] at h1
-
-theorem eq_one_of_pow_coprime {G : Type*} [Group G] {y : G} {m n : ℕ} (hm : y ^ m = 1)
-    (hn : y ^ n = 1) (hc : Nat.Coprime m n) : y = 1 := by
-  have h1 : orderOf y ∣ Nat.gcd m n :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hm) (orderOf_dvd_of_pow_eq_one hn)
-  rw [hc] at h1
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
 
 theorem coprime_pred_prime_pow (k : ℕ) : Nat.Coprime (p - 1) (p ^ k) := by
   refine Nat.Coprime.pow_right k ?_
@@ -109,7 +94,7 @@ theorem pow_prime_eq_one_statedProj {ι : Type} [Fintype ι] [DecidableEq ι]
     rfl
   have hy2 : ((g : StatedProj H) ^ p) ^ p ^ k = 1 := by
     rw [pow_right_comm, hx0, one_pow]
-  exact eq_one_of_pow_coprime hy1 hy2 (coprime_pred_prime_pow k)
+  exact p65cp_eq_one_of_coprime hy1 hy2 (coprime_pred_prime_pow k)
 
 end Exponent
 

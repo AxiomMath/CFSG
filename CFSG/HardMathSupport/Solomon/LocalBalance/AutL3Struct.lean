@@ -8,6 +8,11 @@ public import CFSG.HardMathSupport.Timmesfeld.LinearRank.UnitaryDiagonal
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutU3
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,7 +39,7 @@ theorem congr_eq_conjAut_of_diagProp
   rw [descend_apply_mk (θ.trans (psiO F)) α y]
   obtain ⟨M₀, hM₀⟩ := QuotientGroup.mk_surjective (θ (QuotientGroup.mk y))
   have hM' : A * (M₀ : GL (Fin 3) F) * A⁻¹ ∈ CFSG.Open.StatedSL 3 F :=
-    (Subgroup.mem_normalizer_iff.1 (mem_normalizer_statedSL A) M₀).1 M₀.2
+    (Subgroup.mem_normalizer_iff.1 (LocalAnalysis.GLTheoremA.S267.ModelGen.normalizer_statedSL A) M₀).1 M₀.2
   have h1 := h y M₀ ⟨_, hM'⟩ hM₀.symm rfl
   simp only [MulEquiv.trans_apply]
   rw [h1, ← hM₀]
@@ -139,34 +144,6 @@ section Field
 
 variable {Y : Type*} [Group Y]
 
-theorem isFieldAutPSL3_of_model {α : MulAut Y} {F : Type} [Field F] [Finite F]
-    (e : (Y ⧸ Subgroup.center Y) ≃* projectiveSL 3 F) (σ : F ≃+* F)
-    (γ : MulAut (projectiveSL 3 F))
-    (h : MulAut.congr e (centerDescend Y α) = γ * fieldAut 3 F σ * γ⁻¹) : IsFieldAutPSL3 α := by
-  refine ⟨F, inferInstance, inferInstance, e.trans (psiO F).symm, σ,
-    MulAut.congr (psiO F).symm (fieldAut 3 F σ), MulAut.congr (psiO F).symm γ, ?_, ?_⟩
-  · intro A A' hA
-    obtain ⟨s, rfl⟩ := (specialLinearGroupEquivStatedSL 3 F).surjective A
-    have h1 : (QuotientGroup.mk (specialLinearGroupEquivStatedSL 3 F s) :
-        CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 F)) = mkO F s := rfl
-    have h3 : A' = specialLinearGroupEquivStatedSL 3 F
-        (Matrix.SpecialLinearGroup.map σ.toRingHom s) := by
-      apply Subtype.ext
-      apply Units.ext
-      simpa [specialLinearGroupEquivStatedSL_coe] using hA
-    simp only [MulAut.congr_apply, MulEquiv.symm_symm, MulEquiv.trans_apply]
-    rw [h1, psiO_mkO, fieldAut_proj, h3]
-    apply (psiO F).injective
-    rw [MulEquiv.apply_symm_apply]
-    exact (psiO_mkO F _).symm
-  · intro y
-    have h1 := descend_apply_mk e α y
-    rw [h] at h1
-    simp only [MulEquiv.trans_apply, MulAut.mul_apply, MulAut.inv_apply, MulAut.congr_apply,
-      MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
-    rw [← h1]
-    simp [MulAut.mul_apply]
-
 
 theorem isFieldAutPSU3_of_model {α : MulAut Y} {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) (e : (Y ⧸ Subgroup.center Y) ≃* unitaryPSU h 3)
@@ -239,7 +216,7 @@ theorem exists_stdModel {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasis
     have hcQ : Subgroup.center (↥(slPi π 3 (p ^ f) K) ⧸
         Subgroup.center ↥(slPi π 3 (p ^ f) K)) = ⊥ :=
       Group.IsPerfect.center_quotient_center_eq_bot _
-    have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hcQ
+    have hZ : Subgroup.center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcQ
     exact stdModel_of_etaEquiv hK hq h2 ((barEquivBot hZ).trans e)
 
 
@@ -263,7 +240,7 @@ theorem diag_or_field_L {K : Type} [Field K] [Finite K]
     refine ⟨K, inferInstance, inferInstance, ε.trans (psiO K).symm, A, ?_, ?_⟩
     · intro M
       exact ⟨⟨A * (M : GL (Fin 3) K) * A⁻¹,
-        (Subgroup.mem_normalizer_iff.1 (mem_normalizer_statedSL A) M).1 M.2⟩, rfl⟩
+        (Subgroup.mem_normalizer_iff.1 (LocalAnalysis.GLTheoremA.S267.ModelGen.normalizer_statedSL A) M).1 M.2⟩, rfl⟩
     · apply diagProp_of_congr_eq_conjAut
       have : (ε.trans (psiO K).symm).trans (psiO K) = ε := by
         ext x; simp
@@ -302,19 +279,6 @@ end Dich
 
 section Index
 
-theorem mem_commutator_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) {x : G} :
-    e x ∈ commutator H ↔ x ∈ commutator G := by
-  have h1 : (commutator G).map e.toMonoidHom = commutator H := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective,
-      ← commutator_def]
-  rw [← h1]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := e.injective hyx
-    rwa [this] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 variable {Y M : Type*} [Group Y] [Group M]
 
 theorem index_le_of_model [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)
@@ -334,7 +298,7 @@ theorem index_le_of_model [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)
     exact h2
   have hΦconj : ∀ y : Y, Φ (MulAut.conj y) = MulAut.conj (ε (QuotientGroup.mk y)) := fun y => by
     simp only [hΦ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rw [Coordinator.centerDescend_conj, congr_mulAutConj]
+    rw [RankThree.PartTwo.KFacts.centerDescend_conj, congr_mulAutConj]
   have hΦN : (innerAut Y).map Φ = innerAut M := by
     ext x
     constructor
@@ -429,15 +393,6 @@ end Final
 
 section Elem
 
-theorem card_le_three_of_pow {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    (h : ∀ c : C, c ^ 3 = 1) : Nat.card C ≤ 3 := by
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd (by norm_num) (Monoid.exponent_dvd_of_forall_pow_eq_one h)
-
-theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H) {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 3 E) : CFSG.Open.IsElemAbelian 3 (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
-
 
 open CFSG.Quasithin.A318P in
 theorem elem_struct_of_frame {M : Type} [Group M] [Finite M] {C : Type} [Group C] [Finite C]
@@ -462,7 +417,7 @@ theorem elem_struct_of_frame {M : Type} [Group M] [Finite M] {C : Type} [Group C
     rw [← map_pow]
     have : (x : ↥Ee) ^ 3 = 1 := Subtype.ext (hE.2 x x.2)
     rw [this, map_one]
-  have hrcard : Nat.card ρ.range ≤ 3 := card_le_three_of_pow (fun c => Subtype.ext (by simpa using hcube c c.2))
+  have hrcard : Nat.card ρ.range ≤ 3 := Quasithin.card_le_three_OrbI151c (fun c => Subtype.ext (by simpa using hcube c c.2))
   by_cases hr : ρ.range = ⊥
   · have hED : Ee ≤ F.D := fun x hx => (hker ⟨x, hx⟩).1 (by
       have : ρ ⟨x, hx⟩ ∈ ρ.range := ⟨_, rfl⟩
@@ -498,7 +453,7 @@ theorem elem_struct_of_frame {M : Type} [Group M] [Finite M] {C : Type} [Group C
           rintro _ ⟨z, hz, rfl⟩
           exact (hker z).1 hz
         have hK0e : CFSG.Open.IsElemAbelian 3 (ρ.ker.map Ee.subtype) := by
-          refine CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_mono hE ?_
+          refine LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE ?_
           rintro _ ⟨z, -, rfl⟩
           exact z.2
         have := hD9 _ hK0 hK0e
@@ -554,7 +509,7 @@ theorem l3Aut_of_frame {Y M : Type} [Group Y] [Finite Y] [Group M] [Finite M] {C
       ∀ α ∈ G, IsFieldAutThree α := by
   set Φ : MulAut Y →* MulAut M := (MulAut.congr ε).toMonoidHom.comp (centerDescend Y) with hΦ
   have hinj : Function.Injective Φ := phi_injective hY ε
-  have hE' : CFSG.Open.IsElemAbelian 3 (E.map Φ) := isElemAbelian_map Φ hE
+  have hE' : CFSG.Open.IsElemAbelian 3 (E.map Φ) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map Φ hE
   obtain ⟨G', hG'E, hidx, hG'⟩ := elem_struct_of_frame F hD9 (E.map Φ) hE'
   refine ⟨G'.comap Φ, ?_, ?_, ?_⟩
   · intro α hα
@@ -615,12 +570,12 @@ theorem hD9_U {p f : ℕ} {K : Type} [Field K] (hF : UnitaryFieldData p f K) (h3
 theorem input7_L3Aut_holds : Lemma510Ns.Input7_L3Aut := by
   intro Y _ _ hY hT E hE
   rcases exists_stdModel hY hT with ⟨K, _, _, h3, ⟨ε⟩⟩ | ⟨p, f, K, _, hF, hq, h3, ⟨ε⟩⟩
-  · have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  · have := fieldAut_isCyclic K
     exact l3Aut_of_frame hY ε (CFSG.Quasithin.A318P.l3FrameLinear h3)
       (fun E hED hE => hD9_L h3 E hED hE)
       (fun α h c _ hform => Or.inr (Or.inl (isFieldAutPSL3_of_model ε c h hform))) E hE
   · have hfin := hF.finite
-    have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    have := fieldAut_isCyclic K
     exact l3Aut_of_frame hY ε (CFSG.Quasithin.A318P.l3FramePSU hF hq h3)
       (fun E hED hE => hD9_U hF h3 E hED hE)
       (fun α h c hc hform => Or.inr (Or.inr (isFieldAutPSU3_of_model hF ε c

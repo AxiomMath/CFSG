@@ -98,3 +98,28 @@ theorem classification (hodd : OddOrderStatement) (hab : AbelianStatement C)
     exact ih _ hlt (K ⧸ L.subgroupOf K) rfl
 
 end CFSG.Assembly
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.HS7
+
+public theorem _root_.CFSG.ComponentClassification.CatalogueKProperOver.kProper_quotient {C : Assembly.GroupProp}
+    (hC : ∀ {X Y : Type} [Group X] [Group Y], X ≃* Y → C Y → C X) {Y : Type} [Group Y]
+    (hK : Assembly.KProper C Y) (M : Subgroup Y) [M.Normal] : Assembly.KProper C (Y ⧸ M) :=
+  CFSG.KCore.KProperNonab.quotient hC hK M
+
+end CFSG.ComponentClassification.HSFLit.HS7
+
+namespace CFSG.RankThree.PartTwo.Sec12
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le {A V : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
+    (hVA : V ≤ A) : CFSG.Assembly.IsElemAbelian 3 V := by
+  have hcomm : ∀ y ∈ A, ∀ z ∈ A, y * z = z * y := fun y hy z hz =>
+    congrArg Subtype.val (hA.1.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
+  exact ⟨⟨⟨fun x y => Subtype.ext (hcomm _ (hVA x.2) _ (hVA y.2))⟩⟩, fun x hx => hA.2 x (hVA hx)⟩
+
+end CFSG.RankThree.PartTwo.Sec12

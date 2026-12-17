@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BDefs
 public import CFSG.Sporadic.Schreier.Co1OddInner
 public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.Sporadic.Bridge.Co1Surj
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +48,7 @@ theorem rowCo1_holds (hU : UCo1) : I301BRow .co1 := by
   have hZ : ∀ t : NativeSporadic.Co1, (∀ u : NativeSporadic.Co1, u * t = t * u) → t = 1 :=
     co1_central_eq_one
   have hAutS : ∀ α : MulAut S, ∃ g : S, α = MulAut.conj g :=
-    @CFSG.Sporadic.Co2Schreier.forall_inner_of_mulEquiv S NativeSporadic.Co1 _ inferInstance eS hAut
+    @allInner_of_mulEquiv S NativeSporadic.Co1 _ inferInstance eS hAut
   obtain ⟨Φ⟩ := @nonempty_mulAut_equiv_of_inner S NativeSporadic.Co1 _ inferInstance eS hZ hAutS
   have : Finite (MulAut S) := Finite.of_equiv _ Φ.symm.toEquiv
   have hR0c' : Nat.card R0 = 2 ^ 7 := hR0c

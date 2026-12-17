@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zm
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,7 +129,7 @@ theorem card_T_le
   obtain ⟨hcomm, hV64, hTV⟩ := S127.card_eq_of_1222 h1222 h
   have := hcomm
   have hVT : V ≤ T := S127.L713.V_le_T h1222 h
-  have h1 := card_autOn_eq_relIndex hTV
+  have h1 := AutOn.card_autOn_eq_relIndex hTV
   rw [hCV, inf_of_le_right hVT] at h1
   have h2 := Subgroup.relIndex_mul_card V T
   rw [inf_of_le_left hVT, ← h1, hV64] at h2
@@ -151,7 +152,7 @@ theorem card_T_le
     push Not at hlt
     have h32 : 2 ^ 5 ∣ Nat.card ↥hy.MVbar := (Nat.pow_dvd_pow 2 hlt).trans hdvd
     rcases S127.Mod.lemma12_7_2_one h1222 h with hM | ⟨-, ⟨e⟩⟩
-    · rw [hM, card_autOn_L h.hatA6 (S127.Mod.L_le_normalizer h)] at h32
+    · rw [hM, card_autOn_L h.hatA6 (L5.le_normalizer_V h)] at h32
       norm_num at h32
     · have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 3 ↥hy.MVbar)
       have h6 : Nat.card (Fin 6) = 6 := by simp
@@ -303,7 +304,7 @@ theorem centralizer_U_eq
   have hy := h.hyp
   obtain ⟨hcomm, -, -⟩ := S127.card_eq_of_1222 h1222 h
   have := hcomm
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h
   have hTL := hy.normalizes
   have hQL := s.comm_le_V h1222 hU hd (by norm_num)
   have hOQ : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ T) :=
@@ -371,7 +372,7 @@ theorem centralizer_U_eq
   exact eq_of_central_sylow (H := H714 T L V z) inf_le_left
     (fun h hh => Subgroup.mem_normalizer_fintype fun c hc =>
       ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hh hc.1) (Subgroup.inv_mem _ hh),
-        conj_mem_centralizer (s.H_le_normalizer_U h1222 hh) hc.2⟩)
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (s.H_le_normalizer_U h1222 hh) hc.2⟩)
     hUC (hy.sylow.1.to_le ((s.U_le_T h1222).1))
     (fun c hc u hu => (Subgroup.mem_centralizer_iff.mp hc.2 u hu).symm) hodd
     (charTwo_of_inH hy.qtke.2.1 (hy.sylow.1.toSylow hy.sylow.2) ⟨T_le_H, s.pCoreOf_H_ne_bot h1222⟩)

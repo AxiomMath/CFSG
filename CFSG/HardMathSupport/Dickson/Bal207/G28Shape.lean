@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldG2Eight
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.G2Aux.Arith
 import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,7 +75,7 @@ theorem g28CompType_psu38 {E : Type} [Field E] [Finite E] (hE : Nat.card E = (2 
 theorem g28CompType_of_lieModel_u33 {Y : Type} [Group Y] (h : LieModel Y .PSU 3 3 1) :
     G28CompType Y := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ :=
-    CFSG.Quasithin.H13.U3.GC137.SQ.statedClassicalModel_of_lieModel_psu (by norm_num) h
+    CGT.PushingUpLit.CGT6.stated_psu_of_lieModel (by norm_num) h
   let q : TauCeti.PrimePower := ⟨3, 1, Nat.prime_three, by norm_num⟩
   have hv : (TauCeti.LieTypeIndex.twistedA 2 q).Valid := by
     rw [TauCeti.LieTypeIndex.valid_iff]
@@ -227,7 +228,7 @@ theorem g28_compShape
         _ = 1 := by rw [h]; group)
     refine CompShape.of_congr isoInvariant_g28CompType
       ((MulAut.conj g : MulAut ↥(adjointGroup Tag.G2 K)) : ↥(adjointGroup Tag.G2 K) ≃* _) ?_
-    rw [excRee_congr_self, ← map_inv MulAut.conj, ← map_mul MulAut.conj,
+    rw [congr_self_eq, ← map_inv MulAut.conj, ← map_mul MulAut.conj,
       ← map_mul MulAut.conj]
     rcases hg with h | h
     · exact g28_compShape_threeA hK h hz3 hz1
@@ -245,7 +246,7 @@ theorem g28_compShape
     have hh' : MulAut.conj h * β * (MulAut.conj h)⁻¹ = entrywiseAdjointAut Tag.G2 σ := hh
     refine CompShape.of_congr isoInvariant_g28CompType
       ((MulAut.conj h : MulAut ↥(adjointGroup Tag.G2 K)) : ↥(adjointGroup Tag.G2 K) ≃* _) ?_
-    rw [excRee_congr_self, hh']
+    rw [congr_self_eq, hh']
     exact g28_compShape_field hK8 hσp
 
 end Shape

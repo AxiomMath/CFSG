@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.AutSubConj
 public import CFSG.Quasithin.Background.B1MoreTwelveG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

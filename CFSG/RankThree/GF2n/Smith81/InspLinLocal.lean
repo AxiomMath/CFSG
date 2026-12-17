@@ -20,7 +20,7 @@ theorem card_Lgen_eq (hS : LinSetup M Q Z B n V₁ V₂) (hn : 1 ≤ n) :
     Nat.card (Lgen M (LB M Q B)) = Nat.card Q * ordSL n (Nat.card Z) := by
   obtain ⟨K, _, _, hKZ, φ, hrange, hker, -⟩ := hS
   have h := Subgroup.card_ker_mul_card_range φ
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Q_le_Lgen M Q B)).toEquiv, hrange,
+  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (q_le_lgen M Q B)).toEquiv, hrange,
     StatedAPI.card_statedSL, LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq hn, hKZ] at h
   exact h.symm
 

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.E6StdBlow
 public import CFSG.Certificates.Kernel.StdOdd.RootOrbitSound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,10 +70,6 @@ theorem step_iff {PL : List ℕ} {A : ℕ} {MA : Native.Mat} (hA : Rep A (toMat 
     ptB PL j = KS.StdOdd.Orbit.matB A *ᵥ ptB PL i ↔ ptK PL j = toMat MA *ᵥ ptK PL i := by
   rw [matB_eq_decB, hA.2, ← flat_ptK, ← flat_ptK, ← flat_mulVec]
   exact ⟨flat_inj, fun h => by rw [h]⟩
-
-theorem ite_one_zero_inj {b c : Prop} [Decidable b] [Decidable c]
-    (h : (if b then (1 : ZMod 2) else 0) = if c then 1 else 0) : (b ↔ c) := by
-  by_cases hb : b <;> by_cases hc : c <;> simp_all
 
 theorem ptK_root {PL : List ℕ} {r : ℕ}
     (h : ∀ c : Fin 156, ptB PL r c = if (c : ℕ) = 14 then 1 else 0) :

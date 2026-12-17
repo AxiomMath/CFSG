@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeCTh
 public import CFSG.Sporadic.Bridge.ThSurj
 public import CFSG.GH74.QTGen4.Recog.G23.Abstract
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Init.Prelude
+import CFSG.TauCeti.GroupTheory.Presentation.Relator
 
 public section
 
@@ -14,21 +16,6 @@ open CFSG.Sporadic.Bridge
 open CFSG.Sporadic.Th.Max3
 open CFSG.GH74.QTGen4.Recog.G23
 open CFSG.HardMathSupport.Dickson.I271.TabMThreeC
-
-/-- Mapping over a list transported along an equality of element types maps the transported
-function. -/
-private theorem map_cast_list {α β γ : Type} (h : α = β) (l : List α) (f : β → γ) :
-    (cast (congrArg List h) l).map f = l.map fun a => f (cast h a) := by
-  cases h
-  rfl
-
-/-- Transporting a relator expression along an equality of generator counts transports its compiled
-word letterwise. -/
-private theorem toWord_cast {n m : ℕ} (h : n = m) (r : Relator (Fin n)) :
-    (cast (congrArg (fun k => Relator (Fin k)) h) r : Relator (Fin m)).toWord =
-      r.toWord.map (Prod.map (Fin.cast h) id) := by
-  cases h
-  simp
 
 /-- Forgetting the generator bounds of a compiled word is unaffected by transporting them. -/
 private theorem map_val_toWord_cast {n m : ℕ} (h : n = m) (r : Relator (Fin n)) :
@@ -104,11 +91,11 @@ theorem isSporadic_th_of_hswTuple {G : Type} [Group G] [Finite G] [IsSimpleGroup
     simpa [CFSG.Sporadic.Bridge.wordProd, z, pow_two] using h
   have hzord : orderOf z = 2 := orderOf_eq_prime hz2 ha
   have hfincard : Finite T ∧ Nat.card T ≤ 90745943887872000 := by
-    have h := CFSG.Sporadic.Presentation.Th.finite_card_le
+    have h := Certificates.certificate9131
     simpa [TauCeti.SporadicName.Group, hP] using h
   let : Finite T := hfincard.1
   have hle : Nat.card T ≤ Nat.card J := by
-    rw [CFSG.Sporadic.Bridge.Th.card_J]
+    rw [Max3.natCard_J]
     exact hfincard.2
   obtain ⟨eTJ'⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv_of_le_range
     CFSG.Sporadic.Bridge.Th.φ CFSG.Sporadic.Bridge.Th.J_le_range hle

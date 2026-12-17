@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.F106.ConvOddCore
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -9,36 +12,30 @@ namespace CFSG.RankThree.PartOne.F106
 
 open CFSG.Open CFSG.Timmesfeld.Orders
 
-theorem succ_pow_two_sub_one (w : ℕ) : (w + 1) ^ 2 - 1 = w * (w + 2) :=
-  Nat.sub_eq_of_eq_add (by ring)
-theorem succ_pow_three_sub_one (w : ℕ) : (w + 1) ^ 3 - 1 = w * (w ^ 2 + 3 * w + 3) :=
-  Nat.sub_eq_of_eq_add (by ring)
-theorem succ_pow_four_sub_one (w : ℕ) : (w + 1) ^ 4 - 1 = w * (w + 2) * (w ^ 2 + 2 * w + 2) :=
-  Nat.sub_eq_of_eq_add (by ring)
 theorem succ_pow_six_sub_one (w : ℕ) :
     (w + 1) ^ 6 - 1 = (w * (w ^ 2 + 3 * w + 3)) * ((w + 2) * (w ^ 2 + w + 1)) :=
   Nat.sub_eq_of_eq_add (by ring)
 
 theorem ordA_one_w (w : ℕ) : ordA 1 (w + 1) = (w + 1) * (w * (w + 2)) / Nat.gcd 2 w := by
-  simp [ordA, succ_pow_two_sub_one]
+  simp [ordA, id_sq]
 
 theorem ordA_two_w (w : ℕ) :
     ordA 2 (w + 1) = (w + 1) ^ 3 * ((w * (w + 2)) * (w * (w ^ 2 + 3 * w + 3))) / Nat.gcd 3 w := by
-  simp [ordA, Finset.prod_Icc_succ_top, succ_pow_two_sub_one, succ_pow_three_sub_one]
+  simp [ordA, Finset.prod_Icc_succ_top, id_sq, id_cube]
 
 theorem ordA_three_w (w : ℕ) :
     ordA 3 (w + 1) = (w + 1) ^ 6 * ((w * (w + 2)) * (w * (w ^ 2 + 3 * w + 3)) *
       (w * (w + 2) * (w ^ 2 + 2 * w + 2))) / Nat.gcd 4 w := by
-  simp [ordA, Finset.prod_Icc_succ_top, succ_pow_two_sub_one, succ_pow_three_sub_one,
-    succ_pow_four_sub_one]
+  simp [ordA, Finset.prod_Icc_succ_top, id_sq, id_cube,
+    id_four]
 
 theorem ordTwistedA_two_w (w : ℕ) :
     ordTwistedA 2 (w + 1) = (w + 1) ^ 3 * ((w * (w + 2)) * ((w + 2) * (w ^ 2 + w + 1))) /
       Nat.gcd 3 (w + 2) := by
   unfold ordTwistedA
   rw [show Finset.Icc 2 (2 + 1) = {2, 3} from rfl, Finset.prod_pair (by norm_num),
-    toNat_pow_sub_neg_one_pow_of_even (by omega) (by decide),
-    toNat_pow_sub_neg_one_pow_of_odd (by decide), succ_pow_two_sub_one]
+    toNat_even (by omega) (by decide),
+    toNat_odd (by decide), id_sq]
   have : (w + 1) ^ 3 + 1 = (w + 2) * (w ^ 2 + w + 1) := by ring
   rw [this]
 
@@ -48,10 +45,10 @@ theorem ordTwistedA_three_w (w : ℕ) :
   unfold ordTwistedA
   rw [show Finset.Icc 2 (3 + 1) = {2, 3, 4} from rfl, Finset.prod_insert (by norm_num),
     Finset.prod_pair (by norm_num),
-    toNat_pow_sub_neg_one_pow_of_even (by omega) (by decide),
-    toNat_pow_sub_neg_one_pow_of_odd (by decide),
-    toNat_pow_sub_neg_one_pow_of_even (by omega) (by decide), succ_pow_two_sub_one,
-    succ_pow_four_sub_one]
+    toNat_even (by omega) (by decide),
+    toNat_odd (by decide),
+    toNat_even (by omega) (by decide), id_sq,
+    id_four]
   have : (w + 1) ^ 3 + 1 = (w + 2) * (w ^ 2 + w + 1) := by ring
   rw [this]
   norm_num [mul_assoc]
@@ -61,8 +58,8 @@ theorem ordBC_two_w (w : ℕ) :
       Nat.gcd 2 w := by
   unfold ordBC
   rw [show Finset.Icc 1 2 = {1, 2} from rfl, Finset.prod_pair (by norm_num)]
-  have h1 : (w + 1) ^ (2 * 1) - 1 = w * (w + 2) := succ_pow_two_sub_one w
-  have h2 : (w + 1) ^ (2 * 2) - 1 = w * (w + 2) * (w ^ 2 + 2 * w + 2) := succ_pow_four_sub_one w
+  have h1 : (w + 1) ^ (2 * 1) - 1 = w * (w + 2) := id_sq w
+  have h2 : (w + 1) ^ (2 * 2) - 1 = w * (w + 2) * (w ^ 2 + 2 * w + 2) := id_four w
   rw [h1, h2]
   simp
 
@@ -70,7 +67,7 @@ theorem ordG2_w (w : ℕ) :
     ordG2 (w + 1) = (w + 1) ^ 6 * ((w * (w ^ 2 + 3 * w + 3)) * ((w + 2) * (w ^ 2 + w + 1))) *
       (w * (w + 2)) := by
   unfold ordG2
-  rw [succ_pow_six_sub_one, succ_pow_two_sub_one]
+  rw [succ_pow_six_sub_one, id_sq]
 
 theorem odd_two_add_one (v : ℕ) : Odd (v + v + 1) := ⟨v, by ring⟩
 theorem odd_a (v : ℕ) : Odd ((v + v) ^ 2 + 3 * (v + v) + 3) := ⟨2 * v * v + 3 * v + 1, by ring⟩

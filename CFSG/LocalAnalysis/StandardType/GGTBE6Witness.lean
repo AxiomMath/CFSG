@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrTableBE6Three
 public import CFSG.LocalAnalysis.StandardType.GGTDModelDefs
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS4aAuxA
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsAAux
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public noncomputable section
 
@@ -187,9 +188,9 @@ theorem holdsFour
       refine coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E6) ?_
       rw [show Tag.E6.cartan = CartanMatrix.E 6 from cartanE_eq 6]
       exact ggIntCartan_E₆
-    obtain ⟨ew, hew⟩ := HdRo7SU.Small.hdRo7SmAAux_groupEquiv_of_eq
+    obtain ⟨ew, hew⟩ := ggOrthA_exists_groupEquiv_of_eq
       (M := (CoxeterMatrix.E₆ : CoxeterMatrix (Fin 6)))
-      (M' := CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6)) hmat.symm
+      (N := CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6)) hmat.symm
     refine ⟨ew.trans h.automizerEquivWeyl, ?_⟩
     intro i
     exact (congrArg (fun w : WeylGroup .E6 =>
@@ -214,9 +215,9 @@ theorem ggTDHoldsFour_of_actData {m : ℕ} {L : Type} [Group L] [Finite L]
       refine coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E6) ?_
       rw [show Tag.E6.cartan = CartanMatrix.E 6 from cartanE_eq 6]
       exact ggIntCartan_E₆
-    obtain ⟨ew, hew⟩ := HdRo7SU.Small.hdRo7SmAAux_groupEquiv_of_eq
+    obtain ⟨ew, hew⟩ := ggOrthA_exists_groupEquiv_of_eq
       (M := (CoxeterMatrix.E₆ : CoxeterMatrix (Fin 6)))
-      (M' := CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6)) hmat.symm
+      (N := CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6)) hmat.symm
     refine ⟨ew.trans (h.automizerEquivWeylOfCardLe hcard), ?_⟩
     intro i
     exact (congrArg (fun w : WeylGroup .E6 =>

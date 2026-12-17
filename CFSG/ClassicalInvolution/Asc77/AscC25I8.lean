@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscC25V37
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR9
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR7
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Abstract
 
 variable {X : Type} [Group X] [Finite X] (O : Subgroup X) [O.Normal]
-
-theorem isPGroup_zpowers_of_sq {u : X} (hu : u * u = 1) : IsPGroup 2 (Subgroup.zpowers u) := by
-  have h1 : orderOf u ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two]; exact hu)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers]; exact hk)
 
 theorem isPGroup_zpowers_of_orderOf_four {u : X} (hu : orderOf u = 4) :
     IsPGroup 2 (Subgroup.zpowers u) :=
@@ -55,10 +51,6 @@ theorem exists_involution_lift (hO : Odd (Nat.card O)) {ζ : X} (hζ : ζ * ζ =
   · rw [← (Commute.refl t).mul_pow]
     exact hpow
 
-theorem mem_normalizer_of_normal (u : X) : u ∈ Subgroup.normalizer (O : Set X) := by
-  rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-  exact Subgroup.mem_top _
-
 theorem exists_conj_lift (hO : Odd (Nat.card O)) {ζ t₀ : X} (hζ : ζ * ζ = 1) (ht₀ : t₀ * t₀ = 1)
     {x : X ⧸ O} (hx : (QuotientGroup.mk t₀ : X ⧸ O) = x * QuotientGroup.mk ζ * x⁻¹) :
     ∃ c : X, c * ζ * c⁻¹ = t₀ := by
@@ -70,8 +62,8 @@ theorem exists_conj_lift (hO : Odd (Nat.card O)) {ζ t₀ : X} (hζ : ζ * ζ = 
   have hxy : u⁻¹ * t₀ ∈ O := by
     rw [← QuotientGroup.eq, hx, hu, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
       QuotientGroup.mk_inv]
-  obtain ⟨h, -, hh⟩ := AscFusion.exists_conj_of_odd_coset hO (isPGroup_zpowers_of_sq hu2)
-    (isPGroup_zpowers_of_sq ht₀) (mem_normalizer_of_normal O u) hxy
+  obtain ⟨h, -, hh⟩ := AscFusion.exists_conj_of_odd_coset hO (isPGroup_two_zpowers_of_sq hu2)
+    (isPGroup_two_zpowers_of_sq ht₀) (mem_normalizer_of_normal O u) hxy
   exact ⟨h * x₀, by rw [← hh, hu]; group⟩
 
 theorem order_four_pow (hO : Odd (Nat.card O)) {yb : X ⧸ O} (hyb4 : orderOf yb = 4) {g : X}
@@ -139,7 +131,7 @@ theorem eq_one_of_central (hO : Odd (Nat.card O))
     obtain ⟨v₀, rfl⟩ := QuotientGroup.mk_surjective v
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hx v₀])
   have hxO : x ∈ O := (QuotientGroup.eq_one_iff x).mp h1
-  exact eq_one_of_isPGroup_of_mem_odd hO hxO (isPGroup_zpowers_of_sq hx2)
+  exact eq_one_of_isPGroup_of_mem_odd hO hxO (isPGroup_two_zpowers_of_sq hx2)
 
 end Abstract
 

@@ -28,13 +28,6 @@ private theorem ffOutMonoMap_congr {a b : OGroup Q} (h : toProj Q a = toProj Q b
   change projOrthToProjSim Q (toProj Q a) = projOrthToProjSim Q (toProj Q b)
   rw [h]
 
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem ffOutMono_toProj_signChange_compl (fr : NFrame Q (Fin 6) 1)
-    (K : Finset (Fin 6)) :
-    toProj Q (fr.signChange Kᶜ) = toProj Q (fr.signChange K) := by
-  rw [show Kᶜ = symmDiff Finset.univ K by ext i; simp [Finset.mem_symmDiff],
-    ← fr.signChange_mul, ← fr.piOrth_eq_signChange_univ, map_mul, toProj_piOrth, one_mul]
-
 private theorem ffOutMono_even_compl {K : Finset (Fin 6)} (hK : Even K.card) :
     Even Kᶜ.card := by
   obtain ⟨m, hm⟩ := hK
@@ -43,20 +36,11 @@ private theorem ffOutMono_even_compl {K : Finset (Fin 6)} (hK : Even K.card) :
   refine ⟨3 - m, ?_⟩
   omega
 
-private theorem ffOutMono_projOrthToProjSim_projSimAct (δ : ProjSim Q) (y : ProjOrth Q) :
-    projOrthToProjSim Q (projSimAct Q δ y) = δ * projOrthToProjSim Q y * δ⁻¹ := by
-  obtain ⟨γ, rfl⟩ := QuotientGroup.mk_surjective δ
-  obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective (piGroup Q) y
-  change QuotientGroup.mk (orthToSim Q (simAct Q γ t)) =
-    QuotientGroup.mk γ * QuotientGroup.mk (orthToSim Q t) * (QuotientGroup.mk γ)⁻¹
-  rw [sec9u_orthToSim_simAct, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-
-private theorem ffOutMono_omegaToSim_act (hQ : Q.Nondegenerate)
+public theorem ffOutMono_omegaToSim_act (hQ : Q.Nondegenerate)
     (h2 : 2 ≤ Module.finrank (ZMod 3) V) (x : ProjSim Q) (w : ↥(omegaProj hQ)) :
     ffOmegaToSim hQ (ffSimOmegaAct hQ h2 x w) = x * ffOmegaToSim hQ w * x⁻¹ := by
   rw [ffOmegaToSim_apply, coe_ffSimOmegaAct]
-  exact ffOutMono_projOrthToProjSim_projSimAct x (w : ProjOrth Q)
+  exact aux_projOrthToProjSim_projSimAct x (w : ProjOrth Q)
 
 @[expose] noncomputable def ffM (fr : NFrame Q (Fin 6) 1) (σ : Equiv.Perm (Fin 6))
     (K : Finset (Fin 6)) : ProjSim Q :=
@@ -96,7 +80,7 @@ theorem ffM_compl (fr : NFrame Q (Fin 6) 1) (σ : Equiv.Perm (Fin 6)) (K : Finse
   change ffOutMonoMap Q (fr.permOrth σ * fr.signChange Kᶜ) =
     ffOutMonoMap Q (fr.permOrth σ * fr.signChange K)
   apply ffOutMonoMap_congr
-  rw [map_mul, map_mul, ffOutMono_toProj_signChange_compl]
+  rw [map_mul, map_mul, ff_toProj_signChange_compl]
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ffM_eq_iff (fr : NFrame Q (Fin 6) 1) {σ τ : Equiv.Perm (Fin 6)} {J K : Finset (Fin 6)} :
@@ -320,9 +304,18 @@ theorem ffM_simInOmegaStar_iff (hQ : Q.Nondegenerate)
     exact ⟨_, (ffMono_mem_omega_iff hQ fr σ K).mpr
       ⟨Equiv.Perm.mem_alternatingGroup.mpr hsign, hK⟩, rfl⟩
 
-theorem ff_omegaToSim_act (hQ : Q.Nondegenerate) (h2 : 2 ≤ Module.finrank (ZMod 3) V)
-    (x : ProjSim Q) (w : ↥(omegaProj hQ)) :
-    ffOmegaToSim hQ (ffSimOmegaAct hQ h2 x w) = x * ffOmegaToSim hQ w * x⁻¹ :=
-  ffOutMono_omegaToSim_act hQ h2 x w
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem ff_ffSimOmegaAct_ffOmegaToSim {V : Type} [AddCommGroup V]
+    [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+    {hQ : Q.Nondegenerate} {h2 : 2 ≤ Module.finrank (ZMod 3) V} (a : ↥(omegaProj hQ)) :
+    ffSimOmegaAct hQ h2 (ffOmegaToSim hQ a) = MulAut.conj a := by
+  apply MulEquiv.ext; intro w
+  apply ffOmegaToSim_injective hQ
+  rw [ffOutMono_omegaToSim_act, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
 end CFSG.OddStandard.SmallF3.Omega

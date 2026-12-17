@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch7Sec77Cen
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG.Open CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.H.S77
   CFSG.Quasithin.SBc17 CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem coe_mem_pCoreOf {K : Subgroup G} {x : ↥K} (hx : x ∈ CFSG.pCore 2 ↥K) :
-    (x : G) ∈ pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff x).mpr hx
 
 theorem eq_top_of_index_le_five {K : Subgroup G} (hKq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K))
     (hZ : 120 < (Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)).index)
@@ -29,7 +27,7 @@ theorem eq_top_of_index_le_five {K : Subgroup G} (hKq : CFSG.IsQuasisimple (↥K
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hnorm : (N.normalCore.map π).Normal := Subgroup.Normal.map inferInstance π hπs
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hKq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hKq
       (N.normalCore.map π) with hc | ht
   · exfalso
     have h1 := (Subgroup.index_dvd_of_le hc).trans (Subgroup.index_map_dvd (H := N.normalCore) hπs)
@@ -79,7 +77,7 @@ theorem mem_of_mem_normalizer_of_index_fifteen {K B : Subgroup G}
       exact Subgroup.mem_subgroupOf.mpr ((Subgroup.mem_normalizer_iff.mp hk _).mp
         (Subgroup.mem_subgroupOf.mp hb))
     have hnorm : (B'.map π).Normal := Subgroup.Normal.map hBn π hπs
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hKq (B'.map π) with
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hKq (B'.map π) with
       hc | ht
     · have h1 := (Subgroup.index_dvd_of_le hc).trans (Subgroup.index_map_dvd (H := B') hπs)
       rw [hB] at h1
@@ -91,7 +89,7 @@ theorem mem_of_mem_normalizer_of_index_fifteen {K B : Subgroup G}
         have hk : π k ∈ B'.map π := by rw [ht]; exact Subgroup.mem_top _
         obtain ⟨b, hb, hbk⟩ := hk
         have hp : b⁻¹ * k ∈ CFSG.pCore 2 ↥K := (QuotientGroup.eq).mp hbk
-        have h1 : ((b⁻¹ * k : ↥K) : G) ∈ B := hOB (coe_mem_pCoreOf hp)
+        have h1 : ((b⁻¹ * k : ↥K) : G) ∈ B := hOB (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hp)
         have h2 : (b : G) ∈ B := Subgroup.mem_subgroupOf.mp hb
         have e : (k : G) = b * ((b⁻¹ * k : ↥K) : G) := by simp
         rw [Subgroup.mem_subgroupOf, e]
@@ -176,56 +174,6 @@ theorem mem_oTwoZIn_of_commutator_mem {K : Subgroup G}
   unfold oTwoZIn preimageModTwoCore
   exact Subgroup.mem_map.mpr ⟨⟨c, hcK⟩, hρc, rfl⟩
 
-theorem eq_one_of_commute_alternating {n : ℕ} (hn : 5 ≤ n) {π : Equiv.Perm (Fin n)}
-    (h : ∀ a ∈ alternatingGroup (Fin n), π * a = a * π) : π = 1 := by
-  classical
-  have key : ∀ i j k : Fin n, i ≠ j → i ≠ k → j ≠ k → π i = i ∨ π i = j ∨ π i = k := by
-    intro i j k hij hik hjk
-    set c := Equiv.swap i k * Equiv.swap i j with hcdef
-    have hc : c ∈ alternatingGroup (Fin n) := by
-      rw [Equiv.Perm.mem_alternatingGroup, hcdef, Equiv.Perm.sign_mul,
-        Equiv.Perm.sign_swap hik, Equiv.Perm.sign_swap hij]
-      decide
-    have hci : c i = j := by
-      rw [hcdef, Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-        Equiv.swap_apply_of_ne_of_ne (Ne.symm hij) hjk]
-    have hcomm := congrArg (fun f => f i) (h c hc)
-    simp only [Equiv.Perm.mul_apply] at hcomm
-    rw [hci] at hcomm
-    by_contra hne
-    push Not at hne
-    obtain ⟨h1, h2, h3⟩ := hne
-    have hcfix : c (π i) = π i := by
-      rw [hcdef, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne h1 h2,
-        Equiv.swap_apply_of_ne_of_ne h1 h3]
-    rw [hcfix] at hcomm
-    exact hij (π.injective hcomm).symm
-  ext i
-  have hcard : 4 ≤ (Finset.univ.erase i).card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨j, hj⟩ := Finset.card_pos.mp (by omega : 0 < (Finset.univ.erase i).card)
-  have hc1 : 3 ≤ ((Finset.univ.erase i).erase j).card := by
-    rw [Finset.card_erase_of_mem hj]; omega
-  obtain ⟨k, hk⟩ := Finset.card_pos.mp (by omega : 0 < ((Finset.univ.erase i).erase j).card)
-  have hc2 : 2 ≤ (((Finset.univ.erase i).erase j).erase k).card := by
-    rw [Finset.card_erase_of_mem hk]; omega
-  obtain ⟨l, hl⟩ := Finset.card_pos.mp
-    (by omega : 0 < (((Finset.univ.erase i).erase j).erase k).card)
-  have hc3 : 1 ≤ ((((Finset.univ.erase i).erase j).erase k).erase l).card := by
-    rw [Finset.card_erase_of_mem hl]; omega
-  obtain ⟨m, hm⟩ := Finset.card_pos.mp
-    (by omega : 0 < ((((Finset.univ.erase i).erase j).erase k).erase l).card)
-  simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hj hk hl hm
-  have h1 := key i j k (Ne.symm hj) (Ne.symm hk.2) (Ne.symm hk.1)
-  have h2 := key i l m (Ne.symm hl.2.2) (Ne.symm hm.2.2.2) (Ne.symm hm.1)
-  rw [Equiv.Perm.coe_one, id]
-  rcases h1 with h1 | h1 | h1 <;> rcases h2 with h2 | h2 | h2
-  all_goals first
-    | exact congrArg Fin.val h1
-    | exact congrArg Fin.val h2
-    | exact absurd (h1.symm.trans h2) (by tauto)
-
 namespace Setup
 
 variable (S : Setup T L I)
@@ -287,7 +235,7 @@ theorem false_of_c27Hat6 (h443 : Stmt4_4_3Orbit') (hC24a : ASC24One G) (hF : Cha
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
         QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv, h1]
       group
-    exact coe_mem_pCoreOf h2
+    exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h2
   have hz1 : (k : G) ^ 2 ^ j ∉ pCoreOf 2 K := by
     rintro ⟨x, hx, hxz⟩
     apply hz1'
@@ -311,7 +259,7 @@ theorem not_inf_le_pCoreOf_of_hom {K : Subgroup G} (hK : K ∈ cComp H) {Y : Typ
   intro hle
   set X := T ⊓ Subgroup.centralizer (Vp : Set G) ⊓ K with hXdef
   have hXS : IsSylowTwoOf X K :=
-    CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) C.conf.sylH
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) C.conf.sylH
   obtain ⟨R, hRX, hR2, hRQ⟩ := C.exists_index_two_Q (inf_le_left : X ≤ _)
   have h2 : Nat.card ((X.subgroupOf K).map α) ≤ 2 := card_map_le_two α inf_le_right hR2
     fun k hk => hαk k (hle ⟨hRQ hk, (hRX hk).2⟩)
@@ -341,7 +289,7 @@ theorem false_of_c27SL3_even (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hQN)
   have hOKQ : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ Q) :=
-    CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 (CFSG.Quasithin.A4.subnormal_of_normal le_sup_left hKn)
+    CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 (A3.subnormal_of_normal le_sup_left hKn)
   have hOV' : pCoreOf 2 K ≤ Subgroup.centralizer (V' : Set G) := fun x hx => (h1a (hOKQ hx)).2
   have h3 : 3 ∣ Nat.card Fˣ := by
     rw [Nat.card_units, Nat.card_eq_fintype_card, hFc]
@@ -404,7 +352,7 @@ theorem false_of_c27SL3_even (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
         have h1 := (autOn K V').mul_mem ((autOn K V').mul_mem ((autOn K V').inv_mem hzsX)
           (hS'.1 h)) hzsX
         simpa [mul_assoc] using h1
-  obtain ⟨g, hgMK, hgz⟩ := Setup.mem_autOn_iff.mp hzsP
+  obtain ⟨g, hgMK, hgz⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hzsP
   have hgK : (g : G) ∈ K := hgMK.2
   have hgZ : (g : G) ∈ oTwoZIn K := by
     refine mem_oTwoZIn_of_commutator_mem hKq.1 hgK fun x hx => ?_
@@ -415,14 +363,14 @@ theorem false_of_c27SL3_even (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ g.2 hxV)
         (Subgroup.inv_mem _ g.2)) (Subgroup.inv_mem _ hxV)
     have hx' : conjAct V' ⟨x, hxV⟩ ∈ autOn K V' :=
-      Setup.mem_autOn_iff.mpr ⟨⟨x, hxV⟩, hx, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨x, hxV⟩, hx, rfl⟩
     have h1 : conjAct V' ⟨_, hmem⟩ = 1 := by
       have e : (⟨_, hmem⟩ : ↥(Subgroup.normalizer (V' : Set G))) =
           g * ⟨x, hxV⟩ * g⁻¹ * (⟨x, hxV⟩ : ↥(Subgroup.normalizer (V' : Set G)))⁻¹ := rfl
       rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, hgz, ← hzcomm _ hx']
       group
     exact (Setup.rho_eq_one_iff (P := Subgroup.normalizer (V' : Set G)) le_rfl ⟨_, hmem⟩).mp h1
-  obtain ⟨j, hj⟩ := CFSG.Quasithin.H.BlkW.exists_odd_pow (g : G)
+  obtain ⟨j, hj⟩ := CFSG.exists_odd_pow (g : G)
   have hz : ∀ k ∈ K, k * (g : G) * k⁻¹ * (g : G)⁻¹ ∈ pCoreOf 2 K := fun k hk =>
     commutator_mem_of_mem_oTwoZIn hgZ hk
   refine C.false_of_central h443 hC24a hF hK hKq hKM (K.pow_mem hgK _)
@@ -466,14 +414,14 @@ theorem false_of_c27Alt (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
     have : k' ∈ α.ker := by rw [hαk]; assumption
     exact this
   have hαone : ∀ k : ↥K, α k = 1 → (k : G) ∈ pCoreOf 2 K := fun k hk =>
-    coe_mem_pCoreOf (by rw [← hαk]; exact hk)
+    Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (by rw [← hαk]; exact hk)
   set ts := conjAct V' ⟨t, htV⟩ with hts
   have hts2 : ts ^ 2 = 1 := hord ▸ pow_orderOf_eq_one ts
   have hQK : Q ⊓ K ≤ pCoreOf 2 K := by
     rintro q ⟨hqQ, hqK⟩
     have hqV : q ∈ Subgroup.normalizer (V' : Set G) := hKV hqK
     have hq' : conjAct V' ⟨q, hqV⟩ ∈ autOn Q V' :=
-      Setup.mem_autOn_iff.mpr ⟨⟨q, hqV⟩, hqQ, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨q, hqV⟩, hqQ, rfl⟩
     rw [hRt] at hq'
     have hq2 : conjAct V' ⟨q, hqV⟩ = 1 ∨ conjAct V' ⟨q, hqV⟩ = ts := by
       obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hq'
@@ -541,7 +489,7 @@ theorem false_of_c27Alt (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
           _ = (α ⟨q, hqK⟩ : Equiv.Perm (Fin n))⁻¹ * ((α ⟨q, hqK⟩ : Equiv.Perm (Fin n)) * a *
               (α ⟨q, hqK⟩ : Equiv.Perm (Fin n))⁻¹) * σ := by rw [h2]
           _ = a * ((α ⟨q, hqK⟩ : Equiv.Perm (Fin n))⁻¹ * σ) := by group
-      have h3 := eq_one_of_commute_alternating hn5 hcomm
+      have h3 := eq_one_of_commute_alternatingGroup hn5 hcomm
       have hσq : σ = (α ⟨q, hqK⟩ : Equiv.Perm (Fin n)) := by
         have h4 := congrArg (fun π => (α ⟨q, hqK⟩ : Equiv.Perm (Fin n)) * π) h3
         simpa using h4

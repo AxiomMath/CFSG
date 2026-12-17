@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.SymBlocksUniCore
 public import CFSG.GH74.L5U5.ModelsPairsUnitary
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.RootSU2
+import CFSG.Init.Core
 
 public section
 
@@ -126,9 +127,6 @@ theorem mul_apply_self_of_row {M N : Matrix (Fin 4) (Fin 4) F} {c : Fin 4}
     rw [hM k hk, zero_mul]
   · simp
 
-theorem fin4_cases : ∀ a b c d : Fin 4, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
-    ∀ k, k = a ∨ k = b ∨ k = c ∨ k = d := by decide
-
 end PerfectLe
 
 section PerfectLePF
@@ -185,7 +183,7 @@ theorem uniBlk_perfect_le (hp2 : p ≠ 2) {a b c d : Fin 4} (hab : a ≠ b) (hac
   rw [mem_uniBlk_iff hF]
   intro i j hij
   obtain ⟨hcc1, hdd1⟩ := hcc ⟨g, hg⟩
-  have hall := fin4_cases a b c d hab hac had hbc hbd hcd
+  have hall := fin_four_cover a b c d hab hac had hbc hbd hcd
   set M : Matrix (Fin 4) (Fin 4) F := ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) with hM
   have hMc : M * reflDiagMat F c = reflDiagMat F c * M := (hcommM ⟨g, hg⟩).1
   have hMd : M * reflDiagMat F d = reflDiagMat F d * M := (hcommM ⟨g, hg⟩).2

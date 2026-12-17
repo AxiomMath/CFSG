@@ -186,7 +186,7 @@ theorem exists_decomp (h : Hyp G p S Z) {J : Subgroup G}
       exact hx⟩
     have hP : IsPGroup p (zpowers c) :=
       IsPGroup.of_card (n := 1) (by rw [pow_one, Nat.card_zpowers, hco])
-    obtain ⟨Q, hQS⟩ := exists_sylow_of_isSylowOf_top h.sylow
+    obtain ⟨Q, hQS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top h.sylow
     exact (hQS ▸ hP.le_sylow_of_normal Q) (Subgroup.mem_zpowers c)
   have htS : t ∈ S := by
     have e : t = z * c⁻¹ := by rw [hzeq, mul_inv_cancel_right]
@@ -209,7 +209,7 @@ theorem conj_eq_of_conj_mem (h : Hyp G p S Z) {J : Subgroup G}
     exact S.mul_mem hk hcS
   have hZk : CFSG.conjugate Z k ≤ S := by
     intro x hx
-    rw [mem_conjugate_iff, hZz] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hZz] at hx
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hx
     have e : x = (k⁻¹ * z * k) ^ i := by
       rw [show k⁻¹ * z * k = k⁻¹ * z * k⁻¹⁻¹ by rw [inv_inv], conj_zpow, hi]
@@ -218,7 +218,7 @@ theorem conj_eq_of_conj_mem (h : Hyp G p S Z) {J : Subgroup G}
     exact S.zpow_mem hzkS i
   have hZk' := h.wc k hZk
   have hzkZ : k⁻¹ * z * k ∈ Z := by
-    rw [← hZk', mem_conjugate_iff]
+    rw [← hZk', ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hzZ : z ∈ Z := hZz ▸ Subgroup.mem_zpowers z
     simpa [mul_assoc] using hzZ
   rw [hZz] at hzkZ

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinFldGrp
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangPSL
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -73,14 +74,14 @@ theorem component_eq_of_fixed {P : Type} [Group P] [Finite P] {C Y J : Subgroup 
     (hJ : CFSG.Open.GLAPComponent p C J) (hYC : Y ≤ C) (hYn : (Y.subgroupOf C).Normal)
     (hCY : ⁅C, C⁆ ≤ Y) [IsSimpleGroup ↥Y] [Group.IsPerfect ↥Y] : J = Y := by
   have hperf : ⁅J, J⁆ = J := Lemma53Ns.glaPComponent_perfect hJ
-  have hne : J ≠ ⊥ := glaPComponent_ne_bot hJ
+  have hne : J ≠ ⊥ := GLTheoremB.MovingAround.glaPComponent_ne_bot' hJ
   obtain ⟨hJC, hJsub, -, -⟩ := hJ
   have hJY : J ≤ Y := by
     calc J = ⁅J, J⁆ := hperf.symm
       _ ≤ ⁅C, C⁆ := Subgroup.commutator_mono hJC hJC
       _ ≤ Y := hCY
   have hsub : CFSG.Open.IsSubnormal J Y := by
-    have h := CFSG.Fischer.Classification.Recognition.IsSubnormal.inf_normal hJsub hYC hYn
+    have h := RankThree.PartTwo.Sec20.SimsStep2053.isSubnormal_inf_normal hJsub hYC hYn
     rwa [inf_eq_left.2 hJY] at h
   have hq : CFSG.Open.IsQuasisimple ↥Y := isQuasisimple_of_simple_perfect inferInstance
   rcases CFSG.Fischer.Classification.Recognition.IsSubnormal.eq_or_le_center hsub hq with h | h

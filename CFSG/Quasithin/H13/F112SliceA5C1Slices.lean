@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A5S1328VertexA5
 public import CFSG.Quasithin.H13.A5NoC134
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
+import CFSG.Shared.Sporadic.Schreier.TitsQTInner
 
 public section
 
@@ -86,13 +90,13 @@ theorem amalgam_U42_corrected_slices (hA5 : CFSG.Quasithin.F112R.F112SliceA5) :
       have h1 := hI.eq_one_of_card_eq_six (by omega) hcI
       omega
     · exfalso
-      have h1 := eq_two_of_isL2Quot_card_sixty (by omega) hL hcL
+      have h1 := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hL hcL
       omega
     · have h1 := hI.eq_one_of_card_eq_six hf hcI
       subst h1
       exact ham
     · exfalso
-      have h1 := eq_two_of_isL2Quot_card_sixty (by norm_num) hL hcL
+      have h1 := F112L24G2.eq_two_of_isL2Quot_card_sixty (by norm_num) hL hcL
       omega
     · exfalso
       have := hL.card le_rfl
@@ -239,7 +243,7 @@ theorem stmt13_2_7_of_caseS2A_c126_corrected_slices
     (hA5 : CFSG.Quasithin.F112R.F112SliceA5)
     (h126 : TheoremC126) (hA : CaseS2A_1327) : Stmt13_2_7 :=
   stmt13_2_7_of_caseS2A_ofNoN h331 h311 h432 h523 h1222 h5172 hE22
-    (res1328a_of_corrected_A5 (stmt13_3_2_two_of h1332) (stmt13_3_2_three_fsu_of h1332)
+    (res1328a_of_corrected_A5 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (U3.three_fsu_of_1332 h1332)
       (stmt13_3_2_three_A5_of h1332) h331 h512 h5172 hA5 h126)
     hF618 hBig hL2 h1332 h512 h137 hA
 
@@ -289,12 +293,12 @@ theorem stmt13_6_1_of_open_noC134_slices
   have h1323 : Input1323Two := input1323Two_of h311 h1222
   have h1326 : Input1326Two := input1326Two_of h1222 h517
   have h1336 : Input1336 := input1336_of h331 h1327
-  have h132two : Stmt13_3_2_two := H13.stmt13_3_2_two_of h1332
-  have h132fsu : Stmt13_3_2_three_fsu := H13.stmt13_3_2_three_fsu_of h1332
+  have h132two : Stmt13_3_2_two := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
+  have h132fsu : Stmt13_3_2_three_fsu := U3.three_fsu_of_1332 h1332
   have h132A5 : Stmt13_3_2_three_A5 := stmt13_3_2_three_A5_of h1332
   have h36 : A36ForSQTK := VolI.a36ForSQTK_holds
   have h37 : Vol2Native.A37ForSQTKCat := Vol2Native.a37ForSQTKCat_proved
-  have h38 : Vol2Native.A38ForSQTKCat := CFSG.Quasithin.H13.A5.a38ForSQTKCat_holds
+  have h38 : Vol2Native.A38ForSQTKCat := A7.a38ForSQTKCat_holds
   have h39 : Vol2Native.A39ForSQTKCat := Vol2Native.a39ForSQTKCat_proved
   have hF318 : A318Facts := a318Facts_of_two qSporOutTwo_holds R3c18.qLiePRank_holds
   have hKF : KnownFacts15122Types := knownFacts15122Types_final
@@ -318,7 +322,7 @@ theorem stmt13_6_1_of_open_noC134_slices
   have hSp : FactConfSpor := factConfSpor_of (Ch1.sporadicAutInner_of_residual
     (Ch1.sporadicResidualAutInner_of_J4 (Ch1.j4AutInner_of_outOdd Setup.X1.j4OuterOdd)))
     KG68.sporadicSylowCenterCyclic_holds
-  have h1366 : Lemma1366 := lemma1366_of h1222 h517 lemma115_3_List_native hAB
+  have h1366 : Lemma1366 := lemma1366_of h1222 h517 QuasithinUnique.list115_proved hAB
     (elim1366CD_holds h1222 h517)
     (elim1366EF_of_facts h1222 h517 factConfL33_holds factConfL2_holds hSp)
   have h1367 : Thm13_6_7 := thm13_6_7_of h1222 h517 h1366 hmain

@@ -5,6 +5,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Unitary
 import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryO.Sylow
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Open
 namespace CFSG.SignalizerFunctorTheorem.McBride
 
 namespace UnitaryO
-
-theorem eq_two_or_three_of_prime_dvd_seventy_two {r : ℕ} (hr : r.Prime) (h : r ∣ 72) :
-    r = 2 ∨ r = 3 := by
-  have h' : r ∣ 2 ^ 3 * 3 ^ 2 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hr).mp h' with h2 | h3
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h2))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp (hr.dvd_of_dvd_pow h3))
 
 theorem five_le_of_not_dvd_seventy_two {r : ℕ} (hr : r.Prime) (h : ¬ r ∣ 72) : 5 ≤ r := by
   by_contra hlt
@@ -32,7 +27,7 @@ theorem five_le_of_not_dvd_seventy_two {r : ℕ} (hr : r.Prime) (h : ¬ r ∣ 72
 theorem exists_prime_dvd_card_psu3 {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
     ∃ r : ℕ, r.Prime ∧ r ∣ Nat.card (PSU3 2 p) ∧ ¬ r ∣ 72 := by
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have h32 : 2 ^ p % 3 = 2 := NearSolvable.two_pow_mod_three hodd
+  have h32 : 2 ^ p % 3 = 2 := two_pow_mod_three_odd hodd
   have h2p : 2 ^ 5 ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) h5
   have heven : 2 ^ p % 2 = 0 := Nat.even_iff.mp (Nat.even_pow.mpr ⟨even_two, hp.ne_zero⟩)
   obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (show 2 ^ p - 1 ≠ 1 by omega)
@@ -54,7 +49,7 @@ theorem exists_prime_dvd_card_psu3 {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
     rcases (Nat.Prime.dvd_mul hr).mp hdvd with h | h
     · exact h
     · exact absurd ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h) hr3
-  · rcases eq_two_or_three_of_prime_dvd_seventy_two hr h with h | h
+  · rcases prime_dvd_seventy_two hr h with h | h
     · exact hr2 h
     · exact hr3 h
 

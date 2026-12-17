@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.Torus3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,16 +12,6 @@ open CFSG.Semidihedral.MatrixCoverData (slConjugation)
 open scoped Pointwise MatrixGroups
 
 namespace CFSG.GH74.GLS.LU.Local
-
-theorem two_ne_zero_of_odd_card {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  have := Fintype.ofFinite F
-  refine Ring.two_ne_zero ?_
-  intro h2
-  have h := (FiniteField.even_card_iff_char_two (F := F)).mp h2
-  rw [← Nat.card_eq_fintype_card] at h
-  have := Nat.odd_iff.mp hodd
-  omega
 
 @[expose] def sl2NegOne (F : Type) [Field F] : SL(2, F) :=
   ⟨-1, by simp [Matrix.det_fin_two]⟩
@@ -50,7 +43,7 @@ theorem iso_negOne_eq_z {q : ℕ} (hc : LUComps G q z K₁ K₂) (hz2 : z * z = 
   have h1 : ((e (sl2NegOne F) : ↥K₁) : G) ∈ (center ↥K₁).map K₁.subtype :=
     ⟨e (sl2NegOne F), (mem_center_equiv_iff e (a := sl2NegOne F)).mpr sl2NegOne_mem_center, rfl⟩
   rw [hc.cen₁] at h1
-  rcases eq_one_or_eq_of_mem_zpowers hz2 h1 with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 h1 with h | h
   · exfalso
     apply sl2NegOne_ne_one h2
     apply e.injective
@@ -67,7 +60,7 @@ theorem exists_anti_K₁ {q : ℕ} (hc : LUComps G q z K₁ K₂) (hz2 : z * z =
   obtain ⟨e⟩ := exists_mulEquiv_SL2 hc.sl₁ F hFq
   have hodd : Odd (Nat.card F) := by rw [hFq]; exact hq
   have h3' : 3 < Nat.card F := by rw [hFq]; exact hq3
-  have hh2 := two_ne_zero_of_odd_card hodd
+  have hh2 := two_ne_zero_of_odd_card' hodd
   have hαsq : actAut e s hsn * actAut e s hsn = 1 := by
     have h := (actHom e).map_mul ⟨s, hsn⟩ ⟨s, hsn⟩
     have h1 : (⟨s, hsn⟩ * ⟨s, hsn⟩ : ↥(normalizer (K₁ : Set G))) = 1 := Subtype.ext hs2

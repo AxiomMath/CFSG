@@ -48,16 +48,6 @@ theorem le_map_pCore [Finite G] {X P : Subgroup G} (hPX : P ≤ X)
   intro p hp
   exact ⟨⟨p, hPX hp⟩, hle (by rw [mem_subgroupOf]; exact hp), rfl⟩
 
-theorem eq_one_or_z_of_mem_zpowers (S : Setting G) {c : G} (hc : c ∈ zpowers S.z) :
-    c = 1 ∨ c = S.z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  rw [← zpow_mod_orderOf, S.orderOf_z]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
-
 section LSet
 
 variable [Finite G] {S : Setting G} {t u : G} (C : Cfg S t u) (L : Loc S t u)
@@ -85,7 +75,7 @@ theorem QH_le {x : G} (hx : IsConj S.z x) (hxK : x ∈ K) (hxz : x * S.z = S.z *
       with h | h
   · exfalso
     rw [h] at hcR
-    rcases eq_one_or_z_of_mem_zpowers S hcR with h1 | h1
+    rcases Quasithin.H13.AS91.mem_zpowers_z_cases S hcR with h1 | h1
     · exact hc1 h1
     · exact hcz h1
   · exact fun q hq => (h hq).2
@@ -98,7 +88,7 @@ theorem QG_inf_eq (hQK : S.QG ⊓ cent2 t u ≤ K) : S.QG ⊓ cent2 t u = S.QG �
 omit [Finite G] in
 include hKH hext in
 theorem extK (hQK : S.QG ⊓ cent2 t u ≤ K) : IsExtraspecialPGroup 2 ↥(S.QG ⊓ K) :=
-  CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     (MulEquiv.subgroupCongr (QG_inf_eq hKH hQK)) hext
 
 omit [Finite G] in
@@ -188,7 +178,7 @@ theorem exists_conj_commute [Finite G] (S : Setting G) {K : Subgroup G} [IsSimpl
   set zK : K := ⟨S.z, hzK⟩
   have hz1 : zK ≠ 1 := fun h => S.z_ne_one (congrArg Subtype.val h)
   have hz2 : zK * zK = 1 := Subtype.ext S.z_mul_z
-  obtain ⟨N, hN, hodd, hNz⟩ := S10.exists_odd_normal_of_isolated zK hz1 hz2 fun g hg =>
+  obtain ⟨N, hN, hodd, hNz⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal zK hz1 hz2 fun g hg =>
     Subtype.ext (hno g g.2 (congrArg Subtype.val hg))
   rcases hN.eq_bot_or_eq_top with h | h
   · apply hnc

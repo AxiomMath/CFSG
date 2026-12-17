@@ -14,17 +14,6 @@ namespace BK10
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowTwoOf_inf_of_subnormal {T H L : Subgroup G} (h : IsSubnormal L H)
-    (hT : IsSylowTwoOf T H) : IsSylowTwoOf (T ⊓ L) L := by
-  induction h with
-  | refl K => rwa [inf_eq_left.mpr hT.1]
-  | @step L M K hLM hN _ ih =>
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (L : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
-    have h2 := CFSG.Quasithin.A4.isSylowTwoOf_inf_normal h1 hLM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hLM] at h2
-
 omit [Finite G] in
 theorem card_xCls_dvd [Finite G] (J : Subgroup G) : Nat.card (XCls J) ∣ Nat.card J :=
   (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)

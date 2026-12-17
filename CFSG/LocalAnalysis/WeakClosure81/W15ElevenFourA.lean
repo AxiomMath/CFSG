@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenThreeA
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenThreeC
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenFree
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem inf_centralizer_kHull15_eq_bot
   have h6 := c.cex.hyp.h6
   have hRV : R ≤ normalizer (V : Set G) := by
     rw [h6.normalizer_eq]
-    exact hR.le.trans (cTilde_le_M M V₀ V)
+    exact hR.le.trans (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)
   have hRW : R ≤ normalizer ((V ⊓ centralizer (kHull15 V₀ H : Set G) : Subgroup G) : Set G) :=
     (le_inf hRV (le_normalizer_centralizer_of_le_normalizer hRK)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
@@ -133,7 +134,7 @@ theorem card_eq_pow_three
       rw [zpow_add, zpow_one, mul_eq_one_iff_eq_inv] at h6
       exact h6
   have hI : IsElemAbelian 2 (iHull15 V₀ U H) :=
-    B2F.isElemAbelian_mono (Hyp1510.iHull15_le_zSub15 V₀ U H)
+    Fan86.Sigma3.elem_mono (Hyp1510.iHull15_le_zSub15 V₀ U H)
       (c.hyp.fam.isElemAbelian_zSub15 c.cex)
   have hIN := Hyp1510.le_normalizer_iHull15 V₀ U H
   have hxN : x ∈ normalizer (iHull15 V₀ U H : Set G) := hIN (hX.le_H c hxX)
@@ -164,7 +165,7 @@ theorem card_eq_pow_three
   have hic : i * c₀ = u := hic'
   have hvV : v ∈ V := c.cex.hyp.h6.le hX.mem
   have huv : u * v = v * u :=
-    B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.le hu) hvV
+    RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.le hu) hvV
   have hc₀v : v * c₀ = c₀ * v :=
     Subgroup.mem_centralizer_iff.1 (cSub15_le_centralizer M V₀ V U H P hc₀) v
       (Hyp1510.V₀_le_kHull15 V₀ H hX.mem)

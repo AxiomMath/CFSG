@@ -33,7 +33,7 @@ private theorem q2cFV_eq_zero_of_vdm {ι : Type*} [Fintype ι] (x : ι → K)
 
 private theorem q2cFV_blockCoord_lt (hd : IsCut n d) {b j : ℕ} (hb : b + 1 < d.length)
     (hj : j < blockSize d b) : d.getD b 0 + j < n := by
-  have hle : d.getD (b + 1) 0 ≤ n := q2cFPo_le_last hd hb
+  have hle : d.getD (b + 1) 0 ≤ n := CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFPt_le_last hd hb
   unfold blockSize at hj
   omega
 

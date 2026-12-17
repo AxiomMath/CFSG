@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightCoset
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +25,7 @@ theorem conj_eq_mul_comm (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hw
     s⁻¹ * w * s = w * (s⁻¹ * (w⁻¹ * s * w)) := by
   have hc := comm_mem_Z_of_mem_G c.elem hwS hwG hwW hs.1 hs.2
   have hc2 : (s⁻¹ * (w⁻¹ * s * w))⁻¹ = s⁻¹ * (w⁻¹ * s * w) :=
-    Elem47.inv_eq_of_sq (sq_Z c.elem hc)
+    sq_eq_one_inv (sq_Z c.elem hc)
   calc s⁻¹ * w * s = w * (s⁻¹ * (w⁻¹ * s * w))⁻¹ := by group
     _ = w * (s⁻¹ * (w⁻¹ * s * w)) := by rw [hc2]
 
@@ -80,7 +83,7 @@ theorem false_of_elation (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hw
     rw [hmul]
     intro h
     apply h12
-    rw [eq_inv_of_mul_eq_one_left h, Elem47.inv_eq_of_sq (sq_Z e hc₂.1)]
+    rw [eq_inv_of_mul_eq_one_left h, sq_eq_one_inv (sq_Z e hc₂.1)]
   apply hnot _ (Subgroup.mul_mem _ hs₁ hs₂) h12'
   rw [hmul, mem_rightConjugate_iff]
   have hout : ∀ x ∈ A, x ∉ rightConjugate A y' → w⁻¹ * (y' * x * y'⁻¹) ∈ A := by
@@ -103,25 +106,6 @@ theorem false_of_elation (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hw
   have h4 : w * (w * a₁) * a₂ = (w * w) * (a₁ * a₂) := by group
   rw [h4, hww, one_mul]
   exact A.mul_mem ha₁ ha₂
-
-theorem eq_of_card_le_two {A : Subgroup X} (hA : Nat.card A ≤ 2) {a b : X} (ha : a ∈ A)
-    (hb : b ∈ A) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have h3 : ({1, a, b} : Finset X).card = 3 :=
-    Finset.card_eq_three.mpr ⟨1, a, b, Ne.symm ha1, Ne.symm hb1, hab, rfl⟩
-  have hsub : (↑({1, a, b} : Finset X) : Set X) ⊆ A := by
-    intro x hx
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl | rfl
-    · exact A.one_mem
-    · exact ha
-    · exact hb
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_coe_finset, h3, ← Nat.card_coe_set_eq] at h1
-  have h2 : Nat.card (A : Set X) = Nat.card A := rfl
-  omega
 
 theorem false_of_squares (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hwG : w ∈ G)
     (hwW : w ∉ rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) (hw2 : w ^ 2 = 1)
@@ -170,7 +154,7 @@ theorem false_of_squares (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hw
     inf_le_inf_left G (Subgroup.centralizer_le_normalizer _)
   have hKN : G ⊓ Subgroup.normalizer (E : Set X) ≤ Subgroup.normalizer (K : Set X) :=
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx.1, normalizer_le_normalizer_centralizer E hx.2⟩
+      ⟨Subgroup.le_normalizer hx.1, normalizer_le_normalizer_CE E hx.2⟩
   have hE := c.le_normalizer_cosetSub hwS hwG hwW hw2 hwA
   have hS₀ := c.isSylowOf_normalizer hE
   have hD : IsSylowOf 2 ((S ⊓ G) ⊓ K) K := hS₀.inf_of_le_normalizer hKle hKN
@@ -214,7 +198,7 @@ theorem false_of_squares (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hw
     rw [h1, mul_one] at hzeq
     rw [hzeq]
     have hcz := c.comm_mem_A hwS hwG hwW hw2 (⟨Subgroup.mem_sup_right hz.1, hz.2⟩ : z ∈ R)
-    rw [Elem47.inv_eq_of_sq (sq_Z e hz)] at hcz
+    rw [sq_eq_one_inv (sq_Z e hz)] at hcz
     exact hcz
   have hsqD : ∀ d ∈ D, d ^ 2 ∈ A := by
     intro d hd

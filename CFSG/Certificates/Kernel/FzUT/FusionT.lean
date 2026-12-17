@@ -238,10 +238,6 @@ abbrev parT (t s l : MulAut FzUT) : Par :=
 theorem parT_e (t s l : MulAut FzUT) (x y : FzElt) :
     (parT t s l).e (fzEIdx x) (fzEIdx y) = fzEIdx (fzMulC t s l x y) := fzEm t s l x y
 
-theorem fzIdx_Z : ∀ q : FzUT, fzIdx q % 16 = 0 ↔ FzInZ q := by
-  unfold FzInZ
-  decide +kernel
-
 theorem eOf_digits {x : ℕ} (hx : x < 512) :
     fzIdx (fzEOf x).1 = x % 64 ∧ fzEIdx (fzEOf x) = fzIdx (fzEOf x).1 + 64 * (x / 64) := by
   have h1 : fzIdx (fzEOf x).1 = x % 64 := fzIdx_fzElt (Nat.mod_lt _ (by norm_num))
@@ -427,9 +423,9 @@ theorem fusion_cj {t s l : MulAut FzUT}
     have e2 : x % 64 % 16 = fzIdx (fzElt (x % 64)) % 16 := by rw [← e]
     have key : (x % 64 % 16 == 0) = (fzIdx (β.symm (fzElt (x % 64))) % 16 == 0) := by
       apply Bool.eq_iff_iff.mpr
-      rw [beq_iff_eq, beq_iff_eq, e2, fzIdx_Z, fzIdx_Z]
-      exact ⟨fun h => inZ_map' β.symm h, fun h => by
-        have := inZ_map' β h
+      rw [beq_iff_eq, beq_iff_eq, e2, OddStandard.SmallF3.FritzII.fzrAux_idx_mod16, OddStandard.SmallF3.FritzII.fzrAux_idx_mod16]
+      exact ⟨fun h => kcInZ_map β.symm h, fun h => by
+        have := kcInZ_map β h
         rwa [MulEquiv.apply_symm_apply] at this⟩
     rw [key]
 

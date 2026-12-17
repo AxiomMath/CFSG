@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalTwelve
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem le_of_le_normalizer {P K X₁ X₂ : Subgroup G} (𝒰 : Subgroup G → 
     exact hm
   have : Group.IsNilpotent P := hP2.isNilpotent
   obtain ⟨y, hyN, hyM⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
   have hyM' : (y : G) ∉ Subgroup.normalizer (K : Set G) := hyM
   have hconj : ∀ X : Subgroup G, X ≤ K → rightConjugate X y ≤ Subgroup.normalizer (K : Set G) := by
     intro X hXK z hz
@@ -97,7 +98,7 @@ theorem U_inf_conj (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDatum 
   rw [eq_bot_iff]
   intro t ht
   rw [Subgroup.mem_bot]
-  have ht2 := twoElt_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) ht.1
+  have ht2 := Quasithin.St84.Setup.exists_pow_two_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) ht.1
   have hs1 : d.g * t * d.g⁻¹ ∈ A := (mem_rightConjugate_iff _ _ _).mp (EndHyp.U_le_L ht.1)
   have hs2 : d.g * t * d.g⁻¹ ∈ rightConjugate A (d.g * b * d.g⁻¹) := by
     have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate (EndHyp.U_le_L (d := d)) b ht.2

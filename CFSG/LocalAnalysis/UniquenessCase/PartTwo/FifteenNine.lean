@@ -39,7 +39,7 @@ theorem s15_Nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V₀ V 
   have h125 : Hyp125 D V₀ V := h151.hyp125
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
   have hWV₁ : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le hWV (s15_Infra_v1Sub_le h125 hV)
+    sup_le hWV (s15_LP_v1Sub_le h125 hV)
   obtain ⟨B, hBdef⟩ : ∃ B : Subgroup G,
       B = conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g := ⟨_, rfl⟩
   have hBV : B ≤ conjSubgroup V g := hBdef ▸ E3.conjSubgroup_mono_left g hWV₁
@@ -53,7 +53,7 @@ theorem s15_Nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V₀ V 
       ⟨hgM, g, le_rfl, (E3.mQuot_eq_zero_iff hVgP le_rfl).2 rfl⟩
     exact le_iSup₂ (f := fun A (_ : A ∈ E3.gammaSet V 0 D.M) => A) _ hmem
   have hMs : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h125 hV)
+    le_stabTil h125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h125 hV)
   have hBs : B ≤ stabTil (v1Sub D.M V₀ V hV L) V := hBM.trans hMs
   have hS : gamma15 D.M V₀ V hV L ≤
       rk ↥(autSub (barSub (v1Sub D.M V₀ V hV L) V hV B) (wStar D.M V₀ V hV L)) := by
@@ -62,7 +62,7 @@ theorem s15_Nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V₀ V 
     rw [s15_LP_rk_autSub_eq_mQuot hst]
     have hCB : barSub (v1Sub D.M V₀ V hV L) V hV B ⊓ centSub (wStar D.M V₀ V hV L) ≤
         barSub (v1Sub D.M V₀ V hV L) V hV B := inf_le_left
-    rw [s15_LP_mQuot_barSub_preBarSub hV hBs hCB]
+    rw [WeakClosure81.mQuot_barSub_preBarSub_gen hV hBs hCB]
     obtain ⟨E, hEdef⟩ : ∃ E : Subgroup G, E = preBarSub B (v1Sub D.M V₀ V hV L) V hV
         (barSub (v1Sub D.M V₀ V hV L) V hV B ⊓ centSub (wStar D.M V₀ V hV L)) := ⟨_, rfl⟩
     rw [← hEdef]
@@ -85,8 +85,8 @@ theorem s15_Nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V₀ V 
     have h2 := s15_FiveTen_mQuot_conj_bot (L := L) D h125 hV g
     rw [← hBdef] at h2
     rw [inf_bot_eq, h2] at h1
-    have e1 := s15_FiveTen_mQuot_bot_eq_rk (v1Sub D.M V₀ V hV L)
-    have e2 := s15_FiveTen_mQuot_bot_eq_rk E
+    have e1 := WeakClosure81.nineStep6b_mQuot_bot (v1Sub D.M V₀ V hV L)
+    have e2 := WeakClosure81.nineStep6b_mQuot_bot E
     have h3 : mSub E = rk ↥E := rfl
     omega
   have hQ : ∀ E : Subgroup G, E ≤ B → E3.mQuot B E < gamma15 D.M V₀ V hV L →

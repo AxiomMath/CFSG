@@ -29,19 +29,6 @@ theorem cii_vtype_true {δ μ : Geo H M} (h : vtype δ = false) (hμ : μ ∈ nb
   · exact absurd hv.symm h'
   · rfl
 
-omit [Finite G] in
-theorem cii_vtype_false {δ μ : Geo H M} (h : vtype δ = true) (hμ : μ ∈ nbrs δ) :
-    vtype μ = false := by
-  have h' := vtype_ne_of_adj (show (graph (H ⊔ M) H M).Adj δ μ from hμ)
-  rw [h] at h'
-  cases hv : vtype μ
-  · rfl
-  · exact absurd hv.symm h'
-
-omit [Finite G] in
-theorem cii_nbrs_symm {δ μ : Geo H M} (hμ : μ ∈ nbrs δ) : δ ∈ nbrs μ :=
-  (show (graph (H ⊔ M) H M).Adj δ μ from hμ).symm
-
 theorem cii_relIndex_Qv_le (hG : Glob H M S) {δ ν : Geo H M} (hν : ν ∈ nbrs δ)
     (hνs : vtype ν = true) {K : Subgroup G} (hK : K ≤ stab δ) {n : ℕ}
     (h4 : (K ⊓ Qv δ).relIndex K ≤ n) : (K ⊓ Qv ν).relIndex K ≤ 2 * n := by
@@ -78,9 +65,9 @@ theorem cii_a (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H 
   have hA := hG.amalg
   have hp' : PD δ' δ := hp.symm' (case3_data hG hirr h15 hng hp).2.1
   have hZαA : Zv α ≤ Vn δ := Zv_le_Vn_nbr hα
-  have hZαA' : Zv α ≤ Vn γ := Zv_le_Vn_nbr (cii_nbrs_symm hγ)
+  have hZαA' : Zv α ≤ Vn γ := Zv_le_Vn_nbr (S42B1.nbrs_symm hγ)
   have hKX : Vn γ ≤ stab δ' ⊓ stab ε := by
-    have := Qv_le_inf hA (cii_nbrs_symm hε)
+    have := Qv_le_inf hA (S42B1.nbrs_symm hε)
     rw [inf_comm] at this
     exact hVε.trans this
   have hKe : IsElemAbelian 2 (Vn γ) := isElemAbelian_Vn' hG γ
@@ -91,7 +78,7 @@ theorem cii_a (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H 
         simpa using this)⟩
     have hE4 : ((Zv α ⊔ Vn γ) ⊓ Qv δ').relIndex (Zv α ⊔ Vn γ) ≤ 4 := by
       rw [sup_eq_right.mpr hZαA']
-      exact klein_le_four (quot_stab_five hA hp.vδ') (hKX.trans inf_le_left) hKe
+      exact relIndex_le_four_of_elemAbelian (quot_stab_five hA hp.vδ') (hKX.trans inf_le_left) hKe
     have := relIndex_two_four_of_not_le (X := stab δ') (Q := Qv δ') (A := Zv α) (C := Vn γ)
       (le_normalizer_pCoreOf 2 _) (hZαA.trans (pd_Vn_le_stab hG hp).1)
       (hKX.trans inf_le_left) h2 hE4 hbad (fun h => hbad ((le_inf le_rfl hZαA').trans h))
@@ -117,7 +104,7 @@ theorem cii_bc (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H
     ∃ f ∈ Vn δ' ⊓ Qv α, OverIn (stab γ) f := by
   have hA := hG.amalg
   have hvα : vtype α = true := cii_vtype_true hp.vδ hα
-  have hvγ : vtype γ = false := cii_vtype_false hvα hγ
+  have hvγ : vtype γ = false := Kleidman.F204.vtype_nbr_false hvα hγ
   have hBs : Vn δ' ≤ stab δ := (pd_Vn_le_stab hG hp).2
   have hBe : IsElemAbelian 2 (Vn δ') := isElemAbelian_Vn' hG δ'
   have hb : Vn δ' ⊓ Qv γ ≤ fixSecIn (Vn γ) (Cb δ') (Vn δ') := by
@@ -142,9 +129,9 @@ theorem cii_bc (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H
       (c3_idx_two hG hirr h15 hng hp).2.le
     simpa using this
   have h2 : (Vn δ' ⊓ Qv α ⊓ Qv γ).relIndex (Vn δ' ⊓ Qv α) ≤ 4 :=
-    klein_le_four (X := stab γ) (quot_stab_five hA hvγ)
+    relIndex_le_four_of_elemAbelian (X := stab γ) (quot_stab_five hA hvγ)
       (inf_le_right.trans (Qv_le_stab_of_mem_nbrs hA hγ))
-      (isElemAbelian_mono hBe inf_le_left)
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le hBe inf_le_left)
   have hne : ∀ H₁ L : Subgroup G, H₁.relIndex L ≠ 0 := fun _ _ =>
     Subgroup.index_ne_zero_of_finite
   have hchain : (fixSecIn (Vn γ) (Cb δ') (Vn δ')).relIndex (Vn δ') ≤
@@ -162,7 +149,7 @@ theorem cii_bc (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H
     nlinarith
   exact klein_exists_over (X := stab γ) (K := Vn δ' ⊓ Qv α) (quot_stab_five hA hvγ)
     (inf_le_right.trans (Qv_le_stab_of_mem_nbrs hA hγ))
-    (isElemAbelian_mono hBe inf_le_left) h4
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le hBe inf_le_left) h4
 
 omit [Finite G] in
 theorem cii_sup_comm {V Z P₁ P₂ : Subgroup G} {y : G} (hV : IsMulCommutative V)
@@ -185,9 +172,9 @@ theorem cii_d (hG : Glob H M S) (hp : PD δ δ') {α : Geo H M} (hα : α ∈ nb
     rk γ f ≤ 8 := by
   have hA := hG.amalg
   have hvα : vtype α = true := cii_vtype_true hp.vδ hα
-  have hvγ : vtype γ = false := cii_vtype_false hvα hγ
+  have hvγ : vtype γ = false := Kleidman.F204.vtype_nbr_false hvα hγ
   have hfs : f ∈ stab γ := Qv_le_stab_of_mem_nbrs hA hγ hf.2
-  have hZαA' : Zv α ≤ Vn γ := Zv_le_Vn_nbr (cii_nbrs_symm hγ)
+  have hZαA' : Zv α ≤ Vn γ := Zv_le_Vn_nbr (S42B1.nbrs_symm hγ)
   have hVe : IsElemAbelian 2 (Vn γ) := isElemAbelian_Vn' hG γ
   have hfN : f ∈ Subgroup.normalizer (Vn γ : Set G) := stab_le_normalizer_Vn γ hfs
   have h₁ : ∀ a ∈ Vn γ ⊓ Qv δ', f * a * f⁻¹ * a⁻¹ ∈ Zv δ' ⊓ Vn γ := fun a ha =>
@@ -234,11 +221,11 @@ theorem case_ii_false (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng
     {γ : Geo H M} (hγ : γ ∈ nbrs α) (hγδ : γ ≠ δ) (hW : ¬ Vn γ ≤ Vn δ ⊔ Qv δ') : False := by
   have hA := hG.amalg
   have hvα : vtype α = true := cii_vtype_true hp.vδ hα
-  have hvγ : vtype γ = false := cii_vtype_false hvα hγ
+  have hvγ : vtype γ = false := Kleidman.F204.vtype_nbr_false hvα hγ
   obtain ⟨ε, hε, hVε, -⟩ := geo115 hG hirr h15 hng hp hb5 hα hbad hγ hγδ
   obtain ⟨h4, h16⟩ := cii_a hG hirr h15 hng hp hα hbad hγ hε hVε hW
   have hKX : Vn γ ≤ stab δ' :=
-    hVε.trans ((Qv_le_inf hA (cii_nbrs_symm hε)).trans inf_le_right)
+    hVε.trans ((Qv_le_inf hA (S42B1.nbrs_symm hε)).trans inf_le_right)
   obtain ⟨f, hf, hov⟩ := cii_bc hG hirr h15 hng hp hα hbad hγ hγδ hKX h16
   have hfs : f ∈ stab γ := Qv_le_stab_of_mem_nbrs hA hγ hf.2
   have h8 := cii_d hG hp hα hbad hγ (c3_card_Zv hG hirr h15 hng hp) h4 hf

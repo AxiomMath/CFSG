@@ -6,7 +6,7 @@ public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.Schreier.PairMcLCheckInputs
-public import Certificates.Certificate2241
+import Certificates.Kernel.SporSch.Pair.McLCheck
 
 public section
 
@@ -23,11 +23,11 @@ open CFSG.Sporadic.Schreier.PairNative CFSG.Certificates.Native CFSG.Monster.B.C
 theorem chain_check :
     rawChainOK 275 (mclStrongArrs.extract 0 2) mclStrongArrs baseArr mclWords 4 = true ∧
       rawOrbitSizes 275 mclStrongArrs baseArr = [275, 112, 81, 45, 8] :=
-  Certificates.certificate2241.1
+  CertificateChecks.KernelSporSch.PMcLCheck.facts.1
 
 theorem word_orders :
     ordB bs wA 2 = true ∧ ordB bs wB 5 = true ∧ ordB bs (patW wA wB [false, true]) 11 = true ∧
       ordB bs (patW wA wB commPat) 5 = true :=
-  Certificates.certificate2241.2
+  CertificateChecks.KernelSporSch.PMcLCheck.facts.2
 
 end CFSG.Sporadic.Schreier.PairMcL

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsConj
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Module
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin Subgroup
 
 variable {W : Type*} [CommGroup W]
-
-private theorem gf2_Core_maschke_zmod {p : ℕ} [Fact p.Prime] {D : Type*} [Group D] [Finite D]
-    (hD : Nat.Coprime p (Nat.card D)) {M : Type*} [AddCommGroup M] [Module (ZMod p) M]
-    (ρ : Representation (ZMod p) D M) (N : Submodule (ZMod p) M)
-    (hN : ∀ d, ∀ x ∈ N, ρ d x ∈ N) :
-    ∃ N' : Submodule (ZMod p) M, (∀ d, ∀ x ∈ N', ρ d x ∈ N') ∧ IsCompl N N' := by
-  have : NeZero (Nat.card D : ZMod p) :=
-    ⟨fun h => ((Nat.Prime.coprime_iff_not_dvd Fact.out).1 hD) ((ZMod.natCast_eq_zero_iff _ _).1 h)⟩
-  obtain ⟨σ', hσ'⟩ := ComplementedLattice.exists_isCompl
-    (⟨N, fun d _ hx => hN d _ hx⟩ : Subrepresentation ρ)
-  refine ⟨σ'.toSubmodule, fun d x hx => σ'.apply_mem_toSubmodule d hx, ?_⟩
-  rw [isCompl_iff, disjoint_iff, codisjoint_iff] at hσ' ⊢
-  exact ⟨congrArg Subrepresentation.toSubmodule hσ'.1,
-    congrArg Subrepresentation.toSubmodule hσ'.2⟩
 
 private theorem gf2_Core_maschke_commGroup {p : ℕ} [Fact p.Prime] {D Q : Type*} [Group D]
     [Finite D] [CommGroup Q] (hD : Nat.Coprime p (Nat.card D)) (hQ : ∀ x : Q, x ^ p = 1)
@@ -41,7 +28,7 @@ private theorem gf2_Core_maschke_commGroup {p : ℕ} [Fact p.Prime] {D Q : Type*
       map_mul' := fun s t => by
         ext x
         simp }
-  obtain ⟨N', hN', hcompl⟩ := gf2_Core_maschke_zmod hD ρ'
+  obtain ⟨N', hN', hcompl⟩ := maschke_zmod hD ρ'
     (AddSubgroup.toZModSubmodule p (Subgroup.toAddSubgroup B)) (fun d x hx => hB d _ hx)
   refine ⟨{ carrier := {x | Additive.ofMul x ∈ N'}
             mul_mem' := fun {a b} ha hb => N'.add_mem ha hb

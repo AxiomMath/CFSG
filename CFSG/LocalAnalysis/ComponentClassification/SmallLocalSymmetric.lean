@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFourGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.ComponentClassification.SmallLocal
 open Equiv
 
 variable {Ω : Type*}
-
-theorem apply_eq_self_of_sq_apply_eq {σ : Perm Ω} (hodd : Odd (orderOf σ)) {i : Ω}
-    (h : σ (σ i) = i) : σ i = i := by
-  obtain ⟨r, hr⟩ := hodd
-  have h2 : (σ ^ 2) i = i := by rw [pow_two, Perm.mul_apply, h]
-  have hpow : (σ ^ (2 * r + 1)) i = i := by rw [← hr, pow_orderOf_eq_one, Perm.one_apply]
-  rwa [pow_succ', pow_mul, Perm.mul_apply, Perm.pow_apply_eq_self_of_apply_eq_self h2] at hpow
 
 theorem exists_involution_of_normal [DecidableEq Ω] [Fintype Ω] (h4 : 4 ≤ Fintype.card Ω)
     {D : Subgroup (Perm Ω)} (hD : D.Normal) {σ : Perm Ω} (hσD : σ ∈ D) (hσ : σ ≠ 1)
@@ -71,7 +65,7 @@ theorem exists_involution_of_normal [DecidableEq Ω] [Fintype Ω] (h4 : 4 ≤ Fi
 theorem symmetric_group_odd_core (Ω : Type*) [Fintype Ω] [DecidableEq Ω] :
     (Nat.card Ω = 3 → oddCore (Perm Ω) = alternatingGroup Ω) ∧
       (Nat.card Ω ≠ 3 → oddCore (Perm Ω) = ⊥) := by
-  have hodd := odd_card_oddCore (H := Perm Ω)
+  have hodd := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := Perm Ω)
   have hdvd : Nat.card (oddCore (Perm Ω)) ∣ (Nat.card Ω).factorial := by
     rw [← Nat.card_perm]
     exact Subgroup.card_subgroup_dvd_card _
@@ -85,7 +79,7 @@ theorem symmetric_group_odd_core (Ω : Type*) [Fintype Ω] [DecidableEq Ω] :
         show Nat.factorial 3 = 6 from rfl] at h
       omega
     have hle : alternatingGroup Ω ≤ oddCore (Perm Ω) :=
-      le_oddCore_of_normal_odd inferInstance (by rw [hA]; decide)
+      UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance (by rw [hA]; decide)
     have h3dvd : 3 ∣ Nat.card (oddCore (Perm Ω)) := hA ▸ Subgroup.card_dvd_of_le hle
     rw [h3] at hdvd
     have hD3 : Nat.card (oddCore (Perm Ω)) = 3 := by

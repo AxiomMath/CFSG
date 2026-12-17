@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.DWCaseIIHCocycle
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +42,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem symplecticTransvection_apply_eq_tv (hω : ω.IsAlt) (a : V) (c : ZMod 2) (x : V) :
     (symplecticTransvection ω hω a c : V →ₗ[ZMod 2] V) x = tv ω (c • a) x := by
   rw [symplecticTransvection_apply, tv_apply, map_smul, smul_smul, smul_eq_mul]
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl <;> simp
 
 namespace IsSpCocycle
 
@@ -77,10 +79,10 @@ theorem exists_eq_conjE_add (H : IsSpCocycle ω ρ δ) (hω : ω.IsAlt) (hnd : �
     obtain ⟨x, y, z, hxy, hxz, hyz, hx, hyx, hzxy⟩ := exists_isotropic_triple hnd h6
     have hy : y ≠ 0 := fun h => hyx (h ▸ zero_mem _)
     have hxy0 : x + y ≠ 0 := fun h => hyx (by
-      rw [← vec_eq_of_add_eq_zero h]
+      rw [← eq_of_add_eq_zero_V h]
       exact mem_span_singleton_self x)
     have hmem : ∀ c : V, c ∈ span (ZMod 2) {x, y} → c + z ≠ 0 := fun c hc h => hzxy (by
-      rw [← vec_eq_of_add_eq_zero h]
+      rw [← eq_of_add_eq_zero_V h]
       exact hc)
     have hz : z ≠ 0 := by simpa using hmem 0 (zero_mem _)
     have hxz0 : x + z ≠ 0 := hmem x (subset_span (by simp))
@@ -139,7 +141,7 @@ theorem exists_eq_conjE_add (H : IsSpCocycle ω ρ δ) (hω : ω.IsAlt) (hnd : �
   have hg : δ' g = 0 := by
     rw [← hcongr' l g (toGL.injective hle)]
     exact hl
-  exact vec_eq_of_add_eq_zero hg
+  exact eq_of_add_eq_zero_V hg
 
 end IsSpCocycle
 

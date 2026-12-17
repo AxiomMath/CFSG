@@ -1,7 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.HeringKS12Cert
-public import Certificates.Certificate799020
+import Certificates.Kernel.MatCert.GlueON
+public import CFSG.RankThree.PartTwo.KFacts.HeringKS12ONData
 
 public section
 
@@ -19,7 +20,7 @@ theorem ks12Facts_ON : KS12Facts KS12ON.cert 34 32 31 22 19 10 :=
 
 theorem ks12ConfigN_ON :
     KS12ConfigN Blueprint.NativeSporadic.ON :=
-  KS12Facts.config (spec3 154) Certificates.certificate799020 ks12Facts_ON
+  KS12Facts.config (spec3 154) CertificateChecks.KernelMC.ks12ONMcert ks12Facts_ON
 
 theorem ks12CoverON : KS12CoverON := by
   intro X _ _ _ hZ ⟨e⟩

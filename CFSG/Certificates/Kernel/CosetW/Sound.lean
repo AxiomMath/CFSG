@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.CosetW.EnumW
 public import CFSG.Certificates.CosetTableCompactPresented
 public import Mathlib.Data.LawfulXor.Basic
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public noncomputable section
 
@@ -25,9 +27,6 @@ theorem WStore.n_set (b : WStore) (i v : Nat) : (b.set i v).n = b.n := by
   unfold WStore.set
   split <;> rfl
 
-theorem testBit_of_lt_of_le {x k p : Nat} (hx : x < 2 ^ k) (hp : k ≤ p) : x.testBit p = false :=
-  Nat.testBit_eq_false_of_lt (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hp))
-
 theorem WStore.get_set (b : WStore) (i v j : Nat) :
     (b.set i v).get j = if i = j ∧ i < b.n then v % 2 ^ 32 else b.get j := by
   by_cases hi : i < b.n
@@ -48,7 +47,7 @@ theorem WStore.get_set (b : WStore) (i v j : Nat) :
       intro m
       rw [Nat.testBit_mod_two_pow]
       by_cases hm : m < 32
-      · have e1 : S.testBit (64 + 32 * j + m) = false := testBit_of_lt_of_le hSlt (by omega)
+      · have e1 : S.testBit (64 + 32 * j + m) = false := bit_hi hSlt (by omega)
         rw [Nat.testBit_shiftRight, Nat.testBit_xor, Nat.testBit_xor, e1, Bool.xor_false,
           Nat.testBit_shiftLeft]
         by_cases hij : i = j
@@ -60,7 +59,7 @@ theorem WStore.get_set (b : WStore) (i v j : Nat) :
         · have e2 : (decide (64 + 32 * j + m ≥ 64 + 32 * i) &&
               D.testBit (64 + 32 * j + m - (64 + 32 * i))) = false := by
             by_cases hle : 64 + 32 * i ≤ 64 + 32 * j + m
-            · rw [testBit_of_lt_of_le hDlt (by omega), Bool.and_false]
+            · rw [bit_hi hDlt (by omega), Bool.and_false]
             · simp [hle]
           simp only [hij, false_and, ↓reduceIte, e2, Bool.xor_false, Nat.testBit_mod_two_pow,
             hm, decide_true, Bool.true_and, Nat.testBit_shiftRight]

@@ -17,7 +17,7 @@ omit [Finite G] in
 theorem Ctx.M_le_normalizer_commXbarPre (hc : Ctx M Q Z B) :
     M ≤ Subgroup.normalizer ((⁅Q, XbarPre M Q Z B⁆ : Subgroup G) : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have h1 : conjSubgroup m ⁅Q, XbarPre M Q Z B⁆ =
       ⁅conjSubgroup m Q, conjSubgroup m (XbarPre M Q Z B)⁆ := by
     unfold conjSubgroup

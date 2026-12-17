@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Transport
 public import CFSG.RankThree.PartTwo.Toolkit.M12Clause
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -59,7 +63,7 @@ theorem invertsAt_P0 : InvertsAt Toolkit.M12.P0 := by
   open Toolkit.M12 in
   refine ⟨g0, g0_mem_NP, ?_, A, A_le, basisA.card, g0_not_mem_NA⟩
   intro c hc
-  rw [inf_centralizer_eq_map_center, center_P0] at hc
+  rw [inf_centralizer_self_eq, center_P0] at hc
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
   have hz3 : ⁅x, y⁆ ^ 3 = 1 := cube_of_mem_P0 z_mem_P0
   rw [← conj_zpow, g0_conj_z, ← zpow_natCast, ← zpow_mul, ← zpow_neg]
@@ -78,65 +82,8 @@ section Perm
 
 variable {G : Type} [Group G]
 
-theorem conjugate_le_of_mem_normalizer {P B : Subgroup G} {t : G}
-    (ht : t ∈ normalizer (P : Set G)) (hB : B ≤ P) : conjugate B t ≤ P := by
-  rintro _ ⟨b, hb, rfl⟩
-  have := (mem_normalizer_iff.mp (inv_mem ht) b).mp (hB hb)
-  simpa [conjugate] using this
-
-theorem card_conjugate (B : Subgroup G) (t : G) : Nat.card (conjugate B t) = Nat.card B :=
-  Subgroup.card_map_of_injective (MulAut.conj t⁻¹).injective
-
-theorem conjugate_eq_self_iff {B : Subgroup G} {t : G} :
-    conjugate B t = B ↔ t ∈ normalizer (B : Set G) := by
-  constructor
-  · intro h
-    have h' : t⁻¹ ∈ normalizer (B : Set G) :=
-      CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq h
-    simpa using inv_mem h'
-  · intro h
-    exact CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (inv_mem h)
-
 theorem conjugate_injective (t : G) : Function.Injective fun B : Subgroup G => conjugate B t :=
   Subgroup.map_injective (MulAut.conj t⁻¹).injective
-
-theorem ne_of_ncard_four {α : Type*} {a b c d : α} (h : ({a, b, c, d} : Set α).ncard = 4) :
-    a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d := by
-  have hle : ∀ s : Set α, ∀ x : α, (insert x s).ncard ≤ s.ncard + 1 :=
-    fun s x => Set.ncard_insert_le x s
-  have h3 : ({c, d} : Set α).ncard ≤ 2 := by
-    have := hle {d} c
-    rw [Set.ncard_singleton] at this
-    exact this
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro heq <;> subst heq
-  · rw [Set.insert_eq_of_mem (by simp)] at h
-    have := hle {c, d} a
-    omega
-  · rw [show ({a, b, a, d} : Set α) = {b, a, d} by ext; simp] at h
-    have := hle {a, d} b
-    have := hle {d} a
-    rw [Set.ncard_singleton] at this
-    omega
-  · rw [show ({a, b, c, a} : Set α) = {b, c, a} by ext; simp] at h
-    have := hle {c, a} b
-    have := hle {a} c
-    rw [Set.ncard_singleton] at this
-    omega
-  · rw [show ({a, b, b, d} : Set α) = {a, b, d} by ext; simp] at h
-    have := hle {b, d} a
-    have := hle {d} b
-    rw [Set.ncard_singleton] at this
-    omega
-  · rw [show ({a, b, c, b} : Set α) = {a, b, c} by ext; simp; tauto] at h
-    have := hle {b, c} a
-    have := hle {c} b
-    rw [Set.ncard_singleton] at this
-    omega
-  · rw [show ({a, b, c, c} : Set α) = {a, b, c} by ext; simp] at h
-    have := hle {b, c} a
-    have := hle {c} b
-    rw [Set.ncard_singleton] at this
-    omega
 
 theorem conjugate_eq_of_moves {P E F A A' : Subgroup G} {t : G}
     (hset : {B : Subgroup G | B ≤ P ∧ Nat.card B = 9} = {E, F, A, A'})
@@ -150,9 +97,9 @@ theorem conjugate_eq_of_moves {P E F A A' : Subgroup G} {t : G}
       conjugate B t ∈ ({E, F, A, A'} : Set (Subgroup G)) := by
     intro B hB
     rw [← hset] at hB ⊢
-    exact ⟨conjugate_le_of_mem_normalizer ht hB.1, by rw [card_conjugate, hB.2]⟩
-  have hcE : conjugate E t = E := conjugate_eq_self_iff.mpr hE
-  have hcF : conjugate F t = F := conjugate_eq_self_iff.mpr hF
+    exact ⟨conjugate_le_of_mem_normalizer ht hB.1, by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hB.2]⟩
+  have hcE : conjugate E t = E := OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr hE
+  have hcF : conjugate F t = F := OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr hF
   have hinj := conjugate_injective t
   have hA := hmem A (by simp)
   have hA' := hmem A' (by simp)
@@ -175,8 +122,8 @@ theorem conjugate_eq_of_moves {P E F A A' : Subgroup G} {t : G}
     · rcases hB with rfl | rfl | rfl | rfl
       · exact htB hE
       · exact htB hF
-      · exact htB (conjugate_eq_self_iff.mp h)
-      · exact htB (conjugate_eq_self_iff.mp h')
+      · exact htB (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h)
+      · exact htB (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h')
   · exact h
 
 end Perm
@@ -203,7 +150,7 @@ theorem item4_14_local_at {G : Type} [Group G] {P : Subgroup G} (hD : M12SylowDa
     hinv, by rw [hconj, hset], ⟨(automizerEquivAutIn E).symm.trans eE⟩,
     ⟨(automizerEquivAutIn F).symm.trans eF⟩, ⟨(automizerEquivAutIn A).symm.trans eA⟩, ?_⟩
   intro a ha hZ
-  rw [inf_centralizer_eq_map_center] at hZ
+  rw [inf_centralizer_self_eq] at hZ
   exact hNa a ha hZ
 
 theorem rank3II_4_14_local : Item4_14_local := by

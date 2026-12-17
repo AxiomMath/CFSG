@@ -101,7 +101,7 @@ theorem D1OneSmallData.exists_cover_blocks_at (hd : D1OneSmallData p P M H R Rba
   have hL'ne : L' ≠ K := by
     rintro rfl
     have hmem : π ⟨z, hzH⟩ ∈ L' ⊓ C := ⟨hzL' hzH, hz.2.2.2⟩
-    rw [inf_centralizer_eq_bot_of_center hd.center, Subgroup.mem_bot] at hmem
+    rw [inf_centralizer_eq_bot_of_center_eq_bot hd.center, Subgroup.mem_bot] at hmem
     exact hzne hmem
   have hL'C : L' ≤ C := le_centralizer_of_component_ne hL' hd.comp hL'ne
   set Y : Subgroup G := (L'.comap π).map H.subtype ⊓ M
@@ -138,7 +138,7 @@ theorem D1OneSmallData.exists_cover_blocks_at (hd : D1OneSmallData p P M H R Rba
     rfl
   have hQ : Open.IsQuasisimple ↥L' := hL'.2.2
   have hrange : ψ.range = L' := by
-    rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ
       ((ψ.range).subgroupOf L') with hcen | htop
     · exfalso
       have hzc : (⟨π ⟨z, hzH⟩, hzL' hzH⟩ : ↥L') ∈ Subgroup.center ↥L' :=

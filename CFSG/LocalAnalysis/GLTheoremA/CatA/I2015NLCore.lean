@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreL34
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreRes
 public import CFSG.Quasithin.Recognition.CertTrialityCheckInputs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -28,20 +31,6 @@ open scoped commutatorElement
 theorem fpFixSub_eq_fixSub {R : Type} [Group R] (f : MulAut R) : FP.fixSub f = fixSub f := by
   ext x
   exact Iff.rfl
-
-theorem commutator_eq_self_of_simple {R : Type} [Group R] {D : Subgroup R} (hs : IsSimpleGroup ↥D)
-    (hna : ∃ x y : ↥D, x * y ≠ y * x) : ⁅D, D⁆ = D := by
-  have hcomm : commutator ↥D = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥D) with h0 | h0
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hna
-      apply hxy
-      have hmem : ⁅x, y⁆ ∈ commutator ↥D :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rw [h0, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    · exact h0
-  exact (Subgroup.isPerfect_iff).1 (Group.isPerfect_def.2 hcomm)
 
 theorem primeCoreOf_eq_bot_of_simple {p : ℕ} (hp : p.Prime) {R : Type} [Group R] [Finite R]
     {C J : Subgroup R} (hJ : GLAPComponent p C J) (hs : IsSimpleGroup ↥J) :
@@ -70,14 +59,8 @@ theorem noLocalTwo_of_coreSub {p : ℕ} (hp : p.Prime) {R : Type} [Group R] [Fin
   rw [hbot, sup_bot_eq] at hcov
   subst hcov
   obtain ⟨Dc, hDcC, hDcs, hDcna, hDcU⟩ := hW
-  have hperfDc : ⁅Dc, Dc⁆ = Dc := commutator_eq_self_of_simple hDcs hDcna
+  have hperfDc : ⁅Dc, Dc⁆ = Dc := perfect_of_simple_sub hDcs hDcna
   exact hDcU U hU hU2 ((hperf Dc hDcC hperfDc).trans hN)
-
-theorem isSolvable_of_isPGroup_two {X : Type} [Group X] [Finite X] {U : Subgroup X}
-    (hU : IsPGroup 2 U) : Group.IsSolvable ↥U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hU.isNilpotent
-  infer_instance
 
 theorem nlWitness_of_nonLocalized {R P : Type} [Group R] [Group P] [Finite P] (e : R ≃* P)
     {f : MulAut R} {D : Subgroup P} (hs : IsSimpleGroup ↥D) (hna : ∃ x y : ↥D, x * y ≠ y * x)
@@ -94,7 +77,7 @@ theorem nlWitness_of_nonLocalized {R P : Type} [Group R] [Group P] [Finite P] (e
     have hsolv : Group.IsSolvable ↥(U.map e.toMonoidHom) :=
       isSolvable_of_isPGroup_two (hU2.map e.toMonoidHom)
     refine hNL _ hU' hsolv ?_
-    have h1 := map_le_normalizer_map e hN
+    have h1 := map_le_normalizer_map_of_le e hN
     have h2 : (D.map e.symm.toMonoidHom).map e.toMonoidHom = D := by
       ext x
       simp only [Subgroup.mem_map]
@@ -150,7 +133,7 @@ theorem noLocalTwo_of_psl2 {p : ℕ} (hp : p.Prime) {R K : Type} [Group R]
   have hU' : U.map e.toMonoidHom ≠ ⊥ := fun hbot =>
     hU ((Subgroup.map_eq_bot_iff_of_injective U e.injective).1 hbot)
   exact hNL _ hU' (isSolvable_of_isPGroup_two (hU2.map e.toMonoidHom))
-    (map_le_normalizer_map e hN)
+    (map_le_normalizer_map_of_le e hN)
 
 section Body
 

@@ -10,10 +10,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77.Thompson
 
-theorem sq_eq_of_rel {A : Type*} [Group A] (hc : ∀ x y : A, x * y = y * x) {za zb w s : A}
-    (h : za * (w * s) = (zb * za) * (w⁻¹ * s)) : w * w = zb :=
-  CFSG.ClassicalInvolution.Asc77.sq_eq_of_rel_gen hc h
-
 theorem prod_eq_one_of_sq {A : Type*} [Group A] (hc : ∀ x y : A, x * y = y * x)
     {za w₁ w₂ w₃ u z₁ z₂ z₃ zP : A} (hza : za * za = 1) (h₁ : w₁ * w₁ = z₁)
     (h₂ : w₂ * w₂ = z₂) (h₃ : w₃ * w₃ = z₃) (hz₁ : z₁ * z₁ = 1) (hz₂ : z₂ * z₂ = 1)
@@ -86,7 +82,7 @@ theorem clique_relation (rep : ↥(muGroup Ω W) → Rep Ω W)
     have := pow_orderOf_eq_one u
     rwa [hu4] at this
   have huW : u ∈ W := huKW.2
-  have hzu : u * u = zP := sq_eq_involution_of_orderOf_four hzP huKW.1 hu4
+  have hzu : u * u = zP := Uniform.U4.mul_self_eq_of_orderOf_four hzP huKW.1 hu4
   have hu2 : u * u ≠ 1 := hzu ▸ hzP.ne_one
   have huW₀ : u ∈ c.UU rep (insert a (↑B : Set ↥(muGroup Ω W))) :=
     c.U4_le_UU_of_generates rep hrep hBΔ haΔ hdB hgen hconj hPΔ ⟨huKW.1, huW, hu_pow⟩

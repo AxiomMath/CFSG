@@ -48,7 +48,7 @@ private theorem commSub_top_eq_top_and_conc4_136W_of_normal_isPOnePlusTwo
   have hHp : IsPGroup 3 ↥H :=
     @CFSG.IsExtraspecial.isPGroup 3 ⟨Nat.prime_three⟩ ↥H inferInstance hH.1
   have hHcore : H ≤ CFSG.Open.pCoreOf 3 A :=
-    CFSG.LocalAnalysis.UniquenessCase.UCK.le_pCoreOf_of_normal hHA hHnormal hHp
+    H13.NQBlock.le_pCoreOf_of_subgroupOf_normal hHA hHnormal hHp
   obtain ⟨-, -, -, hZt, -⟩ := s16h_conc4_133_of_prime_card Nat.prime_three hZcard hZ
   have hHt : ⁅H, Subgroup.zpowers t⁆ ≠ ⊥ := fun hbot =>
     hZt (eq_bot_iff.2 (hbot ▸ Subgroup.commutator_mono hZH le_rfl))

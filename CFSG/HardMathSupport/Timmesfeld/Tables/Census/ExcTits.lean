@@ -8,6 +8,7 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -51,7 +52,7 @@ theorem threeTwoWitness_titsD
     rw [h, Subgroup.card_bot, hK] at this
     omega
   · exact titsS_isPGroup.to_le (Subgroup.comap_mono hKS)
-  · refine mem_normalizer_of_conj_le fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     exact hconj y hy
 
 theorem reeTitsModel_tits_of_equiv

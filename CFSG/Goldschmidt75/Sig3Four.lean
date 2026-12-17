@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNorm
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.Steps.G3bPSL2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -16,36 +19,6 @@ variable {G : Type} [Group G]
 section Four
 
 variable {V : Subgroup G}
-
-theorem mul_self_of_isKleinFour (hV : IsKleinFour V) {v : G} (hv : v ∈ V) : v * v = 1 :=
-  congrArg Subtype.val (@IsKleinFour.mul_self V _ hV ⟨v, hv⟩)
-
-theorem commute_of_isKleinFour (hV : IsKleinFour V) {u v : G} (hu : u ∈ V) (hv : v ∈ V) :
-    u * v = v * u :=
-  congrArg Subtype.val (isMulCommutative_iff.mp (@IsKleinFour.isMulCommutative V _ hV)
-    ⟨u, hu⟩ ⟨v, hv⟩)
-
-theorem isPGroup_of_isKleinFour (hV : IsKleinFour V) : IsPGroup 2 V :=
-  IsPGroup.of_card (n := 2) (by rw [@IsKleinFour.card_four V _ hV]; norm_num)
-
-theorem orderOf_eq_two_of_isKleinFour (hV : IsKleinFour V) {v : G} (hv : v ∈ V) (hv1 : v ≠ 1) :
-    orderOf v = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour hV hv) hv1
-
-theorem exists_mem_ne_of_isKleinFour (hV : IsKleinFour V) (u : G) :
-    ∃ v ∈ V, v ≠ 1 ∧ v ≠ u := by
-  by_contra h
-  push Not at h
-  have hsub : (V : Set G) ⊆ {1, u} := fun v hv => by
-    by_cases hv1 : v = 1
-    · exact Or.inl hv1
-    · exact Or.inr (h v hv hv1)
-  have h1 : Nat.card V ≤ 2 := by
-    rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
-    calc (V : Set G).ncard ≤ ({1, u} : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ 2 := (Set.ncard_insert_le _ _).trans (by simp)
-  rw [@IsKleinFour.card_four V _ hV] at h1
-  omega
 
 theorem mem_or_le_sup_of_isKleinFour (hV : IsKleinFour V) {v u : G} (hv : v ∈ V) (hv1 : v ≠ 1)
     (hu : u ∈ V) : u ∈ zpowers v ∨ V ≤ zpowers v ⊔ zpowers u := by
@@ -64,29 +37,19 @@ theorem mem_or_le_sup_of_isKleinFour (hV : IsKleinFour V) {v u : G} (hv : v ∈ 
     exact one_mem _
   by_cases hwv : w = v
   · rw [hwv]
-    exact mem_sup_left (mem_zpowers v)
+    exact Subgroup.mem_sup_left (mem_zpowers v)
   by_cases hwu : w = u
   · rw [hwu]
-    exact mem_sup_right (mem_zpowers u)
+    exact Subgroup.mem_sup_right (mem_zpowers u)
   have h := @IsKleinFour.eq_mul_of_ne_all V _ hV ⟨v, hv⟩ ⟨u, hu⟩ ⟨w, hw⟩
     (fun e => hv1 (congrArg Subtype.val e)) (fun e => h1 (congrArg Subtype.val e))
     (fun e => h2 (congrArg Subtype.val e).symm) (fun e => hw1 (congrArg Subtype.val e))
     (fun e => hwv (congrArg Subtype.val e)) (fun e => hwu (congrArg Subtype.val e))
   have hw' : w = v * u := congrArg Subtype.val h
   rw [hw']
-  exact mul_mem (mem_sup_left (mem_zpowers v)) (mem_sup_right (mem_zpowers u))
+  exact mul_mem (Subgroup.mem_sup_left (mem_zpowers v)) (Subgroup.mem_sup_right (mem_zpowers u))
 
 end Four
-
-theorem eq_one_or_eq_of_mem_zpowers {a x : G} (ha : orderOf a = 2) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    simp [h]
-  · right
-    simp [h]
 
 theorem isKleinFour_sup {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab : a ≠ b)
     (hc : a * b = b * a) : IsKleinFour (zpowers a ⊔ zpowers b : Subgroup G) := by
@@ -99,9 +62,9 @@ theorem isKleinFour_sup {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab
     rw [disjoint_iff, eq_bot_iff]
     intro x hx
     rw [mem_bot]
-    rcases eq_one_or_eq_of_mem_zpowers ha hx.1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two ha hx.1 with h | h
     · exact h
-    rcases eq_one_or_eq_of_mem_zpowers hb hx.2 with h' | h'
+    rcases eq_one_or_eq_of_mem_zpowers_two hb hx.2 with h' | h'
     · exact h'
     exact absurd (h.symm.trans h') hab
   have hcard : Nat.card (zpowers a ⊔ zpowers b : Subgroup G) = 4 := by
@@ -113,14 +76,14 @@ theorem isKleinFour_sup {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab
     rw [coe_mul_of_left_le_normalizer_right _ _ hnorm] at hx'
     obtain ⟨y, hy, z, hz, rfl⟩ := hx'
     have hyz : y * z = z * y := by
-      rcases eq_one_or_eq_of_mem_zpowers hb hy with rfl | rfl <;>
-        rcases eq_one_or_eq_of_mem_zpowers ha hz with rfl | rfl <;> simp [hc]
+      rcases eq_one_or_eq_of_mem_zpowers_two hb hy with rfl | rfl <;>
+        rcases eq_one_or_eq_of_mem_zpowers_two ha hz with rfl | rfl <;> simp [hc]
     have hy2 : y * y = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers hb hy with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two hb hy with rfl | rfl
       · simp
       · rw [← pow_two, ← hb, pow_orderOf_eq_one]
     have hz2 : z * z = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers ha hz with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two ha hz with rfl | rfl
       · simp
       · rw [← pow_two, ← ha, pow_orderOf_eq_one]
     calc y * z * (y * z) = y * (z * y) * z := by group
@@ -131,7 +94,7 @@ theorem isKleinFour_sup {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab
     rw [orderOf_one] at ha
     exact absurd ha (by norm_num)
   have : Nontrivial (zpowers a ⊔ zpowers b : Subgroup G) :=
-    ⟨⟨⟨a, mem_sup_left (mem_zpowers a)⟩, 1, fun h => ha1 (congrArg Subtype.val h)⟩⟩
+    ⟨⟨⟨a, Subgroup.mem_sup_left (mem_zpowers a)⟩, 1, fun h => ha1 (congrArg Subtype.val h)⟩⟩
   refine ⟨hcard, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg => ?_⟩
   apply orderOf_eq_prime _ hg
   rw [pow_two]
@@ -173,12 +136,12 @@ theorem exists_mul {t : G} (ht : t ∈ V₁ ⊔ V₂) : ∃ u₁ ∈ V₁, ∃ u
 
 theorem le_centralizer_left : V₁ ⊔ V₂ ≤ centralizer (V₁ : Set G) :=
   sup_le (fun _ hu => mem_centralizer_iff.mpr fun _ hv =>
-      commute_of_isKleinFour hp.four_left hv hu)
+      klein_comm hp.four_left hv hu)
     (le_centralizer_iff.mp hp.comm)
 
 theorem le_centralizer_right : V₁ ⊔ V₂ ≤ centralizer (V₂ : Set G) :=
   sup_le hp.comm
-    (fun _ hu => mem_centralizer_iff.mpr fun _ hv => commute_of_isKleinFour hp.four_right hv hu)
+    (fun _ hu => mem_centralizer_iff.mpr fun _ hv => klein_comm hp.four_right hv hu)
 
 theorem le_centralizer_sup : V₁ ⊔ V₂ ≤ centralizer ((V₁ ⊔ V₂ : Subgroup G) : Set G) :=
   sup_le (le_centralizer_iff.mp hp.le_centralizer_left)
@@ -193,8 +156,8 @@ theorem le_centralizer_of_mem {t : G} (ht : t ∈ V₁ ⊔ V₂) :
 
 theorem mul_self_mem {t : G} (ht : t ∈ V₁ ⊔ V₂) : t * t = 1 := by
   obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := hp.exists_mul ht
-  have h1 := mul_self_of_isKleinFour hp.four_left hu₁
-  have h2 := mul_self_of_isKleinFour hp.four_right hu₂
+  have h1 := klein_sq hp.four_left hu₁
+  have h2 := klein_sq hp.four_right hu₂
   have hc := hp.commute hu₁ hu₂
   calc u₁ * u₂ * (u₁ * u₂) = u₁ * (u₂ * u₁) * u₂ := by group
     _ = u₁ * u₁ * (u₂ * u₂) := by rw [← hc]; group

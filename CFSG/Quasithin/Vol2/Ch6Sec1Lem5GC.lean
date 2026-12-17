@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S38OffHatMod
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Even6
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -255,7 +256,7 @@ theorem exists_stab_ch615 {H : Subgroup (MulAut V)} (hH : MS93.S38H.HatMod H)
       exact Subgroup.mem_zpowers zH
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
     apply hfp v
-    have hv' := (HatA6.mem_fixV_zpowers_iff).mpr hv
+    have hv' := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).mpr hv
     have := hv' ((c : MulAut V) ^ k) (Subgroup.zpow_mem_zpowers _ k)
     rw [← hk, Subgroup.coe_zpow]
     exact this
@@ -294,7 +295,7 @@ theorem exists_stab_ch615 {H : Subgroup (MulAut V)} (hH : MS93.S38H.HatMod H)
     set Qs := fixV S ⊓ fixV (Subgroup.zpowers p) with hQs
     have hzQs : ∀ u ∈ Qs, (zH : MulAut V) u ∈ Qs := fun u hu =>
       ⟨MS93.S38H.HatMod.z_mem_fixV hSz hu.1, MS93.S38H.HatMod.z_mem_fixV hpz hu.2⟩
-    have hwQs : w ∈ Qs := ⟨hwS, (HatA6.mem_fixV_zpowers_iff).mpr hpw⟩
+    have hwQs : w ∈ Qs := ⟨hwS, (Vol2.Ch10.SecB.KL7.mem_fixV_zp).mpr hpw⟩
     have hle : Qs ≤ fixV S := inf_le_left
     have heq : Qs = fixV S := by
       refine Subgroup.eq_of_le_of_card_ge hle ?_
@@ -308,7 +309,7 @@ theorem exists_stab_ch615 {H : Subgroup (MulAut V)} (hH : MS93.S38H.HatMod H)
       · omega
       · omega
     rw [← heq] at hv
-    exact (HatA6.mem_fixV_zpowers_iff).mp hv.2
+    exact (Vol2.Ch10.SecB.KL7.mem_fixV_zp).mp hv.2
   · obtain ⟨hpH, hpw⟩ := (hmemP p).mp hp
     by_contra hp1
     have hc : (⟨p, hpH⟩ : ↥H) ∈ Subgroup.center ↥H :=
@@ -388,7 +389,7 @@ theorem over6_ch615 {Y : Subgroup (Perm (Fin 6))} (hDY : Even6.D ≤ Y)
     have hcard : Nat.card ↥Y = 360 := by
       rw [hYL, hc3]
       rfl
-    exact Subgroup.eq_of_le_of_card_ge hYA (by rw [hcard, Even6.card_alt])
+    exact Subgroup.eq_of_le_of_card_ge hYA (by rw [hcard, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
 
 theorem eq_of_gen6_ch615 {Y₁ Y₂ Y₃ : Subgroup (Perm (Fin 6))}
     (h1 : Y₁ = Even6.D ∨ Y₁ = Subgroup.closure {g | g ∈ Even6.L1} ∨
@@ -403,7 +404,7 @@ theorem eq_of_gen6_ch615 {Y₁ Y₂ Y₃ : Subgroup (Perm (Fin 6))}
   have hsmall : ∀ L : Subgroup (Perm (Fin 6)), Nat.card ↥L = 24 → Y₁ ≤ L → Y₂ ≤ L → False := by
     intro L hL h1L h2L
     have := Subgroup.card_le_of_le (hgen.trans (sup_le h1L h2L))
-    rw [Even6.card_alt, hL] at this
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hL] at this
     omega
   rcases h3 with rfl | rfl
   · refine hsmall _ card_L2_ch615 ?_ ?_

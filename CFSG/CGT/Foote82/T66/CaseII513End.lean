@@ -5,6 +5,12 @@ import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
 import CFSG.GroupTheory.PGroup.RankTwoCommute
 import CFSG.CGT.Foote82.T66.Prop35
 public import CFSG.CGT.Foote82.T66.CaseII513Pow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -14,11 +20,6 @@ open CFSG.Open CFSG.Quasithin.G11 CFSG.RankThree.PartTwo CFSG.PGLModel
 open Equiv Equiv.Perm
 
 namespace CaseII
-
-theorem factorization_51840 : (51840 : ℕ).factorization 2 = 7 := by
-  rw [show (51840 : ℕ) = 2 ^ 7 * 405 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem sylow_equiv_of_max {Γ : Type*} [Group Γ] [Finite Γ] {G T : Subgroup Γ} (hTG : T ≤ G)
     (hT2 : IsPGroup 2 ↥T)
@@ -45,7 +46,7 @@ theorem exists_comm_inv {m : ℕ} {ζ : Perm (Fin m)} (hζA : ζ ∈ alternating
     exact this
   obtain ⟨k, hk⟩ := cycleType_prime_order (σ := ζ) (by rw [hζ2]; norm_num)
   rw [hζ2] at hk
-  have hsupp : ζ.support.card = (k + 1) * 2 := by
+  have hsupp : ζ.supportFinset.card = (k + 1) * 2 := by
     rw [← sum_cycleType, hk, Multiset.sum_replicate, smul_eq_mul]
   have hk2 : 1 ≤ k := by
     have hsign := sign_of_cycleType ζ
@@ -55,21 +56,21 @@ theorem exists_comm_inv {m : ℕ} {ζ : Perm (Fin m)} (hζA : ζ ∈ alternating
     · exfalso
       exact absurd hsign (by decide)
     · omega
-  have h4 : 4 ≤ ζ.support.card := by omega
-  obtain ⟨a, ha⟩ : ∃ a, a ∈ ζ.support := Finset.card_pos.1 (by omega)
+  have h4 : 4 ≤ ζ.supportFinset.card := by omega
+  obtain ⟨a, ha⟩ : ∃ a, a ∈ ζ.supportFinset := Finset.card_pos.1 (by omega)
   set b := ζ a with hb
-  have hba : b ≠ a := mem_support.1 ha
-  have hbs : b ∈ ζ.support := by
-    rw [mem_support, hb, hζinv]
+  have hba : b ≠ a := mem_supportFinset_iff.1 ha
+  have hbs : b ∈ ζ.supportFinset := by
+    rw [mem_supportFinset_iff, hb, hζinv]
     exact hba.symm
-  obtain ⟨c, hc⟩ : ∃ c, c ∈ (ζ.support.erase a).erase b := by
+  obtain ⟨c, hc⟩ : ∃ c, c ∈ (ζ.supportFinset.erase a).erase b := by
     apply Finset.card_pos.1
     rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hba, hbs⟩), Finset.card_erase_of_mem ha]
     omega
   obtain ⟨hcb, hc'⟩ := Finset.mem_erase.1 hc
   obtain ⟨hca, hcs⟩ := Finset.mem_erase.1 hc'
   set d := ζ c with hd
-  have hdc : d ≠ c := mem_support.1 hcs
+  have hdc : d ≠ c := mem_supportFinset_iff.1 hcs
   have hda : d ≠ a := by
     intro h
     apply hcb
@@ -109,7 +110,7 @@ theorem exists_comm_inv {m : ℕ} {ζ : Perm (Fin m)} (hζA : ζ ∈ alternating
         _ = ζ' := hcomm.symm
     calc ζ' * ζ = (ζ * ζ' * ζ⁻¹) * ζ := by rw [hconj]
       _ = ζ * ζ' := by group
-  · refine orderOf_eq_two_of_mul_self ?_ ?_
+  · refine orderOf_eq_two' ?_ ?_
     · calc ζ' * ζ' = swap a c * (swap b d * swap a c) * swap b d := by rw [hζ']; group
         _ = swap a c * (swap a c * swap b d) * swap b d := by rw [hcomm]
         _ = (swap a c * swap a c) * (swap b d * swap b d) := by group
@@ -120,7 +121,7 @@ theorem exists_comm_inv {m : ℕ} {ζ : Perm (Fin m)} (hζA : ζ ∈ alternating
       rw [h, Perm.one_apply] at this
       exact this.symm
   · intro hm
-    rcases CaseII.eq_one_or_eq_of_mem_zpowers hζζ hm with h | h
+    rcases mem_zpowers_involution hζζ hm with h | h
     · apply hca
       have := hζ'a
       rw [h, Perm.one_apply] at this
@@ -130,9 +131,9 @@ theorem exists_comm_inv {m : ℕ} {ζ : Perm (Fin m)} (hζA : ζ ∈ alternating
       rw [h] at this
       exact this.symm
   · intro i hi
-    have hia : i ≠ a := fun h => mem_support.1 ha (h ▸ hi)
-    have hib : i ≠ b := fun h => mem_support.1 hbs (h ▸ hi)
-    have hic : i ≠ c := fun h => mem_support.1 hcs (h ▸ hi)
+    have hia : i ≠ a := fun h => mem_supportFinset_iff.1 ha (h ▸ hi)
+    have hib : i ≠ b := fun h => mem_supportFinset_iff.1 hbs (h ▸ hi)
+    have hic : i ≠ c := fun h => mem_supportFinset_iff.1 hcs (h ▸ hi)
     have hid : i ≠ d := by
       intro h
       apply hic
@@ -270,7 +271,7 @@ theorem prop513 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG2 : Ca
   obtain ⟨g, d⟩ := c.exists_gd hG1
   obtain ⟨P, pd, h4⟩ := d.exists_pd hs haut hG1 hG9 hG12 hxG hxH
   obtain ⟨T, hTH₁, hT2, hTc, -, -⟩ := d.exists_T
-  rw [c.card_H₁, factorization_51840] at hTc
+  rw [c.card_H₁, factorization_E6_two] at hTc
   have hTG : T ≤ G := hTH₁.trans c.H₁_le_G
   have h128 : 128 ∣ Nat.card ↥G := by
     rw [show (128 : ℕ) = 2 ^ 7 by norm_num, ← hTc]
@@ -287,7 +288,7 @@ theorem prop513 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG2 : Ca
         2 ^ (Nat.card ↥(orthogonalMinus 2 (ZMod 2) 1 1)).factorization 2 := by
       rw [hTO, Subgroup.card_map_of_injective ψ.injective,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH₁).toEquiv, hTc,
-        ← Nat.card_congr ψ.toEquiv, c.card_H₁, factorization_51840]
+        ← Nat.card_congr ψ.toEquiv, c.card_H₁, factorization_E6_two]
     obtain ⟨e₂⟩ := hG2.1 (Sylow.ofCard TO hTOc) Q
     exact ⟨((e₁.trans (Subgroup.subgroupOfEquivOfLe hTH₁).symm).trans
       ((T.subgroupOf H₁).equivMapOfInjective _ ψ.injective)).trans e₂⟩
@@ -311,7 +312,7 @@ theorem prop513 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG2 : Ca
     rw [← Subgroup.card_map_of_injective G.subtype_injective]
     exact Subgroup.card_dvd_of_le hle
   have hCG : G ⊓ Subgroup.centralizer (G : Set (GLV V)) ≤ (Subgroup.center ↥G).map G.subtype :=
-    fun x hx => mem_center_map_iff.2 ⟨hx.1, fun p hp => Subgroup.mem_centralizer_iff.1 hx.2 p hp⟩
+    fun x hx => Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hx.1, fun p hp => Subgroup.mem_centralizer_iff.1 hx.2 p hp⟩
   rcases h511a V G G L z ℓ₀ le_rfl (by rw [Subgroup.subgroupOf_self]; infer_instance)
       (by rw [Subgroup.relIndex_self]; norm_num) hCG hGq hZodd c.z_mem_G c.orderOf_z
       c.isComponentOf_Cz hL (c.isAltNaturalModule hs) c.std.extremal.setup.irr ℓ₀.2 hord hfin

@@ -4,22 +4,13 @@ public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.StandardType.QTwo
 
 variable {S : Type*} [Group S]
-
-private lemma eq_one_of_pow_two_pow_eq_one_of_pow_odd {G : Type*} [Group G] {x : G}
-    {k n : ℕ} (h2 : x ^ 2 ^ k = 1) (hn : Odd n) (hn1 : x ^ n = 1) : x = 1 := by
-  have hdvd2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  have hdvdn : orderOf x ∣ n := orderOf_dvd_of_pow_eq_one hn1
-  have hcop : Nat.Coprime n (2 ^ k) := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp
-    · exact (Nat.coprime_pow_right_iff hk n 2).mpr hn.coprime_two_right
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hdvdn hdvd2)
 
 theorem mulAut_apply_eq_self_of_mem_normalizer_of_odd (α : MulAut S) {A : Subgroup S}
     (hαA : ∀ a ∈ A, α a = a) (hC : ∀ y : S, (∀ a ∈ A, y * a = a * y) → y ∈ A)
@@ -59,7 +50,7 @@ theorem mulAut_apply_eq_self_of_mem_normalizer_of_odd (α : MulAut S) {A : Subgr
     rw [hk, MulAut.one_apply] at h
     exact mul_left_cancel (a := x) (by simpa using h.symm)
   obtain ⟨n, hnodd, hn1⟩ := hodd τ hτA
-  have hτ1 : τ = 1 := eq_one_of_pow_two_pow_eq_one_of_pow_odd h2k hnodd hn1
+  have hτ1 : τ = 1 := eq_one_of_pow_two_pow_of_pow_odd h2k hnodd hn1
   rw [hτ1, mul_one] at hτx
   exact hτx
 
@@ -132,7 +123,7 @@ theorem commute_of_selfCentralizing_odd {U A : Subgroup S}
     rw [hu, one_mul, inv_one, mul_one] at h
     exact mul_left_cancel (a := y) (by simpa using h.symm)
   obtain ⟨n, hnodd, hn1⟩ := hodd τ hτA
-  have hτ1 : τ = 1 := eq_one_of_pow_two_pow_eq_one_of_pow_odd h2k hnodd hn1
+  have hτ1 : τ = 1 := eq_one_of_pow_two_pow_of_pow_odd h2k hnodd hn1
   have huy' : u * y * u⁻¹ = y := by
     rw [hτ1, mul_one] at huy
     exact huy

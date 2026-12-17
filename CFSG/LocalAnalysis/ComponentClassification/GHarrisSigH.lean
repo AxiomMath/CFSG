@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSigM
 public import CFSG.Monster.B.Recog.GenericStrongEmbedding
 public import CFSG.StronglyEmbedded.DihedralSylowNoStrongEmbedding
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -15,17 +16,6 @@ theorem SCert.SE.invRep_noncentral : ∀ i : Fin 9, i ≠ 0 →
   decide +kernel
 
 variable {G : Type} [Group G]
-
-theorem centralizer_le_of_conj {H : Subgroup G} {k r : G} (hk : k ∈ H)
-    (hr : centralizer ({r} : Set G) ≤ H) : centralizer ({k * r * k⁻¹} : Set G) ≤ H := by
-  intro x hx
-  have h1 : k⁻¹ * x * k ∈ centralizer ({r} : Set G) := by
-    rw [mem_centralizer_singleton_iff] at hx ⊢
-    calc k⁻¹ * x * k * r = k⁻¹ * (x * (k * r * k⁻¹)) * k := by group
-      _ = k⁻¹ * ((k * r * k⁻¹) * x) * k := by rw [hx]
-      _ = r * (k⁻¹ * x * k) := by group
-  have h := mul_mem (mul_mem hk (hr h1)) (inv_mem hk)
-  rwa [show k * (k⁻¹ * x * k) * k⁻¹ = x by group] at h
 
 variable [Finite G]
 
@@ -130,7 +120,7 @@ theorem exists_normalizer_V_conj (h10 : D.FusN 1 0) (h20 : D.FusN 2 0) {u : G} (
       _ = g * u * g⁻¹ * (g * q * g⁻¹) := by group
   have hQ'2 : IsPGroup 2 (D.Q.map (MulAut.conj g).toMonoidHom) :=
     (D.S.isPGroup.to_le D.Q_le_S).map _
-  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (isSylowOf_top D.S).of_le D.S_le_M le_top
+  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (CGT.Higman76.isSylowOf_coe_sylow D.S).of_le D.S_le_M le_top
   obtain ⟨m, hmM, hm⟩ := exists_conj_le_of_isSylowOf hSM hQ'M hQ'2
   set k₀ := m * g with hk₀def
   have hk₀ : ∀ q ∈ D.Q, k₀ * q * k₀⁻¹ ∈ (D.S : Subgroup G) := fun q hq => by
@@ -155,7 +145,7 @@ theorem centralizer_V_le_H
     (hu : u ∈ D.V) (hu1 : u ≠ 1) :
     centralizer ({u} : Set G) ≤ normalizer (sigW D.V : Set G) := by
   obtain ⟨k, hk, rfl⟩ := D.exists_normalizer_V_conj h10 h20 hu hu1
-  exact centralizer_le_of_conj (D.normalizer_V_le_H hC h10 h20 hk) (D.M_le_H hC h10 h20)
+  exact burnsideF4r_cent_conj_le (D.normalizer_V_le_H hC h10 h20 hk) (D.M_le_H hC h10 h20)
 
 omit [Finite G] in
 theorem centralizer_le_of_reps {H : Subgroup G} (hSH : (D.S : Subgroup G) ≤ H)
@@ -172,7 +162,7 @@ theorem centralizer_le_of_reps {H : Subgroup G} (hSH : (D.S : Subgroup G) ≤ H)
     congr 1
     group
   rw [e]
-  exact centralizer_le_of_conj (hSH (D.toG_mem c)) (hreps _)
+  exact burnsideF4r_cent_conj_le (hSH (D.toG_mem c)) (hreps _)
 
 omit [Finite G] in
 theorem eq_z_of_central {x : G} (hx : x ∈ (D.S : Subgroup G)) (hx2 : orderOf x = 2)
@@ -204,7 +194,7 @@ theorem eq_top_of_centralizer_le {H : Subgroup G}
     (hC : ∀ u ∈ (D.S : Subgroup G), u * u = 1 → u ≠ 1 → centralizer ({u} : Set G) ≤ H) :
     H = ⊤ := by
   by_contra hne
-  have hSyl : IsSylowOf 2 (D.S : Subgroup G) H := (isSylowOf_top D.S).of_le hSH le_top
+  have hSyl : IsSylowOf 2 (D.S : Subgroup G) H := (CGT.Higman76.isSylowOf_coe_sylow D.S).of_le hSH le_top
   have hCH : ∀ t ∈ H, orderOf t = 2 → centralizer ({t} : Set G) ≤ H := by
     intro t ht ht2
     have hz : IsPGroup 2 (zpowers t) :=
@@ -220,7 +210,7 @@ theorem eq_top_of_centralizer_le {H : Subgroup G}
       (fun h => ht1 (by
         calc t = c⁻¹ * (c * t * c⁻¹) * c := by group
           _ = 1 := by rw [h]; group))
-    have h' := centralizer_le_of_conj (inv_mem hcH) h
+    have h' := burnsideF4r_cent_conj_le (inv_mem hcH) h
     rwa [show c⁻¹ * (c * t * c⁻¹) * c⁻¹⁻¹ = t by group] at h'
   have hzS : D.z ∈ (D.S : Subgroup G) := D.toG_mem _
   have hz2 : orderOf D.z = 2 := orderOf_eq_prime (by rw [pow_two, D.z_mul_z]) D.z_ne_one

@@ -17,11 +17,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8 CFSG.Monster.B.TwoA.Amalgam
   CFSG.Monster.GMS
 
-theorem fd_xGriess_mem_cent : xGriess ∈ cent tGriess := by
-  have h := Subgroup.mem_centralizer_iff.1 xGriess_mem_centralizer_FE tGriess
-    (mem_FE.2 (Or.inr (Or.inl rfl)))
-  exact Subgroup.mem_centralizer_singleton_iff.2 h.symm
-
 @[expose] noncomputable def fdXCent : cent tGriess := ⟨xGriess, fd_xGriess_mem_cent⟩
 
 @[expose] noncomputable def fdTCent : cent tGriess :=

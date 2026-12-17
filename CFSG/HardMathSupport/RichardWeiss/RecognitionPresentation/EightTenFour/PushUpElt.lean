@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShortCommutator
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,14 +44,14 @@ theorem commutator_pCore_le_blockV_of_noncentral
   have hLM : L ≤ M := le_sup_left
   have hyM : y ^ 2 ^ k ∈ M := M.pow_mem (hLM hyL) _
   have hTn : M ≤ normalizer ((commKer' M Q V hMV : Subgroup G) : Set G) := by
-    apply TransvIrr.le_normalizer_of_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro m hm g ⟨hg, hg'⟩
     refine ⟨M.mul_mem (M.mul_mem hm hg) (M.inv_mem hm), fun w hw => ?_⟩
     have e : ⁅w, m * g * m⁻¹⁆ = m * ⁅m⁻¹ * w * m⁻¹⁻¹, g⁆ * m⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    have := hg' (m⁻¹ * w * m⁻¹⁻¹) (TransvIrr.conj_mem_of_le_normalizer hMQ (M.inv_mem hm) hw)
-    exact TransvIrr.conj_mem_of_le_normalizer hMV hm this
+    have := hg' (m⁻¹ * w * m⁻¹⁻¹) (SzR1.MNU.Norm.conj_mem_Q hMQ (M.inv_mem hm) hw)
+    exact SzR1.MNU.Norm.conj_mem_Q hMV hm this
   set T : Subgroup G := commKer' M Q V hMV with hTdef
   have hTM : T ≤ M := fun g hg => hg.1
   have hyT : y ^ 2 ^ k ∈ T := ⟨hyM, hk⟩
@@ -102,7 +104,7 @@ theorem commutator_pCore_le_blockV_of_noncentral
       rintro _ ⟨l₂, hl₂, rfl⟩
       have hl₂' : (l₂ : G) ∈ T ⊔ Q := hLP (Subgroup.mem_subgroupOf.mp hl₂)
       obtain ⟨t, ht, q, hq, hlt⟩ :=
-        CFSG.Quasithin.F53Push.mem_sup_of_le_normalizer (N := T) (K := Q)
+        ABGTheoremB.exists_mul_of_mem_sup (A := T) (B := Q)
           (hQM.trans hTn) hl₂'
       refine ⟨⟨q, hQM hq⟩, Subgroup.mem_subgroupOf.mpr hq, ?_⟩
       have h1 : l₂ = ⟨t, hTM ht⟩ * ⟨q, hQM hq⟩ := Subtype.ext hlt
@@ -112,7 +114,7 @@ theorem commutator_pCore_le_blockV_of_noncentral
       rw [h1, map_mul, h2, one_mul]
     have hPperf : ⁅(L.subgroupOf M).map ψ, (L.subgroupOf M).map ψ⁆ = (L.subgroupOf M).map ψ := by
       rw [← Subgroup.map_commutator, hLm]
-    have hPbot := ShortComm.eq_bot_of_perfect_of_isPGroup hPperf (hQ2'.to_le hPle)
+    have hPbot := eq_bot_of_perfect_of_isPGroup hPperf (hQ2'.to_le hPle)
     intro l₂ hl₂
     have h1 : ψ ⟨l₂, hLM hl₂⟩ ∈ (L.subgroupOf M).map ψ :=
       ⟨⟨l₂, hLM hl₂⟩, Subgroup.mem_subgroupOf.mpr hl₂, rfl⟩

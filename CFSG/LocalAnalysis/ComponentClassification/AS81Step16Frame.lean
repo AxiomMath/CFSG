@@ -3,10 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Points
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalQuot
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Monster.Code.Weights
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -21,11 +24,6 @@ section Conj
 
 variable {A : Subgroup G}
 
-omit [Finite G] in
-theorem rightConjugate_rightConjugate_inv_eq (A : Subgroup G) (x : G) :
-    rightConjugate (rightConjugate A x) x⁻¹ = A := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
 theorem rankTwoHypNF_rightConjugate (hH : RankTwoHypNF G A) (x : G) :
     RankTwoHypNF G (rightConjugate A x) where
   standard := RankTwoClassical.standardComponentIsStandard_map_equiv (MulAut.conj x⁻¹) hH.standard
@@ -36,11 +34,11 @@ theorem rankTwoHypNF_rightConjugate (hH : RankTwoHypNF G A) (x : G) :
       rw [normalizer_eq_top_iff.mpr h]
       exact mem_top _
     have heq := (rightConjugate_eq_self_iff _ _).mpr hn
-    rw [rightConjugate_rightConjugate_inv_eq] at heq
+    rw [Asc76.L26.rightConjugate_inv] at heq
     rw [heq]
     exact h
   rank := by
-    obtain ⟨U, hUK, hUe, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hH.rank
+    obtain ⟨U, hUK, hUe, hU4⟩ := Asc75.exists_card_four hH.rank
     refine CFSG.SectionRank.le_pRank one_lt_two (E := rightConjugate U x) ?_
       (AS76b.isElemAbelian_rightConjugate hUe x) (by rw [rightConjugate_card, hU4]; norm_num)
     rw [← AschbacherTheorem3.rightConjugate_centralizer]
@@ -76,12 +74,12 @@ theorem le_sup_rightConjugate {d : L34E16Cert}
     D ≤ rightConjugate A x ⊔ rightConjugate R x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hB.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hKx : rightConjugate (centralizer (A : Set G)) x =
       centralizer (rightConjugate A x : Set G) := AschbacherTheorem3.rightConjugate_centralizer A x
   have hRx : IsSylowOf 2 (rightConjugate R x) (centralizer (rightConjugate A x : Set G)) :=
-    hKx ▸ AschbacherTheorem3.isSylowOf_rightConjugate hR x
+    hKx ▸ RankTwoSporadic.J2End.isSylowOf_conj hR x
   have hRxe : IsElemAbelian 2 (rightConjugate R x) := AS76b.isElemAbelian_rightConjugate hRe x
   have hcomm : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hD.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -92,11 +90,11 @@ theorem le_sup_rightConjugate {d : L34E16Cert}
     rw [← Subgroup.card_eq_one, ← rightConjugate_card R x, h, Subgroup.card_bot]
   obtain ⟨y, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hRx1
   have hKxte : TightlyEmbedded (centralizer (rightConjugate A x : Set G)) :=
-    hKx ▸ RankTwoSporadic.tightlyEmbedded_rightConjugate' hKte x
+    hKx ▸ StandardSubgroupAPI.tightlyEmbedded_rightConjugate hKte x
   have hNKx : normalizer (centralizer (rightConjugate A x : Set G) : Set G) =
       normalizer (rightConjugate A x : Set G) := by
-    rw [← hKx, ← AschbacherTheorem3.rightConjugate_normalizer, hNK,
-      AschbacherTheorem3.rightConjugate_normalizer]
+    rw [← hKx, ← rightConjugate_normalizer, hNK,
+      rightConjugate_normalizer]
   have hDN : D ≤ normalizer (rightConjugate A x : Set G) := by
     intro d hd
     rw [← hNKx]
@@ -108,7 +106,7 @@ theorem le_sup_rightConjugate {d : L34E16Cert}
   have hle := le_sup_centralizer_of_sixteen_le hE16 hAxperf
     ((rightConjugateQuotEquiv x).trans e₀) hRx hDN hD
     (by rw [rightConjugate_card, hR4, hD64])
-  exact le_sup_of_le_sup_normalizer hRx (isPGroup_two_of_isElemAbelian hD)
+  exact le_sup_of_le_sup_normalizer hRx (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD)
     (fun d hd => Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun r hr =>
       hcomm r (hxD hr) d hd)) hle
 
@@ -126,7 +124,7 @@ theorem rightConjugate_eq_of_mem_normalizer (hF : Frame G A A R g E F) {x : G}
   have hxK : x ∈ normalizer (K : Set G) := hNK ▸ hx
   have hKx : rightConjugate K x = K := (rightConjugate_eq_self_iff K x).mpr hxK
   have hRx : IsSylowOf 2 (rightConjugate R x) K :=
-    hKx ▸ AschbacherTheorem3.isSylowOf_rightConjugate hF.sylowR x
+    hKx ▸ RankTwoSporadic.J2End.isSylowOf_conj hF.sylowR x
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hN : rightConjugate R x ≤ normalizer (R : Set G) := fun y hy =>
@@ -140,7 +138,7 @@ theorem rightConjugate_eq_of_mem_normalizer (hF : Frame G A A R g E F) {x : G}
 theorem card_inf_of_frame (hF : Frame G A A R g E F) : Nat.card ↥(E ⊓ F) = 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := hNK ▸ hF.not_mem
   have hRRg : R ⊓ rightConjugate R g = ⊥ := by
@@ -150,7 +148,7 @@ theorem card_inf_of_frame (hF : Frame G A A R g E F) : Nat.card ↥(E ⊓ F) = 1
     rwa [inf_eq_left.mpr (inf_le_left.trans hF.sylowR.le)] at h
   have hN : rightConjugate R g ≤ normalizer (R : Set G) := fun y hy =>
     Subgroup.centralizer_le_normalizer _ (hF.comm hy)
-  have h := card_sup_mul_card_inf hN
+  have h := card_sup_mul_card_inf_ch62 hN
   rw [hRRg, Subgroup.card_bot, mul_one, rightConjugate_card, hF.cardR] at h
   rw [hF.inf_eq, h]
 
@@ -161,7 +159,7 @@ theorem frame_at_point {d : L34E16Cert}
     Frame G (rightConjugate A x) (rightConjugate A x) (rightConjugate R x) x⁻¹ E F := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hxE : rightConjugate R x ≤ E := hxV.trans inf_le_left
   have hxF : rightConjugate R x ≤ F := hxV.trans inf_le_right
   have hxA : x ∉ normalizer (A : Set G) := fun hx =>
@@ -174,7 +172,7 @@ theorem frame_at_point {d : L34E16Cert}
     hF.cardE hxE
   have hFle := le_sup_rightConjugate hE16 hF.base hL hF.sylowR hF.elemR hF.cardR hF.elemF
     hF.cardF hxF
-  have hRR := rightConjugate_rightConjugate_inv_eq R x
+  have hRR := Asc76.L26.rightConjugate_inv R x
   have hRV : R ≤ E ⊓ F := le_inf hF.R_le_E hF.R_le_F
   have hRRx : R ⊓ rightConjugate R x = ⊥ :=
     inf_eq_bot_of_mem_pointsIn hKte hF.sylowR hcommE (self_mem_pointsIn hF.R_le_E)
@@ -183,7 +181,7 @@ theorem frame_at_point {d : L34E16Cert}
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>
       hcommE z (hxE hz) y (hF.R_le_E hy))
   have hcardQR : Nat.card ↥(rightConjugate R x ⊔ R) = 16 := by
-    have h := card_sup_mul_card_inf hNx
+    have h := card_sup_mul_card_inf_ch62 hNx
     rw [inf_comm, hRRx, Subgroup.card_bot, mul_one, rightConjugate_card, hF.cardR] at h
     exact h
   have hinf : E ⊓ F = rightConjugate R x ⊔ R := by
@@ -194,7 +192,7 @@ theorem frame_at_point {d : L34E16Cert}
       le := le_rfl
       quasisimple := isQuasisimple_rightConjugate x hF.quasisimple
       typeA₁ := typeL34_rightConjugate x hL
-      sylowR := hKx ▸ AschbacherTheorem3.isSylowOf_rightConjugate hF.sylowR x
+      sylowR := hKx ▸ RankTwoSporadic.J2End.isSylowOf_conj hF.sylowR x
       elemR := AS76b.isElemAbelian_rightConjugate hF.elemR x
       cardR := by rw [rightConjugate_card, hF.cardR]
       not_mem := ?_
@@ -214,7 +212,7 @@ theorem frame_at_point {d : L34E16Cert}
       sylow := ?_ }
   ·
     intro h
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff] at h
+    rw [← rightConjugate_normalizer, mem_rightConjugate_iff] at h
     apply hxA
     simpa using inv_mem h
   ·

@@ -75,7 +75,7 @@ theorem SylowB.W_eq_of_diag (Sy : SylowB c R' M₁ M₂ S A₁ B₁ e) {R'' : Su
   have P := Sy.swapPair
   have hXA : radIn A₁ e E₀ ≤ A₁ := radIn_le
   have hXe : IsElemAbelian 2 (radIn A₁ e E₀) :=
-    isElemAbelian_of_forall_two (fun x hx y hy => radIn_comm hcomm hx hy)
+    LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of (fun x hx y hy => radIn_comm hcomm hx hy)
       (fun x hx => radIn_mul_self hsq hx)
   have hR : ∀ v, v ∈ R'' ↔ ∃ a ∈ radIn A₁ e E₀, v = a * (d.t * a * d.t⁻¹) := by
     intro v

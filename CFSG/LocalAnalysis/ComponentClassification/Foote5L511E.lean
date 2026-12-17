@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511B
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ include h
 theorem conj_t_commute {s : G} (hsN : s ∈ normalizer (S : Set G)) :
     ∀ g ∈ S, g * (s⁻¹ * t * s) = (s⁻¹ * t * s) * g := by
   intro g hg
-  have h1 := h.tZ _ (conj_mem_of_mem_normalizer (inv_mem hsN) hg)
+  have h1 := h.tZ _ (conj_inv_mem_of_mem_normalizer (inv_mem hsN) hg)
   rw [inv_inv] at h1
   calc g * (s⁻¹ * t * s) = s⁻¹ * ((s * g * s⁻¹) * t) * s := by group
     _ = s⁻¹ * (t * (s * g * s⁻¹)) * s := by rw [h1]

@@ -4,9 +4,11 @@ public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.F3.ConjSpec
 public import CFSG.F3.SepSpec
 public import CFSG.Certificates.SchreierStabilizerGenerators
-public import CFSG.Sporadic.Fi22.Certificate
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+public import Certificates.Certificate1005
+public meta import Certificates.Data.CFSGNative.Fi22.Certificate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,8 +48,8 @@ theorem rowsWF_matB : RowsWF matB := RowsWF.rowsOf 77 seedB
 
 theorem powM_size (d : ℕ) (M : Array V) (e : ℕ) : (powM d M e).size = d := by
   induction e with
-  | zero => exact idM_size d
-  | succ e ih => rw [powM, mul_size, ih]
+  | zero => exact F3.Native.idM_size' d
+  | succ e ih => rw [powM, KS.ONOut.mul_size', ih]
 
 theorem RowsWF.powM {d : ℕ} {M : Array V} (hM : RowsWF M) (e : ℕ) : RowsWF (powM d M e) := by
   induction e with
@@ -93,7 +95,7 @@ theorem matrixFacts_of (h : matrixChecks = true) : MatrixFacts := by
   unfold matrixChecks at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hAc, hBc⟩, hIc⟩, hABc⟩, hA2⟩, hBBi⟩, hB13⟩, hAB11⟩, hA1⟩, hB1⟩, hAB1⟩ := h
-  have hAB_size : (mul 77 matA matB).size = 77 := by rw [mul_size, matA_size]
+  have hAB_size : (mul 77 matA matB).size = 77 := by rw [KS.ONOut.mul_size', matA_size]
   have hABwf : RowsWF (mul 77 matA matB) := RowsWF.mul _ 77 rowsWF_matA rowsWF_matB
   have htAB : toMat 77 (mul 77 matA matB) = mA * mB := by
     rw [toMat_mul matA_size rowsWF_matA rowsWF_matB, toMat_matA, toMat_matB]
@@ -106,16 +108,12 @@ theorem matrixFacts_of (h : matrixChecks = true) : MatrixFacts := by
     rwa [toMat_powM rowsWF_matB, toMat_idM, toMat_matB] at this
   · have := toMat_eq_of_eqM hAB11
     rwa [toMat_powM hABwf, toMat_idM, htAB] at this
-  · have := not_eqM_of_ne matA_size (idM_size 77) hA1 hAc hIc
+  · have := not_eqM_of_ne matA_size (F3.Native.idM_size' 77) hA1 hAc hIc
     rwa [toMat_idM, toMat_matA] at this
-  · have := not_eqM_of_ne matB_size (idM_size 77) hB1 hBc hIc
+  · have := not_eqM_of_ne matB_size (F3.Native.idM_size' 77) hB1 hBc hIc
     rwa [toMat_idM, toMat_matB] at this
-  · have := not_eqM_of_ne hAB_size (idM_size 77) hAB1 hABc hIc
+  · have := not_eqM_of_ne hAB_size (F3.Native.idM_size' 77) hAB1 hABc hIc
     rwa [toMat_idM, htAB] at this
-
-private theorem zmod3_pow_eq_one : ∀ x : ZMod 3, x ^ 13 = 1 → x = 1 := by decide
-
-private theorem zmod3_pow11_eq_one : ∀ x : ZMod 3, x ^ 11 = 1 → x = 1 := by decide
 
 section Facts
 
@@ -143,7 +141,7 @@ end Facts
 theorem certificate_parts : matrixChecks = true ∧
     conjOrbitOK 77 matA matA matB matBi orb 3 = true ∧ actionChecks orb 3 = true ∧
     productChecks orb = true := by
-  have h := fi22_certificate
+  have h := Certificates.certificate1005
   unfold fi22Certificate at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, ⟨h2, h3⟩, h4⟩ := h
@@ -172,7 +170,7 @@ theorem a_val : ((a : GL (Fin 77) (ZMod 3)) : Matrix (Fin 77) (Fin 77) (ZMod 3))
 theorem b_val : ((b : GL (Fin 77) (ZMod 3)) : Matrix (Fin 77) (Fin 77) (ZMod 3)) = mB := rfl
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 77) (ZMod 3)))
   convert h using 2
   ext x

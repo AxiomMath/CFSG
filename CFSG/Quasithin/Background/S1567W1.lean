@@ -63,23 +63,20 @@ theorem alphaHom_mk {g : G} (hg : g ∈ Subgroup.normalizer (Y : Set G)) (y : �
   rw [MonoidHom.comp_apply, MonoidHom.mk'_apply, quotPCoreAut_mk]
   congr 1
 
-theorem mem_pCoreOf_iff (x : ↥Y) : (x : G) ∈ pCoreOf 2 Y ↔ x ∈ CFSG.Open.pCore 2 ↥Y :=
-  CFSG.mem_openPCoreOf_iff_open x
-
 theorem alphaHom_eq_one_iff {g : G} (hg : g ∈ Subgroup.normalizer (Y : Set G)) :
     alphaHom Y ⟨g, hg⟩ = 1 ↔ ∀ y ∈ Y, g * y * g⁻¹ * y⁻¹ ∈ pCoreOf 2 Y := by
   constructor
   · intro h y hy
     have h1 := DFunLike.congr_fun h (QuotientGroup.mk ⟨y⁻¹, Y.inv_mem hy⟩)
     rw [alphaHom_mk, MulAut.one_apply, QuotientGroup.eq] at h1
-    have h2 := (mem_pCoreOf_iff Y _).mpr h1
+    have h2 := (H13.U3.GC137.mem_pCoreOf_iff_gc Y _).mpr h1
     simpa [mul_assoc] using h2
   · intro h
     ext x
     induction x using QuotientGroup.induction_on with
     | H y =>
       rw [alphaHom_mk, MulAut.one_apply, QuotientGroup.eq]
-      refine (mem_pCoreOf_iff Y _).mp ?_
+      refine (H13.U3.GC137.mem_pCoreOf_iff_gc Y _).mp ?_
       have := h (y : G)⁻¹ (Y.inv_mem y.2)
       simpa [mul_assoc] using this
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanD37Flag
 public import CFSG.Quasithin.Background.SmithD37Orth
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,9 +12,6 @@ open CFSG.Quasithin CFSG.Quasithin.SmithD37
 
 variable {U : Type} [CommGroup U] [Finite U] {X L₁ L₂ : Subgroup (MulAut U)} {s : MulAut U}
   {F : Type} [Field F] [Fintype F] [CharP F 2]
-
-theorem le_of_two_pow_le {x y : ℕ} (h : 2 ^ x ≤ 2 ^ y) : x ≤ y :=
-  (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 
 omit [Finite U] [Fintype F] [CharP F 2] in
 theorem rk_top_eq {d n : ℕ} (Mm : MatModel L₁ L₂ F d) (hF : Nat.card F = 2 ^ n) :
@@ -145,32 +143,32 @@ theorem norm_two
   set c' := rk K'
   set f := rk ↥(fixV B)
   have e1 : f + 2 * a ≤ 2 * 2 * n + 2 * c := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (f + 2 * a) = 2 ^ f * (2 ^ a) ^ 2 := by ring
       _ ≤ (2 ^ n) ^ (2 * 2) * (2 ^ c) ^ 2 := hflag₁
       _ = 2 ^ (2 * 2 * n + 2 * c) := by ring
   have e2 : f + 2 * a ≤ 2 * 2 * n + 2 * c' := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (f + 2 * a) = 2 ^ f * (2 ^ a) ^ 2 := by ring
       _ ≤ (2 ^ n) ^ (2 * 2) * (2 ^ c') ^ 2 := hflag₂
       _ = 2 ^ (2 * 2 * n + 2 * c') := by ring
   have e3 : a ≤ n + c := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ a ≤ 2 ^ n * 2 ^ c := hrk₁
       _ = 2 ^ (n + c) := by ring
   have e4 : a ≤ n + c' := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ a ≤ 2 ^ n * 2 ^ c' := hrk₂
       _ = 2 ^ (n + c') := by ring
   have e5 : c + c' ≤ a := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (c + c') = 2 ^ c * 2 ^ c' := by ring
       _ ≤ 2 ^ a := hprod
   have e6 : 1 ≤ c → f + a ≤ 2 * n + c := by
     intro hc
     have h := h4 ((hKbot (hB2.to_le (inf_le_left : K ≤ B))).mpr hc)
     rw [hcB, hcK, hcf, hF] at h
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (f + a) = 2 ^ f * 2 ^ a := by ring
       _ ≤ (2 ^ n) ^ 2 * 2 ^ c := h
       _ = 2 ^ (2 * n + c) := by ring
@@ -178,7 +176,7 @@ theorem norm_two
     intro hc
     have h := h4' ((hKbot (hB2.to_le (inf_le_left : K' ≤ B))).mpr hc)
     rw [hcB, hcK', hcf, hF] at h
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (f + a) = 2 ^ f * 2 ^ a := by ring
       _ ≤ (2 ^ n) ^ 2 * 2 ^ c' := h
       _ = 2 ^ (2 * n + c') := by ring
@@ -291,7 +289,7 @@ theorem norm_three (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F 3) (hF :
     intro h
     have h' := hflag L₁ L₂ Mm hPN₁ (hlt h)
     rw [hcf] at h'
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (f + 3) = 2 ^ f * 8 := by ring
       _ ≤ 512 := h'
       _ = 2 ^ 9 := by norm_num
@@ -299,20 +297,20 @@ theorem norm_three (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F 3) (hF :
     intro h
     have h' := hflag L₂ L₁ Mm.swap hPN₂ (hlt h)
     rw [hcf] at h'
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (f + 3) = 2 ^ f * 8 := by ring
       _ ≤ 512 := h'
       _ = 2 ^ 9 := by norm_num
   have e3 : a ≤ 2 + c := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ a ≤ 4 * 2 ^ c := hrk₁
       _ = 2 ^ (2 + c) := by ring
   have e4 : a ≤ 2 + c' := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ a ≤ 4 * 2 ^ c' := hrk₂
       _ = 2 ^ (2 + c') := by ring
   have e5 : c + c' ≤ a := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (c + c') = 2 ^ c * 2 ^ c' := by ring
       _ ≤ 2 ^ a := hprod
   have e6 : 1 ≤ c → c < a → f ≤ 4 := by
@@ -320,7 +318,7 @@ theorem norm_three (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F 3) (hF :
     have h := card_fixV_le_of_cent_three Mm hF hE hPN₁
       (hKne (hB2.to_le (inf_le_left : K ≤ B)) hc) (hlt hca)
     rw [hcf] at h
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ f ≤ 16 := h
       _ = 2 ^ 4 := by norm_num
   have e7 : 1 ≤ c' → c' < a → f ≤ 4 := by
@@ -328,7 +326,7 @@ theorem norm_three (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F 3) (hF :
     have h := card_fixV_le_of_cent_three Mm.swap hF hE hPN₂
       (hKne (hB2.to_le (inf_le_left : K' ≤ B)) hc) (hlt hca)
     rw [hcf] at h
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ f ≤ 16 := h
       _ = 2 ^ 4 := by norm_num
   rcases Nat.eq_zero_or_pos c with hc | hc

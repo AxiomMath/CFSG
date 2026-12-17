@@ -9,6 +9,12 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BSClTwo
 import CFSG.RankThree.OddKernel.SectionRep
 import CFSG.RankThree.PartOne.K159.RowFourType
 import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFourExtract
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -17,57 +23,6 @@ namespace CFSG.GGQ2Prime
 open Module CFSG.Open CFSG.RankThree.Classical2 CFSG.RankThree.OddKernel
 
 namespace OmegaMinusTwelve
-
-private theorem even_of_two_pow_modEq_one {d : ℕ} (h : 2 ^ d ≡ 1 [MOD 3]) : Even d := by
-  rcases Nat.even_or_odd d with he | ⟨j, rfl⟩
-  · exact he
-  · exfalso
-    have h4 : 4 ^ j ≡ 1 [MOD 3] := by
-      simpa using Nat.ModEq.pow j (show 4 ≡ 1 [MOD 3] by decide)
-    have h2 : 2 ^ (2 * j + 1) ≡ 2 [MOD 3] := by
-      calc 2 ^ (2 * j + 1) = 4 ^ j * 2 := by rw [pow_succ, pow_mul]; norm_num
-        _ ≡ 1 * 2 [MOD 3] := h4.mul_right 2
-        _ = 2 := one_mul 2
-    exact absurd (h2.symm.trans h) (by decide)
-
-private theorem card_linearEquiv_of_card_two {F M : Type*} [Field F] [Finite F] [AddCommGroup M]
-    [Module F M] [FiniteDimensional F M] (hF : Nat.card F = 2) :
-    Nat.card (M ≃ₗ[F] M) = ∏ i : Fin (finrank F M), (2 ^ finrank F M - 2 ^ (i : ℕ)) := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  let b : Module.Basis (Fin (finrank F M)) F M := Module.finBasisOfFinrankEq F M rfl
-  let e : GL (Fin (finrank F M)) F ≃* (M ≃ₗ[F] M) :=
-    (Matrix.GeneralLinearGroup.toLin' b).trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv F M)
-  rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field, ← Nat.card_eq_fintype_card, hF]
-
-private theorem not_dvd_card_GL_two {n : ℕ} (hn : n ≤ 6) :
-    ¬ 3 ^ 5 ∣ ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
-  interval_cases n <;> simp [Fin.prod_univ_succ]
-
-private theorem eq_one_of_chain {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    (hF : (2 : F) = 0)
-    {g : V ≃ₗ[F] V} (hg : g ^ 3 = 1) {U₁ U₂ : Submodule F V} (h₁ : ∀ v ∈ U₁, g v = v)
-    (h₂ : ∀ v ∈ U₂, g v - v ∈ U₁) (h₃ : ∀ v, g v - v ∈ U₂) : g = 1 := by
-  have h2 : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul F x, hF, zero_smul]
-  have hneg : ∀ x : V, -x = x := fun x => by rw [neg_eq_iff_add_eq_zero, h2]
-  have hg3 : ∀ v, g (g (g v)) = v := fun v => by
-    have h := LinearEquiv.congr_fun hg v
-    simpa [pow_succ, mul_apply_eq_comp] using h
-  have hfix2 : ∀ a, g (g a) = a → g a = a := fun a ha => by
-    have := hg3 a
-    rw [ha] at this
-    exact this
-  have hstep : ∀ a, g (g a - a) = g a - a → g a = a := fun a ha => by
-    apply hfix2
-    rw [map_sub] at ha
-    have : g (g a) = g a + (g a - a) := by rw [← ha]; abel
-    rw [this, ← add_sub_assoc, h2, zero_sub, hneg]
-  refine LinearEquiv.ext fun v => ?_
-  have ha := h₃ v
-  have hb := h₂ _ ha
-  have hc := h₁ _ hb
-  exact hstep v (hstep _ hc)
 
 section Gen
 
@@ -91,19 +46,6 @@ private theorem mem_triSp
     {x : V ≃ₗ[F] V} {v : V} : v ∈ triSp x ↔ x (x v) + x v + v = 0 := by
   rw [triSp, LinearMap.mem_ker]
   rfl
-
-private theorem apply_three
-    {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    {x : V ≃ₗ[F] V} (hx : x ^ 3 = 1) (v : V) : x (x (x v)) = v := by
-  have h := congrArg (fun g : V ≃ₗ[F] V => g v) hx
-  simpa only [pow_three, mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
-
-private theorem fixed_pi
-    {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    {x : V ≃ₗ[F] V} (hx : x ^ 3 = 1) (v : V) :
-    x (x (x v) + x v + v) = x (x v) + x v + v := by
-  rw [map_add, map_add, apply_three hx]
-  abel
 
 private theorem apply_mem_fixSp
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
@@ -152,20 +94,16 @@ private theorem polarNondegOn_right
 
 section CharTwo
 
-private theorem vadd_self (F : Type*) {V : Type*} [Field F] [CharP F 2] [AddCommGroup V]
-    [Module F V] (v : V) : v + v = 0 := by
-  rw [← two_smul F v, CharTwo.two_eq_zero, zero_smul]
-
 private theorem tri_rest
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V] [CharP F 2]
     {x : V ≃ₗ[F] V} (hx : x ^ 3 = 1) (v : V) :
     x (x (x (x v) + x v)) + x (x (x v) + x v) + (x (x v) + x v) = 0 := by
   have e : x (x (x (x v) + x v)) + x (x (x v) + x v) + (x (x v) + x v) =
       (x v + x v) + (v + v) + (x (x v) + x (x v)) := by
-    simp only [map_add, apply_three hx]
+    simp only [map_add, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.apply_apply_apply_of_pow_three hx]
     abel
   rw [e]
-  simp only [vadd_self F]
+  simp only [add_self_eq_zero_of_charTwo F]
 
 private theorem decomp
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V] [CharP F 2]
@@ -173,14 +111,14 @@ private theorem decomp
   have e : (x (x v) + x v + v) + (x (x v) + x v) = v + ((x (x v) + x (x v)) + (x v + x v)) := by
     abel
   rw [e]
-  simp only [vadd_self F, add_zero]
+  simp only [add_self_eq_zero_of_charTwo F, add_zero]
 
 private theorem isCompl_fixSp_triSp
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V] [CharP F 2]
     {x : V ≃ₗ[F] V} (hx : x ^ 3 = 1) : IsCompl (fixSp x) (triSp x) := by
   refine ⟨Submodule.disjoint_def.mpr fun v hvP hvU => ?_, ?_⟩
   · rw [mem_fixSp] at hvP
-    rw [mem_triSp, hvP, hvP, vadd_self F, zero_add] at hvU
+    rw [mem_triSp, hvP, hvP, add_self_eq_zero_of_charTwo F, zero_add] at hvU
     exact hvU
   · refine codisjoint_iff.mpr (eq_top_iff.mpr fun v _ => Submodule.mem_sup.mpr ?_)
     exact ⟨_, mem_fixSp.mpr (fixed_pi hx v), _, mem_triSp.mpr (tri_rest hx v), (decomp x v).symm⟩
@@ -189,7 +127,7 @@ private theorem eq_zero_of_mem_triSp
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V] [CharP F 2]
     {x : V ≃ₗ[F] V} {v : V} (hv : v ∈ triSp x) (hxv : x v = v) :
     v = 0 := by
-  rw [mem_triSp, hxv, hxv, vadd_self F, zero_add] at hv
+  rw [mem_triSp, hxv, hxv, add_self_eq_zero_of_charTwo F, zero_add] at hv
   exact hv
 
 private theorem polar_eq_zero_of_mem
@@ -224,7 +162,7 @@ private theorem triSp_le_triSp
     rw [hπapp, hπapp, ← hcomm u, ← hcomm (z u), ← map_add, ← map_add]
     exact hxC _ (fixed_pi hz u)
   have h0 : π (x (x v) + x v + v) = 0 := by rw [mem_triSp.mp hv, map_zero]
-  rw [map_add, map_add, hπx, hπx, vadd_self F, zero_add] at h0
+  rw [map_add, map_add, hπx, hπx, add_self_eq_zero_of_charTwo F, zero_add] at h0
   exact h0
 
 end CharTwo
@@ -371,7 +309,7 @@ private theorem sub_mem_of_section
       rcases hp.eq_one_or_self_of_dvd 3 (by norm_num) with h3 | h3 <;> norm_num at h3
   have hcenter : ∀ a : Y, (∀ b : Y, a * b = b * a) → a = 1 := fun a ha => by
     have ha' : a ∈ Subgroup.center Y := Subgroup.mem_center_iff.2 fun b => (ha b).symm
-    rwa [CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup hYp,
+    rwa [ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hYp,
       Subgroup.mem_bot] at ha'
   have hΨ : Function.Injective Ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -440,7 +378,7 @@ private theorem exists_fixSp_four
   have hUd : finrank F (triSp z) = 10 := by
     have := Submodule.finrank_add_eq_of_isCompl hCU
     omega
-  have hz3' : ∀ v, z (z (z v)) = v := apply_three hz3
+  have hz3' : ∀ v, z (z (z v)) = v := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.apply_apply_apply_of_pow_three hz3
   have hcz : ∀ u, w (z u) = z (w u) := fun u => by
     have := LinearEquiv.congr_fun hwz u
     simpa only [mul_apply_eq_comp] using this
@@ -487,7 +425,7 @@ private theorem exists_fixSp_four
         apply_mem_triSp (hhz i).symm hv
       refine ⟨mem_fixSp.mpr ?_, (triSp z).add_mem ((triSp z).add_mem hu (hi u hu))
         (hi _ (hi u hu))⟩
-      rw [map_add, map_add, apply_three (hh3 i)]
+      rw [map_add, map_add, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.apply_apply_apply_of_pow_three (hh3 i)]
       abel
     have k1 : w (z (z u)) + w (z u) + w u = 0 := by rw [← map_add, ← map_add, hu0, map_zero]
     have k2 : w (w (z (z u))) + w (w (z u)) + w (w u) = 0 := by
@@ -498,7 +436,7 @@ private theorem exists_fixSp_four
       simp only [mul_apply_eq_comp, pow_zero, mul_one, pow_one, pow_two, ← hcz, hz3']
       calc _ = (u + u + u) + (w (z (z u)) + w (z u) + w u) +
             (w (w (z (z u))) + w (w (z u)) + w (w u)) := by abel
-        _ = u := by rw [k1, k2, vadd_self F, zero_add, add_zero, add_zero]
+        _ = u := by rw [k1, k2, add_self_eq_zero_of_charTwo F, zero_add, add_zero, add_zero]
     rw [← hsum]
     exact Submodule.add_mem_sup (hE 0) (Submodule.add_mem_sup (hE 1) (hE 2))
   have hdisj12 : (fixSp (w * z ^ 1) ⊓ triSp z) ⊓ (fixSp (w * z ^ 2) ⊓ triSp z) = ⊥ := by
@@ -540,7 +478,7 @@ private theorem exists_fixSp_four
       have := mem_triSp.mp hbU
       calc b + z b + z (z b) = z (z b) + z b + b := by abel
         _ = 0 := this
-    rw [hA, hB, add_zero, vadd_self F, zero_add] at hE
+    rw [hA, hB, add_zero, add_self_eq_zero_of_charTwo F, zero_add] at hE
     rw [Submodule.mem_bot]
     exact hE
   have hsup : (fixSp (w * z ^ 0) ⊓ triSp z) ⊔
@@ -654,7 +592,7 @@ private theorem fix_of_four
       have : y₃ = 1 := Subtype.ext h1
       rw [this, orderOf_one] at hy₃
       norm_num at hy₃
-    refine hg1 (eq_one_of_chain h2F hg3 (U₁ := triSp h ⊓ FW) (U₂ := triSp h)
+    refine hg1 (eq_one_of_chain4 h2F hg3 (U₁ := triSp h ⊓ FW) (U₂ := triSp h)
       (fun v hv => hv.2 _ y₃.2) (fun v hv => hsec _ y₃.2 v hv) fun v => ?_)
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp (hdec v)
     rw [map_add, hWkY _ y₃.2 a ha, add_sub_add_left_eq_sub]
@@ -907,7 +845,7 @@ private theorem twMinus_A5 {F V : Type} [Field F] [Finite F] [AddCommGroup V] [M
   push Not at hcon
   have h2 : (2 : F) = 0 := by
     have : Fintype F := Fintype.ofFinite F
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [Fintype.card_eq_nat_card, hF2] at h
     exact_mod_cast h
   have : CharP F 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2

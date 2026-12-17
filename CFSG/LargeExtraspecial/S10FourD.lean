@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S10FourC
 public import CFSG.LargeExtraspecial.S5Fus
 public import CFSG.LargeExtraspecial.S10FourA
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 
 universe u
 
-theorem mem_span_singleton_zmod2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {c w : V} :
-    w ∈ (ZMod 2) ∙ c ↔ w = 0 ∨ w = c := by
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨a, rfl⟩
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a with rfl | rfl
-    · left; exact zero_smul _ _
-    · right; exact one_smul _ _
-  · rintro (rfl | rfl)
-    · exact ⟨0, zero_smul _ _⟩
-    · exact ⟨1, one_smul _ _⟩
-
 theorem exists_mul_of_two_fix {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {H : Type*}
     [Group H] (φ : H →* (V ≃ₗ[ZMod 2] V)) {L : Subgroup H} {c u u' : V}
     (hc : ∀ l ∈ L, φ l c = c) (hu : ∀ l ∈ L, φ l u - u ∈ (ZMod 2) ∙ c)
@@ -36,7 +25,7 @@ theorem exists_mul_of_two_fix {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {
     ∃ l₁ ∈ L, ∃ l₂ ∈ L, l = l₁ * l₂ ∧ φ l₁ u = u ∧ φ l₂ u' = u' := by
   have hcase : ∀ x ∈ L, ∀ w, φ x w - w ∈ (ZMod 2) ∙ c → φ x w = w ∨ φ x w = w + c := by
     intro x _ w hw
-    rcases mem_span_singleton_zmod2.mp hw with h | h
+    rcases mem_span_singleton_iff.mp hw with h | h
     · left; exact sub_eq_zero.mp h
     · right; rw [← h]; abel
   have h2c : c + c = 0 := by
@@ -113,7 +102,7 @@ theorem StronglyClosedL.mem_Lbar_of_cl_mem_Vt (hSC : StronglyClosedL S g t) (X :
   have hcQ : (h : G) * g * S.z * ((h : G) * g)⁻¹ ∈ S.QG := conj_mem_QG' S h.2 haQ
   have hcz : (h : G) * g * S.z * ((h : G) * g)⁻¹ ≠ S.z := conj_ne_z' S h.2 X.H.conj_ne
   have hv0 : (⟨_, hc⟩ : Vt S g t) ≠ 0 := fun h0 =>
-    cl_conj_z_ne_zero S hcQ hcz (congrArg Subtype.val h0)
+    Setting.cl_conj_z_ne_zero S hcQ hcz (congrArg Subtype.val h0)
   by_cases hvo : S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) ∈ orbit S g t
   · obtain ⟨k, hk, hck⟩ := exists_of_mem_orbit hvo haQ
     rw [Lbar_eq_of_cl_eq S (conj_mem_QG' S k.2 haQ) (conj_ne_z' S k.2 X.H.conj_ne) hcQ hck]
@@ -134,7 +123,7 @@ theorem StronglyClosedL.mem_Lbar_of_cl_mem_Vt (hSC : StronglyClosedL S g t) (X :
       S.cl ((k₂ : G) * g * S.z * ((k₂ : G) * g)⁻¹) ∉
         (ZMod 2) ∙ S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
     intro hmem
-    rcases mem_span_singleton_zmod2.mp hmem with h0 | h0
+    rcases mem_span_singleton_iff.mp hmem with h0 | h0
     · have e : orbV haQ X.ht hk₂ = orbV haQ X.ht hk₁ := Subtype.ext (by
         rw [hcoe, hcoe]
         exact (neg_eq_of_add_eq_zero_right h0).symm.trans (ZModModule.neg_eq_self _))
@@ -172,7 +161,7 @@ theorem StronglyClosedL.mem_Lbar_of_cl_mem_Vt (hSC : StronglyClosedL S g t) (X :
   have hmM : (S.ρ h)⁻¹ ∈ S.Mbar := inv_mem (MonoidHom.mem_range.mpr ⟨h, rfl⟩)
   have hH' := X.H.mul h
   obtain ⟨n, -, hnN, hn⟩ := S5.exists_mem_normalizer_conj hH' (X.C.mul h) hmM
-    (fun l hl => Lbar_comm S hH'.conj_mem hxL hl) (fun l hl => by
+    (fun l hl => Setting.Lbar_comm S hH'.conj_mem hxL hl) (fun l hl => by
       rw [show (S.ρ h)⁻¹ * (S.ρ h * t * (S.ρ h)⁻¹) * (S.ρ h)⁻¹⁻¹ = t by group]
       exact (hcomm l hl).symm)
   rw [show (S.ρ h)⁻¹ * (S.ρ h * t * (S.ρ h)⁻¹) * (S.ρ h)⁻¹⁻¹ = t by group] at hn

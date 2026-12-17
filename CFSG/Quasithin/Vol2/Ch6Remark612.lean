@@ -36,7 +36,7 @@ theorem n_eq_two_of_isBarS5_r612 (h : Hyp5_0_1 G T M L n) (hV : IsCh5Module T L 
     (hS5 : IsBarS5 L T V) : n = 2 := by
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hV.isTwoReducedIn.2.1
   have h1 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ∣ Nat.card (autOn L V) := by
-    rw [card_autOn_eq_relIndex hLV]
+    rw [AutOn.card_autOn_eq_relIndex hLV]
     show (CFSG.pCore 2 ↥L).index ∣ ((L ⊓ Subgroup.centralizer (V : Set G)).subgroupOf L).index
     refine Subgroup.index_dvd_of_le fun x hx => ?_
     obtain ⟨y, hy, hyx⟩ := h.inf_centralizer_le hLV hV.2.2 (Subgroup.mem_subgroupOf.mp hx)
@@ -86,7 +86,7 @@ theorem stmt6_1_2 (h512 : Stmt5_1_2) (h513 : Stmt5_1_3) : Stmt6_1_2 := by
         isA5ModuleSum_of_s5 (Or.inl h5) hL hT hTL⟩ h.not_a5
   · rcases h512 G T M L V n h.toHyp5_0_1 h.module with
       ⟨hJ, hJN, -, hJU, -⟩ | ⟨-, h2⟩ | ⟨-, h3n, -, -, h3⟩
-    · exact Or.inr ⟨le_inf (GammaExtra.thompsonJ_le fun A hA => hA.1) (hJ.trans inf_le_right),
+    · exact Or.inr ⟨le_inf (Setup.Campbell.thompsonJ_le_of_forall fun A hA => hA.1) (hJ.trans inf_le_right),
         h.centralizer_eq, hJN, hJU⟩
     · exact Or.inl h2.commutator
     · exact absurd ⟨h3n, isA5ModuleSum_of_s5 (Or.inl h3) hL hT hTL⟩ h.not_a5

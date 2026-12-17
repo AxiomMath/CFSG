@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KInputs2
 public import CFSG.GH74.Uniqueness.SU.SU4Quot2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -21,53 +22,18 @@ theorem isSylowIn_cen {T : Sylow 2 H} {z : H} (hzc : ∀ t ∈ (T : Subgroup H),
     IsSylowIn (centralizer ({z} : Set H)) (T : Subgroup H) :=
   (sylow_isSylowIn_top T).of_le (T_le_cen hzc) le_top
 
-theorem eq_of_two_pow_mul_odd {k k' m m' : ℕ} (hm : Odd m) (hm' : Odd m')
-    (h : 2 ^ k * m = 2 ^ k' * m') : k = k' := by
-  have h1 : padicValNat 2 (2 ^ k * m) = k := by
-    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero k (by norm_num)) hm.pos.ne',
-      Nat.multiplicity_prime_pow,
-      multiplicity_eq_zero_of_not_dvd (by simpa [Nat.odd_iff] using hm)]
-    simp
-  have h2 : padicValNat 2 (2 ^ k' * m') = k' := by
-    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero k' (by norm_num)) hm'.pos.ne',
-      Nat.multiplicity_prime_pow,
-      multiplicity_eq_zero_of_not_dvd (by simpa [Nat.odd_iff] using hm')]
-    simp
-  rw [← h1, h, h2]
-
 theorem card_T_of_card_cbar {T : Sylow 2 H} {z : H}
     (hzc : ∀ t ∈ (T : Subgroup H), t * z = z * t) {k m : ℕ} (hm : Odd m)
     (hcard : Nat.card (CBar H z) = 2 ^ k * m) : Nat.card (T : Subgroup H) = 2 ^ k := by
   obtain ⟨Tb, hTb⟩ := exists_sylow_barImage (centralizer ({z} : Set H)) (isSylowIn_cen hzc)
   obtain ⟨-, k', m', hk', hm', hX⟩ := (isSylowIn_iff_card).mp (sylow_isSylowIn_top Tb)
   rw [Subgroup.card_top] at hX
-  have hk : k = k' := eq_of_two_pow_mul_odd hm hm' (hcard.symm.trans hX)
+  have hk : k = k' := eq_of_pow_mul_odd hm hm' (hcard.symm.trans hX)
   have hcardT : Nat.card (T : Subgroup H) = Nat.card (Tb : Subgroup (CBar H z)) := by
     rw [hTb]
     exact Nat.card_congr (mulEquivBarImage (centralizer ({z} : Set H)) T.isPGroup
       (T_le_cen hzc)).toEquiv
   rw [hcardT, hk', hk]
-
-omit [Finite H] in
-theorem le_of_isPGroup_of_odd_index {N : Subgroup H} [N.Normal] (hN : Odd N.index)
-    {P : Subgroup H} (hP : IsPGroup 2 P) : P ≤ N := by
-  intro x hx
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have h1 : (QuotientGroup.mk' N x) ^ 2 ^ k = 1 := by
-    rw [← map_pow]
-    have : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-    rw [this, map_one]
-  have h2 : orderOf (QuotientGroup.mk' N x) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf (QuotientGroup.mk' N x) ∣ N.index := by
-    have := orderOf_dvd_natCard (QuotientGroup.mk' N x)
-    rwa [← Subgroup.index] at this
-  have h4 : Nat.Coprime (orderOf (QuotientGroup.mk' N x)) (2 ^ k) := by
-    have : Nat.Coprime (orderOf (QuotientGroup.mk' N x)) 2 :=
-      Nat.Coprime.coprime_dvd_left h3 (Nat.coprime_two_right.mpr hN)
-    exact Nat.Coprime.pow_right k this
-  have h5 : orderOf (QuotientGroup.mk' N x) = 1 := Nat.Coprime.eq_one_of_dvd h4 h2
-  have h6 : QuotientGroup.mk' N x = 1 := orderOf_eq_one_iff.mp h5
-  exact (QuotientGroup.eq_one_iff x).mp h6
 
 theorem eq_top_of_aut_card {L : Subgroup H} [L.Normal] (hodd : Odd L.index)
     (hC : centralizer (L : Set H) = ⊥) (hA : Nat.card (MulAut L) ∣ 2 * Nat.card L) : L = ⊤ := by

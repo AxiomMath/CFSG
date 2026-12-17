@@ -142,40 +142,40 @@ theorem twoA3GenInput_holds : TwoA3GenInput := by
   · have hθ : Adjoint.f4Par K rootR 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K (Pi.single 1 1) : Set _) ∪
           {relayAlign K root1242, relayAlign' K root1242}) :=
-      subset_closure (Or.inl (Or.inl (mem_sup_left (Adjoint.xPar_mem (mem_rootFinset.1 d1.1) 1))))
+      subset_closure (Or.inl (Or.inl (Subgroup.mem_sup_left (Adjoint.xPar_mem (mem_rootFinset.1 d1.1) 1))))
     have hθ' : Adjoint.f4Par K (-rootR) 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K (Pi.single 1 1) : Set _) ∪
           {relayAlign K root1242, relayAlign' K root1242}) :=
-      subset_closure (Or.inl (Or.inl (mem_sup_right (Adjoint.xPar_mem (mem_rootFinset.1 d2.1) 1))))
+      subset_closure (Or.inl (Or.inl (Subgroup.mem_sup_right (Adjoint.xPar_mem (mem_rootFinset.1 d2.1) 1))))
     have hb : Adjoint.f4Par K (-Pi.single 1 1) 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K (Pi.single 1 1) : Set _) ∪
           {relayAlign K root1242, relayAlign' K root1242}) :=
-      subset_closure (Or.inl (Or.inr (mem_sup_right
+      subset_closure (Or.inl (Or.inr (Subgroup.mem_sup_right
         (Adjoint.xPar_mem (isRoot_neg_single _ 1) 1))))
     have hb' : Adjoint.f4Par K (Pi.single 1 1) 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K (Pi.single 1 1) : Set _) ∪
           {relayAlign K root1242, relayAlign' K root1242}) :=
-      subset_closure (Or.inl (Or.inr (mem_sup_left (Adjoint.xPar_mem (isRoot_single _ 1) 1))))
+      subset_closure (Or.inl (Or.inr (Subgroup.mem_sup_left (Adjoint.xPar_mem (isRoot_single _ 1) 1))))
     exact rankOne_zero_le_closure_of_mem hK
       (f4Par_mem_closure_of_relay d1 hθ hb (subset_closure (Or.inr (Or.inl rfl))))
       (f4Par_mem_closure_of_relay d2 hθ' hb' (subset_closure (Or.inr (Or.inr rfl))))
   · have hθ : Adjoint.f4Par K rootR 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K rootE1mE2Align : Set _) ∪
           {relayAlign K rootE2pE3Align, relayAlign' K rootE2pE3Align}) :=
-      subset_closure (Or.inl (Or.inl (mem_sup_left (Adjoint.xPar_mem (mem_rootFinset.1 d3.1) 1))))
+      subset_closure (Or.inl (Or.inl (Subgroup.mem_sup_left (Adjoint.xPar_mem (mem_rootFinset.1 d3.1) 1))))
     have hθ' : Adjoint.f4Par K (-rootR) 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K rootE1mE2Align : Set _) ∪
           {relayAlign K rootE2pE3Align, relayAlign' K rootE2pE3Align}) :=
-      subset_closure (Or.inl (Or.inl (mem_sup_right (Adjoint.xPar_mem (mem_rootFinset.1 d4.1) 1))))
+      subset_closure (Or.inl (Or.inl (Subgroup.mem_sup_right (Adjoint.xPar_mem (mem_rootFinset.1 d4.1) 1))))
     have hb : Adjoint.f4Par K (-rootE1mE2Align) 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K rootE1mE2Align : Set _) ∪
           {relayAlign K rootE2pE3Align, relayAlign' K rootE2pE3Align}) :=
-      subset_closure (Or.inl (Or.inr (mem_sup_right
+      subset_closure (Or.inl (Or.inr (Subgroup.mem_sup_right
         (Adjoint.xPar_mem (mem_rootFinset.1 d3.2.2.2.2.1) 1))))
     have hb' : Adjoint.f4Par K rootE1mE2Align 1 ∈ closure ((f4RootPairAlign K rootR : Set _) ∪
         (f4RootPairAlign K rootE1mE2Align : Set _) ∪
           {relayAlign K rootE2pE3Align, relayAlign' K rootE2pE3Align}) :=
-      subset_closure (Or.inl (Or.inr (mem_sup_left
+      subset_closure (Or.inl (Or.inr (Subgroup.mem_sup_left
         (Adjoint.xPar_mem (mem_rootFinset.1 d4.2.2.2.2.1) 1))))
     exact rankOne_zero_le_closure_of_mem hK
       (f4Par_mem_closure_of_relay d3 hθ hb (subset_closure (Or.inr (Or.inl rfl))))

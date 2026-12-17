@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3Wreath
 public import CFSG.ClassicalInvolution.Asc77.WP1Section6
 public import CFSG.ClassicalInvolution.Asc77.AscE189SD
 public import CFSG.ClassicalInvolution.Asc77.AscT3Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,15 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Fact p.Prime] in
-theorem le_centralizer_of_le_normalizer' {K R : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
-    (h : R ≤ Subgroup.normalizer (K : Set G)) : R ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have := hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp (h hr))
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this
 
 theorem isSylow2In_of_mem_RSet_of_le [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     {K R : Subgroup G} (hK : K ∈ Ω) (hR : R ∈ RSet Ω) (hRK : R ≤ K) : IsSylow2In R K := by
@@ -68,22 +62,6 @@ theorem exists_sq_eq_of_cyclic [Finite G] {J V : Subgroup G} {j : G} (hj : IsUni
   rcases hj.unique (w * w) (J.mul_mem (hVJ hwV) (hVJ hwV)) hsq with h | h
   · exact absurd h hne
   · exact h
-
-theorem le_normalizer_of_commutator_le' {M L : Subgroup G} (h : ⁅M, L⁆ ≤ L) :
-    M ≤ Subgroup.normalizer (L : Set G) := by
-  have key : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L := by
-    intro m hm l hl
-    have h1 : ⁅m, l⁆ ∈ L := h (Subgroup.commutator_mem_commutator hm hl)
-    have e : m * l * m⁻¹ = ⁅m, l⁆ * l := by rw [commutatorElement_def]; group
-    rw [e]
-    exact L.mul_mem h1 hl
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  refine ⟨fun hl => key m hm l hl, fun hl => ?_⟩
-  have := key m⁻¹ (M.inv_mem hm) _ hl
-  have e : m⁻¹ * (m * l * m⁻¹) * m⁻¹⁻¹ = l := by group
-  rwa [e] at this
 
 theorem omegaNbr_symm [Finite G] (h62 : L6_2 p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hΩ : HypOmegaMod p f Ω) {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
@@ -178,7 +156,7 @@ theorem exists_wreathed_of_omegaStar [Finite G] (h62 : L6_2 p f) (hp : p ≠ 2) 
   · exact ⟨V, R, hVJ, hjV, hVU, hVN, hR, hRK, hVR, hwr, hjz⟩
   · exfalso
     have hVN : V ≤ Subgroup.normalizer (K : Set G) :=
-      le_normalizer_of_commutator_le' (hcomm.trans (oddCoreOf_le_self K))
+      late_le_normalizer_of_comm_le (hcomm.trans (oddCoreOf_le_self K))
     exact hnot ⟨hJ, hne, V, hVR, hVJ, hVN⟩
 
 theorem exists_mem_conj_eq_mul [Finite G] (h62 : L6_2 p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
@@ -206,11 +184,11 @@ theorem exists_mem_conj_eq_mul [Finite G] (h62 : L6_2 p f) (hp : p ≠ 2) (hq : 
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hx)).symm
   obtain ⟨g, hgP, hg⟩ := exists_conj_of_isWreathed hwr hP2 (Subgroup.mem_sup_left hzR) hz.sq
     hz.ne_one hzc (Subgroup.mem_sup_right hjV) hj.sq hj.ne_one hjz
-  obtain ⟨r, hrR, v, hvV, rfl⟩ := exists_mul_of_mem_sup hVR hgP
+  obtain ⟨r, hrR, v, hvV, rfl⟩ := sixK_mem_sup_factor hVR hgP
   have hVc : IsCyclic ↥V := by
     obtain ⟨-, -, -, -, -, -, hc, -, -⟩ := hΩ.exists_data_of_mem_USet hp hVU
     exact hc
-  have hvj : v * j = j * v := cyclic_comm hVc hvV hjV
+  have hvj : v * j = j * v := mul_comm_of_isCyclic hVc hvV hjV
   refine ⟨r, hRK hrR, ?_, ?_⟩
   · have := hz.commute_of_mem (hRK hrR)
     rw [mul_inv_eq_iff_eq_mul]

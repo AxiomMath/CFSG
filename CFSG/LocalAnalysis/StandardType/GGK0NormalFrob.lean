@@ -24,13 +24,7 @@ namespace K0Normal
 
 variable {A : K0LangMark Omega lab p R I phi} (N : K0Normal A)
 
-private theorem rootChar_zsmul_aux {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (k : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar a (k • v) = rootChar a v ^ k := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow, ← zpow_mul]
-  exact Finset.prod_congr rfl fun i _ => by rw [mul_comm]
-
-private theorem p_odd_aux (A : K0LangMark Omega lab p R I phi) (hp : 0 < p) : Odd p := by
+public theorem p_odd_aux (A : K0LangMark Omega lab p R I phi) (hp : 0 < p) : Odd p := by
   rcases Nat.even_or_odd p with heven | hodd
   · exfalso
     obtain ⟨m, hm⟩ := heven
@@ -63,7 +57,7 @@ private theorem p_odd_aux (A : K0LangMark Omega lab p R I phi) (hp : 0 < p) : Od
     omega
   · exact hodd
 
-private theorem hcop_aux (A : K0LangMark Omega lab p R I phi) (hp : 0 < p) :
+public theorem hcop_aux (A : K0LangMark Omega lab p R I phi) (hp : 0 < p) :
     Nat.Coprime p A.setup.D.q := by
   rw [A.q_eq]
   exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr (p_odd_aux A hp))
@@ -83,7 +77,7 @@ theorem s_nodePerm_eq_zero_iff (i : Fin A.row.diagram.marks.length) :
     rw [← A.frob_roots γ_i hγ_i]
     exact A.frob_nodes i
   have hchar := A.setup.frob.rootChar_eq A.a A.a_torus γ_i hγ_i
-  rw [hρ, rootChar_zsmul_aux] at hchar
+  rw [hρ, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul] at hchar
   rw [A.node_eval i, A.node_eval (A.row.nodePerm i)] at hchar
   have hchar_int : A.zeta ^ ((s_pi : ℤ) * ε) = A.zeta ^ ((s_i : ℤ) * q) := by
     dsimp only [s_i, s_pi, q, ε]

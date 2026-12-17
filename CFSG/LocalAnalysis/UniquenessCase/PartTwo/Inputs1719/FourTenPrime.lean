@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.PSLTwoPrimeE1Generation
 import CFSG.Quasithin.EmptyFaithfulMultiple.F618CompL2
 import CFSG.Quasithin.Background.F918K2
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASIn
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -114,7 +115,7 @@ private theorem fourTenPrime_cover_of_psl
       Subgroup.card_map_of_injective hπinj
     omega
   have hBKlein : IsKleinFour ↥B :=
-    CFSG.Quasithin.FFC.isKleinFour_of_card_four hBcard
+    isKleinFour_of_card_four_sq hBcard
       (fun u => Subtype.ext (hBelem.2 u.val u.2))
   have hBS : B ≤ Sbar :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono (⊤ : Subgroup Q) hAT)

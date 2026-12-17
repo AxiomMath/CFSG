@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Lvl
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Base
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Class
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.HDesc
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Blueprint TauCeti CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatLeaf
-
-theorem card_alt_fin {m : ℕ} (hm : 2 ≤ m) : Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
 
 theorem lv_chev (ctx : LvCtx) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S]
     {t : StatedLieTag} {n f : ℕ} (hS : LieModel S t n 2 f) (hval : ValT t n f)
@@ -37,12 +35,12 @@ theorem lv_chev (ctx : LvCtx) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type
     | alternating m hm =>
       rcases hj with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨-, hp8⟩
       · have hcard : Nat.card S = 60 := by
-          rw [Nat.card_congr e.toEquiv, card_alt_fin (by norm_num)]
+          rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
           norm_num [Nat.factorial]
         obtain ⟨rfl, rfl, rfl⟩ := cls_alt5 hadm hM hcard
         exact absurd (hval.1 rfl rfl) (by norm_num)
       · have hcard : Nat.card S = 360 := by
-          rw [Nat.card_congr e.toEquiv, card_alt_fin (by norm_num)]
+          rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
           norm_num [Nat.factorial]
         exact (cls_alt6 hadm hM hcard).elim
       · exact absurd hp8 hp2
@@ -98,7 +96,7 @@ theorem lv_k2 (ctx : LvCtx) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} 
     rcases hj' with ⟨rfl, hm5 | hm9⟩ | ⟨rfl, hm7⟩
     · subst hm5
       have hcard : Nat.card S = 60 := by
-        rw [Nat.card_congr e.toEquiv, card_alt_fin (by norm_num)]
+        rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
         norm_num [Nat.factorial]
       obtain ⟨rfl, rfl, rfl⟩ := cls_alt5 hadm hM hcard
       exact absurd (hval.1 rfl rfl) (by norm_num)

@@ -3,8 +3,12 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43InvBase
 
-public import Certificates.Certificate3961
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddPrimeInvertersBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.U43Mod.InvGlue
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,28 +16,10 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv
 
 open CFSG.LieType.Multipliers.U43 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem checkFacts : CheckFacts := by
-  have h := Certificates.certificate3961
-  simp only [u43InvCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range,
-    decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩ := h
-  exact ⟨fun j hj => by simpa [Bool.and_eq_true] using h3 j hj, h4, h5, h6, h7,
-    fun j hj => h8 j hj, h9, h10, h11, fun k hk => h12 k hk, fun k hk => h13 k hk, h14⟩
-
-theorem rep_hTab (k : ℕ) :
-    Rep 820 (hTab k) (psi (hElt k)) := by
-  have hf := checkFacts
-  have hlen := hGens_length
-  have hnl : 0 < 2 * hGensG.length := by have := hf.hpos; omega
-  unfold hTab hElt
-  rw [hlen]
-  exact rep_treeG rep_one hnl (fun t g l hl h => rep_mulStep hGens_length rep_hGens
-    (fun j hj => (hf.gens j (by omega)).1) t g l hl h) hPar hLab fuel k
-
 theorem hEnum :
     (∀ k, hElt k ∈ hSub) ∧ (∀ h ∈ hSub, ∃ k < 1152, hElt k = h) ∧
       (∀ i < 1152, ∀ j < 1152, hElt i = hElt j → i = j) := by
-  have hf := checkFacts
+  have hf := CertificateChecks.KernelU43Inv.checkFacts'
   exact enum_spec hGens_length rep_hGens (fun j hj => (hf.gens j (by rw [hGens_length]; exact hj)).1)
     (by have := hf.hpos; rw [hGens_length] at this; exact this) (by norm_num) hf.hclosed hf.hdist
 
@@ -50,18 +36,11 @@ theorem card_hSub :
   rw [← Nat.card_eq_of_bijective _ this]
   simp
 
-theorem rep_pGens :
-    ∀ j < pGensG.length, Rep 820 pGens[j]! (psi (pGensG.getD j 1)) := by
-  intro j hj
-  have hj' : j < pGenIdx.length := by simpa [pGensG] using hj
-  rw [pGens, getElem!_map_lt _ _ hj', pGensG, getD_map_lt _ _ hj']
-  exact rep_hTab _
-
 theorem pEnum :
     (∀ k, pElt k ∈ pSub) ∧ (∀ h ∈ pSub, ∃ k < 128, pElt k = h) ∧
       (∀ i < 128, ∀ j < 128, pElt i = pElt j → i = j) := by
-  have hf := checkFacts
-  exact enum_spec pGens_length rep_pGens
+  have hf := CertificateChecks.KernelU43Inv.checkFacts'
+  exact enum_spec pGens_length CertificateChecks.KernelU43Inv.rep_pGens'
     (fun j hj => hf.pinv j (by rw [pGens_length]; exact hj))
     (by have := hf.ppos; rw [pGens_length] at this; exact this) (by norm_num) hf.pclosed hf.pdist
 
@@ -78,23 +57,6 @@ theorem card_pSub :
   rw [← Nat.card_eq_of_bijective _ this]
   simp
 
-theorem rep_pTab (k : ℕ) :
-    Rep 820 (pTab k) (psi (pElt k)) := by
-  have hf := checkFacts
-  have hnl : 0 < 2 * pGensG.length := by have := hf.ppos; rw [pGens_length] at this; omega
-  unfold pTab pElt
-  rw [pGens_length]
-  exact rep_treeG rep_one hnl (fun t g l hl h => rep_mulStep pGens_length rep_pGens
-    (fun j hj => hf.pinv j (by rw [pGens_length]; exact hj)) t g l hl h) pPar pLab fuel k
-
-theorem cElt_inj :
-    ∀ i < 2835, ∀ j < 2835, cElt i = cElt j → i = j := by
-  intro i hi j hj hij
-  apply distinctOK_spec checkFacts.cdist i hi j hj
-  have key : ∀ (x : ℕ) (hx : x < 820), (cTab i)[x]! = (cTab j)[x]! := fun x hx => by
-    rw [(rep_cTab i).apply hx, (rep_cTab j).apply hx, hij]
-  simp [fpKey, key 0 (by norm_num), key 1 (by norm_num), key 9 (by norm_num)]
-
 theorem card_centralizer_le :
     Nat.card (Subgroup.centralizer ({xElt} : Set X₀)) ≤ 1152 := by
   have hfin : Finite X₀ := Nat.finite_of_card_ne_zero (by rw [card_X₀]; norm_num)
@@ -109,44 +71,26 @@ theorem card_centralizer_le :
   have h2 : 2835 ≤ (conjugatesOf xElt).ncard := by
     have hinj : Set.InjOn cElt ((Finset.range 2835 : Finset ℕ) : Set ℕ) := by
       intro i hi j hj hij
-      exact cElt_inj i (by simpa using hi) j (by simpa using hj) hij
+      exact CertificateChecks.KernelU43Inv.cinj i (by simpa using hi) j (by simpa using hj) hij
     have := Set.ncard_le_ncard hsub (Set.toFinite _)
     rwa [hinj.ncard_image, Set.ncard_coe_finset, Finset.card_range] at this
   nlinarith
 
-theorem hSub_le_centralizer :
-    hSub ≤ Subgroup.centralizer ({xElt} : Set X₀) := by
-  have hf := checkFacts
-  unfold hSub
-  rw [Subgroup.closure_le]
-  intro g hg
-  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hg
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro h hh
-  rw [Set.mem_singleton_iff] at hh
-  subst hh
-  have hj' : j < hGens.length := by rw [hGens_length]; exact hj
-  have hr := rep_hGens j hj
-  rw [List.getD_eq_getElem _ _ hj] at hr
-  have heq := (eqA_iff (rep_compA hr rep_tabA) (rep_compA rep_tabA hr)).1 (hf.gens j hj').2
-  rw [← map_mul, ← map_mul] at heq
-  exact (psi_injective heq).symm
-
 theorem hSub_eq_centralizer :
     hSub = Subgroup.centralizer ({xElt} : Set X₀) :=
-  Subgroup.eq_of_le_of_card_ge hSub_le_centralizer (by rw [card_hSub]; exact card_centralizer_le)
+  Subgroup.eq_of_le_of_card_ge CertificateChecks.KernelU43Inv.hSub_le_centralizer' (by rw [card_hSub]; exact card_centralizer_le)
 
 theorem fuse_xElt :
     ∀ u ∈ pSub, u * u = 1 → u ≠ 1 → ∃ d : X₀, u = d * xElt * d⁻¹ := by
   intro u hu h2 hne
   obtain ⟨k, hk, rfl⟩ := pEnum.2.1 u hu
-  have hfk := checkFacts.fuse k hk
-  have hin := (isInvol_iff (rep_pTab k)).2 ⟨h2, hne⟩
+  have hfk := CertificateChecks.KernelU43Inv.checkFacts'.fuse k hk
+  have hin := (isInvol_iff (CertificateChecks.KernelU43Inv.rep_pTab' k)).2 ⟨h2, hne⟩
   unfold fuseOK at hfk
   rw [hin] at hfk
   simp only [Bool.not_true, Bool.false_or, List.any_eq_true, List.mem_range] at hfk
   obtain ⟨j, -, hj⟩ := hfk
-  have := (eqA_iff (rep_pTab k) (rep_cTab j)).1 hj
+  have := (eqA_iff (CertificateChecks.KernelU43Inv.rep_pTab' k) (rep_cTab j)).1 hj
   obtain ⟨d, hd⟩ := cElt_conj j
   exact ⟨d, by rw [psi_injective this, hd]⟩
 
@@ -191,7 +135,7 @@ theorem u43_isConj_xElt {u : X₀}
 theorem five_lt_orderOf_z0 :
     5 < orderOf (xElt * (g0Elt * xElt * g0Elt⁻¹)) := by
   have hfin : Finite X₀ := Nat.finite_of_card_ne_zero (by rw [card_X₀]; norm_num)
-  have hg0 := checkFacts.g0
+  have hg0 := CertificateChecks.KernelU43Inv.checkFacts'.g0
   simp only [g0OK, Bool.and_eq_true, List.all_eq_true, List.mem_cons, List.not_mem_nil, or_false,
     forall_eq_or_imp, forall_eq] at hg0
   obtain ⟨hginv, h1, h2, h3, h4, h5⟩ := hg0
@@ -248,30 +192,30 @@ theorem u43_F2_xElt {b : X₀}
     subst hh
     exact hcomm.symm
   obtain ⟨k, hk, rfl⟩ := hEnum.2.1 b hbH
-  have hf := checkFacts.f2 k hk
-  have hin := (isInvol_iff (rep_hTab k)).2 ⟨hb2, hb1⟩
+  have hf := CertificateChecks.KernelU43Inv.checkFacts'.f2 k hk
+  have hin := (isInvol_iff (CertificateChecks.KernelU43Inv.rep_hTab' k)).2 ⟨hb2, hb1⟩
   have hxk : eqA 820 (hTab k) tabA = false := by
     rw [Bool.eq_false_iff]
     intro h
-    exact hbx (psi_injective ((eqA_iff (rep_hTab k) rep_tabA).1 h))
+    exact hbx (psi_injective ((eqA_iff (CertificateChecks.KernelU43Inv.rep_hTab' k) rep_tabA).1 h))
   unfold f2OK at hf
   rw [hin, hxk] at hf
   simp only [Bool.not_false, Bool.and_true, Bool.not_true, Bool.false_or, Bool.and_eq_true,
     decide_eq_true_eq, Bool.not_eq_true'] at hf
   obtain ⟨⟨hw, hwinv⟩, hne⟩ := hf
-  have hrw := rep_hTab f2Wit[k]!
+  have hrw := CertificateChecks.KernelU43Inv.rep_hTab' f2Wit[k]!
   have hcc : Rep 820 (conjTab (hTab f2Wit[k]!) (hTab k))
       (psi (hElt f2Wit[k]! * hElt k * (hElt f2Wit[k]!)⁻¹)) := by
     unfold conjTab
     rw [map_mul, map_mul]
-    exact rep_compA (rep_compA hrw (rep_hTab k)) (rep_inv' hrw hwinv)
+    exact rep_compA (rep_compA hrw (CertificateChecks.KernelU43Inv.rep_hTab' k)) (rep_inv' hrw hwinv)
   refine ⟨hElt f2Wit[k]!, ?_, ?_⟩
   · have hcH : hElt f2Wit[k]! ∈ hSub := hEnum.1 _
     rw [hSub_eq_centralizer, Subgroup.mem_centralizer_iff] at hcH
     exact (hcH xElt rfl).symm
   · intro heq
-    have h1 := rep_compA (rep_hTab k) hcc
-    have h2 := rep_compA hcc (rep_hTab k)
+    have h1 := rep_compA (CertificateChecks.KernelU43Inv.rep_hTab' k) hcc
+    have h2 := rep_compA hcc (CertificateChecks.KernelU43Inv.rep_hTab' k)
     rw [← map_mul] at h1 h2
     rw [heq] at h1
     have := (eqA_iff h1 h2).2 rfl
@@ -283,15 +227,15 @@ theorem u43_F2 {a b : X₀}
     ∃ c : X₀, c * a = a * c ∧ b * (c * b * c⁻¹) ≠ (c * b * c⁻¹) * b := by
   obtain ⟨d, rfl⟩ := isConj_iff.1 (u43_isConj_xElt ha)
   obtain ⟨b', rfl⟩ : ∃ b', b = d * b' * d⁻¹ := ⟨d⁻¹ * b * d, by group⟩
-  rw [orderOf_conj'] at hb
+  rw [Monster.GMS.orderOf_conj_aux] at hb
   have hbx : b' ≠ xElt := fun h => hba (by rw [h])
-  have hc := (conj_comm_iff d b' xElt).1 hcomm
+  have hc := (Solomon.Coordinator.Fi24PumpProof.conj_comm_iff d b' xElt).1 hcomm
   obtain ⟨c', hc', hne'⟩ := u43_F2_xElt hb hbx hc
-  refine ⟨d * c' * d⁻¹, (conj_comm_iff d c' xElt).2 hc', ?_⟩
+  refine ⟨d * c' * d⁻¹, (Solomon.Coordinator.Fi24PumpProof.conj_comm_iff d c' xElt).2 hc', ?_⟩
   have e : d * c' * d⁻¹ * (d * b' * d⁻¹) * (d * c' * d⁻¹)⁻¹ = d * (c' * b' * c'⁻¹) * d⁻¹ := by
     group
   rw [e]
   intro h
-  exact hne' ((conj_comm_iff d b' (c' * b' * c'⁻¹)).1 h)
+  exact hne' ((Solomon.Coordinator.Fi24PumpProof.conj_comm_iff d b' (c' * b' * c'⁻¹)).1 h)
 
 end CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv

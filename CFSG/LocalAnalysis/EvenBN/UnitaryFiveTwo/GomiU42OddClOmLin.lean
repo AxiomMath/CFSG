@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClOmOrd
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClOmArith
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClSpArith
+import CFSG.Mathlib.LinearAlgebra.Matrix.PosDef
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalScalarSquare
 section ClassI
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-
-omit [Finite K] [FiniteDimensional K V] in
-theorem u42_polarBilin_comp_nondeg {Q : QuadraticForm K V} {W : Submodule K V}
-    (h : (LinearMap.BilinForm.restrict Q.polarBilin W).Nondegenerate) :
-    (Q.comp W.subtype).polarBilin.Nondegenerate := by
-  have heq : (Q.comp W.subtype).polarBilin = LinearMap.BilinForm.restrict Q.polarBilin W := by
-    rw [QuadraticMap.polarBilin_comp]
-    ext x y
-    rfl
-  rw [heq]
-  exact h
 
 theorem u42_omega_classI {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
     (Q : QuadraticForm K V) (hQ : Q.polarBilin.Nondegenerate) (A : V ≃ₗ[K] V) (c μ : Kˣ)
@@ -45,8 +35,8 @@ theorem u42_omega_classI {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
   obtain ⟨horth, hnd₁, hnd₂, e, -, -, -⟩ := hpos' hpos
   set V₁ := positiveSquareKernel A (b : K) with hV₁
   set V₂ := negativeSquareKernel A (b : K) with hV₂
-  have hnd₁' := u42_polarBilin_comp_nondeg hnd₁
-  have hnd₂' := u42_polarBilin_comp_nondeg hnd₂
+  have hnd₁' := omega_polarBilin_comp_nondeg hnd₁
+  have hnd₂' := omega_polarBilin_comp_nondeg hnd₂
   have hdimsum : finrank K V₁ + finrank K V₂ = finrank K V :=
     Submodule.finrank_add_eq_of_isCompl hcompl
   have ha : 1 ≤ finrank K V₁ := Submodule.one_le_finrank_iff.mpr hne1

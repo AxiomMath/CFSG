@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ theorem card_le_four_of_dsd_Q_L511W (hDQ : DSDData ↥Q) {b : G} (hb2 : b * b = 
     mem_centralizer_singleton_iff.mpr (h.zS q (h.QS hq))
   have hQsyl : IsSylowOf 2 Q (coreActionKernel L ⊓ centralizer ({z} : Set G)) :=
     h.sylQ.of_le (le_inf h.Q_le hQz) inf_le_left
-  obtain ⟨k, hk, hkW⟩ := exists_conj_le_of_isSylowOf hQsyl (le_inf hWC hWz) hW2
+  obtain ⟨k, hk, hkW⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQsyl (le_inf hWC hWz) hW2
   have hkz : k * z = z * k := mem_centralizer_singleton_iff.mp (mem_inf.mp hk).2
   set b₁ := k⁻¹ * b * k with hb₁
   have hb₁Q : b₁ ∈ Q := hkW b hbW
@@ -50,7 +51,7 @@ theorem card_le_four_of_dsd_Q_L511W (hDQ : DSDData ↥Q) {b : G} (hb2 : b * b = 
   have hzb₁ : z * b₁ = b₁ * z := (h.zS b₁ (h.QS hb₁Q)).symm
   have hsub : ∀ x ∈ conjugate W k, x ∈ ({z * b₁, z, b₁, 1} : Finset G) := by
     intro x hx
-    have hw := mem_conjugate_iff.mp hx
+    have hw := SolAltLit.mem_conjugate_iff_conj.mp hx
     have hxQ : x ∈ Q := by
       have h1 := hkW _ hw
       rwa [show k⁻¹ * (k * x * k⁻¹) * k = x by group] at h1
@@ -70,8 +71,8 @@ theorem card_le_four_of_dsd_Q_L511W (hDQ : DSDData ↥Q) {b : G} (hb2 : b * b = 
         _ = b₁ * x := by rw [hb₁]; group
     rcases mem_of_commute_four_of_dsd_L512 h.isPGroup_Q hDQ h.zQ hb₁Q h.z_mul_self hb₁2 hz1
       hb₁1 hb₁z hzb₁ hxQ hxz hxb with h1 | h1 | h1 | h1 <;> rw [h1] <;> simp
-  rw [← card_conjugate_eq_card W k]
-  exact (SmallLocal.card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_four
+  rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card W k]
+  exact (card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_four
 
 include ε in
 theorem false_of_card_le_four_L511W {b : G} (hbQ : b ∈ Q) (hb2 : b * b = 1) (hb1 : b ≠ 1)
@@ -92,8 +93,8 @@ theorem false_of_card_le_four_L511W {b : G} (hbQ : b ∈ Q) (hb2 : b * b = 1) (h
   have hCbN := le_normalizer_of_mem_footeFamilyOf h4.huniq hLb hLbF
   have hSpos : 0 < Nat.card S := Nat.card_pos
   have hhalf := h.two_mul_twoPart_le_L511V hbQ hb2 hb1 hbz hT'2 hT'C (by omega)
-  obtain ⟨T'', hT'', hST''⟩ := exists_isSylowOf_ge_of_le (X := centralizer ({b} : Set G))
-    (A := S ⊓ centralizer ({b} : Set G)) inf_le_right (h.isPGroup_S.to_le inf_le_left)
+  obtain ⟨T'', hT'', hST''⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (K := centralizer ({b} : Set G))
+    (P := S ⊓ centralizer ({b} : Set G)) inf_le_right (h.isPGroup_S.to_le inf_le_left)
   have hT''C := hT''.le
   have hT''N := hT''C.trans hCbN
   have hT''2 := hT''.isPGroup

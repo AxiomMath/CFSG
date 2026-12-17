@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Tower.ChiSound
 public import Certificates.Kernel.Tower.L3XChecks
 public import Certificates.Kernel.Tower.AChecks
 public import Certificates.Kernel.Tower.L1Glue
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -35,7 +37,7 @@ theorem ch36408_chw_all {i : Nat} (hi : i < 16) : chiWOK wrSM wrAC (wrChi i) = t
     ch36408_chw12, ch36408_chw13, ch36408_chw14, ch36408_chw15]
 
 theorem l3_g_lt {f : Nat} (hf : f < 28) : l16 (l3P f) 1 < 8192 :=
-  Nat.le_of_ble_eq_true (allB_eq_true.1 ch36408_l3g f hf)
+  Nat.le_of_ble_eq_true (allB_true_iff.1 ch36408_l3g f hf)
 
 theorem wr_mul_zero {c : Nat} (hc : c < 8192) : wm wrSM wrAC c 0 = c :=
   wr_model.inj _ (wr_model.mul_lt _ hc _ (by omega)) _ hc
@@ -64,9 +66,9 @@ theorem l3M_one {c : Nat} (hc : c < 8192) : l3M f (2 * c) 1 = 2 * c + 1 := by
 theorem l3M_two {k : Nat} (hk : k < 16384) : l3M f 2 k = k ^^^ 2 := by
   have h : ¬ 2 % 2 = 1 := by omega
   have e1 : (2 : Nat) / 2 = 1 := by norm_num
-  have hz := Nat.eq_of_beq_eq_true (allB_eq_true.1 ch36408_l3z k hk)
+  have hz := Nat.eq_of_beq_eq_true (allB_true_iff.1 ch36408_l3z k hk)
   have e3 : Nat.land k 1 = k % 2 := Nat.and_one_is_mod k
-  rw [shr1, e3] at hz
+  rw [CFSG.KC.SlpM.chk_shr, e3] at hz
   rw [l3M, tm_eq, ite_eq_right h, e1]
   exact hz
 
@@ -91,7 +93,7 @@ theorem l3_chi (hf : f < 28)
     {j : Nat} (hj : j < 16) {a b : Nat} (ha : a < 16384) (hb : b < 16384) :
     xbit (l3X f j) (l3M f a b) = xbit (l3X f j) a ^^^ xbit (l3X f j) b :=
   xbit_tm ch36408_par (fun _i hi => ch36408_chw_all hi)
-    (allB_eq_true.1 (ch36408_l3x_all hf) j hj) wr_model ch36408_tree D.α.toMonoidHom
+    (allB_true_iff.1 (ch36408_l3x_all hf) j hj) wr_model ch36408_tree D.α.toMonoidHom
     (fun c hc => hFA c hc) (l3_g_lt hf) ha hb
 
 end Certificates.KernelTower

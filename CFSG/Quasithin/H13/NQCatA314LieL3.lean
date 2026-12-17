@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatA314LieGlue
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3L3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +33,7 @@ theorem lieP_perfectCore_Q3 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f) (hf1
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     subst hf1'
     have hK2 : Nat.card K = 2 := by rw [hf]; norm_num
-    rw [CFSG.QuasithinUnique.A5.G3.perfectCore_Q3_eq_bot_of_card_two hK2 j]
+    rw [LocalAnalysis.UniquenessCase.UC22.perfectCore_Q3_eq_bot_of_card_two hK2 j]
     exact lieP_bot _
 
 theorem lieP_perfectCore_of_cover [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f) (hf1 : 1 ≤ f)
@@ -56,10 +57,6 @@ theorem lieP_perfectCore_of_cover [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f
 
 end Three
 
-theorem ne_top_of_map_ne_top {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {Pa : Subgroup X}
-    (h : Pa ≠ ⊤) : Pa.map e.toMonoidHom ≠ ⊤ :=
-  CFSG.QuasithinUnique.A5.G3.map_ne_top_of_equiv e h
-
 theorem lieP_l3 {G : Type} [Group G] [Finite G] (L P : Subgroup G) (f : ℕ) (hf : 1 ≤ f)
     (hL : IsPSL 3 2 f ↥L ∨ IsSL3 (2 ^ f) ↥L) (hP : IsMaxParabolic2 L P) :
     LieP (f = 2) (perfectCore P) := by
@@ -71,23 +68,23 @@ theorem lieP_l3 {G : Type} [Group G] [Finite G] (L P : Subgroup G) (f : ℕ) (hf
     let e' : ↥L ≃* projectiveSL 3 K := e.trans (statedSLEquivProjectiveSL 3 K)
     obtain ⟨P₀, hP₀⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ L32A.C.SkPf.isSylowTwoOf_sylow P₀
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine lieP_perfectCore_of_equiv e' ?_
     exact (lieP_perfectCore_of_cover hcard hf (proj 3 K) (proj_surjective 3 K)
       (ker_proj 3 K).le hT₀ (isParabolic2_top_map_equiv e' hpa)
-      (ne_top_of_map_ne_top e' hna)).mono (eq_two_of_card_eq_four hcard)
+      (map_ne_top_equiv e' hna)).mono (eq_two_of_card_eq_four hcard)
   · obtain ⟨K, hF, hFin, hcard, ⟨φ⟩⟩ := hX
     have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hcard
     let e' : ↥L ≃* SpecialLinearGroup (Fin 3) K :=
       φ.trans (specialLinearGroupEquivStatedSL 3 K).symm
     obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ L32A.C.SkPf.isSylowTwoOf_sylow P₀
     refine lieP_perfectCore_of_equiv e' ?_
     exact (lieP_perfectCore_of_cover hcard hf (MonoidHom.id _) Function.surjective_id
       (by rw [MonoidHom.ker_id]; exact bot_le) (by rw [Subgroup.map_id]; exact hT₀)
-      (isParabolic2_top_map_equiv e' hpa) (ne_top_of_map_ne_top e' hna)).mono
+      (isParabolic2_top_map_equiv e' hpa) (map_ne_top_equiv e' hna)).mono
       (eq_two_of_card_eq_four hcard)
 
 end CFSG.Quasithin.H13.NQCat.A314D

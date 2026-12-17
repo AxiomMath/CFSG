@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
-public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveInversion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveBasic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem sec8t84_index_two {G : Type} [Group G] [Finite G] {X H T : Subgroup G} {
       rw [← hbs]
       simpa [← hXt] using hb
     obtain ⟨h, hh, s, hs, rfl⟩ := Set.mem_mul.mp hbset
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self_eq_one ht hs with rfl | rfl
+    rcases mem_zpowers_involution ht hs with rfl | rfl
     · exact Or.inl (by simpa using hh)
     · exact Or.inr (by rw [mul_assoc, ht, mul_one]; exact hh)
   have hHidx : H.relIndex X = 2 := by

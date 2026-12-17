@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2FamB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Out
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Fam
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -15,9 +16,6 @@ theorem hchar_of_two {d : ValidLieTypeIndex} {p : ℕ} (hd : d.1.characteristic 
     p ≠ d.1.characteristic := by
   rw [hd]
   exact hp2
-
-theorem card_of_p_two {q : PrimePower} (hq2 : q.p = 2) : q.card = 2 ^ q.exponent := by
-  rw [PrimePower.card_def, hq2]
 
 section Mixed
 
@@ -42,7 +40,7 @@ theorem kDescFamRes_linear_aux (htd : Td4Ob p fLinear) (hN3 : KD264InnGood) (hPL
       have hpos := q.exponent_pos
       have h2e : 2 ≤ q.exponent := by omega
       have : 2 ^ 2 ≤ 2 ^ q.exponent := Nat.pow_le_pow_right (by norm_num) h2e
-      rw [card_of_p_two hq2]
+      rw [card_two_pow hq2]
       omega
     refine solvesAt_of_goodSub _ (goodSub_one_of_inputs' _ hp hp2 hN2 hN3 hPL
       (hchar_of_two (char_A hq2) hp2) ?_ h5_of_three ?_ htits_of_three hlp) hc1
@@ -60,7 +58,7 @@ theorem kDescFamRes_unitary_aux (htd : Td4Ob p fUnitary) (hN3 : KD264InnGood) (h
   have hx := lv_idx ctx hp hp2 ⟨.twistedA n q, hv⟩ (by simpa using hq2) e hlv
   simp [ExcT, tagOf, dimOf] at hx
   refine ⟨⟨.twistedA n q, hv⟩, ⟨e⟩, ?_⟩
-  have hcard := card_of_p_two hq2
+  have hcard := card_two_pow hq2
   have hchar : (LieTypeIndex.twistedA n q).characteristic = 2 := by simpa using hq2
   rcases hx with ⟨rfl, hq1⟩ | ⟨rfl, hs⟩
   · exact absurd ⟨rfl, by rw [hcard, hq1]; norm_num⟩ hne32
@@ -113,7 +111,7 @@ theorem kDescFamRes_symplectic_aux (htd : Td4Ob p fSymplectic)
   simp [ExcT, tagOf, dimOf] at hx
   obtain ⟨rfl, hs⟩ := hx
   refine ⟨⟨.B n q, hv⟩, ⟨e⟩, ?_⟩
-  have hcard := card_of_p_two hq2
+  have hcard := card_two_pow hq2
   have hchar : (LieTypeIndex.B n q).characteristic = 2 := by simpa using hq2
   rcases hs with ⟨rfl, hq3⟩ | ⟨rfl, hq1⟩
   · have hq8 : q.card = 8 := by rw [hcard, hq3]; norm_num
@@ -132,7 +130,7 @@ theorem kDescFamRes_g2_aux (htd : Td4Ob p fG2)
   simp [ExcT, tagOf, dimOf] at hx
   obtain ⟨rfl, hq3⟩ := hx
   refine ⟨⟨.G2 q, hv⟩, ⟨e⟩, ?_⟩
-  have hq8 : q.card = 8 := by rw [card_of_p_two hq2, hq3]; norm_num
+  have hq8 : q.card = 8 := by rw [card_two_pow hq2, hq3]; norm_num
   have hchar : (LieTypeIndex.G2 q).characteristic = 2 := by simpa using hq2
   refine solvesAt_rankOne hN1 hN2 _ (hchar_of_two hchar hp2) ?_ h5_of_three (hout q hv hq2)
     (hG q hv hq2 hq8)
@@ -175,7 +173,7 @@ theorem kDescFamRes_triD4_aux : KDescFamRes p fTriD4 := by
   have hx := lv_idx ctx hp hp2 ⟨.trialityD4 q, hv⟩ (by simpa using hq2) e hlv
   simp [ExcT, tagOf, dimOf] at hx
   obtain ⟨-, hq1⟩ := hx
-  exact absurd (by rw [card_of_p_two hq2, hq1]; norm_num) hne
+  exact absurd (by rw [card_two_pow hq2, hq1]; norm_num) hne
 
 end TriD4
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicCen
 import all CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicCenterModelBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCentralFourModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

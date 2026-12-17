@@ -50,7 +50,7 @@ private theorem pPrimeCore_map_le_of_qCore_le_ne
     rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
     rcases (Subgroup.mem_map).1 hy with ⟨z, hz, rfl⟩
     exact Subgroup.mem_map.mpr ⟨(F0.subtype z : U), z.2, rfl⟩
-  have hFnil : Group.IsNilpotent (↥(fittingSubgroupOf U)) := fittingSubgroupOf_isNilpotent U
+  have hFnil : Group.IsNilpotent (↥(fittingSubgroupOf U)) := fittingSubgroupOf_isNilpotent_local U
   have : Group.IsNilpotent (↥(fittingSubgroupOf U)) := hFnil
   have hQFnil : Group.IsNilpotent (↥(Q.subgroupOf (fittingSubgroupOf U))) := by infer_instance
   have : Group.IsNilpotent (↥(Q.subgroupOf (fittingSubgroupOf U))) := hQFnil
@@ -357,11 +357,11 @@ public theorem firstCase_cyclic_I1_eq_pPrimeCore_fittingSubgroupOf_of_a7
   have hI1normF : (od.d.I1.subgroupOf F).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hI1leF]
     intro x hx
-    exact (le_normalizer_of_isNormalIn hI1data.2.1)
+    exact (le_normalizer_of_isNormalIn_local hI1data.2.1)
       (by simpa [hUeq] using (fittingSubgroupOf_le U hx))
   have : (od.d.I1.subgroupOf F).Normal := hI1normF
   have hI1leQ' : od.d.I1 ≤ (pPrimeCore 3 (↥F)).map F.subtype :=
-    subgroupOf_le_pPrimeCore_map (H := F) (K := od.d.I1) hI1leF hI1cop3
+    subgroupOf_le_pPrimeCore_map_local (H := F) (K := od.d.I1) hI1leF hI1cop3
   have hI1leQ : od.d.I1 ≤ Q3 := by
     have hQeq : ((pPrimeCore 3 (fittingSubgroup U)).map (fittingSubgroup U).subtype).map
         U.subtype = (pPrimeCore 3 (↥F)).map F.subtype :=
@@ -417,7 +417,7 @@ public theorem firstCase_cyclic_centralizer_FU_t1_eq_threeCore_of_a7
     simpa [P, hp3] using firstCase_t1_centralizes_primeCore c od
   have hPleA : P ≤ A := by
     intro x hx
-    refine ⟨fstar_qCoreOf_le_fittingSubgroupOf U 3
+    refine ⟨qCoreOf_le_fittingSubgroupOf U 3
       (by simpa [hp3] using od.p_prime) hx, ?_⟩
     exact (Subgroup.mem_centralizer_singleton_iff).mpr
       ((Subgroup.mem_centralizer_iff.mp ht1C) x hx)
@@ -448,7 +448,7 @@ public theorem firstCase_cyclic_centralizer_FU_t1_eq_threeCore_of_a7
     rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
     exact y.2
   have hQodd : Nat.Coprime 2 (Nat.card Q3) := by
-    have hUcop : Nat.Coprime 2 (Nat.card (↥U)) := BenderGlauberman.U_coprime_two od.d.bg
+    have hUcop : Nat.Coprime 2 (Nat.card (↥U)) := BenderGlauberman.U_card_coprime_two od.d.bg
     exact hUcop.coprime_dvd_right (Subgroup.card_dvd_of_le hQleU)
   have hAQbot : A ⊓ Q3 = ⊥ := by
     simpa [A, inf_comm] using (inverted_odd_subgroup_inf_centralizerIn_eq_bot F Q3
@@ -485,7 +485,7 @@ public theorem firstCase_cyclic_B_inter_FU_eq_bot_of_a7
     firstCase_cyclic_I2_eq_FU_of_a7 hmin c od hfirst hcyclic hU Q M hMmax hMN hSM
       fd hV2 hA7 hp3
   have hUeq : c.U = od.d.bg.U := firstCase_U_eq_bg_U c od.d
-  have hUcop : Nat.Coprime 2 (Nat.card (↥od.d.bg.U)) := BenderGlauberman.U_coprime_two od.d.bg
+  have hUcop : Nat.Coprime 2 (Nat.card (↥od.d.bg.U)) := BenderGlauberman.U_card_coprime_two od.d.bg
   have hFUleU : c.FU ≤ od.d.bg.U := by
     intro x hx
     have hxU : x ∈ c.U := by

@@ -43,6 +43,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 open scoped MatrixGroups Matrix
 
@@ -51,9 +52,6 @@ public section
 namespace CFSG.RankThree.PartTwo.Sec15.F153L3K.Out.NatE
 
 open Matrix
-
-lemma two_eq_zero_aux (K : Type) [Field K] [CharP K 2] : (2 : K) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero K 2
 
 lemma exists_omega_aux {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
     ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 2 + ω + 1 = 0 := by
@@ -123,7 +121,7 @@ theorem eq_matrix_of_card_four {F : Type} [Field F] [Fintype F] [CharP F 2] (hF 
     ∃ M : Matrix.SpecialLinearGroup (Fin 3) F, ∀ u, a u = (M : Matrix (Fin 3) (Fin 3) F) *ᵥ u := by
   obtain ⟨ω, _hω0, hω1, hω⟩ := exists_omega_aux hF
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-  have h2 : (2 : F) = 0 := two_eq_zero_aux F
+  have h2 : (2 : F) = 0 := two_eq_zero_F F
   have hdet : (ω • (1 : Matrix (Fin 3) (Fin 3) F)).det = 1 := by
     rw [Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin, hω3]
   obtain ⟨z, hz_def⟩ : ∃ z : Matrix.SpecialLinearGroup (Fin 3) F,

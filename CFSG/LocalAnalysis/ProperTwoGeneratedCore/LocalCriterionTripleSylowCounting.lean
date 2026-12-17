@@ -34,7 +34,7 @@ theorem centralizer_index_prime_part_mul (p : ℕ) (A : Subgroup G) (z : G) :
     intro hz
     rw [hz, zero_mul] at hcard
     exact Nat.card_pos.ne' hcard.symm
-  rw [← hcard, Nat.factorization_mul hindex Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+  rw [← hcard, Nat.factorization_mul hindex Nat.card_pos.ne', add_apply, pow_add]
   rw [inf_comm]
 
 theorem p_subgroup_card_le_prime_part (p : ℕ) (hp : p.Prime)
@@ -114,7 +114,7 @@ theorem triple_full_pair_sylow_motion
   change (Subgroup.centralizer ({z} : Set G)).relIndex
     ((Q : Subgroup (pairPointStabilizer H beta)).map (pairPointStabilizer H beta).subtype) = _
   rw [sylow_fixed_intersection_relIndex_prime_part p hp (pairPointStabilizer H beta) z Q R hR]
-  obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t, ht⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty h beta hbeta
   rw [show (Subgroup.centralizer ({z} : Set G)).relIndex (pairPointStabilizer H beta) =
       Nat.card (conjugacyWithin H z) from
     pair_stabilizer_z_centralizer_index_eq_class_card h S hzS hzcenter hbeta ht]
@@ -146,7 +146,7 @@ theorem triple_motion_threshold_contains_pair_sylow
   have hmotionU : p ^ (Nat.card (conjugacyWithin H z)).factorization p ≤
       Nat.card (conjugacyWithin U z) :=
     hmotion.trans (Nat.card_mono (Set.toFinite _) (conjugacyWithin_mono hXP z))
-  obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t, ht⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty h beta hbeta
   have hindex : (Subgroup.centralizer ({z} : Set G)).relIndex
       (pairPointStabilizer H beta) = Nat.card (conjugacyWithin H z) :=
     pair_stabilizer_z_centralizer_index_eq_class_card h S hzS hzcenter hbeta ht

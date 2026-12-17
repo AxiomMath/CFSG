@@ -1,31 +1,14 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMGDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LargeExtraspecial.S14.SMG
 
 open CFSG.SmithE
-
-theorem applyCols_xor (cols : Array Nat) (a b : Nat) :
-    applyCols cols (a ^^^ b) = applyCols cols a ^^^ applyCols cols b := by
-  unfold applyCols
-  generalize List.range cols.size = L
-  suffices h : ∀ x y, L.foldl (fun acc m => if (a ^^^ b).testBit m then acc ^^^ cols[m]! else acc)
-      (x ^^^ y) = L.foldl (fun acc m => if a.testBit m then acc ^^^ cols[m]! else acc) x ^^^
-        L.foldl (fun acc m => if b.testBit m then acc ^^^ cols[m]! else acc) y by
-    simpa using h 0 0
-  induction L with
-  | nil => intro x y; rfl
-  | cons m L ih =>
-    intro x y
-    simp only [List.foldl_cons]
-    rw [← ih]
-    congr 1
-    rw [Nat.testBit_xor]
-    cases a.testBit m <;> cases b.testBit m <;>
-      simp [Nat.xor_assoc, Nat.xor_comm, Nat.xor_left_comm]
 
 theorem applyCols_two_pow (cols : Array Nat) {m : Nat} (hm : m < cols.size) :
     applyCols cols (2 ^ m) = cols[m]! := by
@@ -65,20 +48,6 @@ theorem applyCols_lt {cols : Array Nat} {n : Nat} (h : ∀ m < cols.size, cols[m
       · exact ha
   exact key _ (fun m hm => List.mem_range.mp hm) 0 (by positivity)
 
-theorem decomp_bit {c n : Nat} (hc : c < 2 ^ (n + 1)) :
-    c = c % 2 ^ n ^^^ (if c.testBit n then 2 ^ n else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow]
-  by_cases hi : i < n
-  · split_ifs <;> simp [hi, show n ≠ i by omega]
-  · by_cases hin : i = n
-    · subst hin
-      split_ifs with h <;> simp [h]
-    · have : c.testBit i = false := Nat.testBit_lt_two_pow (lt_of_lt_of_le hc
-        (Nat.pow_le_pow_right (by norm_num) (by omega)))
-      split_ifs <;> simp [hi, this, Ne.symm hin]
-
 theorem eq_of_xorLin {f g : Nat → Nat} (hf : ∀ a b, f (a ^^^ b) = f a ^^^ f b)
     (hg : ∀ a b, g (a ^^^ b) = g a ^^^ g b) (n : Nat) (h : ∀ m < n, f (2 ^ m) = g (2 ^ m)) :
     ∀ c < 2 ^ n, f c = g c := by
@@ -113,11 +82,6 @@ theorem testBit_code (v : Fin 20 → ZMod 2) (i : Nat) :
   Nat.testBit_ofBits _
 
 theorem code_lt (v : Fin 20 → ZMod 2) : code v < 2 ^ 20 := Nat.ofBits_lt_two_pow _
-
-theorem decide_add_eq_one (a b : ZMod 2) :
-    decide (a + b = 1) = (decide (a = 1) ^^ decide (b = 1)) := by
-  revert a b
-  decide
 
 theorem code_add (u v : Fin 20 → ZMod 2) : code (u + v) = code u ^^^ code v := by
   apply Nat.eq_of_testBit_eq

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KRankOneBorel.
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KBorelSolv20_7.Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFiveInst
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFiveNum
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -108,7 +109,7 @@ private theorem le_parabolic_of_commutator_le_pCore {D : Data G} {Ch : Choice201
   have hpPg : (p : G) ∈ P := Subgroup.mem_subgroupOf.mp hpP
   have hk : p⁻¹ * xL ∈ CFSG.pCore 2 ↥c.L := (QuotientGroup.eq).1 hpx
   have hkO : ((p⁻¹ * xL : ↥c.L) : G) ∈ CFSG.Open.pCoreOf 2 c.L :=
-    (CFSG.mem_openPCoreOf_iff (p⁻¹ * xL)).mpr hk
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p⁻¹ * xL)).mpr hk
   have hkP : ((p⁻¹ * xL : ↥c.L) : G) ∈ P := hOP hkO
   have he : x = (p : G) * ((p⁻¹ * xL : ↥c.L) : G) := by simp [xL]
   rw [he]
@@ -139,14 +140,14 @@ theorem Ctx23L.normalizer_preBarSub {D : Data G} {Ch : Choice2011 G} (c : Ctx23L
   intro t ht
   have htN : t ∈ c.N := Ctx23L.T_le_N c ht
   have htstab : t ∈ stabTil (⊥ : Subgroup G) A :=
-    N_le_stabTil_of_le_normalizer c hAN htN
+    Ctx23L.N_le_stabTil c hAN htN
   have hforward : ∀ s ∈ D.T, ∀ x ∈ preBarSub c.L (⊥ : Subgroup G) A hA Q,
       s * x * s⁻¹ ∈ preBarSub c.L (⊥ : Subgroup G) A hA Q := by
     intro s hs x hx
     obtain ⟨hxL, hxstab, hxQ⟩ := (mem_preBarSub c.L (⊥ : Subgroup G) A hA Q).1 hx
     have hsN : s ∈ c.N := Ctx23L.T_le_N c hs
     have hsstab : s ∈ stabTil (⊥ : Subgroup G) A :=
-      N_le_stabTil_of_le_normalizer c hAN hsN
+      Ctx23L.N_le_stabTil c hAN hsN
     have hsmap : c.L.map (MulAut.conj s).toMonoidHom = c.L :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (c.hL.1.1 hs)
     have hsL : s * x * s⁻¹ ∈ c.L := hsmap ▸ Subgroup.mem_map_of_mem _ hxL
@@ -214,7 +215,7 @@ private theorem exists_data_single_nonmin {D : Data G} {Ch : Choice2011 G}
   classical
   obtain ⟨P, hP, hL0P⟩ := c.exists_minTInvParabolic h209 h1930
   have hPL : P ≤ c.L := (parabolicOf_iff.mp hP.1.1).1
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hLstab : c.L ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.L_le_N c).trans hNstab
   have hPstab : P ≤ stabTil (⊥ : Subgroup G) A := hPL.trans hLstab
   have hTstab : D.T ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.T_le_N c).trans hNstab
@@ -265,7 +266,7 @@ private theorem minPar_single {D : Data G} {Ch : Choice2011 G}
         Subgroup.normalizer (Q : Set (MulAut (Vtil (⊥ : Subgroup G) A hA))) →
       Hinf Q = ⊥ := by
   classical
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hLstab : c.L ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.L_le_N c).trans hNstab
   have hTstab : D.T ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.T_le_N c).trans hNstab
   have hTAnormL : barSub (⊥ : Subgroup G) A hA D.T ≤
@@ -356,7 +357,7 @@ private theorem commSub_fixV_T_join_barSub_ne_bot {D : Data G} {Ch : Choice2011 
       barSub (⊥ : Subgroup G) A hA c.L := by
     rw [Ctx23L.Hinf_barSub c hA hAN hPle, ← hL0P, hL0L]
   have hcommP := commSub_fixV_T_hinf_ne_bot c hA hAV hAne hAN hPle hL0P
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hLstab : c.L ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.L_le_N c).trans hNstab
   have hTstab : D.T ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.T_le_N c).trans hNstab
   have hKstab : K ≤ stabTil (⊥ : Subgroup G) A :=
@@ -373,7 +374,7 @@ private theorem commSub_fixV_T_join_barSub_ne_bot {D : Data G} {Ch : Choice2011 
     rw [show barSub (⊥ : Subgroup G) A hA c.L =
         barSub (⊥ : Subgroup G) A hA (K ⊔ K.map (MulAut.conj t).toMonoidHom) from by
       rw [hsup]]
-    exact s16c7_barSub_sup (⊥ : Subgroup G) A hA hKstab hKtstab
+    exact PartTwo.s16h_uelem_barSub_sup (⊥ : Subgroup G) A hA hKstab hKtstab
   rw [← hsupbar, ← hHinfP]
   exact hcommP
 
@@ -429,7 +430,7 @@ private theorem commSub_fixV_T_barSub_K_ne_bot {D : Data G} {Ch : Choice2011 G}
     isComponentOf_K_Mbar c h208 h1930 hA hAV hAne hAN hK hgen
   have hHinfK : Hinf (barSub (⊥ : Subgroup G) A hA K) =
       barSub (⊥ : Subgroup G) A hA K := Hinf_barSub_K_eq hA hcomp
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hTstab : D.T ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.T_le_N c).trans hNstab
   have hKA_t : barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom) =
       (barSub (⊥ : Subgroup G) A hA K).map
@@ -443,7 +444,7 @@ private theorem commSub_fixV_T_barSub_K_ne_bot {D : Data G} {Ch : Choice2011 G}
   have hzero : commSub (fixV (barSub (⊥ : Subgroup G) A hA D.T))
       (barSub (⊥ : Subgroup G) A hA K ⊔
         barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom)) = ⊥ := by
-    rw [hKA_t, commSub_eq_bot_iff, fixV_sup_eq]
+    rw [hKA_t, commSub_eq_bot_iff, RankThreeUC.fixV_sup_RT]
     exact le_inf hWfix hWt
   exact hJoin hzero
 
@@ -474,7 +475,7 @@ private theorem minPar_product {D : Data G}
   · have : Group.IsSolvable
         ↥(Subgroup.normalizer ((S : Subgroup ↥(barSub (⊥ : Subgroup G) A hA K)) :
           Set ↥(barSub (⊥ : Subgroup G) A hA K))) :=
-      CFSG.GH74.GLS.C3.Layer1.U1a.isSolvable_normalizer_sylow_two S
+      GH74.Generic.S1.isSolvable_normalizer_sylow S
     have : Group.IsSolvable
         ↥((Q.subgroupOf (barSub (⊥ : Subgroup G) A hA K)).subgroupOf
           (Subgroup.normalizer ((S : Subgroup ↥(barSub (⊥ : Subgroup G) A hA K)) :
@@ -522,7 +523,7 @@ private theorem bounds_product {D : Data G} {Ch : Choice2011 G}
     isComponentOf_K_Mbar c h208 h1930 hA hAV hAne hAN hK hgen
   have hHinfK : Hinf (barSub (⊥ : Subgroup G) A hA K) =
       barSub (⊥ : Subgroup G) A hA K := Hinf_barSub_K_eq hA hcomp
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hLstab : c.L ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.L_le_N c).trans hNstab
   have hTstab : D.T ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.T_le_N c).trans hNstab
   have hTAnorm : barSub (⊥ : Subgroup G) A hA D.T ≤

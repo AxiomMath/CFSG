@@ -6,6 +6,7 @@ public import CFSG.Quasithin.AppendixH.H16.OctadChief
 public import CFSG.Quasithin.AppendixH.H16.OctadSide
 public import CFSG.Quasithin.AppendixH.H16.OctadTransv
 public import CFSG.Quasithin.AppendixH.H16.Transport
+import CFSG.GroupTheory.PCore.OpenTransport
 
 public section
 
@@ -79,13 +80,13 @@ theorem h162O_transport
   have hKOimg : (rImg ρ (KY M24g ((τ : S24) • octad0))).map (congrHom e') =
       imgCd fixO := by
     have h := map_congrHom_rImg ρ (rhoC11 AutPerm le_rfl) e' τ hcongr
-      (A := KY M24g ((τ : S24) • octad0)) ((pCoreOf_le_subgroup 2 _).trans inf_le_left)
+      (A := KY M24g ((τ : S24) • octad0)) ((openPCoreOf_le 2 _).trans inf_le_left)
     rw [h, hKYO, conjSubg_inv_conjSubg]
     rfl
   have hKSimg : (rImg ρ (KY M24g ((τ : S24) • flagSextet))).map (congrHom e') =
       imgCd (KY M24g flagSextet) := by
     have h := map_congrHom_rImg ρ (rhoC11 AutPerm le_rfl) e' τ hcongr
-      (A := KY M24g ((τ : S24) • flagSextet)) ((pCoreOf_le_subgroup 2 _).trans inf_le_left)
+      (A := KY M24g ((τ : S24) • flagSextet)) ((openPCoreOf_le 2 _).trans inf_le_left)
     rw [h, hKYS, conjSubg_inv_conjSubg]
     rfl
   have hKIimg : (rImg ρ (KY M24g ((τ : S24) • octad0) ⊓
@@ -93,7 +94,7 @@ theorem h162O_transport
       imgCd (KY M24g octad0 ⊓ KY M24g flagSextet) := by
     have h := map_congrHom_rImg ρ (rhoC11 AutPerm le_rfl) e' τ hcongr
       (A := KY M24g ((τ : S24) • octad0) ⊓ KY M24g ((τ : S24) • flagSextet))
-      (inf_le_left.trans ((pCoreOf_le_subgroup 2 _).trans inf_le_left))
+      (inf_le_left.trans ((openPCoreOf_le 2 _).trans inf_le_left))
     rw [h, hKYI, conjSubg_inv_conjSubg]
     rfl
   have hFixO : (fixV (rImg ρ (KY M24g ((τ : S24) • octad0)))).map e'.toMonoidHom =

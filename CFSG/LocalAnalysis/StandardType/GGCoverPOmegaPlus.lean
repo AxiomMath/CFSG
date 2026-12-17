@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenConj
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusCentrallyClosed
 public import CFSG.LocalAnalysis.StandardType.GGCoverRkFieldFix
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalSymplecticField
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,7 +24,7 @@ private theorem matrix_map_omPlusTorusGL {K : Type} [Field K] {m p : ℕ} [NeZer
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K).map τ) =
       ((omPlusTorusGL (K := K) (m := m) (p := p) hζ g : GL (Fin m ⊕ Fin m) K) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) := by
-  rw [omPlusTorusGL_eq_spTorusGL, TableBSymp.spTorusGL_apply, TauCeti.diagGL_coe,
+  rw [omPlusTorusGL_eq_spTorusGL, TableBSymp.spTorusGL_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     Matrix.diagonal_map (map_zero τ)]
   congr 1
   funext a
@@ -129,7 +130,7 @@ theorem ggCoverPTableB_omegaPlus {K : Type} [Field K] [Finite K] {m n p : ℕ}
   let R := LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m))
   change GGCoverPTableB p R (LargeEvenInnSet R)
   have hn1 : 1 ≤ n := CFSG.SeitzReduction.one_le_of_nontrivial_of_natCard_eq_two_pow hK
-  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one' hn1 hpn
+  have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hn1 hpn
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K 2 := charP_two_of_card hK
   have : NeZero p := ⟨hp.ne_zero⟩

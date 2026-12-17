@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitExcLabel
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitF4Basic
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourNonregular
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourTorus
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,7 +28,7 @@ theorem eq_top_of_isComponentOf_top [Finite C] (hQ : CFSG.IsQuasisimple C) {X : 
   have hQt : CFSG.IsQuasisimple ↥(⊤ : Subgroup C) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ
   have hc' : ⁅(⊤ : Subgroup C), ⊤⁆ = ⊤ :=
-    CFSG.RankThree.Chevalley.commutator_eq_self_of_isPerfect hQt.1
+    RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hQt.1
   have hQ' : CFSG.IsQuasisimple ↥(⁅(⊤ : Subgroup C), ⊤⁆ : Subgroup C) := by
     rw [hc']
     exact hQt
@@ -38,9 +39,6 @@ end Top
 section Cyclic
 
 variable {C : Type} [Group C]
-
-theorem centralizer_one_eq_top : Subgroup.centralizer ({1} : Set C) = ⊤ :=
-  Subgroup.centralizer_eq_top_iff_subset.mpr (Set.singleton_subset_iff.mpr (one_mem _))
 
 theorem centralizer_eq_of_mem_zpowers [Finite C] {p : ℕ} (hp : p.Prime) {a b : C}
     (ha : orderOf a = p) (hb : b ∈ Subgroup.zpowers a) (hb1 : b ≠ 1) :

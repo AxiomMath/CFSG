@@ -19,6 +19,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.FiveColumns.OneBlock
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThree.InductionGram
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -103,11 +107,6 @@ theorem commutator_comap_le {H Γ : Type*} [Group H] [Group Γ] (φ : H →* Γ)
   rw [key]
   exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ hm₂) (M.inv_mem hm₁)) (M.inv_mem hm₂)
 
-theorem range_eq_commutator_of_isPerfect {P H : Type*} [Group P] [Group H] [Group.IsPerfect P]
-    (φ : P →* H) : φ.range = ⁅φ.range, φ.range⁆ := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
-
 theorem rho_specialInclusion_mem
     (hdata : ConditionalCompatibleModelData n hn S e p f F Sigma b hSigma ρ Ψ)
     (X : SpecialLinearGroup (Fin 2) F) :
@@ -178,7 +177,7 @@ theorem map_specialInclusion_eq_layer
     rw [← hl'']
     exact hl
   have hle2 : φ.range ≤ CFSG.layer (centralizerOddCoreQuotient n S e) := by
-    rw [range_eq_commutator_of_isPerfect φ, hU.layer]
+    rw [range_eq_commutator_of_perfect φ, hU.layer]
     refine (Subgroup.commutator_mono hle1 hle1).trans (commutator_comap_le _ _ _ ?_ ?_)
     · rw [← hU.ambient_center]
     · intro l hl
@@ -193,8 +192,8 @@ theorem map_specialInclusion_eq_layer
       hnonab n hn S e hfour p f hp hpodd hf hmodel
   refine Subgroup.eq_of_le_of_card_ge hle2 ?_
   rw [Nat.card_congr eta'.toEquiv, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
-    CentralSL2.card_SL_two F',
-    CentralSL2.card_SL_two F, hcard', hdata.card]
+    LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F',
+    LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, hcard', hdata.card]
 
 theorem psi_minusIdentity
     [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
@@ -241,7 +240,7 @@ theorem psi_minusIdentity
     rw [pow_zero] at hzk
     have h2 : (2 : F) ≠ 0 := CentralSL2.two_ne_zero_of_not_isSquare hdata.nonsquare
     apply CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity_ne_one F
-      (OddFieldTorus.ringChar_ne_two h2)
+      (ringChar_ne_two h2)
     apply hinj
     change z = φ 1
     rw [map_one]

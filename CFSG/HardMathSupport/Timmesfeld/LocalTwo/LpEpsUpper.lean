@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -206,7 +207,7 @@ theorem upperP_of_model {p : ℕ} (hp : p.Prime) {S : Type*} [Group S] {K : Type
       exact mul_mem (pow_mem (subset_closure (by simp)) i) (pow_mem (subset_closure (by simp)) j)
     obtain ⟨Cc, _, _, α, hα⟩ := U.cyc A hA hAfin
     have hDfin : Finite D := Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero 2 hp.ne_zero)
-    have hle := CrossChar.card_le_mul_card_ker' hp (fun h : A => Subtype.ext (hA.2 h h.2)) α
+    have hle := card_le_mul_card_ker hp (fun h : A => Subtype.ext (hA.2 h h.2)) α
     have hker : Nat.card α.ker ≤ Nat.card D := by
       refine Nat.card_le_card_of_injective
         (fun k => (⟨(k.1 : MulAut S), hmem _ k.1.2 (hα k.1 k.2)⟩ : D)) ?_

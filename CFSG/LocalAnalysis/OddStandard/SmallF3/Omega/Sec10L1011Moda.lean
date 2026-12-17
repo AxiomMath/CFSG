@@ -33,12 +33,4 @@ theorem sec1011_perm5_conj_four :
       ∃ g : Equiv.Perm (Fin 5), (x * (g * x * g⁻¹)) ^ 4 ≠ 1 := by
   decide +kernel
 
-theorem sec1011_card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm]
-  norm_num
-
-theorem sec1011_card_perm_six : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm]
-  norm_num
-
 end CFSG.OddStandard.SmallF3.Omega

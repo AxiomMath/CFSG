@@ -79,7 +79,7 @@ theorem MaximalStarLift.caseB2Normalized
   have hZ : ∀ x, x ∈ Subgroup.center J ↔ x = 1 ∨ x = centralElt J := fun _ => h.mem_center_iff
   intro R hR hTR _ hRP
   by_contra hRT
-  obtain ⟨r, hrR, hrT⟩ := IsConcreteLE.not_le_iff_exists.mp hRT
+  obtain ⟨r, hrR, hrT⟩ := not_le_iff_exists_mem_notMem.mp hRT
   obtain ⟨n, hnR, hnT, hnn⟩ := exists_pow_not_mem_mul_self_mem hR hrR hrT
   obtain ⟨w, hwP, hww, hnw⟩ := hc.exists_conj_eq_of_caseB2 _ hT φ hZ
     (fun p hp => (Subgroup.mem_normalizer_iff.mp (hRP hnR) p).mp hp) hnn

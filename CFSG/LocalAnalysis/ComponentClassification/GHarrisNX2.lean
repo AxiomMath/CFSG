@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisNX1
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSigCtl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -10,11 +12,9 @@ namespace CFSG.ComponentClassification.GHarris
 
 open CFSG CFSG.Open Subgroup SCert CFSG.ABGLocalTools
 
-theorem mz2_sq : ∀ m : Multiplicative (ZMod 2), m * m = 1 := by decide
-
 theorem mz2_pow_odd (m : Multiplicative (ZMod 2)) {n : ℕ} (hn : ¬ 2 ∣ n) : m ^ n = m := by
   obtain ⟨k, rfl⟩ := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hn)
-  rw [pow_succ, pow_mul, sq, mz2_sq, one_pow, one_mul]
+  rw [pow_succ, pow_mul, sq, z2_mul_self, one_pow, one_mul]
 
 theorem transfer_inv_eq {K : Type*} [Group K] [Finite K] {X : Subgroup K}
     (ϕ : X →* Multiplicative (ZMod 2)) (hodd : ¬ 2 ∣ X.index) {w : K} (hw : w ∈ X)

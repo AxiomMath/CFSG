@@ -15,7 +15,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -46,7 +45,6 @@ import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.CharacterTheory.Semidihedral.OddFieldLift
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 import CFSG.GH74.GLS.Classes
 import CFSG.GH74.Statements
@@ -124,7 +122,6 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -147,16 +144,15 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-import Certificates.Certificate1
-import Certificates.Certificate2
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import Certificates.Certificate7014
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -190,7 +186,7 @@ theorem false_of_classicalModel_psp {G : Type} [Group G] [Finite G] {n f : ℕ}
   obtain ⟨x, rfl⟩ := hπ.2 t
   have hx : x ^ 5 = 1 := by
     apply hπ.1
-    apply CFSG.mulAutConj_injective_of_center_eq_bot
+    apply conj_injective_of_center_bot
       (CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (k := K) hn)
     rw [map_pow, map_pow, ht, ← map_pow, hβ5]
     simp only [map_one]
@@ -203,7 +199,7 @@ theorem false_of_classicalModel_psp {G : Type} [Group G] [Finite G] {n f : ℕ}
   let eJ := J.equivMapOfInjective (θ : G →* StatedProj (StatedSp n K)) θ.injective
   refine false_of_component_statedSp_five hK hf (by omega) hx hx1
     (J := J.map (θ : G →* StatedProj (StatedSp n K))) ?_ ?_ h5 ?_
-  · rw [ht, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr θ β]
+  · rw [ht, GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k θ β]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map θ hJ
   · rw [← Subgroup.map_center_eq eJ, hZ, Subgroup.map_bot]
   · rw [← hJc]

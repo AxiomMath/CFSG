@@ -20,7 +20,7 @@ theorem pow_four_le_card_torusSU [Finite K] {p : ℕ} (hp : p.Prime) (hrK : p �
     p ^ 4 ≤ Nat.card (torusSU p 5 K) := by
   classical
   let μ := rootsOfUnity p K
-  have hμ : Nat.card μ = p := card_rootsOfUnity_of_dvd hp hrK
+  have hμ : Nat.card μ = p := PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hp hrK
   let d : (Fin 4 → μ) → (Fin 5 → Kˣ) := fun t i =>
     if h : i.val < 4 then ((t ⟨i.val, h⟩ : μ) : Kˣ) else (∏ j : Fin 4, ((t j : μ) : Kˣ))⁻¹
   have hdp : ∀ t i, d t i ^ p = 1 := by
@@ -67,7 +67,7 @@ theorem false_of_u5_ne_five {p : ℕ} {X A₀ F : Subgroup G} (h : Q1327.T123Bas
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := hcl'
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf1
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
   let Mg : Subgroup (GL (Fin 5) K) := StatedSU 5 (2 ^ f) K
   let ZM : Subgroup ↥Mg := (StatedScalars (Fin 5) K).subgroupOf Mg
   let π : ↥Mg →* StatedProj Mg := QuotientGroup.mk' ZM

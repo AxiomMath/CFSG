@@ -18,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {z : G}
 
 theorem odd_card_ker_piC (z : G) : Odd (Nat.card (piC z).ker) := by
   rw [piC, QuotientGroup.ker_mk']
-  exact CFSG.GH74.GLS.TwoThin.odd_card_pPrimeCore _
+  exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
 
 theorem eq_one_of_piC_eq_one_of_pow {a : ↥(Cz z)} {m : ℕ} (ha : orderOf a = 2 ^ m) (h : piC z a = 1) :
     a = 1 := by

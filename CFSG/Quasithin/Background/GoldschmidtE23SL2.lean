@@ -48,12 +48,6 @@ theorem weylSL_conj_unipotent (t : K) :
     simp [Matrix.SpecialLinearGroup.coe_mul, coe_unipotent, coe_weylSL, coe_weylInvSL,
       coe_lowerSL, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem unipotent_mulVec (t : K) (w : Fin 2 → K) :
-    ((unipotent t : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).mulVec w =
-      ![w 0 + t * w 1, w 1] := by
-  ext i
-  fin_cases i <;> simp [coe_unipotent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 theorem mem_closure_unitriangular (γ : SpecialLinearGroup (Fin 2) K) :
     γ ∈ Subgroup.closure ({g | ∃ t : K, g = unipotent t} ∪ {g | ∃ t : K, g = lowerSL t}) := by
   set S : Set (SpecialLinearGroup (Fin 2) K) :=

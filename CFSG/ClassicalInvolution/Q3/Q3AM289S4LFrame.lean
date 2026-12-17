@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -29,11 +30,6 @@ structure ON4 (Q : QuadraticForm F V) (x₀ x₁ x₂ x₃ : V) : Prop where
 @[expose] def cmb (x₀ x₁ x₂ x₃ : V) (a b c d : F) : V := a • x₀ + b • x₁ + c • x₂ + d • x₃
 
 variable {x₀ x₁ x₂ x₃ : V}
-
-theorem two_ne_zero_of_three (h3 : (3 : F) = 0) : (2 : F) ≠ 0 := by
-  intro h
-  have : (1 : F) = 0 := by linear_combination h3 - h
-  exact one_ne_zero this
 
 theorem ON4.polar_cmb (h : ON4 Q x₀ x₁ x₂ x₃) (a b c d a' b' c' d' : F) :
     polar Q (cmb x₀ x₁ x₂ x₃ a b c d) (cmb x₀ x₁ x₂ x₃ a' b' c' d') =

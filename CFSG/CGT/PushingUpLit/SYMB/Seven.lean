@@ -29,9 +29,9 @@ theorem symCaseTwo_seven : SymCaseTwoAt fun m => 3 ≤ m := by
     sym_Q_normal_of_no_L S hno
   have hQs := sym_Q_sylow S
   have hKQ : K ≤ T ⊓ kerG G φ :=
-    le_of_isPGroup_of_normal_sylow hQs (fun g hg => hQn (mem_kerG.1 hg).1) hKker hK2
+    Quasithin.burnsideB610_le_of_isSylowTwoOf_normal hQs (fun g hg => hQn (mem_kerG.1 hg).1) hKker hK2
   have hQG : T ⊓ kerG G φ ≤ G := inf_le_right.trans fun _ hg => (mem_kerG.1 hg).1
-  have hQW : T ⊓ kerG G φ ≤ pCoreOf 2 G := le_pCoreOf_of_normalizes hQG hQn hQs.2.1
+  have hQW : T ⊓ kerG G φ ≤ pCoreOf 2 G := GroupTheory.le_pCoreOf_of_le_normalizer' hQG hQn hQs.2.1
   have hKW : K ≤ pCoreOf 2 G := hKQ.trans hQW
   have hKEV : ⁅K, E⁆ ≤ V := by
     rw [Subgroup.commutator_comm]

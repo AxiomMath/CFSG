@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DHyp2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.UnitarySix.Sec3.G3600
 
 public noncomputable section
 
@@ -41,35 +44,13 @@ theorem d_j₀_comm_z : (sec3DData e t).j₀ * (sec3DData e t).z = (sec3DData e 
   rw [← gw_append, ← gw_append]
   exact gw_eq_xId (by decide) (by decide) (by decide)
 
-theorem mem_zpowers_of_pow_three {g x : G} (hg : g ^ 3 = 1) (hx : x ∈ zpowers g) :
-    x = 1 ∨ x = g ∨ x = g * g := by
-  obtain ⟨n, rfl⟩ := hx
-  show g ^ n = 1 ∨ g ^ n = g ∨ g ^ n = g * g
-  have h3 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one hg
-  rcases (Nat.dvd_prime Nat.prime_three).1 h3 with h | h
-  · rw [orderOf_eq_one_iff.1 h]
-    simp
-  · rw [← zpow_mod_orderOf, h]
-    have : n % ((3 : ℕ) : ℤ) = 0 ∨ n % ((3 : ℕ) : ℤ) = 1 ∨ n % ((3 : ℕ) : ℤ) = 2 := by omega
-    rcases this with h0 | h1 | h2
-    · left; rw [h0, zpow_zero]
-    · right; left; rw [h1, zpow_one]
-    · right; right; rw [h2, show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two]
-
-theorem mem_centralizer_zpowers {g x : G} (h : x * g = g * x) :
-    x ∈ centralizer (zpowers g : Set G) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  obtain ⟨n, rfl⟩ := hy
-  exact ((Commute.zpow_left h.symm n).eq)
-
 theorem d_comm_A₄_J : ⁅(sec3DData e t).A₄, (sec3DData e t).J⁆ = (sec3DData e t).X₈ := by
   apply le_antisymm
   · rw [commutator_le]
     intro a ha j hj
     obtain ⟨a', ha', rfl⟩ := mem_toG.1 ha
     have hj0 : (sec3DData e t).j₀ = iotaG e (tw j0W (by decide)) := gw_eq j0W (by decide)
-    rcases mem_zpowers_of_pow_three d_j₀_pow hj with h | h | h
+    rcases l2c_zpowers_cases d_j₀_pow hj with h | h | h
     · rw [h, commutatorElement_one_right]
       exact one_mem _
     · rw [h, hj0]
@@ -91,13 +72,13 @@ theorem d_A₄_le_cent_J_sup : (sec3DData e t).A₄ ≤
     revert w
     decide
   rcases hw' with rfl | rfl | h
-  · refine mem_sup_left ⟨gw_mem_ch (by decide), mem_centralizer_zpowers ?_⟩
+  · refine Subgroup.mem_sup_left ⟨gw_mem_ch (by decide), mem_centralizer_zpowers ?_⟩
     show gw e [11] * gw e j0W = gw e j0W * gw e [11]
     rw [← gw_append, ← gw_append]
     exact (gw_eq_xId (a := j0W ++ [11]) (by decide) (by decide) (by decide)).symm
-  · refine mem_sup_left ⟨gw_mem_ch (by decide), mem_centralizer_zpowers ?_⟩
+  · refine Subgroup.mem_sup_left ⟨gw_mem_ch (by decide), mem_centralizer_zpowers ?_⟩
     exact (d_j₀_comm_z (e := e) (t := t)).symm
-  · exact mem_sup_right (gw_mem_ch h)
+  · exact Subgroup.mem_sup_right (gw_mem_ch h)
 
 theorem d_card_X₈ : Nat.card (sec3DData e t).X₈ = 4 := by
   rw [show (sec3DData e t).X₈ = toG e chX8.grp from rfl, card_toG_ch gensOK_chX8, card_chX8]
@@ -160,8 +141,8 @@ theorem d_A₂_le_x₃ : (sec3DData e t).A₂ ≤ zpowers (sec3DData e t).x₃ �
     revert w
     decide
   rcases hw' with rfl | h
-  · exact mem_sup_left (mem_zpowers _)
-  · exact mem_sup_right (gw_mem_ch h)
+  · exact Subgroup.mem_sup_left (mem_zpowers _)
+  · exact Subgroup.mem_sup_right (gw_mem_ch h)
 
 theorem d_A₄_le_orbit_z : (sec3DData e t).A₄ ≤
     closure ((fun l => l * (sec3DData e t).z * l⁻¹) '' ((sec3DData e t).Λ : Set G)) := by
@@ -179,7 +160,7 @@ theorem d_A₃_le_comm_e : (sec3DData e t).A₃ ≤
     revert w
     decide
   rcases hw' with h | ⟨p, hp, rfl⟩
-  · exact mem_sup_right (gw_mem_ch h)
+  · exact Subgroup.mem_sup_right (gw_mem_ch h)
   · have hl : ∀ p ∈ a3eData, p.1 < 18 ∧ (∀ k ∈ p.2.1, k < 18 ∧ [k] ∈ chA3.gens) ∧
         ∀ k ∈ p.2.2, k < 18 ∧ [k] ∈ chA4.gens := by decide
     obtain ⟨h0, h1, h2⟩ := hl p hp
@@ -193,31 +174,12 @@ theorem d_A₃_le_comm_e : (sec3DData e t).A₃ ≤
       · revert k; decide
       · exact (h2 k h).1
     have heq : wP [p.1] = wP (cwW p.2.1 [4, 17] ++ p.2.2) :=
-      eq_of_eqA (rep_wA tabs_check _ (by simpa using h0)) (rep_wA tabs_check _ hlt)
+      eq_of_eqA (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by simpa using h0)) (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hlt)
         (xWit_spec.2.2.2.2.2.2.2.2 p hp)
     rw [gw_eq_gw (by simpa using h0) hlt heq, gw_append, gw_cwW (fun k hk => (h1 k hk).1)
       (by decide)]
-    exact mul_mem (mem_sup_left (commutator_mem_commutator (gw_mem_ch h1) (mem_zpowers _)))
-      (mem_sup_right (gw_mem_ch h2))
-
-theorem normalizer_le_normalizer_inf_centralizer (B : Subgroup G) :
-    normalizer (B : Set G) ≤ normalizer ((B ⊓ centralizer (B : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  have key : ∀ m ∈ normalizer (B : Set G), ∀ h ∈ B ⊓ centralizer (B : Set G),
-      m * h * m⁻¹ ∈ B ⊓ centralizer (B : Set G) := by
-    intro m hm h hh
-    refine ⟨(mem_normalizer_iff.1 hm h).1 hh.1, mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hy' : m⁻¹ * y * m⁻¹⁻¹ ∈ B := (mem_normalizer_iff.1 (inv_mem hm) y).1 hy
-    have hc := mem_centralizer_iff.1 hh.2 _ hy'
-    simp only [inv_inv] at hc
-    calc y * (m * h * m⁻¹) = m * ((m⁻¹ * y * m) * h) * m⁻¹ := by group
-      _ = m * (h * (m⁻¹ * y * m)) * m⁻¹ := by rw [hc]
-      _ = m * h * m⁻¹ * y := by group
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key n hn h, fun hh => ?_⟩
-  have := key n⁻¹ (inv_mem hn) _ hh
-  simpa [mul_assoc] using this
+    exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator (gw_mem_ch h1) (mem_zpowers _)))
+      (Subgroup.mem_sup_right (gw_mem_ch h2))
 
 theorem d_A₄_eq : (sec3DData e t).A₄ =
     (sec3DData e t).A₃ ⊓ centralizer ((sec3DData e t).A₃ : Set G) := by

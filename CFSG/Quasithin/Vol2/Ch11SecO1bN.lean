@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO1bJ
 public import CFSG.Quasithin.Vol2.Ch11SecO1bM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem mem_map_subtype_iff {V : Subgroup G} {U : Subgroup ↥V} (v : ↥V) :
-    (v : G) ∈ U.map V.subtype ↔ v ∈ U :=
-  ⟨fun ⟨w, hw, he⟩ => (Subtype.ext he : w = v) ▸ hw, fun h => ⟨v, h, rfl⟩⟩
 
 variable [Finite G]
 
@@ -79,7 +76,7 @@ theorem exists_V1_sl3 {π : ↥(StatedSL 3 K) →* ↥(autOn L (fsuV T I))}
   obtain ⟨U₁, -, -, h₁, -, -, -, -, hu₁, -, -⟩ := SecO1.hasUniqueFlag hS
   refine ⟨U₁.map (fsuV T I).subtype, Subgroup.map_subtype_le U₁, T_le_normalizer_flag hS h₁ hu₁,
     fun v => ?_⟩
-  rw [mem_map_subtype_iff]
+  rw [EvenSporadicStandard.TwoFi22.DS81.mem_map_subtype_iff]
   rw [← hK] at h₁
   rw [eq_U1_of_isFlagW (SecO1.sq_eq_one hS) hf hg h₁]
   exact mem_pre_line_iff hf g v
@@ -95,7 +92,7 @@ theorem exists_V1_sp4 {π : ↥(StatedSp 2 K) →* ↥(autOn L (fsuV T I))}
   obtain ⟨U₁, -, -, h₁, -, -, -, -, hu₁, -, -⟩ := SecO1.hasUniqueFlag hS
   refine ⟨U₁.map (fsuV T I).subtype, Subgroup.map_subtype_le U₁, T_le_normalizer_flag hS h₁ hu₁,
     fun v => ?_⟩
-  rw [mem_map_subtype_iff]
+  rw [EvenSporadicStandard.TwoFi22.DS81.mem_map_subtype_iff]
   rw [← hK] at h₁
   obtain ⟨S, hS', hc, hU⟩ := exists_eq_pre_of_isFlagW_sp (SecO1.sq_eq_one hS) hf hg h₁
   rw [hU, (eq_std_of_stable_sp hS').1 (by rw [hc, pow_one])]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCheckW
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicStandard17U
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

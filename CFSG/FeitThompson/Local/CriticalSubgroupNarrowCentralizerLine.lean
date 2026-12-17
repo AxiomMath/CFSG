@@ -5,6 +5,9 @@ public import CFSG.FeitThompson.Local.SmallRankLineInMaximalPlane
 import CFSG.FeitThompson.Local.CriticalEnlargementCharacteristic
 import CFSG.FeitThompson.Local.NormalPlaneNotMaximalHighRank
 import CFSG.FeitThompson.Local.NormalSubgroupCentralPrimeTorsion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -16,10 +19,6 @@ set_option maxSynthPendingDepth 3
 open Pointwise Subgroup
 
 variable {p n : ℕ} {R : Type*} [Group R] {A S Y H : Subgroup R}
-
-theorem inf_centralizer_eq_map_center_subtype (H : Subgroup R) :
-    H ⊓ centralizer (H : Set R) = (center H).map H.subtype :=
-  (map_center_subtype H).symm
 
 theorem isMulCommutative_centralizer_of_isInternalDirectProduct (hp : p.Prime)
     (hS : Nat.card S = p) (hY : IsCyclic Y)
@@ -72,7 +71,7 @@ theorem natCard_omega1Subgroup_centralizer_le_sq [Finite R] (hp : p.Prime) (hS :
   have hle : Nat.card T ≤ Nat.card ((S : Set R) * (W : Set R)) :=
     Nat.card_le_card_of_injective (Set.inclusion hsub) (Set.inclusion_injective hsub)
   have hdvd : Nat.card ((S : Set R) * (W : Set R)) ∣ Nat.card S * Nat.card W :=
-    ⟨Nat.card (S ⊓ W : Subgroup R), (natCard_mul_mul_natCard_inf S W).symm⟩
+    ⟨Nat.card (S ⊓ W : Subgroup R), (card_setMul_mul_card_inf S W).symm⟩
   have hpos : 0 < Nat.card S * Nat.card W := by
     rw [hS]; exact Nat.mul_pos hp.pos Nat.card_pos
   calc Nat.card T ≤ Nat.card ((S : Set R) * (W : Set R)) := hle
@@ -231,7 +230,7 @@ theorem inf_eq_bot_and_natCard_inf_centralizer_eq_of_characteristic (hp : p.Prim
     [H.Characteristic] (hH : H ≠ ⊥) (hHexp : ∀ h ∈ H, h ^ p = 1)
     (hHcomm : ⁅(⊤ : Subgroup R), H⁆ ≤ (center ↥H).map H.subtype) :
     S ⊓ H = ⊥ ∧ Nat.card (H ⊓ centralizer (S : Set R) : Subgroup R) = p := by
-  rw [map_center_subtype] at hHcomm
+  rw [center_map_subtype_eq_inf_centralizer] at hHcomm
   exact inf_eq_bot_and_natCard_inf_centralizer_eq hp hodd hcard hrank hS hY hC hH hHexp hHcomm
 
 end

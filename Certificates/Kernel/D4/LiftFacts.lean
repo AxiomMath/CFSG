@@ -5,6 +5,7 @@ public import Certificates.Kernel.D4.PhiFacts
 public import CFSG.Certificates.Kernel.D4LiftSound
 public import CFSG.Certificates.Kernel.Spor.PackFld
 public import CFSG.LocalAnalysis.StandardType.GGTriD4TwoRow.Model
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -24,8 +25,6 @@ theorem row_eq : ∀ k < 53, rowArr k = unpack 2457 12 (RX.F k) := by
   exact CFSG.KC.Misc.HexFlat.hexTable_sound RX.all k hk
 
 theorem f0_eq : f0Arr () = unpack 2457 12 (RX.F 0) := row_eq 0 (by norm_num)
-
-theorem d4QGens_size' : d4QGens.size = 4 := by simp [d4QGens]
 
 theorem s0Gens_size' : (s0Gens ()).size = 5 := by simp [s0Gens, d4QGens_size']
 
@@ -96,12 +95,12 @@ theorem rep_unpack {p : ℕ} (hp : permB 2457 12 p = true) :
 
 theorem rep_val {p : ℕ} {X : Equiv.Perm (Fin 2457)} (h : Rep 2457 (unpack 2457 12 p) X)
     (x : Fin 2457) : (X x : ℕ) = pg 12 (mask 12) p x :=
-  (h x).symm.trans (Orb.unpack_get x.2)
+  (h x).symm.trans (SporSch.unpack_getT x.2)
 
 theorem rep_cm {p q : ℕ} {X Y : Equiv.Perm (Fin 2457)} (hX : Rep 2457 (unpack 2457 12 p) X)
     (hY : Rep 2457 (unpack 2457 12 q) Y) : Rep 2457 (unpack 2457 12 (cm 2457 12 p q)) (X * Y) :=
   fun x => by
-    rw [Orb.unpack_get x.2]
+    rw [SporSch.unpack_getT x.2]
     unfold cm
     rw [CFSG.KS.PackFld.pg_pcomp (by norm_num) x.2, Equiv.Perm.mul_apply, rep_val hX, rep_val hY]
 
@@ -150,7 +149,7 @@ theorem s0_le :
 theorem card_s0 :
     Nat.card (closure (permsA 2457 (s0Gens ()))) = 3 ^ (Nat.card d4G).factorization 3 := by
   rw [s0_facts.2.2.2, card_d4G, show (634023936 : ℕ) = 3 ^ 5 * 2609152 by norm_num,
-    factorization_pow_mulG Nat.prime_three (by norm_num)]
+    CFSG.factorization_pow_mul Nat.prime_three (by norm_num)]
   norm_num
 
 theorem outer_commute

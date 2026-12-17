@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.G2PlusEven
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public noncomputable section
 
@@ -71,10 +72,6 @@ theorem padicValNat_ordG2_of_dvd_add_one {p q : ℕ} [hp : Fact p.Prime] (hp5 : 
 
 variable {K K₂ : Type} [Field K] [Finite K] [Field K₂] [Algebra K K₂] [Finite K₂]
   {σ : K₂ ≃+* K₂}
-
-theorem finite_adjointGroup_G2' : Finite (adjointGroup .G2 K) := by
-  have : Finite (Module.End K (RootModule .G2 K)) := Module.finite_of_finite K
-  infer_instance
 
 theorem QPlusModel.natCard_torusG (M : QPlusModel K σ) (hdeg : Module.finrank K K₂ = 2)
     (hσ : ∀ c, σ c = c ^ Nat.card K) :
@@ -202,7 +199,7 @@ theorem g2_plane_cenGen_eq_top_even (hmax : MaxSL2SL2G2) (K : Type) [Field K] [F
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (adjointGroup .G2 K) := finite_adjointGroup_G2'
-  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := exists_quadratic_ext (K := K)
+  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := qext_data (K := K)
   obtain ⟨M⟩ := QPlusModel.nonempty_of_charTwo (K := K) (σ := σ) hdeg hσ
   have hXΓ : M.X = M.gamma := M.X_eq_gamma_of_charTwo' hmax hdeg hσ hK
   have hq2 : Nat.card K₂ = Nat.card K ^ 2 := natCard_eq_sq_of_finrank_eq_two hdeg

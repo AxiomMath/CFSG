@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 open scoped MatrixGroups
 
@@ -97,10 +98,6 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H] (e : G ≃* H)
 
-theorem Phi6JData.card_comap_mulEquiv (E : Subgroup H) :
-    Nat.card (E.comap e.toMonoidHom) = Nat.card E :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv (fun _ => Iff.rfl))
-
 theorem Phi6JData.card_range_comp_mulEquiv {F : Type} [Field F] (θ : SL(2, F) →* G) :
     Nat.card ((e.toMonoidHom.comp θ).range) = Nat.card θ.range := by
   rw [MonoidHom.range_comp]
@@ -136,7 +133,7 @@ noncomputable def Phi6JData.transport {J : Subgroup G} {J' : Subgroup H}
   hEp := fun x hx => e.injective (by
     have h : e x ∈ D.E₀ := hx
     rw [map_pow, D.hEp (e x) h, map_one])
-  hEc := (Phi6JData.card_comap_mulEquiv e D.E₀).trans D.hEc
+  hEc := (card_comap_equiv e D.E₀).trans D.hEc
   hww := by rw [← map_mul, D.hww, map_one]
   hw1 := fun h => D.hw1 (e.symm.injective (by rw [h, map_one]))
   hwJ := (hJ _).2 (by simpa using D.hwJ)

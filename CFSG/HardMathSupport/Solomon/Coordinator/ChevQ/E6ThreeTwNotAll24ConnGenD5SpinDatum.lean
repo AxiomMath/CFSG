@@ -127,7 +127,7 @@ theorem exists_twoD_datum_fixed (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
         rw [thetaOrbit_latticeRealExt hG hα, thetaOrbit_latticeRealExt hG (simpleRoots_subset hwα),
           Set.image_pair, smul_comm_of_mem_closure hG hΨ hiso hmaps hw]
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup r e hcT)
       map_rootSubgroup := fun α hα α' h => by
         have e' : α' = δ α := toReal_injective (h.symm.trans (hθv α))

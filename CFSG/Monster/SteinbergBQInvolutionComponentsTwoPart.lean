@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Existence.Census.TwoClasses
 public import CFSG.Monster.SteinbergMBXFullShortAlmostSimple
 import CFSG.LocalAnalysis.ComponentInitial.SimpleSocleComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,17 +46,6 @@ theorem two_part_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {n
   map_mul' a b := Subtype.ext (by
     change c * ((a : G) * b) * c⁻¹ = c * a * c⁻¹ * (c * b * c⁻¹)
     group)
-
-theorem map_subtype_centralizer_eq {G : Type*} [Group G] {K : Subgroup G} (s : K) :
-    (Subgroup.centralizer {s}).map K.subtype = K ⊓ Subgroup.centralizer {(s : G)} := by
-  ext g
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    refine ⟨h.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hh)
-  · rintro ⟨hg, hc⟩
-    refine ⟨⟨g, hg⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hc)
 
 theorem not_isComponent_of_selfCentralizing {X : Type} [Group X] [Finite X] {t : X}
     (hcent : Subgroup.centralizer (inSubgroup (pCore 2) (cent t) : Set X) ≤

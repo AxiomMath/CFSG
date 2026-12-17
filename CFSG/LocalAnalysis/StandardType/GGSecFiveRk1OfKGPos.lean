@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveRankOneConj
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRank
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylEltOfAutomizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -30,7 +31,7 @@ private theorem exists_sl2_range_rankOne {K : Type*} [Group K] {D : UniversalRoo
     have hM' : M ∈ Subgroup.closure
         (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
           Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) := by
-      rw [CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]
       exact Subgroup.mem_top M
     have hs : (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
         Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) ⊆
@@ -41,23 +42,23 @@ private theorem exists_sl2_range_rankOne {K : Type*} [Group K] {D : UniversalRoo
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφu c]
         exact Subgroup.mem_sup_left
-          (((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩)
       · obtain ⟨c, rfl⟩ := hx
         change φ (sl2Lower c) ∈
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφl c]
         exact Subgroup.mem_sup_right
-          (((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
     exact Subgroup.mem_comap.mp
       (Subgroup.mem_closure.mp hM'
         ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).comap φ) hs)
   · change D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1) ≤ φ.range
     apply sup_le
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, by rw [hφu c, hc]⟩
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 z).mp hz
       exact ⟨sl2Lower c, by rw [hφl c, hc]⟩
 
 theorem ggSecFiveRk1Input_of_kgPos

@@ -30,14 +30,6 @@ theorem le_opp_of_normalizes {S Q : Subgroup H} (hQS : Q ≤ S)
   have hle : Q.subgroupOf S ≤ CFSG.pPrimeCore 3 ↥S := le_sSup ⟨hnorm, hco'⟩
   exact ⟨⟨q, hQS hq⟩, hle (Subgroup.mem_subgroupOf.mpr hq), rfl⟩
 
-omit [Finite H] in
-theorem opp_le (K : Subgroup H) : Opp 3 K ≤ K := Subgroup.map_subtype_le _
-
-theorem coprime_card_opp (K : Subgroup H) : Nat.Coprime 3 (Nat.card (Opp 3 K)) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Opp, CFSG.inSubgroup, Subgroup.card_map_of_injective K.subtype_injective]
-  exact CFSG.pPrimeCore_coprime_card
-
 theorem conj_mem_opp_of_mem_nor {K : Subgroup H} {g o : H} (hg : g ∈ Nor K)
     (ho : o ∈ Opp 3 K) : g * o * g⁻¹ ∈ Opp 3 K := by
   have hON := CFSG.pPrimeCore_normal (p := 3) (G := ↥K)
@@ -46,7 +38,7 @@ theorem conj_mem_opp_of_mem_nor {K : Subgroup H} {g o : H} (hg : g ∈ Nor K)
     · rintro _ ⟨y, hy, rfl⟩
       exact (Subgroup.mem_normalizer_iff.mp hg y).mp (opp_le K hy)
     · intro s hs q hq
-      rw [mem_conjBy_iff] at hq ⊢
+      rw [StandardType.GGFF.mem_conjBy] at hq ⊢
       have hs' : g⁻¹ * s * g ∈ K := by
         have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) s).mp hs
         rwa [inv_inv] at this
@@ -54,7 +46,7 @@ theorem conj_mem_opp_of_mem_nor {K : Subgroup H} {g o : H} (hg : g ∈ Nor K)
       rw [show g⁻¹ * (s * q * s⁻¹) * g = (g⁻¹ * s * g) * (g⁻¹ * q * g) * (g⁻¹ * s * g)⁻¹ by
         group]
       exact this
-    · rw [card_conjBy]; exact coprime_card_opp K
+    · rw [L41.card_conjBy]; exact FF79.coprime_three_card_opp K
   exact hle ⟨o, ho, rfl⟩
 
 theorem conjBy_opp (g : H) (K : Subgroup H) : conjBy g (Opp 3 K) = Opp 3 (conjBy g K) := by
@@ -65,12 +57,12 @@ theorem conjBy_opp (g : H) (K : Subgroup H) : conjBy g (Opp 3 K) = Opp 3 (conjBy
     · rintro _ ⟨y, hy, rfl⟩
       exact ⟨y, opp_le K hy, rfl⟩
     · intro s hs q hq
-      rw [mem_conjBy_iff] at hs hq ⊢
+      rw [StandardType.GGFF.mem_conjBy] at hs hq ⊢
       have := inSubgroup_conj_mem hON hs hq
       rw [show g⁻¹ * (s * q * s⁻¹) * g = (g⁻¹ * s * g) * (g⁻¹ * q * g) * (g⁻¹ * s * g)⁻¹ by
         group]
       exact this
-    · rw [card_conjBy]; exact coprime_card_opp K
+    · rw [L41.card_conjBy]; exact FF79.coprime_three_card_opp K
   refine le_antisymm (key g K) ?_
   have h := key g⁻¹ (conjBy g K)
   rw [conjBy_inv_conjBy] at h
@@ -123,14 +115,6 @@ end Generic
 section Central
 
 variable {C : Type} [Group C] [Finite C] (x : C)
-
-omit [Finite C] in
-theorem zpowers_normal_of_central (hx : ∀ c : C, c * x = x * c) :
-    (Subgroup.zpowers x).Normal := ⟨fun n hn g => by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  have : g * x ^ k = x ^ k * g := (Commute.zpow_right (show Commute g x from hx g) k).eq
-  rw [this, mul_inv_cancel_right]
-  exact Subgroup.zpow_mem_zpowers x k⟩
 
 variable {x}
 

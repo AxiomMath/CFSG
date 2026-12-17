@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartThree.FiveReflection
 import CFSG.OddTranspositions.PartThree.Eleven.Five.Refl
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -22,11 +23,6 @@ theorem exists_sq_mul_eq_of_isSquare_iff {a c : ZMod 5} (ha : a ≠ 0) (hc : c �
   revert a c
   decide
 
-theorem fiveForm_add_left (k : ℕ) (ε : Bool) (x x' y : Fin (k + 1) → ZMod 5) :
-    fiveForm k ε (x + x') y = fiveForm k ε x y + fiveForm k ε x' y := by
-  simp only [fiveForm, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-  ring
-
 theorem fiveForm_smul_left (k : ℕ) (ε : Bool) (r : ZMod 5) (x y : Fin (k + 1) → ZMod 5) :
     fiveForm k ε (r • x) y = r * fiveForm k ε x y := by
   simp only [fiveForm, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
@@ -35,9 +31,9 @@ theorem fiveForm_smul_left (k : ℕ) (ε : Bool) (r : ZMod 5) (x y : Fin (k + 1)
 @[expose] def fiveBilin (k : ℕ) (ε π : Bool) :
     LinearMap.BilinForm (ZMod 5) (Fin (k + 1) → ZMod 5) :=
   LinearMap.mk₂ (ZMod 5) (fun x y => (fiveSignRep π)⁻¹ * fiveForm k ε x y)
-    (fun x x' y => by rw [fiveForm_add_left, mul_add])
+    (fun x x' y => by rw [fiveForm_add_left', mul_add])
     (fun r x y => by rw [fiveForm_smul_left, smul_eq_mul]; ring)
-    (fun x y y' => by rw [fiveForm_comm, fiveForm_add_left, fiveForm_comm k ε y,
+    (fun x y y' => by rw [fiveForm_comm, fiveForm_add_left', fiveForm_comm k ε y,
       fiveForm_comm k ε y', mul_add])
     (fun r x y => by rw [fiveForm_comm, fiveForm_smul_left, fiveForm_comm k ε y, smul_eq_mul]
                      ring)
@@ -61,10 +57,6 @@ theorem fiveForm_single (k : ℕ) (ε : Bool) (x : Fin (k + 1) → ZMod 5) (i : 
 theorem fiveBilin_comm (k : ℕ) (ε π : Bool) (x y : Fin (k + 1) → ZMod 5) :
     fiveBilin k ε π x y = fiveBilin k ε π y x := by
   rw [fiveBilin_apply, fiveBilin_apply, fiveForm_comm]
-
-theorem five_mul_inv_cancel {a : ZMod 5} (ha : a ≠ 0) : a * a⁻¹ = 1 := by
-  revert a
-  decide +kernel
 
 theorem five_inv_eq_of_mul_eq_one {a y : ZMod 5} (h : a * y = 1) : a⁻¹ = y := by
   revert a y

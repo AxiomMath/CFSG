@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusFrameNoLine
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -11,26 +12,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.LieType.Chevalley CFSG.LieType.SeitzGener
 section SplitSL2
 
 variable {K : Type} [Field K]
-
-theorem splitDiagHSL_mul (a b : Kˣ) : HSL a * HSL b = HSL (a * b) := by
-  apply SL2_ext <;> simp [coe_HSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem splitDiagHSL_one : HSL (1 : Kˣ) = (1 : SL2 K) := by
-  apply SL2_ext <;> simp [coe_HSL]
-
-theorem splitDiagHSL_pow (a : Kˣ) (m : ℕ) : (HSL a : SL2 K) ^ m = HSL (a ^ m) := by
-  induction m with
-  | zero => simp [splitDiagHSL_one]
-  | succ m ih => rw [pow_succ, ih, splitDiagHSL_mul, ← pow_succ]
-
-theorem splitDiagHSL_inv (a : Kˣ) : (HSL a : SL2 K)⁻¹ = HSL a⁻¹ := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [splitDiagHSL_mul, mul_inv_cancel, splitDiagHSL_one]
-
-theorem splitWSL_conj_HSL (a : Kˣ) : (WSL : SL2 K) * HSL a * WSL⁻¹ = HSL a⁻¹ := by
-  have h1 : (WSL : SL2 K) * HSL a = HSL a⁻¹ * WSL := by
-    apply SL2_ext <;> simp [coe_WSL, coe_HSL, Matrix.mul_apply, Fin.sum_univ_two]
-  rw [h1, mul_assoc, mul_inv_cancel, mul_one]
 
 end SplitSL2
 
@@ -47,11 +28,11 @@ theorem exists_order_p_inverting_sl2_split {K : Type} [Field K] [Finite K] {p : 
     exact hp.ne_one hμo.symm
   refine ⟨HSL μ, WSL, ?_, ?_⟩
   · refine orderOf_eq_prime ?_ ?_
-    · rw [splitDiagHSL_pow, hμp, splitDiagHSL_one]
+    · rw [RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, hμp, LieType.Chevalley.HSL_one]
     · intro h
       have h00 := congrArg (fun x : SL2 K => (x : Matrix (Fin 2) (Fin 2) K) 0 0) h
       exact hμ1 (Units.ext (by simpa [coe_HSL] using h00))
-  · rw [splitWSL_conj_HSL, splitDiagHSL_inv]
+  · rw [GH74.GLS.Stage1.Thm3.Sec8.G2Syl.WSL_conj_HSL, splitDiagHSL_inv]
 
 section FrameScale
 

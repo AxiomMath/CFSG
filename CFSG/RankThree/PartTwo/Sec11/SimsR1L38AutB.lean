@@ -2,6 +2,8 @@ module
 
 import CFSG.RankThree.PartTwo.Sec11.SimsR1L38AutA
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -75,14 +77,9 @@ theorem center_projectiveSL_eq_bot : Subgroup.center (projectiveSL 3 F) = ⊥ :=
   have hK := card_mod_three (F := F)
   let ι : SpecialLinearGroup (Fin 3) F ≃* projectiveSL 3 F :=
     MulEquiv.ofBijective (proj 3 F) ⟨proj_three_injective hK, proj_surjective 3 F⟩
-  apply center_eq_bot_of_mulEquiv_of_center_eq_bot ι.symm
+  apply GorensteinWalter.center_eq_bot_of_mulEquiv ι.symm
   rw [← scalars_eq_center]
   exact scalars_three_eq_bot_of_mod_three hK
-
-theorem commute_of_conj_eq {G : Type*} [Group G] {a z : G} (h : a * z * a⁻¹ = z) :
-    a * z = z * a :=
-  calc a * z = a * z * a⁻¹ * a := (inv_mul_cancel_right _ _).symm
-    _ = z * a := by rw [h]
 
 theorem eq_one_of_pow_two_pow_of_commute {x : projectiveSL 3 F} (hx : orderOf x = 3) :
     ∀ (k : ℕ) (g : projectiveSL 3 F), g ^ 2 ^ k = 1 → Commute g x → g = 1 := by
@@ -268,26 +265,13 @@ theorem dualAut_proj_tv (i j : Fin 3) (h : i ≠ j) :
   rw [SpecialLinearGroup.coe_transpose, tv_val, tv_val]
   simp
 
-open CFSG.ComponentClassification.CatalogueBHigherLinearAction in
-omit [Finite F] [CharP F 2] hF8 in
-theorem mul_eq_mul_of_slConjugation_eq {A : GL (Fin 3) F} {g h : SpecialLinearGroup (Fin 3) F}
-    (hAg : slConjugation 3 F A g = h) :
-    (A : Matrix (Fin 3) (Fin 3) F) * (g : Matrix (Fin 3) (Fin 3) F) =
-      (h : Matrix (Fin 3) (Fin 3) F) * A := by
-  have h1 := coe_slConjugation A g
-  rw [hAg] at h1
-  calc (A : Matrix (Fin 3) (Fin 3) F) * (g : Matrix (Fin 3) (Fin 3) F)
-      = A * g * (((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * A) := by
-        rw [Units.inv_mul, mul_one]
-    _ = (h : Matrix (Fin 3) (Fin 3) F) * A := by rw [← mul_assoc, ← h1]
-
 omit [Finite F] [CharP F 2] in
 theorem commute_single_of_fixes {A : GL (Fin 3) F} (i j : Fin 3) (h : i ≠ j)
     (hfix : conjAut 3 F A (proj 3 F (tv i j h)) = proj 3 F (tv i j h)) :
     Commute (Matrix.single i j (1 : F)) (A : Matrix (Fin 3) (Fin 3) F) := by
   rw [conjAut_proj] at hfix
   have h1 := proj_three_injective (K := F) card_mod_three hfix
-  have h2 := mul_eq_mul_of_slConjugation_eq h1
+  have h2 := Quasithin.H13.Ch4.KGSL3.mul_eq_of_slConjugation h1
   rw [tv_val, mul_add, add_mul, mul_one, one_mul] at h2
   exact (add_left_cancel h2).symm
 
@@ -298,7 +282,7 @@ theorem rel_of_fixes_dual {A : GL (Fin 3) F} (i j : Fin 3) (h : i ≠ j)
       Matrix.single i j (1 : F) * (A : Matrix (Fin 3) (Fin 3) F) := by
   rw [dualAut_proj_tv, conjAut_proj] at hfix
   have h1 := proj_three_injective (K := F) card_mod_three hfix
-  have h2 := mul_eq_mul_of_slConjugation_eq h1
+  have h2 := Quasithin.H13.Ch4.KGSL3.mul_eq_of_slConjugation h1
   rw [tv_val, tv_val, mul_add, add_mul, mul_one, one_mul] at h2
   exact add_left_cancel h2
 

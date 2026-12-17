@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LongRootPairsRoots
 public import CFSG.LieType.Chevalley.BruhatCellFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -129,7 +131,7 @@ theorem highRoot_pair_le_conj_posUnipotent_or_eq_conj {g : ModGL τ K}
     rw [heq, map_conj_mul]
     refine Subgroup.map_mono ?_
     have h := Subgroup.map_mono (f := (MulAut.conj n⁻¹).toMonoidHom) hv
-    rwa [← map_conj_mul, inv_mul_cancel, map_conj_one] at h
+    rwa [← map_conj_mul, inv_mul_cancel, map_conj_one'] at h
 
 theorem isPGroup_posUnipotent_of_charP [Finite K] (p : ℕ) [CharP K p] :
     IsPGroup p (posUnipotent τ K) := by

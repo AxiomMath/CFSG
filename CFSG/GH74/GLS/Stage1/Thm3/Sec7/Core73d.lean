@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Core73c
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Core73b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -26,7 +29,7 @@ theorem core73 {z t : G} {S P₁ P₂ Q₁ Q₂ S₁ : Subgroup G} [Finite G]
     data_of_quat (c.S2.to_le (c.Q₁S₁.trans c.S₁S)) c.P₂Q₁ idx₁ c.P₂card (c.P₂Q₁ c.zP₂) c.z_sq
       c.z_ne c.Q₁q
   have hv₁P : a' ^ (2 * m) ∈ P₁ := by
-    have := A.sq_mem_of_relIndex_two idx₂ (Q₂.pow_mem ha'Q m)
+    have := mul_self_mem_of_relIndex idx₂ (Q₂.pow_mem ha'Q m)
     rwa [← pow_add, ← two_mul] at this
   have hv₁sq : a' ^ (2 * m) * a' ^ (2 * m) = z := by
     rw [← pow_add, hzM, hm]; congr 1; ring
@@ -48,7 +51,7 @@ theorem core73 {z t : G} {S P₁ P₂ Q₁ Q₂ S₁ : Subgroup G} [Finite G]
   have hw₁inv : ∀ x ∈ zpowers a', w₁ * x * w₁⁻¹ = x⁻¹ := fun x hx => by
     rw [hk]; exact hQG.akb_inv k hx
   obtain ⟨w₂, hw₂P, hw₂sq, hw₂inv⟩ := hQG₁.exists_w2 (Q := Q₁) (Mm := P₂) hzM₁ ha₁Q hgen₁ h4M₁
-    (fun x hx => A.sq_mem_of_relIndex_two idx₁ hx) hv₂Q hv₂P hv₂sq
+    (fun x hx => mul_self_mem_of_relIndex idx₁ hx) hv₂Q hv₂P hv₂sq
   have hzw₁ : z * w₁ = w₁ * z := (c.P₁P₂ w₁ hw₁P z c.zP₂).symm
   have hzw₂ : z * w₂ = w₂ * z := c.P₁P₂ z c.zP₁ w₂ hw₂P
   have hzv₂ : z * v₂ = v₂ * z := (c.Q₁P₁ v₂ hv₂Q z c.zP₁).symm
@@ -78,7 +81,7 @@ theorem core73 {z t : G} {S P₁ P₂ Q₁ Q₂ S₁ : Subgroup G} [Finite G]
   have hw₂nz : w₂ ∉ zpowers z := sq_not_mem_zpowers c.z_sq c.z_ne hw₂sq
   have ha'S : a' ∈ S := c.S₁S (c.Q₂S₁ ha'Q)
   have ha'2P : a' ^ 2 ∈ P₁ := by
-    rw [pow_two]; exact A.sq_mem_of_relIndex_two idx₂ ha'Q
+    rw [pow_two]; exact mul_self_mem_of_relIndex idx₂ ha'Q
   have hT₁P : zpowers (a' ^ 2) ≤ P₁ := zpowers_le.2 ha'2P
   have hT₁le : zpowers (a' ^ 2) ≤ zpowers a' :=
     zpowers_le.2 (Subgroup.pow_mem _ (mem_zpowers a') 2)
@@ -119,11 +122,11 @@ theorem core73 {z t : G} {S P₁ P₂ Q₁ Q₂ S₁ : Subgroup G} [Finite G]
   rw [h8, hcardT₁] at hb1
   have hM : M = 4 := by omega
   have hP₁8 : Nat.card ↥P₁ = 8 := by
-    have := A.card_eq_two_mul_of_relIndex_two c.P₁Q₂ idx₂
+    have := card_of_relIndex_two c.P₁Q₂ idx₂
     omega
   have hP₂8 : Nat.card ↥P₂ = 8 := by rw [← c.card_P₁_eq_P₂]; exact hP₁8
   have hM₁ : M₁ = 4 := by
-    have := A.card_eq_two_mul_of_relIndex_two c.P₂Q₁ idx₁
+    have := card_of_relIndex_two c.P₂Q₁ idx₁
     omega
   set D : Subgroup G := zpowers (a' ^ 2) ⊔ zpowers (w₁ * w₂) with hD
   set Dg : Subgroup G := D.map (MulAut.conj g⁻¹).toMonoidHom with hDg
@@ -185,7 +188,7 @@ theorem core73 {z t : G} {S P₁ P₂ Q₁ Q₂ S₁ : Subgroup G} [Finite G]
       · intro hp
         have := c.PnS x⁻¹ (S.inv_mem hxS) _ hp
         simpa [mul_assoc] using this
-    have h1 := A.card_sup_mul_card_inf hUn
+    have h1 := Sec4.M.card_sup_mul_card_inf hUn
     rw [hPU, Subgroup.card_bot, hUeq] at h1
     have h2 := Subgroup.relIndex_mul_card (P₁ ⊔ P₂) S₁
     rw [inf_eq_left.2 c.P_le_S₁, h4] at h2

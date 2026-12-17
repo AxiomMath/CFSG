@@ -41,20 +41,6 @@ private theorem fzrAux_div64 (y : FzElt) :
   have h3 := ZMod.val_lt y.2.2.2
   omega
 
-private theorem fzrAux_idx_mod16 (x : FzUT) : fzIdx x % 16 = 0 ↔ FzInZ x := by
-  revert x
-  simp only [FzInZ]
-  decide +kernel
-
-omit [Finite G] in
-private theorem fzrAux_base_le_wreath :
-    (baseGrp x₁ x₂ : Subgroup G) ≤ wreathGrp x₁ x₂ lam := by
-  unfold baseGrp wreathGrp
-  apply Subgroup.closure_mono
-  intro g hg
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg ⊢
-  tauto
-
 private theorem fzrAux_conj_triple {G : Type} [Group G] {rho t tau : G} (a : G) (i j : ℕ)
     (ht : rho * t ^ i * rho⁻¹ = t ^ i) (htau : rho * tau ^ j * rho⁻¹ = tau ^ j) :
     rho * (a * t ^ i * tau ^ j) * rho⁻¹ = (rho * a * rho⁻¹) * t ^ i * tau ^ j := by

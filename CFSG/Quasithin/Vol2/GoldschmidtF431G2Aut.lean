@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2ModelPar
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2Root
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45L3Ctx
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public noncomputable section
 
@@ -137,7 +138,7 @@ theorem isCoatom_Pmin (hK : 3 ≤ Nat.card K) (i : Fin Tag.G2.rank) : IsCoatom (
 theorem normalizer_Pmin (hK : 3 ≤ Nat.card K) (i : Fin Tag.G2.rank) :
     Subgroup.normalizer (Pmin K i : Set (C K)) = Pmin K i := by
   have hc := isCoatom_Pmin hK i
-  have hs := isSimpleGroup_adjointGroup hK
+  have hs := isSimpleGroup_adjointGroup_G2 hK
   rcases hc.le_iff.1 (Subgroup.le_normalizer (H := Pmin K i)) with h | h
   · exfalso
     have hn : (Pmin K i).Normal := Subgroup.normalizer_eq_top_iff.1 h

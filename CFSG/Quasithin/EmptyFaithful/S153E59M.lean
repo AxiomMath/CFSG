@@ -49,7 +49,7 @@ theorem rho_transv_E (c : Chain15358 cx N₁ N₂ g s y t₁) {x : G} (hx : x �
     (quasithinOmegaOneCenter T) ⟨x, hxN⟩ with hxt
   have e1 : ((conjAct (tildeOf (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y)) ⟨xt, hxE⟩
       ⟨w, hw⟩ : ↥(tildeOf (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y))) : GT T) =
-        xt * (w : GT T) * xt⁻¹ := conjAct_apply_coe' _ _ _
+        xt * (w : GT T) * xt⁻¹ := AutOn.coe_conjAct_apply _ _ _
   have key' : ((conjAct (tildeOf (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y)) ⟨xt, hxE⟩
       ⟨w, hw⟩ : ↥(tildeOf (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y))) : GT T) *
         (w : GT T)⁻¹ ∈ tildeOf (quasithinOmegaOneCenter T) (V0gp153 T Mc M V₁ N₁) := key
@@ -79,7 +79,7 @@ theorem rho_axis_fix (c : Chain15358 cx N₁ N₂ g s y t₁) {x : G} (hx : x �
   have e1 : ((conjAct (tildeOf (quasithinOmegaOneCenter T) (conjSubgroup (Egp153 T M V₁ Mc y) t₁))
       ⟨xt, hxE⟩ ⟨w, hwEt⟩ : ↥(tildeOf (quasithinOmegaOneCenter T)
         (conjSubgroup (Egp153 T M V₁ Mc y) t₁))) : GT T) = xt * (w : GT T) * xt⁻¹ :=
-    conjAct_apply_coe' _ _ _
+    AutOn.coe_conjAct_apply _ _ _
   have h2 : ((conjAct (tildeOf (quasithinOmegaOneCenter T) (conjSubgroup (Egp153 T M V₁ Mc y) t₁))
       ⟨xt, hxE⟩ ⟨w, hwEt⟩ : ↥(tildeOf (quasithinOmegaOneCenter T)
         (conjSubgroup (Egp153 T M V₁ Mc y) t₁))) : GT T) = (w : GT T) :=
@@ -109,7 +109,7 @@ theorem rho_axis_comm (c : Chain15358 cx N₁ N₂ g s y t₁) {x : G} (hx : x �
   have e1 : ((conjAct (tildeOf (quasithinOmegaOneCenter T) (conjSubgroup (Egp153 T M V₁ Mc y) t₁))
       ⟨xt, hxE⟩ ⟨w, hw⟩ : ↥(tildeOf (quasithinOmegaOneCenter T)
         (conjSubgroup (Egp153 T M V₁ Mc y) t₁))) : GT T) = xt * (w : GT T) * xt⁻¹ :=
-    conjAct_apply_coe' _ _ _
+    AutOn.coe_conjAct_apply _ _ _
   have key' : ((conjAct (tildeOf (quasithinOmegaOneCenter T) (conjSubgroup (Egp153 T M V₁ Mc y) t₁))
       ⟨xt, hxE⟩ ⟨w, hw⟩ : ↥(tildeOf (quasithinOmegaOneCenter T)
         (conjSubgroup (Egp153 T M V₁ Mc y) t₁))) : GT T) * (w : GT T)⁻¹ ∈

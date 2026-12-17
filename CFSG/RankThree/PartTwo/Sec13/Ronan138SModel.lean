@@ -60,7 +60,7 @@ theorem actsPGL_of_mem (hπ : π = false → CFSG.LocalAnalysis.ComponentInitial
       ProjGenLinGroup (Fin 3) F) = ProjGenLinGroup.mk s) :
     ActsPGL ψ k s := by
   refine ⟨Subgroup.le_normalizer hk, Sec4.slPi_le_glPi hπ hs, fun z => ?_⟩
-  have h1 := Sec17.thetaQuotMulAut_normalizerMonoidHom_of_mem (K := K) ⟨k, hk⟩
+  have h1 := ON134.thetaQuotMulAut_of_mem (K := K) ⟨k, hk⟩
   rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, hψ]
 

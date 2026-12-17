@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item1115NotFieldProof
 import CFSG.RankThree.PartTwo.Sec11.Item1117ProofBasic
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1123Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,7 +48,7 @@ theorem a_mul_x_ne (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g) 
 theorem centralizer_x_le_B (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g) {y : G}
     (hyR : y ∈ R) (hyx : y * x = x * y) : y ∈ Subgroup.closure ({s, x} : Set G) := by
   have hrR := (Item1116Proof.mem_R h).1
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   exact centralizer_le_B (R := R)
     (Item1116Proof.exists_pow_eq_one_of_mem h hrR) (h.R_le_normalizer_V h45 hrR)
     (h.R_le_normalizer_V h45 haR) (Subgroup.subset_closure (by simp)) (closure_s_x_comm h)
@@ -56,7 +59,7 @@ theorem mem_V_of_pow_three_mem (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y
     {y : G} (hyR : y ∈ R) (hy3 : y ^ 3 ∈ Subgroup.closure ({s, x} : Set G)) :
     y ∈ Subgroup.closure ({s, x, a} : Set G) := by
   have hrR := (Item1116Proof.mem_R h).1
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have h1 := mem_sup_of_pow_three_mem_B (R := R)
     (Item1116Proof.exists_pow_eq_one_of_mem h hrR) (h.R_le_normalizer_V h45 hrR)
     h.a_not_mem_V (fun y hy => exists_r_zpow_mul h45 h hy) haR hyR hy3
@@ -75,7 +78,7 @@ theorem conj_x_cube_mem (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s 
   have huN := Item1115Proof.mem_normalizer_zpowers_x h45 h hu
   rw [← conj_pow]
   obtain ⟨m, hm⟩ :=
-    Subgroup.mem_zpowers_iff.mp (Item1119Proof.conj_mem_zpowers_of_mem_normalizer huN)
+    Subgroup.mem_zpowers_iff.mp (conj_mem_zpowers_of_mem_normalizer huN)
   have e : (x ^ m) ^ 3 = (x ^ 3) ^ m := by
     rw [← zpow_natCast (x ^ m) 3, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast x 3]
   rw [← hm, e]
@@ -109,7 +112,7 @@ theorem R_le_normalizer_V0 (h45 : Sec4.Item4_5) (h113 : Item113)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with hy | hy | hy <;> rw [hy]
   ·
-    refine mem_normalizer_closure_of_conj_mem fun w hw => ?_
+    refine w16l_mem_normalizer_closure_of_gen fun w hw => ?_
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
     rcases hw with hw | hw | hw <;> rw [hw]
     · exact (Subgroup.zpowers_le.mpr hsV0)
@@ -118,7 +121,7 @@ theorem R_le_normalizer_V0 (h45 : Sec4.Item4_5) (h113 : Item113)
     · exact hle ((Subgroup.mem_normalizer_iff.mp hr2 a).mp (Subgroup.subset_closure (by simp)))
     · exact hx3le (conj_x_cube_mem h45 h hrR)
   ·
-    refine mem_normalizer_closure_of_conj_mem fun w hw => ?_
+    refine w16l_mem_normalizer_closure_of_gen fun w hw => ?_
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
     rcases hw with hw | hw | hw <;> rw [hw]
     · have e : x * s * x⁻¹ = s := by
@@ -235,20 +238,10 @@ theorem mem_V1_iff {h113 : Item113} {h117 : Item117} {h : Sec11Data G A c L a R 
       ∀ w ∈ Subgroup.closure ({s, a, x ^ 3} : Set G), y * w * y⁻¹ * w⁻¹ ∈ Subgroup.zpowers d :=
   Iff.rfl
 
-theorem exists_mul_zpow_of_mem_P' (h : Sec11Data G A c L a R Y d x s r g) {y : G}
-    (hy : y ∈ sec11P R g) : ∃ u ∈ R, ∃ k : ℤ, y = u * g ^ k := by
-  have hle : Subgroup.zpowers g ≤ Subgroup.normalizer (R : Set G) :=
-    Subgroup.zpowers_le.mpr h.g_mem_normalizer
-  have hy' : y ∈ ((R ⊔ Subgroup.zpowers g : Subgroup G) : Set G) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hle] at hy'
-  obtain ⟨u, hu, w, hw, rfl⟩ := Set.mem_mul.mp hy'
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact ⟨u, hu, k, rfl⟩
-
 theorem V0_le_R (h : Sec11Data G A c L a R Y d x s r g) :
     Subgroup.closure ({s, a, x ^ 3} : Set G) ≤ R := by
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   rw [Subgroup.closure_le]
   intro z hz
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
@@ -277,7 +270,7 @@ theorem V_le_V1 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     (h : Sec11Data G A c L a R Y d x s r g) :
     Subgroup.closure ({s, x, a} : Set G) ≤ V1 h113 h117 h := by
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have hsa : s * a = a * s := item1115_of_mhoV h45 h113 h117 G A c L a R Y d x s r g h
   have hxz := (Item1119Proof.commutator_x_a_facts h45 h).1
   have hax3 : a * x ^ 3 = x ^ 3 * a := by
@@ -323,9 +316,6 @@ theorem conj_mem_V1 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     {p y : G} (hp : p ∈ sec11P R g) (hy : y ∈ V1 h113 h117 h) : p * y * p⁻¹ ∈ V1 h113 h117 h :=
   conj_mem_cenMod (P_le_normalizer_V0 h45 h113 h hgV0) hp hy
 
-theorem g_pow_three' (hbig : Sec11Big G A c L a R Y d x s r g) : g ^ 3 = 1 :=
-  hbig.orderOf_g ▸ pow_orderOf_eq_one g
-
 theorem twentySeven_dvd_orderOf_x (hbig : Sec11Big G A c L a R Y d x s r g) : 27 ∣ orderOf x := by
   have h := hbig.toSec11Data
   have hx : ∃ n : ℕ, x ^ 3 ^ n = 1 := Item1117Proof.x_pow_eq_one h
@@ -361,11 +351,11 @@ theorem V1_le_R (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     {y : G} (hy : y ∈ V1 h113 h117 hbig.toSec11Data) : y ∈ R := by
   have h := hbig.toSec11Data
   obtain ⟨hyP, hyV⟩ := hy
-  obtain ⟨u, huR, k, rfl⟩ := exists_mul_zpow_of_mem_P' h hyP
+  obtain ⟨u, huR, k, rfl⟩ := Item1121Proof.exists_mul_zpow_of_mem_P h hyP
   by_cases hk : (3 : ℤ) ∣ k
   · obtain ⟨q, rfl⟩ := hk
     have : g ^ (3 * q) = 1 := by
-      rw [zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, g_pow_three' hbig,
+      rw [zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, Item1121Proof.g_pow_three hbig,
         one_zpow]
     rw [this, mul_one]
     exact huR
@@ -398,7 +388,7 @@ theorem V1_le_R (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
       rw [e]
       exact Subgroup.zpow_mem _ hgk j
     have hgN : g ∈ Subgroup.normalizer (Subgroup.zpowers (x ^ 3) : Set G) :=
-      mem_of_zpow_mem_of_pow_three (g_pow_three' hbig) hk hgkN
+      mem_of_zpow_mem_of_pow_three (Item1121Proof.g_pow_three hbig) hk hgkN
     have hgx3 : g * x ^ 3 * g⁻¹ ∈ Subgroup.zpowers (x ^ 3) :=
       (Subgroup.mem_normalizer_iff.mp hgN (x ^ 3)).mp (Subgroup.mem_zpowers _)
     exact hCube (x ^ 3) (Subgroup.mem_zpowers _) (x_cube_pow_three_ne_one hbig)
@@ -409,7 +399,7 @@ theorem commutator_x_mem_M2 (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d 
     u * x * u⁻¹ * x⁻¹ ∈ M2 x := by
   have huN := Item1115Proof.mem_normalizer_zpowers_x h45 h huR
   have hp : u * x * u⁻¹ ∈ Subgroup.zpowers x :=
-    Item1119Proof.conj_mem_zpowers_of_mem_normalizer huN
+    conj_mem_zpowers_of_mem_normalizer huN
   have hz : u * x * u⁻¹ * x⁻¹ ∈ Subgroup.zpowers x :=
     Subgroup.mul_mem _ hp (Subgroup.inv_mem _ (Subgroup.mem_zpowers x))
   have hcomm : Commute (u * x * u⁻¹) x⁻¹ := by

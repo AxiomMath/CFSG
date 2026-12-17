@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Step7Q
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73U3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -43,7 +44,7 @@ theorem S7Config.pPrimeCore_le_Q (hI : S7Inputs) (h : S7Config G z L) :
     rw [inv_inv] at h1
     exact mul_mem h1 ho
   exact ⟨⟨_, hcL⟩, mem_pPrimeCore_of_normal (fun m hm n hn => conj_mem_pPrimeCore_map
-    (h.hL.1 hm) hn) (odd_card_pPrimeCore_map _) hcL hcO, rfl⟩
+    (h.hL.1 hm) hn) (SolMax.SwapP2.ya_odd_card_core _) hcL hcO, rfl⟩
 
 theorem S7Config.conj_mem_Q' (hI : S7Inputs) (h : S7Config G z L) {x : G}
     (hx : x ∈ centralizer ({z} : Set G)) {q : G}
@@ -95,7 +96,7 @@ theorem S7Config.Q_eq (hI : S7Inputs) (h : S7Config G z L) :
         (fun q hq => by
           have h1 := hQn m⁻¹ (inv_mem hm) q hq
           rwa [inv_inv] at h1)) hn
-    exact ⟨⟨k, hkH⟩, mem_pPrimeCore_of_normal hnorm (odd_card_pPrimeCore_map Q) hkH hk, rfl⟩
+    exact ⟨⟨k, hkH⟩, mem_pPrimeCore_of_normal hnorm (SolMax.SwapP2.ya_odd_card_core Q) hkH hk, rfl⟩
   intro q hq
   have hu : (⟨q, hq⟩ : ↥Q) ∈ (pPrimeCore 2 ↥Q : Set ↥Q) * (P : Set ↥Q) := by
     rw [hmul]
@@ -107,7 +108,7 @@ theorem S7Config.Q_eq (hI : S7Inputs) (h : S7Config G z L) :
     have h1 : (s : G) ∈ (P : Subgroup ↥Q).map Q.subtype := ⟨s, hs, rfl⟩
     rwa [hP, subgroupOf_map_subtype, inf_eq_left.mpr inf_le_right] at h1
   rw [← hqks]
-  exact mul_mem (mem_sup_left (hOQ _ ⟨k, hk, rfl⟩)) (mem_sup_right hsz)
+  exact mul_mem (Subgroup.mem_sup_left (hOQ _ ⟨k, hk, rfl⟩)) (Subgroup.mem_sup_right hsz)
 
 theorem S7Config.commutator_le (hI : S7Inputs) (h : S7Config G z L) :
     ⁅centralizer ({z} : Set G), centralizer ({z} : Set G)⁆ ≤
@@ -145,7 +146,7 @@ theorem S7Config.commutator_le (hI : S7Inputs) (h : S7Config G z L) :
   have hle : (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔
       zpowers z ≤ (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔ L :=
     sup_le_sup_left (zpowers_le.mpr h.hzL) _
-  have h4 := mul_mem (hle hcQ) (mem_sup_right hl)
+  have h4 := mul_mem (hle hcQ) (Subgroup.mem_sup_right hl)
   rwa [inv_mul_cancel_right] at h4
 
 theorem S7Config.inv_mul_conj_mem (hI : S7Inputs) (h : S7Config G z L) {S : Subgroup G}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveP
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_embedPerm {σ : Perm (Fin n)} (hσ : ∀ v ∉ D, σ v = v) :
     rw [Perm.mem_range_ofSubtype_iff]
     intro v hv
     by_contra hvD
-    exact (Perm.mem_support.mp hv) (hσ v hvD)
+    exact (Perm.mem_supportFinset_iff.mp hv) (hσ v hvD)
   obtain ⟨s, rfl⟩ := hmem
   obtain ⟨x, hx⟩ := (Equiv.permCongrHom (embedEquiv hD).symm).surjective s
   exact ⟨x, by rw [← hx]; rfl⟩
@@ -63,9 +64,6 @@ theorem perm4_fix : ∀ s : Perm (Fin 4), s * s = 1 → (∀ i, s i ≠ i) → �
 
 theorem perm4_sqrt : ∀ s : Perm (Fin 4), s * s = 1 → (∀ i, s i ≠ i) →
     ∃ w : Perm (Fin 4), w * w = s ∧ Perm.sign w = -1 := by decide
-
-theorem perm3_conj : ∀ p z : Perm (Fin 3), z * z * z = 1 →
-    p * z * p⁻¹ = z ∨ p * z * p⁻¹ = z⁻¹ := by decide
 
 theorem perm3_conj_odd : ∀ p z : Perm (Fin 3), z * z * z = 1 → Perm.sign p = -1 →
     p * z * p⁻¹ = z⁻¹ := by decide
@@ -86,16 +84,16 @@ theorem gcd_dvd_three {m j : ℕ} (hm : Odd m) : Nat.gcd m (3 * 2 ^ j) ∣ 3 := 
       (Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hm))
   exact h2.dvd_of_dvd_mul_right (Nat.gcd_dvd_right _ _)
 
-theorem fixes_of_odd_commute {σ ζ : Perm (Fin n)} (hσ2 : σ * σ = 1) (hσ4 : σ.support.card = 4)
-    (hζσ : ζ * σ = σ * ζ) (hζ : Odd (orderOf ζ)) : ∀ v ∈ σ.support, ζ v = v := by
+theorem fixes_of_odd_commute {σ ζ : Perm (Fin n)} (hσ2 : σ * σ = 1) (hσ4 : σ.supportFinset.card = 4)
+    (hζσ : ζ * σ = σ * ζ) (hζ : Odd (orderOf ζ)) : ∀ v ∈ σ.supportFinset, ζ v = v := by
   classical
   obtain ⟨ζD, ζF, hsplit, hζD, hζF, -, -⟩ :=
-    exists_split σ.support (apply_mem_support_iff_of_commute hζσ)
-  have hσD : ∀ v ∉ σ.support, σ v = v := fun v hv => Perm.notMem_support.mp hv
-  have hdisj : ∀ {f g : Perm (Fin n)}, (∀ v ∉ σ.support, f v = v) →
-      (∀ v ∈ σ.support, g v = v) → f * g = g * f := fun {f g} hf hg =>
+    exists_split σ.supportFinset (mem_support_iff_of_comm hζσ)
+  have hσD : ∀ v ∉ σ.supportFinset, σ v = v := fun v hv => Perm.notMem_supportFinset_iff.mp hv
+  have hdisj : ∀ {f g : Perm (Fin n)}, (∀ v ∉ σ.supportFinset, f v = v) →
+      (∀ v ∈ σ.supportFinset, g v = v) → f * g = g * f := fun {f g} hf hg =>
     (Perm.Disjoint.commute fun v => by
-      by_cases hv : v ∈ σ.support
+      by_cases hv : v ∈ σ.supportFinset
       · exact Or.inr (hg v hv)
       · exact Or.inl (hf v hv)).eq
   have hFσ : ζF * σ = σ * ζF := (hdisj hσD hζF).symm
@@ -111,7 +109,7 @@ theorem fixes_of_odd_commute {σ ζ : Perm (Fin n)} (hσ2 : σ * σ = 1) (hσ4 :
     have h1 : (ζD * ζF) ^ orderOf ζ = 1 := by rw [← hsplit]; exact pow_orderOf_eq_one ζ
     rw [(show Commute ζD ζF from hdisj hζD hζF).mul_pow] at h1
     refine Equiv.ext fun v => ?_
-    by_cases hv : v ∈ σ.support
+    by_cases hv : v ∈ σ.supportFinset
     · have h2 := congrArg (fun f : Perm (Fin n) => f v) h1
       simp only [Perm.mul_apply, Perm.one_apply] at h2
       rw [Perm.pow_apply_eq_self_of_apply_eq_self (hζF v hv)] at h2
@@ -125,7 +123,7 @@ theorem fixes_of_odd_commute {σ ζ : Perm (Fin n)} (hσ2 : σ * σ = 1) (hσ4 :
   have hsfix : ∀ i, s i ≠ i := ne_of_embedPerm hσ4 (by
     intro v hv
     rw [hs]
-    exact Perm.mem_support.mp hv)
+    exact Perm.mem_supportFinset_iff.mp hv)
   have hxs : x * s = s * x := embedPerm_injective hσ4 (by rw [map_mul, map_mul, hs, hx, hDσ])
   have hxm : x ^ orderOf ζ = 1 := embedPerm_injective hσ4 (by rw [map_pow, hx, hDm, map_one])
   have hx3 : x ^ 3 = 1 := pow_three_of_dvd hxm (pow_card_perm_fin 4 x)
@@ -173,7 +171,7 @@ theorem conj_eq_or_eq_inv {F : Finset (Fin n)} (hF : F.card = 3) {π ζ : Perm (
   have hpz : π * ζ * π⁻¹ = embedPerm hF (p * z * p⁻¹) := by
     rw [hconj πF hπF hπFeq, map_mul, map_mul, map_inv, hp, hz]
   refine ⟨?_, fun ρF hρF hρFeq hsign => ?_⟩
-  · rcases perm3_conj p z hz3 with h | h
+  · rcases Quasithin.F53.Stellmacher.S42Gt.perm_three_conj p z hz3 with h | h
     · left
       rw [hpz, h, hz]
     · right
@@ -184,28 +182,28 @@ theorem conj_eq_or_eq_inv {F : Finset (Fin n)} (hF : F.card = 3) {π ζ : Perm (
       rw [hconj ρF hρF hρFeq, map_mul, map_mul, map_inv, hq, hz]
     rw [hqz, perm3_conj_odd q z hz3 hqs, map_inv, hz]
 
-theorem exists_sqrt {σ : Perm (Fin n)} (hσ2 : σ * σ = 1) (hσ4 : σ.support.card = 4)
-    (hF : 2 ≤ σ.supportᶜ.card) :
+theorem exists_sqrt {σ : Perm (Fin n)} (hσ2 : σ * σ = 1) (hσ4 : σ.supportFinset.card = 4)
+    (hF : 2 ≤ σ.supportFinsetᶜ.card) :
     ∃ w : Perm (Fin n), Perm.sign w = 1 ∧ w * w = σ ∧
-      ∃ wF : Perm (Fin n), (∀ v ∉ σ.supportᶜ, wF v = v) ∧ (∀ v ∈ σ.supportᶜ, wF v = w v) ∧
+      ∃ wF : Perm (Fin n), (∀ v ∉ σ.supportFinsetᶜ, wF v = v) ∧ (∀ v ∈ σ.supportFinsetᶜ, wF v = w v) ∧
         Perm.sign wF = -1 := by
   classical
-  have hσD : ∀ v ∉ σ.support, σ v = v := fun v hv => Perm.notMem_support.mp hv
+  have hσD : ∀ v ∉ σ.supportFinset, σ v = v := fun v hv => Perm.notMem_supportFinset_iff.mp hv
   obtain ⟨s, hs⟩ := exists_embedPerm hσ4 hσD
   have hs2 : s * s = 1 := embedPerm_injective hσ4 (by rw [map_mul, hs, hσ2, map_one])
   have hsfix : ∀ i, s i ≠ i := ne_of_embedPerm hσ4 (by
     intro v hv
     rw [hs]
-    exact Perm.mem_support.mp hv)
+    exact Perm.mem_supportFinset_iff.mp hv)
   obtain ⟨w₄, hw₄, hw₄s⟩ := perm4_sqrt s hs2 hsfix
   set wD := embedPerm hσ4 w₄ with hwDdef
   have hwD2 : wD * wD = σ := by rw [hwDdef, ← map_mul, hw₄, hs]
-  have hwDsupp : ∀ v ∉ σ.support, wD v = v := fun v hv => embedPerm_apply_of_notMem hσ4 w₄ hv
+  have hwDsupp : ∀ v ∉ σ.supportFinset, wD v = v := fun v hv => embedPerm_apply_of_notMem hσ4 w₄ hv
   have hwDsign : Perm.sign wD = -1 := by rw [hwDdef, sign_embedPerm, hw₄s]
-  obtain ⟨f₁, hf₁, f₂, hf₂, hf₁₂⟩ : ∃ f₁ ∈ σ.supportᶜ, ∃ f₂ ∈ σ.supportᶜ, f₁ ≠ f₂ :=
+  obtain ⟨f₁, hf₁, f₂, hf₂, hf₁₂⟩ : ∃ f₁ ∈ σ.supportFinsetᶜ, ∃ f₂ ∈ σ.supportFinsetᶜ, f₁ ≠ f₂ :=
     Finset.one_lt_card.mp (by omega)
   set wF := swap f₁ f₂ with hwFdef
-  have hwFsupp : ∀ v ∉ σ.supportᶜ, wF v = v := by
+  have hwFsupp : ∀ v ∉ σ.supportFinsetᶜ, wF v = v := by
     intro v hv
     rw [hwFdef]
     refine swap_apply_of_ne_of_ne ?_ ?_
@@ -215,7 +213,7 @@ theorem exists_sqrt {σ : Perm (Fin n)} (hσ2 : σ * σ = 1) (hσ4 : σ.support.
       exact hv hf₂
   have hwFsign : Perm.sign wF = -1 := Perm.sign_swap hf₁₂
   have hcomm : wD * wF = wF * wD := (Perm.Disjoint.commute fun v => by
-    by_cases hv : v ∈ σ.support
+    by_cases hv : v ∈ σ.supportFinset
     · right
       exact hwFsupp v (by rw [Finset.mem_compl]; exact not_not.mpr hv)
     · left

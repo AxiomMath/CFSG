@@ -76,3 +76,19 @@ open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven
       (x : G ⧸ N) ∈ Subgroup.normalizer (L : Set (G ⧸ N))
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.CoprimeSemisimpleOrbit
+
+public theorem coordSubgroup_normal {I : Type} [DecidableEq I] (T : I → Type) [∀ i, Group (T i)]
+    (i : I) : (coordSubgroup T i).Normal :=
+  ⟨fun n hn g => by
+    obtain ⟨s, rfl⟩ := hn
+    refine ⟨g i * s * (g i)⁻¹, funext fun j => ?_⟩
+    by_cases hj : j = i
+    · subst hj
+      simp
+    · simp [Pi.mulSingle_eq_of_ne hj]⟩
+
+end CFSG.RankThree.PartOne.CoprimeSemisimpleOrbit

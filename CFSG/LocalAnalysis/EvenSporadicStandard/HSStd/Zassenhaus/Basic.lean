@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,11 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_zpowers_of_commute {a t : G} (h : a * t = t * a) :
-    a ∈ normalizer ((zpowers t : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  simp [MulAut.conj_apply, h]
 
 theorem forall_conj_mul_of_conj_mul {L E : Subgroup G} {t z m : G}
     (htL : ∀ l ∈ L, l * t = t * l) (hEL : E ≤ L)
@@ -28,7 +25,7 @@ theorem forall_conj_mul_of_conj_mul {L E : Subgroup G} {t z m : G}
   obtain ⟨a, ⟨haN, haL⟩, hae⟩ := htrans e he he1
   have hat : a * t = t * a := htL a haL
   refine ⟨a * m, mul_mem (inf_normalizer_le_normalizer_sup _ _
-    ⟨mem_normalizer_zpowers_of_commute hat, haN⟩) hm, ?_⟩
+    ⟨normalizer_zpowers_of_commute hat, haN⟩) hm, ?_⟩
   have h1 : a * m * t * (a * m)⁻¹ = a * (m * t * m⁻¹) * a⁻¹ := by group
   have h2 : a * t * a⁻¹ = t := by rw [hat, mul_inv_cancel_right]
   rw [h1, hmt]
@@ -62,14 +59,6 @@ theorem commutator_sup_zpowers_le {L : Subgroup G} {t : G}
     group
   rw [key, commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hl hl') (inv_mem hl)) (inv_mem hl')
-
-theorem eq_of_mem_zpowers_of_ne_one {z x : G} (hz2 : orderOf z = 2) (hx : x ∈ zpowers z)
-    (hx1 : x ≠ 1) : x = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, hz2] at hx1 ⊢
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h0
-  · simp [h0] at hx1
-  · simp [h0]
 
 theorem conj_eq_self_of_normalizer [Finite G] {L S : Subgroup G} {t z n : G}
     (htL : t ∈ centralizer (L : Set G)) (hSle : S ≤ L ⊔ zpowers t) (htS : t ∈ S)

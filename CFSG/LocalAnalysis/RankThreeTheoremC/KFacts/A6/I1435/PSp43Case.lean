@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435.PSp43Centralizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435.Common
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435
 
 open Subgroup CFSG.Open CFSG.GH74.Exceptional
 
-theorem card_centralizer_conj {G : Type*} [Group G] (h a : G) :
-    Nat.card (centralizer ({h * a * h⁻¹} : Set G)) = Nat.card (centralizer ({a} : Set G)) := by
-  refine Nat.card_congr ((MulAut.conj h⁻¹).toEquiv.subtypeEquiv fun y => ?_)
-  simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply, inv_inv,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro H
-    calc h⁻¹ * y * h * a = h⁻¹ * (y * (h * a * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * a * h⁻¹) * y) * h := by rw [H]
-      _ = a * (h⁻¹ * y * h) := by group
-  · intro H
-    calc y * (h * a * h⁻¹) = h * ((h⁻¹ * y * h) * a) * h⁻¹ := by group
-      _ = h * (a * (h⁻¹ * y * h)) * h⁻¹ := by rw [H]
-      _ = h * a * h⁻¹ * y := by group
-
 section Case
 
 variable {X : Type} [Group X] [Finite X]
@@ -34,7 +20,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem sylow_psp43_W3 {K : Subgroup X} {P : Sylow 3 X} (e : ↥(P : Subgroup X) ≃* W3)
     (ψ : ↥K ≃* PSp43) (Q : Sylow 3 PSp43) : Nonempty (↥(Q : Subgroup PSp43) ≃* W3) := by
   have hQ : Nat.card (Q : Subgroup PSp43) = 81 :=
-    card_sylow_three (m := 320) (by rw [card_PSp43]) (by norm_num) Q
+    card_sylow_three (m := 320) (by rw [LieType.Multipliers.U42.card_PSp43]) (by norm_num) Q
   set H₁ : Subgroup ↥K := (Q : Subgroup PSp43).map ψ.symm.toMonoidHom
   set H : Subgroup X := H₁.map K.subtype
   have hHc : Nat.card H = 81 := by
@@ -55,7 +41,7 @@ theorem psp43_case {K : Subgroup X} (hKn : K.Normal) {P : Sylow 3 X}
     x ∈ K ∧ Nat.card ↥(K ⊓ centralizer ({x} : Set X)) = 108 := by
   set E := Open.thompsonSubgroup (P : Subgroup X) with hE
   have hK3 : 3 ∣ Nat.card K := by
-    rw [Nat.card_congr ψ.toEquiv, card_PSp43]
+    rw [Nat.card_congr ψ.toEquiv, LieType.Multipliers.U42.card_PSp43]
     norm_num
   have hEK : E ≤ K := thompson_le_of_three_dvd hKn e hd1 hK3
   have hxK : x ∈ K := hEK hxJ
@@ -90,7 +76,7 @@ theorem psp43_case {K : Subgroup X} (hKn : K.Normal) {P : Sylow 3 X}
   · rw [card_inf_centralizer_eq ψ' hxK, ← hs]
     have hconj := levPSp_conj (aTab (code (Multiplicative.toAdd s))) s
     rw [aniso_check _ ha] at hconj
-    rw [← card_centralizer_conj (levPSp (aTab (code (Multiplicative.toAdd s)))) (uPSp s), hconj,
+    rw [← natCard_centralizer_conj (levPSp (aTab (code (Multiplicative.toAdd s)))) (uPSp s), hconj,
       card_centralizer_uPSp]
   · exfalso
     set c := code (Multiplicative.toAdd s)

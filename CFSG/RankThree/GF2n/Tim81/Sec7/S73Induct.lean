@@ -6,6 +6,7 @@ import CFSG.Assembly.SectionInduction
 import CFSG.RankThree.GF2n.Tim81.Sec7.S73Delta
 import CFSG.RankThree.GF2n.Tim81.Sec7.S73Holt
 import CFSG.RankThree.GF2n.Tim81.Sec7.S73Split
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -50,8 +51,8 @@ theorem EpsIn.not_weaklyClosedIn_barY (hE : EpsIn M V h) :
   rw [← barY_conj h hcY hE.le_yOf] at hle
   have hN : QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h)) ⟨c, hcY⟩ ∈ barY h (rOf M h) := by
     rw [← hE.normalizer_barY]
-    exact conjSubgroup_eq_self_iff.mp (hwc _ hle)
-  exact hcV (conjSubgroup_eq_self_iff.mpr
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hwc _ hle)
+  exact hcV (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
     (hE.root.le_normalizer (hE.mem_rOf_of_bar_mem hcY hN).1))
 
 theorem EpsIn.isHMember_barY (hE : EpsIn M V h) {P : Subgroup G}
@@ -70,7 +71,7 @@ theorem EpsIn.isHMember_barY (hE : EpsIn M V h) {P : Subgroup G}
     rw [hle, Subgroup.card_bot] at hcard
     exact hO₂ (Subgroup.eq_bot_of_card_eq _ hcard.symm)
   · intro hle
-    obtain ⟨c, hcH, hcM⟩ := IsConcreteLE.not_le_iff_exists.mp hH₀M
+    obtain ⟨c, hcH, hcM⟩ := not_le_iff_exists_mem_notMem.mp hH₀M
     have hc' : QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h)) ⟨c, hH₀Y hcH⟩ ∈ barY h H₀ :=
       ⟨⟨c, hH₀Y hcH⟩, Subgroup.mem_subgroupOf.mpr hcH, rfl⟩
     exact hcM (hE.mem_rOf_of_bar_mem (hH₀Y hcH) (hle hc')).1
@@ -84,7 +85,7 @@ theorem card_yBar_lt {t : G} (ht : t * h * t⁻¹ = h⁻¹) (hh : h * h ≠ 1) :
     have hinv : h⁻¹ = h := by rw [← ht, ← hc, mul_inv_cancel_right]
     calc h * h = h * h⁻¹ := by rw [hinv]
       _ = 1 := mul_inv_cancel h
-  exact CFSG.Assembly.card_section_lt (K := yOf h)
+  exact card_section_lt (K := yOf h)
     (fun htop => htY (by rw [htop]; exact Subgroup.mem_top t)) (pPrimeCore 2 ↥(yOf h))
 
 theorem Sec7Hyp.unitaryConclusion_barY (hS : Sec7Hyp M V n f) (hT : Theorem1Below (Nat.card G))

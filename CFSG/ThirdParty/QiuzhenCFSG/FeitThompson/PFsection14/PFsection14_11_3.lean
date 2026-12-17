@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_11_2
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_10
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 namespace CFSG
 end CFSG
@@ -285,7 +288,7 @@ public theorem section14_pf39_pf35_data_of_sigma
           hisom _ _ (hω.is_class i j) (hω.is_class i j)
         _ = 1 := by
           simpa using hω.orthonormal (i, j) (i, j)
-    exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirtG hself
+    exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
   · change σ (ωFin ⟨0, hqpos⟩ ⟨0, hppos⟩) =
       Section1.principalCharacter G
     rw [hω.principal]
@@ -402,111 +405,6 @@ public theorem section14_pf39_structured_b_from_pf35_data
     W1 W2 W (Fin q) (Fin p) ⟨0, hqpos⟩ ⟨0, hppos⟩
     ωFin χ h31 hω horth hsigned h00 hInd hroot
 
-public theorem section14_pf39_cyclotomic_model_of_mem_cyclotomicOrder
-    {c b : ℕ} (hn : c * b ≠ 0) {η z : ℂ}
-    (hη : IsPrimitiveRoot η (c * b))
-    (hz : z ∈ Theory.Character.cyclotomicOrder η) :
-    ∃ ι : Section1.CyclotomicABField c b →ₐ[ℚ] ℂ,
-    ∃ P : Polynomial ℤ,
-    ∃ x : Section1.CyclotomicABField c b,
-      z = ι x ∧
-        x = Polynomial.eval₂ (Int.castRingHom (Section1.CyclotomicABField c b))
-          (Section1.cyclotomicABRoot c b hn) P ∧
-        ι (Section1.cyclotomicABRoot c b hn) = η := by
-  let : NeZero (c * b) := ⟨hn⟩
-  let K := Section1.CyclotomicABField c b
-  let ζ : K := Section1.cyclotomicABRoot c b hn
-  have hζ : IsPrimitiveRoot ζ (c * b) := by
-    dsimp [ζ, Section1.cyclotomicABRoot, K, Section1.CyclotomicABField]
-    exact IsCyclotomicExtension.zeta_spec (c * b) ℚ (CyclotomicField (c * b) ℚ)
-  have hirr : Irreducible (Polynomial.cyclotomic (c * b) ℚ) :=
-    Polynomial.cyclotomic.irreducible_rat (NeZero.pos (c * b))
-  let ηroot : primitiveRoots (c * b) ℂ := ⟨η, by
-    rw [mem_primitiveRoots (NeZero.pos (c * b))]
-    exact hη⟩
-  let ι : K →ₐ[ℚ] ℂ := (hζ.embeddingsEquivPrimitiveRoots ℂ hirr).symm ηroot
-  have hιζ : ι ζ = η := by
-    change ((hζ.embeddingsEquivPrimitiveRoots ℂ hirr) ι : ℂ) = η
-    simp [ι, ηroot]
-  rcases Theory.Character.mem_cyclotomicOrder_iff_exists_intPolynomial_eval.mp hz with ⟨P, hP⟩
-  let x : K := Polynomial.eval₂ (Int.castRingHom K) ζ P
-  refine ⟨ι, P, x, ?_, ?_, ?_⟩
-  · rw [← hP]
-    change Polynomial.eval₂ (Int.castRingHom ℂ) η P = ι x
-    rw [← hιζ]
-    dsimp [x]
-    exact (Polynomial.ringHom_eval₂_intCastRingHom P ι.toRingHom ζ).symm
-  · rfl
-  · exact hιζ
-
-public theorem section14_pf39_complex_eval_of_cyclotomicAB_aut
-    {c b : ℕ} (hn : c * b ≠ 0)
-    (ι : Section1.CyclotomicABField c b →ₐ[ℚ] ℂ)
-    (P : Polynomial ℤ)
-    (v : Gal((Section1.CyclotomicABField c b)/ℚ)) :
-    ι (v (Polynomial.eval₂ (Int.castRingHom (Section1.CyclotomicABField c b))
-      (Section1.cyclotomicABRoot c b hn) P)) =
-      Polynomial.eval₂ (Int.castRingHom ℂ)
-        (ι (v (Section1.cyclotomicABRoot c b hn))) P := by
-  let K := Section1.CyclotomicABField c b
-  let ζ : K := Section1.cyclotomicABRoot c b hn
-  change ι (v (Polynomial.eval₂ (Int.castRingHom K) ζ P)) =
-    Polynomial.eval₂ (Int.castRingHom ℂ) (ι (v ζ)) P
-  have hvEval :
-      v (Polynomial.eval₂ (Int.castRingHom K) ζ P) =
-        Polynomial.eval₂ (Int.castRingHom K) (v ζ) P :=
-    Polynomial.ringHom_eval₂_intCastRingHom P v.toRingEquiv.toRingHom ζ
-  rw [hvEval]
-  exact Polynomial.ringHom_eval₂_intCastRingHom P ι.toRingHom (v ζ)
-
-public theorem section14_pf39_fixed_intPolynomial_of_complex_eval_fixed
-    {c b : ℕ} (hn : c * b ≠ 0)
-    (ι : Section1.CyclotomicABField c b →ₐ[ℚ] ℂ)
-    (P : Polynomial ℤ)
-    (v : Gal((Section1.CyclotomicABField c b)/ℚ))
-    (hfixed :
-      Polynomial.eval₂ (Int.castRingHom ℂ)
-        (ι (v (Section1.cyclotomicABRoot c b hn))) P =
-      Polynomial.eval₂ (Int.castRingHom ℂ)
-        (ι (Section1.cyclotomicABRoot c b hn)) P) :
-    v (Polynomial.eval₂ (Int.castRingHom (Section1.CyclotomicABField c b))
-        (Section1.cyclotomicABRoot c b hn) P) =
-      Polynomial.eval₂ (Int.castRingHom (Section1.CyclotomicABField c b))
-        (Section1.cyclotomicABRoot c b hn) P := by
-  apply ι.injective
-  change ι (v (Polynomial.eval₂ (Int.castRingHom (Section1.CyclotomicABField c b))
-      (Section1.cyclotomicABRoot c b hn) P)) =
-    ι (Polynomial.eval₂ (Int.castRingHom (Section1.CyclotomicABField c b))
-      (Section1.cyclotomicABRoot c b hn) P)
-  rw [section14_pf39_complex_eval_of_cyclotomicAB_aut hn ι P v]
-  exact hfixed.trans
-    (Polynomial.ringHom_eval₂_intCastRingHom P ι.toRingHom
-      (Section1.cyclotomicABRoot c b hn)).symm
-
-public theorem section14_pf39_complex_image_aut_root_eq_pow
-    {c b : ℕ} (hn : c * b ≠ 0)
-    (ι : Section1.CyclotomicABField c b →ₐ[ℚ] ℂ)
-    (v : Gal((Section1.CyclotomicABField c b)/ℚ)) :
-    ∃ e : ℕ, e.Coprime (c * b) ∧
-      ι (v (Section1.cyclotomicABRoot c b hn)) =
-        ι (Section1.cyclotomicABRoot c b hn) ^ e := by
-  let : NeZero (c * b) := ⟨hn⟩
-  let K := Section1.CyclotomicABField c b
-  let ζ : K := Section1.cyclotomicABRoot c b hn
-  let u : (ZMod (c * b))ˣ :=
-    IsCyclotomicExtension.Rat.galEquivZMod (c * b) K v
-  let e : ℕ := (u : ZMod (c * b)).val
-  have hecop : e.Coprime (c * b) := by
-    simpa [e] using ZMod.val_coe_unit_coprime u
-  have hζ : IsPrimitiveRoot ζ (c * b) := by
-    dsimp [ζ, Section1.cyclotomicABRoot, K, Section1.CyclotomicABField]
-    exact IsCyclotomicExtension.zeta_spec (c * b) ℚ (CyclotomicField (c * b) ℚ)
-  have hvζ : v ζ = ζ ^ e := by
-    rw [IsCyclotomicExtension.Rat.galEquivZMod_apply_of_pow_eq (c * b) K v hζ.pow_eq_one]
-  refine ⟨e, hecop, ?_⟩
-  rw [hvζ]
-  exact map_pow ι ζ e
-
 public theorem section14_pf39_fixed_cyclotomic_model_from_structured_b
     {G : Type u} [Group G] [Finite G]
     {W1 W2 W : Subgroup G}
@@ -561,16 +459,16 @@ public theorem section14_pf39_fixed_cyclotomic_model_from_structured_b
   -- fixed, build the `ℚ_b` value model and prove it is fixed by extending
   -- each `ℚ_b` automorphism to `ℚ_{cb}` via PF `(1.9.a)`.
   refine ⟨c, b, hn, ?_⟩
-  rcases section14_pf39_cyclotomic_model_of_mem_cyclotomicOrder hn hη hz with
+  rcases CFSG.Section3.pf39_cyclotomic_model_of_mem_cyclotomicOrder hn hη hz with
     ⟨ι, P, x, hvalue, hx, hιζ⟩
   refine ⟨ι, x, hvalue, ?_⟩
   intro v
   rw [hx]
-  refine section14_pf39_fixed_intPolynomial_of_complex_eval_fixed hn ι P v ?_
-  rcases section14_pf39_complex_image_aut_root_eq_pow hn ι v with ⟨e, hecop, hvroot⟩
+  refine CFSG.Section3.pf39_fixed_intPolynomial_of_complex_eval_fixed hn ι P v ?_
+  rcases CFSG.Section3.pf39_complex_image_aut_root_eq_pow hn ι v with ⟨e, hecop, hvroot⟩
   rw [hvroot]
   rw [hιζ]
-  obtain ⟨τ, hτroot⟩ := Section5.complex_galois_aut_pow_on_roots hecop
+  obtain ⟨τ, hτroot⟩ := CFSG.Section1.complex_galois_aut_pow_on_roots hecop
   have hecopG : e.Coprime (Nat.card G) := by
     simpa [Nat.card_eq_fintype_card, hcardF] using hecop
   have hτrootNat : ∀ z : ℂ, z ^ Nat.card G = 1 → τ z = z ^ e := by
@@ -768,7 +666,7 @@ public theorem section14_pf39_package_of_etaData
   have hroot : ∀ {c b e : ℕ}, e.Coprime (c * b) →
       ∃ τ : Gal(ℂ/ℚ), ∀ z : ℂ, z ^ (c * b) = 1 → τ z = z ^ e := by
     intro c b e he
-    exact Section5.complex_galois_aut_pow_on_roots he
+    exact CFSG.Section1.complex_galois_aut_pow_on_roots he
   have hrat : ∀ {ω' : Section1.ClassFunction W} {a : ℕ},
       Section1.IsIrreducibleCharacterOnGroup ω' →
         Section3.exactCharacterValueOrder ω' a →
@@ -973,7 +871,7 @@ public theorem section14_even_signed_sum_of_fixedPointFree_pairing
     by_cases hsempty : s = ∅
     · subst hsempty
       refine ⟨0, by simp⟩
-    · rcases Finset.nonempty_iff_ne_empty.mpr hsempty with ⟨x, hx⟩
+    · rcases Finset.ne_empty_iff_nonempty.mp hsempty with ⟨x, hx⟩
       let y := pair x
       have hy : y ∈ s := hmem x hx
       have hyx : y ≠ x := hne x hx
@@ -1206,10 +1104,10 @@ public theorem section14_omegaConjugateIndexData_of_notation
           ω ij.1 ij.2 =
               Section1.conjugateCharacter
                 (Section1.conjugateCharacter (ω ij.1 ij.2)) := by
-                exact (Section12.conjugateCharacter_involutive (ω ij.1 ij.2)).symm
+                exact (Section6.theorem_6_6_conjugateCharacter_involutive (ω ij.1 ij.2)).symm
           _ = Section1.conjugateCharacter (Section1.principalCharacter W) := by
                 rw [hconj_principal]
-          _ = Section1.principalCharacter W := Section12.conjugateCharacter_principalCharacter
+          _ = Section1.principalCharacter W := Section1.conjugateCharacter_principalCharacter
       have hij_base : ij = base := by
         rcases hω.pairwise_eq (hprincipal.trans hbase_eq.symm) with ⟨hi, hj⟩
         exact Prod.ext hi hj
@@ -1225,7 +1123,7 @@ public theorem section14_omegaConjugateIndexData_of_notation
         _ = Section1.conjugateCharacter
               (Section1.conjugateCharacter (ω ij.1 ij.2)) := by
               rw [hpair_eq ij]
-        _ = ω ij.1 ij.2 := Section12.conjugateCharacter_involutive (ω ij.1 ij.2)
+        _ = ω ij.1 ij.2 := Section6.theorem_6_6_conjugateCharacter_involutive (ω ij.1 ij.2)
     rcases hω.pairwise_eq hdouble with ⟨hi, hj⟩
     exact Prod.ext hi hj
   · intro ij hij
@@ -1285,7 +1183,7 @@ public theorem section14_etaConjugateIndexData_of_etaData
   have hXsigned :
       Section3.IsSignedIrreducibleCharacter
         (Section1.conjugateCharacter (η ij.1 ij.2)) :=
-    section14_signedIrreducible_conjugateCharacter hηsigned
+    Section5.isSignedIrreducibleCharacter_conjugateCharacter_pf59 hηsigned
   have hpair_irr :
       Section1.IsIrreducibleCharacterOnGroup
         (ωFin (pair ij).1 (pair ij).2) :=
@@ -1349,7 +1247,7 @@ public theorem section14_eta_conjugate_entry_of_etaData
           (W := W) (W1 := W1) (W2 := W2) (heta := heta) hi hj g
     refine ⟨i, j, ?_⟩
     rw [hηprincipal]
-    exact Section12.conjugateCharacter_principalCharacter.symm
+    exact Section1.conjugateCharacter_principalCharacter.symm
 
 public theorem section14ConjugateEtaPairingData_of_indexData
     {G : Type u} [Group G] [Finite G] {Smax Tmax W W1 W2 : Subgroup G}
@@ -1702,7 +1600,7 @@ public theorem section14_natCard_eq_mul_of_section12InternalDirectProduct
     exact Subgroup.disjoint_def.mp hdisj hx.2 hx.1
   have hcard :
       Nat.card (W2 ⊔ W1 : Subgroup G) = Nat.card W2 * Nat.card W1 :=
-    appendixC_sup_natCard_eq_mul_of_inf_eq_bot_of_le_normalizer hW1norm hinf
+    inv_card_sup hW1norm hinf
   have hcard' :
       Nat.card (W1 ⊔ W2 : Subgroup G) = Nat.card W1 * Nat.card W2 := by
     simpa [sup_comm, mul_comm] using hcard
@@ -1945,7 +1843,7 @@ public theorem section14_typeP_centralizer_le_M_of_case_9_7_b_source
     ⟨hTI, hsharp_norm⟩
   have hxCentralizer : x ∈ Subgroup.centralizer ({a} : Set G) := by
     simpa [elementCentralizerIn] using hxcent.2
-  exact section14_centralizer_singleton_le_of_tiWithNormalizer_mem hXti
+  exact Section12.theorem_12_10_centralizer_le_of_tiWithNormalizer hXti
     ⟨haF, hane⟩ hane hxCentralizer
 
 public theorem section14_typeP_mem_decomposition_of_mem_M
@@ -2090,7 +1988,7 @@ public theorem section14_section12FrobeniusJoinWithKernel_of_quotientFrobenius_b
         (Subgroup.map e.toMonoidHom
           (Subgroup.map (QuotientGroup.mk' N) (U.subgroupOf S))) := by
     simpa [e, N, S] using
-      section14_isFrobeniusGroupWithKernelComplement_map_mulEquiv
+      Section8.theorem_8_18_isFrobeniusGroupWithKernelComplement_map_mulEquiv
         (e := e) hfrobQuot
   have hKmap :
       Subgroup.map e.toMonoidHom
@@ -2151,7 +2049,7 @@ public theorem section14_mem_conjugatesOfPuncturedSubgroup_of_typeP_coset_factor
     simpa [Section2.conjBy] using hz.symm
   have hcopW1D : Nat.Coprime (Nat.card W1) (Nat.card D) := by
     simpa [D] using
-      (Section9.typePDefinitionData_W1_card_coprime_ambientDerived_sec9
+      (Section8.theorem_8_13_typeP_W1_coprime_ambientDerived
         (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2)
         ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, hcompMW1, _hUleD, _hUnil,
           _hW1normU, hcompDU, _hMFnotCyc, _hM2le, _hFitEq, _hFitLeD,
@@ -2372,12 +2270,12 @@ public theorem section14_theorem_14_11_3_order_coprime_W_source_bridge
     section14_C_eq_bot_of_pf13_12_source hctx_full.1
   have hDbot : D = ⊥ :=
     section14_C_eq_bot_of_pf13_12_source
-      (section14_hypothesis_13_1_sourceData_swap hctx_full.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx_full.1)
   have hcopP : (orderOf g).Coprime p :=
     section14_coprime_typeP_Galois_core_source_bridge
       hprod hcaseS hCbot hnotW hnotP
   have hprodT : section12InternalDirectProduct W2 W1 W :=
-    Section13.section13_section12InternalDirectProduct_swap hprod
+    Section8.section12InternalDirectProduct_swap hprod
   have hcopQ : (orderOf g).Coprime q :=
     section14_coprime_typeP_Galois_core_source_bridge
       hprodT hcaseT hDbot hnotW hnotQ
@@ -2673,58 +2571,6 @@ public theorem section14_theorem_14_11_3_pointwise_inputs_from_G0_subgroup_trace
     ⟨n, hnOdd, hsum⟩
   exact ⟨hβzero, n, hnOdd, hsum⟩
 
-public theorem section14_theorem_14_11_3_pointwise_inputs_from_G0_components_source_bridge
-    {G : Type u} [Group G] [Finite G]
-    (Smax Tmax W W1 W2 P Q U C D L H : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (Lfam : Finset (Section1.ClassFunction L))
-    (RL : G → Subgroup G)
-    (τL τL₁ : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G)
-    (φ : Section1.ClassFunction L)
-    (μ01 : Section1.ClassFunction Smax)
-    (ν10 : Section1.ClassFunction Tmax)
-    (βS : Section1.ClassFunction Smax)
-    (βT : Section1.ClassFunction Tmax)
-    (βL : Section1.ClassFunction L)
-    (M K V : Subgroup G)
-    (Mfam : Finset (Section1.ClassFunction M))
-    (τM τM₁ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G)
-    (ψ βM : Section1.ClassFunction M)
-    (tildeAM : Set G)
-    (p q u v c d : ℕ)
-    (η : Fin q → Fin p → Section1.ClassFunction G)
-    (βMτ ψτ : Section1.ClassFunction G)
-    (ε : Fin q → Fin p → ℤ) :
-    hypothesis_14_context_data Smax Tmax W W1 W2 P Q U V C D
-        Sfam Tfam τS τT p q u v c d →
-      hypothesis_14_3_data Smax Tmax L H P Q U W1 W2 Lfam RL τL τL₁ φ μ01 ν10 βS βT βL →
-        hypothesis_14_10_data M K V Mfam τM τM₁ ψ βM →
-          Section10.section10TildeAData M K tildeAM →
-            section14EtaData Smax Tmax W W1 W2 p q η →
-            K ≠ V →
-              βMτ = τM βM →
-                ψτ = τM₁ ψ →
-                  (∀ i j, ε i j = 1 ∨ ε i j = -1) →
-                    ∀ g : G, g ∉ tildeAM →
-                      g ∉ conjugatesOfPuncturedSubgroup W →
-                      g ∉ conjugatesOfPuncturedSubgroup P →
-                      g ∉ conjugatesOfPuncturedSubgroup Q →
-                      βMτ g = 0 ∧
-                        ∃ n : ℤ, Odd n ∧
-                          ((∑ i : Fin q, ∑ j : Fin p,
-                            ((ε i j : ℂ) • η i j)) g) = (n : ℂ) := by
-  intro hctx h143 h1410 htilde heta hKV hβMτ hψτ hε g hnotTilde hnotW hnotP hnotQ
-  exact
-    section14_theorem_14_11_3_pointwise_inputs_from_G0_subgroup_traces_source_bridge
-      Smax Tmax W W1 W2 P Q U C D L H Sfam Tfam τS τT
-      Lfam RL τL τL₁ φ μ01 ν10 βS βT βL
-      M K V Mfam τM τM₁ ψ βM tildeAM p q u v c d η βMτ ψτ ε
-      hctx h143 h1410 htilde heta hKV hβMτ hψτ hε g hnotTilde
-      hnotW hnotP hnotQ
-
 public theorem section14_theorem_14_11_3_pointwise_inputs_source_bridge
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 P Q U C D L H : Subgroup G)
@@ -2769,7 +2615,7 @@ public theorem section14_theorem_14_11_3_pointwise_inputs_source_bridge
   rcases section14_not_mem_components_of_mem_G0 hg with
     ⟨hnotTilde, hnotW, hnotP, hnotQ⟩
   exact
-    section14_theorem_14_11_3_pointwise_inputs_from_G0_components_source_bridge
+    section14_theorem_14_11_3_pointwise_inputs_from_G0_subgroup_traces_source_bridge
       Smax Tmax W W1 W2 P Q U C D L H Sfam Tfam τS τT
       Lfam RL τL τL₁ φ μ01 ν10 βS βT βL
       M K V Mfam τM τM₁ ψ βM tildeAM p q u v c d η βMτ ψτ ε

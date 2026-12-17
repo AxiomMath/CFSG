@@ -101,7 +101,7 @@ theorem selfNormSylow_of_dihedral_five {K : Type*} [Group K] (e : K ≃* Dihedra
 
 theorem selfNormSylow_sz_zero : SelfNormSylow ↥(CFSG.Open.Sz 0) := by
   have hcard : Nat.card ↥(CFSG.Open.Sz 0) = 2 ^ 2 * 5 := by
-    rw [CFSG.Quasithin.card_sz_zero_eq_twenty]; norm_num
+    rw [CFSG.Quasithin.card_sz_zero]; norm_num
   exact selfNormSylow_of_card_two_pow_mul_prime Nat.prime_five (by norm_num) (by norm_num) hcard
     CFSG.Quasithin.pCore_two_sz_zero_eq_bot
 

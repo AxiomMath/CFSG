@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthLSp
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenVacMore
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestUnitaryCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -114,7 +115,7 @@ theorem largeEvenLabelAll_tvSC_orthTv (hin : GGOrthLTvSCRest) {p : ℕ} (hp : p.
     have hp2 : p ≠ 2 := by
       rcases hpq with h1 | h1
       · exact ne_two_of_dvd_two_pow_sub_one hn h1
-      · exact TableBU.ne_two_of_dvd_two_pow_add_one hn h1
+      · exact ne_two_of_dvd_two_pow_add_one hn h1
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_right (show ¬ (l = 2) by omega),
       ite_eq_right (show ¬ (l = 3) by omega)] at hQ ⊢
@@ -129,7 +130,7 @@ theorem largeEvenLabelAll_tvSC_orthTv (hin : GGOrthLTvSCRest) {p : ℕ} (hp : p.
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_right (show ¬ (3 = 2) by decide), ite_eq_left (show (3 = 3) from rfl)] at hQ ⊢
     obtain ⟨K, _, _, hK, hQ⟩ := hQ
-    have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+    have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
     have hp4 : ¬ p ∣ 4 := fun h4 => hp2 (by
       have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
       exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockPairSylowOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_common {G Index : Type*} [Group G] [Finite G] [Fintype Index]
   let otherImage := sylowImage (normalizers other) otherSylow
   let elementary := InvolutionGeneratedSubgroup.omega baseImage
   have hbasePair := hpair base other hother.symm baseSylow otherSylow
-  have hbaseAb : IsMulCommutative baseImage := BlockPairSylowOmega.abelian_of_le le_sup_left hbasePair.1
+  have hbaseAb : IsMulCommutative baseImage := abelian_of_le le_sup_left hbasePair.1
   have hcommon : ∀ index, ∀ sylow : Sylow 2 (normalizers index),
       InvolutionGeneratedSubgroup.omega (sylowImage (normalizers index) sylow) = elementary := by
     intro index sylow
@@ -50,7 +51,7 @@ theorem exists_common {G Index : Type*} [Group G] [Finite G] [Fintype Index]
     intro index sylow
     obtain ⟨different, hdifferent, _⟩ := ComponentFamilyPumpUpFusion.exists_outside_two hcard index index
     let differentSylow : Sylow 2 (normalizers different) := Classical.choice inferInstance
-    exact BlockPairSylowOmega.abelian_of_le le_sup_left (hpair index different hdifferent.symm sylow differentSylow).1
+    exact abelian_of_le le_sup_left (hpair index different hdifferent.symm sylow differentSylow).1
   have helementary := InvolutionGeneratedSubgroup.elementary baseImage hbaseAb
   have hsize : Nat.card elementary = 2 ^ rank := by
     rw [InvolutionGeneratedSubgroup.card baseImage hbaseAb]

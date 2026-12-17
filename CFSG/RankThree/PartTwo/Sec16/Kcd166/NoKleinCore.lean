@@ -10,6 +10,9 @@ public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphism
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.Assembly.Defs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -625,30 +628,6 @@ private theorem false_of_mulEquiv_alternating_five_noKlein {Γ : Type*} [Group �
     simpa using congrArg (fun x : ↥I => (x : Γ)) hcomm
   exact hne' (Subtype.ext (hno (s : Γ) (t : Γ) hs2' ht2' hs1' ht1' hcomm'))
 
-private theorem exists_involution_of_nontrivial_two_group {Γ : Type*} [Group Γ] [Finite Γ]
-    {P : Subgroup Γ} (hP2 : IsPGroup 2 P) (hPne : P ≠ ⊥) :
-    ∃ z ∈ P, z ^ 2 = 1 ∧ z ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard_ne_one : Nat.card ↥P ≠ 1 := by
-    intro h1
-    exact hPne (Subgroup.card_eq_one.mp h1)
-  obtain ⟨n, hn⟩ := hP2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hcard_ne_one (by simpa using hn)
-  have h2dvd : 2 ∣ Nat.card ↥P := by
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  obtain ⟨x, hxord⟩ := exists_prime_orderOf_dvd_card' (G := ↥P) 2 h2dvd
-  refine ⟨x, x.2, ?_, ?_⟩
-  · have := pow_orderOf_eq_one x
-    rw [hxord] at this
-    simpa using congrArg (fun y : ↥P => (y : Γ)) this
-  · intro h
-    have hord : orderOf x = 1 := orderOf_eq_one_iff.mpr (Subtype.ext h)
-    rw [hord] at hxord
-    omega
-
 private theorem eq_of_isInvolution_mem_of_noKlein {Γ : Type*} [Group Γ] [Finite Γ]
     (hno : ∀ s t : Γ, s ^ 2 = 1 → t ^ 2 = 1 → s ≠ 1 → t ≠ 1 → s * t = t * s → s = t)
     {P : Subgroup Γ} (hP2 : IsPGroup 2 P)
@@ -733,7 +712,7 @@ private theorem mem_perfectResidual_of_pow_three {Γ : Type*} [Group Γ] [Finite
   have hRc_normal : (R.subgroupOf C).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hRle]
     exact (Subgroup.le_normalizer (H := C)).trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map C
+      (normalizer_le_normalizer_characteristic_map C
         (CFSG.perfectResidual ↥C)
         CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual_characteristic)
   have hidx_dvd_O : R.relIndex C ∣ Nat.card O :=

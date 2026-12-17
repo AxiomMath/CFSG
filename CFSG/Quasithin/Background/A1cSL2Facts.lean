@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.A1cA130
 public import CFSG.Quasithin.Background.A1cA133
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -69,11 +72,6 @@ section Facts
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-theorem exists_finset_card_four (hp5 : 5 ≤ p) : ∃ s : Finset (ZMod p), s.card = 4 := by
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (ZMod p)))
-    (n := 4) (by rw [Finset.card_univ, ZMod.card]; omega)
-  exact ⟨t, ht⟩
-
 theorem sl2_isPerfect (hp5 : 5 ≤ p) : Group.IsPerfect (SL(2, ZMod p)) :=
   CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four hp5)
 
@@ -109,7 +107,7 @@ theorem normal_le_center_or_eq_top (hp5 : 5 ≤ p) (N : Subgroup (SL(2, ZMod p))
       obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hdecomp y
       have c1 : Commute z₁ (n₂ * z₂) := (Subgroup.mem_center_iff.1 hz₁ _).symm
       have c2 : Commute z₂ n₁ := (Subgroup.mem_center_iff.1 hz₂ _).symm
-      rw [commutatorElement_mul_of_commute_right c1, commutatorElement_mul_of_commute_left c2]
+      rw [F112R.St84.commutatorElement_mul_left_of_commute c1, Walter.commutatorElement_mul_right_of_commute c2]
       rw [commutatorElement_def]
       exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
     rw [eq_top_iff]

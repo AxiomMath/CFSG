@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscExactDTwin
 public import CFSG.ClassicalInvolution.Asc77.AscExactDBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +31,7 @@ theorem le_sup_of_centralizes {x y u : G} (hx : x ∈ K) (hy : y ∈ K') (hu : u
   set C : Subgroup G := M ⊓ Subgroup.centralizer (N₀ : Set G) with hC
   set H : Subgroup G := C ⊔ N₀ with hH
   have hMN₀ : M ≤ Subgroup.normalizer (N₀ : Set G) := d.sup_le_normalizer_oddProd
-  have hMC : M ≤ Subgroup.normalizer (C : Set G) := le_normalizer_inf_centralizer hMN₀
+  have hMC : M ≤ Subgroup.normalizer (C : Set G) := normalizer_inf_centralizer hMN₀
   have hMH : M ≤ Subgroup.normalizer (H : Set G) := fun m hm =>
     Subgroup.inf_normalizer_le_normalizer_sup C N₀ ⟨hMC hm, hMN₀ hm⟩
   have hKM : K ≤ M := le_sup_left
@@ -88,7 +90,7 @@ theorem le_sup_of_centralizes {x y u : G} (hx : x ∈ K) (hy : y ∈ K') (hu : u
       exact h1
     have hxz : φ ⟨x, hx⟩ ∈ Subgroup.center SL(2, GaloisField p f) := by
       have : Group.IsPerfect SL(2, GaloisField p f) := ⟨d.isQuasisimple_sl2.1⟩
-      refine mem_center_of_commutators_central fun s => ?_
+      refine CFSG.mem_center_of_forall_commutator_mem_center fun s => ?_
       obtain ⟨k, rfl⟩ := hφs s
       exact hxc k k.2
     have hxN := d.mem_oddCore_or_mul_of_chart_central hφk hx hxz

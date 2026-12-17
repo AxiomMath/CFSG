@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKU2
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKU4
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKU3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,37 +18,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-private theorem le_normalizer_sup_centKU5 {S A B : Subgroup G}
-    (hA : S ≤ Subgroup.normalizer (A : Set G)) (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro g hg
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  rw [Subgroup.map_sup, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hg)]
-
-omit [Finite G] in
-private theorem le_normalizer_centralizer_centKU5 (N : Subgroup G) :
-    Subgroup.normalizer (N : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (N : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (N : Set G), ∀ c ∈ Subgroup.centralizer (N : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (N : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have hk' : g⁻¹ * k * g ∈ N := (Subgroup.mem_normalizer_iff''.mp hg k).mp hk
-    have h1 := (Subgroup.mem_centralizer_iff.mp hc) _ hk'
-    calc k * (g * c * g⁻¹) = g * ((g⁻¹ * k * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * k := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => key g hg c hc, fun hc => ?_⟩
-  have h2 := key g⁻¹ (inv_mem hg) _ hc
-  have e : g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c := by group
-  rwa [e] at h2
 
 private theorem c134Q_ne_bot_centKU5 (s : Setting28 T M L Mm I H K n) :
     c134Q (K ⊔ pCoreOf 2 I) K ≠ ⊥ := by
@@ -77,7 +50,7 @@ theorem lemma28 (s : Setting28 T M L Mm I H K n)
   obtain ⟨h41₁, -⟩ := c₁.c41Case3_of_isC134Case2 h2₁
   have hH₁K₁ : H₁ ≤ Subgroup.normalizer (K₁ : Set G) := by
     intro h hh
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨k, hk, rfl⟩
     have h1 := mem_conjClosure hh hk
     rw [h41₁.2.2.1] at h1
@@ -119,7 +92,7 @@ theorem normalizer_Q_le_H (s : Setting28 T M L Mm I H K n)
   have hKP : K ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ pCoreOf 2 I) : Set G) :=
     le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ pCoreOf 2 I))
   have hKN : K ≤ Subgroup.normalizer (c134Q (K ⊔ pCoreOf 2 I) K : Set G) :=
-    fun k hk => CFSG.Quasithin.A4.mem_normalizer_commutator (A := pCoreOf 2 (K ⊔ pCoreOf 2 I))
+    fun k hk => mem_normalizer_commutator' (A := pCoreOf 2 (K ⊔ pCoreOf 2 I))
       (B := K) (hKP hk) (Subgroup.le_normalizer hk)
   have hIK : I ≤ Subgroup.normalizer (K : Set G) := s.c.inH.1.trans s.hKH
   have hIR : I ≤ Subgroup.normalizer (pCoreOf 2 I : Set G) := le_normalizer_pCoreOf 2 I
@@ -128,7 +101,7 @@ theorem normalizer_Q_le_H (s : Setting28 T M L Mm I H K n)
   have hIP : I ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ pCoreOf 2 I) : Set G) :=
     hIKR.trans (normalizer_le_normalizer_pCoreOf 2 (K ⊔ pCoreOf 2 I))
   have hIN : I ≤ Subgroup.normalizer (c134Q (K ⊔ pCoreOf 2 I) K : Set G) :=
-    fun i hi => CFSG.Quasithin.A4.mem_normalizer_commutator (A := pCoreOf 2 (K ⊔ pCoreOf 2 I))
+    fun i hi => mem_normalizer_commutator' (A := pCoreOf 2 (K ⊔ pCoreOf 2 I))
       (B := K) (hIP hi) (hIK hi)
   have hQX : c134Q (K ⊔ pCoreOf 2 I) K ≤
       pCoreOf 2 (Subgroup.normalizer (c134Q (K ⊔ pCoreOf 2 I) K : Set G)) :=
@@ -157,7 +130,7 @@ theorem normalizer_ZC_le_H (s : Setting28 T M L Mm I H K n)
     (le_normalizer_pCoreOf 2 I).trans
       (CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 I))
   have hIC : I ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-    (s.c.inH.1.trans s.hKH).trans (le_normalizer_centralizer_centKU5 K)
+    (s.c.inH.1.trans s.hKH).trans (normalizer_le_normalizer_CE K)
   have hIZ : I ≤ Subgroup.normalizer ((omegaOneCenterOf (pCoreOf 2 I) ⊓
       Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) :=
     fun i hi => CFSG.Quasithin.A4.mem_normalizer_inf (hIO hi) (hIC hi)

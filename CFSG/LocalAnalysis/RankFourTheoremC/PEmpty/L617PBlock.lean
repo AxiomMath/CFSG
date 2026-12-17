@@ -120,23 +120,6 @@ theorem exists_decomp_block {G : Type} [Group G] [Finite G] {N Y : Subgroup G}
   have := congrArg Subtype.val hk
   simpa using this
 
-theorem exists_zpowers_eq {G : Type} [Group G] [Finite G] {T : Subgroup G}
-    (hT : Nat.card T = 3) : ∃ t : G, orderOf t = 3 ∧ T = zpowers t := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hnt : Nontrivial ↥T := Finite.one_lt_card_iff_nontrivial.mp (by rw [hT]; norm_num)
-  obtain ⟨t, ht1⟩ := exists_ne (1 : ↥T)
-  have hord : orderOf t = 3 := by
-    have h1 : orderOf t ∣ 3 := hT ▸ orderOf_dvd_natCard t
-    rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) ht1
-    · exact h
-  have hordG : orderOf (t : G) = 3 := by
-    rw [Subgroup.orderOf_coe]
-    exact hord
-  refine ⟨(t : G), hordG, ?_⟩
-  symm
-  exact Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr t.2) (by rw [Nat.card_zpowers, hordG, hT])
-
 theorem exists_invariant_three {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {A Y : Subgroup G} (hA : IsPGroup p A) (hcop : ¬ p ∣ Nat.card Y)
     (hAY : A ≤ normalizer (Y : Set G)) {a : ℕ} (hY : Nat.card Y = 3 * 2 ^ a) :
@@ -154,7 +137,7 @@ theorem exists_invariant_three {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
     rw [← hP]
     exact Subgroup.card_map_of_injective Y.subtype_injective
   have hfac : (3 * 2 ^ a).factorization 3 = 1 := by
-    rw [Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by positivity), add_apply,
       Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (fun h => by
         have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h

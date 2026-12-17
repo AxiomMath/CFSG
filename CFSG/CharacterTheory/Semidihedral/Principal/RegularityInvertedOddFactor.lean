@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.RegularityInvertedOddF
 public import CFSG.CharacterTheory.BlockBasics.LocalRing
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualLayerCharacteristicValuation
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveOrdersSupport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

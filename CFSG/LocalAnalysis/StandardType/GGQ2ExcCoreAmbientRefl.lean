@@ -91,7 +91,7 @@ theorem weylTuple_reflection_mem (i : ExcRaw.Root m) {b : Fin τ.rank → Lˣ}
       rw [hu, ExcRaw.reflection_apply, map_sub, map_smul, ExcRaw.pairing_eq, smul_eq_mul]
     rw [d.rootChar_eq t'' b'' hb'' j, hcoord]
     rw [rootChar_weylTuple, rootReflection_inv (d.isRoot i),
-      rootReflection_smul (d.isRoot i), rootChar_sub, rootChar_zsmul]
+      rootReflection_smul (d.isRoot i), rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     rw [← zpow_neg, ← d.pairing_eq j i]
     rw [d.rootChar_eq (⟨rootDiagUnit τ b, hb⟩ : ↥T₀) b rfl j,
       d.rootChar_eq (⟨rootDiagUnit τ b, hb⟩ : ↥T₀) b rfl i]
@@ -177,7 +177,7 @@ theorem rootSL2_mem_normalizer (hS : NegLangTwo S) (i : ExcRaw.Root m) :
   have : CharP L 2 :=
     CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (by simpa using hchar)
   have hg2 : rootSL2 τ L (d.γ i) WSL * rootSL2 τ L (d.γ i) WSL = 1 :=
-    rootWeylSL2_mul_self_of_charTwo (d.γ i)
+    LangRat.rootSL2_WSL_mul_self (d.γ i)
   have hginv : (rootSL2 τ L (d.γ i) WSL)⁻¹ = rootSL2 τ L (d.γ i) WSL :=
     inv_eq_of_mul_eq_one_right hg2
   have hforward : ∀ t : ModGL τ L, t ∈ T₀ →

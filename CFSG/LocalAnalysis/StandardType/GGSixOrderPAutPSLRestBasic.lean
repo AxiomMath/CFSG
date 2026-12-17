@@ -23,9 +23,9 @@ theorem conj_pow {y : G} {A : GL (Fin (m + 1)) F}
     (u : SpecialLinearGroup (Fin (m + 1)) F) :
     (y ^ k)⁻¹ * ψ u * y ^ k = ψ (InnerDiagA.conjSL (A ^ k) u) := by
   induction k generalizing u with
-  | zero => rw [pow_zero, pow_zero, inv_one, one_mul, mul_one, RootPlaneA.conjSL_one]
+  | zero => rw [pow_zero, pow_zero, inv_one, one_mul, mul_one, LinFusion.conjSL_one]
   | succ k ih =>
-    rw [pow_succ y, pow_succ' A, RootPlaneA.conjSL_mul, ← hA, ← ih]
+    rw [pow_succ y, pow_succ' A, LinFusion.conjSL_mul, ← hA, ← ih]
     group
 
 theorem exists_scalar_pow [CharP F 2] {p : ℕ} {y : G} {A : GL (Fin (m + 1)) F}
@@ -34,7 +34,7 @@ theorem exists_scalar_pow [CharP F 2] {p : ℕ} {y : G} {A : GL (Fin (m + 1)) F}
     ∃ c : Fˣ, A ^ p = GeneralLinearGroup.scalar (Fin (m + 1)) c := by
   have h1 : conjAut (m + 1) F (A ^ p) = conjAut (m + 1) F 1 :=
     RootPlaneA.conjAut_eq_of_psi_eq hker fun u => by
-      rw [← conj_pow hA p u, hyp, RootPlaneA.conjSL_one]
+      rw [← conj_pow hA p u, hyp, LinFusion.conjSL_one]
       group
   rw [map_one] at h1
   have h2 := AutPSL.mem_center_of_conjAut_eq_one (by omega) h1
@@ -74,7 +74,7 @@ theorem commute_of_conj (hC : Subgroup.centralizer (ψ.range : Set G) = ⊥) {z 
     intro u
     have e1 : (z * b)⁻¹ * ψ u * (z * b) = b⁻¹ * (z⁻¹ * ψ u * z) * b := by group
     have e2 : (b * z)⁻¹ * ψ u * (b * z) = z⁻¹ * (b⁻¹ * ψ u * b) * z := by group
-    rw [e1, e2, hz, hb, hb, hz, ← RootPlaneA.conjSL_mul, ← RootPlaneA.conjSL_mul, hXY]
+    rw [e1, e2, hz, hb, hb, hz, ← LinFusion.conjSL_mul, ← LinFusion.conjSL_mul, hXY]
   have hmem : (b * z) * (z * b)⁻¹ ∈ Subgroup.centralizer (ψ.range : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨u, rfl⟩

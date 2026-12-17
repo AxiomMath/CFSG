@@ -1,9 +1,11 @@
 module
 
 public import CFSG.Monster.Existence.Compat.Shapes
-public import Certificates.Certificate3166Base
 public import Certificates.Data.CFSGNative.MonsterB.BinaryElim
 public import Certificates.Kernel.MonsterB.Tower3049Data
+public import CFSG.Sporadic.Bridge.TableSurj
+public import CFSG.Sporadic.HN.F5Chain
+public import CFSG.Sporadic.Recognition.HNMultiplierInputs
 
 public section
 

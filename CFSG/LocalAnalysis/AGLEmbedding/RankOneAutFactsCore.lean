@@ -117,19 +117,6 @@ theorem BorelMetabelianAt.of_equiv {K K' : Type} [Group K] [Group K'] (e : K ≃
     Subgroup.map_equiv_normalizer_eq, hc]
   exact h
 
-theorem mulAutConj_injective_of_center_eq_bot {K : Type} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center K := Subgroup.mem_center_iff.2 fun x => by
-    have h1 : g * x * g⁻¹ = x := by
-      have := DFunLike.congr_fun hg x
-      rwa [MulAut.conj_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
 theorem mem_of_mem_normalizer_map_conj {K : Type} [Group K]
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) {U : Subgroup K} {α : MulAut K}
     (hα : α ∈ Subgroup.normalizer ((U.map (MulAut.conj : K →* MulAut K) : Subgroup (MulAut K)) :

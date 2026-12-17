@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2017ClsOut
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I269R3
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I269R4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,24 +16,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
 
 set_option linter.unusedSectionVars false
-
-private theorem card_alt_eight_d4 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  rw [Nat.card_perm, Nat.card_fin] at h
-  have h8 : (8 : ℕ).factorial = 40320 := by decide
-  omega
-
-private theorem center_eq_bot_d4two {T : Type} [Group T] [IsSimpleGroup T]
-    (hnc : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    apply hab
-    have ha : a ∈ Subgroup.center T := by
-      rw [h]
-      trivial
-    exact (Subgroup.mem_center_iff.1 ha b).symm
 
 section Certs
 
@@ -70,16 +54,16 @@ theorem d4TwoNoA8_holds : D4TwoNoA8 := by
   have hJcard : 20160 ∣ Nat.card J := by
     have h1 : Nat.card (↥J ⧸ Subgroup.center ↥J) = 20160 := by
       rw [Nat.card_congr eJ.toEquiv]
-      exact card_alt_eight_d4
+      exact card_alt8
     have h2 := Subgroup.card_quotient_dvd_card (Subgroup.center ↥J)
     rwa [h1] at h2
-  have hZ := center_eq_bot_d4two
+  have hZ := center_eq_bot_of_nonabelian
     (CFSG.LocalAnalysis.GLTheoremA.exists_mul_ne_mul_of_glaPComponent Nat.prime_three hJ)
   by_cases hinn : ∃ t, MulAut.conj t = β
   ·
     obtain ⟨t, rfl⟩ := hinn
     have ht3 : t ^ 3 = 1 :=
-      CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_pow, hβ3, map_one])
+      conj_injective_of_center_bot hZ (by rw [map_pow, hβ3, map_one])
     have ht1 : t ≠ 1 := by
       rintro rfl
       exact hβ1 (map_one _)

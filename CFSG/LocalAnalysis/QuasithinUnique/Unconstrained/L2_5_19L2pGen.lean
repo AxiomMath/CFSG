@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Min
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFacts
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -164,7 +165,7 @@ theorem exists_central_involution_of_isPGroup {Y : Type} [Group Y] [Finite Y] {D
     exact hc1 (Subtype.ext (Subtype.ext this))
   have hZ2 : IsPGroup 2 ↥((Subgroup.center ↥D).map D.subtype) :=
     hD.to_le (by intro x ⟨y, _, hy⟩; rw [← hy]; exact y.2)
-  obtain ⟨z, hzZ, hz1, hz2⟩ := exists_involution_of_isPGroup_ne_bot hZ2 hZ1
+  obtain ⟨z, hzZ, hz1, hz2⟩ := exists_involution_of_ne_bot hZ2 hZ1
   obtain ⟨c', hc', rfl⟩ := Subgroup.mem_map.mp hzZ
   refine ⟨(c' : Y), c'.2, hz1, hz2, fun y hy => ?_⟩
   have := Subgroup.mem_center_iff.mp hc' ⟨y, hy⟩
@@ -370,18 +371,6 @@ end Gen
 
 section Transport
 
-theorem isSylowTwoOf_top_of_subgroupOf {X : Type} [Group X] {T H : Subgroup X}
-    (hT : IsSylowTwoOf T H) : IsSylowTwoOf (T.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  refine ⟨le_top, ?_, ?_⟩
-  · have e : ↥(T.subgroupOf H) ≃* ↥T := Subgroup.subgroupOfEquivOfLe hT.1
-    exact hT.2.1.of_injective e.toMonoidHom e.injective
-  · have h := hT.2.2
-    have e : ((T.subgroupOf H).subgroupOf (⊤ : Subgroup ↥H)).index = (T.subgroupOf H).index :=
-      Subgroup.index_comap_of_surjective (T.subgroupOf H) (f := (⊤ : Subgroup ↥H).subtype)
-        (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
-    rw [e]
-    exact h
-
 @[expose] def GenStmt (Y : Type) [Group Y] : Prop :=
   ∀ D W : Subgroup Y, IsSylowTwoOf D ⊤ →
     (∀ a ∈ D, a ≠ 1 → a ^ 2 = 1 → Subgroup.centralizer ({a} : Set Y) ≤ W) → W = ⊤
@@ -390,7 +379,7 @@ theorem genStmt_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] (e : X �
     (h : GenStmt Y) : GenStmt X := by
   have : Finite Y := Finite.of_equiv X e.toEquiv
   intro D W hD hW
-  have hD' : IsSylowTwoOf (D.map e.toMonoidHom) ⊤ := isSylowTwoOf_top_map e hD
+  have hD' : IsSylowTwoOf (D.map e.toMonoidHom) ⊤ := Quasithin.GoldS146R.isSylowTwoOf_map_equiv' e hD
   have h' := h (D.map e.toMonoidHom) (W.map e.toMonoidHom) hD' (by
     intro a ha ha1 ha2 y hy
     obtain ⟨a₀, ha₀, rfl⟩ := Subgroup.mem_map.mp ha
@@ -434,7 +423,7 @@ theorem l2pGen : L2pGen := by
       have hK : Nat.card F = 7 := by rw [Nat.card_eq_fintype_card, hq7]
       exact genStmt_of_mulEquiv e fun D W hD hW =>
         psl2_gen (p := 7) le_rfl hK (Or.inr ⟨by norm_num, 3, by norm_num⟩) hD hW
-  have hD' := isSylowTwoOf_top_of_subgroupOf hD
+  have hD' := Quasithin.isSylowTwoOf_top_subgroupOf hD
   have hW' : ∀ a ∈ D.subgroupOf X, a ≠ 1 → a ^ 2 = 1 →
       Subgroup.centralizer ({a} : Set ↥X) ≤ W.comap X.subtype := by
     intro a ha ha1 ha2 y hy

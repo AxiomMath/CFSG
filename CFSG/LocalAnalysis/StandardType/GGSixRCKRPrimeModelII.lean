@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeIRGStep
 public import CFSG.LocalAnalysis.StandardType.GGExcFieldAutCentRankF4Basic
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitCyclicCore
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenE6Components
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,7 +22,7 @@ theorem rckRPRootSubOf_map_conj {M : LieUniversal} {R' : Subgroup M.K}
     (h : RCKRPRootSubOf M R') (x : M.K) :
     RCKRPRootSubOf M (R'.map (MulAut.conj x).toMonoidHom) := by
   obtain ⟨γ, hγ, hdisj, u, rfl⟩ := h
-  exact ⟨γ, hγ, hdisj, x * u, CFSG.GroupTheory.map_conj_map_conj x u _⟩
+  exact ⟨γ, hγ, hdisj, x * u, ct2_map_map x u _⟩
 
 @[expose] def RCKRPModelII
     {G : Type} [Group G] (P : Subgroup G → Prop) (J' : Subgroup G) : Prop :=
@@ -84,7 +85,7 @@ theorem rckRP_modelII_of_long
     (ggLongRoot_mem_roots hl₀) hl₀ hβ hlong
   refine Or.inl ?_
   simp only [ggRootSub]
-  rw [← hw, CFSG.GroupTheory.map_conj_map_conj, CFSG.Timmesfeld.RankOne.map_map_conj]
+  rw [← hw, ct2_map_map, CFSG.Timmesfeld.RankOne.map_map_conj]
   exact hP _ (u * w) hP₀
 
 theorem rckRP_exists_of_modelII
@@ -213,7 +214,7 @@ theorem exists_rootPairCover_of_normalizing_actor
       (Subgroup.centralizer ({(x₀ : G₀)} : Set G₀)) := by
     have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff
       (f := α.toMonoidHom) α.injective).2 hK₀
-    rwa [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv α e₀, hCe] at h
+    rwa [Walter.map_centralizer_singleton_mulEquiv α e₀, hCe] at h
   have hJmapK : J.subgroupOf G₀ ≤ (K.subgroupOf G₀).map α.toMonoidHom := by
     intro j hj
     have hjK : j ∈ K.subgroupOf G₀ := Subgroup.subgroupOf_mono G₀ hJK hj
@@ -223,7 +224,7 @@ theorem exists_rootPairCover_of_normalizing_actor
   have hJmapL : J.subgroupOf G₀ ≤ L.subgroupOf G₀ :=
     Subgroup.subgroupOf_mono G₀ hJL
   have hKL : (K.subgroupOf G₀).map α.toMonoidHom = L.subgroupOf G₀ :=
-    CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hJ₀ hKmap hL₀ hJmapK hJmapL
+    LieKnownR2.ExcPos.strictNbr_component_eq hJ₀ hKmap hL₀ hJmapK hJmapL
   have hKLsymm : (L.subgroupOf G₀).map α.symm.toMonoidHom = K.subgroupOf G₀ := by
     rw [← hKL, Subgroup.map_map]
     simp

@@ -31,13 +31,13 @@ instance [Finite V] : Finite (Hol V) :=
   mul_mem' := by
     rintro ⟨a, α⟩ ⟨b, β⟩ ⟨ha, hα⟩ ⟨hb, hβ⟩
     refine ⟨?_, Y.mul_mem hα hβ⟩
-    exact mul_mem ha (G6.apply_mem_commV (fun x hx => by
+    exact mul_mem ha (Quasithin.commV_apply_mem_of_normalizes (fun x hx => by
       have := Y.mul_mem (Y.mul_mem hα hx) (Y.inv_mem hα)
       exact this) hb)
   inv_mem' := by
     rintro ⟨a, α⟩ ⟨ha, hα⟩
     refine ⟨?_, Y.inv_mem hα⟩
-    have h1 : α⁻¹ a⁻¹ ∈ commV Y := G6.apply_mem_commV (fun x hx => by
+    have h1 : α⁻¹ a⁻¹ ∈ commV Y := Quasithin.commV_apply_mem_of_normalizes (fun x hx => by
       have := Y.mul_mem (Y.mul_mem (Y.inv_mem hα) hx) hα
       simpa using this) (inv_mem ha)
     exact h1

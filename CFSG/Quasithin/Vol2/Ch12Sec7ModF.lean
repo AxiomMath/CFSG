@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModE
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -8,9 +10,6 @@ namespace CFSG.Quasithin.H13.S127.Mod
 
 theorem decomp_bits : ∀ c < 64, c = bitV c 0 1 ^^^ bitV c 1 2 ^^^ bitV c 2 4 ^^^ bitV c 3 8 ^^^
     bitV c 4 16 ^^^ bitV c 5 32 := by decide
-
-theorem xor_lt_64' {a b : ℕ} (ha : a < 64) (hb : b < 64) : a ^^^ b < 64 :=
-  (Nat.xor_lt_two_pow (n := 6) ha hb : _)
 
 theorem bitV_pow_lt (c i : ℕ) {x : ℕ} (hx : x < 64) : bitV c i x < 64 := B6.bitV_lt hx
 
@@ -35,9 +34,9 @@ theorem B6.eq_app_of_additive (f : ℕ → ℕ)
   have l5 := bitV_pow_lt c 4 (x := 16) (by norm_num)
   have l6 := bitV_pow_lt c 5 (x := 32) (by norm_num)
   conv_lhs => rw [decomp_bits c hc]
-  rw [hf _ (xor_lt_64' (xor_lt_64' (xor_lt_64' (xor_lt_64' l1 l2) l3) l4) l5) _ l6,
-    hf _ (xor_lt_64' (xor_lt_64' (xor_lt_64' l1 l2) l3) l4) _ l5,
-    hf _ (xor_lt_64' (xor_lt_64' l1 l2) l3) _ l4, hf _ (xor_lt_64' l1 l2) _ l3, hf _ l1 _ l2,
+  rw [hf _ (Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 l1 l2) l3) l4) l5) _ l6,
+    hf _ (Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 l1 l2) l3) l4) _ l5,
+    hf _ (Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 l1 l2) l3) _ l4, hf _ (Certificates.Kernel.RouteCK.xor_lt64 l1 l2) _ l3, hf _ l1 _ l2,
     hb, hb, hb, hb, hb, hb]
   rfl
 
@@ -76,7 +75,7 @@ theorem dc_zero : C.dc 0 = 1 := by
 
 theorem dc_xor {c d : ℕ} (hc : c < 64) (hd : d < 64) : C.dc (c ^^^ d) = C.dc c * C.dc d := by
   apply C.cd_injective
-  rw [C.cd_dc _ (xor_lt_64' hc hd), C.cd_mul, C.cd_dc _ hc, C.cd_dc _ hd]
+  rw [C.cd_dc _ (Certificates.Kernel.RouteCK.xor_lt64 hc hd), C.cd_mul, C.cd_dc _ hc, C.cd_dc _ hd]
 
 theorem cd_inv (v : V) : C.cd v⁻¹ = C.cd v := by
   have h := C.cd_mul v v⁻¹

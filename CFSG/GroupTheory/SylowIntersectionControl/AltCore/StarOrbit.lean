@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.Orbits
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedTransfer
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.TransitiveCase
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.SymIsolated
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,19 +35,6 @@ theorem isPIsolatedOver_map_iff_of_injective {G G' : Type*} [Group G] [Group G']
   have h3 : e.toMonoidHom.ker ≤ A := by rw [hker]; exact bot_le
   exact isPIsolatedOver_map_iff e.surjective h1 h2 h3
 
-theorem le_normalizer_sup' {G : Type*} [Group G] {N A B : Subgroup G}
-    (hA : N ≤ normalizer (A : Set G)) (hB : N ≤ normalizer (B : Set G)) :
-    N ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun n hn d hd => ?_
-  have hmap : (A ⊔ B).map (MulAut.conj n).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact (mem_normalizer_iff.mp (hA hn) a).mp ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact (mem_normalizer_iff.mp (hB hn) b).mp hb
-  exact hmap ⟨d, hd, rfl⟩
-
 theorem _root_.CFSG.GroupTheory.IsPIsolatedOver.inf_of_normal_of_le
     {G : Type*} [Group G] [Finite G] {H N T : Subgroup G}
     (hiso : IsPIsolatedOver 2 N H) (hH : IsPGroup 2 H) (hHN : H ≤ N)
@@ -56,7 +45,7 @@ theorem _root_.CFSG.GroupTheory.IsPIsolatedOver.inf_of_normal_of_le
     ((normal_subgroupOf_iff_le_normalizer (sup_le hTN hHN)).mpr
       (le_normalizer_sup' hNT hN)).isSubnormal
   have hp : 2 ∣ H.relIndex (T ⊔ H) := two_dvd_relIndex_of_sq_mem le_sup_right
-    (sup_le (hTN.trans hN) le_normalizer) (mem_sup_left hx) hxH hx2
+    (sup_le (hTN.trans hN) le_normalizer) (Subgroup.mem_sup_left hx) hxH hx2
   exact (isPIsolatedOver_sup_iff hH (hTN.trans hN)).mp
     (hiso.of_isSubnormal_le_over hH hN le_sup_right le_rfl (sup_le hTN hHN) hY hp)
 
@@ -155,7 +144,7 @@ theorem mem_normalizer_of_mem_fixOutside (hH : IsPGroup 2 H) (hrad : IsRadical H
 omit [Fintype α] [DecidableEq α] in
 theorem le_normalizer_fixOutside {O : Set α} (hO : normalizer (H : Set (Perm α)) ≤ setStab O) :
     normalizer (H : Set (Perm α)) ≤ normalizer (fixOutside O : Set (Perm α)) :=
-  le_normalizer_of_conj_mem fun n hn g hg z hz => by
+  le_normalizer_of_forall_conj fun n hn g hg z hz => by
     have hz' : n⁻¹ z ∉ O := fun h => hz ((hO (inv_mem hn) z).mp h)
     simp only [Perm.mul_apply]
     rw [hg _ hz']
@@ -196,10 +185,10 @@ theorem card_orbit_eq_three_of_mem_fixSet (hH : IsPGroup 2 H)
     constructor
     · intro h z hz
       by_contra hne
-      exact hz (h (mem_support.mpr hne))
+      exact hz (h (mem_supportFinset_iff.mpr hne))
     · intro h z hz
       by_contra hzO
-      exact (mem_support.mp hz) (h z hzO)
+      exact (mem_supportFinset_iff.mp hz) (h z hzO)
   rw [hbot, ← hrange, ← map_bot (ofSubtype :
     Perm (orbit (normalizer (H : Set (Perm α))) x₀) →* Perm α),
     isPIsolatedOver_map_iff_of_injective ofSubtype_injective] at hiso'

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Signalizer
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneLinTwo
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneUnitary
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -118,13 +119,6 @@ theorem commutator_eq_bot_of_forall_ti_sylow {p : ℕ} [Fact p.Prime] {K : Subgr
   refine commutator_eq_bot_of_ti_sylow U (hti U) (fun b hb => ?_) hBexp hBcard hT hBT
   exact ⟨⟨b, hBK hb⟩, hU (Subgroup.mem_subgroupOf.2 hb), rfl⟩
 
-private theorem not_dvd_card_of_isPGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T : Subgroup X}
-    (hT : IsPGroup 2 T) : ¬ p ∣ Nat.card T := by
-  obtain ⟨k, hk⟩ := hT.exists_card_eq
-  rw [hk]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-
 end Criterion
 
 section Families
@@ -135,7 +129,7 @@ theorem twoSignalizerL2_holds : TwoSignalizerL2 := by
   have hcomm : ⁅B, T⁆ = ⊥ := commutator_eq_bot_of_forall_ti_sylow
     (fun U => (SmallRankOneData.of_equiv e (Sylow.coe_mapSurjective hfs U).symm
       (smallRankOneData_psl2GF hp2 (U.mapSurjective hfs))).ti)
-    hBK hB.2 hBc (not_dvd_card_of_isPGroup_two Fact.out hp2 hT) hBT
+    hBK hB.2 hBc (out1517_of_bar_aux_not_dvd_card Fact.out hp2 hT) hBT
   rw [hcomm]
   exact bot_le
 
@@ -145,7 +139,7 @@ theorem twoSignalizerU3_holds : TwoSignalizerU3 := by
   have hIS : IsSmallUnitary p K := ⟨⟨.twistedA 2 q, hv⟩, ⟨q, hqp, hq1, rfl⟩, ⟨e0⟩⟩
   have hcomm : ⁅B, T⁆ = ⊥ := commutator_eq_bot_of_forall_ti_sylow
     (fun U => (smallRankOneData_of_isSmallUnitary hp hIS U).ti)
-    hBK hB.2 hBc (not_dvd_card_of_isPGroup_two hp hp2 hT) hBT
+    hBK hB.2 hBc (out1517_of_bar_aux_not_dvd_card hp hp2 hT) hBT
   rw [hcomm]
   exact bot_le
 

@@ -18,7 +18,7 @@ theorem wordIWK_eq (M MI : Nat → Nat) (w : List Int) :
   generalize idM = a
   induction w generalizing a with
   | nil => rfl
-  | cons z w ih => exact (strictN_eq _ _).trans (ih _)
+  | cons z w ih => exact (QMdlK.strictN_q _ _).trans (ih _)
 
 theorem word_eq_wordIWK {M MI : Nat → Nat} {k : Nat} {w : List Int} (h : lettersIK k w = true) :
     word (rowsL M k) (rowsL MI k) w = unpack 24 24 (wordIWK M MI w) := by
@@ -46,7 +46,7 @@ theorem dagIW_fold {M MI : Nat → Nat} {N : Nat} (hinv : ∀ i < N, invOKW (M i
   | nil => intro k _ _; rfl
   | cons w ws ih =>
     intro k hk hrec
-    simp only [bAnd_eq, Bool.and_eq_true] at hrec
+    simp only [KC.C690.gcBA, Bool.and_eq_true] at hrec
     obtain ⟨h1, h2, h3⟩ := hrec
     simp only [List.length_cons] at hk
     obtain ⟨hm, hi⟩ := invOKW_sound (hinv k (by omega))
@@ -58,7 +58,7 @@ theorem dagIW_fold {M MI : Nat → Nat} {N : Nat} (hinv : ∀ i < N, invOKW (M i
         beq_self_eq_true, Bool.and_true]
     have e : k + 1 + ws.length = k + (ws.length + 1) := by omega
     rw [List.foldl_cons, hs,
-      ih (k + 1) (by omega) (by simpa only [bAnd_eq, Nat.succ_eq_add_one] using h3),
+      ih (k + 1) (by omega) (by simpa only [KC.C690.gcBA, Nat.succ_eq_add_one] using h3),
       List.length_cons, e]
 
 theorem dagIWK_sound {M MI : Nat → Nat} {nb N : Nat} {ws : List (List Int)} {base : List Rows}

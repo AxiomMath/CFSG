@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylFrameCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCoords
+import CFSG.Mathlib.Data.Array
 
 public noncomputable section
 
@@ -11,7 +12,7 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates
 open CFSG.Certificates.Native CFSG.RankThree.Native CFSG.ComponentClassification.J2Cover
 
 theorem reflArrs_get {a : ℕ} (ha : a < 240) : reflArrs[a]! = reflArr a :=
-  getElem!_toArray_map_range _ ha
+  getElem!_range_map _ ha
 
 theorem refl_conj_refl {a : ℕ} (ha : a < 240) (r : Fin 240) :
     refl a * refl r * (refl a)⁻¹ = refl (refl a r) := by

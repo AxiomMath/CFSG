@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTransport
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -289,19 +292,6 @@ theorem exists_ggActsBy_of_gen {A : Subgroup (MulAut L')}
 end Acts
 
 section Pairs
-
-theorem exists_perm_pair {k l i j : Fin d} (hkl : k ≠ l) (hij : i ≠ j) :
-    ∃ σ : Equiv.Perm (Fin d), σ k = i ∧ σ l = j := by
-  set σ₁ := Equiv.swap k i with hσ₁
-  have hl' : σ₁ l ≠ i := by
-    intro h
-    apply hkl
-    have h1 : σ₁ l = σ₁ k := by rw [h, hσ₁, Equiv.swap_apply_left]
-    exact (σ₁.injective h1).symm
-  refine ⟨Equiv.swap (σ₁ l) j * σ₁, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, hσ₁, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne (Ne.symm hl') hij
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
 
 theorem ggPairVec_comp_of {k l i j : Fin d} {σ : Equiv.Perm (Fin d)} (hk : σ k = i) (hl : σ l = j)
     (μ : K) : ggPairVec i j μ ∘ σ = ggPairVec k l μ := by
@@ -593,3 +583,26 @@ end Main
 end CFSG.StandardType.TypeA
 
 end
+
+namespace CFSG.StandardType.LinIrred
+open Matrix
+open TypeA
+variable {d : ℕ} {K : Type} [Field K] [CharP K 2]
+
+public theorem permSL_one : (permSL (1 : Equiv.Perm (Fin d)) : SpecialLinearGroup (Fin d) K) = 1 := by
+  apply Subtype.ext
+  rw [coe_permSL, permMatrix_one, Matrix.SpecialLinearGroup.coe_one]
+
+end CFSG.StandardType.LinIrred
+
+namespace CFSG.StandardType.LinIrred
+open Matrix
+open TypeA
+variable {d : ℕ} {K : Type} [Field K] [CharP K 2]
+
+public theorem permSL_mul (σ τ : Equiv.Perm (Fin d)) :
+    (permSL (σ * τ) : SpecialLinearGroup (Fin d) K) = permSL τ * permSL σ := by
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.coe_mul, coe_permSL, coe_permSL, coe_permSL, permMatrix_mul]
+
+end CFSG.StandardType.LinIrred

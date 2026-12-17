@@ -55,12 +55,9 @@ open CFSG.KC.Th CFSG.KC.ThCent CFSG.SectionRank.Native CFSG.Sporadic.Th.Native
 theorem a2 : Nat.beq (mulB ThS.c ThS.rm (ThS.RBf 1) (ThS.RBf 1)) ThS.ONE = true := by
   quickRfl
 
-theorem strictF_eqW {α : Sort _} (y : Nat) (k : Nat → α) : strictF y k = k y := by
-  cases y <;> rfl
-
 theorem wordFrom_consW (c rm A B Bi : Nat) (l : Int) (w : List Int) (acc : Nat) :
     wordFrom c rm A B Bi (l :: w) acc = wordFrom c rm A B Bi w (mulB c rm acc (letZ A B Bi l)) :=
-  strictF_eqW (mulB c rm acc (letZ A B Bi l)) (wordFrom c rm A B Bi w)
+  CFSG.KD.ThCent.L.strictF_eq7 (mulB c rm acc (letZ A B Bi l)) (wordFrom c rm A B Bi w)
 
 theorem wordFrom_appendW (c rm A B Bi : Nat) (p q : List Int) (acc : Nat) :
     wordFrom c rm A B Bi (p ++ q) acc = wordFrom c rm A B Bi q (wordFrom c rm A B Bi p acc) := by

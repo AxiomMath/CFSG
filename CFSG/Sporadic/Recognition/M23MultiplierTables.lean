@@ -73,8 +73,4 @@ theorem closure_m23Gen (h : m23TabCheck = true) : Subgroup.closure (Set.range m2
       unfold m23CheckWords
       exact List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))).symm
 
-theorem card_m23 :
-    Nat.card CFSG.Blueprint.NativeSporadic.M23 = 10200960 :=
-  CFSG.Sporadic.Schreier.m23_card
-
 end CFSG.Sporadic.Recognition.M23Multiplier

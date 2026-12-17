@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.H13.A6S1356S6
 public import CFSG.Quasithin.H13.A6Nu
 public import CFSG.Quasithin.H13.A6S1356S6FrK
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -102,8 +110,6 @@ theorem conj_c012 : swap 0 1 * tri012 * swap 0 1 = tri012 * tri012 ∧
 theorem card_D6 : (Finset.univ.filter fun σ : Perm (Fin 6) => InD6 σ).card = 16 := by
   decide +kernel
 
-theorem s3_odd_comm : ∀ a b : Perm (Fin 3), a ^ 3 = 1 → b ^ 3 = 1 → a * b = b * a := by decide
-
 theorem cent_A6_c012_c123 : ∀ a : Perm (Fin 6), Perm.sign a = 1 → a * tri012 = tri012 * a →
     a * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * a → a = 1 := by
   decide +kernel
@@ -116,28 +122,6 @@ theorem center_A6_eq_one (a : alternatingGroup (Fin 6))
   have e1 := congrArg Subtype.val (h ⟨tri012, h1⟩)
   have e2 := congrArg Subtype.val (h ⟨_, h2⟩)
   exact Subtype.ext (cent_A6_c012_c123 a (Perm.mem_alternatingGroup.1 a.2) e1 e2)
-
-private theorem mem_normalizer_of_conj_mem_fin' {G : Type} [Group G] [Finite G]
-    {X : Subgroup G} {x : G} (h : ∀ v ∈ X, x * v * x⁻¹ ∈ X) :
-    x ∈ Subgroup.normalizer (X : Set G) := by
-  have h1 : conjSub x X ≤ X := fun y hy => by
-    have := h _ (mem_conjSub.mp hy)
-    simpa [mul_assoc] using this
-  have e : conjSub x X = X :=
-    Subgroup.eq_of_le_of_card_ge h1 (by rw [CosetGeom.card_conjSub])
-  refine F7.mem_normalizer_of_conj_le e.le ?_
-  rw [← e, conjSub_conjSub_inv, e]
-
-theorem card_le_of_isPGroup_two {G : Type} [Group G] [Finite G] {T P : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hP : IsPGroup 2 P) : Nat.card P ≤ Nat.card T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hP
-  have hdG : Nat.card P ∣ Nat.card T * T.index := by
-    rw [Subgroup.card_mul_index]; exact Subgroup.card_subgroup_dvd_card P
-  have hcop : Nat.Coprime (Nat.card P) T.index := by
-    rw [hn]
-    exact Nat.Coprime.pow_left n ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hT.2)
-  exact Nat.le_of_dvd Nat.card_pos (hcop.dvd_of_dvd_mul_right hdG)
 
 theorem not_isHatA6_of_block {G : Type} [Group G] {L : Subgroup G}
     (h6 : CFSG.Quasithin.IsAltBlockType L 6) : ¬ IsHatA6 L := by
@@ -165,22 +149,6 @@ theorem not_isHatA6_of_block {G : Type} [Group G] {L : Subgroup G}
   have h3 : α ((b * l)⁻¹ * (l * b)) = 1 := by rw [← MonoidHom.mem_ker, hker]; exact h2
   rw [map_mul, map_inv, map_mul, map_mul, inv_mul_eq_one] at h3
   exact h3.symm
-
-theorem perm6_pow_four_of_pow_sixteen : ∀ σ : Perm (Fin 6), σ ^ 16 = 1 → σ ^ 4 = 1 :=
-  A6S1356K.pow4_K (by decide +kernel)
-
-theorem perm6_pow_four_of_two {σ : Perm (Fin 6)} {k : ℕ} (h : σ ^ (2 ^ k) = 1) : σ ^ 4 = 1 := by
-  refine perm6_pow_four_of_pow_sixteen σ ?_
-  rw [← orderOf_dvd_iff_pow_eq_one]
-  have h1 : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf σ ∣ 2 ^ 4 * 45 := by
-    have := orderOf_dvd_card (x := σ)
-    rwa [Fintype.card_perm, Fintype.card_fin] at this
-  have hcop : (orderOf σ).Coprime 45 := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-    rw [hj]
-    exact Nat.Coprime.pow_left j (by norm_num)
-  exact hcop.dvd_of_dvd_mul_right h2
 
 theorem relIndex_inf_centralizer_le_three {G : Type} [Group G] [Finite G] {A E : Subgroup G}
     (hA : Nat.card A = 4) (hEA : E ≤ Subgroup.normalizer (A : Set G)) (hE : IsPGroup 3 E) :
@@ -228,7 +196,7 @@ theorem relIndex_inf_centralizer_le_three {G : Type} [Group G] [Finite G] {A E :
     have : 3 ^ 2 ∣ 24 := (pow_dvd_pow 3 (by omega : 2 ≤ j + 2)).trans h24
     norm_num at this
 
-private theorem elem_sup_zpowers {G : Type} [Group G] [Finite G] {A : Subgroup G}
+public theorem elem_sup_zpowers {G : Type} [Group G] [Finite G] {A : Subgroup G}
     (hA : IsElemAbelian 3 A) {y : G} (hyA : ∀ a ∈ A, a * y = y * a) (hy3 : y ^ 3 = 1)
     (hy : y ∉ A) :
     IsElemAbelian 3 (A ⊔ Subgroup.zpowers y) ∧
@@ -253,7 +221,7 @@ private theorem elem_sup_zpowers {G : Type} [Group G] [Finite G] {A : Subgroup G
         Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, hZ])
       have : y ∈ A ⊓ Subgroup.zpowers y := by rw [e]; exact Subgroup.mem_zpowers y
       exact this.1
-  have hprod := card_sup_mul_card_inf' hle
+  have hprod := card_sup_mul_card_inf_of_normalizes hle
   rw [hinf, Subgroup.card_bot, mul_one, hZ] at hprod
   refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, by rw [hprod, mul_comm]⟩
   · have hset := Subgroup.coe_mul_of_left_le_normalizer_right A (Subgroup.zpowers y) hle
@@ -268,7 +236,7 @@ private theorem elem_sup_zpowers {G : Type} [Group G] [Finite G] {A : Subgroup G
     rw [← hae, ← hbe]
     have c1 : Commute a₁ (y ^ l) := Commute.zpow_right (hyA a₁ ha₁) l
     have c2 : Commute b₁ (y ^ k) := Commute.zpow_right (hyA b₁ hb₁) k
-    have c3 : a₁ * b₁ = b₁ * a₁ := isElemAbelian_comm hA ha₁ hb₁
+    have c3 : a₁ * b₁ = b₁ * a₁ := StandardType.a8nr_comm_of_mem hA ha₁ hb₁
     have c4 : y ^ k * y ^ l = y ^ l * y ^ k := by rw [← zpow_add, ← zpow_add, add_comm]
     calc a₁ * y ^ k * (b₁ * y ^ l) = a₁ * (y ^ k * b₁) * y ^ l := by group
       _ = a₁ * (b₁ * y ^ k) * y ^ l := by rw [c2.eq]
@@ -338,27 +306,6 @@ theorem card_mul_card_range_le {G M : Type} [Group G] [Group M] [Finite G]
   rw [h1, mul_comm (Nat.card ↥φ.range)]
   exact Nat.mul_le_mul_right _ h2
 
-theorem eq_one_of_pow_three_of_two {G : Type} [Group G] {x : G} (h3 : x ^ 3 = 1) {n : ℕ}
-    (h2 : x ^ (2 ^ n) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.gcd 3 (2 ^ n) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  have h4 : Nat.gcd 3 (2 ^ n) = 1 := Nat.Coprime.pow_right _ (by decide : Nat.Coprime 3 2)
-  rw [h4, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
-
-theorem pow_three_of_mem_zpowers {G : Type} [Group G] {y c : G} (hy3 : y ^ 3 = 1)
-    (hc : c ∈ Subgroup.zpowers y) : c ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3, one_zpow]
-
-theorem mem_normalizer_zpowers_of {G : Type} [Group G] [Finite G] {n y : G}
-    (h : n * y * n⁻¹ ∈ Subgroup.zpowers y) :
-    n ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  refine mem_normalizer_of_conj_mem_fin' fun v hv => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  rw [← conj_zpow]
-  exact Subgroup.zpow_mem _ h k
-
 namespace Setting4
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting4 G T L V)
@@ -366,7 +313,7 @@ include S
 
 theorem mem_normalizer_W0_of {h : ↥(Subgroup.normalizer (V : Set G))}
     (hh : StabW0 (S.frame.ρ h)) : (h : G) ∈ Subgroup.normalizer (S.W0 : Set G) := by
-  refine mem_normalizer_of_conj_mem_fin' fun v hv => ?_
+  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
   obtain ⟨hvV, hvW⟩ := S.mem_pre.1 hv
   have hyv : (h : G) * v * (h : G)⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp h.2 v).mp hvV
   refine S.mem_pre.2 ⟨hyv, ?_⟩
@@ -414,7 +361,7 @@ theorem exists_L_odd {σ : Perm (Fin 6)} (hσ : Perm.sign σ = 1) (h3 : σ ^ 3 =
 
 theorem mem_normalizer_V2_of {h : ↥(Subgroup.normalizer (V : Set G))}
     (hh : StabW2 (S.frame.ρ h)) : (h : G) ∈ Subgroup.normalizer (S.V2 : Set G) := by
-  refine mem_normalizer_of_conj_mem_fin' fun v hv => ?_
+  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
   obtain ⟨hvV, hvW⟩ := S.mem_pre.1 hv
   have hyv : (h : G) * v * (h : G)⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp h.2 v).mp hvV
   refine S.mem_V2_of (v := ⟨_, hyv⟩) ?_
@@ -485,7 +432,7 @@ theorem isPGroup_LT_inf_C (h6 : CFSG.Quasithin.IsAltBlockType L 6) :
   obtain ⟨l, hl, t, ht, rfl⟩ := hx
   obtain ⟨a, ha⟩ := S.h13.sylow.1 ⟨t, ht⟩
   have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨l', hl', he⟩ := A5.pow_mem_mul_of_normalizes hl (hTN ht) (2 ^ a)
+  obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
   rw [hta, mul_one] at he
   have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (V : Set G) := Subgroup.pow_mem _ hxC _
   rw [he] at hC
@@ -621,7 +568,7 @@ theorem exists_conj_eq (hS : IsShort2 L) (h6 : CFSG.Quasithin.IsAltBlockType L 6
   have hv'L : (v' : G) ∈ L := S.V_le_L_of_irr v'.2
   have hρv : S.frame.ρ ⟨v', Subgroup.le_normalizer v'.2⟩ = 1 :=
     (S.rho_eq_one_iff _).2 (Subgroup.mem_centralizer_iff.2 fun u hu =>
-      isElemAbelian_comm S.elemAbelian_V hu v'.2)
+      StandardType.a8nr_comm_of_mem S.elemAbelian_V hu v'.2)
   refine ⟨(⟨v', Subgroup.le_normalizer v'.2⟩ : ↥(Subgroup.normalizer (V : Set G)))⁻¹ * h,
     (L ⊔ T).mul_mem ((L ⊔ T).inv_mem (Subgroup.mem_sup_left hv'L)) hLT, ?_, ?_⟩
   · rw [map_mul, map_inv, hρv, inv_one, one_mul]
@@ -685,7 +632,7 @@ theorem comm_odd_mem {a b : G} (ha : a ∈ S.L2) (hb : b ∈ S.L2) {m n : ℕ} (
       Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 fun h2' =>
         (Nat.not_even_iff_odd.mpr hk) (even_iff_two_dvd.mpr (h2'.trans h1)))
     exact hcop.dvd_of_dvd_mul_left h2
-  have hcomm := s3_odd_comm _ _ (hodd ha hm ham) (hodd hb hn hbn)
+  have hcomm := s3_comm _ _ (hodd ha hm ham) (hodd hb hn hbn)
   have hker : φ (⟨a, hle ha⟩ * ⟨b, hle hb⟩ * (⟨a, hle ha⟩)⁻¹ * (⟨b, hle hb⟩)⁻¹) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
     group
@@ -730,7 +677,7 @@ theorem relIndex_cent_O2L2 {x : G} (hxL2 : x ∈ S.L2) (hx3 : x ^ 3 = 1) (hx1 : 
     rw [show (45 : ℕ) = 3 * 15 by norm_num, pow_mul, h3, one_pow]
   obtain ⟨hFPF, -⟩ := fpf_of _ hst h45 hmv
   have hVab := S.elemAbelian_V
-  have hVp : IsPGroup 2 V := isPGroup_of_isElemAbelian hVab
+  have hVp : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVL2 : V ≤ S.L2 := S.le_of_fpf (x := xN) hxL2 S.V_le_NL2 hFPF
   have hL2N : S.L2 ≤ Subgroup.normalizer (V : Set G) := fun l hl => S.frame.L_le (S.L2_le_L hl)
   have hVP : V ≤ P := le_pCoreOf_of_le_normalizer 2 hVL2 hL2N hVp
@@ -751,7 +698,7 @@ theorem relIndex_cent_O2L2 {x : G} (hxL2 : x ∈ S.L2) (hx3 : x ^ 3 = 1) (hx1 : 
     set qN : ↥(Subgroup.normalizer (V : Set G)) := ⟨q, S.frame.L_le hqL⟩ with hqNdef
     obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 S.L2 ⟨q, hq.1⟩
     have hk' : qN ^ (2 ^ k) = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-    have h4 : (S.frame.ρ qN) ^ 4 = 1 := perm6_pow_four_of_two (by rw [← map_pow, hk', map_one])
+    have h4 : (S.frame.ρ qN) ^ 4 = 1 := RankThree.Native.ONTriple.perm_six_pow_four_of (by rw [← map_pow, hk', map_one])
     have hs : Perm.sign (S.frame.ρ qN) = 1 :=
       Perm.mem_alternatingGroup.1 ((S.frame.image_L _).1 ⟨qN, hqL, rfl⟩)
     have hcomm : S.frame.ρ xN * S.frame.ρ qN = S.frame.ρ qN * S.frame.ρ xN := by
@@ -796,7 +743,7 @@ theorem relIndex_cent_O2L2 {x : G} (hxL2 : x ∈ S.L2) (hx3 : x ^ 3 = 1) (hx1 : 
     · exact s024_s025_noncomm 2 (by simp) 1 (by simp) (by simpa [sq] using h2)
     · exact s024_s025_noncomm 2 (by simp) 2 (by simp) (by simpa [sq] using h2)
   have hCN : C ≤ Subgroup.normalizer (V : Set G) := fun q hq => hL2N (pCoreOf_le 2 S.L2 hq.1)
-  have hprod := card_sup_mul_card_inf' hCN
+  have hprod := card_sup_mul_card_inf_of_normalizes hCN
   rw [hCV, Subgroup.card_bot, mul_one, S.card_V] at hprod
   have r1 := Subgroup.relIndex_mul_card C (C ⊔ V)
   rw [inf_eq_left.2 le_sup_left] at r1
@@ -813,7 +760,7 @@ theorem relIndex_cent_O2L2 {x : G} (hxL2 : x ∈ S.L2) (hx3 : x ^ 3 = 1) (hx1 : 
       have hmem := h1 hcP
       have hsub : C ⊔ V ≤ Subgroup.centralizer (V : Set G) :=
         sup_le hCC fun v hv => Subgroup.mem_centralizer_iff.2 fun w hw =>
-          isElemAbelian_comm hVab hw hv
+          StandardType.a8nr_comm_of_mem hVab hw hv
       exact hsub hmem
     have hne0 : (C ⊔ V).relIndex P ≠ 0 := by
       intro h0
@@ -911,7 +858,7 @@ theorem false_of_elem27 {E : Subgroup G} (hE : IsElemAbelian 3 E) (h27 : Nat.car
     have := this hx
     rw [mem_conjSub] at this
     simpa [mul_assoc] using this
-  have hcardF : Nat.card F = Nat.card E' := CosetGeom.card_conjSub _ _
+  have hcardF : Nat.card F = Nat.card E' := Loc442Q.card_conjSub_eq _ _
   have hFp : IsPGroup 3 F := (hEp.to_le inf_le_left).map _
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hFp
   have h9d : 3 ^ 2 ∣ Nat.card F := by
@@ -932,7 +879,7 @@ theorem false_of_elem27 {E : Subgroup G} (hE : IsElemAbelian 3 E) (h27 : Nat.car
     · have ha := hF₉le a.2
       have hb := hF₉le b.2
       rw [mem_conjSub, inv_inv] at ha hb
-      have hc := isElemAbelian_comm hE ha.1 hb.1
+      have hc := StandardType.a8nr_comm_of_mem hE ha.1 hb.1
       show (a : G) * b = b * a
       calc (a : G) * b = g⁻¹ * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g := by group
         _ = g⁻¹ * ((g * b * g⁻¹) * (g * a * g⁻¹)) * g := by rw [hc]
@@ -1079,11 +1026,11 @@ theorem exists_y (hS6 : ¬ autOn T V ≤ autOn L V) (h6 : CFSG.Quasithin.IsAltBl
       rw [h3] at h2
       exact h2
     have h3X : 3 ∣ Nat.card X := by
-      rw [hX, CosetGeom.card_conjSub]
+      rw [hX, Loc442Q.card_conjSub_eq]
       exact h3a.trans (Subgroup.orderOf_dvd_natCard _ haL2)
     set K := P ⊔ X with hK
     have hKX : K ≤ Subgroup.normalizer (X : Set G) := sup_le hPX Subgroup.le_normalizer
-    have hcK := card_sup_mul_card_inf' hPX
+    have hcK := card_sup_mul_card_inf_of_normalizes hPX
     rw [hinf, Subgroup.card_bot, mul_one, hPcard] at hcK
     have h27 : 3 ^ (2 + 1) ∣ Nat.card K := by
       rw [hcK]
@@ -1105,7 +1052,7 @@ theorem exists_y (hS6 : ¬ autOn T V ≤ autOn L V) (h6 : CFSG.Quasithin.IsAltBl
     have hS₀p : IsPGroup 3 S₀ := IsPGroup.of_card (hS₀card.trans (by norm_num : (27 : ℕ) = 3 ^ 3))
     have hY3 : Nat.card ↥(S₀ ⊓ X) ≤ 3 :=
       S.card_le_three_of_le_Xg h13315 hhat hg (hS₀p.to_le inf_le_left) inf_le_right
-    have hcS := card_sup_mul_card_inf' (hS₀K.trans hKX)
+    have hcS := card_sup_mul_card_inf_of_normalizes (hS₀K.trans hKX)
     have hle : Nat.card ↥(S₀ ⊔ X) ≤ Nat.card K :=
       Subgroup.card_le_of_le (sup_le hS₀K le_sup_right)
     rw [hS₀card] at hcS
@@ -1267,8 +1214,8 @@ theorem false_of_conj_W0 (hS6 : ¬ autOn T V ≤ autOn L V) (hS : IsShort2 L)
           _ = g⁻¹ * y * g * (g⁻¹ * r * g) := by group
     have hc1' : Nat.card ↥(R ⊓ Subgroup.centralizer ({(y : G)} : Set G)) =
         Nat.card ↥(pCoreOf 2 S.L2 ⊓ Subgroup.centralizer ({x} : Set G)) := by
-      rw [← e, CosetGeom.card_conjSub]
-    have hc2' : Nat.card R = Nat.card (pCoreOf 2 S.L2) := CosetGeom.card_conjSub _ _
+      rw [← e, Loc442Q.card_conjSub_eq]
+    have hc2' : Nat.card R = Nat.card (pCoreOf 2 S.L2) := Loc442Q.card_conjSub_eq _ _
     rw [hc1', hc2', ← hr]
     exact Nat.mul_le_mul_right _ h32
   have hRY : ∀ r ∈ R, r ∈ Subgroup.normalizer (Y : Set G) →
@@ -1285,7 +1232,7 @@ theorem false_of_conj_W0 (hS6 : ¬ autOn T V ≤ autOn L V) (hS : IsShort2 L)
       rw [e]; exact R.mul_mem hr h2
     obtain ⟨k, hk⟩ := hRp ⟨c, hcR⟩
     have hk' : c ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-    have hc1 := eq_one_of_pow_three_of_two (pow_three_of_mem_zpowers hy3 hcY) hk'
+    have hc1 := CFSG.eq_one_of_pow_three_of_pow_two_pow (pow_three_of_mem_zpowers hy3 hcY) hk'
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc r * (y : G) = c * (y * r) := by rw [hc]; group
       _ = y * r := by rw [hc1, one_mul]
@@ -1318,7 +1265,7 @@ theorem false_of_conj_W0 (hS6 : ¬ autOn T V ≤ autOn L V) (hS : IsShort2 L)
         have hbV : (b : G) * y * (b : G)⁻¹ * (y : G)⁻¹ ∈ V := S.W0_le_V (hcommW b b.2)
         have haV : (a : G) * y * (a : G)⁻¹ * (y : G)⁻¹ ∈ V := S.W0_le_V (hcommW a a.2)
         have h1 := hQV a a.2 _ hbV
-        have h2 := isElemAbelian_comm S.elemAbelian_V haV hbV
+        have h2 := StandardType.a8nr_comm_of_mem S.elemAbelian_V haV hbV
         calc ((a : G) * b) * y * ((a : G) * b)⁻¹ * (y : G)⁻¹ =
             ((a : G) * ((b : G) * y * (b : G)⁻¹ * (y : G)⁻¹)) *
               ((y : G) * (a : G)⁻¹ * (y : G)⁻¹) := by group
@@ -1386,7 +1333,7 @@ theorem false_of_conj_W0 (hS6 : ¬ autOn T V ≤ autOn L V) (hS : IsShort2 L)
   have hmemH₂ : ∀ n : ↥(Subgroup.normalizer (V : Set G)), (n : G) ∈ L ⊔ T →
       S.frame.ρ n ∈ e4L → (n : G) * y * (n : G)⁻¹ ∈ Y → (n : G) ∈ H₂ := by
     intro n hn hρn hny
-    exact ⟨⟨hn, n, hρn, rfl⟩, mem_normalizer_zpowers_of hny⟩
+    exact ⟨⟨hn, n, hρn, rfl⟩, mem_normalizer_zpowers hny⟩
   have hmemy : S.frame.ρ y ∈ [tri012, tri012 * tri012] := by
     rcases hρy with e | e <;> rw [e] <;> simp
   obtain ⟨hc01, hc34, hcsq⟩ := conj_c012_list _ hmemy
@@ -1440,12 +1387,12 @@ theorem false_of_conj_W0 (hS6 : ¬ autOn T V ≤ autOn L V) (hS : IsShort2 L)
       · exact ⟨⟨n₁, hn₁H⟩ * ⟨n₂, hn₂H⟩, by rw [map_mul, e1, e2]⟩
     calc Nat.card CQ * 4 ≤ Nat.card CQ * Nat.card ρH.range := Nat.mul_le_mul_left _ h2
       _ ≤ Nat.card H₂ := h1
-  have hsup := card_sup_mul_card_inf' hH₂R
+  have hsup := card_sup_mul_card_inf_of_normalizes hH₂R
   have hinf : Nat.card ↥(H₂ ⊓ R) ≤
       Nat.card ↥(R ⊓ Subgroup.centralizer ({(y : G)} : Set G)) :=
     Subgroup.card_le_of_le fun r hr => ⟨hr.2, hRY r hr.2 hr.1.2⟩
   have hT2 : Nat.card ↥(H₂ ⊔ R) ≤ Nat.card T :=
-    card_le_of_isPGroup_two S.h13.sylow (hH₂p.to_sup_of_normal_right' hRp hH₂R)
+    card_le_of_isPGroup_of_quasithinIsSylowTwo S.h13.sylow (hH₂p.to_sup_of_normal_right' hRp hH₂R)
   have hpos1 : 0 < Nat.card ↥(H₂ ⊓ R) := Nat.card_pos
   have hpos2 : 0 < Nat.card CQ := Nat.card_pos
   have h1 : 32 * Nat.card H₂ * Nat.card ↥(H₂ ⊓ R) ≤

@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Aut
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -41,7 +43,7 @@ theorem eq_sup_zpowers_of_card_nine {M : Type} [Group M] [Finite M] {E : Subgrou
   have hle : Subgroup.zpowers e₁ ⊔ Subgroup.zpowers e₂ ≤ E :=
     sup_le (Subgroup.zpowers_le.mpr he₁) (Subgroup.zpowers_le.mpr he₂)
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [hE9, Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ ho hn (by
+  rw [hE9, Sec20.Res7.card_sup_zpowers _ ho hn (by
     rintro _ ⟨k, rfl⟩
     exact ((Commute.zpow_left hcomm k).eq)), Nat.card_zpowers, ho1]
 
@@ -157,7 +159,7 @@ theorem exists_conjM'_of_transitive (hK : PiField π p f K) (hq : ModThree π (p
     exact pow_mem (Subgroup.mem_zpowers e₁) i
   have hD : g₁⁻¹ * (y₁ * 1) * g₁ = diagTau hτ := by rw [mul_one]; exact hg₁y
   have hζc : (ζ : K) = τ ∨ (ζ : K) = τ ^ 2 := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hζ3 with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 hζ3 with h | h | h
     · exact absurd h hζ1
     · exact Or.inl h
     · exact Or.inr h
@@ -223,7 +225,7 @@ theorem exists_hessian_equiv {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p
         dM * cM = cM * dM ∧ orderOf dM = 3 ∧ orderOf cM = 3 ∧ cM ∉ Subgroup.zpowers dM ∧
         ∃ Φ : projImage (slPi π 3 (p ^ e) K) ≃* X,
           (Subgroup.zpowers dM ⊔ Subgroup.zpowers cM).map Φ.toMonoidHom = E := by
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have hπ : π = false → UnitaryFieldData p e K := fun h => by subst h; exact hK.unitary
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
   obtain ⟨dM, cM, hdM, hcM, hdc, hdo, hco, hcd⟩ :=

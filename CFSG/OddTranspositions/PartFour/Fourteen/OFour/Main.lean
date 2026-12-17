@@ -11,6 +11,7 @@ import CFSG.OddTranspositions.PartFour.Fourteen.FiveReflectionList
 import CFSG.OddTranspositions.PartFour.Fourteen.RootBlockOrth
 import CFSG.OddTranspositions.PartFour.SeventeenFourSp
 import CFSG.OddTranspositions.PartThree.Eleven.OneOne.Main
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -103,7 +104,7 @@ theorem theorem4OFour_holds
   intro G _ _ D hC hrad hMZ hO
   let X := Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)
   obtain ⟨s, hsMem, f, hf, hO⟩ := hO
-  have hZ : Subgroup.center X = ⊥ := center_eq_bot_quotient_H hC
+  have hZ : Subgroup.center X = ⊥ := PartThree.center_Hbar_eq_bot hC
   let φ : X ≃* X ⧸ Subgroup.center X :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
   have hgen : Subgroup.closure {x : X | IsConj s x} = ⊤ := by

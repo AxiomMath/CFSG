@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -83,7 +84,7 @@ theorem adjointGroup_le_parabolicRadical_sup_opposite
   have hXC : Q ⊔ Q' ≤ C := sup_le hQC hQ'C
   have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL τ k)) : Set (ModGL τ k)) :=
     hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-      mem_normalizer_sup_of_mem (hMQ hm) (hMQ' hm))
+      mem_normalizer_sup' (hMQ hm) (hMQ' hm))
   have : ((Q ⊔ Q').subgroupOf C).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h

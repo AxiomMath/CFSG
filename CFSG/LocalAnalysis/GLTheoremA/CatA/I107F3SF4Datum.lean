@@ -3,18 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107F3SF4DatumBits
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicAlphaData
+public import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.F4Sym
 
 open CFSG.AGLEmbedding CFSG.AGLEmbedding.R3 CFSG.Assembly CFSG.Blueprint.Chevalley
-
-theorem charP_two_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card]; exact hK)
 
 section Spec0
 

@@ -76,3 +76,27 @@ end E6Dep
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.E6Dep
+
+public lemma gram6_transpose : gram6.transpose = gram6 := by decide +kernel
+
+end CFSG.StandardType.E6Dep
+
+namespace CFSG.StandardType.E6Dep
+
+public theorem gensL_five : ∀ i : Fin 6, ∀ v : Vec6, ((gensL i).mulVec v) 5 = v 5 := by
+  decide +kernel
+
+end CFSG.StandardType.E6Dep
+
+namespace CFSG.StandardType.E6Dep
+
+public lemma bil6_comm (u v : Vec6) : bil6 u v = bil6 v u := by
+  have h : dotProduct u (Matrix.mulVec gram6 v) = dotProduct v (Matrix.mulVec gram6 u) := by
+    have ht := Matrix.dotProduct_transpose_mulVec (A := gram6) u v
+    rw [gram6_transpose] at ht
+    exact ht
+  simpa only [bil6] using h
+
+end CFSG.StandardType.E6Dep

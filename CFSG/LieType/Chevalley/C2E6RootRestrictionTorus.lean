@@ -128,7 +128,7 @@ theorem fix_span_iff
     have hv := h _ (Submodule.subset_span ⟨j, rfl⟩)
     rw [torusWord_rootVec X c (hβ j)] at hv
     have hne : rootVec Tag.E6 K (β j) ≠ 0 := by
-      rw [rootVec_eq_single (hβ j)]
+      rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single (hβ j)]
       exact Finsupp.single_ne_zero.2 one_ne_zero
     have h1 : ((omegaUnit ^ ∑ t, ((c t).val : ℤ) * rootWeight (X t) (β j) : Kˣ) : K) = 1 :=
       smul_left_injective K hne (hv.trans (one_smul K _).symm)

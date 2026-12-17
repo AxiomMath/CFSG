@@ -2,6 +2,7 @@ module
 
 public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -21,13 +22,6 @@ theorem le_twoRank_of_elementary (G : Type*) [Group G] [Finite G]
     (elementary : Subgroup G) (helementary : IsElemAbelian 2 elementary)
     (rank : ℕ) (hcard : Nat.card elementary = 2 ^ rank) : rank ≤ twoRank G := by
   exact le_csSup (twoRank_bddAbove G) ⟨elementary, le_top, helementary, hcard⟩
-
-theorem not_isMulCommutative_of_nonabelian (G : Type*) [Group G]
-    (hnonabelian : ∃ left right : G, left * right ≠ right * left) :
-    ¬IsMulCommutative G := by
-  intro hcommutative
-  obtain ⟨left, right, hne⟩ := hnonabelian
-  exact hne (isMulCommutative_iff.mp hcommutative left right)
 
 theorem perfect_of_nonabelian_simple (G : Type*) [Group G] [IsSimpleGroup G]
     (hnonabelian : ∃ left right : G, left * right ≠ right * left) :

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.SU3Basic
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Retract
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.PPart
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -67,7 +69,7 @@ theorem YhatSU_comm (hπ : Function.Surjective π) (hcen : π.ker ≤ Subgroup.c
     rw [MonoidHom.mem_ker, map_mul, map_inv, map_commutatorElement, hg₁, hg₂, hc, hβ',
       inv_mul_cancel]
   have hy'e : y' = ⁅g₁, g₂⁆ * ((⁅g₁, g₂⁆)⁻¹ * y') := by group
-  rw [hy'e, comm_mul_central_right (hcen hk), ← commutatorElement_inv, h3, inv_one]
+  rw [hy'e, StandardType.A8LiftHom.commutatorElement_mul_central_right (hcen hk), ← commutatorElement_inv, h3, inv_one]
 
 theorem YhatSU_central (hπ : Function.Surjective π) (hcen : π.ker ≤ Subgroup.center E)
     {t₀ : Kˣ} (hN : σ t₀ * t₀ = 1) (hlam : (t₀ : K) ^ 2 / σ t₀ ≠ 1) :

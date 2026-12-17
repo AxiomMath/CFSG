@@ -208,7 +208,7 @@ theorem exists_eq_conjSub {γ₁ : Fin F.D.rank → ℤ} (hγ₁ : γ₁ ∈ mem
   refine ⟨conjSub X (v : G), conjSub_mem_deltaSet hS hB hX v hvB, ?_⟩
   rw [LeviQuot.quotMap_conjSub X v.2]
   have e : QuotientGroup.mk' (Subgroup.center ↥(levi R A A₀)) ⟨(v : G), v.2⟩ = F.Ψ u⁻¹ := hv
-  rw [e, ← hg, map_inv, conjSub_conjSub_inv]
+  rw [e, ← hg, map_inv, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
 
 theorem ht_lt_zero {β : Fin F.D.rank → ℤ} (hβ : β ∈ lowSet F B) : ht β < 0 := by
   have := hS.hyp.finite

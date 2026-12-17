@@ -66,7 +66,7 @@ theorem sideDatum_of_d4
     (φJ : Fin 4 → MulAut ↥Bs) (hJ : Fin 4 → VJ) (αJ : Fin 4 → Module.Dual (ZMod 3) VJ)
     (hlinJ : ∀ k w, ggLin (p := 3) ιJ (φJ k) w = w - αJ k w • hJ k)
     (hreflJ : ∀ k, GGIsReflection 3 (φJ k))
-    (hpairJ : ∀ k l, αJ k (hJ l) = (CartanMatrix.D 4 k l : ZMod 3))
+    (hpairJ : ∀ k l, αJ k (hJ l) = ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev k l : ZMod 3))
     (fJ : (ggCoxeterMatrixD 4).Group ≃* ↥(ggAutomizer J Bs))
     (hfJ : ∀ k, (fJ ((ggCoxeterMatrixD 4).simple k) : MulAut ↥Bs) = φJ k)
     (hclJ : ggAutomizer J Bs = Subgroup.closure (Set.range φJ)) :

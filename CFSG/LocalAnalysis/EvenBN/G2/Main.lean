@@ -32,7 +32,7 @@ theorem bnFamily_G2_of_exclusion (h : G2CenterlessExclusion) :
     · exact (hodd (by rw [hk]; exact Nat.even_pow.2 ⟨even_two, by omega⟩)).elim
   let e : L ≃* L ⧸ center L :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have hmL : LieModel L .G2 0 2 f := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+  have hmL : LieModel L .G2 0 2 f := LieModel.of_mulEquiv e.symm hm
   exact h G hnonab hK L hL hZ hcore (LinearThree.isCyclic_of_isCyclic_sylow S hS) f hf hmL
 
 end CFSG.LocalAnalysis.EvenBN.G2

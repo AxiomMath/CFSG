@@ -32,7 +32,6 @@ theorem c1_eq : c1Rows () = unpackR 24 C1K := by
   rw [c1Rows, h27, h73, CFSG.KC.F2W.mul_unpackW]
   rfl
 
-open Certificates in
 open CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeD in
 theorem c17590 : threeDFix () = 256 := by
   rw [threeDFix, c1_eq, CFSG.KC.F2W.transposeRows_unpackR, fixCount_one]

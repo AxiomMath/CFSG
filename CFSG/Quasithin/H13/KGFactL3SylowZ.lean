@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5S136abQ
 public import CFSG.GH74.KGroups.L3EpsSylow
 public import CFSG.Quasithin.Vol2.KGFactL3EvenMat
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,15 +22,6 @@ theorem isCyclic_center_of {X : Type*} [Group X] {T : Subgroup X}
   refine isCyclic_of_surjective f fun w => ⟨⟨w.1.1, Subgroup.mem_inf.mpr ⟨w.1.2,
     Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩⟩, rfl⟩
   exact congrArg Subtype.val (Subgroup.mem_center_iff.mp w.2 ⟨g, hg⟩)
-
-theorem isCyclic_of_card_le_two {A : Type*} [Group A] [Finite A] (h : Nat.card A ≤ 2) :
-    IsCyclic A := by
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  rcases (show Nat.card A = 1 ∨ Nat.card A = 2 by omega) with h1 | h2
-  · have : Subsingleton A := (Nat.card_eq_one_iff_unique.mp h1).1
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card h2
 
 theorem isCyclic_center_sylow_odd {X : Type} [Group X] {t : StatedLieTag} {p f : ℕ}
     (ht : t = .PSL ∨ t = .PSU) (hp2 : p ≠ 2) (hX : StatedClassicalModel X t 3 p f)
@@ -71,7 +63,7 @@ theorem center_unitri_entries {u : ↥(unitriangular 3 F)}
       congrArg (fun g : ↥(unitriangular 3 F) =>
         ((g : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0 2)
         (Subgroup.mem_center_iff.mp hu ⟨s, hs⟩)
-    rw [unitri_entries hs, unitri_entries u.2] at hc
+    rw [Ch4.C135.ut_entries hs, Ch4.C135.ut_entries u.2] at hc
     simp [Matrix.mul_apply, Fin.sum_univ_three] at hc
     linear_combination -hc
   have h1 := hcross _ (uSL_mem_unitri 0 1)
@@ -90,7 +82,7 @@ theorem card_center_unitri_le [Finite F] :
   obtain ⟨hu1, hu2⟩ := center_unitri_entries u.2
   obtain ⟨hv1, hv2⟩ := center_unitri_entries v.2
   refine Subtype.ext (Subtype.ext (Subtype.ext ?_))
-  rw [unitri_entries (u : ↥(unitriangular 3 F)).2, unitri_entries (v : ↥(unitriangular 3 F)).2,
+  rw [Ch4.C135.ut_entries (u : ↥(unitriangular 3 F)).2, Ch4.C135.ut_entries (v : ↥(unitriangular 3 F)).2,
     hu1, hu2, hv1, hv2]
   simp only at huv
   rw [huv]
@@ -113,7 +105,7 @@ theorem isCyclic_center_sylow_psl3_two {X : Type} [Group X] [Finite X]
   have e₃ : ↥(Q : Subgroup (projectiveSL 3 F)) ≃* ↥(unitriangular 3 F) :=
     (MulEquiv.subgroupCongr hQ).trans (unitriangularEquivProj 3).symm
   have hZ := Subgroup.centerCongr ((e₁.trans (Sylow.equiv T' Q)).trans e₃)
-  refine isCyclic_of_card_le_two ?_
+  refine isCyclic_of_natCard_le_two ?_
   rw [Nat.card_congr hZ.toEquiv]
   calc _ ≤ Nat.card F := card_center_unitri_le
     _ = 2 := by rw [hF, pow_one]

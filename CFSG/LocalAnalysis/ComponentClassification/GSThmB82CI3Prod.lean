@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4ProdL4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54F3Raw
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CI3Sub
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7TransL
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +26,7 @@ theorem cfL43Prod {Y : Type} [Group Y] [Finite Y] (hL : Blueprint.LieModel Y .PS
       (N.subgroupOf (centralizer ({t * w} : Set Y))).IsSubnormal ∧ t * w ∈ N ∧
       Nonempty (↥N ≃* SL(2, ZMod 3)) := by
   classical
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   let : Fintype F := Fintype.ofFinite F
   have hFq : Fintype.card F = 3 ^ 1 := by rw [Fintype.card_eq_nat_card, hF]
   have hF4 : Fintype.card F % 4 = 3 := by rw [hFq]; norm_num
@@ -90,7 +92,7 @@ theorem cfL43Prod {Y : Type} [Group Y] [Finite Y] (hL : Blueprint.LieModel Y .PS
       Matrix (Fin 4) (Fin 4) F)) hXk
     simpa using h1
   have hdet : (Km * Xm).det = 1 := by
-    rw [det_mul, det_eq_one_of_mem_statedSL k.2, det_eq_one_of_mem_statedSL X.2, mul_one]
+    rw [det_mul, Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 k.2, Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 X.2, mul_one]
   set T : SpecialLinearGroup (Fin 4) F := ⟨Km * Xm, hdet⟩ with hT
   have hTT : (T : Matrix (Fin 4) (Fin 4) F) * T = (1 : F) • 1 := by
     rw [one_smul]
@@ -166,7 +168,7 @@ theorem cfL43Prod {Y : Type} [Group Y] [Finite Y] (hL : Blueprint.LieModel Y .PS
       exact mul_self_eq_one_iff.mp this
     have htP : (T : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) =
         (P : Matrix (Fin 4) (Fin 4) F) * X1 l := by
-      rw [X1_eq_smul l, Matrix.mul_smul, ← hP, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hl0,
+      rw [Catalog7L4.X1_eq_smul l, Matrix.mul_smul, ← hP, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hl0,
         one_smul]
     set θ' := θ.comp (CatalogueBHigherLinearAction.slConjugation 4 F P).toMonoidHom with hθ'
     set t₀ := CatalogueBHigherLinearAction.slConjugation 4 F P⁻¹ T with ht₀
@@ -277,13 +279,13 @@ theorem exists_sl23_of_l43 {L J₀ Y : Subgroup X}
   have htw' : t' * w' = w' * t' := Subtype.ext htw
   have hJ0Lt : J₀ ≤ L ⊓ centralizer ({t} : Set X) := le_inf hJ0L hJ0t
   have hpc1 : IsPComponent 2 (J₀.subgroupOf (L ⊓ centralizer ({t} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
+    B5a.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
   have hpc2 : IsPComponent 2 ((J₀.subgroupOf L).subgroupOf (centralizer ({t'} : Set ↥L))) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hpc1
   have hMt : J₀.subgroupOf L ≤ centralizer ({t'} : Set ↥L) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     intro v hv
     exact mem_subgroupOf.mpr (hJ0Lt (mem_subgroupOf.mp hv))
   obtain ⟨hMbt, hMbpc⟩ := isPComponent_centralizer_map ht'2 hMt hpc2
@@ -293,7 +295,7 @@ theorem exists_sl23_of_l43 {L J₀ Y : Subgroup X}
       (J₀.subgroupOf L)
     let e₂ := UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hJ0L)
-    exact CatFactsL4U4.Cover82.isSec8JType_of_mulEquiv (e₁.symm.trans e₂).symm hJ0ty
+    exact Eight2.isSec8JType_of_mulEquiv (e₁.symm.trans e₂).symm hJ0ty
   have hne : π w' ≠ π t' := by
     intro h
     have hinj := OddQuot.injOn_of_isPGroup (H := ↥L) (isPGroup_closure_pair hw'2 ht'2 htw'.symm)
@@ -311,7 +313,7 @@ theorem exists_sl23_of_l43 {L J₀ Y : Subgroup X}
   set N := N₁.map L.subtype with hNdef
   have htwL : t * w ∈ L := mul_mem htL (hJ0L hwJ0)
   have hcenL : (L ⊓ centralizer ({t * w} : Set X)).subgroupOf L =
-      centralizer ({t' * w'} : Set ↥L) := inf_centralizer_subgroupOf htwL
+      centralizer ({t' * w'} : Set ↥L) := inf_centralizer_subgroupOf_eq htwL
   have hCmap : (centralizer ({t' * w'} : Set ↥L)).map L.subtype =
       L ⊓ centralizer ({t * w} : Set X) := by
     rw [← hcenL, map_subgroupOf_eq_of_le inf_le_left]
@@ -321,7 +323,7 @@ theorem exists_sl23_of_l43 {L J₀ Y : Subgroup X}
   refine ⟨N, hNX, ?_, ⟨t' * w', htwN₁, rfl⟩, ?_⟩
   · have h1 := Eight2.Three.open_map L.subtype (Eight2.Three.open_of_isSubnormal hN₁C hN₁s)
     rw [hCmap] at h1
-    exact Eight2.Three.isSubnormal_of_open h1
+    exact ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf h1
   · let e₀ : ↥N ≃* ↥N₁ := (N₁.equivMapOfInjective L.subtype L.subtype_injective).symm
     exact ⟨(UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e₀).trans eN₁⟩
 

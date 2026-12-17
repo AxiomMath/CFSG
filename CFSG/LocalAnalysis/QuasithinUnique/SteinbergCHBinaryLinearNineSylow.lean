@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.SteinbergCHBinaryLinearParabolic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -90,22 +91,6 @@ theorem eq_zero_of_commute_glThree {ε : K}
   simpa using this
 
 end GL2
-
-theorem mem_map_conj_iff {G : Type*} [Group G] (g : G) (H : Subgroup G) (x : G) :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem map_conj_map_conj_inv {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [mem_map_conj_iff, mem_map_conj_iff, inv_inv]
-  constructor <;> intro h
-  · simpa [mul_assoc] using h
-  · simpa [mul_assoc] using h
 
 @[expose] noncomputable def restrictionAction {G : Type*} [Group G] (D B : Subgroup G) :
     ↥(normalizer (D : Set G) ⊓ normalizer (B : Set G)) →* MulAut D :=
@@ -231,8 +216,8 @@ theorem pair_structure [Finite K] (hK : Nat.card K = 2) {p₁ p₂ : ℕ} (hp : 
   have hlt₂ : (⟨p₂, by omega⟩ : Fin n) < ⟨p₂ + 1, hp₂⟩ := Fin.lt_def.mpr (by simp)
   set x₁ : SpecialLinearGroup (Fin n) K := SpecialLinearGroup.transvection hlt₁.ne (1 : K)
   set x₂ : SpecialLinearGroup (Fin n) K := SpecialLinearGroup.transvection hlt₂.ne (1 : K)
-  have hx₁U : x₁ ∈ unitriangular n K := transvection_mem_unitriangular hlt₁ 1
-  have hx₂U : x₂ ∈ unitriangular n K := transvection_mem_unitriangular hlt₂ 1
+  have hx₁U : x₁ ∈ unitriangular n K := K1.transvection_mem_unitriangular hlt₁ 1
+  have hx₂U : x₂ ∈ unitriangular n K := K1.transvection_mem_unitriangular hlt₂ 1
   have hblock : ∀ (p : ℕ) (hpJ : p + 1 ∈ ({p₁ + 1, p₂ + 1} : Set ℕ)) (hpn' : p + 2 ≤ n)
       (u : SpecialLinearGroup (Fin n) K) (hu : u ∈ unitriangular n K),
       ((blockHom K (pair_not_succ hp) hpJ hpn' ⟨u, hUQ hu⟩ : GL (Fin 2) K) :
@@ -242,7 +227,7 @@ theorem pair_structure [Finite K] (hK : Nat.card K = 2) {p₁ p₂ : ℕ} (hp : 
   have hπx₁ : π ⟨x₁, hUQ hx₁U⟩ = (glUpper K, 1) := by
     refine Prod.ext (Units.ext ?_) (Units.ext ?_)
     · rw [hπ, pairBlockHom, MonoidHom.prod_apply, hblock _ _ _ _ hx₁U, coe_glUpper]
-      simp [x₁, SpecialLinearGroup.transvection_coe]
+      simp [x₁]
     · rw [hπ, pairBlockHom, MonoidHom.prod_apply, hblock _ _ _ _ hx₁U, Units.val_one,
         Matrix.one_fin_two]
       simp [x₁, SpecialLinearGroup.transvection_coe, single_apply]
@@ -254,7 +239,7 @@ theorem pair_structure [Finite K] (hK : Nat.card K = 2) {p₁ p₂ : ℕ} (hp : 
       simp [x₂, SpecialLinearGroup.transvection_coe, single_apply]
       omega
     · rw [hπ, pairBlockHom, MonoidHom.prod_apply, hblock _ _ _ _ hx₂U, coe_glUpper]
-      simp [x₂, SpecialLinearGroup.transvection_coe]
+      simp [x₂]
   have hsurj : Function.Surjective π := by
     have hTT : T.prod T ≤ π.range := by
       rw [← hrangeT]
@@ -395,14 +380,14 @@ theorem binary_linear_four_five_nine_Sylow_products_have_abelian_inner_common_ac
     rw [hD', Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hD]
   have hconjB : (B₂ : Subgroup (SpecialLinearGroup (Fin n) K)).map
       (MulAut.conj g⁻¹).toMonoidHom = unitriangular n K := by
-    have := map_conj_map_conj_inv g⁻¹ (unitriangular n K)
+    have := map_conj_map_conj_inv_self g⁻¹ (unitriangular n K)
     rwa [inv_inv, ← hB] at this
   have hD'U : (D' : Set (SpecialLinearGroup (Fin n) K)) * (unitriangular n K) =
       (unitriangular n K) * (D' : Set (SpecialLinearGroup (Fin n) K)) := by
     rw [← hconjB, hD', Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, ← Set.image_mul, hDB]
   have hD'mem : ∀ x : SpecialLinearGroup (Fin n) K, x ∈ D' ↔ g * x * g⁻¹ ∈ D := by
     intro x
-    rw [hD', mem_map_conj_iff, inv_inv]
+    rw [hD', sec38b_mem_map_conj, inv_inv]
   obtain ⟨hinf', p₁, p₂, a, hp, hpn, hY', ha_sum, ha12, ha2, hcuts⟩ :=
     exists_joinCuts_of_card_nine hK hn hD'card hD'U
   set Q := flagStabilizer n K (joinCuts n {p₁ + 1, p₂ + 1}) with hQ
@@ -412,7 +397,7 @@ theorem binary_linear_four_five_nine_Sylow_products_have_abelian_inner_common_ac
   set π := pairBlockHom K hp hpn with hπ
   have hY : D ⊔ (B₂ : Subgroup (SpecialLinearGroup (Fin n) K)) =
       Q.map (MulAut.conj g).toMonoidHom := by
-    rw [← hY', Subgroup.map_sup, hD', map_conj_map_conj_inv, hB]
+    rw [← hY', Subgroup.map_sup, hD', map_conj_map_conj_inv_self, hB]
   have hYQ' : D ⊔ (B₂ : Subgroup (SpecialLinearGroup (Fin n) K)) =
       (flagStabilizer n K (compositionCuts a)).map (MulAut.conj g).toMonoidHom := by
     rw [hcuts]
@@ -423,7 +408,7 @@ theorem binary_linear_four_five_nine_Sylow_products_have_abelian_inner_common_ac
     rw [hR, hcuts]
   have hmemQ : ∀ y : ↥(D ⊔ (B₂ : Subgroup (SpecialLinearGroup (Fin n) K))),
       g⁻¹ * (y : SpecialLinearGroup (Fin n) K) * g ∈ Q :=
-    fun y => (mem_map_conj_iff g Q y).mp (hY ▸ y.2)
+    fun y => (sec38b_mem_map_conj g Q y).mp (hY ▸ y.2)
   let ψY : ↥(D ⊔ (B₂ : Subgroup (SpecialLinearGroup (Fin n) K))) →* Q :=
     { toFun := fun y => ⟨g⁻¹ * y * g, hmemQ y⟩
       map_one' := Subtype.ext (by simp)
@@ -434,7 +419,7 @@ theorem binary_linear_four_five_nine_Sylow_products_have_abelian_inner_common_ac
     obtain ⟨q, rfl⟩ := hsurj' z
     have hq : g * (q : SpecialLinearGroup (Fin n) K) * g⁻¹ ∈
         D ⊔ (B₂ : Subgroup (SpecialLinearGroup (Fin n) K)) := by
-      rw [hY, mem_map_conj_iff]
+      rw [hY, sec38b_mem_map_conj]
       simp [mul_assoc]
     refine ⟨⟨_, hq⟩, ?_⟩
     show π (ψY ⟨_, hq⟩) = π q
@@ -444,7 +429,7 @@ theorem binary_linear_four_five_nine_Sylow_products_have_abelian_inner_common_ac
     group
   have hφker : φ.ker = R.subgroupOf (D ⊔ (B₂ : Subgroup (SpecialLinearGroup (Fin n) K))) := by
     ext y
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hR', mem_map_conj_iff]
+    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hR', sec38b_mem_map_conj]
     change π (ψY y) = 1 ↔ _
     rw [← MonoidHom.mem_ker, ker_pairBlockHom hK hp hpn, Subgroup.mem_subgroupOf]
     rfl
@@ -496,7 +481,7 @@ theorem binary_linear_four_five_nine_Sylow_products_have_abelian_inner_common_ac
         y ∈ normalizer ((B₂ : Subgroup (SpecialLinearGroup (Fin n) K)) :
           Set (SpecialLinearGroup (Fin n) K)) → g⁻¹ * y * g ∈ unitriangular n K := by
       intro y hy
-      rw [hNB, hB, mem_map_conj_iff] at hy
+      rw [hNB, hB, sec38b_mem_map_conj] at hy
       exact hy
     exact fun x => hy _ x.2.2
   have hp₁ : p₁ + 1 < n := by omega

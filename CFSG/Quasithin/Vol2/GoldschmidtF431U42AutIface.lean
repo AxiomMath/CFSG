@@ -6,7 +6,6 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP4Gen
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
@@ -83,7 +82,7 @@ structure AutCtx (G : Type) [Group G] [Finite G] (M₁ M₂ : Subgroup G) (z : G
     (zc : z ∈ centerOf (M₁ ⊓ M₂)) (cz : Subgroup.centralizer ({z} : Set G) ≤ M₁)
     (N1 : Subgroup.normalizer (centerOf (pCoreOf 2 M₁) : Set G) = M₁)
     (N2 : Subgroup.normalizer (centerOf (pCoreOf 2 M₂) : Set G) = M₂) : AutCtx G M₁ M₂ z :=
-  ⟨pResidual_two_eq_top hG hnab, iso, o2, z2, z1, zc, cz, N1, N2⟩
+  ⟨EvenSmallLie.OmegaEight.Stage2.pResidual_eq_top_of_simple hG hnab, iso, o2, z2, z1, zc, cz, N1, N2⟩
 
 section Helpers
 
@@ -226,10 +225,10 @@ theorem u42AutHalf_of_pieces (p0 : U42AutModelGood) (p1 : U42AutNorm) (p2 : U42A
     have hdvd' : orderOf f ∣ 2 ^ 1 := by rw [pow_one]; exact hdvd
     obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd'
     exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-  obtain ⟨T, hT, hfT⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr hfB) hfp
+  obtain ⟨T, hT, hfT⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr hfB) hfp
   have hfT' : f ∈ T := hfT (Subgroup.mem_zpowers f)
   have hTp : IsPGroup 2 ↥(T ⊓ cenOf f) := hT.2.1.to_le inf_le_left
-  obtain ⟨R, hR, hTR⟩ := A4.exists_isSylowTwoOf_ge (inf_le_right : T ⊓ cenOf f ≤ cenOf f) hTp
+  obtain ⟨R, hR, hTR⟩ := Loc442Q.exists_sylowTwo_ge (inf_le_right : T ⊓ cenOf f ≤ cenOf f) hTp
   have hconf := p6 p2 (p4 p2 p3) p5 G M₁ M₂ z c T hT f hfT' hgood R hR hTR
   have h54 := p7 G M₁ M₂ z c T hT f hfT' hgood R hR hTR hconf
   have h55 := p8 G M₁ M₂ z c T hT f hfT' hgood R hR hTR hconf h54

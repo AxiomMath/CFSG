@@ -73,7 +73,7 @@ theorem conj_z0_mem (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) (hF 
   have hM := hF.mat
   intro y hy
   have hE : Eg uJ 11 ≤ Y := Eg_le_P0.trans hP
-  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := exists_rep hF y
+  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := J4Facts.cosets hF y
   have hzE : z0 ∈ Eg uJ 11 := eta_mem_Eg 11 le_rfl 1131
   by_cases hℓ0 : ℓ = 0
   · subst hℓ0

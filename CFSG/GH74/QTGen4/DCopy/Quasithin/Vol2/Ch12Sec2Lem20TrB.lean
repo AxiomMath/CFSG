@@ -32,7 +32,7 @@ theorem lem12220Transv_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12220Transv_F4 := by
     rw [htop, Subgroup.card_top]
   obtain ⟨m, hVm⟩ : ∃ m : ℕ, Nat.card ↥V = 2 ^ m := by
     let _ := MulAutTwo.zmod2Module hV2'
-    exact ⟨_, MulAutTwo.card_eq_pow_finrank⟩
+    exact ⟨_, card_eq_pow_finrank_fag⟩
   have hAut : Nat.card (MulAut ↥V) = ∏ i : Fin m, (2 ^ m - 2 ^ (i : ℕ)) :=
     MulAutTwo.card_mulAut hV2' hVm
   rw [hAut] at hcardL

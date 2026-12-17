@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL83e
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -20,7 +21,7 @@ theorem Cfg2W.card_Y (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quo
     {Xz Xt Xzt : Subgroup G} (hz : XsData z t u X₁ z Xz) (ht : XsData z t u X₁ t Xt)
     (hzt : XsData z t u X₁ (z * t) Xzt) : Nat.card ↥(YW z t u X₁) = 25 := by
   have hBW := c.bw_U (K := WW t X₁) (c.TT_le_normalizer_W c.z_mem_TT) c.u_mem_normalizer_W
-    (odd_card_pPrimeCoreOf _)
+    (Stage2.Signalizer.L52Two.odd_card_O _)
   rw [hz.cent, hz.inf_Cu, c.W_inf_Cu hz ht hzt] at hBW
   simp only [Subgroup.card_bot, one_pow, mul_one] at hBW
   rw [c.card_W hq hz ht hzt, hz.card] at hBW
@@ -63,7 +64,7 @@ theorem Cfg2W.XX_sup_Y (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Q
   have hcomm : ∀ a ∈ XX t X₁, ∀ b ∈ YW z t u X₁, a * b = b * a := fun a ha b hb =>
     c.W_comm hz ht hzt a (hXXW ha) b hb.1
   have hcard : Nat.card ↥(XX t X₁ ⊔ YW z t u X₁) = 625 := by
-    rw [card_sup_of_commute_disjoint hcomm c.XX_inf_Y, c.XX_card2, c.card_Y hq hz ht hzt]
+    rw [card_sup_eq_mul hcomm c.XX_inf_Y, c.XX_card2, c.card_Y hq hz ht hzt]
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, c.card_W hq hz ht hzt])
 
 theorem Cfg2W.W_H (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quot (CZ t X₁) (TT z t))
@@ -83,19 +84,19 @@ theorem Cfg2W.W_H (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quot (
   have hDC0 : D ≤ CZ t X₁ := Subgroup.centralizer_le (fun a ha => c.XZ_le_XX ha)
   have hWnorm : ((WW t X₁).subgroupOf D).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWD).mpr
-      (fun d hd => mem_normalizer_pPrimeCoreOf (hDC0 hd))
+      (fun d hd => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hDC0 hd))
   have hWW' : WW t X₁ ≤ pPrimeCoreOf 2 D :=
-    le_pPrimeCoreOf_of_normal hWD hWnorm (odd_card_pPrimeCoreOf _)
+    le_pPrimeCoreOf_of_normal hWD hWnorm (Stage2.Signalizer.L52Two.odd_card_O _)
   have hzD : z ∈ D := Subgroup.mem_centralizer_iff.mpr (fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mp (c.XX_le_Cz ha))
   have htD : cjL t D = D := by rw [hD, cjL_centralizer, c.t_XX]
   have hzW' : z ∈ normalizer ((pPrimeCoreOf 2 D : Subgroup G) : Set G) :=
-    mem_normalizer_pPrimeCoreOf hzD
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hzD
   have htW' : t ∈ normalizer ((pPrimeCoreOf 2 D : Subgroup G) : Set G) := by
     apply mem_normalizer_of_cjL_eq
     rw [← pPrimeCoreOf_cjL, htD]
-  have hBW := c.bw_T hzW' htW' (odd_card_pPrimeCoreOf D)
-  have hW'le : pPrimeCoreOf 2 D ≤ CZ t X₁ := (pPrimeCoreOf_le' D).trans hDC0
+  have hBW := c.bw_T hzW' htW' (Stage2.Signalizer.L52Two.odd_card_O D)
+  have hW'le : pPrimeCoreOf 2 D ≤ CZ t X₁ := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le D).trans hDC0
   have hbound : ∀ {s : G} {Xs : Subgroup G}, XsData z t u X₁ s Xs →
       Nat.card ↥(pPrimeCoreOf 2 D ⊓ centralizer ({s} : Set G)) ≤ 25 := by
     intro s Xs h
@@ -103,8 +104,8 @@ theorem Cfg2W.W_H (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quot (
       rintro x ⟨hxW', hxs⟩
       have hxC : x ∈ centralizer ({s} : Set G) ⊓ CZ t X₁ := ⟨hxs, hW'le hxW'⟩
       rw [h.inf_C0] at hxC
-      have hodd := odd_card_pPrimeCoreOf D
-      have hx5 : x ^ Nat.card ↥(pPrimeCoreOf 2 D) = 1 := pow_card_eq_one_of_mem hxW'
+      have hodd := Stage2.Signalizer.L52Two.odd_card_O D
+      have hx5 : x ^ Nat.card ↥(pPrimeCoreOf 2 D) = 1 := uc22pwr1_pow_card hxW'
       exact odd_mem_of_two_normalizes h.norm_T c.TT_sq hxC hodd hx5
     calc Nat.card ↥(pPrimeCoreOf 2 D ⊓ centralizer ({s} : Set G)) ≤ Nat.card ↥Xs :=
           Subgroup.card_le_of_le hle

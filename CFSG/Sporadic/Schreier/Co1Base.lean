@@ -118,7 +118,7 @@ theorem wordG_mem {H : Subgroup GL24} {gs : List GL24} (h : ∀ g ∈ gs, g ∈ 
 @[expose] def dagG (base : List GL24) (derivs : List (List ℤ)) : List GL24 :=
   derivs.foldl (fun acc w => acc ++ [wordG acc w]) base
 
-private theorem foldl_step_flag (derivs : List (List ℤ))
+public theorem foldl_step_flag (derivs : List (List ℤ))
     (st : List Native.Rows × List Native.Rows × Bool) :
     (derivs.foldl Native.step st).2.2 = true → st.2.2 = true := by
   induction derivs generalizing st with
@@ -129,7 +129,7 @@ private theorem foldl_step_flag (derivs : List (List ℤ))
     simp only [Native.step, Bool.and_eq_true] at this
     exact this.1
 
-private theorem foldl_step_rep (derivs : List (List ℤ))
+public theorem foldl_step_rep (derivs : List (List ℤ))
     (st : List Native.Rows × List Native.Rows × Bool) (gs : List GL24)
     (hst : ListRep st.1 st.2.1 gs) (hflag : (derivs.foldl Native.step st).2.2 = true) :
     ListRep (derivs.foldl Native.step st).1 (derivs.foldl Native.step st).2.1
@@ -173,3 +173,96 @@ theorem dag_rep {base : List Native.Rows} {baseG : List GL24} (hb : List.Forall�
   exact (foldl_step_rep derivs _ baseG ⟨hb, hinv⟩ hflag).1
 
 end CFSG.Sporadic.Co1Schreier
+
+end
+
+namespace CFSG.KC.Co1ThirteenGlue
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Sporadic.SmallF2
+set_option maxRecDepth 4000
+
+public theorem toVecD_surj (w : Vec24) : ∃ x < 2 ^ 24, toVecD 24 x = w := by
+  refine ⟨CFSG.Sporadic.SmallF2.Native.ofBits 24 fun j => if h : j < 24 then decide (w ⟨j, h⟩ = 1) else false,
+    ofBits_lt 24 _, ?_⟩
+  funext j
+  rw [toVecD_ofBits]
+  simp only [j.isLt, dite_true]
+  have hz : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
+  rcases hz (w j) with h | h <;> simp [h]
+
+end CFSG.KC.Co1ThirteenGlue
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F
+open CFSG.Sporadic.Co1Schreier
+open Matrix
+
+public theorem commGL_pow {a b : GL24} (e : a * b = b * a) (n : ℕ) : a * b ^ n = b ^ n * a := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ, ← mul_assoc, ih, mul_assoc, mul_assoc, ← e]
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F
+
+namespace CFSG.Sporadic.Co1Schreier
+open Matrix
+open CFSG.Sporadic.SmallF2 (rowsMatrix rowsMatrix_apply toVecD toVecD_apply toVecD_injective rowsMatrix_mulRows rowsMatrix_idRows)
+
+public theorem rowsMatrix_one : rowsMatrix 24 Native.one = 1 := rowsMatrix_idRows 24
+
+end CFSG.Sporadic.Co1Schreier
+
+namespace CFSG.Sporadic.Co1Schreier
+open Matrix
+open CFSG.Sporadic.SmallF2 (rowsMatrix rowsMatrix_apply toVecD toVecD_apply toVecD_injective rowsMatrix_mulRows rowsMatrix_idRows)
+
+public theorem rowsMatrix_mul (X Y : Native.Rows) :
+    rowsMatrix 24 (Native.mul X Y) = rowsMatrix 24 X * rowsMatrix 24 Y :=
+  rowsMatrix_mulRows 24 X Y
+
+end CFSG.Sporadic.Co1Schreier
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabCo1
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.Co1Schreier
+
+public theorem rowsMatrix_toArray_getElem! {L : List Native.Rows} {l : ℕ} (hl : l < L.length) :
+    rowsMatrix 24 L.toArray[l]! = rowsMatrix 24 (L.getD l Native.one) := by
+  rw [getElem!_pos L.toArray l (by simpa using hl), List.getElem_toArray,
+    List.getD_eq_getElem _ _ hl]
+
+end CFSG.HardMathSupport.Dickson.I271.TabCo1
+
+namespace CFSG.RankThree.PartOne.SPOR
+open CFSG.Sporadic.Co1Schreier
+
+public theorem rep_comm {X Y : Native.Rows} {g h : GL24} (hX : MRep X g) (hY : MRep Y h)
+    (e : Native.mul X Y = Native.mul Y X) : g * h = h * g :=
+  (hX.mul hY).eq (e ▸ hY.mul hX)
+
+end CFSG.RankThree.PartOne.SPOR
+
+namespace CFSG.Sporadic.Co1Schreier.OddAC
+
+public theorem finite_GL24 : Finite GL24 :=
+  Finite.of_injective (fun u : GL24 => ((u : Matrix (Fin 24) (Fin 24) (ZMod 2)) :
+    Fin 24 → Fin 24 → ZMod 2)) fun _ _ h => Units.ext h
+
+end CFSG.Sporadic.Co1Schreier.OddAC
+
+namespace CFSG.Sporadic.Co1Schreier
+open Matrix
+
+public theorem vecAct_smul (g : GL24) (v : Vec24) :
+    g • v = (g : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v := rfl
+
+end CFSG.Sporadic.Co1Schreier
+
+namespace CertificateChecks.KernelSporSch.Co1Full2135
+open CFSG.Sporadic.Co1Schreier
+
+public theorem add_self (x : Vec24) : x + x = 0 := by
+  funext i
+  have : ∀ c : ZMod 2, c + c = 0 := by decide
+  exact this (x i)
+
+end CertificateChecks.KernelSporSch.Co1Full2135

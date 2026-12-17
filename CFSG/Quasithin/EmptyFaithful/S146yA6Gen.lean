@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146yA6
 public import CFSG.Quasithin.EmptyFaithful.S146yKM
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,7 +26,7 @@ theorem card_mulAut_le_of_card_le_eight {Y : Type*} [Group Y] [Finite Y]
     push Not at h
     have : 2 ^ 4 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq hn
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   interval_cases n <;> simp [Fin.prod_univ_succ]
 
@@ -87,7 +88,7 @@ theorem eq_of_relIndex_lt_sixteen {K Z U₁ W : Subgroup G} (hA6 : KbarIsA6 K)
     calc 2 ^ n ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hn3
       _ = 8 := by norm_num
   have hcomm : ∀ a b : ↥(tildeOf W U₁), a * b = b * a := fun a b =>
-    Subtype.ext (isElemAbelian_comm hel a.2 b.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2)
   have hsq : ∀ a : ↥(tildeOf W U₁), a ^ 2 = 1 := fun a =>
     Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2)
   have hAut := card_mulAut_le_of_card_le_eight hcomm hsq hY8

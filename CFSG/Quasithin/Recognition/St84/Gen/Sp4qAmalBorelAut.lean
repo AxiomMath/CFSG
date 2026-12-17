@@ -4,19 +4,22 @@ public import CFSG.Quasithin.Recognition.St84.Sp44DC
 
 import CFSG.Quasithin.Background.RonanF13SU
 import CFSG.Quasithin.Recognition.St84.Gen.SL2Semilinear
+import CFSG.Mathlib.Algebra.Field.ULift
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.Quasithin.F112R.St84
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_inj uElt_zero_eq_one)
+open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_inj)
 open CFSG.QuasithinUnique.Fin257.Sp4
 open CFSG.Quasithin.F112R.St84.Sp44 (B0 dTor rootXa rootXb T0B A1B A2B Z0B HB XaB XbB
   mem_dTor dSp_mem_dTor dSp_inj dTor_comm dTor_le rootXa_le_antiUnipotent
   rootXb_le_antiUnipotent rootXa_comm_dSp rootXb_comm_dSp_left A1_le_B0 A2_le_B0 Z0_le_B0
   Xa_le_B0 Xb_le_B0 XaB_le_T0B XbB_le_T0B map_Z0B frobAut_pow_dSp)
-open CFSG.RankThree.PartOne.KCRootAxis (frobAut exists_sq_eq)
+open CFSG.RankThree.PartOne.KCRootAxis (frobAut)
 open CFSG.Quasithin.H13.F431.SpOut2 (frobAut_pow_uElt)
 open Matrix
 
@@ -65,35 +68,12 @@ omit [Finite F] in
 private theorem unit_sq_ne_one {u : Fˣ} (hu : u ≠ 1) : u ^ 2 ≠ 1 :=
   fun h => hu (unit_sq_eq_one_iff.mp h)
 
-omit [CharP F 2] in
-private theorem exists_unit_ne_one (hF : 4 ≤ Nat.card F) : ∃ lam : Fˣ, lam ≠ 1 := by
-  classical
-  have : Fintype Fˣ := Fintype.ofFinite Fˣ
-  have hcard : 1 < Fintype.card Fˣ := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_units]
-    omega
-  exact Fintype.exists_ne_of_one_lt_card hcard 1
-
-omit [Finite F] [CharP F 2] in
-private theorem ringEquiv_ne_zero_of_ne_zero (ρ : F ≃+* F) {x : F} (hx : x ≠ 0) :
-    ρ x ≠ 0 := fun h => hx (ρ.injective (by rw [h, map_zero]))
-
 omit [Finite F] [CharP F 2] in
 private theorem eq_of_inv_eq_inv {a b : F} (ha : a ≠ 0) (hb : b ≠ 0)
     (h : a⁻¹ = b⁻¹) : a = b := by
   have h1 : a * b⁻¹ = 1 := by
     rw [← h, mul_inv_cancel₀ ha]
   exact (mul_inv_eq_one₀ hb).mp h1
-
-private theorem exists_unit_sq_eq (μ : Fˣ) : ∃ τ : Fˣ, τ ^ 2 = μ := by
-  obtain ⟨τ, hτ⟩ := exists_sq_eq (μ : F)
-  have hτ0 : τ ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (by norm_num : 2 ≠ 0)] at hτ
-    exact Units.ne_zero μ hτ.symm
-  refine ⟨Units.mk0 τ hτ0, Units.ext ?_⟩
-  show τ ^ 2 = (μ : F)
-  exact hτ
 
 omit [Finite F] [CharP F 2] in
 private theorem pow_two_pow (x : F) (k : ℕ) :
@@ -111,46 +91,6 @@ private theorem chi_inj {S T s t : Fˣ}
     rwa [ht] at h1
   refine ⟨?_, ht⟩
   exact Units.ext (mul_right_cancel₀ (inv_ne_zero (Units.ne_zero t)) h1')
-
-private theorem iff_of_map_eq {Y : Type*} [Group Y] (σ : MulAut Y) {S : Subgroup Y}
-    (h : S.map σ.toMonoidHom = S) (b : Y) : b ∈ S ↔ σ b ∈ S := by
-  constructor
-  · intro hb
-    rw [← h]
-    exact Subgroup.mem_map_of_mem σ.toMonoidHom hb
-  · intro hb
-    rw [← h] at hb
-    obtain ⟨b', hb', he⟩ := Subgroup.mem_map.mp hb
-    have hbb : b' = b := σ.injective he
-    rwa [hbb] at hb'
-
-private theorem map_inv_of_map_eq {Y : Type*} [Group Y] {S : Subgroup Y} {σ : MulAut Y}
-    (h : S.map σ.toMonoidHom = S) : S.map σ⁻¹.toMonoidHom = S := by
-  have hcomp : (σ⁻¹.toMonoidHom).comp σ.toMonoidHom = MonoidHom.id Y := by
-    ext y
-    simp
-  have h1 := congrArg (fun K : Subgroup Y => K.map σ⁻¹.toMonoidHom) h
-  rw [Subgroup.map_map, hcomp, Subgroup.map_id] at h1
-  exact h1.symm
-
-theorem exists_addEquiv_of_map_mul {Γ : Type*} [Group Γ] {A : Type*} [AddGroup A] [Finite A]
-    (f : A → Γ) (hf_add : ∀ a b : A, f (a + b) = f a * f b)
-    (hf_inj : Function.Injective f) (τ : MulAut Γ) (hτ : ∀ a : A, ∃ b : A, τ (f a) = f b) :
-    ∃ l : A ≃+ A, ∀ a : A, τ (f a) = f (l a) := by
-  choose l hl using hτ
-  have hadd : ∀ a b : A, l (a + b) = l a + l b := by
-    intro a b
-    apply hf_inj
-    have e1 : f (l (a + b)) = f (l a) * f (l b) := by
-      rw [← hl, ← hl, ← hl, hf_add, map_mul]
-    rw [e1, hf_add]
-  have hinj : Function.Injective l := by
-    intro a b hab
-    apply hf_inj
-    apply τ.injective
-    rw [hl, hl, hab]
-  exact ⟨AddEquiv.ofBijective (AddMonoidHom.mk' l hadd)
-    ⟨hinj, Finite.injective_iff_surjective.mp hinj⟩, hl⟩
 
 omit [Finite F] in
 theorem dSp_mul_uElt_comm_iff (s t : Fˣ) (a b c d : F) :
@@ -233,7 +173,7 @@ private theorem symm_maps_to_XbB (hF : 4 ≤ Nat.card F) (σ : MulAut ↥(B0 F))
     (hA2 : (A2B F).map σ.toMonoidHom = A2B F) :
     (XbB F).map σ⁻¹.toMonoidHom ≤ XbB F := by
   classical
-  obtain ⟨lam, hlam⟩ := exists_unit_ne_one (F := F) hF
+  obtain ⟨lam, hlam⟩ := exists_units_ne_one_of_four_le (F := F) hF
   let x : ↥(B0 F) := xbB 1
   have hxXb : x ∈ XbB F := ⟨1, rfl⟩
   have hxT : x ∈ T0B F := XbB_le_T0B hxXb
@@ -327,7 +267,7 @@ private theorem symm_maps_to_XaB (hF : 4 ≤ Nat.card F) (σ : MulAut ↥(B0 F))
     (hA1 : (A1B F).map σ.toMonoidHom = A1B F) :
     (XaB F).map σ⁻¹.toMonoidHom ≤ XaB F := by
   classical
-  obtain ⟨lam, hlam⟩ := exists_unit_ne_one (F := F) hF
+  obtain ⟨lam, hlam⟩ := exists_units_ne_one_of_four_le (F := F) hF
   let x : ↥(B0 F) := xaB 1
   have hxXa : x ∈ XaB F := ⟨1, rfl⟩
   have hxT : x ∈ T0B F := XaB_le_T0B hxXa
@@ -650,7 +590,7 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
     have hz_ne : zU1 (F := F) ≠ 1 := by
       intro hz
       have h' : (uElt (0 : F) 1 0 0 : antiSp F) = 1 := congrArg Subtype.val hz
-      have h2 := uElt_inj (h'.trans uElt_zero_eq_one.symm)
+      have h2 := uElt_inj (h'.trans LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm)
       exact one_ne_zero h2.2.1
     exact hz_ne (σ.injective (h.trans (map_one σ).symm))
   have hbc₀_ne : ¬(b₀ = 0 ∧ c₀ = 0) := by
@@ -658,7 +598,7 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
     apply hw1_ne
     apply Subtype.ext
     rw [hbc₀, hb, hc]
-    exact uElt_zero_eq_one
+    exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
   by_cases hb₀ : b₀ = 0
   · exfalso
     have hc₀ : c₀ ≠ 0 := fun hc => hbc₀_ne ⟨hb₀, hc⟩
@@ -676,8 +616,8 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
         have h := hchiD
         rw [hchiD', inv_pow] at h
         exact eq_of_inv_eq_inv
-          (pow_ne_zero 2 (ringEquiv_ne_zero_of_ne_zero ρa (pow_ne_zero 2 (Units.ne_zero lam))))
-          (ringEquiv_ne_zero_of_ne_zero ρb (pow_ne_zero 2 (Units.ne_zero lam))) h
+          (pow_ne_zero 2 (u4l_sigma_ne_zero ρa (pow_ne_zero 2 (Units.ne_zero lam))))
+          (u4l_sigma_ne_zero ρb (pow_ne_zero 2 (Units.ne_zero lam))) h
       exact hlam_sq.symm
     have hcube : ∀ τ : Fˣ, τ ≠ 1 → (ρa (τ : F)) ^ 3 = 1 := by
       intro τ hτ
@@ -689,7 +629,7 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
         have hz_ne : zU2 (F := F) ≠ 1 := by
           intro hz
           have h' : (uElt (0 : F) 0 1 0 : antiSp F) = 1 := congrArg Subtype.val hz
-          have h2 := uElt_inj (h'.trans uElt_zero_eq_one.symm)
+          have h2 := uElt_inj (h'.trans LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm)
           exact one_ne_zero h2.2.2.1
         exact hz_ne (σ.injective (h.trans (map_one σ).symm))
       have hbc₁_ne : ¬(b₁ = 0 ∧ c₁ = 0) := by
@@ -697,7 +637,7 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
         apply hw2_ne
         apply Subtype.ext
         rw [hbc₁, hb, hc]
-        exact uElt_zero_eq_one
+        exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
       have hspec : ((σ (torB 1 τ) : ↥(B0 F)) : antiSp F) =
           dSp (sigmaCoordsA σ hH 1 τ) (sigmaCoordsD σ hH 1 τ) :=
         sigmaCoordsA_spec σ hH 1 τ
@@ -732,7 +672,7 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
       have hP2 : (sigmaCoordsD σ hH 1 τ : F) = ρa ((τ : F) ^ 2) :=
         CharTwo.sq_inj.mp hchiD
       have hρτ2 : ρa ((τ : F) ^ 2) ≠ 0 :=
-        ringEquiv_ne_zero_of_ne_zero ρa (pow_ne_zero 2 (Units.ne_zero τ))
+        u4l_sigma_ne_zero ρa (pow_ne_zero 2 (Units.ne_zero τ))
       have hP1 : (sigmaCoordsA σ hH 1 τ : F) = ρa (τ : F) := by
         have h1 : (sigmaCoordsA σ hH 1 τ : F) =
             ρa ((τ : F)⁻¹) * ρa ((τ : F) ^ 2) := by
@@ -806,7 +746,7 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
         have h := hST.resolve_right hb₀
         simpa using congrArg (fun u : Fˣ => (u : F)) h
       have hρbne : ρb ((lam : F) ^ 2) ≠ 0 :=
-        ringEquiv_ne_zero_of_ne_zero ρb (pow_ne_zero 2 (Units.ne_zero lam))
+        u4l_sigma_ne_zero ρb (pow_ne_zero 2 (Units.ne_zero lam))
       have hD0 : (sigmaCoordsD σ hH lam lam⁻¹ : F) ≠ 0 := Units.ne_zero _
       have hprod : (1 : F) = ρa ((lam : F) ^ 2) * (ρb ((lam : F) ^ 2))⁻¹ := by
         calc (1 : F) = (sigmaCoordsA σ hH lam lam⁻¹ : F) *
@@ -822,7 +762,7 @@ private theorem rho_eq_of_center_action (hF : 8 ≤ Nat.card F) (σ : MulAut ↥
       exact hba.symm
     have hunits : ∀ μ : Fˣ, ρa (μ : F) = ρb (μ : F) := by
       intro μ
-      obtain ⟨τ, hτ⟩ := exists_unit_sq_eq μ
+      obtain ⟨τ, hτ⟩ := exists_sq_unit μ
       have hval : (μ : F) = (τ : F) ^ 2 := by
         rw [← hτ]
         rfl
@@ -919,7 +859,7 @@ theorem exists_eq_conj_frobAut_pow_of_eight_le (hF : 8 ≤ Nat.card F) (σ : Mul
     rcases eq_or_ne x 0 with rfl | hx
     · simp
     · let x' : Fˣ := Units.mk0 x hx
-      obtain ⟨τ, hτ⟩ := exists_unit_sq_eq x'
+      obtain ⟨τ, hτ⟩ := exists_sq_unit x'
       have hx' : (x' : F) = x := rfl
       have hτ' : ((τ ^ 2 : Fˣ) : F) = x := by
         rw [hτ]
@@ -942,7 +882,7 @@ theorem exists_eq_conj_frobAut_pow_of_eight_le (hF : 8 ≤ Nat.card F) (σ : Mul
   have hρeq : ∀ x : F, ρa x = ρb x :=
     rho_eq_of_center_action hF σ hH hZ hfa' hfb' hρa' hρb'
   obtain ⟨k, hk⟩ := CFSG.Quasithin.RonanF13.ringEquiv_eq_frobenius ρa
-  obtain ⟨t₀, ht₀⟩ := exists_unit_sq_eq (F := F) (Units.mk0 (fb 1) hfb1)
+  obtain ⟨t₀, ht₀⟩ := exists_sq_unit (K := F) (Units.mk0 (fb 1) hfb1)
   have ht₀' : (t₀ : F) ^ 2 = fb 1 := by
     have := congrArg (fun u : Fˣ => (u : F)) ht₀
     simpa using this

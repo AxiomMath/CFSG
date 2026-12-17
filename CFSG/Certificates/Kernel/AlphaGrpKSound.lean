@@ -4,15 +4,15 @@ public import Certificates.Data.Kernel.AlphaGrpK
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaGrpDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordDefs
 public import CFSG.Certificates.Kernel.OpsMcertNSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Fin
 
 public section
 
 namespace CFSG.AGLEmbedding.R3
 
 open CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native CFSG.KC.OpsMN CFSG.KC.OpsHom
-
-private theorem fsum_eq_sum (N : Nat) (f : Fin N → Int) : fsum N f = ∑ i, f i :=
-  (Fin.sum_univ_def f).symm
 
 private theorem keys_lt_of_incK : ∀ (x : Nat × Nat) (l : List (Nat × Nat)),
     incK (x :: l) = true → ∀ e ∈ l, x.1 < e.1
@@ -90,22 +90,10 @@ private theorem sum_ind0 (J B x : Nat) (G : Nat → Int) :
   · rename_i h
     refine Finset.sum_eq_zero fun j _ => ite_eq_right fun e => h ⟨by omega, by omega⟩
 
-private theorem eq_mul_add {n q s k : Nat} (hs : s < n) :
-    q * n + s = k ↔ q = k / n ∧ s = k % n := by
-  have hn : 0 < n := by omega
-  constructor
-  · rintro rfl
-    refine ⟨?_, ?_⟩
-    · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hn, Nat.div_eq_of_lt hs, Nat.zero_add]
-    · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hs]
-  · rintro ⟨rfl, rfl⟩
-    rw [Nat.mul_comm]
-    exact Nat.div_add_mod k n
-
-private theorem sum_ind1 {n : Nat} (hn : 0 < n) (q k : Nat) (G : Nat → Int) :
+public theorem sum_ind1 {n : Nat} (hn : 0 < n) (q k : Nat) (G : Nat → Int) :
     ∑ s : Fin n, (if q * n + (s : Nat) = k then G s else 0) =
       if q = k / n then G (k % n) else 0 := by
-  simp only [eq_mul_add (Fin.isLt _)]
+  simp only [eq_mul_addF (Fin.isLt _)]
   split
   · rename_i h
     rw [Finset.sum_eq_single ⟨k % n, Nat.mod_lt _ hn⟩]
@@ -117,12 +105,6 @@ private theorem sum_ind1 {n : Nat} (hn : 0 < n) (q k : Nat) (G : Nat → Int) :
     · simp
   · rename_i h
     exact Finset.sum_eq_zero fun j _ => ite_eq_right fun e => h e.1
-
-private theorem ind_mul (k i : Nat) (F : Int) :
-    (if k = i then (1 : Int) else 0) * F = if i = k then F else 0 := by
-  by_cases h : k = i
-  · simp [h]
-  · simp [h, Ne.symm h]
 
 private theorem sum_ind2 {n : Nat} (hn : 0 < n) (Q k : Nat) (H : Nat → Nat → Int) :
     ∑ r : Fin n, ∑ s : Fin n,
@@ -162,7 +144,7 @@ private theorem wSum_mul2 (n : Nat) (I : Nat → Nat → Nat → Int) (F : Nat �
     simp only [List.map_cons, List.sum_cons, add_mul, Finset.sum_add_distrib, ih,
       Finset.mul_sum, mul_assoc]
 
-private theorem wSum_filter (P : Nat → Prop) [DecidablePred P] (f : Nat → Int) :
+public theorem wSum_filter (P : Nat → Prop) [DecidablePred P] (f : Nat → Int) :
     ∀ sp : List (Nat × Nat),
     wSum sp (fun k => if P k then f k else 0) = wSum (sp.filter fun e => decide (P e.1)) f
   | [] => rfl
@@ -182,7 +164,7 @@ theorem sum_wSum3 {n : Nat} (hn : 0 < n) (J B : Nat) (F : Nat → Nat → Nat �
       wSum sp (fun k => if k = ((B + (j : Nat)) * n + (r : Nat)) * n + (s : Nat) then 1 else 0) *
         F j r s) =
       wSum (blkI n B J sp) (fun k => F (k / n / n - B) (k / n % n) (k % n)) := by
-  simp only [fsum_eq_sum]
+  simp only [fsum_eq]
   have k := wSum_mul3 J n (fun k j r s => if k = ((B + j) * n + r) * n + s then 1 else 0) F sp
   beta_reduce at k
   rw [k]
@@ -194,7 +176,7 @@ theorem sum_wSum2 {n : Nat} (hn : 0 < n) (Q : Nat) (H : Nat → Nat → Int)
     fsum n (fun r => fsum n fun s =>
       wSum sp (fun k => if k = (Q * n + (r : Nat)) * n + (s : Nat) then 1 else 0) * H r s) =
       wSum (blkT n Q sp) (fun k => H (k / n % n) (k % n)) := by
-  simp only [fsum_eq_sum]
+  simp only [fsum_eq]
   have k := wSum_mul2 n (fun k r s => if k = (Q * n + r) * n + s then 1 else 0) H sp
   beta_reduce at k
   rw [k]

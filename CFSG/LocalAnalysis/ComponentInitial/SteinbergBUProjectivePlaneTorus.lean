@@ -13,18 +13,18 @@ open Matrix Matrix.ProjGenLinGroup
 variable {K : Type*} [Field K] {p : ℕ}
 
 @[expose] def torusHom (P : GL (Fin p) K) : (Fin p → Kˣ) →* ProjGenLinGroup (Fin p) K :=
-  mk.comp ((MulAut.conj P).toMonoidHom.comp TauCeti.diagGL)
+  mk.comp ((MulAut.conj P).toMonoidHom.comp Matrix.GeneralLinearGroup.diagonal)
 
 theorem torusHom_apply (P : GL (Fin p) K) (x : Fin p → Kˣ) :
-    torusHom P x = mk (P * TauCeti.diagGL x * P⁻¹) :=
+    torusHom P x = mk (P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) :=
   rfl
 
 theorem diagGL_eq_scalar_iff (x : Fin p → Kˣ) (u : Kˣ) :
-    TauCeti.diagGL x = GeneralLinearGroup.scalar (Fin p) u ↔ ∀ i, x i = u := by
+    Matrix.GeneralLinearGroup.diagonal x = GeneralLinearGroup.scalar (Fin p) u ↔ ∀ i, x i = u := by
   constructor
   · intro h i
     have h1 := congrArg (fun g : GL (Fin p) K => (g : Matrix (Fin p) (Fin p) K) i i) h
-    simp only [TauCeti.diagGL_coe, diagonal_apply_eq, GeneralLinearGroup.coe_scalar,
+    simp only [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_apply_eq, GeneralLinearGroup.coe_scalar,
       scalar_apply] at h1
     exact Units.ext h1
   · intro h
@@ -35,17 +35,17 @@ theorem torusHom_eq_one_iff [NeZero p] (P : GL (Fin p) K) (x : Fin p → Kˣ) :
   rw [torusHom_apply, mk_eq_one, GeneralLinearGroup.center_eq_range_scalar]
   constructor
   · rintro ⟨u, hu⟩ i j
-    have h : TauCeti.diagGL x = GeneralLinearGroup.scalar (Fin p) u := by
+    have h : Matrix.GeneralLinearGroup.diagonal x = GeneralLinearGroup.scalar (Fin p) u := by
       have hc := (Subgroup.mem_center_iff.1 (by
         rw [GeneralLinearGroup.center_eq_range_scalar]; exact ⟨u, rfl⟩ :
           GeneralLinearGroup.scalar (Fin p) u ∈ Subgroup.center (GL (Fin p) K)) P).symm
-      calc TauCeti.diagGL x = P⁻¹ * (P * TauCeti.diagGL x * P⁻¹) * P := by group
+      calc Matrix.GeneralLinearGroup.diagonal x = P⁻¹ * (P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) * P := by group
         _ = GeneralLinearGroup.scalar (Fin p) u := by rw [← hu, mul_assoc, hc, inv_mul_cancel_left]
     have hx := (diagGL_eq_scalar_iff x u).1 h
     rw [hx i, hx j]
   · intro h
     refine ⟨x 0, ?_⟩
-    rw [show TauCeti.diagGL x = GeneralLinearGroup.scalar (Fin p) (x 0) from
+    rw [show Matrix.GeneralLinearGroup.diagonal x = GeneralLinearGroup.scalar (Fin p) (x 0) from
       (diagGL_eq_scalar_iff x (x 0)).2 fun i => h i 0]
     have hc := (Subgroup.mem_center_iff.1 (by
       rw [GeneralLinearGroup.center_eq_range_scalar]; exact ⟨x 0, rfl⟩ :
@@ -166,7 +166,7 @@ theorem detOneTorus_le [NeZero p] (P : GL (Fin p) K) : detOneTorus P ≤ omegaTo
 
 theorem mem_detOneTorus {P : GL (Fin p) K} {y : ProjGenLinGroup (Fin p) K}
     (hy : y ∈ detOneTorus P) : ∃ f : Fin p → rootsOfUnity p K,
-      (∏ i, ((f i : Kˣ) : K)) = 1 ∧ y = mk (P * TauCeti.diagGL (fun i => (f i : Kˣ)) * P⁻¹) := by
+      (∏ i, ((f i : Kˣ) : K)) = 1 ∧ y = mk (P * Matrix.GeneralLinearGroup.diagonal (fun i => (f i : Kˣ)) * P⁻¹) := by
   obtain ⟨f, hf, rfl⟩ := mem_detOneTorus_iff.1 hy
   refine ⟨f, ?_, rfl⟩
   have h := congrArg (fun z : rootsOfUnity p K => ((z : Kˣ) : K)) (MonoidHom.mem_ker.1 hf)

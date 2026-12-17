@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ29a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +41,7 @@ theorem S0_inf_Ls
     have := hN
     have hA : IsPGroup 2 (Group.Abelianization (M.S3.subgroupOf (Cen s))) := by
       have hP : IsPGroup 2 (M.S3.subgroupOf (Cen s)) := IsPGroup.of_card (n := 8) (by
-        rw [card_subgroupOf_of_le (M.S3_le_Cen hs hs1), M.card_S3])
+        rw [GH74.GLS.TwoThin.card_subgroupOf_eq (M.S3_le_Cen hs hs1), M.card_S3])
       exact hP.of_surjective Group.Abelianization.of (QuotientGroup.mk_surjective)
     have hR : IsPGroup 2 (M.trS s).range := hA.to_subgroup _
     have h1 : IsPGroup 2 (Cen s ⧸ (M.trS s).ker) :=
@@ -69,7 +71,7 @@ theorem S1_le_Ls {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) : M.S1 ≤ Ls s := by
   rw [commutatorElement_def]
   have h1 : a * (M.cel : G) ^ k * a⁻¹ ∈ Ls s := by
     refine mem_Ls_of_odd (mul_mem (mul_mem haC hcC) (inv_mem haC)) ?_
-    rw [show a * (M.cel : G) ^ k * a⁻¹ = a * (M.cel : G) ^ k * a⁻¹ from rfl, orderOf_conj_eq]
+    rw [show a * (M.cel : G) ^ k * a⁻¹ = a * (M.cel : G) ^ k * a⁻¹ from rfl, Monster.GMS.orderOf_conj_aux]
     exact M.odd_orderOf_cel_pow k
   have h2 : ((M.cel : G) ^ k)⁻¹ ∈ Ls s :=
     inv_mem (mem_Ls_of_odd hcC (M.odd_orderOf_cel_pow k))
@@ -117,7 +119,7 @@ theorem eq_one_of_odd_comm_V
     exact Subgroup.orderOf_dvd_natCard _ h
   have hyo : orderOf y = orderOf x := by
     rw [hy, show ((M.cel : G) ^ k)⁻¹ * x * (M.cel : G) ^ k =
-      ((M.cel : G) ^ k)⁻¹ * x * ((M.cel : G) ^ k)⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq]
+      ((M.cel : G) ^ k)⁻¹ * x * ((M.cel : G) ^ k)⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]
   rw [hyo] at hy2
   obtain ⟨i, hi, hie⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hy2
   have hi0 : i = 0 := by

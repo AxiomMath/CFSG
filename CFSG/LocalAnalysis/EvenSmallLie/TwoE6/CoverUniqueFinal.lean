@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.CoverUnique
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.LeviA2DiagInput
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -79,7 +77,6 @@ public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
 public import Certificates.Certificate16005
 

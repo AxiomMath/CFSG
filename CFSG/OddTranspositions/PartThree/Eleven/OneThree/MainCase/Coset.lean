@@ -192,7 +192,7 @@ private theorem exists_pCore_conj_eq_of_orderOf_dvd_two (h : MainHyp hC)
   have hsq : (X * Y) * (X * Y) = 1 := by
     simpa [pow_two] using (orderOf_dvd_iff_pow_eq_one).mp h2
   have hcomm : Commute X Y :=
-    (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hX2 hY2).mpr (by
+    (commute_iff_sq_eq_one hX2 hY2).mpr (by
       simpa [pow_two] using hsq)
   have hcommG : Commute (X : G) (Y : G) := hcomm.map H.subtype
   have hsQ : X * Y ∈ Q :=

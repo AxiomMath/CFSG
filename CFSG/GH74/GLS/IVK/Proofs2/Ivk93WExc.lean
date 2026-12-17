@@ -5,6 +5,9 @@ import CFSG.GH74.GLS.IVK.Proofs2.Ivk93WPGU
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -39,13 +42,13 @@ theorem false_of_shape (h : Ivk93W x q B) {F₁ F₂ : Type} [Field F₁] [Field
   have hq₂ : CFSG.IsQuasisimple ↥S.I₂ :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv S.e₂.symm (GHInv.isQuasisimple_sl2 h₂)
   have c₁ : IsPComponent 2 S.I₁ :=
-    LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+    E2.isPComponent_two_of_component
       ⟨hq₁, (Ivk93Exc.instNormalI₁ S).isSubnormal⟩
   have c₂ : IsPComponent 2 S.I₂ :=
-    LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+    E2.isPComponent_two_of_component
       ⟨hq₂, (Ivk93Exc.instNormalI₂ S).isSubnormal⟩
   refine h.false_of_two_pComponents c₁ c₂ fun heq => ?_
-  exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq₁
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq₁
     (Group.isSolvable_of_comm fun a b => Subtype.ext (S.comm _ a.2 _ (heq ▸ b.2)))
 
 end Ivk93W
@@ -58,7 +61,7 @@ theorem ivk93w_g2 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
   by_cases h3 : Nat.card F = 3
-  · have := GHInv.isSolvable_sl2_of_card_three h3
+  · have := CatFactsSp4.isSolvable_SL2_of_card_three h3
     have hs₁ : Group.IsSolvable ↥S.I₁ :=
       Group.isSolvable_of_isSolvable_injective (f := S.e₁.toMonoidHom) S.e₁.injective
     have hs₂ : Group.IsSolvable ↥S.I₂ :=
@@ -85,7 +88,7 @@ theorem ivk93w_d4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
   obtain ⟨F₁, F₂, hF₁, hF₂, hFin₁, hFin₂, S, hc₁, hc₂, -⟩ :=
     GHInv.exists_shape_D4 hp hp2 hJ' x h.ord
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
-  have hn3 : 3 ≤ p ^ f := three_le_pow hp hp2 hf
+  have hn3 : 3 ≤ p ^ f := three_le_prime_pow hp hp2 hf
   have hodd₁ : Odd (Nat.card F₁) := by
     rw [hc₁]
     exact hodd.pow
@@ -98,7 +101,7 @@ theorem ivk93w_d4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     have hq₁ : CFSG.IsQuasisimple ↥S.I₁ :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv S.e₁.symm (GHInv.isQuasisimple_sl2 (by omega))
     have hs₂ : Group.IsSolvable ↥S.I₂ := by
-      have := GHInv.isSolvable_sl2_of_card_three (K := F₂) (hc₂.trans h3)
+      have := CatFactsSp4.isSolvable_SL2_of_card_three (K := F₂) (hc₂.trans h3)
       exact Group.isSolvable_of_isSolvable_injective (f := S.e₂.toMonoidHom) S.e₂.injective
     have hBI : B.subgroupOf (centralizer ({x} : Set J)) = S.I₁ :=
       Ivk93Exc.pComponent_eq_I₁_of_solvable_I₂ S hq₁ hs₂ h.comp.2

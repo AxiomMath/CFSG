@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Schreier.Co3Order
 public import CFSG.Sporadic.Schreier.Co3SylowCheck
 public import CFSG.Certificates.NativeSchreierEnum
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
 
 public noncomputable section
 
@@ -25,7 +27,7 @@ theorem co3TArrs_size : co3TArrs.size = 10 := co3Field276_size' 5 rfl
 theorem co3TArrs_inv : ∀ j < co3TArrs.size,
     isInvA 276 co3TArrs[j]! (rawInvs 276 co3TArrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field276 (f := 5) (by norm_num) hj
 
 theorem co3TArrays :

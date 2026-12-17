@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.SporSch.Co1RankSpanSound
 public import CFSG.Certificates.Kernel.SporSch.Co1RankExtSound
 public import Certificates.Data.Kernel.SporSch.Co1RankRec
 public import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.Rat.Cast.Order
 
 public section
 
@@ -12,16 +16,6 @@ namespace CFSG.KS.SporSch.Co1Rank
 open CFSG.KC.Loop CFSG.KC.Co1RankCoord
 
 theorem land15 (w : ℕ) : Nat.land w 15 = w % 16 := Nat.and_two_pow_sub_one_eq_mod w 4
-
-theorem shr4 (w : ℕ) : Nat.shiftRight w 4 = w / 16 := Nat.shiftRight_eq_div_pow w 4
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem beq_false {l : ℕ} (h : l ≠ 0) : Nat.beq l 0 = false := by
-  cases hb : Nat.beq l 0
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 @[expose] noncomputable def walkPn (P : List ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0, _, k => k
@@ -35,13 +29,13 @@ theorem walkP_eq' (P : List ℕ) : ∀ n w k, Nat.rec (motive := fun _ => Nat �
   | 0, _, _ => rfl
   | n + 1, w, k => by
     change strictN (Nat.land w 15) _ = _
-    rw [strictN_eq, land15, walkPn]
+    rw [Ord.strictN_eqO, land15, walkPn]
     by_cases hw : w % 16 = 0
     · rw [ite_eq_left hw, hw]
       rfl
-    · rw [ite_eq_right hw, beq_false hw]
+    · rw [ite_eq_right hw, beq_ne hw]
       change strictN _ _ = _
-      rw [strictN_eq, shr4, walkP_eq' P n]
+      rw [Ord.strictN_eqO, Certificates.TwDce.Words.shr4, walkP_eq' P n]
       rfl
 
 theorem walkP_eq (P : List ℕ) (w k : ℕ) : CFSG.KC.Co1RankRec.walkP P w k = walkPn P 8 w k :=
@@ -57,13 +51,13 @@ theorem wordOK_eq' (nG : ℕ) : ∀ n w, Nat.rec (motive := fun _ => Nat → Boo
   | 0, _ => rfl
   | n + 1, w => by
     change strictB (Nat.land w 15) _ = _
-    rw [strictB_eq', land15, wordOKn]
+    rw [strictB_ck, land15, wordOKn]
     by_cases hw : w % 16 = 0
     · rw [ite_eq_left hw, hw]
       rfl
-    · rw [ite_eq_right hw, beq_false hw]
+    · rw [ite_eq_right hw, beq_ne hw]
       change Bool.rec (motive := fun _ => Bool) false _ (Nat.ble (w % 16) nG) = _
-      rw [shr4, wordOK_eq' nG n]
+      rw [Certificates.TwDce.Words.shr4, wordOK_eq' nG n]
       cases hb : Nat.ble (w % 16) nG
       · have : ¬ w % 16 ≤ nG := fun h => by rw [Nat.ble_eq_true_of_le h] at hb; cases hb
         simp [this]
@@ -256,14 +250,14 @@ theorem ext_of_coords {tA : ℕ → Prop} {A : Set G}
       walkPn_conj (f := fun u => el C.d b w (U u)) hP 8 wd k' (hr'.smem k' hk').1 hwd
     refine ⟨hr4', a', ha', sWn gg 8 wd, sWn_mem hgg 8 wd hwd, ?_, ?_⟩
     · intro z hz
-      rw [mem_map_conj]
+      rw [mem_conj]
       rcases (mem_repSub hM h0 hinj hU0 hUinj hr hr1).1 hz with rfl | ⟨k, hk, rfl⟩
       · simp
       · obtain ⟨k'', hk'', rfl⟩ := hsub k hk
         rw [(hconj k'' hk'').2]
         refine (mem_repSub hM h0 hinj hU0 hUinj hr' (by omega)).2 (Or.inr ⟨k'', hk'', ?_⟩)
         group
-    · rw [mem_map_conj, ← hku, (hconj k' hk').2]
+    · rw [mem_conj, ← hku, (hconj k' hk').2]
       refine (mem_repSub hM h0 hinj hU0 hUinj hr' (by omega)).2 (Or.inr ⟨k', hk', ?_⟩)
       group
 

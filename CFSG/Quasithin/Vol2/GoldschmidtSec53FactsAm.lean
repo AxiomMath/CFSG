@@ -71,14 +71,6 @@ theorem ne_one_iff_of_equiv {Q : Subgroup X} {Q' : Subgroup Y} (e : ↥Q ≃* �
     rw [this, map_one]
     rfl
 
-theorem mem_pCoreOf_iff_of_equiv {A : Subgroup X} {C : Subgroup Y} (e : ↥A ≃* ↥C) (a : ↥A) :
-    (a : X) ∈ pCoreOf 2 A ↔ ((e a : ↥C) : Y) ∈ pCoreOf 2 C := by
-  unfold pCoreOf
-  rw [show (a : X) = A.subtype a from rfl, show ((e a : ↥C) : Y) = C.subtype (e a) from rfl,
-    Subgroup.mem_map_iff_mem A.subtype_injective, Subgroup.mem_map_iff_mem C.subtype_injective,
-    ← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e]
-  exact (Subgroup.mem_map_iff_mem e.injective).symm
-
 end Equiv
 
 end CFSG.Quasithin.H13.Sec53F

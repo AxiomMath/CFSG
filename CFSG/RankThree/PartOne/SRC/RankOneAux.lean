@@ -41,26 +41,6 @@ theorem exists_lift_coprime {W Q : Type*} [Group W] [Finite W] [Group Q] (ρ : W
     exact Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hgb)
       ((hp.coprime_iff_not_dvd).mpr hb).symm
 
-theorem eq_top_of_perfect_pgroup_quotient {W : Type*} [Group W] [Finite W] [Group.IsPerfect W]
-    {p : ℕ} [Fact p.Prime] (N : Subgroup W) [N.Normal] (hN : IsPGroup p (W ⧸ N)) : N = ⊤ := by
-  have hperf : Group.IsPerfect (W ⧸ N) := by
-    rw [Group.isPerfect_def]
-    have h1 : commutator W = ⊤ := Group.IsPerfect.commutator_eq_top
-    have h2 := congrArg (Subgroup.map (QuotientGroup.mk' N)) h1
-    rw [commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] at h2
-    rw [commutator_def]
-    exact h2
-  have hsub : Subsingleton (W ⧸ N) := by
-    by_contra hns
-    have : Nontrivial (W ⧸ N) := not_subsingleton_iff_nontrivial.mp hns
-    have : Group.IsNilpotent (W ⧸ N) := hN.isNilpotent
-    exact Group.IsPerfect.not_isNilpotent (W ⧸ N) inferInstance
-  have h1 : N.index = 1 := by
-    rw [Subgroup.index_eq_card]
-    exact Nat.card_of_subsingleton (1 : W ⧸ N)
-  exact Subgroup.index_eq_one.mp h1
-
 theorem padicValNat_pow_sub_pow {p : ℕ} (hp : p.Prime) {i k : ℕ} (hik : i < k) :
     padicValNat p (p ^ k - p ^ i) = i := by
   have : Fact p.Prime := ⟨hp⟩
@@ -127,9 +107,5 @@ theorem isElementaryAbelian_range {A G : Type*} [CommGroup A] [Group G] {p : ℕ
     apply Subtype.ext
     rw [Subgroup.coe_pow, ← ha, ← map_pow, hpow, map_one]
     rfl
-
-theorem isElementaryAbelian_map' {A G : Type*} [Group A] [Group G] {p : ℕ} (f : A →* G)
-    {E : Subgroup A} (hE : IsElementaryAbelian p E) : IsElementaryAbelian p (E.map f) :=
-  CFSG.IsElementaryAbelian.subgroup_map hE _
 
 end CFSG.RankThree.PartOne.SRC

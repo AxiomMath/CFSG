@@ -10,13 +10,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Adjoint
 
 variable {τ : Tag}
 
-theorem iform_neg_left (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  simp [iform, Finset.sum_neg_distrib]
-
-theorem iform_neg_right
-    (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [iform_comm, iform_neg_left, iform_comm]
-
 theorem symmetrizer_le_three (τ : Tag) (j : Fin τ.rank) : τ.symmetrizer j j ≤ 3 := by
   cases τ <;> fin_cases j <;> decide
 
@@ -63,7 +56,7 @@ theorem pinnedX_commute_of_iform_eq_zero
     omega
   have hne' : α ≠ -β := by
     rintro rfl
-    rw [iform_neg_left] at h0
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at h0
     have := iform_self_pos_of_isRoot hβ
     omega
   obtain ⟨-, hmem, -, -, hF⟩ := root_commutator_formula τ hα hβ hne hne'
@@ -78,23 +71,6 @@ theorem pinnedX_commute_of_iform_eq_zero
         (pinnedX τ K α c * pinnedX τ K β d * (pinnedX τ K α c)⁻¹ * (pinnedX τ K β d)⁻¹) *
           pinnedX τ K β d * pinnedX τ K α c := by group
     _ = pinnedX τ K β d * pinnedX τ K α c := by rw [h, one_mul]
-
-theorem closure_commute {G : Type*} [Group G] {S T : Set G}
-    (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure T, x * y = y * x := by
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hT : Subgroup.closure T ≤ Subgroup.centralizer {x} := by
-      rw [Subgroup.closure_le]
-      intro z hz
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      exact (h x hx z hz).symm
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hT hy)
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.1 (hle hx) y hy).symm
 
 theorem exceptional_Lang_strongly_orthogonal_root_rank_one_commutation
     (τ : Tag) (K : Type)
@@ -112,14 +88,14 @@ theorem exceptional_Lang_strongly_orthogonal_root_rank_one_commutation
   rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩) _ (⟨d, rfl⟩ | ⟨d, rfl⟩)
   · exact pinnedX_commute_of_iform_eq_zero K hβ hγ h0 hp c d
   · refine pinnedX_commute_of_iform_eq_zero K hβ (IsRoot.neg hγ) ?_ ?_ c d
-    · rw [iform_neg_right, h0, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]
     · rwa [← sub_eq_add_neg]
   · refine pinnedX_commute_of_iform_eq_zero K (IsRoot.neg hβ) hγ ?_ ?_ c d
-    · rw [iform_neg_left, h0, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h0, neg_zero]
     · rw [show -β + γ = -(β - γ) by abel]
       exact hneg hm
   · refine pinnedX_commute_of_iform_eq_zero K (IsRoot.neg hβ) (IsRoot.neg hγ) ?_ ?_ c d
-    · rw [iform_neg_left, iform_neg_right, h0, neg_zero, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero, neg_zero]
     · rw [show -β + -γ = -(β + γ) by abel]
       exact hneg hp
 

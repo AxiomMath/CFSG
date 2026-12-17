@@ -99,10 +99,6 @@ theorem sympMinusLoc_projSet_mul {K : Type} [Field K] {m : ℕ} {A B : Set (Fin 
     · rw [sympMinusLocProjSet_neg fun hc => hxB hc.1,
         sympMinusLocProjSet_neg (fun hc : x ∈ A ∪ B ∧ y ∈ A ∪ B => hc.1.elim hxA hxB)]
 
-theorem sympMinusLoc_coord_side_plane {m : ℕ} (u : Fin m ⊕ Fin m) :
-    WitSpNs.coord (WitSpNs.side u) (WitSpNs.plane u) = u :=
-  WitSpNs.eq_of_plane_side (by simp) (by simp)
-
 theorem sympMinusLoc_hcross {K : Type} [Field K] {m : ℕ} [CharP K 2] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2)
     {ζ : Multiplicative (ZMod p) →* Matrix.SpecialLinearGroup (Fin 2) K}
@@ -133,7 +129,7 @@ theorem sympMinusLoc_hcross {K : Type} [Field K] {m : ℕ} [CharP K 2] {p : ℕ}
         (fun hh2 => hcon.2 (by rw [hh2]; simp))
       exact huv0 (by
         have h := congrFun (congrFun hblk (WitSpNs.side u)) (WitSpNs.side v)
-        rw [← sympMinusLoc_coord_side_plane u, ← sympMinusLoc_coord_side_plane v]
+        rw [← smu_coord_side_plane u, ← smu_coord_side_plane v]
         simpa only [blk, Matrix.of_apply, Matrix.zero_apply] using h)
     refine huv (sympMinusLocCls f₀ (f₀ (WitSpNs.plane u)))
       (Finset.mem_image.mpr ⟨WitSpNs.plane u, Finset.mem_univ _, rfl⟩) ⟨?_, ?_⟩

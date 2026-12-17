@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt75.Sec42
 public import CFSG.Goldschmidt75.WeakClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -130,6 +132,6 @@ theorem MinCE.kSub_le_closure (h : MinCE G T S₁ S₂) :
     intro h0
     have : z ∈ S₁ ⊓ Kh := ⟨hzS, hzKh⟩
     rw [h0, mem_bot] at this
-    exact ne_one_of_orderOf_eq_two hz2 this
+    exact OddStandard.Solomon75.sca_ne_one hz2 this
 
 end CFSG.Goldschmidt75

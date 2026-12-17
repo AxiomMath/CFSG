@@ -87,7 +87,7 @@ theorem exists_scalar_four (h5 : 5 ≤ p ^ f) {N : Subgroup G} [N.Normal]
   obtain ⟨s, hsP, hsN, hs4⟩ := exists_four_of_quat hOut eP
   have hsM : s ∈ M := hP.1 hsP
   have hsC : s ∈ Subgroup.centralizer ({w} : Set G) :=
-    le_centralizer_of_isUniqueInvolution hMw hsM
+    PhilipHall.Frame.le_centralizer_of_unique hMw hsM
   obtain ⟨A, hA⟩ : s ∈ π.range := hrange ▸ Subgroup.mem_inf.mpr ⟨hsN, hsC⟩
   have hcomm := commute_of_component hΔ hM hMw hJC (isComponent_of_normal hJC hJn hJq) hwJ s hsM
   obtain ⟨c, hc⟩ := exists_scalar_of_commute hk (slCentScalar_GU2 h) fun B hB => by

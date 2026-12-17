@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Asc94.TSModel1b
 public import CFSG.Quasithin.Vol2.Asc94.TSModel2
 public import CFSG.Quasithin.Vol2.Asc94.TSF6Model
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -13,8 +14,6 @@ open Subgroup CFSG.Open CFSG.Quasithin.A94 CFSG.Quasithin.A94.L52
 
 theorem zt_inv : zt⁻¹ = zt :=
   inv_eq_of_mul_eq_one_right (by have := zt_sq; rw [sq] at this; exact this)
-
-theorem zt_mem_U1 : zt ∈ U1 := (Subgroup.mem_inf.mp zt_mem_inf).1
 
 theorem U1_le_of_normal {K : Subgroup Hc} (hK : K.Normal) {x : Hc} (hxK : x ∈ K) (hxU : x ∈ U1)
     (hx1 : x ≠ 1) (hxz : x ≠ zt) : U1 ≤ K := by
@@ -29,7 +28,7 @@ theorem U1_le_of_normal {K : Subgroup Hc} (hK : K.Normal) {x : Hc} (hxK : x ∈ 
   · rw [hy1]
     exact one_mem _
   by_cases hyz : y = zt
-  · have hxzU : x * zt ∈ U1 := mul_mem hxU zt_mem_U1
+  · have hxzU : x * zt ∈ U1 := mul_mem hxU CFSG.Quasithin.A94.L52.zt_mem_U1
     have h1 : x * zt ≠ 1 := fun h => hxz (by
       have := eq_inv_of_mul_eq_one_left h
       rw [zt_inv] at this
@@ -85,7 +84,7 @@ theorem eq_top_of_A1_le {K : Subgroup Hc} (hK : K.Normal) (hA : A1 ≤ K) : K = 
     obtain ⟨u, hu, v, hv, rfl⟩ := hx'
     exact mul_mem (hU1 hu) (hU2 hv)
   have hpi : K.map piHom = ⊤ := by
-    have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     have := hK.map piHom piHom_surjective
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map piHom) with h | h
     · exfalso

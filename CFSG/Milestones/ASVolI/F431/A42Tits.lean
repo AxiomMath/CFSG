@@ -164,7 +164,7 @@ theorem burnsideF4m_A42_Tits_of
         refine ⟨θ.symm y, ⟨by rw [hGp]; exact Subgroup.mem_top _,
           (h2 _).1 (by rwa [MulEquiv.apply_symm_apply])⟩, ?_⟩
         exact θ.apply_symm_apply y
-    have h := CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective θ.toMonoidHom θ.injective
+    have h := burnsideB46_pCoreOf_map θ.toMonoidHom θ.injective
       (Gp ⊓ M₂)
     rw [hmap] at h
     rw [h] at htK

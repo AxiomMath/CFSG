@@ -313,7 +313,7 @@ theorem O97Red.rankThreeGamma_subgroupOf_le {X : Type} [Group X] [Finite X]
     CFSG.Open.rankThreeGamma 1 3 (E.subgroupOf X') ≤ Y.subgroupOf X' := by
   let E' : Subgroup X' := E.subgroupOf X'
   change CFSG.Open.GLBCore 3 1 E' ≤ Y.subgroupOf X'
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q hQE' hQrank
   let Q0 : Subgroup X := Q.map X'.subtype
   have hQ0E : Q0 ≤ E := by
@@ -323,7 +323,7 @@ theorem O97Red.rankThreeGamma_subgroupOf_le {X : Type} [Group X] [Finite X]
     hQrank.trans (CFSG.SectionRank.pRank_le_map (by norm_num) X'.subtype
       X'.subtype_injective Q)
   have hNQ0 : Subgroup.normalizer (Q0 : Set X) ≤ Y :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hQ0E hQ0rank).trans
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQ0E hQ0rank).trans
       h.gamma_le
   have hmapN : (Subgroup.normalizer (Q : Set X')).map X'.subtype ≤
       Subgroup.normalizer (Q0 : Set X) :=
@@ -362,27 +362,6 @@ theorem O97Red.rank23_subgroup {X : Type} [Group X] [Finite X] {E Y S : Subgroup
     ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup
       (Subgroup.normalizer (T' : Set X'))]
   exact h
-
-private theorem O98Red.shape_S_not_centralizing {X : Type} [Group X] {S L : Subgroup X}
-    (hSL : ¬ S ≤ Subgroup.centralizer (L : Set X))
-    (hSN : S ≤ Subgroup.normalizer (L : Set X)) :
-    ¬ S.subgroupOf (Subgroup.normalizer (L : Set X)) ≤
-      Subgroup.centralizer ((L.subgroupOf (Subgroup.normalizer (L : Set X))) :
-        Set (Subgroup.normalizer (L : Set X))) := by
-  let X' : Subgroup X := Subgroup.normalizer (L : Set X)
-  have hLX' : L ≤ X' := Subgroup.le_normalizer
-  have hSX' : S ≤ X' := hSN
-  change ¬ S.subgroupOf X' ≤
-    Subgroup.centralizer ((L.subgroupOf X' : Subgroup X') : Set X')
-  intro hSC
-  apply hSL
-  intro s hs
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hs' : (⟨s, hSX' hs⟩ : X') ∈ S.subgroupOf X' := hs
-  have hcent := Subgroup.mem_centralizer_iff.mp (hSC hs')
-    (⟨l, hLX' hl⟩ : X') hl
-  exact congrArg Subtype.val hcent
 
 private theorem O97Red.shape_Y_subgroupOf_le_normalizer {X : Type} [Group X] [Finite X]
     {E Y S : Subgroup X} (h : O97Red X E Y S) {L : Subgroup X}
@@ -471,7 +450,7 @@ theorem O97Red.shape_k37 {X : Type} [Group X] [Finite X] {E Y S : Subgroup X}
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX').toEquiv, h.card_E])
     (h.rank23_subgroup X') hΓrank_group hnotΓ
     (IsPGroup.of_equiv h.two_S (Subgroup.subgroupOfEquivOfLe hSX').symm)
-    hΓN (O98Red.shape_S_not_centralizing hSL hSN)
+    hΓN (subgroupOf_normalizer_not_le_centralizer hSL hSN)
 
 theorem O98Red.Y_le_normalizer_S {X : Type} [Group X] [Finite X] {E Y S : Subgroup X}
     {z : X} (h : O98Red X E Y S z) : Y ≤ Subgroup.normalizer (S : Set X) :=
@@ -615,16 +594,6 @@ private theorem conjSub_pow_ne_self {X : Type*} [Group X] {L : Subgroup X} {y : 
   intro heq
   exact hyN (eq_conjSub_imp_mem_normalizer hy hi0 (by omega) heq)
 
-private theorem commute_of_distinct_components {X : Type*} [Group X] [Finite X]
-    {L M : Subgroup X}
-    (hL : CFSG.IsComponent L) (hM : CFSG.IsComponent M) (hne : L ≠ M) {a b : X}
-    (ha : a ∈ L) (hb : b ∈ M) : a * b = b * a := by
-  rcases CFSG.LocalCores.distinct_components_commute hL hM with h | h
-  · exact (hne h).elim
-  · have hc : L ≤ Subgroup.centralizer (M : Set X) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    exact (Subgroup.mem_centralizer_iff.mp (hc ha) b hb).symm
-
 private theorem two_and_three_dvd_card_of_isL34Type {L : Type*} [Group L] [Finite L]
     (hL34 : CFSG.LocalAnalysis.RankThreeUC.AGL81C.IsL34Type L) :
     2 ∣ Nat.card L ∧ 3 ∣ Nat.card L := by
@@ -686,7 +655,7 @@ private theorem zpowers_le_centralizer_of_mem_component {X : Type*} [Group X] [F
     Subgroup.zpowers a ≤ Subgroup.centralizer (D : Set X) := by
   rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
   intro d hd
-  exact (commute_of_distinct_components hC hD hne ha hd).symm
+  exact (Quasithin.RonanE42.isComponent_commute_of_ne' hC hD hne ha hd).symm
 
 private theorem seven_elemAbelian_two {X : Type} [Group X] [Finite X]
     {C : ℕ → Subgroup X} (hComp1 : CFSG.IsComponent (C 1))
@@ -707,7 +676,7 @@ private theorem seven_elemAbelian_two {X : Type} [Group X] [Finite X]
   have hpow2 : (a2 : X) ^ 3 = 1 := by simpa using congrArg Subtype.val ha2_3
   have hnc1 : (⟨(a1 : X), a1.2⟩ : C 1) ∉ Subgroup.center (C 1) := by simpa using ha1_nc
   have hnc2 : (⟨(a2 : X), a2.2⟩ : C 2) ∉ Subgroup.center (C 2) := by simpa using ha2_nc
-  have hE0 : IsElemAbelian 3 (⊥ : Subgroup X) := CFSG.SectionRank.isElemAbelian_bot 3
+  have hE0 : IsElemAbelian 3 (⊥ : Subgroup X) := UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3
   obtain ⟨hE1elem, hE1card⟩ := extend_elemAbelian_of_component hComp1 hE0
     (bot_le : (⊥ : Subgroup X) ≤ Subgroup.centralizer (C 1 : Set X)) a1.2 hpow1 hnc1
   let E1 : Subgroup X := ⊥ ⊔ Subgroup.zpowers (a1 : X)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Loc
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -51,7 +52,7 @@ theorem rootU_le_of_centralizer (hq3 : p ^ f % 3 = 1) (hp2 : p ≠ 2) (hp7 : p =
     have hν1 : ν ^ (p ^ f + 1) = 1 := hνo ▸ pow_orderOf_eq_one ν
     have hνmem : ν ∈ rootsOfUnity (p ^ f + 1) F := (mem_rootsOfUnity _ _).2 hν1
     have hf0 : f ≠ 0 := fun h0 => by
-      have := two_le_prime_pow_of_card hF
+      have := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
       rw [h0, pow_zero] at this
       omega
     have hq7 : 7 ≤ p ^ f := by

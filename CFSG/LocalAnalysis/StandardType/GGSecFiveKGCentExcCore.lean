@@ -32,7 +32,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveDefs
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
 import CFSG.Open.SplitBNPair
-import CFSG.Quasithin.Background.B1
 import CFSG.Quasithin.Background.C1GNC124
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C31Steps
@@ -57,7 +56,6 @@ import CFSG.Quasithin.EmptyFaithful.T1531Final
 import CFSG.Quasithin.EmptyFaithful.T1531InspStmt
 import CFSG.Quasithin.H13.J4Classes
 import CFSG.Quasithin.H13.J4Core
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.CertTwoLocalPair
 import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
@@ -80,6 +78,7 @@ import CFSG.Sporadic.Schreier.J4SNoCompCover
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.Timmesfeld.Orders.Classical
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Certificate7014
 
 public section
 

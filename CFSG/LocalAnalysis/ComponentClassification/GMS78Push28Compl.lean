@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,16 +72,10 @@ theorem apply_normProd_eq {m : ℕ} (hm : δ ^ m = 1) (q : Q) :
   rw [h2, hcomm q, mul_inv_cancel_right]
 
 omit hcomm in
-theorem pow_apply_of_fixed {c : Q} (hc : δ c = c) (n : ℕ) : (δ ^ n) c = c := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hc, ih]
-
-omit hcomm in
 theorem normProd_of_fixed {c : Q} (hc : δ c = c) (n : ℕ) : normProd δ n c = c ^ n := by
   induction n with
   | zero => rw [normProd_zero, pow_zero]
-  | succ n ih => rw [normProd_succ, ih, pow_apply_of_fixed δ hc, pow_succ]
+  | succ n ih => rw [normProd_succ, ih, szh2_pow_apply_eq δ hc, pow_succ]
 
 @[expose] def normHom (m : ℕ) : Q →* Q where
   toFun := normProd δ m

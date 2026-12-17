@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsInv
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveClasses
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_extremal_conj (hGs : IsSimpleGroup G) (hG2 : ¬ IsPGroup 2 G) {T 
     refine ⟨x, hxT, fun t ht => ?_⟩
     by_cases htU : t ∈ U
     · exact ⟨0, by simpa using htU⟩
-    · exact ⟨1, by simpa using CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx hxT ht hxU htU⟩
+    · exact ⟨1, by simpa using inv_mul_mem_of_not_mem hUidx hxT ht hxU htU⟩
   have hb : ∀ (g : G) (k : ℕ), g⁻¹ * x ^ (2 * k) * g ∈ T → g⁻¹ * x ^ (2 * k) * g ∈ U := by
     intro g k _
     rw [pow_mul, sq, hx2, one_pow, mul_one, inv_mul_cancel]
@@ -39,7 +41,7 @@ theorem exists_extremal_conj (hGs : IsSimpleGroup G) (hG2 : ¬ IsPGroup 2 G) {T 
     intro g hgT _
     by_cases hgU : g⁻¹ * x * g ∈ U
     · exact Or.inl hgU
-    · exact Or.inr (CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx hxT hgT hxU hgU)
+    · exact Or.inr (inv_mul_mem_of_not_mem hUidx hxT hgT hxU hgU)
   rcases thompson_transfer_1515 (p := 2) hT hTidx hQn hcyc hxT hxU hb hc with
     ⟨N, hN, -, hNp, hxN⟩ | hg
   · exfalso
@@ -73,7 +75,7 @@ theorem le_centralizer_of_isExtremalIn {T : Subgroup G} (hT : IsPGroup 2 T) {y z
     calc a * y = c * ((c⁻¹ * a * c) * z) * c⁻¹ := by rw [← hc]; group
       _ = c * (z * (c⁻¹ * a * c)) * c⁻¹ := by rw [ht]
       _ = y * a := by rw [← hc]; group
-  obtain ⟨Q, hQ, hTQ⟩ := exists_isSylowOf_le hle (hT.map (MulAut.conj c⁻¹⁻¹).toMonoidHom)
+  obtain ⟨Q, hQ, hTQ⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hle (hT.map (MulAut.conj c⁻¹⁻¹).toMonoidHom)
   have hcard : Nat.card T ≤ Nat.card (T ⊓ centralizer ({y} : Set G) : Subgroup G) := by
     rw [hS.card_eq, ← hQ.card_eq, ← rightConjugate_card T c⁻¹]
     exact card_le_of_le hTQ
@@ -114,16 +116,16 @@ theorem outer_mem_sup_iff {s : G} : s ∈ P ⊔ zpowers x ↔ s ∈ P ∨ x * s 
       rw [outer_inv hx] at this
       rwa [← mul_assoc]
   · rintro (hs | hs)
-    · exact mem_sup_left hs
+    · exact Subgroup.mem_sup_left hs
     · have e : s = x * (x * s) := by rw [← mul_assoc, hx.sq, one_mul]
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left hs)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left hs)
 
 omit [Finite G] h hP hPC in
 theorem outer_relIndex_sup : P.relIndex (P ⊔ zpowers x) = 2 := by
   change (P.subgroupOf (P ⊔ zpowers x)).index = 2
   rw [Subgroup.index_eq_two_iff_exists_notMem_and]
-  refine ⟨⟨x, mem_sup_right (mem_zpowers x)⟩, hx.not_mem, fun b => ?_⟩
+  refine ⟨⟨x, Subgroup.mem_sup_right (mem_zpowers x)⟩, hx.not_mem, fun b => ?_⟩
   rcases (outer_mem_sup_iff hx).mp b.2 with hb | hb
   · exact Or.inr hb
   · left
@@ -145,7 +147,7 @@ theorem outer_isSylowOf_sup (hP64 : Nat.card P = 64) :
     sup_le (fun n hn => (hP.le hn).1) (zpowers_le.mpr hx.normV)
   have hS₁2 : IsPGroup 2 (P ⊔ zpowers x : Subgroup G) :=
     IsPGroup.of_card (n := 7) (by rw [outer_card_sup hx hP64]; norm_num)
-  obtain ⟨Q, hQ, hS₁Q⟩ := exists_isSylowOf_le hS₁N hS₁2
+  obtain ⟨Q, hQ, hS₁Q⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hS₁N hS₁2
   have hQ128 := h.card_le_of_le_normalizer_V hP hPC hP64 hQ.isPGroup hQ.le
     (le_sup_left.trans hS₁Q)
   have hQS₁ : P ⊔ zpowers x = Q :=
@@ -163,7 +165,7 @@ theorem outer_eq_or_eq_of_elemAbelian {E : Subgroup G} (hE : E ≤ P ⊔ zpowers
   by_cases hEP : E ≤ P
   · exact h.eq_or_eq_of_elemAbelian hP hPC hV'.inv hV₀V' hV'.card hEP hEe hE16
   exfalso
-  obtain ⟨u, huE, huP⟩ := IsConcreteLE.not_le_iff_exists.mp hEP
+  obtain ⟨u, huE, huP⟩ := not_le_iff_exists_mem_notMem.mp hEP
   have hxu : x * u ∈ P := ((outer_mem_sup_iff hx).mp (hE huE)).resolve_left huP
   have hle : P.relIndex E ≤ 2 := by
     have h1 := Subgroup.relIndex_le_of_le_right (H := P) hE (by
@@ -179,7 +181,7 @@ theorem outer_eq_or_eq_of_elemAbelian {E : Subgroup G} (hE : E ≤ P ⊔ zpowers
     mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hEe.1.is_comm.comm ⟨e, (mem_inf.mp he).2⟩ ⟨u, huE⟩))
   rcases h.le_or_le_of_elemAbelian hP hPC hV'.inv hV₀V' inf_le_left
-    (isElemAbelian_of_le hEe inf_le_right) with h1 | h1
+    (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hEe inf_le_right) with h1 | h1
   · have := h.outer_card_le_four_V hP hPC hx hxu h1 hXC
     omega
   · have := h.outer_card_le_four_V' hP hPC hx hIIa hV' hxu h1 hXC
@@ -192,7 +194,7 @@ theorem outer_eq_or_eq_of_elemAbelian_of_isVprime {E : Subgroup G} (hE : E ≤ P
   by_cases hEP : E ≤ P
   · exact h.eq_or_eq_of_elemAbelian hP hPC hV'.inv hV₀V' hV'.card hEP hEe hE16
   exfalso
-  obtain ⟨u, huE, huP⟩ := IsConcreteLE.not_le_iff_exists.mp hEP
+  obtain ⟨u, huE, huP⟩ := not_le_iff_exists_mem_notMem.mp hEP
   have hxu : x * u ∈ P := ((outer_mem_sup_iff hx).mp (hE huE)).resolve_left huP
   have hle : P.relIndex E ≤ 2 := by
     have h1 := Subgroup.relIndex_le_of_le_right (H := P) hE (by
@@ -208,7 +210,7 @@ theorem outer_eq_or_eq_of_elemAbelian_of_isVprime {E : Subgroup G} (hE : E ≤ P
     mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hEe.1.is_comm.comm ⟨e, (mem_inf.mp he).2⟩ ⟨u, huE⟩))
   rcases h.le_or_le_of_elemAbelian hP hPC hV'.inv hV₀V' inf_le_left
-    (isElemAbelian_of_le hEe inf_le_right) with h1 | h1
+    (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hEe inf_le_right) with h1 | h1
   · have := h.outer_card_le_four_V hP hPC hx hxu h1 hXC
     omega
   · have := h.outer_card_le_four_V'_of_isVprime hP hPC hx hV' hxu h1 hXC
@@ -247,7 +249,7 @@ theorem outer_sup_ne_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleG
       rw [← hSS]
       exact S.not_dvd_index
     obtain ⟨k, hkP, hkext, hkC⟩ := exists_extremal_conj hGs h.not_isPGroup_two hS₁2 hS₁idx
-      le_sup_left (outer_relIndex_sup hx) (mem_sup_right (mem_zpowers x)) hx.not_mem hx.sq
+      le_sup_left (outer_relIndex_sup hx) (Subgroup.mem_sup_right (mem_zpowers x)) hx.not_mem hx.sq
     have hzS₁ : ∀ t ∈ P ⊔ zpowers x, t * z = z * t := by
       intro t ht
       rcases (outer_mem_sup_iff hx).mp ht with h1 | h1
@@ -266,9 +268,9 @@ theorem outer_sup_ne_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleG
       (mem_centralizer_singleton_iff.mp (hS₁y hv)).symm
     have hyz : k⁻¹ * x * k = z := by
       rcases h.outer_eq_of_comm hP hPC hx hV' hkP
-        (fun v hv => hcomm v (mem_sup_left (hVP hv)))
-        (fun v hv => hcomm v (mem_sup_left (hV'.le hv)))
-        (hcomm x (mem_sup_right (mem_zpowers x))) with h1 | h1
+        (fun v hv => hcomm v (Subgroup.mem_sup_left (hVP hv)))
+        (fun v hv => hcomm v (Subgroup.mem_sup_left (hV'.le hv)))
+        (hcomm x (Subgroup.mem_sup_right (mem_zpowers x))) with h1 | h1
       · exfalso
         apply hx.not_mem
         have hx1 : x = 1 := by
@@ -278,14 +280,14 @@ theorem outer_sup_ne_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleG
         exact one_mem P
       · exact h1
     have hr₁C : r₁ ∈ (P ⊔ zpowers x) ⊓ centralizer ({x} : Set G) :=
-      mem_inf.mpr ⟨mem_sup_left (hVP (mem_sup_left hx.r_mem)),
+      mem_inf.mpr ⟨Subgroup.mem_sup_left (hVP (Subgroup.mem_sup_left hx.r_mem)),
         mem_centralizer_singleton_iff.mpr hx.r_comm.symm⟩
     obtain ⟨hdS, hdC⟩ := mem_inf.mp (hkC r₁ hr₁C)
     rw [hyz] at hdC
     have hdz : k⁻¹ * r₁ * k * z = z * (k⁻¹ * r₁ * k) := mem_centralizer_singleton_iff.mp hdC
     have hd2 : k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = 1 := by
       calc k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = k⁻¹ * (r₁ * r₁) * k := by group
-        _ = 1 := by rw [h.mul_self (mem_sup_left hx.r_mem)]; group
+        _ = 1 := by rw [h.mul_self (Subgroup.mem_sup_left hx.r_mem)]; group
     have hd1 : k⁻¹ * r₁ * k ≠ 1 := by
       intro h1
       apply hx.r_ne

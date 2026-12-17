@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.LocalAnalysis.ComponentInitial.RankOneCentralizerStandardOrQuaternion
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_involution_of_isQuasisimple [Finite G] {L : Subgroup G}
   have hq := (AssemblyBPredicates.isQuasisimple_iff_native L).1 hL
   have heven : Even (Nat.card L) := by
     by_contra hodd
-    exact not_isSolvable_of_isQuasisimple hq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
       (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.1 hodd))
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := L) 2 (even_iff_two_dvd.1 heven)
   exact ⟨t, t.2, by rw [Subgroup.orderOf_coe, ht]⟩
@@ -67,7 +68,7 @@ theorem pRank_eq_one_of_card_le_two [Finite G] {L : Subgroup G}
   obtain ⟨t, htL, ht⟩ := exists_involution_of_isQuasisimple hL
   have ht2 : t ^ 2 = 1 := ht ▸ pow_orderOf_eq_one t
   refine pRank_eq_of_forall_card_le one_lt_two (zpowers_le.mpr htL)
-    (isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.zpowers_of_pow_eq_one ht2))
+    (Open.isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.zpowers_of_pow_eq_one ht2))
     (by rw [Nat.card_zpowers, ht, pow_one]) fun E hEL hE => ?_
   rw [pow_one]
   exact hle E hEL hE
@@ -101,7 +102,7 @@ theorem card_le_of_quotient_odd [Finite G] {L : Subgroup G} {J : Type*} [Group J
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let q : L ⧸ δ.ker ≃* J := QuotientGroup.quotientKerEquivOfSurjective δ hδ
   have hE₁ : IsElemAbelian 2 (E.map q.symm.toMonoidHom) :=
-    isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.map _)
+    Open.isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.map _)
   have hcard : Nat.card (E.map q.symm.toMonoidHom) = Nat.card E :=
     Subgroup.card_map_of_injective q.symm.injective
   have hle := card_le_pow_pRank_of_le (H := ⊤) le_top hE₁
@@ -160,7 +161,7 @@ theorem diagonal_odd_core_rank_one [Finite G] {a b : G} (ha : orderOf a = 2)
       rw [← SetLike.mem_coe, hset]
       exact ⟨x₀, hx₀, rfl⟩
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (hA (Subgroup.mem_subgroupOf.1 hx)) _ hyJ)
-  have hAe' : IsElementaryAbelian 2 A := isElemAbelian_iff_isElementaryAbelian.mp hAe
+  have hAe' : IsElementaryAbelian 2 A := Open.isElemAbelian_iff_isElementaryAbelian.mp hAe
   have hA'e : IsElementaryAbelian 2 (A.subgroupOf H) := IsElementaryAbelian.subgroupOf hAH
   obtain ⟨-, hB⟩ := hAfacts (A.subgroupOf H) hA'CJ hA'e haA
   have hA2 : 2 ≤ Nat.card A := by
@@ -203,7 +204,7 @@ theorem diagonal_odd_core_rank_one [Finite G] {a b : G} (ha : orderOf a = 2)
     exact Subgroup.mem_bot.2 (Subtype.ext this)
   have hLbound : ∀ E : Subgroup G, E ≤ L → IsElemAbelian 2 E → Nat.card E ≤ 2 := by
     intro E hEL hE
-    have hEe : IsElementaryAbelian 2 E := isElemAbelian_iff_isElementaryAbelian.mp hE
+    have hEe : IsElementaryAbelian 2 E := Open.isElemAbelian_iff_isElementaryAbelian.mp hE
     have hBLa : conjSub a⁻¹ E ≤ conjSub a⁻¹ L := Subgroup.map_mono hEL
     have hBH : conjSub a⁻¹ E ≤ H := hBLa.trans (isComponentOf_conjSub_of_mem hL (inv_mem haH)).1
     have hB'le : (conjSub a⁻¹ E).subgroupOf H ≤ conjSub a'⁻¹ (L.subgroupOf H) := by
@@ -231,9 +232,9 @@ theorem diagonal_odd_core_rank_one [Finite G] {a b : G} (ha : orderOf a = 2)
       have : IsElementaryAbelian 2 ↥(A.subgroupOf H ⊓ centralizer ((L.subgroupOf H ⊔
           conjSub a'⁻¹ (L.subgroupOf H) : Subgroup H) : Set H) ⊔
             (conjSub a⁻¹ E).subgroupOf H) := hEe'
-      exact isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.map _)
+      exact Open.isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.map _)
     have hbF : b ∈ F := by
-      refine ⟨⟨b, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩, mem_sup_left ⟨hbA,
+      refine ⟨⟨b, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩, Subgroup.mem_sup_left ⟨hbA,
         Subgroup.mem_centralizer_iff.2 fun y _ =>
           Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 y.2)⟩, rfl⟩
     have hFcard : Nat.card F = Nat.card A * Nat.card E / 2 := by
@@ -248,7 +249,7 @@ theorem diagonal_odd_core_rank_one [Finite G] {a b : G} (ha : orderOf a = 2)
     omega
   have hL1 : CFSG.Assembly.pRank 2 L = 1 := pRank_eq_one_of_card_le_two hL.2.2 hLbound
   refine ⟨he, hodd, pRank_eq_one_of_card_le_two hJq fun E hEJ hE => ?_, hL1⟩
-  have hEe : IsElementaryAbelian 2 E := isElemAbelian_iff_isElementaryAbelian.mp hE
+  have hEe : IsElementaryAbelian 2 E := Open.isElemAbelian_iff_isElementaryAbelian.mp hE
   have h1 := card_le_of_quotient_odd hδs hodd (IsElementaryAbelian.subgroupOf (H := E) hEJ)
   rw [hL1, pow_one, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEJ).toEquiv] at h1
   exact h1
@@ -283,7 +284,7 @@ theorem exists_refined_selection {C : CFSG.Assembly.GroupProp}
     Subgroup.mem_centralizer_iff.2 fun q hq => Subgroup.mem_centralizer_singleton_iff.1 (hQ₁.1 hq)
   have ht₁2 : t₁ ^ 2 = 1 := ht₁ ▸ pow_orderOf_eq_one t₁
   have : Nonempty S₃ := ⟨⟨(t₁, Q₁, zpowers t₁), ht₁, hQ₁, hQ₁p, hQ₁d, rfl,
-    zpowers_le.mpr ht₁C, isElemAbelian_iff_isElementaryAbelian.mpr
+    zpowers_le.mpr ht₁C, Open.isElemAbelian_iff_isElementaryAbelian.mpr
       (IsElementaryAbelian.zpowers_of_pow_eq_one ht₁2), mem_zpowers t₁⟩⟩
   obtain ⟨⟨⟨a, J, A⟩, ha, hJ, hJp, hJd, hJe, hAC, hAe, haA⟩, hmax₃⟩ :=
     Finite.exists_max (fun p : S₃ => Nat.card p.1.2.2)
@@ -301,17 +302,17 @@ theorem mem_of_central_involution [Finite G] {a : G} (ha : orderOf a = 2) {J A :
     (hc : orderOf c = 2) : c ∈ A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hc2 : c ^ 2 = 1 := hc ▸ pow_orderOf_eq_one c
-  have : IsElementaryAbelian 2 A := isElemAbelian_iff_isElementaryAbelian.mp hAe
+  have : IsElementaryAbelian 2 A := Open.isElemAbelian_iff_isElementaryAbelian.mp hAe
   have : IsElementaryAbelian 2 (zpowers c) := IsElementaryAbelian.zpowers_of_pow_eq_one hc2
   have hcA : zpowers c ≤ centralizer (A : Set G) := zpowers_le.mpr <|
     Subgroup.mem_centralizer_iff.2 fun x hx => (Subgroup.mem_centralizer_iff.1 (hAC hx) c hcJ).symm
   have hsup : IsElemAbelian 2 (A ⊔ zpowers c) :=
-    isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.sup_of_le_centralizer hcA)
+    Open.isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.sup_of_le_centralizer hcA)
   have hle := hmax.2.2 a ha J hJ hJp rfl rfl (A ⊔ zpowers c)
-    (sup_le hAC (zpowers_le.mpr hcC)) hsup (mem_sup_left haA)
+    (sup_le hAC (zpowers_le.mpr hcC)) hsup (Subgroup.mem_sup_left haA)
   have heq : A = A ⊔ zpowers c := Subgroup.eq_of_le_of_card_ge le_sup_left hle
   rw [heq]
-  exact mem_sup_right (mem_zpowers c)
+  exact Subgroup.mem_sup_right (mem_zpowers c)
 
 theorem refined_odd_core_index_selection_diagonal_rank_one {C : CFSG.Assembly.GroupProp}
     (hC : ∀ {X Y : Type} [Group X] [Group Y], X ≃* Y → C Y → C X)

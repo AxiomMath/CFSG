@@ -135,7 +135,7 @@ private lemma dpeq_commute_QW {g n k : ℕ} {P Q : Matrix (Fin n) (Fin k) (PSUF 
           rw [Matrix.mul_assoc, h3, Matrix.mul_one]
     _ = (Q * W) * (γ : Matrix (Fin n) (Fin n) (PSUF g)) := by rw [h5]
 
-private lemma dpeq_R_comm {g n k : ℕ} {P : Matrix (Fin n) (Fin k) (PSUF g)}
+public lemma dpeq_R_comm {g n k : ℕ} {P : Matrix (Fin n) (Fin k) (PSUF g)}
     {R : Matrix (Fin k) (Fin n) (PSUF g)} (hrp : R * P = 1)
     {γ : GL (Fin n) (PSUF g)}
     (hγP : (γ : Matrix (Fin n) (Fin n) (PSUF g)) * (P * R) =
@@ -148,21 +148,6 @@ private lemma dpeq_R_comm {g n k : ℕ} {P : Matrix (Fin n) (Fin k) (PSUF g)}
           simp only [Matrix.mul_assoc]
     _ = R * ((γ : Matrix (Fin n) (Fin n) (PSUF g)) * (P * R)) := by rw [hγP]
     _ = (R * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * P) * R := by
-          simp only [Matrix.mul_assoc]
-
-private lemma dpeq_W_comm {g n k : ℕ} {Q : Matrix (Fin n) (Fin k) (PSUF g)}
-    {W : Matrix (Fin k) (Fin n) (PSUF g)} (hwq : W * Q = 1)
-    {γ : GL (Fin n) (PSUF g)}
-    (hγQ : (γ : Matrix (Fin n) (Fin n) (PSUF g)) * (Q * W) =
-      Q * W * (γ : Matrix (Fin n) (Fin n) (PSUF g))) :
-    W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) =
-      (W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * Q) * W := by
-  calc W * (γ : Matrix (Fin n) (Fin n) (PSUF g))
-      = (W * Q) * W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) := by rw [hwq, Matrix.one_mul]
-    _ = W * (Q * W * (γ : Matrix (Fin n) (Fin n) (PSUF g))) := by
-          simp only [Matrix.mul_assoc]
-    _ = W * ((γ : Matrix (Fin n) (Fin n) (PSUF g)) * (Q * W)) := by rw [hγQ]
-    _ = (W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * Q) * W := by
           simp only [Matrix.mul_assoc]
 
 private lemma dpeq_dpEmb_conj {g n k : ℕ} {P Q : Matrix (Fin n) (Fin k) (PSUF g)}
@@ -245,7 +230,7 @@ theorem dualPairEmbGL_conj_of_commute {g n k : ℕ} {P Q : Matrix (Fin n) (Fin k
   have hRγ : R * (γ : Matrix (Fin n) (Fin n) (PSUF g)) =
       (R * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * P) * R := dpeq_R_comm hD.rp hγP
   have hWγ : W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) =
-      (W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * Q) * W := dpeq_W_comm hD.wq hγQW
+      (W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * Q) * W := dpeq_R_comm hD.wq hγQW
   have h01 : tcConjTr (PSUσ g) (R * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * P) *
       (W * (γ : Matrix (Fin n) (Fin n) (PSUF g)) * Q) = 1 :=
     tcConjTr_mul_eq_one_of_unitary hD.wq hD.pj hγU hUP hUQ

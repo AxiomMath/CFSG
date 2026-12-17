@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76YDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XSetting
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -16,16 +17,10 @@ variable {G : Type} [Group G]
 
 section Sylow
 
-theorem exists_isSylowOf_le {p : ℕ} [Fact p.Prime] {Q K : Subgroup G} (hQ : IsPGroup p Q)
-    (hQK : Q ≤ K) : ∃ P, IsSylowOf p P K ∧ Q ≤ P := by
-  obtain ⟨P, hP⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(P : Subgroup K).map K.subtype, ⟨P, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hQK hx⟩, hP hx, rfl⟩
-
 theorem exists_isSylowOf_normalized [Finite G] {p : ℕ} [Fact p.Prime] {T K : Subgroup G}
     (hT : IsPGroup p T)
     (hTK : T ≤ normalizer (K : Set G)) : ∃ R, IsSylowOf p R K ∧ T ≤ normalizer (R : Set G) := by
-  obtain ⟨P, hP, hTP⟩ := exists_isSylowOf_le hT (le_sup_right : T ≤ K ⊔ T)
+  obtain ⟨P, hP, hTP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hT (le_sup_right : T ≤ K ⊔ T)
   have hM : K ⊔ T ≤ normalizer (K : Set G) := sup_le le_normalizer hTK
   refine ⟨P ⊓ K, hP.inf_of_le_normalizer le_sup_left hM, fun t ht => ?_⟩
   exact inf_le_normalizer_inf (mem_inf.mpr ⟨le_normalizer (hTP ht), hTK ht⟩)
@@ -48,7 +43,7 @@ theorem exists_mul_of_commutator_le {T K : Subgroup G} (hT : IsPGroup 2 T)
     ∃ o ∈ oddCoreIn K, ∃ c ∈ K, c ∈ centralizer (T : Set G) ∧ k = o * c := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := oddCoreIn K with hOdef
-  have hOK : O ≤ K := oddCoreIn_le K
+  have hOK : O ≤ K := Asc76X.oddCoreIn_le K
   have hKO : K ≤ normalizer (O : Set G) := le_normalizer_oddCoreIn K
   have hTO : T ≤ normalizer (O : Set G) := hTK.trans (normalizer_le_normalizer_oddCoreIn K)
   have hX : ∀ t ∈ T, ∀ x : G, k⁻¹ * x ∈ O → k⁻¹ * (t * x * t⁻¹) ∈ O := by

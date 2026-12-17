@@ -17,12 +17,6 @@ namespace S126T2
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
-theorem wt_permAct (σ : Equiv.Perm (Fin 8)) (x : PermMod 8) : wt (permAct 8 σ x) = wt x := by
-  unfold wt
-  refine Finset.card_equiv σ⁻¹ fun i => ?_
-  rw [Finset.mem_filter, Finset.mem_filter, permAct_apply]
-  exact ⟨fun h => ⟨Finset.mem_univ _, h.2⟩, fun h => ⟨Finset.mem_univ _, h.2⟩⟩
-
 omit [Finite G] in
 theorem nonsing_of_wtTwo {F : Frame126 T L V} {u : G} (h : WtTwo F u) : F.Nonsing u := by
   obtain ⟨E, hu, hw⟩ := h
@@ -35,16 +29,8 @@ theorem wtTwo_conj (hH : Hyp126 G T L V) {F : Frame126 T L V} {u l : G}
   obtain ⟨σ, hσ⟩ := S126N.exists_actsAs F hH hlL hlV
   have hlu : l * u * l⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hlV u).1 hu
   refine ⟨E, hlu, ?_⟩
-  rw [E.act l hlL hlV σ hσ ⟨u, hu⟩ ⟨_, hlu⟩ rfl, coreAct_coe, wt_permAct]
+  rw [E.act l hlL hlV σ hσ ⟨u, hu⟩ ⟨_, hlu⟩ rfl, coreAct_coe, CFSG.Quasithin.H13.S126L1a.wt_permAct]
   exact hw
-
-theorem ne_one_of_nonsing {y : D8} (h : IsNonsing y) : y ≠ 1 := by
-  rintro rfl
-  obtain ⟨m, hm, hw⟩ := h
-  rw [S126FE.mk_eq_one_iff] at hm
-  rcases hm with rfl | rfl
-  · exact absurd hw (by decide)
-  · exact absurd hw (by decide)
 
 theorem nonsing_e01 : IsNonsing (QuotientGroup.mk (pe 0 1) : D8) :=
   ⟨pe 0 1, rfl, by decide⟩
@@ -67,8 +53,8 @@ theorem theorem12_6_2_of (hD1 : Lemma12_6_3) (hD13 : Final1262) : Theorem12_6_2 
     · exact ⟨v, hv, hGv, fun hZ hex => absurd ⟨hZ, hex⟩ hc⟩
   obtain ⟨hv₁V, hv₁n⟩ := hv₁
   obtain ⟨w₀, hw₀⟩ := F.β_surj (QuotientGroup.mk (pe 0 1))
-  have hex := (S126L1a.part1 F ⟨v₁, hv₁V⟩ w₀ (ne_one_of_nonsing hv₁n)
-    (hw₀ ▸ ne_one_of_nonsing nonsing_e01)).2 (iff_of_true hv₁n (hw₀ ▸ nonsing_e01))
+  have hex := (S126L1a.part1 F ⟨v₁, hv₁V⟩ w₀ (S126N.ne_one_of_nonsing hv₁n)
+    (hw₀ ▸ S126N.ne_one_of_nonsing nonsing_e01)).2 (iff_of_true hv₁n (hw₀ ▸ nonsing_e01))
   obtain ⟨l, hlL, hlV, hlβ⟩ := hex
   set v₂ := l * v₁ * l⁻¹ with hv₂def
   have hv₂V : v₂ ∈ V := (Subgroup.mem_normalizer_iff.1 hlV v₁).1 hv₁V

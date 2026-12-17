@@ -5,6 +5,8 @@ public import Certificates.Data.Kernel.Misc.Ree
 import CFSG.Certificates.Kernel.Misc.Ree2Field
 import CFSG.Certificates.Kernel.Misc.Ree2Mat
 import CFSG.Certificates.Kernel.Misc.Ree2Bez
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -15,13 +17,10 @@ open CFSG.Walter.Ree.Bombieri
 @[expose] noncomputable def zetaL (q1 ZT c0 c1 : Nat) : Nat :=
   addL q1 ZT (nat_lit 0) (mulL q1 c1 (mulL q1 c0 c0))
 
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem bezOK_eq (q1 ZT D : ℕ) (s p t : List ℕ) (P1 g0 n₀ k : ℕ) :
     bezOK q1 ZT D s p t P1 g0 n₀ k =
       bezRange q1 ZT D (packL s) (packL p) (packL t) P1 (lenL s) (lenL t) g0 n₀ k := by
-  simp only [bezOK, strictB_eq]
+  simp only [bezOK, CFSG.KC.Misc.Ree2.sB]
 
 theorem entry_sound {m F g dg q1 hf ET ZT Fl G M15 ML nb : ℕ} {k lam : ℕ} {neg : Bool}
     {W xs p p' s t : List ℕ} {g0 : ℕ}
@@ -46,11 +45,11 @@ theorem entry_sound {m F g dg q1 hf ET ZT Fl G M15 ML nb : ℕ} {k lam : ℕ} {n
   have _ := hW
   obtain ⟨γ, E, hdist, hD⟩ := field_env hhead hchain hzech hlanes hsetup hroot
   unfold sizeOK at hsize
-  simp only [bA] at hsize
+  simp only [band_true] at hsize
   obtain ⟨s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13⟩ := hsize
   have hpl : p.length = 115 := by
     have := Nat.eq_of_beq_eq_true s1; rw [lenL_eq] at this; exact this
-  have hlc : nthL q1 p 114 ≠ q1 := Nat.ne_of_beq_eq_false (bNot.mp s2)
+  have hlc : nthL q1 p 114 ≠ q1 := Nat.ne_of_beq_eq_false (bNot_true.mp s2)
   have hp'l : p'.length ≤ 115 := by
     have := Nat.le_of_ble_eq_true s3; rw [lenL_eq] at this; exact this
   have hsl : s.length ≤ 228 := by
@@ -96,7 +95,7 @@ theorem entry_sound {m F g dg q1 hf ET ZT Fl G M15 ML nb : ℕ} {k lam : ℕ} {n
       (Nat.beq (evalL q1 hf ZT (cvars q1 (c 0) (c 1) (c 2) (c 3) (c 4)) (fun _ => q1)
         (Elim.qExpr ε)) q1) = true → f5 (Elim.Qε ε) ≠ 0 := by
     intro ε hε
-    have hne := Nat.ne_of_beq_eq_false (bNot.mp hε)
+    have hne := Nat.ne_of_beq_eq_false (bNot_true.mp hε)
     obtain ⟨h1, h2⟩ := E.evalL_spec hρ (fun _ => le_rfl) (Elim.qExpr ε)
     have h3 := E.phi_ne_zero h1 hne
     rw [h2] at h3
@@ -109,7 +108,7 @@ theorem entry_sound {m F g dg q1 hf ET ZT Fl G M15 ML nb : ℕ} {k lam : ℕ} {n
     have e2 : phi q1 γ (cvars q1 (c 0) (c 1) (c 2) (c 3) (c 4) 2) = cK 2 := hc2
     rw [e0, e1, e2]
   unfold qOK at hq
-  rw [bA, bA] at hq
+  rw [band_true, band_true] at hq
   obtain ⟨hq0, hq1, hq2⟩ := hq
   obtain ⟨hxl, hxR, hxs⟩ := ptsOK_spec hpts
   set x : ℕ → ℕ := fun i => xs.getD i q1 with hx
@@ -145,7 +144,7 @@ theorem entry_sound {m F g dg q1 hf ET ZT Fl G M15 ML nb : ℕ} {k lam : ℕ} {n
         hornerL q1 ZT p' (x i) := by
     intro i hi
     have := hint i (Nat.zero_le _) (by omega)
-    rw [sB, bA, nthL_eq] at this
+    rw [sB, band_true, nthL_eq] at this
     exact ⟨Nat.eq_of_beq_eq_true this.1, Nat.eq_of_beq_eq_true this.2⟩
   have hxq : ∀ i < 115, x i ≤ q1 := fun i hi => by have := hxlt i hi; omega
   have hA : Elim.P.map f5 = polyL q1 γ p := by
@@ -227,7 +226,7 @@ theorem entry_sound {m F g dg q1 hf ET ZT Fl G M15 ML nb : ℕ} {k lam : ℕ} {n
       rw [allFrom_iff] at hbez
       have hb := Nat.eq_of_beq_eq_true (hbez n (Nat.zero_le _) (by omega))
       unfold bezCoef at hb
-      rw [sN, sN, nIf_eq, nbeq, lenL_eq, lenL_eq] at hb
+      rw [sN, sN, nIf_eq, cen_beq, lenL_eq, lenL_eq] at hb
       simp only [decide_eq_true_eq] at hb
       have hb' : addL q1 ZT (convAt q1 ZT (packL s) (packL p) n (n - 114) (min n (s.length - 1)))
           (convAt q1 ZT (packL t) P1v n (n - 228) (min n (t.length - 1))) =

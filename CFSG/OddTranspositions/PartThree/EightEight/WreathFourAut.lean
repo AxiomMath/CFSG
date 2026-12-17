@@ -7,6 +7,7 @@ import CFSG.GroupTheory.CentralizerSwapMulEquiv
 import CFSG.GroupTheory.MulAutCongr
 import CFSG.Quasithin.Recognition.HSTypeOutS5
 import TauCeti.GroupTheory.QuotientGroup.MulAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -254,7 +255,7 @@ theorem inv_mul_notMem_of_mem_swapSet {G : Type*} [Group G] {K : Subgroup G}
   have hΦg : Φ gΓ = MulAut.conj t := by
     change (MulAut.congr φ) ((MulAut.mapQuotient N)
       (Subgroup.normalizerMonoidHom (H := K) gΓ)) = MulAut.conj t
-    rw [hα, CFSG.mulAut_congr_conj]
+    rw [hα, congr_conj_eq]
   have hgS : gΓ ∈ S := Subgroup.mem_subgroupOf.mpr hgR'
   have hgComm : gΓ ∈ ⁅S, S⁆ := by
     rw [hperf]

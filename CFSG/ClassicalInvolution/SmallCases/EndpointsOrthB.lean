@@ -50,7 +50,7 @@ theorem omega9_closure [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {Ω : Set (
   set F := GaloisField p f with hFdef
   have hF : Nat.card F = p ^ f := GaloisField.card p f (by omega)
   have h4 : 4 ≤ Nat.card F := by rw [hF]; omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := Q3.two_ne_zero_of_ne_two hp2
   have hn3 : 3 ≤ 4 := by norm_num
   have hadm : StatedLieAdmissible .POmegaOdd 4 p f := ⟨Fact.out, hf, by norm_num, hp2⟩
   have hadmP : StatedLieAdmissible .PSp 2 p f :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81AutRad
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -32,18 +34,6 @@ theorem mul_unipU_zero_transpose_apply (M : Matrix (Fin 3) (Fin 3) F) (a c : F) 
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
-theorem unipU_zero_mul_apply' (M : Matrix (Fin 3) (Fin 3) F) (a c : F) (i j : Fin 3) :
-    ((unipU F a 0 c : Matrix (Fin 3) (Fin 3) F) * M) i j =
-      M i j + if i = 0 then a * M 1 j + c * M 2 j else 0 := by
-  rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
-
-theorem mul_unipU_zero_apply' (M : Matrix (Fin 3) (Fin 3) F) (a c : F) (i j : Fin 3) :
-    (M * (unipU F a 0 c : Matrix (Fin 3) (Fin 3) F)) i j =
-      M i j + (if j = 1 then a * M i 0 else 0) + if j = 2 then c * M i 0 else 0 := by
-  rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
-
 variable [CharP F 2]
 
 theorem dualAut_proj_unipU_zero (a c : F) :
@@ -70,12 +60,12 @@ theorem not_mapsTo_projRad_zero_of_dual (A : GL (Fin 3) F) (σ : F ≃+* F)
       M i j + if i = 0 then a₁ * M 1 j + c₁ * M 2 j else 0 := by
     intro i j
     have := congrFun (congrFun key₁ i) j
-    rwa [mul_unipU_zero_transpose_apply, unipU_zero_mul_apply'] at this
+    rwa [mul_unipU_zero_transpose_apply, unipU_zero_mul_apply] at this
   have e₂ : ∀ i j : Fin 3, M i j + (if j = 0 then 0 * M i 1 + 1 * M i 2 else 0) =
       M i j + if i = 0 then a₂ * M 1 j + c₂ * M 2 j else 0 := by
     intro i j
     have := congrFun (congrFun key₂ i) j
-    rwa [mul_unipU_zero_transpose_apply, unipU_zero_mul_apply'] at this
+    rwa [mul_unipU_zero_transpose_apply, unipU_zero_mul_apply] at this
   have h11 : M 1 1 = 0 := by have := e₁ 1 0; simp at this; exact this
   have h21 : M 2 1 = 0 := by have := e₁ 2 0; simp at this; exact this
   have h12 : M 1 2 = 0 := by have := e₂ 1 0; simp at this; exact this
@@ -105,14 +95,14 @@ theorem mapsTo_projRad_zero_eq (A : GL (Fin 3) F) (σ : F ≃+* F)
       have key := mul_eq_mul_of_conjAut_proj_eq (by rw [trace_unipU, trace_unipU])
         (trace_unipU_ne_zero _ _ _) h'
       have := congrFun (congrFun key i) j
-      rwa [mul_unipU_zero_apply', unipU_zero_mul_apply'] at this
+      rwa [mul_unipU_zero_apply, unipU_zero_mul_apply] at this
     · intro he
       rw [conjAut_proj]
       congr 1
       have hA : M * (unipU F (σ a) 0 (σ c) : Matrix (Fin 3) (Fin 3) F) =
           (unipU F a' 0 c' : Matrix (Fin 3) (Fin 3) F) * M := by
         ext i j
-        rw [mul_unipU_zero_apply', unipU_zero_mul_apply']
+        rw [mul_unipU_zero_apply, unipU_zero_mul_apply]
         exact he i j
       refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
       rw [coe_slConjugation, hA, Matrix.mul_assoc, ← Matrix.GeneralLinearGroup.coe_mul,
@@ -252,24 +242,6 @@ theorem fieldAut_proj_leviOne (σ : F ≃+* F) (B : SL2 F) :
     Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp
 
-omit [CharP F 2] [Finite F] in
-theorem map_uSL (σ : F ≃+* F) (t : F) :
-    SpecialLinearGroup.map σ.toRingHom (uSL t) =
-      uSL (σ t) := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-    coe_uSL, coe_uSL]
-  fin_cases i <;> fin_cases j <;> simp
-
-omit [CharP F 2] [Finite F] in
-theorem map_vSL (σ : F ≃+* F) (t : F) :
-    SpecialLinearGroup.map σ.toRingHom (vSL t) =
-      vSL (σ t) := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-    coe_vSL, coe_vSL]
-  fin_cases i <;> fin_cases j <;> simp
-
 omit [Finite F] in
 theorem trace_unipU_mul_leviOne_uSL (a c t : F) :
     trace ((unipU F a 0 c : Matrix (Fin 3) (Fin 3) F) *
@@ -374,20 +346,20 @@ theorem fix_projRad_zero_of_levi (hF : Nat.card F = 4) {α : MulAut (projectiveS
         M i j + (if i = 0 then a * M 1 j + (a * t + c) * M 2 j else 0) +
           if i = 1 then t * M 2 j else 0 := by
     intro t
-    obtain ⟨a, c, h⟩ := hrel (uSL t) (by rw [map_uSL]; exact trace_leviOne_uSL _)
+    obtain ⟨a, c, h⟩ := hrel (uSL t) (by rw [LocalAnalysis.GLTheoremA.S267.BadExc.map_uSL_ringEquiv]; exact trace_leviOne_uSL _)
       (fun a c => trace_unipU_mul_leviOne_uSL a c t)
     refine ⟨a, c, fun i j => ?_⟩
     have := congrFun (congrFun h i) j
-    rwa [map_uSL, mul_leviOne_uSL_apply, unipU_mul_leviOne_uSL_mul_apply] at this
+    rwa [LocalAnalysis.GLTheoremA.S267.BadExc.map_uSL_ringEquiv, mul_leviOne_uSL_apply, unipU_mul_leviOne_uSL_mul_apply] at this
   have hV : ∃ a c : F, ∀ i j : Fin 3,
       M i j + (if j = 1 then 1 * M i 2 else 0) =
         M i j + (if i = 0 then (a + c * 1) * M 1 j + c * M 2 j else 0) +
           if i = 2 then 1 * M 1 j else 0 := by
-    obtain ⟨a, c, h⟩ := hrel (vSL 1) (by rw [map_vSL]; exact trace_leviOne_vSL _)
+    obtain ⟨a, c, h⟩ := hrel (vSL 1) (by rw [LocalAnalysis.GLTheoremA.S267.BadExc.map_vSL_ringEquiv]; exact trace_leviOne_vSL _)
       (fun a c => trace_unipU_mul_leviOne_vSL a c 1)
     refine ⟨a, c, fun i j => ?_⟩
     have := congrFun (congrFun h i) j
-    rwa [map_vSL, map_one, mul_leviOne_vSL_apply, unipU_mul_leviOne_vSL_mul_apply] at this
+    rwa [LocalAnalysis.GLTheoremA.S267.BadExc.map_vSL_ringEquiv, map_one, mul_leviOne_vSL_apply, unipU_mul_leviOne_vSL_mul_apply] at this
   obtain ⟨a₁, c₁, e₁⟩ := hU 1
   obtain ⟨a₂, c₂, e₂⟩ := hV
   have h21 : M 2 1 = 0 := by have := e₁ 1 1; simpa using this
@@ -425,7 +397,7 @@ theorem fix_projRad_zero_of_levi (hF : Nat.card F = 4) {α : MulAut (projectiveS
     have := hpow (2 ^ n) 1 0
     rw [hn, MulAut.one_apply, mul_one, mul_zero] at this
     exact ((unipU_eq_of_proj_eq this).1).symm
-  have h3 : r ^ 3 = 1 := pow_three_eq_one_of_card hF hr0
+  have h3 : r ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hF hr0
   have hr1 : r = 1 := by
     have hg : Nat.gcd 3 (2 ^ n) = 1 := Nat.Coprime.pow_right n (by norm_num)
     have := (pow_gcd_eq_one (a := r) (m := 3) (n := 2 ^ n)).2 ⟨h3, h2n⟩

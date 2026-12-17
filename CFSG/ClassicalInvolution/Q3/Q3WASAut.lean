@@ -35,7 +35,7 @@ theorem isClassicalMember3_of_isLongRootSL2 {n : ℕ} (hn : 2 ≤ n)
     rw [show classicalInvolutionOddCore SL(2, ZMod 3) = ⊥ from componentOddCore_sl2Three] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e'.injective).mp h1
   refine ⟨⟨hcl.orderOf_eq_two, hcl.mem, ?_, ⟨?_⟩⟩, hO⟩
-  · refine isSubnormal_of_normal_subgroupOf hcl.le_centralizer ?_
+  · refine Quasithin.A3.subnormal_of_normal hcl.le_centralizer ?_
     rw [Subgroup.normal_subgroupOf_iff hcl.le_centralizer]
     intro l k hl hk
     exact ((Subgroup.mem_normalizer_iff.mp (hcl.centralizer_le_normalizer hk) l).mp hl)

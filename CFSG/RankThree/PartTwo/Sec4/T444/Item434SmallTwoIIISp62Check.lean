@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import Certificates.Kernel.Sp62.Final
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -14,38 +16,13 @@ open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
 open Item434Kit Subgroup
 
 
-theorem sp62_434_pairs_check : pairsCheck8036 = true :=
-  Certificates.certificate8036.1
-
-theorem sp62_434_wreath_check : wreathCheck8036 = true :=
-  Certificates.certificate8036.2.1
-
-theorem sp62_434_cent_check : centCheck8036 = true :=
-  Certificates.certificate8036.2.2.1
-
-theorem sp62_434_hyp_check : hypCheck8036 = true :=
-  Certificates.certificate8036.2.2.2
-
 theorem pairs_spec : genP.all pairCheck = true ∧ (∀ i, pairCheck (zPair i) = true) ∧
     pairCheck tPair = true ∧ ∀ j, (centGens j).all pairCheck = true := by
-  have h := sp62_434_pairs_check
+  have h := KD.Sp62.pairs_ok
   simp only [pairsCheck8036, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, fun i => List.all_eq_true.mp h2 i (List.mem_finRange i), h3,
     fun j => List.all_eq_true.mp h4 j (List.mem_finRange j)⟩
-
-theorem gpsH_spec' :
-    ∀ gp ∈ gpsH, ∃ g : H6, dec6 (gp.take 36) = mat6 g ∧ dec6 (gp.drop 36) = mat6 g⁻¹ := by
-  have hg := List.all_eq_true.mp pairs_spec.1
-  intro gp hgp
-  simp only [gpsH, List.mem_cons, List.not_mem_nil, or_false] at hgp
-  rcases hgp with rfl | rfl
-  · refine ⟨ofCode (aC, aI) (hg _ (List.mem_cons_self ..)), ?_, ?_⟩
-    · rw [List.take_left' (by rfl), mat6_ofCode]
-    · rw [List.drop_left' (by rfl), mat6_ofCode_inv]
-  · refine ⟨ofCode (bC, bI) (hg _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))), ?_, ?_⟩
-    · rw [List.take_left' (by rfl), mat6_ofCode]
-    · rw [List.drop_left' (by rfl), mat6_ofCode_inv]
 
 @[expose] noncomputable def zH (i : Fin 3) : H6 :=
   ofCode (zPair i) (pairs_spec.2.1 i)
@@ -91,7 +68,7 @@ theorem wreath_spec : (∀ i, mul6 (mul6 (zCode i) (zCode i)) (zCode i) = one6) 
     (∀ i, conjStep6 (tCode ++ tCodeInv) (zCode i) = zCode (i + 1)) ∧
     ∀ a < 3, ∀ b < 3, ∀ c < 3,
       ((a = 0 ∧ b = 0 ∧ c = 0) ∨ vecCode a b c ≠ one6) ∧ vecCode a b c ≠ tCode := by
-  have h := sp62_434_wreath_check
+  have h := KD.Sp62.wreath_ok
   simp only [wreathCheck8036, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨fun i => ?_, fun i j => ?_, h3, fun i => ?_, fun a ha b hb c hc => ?_⟩
@@ -168,7 +145,7 @@ theorem cent_spec (j : Fin 5) :
       closureOK ((centGens j).map Prod.fst) (closureT ((centGens j).map Prod.fst))
         (centOrder j) = true ∧
       orbitOK (orbitTable (vecCodeZ (aVec j))) (classSize j) = true := by
-  have h := List.all_eq_true.mp sp62_434_cent_check j (List.mem_finRange j)
+  have h := List.all_eq_true.mp KD.Sp62.cent_ok j (List.mem_finRange j)
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -190,7 +167,7 @@ theorem card_centralizer_mul_le_of_orbit {x : H6} {c : List ℕ} (hc : mat6 x = 
     Nat.card (Subgroup.centralizer {x}) * n ≤ Nat.card H6 := by
   simp only [orbitOK, Bool.and_eq_true, beq_iff_eq] at hok
   obtain ⟨⟨hsize, hdist⟩, hcanon⟩ := hok
-  have hspec := orbitBuild6_spec mat6 hc.symm gpsH gpsH_spec' (orbitParents6 c gpsH 13440)
+  have hspec := orbitBuild6_spec mat6 hc.symm gpsH CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.gpsH_spec (orbitParents6 c gpsH 13440)
   have hmem : ∀ k : Fin n, (orbitTable c).getD k [] ∈ orbitTable c := fun k => by
     have hk : (k : ℕ) < (orbitTable c).size := by rw [hsize]; exact k.2
     rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hk, Option.getD_some]
@@ -274,7 +251,7 @@ theorem eq_one_of_hyp (k : Fin 13) {Y : Subgroup H6} (hY : ¬ 3 ∣ Nat.card Y)
     (hyb : y * vecElt zH (hypB k) = vecElt zH (hypB k) * y) : y = 1 := by
   rw [← centSub_eq] at hya
   obtain ⟨t, ht, hcode, -⟩ := exists_code_closure _ _ _ (cent_spec (hypJ k)).2.1 hya
-  have hcheck := allCheck_spec (List.all_eq_true.mp sp62_434_hyp_check k (List.mem_finRange k)) ht
+  have hcheck := allCheck_spec (List.all_eq_true.mp KD.Sp62.hyp_ok k (List.mem_finRange k)) ht
   set c := (closureT ((centGens (hypJ k)).map Prod.fst)).getD t [] with hc
   have hcomm : commutes6 c (vecCodeZ (hypB k)) = true :=
     commutes6_of_commute hcode.symm (mat6_vecElt _) hyb
@@ -356,3 +333,148 @@ theorem eq_bot_of_baseA_le_normalizer {Y : Subgroup H6} (hY : ¬ 3 ∣ Nat.card 
   exact (Subgroup.mem_centralizer_iff.mp hyC _ haH).symm
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Am6.LSide
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+public theorem mat6_u : mat6 (zH 0 * zH 1) = dec6 (vecCode 1 1 0) := by
+  have h := mat6_pow_mul 1 1 0
+  rwa [pow_one, pow_one, pow_zero, mul_one] at h
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Am6.LSide
+
+namespace CFSG.KD.Sp62.T899102
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit
+
+public theorem aElt_zero : aElt 0 = zH 0 := by
+  simp only [aElt, aVec, vecElt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons]
+  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
+    pow_zero, mul_one, mul_one]
+
+end CFSG.KD.Sp62.T899102
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit
+
+public theorem vecElt_one_one_one : vecElt zH ![1, 1, 1] = zH 0 * zH 1 * zH 2 := by
+  change zH 0 ^ 1 * zH 1 ^ 1 * zH 2 ^ 1 = _
+  rw [pow_one, pow_one, pow_one]
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+open CFSG
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+public theorem aElt_three : aElt 3 = zH 0 * zH 1 := by
+  change zH 0 ^ 1 * zH 1 ^ 1 * zH 2 ^ 0 = _
+  rw [pow_zero, pow_one, pow_one, mul_one]
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+public theorem conj_tpow (μ p : Fin 3) : CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ μ.val * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ μ.val)⁻¹ = zH (p + μ) := by
+  fin_cases μ
+  · simp
+  · show CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 1 * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 1)⁻¹ = zH (p + 1)
+    rw [pow_one, tH_conj]
+  · show CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 2 * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 2)⁻¹ = zH (p + 2)
+    rw [sq, mul_inv_rev, show CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹ * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹) = CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * zH p * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹) * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹ by
+      group, tH_conj, tH_conj, add_assoc]
+    rfl
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit
+
+public theorem wreathW_le_cen :
+    wreathW zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ≤ Subgroup.centralizer {vecElt zH ![1, 1, 1]} := by
+  have hz : ∀ i, zH i ∈ Subgroup.centralizer {vecElt zH ![1, 1, 1]} := by
+    intro i
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have h := vecElt_add wreathFacts_zH (Pi.single i 1) ![1, 1, 1]
+    rw [add_comm, vecElt_add wreathFacts_zH, vecElt_single_one] at h
+    exact h.symm
+  refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
+  · exact (Subgroup.zpowers_le).mpr (hz 0)
+  · exact (Subgroup.zpowers_le).mpr (hz 1)
+  · exact (Subgroup.zpowers_le).mpr (hz 2)
+  · refine (Subgroup.zpowers_le).mpr ?_
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have h := conj_vecElt wreathFacts_zH ![1, 1, 1]
+    have e : (![(![1, 1, 1] : Fin 3 → ZMod 3) 2, (![1, 1, 1] : Fin 3 → ZMod 3) 0,
+        (![1, 1, 1] : Fin 3 → ZMod 3) 1] : Fin 3 → ZMod 3) = ![1, 1, 1] := by
+      ext i; fin_cases i <;> rfl
+    rw [e] at h
+    calc CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * vecElt zH ![1, 1, 1] = CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * vecElt zH ![1, 1, 1] * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹ * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH := by group
+      _ = vecElt zH ![1, 1, 1] * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH := by rw [h]
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+public theorem zH_inv_eq_sq (i : Fin 3) : (zH i)⁻¹ = zH i ^ 2 :=
+  inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact zH_pow_three i)
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+open CFSG
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit
+
+public theorem aElt_two : aElt 2 = zH 2 := by
+  simp only [aElt, aVec, CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
+    pow_zero, one_mul, one_mul]
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+open CFSG
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit
+
+public theorem aElt_one : aElt 1 = zH 1 := by
+  simp only [aElt, aVec, CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
+    pow_zero, one_mul, mul_one]
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit
+
+public theorem aElt_four : aElt 4 = zH 0 * zH 1 ^ 2 := by
+  rw [aElt, aVec_four]
+  simp only [vecElt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons]
+  rw [show (1 : ZMod 3).val = 1 from rfl, show (2 : ZMod 3).val = 2 from rfl,
+    show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero, mul_one]
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi

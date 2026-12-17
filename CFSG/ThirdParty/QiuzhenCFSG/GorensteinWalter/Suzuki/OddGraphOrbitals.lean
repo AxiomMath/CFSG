@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKle
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.InvertedSetCardSmall
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.TwoCoreNormal
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -61,34 +62,6 @@ private lemma dihedralThree_centralizer_element :
       have hzero : i - j = 0 := (mul_eq_zero.mp h2).resolve_left h2ne
       exact congrArg DihedralGroup.sr (sub_eq_zero.mp hzero).symm
 
-private lemma hhat_involution_not_twoCore_inverts_U
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c)
-    (d : FirstCaseCountData c)
-    {s : G} (hsH : s ∈ c.Hhat) (hsI : IsInvolution s)
-    (hsV : s ∉ twoCoreOf c.Hhat) :
-    ∀ u : G, u ∈ c.U → s * u * s⁻¹ = u⁻¹ := by
-  classical
-  have hklein : IsKleinFour (pCore 2 c.Hhat) :=
-    firstCase_twoCore_isKleinFour hmin c hfirst
-  obtain ⟨_d0, K, hKHall, hKne, hKall⟩ :=
-    firstCase_klein_data_complete hmin c hfirst hklein
-  have hU3 : Nat.card c.U = 3 := firstCase_U_card_three hmin c hfirst d
-  have hK3 : Nat.card K = 3 :=
-    firstCase_klein_K_card_eq_three_of_U_card_three c hKHall hKne hU3
-  have hKleU : K ≤ c.U := hKHall.1.trans (fittingSubgroupOf_le c.U)
-  have hKeq : K = c.U := by
-    apply Subgroup.eq_of_le_of_card_ge hKleU
-    rw [hK3, hU3]
-  have hKinv := (hKall s hsH hsI hsV).1
-  intro u hu
-  have huK : u ∈ K := by rw [hKeq]; exact hu
-  have huInv : u ∈ invertedElements c.U s := by
-    rw [← hKinv]
-    exact huK
-  exact huInv.2
-
 private theorem hhat_centralizer_card_four
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -110,7 +83,7 @@ private theorem hhat_centralizer_card_four
   have hklein : IsKleinFour (pCore 2 c.Hhat) :=
     firstCase_twoCore_isKleinFour hmin c hfirst
   have hVK : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hklein
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hU3 : Nat.card c.U = 3 := firstCase_U_card_three hmin c hfirst d
   have hUeq : c.U = oddCoreOf c.Hhat := (theorem_2_6 hmin c).1
   have hNmap : N.map H.subtype = V ⊔ c.U := by
@@ -136,8 +109,8 @@ private theorem hhat_centralizer_card_four
         exact hsI.2
       rw [hsH2]
       simp
-  have hVleH : V ≤ c.Hhat := (twoCoreOf_isNormalIn c.Hhat).1
-  have hVnormal : IsNormalIn V c.Hhat := twoCoreOf_isNormalIn c.Hhat
+  have hVleH : V ≤ c.Hhat := (twoCoreOf_isNormalIn_local c.Hhat).1
+  have hVnormal : IsNormalIn V c.Hhat := twoCoreOf_isNormalIn_local c.Hhat
   have hVcentU : V ≤ Subgroup.centralizer (c.U : Set G) := by
     simpa [V, hUeq] using twoCoreOf_centralizes_oddCoreOf c.Hhat
   have hVnormU : V ≤ Subgroup.normalizer (c.U : Set G) :=
@@ -150,7 +123,7 @@ private theorem hhat_centralizer_card_four
       (V : Set G) * (c.U : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right V c.U hVnormU
   have hsInvU : ∀ u : G, u ∈ c.U → s * u * s⁻¹ = u⁻¹ :=
-    hhat_involution_not_twoCore_inverts_U hmin c hfirst d hsH hsI hsV
+    firstCase_hhat_involution_not_twoCore_inverts_U hmin c hfirst d hsH hsI hsV
   have hkernel : ∀ xH : H, Commute s (xH : G) →
       q xH = 1 → (xH : G) ∈ V := by
     intro xH hsx hxq
@@ -522,7 +495,7 @@ public theorem firstCaseCosetLayer_two_orbit_card
   have horbit' : Nat.card (MulAction.orbit c.Hhat q) *
       Nat.card (MulAction.stabilizer c.Hhat q) = Nat.card c.Hhat := by
     simpa [Nat.card_eq_fintype_card] using horbit
-  rw [firstCase_hhat_card_72 c d] at horbit'
+  rw [hhat_card c d] at horbit'
   have hlower : 18 ≤ Nat.card (MulAction.orbit c.Hhat q) := by
     have hmul : Nat.card (MulAction.orbit c.Hhat q) *
         Nat.card (MulAction.stabilizer c.Hhat q) ≤

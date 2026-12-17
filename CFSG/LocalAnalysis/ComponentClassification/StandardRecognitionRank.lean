@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalClassical
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +58,7 @@ theorem standard_quaternion_centralizer_classical [Finite G] {L : Subgroup G}
   have hST : ∀ s ∈ S, (s : G) ∈ centralizer ({(t : G)} : Set G) := fun s hs => by
     have hc : s * t * s⁻¹ = t :=
       (hu _ (mul_mem (mul_mem hs htS) (inv_mem hs))
-        (by rw [CFSG.ClassicalInvolution.orderOf_conj_eq, ht])).trans (hu t htS ht).symm
+        (by rw [Monster.GMS.orderOf_conj_aux, ht])).trans (hu t htS ht).symm
     exact mem_centralizer_singleton_iff.2 (congrArg Subtype.val (mul_inv_eq_iff_eq_mul.1 hc))
   have hle : centralizer (L : Set G) ⊓ centralizer ({(t : G)} : Set G) ≤
       centralizer (L : Set G) := inf_le_left

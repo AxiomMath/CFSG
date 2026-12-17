@@ -12,13 +12,6 @@ namespace CFSG.ComponentClassification.SymmetricLocal
 open Equiv
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] :
-    CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
 theorem pPrimeCore_eq_bot_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (p : ℕ)
     (e : G ≃* G') (h : CFSG.pPrimeCore p G' = ⊥) : CFSG.pPrimeCore p G = ⊥ := by
   have hmap := CFSG.pPrimeCore_map_iso p e
@@ -55,14 +48,14 @@ theorem card_fixed_ne_three_of_sign {n : ℕ} (hn4 : n % 4 ≠ 1) {σ : Perm (Fi
     · rw [he.neg_one_pow] at hs
       exact absurd hs (by decide)
     · exact ho
-  have hsupp : σ.support.card = n - 3 := by
+  have hsupp : σ.supportFinset.card = n - 3 := by
     have h1 := Perm.card_fixedPoints σ
     rw [hfix, Fintype.card_fin, Perm.sum_cycleType] at h1
-    have h2 : σ.support.card ≤ n := by
-      have := Finset.card_le_univ σ.support
+    have h2 : σ.supportFinset.card ≤ n := by
+      have := Finset.card_le_univ σ.supportFinset
       rwa [Fintype.card_fin] at this
     omega
-  have h2dvd := Perm.two_dvd_card_support hσ2
+  have h2dvd := Perm.two_dvd_card_supportFinset hσ2
   rw [hsupp] at h2dvd
   obtain ⟨j, hj⟩ := hodd
   obtain ⟨c, hc⟩ := h2dvd
@@ -119,7 +112,7 @@ theorem perfect_central_two_cover_alternating_outer_fixed_odd_core {n : ℕ} (hn
         ((QuotientGroup.mk' (Subgroup.center H)) y) = _
       rw [PerfectAutomorphisms.onCenterQuotient_apply_mk, MulAut.conj_apply, MulAut.conj_apply]
       rfl
-    have hinj := LocalAnalysis.ComponentInitial.perfect_central_quotient_automorphism_faithful H
+    have hinj := PerfectAutomorphisms.centerQuotientHom_injective H
     refine ⟨h, hinj ?_⟩
     rw [hconj]
     exact hβbar_conj.symm
@@ -155,7 +148,7 @@ theorem perfect_central_two_cover_alternating_outer_fixed_odd_core {n : ℕ} (hn
     refine pPrimeCore_eq_bot_of_mulEquiv 2
       (((fixedSubgroup α).equivMapOfInjective _
         (alternatingGroup (Fin n)).subtype_injective).trans (MulEquiv.subgroupCongr hfixA)) ?_
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hcoreA
   have hcoreβbar : CFSG.pPrimeCore 2 (fixedSubgroup βbar) = ⊥ :=
     pPrimeCore_eq_bot_of_mulEquiv 2
@@ -164,7 +157,7 @@ theorem perfect_central_two_cover_alternating_outer_fixed_odd_core {n : ℕ} (hn
   have hβZ : (Subgroup.center H).map (β : H →* H) = Subgroup.center H :=
     (Subgroup.characteristic_iff_map_eq.mp inferInstance) β
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two]
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact LocalAnalysis.ComponentInitial.central_prime_kernel_fixed_group_prime_complement_core
     (Subgroup.center H) le_rfl hZ β hβZ hcoreβbar
 

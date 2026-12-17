@@ -244,3 +244,155 @@ theorem eq_one_of_slLowerBlockHom_mem_center {g : Matrix.SpecialLinearGroup (Fin
 end Lower
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem a8ca_seven_dvd_card {G : Type} [Group G] {J : Subgroup G}
+    (φ : Matrix.SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3) →* G)
+    (hφ : Function.Injective φ)
+    (hJ : (φ.comp (slLowerBlockHom 3 (GaloisField 2 3))).range = J) : 7 ∣ Nat.card J := by
+  have hinj : Function.Injective (φ.comp (slLowerBlockHom 3 (GaloisField 2 3))) :=
+    hφ.comp slLowerBlockHom_injective
+  have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 3)) =
+      Nat.card J := by
+    rw [← hJ]
+    exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
+  have : Fintype (GaloisField 2 3) := Fintype.ofFinite _
+  rw [← hcard, Matrix.card_SL_field (𝔽 := GaloisField 2 3) 3]
+  have hq : Fintype.card (GaloisField 2 3) = 8 := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by norm_num)]
+    norm_num
+  rw [hq]
+  norm_num [Fin.prod_univ_three]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slUpperBlockMat_apply_last_castSucc {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (j : Fin n) :
+    slUpperBlockMat n F A (Fin.last n) j.castSucc = 0 := by
+  rw [show Fin.last n = finSumFinEquiv (Sum.inr 0) from rfl,
+    show j.castSucc = finSumFinEquiv (Sum.inl j) from rfl]
+  rw [slUpperBlockMat_apply, Matrix.fromBlocks_apply₂₁]
+  simp
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slLowerBlockMat_zero_zero {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) : slLowerBlockMat n F A 0 0 = 1 := by
+  rw [← slLowerBlockEquiv_inl (n := n) (0 : Fin 1)]
+  rw [slLowerBlockMat_apply, Matrix.fromBlocks_apply₁₁]
+  simp
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slLowerBlockMat_zero_succ {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (j : Fin n) : slLowerBlockMat n F A 0 j.succ = 0 := by
+  rw [← slLowerBlockEquiv_inl (n := n) (0 : Fin 1),
+    ← slLowerBlockEquiv_inr (n := n) j]
+  rw [slLowerBlockMat_apply, Matrix.fromBlocks_apply₁₂]
+  simp
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slLowerBlockMat_succ_zero {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (i : Fin n) : slLowerBlockMat n F A i.succ 0 = 0 := by
+  rw [← slLowerBlockEquiv_inr (n := n) i,
+    ← slLowerBlockEquiv_inl (n := n) (0 : Fin 1)]
+  rw [slLowerBlockMat_apply, Matrix.fromBlocks_apply₂₁]
+  simp
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slLowerBlockMat_succ_succ {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (i j : Fin n) :
+    slLowerBlockMat n F A i.succ j.succ = A i j := by
+  rw [← slLowerBlockEquiv_inr (n := n) i, ← slLowerBlockEquiv_inr (n := n) j]
+  rw [slLowerBlockMat_apply, Matrix.fromBlocks_apply₂₂]
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slUpperBlockMat_apply_last_last {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) :
+    slUpperBlockMat n F A (Fin.last n) (Fin.last n) = 1 := by
+  rw [show Fin.last n = finSumFinEquiv (Sum.inr 0) from rfl]
+  rw [slUpperBlockMat_apply, Matrix.fromBlocks_apply₂₂]
+  simp
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slUpperBlockMat_apply_castSucc_castSucc {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (i j : Fin n) :
+    slUpperBlockMat n F A i.castSucc j.castSucc = A i j := by
+  rw [show i.castSucc = finSumFinEquiv (Sum.inl i) from rfl,
+    show j.castSucc = finSumFinEquiv (Sum.inl j) from rfl]
+  rw [slUpperBlockMat_apply, Matrix.fromBlocks_apply₁₁]
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slUpperBlockMat_apply_castSucc_last {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (i : Fin n) :
+    slUpperBlockMat n F A i.castSucc (Fin.last n) = 0 := by
+  rw [show i.castSucc = finSumFinEquiv (Sum.inl i) from rfl,
+    show Fin.last n = finSumFinEquiv (Sum.inr 0) from rfl]
+  rw [slUpperBlockMat_apply, Matrix.fromBlocks_apply₁₂]
+  simp
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slLowerBlockMat_apply_eq {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (r s : Fin (n + 1)) :
+    slLowerBlockMat n F A r s =
+      if hr : r = 0 then (if s = 0 then 1 else 0)
+      else if hs : s = 0 then 0
+      else A (Fin.pred r hr) (Fin.pred s hs) := by
+  induction r using Fin.cases with
+  | zero =>
+      induction s using Fin.cases with
+      | zero => simp [slLowerBlockMat_zero_zero]
+      | succ j => simp [slLowerBlockMat_zero_succ]
+  | succ i =>
+      induction s using Fin.cases with
+      | zero => simp [slLowerBlockMat_succ_zero]
+      | succ j => simp [slLowerBlockMat_succ_succ]
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slUpperBlockMat_apply_eq {n : ℕ} {F : Type} [Field F]
+    (A : Matrix (Fin n) (Fin n) F) (r s : Fin (n + 1)) :
+    slUpperBlockMat n F A r s =
+      if hr : r = Fin.last n then (if s = Fin.last n then 1 else 0)
+      else if hs : s = Fin.last n then 0
+      else A (Fin.castPred r hr) (Fin.castPred s hs) := by
+  induction r using Fin.lastCases with
+  | last =>
+      induction s using Fin.lastCases with
+      | last => simp [slUpperBlockMat_apply_last_last]
+      | cast j => simp [slUpperBlockMat_apply_last_castSucc]
+  | cast i =>
+      induction s using Fin.lastCases with
+      | last => simp [slUpperBlockMat_apply_castSucc_last]
+      | cast j => simp [slUpperBlockMat_apply_castSucc_castSucc]
+
+end CFSG.StandardType.GGHalf

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LyOutPerm
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,24 +17,6 @@ open Subgroup Equiv Equiv.Perm
 
 theorem restrictAut_apply {G : Type} [Group G] (β : MulAut G) (M : Subgroup G)
     (h : M.map β.toMonoidHom = M) (y : ↥M) : ((restrictAut β M h y : ↥M) : G) = β (y : G) := rfl
-
-theorem card_range_conj {M : Type} [Group M] [Finite M] :
-    Nat.card (MulAut.conj : M →* MulAut M).range = Nat.card (M ⧸ center M) := by
-  have hker : (MulAut.conj : M →* MulAut M).ker = center M := by
-    ext g
-    rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-    constructor
-    · intro h y
-      have := congrArg (fun φ : MulAut M => φ y) h
-      simp only [MulAut.conj_apply, MulAut.one_apply] at this
-      exact (mul_inv_eq_iff_eq_mul.mp this).symm
-    · intro h
-      ext y
-      simp only [MulAut.conj_apply, MulAut.one_apply]
-      rw [← h y]; group
-  have e := (QuotientGroup.quotientMulEquivOfEq hker).symm.trans
-    (QuotientGroup.quotientKerEquivRange (MulAut.conj : M →* MulAut M))
-  exact (Nat.card_congr e.toEquiv).symm
 
 
 theorem aut_restrict_inner {G : Type} [Group G] (x : G) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
@@ -162,28 +146,6 @@ theorem aut_restrict_inner {G : Type} [Group G] (x : G) (hx3 : x ^ 3 = 1) (hx1 :
       _ = ((m : G) * x * (m : G)⁻¹)⁻¹ := by group
       _ = x⁻¹ := by rw [h2]
 
-
-theorem mulAut_eq_one_of_central_quot {C : Type} [Group C] (hC : Group.IsPerfect C)
-    (β : MulAut C) (hβ : ∀ c : C, c⁻¹ * β c ∈ center C) : β = 1 := by
-  let ζ : C →* center C :=
-    { toFun := fun c => ⟨c⁻¹ * β c, hβ c⟩
-      map_one' := by ext; simp
-      map_mul' := fun c d => by
-        apply Subtype.ext
-        have hc : c⁻¹ * β c ∈ center C := hβ c
-        have h1 := Subgroup.mem_center_iff.mp hc d⁻¹
-        calc (c * d)⁻¹ * β (c * d) = d⁻¹ * (c⁻¹ * β c) * β d := by simp [mul_assoc]
-          _ = (c⁻¹ * β c) * d⁻¹ * β d := by rw [h1]
-          _ = _ := by simp [mul_assoc] }
-  have hker : commutator C ≤ ζ.ker := Group.Abelianization.commutator_le_ker ζ
-  rw [hC.commutator_eq_top] at hker
-  ext c
-  have : ζ c = 1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top c))
-  have h2 : c⁻¹ * β c = 1 := congrArg Subtype.val this
-  have : β c = c := by
-    have := congrArg (fun z => c * z) h2
-    simpa using this
-  simpa using this
 
 section Rigid
 
@@ -379,7 +341,7 @@ theorem allInner_of_rigid [Finite G]
     intro y
     exact Subtype.ext (mem_centralizer_singleton_iff.mp y.2)
   have hβ1 : restrictAut β _ hβC = 1 := by
-    apply mulAut_eq_one_of_central_quot hperf
+    apply eq_one_of_forall_mem_center hperf
     intro c
     apply hcenter
     rw [← hρk, MonoidHom.mem_ker, map_mul, map_inv]

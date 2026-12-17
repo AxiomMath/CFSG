@@ -23,6 +23,6 @@ theorem certificate7254 :
       a.comp c = c.comp a → b.comp c = c.comp b → c ∉ span2 a b → ∀ d ∈ invs6,
         a.comp d = d.comp a → b.comp d = d.comp b → c.comp d = d.comp c → d ∈ span3 a b c) :=
   CFSG.KS.S1277Q.qChk_sound T6 _ CFSG.KP.S1277ML.nm6_eqP
-    (fun v hv => Nat.eq_of_beq_eq_true (CFSG.KS.S1277Q.allBelow_spec _ 64 t6_ok v hv)) q_ok
+    (fun v hv => Nat.eq_of_beq_eq_true (CFSG.KS.S1277ML.allBelow_true _ 64 t6_ok v hv)) q_ok
 
 end Certificates

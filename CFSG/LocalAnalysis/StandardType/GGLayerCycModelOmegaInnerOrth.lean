@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLayerCycModelOmegaInnerCore
 public import CFSG.LocalAnalysis.StandardType.GGLayerCycModelAssembly
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaFree
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaRegular
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -85,7 +86,7 @@ theorem exists_cycCoreFamily_orthFree {K : Type} [Field K] [Finite K] [CharP K 2
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   set b := Module.finBasis K W with hb
   set M := LinearMap.BilinForm.toMatrix b (polarBilin Q) with hM
   have hMt : Mᵀ = M := by
@@ -106,7 +107,7 @@ theorem exists_cycCoreFamily_orthFree {K : Type} [Field K] [Finite K] [CharP K 2
     exact (hU a).mpr (polar_map_of_mem (hAO ha))
   have hcard : (Nat.card A' : K) ≠ 0 := by
     rw [hA', Nat.card_congr (A.equivMapOfInjective _ (matEquiv b).injective).toEquiv.symm]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨Y₀, hY₀⟩ := exists_add_gramAdj_eq_one hMd hMt hd
   obtain ⟨Y, hYc, hY⟩ := exists_avg_add_eq_one hadj (gramAdj_smul M) hA'U hcard hY₀
   obtain ⟨β, S, hS⟩ := exists_cycCoreFamily_adjCent hcard hadj
@@ -149,7 +150,7 @@ theorem exists_subCycCoreFamily_orthCentralizer {K : Type} [Field K] [Finite K] 
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨β₀, S₀, hS₀⟩ := exists_subCycCoreFamily_orthogonalGroup
     (Q := Q.restrict (fixSp A)) (nondegenerate_polarBilin_restrict (polarNondegOn_fixSp hQ hA hAO))
   have hA₁O : freeGroup A ≤ TauCeti.QuadraticMap.orthogonalGroup (Q.restrict (freeSp A)) := by

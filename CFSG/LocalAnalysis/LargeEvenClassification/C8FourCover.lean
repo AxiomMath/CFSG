@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourLifts
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -54,7 +55,7 @@ variable (ht : c8FourAutomorphismEquiv hcommutative coordinates (MulAut.conjNorm
 include hselfCentralizing ht in
 theorem c8Four_cover_difference_mem (s : S) : t⁻¹ * s * t * s⁻¹ ∈ A := by
   let e := c8FourAutomorphismEquiv hcommutative coordinates
-  have hk : (MulAut.conjNormal (H := A)).ker = A := (conjNormal_ker_eq_centralizer A).trans hselfCentralizing
+  have hk : (MulAut.conjNormal (H := A)).ker = A := (ker_conjNormal A).trans hselfCentralizing
   apply hk.le
   apply e.injective
   change e (MulAut.conjNormal (H := A) (t⁻¹ * s * t * s⁻¹)) = e 1
@@ -135,7 +136,7 @@ theorem c8FourCoverShort_fibers (s r : S)
     c8FourCoverShort A hcommutative hselfCentralizing coordinates t ht s =
       c8FourCoverShort A hcommutative hselfCentralizing coordinates t ht r := by
   have hmem : s * r⁻¹ ∈ A := by
-    rw [← hselfCentralizing, ← conjNormal_ker_eq_centralizer A]
+    rw [← hselfCentralizing, ← ker_conjNormal A]
     change MulAut.conjNormal (H := A) (s * r⁻¹) = 1
     rw [map_mul, map_inv, hequal, mul_inv_cancel]
   let a : A := ⟨s * r⁻¹, hmem⟩

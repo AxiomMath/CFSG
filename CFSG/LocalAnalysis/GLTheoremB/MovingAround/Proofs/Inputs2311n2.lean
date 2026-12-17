@@ -9,6 +9,9 @@ public import CFSG.LieType.SeitzGeneration.HyperCoverE6
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311f2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311j2
 public import CFSG.Quasithin.Background.A3Structure36BPrime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -18,26 +21,6 @@ open CFSG.Open CFSG.LieType.SeitzGeneration
 open CFSG.LieType.Chevalley (hyperRSet)
 
 section GenericTwo
-
-theorem le_closure_of_map_le_n {G H : Type*} [Group G] [Group H] (φ : G →* H) (hφ : Function.Injective φ)
-    {X : Subgroup G} {P : Subgroup H} {T : Set G} {W : Set H}
-    (hXP : ∀ x ∈ X, φ x ∈ P) (hP : P ≤ Subgroup.closure W) (hW : W ⊆ φ '' T) :
-    X ≤ Subgroup.closure T := by
-  intro x hx
-  have h1 : φ x ∈ (Subgroup.closure T).map φ := by
-    rw [MonoidHom.map_closure]
-    exact Subgroup.closure_mono hW (hP (hXP x hx))
-  obtain ⟨x', hx', hxx'⟩ := h1
-  rw [← hφ hxx']
-  exact hx'
-
-theorem exists_sl2_rElement_ne_one_n (K : Type) [Field K] :
-    ∃ Y : Matrix.SpecialLinearGroup (Fin 2) K, Y ≠ 1 ∧ Y ^ ringChar K = 1 := by
-  refine ⟨Matrix.SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) (1 : K), fun h => ?_,
-    Inputs2311c.transvection_pow_ringChar _ _⟩
-  have h1 := (Matrix.SpecialLinearGroup.transvection_mem_center_iff (show (0 : Fin 2) ≠ 1 by decide)
-    (1 : K)).1 (by rw [h]; exact Subgroup.one_mem _)
-  exact one_ne_zero h1
 
 theorem mem_closure_hyperRSet_of_split_layer_n {G H : Type} [Group G] [Finite G] [Group H] {p r : ℕ}
     [hp : Fact p.Prime] [hr : Fact r.Prime] (φ : G →* H) (hφ : Function.Injective φ)
@@ -83,7 +66,7 @@ theorem mem_closure_hyperRSet_of_split_layer_n {G H : Type} [Group G] [Finite G]
     (commute_of_mem_zpowers_n hu hk₁y) (commute_of_mem_zpowers_n hu hk₁e) hur
   have hX₀N : X₀ ≤ N := by
     have hPgen := Inputs2311f.le_closure_pow_of_quasisimple (r := r) hP₀q hP₀r
-    refine (le_closure_of_map_le_n φ hφ (X := X₀) (P := P₀)
+    refine (le_closure_of_map_le_j φ hφ (X := X₀) (P := P₀)
       (T := {z | z ∈ X₀ ∧ ∃ n : ℕ, z ^ r ^ n = 1}) (fun x hx => ((hmemX x).1 hx).2) hPgen ?_).trans
       ((Subgroup.closure_le _).2 ?_)
     · rintro w ⟨hwP, n, hn⟩
@@ -100,92 +83,11 @@ theorem mem_closure_hyperRSet_of_split_layer_n {G H : Type} [Group G] [Finite G]
   rw [hk]
   exact N.mul_mem huN (hX₀N (X₀.mul_mem hvX hk₀X))
 
-theorem uniPlaneGen_of_sylowTorus_rgen_n {d : TauCeti.ValidLieTypeIndex} {p m : ℕ} (hp : p.Prime)
-    (hinj : Function.Injective (MulAut.conj : CFSG.LieType.SeitzGeneration.Cat d →* _))
-    (hS : SylowTorus (CFSG.LieType.SeitzGeneration.Cat d) p m)
-    {Ec : Subgroup (CFSG.LieType.SeitzGeneration.Cat d)} (hEcel : IsElemAbelian p Ec)
-    (hEcc : Nat.card Ec = p ^ m)
-    (hgen : (⊤ : Subgroup (CFSG.LieType.SeitzGeneration.Cat d)) ≤
-      Subgroup.closure (CFSG.LieType.Chevalley.hyperRSet ⊤ Ec d.1.characteristic p))
-    {E : Subgroup (MulAut (CFSG.LieType.SeitzGeneration.Cat d))} (hE : IsElemAbelian p E)
-    (hEc : Nat.card E = p ^ 2) (hin : InnerPlane d p E) : Inputs2311c.UniPlaneGen d.1.characteristic E := by
-  classical
-  obtain ⟨E', hE'el, hE'c, hE'map⟩ := CFSG.HardMathSupport.Lang.AnisoE6.exists_map_conj_eq hinj hin hE hEc
-  obtain ⟨T, V0, -, hconj, hV0T, hV0tor, hV0el, hV0c⟩ := hS.exists_torus
-  obtain ⟨g, hg⟩ := hconj E' (CFSG.Open.IsElemAbelian.isPGroup hE'el)
-  set V : Subgroup (CFSG.LieType.SeitzGeneration.Cat d) := V0.map (MulAut.conj g).toMonoidHom with hVdef
-  have hVel : IsElemAbelian p V :=
-    CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hV0el _
-  have hVc : Nat.card V = p ^ m := by
-    rw [hVdef, Subgroup.card_map_of_injective (MulAut.conj g).injective, hV0c]
-  have hE'V : E' ≤ V := by
-    intro x hx
-    obtain ⟨t, ht, hxt⟩ := hg hx
-    have htp : t ^ p = 1 := by
-      have h1 := hE'el.2 x hx
-      rw [← hxt] at h1
-      have : (MulAut.conj g) (t ^ p) = 1 := by
-        rw [map_pow]
-        exact h1
-      exact (MulAut.conj g).injective (this.trans (map_one _).symm)
-    exact ⟨t, hV0tor t ht htp, hxt⟩
-  obtain ⟨x, hx⟩ := CFSG.LieType.SeitzGeneration.ExcHigh.exists_conj_of_sylowTorus_cube hp hS hEcel hEcc hVel hVc
-  have hVgen : (⊤ : Subgroup (CFSG.LieType.SeitzGeneration.Cat d)) ≤
-      Subgroup.closure (CFSG.LieType.Chevalley.hyperRSet ⊤ V d.1.characteristic p) := by
-    refine CFSG.LieType.SeitzGeneration.QuasiHigh.closure_hyperRSet_of_mulEquiv (MulAut.conj x)⁻¹ ?_
-    have hVEc : V.map ((MulAut.conj x)⁻¹ : MulAut _).toMonoidHom = Ec := by
-      rw [hx, Subgroup.map_map]
-      convert Subgroup.map_id Ec
-      ext y
-      simp
-    rw [hVEc]
-    exact hgen
-  rw [Inputs2311c.UniPlaneGen, eq_top_iff]
-  refine hVgen.trans ((Subgroup.closure_le _).2 ?_)
-  rintro s ⟨-, ⟨n, hn⟩, B, hBV, hBi, hsB⟩
-  obtain ⟨y, hyEB, hy1⟩ := CFSG.LieType.SeitzGeneration.ExcHigh.exists_ne_one_mem_plane_inf_hyperplane hp hE'V
-    hE'c hBi (by rw [hVc]; exact (pow_pos hp.pos m).ne')
-  refine Inputs2311c.mem_uniPlaneClosure (e := MulAut.conj y) ?_ ?_ ?_ hn
-  · rw [← hE'map]
-    exact Subgroup.mem_map_of_mem _ hyEB.1
-  · intro h1
-    exact hy1 (hinj (by rw [h1, map_one]))
-  · rw [MulAut.conj_apply, Subgroup.mem_centralizer_iff.1 hsB y hyEB.2, mul_inv_cancel_right]
-
 end GenericTwo
 
 section RootSL2
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem ringChar_dvd_card_of_rootSL2_mem_n {τ : Tag} {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
-    {P : Subgroup (ModGL τ L)} (i : Fin τ.rank) (h₀ : ModGL τ L)
-    (hroot : ∀ B : Matrix.SpecialLinearGroup (Fin 2) K,
-      h₀ * simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) B) * h₀⁻¹ ∈ P) :
-    ringChar K ∣ Nat.card P := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hr, -⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hr⟩
-  obtain ⟨Y, hY1, hYr⟩ := exists_sl2_rElement_ne_one_n K
-  have hzP := hroot Y
-  have hzr : (h₀ * simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) Y) * h₀⁻¹) ^
-      ringChar K = 1 := by
-    rw [conj_pow, ← map_pow, ← map_pow, hYr, map_one, map_one, mul_one, mul_inv_cancel]
-  have hz1 : h₀ * simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) Y) * h₀⁻¹ ≠ 1 := by
-    intro h
-    apply hY1
-    have h1 : simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) Y) = 1 := by
-      have := congrArg (fun w => h₀⁻¹ * w * h₀) h
-      simpa [mul_assoc] using this
-    apply CFSG.GH74.Filter.Lie.sl2_map_injective (algebraMap K L)
-    apply CFSG.RankThree.Chevalley.simpleRootSL2_injective_of_field τ i
-    rw [h1, map_one, map_one]
-  have ho : orderOf (⟨_, hzP⟩ : P) = ringChar K := by
-    rw [Subgroup.orderOf_mk]
-    exact orderOf_eq_prime hzr hz1
-  rw [← ho]
-  exact orderOf_dvd_natCard _
 
 end RootSL2
 
@@ -500,7 +402,7 @@ theorem mem_closure_hyperRSet_of_kind01_n (K : Type) [Field K] [Finite K] {ℓ f
     have hk₁e : (k * (k₀' : adjointGroup .E7 K)⁻¹) * e₁ = e₁ * (k * (k₀' : adjointGroup .E7 K)⁻¹) := by
       simpa [hk'] using hcomm₁
     have hdvd : ℓ ∣ Nat.card P₀ := by
-      have h := ringChar_dvd_card_of_rootSL2_mem_n (K := K) (e7Index 0) hc₀ hhc₀
+      have h := Inputs2311j.ringChar_dvd_card_of_rootSL2_mem_j (K := K) (e7Index 0) hc₀ hhc₀
       rwa [ringChar.eq K ℓ] at h
     have : Finite P₀ := hfac₀.finite ()
     have hP₀q : CFSG.IsQuasisimple P₀ := hfac₀.quasi ()
@@ -730,7 +632,7 @@ theorem exists_cube_top_le_closure_hyperRSet_E7Six_n (K : Type) [Field K] [Finit
     rw [h0, orderOf_zero] at hord
     omega
   have : IsSimpleGroup ↥(adjointGroup Tag.E7 K) :=
-    isSimpleGroup_adjointGroup_of_isQuasisimple (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K)
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K)
   have hgenR : RootInvariantHyperGenerationR (adjointGroup Tag.E7 K) r p := by
     intro A R' hAC hA hA1 hRC hRr hR' hAR
     have := hA
@@ -787,7 +689,7 @@ theorem uniSeitzPlanes_E7Six_inner_n :
   have hVcc : Nat.card Vc = p ^ 3 := by
     rw [hVcdef, Subgroup.card_map_of_injective e.symm.injective, hVc]
   rw [← hchar] at hVcgen
-  exact uniPlaneGen_of_sylowTorus_rgen_n hp (conj_injective_cat_E7 q hv)
+  exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311j.uniPlaneGen_of_sylowTorus_rgen hp (conj_injective_cat_E7 q hv)
     (CFSG.LieType.SeitzGeneration.ExcHigh.sylowTorus_cat_E7_six hv hp h7 hpq hord) hVcel hVcc hVcgen hE hc hin
 
 end CatR

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.GoldschmidtB69DeepOrdA
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepSecData
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,7 +32,7 @@ theorem asB69NoG2_proved
     (fun z hz => odd_orderOf_of_mem_center_comp hO2 hL hz) ℓ hℓs hcent
     (πF.comp e0.symm.toMonoidHom) (hπF.comp e0.symm.surjective)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.QuasithinUnique.Bridge.TypeList.exists_equiv_of_g2Natural hn
-  have hn1 : 1 ≤ n := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hK
+  have hn1 : 1 ≤ n := one_le_of_card_field hK
   rcases Nat.lt_or_ge n 2 with hlt | hge
   · obtain rfl : n = 1 := by omega
     have h2 : Nat.card K = 2 := by simpa using hK

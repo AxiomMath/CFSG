@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -14,12 +16,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.SectionRank.ClassicalEven
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding
-
-theorem two_pow_mod_three_cases (f : ℕ) : 2 ^ f % 3 = 1 ∨ 2 ^ f % 3 = 2 := by
-  have h : ¬ 3 ∣ 2 ^ f := fun h => by
-    have := Nat.prime_three.dvd_of_dvd_pow h
-    omega
-  omega
 
 theorem agl418_psl {X : Type} [Group X] [Finite X] {r f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL (r + 1) 2 f) (hr0 : 1 ≤ r) (hr1 : r = 1 → 3 ≤ f)
@@ -29,7 +25,7 @@ theorem agl418_psl {X : Type} [Group X] [Finite X] {r f : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv Nat.prime_three.one_lt e'] at hrank
-  have hmod := two_pow_mod_three_cases f
+  have hmod := two_pow_mod_three f
   rcases (show r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ 5 ≤ r by omega) with rfl | rfl | rfl | rfl | hr5
   · have h1 := pRank_three_psl_two_le_one hK (hr1 rfl)
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h1
@@ -59,7 +55,7 @@ theorem agl418_psu {X : Type} [Group X] [Finite X] {r f : ℕ}
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card (p := 2) (f := f * 2)
     (by rw [hK, pow_mul])
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv Nat.prime_three.one_lt e'] at hrank
-  have hmod := two_pow_mod_three_cases f
+  have hmod := two_pow_mod_three f
   have hq : 2 ^ f ≠ 0 := by positivity
   have htorus : 2 ^ f % 3 = 2 → 4 ≤ r + 1 → False := fun h2 hn => by
     have h3 := psu_three_le_pRank_of_dvd (K := K) (n := r + 1) hq hK (by omega) hn
@@ -92,7 +88,7 @@ theorem agl418_proved : Agl418 := by
   cases d1 with
   | A r q =>
     simp only [IsClassicalOrG2Index] at hcl
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv
       (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.A r q, hv⟩).Group)
     rw [hcl] at h
     have hcard : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hcl]

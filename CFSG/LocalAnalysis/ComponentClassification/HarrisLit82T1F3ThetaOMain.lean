@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4T2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaOEven
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaOOdd
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOShape
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem pow_eq_one_of_mem_oddCentralizerCore_POmegaPlus (X : Type) [Group X] [Fi
     by_cases hσ : g.val.right = 1
     · exact inner_even_pow_eq_one hK hp hKc (by omega) hR hker hsimple hnab θ
         (hsurj.surjX θ t) ht hσ hg hy
-    · rw [field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
+    · rw [C.field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
         (hsurj.surjX θ t) ht hσ hg, mem_bot] at hy
       rw [hy, one_pow]
   · exact absurd htag (by decide)
@@ -84,7 +85,7 @@ theorem pow_eq_one_of_mem_oddCentralizerCore_POmegaMinus (X : Type) [Group X] [F
     by_cases hσ : g.val.right = 1
     · exact inner_even_pow_eq_one hK hp hKc hn hR hker hsimple hnab θ
         (hsurj.surjX θ t) ht hσ hg hy
-    · rw [field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
+    · rw [C.field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
         (hsurj.surjX θ t) ht hσ hg, mem_bot] at hy
       rw [hy, one_pow]
   · exact absurd htag (by decide)
@@ -109,7 +110,7 @@ theorem pow_eq_one_of_mem_oddCentralizerCore_POmegaPlus4 (X : Type) [Group X] [F
     set θ₀ := coordinatePlusWitnessEquiv K e with hθ₀
     have hψ₀ := socleAction_injective hsimple hnab θ₀
     obtain ⟨α, hαt, hαY⟩ := d4_triality_reduction burgoyneD4TrialityConjInput_holds
-      burgoyneD4TrialityOddCoreInput_holds hK (B := (socleAction θ₀).range)
+      CFSG.ComponentClassification.Burgoyne.D4.burgoyneD4TrialityOddCoreInput_holds hK (B := (socleAction θ₀).range)
       (by rintro _ ⟨y, rfl⟩; exact conj_mem_range_socleAction _ y) ⟨t, rfl⟩
       (by rw [orderOf_injective _ hψ₀ t]; exact ht)
     have hfam := coordinate_plus_family_eq_matrixImage hmod K hKc e
@@ -148,7 +149,7 @@ theorem pow_eq_one_of_mem_oddCentralizerCore_POmegaPlus4 (X : Type) [Group X] [F
     rw [← hKc]
     by_cases hσ : (transPair 1 1 hS₁ g₁).val.right = 1
     · exact inner_even_pow_eq_one hK hp hKc le_rfl hR hker hsimple hnab θ hsurj ht hσ hg hy
-    · rw [field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ hsurj
+    · rw [C.field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ hsurj
         ht hσ hg, mem_bot] at hy
       rw [hy, one_pow]
   · exact absurd htag (by decide)

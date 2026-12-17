@@ -11,7 +11,7 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine
 open Equiv Subgroup CFSG.LocalAnalysis.ComponentInitial
 
 private theorem cycleType_eq_two_two {σ : Perm (Fin 9)} (h : σ ^ 2 = 1)
-    (hs : σ.support.card = 2 * 2) : σ.cycleType = {2, 2} := by
+    (hs : σ.supportFinset.card = 2 * 2) : σ.cycleType = {2, 2} := by
   rw [← multiset_replicate_two_two, cycleType_eq_replicate_iff_of_sq_eq_one h]
   exact hs
 

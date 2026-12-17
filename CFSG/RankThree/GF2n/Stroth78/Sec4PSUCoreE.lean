@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth78.Sec4PSUCoreW
 public import CFSG.RankThree.GF2n.Stroth78.Sec4PSUQuot
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -104,7 +105,7 @@ theorem permSU_threeCycle_mem_centralizer {k l p : Fin n} (hk : k ∈ ({i, j}ᶜ
 theorem pCoreOf_centralizer_le_tvRadical (hJ : 3 ≤ ({i, j}ᶜ : Finset (Fin n)).card) :
     pCoreOf 2 (Subgroup.centralizer {tvTransSU hK hij}) ≤ tvRadical hK hij := by
   have hN := le_normalizer_pCoreOf_two (Subgroup.centralizer {tvTransSU hK hij})
-  exact le_tvRadical_of_isPGroup hij hJ (pCoreOf_two_le _) (isPGroup_pCoreOf_two _)
+  exact le_tvRadical_of_isPGroup hij hJ (StandardType.RCKC1.rckGL1_pCoreOf_le _) (ASVolI.burnsideI23x_pCoreOf_isPGroup _)
     (fun k hk l hl hkl => hN (dSU_mem_centralizer hij hkl hk hl))
     (fun k hk l hl p hp _ _ _ => hN (permSU_threeCycle_mem_centralizer hij hk hl hp))
 

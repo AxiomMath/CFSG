@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEvenNoComponent
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -20,7 +21,7 @@ theorem involutionCentralizersComponentFree_of_solvable {S : Type*} [Group S]
     InvolutionCentralizersComponentFree S := by
   intro t ht B
   have := h t ht
-  exact Inn.not_isComponent_of_isSolvable B
+  exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable B
 
 theorem sylowCentralizingAutInner_of_fixPointwiseInner {X : Type} [Group X]
     (h : FixPointwiseInner X) : SylowCentralizingAutInner X := by
@@ -40,7 +41,7 @@ theorem psl2_centralizer_isSolvable (hK : Nat.card K = p) (h7 : 7 ≤ p) {t : PS
     (p := p) (f := 1) (by rw [hK, pow_one])
       ((Fact.out : p.Prime).odd_of_ne_two (by omega)) one_pos (by rw [pow_one]; exact h7) ht
   have : NeZero n := ⟨by omega⟩
-  have := CFSG.LinearGroups.isSolvable_dihedralGroup n
+  have := isSolvable_dihedralGroup n
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 end Psl

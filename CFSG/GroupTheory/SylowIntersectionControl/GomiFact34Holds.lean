@@ -42,7 +42,7 @@ theorem commutator_eq_self_of_offender {W : Type} [CommGroup W] [Finite W]
     (hAnC : ¬ A ≤ Subgroup.centralizer (L : Set (MulAut W))) : ⁅L, A⁆ = L := by
   have hKq : CFSG.IsQuasisimple ↥L :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLY) hcomp.1
-  refine CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.commutator_eq_of_ne_bot hKq
+  refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hKq
     (le_normalizer_of_offender_component hW hLY hcomp hA) ?_
   intro hbot
   rw [Subgroup.commutator_comm] at hbot
@@ -119,7 +119,7 @@ private theorem exists_irrSection_of_offender {W : Type} [CommGroup W] [Finite W
       have hx1 : ρ x = 1 := LinearMap.ext fun u => hx.2 u Submodule.mem_top
       exact hρ (by rw [hx1, map_one])
     rw [hbot] at hle
-    exact CFSG.QuasithinUnique.Setup.X1.ne_bot_of_isQuasisimple hKq (le_bot_iff.mp hle)
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hKq (le_bot_iff.mp hle)
   obtain ⟨W', hW'c, hW'f, Lb, Eb, hW'2, hirr, hq, hE0, hEel, -, hEN, hoff, ψ, hψ⟩ :=
     CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.exists_irrSection ρ K A' hKq hbest.1
       hAK hKA hKnt hb

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,12 +28,6 @@ theorem InvolutionCocyclesSplit.of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] 
 section Splitting
 
 variable {Q E : Type*} [Group Q] [Group E] {t : E}
-
-theorem eq_one_or_eq_of_mem_zpowers (ht : orderOf t = 2) {x : E}
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [Nat.cast_ofNat, h] <;> simp
 
 theorem exists_section_of_cocycles (hQ : InvolutionCocyclesSplit Q) (ρ : E →* Q)
     (hρ : Function.Surjective ρ) (ht : orderOf t = 2) (htZ : t ∈ Subgroup.center E)
@@ -79,7 +75,7 @@ theorem exists_section_of_cocycles (hQ : InvolutionCocyclesSplit Q) (ρ : E →*
     · have hmem : u a * u b * (u (a * b))⁻¹ ∈ Subgroup.zpowers t := by
         rw [← hker, MonoidHom.mem_ker]
         simp [hu]
-      rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+      rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
       · exact absurd (mul_inv_eq_one.1 h1) h
       · simp only [f, h, ↓reduceIte, τ_one]
         rw [← h1, inv_mul_cancel_right]

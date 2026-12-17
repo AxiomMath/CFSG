@@ -48,7 +48,7 @@ theorem pRank_le_two_of_perfect_in_config (k : Sec7Core4 G) (h5 : 5 ≤ k.p)
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   have hKQ : CFSG.Open.IsKGroup (↥H ⧸ O) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH O
+    Open.IsKGroup.quotient hKH O
   have hO : CFSG.pPrimeCore k.p (↥H ⧸ O) = ⊥ := CFSG.pPrimeCore_quotient_eq_bot hp
   have hrankQ : 2 ≤ CFSG.Open.pRank k.p (⊤ : Subgroup (↥H ⧸ O)) :=
     k.two_le_pRank_quotient_pPrimeCore hH

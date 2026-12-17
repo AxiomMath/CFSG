@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.A78G0.Data
 public import CFSG.CGT.PushingUpLit.A78G0.Basic
 public import CFSG.CGT.PushingUpLit.A78.Sp4Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -46,8 +48,8 @@ theorem fusionData : FusionData (V ⊔ W) V W where
   pgroup := h.isPGroup_J
   odd_index := h.odd_index_J
   le := le_sup_left
-  normalizes := le_normalizer_of_conj' h.jst.conj_V
-  normalizes₂ := le_normalizer_of_conj' h.jst.conj_V₂
+  normalizes := le_normalizer_of_conj h.jst.conj_V
+  normalizes₂ := le_normalizer_of_conj h.jst.conj_V₂
   ne := fun hVW => h.jst.not_le_V₂ (hVW ▸ le_rfl)
   abelian := h.jst.abelian_V
   sq := h.jst.sq_V
@@ -57,8 +59,8 @@ theorem fusionData₂ : FusionData (V ⊔ W) W V where
   pgroup := h.isPGroup_J
   odd_index := h.odd_index_J
   le := le_sup_right
-  normalizes := le_normalizer_of_conj' h.jst.conj_V₂
-  normalizes₂ := le_normalizer_of_conj' h.jst.conj_V
+  normalizes := le_normalizer_of_conj h.jst.conj_V₂
+  normalizes₂ := le_normalizer_of_conj h.jst.conj_V
   ne := fun hWV => h.jst.not_le_V₂ (hWV ▸ le_rfl)
   abelian := h.jst.abelian_V₂
   sq := h.jst.sq_V₂

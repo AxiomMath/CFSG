@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec7Rank
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductEnd
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec7Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -63,42 +66,6 @@ theorem map_equiv_quotient_equiv {X : Subgroup G} (φ : G ≃* G) (e : X ⧸ cen
       center (X.map φ.toMonoidHom) := Subgroup.map_center_eq e1
   exact ⟨(QuotientGroup.congr _ _ e1 hc).symm.trans e⟩
 
-omit [Finite G] in
-theorem odd_center_map_equiv {X : Subgroup G} (φ : G ≃* G) (hZ : Odd (Nat.card (center X))) :
-    Odd (Nat.card (center (X.map φ.toMonoidHom))) := by
-  set e1 : X ≃* X.map φ.toMonoidHom := X.equivMapOfInjective φ.toMonoidHom φ.injective
-  have hc : (center X).map (e1 : X →* X.map φ.toMonoidHom) =
-      center (X.map φ.toMonoidHom) := Subgroup.map_center_eq e1
-  rw [← hc, Subgroup.card_map_of_injective e1.injective]
-  exact hZ
-
-omit [Finite G] in
-theorem eq_one_of_central_of_sq {X : Subgroup G} (hZ : Odd (Nat.card (center X))) {y : G}
-    (hy : y ∈ X) (hyc : ∀ a ∈ X, a * y = y * a) (hsq : y * y = 1) : y = 1 := by
-  have hmem : (⟨y, hy⟩ : X) ∈ center X :=
-    Subgroup.mem_center_iff.2 fun a => Subtype.ext (hyc a a.2)
-  set z : center X := ⟨⟨y, hy⟩, hmem⟩ with hz
-  have h2 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one (by
-    rw [sq]; exact Subtype.ext (Subtype.ext hsq))
-  have hodd : Odd (orderOf z) := Odd.of_dvd_nat hZ (orderOf_dvd_natCard z)
-  have h1 : orderOf z = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-    · exact h
-    · rw [h] at hodd; exact absurd hodd (by decide)
-  have hz1 : z = 1 := orderOf_eq_one_iff.1 h1
-  have h4 : (z : X) = 1 := by rw [hz1]; rfl
-  exact congrArg Subtype.val h4
-
-omit [Finite G] in
-theorem comm_of_sq_eq_one {E : Subgroup G} (hsq : ∀ y ∈ E, y * y = 1) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := by
-  have h1 := hsq (x * y) (E.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hsq x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hsq y hy)
-  have hxy : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, hx', hy'] at hxy
-  exact hxy.symm
-
 variable {d : Data G} {A : Subgroup G}
 
 theorem Data.Hyp.false_of_normalizes_both (h : d.Hyp) (hU : d.UnitaryProductData A) (g : G)
@@ -135,10 +102,10 @@ theorem Data.Hyp.false_of_normalizes_both (h : d.Hyp) (hU : d.UnitaryProductData
       (hE₁sq y hy1)
   have hEsq : ∀ y ∈ E₁ ⊔ E₂, y * y = 1 := fun y hy =>
     sq_eq_one_of_mem_sup hE₁₂ hE₁sq hE₂sq hy
-  have hcard := card_sup_of_commute_of_inf_eq_bot hE₁₂ hinf
+  have hcard := card_sup_of_commute_of_inf hE₁₂ hinf
   have hEH : E₁ ⊔ E₂ ≤ d.H := sup_le hE₁t hE₂t
   have hbound := h.card_le_of_elemAb hEH
-    (fun x hx y hy => comm_of_sq_eq_one hEsq hx hy) hEsq
+    (fun x hx y hy => four_comm hEsq hx hy) hEsq
   have h64 : 8 * 8 ≤ Nat.card ↥E₁ * Nat.card ↥E₂ := Nat.mul_le_mul hE₁8 hE₂8
   rw [hcard] at hbound
   omega

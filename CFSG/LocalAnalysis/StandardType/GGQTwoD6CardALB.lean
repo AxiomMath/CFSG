@@ -39,7 +39,8 @@ private lemma ggQ2d6l_inj_g (jb jc : Fin 6) (hjb : jb = 4 ∨ jb = 5) (hjc : jc 
 
 private lemma ggQ2d6l_cartan_g (jb jc : Fin 6) (hjb : jb = 4 ∨ jb = 5) (hjc : jc = 4 ∨ jc = 5)
     (hne : jb ≠ jc) (g : Fin 5 → Fin 6) (hg : g = ![0, 1, 2, 3, jc]) :
-    ∀ i j : Fin 5, CartanMatrix.D 6 (g i) (g j) = CartanMatrix.A 5 i j := by
+    ∀ i j : Fin 5, (CartanMatrix.D 6).submatrix Fin.rev Fin.rev (g i) (g j) =
+      CartanMatrix.A 5 i j := by
   rcases hjb with rfl | rfl <;> rcases hjc with rfl | rfl
   · exact absurd rfl hne
   · subst hg
@@ -82,7 +83,8 @@ theorem ggQ2d6l_modData {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
       exact h5.symm
   have hgr : Set.range g = {n | n ≠ jb} := ggQ2d6l_range_g jb jc hjb hjc hne g rfl
   have hgi : Function.Injective g := ggQ2d6l_inj_g jb jc hjb hjc hne g rfl
-  have hgc : ∀ i j : Fin 5, CartanMatrix.D 6 (g i) (g j) = CartanMatrix.A 5 i j :=
+  have hgc : ∀ i j : Fin 5,
+      (CartanMatrix.D 6).submatrix Fin.rev Fin.rev (g i) (g j) = CartanMatrix.A 5 i j :=
     ggQ2d6l_cartan_g jb jc hjb hjc hne g rfl
   have hf_inj : Function.Injective f := fun i j hij => hgi (e.injective hij)
   have hf_range : Set.range f = {k | k ≠ b} := by
@@ -97,11 +99,13 @@ theorem ggQ2d6l_modData {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
     · intro hk
       refine ⟨e.symm k, fun hc => hk (by rw [← e.apply_symm_apply k, hc, hjb_eq]),
         e.apply_symm_apply k⟩
-  have hcartE : ∀ a c : Fin 6, N.cartan (e a) (e c) = CartanMatrix.D 6 a c := by
+  have hcartE : ∀ a c : Fin 6,
+      N.cartan (e a) (e c) = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev a c := by
     have hC : GGIntCartan ((ggCoxeterMatrixD 6).reindex e) N.cartan := by
       rw [← he]; exact N.isCartan
     have hC0 : GGIntCartan ((ggCoxeterMatrixD 6).reindex e)
-        (Matrix.reindex e e (CartanMatrix.D 6)) := (ggIntCartan_D 6).reindex e
+        (Matrix.reindex e e ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev)) :=
+      (ggIntCartan_D 6).reindex e
     have hone : GGAtMostOneMultipleEdge ((ggCoxeterMatrixD 6).reindex e) :=
       (ggAtMostOneMultipleEdge_D 6).reindex e
     rcases hC.eq_or_eq_transpose hC0 hone with h | h
@@ -113,14 +117,17 @@ theorem ggQ2d6l_modData {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
       simp only [Matrix.transpose_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
         e.symm_apply_apply] at hh
       rw [hh]
-      exact (CartanMatrix.D_isSymm 6).apply a c
-  have hcart_reindex : N.cartan = Matrix.reindex e e (CartanMatrix.D 6) := by
+      exact (CartanMatrix.D_isSymm 6).apply a.rev c.rev
+  have hcart_reindex :
+      N.cartan = Matrix.reindex e e ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) := by
     ext a c
     rw [← e.apply_symm_apply a, ← e.apply_symm_apply c, hcartE]
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, e.symm_apply_apply]
   have hdet : ((N.cartan.det : ℤ) : ZMod 3) ≠ 0 := by
-    rw [hcart_reindex, Matrix.det_reindex_self e (CartanMatrix.D 6),
-      CartanMatrix.D_det (by omega)]
+    rw [hcart_reindex, Matrix.det_reindex_self e ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev),
+      show (CartanMatrix.D 6).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D 6).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     intro h
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd 4 3] at h
     norm_num at h

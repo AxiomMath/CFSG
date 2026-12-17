@@ -2,15 +2,15 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MKer
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin.Ch3E213M
 
 open CFSG.Open CFSG.QuasithinUnique B6 E2 CFSG.Timmesfeld
-
-theorem odd_two_pow_sub_one {m : ℕ} (hm : 0 < m) : Odd (2 ^ m - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, hm.ne'⟩) odd_one
 
 variable {G : Type*} [Group G] [Finite G] {X T M V : Subgroup G} {g : G}
 
@@ -26,7 +26,7 @@ theorem relIndex_dvd_relIndex (h : Pair X T M V g) :
 theorem exists_relIndex_eq_two_pow (h : Pair X T M V g) :
     ∃ j : ℕ, (kerIn M X ⊓ V).relIndex V = 2 ^ j := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian h.elem)
+  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem h.elem)
   obtain ⟨j, -, hj⟩ :=
     (Nat.dvd_prime_pow Nat.prime_two).1 (hv ▸ Subgroup.relIndex_dvd_card (kerIn M X ⊓ V) V)
   exact ⟨j, hj⟩
@@ -91,7 +91,7 @@ theorem relIndex_le_of_psl2 (h : Pair X T M V g) (hchar : CharTwo X) {n : ℕ} (
     (h9 : n = 3 → ∃ c ∈ X, orderOf c = 9) :
     (kerIn M X ⊓ V).relIndex V ≤ (V ⊓ conjSub g V).relIndex (kerIn M X ⊓ V) := by
   have hq : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
-  have hVle := relIndex_le_two_pow h (by rw [hq]; exact odd_two_pow_sub_one (by omega)) hcard
+  have hVle := relIndex_le_two_pow h (by rw [hq]; exact Orders.odd_two_pow_sub_one (by omega)) hcard
   by_cases hn3 : n = 3
   · subst hn3
     obtain ⟨c, hcX, hc⟩ := h9 rfl
@@ -115,7 +115,7 @@ theorem relIndex_le_of_sz (h : Pair X T M V g) (hchar : CharTwo X) {n : ℕ} (hn
     (kerIn M X ⊓ V).relIndex V ≤ (V ⊓ conjSub g V).relIndex (kerIn M X ⊓ V) := by
   have hq : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
   have hodd : Odd (((2 ^ n) ^ 2 + 1) * (2 ^ n - 1)) := by
-    refine Odd.mul ?_ (odd_two_pow_sub_one (by omega))
+    refine Odd.mul ?_ (Orders.odd_two_pow_sub_one (by omega))
     rw [hq]
     exact (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   have hVle := relIndex_le_two_pow h hodd (by rw [hcard, hq])

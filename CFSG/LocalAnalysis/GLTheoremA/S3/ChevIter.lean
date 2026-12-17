@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.LocalAnalysis.GLTheoremA.S4.LBalanceBridge
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,20 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-private theorem chevIter_mem_normalizer_inf_centralizer {K : Subgroup G} {g a : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hga : g * a = a * g) :
-    g ∈ Subgroup.normalizer
-      ((K ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hK := Subgroup.mem_normalizer_iff.1 hg h
-  have hc : Commute a g := hga.symm
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  refine and_congr hK ?_
-  have := chev_commute_conj_iff (h := h) hc
-  exact ⟨fun hh => (this.2 hh.symm).symm, fun hh => (this.1 hh.symm).symm⟩
 
 theorem chev_step (hp : p.Prime) (hB : LBalanceAt G p) (hD : KDChevDown p) (hU : KDChevUnique p)
     {X K A : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) (hK : GLAPComponent p X K)
@@ -91,7 +80,7 @@ theorem chev_iter_aux (hp : p.Prime) (hB : LBalanceAt G p) (hD : KDChevDown p)
       intro g hg
       have hgK := hAK hg
       have hga : g * a = a * g := congrArg Subtype.val (hA.1.1.comm ⟨g, hg⟩ ⟨a, ha⟩)
-      have hnorm := chevIter_mem_normalizer_inf_centralizer hgK hga
+      have hnorm := fiveCard_normalizer_inf hgK hga
       have hc := glaPComponent_gLBConj hK₁ g
       rw [mem_normalizer_iff_gLBConj_eq.1 hnorm] at hc
       exact mem_normalizer_iff_gLBConj_eq.2 (huniq _ hc)
@@ -99,7 +88,7 @@ theorem chev_iter_aux (hp : p.Prime) (hB : LBalanceAt G p) (hD : KDChevDown p)
       rw [← hm]
       have h1 : K ⊓ Subgroup.centralizer ({a} : Set G) < K :=
         lt_of_le_of_ne inf_le_left fun h => hnc (inf_eq_left.1 h)
-      exact lt_of_le_of_lt (Subgroup.card_le_of_le hK₁.1) (card_lt_of_lt' h1)
+      exact lt_of_le_of_lt (Subgroup.card_le_of_le hK₁.1) (SignalizerFunctor.Helpers.subgroup_card_strict_mono h1)
     have hX₁ : CFSG.Open.IsKGroup ↥(K ⊓ Subgroup.centralizer ({a} : Set G)) :=
       CFSG.Open.IsKGroup.of_le (CFSG.Open.IsKGroup.of_le hX hK.1) inf_le_left
     have hsub : ∀ {J'' : Subgroup G},

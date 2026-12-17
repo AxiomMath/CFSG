@@ -28,9 +28,9 @@ private theorem seedEquiv_aux
   subst hP
   have : Nontrivial (CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Ru.Native.ruData) :=
     nontrivial_of_two_le_natCard (k := 145926144000) (by norm_num)
-      (le_of_eq CFSG.Sporadic.Bridge.Ru.card_J.symm)
+      (le_of_eq Quasithin.H13.LocDbl.RuCert.ru_card.symm)
   exact ⟨(mulEquivOfSurjective _ (CFSG.Sporadic.Bridge.Ru.presHom_surjective
-    CFSG.Sporadic.Bridge.Ru.bridge_facts.1)).trans
+    Certificates.certificate9218.1)).trans
     CFSG.Sporadic.Bridge.Ru.nativeEquiv.symm⟩
 
 theorem nonempty_mulEquiv_carrier_Ru :

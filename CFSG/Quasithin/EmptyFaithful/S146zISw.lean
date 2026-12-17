@@ -34,7 +34,7 @@ theorem IsDecP.exists_rot_of_card_four (S : Setting146 G T M) {PQ : Subgroup G}
     have h1 : φ (a ^ 3) = 1 := by rw [map_pow, ha]; exact DihedralGroup.r_one_pow_n
     simpa using (hker _).mp h1
   have hαinv : conjSub (a : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
   have hαW : ∀ w ∈ Wsub h91 (uHi T M H H₁),
       rhoH h91 ⟨(a : G), haH⟩ w ∈ Wsub h91 (uHi T M H H₁) :=
     fun w hw => rhoH_mem_Wsub h91 ⟨(a : G), haH⟩ hi₁ hαinv hw
@@ -86,7 +86,7 @@ theorem IsDecP.exists_refl_fixing (S : Setting146 G T M) {PQ : Subgroup G}
     have := congrArg (fun f : MulAut (UMod h91) => f v) hρbb
     simpa only [MulAut.mul_apply, MulAut.one_apply] using this
   have hinvb : conjSub (b : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ b.2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ b.2))
   have hexb : ∀ v ∈ Wsub h91 (uHi T M H H₁), rhoH h91 ⟨(b : G), hbH⟩ v ∈ Wsub h91 (uHi T M H H₁) :=
     fun v hv => rhoH_mem_Wsub h91 ⟨(b : G), hbH⟩ hi₁ hinvb hv
   have hmv : ∃ u ∈ Wsub h91 (uHi T M H H₁), rhoH h91 ⟨(b : G), hbH⟩ u ≠ u := by
@@ -106,7 +106,7 @@ theorem IsDecP.exists_refl_fixing (S : Setting146 G T M) {PQ : Subgroup G}
   obtain ⟨c, hcH₁, hcw⟩ := h.exists_rot_of_card_four S hred h91 hcard hw₀ hw₀1 hζ hζ1
   have hcH : (c : G) ∈ H := c.2
   have hcinv : conjSub (c : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ hcH₁))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ hcH₁))
   have hexc : ∀ v ∈ Wsub h91 (uHi T M H H₁), rhoH h91 c v ∈ Wsub h91 (uHi T M H H₁) :=
     fun v hv => rhoH_mem_Wsub h91 c hi₁ hcinv hv
   refine ⟨c * ⟨(b : G), hbH⟩ * c⁻¹, ?_, ?_, ?_⟩

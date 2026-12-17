@@ -95,7 +95,7 @@ theorem typeOne_characters [Fintype H]
   have : CharP (ComplexAlgebraicIntegers ⧸ ideal) 2 :=
     (CFSG.BlockBasics.residue_prime_existence 2 Nat.prime_two).2 ideal hmax h2mem
   obtain ⟨principal, hprincipal⟩ :=
-    CFSG.Semidihedral.Principal.finiteIrreducibleCharacterBasis_exists_principal_label basis
+    Semidihedral.Principal.FiveKernel.exists_principal_label basis
   obtain ⟨χ, -, -, -, h1, -, -, h4, h5', hrel⟩ := h ideal basis principal hprincipal
   rw [← Nat.card_eq_fintype_card] at h1 h4 h5'
   exact ⟨χ, h1, h4, h5', hrel⟩

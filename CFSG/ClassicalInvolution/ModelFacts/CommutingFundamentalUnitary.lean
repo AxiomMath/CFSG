@@ -66,7 +66,7 @@ theorem iSup_longRootSetU_centralizing (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
           R ≤ Subgroup.centralizer ({i₂} : Set (Su K p f (m + 1))) ∨
           R ≤ Subgroup.centralizer ({i₁ * i₂} : Set (Su K p f (m + 1)))), R := by
   have hσ := isUnitaryInvolution_unitaryInvolution hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hq2 : p ^ f ≠ 2 := by
     intro h
     rcases Nat.eq_zero_or_pos f with rfl | hf

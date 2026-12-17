@@ -56,9 +56,6 @@ theorem xorMasks_map_xor {α : Type*} (L : List α) (f g : α → ℕ) :
     simp only [List.map_cons, xorMasks, ih]
     ac_rfl
 
-theorem bvec_eq_of_lt {n a b : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n) (h : bvec n a = bvec n b) :
-    a = b := bvec_inj ha hb h
-
 theorem lamApply_xor (v w : ℕ × ℕ) (i : ℕ) :
     lamApply (v.1 ^^^ w.1, v.2 ^^^ w.2) i = lamApply v i ^^^ lamApply w i := by
   unfold lamApply

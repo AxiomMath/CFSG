@@ -44,7 +44,7 @@ theorem false_of_moves_center
     have hzS : z ∈ S := by
       have h : z ∈ omegaOne (S ⊓ coreActionKernel L) := by
         rw [hΩeq]
-        exact mem_sup_right (mem_zpowers z)
+        exact Subgroup.mem_sup_right (mem_zpowers z)
       exact (mem_inf.mp (omegaOne_le _ h)).1
     have htz : t * z = z * t := (hZS z hzS).symm
     have hfour : ∀ x ∈ S ⊓ coreActionKernel L ⊓ L, x = 1 ∨ x = t ∨ x = z ∨ x = t * z := by
@@ -98,11 +98,11 @@ theorem false_of_moves_center
   have hyK : y ∉ coreActionKernel L := fun hK =>
     hyZ (inf_coreActionKernel_le_zStarIn L (mem_inf.mpr ⟨hyL, hK⟩))
   obtain ⟨-, u₁, hu₁, hu₁n⟩ := l34Lemma53_of_inputs hS hU hheld hSol hGW G L t S T hset y hyS hyo
-    hyK (mem_sup_left hyL)
+    hyK (Subgroup.mem_sup_left hyL)
   obtain ⟨u, hu, huc⟩ : ∃ u ∈ L34UnbalancingSet L t S, ∀ g ∈ S, g * u = u * g := by
     have hyt : y * t = t * y := hZS y hyS
     rcases hu₁ with rfl | rfl
-    · exact ⟨u₁, ⟨mem_sup_left hySL, hyo, hu₁n⟩, hyc⟩
+    · exact ⟨u₁, ⟨Subgroup.mem_sup_left hySL, hyo, hu₁n⟩, hyc⟩
     · have htK : t ∈ coreActionKernel L := mem_coreActionKernel_of_commute fun l hl =>
         (mem_centralizer_singleton_iff.mp (hLt hl) : l * t = t * l).symm
       have hyne : y ≠ t := fun h => hyK (h ▸ htK)
@@ -114,7 +114,7 @@ theorem false_of_moves_center
         · intro h
           apply hyne
           rw [mul_eq_one_iff_eq_inv.mp h, inv_eq_of_mul_eq_one_right ht2]
-      refine ⟨y * t, ⟨mul_mem (mem_sup_left hySL) (mem_sup_right (mem_zpowers t)), hyto, hu₁n⟩,
+      refine ⟨y * t, ⟨mul_mem (Subgroup.mem_sup_left hySL) (Subgroup.mem_sup_right (mem_zpowers t)), hyto, hu₁n⟩,
         fun g hg => ?_⟩
       calc g * (y * t) = (g * y) * t := by group
         _ = y * (g * t) := by rw [hyc g hg]; group

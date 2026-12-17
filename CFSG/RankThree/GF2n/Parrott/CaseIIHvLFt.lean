@@ -34,11 +34,6 @@ private theorem mem_commutator_centralizer_of_commute {G : Type*} [Group G] {z y
     Subgroup.commutator_mem_commutator hp hq
   rwa [commutatorElement_def, hpq] at hmem
 
-private theorem commute_of_conj_eq {G : Type*} [Group G] {y j : G}
-    (h : y * j * y⁻¹ = j) : j * y = y * j := by
-  calc j * y = (y * j * y⁻¹) * y := by rw [h]
-    _ = y * j := by group
-
 private theorem mul_twist_commute {G : Type*} [Group G] {y z j k : G}
     (hzz : z * z = 1) (hzj : j * z = z * j) (hzk : z * k = k * z)
     (hyj : y * j * y⁻¹ = j * z) (hyk : y * k * y⁻¹ = k * z) :

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A5S1328
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.LocalCores.Layer.CentralExtension
 
 public section
 
@@ -38,7 +41,7 @@ theorem le_normalizer_of_cComp_F4 (h1222 : Stmt12_2_2_F4) {H K : Subgroup G}
     Vol2.Ch11.SecS.isFaithfulLocal_of_omegaOneCenter S.h13.qtke S.h13.sylow hK'max.1 hZK'
   obtain ⟨e⟩ := (quasithinO2QuotientIso_iff K' _).1 (S.h13.a5 S.a5 K' hK'f)
   have hq : CFSG.IsQuasisimple (↥K' ⧸ CFSG.pCore 2 ↥K') :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm isQuasisimple_alt_five
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm GoldS146P.alt5_quasisimple
   have hTK' : T ≤ Subgroup.normalizer (K' : Set G) := by
     rcases h1222 G T S.h13.simple S.h13.nonabelian S.h13.qtke S.h13.sylow with h | h
     · exact absurd h S.not_alt12_2_2
@@ -51,7 +54,7 @@ theorem le_normalizer_of_cComp_F4 (h1222 : Stmt12_2_2_F4) {H K : Subgroup G}
   have hne : K ≠ Kt := by
     intro h
     apply htN
-    refine E1.LiftS5.mem_normalizer_of_conj_le fun k hk => ?_
+    refine mem_normalizer_of_forall fun k hk => ?_
     rw [h]
     exact Subgroup.mem_map.mpr ⟨k, hk, rfl⟩
   have hKtK' : Kt ≤ K' := by
@@ -103,7 +106,7 @@ theorem le_normalizer_of_cComp_F4 (h1222 : Stmt12_2_2_F4) {H K : Subgroup G}
     refine ⟨⟨⁅(x : G), (y : G)⁆, Subgroup.commutator_mem_commutator x.2 y.2⟩, ?_⟩
     rw [hg, MonoidHom.comp_apply, ← map_commutatorElement]
     rfl
-  exact E1.LiftS5.not_isSolvable_alt (Group.isSolvable_of_surjective hgsurj)
+  exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hgsurj)
 
 end Setting
 

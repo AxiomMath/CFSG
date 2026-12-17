@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotEndGraphTwisted
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Inner
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -116,7 +117,7 @@ theorem twistedE6_xi_complement (hfe : Even f) :
     | succ n ih =>
       have hxx : x n * fieldActor σ (φ ^ n) (x 1) = x (n + 1) := Subtype.ext (by
         rw [Subgroup.coe_mul, hxF, hx, hx, ← pinnedX_add, hS1, hSsucc])
-      rw [pow_succ, ih, hγ, mul_assoc, ← mul_assoc (fieldActor σ (φ ^ n)), mulAut_mul_conj,
+      rw [pow_succ, ih, hγ, mul_assoc, ← mul_assoc (fieldActor σ (φ ^ n)), aut_mul_conj,
         ← mul_assoc, ← mul_assoc, ← map_mul, hxx, mul_assoc, ← fieldActor_mul, ← pow_succ]
   have hγ2f : γ ^ (2 * f) = 1 := by
     rw [hγn, hφ2f, fieldActor_one, mul_one]

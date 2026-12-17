@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2Even
 public import CFSG.Quasithin.Background.F7TwoInvG2Root
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2LeviA2
 public import CFSG.LocalAnalysis.EvenBN.G2.Torus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,11 +23,6 @@ section Aux
 set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [CharP K 2]
-
-private theorem commutatorElement_mem_subgp {G : Type*} [Group G] (H : Subgroup G) {x y : G}
-    (hx : x ∈ H) (hy : y ∈ H) : ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
 
 private theorem comm_rootElt_a_b (s t : K) :
     ⁅rootElt K g2a s, rootElt K g2b t⁆ = rootElt K g2c (s * t) :=
@@ -83,7 +79,7 @@ private theorem rootElt_mul_mem_of_comm {H : Subgroup ↥(adjointGroup .G2 K)}
     {s t : K} (hs : rootElt K α s ∈ H) (ht : rootElt K β t ∈ H) :
     rootElt K γ (s * t) ∈ H := by
   rw [← hc]
-  exact commutatorElement_mem_subgp H hs ht
+  exact commutator_mem_of_mem H hs ht
 
 private def LongParam (H : Subgroup ↥(adjointGroup .G2 K)) (t : K) : Prop :=
   rootElt K g2a t ∈ H ∧ rootElt K (-g2a) t ∈ H ∧ rootElt K g2b t ∈ H ∧
@@ -247,24 +243,6 @@ private theorem rootElt_u_one_add_mem {H : Subgroup ↥(adjointGroup .G2 K)}
       (rootElt K g2v 1), rootElt_mul_self, one_mul]
   rwa [e3] at h2
 
-private theorem exists_ne_zero_one_of_four_le_card [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ s : K, s ≠ 0 ∧ s ≠ 1 := by
-  classical
-  by_contra h
-  have h' : ∀ s : K, s = 0 ∨ s = 1 := fun s => by
-    by_cases h0 : s = 0
-    · exact Or.inl h0
-    · by_cases h1 : s = 1
-      · exact Or.inr h1
-      · exact absurd ⟨s, h0, h1⟩ h
-  have hfin := Fintype.ofFinite K
-  have h2 : Nat.card K ≤ 2 := by
-    rw [Nat.card_eq_fintype_card]
-    calc Fintype.card K ≤ Finset.card ({0, 1} : Finset K) :=
-          Finset.card_le_card fun x _ => by simpa using h' x
-      _ ≤ 2 := Finset.card_le_two
-  omega
-
 private theorem hasRoot_u [Finite K] (hK : 4 ≤ Nat.card K) {H : Subgroup ↥(adjointGroup .G2 K)}
     (hT : ∀ t : Kˣ, torusA K t ∈ H) (huv : rootElt K g2u 1 * rootElt K g2v 1 ∈ H) :
     HasRoot K H g2u := by
@@ -291,10 +269,6 @@ private theorem hasRoot_g2r {H : Subgroup ↥(adjointGroup .G2 K)} (ha : HasRoot
     (ha' : HasRoot K H (-g2a)) (hu : HasRoot K H g2u) : HasRoot K H g2r := by
   have h := hasRoot_reflect isRoot_g2a isRoot_g2u ha ha' hu
   rwa [rootReflection_g2a_g2u] at h
-
-private theorem rootReflection_g2b_g2v_eq : rootReflection g2b • g2v = -g2r := by
-  rw [rootReflection_smul isRoot_g2b]
-  exact List.ofFn_injective (by decide +kernel)
 
 private theorem hasRoot_neg_g2r {H : Subgroup ↥(adjointGroup .G2 K)} (hb : HasRoot K H g2b)
     (hb' : HasRoot K H (-g2b)) (hT : ∀ t : Kˣ, torusA K t ∈ H) (hv : rootElt K g2v 1 ∈ H) :
@@ -413,7 +387,7 @@ private theorem rootElt_c_mem_closure (w : K) :
   have h : ⁅rootElt K g2a 1, rootElt K g2b 1⁆ = rootElt K g2c 1 := by
     rw [comm_rootElt_a_b, mul_one]
   rw [← h]
-  exact commutatorElement_mem_subgp _ (Subgroup.subset_closure (by simp))
+  exact commutator_mem_of_mem _ (Subgroup.subset_closure (by simp))
     (Subgroup.subset_closure (by simp))
 
 end Aux

@@ -8,6 +8,11 @@ import CFSG.Goldschmidt.Steps.Sec87c
 import CFSG.Goldschmidt.Steps.PropHSetup
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,30 +22,10 @@ open CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {A : Subgroup G}
 
-theorem inf_center_ne_bot' {T U : Subgroup G} (hT : IsPGroup 2 T) (hUT : U ≤ T)
-    (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem oddCoreOf_top_eq_bot (hset : GoldSetting G S A) : oddCoreOf (⊤ : Subgroup G) = ⊥ := by
   have := hset.isSimpleGroup
   have hN : (oddCoreOf (⊤ : Subgroup G)).Normal :=
-    Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_oddCoreOf ⊤))
+    Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (Completion.le_normalizer_oddCoreOf ⊤))
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (oddCoreOf (⊤ : Subgroup G)) with h | h
   · exact h
   · exfalso
@@ -136,7 +121,7 @@ theorem eq_omega1_center (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
       simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) u).mp huS
     have hw2 : (n⁻¹ * u * n) ^ 2 = 1 := by simpa using conj_sq_eq_one (g := n⁻¹) hu2
     have hwA : n⁻¹ * u * n ∉ A := fun h => huA (by
-      have := conj_mem (hNA hn) h
+      have := conj_mem_of_norm (hNA hn) h
       simpa [mul_assoc] using this)
     exact hC1 u huS _ hwS hu2 hw2 (Subgroup.mem_centralizer_iff.mp huZ _ hwS).symm huA hwA
   have hfixC : ∀ m ∈ Subgroup.normalizer ((S : Subgroup G) : Set G),
@@ -146,7 +131,7 @@ theorem eq_omega1_center (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   obtain ⟨x, hxS, hxaA, hxa⟩ := exists_mem_normalizer_sylow hset h4 ha ha1
   have hxA : x⁻¹ ∈ Subgroup.normalizer (A : Set G) := Subgroup.inv_mem _ (hNA hxS)
   have hxC : x⁻¹ ∉ Subgroup.centralizer (A : Set G) := fun h => hxa (by
-    have := conj_eq_of_mem_centralizer h ha
+    have := pg1_cen_le h ha
     simpa using this)
   have hσ : ∀ c ∈ A, c ≠ 1 → x⁻¹ * (x⁻¹ * c * x) * x = c * (x⁻¹ * c * x) := fun c hc hc1 => by
     simpa using (conj_conj_eq_mul hset h4 hxA hxC hc hc1).2
@@ -156,8 +141,8 @@ theorem eq_omega1_center (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   obtain ⟨c₀, hc₀A, hc₀⟩ : ∃ c₀ ∈ A, ex * (x⁻¹ * c₀ * x) = c₀ := by
     by_cases hex1 : ex = 1
     · exact ⟨1, A.one_mem, by rw [hex1]; group⟩
-    · refine ⟨x⁻¹ * ex * x, by simpa using conj_mem hxA hexA, ?_⟩
-      rw [hσ ex hexA hex1, ← mul_assoc, mul_self_eq_one hset.elem hexA, one_mul]
+    · refine ⟨x⁻¹ * ex * x, by simpa using conj_mem_of_norm hxA hexA, ?_⟩
+      rw [hσ ex hexA hex1, ← mul_assoc, Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hexA, one_mul]
   set x₀ := u * c₀ with hx₀
   have hfixx : x⁻¹ * x₀ * x = x₀ := by
     rw [hx₀, show x⁻¹ * (u * c₀) * x = (x⁻¹ * u * x) * (x⁻¹ * c₀ * x) by group, hxux,
@@ -175,10 +160,10 @@ theorem eq_omega1_center (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
       _ = x₀ := by rw [hx₀]; group
   have hfixN : ∀ n ∈ Subgroup.normalizer ((S : Subgroup G) : Set G), n⁻¹ * x₀ * n = x₀ := by
     intro n hn
-    have hnaA : n⁻¹ * a * n ∈ A := by simpa using conj_mem (Subgroup.inv_mem _ (hNA hn)) ha
-    rcases mem_four hset.elem h4 ha hxaA hnaA ha1 (by simpa using conj_ne_one (n := x⁻¹) ha1)
+    have hnaA : n⁻¹ * a * n ∈ A := by simpa using conj_mem_of_norm (Subgroup.inv_mem _ (hNA hn)) ha
+    rcases LocalAnalysis.WeakClosure81.Asch1413.a1413SpEndLift_mem_four hset.elem h4 ha hxaA hnaA ha1 (by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1)
       (Ne.symm hxa) with h | h | h | h
-    · exact absurd h (by simpa using conj_ne_one (n := n⁻¹) ha1)
+    · exact absurd h (by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := n⁻¹) ha1)
     · exact hfixm n hn h
     · have hm := hfixm (n * x⁻¹) (Subgroup.mul_mem _ hn (Subgroup.inv_mem _ hxS)) (by
         calc (n * x⁻¹)⁻¹ * a * (n * x⁻¹) = x * (n⁻¹ * a * n) * x⁻¹ := by group
@@ -201,7 +186,7 @@ theorem eq_omega1_center (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     calc u * c₀ * (u * c₀) = u * (c₀ * u) * c₀ := by group
       _ = u * (u * c₀) * c₀ := by rw [(Subgroup.mem_centralizer_iff.mp (hSA huS) c₀ hc₀A)]
       _ = (u * u) * (c₀ * c₀) := by group
-      _ = 1 := by rw [huu, mul_self_eq_one hset.elem hc₀A, one_mul]
+      _ = 1 := by rw [huu, Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hc₀A, one_mul]
   have hx₀1 : x₀ ≠ 1 := fun h => huA (by
     have : u = c₀⁻¹ := eq_inv_of_mul_eq_one_left h
     rw [this]
@@ -219,7 +204,7 @@ theorem eq_omega1_center (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
       _ = x₀ * g := by rw [h, one_mul]
   have hcen' : x₀ ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr hZ
   have := hset.isSimpleGroup
-  rw [PropHSetup.center_eq_bot hset.nonabelian, Subgroup.mem_bot] at hcen'
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hset.nonabelian, Subgroup.mem_bot] at hcen'
   exact hx₀1 hcen'
 
 end CFSG.Goldschmidt.Sec8

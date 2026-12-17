@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327T.Item7Basic
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem false_of_pGroup_plane {Q : Type} [Group Q] [Finite Q] {p : ℕ} [Fact p.
     rw [hc] at this
     omega
   obtain ⟨x, hxN, hxH⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hHtop)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hHtop)
   set y : Q := (x : Q) with hy
   have hyP : y ∈ (P : Subgroup Q) := x.2
   have hyE : y ∉ Ē := fun h => hxH h

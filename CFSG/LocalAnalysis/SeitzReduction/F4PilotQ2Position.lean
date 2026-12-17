@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionAut
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTU
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionCore
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,18 +26,6 @@ open scoped commutatorElement
 section PerfectCore
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_mul_eq_right_of_commute {a₁ a₂ d₁ d₂ : G} (h12 : Commute a₁ a₂)
-    (h11 : Commute a₁ d₁) (h1₂ : Commute a₁ d₂) (h21 : Commute a₂ d₁) (h22 : Commute a₂ d₂) :
-    ⁅a₁ * d₁, a₂ * d₂⁆ = ⁅d₁, d₂⁆ := by
-  have hX : Commute a₁ (d₁ * a₂ * d₂ * d₁⁻¹) :=
-    ((h11.mul_right h12).mul_right h1₂).mul_right h11.inv_right
-  have hY : Commute a₂ (d₂ * d₁⁻¹ * d₂⁻¹) := (h22.mul_right h21.inv_right).mul_right h22.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a₁ * d₁ * (a₂ * d₂) * (a₁ * d₁)⁻¹ * (a₂ * d₂)⁻¹
-      = (a₁ * (d₁ * a₂ * d₂ * d₁⁻¹) * a₁⁻¹) * d₂⁻¹ * a₂⁻¹ := by group
-    _ = d₁ * (a₂ * (d₂ * d₁⁻¹ * d₂⁻¹) * a₂⁻¹) := by rw [hX.eq, mul_inv_cancel_right]; group
-    _ = d₁ * d₂ * d₁⁻¹ * d₂⁻¹ := by rw [hY.eq, mul_inv_cancel_right]; group
 
 theorem perfectCore_sup_eq_of_le_centralizer [Finite G] {A D : Subgroup G}
     (hA : A ≤ centralizer (A : Set G)) (hAD : A ≤ centralizer (D : Set G)) (hD : ⁅D, D⁆ = D) :
@@ -69,12 +61,6 @@ theorem nonempty_perfectCore_centralizer_map_mulAut [Finite G] (α : MulAut G) (
       perfectCore (centralizer (H : Set G))) := by
   rw [perfectCore_centralizer_map_mulAut]
   exact ⟨((perfectCore (centralizer (H : Set G))).equivMapOfInjective _ α.injective).symm⟩
-
-theorem exists_le_map_eq_of_le_map (α : MulAut G) {H Y : Subgroup G}
-    (hY : Y ≤ H.map α.toMonoidHom) : ∃ Y' : Subgroup G, Y' ≤ H ∧ Y'.map α.toMonoidHom = Y := by
-  refine ⟨Y.comap α.toMonoidHom, fun y hy => ?_, map_comap_eq_self_of_surjective α.surjective Y⟩
-  obtain ⟨h, hh, hhy⟩ := hY (show α y ∈ Y from hy)
-  rwa [← α.injective hhy]
 
 theorem isCyclic_map_mulAut (α : MulAut G) {Y : Subgroup G} (hY : IsCyclic Y) :
     IsCyclic (Y.map α.toMonoidHom) :=
@@ -129,7 +115,7 @@ theorem nonempty_perfectCore_centralizer_of_le_rootSL2 [Finite K] [CharP K 2]
     exact ⟨e2.symm⟩
   have hcomp : ∀ a b : MulAut (adjointGroup .F4 K), (a * b).toMonoidHom =
       a.toMonoidHom.comp b.toMonoidHom := fun a b => MonoidHom.ext fun x => rfl
-  rcases iform_self_eq_two_or_four hγ with hs | hl
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ with hs | hl
   · obtain ⟨w, hw⟩ := exists_smul_eq_rootS hγ hs
     have : CharP K ReeTag.F4.prime := ‹CharP K 2›
     refine step ((graphAutF4 K)⁻¹ * MulAut.conj (weylRepC K w)) ?_
@@ -355,7 +341,7 @@ theorem commutator_centralizer_zT_two [Finite K] [CharP K 2] (hK : Nat.card K = 
       rintro _ ⟨β, hβ, c, rfl⟩
       obtain ⟨p, hp, hpβ⟩ := C3Roots_mem_f4ParabolicOne β hβ
       obtain rfl := List.ofFn_injective hpβ
-      rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+      rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
       · rw [pinnedX_zero]
         exact one_mem _
       · exact ⟨_, hgen p hp, rfl⟩
@@ -384,8 +370,8 @@ section Skeleton
 variable {G : Type} [Group G] {L : Subgroup G}
 
 @[expose] def conjugateEquivSelf (L : Subgroup G) (x : G) : CFSG.conjugate L x ≃* L where
-  toFun u := ⟨x * u * x⁻¹, SeitzQ2.mem_conjugate_iff_conj_mem.1 u.2⟩
-  invFun l := ⟨x⁻¹ * l * x, SeitzQ2.mem_conjugate_iff_conj_mem.2 (by
+  toFun u := ⟨x * u * x⁻¹, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 u.2⟩
+  invFun l := ⟨x⁻¹ * l * x, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (by
     have e : x * (x⁻¹ * (l : G) * x) * x⁻¹ = l := by group
     rw [e]
     exact l.2)⟩
@@ -529,7 +515,7 @@ theorem exists_le_centralizer_perfectCore_of_twoSided (hset : StandardSetting G 
     intro m hm
     rw [hφ'rep, hy]
     have hm' : l⁻¹ * m * l ∈ CFSG.conjugate L x := by
-      rw [SeitzQ2.mem_conjugate_iff_conj_mem] at hm ⊢
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hm ⊢
       have e' : x * (l⁻¹ * m * l) * x⁻¹ = g₁ * m * g₁⁻¹ := by rw [hg₁def]; group
       rw [e']
       exact hm
@@ -595,7 +581,7 @@ theorem not_normal_map_oddCore_of_twoSided (hset : StandardSetting G L)
     hOut e htC ht hzL hzLx hxt hz1 hzU hzU' hact rep hF2 Q M hF3 hQ hMN hQM hM hJ hF56 hXodd hXJ
   set DG := (DC.map e.symm.toMonoidHom).map L.subtype with hDG
   have hDGL : DG ≤ L := map_subtype_le _
-  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_of_mem_centralizer htC)
+  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_singleton_of_mem htC)
   have hyD : (e.symm (rep k) : G) ∈ DG := ⟨e.symm (rep k), ⟨rep k, hrepD k, rfl⟩, rfl⟩
   have hy1 : (e.symm (rep k) : G) ≠ 1 := by
     intro h

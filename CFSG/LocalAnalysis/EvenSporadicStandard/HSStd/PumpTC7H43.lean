@@ -8,10 +8,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Odd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Skel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Word
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7H43Res
-public import Certificates.Certificate27268
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1CheckSpecG
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1LModel
 public import CFSG.RankThree.PartOne.KS.OrbitCert
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.HSStd.PumpH43Glue
+import Certificates.Kernel.P1L43.Runs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -134,11 +137,6 @@ theorem mem_P43_of_pow_three {z : Equiv.Perm (Fin 80)}
 
 end Groups
 
-theorem getElem!_map_toArray {α β : Type*} [Inhabited β] (f : α → β) (L : List α) {k : ℕ}
-    (hk : k < L.length) : (L.map f).toArray[k]! = f L[k] := by
-  have hlen : k < (L.map f).toArray.size := by simpa using hk
-  rw [getElem!_pos _ k hlen, List.getElem_toArray, List.getElem_map]
-
 theorem permsA_map_natArr (L : List Table) :
     permsA 80 (L.map natArr).toArray = tp 80 '' {x | x ∈ L.toArray} := by
   ext g
@@ -146,18 +144,13 @@ theorem permsA_map_natArr (L : List Table) :
   constructor
   · rintro ⟨k, hk, rfl⟩
     have hk' : k < L.length := by simpa using hk
-    exact ⟨L[k], by simp, by rw [getElem!_map_toArray natArr L hk']⟩
+    exact ⟨L[k], by simp, by rw [getElem!_toArray_map natArr L hk']⟩
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem (by simpa using hx : x ∈ L)
-    exact ⟨k, by simpa using hk, by rw [getElem!_map_toArray natArr L hk]⟩
-
-theorem keys43_lt : ∀ p ∈ keys43, p < 80 := by decide
+    exact ⟨k, by simpa using hk, by rw [getElem!_toArray_map natArr L hk]⟩
 
 section Rows
 
-
-theorem l43_runFacts : ∀ R ∈ l43Runs, RunFacts pi.range R :=
-  Certificates.certificate22242.2.1
 
 theorem closure_gsP : Subgroup.closure (permsA 80 gsP) = P43 := by
   have hsz : gsP.size = pgTbls.size := by simp [gsP]
@@ -190,7 +183,7 @@ theorem cover43 : ∀ τ ∈ R43, orderOf τ = 2 →
   have key : ∀ R ∈ l43Runs, l43Model.T α ∈ pi.range ⊔ zpowers (tp 80 R.u) →
       ∃ j < rows43.length, ∃ c ∈ R43, l43Model.T α = c * repP j * c⁻¹ := by
     intro R hR hmem
-    have hRF := l43_runFacts R hR
+    have hRF := CertificateChecks.KernelP1L43.l43_runFacts R hR
     obtain ⟨r, hr, g, hg, hτg⟩ := hRF.cover _ hmem hτ2
     obtain ⟨j, hj, hjr⟩ := List.mem_iff_getElem.1
       (show r ∈ rows43 from List.mem_flatMap.2 ⟨R, hR, hr⟩)
@@ -200,8 +193,8 @@ theorem cover43 : ∀ τ ∈ R43, orderOf τ = 2 →
   rcases mem_A₀_or_run_of_involution (extra := []) l43_groupData
       (fun _ hu => absurd hu List.not_mem_nil) hτ2 (l43_cos α) with
     h0 | ⟨R', hR', hRu⟩
-  · exact key runuD (by simp [l43Runs]) (mem_sup_left h0)
-  · have hRF := l43_runFacts R' hR'
+  · exact key runuD (by simp [l43Runs]) (Subgroup.mem_sup_left h0)
+  · have hRF := CertificateChecks.KernelP1L43.l43_runFacts R' hR'
     refine key R' hR' ((hRF.memR _).2 (Or.inr ?_))
     have hUinv : (tp 80 R'.u)⁻¹ = tp 80 R'.u := by
       rw [inv_eq_iff_mul_eq_one, ← pow_two, hRF.u2]
@@ -215,7 +208,7 @@ theorem der_lower {r : Row} (hrf : RowFacts pi.range r.row) {pairs : List (List 
   obtain ⟨⟨⟨hgs, hpairs⟩, henum⟩, hsize⟩ := h
   have hgs' : ∀ k < (cgArr r).size, validA 80 (cgArr r)[k]! = true :=
     fun k hk => allLt_spec hgs hk
-  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec keys43_lt (enumOK_of_enumOKL henum)
+  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec CertificateChecks.KernelHSStd.PumpH43.hps (enumOK_of_enumOKL henum)
   set D := P43 ⊓ centralizer ({tp 80 r.row.rep} : Set (Equiv.Perm (Fin 80))) with hD
   have hcl : Subgroup.closure (permsA 80 (cgArr r)) = D := by
     rw [cgArr, permsA_map_natArr]
@@ -229,12 +222,12 @@ theorem der_lower {r : Row} (hrf : RowFacts pi.range r.row) {pairs : List (List 
         commutatorA 80 (wordA 80 (cgArr r) (rawInvs 80 (cgArr r)) pairs[k].1)
           (wordA 80 (cgArr r) (rawInvs 80 (cgArr r)) pairs[k].2) := by
       unfold derComms
-      exact getElem!_map_toArray _ pairs hk'
+      exact getElem!_toArray_map _ pairs hk'
     show permOfArr 80 (derComms r pairs)[k]! ∈ ⁅D, D⁆
     rw [hk2]
     obtain ⟨hx1, hx2⟩ := wordA_mem_closure hgs' pairs[k].1 hp.1
     obtain ⟨hy1, hy2⟩ := wordA_mem_closure hgs' pairs[k].2 hp.2
-    rw [permOfArr_eq_of_rep (rep_commutatorA (validA_of_rep hx1) (validA_of_rep hy1))]
+    rw [permOfArr_eq_of_rep (rep_commutatorA (CFSG.RankThree.Native.F2.validA_of_rep hx1) (CFSG.RankThree.Native.F2.validA_of_rep hy1))]
     rw [hcl] at hx2 hy2
     exact Subgroup.commutator_mem_commutator hx2 hy2
   have h720 : Nat.card ↥(Subgroup.closure (permsA 80 (derComms r pairs))) = 720 := by
@@ -259,7 +252,7 @@ theorem survivor_of_survCheck {r : Row} (hrf : RowFacts pi.range r.row) {ec : Ar
     exact Subgroup.mem_inf.2 ⟨hzP, hzc⟩
   simp only [survCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨henum, hcc⟩, hsize⟩, hall⟩ := h
-  obtain ⟨hmem, -, hval⟩ := enumOK_spec keys43_lt (enumOK_of_enumOKL henum)
+  obtain ⟨hmem, -, hval⟩ := enumOK_spec CertificateChecks.KernelHSStd.PumpH43.hps (enumOK_of_enumOKL henum)
   obtain ⟨i, hi, hiz⟩ := (hmem z).1 hzD
   have hrepi : Rep 80 ec.pts[i]! z := by
     rw [← hiz]
@@ -364,12 +357,12 @@ theorem harrisL43_noD8 {Γ : Type} [Group Γ] [Finite Γ]
   obtain ⟨ρ, hρ, hρR, hPρ⟩ := exists_embedding_p1 N hC e'
   obtain ⟨e2⟩ := hD
   obtain ⟨hC2880, hDder⟩ := card_centralizer_commutator_le e2
-  obtain ⟨hlen, hall⟩ := h43Facts_of_check Certificates.certificate27268
+  obtain ⟨hlen, hall⟩ := h43Facts_of_check CertificateChecks.KernelHSStd.PumpH43.h43OK_true
   refine harris_skeleton P43 R43 R43_le_normalizer ρ hρ hρR hPρ repP rows43.length cover43
     (fun j hj => ?_) ht hC2880 hDder hy3 hy
   have hmem : rows43[j] ∈ rows43 := List.getElem_mem hj
   obtain ⟨R, hR, hrR⟩ := List.mem_flatMap.1 hmem
-  have hrf := (l43_runFacts R hR).row _ hrR
+  have hrf := (CertificateChecks.KernelP1L43.l43_runFacts R hR).row _ hrR
   have hcase := cases_row hrf (hall _ hmem)
   simpa [repP, hj] using hcase
 

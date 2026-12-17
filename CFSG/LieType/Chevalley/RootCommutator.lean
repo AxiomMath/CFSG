@@ -209,3 +209,29 @@ theorem simply_laced_root_commutator_unit
       _ = pinnedX τ R β d * pinnedX τ R α c := by rw [h0, one_mul]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley.E6GraphLevi
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement Pointwise
+variable {E : Type} [Field E]
+
+end CFSG.LieType.Chevalley.E6GraphLevi
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public lemma _root_.CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.commute_pinnedX_of_not_isRoot_add {K : Type} [Field K] {γ δ : Fin TwistTag.D4.tag.rank → ℤ}
+    (hγ : IsRoot TwistTag.D4.tag γ) (hδ : IsRoot TwistTag.D4.tag δ)
+    (hne : γ ≠ δ) (hne' : γ ≠ -δ) (h : ¬ IsRoot TwistTag.D4.tag (γ + δ)) (c d : K) :
+    Commute (pinnedX TwistTag.D4.tag K γ c) (pinnedX TwistTag.D4.tag K δ d) :=
+  (simply_laced_root_commutator_unit TwistTag.D4.tag (Or.inl rfl) hγ hδ hne hne').2 h K
+    (pinnedX TwistTag.D4.tag K γ c) (Subgroup.subset_closure ⟨c, rfl⟩)
+    (pinnedX TwistTag.D4.tag K δ d) (Subgroup.subset_closure ⟨d, rfl⟩)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive

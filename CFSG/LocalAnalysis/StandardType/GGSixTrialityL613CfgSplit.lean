@@ -17,10 +17,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 section Comb
 
-theorem zmod3_eq_one_or_two (z : ZMod 3) (hz : z ≠ 0) : z = 1 ∨ z = 2 := by
-  revert z
-  decide
-
 theorem exists_other_pair : ∀ a b : Fin 4, a ≠ b →
     ∃ c d : Fin 4, c ≠ d ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by
   decide
@@ -146,14 +142,6 @@ theorem exists_supp_two_or_three {Dbar : AddSubgroup (Fin 4 → ZMod 3)}
 end Comb
 
 section Split
-
-theorem frame_pow_three {H : Type*} [Group H] (ι₁ : Multiplicative (Fin 4 → ZMod 3) →* H)
-    (s : Fin 4 → ZMod 3) : ι₁ (ofAdd s) ^ 3 = 1 := by
-  rw [← map_pow, ← ofAdd_nsmul]
-  have h : (3 • s : Fin 4 → ZMod 3) = 0 := by
-    funext i
-    rw [Pi.smul_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul, Pi.zero_apply]
-  rw [h, ofAdd_zero, map_one]
 
 theorem frame_comm {H : Type*} [Group H] (ι₁ : Multiplicative (Fin 4 → ZMod 3) →* H)
     (s t : Fin 4 → ZMod 3) : ι₁ (ofAdd s) * ι₁ (ofAdd t) = ι₁ (ofAdd t) * ι₁ (ofAdd s) := by

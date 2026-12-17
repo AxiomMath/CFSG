@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Setup
 import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 import CFSG.LocalAnalysis.ComponentInitial.SmallGroupFacts
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_sub_one_le_localRank_of_central_cover {K : Type} [Group K] [Finite 
     (h2q : ∀ i, 2 * q ∣ Nat.card (T i)) : Fintype.card I - 1 ≤ localRank q K := by
   classical
   let Kp : I → Subgroup K := fun i => (coordSubgroup T i).comap ψ
-  have hKpn : ∀ i, (Kp i).Normal := fun i => (normal_coordSubgroup T i).comap ψ
+  have hKpn : ∀ i, (Kp i).Normal := fun i => (CoprimeSemisimpleOrbit.coordSubgroup_normal T i).comap ψ
   let g : ∀ i, ↥(Kp i) →* T i := fun i => (Pi.evalMonoidHom T i).comp (ψ.comp (Kp i).subtype)
   have hg_ker : ∀ i (x : Kp i), g i x = 1 → ψ x = 1 := by
     intro i x hx
@@ -200,21 +201,6 @@ theorem isPerfect_pi {I : Type*} [Finite I] {T : I → Type*} [∀ i, Group (T i
     exact (h i).commutator_eq_top
   simp only [htop']
 
-theorem exists_odd_prime_dvd_card_of_nonabelian_simple {S₀ : Type*} [Group S₀] [Finite S₀]
-    [IsSimpleGroup S₀] (hnab : ∃ a b : S₀, a * b ≠ b * a) :
-    ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ q ∣ Nat.card S₀ := by
-  by_contra hno
-  push Not at hno
-  have hsolv : Group.IsSolvable S₀ := by
-    refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
-    have hsub : (Nat.card S₀).primeFactors ⊆ {2} := fun p hp => by
-      have hp' := Nat.mem_primeFactors.mp hp
-      by_contra hne
-      exact hno p hp'.1 (by simpa using hne) hp'.2.1
-    exact (Finset.card_le_card hsub).trans (by simp)
-  obtain ⟨a, b, hab⟩ := hnab
-  exact hab (CFSG.LocalAnalysis.ComponentInitial.solvable_simple_abelian hsolv a b)
-
 theorem natCard_eq_of_conjNormal_coord {Γ : Type*} [Group Γ] {S : Subgroup Γ} [S.Normal]
     {I : Type} [DecidableEq I] {T : I → Type} [∀ i, Group (T i)] (φ : S ≃* ∀ i, T i)
     {i j : I} (g : Γ)
@@ -264,7 +250,7 @@ theorem cyclic_semisimple_section_orbit_bound_of
   obtain ⟨J, _, _, πJ, Kj, hπJ, hKjn, hKjperf, hKjS, hCnil, hCodd, hrank⟩ :=
     exists_odd_kernel_section hm H π hπ S hSperf hΓS
   obtain ⟨i₀⟩ := ‹Nonempty I›
-  obtain ⟨q, hq, hq2, hqdvd⟩ := exists_odd_prime_dvd_card_of_nonabelian_simple (hnonab i₀)
+  obtain ⟨q, hq, hq2, hqdvd⟩ := exists_odd_prime_dvd_card (hnonab i₀)
   have hcard : ∀ j, Nat.card (T i₀) = Nat.card (T j) := by
     intro j
     obtain ⟨n, hn⟩ := htrans i₀ j

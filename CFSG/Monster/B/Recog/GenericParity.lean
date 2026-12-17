@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -59,22 +60,13 @@ theorem card_modEq_card_fixedBy {G α : Type*} [Group G] [MulAction G α] [Finit
   have := h2.card_modEq_card_fixedPoints α
   rwa [hfix] at this
 
-theorem card_carrier_conjClasses {G : Type*} [Group G] [Finite G] (x : G) :
-    Nat.card (ConjClasses.mk x).carrier = (Subgroup.centralizer {x}).index := by
-  rw [← ConjAct.orbit_eq_carrier_conjClasses, Nat.card_coe_set_eq, ← MulAction.index_stabilizer]
-  have h₁ := Subgroup.card_mul_index (MulAction.stabilizer (ConjAct G) x)
-  have h₂ := Subgroup.card_mul_index (Subgroup.centralizer {x})
-  rw [← Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_congr ConjAct.ofConjAct.toEquiv, ← h₂] at h₁
-  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h₁
-
 theorem card_conj_commute_modEq_index {G : Type*} [Group G] [Finite G] {d : G} (hd : d ^ 2 = 1)
     (x : G) :
     Nat.card {y : G // IsConj x y ∧ d * y = y * d} ≡ (Subgroup.centralizer {x}).index [MOD 2] := by
   have h := card_modEq_card_fixedBy (α := MulAction.orbit (ConjAct G) x)
     (t := ConjAct.toConjAct d) (by rw [← map_pow, hd, map_one])
   have hO : Nat.card (MulAction.orbit (ConjAct G) x) = (Subgroup.centralizer {x}).index := by
-    rw [← card_carrier_conjClasses, ConjAct.orbit_eq_carrier_conjClasses]
+    rw [← card_conjClass_eq_index, ConjAct.orbit_eq_carrier_conjClasses]
   have hF : Nat.card (MulAction.fixedBy (MulAction.orbit (ConjAct G) x) (ConjAct.toConjAct d)) =
       Nat.card {y : G // IsConj x y ∧ d * y = y * d} := by
     refine Nat.card_congr
@@ -139,7 +131,7 @@ theorem odd_card_conjClass_iff {G : Type*} [Group G] [Finite G] (S : Sylow 2 G) 
     Odd (Nat.card (ConjClasses.mk x).carrier) ↔
       ∃ g : G, g * x * g⁻¹ ∈ (S : Subgroup G) ⊓ Subgroup.centralizer (S : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [card_carrier_conjClasses, ← not_dvd_index_centralizer_iff S hx, ← even_iff_two_dvd,
+  rw [card_conjClass_eq_index, ← not_dvd_index_centralizer_iff S hx, ← even_iff_two_dvd,
     Nat.not_even_iff_odd]
 
 end CFSG.Monster.B.Recog

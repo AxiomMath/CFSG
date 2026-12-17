@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.Uniqueness.SU.SU13TB3Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -18,7 +21,7 @@ theorem W_inf_centralizer_leF (e : Elts G z) (f : FPart z e) :
   have hxX : x ∈ centralizer ({e.s₁} : Set G) := oc_le _ hxW
   have hxXH : x ∈ centralizer ({e.s₁} : Set G) ⊓ centralizer ({z} : Set G) := mem_inf.mpr ⟨hxX, hxz⟩
   rw [f.cent] at hxXH
-  obtain ⟨p, hp, a, ha, rfl⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := f.F)
+  obtain ⟨p, hp, a, ha, rfl⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := f.F)
     (fun p hp a ha => zpowers_comm_of_mem_centralizer
       (mem_centralizer_singleton_iff.mpr (f.F_s₁ a ha)) hp) hxXH
   have hpW : p ∈ oc (centralizer ({e.s₁} : Set G)) := by
@@ -117,8 +120,8 @@ theorem card_WF (hz : orderOf z = 2) (e : Elts G z) (f : FPart z e) :
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
   have ht1 : e.t ≠ 1 := by
     intro h; have := e.t_ord; rw [h, orderOf_one] at this; exact absurd this (by norm_num)
-  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two e.t_ord
-  have hz_sq : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf e.t_ord
+  have hz_sq : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hcomm : Commute e.t z := e.t_comm
   let T : Subgroup G := CFSG.GorensteinWalter.kleinFourOfCommutingInvolutions e.t z ht_sq hz_sq hcomm
   have hTk : IsKleinFour T :=
@@ -221,7 +224,7 @@ theorem sup_invariantF (hz : orderOf z = 2) (e : Elts G z) (f : FPart z e) {p : 
   set W := oc (centralizer ({e.s₁} : Set G)) with hW
   intro g hg u hu
   have hgX := F_le_centralizerF e f hg
-  obtain ⟨c, hc, v, hv, rfl⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := V)
+  obtain ⟨c, hc, v, hv, rfl⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := V)
     (fun a ha b hb => zpowers_comm_of_mem_centralizer (oc_le _ (hVW hb)) ha) hu
   have hKW : V.map (MulAut.conj g).toMonoidHom ≤ W := by
     rintro _ ⟨x, hx, rfl⟩
@@ -240,7 +243,7 @@ theorem sup_invariantF (hz : orderOf z = 2) (e : Elts G z) (f : FPart z e) {p : 
       _ = c * ((w * v' * w⁻¹ * v'⁻¹) * v') := by rw [hgc, hgv]
       _ = (c * (w * v' * w⁻¹ * v'⁻¹)) * v' := by group
   rw [heq]
-  exact mul_mem (mem_sup_left (mul_mem hc hcomm)) (mem_sup_right hv')
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem hc hcomm)) (Subgroup.mem_sup_right hv')
 
 theorem U_le_PF (hz : orderOf z = 2) (e : Elts G z) (f : FPart z e) {U : Subgroup G}
     (hUW : U ≤ oc (centralizer ({e.s₁} : Set G)))

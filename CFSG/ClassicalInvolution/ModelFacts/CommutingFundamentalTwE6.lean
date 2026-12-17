@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairF4
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTwE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTwE6Cent
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTwE6Comm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,18 +21,6 @@ variable {p e : ℕ} [Fact p.Prime]
 section Group
 
 variable {G : Type*} [Group G]
-
-private theorem conj_mul_conj_eq (g x c : G) (hx : x * (g⁻¹ * c * g) = (g⁻¹ * c * g) * x) :
-    (g * x)⁻¹ * c * (g * x) = g⁻¹ * c * g := by
-  calc (g * x)⁻¹ * c * (g * x) = x⁻¹ * ((g⁻¹ * c * g) * x) := by group
-    _ = x⁻¹ * (x * (g⁻¹ * c * g)) := by rw [hx]
-    _ = g⁻¹ * c * g := by group
-
-private theorem conj_triple_eq (g y x : G) :
-    g * (y * x * y⁻¹) * g⁻¹ = g * y * x * (g * y)⁻¹ := by group
-
-private theorem conj_mul_mul_eq (g c₁ c₂ : G) :
-    g⁻¹ * (c₁ * c₂) * g = (g⁻¹ * c₁ * g) * (g⁻¹ * c₂ * g) := by group
 
 end Group
 
@@ -60,7 +49,7 @@ theorem rankOneRoot_le_of_signs_twistedE6 (hp2 : p ≠ 2) (he : 1 ≤ e) (h4 : 4
           Subgroup.centralizer ({cs i} : Set (twistedE6Group p e)) := by
     intro i x δ hδ hχ hx
     refine map_conj_le_centralizer fun r hr => ?_
-    have hu : (g * x)⁻¹ * cs i * (g * x) = g⁻¹ * cs i * g := conj_mul_conj_eq g x (cs i) hx
+    have hu : (g * x)⁻¹ * cs i * (g * x) = g⁻¹ * cs i * g := conj_mul_conj_eq3 g x (cs i) hx
     rw [hu]
     exact twistedE6_commute_of_phi_sign he h4 (hcs i) hδ hχ r hr
   have hmemF : ∀ (x : twistedE6Group p e) (δ : Fin (Tag.rank .F4) → ℤ), IsRoot .F4 δ →
@@ -121,7 +110,7 @@ theorem rankOneRoot_le_of_signs_twistedE6 (hp2 : p ≠ 2) (he : 1 ≤ e) (h4 : 4
         (Subgroup.mem_sup_left hxX))
       show g * (yA * xB * yA⁻¹) * g⁻¹ ∈ H
       have e' : g * (yA * xB * yA⁻¹) * g⁻¹ = (MulAut.conj (g * yA)).toMonoidHom xB :=
-        conj_triple_eq g yA xB
+        conj_id_two g yA xB
       rw [e']
       exact h3
     have key := xPair_mem_of_commutator (frobQ p e) hθ ha hb hρb hρa hab hγ hX hγN hconj
@@ -187,7 +176,7 @@ theorem twistedE6_commutingGeneration (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     · exact e₂'
     · show twistedE6Phi p e (AlgebraicClosure (GaloisField p (2 * e))) (g⁻¹ * (c₁ * c₂) * g) =
         rootDiagUnit TwistTag.E6.tag (fun l => (b₁ * b₂) (orbitMap l))
-      rw [conj_mul_mul_eq g c₁ c₂, map_mul, e₁', e₂', ← rootDiagUnit_mul]
+      rw [conj_mul_distrib g c₁ c₂, map_mul, e₁', e₂', ← rootDiagUnit_mul]
       rfl
   have htri : ∀ γ : Fin (Tag.rank .F4) → ℤ, ∃ i : Fin 3, rootChar (bs i) γ = 1 := by
     intro γ

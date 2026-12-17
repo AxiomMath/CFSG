@@ -6,6 +6,8 @@ public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.Quasithin.H13.NQCatLieCartan
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
 public import CFSG.Quasithin.Vol2.Ch7Sec77Inputs
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -123,15 +125,6 @@ theorem card_le_of_le_centralizer_graphFixedPosUnipotent
 
 end Center
 
-theorem isCyclic_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) :
-    IsCyclic G := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  rcases (by omega : Nat.card G = 1 ∨ Nat.card G = 2) with h1 | h2
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact isCyclic_of_subsingleton
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card h2
-
 theorem isCyclic_center_sylow_of_triality_two :
     ∀ (X : Type) [Group X] [Finite X], ChevalleyExceptionalModel X .trialityD4 2 1 →
       ∀ T : Sylow 2 X, IsCyclic (Subgroup.center ↥(T : Subgroup X)) := by
@@ -154,14 +147,14 @@ theorem isCyclic_center_sylow_of_triality_two :
     rw [hPU, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hUC]
   have hU₀ := isSylowTwoOf_subgroupOf_top hUsyl
   have hT' : IsSylowTwoOf ((T : Subgroup X).map e.toMonoidHom) ⊤ :=
-    LieCartan.isSylowTwoOf_top_map_equiv e (isSylowTwoOf_top_of_sylow T)
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e (L32A.C.SkPf.isSylowTwoOf_sylow T)
   obtain ⟨g, -, hg⟩ := hU₀.exists_conj hT'
   let φ : ↥(T : Subgroup X) ≃* ↥(U.subgroupOf C) :=
     (((T : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hg)).trans
       ((U.subgroupOf C).equivMapOfInjective (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective).symm
-  apply isCyclic_of_card_le_two
+  apply isCyclic_of_natCard_le_two
   rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
   set Z := ((Subgroup.center ↥(U.subgroupOf C)).map (U.subgroupOf C).subtype).map C.subtype
     with hZ

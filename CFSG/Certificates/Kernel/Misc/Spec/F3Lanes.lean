@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
 public import CFSG.Certificates.Kernel.Misc.Spec.Words
 public import CFSG.Certificates.Kernel.Misc.Spec.ArrMat
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -135,11 +138,6 @@ theorem and_top {y k : ℕ} (hy : y < 2 * 2 ^ k) :
     by_cases h : 2 ^ k ≤ y <;> simp [h]
   · by_cases h : 2 ^ k ≤ y <;> simp [h, hj]
 
-theorem or_top {a k : ℕ} (ha : a < 2 ^ k) : a ||| 2 ^ k = a + 2 ^ k := by
-  have h := Nat.two_pow_add_eq_or_of_lt ha 1
-  rw [Nat.mul_one] at h
-  rw [Nat.or_comm, ← h, Nat.add_comm]
-
 theorem csub_lanes {n : ℕ} {f : ℕ → ℕ} {c : ℕ} (hf : ∀ t < n, f t < 128) (hc : c ≤ 128) :
     CFSG.KC.Ord.csub 8 (lanes n fun _ => 1) (lanes n fun _ => 128) c (lanes n f) =
       lanes n (fun t => if c ≤ f t then f t - c else f t) := by
@@ -253,12 +251,6 @@ theorem lanes_rows (d : ℕ) (f : ℕ → ℕ) : ∀ m, lanes (d * m) f =
     unfold lanes
     rw [Finset.sum_range_add]
 
-theorem div_mod_idx {d i j : ℕ} (hj : j < d) : (d * i + j) / d = i ∧ (d * i + j) % d = j := by
-  have hd : 0 < d := by omega
-  constructor
-  · rw [Nat.add_comm, Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hj, Nat.zero_add]
-  · rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj]
-
 theorem colMask_eq : CFSG.KC.Misc.G24.colMask =
     lanes 144 (fun t => if t % 12 = 0 then 255 else 0) := by
   have h1 : lanes (12 * 12) (fun t => if t % 12 = 0 then 255 else 0) = 255 * repu 96 12 := by
@@ -269,7 +261,7 @@ theorem colMask_eq : CFSG.KC.Misc.G24.colMask =
       rw [e]
       simp
     · intro j hj hj0
-      rw [(div_mod_idx (i := i) (Finset.mem_range.1 hj)).2]
+      rw [(KS.Ord.dm_eq (i := i) (Finset.mem_range.1 hj)).2]
       simp [hj0]
     · intro h0
       exact absurd (Finset.mem_range.2 (by norm_num)) h0
@@ -312,7 +304,7 @@ theorem col_eq {a : ℕ → ℕ} (ha : ∀ t < 144, a t < 256) {k : ℕ} (hk : k
     have e3 : 8 * (12 * i + 0) = 96 * i := by ring
     rw [e2, e3, ite_eq_left rfl, Nat.add_zero]
   · intro j hj hj0
-    rw [(div_mod_idx (i := i) (Finset.mem_range.1 hj)).2]
+    rw [(KS.Ord.dm_eq (i := i) (Finset.mem_range.1 hj)).2]
     simp [hj0]
   · intro h0
     exact absurd (Finset.mem_range.2 (by norm_num)) h0
@@ -372,7 +364,7 @@ theorem mulSum_lanes {a b : ℕ → ℕ} (ha : ∀ t < 144, a t < 256) (hb : ∀
         have h144 : lanes 144 (prodL a b) = lanes (12 * 12) (prodL a b) := rfl
         rw [h144, lanes_rows]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj => ?_
-        obtain ⟨e1, e2⟩ := div_mod_idx (d := 12) (i := i) (Finset.mem_range.1 hj)
+        obtain ⟨e1, e2⟩ := KS.Ord.dm_eq (d := 12) (i := i) (Finset.mem_range.1 hj)
         unfold prodL
         rw [e1, e2, Finset.sum_mul]
 
@@ -435,7 +427,7 @@ theorem canon3_mulF3 {A B : ℕ} (hA : Canon3 A) (hB : Canon3 B) :
     rw [pkMat3_lanes ha, pkMat3_lanes hb]]
   rw [ZMod.natCast_mod]
   unfold prodL
-  obtain ⟨e1, e2⟩ := div_mod_idx (d := 12) (i := i.val) j.isLt
+  obtain ⟨e1, e2⟩ := KS.Ord.dm_eq (d := 12) (i := i.val) j.isLt
   rw [e1, e2, Nat.cast_sum, ← Fin.sum_univ_eq_sum_range
     (fun k => ((a (12 * i.val + k) * b (12 * k + j.val) : ℕ) : ZMod 3)) 12]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -447,12 +439,12 @@ theorem one3_eq : CFSG.KC.Misc.G24.one3 =
     rw [lanes_rows, repu]
     refine Finset.sum_congr rfl fun i hi => ?_
     rw [Finset.sum_eq_single i]
-    · obtain ⟨e1, e2⟩ := div_mod_idx (d := 12) (i := i) (Finset.mem_range.1 hi)
+    · obtain ⟨e1, e2⟩ := KS.Ord.dm_eq (d := 12) (i := i) (Finset.mem_range.1 hi)
       rw [e1, e2, ite_eq_left rfl, Nat.one_mul]
       congr 1
       ring
     · intro j hj hji
-      obtain ⟨e1, e2⟩ := div_mod_idx (d := 12) (i := i) (Finset.mem_range.1 hj)
+      obtain ⟨e1, e2⟩ := KS.Ord.dm_eq (d := 12) (i := i) (Finset.mem_range.1 hj)
       rw [e1, e2, ite_eq_right (Ne.symm hji), Nat.zero_mul]
     · intro h0
       exact absurd hi h0
@@ -473,7 +465,7 @@ theorem canon3_one3 : Canon3 CFSG.KC.Misc.G24.one3 ∧ pkMat3 CFSG.KC.Misc.G24.o
   refine ⟨canon3_iff.2 ⟨_, hp, rfl⟩, ?_⟩
   ext i j
   rw [pkMat3_lanes hp, Matrix.one_apply]
-  obtain ⟨e1, e2⟩ := div_mod_idx (d := 12) (i := i.val) j.isLt
+  obtain ⟨e1, e2⟩ := KS.Ord.dm_eq (d := 12) (i := i.val) j.isLt
   rw [e1, e2]
   by_cases h : i = j
   · subst h
@@ -567,7 +559,7 @@ theorem testBit_packRows3 (rs : List (List ℕ)) (q : ℕ) : ∀ (acc i : ℕ),
 theorem shape12_iff (rs : List (List ℕ)) : CFSG.KC.Misc.G24.shape12 rs = true ↔
     rs.length = 12 ∧ ∀ r ∈ rs, r.length = 12 := by
   unfold CFSG.KC.Misc.G24.shape12
-  rw [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.PK.allLL_iff, lenLLK_eq]
+  rw [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, Sp6.Snd.allLL_eq_true, lenLLK_eq]
   refine and_congr Iff.rfl (forall_congr' fun r => forall_congr' fun _ => ?_)
   rw [Nat.beq_eq, CFSG.KS.PK.lenN_misc_eq]
 
@@ -583,7 +575,7 @@ theorem packRows3_lanes {rs : List (List ℕ)} (hs : CFSG.KC.Misc.G24.shape12 rs
   have hentry : ∀ s < 12, ∀ t < 12, (rs.getD s []).getD t 0 < 256 := by
     intro s hs' t ht
     have h1 := hrow _ (hmem s hs')
-    exact hd _ (hmem s hs') _ (getD_mem_of_lt (by omega))
+    exact hd _ (hmem s hs') _ (getD_mem (by omega))
   have hg : ∀ u < 144, (fun u => (rs.getD (u / 12) []).getD (u % 12) 0) u < 256 := fun u hu =>
     hentry (u / 12) (by omega) (u % 12) (Nat.mod_lt _ (by norm_num))
   refine lanes_ext hg fun u b hb => ?_
@@ -639,11 +631,11 @@ theorem canon3_pack {rs : List (List ℕ)} (hs : CFSG.KC.Misc.G24.shape12 rs = t
     simp
   have ha : ∀ u < 144, (fun u => (rs.getD (u / 12) []).getD (u % 12) 0) u < 3 := by
     intro u hu
-    exact hd _ (hmem _ (by omega)) _ (getD_mem_of_lt (by rw [hrow _ (hmem _ (by omega))]; omega))
+    exact hd _ (hmem _ (by omega)) _ (getD_mem (by rw [hrow _ (hmem _ (by omega))]; omega))
   refine ⟨canon3_iff.2 ⟨_, ha, rfl⟩, ?_⟩
   ext i j
   rw [pkMat3_lanes ha]
-  obtain ⟨e1, e2⟩ := div_mod_idx (d := 12) (i := i.val) j.isLt
+  obtain ⟨e1, e2⟩ := KS.Ord.dm_eq (d := 12) (i := i.val) j.isLt
   simp only [digMat3, Matrix.of_apply, e1, e2]
 
 theorem word3_eval {Lb Lib : List ℕ} {M N : ℕ → Matrix (Fin 12) (Fin 12) (ZMod 3)}

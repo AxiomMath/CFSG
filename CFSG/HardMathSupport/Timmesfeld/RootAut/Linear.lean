@@ -57,11 +57,6 @@ theorem iform_sub_sub_self (c a b : Fin τ.rank → ℤ) :
 theorem iform_self_eq_zero_of_zero : iform (0 : Fin τ.rank → ℤ) 0 = 0 := by
   simp [iform]
 
-theorem eq_zero_of_iform_self_eq_zero {x : Fin τ.rank → ℤ} (h : iform x x = 0) : x = 0 := by
-  by_contra hx
-  have := iform_self_pos hx
-  omega
-
 variable {Ψ : Set (Fin τ.rank → ℤ)} {f : (Fin τ.rank → ℤ) → Fin τ.rank → ℤ}
 
 theorem apply_eq_sum_of_iform (hf : ∀ γ ∈ Ψ, ∀ δ ∈ Ψ, iform (f γ) (f δ) = iform γ δ)
@@ -82,7 +77,7 @@ theorem apply_eq_sum_of_iform (hf : ∀ γ ∈ Ψ, ∀ δ ∈ Ψ, iform (f γ) (
   have h3 : iform (f γ - ∑ β ∈ s, c β • f β) (f γ - ∑ β ∈ s, c β • f β) = 0 := by
     rw [h1, hf γ hγ γ hγ, t1, t2, t3]
     exact h2.symm
-  exact sub_eq_zero.1 (eq_zero_of_iform_self_eq_zero h3)
+  exact sub_eq_zero.1 (StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h3)
 
 theorem eq_add_iff_of_iform (hf : ∀ γ ∈ Ψ, ∀ δ ∈ Ψ, iform (f γ) (f δ) = iform γ δ)
     {a b c : Fin τ.rank → ℤ} (ha : a ∈ Ψ) (hb : b ∈ Ψ) (hc : c ∈ Ψ) :
@@ -94,13 +89,13 @@ theorem eq_add_iff_of_iform (hf : ∀ γ ∈ Ψ, ∀ δ ∈ Ψ, iform (f γ) (f 
   · intro h
     have h0 : iform (c - a - b) (c - a - b) = 0 := by
       rw [← e, h, add_sub_cancel_left, sub_self, iform_self_eq_zero_of_zero]
-    have := eq_zero_of_iform_self_eq_zero h0
+    have := StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h0
     rw [sub_sub, sub_eq_zero] at this
     exact this
   · intro h
     have h0 : iform (f c - f a - f b) (f c - f a - f b) = 0 := by
       rw [e, h, add_sub_cancel_left, sub_self, iform_self_eq_zero_of_zero]
-    have := eq_zero_of_iform_self_eq_zero h0
+    have := StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h0
     rw [sub_sub, sub_eq_zero] at this
     exact this
 

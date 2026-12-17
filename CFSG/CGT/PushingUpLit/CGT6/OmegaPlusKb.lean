@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaPlusDefs
 public import CFSG.CGT.PushingUpLit.CGT6.EmbTight
 public import CFSG.CGT.PushingUpLit.CGT6.EmbSix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,20 +35,15 @@ theorem mem_kStab {G : Subgroup (MulAut V)} {b k : MulAut V} :
   · rintro ⟨⟨hG, hc⟩, hf⟩
     exact ⟨⟨hG, hc.symm⟩, hf⟩
 
-theorem inv_eq_self_of_exp (hV : ∀ v : V, v ^ 2 = 1) (x : V) : x⁻¹ = x := by
-  have := hV x
-  rw [pow_two] at this
-  exact inv_eq_of_mul_eq_one_right this
-
 theorem kStab_mul_inv_mem (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut V)} {b k : MulAut V}
     (hb : b ^ 2 = 1) (hk : k ∈ kStab G b) (v : V) :
     k v * v⁻¹ ∈ fixV (Subgroup.zpowers b) := by
-  rw [mem_fixV_zpowers_iff]
+  rw [Quasithin.mem_fixV_zpowers_iff_apply]
   obtain ⟨⟨-, hkb⟩, hkf⟩ := mem_kStab.mp hk
   have hw : b (b v * v⁻¹) = b v * v⁻¹ := by
     rw [map_mul, map_inv, sq_apply_eq hb, ← inv_eq_self_of_exp hV (b v * v⁻¹), mul_inv_rev, inv_inv,
       mul_comm]
-  have hkw := hkf _ ((mem_fixV_zpowers_iff).mpr hw)
+  have hkw := hkf _ ((Quasithin.mem_fixV_zpowers_iff_apply).mpr hw)
   have hbk : b (k v) = k (b v) := by
     have := congrArg (fun x : MulAut V => x v) hkb
     simpa [MulAut.mul_apply] using this.symm
@@ -96,7 +94,7 @@ theorem kStab_conj_mem {G : Subgroup (MulAut V)} {b g k : MulAut V} (hg : g ∈ 
     exact (((hc.mul_left hc').mul_left hc.inv_left) : Commute (g * k * g⁻¹) b)
   · intro v hv
     have hgv : g⁻¹ v ∈ fixV (Subgroup.zpowers b) := by
-      rw [mem_fixV_zpowers_iff] at hv ⊢
+      rw [Quasithin.mem_fixV_zpowers_iff_apply] at hv ⊢
       have h1 : g⁻¹ * b = b * g⁻¹ := by
         have : Commute g⁻¹ b := (Commute.inv_left (show Commute g b from hgb))
         exact this
@@ -149,7 +147,7 @@ theorem kStab_centralizes [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G D : Subgroup
     commutator_eq_bot_of_subnormal_sup hNo hQ2 hDQ hDH hQH hs hO (Or.inl hperf)
   have htb : ∀ w ∈ fixV (Subgroup.zpowers b), t w ∈ fixV (Subgroup.zpowers b) := by
     intro w hw
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw ⊢
     have := congrArg (fun x : MulAut V => x w) hbt
     simp only [MulAut.mul_apply] at this
     rw [this, hw]
@@ -219,7 +217,7 @@ theorem kStab_centralizes [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G D : Subgroup
         refine sup_le ?_ ?_
         · rw [commV, Subgroup.closure_le]
           rintro _ ⟨d, hd, v, rfl⟩
-          rw [SetLike.mem_coe, mem_fixV_zpowers_iff]
+          rw [SetLike.mem_coe, Quasithin.mem_fixV_zpowers_iff_apply]
           have hηd : d (ψ v * v⁻¹) = ψ v * v⁻¹ := hη v d hd
           have hψd : ψ (d v) = d (ψ v) := by
             have := congrArg (fun x : MulAut V => x v) (hψD d hd)
@@ -233,10 +231,10 @@ theorem kStab_centralizes [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G D : Subgroup
           calc ψ v * v⁻¹ * d v * (ψ v)⁻¹ = (ψ v * (ψ v)⁻¹) * (d v * v⁻¹) := by ac_rfl
             _ = d v * v⁻¹ := by rw [mul_inv_cancel, one_mul]
         · intro w hw
-          rw [mem_fixV_zpowers_iff]
+          rw [Quasithin.mem_fixV_zpowers_iff_apply]
           exact (mem_kStab.mp hψmem).2 w hw
       ext v
-      exact (mem_fixV_zpowers_iff.mp (hN (Subgroup.mem_top v)))
+      exact (Quasithin.mem_fixV_zpowers_iff_apply.mp (hN (Subgroup.mem_top v)))
     have hkk : k' = k := by
       have h1 : k * k' = 1 := hψ1
       have h2 : k' = k⁻¹ := (eq_inv_of_mul_eq_one_right h1)
@@ -254,24 +252,13 @@ theorem kStab_centralizes [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G D : Subgroup
   calc k * d = (k * d * k⁻¹ * d⁻¹) * (d * k) := by group
     _ = d * k := by rw [this, one_mul]
 
-theorem commutator_self_of_commutator_eq_top {Γ : Type*} [Group Γ] {D : Subgroup Γ}
-    (h : commutator ↥D = ⊤) : ⁅D, D⁆ = D := by
-  have h1 : (⊤ : Subgroup ↥D).map D.subtype = D := by
-    rw [Subgroup.map_top, Subgroup.range_subtype]
-  calc ⁅D, D⁆ = ⁅(⊤ : Subgroup ↥D).map D.subtype, (⊤ : Subgroup ↥D).map D.subtype⁆ := by
-        rw [h1]
-    _ = (⁅(⊤ : Subgroup ↥D), (⊤ : Subgroup ↥D)⁆).map D.subtype :=
-        (Subgroup.map_commutator _ _ _).symm
-    _ = (⊤ : Subgroup ↥D).map D.subtype := by rw [← commutator_def, h]
-    _ = D := h1
-
 theorem PlusSide.dfacts [Finite V] {G Y D B : Subgroup (MulAut V)} {n : ℕ}
     (hP : PlusSide G Y D B n) :
     ⁅D, D⁆ = D ∧ SubTwo.NoTwoQuotient D ∧ ⁅oTwoIn D, D⁆ = ⊥ := by
   obtain ⟨θ⟩ := hP.dsl
   have hqs : CFSG.Open.IsQuasisimple ↥D :=
-    Components.quasisimple_of_equiv θ (isQuasisimple_sl2_gf hP.hn)
-  have hperf : ⁅D, D⁆ = D := commutator_self_of_commutator_eq_top hqs.1
+    Open.IsQuasisimple.of_mulEquiv θ (isQuasisimple_sl2_gf hP.hn)
+  have hperf : ⁅D, D⁆ = D := commutator_self_eq_of_commutator_eq_top hqs.1
   refine ⟨hperf, noTwoQuotient_of_perfect hperf, ?_⟩
   have hp : pCore 2 ↥D = ⊥ := pCore_eq_bot_of_equiv θ (pCore_sl2_eq_bot hP.hn)
   have ho : oTwoIn D = ⊥ := by
@@ -319,10 +306,10 @@ theorem kStab_comm_D [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G T Y D B : Subgrou
   have hYK : Y ≤ G ⊓ Subgroup.centralizer ({t} : Set (MulAut V)) := fun y hy =>
     ⟨hYG hy, Subgroup.mem_centralizer_singleton_iff.mpr (htY y hy)⟩
   have hDsub : (D.subgroupOf (G ⊓ Subgroup.centralizer ({t} : Set (MulAut V)))).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hDY hYK hP.dnormal.isSubnormal
+    fj_isSubnormal_subgroupOf_trans hDY hYK hP.dnormal.isSubnormal
       (cfg.cent t ⟨htG, htC⟩ ht1 ht2)
   have hfix : fixV Y ≤ fixV (Subgroup.zpowers b) := fun v hv =>
-    mem_fixV_zpowers_iff.mpr (hv b hbY)
+    Quasithin.mem_fixV_zpowers_iff_apply.mpr (hv b hbY)
   have hVD : commV D ⊔ fixV (Subgroup.zpowers b) = ⊤ := by
     apply top_unique
     rw [← hP.vsup, hP.cD, sup_comm]
@@ -352,7 +339,7 @@ theorem kStab_le_B [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G T Y D B : Subgroup 
   have hYG : Y ≤ G := hP.yg
   have hbY : b ∈ Y := hP.by_ hb
   have hfix : fixV Y ≤ fixV (Subgroup.zpowers b) := fun v hv =>
-    mem_fixV_zpowers_iff.mpr (hv b hbY)
+    Quasithin.mem_fixV_zpowers_iff_apply.mpr (hv b hbY)
   intro k hk
   have hkD := kStab_comm_D hV cfg hP hb hb2 k hk
   have hkC : k ∈ G ⊓ Subgroup.centralizer (D : Set (MulAut V)) :=

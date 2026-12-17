@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Stroth77.Section43CoreE
 public import CFSG.CGT.Stroth77.Extension22
 public import Mathlib.Tactic.Linarith
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -318,10 +319,6 @@ end StrothWeakTypeData
 
 namespace Stroth43Core
 
-private theorem isConj_of_conj {G : Type*} [Group G] {y z : G} (q : G) (h : q⁻¹ * y * q = z) :
-    IsConj y z :=
-  isConj_iff.mpr ⟨q⁻¹, by rw [inv_inv]; exact h⟩
-
 end Stroth43Core
 
 open Stroth43Core
@@ -544,36 +541,36 @@ theorem iii_cls_D (hm : 2 ≤ m) {y : G} (hy : y ∈ D) (h2 : y * y = 1) (h1 : y
       om100_zero, dD.ofTorus_zero]) h1
   ·
     right
-    exact isConj_of_conj dD.u (by
+    exact Stroth76.isConj_of_conj dD.u (by
       rw [dD.iii_conj_u_ofTorus, t100_φu_om]
       exact congrArg dD.ofTorus ((om100_eq_iff hm1 _ _).mpr (by decide)))
   · right; exact IsConj.refl _
   ·
     right
     have h1 : IsConj (dD.ofTorus (om100 m ![0, 1, 1])) (dD.ofTorus (om100 m ![0, 0, 1])) :=
-      isConj_of_conj dD.ρ⁻¹ (by
+      Stroth76.isConj_of_conj dD.ρ⁻¹ (by
         rw [inv_inv, dD.rho_mul_ofTorus_mul_rho_inv, t100_φρ_om hm1, t100_φρ_om hm1]
         exact congrArg dD.ofTorus ((om100_eq_iff hm1 _ _).mpr (by decide)))
     have h2 : IsConj (dD.ofTorus (om100 m ![0, 0, 1])) (dD.ofTorus (om100 m ![0, 1, 0])) :=
-      isConj_of_conj dD.u (by
+      Stroth76.isConj_of_conj dD.u (by
         rw [dD.iii_conj_u_ofTorus, t100_φu_om]
         exact congrArg dD.ofTorus ((om100_eq_iff hm1 _ _).mpr (by decide)))
     exact h1.trans h2
   · left; exact IsConj.refl _
   ·
     left
-    exact isConj_of_conj (dD.uv * dD.t) (by
+    exact Stroth76.isConj_of_conj (dD.uv * dD.t) (by
       rw [iii_conj_mul, dD.iii_conj_uv_ofTorus, t100_φuv_om hm1, dD.iii_conj_t_ofTorus,
         t100_φt_om hm1]
       exact congrArg dD.ofTorus ((om100_eq_iff hm1 _ _).mpr (by decide)))
   ·
     left
-    exact isConj_of_conj dD.t (by
+    exact Stroth76.isConj_of_conj dD.t (by
       rw [dD.iii_conj_t_ofTorus, t100_φt_om hm1]
       exact congrArg dD.ofTorus ((om100_eq_iff hm1 _ _).mpr (by decide)))
   ·
     left
-    exact isConj_of_conj dD.uv (by
+    exact Stroth76.isConj_of_conj dD.uv (by
       rw [dD.iii_conj_uv_ofTorus, t100_φuv_om hm1]
       exact congrArg dD.ofTorus ((om100_eq_iff hm1 _ _).mpr (by decide)))
 
@@ -645,10 +642,6 @@ namespace StrothWeakTypeData
 variable {G : Type*} [Group G] {D : Subgroup G} {m : ℕ}
   (dD : StrothWeakTypeData D (.t100 m)) {e : G}
 
-theorem iii_conj_sq_eq_one {y g : G} (h : y * y = 1) : g⁻¹ * y * g * (g⁻¹ * y * g) = 1 := by
-  calc g⁻¹ * y * g * (g⁻¹ * y * g) = g⁻¹ * (y * y) * g := by group
-    _ = 1 := by rw [h]; group
-
 theorem iii_cls_ue (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b * dD.uv)
     (het : e⁻¹ * dD.t * e = (dD.a : G)⁻¹ * dD.t) (hue : e⁻¹ * dD.u * e = dD.u)
     (hce : e⁻¹ * (dD.c : G) * e = (dD.c : G)⁻¹) (hae : e⁻¹ * (dD.a : G) * e = (dD.a : G)⁻¹)
@@ -668,12 +661,12 @@ theorem iii_cls_ue (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b * d
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h1
   obtain ⟨w, hw⟩ := h1
   obtain ⟨p0, h0 | h0⟩ := Int.even_or_odd' (x 0) <;> simp only [h0, Matrix.cons_val_zero]
-  · refine ⟨fun _ => isConj_of_conj (dD.ofTorus (Torus.ofInt _ ![p0, x 1, 0])) ?_,
+  · refine ⟨fun _ => Stroth76.isConj_of_conj (dD.ofTorus (Torus.ofInt _ ![p0, x 1, 0])) ?_,
       fun hod => absurd ⟨p0, by ring⟩ hod⟩
     apply dD.iii_eq_of_nf; iii_nf; nf_coord <;> ring_nf <;>
       first | exact dvd_zero _ | exact ⟨w, by linear_combination hw⟩
   · refine ⟨fun hev => absurd hev (Int.not_even_iff_odd.mpr ⟨p0, by ring⟩), fun _ =>
-      isConj_of_conj (dD.ofTorus (Torus.ofInt _ ![p0, x 1, 0])) ?_⟩
+      Stroth76.isConj_of_conj (dD.ofTorus (Torus.ofInt _ ![p0, x 1, 0])) ?_⟩
     rw [dD.iii_c_ofInt]
     apply dD.iii_eq_of_nf; iii_nf; nf_coord <;> ring_nf <;>
       first | exact dvd_zero _ | exact ⟨w, by linear_combination hw⟩
@@ -709,8 +702,8 @@ theorem iii_cls_uvue (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b *
   have hpar : Even (x 0 - 2 * x 2) ↔ Even (x 0) := by
     rw [Int.even_sub]; simp [parity_simps]
   simp only [Matrix.cons_val_zero] at hA hB
-  refine ⟨fun hev => (isConj_of_conj dD.t hc).trans (hA (hpar.mpr hev)),
-    fun hod => (isConj_of_conj dD.t hc).trans (hB (mt hpar.mp hod))⟩
+  refine ⟨fun hev => (Stroth76.isConj_of_conj dD.t hc).trans (hA (hpar.mpr hev)),
+    fun hod => (Stroth76.isConj_of_conj dD.t hc).trans (hB (mt hpar.mp hod))⟩
 
 end StrothWeakTypeData
 
@@ -743,7 +736,7 @@ theorem iii_cls_t (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b * dD
   have hc := dD.iii_rho_conj_t x
   have hconj : IsConj (dD.ofTorus (Torus.ofInt _ x) * dD.t) (dD.ofTorus (Torus.ofInt _
       ![x 0 - 2 * x 2 - 2 * (x 1 - x 2), -(x 1 - x 2), -x 2 - (x 1 - x 2)]) * dD.uv) :=
-    isConj_of_conj dD.ρ⁻¹ (by rw [inv_inv]; exact hc)
+    Stroth76.isConj_of_conj dD.ρ⁻¹ (by rw [inv_inv]; exact hc)
   have h' := iii_conj_sq_eq_one (g := dD.ρ⁻¹) h
   rw [inv_inv, hc] at h'
   obtain ⟨hA, hB⟩ := dD.iii_cls_uv heuv het hue hce hae hbe he hm h'
@@ -752,9 +745,9 @@ theorem iii_cls_t (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b * dD
   simp only [Matrix.cons_val_zero] at hA hB
   refine ⟨fun hev => ?_, fun hod => ?_⟩
   · obtain ⟨q, -, hq⟩ := hA (hpar.mpr hev)
-    exact hconj.trans (isConj_of_conj q hq)
+    exact hconj.trans (Stroth76.isConj_of_conj q hq)
   · obtain ⟨q, -, hq⟩ := hB (mt hpar.mp hod)
-    exact hconj.trans (isConj_of_conj q hq)
+    exact hconj.trans (Stroth76.isConj_of_conj q hq)
 
 theorem iii_u_conj_uvt (x : Fin 3 → ℤ) :
     dD.u⁻¹ * (dD.ofTorus (Torus.ofInt _ x) * (dD.uv * dD.t)) * dD.u =
@@ -778,8 +771,8 @@ theorem iii_cls_uvt (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b * 
   rw [hc] at h'
   obtain ⟨hA, hB⟩ := dD.iii_cls_t heuv het hue hce hae hbe he hm h'
   simp only [Matrix.cons_val_zero] at hA hB
-  exact ⟨fun hev => (isConj_of_conj dD.u hc).trans (hA hev),
-    fun hod => (isConj_of_conj dD.u hc).trans (hB hod)⟩
+  exact ⟨fun hev => (Stroth76.isConj_of_conj dD.u hc).trans (hA hev),
+    fun hod => (Stroth76.isConj_of_conj dD.u hc).trans (hB hod)⟩
 
 theorem iii_t_conj_uvu (x : Fin 3 → ℤ) :
     dD.t⁻¹ * (dD.ofTorus (Torus.ofInt _ x) * (dD.uv * dD.u)) * dD.t =
@@ -825,8 +818,8 @@ theorem iii_cls_uvu (hm : 2 ≤ m) {x : Fin 3 → ℤ}
   simp only [Matrix.cons_val_zero] at hev
   refine ⟨by simpa [Int.even_sub, parity_simps] using hev, ?_⟩
   obtain ⟨q, -, hq | hq⟩ := dD.iii_cls_u hm h'
-  · exact Or.inl ((isConj_of_conj dD.t hc).trans (isConj_of_conj q hq))
-  · exact Or.inr ((isConj_of_conj dD.t hc).trans (isConj_of_conj q hq))
+  · exact Or.inl ((Stroth76.isConj_of_conj dD.t hc).trans (Stroth76.isConj_of_conj q hq))
+  · exact Or.inr ((Stroth76.isConj_of_conj dD.t hc).trans (Stroth76.isConj_of_conj q hq))
 
 theorem iii_uv_not (hm : 1 ≤ m) {X : Fin 3 → ℤ}
     (h : dD.ofTorus (Torus.ofInt _ X) * dD.uv = 1) : False := by
@@ -861,13 +854,13 @@ theorem iii_classify (hm : 2 ≤ m) (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 
       · exact Or.inl h
       · exact Or.inr (Or.inl h), fun hod => absurd hev hod⟩
   · obtain ⟨hA, hB⟩ := dD.iii_cls_e heuv het hue hce hae hbe he x
-    exact ⟨fun hev => by obtain ⟨q, -, hq⟩ := hA hev; exact Or.inl (isConj_of_conj q hq),
-      fun hod => by obtain ⟨q, -, hq⟩ := hB hod; exact Or.inl (isConj_of_conj q hq)⟩
+    exact ⟨fun hev => by obtain ⟨q, -, hq⟩ := hA hev; exact Or.inl (Stroth76.isConj_of_conj q hq),
+      fun hod => by obtain ⟨q, -, hq⟩ := hB hod; exact Or.inl (Stroth76.isConj_of_conj q hq)⟩
   · have hev := dD.iii_u_even hm h2
     refine ⟨fun _ => ?_, fun hod => absurd hev hod⟩
     obtain ⟨q, -, hq | hq⟩ := dD.iii_cls_u hm h2
-    · exact Or.inr (Or.inr (Or.inr (Or.inl (isConj_of_conj q hq))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (isConj_of_conj q hq))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Stroth76.isConj_of_conj q hq))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Stroth76.isConj_of_conj q hq))))
   · have hw : dD.ofTorus (Torus.ofInt _ x) * dD.u * e =
         dD.ofTorus (Torus.ofInt _ x) * (dD.u * e) := mul_assoc _ _ _
     rw [hw] at h2 ⊢
@@ -891,9 +884,9 @@ theorem iii_classify (hm : 2 ≤ m) (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 
   · obtain ⟨hA, hB⟩ := dD.iii_cls_uv heuv het hue hce hae hbe he hm1 h2
     refine ⟨fun hev => ?_, fun hod => ?_⟩
     · obtain ⟨q, -, hq⟩ := hA hev
-      exact Or.inr (Or.inr (Or.inl (isConj_of_conj q hq)))
+      exact Or.inr (Or.inr (Or.inl (Stroth76.isConj_of_conj q hq)))
     · obtain ⟨q, -, hq⟩ := hB hod
-      exact isConj_of_conj q hq
+      exact Stroth76.isConj_of_conj q hq
   · exfalso
     iii_nf at h2
     obtain ⟨-, h1', -⟩ := dD.iii_dvd_of_eq_one h2
@@ -1058,10 +1051,6 @@ theorem iii_zab : (dD.a : G) ^ 2 ^ m * (dD.b : G) ^ 2 ^ m = dD.ofTorus (om100 m 
   funext i
   fin_cases i <;> simp
 
-theorem iii_comm_of_conj {g x : G} (h : g⁻¹ * x * g = x) : g * x = x * g := by
-  calc g * x = g * (g⁻¹ * x * g) := by rw [h]
-    _ = x * g := by group
-
 theorem t100_iii_hC2c (hm : 1 ≤ m) (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b * dD.uv)
     (het : e⁻¹ * dD.t * e = (dD.a : G)⁻¹ * dD.t) (hue : e⁻¹ * dD.u * e = dD.u)
     (hce : e⁻¹ * (dD.c : G) * e = (dD.c : G)⁻¹) (hae : e⁻¹ * (dD.a : G) * e = (dD.a : G)⁻¹)
@@ -1100,13 +1089,6 @@ namespace StrothWeakTypeData
 variable {G : Type*} [Group G] {D : Subgroup G} {m : ℕ}
   (dD : StrothWeakTypeData D (.t100 m)) {e : G}
 
-theorem iii_om100_add (ε ε' : Fin 3 → ℤ) : om100 m ε + om100 m ε' = om100 m (ε + ε') := by
-  rw [om100, om100, om100, ← Torus.ofInt_add]
-  congr 1
-  funext i
-  simp only [Pi.add_apply]
-  ring
-
 theorem iii_hC2_D (hm : 1 ≤ m) {y : G} (hy : y ∈ D) (h2 : y * y = 1) (h1 : y ≠ 1)
     (hz : y ≠ (dD.a : G) ^ 2 ^ m * (dD.b : G) ^ 2 ^ m) :
     ∃ q ∈ Subgroup.closure ({dD.uv, dD.t, dD.u} : Set G),
@@ -1118,7 +1100,7 @@ theorem iii_hC2_D (hm : 1 ≤ m) {y : G} (hy : y ∈ D) (h2 : y * y = 1) (h1 : y
   have hu : dD.u ∈ Subgroup.closure ({dD.uv, dD.t, dD.u} : Set G) :=
     Subgroup.subset_closure (by simp)
   rw [dD.iii_zab] at hz ⊢
-  rw [← dD.ofTorus_add, iii_om100_add]
+  rw [← dD.ofTorus_add, Stroth43Fus.om100_add]
   rcases hε 0 with h0 | h0 <;> rcases hε 1 with h1' | h1' <;> rcases hε 2 with h2' | h2' <;>
     rw [hεv, h0, h1', h2'] at hz h1 ⊢
   · exact absurd (by rw [show (![0, 0, 0] : Fin 3 → ℤ) = 0 by decide, om100_zero,
@@ -1502,7 +1484,7 @@ theorem t100_iii_hF (hm : 2 ≤ m) :
             exact absurd ((om100_eq_iff hm1 _ _).mp (dD.ofTorus_inj h') 2) (by decide)
           · rw [← dD.ofTorus_zero, ← om100_zero] at h'
             exact absurd ((om100_eq_iff hm1 _ _).mp (dD.ofTorus_inj h') 1) (by decide)
-          · rw [← dD.ofTorus_add, iii_om100_add, ← dD.ofTorus_zero, ← om100_zero] at h'
+          · rw [← dD.ofTorus_add, Stroth43Fus.om100_add, ← dD.ofTorus_zero, ← om100_zero] at h'
             exact absurd ((om100_eq_iff hm1 _ _).mp (dD.ofTorus_inj h') 1) (by decide)
         first | exact (key a b h).1 | exact (key a b h).2
     · simp only [Stroth42Core.bpow, ite_true] at h

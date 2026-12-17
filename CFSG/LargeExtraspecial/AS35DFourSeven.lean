@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35DQ
 public import CFSG.LargeExtraspecial.AS35DMinNormal
 public import CFSG.LargeExtraspecial.AS35DStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -75,7 +76,7 @@ theorem z_mem_of_normal (hn : 2 ≤ S.width) (hO : ∀ t ∈ S.QG, orderOf t = 2
         exact absurd hk' (by norm_num)
       apply hk1
       apply hfix k k.2
-      have hinv := conj_eq_inv_of_fixedPointFree (fun k hk => hNn.conj_mem k hk S.z) S.z_mul_z
+      have hinv := conj_eq_inv_of_trivial_inf (fun k hk => hNn.conj_mem k hk S.z) S.z_mul_z
         hfix k.2
       have hki : (k : G)⁻¹ = k := inv_eq_of_mul_eq_one_right hk2
       rw [hki] at hinv

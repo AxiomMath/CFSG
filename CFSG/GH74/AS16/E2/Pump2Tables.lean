@@ -13,7 +13,7 @@ open CFSG.GH74.E2 hiding Hyp
 
 theorem false_of_solvable_quasisimple {K : Type} [Group K] {L : Subgroup K}
     (hq : CFSG.IsQuasisimple ↥L) (hs : Group.IsSolvable ↥L) : False :=
-  CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq hs
+  RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq hs
 
 theorem pumpUpData2 :
     PumpUpData2 where

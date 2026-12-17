@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,7 +21,7 @@ theorem card_pointRadical_inf_map_dualAut_le_two (hK : Nat.card K = 2) (c : Fin 
     Nat.card (pointRadical (K := K) c ⊓ (pointRadical c).map
       (MulAut.conj (proj n K P) * dualAut n K).toMonoidHom : Subgroup (projectiveSL n K)) ≤ 2 := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : CharP K 2 := SeitzQ2.charTwo_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
   set v : Fin n → K := fun j =>
     ((P⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) c j with hv
   set x₀ := proj n K (pointRadElem c v) with hx₀
@@ -32,7 +36,7 @@ theorem card_pointRadical_inf_map_dualAut_le_two (hK : Nat.card K = 2) (c : Fin 
       ← map_mul, ← map_mul] at hxy
     have hmat := congrArg (fun A : SpecialLinearGroup (Fin n) K =>
       (A : Matrix (Fin n) (Fin n) K) * (P : Matrix (Fin n) (Fin n) K))
-      (proj_injective_of_natCard_eq_two hK hxy)
+      (proj_injective_of_card_two hK hxy)
     have hinv : (pointRadElem c s)⁻¹ = pointRadElem c (-s) :=
       eq_inv_of_mul_eq_one_left (by rw [pointRadElem_mul, neg_add_cancel, pointRadElem_zero]) |>.symm
     simp only [Matrix.SpecialLinearGroup.coe_mul, hinv, Matrix.SpecialLinearGroup.coe_transpose,
@@ -69,7 +73,7 @@ theorem card_pointRadical_inf_map_dualAut_le_two (hK : Nat.card K = 2) (c : Fin 
           Matrix.SpecialLinearGroup.coe_one, Matrix.vecMul_one]
       rw [h1, funext hrow, single_vecMul]
       rfl
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK
       (((P : Matrix (Fin n) (Fin n) K) *ᵥ Function.update (-s) c 0) c) with hu | hu
     · left
       rw [hu, zero_smul] at hr'

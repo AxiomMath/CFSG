@@ -111,7 +111,7 @@ theorem kDescFam_u33 (p : ℕ) : KDescFam p fU33 := by
   have hZ : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ :=
     center_eq_bot_of_simple_nonprime hS (by norm_num)
   have hinj : Function.Injective (MulAut.conj : (↥K ⧸ Subgroup.center ↥K) →* MulAut (↥K ⧸ Subgroup.center ↥K)) :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   have hOutle := CFSG.LargeExtraspecial.S63.card_outer_le_two_of_psu33 hinj
     (Or.inl ⟨by decide, hm⟩)
   have hOut : ¬ p ∣ Nat.card (Outer (↥K ⧸ Subgroup.center ↥K)) := by

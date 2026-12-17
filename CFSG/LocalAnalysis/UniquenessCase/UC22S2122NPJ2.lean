@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2122NPJ2A
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -97,7 +100,7 @@ theorem uc22s2122np_Tbar_le_normalizer_Nbar (D : Data G) {L : Subgroup G}
   have hT_le_NQ : uc22s2122npTbar D ≤
       Subgroup.normalizer (uc22s2122npQbar D L : Set (Bar2 D.M)) := by
     intro t ht
-    exact uc22s2122np_mem_normalizer_inf (Subgroup.le_normalizer ht)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
       (hNK_top (Subgroup.mem_top t))
   intro t ht
   have h1 := uc22s2122np_normalizer_le_normalizer_normalizer (hT_le_NQ ht)
@@ -129,7 +132,7 @@ theorem uc22s2122np_mem_Nbar (D : Data G) {L L' : Subgroup G} (hL : L ∈ calC D
     exact Subgroup.le_normalizer_of_normal (H := uc22s2122npKbar D L) (K := ⊤)
   have hb_norm_Qb : uc22p21cPi D.M ⟨b, hbM⟩ ∈
       Subgroup.normalizer (uc22s2122npQbar D L : Set (Bar2 D.M)) :=
-    uc22s2122np_mem_normalizer_inf hb_norm_Tb (hNK_top (Subgroup.mem_top _))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf hb_norm_Tb (hNK_top (Subgroup.mem_top _))
   exact Subgroup.mem_inf.2 ⟨hb_norm_Qb, hbKb⟩
 
 theorem uc22s2122np_Tbar_le_normalizer_Rm (D : Data G) {L : Subgroup G}
@@ -150,7 +153,7 @@ theorem uc22s2122np_Tbar_le_normalizer_Rm (D : Data G) {L : Subgroup G}
   have hT_le_NQb : uc22s2122npTbar D ≤
       Subgroup.normalizer (uc22s2122npQbar D L : Set (Bar2 D.M)) := by
     intro t ht
-    exact uc22s2122np_mem_normalizer_inf (Subgroup.le_normalizer ht)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
       (hNK_top (Subgroup.mem_top t))
   intro t ht
   have htN : t ∈ Subgroup.normalizer (uc22s2122npNbar D L : Set (Bar2 D.M)) :=
@@ -244,7 +247,7 @@ theorem uc22s2122np_exists_sylow_Ebar {B : Type} [Group B] [Finite B]
   obtain ⟨Q, hQ⟩ : ∃ Q : Sylow 7 Rm,
       (Subgroup.zpowers x).subgroupOf Rm ≤ (Q : Subgroup Rm) := by
     have hz : IsPGroup 7 (Subgroup.zpowers x : Subgroup B) :=
-      uc22s2122np_isPGroup_zpowers_of_pow_seven hx7
+      sevenFalse_isPGroup_seven hx7
     have hzRm : IsPGroup 7 ((Subgroup.zpowers x).subgroupOf Rm) := hz.comap_subtype
     exact hzRm.exists_le_sylow
   let Ē : Subgroup B := (Q : Subgroup Rm).map Rm.subtype
@@ -278,7 +281,7 @@ theorem uc22s2122np_Lbar_normal_in_Kbar (D : Data G) {L L' : Subgroup G}
     exact le_sup_left
   · rw [hsup]
     refine sup_le Subgroup.le_normalizer ?_
-    exact CFSG.CGT.PushingUpLit.SYMB.le_normalizer_of_commute fun x hx y hy =>
+    exact shift_le_normalizer_of_comm fun x hx y hy =>
       (uc22p22l_barImage_commute hL hL' hne y hy x hx).symm
 
 theorem uc22s2122np_card_inf_of_sylow_seven {B : Type} [Group B] [Finite B]

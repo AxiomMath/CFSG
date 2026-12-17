@@ -43,6 +43,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -158,10 +160,6 @@ theorem exists_conj_diag_of_eigenvalues (M : Matrix (Fin 2) (Fin 2) K) {a b : K}
     · linear_combination (x 0 * y 1 - y 0 * x 1)⁻¹ * Ex1
     · linear_combination Ey1
 
-theorem orderOf_conj_eq_orderOf {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulEquiv.injective _) x
-
 theorem sl2_conj_diag [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
     {m : Matrix.SpecialLinearGroup (Fin 2) K} (hord : orderOf m = Nat.card K - 1) :
     ∃ (g : Matrix.SpecialLinearGroup (Fin 2) K) (c : Kˣ), orderOf c = Nat.card K - 1 ∧
@@ -256,7 +254,7 @@ theorem sl2_conj_diag [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
   have hφ : orderOf c = orderOf (sl2Diag c) :=
     (orderOf_injective (MonoidHom.mk' sl2Diag hmul) hinj c).symm
   have hconjord : orderOf (sl2Diag c) = orderOf m := by
-    rw [← hconj, orderOf_conj_eq_orderOf]
+    rw [← hconj, Monster.GMS.orderOf_conj_aux]
   rw [hφ, hconjord, hord]
 
 end CFSG.RankThree.GF2n.Smith81.E7Model

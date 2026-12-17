@@ -64,13 +64,13 @@ theorem s16h_sl4_zz_cent_eq_alpha
     set Zt' : Subgroup (Vtil ⊥ V hV) := commSub ⊤ L' ⊓ fixV L' with hZt'def
     have hmap_comm : (commSub ⊤ (lBar ⊥ V hV L)).map φ.toMonoidHom =
         commSub ⊤ ((lBar ⊥ V hV L).map (MulAut.conj φ).toMonoidHom) := by
-      have hh := s15_Core_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV))
+      have hh := s15_Kbar_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV))
         (lBar ⊥ V hV L) φ
       rw [Subgroup.map_top_of_surjective φ.toMonoidHom φ.surjective] at hh
       exact hh.symm
     have hmap_fix : (fixV (lBar ⊥ V hV L)).map φ.toMonoidHom =
         fixV ((lBar ⊥ V hV L).map (MulAut.conj φ).toMonoidHom) :=
-      (s16h_sl4be_fixV_map_conj (lBar ⊥ V hV L) φ).symm
+      (Quasithin.fixV_map_conj_eq (lBar ⊥ V hV L) φ).symm
     have hmap_Zt : Zt.map φ.toMonoidHom = Zt' := by
       rw [hZtdef, hZt'def, Subgroup.map_inf _ _ φ.toMonoidHom φ.injective,
         hmap_comm, hmap_fix, h1]
@@ -93,7 +93,7 @@ theorem s16h_sl4_zz_cent_eq_alpha
         rw [← imgTil_preTil ⊥ V hV (wTil ⊥ V hV (conjSubgroup L x)), ← wSub,
           s15_Infra_wSub_conjSubgroup ⊥ V L hV hxs]
       rw [h1', h2', ← s16h_sl4be_imgTil_inf hV hwsubV hconjV, hZ0,
-        s16c167_twenty_two_imgTil_bot]
+        TwelveSeventeen.imgTil_bot]
     have hZt_bot : Zt = ⊥ := by
       rw [eq_bot_iff]
       intro z hz
@@ -186,17 +186,17 @@ theorem s16h_sl4_zz_cent_eq_beta
     · have h3 : commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L) =
           imgTil ⊥ V hV (wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G)) := hZ1.symm
       rw [h3]
-      exact s15_LP_imgTil_mono hV (by rw [hv1]; exact le_sup_left)
+      exact c8_imgTil_mono hV (by rw [hv1]; exact le_sup_left)
     · have h3 : commSub ⊤ L' ⊓ fixV L' =
           imgTil ⊥ V hV (conjSubgroup (wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G)) x) := by
         rw [← hZ2', ← hconj]
         exact hZ2.symm
       rw [h3]
-      exact s15_LP_imgTil_mono hV (by rw [hv1]; exact le_sup_right)
+      exact c8_imgTil_mono hV (by rw [hv1]; exact le_sup_right)
   intro τ hτ
   obtain ⟨hτMN, hτC⟩ := Subgroup.mem_inf.1 hτ
   obtain ⟨hτM, hτN⟩ := Subgroup.mem_inf.1 hτMN
-  have key := s16h_sl4_frame_normalizer_cent_Z (s15_Infra_vtil_sq_eq_one ⊥ V hV) F hne'.symm
+  have key := s16h_sl4_frame_normalizer_cent_Z (s15_LP_vtil_sq_eq_one ⊥ V hV) F hne'.symm
     hrow hZ4 hJoin hLc hL'c hτM hτN (fun z hz => hτC z (hsup hz))
   rw [← hconj] at key
   exact key
@@ -225,7 +225,7 @@ theorem s16h_sl4_zz_cent_eq_gamma
   have hcent := s16h_sl4_L_sup_le_cent_v1 D S hσ hJP h hs2 hxM hxn
   change barSub ⊥ V hV L ⊔ barSub ⊥ V hV (conjSubgroup L x) ≤
     centSub (imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L))
-  rw [← s16c7_barSub_sup ⊥ V hV hLst hLxst]
+  rw [← s16h_uelem_barSub_sup ⊥ V hV hLst hLxst]
   exact s15_LP_barSub_le_centSub_imgTil hV (sup_le hLst hLxst) hcent
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -29,6 +29,8 @@ private theorem hn_ch : ∀ i < LiftHN.cs.length, chunkV LiftHN.L.lay
   interval_cases i
   exacts [LiftHN.ch0, LiftHN.ch1, LiftHN.ch2, LiftHN.ch3, LiftHN.ch4, LiftHN.ch5]
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 75000 in
 private theorem ly : LiftData.check (opsP 5 111) lyLift = true :=
   liftCheck_of_chunksP (S := fun i => LiftLy.SL.getD i []) LiftLy.L.lay_ok rfl rfl LiftLy.L.decA
     LiftLy.L.decB
@@ -36,6 +38,8 @@ private theorem ly : LiftData.check (opsP 5 111) lyLift = true :=
     ((rfl : lyLift.base.seedB = CFSG.Blueprint.NativeSporadic.LySeed2).trans LiftLy.L.LB_eq)
     LiftLy.pre_K LiftLy.ren_K rfl ly_ch LiftLy.fin_K
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 120000 in
 private theorem hn : LiftData.check (opsP 5 133) hnLift = true :=
   liftCheck_of_chunksP (S := fun i => LiftHN.SL.getD i []) LiftHN.L.lay_ok rfl rfl LiftHN.L.decA
     LiftHN.L.decB

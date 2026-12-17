@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec5Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -11,10 +13,6 @@ open scoped commutatorElement
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
 namespace Linear
-
-theorem conjSet_inter (S T : Set (Subgroup G)) (g : G) :
-    conjSet (S ∩ T) g = conjSet S g ∩ conjSet T g :=
-  Set.image_inter fun _ _ h => RankOne.map_conj_inj.1 h
 
 theorem conjSet_eq_self (hR : IsRootClass R) (g : G) : conjSet R g = R := by
   refine Set.Subset.antisymm ?_ fun B hB => ?_
@@ -509,7 +507,7 @@ theorem le_stabSet_of_mem_lambdaSet {P : Set (Subgroup G)} (hP : IsPoint Δ P) {
       exact Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hs hb)
   have hZC : Commuting ⁅W, B⁆ C := by
     refine (commuting_iff_le_centralizer.2 ?_).symm
-    exact QD.commutator_le_of_le (commuting_iff_le_centralizer.1 hCW)
+    exact commutator_le_of_le1424 (commuting_iff_le_centralizer.1 hCW)
       (commuting_iff_le_centralizer.1 hCB)
   have hZP : ⁅W, B⁆ ∉ P := fun h => hQP (IsPoint.eq_of_mem hR hΔ hQ hP hZQ h)
   have hZst : ⁅W, B⁆ ≤ stabSet P := Sec5.le_stabSet_of_commuting hR hPw hZR hC hZC

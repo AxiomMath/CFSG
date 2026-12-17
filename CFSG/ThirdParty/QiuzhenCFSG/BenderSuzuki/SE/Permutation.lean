@@ -25,22 +25,6 @@ open PFAppendixIII PFchapter1section1
 universe u v
 
 
-/-- An element of a subgroup normalizer preserves that subgroup's fixed-point
-set. -/
-public theorem fixedPoints_smul_of_mem_normalizer
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    {P : Subgroup G} {g : G} {omega : Omega}
-    (hg : g ∈ Subgroup.normalizer (P : Set G))
-    (homega : omega ∈ fixedPointsOfSubgroup G Omega P) :
-    g • omega ∈ fixedPointsOfSubgroup G Omega P := by
-  intro p hpP
-  have hp' : g⁻¹ * p * g ∈ P :=
-    ((Subgroup.mem_normalizer_iff''.mp hg) p).mp hpP
-  calc
-    p • (g • omega) = g • ((g⁻¹ * p * g) • omega) := by
-      simp [smul_smul, mul_assoc]
-    _ = g • omega := by rw [homega _ hp']
-
 /-- The canonical action of a subgroup normalizer on that subgroup's fixed
 points. -/
 @[reducible, expose] public def normalizerFixedPointAction
@@ -151,7 +135,7 @@ public theorem witt_normalizer_fixedPoint_transporter
     exact Sylow.card_eq_multiplicity S
   have hQDcard : Nat.card QD = p ^ (Nat.card D).factorization p := by
     rw [show Nat.card QD = Nat.card Q from
-      natCard_subgroupOf_eq Q D hQD]
+      rankThree_card_subgroupOf_eq Q D hQD]
     change Nat.card (P.map (MulAut.conj g⁻¹).toMonoidHom) = _
     rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
     exact hPcard
@@ -347,7 +331,7 @@ public theorem stabilizer_baseOutsidePair
           (QuotientGroup.mk 1 : conjugateCosetSpace M) :=
         MulAction.mem_stabilizer_iff.mpr (by
           exact h 0)
-      simpa [baseCoset_stabilizer] using hxbase
+      simpa [MulAction.stabilizer_quotient] using hxbase
     · have hxt : x ∈ MulAction.stabilizer X
           (QuotientGroup.mk t : conjugateCosetSpace M) :=
         MulAction.mem_stabilizer_iff.mpr (by
@@ -357,7 +341,7 @@ public theorem stabilizer_baseOutsidePair
     fin_cases i
     · have hxbase : x ∈ MulAction.stabilizer X
           (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
-        simpa [baseCoset_stabilizer] using hxM
+        simpa [MulAction.stabilizer_quotient] using hxM
       have hh := MulAction.mem_stabilizer_iff.mp hxbase
       change (x • baseOutsidePair M t htM) 0 =
         (baseOutsidePair M t htM) 0
@@ -432,7 +416,7 @@ public theorem exists_larger_normalizer_pSubgroup
   have hPR₁lt : P < R₁ := by
     apply lt_of_le_of_ne hPR₁
     intro hPR₁eq
-    obtain ⟨y, hyNR, hyPR⟩ := _root_.IsConcreteLE.exists_of_lt hPRnorm
+    obtain ⟨y, hyNR, hyPR⟩ := _root_.exists_mem_notMem_of_lt hPRnorm
     apply hyPR
     have hyR₁ : (y : G) ∈ R₁ :=
       Subgroup.mem_map.mpr ⟨y, hyNR, rfl⟩

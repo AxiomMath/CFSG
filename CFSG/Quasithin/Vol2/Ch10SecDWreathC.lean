@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDWreathB
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -51,7 +52,7 @@ theorem centralizer_wrBase_eq_bot : Subgroup.centralizer (wrBase : Set SymFiveWr
   have hcomm : ∀ q σ, σ ∈ alternatingGroup (Fin 5) → wrIota q σ * z = z * wrIota q σ :=
     fun q σ hσ => Subgroup.mem_centralizer_iff.mp hz _ (hmem q σ hσ)
   have hr : z.right = 1 := by
-    rcases zmod2_cases z.right with h | h
+    rcases zmodTwo_cases z.right with h | h
     · exact h
     · exfalso
       have h1 := congrArg (fun w : SymFiveWrTwo => w.left 1) (hcomm 1 wc1 wc1_mem)

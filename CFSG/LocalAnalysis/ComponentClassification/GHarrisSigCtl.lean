@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSigH
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisP313b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -58,12 +59,12 @@ theorem centralizer_repA_le_H (hC : GorensteinHaradaThmCInput)
   · exact D.centralizer_rep_V_le_H hC h10 h20 (Or.inr (Or.inl rfl))
   · exact D.centralizer_rep_V_le_H hC h10 h20 (Or.inr (Or.inr rfl))
   · obtain ⟨m, hm, hmt⟩ := D.conj_t_invRep_A hC hA (i := 3) (Or.inr (Or.inl rfl))
-    have h := centralizer_le_of_conj (inv_mem (hMH hm)) (D.centralizer_t_le_H hC h10 h20)
+    have h := burnsideF4r_cent_conj_le (inv_mem (hMH hm)) (D.centralizer_t_le_H hC h10 h20)
     rwa [inv_inv, hmt] at h
   · obtain ⟨m, hm, hmt⟩ := D.conj_t_invRep_A hC hA (i := 4) (Or.inr (Or.inr rfl))
-    have h := centralizer_le_of_conj (inv_mem (hMH hm)) (D.centralizer_t_le_H hC h10 h20)
+    have h := burnsideF4r_cent_conj_le (inv_mem (hMH hm)) (D.centralizer_t_le_H hC h10 h20)
     rwa [inv_inv, hmt] at h
-  · have h := centralizer_le_of_conj hnH (D.centralizer_z_le_H hC h10 h20)
+  · have h := burnsideF4r_cent_conj_le hnH (D.centralizer_z_le_H hC h10 h20)
     rwa [← hna, show n * (n⁻¹ * D.a * n) * n⁻¹ = D.a by group] at h
 
 theorem H_eq_top_A (hC : GorensteinHaradaThmCInput)
@@ -92,13 +93,13 @@ theorem H_eq_top_A (hC : GorensteinHaradaThmCInput)
   · exact D.centralizer_repA_le_H hC hidx hxa hA
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
   · exact hN
-  · have h := centralizer_le_of_conj (hMH hgyM) hN
+  · have h := burnsideF4r_cent_conj_le (hMH hgyM) hN
     rwa [← hgy, show gy * (gy⁻¹ * D.y * gy) * gy⁻¹ = D.y by group] at h
   · exact D.centralizer_repA_le_H hC hidx hxa hA
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
   · have hk : s₂ * n⁻¹ * s₁⁻¹ ∈ H :=
       mul_mem (mul_mem (hSH hs₂) (inv_mem hnH)) (inv_mem (hSH hs₁))
-    have h := centralizer_le_of_conj hk hN
+    have h := burnsideF4r_cent_conj_le hk hN
     have e : s₂ * n⁻¹ * s₁⁻¹ * D.x * (s₂ * n⁻¹ * s₁⁻¹)⁻¹ = D.al := by
       calc s₂ * n⁻¹ * s₁⁻¹ * D.x * (s₂ * n⁻¹ * s₁⁻¹)⁻¹ =
           s₂ * (n⁻¹ * (s₁⁻¹ * D.x * s₁) * n) * s₂⁻¹ := by group
@@ -153,17 +154,17 @@ theorem H_eq_top_B (hC : GorensteinHaradaThmCInput)
   · exact D.centralizer_rep_V_le_H hC h10 h20 (Or.inr (Or.inl rfl))
   · exact D.centralizer_rep_V_le_H hC h10 h20 (Or.inr (Or.inr rfl))
   · exact hK
-  · have h := centralizer_le_of_conj (hMH hg₁M) hK
+  · have h := burnsideF4r_cent_conj_le (hMH hg₁M) hK
     rwa [← hg₁, show g₁ * (g₁⁻¹ * D.a1a4 * g₁) * g₁⁻¹ = D.a1a4 by group] at h
   · exact hN
-  · have h := centralizer_le_of_conj (hMH hgyM) hN
+  · have h := burnsideF4r_cent_conj_le (hMH hgyM) hN
     rwa [← hgy, show gy * (gy⁻¹ * D.y * gy) * gy⁻¹ = D.y by group] at h
-  · have h := centralizer_le_of_conj hnH hK
+  · have h := burnsideF4r_cent_conj_le hnH hK
     rwa [← hna, show n * (n⁻¹ * D.a * n) * n⁻¹ = D.a by group] at h
   · rcases hedge with hedge | hedge
     · have hk : s₂ * n⁻¹ * s₁⁻¹ ∈ H :=
         mul_mem (mul_mem (hSH hs₂) (inv_mem hnH)) (inv_mem (hSH hs₁))
-      have h := centralizer_le_of_conj hk hN
+      have h := burnsideF4r_cent_conj_le hk hN
       have e : s₂ * n⁻¹ * s₁⁻¹ * D.x * (s₂ * n⁻¹ * s₁⁻¹)⁻¹ = D.al := by
         calc s₂ * n⁻¹ * s₁⁻¹ * D.x * (s₂ * n⁻¹ * s₁⁻¹)⁻¹ =
             s₂ * (n⁻¹ * (s₁⁻¹ * D.x * s₁) * n) * s₂⁻¹ := by group
@@ -171,7 +172,7 @@ theorem H_eq_top_B (hC : GorensteinHaradaThmCInput)
       rwa [e] at h
     · have hk : s₁ * n * s₂⁻¹ ∈ H :=
         mul_mem (mul_mem (hSH hs₁) hnH) (inv_mem (hSH hs₂))
-      have h := centralizer_le_of_conj hk hN
+      have h := burnsideF4r_cent_conj_le hk hN
       have e : s₁ * n * s₂⁻¹ * D.x * (s₁ * n * s₂⁻¹)⁻¹ = D.al := by
         calc s₁ * n * s₂⁻¹ * D.x * (s₁ * n * s₂⁻¹)⁻¹ =
             s₁ * n * (s₂⁻¹ * D.x * s₂) * n⁻¹ * s₁⁻¹ := by group

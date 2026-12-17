@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153ZM
 public import CFSG.Quasithin.EmptyFaithful.S153ZJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,13 +13,6 @@ open scoped Pointwise
 open CFSG.QuasithinUnique
 
 variable {Γ : Type*} [Group Γ] {Q : Type*} [CommGroup Q] [MulDistribMulAction Γ Q]
-
-theorem map_conj_inv_conj (A₁ : Subgroup Γ) (g : Γ) :
-    (A₁.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A₁ := by
-  ext x
-  rw [mem_conjMap, mem_conjMap]
-  have : g⁻¹⁻¹ * (g⁻¹ * x * g) * g⁻¹ = x := by group
-  rw [this]
 
 theorem rk_map_conj (A₁ : Subgroup Γ) (g : Γ) :
     rk ↥(A₁.map (MulAut.conj g).toMonoidHom) = rk ↥A₁ := by
@@ -78,7 +73,7 @@ theorem mackey_count [Finite Γ] [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ T A 
       exact hAT ha
     · have : A.map (MulAut.conj (1 : Γ)⁻¹).toMonoidHom = A := by
         ext x
-        rw [mem_conjMap]
+        rw [mem_map_conj_iff']
         simp
       rw [this]
       omega
@@ -151,7 +146,7 @@ theorem mackey_count [Finite Γ] [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ T A 
       exact this
     have hBS : nB B V = nB A₁ S := by
       have := nB_smul B g V
-      rw [hB, map_conj_inv_conj] at this
+      rw [hB, conj_inv_conj] at this
       exact this.symm
     have hsum := nB_sup_of_disjoint A hVA hPA hVP
     have hmono := nB_mono A (le_top : V ⊔ P ≤ ⊤)

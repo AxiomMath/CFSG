@@ -26,7 +26,7 @@ theorem conj_mem_endRing (ρ : Representation (ZMod 2) G W) (s : W ≃ₗ[ZMod 2
       rw [← h, hs]
     have hd : ∀ w, d (ρ g' w) = ρ g' (d w) := fun w =>
       d.map_smul (⟨ρ g', Algebra.subset_adjoin ⟨g', rfl⟩⟩ : spanAlg ρ) w
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearMap.coe_restrictScalars]
     rw [h1, hd, h2]
   exact ⟨ψ, by rw [hψ]; rfl⟩

@@ -11,7 +11,7 @@ public import Certificates.Kernel.Co1M.Data10044
 public meta import Certificates.Kernel.VecCert.Gen
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -42,18 +42,12 @@ open CFSG.KC.VecK CFSG.KD.Co1M CFSG.Sporadic.Co1.Module.Pairs
   Bool.rec (motive := fun _ => Bool) true (TL.contains (lk CertificateChecks.KernelVec.Co1.Pt 32 p))
     (orthL44 rootGsL44 (lk CertificateChecks.KernelVec.Co1.Pt 32 p))
 
-theorem testBit_eq44 (x j : Nat) : x.testBit j = Nat.beq (Nat.land (Nat.shiftRight x j) 1) 1 := by
-  have h : Nat.land (Nat.shiftRight x j) 1 = (x >>> j) % 2 := Nat.and_one_is_mod _
-  rw [h]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> j) with h2 | h2 <;>
-    simp [h2, Nat.testBit, Nat.one_and_eq_mod_two]; rfl
-
 theorem fold_eq44 (x : Nat) :
     ∀ n, (List.range n).foldl (fun acc j => acc ^^ x.testBit j) false = parR44 x n
   | 0 => rfl
   | n + 1 => by
     rw [List.range_succ, List.foldl_append, fold_eq44 x n, List.foldl_cons, List.foldl_nil,
-      testBit_eq44]
+      CFSG.testBit_eq_beq]
     change _ = Bool.rec (motive := fun _ => Bool) (parR44 x n)
       (Bool.rec (motive := fun _ => Bool) true false (parR44 x n)) (Nat.beq (Nat.land (Nat.shiftRight x n) 1) 1)
     generalize Nat.beq (Nat.land (Nat.shiftRight x n) 1) 1 = b

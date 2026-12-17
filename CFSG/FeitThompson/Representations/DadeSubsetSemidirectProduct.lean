@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Foundations.ComplementsDifferByCrossedHom
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
 import CFSG.FeitThompson.OddOrder.SemidirectReassociation
 import CFSG.FeitThompson.Representations.OddCyclicFactorOrders
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 public section
 

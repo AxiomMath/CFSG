@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs196
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL28Facts
 public import CFSG.LocalAnalysis.SteinbergCCPowerTwoDegreeTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairRes3L28
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -25,19 +26,6 @@ noncomputable def l2EightEquiv {F : Type} [Field F] [Finite F] (hF : Nat.card F 
     (GaloisField.algEquivGaloisField 2 3 hF).toRingEquiv)
 
 omit [Finite S] in
-theorem map_centralizer_singleton {T : Type} [Group T] (e : S ≃* T) (t : S) :
-    (Subgroup.centralizer ({t} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e t} : Set T) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    simpa using h.map e
-  · intro h
-    simpa using h.map e.symm
-
-omit [Finite S] in
 theorem centralizer_three_l2Eight {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2 ^ 3)
     (e : S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) {t : S} (ht : orderOf t = 3) :
     Nat.card (Subgroup.centralizer ({t} : Set S)) = 9 ∧
@@ -47,7 +35,7 @@ theorem centralizer_three_l2Eight {F : Type} [Field F] [Finite F] (hF : Nat.card
   obtain ⟨h9, hcyc⟩ :=
     CFSG.BenderSuzuki.MatrixGroups.psl28_orderThree_centralizer_cyclic_order_nine (e' t) ht'
   have eC : Subgroup.centralizer ({t} : Set S) ≃* Subgroup.centralizer ({e' t} : Set _) :=
-    (e'.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton e' t))
+    (e'.subgroupMap _).trans (MulEquiv.subgroupCongr (ComponentClassification.HSFLit.map_centralizer_singleton e' t))
   refine ⟨by rw [Nat.card_congr eC.toEquiv]; exact h9, ?_⟩
   exact isCyclic_of_surjective eC.symm.toMonoidHom eC.symm.surjective
 
@@ -56,24 +44,6 @@ theorem card_l2Eight {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2 ^ 3)
     (e : S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) : Nat.card S = 504 := by
   rw [Nat.card_congr (l2EightEquiv hF e).toEquiv]
   exact CFSG.LocalAnalysis.RankThreeTheoremC.card_psl2_eight
-
-theorem card_sylow_three_of_card_504 (hS : Nat.card S = 504) (Q : Sylow 3 S) :
-    Nat.card (Q : Subgroup S) = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := Q.isPGroup.exists_card_eq
-  have hidx := (Q : Subgroup S).card_mul_index
-  have hndvd := Q.not_dvd_index
-  rw [hk, hS] at hidx
-  have hk5 : k ≤ 5 := by
-    by_contra hk'
-    have h1 : 3 ^ 6 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h2 : 3 ^ k ≤ 504 := by
-      rw [← hidx]
-      exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero fun h => by rw [h] at hidx; omega)
-    norm_num at h1
-    omega
-  rw [hk]
-  interval_cases k <;> norm_num at hidx ⊢ <;> omega
 
 theorem exists_pow_four_or_seven_of_plane {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2 ^ 3) (e : S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)

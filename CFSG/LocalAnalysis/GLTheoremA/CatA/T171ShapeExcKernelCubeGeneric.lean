@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcKernelHighBase
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_KernelT
 public import CFSG.GroupActions.SubgroupStabilizerOuterBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -118,7 +119,7 @@ theorem conj_pow_subtype_apply_eq {P C : Subgroup G} (hCP : C ≤ P) {y g : G}
     (hg : g ∈ P) (hconj : ∀ x ∈ P, y * x * y⁻¹ = g * x * g⁻¹)
     (k : ℕ) (hk : g ^ k ∈ C) (c : ↥C) :
     ((MulAut.conj (⟨g ^ k, hk⟩ : C)) c : G) = y ^ k * (c : G) * (y ^ k)⁻¹ :=
-  (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i116t_pow (Subgroup.le_normalizer hg)
+  (i116t_pow (Subgroup.le_normalizer hg)
     hconj k _ (hCP c.2)).symm
 
 theorem subgroupStabRestrict_conj_aut {R : Subgroup G} {f : G →* G} {φ : MulAut R}

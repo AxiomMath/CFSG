@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 public import CFSG.GroupTheory.StronglyPEmbeddedRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22sh
 public import CFSG.Quasithin.Background.C124Perf
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -57,8 +58,8 @@ theorem normalizer_wTwo_le_19 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (
     · exact Or.inr (Subgroup.le_centralizer_iff.1
         (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1))
   have hres : ∀ {J H : Subgroup G}, J ≤ H → ⁅J, J⁆ = J → J ≤ CFSG.Quasithin.twoResidual H :=
-    fun hJH hJ => (CFSG.Quasithin.C124.twoResidual_eq_self_of_perfect' hJ).symm.le.trans
-      (CFSG.Quasithin.F6.twoResidual_mono hJH)
+    fun hJH hJ => (C126.Nat.twoResidual_eq_of_perfect hJ).symm.le.trans
+      (E1.twoResidual_mono hJH)
   have hcase1 : ∀ J : Subgroup G, J ≤ D.M → 5 ∣ Nat.card J →
       J ≤ centralizer (E3.cClos V 2 D.T : Set G) →
       normalizer (E3.wClos V 2 D.T : Set G) ≤ D.M := by
@@ -75,7 +76,7 @@ theorem normalizer_wTwo_le_19 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (
     intro hLN hKN
     have hcomm : ⁅L, K⁆ ≤ pCoreOf 2 D.M :=
       ((calC_commutator_le_of_ne h.hyp.hL.1 h.hK (Ne.symm h.hne)).trans inf_le_left).trans
-        (UC22.P22s.pCoreOf_le_of_isSubnormal h.hyp.hL.1.1)
+        (H13.A5.pCoreOf_two_le_of_subnormal h.hyp.hL.1.1)
     have hU : UniqueMax D.M (D.M ⊓ normalizer (E3.wClos V 0 D.T : Set G)) :=
       uniqueMax_of_commutator_le_pCoreOf D h61 h5 inf_le_left (le_inf hLM hLN) (le_inf hKM hKN)
         hcomm h.hK.2.1 h5K h5L

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitBranch
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitCert
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,7 +54,7 @@ theorem alphaZ_transitive (ω : Fin (mOf ε)) : ∃ σ : affGroup ε, alphaZ ε 
 omit hB in
 theorem mem_N_of_levi {k : G} (hk : k ∈ centralizer ({t} : Set G) ⊓ normalizer (Q : Set G)) :
     k ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-  mem_normalizer_sup hk.2 (mem_normalizer_zpowers (mem_centralizer_singleton_iff.1 hk.1))
+  mem_normalizer_sup' hk.2 (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 hk.1))
 
 @[expose] def stabN : Subgroup (normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G)) where
   carrier := {n | alphaZ ε (hB.piHom n) (ω0 ε) = ω0 ε}
@@ -62,7 +65,7 @@ theorem mem_N_of_levi {k : G} (hk : k ∈ centralizer ({t} : Set G) ⊓ normaliz
   inv_mem' {a} ha := by
     simp only [Set.mem_ofPred_eq, map_inv] at *
     conv_lhs => rw [← ha]
-    exact perm_inv_apply' _ _
+    exact pinv_apply_self _ _
 
 theorem exists_delta : ∃ δ : normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) → V7,
     (∀ n m, alphaZ ε (hB.piHom n) (ω0 ε) = ω0 ε → alphaZ ε (hB.piHom m) (ω0 ε) = ω0 ε →

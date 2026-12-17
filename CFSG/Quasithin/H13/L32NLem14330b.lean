@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -11,31 +13,6 @@ namespace CFSG.Quasithin.H13
 namespace L14330
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem mem_span_singleton_zmod2 {α x : W} : x ∈ (ZMod 2) ∙ α ↔ x = 0 ∨ x = α := by
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨c, rfl⟩
-    fin_cases c
-    · left
-      exact zero_smul _ α
-    · right
-      exact one_smul _ α
-  · rintro (rfl | rfl)
-    · exact ⟨0, by simp⟩
-    · exact ⟨1, by simp⟩
-
-theorem B_symm (B : LinearMap.BilinForm (ZMod 2) W) (hB : ∀ v, B v v = 0) (u v : W) :
-    B u v = B v u := by
-  have h := hB (u + v)
-  have e : B (u + v) (u + v) = B u u + B u v + (B v u + B v v) := by
-    simp only [map_add, LinearMap.add_apply]
-    abel
-  rw [e, hB u, hB v, zero_add, add_zero] at h
-  have h2 : B u v = -B v u := eq_neg_of_add_eq_zero_left h
-  rw [h2]
-  have : ∀ y : ZMod 2, -y = y := by decide
-  exact this _
 
 theorem delta_eq (B : LinearMap.BilinForm (ZMod 2) W) (hB : ∀ v, B v v = 0)
     {α β ua ub : W} (hα₁ : B ua α = 1) (hβ₁ : B ub β = 1) (hα₂ : B ub α = 0) (hβ₂ : B ua β = 0)
@@ -50,7 +27,7 @@ theorem delta_eq (B : LinearMap.BilinForm (ZMod 2) W) (hB : ∀ v, B v v = 0)
   obtain ⟨ε₂, hε₂⟩ := Submodule.mem_span_singleton.mp (h1 ub hα₂)
   have h3' := h3 ua ub
   rw [← hε₁, ← hε₂, LinearMap.map_smul₂, smul_eq_mul, map_smul, smul_eq_mul,
-    B_symm B hB β ub, hβ₁, hα₁, mul_one, mul_one] at h3'
+    GF2Type.Smith1979.Case2.Sp.alt_symm B hB β ub, hβ₁, hα₁, mul_one, mul_one] at h3'
   refine ⟨ε₁, fun u => ?_⟩
   set n := u + B u α • ua + B u β • ub with hn
   have h2a : ∀ y : ZMod 2, y + y = 0 := by decide
@@ -63,9 +40,9 @@ theorem delta_eq (B : LinearMap.BilinForm (ZMod 2) W) (hB : ∀ v, B v v = 0)
       simp only [hn, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
     rw [e, hβ₁, hβ₂, mul_one, mul_zero, add_zero, add_comm, h2a]
   have hδn : δ n = 0 := by
-    rcases mem_span_singleton_zmod2.mp (h1 n hnα) with h | h
+    rcases mem_span_singleton_iff.mp (h1 n hnα) with h | h
     · exact h
-    · rcases mem_span_singleton_zmod2.mp (h2 n hnβ) with h' | h'
+    · rcases mem_span_singleton_iff.mp (h2 n hnβ) with h' | h'
       · exact h'
       · exact absurd (h.symm.trans h') hαβ
   have hu : u = n + B u α • ua + B u β • ub := by
@@ -107,7 +84,7 @@ theorem delta_eq_of_inv (B : LinearMap.BilinForm (ZMod 2) W) (hB : ∀ v, B v v 
     ∃ ε : ZMod 2, ∀ u, δ u = ε • (B u α • β + B u β • α) := by
   have hBαβ : ∀ c d c' d' : ZMod 2, B (c • α + d • β) (c' • α + d' • β) = 0 := by
     intro c d c' d'
-    have hβα : B β α = 0 := by rw [B_symm B hB]; exact hαβ
+    have hβα : B β α = 0 := by rw [GF2Type.Smith1979.Case2.Sp.alt_symm B hB]; exact hαβ
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hB α, hB β, hαβ,
       hβα, smul_eq_mul, mul_zero, add_zero]
   refine delta_eq B hB hα₁ hβ₁ hα₂ hβ₂ h1 h2 fun u v => ?_

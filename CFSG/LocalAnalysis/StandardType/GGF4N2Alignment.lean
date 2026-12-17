@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBProperRootPerm
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeAAssembly
 import CFSG.GroupTheory.SupCommute
 public import CFSG.LocalAnalysis.StandardType.GGF4FrameData
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -249,13 +251,13 @@ theorem ggF4N2_swap_exchanges_axes_of_inverters
   obtain ⟨e, he⟩ := hF4
   have hP : GGCoxeterPres 5 A CoxeterMatrix.F₄ e :=
     ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _,
-      (ggCoxeterMatrix_reindex_refl _).symm⟩)))), he⟩
+      (ggBCDE_reindex_refl _).symm⟩)))), he⟩
   have hAind : A ≤ ggInduced ⊤ Bs := fun φ hφ =>
     mem_ggInduced_top_of_mem_ggAutomizer
       ((sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top) :
         ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs) hφ)
   obtain ⟨cs, hcs⟩ := ggF4_exists_coxeterSystem Nat.prime_five hp2 hBsE hNT hAind hP
-    ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩
+    ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩
   obtain ⟨R, hRs⟩ := F4Model.exists_f4Rep cs
   have hRrefl : ∀ (φ : MulAut ↥Bs) (hφ : φ ∈ A), GGIsReflection 5 φ → R.IsRefl ⟨φ, hφ⟩ :=
     fun φ hφ h => (F4Model.F4Rep.isRefl_iff hRs).2 ((hcs ⟨φ, hφ⟩).2 h)
@@ -285,9 +287,9 @@ theorem ggF4N2_swap_exchanges_axes_of_inverters
   have hDyv : D = Subgroup.zpowers y ⊔ Subgroup.zpowers v :=
     eq_sup_zpowers_of_card Nat.prime_five hDE hDcard hyD hy1 hvD hvy
   have hDcl_vy : D = Subgroup.closure ({v, y} : Set G) := by
-    rw [closure_pair_eq_sup, sup_comm, ← hDyv]
+    rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, sup_comm, ← hDyv]
   have hDcl_ax : D = Subgroup.closure ({(a : G), x} : Set G) := by
-    rw [closure_pair_eq_sup, sup_comm, ← hDxa]
+    rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, sup_comm, ← hDxa]
   have hr₁D : ∀ u ∈ D, j₁ * u * j₁⁻¹ = u := fun u hu => hDC u hu j₁ hj₁J
   have hr₂D : ∀ u ∈ D, j₂ * u * j₂⁻¹ = u := fun u hu => hDC u hu j₂ hj₂J
   have hcard_sup : ∀ {H : Subgroup G}, H ≤ Bs ⊓ J → Nat.card H = 5 →

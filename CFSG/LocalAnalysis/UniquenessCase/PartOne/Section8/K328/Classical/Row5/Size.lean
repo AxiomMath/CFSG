@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
 import CFSG.Adapters.LieModelSmallOrders
 import CFSG.Open.StatedZModTwo
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Logic.Equiv.Fin.Basic
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -10,35 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 
 open CFSG.Open
 open scoped commutatorElement
-
-private theorem k328r5s_model (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (hF : Fintype.card F = 2) :
-    ∃ (L : Type) (_ : Field L) (ℓ : L →+* Matrix (Fin 2) (Fin 2) F) (ω : L),
-      Nat.card L = 4 ∧ ℓ ω = rhoOmega F ∧
-      ∀ g : Matrix (Fin 2) (Fin 2) F, rhoOmega F * g = g * rhoOmega F → ∃ a : L, ℓ a = g := by
-  have hsq : ∀ r : F, r ^ 2 = r := fun r => by
-    have := FiniteField.pow_card r
-    rwa [hF] at this
-  have : Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r) := ⟨fun r hr => by
-    have h := hsq r
-    exact one_ne_zero (by linear_combination h - hr)⟩
-  have hM : rhoOmega F * rhoOmega F =
-      (1 : F) • (1 : Matrix (Fin 2) (Fin 2) F) + (1 : F) • rhoOmega F := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [rhoOmega, Matrix.mul_apply, Fin.sum_univ_two]
-  let ℓ : QuadraticAlgebra F 1 1 →ₐ[F] Matrix (Fin 2) (Fin 2) F :=
-    QuadraticAlgebra.lift ⟨rhoOmega F, hM⟩
-  refine ⟨QuadraticAlgebra F 1 1, inferInstance, ℓ.toRingHom, QuadraticAlgebra.omega, ?_, ?_, ?_⟩
-  · rw [Nat.card_congr (QuadraticAlgebra.equivProd 1 1), Nat.card_prod, Nat.card_eq_fintype_card,
-      hF]
-  · simp [ℓ]
-  · intro g hg
-    refine ⟨⟨g 0 0, g 0 1⟩, ?_⟩
-    have e00 := congrFun (congrFun hg 0) 0
-    have e01 := congrFun (congrFun hg 0) 1
-    simp [rhoOmega, Matrix.mul_apply, Fin.sum_univ_two] at e00 e01
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [ℓ, rhoOmega, QuadraticAlgebra.lift_apply_apply, e00, e01]
 
 private def k328r5s_Phi (F : Type) [Field F] :
     Matrix (Fin 6) (Fin 6) F ≃+* Matrix (Fin 3) (Fin 3) (Matrix (Fin 2) (Fin 2) F) :=
@@ -104,24 +79,21 @@ private def k328r5s_ext {F : Type} [Field F] :
     congr 1
     simp [Matrix.fromBlocks_multiply]
 
-private theorem k328r5s_symm_last :
-    (finSumFinEquiv.symm (6 : Fin 7) : Fin 6 ⊕ Fin 1) = Sum.inr 0 := rfl
-
 private theorem k328r5s_ext_cc {F : Type} [Field F] (B : Matrix (Fin 6) (Fin 6) F) (i j : Fin 6) :
     k328r5s_ext B i.castSucc j.castSucc = B i j := by
   simp [k328r5s_ext, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply]
 
 private theorem k328r5s_ext_cl {F : Type} [Field F] (B : Matrix (Fin 6) (Fin 6) F) (i : Fin 6) :
     k328r5s_ext B i.castSucc (Fin.last 6) = 0 := by
-  simp [k328r5s_ext, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, k328r5s_symm_last]
+  simp [k328r5s_ext, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, CFSG.sp6ToSL_symm_six]
 
 private theorem k328r5s_ext_lc {F : Type} [Field F] (B : Matrix (Fin 6) (Fin 6) F) (j : Fin 6) :
     k328r5s_ext B (Fin.last 6) j.castSucc = 0 := by
-  simp [k328r5s_ext, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, k328r5s_symm_last]
+  simp [k328r5s_ext, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, CFSG.sp6ToSL_symm_six]
 
 private theorem k328r5s_ext_ll {F : Type} [Field F] (B : Matrix (Fin 6) (Fin 6) F) :
     k328r5s_ext B (Fin.last 6) (Fin.last 6) = 1 := by
-  simp [k328r5s_ext, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, k328r5s_symm_last]
+  simp [k328r5s_ext, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, CFSG.sp6ToSL_symm_six]
 
 private theorem k328r5s_ext_inj {F : Type} [Field F] :
     Function.Injective (k328r5s_ext (F := F)) := by
@@ -172,50 +144,6 @@ private theorem k328r5s_ext_blockDiag3 {F : Type} [Field F] [Fintype F] [Decidab
       rw [k328r5s_ext_cc]
       simp [blockDiag3]
 
-private theorem k328r5s_vanish {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (g : Matrix (Fin 7) (Fin 7) F)
-    (hg : blockDiag3 F 7 (rhoOmega F) (rhoOmega F) (rhoOmega F) * g =
-      g * blockDiag3 F 7 (rhoOmega F) (rhoOmega F) (rhoOmega F)) :
-    (∀ i : Fin 6, g i.castSucc (Fin.last 6) = 0) ∧ ∀ j : Fin 6, g (Fin.last 6) j.castSucc = 0 := by
-  have e : ∀ i j : Fin 7,
-      ∑ k, blockDiag3 F 7 (rhoOmega F) (rhoOmega F) (rhoOmega F) i k * g k j =
-      ∑ k, g i k * blockDiag3 F 7 (rhoOmega F) (rhoOmega F) (rhoOmega F) k j := fun i j => by
-    simpa only [Matrix.mul_apply] using congrFun (congrFun hg i) j
-  simp only [Fin.sum_univ_seven] at e
-  have e06 := e 0 6
-  have e16 := e 1 6
-  have e26 := e 2 6
-  have e36 := e 3 6
-  have e46 := e 4 6
-  have e56 := e 5 6
-  have e60 := e 6 0
-  have e61 := e 6 1
-  have e62 := e 6 2
-  have e63 := e 6 3
-  have e64 := e 6 4
-  have e65 := e 6 5
-  simp [blockDiag3, rhoOmega] at e06 e16 e26 e36 e46 e56 e60 e61 e62 e63 e64 e65
-  have h16 : g 1 6 = 0 := by rw [e06, e16]
-  have h36 : g 3 6 = 0 := by rw [e26, e36]
-  have h56 : g 5 6 = 0 := by rw [e46, e56]
-  have h61 : g 6 1 = 0 := by rw [← e60, e61]
-  have h63 : g 6 3 = 0 := by rw [← e62, e63]
-  have h65 : g 6 5 = 0 := by rw [← e64, e65]
-  refine ⟨fun i => ?_, fun j => ?_⟩
-  · fin_cases i
-    exacts [e16, h16, e36, h36, e56, h56]
-  · fin_cases j
-    exacts [e61, h61, e63, h63, e65, h65]
-
-private theorem k328r5s_zero_or_one {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 2)
-    (r : F) : r = 0 ∨ r = 1 := by
-  have h := FiniteField.pow_card r
-  rw [hF] at h
-  have h0 : r * (r - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h0 with h1 | h1
-  · exact Or.inl h1
-  · exact Or.inr (sub_eq_zero.1 h1)
-
 private theorem k328r5s_shape {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 2) (z₀ : GL (Fin 7) F)
     (hz : (z₀ : Matrix (Fin 7) (Fin 7) F) =
@@ -232,8 +160,8 @@ private theorem k328r5s_shape {F : Type} [Field F] [Fintype F] [DecidableEq F]
     intro h hh
     have := congrArg (fun u : GL (Fin 7) F => (u : Matrix (Fin 7) (Fin 7) F)) hh.eq
     simpa [hz] using this
-  obtain ⟨hv1, hv2⟩ := k328r5s_vanish _ (hmat g hc)
-  obtain ⟨-, hw2⟩ := k328r5s_vanish _ (hmat g⁻¹ hc.inv_right)
+  obtain ⟨hv1, hv2⟩ := k328r5p_vanish _ (hmat g hc)
+  obtain ⟨-, hw2⟩ := k328r5p_vanish _ (hmat g⁻¹ hc.inv_right)
   have h66 : (g : Matrix (Fin 7) (Fin 7) F) (Fin.last 6) (Fin.last 6) = 1 := by
     have h1 : ((g⁻¹ : GL (Fin 7) F) : Matrix (Fin 7) (Fin 7) F) * (g : Matrix (Fin 7) (Fin 7) F) =
         1 := g.inv_mul
@@ -241,7 +169,7 @@ private theorem k328r5s_shape {F : Type} [Field F] [Fintype F] [DecidableEq F]
     rw [Matrix.mul_apply, Fin.sum_univ_castSucc,
       Finset.sum_eq_zero (fun k _ => by rw [hw2 k, zero_mul]), zero_add,
       Matrix.one_apply_eq] at h2
-    rcases k328r5s_zero_or_one hF ((g : Matrix (Fin 7) (Fin 7) F) (Fin.last 6) (Fin.last 6)) with
+    rcases PartTwo.s16k_eq_zero_or_one hF ((g : Matrix (Fin 7) (Fin 7) F) (Fin.last 6) (Fin.last 6)) with
       h0 | h0
     · rw [h0, mul_zero] at h2
       exact absurd h2 zero_ne_one
@@ -324,24 +252,13 @@ private theorem k328r5s_card_gl (F : Type) [Field F] [Fintype F] (hF : Fintype.c
   rw [Matrix.card_GL_field, hF, Fin.prod_univ_seven]
   norm_num
 
-private theorem k328r5s_card_pos {K : Type} [Group K] [Finite K] {Z X : Subgroup K}
-    (h : Pos K Z X) : Nat.card X = 60480 ∨ Nat.card X = 16547328 := by
-  obtain ⟨-, -, -, -, -, hZ, hL⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥X), hZ]
-  rcases hL with h | h
-  · left
-    rw [CFSG.Blueprint.LieModel.card_psl_three_four h]
-  · right
-    rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_eight
-      (h.statedClassicalModel (by decide))]
-
 private theorem k328r5s_card_of_pos {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 2) {Z : Subgroup ↥(StatedSL 7 F)} {Y : Subgroup (GL (Fin 7) F)}
     (hY : Y ≤ StatedSL 7 F) (h : Pos ↥(StatedSL 7 F) Z (Y.subgroupOf (StatedSL 7 F))) :
     Nat.card Y = 60480 := by
   have hc : Nat.card Y = 60480 ∨ Nat.card Y = 16547328 := by
-    rw [← card_subgroupOf_of_le hY]
-    exact k328r5s_card_pos h
+    rw [← PartTwo.s16c4v1_shp_card_subgroupOf hY]
+    exact k328r3s_pos_card h
   have hd : Nat.card Y ∣ 163849992929280 := by
     rw [← k328r5s_card_gl F hF]
     exact Subgroup.card_subgroup_dvd_card Y
@@ -359,7 +276,7 @@ theorem row5_size (F : Type) [Field F] [Fintype F] [DecidableEq F]
     SizeLeaf (StatedSL 7 F) z₀ := by
   have _ := ht
   intro hz₀ X hX hP
-  obtain ⟨L, _, ℓ, ω, hL, hω, hsurj⟩ := k328r5s_model F hF
+  obtain ⟨L, _, ℓ, ω, hL, hω, hsurj⟩ := k328r4p_model F hF
   have hfin : Finite L := Nat.finite_of_card_ne_zero (by omega)
   have hle := k328r5s_stdComp_le hF ℓ hsurj z₀ hz
   have hY : Nat.card ↥((StatedSL 3 L).map (k328r5s_rhoG ℓ)) = 60480 := by

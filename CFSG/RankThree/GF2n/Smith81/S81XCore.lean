@@ -39,7 +39,7 @@ theorem Fe2Geom.mem_W0_iff (hG : Fe2Geom Γ p₀ U₀ β n) {s : V ≃ₗ[K] V} 
     s x ∈ Wsp (Submodule.span K {p₀}) U₀ ↔ x ∈ Wsp (Submodule.span K {p₀}) U₀ := by
   have hU : conjSub s U₀ = U₀ := hG.U_norm s hs ⟨c, hc, hsp⟩
   have hL : (Submodule.span K {p₀}).map (s : V →ₗ[K] V) = Submodule.span K {p₀} := by
-    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hsp]
+    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hsp]
     exact Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.mpr hc) _
   have hW := Wsp_map s (Submodule.span K {p₀}) U₀
   rw [hL, hU] at hW
@@ -231,7 +231,7 @@ theorem fe2_LB_le_Lgen_and_map_eq (d : EUniData M Q Z B M₀ ψ φ Γ p₀ U₀)
   have hLM' : Lgen M (LB M Q B) ≤ M := CFSG.RankThree.GF2n.Stroth80.Lgen_le hLM
   have hQLB : Q ≤ LB M Q B := (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M))
   have hQL : Q ≤ Lgen M (LB M Q B) :=
-    hQLB.trans (CFSG.RankThree.GF2n.Stroth80.le_Lgen_self M (LB M Q B))
+    hQLB.trans (le_Lgen_aux M (LB M Q B))
   have hQX : Q ≤ LB M Q X := (le_sup_left : Q ≤ Q ⊔ (QB X ⊓ M))
   have hlift : ∀ u ∈ conjSub g U₀, ∃ t : Lgen M (LB M Q B), (t : G) ∈ LB M Q X ∧ φ t = u := by
     intro u hu
@@ -289,13 +289,6 @@ theorem fe2_radical_core (hg : GlobalModelData M Q Z γ M₀)
 end FrameZ
 
 section Main
-
-private theorem fe2_exists_conj_of_isZConjugate {G : Type} [Group G] {Z A X : Subgroup G}
-    (hA : IsZConjugate Z A) (hX : IsZConjugate Z X) : ∃ g : G, X = conjSubgroup g A := by
-  obtain ⟨y, rfl⟩ := hA
-  obtain ⟨g₀, rfl⟩ := hX
-  refine ⟨g₀ * y⁻¹, ?_⟩
-  rw [← conjSubgroup_mul, inv_mul_cancel_right]
 
 theorem Fe2_inter_conj {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
     {Γ : Subgroup (V ≃ₗ[K] V)} {p₀ : V} {U₀ : Subgroup (V ≃ₗ[K] V)} {β : V →ₗ[K] V →ₗ[K] K}
@@ -370,9 +363,9 @@ theorem fe2_generic
   have hXQ : X ≤ QB A := (hAc.le_QB_iff H hXz).mpr hAX
   have hZQA : Z ≤ QB A := (hAc.le_QB_iff H hZz).mpr (by rw [H.QB_Z]; exact hAQ)
   have hXc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A X :=
-    ⟨hHA, fe2_exists_conj_of_isZConjugate hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
   have hZc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A Z :=
-    ⟨hHA, fe2_exists_conj_of_isZConjugate hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
   have hBc := hcA.ctx
   obtain ⟨KA, _, _, γA, M₀A, hgA, VA, _, _, ψA, φA, ΓA, p₀A, U₀A, βA, dA, hGA, lamA, hlamA,
     hformA⟩ := hFrame _ _ _ _ hcA hcaseA

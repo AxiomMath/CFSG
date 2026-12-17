@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddShape
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.QPlusMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -362,7 +364,7 @@ theorem triOdd_centralizer_sup_fixedSub_of_slShort (hK2 : ringChar K ≠ 2)
   have hL1 : L ≠ 1 := by
     intro h
     apply hM1
-    apply sl_map_injective (fixedField σ.toRingHom).subtype
+    apply sl2_map_injective (fixedField σ.toRingHom).subtype
     rw [← hLdef, h, map_one]
   have hfix : ∀ M'' : SpecialLinearGroup (Fin 2) (fixedField σ.toRingHom),
       SpecialLinearGroup.map σ.toRingHom (SpecialLinearGroup.map (algebraMap (fixedField σ.toRingHom) K) M'') =
@@ -441,7 +443,7 @@ theorem triOdd_centralizer_sup_fixedSub_of_split (hS : TriOddJClassSplit σ hσ3
           (SpecialLinearGroup.map (fixedField σ.toRingHom).subtype (M ^ 3)) = 1 := by
         rw [map_pow, map_pow]; exact hx'3
       have h2 := slShort_injective hσ3 (h1.trans (map_one _).symm)
-      exact sl_map_injective _ (h2.trans (map_one _).symm)
+      exact sl2_map_injective _ (h2.trans (map_one _).symm)
     have hM1 : M ≠ 1 := fun h => hx'1 (by rw [h, map_one, map_one])
     exact triOdd_centralizer_sup_fixedSub_of_slShort σ hσ3 hK2 h3 hF5 M hM3 hM1
 
@@ -584,7 +586,7 @@ theorem triOddJPlanes_of_split (hS : TriOddJClassSplitAll) : TriOddJPlanes := by
   have hcx : MulAut.conj x₀ ∈ E := Subgroup.subset_closure (by simp)
   have hτE : tauAut σ ∈ E := Subgroup.subset_closure (by simp)
   have hcx1 : (MulAut.conj x₀ : MulAut (C0 σ)) ≠ 1 := fun h =>
-    hx1 (nf1_conj_injective hZ (h.trans (map_one MulAut.conj).symm))
+    hx1 (conj_injective_of_center_bot hZ (h.trans (map_one MulAut.conj).symm))
   have hτ1 : tauAut σ ≠ 1 := fun h => hτin (h ▸ one_mem _)
   have hc1 : fixedSubgroup (MulAut.conj x₀) ≤ Subgroup.closure (fixUnion E) := fun y hy =>
     Subgroup.subset_closure (fixedSubgroup_subset_fixUnion hcx hcx1 hy)

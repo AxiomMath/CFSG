@@ -26,13 +26,6 @@ private theorem cenLA_gcd_prime_sub_one {p nf : ℕ} (hnf : nf ≠ 0)
     obtain ⟨k, hk⟩ := hpodd.of_dvd_nat hdp
     omega
 
-private theorem cenLA_glEnd_pow_eq_one {p N : ℕ} {K : Type} [Field K] {x : GL (Fin N) K}
-    (hxp : x ^ p = 1) : ggK1A_glEnd x ^ p = 1 := by
-  have hcoe : ((x : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) ^ p = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hxp, Units.val_one]
-  rw [ggK1A_glEnd, ← Matrix.toLin'_pow, hcoe, Matrix.toLin'_one]
-  rfl
-
 private theorem cenLA_minpoly_dvd {p N : ℕ} {K : Type} [Field K] {x : GL (Fin N) K}
     (hxp : x ^ p = 1) : minpoly K (ggK1A_glEnd x) ∣ X ^ p - 1 := by
   apply minpoly.dvd K

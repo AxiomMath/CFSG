@@ -14,26 +14,6 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 omit [Finite G] in
-theorem card_sup_of_comm {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x)
-    (hXY : X ⊓ Y = ⊥) : Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y := by
-  set φ : X × Y →* G := X.subtype.noncommCoprod Y.subtype
-    (fun x y => show Commute (X.subtype x) (Y.subtype y) from h x x.2 y y.2) with hφ
-  have hrange : φ.range = X ⊔ Y := by
-    rw [hφ, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ hxy
-    have h1 : (x : G) * y = 1 := hxy
-    have hx : (x : G) ∈ X ⊓ Y := by
-      refine ⟨x.2, ?_⟩
-      rw [eq_inv_of_mul_eq_one_left h1]
-      exact Y.inv_mem y.2
-    rw [hXY, Subgroup.mem_bot] at hx
-    have hy : (y : G) = 1 := by rw [hx, one_mul] at h1; exact h1
-    exact Prod.ext (Subtype.ext hx) (Subtype.ext hy)
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
-
-omit [Finite G] in
 theorem exists_conj_of_l3Data {W : Subgroup G} [IsMulCommutative ↥W]
     (D : L3Data (V := ↥W) (autOn L W) ⊤ ⊥) {a b : G} (ha : a ∈ W) (hb : b ∈ W) (ha1 : a ≠ 1)
     (hb1 : b ≠ 1) : ∃ l ∈ L, l * a * l⁻¹ = b := by
@@ -62,7 +42,7 @@ theorem exists_conj_of_l3Data {W : Subgroup G} [IsMulCommutative ↥W]
   obtain ⟨⟨l, hlN⟩, hl, hlρ⟩ := D.rho_mem γ
   refine ⟨l, Subgroup.mem_subgroupOf.mp hl, ?_⟩
   have h4 : ((D.rho γ ⟨a, ha⟩ : ↥W) : G) = b := congrArg (fun x => (x.1 : G)) h3
-  rw [← hlρ, A1b.conjAct_coe] at h4
+  rw [← hlρ, AutOn.coe_conjAct_apply] at h4
   exact h4
 
 theorem faithful_five (h : Hyp10 G T L I) (hL32 : LBarL32 L) {s : G}
@@ -81,7 +61,7 @@ theorem faithful_five (h : Hyp10 G T L I) (hL32 : LBarL32 L) {s : G}
       Subgroup.mem_normalizer_iff.mpr fun z => (SecB.conj_mem_centralizer_iff (hLW hy)).symm⟩
   have hne : L ⊓ Subgroup.centralizer (W : Set G) ≠ L := by
     intro heq
-    obtain ⟨y, hyL, hy⟩ := SecB.mem_autOn_iff.mp (D.rho_mem L3.x12)
+    obtain ⟨y, hyL, hy⟩ := SecA.mem_autOn_iff'.mp (D.rho_mem L3.x12)
     have hyC : (y : G) ∈ L ⊓ Subgroup.centralizer (W : Set G) := heq.symm ▸ hyL
     have hy1 : conjAct W y = 1 := A1b.conjAct_eq_one_iff.mpr hyC.2
     have h1 : D.rho L3.x12 = D.rho 1 := by rw [← hy, hy1, map_one]
@@ -112,7 +92,7 @@ theorem faithful_five (h : Hyp10 G T L I) (hL32 : LBarL32 L) {s : G}
     intro p hp
     have h1 := hw0fix _ ⟨⟨p, hPN hp⟩, Subgroup.mem_subgroupOf.mpr hp, rfl⟩
     have h2 := congrArg Subtype.val h1
-    rwa [A1b.conjAct_coe] at h2
+    rwa [AutOn.coe_conjAct_apply] at h2
   have hPW : ∀ p ∈ P, ∀ w ∈ W, p * w * p⁻¹ = w := by
     intro p hp w hw
     by_cases hw1 : w = 1
@@ -126,7 +106,7 @@ theorem faithful_five (h : Hyp10 G T L I) (hL32 : LBarL32 L) {s : G}
       _ = l * w0 * l⁻¹ := by rw [hPw0 _ hlp]
   have hPWs : ∀ p ∈ P, ∀ w ∈ CFSG.conjugate W s, p * w * p⁻¹ = w := by
     intro p hp w hw
-    rw [SecA.mem_conjugate_iff] at hw
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hw
     have hsp : s * p * s⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hsP p).mp hp
     have h1 := hPW _ hsp _ hw
     have e : s * (p * w * p⁻¹) * s⁻¹ = s * w * s⁻¹ := by

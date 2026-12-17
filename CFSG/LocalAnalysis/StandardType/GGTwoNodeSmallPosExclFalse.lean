@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosExclCoord
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeIndepDefs
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosModelled
+import CFSG.Mathlib.Data.Sym.NatCard
 
 public section
 

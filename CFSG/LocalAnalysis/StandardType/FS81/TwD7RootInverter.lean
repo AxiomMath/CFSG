@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD7BetaFrame
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD7BetaNormElements
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameNativeCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -38,7 +39,7 @@ theorem root_normalizer_data_of_attached_twD7
     intro j hj
     obtain ⟨y, hy, rfl⟩ := mem_tr.mp hj
     rw [← hψz]
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine CFSG.mem_normalizer_of_forall_conj_mem fun w hw => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
     obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.mp
       (jn0_conj_mem e7NatFrame_holds hz hz3 hy)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Gen
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5KSet
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5K618
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -121,7 +124,7 @@ theorem sylow_W [Finite Γ] : fusionIsSylowIn 2 W (centralizer (W : Set Γ) ⊓ 
   have hwU : w ∈ U := (h.W_cent_t w hwW).1 hwt
   have hmem : q * t * q⁻¹ ∈ (U ⊔ zpowers t : Subgroup Γ) := by
     rw [hq]
-    exact mul_mem (mem_sup_left hwU) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left hwU) (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨w2, hw2W0, hw2eq⟩ := h.trans q hqHs hmem
   obtain ⟨v, hv, e, rfl⟩ := h.W0_eq w2 hw2W0
   refine ⟨v, hv, ?_⟩
@@ -153,7 +156,7 @@ theorem imgIn_C_eq [Finite Γ] :
     have hkt : k * t * k⁻¹ * t⁻¹ ∈ centralizer (W : Set Γ) ⊓ Hs := by
       refine ⟨?_, mul_mem (mul_mem (mul_mem hkHs (h.C_le_Hs h.t_mem_C)) (Subgroup.inv_mem _ hkHs))
         (Subgroup.inv_mem _ (h.C_le_Hs h.t_mem_C))⟩
-      have h1 := CFSG.LocalAnalysis.EvenBN.Tits.N.P5.KSet.conj_mem_centralizer (mul_mem hkN htn) (Subgroup.inv_mem _ hcomm)
+      have h1 := conj_mem_centralizer_of_mem_normalizer (mul_mem hkN htn) (Subgroup.inv_mem _ hcomm)
       have e : k * t * k⁻¹ * t⁻¹ = (k * t) * ((k * t)⁻¹ * (t * k))⁻¹ * (k * t)⁻¹ := by group
       rw [e]
       exact h1
@@ -196,7 +199,7 @@ theorem inf_alpha_bot [Finite Γ] :
   rw [eq_bot_iff]
   intro b hb
   obtain ⟨hbt, hbF⟩ := hb
-  rcases mem_zpowers_sq_one hsq hbt with h1 | h1
+  rcases mem_zpowers_involution hsq hbt with h1 | h1
   · rw [h1]; exact one_mem _
   · exfalso
     have hF : actFun W t ∈ imgIn W (F20 x y) := by

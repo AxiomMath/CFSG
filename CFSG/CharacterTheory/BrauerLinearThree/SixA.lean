@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.BrauerLinearThree.SixASylow
 public import CFSG.CharacterTheory.BrauerLinearThree.SixBOrder
 public import CFSG.CharacterTheory.CyclicBlocks.InertialIndexTwo
 public import CFSG.CharacterTheory.Semidihedral.Principal.RealOddPrincipalBlock
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -189,7 +191,7 @@ theorem exists_principal_two_block_characters
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h
@@ -199,7 +201,7 @@ theorem exists_principal_two_block_characters
   obtain ⟨localBasis⟩ := CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists
     (G := Subgroup.centralizer ({J} : Set G))
   obtain ⟨localPrincipal, hlocalPrincipal⟩ :=
-    CFSG.Semidihedral.Principal.finiteIrreducibleCharacterBasis_exists_principal_label localBasis
+    Semidihedral.Principal.FiveKernel.exists_principal_label localBasis
   obtain ⟨hvc, hvd⟩ := padicValNat_centralizers φ hZ hZodd h2 p f hp hF
   have hvG : padicValNat p (Nat.card G) = 3 * f := by
     have hcop := coprime_facts hZ
@@ -332,7 +334,7 @@ theorem not_dvd_card_centralizer_of_dvd_add_one
       (by rw [hxord, hQord]; exact (Nat.coprime_primes hr hp).mpr hrp), hxord, hQord]
   obtain ⟨basis⟩ := CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists (G := G)
   obtain ⟨principal, hprincipal⟩ :=
-    CFSG.Semidihedral.Principal.finiteIrreducibleCharacterBasis_exists_principal_label basis
+    Semidihedral.Principal.FiveKernel.exists_principal_label basis
   obtain ⟨⟨id2, hmax2, h2mem⟩, hchar2⟩ := CFSG.BlockBasics.residue_prime_existence 2 Nat.prime_two
   have : id2.IsMaximal := hmax2
   have : CharP (ComplexAlgebraicIntegers ⧸ id2) 2 := hchar2 id2 hmax2 h2mem
@@ -395,10 +397,10 @@ theorem not_dvd_card_centralizer_of_dvd_add_one
         have h2' : 1 < Nat.card F ^ 2 := Nat.one_lt_pow (by norm_num) hq1
         exact Nat.mul_ne_zero (by omega) (by omega)
       have h1 : (Nat.card G * Nat.card Z).factorization p = (Nat.card G).factorization p := by
-        rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+        rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
           Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.1),
           add_zero]
-      rw [← h1, hcard, mul_assoc, Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+      rw [← h1, hcard, mul_assoc, Nat.factorization_mul (by positivity) hne, add_apply,
         Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.2.2),
         add_zero, hF, ← pow_mul, hp.factorization_pow, Finsupp.single_eq_same]
       ring

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapCentral
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracEng
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -18,11 +20,6 @@ section EightLayer
 
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))}
-
-omit [Finite X] in
-private theorem bcdLayer_mem_oddCoreOf_iff_subtype {C : Subgroup X} (x : ↥C) :
-    (x : X) ∈ oddCoreOf C ↔ x ∈ pPrimeCore 2 ↥C :=
-  ⟨fun h => (mem_oddCoreOf_iff.1 h).2, fun h => mem_oddCoreOf_iff.2 ⟨x.2, h⟩⟩
 
 private theorem bcdLayer_comm_gen {Q : Type*} [Group Q] {Λ P : Subgroup Q} {g : Q}
     (hgΛ : ∀ x ∈ Λ, g * x * g⁻¹ ∈ Λ) (hP : IsPGroup 2 ↥P) (hV : ∀ x ∈ Λ, ⁅x, g⁆ ∈ P) :
@@ -77,15 +74,6 @@ private theorem bcdLayer_mk_comm_mem {C W : Subgroup X} {t : X} (htC : t ∈ C) 
   rw [map_mul, map_inv, mul_inv_eq_one, map_commutatorElement] at h2
   exact h2.symm
 
-private theorem bcdLayer_le_LPlusIn {D F : Subgroup X} (hF : IsPCompIn 2 D F) :
-    F ≤ LPlusIn D := by
-  classical
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro m hm
-  refine ⟨⟨m, hF.1 hm⟩, ?_, rfl⟩
-  rw [LPlus_eq_pLayer_sup_NPlus]
-  exact Subgroup.mem_sup_left ((le_sSup hF.2 : F.subgroupOf D ≤ pLayer ↥D 2) hm)
-
 theorem swap_contra_of_odd {C F : Subgroup X} {t : X} (ht2 : t * t = 1) (htC : t ∈ C)
     (hF : IsPCompIn 2 C F) (hF' : IsPCompIn 2 C (F.map (MulAut.conj t).toMonoidHom))
     (hne : F.map (MulAut.conj t).toMonoidHom ≠ F) {W : Subgroup X} (hW : IsPGroup 2 ↥W)
@@ -115,7 +103,7 @@ theorem swap_contra_of_odd {C F : Subgroup X} {t : X} (ht2 : t * t = 1) (htC : t
     rw [Subgroup.subgroupOf_inj, inf_of_le_left hF'C, inf_of_le_left hFC] at h1
     exact h1
   have hcomm₁₂ : ∀ a ∈ K₁, ∀ b ∈ K₂, Commute a b := fun a ha b hb =>
-    commute_of_ne hK₁c hK₂c hK₁₂ ha hb
+    RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁c hK₂c hK₁₂ ha hb
   set g : ↥C ⧸ pPrimeCore 2 ↥C := π ⟨t, htC⟩ with hg
   have hgK₁ : ∀ k ∈ K₁, g * k * g⁻¹ ∈ K₂ := by
     rintro _ ⟨ec, hec, rfl⟩
@@ -165,7 +153,7 @@ theorem comp_centralized_of_commutators_two {C F : Subgroup X} {t : X} (ht2 : t 
     t ∈ normalizer (F : Set X) ∧ ∀ f ∈ F, ⁅f, t⁆ ∈ oddCoreOf C := by
   classical
   have htN : t ∈ normalizer (F : Set X) := by
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq ?_
     by_contra hne
     refine swap_contra_of_odd ht2 htC hF ?_ hne hW hV
     have h := Stage1.Thm2.Recip.isPCompIn_map_conj hF t
@@ -201,7 +189,7 @@ theorem comp_centralized_of_commutators_two {C F : Subgroup X} {t : X} (ht2 : t 
     have hx' : (⟨x, hRK hx⟩ : ↥K) ∈ (R ⊓ K).subgroupOf K := ⟨hx, hRK hx⟩
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp (hcen hx') ⟨y, hy⟩)
   have hKt : ∀ k ∈ K, Commute g k := by
-    refine commute_of_central_comm (commutator_eq_self_of_quasisimple hKc.1) hgK ?_
+    refine commute_of_central_comm (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hKc.1) hgK ?_
     intro k hk x hx
     have e : k⁻¹ * (g * k * g⁻¹) = ⁅k⁻¹, g⁆ := by simp only [commutatorElement_def]; group
     rw [e]
@@ -212,7 +200,7 @@ theorem comp_centralized_of_commutators_two {C F : Subgroup X} {t : X} (ht2 : t 
   have h1 : π ⁅c, (⟨t, htC⟩ : ↥C)⁆ = 1 := by
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.2 (hKt _ hcK).symm.eq
-  exact (bcdLayer_mem_oddCoreOf_iff_subtype ⁅c, (⟨t, htC⟩ : ↥C)⁆).2
+  exact (mem_oddCoreOf_iff_subtype ⁅c, (⟨t, htC⟩ : ↥C)⁆).2
     ((QuotientGroup.eq_one_iff _).1 h1)
 
 theorem le_pLayer_of_isPCompIn_inf {s r : X} (hs2 : s ^ 2 = 1) (hsr : s * r = r * s)
@@ -225,7 +213,7 @@ theorem le_pLayer_of_isPCompIn_inf {s r : X} (hs2 : s ^ 2 = 1) (hsr : s * r = r 
   have hΔD : Δ ≤ D := hΔ.1.trans inf_le_right
   have huD : s ∈ D := Subgroup.mem_centralizer_singleton_iff.2 hsr
   set uD : ↥D := ⟨s, huD⟩ with huDdef
-  have hcen : centralizer ({uD} : Set ↥D) = Cu.subgroupOf D := centralizer_singleton_subgroup huD
+  have hcen : centralizer ({uD} : Set ↥D) = Cu.subgroupOf D := StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huD
   have hEC_D : Δ.subgroupOf D ≤ centralizer ({uD} : Set ↥D) := by
     rw [hcen]
     exact Subgroup.subgroupOf_mono D hΔCu
@@ -269,7 +257,7 @@ theorem s_centralizes_layer (h : Sec5Data X n z Z S) {s y : X} (hs : IsSec5Inv X
   set 𝒪 : Subgroup X := pPrimeCoreOf 2 (LPlusIn D) with h𝒪
   have hsD : s ∈ D := Subgroup.mem_centralizer_singleton_iff.2 hys.symm
   have hDn : D ≤ normalizer (𝒪 : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have h𝒪D : 𝒪 ≤ oddCoreOf D :=
     le_oddCoreOf_of_normalized ((Subgroup.map_subtype_le _).trans (LPlusIn_le D)) hDn
       (odd_card_oddCoreOf _)
@@ -285,7 +273,7 @@ theorem s_centralizes_layer (h : Sec5Data X n z Z S) {s y : X} (hs : IsSec5Inv X
     refine (comp_centralized_of_commutators_two hs.sq hsD hF hW ?_).2 f hf
     intro x hx
     obtain ⟨o, ho, w, hw, hxw⟩ :=
-      (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing 𝒪 W hWn _).1 (hV x (hFL hx))
+      (mem_sup_of_normalizing 𝒪 W hWn _).1 (hV x (hFL hx))
     refine ⟨w, hw, ?_⟩
     have e : ⁅x, s⁆ * w⁻¹ = o := by rw [← hxw]; group
     rw [e]

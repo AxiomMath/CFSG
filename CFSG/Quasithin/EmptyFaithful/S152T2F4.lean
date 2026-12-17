@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152TOpp
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCatRee
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.K1 CFSG.Blueprint CFSG.
 open CFSG.LieType.Chevalley.RootOps CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
 open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.ComponentClassification.UnbalancedCatalog.LargeReeCatalog
-
-theorem S152T.mem_normalizer_inf {G : Type} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ B) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA ⊢
-  intro x
-  have hB' : g * x * g⁻¹ ∈ B ↔ x ∈ B := by
-    constructor
-    · intro h
-      have := B.mul_mem (B.mul_mem (B.inv_mem hB) h) hB
-      simpa [mul_assoc] using this
-    · intro h
-      exact B.mul_mem (B.mul_mem hB h) (B.inv_mem hB)
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB']
 
 section Ree
 
@@ -91,12 +78,12 @@ theorem borelCentralizerTrivial_ree (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a
           (((F4.reeFixedPosUnipotent K a).subgroupOf (F4.reeGamma K a) : Subgroup _) :
             Set (F4.reeGamma K a)) :=
         S152T.mem_normalizer_subgroupOf inf_le_right
-          (S152T.mem_normalizer_inf ((triangular_borel_structure.{0, 0} F4.tag K).2.2.1 hT) hΓ)
+          (uc22r3e5c_normalizer_inf_of_mem ((triangular_borel_structure.{0, 0} F4.tag K).2.2.1 hT) hΓ)
       have hNV : (⟨h, hΓ⟩ : F4.reeGamma K a) ∈ Subgroup.normalizer
           (((F4.reeFixedNegUnipotent K a).subgroupOf (F4.reeGamma K a) : Subgroup _) :
             Set (F4.reeGamma K a)) :=
         S152T.mem_normalizer_subgroupOf inf_le_right
-          (S152T.mem_normalizer_inf (torusGroup_le_normalizer_negUnipotent hT) hΓ)
+          (uc22r3e5c_normalizer_inf_of_mem (torusGroup_le_normalizer_negUnipotent hT) hΓ)
       exact congrArg Subtype.val (hc _ hNU hNV)
     rw [(ree_positive_fixed_torus_centralizer F4 a ha K hK).2, Subgroup.mem_bot] at h1
     exact Subtype.ext h1

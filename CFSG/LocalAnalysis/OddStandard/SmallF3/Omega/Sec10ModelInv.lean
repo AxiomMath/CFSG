@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TypesClass
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10PermSix
-public import Certificates.Certificate442007
+import Certificates.Kernel.A45Cls.CheckInv
+public import Certificates.Data.OmegaInv
 
 public section
 
@@ -36,7 +37,7 @@ theorem check_parts :
     repChk (elemsT QA45) (elemsT QP45) = true ∧
       coverAll (reps ()) (elemsT QA45) (elemsT QP45) = true ∧
       layerChk (elemsT QP45) (r4 ()) = true := by
-  have h := Certificates.certificate442007
+  have h := CertificateChecks.KernelA45.omegaInv_check
   simp only [check, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -170,42 +171,6 @@ theorem invCent_1440_of_fixCnt (ht : t ∈ QA45.originalSubgroup) (hsq : t * t =
   · exact ⟨ht, hsq, hne, h1⟩
 
 end Consequences
-
-theorem mem_d0List {y x : P45} :
-    x ∈ d0List (elemsT QP45) y ↔ x ∈ QP45.originalSubgroup ∧ x * y = y * x := by
-  simp only [d0List, List.mem_filter, decide_eq_true_eq, mem_elemsT QP45 QP45_ok]
-
-theorem equiv_perm_six :
-    Nonempty (↥(QP45.originalSubgroup ⊓ Subgroup.centralizer ({r4 ()} : Set P45)) ≃*
-      Equiv.Perm (Fin 6)) := by
-  have h := check_parts.2.2
-  simp only [layerChk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', decide_eq_false_iff_not, List.any_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨hD, hK⟩, hK1⟩, hKcl⟩, hKD⟩, hcore⟩ := h
-  let Ksub : Subgroup P45 :=
-    { carrier := {x | x ∈ k0List ()}
-      mul_mem' := fun {a b} ha hb => ((hKcl a ha).2 b hb)
-      one_mem' := hK1
-      inv_mem' := fun {a} ha => (hKcl a ha).1 }
-  have hmemD : ∀ x : P45, x ∈ d0List (elemsT QP45) (r4 ()) ↔
-      x ∈ QP45.originalSubgroup ⊓ Subgroup.centralizer ({r4 ()} : Set P45) := by
-    intro x
-    rw [mem_d0List, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-    exact Iff.rfl
-  have hKD' : Ksub ≤ QP45.originalSubgroup ⊓ Subgroup.centralizer ({r4 ()} : Set P45) :=
-    fun x hx => (hmemD x).1 (hKD x hx)
-  have hcardD : Nat.card ↥(QP45.originalSubgroup ⊓
-      Subgroup.centralizer ({r4 ()} : Set P45)) = 720 := by
-    rw [card_inf_centralizer QP45 QP45_ok]
-    exact hD
-  have hcardK : Nat.card Ksub = 120 := by
-    have h' := card_eq_length (fun g : P45 => g ∈ Ksub) id Function.injective_id (k0List ())
-      hK.2 (fun b => ⟨fun hb => ⟨b, hb, rfl⟩, fun ⟨a, ha, hab⟩ => hab ▸ ha⟩)
-    exact h'.trans hK.1
-  refine nonempty_mulEquiv_perm_six hKD' hcardD hcardK fun d hd hdK => ?_
-  rcases hcore d ((hmemD d).2 hd) with h1 | ⟨g, hg, hgd⟩
-  · exact h1
-  · exact absurd (hdK g ((hmemD g).1 hg)) hgd
 
 end MoInv
 

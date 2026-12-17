@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.DictS1Three
+public import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -136,23 +141,6 @@ theorem uniBlk_two_three_eq_J4 (hF : Nat.card F = (p ^ f) ^ 2) :
     rw [← hgb, blkR_apply, coe_diagGL]
     exact isBlockAt_blk4_right _
 
-omit [Finite F] [Fact p.Prime] in
-theorem two_ne_zero_of_uni (hp2 : p ≠ 2) : (2 : F) ≠ 0 :=
-  Ring.two_ne_zero (by rw [ringChar.eq F p]; exact hp2)
-
-omit [Fact p.Prime] [CharP F p] in
-theorem five_le_of_uni (hF : Nat.card F = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1) : 5 ≤ p ^ f := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  have h2 : 1 < p ^ f := by
-    by_contra hle
-    have h' : p ^ f ≤ 1 := by omega
-    have : (p ^ f) ^ 2 ≤ 1 := by
-      calc (p ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h' 2
-        _ = 1 := by norm_num
-    omega
-  omega
-
 theorem splitAt_uniBlk (hF : Nat.card F = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1) (hp2 : p ≠ 2) :
     B1.PilotS1.SplitAt ↥(CFSG.LieType.Steinberg.fixedSubfield F p f)
       (⊤ : Subgroup ↥(StatedSU 4 (p ^ f) F)) (ModelData.uni hF).xK (ModelData.uni hF).yK
@@ -256,7 +244,7 @@ theorem nbhdDataJ_of_frameModel {S : Subgroup (GL (Fin 4) F)} {F' : Type} [Field
   have hOnly : S3.OnlyInvX x K := by
     intro w hw' hw2
     rw [hfront.cent_eq] at hw'
-    rcases B1.PilotS5.mem_zpowers_of_two (B1.PilotS5.orderOf_xbar hx) hw' with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (L5U5.orderOf_xbar hx) hw' with h | h
     · rw [h, orderOf_one] at hw2
       omega
     · exact h
@@ -322,7 +310,7 @@ theorem dictS1HighJ_proved : DictS1HighJ := by
   rcases id hsym with ⟨F, _, _, hF, hlin⟩ | ⟨q, F, _, _, hF, hq, huni⟩
   ·
     have h4 : 3 < Nat.card F := S1.three_lt_card_of_largeModel hbig hF (S1.sym_model_four hfront hlin)
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_mod_four hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_field hF
     have hloc : ∀ e : Fin 5, ∃ (K' : Subgroup (CentralizerBar (S1.symX x u e)))
         (hw' : ∀ j, S1.symX x u (e.succAbove j) ∈ centralizer ({S1.symX x u e} : Set G)),
           S1.S1Setup G (S1.symX x u e) K' ∧ S1.S1Front G (S1.symX x u e) K' ∧

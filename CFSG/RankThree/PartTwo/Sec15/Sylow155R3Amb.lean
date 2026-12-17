@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec15.Item152ResProofW
 import CFSG.RankThree.PartTwo.Sec15.Sylow155CDR4
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,15 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 private theorem not_dvd_card_core (d : G) :
     ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 ↥(res3C d)) :=
   (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 CFSG.pPrimeCore_coprime_card
-
-omit [Finite G] in
-private theorem map_conj_map_conj (F : Subgroup G) (x y : G) :
-    (F.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      F.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem res3QAmb_oThreePrime (d : G) :
     ∀ N : Subgroup (Res3Bar d), N.Normal → ¬ 3 ∣ Nat.card N → N = ⊥ := by
@@ -62,7 +55,7 @@ theorem res3QAmb_A_max (h : Res3Ctx A c L d K) :
   have hcomm : ∀ a ∈ A, a * (y : G) = (y : G) * a := fun a ha =>
     congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hyC ⟨a, h.le_C ha⟩ ha)
   have hy3' : (y : G) ^ 3 = 1 := by simpa using congrArg Subtype.val hy3
-  have hsup := isElemAbelian_sup_zpowers h.R.toSec13Data.isElemAbelian hy3' hcomm
+  have hsup := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers h.R.toSec13Data.isElemAbelian hy3' hcomm
   have heq := h.R.toSec13Data.eq_of_le hsup le_sup_left
   have hyA : (y : G) ∈ A := by
     have hmem : (y : G) ∈ A ⊔ Subgroup.zpowers (y : G) :=
@@ -135,7 +128,7 @@ theorem res3QAmb_wsym (h : Res3Ctx A c L d K) :
       have h1 : (Subgroup.zpowers (y : G)).map (MulAut.conj (w * p⁻¹)).toMonoidHom =
           (Subgroup.zpowers c).map (MulAut.conj w).toMonoidHom := by
         conv_lhs => rw [hpF]
-        rw [map_conj_map_conj, inv_mul_cancel_right]
+        rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel_right]
       exact h1.symm.trans (hno _ (mul_mem hw (inv_mem hpP)))
     have h3 : (orbitIn (oThreeWPre A) (Subgroup.zpowers c)).ncard = 3 := h.omega ▸ h.ncard
     have h4 := Set.ncard_le_ncard horb (Set.toFinite _)

@@ -302,3 +302,54 @@ theorem standard_outer_quotients [Finite K] :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3
+open CFSG
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem pow_conj_field (A : GL (Fin 3) K) (τ : K ≃+* K) (n : ℕ) :
+    ∃ B : GL (Fin 3) K, (conjAut 3 K A * fieldAut 3 K τ) ^ n = conjAut 3 K B * fieldAut 3 K (τ ^ n) := by
+  induction n with
+  | zero => exact ⟨1, by simp⟩
+  | succ n ih =>
+    obtain ⟨B, hB⟩ := ih
+    refine ⟨B * GeneralLinearGroup.map ((τ ^ n : K ≃+* K) : K →+* K) A, ?_⟩
+    rw [pow_succ, hB, conjAut_mul_fieldAut_mul, pow_succ]
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item223CensusProof
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec19.linearAutGroup_eq_range_conjAut (n : ℕ) (K : Type) [Field K] :
+    linearAutGroup n K = (conjAut n K).range :=
+  CFSG.LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup_eq_range
+
+end CFSG.RankThree.PartTwo.Sec21.Item223CensusProof
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem conj_pow_three (B : GL (Fin 3) F) (τ : F ≃+* F) :
+    ∃ C : GL (Fin 3) F, (conjAut 3 F B * fieldAut 3 F τ) ^ 3 = conjAut 3 F C * fieldAut 3 F (τ ^ 3) := by
+  refine ⟨B * GeneralLinearGroup.map (τ : F →+* F) B *
+    GeneralLinearGroup.map ((τ * τ : F ≃+* F) : F →+* F) B, ?_⟩
+  have h2 := conjAut_mul_fieldAut_mul B B τ τ
+  have h3 := conjAut_mul_fieldAut_mul (B * GeneralLinearGroup.map (τ : F →+* F) B) B (τ * τ) τ
+  rw [pow_succ, pow_two, h2, h3]
+  congr 2
+
+end CFSG.HardMathSupport.Solomon.Coordinator

@@ -26,14 +26,14 @@ set_option maxRecDepth 100000
 theorem uWS_eq : uWS.map encW = CFSG.KBRoute.U6Pres.rels := by decide +kernel
 
 theorem uPres_card_0 : Finite (PG 5 uWS) ∧ Nat.card (PG 5 uWS) ≤ 51840 := by
-  have h1 := CertificateChecks.KernelMiscCoset.U6Pres.t1
+  have h1 := CFSG.KBRoute.U6Pres.t1
   unfold CFSG.KBRoute.U6Pres.T1.ok at h1
   exact card_le_of_tableOk uWS uWS_eq h1 (by decide) CFSG.KBRoute.U6Pres.top rfl
 
-private theorem uRelCheck_eq_true_1 : uRelCheck = true := by
+public theorem uRelCheck_eq_true_1 : uRelCheck = true := by
   decide +kernel
 
-private theorem uGenCheck_eq_true_2 : uGenCheck = true := by
+public theorem uGenCheck_eq_true_2 : uGenCheck = true := by
   decide +kernel
 
 end CertificateChecks.Batch3301

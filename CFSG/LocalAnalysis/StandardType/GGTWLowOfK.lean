@@ -18,44 +18,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nLK_exists_psi {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ Λa : Type} (φ : Λ ⊕ Λa → MulAut ↥Bs) :
-    ∀ g ∈ Subgroup.closure (Set.range fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)),
-      ∃ ψ ∈ Subgroup.closure (Set.range φ), ggLin (p := p) ι ψ = g := by
-  intro g hg
-  have himg : Set.range (fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)) =
-      (ggLin (p := p) ι) '' Set.range φ := by
-    ext z
-    constructor
-    · rintro ⟨o, rfl⟩
-      exact ⟨φ o, ⟨o, rfl⟩, rfl⟩
-    · rintro ⟨ψ, ⟨o, rfl⟩, rfl⟩
-      exact ⟨o, rfl⟩
-  rw [himg, ← MonoidHom.map_closure] at hg
-  exact Subgroup.mem_map.mp hg
-
-private theorem l05nLK_sup_eq {G : Type} [Group G] {Bs L K : Subgroup G}
-    {Λ Λa : Type} {b₁ b₂ : Λ} (φ : Λ ⊕ Λa → MulAut ↥Bs)
-    (hAL : ggAutomizer L Bs = Subgroup.closure (Set.range fun i : Λ => φ (Sum.inl i)))
-    (hAK : ggAutomizer K Bs = Subgroup.closure
-      (Set.range (fun j : {j : Λ // j ≠ b₁ ∧ j ≠ b₂} => φ (Sum.inl j.1)) ∪
-        Set.range fun a : Λa => φ (Sum.inr a))) :
-    ggAutomizer L Bs ⊔ ggAutomizer K Bs = Subgroup.closure (Set.range φ) := by
-  rw [hAL, hAK, ← Subgroup.closure_union]
-  congr 1
-  ext z
-  constructor
-  · rintro (⟨i, rfl⟩ | h)
-    · exact ⟨Sum.inl i, rfl⟩
-    · rcases h with ⟨j, rfl⟩ | ⟨a, rfl⟩
-      · exact ⟨Sum.inl j.1, rfl⟩
-      · exact ⟨Sum.inr a, rfl⟩
-  · rintro ⟨o, rfl⟩
-    cases o with
-    | inl i => exact Or.inl ⟨i, rfl⟩
-    | inr a => exact Or.inr (Or.inr ⟨a, rfl⟩)
-
 theorem ggTWLowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G} (hH : GGResHyp p B Bs x L D J y K)
@@ -94,7 +56,7 @@ theorem ggTWLowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
   have hAK' : ggAutomizer L Bs = Subgroup.closure (Set.range ΦL) := by
     rw [hAK, ← hAKrange]
   have hsup : ggAutomizer K Bs ⊔ ggAutomizer L Bs = Subgroup.closure (Set.range φ) :=
-    l05nLK_sup_eq φ hAL hAK
+    l05nEU_sup_eq φ hAL hAK
   have hfinrank : Module.finrank (ZMod p) V = N - 1 := by
     have : Module.Finite (ZMod p) V := Module.Finite.of_finite
     have hVcard : Nat.card V = p ^ Module.finrank (ZMod p) V := by
@@ -133,7 +95,7 @@ theorem ggTWLowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
   · refine ⟨hb12, hcardΛa, hpos, hMKweyl, hCKcartan, hk2, hform, hframe, hpairK, ?_, ?_, hsup,
       hAJ⟩
     · intro g hg
-      obtain ⟨ψ, hψ, hψg⟩ := l05nLK_exists_psi (p := p) ι φ g hg
+      obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
       rw [← hψg]
       exact ggTT_nt_sup hH ι (by rw [sup_comm, hsup]; exact hψ)
     · by_contra hno
@@ -154,7 +116,7 @@ theorem ggTWLowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
         exact ggFixed_of_mem_closure ΦL (⟨y, hy⟩ : ↥Bs) hfixgen ψ hψ
       exact ggRK_not_fixed hFix hH hy hfix
   · intro g hg hgref hgy
-    obtain ⟨ψ, hψ, hψg⟩ := l05nLK_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     have hψind : ψ ∈ ggInduced ⊤ Bs := by
       have hle : ggAutomizer K Bs ⊔ ggAutomizer L Bs ≤ ggAutomizer ⊤ Bs :=
         sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top)
@@ -180,7 +142,7 @@ theorem ggTWLowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
       (fun i j => hpairL i j) hAL ψ hψind hψrefl hψy'
     simpa only [hb_eq, hψg] using hlines
   · intro hxV0
-    apply ggTK_x_ne_one hH
+    apply l6aF_x_ne_one hH
     have h1 : Additive.ofMul (⟨x, hx⟩ : ↥Bs) = 0 := by
       apply ι.injective
       simpa only [yV, map_zero] using hxV0
@@ -200,7 +162,7 @@ theorem ggTWLowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
     exact (ggLin_fix_iff (p := p) ι (φ (Sum.inr a)) (⟨x, hx⟩ : ↥Bs)).mp
       (hfixx (φ (Sum.inr a)) hmem)
   · intro g hg hgref hgy
-    obtain ⟨ψ, hψ, hψg⟩ := l05nLK_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     have hψind : ψ ∈ ggInduced ⊤ Bs := by
       have hle : ggAutomizer K Bs ⊔ ggAutomizer L Bs ≤ ggAutomizer ⊤ Bs :=
         sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top)

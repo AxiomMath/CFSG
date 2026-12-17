@@ -111,3 +111,16 @@ structure T4Max (Z : Set X) (M : Subgroup X) (z : X) (p : ℕ) (W : Subgroup X) 
   ∀ z p W, T4Max Z M z p W → Nat.card (CFSG.OddInversion.invertedSet W z) = 1
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness.Section6A
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem oPrimePrime_le_pPrimeCoreIn (p : ℕ) (D : Subgroup X) :
+    oPrimePrime p D ≤ pPrimeCoreIn D :=
+  Subgroup.map_subtype_le _
+
+end CFSG.GH74.Uniqueness.Section6A

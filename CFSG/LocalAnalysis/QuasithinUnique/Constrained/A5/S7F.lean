@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S7E
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -48,7 +49,7 @@ theorem pResidual_Hu
     have hd : d ^ orderOf x = 1 := congrArg Prod.fst h1
     have hs : s ^ orderOf x = 1 := congrArg Prod.snd h1
     have hd1 : d = 1 := by
-      have := (pow_gcd_eq_one (a := d)).mpr ⟨dihedral4_pow d, hd⟩
+      have := (pow_gcd_eq_one (a := d)).mpr ⟨dihedral_four_pow_four d, hd⟩
       have hg : Nat.gcd 4 (orderOf x) = 1 := by
         have h2 : Nat.Coprime (2 ^ 2) (orderOf x) :=
           Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd)
@@ -84,11 +85,11 @@ theorem U_cent_A4W_iff (v : evenWeight 5) :
     intro s
     rw [X.pi_huHom]
     show (dtab 1).2 * (ptab s).2 = _
-    rw [dtab_one]
+    rw [CertificateChecks.Batch17037.dtab_one_1]
     exact one_mul _
   constructor
   · intro hc
-    apply fix_A4 v.1 v.2
+    apply CertificateChecks.Batch17037.fix_A4_10 v.1 v.2
     intro s hs
     have hmem : ((X.huHom (1, s) : ↥H) : G) ∈ (X.A4W : Set G) :=
       (X.mem_A4W).mpr ⟨s, hs, rfl⟩
@@ -100,7 +101,7 @@ theorem U_cent_A4W_iff (v : evenWeight 5) :
   · intro hv
     refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
     obtain ⟨s, hs, rfl⟩ := (X.mem_A4W).mp hz
-    obtain ⟨h0, h1, h2, h3⟩ := fix_A4_mem s hs
+    obtain ⟨h0, h1, h2, h3⟩ := CertificateChecks.Batch17037.fix_A4_mem_11 s hs
     have hfix : vact (C.D.π (X.huHom (1, s))) v = v := by
       rw [hpi]
       apply Subtype.ext
@@ -127,21 +128,21 @@ theorem CU_card :
       (pResidualOf 2 (H ⊓ centralizerElem C.u0) : Set G)) = 4 := by
   rw [X.pResidual_Hu]
   let f : Fin 4 → ↥(blockU L ⊓ Subgroup.centralizer (X.A4W : Set G)) := fun i =>
-    ⟨((C.iV ⟨vecF i, vecF_even i⟩ : ↥H) : G), C.iV_mem_U _,
-      (X.U_cent_A4W_iff _).mpr (vecF_mem i)⟩
+    ⟨((C.iV ⟨vecF i, CertificateChecks.Batch17037.vecF_even_20 i⟩ : ↥H) : G), C.iV_mem_U _,
+      (X.U_cent_A4W_iff _).mpr (CertificateChecks.Batch17037.vecF_mem_21 i)⟩
   have hf : Function.Bijective f := by
     constructor
     · intro i j hij
       have h0 := congrArg Subtype.val hij
-      have h1 : C.iV ⟨vecF i, vecF_even i⟩ = C.iV ⟨vecF j, vecF_even j⟩ := Subtype.ext h0
+      have h1 : C.iV ⟨vecF i, CertificateChecks.Batch17037.vecF_even_20 i⟩ = C.iV ⟨vecF j, CertificateChecks.Batch17037.vecF_even_20 j⟩ := Subtype.ext h0
       have h2 := C.iV_inj X.hTC h1
-      exact vecF_inj i j (congrArg Subtype.val h2)
+      exact CertificateChecks.Batch17037.vecF_inj_23 i j (congrArg Subtype.val h2)
     · rintro ⟨x, hxU, hxC⟩
       obtain ⟨w, rfl⟩ := C.exists_iV_of_mem_U hxU
-      obtain ⟨i, hi⟩ := vecF_cover w.1 ((X.U_cent_A4W_iff w).mp hxC)
+      obtain ⟨i, hi⟩ := CertificateChecks.Batch17037.vecF_cover_22 w.1 ((X.U_cent_A4W_iff w).mp hxC)
       refine ⟨i, Subtype.ext ?_⟩
-      have : (⟨vecF i, vecF_even i⟩ : evenWeight 5) = w := Subtype.ext hi
-      show ((C.iV ⟨vecF i, vecF_even i⟩ : ↥H) : G) = ((C.iV w : ↥H) : G)
+      have : (⟨vecF i, CertificateChecks.Batch17037.vecF_even_20 i⟩ : evenWeight 5) = w := Subtype.ext hi
+      show ((C.iV ⟨vecF i, CertificateChecks.Batch17037.vecF_even_20 i⟩ : ↥H) : G) = ((C.iV w : ↥H) : G)
       rw [this]
   exact (Nat.card_eq_of_bijective f hf).symm.trans (by simp)
 
@@ -173,9 +174,9 @@ theorem CU_conj {z : G} (hz : z = C.zU) {v : G}
   obtain ⟨σ, hsign, hσ⟩ : ∃ σ : Equiv.Perm (Fin 5), Equiv.Perm.sign σ = 1 ∧ pact σ z0 = w.1 := by
     rcases hw2 with h | h
     · rw [h]
-      exact gW1_conj_z0
+      exact CertificateChecks.Batch17037.gW1_conj_z0_24
     · rw [h]
-      exact gW1'_conj_z0
+      exact CertificateChecks.Batch17037.gW1'_conj_z0_25
   obtain ⟨h, hh⟩ := C.hsurj σ
   refine ⟨((h⁻¹ : ↥H) : G), ?_, ?_⟩
   · rw [X.mem_L_iff (h⁻¹), map_inv, hh]

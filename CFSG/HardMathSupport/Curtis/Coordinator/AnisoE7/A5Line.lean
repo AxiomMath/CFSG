@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5SigmaStd
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.FrameLines
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5Lang
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5Std
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -131,7 +132,7 @@ theorem centralizer_le_hyperClosure_of_a5_line
   have hPeq' : P'.map c₀ = ⁅Γ'.map c₀, Γ'.map c₀⁆ := by
     rw [← hPeq, Subgroup.map_commutator]
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [CFSG.RankThree.Chevalley.rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hPfin : ∀ i : Unit, Finite (P'.map c₀) := fun _ => htr.finite ()
   have hPq : ∀ i : Unit, CFSG.IsQuasisimple (P'.map c₀) := fun _ => htr.quasi ()
   have hPQ : ∀ i : Unit, P'.map c₀ ≤ rootSpan Tag.E7 L (rootCharKernel b) := fun _ => by
@@ -149,7 +150,7 @@ theorem centralizer_le_hyperClosure_of_a5_line
         obtain ⟨α, hα, rfl⟩ := hγ
         exact IsRoot.smul hα.1 v)) (Subgroup.le_normalizer) hy
     rw [hPeq', hΓeq] at hu ⊢
-    refine conj_mem_commutator_of_normalizes (fun γ hγ => ?_) hu
+    refine commutator_conj_mem (fun γ hγ => ?_) hu
     exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 hyN γ).1 hγ.1,
       mul_mem (mul_mem hyR hγ.2) (inv_mem hyR)⟩
   have hPcent : ∀ y ∈ torusGroup Tag.E7 L ⊔ rootSpan Tag.E7 L (rootCharKernel b),

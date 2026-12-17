@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL410Emb
 public import Certificates.Data.FzL410Model
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316P2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,17 +36,6 @@ private lemma fz410_eq_zero_of_pow_mem {G : Type} [Group G] {a : ZMod 2} {K : Su
     rw [ha1, pow_one] at h
     exact hg h
   exact (ZMod.val_eq_zero a).mp hval
-
-private lemma fz410_pow_zmod2 {G : Type} [Group G] {g : G} (hg : g ^ 2 = 1) (a b : ZMod 2) :
-    g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  have h01a : a = 0 ∨ a = 1 := by revert a; decide
-  have h01b : b = 0 ∨ b = 1 := by revert b; decide
-  rcases h01a with rfl | rfl <;> rcases h01b with rfl | rfl
-  · simp only [add_zero, ZMod.val_zero, pow_zero, mul_one]
-  · simp only [zero_add, ZMod.val_zero, ZMod.val_one 2, pow_zero, pow_one, one_mul]
-  · simp only [add_zero, ZMod.val_zero, ZMod.val_one 2, pow_zero, pow_one, mul_one]
-  · rw [show (1 : ZMod 2) + 1 = 0 by decide, ZMod.val_zero, pow_zero,
-        ZMod.val_one 2, pow_one, ← pow_two, hg]
 
 namespace Fz410Mod
 
@@ -190,8 +180,8 @@ private lemma fz410_muV_add (u w : FzL410.V) :
   obtain ⟨a2, b2, c2⟩ := w
   show t ^ (a1 + a2).val * s ^ (b1 + b2).val * lam ^ (c1 + c2).val
       = t ^ a1.val * s ^ b1.val * lam ^ c1.val * (t ^ a2.val * s ^ b2.val * lam ^ c2.val)
-  rw [fz410_pow_zmod2 M.t_sq a1 a2, fz410_pow_zmod2 M.s_sq b1 b2,
-      fz410_pow_zmod2 M.lam_sq c1 c2]
+  rw [pow_add_zmod2 M.t_sq a1 a2, pow_add_zmod2 M.s_sq b1 b2,
+      pow_add_zmod2 M.lam_sq c1 c2]
   have hst := (((commute_iff_eq t s).mpr M.s_comm_t.symm).pow_pow a2.val b1.val).eq.symm
   have hlt := (((commute_iff_eq t lam).mpr M.lam_comm_t.symm).pow_pow a2.val c1.val).eq.symm
   have hls := (((commute_iff_eq s lam).mpr M.lam_comm_s.symm).pow_pow b2.val c1.val).eq.symm

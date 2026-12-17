@@ -106,11 +106,11 @@ theorem normal_range_longSL2_quadOdd [Finite K] (hodd : Odd (Nat.card K)) {m : �
   set fr := F.toFrame hij s t with hfr
   have hθ : ∀ A, spinAction (quadOdd n K) (ρ A) = fr.La A := spinAction_longSL2 F hij s t
   have hθ' : ∀ A, spinAction (quadOdd n K) (ρ' A) = fr.swap.La A := fun A => by
-    rw [hρ', spinAction_longSL2, toFrame_not]
+    rw [hρ', spinAction_longSL2, LieType.SeitzGeneration.ExcHigh.toFrame_not']
   have hmapJ : ρ.range.map (spinAction (quadOdd n K)) = fr.La.range :=
     map_longSL2_range F hij s t
   have hmapJ' : ρ'.range.map (spinAction (quadOdd n K)) = fr.swap.La.range := by
-    rw [hρ', map_longSL2_range, toFrame_not]
+    rw [hρ', map_longSL2_range, LieType.SeitzGeneration.ExcHigh.toFrame_not']
   have hker2 : ∀ k ∈ (spinAction (quadOdd n K)).ker, k * k = 1 := fun k hk =>
     mul_self_eq_one_of_mem_ker_spinAction_quadOdd h2 hk
   rw [normal_subgroupOf_iff (range_longSL2_le_centralizer F hij s t)]
@@ -128,7 +128,7 @@ theorem normal_range_longSL2_quadOdd [Finite K] (hodd : Odd (Nat.card K)) {m : �
   have hfundP : IsFundamental (quadOdd n K) (P.map (spinAction (quadOdd n K))) (fr.La (-1)) := by
     have h := (IsFundamental.of_frame fr).conj hgO
     rw [hconj] at h
-    rwa [hP, map_conj_map, hmapJ]
+    rwa [hP, k330c_map_conj_map, hmapJ]
   obtain ⟨L', -, -, -, huniq⟩ := (IsFundamental.of_frame fr).exists_twin hodd
   have hmem : g * a * g⁻¹ ∈ P := ⟨a, ha, rfl⟩
   rcases huniq _ hfundP with h | h

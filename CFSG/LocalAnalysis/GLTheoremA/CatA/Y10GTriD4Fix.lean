@@ -52,7 +52,7 @@ theorem triD4_graphField (hRig : GGLabelRigidInput) {n : ℕ} {K : Type} [Field 
     ∃ m : ℕ, 1 ≤ m ∧ n = m * 3 ∧ canonLabel labJ = ⟨.triD4, 0, m⟩ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hchar2 : CharP K 2 := CFSG.StandardType.charP_two_of_card hK
-  obtain ⟨ℓ, m, T, hℓ, hcharℓ, hm, hKℓ, hT, hσT⟩ := exists_frobenius_data_D4 σ hσ1 hσ3
+  obtain ⟨ℓ, m, T, hℓ, hcharℓ, hm, hKℓ, hT, hσT⟩ := LieSemisimple.exists_frobenius_data σ hσ1 hσ3
   obtain rfl : ℓ = 2 := CharP.eq K hcharℓ hchar2
   have hnm : n = m * 3 :=
     Nat.pow_right_injective (le_refl 2) (show 2 ^ n = 2 ^ (m * 3) by rw [← hK, hKℓ])

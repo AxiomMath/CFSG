@@ -4,11 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.D4RigidWeights
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpinBridge
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Center
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -26,6 +22,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Signs
 
 public section
 

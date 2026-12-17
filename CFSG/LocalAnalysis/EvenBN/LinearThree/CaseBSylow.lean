@@ -2,6 +2,17 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBCommon
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBFrameData
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -34,12 +45,6 @@ theorem conj_mem_map_conj (ht : t * t = 1) {H : Subgroup G} {x : G} (hx : x ∈ 
   rw [mem_map_conj_iff ht, show t * (t * x * t) * t = (t * t) * x * (t * t) by group, ht, one_mul,
     mul_one]
   exact hx
-
-theorem map_conj_map_conj (ht : t * t = 1) (H : Subgroup G) :
-    (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
-  ext x
-  rw [mem_map_conj_iff ht, mem_map_conj_iff ht,
-    show t * (t * x * t) * t = (t * t) * x * (t * t) by group, ht, one_mul, mul_one]
 
 @[expose] def diagHom (ht : t * t = 1) {M : Subgroup G}
     (hM : ∀ x ∈ M, ∀ y ∈ M.map (MulAut.conj t).toMonoidHom, x * y = y * x) : M →* G where
@@ -94,70 +99,11 @@ section Products
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_of_commute {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
-    (hinf : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have hc' : ∀ (m : ↥H) (n : ↥K), Commute (H.subtype m) (K.subtype n) :=
-    fun m n => hc m.1 m.2 n.1 n.2
-  let φ := MonoidHom.noncommCoprod H.subtype K.subtype hc'
-  have hinj : Function.Injective φ := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H.subtype_injective, K.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-    exact disjoint_iff.2 hinf
-  have hrange : φ.range = H ⊔ K := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem exists_mul_of_mem_sup {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {g : G}
-    (hg : g ∈ H ⊔ K) : ∃ x ∈ H, ∃ y ∈ K, g = x * y := by
-  have hle : H ≤ normalizer (K : Set G) := fun x hx =>
-    centralizer_le_normalizer _ (mem_centralizer_iff.2 fun y hy => (hc x hx y hy).symm)
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right H K hle, Set.mem_mul] at hg
-  obtain ⟨x, hx, y, hy, rfl⟩ := hg
-  exact ⟨x, hx, y, hy, rfl⟩
-
-theorem eq_and_eq_of_mul_eq {H K : Subgroup G} (hinf : H ⊓ K = ⊥) {x x' y y' : G} (hx : x ∈ H)
-    (hx' : x' ∈ H) (hy : y ∈ K) (hy' : y' ∈ K) (h : x * y = x' * y') : x = x' ∧ y = y' := by
-  have h1 : x'⁻¹ * x = y' * y⁻¹ := by
-    calc x'⁻¹ * x = x'⁻¹ * (x * y) * y⁻¹ := by group
-      _ = x'⁻¹ * (x' * y') * y⁻¹ := by rw [h]
-      _ = y' * y⁻¹ := by group
-  have h2 : x'⁻¹ * x ∈ H ⊓ K :=
-    Subgroup.mem_inf.2 ⟨mul_mem (inv_mem hx') hx, h1 ▸ mul_mem hy' (inv_mem hy)⟩
-  rw [hinf, mem_bot] at h2
-  have hxx : x = x' := by rw [← mul_inv_cancel_left x' x, h2, mul_one]
-  subst hxx
-  exact ⟨rfl, mul_left_cancel h⟩
-
-theorem commutatorElement_mul_mul {x y z z' : G} (h1 : z * y = y * z) (h2 : z * z' = z' * z)
-    (h3 : z' * x = x * z') : ⁅x * z, y * z'⁆ = ⁅x, y⁆ := by
-  have e1 : z * (y * z') * z⁻¹ = y * z' := by
-    calc z * (y * z') * z⁻¹ = (z * y) * z' * z⁻¹ := by group
-      _ = y * (z * z') * z⁻¹ := by rw [h1]; group
-      _ = y * z' := by rw [h2]; group
-  have e2 : z' * x⁻¹ * z'⁻¹ = x⁻¹ := by
-    have h3' : z' * x⁻¹ = x⁻¹ * z' := by
-      calc z' * x⁻¹ = x⁻¹ * (x * z') * x⁻¹ := by group
-        _ = x⁻¹ * (z' * x) * x⁻¹ := by rw [h3]
-        _ = x⁻¹ * z' := by group
-    rw [h3', mul_inv_cancel_right]
-  calc ⁅x * z, y * z'⁆ = x * (z * (y * z') * z⁻¹) * x⁻¹ * z'⁻¹ * y⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = x * y * (z' * x⁻¹ * z'⁻¹) * y⁻¹ := by rw [e1]; group
-    _ = ⁅x, y⁆ := by rw [e2, commutatorElement_def]
-
 end Products
 
 section Factors
 
 variable {H : Type*} [Group H]
-
-theorem center_eq_bot_of_isSimpleGroup {P : Type*} [Group P] [IsSimpleGroup P] {a b : P}
-    (hab : a * b ≠ b * a) : center P = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center P) with h | h
-  · exact h
-  · exact absurd ((mem_center_iff.1 (h ▸ mem_top b)) a) hab
 
 theorem map_conj_mul_self (g : H) (X : Subgroup H) :
     X.map (MulAut.conj (g * g)).toMonoidHom =
@@ -182,7 +128,7 @@ theorem map_conj_eq_or_eq {P Q : Subgroup H} [IsSimpleGroup P] (hPZ : center P =
     intro e he x hx
     exact (mem_normalizer_iff.1 (hle he) x).1 hx
   have hgn : g ∈ normalizer ((P ⊔ Q : Subgroup H) : Set H) := mem_normalizer_fintype hg
-  have hNE : N ≤ P ⊔ Q := fun _ ⟨x, hx, hxg⟩ => hxg ▸ hg x (mem_sup_left hx)
+  have hNE : N ≤ P ⊔ Q := fun _ ⟨x, hx, hxg⟩ => hxg ▸ hg x (Subgroup.mem_sup_left hx)
   have hNn : ∀ e ∈ P ⊔ Q, ∀ n ∈ N, e * n * e⁻¹ ∈ N := by
     rintro e he _ ⟨x, hx, rfl⟩
     have he' : g⁻¹ * e * g ∈ P ⊔ Q := by
@@ -193,7 +139,7 @@ theorem map_conj_eq_or_eq {P Q : Subgroup H} [IsSimpleGroup P] (hPZ : center P =
     group
   have hNP : ((N ⊓ P).subgroupOf P).Normal := ⟨fun n hn x => by
     rw [mem_subgroupOf] at hn ⊢
-    exact Subgroup.mem_inf.2 ⟨hNn x (mem_sup_left x.2) n (mem_inf.1 hn).1,
+    exact Subgroup.mem_inf.2 ⟨hNn x (Subgroup.mem_sup_left x.2) n (mem_inf.1 hn).1,
       mul_mem (mul_mem x.2 (mem_inf.1 hn).2) (inv_mem x.2)⟩⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((N ⊓ P).subgroupOf P) with h | h
   · right
@@ -206,13 +152,13 @@ theorem map_conj_eq_or_eq {P Q : Subgroup H} [IsSimpleGroup P] (hPZ : center P =
       have h1 : n * x * n⁻¹ * x⁻¹ = 1 := hinf _
         (by
           rw [show n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) by group]
-          exact mul_mem hn (hNn x (mem_sup_left hx) _ (inv_mem hn)))
+          exact mul_mem hn (hNn x (Subgroup.mem_sup_left hx) _ (inv_mem hn)))
         (mul_mem (hPE n (hNE hn) x hx) (inv_mem hx))
       calc n * x = n * x * n⁻¹ * x⁻¹ * (x * n) := by group
         _ = x * n := by rw [h1, one_mul]
     have hNQ : N ≤ Q := by
       intro n hn
-      obtain ⟨p, hp, y, hy, rfl⟩ := exists_mul_of_mem_sup hc (hNE hn)
+      obtain ⟨p, hp, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hNE hn)
       have hpZ : (⟨p, hp⟩ : P) ∈ center P := mem_center_iff.2 fun z => Subtype.ext (by
         have h1 := hcomm _ hn z z.2
         have h2 := hc z z.2 y hy
@@ -281,7 +227,7 @@ theorem δ_W₁ (N : CaseBNotation w D) {x : G} (hx : x ∈ N.W₁) :
     N.δ ⟨x, N.W₁_le_M₁ hx⟩ = d.t * x * d.t * x⁻¹ := by
   have hxW : x ∈ w.W := N.W₁_le hx
   rw [δ_apply, inv_eq_self_of_mem_W w hxW]
-  exact comm_of_isElemAbelian w.elem hxW (conj_t_mem_W w hxW)
+  exact RankThreeTheoremC.parity_comm w.elem hxW (conj_t_mem_W w hxW)
 
 theorem exists_δ_W₁ (N : CaseBNotation w D) {v : G} (hv : v ∈ Vi) :
     ∃ x : N.M₁, (x : G) ∈ N.W₁ ∧ N.δ x = v := by
@@ -309,17 +255,6 @@ theorem card_δpre (N : CaseBNotation w D) {X : Subgroup G} (hX : X ≤ N.δ.ran
 
 end CaseBNotation
 
-theorem uSL_mul_vSL_ne {K : Type} [Field K] : (uSL 1 * vSL 1 : SL2 K) ≠ vSL 1 * uSL 1 := by
-  intro h
-  have := congrArg (fun B : SL2 K => (B : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp [CFSG.LieType.Chevalley.coe_uSL, CFSG.LieType.Chevalley.coe_vSL, Matrix.mul_apply,
-    Fin.sum_univ_two] at this
-
-theorem HSL_mul_HSL {K : Type} [Field K] (a b : Kˣ) : (HSL a * HSL b : SL2 K) = HSL (a * b) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [CFSG.LieType.Chevalley.coe_HSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
 theorem pow_eq_one_of_mem_inf_sup {G : Type*} [Group G] {X Y S : Subgroup G}
     (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hinf : X ⊓ Y = ⊥)
     (hSY : S ≤ normalizer (Y : Set G)) {n : ℕ} (hS : ∀ s ∈ S, s ^ n = 1) {x : G}
@@ -343,7 +278,7 @@ theorem perfect_Ebar {G : Type} [Group G] {A : Subgroup G} {d : Datum A} {Vi : S
   have hLperf : ⁅w.Lbar D.lev.range, w.Lbar D.lev.range⁆ = w.Lbar D.lev.range := by
     obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) hK
     have hperf : commutator (Matrix.SpecialLinearGroup (Fin 2) K) = ⊤ :=
-      Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+      Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
     rw [← w.range_levBar D, MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, hperf]
   refine le_antisymm (commutator_le_left _ _) (normalClosure_le_normal ?_)
   intro x hx
@@ -411,7 +346,7 @@ theorem Ebar_eq [Finite K] [CharP K 2] (N : CaseBNotation w D) (hK : 3 ≤ Nat.c
     intro x hx
     obtain ⟨B, B', hBB⟩ := N.σ_onto x hx
     refine ⟨N.σ B * (w.tbar * N.σ B' * w.tbar),
-      mul_mem (mem_sup_left ⟨B, rfl⟩) (mem_sup_right (N.tbar_σ_mem_Qbar B')), _, ?_,
+      mul_mem (Subgroup.mem_sup_left ⟨B, rfl⟩) (Subgroup.mem_sup_right (N.tbar_σ_mem_Qbar B')), _, ?_,
       (mul_inv_cancel_left _ _).symm⟩
     exact QuotientGroup.eq.1 hBB.symm
   rw [← perfect_Ebar hK w D]
@@ -426,7 +361,7 @@ theorem Ebar_eq [Finite K] [CharP K 2] (N : CaseBNotation w D) (hK : 3 ≤ Nat.c
   have hz'E : z' ∈ w.Ebar D.lev.range := by
     have := mul_mem (inv_mem hp'E) hb
     rwa [inv_mul_cancel_left] at this
-  rw [commutatorElement_mul_mul (mem_centralizer_iff.1 (hO hz) p' hp'E).symm
+  rw [commutatorElement_mul_mul_eq (mem_centralizer_iff.1 (hO hz) p' hp'E).symm
     (mem_centralizer_iff.1 (hO hz) z' hz'E).symm (mem_centralizer_iff.1 (hO hz') p hpE).symm,
     commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hp hp') (inv_mem hp)) (inv_mem hp')
@@ -447,8 +382,8 @@ theorem isSimpleGroup_Qbar [Finite K] (N : CaseBNotation w D) {f : ℕ} (hf : 2 
 theorem center_Pbar [Finite K] (N : CaseBNotation w D) {f : ℕ} (hf : 2 ≤ f)
     (hKc : Nat.card K = 2 ^ f) : center N.Pbar = ⊥ := by
   have := N.isSimpleGroup_Pbar hf hKc
-  refine center_eq_bot_of_isSimpleGroup (a := ⟨N.σ (uSL 1), uSL 1, rfl⟩)
-    (b := ⟨N.σ (vSL 1), vSL 1, rfl⟩) fun h => uSL_mul_vSL_ne (K := K) (N.σ_injective ?_)
+  refine center_eq_bot_of_ne (x := ⟨N.σ (uSL 1), uSL 1, rfl⟩)
+    (y := ⟨N.σ (vSL 1), vSL 1, rfl⟩) fun h => HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := K) (N.σ_injective ?_)
   have := congrArg Subtype.val h
   simpa only [Subgroup.coe_mul, map_mul] using this
 
@@ -456,8 +391,8 @@ theorem center_Qbar [Finite K] (N : CaseBNotation w D) {f : ℕ} (hf : 2 ≤ f)
     (hKc : Nat.card K = 2 ^ f) : center N.Qbar = ⊥ := by
   have := N.isSimpleGroup_Qbar hf hKc
   set e := MulEquiv.subgroupMap (MulAut.conj w.tbar) N.Pbar
-  refine center_eq_bot_of_isSimpleGroup (a := e ⟨N.σ (uSL 1), uSL 1, rfl⟩)
-    (b := e ⟨N.σ (vSL 1), vSL 1, rfl⟩) fun h => uSL_mul_vSL_ne (K := K) (N.σ_injective ?_)
+  refine center_eq_bot_of_ne (x := e ⟨N.σ (uSL 1), uSL 1, rfl⟩)
+    (y := e ⟨N.σ (vSL 1), vSL 1, rfl⟩) fun h => HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := K) (N.σ_injective ?_)
   have h' : e (⟨N.σ (uSL 1), uSL 1, rfl⟩ * ⟨N.σ (vSL 1), vSL 1, rfl⟩) =
       e (⟨N.σ (vSL 1), vSL 1, rfl⟩ * ⟨N.σ (uSL 1), uSL 1, rfl⟩) := by
     rw [map_mul, map_mul]
@@ -501,8 +436,8 @@ variable {G : Type} [Group G] {A : Subgroup G} {d : Datum A} {Vi : Subgroup G} {
 theorem comm_t_mul (w : WData d Vi q) {x y : G} (hx : x ∈ w.W) (hy : y ∈ w.W) :
     d.t * (x * y) * d.t * (x * y)⁻¹ = (d.t * x * d.t * x⁻¹) * (d.t * y * d.t * y⁻¹) := by
   have c1 : x⁻¹ * (d.t * y * d.t) = (d.t * y * d.t) * x⁻¹ :=
-    comm_of_isElemAbelian w.elem (inv_mem hx) (conj_t_mem_W w hy)
-  have c2 : x⁻¹ * y⁻¹ = y⁻¹ * x⁻¹ := comm_of_isElemAbelian w.elem (inv_mem hx) (inv_mem hy)
+    RankThreeTheoremC.parity_comm w.elem (inv_mem hx) (conj_t_mem_W w hy)
+  have c2 : x⁻¹ * y⁻¹ = y⁻¹ * x⁻¹ := RankThreeTheoremC.parity_comm w.elem (inv_mem hx) (inv_mem hy)
   have e : d.t * (x * y) * d.t = (d.t * x * d.t) * (d.t * y * d.t) := by
     rw [show (d.t * x * d.t) * (d.t * y * d.t) = d.t * x * (d.t * d.t) * y * d.t by group,
       d.t_mul_self, mul_one]
@@ -566,7 +501,7 @@ theorem commutator_M₁ [Finite K] [CharP K 2] (N : CaseBNotation w D) (hK : 3 �
   · rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
   · have hperf : commutator (SL2 K) = ⊤ :=
-      Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+      Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
     have hL : ⁅N.ℓ.range, N.ℓ.range⁆ = N.ℓ.range := by
       rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, hperf]
     calc N.M₁ = N.W₁ ⊔ N.ℓ.range := N.M₁_eq.symm
@@ -589,7 +524,7 @@ theorem preim_le (N : CaseBNotation w D) :
   rw [← N.W₁_sup] at h1
   have e : y = N.ℓ B * ((N.ℓ B)⁻¹ * y) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (N.ℓ_mem B)) (sup_le_sup_right N.W₁_le_M₁ _ h1)
+  exact mul_mem (Subgroup.mem_sup_left (N.ℓ_mem B)) (sup_le_sup_right N.W₁_le_M₁ _ h1)
 
 theorem commutator_sup_le (N : CaseBNotation w D) :
     ⁅N.M₁ ⊔ N.W₁.map (MulAut.conj d.t).toMonoidHom,
@@ -598,11 +533,11 @@ theorem commutator_sup_le (N : CaseBNotation w D) :
     fun x hx y hy => N.M₁_comm x hx y (map_mono N.W₁_le_M₁ hy)
   have hW : ∀ y ∈ N.W₁.map (MulAut.conj d.t).toMonoidHom,
       ∀ y' ∈ N.W₁.map (MulAut.conj d.t).toMonoidHom, y * y' = y' * y :=
-    fun y hy y' hy' => comm_of_isElemAbelian w.elem (N.W₁t_le_W hy) (N.W₁t_le_W hy')
+    fun y hy y' hy' => RankThreeTheoremC.parity_comm w.elem (N.W₁t_le_W hy) (N.W₁t_le_W hy')
   refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hc ha
-  obtain ⟨x', hx', y', hy', rfl⟩ := exists_mul_of_mem_sup hc hb
-  rw [commutatorElement_mul_mul (hc x' hx' y hy).symm (hW y hy y' hy') (hc x hx y' hy').symm,
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
+  obtain ⟨x', hx', y', hy', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hb
+  rw [commutatorElement_mul_mul_eq (hc x' hx' y hy).symm (hW y hy y' hy') (hc x hx y' hy').symm,
     commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hx hx') (inv_mem hx)) (inv_mem hx')
 
@@ -729,7 +664,7 @@ theorem R_comm (N : CaseBNotation w₀ (F.leviData 0)) {x y : G}
   obtain ⟨hy, hδy⟩ := N.mem_δpre.1 hy
   have h : (⟨x, hx⟩ : N.M₁) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨x, hx⟩ := N.δ_injective (by
     rw [map_mul, map_mul]
-    exact comm_of_isElemAbelian F.radicals.elem₂ hδx hδy)
+    exact RankThreeTheoremC.parity_comm F.radicals.elem₂ hδx hδy)
   exact congrArg Subtype.val h
 
 theorem R_mul_self (N : CaseBNotation w₀ (F.leviData 0)) {x : G}
@@ -778,22 +713,22 @@ theorem R_sup_le_normalizer (N : CaseBNotation w₀ (F.leviData 0)) :
       normalizer ((F.rad 1 ⊔ zpowers d.t : Subgroup G) : Set G) := by
   set R := N.δpre (F.rad 1) with hR
   set E := F.rad 1 ⊔ zpowers d.t with hE
-  have htE : d.t ∈ normalizer (E : Set G) := le_normalizer (mem_sup_right (mem_zpowers d.t))
+  have htE : d.t ∈ normalizer (E : Set G) := le_normalizer (Subgroup.mem_sup_right (mem_zpowers d.t))
   have hRE : R ≤ normalizer (E : Set G) := by
     intro r hr
-    refine CaseBModule.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hE, Subgroup.map_sup, MonoidHom.map_zpowers]
     refine sup_le (fun _ ⟨v, hv, hvr⟩ => ?_) (zpowers_le.2 ?_)
     · rw [← hvr, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        ← (mem_centralizer_iff.1 (N.R_sup_le_centralizer (mem_sup_left hr)) v hv),
+        ← (mem_centralizer_iff.1 (N.R_sup_le_centralizer (Subgroup.mem_sup_left hr)) v hv),
         mul_inv_cancel_right]
-      exact mem_sup_left hv
+      exact Subgroup.mem_sup_left hv
     · obtain ⟨hrM, hδr⟩ := N.mem_δpre.1 hr
       have hrr : r⁻¹ = r := inv_eq_of_mul_eq_one_right (N.R_mul_self hr)
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hrr,
         show r * d.t * r = r * (d.t * r * d.t) * d.t by
           simp only [mul_assoc, d.t_mul_self, mul_one]]
-      exact mul_mem (mem_sup_left hδr) (mem_sup_right (mem_zpowers d.t))
+      exact mul_mem (Subgroup.mem_sup_left hδr) (Subgroup.mem_sup_right (mem_zpowers d.t))
   refine sup_le hRE fun x hx => ?_
   have hx' : x = d.t * (d.t * x * d.t) * d.t := by
     rw [show d.t * (d.t * x * d.t) * d.t = (d.t * d.t) * x * (d.t * d.t) by group, d.t_mul_self,
@@ -851,7 +786,7 @@ theorem W_eq (N : CaseBNotation w₀ (F.leviData 0)) (hKq : Nat.card K = q) :
       · rw [le_centralizer_iff]
         exact sup_le h3 h2
     exact fun a ha b hb => (mem_centralizer_iff.1 (hle hb) a ha)
-  · rw [card_sup_of_commute hc hinf, Subgroup.card_map_of_injective (MulAut.conj d.t).injective,
+  · rw [card_sup_of_comm hc hinf, Subgroup.card_map_of_injective (MulAut.conj d.t).injective,
       card_R, hKq]
     ring
 
@@ -860,7 +795,7 @@ theorem ℓ_HSL_mem_N (N : CaseBNotation w₀ (F.leviData 0)) (hKq : Nat.card K 
   set R := N.δpre (F.rad 1) with hR
   set g := N.ℓ (HSL m) with hg
   have hRM : R ≤ N.M₁ := N.δpre_le _
-  refine CaseBModule.mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [N.W_eq hKq, Subgroup.map_sup]
   refine sup_le_sup (fun _ ⟨r, hr, hrg⟩ => ?_) fun _ ⟨x, hx, hxg⟩ => ?_
   · obtain ⟨hrM, hδr⟩ := N.mem_δpre.1 hr
@@ -928,8 +863,8 @@ theorem V_le_sup (N₁ : CaseBNotation w₁ (F.leviData 1)) :
     rw [← N₁.W₁_sup] at hxW
     exact sup_le_sup N₁.W₁_le_M₁ (map_mono N₁.W₁_le_M₁) hxW
   · rw [← N₁.diag]
-    exact mul_mem (mem_sup_left (N₁.ℓ_mem _))
-      (mem_sup_right (conj_mem_map_conj d.t_mul_self (N₁.ℓ_mem _)))
+    exact mul_mem (Subgroup.mem_sup_left (N₁.ℓ_mem _))
+      (Subgroup.mem_sup_right (conj_mem_map_conj d.t_mul_self (N₁.ℓ_mem _)))
 
 open CFSG.OddStandard.Seitz77 (uelt exists_uelt uelt_inv uelt_mul uelt_inj mem_radTwo coordA_uelt)
   in
@@ -944,14 +879,14 @@ theorem A_le_sup (N₀ : CaseBNotation w₀ (F.leviData 0)) (N₁ : CaseBNotatio
   obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) hK
   have hl : ((μ * μ : Kˣ) : K) ≠ 1 := by
     rw [Units.val_mul, ← sq]
-    exact sq_ne_one_of_charTwo hμ
+    exact unit_ne_one_sq hμ
   have hlinv : (((μ * μ)⁻¹ : Kˣ) : K) - 1 ≠ 0 := by
     refine sub_ne_zero.2 fun h => hl ?_
     rwa [Units.val_inv_eq_inv_val, inv_eq_one] at h
   set h := N₀.ℓ (HSL μ * HSL μ) with hh
   have hhM : h ∈ N₀.M₁ := N₀.ℓ_mem _
   have hδh : N₀.δ ⟨h, hhM⟩ = (F.leviData 0).lev (HSL (μ * μ)) := by
-    rw [N₀.δ_ℓ, HSL_mul_HSL]
+    rw [N₀.δ_ℓ, RankThree.PartOne.HSL_mul_HSL']
   obtain ⟨hM1, hM2⟩ := N₀.ℓ_sq_conj_mem N₁ hKq hf hKc μ
   have hMh : ∀ x ∈ M, h * x * h⁻¹ ∈ M := by
     intro x hx
@@ -1035,7 +970,7 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
   have hinfM' : M₂ ⊓ M₁ = ⊥ := by rw [inf_comm]; exact hinfM
   have hA₀M : A₀ ≤ M₁ ⊔ M₂ := N₀.A_le_sup N₁ hKq hf hKc
   have hMt : (M₁ ⊔ M₂).map (MulAut.conj d.t).toMonoidHom = M₁ ⊔ M₂ := by
-    rw [Subgroup.map_sup, hM₂, map_conj_map_conj d.t_mul_self, sup_comm]
+    rw [Subgroup.map_sup, hM₂, map_conj_conj_of_sq d.t_mul_self, sup_comm]
   have hS₀M : S₀ ≤ M₁ ⊔ M₂ := sup_le hA₀M (hMt ▸ map_mono hA₀M)
   have hnorm : ∀ {X Y : Subgroup G}, (∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) →
       X ⊔ Y ≤ normalizer (Y : Set G) := fun hc => sup_le (fun x hx =>
@@ -1049,7 +984,7 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
   have hcardA : Nat.card A₀ = q ^ 3 := by
     rw [hA₀, N₀.card_δpre N₀.le_range_δ, F.radicals.card, hKq]
   have hcardS : Nat.card S₀ = q ^ 6 := by
-    rw [hS₀, card_sup_of_commute hcA hinfA, card_map_of_injective (MulAut.conj d.t).injective,
+    rw [hS₀, card_sup_of_comm hcA hinfA, card_map_of_injective (MulAut.conj d.t).injective,
       hcardA]
     ring
   have hSpow : ∀ s ∈ S₀, s ^ (q ^ 6) = 1 := fun s hs => by
@@ -1089,14 +1024,14 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
     refine mem_inf.2 ⟨hx, ?_⟩
     have e : x = (x * y) * y⁻¹ := (mul_inv_cancel_right x y).symm
     rw [e]
-    exact mul_mem (mem_sup_left hs) (mem_sup_right (inv_mem hy))
+    exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (inv_mem hy))
   have hS₀X : S₀ ≤ X₁ ⊔ X₂ := by
     intro s hs
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hcM (hS₀M hs)
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcM (hS₀M hs)
     have hyX : y ∈ X₂ := mem_inf.2 ⟨hy, by
       rw [show y = x⁻¹ * (x * y) by group]
-      exact mul_mem (mem_sup_right (inv_mem hx)) (mem_sup_left hs)⟩
-    exact mul_mem (mem_sup_left (hmemX₁ hx hy hs)) (mem_sup_right hyX)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hx)) (Subgroup.mem_sup_left hs)⟩
+    exact mul_mem (Subgroup.mem_sup_left (hmemX₁ hx hy hs)) (Subgroup.mem_sup_right hyX)
   have hcX : ∀ x ∈ X₁, ∀ y ∈ X₂, x * y = y * x := fun x hx y hy =>
     hcM x (mem_inf.1 hx).1 y (mem_inf.1 hy).1
   have hinfX : X₁ ⊓ X₂ = ⊥ := eq_bot_iff.2 ((inf_le_inf inf_le_left inf_le_left).trans hinfM.le)
@@ -1105,7 +1040,7 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
     rw [hM₂, card_map_of_injective (MulAut.conj d.t).injective]
     exact hcardM₁
   have hS₀eq : S₀ = X₁ ⊔ X₂ := eq_of_le_of_card_ge hS₀X (by
-    rw [card_sup_of_commute hcX hinfX, hcardS]
+    rw [card_sup_of_comm hcX hinfX, hcardS]
     calc Nat.card X₁ * Nat.card X₂ ≤ q ^ 3 * q ^ 3 := Nat.mul_le_mul
           (hXcard hcM hinfM hS₀M hcardM₁) (hXcard hcM' hinfM' (sup_comm M₁ M₂ ▸ hS₀M) hcardM₂)
       _ = q ^ 6 := by ring)
@@ -1113,7 +1048,7 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
   obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) hK
   have hl : ((μ * μ : Kˣ) : K) ≠ 1 := by
     rw [Units.val_mul, ← sq]
-    exact sq_ne_one_of_charTwo hμ
+    exact unit_ne_one_sq hμ
   obtain ⟨hM1, hM2⟩ := N₀.ℓ_sq_conj_mem N₁ hKq hf hKc μ
   set h := N₀.ℓ (HSL μ * HSL μ) with hh
   have hhM : h ∈ N₀.M₁ := N₀.ℓ_mem _
@@ -1137,7 +1072,7 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
     intro b hb hbfix
     have hb' : d.t * b * d.t ∈ A₀ := (mem_map_conj_iff d.t_mul_self).1 hb
     have h1 : N₀.ℓ (HSL (μ * μ)) * (d.t * b * d.t) * (N₀.ℓ (HSL (μ * μ)))⁻¹ = d.t * b * d.t := by
-      rw [← HSL_mul_HSL, ← hh]
+      rw [← RankThree.PartOne.HSL_mul_HSL', ← hh]
       have := congrArg (fun z => d.t * z * d.t) hbfix
       rw [hht] at this
       simpa only [mul_assoc, tt, d.t_mul_self, mul_one] using this
@@ -1145,15 +1080,15 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
     calc b = d.t * (d.t * b * d.t) * d.t := by simp only [mul_assoc, tt, d.t_mul_self, mul_one]
       _ = 1 := by rw [h2, mul_one, d.t_mul_self]
   intro a ha
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hcM (hA₀M ha)
-  have hxS : x ∈ S₀ := hX₁S (hmemX₁ hx hy (mem_sup_left ha))
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcM (hA₀M ha)
+  have hxS : x ∈ S₀ := hX₁S (hmemX₁ hx hy (Subgroup.mem_sup_left ha))
   have hxfix : (d.t * h * d.t) * x * (d.t * h * d.t)⁻¹ = x := by
     have e := hhtA _ ha
     rw [show (d.t * h * d.t) * (x * y) * (d.t * h * d.t)⁻¹ =
         ((d.t * h * d.t) * x * (d.t * h * d.t)⁻¹) * ((d.t * h * d.t) * y * (d.t * h * d.t)⁻¹) by
       group] at e
-    exact (eq_and_eq_of_mul_eq hinfM (hhtM₁ x hx) hx (hhtM₂ y hy) hy e).1
-  obtain ⟨a', ha', b, hb, rfl⟩ := exists_mul_of_mem_sup hcA hxS
+    exact (eq_of_mul_eq_mul hinfM (hhtM₁ x hx) hx (hhtM₂ y hy) hy e).1
+  obtain ⟨a', ha', b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcA hxS
   have hb1 : b = 1 := by
     refine hfix b hb ?_
     rw [show (d.t * h * d.t) * (a' * b) * (d.t * h * d.t)⁻¹ =
@@ -1165,7 +1100,7 @@ theorem A_le_sup_inf (N₀ : CaseBNotation w₀ (F.leviData 0))
   have hyA : y ∈ A₀ := by
     rw [show y = a'⁻¹ * (a' * y) by group]
     exact mul_mem (inv_mem ha') ha
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨ha', hx⟩)) (mem_sup_right (mem_inf.2 ⟨hyA, hy⟩))
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨ha', hx⟩)) (Subgroup.mem_sup_right (mem_inf.2 ⟨hyA, hy⟩))
 
 theorem A_le_or (N₀ : CaseBNotation w₀ (F.leviData 0)) (N₁ : CaseBNotation w₁ (F.leviData 1))
     (hKq : Nat.card K = q) {f : ℕ} (hf : 2 ≤ f) (hKc : Nat.card K = 2 ^ f) :
@@ -1203,13 +1138,13 @@ theorem A_le_or (N₀ : CaseBNotation w₀ (F.leviData 0)) (N₁ : CaseBNotation
     · intro v hv
       obtain ⟨a, ha⟩ := N₀.exists_δ_eq hv
       have haA : (a : G) ∈ A₀ := N₀.mem_δpre.2 ⟨a.2, by rw [ha]; exact hv⟩
-      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup hcPQ (hdec haA)
+      obtain ⟨x, hx, y, hy, hxy⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcPQ (hdec haA)
       have hxM := hA₀M₀ (mem_inf.1 hx).1
       have hyM := hA₀M₀ (mem_inf.1 hy).1
       have e : a = ⟨x, hxM⟩ * ⟨y, hyM⟩ := Subtype.ext hxy
       rw [← ha, e, map_mul]
-      exact mul_mem (mem_sup_left ⟨⟨x, hxM⟩, mem_subgroupOf.2 hx, rfl⟩)
-        (mem_sup_right ⟨⟨y, hyM⟩, mem_subgroupOf.2 hy, rfl⟩)
+      exact mul_mem (Subgroup.mem_sup_left ⟨⟨x, hxM⟩, mem_subgroupOf.2 hx, rfl⟩)
+        (Subgroup.mem_sup_right ⟨⟨y, hyM⟩, mem_subgroupOf.2 hy, rfl⟩)
   have hbot : ∀ {X : Subgroup G}, X ≤ A₀ → (X.subgroupOf N₀.M₁).map N₀.δ = ⊥ → ∀ x ∈ X, x = 1 := by
       intro X hXA hX x hx
       have h1 : N₀.δ ⟨x, hA₀M₀ (hXA hx)⟩ ∈ (X.subgroupOf N₀.M₁).map N₀.δ :=
@@ -1219,12 +1154,12 @@ theorem A_le_or (N₀ : CaseBNotation w₀ (F.leviData 0)) (N₁ : CaseBNotation
   rcases F.eq_bot_or_eq_bot hc' hinf' hsup' with h | h
   · right
     intro a ha
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hcPQ (hdec ha)
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcPQ (hdec ha)
     rw [hbot inf_le_left h x hx, one_mul]
     exact (mem_inf.1 hy).2
   · left
     intro a ha
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hcPQ (hdec ha)
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcPQ (hdec ha)
     rw [hbot inf_le_left h y hy, mul_one]
     exact (mem_inf.1 hx).2
 

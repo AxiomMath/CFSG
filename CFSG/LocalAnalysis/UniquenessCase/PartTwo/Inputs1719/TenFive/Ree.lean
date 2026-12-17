@@ -20,6 +20,7 @@ public import CFSG.Quasithin.Background.E6TwentyTwoA
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.KFacts.K72FixL2
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,11 +33,6 @@ open CFSG.ComponentClassification.LiteratureLocal
   (ward_kleidman_small_Ree_involution_centralizer_maximal)
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem rkIdx_fixV_zpowers_conj (g x : MulAut W) :
-    rkIdx (fixV (zpowers (g * x * g⁻¹))) = rkIdx (fixV (zpowers x)) := by
-  rw [fixV_zpowers_conj, rkIdx, rkIdx, MulEquiv.toMonoidHom_eq_coe, Subgroup.index_map_equiv]
 
 theorem le_of_isPGroup_two_of_outer_odd {Y L A : Subgroup (MulAut W)} (hLY : L ≤ Y)
     (hLn : (L.subgroupOf Y).Normal) (hF : Fstar Y = L) (hOut : Odd (Nat.card (Outer ↥L)))
@@ -53,8 +49,8 @@ theorem le_of_isPGroup_two_of_outer_odd {Y L A : Subgroup (MulAut W)} (hLY : L �
   have hmap2 : IsPGroup 2 fA.range :=
     IsPGroup.of_surjective hA2 fA.rangeRestrict fA.rangeRestrict_surjective
   have hbot : fA.range = ⊥ := by
-    have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
-      (G := Outer ↥L) (H := fA.range) (K := ⊤) hmap2 (by simpa using hOut)
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd
+      (G := Outer ↥L) (A := fA.range) (N := ⊤) hmap2 (by simpa using hOut)
     simpa using h
   intro a ha
   have hone : fA ⟨a, ha⟩ = 1 := by
@@ -133,7 +129,7 @@ theorem exists_orderOf_two_of_psl2 {m : ℕ} {K : Subgroup (MulAut W)}
   have hqK : CFSG.IsQuasisimple ↥K :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eK.symm hqPSL
   obtain ⟨s, hs⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2
-    (E6.two_dvd_card_of_isQuasisimple hqK)
+    (E6.E68Proof.two_dvd_card_of_quasisimple hqK)
   exact ⟨s, s.2, (Subgroup.orderOf_coe s).trans hs⟩
 
 
@@ -207,7 +203,7 @@ theorem eight_le_mParam_of_ree (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulA
   obtain ⟨c, hc⟩ := isConj_iff.mp (hconj _ _ hsL2 htL2)
   have hcW : (c : MulAut W) * s * (c : MulAut W)⁻¹ = t := by
     simpa using congrArg Subtype.val hc
-  rw [← hcW, rkIdx_fixV_zpowers_conj]
+  rw [← hcW, Three.rkIdx_fixV_zpowers_conj]
   exact h8s
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive

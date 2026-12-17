@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 
 import Mathlib.Data.Fin.SuccPred
 import Mathlib.Logic.Equiv.Fin.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -52,7 +53,7 @@ theorem center_projectiveSL_eq_bot_charTwo {n : ℕ} {K : Type} [Field K] [CharP
     rw [hcenter, Subgroup.map_bot] at h1
     exact h1.symm
   ·
-    exact CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by omega)
+    exact SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by omega)
 
 theorem exists_conjAut_eq_conj_proj {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hp : p.Prime) (hpK : ¬ p ∣ Nat.card K - 1) (hd : 1 ≤ d) {B : GL (Fin d) K}

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14Stab
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,68 +16,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G} {n : ℕ}
-
-theorem oTwoUpper_oTwoUpper_ch6 {G : Type*} [Group G] (X : Subgroup G) :
-    oTwoUpper (oTwoUpper X) = oTwoUpper X :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun _ hx =>
-    mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2)
-
-theorem le_normalizer_commutator_self {G : Type*} [Group G] (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (((⁅H, H⁆ : Subgroup G)) : Set G) := by
-  refine le_normalizer_of_conj_mem fun c hc x hx => ?_
-  have key : ⁅H, H⁆ ≤ (⁅H, H⁆).comap (MulAut.conj c).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, map_commutatorElement]
-    exact Subgroup.commutator_mem_commutator
-      (by simpa using H.mul_mem (H.mul_mem hc ha) (H.inv_mem hc))
-      (by simpa using H.mul_mem (H.mul_mem hc hb) (H.inv_mem hc))
-  simpa using key hx
-
-theorem commutator_self_eq_of_simple {X : Type*} [Group X] {S : Subgroup X}
-    (hs : IsSimpleGroup ↥S) {B B' : X} (hB : B ∈ S) (hB' : B' ∈ S) (hBB' : B * B' ≠ B' * B) :
-    ⁅S, S⁆ = S := by
-  refine le_antisymm (A3.commutator_self_le S) ?_
-  have hnorm : ((⁅S, S⁆ : Subgroup X).subgroupOf S).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (A3.commutator_self_le S)).mpr
-      (le_normalizer_commutator_self S)
-  rcases hs.eq_bot_or_eq_top_of_normal ((⁅S, S⁆ : Subgroup X).subgroupOf S) with h0 | h0
-  · exfalso
-    have hmem : (⟨⁅B, B'⁆, A3.commutator_self_le S (Subgroup.commutator_mem_commutator hB hB')⟩ :
-        ↥S) ∈ (⁅S, S⁆ : Subgroup X).subgroupOf S :=
-      Subgroup.mem_subgroupOf.mpr (Subgroup.commutator_mem_commutator hB hB')
-    rw [h0, Subgroup.mem_bot] at hmem
-    have h1 : ⁅B, B'⁆ = 1 := congrArg Subtype.val hmem
-    exact hBB' (commutatorElement_eq_one_iff_mul_comm.mp h1)
-  · intro x hx
-    have : (⟨x, hx⟩ : ↥S) ∈ (⁅S, S⁆ : Subgroup X).subgroupOf S := by
-      rw [h0]
-      exact Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp this
-
-theorem eq_bot_or_eq_of_subnormal_simple {X : Type*} [Group X] {S A : Subgroup X}
-    (hs : IsSimpleGroup ↥S) (hA : IsSubnormal A S) : A = ⊥ ∨ A = S :=
-  hA.eq_bot_or_eq_of_isSimpleGroup hs
-
-theorem eq_bot_of_isPGroup_of_perfect {G : Type*} [Group G] [Finite G] {K : Subgroup G}
-    (hK : IsPGroup 2 K) (hp : ⁅K, K⁆ = K) : K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥K := hK.isNilpotent
-  have hsolv : Group.IsSolvable ↥K := inferInstance
-  rw [← perfectCore_eq_self_of_perfect hp]
-  exact (isSolvable_iff_perfectCore_eq_bot K).mp hsolv
-
-theorem exists_pow_mul_eq {G : Type*} [Group G] {H M : Subgroup G}
-    (hHM : M ≤ Subgroup.normalizer (H : Set G)) {y z : G} (hy : y ∈ H) (hz : z ∈ M) (j : ℕ) :
-    ∃ y' ∈ H, (y * z) ^ j = y' * z ^ j := by
-  induction j with
-  | zero => exact ⟨1, H.one_mem, by simp⟩
-  | succ j ih =>
-    obtain ⟨y', hy', hj⟩ := ih
-    refine ⟨y' * (z ^ j * y * (z ^ j)⁻¹), H.mul_mem hy'
-      ((Subgroup.mem_normalizer_iff.mp (hHM (M.pow_mem hz j)) y).mp hy), ?_⟩
-    rw [pow_succ, hj, pow_succ]
-    group
 
 theorem oTwoUpper_le_of_map_eq {G : Type*} [Group G] [Finite G] {L : Subgroup G} {Y : Type*}
     [Group Y] (f : ↥L →* Y) (hker : ∀ x : ↥L, f x = 1 → ∃ k : ℕ, (x : G) ^ 2 ^ k = 1)
@@ -100,13 +42,13 @@ theorem oTwoUpper_le_of_map_eq {G : Type*} [Group G] [Finite G] {L : Subgroup G}
       have hyH : (y : G) ∈ H' := Subgroup.mem_subgroupOf.mp hy
       obtain ⟨k, hk⟩ := hker (y⁻¹ * ⟨x, hxL⟩) (by rw [map_mul, map_inv, hfy, inv_mul_cancel])
       have hzM : (y : G)⁻¹ * x ∈ M := M.mul_mem (M.inv_mem (hle hyH)) hx
-      obtain ⟨y', hy', hpow⟩ := exists_pow_mul_eq hHMn hyH hzM (2 ^ k)
+      obtain ⟨y', hy', hpow⟩ := pow_mul_mem_mul_pow hHMn hyH hzM (2 ^ k)
       refine ⟨k, ?_⟩
       have e : x = (y : G) * ((y : G)⁻¹ * x) := by group
       have hk' : ((y : G)⁻¹ * x) ^ 2 ^ k = 1 := by simpa using hk
       rw [e, hpow, hk', mul_one]
       exact hy'
-    calc oTwoUpper _ = oTwoUpper (oTwoUpper _) := (oTwoUpper_oTwoUpper_ch6 _).symm
+    calc oTwoUpper _ = oTwoUpper (oTwoUpper _) := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
       _ ≤ oTwoUpper M := oTwoUpper_mono h1
       _ ≤ H' := h2
 

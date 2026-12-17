@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Census.Sound
 public import CFSG.Certificates.Kernel.Census.SiftSound
 public import CFSG.Certificates.Kernel.Census.ExcSound
 public import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.KC.Enum CFSG.KC.Census CFSG.ComponentClassification.RankTwoSporadic.Ce
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.RankThree.Native CFSG.Monster.B.Fischer
 
 variable {n w : Nat}
-
-theorem lt_of_canon {p : Nat} (hp : canon1 n w p = true) : p < 2 ^ (n * w) := by
-  have h0 : p >>> (n * w) = 0 := Nat.eq_of_beq_eq_true hp
-  rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at h0
-  rcases h0 with h0 | h0
-  · exact absurd h0 (Nat.pos_iff_ne_zero.mp (Nat.two_pow_pos _))
-  · exact h0
 
 theorem canon_of_lt {p : Nat} (hp : p < 2 ^ (n * w)) : canon1 n w p = true := by
   unfold canon1
@@ -32,7 +27,7 @@ theorem at'_big {p k : Nat} (hp : canon1 n w p = true) (hk : n ≤ k) : at' w p 
   have hlt := lt_of_canon hp
   apply Nat.eq_of_testBit_eq
   intro j
-  rw [at', CFSG.KS.PackFld.testBit_pgM, Nat.zero_testBit]
+  rw [at', KS.PF.testBit_pgM, Nat.zero_testBit]
   have hle : n * w ≤ w * k + j := by
     have := Nat.mul_le_mul_right w hk
     rw [Nat.mul_comm k w] at this
@@ -78,7 +73,7 @@ theorem eq_of_at' {p q : Nat} (hp : canon1 n w p = true) (hq : canon1 n w q = tr
     have hm : b % w < w := Nat.mod_lt _ hw
     have e := congrArg (fun x => x.testBit (b % w)) (h _ hi)
     simp only [at'] at e
-    rw [CFSG.KS.PackFld.testBit_pgM, CFSG.KS.PackFld.testBit_pgM, hd] at e
+    rw [KS.PF.testBit_pgM, KS.PF.testBit_pgM, hd] at e
     simpa [hm] using e
   · have hle : n * w ≤ b := by omega
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt_of_canon hp) (Nat.pow_le_pow_right
@@ -108,13 +103,6 @@ theorem eqA_unpack {p q : Nat} (hp : canon1 n w p = true) (hq : canon1 n w q = t
   · rintro rfl i _
     exact beq_self_eq_true _
 
-theorem unpackP_pc' {p q : Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w) (hp : canon1 n w p = true) :
-    unpackP n w (pc n w p q) = compA n (unpackP n w p) (unpackP n w q) :=
-  unpackP_pc hn hw hp
-
-theorem canon_pc {p q : Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w) : canon1 n w (pc n w p q) = true :=
-  canon1_pc hn hw
-
 theorem keyA_unpack {p : Nat} (hp : canon1 n w p = true) (ps : List Nat) :
     keyA n ps (unpackP n w p) = pkey n w ps p := by
   unfold keyA pkey
@@ -140,15 +128,15 @@ theorem fld_pmkT (n w : Nat) (f : Nat → Nat) (hf : ∀ x < n, f x < 2 ^ w) : �
           have := Nat.blt_eq.mpr hh
           rw [h] at this
           exact Bool.false_ne_true this
-        exact (iteF hl).symm
-      · exact (iteT (Nat.blt_eq.mp h)).symm
+        exact (KS.PF.iteF hl).symm
+      · exact (KS.PF.iteT (Nat.blt_eq.mp h)).symm
     rw [e]
     exact fld_single (F := fun x => if x < n then f x else 0) (hG lo)
   | d + 1, lo => by
     have e : pmkT n w f (d + 1) lo = Nat.lor (pmkT n w f d lo)
         (Nat.shiftLeft (pmkT n w f d (Nat.add lo (Nat.shiftLeft (nat_lit 1) d)))
           (Nat.mul w (Nat.shiftLeft (nat_lit 1) d))) := rfl
-    rw [e, shl_eq 1 d, Nat.one_mul]
+    rw [e, KS.PF.shl_eq 1 d, Nat.one_mul]
     refine fld_congr (fld_double (F := fun x => if x < n then f x else 0)
       (x := lo) (y := Nat.add lo (2 ^ d)) (c := 2 ^ d)
       (fld_pmkT n w f hf d lo) (fld_pmkT n w f hf d _) rfl) ?_
@@ -174,10 +162,10 @@ theorem clogR_spec (n : Nat) : ∀ k, clogR n k = k ∨ n ≤ 2 ^ clogR n k
         have := Nat.blt_eq.mpr hh
         rw [h] at this
         exact Bool.false_ne_true this
-      rw [CFSG.KS.PackFld.shl_eq, Nat.one_mul] at hl
+      rw [KS.PF.shl_eq, Nat.one_mul] at hl
       exact Nat.le_of_not_lt hl
     · have hl := Nat.blt_eq.mp h
-      rw [CFSG.KS.PackFld.shl_eq, Nat.one_mul] at hl
+      rw [KS.PF.shl_eq, Nat.one_mul] at hl
       rcases ih with ih | ih
       · left
         exact congrArg Nat.succ ih
@@ -194,7 +182,7 @@ theorem fld_pid (hw : n ≤ 2 ^ w) :
   have h := fld_pmkT n w (fun i => i) (fun x hx => by omega) (clog n) 0
   have e : pid n w = pmkT n w (fun i => i) (clog n) 0 := by
     unfold pid pidn pmk
-    rw [CFSG.KS.PackFld.strictN_eqP]
+    rw [KS.QMdlK.strictN_q]
   rw [e]
   refine CFSG.KS.PackFld.fld_congr h fun i => ?_
   simp only [Nat.zero_add]
@@ -324,7 +312,7 @@ theorem pinv_fold (hw : n ≤ 2 ^ w) {P : Nat} (hP : canon1 n w P = true) : ∀ 
     intro hk
     obtain ⟨ih1, ih2⟩ := ih (by omega)
     rw [List.range_succ, List.foldl_append, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      List.foldl_cons, List.foldl_nil, CFSG.KS.PackFld.strictN_eqP]
+      List.foldl_cons, List.foldl_nil, KS.QMdlK.strictN_q]
     generalize ((List.range k).foldl (fun r i =>
       strictN r fun r => nIf(Nat.blt (at' w P i) n, pset w r (at' w P i) i, r)) 0) = R at ih1 ih2
     rw [← ih1, unpackP_get_canon hP]
@@ -358,14 +346,10 @@ theorem validA_unpack (hw : n ≤ 2 ^ w) {P : Nat} (hP : canon1 n w P = true) :
   rw [unpackP_get_canon hP, unpackP_get_canon hi2]
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Nat.blt_eq, Nat.beq_eq]
 
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {k : Nat}
-    (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), getElem!_pos a k hk, Array.getElem_map]
-
 theorem map_get' {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (hf : f default = default)
     (a : Array α) (k : Nat) : (a.map f)[k]! = f a[k]! := by
   by_cases hk : k < a.size
-  · exact map_get f a hk
+  · exact arr_map_get! f a hk
   · rw [getElem!_neg (a.map f) k (by simpa using hk), getElem!_neg a k hk, hf]
 
 structure Good (n w : Nat) : Prop where
@@ -416,7 +400,7 @@ theorem pmask_eq {basis : Array Nat} (hb : ∀ x ∈ basis.toList, canon1 n w x 
   congr 1
   refine List.map_congr_left fun k hk => ?_
   have hk' : k < basis.size := List.mem_range.1 (List.mem_filter.1 hk).1
-  exact (map_get (unpackP n w) basis hk').symm
+  exact (arr_map_get! (unpackP n w) basis hk').symm
 
 theorem commA_eq {p q : Nat} (hp : canon1 n w p = true) (hq : canon1 n w q = true) :
     commA n (unpackP n w p) (unpackP n w q) = pcommA n w p q := by
@@ -454,10 +438,6 @@ theorem getD_toList_arr (a : Array (Array Nat)) (j : Nat) : a.toList.getD j #[] 
   getD_toList a j
 
 omit G in
-theorem getD_toList_nat (a : Array Nat) (j : Nat) : a.toList.getD j 0 = a[j]! :=
-  getD_toList a j
-
-omit G in
 theorem ppointsOK_spec {gs : Array Nat} {c : ArrCertP} :
     ∀ (i : Nat) (us : List Nat) (es : List (Array Nat)) (ps ls : List Nat),
       ppointsOK n w gs c i us es ps ls = true → ∀ j (hj : j < us.length),
@@ -490,7 +470,7 @@ theorem asc_eq : ∀ l : List Nat, asc l = keysAsc l
 omit G in
 theorem getPts {c : ArrCertP} {x : Nat} (hx : x < c.pts.size) :
     (c.toMain n w).pts[x]! = unpackP n w c.pts[x]! :=
-  map_get _ _ hx
+  arr_map_get! _ _ hx
 
 theorem enumOKK_of_penumOK {gs : Array Nat} {ps : List Nat} {c : ArrCertP}
     (hg : ∀ x ∈ gs.toList, canon1 n w x = true) (hc : ∀ x ∈ c.pts.toList, canon1 n w x = true)
@@ -508,7 +488,7 @@ theorem enumOKK_of_penumOK {gs : Array Nat} {ps : List Nat} {c : ArrCertP}
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range, allLt_iff,
     Array.size_map, and_assoc]
   refine ⟨fun k hk => ?_, ?_, ?_, fun i hi => ?_, ?_⟩
-  · rw [validK_eq, map_get _ _ hk, validA_unpack G.hw (hg' k hk)]
+  · rw [validK_eq, arr_map_get! _ _ hk, validA_unpack G.hw (hg' k hk)]
     exact hv k hk
   · simpa [ArrCertP.toMain] using h0
   · rw [getPts h0, hid, G.pid_eq]
@@ -516,7 +496,7 @@ theorem enumOKK_of_penumOK {gs : Array Nat} {ps : List Nat} {c : ArrCertP}
   · have hi' : i < c.pts.size := by simpa [ArrCertP.toMain] using hi
     have hp := ppointsOK_spec 0 c.pts.toList c.edges.toList c.par.toList c.lab.toList hpts i
       (by simpa using hi')
-    rw [getD_toList_arr, getD_toList_nat, getD_toList_nat, Nat.zero_add] at hp
+    rw [getD_toList_arr, CFSG.getD_toList, CFSG.getD_toList, Nat.zero_add] at hp
     have hu : c.pts.toList[i] = c.pts[i]! := by
       rw [getElem!_pos c.pts i hi']
       simp
@@ -537,12 +517,12 @@ theorem enumOKK_of_penumOK {gs : Array Nat} {ps : List Nat} {c : ArrCertP}
     · rw [validK_eq, getPts hi', validA_unpack G.hw (hc' i hi')]
       exact hpv
     · have hk1 := (hed k hk).1
-      rw [getPts hk1, getPts hi', leftA, map_get _ _ hk, ← pc_eq G (hg' k hk)]
+      rw [getPts hk1, getPts hi', leftA, arr_map_get! _ _ hk, ← pc_eq G (hg' k hk)]
       exact congrArg (unpackP n w) (hed k hk).2
     · rcases hpar with h0 | ⟨⟨hpi, hli⟩, hpe⟩
       · exact Or.inl h0
       · refine Or.inr ⟨⟨hpi, hli⟩, ?_⟩
-        rw [getPts hi', getPts (by omega), leftA, map_get _ _ hli, ← pc_eq G (hg' _ hli)]
+        rw [getPts hi', getPts (by omega), leftA, arr_map_get! _ _ hli, ← pc_eq G (hg' _ hli)]
         exact congrArg (unpackP n w) hpe
   · have hpm : (c.toMain n w).pts = c.pts.map (unpackP n w) := rfl
     rw [← asc_eq, hpm, Array.toList_map, List.map_map]
@@ -651,7 +631,7 @@ theorem cok_of {inX : Array Nat → Bool} {inXP : Nat → Bool}
   simp only [CFacP.toMain, Bool.and_eq_true, allLt_iff, Array.size_map]
   rw [validK_eq, validA_unpack G.hw hf.1, validA_unpack G.hw hf.2]
   refine ⟨⟨⟨⟨h1, h2⟩, inX_eq hin hf.1 h1 h3⟩, inX_eq hin hf.2 h2 h4⟩, fun k hk => ?_⟩
-  rw [map_get _ _ hk, commA_eq G hf.1 (hb' k hk), commA_eq G hf.2 (hb' k hk)]
+  rw [arr_map_get! _ _ hk, commA_eq G hf.1 (hb' k hk), commA_eq G hf.2 (hb' k hk)]
   exact h5 k hk
 
 theorem cprod_eq {l : List CFacP}
@@ -854,7 +834,7 @@ theorem witOKW_of {ps : List Nat} {inX outX : Array Nat → Bool} {inXP outXP : 
     simp only [pwitOK, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
     simp only [WitP.toMain, witOKW, Bool.and_eq_true, allLt_iff, Array.size_map]
     refine ⟨h.1, fun k hk => ?_⟩
-    rw [map_get _ _ hk]
+    rw [arr_map_get! _ _ hk]
     exact inX_eq hin (hb' k hk) (hbv k hk) (h.2 k hk)
   | small =>
     simp only [pwitOK, Nat.blt_eq] at h
@@ -1003,7 +983,7 @@ theorem cN_get {nodes : Array NodeP} (hb : ∀ i : Nat, ∀ x ∈ (nodes[i]!).ba
     ((nodes.map (NodeP.toMain n w)).map fun nd => maskCert n nd.basis)[i]! =
       ((pcN n w nodes)[i]!).toMain n w := by
   by_cases hi : i < nodes.size
-  · rw [map_get _ _ (by simpa using hi), map_get _ _ hi, pcN, map_get _ _ hi,
+  · rw [arr_map_get! _ _ (by simpa using hi), arr_map_get! _ _ hi, pcN, arr_map_get! _ _ hi,
       pmaskCert_toMain G (hb i)]
     rfl
   · rw [getElem!_neg _ _ (by simpa using hi), pcN, getElem!_neg _ _ (by simpa using hi),
@@ -1012,7 +992,7 @@ theorem cN_get {nodes : Array NodeP} (hb : ∀ i : Nat, ∀ x ∈ (nodes[i]!).ba
 theorem cN_canon {nodes : Array NodeP} (hb : ∀ i : Nat, ∀ x ∈ (nodes[i]!).basis.toList,
     canon1 n w x = true) (i : Nat) : ∀ x ∈ ((pcN n w nodes)[i]!).pts.toList, canon1 n w x = true := by
   by_cases hi : i < nodes.size
-  · rw [pcN, map_get _ _ hi]
+  · rw [pcN, arr_map_get! _ _ hi]
     exact pmaskCert_canon G (hb i)
   · rw [getElem!_neg _ _ (by simpa [pcN] using hi), default_pts]
     simp
@@ -1032,18 +1012,18 @@ theorem childOK_of {nodes : Array NodeP} (C : ∀ i : Nat, ∀ x ∈ (nodes[i]!)
   obtain ⟨⟨⟨hj, h1⟩, h2⟩, h3⟩ := h
   unfold childOK
   simp only [Bool.and_eq_true, Bool.or_eq_true, allLt_iff, decide_eq_true_eq, Array.size_map]
-  have hnj : (nodes.map (NodeP.toMain n w))[j]! = (nodes[j]!).toMain n w := map_get _ _ hj
-  have hni : (nodes.map (NodeP.toMain n w))[i]! = (nodes[i]!).toMain n w := map_get _ _ hi
+  have hnj : (nodes.map (NodeP.toMain n w))[j]! = (nodes[j]!).toMain n w := arr_map_get! _ _ hj
+  have hni : (nodes.map (NodeP.toMain n w))[i]! = (nodes[i]!).toMain n w := arr_map_get! _ _ hi
   have hbj : ((nodes[j]!).toMain n w).basis = (nodes[j]!).basis.map (unpackP n w) := rfl
   have hbi : ((nodes[i]!).toMain n w).basis = (nodes[i]!).basis.map (unpackP n w) := rfl
   rw [hnj, hni, hbj, hbi, cN_get G C, cN_get G C, memA_eq (cN_canon G C j) hu]
   simp only [Array.size_map]
   refine ⟨⟨⟨hj, fun k hk => ?_⟩, fun k hk => ?_⟩, h3⟩
   · have hk' := canon_get (C j) k hk
-    rw [map_get _ _ hk, memA_eq (cN_canon G C i) hk', ← pc_eq G hu,
+    rw [arr_map_get! _ _ hk, memA_eq (cN_canon G C i) hk', ← pc_eq G hu,
       memA_eq (cN_canon G C i) (pc_canon G _ _)]
     exact h1 k hk
-  · rw [map_get _ _ hk, memA_eq (cN_canon G C j) (canon_get (C i) k hk)]
+  · rw [arr_map_get! _ _ hk, memA_eq (cN_canon G C j) (canon_get (C i) k hk)]
     exact h2 k hk
 
 omit G in
@@ -1066,7 +1046,7 @@ theorem nodeOKW_of {ps : List Nat} {inX outX : Array Nat → Bool} {inXP outXP :
   unfold pnodeOK at h
   simp only [Bool.and_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨hE, hW⟩, hch⟩ := h
-  have hni : (nodes.map (NodeP.toMain n w))[i]! = (nodes[i]!).toMain n w := map_get _ _ hi
+  have hni : (nodes.map (NodeP.toMain n w))[i]! = (nodes[i]!).toMain n w := arr_map_get! _ _ hi
   have hbi : ((nodes[i]!).toMain n w).basis = (nodes[i]!).basis.map (unpackP n w) := rfl
   have hwi : ((nodes[i]!).toMain n w).wit = (nodes[i]!).wit.toMain n w := rfl
   have hci : ((nodes[i]!).toMain n w).children = (nodes[i]!).children := rfl
@@ -1086,7 +1066,7 @@ theorem nodeOKW_of {ps : List Nat} {inX outX : Array Nat → Bool} {inXP outXP :
     intro p hp
     have hp' : p < cS.pts.size := by simpa [ArrCertP.toMain] using hp
     have hf := walkAll_spec _ _ hwk p (by simpa using hp')
-    rw [getD_toList_nat] at hf
+    rw [CFSG.getD_toList] at hf
     have hu : cS.pts.toList[p] = cS.pts[p]! := by
       rw [getElem!_pos cS.pts p hp']
       simp
@@ -1101,7 +1081,7 @@ theorem nodeOKW_of {ps : List Nat} {inX outX : Array Nat → Bool} {inXP outXP :
       refine forall_congr' fun k => ?_
       rw [List.mem_range]
       refine imp_congr_right fun hk => ?_
-      rw [map_get _ _ hk, commA_eq G huc (canon_get (C.basis i) k hk)]
+      rw [arr_map_get! _ _ hk, commA_eq G huc (canon_get (C.basis i) k hk)]
     rw [getPts hp', ← pc_eq G huc, eqA_pid G (pc_canon G _ _), memA_eq hcN huc, hcomm]
     simp only [Bool.or_eq_true] at hf ⊢
     rcases hf with ((h1 | h1) | h1) | h1
@@ -1126,12 +1106,12 @@ theorem rootOK_of {nodes : Array NodeP} (Cb : ∀ i : Nat, ∀ x ∈ (nodes[i]!)
   · exact Or.inl (Or.inl h1)
   · exact Or.inl (Or.inr h1)
   · right
-    have hnj : (nodes.map (NodeP.toMain n w))[j]! = (nodes[j]!).toMain n w := map_get _ _ hj
+    have hnj : (nodes.map (NodeP.toMain n w))[j]! = (nodes[j]!).toMain n w := arr_map_get! _ _ hj
     have hbj : ((nodes[j]!).toMain n w).basis = (nodes[j]!).basis.map (unpackP n w) := rfl
     rw [hnj, hbj, cN_get G Cb, memA_eq (cN_canon G Cb j) hu, Array.size_map, Array.size_map]
     refine ⟨⟨hj, fun k hk => ?_⟩, h3⟩
     have hk' := canon_get (Cb j) k hk
-    rw [map_get _ _ hk, eqA_unpack hk' hu, eqA_pid G hk']
+    rw [arr_map_get! _ _ hk, eqA_unpack hk' hu, eqA_pid G hk']
     simpa only [Bool.or_eq_true] using h2 k hk
 
 end CFSG.KC.Census.SP

@@ -43,6 +43,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem triality_D4_commuting_faithful_extension_and_fixed_SL2 (K : Type) [Field
       (η : SL2 (fixSubfield σ) →* graphFixedRootGroup .D4 K σ.toRingHom),
       Function.Injective ι ∧ Function.Injective η ∧ ∀ A B, ι A * η B = η B * ι A := by
   obtain ⟨-, -, -, -, hfixed, -⟩ := triality_all_characteristic_faithful_torus_coordinates K σ hσ
-  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← ringEquiv_pow_three_apply, hσ]; rfl
+  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← iter_three, hσ]; rfl
   set a₁ : Fin TwistTag.D4.foldedTag.rank := ⟨0, by decide⟩
   set a₂ : Fin TwistTag.D4.foldedTag.rank := ⟨1, by decide⟩
   set R₁ := orbitRankOneHom TwistTag.D4 K σ.toRingHom a₁

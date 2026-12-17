@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7BFuse23
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,12 +16,6 @@ variable {G : Type} [Group G]
 omit [Group G] in
 theorem two_pow_coprime_of_odd {a b : ℕ} (hb : Odd b) : Nat.Coprime (2 ^ a) b :=
   Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hb)
-
-theorem isPGroup_zpowers_of_pow_two_pow {x : G} {a : ℕ} (h : x ^ (2 ^ a) = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
 
 theorem mem_of_mem_normalizer [Finite G] {K R : Subgroup G} (hR : IsSylow2In R K) {t : G}
     (htK : t ∈ K) (htN : t ∈ Subgroup.normalizer (R : Set G))
@@ -56,7 +51,7 @@ theorem exists_odd_pow [Finite G] {K R : Subgroup G} (hR : IsSylow2In R K) {k : 
     have hkb : k ^ b ∈ R := by
       refine mem_of_mem_normalizer hR (K.pow_mem hkK b)
         ((Subgroup.normalizer (R : Set G)).pow_mem hkN b) ?_
-      refine isPGroup_zpowers_of_pow_two_pow (a := a) ?_
+      refine ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := a) ?_
       rw [← pow_mul, mul_comm, ← hab]
       exact pow_orderOf_eq_one k
     have e : (k ^ m)⁻¹ * k = (k ^ b) ^ j := by
@@ -66,36 +61,13 @@ theorem exists_odd_pow [Finite G] {K R : Subgroup G} (hR : IsSylow2In R K) {k : 
     rw [e]
     exact R.zpow_mem hkb j
 
-theorem conjSub_eq_of_natCard_eq_two_mul [Finite G] {R U : Subgroup G} (hUR : U ≤ R)
-    (hcard : Nat.card R = 2 * Nat.card U) {r : G} (hr : r ∈ R) : conjSub r U = U := by
-  have hrel : U.relIndex R = 2 := by
-    have h1 := Subgroup.relIndex_mul_card U R
-    rw [inf_eq_left.mpr hUR, hcard] at h1
-    have hU0 : 0 < Nat.card U := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_right hU0 h1
-  have hidx : (U.subgroupOf R).index = 2 := hrel
-  have hN : (U.subgroupOf R).Normal := Subgroup.normal_of_index_eq_two hidx
-  have key : ∀ s ∈ R, ∀ x ∈ U, s * x * s⁻¹ ∈ U := by
-    intro s hs x hx
-    have h1 : (⟨x, hUR hx⟩ : ↥R) ∈ U.subgroupOf R := hx
-    exact hN.conj_mem _ h1 ⟨s, hs⟩
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hx
-    have := key r hr _ hx
-    simpa [mul_assoc] using this
-  · intro hx
-    have := key r⁻¹ (R.inv_mem hr) x hx
-    simpa [mul_assoc] using this
-
 theorem exists_gen_sq_eq [Finite G] {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
     {V : Subgroup G} (hVK : V ≤ K) (hc : IsCyclic ↥V) (h4 : Nat.card V = 4) :
     ∃ a ∈ V, a * a = z ∧ ∀ v ∈ V, ∃ j : ℤ, v = a ^ j := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥V)
   have hord : orderOf g = Nat.card V := orderOf_eq_card_of_forall_mem_zpowers hg
   have hord' : orderOf (g : G) = 4 := by rw [Subgroup.orderOf_coe, hord, h4]
-  refine ⟨(g : G), g.2, T7B.mul_self_eq_of_orderOf_four hz (hVK g.2) hord', fun v hv => ?_⟩
+  refine ⟨(g : G), g.2, Uniform.U4.mul_self_eq_of_orderOf_four hz (hVK g.2) hord', fun v hv => ?_⟩
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨v, hv⟩)
   exact ⟨j, by simpa using (congrArg Subtype.val hj).symm⟩
 
@@ -122,7 +94,7 @@ theorem exists_odd_normalizer_conj {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgrou
         simp [conj_zpow]
       rw [this]
       exact U.zpow_mem hxU j
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [AscL62.natCard_conjSub, hU4, hV4])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub, hU4, hV4])
   have hRV : ∀ r ∈ R, conjSub r V = V := fun r hr =>
     conjSub_eq_of_natCard_eq_two_mul hVR (by omega) hr
   have hRU : ∀ r ∈ R, conjSub r U = U := fun r hr =>
@@ -264,7 +236,7 @@ theorem exists_fixed_odd_conj [Finite G] {K R : Subgroup G} {z : G} (hR : IsSylo
       rw [e, hSaact n hn _ hr]
       exact hyR _ hr
     exact mem_normalizer_iff_conjSub_eq.mpr
-      (Subgroup.eq_of_le_of_card_ge hle (by rw [AscL62.natCard_conjSub]))
+      (Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub]))
   have hSaz : ∀ n ∈ Sa, n * z ∈ Sa := by
     rintro _ ⟨c, hc, rfl⟩
     exact ⟨c * z, C.mul_mem hc hzC, by group⟩
@@ -388,7 +360,7 @@ theorem exists_fixed_odd_conj [Finite G] {K R : Subgroup G} {z : G} (hR : IsSylo
         _ = r := by rw [h3]; group
     calc r * c' = (c' * r * c'⁻¹) * c' := by rw [this]
       _ = c' * r := by group
-  obtain ⟨n, ⟨hnSa, hnodd⟩, hfix⟩ := Thompson.exists_fixed_mem_of_odd hP hinv hSoodd
+  obtain ⟨n, ⟨hnSa, hnodd⟩, hfix⟩ := exists_fixed_mem_of_odd hP hinv hSoodd
   refine ⟨n, hSaK n hnSa, hSaN n hnSa, hnodd, hSaact n hnSa, fun x hx => ?_⟩
   exact mul_inv_eq_iff_eq_mul.mp (hfix x hx)
 

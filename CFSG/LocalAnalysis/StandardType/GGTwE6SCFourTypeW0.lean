@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
 import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourInverter
 import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourCoroot
 import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.TwE6Core
+import CFSG.Shared.HardMathSupport.Lang.E6Descent.OuterFixed27TwistedE6Core
 
 public section
 
@@ -21,32 +22,6 @@ variable {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card
   [IsAlgClosure K Ω] (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ 2 ^ n)
   (ε : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) ≃* TwE6Delta.RecipeR K n)
 
-include hn hK hσ hFr in
-private theorem mem_Cgrp_of_mul_self (h3 : 3 ∣ 2 ^ n + 1) {x : ModGL Tag.E6 Ω}
-    (hx : x ∈ TwistedDiag.Rgrp Ω Fr) (hx2 : x * x = 1) :
-    x ∈ TwistedDiag.Cgrp K σ.toRingHom Ω := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hCn, hCi, -⟩ :=
-    TwistedDiag.cgrp_facts (ℓ := 2) (f := n) hn K hK σ.toRingHom hσ h3 Ω Fr hFr
-  have := hCn
-  have h1 := Subgroup.pow_index_mem
-    ((TwistedDiag.Cgrp K σ.toRingHom Ω).subgroupOf (TwistedDiag.Rgrp Ω Fr)) ⟨x, hx⟩
-  have hidx : ((TwistedDiag.Cgrp K σ.toRingHom Ω).subgroupOf
-      (TwistedDiag.Rgrp Ω Fr)).index = 3 := hCi
-  rw [hidx] at h1
-  have h : x ^ 3 ∈ TwistedDiag.Cgrp K σ.toRingHom Ω := Subgroup.mem_subgroupOf.1 h1
-  rwa [show x ^ 3 = x by rw [pow_succ, pow_two, hx2, one_mul]] at h
-
-theorem conj_weylElt_mem_Rgrp {g0 : ModGL Tag.E6 Ω} (hg0 : g0 ∈ adjointGroup Tag.E6 Ω)
-    (hgn : g0⁻¹ * twistE6 Ω Fr g0 = TwistedDiag.n0 Ω) (i : Fin Tag.E6.rank) :
-    g0 * weylElt Tag.E6 Ω i 1 * g0⁻¹ ∈ TwistedDiag.Rgrp Ω Fr := by
-  refine (TwistedDiag.mem_thetaFixed_iff_conj Fr hg0 hgn _).1
-    ⟨weylElt_mem_adjointGroup (τ := Tag.E6) i 1, ?_⟩
-  change TwistedDiag.theta Fr (weylElt Tag.E6 Ω i 1) = weylElt Tag.E6 Ω i 1
-  rw [TwistedDiag.theta_apply]
-  exact CFSG.HardMathSupport.Malle.E27Lie.ExcCross.weylElt_twistFixed6 (L := Ω) Fr
-    (fun u => twE6W0_smul u) i
-
 include hFr in
 theorem conj_torusElt_mem_Rgrp [IsAlgClosed Ω] (h3 : 3 ∣ 2 ^ n + 1)
     {g0 : ModGL Tag.E6 Ω} (hg0 : g0 ∈ adjointGroup Tag.E6 Ω)
@@ -57,25 +32,6 @@ theorem conj_torusElt_mem_Rgrp [IsAlgClosed Ω] (h3 : 3 ∣ 2 ^ n + 1)
   rw [torusElt_eq_rootDiagUnit]
   exact TwE6DD2.conj_cubeTorus_le_Rgrp Fr hFr h3 hg0 hgn
     ⟨_, TwE6DD2.rootDiagUnit_mem_cubeTorus hb, rfl⟩
-
-private theorem rgrpRecipeAut_apply_eq (r : ↥(TwistedDiag.Rgrp Ω Fr))
-    {c c' : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)}
-    (h : (r : ModGL Tag.E6 Ω) * baseChangeGL (τ := Tag.E6) (algebraMap K Ω) c.1 *
-      (r : ModGL Tag.E6 Ω)⁻¹ = baseChangeGL (τ := Tag.E6) (algebraMap K Ω) c'.1) :
-    rgrpRecipeAut hn hK σ hσ Fr hFr ε r (ε c) = ε c' := by
-  rw [rgrpRecipeAut_apply]
-  congr 1
-  refine Subtype.ext (baseChangeGL_injective (τ := Tag.E6) (algebraMap K Ω) ?_)
-  rw [← h]
-  have key : ∀ a b : ModGL TwistTag.E6.tag K,
-      baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) (a * b * a⁻¹) =
-        baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a *
-          baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) b *
-            (baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a)⁻¹ := fun a b => by
-    rw [map_mul, map_mul, map_inv]
-  obtain ⟨w, rfl⟩ := (twInndiagEquivRgrp hn hK σ hσ Fr hFr).surjective r
-  rw [rgrpConjAut_apply_baseChange, RecipeExcLang.coe_twConj]
-  exact key w.1 c.1
 
 include hn hK hσ hFr in
 private theorem mem_rgrpModel_of_inverts
@@ -92,8 +48,8 @@ private theorem mem_rgrpModel_of_inverts
       x * u = u * x ∧ ∃ k : ℕ, x * t * x⁻¹ = t * u ^ k) :
     u ∈ rgrpModel hn hK σ hσ Fr hFr ε (TypeA.inducedSub ψ A) := by
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  have htC := mem_Cgrp_of_mul_self hn hK σ hσ Fr hFr h3 htR ht2
-  have htuC := mem_Cgrp_of_mul_self hn hK σ hσ Fr hFr h3 (mul_mem htR huR) (by
+  have htC := KG87B.mem_Cgrp_of_mul_self hn hK σ hσ Fr hFr h3 htR ht2
+  have htuC := KG87B.mem_Cgrp_of_mul_self hn hK σ hσ Fr hFr h3 (mul_mem htR huR) (by
     rw [show t * u * (t * u) = t * u * t⁻¹ * u by rw [htinv, mul_assoc (t * u)], htu,
       inv_mul_cancel])
   have huC : u ∈ TwistedDiag.Cgrp K σ.toRingHom Ω := by
@@ -140,18 +96,18 @@ private theorem mem_rgrpModel_of_inverts
     obtain ⟨r, rfl⟩ := (mem_range_rgrpRecipeAut hn hK σ hσ Fr hFr ε hε φ).2 hφI
     obtain ⟨hcomm, k, hk⟩ := hmodel r ((mem_rgrpModel hn hK σ hσ Fr hFr ε).2
       ⟨r.2, TypeA.mem_inducedSub.2 ⟨a, ha, hφ⟩⟩)
-    refine ⟨_, hφ, rgrpRecipeAut_apply_eq hn hK σ hσ Fr hFr ε r ?_, k, ?_⟩
+    refine ⟨_, hφ, KG87B.rgrpRecipeAut_apply_eq hn hK σ hσ Fr hFr ε r ?_, k, ?_⟩
     · rw [mul_inv_eq_iff_eq_mul]
       exact hcomm
     · rw [zpow_natCast, ← map_pow, ← map_mul]
-      refine rgrpRecipeAut_apply_eq hn hK σ hσ Fr hFr ε r ?_
+      refine KG87B.rgrpRecipeAut_apply_eq hn hK σ hσ Fr hFr ε r ?_
       rw [hmul, hpow]
       exact hk
   refine (mem_rgrpModel hn hK σ hσ Fr hFr ε).2 ⟨huR, TypeA.mem_inducedSub.2 ⟨a, ha, fun l => ?_⟩⟩
   rw [← hconj l]
   obtain ⟨c, hc⟩ := ε.surjective (ψ l)
   rw [← hc, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  refine rgrpRecipeAut_apply_eq hn hK σ hσ Fr hFr ε _ ?_
+  refine KG87B.rgrpRecipeAut_apply_eq hn hK σ hσ Fr hFr ε _ ?_
   rw [hmul, hmul, hinv]
 
 theorem conj_torusElt_mem_rgrpModel
@@ -183,7 +139,7 @@ theorem conj_torusElt_mem_rgrpModel
   have h1 : (⟨x, hxR⟩ : ↥(TwistedDiag.Rgrp Ω Fr)) ^ 3 = 1 :=
     rgrpRecipeAut_injective hn hK σ hσ Fr hFr ε (by
       rw [map_pow, map_one]
-      refine TypeA.induced_unique ψ hψ (TypeA.induced_pow ψ hφ 3) fun l => ?_
+      refine TypeA.induced_unique ψ hψ (induced_pow ψ hφ 3) fun l => ?_
       rw [hA a ha]
       rfl)
   have hx3 : x ^ 3 = 1 := by

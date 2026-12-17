@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JA1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,13 +34,6 @@ private theorem Y_comm : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a :=
 omit [Finite H] in
 private theorem Y_inv_self {u : H} (hu : u ∈ Y) : u⁻¹ = u :=
   inv_eq_of_mul_eq_one_right (h.Y_sq u hu)
-
-omit [Finite H] h in
-private theorem conj_eq_self {e u : H} (he : e ∈ centralizer (Y : Set H)) (hu : u ∈ Y) :
-    e * u * e⁻¹ = u := by
-  have hcomm : u * e = e * u := (mem_centralizer_iff.1 he) u hu
-  rw [← hcomm]
-  group
 
 omit [Finite H] in
 theorem Q_le_E : Q ≤ centralizer (Y : Set H) := by
@@ -89,7 +83,7 @@ theorem E_sq_mem_Q {e : H} (he : e ∈ centralizer (Y : Set H)) : e * e ∈ Q :=
   set w : H := e * q * e⁻¹ * q⁻¹ with hwdef
   have hw : w ∈ Y := by rw [hwdef]; exact h.E_comm_mem_Y he hq
   have hwq : e * q * e⁻¹ = w * q := by rw [hwdef]; group
-  have hcw : e * w * e⁻¹ = w := ZJBase.conj_eq_self he hw
+  have hcw : e * w * e⁻¹ = w := conj_self_eq_of_centralizes he hw
   have hww : w * w = 1 := h.Y_sq w hw
   have hkey : (e * e) * q * (e * e)⁻¹ = q := by
     calc (e * e) * q * (e * e)⁻¹ = e * (e * q * e⁻¹) * e⁻¹ := by group
@@ -125,8 +119,8 @@ theorem E_comm_mem_Q {e e' : H} (he : e ∈ centralizer (Y : Set H))
     have hw' : w' ∈ Y := by rw [hw'def]; exact h.E_comm_mem_Y he' hq
     have hwq : e * q * e⁻¹ = w * q := by rw [hwdef]; group
     have hw'q : e' * q * e'⁻¹ = w' * q := by rw [hw'def]; group
-    have hce : e * w' * e⁻¹ = w' := ZJBase.conj_eq_self he hw'
-    have hce' : e' * w * e'⁻¹ = w := ZJBase.conj_eq_self he' hw
+    have hce : e * w' * e⁻¹ = w' := conj_self_eq_of_centralizes he hw'
+    have hce' : e' * w * e'⁻¹ = w := conj_self_eq_of_centralizes he' hw
     have hcommY : w * w' = w' * w := h.Y_comm _ hw _ hw'
     have h1 : (e * e') * q * (e * e')⁻¹ = (w' * w) * q := by
       calc (e * e') * q * (e * e')⁻¹ = e * (e' * q * e'⁻¹) * e⁻¹ := by group

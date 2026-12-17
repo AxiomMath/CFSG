@@ -43,20 +43,11 @@ private theorem a11rf_fPow_add {G : Type} [Group G] {f : Fin 4 → G}
     (Commute.pow_pow (hcomm 0 3) _ _) (Commute.pow_pow (hcomm 1 2) _ _)
     (Commute.pow_pow (hcomm 1 3) _ _) (Commute.pow_pow (hcomm 2 3) _ _)).symm
 
-private theorem a11rf_fPow_zero {G : Type} [Group G] (f : Fin 4 → G) :
-    fPow f 0 = 1 := by
-  simp [fPow]
-
-private theorem a11rf_fPow_single {G : Type} [Group G] (f : Fin 4 → G) (i : Fin 4) :
-    fPow f (Pi.single i 1) = f i := by
-  have h1 : (1 : ZMod 7).val = 1 := ZMod.val_one'' (by norm_num)
-  fin_cases i <;> simp [fPow, Pi.single, h1]
-
 private def a11rf_fPowSubgroup {G : Type} [Group G] (f : Fin 4 → G)
     (hcomm : ∀ i j, f i * f j = f j * f i) (hord : ∀ i, orderOf (f i) = 7) :
     Subgroup G where
   carrier := Set.range (fPow f)
-  one_mem' := ⟨0, a11rf_fPow_zero f⟩
+  one_mem' := ⟨0, a11br_fpow_zero f⟩
   mul_mem' := by
     rintro _ _ ⟨u, rfl⟩ ⟨v, rfl⟩
     exact ⟨u + v, a11rf_fPow_add hcomm hord u v⟩
@@ -64,7 +55,7 @@ private def a11rf_fPowSubgroup {G : Type} [Group G] (f : Fin 4 → G)
     rintro _ ⟨u, rfl⟩
     refine ⟨-u, ?_⟩
     have h : fPow f (-u) * fPow f u = 1 := by
-      rw [← a11rf_fPow_add hcomm hord, neg_add_cancel, a11rf_fPow_zero]
+      rw [← a11rf_fPow_add hcomm hord, neg_add_cancel, a11br_fpow_zero]
     exact eq_inv_of_mul_eq_one_left h
 
 private theorem a11rf_fPow_surj {G : Type} [Group G] {Bs : Subgroup G} {f : Fin 4 → G}
@@ -74,7 +65,7 @@ private theorem a11rf_fPow_surj {G : Type} [Group G] {Bs : Subgroup G} {f : Fin 
   have hle : Subgroup.closure (Set.range f) ≤ a11rf_fPowSubgroup f hcomm hord := by
     rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
-    exact ⟨Pi.single i 1, a11rf_fPow_single f i⟩
+    exact ⟨Pi.single i 1, a11br_fpow_single f i⟩
   intro b
   have hb : (b : G) ∈ Subgroup.closure (Set.range f) := by
     rw [hBs]; exact b.2
@@ -160,11 +151,6 @@ private theorem a11rf_conjMat_mul_self {G : Type} [Group G] [Finite G] {Bs : Sub
   · have hji : j ≠ i := fun hh => hij hh.symm
     simpa [Pi.single_eq_of_ne hji, Matrix.one_apply, hij] using h
 
-private theorem a11rf_fPow_ell {G : Type} [Group G] (f : Fin 4 → G) (c : ZMod 7) :
-    fPow f ![1, 1, 1, c] = ell f c := by
-  have h1 : (1 : ZMod 7).val = 1 := ZMod.val_one'' (by norm_num)
-  simp [fPow, ell, h1]
-
 private noncomputable def a11rf_fPowEquiv {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
     {f : Fin 4 → G}
     (hcomm : ∀ i j, f i * f j = f j * f i) (hord : ∀ i, orderOf (f i) = 7)
@@ -230,11 +216,6 @@ private theorem a11rf_conjMat_fixed_card {G : Type} [Group G] [Finite G] {Bs : S
         exact h1)
   rwa [Nat.card_congr heq]
 
-private theorem a11rf_fPow_one {G : Type} [Group G] (f : Fin 4 → G) :
-    fPow f ![1, 1, 1, 1] = f 0 * f 1 * f 2 * f 3 := by
-  have h1 : (1 : ZMod 7).val = 1 := ZMod.val_one'' (by norm_num)
-  simp [fPow, h1]
-
 private theorem a11rf_rank_of_fix {M : M4} (hM : M * M = 1)
     (hfix : Nat.card {v : Fin 4 → ZMod 7 // Matrix.vecMul v M = v} = 7 ^ 3) :
     (M - 1).rank = 1 := by
@@ -264,8 +245,7 @@ private theorem a11rf_rank_of_fix {M : M4} (hM : M * M = 1)
     intro v
     simp
   have hrankT : (Mᵀ - 1).rank = 1 := by
-    change Module.finrank (ZMod 7) (LinearMap.range ((Mᵀ - 1).mulVecLin)) = 1
-    rw [hmap]
+    rw [← Matrix.finrank_range_mulVecLin, hmap]
     exact hrange
   calc (M - 1).rank = ((M - 1)ᵀ).rank := (Matrix.rank_transpose (M - 1)).symm
     _ = (Mᵀ - 1).rank := by rw [Matrix.transpose_sub, Matrix.transpose_one]

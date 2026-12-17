@@ -14,12 +14,6 @@ set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootDiagUnit_pow (a : Fin τ.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, ih, pow_succ, rootDiagUnit_mul]
-
 theorem rootDiagUnit_ne_one_of_rootChar_ne_one (a : Fin τ.rank → Kˣ) {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (h : rootChar a β ≠ 1) : rootDiagUnit τ a ≠ 1 := by
   intro h1
@@ -36,7 +30,7 @@ theorem orderOf_rootDiagUnit_eq_prime {p : ℕ} [hp : Fact p.Prime] {ε : Kˣ} (
     orderOf (rootDiagUnit τ fun i => ε ^ c i) = p := by
   have hεp : ε ^ p = 1 := by rw [← hε]; exact pow_orderOf_eq_one ε
   refine orderOf_eq_prime ?_ ?_
-  · rw [rootDiagUnit_pow, ← rootDiagUnit_one (τ := τ) (K := K)]
+  · rw [LieType.Chevalley.rootDiagUnit_pow, ← rootDiagUnit_one (τ := τ) (K := K)]
     congr 1
     funext i
     simp only [Pi.pow_apply, Pi.one_apply]
@@ -59,7 +53,7 @@ theorem orderOf_rootDiagUnit_eq_prime_of_pow {p : ℕ} [hp : Fact p.Prime] (a : 
     (ha : ∀ i, a i ^ p = 1) (j : Fin τ.rank) (hj : a j ≠ 1) :
     orderOf (rootDiagUnit τ a) = p := by
   refine orderOf_eq_prime ?_ ?_
-  · rw [rootDiagUnit_pow, ← rootDiagUnit_one (τ := τ) (K := K)]
+  · rw [LieType.Chevalley.rootDiagUnit_pow, ← rootDiagUnit_one (τ := τ) (K := K)]
     congr 1
     funext i
     simpa using ha i
@@ -97,27 +91,15 @@ theorem commute_rootDiagUnit_framePt (F : List (Fin τ.rank → ℤ)) (hF : ∀ 
     rw [key, Units.val_one, one_mul] at h
     exact mul_inv_eq_iff_eq_mul.mp h
 
-theorem sum_single_mul (j : Fin τ.rank) (β : Fin τ.rank → ℤ) :
-    ∑ i, (Pi.single j (1 : ℤ) : Fin τ.rank → ℤ) i * β i = β j := by
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro i _ hij
-    simp [hij]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
 theorem commute_rootDiagUnit_single_framePt (j : Fin τ.rank) (F : List (Fin τ.rank → ℤ))
     (hF : ∀ β ∈ F, IsRoot τ β) (h0 : ∀ β ∈ F, β j = 0) (ε : Kˣ) :
     Commute (rootDiagUnit τ (fun i => ε ^ (Pi.single j (1 : ℤ) : Fin τ.rank → ℤ) i))
       ((F.map fun β => pinnedX τ K β 1).prod) :=
-  commute_rootDiagUnit_framePt F hF _ (fun β hβ => by rw [sum_single_mul, h0 β hβ]) ε
-
-theorem torusGroup_le_adjointGroup_ex : torusGroup τ K ≤ adjointGroup τ K :=
-  (Subgroup.closure_le _).2 fun _ ⟨p, hp⟩ => hp ▸ torusElt_mem_adjointGroup p.1 p.2
+  commute_rootDiagUnit_framePt F hF _ (fun β hβ => by rw [StandardType.ggKGEb_sum_single_mul, h0 β hβ]) ε
 
 theorem rootDiagUnit_mem_adjointGroup_of_charTwo
     (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .D4 ∨ τ = .E7 ∨ τ = .E8) [Finite K] (h2 : ringChar K = 2)
     (a : Fin τ.rank → Kˣ) : rootDiagUnit τ a ∈ adjointGroup τ K :=
-  torusGroup_le_adjointGroup_ex ((even_power_two_Cartan_root_diagonals_inner τ hτ K h2).1 a)
+  LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ((even_power_two_Cartan_root_diagonals_inner τ hτ K h2).1 a)
 
 end CFSG.ComponentClassification.CatFC.DS81.Ex

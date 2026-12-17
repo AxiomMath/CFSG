@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.S56N0
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec5Eleven
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.CommFixed
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -89,9 +90,9 @@ theorem Hyp.s56_le_P0_of_normal_CNt (h49 : d.Thm49Statement) (hd : d.Hyp) {R : S
     exact mul_mem (s56_P0_le_N d hp) (hRN hr)
   have hSsup : S ≤ d.s56P0 ⊔ R := by
     rintro _ ⟨p, hp, r, hr, rfl⟩
-    exact mul_mem (mem_sup_left hp) (mem_sup_right hr)
+    exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hr)
   have hRnorm : R ≤ normalizer (d.s56P0 : Set G) := fun r hr =>
-    mem_normalizer_of_conj_mem (hP0n r hr)
+    mem_normalizer_of_forall (hP0n r hr)
   have hS2 : IsPGroup 2 S :=
     IsPGroup.to_le ((s56_P0_isPGroup d).to_sup_of_normal_left' hR2 hRnorm) hSsup
   have hSn : ∀ n ∈ d.N, ∀ s ∈ S, n * s * n⁻¹ ∈ S := by
@@ -128,7 +129,7 @@ theorem Hyp.s56_B_le_P0 (hd : d.Hyp) : d.B ≤ d.s56P0 :=
 
 theorem s56_F_le_B (d : Data G) : d.F ≤ d.B := le_sup_left
 
-theorem s56_t_mem_B (d : Data G) : d.t ∈ d.B := mem_sup_right (mem_zpowers _)
+theorem s56_t_mem_B (d : Data G) : d.t ∈ d.B := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem Hyp.s56_F_le_P0 (hd : d.Hyp) : d.F ≤ d.s56P0 := (s56_F_le_B d).trans hd.s56_B_le_P0
 

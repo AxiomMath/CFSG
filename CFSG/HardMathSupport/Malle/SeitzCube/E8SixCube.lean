@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Malle.SeitzCube.RootSingleFixed
 public import CFSG.HardMathSupport.Malle.Proving.E8CubeOrders
 public import CFSG.HardMathSupport.Malle.Proving.E8CubeSideConditions
 public import CFSG.HardMathSupport.Malle.SeitzCube.TwistedTorusCube
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem twistedCubeE8_six : TwistedCubeE8 fun q p => p ≠ 3 ∧ p ∣ q ^ 2 - q
   have : CharP L (ringChar K) := charP_of_injective_algebraMap (algebraMap K L).injective _
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
-  have hp2 := ne_two_of_dvd_sq_sub_add_one hpq
+  have hp2 := ne_two_of_dvd_phiSix hpq
   have hpq' := not_dvd_of_dvd_sq_sub_add_one hp hpq
   have he := orderOf_eq_six_of_dvd hp hp3 hpq
   obtain ⟨w, hw⟩ := IsWeylMatrix.of_word Tag.E8 e8W6Word
@@ -56,7 +57,7 @@ theorem twistedCubeE8_six : TwistedCubeE8 fun q p => p ≠ 3 ∧ p ∣ q ^ 2 - q
   obtain ⟨R, hRt, hRne, hRp, hRn⟩ := exists_rootSingle_fixed Fr hq2 hFr w
     (mem_rootFinset.1 e8Theta_mem) hwθ
   have hEfix : E ≤ twistFix .E8 Fr (canonicalRep (coxeterSystem Tag.E8) L w) := fun x hx =>
-    mem_twistFix.2 ⟨torusGroup_le_adjointGroup' (hEt hx).1, (hEt hx).2⟩
+    mem_twistFix.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hEt hx).1, (hEt hx).2⟩
   exact ⟨canonicalRep (coxeterSystem Tag.E8) L w, canonicalRep_mem_adjointGroup _ L w, E, R,
     hEfix, hRt, hEab, hEc, hRne, hRp, fun x hx => hRn x (hEt hx).1 (hEfix hx)⟩
 

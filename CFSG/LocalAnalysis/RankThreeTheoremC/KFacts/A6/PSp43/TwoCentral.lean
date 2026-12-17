@@ -1,23 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43
 
 open CFSG.GH74.Exceptional CFSG.ComponentClassification.CatFactsSmall.PSp43 Subgroup
-
-theorem pCoreOf_map_of_injective' {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
-    (hf : Function.Injective f) (p : ℕ) (X : Subgroup G) :
-    CFSG.Open.pCoreOf p (X.map f) = (CFSG.Open.pCoreOf p X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  have hcore : (CFSG.pCore p X).map e.toMonoidHom = CFSG.pCore p ↥(X.map f) :=
-    CFSG.pCore_map_iso p e
-  have hh : (X.map f).subtype.comp e.toMonoidHom = f.comp X.subtype :=
-    MonoidHom.ext fun x => rfl
-  unfold CFSG.Open.pCoreOf
-  rw [← hcore, Subgroup.map_map, Subgroup.map_map, hh]
 
 theorem eq_one_or_tau_of_rep_mem {g : Equiv.Perm (Fin 45)} {t : Tab} (hr : Rep g t)
     (h : [tid, tau0Tab].contains t = true) : g = 1 ∨ g = tauPerm 0 := by
@@ -136,7 +128,7 @@ theorem card_le_eight_of_isMulCommutative {A : Subgroup (Equiv.Perm (Fin 45))} (
 theorem S0_le_P : S0 ≤ P := gen_words_le_P S0gens
 
 theorem card_S0_eq_P : Nat.card S0 = 2 ^ (Nat.card P).factorization 2 := by
-  rw [card_S0, card_P, factorization_two_25920]
+  rw [card_S0, card_P, factorization_25920]
   norm_num
 
 theorem exists_conj_eq_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -144,8 +136,8 @@ theorem exists_conj_eq_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact 
     (hS : Nat.card S = p ^ (Nat.card H).factorization p)
     (hT : Nat.card T = p ^ (Nat.card H).factorization p) :
     ∃ g ∈ H, T = S.map (MulAut.conj g).toMonoidHom := by
-  let S' : Sylow p H := Sylow.ofCard (S.subgroupOf H) (by rw [card_subgroupOf_of_le hSH, hS])
-  let T' : Sylow p H := Sylow.ofCard (T.subgroupOf H) (by rw [card_subgroupOf_of_le hTH, hT])
+  let S' : Sylow p H := Sylow.ofCard (S.subgroupOf H) (by rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hSH, hS])
+  let T' : Sylow p H := Sylow.ofCard (T.subgroupOf H) (by rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hTH, hT])
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H S' T'
   have key : ∀ y : H, y ∈ (T' : Subgroup H) ↔ g⁻¹ * y * g ∈ (S' : Subgroup H) := by
     intro y
@@ -185,7 +177,7 @@ theorem exists_conj_tau_zero {z : Equiv.Perm (Fin 45)} (hzP : z ∈ P) (hz2 : z 
   have hSC : S ≤ C := Subgroup.map_subtype_le _
   have hScard : Nat.card S = 2 ^ (Nat.card P).factorization 2 := by
     rw [hSdef, Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity,
-      hcard, card_P, factorization_two_576, factorization_two_25920]
+      hcard, card_P, factorization_two_576, factorization_25920]
   obtain ⟨g, hgP, hg⟩ := exists_conj_eq_of_card S0_le_P (hSC.trans inf_le_left) card_S0_eq_P
     hScard
   have hzS : z ∈ S := by
@@ -250,7 +242,7 @@ theorem card_le_eight_of_le_pCoreOf {z : Equiv.Perm (Fin 45)} (hzP : z ∈ P) (h
     (hAle : A ≤ CFSG.Open.pCoreOf 2 (P ⊓ centralizer ({z} : Set (Equiv.Perm (Fin 45))))) :
     Nat.card A ≤ 8 := by
   obtain ⟨g, hgP, rfl⟩ := exists_conj_tau_zero hzP hz2 hz1 hcard
-  rw [P_inf_centralizer_conj hgP, pCoreOf_map_of_injective' (MulAut.conj g).injective,
+  rw [P_inf_centralizer_conj hgP, Quasithin.SimsF5.br_pCoreOf_map (MulAut.conj g).injective,
     pCoreOf_H0] at hAle
   set B := A.map (MulAut.conj g⁻¹).toMonoidHom
   have hBE : B ≤ E := by

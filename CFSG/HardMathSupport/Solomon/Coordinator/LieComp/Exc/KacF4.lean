@@ -218,3 +218,66 @@ theorem rationalLieType_of_f4Class {L : Type} [Field L] [IsAlgClosed L] {p₀ : 
 end Main
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end
+
+namespace CFSG.StandardType.F4ExplicitPos.SelectedLiteral
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.ComponentClassification.CatLeafProof
+open scoped Matrix MatrixGroups
+
+public theorem compRank_parabolicRoots_f4LeviC3
+    :
+    compRank (parabolicRoots Tag.F4 f4LeviC3) = 3 := by
+  set C : Finset (Option (Fin Tag.F4.rank)) :=
+    (([2, 3, 4] : List ℕ).map (idxNode (r := Tag.F4.rank))).toFinset with hC
+  have hnone : none ∉ C := by rw [hC]; decide
+  have hCJ : ∀ j, some j ∈ C ↔ j ∈ f4LeviC3 := by
+    intro j; rw [hC, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviC3]; revert j; decide
+  have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
+      parabolicRoots Tag.F4 f4LeviC3 :=
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 hnone hCJ
+  have hcard : C.card = 3 := by rw [hC]; decide
+  calc compRank (parabolicRoots Tag.F4 f4LeviC3)
+      = compRank (kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank)))) := by rw [hroots]
+    _ = C.card := compRank_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
+    _ = 3 := hcard
+
+end CFSG.StandardType.F4ExplicitPos.SelectedLiteral
+
+namespace CFSG.StandardType.F4ExplicitPos.SelectedLiteral
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open scoped Matrix MatrixGroups
+
+public theorem compRank_parabolicRoots_f4LeviB3
+    :
+    compRank (parabolicRoots Tag.F4 f4LeviB3) = 3 := by
+  set C : Finset (Option (Fin Tag.F4.rank)) :=
+    (([1, 2, 3] : List ℕ).map (idxNode (r := Tag.F4.rank))).toFinset with hC
+  have hnone : none ∉ C := by rw [hC]; decide
+  have hCJ : ∀ j, some j ∈ C ↔ j ∈ f4LeviB3 := by
+    intro j; rw [hC, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviB3]; revert j; decide
+  have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
+      parabolicRoots Tag.F4 f4LeviB3 :=
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 hnone hCJ
+  have hcard : C.card = 3 := by rw [hC]; decide
+  calc compRank (parabolicRoots Tag.F4 f4LeviB3)
+      = compRank (kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank)))) := by rw [hroots]
+    _ = C.card := compRank_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
+    _ = 3 := hcard
+
+end CFSG.StandardType.F4ExplicitPos.SelectedLiteral

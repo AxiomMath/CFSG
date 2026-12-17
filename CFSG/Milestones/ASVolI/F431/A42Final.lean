@@ -41,7 +41,7 @@ theorem burnsideF4m_A42_F4_oPPrime_le {K : Type} [Field K] [Finite K] [CharP K F
   have hy : y ^ 2 ^ k = 1 := by rw [← hk]; exact pow_orderOf_eq_one y
   exact CFSG.Quasithin.H13.U4Par.le_of_isPGroup_of_sylow_le (perfectCore_le _)
     (Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore _)) hUle YS.sylow
-    (CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow hy)
+    (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hy)
     ((Subgroup.zpowers_le (H := Pg K a ⟨1, by decide⟩)).mpr hyP) (Subgroup.mem_zpowers y)
 
 variable {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
@@ -57,7 +57,7 @@ theorem burnsideF4m_A42_core_F4 [Finite E] (hyp : HypF_4_4 .F4tw 2 f Gp M₁ M�
   have : IsSimpleGroup (Gm K a) := isSimpleGroup_gm ha hK
   obtain ⟨Φ, hΦ⟩ := burnsideF4gF4Inv_exists_iso ha hK marking
   have hGM1 : Gp ⊓ M₁ = (Pg K a ⟨1, by decide⟩).map (Gp.subtype.comp Φ.toMonoidHom) := by
-    rw [hm.2.1, h2, hΦ _ _ (burnsideF4gF4Inv_mem_P₁_iff hK), burnsideF4gF4Inv_Pg_one_eq hK,
+    rw [hm.2.1, h2, hΦ _ _ (burnsideF4gF4_mem_P₁_iff hK), burnsideF4gF4Inv_Pg_one_eq hK,
       Subgroup.map_map]
   have hinj : Function.Injective (Gp.subtype.comp Φ.toMonoidHom) :=
     Gp.subtype_injective.comp Φ.injective
@@ -163,7 +163,7 @@ theorem burnsideF4m_F_4_42_odd_of_rest (hrest : burnsideF4m_A42Rest)
 theorem burnsideF4m_F_4_42_of_rest (h38 : F_4_38) (hrest : burnsideF4m_A42Rest) : F_4_42 := by
   intro κ f E _ Gp M₁ M₂ Y _ β M _ ε z hyp hL43 hL3
   have := hyp.finite_M
-  obtain ⟨T₀, hT₀⟩ := burnsideF4ja_exists_isSylowOf (MiOne β ε ⊓ MiTwo β ε)
+  obtain ⟨T₀, hT₀⟩ := burnsideF4j_exists_sylow (MiOne β ε ⊓ MiTwo β ε)
   exact burnsideF4m_F_4_42_odd_of_rest hrest hyp hL43 hL3
     (h38 κ f E Gp M₁ M₂ Y β M ε z hyp hL43 T₀ hT₀).2.2
 

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixKInvol
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixKRank
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixKConj
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixKCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +35,7 @@ theorem sixK_k10_conj_S (hH : SixHConclusion φ t i) (htT : t ∈ Tplus φ t i) 
     have h := (hH.normal_Mhat k).2.1.conj_mem _ hmem ⟨t, htT⟩
     exact Subgroup.mem_subgroupOf.mp h
   intro x hx
-  exact RootAxisTwoCore.conj_mem_sup (H₁ := Mhat φ t i Axis.one) (H₂ := Mhat φ t i Axis.two)
+  exact conj_mem_sup_of_forall (H₁ := Mhat φ t i Axis.one) (H₂ := Mhat φ t i Axis.two)
     (hconj_Mhat Axis.one) (hconj_Mhat Axis.two) hx
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroBase
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneChar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneKFacts
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -127,7 +128,7 @@ theorem D1OneSmallData.card_le_and_decomp_of_b0_of_le_sup (hExp : KFactSmallSylo
   have hYp : IsPGroup p Y := Rbar.isPGroup.to_le inf_le_left
   have hYcyc : IsCyclic Y := by
     by_contra hnc
-    have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp hp2 hYp hnc
+    have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hp2 hYp hnc
     have h1 : Open.pRank p Y ≤ 1 :=
       hd.cfg.red.pRank_inf_centralizer_le_one_of_not_le hd.comp hKX₀
     omega

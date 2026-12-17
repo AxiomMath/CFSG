@@ -11,19 +11,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.LieType.Ree.ReeTag
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem mem_inner_of_sq_eq_one_of_odd {G : Type*} [Group G]
-    (hodd : Odd (Nat.card (Outer G))) {α : MulAut G} (hα : α ^ 2 = 1) : α ∈ inner G := by
-  have h2 : orderOf (α : Outer G) ∣ 2 := orderOf_dvd_of_pow_eq_one (by
-    rw [← QuotientGroup.mk_pow, hα, QuotientGroup.mk_one])
-  have hn : orderOf (α : Outer G) ∣ Nat.card (Outer G) := orderOf_dvd_natCard _
-  have h1 : orderOf (α : Outer G) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-    · exact h
-    · rw [h] at hn
-      exact absurd (even_iff_two_dvd.2 hn) (Nat.not_even_iff_odd.2 hodd)
-  rw [orderOf_eq_one_iff] at h1
-  exact (QuotientGroup.eq_one_iff α).1 h1
-
 theorem large_Ree_model_field_outer_group_and_inner_involutions (G : Type) [Group G] (p f : ℕ)
     (h : ReeTitsModel G .twistedF4 p f) :
     p = 2 ∧ 3 ≤ f ∧ Odd f ∧ IsCyclic (Outer G) ∧ Nat.card (Outer G) = f ∧

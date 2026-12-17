@@ -2,8 +2,9 @@ module
 
 public import CFSG.CGT.M24R.RelData
 public import CFSG.Certificates.CosetTableColumns
-public import Certificates.Certificate21192
 public import Mathlib.Algebra.Order.Ring.Star
+import Certificates.Kernel.N8.Assembly
+public import CFSG.CGT.M24R.N8Inputs
 
 public section
 
@@ -26,7 +27,7 @@ theorem index_genSub_le_of_subsetCheckC {m : ℕ} (ws : List (List (Fin m × Boo
 /-- The presentation `PG 10 relsN8Ten` is finite, as certified by the coset-table
 certificate `Certificates.certificate21192`. -/
 instance M24Enum_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
-  Certificates.certificate21192.1.1
+  CertificateChecks.N8K.proof21192.1.1
 
 @[expose] def N8Bound : Prop := Finite n8Sub ∧ Nat.card n8Sub ≤ 322560
 

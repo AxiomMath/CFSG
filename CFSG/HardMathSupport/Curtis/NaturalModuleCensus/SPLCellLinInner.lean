@@ -5,6 +5,11 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellLinBlock
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellG
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLCellSp
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,14 +76,9 @@ open scoped IsMulCommutative
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem aut_mul_conj_mul_inv {S : Type*} [Group S] (ζ : MulAut S) (x : S) :
-    ζ * MulAut.conj x * ζ⁻¹ = MulAut.conj (ζ x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem conj_injective_projectiveSL (hn : 3 ≤ n) :
     Function.Injective (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)) := by
-  have hc := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (k := K) hn
+  have hc := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (K := K) hn
   rw [injective_iff_map_eq_one]
   intro x hx
   have hmem : x ∈ Subgroup.center (projectiveSL n K) := by
@@ -94,7 +94,7 @@ theorem conj_injective_projectiveSL (hn : 3 ≤ n) :
 theorem conjAut_ker_le_center [Finite K] (hn : 3 ≤ n) :
     (conjAut n K).ker ≤ Subgroup.center (GL (Fin n) K) := by
   intro B hB
-  obtain ⟨c, rfl⟩ := exists_scalar_of_conjAut_eq_one hn (MonoidHom.mem_ker.1 hB)
+  obtain ⟨c, rfl⟩ := Timmesfeld.LocalTwo.Heis.eq_scalar_of_conjAut_eq_one hn (MonoidHom.mem_ker.1 hB)
   rw [GeneralLinearGroup.center_eq_range_scalar]
   exact ⟨c, rfl⟩
 
@@ -148,11 +148,11 @@ theorem map_conj_data [Finite K] (hn : 3 ≤ n) {p : ℕ} (Ē : Subgroup (projec
     rintro _ ⟨a0, ha0, rfl⟩
     refine ⟨γ a0, hγE a0 ha0, ?_⟩
     rw [MulAut.conj_apply]
-    exact (aut_mul_conj_mul_inv γ a0).symm
+    exact (Fischer.mul_conj_mul_inv γ a0).symm
   have hnt' : ∃ x ∈ Ē', MulAut.conj γ x ≠ x := by
     obtain ⟨a0, ha0, hne⟩ := hnt
     refine ⟨MulAut.conj a0, ⟨a0, ha0, rfl⟩, fun h => hne (hinj ?_)⟩
-    rw [MulAut.conj_apply, aut_mul_conj_mul_inv] at h
+    rw [MulAut.conj_apply, Fischer.mul_conj_mul_inv] at h
     exact h
   exact ⟨hEc', hEp', hcard', hπE, hγE', hnt'⟩
 
@@ -189,7 +189,7 @@ theorem lin_step3 [Finite K] (hn : 3 ≤ n) {p r k : ℕ} (hp : p.Prime) (hr : r
       conjAut n K (y * e * y⁻¹) = conjAut n K e := by
     intro e he
     obtain ⟨a0, ha0, h⟩ := hπE' e he
-    rw [map_mul, map_mul, map_inv, h, aut_mul_conj_mul_inv, hζE a0 ha0]
+    rw [map_mul, map_mul, map_inv, h, Fischer.mul_conj_mul_inv, hζE a0 ha0]
   have hγy : gammaHat M σ y * y⁻¹ ∈ Subgroup.center (GL (Fin n) K) := by
     obtain ⟨c', hc'⟩ := exists_scalar_of_comm hn hcomm
     rw [gammaHat_apply, ← CFSG.RankThree.LinearDescent.map_eq_glAut, hc', mul_inv_cancel_right,
@@ -198,32 +198,6 @@ theorem lin_step3 [Finite K] (hn : 3 ≤ n) {p r k : ℕ} (hp : p.Prime) (hr : r
   exact central_of_gamma_commutes hp hr hrp hr2 hr3 hrne (conjAut n K) (conjAut_ker_le_center hn)
     (isCyclic_conjAut_ker hn) _ hEc' hEp' hcard' hπE y hy hyE (MulAut.conj γ) (gammaHat M σ) hγ'
     hγ'' hγE' hnt' hγy
-
-theorem scalar_injective_fin {n : ℕ} {K : Type} [Field K] (hn : 0 < n) :
-    Function.Injective (GeneralLinearGroup.scalar (Fin n) : Kˣ →* GL (Fin n) K) := by
-  intro a b h
-  apply Units.ext
-  have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩) h
-  simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using this
-
-theorem not_elemAbelian_of_le_cyclic {A : Type*} [Group A] {p : ℕ} (hp : p.Prime)
-    (R E : Subgroup A) [Finite R] [IsCyclic R] (hER : E ≤ R) (hEp : ∀ x ∈ E, x ^ p = 1)
-    (hcard : Nat.card E = p ^ 4) : False := by
-  classical
-  have : Fintype R := Fintype.ofFinite R
-  have hle : Nat.card E ≤ Nat.card {a : R // a ^ p = 1} := by
-    refine Nat.card_le_card_of_injective
-      (fun a : E => (⟨⟨a.1, hER a.2⟩, Subtype.ext (hEp a.1 a.2)⟩ : {a : R // a ^ p = 1})) ?_
-    intro a b hab
-    apply Subtype.ext
-    exact congrArg (fun t : {a : R // a ^ p = 1} => ((t.1 : R) : A)) hab
-  have h2 : Nat.card {a : R // a ^ p = 1} ≤ p := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact IsCyclic.card_pow_eq_one_le hp.pos
-  rw [hcard] at hle
-  have : p ^ 1 < p ^ 4 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
-  rw [pow_one] at this
-  omega
 
 theorem lin_caseII_false [Finite K] [CharP K 2] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (E : Subgroup (MulAut (projectiveSL n K))) (hEp : ∀ x ∈ E, x ^ p = 1)
@@ -341,7 +315,7 @@ theorem lin_caseI_false [Finite K] [CharP K 2] (hn : 3 ≤ n) {f : ℕ} (hK : Na
         congrArg Subtype.val (hEc.is_comm.comm (⟨_, he⟩ : ↥E) ⟨_, he'⟩)
       have hker : conjAut n K (e * e' * (e' * e)⁻¹) = 1 := by
         rw [map_mul, map_mul, map_inv, map_mul, hcomm', mul_inv_cancel]
-      obtain ⟨u, hu⟩ := exists_scalar_of_conjAut_eq_one hn hker
+      obtain ⟨u, hu⟩ := Timmesfeld.LocalTwo.Heis.eq_scalar_of_conjAut_eq_one hn hker
       have hu1 : u = 1 := by
         have : Fintype K := Fintype.ofFinite K
         have hcK : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, h2]
@@ -375,9 +349,6 @@ theorem lin_caseI_false [Finite K] [CharP K 2] (hn : 3 ≤ n) {f : ℕ} (hK : Na
     (gammaHat M σ) (fun e => conjAut_gammaHat M σ e) (by rw [← map_pow, hγ, map_one]) hγ'k hγE hnt
     σ hσ (semiMap M σ) (semiMap_bijective _ _) (fun e v => semiMap_gammaHat M σ e v) hfz
   exact not_isSolvable_autFix_of_mult_three hx ⟨h, hmem⟩ (le_trans (by norm_num) h5) hsolv
-
-theorem conjAut_scalar (u : Kˣ) : conjAut n K (GeneralLinearGroup.scalar (Fin n) u) = 1 :=
-  LinearFlag.conjAut_scalar u
 
 theorem lin_cell_false [Finite K] [CharP K 2] (hn : 3 ≤ n) {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : r.Prime) (hr5 : 5 ≤ r)
@@ -413,7 +384,7 @@ theorem lin_cell_false [Finite K] [CharP K 2] (hn : 3 ≤ n) {f : ℕ} (hf : 1 �
     have hup : u ^ p = c := Units.ext (by simpa [u] using hb)
     set y' : GL (Fin n) K := GeneralLinearGroup.scalar (Fin n) u⁻¹ * y with hy'
     have hy'c : conjAut n K y' = conjAut n K y := by
-      rw [hy', map_mul, conjAut_scalar, one_mul]
+      rw [hy', map_mul, RankThree.PartTwo.Sec19.Step1919EndProof.conjAut_scalar, one_mul]
     have hy'p : y' ^ p = 1 := by
       rw [hy', Commute.mul_pow (GeneralLinearGroup.scalar_commute _ _), hyp, ← map_pow, ← map_mul,
         inv_pow, hup, inv_mul_cancel, map_one]

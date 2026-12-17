@@ -86,7 +86,7 @@ private theorem kgLangTorAUniFrameAux_gu_descend {d n p : ℕ} {F : Type} [Field
     show (μ : F) ^ 2 ^ (n / p) = (μ : F)
     rw [hpow μ, hμν, hνq]
 
-private theorem kgLangTorAUniFrameAux_scalar_descend {d : ℕ} {F : Type} [Field F]
+public theorem kgLangTorAUniFrameAux_scalar_descend {d : ℕ} {F : Type} [Field F]
     {σ : F ≃+* F} (hd : 0 < d) {M : GL (Fin d) (semilinearFixedSubfield σ)}
     (h : Matrix.GeneralLinearGroup.map (semilinearFixedSubfield σ).subtype M ∈
       LargeEvenScalars (Fin d) F) :
@@ -124,7 +124,7 @@ private theorem kgLangTorAUniFrameAux_scalar_descend {d : ℕ} {F : Type} [Field
     exact (semilinearFixedSubfield σ).subtype_injective (by
       rw [hentry i j, ite_eq_right hij, map_zero])
 
-private theorem kgLangTorAUniFrameAux_eq_projConj_of_graph {d : ℕ} {F : Type} [Field F]
+public theorem kgLangTorAUniFrameAux_eq_projConj_of_graph {d : ℕ} {F : Type} [Field F]
     {S : Subgroup (GL (Fin d) F)} {B : GL (Fin d) F}
     (hBnorm : B ∈ Subgroup.normalizer (S : Set (GL (Fin d) F)))
     {x : MulAut (LargeEvenProj S)}
@@ -138,7 +138,7 @@ private theorem kgLangTorAUniFrameAux_eq_projConj_of_graph {d : ℕ} {F : Type} 
     exact hx g ⟨B * (g : GL (Fin d) F) * B⁻¹,
       (Subgroup.mem_normalizer_iff.mp hBnorm g).mp g.2⟩ rfl
 
-private theorem kgLangTorAUniFrameAux_projConj_mk {d : ℕ} {F : Type} [Field F]
+public theorem kgLangTorAUniFrameAux_projConj_mk {d : ℕ} {F : Type} [Field F]
     (H : Subgroup (GL (Fin d) F))
     (A : Subgroup.normalizer (H : Set (GL (Fin d) F))) (h : H) :
     TableB.projConj H A (LargeEvenProjMk H h) =
@@ -172,7 +172,7 @@ theorem kgLangTorA_uni_frame_group {d n p : ℕ} {F : Type} [Field F] [Finite F]
   classical
   have hd0 : 0 < d := by omega
   have : Nonempty (Fin d) := ⟨⟨0, hd0⟩⟩
-  have : CharP F 2 := (unitaryFieldData_of_card hn hF).charP
+  have : CharP F 2 := (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF).charP
   have : Fintype F := Fintype.ofFinite F
   have : Fintype (semilinearFixedSubfield σ) := Fintype.ofFinite _
   let H : Subgroup (GL (Fin d) F) := LargeEvenSUGroup (Fin d) F (2 ^ n)
@@ -221,7 +221,7 @@ theorem kgLangTorA_uni_frame_group {d n p : ℕ} {F : Type} [Field F] [Finite F]
       (M : GL (Fin d) (semilinearFixedSubfield σ)) = 1
     rw [← hu, LinearFlag.conjAut_scalar]
   have hSgu : LargeEvenGUSet (Fin d) F (2 ^ n) ⊆ (N : Set (GL (Fin d) F)) :=
-    TableBUE.gu_subset_normalizer (d := d) (unitaryFieldData_of_card hn hF)
+    TableBUE.gu_subset_normalizer (d := d) (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF)
   refine ⟨X₀, ?_, ?_, ?_, ?_⟩
   ·
     refine ⟨⟨⟨?_⟩⟩, ?_⟩

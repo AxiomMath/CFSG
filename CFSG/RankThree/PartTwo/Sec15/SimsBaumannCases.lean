@@ -42,3 +42,22 @@ theorem item3_15_of_cases (hL2 : Item315For TypeL2Even) (hA6 : Item315For TypeA6
   · exact hA7 X hF h A hA hAmax S hS
 
 end CFSG.RankThree.PartTwo.Sec15.SimsBaumann
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.SimsBaumann
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped MatrixGroups
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem sbl2triv_pCore_le_centralizer :
+    CFSG.pCore 2 X ≤ Subgroup.centralizer (W315 X : Set X) := by
+  intro q hq'
+  rw [Subgroup.mem_centralizer_iff]
+  intro w hw
+  exact ((Subgroup.mem_centralizer_iff.mp (sbred_omegaOneCenterOf_le _ hw).2) q hq').symm
+
+end CFSG.RankThree.PartTwo.Sec15.SimsBaumann

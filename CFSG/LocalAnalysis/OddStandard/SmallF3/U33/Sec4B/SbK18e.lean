@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18Una
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18d
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
 
 public section
 
@@ -12,17 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-omit [Finite G] in
-private theorem fourGrp_le_baseGrp_aux (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
-  rw [fourGrp, baseGrp]
-  refine (Subgroup.closure_le _).mpr ?_
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl
-  · exact pow_mem (Subgroup.subset_closure (by simp)) 2
-  · exact pow_mem (Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-      (Subgroup.subset_closure (by simp))) 2
 
 private theorem k18e_unipotent (hc : Ctx18 t L S x₁ x₂ lam rho tau om 𝒮)
     {m n : G} (hm : m ∈ ctxXi t tau x₁ x₂ rho) (hn : n ∈ ctxXi t tau x₁ x₂ rho) :
@@ -36,7 +26,7 @@ private theorem k18e_unipotent (hc : Ctx18 t L S x₁ x₂ lam rho tau om 𝒮)
   have hV'Q : V' ≤ ctxQ t tau x₁ x₂ rho := by rw [hQ_eq]; exact le_sup_right
   have hV'Y : V' ≤ ctxYq t tau x₁ x₂ rho := by rw [hY_eq]; exact le_sup_right
   have hVQ : fourGrp x₁ x₂ ≤ ctxQ t tau x₁ x₂ rho :=
-    (fourGrp_le_baseGrp_aux x₁ x₂).trans hc.base_le_Q
+    (fourGrp_le_baseGrp x₁ x₂).trans hc.base_le_Q
   have hV'normB : ∀ k ∈ V', ∀ h ∈ baseGrp x₁ x₂, k * h * k⁻¹ ∈ baseGrp x₁ x₂ := by
     intro k hk h hh
     rw [IsZ4Z4E4.comm hc.q_iso (hV'Q hk) (hc.base_le_Q hh)]
@@ -60,7 +50,7 @@ private theorem k18e_unipotent (hc : Ctx18 t L S x₁ x₂ lam rho tau om 𝒮)
     have hwB : w ∈ baseGrp x₁ x₂ := by
       have hw_eq : w = v⁻¹ * (v * w) := by group
       rw [hw_eq]
-      exact mul_mem (inv_mem ((fourGrp_le_baseGrp_aux x₁ x₂) hv)) hxB
+      exact mul_mem (inv_mem ((fourGrp_le_baseGrp x₁ x₂) hv)) hxB
     have hwbot : w ∈ (⊥ : Subgroup G) := by
       rw [← hBinf]
       exact ⟨hwB, hw⟩
@@ -68,7 +58,7 @@ private theorem k18e_unipotent (hc : Ctx18 t L S x₁ x₂ lam rho tau om 𝒮)
     simpa [hw1] using hv
   have hV2 : ∀ v ∈ fourGrp x₁ x₂, v * v = 1 := by
     intro v hv
-    have h := (l17_Y_elem hc.toCtx13).2 v (l17_V_le_Y hc.toCtx13 hv)
+    have h := (Yq_elemAbelian hc.toCtx13).2 v (l17_V_le_Y hc.toCtx13 hv)
     simpa [pow_two] using h
   have hmOK : m ∈ ctxOK t tau x₁ x₂ rho := l18_Xi_le_OK hc.toCtx13 hm
   have hnOK : n ∈ ctxOK t tau x₁ x₂ rho := l18_Xi_le_OK hc.toCtx13 hn

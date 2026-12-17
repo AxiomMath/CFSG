@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,11 +60,6 @@ structure InvolSetup (N R : Subgroup X) (t τ : X) : Prop where
   τ_sq : τ * τ = 1
   comm_τ : ∀ r ∈ R, r * τ * r⁻¹ * τ⁻¹ ∈ N
 
-theorem conj_zpowers_eq {t n c : X} (hn : n * t = t * n) (hc : c ∈ zpowers t) :
-    n * c * n⁻¹ = c := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  rw [(Commute.zpow_right hn k).eq, mul_inv_cancel_right]
-
 @[expose] def commSpan (N : Subgroup X) (t τ : X) : Subgroup X :=
   closure (insert t {x | ∃ n ∈ N, x = n * τ * n⁻¹ * τ⁻¹})
 
@@ -75,14 +71,14 @@ theorem conj_zpowers_eq {t n c : X} (hn : n * t = t * n) (hc : c ∈ zpowers t) 
     refine ⟨mul_mem ha hb, ?_⟩
     have e : a * b * τ * (a * b)⁻¹ * τ⁻¹ =
         (a * (b * τ * b⁻¹ * τ⁻¹) * a⁻¹) * (a * τ * a⁻¹ * τ⁻¹) := by group
-    rw [e, conj_zpowers_eq (ht a ha) hb']
+    rw [e, conj_eq_of_mem_zpowers_of_comm (ht a ha) hb']
     exact mul_mem hb' ha'
   one_mem' := ⟨one_mem _, by rw [one_mul, inv_one, mul_one, mul_inv_cancel]; exact one_mem _⟩
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨inv_mem ha, ?_⟩
     have e : a⁻¹ * τ * a⁻¹⁻¹ * τ⁻¹ = a⁻¹ * (a * τ * a⁻¹ * τ⁻¹)⁻¹ * a⁻¹⁻¹ := by group
-    rw [e, conj_zpowers_eq (ht _ (inv_mem ha)) (inv_mem ha')]
+    rw [e, conj_eq_of_mem_zpowers_of_comm (ht _ (inv_mem ha)) (inv_mem ha')]
     exact inv_mem ha'
 
 theorem comm_mem_commSpan {N : Subgroup X} {t τ n : X} (hn : n ∈ N) :
@@ -190,7 +186,7 @@ theorem comm_mem_of_two_aux {Ui Uj : Subgroup X} (hit : zpowers t ≤ Ui) (hiN :
   have hτi : ∀ u ∈ Ui, τ⁻¹ * u * τ ∈ Ui := fun u hu => by
     have hc := hs.comm_mem_of_mem_commSpan (by rw [hD]; exact hu)
     have e : τ⁻¹ * u * τ = (τ⁻¹ * (u * τ * u⁻¹ * τ⁻¹) * τ⁻¹⁻¹) * u := by group
-    rw [e, conj_zpowers_eq hτt' hc]
+    rw [e, conj_eq_of_mem_zpowers_of_comm hτt' hc]
     exact mul_mem (hit hc) hu
   set E := Uj.map (MulAut.conj τ).toMonoidHom with hEdef
   have hEmem : ∀ w ∈ Uj, τ * w * τ⁻¹ ∈ E := fun w hw => ⟨w, hw, rfl⟩

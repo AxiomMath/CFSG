@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Kinds
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourSelfCentralizer
 public import CFSG.GroupTheory.DihedralSubgroups
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,7 +43,7 @@ theorem outer_case_false {X : Type} [Group X] [Finite X] {K : Type} [Field K] [F
     intro r hr
     have hr' : MulAut.conj r ∈ W := hr
     have h1 : MulAut.conj (β r) = MulAut.conj r := by
-      calc MulAut.conj (β r) = β * MulAut.conj r * β⁻¹ := (mul_mulAutConj_mul_inv β r).symm
+      calc MulAut.conj (β r) = β * MulAut.conj r * β⁻¹ := (Fischer.mul_conj_mul_inv β r).symm
         _ = MulAut.conj r * β * β⁻¹ := by rw [hWcomm _ hr']
         _ = MulAut.conj r := by rw [mul_inv_cancel_right]
     exact (hCfix r).mpr (hconj_inj h1)
@@ -98,21 +100,6 @@ theorem outer_case_false {X : Type} [Group X] [Finite X] {K : Type} [Field K] [F
       ⟨fun a b => Subtype.ext ((hV1 _ a.2).trans (hV1 _ b.2).symm)⟩
     exact isCyclic_of_subsingleton
 
-theorem conj_injective_of_mulEquiv {X : Type} [Group X] {K : Type} [Field K] [Finite K]
-    (e : X ≃* PSL2 K) : Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxc : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut X => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    have h' : x * g * x⁻¹ = g := h
-    rw [mul_inv_eq_iff_eq_mul] at h'
-    exact h'.symm
-  rw [center_eq_bot_of_mulEquiv e (psl2_center_eq_bot K), Subgroup.mem_bot] at hxc
-  exact hxc
-
 theorem psl2_noncyclic_two_not_centralize_three
     (K : Type) [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) (x : PSL2 K) (hx : orderOf x = 3)
@@ -152,7 +139,7 @@ theorem inner_case_false
     {β : MulAut X} (hβ : β = MulAut.conj x) (hN : InnThetaNoncyclic β) : False := by
   obtain ⟨W, V, -, -, hWle, hWcomm, -, hVW, hV2, hVnc⟩ := hN
   have hconj_inj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    conj_injective_of_mulEquiv e
+    Sec14.Ronan148T.conj_injective_of_psl2 e
   have hVrange : V ≤ (MulAut.conj : X →* MulAut X).range := le_trans hVW hWle
   have hmap : (V.comap (MulAut.conj : X →* MulAut X)).map (MulAut.conj : X →* MulAut X) = V :=
     Subgroup.map_comap_eq_self hVrange
@@ -191,7 +178,7 @@ theorem kLTwoCentralizer_holds :
   · exfalso
     obtain ⟨x, hxβ⟩ := hin
     have hx : orderOf x = 3 := by
-      rw [← hxβ, orderOf_injective _ (conj_injective_of_mulEquiv e)] at hβ3
+      rw [← hxβ, orderOf_injective _ (Sec14.Ronan148T.conj_injective_of_psl2 e)] at hβ3
       exact hβ3
     exact inner_case_false hK e hx hxβ.symm hN
   · have hout : ¬ IsInnerAut β := hin

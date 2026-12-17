@@ -147,16 +147,6 @@ private theorem sp0_of_planes {σ : G6} {π : Fin 3 → Fin 3} (hinj : Function.
         simpa using h4
       exact Bf_cross (pidx_lt π c) (pidx_lt π c') hp (onPair_col h c) (onPair_col h c')
 
-private theorem mv_mul (A B : G6) (v : Fin 6 → ZMod 2) :
-    ((A * B : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v =
-      (A : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ ((B : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v) := by
-  rw [Units.val_mul, Matrix.mulVec_mulVec]
-
-private theorem mv_inv_mul (g : G6) (v : Fin 6 → ZMod 2) :
-    ((g⁻¹ : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ
-      ((g : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
 private theorem pl_fst (i : Fin 3) : (pl i).1 = ⟨i.val, by omega⟩ := by fin_cases i <;> rfl
 
 private theorem pl_snd (i : Fin 3) : (pl i).2 = ⟨i.val, by omega⟩ + 3 := by fin_cases i <;> rfl
@@ -187,7 +177,7 @@ private theorem map_sig_of_planes {σ : G6} {π : Fin 3 → Fin 3} (hinj : Funct
           (fun r => (σ : Matrix (Fin 6) (Fin 6) (ZMod 2)) r c) =
         fun r => (σ : Matrix (Fin 6) (Fin 6) (ZMod 2)) r c := by
       intro c hc
-      rw [← hcol c, mv_mul, mv_mul, mv_inv_mul, hc]
+      rw [← hcol c, b3_mulVec_mul, b3_mulVec_mul, na_inv_mulVec, hc]
     have hHx := hH 2 e2
     have hHy := hH 5 e5
     have := (hfix _).mp ⟨hHx, hHy⟩
@@ -201,10 +191,10 @@ private theorem map_sig_of_planes {σ : G6} {π : Fin 3 → Fin 3} (hinj : Funct
     refine ⟨σ⁻¹ * g * σ, ⟨mul_mem (mul_mem (inv_mem hσ) hgS) hσ, ?_, ?_⟩, ?_⟩
     · show ((σ⁻¹ * g * σ : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ Pi.single (2 : Fin 6) 1 =
         Pi.single (2 : Fin 6) 1
-      rw [mv_mul, mv_mul, hcol 2, hgx.1, ← hcol 2, mv_inv_mul]
+      rw [b3_mulVec_mul, b3_mulVec_mul, hcol 2, hgx.1, ← hcol 2, na_inv_mulVec]
     · show ((σ⁻¹ * g * σ : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ Pi.single (5 : Fin 6) 1 =
         Pi.single (5 : Fin 6) 1
-      rw [mv_mul, mv_mul, hcol 5, hgx.2, ← hcol 5, mv_inv_mul]
+      rw [b3_mulVec_mul, b3_mulVec_mul, hcol 5, hgx.2, ← hcol 5, na_inv_mulVec]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
 

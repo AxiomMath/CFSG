@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineNormFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineNormSum
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_4
 
 public section
 
@@ -54,7 +55,7 @@ theorem s16c167_norm_orbit_injective (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (
       simp [g, MulAut.mul_apply]
     rw [hg_hom]
     exact h1
-  have hgV : g ∈ stabSub V₀ := StabLat.mem_stabSub_of_map_eq hgmap
+  have hgV : g ∈ stabSub V₀ := s16n9b_mem_stabSub_of_map_eq hgmap
   have hfix : ∀ v ∈ V₀, g v = v :=
     s16c167_norm_fixes_of_commute hW hL hV₀ hc hgL hgV
   by_cases hg1 : g = 1
@@ -180,7 +181,7 @@ theorem s16c167_norm_card_irr_natSum3 (hW : ∀ w : W, w ^ 2 = 1) {L Z : Subgrou
   let f : ↥Z → X := fun z =>
     ⟨V₀.map (z : MulAut W).toMonoidHom,
       (Subgroup.map_le_iff_le_comap).mpr (fun v hv => hZJ z z.2 v (hV₀J hv)),
-      isIrr_map (hnorm z) hV₀irr,
+      s16c13bc_isIrr_map (hnorm z) hV₀irr,
       by rw [Subgroup.card_map_of_injective (z : MulAut W).injective, hV₀card]⟩
   have hfinj : Function.Injective f := by
     intro z z' hzz
@@ -213,7 +214,7 @@ theorem s16c167_norm_exists_stable_irr (hW : ∀ w : W, w ^ 2 = 1) {L Z : Subgro
   let f : X → X := fun V =>
     ⟨V.1.map x.toMonoidHom,
       (Subgroup.map_mono (f := x.toMonoidHom) V.2.1).trans (le_of_eq hxJ),
-      isIrr_map hxnorm V.2.2.1,
+      s16c13bc_isIrr_map hxnorm V.2.2.1,
       by rw [Subgroup.card_map_of_injective x.injective, V.2.2.2]⟩
   have hcancel : ∀ U : Subgroup W, (U.map x.toMonoidHom).map x⁻¹.toMonoidHom = U := by
     intro U

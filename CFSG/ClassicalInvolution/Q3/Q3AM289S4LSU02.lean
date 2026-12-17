@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MFOU4F9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -172,7 +173,7 @@ theorem LcU_center (T : Pair 4) {y : Su F9 3 1 4} (hy : y ∈ LcU F9 3 1 T)
     (hc : y ∈ Subgroup.center (Su F9 3 1 4)) : y = 1 := by
   obtain ⟨g, hg⟩ := (mem_longRootSetU_iff (by norm_num)).mp
     (LcU_mem_longRootSetU two_ne_zero_F9 (by norm_num) T)
-  rw [hg, mem_map_conj_iff_of_group] at hy
+  rw [hg, CFSG.mem_map_conj_iff'] at hy
   have hyc : g⁻¹ * y * g = y := by
     rw [Subgroup.mem_center_iff.mp hc g⁻¹]
     exact inv_mul_cancel_right y g

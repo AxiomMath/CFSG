@@ -15,10 +15,6 @@ section ConjSub
 
 variable {G : Type} [Group G]
 
-theorem conjSub_injective (g : G) : Function.Injective (conjSub g) := fun H K h => by
-  have := congrArg (conjSub g⁻¹) h
-  rwa [conjSub_conjSub, conjSub_conjSub, inv_mul_cancel, conjSub_one, conjSub_one] at this
-
 theorem conjSub_inf (g : G) (H K : Subgroup G) :
     conjSub g (H ⊓ K) = conjSub g H ⊓ conjSub g K := by
   ext x
@@ -125,7 +121,7 @@ theorem pCoreOf_conj_le (g : G) (X : Subgroup G) :
     rw [e]
     exact this
   · have : IsPGroup 2 ↥((pCoreOf 2 X).map (MulAut.conj g).toMonoidHom) :=
-      (SolK.isPGroup_pCoreOf' X).map _
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X).map _
     exact this
 
 theorem pCoreOf_conj_eq (g : G) (X : Subgroup G) :
@@ -177,12 +173,6 @@ theorem blk3_of_conj {X : Subgroup G} {a : G} (h : SolD3.Blk3 X a) (g : G) :
       rw [e, hfix])
     calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group
-
-theorem isPGroup_two_of_sq {H : Subgroup G} (h : ∀ x ∈ H, x * x = 1) : IsPGroup 2 H := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  have := h x x.2
-  simpa [pow_two] using this
 
 end ConjCore
 
@@ -259,7 +249,7 @@ theorem twoConj_perm (h : TwoConj M X m) {k : G} (hk : k ∈ M) :
     · exfalso
       apply hne
       have : conjSub k (conjSub m X) = conjSub k X := by rw [hkm, h2, h1]
-      exact conjSub_injective k this
+      exact L34.conjSub_injective k this
     · rw [hkm]
       exact h2
   · right
@@ -270,7 +260,7 @@ theorem twoConj_perm (h : TwoConj M X m) {k : G} (hk : k ∈ M) :
     · exfalso
       apply hne
       have : conjSub k (conjSub m X) = conjSub k X := by rw [hkm, h2, h1]
-      exact conjSub_injective k this
+      exact L34.conjSub_injective k this
 
 theorem twoConj_commute [Finite G] (c : A4Cfg G M X) (h : TwoConj M X m) :
     ∀ x ∈ X, ∀ y ∈ conjSub m X, x * y = y * x := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YJS
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrBasic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YAutFrame
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrJNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,61 +26,6 @@ private theorem eq_one_of_odd_order_dvd_two_pow {x : G} (hodd : Odd (orderOf x))
       exfalso
       exact (Nat.not_even_iff_odd.mpr hodd)
         (by rw [hk]; exact Even.pow_of_ne_zero even_two (Nat.succ_ne_zero k))
-
-omit [Finite G] in
-private theorem mem_sup_closure_singleton {H : Subgroup G} {g : G} (hg2 : g ^ 2 = 1)
-    (hgH : g ∈ normalizer (H : Set G)) (x : G) :
-    x ∈ H ⊔ Subgroup.closure {g} ↔ x ∈ H ∨ ∃ y ∈ H, x = y * g := by
-  have hgg : g * g = 1 := by simpa [pow_two] using hg2
-  let T : Subgroup G :=
-    { carrier := {x : G | x ∈ H ∨ ∃ y ∈ H, x = y * g}
-      one_mem' := Or.inl (one_mem H)
-      mul_mem' := by
-        rintro x z (hx | ⟨y, hy, rfl⟩) (hz | ⟨w, hw, rfl⟩)
-        · exact Or.inl (mul_mem hx hz)
-        · exact Or.inr ⟨x * w, mul_mem hx hw, (mul_assoc x w g).symm⟩
-        · refine Or.inr ⟨y * (g * z * g⁻¹), mul_mem hy ?_, ?_⟩
-          · exact (Subgroup.mem_set_normalizer_iff.mp hgH z).mp hz
-          · rw [show y * (g * z * g⁻¹) * g = (y * g) * z by group]
-        · refine Or.inl ?_
-          rw [show (y * g) * (w * g) = y * (g * w * g⁻¹) * (g * g) by group,
-            hgg, mul_one]
-          exact mul_mem hy ((Subgroup.mem_set_normalizer_iff.mp hgH w).mp hw)
-      inv_mem' := by
-        rintro x (hx | ⟨y, hy, rfl⟩)
-        · exact Or.inl (inv_mem hx)
-        · refine Or.inr ⟨g * y⁻¹ * g⁻¹, ?_, ?_⟩
-          · exact (Subgroup.mem_set_normalizer_iff.mp hgH y⁻¹).mp (inv_mem hy)
-          · show (y * g)⁻¹ = (g * y⁻¹ * g⁻¹) * g
-            rw [mul_inv_rev,
-              show g⁻¹ * y⁻¹ = g * y⁻¹ by rw [inv_eq_of_mul_eq_one_right hgg]]
-            group }
-  have hle : H ⊔ Subgroup.closure {g} ≤ T := by
-    refine sup_le (fun x hx => Or.inl hx) ?_
-    rw [Subgroup.closure_le, Set.singleton_subset_iff]
-    exact Or.inr ⟨1, one_mem H, (one_mul g).symm⟩
-  have hge : T ≤ H ⊔ Subgroup.closure {g} := by
-    intro x hx
-    rcases hx with hxH | ⟨y, hy, hxy⟩
-    · exact Subgroup.mem_sup_left hxH
-    · rw [hxy]
-      exact mul_mem (Subgroup.mem_sup_left hy)
-        (Subgroup.mem_sup_right (Subgroup.subset_closure (by simp)))
-  have hEq : H ⊔ Subgroup.closure {g} = T := le_antisymm hle hge
-  rw [hEq]
-  exact Iff.rfl
-
-private theorem Sσ_eq_sup (s : Setting3 G L) (g : G) :
-    (frameWith s g).Sσ = s.fr.S ⊔ Subgroup.closure {g} := by
-  have hset : ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
-      ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀} : Set G) ∪ {g} := by
-    ext x
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
-    tauto
-  change Subgroup.closure ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
-    s.fr.S ⊔ Subgroup.closure {g}
-  rw [hset, Subgroup.closure_union]
-  rfl
 
 theorem s3_g_normalizes_S (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     (s : Setting3 G L) {g : G} (hg : ActsAs L g s.fr'.σ) :

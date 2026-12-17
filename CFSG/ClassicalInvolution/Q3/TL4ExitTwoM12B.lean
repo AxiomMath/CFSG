@@ -33,7 +33,7 @@ theorem beta_evalCodes (w : List ℤ) (x : NativeSporadic.M12)
     obtain rfl : x = 1 := Subtype.ext hx
     simp [evalCodes]
   | cons z w ih =>
-    let y : NativeSporadic.M12 := ⟨evalCodes [m12gA, m12gB] w, evalCodes_mem _ gens_mem w⟩
+    let y : NativeSporadic.M12 := ⟨evalCodes [m12gA, m12gB] w, evalCodes_mem _ ComponentClassification.M12Cover.m12_gens_mem' w⟩
     let l : NativeSporadic.M12 := x * y⁻¹
     have hyv : (y : Equiv.Perm (Fin 12)) = evalCodes [m12gA, m12gB] w := rfl
     have hxl : x = l * y := (inv_mul_cancel_right x y).symm
@@ -57,8 +57,8 @@ theorem qL_beta {b : Bool} {x : NativeSporadic.M12} (hx : (x : Equiv.Perm (Fin 1
       (beta x : Equiv.Perm (Fin 12)) ∈
         q8List (evalCodes [m12gA, m12bp] wi) (evalCodes [m12gA, m12bp] wj) := by
     intro wi wj hmem
-    let i : NativeSporadic.M12 := ⟨evalCodes [m12gA, m12gB] wi, evalCodes_mem _ gens_mem wi⟩
-    let j : NativeSporadic.M12 := ⟨evalCodes [m12gA, m12gB] wj, evalCodes_mem _ gens_mem wj⟩
+    let i : NativeSporadic.M12 := ⟨evalCodes [m12gA, m12gB] wi, evalCodes_mem _ ComponentClassification.M12Cover.m12_gens_mem' wi⟩
+    let j : NativeSporadic.M12 := ⟨evalCodes [m12gA, m12gB] wj, evalCodes_mem _ ComponentClassification.M12Cover.m12_gens_mem' wj⟩
     have hq : ∀ i j : NativeSporadic.M12, q8List i j = (q8L i j).map NativeSporadic.M12.subtype :=
       fun i j => by rw [q8L_map]; rfl
     change (x : Equiv.Perm (Fin 12)) ∈ q8List i j at hmem

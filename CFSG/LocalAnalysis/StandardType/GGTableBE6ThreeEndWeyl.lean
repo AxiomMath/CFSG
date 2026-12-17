@@ -13,14 +13,6 @@ namespace E6ThreeEnd
 
 variable {τ : Tag}
 
-theorem iform_eq_sum (x y : Fin τ.rank → ℤ) :
-    iform x y = ∑ l, y l * iform x (Pi.single l 1) := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
-
 
 theorem eq_one_of_fix_of_pow_three (j₀ : Fin τ.rank) {w : WeylGroup τ}
     (hfix : ∀ i, i ≠ j₀ → w • (Pi.single i 1 : Fin τ.rank → ℤ) = Pi.single i 1)
@@ -37,7 +29,7 @@ theorem eq_one_of_fix_of_pow_three (j₀ : Fin τ.rank) {w : WeylGroup τ}
       exact iform_smul w e _
     rw [hu, iform_sub_left, h1, sub_self]
   have hexp : iform u u = u j₀ * iform u e := by
-    rw [iform_eq_sum u u, Finset.sum_eq_single j₀ (fun l _ hl => by rw [horth l hl, mul_zero])
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right u u, Finset.sum_eq_single j₀ (fun l _ hl => by rw [horth l hl, mul_zero])
       (by simp)]
   have hinv : iform (e + u) (e + u) = iform e e := by
     rw [← hwe]
@@ -68,7 +60,7 @@ theorem eq_one_of_fix_of_pow_three (j₀ : Fin τ.rank) {w : WeylGroup τ}
     have hu0 : u j₀ = -2 := by linarith
     have hlin : ∀ v : Fin τ.rank → ℤ, w • v = v + v j₀ • u := by
       intro v
-      rw [TableBExc.E6Three.weyl_smul_eq_sum w v]
+      rw [LieType.Chevalley.smul_eq_sum_smul_single w v]
       simp only [hk, smul_add, Finset.sum_add_distrib, smul_ite, smul_zero,
         Finset.sum_ite_eq', Finset.mem_univ, ite_true]
       congr 1

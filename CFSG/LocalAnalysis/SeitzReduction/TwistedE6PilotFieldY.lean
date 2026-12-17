@@ -41,20 +41,6 @@ theorem mulAut_conj_eq_of_congr_eq {M N : Type*} [Group M] [Group N] (Φ₁ Φ�
   apply Φ₂.injective
   rw [MulEquiv.apply_symm_apply, e₂]
 
-theorem autExtensionComm_transport {A₁ A₂ M₁ M₂ : Type*} [Group A₁] [Group A₂] [Group M₁]
-    [Group M₂] (Ξ : M₁ ≃* M₂) {θ₁ : MulAut M₁} {θ₂ : MulAut M₂} (hΞ : MulAut.congr Ξ θ₁ = θ₂)
-    {j₁ : A₁ →* M₁} {j₂ : A₂ →* M₂} (e : A₁ ≃* A₂) (hj : ∀ a, Ξ (j₁ a) = j₂ (e a))
-    (h : AutExtensionComm j₁ θ₁) : AutExtensionComm j₂ θ₂ := by
-  intro δ
-  obtain ⟨δ₁', hδ₁', hcomm⟩ := h (MulAut.congr e.symm δ)
-  refine ⟨MulAut.congr Ξ δ₁', fun b => ?_, ?_⟩
-  · obtain ⟨a, rfl⟩ := e.surjective b
-    change Ξ (δ₁' (Ξ.symm (j₂ (e a)))) = j₂ (δ (e a))
-    rw [← hj, MulEquiv.symm_apply_apply, hδ₁', hj]
-    change j₂ (e (e.symm (δ (e.symm.symm a)))) = j₂ (δ (e a))
-    rw [MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
-  · rw [← hΞ, ← map_mul, ← map_mul, hcomm]
-
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem exists_mulEquiv_congr_eq_fieldAutT_of_mulEquiv {σ : K ≃+* K} (hσ : orderOf σ = 2)
@@ -69,7 +55,7 @@ theorem exists_mulEquiv_congr_eq_fieldAutT_of_mulEquiv {σ : K ≃+* K} (hσ : o
   have hF' : MulAut.congr Ξ₀ F * MulAut.congr Ξ₀ F = 1 := by rw [← map_mul, hFF, map_one]
   obtain ⟨Θ, hΘ⟩ := exists_mulEquiv_congr_eq_fieldAutT hσ hb hc hirr hF'
     (CFSG.LocalCores.isComponent_map_mulEquiv eF hD)
-    (LieType.CurtisTits.lieModel_of_mulEquiv (D.equivMapOfInjective _ eF.injective) hDm)
+    (LieModel.of_mulEquiv (D.equivMapOfInjective _ eF.injective) hDm)
   refine ⟨Ξ₀.trans Θ, ?_⟩
   rw [← hΘ]
   exact MulEquiv.ext fun _ => rfl
@@ -81,10 +67,10 @@ theorem involutionDescentComp_of_mulEquiv_omegaPlus8 {σ : K ≃+* K} (hσ : ord
     {A : Type} [Group A] {g : ℕ} (hA : LieModel A .POmegaMinus 4 2 g) (eD : D ≃* A) :
     InvolutionDescentComp F A := by
   obtain ⟨ΞF, hΞF⟩ := exists_mulEquiv_congr_eq_fieldAutT_of_mulEquiv hσ hb hc hirr Ξ₀ hFF hD
-    (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hA)
+    (LieModel.of_mulEquiv eD.symm hA)
   intro β hββ ⟨C, hC, ⟨eC⟩⟩
   obtain ⟨Ξβ, hΞβ⟩ := exists_mulEquiv_congr_eq_fieldAutT_of_mulEquiv hσ hb hc hirr Ξ₀ hββ hC
-    (LieType.CurtisTits.lieModel_of_mulEquiv eC.symm hA)
+    (LieModel.of_mulEquiv eC.symm hA)
   exact ⟨_, mulAut_conj_eq_of_congr_eq Ξβ ΞF hΞβ hΞF⟩
 
 end Transport
@@ -188,7 +174,7 @@ theorem isComponent_top_fixedSubgroup_d4LeviTwist (hf : 1 ≤ f) (hK : Nat.card 
     Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hle).symm.toMonoidHom)
       (subgroupOfEquivOfLe hle).symm.surjective
   refine ⟨⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv eT.symm hq, Subgroup.IsSubnormal.top⟩, ⟨eT⟩,
-    LieType.CurtisTits.lieModel_of_mulEquiv (subgroupOfEquivOfLe hle).symm
+    LieModel.of_mulEquiv (subgroupOfEquivOfLe hle).symm
       (lieModel_omegaMinusLevi hf hK hσ), ?_⟩
   rw [hfix]
   exact Subgroup.isPerfect_iff.1 hP
@@ -242,7 +228,7 @@ theorem autExtensionComm_d4LeviTwist (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^
   have hTm : LieModel (⊤ : Subgroup (fixedSubgroup (d4LeviTwist (apply_apply_eq hK hσ))))
       .POmegaMinus 4 2 f := by
     obtain ⟨-, ⟨eT⟩, -, -⟩ := isComponent_top_fixedSubgroup_d4LeviTwist hf hK hσ
-    exact LieType.CurtisTits.lieModel_of_mulEquiv eT.symm hA
+    exact LieModel.of_mulEquiv eT.symm hA
   obtain ⟨Ξ, hΞ⟩ := exists_mulEquiv_congr_eq_fieldAutT_of_mulEquiv hord
     (mem_descentField.1 (add_self_mem_descentField hσσ ω))
     (mem_descentField.1 (mul_self_mem_descentField hσσ ω)) hirr

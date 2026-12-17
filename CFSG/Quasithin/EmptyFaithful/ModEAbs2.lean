@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModEAbs
 public import CFSG.Quasithin.Background.F6GoldschmidtList
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -23,17 +26,6 @@ theorem z4sq_card :
   rw [Nat.card_eq_fintype_card]
   decide
 
-theorem q8sq_card : Nat.card {x : QuaternionGroup 2 // x * x = 1} = 2 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem z2d8_noncomm : ¬ ∀ x y : Multiplicative (ZMod 2) × DihedralGroup 4, x * y = y * x := by
-  decide
-
-theorem card_z2d8 : Nat.card (Multiplicative (ZMod 2) × DihedralGroup 4) = 16 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem z2d8_bound (B : Subgroup (Multiplicative (ZMod 2) × DihedralGroup 4))
     (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) : Nat.card B ≤ 8 := by
   by_contra h8
@@ -50,7 +42,7 @@ theorem z2d8_bound (B : Subgroup (Multiplicative (ZMod 2) × DihedralGroup 4))
     · nlinarith
   rw [hk1, mul_one] at hk
   have htop : B = ⊤ := Subgroup.eq_top_of_card_eq B (by rw [card_z2d8]; exact hk.symm)
-  apply z2d8_noncomm
+  apply not_comm
   intro x y
   have hx : x ∈ B := by rw [htop]; exact Subgroup.mem_top x
   have hy : y ∈ B := by rw [htop]; exact Subgroup.mem_top y
@@ -58,7 +50,7 @@ theorem z2d8_bound (B : Subgroup (Multiplicative (ZMod 2) × DihedralGroup 4))
 
 theorem wreath_bound (E : Subgroup (Multiplicative (ZMod 4) ≀ᵣ Multiplicative (ZMod 2)))
     (hsq : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 8 := by
-  have h := card_eq_ker_mul (RegularWreathProduct.rightHom :
+  have h := card_eq_card_inf_ker_mul_card_map (RegularWreathProduct.rightHom :
     Multiplicative (ZMod 4) ≀ᵣ Multiplicative (ZMod 2) →* Multiplicative (ZMod 2)) E
   have h1 : Nat.card (E ⊓ (RegularWreathProduct.rightHom :
       Multiplicative (ZMod 4) ≀ᵣ Multiplicative (ZMod 2) →* Multiplicative (ZMod 2)).ker :
@@ -178,10 +170,10 @@ theorem cp_bound {K : Type*} [Group K] [Finite K] {N E : Subgroup K}
     have := hsq (x : K) (Subgroup.mem_subgroupOf.1 hx)
     rw [Subgroup.coe_mul]
     exact this)
-  have h := card_eq_ker_mul ψ E'
+  have h := card_eq_card_inf_ker_mul_card_map ψ E'
   let e : ↥ψ.ker ≃* QuaternionGroup 2 := (MulEquiv.subgroupCongr hker).trans eB
   have h1 : Nat.card (E' ⊓ ψ.ker : Subgroup ↥N) ≤ 2 :=
-    (card_ker_part ψ e E' hE'sq).trans q8sq_card.le
+    (card_ker_part ψ e E' hE'sq).trans card_sq_one_quaternion.le
   have h2 : Nat.card (E'.map ψ) ≤ 4 := (Subgroup.card_le_card_group _).trans hq4
   rw [← hE'card, h]
   calc _ ≤ 2 * 4 := Nat.mul_le_mul h1 h2
@@ -206,7 +198,7 @@ theorem ori1 {D : Type*} [Group D] [Finite D] {K A : Subgroup D} (hAK : A ≤ K)
     Subgroup.mem_subgroupOf.2 (by
       have := (Subgroup.mem_normalizer_iff.1 (hAn k.2) (b : D)).1 (Subgroup.mem_subgroupOf.1 hb)
       simpa using this)
-  have h := card_eq_ker_mul φ B
+  have h := card_eq_card_inf_ker_mul_card_map φ B
   have h1 : Nat.card (B ⊓ φ.ker : Subgroup ↥K) ≤ 4 := (card_ker_part φ e B hBsq).trans z4sq_card.le
   have h2 : Nat.card (B.map φ) ≤ 2 := by
     have hsub : ((B.map φ : Subgroup (DihedralGroup 6)) : Set (DihedralGroup 6)) ⊆
@@ -248,7 +240,7 @@ theorem ori2 {D : Type*} [Group D] [Finite D] {K A : Subgroup D} (hAK : A ≤ K)
     Subgroup.mem_subgroupOf.2 (by
       have := (Subgroup.mem_normalizer_iff.1 (hAn k.2) (b : D)).1 (Subgroup.mem_subgroupOf.1 hb)
       simpa using this)
-  have h := card_eq_ker_mul φ B
+  have h := card_eq_card_inf_ker_mul_card_map φ B
   have h1 : Nat.card (B ⊓ φ.ker : Subgroup ↥K) ≤ 8 :=
     cp_bound hN (inf_le_right) (fun x hx => hBsq x hx.1)
   have h2 : Nat.card (B.map φ) ≤ 1 := by

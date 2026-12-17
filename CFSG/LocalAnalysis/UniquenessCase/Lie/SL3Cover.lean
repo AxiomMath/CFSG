@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Cover
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3Aut
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -17,7 +19,7 @@ theorem uc22pwI3_exists_cover {X : Type} [Group X] [Finite X] (hq : CFSG.Open.Is
       (α : SpecialLinearGroup (Fin 3) K →* X), Nat.card K = 2 ^ n ∧ Function.Surjective α ∧
         α.ker ≤ Subgroup.center (SpecialLinearGroup (Fin 3) K) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
-  have : CharP F 2 := uc22pwlie_charP_two (n := n) hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n) hF
   have hk : 5 ≤ Nat.card F := by
     rw [hF]
     calc 5 ≤ 2 ^ 3 := by norm_num
@@ -91,7 +93,7 @@ theorem uc22pwI3_lift {K : Type} [Field K] [Finite K] [CharP K 2] {X : Type} [Gr
         exact (Commute.mul_pow (Subgroup.mem_center_iff.1 hzc u₀) _)
       rw [hN1, hpow u₀ hu₀, one_mul] at h2
       exact h2.symm
-    have hz3 := uc22pwI3_center_pow_three hzc
+    have hz3 := QuasithinUnique.Setup.Family.center_cube hzc
     have hord : orderOf (u₀⁻¹ * ν s) ∣ Nat.gcd (2 ^ k) 3 :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hz1) (orderOf_dvd_of_pow_eq_one hz3)
     have hgcd : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left k (by norm_num)

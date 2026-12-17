@@ -17,11 +17,11 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem isBlockOfInX_conjugate_of_normalizes {N Y : Subgroup G} (hY : IsBlockOfInX N Y) {g : G}
     (hg : g ∈ normalizer (N : Set G)) : IsBlockOfInX N (CFSG.conjugate Y g) := by
-  have hNg : CFSG.conjugate N g = N := ThreeFromEight.conjugate_eq_self_of_mem_normalizer hg
+  have hNg : CFSG.conjugate N g = N := CGT6.Nine7.conjugate_eq_of_mem_normalizer hg
   refine ⟨?_, ?_, inClassX_conjugate hY.2.2 g⟩
   · intro x hx
-    have hx' : g * x * g⁻¹ ∈ Y := ThreeFromEight.mem_conjugate_iff.mp hx
-    have : x ∈ CFSG.conjugate N g := ThreeFromEight.mem_conjugate_iff.mpr (hY.1 hx')
+    have hx' : g * x * g⁻¹ ∈ Y := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
+    have : x ∈ CFSG.conjugate N g := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (hY.1 hx')
     rwa [hNg] at this
   · have := CFSG.GroupTheory.isSubnormal_subgroupOf_conjugate g hY.2.1
     rwa [hNg] at this
@@ -34,7 +34,7 @@ theorem conjugate_pow_inv_ne {Y : Subgroup G} {z : G} {p : ℕ} (hp : p.Prime) (
   have hg : (z ^ i)⁻¹ ∈ normalizer (Y : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    have := ThreeFromEight.mem_conjugate_iff (H := Y) (g := (z ^ i)⁻¹) (x := x)
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := Y) (g := (z ^ i)⁻¹) (x := x)
     rw [h] at this
     exact this
   have hzi : z ^ i ∈ normalizer (Y : Set G) := by simpa using Subgroup.inv_mem _ hg
@@ -49,7 +49,7 @@ theorem conj_pow_commute {N Y : Subgroup G} {z : G} {p : ℕ} (hchar : IsCharact
   have hcomm := distinct_blocks_commute_of_isBlockOfInX hchar hYi hY
     (conjugate_pow_inv_ne hp hz hzY hi0 hip)
   have hxi : z ^ i * x * (z ^ i)⁻¹ ∈ CFSG.conjugate Y (z ^ i)⁻¹ := by
-    rw [ThreeFromEight.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : (z ^ i)⁻¹ * (z ^ i * x * (z ^ i)⁻¹) * ((z ^ i)⁻¹)⁻¹ = x := by group
     rw [e]
     exact hx
@@ -64,7 +64,7 @@ theorem block_le_of_cycled {N S Y : Subgroup G} {z : G} {p : ℕ} (hp : p.Prime)
     (hev : 2 ∣ Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y)) :
     Y ≤ S ⊔ (N ⊓ centralizer ({z} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar' := CFSG.AGLEmbedding.LocalCGT.isCharacteristicP_of_charTwo hchar
+  have hchar' := GH74.QTGen4.U42.VertexGen4.isCharP_of_charTwo hchar
   set H : Subgroup G := S ⊔ (N ⊓ centralizer ({z} : Set G)) with hH
   set N' : Subgroup ↥Y := CFSG.pCore 2 ↥Y with hN'
   have hdiag : ∀ y ∈ Y, ∃ d ∈ H, ∀ t ∈ Y, d * t * d⁻¹ = y * t * y⁻¹ := by

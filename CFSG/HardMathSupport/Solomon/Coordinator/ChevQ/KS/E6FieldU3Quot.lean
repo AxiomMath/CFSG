@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourIn
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -127,24 +128,12 @@ theorem congr_centralQuotEquiv {G H : Type*} [Group G] [Group H] (π : G →* H)
   rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, hm]
   simp only [autCenterQuot_mk, centralQuotEquiv_mk, hαβ]
 
-theorem ksMulAut_congr_trans {S S' P : Type} [Group S] [Group S'] [Group P]
-    (e : S ≃* S') (f : S' ≃* P) (φ : MulAut S) :
-    MulAut.congr (e.trans f) φ = MulAut.congr f (MulAut.congr e φ) := by
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem ksMulAut_congr_symm_trans {S S' P : Type} [Group S] [Group S'] [Group P]
-    (e : S ≃* S') (e₀ : S ≃* P) (φ : MulAut S) :
-    MulAut.congr (e.symm.trans e₀) (MulAut.congr e φ) = MulAut.congr e₀ φ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem fieldAutU_congr {n : ℕ} {S S' : Type} [Group S] [Group S'] (e : S ≃* S') (φ : MulAut S) :
     FieldAutU n S φ ↔ FieldAutU n S' (MulAut.congr e φ) := by
   constructor
   · rintro ⟨K, hK, hfin, e₀, σ, γ, hc, hσ, hodd, hent⟩
     refine ⟨K, hK, hfin, e.symm.trans e₀, σ, γ, hc, hσ, hodd, ?_⟩
-    rw [ksMulAut_congr_symm_trans]
+    rw [congr_symm_trans_congr]
     exact hent
   · rintro ⟨K, hK, hfin, e₁, σ, γ, hc, hσ, hodd, hent⟩
     refine ⟨K, hK, hfin, e.trans e₁, σ, γ, hc, hσ, hodd, ?_⟩

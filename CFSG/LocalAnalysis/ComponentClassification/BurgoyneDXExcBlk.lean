@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcSign
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOCent
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCBasic
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -10,8 +11,8 @@ namespace CFSG.ComponentClassification.Burgoyne.DX
 
 open Module Matrix CFSG Subgroup CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.Burgoyne.O
-open CFSG.ComponentClassification.Burgoyne.C (blkL blkL_mul blkL_one compInd_mul_self compInd_compl
-  blkLGL coe_blkLGL)
+open CFSG.ComponentClassification.Burgoyne.C (blkL blkL_mul blkL_one compInd_compl blkLGL
+  coe_blkLGL)
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat compInd compInd_apply
   signMat_mul_self)
 
@@ -125,7 +126,7 @@ theorem negE_blkL (h2 : (2 : K) ≠ 0) {I : Finset (Fin d)} {B : Matrix (Fin d) 
     (hB : B * compInd K I = compInd K I * B) :
     negE (blkL (compInd K I) B) = negE B ⊓ negE (signMat K I) := by
   set c := compInd K I with hc
-  have hcc : c * c = c := compInd_mul_self I
+  have hcc : c * c = c := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self I
   ext v
   rw [Submodule.mem_inf, mem_negE, mem_negE, mem_negE_signMat h2,
     ← compInd_mulVec_eq_zero_iff, blkL, add_mulVec]
@@ -133,7 +134,7 @@ theorem negE_blkL (h2 : (2 : K) ≠ 0) {I : Finset (Fin d)} {B : Matrix (Fin d) 
   · intro h
     have e := congrArg (fun z => c *ᵥ z) h
     simp only [mulVec_add, mulVec_mulVec, mulVec_neg] at e
-    rw [← Matrix.mul_assoc, ← hB, Matrix.mul_assoc, C.mul_one_sub_self hcc, Matrix.mul_zero,
+    rw [← Matrix.mul_assoc, ← hB, Matrix.mul_assoc, kaU4S3_idem_pq hcc, Matrix.mul_zero,
       zero_mulVec, zero_add, hcc] at e
     have hcv : c *ᵥ v = 0 := by
       have h2v : (2 : K) • (c *ᵥ v) = 0 := by rw [two_smul]; nth_rw 1 [e]; rw [neg_add_cancel]
@@ -151,7 +152,7 @@ theorem even_finrank_negE_inf (h2 : (2 : K) ≠ 0) {M : Subgroup (GL (Fin d) K)}
     Even (finrank K ↥(negE ((u : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) ⊓
       negE (signMat K I))) := by
   set c := compInd K I with hcdef
-  have hcc : c * c = c := compInd_mul_self I
+  have hcc : c * c = c := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self I
   let F : M →* Kˣ :=
     { toFun := fun m => GeneralLinearGroup.det (blkLGL hcc (m : GL (Fin d) K) (hc m m.2))
       map_one' := by

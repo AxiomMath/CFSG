@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordConj
+import CFSG.Shared.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -211,7 +212,7 @@ private theorem exists_common_sign_of_mem_closure_axis_const (hp : p.Prime) (hn 
     intro hc0
     have h := hcoord k₁ hk₁
     rw [hc0, mul_zero] at h
-    exact (coord_mul_ne_zero hp (coord_sign_ne_zero hp (hε₀sign k₁)) hd_ne) h.symm
+    exact (RankThree.PartOne.KFR4.Signs.zmod_mul_ne_zero hp (coord_sign_ne_zero hp (hε₀sign k₁)) hd_ne) h.symm
   have hd_eq : (t : ZMod p) * c₀ = (ε k₁ * ε₀ k₁) * c := by
     have hk := hcoord k₁ hk₁
     have hsq := coord_sign_mul_self (hε₀sign k₁)

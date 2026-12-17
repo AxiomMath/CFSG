@@ -196,7 +196,7 @@ private theorem ggRCS_component_of_kv (hEs : Group.IsSolvable ↥E) (hEV : E ≤
   set L' := L.subgroupOf (ggRCSKVt V E K) with hL'
   have hle : L ≤ ggRCSKVt V E K := ggRCS_hk_component_le_kv hEs hEV hEK hC
   have hLq : CFSG.Open.IsQuasisimple ↥L :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (C.equivMapOfInjective (ggRCSHK V E K).subtype
         (ggRCSHK V E K).subtype_injective).symm hC.2.2
   have hL'q : CFSG.Open.IsQuasisimple ↥L' :=
@@ -355,7 +355,7 @@ theorem ggRCS_hk_componentInj_kv (hEs : Group.IsSolvable ↥E) (hEV : E ≤ V)
       have hsub := CFSG.Open.IsSubnormal.map e.toMonoidHom hDcomp.2.1
       rw [Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at hsub
       have hq : CFSG.Open.IsQuasisimple ↥(F C) :=
-        CFSG.ComponentClassification.Components.quasisimple_of_equiv
+        Open.IsQuasisimple.of_mulEquiv
           ((D C).equivMapOfInjective e.toMonoidHom e.injective).symm hDcomp.2.2
       exact ⟨le_top, hsub, hq⟩
     refine ⟨hDF, ?_⟩
@@ -401,7 +401,7 @@ theorem ggRCS_hk_component_lift (hEs : Group.IsSolvable ↥E) (hEV : E ≤ V)
     have hsub := hN.2.1.map e.toMonoidHom
     rw [Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at hsub
     have hq : CFSG.Open.IsQuasisimple ↥D :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (N.equivMapOfInjective e.toMonoidHom e.injective).symm hN.2.2
     exact ⟨le_top, hsub, hq⟩
   refine ⟨D, hD, ?_⟩

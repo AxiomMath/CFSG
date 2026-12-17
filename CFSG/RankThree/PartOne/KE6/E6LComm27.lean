@@ -20,11 +20,11 @@ theorem rootOp_single_coord (j : Fin Tag.E6.rank) (v : Fin e6Data.d →₀ L) (b
   induction v using Finsupp.induction_linear with
   | zero => simp
   | add f g hf hg =>
-    rw [map_add, Finsupp.add_apply, hf, hg, Finsupp.add_apply]
+    rw [map_add, add_apply, hf, hg, add_apply]
     split_ifs <;> simp
   | single c r =>
     have e : (Finsupp.single c r : Fin e6Data.d →₀ L) = r • Finsupp.single c 1 := by simp
-    rw [e, map_smul, Finsupp.smul_apply, e6Data_valid.rootOp_single_apply, Finsupp.smul_apply]
+    rw [e, map_smul, smul_apply, e6Data_valid.rootOp_single_apply, smul_apply]
     rcases eq_or_ne (e6Data_valid.sRefl j c) b with h | h
     · subst h
       have h1 := e6Data_valid.wt_sRefl_self j c
@@ -45,11 +45,11 @@ theorem rootOp_neg_single_coord (j : Fin Tag.E6.rank) (v : Fin e6Data.d →₀ L
   induction v using Finsupp.induction_linear with
   | zero => simp
   | add f g hf hg =>
-    rw [map_add, Finsupp.add_apply, hf, hg, Finsupp.add_apply]
+    rw [map_add, add_apply, hf, hg, add_apply]
     split_ifs <;> simp
   | single c r =>
     have e : (Finsupp.single c r : Fin e6Data.d →₀ L) = r • Finsupp.single c 1 := by simp
-    rw [e, map_smul, Finsupp.smul_apply, e6Data_valid.rootOp_neg_single_apply, Finsupp.smul_apply]
+    rw [e, map_smul, smul_apply, e6Data_valid.rootOp_neg_single_apply, smul_apply]
     rcases eq_or_ne (e6Data_valid.sRefl j c) b with h | h
     · subst h
       have h1 := e6Data_valid.wt_sRefl_self j c
@@ -190,9 +190,9 @@ theorem eq_smul_one_of_commute :
     ext b
     by_cases hab : a = b
     · subst hab
-      rw [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+      rw [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
       exact hconst a.val a rfl
-    · rw [coef_eq_zero_of_ne hx hy hab, Finsupp.smul_apply, Finsupp.single_eq_of_ne (Ne.symm hab),
+    · rw [coef_eq_zero_of_ne hx hy hab, smul_apply, Finsupp.single_eq_of_ne (Ne.symm hab),
         smul_zero]
   rw [e, map_smul, hXa, LinearMap.smul_apply, one_apply_eq_self, smul_comm]
 

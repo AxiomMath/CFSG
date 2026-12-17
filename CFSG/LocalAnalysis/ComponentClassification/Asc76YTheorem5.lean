@@ -18,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 theorem isTwoNil_of_isTwoNil {K R R' : Subgroup G} (hR : IsSylowOf 2 R K)
     (hR' : IsSylowOf 2 R' K) (h : IsTwoNil K R) : IsTwoNil K R' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk, hkR⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem hR hR'
+  obtain ⟨k, hk, hkR⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hR hR'
   have hReq : R' = AschbacherTightEmbedding.rightConjugate R k⁻¹ := by
     ext x
     rw [hkR, mem_rightConjugate_iff, inv_inv]

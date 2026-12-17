@@ -39,7 +39,7 @@ theorem false_of_diagonal_of_le (hs : Setting t J n e E D M)
   have hArM : Ar ≤ M :=
     ((GSLit.fixedLayer_le_inf _ (zpowers r)).trans inf_le_left).trans
       ((GSLit.fixedLayer_le_inf M (zpowers e₀)).trans inf_le_left)
-  have hArperf : ⁅Ar, Ar⁆ = Ar := UnbalancedCorr.commutator_eq_of_isPComponent hArle hArpc
+  have hArperf : ⁅Ar, Ar⁆ = Ar := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hArle hArpc
   obtain ⟨-, hArres, hArq⟩ :=
     (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 Ar _ hArle).mp hArpc
   have hArnt := LocalCores.isQuasisimple_nontrivial hArq
@@ -55,7 +55,7 @@ theorem false_of_diagonal_of_le (hs : Setting t J n e E D M)
   have hMq : IsQuasisimple (↥M ⧸ pPrimeCore 2 ↥M) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M (Hn E) hs.le).mp hs.pc).2.2
   have hCr : centralizer ((zpowers r : Subgroup X) : Set X) = centralizer ({r} : Set X) :=
-    centralizer_zpowers_eq' r
+    centralizer_zpowers' r
   have hMrpc := GSLit.fixedLayer_isPComponent hs.le hs.pc.choose_spec.2.1 (zpowers_le.mpr hrH)
     (zpowers_le.mpr hrK) hR2 hMq
   rw [hCr] at hMrpc

@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.Misc.Coset.TableFact
 public meta import CFSG.GH74.QTGen4.Recog.G23.Words
 public meta import CFSG.Certificates.CosetTablePresented
 public import CFSG.Quasithin.Recognition.G23TypeDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,21 +18,17 @@ open CFSG.CosetTable
 open CFSG.Quasithin.G23Type
 open scoped MatrixGroups Pointwise
 
-theorem card_sl2_zmod3 : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Matrix.card_SL_field 2]
-  simp [ZMod.card, Fin.prod_univ_two]
-
 variable {G : Type*} [Group G]
 
 theorem card_H₁_of_G23One {H H₁ H₂ : Subgroup G} (hH : G23One H H₁ H₂) :
     Nat.card H₁ = 24 := by
   obtain ⟨e⟩ := hH.iso_one
-  rw [Nat.card_congr e.toEquiv, card_sl2_zmod3]
+  rw [Nat.card_congr e.toEquiv, sl23_card]
 
 theorem card_H₂_of_G23One {H H₁ H₂ : Subgroup G} (hH : G23One H H₁ H₂) :
     Nat.card H₂ = 24 := by
   obtain ⟨e⟩ := hH.iso_two
-  rw [Nat.card_congr e.toEquiv, card_sl2_zmod3]
+  rw [Nat.card_congr e.toEquiv, sl23_card]
 
 theorem card_sup_mul_two_of_G23One {H H₁ H₂ : Subgroup G} (hH : G23One H H₁ H₂) :
     Nat.card ↥(H₁ ⊔ H₂) * 2 = Nat.card ↥H := by

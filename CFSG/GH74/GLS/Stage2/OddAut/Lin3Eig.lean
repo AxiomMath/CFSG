@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -12,13 +13,6 @@ open Polynomial Lagrange Matrix
 section EigProj
 
 variable {K : Type*} [Field K] {A : Type*} [Ring A] [Algebra K A]
-
-theorem commute_aeval {x y : A} (h : Commute x y) (p : K[X]) : Commute (aeval x p) y := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add]; exact hp.add_left hq
-  | monomial n c =>
-    rw [aeval_monomial]
-    exact (Algebra.commute_algebraMap_left c y).mul_left (h.pow_left n)
 
 variable [DecidableEq K]
 

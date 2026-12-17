@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt75.Sec4Defs
 public import CFSG.Goldschmidt75.Sig3Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -14,26 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem eq_one_of_mem_odd_of_mem_sylow (T : Sylow 2 G) {X : Subgroup G}
     (hX : Odd (Nat.card X)) {x : G} (hx : x ∈ X) (hxT : x ∈ (T : Subgroup G)) : x = 1 := by
   obtain ⟨k, hk⟩ := T.isPGroup ⟨x, hxT⟩
-  exact eq_one_of_mem_odd_of_two_power hX hx (k := k) (congrArg Subtype.val hk)
-
-theorem card_quotient_lt {N : Subgroup G} [N.Normal] (hN : N ≠ ⊥) :
-    Nat.card (G ⧸ N) < Nat.card G := by
-  have h1 : Nat.card G = Nat.card (G ⧸ N) * Nat.card N :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  have h2 : 1 < Nat.card N := by
-    rcases Nat.lt_or_ge 1 (Nat.card N) with h | h
-    · exact h
-    · exfalso
-      apply hN
-      rw [← Subgroup.card_eq_one]
-      have : 0 < Nat.card N := Nat.card_pos
-      omega
-  have h3 : 0 < Nat.card (G ⧸ N) := Nat.card_pos
-  rw [h1]
-  exact lt_mul_of_one_lt_right h3 h2
-
-theorem card_lt_of_ne_top {K : Subgroup G} (hK : K ≠ ⊤) : Nat.card K < Nat.card G :=
-  lt_of_le_of_ne (Subgroup.card_le_card_group K) fun h => hK ((Subgroup.card_eq_iff_eq_top K).mp h)
+  exact eq_one_of_two_elem hX hx (a := k) (congrArg Subtype.val hk)
 
 theorem exists_sylow_subgroupOf (T : Sylow 2 G) {S₁ S₂ K : Subgroup G} (h₁ : S₁ ≤ T)
     (h₂ : S₂ ≤ T) (hc₁ : fusionStronglyClosed (S₁ : Set G) T)

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableIP
 public import Certificates.Certificate441705
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.DerivedOf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Certificates.Kernel.HN1408.A8Glue
 
 public section
 
@@ -33,7 +35,7 @@ private theorem a8_parts :
       commutatorEqOK (tabW a8WX) (tabW a8WY) (tabW a8W0) = true ∧
       conjEqOK a8WZ (tabW wordZ) (tabW a8W0) = true ∧
       orbRowOK a8Cap classb.centGens a8W0 80640 a8Row = true := by
-  have h : a8LabelOK = true := Certificates.certificate441705
+  have h : a8LabelOK = true := KD.HN1408.a8LabelOK_true
   simp only [a8LabelOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hg, hx⟩, hy⟩, h0⟩, hcomm⟩, hconj⟩, hrow⟩ := h
   exact ⟨hg, hx, hy, h0, hcomm, hconj, hrow⟩
@@ -96,8 +98,8 @@ theorem model_A8Label (hP : Nat.card ↥P1408 = 177408000) (u : ↥(derivedOf (G
   have hZ0 : IsConj pZ (u₀ : ↥P1408) :=
     isConj_of_conjEqOK hgens rep_elemZ (rep_elemW_of_gensOK hgens (a8_parts.2.2.2.1)) hconj
   have hpZ : orderOf pZ = 2 := (Subgroup.orderOf_coe pZ).symm.trans twoHSBasic_spec.2.1
-  have hpZ2 : pZ * pZ = 1 := mul_self_eq_one_of_orderOf_eq_two hpZ
-  have hpZ1 : pZ ≠ 1 := ne_one_of_orderOf_eq_two hpZ
+  have hpZ2 : pZ * pZ = 1 := mul_self_of_orderOf_eq_two hpZ
+  have hpZ1 : pZ ≠ 1 := fendel_ne_one hpZ
   obtain ⟨c, hcz⟩ := isConj_iff.mp hZ0
   have hu₀2 : u₀ * u₀ = 1 := by
     refine Subtype.ext ?_

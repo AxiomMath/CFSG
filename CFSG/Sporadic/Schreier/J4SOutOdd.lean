@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.J4SSylow11
 public import CFSG.Sporadic.Schreier.J4SOutGen
 public import CFSG.Sporadic.Schreier.J4SOddInner
 public import CFSG.Sporadic.SmallOddCore.Assembly
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem qu_pow_eight :
 
 theorem qw_sq : qw ^ 2 = 1 := by
   rw [sq]
-  exact eq_of_rep_check (rep_mulP rep_qw rep_qw) rep_oneP sixteen_check.2.1
+  exact eq_of_rep (rep_mulP rep_qw rep_qw) rep_oneP sixteen_check.2.1
 
 theorem qw_qu :
     qw * qu * qw⁻¹ = qu ^ 3 :=
@@ -81,17 +82,6 @@ theorem sixteen_dvd_card_normalizer :
   rw [← card_R16]
   exact Subgroup.card_dvd_of_le R16_le_normalizer
 
-theorem center_J :
-    Subgroup.center J = ⊥ := by
-  have := isSimpleGroup_J j4Facts
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · exact h
-  · exfalso
-    have hx : qx ∈ Subgroup.center J := by rw [h]; exact Subgroup.mem_top _
-    rw [Subgroup.mem_center_iff] at hx
-    apply qz_ne_one
-    rw [qz, commutatorElement_def, ← hx qy, mul_inv_cancel_right, mul_inv_cancel]
-
 theorem factorization_two_normalizer :
     (Nat.card (MulAut Q11)).factorization 2 ≤
       (Nat.card (Subgroup.normalizer (Q11 : Set J))).factorization 2 := by
@@ -104,7 +94,7 @@ theorem factorization_two_normalizer :
 theorem CTU_J4_outer_automorphism_group_odd_order :
     Odd (Nat.card (Outer J)) := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  exact @odd_card_outer_of_sylow J (Subgroup.toGroup J) _ center_J 11 _ Q11Sylow
+  exact @odd_card_outer_of_sylow J (Subgroup.toGroup J) _ Quasithin.H13.KGT3J4.center_J_eq_bot 11 _ Q11Sylow
     odd_card_pointwiseFixingAut_Q11 factorization_two_normalizer
 
 theorem CTU_J4_full_group_involution_odd_core
@@ -115,7 +105,7 @@ theorem CTU_J4_full_group_involution_odd_core
     CFSG.oddCore (Subgroup.centralizer ({t} : Set X)) = ⊥ := by
   have : (CFSG.generalizedFitting X).Normal :=
     (CFSG.LocalCores.generalized_fitting_characteristic (G := X)).2
-  have hC := SmallOddCore.centralizer_generalizedFitting_eq_bot hF hnab
+  have hC := ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab
   have hsq : t ^ 2 = 1 := by rw [← ht, pow_orderOf_eq_one]
   have hmem : t ∈ CFSG.generalizedFitting X :=
     @mem_of_sq_eq_one_of_odd_outer X _ _ _ J (Subgroup.toGroup J) ψ hC
@@ -123,3 +113,17 @@ theorem CTU_J4_full_group_involution_odd_core
   exact CTU_J4_full_group_inner_involution_odd_core hF hnab ψ ⟨t, hmem⟩ ht
 
 end CFSG.Sporadic.J4Schreier
+
+end
+
+namespace CFSG.Quasithin.H13.NQCat.T513P
+open CFSG.Blueprint
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem odd_card_outer_j4
+    {T : Type} [Group T] (e : T ≃* NativeSporadic.Carrier .J4) : Odd (Nat.card (Outer T)) := by
+  rw [@RankThree.PartOne.card_outer_eq_of_mulEquiv T CFSG.Sporadic.J4.J _ (Subgroup.toGroup _)
+    (e.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat))]
+  exact CFSG.Sporadic.J4Schreier.CTU_J4_outer_automorphism_group_odd_order
+
+end CFSG.Quasithin.H13.NQCat.T513P

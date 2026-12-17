@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem16D
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -73,7 +74,7 @@ theorem le_normalizer_VU_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stm
     have : x * w * x⁻¹ * w⁻¹ ∈ conjClosure V H ⊓ centralizerMod (centerOf U) H U := ⟨hK, hxV w hw⟩
     rw [h3] at this
     exact this.2
-  refine mem_normalizer_of_forall_conj_mem_of_le fun e he => ?_
+  refine od_mem_normalizer_of_conj_subset fun e he => ?_
   rw [← hW] at he ⊢
   have hcl : ⁅V, U⁆ ⊔ Z ≤ (⁅V, U⁆ ⊔ Z).comap (MulAut.conj x).toMonoidHom := by
     refine sup_le ((Subgroup.commutator_le).mpr fun w hw u hu => ?_) fun z hz => ?_
@@ -129,7 +130,7 @@ theorem five_sub_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     intro x hxH hxN
     have hxU := hCh611_le_normalizer_u T L V hxH
     have hxZU := hCh611_le_normalizer_centerOf_ch615 T L V hxH
-    refine mem_normalizer_of_forall_conj_mem_of_le fun e he => ?_
+    refine od_mem_normalizer_of_conj_subset fun e he => ?_
     have hcl : P ≤ P.comap (MulAut.conj x).toMonoidHom := sup_le
       (fun a ha => Subgroup.mem_sup_left ⟨(Subgroup.mem_normalizer_iff.mp hxN a).mp ha.1,
         (Subgroup.mem_normalizer_iff.mp hxU a).mp ha.2⟩)
@@ -151,7 +152,7 @@ theorem five_sub_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
       rw [mem_conjSubgroup_iff]
       exact ((Subgroup.mem_normalizer_iff.mp hxN a).mp ha).1
     have heq := (h625 G T M L V h).2.2.2.2.2.2 (V ⊓ U) inf_le_left h2 x hle
-    refine mem_normalizer_of_forall_conj_mem_of_le fun a ha => ?_
+    refine od_mem_normalizer_of_conj_subset fun a ha => ?_
     have : a ∈ conjSubgroup V x := heq.symm ▸ ha
     rwa [mem_conjSubgroup_iff] at this
   have hA : H ⊓ centralizerMod (centralizerMod ZU H U) H V ≤ H ⊓ M := fun x hx => by

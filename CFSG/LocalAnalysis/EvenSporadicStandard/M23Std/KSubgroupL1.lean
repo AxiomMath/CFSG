@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.KInvolutions
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -147,7 +148,7 @@ theorem mem_L1sub_or (h : OneClassData L z t)
   by_cases hf1 : phiv z k = 1
   · obtain ⟨u, hu, b, hb, hub⟩ := exists_mul_of_mem_sup_of_le_centralizer
       (zpowers_le_centralizer_of_le h D.F_le) ((phiv_eq_one_iff h D hk).1 hf1)
-    rcases mem_zpowers_involution h.z_mul_self hb with hb1 | hbz
+    rcases zpowers_cases h.z_mul_self hb with hb1 | hbz
     · left
       rw [hub, hb1, mul_one]
       exact F_le_L1sub h D hgood hu

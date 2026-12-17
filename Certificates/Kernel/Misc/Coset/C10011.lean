@@ -29,7 +29,7 @@ theorem hp : (List.replicate 9 [((0 : Fin 2), true), (1, true)]).flatten ∈ rel
   decide +kernel
 
 theorem card_le : Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 25920 := by
-  have h := XU42R.t1
+  have h := CFSG.KBRoute.XU42R.t1
   unfold CFSG.KBRoute.XU42R.T1.ok at h
   have hi := zpowers_index_le_of_tableOk rels t h (by norm_num) CFSG.KBRoute.XU42R.top _ w
   exact card_le_of_zpowers_index rels _ (by norm_num) hp hi

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S13813i
 public import CFSG.Quasithin.H13.A6S13813f
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -287,7 +289,7 @@ theorem eq_P_of_inv {z : MulAut ↥(tildeOf (fsuV1 T V) (conjClosure S.V3 H))}
   have h1 := hzinv x (hP₀ hx)
   rw [hc x hx z hz, mul_inv_cancel_right] at h1
   have hodd : Odd p := hP.prime.odd_of_ne_two hP.ne_two
-  refine (Subgroup.mem_bot).2 (A6Four.eq_one_of_sq_of_pow_odd hodd (hP.exp x (hP₀ hx)) ?_)
+  refine (Subgroup.mem_bot).2 (pow_eq_one_of_odd_of_mul_self hodd (hP.exp x (hP₀ hx)) ?_)
   nth_rewrite 2 [h1]
   exact mul_inv_cancel x
 
@@ -305,7 +307,7 @@ theorem false_of_p3 (hp3 : p = 3)
   set X := φ.range with hX
   set R := ((pCoreOf 2 (S.L1 ⊔ T)).subgroupOf H).map φ with hR
   have hRX : R ≤ X := Subgroup.map_le_range _ _
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥P)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := ↥P)
     (fun x y => Subtype.ext (hcomm x x.2 y y.2))
     (fun x => Subtype.ext (by simpa using hP.exp x x.2)) hcard
   set κ : ↥X →* GL (Fin 2) (ZMod 3) :=

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
 import CFSG.LocalAnalysis.StandardType.GGNbrBalance
 import CFSG.LocalAnalysis.StandardType.GGQTwoSUOrder
 import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveRoot
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG.Assembly CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.PhanDn
   CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary Additive
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem qtwoDB13_closure_pair_eq_sup (a b : G) :
-    Subgroup.closure ({a, b} : Set G) = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  rw [Set.insert_eq, Subgroup.closure_union, Subgroup.zpowers_eq_closure,
-    Subgroup.zpowers_eq_closure]
 
 theorem qtwoDB13_stdSubPre_of {B Bs L J₁ : Subgroup G} {x : G} {m : ℕ}
     {βL : Additive ↥Bs ≃+ DVec m} (hBs : CFSG.Open.IsElemAbelian 3 Bs) (hBBs : B ≤ Bs)
@@ -76,7 +71,7 @@ theorem qtwoDB13_stdSubPre_of {B Bs L J₁ : Subgroup G} {x : G} {m : ℕ}
       rwa [zsmul_eq_mul, mul_one] at h
     exact one_ne_zero (h1.symm.trans h0)
   have hcardD : Nat.card (Subgroup.closure {x, (b' : G)}) = 3 ^ 2 := by
-    rw [qtwoDB13_closure_pair_eq_sup]
+    rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
     have hb'1 : (b' : G) ≠ 1 := fun h => hb'not (h ▸ Subgroup.one_mem _)
     have hb'ord : orderOf (b' : G) = 3 := by
       have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -140,38 +135,6 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Fins
   {ι : Type} {M : CoxeterMatrix ι} {e : M.Group ≃* ↥(ggAutomizerJoin L Bs 𝒦)} {m : ℕ}
   {e' : Fin m ≃ ι} {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {ψ : Su F0 2 1 m →* G}
   {ε : Equiv.Perm (Fin m) ≃* ↥(ggAutomizer L Bs)} {βL : Additive ↥Bs ≃+ DVec m} {ω : F0ˣ}
-
-omit [Finite G] in
-private theorem qtwoDB13_map_centralizer_conj (g y : G) :
-    (Subgroup.centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * y * g⁻¹} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    refine (Subgroup.mem_centralizer_iff).mpr ?_
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst h
-    have hw' : w * y = y * w :=
-      ((Subgroup.mem_centralizer_iff).mp hw y (Set.mem_singleton y)).symm
-    change (g * y * g⁻¹) * (g * w * g⁻¹) = (g * w * g⁻¹) * (g * y * g⁻¹)
-    calc (g * y * g⁻¹) * (g * w * g⁻¹) = g * (y * w) * g⁻¹ := by group
-      _ = g * (w * y) * g⁻¹ := by rw [← hw']
-      _ = (g * w * g⁻¹) * (g * y * g⁻¹) := by group
-  · intro hz
-    refine ⟨g⁻¹ * z * g, ?_, ?_⟩
-    · refine (Subgroup.mem_centralizer_iff).mpr ?_
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      subst h
-      have hz' : (g * y * g⁻¹) * z = z * (g * y * g⁻¹) :=
-        (Subgroup.mem_centralizer_iff).mp hz (g * y * g⁻¹) (Set.mem_singleton _)
-      change y * (g⁻¹ * z * g) = (g⁻¹ * z * g) * y
-      calc y * (g⁻¹ * z * g) = g⁻¹ * ((g * y * g⁻¹) * z) * g := by group
-        _ = g⁻¹ * (z * (g * y * g⁻¹)) * g := by rw [hz']
-        _ = (g⁻¹ * z * g) * y := by group
-    · change g * (g⁻¹ * z * g) * g⁻¹ = z
-      group
 
 omit [Finite G] in
 private theorem qtwoDB13_layer_eq_of_derived_le {H D : Subgroup G}
@@ -388,8 +351,8 @@ theorem ggQTwoDUnit_J_comp (hcfg : GGQTwoDCfg p B Bs x L D J 𝒦 M e)
       Subgroup.centralizer ({(b' : G)} : Set G) ⊓
         Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-      qtwoDB13_map_centralizer_conj g (b' : G), hg_b',
-      qtwoDB13_map_centralizer_conj g x]
+      CFSG.map_centralizer_conj g (b' : G), hg_b',
+      CFSG.map_centralizer_conj g x]
   rw [← hmap]
   exact (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff
     (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective).mpr h1

@@ -9,7 +9,10 @@ public import CFSG.Monster.Schur.Final
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.Sporadic.Ly
 public import CFSG.Sporadic.Schreier.LyOuter
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.IndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -270,7 +273,7 @@ theorem noPerfectDoubleCover_of_odd_index {G : Type} [Group G] [Finite G] (H : S
       hNKsup
   have hD2 : D.index = 2 := by
     rw [hcompl.index_eq_card, Nat.card_zpowers, hordz]
-  have hcomm : commutator E ≤ D := commutator_le_of_index_eq_two hD2
+  have hcomm : commutator E ≤ D := Wreathed.BrauerWong.commutator_le_of_index_two hD2
   rw [Group.isPerfect_def.1 hE] at hcomm
   have hDtop : D = ⊤ := eq_top_iff.2 hcomm
   rw [hDtop, Subgroup.index_top] at hD2
@@ -351,7 +354,7 @@ theorem card_ker_le_two_of_hopf_multiplier {S : Type} [Group S] (hS : center S =
     exact this
   let e' : E ⧸ center E ≃* S :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientKerEquivOfSurjective η hη)
-  have hd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess (S := S) hE e'
+  have hd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := S) hE e'
   rw [hM, hc] at hd
   exact Nat.le_of_dvd (by norm_num) hd
 
@@ -435,7 +438,7 @@ theorem rowBound_Co1 :
     RowBound .Co1 :=
   rowBound_of_card_center_le_two rfl (by decide) fun L _ _ hq hZ hs => by
     obtain ⟨e⟩ := hs
-    obtain ⟨c₁, c₂, a₀, b₀, hF⟩ := co1_swapFacts_of_check co1_endCheck
+    obtain ⟨c₁, c₂, a₀, b₀, hF⟩ := co1_swapFacts_of_check Certificates.certificate15049
     have h₁ : CFSG.Monster.GMS.IsCo1TwoB co1E1 := isCo1TwoB_co1E1
     obtain ⟨hj₁, hj₂⟩ := isConj_klein hF.comm hF.c₁_swap hF.c₂_swap
     have h₃ : CFSG.Monster.GMS.IsCo1TwoB (co1E1 * co1E2) := isCo1TwoB_of_isConj h₁ hj₁
@@ -459,7 +462,7 @@ theorem noPerfectDoubleCover_of_equiv_Ly
   obtain ⟨e⟩ := hT
   have : Finite T := Finite.of_equiv _ e.symm.toEquiv
   have hcard : Nat.card T = 51765179004000000 := by
-    rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.Ly.card_Ly
+    rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.Ly.card_Ly'
   have h2 : 2 ∣ Nat.card T := by rw [hcard]; norm_num
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := T) 2 h2

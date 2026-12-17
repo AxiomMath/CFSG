@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeCThreeLeviNormal
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeGen
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -86,12 +87,6 @@ theorem oddNormal_commute_of_klein [Finite G] {Y N V : Subgroup G}
   intro g hg y hy
   exact ((Subgroup.mem_centralizer_iff.mp (hle hg)) y hy).symm
 
-theorem ringChar_ne_two_of_two_ne_zero' {F : Type} [Field F] (h : (2 : F) ≠ 0) :
-    ringChar F ≠ 2 := fun h2 => h (by
-  have := ringChar.Nat.cast_ringChar (R := F)
-  rw [h2] at this
-  simpa using this)
-
 end Generic
 
 section Frame
@@ -138,7 +133,7 @@ theorem node_facts (S : CSetupW p f 2 Ω K z) (Fr : Frame p f 2 Ω K z) {l i j :
         LeviModel.shortBlock_weyl_mul_longInv_one]
   · intro g hMg hcT hcz hog
     have hodd : ringChar (GaloisField p f) ≠ 2 :=
-      ringChar_ne_two_of_two_ne_zero' S.two_ne_zero
+      LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two S.two_ne_zero
     refine hl0 ▸ commute_longInv_of_centralizes_node hodd S.four_le ψ hψ ?_ ?_ ?_ ?_ hog
     · intro x
       rw [hrange, ← hMg]

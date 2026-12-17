@@ -25,7 +25,7 @@ theorem s15_Eleven_s_four (D : Data G) (h1217 : R1217 D) (h159 : R15_9 D) (hT8 :
   have hspan := s15_Glue3_wConjG_sSup D h1217 h.hyp151 hV hL g
   have hγΔ : ∀ E ∈ wConjG D.M V₀ V hV L g, rk ↥E = gamma15 D.M V₀ V hV L :=
     fun E hE => s15_Glue3_wConjG_rk D h.hyp151 hV hV1 g hE
-  have ht : v * v = 1 := s15_Eleven_sq hV hcfg.v_mem
+  have ht : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hV hcfg.v_mem
   have hperm : ∀ E ∈ wConjG D.M V₀ V hV L g, conjSubgroup E v ∈ wConjG D.M V₀ V hV L g :=
     fun E hE => s15_Glue3_wConjG_perm D hV hvg hE
   have hfix := s15_Support_eq_of_ncard_eq hY hind hspan hγΔ hγ ht hperm hcard

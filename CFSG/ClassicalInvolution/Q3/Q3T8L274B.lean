@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8C274Five
 public import CFSG.ClassicalInvolution.Q3.Q3T8E274B
 public import CFSG.ClassicalInvolution.Q3.Q3T7LayerT
 import CFSG.ClassicalInvolution.Asc77.AscT8MinProofEng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
 
 public section
 
@@ -25,24 +28,6 @@ open scoped commutatorElement
 section Coprime
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem exists_embedding_fin_five {α : Type*} (h : 8 ≤ Nat.card α) : Nonempty (Fin 5 ↪ α) :=
-  CFSG.ClassicalInvolution.Asc77.T8.exists_embedding_fin_five h
-
-theorem closure_pair_mul_comm {z b : G} (hzb : z * b = b * z) {u v : G}
-    (hu : u ∈ Subgroup.closure ({z, b} : Set G)) (hv : v ∈ Subgroup.closure ({z, b} : Set G)) :
-    u * v = v * u :=
-  CFSG.ClassicalInvolution.Asc77.T8.closure_pair_mul_comm hzb hu hv
-
-theorem closure_pair_sq {z b : G} (hz : z * z = 1) (hb : b * b = 1) (hzb : z * b = b * z)
-    {u : G} (hu : u ∈ Subgroup.closure ({z, b} : Set G)) : u ^ 2 = 1 :=
-  CFSG.ClassicalInvolution.Asc77.T8.closure_pair_sq hz hb hzb hu
-
-theorem four_le_natCard_closure_pair [Finite G] {z b : G} (hz : z * z = 1) (hz1 : z ≠ 1)
-    (hb1 : b ≠ 1) (hne : z ≠ b) :
-    4 ≤ Nat.card (Subgroup.closure ({z, b} : Set G)) := by
-  exact CFSG.ClassicalInvolution.Asc77.T8.four_le_natCard_closure_pairE hz hz1 hb1 hne
 
 end Coprime
 
@@ -85,8 +70,8 @@ theorem dConnected_layerFam3 {K₀ : Subgroup G} (hs : AscStand3 Ω K₀)
     DConnected (layerFam3 Ω x) := by
   classical
   have hΩ : HypOmegaGen Ω := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hs.hyp
-  have hc2 : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_sq hx
-  obtain ⟨e⟩ := exists_embedding_fin_five hcount
+  have hc2 : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_mul_self hx
+  obtain ⟨e⟩ := CFSG.ClassicalInvolution.Asc77.T8.exists_embedding_fin_five hcount
   have hdat : ∀ i, ∃ M z', XMem Ω x M ∧ IsSylow2In (e i).1 M ∧ IsUniqueInvolution M z' ∧
       z' ∈ (e i).1 := fun i =>
     exists_xMem_of_mem_RSet3 hΩ hnt (e i).2.1 (fun y hy => hcent _ (e i).2.1 (e i).2.2 y hy)
@@ -142,7 +127,7 @@ theorem oddCoreOf_exactLayer3_le_H274 {K J : Subgroup G} {S : Sylow 2 G} {R T W 
   have hM₂K : M₂ ≠ K := by
     intro h
     rw [h] at hX₂M₂
-    exact hRX₂ (eq_of_commutes_isSylow2In hRsyl hX₂M₂ hcomm).symm
+    exact hRX₂ (T8.eq_of_commutes_isSylow2InE hRsyl hX₂M₂ hcomm).symm
   have hM₂nbr : M₂ ∈ omegaNbr Ω K := ⟨hM₂.1, hM₂K, X₂, hX₂, hX₂M₂.1, hX₂N⟩
   have hznes : z ≠ z₂ := ne_of_mem_omegaNbr hs.noTwins hM₂nbr hs.hz hz₂
   have hHz : Subgroup.centralizer ({z} : Set G) ≤ H274 Ω K z :=
@@ -152,7 +137,7 @@ theorem oddCoreOf_exactLayer3_le_H274 {K J : Subgroup G} {S : Sylow 2 G} {R T W 
     (centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hM₂.1
       (noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM₂.1) hz₂).trans
       ((normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK
-        (mem_dComp_of_mem_omegaNbr hM₂nbr)).trans (sigmaNorm_le_H274 K z))
+        (T7A.mem_dComp_of_mem_omegaNbr hM₂nbr)).trans (sigmaNorm_le_H274 K z))
   have hHzz₂ : Subgroup.centralizer ({z * z₂} : Set G) ≤ H274 Ω K z :=
     centralizer_mul_le_H274 hM₂nbr hz₂
   have hRL : R ≤ exactCore3 x K :=
@@ -169,12 +154,12 @@ theorem oddCoreOf_exactLayer3_le_H274 {K J : Subgroup G} {S : Sylow 2 G} {R T W 
   refine CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le
     (E := Subgroup.closure ({z, z₂} : Set G))
     ⟨⟨fun a b => Subtype.ext (closure_pair_mul_comm hzz₂ a.2 b.2)⟩⟩
-    (fun w hw => closure_pair_sq hs.hz.sq hz₂.sq hzz₂ hw)
-    (four_le_natCard_closure_pair hs.hz.sq hs.hz.ne_one hz₂.ne_one hznes)
-    (fun w hw => mem_normalizer_oddCoreOf (hEY hw)) (odd_natCard_oddCoreOf _) ?_
+    (fun w hw => T8.closure_pair_sq hs.hz.sq hz₂.sq hzz₂ hw)
+    (T8.four_le_natCard_closure_pairE hs.hz.sq hs.hz.ne_one hz₂.ne_one hznes)
+    (fun w hw => mem_normalizer_oddCoreOf (hEY hw)) (Asc77.oddCoreOf_odd_natCard _) ?_
   intro e he he1
   refine inf_le_right.trans ?_
-  rcases mem_closure_pair_involutions hs.hz.sq hz₂.sq hzz₂ he with h | h | h | h
+  rcases mem_closure_pair_of_comm hs.hz.sq hz₂.sq hzz₂ he with h | h | h | h
   · exact absurd h he1
   · rw [h]
     exact hHz
@@ -208,7 +193,7 @@ theorem centralizer_le_H274_of_eight3 [IsSimpleGroup G] {K J : Subgroup G} {S : 
       fun r hr => (hRx r hr).symm⟩
   have hKt : K ∈ tqMembers3 Ω x := hKX.mem_tqMembers3 hΩ hx2
   have hL : LayerHyp Ω x := LayerHyp.of_stand3 hs3 hx2 ⟨K, hKt⟩
-  obtain ⟨e⟩ := exists_embedding_fin_five hcount
+  obtain ⟨e⟩ := CFSG.ClassicalInvolution.Asc77.T8.exists_embedding_fin_five hcount
   have h01 : (e 0).1 ≠ (e 1).1 := fun h => absurd (e.injective (Subtype.ext h)) (by decide)
   obtain ⟨X₂, hX₂Ω, hX₂S, hX₂R⟩ : ∃ X₂ : Subgroup G, X₂ ∈ RSet Ω ∧
       X₂ ≤ (S₂ : Subgroup G) ∧ X₂ ≠ R := by

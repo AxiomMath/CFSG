@@ -71,7 +71,7 @@ theorem Nbar_eq_N0bar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     (hN : Nbar S g t = zpowers t) : Nbar S g t = N0bar S g t := by
   refine le_antisymm ?_ N0bar_le_Nbar
   rw [hN, zpowers_le]
-  exact Lbar_inf_Nbar_le_N0bar ⟨ht, self_mem_Nbar H ht⟩
+  exact Lbar_inf_Nbar_le_N0bar ⟨ht, S5.mem_Nbar_self H ht⟩
 
 section Main
 
@@ -155,9 +155,9 @@ theorem conj_eq_of_mem_normalizer (h8 : 8 ≤ finrank (ZMod 2) (Vt S g t)) {k : 
 
 theorem strongClosed_of_omegaCase (h8 : 8 ≤ finrank (ZMod 2) (Vt S g t)) {x : S.O}
     (hx : x ∈ S.Mbar) (hxt : x * t * x⁻¹ ∈ S.Lbar g) : x * t * x⁻¹ = t := by
-  have hcomm : ∀ l ∈ S.Lbar g, t * l = l * t := fun l hl => Lbar_comm S H.conj_mem ht hl
+  have hcomm : ∀ l ∈ S.Lbar g, t * l = l * t := fun l hl => Setting.Lbar_comm S H.conj_mem ht hl
   have hcomm' : ∀ l ∈ S.Lbar g, x * t * x⁻¹ * l = l * (x * t * x⁻¹) := fun l hl =>
-    Lbar_comm S H.conj_mem hxt hl
+    Setting.Lbar_comm S H.conj_mem hxt hl
   obtain ⟨n, hnM, hnN, hn⟩ := S5.exists_mem_normalizer_conj H C hx hcomm hcomm'
   obtain ⟨k, rfl⟩ := MonoidHom.mem_range.mp hnM
   rw [hn]

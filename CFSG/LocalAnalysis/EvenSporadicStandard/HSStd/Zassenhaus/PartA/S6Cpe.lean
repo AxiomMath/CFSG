@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6G
 public import CFSG.Walter.Bender1970.S3.FStar
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_16
 public import CFSG.Open.FusionDefs
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -25,18 +27,18 @@ theorem s6_fitting_eq (P : Subgroup G) (hodd : Open.fusionOddCore ↥P = ⊥) :
     ext K
     simp [Nat.coprime_two_left]
   unfold CFSG.fittingSubgroupOf
-  rw [CFSG.Fitting_eq_pcore ↥P 2 hp, s6_pCoreOf_eq]
+  rw [CFSG.Fitting_eq_pcore ↥P 2 hp, Quasithin.S153M.pCoreTwo_pCoreOf_eq]
 
 theorem s6_perm_sq {X : Type*} [Finite X] (hX : Nat.card X ≤ 4) (σ : Equiv.Perm X) {x y : X}
     (hxy : x ≠ y) (hx : σ x = x) (hy : σ y = y) : σ * σ = 1 := by
   classical
   have := Fintype.ofFinite X
-  have hsub : σ.support ⊆ (Finset.univ.erase x).erase y := by
+  have hsub : σ.supportFinset ⊆ (Finset.univ.erase x).erase y := by
     intro z hz
-    rw [Equiv.Perm.mem_support] at hz
+    rw [Equiv.Perm.mem_supportFinset_iff] at hz
     simp only [Finset.mem_erase, Finset.mem_univ, and_true]
     exact ⟨fun h => hz (h ▸ hy), fun h => hz (h ▸ hx)⟩
-  have hcard : σ.support.card ≤ 2 := by
+  have hcard : σ.supportFinset.card ≤ 2 := by
     have h1 := Finset.card_le_card hsub
     have h2 : ((Finset.univ.erase x).erase y).card = Fintype.card X - 2 := by
       rw [Finset.card_erase_of_mem (by simpa using hxy.symm), Finset.card_erase_of_mem (by simp),
@@ -44,11 +46,11 @@ theorem s6_perm_sq {X : Type*} [Finite X] (hX : Nat.card X ≤ 4) (σ : Equiv.Pe
       omega
     have h3 : Fintype.card X ≤ 4 := by simpa [Nat.card_eq_fintype_card] using hX
     omega
-  have hne := Equiv.Perm.card_support_ne_one σ
-  have hcases : σ.support.card = 0 ∨ σ.support.card = 2 := by omega
+  have hne := Equiv.Perm.card_supportFinset_ne_one σ
+  have hcases : σ.supportFinset.card = 0 ∨ σ.supportFinset.card = 2 := by omega
   rcases hcases with h | h
-  · rw [Equiv.Perm.card_support_eq_zero.1 h, mul_one]
-  · obtain ⟨a, b, -, rfl⟩ := Equiv.Perm.card_support_eq_two.1 h
+  · rw [Equiv.Perm.card_supportFinset_eq_zero.1 h, mul_one]
+  · obtain ⟨a, b, -, rfl⟩ := Equiv.Perm.card_supportFinset_eq_two.1 h
     exact Equiv.swap_mul_self a b
 
 theorem s6_cpe (P : Subgroup G) (hodd : Open.fusionOddCore ↥P = ⊥) {u : G}

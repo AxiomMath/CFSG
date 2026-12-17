@@ -2,14 +2,19 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150SporCore
 public import Certificates.Certificate13511
-public import Certificates.Certificate13512
 public import Certificates.Certificate13513
-public import Certificates.Certificate13514
 import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCard
 import CFSG.RankThree.GF2n.Stroth80.Sec93OutSmall
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
 public import CFSG.Sporadic.Schreier.PairHSFaithful
 public import CFSG.Sporadic.Schreier.PairJ2CertBase
+import Certificates.Kernel.B3S3.HSFacts
+import Certificates.Kernel.B3S3.M24Facts
+public import Certificates.Data.B3Spor3.HS
+public meta import Certificates.Data.B3Spor3.HS
+public import Certificates.Data.B3Spor3.M24
+public meta import Certificates.Data.B3Spor3.M24
+import CFSG.Shared.Sporadic.SmallOddCore.HSAut
 
 public section
 
@@ -43,11 +48,11 @@ theorem k150s_m24 {J : Type} [Group J] (hJ : K150sTgt J) :
   intro S _ _ hs hna ⟨e⟩
   have := hs
   refine k150s_noCfg_of_subgroupModel (P := Blueprint.NativeSporadic.M24) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_le_two
       (CFSG.RankThree.GF2n.Stroth80.card_outer_le_two_m24 e)) ?_
   exact k150s_goodFor_of_check hJ m24S3Data rep_m24A rep_m24B
-    Certificates.certificate13512 (by decide +kernel)
+    CertificateChecks.KernelB3S3.M24.m24_ok (by decide +kernel)
 
 theorem k150s_m22 {J : Type} [Group J] (hJ : K150sTgt J) :
     RowOfK150 J (Spor .M22) := by
@@ -55,7 +60,7 @@ theorem k150s_m22 {J : Type} [Group J] (hJ : K150sTgt J) :
   intro S _ _ hs hna ⟨e⟩
   have := hs
   refine k150s_noCfg_of_subgroupModel (P := Blueprint.NativeSporadic.M22) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_le_two
       (CFSG.RankThree.GF2n.Stroth80.card_outer_le_two_m22 e)) ?_
   exact k150s_goodFor_of_check hJ m22S3Data rep_m22A rep_m22B
@@ -67,7 +72,7 @@ theorem k150s_m23 {J : Type} [Group J] (hJ : K150sTgt J) :
   intro S _ _ hs hna ⟨e⟩
   have := hs
   refine k150s_noCfg_of_subgroupModel (P := Blueprint.NativeSporadic.M23) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_le_two
       (CFSG.RankThree.GF2n.Stroth80.card_outer_le_two_m23 e)) ?_
   exact k150s_goodFor_of_check hJ m23S3Data rep_m23A rep_m23B
@@ -82,7 +87,7 @@ theorem k150s_j2 {J : Type} [Group J] (hJ : K150sTgt J) :
   have h := Certificates.certificate13513
   obtain ⟨hvA, hvB⟩ := check_valid h
   refine k150s_noCfg_of_subgroupModel (P := CFSG.Sporadic.Schreier.j2P)
-    (e.trans CFSG.Sporadic.Schreier.j2PermEquiv) (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (e.trans CFSG.Sporadic.Schreier.j2PermEquiv) (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e
       (RonanK429H.not_three_dvd_outer_of_le_two card_outer_J2)) ?_
   exact k150s_goodFor_of_check hJ j2S3Data (CFSG.RankThree.Native.rep_of_validA hvA)
@@ -94,10 +99,10 @@ theorem k150s_hs {J : Type} [Group J] (hJ : K150sTgt J) :
   intro S _ _ hs hna ⟨e⟩
   have := hs
   have : Finite (Blueprint.NativeSporadic.Carrier .HS) := Finite.of_equiv S e.toEquiv
-  have h := Certificates.certificate13514
+  have h := CertificateChecks.KernelB3S3.HS.hs_ok
   obtain ⟨hvA, hvB⟩ := check_valid h
   refine k150s_noCfg_of_subgroupModel (P := CFSG.Sporadic.Schreier.hsP)
-    (e.trans CFSG.Sporadic.Schreier.hsPermEquiv) (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (e.trans CFSG.Sporadic.Schreier.hsPermEquiv) (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e
       (RonanK429H.not_three_dvd_outer_of_le_two card_outer_HS)) ?_
   exact k150s_goodFor_of_check hJ hsS3Data (CFSG.RankThree.Native.rep_of_validA hvA)

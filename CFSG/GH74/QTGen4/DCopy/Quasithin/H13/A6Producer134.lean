@@ -37,7 +37,7 @@ theorem exists_setting134_F4 (h1332 : Stmt13_3_2_F4) [CFSG.GH74.QTGen4.Finite4 G
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
 
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le

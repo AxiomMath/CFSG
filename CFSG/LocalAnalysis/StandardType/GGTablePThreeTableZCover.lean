@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGTablePThreeTableZCentre
 import CFSG.LocalAnalysis.StandardType.GGTableBOutdiag
 import CFSG.LieType.Chevalley.TwistedE6RootGroupPerfect
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynExc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -36,24 +37,9 @@ private theorem tztc_map_ker_eq {H U : Type*} [Group H] [Group U] (κ : H →* U
     tztc_map_ker_le κ hker φ.symm (Subgroup.mem_map_of_mem φ.symm.toMonoidHom hx)
   exact Subgroup.mem_map.mpr ⟨φ.symm x, hmem, by simp⟩
 
-private theorem tztc_injective_on {H U : Type*} [Group H] [Group U] (κ : H →* U)
-    (J : Subgroup H) (h : J ⊓ κ.ker = ⊥) : Function.Injective (κ.subgroupMap J) := by
-  intro a b hab
-  have h1 : κ (a : H) = κ (b : H) := by
-    have := congrArg Subtype.val hab
-    simpa only [MonoidHom.subgroupMap_apply_coe] using this
-  have h2 : (a : H)⁻¹ * b ∈ κ.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, h1, inv_mul_cancel]
-  have h3 : (a : H)⁻¹ * b ∈ J := J.mul_mem (J.inv_mem a.2) b.2
-  have h4 : (a : H)⁻¹ * b = 1 := by
-    have hmem : (a : H)⁻¹ * b ∈ J ⊓ κ.ker := ⟨h3, h2⟩
-    rw [h] at hmem
-    exact Subgroup.mem_bot.mp hmem
-  exact Subtype.ext (inv_mul_eq_one.mp h4)
-
 private noncomputable def tztc_equivMap {H U : Type*} [Group H] [Group U] (κ : H →* U)
     (J : Subgroup H) (h : J ⊓ κ.ker = ⊥) : J ≃* J.map κ :=
-  MulEquiv.ofBijective (κ.subgroupMap J) ⟨tztc_injective_on κ J h, by
+  MulEquiv.ofBijective (κ.subgroupMap J) ⟨tzt_injective_on κ J h, by
     intro y
     obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
     exact ⟨⟨x, hx⟩, Subtype.ext (by simpa only [MonoidHom.subgroupMap_apply_coe] using hxy)⟩⟩

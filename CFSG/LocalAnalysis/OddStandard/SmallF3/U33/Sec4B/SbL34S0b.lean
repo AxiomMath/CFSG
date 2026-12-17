@@ -14,10 +14,6 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 section Model
 
-theorem ut3_comm {R : Type} [CommRing R] (x y : UT3 R) :
-    x * y * x⁻¹ * y⁻¹ = ⟨0, 0, x.a * y.b - y.a * x.b⟩ := by
-  ext <;> simp only [UT3.mul_def, UT3.inv_def] <;> ring
-
 theorem ut3_central_ab {x : UT3 F4} (hx : ∀ y : UT3 F4, x * y = y * x) : x.a = 0 ∧ x.b = 0 := by
   have h1 := congrArg UT3.c (hx ⟨1, 0, 0⟩)
   have h2 := congrArg UT3.c (hx ⟨0, 1, 0⟩)
@@ -66,14 +62,14 @@ theorem ut3_exists_comm {a : UT3 F4} (ha : ∃ w : UT3 F4, a * w ≠ w * a) {c :
   by_cases haa : a.a = 0
   · have hab : a.b ≠ 0 := by tauto
     refine ⟨⟨-(c.c / a.b), 0, 0⟩, ?_⟩
-    rw [ut3_comm]
+    rw [L26.comm_UT3]
     ext
     · simp [hca]
     · simp [hcb]
     · simp [haa]
       field_simp [hab]
   · refine ⟨⟨0, c.c / a.a, 0⟩, ?_⟩
-    rw [ut3_comm]
+    rw [L26.comm_UT3]
     ext
     · simp [hca]
     · simp [hcb]

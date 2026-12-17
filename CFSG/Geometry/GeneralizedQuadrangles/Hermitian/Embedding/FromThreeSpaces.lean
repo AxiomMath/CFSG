@@ -188,7 +188,7 @@ theorem exists_isProjGQ {c : Γ.Coloring (Fin 2)} {q : ℕ} (hΓ : IsThasQuadran
           change S = ⊤
           by_contra hspan
           have hSlt : S < ⊤ := lt_of_le_of_ne le_top hspan
-          obtain ⟨v, -, hvS⟩ := IsConcreteLE.exists_of_lt hSlt
+          obtain ⟨v, -, hvS⟩ := exists_mem_notMem_of_lt hSlt
           obtain ⟨H, hHdim, hSH, -⟩ :=
             CFSG.LocalAnalysis.ComponentInitial.ProjectiveGeometry.exists_hyperplane_of_notMem
               (W := S) (v := v) hvS

@@ -68,6 +68,6 @@ theorem e8_levi_E7_recognition
     (U.equivMapOfInjective _ (adjointGroup .E8 K).subtype_injective).trans
       (MulEquiv.subgroupCongr (map_subtype_iSup_rankOne e8E7Node))
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
 
 end CFSG.ComponentClassification.CatLeafProof

@@ -4,6 +4,17 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142Abs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoCriterion
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -16,35 +27,6 @@ open Timmesfeld.Co1Leaf (normVecs kerBasis)
 section Center
 
 variable {H : Type*} [Group H]
-
-theorem eq_one_of_mul_mem_center (hperf : commutator H = ⊤) (φ : MulAut H)
-    (h : ∀ x : H, x⁻¹ * φ x ∈ Subgroup.center H) : φ = 1 := by
-  let f : H →* Subgroup.center H :=
-    { toFun := fun x => ⟨x⁻¹ * φ x, h x⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        have hc : (y⁻¹ * φ y) * x⁻¹ = x⁻¹ * (y⁻¹ * φ y) :=
-          ((Subgroup.mem_center_iff.1 (h y)) x⁻¹).symm
-        simp only [Subgroup.coe_mul, mul_inv_rev, map_mul]
-        calc y⁻¹ * x⁻¹ * (φ x * φ y) = y⁻¹ * (x⁻¹ * φ x) * φ y := by group
-          _ = (x⁻¹ * φ x) * (y⁻¹ * φ y) := by
-            have hx : (x⁻¹ * φ x) * y⁻¹ = y⁻¹ * (x⁻¹ * φ x) :=
-              ((Subgroup.mem_center_iff.1 (h x)) y⁻¹).symm
-            calc y⁻¹ * (x⁻¹ * φ x) * φ y = (x⁻¹ * φ x) * y⁻¹ * φ y := by rw [hx]
-              _ = (x⁻¹ * φ x) * (y⁻¹ * φ y) := by group }
-  have hker : commutator H ≤ f.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
-    exact Subtype.ext (Subgroup.mem_center_iff.1 (f b).2 (f a))
-  refine MulEquiv.ext fun x => ?_
-  have hx : x ∈ f.ker := hker (hperf ▸ Subgroup.mem_top x)
-  rw [MonoidHom.mem_ker] at hx
-  have h1 : x⁻¹ * φ x = 1 := congrArg Subtype.val hx
-  rw [MulAut.one_apply]
-  calc φ x = x * (x⁻¹ * φ x) := by group
-    _ = x := by rw [h1, mul_one]
 
 variable (H) in
 @[expose] noncomputable def autQuotCenter : MulAut H →* MulAut (H ⧸ Subgroup.center H) where
@@ -64,7 +46,7 @@ theorem autQuotCenter_mk (φ : MulAut H) (x : H) :
 
 theorem eq_one_of_autQuotCenter_eq_one (hperf : commutator H = ⊤) {φ : MulAut H}
     (h : autQuotCenter H φ = 1) : φ = 1 := by
-  refine eq_one_of_mul_mem_center hperf φ fun x => ?_
+  refine AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hperf φ fun x => ?_
   have h1 := congrArg (fun ψ : MulAut (H ⧸ Subgroup.center H) => ψ (QuotientGroup.mk x)) h
   simp only [autQuotCenter_mk, MulAut.one_apply] at h1
   exact (QuotientGroup.eq.1 h1.symm)
@@ -97,17 +79,6 @@ theorem conjAutOfNormalizes_apply (R A : Subgroup X) (hA : ∀ a ∈ A, ∀ r �
 
 end Conj
 
-theorem card_mulAut_alternatingGroup_five_k :
-    Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-      (by norm_num))), Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem card_alternatingGroup_five_k : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem dvd_three_of_dvd_pow_of_dvd_120 {d m : ℕ} (h1 : d ∣ 3 ^ m) (h2 : d ∣ 120) : d ∣ 3 := by
   obtain ⟨j, hj, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 h1
   rcases j with _ | _ | j
@@ -120,11 +91,6 @@ theorem dvd_three_of_dvd_pow_of_dvd_120 {d m : ℕ} (h1 : d ∣ 3 ^ m) (h2 : d �
 section Exponent
 
 variable {X : Type*} [Group X]
-
-theorem exists_orderOf_five_alternatingGroup_five :
-    ∃ g : alternatingGroup (Fin 5), orderOf g = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact exists_prime_orderOf_dvd_card' 5 (by rw [card_alternatingGroup_five_k]; norm_num)
 
 theorem false_of_pow_eighteen {K : Type*} [Group K]
     (hA5 : Nonempty ((K ⧸ Subgroup.center K) ≃* alternatingGroup (Fin 5))) (f : K →* X)
@@ -160,7 +126,7 @@ theorem relIndex_centralizer_dvd_three {A' R : Subgroup X} [Finite A'] {m : ℕ}
     (MulAut.congr e).toMonoidHom.comp ((autQuotCenter ↥R).comp (conjAutOfNormalizes R A' hnorm))
   have hrange : Nat.card ψ.range ∣ 3 := by
     refine dvd_three_of_dvd_pow_of_dvd_120 (m := m) ((Subgroup.card_range_dvd ψ).trans hA') ?_
-    rw [← card_mulAut_alternatingGroup_five_k]
+    rw [← RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five]
     exact Subgroup.card_subgroup_dvd_card _
   have hker : (A' ⊓ Subgroup.centralizer (R : Set X)).subgroupOf A' = ψ.ker := by
     ext a
@@ -210,18 +176,6 @@ theorem mem_map_conj_iff_k {K : Subgroup X} {g x : X} :
     change g * (g⁻¹ * x * g) * g⁻¹ = x
     group
 
-theorem map_conj_eq_self_of_mem_k {C : Subgroup X} {c : X} (hc : c ∈ C) :
-    C.map (MulAut.conj c : X →* X) = C := by
-  ext x
-  rw [mem_map_conj_iff_k]
-  constructor
-  · intro h
-    have e : x = c * (c⁻¹ * x * c) * c⁻¹ := by group
-    rw [e]
-    exact C.mul_mem (C.mul_mem hc h) (C.inv_mem hc)
-  · intro h
-    exact C.mul_mem (C.mul_mem (C.inv_mem hc) h) hc
-
 theorem isComponentOf_map_conj_of_mem_k {K C : Subgroup X} (hK : CFSG.Open.IsComponentOf K C)
     {c : X} (hc : c ∈ C) : CFSG.Open.IsComponentOf (K.map (MulAut.conj c : X →* X)) C := by
   have h := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (MulAut.conj c) hK
@@ -252,33 +206,6 @@ theorem mem_normalizer_of_map_conj_eq_k {K : Subgroup X} {g h : X}
     rw [e, mem_map_conj_iff_k] at h1
     have e3 : h⁻¹ * (g * (g⁻¹ * h * n * (g⁻¹ * h)⁻¹) * g⁻¹) * h = n := by group
     rwa [e3] at h1
-
-theorem mem_normalizer_of_map_conj_eq_self_k {K : Subgroup X} {g : X}
-    (e : K.map (MulAut.conj g : X →* X) = K) : g ∈ Subgroup.normalizer (K : Set X) := by
-  have e' : K.map (MulAut.conj (1 : X) : X →* X) = K.map (MulAut.conj g : X →* X) := by
-    rw [e]
-    ext x
-    rw [mem_map_conj_iff_k]
-    simp
-  simpa using mem_normalizer_of_map_conj_eq_k e'
-
-theorem mem_normalizer_of_forall_commute {N : Subgroup X} {a : X}
-    (h : ∀ n ∈ N, a * n = n * a) : a ∈ Subgroup.normalizer (N : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    have e : a * n * a⁻¹ = n := by rw [h n hn]; group
-    rw [e]
-    exact hn
-  · intro hn
-    have h1 : a * (a * n * a⁻¹) = (a * n * a⁻¹) * a := h _ hn
-    have e : a * n * a⁻¹ = n := by
-      calc a * n * a⁻¹ = a⁻¹ * (a * (a * n * a⁻¹)) := by group
-        _ = a⁻¹ * ((a * n * a⁻¹) * a) := by rw [h1]
-        _ = n := by group
-    rw [← e]
-    exact hn
 
 theorem relIndex_sup_zpowers_eq_three {N : Subgroup X} {a : X} (ha3 : a ^ 3 = 1) (haN : a ∉ N)
     (hnorm : Subgroup.zpowers a ≤ Subgroup.normalizer (N : Set X)) :
@@ -318,7 +245,7 @@ theorem card_eq_sixty_mul_card_center {H : Type*} [Group H]
     Nat.card H = 60 * Nat.card (Subgroup.center H) := by
   obtain ⟨e⟩ := hA5
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H),
-    Nat.card_congr e.toEquiv, card_alternatingGroup_five_k]
+    Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
 
 theorem sixty_pow_dvd_of_pairwise_commute {ι : Type*} [Fintype ι] [DecidableEq ι]
     (H : ι → Subgroup X) [∀ i, Finite (H i)]
@@ -433,16 +360,13 @@ section Arith
 
 variable {X : Type*} [Group X]
 
-theorem pow_mod_three_of_pow_three_k {x : X} (hx : x ^ 3 = 1) (u : ℕ) : x ^ u = x ^ (u % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod u 3, pow_add, pow_mul, hx, one_pow, one_mul]
-
 theorem eq_sq_sq_of_pow_three_k {x : X} (hx : x ^ 3 = 1) : x = (x ^ 2) ^ 2 := by
   rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ, hx, one_mul]
 
 theorem mod_three_eq_zero_of_mem {A₀ : Subgroup X} {a b : X} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
     (haA : a ∉ A₀) (hbA : b ∉ A₀ ⊔ Subgroup.zpowers a) {u w : ℕ}
     (h : a ^ u * b ^ w ∈ A₀) : u % 3 = 0 ∧ w % 3 = 0 := by
-  rw [pow_mod_three_of_pow_three_k ha3 u, pow_mod_three_of_pow_three_k hb3 w] at h
+  rw [pow_mod_three ha3 u, pow_mod_three hb3 w] at h
   have hu3 : u % 3 < 3 := Nat.mod_lt _ (by norm_num)
   have hw3 : w % 3 < 3 := Nat.mod_lt _ (by norm_num)
   have hzp : ∀ k : ℕ, (a ^ k)⁻¹ ∈ A₀ ⊔ Subgroup.zpowers a := fun k =>
@@ -628,9 +552,9 @@ theorem false_of_torus_comp (hcomm : ∀ i j, Commute (d i) (d j)) (hpow : ∀ i
       rw [sup_comm]
       exact le_antisymm (sup_le hA₀A (Subgroup.zpowers_le.2 haA)) hA1
     have hnA₀ : Subgroup.zpowers a ≤ Subgroup.normalizer (A₀ : Set X) := Subgroup.zpowers_le.2
-      (mem_normalizer_of_forall_commute fun n hn => hAcomm a haA n (hA₀A hn))
+      (mem_normalizer_of_commutes fun n hn => hAcomm a haA n (hA₀A hn))
     have hnB₀ : Subgroup.zpowers a ≤ Subgroup.normalizer (B₀ : Set X) := Subgroup.zpowers_le.2
-      (mem_normalizer_of_forall_commute fun n hn => hAcomm a haA n (hA₀A (hB₀A₀ hn)))
+      (mem_normalizer_of_commutes fun n hn => hAcomm a haA n (hA₀A (hB₀A₀ hn)))
     have h3A : A₀.relIndex A = 3 := by
       rw [← hAeq]
       exact relIndex_sup_zpowers_eq_three ha3 haA₀ hnA₀
@@ -761,7 +685,7 @@ theorem pow_six_eq_one_of_twFix (F : ModGL τ L →* ModGL τ L) {α : Fin τ.ra
         (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 1) A)))
     {g : ModGL τ L} (hgF : F g = g) (hgL : g ∈ rootSpan τ L {α, -α}) : g ^ 6 = 1 := by
   have hspan : rootSpan τ L {α, -α} = (rootSL2 τ L α).range := by
-    rw [range_rootSL2_of_isRoot hα, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSpan, iSup_insert, iSup_singleton]
   obtain ⟨A, rfl⟩ : g ∈ (rootSL2 τ L α).range := hspan ▸ hgL
   have hAfix : conjSL (RankThree.Classical.swapGL * diagUnitOne μ)
       (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 1) A) = A :=
@@ -964,20 +888,6 @@ section Transport
 
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
-theorem fixSubgroup_congr_k {S T : Type*} [Group S] [Group T] (e : S ≃* T) (β : MulAut S) :
-    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* T) := by
-  ext x
-  rw [mem_fixSubgroup]
-  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
-  rw [mem_fixSubgroup]
-  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
-  exact e.eq_symm_apply.symm
-
-theorem congr_conj_k {S T : Type*} [Group S] [Group T] (e : S ≃* T) (t : S) :
-    MulAut.congr e (MulAut.conj t) = MulAut.conj (e t) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem fixSubgroup_conj_eq_subgroupOf {G : Type*} [Group G] {M : Subgroup G} (y : M) :
     fixSubgroup (MulAut.conj y) = (Subgroup.centralizer ({(y : G)} : Set G)).subgroupOf M := by
   ext z
@@ -994,14 +904,6 @@ theorem fixSubgroup_conj_eq_subgroupOf {G : Type*} [Group G] {M : Subgroup G} (y
     simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
     rw [← h]
     group
-
-theorem nonempty_a5_map {S T : Type*} [Group S] [Group T] (e : S ≃* T) {J : Subgroup S}
-    (hA5 : Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* alternatingGroup (Fin 5))) :
-    Nonempty ((↥(J.map (e : S →* T)) ⧸ Subgroup.center ↥(J.map (e : S →* T))) ≃*
-      alternatingGroup (Fin 5)) := by
-  obtain ⟨f⟩ := hA5
-  exact ⟨(QuotientGroup.congr _ _ (J.equivMapOfInjective (e : S →* T) e.injective)
-    (Subgroup.map_center_eq _)).symm.trans f⟩
 
 end Transport
 
@@ -1055,9 +957,9 @@ theorem false_of_inner_twModel (hw₀ : ∀ u : Fin τ.rank → ℤ, w₀ • u 
   have hG : ∀ y, dV (τ := τ) ω y ∈ M := fun y =>
     h3 _ (dV_mem_twModel htorL hw₀ hω3 y) (dV_pow_three hω3 y)
   have hJ' := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map θ hJ
-  rw [← fixSubgroup_congr_k, congr_conj_k, fixSubgroup_conj_eq_subgroupOf, hθt] at hJ'
+  rw [← fixSubgroup_congr_k, congr_conj_eq, fixSubgroup_conj_eq_subgroupOf, hθt] at hJ'
   refine false_of_comp_twModel hw₀ htorL hMW hω hG hcert h5 (t := dV ω x) (fun y => ?_) hJ'
-    (nonempty_a5_map θ hA5)
+    (a5Center_map θ hA5)
   rw [← dV_add hω3, ← dV_add hω3, add_comm]
 
 end InnerTwModel
@@ -1127,7 +1029,7 @@ theorem noA5Comp_inner_F4_two
   exact false_of_inner_twModel CFSG.HardMathSupport.Timmesfeld.CrossChar.f4Neg_smul htorL
     (M := W) le_rfl
     (fun u hu m hm => mul_mem (mul_mem hu hm) (inv_mem hu)) (fun g hg _ => hg) hω
-    (fun s hs hs3 => exists_conj_dV_twModel (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (fun s hs hs3 => exists_conj_dV_twModel (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_F4)
       CFSG.HardMathSupport.Timmesfeld.CrossChar.f4Neg_smul hLang hω hs hs3)
     Certificates.certificate13666.1 (by rw [hcard]; exact not_dvd_ordF4_two) e ht₀ hJ hA5
@@ -1169,7 +1071,7 @@ theorem noA5Comp_inner_E8_two
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E8, hK]
   exact false_of_inner_twModel e8Neg_smul rootDiagUnit_mem_torusGroup_E8 hMW
     (fun u hu m hm => hWM (mul_mem (mul_mem hu (hMW hm)) (inv_mem hu))) (fun g hg _ => hWM hg) hω
-    (fun s hs hs3 => exists_conj_dV_twModel (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (fun s hs hs3 => exists_conj_dV_twModel (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_E8) e8Neg_smul hLang hω hs hs3)
     Certificates.certificate13666.2.2.1 (by rw [hcard]; exact not_dvd_ordE8_two)
     (langModelEquiv Tag.E8 K (AlgebraicClosure K) g0) ht₀ hJ hA5
@@ -1232,7 +1134,7 @@ theorem noA5Comp_inner_E7_two
     rw [← Nat.card_congr (e7ModelEquiv K (AlgebraicClosure K) g0).toEquiv,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E7, hK]
   exact false_of_inner_twModel e7Neg_smul rootDiagUnit_mem_torusGroup_E7 hMW hnorm h3 hω
-    (fun s hs hs3 => exists_conj_dV_twModel (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (fun s hs hs3 => exists_conj_dV_twModel (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_E7) e7Neg_smul hLang hω hs hs3)
     Certificates.certificate13666.2.1 (by rw [hcard]; exact not_dvd_ordE7_two)
     (e7ModelEquiv K (AlgebraicClosure K) g0) ht₀ hJ hA5
@@ -1317,7 +1219,7 @@ theorem false_of_comp_twE6Two
     (twE6Two_dV_e6InnerVec_mem_commutator hω3) subLin_e6InnerVec_injective
     (fun fl hfl => famData_of_famOKW hω (hlenL _) (hltL _) (hhyp fl hfl))
     (famData0_of_famOK0W hω (hlenL _) (hltL _) hstd0) h5
-    (fun y => by rw [← dV_add hω3, ← dV_add hω3, add_comm]) hJ' (nonempty_a5_map ψ hA5)
+    (fun y => by rw [← dV_add hω3, ← dV_add hω3, add_comm]) hJ' (a5Center_map ψ hA5)
 
 end TwE6Model
 

@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartOne.KE.SigmaPerX
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -47,7 +48,7 @@ theorem triD4Line_exists_trialityTorusHom_baseChange
     (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   have hσ3 : σ ^ 3 = 1 := by
     ext c
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     change σ (σ (σ c)) = c
     rw [iterate_three_eq_pow (n := n) (⇑σ) hσ c, ← hK]
     exact hcard c
@@ -92,7 +93,7 @@ theorem triD4Line_exists_trialityTorusHom_baseChange
     rw [hσ, hFr, map_pow]
   have hbc : baseChangeGL (algebraMap K L) (rootDiagUnit TwistTag.D4.tag cu) =
       rootDiagUnit TwistTag.D4.tag c := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     exact hcu i

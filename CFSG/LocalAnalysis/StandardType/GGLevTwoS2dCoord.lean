@@ -12,11 +12,8 @@ open CFSG.LieType.Universal.Spin
 open scoped Matrix
 
 theorem levTwoS2d_root_eq (n : ℕ) : (LevTwoType.D n).root = cartanD n := by
-  change (CartanMatrix.D n)ᵀ = cartanD n
-  rw [cartanD_eq]
-  ext i j
-  simp only [Matrix.transpose_apply, CartanMatrix.D, Matrix.of_apply]
-  split_ifs <;> omega
+  change ((CartanMatrix.D n).submatrix Fin.rev Fin.rev)ᵀ = cartanD n
+  rw [cartanD_eq, Matrix.transpose_submatrix, (CartanMatrix.D_isSymm n).eq]
 
 theorem levTwoS2d_isRt_iff (n : ℕ) (hn : n ≠ 1) (v : Fin n → ℤ) :
     IsRt (isFiniteType_cartanD n) v ↔

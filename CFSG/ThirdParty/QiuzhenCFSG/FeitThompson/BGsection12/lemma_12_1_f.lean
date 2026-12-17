@@ -32,7 +32,7 @@ public theorem CFSG.lemma_12_1_f
     exact hE3E hx.1
   let C : Subgroup E := (subgroupCentralizerIn E₃ E).subgroupOf E
   have hCcard : Nat.card C = Nat.card (subgroupCentralizerIn E₃ E) :=
-    natCard_subgroupOf_eq _ _ hCent_le_E
+    CFSG.rankThree_card_subgroupOf_eq _ _ hCent_le_E
   have hC_le_E3sub : C ≤ E₃.subgroupOf E := by
     intro x hx
     exact hx.1
@@ -53,11 +53,11 @@ public theorem CFSG.lemma_12_1_f
     have hCcard_sub : Nat.card C ∣ Nat.card (E₃.subgroupOf E) :=
       Subgroup.card_dvd_of_le hC_le_E3sub
     have hE3sub_card : Nat.card (E₃.subgroupOf E) = Nat.card E₃ :=
-      natCard_subgroupOf_eq _ _ hE3E
+      CFSG.rankThree_card_subgroupOf_eq _ _ hE3E
     exact hpC.trans (by simpa [hE3sub_card] using hCcard_sub)
   have hpτ3 : p ∈ section12Tau3Primes M :=
     hHallE3.p_in_pi_of_p_dvd_card p
-      (by simpa [natCard_subgroupOf_eq _ _ hE3E] using hpE3)
+      (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE3E] using hpE3)
   let Q : Sylow p.val C := Classical.choice (Sylow.nonempty (p := p.val) (G := C))
   have hQ_ne_bot : (Q : Subgroup C) ≠ ⊥ :=
     Sylow.ne_bot_of_dvd_card (G := C) Q (by simpa using hpC)

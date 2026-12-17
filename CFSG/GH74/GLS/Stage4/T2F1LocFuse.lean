@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2F1LocH90
 public import CFSG.GH74.GLS.Stage4.T2F1LocCoh
 public import CFSG.GH74.GLS.Stage4.T2F1LocDich
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem h90_of_coord [Finite F] {φ : SL2 F →* G} (hφ : Function.Injective φ
     rfl
   rw [hf', ← map_inv, ← map_mul]
   congr 1
-  rw [t2A_sl2D_inv, sl2D_mul]
+  rw [SP.Local.sl2D_inv', sl2D_mul]
   congr 1
   apply Units.ext
   have hσy : σ y' ≠ 0 := (map_ne_zero σ).2 hy0
@@ -116,11 +117,11 @@ theorem exists_fusion_elt {G : Type} [Group G] [Finite G] {N : T2N3 G} {u : G} (
   have hfH : ∀ x ∈ N.H, f * x * f⁻¹ ∈ N.H := fun x hx =>
     (Subgroup.mem_normalizer_iff.1 (hF5.F_normH hf) x).1 hx
   have hfK₁ : ∀ x ∈ N.K₁, f * x * f⁻¹ ∈ N.K₁ := by
-    have := conj_mem_sup (hF5.F_normX₁ f hf) (hF5.F_normX₁' f hf)
+    have := keyRR_fwd (hF5.F_normX₁ f hf) (hF5.F_normX₁' f hf)
     rw [← hLoc.K₁_eq] at this
     exact this
   have hfK₂ : ∀ x ∈ N.K₂, f * x * f⁻¹ ∈ N.K₂ := by
-    have := conj_mem_sup (hF5.F_normX₂ f hf) (hF5.F_normX₂' f hf)
+    have := keyRR_fwd (hF5.F_normX₂ f hf) (hF5.F_normX₂' f hf)
     rw [← hLoc.K₂_eq] at this
     exact this
   have hz₁ : (N.H ⊓ N.K₁) ⊓ (N.H ⊓ N.K₂) ≤ Subgroup.zpowers N.z := fun x hx =>

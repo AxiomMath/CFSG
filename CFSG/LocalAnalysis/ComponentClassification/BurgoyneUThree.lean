@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUElem
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -12,7 +13,7 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd compInd_mul_apply mul_compInd_apply
   compInd_apply pairBlk PairDiag pairDiag_mul pairBlk_mul pairBlk_one pairBlk_pow pairDiag_pow
-  pairDiag_of_commute tr2 sq_fin_two)
+  pairDiag_of_commute tr2)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 

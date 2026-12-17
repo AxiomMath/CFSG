@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalL3Three
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Eight
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -62,7 +65,7 @@ theorem card_yamadaR₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay
   have hR₃ := (h.yamada_5_17_2 d (h.normalizerHyp_of_layerHyp d hlay) (h.yamada_5_6_1 d hlay)
     (h.yamada_5_6_2 d hlay) (h.yamada_5_9_1 d hlay) (h.yamada_5_9_2 d hlay)
     (h.yamada_5_9_3 d hlay) (h.yamada_5_10_1 d hlay) (h.yamada_5_10_2 d hlay)).2
-  have h1 := card_sup_mul_card_inf_eq_D4 (h.S_le_normalizer_yamadaL₃ d)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (h.S_le_normalizer_yamadaL₃ d)
   rw [← hR₃, h.yamadaL₃_inf_S_map d hlay, Subgroup.card_subtype, Subgroup.card_subtype,
     d.card_M, d.card_S, h.card_yamadaL₃ d hlay] at h1
   refine Nat.eq_of_mul_eq_mul_right (m := (2 ^ f) ^ 11) (by positivity) ?_
@@ -79,8 +82,8 @@ theorem card_yamadaR₃_inf_yamadaC₅ (h : Setup G L f t) (d : TrialityD4Data L
   have hSR₃ : d.S.map L.subtype ≤ yamadaR₃ d t := hR₃ ▸ le_sup_right
   have hSC : d.S.map L.subtype ≤ normalizer (yamadaC₅ d t : Set G) :=
     (h.S_le_normalizer_yamadaC₁ d).trans (le_normalizer_yamadaC₅ d t)
-  have h1 := card_sup_mul_card_inf_eq_D4 hSC
-  have h2 := card_sup_mul_card_inf_eq_D4 (hR₃R₅.trans (h.yamadaR₅_le_normalizer_yamadaC₅ d))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSC
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hR₃R₅.trans (h.yamadaR₅_le_normalizer_yamadaC₅ d))
   have hsup : yamadaC₅ d t ⊔ yamadaR₃ d t = yamadaC₅ d t ⊔ d.S.map L.subtype :=
     le_antisymm (sup_le le_sup_left hR₃R₅) (sup_le_sup_left hSR₃ _)
   rw [hsup, inf_comm, h.card_yamadaR₃ d hlay] at h2
@@ -175,7 +178,7 @@ theorem commutator_yamadaR₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
       rw [← h.yamadaL₂_inf_yamadaC₅ d hlay]
       exact Subgroup.mem_inf.2 ⟨hxL₂, hxC₅⟩
     have htF₂ : t ∈ normalizer (yamadaF₂ d t : Set G) :=
-      mem_normalizer_sup (h.t_mem_normalizer_map_D1 d.F) (h.t_mem_normalizer_yamadaY₂_D1 d)
+      conj_sup_mem (h.t_mem_normalizer_map_D1 d.F) (h.t_mem_normalizer_yamadaY₂_D1 d)
     rw [h.mem_sup_zpowers_iff_of_normalizer htF₂] at hxF
     rcases hxF with hxF | hxF
     · exact hxF
@@ -200,7 +203,7 @@ theorem yamadaL₃_inf_yamadaC₅ (h : Setup G L f t) (d : TrialityD4Data L (2 ^
       centralizer_le (yamadaV₁_le_yamadaY₂ d) (Subgroup.mem_inf.1 hx).2⟩, hxC⟩⟩
   have htL₃ : t ∈ yamadaL₃ d t := by
     rw [h.yamadaL₃_eq_sup d hlay]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have htM₃ : t ∈ normalizer (yamadaM₃ d t : Set G) :=
     mem_normalizer_inf_D4 (le_normalizer htL₃)
       (mem_normalizer_centralizer_D4 (h.t_mem_normalizer_yamadaY₂_D1 d))
@@ -211,11 +214,11 @@ theorem yamadaL₃_inf_yamadaC₅ (h : Setup G L f t) (d : TrialityD4Data L (2 ^
   obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.1 hx
   rw [h.yamadaL₃_eq_sup d hlay, h.mem_sup_zpowers_iff_of_normalizer htM₃] at hxL
   rcases hxL with hxM | hxM
-  · exact mem_sup_left (hM₃F₃ x hxM hxC)
+  · exact Subgroup.mem_sup_left (hM₃F₃ x hxM hxC)
   · have h1 := hM₃F₃ _ hxM (mul_mem htC₅ hxC)
     have e : x = t * (t * x) := by rw [← mul_assoc, h.t_mul_t, one_mul]
     rw [e]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left h1)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left h1)
 
 end Derived
 
@@ -239,7 +242,7 @@ theorem yamadaW₃_inf_centralizer_le (h : Setup G L f t) (d : TrialityD4Data L 
   rcases hx' with hxM | hxM
   · obtain ⟨m, hm, rfl⟩ := hxM
     refine ⟨m, d.mem_W_of_mem_M_of_commute hm fun w hw => Subtype.ext ?_, rfl⟩
-    exact (mem_centralizer_iff.1 hxC _ (mem_sup_left ⟨w, hw, rfl⟩)).symm
+    exact (mem_centralizer_iff.1 hxC _ (Subgroup.mem_sup_left ⟨w, hw, rfl⟩)).symm
   · exfalso
     apply t_not_mem_centralizer_yamadaY₂ d h592
     have h1 : t * x ∈ centralizer (yamadaY₂ d t : Set G) :=
@@ -253,11 +256,11 @@ theorem mem_normalizer_sup_zpowers_D3 (h : Setup G L f t) {A : Subgroup G} {g : 
   mem_normalizer_fintype fun z hz => by
     rw [SetLike.mem_coe, h.mem_sup_zpowers_iff_of_normalizer htA] at hz
     rcases hz with hz | hz
-    · exact mem_sup_left ((mem_normalizer_iff.1 hgA z).1 hz)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgA z).1 hz)
     · rw [show g * z * g⁻¹ = (g * t * g⁻¹) * (g * (t * z) * g⁻¹) by
         rw [show g * t * g⁻¹ * (g * (t * z) * g⁻¹) = g * (t * t) * z * g⁻¹ by group, h.t_mul_t,
           mul_one]]
-      exact mul_mem hgt (mem_sup_left ((mem_normalizer_iff.1 hgA _).1 hz))
+      exact mul_mem hgt (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgA _).1 hz))
 
 theorem yamada_5_22_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay : h.LayerHyp d) :
     normalizer ((yamadaW₃ d t ⊔ zpowers t : Subgroup G) : Set G) =
@@ -279,7 +282,7 @@ theorem yamada_5_22_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
   have hWW₃ : d.W.map L.subtype ≤ yamadaW₃ d t := le_sup_left.trans hW₂W₃
   have htL₃ : t ∈ yamadaL₃ d t := by
     rw [h.yamadaL₃_eq_sup d hlay]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have htW₃ : t ∈ normalizer (yamadaW₃ d t : Set G) :=
     h.yamadaL₃_le_normalizer_yamadaW₃ d hlay htL₃
   have htW₃' : t ∉ yamadaW₃ d t := fun ht =>
@@ -299,7 +302,7 @@ theorem yamada_5_22_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
       set H := (yamadaW₃ d t).map (MulAut.conj g).toMonoidHom with hH
       have hHK : H ≤ yamadaW₃ d t ⊔ zpowers t := by
         rintro _ ⟨w, hw, rfl⟩
-        exact (mem_normalizer_iff.1 hg w).1 (mem_sup_left hw)
+        exact (mem_normalizer_iff.1 hg w).1 (Subgroup.mem_sup_left hw)
       have hHle : ¬ H ≤ yamadaW₃ d t := fun hle =>
         hne (mem_normalizer_fintype fun w hw => hle ⟨w, hw, rfl⟩)
       obtain ⟨y, hyH, hyW⟩ := Set.not_subset.1 hHle
@@ -330,7 +333,7 @@ theorem yamada_5_22_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
         rw [h.card_sup_zpowers_of_not_mem htW₃ htW₃', h521.2.2]
       have hHN : H ≤ normalizer (yamadaW₃ d t : Set G) := hHK.trans
         (sup_le le_normalizer ((zpowers_le).2 htW₃))
-      have h1 := card_sup_mul_card_inf_eq_D4 hHN
+      have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hHN
       have h2 : Nat.card (yamadaW₃ d t ⊔ H : Subgroup G) ≤ 2 * (2 ^ f) ^ 10 :=
         hK ▸ Subgroup.card_le_of_le (sup_le le_sup_left hHK)
       have h3 : Nat.card (yamadaW₃ d t ⊓ H : Subgroup G) ≤ (2 ^ f) ^ 5 := by
@@ -354,7 +357,7 @@ theorem yamada_5_22_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
           _ < (2 ^ f) ^ 10 * (2 ^ f) ^ 10 := Nat.mul_lt_mul_of_pos_right h5 (by positivity)
       exact absurd h4 (not_le.2 h6)
     have hgt : g * t * g⁻¹ ∈ yamadaW₃ d t ⊔ zpowers t :=
-      (mem_normalizer_iff.1 hg t).1 (mem_sup_right (mem_zpowers t))
+      (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right (mem_zpowers t))
     have hgt' : t * (g * t * g⁻¹) ∈ yamadaW₃ d t := by
       rw [h.mem_sup_zpowers_iff_of_normalizer htW₃] at hgt
       refine hgt.resolve_left fun h1 => htW₃' ?_
@@ -396,7 +399,7 @@ theorem yamada_5_22_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
     refine h.mem_normalizer_sup_zpowers_D3 (h.t_mem_normalizer_map_D1 d.W) hgW ?_
     have e : g * t * g⁻¹ = t * (t * (g * t * g⁻¹)) := by rw [← mul_assoc, h.t_mul_t, one_mul]
     rw [e]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left htW)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left htW)
   ·
     have hgL₂ : g ∈ normalizer (yamadaL₂ d t : Set G) := by
       rw [h5171.1]
@@ -406,7 +409,7 @@ theorem yamada_5_22_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
         (mem_normalizer_centralizer_D4 ((h.normalizer_yamadaV₂_le d h562 h592).1
           (h.normalizer_yamadaL₂_le d h591 h592 hgL₂)))
     refine h.mem_normalizer_sup_zpowers_D3 htW₃ hgW₃ ?_
-    have := (mem_normalizer_iff.1 hg t).1 (mem_sup_right (mem_zpowers t))
+    have := (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right (mem_zpowers t))
     exact (sup_le_sup_right hWW₃ _) this
 
 end Normalizer

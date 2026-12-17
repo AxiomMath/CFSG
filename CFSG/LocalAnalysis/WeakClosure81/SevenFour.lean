@@ -97,12 +97,12 @@ theorem inf_centralizer_iSub_eq_inf_iSub {V H E U : Subgroup G}
       rw [show k * (k⁻¹ * a * k) * k⁻¹ = a by group]
       exact haU
     have hU2 : IsPGroup 2 U :=
-      CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
-        (isElemAbelian_of_mem_omegaSet hV hU)
+      G92.isPGroup_two_of_elem
+        (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU)
     have hU'2 : IsPGroup 2 (conjSubgroup U k) :=
       hU2.map (MulAut.conj k⁻¹).toMonoidHom
     have ha2 : a * a = 1 := by
-      have := (isElemAbelian_of_mem_omegaSet hV hU).2 a haU
+      have := (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU).2 a haU
       simpa [pow_two] using this
     have hUne : conjSubgroup U k ≠ U := by
       intro heq
@@ -247,7 +247,7 @@ theorem seven_four {V H E : Subgroup G}
     isNilpotent_kSub_inf_centralizer_iSub hV hTI hE hEH hEnorm hOmH
   have hdecomp : (⊤ : Subgroup ↥C) ≤
       CFSG.pCore 2 ↥C ⊔ CFSG.pPrimeCore 2 ↥C :=
-    CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥C) (p := 2) hCnil
+    GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := ↥C) (p := 2) hCnil
   have hmap : C ≤
       (CFSG.pCore 2 ↥C).map C.subtype ⊔ (CFSG.pPrimeCore 2 ↥C).map C.subtype := by
     have h := Subgroup.map_mono (f := C.subtype) hdecomp
@@ -261,7 +261,7 @@ theorem seven_four {V H E : Subgroup G}
     have : (CFSG.pCore 2 ↥C).Characteristic :=
       CFSG.LieType.BorelTits.pCore_characteristic 2
     rw [CFSG.openPCoreOf_eq_map_pCore]
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 ↥C)
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 ↥C)
   refine hmap.trans (sup_le_sup ?_ ?_)
   · rw [← CFSG.openPCoreOf_eq_map_pCore 2 C]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -271,7 +271,7 @@ theorem seven_four {V H E : Subgroup G}
   · have : (CFSG.pPrimeCore 2 ↥C).Characteristic := CFSG.pPrimeCore_characteristic
     have hcharP : Subgroup.normalizer (C : Set G) ≤
         Subgroup.normalizer ((CFSG.pPrimeCore 2 ↥C).map C.subtype : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pPrimeCore 2 ↥C)
     have hPnorm : (((CFSG.pPrimeCore 2 ↥C).map C.subtype).subgroupOf
         (kSub V H E)).Normal :=

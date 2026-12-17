@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
 public import CFSG.GH74.GLS.IVK.Lifted.TwoCoverRank
 public import CFSG.Sporadic.Recognition.ONMultiplierCert
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317A
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -41,7 +42,7 @@ private theorem center_eq_bot_of_l316 {X : Type} [Group X] [Finite X] (hX : IsQu
   have hcongr : (X ⧸ center X) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) F :=
     eS.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm
   have hcardX : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (X ⧸ center X)) = 3 := by
-    rw [CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr hcongr]
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr hcongr]
     exact hcardM
   have hodd : Odd (Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (X ⧸ center X))) := by
     rw [hcardX]

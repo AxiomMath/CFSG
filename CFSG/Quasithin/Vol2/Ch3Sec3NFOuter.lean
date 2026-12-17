@@ -4,6 +4,14 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3NFStmt
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313B
 public import CFSG.Quasithin.Background.C124L2MP
 public import CFSG.Quasithin.Background.E2TwoProofY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,14 +22,6 @@ open CFSG.Quasithin.H13.Ch3Sec3
 open CFSG.QuasithinUnique.Vol2Native (A37ForSQTKCat A38ForSQTKCat)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_pCoreOf_le {H₀ K : Subgroup G} (hK : K ≤ H₀) :
-    K ⊓ pCoreOf 2 H₀ ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (fun l hl => ?_)
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_inf_right
-  exact ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hl)
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hK hl))
 
 theorem exists_outer_modO2 {H₀ K T : Subgroup G} (hTH₀ : T ≤ H₀) (hKH₀ : K ≤ H₀)
     (hout : ¬ InducesInnerOn (T ⊓ Subgroup.normalizer (K : Set G)) K) :
@@ -53,27 +53,7 @@ theorem exists_outer_modO2 {H₀ K T : Subgroup G} (hTH₀ : T ≤ H₀) (hKH₀
       rw [heq, mul_inv_cancel]
     have h2 : (⟨w, hwH⟩ : ↥H₀) ∈ CFSG.pCore 2 ↥H₀ := (QuotientGroup.eq_one_iff _).mp h1
     have h3 : w ∈ pCoreOf 2 H₀ := (Lem3328.mem_pCore_iff (⟨w, hwH⟩ : ↥H₀)).mp h2
-    exact inf_pCoreOf_le hKH₀ ⟨hwK, h3⟩
-
-theorem conj_mem_normalizer_map {Q : Type} [Group Q] {A : Subgroup Q} {s : Q} (g : Q)
-    (hs : s ∈ Subgroup.normalizer (A : Set Q)) :
-    g * s * g⁻¹ ∈
-      Subgroup.normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup Q) : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨s * x * s⁻¹, (Subgroup.mem_normalizer_iff.mp hs x).mp hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  · rintro ⟨x, hx, hxe⟩
-    refine ⟨s⁻¹ * x * s, (Subgroup.mem_normalizer_iff''.mp hs x).mp hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hxe ⊢
-    have : z = (g * s * g⁻¹)⁻¹ * (g * x * g⁻¹) * (g * s * g⁻¹) := by
-      rw [hxe]
-      group
-    rw [this]
-    group
+    exact C24Pf.inf_pCoreOf_le hKH₀ ⟨hwK, h3⟩
 
 theorem outer_conj {Q : Type} [Group Q] {A : Subgroup Q} {s : Q} (g : Q)
     (hs : ∀ a ∈ A, ∃ x ∈ A, s * x * s⁻¹ ≠ a * x * a⁻¹) :
@@ -88,14 +68,6 @@ theorem outer_conj {Q : Type} [Group Q] {A : Subgroup Q} {s : Q} (g : Q)
       _ = g * a * g⁻¹ * (g * x * g⁻¹) * (g * a * g⁻¹)⁻¹ := heq
       _ = g * (a * x * a⁻¹) * g⁻¹ := by group
   exact mul_left_cancel (mul_right_cancel h1)
-
-theorem normalizer_sup_of_le_normalizer {Q : Type} [Group Q] {A S B : Subgroup Q}
-    (hBA : B ≤ Subgroup.normalizer (A : Set Q)) (hBS : B ≤ Subgroup.normalizer (S : Set Q)) :
-    B ≤ Subgroup.normalizer ((A ⊔ S : Subgroup Q) : Set Q) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hBA hb),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hBS hb)]
 
 theorem not_two_dvd_card_of_odd {Q : Type} [Group Q] [Finite Q] (B : Subgroup Q)
     (hBodd : ∀ x ∈ B, Odd (orderOf x)) : ¬ 2 ∣ Nat.card B := by
@@ -116,9 +88,9 @@ theorem isSylowTwoOf_sup_sup_of_odd {Q : Type} [Group Q] [Finite Q] {A S B : Sub
   have hAS_X : A ⊔ S ≤ A ⊔ S ⊔ B := le_sup_left
   have hS_X : S ≤ A ⊔ S ⊔ B := le_trans hSAS hAS_X
   have hSylAS : IsSylowTwoOf S (A ⊔ S) :=
-    CFSG.Quasithin.C124.L2.isSylowTwoOf_sup_of_normalizing hSN hS2 hSA
+    S151S4.sylow_sup_of_normalizes hSN hS2 hSA
   have hAS_rel : ¬ 2 ∣ (A ⊔ S).relIndex (A ⊔ S ⊔ B) := by
-    have hcard := CFSG.Quasithin.C126.A5.card_sup_mul_card_inf_of_le_normalizer hBAS
+    have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hBAS
     have h1 := Subgroup.relIndex_mul_card (A ⊔ S) (A ⊔ S ⊔ B)
     rw [inf_eq_left.2 hAS_X] at h1
     have hpos : 0 < Nat.card ↥(A ⊔ S) := Nat.card_pos
@@ -154,7 +126,7 @@ theorem centralizes_of_outer {Q : Type} [Group Q] [Finite Q] (hFact : FactAutL2p
   have hAN : A ≤ Subgroup.normalizer (A : Set Q) := Subgroup.le_normalizer
   have hXN : A ⊔ S ⊔ B ≤ Subgroup.normalizer (A : Set Q) := sup_le (sup_le hAN hSN) hBA
   have hSylX : IsSylowTwoOf S (A ⊔ S ⊔ B) :=
-    isSylowTwoOf_sup_sup_of_odd hSN hS2 hSA (normalizer_sup_of_le_normalizer hBA hBS)
+    isSylowTwoOf_sup_sup_of_odd hSN hS2 hSA (le_normalizer_sup_of hBA hBS)
       (not_two_dvd_card_of_odd B hBodd)
   have hA_X : A ≤ A ⊔ S ⊔ B := le_trans le_sup_left le_sup_left
   have hS_X : S ≤ A ⊔ S ⊔ B := le_trans le_sup_right le_sup_left
@@ -166,7 +138,7 @@ theorem centralizes_of_outer {Q : Type} [Group Q] [Finite Q] (hFact : FactAutL2p
     fun x a => rfl
   set Saut : Subgroup (MulAut ↥A) := (S.subgroupOf (A ⊔ S ⊔ B)).map ψ
   have hSyl : IsSylowTwoOf Saut ψ.range :=
-    CFSG.Quasithin.E2P.isSylowTwoOf_map_hom hSylX ψ
+    AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hSylX ψ
   have hInn : (MulAut.conj : ↥A →* MulAut ↥A).range ≤ ψ.range := by
     rintro g ⟨a, rfl⟩
     refine MonoidHom.mem_range.mpr ⟨⟨a.1, hA_X a.2⟩, ?_⟩
@@ -284,13 +256,13 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
     have h1 : K.map (MulAut.conj t).toMonoidHom ∈ cComp H₀ := map_conj_mem_cComp hK htH
     have h2 : modO2Image H₀ (K.map (MulAut.conj t).toMonoidHom) = modO2Image H₀ K := by
       refine (modO2Image_conj (H := H₀) (L := K) ⟨t, htH⟩).trans ?_
-      refine A38.map_conj_eq_iff.mpr ?_
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ?_
       rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
       exact Subgroup.mem_top _
-    exact A38.map_conj_eq_iff.mp (modO2Image_injOn H₀ h1 hK h2)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn H₀ h1 hK h2)
   set Ab' := Ab.map (MulAut.conj tb).toMonoidHom with hAb'
-  have hAb'c : Ab' ∈ cComp (⊤ : Subgroup _) := C2A3Orbits.conj_mem_cComp_top hAbc tb
-  have hne : Ab ≠ Ab' := fun h1 => htbn (A38.map_conj_eq_iff.mp h1.symm)
+  have hAb'c : Ab' ∈ cComp (⊤ : Subgroup _) := C22Pf.map_conj_mem_cComp hAbc tb
+  have hne : Ab ≠ Ab' := fun h1 => htbn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1.symm)
   have hcomm' : ∀ a ∈ Ab, ∀ b ∈ Ab', a * b = b * a := by
     intro a ha b hb
     have h1 : Ab ≤ Subgroup.centralizer (Ab' : Set _) :=
@@ -315,7 +287,7 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
     (Subgroup.equivMapOfInjective Ab (MulAut.conj tb).toMonoidHom
       (MulAut.conj tb).injective).symm.trans eA
   have hAN : Ab ≤ Subgroup.normalizer ((Ab ⊔ Ab' : Subgroup _) : Set _) := fun a ha =>
-    Lem3313B.mem_normalizer_sup (Subgroup.le_normalizer ha) (Subgroup.centralizer_le_normalizer _
+    i183_mem_normalizer_sup (Subgroup.le_normalizer ha) (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun b hb => (hcomm' a ha b hb).symm))
   have hTbAT : IsSylowTwoOf Tb (Ab ⊔ Tb) := ⟨le_sup_right, hTb.2.1, fun h2 => hTb.2.2
     (h2.trans (by
@@ -325,9 +297,9 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
   have hS0 : IsSylowTwoOf (Tb ⊓ (Ab ⊔ Ab')) (Ab ⊔ Ab') :=
     A4.isSylowTwoOf_inf_normal hTbAT (by rw [hsupT]; exact le_sup_left) (sup_le hAN hTbN)
   have hAAN : Ab ⊔ Ab' ≤ Subgroup.normalizer (Ab : Set _) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_of_comm hcomm')
+    sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm')
   have hAAN' : Ab ⊔ Ab' ≤ Subgroup.normalizer (Ab' : Set _) :=
-    sup_le (le_normalizer_of_comm (fun a ha b hb => (hcomm' b hb a ha).symm))
+    sup_le (le_normalizer_of_elementwise_commute (fun a ha b hb => (hcomm' b hb a ha).symm))
       Subgroup.le_normalizer
   have hS : IsSylowTwoOf (Tb ⊓ Ab) Ab := by
     have h1 := A4.isSylowTwoOf_inf_normal hS0 le_sup_left hAAN
@@ -357,7 +329,7 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
     · rintro _ ⟨k, hk, rfl⟩
       exact mem_conjClosure (show t₀ ∈ T from ht₀T) hk
   have hKKb : modO2Image H₀ (K ⊔ K') = Ab ⊔ Ab' := by
-    rw [img_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
+    rw [L32A.R727.modO2Image_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
   set Yb := modO2Image H₀ (oTwoUpper H) with hYb
   set Pb := modO2Image H₀ P3 with hPb
   set Db := modO2Image H₀ D with hDb
@@ -365,8 +337,8 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
     hTH.trans (le_normalizer_oTwoUpper H)
   have hYbA : Yb ≤ Ab ⊔ Ab' := by
     rw [← hKKb]
-    exact img_mono (hYK.trans hKK.le)
-  have hPbY : Pb ≤ Yb := img_mono hP3.1
+    exact L32A.modO2Image_mono (hYK.trans hKK.le)
+  have hPbY : Pb ≤ Yb := L32A.modO2Image_mono hP3.1
   have hPb9 : Nat.card Pb = 9 := by
     rw [← hP3card]
     have hinj : Function.Injective (π.comp (P3.subgroupOf H₀).subtype) := by
@@ -423,7 +395,7 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
           ((Subgroup.normalizer (X : Set (↥H₀ ⧸ CFSG.pCore 2 ↥H₀)) :
             Subgroup (↥H₀ ⧸ CFSG.pCore 2 ↥H₀)) : Set (↥H₀ ⧸ CFSG.pCore 2 ↥H₀)) :=
         Subgroup.le_normalizer (hX hd)
-      exact ChiefCount.mem_normalizer_inf (hDT hd) hdN
+      exact mem_normalizer_inf_of_mem (hDT hd) hdN
     have hSA : ∀ (X : Subgroup (↥H₀ ⧸ CFSG.pCore 2 ↥H₀)),
         IsSylowTwoOf (Tb ⊓ X) X →
         IsSylowTwoOf ((Tb ⊓ Subgroup.normalizer (X : Set _)) ⊓ X) X := by
@@ -437,7 +409,7 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
     have hs' : ∃ s' ∈ Tb ⊓ Subgroup.normalizer (Ab' : Set _),
         ∀ a ∈ Ab', ∃ x ∈ Ab', s' * x * s'⁻¹ ≠ a * x * a⁻¹ :=
       ⟨tb * s * tb⁻¹, ⟨Tb.mul_mem (Tb.mul_mem hTbmem hsT) (Tb.inv_mem hTbmem),
-        conj_mem_normalizer_map tb hsN⟩, outer_conj tb hs⟩
+        k2_mem_normalizer_map_conj tb hsN⟩, outer_conj tb hs⟩
     have hcentA' : ∀ d ∈ Db, ∀ a ∈ Ab', d * a * d⁻¹ = a :=
       centralizes_of_outer hFact hq hq3 hq8 hAL2' inf_le_right hTb.2.1.to_inf_left (hSA Ab' hS')
         hs' hDA' (hNN Ab' hDA') hDodd
@@ -485,7 +457,7 @@ theorem obl3_3_13D12NF_outer_of (h37 : A37ForSQTKCat)
     refine le_antisymm ?_ ?_
     · rw [oTwoUpper, Subgroup.closure_le]
       rintro x ⟨hx, ho⟩
-      exact CZCore.mem_of_odd hTY hT2 (hRYT hx) ho
+      exact Vol2.Ch10.SecD.mem_of_odd_of_mem_sup hTY hT2 (hRYT hx) ho
     · have h1 : oTwoUpper H = oTwoUpper (oTwoUpper H) := hXi.1
       rw [h1]
       exact oTwoUpper_mono hYR

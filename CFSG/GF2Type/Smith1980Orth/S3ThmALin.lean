@@ -4,6 +4,12 @@ public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.LargeExtraspecial.FS77Orth
 import CFSG.LargeExtraspecial.S14SMKDeltaLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -19,11 +25,6 @@ open CFSG.ClassicalGroups.Orthogonal (eichler)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-private theorem polar_apply_of_isometry {c : V ≃ₗ[ZMod 2] V} (hc : ∀ v, Q (c v) = Q v)
-    (u v : V) : polar Q (c u) (c v) = polar Q u v :=
-  TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup
-    (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr hc) u v
-
 private theorem mem_orthogonal_iff' {P : Submodule (ZMod 2) V} {x : V} :
     x ∈ LinearMap.BilinForm.orthogonal Q.polarBilin P ↔ ∀ n ∈ P, polar Q n x = 0 :=
   LinearMap.BilinForm.mem_orthogonal_iff
@@ -34,10 +35,10 @@ theorem eichler_mul_comm_of_mem {u : V ≃ₗ[ZMod 2] V} (hu : ∀ v, Q (u v) = 
   have hue : u e = e := mem_fixSpace.mp (commSpace_le_fixSpace huu he)
   have huf : u f = f := mem_fixSpace.mp hf
   have h1 : ∀ x, polar Q (u x) e = polar Q x e := fun x => by
-    have h := polar_apply_of_isometry hu x e
+    have h := polar_map_YL hu x e
     rwa [hue] at h
   have h2 : ∀ x, polar Q (u x) f = polar Q x f := fun x => by
-    have h := polar_apply_of_isometry hu x f
+    have h := polar_map_YL hu x f
     rwa [huf] at h
   refine LinearEquiv.ext fun x => ?_
   rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_apply_zmod2 hqe hef,
@@ -55,14 +56,14 @@ private theorem comp_sub_eq_zero {P : Submodule (ZMod 2) V} {e : V}
     · exact sub_eq_zero.mp h
     · exfalso
       have h0 : c₂ e = 0 := by
-        rw [eq_add_of_sub_eq h, vec_add_self]
+        rw [eq_add_of_sub_eq h, f2_add_self]
       have h1 := h₂ e
       rw [h0, map_zero, hqe] at h1
       exact zero_ne_one h1
   have ha : c₂ v - v ∈ LinearMap.BilinForm.orthogonal Q.polarBilin P :=
     S14.SMK.sub_mem_orthogonal (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr h₂) hP₂ v
   have hae : polar Q (c₂ v - v) e = 0 := by
-    have h := polar_apply_of_isometry h₂ v e
+    have h := polar_map_YL h₂ v e
     rw [hc₂e] at h
     rw [QuadraticMap.polar_sub_left, h, sub_self]
   rcases mem_span_singleton_iff.mp (hN₁ _ ha) with h | h
@@ -189,14 +190,14 @@ theorem exists_singular_fixed_of_invariant (hQ : Q.polarBilin.Nondegenerate)
   ·
     have hvP' : v ∉ LinearMap.BilinForm.orthogonal Q.polarBilin
         (LinearMap.BilinForm.orthogonal Q.polarBilin (commSpace u)) := by
-      rwa [LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q)]
+      rwa [LinearMap.BilinForm.orthogonal_orthogonal hQ (omegaA2_isRefl Q)]
     obtain ⟨f, hf, hvf⟩ : ∃ f ∈ LinearMap.BilinForm.orthogonal Q.polarBilin (commSpace u),
         polar Q f v ≠ 0 := by
       by_contra! hcon
       exact hvP' (mem_orthogonal_iff'.mpr hcon)
     have hvf1 : polar Q v f = 1 := by
       rw [polar_comm]
-      exact zmod2_eq_one_of_ne_zero hvf
+      exact zmod_two_eq_one hvf
     obtain ⟨e, he, he0⟩ : ∃ e ∈ commSpace u, e ≠ 0 := by
       refine Submodule.exists_mem_ne_zero_of_ne_bot fun h => ?_
       rw [h, finrank_bot] at hP2
@@ -219,7 +220,7 @@ theorem exists_singular_fixed_of_invariant (hQ : Q.polarBilin.Nondegenerate)
       exact hvperp (mem_orthogonal_iff'.mpr hcon)
     have hve1 : polar Q v e = 1 := by
       rw [polar_comm]
-      exact zmod2_eq_one_of_ne_zero hve
+      exact zmod_two_eq_one hve
     have he0 : e ≠ 0 := by
       rintro rfl
       rw [polar_zero_left] at hve
@@ -278,8 +279,8 @@ theorem card_le_of_commSpace_eq (hQ : Q.polarBilin.Nondegenerate)
       · have hperp : ξ + ξ₁ ∈ P := by
           rw [hmemP]
           intro n hn
-          rw [polar_add_right, ← hcon ξ hξ n hn, ← hcon ξ₁ hξ₁ n hn, zmod2_add_self]
-        have hξeq : ξ = (ξ + ξ₁) + ξ₁ := by rw [add_assoc, vec_add_self, add_zero]
+          rw [polar_add_right, ← hcon ξ hξ n hn, ← hcon ξ₁ hξ₁ n hn, Quasithin.G11.g12_add_self]
+        have hξeq : ξ = (ξ + ξ₁) + ξ₁ := by rw [add_assoc, f2_add_self, add_zero]
         rw [hξeq]
         exact Submodule.add_mem_sup hperp (Submodule.mem_span_singleton_self ξ₁)
     have h := Submodule.finrank_sup_span_singleton hξ₁

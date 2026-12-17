@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusMainX
+import CFSG.Shared.LocalAnalysis.OddStandard.AltStdSmall4Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem mem_V0_of_two_pow (c : Config G L Q n θ z) {s : G}
       rhoC c ⟨s, hsC⟩ * (e : Perm (Fin n)) = e * rhoC c ⟨s, hsC⟩ := by
     intro e he
     have heE : ((θ.symm e : L) : G) ∈ E θ c.hn8 := mem_E_of_mem_eBar θ c.hn8 he
-    have heC : ((θ.symm e : L) : G) ∈ centralizer ({z} : Set G) := L_le_cent c (θ.symm e).2
+    have heC : ((θ.symm e : L) : G) ∈ centralizer ({z} : Set G) := G2.L_le_centralizer_z c (θ.symm e).2
     have h1 : (⟨s, hsC⟩ : centralizer ({z} : Set G)) * ⟨_, heC⟩ = ⟨_, heC⟩ * ⟨s, hsC⟩ :=
       Subtype.ext (mem_centralizer_iff.1 hsE _ heE).symm
     have h2 := congrArg (rhoC c) h1
@@ -34,7 +35,7 @@ theorem mem_V0_of_two_pow (c : Config G L Q n θ z) {s : G}
     · exact Or.inl h9
   obtain ⟨e, he, hσe⟩ := exists_eBar_eq_of_comm c.hn8 c.small hcomm hk' hev
   have heE : ((θ.symm e : L) : G) ∈ E θ c.hn8 := mem_E_of_mem_eBar θ c.hn8 he
-  have heC : ((θ.symm e : L) : G) ∈ centralizer ({z} : Set G) := L_le_cent c (θ.symm e).2
+  have heC : ((θ.symm e : L) : G) ∈ centralizer ({z} : Set G) := G2.L_le_centralizer_z c (θ.symm e).2
   have hker : (⟨s, hsC⟩ : centralizer ({z} : Set G)) * (⟨_, heC⟩)⁻¹ ∈ (rhoC c).ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, rhoC_symm, hσe, mul_inv_cancel]
   have hK : s * ((θ.symm e : L) : G)⁻¹ ∈ centralizer (L : Set G) := (mem_ker_rhoC_iff c _).1 hker
@@ -43,7 +44,7 @@ theorem mem_V0_of_two_pow (c : Config G L Q n θ z) {s : G}
     Commute.inv_right (mem_centralizer_iff.1 hsE _ heE).symm
   have he2 : ((θ.symm e : L) : G) ^ 2 = 1 := by
     rw [sq]
-    exact mul_self_of_mem_V0 c (mem_sup_left heE)
+    exact mul_self_of_mem_V0 c (Subgroup.mem_sup_left heE)
   have hpow : (s * ((θ.symm e : L) : G)⁻¹) ^ 2 ^ (k + 1) = 1 := by
     rw [hse.mul_pow]
     have h1 : s ^ 2 ^ (k + 1) = 1 := by rw [pow_succ, pow_mul, hk, one_pow]
@@ -53,7 +54,7 @@ theorem mem_V0_of_two_pow (c : Config G L Q n θ z) {s : G}
   have hz := mem_zpowers_of_two_pow c.ot.cyc c.ot.card ⟨hK, hC⟩ hpow
   have : s = (s * ((θ.symm e : L) : G)⁻¹) * ((θ.symm e : L) : G) := by group
   rw [this]
-  exact mul_mem (mem_sup_right hz) (mem_sup_left heE)
+  exact mul_mem (Subgroup.mem_sup_right hz) (Subgroup.mem_sup_left heE)
 
 section LemmaC
 
@@ -84,9 +85,9 @@ theorem IsHStar.mem_xSub_of_comm (hH : IsHStar c H Nbar) (htr : ∀ v : Fin 8, t
       _ = x * ((x⁻¹ * v * x) * t) * x⁻¹ := by rw [h1]
       _ = v * (x * t * x⁻¹) := by group
   have hsC : x * t * x⁻¹ ∈ centralizer ({z} : Set G) :=
-    mem_centralizer_singleton_iff.2 (hsV z (mem_sup_right (mem_zpowers z)))
+    mem_centralizer_singleton_iff.2 (hsV z (Subgroup.mem_sup_right (mem_zpowers z)))
   have hsE : x * t * x⁻¹ ∈ centralizer (E θ c.hn8 : Set G) :=
-    mem_centralizer_iff.2 fun e he => (hsV e (mem_sup_left he)).symm
+    mem_centralizer_iff.2 fun e he => (hsV e (Subgroup.mem_sup_left he)).symm
   have hsk : (x * t * x⁻¹) ^ 2 ^ k = 1 := by rw [conj_pow, htk]; group
   exact ⟨mem_vOne_iff.2 (mem_V0_of_two_pow c hsC hsE hsk), htH⟩
 

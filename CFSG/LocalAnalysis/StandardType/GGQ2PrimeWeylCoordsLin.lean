@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeAReflOverCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem typeA_fix_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type*}
     (hbraid : ∀ i j : Fin (n + 1), i.val + 1 = j.val → s i * s j * s i = s j * s i * s j) :
     ∀ v : V, (∀ i, s i v = v) → v = 0 := by
   classical
-  have : NeZero (2 : ZMod p) := ⟨zmod_two_ne_zero hp2⟩
+  have : NeZero (2 : ZMod p) := ⟨two_ne_zero_of_ne_two hp2⟩
   have : FiniteDimensional (ZMod p) V := Module.Finite.of_finite
   choose h f hf hrepr using hrefl
   have hrepr' : ∀ i, s i = reflection (hf i) := fun i => LinearEquiv.ext fun v => by
@@ -47,12 +48,12 @@ theorem typeA_fix_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type*}
     rcases hfar2 with hcell | hcell
     · have hc := hcomm2 i j hcell
       have hind := linearIndependent_of_commute (hf i) (hf j) (hne2 i j hij) hc
-      exact reflection_cross_eq_zero_of_commute (hf j) (hf i)
+      exact StandardType.cross_eq_zero_of_commute (hf j) (hf i)
         (LinearIndependent.pair_symm_iff.mp hind.1)
         (NeZero.ne 2) hc.symm
     · have hc := hcomm2 j i hcell
       have hind := linearIndependent_of_commute (hf j) (hf i) (hne2 j i hij.symm) hc
-      exact reflection_cross_eq_zero_of_commute (hf j) (hf i) hind.1 (NeZero.ne 2) hc
+      exact StandardType.cross_eq_zero_of_commute (hf j) (hf i) hind.1 (NeZero.ne 2) hc
   have hcross : ∀ i : Fin n, f i.castSucc (h i.succ) * f i.succ (h i.castSucc) = 1 := by
     intro i
     have hbraid_rt := hbraid2 i.castSucc i.succ (by rw [Fin.val_castSucc, Fin.val_succ])

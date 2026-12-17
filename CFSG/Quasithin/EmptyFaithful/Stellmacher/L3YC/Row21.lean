@@ -80,7 +80,7 @@ theorem row21_false_of_a36
     fun h => hx₂nL (mem_normalizer_of_mk_mem hSyl hSL hperf hLH hx₂H h)
   have hpc : pCoreOf 2 H ≠ ⊥ := by
     rw [hH]
-    exact Stellmacher.CD.L3YC.pCoreOf_centralizer_ne_bot hc₀1 hc₀2
+    exact H13.L32A.pCoreOf_centralizer_ne_bot hc₀1 hc₀2
   have hSQ := sqtkHyp_quotient_of_pCoreOf_ne_bot hQ hs hnab hpc
   have hA := h36 _ hSQ (modO2Image H L₁) (modO2Image_mem_cComp hL₁)
   obtain ⟨hnat, hFO⟩ := Row21.natural_of_strong hA hrow.1 hrow.2.2.1

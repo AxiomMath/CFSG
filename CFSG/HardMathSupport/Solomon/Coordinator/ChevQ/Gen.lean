@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Indices
 public import CFSG.HardMathSupport.Solomon.Coordinator.I27_1Fam
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LieType.Seitz.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -34,7 +35,7 @@ theorem isElemAbelian_autImage {p : ℕ} {B K : Subgroup X} (hB : IsElemAbelian 
   have hNbel : IsElemAbelian p (B ⊓ Subgroup.normalizer (K : Set X)) :=
     i271_isElemAbelian_of_le hB inf_le_left
   exact CFSG.SectionRank.isElemAbelian_map
-    (i271_isElemAbelian_subgroupOf (Subgroup.normalizer (K : Set X)) hNbel) (actHom K)
+    (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf (Subgroup.normalizer (K : Set X)) hNbel) (actHom K)
 
 theorem exists_sub_autImage {p k : ℕ} (hp : p.Prime) {B K : Subgroup X}
     (hB : IsElemAbelian p B) (hperf : commutator ↥K = ⊤) (hk : p ^ k ∣ autOrderIn B K) :
@@ -61,12 +62,12 @@ theorem pRank_eq_add_autOrderIn {p r : ℕ} (hp : p.Prime) {B K : Subgroup X}
     CFSG.Open.pRank p B = CFSG.Open.pRank p (B ⊓ Subgroup.centralizer (K : Set X)) + r := by
   have hCel : IsElemAbelian p (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hBel inf_le_left
-  obtain ⟨m, hm⟩ := i271_exists_card_eq hp hBel
-  obtain ⟨c, hc⟩ := i271_exists_card_eq hp hCel
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hBel
+  obtain ⟨c, hc⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hCel
   have h := card_eq_autOrderIn_mul hBN
   rw [hm, hr, hc, ← pow_add] at h
   have := Nat.pow_right_injective hp.two_le h
-  rw [i271_pRank_eq hp hBel hm, i271_pRank_eq hp hCel hc]
+  rw [LocalBalance.pRank_eq_of_card hp hBel hm, LocalBalance.pRank_eq_of_card hp hCel hc]
   omega
 
 omit [Finite X] in

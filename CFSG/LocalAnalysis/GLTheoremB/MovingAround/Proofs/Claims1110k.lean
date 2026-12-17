@@ -3,14 +3,16 @@ module
 import CFSG.HardMathSupport.Solomon.Coordinator.I10_21D4Two
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21D4
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110i2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110k
 
 open CFSG.Open Subgroup
-open CFSG.HardMathSupport.Solomon.Coordinator
-  (i1021_caseA i1020_pi_elemAbelian i1020_exists_mulSingle_mem i1020_commutator_top i1021_exists_prime_ne)
+open CFSG.HardMathSupport.Solomon.Coordinator (i1021_caseA i1020_pi_elemAbelian
+  i1020_exists_mulSingle_mem i1021_exists_prime_ne)
 open scoped commutatorElement
 
 section PowRank
@@ -52,7 +54,7 @@ theorem exists_factor_cover_of_not_le_ker [IsSimpleGroup F] (hnc : ∃ a b : F, 
   have hLperf : ⁅L, L⁆ = L := by
     have hle : ⁅L, L⁆ ≤ L := commutator_le_self L
     refine eq_of_le_of_card_ge hle (hLmin _ ⟨hle.trans hLC, fun m hm => hLi m (hle hm), ?_⟩)
-    rw [map_commutator, hLψ, i1020_commutator_top hnc]
+    rw [map_commutator, hLψ, commutator_top_eq_top hnc]
   have hcomm : ∀ l ∈ L, ∀ h : X, φ h i = 1 → l * h = h * l := by
     intro x hxL h hh
     have hLH : ⁅L, ψ.ker⁆ ≤ Y := by
@@ -209,7 +211,7 @@ theorem mul_le_pRank_of_surjective_pi [Finite F] [IsSimpleGroup F] (hnc : ∃ a 
           exact (mem_bot).2 (hLinj z (hAL hz.1) ((hmemH z).1 (hBH hz.2)))
         have hcard : Nat.card (A ⊔ B : Subgroup X) =
             q ^ (CFSG.Open.pRank q (⊤ : Subgroup ↥L) + CFSG.Open.pRank q (⊤ : Subgroup ↥H)) := by
-          have h := Claims1110e.card_sup_mul_card_inf_of_commute' A B hcAB
+          have h := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm A B hcAB
           rw [hinf, card_bot, mul_one, hAc, hBc, ← pow_add] at h
           exact h
         have hAB : IsElemAbelian q (A ⊔ B) := IsElemAbelian.sup_of_commute hA hB hcAB

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcShared
 public import CFSG.GH74.Filter.Lie.SepWitness
 public import CFSG.Mathlib.Arithmetic.TwoPowSubOnePrimes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -93,10 +96,10 @@ theorem chevSubTorus_cartan_witness
     chevSubTorus_injective e he hζo hζ hdet
   have hcard : Nat.card D = r ^ d := by
     rw [hD, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
-      card_multiplicative_fin_zmod]
+      SectionRank.OddCover.card_multiplicative_zmod]
   have hexp : ∀ x ∈ D, x ^ r = 1 := by
     rintro _ ⟨a, rfl⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   have hDcomm : ∀ x ∈ D.comap φ, ∀ y ∈ D.comap φ, x * y = y * x :=
     chevSubTorus_comap_comm hr hr2 e he hζ φ hφ hker
   have hDnorm : D ≤ Subgroup.normalizer
@@ -127,7 +130,7 @@ theorem cartanRankLarge_of_model {τ : Tag} {f : ℕ} {K : Type} [Group K] [Fini
     ∃ r' : ℕ, r'.Prime ∧ r' ≠ 2 ∧ r' ∣ 2 ^ f - 1 ∧
       3 < CFSG.Open.pRank r' (⊤ : Subgroup (normalizerQuotient S)) := by
   have : Fact r.Prime := ⟨hr⟩
-  have : CharP F 2 := uc22pwex_charP_two hFcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   let eφ : (K ⧸ Subgroup.center K) ≃* adjointGroup τ F :=
     e₀.trans (CFSG.GH74.Filter.Lie.adjointQuotientEquiv τ F)
   let φ : K →* adjointGroup τ F :=
@@ -178,7 +181,7 @@ theorem k_CartanRankLarge_F4 :
     by_contra hf
     interval_cases f <;> norm_num at hq
   obtain ⟨r, hr, hr2, -, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have hdet : IsUnit (((Tag.F4.cartan.submatrix id id).det : ℤ) : ZMod r) := by
     rw [Matrix.submatrix_id_id, det_cartan_F4]
     exact isUnit_natCast_of_coprime (Nat.coprime_one_left r)
@@ -202,7 +205,7 @@ theorem k_CartanRankLarge_E7 :
     by_contra hf
     interval_cases f <;> norm_num at hq
   obtain ⟨r, hr, hr2, -, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have hdet : IsUnit (((Tag.E7.cartan.submatrix id id).det : ℤ) : ZMod r) := by
     rw [Matrix.submatrix_id_id, det_cartan_E7]
     exact isUnit_natCast_of_coprime ((Nat.coprime_primes Nat.prime_two hr).2 (Ne.symm hr2))
@@ -226,7 +229,7 @@ theorem k_CartanRankLarge_E8 :
     by_contra hf
     interval_cases f <;> norm_num at hq
   obtain ⟨r, hr, hr2, -, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have hdet : IsUnit (((Tag.E8.cartan.submatrix id id).det : ℤ) : ZMod r) := by
     rw [Matrix.submatrix_id_id, det_cartan_E8]
     exact isUnit_natCast_of_coprime (Nat.coprime_one_left r)

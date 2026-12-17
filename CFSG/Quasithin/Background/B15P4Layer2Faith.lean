@@ -147,7 +147,7 @@ theorem eq_one_of_commV_le {G A K : Subgroup (MulAut V)} (hK : IsComponentOf K G
       rw [B1.mem_conjAut] at hx
       have := hAT a' ha' _ (hKle hx)
       simpa [mul_assoc] using this
-    have hcZ : commV E ≤ Z := G6.commV_le_iff.2 fun x hx v => hEle hx v
+    have hcZ : commV E ≤ Z := FixVLat.commV_le_iff.2 fun x hx v => hEle hx v
     rw [hcomm] at hcZ
     have hKbot : K = ⊥ := by
       rw [eq_bot_iff]

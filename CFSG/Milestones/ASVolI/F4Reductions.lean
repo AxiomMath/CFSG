@@ -181,29 +181,6 @@ theorem burnsideF4b_diam_le {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] {c : 
   omega
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
-theorem burnsideF4b_nbrs_finite {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] [Finite α.G1]
-    [Finite α.G2] {c : α.Completion Y} (hc : c.IsFaithful) (u : c.Γ) :
-    (CosetGeom.nbrs u).Finite := by
-  obtain ⟨g, hg⟩ := exists_smul_eq_baseVert c u
-  have hcard : Nat.card (CosetGeom.nbrs u) =
-      Nat.card (CosetGeom.nbrs (c.baseVert (CosetGeom.vtype u))) :=
-    calc Nat.card (CosetGeom.nbrs u)
-        = Nat.card (CosetGeom.nbrs (g • c.baseVert (CosetGeom.vtype u))) := by rw [hg]
-      _ = _ := card_nbrs_smul g _
-  refine Set.finite_of_ncard_pos ?_
-  rw [← Nat.card_coe_set_eq, hcard]
-  generalize CosetGeom.vtype u = b
-  cases b
-  · have h1 : Nat.card (CosetGeom.nbrs c.xv) = α.α1.range.index := nbrs_xv_card hc
-    show 0 < Nat.card (CosetGeom.nbrs c.xv)
-    rw [h1]
-    exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  · have h1 : Nat.card (CosetGeom.nbrs c.lv) = α.α2.range.index := nbrs_lv_card hc
-    show 0 < Nat.card (CosetGeom.nbrs c.lv)
-    rw [h1]
-    exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-
-open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
 theorem burnsideF4b_ball_finite {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] [Finite α.G1]
     [Finite α.G2] {c : α.Completion Y} (hc : c.IsFaithful) (x : c.Γ) (k : ℕ) :
     {v : c.Γ | c.graph.dist x v ≤ k}.Finite := by
@@ -718,67 +695,6 @@ section QGroup
 
 open CFSG.Quasithin CFSG.Quasithin.F7 CFSG.ASVolI.ChF
 
-theorem burnsideF4b_le_normalizer_pCoreOf {E : Type} [Group E] (p : ℕ) {Gp : Subgroup E}
-    (hN : Gp.Normal) (M : Subgroup E) : M ≤ Subgroup.normalizer (pCoreOf p (Gp ⊓ M) : Set E) := by
-  have hchar : (CFSG.pCore p ↥(Gp ⊓ M)).Characteristic :=
-    CFSG.LieType.BorelTits.pCore_characteristic p
-  have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (H := Gp ⊓ M) (CFSG.pCore p ↥(Gp ⊓ M))
-  have h2 : M ≤ Subgroup.normalizer ((Gp ⊓ M : Subgroup E) : Set E) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · rintro ⟨hx1, hx2⟩
-      exact ⟨hN.conj_mem x hx1 a, M.mul_mem (M.mul_mem ha hx2) (M.inv_mem ha)⟩
-    · rintro ⟨hx1, hx2⟩
-      refine ⟨?_, ?_⟩
-      · have := hN.conj_mem _ hx1 a⁻¹
-        simpa [mul_assoc] using this
-      · have := M.mul_mem (M.mul_mem (M.inv_mem ha) hx2) ha
-        simpa [mul_assoc] using this
-  exact fun a ha => h1 (h2 ha)
-
-theorem burnsideF4b_Qbar_normal {E : Type} [Group E] (p : ℕ) {Gp : Subgroup E}
-    (hN : Gp.Normal) (M : Subgroup E) : ((pCoreOf p (Gp ⊓ M)).subgroupOf M).Normal := by
-  have hle : pCoreOf p (Gp ⊓ M) ≤ M :=
-    (CFSG.LieType.BorelTits.pCoreOf_le p (Gp ⊓ M)).trans inf_le_right
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
-    (burnsideF4b_le_normalizer_pCoreOf p hN M)
-
-theorem burnsideF4b_pCoreOf_le_sylow {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
-    {H P S : Subgroup E} (hS : IsSylowOf p S H) (hSP : S ≤ P) (hPH : P ≤ H) :
-    pCoreOf p P ≤ S := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hSH, hSp, hSidx⟩ := hS
-  have h1 : IsPGroup p (S.subgroupOf P) := hSp.comap_subtype
-  have hdvd : S.relIndex P ∣ S.relIndex H :=
-    ⟨P.relIndex H, (Subgroup.relIndex_mul_relIndex S P H hSP hPH).symm⟩
-  have h2 : ¬ p ∣ (S.subgroupOf P).index := fun h => hSidx (h.trans hdvd)
-  let T : Sylow p ↥P := h1.toSylow h2
-  have hcore : CFSG.pCore p ↥P ≤ (T : Subgroup ↥P) := by
-    have : (CFSG.pCore p ↥P).Normal := CFSG.LieType.BorelTits.pCore_normal p
-    exact (CFSG.LieType.BorelTits.pCore_isPGroup p).le_sylow_of_normal T
-  have h3 : (T : Subgroup ↥P) = S.subgroupOf P := rfl
-  rw [h3] at hcore
-  have := Subgroup.map_mono (f := P.subtype) hcore
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSP] at this
-
-theorem burnsideF4b_pCoreOf_le {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
-    {Gp M₁ M₂ : Subgroup E}
-    (hP : IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂)) :
-    pCoreOf p (Gp ⊓ M₁) ≤ M₂ ∧ pCoreOf p (Gp ⊓ M₂) ≤ M₁ := by
-  obtain ⟨S, hS, hB⟩ := hP.1
-  have hSB : S ≤ Gp ⊓ (M₁ ⊓ M₂) := by
-    rw [hB]; exact le_inf hS.1 Subgroup.le_normalizer
-  refine ⟨?_, ?_⟩
-  · have hSP : S ≤ Gp ⊓ M₁ := hSB.trans (inf_le_inf_left _ inf_le_left)
-    exact (burnsideF4b_pCoreOf_le_sylow hp hS hSP inf_le_left).trans
-      (hSB.trans (inf_le_right.trans inf_le_right))
-  · have hSP : S ≤ Gp ⊓ M₂ := hSB.trans (inf_le_inf_left _ inf_le_right)
-    exact (burnsideF4b_pCoreOf_le_sylow hp hS hSP inf_le_left).trans
-      (hSB.trans (inf_le_right.trans inf_le_left))
-
 end QGroup
 
 section QCompletion
@@ -795,27 +711,6 @@ theorem burnsideF4b_Qb1_normal (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal) (M�
 theorem burnsideF4b_Qb2_normal (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal) (M₁ M₂ : Subgroup E) :
     (((pCoreOf p (Gp ⊓ M₂)).subgroupOf M₂ : Subgroup (RankTwoAmalgam.ofSubgroups M₁ M₂).G2)).Normal :=
   burnsideF4b_Qbar_normal p hN M₂
-
-theorem burnsideF4b_conjSub_f1 {α : RankTwoAmalgam.{0}} (c : α.Completion Y) {Q : Subgroup α.G1}
-    (hQ : Q.Normal) (a : α.G1) :
-    conjSub (f1 (c := c) a) (Q.map (f1 (c := c))) = Q.map (f1 (c := c)) := by
-  rw [LieSetting.conjSub_map, LieSetting.conjSub_normal hQ]
-
-theorem burnsideF4b_conjSub_f2 {α : RankTwoAmalgam.{0}} (c : α.Completion Y) {Q : Subgroup α.G2}
-    (hQ : Q.Normal) (a : α.G2) :
-    conjSub (f2 (c := c) a) (Q.map (f2 (c := c))) = Q.map (f2 (c := c)) := by
-  rw [LieSetting.conjSub_map, LieSetting.conjSub_normal hQ]
-
-theorem burnsideF4b_QNormalized (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal) (c : Cpl M₁ M₂ Y) :
-    QNormalized (Qx p Gp c) (Ql p Gp c) := by
-  intro b h hh
-  cases b
-  · have hh' : h ∈ stv c c.xv := MulAction.mem_stabilizer_iff.mpr hh
-    obtain ⟨a0, rfl⟩ := stv_xv_le_range_f1 c hh'
-    exact burnsideF4b_conjSub_f1 c (burnsideF4b_Qb1_normal p hN M₁ M₂) a0
-  · have hh' : h ∈ stv c c.lv := MulAction.mem_stabilizer_iff.mpr hh
-    obtain ⟨a0, rfl⟩ := stv_lv_le_range_f2 c hh'
-    exact burnsideF4b_conjSub_f2 c (burnsideF4b_Qb2_normal p hN M₁ M₂) a0
 
 theorem burnsideF4b_f1_mem_stv_lv {α : RankTwoAmalgam.{0}} (c : α.Completion Y) {y : α.G1}
     (hy : y ∈ α.α1.range) : f1 (c := c) y ∈ stv c c.lv := by
@@ -1422,8 +1317,8 @@ theorem burnsideF4b_F46Body_ext (hL : burnsideF4b_LieFacts) (hP : burnsideF4b_Pa
     pathTrans_transfer β hβ (incl M₁ M₂) (incl_faithful M₁ M₂) (κ.m + 1) hιtrans a
   have hTβ : burnsideF4b_TC β κ.m := ⟨hβ, hthick.1, hthick.2, hβtrans, by omega⟩
   have Fβ : β.Facts46 κ.m := hTβ.facts46 hm
-  have hQβ := burnsideF4b_QNormalized p hN β
-  have hQι := burnsideF4b_QNormalized p hN (incl M₁ M₂)
+  have hQβ := burnsideF4k_QNormalized p hN β
+  have hQι := burnsideF4k_QNormalized p hN (incl M₁ M₂)
   set_option synthInstance.maxHeartbeats 800000 in
   have hbaseι : ∀ (b : Bool) (q : GPath (incl M₁ M₂).graph κ.m),
       q ∈ GPath.nbPaths (incl M₁ M₂).graph ((incl M₁ M₂).baseVert b) κ.m →
@@ -1522,5 +1417,44 @@ theorem burnsideF4b_F46 (hL : burnsideF4b_LieFacts) (hP : burnsideF4b_Parabolics
 open CFSG.ASVolI.ChF in
 theorem burnsideF4b_F417 (h8 : F_4_8) : F_4_17 :=
   fun κ p f E _ Gp M₁ M₂ hyp _ => h8 κ p f E Gp M₁ M₂ hyp
+
+end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+open CFSG.ASVolI.ChF
+set_option synthInstance.maxHeartbeats 800000
+variable {E : Type} [Group E] {M₁ : Subgroup E} {M₂ : Subgroup E}
+
+public theorem burnsideF46_Qx_le_stv {Y : Type} [Group Y] (c : Cpl M₁ M₂ Y) (p : ℕ) (Gp : Subgroup E) :
+    Qx p Gp c ≤ stv c c.xv := by
+  rw [stv_xv_eq_range]
+  exact Subgroup.map_le_range _ _
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+
+public theorem burnsideF4n_f2_smul_xv_iff {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+    (c : α.Completion Y) (hc : c.IsFaithful) (b : α.G2) :
+    f2 (c := c) b • c.xv = c.xv ↔ b ∈ α.α2.range := by
+  constructor
+  · intro h
+    have h1 : ((f2 (c := c) b : c.G0) : Y) ∈ c.φ1.range :=
+      (burnsideF4b_mem_stv_xv c _).mp (MulAction.mem_stabilizer_iff.mpr h)
+    have h2 : c.φ2 b ∈ c.φ1.range ⊓ c.φ2.range := ⟨h1, ⟨b, rfl⟩⟩
+    rw [c.inter] at h2
+    obtain ⟨d, hd⟩ := h2
+    exact ⟨d, hc.2.2 (by rw [c.comm2]; exact hd)⟩
+  · intro hb
+    exact MulAction.mem_stabilizer_iff.mp (burnsideF4b_f2_mem_stv_xv c hb)
 
 end CFSG.ASVolI

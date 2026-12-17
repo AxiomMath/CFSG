@@ -53,6 +53,7 @@ theorem finrank_map_sub_one_of_coords {W : Submodule K E} (e : W ≃ₗ[K] (ι �
   rw [map_sub_one_eq_map_range e T hT t he]
   have hinj : Function.Injective (W.subtype ∘ₗ e.symm.toLinearMap) :=
     W.injective_subtype.comp e.symm.injective
+  rw [← Matrix.finrank_range_mulVecLin]
   exact (LinearEquiv.finrank_eq
     (Submodule.equivMapOfInjective (W.subtype ∘ₗ e.symm.toLinearMap) hinj
       (LinearMap.range (Matrix.mulVecLin (t - 1))))).symm

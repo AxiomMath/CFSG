@@ -48,7 +48,7 @@ theorem i1430TwoLocal_of_injective {r : ℕ} (f : G →* G') (hf : Function.Inje
     exact normalizer_map_of_injective hf (hEN hx)
   · have hcomm : ∀ a ∈ E.map f, ∀ b ∈ E.map f, a * b = b * a := by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-      rw [← map_mul, ← map_mul, isElemAbelian_commute hE hx hy]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE hx hy]
     refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a.1 a.2 b.1 b.2)⟩⟩, ?_⟩
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow, hE.2 x hx, map_one]

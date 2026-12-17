@@ -51,7 +51,7 @@ theorem str86_z1_sup_q2_of_not_le {L1 L2 S : Subgroup G} {m : ℕ}
   have hZ1NQ2 : Z1 L1 L2 S ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
     hZ1S.trans (le_normalizer_q2_of_sylow (L1 := L1) (L2 := L2) (S := S))
   refine ⟨hsup, ?_⟩
-  rw [Subgroup.inf_relIndex_left, ← F1.relIndex_sup_eq_of_le_normalizer hZ1NQ2, hsup]
+  rw [Subgroup.inf_relIndex_left, ← Lin2.relIndex_sup_of_le_normalizer hZ1NQ2, hsup]
   exact str86_relIndex_q2_s hF.toW hSB hm2 hm
 
 end CFSG.Quasithin.Stroth

@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F4Polygon
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45PgBase
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitRadical
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -25,17 +26,6 @@ variable {K : Type} [Field K]
 
 @[expose] def burnsideF45_V2 (K : Type) [Field K] : Subgroup (LinearFlag.projectiveSL 3 K) :=
   (LinearFlag.elationSubgroup (LinearFlag.flagSpace 3 K 2)).map (LinearFlag.proj 3 K)
-
-theorem burnsideF45_mulVec_single (A : Matrix (Fin 3) (Fin 3) K) (i j : Fin 3) :
-    (A *ᵥ Pi.single j 1) i = A i j := by
-  rw [Matrix.mulVec_single_one, Matrix.col_apply]
-
-theorem burnsideF45_single_mem_flag_one :
-    (Pi.single 0 1 : Fin 3 → K) ∈ LinearFlag.flagSpace 3 K 1 := by
-  rw [LinearFlag.mem_flagSpace]
-  intro j hj
-  have hj0 : j ≠ 0 := fun h => by subst h; simp at hj
-  simp [hj0]
 
 theorem burnsideF45_single_mem_flag_two {i : Fin 3} (hi : (i : ℕ) < 2) :
     (Pi.single i 1 : Fin 3 → K) ∈ LinearFlag.flagSpace 3 K 2 := by
@@ -87,7 +77,7 @@ theorem burnsideF45_mem_elation_one {A : SpecialLinearGroup (Fin 3) K} :
     have e21 := c1 2 (by decide)
     have e12 := c2 1 le_rfl
     have e22 := c2 2 (by decide)
-    simp only [burnsideF45_mulVec_single, Pi.sub_apply] at e00 e10 e20 e11 e21 e12 e22
+    simp only [mulVec_single_one_apply, Pi.sub_apply] at e00 e10 e20 e11 e21 e12 e22
     simp at e00 e10 e20 e11 e21 e12 e22
     exact ⟨_, _, burnsideF45_eq_q1_of_entries e00 e10 e20 (sub_eq_zero.mp e11) e12 e21
       (sub_eq_zero.mp e22)⟩
@@ -124,7 +114,7 @@ theorem burnsideF45_mem_elation_two {A : SpecialLinearGroup (Fin 3) K} :
     have e11 := congrFun c1 1
     have e21 := congrFun c1 2
     have e22 := c2 2 le_rfl
-    simp only [burnsideF45_mulVec_single, Pi.sub_apply] at e00 e10 e20 e01 e11 e21 e22
+    simp only [mulVec_single_one_apply, Pi.sub_apply] at e00 e10 e20 e01 e11 e21 e22
     simp at e00 e10 e20 e01 e11 e21 e22
     exact ⟨_, _, burnsideF45_eq_q2_of_entries e00 e01 e10 e11 e20 e21 (sub_eq_zero.mp e22)⟩
   · rintro ⟨b, c, rfl⟩
@@ -466,7 +456,7 @@ theorem burnsideF45_mem_stabilizer_one_iff (A : Matrix.SpecialLinearGroup (Fin 3
     rw [LinearFlag.mem_stabilizer.mp hA, Matrix.mulVecLin_apply, LinearFlag.mem_flagSpace] at hmem
     have e1 := hmem 1 le_rfl
     have e2 := hmem 2 (by decide)
-    rw [burnsideF45_mulVec_single] at e1 e2
+    rw [mulVec_single_one_apply] at e1 e2
     exact ⟨e1, e2⟩
   · rintro ⟨h10, h20⟩
     refine LinearFlag.mem_stabilizer_of_map_le ?_
@@ -495,7 +485,7 @@ theorem burnsideF45_mem_stabilizer_two_iff (A : Matrix.SpecialLinearGroup (Fin 3
     rw [LinearFlag.mem_stabilizer.mp hA, Matrix.mulVecLin_apply, LinearFlag.mem_flagSpace] at m0 m1
     have e0 := m0 2 le_rfl
     have e1 := m1 2 le_rfl
-    rw [burnsideF45_mulVec_single] at e0 e1
+    rw [mulVec_single_one_apply] at e0 e1
     exact ⟨e0, e1⟩
   · rintro ⟨h20, h21⟩
     refine LinearFlag.mem_stabilizer_of_map_le ?_

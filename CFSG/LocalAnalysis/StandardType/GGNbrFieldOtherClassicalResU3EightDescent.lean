@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsSetup
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -135,7 +136,7 @@ theorem exists_descend_of_commute_U3Eight (hd : 3 ≤ d) (hj : 1 ≤ j)
   have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
   obtain ⟨μ, B, hdesc⟩ := LinearFieldFix.exists_descend_of_map_eq_smul σ A c hmat
   have hBGU : B ∈ LargeEvenGUSet (Fin d) (fixF σ) (2 ^ (j / orderOf σ)) := by
-    refine mem_guSet_of_map (fixF σ).subtype (q := 2 ^ j) (fun b => ?_) (pow_pow_eq_self hK)
+    refine mem_guSet_of_map (fixF σ).subtype (q := 2 ^ j) (fun b => ?_) (pow_pow_frob_eq hK)
       (by omega) hM μ.ne_zero hdesc
     rw [map_pow]
     exact (fixF_pow hj hK σ hσ b).symm

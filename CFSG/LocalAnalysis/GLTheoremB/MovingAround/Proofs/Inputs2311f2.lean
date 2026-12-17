@@ -10,6 +10,11 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FiveFourFrame
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FiveA4Closing
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FrameDatum
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4FrameCentral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -276,7 +281,7 @@ theorem uniClosure_eq_top_of_quotient {G Q : Type*} [Group G] [Group Q] [Finite 
   intro a _ b _
   obtain ⟨c1, hc1, z1, hz1, rfl⟩ := hCZ a
   obtain ⟨c2, hc2, z2, hz2, rfl⟩ := hCZ b
-  rw [CFSG.HardMathSupport.Lang.AnisoF4.commutator_mul_central c1 c2 z1 z2
+  rw [commutatorElement_mul_of_central c1 c2 z1 z2
     (Subgroup.mem_center_iff.mp hz1) (Subgroup.mem_center_iff.mp hz2)]
   rw [commutatorElement_def]
   exact C.mul_mem (C.mul_mem (C.mul_mem hc1 hc2) (C.inv_mem hc1)) (C.inv_mem hc2)
@@ -329,14 +334,14 @@ theorem uniClosure_eq_top_of_two_conj {G : Type*} [Group G] {p r : ℕ} (X P : S
     have h : E₁ ≤ X.map (MulAut.conj n).toMonoidHom := hg.trans hPXn
     calc E₂ ≤ (X.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom :=
           Subgroup.map_mono h
-      _ = X := CFSG.LieType.SeitzGeneration.ExcHigh.map_conj_map_conj_inv n X
+      _ = X := map_conj_inv_map_conj_eq n X
   have hM1 := hX E₁ hE₁X hE₁p hE₁c
   have hM2 := hX E₂ hE₂X hE₂p hE₂c
   have hM2' : X.map (MulAut.conj n).toMonoidHom ≤
       Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x ∧ ∃ m : ℕ, k ^ (r ^ m) = 1} := by
     rw [hE₂, uniClosure_map_conj] at hM2
     have h3 := Subgroup.map_mono (f := (MulAut.conj n).toMonoidHom) hM2
-    have h4 := CFSG.LieType.SeitzGeneration.ExcHigh.map_conj_map_conj_inv n⁻¹
+    have h4 := map_conj_inv_map_conj_eq n⁻¹
       (Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x ∧ ∃ m : ℕ, k ^ (r ^ m) = 1})
     rw [inv_inv] at h4
     rwa [h4] at h3
@@ -594,7 +599,7 @@ theorem f4ThreeUniNative_of_three_le (K : Type) [Field K] [Finite K]
         (map_le_closure_pow _ hXr)
     ·
       obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag K TwClass.f4Six.w
-        (TwClass.w_theta TwClass.f4Six)
+        (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
       obtain ⟨ω, hω⟩ := exists_cube_root_langLevi K hnd D₁
       obtain ⟨z, hzbc, -, -, -⟩ := f4TwistedFrame_of K hres hK3 D₁ ω hω
       let z₀ : adjointGroup Tag.F4 K := z
@@ -643,7 +648,7 @@ theorem uniSeitzPlanes_F4_inner_three :
     intro h
     exact hch (by rw [LieTypeIndex.characteristic_F4]; exact h)
   have h := uniPlaneGen_of_native_uniClosure (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => f4ThreeUniNative K hK2 hnd E₀ h1 h2
       (fun ⟨R, hR1, hRp, hRn⟩ => h3 ⟨R, hR1, hRp, fun g hg =>
         (map_conj_eq_iff_mem_normalizer R g).2 (hRn hg)⟩))
@@ -687,7 +692,7 @@ theorem e6UniClose_one_of_card (K : Type) [Field K] [Finite K] (hK : Nat.card K 
     (hnF : ¬ NormalizesRNative .F4 K E₃) :
     Subgroup.closure {k : adjointGroup .E6 K | ∃ x ∈ E₃.map (embE6F4 K), x ≠ 1 ∧ Commute k x ∧
       ∃ n : ℕ, k ^ (ringChar K ^ n) = 1} = ⊤ := by
-  have hι := embE6F4_injective K
+  have hι := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K
   set H := Subgroup.closure {k : adjointGroup .E6 K | ∃ x ∈ E₃.map (embE6F4 K), x ≠ 1 ∧ Commute k x ∧
       ∃ n : ℕ, k ^ (ringChar K ^ n) = 1} with hH
   have hnd : ¬ 3 ∣ Nat.card K := by omega
@@ -696,7 +701,7 @@ theorem e6UniClose_one_of_card (K : Type) [Field K] [Finite K] (hK : Nat.card K 
     omega
   have hrange : (embE6F4 K).range ≤ H :=
     map_le_uniClosure (embE6F4 K) hι E₃ (f4ThreeUniNative_of_three_le K h3 hnd E₃ hexp hcard hnF)
-  obtain ⟨ω, hω⟩ := exists_units_orderOf_three K hK
+  obtain ⟨ω, hω⟩ := exists_ord_three_units K hK
   obtain ⟨D, hD⟩ := hReg_of_NR langPlaneKillsRoot_F4 K hK E₃ hexp hcard hnF
   obtain ⟨x, hxE, hx1⟩ : ∃ x ∈ E₃, x ≠ 1 := by
     by_contra hcon
@@ -809,7 +814,7 @@ theorem e6UniFrame_two (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 2)
     norm_num at h1
   have he : (x : adjointGroup .F4 K) ∈ E₃ := x.2
   have he1 : (x : adjointGroup .F4 K) ≠ 1 := fun h => hx (Subtype.ext h)
-  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag K TwClass.f4Six.w (TwClass.w_theta TwClass.f4Six)
+  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag K TwClass.f4Six.w (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
   obtain ⟨ω, hω⟩ := exists_cube_root_langLevi K hnd D₁
   obtain ⟨z, hz1, hzbc⟩ := f4_twisted_element K hK h3 D₁ ω hω
   obtain ⟨g, hg⟩ := f4PureTwisted_holds K hK h3 D₁ ω hω z hzbc E₃ hexp hcard P hreg _ he he1
@@ -829,7 +834,7 @@ theorem e6UniFrame_two (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 2)
   have hιzF : embE6F4 K z ∈ fixE6 K := by
     rw [← range_embE6F4 K]
     exact MonoidHom.mem_range.2 ⟨z, rfl⟩
-  have hιz1 : embE6F4 K z ≠ 1 := fun h => hz1 (embE6F4_injective K (h.trans (map_one _).symm))
+  have hιz1 : embE6F4 K z ≠ 1 := fun h => hz1 (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K (h.trans (map_one _).symm))
   have hnotX₀ : ¬ fixE6 K ≤ Subgroup.normalizer
       ((frameIn (TwClass.e6Six.X₁ D₆ ⊔ TwClass.e6Six.X₂ D₆) :
         Subgroup (adjointGroup TwClass.e6Six.tag K)) : Set (adjointGroup TwClass.e6Six.tag K)) :=
@@ -873,7 +878,7 @@ theorem e6UniClose_two (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 2)
     (hnF : ¬ NormalizesRNative .F4 K E₃) :
     Subgroup.closure {k : adjointGroup .E6 K | ∃ x ∈ E₃.map (embE6F4 K), x ≠ 1 ∧ Commute k x ∧
       ∃ n : ℕ, k ^ (ringChar K ^ n) = 1} = ⊤ := by
-  have hι := embE6F4_injective K
+  have hι := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K
   have hnd : ¬ 3 ∣ Nat.card K := by omega
   have hrange : (embE6F4 K).range ≤ _ :=
     map_le_uniClosure (embE6F4 K) hι E₃ (f4ThreeUniNative K hK2 hnd E₃ hexp hcard hnF)
@@ -901,7 +906,7 @@ theorem e6ThreeUniNative (K : Type) [Field K] [Finite K] (hK2 : ringChar K ≠ 2
   have hE₁le : E₁ ≤ (embE6F4 K).range := by
     rintro _ ⟨x, hx, rfl⟩
     exact hg x hx
-  have hι := embE6F4_injective K
+  have hι := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K
   set E₃ : Subgroup (adjointGroup .F4 K) := E₁.comap (embE6F4 K) with hE₃def
   have hE₃map : E₃.map (embE6F4 K) = E₁ := Subgroup.map_comap_eq_self hE₁le
   have hcardE₁ : Nat.card E₁ = 3 ^ 2 := by
@@ -942,7 +947,7 @@ theorem uniSeitzPlanes_E6_inner_three :
     intro h
     exact hch (by rw [LieTypeIndex.characteristic_E6]; exact h)
   have h := uniPlaneGen_of_native_uniClosure (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => e6ThreeUniNative K hK2 hnd E₀ h1 h2
       (fun ⟨R, hR1, hRp, hRn⟩ => h3 ⟨R, hR1, hRp, fun g hg =>
         (map_conj_eq_iff_mem_normalizer R g).2 (hRn hg)⟩))
@@ -1120,7 +1125,7 @@ theorem twE6ThreeUniNative_one (q : ℕ) (K : Type) [Field K] [Finite K] (σ : K
       rw [hK]
       interval_cases q <;> norm_num
     omega
-  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := exists_fixed_subfield q K σ hK hσ hq2
+  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.exists_fixed_subfield_of_sq q K σ hK hσ hq2
   have hσk : ∀ c : K, σ c = c ^ Nat.card k := fun c => by rw [hkq]; exact hσ c
   have hK' : Nat.card K = (Nat.card k) ^ 2 := by rw [hkq]; exact hK
   have hq' : Nat.card k % 3 = 1 := by rw [hkq]; exact hq
@@ -1187,7 +1192,7 @@ theorem uniSeitzPlanes_twE6_inner_three_one :
     intro h
     exact hch (by rw [LieTypeIndex.characteristic_twistedE6]; exact h)
   have h := uniPlaneGen_of_native_uniClosure (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot
+    (conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective)))
     (fun E₀ h1 h2 h3 => twE6ThreeUniNative_one _ K σ hK hσ
       (by rw [← TauCeti.PrimePower.card_def]; exact hmod) hK2 E₀ h1 h2
@@ -1303,13 +1308,13 @@ theorem iSup_b4Chain_le_uniClosure_two {K : Type} [Field K] [Finite K] (h2 : (2 
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE',
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE',
       hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π
+    rw [hEbar, card_map_of_disjoint_ker π
       (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := orthU3_oddPlanes (r := 4) (by norm_num) hp hp2 hpK h2 Ebar hEbarea hcardEbar
   have hG := uniClosure_eq_top_of_quotient π hπsurj hZ.le hπcop hrcop hperf E' hE'ea.2 hmodel
@@ -1355,7 +1360,7 @@ theorem uniSeitzPlanes_F4_inner_two :
     exact hch (by rw [LieTypeIndex.characteristic_F4]; exact h)
   have hpqK : p ∣ Nat.card K + 1 := by rw [hKq]; exact hpq
   have h := uniPlaneGen_of_native_uniClosure (p := p) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 _ => f4TwoUniNative K (Ring.two_ne_zero hK2) p hp5 hpqK E₀ h1 h2)
     hE hc hin ?_
   · rw [hring] at h
@@ -1452,13 +1457,13 @@ theorem iSup_d8Chain_le_uniClosure_of_ne {K : Type} [Field K] [Finite K] (hK2 : 
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE',
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE',
       hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π
+    rw [hEbar, card_map_of_disjoint_ker π
       (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := orthU3_plusPlanes (r := 8) (by norm_num) hp hp2 hpK hK2 Ebar hEbarea hcardEbar
   have hG := uniClosure_eq_top_of_quotient π hπsurj hZ.le hπcop hrcop hperf E' hE'ea.2 hmodel
@@ -1747,7 +1752,7 @@ theorem exists_e8FiveFrameElt_split (K : Type) [Field K] [Finite K]
     by norm_num, fun Fr _ => by simp, by simp, ?_, ⟨X, hX⟩⟩, rfl⟩
   change baseChangeGL ι (rootDiagUnit Tag.E8 (Pi.mulSingle (4 : Fin Tag.E8.rank) ζ)) =
     1 * rootDiagUnit Tag.E8 (Pi.mulSingle (4 : Fin Tag.E8.rank) (Units.map ι.toMonoidHom ζ)) * 1⁻¹
-  rw [baseChangeGL_rootDiagUnit, inv_one, mul_one, one_mul]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, inv_one, mul_one, one_mul]
   congr 1
   funext i
   by_cases hi : i = 4
@@ -1853,7 +1858,7 @@ theorem e8TwoUniNative_five (K : Type) [Field K] [Finite K]
       apply hu
       rw [eq_inv_of_mul_eq_one_right h1, inv_smul_eq_iff, hw₀, neg_neg]
     · intro x hx a ha v
-      rw [mul_smul, hw₀, ← neg_one_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul, zpow_neg_one,
+      rw [mul_smul, hw₀, ← neg_one_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one,
         E8FiveSq.rootChar_smul_eq_pow_of_mem D hx ha v]
       obtain ⟨m, hm⟩ := hpq
       have h5 := E8FiveSq.rootChar_pow_five_of_mem hE₀p D hx ha v
@@ -1894,7 +1899,7 @@ theorem uniPlaneGen_E8_of_native {q : TauCeti.PrimePower} (hv : (LieTypeIndex.E8
     intro h
     exact hch (by rw [LieTypeIndex.characteristic_E8]; exact h)
   have h := uniPlaneGen_of_native_uniClosure (p := p) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => hnat K hKq hK2 E₀ h1 h2 h3) hE hc hin ?_
   · rw [hring] at h
     rw [LieTypeIndex.characteristic_E8]
@@ -2041,3 +2046,30 @@ theorem uniSeitzPlanes_oddCpfRest2_of_rest3 (h : UniSeitzPlanes OddCpfRest3) :
 end Residual
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311f
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311g
+open CFSG.Open
+open CFSG.LieType.SeitzGeneration
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311c
+open TauCeti
+open CFSG.LieType.SeitzGeneration.ExcHigh
+set_option linter.unusedSectionVars false
+
+public theorem uniSeitzPlanes_twE6_inner_five_vacuous :
+    UniSeitzPlanes fun d p E => InnerPlane d p E ∧ 5 ≤ p ∧
+      (∃ q : PrimePower, d.1 = .twistedE6 q ∧ (p ∣ q.card - 1 ∨
+        degCountTw (orderOf ((q.card : ℕ) : ZMod p)) ≤ 1)) ∧
+      ¬ NormalizesRSubgroup d E := by
+  rintro ⟨d, hv⟩ p hp hp2 hpd _ E hE hc ⟨hin, hp5, ⟨q, hq, hcls⟩, hn⟩
+  obtain rfl : d = .twistedE6 q := hq
+  have : Fact p.Prime := ⟨hp⟩
+  have hpq' : p ≠ q.p := fun h => hpd (by rw [LieTypeIndex.characteristic_twistedE6]; exact h)
+  exfalso
+  rcases hcls with h1 | hcnt
+  · exact hn (normalizesRSubgroup_twistedE6_of_dvd_sub_one q hv hp hp5 h1 (IsPGroup.of_card hc) hin)
+  · exact false_of_inner_plane_of_rankLE1 hp (CFSG.LieType.SeitzGeneration.conj_injective_cat_twistedE6 q hv)
+      (rankLE1_cat_twistedE6 q hv hp hpq' hcnt) hE hc hin
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311g

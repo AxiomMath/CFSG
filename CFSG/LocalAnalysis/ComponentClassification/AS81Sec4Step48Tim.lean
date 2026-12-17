@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step48N
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step110Nat
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step110Conf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,57 +16,6 @@ open Q47 N48
 section Cosets
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_of_inj_mod {B D I : Subgroup G} (hIB : I ≤ B) (hID : I ≤ D) (f : G → G)
-    (hf : ∀ d ∈ D, f d ∈ B) (hmul : ∀ d ∈ D, ∀ e ∈ D, (f d)⁻¹ * f (d * e) * (f e)⁻¹ ∈ I)
-    (hfI : ∀ i ∈ I, f i ∈ I) (hker : ∀ d ∈ D, f d ∈ I → d ∈ I)
-    (hcard : Nat.card B ≤ Nat.card D) : ∀ b ∈ B, ∃ d ∈ D, (f d)⁻¹ * b ∈ I := by
-  have hrel : ∀ d ∈ D, ∀ e ∈ D, (f d)⁻¹ * f (d * e) ∈ I ↔ e ∈ I := by
-    intro d hd e he
-    have h1 := hmul d hd e he
-    constructor
-    · intro h2
-      apply hker e he
-      have : f e = ((f d)⁻¹ * f (d * e) * (f e)⁻¹)⁻¹ * ((f d)⁻¹ * f (d * e)) := by group
-      rw [this]
-      exact mul_mem (inv_mem h1) h2
-    · intro h2
-      have : (f d)⁻¹ * f (d * e) = ((f d)⁻¹ * f (d * e) * (f e)⁻¹) * f e := by group
-      rw [this]
-      exact mul_mem h1 (hfI e h2)
-  have hrel' : ∀ d d' : ↥D, (f d)⁻¹ * f d' ∈ I ↔ (d : G)⁻¹ * d' ∈ I := by
-    intro d d'
-    have := hrel d d.2 ((d : G)⁻¹ * d') (mul_mem (inv_mem d.2) d'.2)
-    rwa [mul_inv_cancel_left] at this
-  let Φ : ↥D ⧸ I.subgroupOf D → ↥B ⧸ I.subgroupOf B :=
-    Quotient.map' (fun d : ↥D => (⟨f d, hf d d.2⟩ : ↥B)) (fun d d' hdd' => by
-      rw [QuotientGroup.leftRel_apply, mem_subgroupOf] at hdd' ⊢
-      simpa using (hrel' d d').2 (by simpa using hdd'))
-  have hΦ : ∀ d : ↥D, Φ (d : ↥D ⧸ I.subgroupOf D) = ((⟨f d, hf d d.2⟩ : ↥B) : _) := fun _ => rfl
-  have hinj : Function.Injective Φ := by
-    intro x y hxy
-    induction x using QuotientGroup.induction_on with | H d => ?_
-    induction y using QuotientGroup.induction_on with | H d' => ?_
-    rw [hΦ, hΦ, QuotientGroup.eq, mem_subgroupOf] at hxy
-    rw [QuotientGroup.eq, mem_subgroupOf]
-    simpa using (hrel' d d').1 (by simpa using hxy)
-  have hcD : Nat.card D = Nat.card (↥D ⧸ I.subgroupOf D) * Nat.card I := by
-    rw [card_eq_card_quotient_mul_card_subgroup (I.subgroupOf D),
-      Nat.card_congr (subgroupOfEquivOfLe hID).toEquiv]
-  have hcB : Nat.card B = Nat.card (↥B ⧸ I.subgroupOf B) * Nat.card I := by
-    rw [card_eq_card_quotient_mul_card_subgroup (I.subgroupOf B),
-      Nat.card_congr (subgroupOfEquivOfLe hIB).toEquiv]
-  have hI0 : 0 < Nat.card I := Nat.card_pos
-  have hge : Nat.card (↥B ⧸ I.subgroupOf B) ≤ Nat.card (↥D ⧸ I.subgroupOf D) := by
-    rw [hcB, hcD] at hcard
-    exact Nat.le_of_mul_le_mul_right hcard hI0
-  have hbij := hinj.bijective_of_nat_card_le hge
-  intro b hb
-  obtain ⟨x, hx⟩ := hbij.2 ((⟨b, hb⟩ : ↥B) : ↥B ⧸ I.subgroupOf B)
-  induction x using QuotientGroup.induction_on with | H d => ?_
-  refine ⟨d, d.2, ?_⟩
-  rw [hΦ, QuotientGroup.eq, mem_subgroupOf] at hx
-  simpa using hx
 
 end Cosets
 
@@ -114,7 +65,7 @@ theorem tim77_card_cases {H : Type} [Group H] [Finite H] {V : Subgroup H} {h : H
     (hcard : Nat.card V = 64) (hT : Tim77Facts V h) :
     Nat.card (tim77B V h) = Nat.card (tim77D V h) ∧ (∃ x₀ ∈ V, x₀ ∉ tim77B V h) ∧
       (Nat.card (tim77B V h) = 32 ∨ 4 * Nat.card (tim77I V h) ≤ Nat.card (tim77D V h)) := by
-  refine ⟨hT.card_eq, IsConcreteLE.exists_of_lt hT.lt_B, ?_⟩
+  refine ⟨hT.card_eq, exists_mem_notMem_of_lt hT.lt_B, ?_⟩
   rcases hT.cases with h2 | h4
   · left
     omega
@@ -168,16 +119,12 @@ theorem ncard_image {A : Subgroup H} (hA : A ≤ V) : (κ '' (A : Set H)).ncard 
   rw [Set.InjOn.ncard_image (fun x hx y hy h => hc.inj (hA hx) (hA hy) h)]
   exact (Nat.card_coe_set_eq (A : Set H)).symm
 
-omit hc in
-theorem conj_mem {d x : H} (hd : d ∈ normalizer (V : Set H)) (hx : x ∈ V) : d * x * d⁻¹ ∈ V :=
-  (mem_normalizer_iff.mp hd x).mp hx
-
 theorem delta_mul {d e : H} (hd : d ∈ normalizer (V : Set H)) (he : e ∈ normalizer (V : Set H)) :
     δ (d * e) = δ d * δ e := by
   refine Equiv.ext fun v => ?_
   obtain ⟨x, hx, rfl⟩ := hc.surj v
   rw [Equiv.Perm.mul_apply, ← hc.conj _ (mul_mem hd he) x hx, ← hc.conj e he x hx,
-    ← hc.conj d hd _ (conj_mem he hx)]
+    ← hc.conj d hd _ (conj_mem_of_mem_normalizer' he hx)]
   congr 1
   group
 
@@ -191,12 +138,12 @@ theorem delta_one : δ 1 = 1 := by
 theorem apply_eq_iff {d x : H} (hd : d ∈ normalizer (V : Set H)) (hx : x ∈ V) :
     δ d (κ x) = κ x ↔ d * x * d⁻¹ = x := by
   rw [← hc.conj d hd x hx]
-  exact ⟨hc.inj (conj_mem hd hx) hx, fun h => by rw [h]⟩
+  exact ⟨hc.inj (conj_mem_of_mem_normalizer' hd hx) hx, fun h => by rw [h]⟩
 
 theorem kappa_comm {x d : H} (hx : x ∈ V) (hd : d ∈ normalizer (V : Set H)) :
     κ (x * d * x⁻¹ * d⁻¹) = xr (κ x) (δ d (κ x)) := by
   rw [show x * d * x⁻¹ * d⁻¹ = x * (d * x⁻¹ * d⁻¹) by group,
-    hc.mul x hx _ (conj_mem hd (inv_mem hx)), hc.conj d hd _ (inv_mem hx), hc.kappa_inv hx]
+    hc.mul x hx _ (conj_mem_of_mem_normalizer' hd (inv_mem hx)), hc.conj d hd _ (inv_mem hx), hc.kappa_inv hx]
 
 section Tim
 
@@ -294,7 +241,7 @@ theorem not_tim77 [Finite H] (hF : N48.Facts) (h : H) : ¬ Tim77Facts V h := by
   have hsurj := exists_mem_of_inj_mod tim77I_le_tim77B tim77I_le_tim77D
     (fun d => x₀ * d * x₀⁻¹ * d⁻¹) (fun d hd => comm_mem_tim77B hT hx₀ hd)
     (fun d hd e he => by
-      have := inv_mem (comm_tim77B_tim77D (comm_mem_tim77B hT hx₀ he) hd)
+      have := inv_mem (commutator_mem_tim77I (comm_mem_tim77B hT hx₀ he) hd)
       convert this using 1
       group)
     (fun i hi => by

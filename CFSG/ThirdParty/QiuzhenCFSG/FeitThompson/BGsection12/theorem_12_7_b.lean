@@ -104,7 +104,7 @@ public theorem CFSG.section12_sigma_compl_fitting_core_isPGroup_of_tau2_singleto
         simpa [hτ2_single] using hqτ2
       simpa using hq_single
   simpa [Z] using
-    section8_isPGroup_of_isPiSubgroup_singleton (G := G) hZπ
+    CFSG.isPGroup_of_isPiSubgroup_singleton (G := G) hZπ
 
 public theorem CFSG.section12_CA_msigma_ne_omegaOneCenter_of_tau2_pre
     {M E E₁₂ E₁ E₂ E₃ A P : Subgroup G} {p : Nat.Primes}
@@ -137,7 +137,7 @@ public theorem CFSG.section12_CA_msigma_ne_omegaOneCenter_of_tau2_pre
     have hcΩ : c ∈ section10OmegaOneCenter p P := by
       simpa [C, hCeq] using hc
     exact (Subgroup.mem_centralizer_iff.mp
-      (section12_omegaOneCenter_centralizes_pre (G := G) (p := p) P hcΩ) x hx).symm
+      (CFSG.section10_omegaOneCenter_le_centralizer (G := G) (p := p) P hcΩ) x hx).symm
   have hCentC_le_M :
       Subgroup.centralizer (C : Set G) ≤ M :=
     section12_centralizer_le_M_of_msigma_fixed_primeOrder_tau2_pre
@@ -174,7 +174,7 @@ public theorem CFSG.section12_lemma_10_13_factor_msigma_centralizer_eq_bot_pre
   have hY_le_P : Y ≤ P := hYleCP.trans inf_le_left
   have hq_eq_p : q = p := by
     have hPπ : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) P :=
-      section8_isPiSubgroup_singleton_of_isPGroup (G := G) hPp
+      CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hPp
     have hqP : q.val ∣ Nat.card P :=
       (by rw [hXcard_q] : q.val ∣ Nat.card X).trans
         (Subgroup.card_dvd_of_le (hX_le_Y.trans hY_le_P))
@@ -504,81 +504,6 @@ public theorem CFSG.section12_internalDirectProduct_msigma_CA_msigma_of_card_pre
         hM hE hp hA hSylow hCcard
   exact ⟨hσF, hCF, hFeq, hdisj, hcomm⟩
 
-/-- Maschke complement for an invariant subgroup of an elementary abelian group,
-specialized to the subgroup/action conventions used in Section 12. -/
-public theorem CFSG.section12_exists_isCompl_isInvariant_of_elementaryAbelian_coprime_pre
-    {V A : Type*} [Group V] [Finite V] {p : ℕ} [Fact p.Prime]
-    [IsElementaryAbelian p V] [Group A] [Finite A] [MulDistribMulAction A V]
-    (hcop : Nat.Coprime p (Nat.card A)) (B : Subgroup V) [IsInvariant A V B] :
-    ∃ C : Subgroup V, IsCompl B C ∧ IsInvariant A V C := by
-  classical
-  let : CommGroup V := IsMulCommutative.instCommGroup
-  let : AddCommGroup (Additive V) := Additive.addCommGroup
-  let ρ : Representation (ZMod p) A (Additive V) :=
-    Theory.Representation.ofElementaryAbelianAction (A := A) (G := V) (p := p)
-  let instAdd : AddCommGroup ρ.asModule := Representation.instAddCommGroupAsModule ρ
-  let : AddCommGroup ρ.asModule := instAdd
-  let instMod : Module (MonoidAlgebra (ZMod p) A) ρ.asModule :=
-    Representation.instModuleMonoidAlgebraAsModule ρ
-  let : Module (MonoidAlgebra (ZMod p) A) ρ.asModule := instMod
-  let η : Subgroup V ≃o Submodule (ZMod p) (Additive V) :=
-    Subgroup.toAddSubgroup.trans (AddSubgroup.toZModSubmodule (n := p))
-  have hBinv : η B ∈ ρ.invtSubmodule := by
-    rw [Representation.mem_invtSubmodule]
-    intro a
-    rw [Module.End.mem_invtSubmodule_iff_forall_mem_of_mem]
-    intro x hx
-    have hxB : Additive.toMul x ∈ B := by simpa [η] using hx
-    simpa [ρ, η] using
-      (IsInvariant.invariant (A := A) (G := V) (H := B) a (Additive.toMul x)).1 hxB
-  let Bpack : ρ.invtSubmodule := ⟨η B, hBinv⟩
-  have : Fintype A := Fintype.ofFinite A
-  have : NeZero (Fintype.card A : ZMod p) := by
-    constructor
-    intro hzero
-    have hdiv : p ∣ Fintype.card A :=
-      (ZMod.natCast_eq_zero_iff (Fintype.card A) p).1 hzero
-    have hnot : ¬ p ∣ Fintype.card A := by
-      exact ((Fact.out : Nat.Prime p).coprime_iff_not_dvd).1
-        (by simpa [Nat.card_eq_fintype_card] using hcop)
-    exact hnot hdiv
-  let Bmod : @Submodule (MonoidAlgebra (ZMod p) A) ρ.asModule _
-      instAdd.toAddCommMonoid instMod :=
-    ρ.mapSubmodule Bpack
-  obtain ⟨Cmod, hBCmod⟩ := @MonoidAlgebra.Submodule.exists_isCompl'
-    (ZMod p) inferInstance A inferInstance inferInstance ρ.asModule instAdd instMod inferInstance Bmod
-  let Cpack : ρ.invtSubmodule := ρ.mapSubmodule.symm Cmod
-  let C : Subgroup V := η.symm (Cpack : Submodule (ZMod p) (Additive V))
-  have hCinv : IsInvariant A V C := by
-    refine ⟨?_⟩
-    intro a v
-    constructor
-    · intro hv
-      have hvC : Additive.ofMul v ∈ (Cpack : Submodule (ZMod p) (Additive V)) := by
-        simpa [C, η] using hv
-      have hmem := (Representation.mem_invtSubmodule (ρ := ρ)).1 Cpack.2 a
-      have hsmul :=
-        (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem (ρ a)).1 hmem
-          (Additive.ofMul v) hvC
-      simpa [ρ, C, η] using hsmul
-    · intro hv
-      have hvC : Additive.ofMul (a • v) ∈ (Cpack : Submodule (ZMod p) (Additive V)) := by
-        simpa [C, η] using hv
-      have hmem := (Representation.mem_invtSubmodule (ρ := ρ)).1 Cpack.2 a⁻¹
-      have hsmul :=
-        (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem (ρ a⁻¹)).1 hmem
-          (Additive.ofMul (a • v)) hvC
-      simpa [ρ, C, η, inv_smul_smul] using hsmul
-  refine ⟨C, ?_, hCinv⟩
-  have hcompl_sub : IsCompl (η B) (η C) := by
-    have hcompl_pack : IsCompl Bpack Cpack := by
-      exact (ρ.mapSubmodule.isCompl_iff).2 (by simpa [Bmod, Cpack] using hBCmod)
-    rw [isCompl_iff, disjoint_iff, codisjoint_iff] at hcompl_pack ⊢
-    constructor
-    · simpa [Bpack, Cpack, C] using congrArg Subtype.val hcompl_pack.1
-    · simpa [Bpack, Cpack, C] using congrArg Subtype.val hcompl_pack.2
-  exact (OrderIso.isCompl_iff (f := η) (x := B) (y := C)).2 hcompl_sub
-
 public theorem CFSG.section12_E2_isPGroup_of_tau2_singleton_pre
     {M E E₁₂ E₁ E₂ E₃ A : Subgroup G} {p : Nat.Primes}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -596,10 +521,10 @@ public theorem CFSG.section12_E2_isPGroup_of_tau2_singleton_pre
       section12HallSubgroupIn (section12Tau2Primes M) E₂ E :=
     section12_E2_hall_in_E hE.2.1 hE.2.2.2.1
   rcases hE2HallIn with ⟨hE2E, hHallE2⟩
-  apply section12_isPGroup_of_isPiSubgroup_singleton
+  apply CFSG.isPGroup_of_isPiSubgroup_singleton
   intro q hqdiv
   have hqdiv_sub : q.val ∣ Nat.card (E₂.subgroupOf E) := by
-    simpa [natCard_subgroupOf_eq _ _ hE2E] using hqdiv
+    simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE2E] using hqdiv
   have hqτ2 : q ∈ section12Tau2Primes M :=
     hHallE2.p_in_pi_of_p_dvd_card q hqdiv_sub
   have hq_single : q ∈ ({p} : Set Nat.Primes) := by
@@ -630,8 +555,8 @@ public theorem CFSG.section12_rankTwo_tau2_le_E2
     rw [show (⟨p.val, Fact.out⟩ : Nat.Primes) = p by exact Subtype.ext rfl]
     exact hp
   have hA_le_E2sub : A.subgroupOf E ≤ E₂.subgroupOf E :=
-    section12_normal_pSubgroup_le_of_isHallSubgroup_of_prime_mem
-      (R := E) (π := section12Tau2Primes M) (H := E₂.subgroupOf E)
+    CFSG.normal_pSubgroup_le_of_isHallSubgroup_of_prime_mem
+      (G := E) (π := section12Tau2Primes M) (H := E₂.subgroupOf E)
       (N := A.subgroupOf E) (p := p.val) hAp hHallE2 hp'
   intro x hx
   have hxE : x ∈ E := section12_rankTwo_le hA hx

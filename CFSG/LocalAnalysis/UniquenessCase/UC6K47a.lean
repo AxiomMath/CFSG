@@ -4,6 +4,10 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,31 +17,9 @@ open Subgroup
 
 section CharTwo
 
-theorem add_self_eq_zero_uc6 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (v : V) : v + v = 0 := by
-  have h : v + v = (1 + 1 : ZMod 2) • v := by rw [add_smul, one_smul]
-  have h2 : (1 + 1 : ZMod 2) = 0 := by decide
-  rw [h, h2, zero_smul]
-
-theorem odd_nsmul_eq_uc6 {A : Type*} [AddCommGroup A] (h : ∀ a : A, a + a = 0) {n : ℕ}
-    (hn : Odd n) (a : A) : n • a = a := by
-  obtain ⟨m, rfl⟩ := hn
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e : 2 * (m + 1) + 1 = (2 * m + 1) + 2 := by ring
-    rw [e, add_nsmul, ih, two_nsmul, h a, add_zero]
-
-theorem end_add_self_eq_zero_uc6 {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    (a : Module.End (ZMod 2) V) : a + a = 0 :=
-  LinearMap.ext fun v => by simp [add_self_eq_zero_uc6]
-
 theorem odd_nsmul_end_uc6 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {n : ℕ} (hn : Odd n)
     (a : Module.End (ZMod 2) V) : n • a = a :=
-  odd_nsmul_eq_uc6 end_add_self_eq_zero_uc6 hn a
-
-theorem odd_nsmul_vec_uc6 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {n : ℕ} (hn : Odd n)
-    (v : V) : n • v = v :=
-  odd_nsmul_eq_uc6 add_self_eq_zero_uc6 hn v
+  nsmul_odd_eq end_add_self hn a
 
 end CharTwo
 
@@ -104,7 +86,7 @@ theorem nrmOp_fixed_uc6 (σ : E →* Module.End (ZMod 2) V) (K : Subgroup E) (hK
   have h : ∀ s : ↥K, σ (s : E) v = v := fun s => hv s s.2
   simp only [LinearMap.sum_apply, h, Finset.sum_const, Finset.card_univ]
   rw [← Nat.card_eq_fintype_card]
-  exact odd_nsmul_vec_uc6 hK v
+  exact nsmul_odd hK v
 
 end Norm
 
@@ -295,7 +277,7 @@ theorem nrmOp_eq_zero_of_fixed_uc6 (σ : E →* Module.End (ZMod 2) V) {q : ℕ}
     simp only [Finset.sum_const, Finset.card_univ]
     rw [← Nat.card_eq_fintype_card, hYcard, Finset.smul_sum]
   rw [h1] at hu
-  rwa [odd_nsmul_vec_uc6 (hq.odd_of_ne_two hq2)] at hu
+  rwa [nsmul_odd (hq.odd_of_ne_two hq2)] at hu
 
 end Frobenius2
 

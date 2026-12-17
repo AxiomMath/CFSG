@@ -14,9 +14,6 @@ namespace S1421
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
-theorem isPGroup_sOf (st : Setting1427 T M H K1) : IsPGroup 2 (sOf T K1) :=
-  st.hyp.sylow.1.to_le sOf_le_T
-
 theorem relIndex_sOf_eq_two (st : Setting1427 T M H K1) (hlt : sOf T K1 < T) :
     (sOf T K1).relIndex T = 2 := by
   rcases st.notation_.index with ⟨-, hTN⟩ | ⟨-, hrel⟩
@@ -25,7 +22,7 @@ theorem relIndex_sOf_eq_two (st : Setting1427 T M H K1) (hlt : sOf T K1 < T) :
 
 theorem omegaOneCenterOf_sOf_ne_bot (st : Setting1427 T M H K1) :
     omegaOneCenterOf (sOf T K1) ≠ ⊥ := by
-  refine omegaOneCenterOf_ne_bot_of_isPGroup (isPGroup_sOf st) fun h => ?_
+  refine LocalAnalysis.WeakClosure81.omegaOneCenterOf_ne_bot' (isPGroup_sOf st) fun h => ?_
   have h1 : T ⊓ K1 ≤ sOf T K1 := by
     rw [← sOf_inf_K1]
     exact inf_le_left
@@ -111,7 +108,7 @@ theorem lemma14215Step2_of_14209 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A3
     le_sup_left.trans le_sup_left
   have hSM₁ : S1421.sOf T K1 ≤ M₁ := hSG0.trans hM₁.2
   have hK1M₁ : K1 ≤ M₁ := hK1G0.trans hM₁.2
-  obtain ⟨T1, hT1, hST1⟩ := A4.exists_isSylowTwoOf_ge hSM₁ (S1421.isPGroup_sOf st)
+  obtain ⟨T1, hT1, hST1⟩ := Loc442Q.exists_sylowTwo_ge hSM₁ (S1421.isPGroup_sOf st)
   by_cases hEq : T1 ≤ S1421.sOf T K1
   · rwa [← le_antisymm hEq hST1]
   · exfalso

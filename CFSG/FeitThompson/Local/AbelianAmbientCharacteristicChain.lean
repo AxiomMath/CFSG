@@ -14,6 +14,9 @@ import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -46,20 +49,6 @@ theorem isHallSubgroup_subgroupOf_of_le {X : Type*} [Group X] [Finite X] {π : S
     refine h.index.of_dvd ?_ Subgroup.index_ne_zero_of_finite
     change H.relIndex K ∣ H.relIndex L
     exact ⟨K.relIndex L, (Subgroup.relIndex_mul_relIndex H K L hHK hKL).symm⟩
-
-theorem isMulCommutative_sup {X : Type*} [Group X] {H K : Subgroup X}
-    (hH : IsMulCommutative ↥H) (hK : IsMulCommutative ↥K)
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) : IsMulCommutative ↥(H ⊔ K) := by
-  have := hH
-  have := hK
-  rw [← Subgroup.le_centralizer_iff_isMulCommutative]
-  refine sup_le ?_ ?_
-  · rw [Subgroup.le_centralizer_iff]
-    exact sup_le (Subgroup.le_centralizer H)
-      fun y hy => mem_centralizer_iff.2 fun x hx => hcomm x hx y hy
-  · rw [Subgroup.le_centralizer_iff]
-    exact sup_le (fun x hx => mem_centralizer_iff.2 fun y hy => (hcomm x hx y hy).symm)
-      (Subgroup.le_centralizer K)
 
 theorem mul_comm_of_isHallSubgroup_of_isNilpotent [Finite G] {π : Set ℕ} {F Y : Subgroup G}
     (hnil : Group.IsNilpotent ↥F) (hYF : Y ≤ F) (hY : IsHallSubgroup π (Y.subgroupOf F))
@@ -179,7 +168,7 @@ theorem FBG_abelian_ambient_characteristic_chain
     exact congrArg Subtype.val (hcm ⟨x, hdec.le_E_E₂ hx⟩ ⟨y, hdec.le_E_E₃ hy⟩
       (by simpa [mem_subgroupOf] using hx) (by simpa [mem_subgroupOf] using hy))
   have hKab : IsMulCommutative ↥K := by
-    rw [hdec.K_eq]; exact isMulCommutative_sup hE₂ab hE₃ab hcomm₂₃
+    rw [hdec.K_eq]; exact s716C_isMulCommutative_sup hE₂ab hE₃ab hcomm₂₃
   have hKE : K ≤ E := by rw [hdec.K_eq]; exact sup_le hdec.le_E_E₂ hdec.le_E_E₃
   have hKsub : K.subgroupOf E = E₂.subgroupOf E ⊔ E₃.subgroupOf E := by
     rw [hdec.K_eq, Subgroup.subgroupOf_sup hdec.le_E_E₂ hdec.le_E_E₃]

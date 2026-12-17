@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.Sec17.G1724J2
 public import CFSG.Quasithin.H13.A7SectionRank
 public import CFSG.RankThree.PartTwo.Sec14.Item146General
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -148,21 +151,13 @@ theorem C5_not_five_dvd_of_isPGroup_two {H : Type} [Group H] [Finite H] (hH : Is
   have h2 : 5 ∣ 2 := Nat.prime_five.dvd_of_dvd_pow h5
   norm_num at h2
 
-theorem C5_isPGroup_of_isElemAbelian {H : Type} [Group H] {p : ℕ} {S : Subgroup H}
-    (hS : CFSG.Open.IsElemAbelian p S) : IsPGroup p S := by
-  intro g
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  exact hS.2 g.1 g.2
-
 theorem C5_lift {C : Type} [Group C] [Finite C] {p : ℕ} [Fact p.Prime]
     (N : Subgroup C) [N.Normal] (hN : ¬ p ∣ Nat.card N) (Abar : Subgroup (C ⧸ N))
     (hA : CFSG.Open.IsElemAbelian p Abar) :
     ∃ F : Subgroup C, CFSG.Open.IsElemAbelian p F ∧ F.map (QuotientGroup.mk' N) = Abar ∧
       F ⊓ N = ⊥ ∧ Nat.card F = Nat.card Abar := by
   obtain ⟨F, -, hFmap, hFinf⟩ := CFSG.GH74.GLS.Stage1.Thm6.exists_lift_pSubgroup N hN Abar
-    (C5_isPGroup_of_isElemAbelian hA)
+    (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
   have hmemAb : ∀ x ∈ F, QuotientGroup.mk' N x ∈ Abar := by
     intro x hx
     have := Subgroup.mem_map_of_mem (QuotientGroup.mk' N) hx
@@ -195,7 +190,7 @@ theorem C5_lift {C : Type} [Group C] [Finite C] {p : ℕ} [Fact p.Prime]
     rw [hFinf, Subgroup.mem_bot] at h1
     exact h1
   refine ⟨F, ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, hexp⟩, hFmap, hFinf, ?_⟩
-  have := a1_card_map_eq (QuotientGroup.mk' N) F (by rw [QuotientGroup.ker_mk']; exact hFinf)
+  have := Walter.Suzuki.card_map_of_inf_ker_eq_bot (QuotientGroup.mk' N) F (by rw [QuotientGroup.ker_mk']; exact hFinf)
   rw [hFmap] at this
   exact this.symm
 
@@ -280,7 +275,7 @@ theorem C5_false_of_elemAbelian (h : Sec17Std G A c L Y₀) (h5 : 5 ∣ Nat.card
   rw [hEcard, hFcard] at hRcard
   have hRN : R ≤ Subgroup.normalizer (Y₀ : Set G) :=
     hRle.trans (sup_le (sup_le (hEC.trans hCN) (hFY.trans hY0N)) hQN)
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 5)).mp (C5_isPGroup_of_isElemAbelian hRel)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 5)).mp (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hRel)
   have hkR : k ≤ CFSG.Open.pRank 5 (Subgroup.normalizer (Y₀ : Set G)) :=
     CFSG.SectionRank.le_pRank (by norm_num) hRN hRel hk
   have hk2 : k ≤ 2 := hkR.trans (pRank_le_two h Nat.prime_five (by norm_num) le_rfl)
@@ -324,7 +319,7 @@ theorem not_five_dvd_cQuot_of_a10 (h : Sec17Std G A c L Y₀)
       intro w
       obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Y₀) w
       have hk' : a * b * a⁻¹ * b⁻¹ ∈ CFSG.pCore 2 ↥Y₀ := by
-        refine (CFSG.mem_openPCoreOf_iff (p := 2) _).mp ?_
+        refine (PropU.pu_mem_pCoreOf_iff (p := 2) _).mp ?_
         have := ((C5_mem_cQuot Y₀).mp hxC).2 (b : G) b.2
         simpa using this
       have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥Y₀) (a * b * a⁻¹ * b⁻¹) = 1 :=
@@ -502,15 +497,6 @@ theorem c6_pow_decomp {G : Type*} [Group G] (C T : Subgroup G)
     rw [pow_succ (v * t) n, hwe, pow_succ t n]
     group
 
-omit [Finite G] in
-theorem c6_cQuot_le_normalizer (Y₀ : Subgroup G) :
-    cQuot Y₀ ≤ Subgroup.normalizer (Y₀ : Set G) := by
-  intro x hx
-  have hce : x ∈ Subgroup.normalizer (Y₀ : Set G) ∧
-      ∀ y ∈ Y₀, x * y * x⁻¹ * y⁻¹ ∈ CFSG.Open.pCoreOf 2 Y₀ :=
-    (Set.ext_iff.mp (coe_cQuot Y₀) x).mp hx
-  exact hce.1
-
 theorem c6_mem_cQuot_of_pow_three (h : Sec17Std G A c L Y₀) {T : Subgroup G}
     (hT : T ∈ scriptQPiStar A (lB A) ⊤ (piOf 2)) {x : G} (hx : x ∈ cQuot Y₀ ⊔ T) {k : ℕ}
     (hk : x ^ 3 ^ k = 1) : x ∈ cQuot Y₀ := by
@@ -561,7 +547,7 @@ theorem pRank_three_cQuot_le_one
   have hF₁el : CFSG.Open.IsElemAbelian 3 F₁ :=
     c6_isElemAbelian_of_map _ hS1 (by rw [hF₁map]; exact hEb)
   have hF₁card : Nat.card F₁ = 3 ^ 2 := by
-    rw [← a1_card_map_eq _ F₁ hS1, hF₁map, hEbcard]
+    rw [← Walter.Suzuki.card_map_of_inf_ker_eq_bot _ F₁ hS1, hF₁map, hEbcard]
   obtain ⟨F, hFdef⟩ : ∃ F : Subgroup G, F = F₁.map L.subtype := ⟨_, rfl⟩
   have hFL : F ≤ L := by
     rw [hFdef]
@@ -597,7 +583,7 @@ theorem pRank_three_cQuot_le_one
     have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     norm_num at h32
   have hQC : CFSG.Open.pCoreOf 2 Y₀ ≤ cQuot Y₀ := pCoreOf_le_cQuot Y₀
-  have hEM : E ≤ Subgroup.normalizer (Y₀ : Set G) := hEC.trans (c6_cQuot_le_normalizer Y₀)
+  have hEM : E ≤ Subgroup.normalizer (Y₀ : Set G) := hEC.trans (Proof17Res14.cQuot_le_normalizer Y₀)
   have hFY : F ≤ Y₀ := hFL.trans h.le_y0
   have hFM : F ≤ Subgroup.normalizer (Y₀ : Set G) := hFY.trans Subgroup.le_normalizer
   have hQE : E ≤ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 Y₀ : Subgroup G) : Set G) :=
@@ -613,7 +599,7 @@ theorem pRank_three_cQuot_le_one
   obtain ⟨R, hRle, hR, hRcard⟩ :=
     exists_isElemAbelian_card_le_of_commute_mod (r := 3) hQr hQC hEC hFC hE hFel hQE hQF hcomm
   have hRM : R ≤ Subgroup.normalizer (Y₀ : Set G) :=
-    hRle.trans (sup_le (sup_le hEM hFM) (hQC.trans (c6_cQuot_le_normalizer Y₀)))
+    hRle.trans (sup_le (sup_le hEM hFM) (hQC.trans (Proof17Res14.cQuot_le_normalizer Y₀)))
   have hR81 : 81 ≤ Nat.card R := by
     rw [hEcard, hFcard] at hRcard
     norm_num at hRcard

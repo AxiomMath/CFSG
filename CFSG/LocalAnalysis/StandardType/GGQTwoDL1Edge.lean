@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDInputs
 public import CFSG.LocalAnalysis.StandardType.GGA2Conj
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrCoxOrder
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.Assembly CFSG.ClassicalInvolution.PhanDn.QTwo
 section Transport
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem p9uLE_commute_of_sq_eq_one {H : Type} [Group H] {a b : H}
-    (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (h : (a * b) ^ 2 = 1) : a * b = b * a := by
-  have ha' : a * a = 1 := by rwa [← pow_two]
-  have hb' : b * b = 1 := by rwa [← pow_two]
-  have h1 : (a * b) * (a * b) = 1 := by rwa [← pow_two]
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_left h1).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_left hb', inv_eq_of_mul_eq_one_right ha']
 
 omit [Finite G] in
 private theorem p9uLE_conj_coe {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {ι : Type}
@@ -74,11 +66,11 @@ theorem qtwoDL1_exists_conj_rankTwo {p : ℕ} {Bs L : Subgroup G} {𝒦 : Finset
     exact hne (by rw [h])
   have hord_t : ((w₀ * M.simple u₀ * w₀⁻¹) * (w₀' * M.simple u₀' * w₀'⁻¹)) ^ 3 = 1 := by
     rcases hordle₀ with h2 | h3
-    · exact absurd (p9uLE_commute_of_sq_eq_one hrefl₀.1 hrefl₀'.1 h2) hne₀
+    · exact absurd (EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul hrefl₀.1 hrefl₀'.1 h2) hne₀
     · exact p9uLE_pow_three_coe e (w₀ * M.simple u₀ * w₀⁻¹) (w₀' * M.simple u₀' * w₀'⁻¹) h3
   have hord_t' : ((w * M.simple u * w⁻¹) * (w' * M.simple u' * w'⁻¹)) ^ 3 = 1 := by
     rcases hordle with h2 | h3
-    · exact absurd (p9uLE_commute_of_sq_eq_one hrefl.1 hrefl'.1 h2) hne
+    · exact absurd (EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul hrefl.1 hrefl'.1 h2) hne
     · exact p9uLE_pow_three_coe e (w * M.simple u * w⁻¹) (w' * M.simple u' * w'⁻¹) h3
   obtain ⟨a₀, b₀, hab₀⟩ := hedge
   obtain ⟨w₁, hw₁, hw₁'⟩ :=
@@ -191,7 +183,7 @@ theorem ggQTwoEdgeAmbientInputOn_of_base_local {R : ℕ → Prop} (hR : ∀ m, R
   have h3 : ∀ i j : ι, i ≠ j → M.M i j ≤ 3 := by
     intro i j hij
     rw [hM, CoxeterMatrix.reindex_apply]
-    rcases ggCoxeterMatrixD_two_or_three (e'.symm i) (e'.symm j)
+    rcases ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced (e'.symm i) (e'.symm j)
       (fun h => hij (e'.symm.injective h)) with h | h <;> omega
   have hedge : ∃ i j : ι, M.M i j = 3 := by
     obtain ⟨j₀, hj₀⟩ := ggCoxeterMatrixD_exists_three (m := m) hm4 ⟨0, by omega⟩

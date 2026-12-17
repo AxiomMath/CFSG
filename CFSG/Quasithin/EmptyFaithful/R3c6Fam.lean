@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c6Psl
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -139,12 +141,6 @@ end Linear
 
 section CharTwo
 
-theorem two_pow_mul_lt {f a k r : ℕ} (hr : r < (2 ^ f) ^ k) :
-    2 ^ (f * a) * r < 2 ^ (f * (a + k)) :=
-  calc 2 ^ (f * a) * r < 2 ^ (f * a) * (2 ^ f) ^ k :=
-        Nat.mul_lt_mul_of_pos_left hr (by positivity)
-    _ = 2 ^ (f * (a + k)) := by ring
-
 theorem sub_one_lt_pow (Q i : ℕ) (hQ : 1 ≤ Q) : Q ^ i - 1 < Q ^ i :=
   Nat.sub_lt (Nat.pos_of_ne_zero (pow_ne_zero _ (by omega))) one_pos
 
@@ -153,17 +149,11 @@ theorem pow_add_one_lt (Q i : ℕ) (hQ : 2 ≤ Q) (hi : 1 ≤ i) : Q ^ i + 1 < Q
   rw [pow_succ]
   nlinarith
 
-theorem ordBC_two_eq {f : ℕ} (hf : 1 ≤ f) :
-    ordBC 2 (2 ^ f) = 2 ^ (f * 4) * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1)) := by
-  rw [ordBC, Nat.coprime_two_left.mpr (odd_two_pow_sub_one hf), Nat.div_one, pow_mul 2 f 4]
-  have hI : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
-  rw [hI, Finset.prod_pair (by norm_num)]
-
 theorem notOdd_psp4_two {f : ℕ} (hf : 1 ≤ f) (h : StatedClassicalModel X .PSp 2 2 f) :
     ¬ IsOddOrder (Nat.card X) := by
   have hN : Nat.card X = ordBC 2 (2 ^ f) :=
     (CFSG.Timmesfeld.card_statedClassicalModel_two h).2.2.1 rfl
-  rw [ordBC_two_eq hf] at hN
+  rw [Timmesfeld.Orders.ordBC_two_eq hf] at hN
   have h2 := odd_pow_sub_one hf (a := 2) (by norm_num)
   have h4 := odd_pow_sub_one hf (a := 4) (by norm_num)
   have hQ : 1 ≤ 2 ^ f := Nat.one_le_two_pow

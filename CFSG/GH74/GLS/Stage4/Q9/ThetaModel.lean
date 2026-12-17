@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.Q9.Tables
 public import CFSG.GH74.GLS.Stage4.Q9.PermChar
 public import CFSG.GH74.GLS.Stage4.Q9.ChatOrders
+import Certificates.Kernel.Q9SL.Glue
 
 public section
 
@@ -305,7 +306,7 @@ theorem alphaHat_one : alphaHat 1 = 81 := by
 theorem betaHat_one : betaHat 1 = 80 := by
   have h := betaHat_apply_inner 1 1 rfl (map_one parityL)
   have e : (1 : ↥Chat) = ⟨((1 : Lg), (1 : Lg)), mem_Chat_iff.mpr rfl⟩ := rfl
-  have hr : repIdx ((1 : Lg).left) = 0 := repIdx_repList 0
+  have hr : repIdx ((1 : Lg).left) = 0 := CertificateChecks.KernelQ9SL.c5102_repList 0
   rw [e, h, hr]
   show (8 : ℂ) * ((10 : ℤ) : ℂ) = 80
   norm_num
@@ -323,7 +324,7 @@ theorem betaHat_inl1_minusOne : betaHat (inl1 minusOne) = 80 := by
   have h := betaHat_apply_inner (innerL minusOne) 1 hp (parityL_innerL minusOne)
   have e : inl1 minusOne = ⟨(innerL minusOne, (1 : Lg)), mem_Chat_iff.mpr hp⟩ := rfl
   have hr : repIdx ((innerL minusOne).left) = 0 := (repIdx_eq_zero_iff _).mpr (Or.inr rfl)
-  have hr1 : repIdx ((1 : Lg).left) = 0 := repIdx_repList 0
+  have hr1 : repIdx ((1 : Lg).left) = 0 := CertificateChecks.KernelQ9SL.c5102_repList 0
   rw [e, h, hr, hr1]
   show (8 : ℂ) * ((10 : ℤ) : ℂ) = 80
   norm_num

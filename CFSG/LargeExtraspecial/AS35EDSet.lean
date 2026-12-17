@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35DFourEight
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,24 +16,6 @@ open Subgroup Asc77
 namespace Setting
 
 variable {G : Type} [Group G] (S : Setting G)
-
-omit S in
-theorem map_conj_map_conj (g h : G) (K : Subgroup G) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit S in
-theorem map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext x
-  simp
-
-omit S in
-theorem conj_injective (g : G) : Function.Injective fun x : G => g * x * g⁻¹ :=
-  fun _ _ h => mul_left_cancel (mul_right_cancel h)
 
 theorem inv_mul_mem_M_of_conj_eq {g k : G} (h : g * S.z * g⁻¹ = k * S.z * k⁻¹) :
     k⁻¹ * g ∈ S.M := by
@@ -72,9 +56,9 @@ theorem isHStar_map_conj {m : G} (hm : m ∈ S.M) {H : Subgroup G} (hH : S.IsHSt
   have h1 := S.isHSet_map_conj (S.M.inv_mem hm) hH'
   have h2 : H'.map (MulAut.conj m⁻¹).toMonoidHom ≤ H := by
     have := map_mono (f := (MulAut.conj m⁻¹).toMonoidHom) hle
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one] at this
+    rwa [a6vi_map_conj_mul, inv_mul_cancel, conj_map_one] at this
   have h3 := hH.2 _ h1 h2
-  rw [← h3, map_conj_map_conj, mul_inv_cancel, map_conj_one]
+  rw [← h3, a6vi_map_conj_mul, mul_inv_cancel, conj_map_one]
 
 theorem zConj_map_conj {m : G} (hm : m ∈ S.M) (H : Subgroup G) :
     S.zConj (H.map (MulAut.conj m).toMonoidHom) = (fun x => m * x * m⁻¹) '' S.zConj H := by
@@ -102,7 +86,7 @@ theorem conj_mem_ESet {m : G} (hm : m ∈ S.M) {t : G} (ht : t ∈ S.ESet) :
   refine ⟨m * h, by group, ?_, ?_⟩
   · rw [heq]
     exact S.isHStar_map_conj hm hH
-  · rw [heq, S.zConj_map_conj hm, Set.ncard_image_of_injective _ (conj_injective m)]
+  · rw [heq, S.zConj_map_conj hm, Set.ncard_image_of_injective _ (Fischer.conj_injective m)]
     exact h5
 
 theorem conj_mem_DSet {m : G} (hm : m ∈ S.M) {t : G} (ht : t ∈ S.DSet) :

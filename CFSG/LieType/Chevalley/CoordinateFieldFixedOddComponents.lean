@@ -47,3 +47,35 @@ theorem odd_Chevalley_coordinate_field_fixed_p_components
   exact (isQuasisimple_congr (J.equivMapOfInjective e.toMonoidHom e.injective)).2 hq
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141d
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise commutatorElement
+
+public theorem isSimpleGroup_adjointGroup_D4' (k : Type) [Field k] [Finite k] :
+    IsSimpleGroup (adjointGroup Tag.D4 k) ∧ ∃ x y : adjointGroup Tag.D4 k, x * y ≠ y * x := by
+  have hnc := (opposite_simple_root_noncommutativity Tag.D4 k).2.2.1
+  have : Group.IsPerfect (adjointGroup Tag.D4 k) :=
+    ⟨single_edge_perfect Tag.D4 k (Or.inr (Or.inl rfl))⟩
+  have : Nontrivial (adjointGroup Tag.D4 k) := by
+    obtain ⟨a, b, hab⟩ := hnc
+    exact ⟨⟨a * b, b * a, hab⟩⟩
+  have hZ : Subgroup.center (adjointGroup Tag.D4 k) = ⊥ := center_adjointGroup_eq_bot
+  refine ⟨IsSimpleGroup.mk fun M hM => ?_, hnc⟩
+  by_cases hbot : M = ⊥
+  · exact Or.inl hbot
+  · right
+    have hnot : ¬ M ≤ Subgroup.center (adjointGroup Tag.D4 k) := by
+      rw [hZ]
+      exact fun h => hbot (le_bot_iff.1 h)
+    have hsolv := (noncentral_normal_solvable_quotient Tag.D4 k M hnot).2.1
+    by_contra htop
+    have : Nontrivial (adjointGroup Tag.D4 k ⧸ M) := by
+      rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
+      exact htop
+    exact Group.IsPerfect.not_isSolvable _ hsolv
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141d

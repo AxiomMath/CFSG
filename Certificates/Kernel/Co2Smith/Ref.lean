@@ -20,9 +20,6 @@ open CFSG.KC.Enum CFSG.KC.N3153 CFSG.KC.Co2SmithR CFSG.KS.Raw CFSG.Monster.B.Co2
 open CFSG.Sporadic.Co2Smith CFSG.Sporadic.Co2Smith.Native CFSG.Sporadic.Co2Cert
 open CertificateChecks.KernelSpor
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem memA_spec {l : List Nat} {v : Nat} (h : memA l v = true) : v ∈ l := by
   induction l with
   | nil => exact absurd h (by simp [memA])
@@ -108,7 +105,7 @@ theorem mem_of_classA {n k : Nat} {S : Nat → Nat} {Ts pre pts : List Nat} {x :
     (hinv : ∀ v : Fin n, cgA (colourA n S Ts pre k) (σ v) = cgA (colourA n S Ts pre k) v) :
     ((σ ⟨x, hx⟩ : Fin n) : ℕ) ∈ pts := by
   unfold classA at hc
-  rw [strictB_eq'] at hc
+  rw [CFSG.KS.PF.strictB_eqP] at hc
   generalize colourA n S Ts pre k = C at hc hinv
   have h := CFSG.KS.allN_spec hc _ (σ ⟨x, hx⟩).2
   have hb : Nat.beq (cgA C (σ ⟨x, hx⟩)) (cgA C x) = true := by

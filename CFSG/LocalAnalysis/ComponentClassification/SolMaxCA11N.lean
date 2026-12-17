@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCA11L
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCA11M
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxOutNFForm
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,13 +33,13 @@ theorem false_of_conj_eight_eleven
     (hsup : J ⊔ FooteLit.oddCoreIn M = M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 11)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 11)} (hρ : IsPermAction θ ρ)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {a g : X} (hs : g⁻¹ * a * g ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hs2 : g⁻¹ * a * g * (g⁻¹ * a * g) = 1)
-    (hs8 : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 8) {x : X} (hxM : x ∈ M)
+    (hs8 : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 8) {x : X} (hxM : x ∈ M)
     (hxo : x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X))) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, le_normalizer hxM⟩).support.card = 4)
+    (hx4 : (ρ ⟨x, le_normalizer hxM⟩).supportFinset.card = 4)
     (hxf : FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hxM⟩)) {y : X}
     (hy2 : y * y = 1) (hyx' : y * (g * x * g⁻¹) = g * x * g⁻¹ * y)
     (hyo : y ∈ oddGen (centralizer ({g * x * g⁻¹} : Set X) ⊓ centralizer ({a} : Set X)))
@@ -74,8 +76,8 @@ theorem false_of_conj_eight_eleven
     rw [← map_mul]
     convert map_one ρ
     exact Subtype.ext hs2
-  obtain ⟨i, hi, i', hi', hii', hσi', hδ⟩ : ∃ i ∈ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support,
-      ∃ i' ∈ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support, i' ≠ i ∧ i' ≠ ρ ⟨g⁻¹ * a * g, hHN hs⟩ i ∧
+  obtain ⟨i, hi, i', hi', hii', hσi', hδ⟩ : ∃ i ∈ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset,
+      ∃ i' ∈ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset, i' ≠ i ∧ i' ≠ ρ ⟨g⁻¹ * a * g, hHN hs⟩ i ∧
         ρ ⟨x, le_normalizer hxM⟩ = swap i (ρ ⟨g⁻¹ * a * g, hHN hs⟩ i) *
           swap i' (ρ ⟨g⁻¹ * a * g, hHN hs⟩ i') := by
     rcases hxf with ⟨-, h⟩ | ⟨h6, -⟩
@@ -83,7 +85,7 @@ theorem false_of_conj_eight_eleven
     · omega
   obtain ⟨hδsub, hsub⟩ := support_mul_subset_of_swap_mul_swap hσ2 hi hi' hii' hσi'
   rw [← hδ] at hδsub hsub
-  have hsx4 : (ρ ⟨g⁻¹ * a * g * x, hsxN⟩).support.card ≤ 4 := by
+  have hsx4 : (ρ ⟨g⁻¹ * a * g * x, hsxN⟩).supportFinset.card ≤ 4 := by
     rw [hρsx]
     have h1 := Finset.card_le_card hsub
     rw [Finset.card_sdiff_of_subset hδsub, hs8, hx4] at h1
@@ -105,11 +107,11 @@ theorem false_of_conj_eight_eleven
     (hHN hygH)
   have hb₁' : (b₁ : Perm (Fin 11)) = ρ ⟨g⁻¹ * y * g, hHN hygH⟩ := hb₁eq
   have hb₂' : (b₂ : Perm (Fin 11)) = ρ ⟨g⁻¹ * y * g, hHN hygH⟩ := hb₂eq
-  have hsupp : (ρ ⟨g⁻¹ * y * g, hHN hygH⟩).support ⊆ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportᶜ := by
+  have hsupp : (ρ ⟨g⁻¹ * y * g, hHN hygH⟩).supportFinset ⊆ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinsetᶜ := by
     intro v hv
-    have hv1 := mem_fixAlt.mp hb₁ (show v ∈ (b₁ : Perm (Fin 11)).support by rw [hb₁']; exact hv)
-    have hv2 := mem_fixAlt.mp hb₂ (show v ∈ (b₂ : Perm (Fin 11)).support by rw [hb₂']; exact hv)
-    rw [Finset.mem_compl, Perm.notMem_support] at hv1 hv2 ⊢
+    have hv1 := mem_fixAlt.mp hb₁ (show v ∈ (b₁ : Perm (Fin 11)).supportFinset by rw [hb₁']; exact hv)
+    have hv2 := mem_fixAlt.mp hb₂ (show v ∈ (b₂ : Perm (Fin 11)).supportFinset by rw [hb₂']; exact hv)
+    rw [Finset.mem_compl, Perm.notMem_supportFinset_iff] at hv1 hv2 ⊢
     rw [hρsx, Perm.mul_apply, hv1] at hv2
     exact hv2
   have hyg2 : g⁻¹ * y * g * (g⁻¹ * y * g) = 1 := by
@@ -122,7 +124,7 @@ theorem false_of_conj_eight_eleven
   have hygA : ρ ⟨g⁻¹ * y * g, hHN hygH⟩ ∈ alternatingGroup (Fin 11) := by
     rw [← hb₁']
     exact b₁.2
-  have h3 : (ρ ⟨g⁻¹ * y * g, hHN hygH⟩).support.card ≤ 3 := by
+  have h3 : (ρ ⟨g⁻¹ * y * g, hHN hygH⟩).supportFinset.card ≤ 3 := by
     have h1 := Finset.card_le_card hsupp
     rwa [Finset.card_compl, Fintype.card_fin, hs8] at h1
   have hρyg := eq_one_of_card_support_le_three hρyg2 hygA h3
@@ -139,10 +141,10 @@ theorem false_of_conj_eight_eleven
       rw [← map_mul]
       rfl
     rw [h1, hρyg, one_mul]
-  have hw4 : (ρ ⟨g⁻¹ * y * g * x, hHN hwH⟩).support.card = 4 := by rw [hρw]; exact hx4
+  have hw4 : (ρ ⟨g⁻¹ * y * g * x, hHN hwH⟩).supportFinset.card = 4 := by rw [hρw]; exact hx4
   have hw1 : ρ ⟨g⁻¹ * y * g * x, hHN hwH⟩ ≠ 1 := by
     intro h1
-    rw [h1, Perm.support_one, Finset.card_empty] at hw4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hw4
     omega
   have hCw := S.centralizer_le_of_four_eleven h33 h35 hT13 hML hSch hPump hN1 hMH hMpc hJM hHN
     hsup hρ hA hwH hw2 hw4
@@ -156,10 +158,10 @@ theorem false_of_conj_eight_eleven
       _ = y * y * (g * x * g⁻¹ * (g * x * g⁻¹)) := by group
       _ = 1 := by rw [hy2, hx'2, one_mul]
   obtain ⟨L, hLM, hLC, -, hLperf, ⟨θL, hθL⟩, -⟩ := exists_layer_of_kernel hMH hMpc θ hkC.2.1
-    hkC.2.2 (isPGroup_zpowers_of_mul_self hk2) hCk
+    hkC.2.2 (isPGroup_two_zpowers_of_mul_self hk2) hCk
   set Lw := L.map (MulAut.conj g⁻¹).toMonoidHom with hLwdef
   have hLwC : Lw ≤ centralizer ({g⁻¹ * y * g * x} : Set X) := by
-    have h1 := map_conj_centralizer_singleton g⁻¹ (y * (g * x * g⁻¹))
+    have h1 := map_centralizer_conj g⁻¹ (y * (g * x * g⁻¹))
     rw [inv_inv, show g⁻¹ * (y * (g * x * g⁻¹)) * g = g⁻¹ * y * g * x by group] at h1
     rw [hLwdef, ← h1]
     exact map_mono hLC
@@ -172,10 +174,10 @@ theorem false_of_conj_eight_eleven
     (hLwH.trans hHN) hLwC θLw hLwperf
   obtain ⟨ρa, hρa⟩ := exists_isPermAction (M := L) (by norm_num) (by norm_num) θL
   obtain ⟨δ, hδA, hδ2, hδ4, -, -⟩ := exists_four_of_fix (1 : Perm (Fin 11))
-    (by rw [Perm.support_one, Finset.card_empty]; norm_num)
+    (by rw [Perm.supportFinset_one, Finset.card_empty]; norm_num)
   have hδ1 : δ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at hδ4
+    rw [Perm.supportFinset_one, Finset.card_empty] at hδ4
     omega
   obtain ⟨f, hfL, -, hf2, hρaf⟩ := hρa.exists_involution_lift (by norm_num) (one_mem _)
     (one_mul 1) hδA hδ2 hδ1 (by rw [show (⟨1, one_mem _⟩ : ↥(normalizer (L : Set X))) = 1 from
@@ -184,7 +186,7 @@ theorem false_of_conj_eight_eleven
   have hρf : ρ ⟨f, le_normalizer hfM⟩ = δ := by
     rw [hρ.apply_of_mem (by norm_num) ⟨f, hfM⟩, ← hθL f hfL hfM, ← hρaf]
     exact (hρa.apply_of_mem (by norm_num) ⟨f, hfL⟩).symm
-  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).support.card = 4 := by rw [hρf]; exact hδ4
+  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).supportFinset.card = 4 := by rw [hρf]; exact hδ4
   have hTg : (zpowers f).map (MulAut.conj g⁻¹).toMonoidHom ≤ Lw :=
     map_mono (zpowers_le.mpr hfL)
   exact S.false_of_conj_le_coreActionKernel_of_sup_zpowers h33 h35 hT13 hML hSch hMH hMpc hHN

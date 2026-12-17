@@ -34,6 +34,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree_2
 
 public section
 
@@ -46,33 +48,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_eq_of_mem_sup_of_normalizes {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ H ⊔ N) :
-    ∃ a ∈ H, ∃ b ∈ N, a * b = x := by
-  let M : Subgroup G :=
-    { carrier := {g | ∃ a ∈ H, ∃ b ∈ N, a * b = g}
-      one_mem' := ⟨1, H.one_mem, 1, N.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, H.mul_mem ha₁ ha₂, a₂⁻¹ * b₁ * a₂ * b₂, N.mul_mem ?_ hb₂, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (h (H.inv_mem ha₂)) b₁).1 hb₁
-        rwa [inv_inv] at this
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        exact ⟨a⁻¹, H.inv_mem ha, a * b⁻¹ * a⁻¹,
-          (Subgroup.mem_normalizer_iff.1 (h ha) b⁻¹).1 (N.inv_mem hb), by group⟩ }
-  exact (sup_le (fun a ha => ⟨a, ha, 1, N.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, H.one_mem, b, hb, one_mul b⟩) : H ⊔ N ≤ M) hx
-
-theorem card_sup_le_mul_of_normalizes [Finite G] {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(H ⊔ N) ≤ Nat.card H * Nat.card N := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective
-    (fun p : H × N => (⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(H ⊔ N))) fun x => ?_
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_eq_of_mem_sup_of_normalizes h x.2
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
 
 theorem exists_sl2_of_isL2Quot {K : Subgroup G} {f : ℕ} (h : IsL2Quot f (oTwoQuot ↥K)) :
     Nonempty (ModO2 K ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) := by
@@ -391,7 +366,7 @@ theorem stmt5_2_8_special_of
               (Subgroup.mem_zpowers t))
           exact (sup_le (le_normalizer_pCoreOf 2 K)
             ((hST.trans hTN).trans (normalizer_le_normalizer_pCoreOf 2 K))) htKS
-        refine (card_sup_le_mul_of_normalizes htN).trans ?_
+        refine (v_card_sup_le htN).trans ?_
         rw [Nat.card_zpowers, ht2, hQcard]
         norm_num
     exact hq4 hsp (Or.inr hαU) hQR hKhQ hR11 eK hL

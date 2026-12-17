@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 public import CFSG.Quasithin.H13.A5RawNat
 public import CFSG.Quasithin.H13.U3L14G2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -48,18 +53,18 @@ theorem exists_I_F4 (h1332 : Stmt13_3_2_F4) {K : Subgroup G} (hD : KData14 T L V
   ·
     have hNL : normalizer (I : Set G) ≤ normalizer (K : Set G) := by
       have hI2 : IsPGroup 2 I := fun v => ⟨1, Subtype.ext (by simpa using hIe.2 v v.2)⟩
-      obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+      obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
         (⟨I, hI.2.1, hI2, rfl⟩ : IsTwoLocal (normalizer (I : Set G)))
       have := huniq M' hM' ((sup_le hKI hTI).trans hM'le)
       exact this ▸ hM'le
     have hsyl : IsSylowTwoOf (T ⊓ K) K :=
-      isSylowTwoOf_inf_of_le_normalizer (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
+      A4.isSylowTwoOf_inf_normal (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
         (sup_le le_normalizer hD.T_K)
     obtain ⟨R⟩ := A5.exists_rawData5_of_nat hKI hnat
     obtain ⟨F⟩ := A5.exists_frame R hNL S.isP_T hTI hsyl
     exact ⟨I, hI, hZ, hTI, hIe, hNL, ⟨F⟩⟩
   ·
-    obtain ⟨e6⟩ := A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) hnat
+    obtain ⟨e6⟩ := A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hnat
     rw [Nat.card_congr e6.toEquiv] at hle
     change Nat.card ↥(alternatingGroup (Fin 6)) ≤ 60 at hle
     rw [nat_card_alternatingGroup, Nat.card_fin] at hle
@@ -69,11 +74,11 @@ theorem exists_I_F4 (h1332 : Stmt13_3_2_F4) {K : Subgroup G} (hD : KData14 T L V
     change Nat.card ↥(alternatingGroup (Fin 6)) ≤ 60 at hle
     rw [nat_card_alternatingGroup, Nat.card_fin] at hle
     exact absurd hle (by decide)
-  · obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel hlin
-    rw [Nat.card_congr e.toEquiv, card_sl_three_zmod_two] at hcard
+  · obtain ⟨e⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel hlin
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hcard
     exact absurd hcard (by norm_num)
-  · rw [card_of_statedClassicalModel_psu_three_three
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hu)] at hcard
+  · rw [StatedAPI.card_of_statedClassicalModel_psu_three_three
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hu)] at hcard
     exact absurd hcard (by norm_num)
 
 end Set14

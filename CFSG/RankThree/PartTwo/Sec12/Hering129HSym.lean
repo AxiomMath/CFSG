@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item134Dichotomy
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartTwo.Sec12.Item127
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofHJL0
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -114,7 +115,7 @@ theorem sym_core (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A L K S : Subgroup G
   obtain ⟨J, hJ, hIJ⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48 hG4c hstd.isE27 hxA
     hcA hx1 hY hD.quasi
   have hAH : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun y hy =>
-    mem_normalizer_zpowers_of_commute (hAc y hy c hcA)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc y hy c hcA)
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) :=
     le_normalizer_of_mem_thetaComponentsAt h45 hstd.toTheoremFourHyp
       (orderOf_eq_prime hc3 hc1) hJ hA3 hAH
@@ -155,7 +156,7 @@ theorem sym_core (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A L K S : Subgroup G
     CFSG.RankThree.PartOne.EmbeddingFixedResidual.eq_of_perfect_le_of_mem_thetaComponentsAt
       Nat.prime_three hY' hY hI1 hIp (hIJ'.trans hJ'Y') hIY
   have hJ'I : J' ≤ I := by
-    have hp : Group.IsPerfect J' := Sec6.isPerfect_inSubgroup_perfectResidual _
+    have hp : Group.IsPerfect J' := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact le_inSubgroup_perfectResidual_of_isPerfect
       (le_inf (hYY' ▸ hJ'Y') (hJ'J.trans hJc)) hp
   have hJeq : J = I ⊔ inSubgroup (aschbacherSolvableCore 3) J := by

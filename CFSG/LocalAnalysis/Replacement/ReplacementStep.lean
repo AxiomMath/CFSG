@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.Replacement.ThompsonSubgroup
 public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.Replacement.ClassTwo
 import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,16 +18,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-private theorem relIndex_sup_of_le_normalizer {H K : Subgroup G} (h : H ≤ normalizer K) :
-    K.relIndex (H ⊔ K) = K.relIndex H := by
-  have hK : K ≤ normalizer K := le_normalizer
-  rw [← relIndex_subgroupOf (sup_le h hK), subgroupOf_sup h hK, relIndex_sup_right,
-    relIndex_subgroupOf h]
-
-private theorem card_mul_relIndex {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  simpa using relIndex_mul_relIndex ⊥ H K bot_le h
 
 section Construction
 
@@ -120,10 +113,10 @@ private theorem isMulCommutative_commutators {p : ℕ} (hp : Odd p) {A B : Subgr
       centralizer (A ⊔ A.map (MulAut.conj b).toMonoidHom : Subgroup G) := by
     refine hH ?_
     rw [hdisp, hw]
-    exact commutator_mem_commutator (mem_sup_left ha)
+    exact commutator_mem_commutator (Subgroup.mem_sup_left ha)
       (commutators_le_sup (commutator_mem_commutators ha'))
   have hfixz {g : G} (hg : g ∈ A) : MulAut.conjNormal g (X w * w⁻¹) = X w * w⁻¹ :=
-    hfix (mem_centralizer_iff.1 hz g (mem_sup_left hg))
+    hfix (mem_centralizer_iff.1 hz g (Subgroup.mem_sup_left hg))
   have hXY (v : B) : X (Y v) = Y (X v) := by
     simp only [X, Y, MulEquiv.coe_toMonoidHom]
     rw [← MulAut.mul_apply, ← map_mul, setLike_mul_comm ha ha', map_mul, MulAut.mul_apply]
@@ -169,15 +162,15 @@ private theorem card_replacement [Finite G] [IsMulCommutative A] (hB : B.Normal)
       (inf_le_map hb hBA))) inf_le_right)
   have hindex : (A ⊓ A').relIndex (replacement A b) = (A ⊓ A').relIndex A' := calc
     _ = (A ⊓ A').relIndex C := by
-      rw [replacement, sup_comm, relIndex_sup_of_le_normalizer hCD]
+      rw [replacement, sup_comm, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hCD]
     _ = A.relIndex (C ⊔ A) := by
-      rw [← inf_relIndex_right, hDC, inf_relIndex_right, relIndex_sup_of_le_normalizer hCA]
+      rw [← inf_relIndex_right, hDC, inf_relIndex_right, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hCA]
     _ = A.relIndex A' := by
       rw [sup_comm, sup_commutators, sup_comm,
-        relIndex_sup_of_le_normalizer ((map_conj_le hAN hbN).trans hNA)]
+        QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer ((map_conj_le hAN hbN).trans hNA)]
     _ = (A ⊓ A').relIndex A' := (inf_relIndex_right A A').symm
   have hDR : A ⊓ A' ≤ replacement A b := le_sup_left
-  rw [← card_mul_relIndex hDR, hindex, card_mul_relIndex inf_le_right,
+  rw [← ComponentClassification.AutL2Facts.card_mul_relIndex hDR, hindex, ComponentClassification.AutL2Facts.card_mul_relIndex inf_le_right,
     card_map_of_injective (MulAut.conj b).injective]
 
 private theorem mem_normalizer_replacement [Finite G] (hB : B.Normal) (hb : b ∈ B)
@@ -229,7 +222,7 @@ private theorem exists_mem_normalizer_notMem {p : ℕ} [Fact p.Prime] [Finite G]
   have := (hG.to_subgroup (A ⊔ B)).isNilpotent
   have hlt : N.subgroupOf (A ⊔ B) < ⊤ :=
     lt_top_iff_ne_top.2 fun h ↦ hBN (le_sup_right.trans (subgroupOf_eq_top.1 h))
-  obtain ⟨x, hxN', hxN⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨x, hxN', hxN⟩ := _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   rw [← subgroupOf_normalizer_eq hNAB, mem_subgroupOf] at hxN'
   rw [mem_subgroupOf] at hxN
   obtain ⟨a, ha, c, hc, hac⟩ := mem_sup_of_normal_right.1 x.2
@@ -252,11 +245,11 @@ theorem exists_replacement {p : ℕ} (hp : p.Prime) (hodd : Odd p) {S : Type*} [
   refine ⟨replacement A b, mem_maxOrderAbelianSubgroups.2
     ⟨isMulCommutative_replacement hodd (hS.to_subgroup B) hclass hBA' hb hAN hNA hbN,
       (card_replacement hB hb hBA' hAN hNA hbN).trans hA.2⟩,
-    fun h ↦ hbN' (replacement_le hAN hbN (h hb)), IsConcreteLE.lt_iff_le_and_exists.2 ⟨?_, b, ?_, ?_⟩⟩
+    fun h ↦ hbN' (replacement_le hAN hbN (h hb)), lt_iff_le_and_exists_mem_notMem.2 ⟨?_, b, ?_, ?_⟩⟩
   · exact le_inf inf_le_left
       (le_sup_right.trans (le_normalizer_replacement hB hb hBA' hAN hNA hbN))
   · exact ⟨hb, mem_normalizer_replacement hB hb hBA'⟩
-  · exact fun h ↦ hbN' (mem_sup_right h)
+  · exact fun h ↦ hbN' (Subgroup.mem_sup_right h)
 
 end GlaubermanReplacement
 

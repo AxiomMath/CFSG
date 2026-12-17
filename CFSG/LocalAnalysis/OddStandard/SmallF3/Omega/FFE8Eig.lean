@@ -13,16 +13,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
   {Q : QuadraticForm (ZMod 3) V}
 
 omit [FiniteDimensional (ZMod 3) V] in
-private theorem ffE8Eig_coe_mul_self {t : OGroup Q} (htt : t * t = 1) :
-    (t : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V) = 1 := by
-  simpa using congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V)) htt
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem ffE8Eig_apply_apply {t : OGroup Q} (htt : t * t = 1) (v : V) :
-    (t : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) v) = v := by
-  rw [← mul_apply_eq_comp, ffE8Eig_coe_mul_self htt, FunLike.coe_one_eq_id, id]
-
-omit [FiniteDimensional (ZMod 3) V] in
 private theorem ffE8Eig_mul_apply (f g : OGroup Q) (v : V) :
     ((f * g : OGroup Q) : V ≃ₗ[ZMod 3] V) v =
       (f : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) v) := by
@@ -42,18 +32,6 @@ private theorem ffE8Eig_mem_commSp_of_comm {t e : OGroup Q} (ht : t * t = 1)
   rw [hte, (mem_commSp_iff ht).mp hv, map_neg]
 
 omit [FiniteDimensional (ZMod 3) V] in
-private theorem ffE8Eig_mem_fixSp_of_comm {s e : OGroup Q} (hcomm : s * e = e * s) {v : V}
-    (hv : v ∈ fixSp s) : (e : V ≃ₗ[ZMod 3] V) v ∈ fixSp s := by
-  rw [mem_fixSp_iff]
-  have hcoe : (s : V ≃ₗ[ZMod 3] V) * (e : V ≃ₗ[ZMod 3] V) =
-      (e : V ≃ₗ[ZMod 3] V) * (s : V ≃ₗ[ZMod 3] V) := by
-    simpa using congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) hcomm
-  have hse : (s : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) v) =
-      (e : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) v) := by
-    rw [← mul_apply_eq_comp, hcoe, mul_apply_eq_comp]
-  rw [hse, (mem_fixSp_iff).mp hv]
-
-omit [FiniteDimensional (ZMod 3) V] in
 private theorem ffE8Eig_sup_eq {e : OGroup Q} (he : e * e = 1) {S : Submodule (ZMod 3) V}
     (hS : ∀ v ∈ S, (e : V ≃ₗ[ZMod 3] V) v ∈ S) :
     S ⊓ fixSp e ⊔ S ⊓ commSp e = S := by
@@ -64,10 +42,10 @@ private theorem ffE8Eig_sup_eq {e : OGroup Q} (he : e * e = 1) {S : Submodule (Z
     (2 : ZMod 3) • (v - (e : V ≃ₗ[ZMod 3] V) v), ?_, ?_⟩
   · rw [Submodule.mem_inf]
     exact ⟨S.smul_mem _ (S.add_mem hv (hS v hv)), by
-      rw [mem_fixSp_iff, map_smul, map_add, ffE8Eig_apply_apply he v, add_comm]⟩
+      rw [mem_fixSp_iff, map_smul, map_add, aux_apply_apply he v, add_comm]⟩
   · rw [Submodule.mem_inf]
     exact ⟨S.smul_mem _ (S.sub_mem hv (hS v hv)), by
-      rw [mem_commSp_iff he, map_smul, map_sub, ffE8Eig_apply_apply he v, ← smul_neg, neg_sub]⟩
+      rw [mem_commSp_iff he, map_smul, map_sub, aux_apply_apply he v, ← smul_neg, neg_sub]⟩
   · rw [← smul_add]
     have hsum : (v + (e : V ≃ₗ[ZMod 3] V) v) + (v - (e : V ≃ₗ[ZMod 3] V) v) =
         (2 : ZMod 3) • v := by
@@ -119,13 +97,13 @@ theorem ffE8Eig_lines {t e₁ e₂ : OGroup Q} (ht : t * t = 1) (h₁ : e₁ * e
   set Wmm : Submodule (ZMod 3) V := W ⊓ commSp e₁ ⊓ commSp e₂ with hWmm
   have hS1 : ∀ v ∈ W ⊓ fixSp e₁, (e₂ : V ≃ₗ[ZMod 3] V) v ∈ W ⊓ fixSp e₁ := by
     intro v hv; rw [Submodule.mem_inf] at hv ⊢
-    exact ⟨he₂W v hv.1, ffE8Eig_mem_fixSp_of_comm h₁₂ hv.2⟩
+    exact ⟨he₂W v hv.1, fx_map_mem_fixSp h₁₂ hv.2⟩
   have hS2 : ∀ v ∈ W ⊓ commSp e₁, (e₂ : V ≃ₗ[ZMod 3] V) v ∈ W ⊓ commSp e₁ := by
     intro v hv; rw [Submodule.mem_inf] at hv ⊢
     exact ⟨he₂W v hv.1, ffE8Eig_mem_commSp_of_comm h₁ h₁₂ hv.2⟩
   have hT1 : ∀ v ∈ W ⊓ fixSp e₂, (e₁ : V ≃ₗ[ZMod 3] V) v ∈ W ⊓ fixSp e₂ := by
     intro v hv; rw [Submodule.mem_inf] at hv ⊢
-    exact ⟨he₁W v hv.1, ffE8Eig_mem_fixSp_of_comm h₁₂.symm hv.2⟩
+    exact ⟨he₁W v hv.1, fx_map_mem_fixSp h₁₂.symm hv.2⟩
   have hT2 : ∀ v ∈ W ⊓ commSp e₂, (e₁ : V ≃ₗ[ZMod 3] V) v ∈ W ⊓ commSp e₂ := by
     intro v hv; rw [Submodule.mem_inf] at hv ⊢
     exact ⟨he₁W v hv.1, ffE8Eig_mem_commSp_of_comm h₂ h₁₂.symm hv.2⟩
@@ -169,8 +147,8 @@ theorem ffE8Eig_lines {t e₁ e₂ : OGroup Q} (ht : t * t = 1) (h₁ : e₁ * e
       rw [Subgroup.coe_mul, Subgroup.coe_mul] at hc
       rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp]
     have h2v : (e₂ : V ≃ₗ[ZMod 3] V) v = -((e₁ : V ≃ₗ[ZMod 3] V) v) := by
-      rw [← ffE8Eig_apply_apply h₁ ((e₂ : V ≃ₗ[ZMod 3] V) v), hv', map_neg]
-    rw [ffE8Eig_mul_apply, hcomm, ← mul_apply_eq_comp, ffE8Eig_coe_mul_self h₁,
+      rw [← aux_apply_apply h₁ ((e₂ : V ≃ₗ[ZMod 3] V) v), hv', map_neg]
+    rw [ffE8Eig_mul_apply, hcomm, ← mul_apply_eq_comp, aux_coe_mul_self h₁,
       FunLike.coe_one_eq_id, id]
     exact h2v
   have hsplit5 := ffE8Eig_finrank_split (e := e₁) h₁ he₁stab3
@@ -186,7 +164,7 @@ theorem ffE8Eig_lines {t e₁ e₂ : OGroup Q} (ht : t * t = 1) (h₁ : e₁ * e
       have hv' : (e₁ : V ≃ₗ[ZMod 3] V) ((e₂ : V ≃ₗ[ZMod 3] V) v) = -v := by
         have h := (mem_commSp_iff h₁₂sq).mp hv.1
         rwa [ffE8Eig_mul_apply] at h
-      rw [← ffE8Eig_apply_apply h₁ ((e₂ : V ≃ₗ[ZMod 3] V) v), hv', map_neg,
+      rw [← aux_apply_apply h₁ ((e₂ : V ≃ₗ[ZMod 3] V) v), hv', map_neg,
         (mem_fixSp_iff).mp hv.2]
     · intro v hv
       rw [Submodule.mem_inf] at hv
@@ -208,7 +186,7 @@ theorem ffE8Eig_lines {t e₁ e₂ : OGroup Q} (ht : t * t = 1) (h₁ : e₁ * e
         have h := (mem_commSp_iff h₁₂sq).mp hv.1
         rwa [ffE8Eig_mul_apply] at h
       have h1v : (e₁ : V ≃ₗ[ZMod 3] V) v = -v := (mem_commSp_iff h₁).mp hv.2
-      rw [← ffE8Eig_apply_apply h₁ ((e₂ : V ≃ₗ[ZMod 3] V) v), hv', map_neg, h1v, neg_neg]
+      rw [← aux_apply_apply h₁ ((e₂ : V ≃ₗ[ZMod 3] V) v), hv', map_neg, h1v, neg_neg]
     · intro v hv
       rw [Submodule.mem_inf] at hv
       obtain ⟨⟨_, hvc1⟩, hvc2⟩ := hv

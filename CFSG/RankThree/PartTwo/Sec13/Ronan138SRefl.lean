@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofTools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec13.Item138
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -67,7 +68,7 @@ theorem comm_swapTwoThree_conj {g y : GL (Fin 3) K} {l s t : Kˣ}
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar l swapTwoThree).eq
   have h1 := swapTwoThree_conj_diagUnits (K := K) 1 s t
   have h2 : diagUnits 1 t s * (diagUnits 1 s t)⁻¹ = diagUnits 1 (t * s⁻¹) (s * t⁻¹) := by
-    rw [Sec4.diagUnits_inv, Sec4.diagUnits_mul, inv_one, mul_one]
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, Sec4.diagUnits_mul, inv_one, mul_one]
   rw [hy']
   calc g * swapTwoThree * g⁻¹ * (g * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) *
         g⁻¹) * (g * swapTwoThree * g⁻¹)⁻¹ *
@@ -92,12 +93,12 @@ theorem mk_swapTwoThree_conj_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
   have hu3 : u ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hu, Units.val_mk0, hτ,
     Units.val_one])
   rw [Sec4.diagTau_eq_diagUnits hτ hτ0, swapTwoThree_conj_diagUnits, ← hu, ← map_inv,
-    Sec4.diagUnits_inv]
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv]
   have h1 : diagUnits u 1 (u ^ 2) =
       GeneralLinearGroup.scalar (Fin 3) (u ^ 2) * diagUnits u⁻¹ (u ^ 2)⁻¹ 1⁻¹ := by
     have hs : GeneralLinearGroup.scalar (Fin 3) (u ^ 2) = diagUnits (u ^ 2) (u ^ 2) (u ^ 2) := by
       apply Units.ext
-      rw [Sec4.coe_diagUnits_eq, Sec4.coe_scalar_eq_smul]
+      rw [Sec4.coe_diagUnits_eq, coe_scalar_eq_smul]
       ext i j
       fin_cases i <;> fin_cases j <;> simp
     rw [hs, Sec4.diagUnits_mul]
@@ -173,7 +174,7 @@ theorem exists_inverting_of_hyp138 {A : Subgroup G} {c : G} {L E : Subgroup G}
     have h2 : ((e y₁ : projImage (slPi π 3 (p ^ f) K)) : ProjGenLinGroup (Fin 3) K) = 1 := by
       rw [h1, map_one, Subgroup.coe_one]
     rw [he₁, map_mul, map_mul, map_inv] at h2
-    apply mk_diagTau_ne_one hτ hτ1
+    apply Sec14.L3PGL.mk_d_ne_one hτ hτ1
     calc ProjGenLinGroup.mk (diagTau hτ) = (ProjGenLinGroup.mk g)⁻¹ *
           (ProjGenLinGroup.mk g * ProjGenLinGroup.mk (diagTau hτ) * (ProjGenLinGroup.mk g)⁻¹) *
           ProjGenLinGroup.mk g := by group

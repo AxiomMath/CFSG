@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3IrrCount
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,38 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16t3_map_mem_fixV_iff {H : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (H : Set (MulAut W))) (w : W) :
-    g w ∈ fixV H ↔ w ∈ fixV H := by
-  constructor
-  · intro hw x hx
-    have h1 := hw (g * x * g⁻¹) (conj_mem_of_mem_normalizer hg hx)
-    have h3 : g (x w) = g w := by
-      calc g (x w) = (g * x * g⁻¹) (g w) := by simp [MulAut.mul_apply]
-        _ = g w := h1
-    exact g.injective h3
-  · intro hw x hx
-    have h1 := hw (g⁻¹ * x * g) (inv_conj_mem_of_mem_normalizer hg hx)
-    calc x (g w) = g ((g⁻¹ * x * g) w) := by simp [MulAut.mul_apply]
-      _ = g w := by rw [h1]
-
-private theorem s16t3_stableUnder_commSub {L : Subgroup (MulAut W)} {J : Subgroup W}
-    (_hJ : StableUnder L J) : StableUnder L (commSub J L) := by
-  intro l hl i hi
-  unfold commSub at hi ⊢
-  induction hi using Subgroup.closure_induction with
-  | mem c hc =>
-    obtain ⟨x, hx, w, hw, rfl⟩ := hc
-    have e : l (x w * w⁻¹) = ((l * x) w * w⁻¹) * (l w * w⁻¹)⁻¹ := by
-      simp only [map_mul, map_inv, MulAut.mul_apply]
-      group
-    rw [e]
-    exact mul_mem (Subgroup.subset_closure ⟨l * x, L.mul_mem hl hx, w, hw, rfl⟩)
-      (inv_mem (Subgroup.subset_closure ⟨l, hl, w, hw, rfl⟩))
-  | one => rw [map_one]; exact one_mem _
-  | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
-  | inv a _ ha => rw [map_inv]; exact inv_mem ha
 
 theorem s16t3_realizes_map_of_mem_normalizer {D : FFModel} {H : Subgroup (MulAut W)}
     {U Z : Subgroup W} {g : MulAut W} (hg : g ∈ Subgroup.normalizer (H : Set (MulAut W)))
@@ -57,18 +26,18 @@ theorem s16t3_realizes_map_of_mem_normalizer {D : FFModel} {H : Subgroup (MulAut
   obtain ⟨hπs, hZU, hkersec, hUinv, hZinv, hsec, hkerinv, β, hβs, hβk, hβe⟩ := hπ
   refine ⟨?_, Subgroup.map_mono hZU, hkersec, ?_, ?_, hsec, hkerinv, ?_⟩
   · intro x
-    have hxg : g⁻¹ * (x : MulAut W) * g ∈ H := inv_conj_mem_of_mem_normalizer hg x.2
+    have hxg : g⁻¹ * (x : MulAut W) * g ∈ H := Asc94.conj_mem_of_normalizer hg x.2
     obtain ⟨γ, hγ⟩ := hπs ⟨g⁻¹ * (x : MulAut W) * g, hxg⟩
     exact ⟨γ, by ext; rw [hπ'val, congrArg Subtype.val hγ]; group⟩
   · intro h u hu
     obtain ⟨u', hu', rfl⟩ := Subgroup.mem_map.1 hu
     exact Subgroup.mem_map.2 ⟨(g⁻¹ * (h : MulAut W) * g) u',
-      hUinv ⟨g⁻¹ * (h : MulAut W) * g, inv_conj_mem_of_mem_normalizer hg h.2⟩ u' hu',
+      hUinv ⟨g⁻¹ * (h : MulAut W) * g, Asc94.conj_mem_of_normalizer hg h.2⟩ u' hu',
       by simp [MulAut.mul_apply]⟩
   · intro h z hz
     obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.1 hz
     exact Subgroup.mem_map.2 ⟨(g⁻¹ * (h : MulAut W) * g) z',
-      hZinv ⟨g⁻¹ * (h : MulAut W) * g, inv_conj_mem_of_mem_normalizer hg h.2⟩ z' hz',
+      hZinv ⟨g⁻¹ * (h : MulAut W) * g, Asc94.conj_mem_of_normalizer hg h.2⟩ z' hz',
       by simp [MulAut.mul_apply]⟩
   · have hpre : ∀ x : ↥(U.map g.toMonoidHom), g⁻¹ (x : W) ∈ U := by
       intro x
@@ -134,7 +103,7 @@ theorem s16t3_realizes_map_of_mem_normalizer {D : FFModel} {H : Subgroup (MulAut
       rw [hβval, hβeq]
       exact h1
 
-private theorem s16t3_sumOfNat_map {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
+public theorem s16t3_sumOfNat_map {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
     {L : Subgroup (MulAut W)} {U Z : Subgroup W} {k : ℕ} {g : MulAut W}
     (hN : ∀ (I Z' : Subgroup W), N L I Z' → N L (I.map g.toMonoidHom) (Z'.map g.toMonoidHom))
     (h : SumOfNat N L U Z k) :
@@ -227,10 +196,10 @@ theorem ThreeNat.natural_of_mem_irrSet (h : ThreeNat A L T) {I : Subgroup W}
     apply le_antisymm
     · intro w hw
       obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hw
-      exact (s16t3_map_mem_fixV_iff hgn z).2 hz
+      exact (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff hgn z).2 hz
     · intro w hw
       exact Subgroup.mem_map.2 ⟨g⁻¹ w,
-        (s16t3_map_mem_fixV_iff hgn (g⁻¹ w)).1 (by simpa using hw), by simp⟩
+        (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff hgn (g⁻¹ w)).1 (by simpa using hw), by simp⟩
   have hinf : (I₀ ⊓ fixV L).map g.toMonoidHom = I₀.map g.toMonoidHom ⊓ fixV L := by
     rw [Subgroup.map_inf _ _ _ g.injective, hfix]
   rw [hgI, ← hinf]

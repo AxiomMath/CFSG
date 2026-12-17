@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Section
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -20,7 +24,7 @@ theorem i28_14_identA_inv_closure {U : Type} [AddCommGroup U] [Module (ZMod 2) U
   intro g hg
   induction hg using Subgroup.closure_induction with
   | mem g hg => exact hT g hg
-  | one => intro w hw; rwa [i285_one_apply]
+  | one => intro w hw; rwa [gl_one_apply]
   | mul g h _ _ hg hh => intro w hw; rw [i285_mul_apply]; exact hg _ (hh w hw)
   | inv g _ hg =>
     intro w hw
@@ -30,11 +34,11 @@ theorem i28_14_identA_inv_closure {U : Type} [AddCommGroup U] [Module (ZMod 2) U
       have h1 := congrArg Subtype.val hxy
       apply Subtype.ext
       have h2 := congrArg ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) h1
-      simpa only [i285_inv_apply_apply] using h2
+      simpa only [gl_inv_apply] using h2
     obtain ⟨x, hx⟩ := Finite.surjective_of_injective hinj ⟨w, hw⟩
     have h1 := congrArg Subtype.val hx
     have h2 := congrArg ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) h1
-    simp only [i285_inv_apply_apply] at h2
+    simp only [gl_inv_apply] at h2
     rw [← h2]
     exact x.2
 
@@ -62,12 +66,12 @@ theorem i28_14_identA_centre_fixed {U : Type} [AddCommGroup U] [Module (ZMod 2) 
     have := h1
     rw [add_right_inj] at this
     exact this
-  rcases zmod2_eq_zero_or_one (φ ((g : U →ₗ[ZMod 2] U) v)) with h0 | h0
+  rcases zmod2_cases (φ ((g : U →ₗ[ZMod 2] U) v)) with h0 | h0
   · exfalso
     rw [h0, zero_smul] at h2
     apply hc
     have := congrArg ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) h2
-    rwa [i285_inv_apply_apply, map_zero] at this
+    rwa [gl_inv_apply, map_zero] at this
   · rw [h2, h0, one_smul]
 
 theorem i28_14_identA_comm (S : i285_Setup M) {r : ℕ}
@@ -149,30 +153,9 @@ theorem i285_T_subset_factor [Finite M] (S : i285_Setup M) {r : ℕ}
   · apply (S.ρ_transvection hR hd₀).1
     have e1 : S.ρ hR ⟨d₀, Subgroup.subset_closure hd₀⟩ = f d₀ hd₀ := rfl
     rw [e1]
-    refine tv_ext fun w => ?_
+    refine i285_ext fun w => ?_
     have hw : w ∈ C := by rw [h]; trivial
     exact (hmemC w).1 hw d₀ hd₀ hj
-
-theorem i28_14_identA_mem_sup_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have h : b * a' = a' * b := (hc a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-          _ = a * (a' * b) * b' := by rw [h]
-          _ = (a * a') * (b * b') := by simp only [mul_assoc]
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (Commute.inv_inv (hc a ha b hb)).eq.symm }
-  exact (sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩) : A ⊔ B ≤ P) hx
 
 theorem i285_factor_eq_closure [Finite M] (S : i285_Setup M) {r : ℕ}
     {W : Fin (r + 1) → Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) M)}
@@ -203,7 +186,7 @@ theorem i285_factor_eq_closure [Finite M] (S : i285_Setup M) {r : ℕ}
     have := hLle hb
     rw [Subgroup.mem_centralizer_iff] at this
     exact this a ha
-  obtain ⟨a, ha, b, hb, hab⟩ := i28_14_identA_mem_sup_of_comm hcomm (hle hw1)
+  obtain ⟨a, ha, b, hb, hab⟩ := i224_mem_sup_of_comm hcomm (hle hw1)
   have hbW : b ∈ W j ⊓ ⨆ i : {i // i ≠ j}, W i :=
     ⟨by
       have : b = a⁻¹ * w := by rw [hab]; simp

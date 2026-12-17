@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth78.Sec2FourLower
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Thirteen
 public import CFSG.RankThree.GF2n.Stroth78.Reduction
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -139,7 +140,7 @@ theorem card_sup_zpowers_ZQ_eq_two_mul (S : Setting z E F) {a : G}
   have hinf : ZQ z ⊓ Subgroup.zpowers a = ⊥ := by
     rw [inf_comm]
     exact zpowers_inf_ZQ_eq_bot S hconj haZ
-  have hcard := card_sup_of_comm (A := ZQ z) (B := Subgroup.zpowers a) hcomm hinf
+  have hcard := card_sup_eq_mul (A := ZQ z) (B := Subgroup.zpowers a) hcomm hinf
   rw [sup_comm (Subgroup.zpowers a) (ZQ z), hcard,
     card_zpowers_eq_two_of_isConj S hconj haZ]
   ring

@@ -84,7 +84,7 @@ theorem Ctx.finrank_inf_imgQInfQB_of_card_vone (_h34 : Stroth34Statement)
   have : FiniteDimensional K M₀.E := M₀.fin
   have hTfin : FiniteDimensional K ↥T := FiniteDimensional.finiteDimensional_submodule T
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
   have hK2 : 2 ≤ Nat.card K := by rw [hD.card]; exact hq2
   have hVcard : Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7SectA
 public import CFSG.ClassicalInvolution.Uniform.U8Final
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_mulEquiv_m11_sect (D : OmegaLieU 3 1 Φ) (hgen : omegaGen Φ = �
   have hinj : Function.Injective (castHom hc (D.hom i)) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact (castHom_ker_le_center hc (D.hom i) (D.ker_le_center i)).trans
-      (Q3.center_m11_eq_bot Q3.m11Facts).le
+      (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
   exact ⟨MulEquiv.ofBijective (castHom hc (D.hom i)) ⟨hinj, hsurj⟩⟩
 
 theorem top_mem_of_sl23_component_sect (D : OmegaLieU 3 1 Φ) (hne : Φ.Nonempty)
@@ -144,7 +145,7 @@ theorem thm6SectBelowU_of {n : ℕ} (hn : CITBelowT (.sl2 3 1) n) :
     obtain ⟨R, hR, S, hS, hRS⟩ := exists_commuting_fund hp2 ht hadm hG2 hD4 hA1 h3' (M.cls_sub hR₀)
     have hK := M.map_mem (M.fund_subset_cls hne hG2 hD4 hR)
     have hJ := M.map_mem (M.fund_subset_cls hne hG2 hD4 hS)
-    have hcomm : Commutes (R.map M.ψ) (S.map M.ψ) := ih8_commutes_map M.ψ hRS
+    have hcomm : Commutes (R.map M.ψ) (S.map M.ψ) := RouteD.commutes_map M.ψ hRS
     obtain ⟨z, hz⟩ := h.hyp.classical _ hK
     obtain ⟨x, hx, y, hy, hxy⟩ := hz.exists_noncomm
     have hne' : R.map M.ψ ≠ S.map M.ψ := by

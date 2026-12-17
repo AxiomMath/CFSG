@@ -70,7 +70,7 @@ theorem isSimpleGroup_projSL_three_three :
   have : IsSimpleGroup (SL(3, ZMod 3) ⧸ Subgroup.center SL(3, ZMod 3)) := hq.2.1
   have e : SL(3, ZMod 3) ⧸ Subgroup.center SL(3, ZMod 3) ≃*
       CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 3 1) :=
-    ((QuotientGroup.quotientMulEquivOfEq Sec4.Census.center_SL3_three).trans
+    ((QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans
       QuotientGroup.quotientBot).trans Sec4.Census.sl3EquivProjSL
   exact e.symm.isSimpleGroup
 
@@ -82,7 +82,7 @@ theorem card_center_eq_one_of_projSL_three_three {Q : Type} [Group Q] [Finite Q]
   have ePSL : CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 3 1) ≃* PSL(3, ZMod 3) :=
     Sec4.Census.sl3EquivProjSL.symm.trans
       ((QuotientGroup.quotientBot.symm).trans
-        (QuotientGroup.quotientMulEquivOfEq Sec4.Census.center_SL3_three.symm))
+        (QuotientGroup.quotientMulEquivOfEq center_SL3_three.symm))
   have h1 := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hQ (e.trans ePSL)
   obtain ⟨-, ⟨eM⟩⟩ := CFSG.LieType.Steinberg.CentralExt.SLClosed.psl_hopfMultiplier_of_three_le
     (k := ZMod 3) (n := 3) le_rfl (by rw [ZMod.card]) (by rw [ZMod.card]; omega)
@@ -93,13 +93,6 @@ theorem card_center_eq_one_of_projSL_three_three {Q : Type} [Group Q] [Finite Q]
       Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 1) ≃ ZMod 1), Nat.card_zmod]
   rw [h2] at h1
   exact Nat.dvd_one.mp h1
-
-theorem isPGroup_two_Q8D8 : IsPGroup 2 Sec4.Q8D8 := by
-  have h64 : Nat.card (QuaternionGroup 2 × DihedralGroup 4) = 2 ^ 6 := by
-    rw [Nat.card_prod, Nat.card_eq_fintype_card (α := QuaternionGroup 2), QuaternionGroup.card,
-      DihedralGroup.nat_card]
-    norm_num
-  exact (IsPGroup.of_card h64).to_quotient _
 
 theorem nontrivial_Q8D8 : Nontrivial Sec4.Q8D8 := by
   have h64 : Nat.card (QuaternionGroup 2 × DihedralGroup 4) = 64 := by
@@ -247,7 +240,7 @@ theorem step152Excl_of {A : Subgroup G}
     {LB : Subgroup G → Subgroup G} (hSL2 : Step152ExclSL2 A LB) : Step152Excl A LB := by
   intro Y hY M hM hYM hF X hX hYX hΔ hcase
   have hXp : Group.IsPerfect ↥X := isPerfect_of_mem_thetaComponentsIn hX
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hX
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hX
   rcases hcase with ⟨p, hp, hp5, ⟨e3⟩⟩ | h4
   · have : Fact p.Prime := ⟨hp⟩
     have hV := hSL2 Y hY M hM hYM hF X hX hYX hΔ p hp hp5 ⟨e3⟩

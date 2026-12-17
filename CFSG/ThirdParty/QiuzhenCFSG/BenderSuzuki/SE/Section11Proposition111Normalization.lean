@@ -26,29 +26,6 @@ open PFAppendixIII PFchapter1section1
 
 universe u
 
-/-- The Fitting subgroup is functorial under a group equivalence. -/
-public theorem proposition111_fittingSubgroup_map_mulEquiv
-    {A B : Type*} [Group A] [Finite A] [Group B] [Finite B]
-    (e : A ≃* B) :
-    (fittingSubgroup A).map e.toMonoidHom = fittingSubgroup B := by
-  apply le_antisymm
-  · refine le_sSup ⟨?_, ?_⟩
-    · exact (show (fittingSubgroup A).Normal from inferInstance).map
-        e.toMonoidHom e.surjective
-    · have : Group.IsNilpotent (fittingSubgroup A) := inferInstance
-      exact Group.nilpotent_of_mulEquiv (e.subgroupMap (fittingSubgroup A))
-  · have hpre :
-        (fittingSubgroup B).map e.symm.toMonoidHom ≤ fittingSubgroup A := by
-      refine le_sSup ⟨?_, ?_⟩
-      · exact (show (fittingSubgroup B).Normal from inferInstance).map
-          e.symm.toMonoidHom e.symm.surjective
-      · have : Group.IsNilpotent (fittingSubgroup B) := inferInstance
-        exact Group.nilpotent_of_mulEquiv
-          (e.symm.subgroupMap (fittingSubgroup B))
-    intro b hb
-    refine Subgroup.mem_map.mpr ⟨e.symm b, hpre ?_, by simp⟩
-    exact Subgroup.mem_map.mpr ⟨b, hb, rfl⟩
-
 /-- Ambient Fitting subgroups commute with right conjugation. -/
 public theorem proposition111_fittingSubgroupOf_rightConjugate
     {X : Type u} [Group X] [Finite X]
@@ -60,7 +37,7 @@ public theorem proposition111_fittingSubgroupOf_rightConjugate
   have hmap :
       (fittingSubgroup H).map eH.toMonoidHom =
         fittingSubgroup (rightConjugate H g) :=
-    proposition111_fittingSubgroup_map_mulEquiv eH
+    Section8.theorem_8_18_fittingSubgroup_map_mulEquiv eH
   have hmapX := congrArg
     (fun K : Subgroup (rightConjugate H g) =>
       K.map (rightConjugate H g).subtype) hmap.symm
@@ -73,50 +50,6 @@ public theorem proposition111_fittingSubgroupOf_rightConjugate
   rw [hcomp] at hmapX
   simpa [fittingSubgroupOf, rightConjugate, Subgroup.conjBy, eH,
     Subgroup.map_map] using hmapX
-
-/-- Equal-cardinality ambient subgroups have the same Sylow size. -/
-public theorem proposition111_sylow_of_card_eq
-    {X : Type u} [Group X] [Finite X] {r : ℕ}
-    {P D F : Subgroup X}
-    (hr : r.Prime)
-    (hPsyl : theorem4bIsSylowSubgroupOf r P F)
-    (hPD : P ≤ D) (hcard : Nat.card D = Nat.card F) :
-    theorem4bIsSylowSubgroupOf r P D := by
-  let : Fact r.Prime := ⟨hr⟩
-  rcases hPsyl with ⟨PF, hP⟩
-  have hPcard : Nat.card P = r ^ (Nat.card F).factorization r := by
-    rw [hP, Subgroup.card_map_of_injective F.subtype_injective]
-    exact Sylow.card_eq_multiplicity PF
-  have hPDcard : Nat.card (P.subgroupOf D) =
-      r ^ (Nat.card D).factorization r := by
-    rw [natCard_subgroupOf_eq P D hPD, hPcard, hcard]
-  let PD : Sylow r D := Sylow.ofCard (P.subgroupOf D) hPDcard
-  refine ⟨PD, ?_⟩
-  have hmap : (P.subgroupOf D).map D.subtype = P := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPD]
-  simpa [PD] using hmap.symm
-
-/-- Inside a fixed ambient subgroup, Sylow status depends only on subgroup
-cardinality. -/
-public theorem proposition111_sylow_of_subgroup_card_eq
-    {X : Type u} [Group X] [Finite X] {r : ℕ}
-    {P Q E : Subgroup X}
-    (hr : r.Prime)
-    (hPsyl : theorem4bIsSylowSubgroupOf r P E)
-    (hQE : Q ≤ E) (hcard : Nat.card Q = Nat.card P) :
-    theorem4bIsSylowSubgroupOf r Q E := by
-  let : Fact r.Prime := ⟨hr⟩
-  rcases hPsyl with ⟨PE, hP⟩
-  have hPcard : Nat.card P = r ^ (Nat.card E).factorization r := by
-    rw [hP, Subgroup.card_map_of_injective E.subtype_injective]
-    exact Sylow.card_eq_multiplicity PE
-  have hQEcard : Nat.card (Q.subgroupOf E) =
-      r ^ (Nat.card E).factorization r := by
-    rw [natCard_subgroupOf_eq Q E hQE, hcard, hPcard]
-  let QE : Sylow r E := Sylow.ofCard (Q.subgroupOf E) hQEcard
-  refine ⟨QE, ?_⟩
-  change Q = (Q.subgroupOf E).map E.subtype
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQE]
 
 /-- A normal Sylow subgroup is the unique ambiently encoded Sylow subgroup. -/
 public theorem proposition111_sylow_eq_of_right_normal
@@ -162,7 +95,7 @@ public theorem proposition111_fitting_normal_sylow_rightConjugate
   have hcardVg : Nat.card Vg = Nat.card V := by
     simpa [Vg] using proposition102_natCard_rightConjugate V g
   have hFsylVg : theorem4bIsSylowSubgroupOf r F Vg :=
-    proposition111_sylow_of_card_eq hr hFsylV hFleVg hcardVg
+    theorem4bIsSylowSubgroupOf_of_card_eq_section7 hr hFsylV hFleVg hcardVg
   have hFgLeVg : Fg ≤ Vg := by
     dsimp [Fg, Vg]
     rw [hFeq]
@@ -170,7 +103,7 @@ public theorem proposition111_fitting_normal_sylow_rightConjugate
   have hcardFg : Nat.card Fg = Nat.card F := by
     simpa [Fg] using proposition102_natCard_rightConjugate F g
   have hFgsylVg : theorem4bIsSylowSubgroupOf r Fg Vg :=
-    proposition111_sylow_of_subgroup_card_eq
+    theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_section7
       hr hFsylVg hFgLeVg hcardFg
   have hFitVg : fittingSubgroupOf Vg = Fg := by
     calc
@@ -187,7 +120,7 @@ public theorem proposition111_fitting_normal_sylow_rightConjugate
     have hNormFit : Subgroup.normalizer (Vg : Set X) ≤
         Subgroup.normalizer (fittingSubgroupOf Vg : Set X) := by
       simpa [fittingSubgroupOf] using
-        (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+        (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
           Vg (fittingSubgroup Vg))
     rw [hFitVg] at hNormFit
     exact hVgNormVg.trans hNormFit
@@ -229,24 +162,17 @@ public theorem proposition111_normalizes_of_normal_sylow_overgroup
   have hSnormal : (S : Subgroup Y).Normal := by
     simpa [hFsubeq] using hFnormalY
   have hCore : pCore r Y = (S : Subgroup Y) :=
-    proposition102_normal_sylow_eq_pCore hr S hSnormal
+    lemma104_normal_sylow_eq_pCore hr S hSnormal
   have hCoreMap : (pCore r Y).map Y.subtype = F := by
     rw [hCore]
     exact hFS.symm
   let : (pCore r Y).Characteristic := pCore_characteristic
   have hNormCore : Subgroup.normalizer (Y : Set X) ≤
       Subgroup.normalizer ((pCore r Y).map Y.subtype : Set X) :=
-    proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+    External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
       Y (pCore r Y)
   rw [hCoreMap] at hNormCore
   exact hNnormY.trans hNormCore
-
-/-- Right conjugation follows the exponent convention `(H^a)^b=H^(ab)`. -/
-public theorem proposition111_rightConjugate_rightConjugate
-    {X : Type u} [Group X] (H : Subgroup X) (a b : X) :
-    rightConjugate (rightConjugate H a) b =
-      rightConjugate H (a * b) := by
-  simp [rightConjugate, Subgroup.conjBy_conjBy, mul_inv_rev]
 
 /-- Reverse a right-conjugate containment. -/
 public theorem proposition111_le_rightConjugate_inv_of_rightConjugate_le

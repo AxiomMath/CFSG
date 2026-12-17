@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.UniFrame
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -169,7 +170,7 @@ theorem card_le_eigenDim {n : ℕ} {K : Type*} [Field K] [DecidableEq K]
     intro j
     have hj : d (j : Fin n) = c := (Finset.mem_filter.1 j.2).2
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.smul_apply, LinearMap.id_apply]
+    simp only [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply, LinearMap.id_apply]
     show X *ᵥ (P *ᵥ Pi.single (j : Fin n) 1) - c • (P *ᵥ Pi.single (j : Fin n) 1) = 0
     rw [Matrix.mulVec_mulVec, hXP, ← Matrix.mulVec_mulVec]
     have : diagonal d *ᵥ (Pi.single (j : Fin n) (1 : K)) = c • Pi.single (j : Fin n) (1 : K) := by
@@ -501,12 +502,6 @@ theorem scalar_mem_uU_of_pow_nine_eq_one (h : UnitaryFieldData 2 3 K0) {c : K0ˣ
   · subst hij
     simp [h1]
   · simp [hij, Ne.symm hij]
-
-theorem val_scalar_mul_eq_smul {n : ℕ} (s : K0ˣ) (X : GL (Fin n) K0) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin n) s * X : GL (Fin n) K0) : Matrix (Fin n) (Fin n) K0) =
-      (s : K0) • (X : Matrix (Fin n) (Fin n) K0) := by
-  rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    ← Matrix.smul_eq_diagonal_mul]
 
 theorem exists_pow_mul_eigenDim_ge_four_of_commute (h : UnitaryFieldData 2 3 K0)
     (g : Fin 3 → StatedSU 6 (2 ^ 3) K0) (hcomm : ∀ i j, g i * g j = g j * g i)

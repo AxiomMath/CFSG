@@ -94,7 +94,7 @@ theorem normalizer_le_normalizer_pCoreOf_glbPrimeCore (p : ℕ) (J : Subgroup G)
   have : (primeComplementCore (G := J) p).Characteristic := primeComplementCore_characteristic p
   refine le_trans ?_ (normalizer_localGroup_le_normalizer_pCoreOf 2 _)
   rw [glbPrimeCore_eq_primeComplementCoreOf]
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem normal_pCoreOf_two_glbPrimeCore (p : ℕ) {J H' : Subgroup G} (hJH' : J ≤ H')
     (hJ : (J.subgroupOf H').Normal) :
@@ -154,3 +154,21 @@ theorem maxTwoLocal_normalizer_eq_of_normal {H A : Subgroup G} (hH : GLBIsMaxTwo
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hAH).mp hAn)
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem normalizer_le_normalizer_rankThreePrimeCore {p : ℕ} (K : Subgroup G) :
+    normalizer (K : Set G) ≤ normalizer (rankThreePrimeCore p K : Set G) := by
+  have : (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := K) p).Characteristic :=
+    CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_characteristic p
+  show normalizer (K : Set G) ≤ normalizer (GLBPrimeCore p K : Set G)
+  rw [CFSG.AGLEmbedding.glbPrimeCore_eq_primeComplementCoreOf]
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

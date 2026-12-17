@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7Transport
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CentreStmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Rt
 public import CFSG.RankThree.GF2n.Stroth80.Sec83Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,12 +26,12 @@ theorem sec7ctr_card_Vt (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n 
       subst this
       exact hs.notPlus4 ⟨K, fK, finK, hK, hrep⟩
     refine ⟨m + m, by omega, ?_⟩
-    have := card_of_naturalRep hrep (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK
+    have := card_of_naturalRep hrep (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK
     rw [this]
     simp only [Fintype.card_sum, Fintype.card_fin]
   · obtain ⟨K, fK, finK, hK, b, c, hirr, hrep⟩ := h
     refine ⟨(m - 1) + (m - 1) + 2, by omega, ?_⟩
-    have := card_of_naturalRep hrep (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK
+    have := card_of_naturalRep hrep (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK
     rw [this]
     simp only [Fintype.card_sum, Fintype.card_fin]
     ring_nf
@@ -59,7 +60,7 @@ theorem sec7ctr_card_secSub_sup_le (hc : Ctx M Q Z B) {R : Subgroup G} {Md : Typ
   have h1 := natCard_secSub_mul hZQ hκ (le_sup_right : Z ≤ D ⊔ Z) hDZ
   have hnorm : D ≤ Subgroup.normalizer (Z : Set G) := fun d hd =>
     hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hDQ hd))
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   rw [sup_comm] at h2
   have h3 : Nat.card ↥(D ⊔ Z) ≤ Nat.card Z * Nat.card Z := by
     have : Nat.card ↥(D ⊔ Z) ≤ Nat.card ↥(D ⊔ Z) * Nat.card ↥(Z ⊓ D : Subgroup G) :=
@@ -81,7 +82,7 @@ theorem sec7ctr_comm_W_le_Z (h52a : Stroth52aStatement) (hirr : Sec7VtIrredState
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hrM : r ∈ M := hRM hr.mem
   have hZQ : Z ≤ Q := hc.Z_le_Q
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hSec := sec7ctr_secHyp hc hRM
   have hP := hSec.normP
@@ -129,9 +130,9 @@ theorem sec7ctr_comm_W_le_Z (h52a : Stroth52aStatement) (hirr : Sec7VtIrredState
   have hBM : B ≤ Q := hc.le
   have hBcard : Nat.card ↥B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hCcard : Nat.card ↥(conjSubgroup r B) = Nat.card Z := by
-    rw [card_conjSubgroup, hBcard]
+    rw [natCard_conjSubgroup, hBcard]
   have hCQ : conjSubgroup r B ≤ Q := (hc.conj_of_mem hrM).le
   have hsB : Nat.card ↥(secSub κ (B ⊔ Z)) ≤ Nat.card Z :=
     sec7ctr_card_secSub_sup_le hc hκ hBM hBcard

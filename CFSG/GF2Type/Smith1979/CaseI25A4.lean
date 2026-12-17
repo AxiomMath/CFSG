@@ -65,7 +65,7 @@ theorem invariant_functional_of_form (hΔ : (Delta S g t).ncard = 6) :
   have hw : S.width = 6 := by
     rw [width_eq_finrank_of_omegaCase H hNo C ht ht1 hN hΩ, h6]
   have hcomm : ∀ a b : S.Lbar g, a * b = b * a := fun a b =>
-    Subtype.ext (Lbar_comm S H.conj_mem a.2 b.2)
+    Subtype.ext (Setting.Lbar_comm S H.conj_mem a.2 b.2)
   have hsq : ∀ a : S.Lbar g, a * a = 1 := fun a =>
     Subtype.ext (mul_self_of_mem_Lbar S H.conj_mem a.2)
   have hcard : Nat.card (S.Lbar g) = 2 ^ 5 := by rw [C.card_Lbar, hw]
@@ -231,7 +231,7 @@ theorem Kbar_eq_commutator (hΔ : (Delta S g t).ncard = 6) :
     have hkt : k * t * k⁻¹ ∈ S.Lbar g := delta_subset_Lbar ht ⟨k, hk, rfl⟩
     have hsq : (m * t * m⁻¹) * (m * t * m⁻¹) = 1 := mul_self_of_mem_Lbar S H.conj_mem hmt
     have hc : (m * t * m⁻¹) * (k * t * k⁻¹) = (k * t * k⁻¹) * (m * t * m⁻¹) :=
-      Lbar_comm S H.conj_mem hmt hkt
+      Setting.Lbar_comm S H.conj_mem hmt hkt
     have hnm : (k * m⁻¹) * (m * t * m⁻¹) * (k * m⁻¹)⁻¹ = k * t * k⁻¹ := by group
     have hcomm : ⁅k * m⁻¹, m * t * m⁻¹⁆ = (m * t * m⁻¹) * (k * t * k⁻¹) := by
       rw [commutatorElement_def, hnm]

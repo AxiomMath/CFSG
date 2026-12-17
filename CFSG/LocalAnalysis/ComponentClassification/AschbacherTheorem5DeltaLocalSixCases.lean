@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSixSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -259,14 +263,14 @@ omit [Finite G] in
 theorem isElemAbelian_sup_zpowers {X : Type} [Group X] {a b : X} (ha : a ^ 2 = 1)
     (hb : b ^ 2 = 1) (hc : a * b = b * a) :
     IsElemAbelian 2 (Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
-  refine TwoGroups.isElemAbelian_of_sq fun x hx => sq_eq_one_of_mem_sup ?_ ?_ ?_ hx
+  refine EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian fun x hx => sq_eq_one_of_mem_sup ?_ ?_ ?_ hx
   · intro y hy z hz
-    rcases mem_zpowers_of_sq ha hy with h | h <;> rcases mem_zpowers_of_sq hb hz with h' | h' <;>
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hy with h | h <;> rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hz with h' | h' <;>
       rw [h, h'] <;> simp [hc]
   · intro y hy
-    rcases mem_zpowers_of_sq ha hy with h | h <;> rw [h] <;> simp [ha]
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hy with h | h <;> rw [h] <;> simp [ha]
   · intro z hz
-    rcases mem_zpowers_of_sq hb hz with h | h <;> rw [h] <;> simp [hb]
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hz with h | h <;> rw [h] <;> simp [hb]
 
 theorem exists_lift_pairs (hC : Counterexample G D r Abar) {g : G}
     {U : Subgroup G} (hU : U ∈ fourGroupsInto (Subgroup.normalizer (D : Set G))
@@ -290,7 +294,7 @@ theorem exists_lift_pairs (hC : Counterexample G D r Abar) {g : G}
   have hQjC := hQjmin _ (hP j).2.2.2.1 (hP j).2.2.2.2.1
   have hQkC := hQkmin _ (hP k).2.2.2.1 (hP k).2.2.2.2.1
   have hYb2 : IsPGroup 2 (Qj ⊔ Qk : Subgroup (Bar D)) :=
-    isPGroup_sup_of_commute (isPGroup_of_quaternion hQjq) (isPGroup_of_quaternion hQkq)
+    isPGroup_sup_of_commutes (isPGroup_of_quaternion hQjq) (isPGroup_of_quaternion hQkq)
       fun x hx y hy => cross_commute hC.hyp hjk (hQjA hx) (hQkA hy)
   set Aj := aschbacherThm5Preimage D (Abar j) with hAjdef
   set Ak := aschbacherThm5Preimage D (Abar k) with hAkdef
@@ -416,7 +420,7 @@ theorem sq_eq_one_mem_centralizer {U : Subgroup G} (hyp : Hyp61 G D r Abar)
     (hQkA : Qk ≤ bar D (aschbacherThm5Preimage D (Abar k))) {t : Bar D} (ht : t ∈ Qj ⊔ Qk)
     (ht2 : t ^ 2 = 1) :
     t ∈ Subgroup.centralizer (bar D (aschbacherThm5Preimage D (Abar j)) : Set (Bar D)) := by
-  obtain ⟨y₀, hy₀, y₁, hy₁, rfl⟩ := mem_sup_of_commute
+  obtain ⟨y₀, hy₀, y₁, hy₁, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun x hx y hy => cross_commute hyp hjk (hQjA hx) (hQkA hy)) ht
   have hc : Commute y₀ y₁ := cross_commute hyp hjk (hQjA hy₀) (hQkA hy₁)
   rw [hc.mul_pow] at ht2
@@ -591,7 +595,7 @@ theorem caseTwo {Abar : Fin 2 → Subgroup (D ⧸ aschbacherThm5OddCore D)}
         Subtype.ext (by rw [Subgroup.coe_pow]; rw [← hw'o]; exact pow_orderOf_eq_one w'), map_one]
     exact hg (AschbacherTheorem3.rightConjugate_eq_of_mem (mem_normalizer_of_fusion_conj hC
       ⟨1, by rw [pow_one, ← hw'o]; exact pow_orderOf_eq_one w'⟩
-      (TwoGroups.ne_one_of_orderOf hw'o) hcD hcD'))
+      (fendel_ne_one hw'o) hcD hcD'))
   exact false_of_faithful_quaternion hC hin hg hrank 0 hXq
     ((hXW.trans inf_le_left).trans hYHg) (hXW.trans inf_le_right)
     (fun x hx => hfaith x (hXW hx)) hEel hE4 (hEY.trans hYHg) hEN

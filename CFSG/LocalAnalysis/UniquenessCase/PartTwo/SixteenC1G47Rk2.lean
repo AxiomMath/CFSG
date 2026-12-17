@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -8,18 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Subgroup
 open scoped commutatorElement
-
-private theorem mulAut_mul_comm_of_isCyclic {C : Type*} [Group C] [IsCyclic C]
-    (σ τ : MulAut C) : σ * τ = τ * σ := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic σ.toMonoidHom
-  obtain ⟨n, hn⟩ := MonoidHom.map_cyclic τ.toMonoidHom
-  ext g
-  change σ (τ g) = τ (σ g)
-  have h1 : σ (τ g) = (τ g) ^ m := hm (τ g)
-  have h2 : τ (σ g) = (σ g) ^ n := hn (σ g)
-  have h3 : τ g = g ^ n := hn g
-  have h4 : σ g = g ^ m := hm g
-  rw [h1, h2, h3, h4, ← zpow_mul, ← zpow_mul, mul_comm]
 
 theorem s16c1_G47_comm_card_le {Hs : Type} [Group Hs] [Finite Hs] {q : ℕ} (hq : q.Prime)
     {S : Subgroup Hs} (hS : ∀ s ∈ S, s ^ q = 1)
@@ -144,7 +134,7 @@ theorem s16c1_G47_perfect_cyclic {Γ : Type*} [Group Γ] {X C : Subgroup Γ} [Fi
   have : Group.IsPerfect ρ.range := Group.IsPerfect.range ρ
   have : IsMulCommutative ρ.range :=
     IsMulCommutative.of_comm fun a b =>
-      Subtype.ext (mulAut_mul_comm_of_isCyclic (a : MulAut C) (b : MulAut C))
+      Subtype.ext (mulAut_comm_of_isCyclic (a : MulAut C) (b : MulAut C))
   have hsub : Subsingleton ρ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : ρ ⟨x, hx⟩ = 1 := by
     have := hsub.elim (⟨ρ ⟨x, hx⟩, ⟨x, hx⟩, rfl⟩ : ρ.range) 1

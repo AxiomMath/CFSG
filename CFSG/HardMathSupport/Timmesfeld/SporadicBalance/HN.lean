@@ -35,18 +35,16 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.YGroups.DCE.B433Check
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -71,17 +69,17 @@ theorem sporadicOuterHolds_HN_three
     rwa [Nat.card_congr f.toEquiv, Nat.card_perm, Nat.card_fin] at hdvd
   · intro s hs hdvd
     have hs' : orderOf (e' s) = 3 := by rw [MulEquiv.orderOf_eq]; exact hs
-    have hcard := @card_centralizer_mulEquiv S _ ↥JH inferInstance e' s
+    have hcard := @card_centralizer_map_equiv S _ ↥JH inferInstance e' s
     rw [← hcard] at hdvd
     have h544 : Nat.card (CJ (sJ 0)) = 544320 := card_CJ_s1
     have h29160 : Nat.card (CJ (sJ 2)) = 29160 := card_CJ_s3
     rcases (order_three_classes (e' s)).1 hs' with h | h
     · obtain ⟨c, hc⟩ := isConj_iff.1 h
-      rw [← hc, card_centralizer_conj, h544] at hdvd
+      rw [← hc, natCard_centralizer_conj, h544] at hdvd
       revert hdvd
       decide
     · obtain ⟨c, hc⟩ := isConj_iff.1 h
-      rw [← hc, card_centralizer_conj, h29160] at hdvd
+      rw [← hc, natCard_centralizer_conj, h29160] at hdvd
       revert hdvd
       decide
 
@@ -116,7 +114,7 @@ theorem hn_card_centralizer_involution
     have hgx : g * t2J * g⁻¹ = x := jR_injective (by
       rw [map_mul, map_mul, map_inv]; exact hg)
     left
-    rw [← hgx, card_centralizer_conj]
+    rw [← hgx, natCard_centralizer_conj]
     exact card_CJ_t2
   · have h4sq : (jR t4J) ^ 2 = 1 := by
       rw [← map_pow, pow_two, t4J_sq, map_one]
@@ -127,7 +125,7 @@ theorem hn_card_centralizer_involution
     have hgx : g * t4J * g⁻¹ = x := jR_injective (by
       rw [map_mul, map_mul, map_inv]; exact hg)
     right
-    rw [← hgx, card_centralizer_conj]
+    rw [← hgx, natCard_centralizer_conj]
     exact card_CJ_t4
 
 @[expose] def HNThreeWitness

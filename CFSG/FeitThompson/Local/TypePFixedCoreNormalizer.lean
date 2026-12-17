@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Statements.KappaCandidateStatements
 public import CFSG.FeitThompson.Statements.TauThirteenTypeIStatements
 import CFSG.FeitThompson.Local.FaithfulAbelianComplementNormalizerFixedCore
 import CFSG.FeitThompson.Local.TypePInnerActionFaithful
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -91,7 +92,7 @@ theorem FBG_type_p_fixed_core_normalizer
     ·
       intro b hb hb1
       have h := hfree b hb hb1
-      rwa [centralizerIn_eq, centralizer_coe_zpowers] at h
+      rwa [centralizerIn_eq, centralizer_zpowers_om] at h
     · rw [hZ]; exact hc.ne_bot_W₂
   refine ⟨?_, ?_, ?_⟩
   ·

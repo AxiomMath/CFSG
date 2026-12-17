@@ -5,6 +5,11 @@ public import CFSG.Goldschmidt.Steps.G37Odd
 import CFSG.Goldschmidt.Steps.Completion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
 public import CFSG.Goldschmidt.Steps.G37Fit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +37,7 @@ theorem le_movedLayer {X K : Subgroup G} {a : G} (hK : K ∈ movedComponents X a
 
 theorem isComponentOf_movedLayer {X K : Subgroup G} {a : G} (hK : K ∈ movedComponents X a) :
     IsComponentOf K (movedLayer X a) :=
-  isComponentOf_of_le hK.1 (le_movedLayer hK) (movedLayer_le X a)
+  Walter.IsComponentOf.of_le hK.1 (le_movedLayer hK) (movedLayer_le X a)
 
 theorem isPerfect_movedLayer (X : Subgroup G) (a : G) : Group.IsPerfect (movedLayer X a) := by
   have h : componentLayerOf (movedLayer X a) = movedLayer X a :=
@@ -70,14 +75,14 @@ theorem commutator_movedLayer {X : Subgroup G} {a : G}
     (haX : a ∈ Subgroup.normalizer (X : Set G)) :
     ⁅movedLayer X a, Subgroup.zpowers a⁆ = movedLayer X a := by
   have haW : a ∈ Subgroup.normalizer (movedLayer X a : Set G) := mem_normalizer_movedLayer haX rfl
-  have hVW := CFSG.Walter.commutator_zpowers_le_of_mem_normalizer haW
+  have hVW := commutator_zpowers_le_of_mem_normalizer haW
   refine le_antisymm hVW (sSup_le fun K hK => ?_)
   rcases CFSG.Walter.isComponentOf_le_or_commutator_eq_bot (isComponentOf_movedLayer hK) hVW
       (Subgroup.normalizer_commutator_ge_left _ _) with h | h
   · exact h
   · exfalso
     apply hK.2
-    rw [← CFSG.Walter.centralizer_zpowers_eq', ← Subgroup.commutator_eq_bot_iff_le_centralizer]
+    rw [← centralizer_zpowers_om, ← Subgroup.commutator_eq_bot_iff_le_centralizer]
     apply CFSG.LocalCores.perfect_double_commutator (Group.isPerfect_def.mpr hK.1.2.2.2.1)
     rw [← le_bot_iff, Subgroup.commutator_comm]
     calc ⁅K, ⁅K, Subgroup.zpowers a⁆⁆ ≤ ⁅K, ⁅movedLayer X a, Subgroup.zpowers a⁆⁆ :=
@@ -128,7 +133,7 @@ theorem inf_centralizer_le_centralizer_movedLayer (hXH : X ≤ H)
         exact not_le_centralizer_self (isComponentOf_barOf' hXH hK'.1).2.2
           ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp hb2).trans
             (Subgroup.centralizer_le hb1))
-    have hcK : c ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_map_conj_eq hKK'
+    have hcK : c ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_map_conj_eq' hKK'
     have hKV : K ⊓ oddCoreOf H ≤ Subgroup.centralizer (K : Set G) := by
       rcases eq_or_le_centralizer_of_le_normalizer hK.1.2.2 inf_le_left (fun k hk =>
           Subgroup.inf_normalizer_le_normalizer_inf
@@ -204,7 +209,7 @@ theorem isComponentOf_of_mem_movedComponents (ha1 : a ≠ 1) {K : Subgroup G}
       rcases le_commutator_or_commutator_eq_bot hK.1 haX with h | h
       · exact not_le_oddCoreOf hK.1.2.2 (h.trans h1)
       · apply hK.2
-        rw [← CFSG.Walter.centralizer_zpowers_eq']
+        rw [← centralizer_zpowers_om]
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
   obtain ⟨L, hL, hLLb, hlift⟩ :=
     exists_isComponentOf_of_le_barOf hLb (heq ▸ barOf_mono (le_inf hKH hKO))
@@ -230,7 +235,7 @@ theorem part1 (ha1 : a ≠ 1) :
   have haY : a ∈ Subgroup.normalizer (Y : Set G) := normalizer_le_normalizer_oddFit X haX
   have hZH : Subgroup.zpowers a ≤ H := Subgroup.zpowers_le.mpr haH
   have hYa : ⁅Y, Subgroup.zpowers a⁆ ≤ oddCoreOf H := by
-    rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hYH hZH).trans (commutator_self_le H)),
+    rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hYH hZH).trans (sd_commutator_self_le H)),
       barOf_commutator hYH hZH, barOf_zpowers haH, eq_bot_iff]
     calc ⁅barOf H Y, Subgroup.zpowers (QuotientGroup.mk' (goldschmidtOddCore H) ⟨a, haH⟩)⁆ ≤
           ⁅oddCoreOf (CFSG.fittingSubgroupOf (barOf H X)),
@@ -243,7 +248,7 @@ theorem part1 (ha1 : a ≠ 1) :
     isComponentOf_of_mem_movedComponents h31 h32Q h33 h34 h35 hS hE haA hXH hXa hXE ha1 hK
   have hWE : W ≤ E := sSup_le fun K hK => le_sSup (hcomp K hK)
   set J := ⁅Y, Subgroup.zpowers a⁆ ⊔ W with hJ
-  have hYaY : ⁅Y, Subgroup.zpowers a⁆ ≤ Y := CFSG.Walter.commutator_zpowers_le_of_mem_normalizer haY
+  have hYaY : ⁅Y, Subgroup.zpowers a⁆ ≤ Y := commutator_zpowers_le_of_mem_normalizer haY
   have hYs : Group.IsSolvable Y := by
     have := isNilpotent_oddFit X
     infer_instance
@@ -255,13 +260,13 @@ theorem part1 (ha1 : a ≠ 1) :
   have hEXY : componentLayerOf X ≤ Subgroup.centralizer (Y : Set G) :=
     sSup_le fun K hK => hKY K hK
   have hEXJ : componentLayerOf X ≤ Subgroup.normalizer (J : Set G) := fun e he =>
-    CFSG.Walter.mem_normalizer_sup
+    mem_normalizer_sup'
       (Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx =>
         Subgroup.mem_centralizer_iff.mp (hEXY he) x (hYaY hx)))
       (CFSG.Walter.mem_normalizer_sSup fun K hK =>
         CFSG.Walter.componentLayerOf_le_normalizer_of_isComponentOf hK.1 he)
   have hYJ : Y ≤ Subgroup.normalizer (J : Set G) := fun y hy =>
-    CFSG.Walter.mem_normalizer_sup (Subgroup.normalizer_commutator_ge_left Y _ hy)
+    mem_normalizer_sup' (Subgroup.normalizer_commutator_ge_left Y _ hy)
       (CFSG.Walter.mem_normalizer_sSup fun K hK => Subgroup.centralizer_le_normalizer _
         (Subgroup.le_centralizer_iff.mp (hKY K hK.1) hy))
   have hXaJ : ⁅X, Subgroup.zpowers a⁆ ≤ J := by
@@ -271,7 +276,7 @@ theorem part1 (ha1 : a ≠ 1) :
       (fun K hK => (hK.1.trans hXE.le).trans (sup_le hEXJ hYJ))
     by_cases hKa : K ≤ Subgroup.centralizer ({a} : Set G)
     · rw [Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-        (by rw [CFSG.Walter.centralizer_zpowers_eq']; exact hKa)]
+        (by rw [centralizer_zpowers_om]; exact hKa)]
       exact bot_le
     · calc ⁅K, Subgroup.zpowers a⁆ ≤ ⁅W, Subgroup.zpowers a⁆ :=
             Subgroup.commutator_mono (le_movedLayer ⟨hK, hKa⟩) le_rfl
@@ -288,13 +293,13 @@ theorem part1 (ha1 : a ≠ 1) :
       (hFsH.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_fitting H)))
   have hEn : (E.subgroupOf Fs).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hEFs).mpr
-      (hFsH.trans (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn H)))
+      (hFsH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn H)))
   have hAsn : (⁅Y, Subgroup.zpowers a⁆.subgroupOf Fs).IsSubnormal :=
     CFSG.Walter.isSubnormal_subgroupOf_trans hYF
-      (isSubnormal_of_nilpotent (CFSG.fittingSubgroupOf_isNilpotent H) _ hYF) hFn.isSubnormal
+      (isSubnormal_of_nilpotent (OddStandard.HigherRank.YamadaG23.litFit_nilpotent H) _ hYF) hFn.isSubnormal
   have hWsn : (W.subgroupOf Fs).IsSubnormal := by
     refine CFSG.Walter.isSubnormal_subgroupOf_trans hWE ?_ hEn.isSubnormal
-    refine CFSG.Walter.isSubnormal_subgroupOf_of_le_normalizer hWE fun e he => ?_
+    refine isSubnormal_subgroupOf_of_le_normalizer hWE fun e he => ?_
     exact CFSG.Walter.mem_normalizer_sSup fun K hK =>
       CFSG.Walter.componentLayerOf_le_normalizer_of_isComponentOf (hcomp K hK) he
   have hJsn : (J.subgroupOf Fs).IsSubnormal := by
@@ -302,7 +307,7 @@ theorem part1 (ha1 : a ≠ 1) :
     exact CFSG.GroupTheory.isSubnormal_sup hAsn hWsn
   have hJX : J ≤ X := sup_le (hYaY.trans hYX) (movedLayer_le X a)
   refine ⟨hXaJ.trans hJFs, CFSG.Walter.isSubnormal_subgroupOf_trans hXaJ ?_ hJsn⟩
-  exact CFSG.Walter.isSubnormal_subgroupOf_of_le_normalizer hXaJ
+  exact isSubnormal_subgroupOf_of_le_normalizer hXaJ
     (hJX.trans (Subgroup.normalizer_commutator_ge_left X _))
 
 end CFSG.Goldschmidt.G37

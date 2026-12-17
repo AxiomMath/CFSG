@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvdGen
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineSCr
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,7 +55,7 @@ theorem comm_step_U {S : Type} [Group S] {g : S →* L'} (hgs : Function.Surject
     Y.mul_mem (hWY m hm f hf) (Y.inv_mem hf)
   have hz : MulAut.conj m * f * (MulAut.conj m)⁻¹ * f⁻¹ = MulAut.conj (m * (f m)⁻¹) := by
     have hfm : MulAut.conj (f m) = f * MulAut.conj m * f⁻¹ := by
-      rw [TypeANbrDvd.mul_conj_eq_conj_apply_mul, mul_inv_cancel_right]
+      rw [aut_mul_conj, mul_inv_cancel_right]
     rw [map_mul, map_inv, hfm]
     group
   obtain ⟨s, hs⟩ := hgs (m * (f m)⁻¹)
@@ -99,7 +103,7 @@ theorem fix_of_heart_U (hK : UnitaryFieldData 2 n K) (_hp : p.Prime) (hpq : p �
     rw [hc, pow_mul, hat.ratio_pow hK hd hφker (hAp a ha) (σ⁻¹ k) k, one_pow]
   obtain ⟨De, hDe⟩ := exists_diagSU hK hnorm hprod
   have heq : MulAut.conj (φ (permSU hK σ)) * a * (MulAut.conj (φ (permSU hK σ)))⁻¹ * a⁻¹ =
-      MulAut.conj (φ De) := ActsDiagU.unique hφs het (actsDiagU_conj hDe)
+      MulAut.conj (φ De) := UnitTB.actsDiagU_unique hφs het (actsDiagU_conj hDe)
   have heA' : MulAut.conj (φ (permSU hK σ)) * a * (MulAut.conj (φ (permSU hK σ)))⁻¹ * a⁻¹ ∈
       A ⊓ Subgroup.centralizer (Y : Set (MulAut L')) := by
     rw [heq]
@@ -162,7 +166,7 @@ theorem nbr_of_model_U (hK : UnitaryFieldData 2 n K) (hp : p.Prime) (hp2 : p ≠
       _ = c * (a * (c⁻¹ * f * c)) * c⁻¹ := by rw [hcf]
       _ = c * a * c⁻¹ * f := by group
   obtain ⟨a₀, ha₀, ha₀1, ha₀c⟩ :=
-    exists_ne_one_forall_comm_of_pGroup (isPGroup_of_isElemAbelian hA) hA1 hYA hYp
+    exists_ne_one_forall_comm_of_pGroup (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA) hA1 hYA hYp
   have ha₀A' : a₀ ∈ A' := ⟨ha₀, Subgroup.mem_centralizer_iff.mpr fun f hf => ha₀c f hf⟩
   have hV : ∀ (D : ↥(unitarySU 2 n K d)) (u : Fin d → K),
       ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal u → (∀ i, u i ^ p = 1) →

@@ -2,13 +2,20 @@ module
 
 public import Certificates.Data.Kernel.G28.T3
 public import CFSG.Certificates.Kernel.G28.Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
 namespace CFSG.KC.G28
 
 open CFSG.RankThree.PartTwo.Sec4.Item434G28
-open CFSG.KC.Misc.G2U (pk fld_pk testBit_pk blt_land bld bld_eq pk_lt)
+open CFSG.KC.Misc.G2U (pk fld_pk testBit_pk bld bld_eq pk_lt)
 
 @[expose] def ph (p : ℕ × ℕ) : ℕ × ℕ := ((4 * p.1 + 5 * p.2) % 9, (3 * p.1 + 4 * p.2) % 9)
 
@@ -52,9 +59,6 @@ structure Rels (U Z O : M) : Prop where
 
 @[expose] def fT (U Z O : M) (t : ℕ) : M := U ^ (t / 27) * Z ^ (t / 3 % 9) * O ^ (t % 3)
 
-theorem pow_mod_of {x : M} {n : ℕ} (h : x ^ n = 1) (m : ℕ) : x ^ m = x ^ (m % n) := by
-  conv_lhs => rw [← Nat.div_add_mod m n, pow_add, pow_mul, h, one_pow, one_mul]
-
 variable {U Z O : M} (R : Rels U Z O)
 include R
 
@@ -68,7 +72,7 @@ theorem E_mul (a b c d : ℕ) : U ^ a * Z ^ b * (U ^ c * Z ^ d) = U ^ (a + c) * 
         simp only [mul_assoc]
 
 theorem E_mod (a b : ℕ) : U ^ a * Z ^ b = U ^ (a % 9) * Z ^ (b % 9) := by
-  rw [pow_mod_of R.u9 a, pow_mod_of R.z9 b]
+  rw [pow_eq_pow_mod_of_pow_eq_one R.u9 a, pow_eq_pow_mod_of_pow_eq_one R.z9 b]
 
 theorem O_U (a : ℕ) : O * U ^ a = U ^ (4 * a) * Z ^ (3 * a) * O := by
   induction a with
@@ -147,7 +151,7 @@ theorem fT_pcIdx (a b c : ℕ) : fT U Z O (pcIdx a b c) = U ^ a * Z ^ b * O ^ c 
   have e3 : pcIdx a b c % 3 = c % 3 := by
     unfold pcIdx
     omega
-  rw [fT, e1, e2, e3, ← E_mod R, ← pow_mod_of R.o3]
+  rw [fT, e1, e2, e3, ← E_mod R, ← pow_eq_pow_mod_of_pow_eq_one R.o3]
 
 theorem fT_mul (s t : ℕ) : fT U Z O s * fT U Z O t = fT U Z O (pcMul s t) := by
   rw [pcMul_eq, fT_pcIdx R, fT, fT, pow_add O]
@@ -179,20 +183,7 @@ end Monoid
 
 theorem bldT_eq (w : ℕ) (f : ℕ → ℕ) (n : ℕ) : bldT w f n = bld w f n := rfl
 
-theorem fld_eq (x o m : ℕ) : fld x o m = x / 2 ^ o % 2 ^ m := by
-  change (x >>> o) &&& ((1 <<< m) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-theorem bitT_eq (x p : ℕ) : bitT x p = x.testBit p := blt_land x p
-
-theorem beq_true {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
-  subst h
-  exact Nat.beq_refl a
-
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
+theorem bitT_eq (x p : ℕ) : bitT x p = x.testBit p := CoPair.blt_land_shiftLeft x p
 
 theorem map_lt {f : ℕ → ℕ} {n B : ℕ} (hf : ∀ k < n, f k < B) :
     ∀ x ∈ (List.range n).map f, x < B := by
@@ -202,7 +193,7 @@ theorem map_lt {f : ℕ → ℕ} {n B : ℕ} (hf : ∀ k < n, f k < B) :
 
 theorem fld_bld {w : ℕ} {f : ℕ → ℕ} {n : ℕ} (hf : ∀ k < n, f k < 2 ^ w) {i : ℕ} (hi : i < n) :
     fld (bldT w f n) (w * i) w = f i := by
-  rw [fld_eq, bldT_eq, bld_eq, fld_pk (map_lt hf) i,
+  rw [CertF8.S17200.fld_eq, bldT_eq, bld_eq, fld_pk (map_lt hf) i,
     List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
 
 theorem fldT_bld {f : ℕ → ℕ} {n : ℕ} (hf : ∀ k < n, f k < 2 ^ 108) {i : ℕ} (hi : i < n) :
@@ -219,9 +210,6 @@ theorem testBit_bld {w : ℕ} {f : ℕ → ℕ} {n : ℕ} (hf : ∀ k < n, f k <
     (hi : i < n) (hk : k < w) : (bldT w f n).testBit (w * i + k) = (f i).testBit k := by
   rw [bldT_eq, bld_eq, testBit_pk (map_lt hf) i hk,
     List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
-
-theorem boolNat_lt (b : Bool) : Bool.rec (motive := fun _ => ℕ) 0 1 b < 2 ^ 1 := by
-  cases b <;> decide
 
 theorem boolNat_bit (b : Bool) : (Bool.rec (motive := fun _ => ℕ) 0 1 b).testBit 0 = b := by
   cases b <;> rfl
@@ -314,14 +302,6 @@ theorem wT_common {cg : List ℕ} {i j : ℕ} (hi : i < 243) (hj : j < 243)
     exact absurd this (by decide)
   exact ⟨v, hv28, wT_bit hi hv28 hv.1, wT_bit hj hv28 hv.2⟩
 
-theorem decode_powCode {A : Array ℕ} (hA : Valid A) (k : ℕ) :
-    decode (powCode A k) = decode A ^ k := by
-  induction k with
-  | zero => exact decode_idCode
-  | succ k ih =>
-    change decode (mulCode (powCode A k) A) = _
-    rw [decode_mulCode (valid_powCode hA k) hA, ih, pow_succ]
-
 theorem decode_eq_of_codeP {A B : Array ℕ} (hA : Valid A) (hB : Valid B)
     (h : codeP A = codeP B) : decode A = decode B := by
   rw [codeP_inj hA hB h]
@@ -329,10 +309,6 @@ theorem decode_eq_of_codeP {A B : Array ℕ} (hA : Valid A) (hB : Valid B)
 theorem eq_of_beq_codeP {A B : Array ℕ} (hA : Valid A) (hB : Valid B) {x y : ℕ}
     (hx : codeP A = x) (hy : codeP B = y) (h : Nat.beq x y = true) : A = B :=
   codeP_inj hA hB (by rw [hx, hy]; exact Nat.eq_of_beq_eq_true h)
-
-theorem getElem!_map_of {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (A : Array α)
-    {v : ℕ} (hv : v < A.size) : (A.map f)[v]! = f A[v]! := by
-  rw [getElem!_pos (A.map f) v (by simpa using hv), Array.getElem_map, getElem!_pos A v hv]
 
 theorem conj_mul {g gi : Matrix (Fin 6) (Fin 6) CFSG.Quasithin.GF8} (h : g * gi = 1)
     (X Y : Matrix (Fin 6) (Fin 6) CFSG.Quasithin.GF8) :
@@ -541,7 +517,7 @@ theorem t3_of {Uc Zc Oc : Array ℕ} (hU : Valid Uc) (hZ : Valid Zc) (hO : Valid
           (wordCode cw[v]!.reverse) = powCode Zc 3 := by
       intro v hv28
       obtain ⟨⟨⟨⟨e1, e2⟩, e3⟩, e4⟩, e5⟩ := hv v hv28
-      rw [← getElem!_list] at e1 e4 e5
+      rw [← LQT.BW.Pf.arr_getL] at e1 e4 e5
       have vg := valid_wordCode cw[v]!
       have vgi := valid_wordCode cw[v]!.reverse
       refine ⟨eq_of_beq_codeP (valid_mulCode vg vgi) valid_idCode
@@ -583,7 +559,7 @@ theorem t3_of {Uc Zc Oc : Array ℕ} (hU : Valid Uc) (hZ : Valid Zc) (hO : Valid
         decode_powCode (valid_powCode hU 3), decode_powCode (valid_powCode hZ 3)]
     have hsz : ∀ v < 28, (cw.map wordCode)[v]! = wordCode cw[v]! ∧
         (cw.map invWordCode)[v]! = wordCode cw[v]!.reverse := fun v hv28 =>
-      ⟨getElem!_map_of _ cw (by omega), getElem!_map_of _ cw (by omega)⟩
+      ⟨getElem!_map_of_lt _ cw (by omega), getElem!_map_of_lt _ cw (by omega)⟩
     refine conjOK_of (fun v hv28 => ?_) (fun i hi j hj hg => ?_)
     · rw [Array.size_map] at hv28
       rw [(hsz v (by omega)).1, (hsz v (by omega)).2]
@@ -595,12 +571,12 @@ theorem t3_of {Uc Zc Oc : Array ℕ} (hU : Valid Uc) (hZ : Valid Zc) (hO : Valid
         rw [bitT_eq, o3T, testBit_bld1 hk]
       rcases hpair i hi with (e | e) | e
       · exact absurd (Nat.eq_of_beq_eq_true e) g1
-      · rw [hO3 i hi, beq_true g2] at e
+      · rw [hO3 i hi, beq_t g2] at e
         exact absurd e (by decide)
       · rcases e j hj with e | e
         · have : goodI o3T i (pcMul i i) j = true := by
             simp only [goodI, Bool.and_eq_true, Bool.not_eq_true', hO3 j hj]
-            exact ⟨⟨⟨⟨beq_false g5, beq_false g6⟩, beq_true g3⟩, beq_false g7⟩, beq_true g4⟩
+            exact ⟨⟨⟨⟨nbeqF g5, nbeqF g6⟩, beq_t g3⟩, nbeqF g7⟩, beq_t g4⟩
           rw [this] at e
           exact absurd e (by decide)
         · obtain ⟨v, hv28, bi, bj⟩ := wT_common hi hj e

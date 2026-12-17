@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G2A5Six
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -154,7 +155,7 @@ theorem card_formula {U I Sx W : Subgroup G} (hU : U = conjClosure V H) {g : G} 
   have h3 := card_inf_eq_card_mul_relIndex (V := V) (VL := conjClosure V₁ L)
     (A := U ⊓ rconj U g) (S₂ := conjClosure V₁ L ⊔ (U ⊓ rconj U g)) rfl inf_le_left
     S.V_le_VL hVU hVLU hSnorm
-  have hF : Nat.card (GaloisField 2 2) = 4 := card_gf4
+  have hF : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   rw [h1, hWcard, h3, hV, hF]
   have h4 : (4 : ℕ) ^ s = 2 ^ (2 * s) := by
     rw [pow_mul]

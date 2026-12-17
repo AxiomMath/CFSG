@@ -10,6 +10,11 @@ import CFSG.FeitThompson.Local.AbelianSylowNormalPrimeCentralizerFitting
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
 import CFSG.FeitThompson.Representations.ChiefActionKernelNormalQuotientLayers
 import CFSG.FeitThompson.OddOrder.CoprimeNilpotentSubgroupsCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -55,21 +60,13 @@ theorem mixedFitting_pComplCoreIn_eq_pComplCoreIn_mixedFitting {p : ℕ} (hp : p
     mixedFitting (pComplCoreIn p H) = pComplCoreIn p (mixedFitting H) := by
   rw [mixedFitting_pComplCoreIn]
   refine le_antisymm (le_pComplCoreIn inf_le_left ?_ ?_) (le_inf (pComplCoreIn_le p _) ?_)
-  · exact le_normalizer_inf Subgroup.le_normalizer
+  · exact le_normalizer_inf_of_le Subgroup.le_normalizer
       ((mixedFitting_le H).trans (le_normalizer_pComplCoreIn p H))
   · exact fun hdvd => not_dvd_natCard_pComplCoreIn hp H
       (hdvd.trans (Subgroup.card_dvd_of_le inf_le_right))
   · exact le_pComplCoreIn ((pComplCoreIn_le p _).trans (mixedFitting_le H))
       (le_normalizer_pComplCoreIn_of_le_normalizer p (le_normalizer_mixedFitting H))
       (not_dvd_natCard_pComplCoreIn hp (mixedFitting H))
-
-theorem coprime_natCard_of_isPGroup_of_not_dvd {p : ℕ} (hp : p.Prime) {A N : Subgroup G}
-    (hA : IsPGroup p ↥A) (hN : ¬ p ∣ Nat.card ↥N) :
-    (Nat.card ↥A).Coprime (Nat.card ↥N) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  rw [hn]
-  exact (hp.coprime_iff_not_dvd.2 hN).pow_left n
 
 omit [Finite G] in
 theorem le_centralizer_of_coprime_natCard_of_isNilpotent (X : Subgroup G) {A B : Subgroup G}
@@ -86,14 +83,6 @@ theorem le_centralizer_of_coprime_natCard_of_isNilpotent (X : Subgroup G) {A B :
     (by rwa [hcardA, hcardB]) (r := ⟨a, hAX ha⟩) (s := ⟨b, hBX hb⟩)
     (mem_subgroupOf.2 ha) (mem_subgroupOf.2 hb)
   exact congrArg Subtype.val hc.symm
-
-omit [Finite G] in
-theorem isSolvable_of_le_of_isSolvable {A B : Subgroup G} (hAB : A ≤ B)
-    (hB : Group.IsSolvable ↥B) : Group.IsSolvable ↥A := by
-  have := hB
-  have : Group.IsSolvable ↥(A.subgroupOf B) := inferInstance
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (subgroupOfEquivOfLe hAB).symm.toMonoidHom) (MulEquiv.injective _)
 
 omit [Finite G] in
 theorem normalizer_eq_of_isCoatom [IsSimpleGroup G] {X R : Subgroup G} (hX : IsCoatom X)
@@ -219,7 +208,7 @@ theorem pComplCoreIn_le_competing [IsSimpleGroup G]
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer, ← mixedFitting_eq,
       mixedFitting_pComplCoreIn_eq_pComplCoreIn_mixedFitting h.prime]
     refine h.pComplCoreIn_mixedFitting_le_pComplCoreIn_mixedFittingCentralizer.trans ?_
-    exact le_centralizer_of_le_centralizer
+    exact le_centralizer_comm
       (h.pCoreIn_competing_le_centralizer_pComplCoreIn hna hodd hsolv hH hTH
         h.mem_primeFactors_mixedFitting)
   have hNA : ⁅N, A⁆ = ⊥ :=
@@ -242,7 +231,7 @@ theorem pComplCoreIn_competing_eq [IsSimpleGroup G]
     have htrans := inf_map_pComplCore_le_map_pComplCore_of_normal_pSubgroup hna hodd hsolv
       h.prime (M := H) (D := pCoreIn p (mixedFitting H)) (X := M) hH
       ((pCoreIn_le p _).trans (mixedFitting_le H))
-      (normal_subgroupOf_of_le_normalizer ((pCoreIn_le p _).trans (mixedFitting_le H))
+      (resX_normal ((pCoreIn_le p _).trans (mixedFitting_le H))
         (le_normalizer_pCoreIn p (le_normalizer_mixedFitting H)))
       (isPGroup_pCoreIn h.prime _)
       (h.pCoreIn_mixedFitting_competing_ne_bot hna hodd hsolv hH hTH) h.ne_top hDp
@@ -255,7 +244,7 @@ theorem pComplCoreIn_competing_eq [IsSimpleGroup G]
       (h.pCoreIn_centreIn_le_mixedFittingCentralizer p).trans hTH
     have htrans := inf_map_pComplCore_le_map_pComplCore_of_normal_pSubgroup hna hodd hsolv
       h.prime (M := M) (D := pCoreIn p (centreIn (mixedFitting M))) (X := H) h.isCoatom hZM
-      (normal_subgroupOf_of_le_normalizer hZM
+      (resX_normal hZM
         (le_normalizer_pCoreIn_centreIn_mixedFitting p M))
       (isPGroup_pCoreIn h.prime _)
       (CFSG.FeitThompson.IsMixedFittingSetup.pCoreIn_centreIn_ne_bot h.prime h.mem_primeFactors_mixedFitting) hH.1 hZH

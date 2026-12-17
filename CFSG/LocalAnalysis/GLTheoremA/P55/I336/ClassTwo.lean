@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYSymplecticCritical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -34,14 +36,14 @@ theorem class_two_of_char_abelian_le [Nontrivial P] (hP : IsPGroup 2 P) {z : P}
     exact mem_zpowers z
   obtain ⟨hCchar, hΦ, hPC, hcen⟩ := hC
   have hCchar' : C.Characteristic := hCchar
-  have hCcentchar : (centralizer (C : Set P)).Characteristic := characteristic_centralizer C
+  have hCcentchar : (centralizer (C : Set P)).Characteristic := centralizer_characteristic C
   have hZchar : (C ⊓ centralizer (C : Set P)).Characteristic := characteristic_inf C _
   have hZab : IsMulCommutative ↥(C ⊓ centralizer (C : Set P)) :=
     ⟨⟨fun a b => Subtype.ext (by
       have := mem_centralizer_iff.mp a.2.2 b b.2.1
       simpa using this.symm)⟩⟩
   have hZne : C ⊓ centralizer (C : Set P) ≠ ⊥ := by
-    rw [← map_center_subtype C]
+    rw [← center_map_subtype_eq_inf_centralizer C]
     have : Nontrivial ↥C := (Subgroup.nontrivial_iff_ne_bot C).mpr hCne'
     have hnt : Nontrivial (center ↥C) := (hP.to_subgroup C).center_nontrivial
     intro hbot
@@ -53,7 +55,7 @@ theorem class_two_of_char_abelian_le [Nontrivial P] (hP : IsPGroup 2 P) {z : P}
     exact (Subgroup.nontrivial_iff_ne_bot _).mp hnt (le_bot_iff.mp h1)
   have hZ : C ⊓ centralizer (C : Set P) = zpowers z :=
     eq_zpowers_of_le hz (h _ hZchar hZab) hZne
-  have hcen' : (center ↥C).map C.subtype = zpowers z := by rw [map_center_subtype, hZ]
+  have hcen' : (center ↥C).map C.subtype = zpowers z := by rw [center_map_subtype_eq_inf_centralizer, hZ]
   have hzC : z ∈ C := by
     have : z ∈ C ⊓ centralizer (C : Set P) := by rw [hZ]; exact mem_zpowers z
     exact this.1

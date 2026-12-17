@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7E8
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -78,25 +79,9 @@ theorem modZ_mul {z : Q} (hz : ∀ q : Q, q * z = z * q) (hz2 : z * z = 1) {x x'
       _ = x * y * (z * z) := by group
       _ = x * y := by rw [hz2, mul_one]
 
-theorem pow_conj_of_shift {x w c : Q} (hxw : x * w * x⁻¹ = w * c) (hxc : x * c * x⁻¹ = c) :
-    ∀ j : ℕ, x ^ j * w * (x ^ j)⁻¹ = w * c ^ j := by
-  intro j
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have hcj : x * c ^ j * x⁻¹ = c ^ j := by rw [← conj_pow, hxc]
-    calc x ^ (j + 1) * w * (x ^ (j + 1))⁻¹ = x * (x ^ j * w * (x ^ j)⁻¹) * x⁻¹ := by
-          rw [pow_succ', mul_inv_rev]
-          simp only [mul_assoc]
-      _ = (x * w * x⁻¹) * (x * c ^ j * x⁻¹) := by
-          rw [ih]
-          simp only [mul_assoc, inv_mul_cancel_left]
-      _ = w * c ^ (j + 1) := by
-          rw [hxw, hcj, pow_succ', mul_assoc]
-
 theorem eq_one_of_odd_shift {x w c : Q} {k : ℕ} (hk : x ^ k = 1) (hodd : Odd k)
     (hc8 : orderOf c ∣ 8) (hxw : x * w * x⁻¹ = w * c) (hxc : x * c * x⁻¹ = c) : c = 1 := by
-  have h := pow_conj_of_shift hxw hxc k
+  have h := conj_pow_eq_mul_pow hxw hxc k
   rw [hk, one_mul, inv_one, mul_one] at h
   have hck : c ^ k = 1 := by
     have h' : w * c ^ k = w * 1 := by rw [← h, mul_one]
@@ -121,7 +106,7 @@ theorem cent_of_odd_q8 [Finite Q] {A : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * 
   have hcA : c ∈ A := by rw [hcdef]; exact A.mul_mem (A.inv_mem hw) (hxA w hw)
   have hxw : x * w * x⁻¹ = w * c := by rw [hcdef, mul_inv_cancel_left]
   have hκ : x * (w * a * w⁻¹ * a⁻¹) * x⁻¹ = w * a * w⁻¹ * a⁻¹ := by
-    rcases commutator_eq_q8 hs h8 hnab hw ha with h | h <;> rw [h]
+    rcases Sec13.L94.commutator_eq hs h8 hnab hw ha with h | h <;> rw [h]
     · rw [mul_one, mul_inv_cancel]
     · exact hxz
   have h1 : (x * w * x⁻¹) * a * (x * w * x⁻¹)⁻¹ = w * a * w⁻¹ := by
@@ -132,7 +117,7 @@ theorem cent_of_odd_q8 [Finite Q] {A : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * 
         = ((x * w * x⁻¹) * a * (x * w * x⁻¹)⁻¹ * a⁻¹) * a := by group
       _ = w * a * w⁻¹ := by rw [hκ]; group
   have hac : a * c = c * a := by
-    apply comm_of_conj_eq'
+    apply Sec13.L94.comm_of_conj_eq
     calc c * a * c⁻¹ = w⁻¹ * ((x * w * x⁻¹) * a * (x * w * x⁻¹)⁻¹) * w := by rw [hcdef]; group
       _ = a := by rw [h1]; group
   have hxc : x * c * x⁻¹ = c := by
@@ -179,7 +164,7 @@ theorem triple_q8 [Finite Q] {A : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z = z
       _ = x⁻¹ * z * x := by rw [hz x]; group
   have hw1 : w ≠ 1 := by rintro rfl; exact hxw (by rw [one_mul, mul_one])
   have hwz : w ≠ z := by rintro rfl; exact hxw (hz x)
-  have hxx := mul_self_eq_q8 hs h8 hnab (A.mul_mem hx hy) hxy1 hxyz
+  have hxx := Sec13.mul_self_eq_of_noncomm hs h8 hnab (A.mul_mem hx hy) hxy1 hxyz
   rcases modZ_of_comm_q8 hs h8 hnab (A.mul_mem hx hy) hw hxy1 hxyz hw1 hwz hc with h | h
   · right; rw [h, hxx]
   · left; rw [h, ← mul_assoc, hxx, hz2]

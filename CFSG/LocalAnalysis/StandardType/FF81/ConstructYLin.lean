@@ -19,7 +19,7 @@ theorem FrameSystem.center_eq_bot_of_commute
   have : Group.IsPerfect ↥(⨆ i : Fin (n + 2), K (i : ℕ)) := hq.1
   obtain ⟨e⟩ := CFSG.Adapters.RankTwoModelTransports.nonempty_mulEquiv_psl_galoisField _ (n + 3) 2 1
     (hm.statedClassicalModel (by decide))
-  have hdvd := CFSG.ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier e
+  have hdvd := Quasithin.H13.SLMult.card_center_dvd_multiplier e
   obtain ⟨-, ⟨M⟩⟩ := CFSG.LieType.Steinberg.CentralExt.SLClosed.griess_psl_generic 2 1 (n + 3)
     one_pos (by omega) (Or.inr (Or.inr (by omega)))
   have hE : CFSG.Open.griessPSLExceptional (n + 3) (2 ^ 1) = (1, 1) :=

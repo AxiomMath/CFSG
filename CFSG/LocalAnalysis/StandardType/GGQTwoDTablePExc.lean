@@ -74,11 +74,6 @@ private theorem ggDelUExc_row_twA5_twE6 :
   unfold GGTablePRow
   simp
 
-private theorem ggDelUExc_row_twA6_E7 :
-    GGTablePRow 3 ⟨.twA, 6, 1⟩ ⟨.E7, 0, 1⟩ := by
-  unfold GGTablePRow
-  simp
-
 private theorem ggDelUExc_row_twA8_E8 :
     GGTablePRow 3 ⟨.twA, 8, 1⟩ ⟨.E8, 0, 1⟩ := by
   unfold GGTablePRow

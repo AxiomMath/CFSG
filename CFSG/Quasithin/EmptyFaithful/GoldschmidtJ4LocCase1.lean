@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocInter
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocSubs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,10 +14,6 @@ section Case1
 
 variable (hM : MatFacts)
 include hM
-
-theorem V0_le_Eg {x : J} (hx : x ∈ V0) : x ∈ Eg uJ 11 := by
-  obtain ⟨c, -, rfl⟩ := (mem_V0_iff hM).1 hx
-  exact eta_mem_Eg 11 le_rfl c
 
 theorem normalizer_V0_of {N : Subgroup J}
     (h1 : ∀ n ∈ N, n ∉ Hj → ∀ x, x ∈ Ig n ↔ x ∈ V0)
@@ -34,7 +31,7 @@ theorem normalizer_V0_of {N : Subgroup J}
       refine (h1 m hm hmH _).1 ⟨hxE, ?_⟩
       have e : m⁻¹ * (m * x * m⁻¹) * m = x := by group
       rw [e]
-      exact V0_le_Eg hM hx
+      exact J4Rad.V0_le_Eg' hM hx
   intro n hn
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -66,7 +63,7 @@ theorem case1
       Subgroup.normalizer (A : Set J) ≤ Subgroup.normalizer (V0 : Set J) := by
   have hM := hF.mat
   obtain ⟨B, hBs, hB⟩ := subs_complete hF hAE hn
-  have hnd : B.Nodup := nodup_of_pairwise_lt (subs_prop hBs).2.1
+  have hnd : B.Nodup := nodup_of_pairwise_lt (CertificateChecks.KernelJ4Loc.k4174_subs_prop hBs).2.1
   have hcard : Nat.card A = B.length := MaskList.card hM hAE hB hnd
   by_cases hsmall : B.length ≤ 2
   · rcases small_sub hBs hsmall with hB0 | hB0

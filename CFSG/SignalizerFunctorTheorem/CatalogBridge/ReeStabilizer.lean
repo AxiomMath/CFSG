@@ -24,7 +24,7 @@ theorem reeGammaFieldAut_baseChange
         ModGL t.tag K) =
       baseChangeGL ι (((t.reeGammaFieldAut k b ρ j : t.reeGamma k b)) : ModGL t.tag k) := by
   rw [ReeTag.coe_reeGammaFieldAut, ReeTag.coe_reeGammaFieldAut,
-    units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL]
   have hcomp : τ.toRingHom.comp ι = ι.comp ρ.toRingHom := RingHom.ext hτρ
   rw [hcomp]

@@ -1,36 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8SplFin
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private lemma s8_glue_decomp_unique {Γ : Type} [Group Γ] {H1 H2 : Subgroup Γ}
-    (hdisj : H1 ⊓ H2 = ⊥) {a a' b b' : Γ} (ha : a ∈ H1) (ha' : a' ∈ H1) (hb : b ∈ H2)
-    (hb' : b' ∈ H2) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have heq : a'⁻¹ * a = b' * b⁻¹ := by
-    have h' : a'⁻¹ * a * b = b' := by
-      calc a'⁻¹ * a * b = a'⁻¹ * (a * b) := by group
-        _ = a'⁻¹ * (a' * b') := by rw [h]
-        _ = b' := by group
-    calc a'⁻¹ * a = a'⁻¹ * a * b * b⁻¹ := by group
-      _ = b' * b⁻¹ := by rw [h']
-  have hmem : a'⁻¹ * a ∈ H1 ⊓ H2 := by
-    rw [Subgroup.mem_inf]
-    refine ⟨?_, ?_⟩
-    · exact H1.mul_mem (H1.inv_mem ha') ha
-    · rw [heq]
-      exact H2.mul_mem hb' (H2.inv_mem hb)
-  have hone : a'⁻¹ * a = 1 := by
-    rw [hdisj] at hmem
-    simpa using hmem
-  have haa : a = a' := (inv_mul_eq_one.mp hone).symm
-  refine ⟨haa, ?_⟩
-  have hb_eq : a * b = a * b' := by simpa [haa] using h
-  exact mul_left_cancel hb_eq
 
 theorem s8_glue {Γ : Type} [Group Γ] {G0 H1 H2 V1 V2 C1 : Subgroup Γ} {t : Γ}
     (hG0 : G0.index = 2) (ht : t ∉ G0) (hsup : H1 ⊔ H2 = G0) (hdisj : H1 ⊓ H2 = ⊥)
@@ -47,7 +25,7 @@ theorem s8_glue {Γ : Type} [Group Γ] {G0 H1 H2 V1 V2 C1 : Subgroup Γ} {t : Γ
   have htH2 : ∀ u ∈ H2, t * u * t⁻¹ ∈ H1 := fun u hu => h21 ⟨u, hu, rfl⟩
   have htt_mem : t * t ∈ G0 := mul_self_mem_of_index_two hG0 t
   obtain ⟨h1, hh1, h2, hh2, hhtt⟩ :=
-    s8_mem_sup_of_commute hcomm (by rw [hsup]; exact htt_mem)
+    exists_mul_of_mem_sup_of_comm hcomm (by rw [hsup]; exact htt_mem)
   have hxy : (t * h2 * t⁻¹) * (t * h1 * t⁻¹) = h1 * h2 := by
     calc (t * h2 * t⁻¹) * (t * h1 * t⁻¹) = t * (h2 * h1) * t⁻¹ := by group
       _ = t * (h1 * h2) * t⁻¹ := by rw [(hcomm h1 hh1 h2 hh2).symm]
@@ -59,7 +37,7 @@ theorem s8_glue {Γ : Type} [Group Γ] {G0 H1 H2 V1 V2 C1 : Subgroup Γ} {t : Γ
       _ = t * (t * t) * t⁻¹ := by rw [hhtt.symm]
       _ = t * t := by group
       _ = h1 * h2 := hhtt
-  obtain ⟨hxh, hyh⟩ := s8_glue_decomp_unique hdisj (htH2 h2 hh2) hh1 (htH1 h1 hh1) hh2 hxy
+  obtain ⟨hxh, hyh⟩ := eq_of_mul_eq_of_inf_eq_bot hdisj (htH2 h2 hh2) hh1 (htH1 h1 hh1) hh2 hxy
   set τ : Γ := h1⁻¹ * t with hτdef
   have hc12 : h1 * h2 = h2 * h1 := hcomm h1 hh1 h2 hh2
   have hc2 : h2⁻¹ * h1 = h1 * h2⁻¹ := by
@@ -142,11 +120,11 @@ theorem s8_glue {Γ : Type} [Group Γ] {G0 H1 H2 V1 V2 C1 : Subgroup Γ} {t : Γ
     rw [← hV1σ, ← map_sup C1 V1 σ, hCs, hH1σ]
   have hDσmem : ∀ d ∈ C1 ⊔ C1.map σ, σ d ∈ C1 ⊔ C1.map σ := by
     intro d hd
-    obtain ⟨c1, hc1, c2, hc2, rfl⟩ := s8_mem_sup_of_commute
+    obtain ⟨c1, hc1, c2, hc2, rfl⟩ := exists_mul_of_mem_sup_of_comm
       (fun a ha b hb => hcomm a (hC1le ha) b (hC2H2le hb)) hd
     rcases mem_map.mp hc2 with ⟨c2', hc2', rfl⟩
     rw [map_mul, hσ_invol c2']
-    exact mul_mem (mem_sup_right (mem_map.mpr ⟨c1, hc1, rfl⟩)) (mem_sup_left hc2')
+    exact mul_mem (Subgroup.mem_sup_right (mem_map.mpr ⟨c1, hc1, rfl⟩)) (Subgroup.mem_sup_left hc2')
   have hDG0 : C1 ⊔ C1.map σ ≤ H1 ⊔ H2 :=
     sup_le (hC1le.trans le_sup_left) (hC2H2le.trans le_sup_right)
   let K : Subgroup Γ :=
@@ -200,10 +178,10 @@ theorem s8_glue {Γ : Type} [Group Γ] {G0 H1 H2 V1 V2 C1 : Subgroup Γ} {t : Γ
       obtain ⟨hgK, hgV⟩ := hg
       change g ∈ C1 ⊔ C1.map σ ∨ ∃ d ∈ C1 ⊔ C1.map σ, g = d * τ at hgK
       rcases hgK with hgD | ⟨d, hd, rfl⟩
-      · obtain ⟨c1, hc1, c2, hc2, hgc⟩ := s8_mem_sup_of_commute
+      · obtain ⟨c1, hc1, c2, hc2, hgc⟩ := exists_mul_of_mem_sup_of_comm
           (fun a ha b hb => hcomm a (hC1le ha) b (hC2H2le hb)) hgD
-        obtain ⟨v1, hv1, v2, hv2, hgv⟩ := s8_mem_sup_of_commute hVc hgV
-        obtain ⟨hc1v1, hc2v2⟩ := s8_glue_decomp_unique hdisj (hC1le hc1) (hV1 hv1)
+        obtain ⟨v1, hv1, v2, hv2, hgv⟩ := exists_mul_of_mem_sup_of_comm hVc hgV
+        obtain ⟨hc1v1, hc2v2⟩ := eq_of_mul_eq_of_inf_eq_bot hdisj (hC1le hc1) (hV1 hv1)
           (hC2H2le hc2) (hV2 hv2) (hgc.symm.trans hgv)
         rw [hgc]
         have hc1V1 : c1 ∈ V1 := by rw [hc1v1]; exact hv1
@@ -229,13 +207,13 @@ theorem s8_glue {Γ : Type} [Group Γ] {G0 H1 H2 V1 V2 C1 : Subgroup Γ} {t : Γ
   have hH1KV : H1 ≤ K ⊔ (V1 ⊔ V2) := by
     rw [← hCs]
     refine sup_le (fun c hc => ?_) (fun v hv => ?_)
-    · exact mem_sup_left (Or.inl (mem_sup_left hc))
-    · exact mem_sup_right (mem_sup_left hv)
+    · exact Subgroup.mem_sup_left (Or.inl (Subgroup.mem_sup_left hc))
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left hv)
   have hH2KV : H2 ≤ K ⊔ (V1 ⊔ V2) := by
     rw [← hC2supV2]
     refine sup_le (fun c hc => ?_) (fun v hv => ?_)
-    · exact mem_sup_left (Or.inl (mem_sup_right hc))
-    · exact mem_sup_right (mem_sup_right hv)
+    · exact Subgroup.mem_sup_left (Or.inl (Subgroup.mem_sup_right hc))
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right hv)
   have hG0KV : H1 ⊔ H2 ≤ K ⊔ (V1 ⊔ V2) := sup_le hH1KV hH2KV
   have hKsupV : K ⊔ (V1 ⊔ V2) = ⊤ := by
     rw [eq_top_iff']
@@ -250,7 +228,7 @@ theorem s8_glue {Γ : Type} [Group Γ] {G0 H1 H2 V1 V2 C1 : Subgroup Γ} {t : Γ
         rwa [← hsup] at hmem
       have hg_eq : g = (g * τ⁻¹) * τ := by group
       rw [hg_eq]
-      exact mul_mem (hG0KV hgτ_mem) (mem_sup_left hKτ)
+      exact mul_mem (hG0KV hgτ_mem) (Subgroup.mem_sup_left hKτ)
   exact ⟨K, hKinfV, hKsupV⟩
 
 end CFSG.OddStandard.SmallF3.Omega

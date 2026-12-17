@@ -4,6 +4,11 @@ public import CFSG.LieType.SeitzGeneration.HeisTorusUGen
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LieType.SeitzGeneration.QuasiHigh3Linear
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -58,17 +63,11 @@ theorem subfieldGU_injective : Function.Injective (subfieldGU h h₀ hbar n) := 
 
 end SubfieldGU
 
-theorem glAut_subfieldGL {K : Type} [Field K] (σ : K ≃+* K) (n : ℕ)
-    (g : GL (Fin n) (fixSubfield σ)) :
-    glAut σ (subfieldGL (fixSubfield σ) n g) = subfieldGL (fixSubfield σ) n g := by
-  refine Units.ext (Matrix.ext fun i j => ?_)
-  exact (((g : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
-
 section Split
 
 open CFSG.ClassicalInvolution.Phan CFSG.RankThree.PartOne.KFU CFSG.LieType.Universal.Unitary
-open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2
-  (card_inf_eq_sq_of_decomp exists_zpow_mul_mem_primeFormD relIndex_closure_pair_of_indep)
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2 (exists_zpow_mul_mem_primeFormD
+  relIndex_closure_pair_of_indep)
 
 theorem eq_one_or_exists_pow_mul_eq_one {F : Type*} [Field F] {p : ℕ} (hp : p.Prime) {r₁ r₂ : F}
     (h₁ : r₁ ^ p = 1) (h₂ : r₂ ^ p = 1) : r₁ = 1 ∨ ∃ a : ℕ, r₁ ^ a * r₂ = 1 := by
@@ -88,7 +87,7 @@ theorem range_le_closure_hyperLiftSet_of_perfect {G P : Type*} [Group G] [Group 
     [Group.IsPerfect G] (β : G →* P) {p : ℕ} {E H : Subgroup (MulAut P)} (hHE : H ≤ E)
     (hH : H.relIndex E = p) (hfix : ∀ g, β g ∈ fixedPoints H) :
     β.range ≤ Subgroup.closure (hyperLiftSet p E) := by
-  rw [← commutator_range_eq_of_perfect β, Subgroup.commutator_le]
+  rw [← range_perfect β, Subgroup.commutator_le]
   rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
   exact Subgroup.subset_closure (commutator_mem_hyperLiftSet hHE hH (hfix x) (hfix y))
 
@@ -195,7 +194,7 @@ theorem map_suSub_le_closure_hyperLiftSet (h : UnitaryFieldData ℓ f K) {n : �
   have hσD : fσ ∉ primeFormD h (idGram K (n + 1)) := by
     rw [← ker_primeFormFieldFactor h hC hN hne, MonoidHom.mem_ker, hισ]
     exact hσ1
-  have hBc := card_inf_eq_sq_of_decomp hp hE hcard hσE hσD
+  have hBc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.card_inf_eq_sq_of_decomp hp hE hcard hσE hσD
     (fun x hx => exists_zpow_mul_mem_primeFormD h hN hne hp hσ hE hx)
   obtain ⟨b₁, hb₁B, hb₁1⟩ : ∃ b ∈ E ⊓ primeFormD h (idGram K (n + 1)), b ≠ 1 := by
     by_contra hcon
@@ -233,7 +232,7 @@ theorem map_suSub_le_closure_hyperLiftSet (h : UnitaryFieldData ℓ f K) {n : �
   have hσfix : ∀ x₀ : primeFormUnitary h₀ (idGram k (n + 1)),
       glAut σ ((subfieldGU h h₀ hbar (n + 1) x₀ : primeFormUnitary h (idGram K (n + 1))) :
         GL (Fin (n + 1)) K) = (subfieldGU h h₀ hbar (n + 1) x₀ : GL (Fin (n + 1)) K) :=
-    fun x₀ => glAut_subfieldGL σ (n + 1) x₀
+    fun x₀ => LocalAnalysis.GLTheoremA.HDescUniRes.glAut_subfieldGL' σ (n + 1) x₀
   have hGcomm : ∀ x ∈ G, ∀ y ∈ G, x * y = y * x := by
     intro x hx y hy
     apply subfieldGU_injective h h₀ hbar (n + 1)
@@ -451,7 +450,7 @@ theorem closure_hyperLiftSet_eq_top_of_split
     exact hσ1
   have h1 := map_suSub_le_closure_hyperLiftSet h hn hp hp2 hpq hσ hq₀ hE hcard hσE hlift hcomm
     hpow
-  have hBc := card_inf_eq_sq_of_decomp hp hE hcard hσE hσD
+  have hBc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.card_inf_eq_sq_of_decomp hp hE hcard hσE hσD
     (fun x hx => exists_zpow_mul_mem_primeFormD h hN hne hp hσ hE hx)
   obtain ⟨b, hbB, hb1⟩ : ∃ b ∈ E ⊓ primeFormD h (idGram K (n + 1)), b ≠ 1 := by
     by_contra hcon
@@ -747,7 +746,7 @@ theorem exists_prime_dvd_pow_add_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     have h1 : p ^ 2 ∣ m := ⟨m'', by rw [hm']; ring⟩
     have h2 := (multiplicity_dvd_iff_le hm0).1 h1
     omega
-  have hlt := mul_add_one_lt_pow_add_one hq (three_le_of_odd_prime hp hodd)
+  have hlt := mul_add_one_lt_pow_add_one hq (three_le_of_odd hp hodd)
   have hm'1 : m' ≠ 1 := by
     rintro rfl
     rw [mul_one] at hm'
@@ -890,7 +889,7 @@ theorem mk_diag_mem_closure_hyperLiftSet (h : UnitaryFieldData ℓ f K) {p : ℕ
   have : NeZero p := ⟨hp.ne_zero⟩
   have : Fact p.Prime := ⟨hp⟩
   have hfin : Finite K := h.finite
-  have hp3 : 3 ≤ p := three_le_of_odd_prime hp hodd
+  have hp3 : 3 ≤ p := three_le_of_odd hp hodd
   obtain ⟨hgU, hgdet⟩ := mem_gramSU.1 g.2
   have hdet : ∏ i, s i = 1 := by
     rw [hg, det_diagonal] at hgdet
@@ -1224,7 +1223,7 @@ theorem closure_hyperLiftSet_eq_top_of_std_of_sub
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   have hfin : Finite K := h.finite
-  have hp3 : 3 ≤ p := three_le_of_odd_prime hp hodd
+  have hp3 : 3 ≤ p := three_le_of_odd hp hodd
   have : Finite (MulAut (primeFormP h (idGram K p))) := MulEquiv.finite_left
   set k : Subfield K := fixSubfield σ with hkdef
   set h₀ : UnitaryFieldData ℓ (f / p) k := fixSubfield_unitaryFieldData h hp hp2 hσ with hh₀
@@ -1348,7 +1347,7 @@ theorem closure_hyperLiftSet_eq_top_of_std_of_sub
     have h2 := Finset.prod_range_succ' (fun i => (σ ^ i) u) p
     rw [hσp] at h1
     rw [pow_zero] at h2
-    simp only [ringEquiv_pow_succ_apply] at h2
+    simp only [GH74.GLS.Stage4.Rest.F1Loc.pow_succ_apply] at h2
     exact mul_right_cancel₀ hu0 (h2.symm.trans h1)
   have hN0 : ∏ i ∈ Finset.range p, (σ ^ i) u ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun i _ => (map_ne_zero _).2 hu0
@@ -1386,7 +1385,7 @@ theorem closure_hyperLiftSet_eq_top_of_std_of_sub
     · subst hij
       rw [one_mul, mul_one]
       show σ ((σ ^ (i : ℕ)) u) = (σ ^ ((finRotate p i : Fin p) : ℕ)) u
-      rw [← ringEquiv_pow_succ_apply, finRotate_val_mod, ← pow_eq_pow_mod _ hσp]
+      rw [← GH74.GLS.Stage4.Rest.F1Loc.pow_succ_apply, finRotate_val_mod, ← pow_eq_pow_mod _ hσp]
     · simp
   set Du := diagU h hζ.pow_eq_one hζN hodd with hDudef
   set Su := shiftU h hodd with hSudef
@@ -1476,7 +1475,7 @@ theorem closure_hyperLiftSet_eq_top_of_std_of_sub
         gramSU h _) : GL (Fin p) K)) =
         ((primeFormConjSU h _ tU (subfieldSU h h₀ hbar p Sk) : gramSU h _) : GL (Fin p) K) := by
       rw [← hy]
-      exact glAut_subfieldGL σ p y
+      exact LocalAnalysis.GLTheoremA.HDescUniRes.glAut_subfieldGL' σ p y
     have hmat : (((primeFormConjSU h _ tU (subfieldSU h h₀ hbar p Sk) : gramSU h _) :
         GL (Fin p) K) : Matrix (Fin p) (Fin p) K) =
         diagonal tv * heisShiftMat K p * diagonal (fun i => (tv i)⁻¹) := by
@@ -1595,7 +1594,7 @@ theorem map_suSub_le_closure_of_torusGen (h : UnitaryFieldData ℓ f K) {p : ℕ
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   have hfin : Finite K := h.finite
-  have hp3 : 3 ≤ p := three_le_of_odd_prime hp hodd
+  have hp3 : 3 ≤ p := three_le_of_odd hp hodd
   set k : Subfield K := fixSubfield σ with hkdef
   set h₀ : UnitaryFieldData ℓ (f / p) k := fixSubfield_unitaryFieldData h hp hp2 hσ with hh₀
   set hbar := fixSubfield_unitaryFieldData_bar h hp hp2 hσ with hhbar
@@ -1697,7 +1696,7 @@ theorem map_suSub_le_closure_of_torusGen (h : UnitaryFieldData ℓ f K) {p : ℕ
       exact h1
     have hσG : glAut σ (((subfieldSU h h₀ hbar p (incl ⟨g, hg⟩) : gramSU h _) :
         GL (Fin p) K)) = ((subfieldSU h h₀ hbar p (incl ⟨g, hg⟩) : gramSU h _) : GL (Fin p) K) :=
-      glAut_subfieldGL σ p _
+      LocalAnalysis.GLTheoremA.HDescUniRes.glAut_subfieldGL' σ p _
     exact mk_fourier_mem_closure_hyperLiftSet h hp hodd hq3 hpq hE hc hσD hσE hζ hζN hζσ hS hroot
       (lam := (lam₀ : K)) (by exact_mod_cast hlam₀0) lam₀.2 hlamN hmat hσG
   have htop := hgen ζk hζk' H hHU hT hTw
@@ -2370,7 +2369,7 @@ theorem map_suSub_le_closure_three (hcore : UnitaryHeisCore) (h : UnitaryFieldDa
     rintro g ⟨M, hM, c, hgM⟩
     have hGσ : glAut σ (((subfieldSU h h₀ hbar 3 (incl g) : gramSU h _) : GL (Fin 3) K)) =
         ((subfieldSU h h₀ hbar 3 (incl g) : gramSU h _) : GL (Fin 3) K) :=
-      glAut_subfieldGL σ 3 _
+      LocalAnalysis.GLTheoremA.HDescUniRes.glAut_subfieldGL' σ 3 _
     have hGc : (((subfieldSU h h₀ hbar 3 (incl g) : gramSU h _) : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K) = ((g : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k).map k.subtype :=
       rfl
@@ -2420,7 +2419,7 @@ theorem seitzHyperGamma_eq_top_of_uFieldSplit {K : Type} [Group K]
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE _
   have hc' : Nat.card (E.map (modelAut θ)) = p ^ 3 := by
     rw [Subgroup.card_map_of_injective hinj, hcard]
-  exact seitzHyperGamma_eq_top_of_closure_hyperLiftSet_model hperf (isPGroup_of_isElemAbelian hE)
+  exact seitzHyperGamma_eq_top_of_closure_hyperLiftSet_model hperf (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     θ (closure_hyperLiftSet_eq_top_of_split h hn hp hp2 hpq hσ hq₀ hE' hc' hσE hlift hcomm hpow)
 
 @[expose] def UFieldStd {K : Type*} [Group K] (p : ℕ) (E : Subgroup (MulAut K)) : Prop :=
@@ -2470,7 +2469,7 @@ theorem seitzHyperGamma_eq_top_of_uFieldStd
       have hgen := torusFourierGenU_of_prime (fixSubfield_unitaryFieldData h hp hp2 hσ) hp5 hpq₀
       exact map_suSub_le_closure_of_torusGen h hp hp2 hodd hpq hσ hq₀ hζ hζN hζσ hE' hc' hσE
         hSE hDE hgen
-  exact seitzHyperGamma_eq_top_of_closure_hyperLiftSet_model hperf (isPGroup_of_isElemAbelian hE)
+  exact seitzHyperGamma_eq_top_of_closure_hyperLiftSet_model hperf (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     θ (closure_hyperLiftSet_eq_top_of_std_of_sub h hp hp2 hodd hpq hσ hq₀ hζ hζN hE' hc' hσE hSE
       hDE hsub)
 

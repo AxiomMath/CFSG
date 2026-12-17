@@ -199,3 +199,17 @@ theorem wit_spec {j : ℕ} (hj : j < repsC.length) (hr : repRank.getD j 0 ≠ 0)
   · exact h1
 
 end CFSG.QuasithinUnique.Setup.X3Aut
+
+end
+
+namespace CFSG.EvenSporadicStandard.Fin76b
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A6Facts
+open CFSG.QuasithinUnique.Setup.X3Aut
+
+public theorem cd_pow (g : AutA6) (n : ℕ) : cd (g ^ n) = Core.cpow (cd g) n := by
+  unfold cd
+  rw [← code_pow]
+  rfl
+
+end CFSG.EvenSporadicStandard.Fin76b

@@ -337,7 +337,7 @@ theorem conj_mem_elemsC (g : CV 24) (hg : g ∈ LA) (x : CV 24) :
   exact ((Subgroup.mem_normalizer_iff.1 hN) (ev x)).symm
 
 @[expose] noncomputable def keyA (x : CV 24) : ℕ :=
-  (ev x).support.card + if (ev x 0).val < 12 then 100 else 0
+  (ev x).supportFinset.card + if (ev x 0).val < 12 then 100 else 0
 
 open scoped Pointwise
 
@@ -380,12 +380,12 @@ theorem mem_elemsC_iff_lt (x : CV 24) (hx : x ∈ LA) :
 
 theorem keyA_conj : ∀ g ∈ LA, ∀ t ∈ LA, ∀ r ∈ LA, conjC g t r = true → keyA t = keyA r := by
   intro g hg t ht r hr h
-  have hk : ∀ y ∈ LA, keyA y = (ev y).support.card + if y ∈ elemsC m12D then 100 else 0 :=
+  have hk : ∀ y ∈ LA, keyA y = (ev y).supportFinset.card + if y ∈ elemsC m12D then 100 else 0 :=
     fun y hy => by simp only [keyA, mem_elemsC_iff_lt y hy]
   rw [hk t ht, hk r hr]
   rw [conjC, eq22C_eq, decide_eq_true_iff] at h
   rw [eq_mul_inv_of_mul_eq h.symm]
-  simp only [ev_mul, ev_inv, Equiv.Perm.card_support_conj, conj_mem_elemsC g hg t]
+  simp only [ev_mul, ev_inv, Equiv.Perm.card_supportFinset_conj, conj_mem_elemsC g hg t]
 
 @[expose] def pickRA : List ℕ := [0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
   3, 3]

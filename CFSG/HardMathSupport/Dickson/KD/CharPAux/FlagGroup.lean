@@ -87,13 +87,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {K : Type*} [Field K]
 
 theorem toLin'_mul_eq (A B : Matrix ι ι K) :
     Matrix.toLin' A * Matrix.toLin' B = Matrix.toLin' (A * B) := by
-  rw [Matrix.toLin'_mul, Module.End.mul_eq_comp]
+  simp only [Matrix.toLin'_apply']
+  rw [Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
 
 variable (ι K) in
 @[expose] def glRep : GL ι K →* Module.End K (ι → K) where
   toFun s := Matrix.toLin' (s : Matrix ι ι K)
   map_one' := by
-    rw [Units.val_one, Matrix.toLin'_one]
+    rw [Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' a b := by
     rw [Units.val_mul, ← toLin'_mul_eq]
@@ -104,7 +105,7 @@ theorem glRep_injective : Function.Injective (glRep ι K) := fun _a _b h =>
 theorem isNilpotent_toLin' {N : Matrix ι ι K} (hN : IsNilpotent N) :
     IsNilpotent (Matrix.toLin' N) := by
   obtain ⟨m, hm⟩ := hN
-  exact ⟨m, by rw [← Matrix.toLin'_pow, hm]; exact map_zero _⟩
+  exact ⟨m, by rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hm]; exact map_zero _⟩
 
 end Mat
 

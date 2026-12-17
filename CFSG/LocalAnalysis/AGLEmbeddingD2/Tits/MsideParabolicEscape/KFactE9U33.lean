@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.KFactU
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.U33Elementary
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.U33Sylow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrSmall
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAut
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,7 +27,7 @@ theorem card_mulAut_psu33 {Y : Type} [Group Y] [Finite Y]
     (h : CFSG.Open.StatedClassicalModel Y .PSU 3 3 1) (hcard : Nat.card Y = 6048)
     (hinj : Function.Injective (MulAut.conj : Y →* MulAut Y)) :
     Nat.card (MulAut Y) = 12096 := by
-  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := exists_equiv_primeFormP_gen h
+  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_mulEquiv_primeFormP h
   obtain ⟨⟨eP⟩, -, -, hOutT, -⟩ := unitary_full_diagonal_outer_order hU3 hn3 hq
   have hOut : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Y) = 2 := by
     obtain ⟨⟨e', -⟩, -⟩ := (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism e)
@@ -33,29 +38,6 @@ theorem card_mulAut_psu33 {Y : Type} [Group Y] [Finite Y]
 end AutOrder
 
 section Helpers
-
-theorem card_centralizer_congr {G H : Type*} [Group G] [Group H] (f : G ≃* H) (a : G) :
-    Nat.card (Subgroup.centralizer ({a} : Set G)) =
-      Nat.card (Subgroup.centralizer ({f a} : Set H)) := by
-  have hmap : (Subgroup.centralizer ({a} : Set G)).map f.toMonoidHom =
-      Subgroup.centralizer ({f a} : Set H) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, hx]
-    · intro hy
-      refine ⟨f.symm y, ?_, by simp⟩
-      apply f.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
-  rw [← hmap, Subgroup.card_map_of_injective f.injective]
-
-theorem conj_map_apply {G : Type*} [Group G] (α : MulAut G) (m : G) :
-    (MulAut.conj (α m) : MulAut G) = α * MulAut.conj m * α⁻¹ := by
-  ext n
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem mem_centralizer_of_conjNormal_eq_one {X : Type*} [Group X] (N : Subgroup X) [N.Normal]
     (x : X) (h : (MulAut.conjNormal x : MulAut ↥N) = 1) :
@@ -76,7 +58,7 @@ open CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.U33
 
 theorem nilp_cube_zero {F : Type} [Field F] [Finite F] (hF : Nat.card F = 9)
     (ν : Matrix (Fin 3) (Fin 3) F) (h : (1 + ν) ^ 3 = 1) : ν ^ 3 = 0 := by
-  have := charP_three hF
+  have := charP_three_of_card_nine hF
   have h3F : ((3 : ℕ) : F) = 0 := CharP.cast_eq_zero F 3
   have h3ν : (3 : ℕ) • ν = 0 := by rw [← Nat.cast_smul_eq_nsmul F, h3F, zero_smul]
   have h3ν2 : (3 : ℕ) • ν ^ 2 = 0 := by rw [← Nat.cast_smul_eq_nsmul F, h3F, zero_smul]
@@ -181,7 +163,7 @@ theorem kFactE9U33 : KFactE9U33 := by
     obtain ⟨g, -, hg⟩ := htrans (q : X) q.2 (q₀ : X) q₀.2 hq1 hq₀1
     have hαn : (φ g) (nn q) = nn q₀ := by
       apply hinj
-      rw [conj_map_apply, hnn (q : X) q.2, hnn (q₀ : X) q₀.2, ← hg, map_mul, map_mul, map_inv]
+      rw [conj_apply_eq, hnn (q : X) q.2, hnn (q₀ : X) q₀.2, ← hg, map_mul, map_mul, map_inv]
     have c1 := card_centralizer_congr e (nn q)
     have c2 := card_centralizer_congr (φ g) (nn q)
     have c3 := card_centralizer_congr e (nn q₀)

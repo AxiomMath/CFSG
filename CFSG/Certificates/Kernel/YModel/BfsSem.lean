@@ -40,18 +40,14 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.GetElem
 
 public section
 
 namespace CFSG.KC.YModel.Bfs
 
 open CFSG.YGroups.ModelNative
-
-theorem get_push (a : Array Nat) (v : Nat) {i : Nat} (hi : i < a.size) : (a.push v)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push v) i (by simp; omega), getElem!_pos a i hi, Array.getElem_push_lt hi]
-
-theorem get_push_eq (a : Array Nat) (v : Nat) : (a.push v)[a.size]! = v := by
-  rw [getElem!_pos (a.push v) a.size (by simp), Array.getElem_push_eq]
 
 theorem get_set (a : Array Nat) (y v : Nat) {i : Nat} (hy : y < a.size) :
     (a.set! y v)[i]! = if i = y then v else a[i]! := by
@@ -172,7 +168,7 @@ theorem innerF_spec (hs : ∀ j < steps.size, ∀ x < n, (steps[j]!)[x]! < n) {c
       intro a ha
       split
       · exact get_push _ _ ‹_›
-      · rw [show a = s.2.1.size by omega, get_push_eq]
+      · rw [show a = s.2.1.size by omega, Co2R3.Snd.getPushEq]
     have hsz : (s.2.1.push y).size = s.2.1.size + 1 := by simp
     have hmem : ∀ z, Mem s.2.1 z → Mem (s.2.1.push y) z := fun z hz => hz.push y
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
@@ -218,8 +214,8 @@ theorem innerF_spec (hs : ∀ j < steps.size, ∀ x < n, (steps[j]!)[x]! < n) {c
         exact p3
       · have e : a = s.2.1.size := by omega
         subst e
-        rw [← I.par_size, get_push_eq, I.par_size, ← I.lab_size, get_push_eq, I.lab_size,
-          get_push_eq, get_push _ _ hc, hx]
+        rw [← I.par_size, Co2R3.Snd.getPushEq, I.par_size, ← I.lab_size, Co2R3.Snd.getPushEq, I.lab_size,
+          Co2R3.Snd.getPushEq, get_push _ _ hc, hx]
         exact ⟨hc, hj, rfl⟩
     · intro a ha
       rw [hsz] at ha
@@ -240,7 +236,7 @@ theorem innerF_spec (hs : ∀ j < steps.size, ∀ x < n, (steps[j]!)[x]! < n) {c
     · intro j' hj' hj's
       by_cases e : j' = j
       · subst e
-        exact ⟨s.2.1.size, by rw [hsz]; omega, by rw [get_push_eq]⟩
+        exact ⟨s.2.1.size, by rw [hsz]; omega, by rw [Co2R3.Snd.getPushEq]⟩
       · exact hmem _ (hd j' (by omega) hj's)
   · rw [ite_eq_right hnew]
     refine ⟨_, rfl, ⟨I, hc, hx, ?_⟩⟩

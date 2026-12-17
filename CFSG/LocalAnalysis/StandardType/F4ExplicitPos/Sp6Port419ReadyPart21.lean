@@ -6,7 +6,6 @@ public import CFSG.LieType.Steinberg.Classical.SpinOdd.Frame
 public import CFSG.Quasithin.Background.SmithCurtisChevAmb
 public import CFSG.RankThree.PartOne.KE6.Phi3Kernel
 public import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
-public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart20
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.Frame
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.GroupTheory
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.NormalForm
@@ -16,7 +15,6 @@ public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalPairing
 public import CFSG.LieType.Chevalley.OrdinaryRootHyperplaneGeneration
 public import CFSG.LieType.Chevalley.ParabolicRadicalNormalizer
 public import CFSG.LieType.Chevalley.ParabolicRadicalsOpposite
-public import CFSG.LieType.Universal.Spin.Roots
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
 public import CFSG.Monster.B.Geometry.CoxeterWords
@@ -43,6 +41,11 @@ public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.Module.LinearMap.End
+public import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
+public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart18
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 @[expose] public section
 
@@ -81,75 +84,6 @@ variable {D}
 variable (D) (R : Type*) [CommRing R]
 variable {D R}
 
-theorem rootOp_bracket_without117
-    (hD : D.Valid) (β : {v : Fin τ.rank → ℤ // IsRoot τ v}) :
-    ∀ γ : {v : Fin τ.rank → ℤ // IsRoot τ v}, γ.1 ≠ -β.1 →
-      (∀ h : IsRoot τ (β.1 + γ.1), ∃ N : ℤ,
-        N.natAbs = stringNorm β.1 γ.1 ∧
-          ∀ (R : Type u) [CommRing R],
-            D.rootOp R β * D.rootOp R γ - D.rootOp R γ * D.rootOp R β =
-              (N : R) • D.rootOp R ⟨β.1 + γ.1, h⟩) ∧
-        (¬IsRoot τ (β.1 + γ.1) → ∀ (R : Type u) [CommRing R],
-          D.rootOp R β * D.rootOp R γ - D.rootOp R γ * D.rootOp R β = 0) := by
-  obtain ⟨v, hv⟩ := β
-  induction hv with
-  | basis j => exact fun γ hγ => rootOp_bracket_single_without117 hD j γ hγ
-  | @reflect i v hv ih =>
-    intro γ hγ
-    set β : {v : Fin τ.rank → ℤ // IsRoot τ v} := ⟨v, hv⟩
-    set γ' := sRoot i γ with hγ'_def
-    have hγγ' : γ = sRoot i γ' := (sRoot_sRoot_without117 i γ).symm
-    have hne : γ'.1 ≠ -β.1 := by
-      intro h
-      apply hγ
-      rw [hγγ']
-      change reflect τ i γ'.1 = -reflect τ i v
-      rw [h, CFSG.Quasithin.SmithCurtis.Chev.reflect_neg']
-    obtain ⟨ih₁, ih₂⟩ := ih γ' hne
-    have hsum : reflect τ i v + γ.1 = reflect τ i (β.1 + γ'.1) := by
-      rw [reflect_add_without117, hγγ']
-      rfl
-    have hdiff : γ.1 - reflect τ i v = reflect τ i (γ'.1 - β.1) := by
-      rw [reflect_sub_without117, hγγ']
-      rfl
-    have hsβ : (⟨reflect τ i v, IsRoot.reflect i hv⟩ : {v : Fin τ.rank → ℤ // IsRoot τ v}) =
-        sRoot i β := rfl
-    have key : ∀ (R : Type u) [CommRing R],
-        D.rootOp R ⟨reflect τ i v, IsRoot.reflect i hv⟩ * D.rootOp R γ -
-            D.rootOp R γ * D.rootOp R ⟨reflect τ i v, IsRoot.reflect i hv⟩ =
-          ((D.rootSign β i * D.rootSign γ' i : ℤ) : R) •
-            ((weylElt τ R i 1 : Module.End R (RootModule τ R)) *
-              (D.rootOp R β * D.rootOp R γ' - D.rootOp R γ' * D.rootOp R β) *
-              (((weylElt τ R i 1)⁻¹ : (Module.End R (RootModule τ R))ˣ) :
-                Module.End R (RootModule τ R))) := by
-      intro R _
-      rw [hsβ, units_conj_comm_without117, rootOp_reflect_without117 hD, hγγ',
-          rootOp_reflect_without117 hD, smul_mul_smul_comm,
-        smul_mul_smul_comm, mul_comm (D.rootSign γ' i : R) (D.rootSign β i : R), ← smul_sub,
-        Int.cast_mul]
-    refine ⟨fun h => ?_, fun hnr R _ => ?_⟩
-    · have h' : IsRoot τ (β.1 + γ'.1) := by
-        rw [← isRoot_reflect_iff i, ← hsum]
-        exact h
-      obtain ⟨N, hN, hbr⟩ := ih₁ h'
-      refine ⟨D.rootSign β i * D.rootSign γ' i * D.rootSign ⟨_, h'⟩ i * N, ?_, fun R _ => ?_⟩
-      · rw [Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_mul, hN, hγγ']
-        change _ = stringNorm (reflect τ i v) (reflect τ i γ'.1)
-        rw [stringNorm_reflect_without117]
-        rcases rootSign_eq_without117 (D := D) β i with h1 | h1 <;>
-          rcases rootSign_eq_without117 (D := D) γ' i with h2 | h2 <;>
-          rcases rootSign_eq_without117 (D := D) (⟨_, h'⟩ : {v : Fin τ.rank → ℤ // IsRoot τ v}) i
-            with h3 | h3 <;> simp [h1, h2, h3, β]
-      · rw [key, hbr R, mul_smul_comm, smul_mul_assoc, rootOp_weyl_without117 hD, smul_smul,
-          smul_smul,
-          rootOp_congr_without117 (R := R) (β := ⟨reflect τ i v + γ.1, h⟩) hsum.symm]
-        push_cast
-        ring_nf
-    · have h' : ¬IsRoot τ (β.1 + γ'.1) := by
-        rw [← isRoot_reflect_iff i, ← hsum]
-        exact hnr
-      rw [key, ih₂ h' R, mul_zero, zero_mul, smul_zero]
-
 end AdjData
 
 end CFSG.LieType.Steinberg.Adjoint
@@ -161,14 +95,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped Nat
 
 variable {τ : Tag}
-
-theorem simple_smul_eq_sRoot_without117 (i : Fin τ.rank) (α : Root τ) : simple τ i • α = sRoot i
-    α :=
-  Subtype.ext (simple_smul i α.1)
-
-theorem sign_cast_eq_without117 {R : Type*} [CommRing R] {s : ℤ} (hs : s = 1 ∨ s = -1) :
-    (s : R) * (s : R) = 1 := by
-  rcases hs with rfl | rfl <;> norm_num
 
 namespace RootOperatorFamily'
 
@@ -183,18 +109,18 @@ theorem exists_D_one_eq_without117
     refine ⟨1, Or.inl rfl, fun R _ => ?_⟩
     rw [Int.cast_one, one_smul, show (⟨Pi.single j 1, IsRoot.basis j⟩ : Root τ) =
       simpleRoot τ j from rfl, F.D_simple, xCoeff_one]
-    exact (AdjData.rootOp_simple_without117 hD j).symm
+    exact (AdjData.rootOp_simple hD j).symm
   | @reflect i v hv ih =>
     obtain ⟨δ, hδ, h⟩ := ih
     refine ⟨F.sign i ⟨v, hv⟩ * δ * D.rootSign ⟨v, hv⟩ i,
-      CFSG.LieType.Steinberg.SpinOdd.sign_mul_sign_eq
-          (CFSG.LieType.Steinberg.SpinOdd.sign_mul_sign_eq (F.sign_eq i _) hδ)
-        (AdjData.rootSign_eq_without117 _ i),
+      sign_mul_sign
+          (sign_mul_sign (F.sign_eq i _) hδ)
+        (CFSG.LieType.Steinberg.Adjoint.AdjData.rootSign_eq _ i),
       fun R _ => ?_⟩
     have hs : (⟨reflect τ i v, IsRoot.reflect i hv⟩ : Root τ) = simple τ i • ⟨v, hv⟩ :=
-      (simple_smul_eq_sRoot_without117 i ⟨v, hv⟩).symm
+      (CFSG.LieType.Steinberg.Adjoint.simple_smul_eq_sRoot i ⟨v, hv⟩).symm
     rw [hs, F.D_simple_smul, pow_one, h R, mul_smul_comm, smul_mul_assoc, ← weylElt_inv,
-      AdjData.rootOp_weyl_without117 hD, smul_smul, smul_smul, simple_smul_eq_sRoot_without117]
+      AdjData.rootOp_weyl hD, smul_smul, smul_smul, CFSG.LieType.Steinberg.Adjoint.simple_smul_eq_sRoot]
     push_cast
     ring_nf
 
@@ -212,8 +138,8 @@ theorem bracket_without117
     fun a R _ => (exists_D_one_eq_without117 F hD a).choose_spec.2 R
   have hErev : ∀ a (R : Type) [CommRing R], D.rootOp R a = (delta a : R) • F.D R a 1 := by
     intro a R _
-    rw [hE a, smul_smul, sign_cast_eq_without117 (hdelta a), one_smul]
-  obtain ⟨h₁, h₂⟩ := AdjData.rootOp_bracket_without117.{0} hD β γ hγ
+    rw [hE a, smul_smul, sign_cast_eq (hdelta a), one_smul]
+  obtain ⟨h₁, h₂⟩ := AdjData.rootOp_bracket.{0} hD β γ hγ
   have key : ∀ (R : Type) [CommRing R], F.D R β 1 * F.D R γ 1 - F.D R γ 1 * F.D R β 1 =
       ((delta β * delta γ : ℤ) : R) •
         (D.rootOp R β * D.rootOp R γ - D.rootOp R γ * D.rootOp R β) := by

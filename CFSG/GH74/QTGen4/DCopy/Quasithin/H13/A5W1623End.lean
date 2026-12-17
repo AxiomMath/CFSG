@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.A5W1623End
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1623Lam
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1623c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1623d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +40,7 @@ theorem conj_eq_of_inner_F4 (h1222 : Stmt12_2_2_F4)
     rw [hHK]
     exact sup_le Subgroup.le_normalizer hT
   have hHC : S.HK K ≤ Subgroup.normalizer (C : Set G) :=
-    hR.2.1.trans (normalizer_le_normalizer_centralizer W)
+    hR.2.1.trans (normalizer_le_centralizer_normalizer W)
 
   set D := centralizerMod C (S.HK K) K with hD
   have hDH : D ≤ S.HK K := centralizerMod_le_left C (S.HK K) K
@@ -69,7 +72,7 @@ theorem conj_eq_of_inner_F4 (h1222 : Stmt12_2_2_F4)
     obtain ⟨hdH, -, hdK⟩ := mem_centralizerMod.mp hd
     rw [hHK] at hdH
     obtain ⟨k₀, hk₀, s, hs, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hT).mp hdH
-    obtain ⟨k', hk', hpow⟩ := CFSG.LieType.Chevalley.exists_mul_pow_eq_mul_pow hk₀ (hT hs) (2 ^ e)
+    obtain ⟨k', hk', hpow⟩ := mul_pow_mem_of_normalizes hk₀ (hT hs) (2 ^ e)
     have hs1 : s ^ 2 ^ e = 1 := by
       have h1 := orderOf_dvd_natCard (⟨s, hs⟩ : ↥S.Tv)
       rw [he, Subgroup.orderOf_mk] at h1
@@ -251,12 +254,12 @@ theorem false_of_lambda2_F4 (h1222 : Stmt12_2_2_F4)
   have hTvsyl : IsSylowTwoOf S.Tv (X ⊔ S.Tv) :=
     C1GN.isSylowTwoOf_of_le (S.isSylowTwoOf_Tv_F4 h1222 h517) le_sup_right
       (sup_le (hXK.trans hKG) S.Tv_le_Gv)
-  have hRT : R ≤ S.Tv := pCoreOf_two_le_of_isSylowTwoOf hTvsyl
+  have hRT : R ≤ S.Tv := F53Push.pCoreOf_le_of_sylow hTvsyl
   have hR2 : IsPGroup 2 ↥R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hXR : X ≤ Subgroup.normalizer (R : Set G) :=
     le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
 
-  have hPT : P ≤ S.Tv := pCoreOf_two_le_of_isSylowTwoOf (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hKG)
+  have hPT : P ≤ S.Tv := F53Push.pCoreOf_le_of_sylow (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hKG)
   have hP2 : IsPGroup 2 ↥P := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hPR : P ≤ R := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (hPT.trans le_sup_right) (hXTv.trans hHKN) hP2
@@ -272,14 +275,14 @@ theorem false_of_lambda2_F4 (h1222 : Stmt12_2_2_F4)
   have hCP : S.HK K ⊓ Subgroup.centralizer (W : Set G) ≤ P := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_
     · exact fun h hh => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hh, (hRed.2.1.trans (normalizer_le_normalizer_centralizer W)) hh⟩
+        ⟨Subgroup.le_normalizer hh, (hRed.2.1.trans (normalizer_le_centralizer_normalizer W)) hh⟩
     · have hT2 : IsPGroup 2 ↥S.Tv := (S.isSylowTwoOf_Tv_F4 h1222 h517).2.1
       obtain ⟨e, he⟩ := (IsPGroup.iff_card).mp hT2
       rintro ⟨c, hcH, hcW⟩
       rw [hHK] at hcH
       obtain ⟨k₀, hk₀, s, hs, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hT).mp hcH
       obtain ⟨k', hk', hpow⟩ :=
-        CFSG.LieType.Chevalley.exists_mul_pow_eq_mul_pow hk₀ (hT hs) (2 ^ e)
+        mul_pow_mem_of_normalizes hk₀ (hT hs) (2 ^ e)
       have hs1 : s ^ 2 ^ e = 1 := by
         have h1 := orderOf_dvd_natCard (⟨s, hs⟩ : ↥S.Tv)
         rw [he, Subgroup.orderOf_mk] at h1
@@ -301,7 +304,7 @@ theorem false_of_lambda2_F4 (h1222 : Stmt12_2_2_F4)
       rw [pow_add, pow_mul, hpow, h3]
 
   have hJRP : thompsonJ R ≤ P := by
-    refine GammaExtra.thompsonJ_le fun A hA => ?_
+    refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => ?_
     have hAR : A ≤ R := hA.1
     have hAN : A ≤ Subgroup.normalizer (W : Set G) :=
       (hAR.trans (hRT.trans (S.Tv_le_HK K))).trans hRed.2.1
@@ -347,13 +350,13 @@ theorem false_of_lambda2_F4 (h1222 : Stmt12_2_2_F4)
     have hext : ∀ (g h : ↥(Subgroup.normalizer (W : Set G))),
         (∀ w ∈ W, (g : G) * w * (g : G)⁻¹ = (h : G) * w * (h : G)⁻¹) →
         conjAct W g = conjAct W h := fun g h hgh =>
-      MulEquiv.ext fun w => Subtype.ext (by rw [A1b.conjAct_coe, A1b.conjAct_coe, hgh w w.2])
+      MulEquiv.ext fun w => Subtype.ext (by rw [AutOn.coe_conjAct_apply, AutOn.coe_conjAct_apply, hgh w w.2])
     have hAut : autOn A W = autOn B W := by
       apply le_antisymm
       · intro φ hφ
-        obtain ⟨s, hsA, rfl⟩ := mem_autOn_iff.mp hφ
+        obtain ⟨s, hsA, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
         obtain ⟨k, hkB, hkw⟩ := hgen s hsA
-        exact mem_autOn_iff.mpr ⟨⟨k, hBN hkB⟩, hkB, (hext _ _ hkw).symm⟩
+        exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨k, hBN hkB⟩, hkB, (hext _ _ hkw).symm⟩
       · rw [autOn, Subgroup.map_le_iff_le_comap]
         intro x hx
         have hxB : (x : G) ∈ B := Subgroup.mem_subgroupOf.mp hx
@@ -364,13 +367,13 @@ theorem false_of_lambda2_F4 (h1222 : Stmt12_2_2_F4)
           have hkN : k ∈ Subgroup.normalizer (W : Set G) :=
             hBN (Subgroup.subset_closure ⟨hkO, a, ha, hkw⟩)
           exact ⟨⟨k, hkN⟩, Subgroup.mem_comap.mpr
-            (mem_autOn_iff.mpr ⟨⟨a, hAN ha⟩, ha, hext _ _ hkw⟩), rfl⟩
+            (Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨a, hAN ha⟩, ha, hext _ _ hkw⟩), rfl⟩
         obtain ⟨y, hy, hyx⟩ := hM hxB
         rw [show y = x from Subtype.ext hyx] at hy
         exact hy
     have hidx : (B ⊓ Subgroup.centralizer (W : Set G)).relIndex B =
         (A ⊓ Subgroup.centralizer (W : Set G)).relIndex A := by
-      rw [← card_autOn_eq_relIndex hBN, ← card_autOn_eq_relIndex hAN, hAut]
+      rw [← AutOn.card_autOn_eq_relIndex hBN, ← AutOn.card_autOn_eq_relIndex hAN, hAut]
 
     have hBW : B ≤ Subgroup.centralizer (W : Set G) := by
       by_contra hBW
@@ -414,9 +417,9 @@ theorem false_of_lambda2_F4 (h1222 : Stmt12_2_2_F4)
   rw [S.pCoreOf_sup_T_eq_bot_F4 h1222 h517 h132two h132fsu h132A5 h331 h1327 h37 h39 hKG hYz.2.1 hT
     (S.not_le_centralizer_z_of_inYz hYz hT)] at hJle
 
-  obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian P
+  obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian P
   have hWA := hA₀.2.2 W hWP hRed.2.2.1
-  have hA₀J : A₀ ≤ thompsonJ R := hJ ▸ GammaExtra.le_thompsonJ hA₀
+  have hA₀J : A₀ ≤ thompsonJ R := hJ ▸ B6.le_thompsonJ hA₀
   have hA₀1 : A₀ = ⊥ := eq_bot_iff.mpr (hA₀J.trans hJle)
   rw [hA₀1, Subgroup.card_bot] at hWA
   have hz : S.z ∈ W := le_conjClosure _ _ (Subgroup.mem_zpowers _)
@@ -466,7 +469,7 @@ theorem end1367L4_of_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
     rw [← hmapU] at hu
     obtain ⟨y', hy', rfl⟩ := hu
     have hy'Y : (y' : G) ∈ Y := hTY (Subgroup.mem_subgroupOf.mp hy')
-    refine L3316.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨y, hy, rfl⟩
     have hyK : y ∈ K := hYK hy
     have htyK : t * y * t⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hT ht) y).mp hyK

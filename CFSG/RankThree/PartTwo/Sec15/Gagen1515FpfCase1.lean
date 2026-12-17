@@ -44,7 +44,7 @@ private theorem not_three_dvd_delta_normalizer (h : Ctx A c L d) {T₀ : Subgrou
     change (Subgroup.normalizer (T₀ : Set G)).map (MulAut.conj a).toMonoidHom =
       Subgroup.normalizer (T₀ : Set G)
     rw [Subgroup.map_equiv_normalizer_eq T₀ (MulAut.conj a),
-      Late.map_conj_eq_of_mem_normalizer (hANT ha)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hANT ha)]
   have hAOY : A ≤ Subgroup.normalizer (OY : Set G) :=
     hAY.trans (normalizer_le_normalizer_pPrimeCoreOf 3 Y)
   have hAO' : A ≤ Subgroup.normalizer (O' : Set G) := by
@@ -53,7 +53,7 @@ private theorem not_three_dvd_delta_normalizer (h : Ctx A c L d) {T₀ : Subgrou
     exact hAC.trans ((Subgroup.le_normalizer (H := Subgroup.centralizer (A : Set G))).trans
       (normalizer_le_normalizer_pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))))
   have hAO'Y : A ≤ Subgroup.normalizer ((O' ⊓ Y : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAO' hAY
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAO' hAY
   have hO'3 : ¬ 3 ∣ Nat.card O' :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
   have hOY3 : ¬ 3 ∣ Nat.card OY :=
@@ -117,10 +117,10 @@ theorem mem_star_of_case1 (h146 : Item146 A (lB A)) (h : Ctx A c L d) {g : G}
     change (Subgroup.normalizer (T₀ : Set G)).map (MulAut.conj a).toMonoidHom =
       Subgroup.normalizer (T₀ : Set G)
     rw [Subgroup.map_equiv_normalizer_eq T₀ (MulAut.conj a),
-      Late.map_conj_eq_of_mem_normalizer (hANT ha)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hANT ha)]
   set T₁ : Subgroup G := S ⊓ Y with hT₁
   have hT₁lt : T₀ < T₁ := CFSG.CGT.PushingUpLit.C2L.Tame.lt_inf_normalizer_of_lt hS2 hT₀Slt
-  have hT₁A : A ≤ Subgroup.normalizer (T₁ : Set G) := Late.le_normalizer_inf hAS hAY
+  have hT₁A : A ≤ Subgroup.normalizer (T₁ : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS hAY
   have hT₁Q : T₁ ∈ scriptQ A (lB A) := mem_scriptQ_of_le hSQ inf_le_left hT₁A
   have hT₁2 : IsPGroup 2 ↥T₁ := hS2.to_le inf_le_left
   have hT₁D : T₁ ≤ delta A (lB A) Y := le_delta hT₁Q inf_le_right
@@ -133,7 +133,7 @@ theorem mem_star_of_case1 (h146 : Item146 A (lB A)) (h : Ctx A c L d) {g : G}
     change (Subgroup.normalizer (T₀ : Set G)).map (MulAut.conj g).toMonoidHom =
       Subgroup.normalizer (T₀ : Set G)
     rw [Subgroup.map_equiv_normalizer_eq T₀ (MulAut.conj g),
-      Late.map_conj_eq_of_mem_normalizer hgT₀]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgT₀]
   have hgD : g ∈ Subgroup.normalizer (delta A (lB A) Y : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change (delta A (lB A) Y).map (MulAut.conj g).toMonoidHom = delta A (lB A) Y

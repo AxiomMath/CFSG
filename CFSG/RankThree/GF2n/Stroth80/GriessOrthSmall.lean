@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K159.Klein
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFourExtract
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusSixExtract
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -157,7 +158,7 @@ theorem statedOmegaPlus_six_ker_eq_bot (hGA : GriessAllModelsStatement) {f : ℕ
     (hrange : π.range = StatedOmega (StatedQuadPlus 3 K)) (hker : π.ker ≤ Subgroup.center E) :
     π.ker = ⊥ := by
   obtain ⟨π₁, hπ₁, hk₁⟩ := exists_surjective_codRestrict π hrange
-  obtain ⟨e⟩ := nonempty_statedOmega_quadPlus_three_mulEquiv (K := K) (hK ▸ two_pow_ge_four hf)
+  obtain ⟨e⟩ := nonempty_statedOmega_quadPlus_three_mulEquiv (K := K) (hK ▸ four_le_two_pow hf)
   obtain ⟨π₂, hπ₂, hk₂⟩ := exists_surjective_of_mulEquiv e π₁ hπ₁
   obtain ⟨π₃, hr₃, hk₃⟩ := exists_hom_range_eq π₂ hπ₂
   have h := statedSL_ker_card_dvd hGA (by norm_num) hf hK hE π₃ hr₃
@@ -199,7 +200,7 @@ theorem statedOmegaMinus_six_ker_eq_bot (hGA : GriessAllModelsStatement) {f : �
   have hgen : genericOrders .PSU 4 2 f = (1, 1) := by
     rw [genericOrders_psu]
     simpa using gcd_two_pow_two_pow_add_one (k := 2) (f := f) (by omega)
-  rw [card_generic_prod_exceptional, hgen, exceptionalOrders_psu_eq_one hf, hk₂, hk₁] at h
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hgen, exceptionalOrders_psu_eq_one hf, hk₂, hk₁] at h
   have h1 : Nat.card π.ker ∣ 1 * 1 * (1 * 1) := (Dvd.intro _ rfl).trans h
   exact Subgroup.card_eq_one.mp (Nat.dvd_one.mp h1)
 

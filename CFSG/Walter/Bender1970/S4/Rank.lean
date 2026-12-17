@@ -4,6 +4,8 @@ public import CFSG.Walter.Bender1970.S4.RankTools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.QCoreConjugate
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Walter.Bender1970.S4.FStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +52,7 @@ theorem false_of_isKleinFour
     False := by
   have htQ := hG.qCoreOf_le_centralizer_of_mem_benderM ht hH hp hp2
   have hVQ : Subgroup.zpowers v ≤ qCoreOf H p := Subgroup.zpowers_le.mpr hvQ
-  have hCV := centralizer_zpowers_eq' v
+  have hCV := centralizer_zpowers_om v
   have habc : Bender39Conditions t H T (Subgroup.zpowers v) p := by
     refine Or.inr (Or.inr ⟨?_, by rw [hCV]; exact hvC, W, hWT, hW, hWC⟩)
     rw [hCV, Subgroup.mem_centralizer_singleton_iff]
@@ -103,7 +105,7 @@ theorem rank_qCoreOf_le_two
     have : Nontrivial P := Nontrivial.of_not_isCyclic hPcyc
     exact (Subgroup.nontrivial_iff_ne_bot P).mp this
   have hHN : H ≤ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hTP : (T : Subgroup G) ≤ Subgroup.normalizer (P : Set G) := hTH.trans (hHN.trans hPN)
   have hPodd : Odd (Nat.card P) := by
     obtain ⟨k, hk⟩ := hPp.exists_card_eq
@@ -118,7 +120,7 @@ theorem rank_qCoreOf_le_two
   have hAT : A ≤ T := omegaOneOfComm_le _ hcommT
   have hZPN : (T : Subgroup G) ≤
       Subgroup.normalizer ((P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (hTP hx) (Bender35.mem_normalizer_centralizer (hTP hx))
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTP hx) (mem_normalizer_centralizer_of_mem_normalizer (hTP hx))
   have hZPodd : Odd (Nat.card (P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G)) :=
     Odd.of_dvd_nat hPodd (Subgroup.card_dvd_of_le inf_le_left)
   have hZP1 : P ⊓ Subgroup.centralizer (P : Set G) ≠ ⊥ :=
@@ -155,10 +157,10 @@ theorem rank_qCoreOf_le_two
   set V₂ := Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂ with hV₂def
   have h12 : Subgroup.zpowers v₁ ≤
       Subgroup.centralizer ((Subgroup.zpowers v₂ : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq', Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
     exact ((Subgroup.mem_centralizer_iff.mp hv₁Z) v₂ hv₂P).symm
   have hV₂el : CFSG.Open.IsElemAbelian p V₂ :=
-    isElemAbelian_sup (isElemAbelian_zpowers hv₁p) (isElemAbelian_zpowers hv₂p) h12
+    isElemAbelian_sup (Quasithin.He15.isElemAbelian_zpowers hv₁p) (Quasithin.He15.isElemAbelian_zpowers hv₂p) h12
   have hdisj : Disjoint (Subgroup.zpowers v₁) (Subgroup.zpowers v₂) := by
     rw [disjoint_iff]
     set I := Subgroup.zpowers v₁ ⊓ Subgroup.zpowers v₂ with hI
@@ -180,7 +182,7 @@ theorem rank_qCoreOf_le_two
   have hV₂card : Nat.card V₂ = p ^ 2 := by
     rw [hV₂def, card_sup_eq_mul_of_disjoint_of_le_normalizer _ _
       (le_trans (by
-        rw [centralizer_zpowers_eq', Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+        rw [centralizer_zpowers_om, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
         exact (Subgroup.mem_centralizer_iff.mp hv₁Z) v₂ hv₂P)
         (Subgroup.centralizer_le_normalizer _)) hdisj,
       Nat.card_zpowers, Nat.card_zpowers, hv₁o, hv₂o, pow_two]
@@ -302,17 +304,17 @@ theorem rank_qCoreOf_le_two
       exact (Nat.coprime_primes hp Nat.prime_two).mpr hp2
     have hv₁p' : IsPGroup p (Subgroup.zpowers v₁) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hv₁o, pow_one])
-    have hMN := le_normalizer_of_isNormalIn (qCoreOf_normal_in M p)
+    have hMN := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M p)
     have hT1 := bender1970_1_1_thompson p hp (Subgroup.zpowers v₁) (Subgroup.zpowers t)
       (qCoreOf M p) hv₁p' (qCoreOf_isPGroup M p) (Bender35.pResidualOf_zpowers_eq hp hcopp)
       (Subgroup.zpowers_le.mpr (hMN hv₁M)) (Subgroup.zpowers_le.mpr (hMN htM))
       (by
-        rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq',
+        rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om,
           Subgroup.zpowers_le]
         exact htQ (hPQ hv₁P))
       (by
-        rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq',
-          centralizer_zpowers_eq']
+        rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om,
+          centralizer_zpowers_om]
         intro x hx
         exact hHC (hPC v₁ hv₁P hv₁1 hx.2))
     intro x hx
@@ -343,7 +345,7 @@ theorem rank_qCoreOf_le_two
       calc n * t * n⁻¹ * (n * v * n⁻¹) = n * (t * v) * n⁻¹ := by group
         _ = n * (v * t) * n⁻¹ := by rw [htv]
         _ = n * v * n⁻¹ * (n * t * n⁻¹) := by group
-    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_conj_centralizer_singleton, hMeq]
+    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_centralizer_conj, hMeq]
       exact Subgroup.map_mono (hV₂C v hv hv1')
   have hQM1 : qCoreOf M p ≠ ⊥ := fun h => hV'1 (le_bot_iff.mp (h ▸ hV'Q))
   have hπM := two_le_card_primes_of_benderM hG ht hH hs hM hp hp2 hπ hQM1
@@ -363,7 +365,7 @@ theorem le_qCoreOf_of_le_fittingSubgroupOf {H E : Subgroup G} {q : ℕ} (hq : q.
   have hk' : x' ^ q ^ k = 1 := Subtype.ext (by
     have := congrArg Subtype.val hk
     simpa using this)
-  exact ⟨x', mem_pCore_of_mem_normal_nilpotent hq CFSG.fittingSubgroup_normal
+  exact ⟨x', Quasithin.He16.mem_pCore_of_mem_normal_nilpotent hq CFSG.fittingSubgroup_normal
     CFSG.fittingSubgroup_nilpotent hx'F hk', rfl⟩
 
 theorem bender1970_4_2

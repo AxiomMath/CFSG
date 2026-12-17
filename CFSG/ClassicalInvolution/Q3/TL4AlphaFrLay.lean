@@ -158,7 +158,7 @@ theorem exists_conj_of_not_dConnected (h4 : Thm4RBelow r n) (hL : TightLargeHypR
     intro P Q hP hQ hPQ
     have hc := h4 _ hn _ hT P (coreLinkFam_subset hL hP) Q (coreLinkFam_subset hL hQ) hPQ
     have hne : Q ≠ P := fun e => hPQ ⟨1, by rw [conjSub_one, e]⟩
-    exact Or.inl (mem_omegaNbr_of_commutes hQ hne hc)
+    exact Or.inl (C25J.mem_omegaNbr_of_commutes' hQ hne hc)
   have hsymm : ∀ {P Q : Subgroup (SecQuot (CoreAssembly.conjClass (tightCore Rd)) z)},
       (∃ g, conjSub g P = Q) → ∃ g, conjSub g Q = P := by
     rintro P Q ⟨g, rfl⟩

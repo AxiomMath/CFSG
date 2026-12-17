@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -9,12 +12,6 @@ namespace CFSG.Quasithin.Stroth.G5
 open Subgroup CFSG.Quasithin.OperatorJH
 
 variable {G : Type} [Group G] {n : ℕ}
-
-private theorem two_pow_eq_one (n : ℕ) : (2 : ZMod (2 ^ n - 1)) ^ n = 1 := by
-  have h : ((2 ^ n : ℕ) : ZMod (2 ^ n - 1)) = ((1 : ℕ) : ZMod (2 ^ n - 1)) :=
-    (ZMod.natCast_eq_natCast_iff _ _ _).2
-      ((Nat.modEq_iff_dvd' Nat.one_le_two_pow).2 dvd_rfl).symm
-  simpa using h
 
 private theorem two_pow_inj {s t : ℕ} (hs : s < n) (ht : t < n)
     (h : (2 : ZMod (2 ^ n - 1)) ^ s = 2 ^ t) : s = t := by
@@ -57,7 +54,7 @@ private theorem isPeriodicPt_frobStep_iff (e : ℕ) (φ : Coord n) :
 
 private theorem isPeriodicPt_frobStep_self (φ : Coord n) :
     Function.IsPeriodicPt (frobStep n) n φ := by
-  rw [isPeriodicPt_frobStep_iff, two_pow_eq_one, one_mul, one_mul]
+  rw [isPeriodicPt_frobStep_iff, two_pow_one, one_mul, one_mul]
   exact ⟨rfl, rfl⟩
 
 private theorem card_cls_eq_minimalPeriod (hn : n ≠ 0) (φ : Coord n) :
@@ -122,13 +119,6 @@ private theorem pow_two_pow_eq_iff (hn : n ≠ 0) (hζ : orderOf ζ = 2 ^ n - 1)
   rw [pow_val_pow_two_pow hn hζ, pow_val_eq_pow_val_iff hn hζ]
 
 end Zeta
-
-private theorem two_pow_mod (n j : ℕ) :
-    (2 : ZMod (2 ^ n - 1)) ^ (j % n) = 2 ^ j := by
-  calc (2 : ZMod (2 ^ n - 1)) ^ (j % n)
-      = (2 ^ n) ^ (j / n) * 2 ^ (j % n) := by rw [two_pow_eq_one, one_pow, one_mul]
-    _ = 2 ^ (n * (j / n) + j % n) := by rw [pow_add, pow_mul]
-    _ = 2 ^ j := by rw [Nat.div_add_mod]
 
 section Embedding
 
@@ -218,8 +208,8 @@ private theorem IsChiEmb.setOf_eq_range_aeval [Finite G] {s₀ : G}
       Set.range (MvPolynomial.aeval ![ζ ^ φ.1.val, ζ ^ φ.2.val] :
         MvPolynomial (Fin 2) (ZMod 2) →ₐ[ZMod 2] GaloisField 2 n) := by
   obtain ⟨hCS, -, -, hYS, hsimple⟩ := hY
-  have hS₁ : d₁ ∈ normalizer (S : Set G) := hYS (mem_sup_left (mem_zpowers d₁))
-  have hS₂ : d₂ ∈ normalizer (S : Set G) := hYS (mem_sup_right (mem_zpowers d₂))
+  have hS₁ : d₁ ∈ normalizer (S : Set G) := hYS (Subgroup.mem_sup_left (mem_zpowers d₁))
+  have hS₂ : d₂ ∈ normalizer (S : Set G) := hYS (Subgroup.mem_sup_right (mem_zpowers d₂))
   have hv : β s₀ ≠ 0 := fun h0 => hs₀C ((h.eq_zero_iff s₀ hs₀S).1 h0)
   obtain ⟨a, ha⟩ : ∃ a : GaloisField 2 n, a = ζ ^ φ.1.val := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b : GaloisField 2 n, b = ζ ^ φ.2.val := ⟨_, rfl⟩
@@ -248,18 +238,18 @@ private theorem IsChiEmb.setOf_eq_range_aeval [Finite G] {s₀ : G}
   have hCJ : C ≤ J := fun s hs => (hJ s).2 ⟨hCS.le hs, 0, by
     rw [(h.eq_zero_iff s (hCS.le hs)).2 hs, map_zero, zero_mul]⟩
   have hJS : J ≤ S := fun s hs => ((hJ s).1 hs).1
-  have hSJ : S ≤ normalizer (J : Set G) := fun s hs => mem_normalizer_of_conj_mem_of fun j hj => by
+  have hSJ : S ≤ normalizer (J : Set G) := fun s hs => mem_normalizer_of_forall_conj_mem fun j hj => by
     obtain ⟨hjS, P, hP⟩ := (hJ j).1 hj
     refine (hJ _).2 ⟨S.mul_mem (S.mul_mem hs hjS) (S.inv_mem hs), P, ?_⟩
     rw [h.map_mul (s * j) (S.mul_mem hs hjS) s⁻¹ (S.inv_mem hs), h.map_mul s hs j hjS,
       h.beta_inv hs, hP]
     ring
-  have hd₁ : d₁ ∈ normalizer (J : Set G) := mem_normalizer_of_conj_mem_of fun j hj => by
+  have hd₁ : d₁ ∈ normalizer (J : Set G) := mem_normalizer_of_forall_conj_mem fun j hj => by
     obtain ⟨hjS, P, hP⟩ := (hJ j).1 hj
     refine (hJ _).2 ⟨(mem_normalizer_iff.1 hS₁ j).1 hjS, P * MvPolynomial.X 0, ?_⟩
     rw [hc₁ j hjS, hP, _root_.map_mul, hf₁]
     ring
-  have hd₂ : d₂ ∈ normalizer (J : Set G) := mem_normalizer_of_conj_mem_of fun j hj => by
+  have hd₂ : d₂ ∈ normalizer (J : Set G) := mem_normalizer_of_forall_conj_mem fun j hj => by
     obtain ⟨hjS, P, hP⟩ := (hJ j).1 hj
     refine (hJ _).2 ⟨(mem_normalizer_iff.1 hS₂ j).1 hjS, P * MvPolynomial.X 1, ?_⟩
     rw [hc₂ j hjS, hP, _root_.map_mul, hf₂]
@@ -369,7 +359,7 @@ theorem IsChiEmb.chiLab_subset_cls {ζ : GaloisField 2 n} {d₁ d₂ : G} {C S :
     (hS₂ : d₂ ∈ normalizer (S : Set G)) (hCS : ¬ S ≤ C) :
     chiLab ζ d₁ d₂ C S ⊆ (cls φ : Set (Coord n)) := by
   rintro φ' ⟨β', h'⟩
-  obtain ⟨s₀, hs₀S, hs₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hCS
+  obtain ⟨s₀, hs₀S, hs₀C⟩ := not_le_iff_exists_mem_notMem.1 hCS
   have hv' : β' s₀ ≠ 0 := fun h0 => hs₀C ((h'.eq_zero_iff s₀ hs₀S).1 h0)
   have hζ0 : ζ ≠ 0 := ζ_ne_zero hn hζ
   have T : ∀ P : MvPolynomial (Fin 2) (ZMod 2),
@@ -386,8 +376,8 @@ theorem IsChiEmb.chiLab_subset_cls {ζ : GaloisField 2 n} {d₁ d₂ : G} {C S :
   refine Finset.mem_coe.2 (Finset.mem_image.2
     ⟨j % n, Finset.mem_range.2 (Nat.mod_lt _ (Nat.pos_of_ne_zero hn)), ?_⟩)
   ext
-  · simp [two_pow_mod, hj₁]
-  · simp [two_pow_mod, hj₂]
+  · simp [KC.KStep.LawAux.two_pow_mod, hj₁]
+  · simp [KC.KStep.LawAux.two_pow_mod, hj₂]
 
 private theorem pow_two_pow_eq_of_mem_range {a b : GaloisField 2 n} {e : ℕ}
     (ha : a ^ 2 ^ e = a) (hb : b ^ 2 ^ e = b) {y : GaloisField 2 n}
@@ -464,7 +454,7 @@ theorem IsChiEmb.relIndex_eq [Finite G] {ζ : GaloisField 2 n} {d₁ d₂ : G} {
     {φ : Coord n} {β : G → GaloisField 2 n} (h : IsChiEmb ζ d₁ d₂ C S φ β) (hn : n ≠ 0)
     (hζ : orderOf ζ = 2 ^ n - 1) (hY : IsYSimple (zpowers d₁ ⊔ zpowers d₂) C S) :
     C.relIndex S = 2 ^ (cls φ).card := by
-  obtain ⟨s₀, hs₀S, hs₀C⟩ := _root_.IsConcreteLE.exists_of_lt hY.1
+  obtain ⟨s₀, hs₀S, hs₀C⟩ := _root_.exists_mem_notMem_of_lt hY.1
   have hv : β s₀ ≠ 0 := fun h0 => hs₀C ((h.eq_zero_iff s₀ hs₀S).1 h0)
   rw [h.relIndex_eq_ncard hv, h.setOf_eq_range_aeval hY hs₀S hs₀C, card_cls_eq_minimalPeriod hn φ]
   have hper := Function.isPeriodicPt_minimalPeriod (frobStep n) φ

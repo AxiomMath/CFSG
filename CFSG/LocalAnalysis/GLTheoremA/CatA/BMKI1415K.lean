@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteB
 public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteM
 public import CFSG.HardMathSupport.Dickson.BMRows.M11Row
 public import CFSG.HardMathSupport.Dickson.BMRows.M13AOrder
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -41,7 +42,7 @@ theorem i1415SporSK_holds
     : I1415SporSK := by
   intro S _ _ s he hB hM p hp hp2 β hβ hβ1 J hJ m hm hA
   exact (i1415Row_of_K CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds s p hB hM) S he hp hp2 β hβ hβ1 J hJ m hm hA
 

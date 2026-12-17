@@ -85,7 +85,7 @@ theorem str83G4_s1_eq_one_of_trivial
   obtain ⟨e, ρ, φ, hcompat, hφnat⟩ := hdata
   have hmemZg : ∀ y ∈ Z2 L1 L2 S, g⁻¹ * y * g⁻¹⁻¹ ∈ CFSG.conjugate (Z2 L1 L2 S) g := by
     intro y hy
-    rw [CFSG.mem_conjugate_iff]
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     have e : g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y := by group
     rw [e]
     exact hy

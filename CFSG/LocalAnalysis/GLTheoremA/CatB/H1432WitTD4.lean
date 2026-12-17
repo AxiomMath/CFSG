@@ -28,7 +28,7 @@ theorem hasTwoLocalWitness_of_mulEquiv_exists {S T : Type} [Group S] [Group T] [
         ≤ (Subgroup.normalizer (V : Set T)).map e.symm.toMonoidHom := Subgroup.map_mono hE
       _ = Subgroup.normalizer ((V.map e.symm.toMonoidHom : Subgroup S) : Set S) :=
           Subgroup.map_equiv_normalizer_eq V e.symm
-  · exact CFSG.LocalAnalysis.GLTheoremA.H1420.WitD4.isElemAbelian_map_inj _ hEab
+  · exact StandardType.ggK1Sa_isElemAbelian_map _ hEab
   · rw [Subgroup.card_map_of_injective e.symm.injective]; exact hEc
 
 theorem i1432WitTD4_of_residual

@@ -57,20 +57,6 @@ theorem card_le_of_isSylowOf [Finite X] {P L R : Subgroup X} (hP : IsSylowOf 2 P
   rw [← rightConjugate_card R c]
   exact Subgroup.card_le_of_le hle
 
-theorem rightConjugate_normalizer (A : Subgroup X) (g : X) :
-    rightConjugate (Subgroup.normalizer (A : Set X)) g =
-      Subgroup.normalizer (rightConjugate A g : Set X) := by
-  refine le_antisymm (Subgroup.le_normalizer_map _) fun x hx => ?_
-  rw [mem_rightConjugate_iff, Subgroup.mem_normalizer_iff]
-  rw [Subgroup.mem_normalizer_iff] at hx
-  intro a
-  have h := hx (g⁻¹ * a * g)
-  rw [mem_rightConjugate_iff, mem_rightConjugate_iff] at h
-  have h1 : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-  have h2 : g * (x * (g⁻¹ * a * g) * x⁻¹) * g⁻¹ = g * x * g⁻¹ * a * (g * x * g⁻¹)⁻¹ := by group
-  rw [h1, h2] at h
-  exact h
-
 theorem rightConjugate_centralizer (A : Subgroup X) (g : X) :
     rightConjugate (Subgroup.centralizer (A : Set X)) g =
       Subgroup.centralizer (rightConjugate A g : Set X) := by
@@ -89,18 +75,6 @@ theorem rightConjugate_centralizer (A : Subgroup X) (g : X) :
     calc a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [h]
       _ = g * x * g⁻¹ * a := by group
-
-theorem normalizer_le_normalizer_centralizer (A : Subgroup X) :
-    Subgroup.normalizer (A : Set X) ≤
-      Subgroup.normalizer (Subgroup.centralizer (A : Set X) : Set X) := by
-  intro y hy
-  rw [← rightConjugate_eq_self_iff, rightConjugate_centralizer,
-    (rightConjugate_eq_self_iff A y).mpr hy]
-
-theorem isMulCommutative_of_le {A B : Subgroup X} (hAB : A ≤ B) (hB : IsMulCommutative B) :
-    IsMulCommutative A := by
-  rw [← Subgroup.le_centralizer_iff_isMulCommutative] at hB ⊢
-  exact hAB.trans (hB.trans (Subgroup.centralizer_le hAB))
 
 theorem isMulCommutative_rightConjugate {A : Subgroup X} (hA : IsMulCommutative A) (g : X) :
     IsMulCommutative (rightConjugate A g) := by
@@ -158,3 +132,30 @@ theorem mem_omegaOne_iff {P : Subgroup X} (hP : IsMulCommutative P) {x : X} :
   | inv y _ hy => exact ⟨P.inv_mem hy.1, by rw [inv_pow, hy.2, inv_one]⟩
 
 end CFSG.ComponentClassification.AschbacherTheorem3
+
+end
+
+namespace CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal.Nine
+open CFSG.ABGLocalTools
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal.Nine
+
+namespace CFSG.ComponentClassification.AschbacherTheorem5.DeltaGlobal
+open CFSG.ABGLocalTools
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal.Nine.exists_invariant_sylow_le {K T P : Subgroup G} (hT : IsPGroup 2 T)
+    (hTK : T ≤ Subgroup.normalizer (K : Set G)) (hP : IsPGroup 2 P) (hPK : P ≤ K)
+    (hTP : T ≤ Subgroup.normalizer (P : Set G)) :
+    ∃ S : Subgroup G, IsSylowOf 2 S K ∧ P ≤ S ∧ T ≤ Subgroup.normalizer (S : Set G) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h2 : IsPGroup 2 (P ⊔ T : Subgroup G) := IsPGroup.to_sup_of_normal_left' hP hT hTP
+  obtain ⟨Q, hQ, hle⟩ := AschbacherTheorem3.exists_isSylowOf_le h2
+    (sup_le_sup_right hPK T : P ⊔ T ≤ K ⊔ T)
+  refine ⟨Q ⊓ K, hQ.inf_of_le_normalizer le_sup_left (sup_le Subgroup.le_normalizer hTK),
+    le_inf (le_sup_left.trans hle) hPK, fun t ht => ?_⟩
+  exact Subgroup.inf_normalizer_le_normalizer_inf
+    ⟨Subgroup.le_normalizer (hle (Subgroup.mem_sup_right ht)), hTK ht⟩
+
+end CFSG.ComponentClassification.AschbacherTheorem5.DeltaGlobal

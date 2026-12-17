@@ -63,7 +63,7 @@ theorem s16h_hyp154_of_pgroup_e3 (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.
       have hU₂ := s16h_condU2_of_central_derived D S.hSig S.h61 S.h63 S.h77 S.h869 S.h111
         S.h112 S.hThin S.hCyc S.h127 hσ h hc (by norm_num) (by norm_num) hBL hB1 hBe hBc hBd
       have hodd : Odd (Nat.card ↥(lBar V₀ V hV L)) := by
-        rw [s16h_dc_card_of_elem hE]; norm_num
+        rw [He16.card_isElemAbelianOfRank hE]; norm_num
       exact s16h_hyp154_of_central_e3 D S hσ h hδ hs hU₂ h3
         (Or.inr (Or.inr ⟨hE, hrk8, hx6⟩)) hodd
   · exact absurd (hcyc.2.symm ▸ (by norm_num : Nat.Prime 7)) hnp
@@ -96,13 +96,13 @@ theorem s16h_hyp154_of_pgroup_e3 (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.
         have hU₂ := s16h_condU2_of_central_derived D S.hSig S.h61 S.h63 S.h77 S.h869 S.h111
           S.h112 S.hThin S.hCyc S.h127 hσ h hc (by norm_num) (by norm_num) hBL hB1 hBe hBc hBd
         have hodd : Odd (Nat.card ↥(lBar V₀ V hV L)) := by
-          rw [s16h_dc_card_of_elem hE32]; norm_num
+          rw [He16.card_isElemAbelianOfRank hE32]; norm_num
         exact s16h_hyp154_of_central_e3 D S hσ h hδ hs hU₂ h3
           (Or.inr (Or.inl ⟨hE32, hrk6⟩)) hodd
     ·
       have hp2 : p ≠ 2 := by
         rcases hpm with ⟨hp3, -⟩ | ⟨hp7, -⟩ <;> omega
-      have hd := s16h_bl_le_commutator_of_deltaSym (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      have hd := s16h_bl_le_commutator_of_deltaSym (s15_LP_vtil_sq_eq_one V₀ V hV)
         hW ht2 htr hp hp2 hpm hr2 h32 hLM hE hLt hD
       have hLe := s16h_bl_isElemAbelian hE
       have hr := hr2.trans (s16h_bl_le_pRank hp.one_lt hE)

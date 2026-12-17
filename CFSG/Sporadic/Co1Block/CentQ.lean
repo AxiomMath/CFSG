@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1Block.Cent
 public import CFSG.Sporadic.Co1Block.Tools
+import CFSG.Mathlib.Data.Array
 
 public noncomputable section
 
@@ -40,17 +41,11 @@ theorem qCheck_parts
 @[expose] def QRep (Qg : List Native.Rows) (qgs : ℕ → GL24) : Prop :=
   ∀ l < Qg.length, MRep (Qg.getD l CFSG.Sporadic.Co1Schreier.Native.one) (qgs l)
 
-theorem rowsMatrix_getElem!_toArray {L : List Native.Rows} {l : ℕ} (hl : l < L.length) :
-    rowsMatrix 24 L.toArray[l]! =
-      rowsMatrix 24 (L.getD l CFSG.Sporadic.Co1Schreier.Native.one) := by
-  rw [getElem!_pos L.toArray l (by simpa using hl), List.getElem_toArray,
-    List.getD_eq_getElem _ _ hl]
-
 theorem qRep_arr (hQ : QRep Qg qgs) :
     ∀ l < Qg.toArray.size, valHom (qgs l) = rowsMatrix 24 Qg.toArray[l]! := by
   intro l hl
   have hl' : l < Qg.length := by simpa using hl
-  rw [rowsMatrix_getElem!_toArray hl']
+  rw [HardMathSupport.Dickson.I271.TabCo1.rowsMatrix_toArray_getElem! hl']
   exact (hQ l hl').symm
 
 theorem qSub_eq : qSub qgs Qg.length = Subgroup.closure (qgs '' {l | l < Qg.toArray.size}) := by
@@ -145,11 +140,6 @@ theorem brayE_conj_mem_Q (ht : MRep tR t)
       conj_mem_qSub_of_gens (bray_conj_mem_Q ht hc hQ h g hg) q hq
   intro g hg q hq
   exact (Subgroup.mem_normalizer_iff.1 (hle hg) q).1 hq
-
-theorem getElem!_toArray_map {α β : Type*} [Inhabited β] (f : α → β) (js : List α) {l : ℕ}
-    (hl : l < js.length) : (js.map f).toArray[l]! = f js[l] := by
-  rw [getElem!_pos _ l (by simpa using hl)]
-  simp
 
 theorem conjLevel_parts {S : List Native.Rows} {i : ℕ}
     (h : Native.conjLevelOK S roots gens sizes i = true) :

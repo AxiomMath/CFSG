@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7F25M1
 public import CFSG.ClassicalInvolution.Asc77.AscT7ERNoFour
 public import CFSG.ClassicalInvolution.Asc77.AscT7ERConj
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRQuat
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 theorem mem_of_isSylow2In (hΩ : HypOmegaMod Ω) {K R : Subgroup G} {z : G}
     (hK : K ∈ Ω) (hR : IsSylow2In R K) (hz : IsUniqueInvolution K z) : z ∈ R := by
   obtain ⟨x, hx, o⟩ := P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hK hR)
-  rw [← T7A.sq_eq_of_orderOf_four hz (hR.1 hx) o]
+  rw [← Uniform.U4.mul_self_eq_of_orderOf_four hz (hR.1 hx) o]
   exact R.mul_mem hx hx
 theorem exists_normal_zpowers_order_four (hΩ : HypOmegaMod Ω) {K R : Subgroup G}
     {z : G} (hK : K ∈ Ω) (hR : IsSylow2In R K) (hz : IsUniqueInvolution K z) :
@@ -245,7 +246,7 @@ theorem not_commute_of_orderOf_four (hs : Hyp23Setting Ω K K' z) {W₀ : Subgro
   have hΩ : HypOmegaMod Ω := hst.hyp
   have hK : K ∈ Ω := hst.mem
   obtain ⟨tJ, htJ⟩ := hΩ.exists_uniqueInvolution hJ
-  have hxx : x * x = tJ := T7A.sq_eq_of_orderOf_four htJ hx hx4
+  have hxx : x * x = tJ := Uniform.U4.mul_self_eq_of_orderOf_four htJ hx hx4
   have hxC : x ∈ J ⊓ Subgroup.centralizer ({z} : Set G) :=
     ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr hxz.symm⟩
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) := by
@@ -494,7 +495,7 @@ theorem exists_notNormalizing_conj (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) 
       rwa [hg] at this
     have hsN : t * ω ∈ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) :=
       mem_normalizer_iff_conjSub_eq.mpr hN
-    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (isPGroup_zpowers_of_sq hs2)
+    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (isPGroup_zpowers_of_mul_self hs2)
       (Subgroup.zpowers_le.mpr hsN)
     have hRtmem : Rt ∈ RSet Ω := mem_RSet_of_isSylow2In hJt hRtsyl
     have hRtq : IsQuatSub Rt := hΩ.isQuatSub_of_mem_RSet hRtmem

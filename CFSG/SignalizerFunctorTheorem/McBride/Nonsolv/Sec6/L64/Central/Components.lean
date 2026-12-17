@@ -13,18 +13,6 @@ open CFSG.SignalizerFunctorTheorem.Nonsolvable
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_map_conj (J : Subgroup G) (x y : G) :
-    (J.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom =
-      J.map (MulAut.conj (x * y)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [mul_assoc]
-
-theorem map_conj_one (J : Subgroup G) : J.map (MulAut.conj (1 : G)).toMonoidHom = J := by
-  ext x
-  simp
-
 theorem commutator_eq_self_of_mem_simpleComponents {K J : Subgroup G}
     (hJ : J ∈ simpleComponents K) : ⁅J, J⁆ = J := by
   have := hJ.2.2.1

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2BlockInr
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Pk
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.SL23
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,25 +25,6 @@ theorem oddCore_sl2f3 : oddCore SL2F3 = ⊥ := by
 
 theorem isSL23Mod_sl2f3 : IsSL23Mod SL2F3 :=
   ⟨(QuotientGroup.quotientMulEquivOfEq oddCore_sl2f3).trans QuotientGroup.quotientBot⟩
-
-theorem isSubnormal_subgroupOf_of_two_step {A : Type*} [Group A] {H L C : Subgroup A}
-    (hHL : H ≤ L) (hH : ∀ h ∈ H, ∀ l ∈ L, l * h * l⁻¹ ∈ H)
-    (hL : ∀ l ∈ L, ∀ c ∈ C, c * l * c⁻¹ ∈ L) : (H.subgroupOf C).IsSubnormal := by
-  have hLn : (L.subgroupOf C).Normal := by
-    constructor
-    intro l hl c
-    rw [Subgroup.mem_subgroupOf] at hl ⊢
-    exact hL _ hl _ c.2
-  refine Subgroup.IsSubnormal.step _ (L.subgroupOf C) ?_ hLn.isSubnormal ?_
-  · intro x hx
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hHL hx
-  · constructor
-    intro h hh g
-    have hh' : ((h : ↥C) : A) ∈ H := Subgroup.mem_subgroupOf.mp (Subgroup.mem_subgroupOf.mp hh)
-    have hg : ((g : ↥C) : A) ∈ L := Subgroup.mem_subgroupOf.mp g.2
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact hH _ hh' _ hg
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
@@ -74,7 +56,7 @@ theorem sl23PocketIn_of_block (hQ : Q.Nondegenerate) (z : omegaGroup hQ)
     rw [← hbx]
     exact hc
   · have hR := nondegenerate_restrict_commSp hQ hs
-    refine isSubnormal_subgroupOf_of_two_step
+    refine s888_isSubnormal_subgroupOf_of_two_step
       (L := ((omegaGroup hR).map (blockInr hs)).subgroupOf (omegaGroup hQ)) ?_ ?_ ?_
     · intro x hx
       rw [Subgroup.mem_subgroupOf] at hx ⊢

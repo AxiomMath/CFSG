@@ -29,7 +29,7 @@ theorem spec_2 : TabSpec T2 (tT 2) (tD 2) :=
 theorem spec_6 : TabSpec T6 (tT 6) (tD 6) :=
   tab_spec e_ok.2.2 pe_ok.2.2 pp_6 bt_6 c3tl_6 c3tld_6 ta_6 td_6
 
-theorem count_1 : Rep4371.Native.CosetEnum.countSq (tT 1) (tD 1) (wP 1) = 69632 := by
+public theorem count_1 : Rep4371.Native.CosetEnum.countSq (tT 1) (tD 1) (wP 1) = 69632 := by
   rw [countSq_eq_keys spec_1, w_ok.1,
     keys_sum_eq (v := fun k => [20480, 0, 16384, 0, 16384, 0, 16384, 0].getD k 0) sort_1
       (c3Blocks_all blk_1_0 blk_1_1) fun k hk => by
@@ -37,7 +37,7 @@ theorem count_1 : Rep4371.Native.CosetEnum.countSq (tT 1) (tD 1) (wP 1) = 69632 
         exacts [part_1_0, part_1_1, part_1_2, part_1_3, part_1_4, part_1_5, part_1_6, part_1_7]]
   simp [Finset.sum_range_succ]
 
-theorem count_2 : Rep4371.Native.CosetEnum.countSq (tT 2) (tD 2) (wP 2) = 8192 := by
+public theorem count_2 : Rep4371.Native.CosetEnum.countSq (tT 2) (tD 2) (wP 2) = 8192 := by
   rw [countSq_eq_keys spec_2, w_ok.2.1,
     keys_sum_eq (v := fun k => [4096, 4096, 0, 0, 0, 0, 0, 0].getD k 0) sort_2
       (c3Blocks_all blk_2_0 blk_2_1) fun k hk => by
@@ -45,7 +45,7 @@ theorem count_2 : Rep4371.Native.CosetEnum.countSq (tT 2) (tD 2) (wP 2) = 8192 :
         exacts [part_2_0, part_2_1, part_2_2, part_2_3, part_2_4, part_2_5, part_2_6, part_2_7]]
   simp [Finset.sum_range_succ]
 
-theorem count_6 : Rep4371.Native.CosetEnum.countSq (tT 6) (tD 6) (wP 6) = 0 := by
+public theorem count_6 : Rep4371.Native.CosetEnum.countSq (tT 6) (tD 6) (wP 6) = 0 := by
   rw [countSq_eq_keys spec_6, w_ok.2.2,
     keys_sum_eq (v := fun _ => 0) sort_6 (c3Blocks_all blk_6_0 blk_6_1) fun k hk => by
         interval_cases k
@@ -58,7 +58,7 @@ theorem tree1_all : ∀ k < 137, tree1 k = true := by
     interval_cases q
     exacts [tr_0, tr_1, tr_2, tr_3, tr_4, tr_5, tr_6, tr_7]
   intro k hk
-  have := (allN_iff' _ _).1 (h (k / 18) (by omega)) (k % 18) (by split <;> omega)
+  have := (CFSG.KC.SortTree.allN_iff _ _).1 (h (k / 18) (by omega)) (k % 18) (by split <;> omega)
   change tree1 (18 * (k / 18) + k % 18) = true at this
   rwa [Nat.div_add_mod] at this
 
@@ -66,7 +66,7 @@ theorem class_spec {k : ℕ} (hk : k < 137) :
     ∃ S, ClassSpec (Rep4371.Native.CosetEnum.act imgs1L) (classEnc k) (classSize k) (rec1 k) S := by
   have ht := tree1_all k hk
   unfold tree1 at ht
-  rw [andB_iff, Nat.beq_eq] at ht
+  rw [CFSG.KC.SortTree.andB_true_iff, Nat.beq_eq] at ht
   obtain ⟨h0, hT⟩ := ht
   have hs := classSize_eq k hk
   by_cases h04 : k = 0 ∨ k = 4
@@ -79,7 +79,7 @@ theorem class_spec {k : ℕ} (hk : k < 137) :
     rw [hs] at hT ⊢
     exact class_big hT h0 span_1 (by norm_num)
 
-theorem classCheck_ok : classCheck = true := by
+public theorem classCheck_ok : classCheck = true := by
   unfold classCheck
   dsimp only
   rw [List.all_eq_true]
@@ -93,9 +93,9 @@ theorem classCheck_ok : classCheck = true := by
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, decide_eq_true_eq]
   refine ⟨⟨⟨c1, c2⟩, c3⟩, ?_⟩
   rw [sqTest_eq_sqW spec_1, w_ok.1]
-  exact (allN_iff' _ _).1 sq_1 k hk
+  exact (CFSG.KC.SortTree.allN_iff _ _).1 sq_1 k hk
 
-theorem class17Check_ok : class17Check = true := by
+public theorem class17Check_ok : class17Check = true := by
   obtain ⟨S, hS⟩ := class_spec (k := 17) (by norm_num)
   have hle : classSize 17 ≤ 9000 := by rw [classSize_eq 17 (by norm_num)]; norm_num
   obtain ⟨-, -, -, c4⟩ := natBfs_class hS hle
@@ -109,10 +109,10 @@ theorem class17Check_ok : class17Check = true := by
   rw [List.any_eq_true]
   exact ⟨j, List.mem_range.2 hj, by rw [getElem!_pos _ j hj, e]; rfl⟩
 
-theorem class2Check_ok : class2Check = true := by
+public theorem class2Check_ok : class2Check = true := by
   have ht := tree_2
   unfold Coset3023.tree2 at ht
-  rw [andB_iff, Nat.beq_eq] at ht
+  rw [CFSG.KC.SortTree.andB_true_iff, Nat.beq_eq] at ht
   obtain ⟨h0, hT⟩ := ht
   obtain ⟨S, hS⟩ := class_big hT h0 span_2 (by norm_num)
   obtain ⟨c1, c2, -, -⟩ := natBfs_class hS (by norm_num)

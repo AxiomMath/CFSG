@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.YamakiLbarSound2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -32,7 +37,7 @@ theorem push_fold {α : Type} [Inhabited α] (x0 : α) (P : ℕ → ℕ) (g : α
     · rw [push_lt (by omega), push_lt (by omega), s3 i h1 hik]
     · have hi : i = k + 1 := by omega
       subst hi
-      have := push_eq (a := F) (x := g F[P (k + 1)]! (k + 1))
+      have := KS.BfsReplay.push_eq (a := F) (x := g F[P (k + 1)]! (k + 1))
       rw [s1] at this
       rw [this, push_lt (by omega)]
 
@@ -115,7 +120,7 @@ theorem left_inv {G : ℕ} (hker : ∀ x < 64, 0 < x → MULF x G ≠ 0) :
       have := congrArg (· ^^^ y) h
       simp only [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] at this
       exact this
-    exact hker _ (xor_lt64 hx hy) hpos h0
+    exact hker _ (Certificates.Kernel.RouteCK.xor_lt64 hx hy) hpos h0
   have himg : (Finset.range 64).image (fun x => MULF x G) = Finset.range 64 := by
     apply Finset.eq_of_subset_of_card_le
     · intro z hz
@@ -127,7 +132,7 @@ theorem left_inv {G : ℕ} (hker : ∀ x < 64, 0 < x → MULF x G ≠ 0) :
     intro j hj
     have : 2 ^ j ∈ (Finset.range 64).image (fun x => MULF x G) := by
       rw [himg, Finset.mem_range]
-      exact pow_lt64 hj
+      exact Misc.Oq.two_pow_lt hj
     simpa only [Finset.mem_image, Finset.mem_range] using this
   choose! f hf1 hf2 using hsurj
   have hrows : ∀ r ∈ [f 0, f 1, f 2, f 3, f 4, f 5], r < 64 := by
@@ -135,7 +140,7 @@ theorem left_inv {G : ℕ} (hker : ∀ x < 64, 0 < x → MULF x G ≠ 0) :
     rintro r (rfl | rfl | rfl | rfl | rfl | rfl) <;> exact hf1 _ (by norm_num)
   have hHG : MULF (packL [f 0, f 1, f 2, f 3, f 4, f 5]) G = ONE := by
     refine rows_ext (MULF_lt _ _) ONE_lt fun j hj => ?_
-    rw [← mulF_assoc, row_packL hrows hj, mulF_one (lt36 (pow_lt64 hj))]
+    rw [← mulF_assoc, row_packL hrows hj, mulF_one (lt36 (Misc.Oq.two_pow_lt hj))]
     interval_cases j <;> exact hf2 _ (by norm_num)
   have h1 : pkMat 6 (packL [f 0, f 1, f 2, f 3, f 4, f 5]) * pkMat 6 G = 1 := by
     rw [← pkMat_MULF, hHG, pkMat_ONE]

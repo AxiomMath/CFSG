@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.ChevTwo.OppositeFixedExcE78
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,21 +24,6 @@ theorem coe_rootDiagUnitT (a : Fin τ.rank → Kˣ) :
     ((rootDiagUnit τ a : ModGL τ K) : Module.End K (RootModule τ K)) = rootDiag a :=
   rfl
 
-theorem rootDiag_applyT (a : Fin τ.rank → Kˣ) (x : RootModule τ K) (b : Label τ) :
-    rootDiag a x b = (rootChar a (labelWt τ b) : K) * x b := by
-  induction x using Finsupp.induction_linear with
-  | zero => simp
-  | add x y hx hy => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hx, hy, mul_add]
-  | single b' c =>
-    have e : (Finsupp.single b' c : RootModule τ K) = c • Finsupp.single b' 1 := by
-      rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-    rw [e, map_smul, rootDiag_single, smul_smul, Finsupp.smul_apply, Finsupp.smul_apply,
-      smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
-    split_ifs with h
-    · subst h
-      ring
-    · simp
-
 theorem rootDiag_mem_gradedT (a : Fin τ.rank → Kˣ) {J : Set (Fin τ.rank)} {d : ℤ}
     {x : RootModule τ K} (hx : x ∈ parabolicGraded τ K J d) :
     rootDiag a x ∈ parabolicGraded τ K J d := by
@@ -43,27 +31,18 @@ theorem rootDiag_mem_gradedT (a : Fin τ.rank → Kˣ) {J : Set (Fin τ.rank)} {
   rw [Finsupp.mem_supported K] at hx ⊢
   intro b hb
   refine hx (Finsupp.mem_support_iff.2 fun h0 => ?_)
-  rw [Finset.mem_coe, Finsupp.mem_support_iff, rootDiag_applyT, h0, mul_zero] at hb
+  rw [Finset.mem_coe, Finsupp.mem_support_iff, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.rootDiag_coord, h0, mul_zero] at hb
   exact hb rfl
-
-theorem conj_rootDiagUnit_mem_rootSpanT (a : Fin τ.rank → Kˣ) {S : Set (Fin τ.rank → ℤ)}
-    (hS : ∀ α ∈ S, IsRoot τ α) {u : ModGL τ K} (hu : u ∈ rootSpan τ K S) :
-    rootDiagUnit τ a * u * (rootDiagUnit τ a)⁻¹ ∈ rootSpan τ K S := by
-  have h : (rootSpan τ K S).map (MulAut.conj (rootDiagUnit τ a)).toMonoidHom = rootSpan τ K S :=
-    map_rootSpan_of_forall fun α hα => map_conj_rootDiagUnit_rootSubgroup a (hS α hα)
-  have hmem : rootDiagUnit τ a * u * (rootDiagUnit τ a)⁻¹ ∈
-      (rootSpan τ K S).map (MulAut.conj (rootDiagUnit τ a)).toMonoidHom := ⟨u, hu, rfl⟩
-  rwa [h] at hmem
 
 theorem conj_rootDiagUnit_mem_levelRadicalT (a : Fin τ.rank → Kˣ) {J : Set (Fin τ.rank)}
     {d : ℤ} {u : ModGL τ K} (hu : u ∈ levelRadical τ K J d) :
     rootDiagUnit τ a * u * (rootDiagUnit τ a)⁻¹ ∈ levelRadical τ K J d :=
-  conj_rootDiagUnit_mem_rootSpanT a (fun _ hα => (levelRoots_pos hα).1) hu
+  AlgebraicGroups.conj_rootDiagUnit_mem_rootSpan a (fun _ hα => (levelRoots_pos hα).1) hu
 
 theorem conj_rootDiagUnit_mem_parabolicRadicalT (a : Fin τ.rank → Kˣ) {J : Set (Fin τ.rank)}
     {u : ModGL τ K} (hu : u ∈ parabolicRadical τ K J) :
     rootDiagUnit τ a * u * (rootDiagUnit τ a)⁻¹ ∈ parabolicRadical τ K J :=
-  conj_rootDiagUnit_mem_rootSpanT a (fun _ hα => (parabolicRadicalRoots_pos hα).1) hu
+  AlgebraicGroups.conj_rootDiagUnit_mem_rootSpan a (fun _ hα => (parabolicRadicalRoots_pos hα).1) hu
 
 theorem conj_rootDiagUnit_mem_parabolicLeviT (a : Fin τ.rank → Kˣ) {J : Set (Fin τ.rank)}
     {m : ModGL τ K} (hm : m ∈ parabolicLevi τ K J) :
@@ -130,7 +109,7 @@ theorem layerMap_rootDiagT (a : Fin τ.rank → Kˣ) (J : Set (Fin τ.rank)) (n 
   unfold layerMap
   rw [map_prod]
   refine Finset.prod_congr rfl fun β _ => ?_
-  rw [rootDiag_applyT]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.rootDiag_coord]
   unfold layerFactor
   split_ifs with h
   · exact congrArg QuotientGroup.mk
@@ -141,7 +120,7 @@ theorem rootPairing_rootDiagT (a : Fin τ.rank → Kˣ) (x y : RootModule τ K) 
     rootPairing τ K (rootDiag a x) (rootDiag a y) = rootPairing τ K x y := by
   rw [rootPairing_apply, rootPairing_apply]
   refine Finset.sum_congr rfl fun β _ => ?_
-  rw [rootDiag_applyT, rootDiag_applyT, mul_mul_mul_comm, ← Units.val_mul, ← rootChar_add]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.rootDiag_coord, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.rootDiag_coord, mul_mul_mul_comm, ← Units.val_mul, ← rootChar_add]
   change ((rootChar a (β.1 + -β.1) : Kˣ) : K) * _ = _
   rw [add_neg_cancel, rootChar_zero, Units.val_one, one_mul]
 
@@ -149,11 +128,11 @@ theorem rootChar_weylT (w : WeylGroup τ) (b : Fin τ.rank → Kˣ) (u : Fin τ.
     rootChar (fun i => rootChar b (w • (Pi.single i 1 : Fin τ.rank → ℤ))) u =
       rootChar b (w • u) := by
   have hw : w • u = ∑ i, u i • (w • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
-    conv_lhs => rw [eq_sum_smul_single u]
+    conv_lhs => rw [HardMathSupport.Timmesfeld.Tables.T1b.eq_sum_single u]
     rw [Finset.smul_sum]
     exact Finset.sum_congr rfl fun i _ => smul_comm w (u i) _
   rw [hw, rootChar_sum]
-  simp only [rootChar_zsmul]
+  simp only [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rfl
 
 theorem exists_conj_canonicalRep_rootDiagUnitT (w : WeylGroup τ) (b : Fin τ.rank → Kˣ) :
@@ -162,26 +141,6 @@ theorem exists_conj_canonicalRep_rootDiagUnitT (w : WeylGroup τ) (b : Fin τ.ra
   ⟨_, ((rootDiagUnit_eq_conj_canonicalRep_iff
     (fun i => rootChar b (w⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ))) b w).2 fun v => by
       rw [rootChar_weylT, inv_smul_smul]).symm⟩
-
-theorem eq_one_of_mem_parabolicRadical_of_preservesT {J : Set (Fin τ.rank)} {g : ModGL τ K}
-    (hgQ : g ∈ parabolicRadical τ K J)
-    (hgV : ∀ (d : ℤ) (x : RootModule τ K), x ∈ parabolicGraded τ K J d →
-      (g : Module.End K (RootModule τ K)) x ∈ parabolicGraded τ K J d) : g = 1 := by
-  refine Units.ext (end_ext_single fun b => ?_)
-  set d := parabolicDegree τ J (labelWt τ b)
-  have hbV : (Finsupp.single b 1 : RootModule τ K) ∈ parabolicGraded τ K J d := by
-    rw [parabolicGraded_eq_supported]
-    exact Finsupp.single_mem_supported K 1 rfl
-  have hbF : (Finsupp.single b 1 : RootModule τ K) ∈ parabolicFiltration τ K J d := by
-    rw [parabolicFiltration_eq_supported]
-    exact Finsupp.single_mem_supported K 1 (show d ≤ d from le_rfl)
-  have h1 := hgV d _ hbV
-  have h2 := (parabolicRadical_unipotent hgQ d hbF).2
-  have h3 : (g : Module.End K (RootModule τ K)) (Finsupp.single b 1) - Finsupp.single b 1 ∈
-      parabolicGraded τ K J d ⊓ parabolicFiltration τ K J (d + 1) :=
-    Submodule.mem_inf.2 ⟨Submodule.sub_mem _ h1 hbV, h2⟩
-  rw [parabolicGraded_inf_filtration_succ, Submodule.mem_bot, sub_eq_zero] at h3
-  rw [h3, Units.val_one, one_apply_eq_self]
 
 @[expose] def LeviT (J : Set (Fin τ.rank)) (s : GamL τ K) : Prop :=
   ∃ m ∈ parabolicLevi τ K J, ∃ a : Fin τ.rank → Kˣ, s.left = m * rootDiagUnit τ a
@@ -505,7 +464,7 @@ theorem exists_conj_into_leviT [Finite K] [CharP K 2] [Finite (ModGL τ K)]
     exact mem_gamSub.2 (mem_torusMul.2 ⟨q, hQP hq, 1, by
       rw [SemidirectProduct.left_inl, rootDiagUnit_one, mul_one]⟩)
   have hPparN : Ppar ≤ Subgroup.normalizer (Qrad : Set (GamL τ K)) := by
-    refine le_normalizer_of_conj_mem fun s hs y hy => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun s hs y hy => ?_
     obtain ⟨q, hq, rfl⟩ := hy
     rw [conj_inl]
     refine ⟨conjAct τ K s q, ?_, rfl⟩
@@ -520,7 +479,7 @@ theorem exists_conj_into_leviT [Finite K] [CharP K 2] [Finite (ModGL τ K)]
     obtain ⟨m, hm, a, ha⟩ := mem_torusMul.1 (mem_gamSub.1 hxM)
     have ha' : q = m * rootDiagUnit τ a := ha
     have hq1 : q = 1 := by
-      refine eq_one_of_mem_parabolicRadical_of_preservesT hq fun d x hx => ?_
+      refine Chevalley.eq_one_of_mem_parabolicRadical_of_preserves hq fun d x hx => ?_
       rw [ha', Units.val_mul, mul_apply_eq_comp, coe_rootDiagUnitT]
       exact parabolicLevi_preserves hm d (rootDiag_mem_gradedT a hx)
     rw [hq1, map_one]
@@ -820,7 +779,7 @@ theorem oppositeFixed_adjointGroup_of_liftT [Finite K] [CharP K 2]
     exact Subgroup.mem_normalizer_iff.1 hx' _
   have hN : ∀ x ∈ Subgroup.normalizer (Q : Set ↥(adjointGroup τ K)),
       (⟨g, hg⟩ : ↥(adjointGroup τ K))⁻¹ * x * ⟨g, hg⟩ ∈ parG τ K J :=
-    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype hx))
+    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
   have hQ : ∀ q ∈ Q, (⟨g, hg⟩ : ↥(adjointGroup τ K))⁻¹ * q * ⟨g, hg⟩ ∈ radG τ K J :=
     fun q hq => Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)
   obtain ⟨hQ', hNQ⟩ := std_position (⟨g, hg⟩ : ↥(adjointGroup τ K)) hcore hQJ2 hPJ hN hQ

@@ -6,7 +6,6 @@ import CFSG.Quasithin.Background.GoldschmidtS146PGroups
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import CFSG.Foundations
 import CFSG.LieType.SteinbergBROddSylowCore
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
@@ -24,19 +23,15 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.SteinbergOuterPrimeControl
 import CFSG.Quasithin.Vol2.Ch1Local
-import CFSG.Sporadic.J4Base
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
-import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -171,15 +166,13 @@ private theorem blkSLHom_transvection_one (i j : Fin 3) (hij : i ≠ j) :
     simp [Matrix.add_apply, Matrix.one_apply, blkEquiv.injective.eq_iff, Sum.inr.injEq,
       Sum.inl_ne_inr]
 
-private theorem eq_zero_or_eq_one_zmod_two : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 private theorem closure_blkSLHom_elementary :
     Subgroup.closure (blkSLHom '' CFSG.LinearGroups.elementarySet 3 (ZMod 2)) = Dgrp := by
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro g ⟨A, hA, rfl⟩
     rcases hA with ⟨i, j, hij, c, rfl⟩
-    rcases eq_zero_or_eq_one_zmod_two c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [Matrix.SpecialLinearGroup.transvection_coeff_zero, map_one]
       exact Subgroup.one_mem _
     · rw [blkSLHom_transvection_one i j hij]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ONData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.KFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -24,8 +25,8 @@ theorem ONOuterFixedPerfect.of_fixedJ1 (h : ONOuterFixedJ1) : ONOuterFixedPerfec
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J1.isSimpleGroup_J1 e
   have : Finite ↥(fixSubgroup ν) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hnc : ∃ a b : ↥(fixSubgroup ν), a * b ≠ b * a :=
-    nonabelian_of_isSimpleGroup_of_not_prime (by rw [hcard]; norm_num)
-  exact ⟨fixSubgroup ν, le_rfl, (isQuasisimple_of_simple_nonabelian hs hnc).1, by
+    exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num)
+  exact ⟨fixSubgroup ν, le_rfl, (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc).1, by
     rw [hcard]; norm_num⟩
 
 end CFSG.EvenSporadicStandard.Induction

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -114,15 +115,8 @@ theorem det_blk2_eq_one {g : S2 (i + j)}
     ((blockHom2 i j g : S2 j) : Matrix (Fin j) (Fin j) (ZMod 2)) =
       (g : S2 (i + j)).1.submatrix (Fin.natAdd i) (Fin.natAdd i) := rfl
 
-theorem castAdd_ne_natAdd (a : Fin i) (f : Fin j) : Fin.castAdd j a ≠ Fin.natAdd i f := by
-  intro h
-  have h1 := congrArg Fin.val h
-  have h2 := a.isLt
-  simp at h1
-  omega
-
 theorem natAdd_ne_castAdd (a : Fin i) (f : Fin j) : Fin.natAdd i f ≠ Fin.castAdd j a :=
-  (castAdd_ne_natAdd a f).symm
+  (castAdd_ne_natAdd' a f).symm
 
 @[expose] noncomputable def embed1 (b : S2 i) (j : ℕ) : S2 (i + j) :=
   ⟨(Matrix.fromBlocks b.1 0 0 1).submatrix finSumFinEquiv.symm finSumFinEquiv.symm, by
@@ -264,7 +258,7 @@ theorem sq_eq_one_of_blocks (g : ↥(stabilizer (flagSpace (i + j) (ZMod 2) i)))
       simp [e1, hLL, Matrix.one_apply]
     | right f =>
       rw [Matrix.mul_apply, Fin.sum_univ_add]
-      simp [e1, e2, two, Matrix.one_apply, castAdd_ne_natAdd]
+      simp [e1, e2, two, Matrix.one_apply, castAdd_ne_natAdd']
   | right d =>
     induction y using Fin.addCases with
     | left c =>

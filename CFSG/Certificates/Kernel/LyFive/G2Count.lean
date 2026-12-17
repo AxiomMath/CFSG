@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.LyFive.G2Sound
 public import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,15 +15,9 @@ namespace CFSG.KS.LyFive.G2
 open CFSG.KC.LyG2 CFSG.KC.Enum CFSG.KS.SporSch.LySev CFSG.KS.SporSch.LySvC CFSG.KS.SporSch.LyLoop
 open Matrix
 
-theorem shl_eq (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
-theorem nmod_eq (a b : ℕ) : Nat.mod a b = a % b := rfl
-
-theorem ndiv_eq (a b : ℕ) : Nat.div a b = a / b := rfl
-
 theorem dec_eq (n : ℕ) : dec n = laneSum (fun L => n / 5 ^ L % 5) 7 := by
   unfold dec laneSum
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, shl_eq, nmod_eq, ndiv_eq]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, k7_shl, nmod_eq, ndiv_eq]
   norm_num
   ring
 
@@ -63,23 +61,15 @@ theorem dec_surj (w : V) : ∃ n < 78125, dv (dec n) = w := by
   obtain ⟨n, hn, e⟩ := Finset.mem_image.1 hw
   exact ⟨n, Finset.mem_range.1 hn, e⟩
 
-theorem foldr_count_aux (g : ℕ → ℕ) : ∀ (l : List ℕ) (s : ℕ),
-    l.foldr (fun i acc => Nat.add acc (g i)) s = s + (l.map g).sum
-  | [], s => by simp
-  | a :: l, s => by
-    rw [List.foldr_cons, foldr_count_aux g l s, List.map_cons, List.sum_cons]
-    change s + _ + g a = _
-    ring
-
 theorem foldr_count (p : ℕ → Bool) (n : ℕ) :
     (List.range n).foldr (fun i acc => Nat.add acc (nIf(p i, nat_lit 1, nat_lit 0))) 0 =
       ((Finset.range n).filter fun i => p i = true).card := by
-  rw [foldr_count_aux (fun i => nIf(p i, nat_lit 1, nat_lit 0)), Nat.zero_add, Finset.card_filter]
+  rw [foldr_addV (fun i => nIf(p i, nat_lit 1, nat_lit 0)), Nat.zero_add, Finset.card_filter]
   induction n with
   | zero => rfl
   | succ n ih =>
     rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero, nIf_eqP]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero, nIf_eq]
 
 theorem cntBlk_eq (CC : List (List ℕ)) (TT : List ℕ) (ops : List (List ℕ)) (F : List ℕ)
     (ins : List (ℕ × ℕ × ℕ × List ℕ)) (k : ℕ) :
@@ -132,7 +122,7 @@ theorem card_passSet_eq {CC : List (List ℕ)} {TT : List ℕ} {ops : List (List
 
 theorem matOK_iff (cols : List ℕ) : matOK cols = true ↔ cols.length ≤ 7 ∧ ∀ x ∈ cols, Can x := by
   change bAnd(Nat.ble (lenL cols) 7, redL cols) = true ↔ _
-  rw [bAnd_eqP, Bool.and_eq_true, Nat.ble_eq, lenL_eq, redL_iff]
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.ble_eq, lenL_eq, redL_iff]
 
 theorem lenLL_eq (l : List (List ℕ)) : lenLL l = l.length := by
   induction l with
@@ -148,12 +138,12 @@ theorem matsOK_iff (l : List (List ℕ)) :
   | nil => simp [matsOK]
   | cons m l ih =>
     change bAnd(matOK m, matsOK l) = true ↔ _
-    rw [bAnd_eqP, Bool.and_eq_true, matOK_iff, ih, List.forall_mem_cons]
+    rw [KC.C690.gcBA, Bool.and_eq_true, matOK_iff, ih, List.forall_mem_cons]
 
 theorem e_lane (i : ℕ) (hi : i < 7) :
     Nat.shiftLeft 1 (Nat.mul 20 i) = laneSum (fun L => if L = i then 1 else 0) 7 := by
   unfold laneSum
-  rw [shl_eq, Nat.one_mul]
+  rw [k7_shl, Nat.one_mul]
   rw [Finset.sum_eq_single i (fun b _ hb => by simp [hb])
     (fun h => absurd (Finset.mem_range.2 hi) h)]
   simp only [ite_eq_left, Nat.one_mul]
@@ -194,7 +184,7 @@ theorem trace_Lm (cc : Fin 7 → Fin 7 → V) (i j : Fin 7) :
 theorem dataOK_of {CC : List (List ℕ)} {TT : List ℕ} {ops : List (List ℕ)} (h : dataChk CC TT = true)
     (hops : matsOK ops = true) : DataOK CC TT ops := by
   change bAnd(Nat.ble (lenLL CC) 7, bAnd(matsOK CC, bAnd(matOK TT, tChk CC TT))) = true at h
-  simp only [bAnd_eqP, Bool.and_eq_true, Nat.ble_eq, lenLL_eq, matsOK_iff, matOK_iff] at h
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.ble_eq, lenLL_eq, matsOK_iff, matOK_iff] at h
   obtain ⟨hl, hrows, ⟨hTl, hTc⟩, ht⟩ := h
   have hTab : TabOK CC := And.intro hl hrows
   refine ⟨hTab, hTc, hTl, ?_, fun o ho => ⟨((matsOK_iff ops).1 hops o ho).2,
@@ -254,7 +244,7 @@ theorem allL_iff {α : Type} (l : List α) (p : α → Bool) : allL l p = true �
   | nil => simp [allL]
   | cons a l ih =>
     change bAnd(p a, allL l p) = true ↔ _
-    rw [bAnd_eqP, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [KC.C690.gcBA, Bool.and_eq_true, ih, List.forall_mem_cons]
 
 theorem lenA_eq {α : Type} (l : List α) : lenA l = l.length := by
   induction l with
@@ -294,7 +284,7 @@ theorem keysInc_spec {b : ℕ} : ∀ {l : List (List ℕ × List ℕ)} (prev : �
     change strictB (mvL w.1 b) (fun k => bAnd(Nat.blt prev k,
       List.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
         (fun w _ ih prev => strictB (mvL w.1 b) (fun k => bAnd(Nat.blt prev k, ih k))) l k)) = true at h
-    rw [strictB_eqB, bAnd_eqP, Bool.and_eq_true, Nat.blt_eq] at h
+    rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h
     obtain ⟨h1, h2⟩ := h
     obtain ⟨ih1, ih2⟩ := keysInc_spec (mvL w.1 b) h2
     have hget : ∀ i (hi : i < l.length), (w :: l)[i + 1]! = l[i]! := by

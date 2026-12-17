@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -122,25 +123,6 @@ theorem eq_z₀_of_central [NeZero k] (hk : 2 ∣ k) (hk2 : k ≠ 2) {z : Dihedr
     rw [← Nat.cast_ofNat, ZMod.natCast_eq_zero_iff] at h3
     exact hk2 (Nat.dvd_antisymm h3 hk)
 
-theorem exists_two_ne_one {Y : Type*} [Group Y] (V : Subgroup Y) (h : Nat.card V = 4) :
-    ∃ a ∈ V, ∃ b ∈ V, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  have hfin : Finite V := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite V
-  have hcard : 2 < (Finset.univ : Finset V).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, h]; norm_num
-  obtain ⟨a, -, b, -, c, -, hab, hac, hbc⟩ := Finset.two_lt_card.1 hcard
-  by_cases ha : a = 1
-  · have hb1 : b ≠ 1 := fun h => hab (ha.trans h.symm)
-    have hc1 : c ≠ 1 := fun h => hac (ha.trans h.symm)
-    exact ⟨b, b.2, c, c.2, fun h => hb1 (Subtype.ext h), fun h => hc1 (Subtype.ext h),
-      fun h => hbc (Subtype.ext h)⟩
-  · by_cases hb : b = 1
-    · have hc1 : c ≠ 1 := fun h => hbc (hb.trans h.symm)
-      exact ⟨a, a.2, c, c.2, fun h => ha (Subtype.ext h), fun h => hc1 (Subtype.ext h),
-        fun h => hac (Subtype.ext h)⟩
-    · exact ⟨a, a.2, b, b.2, fun h => ha (Subtype.ext h), fun h => hb (Subtype.ext h),
-        fun h => hab (Subtype.ext h)⟩
-
 @[expose] def IsEA {A : Type*} [Group A] (E : Subgroup A) : Prop :=
   ∀ a ∈ E, a * a = 1 ∧ ∀ b ∈ E, a * b = b * a
 
@@ -192,7 +174,7 @@ theorem isEA_fourSub (k : ℕ) [NeZero k] (hk : 2 ∣ k) : IsEA (fourSub k hk) :
 
 theorem z₀_mem_four [NeZero k] (hk : 2 ∣ k) {V : Subgroup (DihedralGroup k)} (hV : IsEA V)
     (hc : Nat.card V = 4) : z₀ k ∈ V := by
-  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_one V hc
+  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_of_card_four V hc
   rcases central_mem_of_comm hk (hV a ha).1 (hV b hb).1 ((hV a ha).2 b hb) ha1 hb1 hab with
     h | h | h
   · rw [← h]; exact ha
@@ -361,7 +343,7 @@ theorem exists_conj_of_index_two (hk : 4 ∣ k) {Y' : Subgroup (DihedralGroup k)
 
 theorem exists_refl_mem_four (hk : 2 ∣ k) {V : Subgroup (DihedralGroup k)} (hV : IsEA V)
     (hc : Nat.card V = 4) : ∃ i, sr i ∈ V := by
-  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_one V hc
+  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_of_card_four V hc
   rcases sq_eq_one_cases hk (hV a ha).1 with h | h | ⟨i, hi⟩
   · exact absurd h ha1
   · rcases sq_eq_one_cases hk (hV b hb).1 with h' | h' | ⟨j, hj⟩
@@ -596,3 +578,27 @@ theorem central_sq_of_equiv [NeZero k] (e : Y ≃* DihedralGroup k) (hk : 2 ∣ 
 end Transport2
 
 end CFSG.GH74.GLS.Stage1.Thm6.Glue.Dihedral
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Thm6.Glue.A7
+
+public theorem isEA_subgroupOf' {X : Type*} [Group X] {H V : Subgroup X} (hV : Dihedral.IsEA V) :
+    Dihedral.IsEA (V.subgroupOf H) := by
+  intro a ha
+  have ha' : (a : X) ∈ V := ha
+  refine ⟨Subtype.ext ((hV _ ha').1), fun b hb => Subtype.ext ((hV _ ha').2 _ hb)⟩
+
+end CFSG.GH74.GLS.Stage1.Thm6.Glue.A7
+
+namespace CFSG.GH74.GLS.Stage1.Thm6.Glue.A7
+
+public theorem isEA_map_hom {X Y : Type*} [Group X] [Group Y] {V : Subgroup X} (f : X →* Y)
+    (hV : Dihedral.IsEA V) : Dihedral.IsEA (V.map f) := by
+  rintro _ ⟨a, ha, rfl⟩
+  refine ⟨?_, ?_⟩
+  · rw [← map_mul, (hV a ha).1, map_one]
+  · rintro _ ⟨b, hb, rfl⟩
+    rw [← map_mul, ← map_mul, (hV a ha).2 b hb]
+
+end CFSG.GH74.GLS.Stage1.Thm6.Glue.A7

@@ -40,6 +40,8 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -64,8 +66,6 @@ abbrev V8 : Type := Fin 8 → ZMod 2
 instance : DecidablePred isNE := fun x => by unfold isNE; infer_instance
 
 @[expose] def act (σ : Perm (Fin 8)) (x : V8) : V8 := nrm (pv σ x)
-
-theorem two_add_self (c : ZMod 2) : c + c = 0 := by revert c; decide
 
 theorem pv_one (x : V8) : pv 1 x = x := by
   funext i; simp [pv]
@@ -238,8 +238,6 @@ theorem testBit_bitsOf (f : ℕ → Bool) : ∀ (m j : ℕ),
 @[expose] def encV (x : V8) : ℕ := bitsOf (fun i => if h : i < 8 then decide (x ⟨i, h⟩ = 1) else false) 8
 
 @[expose] def decV (c : ℕ) : V8 := fun i => if c.testBit i then 1 else 0
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
 
 theorem testBit_encV (x : V8) (j : ℕ) :
     (encV x).testBit j = if h : j < 8 then decide (x ⟨j, h⟩ = 1) else false := by
@@ -603,9 +601,6 @@ variable {V : Type} [CommGroup V]
 theorem pow_mod_two (hV : ∀ v : V, v ^ 2 = 1) (v : V) (n : ℕ) : v ^ n = v ^ (n % 2) := by
   conv_lhs => rw [← Nat.div_add_mod n 2, pow_add, pow_mul, hV v, one_pow, one_mul]
 
-theorem inv_eq_self_of_sq (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV v)
-
 theorem card_closure_range_le [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (b : Fin 6 → V) :
     Nat.card (Subgroup.closure (Set.range b)) ≤ 2 ^ 6 := by
   classical
@@ -629,7 +624,7 @@ theorem card_closure_range_le [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (b : Fin 6 
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [← pow_add, pow_mod_two hV (b i) ((ε i).val + (δ i).val), Pi.add_apply, ZMod.val_add]
     · rintro x - ⟨ε, rfl⟩
-      exact ⟨ε, inv_eq_self_of_sq hV _⟩
+      exact ⟨ε, inv_eq_self_of_exp hV _⟩
   have hmem : ∀ ε : Fin 6 → ZMod 2, (∏ i, b i ^ (ε i).val) ∈ Subgroup.closure (Set.range b) := by
     intro ε
     exact Subgroup.prod_mem _ fun i _ => Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_range_self i)) _
@@ -700,7 +695,7 @@ theorem core [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (ρ : Perm (Fin 8) →* MulA
       rw [hc', ← w_act σ (g * g), hc, h3]
     rw [e1, e2, e3] at h4
     have h5 : w (p + q) = (w p * w q)⁻¹ := eq_inv_of_mul_eq_one_right h4
-    rw [h5, inv_eq_self_of_sq hV]
+    rw [h5, inv_eq_self_of_exp hV]
   set W₀ : Subgroup V := Subgroup.closure (Set.range fun i => w (basis6 i)) with hW₀
   have stepGood : ∀ K : Finset V8, (∀ p ∈ K, p ∈ Sing ∧ w p ∈ W₀) →
       ∀ p ∈ stepK K, p ∈ Sing ∧ w p ∈ W₀ := by

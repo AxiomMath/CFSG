@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23NXB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23Zeta
+import Certificates.Kernel.M23Norm3.Checks
 
 public section
 
@@ -98,7 +99,7 @@ theorem exists_y_u_of_setting_F4
         ∃ e ∈ pCoreOf 2 M2, e * y = y * e ∧ ∃ a : ℕ, g = e * y ^ a) ∧
       Nat.card ↥(pCoreOf 2 M2 ⊓ Subgroup.centralizer ({y} : Set G)) = 4 := by
   obtain ⟨ι, ζ, hι, hιH, hζ⟩ := exists_permEquiv_of_setting_F4 h526 h1284 hSz hU4 hsp hQ hyp hM23 hS
-  obtain ⟨hy1, hy2, hy3, hy4, -, huy, hu1, hru, hry, -⟩ := yBar_facts
+  obtain ⟨hy1, hy2, hy3, hy4, -, huy, hu1, hru, hry, -⟩ := CertificateChecks.KernelM23Norm3.yBar_check
   set y' : ↥M2 := ζ.symm yB with hy'
   set u' : ↥M2 := ζ.symm uB with hu'
   set r' : ↥M2 := ζ.symm rB with hr'

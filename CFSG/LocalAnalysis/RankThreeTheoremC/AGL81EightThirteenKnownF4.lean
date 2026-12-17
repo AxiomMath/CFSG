@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81EightThirteenKnownCore
 public import CFSG.RankThree.PartOne.SEITZX.F4Two
 public import Certificates.Certificate31031
+import CFSG.Shared.LieType.Ree.EndoRoots
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -77,21 +79,6 @@ private theorem mem_normalizer_of_le_comap [Finite G] {X : Subgroup G} {s : G}
   obtain ⟨y, hy, hyx⟩ := hx
   have : y = x := by simpa [MulAut.conj_apply] using hyx
   exact this ▸ hy
-
-private theorem mem_normalizer_closure_pair [Finite G] {a b s : G} {i j k l : ℕ}
-    (h1 : s * a = a ^ i * b ^ j * s) (h2 : s * b = a ^ k * b ^ l * s) :
-    s ∈ Subgroup.normalizer (Subgroup.closure ({a, b} : Set G) : Set G) := by
-  set X := Subgroup.closure ({a, b} : Set G)
-  have haX : a ∈ X := Subgroup.subset_closure (by simp)
-  have hbX : b ∈ X := Subgroup.subset_closure (by simp)
-  refine mem_normalizer_of_le_comap ((Subgroup.closure_le _).2 ?_)
-  rintro x (rfl | rfl)
-  · show s * x * s⁻¹ ∈ X
-    rw [h1, mul_inv_cancel_right]
-    exact X.mul_mem (X.pow_mem haX _) (X.pow_mem hbX _)
-  · show s * x * s⁻¹ ∈ X
-    rw [h2, mul_inv_cancel_right]
-    exact X.mul_mem (X.pow_mem haX _) (X.pow_mem hbX _)
 
 theorem threePlaneGen_of_four [Finite G] {u v w z : G} (huv : Commute u v) (huw : Commute u w)
     (huz : Commute u z) (hvw : Commute v w) (hvz : Commute v z) (hwz : Commute w z)
@@ -261,14 +248,14 @@ private theorem eq_top_of_targetWord_mem
     (htarg : ∀ t < 8, evalG K (wordOfCodes (targetWord t)) ∈ N) : N = ⊤ := by
   rw [eq_top_iff, ← closure_xElement_yElement (τ := ReeTag.F4.tag) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c', rfl | rfl⟩
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [xElement_zero]
       exact one_mem _
     · have hi : i.val < 4 := i.2
       have := htarg i.val (by omega)
       rwa [show targetWord i.val = targetWord (⟨i.val, hi⟩ : Fin 4).val from rfl,
         evalG_targetWord_x (K := K) ⟨i.val, hi⟩] at this
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [show yElement (τ := ReeTag.F4.tag) (K := K) i 0 = 1 from
         Subtype.ext (Units.ext (yOp_zero i))]
       exact one_mem _
@@ -276,7 +263,7 @@ private theorem eq_top_of_targetWord_mem
       have := htarg (i.val + 4) (by omega)
       rw [show targetWord (i.val + 4) = targetWord ((⟨i.val, hi⟩ : Fin 4).val + 4) from rfl,
         evalG_targetWord_y (K := K) ⟨i.val, hi⟩] at this
-      rw [yElement_one_eq]
+      rw [AGLEmbedding.yElement_one_eq]
       exact this
 
 theorem TwoPlaneCert.normalizer_sup_eq_top
@@ -299,9 +286,9 @@ theorem TwoPlaneCert.normalizer_sup_eq_top
     obtain ⟨h1, h2⟩ := hgens _ hmem
     cases hb : (c.gens.getD k NormGen.one).second
     · rw [hb] at h1 h2
-      exact Subgroup.mem_sup_left (mem_normalizer_closure_pair h1 h2)
+      exact Subgroup.mem_sup_left (AGLEmbedding.CoreD2.mem_normalizer_closure_pair h1 h2)
     · rw [hb] at h1 h2
-      exact Subgroup.mem_sup_right (mem_normalizer_closure_pair h1 h2)
+      exact Subgroup.mem_sup_right (AGLEmbedding.CoreD2.mem_normalizer_closure_pair h1 h2)
   · rw [List.getD_eq_default _ _ (not_lt.1 hk)]
     simp [NormGen.one, wordOfCodes]
 

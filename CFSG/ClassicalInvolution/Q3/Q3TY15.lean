@@ -65,7 +65,7 @@ theorem lift_td4_3 {X : Type} [Group X]
   classical
   have hadm : StatedLieAdmissible .POmegaMinus 4 3 1 :=
     ⟨Nat.prime_three, le_rfl, by show 4 ≤ 4; omega⟩
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have cq := centralQuot3_minus hadm

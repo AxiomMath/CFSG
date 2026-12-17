@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergCEExtraspecialMinusModule
 public import Mathlib.Algebra.Central.End
 import Mathlib.LinearAlgebra.Eigenspace.Pi
+import Mathlib.RingTheory.TensorProduct.Finite
 
 public section
 

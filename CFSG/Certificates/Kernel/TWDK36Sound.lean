@@ -15,9 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p N : ℕ}
 
-theorem form_apply (f v : GGDepAE p N) : ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot, smul_eq_mul]
-
 theorem twDual (f : GGDepAE p N) (e : Module.End (ZMod p) (GGDepAE p N)) :
     ∃ f' : GGDepAE p N, ∀ v, ggDepAdot f' v = ggDepAdot f (e v) := by
   refine ⟨fun j => ggDepAdot f (e (Pi.single j 1)), fun v => ?_⟩
@@ -30,8 +27,8 @@ theorem twDual (f : GGDepAE p N) (e : Module.End (ZMod p) (GGDepAE p N)) :
         exact Finset.sum_congr rfl fun j _ => mul_comm _ _
     _ = ggDepAform f (e (∑ j, v j • (Pi.single j (1 : ZMod p) : GGDepAE p N))) := by
         rw [map_sum, map_sum]
-        simp only [map_smul, form_apply, smul_eq_mul]
-    _ = ggDepAdot f (e v) := by rw [← hv, form_apply]
+        simp only [map_smul, lr7sv_form_apply, smul_eq_mul]
+    _ = ggDepAdot f (e v) := by rw [← hv, lr7sv_form_apply]
 
 theorem twE_x (hN : 1 ≤ N) {e d : Module.End (ZMod p) (GGDepAE p N)} (hde : d * e = 1)
     (hd0 : ∀ f : GGDepAE p N, vAt f (N - 1) = 0 → ∀ v, ggDepAdot f (d v) = ggDepAdot f v) :
@@ -379,7 +376,7 @@ theorem twdk36_cells1 (_hp2 : p ≠ 2) (hpN : p ∣ N) (hN : 5 ≤ N) (hE : Entr
             Out (frameR p N ∪ {ggDepARefl ha αa}) := by
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   intro pos c0 m n hpat ha αa hpair hdot hx
-  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := twPat1_wit hpat
+  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := l05nLC_pat1_wit hpat
   have hpatB := (ggTWNPat1B_iff pos c0.val mi ni hmi hni).mpr hpat
   obtain ⟨⟨key, ws, ents⟩, hkey, hchk⟩ := one_of_cover36 hC hS (ggTWPosNat pos) c0.val mi ni
     (twPosNat_mem pos) c0.isLt hmi hni hpatB

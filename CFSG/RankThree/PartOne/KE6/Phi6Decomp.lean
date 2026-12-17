@@ -18,7 +18,7 @@ variable {Ω : Type} [Field Ω]
 theorem units_map_entrywise_rootDiagUnit (ς : Ω →+* Ω) (b : Fin Tag.E6.rank → Ωˣ) :
     Units.map (entrywiseHom ς) (rootDiagUnit Tag.E6 b) =
       rootDiagUnit Tag.E6 (fun i => Units.map ς.toMonoidHom (b i)) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_rootDiagUnit]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
 
 theorem rootChar_comp_perm (π : Equiv.Perm (Fin Tag.E6.rank)) (c : Fin Tag.E6.rank → Ωˣ)
     (v : Fin Tag.E6.rank → ℤ) :
@@ -107,7 +107,7 @@ theorem phi6_decomp [IsAlgClosed Ω] {p : ℕ} [Fact p.Prime] (hp5 : 5 < p)
   have hCG := centralizer_eq_sup_of_pow_eq_one hp5 hpΩ hyH hyp
   have hHN : torusGroup Tag.E6 Ω ≤
       Subgroup.normalizer (rootSpan Tag.E6 Ω (torusRootKernel y) : Set (ModGL Tag.E6 Ω)) :=
-    CFSG.RankThree.Classical2.torusGroup_le_normalizer_rootSpan fun α hα => hα.1
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 fun α hα => hα.1
   have hmul := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hHN
   have hu' : G₃ * nw⁻¹ ∈ torusGroup Tag.E6 Ω ⊔ rootSpan Tag.E6 Ω (torusRootKernel y) := by
     rw [← hCG]

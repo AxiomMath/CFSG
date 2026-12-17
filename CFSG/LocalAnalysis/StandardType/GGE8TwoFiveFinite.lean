@@ -48,7 +48,7 @@ private theorem symmCartan_eq_cartanL (i j : Fin 8) :
     Tag.E8.symmetrizedCartan i j = (cartanL.getD i.val []).getD j.val 0 := by
   fin_cases i <;> fin_cases j <;> decide +kernel
 
-private theorem symmCartan_E8_symm (i j : Fin 8) :
+public theorem symmCartan_E8_symm (i j : Fin 8) :
     Tag.E8.symmetrizedCartan i j = Tag.E8.symmetrizedCartan j i := by
   fin_cases i <;> fin_cases j <;> decide +kernel
 

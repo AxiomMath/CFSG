@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2UniqDiv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -16,7 +17,7 @@ private theorem cl24_PSL_sylow_relation {N E n' j d : ℕ} (hn' : 0 < n') (hj : 
     calc n' * (2 * N) = 2 * (N * n') := by ring
       _ = 2 * ((n' * (n' - 1) / 2) * E) := by rw [hcross]
       _ = (2 * (n' * (n' - 1) / 2)) * E := by ring
-      _ = (n' * (n' - 1)) * E := by rw [cl24_tri]
+      _ = (n' * (n' - 1)) * E := by rw [two_mul_choose]
       _ = n' * ((n' - 1) * E) := by ring
   exact Nat.eq_of_mul_eq_mul_left hn' h2
 

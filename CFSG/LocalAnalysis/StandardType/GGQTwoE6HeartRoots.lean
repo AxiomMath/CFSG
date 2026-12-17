@@ -2,21 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartLink
 public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartCount
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.StandardType.E6Heart
-
-private theorem ggE6t_getD_eq_getElem {α : Type*} (l : List α) (n : ℕ)
-    (h : n < l.length) (d : α) : l.getD n d = l[n] := by
-  induction l generalizing n with
-  | nil => simp at h
-  | cons x xs ih =>
-    cases n with
-    | zero => rfl
-    | succ n =>
-      simp only [List.getD_cons_succ, List.getElem_cons_succ]
-      exact ih _ (by simpa using h)
 
 private theorem ggE6t_repL_getD_lt (t : ℕ) (i : Fin 6) :
     (Certificates.E6Heart.repL t).getD i 0 < 3 := by
@@ -61,7 +51,7 @@ private theorem ggE6t_rootsOk_parts (h : Certificates.E6Heart.rootsOk () = true)
   exact ⟨hlen, fun a ha => (hnorm a ha).1,
     fun i hi j hj => bne_iff_ne.mp (hdist i hi j hj)⟩
 
-private theorem ggE6t_rootAt_getElem (i : ℕ) (hi : i < Certificates.E6Heart.roots.length) :
+public theorem ggE6t_rootAt_getElem (i : ℕ) (hi : i < Certificates.E6Heart.roots.length) :
     Certificates.E6Heart.rootAt i = Certificates.E6Heart.roots[i] := by
   unfold Certificates.E6Heart.rootAt
   exact ggE6t_getD_eq_getElem _ i hi []

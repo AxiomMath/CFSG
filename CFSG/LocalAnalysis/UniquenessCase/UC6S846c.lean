@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

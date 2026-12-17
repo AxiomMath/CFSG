@@ -82,11 +82,6 @@ private theorem planeGram_submatrix_sumCongr (σ : Equiv.Perm (Fin r)) :
   rcases i with i | i <;> rcases j with j | j <;>
     simp [Matrix.submatrix_apply, Equiv.sumCongr_apply, Matrix.one_apply, CharTwo.neg_eq]
 
-private theorem det_swapGL :
-    ((swapGL (K := K) : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-  change (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) K).det = 1
-  rw [Matrix.det_fin_two_of, zero_mul, one_mul, zero_sub, CharTwo.neg_eq]
-
 private theorem swapGL_conj_tPow (a : Multiplicative (ZMod 3)) :
     swapGL (K := K) * tPow a * swapGL⁻¹ = (tPow a)⁻¹ := by
   rw [tPow, TableBSymp.zmodPowHom_apply, ← inv_pow, ← conj_pow, swapGL_conj_tGL]

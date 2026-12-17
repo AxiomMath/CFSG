@@ -3,6 +3,10 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.SuzGlF
 public import Certificates.Kernel.Sporadic.ON.Gen
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -70,7 +74,7 @@ theorem y0Tabs_get {X p : Nat} (hX : X < 2) (hp : p < 64) :
   have e : y0Tabs[X]! = y0TabsOf X := by interval_cases X <;> rfl
   rw [e]
   unfold y0TabsOf
-  rw [ofFn_get' _ hp, rads_get hX]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hp, rads_get hX]
   rfl
 
 theorem pY {X p : Nat} (hX : X < 2) (hp : p < 64) : P (y0Tabs[X]!)[p]! (SuzGlY (64 * X + p)) := by
@@ -87,55 +91,51 @@ theorem y0_size {X : Nat} (hX : X < 2) : (y0Tabs[X]!).size = 64 := by
   rw [e]
   simp [y0TabsOf]
 
-theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
-
 theorem y0Fps_get {X z : Nat} (hX : X < 2) (hz : z < 1782) : (y0Fps[X]!)[z]! = fpY X z := by
   have e : y0Fps[X]! = fpIndex y0Tabs[X]! := by
     interval_cases X
-    · rw [y0Fps, arr2_get0]
-    · rw [y0Fps, arr2_get1]
+    · rw [y0Fps, CFSG.arr2_get0]
+    · rw [y0Fps, CFSG.arr2_get1]
   rw [e, fpIndex_get _ hz, y0_size hX]
   exact fpL_congr fun j hj => by
-    rw [(pY hX hj).1, unpack_getElem! (by norm_num)]
+    rw [(pY hX hj).1, SporSch.unpack_getT (by norm_num)]
     rfl
 
 theorem cA_eq (X p : Nat) : (cActs[X]!)[p]! = cAK X p := by
   unfold cActs cAK
   by_cases hX : X < 2
-  · rw [ofFn_get' _ hX, blt_t hX]
+  · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hX, CFSG.blt_t hX]
     by_cases hp : p < 64
-    · rw [ofFn_get' _ hp, blt_t hp]
+    · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hp, CFSG.blt_t hp]
       have h := cAOK_of (m := 64 * X + p) (by omega)
       unfold cAOK at h
-      rw [strictB_app', show Nat.div (64 * X + p) 64 = X by change (64 * X + p) / 64 = X; omega,
-        strictB_app', strictB_app',
+      rw [CFSG.KC.C690.gcSB, show Nat.div (64 * X + p) 64 = X by change (64 * X + p) / 64 = X; omega,
+        CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB,
         show Nat.mod (64 * X + p) 64 = p by change (64 * X + p) % 64 = p; omega] at h
       obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
       obtain ⟨h, -⟩ := (bAnd_iff _ _).1 h
       have hc := pc' (pc' (pW hX) (pY hX hp)) (pWI hX)
       unfold y0Pos conjTab
-      rw [hc.1, unpack_getElem! (by norm_num), y0Fps_get hX (pg_lt hc.2 (by norm_num))]
+      rw [hc.1, SporSch.unpack_getT (by norm_num), y0Fps_get hX (pg_lt hc.2 (by norm_num))]
       exact Nat.eq_of_beq_eq_true h
-    · rw [ofFn_neg' _ hp, blt_f hp]
+    · rw [ofFn_neg' _ hp, CFSG.blt_false hp]
       rfl
-  · rw [ofFn_neg' _ hX, blt_f hX]
+  · rw [ofFn_neg' _ hX, CFSG.blt_false hX]
     rfl
 
 theorem cA_conj {X p : Nat} (hX : X < 2) (hp : p < 64) : cAK X p < 64 ∧
     ((y0Tabs[X]!)[cAK X p]! == conjTab 1782 cTabsW[X]! cInvsW[X]! (y0Tabs[X]!)[p]!) = true := by
   have h := cAOK_of (m := 64 * X + p) (by omega)
   unfold cAOK at h
-  rw [strictB_app', show Nat.div (64 * X + p) 64 = X by change (64 * X + p) / 64 = X; omega,
-    strictB_app', strictB_app',
+  rw [CFSG.KC.C690.gcSB, show Nat.div (64 * X + p) 64 = X by change (64 * X + p) / 64 = X; omega,
+    CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB,
     show Nat.mod (64 * X + p) 64 = p by change (64 * X + p) % 64 = p; omega] at h
   obtain ⟨ha, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   have ha' : g7 (SuzGlK X) p < 64 := Eq.mp Nat.blt_eq ha
   have e : cAK X p = g7 (SuzGlK X) p := by
     unfold cAK
-    rw [blt_t hX, blt_t hp]
+    rw [CFSG.blt_t hX, CFSG.blt_t hp]
   rw [e]
   refine ⟨ha', ?_⟩
   unfold conjTab
@@ -145,14 +145,14 @@ theorem cA_conj {X p : Nat} (hX : X < 2) (hp : p < 64) : cAK X p < 64 ∧
 theorem nA_eq (l k : Nat) : (nActs[l]!)[k]! = nAK l k := by
   unfold nActs nAK
   by_cases hl : l < 4
-  · rw [ofFn_get' _ hl, blt_t hl]
+  · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hl, CFSG.blt_t hl]
     by_cases hk : k < 64
-    · rw [ofFn_get' _ hk, blt_t hk]
+    · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, CFSG.blt_t hk]
       have h := nAOK_of (m := 64 * l + k) (by omega)
       unfold nAOK at h
-      rw [strictB_app', show Nat.div (64 * l + k) 64 = l by change (64 * l + k) / 64 = l; omega,
-        show Nat.mod (64 * l + k) 64 = k by change (64 * l + k) % 64 = k; omega, strictB_app',
-        strictB_app'] at h
+      rw [CFSG.KC.C690.gcSB, show Nat.div (64 * l + k) 64 = l by change (64 * l + k) / 64 = l; omega,
+        show Nat.mod (64 * l + k) 64 = k by change (64 * l + k) % 64 = k; omega, CFSG.KC.C690.gcSB,
+        CFSG.KC.C690.gcSB] at h
       have hy := pc' (pc' (pN hl) (pTT hk)) (pNI hl)
       dsimp only
       unfold tFound conjTab
@@ -160,13 +160,13 @@ theorem nA_eq (l k : Nat) : (nActs[l]!)[k]! = nAK l k := by
       rw [Nat.eq_of_beq_eq_true h]
       generalize hj : fpT _ = j
       by_cases hj64 : j < 64
-      · rw [beqP (pTT hj64) hy, blt_t hj64]
+      · rw [beqP (pTT hj64) hy, CFSG.blt_t hj64]
         cases Nat.beq (T j) _ <;> simp [hj64]
-      · rw [blt_f hj64]
+      · rw [CFSG.blt_false hj64]
         simp [hj64]
-    · rw [ofFn_neg' _ hk, blt_f hk]
+    · rw [ofFn_neg' _ hk, CFSG.blt_false hk]
       rfl
-  · rw [ofFn_neg' _ hl, blt_f hl]
+  · rw [ofFn_neg' _ hl, CFSG.blt_false hl]
     rfl
 
 end CertificateChecks.KernelSpor.SuzGl

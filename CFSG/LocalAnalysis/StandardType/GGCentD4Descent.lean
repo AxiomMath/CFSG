@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNTPlaneInput
 public import CFSG.HardMathSupport.Lang.D4Three.NormalForm
 public import CFSG.HardMathSupport.Lang.D4Three.DiagSquare
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,20 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.RankThree.PartOne.KE CFSG.RankThree.Chevalley
 
-
-private theorem desc_exists_sq_eq_of_char_two {F : Type} [Field F] [Finite F] [CharP F 2]
-    (a : F) : ∃ b : F, b ^ 2 = a := by
-  have hinj : Function.Injective fun x : F => x ^ 2 := fun x y hxy =>
-    CharTwo.sq_inj.mp hxy
-  exact Finite.surjective_of_injective hinj a
-
-private theorem desc_exists_sq_eq_unit {F : Type} [Field F] [Finite F] [CharP F 2]
-    (a : Fˣ) : ∃ b : Fˣ, b ^ 2 = a := by
-  obtain ⟨u, hu⟩ := desc_exists_sq_eq_of_char_two (F := F) (a : F)
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    exact a.ne_zero (by simpa using hu.symm)
-  exact ⟨Units.mk0 u hu0, Units.ext (by simpa using hu)⟩
 
 theorem ntpD4_descent_untwisted
     {f : ℕ} (hf : 1 ≤ f) {F : Type} [Field F] [Finite F] (hF : Nat.card F = (2 : ℕ) ^ f)
@@ -81,7 +68,7 @@ theorem ntpD4_descent_untwisted
         CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
           Nat.prime_two hf hF
       have hsq : ∃ b : Fin Tag.D4.rank → Fˣ, (fun l => b l ^ 2) = a'' := by
-        choose b hb using fun l => desc_exists_sq_eq_unit (F := F) (a'' l)
+        choose b hb using fun l => exists_sq_unit (K := F) (a'' l)
         exact ⟨b, funext hb⟩
       obtain ⟨b, hb⟩ := hsq
       have hmem : rootDiagUnit Tag.D4 a'' ∈ adjointGroup Tag.D4 F := by

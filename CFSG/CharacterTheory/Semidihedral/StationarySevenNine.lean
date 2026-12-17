@@ -5,6 +5,10 @@ public import CFSG.CharacterTheory.Semidihedral.EscapingLocalEigensubgroups
 public import CFSG.CharacterTheory.Semidihedral.Principal.ConfinedInvertedOddSubgroup
 public import CFSG.CharacterTheory.Semidihedral.StationaryLayerCoverSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterSevenNineOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -156,7 +160,7 @@ theorem seven_nine_core_of_confined_fixed_factor
   have hUodd : Odd (Nat.card U) :=
     (hNacard ▸ hNodd : Odd (Nat.card Na)).of_dvd_nat (Subgroup.card_dvd_of_le hUNa)
   have hCNa : C t ≤ Subgroup.normalizer (Na : Set G) :=
-    le_normalizer_map_of_normal (C t) (N t) inferInstance
+    s16c11_big_modelb_map_subtype_normalizer (C t) (N t) inferInstance
   have hUnormal : (U.subgroupOf (C t)).Normal := by
     refine ⟨fun x hx c => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -315,14 +319,14 @@ theorem seven_nine_core_of_confined_fixed_factor
   have hfixodd : Odd (Nat.card (MatrixCover.FixedField F' A)) := by
     rw [data.fixed_field_card]
     exact hpodd.pow
-  obtain ⟨a, ha⟩ := exists_nonsquare_unit_of_odd_card (MatrixCover.FixedField F' A) hfixodd
+  obtain ⟨a, ha⟩ := exists_not_isSquare_unit (MatrixCover.FixedField F' A) hfixodd
   obtain ⟨ha', Ψ, -, -, -⟩ := data.every_coefficient a ha
   have hJSM : Nonempty (JS ≃* MatrixCoverData.M F' (MatrixCover.fixedUnit F' A a)) := by
     let e1 : JS ≃* JS.subgroupOf (C t) := (Subgroup.subgroupOfEquivOfLe hJSC).symm
     let e2 : JS.subgroupOf (C t) ≃* H t := MulEquiv.ofBijective _ hbij
     let e4 : MatrixCoverData.M F' (MatrixCover.fixedUnit F' A a) ≃*
         MatrixCover.MatrixFieldModel F' A a :=
-      MulEquiv.ofBijective _ (semidirectProduct_inl_bijective_of_subsingleton _)
+      MulEquiv.ofBijective _ (semidirectProduct_inl_bijective _)
     exact ⟨e1.trans (e2.trans (Ψ.symm.trans e4.symm))⟩
   have hb1 : CN.index = 1 := hbU.trans hU1
   have hord7 : p ^ f = 7 → Nat.card G = 2328480 * a₀ ∨ Nat.card G = 1876896 * a₀ := by
@@ -403,7 +407,7 @@ theorem stationary_all_prime_seven_nine_odd_core_is_cyclic_and_central_of_confin
       (p ^ f = 7 → Nat.card G = 2328480 * a₀ ∨ Nat.card G = 1876896 * a₀) ∧
       (p ^ f = 9 → Nat.card G = 8514720 * a₀ ∨ Nat.card G = 6441120 * a₀ ∨
         Nat.card G = 7236000 * a₀) := by
-  have : Group.IsPerfect G := StationaryLayerCover.isPerfect_of_nonabelian hGnonab
+  have : Group.IsPerfect G := isPerfect_of_simple hGnonab
   obtain ⟨-, ht2, -, hsC, hs2, hst⟩ := CFSG.Semidihedral.Principal.supplied_t_s_facts hn fS ht
   have hq5 : 5 < p ^ f := by rcases hq with h | h <;> omega
   obtain ⟨-, hconf, -, -⟩ := hconfine G hGnonab hrecognition n hn S fS t (fS (s n)) ht2 hs2 hsC

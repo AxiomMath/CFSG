@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec717Layers
 public import CFSG.RankThree.GF2n.Stroth80.Sec713O2Split
 import CFSG.RankThree.GF2n.Stroth80.Sec7TailCaseOneBar
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 

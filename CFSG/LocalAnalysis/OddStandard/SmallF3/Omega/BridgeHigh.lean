@@ -5,6 +5,8 @@ public import CFSG.Blueprint.Catalog
 import CFSG.Blueprint.SourceClassicalTransport
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesWeir
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,22 +30,15 @@ private theorem aux_statedOmega_mulEquiv_omegaProj {ι : Type} [Fintype ι] [Dec
 private theorem aux_admissible_odd : StatedLieAdmissible .POmegaOdd 3 3 1 := by
   unfold StatedLieAdmissible; decide
 
-private theorem aux_admissible_plus : StatedLieAdmissible .POmegaPlus 4 3 1 := by
-  unfold StatedLieAdmissible; decide
-
 private theorem aux_admissible_minus : StatedLieAdmissible .POmegaMinus 4 3 1 := by
   unfold StatedLieAdmissible; decide
-
-private theorem aux_card_zmod_three : Nat.card (ZMod 3) = 3 ^ 1 := by simp
-
-private theorem aux_irreducible : ∀ s : ZMod 3, s ^ 2 + 0 * s + 1 ≠ 0 := by decide
 
 theorem isOmegaStar_of_lieModel_odd {X : Type} [Group X] (h : LieModel X .POmegaOdd 3 3 1) :
     IsOmegaStar X 7 1 := by
   have h' := LieModel.statedClassicalModel_of_ne_zero (by norm_num : (3 : ℕ) ≠ 0) h
   have hZ : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd 3 (ZMod 3))))
       .POmegaOdd 3 3 1 :=
-    ⟨aux_admissible_odd, ZMod 3, inferInstance, inferInstance, aux_card_zmod_three,
+    ⟨aux_admissible_odd, ZMod 3, inferInstance, inferInstance, card_zmod3_eq_three_pow_one,
       ⟨MulEquiv.refl _⟩⟩
   obtain ⟨e₁⟩ := CFSG.Blueprint.EvenSource.nonempty_mulEquiv_of_statedClassicalModel h' hZ
   obtain ⟨e₂⟩ := aux_statedOmega_mulEquiv_omegaProj (quadOdd 3 (ZMod 3))
@@ -60,7 +55,7 @@ theorem isOmegaStar_of_lieModel_plus {X : Type} [Group X] (h : LieModel X .POmeg
   have h' := LieModel.statedClassicalModel_of_ne_zero (by norm_num : (4 : ℕ) ≠ 0) h
   have hZ : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 (ZMod 3))))
       .POmegaPlus 4 3 1 :=
-    ⟨aux_admissible_plus, ZMod 3, inferInstance, inferInstance, aux_card_zmod_three,
+    ⟨aux_admissible_plus, ZMod 3, inferInstance, inferInstance, card_zmod3_eq_three_pow_one,
       ⟨MulEquiv.refl _⟩⟩
   obtain ⟨e₁⟩ := CFSG.Blueprint.EvenSource.nonempty_mulEquiv_of_statedClassicalModel h' hZ
   obtain ⟨e₂⟩ := aux_statedOmega_mulEquiv_omegaProj (quadPlus 4 (ZMod 3))
@@ -79,7 +74,7 @@ theorem isOmegaStar_of_lieModel_minus {X : Type} [Group X] (h : LieModel X .POme
     nondegenerate_quadMinus_of_finite 4 (ZMod 3) aux_irreducible
   have hZ : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadMinus 4 (ZMod 3) 0 1)))
       .POmegaMinus 4 3 1 :=
-    ⟨aux_admissible_minus, ZMod 3, inferInstance, inferInstance, aux_card_zmod_three,
+    ⟨aux_admissible_minus, ZMod 3, inferInstance, inferInstance, card_zmod3_eq_three_pow_one,
       0, 1, aux_irreducible, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨e₁⟩ := CFSG.Blueprint.EvenSource.nonempty_mulEquiv_of_statedClassicalModel h' hZ
   obtain ⟨e₂⟩ := aux_statedOmega_mulEquiv_omegaProj (quadMinus 4 (ZMod 3) 0 1) hQ
@@ -95,7 +90,7 @@ theorem isOmegaStar_seven_iff {X : Type} [Group X] :
   refine ⟨?_, isOmegaStar_of_lieModel_odd⟩
   intro h
   refine Or.inl ⟨by simp [classicalTags], ?_⟩
-  refine ⟨aux_admissible_odd, ZMod 3, inferInstance, inferInstance, aux_card_zmod_three, ?_⟩
+  refine ⟨aux_admissible_odd, ZMod 3, inferInstance, inferInstance, card_zmod3_eq_three_pow_one, ?_⟩
   obtain ⟨e₁⟩ := h.nonempty_equiv (by norm_num : 2 ≤ 7)
     (nondegenerate_quadOdd 3 (ZMod 3))
     (by rw [Module.finrank_fintype_fun_eq_card]; decide) (quadSign_quadOdd 3)
@@ -110,7 +105,7 @@ theorem isOmegaStar_eight_plus_iff {X : Type} [Group X] :
   refine ⟨?_, isOmegaStar_of_lieModel_plus⟩
   intro h
   refine Or.inl ⟨by simp [classicalTags], ?_⟩
-  refine ⟨aux_admissible_plus, ZMod 3, inferInstance, inferInstance, aux_card_zmod_three, ?_⟩
+  refine ⟨aux_admissible_plus, ZMod 3, inferInstance, inferInstance, card_zmod3_eq_three_pow_one, ?_⟩
   obtain ⟨e₁⟩ := h.nonempty_equiv (by norm_num : 2 ≤ 8)
     (nondegenerate_quadPlus 4 (ZMod 3))
     (by rw [Module.finrank_fintype_fun_eq_card]; decide) (quadSign_quadPlus 4)

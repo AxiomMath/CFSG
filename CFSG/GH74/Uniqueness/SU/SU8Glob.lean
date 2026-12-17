@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU8Act
 public import CFSG.GH74.Uniqueness.SU.SU2ONan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -16,11 +19,6 @@ namespace Glob
 section AOA
 
 variable {V : Type} [Group V]
-
-theorem exists_ne_one_of_ne_bot' {G : Type*} [Group G] {H : Subgroup G} (h : H ≠ ⊥) :
-    ∃ w ∈ H, w ≠ 1 := by
-  by_contra hcon
-  exact h ((Subgroup.eq_bot_iff_forall _).2 fun w hw => by_contra fun h' => hcon ⟨w, hw, h'⟩)
 
 theorem exists_mem_ne_of_three_le [Finite V] {W : Subgroup V} (h3 : 3 ≤ Nat.card W) (a b : V) :
     ∃ u ∈ W, u ≠ a ∧ u ≠ b := by
@@ -147,7 +145,7 @@ theorem goPair_of_data [Finite V] (X C : Subgroup (MulAut V)) (hCX : C ≤ X) (X
     GOPair V (C.subgroupOf X) ∧ fixSub V (C.subgroupOf X) = V₀ ∧
       commSub V (C.subgroupOf X) = V₁ := by
   have hsmul : ∀ (y : ↥X) (v : V), y • v = (y : MulAut V) v := fun y v => rfl
-  obtain ⟨c₀, hc₀, hc₀1⟩ := exists_ne_one_of_ne_bot' hC1
+  obtain ⟨c₀, hc₀, hc₀1⟩ := exists_ne_one_of_ne_bot hC1
   have hfix : fixSub V (C.subgroupOf X) = V₀ := by
     ext v
     constructor
@@ -220,7 +218,7 @@ theorem goPair_of_data [Finite V] (X C : Subgroup (MulAut V)) (hCX : C ≤ X) (X
   · intro x₁ x₂ hne
     by_contra hinf
     apply hne
-    obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_ne_bot' hinf
+    obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_ne_bot hinf
     obtain ⟨hv₁, hv₂⟩ := Subgroup.mem_inf.mp hv
     obtain ⟨s₁, hs₁, hs₁v⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hv₁
     obtain ⟨s₂, hs₂, hs₂v⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hv₂
@@ -240,7 +238,7 @@ theorem goPair_of_data [Finite V] (X C : Subgroup (MulAut V)) (hCX : C ≤ X) (X
     exact smul_subgroup_eq_of_forall V₀ x₁ x₂ h1 h2
   · intro x hx y hy
     rw [hfix] at hx
-    obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_ne_bot' hV₀
+    obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_ne_bot hV₀
     have h6 : x • v ∈ x • V₀ := Subgroup.smul_mem_pointwise_smul _ _ _ hv
     have h7 : x • v ∈ V₀ := by rw [← hx]; exact h6
     exact hCXL x (hTI x v hv hv1 (by rw [← hsmul]; exact h7)) y hy
@@ -466,7 +464,7 @@ theorem lemma203_core {z : G}
         exact (Subgroup.mem_bot).mpr (Subtype.ext this)
       have hNB : Nn ≤ normalizer (B : Set G) := by
         intro n hn
-        refine mem_normalizer_of_conj_le (fun b hb => ?_)
+        refine mem_normalizer_of_forall (fun b hb => ?_)
         obtain ⟨w, hw, rfl⟩ := hb
         let x : ↥X := ⟨ρ ⟨n, hn⟩, ⟨⟨n, hn⟩, rfl⟩⟩
         have h6 : x • w ∈ x • W := Subgroup.smul_mem_pointwise_smul _ _ _ hw

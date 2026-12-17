@@ -3,9 +3,11 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.EncBridge
-public import Certificates.Certificate12631
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gen
 public import CFSG.Sporadic.Schreier.J4SElevenBase1
+import Certificates.Kernel.J4M2.C12631
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77BridgeData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77BridgeData
 
 
 public section
@@ -81,7 +83,7 @@ theorem bridge_parts :
     zM.size = 112 ∧ O.eq (O.mul zRowsN zRowsN) O.one = true ∧
     actOK cAP.1 dataA = true ∧ actOK cBP.1 dataB = true ∧ actOK cZP.1 dataZ = true ∧
     commOK cAP.1 = true ∧ commOK cBP.1 = true ∧ commOK cZP.1 = true := by
-  have hz : bridgeCheck = true := Certificates.certificate12631
+  have hz : bridgeCheck = true := CertificateChecks.KernelJ4Br.bridgeCheck_ok
   unfold bridgeCheck at hz
   simp only [Bool.and_eq_true, beq_iff_eq] at hz
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := hz

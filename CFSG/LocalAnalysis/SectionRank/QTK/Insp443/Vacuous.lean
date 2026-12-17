@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Config
 public import CFSG.Quasithin.Vol2.Ch4Sec4F4411A
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -179,7 +181,7 @@ theorem false_of_twoLocalsSolvable (h : Hyp G T M L B Tp VB K)
   let ψ' : ↥LB →* N := ψ.codRestrict N (fun l => hFnorm ⟨l, rfl⟩)
   have hLBperf : ⁅LB, LB⁆ = LB := LB_perfect h
   have : Group.IsPerfect ↥LB := Subgroup.isPerfect_iff.mpr hLBperf
-  have hψ' : ψ' = 1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one ψ'
+  have hψ' : ψ' = 1 := hom_eq_one ψ'
   have hψ1 : ∀ l : ↥LB, ψ l = 1 := by
     intro l
     have h : ((ψ' l : N) : ↥K ⧸ Z) = 1 := by

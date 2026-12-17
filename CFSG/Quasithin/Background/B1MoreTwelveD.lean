@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B1MoreElevenB
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreTwelveA
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,18 +39,6 @@ structure TwelveHyp (T K : Subgroup (MulAut V)) : Prop where
   card : Nat.card ↥K = 3
   comm : ⁅K, ffJ T⁆ = K
   sub : IsSubnormal K (T ⊔ K)
-
-theorem map_conj_eq_self_of_mem_normalizer {Ω : Type*} [Group Ω] {J : Subgroup Ω} {t : Ω}
-    (ht : t ∈ Subgroup.normalizer (J : Set Ω)) : J.map (MulAut.conj t).toMonoidHom = J := by
-  ext y
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp ht x).mp hx
-  · intro hy
-    refine ⟨t⁻¹ * y * t, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (J : Set Ω)).inv_mem ht) y).mp hy
-    simpa using this
 
 variable {T K : Subgroup (MulAut V)}
 
@@ -90,7 +79,7 @@ theorem TwelveHyp.comm_of_mem (h : TwelveHyp T K) {K' : Subgroup (MulAut V)}
   have hn : t ∈ Subgroup.normalizer (ffJ T : Set (MulAut V)) := B6.le_normalizer_ffJ T ht
   calc ⁅K.map (MulAut.conj t).toMonoidHom, ffJ T⁆
       = ⁅K.map (MulAut.conj t).toMonoidHom, (ffJ T).map (MulAut.conj t).toMonoidHom⁆ := by
-        rw [map_conj_eq_self_of_mem_normalizer hn]
+        rw [map_conj_eq_of_mem_normalizer' hn]
     _ = (⁅K, ffJ T⁆).map (MulAut.conj t).toMonoidHom := (Subgroup.map_commutator _ _ _).symm
     _ = K.map (MulAut.conj t).toMonoidHom := by rw [h.comm]
 

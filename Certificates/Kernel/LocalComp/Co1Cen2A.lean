@@ -14,6 +14,7 @@ public meta import CFSG.Sporadic.Co1Block.Iota
 public import Certificates.Kernel.SporSch.Co1.GenDag
 public import Certificates.Kernel.SporSch.Co1.Stab
 public import CFSG.Certificates.Kernel.SporSch.Co1MatWSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -123,9 +124,6 @@ theorem map_range4 {α : Type} (f : Nat → α) : (List.range 4).map f = [f 0, f
 theorem map_range8 {α : Type} (f : Nat → α) :
     (List.range 8).map f = [f 0, f 1, f 2, f 3, f 4, f 5, f 6, f 7] := rfl
 
-theorem map_range11 {α : Type} (f : Nat → α) :
-    (List.range 11).map f = [f 0, f 1, f 2, f 3, f 4, f 5, f 6, f 7, f 8, f 9, f 10] := rfl
-
 theorem iotaA_u : iotaARows = unpack 24 24 (I.M 23) := iotaRow (by have := hIN; omega)
 
 theorem iotaQ_u {k : Nat} (hk : k < 8) : iotaQRows k = unpack 24 24 (I.M (36 + k)) :=
@@ -138,7 +136,7 @@ theorem base_eq : co1Cen2ABase = (List.range 11).map fun i => unpack 24 24 (G.M 
   unfold co1Cen2ABase co1Cen2AQRows
   rw [aR_u, bR_u, iotaA_u, iotaQ_u (by norm_num), iotaQ_u (by norm_num), iotaQ_u (by norm_num),
     iotaQ_u (by norm_num), iotaQ_u (by norm_num), iotaQ_u (by norm_num), iotaQ_u (by norm_num),
-    iotaQ_u (by norm_num), map_range11, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
+    iotaQ_u (by norm_num), CFSG.map_range11, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
 
 theorem glob_eq : dag co1Cen2ABase (co1Cen2AGlobal.map decWord) =
     (rowsOf G.M G.N, rowsOf G.MI G.N, true) := dagWK_sound base_eq kG

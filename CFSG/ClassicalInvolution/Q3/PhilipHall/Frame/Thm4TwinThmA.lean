@@ -35,7 +35,7 @@ theorem TwinT4Hyp.q8Datum (h : TwinT4Hyp r G Δ) {J : Subgroup G} (hJ : J ∈ Δ
   obtain ⟨e⟩ := h.quat J hJ _ hS
   have e' : ↥(S : Subgroup J) ≃* QuaternionGroup (2 ^ (r - 2)) :=
     ((S : Subgroup J).equivMapOfInjective J.subtype J.subtype_injective).trans e
-  have hcent : J ≤ Subgroup.centralizer ({u} : Set G) := isUniqueInvolution_le_centralizer hu
+  have hcent : J ≤ Subgroup.centralizer ({u} : Set G) := le_centralizer_of_unique hu
   refine ⟨⟨r, h.three_le hJ, ⟨e'⟩⟩, ?_, orderOf_eq_prime (by rw [pow_two]; exact hu.sq)
     hu.ne_one, hcent, h.twoGroup J hJ⟩
   refine TL4.mem_of_isPGroup_of_ne_bot hu hS.1 hS.2.1 fun hbot => ?_
@@ -54,7 +54,7 @@ theorem TwinT4Hyp.tightCore_eq (h : TwinT4Hyp r G Δ) {J : Subgroup G} (hJ : J �
 theorem TwinT4Hyp.hypOmegaGen_conjClass (h : TwinT4Hyp r G Δ) {J : Subgroup G} (hJ : J ∈ Δ) :
     HypOmegaGen (CoreAssembly.conjClass (tightCore J)) := by
   rw [h.tightCore_eq hJ]
-  refine hypOmegaGen_sub h.hyp ?_ (TL4.conjInvariant_conjClass J)
+  refine hypOmegaGen_sub h.hyp ?_ (Asc77.conjInvariant_conjClass J)
   rintro _ ⟨g, rfl⟩
   exact h.hyp.conjInvariant g J hJ
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQOrbitExt
+import CFSG.Mathlib.Data.Fintype.Parity
 
 public section
 
@@ -8,37 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin
 open CFSG.StandardType
-
-private theorem w135c2_omfPOrb_prod_spSgnOn {n : ℕ} (T : Finset (Fin n)) :
-    ∏ a, spSgnOn T a = (-1 : ℤ) ^ T.card := by
-  rw [show (∏ a, spSgnOn T a) = ∏ a, (if a ∈ T then (-1 : ℤ) else 1) from
-    Finset.prod_congr rfl (fun a _ => rfl)]
-  rw [Fintype.prod_ite_mem, Finset.prod_const]
-
-private theorem w135c2_omfPOrb_even_card_pair {α : Type*} [DecidableEq α] {a b : α}
-    (h : a ≠ b) : Even ({a, b} : Finset α).card := by
-  rw [Finset.card_insert_of_notMem (by simpa using h), Finset.card_singleton]
-  exact ⟨1, rfl⟩
-
-private theorem w135c2_omfPOrb_exists_orbit {n j : ℕ} (hn : 2 ≤ n) (π : Equiv.Perm (Fin n))
-    (T : Finset (Fin n)) (hT : Even T.card) :
-    ∃ w : (coxeterMatrix (isFiniteType_cartanD n)).Group,
-      toStdD n (weylAction (isFiniteType_cartanD n) w (omExtWt n j)) =
-        fun b => 2 * (spSgnOn T b * (if (π.symm b).val ≤ j then (1 : ℤ) else 0)) := by
-  have ht : SpIsSign (fun a => spSgnOn T (π a)) := fun a => spIsSign_spSgnOn T (π a)
-  have hprod : ∏ a, spSgnOn T (π a) = 1 := by
-    rw [Equiv.prod_comp π (spSgnOn T), w135c2_omfPOrb_prod_spSgnOn, hT.neg_one_pow]
-  obtain ⟨w, hw⟩ := exists_omRealizes_of_even hn π ht hprod
-  refine ⟨w, ?_⟩
-  have key := hw (omExtWt n j)
-  rw [show toStdD n (omExtWt n j) = fun a => 2 * (if a.val ≤ j then (1 : ℤ) else 0) from
-    toStdD_omFromStdD2 hn _] at key
-  rw [key]
-  funext b
-  show spSgnOn T (π (π.symm b)) * (2 * (if (π.symm b).val ≤ j then (1 : ℤ) else 0)) =
-    2 * (spSgnOn T b * (if (π.symm b).val ≤ j then (1 : ℤ) else 0))
-  rw [Equiv.apply_symm_apply]
-  ring
 
 private theorem w135c2_omfPOrb_stdReflD_indicator {n j : ℕ} (hj : j + 2 = n) {k : Fin n}
     (hk : k.val + 1 ≤ j) :
@@ -104,11 +74,11 @@ private theorem w135c2_omfPOrb_four_data {n j : ℕ} (hn : 4 ≤ n) (hj1 : 1 ≤
     intro i
     fin_cases i <;> simp only [T]
     · exact ⟨0, rfl⟩
-    · exact w135c2_omfPOrb_even_card_pair h01
+    · exact ompOrb_even_card_pair h01
     · exact ⟨0, rfl⟩
-    · exact w135c2_omfPOrb_even_card_pair h01
+    · exact ompOrb_even_card_pair h01
   have hex : ∀ i, ∃ w, toStdD n (weylAction (isFiniteType_cartanD n) w (omExtWt n j)) =
-      fun a => 2 * d i a := fun i => w135c2_omfPOrb_exists_orbit hn2 (π i) (T i) (hT i)
+      fun a => 2 * d i a := fun i => c2slomqoe_exists_orbit hn2 (π i) (T i) (hT i)
   choose w hw using hex
   have hd0 : ∀ i, d i i0 = ![0, 0, 1, -1] i := by
     intro i

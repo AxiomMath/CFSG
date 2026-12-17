@@ -62,12 +62,12 @@ theorem autOn_baum_le_autOn_thompsonJ (hv : VHyp G T M V) :
     intro t ht
     obtain ⟨a, haT, rfl⟩ := mem_autOn_iff.1 ht
     have haN : (a : Γ) ∈ Subgroup.normalizer (V : Set Γ) := a.2
-    rw [← autOn_conjSub haN, conjSub_eq_of_mem_normalizer']
+    rw [← autOn_conjSub haN, BHS.conjSub_eq_of_mem_normalizer]
     exact normalizer_le_normalizer_thompsonJ T (Subgroup.le_normalizer haT)
   have hQ2 : IsPGroup 2 ↥(autOn (baum T) V) := isPGroup_autOn (hT2.to_le hBT) hBN
   have hQP : autOn (baum T) V ≤ autOn G V := autOn_le_autOn V (hBT.trans hTG)
   have hXQ : autOn (thompsonJ T) V ≤ autOn (baum T) V :=
-    autOn_le_autOn V (B6.thompsonJ_le_baum T)
+    autOn_le_autOn V (C5.thompsonJ_le_baum' T)
   have hfix : fixV (autOn (thompsonJ T) V) ≤ fixV (autOn (baum T) V) := by
     intro w hw b hb
     obtain ⟨x, hxB, rfl⟩ := mem_autOn_iff.mp hb
@@ -80,7 +80,7 @@ theorem autOn_baum_le_autOn_thompsonJ (hv : VHyp G T M V) :
     have hxw : (w : Γ) * (x : Γ) = (x : Γ) * (w : Γ) :=
       Subgroup.mem_centralizer_iff.mp hxB.2 w hwΩ
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     calc (x : Γ) * (w : Γ) * (x : Γ)⁻¹ = ((w : Γ) * x) * (x : Γ)⁻¹ := by rw [hxw]
       _ = w := by group
   have := baum_le_genD hV2 hF hXdef hoff hX2 hXle hXne hXT hQ2 hQP hXQ hfix

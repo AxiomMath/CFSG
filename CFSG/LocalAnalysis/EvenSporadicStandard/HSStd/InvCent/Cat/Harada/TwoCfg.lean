@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.Step1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,19 +17,6 @@ open scoped commutatorElement
 section Cfg
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_iff_of_commute {H K : Subgroup G} (h : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hcomm : ∀ (m : H) (n : K), Commute (H.subtype m) (K.subtype n) :=
-    fun m n => h m m.2 n n.2
-  have hr := MonoidHom.noncommCoprod_range H.subtype K.subtype hcomm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-  rw [← hr]
-  constructor
-  · rintro ⟨⟨m, n⟩, rfl⟩
-    exact ⟨m, m.2, n, n.2, by rw [MonoidHom.noncommCoprod_apply]; rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), by rw [MonoidHom.noncommCoprod_apply]; rfl⟩
 
 abbrev fourGroup (t v : G) : Subgroup G := zpowers t ⊔ zpowers v
 
@@ -39,18 +30,15 @@ structure TwoCfg (t v : G) (J : Subgroup G) : Prop where
   hCv : centralizer ({v} : Set G) = centralizer ({t} : Set G)
   hCtv : centralizer ({t * v} : Set G) = centralizer ({t} : Set G)
 
-theorem centralizer_singleton_one : centralizer ({1} : Set G) = ⊤ :=
-  eq_top_iff.2 fun x _ => mem_centralizer_singleton_iff.2 (by simp)
-
 namespace TwoCfg
 
 variable {t v : G} {J : Subgroup G} (h : TwoCfg t v J)
 
 include h
 
-theorem t_sq : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two h.ht
+theorem t_sq : t * t = 1 := mul_self_of_orderOf_eq_two h.ht
 
-theorem t_ne_one : t ≠ 1 := ne_one_of_orderOf_eq_two h.ht
+theorem t_ne_one : t ≠ 1 := fendel_ne_one h.ht
 
 theorem tv_comm : t * v = v * t := by
   have h1 : v ∈ centralizer ({v} : Set G) := mem_centralizer_singleton_iff.2 rfl
@@ -60,12 +48,12 @@ theorem tv_comm : t * v = v * t := by
 theorem v_ne_one (htop : centralizer ({t} : Set G) ≠ ⊤) : v ≠ 1 := by
   rintro rfl
   apply htop
-  rw [← h.hCv, centralizer_singleton_one]
+  rw [← h.hCv, centralizer_one_eq_top]
 
 theorem v_ne_t (htop : centralizer ({t} : Set G) ≠ ⊤) : v ≠ t := by
   rintro rfl
   apply htop
-  rw [← h.hCtv, h.t_sq, centralizer_singleton_one]
+  rw [← h.hCtv, h.t_sq, centralizer_one_eq_top]
 
 theorem tv_ne_one (htop : centralizer ({t} : Set G) ≠ ⊤) : t * v ≠ 1 := by
   intro h1
@@ -76,16 +64,16 @@ theorem tv_ne_one (htop : centralizer ({t} : Set G) ≠ ⊤) : t * v ≠ 1 := by
 
 theorem zpowers_comm : ∀ a ∈ zpowers t, ∀ b ∈ zpowers v, a * b = b * a := by
   intro a ha b hb
-  rcases (mem_zpowers_iff_of_mul_self_eq_one h.t_sq).1 ha with rfl | rfl <;>
-    rcases (mem_zpowers_iff_of_mul_self_eq_one h.hv).1 hb with rfl | rfl <;>
+  rcases (wsup_mem_zpowers_iff h.t_sq).1 ha with rfl | rfl <;>
+    rcases (wsup_mem_zpowers_iff h.hv).1 hb with rfl | rfl <;>
       first | simp | exact h.tv_comm
 
 theorem mem_fourGroup {x : G} : x ∈ fourGroup t v ↔ x = 1 ∨ x = t ∨ x = v ∨ x = t * v := by
-  rw [mem_sup_iff_of_commute h.zpowers_comm]
+  rw [mem_sup_iff_of_comm h.zpowers_comm]
   constructor
   · rintro ⟨a, ha, b, hb, rfl⟩
-    rcases (mem_zpowers_iff_of_mul_self_eq_one h.t_sq).1 ha with rfl | rfl <;>
-      rcases (mem_zpowers_iff_of_mul_self_eq_one h.hv).1 hb with rfl | rfl <;> simp
+    rcases (wsup_mem_zpowers_iff h.t_sq).1 ha with rfl | rfl <;>
+      rcases (wsup_mem_zpowers_iff h.hv).1 hb with rfl | rfl <;> simp
   · rintro (rfl | rfl | rfl | rfl)
     · exact ⟨1, one_mem _, 1, one_mem _, one_mul 1⟩
     · exact ⟨x, mem_zpowers x, 1, one_mem _, mul_one x⟩
@@ -210,8 +198,8 @@ theorem centralizerDerived_eq (_htop : centralizer ({t} : Set G) ≠ ⊤) :
   have hx' := hx
   have hy' := hy
   rw [h.hC] at hx' hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute h.hcomm).1 hx'
-  obtain ⟨c, hc, d, hd, rfl⟩ := (mem_sup_iff_of_commute h.hcomm).1 hy'
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm h.hcomm).1 hx'
+  obtain ⟨c, hc, d, hd, rfl⟩ := (mem_sup_iff_of_comm h.hcomm).1 hy'
   have hbC : b ∈ centralizer ({t} : Set G) := h.le_centralizer_J hb
   have hdC : d ∈ centralizer ({t} : Set G) := h.le_centralizer_J hd
   rw [commutator_central_mul_left (h.fourGroup_central ha hbC) (h.fourGroup_central ha hy),

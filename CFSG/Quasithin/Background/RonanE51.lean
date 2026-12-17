@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE51One
 public import CFSG.Quasithin.Background.RonanE51Two
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -62,11 +63,11 @@ theorem e5_1 {P : Subgroup G} {i j : ℕ} (hP : IsSylowIn 2 P ⊤) {A K : Subgro
   have hDK : D ≤ K := omegaOneCenter_le_of_tau hAJ hK.2.1
   have hDW : D ≤ Subgroup.centralizer (W' : Set G) := fun d hd =>
     Subgroup.mem_centralizer_iff.2 fun w hw => mem_centralizer_of_mem_omegaOneCenterOf hd (hWJ hw)
-  have hDel : IsElemAbelian 2 D := B2F.isElemAbelian_omegaOneCenterOf _
+  have hDel : IsElemAbelian 2 D := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hDA : ∀ d ∈ D, ∀ a ∈ A, d * a = a * d := fun d hd a ha =>
     (mem_centralizer_of_mem_omegaOneCenterOf hd (hAJ ha)).symm
   have hDQW : D ⊓ Q ≤ W' :=
-    le_wGen_of_commute hA₁ (B2F.isElemAbelian_mono inf_le_left hDel) inf_le_right
+    le_wGen_of_commute hA₁ (Fan86.Sigma3.elem_mono inf_le_left hDel) inf_le_right
       fun v hv a ha => hDA v hv.1 a ha.1
   have hQD : Q ≤ Subgroup.normalizer (D : Set G) :=
     (hQP.trans (E5.le_normalizer_thompsonJk (i + j) P)).trans
@@ -77,7 +78,7 @@ theorem e5_1 {P : Subgroup G} {i j : ℕ} (hP : IsSylowIn 2 P ⊤) {A K : Subgro
   have hSres : twoResidual S ≤ twoResidual K ⊓ Subgroup.centralizer (Q : Set G) :=
     le_inf (E1.twoResidual_mono hSK) hres
   have hDQ : D ≤ Q := by
-    have hD2 : IsPGroup 2 D := B2F.isPGroup_of_isElemAbelian hDel
+    have hD2 : IsPGroup 2 D := G92.isPGroup_two_of_elem hDel
     rcases hK.2.2.2 with ⟨hE, -⟩ | ⟨hE, -⟩
     ·
       have hSR := hSres.trans (h1 hE)

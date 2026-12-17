@@ -13,14 +13,6 @@ open CFSG.Quasithin CFSG.Quasithin.FFC CFSG.Open Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem c23a_bridgep_mkTil_bot_injective (V : Subgroup G) (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro x y h
-  have h1 : x.val * (y.val)⁻¹ ∈ (⊥ : Subgroup G) :=
-    (mkTil_eq_iff (⊥ : Subgroup G) V hV x y).1 h
-  exact IntMod.val_injective (mul_inv_eq_one.1 (Subgroup.mem_bot.1 h1))
-
-omit [Finite G] in
 private theorem c23a_bridgep_card_preTil (V : Subgroup G) (hV : IsElemAbelian 2 V)
     (E : Subgroup (Vtil (⊥ : Subgroup G) V hV)) :
     Nat.card (preTil (⊥ : Subgroup G) V hV E) = Nat.card E := by

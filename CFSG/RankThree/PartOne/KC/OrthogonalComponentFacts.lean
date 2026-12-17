@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalLocalComponentDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockQuasisimple
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

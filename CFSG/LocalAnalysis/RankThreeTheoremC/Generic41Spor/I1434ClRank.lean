@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434General
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 import all CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossPSU
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294OuterDiagRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,11 +67,11 @@ theorem false_of_psu_five_le (h : UnitaryFieldData ℓ f F) (hn : 5 ≤ n) (h5 :
   rcases Nat.lt_or_ge n 6 with hn6 | hn6
   · have hn5 : n = 5 := by omega
     subst hn5
-    obtain ⟨ζ, hζ⟩ := psu_exists_zeta Nat.prime_five h.card_eq_sq h5
-    have hzp := psu_zeta_pow h5 hζ
+    obtain ⟨ζ, hζ⟩ := WeakClosureHeis.psu_exists_zeta Nat.prime_five h.card_eq_sq h5
+    have hzp := qsPSU_zeta_pow h5 hζ
     have hq0 : ℓ ^ f ≠ 0 := pow_ne_zero _ h.prime.ne_zero
     have hd : diagGL 5 ![ζ, ζ⁻¹, 1, 1, 1] ∈ StatedSU 5 (ℓ ^ f) F := by
-      refine diagGL_mem_statedSU hq0 _ (fun i => hzp _ ?_) ?_
+      refine WeakClosureThree.PSUThree.diagGL_mem hq0 _ (fun i => hzp _ ?_) ?_
       · fin_cases i
         · exact Subgroup.mem_zpowers ζ
         · exact Subgroup.inv_mem _ (Subgroup.mem_zpowers ζ)
@@ -79,7 +80,7 @@ theorem false_of_psu_five_le (h : UnitaryFieldData ℓ f F) (hn : 5 ≤ n) (h5 :
         · exact Subgroup.one_mem _
       · simp [Fin.prod_univ_five]
     have hc : permGL 5 (finRotate 5) ∈ StatedSU 5 (ℓ ^ f) F :=
-      permGL_mem_statedSU hq0 _ (by rw [sign_finRotate]; decide)
+      WeakClosureThree.PSUThree.permGL_mem hq0 _ (by rw [sign_finRotate]; decide)
     obtain ⟨U, hU, hUd⟩ := exists_not_cyclic_derived_projFive hζ (StatedSU 5 (ℓ ^ f) F) hd hc
     exact false_of_not_cyclic_derived e hab hU hUd
   · exact false_of_four_le_pRank_top e hQ

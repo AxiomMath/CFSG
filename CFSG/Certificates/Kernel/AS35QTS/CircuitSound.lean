@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.AS35QTS.Checks
 public import CFSG.LargeExtraspecial.AS35QTSCode
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -119,16 +121,10 @@ theorem mulD_ofCd (x y : Cd) : mulD bOps (ofCd x) (ofCd y) = ofCd (mulC x y) := 
 
 @[expose] def laneOf (c : Nat) (X : PL Nat) : PL Bool := mapP (fun p => p.testBit c) X
 
-theorem tb_land (p q c : Nat) : (Nat.land p q).testBit c = (p.testBit c && q.testBit c) :=
-  Nat.testBit_land p q c
-
-theorem tb_xor (p q c : Nat) : (Nat.xor p q).testBit c = xor (p.testBit c) (q.testBit c) :=
-  Nat.testBit_xor p q c
-
 theorem lane_mulD (t c : Nat) (X Y : PL Nat) :
     laneOf c (mulD (natOps t) X Y) = mulD bOps (laneOf c X) (laneOf c Y) := by
   simp only [laneOf, mapP, mulD, mvD, rowD, dotL, dotH, dl, dh, pl, ph, betaT, hL, hH, col0, col1,
-    col2, natOps, bOps, tb_land, tb_xor]
+    col2, natOps, bOps, tb_land, testBit_nxor]
 
 theorem lane_mulP (t c : Nat) {X Y : PL Nat} {x y : Cd} (hX : laneOf c X = ofCd x)
     (hY : laneOf c Y = ofCd y) : laneOf c (mulD (natOps t) X Y) = ofCd (mulC x y) := by

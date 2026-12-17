@@ -4,6 +4,7 @@ public import CFSG.RankThree.SubgroupLists.MitchellFrameBar
 public import CFSG.RankThree.SubgroupLists.MitchellPlusImage
 import CFSG.RankThree.SubgroupLists.MitchellDicksonTwo
 import CFSG.RankThree.SubgroupLists.MitchellFourFrame
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem false_of_relOrder_ten (hp2 : p ≠ 2) {G : Subgroup (GL V₄ K)}
     (h5 : plusBlock (frameMat φ k ⟪z⟫) ^ 5 = (-eps) • 1)
     (hD : ∀ j, 1 ≤ j → j < 5 →
       plusBlock (frameMat φ k ⟪z⟫) ^ j ≠ 1 ∧ plusBlock (frameMat φ k ⟪z⟫) ^ j ≠ -1) : False := by
-  have h2 : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have he2 : eps * eps = 1 := by rcases heps with rfl | rfl <;> norm_num
   have he5 : eps ^ 5 = eps := by rcases heps with rfl | rfl <;> norm_num
   obtain ⟨g₀, hg₀G, hg₀⟩ := exists_frame_tStd_of_relOrder_ten h2 hneg φ k hzG hzt he2 hzm
@@ -86,14 +87,14 @@ theorem minusBlock_eq_one_or_neg_of_plusBlock (hp5 : 5 ≤ p)
     (hZ : ∀ z ∈ Subgroup.center G, (z : GL V₄ K) = 1 ∨ (z : GL V₄ K) = -1)
     (hneg : (-1 : GL V₄ K) ∈ G) (hU0 : ∀ x ∈ G, IsSqZero x → x = 1) (φ : K →+* K')
     {k : GL V₄ K'} (hk : k ∈ StatedSp 2 K')
-    (hA5 : Nonempty (plusImage (two_ne_zero_of_charP (p := p) (by omega))
+    (hA5 : Nonempty (plusImage (PartOne.Census3.two_ne_zero_of_charP (p := p) (by omega))
       (frameGroup φ (k * swapGL) G) ≃* alternatingGroup (Fin 5)))
     {c : GL V₄ K} (hcG : c ∈ G)
     (hct : frameMat φ k ⟪c⟫ * tStdMat = tStdMat * frameMat φ k ⟪c⟫)
     (hcp : plusBlock (frameMat φ k ⟪c⟫) = 1 ∨ plusBlock (frameMat φ k ⟪c⟫) = -1) :
     minusBlock (frameMat φ k ⟪c⟫) = 1 ∨ minusBlock (frameMat φ k ⟪c⟫) = -1 := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hk' : k * swapGL ∈ StatedSp 2 K' := mul_mem hk swapGL_mem
   set X : Subgroup (GL V₄ K) := G ⊓ (stdCent K').comap (frameHom φ k) with hXd
   have hXG : ∀ g ∈ X, g ∈ G := fun g hg => (Subgroup.mem_inf.mp hg).1
@@ -148,7 +149,7 @@ theorem minusBlock_eq_one_or_neg_of_plusBlock (hp5 : 5 ≤ p)
         plusBlock (frameMat φ (k * swapGL) ⟪(b : GL V₄ K)⟫) = -1 := by
       rw [← pow_two]
       rcases hDb2 with h | h
-      · rcases eq_one_or_neg_of_mul_self h2 hdet (by rwa [pow_two] at h) with h' | h'
+      · rcases eq_one_or_neg_one_of_sq h2 hdet (by rwa [pow_two] at h) with h' | h'
         · exact absurd h' hDb1.1
         · exact absurd h' hDb1.2
       · exact h

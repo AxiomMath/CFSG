@@ -102,10 +102,10 @@ theorem rckIIp_POmegaMinus_fieldExt
     rckIIp_component_model_PSL_or_PSU n (minusCoeffs_irr 2 f) hn f hc S hSU hS hodd hε hJe he
       heε hdeg
   have hperf : _root_.commutator ↥J' = ⊤ := hJe.2.2.1
-  obtain ⟨ξ⟩ := fepome_quotientCenter φ hφk hperf
+  obtain ⟨ξ⟩ := ClassicalPosition.fepome_quotientCenter φ hφk hperf
   have hmod' : CFSG.Open.StatedClassicalModel
       (↥(J'.map φ) ⧸ Subgroup.center ↥(J'.map φ)) t' m' 2 f' :=
-    fepome_statedClassicalModel_congr ξ t' m' 2 f' hmod
+    ClassicalPosition.fepome_statedClassicalModel_congr ξ t' m' 2 f' hmod
   exact CFSG.StandardType.RCKC1.rckIIp_false_of_alt_eight_statedClassicalModel
     ht' (by omega) hmod' hA8
 

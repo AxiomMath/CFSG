@@ -39,8 +39,8 @@ variable {G : Type} [Group G] [Finite G]
 theorem isSimpleGroup_thetaQuot_of_not_three_dvd {X J : Subgroup G}
     (hJ : J ∈ thetaComponentsIn X) (h3 : ¬ 3 ∣ Nat.card J) :
     IsSimpleGroup (↥J ⧸ aschbacherSolvableCore 3 ↥J) := by
-  have hq := Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423 hJ
-  refine isSimpleGroup_of_isQuasisimple_of_center_eq_bot hq ?_
+  have hq := Sec18.quasisimple_of_mem_thetaComponentsIn hJ
+  refine Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq ?_
   set θ := aschbacherSolvableCore 3 ↥J with hθ
   obtain ⟨hθs, -, -, hθmax, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three
@@ -115,7 +115,7 @@ theorem sol166_of_delta
   have hJleO : J ≤ O := le_of_mem_thetaComponentsIn hJO
   have h3J : ¬ 3 ∣ Nat.card J := fun h => h3O (h.trans (Subgroup.card_dvd_of_le hJleO))
   have hs := isSimpleGroup_thetaQuot_of_not_three_dvd hJX h3J
-  have hq := Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423 hJX
+  have hq := Sec18.quasisimple_of_mem_thetaComponentsIn hJX
   have hnab : ∃ a b : ↥J ⧸ aschbacherSolvableCore 3 ↥J, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hq.2.2
     obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective _ a
@@ -130,7 +130,7 @@ theorem sol166_of_delta
     KFacts.KS14.suzukiModel_of_inCatalog_of_not_three_dvd _ hnab hcat h3Q
   have hθ := htheta G hG X J hJX m hm
   have hm' : CFSG.Blueprint.SuzukiModel (↥J ⧸ CFSG.pCore 2 ↥J) 2 m :=
-    suzukiModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ) hm
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (QuotientGroup.quotientMulEquivOfEq hθ) hm
   exact hXM (hΩ J X (hΔ X hX hXM J hJO ⟨m, hm⟩) ⟨m, hm'⟩ (le_of_mem_thetaComponentsIn hJX) hX)
 
 end Sol

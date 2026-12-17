@@ -39,9 +39,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 
 public section
 
@@ -110,7 +108,7 @@ theorem ggConfig_exists_abelianPreimage_psl_three {G : Type} [Group G] [Finite G
       (LargeEvenProj (LargeEvenSLGroup (Fin 3) E)) .PSL 3 2 m :=
     Or.inl ⟨by decide, hSCM⟩
   have hPSLJ : CFSG.Blueprint.LieModel (↥J ⧸ Subgroup.center ↥J) .PSL 3 2 m :=
-    lieModel_of_mulEquiv' σ.symm hPSL0
+    Blueprint.LieModel.of_mulEquiv σ.symm hPSL0
   obtain ⟨hAtag, hArank, hAn⟩ :=
     ggStdSubLinearThreeAux_label hlab_J hm hMarkedCenter hPSLJ
   have hlab_eq : lab_J = ⟨.A, 2, m⟩ := by
@@ -137,7 +135,7 @@ theorem ggConfig_exists_abelianPreimage_psl_three {G : Type} [Group G] [Finite G
     exact Subgroup.mem_map.mpr
       ⟨ggBsAut hNJ ⟨b, hb⟩, ⟨⟨b, hb⟩, rfl⟩, rfl⟩
   · intro j
-    refine ⟨ggBsAut hNJ ⟨b, hb⟩ j, normalizerMonoidHom_coe J ⟨b, hNJ hb⟩ j, ?_⟩
+    refine ⟨ggBsAut hNJ ⟨b, hb⟩ j, nmh_coe J ⟨b, hNJ hb⟩ j, ?_⟩
     rw [← hA]
     exact (ggLAut_apply J θ_J ⟨b, hNJ hb⟩ j).symm
 

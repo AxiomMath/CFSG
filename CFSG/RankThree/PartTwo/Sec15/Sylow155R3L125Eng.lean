@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import CFSG.LocalAnalysis.StandardType.GGRawAutRestCore
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9ONProofCube
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,11 +66,11 @@ theorem res3L125_card_le_three_mul_card_center {c : MulAut J} {j : J} (hj : MulA
       _ = (Nat.card T * T.index) * Nat.card (Subgroup.center J) := by
           rw [Subgroup.card_mul_index T]
       _ = Nat.card T * Nat.card (Subgroup.center J) * T.index := by ring
-  have h1 := Sec14.Res9ON.card_eq_card_ker_mul_card_range φ
+  have h1 := card_eq_ker_mul_range φ
   have h2 : Nat.card φ.range ≤ Nat.card (Subgroup.center J) := Subgroup.card_le_card_group _
   have h3 : Nat.card φ.ker ≤ 3 * Nat.card (Subgroup.center J) := by
     let g : φ.ker →* J ⧸ Subgroup.center J := π.comp (Tt.subtype.comp φ.ker.subtype)
-    have hg := Sec14.Res9ON.card_eq_card_ker_mul_card_range g
+    have hg := card_eq_ker_mul_range g
     have hk : Nat.card g.ker ≤ Nat.card (Subgroup.center J) := by
       have hx : ∀ x : g.ker, (((x : φ.ker) : Tt) : J) ∈ Subgroup.center J := fun x =>
         (QuotientGroup.eq_one_iff (((x : φ.ker) : Tt) : J)).mp (MonoidHom.mem_ker.mp x.2)
@@ -178,7 +180,7 @@ theorem res3L125_false_of_rows
   have hZG : Subgroup.center G = ⊥ := by
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e,
       Group.IsPerfect.center_quotient_center_eq_bot J, Subgroup.map_bot]
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot hZG
+  have hinj := conj_injective_of_center_bot hZG
   have hσ3 : (l125Phi e c) ^ 3 = 1 := by rw [← map_pow, hd.c_pow, map_one]
   have hσ1 : l125Phi e c ≠ 1 := fun h => hd.c_ne_one (hΦ (h.trans (map_one _).symm))
   obtain ⟨x₀, hx₀⟩ := CFSG.StandardType.RawAut.mem_inner_of_isPGroup_outer hout

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SL2EOff
 public import CFSG.Quasithin.EmptyFaithful.T1521SL2EAct
 public import CFSG.Quasithin.EmptyFaithful.S153WJOff
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -12,46 +14,6 @@ open CFSG.PSL2Table CFSG.Open CFSG.QuasithinUnique
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem conjByElt_one' (K : Subgroup G) : conjByElt 1 K = K := by
-  ext x
-  rw [mem_conjByElt]
-  simp
-
-theorem conjByElt_mul' (s t : G) (K : Subgroup G) :
-    conjByElt (s * t) K = conjByElt s (conjByElt t K) := by
-  ext x
-  rw [mem_conjByElt, mem_conjByElt, mem_conjByElt]
-  rw [mul_inv_rev]
-  group
-
-theorem mem_normalizer_of_conjByElt_eq {y : G} {L : Subgroup G} (h : conjByElt y L = L) :
-    y ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := mem_conjByElt (t := y) (x := y * x * y⁻¹) (K := L)
-  rw [h] at h1
-  have h2 : y⁻¹ * (y * x * y⁻¹) * y = x := by group
-  rw [h2] at h1
-  exact h1.symm
-
-theorem isElemAbelian_conjByElt {V : Subgroup G} (hV : IsElemAbelian 2 V) (a : G) :
-    IsElemAbelian 2 (conjByElt a V) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨x, u, hu, rfl⟩ := x
-    obtain ⟨y, v, hv, rfl⟩ := y
-    apply Subtype.ext
-    have h := congrArg Subtype.val (hV.1.is_comm.comm (⟨u, hu⟩ : V) ⟨v, hv⟩)
-    change (a * u * a⁻¹) * (a * v * a⁻¹) = (a * v * a⁻¹) * (a * u * a⁻¹)
-    have h' : u * v = v * u := h
-    calc (a * u * a⁻¹) * (a * v * a⁻¹) = a * (u * v) * a⁻¹ := by group
-      _ = a * (v * u) * a⁻¹ := by rw [h']
-      _ = (a * v * a⁻¹) * (a * u * a⁻¹) := by group
-  · obtain ⟨u, hu, rfl⟩ := hx
-    have h := hV.2 u hu
-    change (a * u * a⁻¹) ^ 2 = 1
-    rw [conj_pow, h]
-    group
 
 variable [Finite G]
 
@@ -72,7 +34,7 @@ theorem le_normalizer_of_wreath {S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
     have h1 : conjByElt y L ∈ conjSubgroupsBy S L := ⟨y, hy, rfl⟩
     rw [hset] at h1
     rcases h1 with h1 | h1
-    · exact absurd (mem_normalizer_of_conjByElt_eq h1) hyn
+    · exact absurd (mem_normalizer_of_conjByElt_eq_aux h1) hyn
     · exact h1
   have hMa : conjByElt a L = conjByElt t L := hM a haS han
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
@@ -88,8 +50,8 @@ theorem le_normalizer_of_wreath {S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
     · right
       refine ⟨A.mul_mem (A.inv_mem haA) hx, ?_⟩
       have h1 : conjByElt x L = conjByElt a L := (hM x (hA.1 hx) hxn).trans hMa.symm
-      apply mem_normalizer_of_conjByElt_eq
-      rw [conjByElt_mul', h1, ← conjByElt_mul', inv_mul_cancel, conjByElt_one']
+      apply mem_normalizer_of_conjByElt_eq_aux
+      rw [GoldMLA.conjByElt_mul', h1, ← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
   have hindexA : Nat.card A ≤ 2 * Nat.card ↥(A ⊓ Subgroup.normalizer (L : Set G)) :=
     W153.card_le_two_mul_of_forall inf_le_left hAcomm haA ha2 hhalf
   obtain ⟨K, hKf, hKfin, φ, hK, hφ⟩ := exists_equiv_unipotent (by omega) hL hSyl
@@ -109,7 +71,7 @@ theorem le_normalizer_of_wreath {S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
         Subgroup.centralizer ((S ⊓ L : Subgroup G) : Set G)) :=
     card_le_two_mul_of_twist hK (fun x : K => ((φ.symm (mk (unip x)) : ↥L) : G))
       (coord_injective φ) (coord_mem φ hφ) (fun y hy => coord_surj φ hφ hVL hy)
-      (B2F.isElemAbelian_mono inf_le_left hA.2.1)
+      (Fan86.Sigma3.elem_mono inf_le_left hA.2.1)
       (fun b hb => exists_twist_conj φ hφ hb.2 (hSN b hb))
   set VL : Subgroup G := S ⊓ L with hVLdef
   set VM : Subgroup G := conjByElt a VL with hVMdef
@@ -126,7 +88,7 @@ theorem le_normalizer_of_wreath {S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
   have hcommLM : ∀ x ∈ VL, ∀ y ∈ VM, x * y = y * x := fun x hx y hy =>
     hLM x (hVL hx) y (hVMM hy)
   have hVLea : IsElemAbelian 2 VL := isElemAbelian_of_equiv_unipotent φ hφ hVL
-  have hVMea : IsElemAbelian 2 VM := isElemAbelian_conjByElt hVLea a
+  have hVMea : IsElemAbelian 2 VM := isElemAbelian_conjByElt_aux hVLea a
   have hUea : IsElemAbelian 2 (VL ⊔ VM) := B2F.isElemAbelian_sup_of_commute hVLea hVMea hcommLM
   have hUS : VL ⊔ VM ≤ S := sup_le inf_le_left hVMS
   have hbot : VL ⊓ VM = ⊥ := by
@@ -152,7 +114,7 @@ theorem le_normalizer_of_wreath {S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
   have hVMcard : Nat.card VM = Nat.card VL :=
     Subgroup.card_map_of_injective (f := (MulAut.conj a).toMonoidHom) (MulAut.conj a).injective
   have hUcard : Nat.card ↥(VL ⊔ VM) = Nat.card K * Nat.card K := by
-    have h := B2F.card_sup_mul_card_inf_of_commute hcommLM
+    have h := card_sup_mul_card_inf_of_comm hcommLM
     rw [hbot, Subgroup.card_bot, mul_one, hVMcard, hVLcard] at h
     exact h
   have hAU : Nat.card ↥(A ⊓ (VL ⊔ VM)) ≤ Nat.card K := by
@@ -173,7 +135,7 @@ theorem le_normalizer_of_wreath {S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
       intro x hx y hy
       exact congrArg Subtype.val (hUea.1.is_comm.comm (⟨x, hHU hx⟩ : ↥(VL ⊔ VM))
         ⟨y, Subgroup.mem_sup_left hy⟩)
-    have h := B2F.card_sup_mul_card_inf_of_commute hcommHVL
+    have h := card_sup_mul_card_inf_of_comm hcommHVL
     rw [hHVL, Subgroup.card_bot, mul_one] at h
     have hle : Nat.card ↥((A ⊓ (VL ⊔ VM)) ⊔ VL) ≤ Nat.card ↥(VL ⊔ VM) :=
       Subgroup.card_le_of_le (sup_le hHU le_sup_left)

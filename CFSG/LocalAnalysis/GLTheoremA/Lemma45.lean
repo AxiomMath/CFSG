@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma44
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,20 +11,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sSup {S : Set (Subgroup G)} {g : G}
-    (h : ∀ L ∈ S, g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((sSup S : Subgroup G) : Set G) := by
-  have key : ∀ g' : G, (∀ L ∈ S, g' ∈ Subgroup.normalizer (L : Set G)) →
-      sSup S ≤ GLBConj g' (sSup S) := fun g' hg' =>
-    sSup_le fun L hL => by
-      rw [← mem_normalizer_iff_gLBConj_eq.1 (hg' L hL)]
-      exact gLBConj_mono (le_sSup hL)
-  rw [mem_normalizer_iff_gLBConj_eq]
-  refine le_antisymm ?_ (key g h)
-  have h' := gLBConj_mono (g := g) (key g⁻¹ fun L hL => Subgroup.inv_mem _ (h L hL))
-  rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h'
 
 omit [Finite G] in
 theorem card_eq_card_pQuot_mul (p : ℕ) (K : Subgroup G) :
@@ -41,7 +28,7 @@ theorem card_pQuot_lt_of_le_normalizer {p : ℕ} (hp : p.Prime) {M N : Subgroup 
   have hMO : M ⊓ O = GLAPPrimeCoreOf p M := glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsn
   have hON : O ≤ N := Subgroup.map_subtype_le _
   have hMnO : M ≤ Subgroup.normalizer (O : Set G) := hMN.trans (le_normalizer_glaPPrimeCoreOf p N)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hMnO
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hMnO
   rw [sup_comm, inf_comm, hMO] at h1
   have h2 := card_eq_card_pQuot_mul p M
   have h3 := card_eq_card_pQuot_mul p N
@@ -80,11 +67,11 @@ theorem card_pQuot_sSup_le_mxB {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G �
   · rw [← (hI L hL).2]
     refine sup_le_sup (le_biSup (fun L => GLAPLayer p (L ⊓ Cx')) hL) ?_
     have hsn : IsSubnormal L (sSup S) :=
-      isSubnormal_of_le_of_le (hS L hL).1.2.1 (le_sSup hL) hSX
+      Quasithin.A3.subnormal_of_le_of_le (hS L hL).1.2.1 (le_sSup hL) hSX
     rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsn]
     exact inf_le_right
   · obtain ⟨hLc, hB'L, hx'L, hnc⟩ := hS L hL
-    exact (le_closureIn_self _ _).trans
+    exact (T173S.le_closureIn_self _ _).trans
       (le_MxB (lemma44b_closure hp hEC h183 hKP hsimple hnonab hB' hx' hxB' hB'L hLc hx'L hnc).1)
 
 theorem lemma45 {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Prop}

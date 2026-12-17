@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bTensor
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -76,9 +77,9 @@ theorem frobAut_dElt (l : Kˣ) : frobAut K (dElt l) = dElt (l ^ 2) := by
 theorem frobAut_mem_radA2_iff (x : antiSp K) : frobAut K x ∈ radA2 K ↔ x ∈ radA2 K := by
   constructor
   · rintro ⟨a, b, c, h⟩
-    obtain ⟨a', ha⟩ := exists_sq_eq a
-    obtain ⟨b', hb⟩ := exists_sq_eq b
-    obtain ⟨c', hc⟩ := exists_sq_eq c
+    obtain ⟨a', ha⟩ := exists_sq_K a
+    obtain ⟨b', hb⟩ := exists_sq_K b
+    obtain ⟨c', hc⟩ := exists_sq_K c
     refine ⟨a', b', c', (frobAut K).injective ?_⟩
     rw [h, frobAut_uElt, ha, hb, hc]
     simp
@@ -88,9 +89,9 @@ theorem frobAut_mem_radA2_iff (x : antiSp K) : frobAut K x ∈ radA2 K ↔ x ∈
 theorem frobAut_mem_radA1_iff (x : antiSp K) : frobAut K x ∈ radA1 K ↔ x ∈ radA1 K := by
   constructor
   · rintro ⟨b, c, d, h⟩
-    obtain ⟨b', hb⟩ := exists_sq_eq b
-    obtain ⟨c', hc⟩ := exists_sq_eq c
-    obtain ⟨d', hd⟩ := exists_sq_eq d
+    obtain ⟨b', hb⟩ := exists_sq_K b
+    obtain ⟨c', hc⟩ := exists_sq_K c
+    obtain ⟨d', hd⟩ := exists_sq_K d
     refine ⟨b', c', d', (frobAut K).injective ?_⟩
     rw [h, frobAut_uElt, hb, hc, hd]
     simp
@@ -100,7 +101,7 @@ theorem frobAut_mem_radA1_iff (x : antiSp K) : frobAut K x ∈ radA1 K ↔ x ∈
 theorem frobAut_mem_rootU₂_iff (x : antiSp K) : frobAut K x ∈ rootU₂ K ↔ x ∈ rootU₂ K := by
   constructor
   · rintro ⟨c, h⟩
-    obtain ⟨c', hc⟩ := exists_sq_eq c
+    obtain ⟨c', hc⟩ := exists_sq_K c
     refine ⟨c', (frobAut K).injective ?_⟩
     rw [h, frobAut_uElt, hc]
     simp
@@ -110,7 +111,7 @@ theorem frobAut_mem_rootU₂_iff (x : antiSp K) : frobAut K x ∈ rootU₂ K ↔
 theorem frobAut_mem_rootU₁_iff (x : antiSp K) : frobAut K x ∈ rootU₁ K ↔ x ∈ rootU₁ K := by
   constructor
   · rintro ⟨b, h⟩
-    obtain ⟨b', hb⟩ := exists_sq_eq b
+    obtain ⟨b', hb⟩ := exists_sq_K b
     refine ⟨b', (frobAut K).injective ?_⟩
     rw [h, frobAut_uElt, hb]
     simp
@@ -144,13 +145,6 @@ theorem frobAut_rootCoord (i : Axis) (x : K) :
   · show frobAut K (uElt 0 0 x 0) = uElt 0 0 (x ^ 2) 0
     rw [frobAut_uElt]
     simp
-
-omit [Finite K] in
-theorem rootCoord_injective (i : Axis) : Function.Injective (rootCoord K i) := by
-  intro x y h
-  cases i
-  · exact (uElt_inj h).2.1
-  · exact (uElt_inj h).2.2.1
 
 theorem frobAut_sHom (i : Axis) (M : SL₂ K) :
     frobAut K (sHom K i M) = sHom K i (frobSL K M) := by

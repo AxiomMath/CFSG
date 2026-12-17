@@ -4,22 +4,15 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeM10
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6M10
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21GenA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinA6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.RuStd.S2
 
 open Subgroup CFSG.Open CFSG.QuasithinUnique
-
-private theorem eq_ofAdd_one_of_ne_one :
-    ∀ g : Multiplicative (ZMod 2), g ≠ 1 → g = Multiplicative.ofAdd 1 := by decide
-
-private theorem ofAdd_one_ne_one : (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) ≠ 1 := by
-  decide
-
-private theorem ofAdd_one_mul_self :
-    (Multiplicative.ofAdd 1 * Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) = 1 := by
-  decide
 
 theorem exists_index_two_alt6_of_M10 :
     ∃ A : Subgroup M10, Nonempty (↥A ≃* A6) ∧ A.index = 2 ∧

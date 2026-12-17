@@ -228,7 +228,7 @@ theorem A2Pair.commutator_contradiction (hP : A2Pair σ τ κ κ')
   change rootDiag b₀ (Finsupp.single β' 1) = Finsupp.single β' 1 at h1
   rw [rootDiag_single_eq] at h1
   have h2 := congrArg (fun w : RootModule Tag.F4 L => w β') h1
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h2
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h2
   apply hb₀
   apply Units.ext
   simpa [diagEig, rootChar] using h2

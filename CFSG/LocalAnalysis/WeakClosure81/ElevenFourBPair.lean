@@ -37,15 +37,10 @@ theorem eleven_four_B {M V Q U : Subgroup G}
   have hchar : CFSG.IsCharacteristicP 2
       ↥(Subgroup.centralizer ((U ⊓ conjSubgroup U g : Subgroup G) : Set G)) :=
     eleven_e hset.charTwo hW.2.1
-      ((CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hset.isElemAbelian).to_le hW.1)
+      ((G92.isPGroup_two_of_elem hset.isElemAbelian).to_le hW.1)
   by_cases h : Li = conjSubgroup Lj g
   · exact Or.inr h
   · exact Or.inl (distinct_blocks_commute_of_isBlockOfInX hchar hLi' hLj'' h)
-
-omit [Finite G] in
-private theorem conjSubgroup_iSup' {ι : Sort*} (A : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, A i) g = ⨆ i, conjSubgroup (A i) g :=
-  Subgroup.map_iSup _ _
 
 theorem exists_blockSystem_of_B {M V Q U : Subgroup G}
     (hset : Setting11 M V Q) (hU : U ∈ gammaEleven M V) :
@@ -64,9 +59,9 @@ theorem exists_blockSystem_of_B {M V Q U : Subgroup G}
     exact ⟨Y, hY, a * m, M.mul_mem ha hm, conjSubgroup_conjSubgroup Y a m⟩
   have hEle : ∀ m ∈ M, conjSubgroup E m ≤ E := by
     intro m hm
-    rw [hE, conjSubgroup_iSup']
+    rw [hE, conjSubgroup_iSup]
     refine iSup_le fun A => ?_
-    rw [conjSubgroup_iSup']
+    rw [conjSubgroup_iSup]
     exact iSup_le fun hA => hLE _ (hLconj A hA m hm)
   refine ⟨E, L, ?_, hLE, ?_, ?_, ?_⟩
   · intro m hm
@@ -86,7 +81,7 @@ theorem exists_blockSystem_of_B {M V Q U : Subgroup G}
         have h := congrArg (fun K => conjSubgroup K a) h4
         simp only [E3.conjSubgroup_commutator, hconj] at h
         rw [h]
-        exact (conjSubgroup_eq_bot_iff).2 rfl
+        exact (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff).2 rfl
       have h6 : conjSubgroup Y' a' ≤ Subgroup.centralizer (conjSubgroup Y a : Set G) := by
         rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
         exact h5

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringFFLE27
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLLiftP
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLSp6Center
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec21
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Open (IsElemAbelian evenRank)
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
-
-private theorem ffCenter_false_of_central_three {G : Type} [Group G] [Finite G] {X : Subgroup G}
-    (hZ3 : ¬ 3 ∣ Nat.card (Subgroup.center ↥X)) (e : ↥X) (he : e ∈ Subgroup.center ↥X)
-    (he3 : e ^ 3 = 1) (he1 : e ≠ 1) : False := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let z : ↥(Subgroup.center ↥X) := ⟨e, he⟩
-  have hz3 : z ^ 3 = 1 := Subtype.ext he3
-  have hz1 : z ≠ 1 := fun h => he1 (congrArg (fun w : ↥(Subgroup.center ↥X) => (w : ↥X)) h)
-  exact hZ3 ((orderOf_eq_prime hz3 hz1) ▸ orderOf_dvd_natCard z)
 
 theorem ffCenterSp6_holds : FFCenterSp6 := by
   intro G _ _ A a X hpt h6 hXq _ _
@@ -57,7 +49,7 @@ theorem ffCenterSp6_holds : FFCenterSp6 := by
     rw [hPdef, Subgroup.card_map_of_injective (f := X.subtype) X.subtype_injective]
     exact hE27card
   have hPX : P ≤ X := Subgroup.map_subtype_le E27
-  have hQab : IsElemAbelian 3 (Subgroup.zpowers a) := CFSG.Open.isElemAbelian_zpowers ha3
+  have hQab : IsElemAbelian 3 (Subgroup.zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3
   have hQcard : Nat.card (Subgroup.zpowers a) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
   have hXa : ∀ y ∈ X, y * a = a * y := fun y hy =>
@@ -76,7 +68,7 @@ theorem ffCenterSp6_holds : FFCenterSp6 := by
       exact Subtype.ext (hXzZ y.1 y.2 x hxa)
     have he3 : (⟨x, hxX⟩ : ↥X) ^ 3 = 1 := Subtype.ext (hQab.2 x hxa)
     have he1 : (⟨x, hxX⟩ : ↥X) ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
-    exact ffCenter_false_of_central_three hZ3 ⟨x, hxX⟩ hxc he3 he1
+    exact ffL_false_of_central_three hZ3 ⟨x, hxX⟩ hxc he3 he1
   have hcomm : ∀ x ∈ P, ∀ y ∈ Subgroup.zpowers a, x * y = y * x := fun x hx y hy =>
     hXzZ x (hPX hx) y hy
   have h2 : ¬ 2 ∣ Nat.card (Subgroup.center ↥X) := by

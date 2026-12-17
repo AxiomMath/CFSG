@@ -16,12 +16,12 @@ universe u
 
 theorem thompsonOrderCenter_commutative (G : Type u) [Group G] :
     IsMulCommutative (thompsonOrderCenter G) := by
-  rw [thompsonOrderCenter_eq_orderZJ]
+  rw [thompsonOrderCenter_eq_canonical]
   infer_instance
 
 theorem thompsonOrderCenter_normal (G : Type u) [Group G] [Finite G] :
     (thompsonOrderCenter G).Normal := by
-  rw [thompsonOrderCenter_eq_orderZJ]
+  rw [thompsonOrderCenter_eq_canonical]
   infer_instance
 
 theorem thompsonCenterOf_le {G : Type u} [Group G] (subgroup : Subgroup G) :

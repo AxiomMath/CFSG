@@ -312,13 +312,6 @@ theorem isSquare_mul_of_not_isSquare [Finite F] (h2 : (2 : F) ≠ 0) {a b : F}
   rw [mul_pow, hneg ha0 ha, hneg hb0 hb]
   norm_num
 
-theorem not_isSquare_negOne [Finite F] (h : Nat.card F % 4 = 3) : ¬ IsSquare (-1 : F) := by
-  have : Fintype F := Fintype.ofFinite F
-  intro hsq
-  have h' := FiniteField.isSquare_neg_one_iff.1 hsq
-  rw [← Nat.card_eq_fintype_card, h] at h'
-  exact h' rfl
-
 theorem sl2W_mul_slConj_diagGL_one (d : Fˣ) :
     sl2W F * slConj (diagGL 1 d) (sl2W F)⁻¹ = sl2D d := by
   apply Subtype.ext

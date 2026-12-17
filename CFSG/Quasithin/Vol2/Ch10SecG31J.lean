@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecG31I
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,13 +14,6 @@ open Module CFSG.Open CFSG.Quasithin.ASInputs
 open CFSG.Quasithin.Vol2.Ch10.SecD (map_conj_transvGroup_le)
 
 variable {V : Type} [CommGroup V]
-
-theorem map_map_inv (g : MulAut V) (X : Subgroup V) :
-    (X.map g.toMonoidHom).map g⁻¹.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id X
-  ext v
-  simp
 
 theorem map_conj_transvGroup {Gm : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ Gm)
     (X : Subgroup V) :
@@ -42,11 +36,6 @@ theorem conj_mem_g31G {Gm : Subgroup (MulAut V)} {Δ₀ : Set (Subgroup V)}
     rw [map_conj_transvGroup hg]
     exact le_iSup₂ (f := fun Y (_ : Y ∈ Δ₀) => transvGroup Gm Y) _ (hinv X hX g hg)
   exact hle ⟨k, hk, rfl⟩
-
-theorem two_nsmul_eq_zero (hV : ∀ v : V, v ^ 2 = 1) (w : Additive V) : 2 • w = 0 := by
-  apply Additive.toMul.injective
-  rw [toMul_nsmul, hV]
-  rfl
 
 variable [Module (ZMod 2) (Additive V)]
 

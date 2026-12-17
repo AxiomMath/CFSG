@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015SU6
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsBeta
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,34 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CatB
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB TauCeti
 
 namespace I1015
-
-theorem three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) + 1 = 2 * 4 ^ k + 1 := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  omega
-
-theorem lieIndex_isU6n {S : Type} [Group S] {n : ℕ} (h : catalogIs S (S10.isU6n n)) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 5 q).Valid), q.p = 2 ∧ q.exponent = n ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
-  cases d with
-  | twistedA r q =>
-    rcases r with _ | _ | _ | _ | _ | _ | r
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP.1, hP.2, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
 
 theorem lieIndex_isTE6n {S : Type} [Group S] {n : ℕ} (h : catalogIs S (S10.isTE6n n)) :
     ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedE6 q).Valid), q.p = 2 ∧ q.exponent = n ∧
@@ -53,7 +26,7 @@ theorem stated_su6_of_catalog {S : Type} [Group S] {n : ℕ} (h : catalogIs S (S
     ∃ (K₀ : Type) (_ : Field K₀) (_ : Finite K₀), Nat.card K₀ = (2 ^ n) ^ 2 ∧
       Nonempty (S ≃* StatedProj (StatedSU 6 (2 ^ n) K₀)) := by
   obtain ⟨q, hv, hp, hf, ⟨e⟩⟩ := lieIndex_isU6n h
-  have hm := lieModel_twistedA' 5 q hv e
+  have hm := lieModel_twistedA_pp 5 q hv e
   rw [hp, hf] at hm
   obtain ⟨-, K₀, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   exact ⟨K₀, inferInstance, inferInstance, hK, ⟨e'⟩⟩
@@ -150,7 +123,7 @@ theorem u6_exists_E_T (hGA : GriessAllModelsStatement) {X K : Subgroup G} {n : �
       Nat.card E = 27 * Nat.card (Subgroup.center (PQuot 3 K)) ∧ T ≤ K ∧ IsPGroup 2 T ∧
       ¬ T ≤ GLAPPrimeCoreOf 3 K ∧ E ≤ Subgroup.normalizer (T : Set G) := by
   obtain ⟨K₀, _, _, hK₀, ⟨θ⟩⟩ := stated_su6_of_catalog hcat
-  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := CFSG.three_dvd_two_pow_add_one hn
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 K) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hK
   let β : PQuot 3 K →* StatedProj (StatedSU 6 (2 ^ n) K₀) :=
@@ -161,7 +134,7 @@ theorem u6_exists_E_T (hGA : GriessAllModelsStatement) {X K : Subgroup G} {n : �
   have hβ : Function.Surjective β := θ.surjective.comp (QuotientGroup.mk'_surjective _)
   have hβp : IsPGroup 3 β.ker := by
     rw [hker]
-    exact CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three K
+    exact l227_isPGroup_center_pQuot Nat.prime_three K
   obtain ⟨Eb, s, hEb, hEbc, hs2, hβs, hc⟩ :=
     exists_Ebar_s_of_cover hGA h3 hK₀ ⟨hq.1⟩ β hβ hker.le hβp
   have hs1 : s ≠ 1 := fun h => hβs (by rw [h, map_one])
@@ -175,10 +148,10 @@ theorem card_center_pQuot_dvd_three (hGA : GriessAllModelsStatement) {X K : Subg
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 K) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hK
   have hZ : IsPGroup 3 (Subgroup.center (PQuot 3 K)) :=
-    CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three K
+    l227_isPGroup_center_pQuot Nat.prime_three K
   rcases hcat with hc | hc
   · obtain ⟨q, hv, hp, hf, ⟨e⟩⟩ := lieIndex_isU6n hc
-    have hm := lieModel_twistedA' 5 q hv e
+    have hm := lieModel_twistedA_pp 5 q hv e
     rw [hp, hf] at hm
     exact card_center_dvd_three_PSU hGA hq hZ hm
   · obtain ⟨q, hv, hp, hf, ⟨e⟩⟩ := lieIndex_isTE6n hc
@@ -221,7 +194,7 @@ theorem te6_exists_E_T (hR : TE6Rank) {G : Type} [Group G] [Finite G] {X K : Sub
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 K) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hK
   have hZ : IsPGroup 3 (Subgroup.center (PQuot 3 K)) :=
-    CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three K
+    l227_isPGroup_center_pQuot Nat.prime_three K
   obtain ⟨Eb, Wb, hE, hc, hW2, hW1, hEW⟩ := hR _ hq hZ n hn hcat
   obtain ⟨E, T, W, -, hEK, hEe, hEc, -, -, hTK, hT2, hTn, hEN⟩ :=
     exists_E_T_pQuot_of_sub K hE hW2 hW1 hEW

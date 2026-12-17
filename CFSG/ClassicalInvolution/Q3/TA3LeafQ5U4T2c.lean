@@ -100,7 +100,7 @@ theorem dichotomy_t2 (hp2 : p ≠ 2) {R : GL (Fin 4) K} {t : K} (ht0 : t ≠ 0)
     α ∈ blkConjU p f R ∨ α * α = 1 := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h4 : (4 : K) ≠ 0 := by
     rw [show (4 : K) = 2 * 2 by norm_num]
     exact mul_ne_zero h2K h2K
@@ -171,7 +171,7 @@ theorem dichotomy_t2 (hp2 : p ≠ 2) {R : GL (Fin 4) K} {t : K} (ht0 : t ≠ 0)
     set c' : h.fixedField := ⟨c, h.mem_fixedField.2 hc⟩ with hc'
     have htr : (((bdHomU h hR (slU c', 1) : unitarySU p f K 4) : GL (Fin 4) K) :
         Matrix (Fin 4) (Fin 4) K).trace = 4 := by
-      rw [val_bdHomU, StabU.trace_conj', bdK_slU h c', trace_bd, trace_uu, Matrix.trace_one,
+      rw [val_bdHomU, StabU.trace_conj, bdK_slU h c', trace_bd, trace_uu, Matrix.trace_one,
         Fintype.card_fin]
       norm_num
     have e := hcomm (slU c', 1) htr

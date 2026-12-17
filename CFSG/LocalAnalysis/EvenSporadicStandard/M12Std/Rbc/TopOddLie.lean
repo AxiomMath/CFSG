@@ -50,14 +50,6 @@ theorem centerClause_of_not_isMTypeSchur {L : Subgroup G} (hS : StandardSetting 
     by_contra hneq
     exact hne ⟨p, n', r, hp, hp2, hn, hr, hmod, hneq⟩
 
-omit [Finite G] in
-theorem oddOutcome_of_childOddLie
-    (h : AltOutcome G ∨ OddLieType G ∨
-      (IsSporadic G .M12 ∨ IsSporadic G .J1 ∨ IsSporadic G .J2 ∨ IsSporadic G .HS)) :
-    OddOutcome G := by
-  unfold OddOutcome
-  tauto
-
 section Certified
 
 open _root_.Certificates

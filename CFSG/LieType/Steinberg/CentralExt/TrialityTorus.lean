@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.TrialityCoprime
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -133,12 +134,8 @@ theorem exists_unit_pow_ne_one {m : ℕ} (hm : 0 < m) (hlt : m < q ^ 3 - 1) :
 include hσq
 
 omit [Finite K] hK in
-theorem units_map_eq_pow (t : Kˣ) : Units.map σ.toMonoidHom t = t ^ q :=
-  Units.ext (by rw [Units.coe_map, Units.val_pow_eq_pow_val]; exact hσq t)
-
-omit [Finite K] hK in
 theorem normU_eq_pow (t : Kˣ) : normU σ t = t ^ (1 + q + q ^ 2) := by
-  rw [normU, units_map_eq_pow hσq, units_map_eq_pow hσq, ← pow_mul, pow_add, pow_add,
+  rw [normU, RankThree.PartOne.KE.CTTorus.map_units_eq_pow hσq, RankThree.PartOne.KE.CTTorus.map_units_eq_pow hσq, ← pow_mul, pow_add, pow_add,
     pow_one, sq]
 
 theorem exists_normU_ne_one (hq : 3 ≤ q) : ∃ u : Kˣ, normU σ u ≠ 1 := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P4USyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,7 +33,7 @@ theorem centralizer_le_centralizerMod (S : Setting146 G T M) (hH : IsHTM T M H) 
       group
     rw [this]
     exact Subgroup.one_mem _
-  · refine S146A.le_normalizer_of_forall_conj_mem fun a ha k hk => ?_
+  · refine CFSG.le_normalizer_of_conj fun a ha k hk => ?_
     obtain ⟨hkH, hkc⟩ := hk
     have haH : a ∈ H := ha.1
     have ha' := (centralizerMod (quasithinOmegaOneCenter T) H (Subgroup.zpowers u)).inv_mem ha

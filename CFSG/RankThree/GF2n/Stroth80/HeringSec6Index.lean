@@ -8,6 +8,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec311RootOrder
 public import CFSG.RankThree.GF2n.Stroth80.ClassicalQuasisimple
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaPoints
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,13 +32,13 @@ theorem relIndex_SL (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : 
   have h35all := stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen
   have hVQB : Vt M (LB M Q B) B Z t ≤ QB B :=
     stroth310SL_of_34 h34 G M Q Z B hc n t hs ⟨K, inferInstance, inferInstance, hK, k, hk, hnat⟩
-  have hcardV := card_of_naturalRep hnat sec39_Z_le_Vt hK
+  have hcardV := card_of_naturalRep hnat aux_Z_le_Vt hK
   obtain ⟨n', γ, M₀, -, hglob⟩ := stroth_globalModelDataGF hc.hyp
   have hS : ∀ (c : GaloisField 2 n') (e : M₀.E), e ∈ M₀.img (Vt M (LB M Q B) B Z t) →
       c • e ∈ M₀.img (Vt M (LB M Q B) B Z t) :=
     fun c e he => hc.smul_mem_img_Vt hglob t c he
   obtain ⟨m', φ', hnorm', ψ', c', hker', hequiv', -, -, hSeq'⟩ :=
-    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) sec39_Z_le_Vt (hc.Rt_le_H0 t)
+    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) aux_Z_le_Vt (hc.Rt_le_H0 t)
       (hc.Rt_normalizes_Vt hs.mem) (fun _ => Ctx.mem_CN (hc := hc)) hglob hS
   have hLRB : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
   obtain ⟨b, hbV, hb0, hu0, hBb, hP1, hP2, hcount⟩ := hc.matrix_elation_data hs.width hs.n_gt
@@ -61,7 +62,7 @@ theorem relIndex_SL (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : 
           Nat.card (Fin m' → GaloisField 2 n') from rfl,
         Nat.card_fun, hKg, Nat.card_eq_fintype_card (α := Fin m'), Fintype.card_fin]
     have hcardZ : Nat.card (Z.subgroupOf (Vt M (LB M Q B) B Z t)) = Nat.card Z :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe sec39_Z_le_Vt).toEquiv
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe aux_Z_le_Vt).toEquiv
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Z.subgroupOf (Vt M (LB M Q B) B Z t)), hcardQ, hcardZ, mul_comm]
   rw [hcardV'] at hcardV
@@ -146,7 +147,7 @@ theorem not_le_QB_omegaPlus_two (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n 
     (hs : Sec5Hyp hc n t) (hnat : OmegaPlusNat hc t 2) : ¬ Vt M (LB M Q B) B Z t ≤ QB B := by
   have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV := hc.B_le_Vt hs.mem
   have hVQ := hc.Vt_le_Q t
   obtain ⟨K, _, _, hK, φ, hφr, -, hsec⟩ := hnat
@@ -160,18 +161,12 @@ theorem not_le_QB_omegaPlus_two (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n 
       exact ⟨s, rfl⟩
     exact omega_hform (coe_quadPlus 2 K) (nondegenerate_polarBilin_quadPlus 2 K) hA hu hrank
 
-theorem even_card_of_charTwo (K : Type) [Field K] [Finite K] [CharP K 2] : Even (Nat.card K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact (Nat.even_pow.mpr ⟨even_two, PNat.ne_zero n⟩)
-
 theorem pow_two_dvd_sq_of_dvd_card {K : Type} [Field K] [Finite K] [CharP K 2]
     (h4 : 4 ≤ Nat.card K) {j : ℕ}
     (h : 2 ^ j ∣ Nat.card ↥(StatedOmega (StatedQuadPlus 2 K))) : 2 ^ j ∣ Nat.card K ^ 2 := by
   obtain ⟨e⟩ := statedOmega_plus_four_nonempty_equiv K h4
   rw [Nat.card_congr e.toEquiv, Nat.card_prod, CFSG.Open.StatedAPI.card_statedSL_two] at h
-  have hev : Even (Nat.card K ^ 2) := (even_card_of_charTwo K).pow_of_ne_zero (by norm_num)
+  have hev : Even (Nat.card K ^ 2) := (orth_even_card K).pow_of_ne_zero (by norm_num)
   have hodd : Odd (Nat.card K ^ 2 - 1) :=
     Nat.Even.sub_odd (Nat.one_le_pow _ _ Nat.card_pos) hev odd_one
   have hcop : Nat.Coprime (2 ^ j) ((Nat.card K ^ 2 - 1) ^ 2) :=

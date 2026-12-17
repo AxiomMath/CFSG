@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSevenBOrth
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -59,19 +61,6 @@ theorem usa_eq_one_or_eq_of_fix {σ : F ≃+* F} (hσσ : ∀ c, σ (σ c) = c) 
     rw [map_add, map_mul, hfixρ _ h1, hfixρ _ h2', h, map_add, map_mul, h1, h2', hω]
 
 variable [Finite F]
-
-omit [CharP F 2] [Finite F] in
-theorem usa_hom_ext_sl2 {G : Type*} [Group G] {α β : SL(2, F) →* G}
-    (hU : ∀ a, α (sl2Upper a) = β (sl2Upper a)) (hL : ∀ a, α (sl2Lower a) = β (sl2Lower a)) :
-    α = β := by
-  ext A
-  have hle : Subgroup.closure (Set.range (sl2Upper (k := F)) ∪ Set.range sl2Lower) ≤
-      MonoidHom.eqLocus α β := by
-    rw [Subgroup.closure_le]
-    rintro _ (⟨a, rfl⟩ | ⟨a, rfl⟩)
-    · exact hU a
-    · exact hL a
-  exact hle (CFSG.LieType.Steinberg.Sp.mem_closure_sl2 A)
 
 theorem usa_rigid {G : Type*} [Group G] {σ : F ≃+* F} (hσσ : ∀ c, σ (σ c) = c) (ι : K →+* F)
     (hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range ι) (hK : ∃ c : K, c ≠ 0 ∧ c ≠ 1) {ω : F}
@@ -149,7 +138,7 @@ theorem rankOneShortEquiv_usaU (c : F) :
       sl2Upper c := by
   apply Subtype.ext
   change SUExtras.toBlock (lowIdx _) (lowIdx _) (mat σ n (usaU hσ hj c)) = _
-  rw [toBlock_of_mem_pos hj (usaU_mem_rootGroup hσ hj c), CFSG.LieType.Steinberg.coe_sl2Upper,
+  rw [toBlock_of_mem_pos hj (usaU_mem_rootGroup hσ hj c), HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
     mat_apply, usaU, coe_rootHom, toAdd_ofAdd,
     rootMatrix_apply_pq (lowIdx_ne_succ hj) (lowIdx_ne_rev _ _)]
 
@@ -158,7 +147,7 @@ theorem rankOneShortEquiv_usaL (c : F) :
       sl2Lower c := by
   apply Subtype.ext
   change SUExtras.toBlock (lowIdx _) (lowIdx _) (mat σ n (usaL hσ hj c)) = _
-  rw [toBlock_of_mem_neg hj (usaL_mem_rootGroup hσ hj c), CFSG.LieType.Steinberg.coe_sl2Lower,
+  rw [toBlock_of_mem_neg hj (usaL_mem_rootGroup hσ hj c), HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
     mat_apply, usaL, coe_rootHom, toAdd_ofAdd,
     rootMatrix_apply_pq (lowIdx_ne_succ hj).symm (lowIdx_ne_rev _ _)]
 
@@ -396,7 +385,7 @@ theorem exists_twist_eq_on_rankOne (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤ f)
       apply eR.symm.injective
       rw [map_mul, map_mul]
       exact mem_center_iff.1 hc (eR.symm B)
-    rw [center_SL_two_eq_bot_of_charTwo, mem_bot] at hc'
+    rw [center_SL2_eq_bot', mem_bot] at hc'
     exact hc'
   have hrange : (αb false).range = β.range := by
     have hle : (αb false).range ≤ β.range := by
@@ -452,8 +441,8 @@ theorem exists_twist_eq_on_rankOne (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤ f)
     rw [MulEquiv.symm_apply_apply]
     rfl
   rcases usa_rigid hσ ι hfix hK3 hω (hinj false) hβ hrange hU hL with h | h
-  · exact ⟨false, hconc false (usa_hom_ext_sl2 (fun a => (h a).1) (fun a => (h a).2))⟩
-  · refine ⟨true, hconc true (usa_hom_ext_sl2 (fun a => ?_) (fun a => ?_))⟩
+  · exact ⟨false, hconc false (SectionRank.EvenCover.sl2_hom_ext (fun a => (h a).1) (fun a => (h a).2))⟩
+  · refine ⟨true, hconc true (SectionRank.EvenCover.sl2_hom_ext (fun a => ?_) (fun a => ?_))⟩
     · rw [hαU true, Bool.cond_true]
       have h1 := (h (unitaryInvolution F 2 f a)).1
       rw [hαU false, Bool.cond_false, hσ] at h1
@@ -475,18 +464,6 @@ theorem usa_leviEmbedSL_transvection {F : Type} [Field F] {n : ℕ} {i j : Fin n
   rw [CFSG.LieType.Universal.Symplectic.SpExtras.elt_difference_eq_leviHom,
     ← TauCeti.toGL_transvection_eq_transvectionUnit]
   rfl
-
-theorem usa_map_sl2Upper {F F' : Type} [Field F] [Field F'] (θ : F →+* F') (a : F) :
-    SpecialLinearGroup.map θ (sl2Upper a) = sl2Upper (θ a) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [CFSG.LieType.Steinberg.coe_sl2Upper, Matrix.SpecialLinearGroup.map_apply_coe]
-
-theorem usa_map_sl2Lower {F F' : Type} [Field F] [Field F'] (θ : F →+* F') (a : F) :
-    SpecialLinearGroup.map θ (sl2Lower a) = sl2Lower (θ a) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [CFSG.LieType.Steinberg.coe_sl2Lower, Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem usa_map_transvection {F F' : Type} [Field F] [Field F'] (θ : F →+* F') {n : ℕ}
     {i j : Fin n} (hij : i ≠ j) (a : F) :
@@ -557,7 +534,7 @@ theorem usaRho_eq_on_rankOne {j : Fin ((2 * 3 + 1) / 2)} (hj : j.val + 1 < (2 * 
       (rootGroup σ hσ (2 * 3 + 1)) hjJ)).comp eR.symm.toMonoidHom) with hγ
   have hγβ : γ = (S.rootHom (j := (⟨j.val, by omega⟩ : Fin 3)) (by simp only; omega)).comp
       (SpecialLinearGroup.map (θ : F →+* F')) := by
-    refine usa_hom_ext_sl2 (fun a => ?_) (fun a => ?_)
+    refine SectionRank.EvenCover.sl2_hom_ext (fun a => ?_) (fun a => ?_)
     · change usaRho hσ S θ (Subgroup.inclusion (CFSG.LieType.CurtisTits.rankOne_le_levi
         (rootGroup σ hσ (2 * 3 + 1)) hjJ) (eR.symm (sl2Upper a))) = _
       rw [rankOneShortEquiv_symm_sl2Upper, MonoidHom.comp_apply, usa_map_sl2Upper,
@@ -623,12 +600,12 @@ theorem spThreeUnitaryOddSiegelAlignInput_holds : SpThreeUnitaryOddSiegelAlignIn
       ((e.symm (simpleRootHom K j (sl2Upper c)) : L) : G) := by
     intro j hj c
     change S.rootHom hj (SpecialLinearGroup.map (θ : F →+* F') (sl2Upper (ι c))) = _
-    rw [usa_map_sl2Upper, RingEquiv.coe_toRingHom, hθ, ← usa_map_sl2Upper, S.rootHom_map hj]
+    rw [usa_map_sl2Upper, RingHom.coe_coe, hθ, ← usa_map_sl2Upper, S.rootHom_map hj]
   have hβL : ∀ j hj (c : K), β j hj (sl2Lower (ι c)) =
       ((e.symm (simpleRootHom K j (sl2Lower c)) : L) : G) := by
     intro j hj c
     change S.rootHom hj (SpecialLinearGroup.map (θ : F →+* F') (sl2Lower (ι c))) = _
-    rw [usa_map_sl2Lower, RingEquiv.coe_toRingHom, hθ, ← usa_map_sl2Lower, S.rootHom_map hj]
+    rw [usa_map_sl2Lower, RingHom.coe_coe, hθ, ← usa_map_sl2Lower, S.rootHom_map hj]
   have h0 : (⟨0, by norm_num⟩ : Fin ((2 * 3 + 1) / 2)).val + 1 < (2 * 3 + 1) / 2 := by norm_num
   have h1 : (⟨1, by norm_num⟩ : Fin ((2 * 3 + 1) / 2)).val + 1 < (2 * 3 + 1) / 2 := by norm_num
   obtain ⟨b₂, hb₂⟩ := exists_twist_eq_on_rankOne hKc hf hF (P 2) h0 (by decide) (by decide)

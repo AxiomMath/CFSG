@@ -89,7 +89,7 @@ theorem treeOK_facts {T : Tree} {letters : Array Table} {lv : Array ℕ} {lG : �
   simp only [Perm.Native.treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨hm, h0⟩, hall⟩ := h
   have hk : ∀ k < T.pts.size, treeAt n T letters lv k = true := fun k hk =>
-    (allIn_eq_true.1 hall) k (Nat.zero_le _) hk
+    (KS.PK.mth_allIn_iff.1 hall) k (Nat.zero_le _) hk
   have hat : ∀ k < T.pts.size, ap T.pts k < n ∧ ap T.pos (ap T.pts k) = k ∧
       (∀ l ∈ lv, ap T.pos (ap letters[l]! (ap T.pts k)) < T.pts.size ∧
         ap T.pts (ap T.pos (ap letters[l]! (ap T.pts k))) = ap letters[l]! (ap T.pts k)) ∧
@@ -300,7 +300,7 @@ theorem sift_mem (hsep : ∀ g : G, (∀ t < Q.size, idx n g Q[t]! = Q[t]!) → 
     have hfix : ∀ t < Q.size, idx n g Q[t]! = Q[t]! := by
       intro t ht
       rw [← himg t ht]
-      have := (allIn_eq_true.1 hs.2) t (Nat.zero_le _) ht
+      have := (KS.PK.mth_allIn_iff.1 hs.2) t (Nat.zero_le _) ht
       simpa using this
     rw [hsep g hfix]
     exact K.one_mem
@@ -395,12 +395,12 @@ theorem chainOK_parts (h : chainOK n letters base Q qb trees chunks = true) :
       (∀ l ∈ levelLetters letters base base.size, tupleEq (apT letters[l]! Q) Q = true) := by
   simp only [chainOK, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h10⟩ := h
-  refine ⟨h1, fun j hj => (allIn_eq_true.1 h2) j (Nat.zero_le _) hj, h3, h4,
-    fun t ht => by simpa using (allIn_eq_true.1 h5) t (Nat.zero_le _) ht,
-    fun i hi => by simpa using (allIn_eq_true.1 h6) i (Nat.zero_le _) hi,
-    fun i hi => (allIn_eq_true.1 h7) i (Nat.zero_le _) hi, ?_, ?_⟩
+  refine ⟨h1, fun j hj => (KS.PK.mth_allIn_iff.1 h2) j (Nat.zero_le _) hj, h3, h4,
+    fun t ht => by simpa using (KS.PK.mth_allIn_iff.1 h5) t (Nat.zero_le _) ht,
+    fun i hi => by simpa using (KS.PK.mth_allIn_iff.1 h6) i (Nat.zero_le _) hi,
+    fun i hi => (KS.PK.mth_allIn_iff.1 h7) i (Nat.zero_le _) hi, ?_, ?_⟩
   · intro i hi l hl k hk
-    have := (allIn_eq_true.1 h8) i (Nat.zero_le _) hi
+    have := (KS.PK.mth_allIn_iff.1 h8) i (Nat.zero_le _) hi
     simp only [Array.all_eq_true] at this
     obtain ⟨j, hj, rfl⟩ := Array.mem_iff_getElem.1 hl
     exact parAll_eq_true (this j hj) k hk
@@ -505,7 +505,7 @@ theorem chain_facts [Finite G] (hrep : ∀ j < letters.size / 2, Rep n letters[2
     simp only [tupleEq, Bool.and_eq_true, beq_iff_eq, apT_size] at ht
     apply hsep
     intro t htQ
-    have := (allIn_eq_true.1 ht.2) t (Nat.zero_le _) htQ
+    have := (KS.PK.mth_allIn_iff.1 ht.2) t (Nat.zero_le _) htQ
     simp only [beq_iff_eq] at this
     rw [apT_get _ _ htQ, hrepAll l (levelLetters_lt hl) _ (hQ t htQ)] at this
     exact this

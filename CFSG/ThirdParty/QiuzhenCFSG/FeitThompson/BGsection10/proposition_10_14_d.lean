@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.proposition_10_14_c
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -24,78 +26,6 @@ section Section10
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_proper_of_le_maximal
-    {H M : Subgroup G} (hHM : H ≤ M) (hM : M ∈ section9MaximalSubgroups G) :
-    H ≠ ⊤ := by
-  intro hHtop
-  have htop_le_M : (⊤ : Subgroup G) ≤ M := by
-    simpa [hHtop] using hHM
-  exact hM.1 (top_le_iff.mp htop_le_M)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_unique_overgroups_eq_of_contains_maximal
-    {H M : Subgroup G} (hH : H ∈ section9UniqueSubgroups G)
-    (hM : M ∈ section9MaximalSubgroups G) (hHM : H ≤ M) :
-    section9MaximalSubgroupsContaining H = {M} := by
-  classical
-  rcases hH with ⟨_hHproper, N, hNuniq⟩
-  have hMcont : M ∈ section9MaximalSubgroupsContaining H := ⟨hM, hHM⟩
-  have hMN : M = N := by
-    have hsingle : M ∈ ({N} : Set (Subgroup G)) := by
-      simpa [hNuniq] using hMcont
-    simpa using hsingle
-  simpa [hMN] using hNuniq
-
-omit [IsMinCE G] in
-private theorem CFSG.section10_le_unique_maximal_of_le
-    {Y X M : Subgroup G} (hYX : Y ≤ X) (hXproper : X ≠ ⊤)
-    (hMuniq : section9MaximalSubgroupsContaining Y = {M}) :
-    X ≤ M := by
-  classical
-  rcases eq_top_or_exists_le_coatom X with hXtop | ⟨N, hNcoatom, hXN⟩
-  · exact False.elim (hXproper hXtop)
-  have hNmax : N ∈ section9MaximalSubgroups G := by
-    exact hNcoatom
-  have hNcont : N ∈ section9MaximalSubgroupsContaining Y := ⟨hNmax, hYX.trans hXN⟩
-  have hNM : N = M := by
-    have hNsingle : N ∈ ({M} : Set (Subgroup G)) := by
-      simpa [hMuniq] using hNcont
-    simpa using hNsingle
-  simpa [hNM] using hXN
-
-public theorem CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal
-    {X M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
-    (hXM : X ≤ M) (hXne : X ≠ ⊥) :
-    Subgroup.normalizer (X : Set G) ≠ ⊤ := by
-  intro hnorm_top
-  have hXnormal : X.Normal := Subgroup.normalizer_eq_top_iff.mp hnorm_top
-  let : IsSimpleGroup G := IsMinCE.simple
-  rcases (haveI := hXnormal; IsSimpleGroup.eq_bot_or_eq_top_of_normal X) with hXbot | hXtop
-  · exact hXne hXbot
-  · have htop_le_M : (⊤ : Subgroup G) ≤ M := by
-      simpa [hXtop] using hXM
-    exact hM.1 (top_le_iff.mp htop_le_M)
-
-omit [IsMinCE G] in
-public theorem CFSG.section10_normalizer_le_of_unique_le_maximal
-    {D X M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
-    (hDunique : D ∈ section9UniqueSubgroups G) (hDM : D ≤ M)
-    (hDX : D ≤ X) (hXproper : X ≠ ⊤) :
-    X ≤ M := by
-  have hMuniq : section9MaximalSubgroupsContaining D = {M} :=
-    section10_unique_overgroups_eq_of_contains_maximal hDunique hM hDM
-  exact section10_le_unique_maximal_of_le hDX hXproper hMuniq
-
-private theorem CFSG.section10_pSubgroup_le_pCore_of_nilpotent
-    {p : ℕ} [Fact p.Prime] {R : Type*} [Group R] [Finite R]
-    [Group.IsNilpotent R] {B : Subgroup R} (hBp : IsPGroup p B) :
-    B ≤ pCore p R := by
-  obtain ⟨S, hB_le_S⟩ := IsPGroup.exists_le_sylow (G := R) (p := p) hBp
-  have hS_normal : (S : Subgroup R).Normal :=
-    Group.IsNilpotent.sylow_normal (p := p) inferInstance S
-  exact hB_le_S.trans (le_sSup ⟨hS_normal, S.isPGroup⟩)
-
 public theorem CFSG.section10_pCore_ne_bot_of_dvd_card_nilpotent
     {H : Type*} [Group H] [Finite H] [Group.IsNilpotent H]
     {q : ℕ} [Fact q.Prime] (hq : q ∣ Nat.card H) :
@@ -103,7 +33,7 @@ public theorem CFSG.section10_pCore_ne_bot_of_dvd_card_nilpotent
   classical
   let S : Sylow q H := Classical.choice inferInstance
   have hS_le : (S : Subgroup H) ≤ pCore q H :=
-    section10_pSubgroup_le_pCore_of_nilpotent (p := q) (R := H) S.isPGroup
+    CFSG.section9_c95_pSubgroup_le_pCore_of_nilpotent (p := q) (R := H) S.isPGroup
   have hqS : q ∣ Nat.card (S : Subgroup H) :=
     Sylow.dvd_card_of_dvd_card S hq
   intro hbot
@@ -113,56 +43,6 @@ public theorem CFSG.section10_pCore_ne_bot_of_dvd_card_nilpotent
     simp [hSbot]
   rw [hcardS] at hqS
   exact (Fact.out : Nat.Prime q).not_dvd_one hqS
-
-omit [IsMinCE G] in
-public theorem CFSG.section10_sylow_map_subtype_of_normalizer_le
-    {p : ℕ} [Fact p.Prime] {M : Subgroup G} (P : Sylow p M)
-    (hN : Subgroup.normalizer
-        ((((P : Subgroup M).map M.subtype : Subgroup G)) : Set G) ≤ M) :
-    ∃ P₀ : Sylow p G,
-      (P₀ : Subgroup G) = (P : Subgroup M).map M.subtype := by
-  classical
-  let PG : Subgroup G := (P : Subgroup M).map M.subtype
-  have hPGp : IsPGroup p PG := by
-    exact IsPGroup.map (p := p) (H := (P : Subgroup M)) P.isPGroup M.subtype
-  suffices hnot : ¬ p ∣ PG.index by
-    exact ⟨hPGp.toSylow hnot, rfl⟩
-  intro hpidx
-  rcases hPGp.exists_card_eq with ⟨n, hPGcard⟩
-  have hdvdG : p ^ (n + 1) ∣ Nat.card G := by
-    rcases hpidx with ⟨a, ha⟩
-    refine ⟨a, ?_⟩
-    calc
-      Nat.card G = Nat.card PG * PG.index := by rw [PG.card_mul_index]
-      _ = p ^ n * (p * a) := by rw [hPGcard, ha]
-      _ = p ^ (n + 1) * a := by rw [pow_succ']; ac_rfl
-  have hdvd_norm :
-      p ^ (n + 1) ∣ Nat.card (Subgroup.normalizer (PG : Set G)) := by
-    exact Sylow.prime_pow_dvd_card_normalizer (G := G) (p := p) (n := n)
-      (H := PG) hdvdG hPGcard
-  have hnorm_card_dvd_M :
-      Nat.card (Subgroup.normalizer (PG : Set G)) ∣ Nat.card M := by
-    let N : Subgroup G := Subgroup.normalizer (PG : Set G)
-    have hcard_eq : Nat.card N = Nat.card (N.subgroupOf M) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H := N) (K := M) (by
-        simpa [N, PG] using hN)).toEquiv.symm
-    rw [hcard_eq]
-    exact Subgroup.card_subgroup_dvd_card (N.subgroupOf M)
-  have hdvdM : p ^ (n + 1) ∣ Nat.card M := hdvd_norm.trans hnorm_card_dvd_M
-  have hPGcard_eq_P : Nat.card PG = Nat.card (P : Subgroup M) := by
-    simpa [PG] using
-      (Subgroup.card_map_of_injective
-        (K := (P : Subgroup M)) (f := M.subtype) M.subtype_injective)
-  have hPcard : Nat.card (P : Subgroup M) = p ^ n := by
-    rw [← hPGcard_eq_P]
-    exact hPGcard
-  have hp_dvd_P_index : p ∣ (P : Subgroup M).index := by
-    have hdvd' : p ^ n * p ∣ p ^ n * (P : Subgroup M).index := by
-      have hMcard : Nat.card M = p ^ n * (P : Subgroup M).index := by
-        rw [← (P : Subgroup M).card_mul_index, hPcard]
-      simpa [hMcard, pow_succ] using hdvdM
-    exact Nat.dvd_of_mul_dvd_mul_left (pow_pos (Fact.out : Nat.Prime p).pos n) hdvd'
-  exact P.not_dvd_index hp_dvd_P_index
 
 omit [IsMinCE G] in
 /-- An ideal prime in `σ(M)` lies in `β(M)`. -/
@@ -180,7 +60,7 @@ public theorem CFSG.section10_betaPrimes_of_idealPrime_of_sigma
     have hPnarrow : IsNarrowPGroup p.val (P : Subgroup M) :=
       section10_sylow_narrow_of_not_mem_alpha (G := G) (M := M) hpα P
     obtain ⟨PG, hPG_eq⟩ :=
-      section10_sylow_map_subtype_of_normalizer_le
+      CFSG.exists_sylow_eq_map_of_normalizer_le
         (G := G) (M := M) P (by
           simpa [section10AmbientSylowSubgroup] using hnormP)
     let Pamb : Subgroup G := (P : Subgroup M).map M.subtype
@@ -210,16 +90,16 @@ public theorem CFSG.section10_alpha_sylow_normalizer_le
   have hqrankM : 3 ≤ primeRank q.val M :=
     Nat.succ_le_of_lt hqα.2
   have hPrank : 3 ≤ groupRank (P : Subgroup M) :=
-    hqrankM.trans (section10_primeRank_le_groupRank_sylow (G := M) P)
+    hqrankM.trans (CFSG.section10_primeRank_le_groupRank_sylow_pre (G := M) P)
   let ePG : (P : Subgroup M) ≃* PG :=
     Subgroup.equivMapOfInjective
       (f := M.subtype) (P : Subgroup M) M.subtype_injective
   have hPGrank : 3 ≤ groupRank PG :=
     hPrank.trans
-      (section10_groupRank_le_of_equiv
+      (CFSG.groupRank_le_of_equiv
         (R := PG) (S := (P : Subgroup M)) ePG.symm)
   have hPGproper : PG ≠ ⊤ :=
-    section10_proper_of_le_maximal hPG_le_M hM
+    CFSG.section9_proper_of_le_maximal hPG_le_M hM
   have hPGunique : PG ∈ section9UniqueSubgroups G :=
     theorem_9_6 (K := PG) hPGproper (by omega) (Or.inl hPGrank)
   have hqP : q.val ∣ Nat.card (P : Subgroup M) :=
@@ -238,11 +118,11 @@ public theorem CFSG.section10_alpha_sylow_normalizer_le
     exact q.2.not_dvd_one hqPG
   have hnormproper :
       Subgroup.normalizer (PG : Set G) ≠ ⊤ :=
-    section10_normalizer_ne_top_of_ne_bot_le_maximal hM hPG_le_M hPGne
+    CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hPG_le_M hPGne
   have hPG_le_norm : PG ≤ Subgroup.normalizer (PG : Set G) :=
     Subgroup.le_normalizer
   have hnorm_le_M : Subgroup.normalizer (PG : Set G) ≤ M :=
-    section10_normalizer_le_of_unique_le_maximal
+    CFSG.section10_le_maximal_of_unique_seed
       hM hPGunique hPG_le_M hPG_le_norm hnormproper
   simpa [PG] using hnorm_le_M
 
@@ -254,7 +134,7 @@ public theorem CFSG.proposition_10_14_d
         Subgroup.normalizer (Y : Set G) ≤ M := by
   classical
   intro M Y hM hYM hYne hYπ
-  have hYproper : Y ≠ ⊤ := section10_proper_of_le_maximal hYM hM
+  have hYproper : Y ≠ ⊤ := CFSG.section9_proper_of_le_maximal hYM hM
   have : Group.IsSolvable Y :=
     IsMinCE.proper_subgroups_solvable Y (lt_top_iff_ne_top.mpr hYproper)
   have hYcard_ne_one : Nat.card Y ≠ 1 := by
@@ -313,7 +193,7 @@ public theorem CFSG.proposition_10_14_d
   have hnormY_le_normX :
       Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (X : Set G) := by
     simpa [X, CoreY] using
-      section10_normalizer_le_normalizer_map_subtype_of_characteristic
+      CFSG.normalizer_le_normalizer_map_characteristic
         (G := G) Y CoreY
   have hCoreYp : IsPGroup q.val CoreY := by
     simpa [CoreY, CoreF] using
@@ -331,7 +211,7 @@ public theorem CFSG.proposition_10_14_d
       Subgroup.normalizer ((((PM : Subgroup M).map M.subtype : Subgroup G)) : Set G) ≤ M :=
     section10_alpha_sylow_normalizer_le (G := G) hM hqαM PM
   obtain ⟨PG, hPG_eq⟩ :=
-    section10_sylow_map_subtype_of_normalizer_le
+    CFSG.exists_sylow_eq_map_of_normalizer_le
       (G := G) (M := M) PM hnormPM_le_M
   have hX_le_PGmap : X ≤ (PM : Subgroup M).map M.subtype := by
     intro x hx
@@ -353,12 +233,12 @@ public theorem CFSG.proposition_10_14_d
     exact (section10_subgroupNormalizerIn_le
       (PG : Subgroup G) (X : Set G)).trans hPG_le_M
   have hD_le_normX : D ≤ Subgroup.normalizer (X : Set G) :=
-    section10_subgroupNormalizerIn_le_normalizer (PG : Subgroup G) (X : Set G)
+    CFSG.subgroupNormalizerIn_le_normalizer (PG : Subgroup G) (X : Set G)
   have hnormXproper :
       Subgroup.normalizer (X : Set G) ≠ ⊤ :=
-    section10_normalizer_ne_top_of_ne_bot_le_maximal hM hX_le_M hXne
+    CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hX_le_M hXne
   have hnormX_le_M : Subgroup.normalizer (X : Set G) ≤ M :=
-    section10_normalizer_le_of_unique_le_maximal
+    CFSG.section10_le_maximal_of_unique_seed
       hM hDunique hD_le_M hD_le_normX hnormXproper
   exact hnormY_le_normX.trans hnormX_le_M
 

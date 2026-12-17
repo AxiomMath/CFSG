@@ -12,15 +12,15 @@ open CFSG.SeitzReduction.F4Pilot (evenLieOrder)
 
 theorem ordG2_two_pow_injective {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f)
     (h : ordG2 (2 ^ g) = ordG2 (2 ^ f)) : g = f := by
-  have h1 := CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' hg
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg
   rw [h] at h1
-  have hN := (h1.transfer (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' hf)).1
+  have hN := (h1.transfer (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hf)).1
   omega
 
 theorem ordG2_ne_ordSuzuki_two_pow {g f : ℕ} (hg : 2 ≤ g) (hf : 1 ≤ f) :
     ordG2 (2 ^ g) ≠ ordSuzuki (2 ^ f) := by
   intro h
-  have h1 := CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' (by omega : 1 ≤ g)
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 (by omega : 1 ≤ g)
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordSuzuki' hf)
   have hk := (hZ (g * 6) (by omega) (by omega)).mp (Or.inl dvd_rfl)
@@ -30,7 +30,7 @@ theorem ordG2_ne_ordSuzuki_two_pow {g f : ℕ} (hg : 2 ≤ g) (hf : 1 ≤ f) :
     omega
 
 theorem ordG2_ne_ordTits_two_pow {g : ℕ} (hg : 1 ≤ g) : ordG2 (2 ^ g) ≠ ordTits := by
-  have h := (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' hg).ne_of_ne
+  have h := (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg).ne_of_ne
     (show Odd (3 ^ 3 * 5 ^ 2 * 13) by decide) (show g * 6 ≠ 11 by omega)
   intro he
   apply h
@@ -41,7 +41,7 @@ theorem evenLieOrder_eq_ordG2 {t : StatedLieTag} {m g f : ℕ}
     (hadm : StatedLieAdmissible t m 2 g) (hf : 2 ≤ f)
     (h : evenLieOrder t m g = ordG2 (2 ^ f)) : t = .G2 ∧ g = f := by
   have hG2 : t = .G2 → 2 ≤ g := fun ht =>
-    CFSG.SeitzReduction.F4Pilot.two_le_of_admissible_G2 (ht ▸ hadm)
+    Quasithin.LieOver.lo1_two_le_of_g2 (ht ▸ hadm)
   obtain ⟨-, hg, ht⟩ := hadm
   cases t
   case PSL =>
@@ -85,9 +85,9 @@ section Orders
 
 theorem lieModel_G2_two_unique {X : Type} [Group X] {n : ℕ} (hG : LieModel X .G2 0 2 n)
     {t : StatedLieTag} {m g : ℕ} (h : LieModel X t m 2 g) : t = .G2 ∧ g = n := by
-  refine evenLieOrder_eq_ordG2 (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h)
-    (CFSG.SeitzReduction.F4Pilot.two_le_of_admissible_G2
-      (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hG)) ?_
+  refine evenLieOrder_eq_ordG2 (LieModel.admissible h)
+    (Quasithin.LieOver.lo1_two_le_of_g2
+      (LieModel.admissible hG)) ?_
   rw [← CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder h,
     CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hG]
   rfl
@@ -99,8 +99,8 @@ theorem false_of_lieModel_G2_of_ne {X : Type} [Group X] {n : ℕ} (hG : LieModel
 theorem two_pow_twelve_dvd_card_of_lieModel_G2 {X : Type} [Group X] {n : ℕ}
     (hG : LieModel X .G2 0 2 n) : 2 ^ 12 ∣ Nat.card X := by
   rw [CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hG]
-  exact two_pow_twelve_dvd_ordG2 (CFSG.SeitzReduction.F4Pilot.two_le_of_admissible_G2
-    (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hG))
+  exact two_pow_twelve_dvd_ordG2 (Quasithin.LieOver.lo1_two_le_of_g2
+    (LieModel.admissible hG))
 
 end Orders
 

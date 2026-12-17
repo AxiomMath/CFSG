@@ -12,30 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan1422IQB
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank
 open scoped commutatorElement
 
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
-theorem open_isQuasisimple_of {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 theorem pow_orderOf_three_of_quotient {K : Type*} [Group K] [Finite K] {N : Subgroup K} [N.Normal]
     (hN : ¬ 3 ∣ Nat.card N) {y : K} (hy : orderOf (y : K ⧸ N) = 3) :
     ∃ k : ℕ, orderOf (y ^ k) = 3 ∧ ((y ^ k : K) : K ⧸ N) = (y : K ⧸ N) := by

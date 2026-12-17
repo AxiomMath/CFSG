@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieBridgeTheta
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Torus
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Inndiag
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Count
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -60,10 +61,6 @@ theorem rckExc_card_le_pow_of_inj {H G : Type} [Group H] [Group G] [Finite G] (�
   have h := GL83.PiGen.card_le_pow_twoLocalRank (p := 3) (hEel.map ι) (hTp.map ι) hne hnorm
   rw [Subgroup.card_map_of_injective hι] at h
   exact h
-
-theorem rckExc_three_dvd_two_pow_succ_of_odd {f : ℕ} (hf : Odd f) : 3 ∣ 2 ^ f + 1 := by
-  have h := Odd.nat_add_dvd_pow_add_pow 2 1 hf
-  simpa using h
 
 theorem rckExc_twE6_facts
     {X : Type} [Group X] [Finite X] {n f : ℕ} {ψ : (ggU .twistedE6 n f).K →* X} {p : ℕ}
@@ -192,7 +189,7 @@ theorem rckExc_floorsTwOut_holds
     refine hθ₀cent z hz (fun x => hc (θ₀ x) ?_)
     rw [← hθ₀range]
     exact MonoidHom.mem_range.2 ⟨x, rfl⟩
-  obtain ⟨a, haA', haR⟩ := IsConcreteLE.not_le_iff_exists.mp hnR
+  obtain ⟨a, haA', haR⟩ := not_le_iff_exists_mem_notMem.mp hnR
   obtain ⟨d, hdA, hdact⟩ := hbwd a haA'
   have hnoninn : ¬ ∃ g : ↥G₀, ∀ y : ↥G₀,
       (d : X) * (y : X) * (d : X)⁻¹ = (g : X) * (y : X) * (g : X)⁻¹ := by
@@ -256,7 +253,7 @@ theorem rckExc_floorsTwOut_holds
       apply Subtype.ext
       exact hact
     exact congrArg Subtype.val (hφ₀inj hφ)
-  have h3 : 3 ∣ 2 ^ f + 1 := rckExc_three_dvd_two_pow_succ_of_odd hodd
+  have h3 : 3 ∣ 2 ^ f + 1 := three_dvd_two_pow_add_one hodd
   have hB3 : ∀ x ∈ A, x ^ 3 = 1 := hAel.2
   obtain ⟨E, T, hTne, hT2, hEel, hEcard, hEN⟩ :=
     TableCRes.TwE6Act.exists_twoLocal_rankFive_of_outer hf hB3 hAnorm h3 hZ act b hlam_out

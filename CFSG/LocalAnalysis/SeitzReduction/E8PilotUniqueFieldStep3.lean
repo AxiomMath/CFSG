@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainRows
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Quasithin.Background.BlueprintB2Frattini
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -156,7 +159,7 @@ theorem exists_conj_eq_of_outer_E8 {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2
   obtain ⟨hcyc, -, -⟩ := e8_entrywise_complement hn hK
   obtain ⟨g, ι, hι2, hι1, rfl⟩ := exists_eq_conj_mul_of_outer_E8 hn hK hα2 hαo
   obtain ⟨g', ι', hι'2, hι'1, rfl⟩ := exists_eq_conj_mul_of_outer_E8 hn hK hα'2 hα'o
-  have hιι : ι = ι' := EPilot.eq_of_sq_eq_one_of_ne_one_of_isCyclic hι2 hι'2 hι1 hι'1
+  have hιι : ι = ι' := eq_of_sq_eq_one_of_isCyclic hι2 hι'2 hι1 hι'1
   refine ⟨g' * g⁻¹, ?_⟩
   rw [hιι, map_mul, map_inv]
   group
@@ -164,28 +167,6 @@ theorem exists_conj_eq_of_outer_E8 {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2
 end Outer
 
 section Step3
-
-theorem mem_conjugate_iff_E8 {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  simp only [conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e1 : g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y := by group
-    rw [e1]
-    exact hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by group⟩
-
-theorem exists_inner_of_normalizerMulAut_mem_range {G X : Type*} [Group G] [Group X]
-    {G₀ : Subgroup G} (e₀ : G₀ ≃* X) {n : G} (hn : n ∈ normalizer (G₀ : Set G))
-    (h : normalizerMulAut e₀ ⟨n, hn⟩ ∈ (MulAut.conj : X →* MulAut X).range) :
-    ∃ m ∈ G₀, ∀ x ∈ G₀, n * x * n⁻¹ = m * x * m⁻¹ := by
-  obtain ⟨g, hg⟩ := h
-  refine ⟨(e₀.symm g : G), (e₀.symm g).2, fun x hx => ?_⟩
-  have h1 := F4Pilot.coe_symm_normalizerMulAut_apply e₀ ⟨n, hn⟩ (e₀ ⟨x, hx⟩)
-  rw [← hg, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply] at h1
-  rw [← h1]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
@@ -197,7 +178,7 @@ theorem eq_of_conjugate_E8_field (hset : StandardSetting G L) {f : ℕ} {K : Typ
     (hNL : normalizer (L : Set G) ≤ normalizer (G₀ : Set G)) (h : G)
     (htM : t ∈ normalizer (conjugate G₀ h : Set G))
     (hML : conjugate G₀ h ⊓ centralizer ({t} : Set G) = L) : conjugate G₀ h = G₀ := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK₂
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hK
   have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
   have hG₀L : G₀ ⊓ centralizer ({t} : Set G) = L :=
@@ -206,7 +187,7 @@ theorem eq_of_conjugate_E8_field (hset : StandardSetting G L) {f : ℕ} {K : Typ
     rw [mem_normalizer_iff]
     intro x
     have hx := mem_normalizer_iff.1 htM (h⁻¹ * x * h)
-    rw [mem_conjugate_iff_E8, mem_conjugate_iff_E8] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have e1 : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
     have e2 : h * (t * (h⁻¹ * x * h) * t⁻¹) * h⁻¹ = h * t * h⁻¹ * x * (h * t * h⁻¹)⁻¹ := by
       group
@@ -218,19 +199,19 @@ theorem eq_of_conjugate_E8_field (hset : StandardSetting G L) {f : ℕ} {K : Typ
   have hAo : normalizerMulAut e₀ ⟨t, htN⟩ ∉
       (MulAut.conj : adjointGroup .E8 K₂ →* MulAut (adjointGroup .E8 K₂)).range := fun hin =>
     not_exists_inner_E8_field hset hK e ht hKt hK₂ e₀
-      (exists_inner_of_normalizerMulAut_mem_range e₀ htN hin)
+      (E7Pilot.exists_inner_of_normalizerMulAut_mem_range_E7 e₀ htN hin)
   have hA₁o : normalizerMulAut e₀ ⟨h * t * h⁻¹, ht₁N⟩ ∉
       (MulAut.conj : adjointGroup .E8 K₂ →* MulAut (adjointGroup .E8 K₂)).range := by
     intro hin
-    obtain ⟨m, hm, hmx⟩ := exists_inner_of_normalizerMulAut_mem_range e₀ ht₁N hin
+    obtain ⟨m, hm, hmx⟩ := E7Pilot.exists_inner_of_normalizerMulAut_mem_range_E7 e₀ ht₁N hin
     set eM : conjugate G₀ h ≃* adjointGroup .E8 K₂ :=
       (G₀.equivMapOfInjective _ (MulAut.conj h⁻¹).injective).symm.trans e₀
     refine not_exists_inner_E8_field hset hK e ht hKt hK₂ eM ⟨h⁻¹ * m * h, ?_, fun y hy => ?_⟩
-    · rw [mem_conjugate_iff_E8]
+    · rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e1 : h * (h⁻¹ * m * h) * h⁻¹ = m := by group
       rw [e1]
       exact hm
-    · have hy' := mem_conjugate_iff_E8.1 hy
+    · have hy' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       have h2 := hmx _ hy'
       calc t * y * t⁻¹ = h⁻¹ * ((h * t * h⁻¹) * (h * y * h⁻¹) * (h * t * h⁻¹)⁻¹) * h := by group
         _ = h⁻¹ * (m * (h * y * h⁻¹) * m⁻¹) * h := by rw [h2]
@@ -288,7 +269,7 @@ theorem eq_of_conjugate_E8_field (hset : StandardSetting G L) {f : ℕ} {K : Typ
     · intro hy
       rw [← hML] at hy
       obtain ⟨hyM, hyt⟩ := mem_inf.1 hy
-      have hyM' := mem_conjugate_iff_E8.1 hyM
+      have hyM' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyM
       have hw : g' * y * g'⁻¹ ∈ G₀ := by
         have e1 : g' * y * g'⁻¹ = c⁻¹ * (h * y * h⁻¹) * c := by rw [hg'def]; group
         rw [e1]
@@ -307,7 +288,7 @@ theorem eq_of_conjugate_E8_field (hset : StandardSetting G L) {f : ℕ} {K : Typ
       obtain ⟨hw, hwt⟩ := mem_inf.1 hy
       rw [← hML]
       refine mem_inf.2 ⟨?_, ?_⟩
-      · rw [mem_conjugate_iff_E8]
+      · rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         have e1 : h * y * h⁻¹ = c * (g' * y * g'⁻¹) * c⁻¹ := by rw [hg'def]; group
         rw [e1]
         exact mul_mem (mul_mem hcG₀ hw) (inv_mem hcG₀)
@@ -323,7 +304,7 @@ theorem eq_of_conjugate_E8_field (hset : StandardSetting G L) {f : ℕ} {K : Typ
         exact mul_left_cancel (mul_right_cancel h2)
   have hg'N := hNL hg'L
   ext x
-  rw [mem_conjugate_iff_E8]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   have e1 : h * x * h⁻¹ = c * (g' * x * g'⁻¹) * c⁻¹ := by rw [hg'def]; group
   rw [e1]
   constructor
@@ -340,7 +321,7 @@ end Step3
 
 theorem e8FieldRowStep3Input_holds : E8FieldRowStep3Input := by
   intro G _ _ L K₂ _ _ _ σ f hq hf e t hw hX Ψ hΨfix h htM hML
-  have : Finite (fixSubfield σ) := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
+  have : Finite (fixSubfield σ) := finite_of_card_eq_two_pow hw.card_eq
   have hLG : L ≤ pieceSup e := fun g hg => by
     have h1 := hΨfix (e ⟨g, hg⟩)
     rw [MulEquiv.symm_apply_apply] at h1

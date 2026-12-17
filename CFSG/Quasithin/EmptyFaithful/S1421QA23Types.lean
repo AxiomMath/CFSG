@@ -12,20 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 namespace QA23
 
-theorem not_isSolvable_of_isQuasisimple {X : Type} [Group X] [Finite X]
-    (hXq : CFSG.IsQuasisimple X) : ¬ Group.IsSolvable X := by
-  have hperf : Group.IsPerfect X := hXq.1
-  have : Nontrivial X := by
-    obtain ⟨a, b, hab⟩ := hXq.2.2
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    apply hab
-    induction a using QuotientGroup.induction_on with
-    | H x =>
-      induction b using QuotientGroup.induction_on with
-      | H y => exact congrArg QuotientGroup.mk (Subsingleton.elim _ _)
-  exact Group.IsPerfect.not_isSolvable X
-
 theorem borel_of_listAD
     {X : Type} [Group X] [Finite X] (hXq : CFSG.IsQuasisimple X) (hO2 : CFSG.pCore 2 X = ⊥)
     (hl : ListAD X) (hnC : ¬ (IsPSL 4 2 1 X ∨ IsPSL 5 2 1 X))
@@ -37,7 +23,7 @@ theorem borel_of_listAD
   rcases hl with ⟨n, hn, h⟩ | hB | hCt | hD
   · refine normalizer_of_isPSL_two h hU hUA ?_
     rintro rfl
-    exact not_isSolvable_of_isQuasisimple hXq
+    exact GH74.GLS.Stage2.Bender.Thm1.not_solvable_of_quasisimple hXq
       (Group.isSolvable_of_surjective (f := (⊤ : Subgroup X).subtype) (by
         intro x
         exact ⟨⟨x, trivial⟩, rfl⟩))

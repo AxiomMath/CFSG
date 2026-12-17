@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.E16.Hall
 public import CFSG.Certificates.Kernel.Kc3E16TSound
+import CFSG.Mathlib.Algebra.Group.Basic
 
 set_option maxRecDepth 100000
 
@@ -238,12 +239,6 @@ theorem V_pr (c : Ctx D E) (h : LChecks D Q) {i : Nat} (hi : i < D.M) {j : Nat} 
     rw [e, h2, hc]
     exact ⟨h1, rfl⟩
 
-theorem comm_of_sq {a b : Γ} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b * (a * b) = 1) :
-    a * b = b * a := by
-  have e := eq_inv_of_mul_eq_one_left hab
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb] at e
-  exact e
-
 theorem V_mul_lt (c : Ctx D E) (h : LChecks D Q) {i j : Nat} (hij : i < j) (hj : j < D.M)
     (hp : D.pr i j < D.M) :
     V E D (D.pr i j) = V E D i * V E D j ∧ V E D i * V E D j = V E D j * V E D i := by
@@ -255,7 +250,7 @@ theorem V_mul_lt (c : Ctx D E) (h : LChecks D Q) {i j : Nat} (hij : i < j) (hj :
     rw [← key_V c h hp, (hlt hp).1]
     refine key_map fun p hp => ?_
     rw [act_mul _ _ (h.hB p hp), act_V c h hi (act_lt _ (h.hB p hp)), act_V c h hj (h.hB p hp)]
-  refine ⟨e, comm_of_sq (V_sq c h hi) (V_sq c h hj) ?_⟩
+  refine ⟨e, comm_of_mul_self_eq_one (V_sq c h hi) (V_sq c h hj) ?_⟩
   rw [← e]
   exact V_sq c h hp
 

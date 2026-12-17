@@ -8,6 +8,8 @@ public import Certificates.Kernel.SmithL6K.ChecksC4
 public import Certificates.Kernel.SmithL6K.ChecksCR
 public import Certificates.Kernel.SmithL6K.GlueW
 public import CFSG.Certificates.Kernel.SmithL6KCSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -26,15 +28,13 @@ theorem cx_pins' : cxU = ugC tvc ∧ cxL = [tvc.getD 0 0, tvc.getD 224 0] ∧
   rw [List.getElem_zipIdx] at hm
   have e := hall _ hm
   simp only [Nat.zero_add] at e
-  rw [e, annArr_eq hi, getD_of_lt (by rw [hlen]; exact hi)]
-
-theorem cx_tvc_code : ∀ k < 1953, tvc.getD k 0 = codeOf (tvPair k) := fun _ hk => (tvPair_code hk).symm
+  rw [e, annArr_eq hi, CFSG.KC.U6Three.getD_lt (by rw [hlen]; exact hi)]
 
 theorem cx_code {j : Nat} (hj : j < 5) (a : Nat) {x : Nat} (hx : x < 1953) :
     candC cxU cxL j a (codeOf (tvPair x)) = codeOf (tvPair (trCandT (trLift j) a)[x]!) ∧
       (trCandT (trLift j) a)[x]! < 1953 := by
   rw [cx_pins'.1, cx_pins'.2.1]
-  exact candC_code cx_tvc_code hj a hx
+  exact candC_code tvc_code hj a hx
 
 theorem cx_scans : ∀ j < 5, ∃ S, scanC tvc tcP cxU cxL cxRM j S 0 = true
   | 0, _ => ⟨_, cx_scan0⟩
@@ -56,7 +56,7 @@ theorem cx_cases {j : Nat} (hj : j < 5) {a : Nat} (ha : a < 512) :
   obtain ⟨S, hS⟩ := cx_scans j hj
   have hRM := beq_iff_eq.1 cx_repsM
   rw [cx_pins'.1, cx_pins'.2.1] at hS hRM
-  exact cand_cases tvc_length cx_tvc_code (fun _ hk => fld_tcP hk) hRM hj hS ha
+  exact cand_cases tvc_length tvc_code (fun _ hk => fld_tcP hk) hRM hj hS ha
 
 theorem inPlane_iff {i x : Nat} (hi : i < 1395) :
     inPlane i x = ((fldW 64 wmP i).testBit (tvPair x).1 && (fldW 64 cxAn i).testBit (tvPair x).2) := by
@@ -136,12 +136,12 @@ theorem cx_fx_iff {q : Nat} : q ∈ cxFx ↔ q ∈ trFixL (trCandT (trLift 4) 0)
   constructor
   · rintro ⟨hq, he⟩
     have hq' : q < 1953 := by rwa [tvc_length] at hq
-    rw [← getD_of_lt (d := 0) hq, cx_tvc_code q hq', (cx_code (by decide) 0 hq').1] at he
+    rw [← CFSG.KC.U6Three.getD_lt (a := 0) hq, tvc_code q hq', (cx_code (by decide) 0 hq').1] at he
     exact ⟨hq', codeOf_tvPair_inj (cx_code (by decide) 0 hq').2 hq' he⟩
   · rintro ⟨hq', he⟩
     have hq : q < tvc.length := by rw [tvc_length]; exact hq'
     refine ⟨hq, ?_⟩
-    rw [← getD_of_lt (d := 0) hq, cx_tvc_code q hq', (cx_code (by decide) 0 hq').1, he]
+    rw [← CFSG.KC.U6Three.getD_lt (a := 0) hq, tvc_code q hq', (cx_code (by decide) 0 hq').1, he]
 
 theorem cx_outer : ∃ bs : List Nat, bs.length ≤ 8 ∧ ∃ pl : List (Nat × Nat),
     (∀ q ∈ pl, q.1 < 1395 ∧ q.2 < 1395 ∧
@@ -171,14 +171,14 @@ theorem cx_outer : ∃ bs : List Nat, bs.length ≤ 8 ∧ ∃ pl : List (Nat × 
     rw [h0] at hodd
     exact absurd hodd (by decide)
   refine ⟨cxBs, hbs, cxPl, hpl', fun t ht => ⟨cxUm.getD t 0, ?_⟩, by rw [← hperm.length_eq]; exact hodd,
-    ⟨cxFx.getD 0 0, cx_fx_iff.1 (by rw [getD_of_lt hne]; exact List.getElem_mem hne),
+    ⟨cxFx.getD 0 0, cx_fx_iff.1 (by rw [CFSG.KC.U6Three.getD_lt hne]; exact List.getElem_mem hne),
       fun Q h0 hstep v hv => ?_⟩, cxB6, ?_, fun x hx => cx_fx_iff.1 (hb6 x hx), ?_⟩
   · have e : cxPl.map (fun q => wt q.1) = cxPl.map fun p => fldW 20 wtP p.1 :=
       List.map_congr_left fun q hq => (wtP_eq (hpl' q hq).1).symm
     rw [e]
     exact hum t ht
   · have hmem : ∀ i < cxFx.length, cxFx.getD i 0 ∈ trFixL (trCandT (trLift 4) 0) := fun i hi =>
-      cx_fx_iff.1 (by rw [getD_of_lt hi]; exact List.getElem_mem hi)
+      cx_fx_iff.1 (by rw [CFSG.KC.U6Three.getD_lt hi]; exact List.getElem_mem hi)
     have key := hreach (fun i => Q (cxFx.getD i 0)) (fun i _ hi => by
         rw [beq_iff_eq] at hi
         rw [hi]
@@ -186,15 +186,15 @@ theorem cx_outer : ∃ bs : List Nat, bs.length ≤ 8 ∧ ∃ pl : List (Nat × 
       (fun g hg u hu w hw he hQ => by
         unfold fxEdge at he
         rw [beq_iff_eq] at he
-        have hg' := hlt (cxFx.getD g 0) (by rw [getD_of_lt hg]; exact List.getElem_mem hg)
-        have hu' := hlt (cxFx.getD u 0) (by rw [getD_of_lt hu]; exact List.getElem_mem hu)
-        have hw' := hlt (cxFx.getD w 0) (by rw [getD_of_lt hw]; exact List.getElem_mem hw)
+        have hg' := hlt (cxFx.getD g 0) (by rw [CFSG.KC.U6Three.getD_lt hg]; exact List.getElem_mem hg)
+        have hu' := hlt (cxFx.getD u 0) (by rw [CFSG.KC.U6Three.getD_lt hu]; exact List.getElem_mem hu)
+        have hw' := hlt (cxFx.getD w 0) (by rw [CFSG.KC.U6Three.getD_lt hw]; exact List.getElem_mem hw)
         rw [fld_tcP hg', fld_tcP hu', fld_tcP hw', conjF_code hg' hu'] at he
         rw [← codeOf_tvPair_inj (tvImg_lt hg' hu') hw' he]
         exact hstep _ (hmem g hg) _ (hmem u hu) hQ)
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (cx_fx_iff.2 hv)
     have := key i hi
-    rwa [getD_of_lt hi] at this
+    rwa [CFSG.KC.U6Three.getD_lt hi] at this
   · have h := (indep6_sound hind).1
     rwa [List.length_map] at h
   · have e : cxB6.map (fun x => fldW 12 tcP x / 64) = cxB6.map fun x => (tvPair x).1 :=

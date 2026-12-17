@@ -38,7 +38,7 @@ theorem normal_dichotomy (h : Ctx71 G z S U u) (hB5 : SpecB5)
     have hOG : ((l⁻¹ * ⟨x, hx⟩ : ↥H) : G) ∈ pPrimeCoreOf 2 H := ⟨_, hO, rfl⟩
     have e : x = (l : G) * ((l⁻¹ * ⟨x, hx⟩ : ↥H) : G) := by simp
     rw [e]
-    exact mul_mem (mem_sup_left ⟨hlL, l.2⟩) (mem_sup_right hOG)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hlL, l.2⟩) (Subgroup.mem_sup_right hOG)
   rcases hbar with h11 | hLy
   · rcases hB5 _ h11 _ hLn with hc | htop
     · left
@@ -62,7 +62,7 @@ theorem normal_dichotomy (h : Ctx71 G z S U u) (hB5 : SpecB5)
       have hOG : (((⟨z, hzH⟩ ^ k)⁻¹ * ⟨l, hLH hl⟩ : ↥H) : G) ∈ pPrimeCoreOf 2 H := ⟨_, hO, rfl⟩
       have e : l = z ^ k * (((⟨z, hzH⟩ ^ k)⁻¹ * ⟨l, hLH hl⟩ : ↥H) : G) := by simp
       rw [e, sup_comm]
-      exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers z) k)) (mem_sup_right hOG)
+      exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers z) k)) (Subgroup.mem_sup_right hOG)
     · exact Or.inr (hcovL htop)
   · obtain ⟨e⟩ := hLy
     have : IsSimpleGroup (HBar H) := @MulEquiv.isSimpleGroup _ _ _ _ Sporadic.Ly.isSimpleGroup_Ly e

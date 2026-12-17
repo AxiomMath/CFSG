@@ -9,9 +9,6 @@ namespace CFSG.Quasithin.F53Push
 
 open CFSG.Quasithin.F53Mod Equiv
 
-theorem fixW_anti {n : ℕ} (M : Model n) {B₁ B₂ : Subgroup (Perm (Fin n))} (h : B₁ ≤ B₂) :
-    fixW M B₂ ≤ fixW M B₁ := fun _ hw b hb => hw b (h hb)
-
 theorem index_fixW_le {n : ℕ} (M : Model n) {B₁ B₂ : Subgroup (Perm (Fin n))} (h : B₁ ≤ B₂) :
     (fixW M B₁).index ≤ (fixW M B₂).index :=
   Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)

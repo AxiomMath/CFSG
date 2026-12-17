@@ -74,9 +74,6 @@ theorem isUnit_det_smul_one {c : F4} (hc : c ≠ 0) :
   rw [Matrix.det_smul, Matrix.det_one, Fintype.card_fin, mul_one]
   exact (IsUnit.mk0 c hc).pow 2
 
-theorem F4_unit_cases : ∀ c : F4, c ≠ 0 → c = 1 ∨ c = F4.ω ∨ c = F4.ω * F4.ω := by
-  decide
-
 theorem levSU_of_eq_one (A : Matrix (Fin 2) (Fin 2) F4) (hA : IsUnit A.det) (h : A = 1) :
     levSU A hA = 1 := by
   subst h

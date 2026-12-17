@@ -105,7 +105,7 @@ theorem NoA2.mul (hNo : NoA2 S g) (h : S.M) : NoA2 S ((h : G) * g) := by
 omit [Finite G] in
 theorem QG_inf_Qa_mul (h : S.M) :
     S.QG ⊓ S.Qa ((h : G) * g) = (S.QG ⊓ S.Qa g).map (MulAut.conj (h : G)).toMonoidHom := by
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj (h : G)).injective, QG_map_conj h.2, Qa_mul]
+  rw [Subgroup.map_inf _ _ _ (MulAut.conj (h : G)).injective, QG_map_conj h.2, Setting.s12_Qa_mul]
 
 omit [Finite G] in
 theorem mem_clSub_map_conj_iff (k : S.M) {X : Subgroup G} (hX : X ≤ S.QG) {v : S.Qt}

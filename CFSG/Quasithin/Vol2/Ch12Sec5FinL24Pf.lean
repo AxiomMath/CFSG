@@ -8,6 +8,10 @@ public import CFSG.Quasithin.Vol2.GoldschmidtP778A5Setup
 public import CFSG.Quasithin.H13.U3L14Grp
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspNotRankLie
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_13
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -18,19 +22,6 @@ open CFSG.Quasithin.Vol2.Ch10.SecB CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS
 open scoped Pointwise
 
 namespace Fin125
-
-theorem eq_two_of_two_pow_sub_one_eq_three_pow {n b : ℕ} (hn : 2 ≤ n)
-    (h : 2 ^ n - 1 = 3 ^ b) : n = 2 := by
-  by_contra hne
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  have h8 : 2 ^ (k + 3) = 2 ^ k * 8 := by rw [pow_add]; norm_num
-  have hb : ∀ c : ℕ, 3 ^ c % 8 = 1 ∨ 3 ^ c % 8 = 3 := by
-    intro c
-    induction c with
-    | zero => simp
-    | succ c ih => rw [pow_succ]; omega
-  have hk : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  rcases hb b with h1 | h1 <;> omega
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -48,27 +39,7 @@ theorem hall_three_of_lift {H T MH : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     rw [← hYc, ← ha]
     exact Subgroup.card_dvd_of_le hYC
   obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
-  exact ⟨eq_two_of_two_pow_sub_one_eq_three_pow hn hb, C, ⟨hCM, hCodd, k, hCk⟩, hC3⟩
-
-theorem odd_dvd_card_hall {H T X C : Subgroup G} (hXH : X ≤ H) (hT : IsSylowTwoOf T X)
-    (hC : Lin2.IsHallTwoPrimeOf C X) {r : ℕ} (hr : Odd r)
-    (hrX : r ∣ Nat.card (E2.star X H X)) : r ∣ Nat.card C := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := card_star_mul_card_inf (X := X) hXH
-  rw [card_eq_card_mul_card hT hC] at h1
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hT.2.1
-  rw [ha] at h1
-  have h2 : r ∣ 2 ^ a * Nat.card C := by
-    rw [← h1]
-    exact hrX.mul_right _
-  exact (Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr hr)).dvd_of_dvd_mul_left h2
-
-theorem zpowers_le_normalizer_of_comm {Y : Type*} [Group Y] {a b : Y} (hab : a * b = b * a) :
-    Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a : Set Y) := by
-  rw [Subgroup.zpowers_le]
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun h hh => ?_)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact ((show Commute a b from hab).zpow_left k).eq
+  exact ⟨cartan_three_power hn hb, C, ⟨hCM, hCodd, k, hCk⟩, hC3⟩
 
 theorem exists_borel_psu3_four {Y : Type} [Group Y] [Finite Y]
     (hY : IsPSU 3 2 2 Y) {S : Subgroup Y} (hS : IsSylowTwoOf S ⊤) :
@@ -164,7 +135,7 @@ theorem two_le_pRank_star_case_one
   have hker : Group.IsSolvable ↥((kerIn MH H).subgroupOf H) := by
     rw [hsubJ]
     exact A3.solvableRadical_isSolvable
-  have htK := cjSub_mem_cComp' hKc (hTH ht)
+  have htK := E2.cjSub_mem_cComp hKc (hTH ht)
   have hK1 := isComponent_of_mem_cComp_top hrad (mem_cComp_star hker hKc)
   have hK2 := isComponent_of_mem_cComp_top hrad (mem_cComp_star hker htK)
   have hne' : E2.star MH H (cjSub t K) ≠ E2.star MH H K := star_ne hker htK hKc hne
@@ -175,7 +146,7 @@ theorem two_le_pRank_star_case_one
   obtain ⟨d, hd, hdo⟩ := exists_borel_elt factBorelCartan le_rfl (Or.inl htype') hB
   set τ := starMk MH H ⟨t, hTH ht⟩ with hτ
   set d' := MulAut.conj τ d with hd'
-  have hdK : d ∈ E2.star MH H K := star_mono inf_le_right hd
+  have hdK : d ∈ E2.star MH H K := E2.E22N.plumb_star_mono inf_le_right hd
   have hd'K : d' ∈ E2.star MH H (cjSub t K) := by
     rw [star_cjSub (hTH ht)]
     exact ⟨d, hdK, rfl⟩
@@ -256,7 +227,7 @@ theorem minPar125L24_of
           exact sup_le Subgroup.le_normalizer hTK
         have hO : oTwoUpper H = K := by
           rw [hHK]
-          exact U3.oTwoUpper_sup_eq (C2Nine.oTwoUpper_eq_of_perfect
+          exact EmptyFaithfulMultiple.oTwoUpper_sup_eq_of_le_normalizer (A5.oTwoUpper_eq_of_perfect'
             (perfect_of_mem_cComp hKc)).symm hT.2.1 hTK
         subst hO
         exact E1.ThinA5.exists_quot_equiv_alt hKc hHn hJ h
@@ -268,9 +239,9 @@ theorem minPar125L24_of
         obtain ⟨D, hDN, hDc⟩ := exists_borel_psu3_four h hSY
         have hle : D.map (E2.star MH H K).subtype ≤ E2.star MH H MH := by
           rintro _ ⟨y, hy, rfl⟩
-          apply star_mono (inf_le_left : MH ⊓ K ≤ MH)
+          apply E2.E22N.plumb_star_mono (inf_le_left : MH ⊓ K ≤ MH)
           rw [hBeq]
-          exact ⟨y.2, coe_mem_normalizer hS.1 (hDN hy)⟩
+          exact ⟨y.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 (hDN hy)⟩
         have h15 : 15 ∣ Nat.card (E2.star MH H MH) := by
           rw [← hDc, ← Subgroup.card_map_of_injective (E2.star MH H K).subtype_injective]
           exact Subgroup.card_dvd_of_le hle

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Co2CenLook
 public import CFSG.Certificates.Kernel.Co2Cen.Sound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,7 +17,7 @@ theorem lookC_spec {CF : Nat → Nat → Nat} {NC : Nat → Nat} {X r cls : Nat}
       elemAt (CF (Nat.land r 15)) (Nat.shiftRight r 4) = X := by
   unfold lookC at h
   simp only [letB_eq, andK_eq, Bool.and_eq_true] at h
-  exact ⟨by rw [← bit_eq]; exact h.1, blt_iff.1 h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
+  exact ⟨by rw [← bit_eq]; exact h.1, blt_eq_true.1 h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem lt_ten_of_testBit {cls c : Nat} (hcls : cls < 1024) (h : cls.testBit c = true) : c < 10 := by
   by_contra hc

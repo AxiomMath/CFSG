@@ -29,17 +29,17 @@ theorem card_kernelPosStabilizer_le_E6_three :
   intro ρ hρ
   interval_cases ρ
   · obtain ⟨hc, hp⟩ := (e6ThreeCheck_spec).2 e6ThreeStab0 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le e6Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (e6ThreeCheck_spec).2 e6ThreeStab1 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le e6Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (e6ThreeCheck_spec).2 e6ThreeStab2 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le e6Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (e6ThreeCheck_spec).2 e6ThreeStab3 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le e6Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (e6ThreeCheck_spec).2 e6ThreeStab4 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le e6Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (e6ThreeCheck_spec).2 e6ThreeStab5 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le e6Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check hc).trans hp
 
 theorem charStabilizer_eq_kernelWeylGroup_E6_three
     (χ : Multiplicative (Fin Tag.E6.rank → ℤ) →* Z3)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanH44Two
 public import CFSG.Quasithin.Background.RonanH44SigL
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,16 +14,6 @@ open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H.L3Nine CFSG.Quasithin.H.SU
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-
-omit [Finite K] [CharP K 2] in
-private theorem tm_coe_mul (A B : SL(3, K)) :
-    ((A * B : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) =
-      (A : Matrix (Fin 3) (Fin 3) K) * (B : Matrix (Fin 3) (Fin 3) K) :=
-  Matrix.SpecialLinearGroup.coe_mul A B
-
-omit [Finite K] [CharP K 2] in
-private theorem tm_coe_one : ((1 : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) = 1 :=
-  Matrix.SpecialLinearGroup.coe_one
 
 omit [Finite K] [CharP K 2] in
 private theorem tm_transvection_coe (c : K) :
@@ -35,12 +27,6 @@ private theorem tm_conj_affine {A B E : Matrix (Fin 3) (Fin 3) K} (hAB : A * B =
   rw [Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul, Matrix.add_mul, Matrix.smul_mul, hAB]
 
 omit [Finite K] [CharP K 2] in
-private theorem tm_conj_inv_affine {A B E : Matrix (Fin 3) (Fin 3) K} (hBA : B * A = 1) :
-    B * (A * E * B) * A = E := by
-  rw [show B * (A * E * B) * A = B * A * E * (B * A) by simp only [Matrix.mul_assoc], hBA,
-    Matrix.one_mul, Matrix.mul_one]
-
-omit [Finite K] [CharP K 2] in
 private theorem tm_sub_one_eq (rh W : SL(3, K))
     (hW : W * rh * W⁻¹ = SpecialLinearGroup.transvection (by decide : (0 : Fin 3) ≠ 2) 1) :
     (rh : Matrix (Fin 3) (Fin 3) K) - 1 =
@@ -48,14 +34,14 @@ private theorem tm_sub_one_eq (rh W : SL(3, K))
         (W : Matrix (Fin 3) (Fin 3) K) := by
   have hAB :
       ((W⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) * (W : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [← tm_coe_mul, inv_mul_cancel, tm_coe_one]
+    rw [← slCoeMul, inv_mul_cancel, slCoeOne]
   have hrh : rh = W⁻¹ * SpecialLinearGroup.transvection (by decide : (0 : Fin 3) ≠ 2) 1 * W := by
     rw [← hW]
     group
   have hm : (rh : Matrix (Fin 3) (Fin 3) K) = 1 + (1 : K) •
       (((W⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) * Matrix.single (0 : Fin 3) 2 1 *
         (W : Matrix (Fin 3) (Fin 3) K)) := by
-    rw [hrh, tm_coe_mul, tm_coe_mul, tm_transvection_coe 1,
+    rw [hrh, slCoeMul, slCoeMul, tm_transvection_coe 1,
       tm_conj_affine hAB]
   rw [hm, one_smul, add_sub_cancel_left]
 
@@ -63,7 +49,7 @@ omit [Finite K] in
 private theorem tm_sub_one_sq (rh : SL(3, K)) (hrr : rh * rh = 1) :
     ((rh : Matrix (Fin 3) (Fin 3) K) - 1) * ((rh : Matrix (Fin 3) (Fin 3) K) - 1) = 0 := by
   have hsq : (rh : Matrix (Fin 3) (Fin 3) K) * (rh : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [← tm_coe_mul, hrr, tm_coe_one]
+    rw [← slCoeMul, hrr, slCoeOne]
   have h2 : ∀ X : Matrix (Fin 3) (Fin 3) K, X + X = 0 := fun X => by
     rw [← two_smul K X, CharTwo.two_eq_zero, zero_smul]
   have e1 : ((rh : Matrix (Fin 3) (Fin 3) K) - 1) * ((rh : Matrix (Fin 3) (Fin 3) K) - 1) =
@@ -80,7 +66,7 @@ private theorem tm_sub_one_ne_zero {rh : SL(3, K)} (hne : rh ≠ 1) :
   intro h
   apply hne
   apply Subtype.ext
-  rw [tm_coe_one]
+  rw [slCoeOne]
   exact sub_eq_zero.1 h
 
 private theorem tm_bar_sub_one (rh : SL(3, K))
@@ -139,7 +125,7 @@ private theorem tm_bar_eq_of_rho_eq (hK : Nat.card K = (2 ^ n) ^ 2)
     (mem_scalars_of_rho_eq_one hK h1)
   have h2 : (gb : Matrix (Fin 3) (Fin 3) K) =
       Matrix.scalar (Fin 3) (d : K) * (g : Matrix (Fin 3) (Fin 3) K) := by
-    rw [← hd, ← tm_coe_mul, inv_mul_cancel_right]
+    rw [← hd, ← slCoeMul, inv_mul_cancel_right]
   have hEq : (1 : Matrix (Fin 3) (Fin 3) K) + bar n c • N =
       Matrix.scalar (Fin 3) (d : K) * (1 + c • N) := by
     rw [← hgb, h2, hg]
@@ -189,9 +175,6 @@ private theorem tm_rk_eq (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {W rh : 
 private theorem tm_img_le_norm (hK : Nat.card K = (2 ^ n) ^ 2) : img hK ≤ norm hK :=
   Subgroup.le_normalizer
 
-private theorem tm_bar_of_mem (x : Fq n K) : bar n (x : K) = (x : K) :=
-  frobFixed_apply (σ := barR n K) x
-
 private theorem tm_exists_lift (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     {r : MulAut (HMod n K)}
     (hr : r ∈ img hK ⊓ Subgroup.centralizer ({sig n K} : Set (MulAut (HMod n K))))
@@ -211,7 +194,7 @@ private theorem tm_exists_lift (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   refine ⟨Matrix.SpecialLinearGroup.map (frobFixed (barR n K)).subtype h, hh, ?_, ?_, ?_⟩
   · intro i j
     simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-    exact tm_bar_of_mem ((h : Matrix (Fin 3) (Fin 3) (Fq n K)) i j)
+    exact bar_val_fq ((h : Matrix (Fin 3) (Fin 3) (Fq n K)) i j)
   · rw [← map_mul, hsq, map_one]
   · intro h1
     have hr1 : r = 1 := by
@@ -241,10 +224,10 @@ private theorem tm_centSub_set_eq (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hNbar := tm_bar_sub_one rh hbar
   have hWW :
       (W : Matrix (Fin 3) (Fin 3) K) * ((W⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [← tm_coe_mul, mul_inv_cancel, tm_coe_one]
+    rw [← slCoeMul, mul_inv_cancel, slCoeOne]
   have hW'W :
       ((W⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) * (W : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [← tm_coe_mul, inv_mul_cancel, tm_coe_one]
+    rw [← slCoeMul, inv_mul_cancel, slCoeOne]
   ext x
   simp only [SetLike.mem_coe, Subgroup.mem_inf, Set.mem_ofPred_eq, mem_centSub]
   constructor
@@ -253,18 +236,18 @@ private theorem tm_centSub_set_eq (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       mul_mem (mul_mem hpsi (hMN hxM)) (inv_mem hpsi)
     have hfix : ∀ v ∈ fixV (Subgroup.zpowers (rTr hK)), (rho hK W * x * (rho hK W)⁻¹) v = v := by
       intro v hv
-      rw [mem_fixV_zpowers_iff] at hv
+      rw [mem_fixV_zpowers_iff_apply] at hv
       have hr : rho hK rh = (rho hK W)⁻¹ * rTr hK * rho hK W := by
         rw [← hconj]
         group
       have hu : (rho hK W)⁻¹ v ∈ fixV (Subgroup.zpowers (rho hK rh)) := by
-        rw [mem_fixV_zpowers_iff, hr, MulAut.mul_apply, MulAut.mul_apply, MulAut.apply_inv_self,
+        rw [mem_fixV_zpowers_iff_apply, hr, MulAut.mul_apply, MulAut.mul_apply, MulAut.apply_inv_self,
           hv]
       rw [MulAut.mul_apply, MulAut.mul_apply, hxC _ hu, MulAut.apply_inv_self]
     obtain ⟨c, hc, hxc⟩ := eq_trGL_of_cent hn hK hx' hfix
     have hgmat : ((W⁻¹ * SpecialLinearGroup.transvection (by decide : (0 : Fin 3) ≠ 2) c * W :
         SL(3, K)) : Matrix (Fin 3) (Fin 3) K) = 1 + c • ((rh : Matrix (Fin 3) (Fin 3) K) - 1) := by
-      rw [tm_coe_mul, tm_coe_mul, tm_transvection_coe c, hN,
+      rw [slCoeMul, slCoeMul, tm_transvection_coe c, hN,
         tm_conj_affine hW'W]
     have hgx : rho hK (W⁻¹ * SpecialLinearGroup.transvection (by decide : (0 : Fin 3) ≠ 2) c * W)
         = x := by
@@ -289,14 +272,14 @@ private theorem tm_centSub_set_eq (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       tm_bar_eq_of_rho_eq hK hNN hN0 hgc (tm_map_coe g _ hNbar c hgc) hrho
     refine ⟨hxM, ?_⟩
     intro u hu
-    rw [mem_fixV_zpowers_iff] at hu
+    rw [mem_fixV_zpowers_iff_apply] at hu
     have hpu : rTr hK (rho hK W u) = rho hK W u := by
       rw [← hconj, MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self, hu]
-    have hT := rhoT_trGL_fixes hK hbc (mem_fixV_zpowers_iff.2 hpu)
+    have hT := rhoT_trGL_fixes hK hbc (mem_fixV_zpowers_iff_apply.2 hpu)
     have hgT : W * g * W⁻¹ = SpecialLinearGroup.transvection (by decide : (0 : Fin 3) ≠ 2) c := by
       apply Subtype.ext
-      rw [tm_coe_mul, tm_coe_mul, hgc, tm_transvection_coe c, hN,
-        tm_conj_affine hWW, tm_conj_inv_affine hWW]
+      rw [slCoeMul, slCoeMul, hgc, tm_transvection_coe c, hN,
+        tm_conj_affine hWW, kd_conj_cancel hWW]
     have hkey : rho hK W * rho hK g * (rho hK W)⁻¹ =
         rhoT hK (trGL (0 : Fin 3) 2 (by decide) c) := by
       rw [← rho_transvection hK (by decide : (0 : Fin 3) ≠ 2) c, ← hgT, map_mul, map_mul, map_inv]

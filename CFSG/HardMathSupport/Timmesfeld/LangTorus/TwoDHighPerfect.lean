@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Foote.Proving.RootStringOne
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryBasic
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwoDHighPin
 public import CFSG.RankThree.Lattice.SteinbergBIGenCells
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.RankThree.Lattice.SteinbergBIGenOrbitMaps
+import CFSG.Shared.RankThree.Lattice.SteinbergBIGenPerfect
 
 public section
 
@@ -18,20 +21,6 @@ set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   {M : Type} [CommGroup M] (D : GenFixedRootDatum τ p₀ k M)
-
-theorem orbitMap_of_orbitCard_one {O : Set (Fin τ.rank → ℤ)}
-    (h1 : GenFixedRootDatum.orbitCard O = 1) (A : SL2 (D.orbitField O)) :
-    D.orbitMap O A = rootSL2 τ k (GenFixedRootDatum.orbitRoot O)
-      (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A) := by
-  rw [D.orbitMap_eq_prod, h1, show List.range 1 = [0] from rfl, List.map_singleton,
-    List.prod_singleton, D.orbitFactor_apply, D.orbitVec_zero, mul_zero, iterateFrobenius_zero]
-  congr 1
-
-theorem orbitX_of_orbitCard_one {O : Set (Fin τ.rank → ℤ)}
-    (h1 : GenFixedRootDatum.orbitCard O = 1) (c : D.orbitField O) :
-    D.orbitX O c = rootSL2 τ k (GenFixedRootDatum.orbitRoot O) (uSL (c : k)) := by
-  rw [GenFixedRootDatum.orbitX, orbitMap_of_orbitCard_one D h1, map_uSL]
-  rfl
 
 theorem orbitN_of_orbitCard_one {O : Set (Fin τ.rank → ℤ)}
     (h1 : GenFixedRootDatum.orbitCard O = 1) :
@@ -53,16 +42,6 @@ theorem theta_orbitRoot_of_orbitCard_one {O : Set (Fin τ.rank → ℤ)} (hO : O
 theorem F_eq_self_of_mem_orbitGroup {g : ModGL τ k} (hg : g ∈ D.orbitGroup) :
     D.F ⟨g, D.orbitGroup_le_adjointGroup hg⟩ = ⟨g, D.orbitGroup_le_adjointGroup hg⟩ :=
   (D.mem_fixedGroup.1 (D.orbitGroupC_le_fixedGroup (Subgroup.mem_subgroupOf.2 hg))).2
-
-theorem conj_mem_commutator_of_mem_self {G : Type*} [Group G] {H : Subgroup G} {g x : G}
-    (hg : g ∈ H) (hx : x ∈ ⁅H, H⁆) : g * x * g⁻¹ ∈ ⁅H, H⁆ := by
-  have hxH : x ∈ H := Subgroup.commutator_le_self H hx
-  have h1 : ⁅g, x⁆ ∈ ⁅H, H⁆ := Subgroup.commutator_mem_commutator hg hxH
-  have e : g * x * g⁻¹ = ⁅g, x⁆ * x := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem h1 hx
 
 theorem not_isRoot_of_iform_eq_neg_one {β β' : Fin τ.rank → ℤ}
     (hsl : ∀ γ, IsRoot τ γ → iform γ γ = 2) (hβ : IsRoot τ β) (hβ' : IsRoot τ β')
@@ -145,13 +124,13 @@ theorem orbitXY_mem_commutator_of_adjacent_root {O P : Set (Fin τ.rank → ℤ)
     ring
   have hmemX : ∀ t : D.orbitField P, n * ⁅D.orbitX O 1, D.orbitX P t⁆ * n⁻¹ ∈
       ⁅D.orbitGroup, D.orbitGroup⁆ := fun t =>
-    conj_mem_commutator_of_mem_self hnC (Subgroup.commutator_mem_commutator
+    conj_mem_commutator_self hnC (Subgroup.commutator_mem_commutator
       (Subgroup.subset_closure ⟨O, hO, 1, Or.inl rfl⟩)
       (Subgroup.subset_closure ⟨P, hP, t, Or.inl rfl⟩))
   have hconjX : ∀ t : D.orbitField P, n * ⁅D.orbitX O 1, D.orbitX P t⁆ * n⁻¹ =
       rootSL2 τ k β' (uSL (lam * (t : k))) := by
     intro t
-    rw [orbitX_of_orbitCard_one D h1O, orbitX_of_orbitCard_one D h1P, OneMemClass.coe_one]
+    rw [Dickson.Sec6.Up34Chev2.orbitX_card_one D h1O, Dickson.Sec6.Up34Chev2.orbitX_card_one D h1P, OneMemClass.coe_one]
     exact hconj t
   have hlamC : n * ⁅D.orbitX O 1, D.orbitX P 1⁆ * n⁻¹ ∈ D.orbitGroup :=
     Subgroup.commutator_le_self _ (hmemX 1)
@@ -185,7 +164,7 @@ theorem orbitXY_mem_commutator_of_adjacent_root {O P : Set (Fin τ.rank → ℤ)
     intro c
     have hmem : lam⁻¹ * (c : k) ∈ D.orbitField P := mul_mem (inv_mem hlamK) c.2
     have e : D.orbitX P c = n * ⁅D.orbitX O 1, D.orbitX P ⟨_, hmem⟩⁆ * n⁻¹ := by
-      rw [hconjX, orbitX_of_orbitCard_one D h1P]
+      rw [hconjX, Dickson.Sec6.Up34Chev2.orbitX_card_one D h1P]
       simp only
       rw [← mul_assoc, mul_inv_cancel₀ hlam0, one_mul]
     rw [e]
@@ -200,6 +179,6 @@ theorem orbitXY_mem_commutator_of_adjacent_root {O P : Set (Fin τ.rank → ℤ)
     rw [neg_neg] at h
     rw [h, mul_inv_cancel_right]
   rw [hY]
-  exact conj_mem_commutator_of_mem_self (D.orbitMap_mem_orbitGroup hP WSL) (hX (-c))
+  exact conj_mem_commutator_self (D.orbitMap_mem_orbitGroup hP WSL) (hX (-c))
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus

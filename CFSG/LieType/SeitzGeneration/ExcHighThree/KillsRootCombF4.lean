@@ -131,10 +131,6 @@ end F4Cfg
 
 
 
-theorem f4_iform_self {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) :
-    iform γ γ = 2 ∨ iform γ γ = 4 :=
-  iform_self_cases noG2_F4 hγ
-
 theorem f4_adj_value {Ψ : Set (Fin Tag.F4.rank → ℤ)} (hΨ : IsRootComponent Ψ)
     {δ ε : Fin Tag.F4.rank → ℤ} (hδ : δ ∈ simpleRoots Ψ) (hε : ε ∈ simpleRoots Ψ)
     (hne : δ ≠ ε) (hnz : iform δ ε ≠ 0) :

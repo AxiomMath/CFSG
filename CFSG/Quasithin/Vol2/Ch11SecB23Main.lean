@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB23Two
 public import CFSG.Quasithin.Vol2.Ch11SecDSetup
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -31,7 +33,7 @@ theorem normalizer_sectionCentralizer {X K : Subgroup G} {g : G}
     have e : g * (c * (g⁻¹ * x * g) * c⁻¹ * (g⁻¹ * x * g)⁻¹) * g⁻¹ =
         g * c * g⁻¹ * x * (g * c * g⁻¹)⁻¹ * x⁻¹ := by group
     rwa [e] at h2
-  exact le_normalizer_of_forall key ⟨hgX, hgK⟩
+  exact le_normalizer_of_forall_conj key ⟨hgX, hgK⟩
 
 end General
 
@@ -51,7 +53,7 @@ theorem lOf_eq_of_cComp {V₁ K : Subgroup G} (hL1C : LOf L V₁ ≤ Subgroup.ce
     exact hmin K' (lt_of_le_of_ne hK'K hne) hK' hp hsn
   have hCN : K ≤ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer (V₁ : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hKN)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hKN)
   have hK0 : perfectCore (K ⊓ Subgroup.centralizer (V₁ : Set G)) = K := by
     refine hmin' _ ((perfectCore_le _).trans inf_le_left) ?_ (perfectCore_perfect _) ?_
     · intro h
@@ -64,7 +66,7 @@ theorem lOf_eq_of_cComp {V₁ K : Subgroup G} (hL1C : LOf L V₁ ≤ Subgroup.ce
   have hKC : K ≤ Subgroup.centralizer (V₁ : Set G) := by
     rw [← hK0]; exact (perfectCore_le _).trans inf_le_right
   have hKL1 : K ≤ Subgroup.normalizer (LOf L V₁ : Set G) :=
-    (B2F.le_normalizer_inf (hKC.trans hCM) (hKN.trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hKC.trans hCM) (hKN.trans Subgroup.le_normalizer)).trans
       (normalizer_le_normalizer_perfectCore _)
   exact hmin' _ hLK hL1 (perfectCore_perfect _)
     (CFSG.Open.IsSubnormal.step hLK
@@ -122,7 +124,7 @@ theorem normalizer_le_of_centralizer_le (hF : PointFacts) (hNF : NatFacts)
     exact h
   set C := Subgroup.centralizer (V₁ : Set G) ⊓ sectionCentralizer L₁ (pCoreOf 2 L₁) with hCdef
   have hCN : N₁ ≤ Subgroup.normalizer (C : Set G) :=
-    B2F.le_normalizer_inf (B2F.le_normalizer_centralizer le_rfl) fun g hg =>
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (B6.le_normalizer_centralizer le_rfl) fun g hg =>
       normalizer_sectionCentralizer (hNL1 hg)
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (hNL1 hg))
   have hCle : C ≤ N₁ := inf_le_left.trans (Subgroup.centralizer_le_normalizer _)
@@ -132,7 +134,7 @@ theorem normalizer_le_of_centralizer_le (hF : PointFacts) (hNF : NatFacts)
   have hTL1 := T_le_normalizer_lOf hyp hV₁
   have hLTN : L₁ ⊔ T ≤ Subgroup.normalizer (L₁ : Set G) := sup_le Subgroup.le_normalizer hTL1
   have hRT : R₁ ≤ T :=
-    B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow
+    pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow
       le_sup_right)
   have hRC : R₁ ≤ C := by
     refine le_inf (rOf_le_centralizer hF h1102 hyp hV₁) fun r hr => ?_
@@ -154,7 +156,7 @@ theorem normalizer_le_of_centralizer_le (hF : PointFacts) (hNF : NatFacts)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ hD2
     have hLTN₁ : L₁ ⊔ T ≤ N₁ := sup_le ((perfectCore_le _).trans inf_le_right)
       (IsVi.le_normalizer hV₁)
-    exact B2F.le_normalizer_inf (hLTN₁.trans hCN) Subgroup.le_normalizer
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hLTN₁.trans hCN) Subgroup.le_normalizer
   have hReq : T ⊓ C = R₁ :=
     le_antisymm ((le_inf inf_le_right (inf_le_left.trans le_sup_right)).trans hDR)
       (le_inf hRT hRC)

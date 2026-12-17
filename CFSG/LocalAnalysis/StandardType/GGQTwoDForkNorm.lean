@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoForkTransport
 public import CFSG.LocalAnalysis.StandardType.GGWAutModelNorm
 public import TauCeti.LinearAlgebra.RootSystem.DiagramPermutations.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -31,7 +32,7 @@ private theorem lr7l2_neg_mem_normalizer {U : Type} [AddCommGroup U] [Module (ZM
     exact hn
 
 theorem ggQ2WeylFork_D {n : ℕ} (hn : 5 ≤ n) :
-    GGQ2WeylFork n (CartanMatrix.D n)
+    GGQ2WeylFork n ((CartanMatrix.D n).submatrix Fin.rev Fin.rev)
       (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩) := by
   intro U _ _ h hb hspan α hα T hT
   obtain ⟨s, _hs, _hsW, hsh, hcases⟩ := ggQ2WeylNormD_fork hn h hb hspan α hα T hT
@@ -93,25 +94,36 @@ theorem ggQ2WeylFork_D {n : ℕ} (hn : 5 ≤ n) :
       rw [hwT (h i), neg_one_smul]; rw [hmain i]⟩
 
 theorem ggQ2_D_swap_cartan {n : ℕ} (hn : 5 ≤ n) (i j : Fin n) :
-    CartanMatrix.D n (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ i)
-      (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ j) = CartanMatrix.D n i j := by
-  have e : TauCeti.graphPermD n (by omega) =
-      Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ := by
-    refine Equiv.ext fun k => ?_
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev
+      (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ i)
+      (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ j) =
+      (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j := by
+  have e : ∀ k : Fin n, (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ k).rev =
+      TauCeti.graphPermD n (by omega) k.rev := by
+    intro k
     rw [Equiv.swap_apply_def]
     split_ifs with h1 h2
     · subst h1
-      exact TauCeti.graphPermD_apply_left n _
+      rw [show (⟨n - 2, by omega⟩ : Fin n).rev = ⟨1, by omega⟩ from
+        Fin.ext (by rw [Fin.val_rev]; show n - (n - 2 + 1) = 1; omega),
+        TauCeti.graphPermD_apply_right]
+      exact Fin.ext (by rw [Fin.val_rev]; show n - (n - 1 + 1) = 0; omega)
     · subst h2
-      exact TauCeti.graphPermD_apply_right n _
-    · exact TauCeti.graphPermD_apply_of_ne_of_ne n _ k (fun h => h1 (Fin.ext h))
-        (fun h => h2 (Fin.ext h))
-  have h := TauCeti.cartanMatrix_D_graphPermD n (by omega) i j
-  rw [e] at h
-  simpa only [TauCeti.DynkinType.cartanMatrix_D] using h
+      rw [show (⟨n - 1, by omega⟩ : Fin n).rev = ⟨0, by omega⟩ from
+        Fin.ext (by rw [Fin.val_rev]; show n - (n - 1 + 1) = 0; omega),
+        TauCeti.graphPermD_apply_left]
+      exact Fin.ext (by rw [Fin.val_rev]; show n - (n - 2 + 1) = 1; omega)
+    · exact (TauCeti.graphPermD_apply_of_ne_of_ne n _ k.rev
+        (fun h => h2 (Fin.ext (by rw [Fin.val_rev] at h; show k.val = n - 1; omega)))
+        (fun h => h1 (Fin.ext (by rw [Fin.val_rev] at h; show k.val = n - 2; omega)))).symm
+  have h := TauCeti.cartanMatrix_D_graphPermD n (by omega) i.rev j.rev
+  rw [← e i, ← e j] at h
+  simp only [TauCeti.DynkinType.cartanMatrix_D] at h
+  exact h
 
 theorem ggQ2_dNormal_of_normalizer (D : GGQ2Lin 3) {n : ℕ} (hn : 5 ≤ n)
-    (f : Fin n ≃ {k // k ≠ D.a}) (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D n i j)
+    (f : Fin n ≃ {k // k ≠ D.a})
+    (hf : ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
     (hind : LinearIndependent (ZMod 3) (fun i : {k // k ≠ D.a} => D.coroot i))
     (T : D.V ≃ₗ[ZMod 3] D.V)
     (hT : T ∈ Subgroup.normalizer (D.parab {k | k ≠ D.a} : Set (D.V ≃ₗ[ZMod 3] D.V))) :
@@ -120,7 +132,8 @@ theorem ggQ2_dNormal_of_normalizer (D : GGQ2Lin 3) {n : ℕ} (hn : 5 ≤ n)
       ∃ w ∈ D.parab {k | k ≠ D.a}, ∀ i : {k // k ≠ D.a},
         T (D.coroot i) = c • w (D.coroot (π i)) := by
   classical
-  obtain ⟨w, hw, c, hc, h | h⟩ := GGQ2Lin.fork_of_transport D (CartanMatrix.D n) f hf hind
+  obtain ⟨w, hw, c, hc, h | h⟩ := GGQ2Lin.fork_of_transport D
+      ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) f hf hind
     (ggQ2WeylFork_D hn) T hT
   · refine ⟨Equiv.refl _, c, hc, fun i j => rfl, w, hw, fun i => ?_⟩
     obtain ⟨j, rfl⟩ := f.surjective i

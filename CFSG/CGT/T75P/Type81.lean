@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.T75P.Comp81
 public import CFSG.CGT.T75Q.KerZ
 public import CFSG.CGT.T75P.Ident81
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -97,7 +100,7 @@ theorem Std81.card_map_H (s : Std81 T T₁) {Y : Subgroup G} (hUY : ugen T ≤ Y
     (hgen : Y ≤ Subgroup.closure (classD T ∩ (Y : Set G))) :
     Nat.card (((hSub T (normIn T₁ T)).subgroupOf Y).map (jMap ↥Y)) = 1344 := by
   have hHY : hSub T (normIn T₁ T) ≤ Y := (hSub_le_ugen s.hc (by norm_num)).trans hUY
-  rw [card_map_of_inf_ker_eq_bot _ _ (by rw [s.ker_eq_center hUY hgen]; exact s.H_inf_center hHY),
+  rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot _ _ (by rw [s.ker_eq_center hUY hgen]; exact s.H_inf_center hHY),
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHY).toEquiv]
   exact s.card_H
 
@@ -109,7 +112,7 @@ theorem Std81.exists_mem_T₁_not_normalizer (s : Std81 T T₁) :
   have hle : T₁ ≤ normIn T₁ T := fun t ht => mem_normIn.2 ⟨ht, hcon t ht⟩
   have h1 : Nat.card T₁ ≤ Nat.card (normIn T₁ T) := Subgroup.card_le_of_le hle
   obtain ⟨x₀, -, hx₀⟩ := s.hc.sec3.conj
-  have h2 : Nat.card T₁ = 8 := by rw [hx₀, card_conjSubgroup, s.card_T]
+  have h2 : Nat.card T₁ = 8 := by rw [hx₀, RankThree.GF2n.Stroth80.natCard_conjSubgroup, s.card_T]
   have h3 : Nat.card (normIn T₁ T) = 4 := by
     rw [s.hc.card_normIn_swap, s.hc.card_normIn]
     norm_num

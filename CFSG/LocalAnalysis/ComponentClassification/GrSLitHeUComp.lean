@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,14 +58,6 @@ theorem isComponent_of_central {X : Type} [Group X] [Finite X] {C M : Subgroup X
   have hq : IsQuasisimple ↥M := GrS5.isQuasisimple_of_oddIn_le_center hMC hM hO
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hMC).symm hq,
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M C hMC).1 hM).1⟩
-
-theorem commute_of_le_sup {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : ∀ a ∈ A, x * a = a * x) (hB : ∀ b ∈ B, x * b = b * x) {y : G} (hy : y ∈ A ⊔ B) :
-    x * y = y * x := by
-  have h : A ⊔ B ≤ centralizer ({x} : Set G) := sup_le
-    (fun a ha => mem_centralizer_singleton_iff.mpr (hA a ha).symm)
-    (fun b hb => mem_centralizer_singleton_iff.mpr (hB b hb).symm)
-  exact (mem_centralizer_singleton_iff.mp (h hy)).symm
 
 theorem le_pCore_of_components {H : Type*} [Group H] [Finite H] {J₁ J₂ V : Subgroup H}
     (h₁ : IsComponent J₁) (h₂ : IsComponent J₂) (hV : IsPGroup 2 V) (hVJ : V ≤ J₁ ⊔ J₂)

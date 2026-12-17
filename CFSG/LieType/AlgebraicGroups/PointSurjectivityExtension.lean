@@ -43,11 +43,11 @@ theorem eq_univ_of_isConstructible_of_closedPoints_subset {R : Type} [CommRing R
 theorem exists_algHom_of_mem_range_comap {k L B A : Type} [Field k] [Field L] [IsAlgClosed L]
     [CommRing B] [CommRing A] [Algebra k B] [Algebra k A] [Algebra k L] [Algebra B A]
     [IsScalarTower k B A] [Algebra.FiniteType k A] (y : B →ₐ[k] L)
-    (hp : (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum B) ∈
+    (hp : (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum B) ∈
       Set.range (PrimeSpectrum.comap (algebraMap B A))) :
     ∃ x : A →ₐ[k] L, x.comp (IsScalarTower.toAlgHom k B A) = y := by
   classical
-  set p : PrimeSpectrum B := ⟨RingHom.ker y, RingHom.ker_isPrime y⟩ with hpdef
+  set p : PrimeSpectrum B := ⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ with hpdef
   have : p.asIdeal.IsPrime := p.2
   have h1 := (PrimeSpectrum.nontrivial_iff_mem_rangeComap (S := A) p).2 hp
   let : Algebra B L := y.toRingHom.toAlgebra
@@ -56,7 +56,7 @@ theorem exists_algHom_of_mem_range_comap {k L B A : Type} [Field k] [Field L] [I
     (fun b hb => by
       change IsUnit (y b)
       refine isUnit_iff_ne_zero.2 fun h0 => hb ?_
-      change b ∈ RingHom.ker y
+      change b ∈ RingHom.ker y.toRingHom
       exact h0)
   let : Algebra p.asIdeal.ResidueField L := ι.toAlgebra
   have : IsScalarTower B p.asIdeal.ResidueField L :=
@@ -127,14 +127,14 @@ theorem exceptional_Lang_constructible_point_surjectivity_field_extension {k L :
       (PrimeSpectrum.isClosed_singleton_iff_isMaximal q).1 hq
     obtain ⟨y₀, hy₀⟩ := exists_algHom_ker_eq k B q.asIdeal
     obtain ⟨j, x, hx⟩ := hsurj y₀
-    refine Set.mem_iUnion.2 ⟨j, ⟨⟨RingHom.ker x, RingHom.ker_isPrime x⟩, ?_⟩⟩
+    refine Set.mem_iUnion.2 ⟨j, ⟨⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime _⟩, ?_⟩⟩
     ext b
-    change (φ j) b ∈ RingHom.ker x ↔ b ∈ q.asIdeal
+    change (φ j) b ∈ RingHom.ker x.toRingHom ↔ b ∈ q.asIdeal
     rw [← hy₀, RingHom.mem_ker, RingHom.mem_ker, ← hx]
     rfl
   have huniv := eq_univ_of_isConstructible_of_closedPoints_subset hcons hcl
   intro y
-  have hmem : (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum B) ∈
+  have hmem : (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum B) ∈
       ⋃ j, Set.range (PrimeSpectrum.comap (φ j : B →+* A j)) := by
     rw [huniv]
     exact Set.mem_univ _

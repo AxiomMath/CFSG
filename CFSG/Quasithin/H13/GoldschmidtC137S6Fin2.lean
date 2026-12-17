@@ -245,8 +245,8 @@ theorem overgroups {K : Subgroup (Gp 6)} (hK : T6 ≤ K) :
   · rcases eq_or_eq_of_le card_T6 card_H2 hK hH2 with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inr (Or.inl h))
-  obtain ⟨a, haK, haH1⟩ := IsConcreteLE.not_le_iff_exists.1 hH1
-  obtain ⟨b, hbK, hbH2⟩ := IsConcreteLE.not_le_iff_exists.1 hH2
+  obtain ⟨a, haK, haH1⟩ := not_le_iff_exists_mem_notMem.1 hH1
+  obtain ⟨b, hbK, hbH2⟩ := not_le_iff_exists_mem_notMem.1 hH2
   refine Or.inr (Or.inr (Or.inr ?_))
   by_cases ha2 : a ∈ H2
   · by_cases hb1 : b ∈ H1

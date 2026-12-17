@@ -3,7 +3,9 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.PEnumCmd
 public import Certificates.Kernel.Misc.Perm.HexCmd
 public meta import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzN0Data
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike
 

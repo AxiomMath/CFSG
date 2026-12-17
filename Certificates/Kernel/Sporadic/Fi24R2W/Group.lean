@@ -6,6 +6,7 @@ public import Certificates.Kernel.Sporadic.Fi24R2W.Planes
 public import Certificates.Kernel.Sporadic.Fi24OrbL.Cls
 public import Certificates.Kernel.Sporadic.Fi24K.C2077
 public import CFSG.Certificates.Kernel.HeFixKFix
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -21,16 +22,13 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem walkN_cons (l : Nat) (t : List Nat) (x : Nat) :
     walkN NW (l :: t) x = walkN NW t (CFSG.KC.Fi24NetPt.letN NW l x) :=
-  CFSG.KS.Fi24NetPt.strictN_eq _ _
+  CFSG.KS.Ord.strictN_eqO _ _
 
 theorem walkN_eq : ∀ (w : List Nat) (x : Nat), walkN NW w x = wN NW w.reverse x
   | [], _ => rfl
   | l :: t, x => by
     rw [walkN_cons, walkN_eq t, List.reverse_cons, wN_append, CFSG.KS.Fi24NetPt.letN_eq]
     rfl
-
-theorem wv {c : List Nat} (hc : ∀ l ∈ c, l < 26) : WV NW c := fun l hl =>
-  (net_spec (nck_spec (l / 2) (by have := hc l hl; omega))).1
 
 section Prod
 
@@ -61,7 +59,7 @@ theorem xor_one_eq {l : Nat} : Nat.xor l 1 = CFSG.Perm.Native.invL l := by
   unfold CFSG.Perm.Native.invL
   split_ifs with h
   · obtain ⟨j, rfl⟩ : ∃ j, l = 2 * j := ⟨l / 2, by omega⟩
-    rw [show 2 * j + 1 = (2 * j) ^^^ 1 from (xor_one_even j).symm]
+    rw [show 2 * j + 1 = (2 * j) ^^^ 1 from (CFSG.xor_one_even j).symm]
     rfl
   · obtain ⟨j, rfl⟩ : ∃ j, l = 2 * j + 1 := ⟨l / 2, by omega⟩
     rw [show 2 * j + 1 - 1 = (2 * j + 1) ^^^ 1 by rw [xor_one_odd j]; omega]
@@ -171,7 +169,7 @@ theorem plane_act {c : List Nat} (hc : ∀ l ∈ c, l < 26) {f : Nat → Nat}
     fun b hb => Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h b hb)
   have key : ∀ b < 10, ∀ q, q ∈ selP FP.F f b ↔ wN NW c q ∈ selP FP.F (fun i => i) b := by
     intro b hb' q
-    rw [← CFSG.KS.Fi24ThreeO.testBit_plOf, ← hb b hb', testBit_walkP c (wv hc), CFSG.KS.Fi24ThreeO.testBit_plOf]
+    rw [← CFSG.KS.Fi24ThreeO.testBit_plOf, ← hb b hb', testBit_walkP c (CFSG.KD.Fi24Kit.WV_of hc), CFSG.KS.Fi24ThreeO.testBit_plOf]
   intro j hj
   set q := fpt FP.F j
   have hq9 : q ∈ selP FP.F f 9 := mem_selP.2 ⟨j, hj, Or.inl rfl, rfl⟩
@@ -299,7 +297,7 @@ attribute [local instance] CFSG.Sporadic.Fi24.rAction in
 theorem card_fix : Nat.card {k : Fin 306936 // fi24R2 • k = k} = 504 := by
   have h := (KernelFi24G2g.wit2078_facts pt_sp_rank).1 2 (by norm_num)
   change Nat.card {x : D24 // rep7 2 * x * (rep7 2)⁻¹ = x} = 504 at h
-  rw [card_fixed_D24_pts] at h
+  rw [CertificateChecks.KernelFi24G2g.card_fixed_pts] at h
   rw [← h]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun k => by
     rw [show rep7 2 = jR fi24R2 from rfl, jR_smul])

@@ -64,7 +64,7 @@ theorem exists_order_four_fixed (hodd : Odd (Nat.card F)) {K : Subgroup G} {z₀
     ·
       have hcc : c ∈ Subgroup.center SL(2, F) := by
         rw [mem_center_sl2_iff]
-        exact T3S.sl2_sq_cases hodd h1
+        exact ComponentClassification.HarrisLit.T1.S74.L38.sl2_eq_one_or_eq_neg_one hodd h1
       have hcomm : ∀ x : SL(2, F), c * x * c⁻¹ = x := fun x => by
         have := Subgroup.mem_center_iff.mp hcc x
         calc c * x * c⁻¹ = x * c * c⁻¹ := by rw [this]

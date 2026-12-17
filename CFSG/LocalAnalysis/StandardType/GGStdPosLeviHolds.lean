@@ -41,7 +41,7 @@ theorem ggKGPosLeviStmt_holds :
   have hS := ggStdPosLevi_mem_hyperplane
     (hind (w * (coxeterMatrix (ggU t n f).D.isFiniteType).simple i * w⁻¹))
   have hγ : weylAction (ggU t n f).D.isFiniteType w (Pi.single i 1) ∈ (ggU t n f).D.roots :=
-    weylAction_mem_roots (single_mem_roots i) w
+    weylAction_mem_roots (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) w
   have hsq : ∀ β ∈ (ggU t n f).D.roots, ∀ z ∈ (ggU t n f).D.rootGroup β, ψ z ^ 2 ^ 1 = 1 := by
     intro β hβ z hz
     obtain ⟨c, rfl⟩ := ((hE.param β hβ).1 z).mp hz

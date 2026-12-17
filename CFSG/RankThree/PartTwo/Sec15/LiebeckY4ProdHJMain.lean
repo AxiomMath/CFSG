@@ -101,8 +101,8 @@ theorem y4CoreMemSolvHJProdR_of_steps (h148 : Item148R) (h149 : Sec16.Item149S14
         (Proof15Res8Solv.not_isSolvable_of_le (le_of_mem_thetaComponentsIn hJM)
           (isPerfect_of_mem_thetaComponentsIn hJM) (Y4Core.ne_bot_of_mem_thetaComponentsIn hJM))
         B hB hnot
-    refine not_isSolvable_oPrimeResidual_delta_of
-      (le_of_map_le_of_nonabelian hJM hJ'M hKJ' ?_ hKnc) hKΔ hKns
+    refine not_isSolvable_oPrimeResidual_delta
+      (le_of_map_le_of_not_isMulCommutative hJM hJ'M hKJ' ?_ hKnc) hKΔ hKns
     exact (Proof15Res8Solv.map_subgroupOf_mono (hKΔ.le.trans (deltaZero_mono hKC)) _).trans hsupp
   · exact not_isSolvable_delta_of_prodTypeHJ hCore hPoint hKT hLift h45 h48 h hall hM.1 hJM hset
       hsup hH

@@ -80,7 +80,7 @@ theorem Q_not_L32 (h : F55Ctx c R) {Q : Subgroup ↥(cenOf (c.iso.toG fhB))} [Q.
   let e' : ↥Q ≃* CFSG.QuasithinUnique.Setup.Family.GL32 := e.trans psl32EquivGL32
   have hQ168 : Nat.card ↥Q = 168 := by
     rw [Nat.card_congr e'.toEquiv]
-    exact CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+    exact LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
   have hK8 := ker_card_eight Q e' hQ168 hQi (X_exp_four c h)
   set φ : ↥(cenOf (c.iso.toG fhB)) →* MulAut ↥Q := MulAut.conjNormal with hφ
   set K := φ.ker with hK

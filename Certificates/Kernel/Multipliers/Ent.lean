@@ -17,11 +17,6 @@ open CFSG.KC CFSG.KC.LceS CFSG.Certificates.LCE CFSG.CosetTable
 
 @[expose] def ent {m : ℕ} (w : List (Fin m × Bool)) : ℕ := 4 * w.length + 4096 * wordNat w
 
-theorem wLet_eq (W i : ℕ) : wLet W i = W / 2 ^ (8 * i) % 256 := by
-  change (W >>> (8 * i)) &&& (2 ^ 8 - 1) = _
-  rw [Nat.shiftRight_eq_div_pow]
-  exact Nat.and_two_pow_sub_one_eq_mod _ 8
-
 theorem bval_succ {G : Type*} [Group G] (gen : ℕ → G) (W n : ℕ) :
     bval gen W (n + 1) = letV gen (wLet W 0) * bval gen (W / 256) n := by
   unfold bval
@@ -29,7 +24,7 @@ theorem bval_succ {G : Type*} [Group G] (gen : ℕ → G) (W n : ℕ) :
   congr 2
   apply List.map_congr_left
   intro q _
-  simp only [Function.comp_apply, wLet_eq, Nat.div_div_eq_div_mul]
+  simp only [Function.comp_apply, KernelCo2.wLet_eq, Nat.div_div_eq_div_mul]
   congr 3
   rw [Nat.succ_eq_add_one, Nat.mul_add, pow_add]
   ring
@@ -47,7 +42,7 @@ theorem bval_wordNat {m : ℕ} (hm : m < 127) (ws : List (List (Fin m × Bool)))
       rw [hc]
       split_ifs <;> omega
     have e1 : wLet (wordNat ((g, b) :: w)) 0 = code (g, b) := by
-      rw [wLet_eq, e0, Nat.mul_zero, pow_zero, Nat.div_one]
+      rw [KernelCo2.wLet_eq, e0, Nat.mul_zero, pow_zero, Nat.div_one]
       omega
     have e2 : wordNat ((g, b) :: w) / 256 = wordNat w := by
       rw [e0]

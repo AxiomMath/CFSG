@@ -61,14 +61,6 @@ lemma qtwoDB41_eq_smul_of_ker_eq {m : ℕ} {f g : Module.Dual (ZMod 3) (DVec m)}
     rw [LinearMap.smul_apply, smul_eq_mul, div_mul_cancel₀ _ hx]
   exact Module.Dual.eq_of_ker_eq_of_apply_eq x h1 h2 hgx
 
-lemma qtwoDB41_dSign_mem_dEven {m : ℕ} {a b : Fin m} (hab : a ≠ b) :
-    dSign m a b ∈ dEven m := by
-  have h : dSign m a b = (dPerm m (Equiv.swap a b))⁻¹ * dTau m true a b := by
-    rw [dTau, ite_eq_left rfl]
-    group
-  rw [h]
-  exact (dEven m).mul_mem ((dEven m).inv_mem (dPerm_mem_dEven m _)) (dTau_mem_dEven m true hab)
-
 
 lemma qtwoDB41_dPerm_symm_apply {m : ℕ} (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     (dPerm m σ).symm (dBasis m i) = dBasis m (σ.symm i) := by
@@ -88,7 +80,7 @@ lemma qtwoDB41_dPerm_mem_stab {m : ℕ} {c : Fin m} {σ : Equiv.Perm (Fin m)}
 lemma qtwoDB41_dSign_mem_stab {m : ℕ} {c a b : Fin m} (hab : a ≠ b)
     (hca : a ≠ c) (hcb : b ≠ c) :
     dSign m a b ∈ dEvenStab m (Pi.single c 1) := by
-  refine ⟨qtwoDB41_dSign_mem_dEven hab, ?_⟩
+  refine ⟨dSign_mem_dEven hab, ?_⟩
   have hb : Pi.single c 1 = dBasis m c := (Pi.basisFun_apply (ZMod 3) (Fin m) c).symm
   rw [hb, dSign_apply, ite_eq_right (fun h => h.elim (fun h1 => hca h1.symm) (fun h2 => hcb h2.symm))]
   simp
@@ -236,18 +228,6 @@ lemma qtwoDB41_dSign_apply_right {m : ℕ} (f : Module.Dual (ZMod 3) (DVec m))
     f ((dSign m a b) (dBasis m b)) = -f (dBasis m b) := by
   rw [dSign_apply, ite_eq_left (Or.inr rfl), map_smul, smul_eq_mul]
   ring
-
-lemma qtwoDB41_mem_supp_map_dSign' {m : ℕ} {H : Submodule (ZMod 3) (DVec m)}
-    {a b : Fin m} :
-    qtwoDB41_supp (H.map (dSign m a b).toLinearMap) = qtwoDB41_supp H :=
-  qtwoDB41_mem_supp_map_dSign
-
-lemma qtwoDB41_map_dSign_ne {m : ℕ} {H : Submodule (ZMod 3) (DVec m)}
-    {f : Module.Dual (ZMod 3) (DVec m)} (hfker : H = LinearMap.ker f)
-    {a b c' : Fin m} (hab : a ≠ b) (hca : c' ≠ a) (hcb : c' ≠ b)
-    (ha : f (dBasis m a) ≠ 0) (hb : f (dBasis m b) ≠ 0) (hc : f (dBasis m c') ≠ 0) :
-    H.map (dSign m a b).toLinearMap ≠ H :=
-  qtwoDB41_dSign_ne hfker hab hca hcb ha hb hc
 
 
 lemma qtwoDB41_dSign_symm_toLinearMap {m : ℕ} (a b : Fin m) :

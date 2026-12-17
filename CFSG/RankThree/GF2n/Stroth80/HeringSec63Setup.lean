@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6Split
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6NbarGe
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -37,12 +38,12 @@ variable {hc : Ctx M Q Z B} {n : ℕ} {t : G} {m : ℕ} {X : Subgroup G}
 theorem Env.card_Vt (e : Env hc n t m X) :
     Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := by
   rcases e.hΩ with ⟨K, fK, finK, hK, hnat⟩ | ⟨K, fK, finK, hK, b, c, hirr, hnat⟩
-  · have h := card_of_naturalRep hnat sec39_Z_le_Vt hK
+  · have h := card_of_naturalRep hnat aux_Z_le_Vt hK
     rw [h, Fintype.card_sum, Fintype.card_fin]
     rw [← pow_succ']
     congr 1
     omega
-  · have h := card_of_naturalRep hnat sec39_Z_le_Vt hK
+  · have h := card_of_naturalRep hnat aux_Z_le_Vt hK
     rw [h, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
     rw [← pow_succ']
     congr 1

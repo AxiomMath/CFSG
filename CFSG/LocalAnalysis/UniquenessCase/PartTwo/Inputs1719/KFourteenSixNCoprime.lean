@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.GroupTheory.Commutator.SubgroupOf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixNBar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixNRank
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,7 +20,7 @@ variable {N T A : Subgroup G} {r : ℕ}
 omit [Finite G] in
 theorem barIn_commutator {H X Y : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
     barIn H ⁅X, Y⁆ = ⁅barIn H X, barIn H Y⁆ := by
-  rw [barIn, barIn, barIn, ← CFSG.GroupTheory.commutator_subgroupOf_eq hX hY,
+  rw [barIn, barIn, barIn, ← qd46_commutator_subgroupOf hX hY,
     Subgroup.map_commutator]
 
 theorem Hyp146N.exists_lift (h : Hyp146N N T A r)
@@ -34,7 +35,7 @@ theorem Hyp146N.exists_lift (h : Hyp146N N T A r)
   let H : Subgroup G := UC22.conjClosure N A
   let R : Subgroup ↥H := CFSG.solvableRadical ↥H
   let π : ↥H →* UC22.BarInf H := QuotientGroup.mk' R
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hπsurj : Function.Surjective π := QuotientGroup.mk'_surjective R
   have hker : π.ker = R := QuotientGroup.ker_mk' R
   have hRleK : R ≤ P.comap π := by
@@ -71,7 +72,7 @@ theorem Hyp146N.exists_lift (h : Hyp146N N T A r)
     have hdvd' : r ∣ q := h.prime.dvd_of_dvd_pow hdvd
     exact hqr ((Nat.Prime.dvd_iff_eq hq h.prime.ne_one).mp hdvd')
   have hKcard : Nat.card (P.comap π : Subgroup ↥H) = Nat.card R * Nat.card P := by
-    have hc := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card π hπsurj P
+    have hc := Semidihedral.FixedFieldCentralizer.preimage_card π hπsurj P
     rwa [hker] at hc
   have hcop : ¬ r ∣ Nat.card (P.comap π : Subgroup ↥H) := by
     rw [hKcard]
@@ -130,7 +131,7 @@ theorem Hyp146N.starCentralizes_barIn (h : Hyp146N N T A r)
   let H : Subgroup G := UC22.conjClosure N A
   let R : Subgroup ↥H := CFSG.solvableRadical ↥H
   let π : ↥H →* UC22.BarInf H := QuotientGroup.mk' R
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   intro s hs hs2 hsr hrs P hP hAP
   obtain ⟨S, hSH, hSq, hAS, hbarS⟩ := h.exists_lift hns hs hsr hP hAP
   have hSrank : CFSG.Open.pRank s S ≤ 2 :=
@@ -175,7 +176,7 @@ theorem Hyp146N.normalizer_barIn_le (h : Hyp146N N T A r)
   let H : Subgroup G := UC22.conjClosure N A
   let R : Subgroup ↥H := CFSG.solvableRadical ↥H
   let π : ↥H →* UC22.BarInf H := QuotientGroup.mk' R
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hRcard : Nat.card R = Nat.card (UC22.OInf H) := by
     rw [UC22.OInf]
     exact (Subgroup.card_map_of_injective H.subtype_injective).symm
@@ -219,7 +220,7 @@ theorem Hyp146N.centralizer_barIn_le (h : Hyp146N N T A r)
   let H : Subgroup G := UC22.conjClosure N A
   let R : Subgroup ↥H := CFSG.solvableRadical ↥H
   let π : ↥H →* UC22.BarInf H := QuotientGroup.mk' R
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hRcard : Nat.card R = Nat.card (UC22.OInf H) := by
     rw [UC22.OInf]
     exact (Subgroup.card_map_of_injective H.subtype_injective).symm

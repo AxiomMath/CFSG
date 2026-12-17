@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL43Hard
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableB
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_not_mem_zpowers_conj_mem {p : ℕ} [Fact p.Prime] {Bs Y : Subgrou
     simpa [map_pow] using hker
   set Z : Subgroup Bs := (Subgroup.zpowers x).subgroupOf Bs with hZdef
   have hcomm : ∀ a b : Bs, a * b = b * a := fun a b =>
-    Subtype.ext (mul_comm_of_isElemAbelian hBs a.2 b.2)
+    Subtype.ext (Open.IsElemAbelian.comm hBs a.2 b.2)
   have hZn : Z.Normal := ⟨fun n _ g => by rwa [hcomm g n, mul_inv_cancel_right]⟩
   have hAZ : ∀ a ∈ A, ∀ z : Bs, z ∈ Z → (a : MulAut Bs) z = z := by
     rintro _ ⟨g, hg, rfl⟩ z hz
@@ -102,7 +103,7 @@ theorem exists_not_mem_zpowers_conj_mem {p : ℕ} [Fact p.Prime] {Bs Y : Subgrou
     have hc : (g : G) * b * (g : G)⁻¹ * (b : G)⁻¹ =
         (((g : G) * b * (g : G)⁻¹)⁻¹ * b)⁻¹ := by
       rw [mul_inv_rev, inv_inv]
-      exact mul_comm_of_isElemAbelian hBs hgb (Bs.inv_mem b.2)
+      exact Open.IsElemAbelian.comm hBs hgb (Bs.inv_mem b.2)
     rw [hc]
     exact Subgroup.inv_mem _ hval
 
@@ -168,7 +169,7 @@ theorem ggTableBAction_of_irred {p : ℕ} (hp : 0 < p) {Bs L B₂ : Subgroup G} 
       exact hnb₀ (Subgroup.mem_centralizer_iff.mp hb₀C.2 n₀ hn₀)
   · intro n hn v hv
     have hxH : ∀ h ∈ H, x * h = h * x := fun h hh =>
-      mul_comm_of_isElemAbelian hBs hxBs (hHB hh)
+      Open.IsElemAbelian.comm hBs hxBs (hHB hh)
     obtain ⟨h, hh, j, rfl⟩ := exists_mem_mul_pow_of_mem_sup hxH (hHsup ▸ hv)
     have c : Commute n (x ^ j) := (hnx n hn).pow_right j
     have e : n * (h * x ^ j) * n⁻¹ * (h * x ^ j)⁻¹ = n * h * n⁻¹ * h⁻¹ := by
@@ -198,9 +199,9 @@ theorem tableBCx_of_irred {p : ℕ} [Fact p.Prime] {Bs L Y : Subgroup G} {x : G}
         have e : g * (a * b) * g⁻¹ * (a * b)⁻¹ =
             (g * a * g⁻¹ * a⁻¹) * (g * b * g⁻¹ * b⁻¹) := by
           have h1 : a⁻¹ * (g * b * g⁻¹) = (g * b * g⁻¹) * a⁻¹ :=
-            mul_comm_of_isElemAbelian hBs (Bs.inv_mem ha) (hgBs g hg b hb)
+            Open.IsElemAbelian.comm hBs (Bs.inv_mem ha) (hgBs g hg b hb)
           have h2 : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ :=
-            mul_comm_of_isElemAbelian hBs (Bs.inv_mem hb) (Bs.inv_mem ha)
+            Open.IsElemAbelian.comm hBs (Bs.inv_mem hb) (Bs.inv_mem ha)
           calc g * (a * b) * g⁻¹ * (a * b)⁻¹
               = (g * a * g⁻¹) * (g * b * g⁻¹) * (b⁻¹ * a⁻¹) := by group
             _ = (g * a * g⁻¹) * (g * b * g⁻¹) * (a⁻¹ * b⁻¹) := by rw [h2]
@@ -215,7 +216,7 @@ theorem tableBCx_of_irred {p : ℕ} [Fact p.Prime] {Bs L Y : Subgroup G} {x : G}
         refine ⟨Bs.inv_mem ha, fun g hg => ?_⟩
         have e : g * a⁻¹ * g⁻¹ * a⁻¹⁻¹ = (g * a * g⁻¹ * a⁻¹)⁻¹ := by
           have h1 : (g * a * g⁻¹)⁻¹ * a = a * (g * a * g⁻¹)⁻¹ :=
-            mul_comm_of_isElemAbelian hBs (Bs.inv_mem (hgBs g hg a ha)) ha
+            Open.IsElemAbelian.comm hBs (Bs.inv_mem (hgBs g hg a ha)) ha
           calc g * a⁻¹ * g⁻¹ * a⁻¹⁻¹ = (g * a * g⁻¹)⁻¹ * a := by group
             _ = a * (g * a * g⁻¹)⁻¹ := h1
             _ = (g * a * g⁻¹ * a⁻¹)⁻¹ := by group
@@ -375,3 +376,33 @@ end On
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem a8cl_x_comm_of_mem_L {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
+    {L D J : Subgroup G} (hcfg : GGConfig 7 B Bs x L D J) :
+    ∀ l ∈ L, x * l = l * x := by
+  intro l hl
+  exact (Subgroup.mem_centralizer_singleton_iff.mp (hcfg.tableB_facts.2.2.2.1 hl)).symm
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.UnitTB
+open CFSG
+open CFSG.Assembly
+open TableB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_noncyclic_of_torusLift {p r : ℕ} (hp : p.Prime) (hr : 2 ≤ r) {L : Subgroup G}
+    (hL : commutator L = ⊤) {R : Type} [Group R] (θ : L ⧸ Subgroup.center L ≃* R)
+    (hlift : GGTorusLift p r R) :
+    ∃ S : Subgroup G, S ≤ L ∧ IsPGroup p S ∧ ¬ IsCyclic S := by
+  obtain ⟨U, E, hU, hU2, hEU, hE, hEcard, hEker⟩ := hlift L (ggQuotHom θ)
+    (ggQuotHom_surjective θ) (by rw [ker_ggQuotHom]) hL
+  have hEG : IsElemAbelian p (E.map L.subtype) := isElemAbelian_map hE L.subtype
+  have hcard : Nat.card (E.map L.subtype) = p ^ r := by
+    rw [← Nat.card_congr (E.equivMapOfInjective _ L.subtype_injective).toEquiv, hEcard]
+  exact ⟨E.map L.subtype, Subgroup.map_subtype_le E, LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEG,
+    not_isCyclic_of_card hp.one_lt hEG.2 (by rw [hcard]; exact Nat.pow_le_pow_right hp.pos hr)⟩
+
+end CFSG.StandardType.UnitTB

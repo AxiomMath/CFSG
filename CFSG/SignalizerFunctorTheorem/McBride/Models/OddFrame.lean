@@ -45,7 +45,7 @@ theorem exists_core (f : MulAut X) (hℓ : ℓ = 3 ∨ ℓ = 5)
     exact conj_mem_zpowers_of_conj (core.norm y hy) hn
   refine ⟨c, t', core, core.eq_zpowers_of_no_involution (fixedFitting_le f) hcF ?_⟩
   intro u hu hu2
-  have hnil : Group.IsNilpotent (fixedFitting f) := CFSG.fittingSubgroupOf_isNilpotent _
+  have hnil : Group.IsNilpotent (fixedFitting f) := OddStandard.HigherRank.YamadaG23.litFit_nilpotent _
   have hcop : (orderOf (⟨u, hu⟩ : fixedFitting f)).Coprime
       (orderOf (⟨c, hcF⟩ : fixedFitting f)) := by
     rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hu2, hcord]

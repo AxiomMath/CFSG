@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825L
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsL3B
 public import CFSG.Quasithin.Background.HFL3Res
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -56,7 +58,7 @@ theorem not_dvd_823 {m : ℕ} (hm : 1 ≤ m) :
   have h4 : a + 1 ∣ 4 * (3 * m) := hcopR.dvd_of_dvd_mul_right h3
   have h5 : a + 1 ∣ 3 * m := hcop4.dvd_of_dvd_mul_left h4
   have h6 : a + 1 ≤ 3 * m := Nat.le_of_dvd (by omega) h5
-  have h7 : 2 * (2 * m) ≤ a := two_mul_le_two_pow_82 (by omega)
+  have h7 : 2 * (2 * m) ≤ a := two_mul_le_two_pow (by omega)
   omega
 
 theorem pow_eq_one_of_large_l3 {V : Type} [CommGroup V] [Finite V] {L M : Subgroup (MulAut V)}
@@ -90,7 +92,7 @@ theorem res823L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hV, hN⟩ := hmod G T L I hyp.fsu
   have hNM := normalizer_fsuV_le_fsuM h37 h38 h39 hyp.fsu hV hN
-  have hLM := isOver_autI_82 hV hNM
+  have hLM := isOver_autI hV hNM
   have hn1 : 1 ≤ n := hrow.1
   obtain ⟨m, rfl⟩ : 3 ∣ n := by omega
   have hk : k = 4 * m := by omega
@@ -136,7 +138,7 @@ theorem res823L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     exact Subgroup.comap_mono (ch82ZI_le_ch82U_82 hP)
   have hZx : (ch82ZI (fsuV T I) h).comap (E3.valHom hV) ≤
       fixV (Subgroup.zpowers (convI hV ⟨x, hxN⟩)) := by
-    rw [← autI_zpowers_82 hV hxN, fixV_autI_eq_comap hV (Subgroup.zpowers_le.mpr hxN), hxV]
+    rw [← Vol2.Ch11.SecB.autI_zpowers hV hxN, fixV_autI_eq_comap hV (Subgroup.zpowers_le.mpr hxN), hxV]
   have hZidx : rkIdx ((ch82ZI (fsuV T I) h).comap (E3.valHom hV)) =
       mQuot (fsuV T I) (ch82ZI (fsuV T I) h) :=
     (mQuot_eq_rkIdx_comap hV (U := ch82ZI (fsuV T I) h) inf_le_left).symm
@@ -153,7 +155,7 @@ theorem res823L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   by_cases hsmall : rk ↥(autI hV (ch82A (fsuV T I) h)) ≤ 2 * (4 * m)
   ·
     have hcardA : Nat.card ↥(autI hV (ch82A (fsuV T I) h)) ≤ 2 ^ (2 * (4 * m)) := by
-      rw [card_eq_two_pow_rk hAel2]
+      rw [B1.card_elemAbelian hAel2]
       exact Nat.pow_le_pow_right (by norm_num) hsmall
     obtain ⟨hAc, hZc⟩ := h7 (4 * m) (Or.inl hPSL) hcardA
       (one_lt_qOf_82 hV (ch82I (fsuV T I) h) (not_isFFModule_of_hyp702 hyp hV hNM))
@@ -170,7 +172,7 @@ theorem res823L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     have hAL := hL6 _ hAbM hAel2 (by omega)
     have h5 := hL3 _ hAbM hAel2 (Or.inr ⟨hAL, by omega⟩)
     have hcardA : 2 ^ (3 * (3 * m)) < Nat.card ↥(autI hV (ch82A (fsuV T I) h)) := by
-      rw [card_eq_two_pow_rk hAel2]
+      rw [B1.card_elemAbelian hAel2]
       exact Nat.pow_lt_pow_right (by norm_num) (by omega)
     have hcardZ : 2 ^ (3 * (3 * m)) <
         Nat.card ↥((ch82ZI (fsuV T I) h).comap (E3.valHom hV)) := by

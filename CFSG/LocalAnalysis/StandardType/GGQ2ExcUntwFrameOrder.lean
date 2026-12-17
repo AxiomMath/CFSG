@@ -24,14 +24,6 @@ private theorem excUntwFrameOrder_card_tE_range
   rw [← Nat.card_congr e, Nat.card_congr (Multiplicative.toAdd), Nat.card_fun, Nat.card_zmod,
     Nat.card_eq_fintype_card, Fintype.card_fin]
 
-private theorem excUntwFrameOrder_card_tE_range_F4
-    {K : Type} [Field K] [CharP K 2] :
-    Nat.card ((TableBF4TwoTB.tE K).range : Subgroup (adjointGroup .F4 K)) = 3 ^ 4 := by
-  let e : Multiplicative (Fin 4 → ZMod 3) ≃ (TableBF4TwoTB.tE K).range :=
-    (MonoidHom.ofInjective (TableBF4TwoTB.tE_injective (K := K))).toEquiv
-  rw [← Nat.card_congr e, Nat.card_congr (Multiplicative.toAdd), Nat.card_fun, Nat.card_zmod,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem excUntwFrameOrder_F4_holds :
     ExcUntwFrameOrder .F4 4 4 := by
   intro K _ _ hK E hE hSC hcard
@@ -41,7 +33,7 @@ theorem excUntwFrameOrder_F4_holds :
     charP_of_card_eq_prime (by simpa [Nat.card_eq_fintype_card] using hK)
   obtain ⟨c, hc⟩ := F4TwoNonToral.exists_conj_frame_of_card_F4 K hK E hE hcard
   rw [hc, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-  exact excUntwFrameOrder_card_tE_range_F4 (K := K)
+  exact LocalAnalysis.GLTheoremA.KD264Lie.X1F4.card_range_tE (K := K)
 
 theorem excUntwFrameOrder_E6_holds :
     ExcUntwFrameOrder .E6 4 4 := by

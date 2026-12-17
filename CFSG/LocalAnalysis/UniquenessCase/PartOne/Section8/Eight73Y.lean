@@ -36,7 +36,6 @@ import CFSG.GroupTheory.SteinbergCBFTCores
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CoverCentralizerNoncyclic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.InnerBarDecomp
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.NormalCThreeCentral
@@ -44,6 +43,20 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R69CenterApps
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.StrongQuotient
 import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 import CFSG.RankThree.PartTwo.Sec21.SylowThree
+import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -302,10 +315,10 @@ theorem false_of_maximal_of_eight73Y (hK35w : UCK.K35w) (hKZ : StronglyEmbeddedC
       (hYP.trans hP.le) hYp hmax hne hpE
   have hKH : CFSG.Open.IsKGroup ↥H := D.standing.kProper.isKGroup H hHne_top
   have hX : CFSG.Open.IsKGroup (↥H ⧸ YH) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH YH
+    Open.IsKGroup.quotient hKH YH
   let E0H : Subgroup ↥H := E0.subgroupOf H
   have hE0H_card : Nat.card ↥E0H = p ^ 2 := by
-    rw [CFSG.natCard_subgroupOf_eq E0 H hE0H, hE0card]
+    rw [rankThree_card_subgroupOf_eq E0 H hE0H, hE0card]
   have hE0H_comm : ∀ a b : ↥E0H, a * b = b * a := by
     intro a b
     apply Subtype.ext
@@ -344,7 +357,7 @@ theorem false_of_maximal_of_eight73Y (hK35w : UCK.K35w) (hKZ : StronglyEmbeddedC
   let K4 : Subgroup (↥H ⧸ YH) := ((CFSG.Open.pCoreOf 2 L ⊓ H).subgroupOf H).map π
   have hK4dvd : Nat.card K4 ∣ Nat.card (CFSG.Open.pCoreOf 2 L) := by
     refine (Subgroup.card_map_dvd ((CFSG.Open.pCoreOf 2 L ⊓ H).subgroupOf H) π).trans ?_
-    rw [CFSG.natCard_subgroupOf_eq (CFSG.Open.pCoreOf 2 L ⊓ H) H inf_le_right]
+    rw [rankThree_card_subgroupOf_eq (CFSG.Open.pCoreOf 2 L ⊓ H) H inf_le_right]
     exact Subgroup.card_dvd_of_le inf_le_left
   have hK4 : ¬ p ∣ Nat.card K4 := by
     intro hpdvd
@@ -386,7 +399,7 @@ theorem false_of_maximal_of_eight73Y (hK35w : UCK.K35w) (hKZ : StronglyEmbeddedC
       simp
     have hQbar_card : Nat.card Qbar = Nat.card Q := by
       rw [CFSG.card_map_eq_card_of_inf_ker_eq_bot π hdisj,
-        CFSG.natCard_subgroupOf_eq Q H hQleH]
+        rankThree_card_subgroupOf_eq Q H hQleH]
     have h3X : p ^ 3 ∣ Nat.card (↥H ⧸ YH) := by
       have h1 : p ^ 3 ∣ Nat.card Qbar := by rw [hQbar_card]; exact hQcard
       exact h1.trans (Subgroup.card_subgroup_dvd_card Qbar)
@@ -497,7 +510,7 @@ theorem isStronglyPEmbedded_of_eight73Y (hK35w : UCK.K35w) (hKZ : StronglyEmbedd
       (dvd_pow_self p (by norm_num : (3 : ℕ) ≠ 0)).trans hQcard
     exact hpQ.trans (Subgroup.card_dvd_of_le hQM)
   refine CFSG.LocalAnalysis.RankThreeUC.isStronglyPEmbedded_of_normalizer_le
-    (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_M_ne_top D) hpM ?_
+    (UC22.uc22br4_M_ne_top D) hpM ?_
   intro Y hY hYp hYM
   exact normalizer_le_of_eight73Y hK35w hKZ h63 hp hp2 hL hLM hZ hP hQL hQP hQexp hQcard
     hPQ hcyc hΓ hYM hYp hY

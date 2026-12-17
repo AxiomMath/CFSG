@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Trans2
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsAlpha
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,11 +16,6 @@ open scoped commutatorElement
 section Setup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem sup_le_normalizer_of {K B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (K : Set G)) :
-    K ⊔ B ≤ Subgroup.normalizer (K : Set G) :=
-  sup_le Subgroup.le_normalizer hBN
 
 theorem twoLocalRank_le_of_le {X Y : Subgroup G} (h : X ≤ Y) :
     GLATwoLocalRank 3 ↥X ≤ GLATwoLocalRank 3 ↥Y :=
@@ -52,7 +48,7 @@ theorem card_inf_centMod_subgroupOf {X K B : Subgroup G} (hKX : K ≤ X) (hBX : 
     exact Nat.prime_three.not_dvd_one
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hA1 : IsPGroup 3 (B.subgroupOf X) :=
-    isPGroup_of_isElemAbelian (T171.isElemAbelian_subgroupOf X hBX hB)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (T171.isElemAbelian_subgroupOf X hBX hB)
   have hAN : B.subgroupOf X ≤ Subgroup.normalizer ((K.subgroupOf X : Subgroup X) : Set X) :=
     T171.le_normalizer_subgroupOf' X hBX hKX hBN
   have h := S267.card_inf_centModSubgroup_map Nat.prime_three X.subtype hker hA1 hAN
@@ -71,7 +67,7 @@ theorem layer_ne_bot_map_iff {X K : Subgroup G} (hKX : K ≤ X) (E' : Subgroup X
   have hi := X.subtype_injective
   have h1 : (K.subgroupOf X ⊓ Subgroup.centralizer (E' : Set X)).map X.subtype =
       K ⊓ Subgroup.centralizer ((E'.map X.subtype : Subgroup G) : Set G) := by
-    rw [T171.map_inf_cent X, Subgroup.map_subgroupOf_eq_of_le hKX]
+    rw [map_inf_cent X, Subgroup.map_subgroupOf_eq_of_le hKX]
   rw [← h1, Y10F.glaPLayer_map Nat.prime_three hi, Ne, Ne, Subgroup.map_eq_bot_iff_of_injective _ hi]
 
 theorem isE0_map_subgroupOf {X K B : Subgroup G} (hKX : K ≤ X) (hBX : B ≤ X) {E : Subgroup X}

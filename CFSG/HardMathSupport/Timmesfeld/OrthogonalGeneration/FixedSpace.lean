@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.F2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -68,23 +69,11 @@ theorem natCast_eq_one_of_odd {n : ℕ} (hn : Odd n) : (n : K) = 1 := by
   push_cast
   rw [IsF2.two_eq_zero, zero_mul, zero_add]
 
-theorem odd_natCard_of_pow_eq_one {G : Type*} [Group G] [Finite G] {N : ℕ} (hN : Odd N)
-    (h : ∀ g : G, g ^ N = 1) : Odd (Nat.card G) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card G := by
-    rcases Nat.even_or_odd (Nat.card G) with he | ho
-    · exact even_iff_two_dvd.mp he
-    · exact absurd ho hodd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have : 2 ∣ N := hx ▸ orderOf_dvd_of_pow_eq_one (h x)
-  exact (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr this)
-
 theorem odd_natCard_subgroup_of_pow_eq_one {E : Subgroup (V ≃ₗ[K] V)} {N : ℕ} (hN : Odd N)
     (hE : ∀ g ∈ E, g ^ N = 1) : Odd (Nat.card E) := by
   have := finite_linearEquiv (K := K) (V := V)
   have : Finite E := inferInstance
-  refine odd_natCard_of_pow_eq_one hN fun g => ?_
+  refine odd_card_of_pow_eq_one hN fun g => ?_
   have := hE g g.2
   exact Subtype.ext (by simpa using this)
 
@@ -176,19 +165,6 @@ theorem eq_zero_of_mem_perpSub_fixSub (hQ : (polarBilin Q).Nondegenerate)
   rw [fixSub_inf_perpSub_fixSub hQ hEO hodd] at this
   exact this
 
-omit [IsF2 K] [FiniteDimensional K V] in
-theorem zpow_apply_eq_of_apply_eq {g : V ≃ₗ[K] V} {x : V} (hgx : g x = x) (k : ℤ) :
-    (g ^ k) x = x := by
-  induction k using Int.induction_on with
-  | zero => simp
-  | succ n ih => rw [zpow_add_one, mul_apply_eq_comp, hgx, ih]
-  | pred n ih =>
-    rw [zpow_sub_one, mul_apply_eq_comp]
-    have : g⁻¹ x = x := by
-      conv_lhs => rw [← hgx]
-      exact LinearEquiv.inv_apply_apply' g x
-    rw [this, ih]
-
 theorem eq_zero_of_mem_perpSub_fixSub_of_apply_eq (hQ : (polarBilin Q).Nondegenerate)
     {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {N : ℕ} (hN : Odd N)
     (hgN : g ^ N = 1) {x : V} (hx : x ∈ perpSub Q (fixSub (Subgroup.zpowers g)))
@@ -201,14 +177,14 @@ theorem eq_zero_of_mem_perpSub_fixSub_of_apply_eq (hQ : (polarBilin Q).Nondegene
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hgN, one_zpow]
   · intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    exact zpow_apply_eq_of_apply_eq hgx k
+    exact StandardType.OmNonsplit.zpow_apply_eq_self hgx k
 
 omit [IsF2 K] [FiniteDimensional K V] in
 theorem mem_fixSub_zpowers {g : V ≃ₗ[K] V} {v : V} :
     v ∈ fixSub (Subgroup.zpowers g) ↔ g v = v := by
   refine ⟨fun h => h g (Subgroup.mem_zpowers g), fun hgv h hh => ?_⟩
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact zpow_apply_eq_of_apply_eq hgv k
+  exact StandardType.OmNonsplit.zpow_apply_eq_self hgv k
 
 end Fixed
 

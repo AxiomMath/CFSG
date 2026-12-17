@@ -11,7 +11,6 @@ import CFSG.Certificates.Kernel.O8ColFixSound
 import CFSG.Certificates.Kernel.O8ParFixSound
 import Certificates.Kernel.OmegaEight.N3MCentS2
 public import CFSG.Certificates.Kernel.O8MinusSound
-public import CFSG.Certificates.Kernel.O8NodeSound
 
 public section
 
@@ -28,18 +27,18 @@ theorem s2_okN3M : s2Chk wN3M = true := by
   simp only [s2Chk, Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, s2E_okN3M⟩, ?_⟩, ?_⟩, ?_⟩, m2E_okN3M⟩, ?_⟩, ?_⟩, ?_⟩
   · simp only [gensOK, N3Split.Minus.s2Gens, N3Split.Minus.sGens0, slpGens, runK_eq, fpowK_eq,
-      invPair, mulK_eq, idK_eq, ← Array.all_toList, N3Split.Minus.base, N3Split.Minus.cGens,
-      N3Split.Minus.tGens, splitCGens, splitTGens, kronK_eq]
+      invPair, CFSG.KC.O8.mulK_eq_proved, idK_eq, ← Array.all_toList, N3Split.Minus.base, N3Split.Minus.cGens,
+      N3Split.Minus.tGens, splitCGens, splitTGens, CFSG.KC.O8.kronK_eq_proved]
     quickRfl
   · simp only [wN3M, decE_keys_size]
     decide +kernel
-  · simp only [wN3M, gensIn, memK_decE_eq hS (by decide +kernel), ← Array.all_toList,
-      N3Split.Minus.tGens, splitTGens, kronK_eq]
+  · simp only [wN3M, gensIn, CFSG.KC.O8.memK_decE_eq_proved hS (by decide +kernel), ← Array.all_toList,
+      N3Split.Minus.tGens, splitTGens, CFSG.KC.O8.kronK_eq_proved]
     quickRfl
   · rw [classCertW, Bool.and_eq_true]
     refine ⟨?_, ?_⟩
     · simp only [mulK_sq_bne (j := 10) (by norm_num)]
-      simp only [wN3M, decE_getD, decE_keys_size, mulK_eq, idK_eq, fixLB_eq_P]
+      simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved, idK_eq, fixLB_eq_P]
       refine all_range_of_blocks (m := EnN3MS2.m) (s := 9) (nb := 64) (by decide +kernel)
         fun b hb => ?_
       interval_cases b <;> decide +kernel
@@ -50,7 +49,7 @@ theorem s2_okN3M : s2Chk wN3M = true := by
       refine ⟨?_, ?_⟩
       · rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl <;>
-          (simp only [wN3M, memK_decE_eq hS (by decide +kernel)]; quickRfl)
+          (simp only [wN3M, CFSG.KC.O8.memK_decE_eq_proved hS (by decide +kernel)]; quickRfl)
       rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl
       · right
@@ -62,8 +61,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 16]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 1 []) (centKsN3M.getD 1 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 1 []) (centKsN3M.getD 1 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -75,8 +74,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           [(6, 1153202979583557632), (8, 1), (9, 4096), (10, 16777216), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 2 []) (centKsN3M.getD 2 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 2 []) (centKsN3M.getD 2 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -89,8 +88,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 79228162514264337593543950336), (11, 324518553658426726783156020576256)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 16]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 3 []) (centKsN3M.getD 3 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 3 []) (centKsN3M.getD 3 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -103,8 +102,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (11, 324518553658426726783156020576256)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 4 []) (centKsN3M.getD 4 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 4 []) (centKsN3M.getD 4 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -117,8 +116,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 1153202979600338945), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 5 []) (centKsN3M.getD 5 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 5 []) (centKsN3M.getD 5 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -131,8 +130,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 16777216), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 6 []) (centKsN3M.getD 6 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 6 []) (centKsN3M.getD 6 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -145,8 +144,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 79228162514264337593560727553), (11, 324518553658426726783224740057088)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 7 []) (centKsN3M.getD 7 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 7 []) (centKsN3M.getD 7 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -159,8 +158,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (8, 19347535480317005176766465), (9, 4096), (10, 16777216), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 8 []) (centKsN3M.getD 8 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 8 []) (centKsN3M.getD 8 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -173,8 +172,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 324597781820940991120749581307905), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 9 []) (centKsN3M.getD 9 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 9 []) (centKsN3M.getD 9 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -188,8 +187,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 324597781825663357603619209740289), (11, 19342813113834066795302912)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 10 []) (centKsN3M.getD 10 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 10 []) (centKsN3M.getD 10 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -202,8 +201,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (9, 1152921573326323712), (10, 324597781820940991120749564526592)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 11 []) (centKsN3M.getD 11 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 11 []) (centKsN3M.getD 11 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -216,8 +215,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 324597781820940991120749581307905), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 12 []) (centKsN3M.getD 12 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 12 []) (centKsN3M.getD 12 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -230,8 +229,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (11, 1152921504606851072)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 13 []) (centKsN3M.getD 13 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 13 []) (centKsN3M.getD 13 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -245,8 +244,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 324597781820940991120749564526592)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 14 []) (centKsN3M.getD 14 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 14 []) (centKsN3M.getD 14 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -259,8 +258,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 324597781820940991120749581307905), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 15 []) (centKsN3M.getD 15 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 15 []) (centKsN3M.getD 15 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -273,8 +272,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 324597781820940991120818284003328), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 16 []) (centKsN3M.getD 16 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 16 []) (centKsN3M.getD 16 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -287,8 +286,8 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (10, 19347535480316936457293825), (11, 68719476736)]
           (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
         exact candB_false_of_cent s2E_okN3M (vs := [0, 1, 2]) (by decide) (by decide)
-          (by simp only [mulVecK_eq]; quickRfl) (centTsN3M.getD 17 []) (centKsN3M.getD 17 [])
-          (by simp only [wN3M, decE_getD, decE_keys_size, mulK_eq]; decide +kernel)
+          (by simp only [CFSG.KC.O8.mulVecK_eq_proved]; quickRfl) (centTsN3M.getD 17 []) (centKsN3M.getD 17 [])
+          (by simp only [wN3M, decE_getD, decE_keys_size, CFSG.KC.O8.mulK_eq_proved]; decide +kernel)
           (by decide +kernel)
           (by simp only [hc, wN3M, decE_getD, decE_keys_size, List.all_cons, List.all_nil,
             mulVecK_zero, beq_self_eq_true, Bool.true_and, Bool.and_true, mulVecK_one_beq,
@@ -296,9 +295,9 @@ theorem s2_okN3M : s2Chk wN3M = true := by
           (by decide +kernel) (by simp only [wN3M, decE_keys_size]; decide +kernel)
   · simp only [wN3M, decE_keys_size]
     decide +kernel
-  · simp only [wN3M, gensIn, memK_decE_eq hS (by decide +kernel), ← Array.all_toList]
+  · simp only [wN3M, gensIn, CFSG.KC.O8.memK_decE_eq_proved hS (by decide +kernel), ← Array.all_toList]
     quickRfl
-  · simp only [wN3M, memK_decE_eq hM (by decide +kernel)]
+  · simp only [wN3M, CFSG.KC.O8.memK_decE_eq_proved hM (by decide +kernel)]
     quickRfl
 
 end CertificateChecks.KernelO8

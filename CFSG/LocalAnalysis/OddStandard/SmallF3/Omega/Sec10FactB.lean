@@ -27,7 +27,7 @@ theorem asc82FactB5_of_pockets
     refine ⟨fun v w hv hw => ?_, fun v w hv hw h => ?_, fun x => ?_, fun h hh => ?_,
       fun σ hσ => ?_⟩
     · have h1 : φL (v + w) = φL v * φL w := F.ψ_injective (by
-        rw [map_mul, hφ v hv, hφ w hw, hφ _ (isEvenVec_add_vec hv hw), phiB_add])
+        rw [map_mul, hφ v hv, hφ w hw, hφ _ (sec1011_isEvenVec_add hv hw), phiB_add])
       exact congrArg Subtype.val h1
     · exact phiB_inj hv hw (by rw [← hφ v hv, ← hφ w hw]; exact congrArg F.ψ (Subtype.ext h))
     · constructor

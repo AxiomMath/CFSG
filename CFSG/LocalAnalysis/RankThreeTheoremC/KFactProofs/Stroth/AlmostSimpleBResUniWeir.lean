@@ -22,7 +22,7 @@ theorem two_mul_orderOf_le_of_elemAbelian_unitary {ℓ f n : ℕ} {K : Type} [Fi
   have : Finite K := hU.finite
   have : Fintype K := Fintype.ofFinite K
   have hconj := CFSG.RankThree.PartOne.KCUnitaryRegular.conj_injective_primeFormP hU
-    (isPrimeFormGram_one' (n := n)) hn hq
+    (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) hn hq
   set V : Subgroup (MulAut (primeFormP hU (idCn n K))) :=
     E.map (MulAut.conj : primeFormP hU (idCn n K) →* MulAut (primeFormP hU (idCn n K))) with hV
   have hVc : Nat.card V = p ^ 2 := by

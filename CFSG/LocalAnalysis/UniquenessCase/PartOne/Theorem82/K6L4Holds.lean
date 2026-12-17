@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291DefCharXfe
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Basic
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8L4
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

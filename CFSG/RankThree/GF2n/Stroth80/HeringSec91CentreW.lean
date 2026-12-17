@@ -19,17 +19,10 @@ theorem comm_mul_left91 (hc : Ctx M Q Z B) {a b c : G} (ha : a ∈ Q) (hb : b �
     ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
   have h1 : ⁅a * b, c⁆ = (a * ⁅b, c⁆ * a⁻¹) * ⁅a, c⁆ := by
     simp only [commutatorElement_def]; group
-  have h2 : a * ⁅b, c⁆ * a⁻¹ = ⁅b, c⁆ := hc.conj_Z_of_mem_Q ha (comm_Q91 hc hb hcQ)
+  have h2 : a * ⁅b, c⁆ * a⁻¹ = ⁅b, c⁆ := hc.conj_Z_of_mem_Q ha (HS6.comm_mem_Z_of_Q hc hb hcQ)
   have h3 : ⁅b, c⁆ * ⁅a, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ :=
-    comm_Z_Q91 hc (hc.Z_le_Q (comm_Q91 hc hb hcQ)) (comm_Q91 hc ha hcQ)
+    comm_Z_Q91 hc (hc.Z_le_Q (HS6.comm_mem_Z_of_Q hc hb hcQ)) (HS6.comm_mem_Z_of_Q hc ha hcQ)
   rw [h1, h2, h3]
-
-theorem comm_mul_right91 (hc : Ctx M Q Z B) {a b c : G} (ha : a ∈ Q) (hb : b ∈ Q)
-    (hcQ : c ∈ Q) : ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  have h1 : ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-    simp only [commutatorElement_def]; group
-  have h2 : b * ⁅a, c⁆ * b⁻¹ = ⁅a, c⁆ := hc.conj_Z_of_mem_Q hb (comm_Q91 hc ha hcQ)
-  rw [h1, h2]
 
 theorem comm_Q_le_V91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     {hc : Ctx M Q Z B} {n : ℕ} {t r : G} (hs : Sec9Hyp hc n t) (hr : Sec7A hc t r)
@@ -41,7 +34,7 @@ theorem comm_Q_le_V91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have hxQ : ⁅s, y⁆ ∈ Q := by
     have : ⁅s, y⁆ = (s * y * s⁻¹) * y⁻¹ := by simp only [commutatorElement_def]
     rw [this]
-    exact Q.mul_mem (conj_mem_Q91 hc hsM hy) (Q.inv_mem hy)
+    exact Q.mul_mem (HS93.norm_Q hc hsM hy) (Q.inv_mem hy)
   refine hc.centralizer_Wt_le_Vt t hxQ fun w hw => ?_
   have hwQ : w ∈ Q := hw.1
   set z₁ := ⁅s, w⁆ with hz₁
@@ -56,7 +49,7 @@ theorem comm_Q_le_V91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     calc s⁻¹ * w * s = s⁻¹ * (w * s * w⁻¹ * s⁻¹) * s * w := by group
       _ = s⁻¹ * z₁⁻¹ * s * w := by rw [hz]
       _ = z₁⁻¹ * w := by rw [hinv]
-  have hsyQ : s * y * s⁻¹ ∈ Q := conj_mem_Q91 hc hsM hy
+  have hsyQ : s * y * s⁻¹ ∈ Q := HS93.norm_Q hc hsM hy
   have e2 : ⁅s * y * s⁻¹, w⁆ = ⁅y, w⁆ := by
     have h1 : ⁅s * y * s⁻¹, w⁆ = s * ⁅y, s⁻¹ * w * s⁆ * s⁻¹ := by
       simp only [commutatorElement_def]; group
@@ -64,14 +57,14 @@ theorem comm_Q_le_V91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       rw [e1]
       exact Q.mul_mem (Q.inv_mem hz₁Q) hwQ
     have h2 : ⁅y, s⁻¹ * w * s⁆ = ⁅y, w⁆ := by
-      rw [e1, comm_mul_right91 hc hy (Q.inv_mem hz₁Q) hwQ]
+      rw [e1, commutatorElement_mul_right_of_class_two hc hy (Q.inv_mem hz₁Q) hwQ]
       have : ⁅y, z₁⁻¹⁆ = 1 := by
         have := comm_Z_Q91 hc hy (Z.inv_mem hz₁Z)
         simp only [commutatorElement_def]
         rw [mul_assoc, this]; group
       rw [this, one_mul]
     rw [h1, h2]
-    exact Rt_cent_Z91 hc t hsR (comm_Q91 hc hy hwQ)
+    exact Rt_cent_Z91 hc t hsR (HS6.comm_mem_Z_of_Q hc hy hwQ)
   have e3 : ⁅⁅s, y⁆, w⁆ = ⁅s * y * s⁻¹, w⁆ * ⁅y⁻¹, w⁆ := by
     have : ⁅s, y⁆ = (s * y * s⁻¹) * y⁻¹ := by simp only [commutatorElement_def]
     rw [this]
@@ -118,7 +111,7 @@ theorem centre_clause91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have ht : t ∈ LB M Q B := hs5.mem
   have hsR : s ∈ Rt M (LB M Q B) t := hZ0.le hsZ
   have hsM : s ∈ M := hc.Rt_le_M t hsR
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hQM : Q ≤ M := hc.hyp.Q_normal.1
   have hb : ∀ y ∈ Q, ⁅y, s⁆ ∈ Vt M (LB M Q B) B Z t := by
@@ -148,16 +141,16 @@ theorem centre_clause91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       exact Q.inv_mem this
     set q₁ := ⁅ρ, s⁆ with hq₁def
     set y' := ρ * y * ρ⁻¹ with hy'
-    have hy'Q : y' ∈ Q := conj_mem_Q91 hc hρM hy
+    have hy'Q : y' ∈ Q := HS93.norm_Q hc hρM hy
     have hy's : ⁅y', s⁆ ∈ Q := by
       have : ⁅y', s⁆ = y' * (s * y'⁻¹ * s⁻¹) := by simp only [commutatorElement_def]; group
       rw [this]
-      exact Q.mul_mem hy'Q (conj_mem_Q91 hc hsM (Q.inv_mem hy'Q))
+      exact Q.mul_mem hy'Q (HS93.norm_Q hc hsM (Q.inv_mem hy'Q))
     have e : ρ * ⁅y, s⁆ * ρ⁻¹ = ⁅y', q₁⁆ * (⁅q₁, ⁅y', s⁆⁆ * ⁅y', s⁆) := by
       simp only [hq₁def, hy', commutatorElement_def]; group
     rw [e]
-    have hz1 : ⁅y', q₁⁆ ∈ Z := comm_Q91 hc hy'Q hq₁
-    have hz2 : ⁅q₁, ⁅y', s⁆⁆ ∈ Z := comm_Q91 hc hq₁ hy's
+    have hz1 : ⁅y', q₁⁆ ∈ Z := HS6.comm_mem_Z_of_Q hc hy'Q hq₁
+    have hz2 : ⁅q₁, ⁅y', s⁆⁆ ∈ Z := HS6.comm_mem_Z_of_Q hc hq₁ hy's
     exact U.mul_mem (hZU hz1) (U.mul_mem (hZU hz2) (hclU y' hy'Q))
   have hRU : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ u ∈ U, ρ * u * ρ⁻¹ ∈ U := by
     intro ρ hρ u hu

@@ -30,10 +30,6 @@ theorem sl2_kit_identity_w :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem sl2W_eq_ULU : sl2W F = sl2U (1 : F) * sl2L (-1 : F) * sl2U (1 : F) := by
-  rw [sl2W_eq_sl2Wc]
-  simp [sl2Wc]
-
 
 theorem sl2_u_kit (h2 : (2 : F) ≠ 0) (φ : SL2 F →* G) (hφ : Function.Injective φ) {Hs : Subgroup G}
     (hcomm : ∀ a ∈ Hs, ∀ b ∈ Hs, a * b = b * a) (hD : ∀ t : Fˣ, φ (sl2D t) ∈ Hs) {u : G}
@@ -69,7 +65,7 @@ theorem sl2_u_kit (h2 : (2 : F) ≠ 0) (φ : SL2 F →* G) (hφ : Function.Injec
       sl2_kit_identity h2]
   · have e1 : u * φ (sl2W F) * u⁻¹ =
         (u * φ (sl2U (1 : F)) * u⁻¹) * (u * φ (sl2L (-1 : F)) * u⁻¹) * (u * φ (sl2U (1 : F)) * u⁻¹) := by
-      rw [sl2W_eq_ULU, map_mul, map_mul]; group
+      rw [SP.Local.sl2W_eq_prod, map_mul, map_mul]; group
     rw [e1, hBL, hAU, ← map_mul, ← map_mul, hinv, neg_one_mul, neg_one_mul, neg_neg,
       sl2_kit_identity_w, map_mul]
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5TypesB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -13,48 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_of_commute {X X' : Subgroup G}
-    (hcomm : ∀ a ∈ X, ∀ b ∈ X', a * b = b * a) : X' ≤ normalizer (X : Set G) := fun b hb =>
-  mem_normalizer_iff.mpr fun a => ⟨fun ha => by
-    rw [show b * a * b⁻¹ = a by rw [← hcomm a ha b hb, mul_inv_cancel_right]]
-    exact ha, fun ha => by
-    have h2 := hcomm _ ha b hb
-    have h3 : a = b * a * b⁻¹ := by
-      calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-        _ = b⁻¹ * (b * (b * a * b⁻¹)) := by rw [mul_assoc, h2]
-        _ = b * a * b⁻¹ := by group
-    rw [h3]
-    exact ha⟩
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_commute {X X' : Subgroup G}
-    (hcomm : ∀ a ∈ X, ∀ b ∈ X', a * b = b * a) {y : G} (hy : y ∈ X ⊔ X') :
-    ∃ q₁ ∈ X, ∃ q₂ ∈ X', y = q₁ * q₂ := by
-  have h1 : y ∈ ((X : Set G) * (X' : Set G)) := by
-    rw [← coe_mul_of_right_le_normalizer_left X X' (le_normalizer_of_commute hcomm)]
-    exact hy
-  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := h1
-  exact ⟨q₁, hq₁, q₂, hq₂, rfl⟩
-
-omit [Finite G] in
-theorem eq_of_mul_eq_mul_of_disjoint {X X' : Subgroup G} (hbot : X ⊓ X' = ⊥)
-    {q₁ r₁ q₂ r₂ : G} (hq₁ : q₁ ∈ X) (hr₁ : r₁ ∈ X) (hq₂ : q₂ ∈ X') (hr₂ : r₂ ∈ X')
-    (h : q₁ * q₂ = r₁ * r₂) : q₁ = r₁ ∧ q₂ = r₂ := by
-  have h1 : r₁⁻¹ * q₁ = r₂ * q₂⁻¹ := by
-    calc r₁⁻¹ * q₁ = r₁⁻¹ * (q₁ * q₂) * q₂⁻¹ := by group
-      _ = r₁⁻¹ * (r₁ * r₂) * q₂⁻¹ := by rw [h]
-      _ = r₂ * q₂⁻¹ := by group
-  have h2 : r₁⁻¹ * q₁ ∈ X ⊓ X' :=
-    mem_inf.mpr ⟨mul_mem (inv_mem hr₁) hq₁, by rw [h1]; exact mul_mem hr₂ (inv_mem hq₂)⟩
-  rw [hbot, mem_bot] at h2
-  have h3 : q₁ = r₁ := by
-    calc q₁ = r₁ * (r₁⁻¹ * q₁) := by group
-      _ = r₁ := by rw [h2, mul_one]
-  refine ⟨h3, ?_⟩
-  rw [h3] at h
-  exact mul_left_cancel h
 
 theorem eq_one_or_eq_of_mem_center_eight {X : Subgroup G} (hX8 : Nat.card X = 8)
     (hna : ∃ a ∈ X, ∃ b ∈ X, a * b ≠ b * a) {x : G} (hxX : x ∈ X) (hx1 : x ≠ 1)

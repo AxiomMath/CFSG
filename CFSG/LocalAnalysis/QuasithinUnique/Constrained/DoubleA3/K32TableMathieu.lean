@@ -1,9 +1,14 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableMathieuCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableBound
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.LocalQT.K32.F4121
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableMathieuData
+public import CFSG.Sporadic.Schreier.M23
+public meta import CFSG.Sporadic.Schreier.M23
+public import Certificates.Certificate4121
 
 public section
 
@@ -69,8 +74,8 @@ theorem m23_ord3_rep_data :
       m23Cent3Q.originalSubgroup ≤ centralizerIn m23Certificate.originalSubgroup m23R3 ∧
       Nat.card m23Cent3Q.originalSubgroup = 180 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m23_ord3_cover
-  obtain ⟨hc, ho, hcomm⟩ := m23_ord3_cent
+  obtain ⟨-, -, hord⟩ := KD.LQT.C4121.cover23
+  obtain ⟨hc, ho, hcomm⟩ := KD.LQT.C4121.cent23
   refine ⟨evalCodes_mem _ m23_gens_mem _, ?_, ?_, ?_⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m23Rep3_eq]; simp))
@@ -85,7 +90,7 @@ theorem m23_ord3_centralizer_card
     Nat.card (centralizerIn NativeSporadic.M23 u) = 180 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_ord3_cover
+  obtain ⟨hok, hsz, -⟩ := KD.LQT.C4121.cover23
   obtain ⟨hr1, hro1, hK1, hKc1⟩ := m23_ord3_rep_data
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -113,8 +118,8 @@ theorem m23_ord3_centralizer_card
 
 theorem k32ZBound_m23
     : K32ZBound NativeSporadic.M23 4 :=
-  k32ZBound_of_centralizer m23_center_eq_bot'
-    (fun ω hω => k32_inner_of_orderThree m23_center_eq_bot'
+  k32ZBound_of_centralizer ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
+    (fun ω hω => k32_inner_of_orderThree ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
       (by have := m23_mulAut_card; omega) ω hω)
     (fun g hg W hW hC => card_le_four_of_centralizerIn (c := 45) (by norm_num)
       (fun u hu ho => by rw [m23_ord3_centralizer_card u hu ho]) g hg W hW hC)
@@ -128,8 +133,8 @@ theorem m22_ord3_rep_data :
       m22Cent3Q.originalSubgroup ≤ centralizerIn m22Certificate.originalSubgroup m22R3 ∧
       Nat.card m22Cent3Q.originalSubgroup = 36 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m22_ord3_cover
-  obtain ⟨hc, ho, hcomm⟩ := m22_ord3_cent
+  obtain ⟨-, -, hord⟩ := KD.LQT.C4121.cover22
+  obtain ⟨hc, ho, hcomm⟩ := KD.LQT.C4121.cent22
   refine ⟨evalCodes_mem _ m22_gens_mem _, ?_, ?_, ?_⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m22Rep3_eq]; simp))
@@ -144,7 +149,7 @@ theorem m22_ord3_centralizer_card
     Nat.card (centralizerIn NativeSporadic.M22 u) = 36 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_ord3_cover
+  obtain ⟨hok, hsz, -⟩ := KD.LQT.C4121.cover22
   obtain ⟨hr1, hro1, hK1, hKc1⟩ := m22_ord3_rep_data
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -165,15 +170,15 @@ theorem m22_ord3_centralizer_card
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       subst hd
       refine ⟨hK1, ?_⟩
-      rw [hsz, hKc1, m22Certificate_originalSubgroup, m22_card]
+      rw [hsz, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   subst hd
   rw [hcard, hKc1]
 
 theorem k32ZBound_m22
     : K32ZBound NativeSporadic.M22 4 :=
-  k32ZBound_of_centralizer m22_center_eq_bot'
-    (fun ω hω => k32_inner_of_orderThree m22_center_eq_bot' m22_mulAut_card ω hω)
+  k32ZBound_of_centralizer Quasithin.H13.J4.center_M22
+    (fun ω hω => k32_inner_of_orderThree Quasithin.H13.J4.center_M22 m22_mulAut_card ω hω)
     (fun g hg W hW hC => card_le_four_of_centralizerIn (c := 9) (by norm_num)
       (fun u hu ho => by rw [m22_ord3_centralizer_card u hu ho]) g hg W hW hC)
 
@@ -182,13 +187,6 @@ end CFSG.QuasithinUnique.DoubleA3.K32Mathieu
 namespace CFSG.QuasithinUnique.DoubleA3
 
 open CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.QuasithinUnique.DoubleA3.K32Mathieu
-
-theorem k32_factorization_two {n k i : ℕ} (h : n = 2 ^ k * i) (hi : i % 2 = 1) :
-    n.factorization 2 = k := by
-  have hi0 : i ≠ 0 := by omega
-  rw [h, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hi0]
-  simp [Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 2 ∣ i),
-    Nat.Prime.factorization_pow Nat.prime_two]
 
 theorem k32_center_eq_pCore {K N : Type} [Group K] [Group N] (hq : CFSG.IsQuasisimple K)
     (e : (K ⧸ CFSG.pCore 2 K) ≃* N) (hN : Subgroup.center N = ⊥) (hN1 : Nontrivial N) :
@@ -254,7 +252,7 @@ theorem k32ExclM23_proved
   have hperf : Group.IsPerfect K := hq.1
   have hZK : Subgroup.center K = ⊥ := by
     have h1 : (Subgroup.center K).map (e : K →* NativeSporadic.M23) = ⊥ := by
-      rw [Subgroup.map_center_eq e, m23_center_eq_bot']
+      rw [Subgroup.map_center_eq e, ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot]
     exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center K) e.injective).mp h1
   let e' : K ⧸ Subgroup.center K ≃* NativeSporadic.M23 :=
     (QuotientGroup.quotientMulEquivOfEq hZK).trans (QuotientGroup.quotientBot.trans e)
@@ -270,12 +268,12 @@ theorem k32ExclM22_proved
   have hperf : Group.IsPerfect K := hq.1
   have hZK : Subgroup.center K = ⊥ := by
     have h1 : (Subgroup.center K).map (e : K →* NativeSporadic.M22) = ⊥ := by
-      rw [Subgroup.map_center_eq e, m22_center_eq_bot']
+      rw [Subgroup.map_center_eq e, Quasithin.H13.J4.center_M22]
     exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center K) e.injective).mp h1
   let e' : K ⧸ Subgroup.center K ≃* NativeSporadic.M22 :=
     (QuotientGroup.quotientMulEquivOfEq hZK).trans (QuotientGroup.quotientBot.trans e)
   refine k32_noDatum_of_quot hperf e' k32ZBound_m22 ?_
-  rw [k32_factorization_two (k := 7) (i := 3465) (by rw [m22_card]; norm_num) (by norm_num)]
+  rw [k32_factorization_two (k := 7) (i := 3465) (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num) (by norm_num)]
   norm_num
 
 theorem k32ExclM22Cover_proved
@@ -285,12 +283,12 @@ theorem k32ExclM22Cover_proved
   have e : (K ⧸ CFSG.pCore 2 K) ≃* NativeSporadic.M22 := e
   have hperf : Group.IsPerfect K := hq.1
   have hnt : Nontrivial NativeSporadic.M22 :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [m22_card]; norm_num)
-  have hZ := k32_center_eq_pCore hq e m22_center_eq_bot' hnt
+    Finite.one_lt_card_iff_nontrivial.mp (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num)
+  have hZ := k32_center_eq_pCore hq e Quasithin.H13.J4.center_M22 hnt
   let e' : K ⧸ Subgroup.center K ≃* NativeSporadic.M22 :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans e
   refine k32_noDatum_of_quot hperf e' k32ZBound_m22 ?_
-  rw [k32_factorization_two (k := 7) (i := 3465) (by rw [m22_card]; norm_num) (by norm_num)]
+  rw [k32_factorization_two (k := 7) (i := 3465) (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num) (by norm_num)]
   norm_num
 
 end CFSG.QuasithinUnique.DoubleA3

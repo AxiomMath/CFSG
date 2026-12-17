@@ -5,6 +5,9 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Positivity.Finset
 
 public section
 
@@ -135,19 +138,6 @@ theorem isSwap_of_card_centralizer {α : Type*} [Fintype α] [DecidableEq α] {u
   rw [isSwap_iff_cycleType, hrep, hk]
   rfl
 
-theorem card_centralizer_map {G : Type*} [Group G] (φ : G ≃* G) (g : G) :
-    Nat.card (Subgroup.centralizer {φ g}) = Nat.card (Subgroup.centralizer {g}) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨φ.symm x.1, ?_⟩
-      invFun := fun y => ⟨φ y.1, ?_⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-  · have := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    simpa using this.map φ.symm
-  · exact Subgroup.mem_centralizer_singleton_iff.mpr
-      ((Subgroup.mem_centralizer_singleton_iff.mp y.2).map φ)
-
 theorem isSwap_map {α : Type*} [Fintype α] [DecidableEq α] (hn : 7 ≤ Fintype.card α)
     (φ : Perm α ≃* Perm α) {τ : Perm α} (hτ : τ.IsSwap) : (φ τ).IsSwap := by
   have h2 : τ ^ 2 = 1 := by
@@ -164,16 +154,6 @@ theorem isSwap_map {α : Type*} [Fintype α] [DecidableEq α] (hn : 7 ≤ Fintyp
 section Stars
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-omit [Fintype α] in
-theorem eq_swap_of_isSwap {t : Perm α} (ht : t.IsSwap) {p : α} (hp : t p ≠ p) :
-    t = swap p (t p) := by
-  obtain ⟨x, y, hxy, rfl⟩ := ht
-  by_cases h1 : p = x
-  · subst h1; simp
-  · by_cases h2 : p = y
-    · subst h2; simp [swap_comm]
-    · exact absurd (swap_apply_of_ne_of_ne h1 h2) hp
 
 omit [Fintype α] in
 theorem eq_swap_of_moves {t : Perm α} (ht : t.IsSwap) {q r : α} (hq : t q ≠ q) (hr : t r ≠ r)
@@ -195,16 +175,6 @@ theorem exists_common_of_not_commute {t t' : Perm α} (h : ¬ Commute t t') :
   by_cases hp : t p = p
   · exact Or.inl hp
   · exact Or.inr (hne p hp)
-
-omit [Fintype α] in
-theorem not_commute_swap {p q r : α} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
-    ¬ Commute (swap p q) (swap p r) := by
-  intro h
-  have := congrArg (fun f : Perm α => f r) (show swap p q * swap p r = swap p r * swap p q from h)
-  simp only [Perm.mul_apply, swap_apply_right, swap_apply_left] at this
-  rw [swap_apply_of_ne_of_ne (Ne.symm hpr) (Ne.symm hqr)] at this
-  rw [swap_apply_right] at this
-  exact hpq (by simpa using this.symm)
 
 theorem star_aux (a : α) (T : α → Perm α) (hn : 5 ≤ Fintype.card α)
     (hsw : ∀ b, b ≠ a → (T b).IsSwap)

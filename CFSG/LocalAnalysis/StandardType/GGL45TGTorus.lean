@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TGFrame
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -8,7 +9,6 @@ namespace CFSG.StandardType.GGL45TG
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA Matrix
 open GGL45TA (diagGL coe_diagGL scalar_mem_center not_two_cols_in_row)
-open GGL45TA.LinSetting (exists_not_mem_of_card)
 
 namespace GSetting
 
@@ -120,7 +120,7 @@ theorem commute_of_comm_scalar (S : GSetting p q₀ d k D K ψ E) {g : GL (Fin d
         by_cases hi : i = a
         · subst hi; rw [Pi.mulSingle_eq_same (M := fun _ => kˣ), hω.pow_eq_one]
         · rw [Pi.mulSingle_eq_of_ne (M := fun _ => kˣ) hi, one_pow]
-      obtain ⟨b₂, hb₂⟩ := exists_not_mem_of_card ({a, b} : Finset (Fin d)) (by
+      obtain ⟨b₂, hb₂⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin d)) (by
         have := Finset.card_le_two (a := a) (b := b); omega)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb₂
       have h1 : (Pi.mulSingle a ω : Fin d → kˣ) a = ω :=
@@ -134,10 +134,10 @@ theorem commute_of_comm_scalar (S : GSetting p q₀ d k D K ψ E) {g : GL (Fin d
       rw [Pi.mulSingle_eq_of_ne (M := fun _ => kˣ) hne] at ha'
       exact hω1 ha'.symm
     ·
-      obtain ⟨e, he⟩ := exists_not_mem_of_card ({a, b} : Finset (Fin d)) (by
+      obtain ⟨e, he⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin d)) (by
         have := Finset.card_le_two (a := a) (b := b); omega)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he
-      obtain ⟨b₂, hb₂⟩ := exists_not_mem_of_card ({a, b, e} : Finset (Fin d)) (by
+      obtain ⟨b₂, hb₂⟩ := exists_notMem_of_card_lt ({a, b, e} : Finset (Fin d)) (by
         have := Finset.card_le_three (a := a) (b := b) (c := e); omega)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb₂
       set s := NbrLangTypeA.torusVec a e ω with hs

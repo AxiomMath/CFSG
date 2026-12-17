@@ -53,7 +53,7 @@ private theorem four_orderOf_l (h : Data619 M B H S K z f) :
 
 private theorem four_ne_bot (h : Data619 M B H S K z f) (hV : ¬ K ⊓ S ≤ pCoreOf 2 H) :
     fourVbar S K f ≠ ⊥ := by
-  obtain ⟨k, hk, hko⟩ := IsConcreteLE.not_le_iff_exists.1 hV
+  obtain ⟨k, hk, hko⟩ := not_le_iff_exists_mem_notMem.1 hV
   intro hbot
   have hmem : f ⟨k, (Subgroup.mem_inf.1 hk).1⟩ ∈ fourVbar S K f :=
     mem_fourVbar.2 ⟨⟨k, (Subgroup.mem_inf.1 hk).1⟩, (Subgroup.mem_inf.1 hk).2, rfl⟩

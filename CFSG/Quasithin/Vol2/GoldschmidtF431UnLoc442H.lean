@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLoc442F
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -34,9 +36,9 @@ theorem Loc442UCore.fix_core [Finite G] (D : Loc442UCore X Y V U R K P z t) {W :
     (hg : g ∈ nS Y W) (hgu : g⁻¹ * u * g ∈ X) : g ∈ X := by
   have hUX : U ≤ X := D.U_V.trans D.V_X
   have hPW : P ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_of_comm fun y hy w hw => D.P_U y hy w (hWU hw)
+    CFSG.q_normalizes_of_comm fun y hy w hw => D.P_U y hy w (hWU hw)
   have hUW : U ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_of_comm fun a ha w hw => D.V_ab a (D.U_V ha) w (D.U_V (hWU hw))
+    CFSG.q_normalizes_of_comm fun a ha w hw => D.V_ab a (D.U_V ha) w (D.U_V (hWU hw))
   have hunX : u ∈ nS X W := ⟨hUW hu, hUX hu⟩
   have hgu' : g⁻¹ * u * g ∈ nS X W := ⟨(Subgroup.normalizer (W : Set G)).mul_mem
     ((Subgroup.normalizer (W : Set G)).mul_mem ((Subgroup.normalizer (W : Set G)).inv_mem hg.1)

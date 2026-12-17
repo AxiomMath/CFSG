@@ -8,7 +8,6 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1012Five
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
@@ -20,7 +19,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -53,11 +51,12 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -105,13 +104,6 @@ section Block
 
 variable {G : Type} [Group G] {L : Subgroup G}
 
-theorem blockU_le_block_self (L : Subgroup G) : blockU L ≤ L := by
-  rw [blockU, Subgroup.commutator_le]
-  intro q hq l hl
-  have hqL : q ∈ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L hq
-  rw [commutatorElement_def]
-  exact L.mul_mem (L.mul_mem (L.mul_mem hqL hl) (L.inv_mem hqL)) (L.inv_mem hl)
-
 theorem blockZ_subgroupOf_le_center_blockU (L : Subgroup G) :
     (blockZ L).subgroupOf (blockU L) ≤ Subgroup.center (blockU L) := by
   intro z hz
@@ -119,7 +111,7 @@ theorem blockZ_subgroupOf_le_center_blockU (L : Subgroup G) :
   intro u
   apply Subtype.ext
   exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_subgroupOf.mp hz).2 u
-    (blockU_le_block_self L u.2)
+    (HardMathSupport.Curtis.Proving.blockU_le_L L u.2)
 
 instance instNormalBlockZsubU (L : Subgroup G) : ((blockZ L).subgroupOf (blockU L)).Normal :=
   ⟨fun z hz u => by
@@ -263,7 +255,7 @@ theorem tildeUL_comm (hL : IsShort2 L) (a b : tildeUL L) : a * b = b * a := by
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
       apply Subtype.ext
-      exact C1.blockU_comm hL (a : G) a.2 (b : G) (C1.blockU_le_blockQ hL b.2)
+      exact C1.blockU_comm hL (a : G) a.2 (b : G) (H13.Ch4.G2Ru.blockU_le_blockQ hL b.2)
 
 omit [Finite G] in
 theorem tildeUL_sq (hL : IsShort2 L) (a : tildeUL L) : a ^ 2 = 1 := by
@@ -282,7 +274,7 @@ theorem mulAut_tildeUL (hL : IsShort2 L)
     (hidx : ((blockZ L).subgroupOf (blockU L)).index = 2 ^ 4) :
     Nat.card (MulAut (tildeUL L)) = 20160 ∧ IsSimpleGroup (MulAut (tildeUL L)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (tildeUL_comm hL) (fun a => tildeUL_sq hL a) (n := 4) (card_tildeUL hidx)
   refine ⟨?_, ?_⟩
   · rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
@@ -293,69 +285,5 @@ theorem mulAut_tildeUL (hL : IsShort2 L)
       (Setup.Family.slEquivGL 4).symm).isSimpleGroup
 
 end Aut
-
-theorem mem_subgroup_of_mem_normalizer_card_2520 {Γ : Type*} [Group Γ] [Finite Γ] [IsSimpleGroup Γ]
-    (hΓ : Nat.card Γ = 20160) {H : Subgroup Γ} (hH : Nat.card H = 2520) {T : Γ}
-    (hT : T ∈ Subgroup.normalizer (H : Set Γ)) : T ∈ H := by
-  have hHN : H ≤ Subgroup.normalizer (H : Set Γ) := Subgroup.le_normalizer
-  have hidxH : H.index = 8 := by
-    have := H.card_mul_index
-    rw [hH, hΓ] at this
-    omega
-  have h1 := Subgroup.relIndex_mul_index hHN
-  rw [hidxH] at h1
-  have hle8 : (Subgroup.normalizer (H : Set Γ)).index ≤ 8 :=
-    Nat.le_of_dvd (by norm_num) ⟨H.relIndex (Subgroup.normalizer (H : Set Γ)), by rw [← h1]; ring⟩
-  have hpos : 0 < (Subgroup.normalizer (H : Set Γ)).index := Nat.pos_of_ne_zero (by
-    intro h0
-    rw [h0] at h1
-    omega)
-  have hrel : H.relIndex (Subgroup.normalizer (H : Set Γ)) =
-      8 / (Subgroup.normalizer (H : Set Γ)).index := by
-    rw [← h1]
-    exact (Nat.mul_div_cancel _ hpos).symm
-  have hfac : (Subgroup.normalizer (H : Set Γ)) ≠ ⊤ →
-      Nat.card Γ ∣ (Subgroup.normalizer (H : Set Γ)).index.factorial := by
-    intro hne
-    have hcore : (Subgroup.normalizer (H : Set Γ)).normalCore = ⊥ := by
-      have := (Subgroup.normalizer (H : Set Γ)).normalCore_normal
-      rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-        (Subgroup.normalizer (H : Set Γ)).normalCore with h | h
-      · exact h
-      · exact absurd (eq_top_iff.mpr (h ▸ (Subgroup.normalizer (H : Set Γ)).normalCore_le)) hne
-    have := (Subgroup.normalizer (H : Set Γ)).index_normalCore_dvd_factorial_index
-    rwa [hcore, Subgroup.index_bot] at this
-  interval_cases hi : (Subgroup.normalizer (H : Set Γ)).index
-  · exfalso
-    have htop : Subgroup.normalizer (H : Set Γ) = ⊤ := Subgroup.index_eq_one.mp hi
-    have hnorm : H.Normal := Subgroup.normalizer_eq_top_iff.mp htop
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h | h
-    · rw [h, Subgroup.card_bot] at hH
-      omega
-    · rw [h, Subgroup.card_top, hΓ] at hH
-      omega
-  · exfalso
-    have hne : Subgroup.normalizer (H : Set Γ) ≠ ⊤ := fun h => by
-      rw [h, Subgroup.index_top] at hi
-      omega
-    have := hfac hne
-    rw [hΓ] at this
-    revert this
-    decide
-  · omega
-  · exfalso
-    have hne : Subgroup.normalizer (H : Set Γ) ≠ ⊤ := fun h => by
-      rw [h, Subgroup.index_top] at hi
-      omega
-    have := hfac hne
-    rw [hΓ] at this
-    revert this
-    decide
-  · omega
-  · omega
-  · omega
-  · have hrel1 : H.relIndex (Subgroup.normalizer (H : Set Γ)) = 1 := by
-      rw [hrel]
-    exact Subgroup.relIndex_eq_one.mp hrel1 hT
 
 end CFSG.Quasithin

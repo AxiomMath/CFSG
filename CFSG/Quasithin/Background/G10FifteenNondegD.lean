@@ -15,13 +15,6 @@ namespace G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem pRank_set_subset {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {p : ℕ} [Fact p.Prime]
-    (r : ℕ) (h : ∃ A : Subgroup X, CFSG.IsElementaryAbelian p A ∧ Nat.card A = p ^ r) :
-    ∃ A : Subgroup Y, CFSG.IsElementaryAbelian p A ∧ Nat.card A = p ^ r := by
-  obtain ⟨A, hA, hc⟩ := h
-  refine ⟨A.map e.toMonoidHom, ?_, by rw [Subgroup.card_map_of_injective e.injective, hc]⟩
-  exact @CFSG.IsElementaryAbelian.map p _ X Y _ _ A hA e.toMonoidHom
-
 theorem pRank_eq_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {p : ℕ}
     [Fact p.Prime] : CFSG.pRank p X = CFSG.pRank p Y := by
   unfold CFSG.pRank
@@ -76,16 +69,6 @@ theorem centralizerOn_conj {H : Subgroup (GLV V)} {x : GLV V}
   rw [h2, hr.2 _ hw]
   exact h1
 
-theorem eq_one_of_centralizes_compl {I I' : Submodule (ZMod 2) V} (hc : IsCompl I I')
-    {r : GLV V} (h1 : ∀ u ∈ I, r u = u) (h2 : ∀ u ∈ I', r u = u) : r = 1 := by
-  ext v
-  have hv : v ∈ I ⊔ I' := by
-    rw [codisjoint_iff.1 hc.codisjoint]
-    exact Submodule.mem_top
-  obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hv
-  show r (a + b) = a + b
-  rw [map_add, h1 a ha, h2 b hb]
-
 namespace G108Hyp
 
 variable [Finite V] {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)} {v₁ : V}
@@ -114,7 +97,7 @@ theorem centralizers_comm {I : Submodule (ZMod 2) V} (hI : Invariant (normalClos
     convert this using 1
     group
   have h5 : r * r' * r⁻¹ * r'⁻¹ = 1 :=
-    eq_one_of_centralizes_compl hc h4.2 h3.2
+    eq_one_of_fixes_isCompl hc h4.2 h3.2
   calc r * r' = (r * r' * r⁻¹ * r'⁻¹) * (r' * r) := by group
     _ = r' * r := by rw [h5, one_mul]
 
@@ -148,7 +131,7 @@ theorem dichotomy {I : Submodule (ZMod 2) V} (hI : IrrPlus (normalClosure Γ L) 
     rw [h0, Subgroup.mem_bot] at hmem
     have h2 : restrictHom (normalClosure Γ L) I hI.1 ⟨r, hr.1⟩ = 1 := congrArg Subtype.val hmem
     rw [restrictHom_eq_one_iff] at h2
-    exact eq_one_of_centralizes_compl hc h2 hr.2
+    exact eq_one_of_fixes_isCompl hc h2 hr.2
   · right
     intro h hh
     have hmem : (restrictHom (normalClosure Γ L) I hI.1).rangeRestrict ⟨h, hh⟩ ∈

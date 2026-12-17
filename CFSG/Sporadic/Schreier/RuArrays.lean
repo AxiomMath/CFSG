@@ -123,3 +123,16 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
     (ruWordsArr 2 5 [[-1, 2, 1], [-2, 3, 1], [3, -4, -3, 4, 3]])
 
 end CFSG.Sporadic.RuSchreier
+
+end
+
+namespace CertificateChecks.KernelSporSch.RuB1K
+open CFSG.Sporadic.RuSchreier
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.Certificates.Native
+set_option maxRecDepth 400000
+
+public theorem sginv : ruSGensA.map ruInv = rawInvs 4060 ruSGensA := by simp [rawInvs, ruInv]
+
+end CertificateChecks.KernelSporSch.RuB1K

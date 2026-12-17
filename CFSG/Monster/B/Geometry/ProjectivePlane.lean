@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.B.Geometry.ProjectivePlaneStab
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -717,9 +719,6 @@ theorem nat_card_ringEquiv_of_card_four (hk : Nat.card k = 4) : Nat.card (k ≃+
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       (F := k) (p := 2) (n := 2) Nat.prime_two (by norm_num) (by rw [hk]; norm_num)
   exact h
-
-theorem nat_card_units_of_card_four (hk : Nat.card k = 4) : Nat.card kˣ = 3 := by
-  rw [Nat.card_units, hk]
 
 end ProjPlane
 

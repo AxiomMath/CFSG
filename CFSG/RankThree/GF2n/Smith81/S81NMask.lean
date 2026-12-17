@@ -262,3 +262,21 @@ theorem exists_mask3 {m : ℕ} (hm : m < 64) (hc : (mset m).card = 3) :
   exact key ⟨m, hm⟩ hc
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+variable {K : Type*} [Field K]
+
+public theorem cfm_eq_zero_of_mem_range_transv [CharP K 2] (i j : Fin 6) (hij : i ≠ j) (c : K)
+    {η : Cube K} (hη : η ∈ LinearMap.range (rho K (transvGL K i j hij c) - 1))
+    {m : ℕ} (hm : m < 64)
+    (hsupp : ¬(m.testBit i.val = true ∧ m.testBit j.val = false)) :
+    cfm K η m = 0 := by
+  obtain ⟨ξ, rfl⟩ := LinearMap.mem_range.mp hη
+  rw [LinearMap.sub_apply, one_apply_eq_self, cfm_sub,
+    cfm_rho_transv i j hij c ξ m hm, ite_eq_right hsupp]
+  simp
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube

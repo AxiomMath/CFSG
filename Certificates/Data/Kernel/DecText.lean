@@ -26,3 +26,37 @@ namespace CFSG.KC.DecText
 end CFSG.KC.DecText
 
 end
+
+namespace CFSG.KC.I22F.Pf
+open CFSG.KC.DecText
+
+public theorem dRun_nil (cur : Nat) (st : Bool) : natsRun [] cur st = if st then [cur] else [] := by
+  cases st <;> rfl
+
+end CFSG.KC.I22F.Pf
+
+namespace CFSG.KC.I22F.Pf
+open CFSG.KC.DecText
+
+public theorem dDigits_cons (ch : Char) (cs : List Char) :
+    digitsOK (ch :: cs) = ((Nat.beq ch.toNat 32 || (Nat.ble 48 ch.toNat && Nat.ble ch.toNat 57)) &&
+      digitsOK cs) := rfl
+
+end CFSG.KC.I22F.Pf
+
+namespace CFSG.KC.I22F.Pf
+open CFSG.KC.DecText
+
+public theorem dRun_cons (ch : Char) (cs : List Char) (cur : Nat) (st : Bool) :
+    natsRun (ch :: cs) cur st = if Nat.beq ch.toNat 32 = true then
+      (if st then cur :: natsRun cs 0 false else natsRun cs 0 false)
+      else natsRun cs (cur * 10 + (ch.toNat - 48)) true := by
+  have e : natsRun (ch :: cs) cur st = Bool.rec (motive := fun _ => List Nat)
+      (natsRun cs (Nat.add (Nat.mul cur 10) (Nat.sub ch.toNat 48)) true)
+      (Bool.rec (motive := fun _ => List Nat) (natsRun cs 0 false)
+        (List.cons cur (natsRun cs 0 false)) st) (Nat.beq ch.toNat 32) := rfl
+  rw [e]
+  generalize Nat.beq ch.toNat 32 = b
+  cases b <;> cases st <;> rfl
+
+end CFSG.KC.I22F.Pf

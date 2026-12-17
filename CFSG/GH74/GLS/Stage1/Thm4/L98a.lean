@@ -71,3 +71,39 @@ theorem pPrimeCoreOf_le_Oz : pPrimeCoreOf 2 K ≤ Oz z := by
 end Ctx98
 
 end CFSG.GH74.GLS.Stage1.Thm4
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.GH74.GLS.Stage1.Thm4.L96
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm4
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {Lh : Type} [Group Lh] {z : G} {t : G} {S : Subgroup G} {K : Subgroup G}
+
+public theorem _root_.CFSG.GH74.GLS.Stage1.Thm4.Ctx98.t_ne_z (h : Ctx98 G Lh z t S K) : t ≠ z := by
+  intro htz
+  apply h.std.comm_nle
+  rw [Subgroup.commutator_le]
+  intro k hk y hy
+  have hkz : Commute k z := Subgroup.mem_centralizer_singleton_iff.1 (h.K_le hk)
+  rw [htz] at hy
+  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
+  have hk1 : ⁅k, z ^ j⁆ = 1 :=
+    commutatorElement_eq_one_iff_mul_comm.2 ((hkz.zpow_right j).eq)
+  rw [hk1]
+  exact one_mem _
+
+end CFSG.GH74.GLS.Stage1.Thm4.L96

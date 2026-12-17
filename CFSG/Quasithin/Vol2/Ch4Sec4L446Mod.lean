@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4W446
 public import CFSG.Quasithin.Vol2.Ch4Sec4L446Nat
 public import CFSG.Quasithin.Background.InternalSecFFB
 public import CFSG.Quasithin.H13.A7Nat1238NQBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -109,7 +115,7 @@ theorem mem_pCoreOf_of_mem_centralizerSection (hn : M ≤ Subgroup.normalizer (L
     (he : x ^ 2 ^ e = 1) : x ∈ pCoreOf 2 (L ⊔ T) := by
   set C := centralizerSection M L (pCoreOf 2 L) with hC
   set N := (L ⊔ T) ⊓ C with hN
-  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_le h.sylow le_sup_right
+  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   have hLTN : L ⊔ T ≤ Subgroup.normalizer (N : Set G) := fun g hg =>
     mem_normalizer_inf (Subgroup.le_normalizer hg)
       (le_normalizer_centralizerSection M L ⟨h.sup_le hg, (h.sup_le.trans hn) hg⟩)
@@ -201,13 +207,13 @@ theorem isFFModule_of_le (hn : M ≤ Subgroup.normalizer (L : Set G)) {V W : Sub
   refine InternalSec.isFFModule_autOn_of_offender hW2 hVW hVN hA fun hAc => hA.2.1 ?_
   rw [eq_bot_iff]
   intro a ha
-  obtain ⟨g, hgLT, rfl⟩ := Setup.mem_autOn_iff.mp (hA.1 ha)
+  obtain ⟨g, hgLT, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp (hA.1 ha)
   have hgV : (g : G) ∈ Subgroup.centralizer (V : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have h1 := hAc ha ⟨v, hVW hv⟩ hv
     have h2 := congrArg Subtype.val h1
-    rw [Setup.coe_conjAct_apply] at h2
+    rw [F95gens_conjAct_apply] at h2
     calc v * g = ((g : G) * v * (g : G)⁻¹) * g := by rw [h2]
       _ = g * v := by group
   have hgC := h.inf_centralizer_le_centralizerSection hn (le_sup_left.trans hVN) hVL
@@ -218,7 +224,7 @@ theorem isFFModule_of_le (hn : M ≤ Subgroup.normalizer (L : Set G)) {V W : Sub
     intro w hw
     have h1 := congrArg (fun φ : MulAut ↥W => ((φ ⟨w, hw⟩ : ↥W) : G)) hsq
     simp only [pow_two, MulAut.mul_apply, MulAut.one_apply] at h1
-    rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply] at h1
+    rw [F95gens_conjAct_apply, F95gens_conjAct_apply] at h1
     have e : ((g : G) ^ 2 ^ 1) * w * ((g : G) ^ 2 ^ 1)⁻¹ = w := by
       have e2 : ((g : G) ^ 2 ^ 1) * w * ((g : G) ^ 2 ^ 1)⁻¹ =
           g * (g * w * (g : G)⁻¹) * (g : G)⁻¹ := by
@@ -250,7 +256,7 @@ theorem eq_of_irreducible_quot {L V W : Subgroup G} (hVcomm : ∀ a ∈ V, ∀ b
     mem_normalizer_inf (hLV hl)
       (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hl))
   rcases hirr (W ⊔ C) le_sup_right (_root_.sup_le hWV inf_le_left)
-      (le_normalizer_sup_of_le hLW hLC) with h1 | h2
+      (CentK.le_normalizer_sup_centKU5 hLW hLC) with h1 | h2
   · exfalso
     apply hW1
     have hWC : W ≤ C := h1 ▸ le_sup_left
@@ -295,7 +301,7 @@ theorem lemma446Mod_holds : Lemma446Mod := by
     congrArg Subtype.val (hRel.1.1.1 ⟨a, hVR ha⟩ ⟨b, hVR hb⟩)
   have hV2 : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => hRel.2 v (hVR hv)
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := fun l hl =>
-    mem_normalizer_commutator (hLR hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator' (hLR hl) (Subgroup.le_normalizer hl)
   have hVeq : V = ⁅V, L⁆ := commutator_eq_commutator_commutator_of_perfect h.perfect hRL hLR
   have hVBV : VB ≤ V := h.le_commutator_reducedAggregate hn hVB1 hVB2 hVB3 hVB0
   have hLVB : L ≤ Subgroup.normalizer (VB : Set G) := le_sup_left.trans hVB2

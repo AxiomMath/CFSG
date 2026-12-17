@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneFactors
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessNorm
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

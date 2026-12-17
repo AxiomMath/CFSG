@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.ONOddCore.LiftAut
 public import CFSG.Sporadic.ONOddCore.QuotOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public noncomputable section
 
@@ -136,25 +139,9 @@ theorem card_center_M :
   rw [← card_onM_centerIn, CFSG.centerIn_eq_map_center,
     Subgroup.card_map_of_injective onM.subtype_injective]
 
-theorem conj_ker_eq_center (G : Type*) [Group G] :
-    (MulAut.conj : G →* MulAut G).ker = Subgroup.center G := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have hx := DFunLike.congr_fun h x
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * g = g * x * g⁻¹ * g := by rw [hx]
-      _ = g * x := by group
-  · intro h
-    refine MulEquiv.ext fun x => ?_
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h x]
-    group
-
 theorem card_inner_M :
     Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner onM) = 80640 := by
-  have h := card_range_mul_ker (MulAut.conj : onM →* MulAut onM)
+  have h := card_eq_range_mul_ker (MulAut.conj : onM →* MulAut onM)
   rw [conj_ker_eq_center, card_center_M, card_onM] at h
   rw [CFSG.ComponentClassification.OuterAutomorphisms.inner]
   omega
@@ -208,7 +195,7 @@ theorem r3e_on_local_automorphism_and_outer_orders :
   rw [mem_liftSet_iff hk]
   constructor
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨_, getD_mem hi default, liftAut_eq_liftFun hk _⟩
+    exact ⟨_, AGLEmbedding.MaxD2.getD_mem_of_lt hi default, liftAut_eq_liftFun hk _⟩
   · rintro ⟨e, he, hβ⟩
     obtain ⟨i, hi, rfl⟩ := mem_lifts_iff.1 he
     refine ⟨i, hi, MulEquiv.ext fun m => ?_⟩

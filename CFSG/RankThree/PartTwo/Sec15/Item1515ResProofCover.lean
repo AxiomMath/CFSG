@@ -26,11 +26,6 @@ theorem oRes3_le_of_forall {Y N : Subgroup G}
   exact h x x.2 k (by simpa using congrArg Subtype.val hk)
 
 omit [Finite G] in
-theorem mem_oRes3_of_pow {Y : Subgroup G} {y : G} (hy : y ∈ Y) {k : ℕ} (hk : y ^ 3 ^ k = 1) :
-    y ∈ oPrimeResidualOf 3 Y :=
-  ⟨⟨y, hy⟩, Subgroup.subset_closure ⟨k, Subtype.ext (by simpa using hk)⟩, rfl⟩
-
-omit [Finite G] in
 theorem oRes3_idem (Y : Subgroup G) :
     oPrimeResidualOf 3 (oPrimeResidualOf 3 Y) = oPrimeResidualOf 3 Y :=
   le_antisymm (Subgroup.map_subtype_le _) (oRes3_le_of_forall fun _ hy _ hk =>
@@ -142,7 +137,7 @@ theorem eq_delta_of_le_cover {A : Subgroup G} {LB : Subgroup G → Subgroup G} {
     have hR : (Q ⊔ O) ⊓ Z ≤ D := hmem' _ inf_le_right
       (fun h3 => (isPiSubgroup_piCompl_iff Nat.prime_three _).mp hQO
         (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
-      ((le_inf (le_normalizer_sup hQ.1.2.2 hAO) hAZ).trans
+      ((le_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.2.2 hAO) hAZ).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
     intro q hq
     have hqY : q ∈ ((Z ⊔ O : Subgroup G) : Set G) := hcov (hQY hq)
@@ -216,12 +211,12 @@ theorem meetsY4_of_cover {A : Subgroup G} (h142 : Concl142 A (lB A)) {c' : G}
     le_oRes3_sup hY.2.1 inf_le_left (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y) hcov.le
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_oRes3 (Late.le_normalizer_inf hY.1.2 hAL')
+    le_normalizer_oRes3 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY.1.2 hAL')
   have hmem : ∀ R : Subgroup G, R ≤ Z → ¬ 3 ∣ Nat.card R →
       A ≤ Subgroup.normalizer (R : Set G) → R ∈ scriptQ A (lB A) := fun R hRZ hR3 hAR =>
     Sec16.mem_scriptQ_of_concl142 h142 hc'
       ⟨(hRZ.trans (hZM.trans (inf_le_right.trans hL'c))).trans
-        (centralizer_singleton_le_normalizer_zpowers c'),
+        (ggCentralizer_le_normalizer_zpowers c'),
         (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
   exact ⟨Z, mem_scriptY4_of_le_cover hY hZY hcovZ hAZ (oRes3_idem M).symm hmem,
     le_inf (hZM.trans inf_le_right) hZY⟩
@@ -251,7 +246,7 @@ theorem step1515HJListCover_of
     rw [hL'J, KFacts.KS14.card_projSL_three_four] at h1
     omega
   have hfac := eq_inf_sup_pPrimeCoreOf_of_item142 h' (h142 G A c' L' h') h3L' hnot34 hY4 hdec
-  have hs : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) := isSimpleGroup_of_mulEquiv_J2 φY
+  have hs : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) := Ronan148J.isSimpleGroup_of_mulEquiv_j2 φY
   have hO : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
     pPrimeCore_three_eq_pCore_two (pPrimeCore_three_eq_bot_of_isSimpleGroup hs
       (by rw [Nat.card_congr φY.toEquiv, hJc]; norm_num))

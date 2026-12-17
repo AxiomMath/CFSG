@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoStageFRoot
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,18 +16,6 @@ open scoped Pointwise
 section Perfect
 
 variable {G : Type} [Group G]
-
-private theorem stageF_mem_sup_of_le_normalizer {W N : Subgroup G}
-    (hWN : W ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ W ⊔ N) :
-    ∃ w ∈ W, ∃ m ∈ N, w * m = x := by
-  have hle : W ⊔ N ≤ Subgroup.normalizer (N : Set G) := sup_le hWN Subgroup.le_normalizer
-  have : (N.subgroupOf (W ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr hle
-  have hx' : (⟨x, hx⟩ : ↥(W ⊔ N)) ∈ W.subgroupOf (W ⊔ N) ⊔ N.subgroupOf (W ⊔ N) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨w, hw, m, hm, hwm⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  exact ⟨w, hw, m, hm, congrArg Subtype.val hwm⟩
 
 private theorem le_of_isPerfect_of_le_sup {K W N : Subgroup G} (hK : Group.IsPerfect K)
     (hKWN : K ≤ W ⊔ N) (hWN : W ≤ Subgroup.normalizer (N : Set G))
@@ -42,7 +33,7 @@ private theorem le_of_isPerfect_of_le_sup {K W N : Subgroup G} (hK : Group.IsPer
     have hsurj : Function.Surjective (π.comp (W.subgroupOf U).subtype) := by
       intro y
       obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective (N.subgroupOf U) y
-      obtain ⟨w, hw, m, hm, hwm⟩ := stageF_mem_sup_of_le_normalizer hWN u.2
+      obtain ⟨w, hw, m, hm, hwm⟩ := mem_sup_prod hWN u.2
       refine ⟨⟨⟨w, le_sup_left (a := W) hw⟩, hw⟩, ?_⟩
       show QuotientGroup.mk' (N.subgroupOf U) ⟨w, le_sup_left (a := W) hw⟩ =
         QuotientGroup.mk' (N.subgroupOf U) u
@@ -156,7 +147,7 @@ theorem Inner.normalizes_conj (c : Inner G L Q n z) {y g : G} (hy : y ∈ L)
       Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hNL hk)
     rw [← hlk]
     exact mul_mem (hN _ hl₀ hl₀y) hkN
-  exact (mem_normalizer_map_conj_iff (A := N) (g := g⁻¹) (y := l)).2 (by simpa [hc'] using hc'N)
+  exact (mem_normalizer_map_conj_iff'' (L := N) (g := g⁻¹) (h := l)).2 (by simpa [hc'] using hc'N)
 
 theorem Inner.exists_corr_eq_conj (c : Inner G L Q n z) (e : L ≃* alternatingGroup (Fin n))
     {y g : G} (hy : y ∈ L) (hy2 : orderOf y = 2) (hg : g * z * g⁻¹ = z * y)

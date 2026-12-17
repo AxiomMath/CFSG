@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2NineteenCfg10Stab
 public import CFSG.GroupTheory.SubgroupCardMul
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +32,7 @@ theorem s16c167_cfg10_ker_ge (F : Cfg10Mod X Fs I₁ I₂) {I : Subgroup W}
   have hcomm : ∀ a b : ↥I, a * b = b * a := fun a b => mul_comm a b
   have hpow : ∀ a : ↥I, a ^ 2 = 1 := fun a => Subtype.ext (by
     simpa using F.sq (a : W))
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := 2) hcomm hpow hcardI
   have hMulAut : Nat.card (MulAut ↥I) = 20160 := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,

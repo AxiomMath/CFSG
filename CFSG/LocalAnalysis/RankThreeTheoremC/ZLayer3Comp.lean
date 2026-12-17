@@ -125,7 +125,7 @@ theorem exists_inf_ne_of_center_ne_bot (h : ZLayerData3 X P z) {K : Subgroup X}
     ∃ d ∈ (P : Subgroup X) ⊓ K, orderOf d = 3 ∧ d ∉ zpowers z := by
   obtain ⟨hzK, hzc, -⟩ := h.component_center hK hZ
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hperf : Group.IsPerfect K := ⟨hK.2.2.1⟩
   have hzcen : (⟨z, hzK⟩ : K) ∈ center K :=
@@ -144,7 +144,7 @@ theorem exists_inf_ne_of_center_ne_bot (h : ZLayerData3 X P z) {K : Subgroup X}
   have hnle : ¬ E ≤ zpowers (⟨z, hzK⟩ : K) := fun hle =>
     absurd (Subgroup.card_le_of_le hle) (by
       rw [Nat.card_zpowers, Subgroup.orderOf_mk, h.ord]; omega)
-  obtain ⟨d, hdE, hdz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨d, hdE, hdz⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hd1 : d ≠ 1 := fun h1 => hdz (h1 ▸ one_mem _)
   have hd3 : orderOf d = 3 := orderOf_eq_prime (hE.2 d hdE) hd1
   refine ⟨(d : X), ?_, ?_, ?_⟩
@@ -164,7 +164,7 @@ theorem exists_inf_of_center_eq_bot (h : ZLayerData3 X P z) {K : Subgroup X}
     rw [hZ, ← Subgroup.index_eq_card, Subgroup.index_bot] at hdvd
     exact hdvd
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := (T : Subgroup K)) 3
     (T.dvd_card_of_dvd_card hK3)
@@ -183,12 +183,6 @@ set_option linter.unusedSectionVars false in
 theorem isComponentOf_map_conj {K : Subgroup X} (hK : IsComponentOf K ⊤) (g : X) :
     IsComponentOf (K.map (MulAut.conj g).toMonoidHom) ⊤ :=
   (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g) K).2 hK
-
-theorem commute_of_isComponentOf_ne {K L : Subgroup X} (hK : IsComponentOf K ⊤)
-    (hL : IsComponentOf L ⊤) (hne : K ≠ L) : ∀ x ∈ K, ∀ y ∈ L, x * y = y * x := by
-  intro x hx y hy
-  have hcomm := CFSG.ComponentClassification.LocalComponents.commute_of_ne K L hK hL hne
-  exact (mem_centralizer_iff.1 ((commutator_eq_bot_iff_le_centralizer.1 hcomm) hx) y hy).symm
 
 end Components
 

@@ -83,13 +83,10 @@ abbrev ProjOrth (Q : QuadraticForm (ZMod 3) V) : Type := OGroup Q ⧸ piGroup Q
 noncomputable abbrev toProj (Q : QuadraticForm (ZMod 3) V) : OGroup Q →* ProjOrth Q :=
   QuotientGroup.mk' (piGroup Q)
 
-private lemma aux_unit_mul_self (u : ℤˣ) : u * u = 1 := by
-  rcases Int.units_eq_one_or u with h | h <;> rw [h] <;> decide
-
 private lemma aux_sign_compose (σ β : ℤˣ) (k : ℕ) :
     σ * (σ * β * (-1) ^ k) * (-1) ^ k = β := by
-  have hσ : σ * σ = 1 := aux_unit_mul_self σ
-  have hp : (-1 : ℤˣ) ^ k * (-1) ^ k = 1 := aux_unit_mul_self _
+  have hσ : σ * σ = 1 := Int.units_mul_self σ
+  have hp : (-1 : ℤˣ) ^ k * (-1) ^ k = 1 := Int.units_mul_self _
   rw [show σ * (σ * β * (-1) ^ k) * (-1) ^ k =
       (σ * σ) * β * ((-1) ^ k * (-1) ^ k) by group, hσ, hp, mul_one, one_mul]
 
@@ -103,10 +100,6 @@ theorem toProj_piOrth : toProj Q (piOrth Q) = 1 := by
   change QuotientGroup.mk' (piGroup Q) (piOrth Q) = 1
   rw [QuotientGroup.mk'_apply]
   exact (QuotientGroup.eq_one_iff (piOrth Q)).mpr (Subgroup.mem_zpowers (piOrth Q))
-
-private lemma aux_quadSign_restrict_congr {A B : Submodule (ZMod 3) V} (h : A = B) :
-    quadSign (Q.restrict A) = quadSign (Q.restrict B) := by
-  rw [h]
 
 @[expose] def HasType (x : ProjOrth Q) (r : ℕ) (α : ℤˣ) : Prop :=
   x ≠ 1 ∧ ∃ t : OGroup Q, t * t = 1 ∧ invType t = (r, α) ∧ toProj Q t = x
@@ -275,5 +268,39 @@ theorem isConj_toProj_iff (hQ : Q.Nondegenerate) {s t : OGroup Q} (hs : s * s = 
     · exact (toProj Q).map_isConj ((isConj_iff_invType_eq hQ hs ht).mpr h)
     · have h1 := (toProj Q).map_isConj ((isConj_iff_invType_eq hQ hs ht').mpr h)
       simpa only [map_mul, toProj_piOrth, one_mul] using h1
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem fg_pi_comm (t : OGroup Q) : piOrth Q * t = t * piOrth Q :=
+  (Subgroup.mem_center_iff.mp piOrth_mem_center t).symm
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem fg_toProj_eq_or {a b : OGroup Q} (h : toProj Q a = toProj Q b) :
+    a = b ∨ a = piOrth Q * b := by
+  have hmem : a / b ∈ piGroup Q := by
+    refine (QuotientGroup.eq_iff_div_mem (N := piGroup Q)).mp ?_
+    change toProj Q a = toProj Q b
+    exact h
+  rcases mem_piGroup_iff.mp hmem with h1 | h1
+  · left
+    rw [div_eq_mul_inv] at h1
+    exact mul_inv_eq_one.mp h1
+  · right
+    rw [div_eq_mul_inv] at h1
+    rw [← h1]
+    group
 
 end CFSG.OddStandard.SmallF3.Omega

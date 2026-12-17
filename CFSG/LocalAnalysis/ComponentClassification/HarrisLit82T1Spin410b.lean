@@ -80,7 +80,7 @@ theorem exists_conj_tSeven_eq_negOne_mul (hodd : Odd (Nat.card K)) (h4 : 4 ≤ N
   have hQ' : (polarBilin (quadOdd 3 K)).Nondegenerate := nondegenerate_polarBilin_quadOdd 3 K h2
   set F := (oddFrame 3 K).toHypFrame with hF
   have hswap : F.toFrame fin3_zero_ne_one true false = (frame01 K).swap :=
-    toFrame_not F fin3_zero_ne_one true true
+    LieType.SeitzGeneration.ExcHigh.toFrame_not' F fin3_zero_ne_one true true
   obtain ⟨g, hg⟩ := exists_spin_conj hodd hQ' (frame01 K) (frame01 K).swap
     (by rw [finrank_perp_frame_seven]; omega)
   have hθ' : ∀ A, spinAction (quadOdd 3 K) (F.longSL2 fin3_zero_ne_one true false A) =
@@ -94,7 +94,7 @@ theorem exists_conj_tSeven_eq_negOne_mul (hodd : Odd (Nat.card K)) (h4 : 4 ≤ N
   set P := (F.longSL2 fin3_zero_ne_one true true).range.map (MulAut.conj g).toMonoidHom with hP
   have hPperf : ⁅P, P⁆ = P := by rw [hP, ← map_commutator, hperf]
   have hθP : P.map (spinAction (quadOdd 3 K)) = (frame01 K).swap.La.range := by
-    rw [hP, map_conj_map, map_longSL2_range]
+    rw [hP, k330c_map_conj_map, map_longSL2_range]
     exact (La_range_eq_map_conj hg).symm
   have hPJ' : P ≤ (F.longSL2 fin3_zero_ne_one true false).range :=
     le_of_le_comap_map (spinAction (quadOdd 3 K)) (ker_spinAction_le_center _) hPperf (by

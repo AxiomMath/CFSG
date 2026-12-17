@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,15 +15,6 @@ open Matrix Module
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem eq_one_of_isPerfect_of_comm {G A : Type*} [Group G] [Group.IsPerfect G] [CommGroup A]
-    (f : G →* A) (g : G) : f g = 1 := by
-  have hg : g ∈ commutator G := Group.IsPerfect.mem_commutator
-  have hmap : (commutator G).map f ≤ ⊥ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.commutator_le]
-    intro a _ b _
-    exact Subgroup.mem_bot.2 (commutatorElement_eq_one_iff_mul_comm.2 (mul_comm a b))
-  exact Subgroup.mem_bot.1 (hmap ⟨g, hg, rfl⟩)
-
 theorem exists_fixed_perfect_even_of_hom {G : Type*} [Group G] [Group.IsPerfect G]
     (ρ : G →* GL (Fin n) K) (α : MulAut (projectiveSL n K))
     (hfix : ∀ (g : G) (hg : (ρ g : Matrix (Fin n) (Fin n) K).det = 1),
@@ -31,7 +24,7 @@ theorem exists_fixed_perfect_even_of_hom {G : Type*} [Group G] [Group.IsPerfect 
     ∃ P : Subgroup (projectiveSL n K), Group.IsPerfect P ∧ Even (Nat.card P) ∧
       ∀ s ∈ P, α s = s := by
   have hdet : ∀ g, (ρ g : Matrix (Fin n) (Fin n) K).det = 1 := fun g => by
-    have h := eq_one_of_isPerfect_of_comm (GeneralLinearGroup.det.comp ρ) g
+    have h := RankThree.PartTwo.Sec19.SimsC198.U48Comp.perfect_hom_eq_one (GeneralLinearGroup.det.comp ρ) g
     have := congrArg Units.val h
     simpa using this
   let ρ' : G →* SpecialLinearGroup (Fin n) K :=
@@ -175,8 +168,8 @@ theorem exists_gl_inv_mul_mul_eq_toMatrix (b : Basis (Fin n) K (Fin n → K)) (A
   refine ⟨P, P⁻¹ * A * P, rfl, ?_⟩
   have h := basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix b (Pi.basisFun K (Fin n)) b
     (Pi.basisFun K (Fin n)) (toLin' (A : Matrix (Fin n) (Fin n) K))
-  rw [LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin'] at h
-  rw [← h, Units.val_mul, Units.val_mul]
+  rw [LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h
+  rw [Matrix.toLin'_apply', ← h, Units.val_mul, Units.val_mul]
   rfl
 
 theorem det_blockGL (X : GL (Fin k) K) :
@@ -238,3 +231,37 @@ theorem diagBlock_one :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Matrix
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem kaL5B3T_diagBlock_inj {X X' : Matrix (Fin 3) (Fin 3) F} {Y Y' : Matrix (Fin 2) (Fin 2) F}
+    (h : diagBlock X Y = diagBlock X' Y') : X = X' ∧ Y = Y' := by
+  have h1 : fromBlocks X 0 0 Y = fromBlocks X' 0 0 Y' :=
+    (Matrix.reindex finSumFinEquiv finSumFinEquiv).injective h
+  have h2 := Matrix.fromBlocks_inj.1 h1
+  exact ⟨h2.1, h2.2.2.2⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.RankThree.PartOne.KGD
+
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
+public theorem blockSL_injective' {K : Type} [Field K] {a m : ℕ} :
+    Function.Injective (blockSL K a m) := by
+  intro X Y h
+  apply Subtype.ext
+  ext i j
+  have h1 := congrFun (congrFun (congrArg Subtype.val h) (finSumFinEquiv (Sum.inl i)))
+    (finSumFinEquiv (Sum.inl j))
+  rw [coe_blockSL, coe_blockSL, blockGL_apply_inl, blockGL_apply_inl] at h1
+  exact h1
+
+end CFSG.RankThree.PartOne.KGD

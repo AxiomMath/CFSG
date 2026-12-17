@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C124AsmZ3Grp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_sign_character {P M : Type*} [Group P] [Group M] (σ : P →* M) 
     (hn : ∀ p, σ p * x * (σ p)⁻¹ = x ∨ σ p * x * (σ p)⁻¹ = x⁻¹) :
     ∃ ω : P →* ℤˣ, ∀ p, σ p * x * (σ p)⁻¹ = x ^ (ω p : ℤ) := by
   classical
-  have hxx : x ≠ x⁻¹ := ne_inv_of_order_three h3 h1
+  have hxx : x ≠ x⁻¹ := ne_inv_of_three h3 h1
   have hconj : ∀ p q : P, σ (p * q) * x * (σ (p * q))⁻¹ =
       σ p * (σ q * x * (σ q)⁻¹) * (σ p)⁻¹ := by
     intro p q

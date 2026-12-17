@@ -4,7 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22TMu
-public import Certificates.Certificate24274
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Kernel.SporSch.Mathieu.M22H1Final
 
 public section
 
@@ -23,7 +24,7 @@ theorem involution_cover :
       (pairTables m22gA⁻¹ m22gB⁻¹) (toTable r) 2000).1.size ≤
         (conjClass NativeSporadic.M22 r).ncard := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   rw [m22InvReps_eq] at hok
   obtain ⟨hr1, hro1, -, -, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -40,12 +41,12 @@ theorem involution_cover :
 theorem centralizerIn_rep1 :
     centralizerIn NativeSporadic.M22 m22Rep1 = m22CentQ1.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m22_rep_data1
-  obtain ⟨-, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   rw [m22InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m22Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (involution_cover.2 _ (by simp)) ?_
-  rw [hsz, hKc, m22_card]
+  rw [hsz, hKc, CFSG.Sporadic.Mathieu.card_M22]
 
 theorem outer_cover :
     (∀ u, m22Delta⁻¹ * u ∈ NativeSporadic.M22 → orderOf u = 2 →
@@ -54,7 +55,7 @@ theorem outer_cover :
       (pairTables m22gA⁻¹ m22gB⁻¹) (toTable r) 2000).1.size ≤
         (conjClass NativeSporadic.M22 r).ncard := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m22_outer_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   rw [m22OutReps_eq] at hok
   obtain ⟨hr1, hro1, -, -, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, -, -, -⟩ := m22_out_rep_data2
@@ -77,22 +78,22 @@ theorem outer_cover :
 theorem centralizerIn_o1 :
     centralizerIn NativeSporadic.M22 m22OutRep1 = m22OutCentQ1.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m22_out_rep_data1
-  obtain ⟨-, hsz, -⟩ := m22_outer_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   rw [m22OutReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m22Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (outer_cover.2 _ (by simp)) ?_
-  rw [hsz.1, hKc, m22_card]
+  rw [hsz.1, hKc, CFSG.Sporadic.Mathieu.card_M22]
 
 theorem centralizerIn_o2 :
     centralizerIn NativeSporadic.M22 m22OutRep2 = m22OutCentQ2.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m22_out_rep_data2
-  obtain ⟨-, hsz, -⟩ := m22_outer_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   rw [m22OutReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m22Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (outer_cover.2 _ (by simp)) ?_
-  rw [hsz.2, hKc, m22_card]
+  rw [hsz.2, hKc, CFSG.Sporadic.Mathieu.card_M22]
 
 theorem fourClassesLarge_centralizerIn_M :
     ∀ v ∈ NativeSporadic.M22, orderOf v = 2 →
@@ -104,11 +105,11 @@ theorem fourClassesLarge_centralizerIn_M :
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     subst hr
-    obtain ⟨hc, -, -, -⟩ := m22_oddcore_cent1
+    obtain ⟨hc, -, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cent1
     rw [centralizerIn_rep1]
     exact fourClassesLarge_of_fourCheck hn m22CentQ1 hc centGens1 (fun g hg => by
       rw [m22CentQ1, certificate_originalSubgroup]
-      exact Subgroup.subset_closure hg) innerFourWords 4000 Certificates.certificate24274.1
+      exact Subgroup.subset_closure hg) innerFourWords 4000 CertificateChecks.KernelSporSch.M22H1.facts.1
 
 theorem A_index
     {x y : Equiv.Perm (Fin 22)} (hx : x ∈ m22A) (hxM : x ∉ NativeSporadic.M22) (hy : y ∈ m22A)
@@ -136,7 +137,7 @@ theorem autData_parts :
       fourCheck 22 kChainA kGensA kFourWordsA 4000 = true ∧
       fourCheck 22 kChainO1 kGensO1 kFourWordsO1 4000 = true ∧
       fourCheck 22 kChainO2 kGensO2 kFourWordsO2 4000 = true := by
-  have h := Certificates.certificate24274.2.1
+  have h := CertificateChecks.KernelSporSch.M22H1.facts.2.1
   simp only [autData, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
@@ -156,7 +157,7 @@ theorem zA_not_mem :
 theorem zA_comm :
     evalCodes gensA zWordA * m22Rep1 = m22Rep1 * evalCodes gensA zWordA := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  have h := (commT_iff (rep_toTable hn (evalCodes gensA zWordA)) (rep_toTable hn m22gA)).1
+  have h := (OddStandard.commT_iff (rep_toTable hn (evalCodes gensA zWordA)) (rep_toTable hn m22gA)).1
     (autData_parts).2.2.2.1
   have e : m22Rep1 = m22gA := by simp [m22Rep1, m22InvReps, m22InvRepWords, evalCodes]
   rw [e]
@@ -247,9 +248,9 @@ theorem fourClassesLarge_A_centralizerIn :
 
 theorem hypothesisOne_native :
     HypothesisOne NativeSporadic.M22 := by
-  have hc : Subgroup.center NativeSporadic.M22 = ⊥ := m22_center_eq_bot'
-  have hinj := conj_injective_of_center_eq_bot hc
-  have hfin : Finite NativeSporadic.M22 := Nat.finite_of_card_ne_zero (by rw [m22_card]; norm_num)
+  have hc : Subgroup.center NativeSporadic.M22 = ⊥ := Quasithin.H13.J4.center_M22
+  have hinj := conj_injective_of_center_bot hc
+  have hfin : Finite NativeSporadic.M22 := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num)
   refine hypothesisOne_of_aut hc (index_dvd_two_of_card_le hinj m22_mulAut_card)
     (fun t ht => m22_inner_oddCore t ht) (fun α h2 hα => m22_outer_oddCore α h2 hα) ?_ ?_
   · intro y hy
@@ -277,14 +278,14 @@ theorem hasElemAbelianEight_native :
   have h2 : e2 ∈ NativeSporadic.M22 := hmem wordE2
   have h3 : e3 ∈ NativeSporadic.M22 := hmem wordE3
   exact hasElemAbelianEight_of_e8Check (a := e1) (b := e2) (c := e3) hn
-    Certificates.certificate24274.2.2.1 h1 h2 h3
+    CertificateChecks.KernelSporSch.M22H1.facts.2.2.1 h1 h2 h3
 
 theorem foursGroupCondition_native :
     CFSG.EvenSmallLie.FoursGroupCondition NativeSporadic.M22 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  have hc : Subgroup.center NativeSporadic.M22 = ⊥ := m22_center_eq_bot'
+  have hc : Subgroup.center NativeSporadic.M22 = ⊥ := Quasithin.H13.J4.center_M22
   let e : ↥m22A ≃* MulAut S22 := MulEquiv.ofBijective muA muA_bijective
-  have hdata := Certificates.certificate24274.2.2.2
+  have hdata := CertificateChecks.KernelSporSch.M22H1.facts.2.2.2
   simp only [foursData, Bool.and_eq_true] at hdata
   obtain ⟨hf1, hf2⟩ := hdata
   obtain ⟨hr1, -, -, -, -⟩ := m22_out_rep_data1

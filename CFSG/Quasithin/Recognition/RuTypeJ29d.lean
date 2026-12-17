@@ -158,3 +158,74 @@ theorem exists_benderType_L0
 end RuDataM
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_card_inv_S {G : Type} [Group G] [Finite G] (M : RuDataM G) :
+    Nat.card {s : ruS M.L // (s : G) ^ 2 = 1} =
+      8 * Nat.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) //
+        A.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1} := by
+  classical
+  let P := {s : ruS M.L // (s : G) ^ 2 = 1}
+  let f : P → Matrix (Fin 3) (Fin 3) (ZMod 2) := fun s => Multiplicative.toAdd (M.χ s.1)
+  have hsum : Nat.card P = ∑ B : Matrix (Fin 3) (Fin 3) (ZMod 2), Nat.card {s : P // f s = B} := by
+    rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
+  have hχB : ∀ (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) (s : {s : P // f s = B}),
+      M.χ s.1.1 = Multiplicative.ofAdd B := fun B s =>
+    calc M.χ s.1.1 = Multiplicative.ofAdd (Multiplicative.toAdd (M.χ s.1.1)) :=
+          (ofAdd_toAdd _).symm
+      _ = Multiplicative.ofAdd B := congrArg _ s.2
+  have hfib : ∀ B : Matrix (Fin 3) (Fin 3) (ZMod 2), Nat.card {s : P // f s = B} =
+      if (B.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1)
+        then 8 else 0 := by
+    intro B
+    by_cases hB : B.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1
+    · rw [ite_eq_left hB]
+      obtain ⟨-, s0, hs0, hs02⟩ := hB
+      rw [← M.toRuData.card_V]
+      have hmemV : ∀ s : {s : P // f s = B}, (s0 : G)⁻¹ * (s.1.1 : G) ∈ ruV M.L := by
+        intro s
+        have hk : s0⁻¹ * s.1.1 ∈ M.χ.ker := by
+          rw [MonoidHom.mem_ker, map_mul, map_inv, hχB B s, hs0]
+          exact inv_mul_cancel _
+        rw [M.χ_ker, Subgroup.mem_subgroupOf] at hk
+        exact hk
+      have hχV : ∀ v : ruV M.L, M.χ ⟨(v : G), M.toRuData.V_le_S v.2⟩ = 1 := by
+        intro v
+        have : (⟨(v : G), M.toRuData.V_le_S v.2⟩ : ruS M.L) ∈ M.χ.ker := by
+          rw [M.χ_ker, Subgroup.mem_subgroupOf]
+          exact v.2
+        exact this
+      refine Nat.card_congr
+        { toFun := fun s => ⟨(s0 : G)⁻¹ * (s.1.1 : G), hmemV s⟩
+          invFun := fun v => ⟨⟨s0 * ⟨v.1, M.toRuData.V_le_S v.2⟩, by
+              show ((s0 : G) * (v : G)) ^ 2 = 1
+              rw [burnsideJ28_sq_mul_V M s0.2 v.2, hs02]⟩, by
+              show Multiplicative.toAdd (M.χ (s0 * ⟨v.1, M.toRuData.V_le_S v.2⟩)) = B
+              rw [map_mul, hχV v, mul_one, hs0, toAdd_ofAdd]⟩
+          left_inv := fun s => ?_
+          right_inv := fun v => ?_ }
+      · apply Subtype.ext
+        apply Subtype.ext
+        apply Subtype.ext
+        show (s0 : G) * ((s0 : G)⁻¹ * (s.1.1 : G)) = (s.1.1 : G)
+        group
+      · apply Subtype.ext
+        show (s0 : G)⁻¹ * ((s0 : G) * (v : G)) = (v : G)
+        group
+    · rw [ite_eq_right hB]
+      have : IsEmpty {s : P // f s = B} := ⟨fun s => hB ⟨by
+        have h := M.χ_trace s.1.1
+        rwa [show Multiplicative.toAdd (M.χ s.1.1) = B from s.2] at h, s.1.1, hχB B s, s.1.2⟩⟩
+      exact Nat.card_of_isEmpty
+  rw [hsum]
+  simp_rw [hfib]
+  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, smul_eq_mul, mul_comm]
+  congr 1
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+end CFSG.ASVolI

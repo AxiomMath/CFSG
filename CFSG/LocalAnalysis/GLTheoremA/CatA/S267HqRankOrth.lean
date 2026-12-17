@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267HqRankLift
 public import CFSG.RankThree.PartOne.S11c.OrthogonalCore
 public import CFSG.LieType.SeitzGeneration.OuterOrthCat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv3
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -69,7 +72,7 @@ theorem orth_large_witness [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     intro i j
     split_ifs with hij
     · subst hij
-      rw [polar_self_eq_two_mul, hQv, mul_one]
+      rw [LBID4.polar_self_eq, hQv, mul_one]
     · exact hpvv i j hij
   have hv0 : ∀ i, v i ≠ 0 := fun i h0 => by
     have := hQv i
@@ -203,7 +206,7 @@ theorem orth_large_witness [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · exact hv0 _ h'
   obtain ⟨hE2, hE2c⟩ := i1020_family y hyo (fun i j _ => hycomm i j) hyind
   refine ⟨⟨_, hE2, by rw [hE2c, Fintype.card_fin]⟩, ?_⟩
-  obtain ⟨x, yy, hxy⟩ := CFSG.SectionRank.OddCover.exists_sq_add_sq hKodd' (-1 : K)
+  obtain ⟨x, yy, hxy⟩ := exists_sq_add_sq' hKodd' (-1 : K)
   set c : K := 2⁻¹ with hcdef
   have hc : 2 * c = 1 := mul_inv_cancel₀ h2
   set e : V := x • v 0 + yy • v 1 + v 2 with hedef
@@ -357,7 +360,7 @@ theorem orth_large_witness [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hle : D ≤ LinearMap.ker ((z₀ : V →ₗ[K] V) + LinearMap.id) := by
       rw [hDdef, Submodule.span_le]
       rintro _ ⟨i, rfl⟩
-      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe,
+      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_toLinearMap,
         LinearMap.id_apply]
       fin_cases i
       · change z₀ d₀ + d₀ = 0
@@ -368,7 +371,7 @@ theorem orth_large_witness [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         rw [hzv, neg_add_cancel]
     intro w hw
     have := hle hw
-    rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at this
+    rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at this
     exact eq_neg_of_add_eq_zero_left this
   have hz₀2 : z₀ * z₀ = 1 := by
     refine LinearEquiv.toLinearMap_injective (vb.ext fun k => ?_)
@@ -448,20 +451,9 @@ theorem six_le_twoLocalRank_of_projOrth {F : Type} [Group F] [Finite F] [IsSimpl
   have hF6 : 6 ≤ GLATwoLocalRank p F := by
     obtain ⟨hS', hSne', hES', hE', hEc'⟩ :=
       i1020_map_witness e.symm.toMonoidHom e.symm.injective hS hES hE hEc
-    exact le_twoLocalRank_of_witness hp hS' (hSne' hSne) hES' hE' hEc'
+    exact HardMathSupport.Solomon.Coordinator.i1020_le_glaTwoLocalRank hp hS' (hSne' hSne) hES' hE' hEc'
   exact le_twoLocalRank_of_surj hnc hp hp2 hV hVc
     (twoLocalRank_cover_of_multiplier hnc hp hM hF6) φ hφ
-
-private theorem exists_not_comm_of_perfect {G : Type} [Group G] [Nontrivial G]
-    (hperf : Group.IsPerfect G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun a b => hcon a b⟩⟩
-
-private theorem not_dvd_of_dvd_four {q m : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hm : m ∣ 4) :
-    ¬ q ∣ m := fun h => by
-  have h4 : q ∣ 2 ^ 2 := h.trans (by simpa using hm)
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h4))
 
 theorem six_le_twoLocalRank_B {n : ℕ} (hn : 4 ≤ n) (Q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.B n Q).Valid) (hq2 : Q.p ≠ 2) {X : Type} [Group X] [Finite X]
@@ -469,7 +461,7 @@ theorem six_le_twoLocalRank_B {n : ℕ} (hn : 4 ≤ n) (Q : TauCeti.PrimePower)
     6 ≤ GLATwoLocalRank Q.p X := by
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   set Fx := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B n Q, hv⟩)
-  have : Finite Fx := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite Fx := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card Fx = Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]
     simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
@@ -509,7 +501,7 @@ theorem six_le_twoLocalRank_B {n : ℕ} (hn : 4 ≤ n) (Q : TauCeti.PrimePower)
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
     omega
-  exact six_le_twoLocalRank_of_projOrth (exists_not_comm_of_perfect hperf) Q.prime_p hq2
+  exact six_le_twoLocalRank_of_projOrth (bad1517_aux_nonabelian_of_perfect hperf) Q.prime_p hq2
     Q.exponent_pos hcard _ hdim (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadOdd n Fx h2)
     (eB.trans e₂) hM φ hφ
 
@@ -520,7 +512,7 @@ theorem six_le_twoLocalRank_D
     6 ≤ GLATwoLocalRank Q.p X := by
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   set Fx := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D n Q, hv⟩)
-  have : Finite Fx := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite Fx := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card Fx = Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]
     simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
@@ -557,7 +549,7 @@ theorem six_le_twoLocalRank_D
   have hdim : 9 ≤ Module.finrank Fx (Fin n ⊕ Fin n → Fx) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
     omega
-  exact six_le_twoLocalRank_of_projOrth (exists_not_comm_of_perfect hperf) Q.prime_p hq2
+  exact six_le_twoLocalRank_of_projOrth (bad1517_aux_nonabelian_of_perfect hperf) Q.prime_p hq2
     Q.exponent_pos hcard _ hdim (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus n Fx)
     (eD.trans e₂) hM φ hφ
 
@@ -568,7 +560,7 @@ theorem six_le_twoLocalRank_twistedD
     (hφ : Function.Surjective φ) : 6 ≤ GLATwoLocalRank Q.p X := by
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   set Fx := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD n Q, hv⟩)
-  have : Finite Fx := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite Fx := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card Fx = Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]
     simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
@@ -599,7 +591,7 @@ theorem six_le_twoLocalRank_twistedD
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_fin]
     omega
-  exact six_le_twoLocalRank_of_projOrth (exists_not_comm_of_perfect hperf) Q.prime_p hq2
+  exact six_le_twoLocalRank_of_projOrth (bad1517_aux_nonabelian_of_perfect hperf) Q.prime_p hq2
     Q.exponent_pos hcard _ hdim
     (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite n Fx hirr)
     (eD.trans e₂) hM φ hφ

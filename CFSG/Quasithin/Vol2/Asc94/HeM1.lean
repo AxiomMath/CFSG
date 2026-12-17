@@ -145,15 +145,6 @@ theorem mul_zero_of_col {S : Fin 5 → Fin 5 → Prop} {A B : Mt} (hB : SuppIn S
   refine Finset.sum_eq_zero fun k _ => ?_
   rw [hB k j (hj k), mul_zero]
 
-theorem suppIn_mul_zero' {S T : Fin 5 → Fin 5 → Prop} (h : ∀ i k j, S i k → T k j → False)
-    {A B : Mt} (hA : SuppIn S A) (hB : SuppIn T B) : A * B = 0 := by
-  ext i j
-  rw [Matrix.mul_apply, Matrix.zero_apply]
-  refine Finset.sum_eq_zero fun k _ => ?_
-  by_cases hs : S i k
-  · rw [hB k j (fun ht => h i k j hs ht), mul_zero]
-  · rw [hA i k hs, zero_mul]
-
 theorem suppIn_of_sub {S T : Fin 5 → Fin 5 → Prop} (hST : ∀ i j, S i j → T i j) {N : Mt}
     (hN : SuppIn S N) : SuppIn T N :=
   fun i j hT => hN i j (fun hS => hT (hST i j hS))
@@ -402,7 +393,7 @@ theorem comm_matrix {N M : Mt} (hN : SuppIn SA N) (hM : SuppIn SA2 M) :
     (1 + N) * (1 + M) * (1 + N) * (1 + M) = 1 + N * M := by
   have hNN : N * N = 0 := suppIn_mul_eq_zero hSA hN hN
   have hMM : M * M = 0 := suppIn_mul_eq_zero hSA2 hM hM
-  have hMN : M * N = 0 := suppIn_mul_zero' (S := SA2) (T := SA)
+  have hMN : M * N = 0 := suppIn_mul_eq_zero_two (S := SA2) (T := SA)
     (fun i k j h1 h2 => by have := h1.2; have := h2.1; omega) hM hN
   have hN1 : N * (N * M) = 0 := by rw [← mul_assoc, hNN, zero_mul]
   have hM1 : M * (N * M) = 0 := by rw [← mul_assoc, hMN, zero_mul]

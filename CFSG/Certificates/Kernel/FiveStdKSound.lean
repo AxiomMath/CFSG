@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.FiveStdK
 public import CFSG.GH74.GLS.LU.Local.FiveStdInputs
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -35,11 +36,6 @@ theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
-theorem nat_div (a b : Nat) : Nat.div a b = a / b := rfl
-theorem nat_mod (a b : Nat) : Nat.mod a b = a % b := rfl
-theorem nat_add (a b : Nat) : Nat.add a b = a + b := rfl
-theorem nat_mul (a b : Nat) : Nat.mul a b = a * b := rfl
-
 @[expose] def bv (b : Bool) : Nat := if b then 1 else 0
 
 theorem fields_codeE (x : E) :
@@ -47,7 +43,7 @@ theorem fields_codeE (x : E) :
       fA3 (codeE x) = x.a3.val ∧ fB0 (codeE x) = x.b0.val ∧ fB1 (codeE x) = x.b1.val ∧
       fB2 (codeE x) = x.b2.val ∧ fB3 (codeE x) = x.b3.val ∧ fS (codeE x) = bv x.s := by
   obtain ⟨⟨a0, h0⟩, ⟨a1, h1⟩, ⟨a2, h2⟩, ⟨a3, h3⟩, ⟨b0, h4⟩, ⟨b1, h5⟩, ⟨b2, h6⟩, ⟨b3, h7⟩, s⟩ := x
-  simp only [codeE, fA0, fA1, fA2, fA3, fB0, fB1, fB2, fB3, fS, bv, nat_div, nat_mod]
+  simp only [codeE, fA0, fA1, fA2, fA3, fB0, fB1, fB2, fB3, fS, bv, CFSG.ndiv_eq, CFSG.nmod_eq]
   cases s <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> omega
 
 theorem codeE_lt (x : E) : codeE x < 781250 := by
@@ -104,7 +100,7 @@ theorem nrm_eq (z : E) (r0 r1 r2 r3 r4 r5 r6 r7 s : Nat) (h0 : r0 % 5 = z.a0.val
   obtain ⟨a0, a1, a2, a3, b0, b1, b2, b3, zs⟩ := z
   simp only at h0 h1 h2 h3 h4 h5 h6 h7 hs
   have hc : cinv (ifN (Nat.mod r0 5) r0 r1) = (inv5 (if a0 ≠ 0 then a0 else a1)).val := by
-    rw [val_inv5, nat_mod, ifN_eq]
+    rw [val_inv5, nmod_eq, ifN_eq]
     by_cases hz : a0 = 0
     · have : r0 % 5 = 0 := by rw [h0, hz]; rfl
       rw [ite_eq_left this, ite_eq_right (not_not.2 hz), ← cinv_mod r1, h1]
@@ -112,7 +108,7 @@ theorem nrm_eq (z : E) (r0 r1 r2 r3 r4 r5 r6 r7 s : Nat) (h0 : r0 % 5 = z.a0.val
       rw [ite_eq_right this, ite_eq_left hz, ← cinv_mod r0, h0]
   unfold nrm
   rw [letB_eq, hc]
-  simp only [normE, codeE, Fin.val_mul, nat_add, nat_mul, nat_mod]
+  simp only [normE, codeE, Fin.val_mul, CFSG.r_add, CFSG.r_mul, nmod_eq]
   rw [mul_mod_of _ _ _ h0, mul_mod_of _ _ _ h1, mul_mod_of _ _ _ h2, mul_mod_of _ _ _ h3,
     mul_mod_of _ _ _ h4, mul_mod_of _ _ _ h5, mul_mod_of _ _ _ h6, mul_mod_of _ _ _ h7, hs]
   cases zs <;> simp only [bv, Bool.false_eq_true, ite_false, ite_true] <;> ring
@@ -168,7 +164,7 @@ theorem invK_eq (p : Nat) : invK p =
 
 theorem cinv_det (a b c d : Fin 5) :
     cinv (Nat.add (Nat.mul a.val b.val) (Nat.mul 4 (Nat.mul c.val d.val))) = (inv5 (a * b - c * d)).val := by
-  rw [val_inv5, ← val_det, nat_add, nat_mul, nat_mul, nat_mul, cinv_mod]
+  rw [val_inv5, ← val_det, r_add, r_mul, r_mul, r_mul, cinv_mod]
 
 theorem mod_dmul (d : Fin 5) (u : Fin 5) : d.val * u.val % 5 = (d * u).val := (Fin.val_mul d u).symm
 
@@ -184,11 +180,11 @@ theorem codeE_invE (x : E) : codeE (invE x) = invK (codeE x) := by
   have hB : invB x = (inv5 (detB x) * x.b3, -(inv5 (detB x) * x.b1), -(inv5 (detB x) * x.b2),
       inv5 (detB x) * x.b0) := rfl
   cases hx : x.s
-  · simp only [bv, Bool.false_eq_true, ite_false, ifN_zero, nat_mul]
+  · simp only [bv, Bool.false_eq_true, ite_false, ifN_zero, CFSG.r_mul]
     rw [invE, hx, hA, hB]
     exact (nrm_eq _ _ _ _ _ _ _ _ _ _ (mod_dmul _ _) (mod_ndmul _ _) (mod_ndmul _ _) (mod_dmul _ _)
       (mod_dmul _ _) (mod_ndmul _ _) (mod_ndmul _ _) (mod_dmul _ _) rfl).symm
-  · simp only [bv, ite_true, ifN_one, nat_mul]
+  · simp only [bv, ite_true, ifN_one, CFSG.r_mul]
     rw [invE, hx, hA, hB]
     exact (nrm_eq _ _ _ _ _ _ _ _ _ _ (mod_dmul _ _) (mod_ndmul _ _) (mod_ndmul _ _) (mod_dmul _ _)
       (mod_dmul _ _) (mod_ndmul _ _) (mod_ndmul _ _) (mod_dmul _ _) rfl).symm
@@ -214,7 +210,7 @@ theorem validK_codeE (x : E) : validK (codeE x) = validE x := by
       (Nat.add (Nat.mul x.b0.val x.b3.val) (Nat.mul 4 (Nat.mul x.b1.val x.b2.val)))) 5 =
       (detA x * detB x).val := by
     rw [Fin.val_mul, detA, detB, ← val_det, ← val_det]
-    simp only [nat_mod, nat_mul, nat_add]
+    simp only [CFSG.nmod_eq, CFSG.r_mul, CFSG.r_add]
     rw [Nat.mul_mod]
   rw [hdet, beq_one5' (detA x * detB x), beq_one5 x.a0, beq_zero5 x.a0, beq_one5 x.a1, rec_or]
   simp only [andB_eq, Bool.true_and]

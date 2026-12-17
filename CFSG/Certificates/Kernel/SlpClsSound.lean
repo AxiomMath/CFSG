@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SlpCls
 public import CFSG.Certificates.Kernel.SlpPcSound
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClassesCl
 public import CFSG.Certificates.Kernel.Fam.Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -37,84 +40,25 @@ structure ClsFacts {q d : ℕ} (MA MB : Mat q d) (p k t rx : ℕ) (sg tb cb : Li
       {Y | ∃ z ∈ ent.flatMap (·.2.2), Y = R z}) ∧
     MB ∈ Submonoid.closure ({Y | ∃ s ∈ sg, Y = R s} ∪ {Y | ∃ z ∈ ent.flatMap (·.2.2), Y = R z})
 
-theorem slc_sB (y : ℕ) (k : ℕ → Bool) : sB y k = k y := by cases y <;> rfl
-
-theorem slc_strictN (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by cases y <;> rfl
-
-theorem slc_and {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem slc_not {a : Bool} : notB a = true ↔ a = false := by cases a <;> decide
-
-theorem slc_nthD {α : Type} (d : α) : ∀ (l : List α) (i : ℕ), nthD d l i = l.getD i d
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => by
-    rw [List.getD_cons_succ, ← slc_nthD d l i]
-    rfl
-
-theorem slc_tl (c : List ℕ) (j : ℕ) : (tl c).getD j 0 = c.getD (j + 1) 0 := by
-  cases c with
-  | nil => rfl
-  | cons a c => rw [List.getD_cons_succ]; rfl
-
-theorem slc_mapS {α : Type} (f : α → ℕ) : ∀ (l : List α) (k : List ℕ → Bool),
-    mapS f l k = k (l.map f)
-  | [], _ => rfl
-  | a :: l, k => by
-    have e : mapS f (a :: l) k = sB (f a) (fun x => mapS f l fun xs => k (x :: xs)) := rfl
-    rw [e]
-    simp only [slc_sB, slc_mapS f l, List.map_cons]
-
-theorem slc_revOnto : ∀ (l acc : List ℕ), revOnto l acc = l.reverse ++ acc
-  | [], _ => rfl
-  | x :: l, acc => by
-    have e : revOnto (x :: l) acc = revOnto l (x :: acc) := rfl
-    rw [e, slc_revOnto l]
-    simp
-
-theorem slc_lenN : ∀ l : List ℕ, lenN l = l.length
-  | [] => rfl
-  | _ :: l => by
-    have e : lenN (List.cons 0 l) = Nat.succ (lenN l) := rfl
-    rw [List.length_cons, ← slc_lenN l]
-    rfl
-
 theorem slc_zsE : ∀ es : List (ℕ × (List ℕ × List ℕ)), zsE es = es.flatMap (·.2.2)
   | [] => rfl
   | e :: es => by
     have h : zsE (e :: es) = revOnto (revOnto e.2.2 []) (zsE es) := rfl
-    rw [h, slc_revOnto, slc_revOnto, slc_zsE es]
+    rw [h, CFSG.KS.SlpPc.slj_revOnto, CFSG.KS.SlpPc.slj_revOnto, slc_zsE es]
     simp
 
 theorem slc_itN (cb : List ℕ) (i : ℕ) : ∀ k, itN cb k i = (fun j => cb.getD j 0)^[k] i
   | 0 => rfl
   | k + 1 => by
     have e : itN cb (k + 1) i = nthD 0 cb (itN cb k i) := rfl
-    rw [e, slc_nthD, slc_itN cb i k, Function.iterate_succ_apply']
-
-theorem slc_bitsN (x o m : ℕ) : bitsN x o m = x / 2 ^ o % 2 ^ m := by
-  have e : bitsN x o m = (x >>> o) &&& (1 <<< m - 1) := rfl
-  rw [e, Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+    rw [e, CFSG.KS.SlpPc.slw_nthD, slc_itN cb i k, Function.iterate_succ_apply']
 
 theorem slc_trL (w S X : ℕ) :
     ∀ n, trL w S n X = ∑ i ∈ Finset.range n, X / 2 ^ (S * i + w * i) % 2 ^ w
   | 0 => by rw [Finset.sum_range_zero]; rfl
   | n + 1 => by
     have e : trL w S (n + 1) X = trL w S n X + bitsN X (S * n + w * n) w := rfl
-    rw [e, slc_trL w S X n, Finset.sum_range_succ, slc_bitsN]
-
-theorem slc_getD_map {f : ℕ → ℕ} {l : List ℕ} {i : ℕ} (hi : i < l.length) (a b : ℕ) :
-    (l.map f).getD i a = f (l.getD i b) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ hi, List.getElem_map]
-
-theorem slc_getD_P {α : Type} {P : α → Prop} {d : α} (hd : P d) {l : List α}
-    (hl : ∀ x ∈ l, P x) (i : ℕ) : P (l.getD i d) := by
-  by_cases hi : i < l.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact hl _ (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact hd
+    rw [e, slc_trL w S X n, Finset.sum_range_succ, KC.GMSW.bitsN_eq]
 
 @[expose] def slcAll (P : ℕ → Prop) (bl : List (List ℕ)) (cur : List ℕ) : Prop :=
   (∀ b ∈ bl, ∀ x ∈ b, P x) ∧ ∀ x ∈ cur, P x
@@ -123,11 +67,11 @@ theorem slc_lk_P {P : ℕ → Prop} {ONE : ℕ} (h1 : P ONE) {bl : List (List �
     (h : slcAll P bl cur) (n r : ℕ) : P (lk ONE bl cur n r) := by
   unfold lk
   cases Nat.beq (Nat.shiftRight r 6) (Nat.shiftRight n 6)
-  · simp only [slc_nthD]
-    exact slc_getD_P h1 (slc_getD_P (P := fun b : List ℕ => ∀ x ∈ b, P x)
+  · simp only [CFSG.KS.SlpPc.slw_nthD]
+    exact CFSG.KS.SlpPc.slj_getD_P h1 (CFSG.KS.SlpPc.slj_getD_P (P := fun b : List ℕ => ∀ x ∈ b, P x)
       (fun x hx => absurd hx List.not_mem_nil) h.1 _) _
-  · simp only [slc_nthD]
-    exact slc_getD_P h1 h.2 _
+  · simp only [CFSG.KS.SlpPc.slw_nthD]
+    exact CFSG.KS.SlpPc.slj_getD_P h1 h.2 _
 
 @[expose] def slcZ (ONE : ℕ) (bl : List (List ℕ)) (cur : List ℕ) (n : ℕ) : Prop :=
   0 < n ∧ bl.length = n / 64 ∧ cur.length = n % 64 ∧ (n < 64 → cur.getD (n - 1) ONE = ONE) ∧
@@ -146,13 +90,13 @@ theorem slc_lk0 {ONE : ℕ} {bl : List (List ℕ)} {cur : List ℕ} {n : ℕ} (h
   · have hz : n / 64 = 0 := Nat.div_eq_of_lt hn
     rw [hz, Nat.beq_refl]
     change nthD ONE cur (Nat.sub (Nat.sub n 1) 0) = ONE
-    rw [slc_nthD, Nat.sub_eq, Nat.sub_eq, Nat.sub_zero]
+    rw [CFSG.KS.SlpPc.slw_nthD, Nat.sub_eq, Nat.sub_eq, Nat.sub_zero]
     exact h1 hn
   · have hz : Nat.beq 0 (n / 64) = false :=
       Bool.eq_false_iff.2 fun e => by have := Nat.eq_of_beq_eq_true e; omega
     rw [hz]
     change nthD ONE (nthD [] bl (Nat.sub (Nat.sub (n / 64) 0) 1)) (Nat.sub 63 (Nat.land 0 63)) = ONE
-    rw [slc_nthD, slc_nthD]
+    rw [CFSG.KS.SlpPc.slw_nthD, CFSG.KS.SlpPc.slw_nthD]
     have e3 : Nat.sub (Nat.sub (n / 64) 0) 1 = n / 64 - 1 := by simp
     have e4 : Nat.sub 63 (Nat.land 0 63) = 63 := rfl
     rw [e3, e4]
@@ -208,7 +152,7 @@ theorem slc_runP {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {Q : List (List ℕ) �
           Bool.rec (motive := fun _ => Bool) (runP mul ONE prg bl (List.cons x cur) (Nat.succ n) k)
             (runP mul ONE prg (List.cons (List.cons x cur) bl) List.nil (Nat.succ n) k)
             (Nat.beq (Nat.land (Nat.succ n) 63) 0)) := rfl
-    rw [e, slc_sB] at h
+    rw [e, KC.SlpPc.sB_eq] at h
     cases hb : Nat.beq (Nat.land (Nat.succ n) 63) 0
     · rw [hb] at h
       exact slc_runP hA hB prg _ _ _ k (hA bl cur n q hQ hb) h
@@ -236,19 +180,8 @@ theorem slc_wordGo {M : Type} [Monoid M] {mul : ℕ → ℕ → ℕ} {OM : ℕ �
       rfl
     obtain ⟨h1, h2⟩ := hm _ _ h (hR l)
     obtain ⟨h3, h4⟩ := slc_wordGo hm hR w _ h1
-    rw [e, slc_strictN]
+    rw [e, Ord.strictN_eqO]
     exact ⟨h3, by rw [h4, h2, List.map_cons, List.prod_cons, mul_assoc]⟩
-
-theorem slc_commOK {mul : ℕ → ℕ → ℕ} {R : ℕ → ℕ} {y : ℕ} : ∀ zs : List ℕ,
-    commOK mul R y zs = true → ∀ z ∈ zs, mul (R z) y = mul y (R z)
-  | [], _, z, hz => absurd hz List.not_mem_nil
-  | z :: zs, h, z', hz' => by
-    have e : commOK mul R y (z :: zs) =
-        andB (Nat.beq (mul (R z) y) (mul y (R z))) (commOK mul R y zs) := rfl
-    rw [e, slc_and] at h
-    rcases List.mem_cons.1 hz' with rfl | hz'
-    · exact Nat.eq_of_beq_eq_true h.1
-    · exact slc_commOK zs h.2 z' hz'
 
 theorem slc_entsOK {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {R : ℕ → ℕ} {sv : List ℕ} {X : ℕ} :
     ∀ es : List (ℕ × (List ℕ × List ℕ)), entsOK mul ONE R sv X es = true → ∀ e ∈ es,
@@ -260,7 +193,7 @@ theorem slc_entsOK {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {R : ℕ → ℕ} {sv
         fun y => sB (R e.1) fun H => andB (Nat.beq (mul X H) (mul H y)) (commOK mul R y e.2.2))
         (entsOK mul ONE R sv X es) := rfl
     rw [eq] at h
-    simp only [slc_sB, slc_and] at h
+    simp only [KC.SlpPc.sB_eq, KC.LQT.P.andB_iff] at h
     rcases List.mem_cons.1 he' with rfl | he'
     · exact ⟨Nat.eq_of_beq_eq_true h.1.1, h.1.2⟩
     · exact slc_entsOK es h.2 e' he'
@@ -273,14 +206,14 @@ theorem slc_rowOK {mul : ℕ → ℕ → ℕ} {n : ℕ} {tv : List ℕ} {t : ℕ
     have e : rowOK mul n tv t (g :: sv) c = andB (Nat.blt (nthD 0 c 0) n)
         (andB (Nat.beq (mul t g) (nthD 0 tv (nthD 0 c 0))) (rowOK mul n tv t sv (tl c))) := rfl
     rw [e] at h
-    simp only [slc_and, slc_nthD, Nat.blt_eq] at h
+    simp only [KC.LQT.P.andB_iff, CFSG.KS.SlpPc.slw_nthD, Nat.blt_eq] at h
     cases j with
     | zero =>
       simp only [List.getD_cons_zero]
       exact ⟨h.1, Nat.eq_of_beq_eq_true h.2.1⟩
     | succ j =>
       obtain ⟨h1, h2⟩ := slc_rowOK sv (tl c) h.2.2 j (by simpa using hj)
-      rw [slc_tl] at h1 h2
+      rw [CFSG.KS.SlpPc.slw_tl] at h1 h2
       rw [List.getD_cons_succ]
       exact ⟨h1, h2⟩
 
@@ -296,7 +229,7 @@ theorem slc_tabOK {mul : ℕ → ℕ → ℕ} {p k n : ℕ} {tv sv : List ℕ} {
           (andB (Nat.beq (pw1 mul t (Nat.sub p 1)) (nthD 0 tv (nthD 0 cb i)))
             (andB (Nat.beq (itN cb k i) 0) (tabOK mul p k n tv sv cl cb l (Nat.succ i))))) := rfl
     rw [e] at h
-    simp only [slc_and, slc_nthD, Nat.blt_eq, Nat.sub_eq] at h
+    simp only [KC.LQT.P.andB_iff, CFSG.KS.SlpPc.slw_nthD, Nat.blt_eq, Nat.sub_eq] at h
     obtain ⟨h1, h2, h3, h4, h5⟩ := h
     cases m with
     | zero =>
@@ -358,7 +291,7 @@ theorem clsL_sound {q w S d T L H CM RM ONE LV HV A B p k t : ℕ}
     ∃ R, ClsFacts (ordMat q d w S A) (ordMat q d w S B) p k t rx sg tb cb ent R := by
   have hS : S = d * w := by
     unfold constsOK at hc
-    rw [slc_and, slc_and] at hc
+    rw [KC.LQT.P.andB_iff, KC.LQT.P.andB_iff] at hc
     exact Nat.eq_of_beq_eq_true hc.2.1
   have hq1 : Fact (1 < q) := ⟨hq⟩
   have hone := one_sound hc
@@ -391,7 +324,7 @@ theorem clsL_sound {q w S d T L H CM RM ONE LV HV A B p k t : ℕ}
         · exact ⟨hB, Submonoid.subset_closure (Set.mem_insert_of_mem _ rfl)⟩
         · exact ⟨hA, Submonoid.subset_closure (Set.mem_insert _ _)⟩
         · exact hP1⟩, hZ0⟩ h
-  simp only [slc_sB, slc_mapS, slc_and, slc_not, slc_nthD, slc_lenN, slc_revOnto, slc_zsE,
+  simp only [KC.SlpPc.sB_eq, CFSG.KS.SlpPc.slj_mapS, KC.LQT.P.andB_iff, SlpPc.slw_not, CFSG.KS.SlpPc.slw_nthD, CFSG.KS.SlpPc.slj_lenN, CFSG.KS.SlpPc.slj_revOnto, slc_zsE,
     List.length_map, Nat.sub_eq] at hk
   obtain ⟨hne, hpw, htr, ht0, htab, hent, hlp⟩ := hk
   have hPl : ∀ r, P (lk ONE bl cur n r) := fun r => slc_lk_P hP1 hall n r
@@ -464,7 +397,7 @@ theorem clsL_sound {q w S d T L H CM RM ONE LV HV A B p k t : ℕ}
         ordMat q d w S (nthD ONE (sg.map (lk ONE bl cur n)) l) =
           ordMat q d w S (lk ONE bl cur n (sg.getD l 0)) := by
       intro l
-      rw [slc_nthD]
+      rw [CFSG.KS.SlpPc.slw_nthD]
       by_cases hl : l < sg.length
       · rw [slc_getD_map hl ONE 0]
         exact ⟨(hPl _).1, rfl⟩
@@ -483,7 +416,7 @@ theorem clsL_sound {q w S d T L H CM RM ONE LV HV A B p k t : ℕ}
     refine ⟨?_, fun z hz => ?_⟩
     · rw [← hwM, ← (hmulC _ _ (hPl _).1 (hPl _).1).2, ← (hmulC _ _ (hPl _).1 hyC).2, h1]
     · rw [← hwM, ← (hmulC _ _ (hPl _).1 hyC).2, ← (hmulC _ _ hyC (hPl _).1).2,
-        slc_commOK _ h2 z hz]
+        CFSG.KS.SlpPc.slj_commOK _ h2 z hz]
   ·
     let P2 : ℕ → Prop := fun x => Canon q d w x ∧ ordMat q d w S x ∈ Submonoid.closure
       ({Y | ∃ s ∈ sg, Y = ordMat q d w S (lk ONE bl cur n s)} ∪
@@ -511,7 +444,7 @@ theorem clsL_sound {q w S d T L H CM RM ONE LV HV A B p k t : ℕ}
           · exact hQ.2 x hx
         · exact hQ.1 b hb x hx, fun x hx => absurd hx List.not_mem_nil⟩)
       lp [] _ _ _ hinit hlp
-    simp only [slc_and] at hk'
+    simp only [KC.LQT.P.andB_iff] at hk'
     obtain ⟨ha, hb⟩ := hk'
     have eA : lk ONE bl' cur' n' (ab.getD 0 0) = A := Nat.eq_of_beq_eq_true ha
     have eB : lk ONE bl' cur' n' (ab.getD 1 0) = B := Nat.eq_of_beq_eq_true hb
@@ -533,14 +466,6 @@ theorem inv_mem_mclosure {X : Set G} {g : G} (hg : g ∈ Submonoid.closure X) :
     rw [← pow_succ', Nat.sub_add_cancel hn, pow_orderOf_eq_one]
   rw [e]
   exact Submonoid.pow_mem _ hg _
-
-theorem mem_mclosure_of_mem_closure {X : Set G} {g : G} (hg : g ∈ Subgroup.closure X) :
-    g ∈ Submonoid.closure X := by
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact Submonoid.subset_closure hx
-  | one => exact Submonoid.one_mem _
-  | mul x y _ _ hx hy => exact Submonoid.mul_mem _ hx hy
-  | inv x _ hx => exact inv_mem_mclosure hx
 
 theorem generating_of_clsFacts {q d : ℕ} (ρ : G →* Mat q d) (hρ : Function.Injective ρ) {p : ℕ}
     (hp : p.Prime) (a b : G) (hab : Subgroup.closure ({a, b} : Set G) = ⊤) {k t rx : ℕ}
@@ -594,7 +519,7 @@ theorem generating_of_clsFacts {q d : ℕ} (ρ : G →* Mat q d) (hρ : Function
   have hpg : IsPGroup p S₀ := by
     intro g
     refine ⟨k, Subtype.ext ?_⟩
-    obtain ⟨c, hc, e⟩ := hstep _ (mem_mclosure_of_mem_closure g.2) 0 hF.tpos
+    obtain ⟨c, hc, e⟩ := hstep _ (mem_submonoid_of_finite g.2) 0 hF.tpos
     rw [hT0, one_mul] at e
     rw [Subgroup.coe_pow, e, hexp c hc, Subgroup.coe_one]
   have hW : ∀ w : List ℕ, ρ ((w.map fun l => rr (sg.getD l 0)).prod) = wM R sg w ∧

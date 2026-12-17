@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S14SMELocal
 public import CFSG.LargeExtraspecial.S14C12SmGraph
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,30 +17,20 @@ open Subgroup CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem conj_pow_inv (c x : G) (n : ℕ) : (c⁻¹ * x * c) ^ n = c⁻¹ * x ^ n * c := by
-  have h := conj_pow (a := c⁻¹) (b := x) (i := n)
-  rwa [inv_inv] at h
-
-theorem orderOf_conj_inv (c x : G) : orderOf (c⁻¹ * x * c) = orderOf x := by
-  rw [show c⁻¹ * x * c = MulAut.conj c⁻¹ x by rw [MulAut.conj_apply, inv_inv],
-    MulEquiv.orderOf_eq]
-
-theorem conj_conj_inv (c z : G) : c⁻¹ * (c * z * c⁻¹) * c = z := by group
-
 theorem mem_M_conj_iff (S : Setting G) (g x : G) :
     g⁻¹ * x * g ∈ S.M ↔ Commute x (g * S.z * g⁻¹) := by
   rw [mem_centralizer_singleton_iff, ← SmithGraph.commute_conj_iff g x (g * S.z * g⁻¹),
-    conj_conj_inv]
+    conj_cancel_left]
 
 theorem mem_Qa_of_isConj_mul (h34a : SmithE34a) [Finite G] [IsSimpleGroup G] (S : Setting G)
     (hw : S.width = 10) (hU : Nonempty (Mbar0 S ≃* timmesfeldPSU 6)) {g x : G}
     (hx : IsConj S.z x) (hxa : Commute x (g * S.z * g⁻¹))
     (hxa' : IsConj S.z (x * (g * S.z * g⁻¹))) : g⁻¹ * x * g ∈ S.QG := by
   by_contra hQ
-  apply h34a G S hw hU _ (SmithGraph.isConj_conj hx g) ((mem_M_conj_iff S g x).mpr hxa) hQ
+  apply h34a G S hw hU _ (starHom_isConj_conj hx g) ((mem_M_conj_iff S g x).mpr hxa) hQ
   have h : g⁻¹ * x * g * S.z = g⁻¹ * (x * (g * S.z * g⁻¹)) * g := by group
   rw [h]
-  exact SmithGraph.isConj_conj hxa' g
+  exact starHom_isConj_conj hxa' g
 
 theorem mem_Qa_symm [Finite G] (S : Setting G) {g k : G} (hQ : g⁻¹ * (k * S.z * k⁻¹) * g ∈ S.QG)
     (hne : k * S.z * k⁻¹ ≠ g * S.z * g⁻¹) : k⁻¹ * (g * S.z * g⁻¹) * k ∈ S.QG := by
@@ -49,7 +40,7 @@ theorem mem_Qa_symm [Finite G] (S : Setting G) {g k : G} (hQ : g⁻¹ * (k * S.z
     apply hne
     calc k * S.z * k⁻¹ = g * (g⁻¹ * (k * S.z * k⁻¹) * g) * g⁻¹ := by group
       _ = g * S.z * g⁻¹ := by rw [h]
-  have h := (mem_Qa_iff S _ _).mp (S.z_mem_Qa_of_mem_QG hgt hQ hne')
+  have h := (Quasithin.H13.AS91.mem_Qa_iff_conj S _ _).mp (S.z_mem_Qa_of_mem_QG hgt hQ hne')
   have he : (g⁻¹ * k)⁻¹ * S.z * (g⁻¹ * k) = k⁻¹ * (g * S.z * g⁻¹) * k := by group
   rwa [he] at h
 
@@ -113,8 +104,8 @@ theorem pow_four_of_mem_Qa (h34a : SmithE34a) [Finite G] [IsSimpleGroup G] (S : 
   have hc : (k⁻¹ * a * k * (k⁻¹ * y * k)) ^ 4 = 1 := by
     by_cases hyQ : k⁻¹ * y * k ∈ S.QG
     · exact S.pow_four_eq_one (S.QG.mul_mem haQ hyQ)
-    · have hai := inv_eq_of_isConj S (SmithGraph.isConj_conj ha k)
-      have hyi := inv_eq_of_isConj S (SmithGraph.isConj_conj hy k)
+    · have hai := inv_eq_of_isConj S (starHom_isConj_conj ha k)
+      have hyi := inv_eq_of_isConj S (starHom_isConj_conj hy k)
       set a' := k⁻¹ * a * k
       set y' := k⁻¹ * y * k
       have hsq : ((y' * a') ^ 2) ^ 2 = 1 := by
@@ -122,7 +113,7 @@ theorem pow_four_of_mem_Qa (h34a : SmithE34a) [Finite G] [IsSimpleGroup G] (S : 
           rw [hai, hyi, sq]
           simp only [mul_assoc]
         rw [he]
-        exact sq_eq_one_of_mem_commutator h34a S hw hU (SmithGraph.isConj_conj hy k) hyM hyQ
+        exact sq_eq_one_of_mem_commutator h34a S hw hU (starHom_isConj_conj hy k) hyM hyQ
           (commutator_mem S y' haQ)
       have h4 : (y' * a') ^ 4 = 1 := by rw [← hsq, ← pow_mul]
       have hconj : a' * y' = a' * (y' * a') * a'⁻¹ := by group

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKC7
 public import CFSG.Quasithin.Vol2.Ch11G2Q8AutV
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -130,7 +131,7 @@ theorem perfCentFacts [Finite K] [Finite (MulAut W)] (hW : ∀ w : W, w ^ 2 = 1)
     have hσ : ∀ a : K, σ a = a := by
       intro a
       have h1 := hσx _ ((gmapG g (stdF K 2)).smul_mem a hx₀)
-      rw [frobQ_smul, G2Q8.g2Act_smul, smul_comm, hσx _ hx₀] at h1
+      rw [frobQ_smul, JonesParshall.g2Act_smul, smul_comm, hσx _ hx₀] at h1
       exact smul_left_injective K (g2Act_eu_ne_zero g) h1
     have hfrob : ∀ x, frobQ (σ : K →+* K) x = x := fun x => by
       funext j
@@ -156,12 +157,12 @@ theorem perfCentFacts [Finite K] [Finite (MulAut W)] (hW : ∀ w : W, w ^ 2 = 1)
         (∀ w, f (k w) = c • g2Act γ (f w)) → ∀ w, f (k⁻¹ w) = c⁻¹ • g2Act γ⁻¹ (f w) := by
       intro k c γ hc h w
       rw [show f w = c • g2Act γ (f (k⁻¹ w)) by rw [← h, MulAut.apply_inv_self],
-        G2Q8.g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ hc, one_smul]
+        JonesParshall.g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ hc, one_smul]
     refine ⟨γ₁ * γ₂ * γ₁⁻¹ * γ₂⁻¹, fun w => ?_⟩
     change f ((k₁ * k₂ * k₁⁻¹ * k₂⁻¹) w) = _
     simp only [MulAut.mul_apply]
     rw [h₁, h₂, hinv hc₁ h₁, hinv hc₂ h₂]
-    simp only [G2Q8.g2Act_smul, smul_smul, g2Act_mul_apply]
+    simp only [JonesParshall.g2Act_smul, smul_smul, g2Act_mul_apply]
     rw [show c₁ * (c₂ * (c₁⁻¹ * c₂⁻¹)) = 1 by field_simp, one_smul]
   have hLP : L ≤ P := by
     intro k hk
@@ -201,7 +202,7 @@ theorem factLineG2_holds : FactLineG2 := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU := eq_U2_of_isFlagWG hW hf hc0 hc1 hg (by rw [hK]; exact hU₂)

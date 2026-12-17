@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Data.Kernel.U38ProjGen
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_4
 
 public section
 
@@ -9,17 +12,7 @@ namespace CFSG.KC.U38PG
 open CFSG.KC.Loop CFSG.AGLEmbedding.ChevOuter CFSG.AGLEmbedding.ChevOuter.U38
 open scoped Matrix
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem nIf_lt {c : Bool} {t e n : Nat} (ht : t < n) (he : e < n) :
-    Bool.rec (motive := fun _ => Nat) e t c < n := by
-  cases c
-  · exact he
-  · exact ht
-
-theorem shl_eq (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
 
 theorem lor_shl {x i : Nat} (hx : x < 2 ^ i) (a : Nat) :
     Nat.lor x (Nat.shiftLeft a i) = x + a * 2 ^ i := by
@@ -40,7 +33,7 @@ theorem g6_lt (X i : Nat) : g6 X i < 64 := by
 
 theorem gm_lt (a b : Nat) : gm a b < 64 := by
   unfold gm
-  exact nIf_lt (by norm_num) (nIf_lt (by norm_num) (g6_lt _ _))
+  exact holderSev_nIf_lt (by norm_num) (holderSev_nIf_lt (by norm_num) (g6_lt _ _))
 
 theorem gm_spec_fin : ∀ a b : Fin 64,
     GF64.ofNat' (gm a.val b.val) = GF64.ofNat' a.val * GF64.ofNat' b.val := by
@@ -53,9 +46,6 @@ theorem gm_spec {a b : Nat} (ha : a < 64) (hb : b < 64) :
 theorem xor_spec_fin : ∀ a b : Fin 64,
     a.val ^^^ b.val < 64 ∧ GF64.ofNat' (a.val ^^^ b.val) = GF64.ofNat' a.val + GF64.ofNat' b.val := by
   decide +kernel
-
-theorem xor_lt {a b : Nat} (ha : a < 64) (hb : b < 64) : Nat.xor a b < 64 :=
-  (xor_spec_fin ⟨a, ha⟩ ⟨b, hb⟩).1
 
 theorem xor_spec {a b : Nat} (ha : a < 64) (hb : b < 64) :
     GF64.ofNat' (Nat.xor a b) = GF64.ofNat' a + GF64.ofNat' b :=
@@ -81,14 +71,14 @@ theorem flags_spec_fin : ∀ a : Fin 64, a.val ≠ 0 →
   decide +kernel
 
 theorem dot3_lt (a0 a1 a2 b0 b1 b2 : Nat) : dot3 a0 a1 a2 b0 b1 b2 < 64 :=
-  xor_lt (gm_lt _ _) (xor_lt (gm_lt _ _) (gm_lt _ _))
+  xor_lt64 (gm_lt _ _) (xor_lt64 (gm_lt _ _) (gm_lt _ _))
 
 theorem dot3_spec {a0 a1 a2 b0 b1 b2 : Nat} (h0 : a0 < 64) (h1 : a1 < 64) (h2 : a2 < 64)
     (k0 : b0 < 64) (k1 : b1 < 64) (k2 : b2 < 64) :
     GF64.ofNat' (dot3 a0 a1 a2 b0 b1 b2) = GF64.ofNat' a0 * GF64.ofNat' b0 +
       GF64.ofNat' a1 * GF64.ofNat' b1 + GF64.ofNat' a2 * GF64.ofNat' b2 := by
   unfold dot3
-  rw [xor_spec (gm_lt _ _) (xor_lt (gm_lt _ _) (gm_lt _ _)), xor_spec (gm_lt _ _) (gm_lt _ _),
+  rw [xor_spec (gm_lt _ _) (xor_lt64 (gm_lt _ _) (gm_lt _ _)), xor_spec (gm_lt _ _) (gm_lt _ _),
     gm_spec h0 k0, gm_spec h1 k1, gm_spec h2 k2, add_assoc]
 
 @[expose] noncomputable def decV (v : Nat) : RowVec :=
@@ -120,7 +110,7 @@ theorem g6_pack3 {x y z : Nat} (hx : x < 64) (hy : y < 64) (hz : z < 64) :
 
 theorem decV_vmP (v m : Nat) : decV (vmP v m) = Matrix.vecMul (decV v) (decP m) := by
   unfold vmP
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   obtain ⟨e0, e1, e2⟩ := g6_pack3 (dot3_lt (g6 v 0) (g6 v 1) (g6 v 2) (g6 m 0) (g6 m 3) (g6 m 6))
     (dot3_lt (g6 v 0) (g6 v 1) (g6 v 2) (g6 m 1) (g6 m 4) (g6 m 7))
     (dot3_lt (g6 v 0) (g6 v 1) (g6 v 2) (g6 m 2) (g6 m 5) (g6 m 8))

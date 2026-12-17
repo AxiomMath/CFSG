@@ -1,11 +1,13 @@
 
 module
 
-public import Certificates.Certificate9726Base
 
 public import CFSG.Sporadic.Bridge.BTcData
 public import CFSG.Monster.B.Pinned.Primes.FiveWords
 import Certificates.Kernel.BabyMonster.TcFive.Glue
+public import CFSG.Monster.B.Max2.Pinned
+public import Certificates.Certificate3103
+public import Certificates.Data.CFSGNative.MonsterB.DyadicFile
 
 public section
 

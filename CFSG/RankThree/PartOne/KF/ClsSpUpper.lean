@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KF.FlagSplit
 public import CFSG.LieType.BorelTits.Symplectic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LieType.Classical.SteinbergBLSymplectic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,12 +18,6 @@ open CFSG.Assembly.RankThreeEven (localRank)
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] in
-theorem eq_one_of_sq_eq_one_charTwo {c : K} (h : c ^ 2 = 1) : c = 1 := by
-  have hK2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hsq : (c - 1) ^ 2 = 0 := by linear_combination h + (1 - c) * hK2
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 hsq)
-
-omit [Finite K] in
 theorem statedScalars_subgroupOf_statedSp_eq_bot {n : ℕ} (hn : 1 ≤ n) :
     (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) = ⊥ := by
   rw [eq_bot_iff]
@@ -31,7 +27,7 @@ theorem statedScalars_subgroupOf_statedSp_eq_bot {n : ℕ} (hn : 1 ≤ n) :
     rw [hc]
     exact x.2
   have hc1 : c = 1 := by
-    have := eq_one_of_sq_eq_one_charTwo (c := (c : K))
+    have := eq_one_of_sq_eq_one (x := (c : K))
       (by rw [← Units.val_pow_eq_pow_val, (CFSG.LieType.Classical.scalar_mem_statedSp_iff hn c).1
         hcS, Units.val_one])
     exact Units.ext this
@@ -52,12 +48,6 @@ theorem localRank_statedProj_eq {n : ℕ} (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime
     localRank p (StatedProj (StatedSp n K)) = localRank p ↥(StatedSp n K) :=
   (CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv (spEquivProj hn) hp).symm
 
-omit [Finite K] in
-theorem natCast_ne_zero_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : K) ≠ 0 := by
-  intro h
-  have := (CharP.cast_eq_zero_iff K 2 p).1 h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 this).symm
-
 theorem exists_flag_of_two_le_localRank_statedSp {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {d : ℕ} (hd : 0 < d) (hdiv : ∀ i : ℕ, 0 < i → i < d → ¬ p ∣ Nat.card K ^ i - 1)
     (hrk : 2 ≤ localRank p ↥(StatedSp n K)) :
@@ -70,7 +60,7 @@ theorem exists_flag_of_two_le_localRank_statedSp {n p : ℕ} (hp : p.Prime) (hp2
     CFSG.elemPow_eq_one_of_isElementaryAbelian g hg
   obtain ⟨a, ha1, ha2, hcard⟩ := card_le_of_normalizes (spForm n K) (natRep (StatedSp n K))
     (isIsometric_natRep_statedSp n K) (natRep_injective _) hp hp2
-    (natCast_ne_zero_of_ne_two hp hp2) hd hdiv hU2 hU0 hEU hcomm hexp
+    (natCast_ne_zero_of_odd hp hp2) hd hdiv hU2 hU0 hEU hcomm hexp
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin,
     show n + n = 2 * n by omega] at ha2 hcard
   rw [hEc, ← pow_add] at hcard
@@ -87,20 +77,6 @@ theorem localRank_statedSp_two_le_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       simpa using h1) hlt
   omega
 
-theorem not_dvd_sq_sub_one {p q : ℕ} (hp : p.Prime) (hq : 1 ≤ q) (h1 : ¬ p ∣ q - 1)
-    (h2 : ¬ p ∣ q + 1) : ¬ p ∣ q ^ 2 - 1 := by
-  intro h
-  have e : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    obtain ⟨k, rfl⟩ : ∃ k, q = k + 1 := ⟨q - 1, by omega⟩
-    simp only [Nat.add_sub_cancel]
-    rw [show (k + 1) ^ 2 - 1 = k * (k + 2) by
-      have : (k + 1) ^ 2 = k * (k + 2) + 1 := by ring
-      omega]
-  rw [e] at h
-  rcases (Nat.Prime.dvd_mul hp).1 h with h' | h'
-  · exact h1 h'
-  · exact h2 h'
-
 theorem localRank_statedSp_three_le_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h1 : ¬ p ∣ Nat.card K - 1) (h2 : ¬ p ∣ Nat.card K + 1) :
     localRank p ↥(StatedSp 3 K) ≤ 1 := by
@@ -112,7 +88,7 @@ theorem localRank_statedSp_three_le_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (fun i hi hid => by
       obtain rfl | rfl : i = 1 ∨ i = 2 := by omega
       · simpa using h1
-      · exact not_dvd_sq_sub_one hp hq h1 h2) hlt
+      · exact CFSG.not_dvd_sq_sub_one hp hq h1 h2) hlt
   omega
 
 theorem localRank_statedSp_four_five_le_one (hK : Nat.card K = 2) :

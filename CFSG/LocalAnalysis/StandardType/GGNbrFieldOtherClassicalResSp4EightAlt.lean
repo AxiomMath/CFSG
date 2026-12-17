@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUElt
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -148,24 +149,6 @@ theorem eq_of_forall_conj_Sp4Eight {σ τ : Perm (Fin 6)}
   calc σ = τ * (τ⁻¹ * σ) := by group
     _ = τ := by rw [hc, mul_one]
 
-theorem conjNormal_injective_Sp4Eight :
-    Function.Injective
-      (MulAut.conjNormal : Perm (Fin 6) →* MulAut (alternatingGroup (Fin 6))) := by
-  intro σ τ hστ
-  refine eq_of_forall_conj_Sp4Eight fun a ha => ?_
-  have h := congrArg (fun φ : MulAut (alternatingGroup (Fin 6)) =>
-    ((φ ⟨a, ha⟩ : alternatingGroup (Fin 6)) : Perm (Fin 6))) hστ
-  simpa only [MulAut.conjNormal_apply] using h
-
-theorem mem_alternatingGroup_of_pow_three_Sp4Eight {x : Perm (Fin 6)} (hx : x ^ 3 = 1) :
-    x ∈ alternatingGroup (Fin 6) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  have h : sign x ^ 3 = 1 := by rw [← map_pow, hx, map_one]
-  rcases Int.units_eq_one_or (sign x) with h1 | h1
-  · exact h1
-  · rw [h1] at h
-    exact absurd h (by decide)
-
 section Ext
 
 variable {L' : Type} [Group L'] {ψ : L' →* alternatingGroup (Fin 6)}
@@ -220,19 +203,19 @@ theorem ggTorusNoLineTwoKX_alt_Sp4Eight :
     intro σ hσ
     obtain ⟨a, ha⟩ := (hmemE σ).mp hσ
     have ha3 : a ^ 3 = 1 := Subtype.ext (hA.2 _ a.2)
-    apply conjNormal_injective_Sp4Eight
+    apply HardMathSupport.Meierfrankenfeld.AGL81.I542.conjNormal_injective_alt6
     rw [map_pow, ← ha, ← map_pow, ha3, map_one, map_one]
   have hEcomm : ∀ σ ∈ E, ∀ τ ∈ E, σ * τ = τ * σ := by
     intro σ hσ τ hτ
     obtain ⟨a, ha⟩ := (hmemE σ).mp hσ
     obtain ⟨b, hb⟩ := (hmemE τ).mp hτ
     have hab : a * b = b * a := Subtype.ext (TableB.IsElemAbelian.comm hA a.2 b.2)
-    apply conjNormal_injective_Sp4Eight
+    apply HardMathSupport.Meierfrankenfeld.AGL81.I542.conjNormal_injective_alt6
     rw [map_mul, map_mul, ← ha, ← hb, ← map_mul, ← map_mul, hab]
   have hcardE : Nat.card E = Nat.card A := by
     have hbij : Function.Bijective
         (fun σ : E => (⟨MulAut.conjNormal (σ : Perm (Fin 6)), σ.2⟩ : Ind.range)) := by
-      refine ⟨fun σ τ h => Subtype.ext (conjNormal_injective_Sp4Eight
+      refine ⟨fun σ τ h => Subtype.ext (HardMathSupport.Meierfrankenfeld.AGL81.I542.conjNormal_injective_alt6
         (congrArg Subtype.val h)), fun φ => ?_⟩
       obtain ⟨a, ha⟩ := φ.2
       obtain ⟨σ, hσ⟩ := hIndI a
@@ -242,7 +225,7 @@ theorem ggTorusNoLineTwoKX_alt_Sp4Eight :
     rw [Nat.card_congr (Equiv.ofBijective _ hbij)]
     exact Nat.card_congr (MonoidHom.ofInjective hIndinj).toEquiv.symm
   have hEA : ∀ σ ∈ E, σ ∈ alternatingGroup (Fin 6) := fun σ hσ =>
-    mem_alternatingGroup_of_pow_three_Sp4Eight (hE3 σ hσ)
+    perm_mem_alternatingGroup_of_pow_three (hE3 σ hσ)
   obtain ⟨g, hg⟩ := exists_conj_eZero_Sp4Eight hE3 (by rw [hcardE]; exact h9)
   set w : Perm (Fin 6) := g * sigmaSp4Eight * g⁻¹ with hwdef
   have hwA : w ∈ alternatingGroup (Fin 6) :=

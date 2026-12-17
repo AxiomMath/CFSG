@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.II4Pack
 public import CFSG.GH74.GLS.Bg.Pu5.II4PackMat
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,28 +12,6 @@ namespace CFSG.GH74.GLS.Bg.Pu5
 open Subgroup Matrix CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK.Lifted
 open CFSG.Semidihedral.MatrixCoverData (slConjugation)
 open CFSG.GH74.GLS.Stage1.Thm2.Recip (innOf)
-
-theorem ii4_two_ne_zero_of_odd_card {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : ringChar F = 2 :=
-    CharP.ringChar_of_prime_eq_zero Nat.prime_two (by exact_mod_cast h2)
-  have h0 := FiniteField.even_card_iff_char_two.1 hchar
-  rw [← Nat.card_eq_fintype_card] at h0
-  exact (Nat.not_even_iff_odd.2 hodd) (Nat.even_iff.2 h0)
-
-theorem ii4_mem_center_equiv_iff {G H : Type} [Group G] [Group H] (e : G ≃* H) {c : G} :
-    e c ∈ Subgroup.center H ↔ c ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e g)
-  · intro h g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, h g']
 
 theorem ii4_43a (h2A7 : II4_2A7) {Q : Type} [Group Q] [Finite Q] (hO : HatOK Q)
     (φ : MulAut Q) (hφ2 : φ * φ = 1) (hφin : φ ∉ innOf Q) (hφf : ¬ IsFAutomorphism Q φ) :
@@ -50,9 +30,9 @@ theorem ii4_43a (h2A7 : II4_2A7) {Q : Type} [Group Q] [Finite Q] (hO : HatOK Q)
       rw [← hG]
       show (MulAut.congr e φ) (e c) = e c
       simp [MulAut.congr_apply, hφc]
-    obtain ⟨s, hs⟩ := ii4_inner_of_slConjugation_fix (ii4_two_ne_zero_of_odd_card hodd) G
-      (by rw [← hG]; exact hα2) (e c) (fun h => hcz ((ii4_mem_center_equiv_iff e).1 h))
-      (by rw [← map_mul]; exact (ii4_mem_center_equiv_iff e).2 hcc) hfix
+    obtain ⟨s, hs⟩ := ii4_inner_of_slConjugation_fix (two_ne_zero_of_odd_card' hodd) G
+      (by rw [← hG]; exact hα2) (e c) (fun h => hcz ((mem_center_mulEquiv e).1 h))
+      (by rw [← map_mul]; exact (mem_center_mulEquiv e).2 hcc) hfix
     apply hφin
     refine ⟨e.symm s, ?_⟩
     apply (MulAut.congr e).injective

@@ -32,9 +32,6 @@ theorem l27Check_sound {LP : List (Equiv.Perm (Fin 8))} (h : l27Check LP = true)
     · exact absurd hs h
     · exact h
 
-theorem l27_check_ok : l27Check (elemsT L27.QP) = true :=
-  Certificates.certificate4218
-
 @[expose] def listSubgroup8 (l : List (Equiv.Perm (Fin 8))) (hne : 0 < l.length)
     (hcl : ∀ x ∈ l, x⁻¹ ∈ l ∧ ∀ y ∈ l, x * y ∈ l) : Subgroup (Equiv.Perm (Fin 8)) where
   carrier := {x | x ∈ l}
@@ -67,7 +64,7 @@ theorem l27_table
     · exact L27.equiv_of_lieModel3 h
   have hQ := L27.QP_ok
   obtain ⟨hs_nd, hs_len, hs_cl, hz0, hz02, hz01, hz0c, hz0N, hs_norm⟩ :=
-    l27Check_sound l27_check_ok
+    l27Check_sound Certificates.certificate4218
   have : Finite K := Finite.of_equiv _ e0.symm.toEquiv
   let S0 := listSubgroup8 sList (by rw [hs_len]; norm_num)
     (fun x hx => ⟨(hs_cl x hx).2.1, (hs_cl x hx).2.2⟩)

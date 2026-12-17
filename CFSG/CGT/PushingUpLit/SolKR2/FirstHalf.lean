@@ -3,22 +3,17 @@ module
 public import CFSG.CGT.PushingUpLit.SolKR2.FirstHalfB
 public import CFSG.CGT.PushingUpLit.SolKR2.FirstCore
 public import CFSG.CGT.PushingUpLit.SolKR2.Lines
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKR2
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.RankThree.GF2n.Tim78
-open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_eq_self_iff isTI_conjSubgroup)
+open CFSG.RankThree.GF2n (conjSubgroup_mul isTI_conjSubgroup)
 open CFSG.RankThree.PartTwo (omegaOneSub omegaOneSub_le)
 
 variable {G : Type} [Group G]
-
-theorem conj_mul_of_mul_self {x : G} (hx : x * x = 1) (p q : G) :
-    x * (p * q) * x = (x * p * x) * (x * q * x) := by
-  calc x * (p * q) * x = x * p * 1 * q * x := by group
-    _ = x * p * (x * x) * q * x := by rw [hx]
-    _ = (x * p * x) * (x * q * x) := by group
 
 theorem commute_of_mul_B₀ {B₀ : Subgroup G} (hB₀c : ∀ x ∈ B₀, ∀ y ∈ B₀, x * y = y * x)
     (hB₀2 : ∀ b ∈ B₀, b * b = 1) {a d u : G} (ha : a * a = 1) (hd : d * d = 1)
@@ -34,14 +29,14 @@ theorem commute_of_mul_B₀ {B₀ : Subgroup G} (hB₀c : ∀ x ∈ B₀, ∀ y 
   have e_a : a * u * a = ba * u := by rw [hba]; group
   have e_d : d * u * d = bd * u := by rw [hbd]; group
   have s1 : a * (d * u * d) * a = bd * (ba * u) := by
-    rw [e_d, conj_mul_of_mul_self ha, hab bd hdu, e_a]
+    rw [e_d, tconj_mul ha, hab bd hdu, e_a]
   have s2 : d * (a * (d * u * d) * a) * d = ba * u := by
-    rw [s1, conj_mul_of_mul_self hd, hdb bd hdu, conj_mul_of_mul_self hd, hdb ba hau, e_d]
+    rw [s1, tconj_mul hd, hdb bd hdu, tconj_mul hd, hdb ba hau, e_d]
     calc bd * (ba * (bd * u)) = (bd * ba * bd) * u := by group
       _ = (ba * (bd * bd)) * u := by rw [hB₀c bd hdu ba hau]; group
       _ = ba * u := by rw [hB₀2 bd hdu, mul_one]
   have s3 : a * (d * (a * (d * u * d) * a) * d) * a = u := by
-    rw [s2, conj_mul_of_mul_self ha, hab ba hau, e_a]
+    rw [s2, tconj_mul ha, hab ba hau, e_a]
     calc ba * (ba * u) = (ba * ba) * u := by group
       _ = u := by rw [hB₀2 ba hau, one_mul]
   have hz : (a * d * a * d) * u * (d * a * d * a) = u := by

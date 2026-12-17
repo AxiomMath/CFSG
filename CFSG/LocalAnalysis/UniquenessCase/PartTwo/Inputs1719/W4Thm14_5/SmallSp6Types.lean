@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Weights
+public import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -8,24 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 
 open CFSG.LieType.Universal.Symplectic CFSG.LieType.Universal.Symplectic.SpExtras CFSG.Open
   CFSG.ClassicalInvolution.Models.SymplecticPairs CFSG.Quasithin.SmithCurtis Module
-
-theorem injective_fin_three {α : Type*} {f : Fin 3 → α} (h01 : f 0 ≠ f 1) (h02 : f 0 ≠ f 2)
-    (h12 : f 1 ≠ f 2) : Function.Injective f := by
-  intro i j hij
-  fin_cases i <;> fin_cases j
-  all_goals first
-    | rfl
-    | exact absurd hij h01 | exact absurd hij.symm h01
-    | exact absurd hij h02 | exact absurd hij.symm h02
-    | exact absurd hij h12 | exact absurd hij.symm h12
-
-theorem injective_fin_two {α : Type*} {f : Fin 2 → α} (h01 : f 0 ≠ f 1) :
-    Function.Injective f := by
-  intro i j hij
-  fin_cases i <;> fin_cases j
-  all_goals first
-    | rfl
-    | exact absurd hij h01 | exact absurd hij.symm h01
 
 section Fields
 
@@ -44,10 +28,6 @@ end Fields
 variable {K : Type} [Field K] [Fintype K] [CharP K 2]
   {k V : Type*} [Field k] [CharP k 2] [AddCommGroup V] [Module k V] [FiniteDimensional k V]
   {ρ : Representation k (StatedSp 3 K) V} {y₀ : V} {χ : StatedSp 3 K → k} {μ : Fin 3 → k}
-
-theorem fin_three_zero_ne_one : (0 : Fin 3) ≠ 1 := by decide
-
-theorem fin_three_zero_ne_two : (0 : Fin 3) ≠ 2 := by decide
 
 omit [CharP k 2] in
 theorem three_le_finrank_of_weyl (hK : 4 ≤ Fintype.card K)
@@ -113,7 +93,7 @@ theorem two_le_finrank_of_weyl (hK : 4 ≤ Fintype.card K)
     · exact hπ₁ t
   · rw [hb]
     obtain ⟨a₁, ha₁⟩ := h01
-    exact injective_fin_two (fun h => ha₁ (congrFun h a₁))
+    exact fin_two_injective (fun h => ha₁ (congrFun h a₁))
   · intro j
     fin_cases j
     · exact hm₀
@@ -126,11 +106,11 @@ theorem one_inv_conj_diagHom (t : Fin 3 → Kˣ) :
 
 omit [Fintype K] [CharP K 2] in
 theorem lw_sw_inv_conj_diagHom (t : Fin 3 → Kˣ) :
-    (lw 0 * sw fin_three_zero_ne_two)⁻¹ * diagHom 3 K t * (lw 0 * sw fin_three_zero_ne_two) =
+    (lw 0 * sw CFSG.fin_three_zero_ne_two)⁻¹ * diagHom 3 K t * (lw 0 * sw CFSG.fin_three_zero_ne_two) =
       diagHom 3 K ((Function.update t 0 (t 0)⁻¹) ∘ Equiv.swap 0 2) := by
   rw [show (lw 0 * sw fin_three_zero_ne_two)⁻¹ * diagHom 3 K t * (lw 0 * sw fin_three_zero_ne_two) =
       (sw fin_three_zero_ne_two)⁻¹ * ((lw 0)⁻¹ * diagHom 3 K t * lw 0) * sw fin_three_zero_ne_two by group,
-    lw_inv_conj_diagHom, sw_inv_conj_diagHom]
+    SpExtras.lw_inv_conj_diagHom, SpExtras.sw_inv_conj_diagHom]
 
 theorem three_le_finrank_A (hK : 4 ≤ Fintype.card K)
     (ht : (spCurtisDatum 3 K).IsCurtisType ρ y₀ χ μ) {z : StatedSp 2 K} (hz : z ≠ 1)
@@ -141,7 +121,7 @@ theorem three_le_finrank_A (hK : 4 ≤ Fintype.card K)
   classical
   refine three_le_finrank_of_weyl hK ht hz 1 (lw 0) (sw fin_three_zero_ne_two) id
     (fun t => Function.update t 0 (t 0)⁻¹) (fun t => t ∘ Equiv.swap 0 2)
-    one_inv_conj_diagHom (lw_inv_conj_diagHom 0) (sw_inv_conj_diagHom fin_three_zero_ne_two)
+    one_inv_conj_diagHom (SpExtras.lw_inv_conj_diagHom 0) (SpExtras.sw_inv_conj_diagHom fin_three_zero_ne_two)
     (epsChar χ 0) (fun a => epsChar χ 0 a⁻¹) (epsChar χ 2) (fun a => rfl)
     (fun a => by rw [update_mulSingle_self]; rfl)
     (fun a => by rw [mulSingle_comp_swap, Equiv.swap_apply_left]; rfl) ?_ ?_ ?_ ?_ ?_ ?_
@@ -169,7 +149,7 @@ theorem three_le_finrank_B (hK : 4 ≤ Fintype.card K)
   classical
   refine three_le_finrank_of_weyl hK ht hz 1 (lw 0) (sw fin_three_zero_ne_one) id
     (fun t => Function.update t 0 (t 0)⁻¹) (fun t => t ∘ Equiv.swap 0 1)
-    one_inv_conj_diagHom (lw_inv_conj_diagHom 0) (sw_inv_conj_diagHom fin_three_zero_ne_one)
+    one_inv_conj_diagHom (SpExtras.lw_inv_conj_diagHom 0) (SpExtras.sw_inv_conj_diagHom fin_three_zero_ne_one)
     (epsChar χ 0) (fun a => epsChar χ 0 a⁻¹) (epsChar χ 1) (fun a => rfl)
     (fun a => by rw [update_mulSingle_self]; rfl)
     (fun a => by rw [mulSingle_comp_swap, Equiv.swap_apply_left]; rfl) ?_ ?_ ?_ ?_ ?_ ?_
@@ -198,7 +178,7 @@ theorem three_le_finrank_C (hK : 4 ≤ Fintype.card K)
   refine three_le_finrank_of_weyl hK ht hz (sw fin_three_zero_ne_two)
     (lw 0 * sw fin_three_zero_ne_two) 1 (fun t => t ∘ Equiv.swap 0 2)
     (fun t => (Function.update t 0 (t 0)⁻¹) ∘ Equiv.swap 0 2) id
-    (sw_inv_conj_diagHom fin_three_zero_ne_two) lw_sw_inv_conj_diagHom one_inv_conj_diagHom
+    (SpExtras.sw_inv_conj_diagHom fin_three_zero_ne_two) lw_sw_inv_conj_diagHom one_inv_conj_diagHom
     (epsChar χ 2) (fun a => epsChar χ 2 a⁻¹) (epsChar χ 0)
     (fun a => by rw [mulSingle_comp_swap, Equiv.swap_apply_left]; rfl)
     (fun a => by rw [update_mulSingle_self, mulSingle_comp_swap, Equiv.swap_apply_left]; rfl)
@@ -354,7 +334,7 @@ theorem two_le_finrank_of_spin (hK : 4 ≤ Fintype.card K)
   have f0 : ∀ a, epsChar χ 0 a = φ a := fun a => by rw [epsChar_zero_eq ht, h0, f1, one_mul]
   obtain ⟨a, ha⟩ := exists_ringHom_ne_one (by omega) φ
   refine two_le_finrank_of_weyl hK ht hz 1 (lw 0) id (fun t => Function.update t 0 (t 0)⁻¹)
-    one_inv_conj_diagHom (lw_inv_conj_diagHom 0) (epsChar χ 0) (fun a => epsChar χ 0 a⁻¹)
+    one_inv_conj_diagHom (SpExtras.lw_inv_conj_diagHom 0) (epsChar χ 0) (fun a => epsChar χ 0 a⁻¹)
     (fun a => rfl) (fun a => by rw [update_mulSingle_self]; rfl)
     ⟨a, ne_of_mul_eq_one_charTwo (by rwa [f0]) (epsChar_mul_inv ht 0 a)⟩
     ⟨0, a, by change epsChar χ 1 a ≠ 1; rwa [f1]⟩

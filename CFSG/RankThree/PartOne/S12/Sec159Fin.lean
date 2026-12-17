@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec159Hom
 public import CFSG.RankThree.PartOne.S12.Hyp
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,49 +13,6 @@ open CFSG CFSG.RankThree StrongP
 open scoped commutatorElement
 
 namespace Sec159Cfg
-
-theorem commutator_central_left {Q : Type*} [Group Q] {z : Q} (hz : z ∈ Subgroup.center Q)
-    (a y : Q) : ⁅z * a, y⁆ = ⁅a, y⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  simp only [commutatorElement_def, mul_inv_rev]
-  have : z * a * y * (a⁻¹ * z⁻¹) * y⁻¹ = z * (a * y * a⁻¹) * z⁻¹ * y⁻¹ := by group
-  rw [this, ← hz' (a * y * a⁻¹)]
-  group
-
-theorem commutator_central_right {Q : Type*} [Group Q] {w : Q} (hw : w ∈ Subgroup.center Q)
-    (x b : Q) : ⁅x, w * b⁆ = ⁅x, b⁆ := by
-  have hw' := Subgroup.mem_center_iff.1 hw
-  simp only [commutatorElement_def, mul_inv_rev]
-  have : x * (w * b) * x⁻¹ * (b⁻¹ * w⁻¹) = w * (x * b * x⁻¹ * b⁻¹) * w⁻¹ := by
-    rw [← mul_assoc x w b, hw' x]
-    group
-  rw [this, ← hw' (x * b * x⁻¹ * b⁻¹)]
-  group
-
-theorem commutator_central_mul {Q : Type*} [Group Q] {z w : Q} (hz : z ∈ Subgroup.center Q)
-    (hw : w ∈ Subgroup.center Q) (a b : Q) : ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  rw [commutator_central_left hz, commutator_central_right hw]
-
-theorem aut_eq_one_of_central {Q : Type*} [Group Q] [hQ : Group.IsPerfect Q] (φ : MulAut Q)
-    (h : ∀ q, φ q * q⁻¹ ∈ Subgroup.center Q) : φ = 1 := by
-  have hcomm : ∀ a b : Q, φ ⁅a, b⁆ = ⁅a, b⁆ := by
-    intro a b
-    calc φ ⁅a, b⁆ = ⁅φ a, φ b⁆ := map_commutatorElement φ a b
-      _ = ⁅(φ a * a⁻¹) * a, (φ b * b⁻¹) * b⁆ := by simp
-      _ = ⁅a, b⁆ := commutator_central_mul (h a) (h b) a b
-  have hle : commutator Q ≤ MonoidHom.eqLocus φ.toMonoidHom (MonoidHom.id Q) :=
-    Subgroup.commutator_le.2 fun a _ b _ => hcomm a b
-  have htop : MonoidHom.eqLocus φ.toMonoidHom (MonoidHom.id Q) = ⊤ := by
-    rw [eq_top_iff]
-    intro q _
-    exact hle (by rw [hQ.commutator_eq_top]; trivial)
-  ext q
-  have : q ∈ MonoidHom.eqLocus φ.toMonoidHom (MonoidHom.id Q) := htop ▸ Subgroup.mem_top q
-  simpa using this
-
-theorem isKGroup_of_surjective {A B : Type} [Group A] [Group B] (hA : CFSG.IsKGroup A) (f : A →* B)
-    (hf : Function.Surjective f) : CFSG.IsKGroup B :=
-  hA.of_surjective f hf
 
 variable {p : ℕ} {M : Type} [Group M] [Finite M] {X E P N : Subgroup M} [X.Normal]
   {θ : Subgroup ↥X} [θ.Characteristic] {b : M}
@@ -119,22 +78,6 @@ theorem Cfg159.centralizer_eq_bot (h : Cfg159 p X E P N θ b) :
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hg
 
-theorem map_mem_normalizer_map {G H : Type*} [Group G] [Group H] (f : G →* H) {A : Subgroup G}
-    {n : G} (hn : n ∈ Subgroup.normalizer (A : Set G)) :
-    f n ∈ Subgroup.normalizer ((A.map f : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨n * a * n⁻¹, (Subgroup.mem_normalizer_iff.1 hn a).1 ha, by simp⟩
-  · rintro ⟨a, ha, hay⟩
-    refine ⟨n⁻¹ * a * n, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (A : Set G)).inv_mem hn) a).1 ha
-      simpa using this
-    · have h1 : f a = f n * y * (f n)⁻¹ := hay
-      rw [map_mul, map_mul, map_inv, h1]
-      group
-
 theorem card_range_dvd_of_ker_le {A B C : Type*} [Group A] [Group B] [Group C] (f : A →* B)
     (g : A →* C) (hker : f.ker ≤ g.ker) : Nat.card g.range ∣ Nat.card f.range := by
   let q : A ⧸ f.ker →* A ⧸ g.ker := QuotientGroup.map f.ker g.ker (MonoidHom.id A) hker
@@ -189,7 +132,7 @@ theorem Cfg159.exists_mem_inf_normalizer (h : Cfg159 p X E P N θ b) {x : M} (hx
   (E.map (QuotientGroup.mk' (actQ X θ).ker)).normalizerMonoidHom.comp
     (((QuotientGroup.mk' (actQ X θ).ker).comp
       (X ⊓ Subgroup.normalizer (E : Set M)).subtype).codRestrict _
-      fun n => map_mem_normalizer_map _ n.2.2)
+      fun n => map_mem_normalizer _ n.2.2)
 
 omit [Finite M] in
 theorem autHom_apply_coe (X E : Subgroup M) [X.Normal] (θ : Subgroup ↥X) [θ.Characteristic]

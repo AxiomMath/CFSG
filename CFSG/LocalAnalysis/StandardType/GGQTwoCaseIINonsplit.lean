@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCaseIITypes
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAHL
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -41,16 +42,6 @@ private theorem ggQ2xCN_toU_single (D : GGQ2Lin 3) (k : ggQ2xCN_Lam D) (x : ZMod
   · intro hk
     exact absurd (Finset.mem_univ k) hk
 
-private theorem ggQ2xCN_simpleRefl_apply (D : GGQ2Lin 3) (k : D.ι) (v : D.V) :
-    D.simpleRefl k v = v - D.root k v • D.coroot k := by
-  rw [show D.simpleRefl k = Module.reflection (D.root_coroot_self k) from rfl]
-  exact Module.reflection_apply v (D.root_coroot_self k)
-
-private theorem ggQ2xCN_simpleRefl_symm (D : GGQ2Lin 3) (k : D.ι) :
-    (D.simpleRefl k)⁻¹ = D.simpleRefl k := by
-  rw [show D.simpleRefl k = Module.reflection (D.root_coroot_self k) from rfl]
-  exact Module.reflection_symm _
-
 private noncomputable def ggQ2xCN_refAct (D : GGQ2Lin 3) (k : ggQ2xCN_Lam D) :
     (ggQ2xCN_Lam D → ZMod 3) →ₗ[ZMod 3] (ggQ2xCN_Lam D → ZMod 3) :=
   ((LinearMap.id : (ggQ2xCN_Lam D → ZMod 3) →ₗ[ZMod 3] (ggQ2xCN_Lam D → ZMod 3)) -
@@ -86,16 +77,16 @@ private theorem ggQ2xCN_conj_reflection {V : Type} [AddCommGroup V] [Module (ZMo
     (a : V ≃ₗ[ZMod 3] V) {c : V} {φ : Dual (ZMod 3) V} (h : φ c = 2) :
     a * Module.reflection h * a⁻¹ =
       Module.reflection (show (φ.comp (a.symm : V →ₗ[ZMod 3] V)) (a c) = 2 by
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
         exact h) := by
   change a * Module.reflection h * a.symm =
       Module.reflection (show (φ.comp (a.symm : V →ₗ[ZMod 3] V)) (a c) = 2 by
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
         exact h)
   ext w
   rw [mul_apply_eq_comp, mul_apply_eq_comp, Module.reflection_apply (a.symm w) h,
     Module.reflection_apply w]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, map_sub, map_smul,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, map_sub, map_smul,
     LinearEquiv.apply_symm_apply]
 
 private theorem ggQ2xCN_mul_refl_coroot (D : GGQ2Lin 3) (b : D.ι)
@@ -112,7 +103,7 @@ private theorem ggQ2xCN_rootb_inv (D : GGQ2Lin 3) (b : D.ι)
     D.root b ((D.simpleRefl b * D.simpleRefl D.a)⁻¹ v) = D.root D.a v := by
   have hg : (D.simpleRefl b * D.simpleRefl D.a)⁻¹ =
       D.simpleRefl D.a * D.simpleRefl b := by
-    rw [mul_inv_rev, ggQ2xCN_simpleRefl_symm, ggQ2xCN_simpleRefl_symm]
+    rw [mul_inv_rev, ggQ2xQ_inv_simpleRefl, ggQ2xQ_inv_simpleRefl]
   rw [hg, mul_apply_eq_comp, ggQ2xCN_simpleRefl_apply, ggQ2xCN_simpleRefl_apply]
   simp only [map_sub, map_smul, D.root_coroot_self, D.pairing]
   rw [hab, hba]
@@ -136,7 +127,7 @@ private theorem ggQ2xCN_conj_refl (D : GGQ2Lin 3) (b : D.ι)
   have h2 : (Module.reflection (D.root_coroot_self b) *
       Module.reflection (D.root_coroot_self D.a)) (D.coroot b) = D.coroot D.a := by
     simpa only [GGQ2Lin.simpleRefl] using ggQ2xCN_mul_refl_coroot D b hab hba
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, h2]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h2]
   rw [h1 w]
 
 private theorem ggQ2xCN_parab_stable (D : GGQ2Lin 3)
@@ -164,7 +155,7 @@ private theorem ggQ2xCN_parab_stable (D : GGQ2Lin 3)
         exact ⟨act ⟨k, hk⟩ w, hI ⟨k, hk⟩ w hw, (hact ⟨k, hk⟩ w).symm⟩
       · intro w hw
         refine ⟨act ⟨k, hk⟩ w, hI ⟨k, hk⟩ w hw, ?_⟩
-        rw [ggQ2xCN_simpleRefl_symm, hact]
+        rw [ggQ2xQ_inv_simpleRefl, hact]
     · refine ⟨?_, ?_⟩
       · intro w hw; exact ⟨w, hw, rfl⟩
       · intro w hw; exact ⟨w, hw, rfl⟩
@@ -692,47 +683,6 @@ private theorem ggQ2xCN_stable_A (D : GGQ2Lin 3) {m : ℕ} (hm : 5 ≤ m) (e : F
     rw [hs2] at hs1
     exact (by decide : ¬ ((2 : ZMod 3) = 1)) hs1
 
-private theorem ggQ2xCNe_cartan_of_labels (D : GGQ2Lin 3) {Γ : Type} [Fintype Γ] [DecidableEq Γ]
-    (e : Γ ≃ D.ι) {M : CoxeterMatrix Γ} (hM : D.coxeter = M.reindex e)
-    (hM23 : ∀ i j, i ≠ j → M i j = 2 ∨ M i j = 3) (C : Matrix Γ Γ ℤ)
-    (hC0 : ∀ i j, i ≠ j → M i j = 2 → C i j = 0)
-    (hC3 : ∀ i j, i ≠ j → M i j = 3 → C i j = -1) (hCii : ∀ i, C i i = 2) (i j : Γ) :
-    D.cartan (e i) (e j) = C i j := by
-  by_cases hij : i = j
-  · subst hij
-    rw [D.isCartan.1, hCii]
-  · have hne : e i ≠ e j := fun h => hij (e.injective h)
-    have hcox : D.coxeter (e i) (e j) = M i j := by
-      rw [hM, CoxeterMatrix.reindex_apply]
-      simp
-    rcases hM23 i j hij with h2 | h3
-    · rw [hC0 i j hij h2]
-      rcases D.isCartan.2 (e i) (e j) hne with ⟨hm, h1, -⟩ | ⟨hm, -, -⟩ |
-        ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-      · exact h1
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-    · rw [hC3 i j hij h3]
-      rcases D.isCartan.2 (e i) (e j) hne with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ |
-        ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-      · rw [hcox] at hm; omega
-      · exact h1
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-
-private theorem ggQ2xCNe_cartan_E6 (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
-    (hE : D.coxeter = CoxeterMatrix.E₆.reindex e) (i j : Fin 6) :
-    D.cartan (e i) (e j) = CartanMatrix.E 6 i j :=
-  ggQ2xCNe_cartan_of_labels D e hE
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₆])
-    (CartanMatrix.E 6)
-    (by intro i j hij h; fin_cases i <;> fin_cases j <;>
-      simp_all [CoxeterMatrix.E₆, CartanMatrix.E])
-    (by intro i j hij h; fin_cases i <;> fin_cases j <;>
-      simp_all [CoxeterMatrix.E₆, CartanMatrix.E])
-    (by intro i; fin_cases i <;> decide) i j
-
 private noncomputable def ggQ2xCNe_node (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι) (ha : D.a = e 0) :
     Fin 5 → ggQ2xCN_Lam D :=
   fun i => ⟨e (Fin.succ i),
@@ -846,7 +796,7 @@ private theorem ggQ2xCNe_sum_reindex (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
   refine Finset.sum_congr rfl fun j _ => ?_
   show (D.cartan (e (Fin.succ i)) (e (Fin.succ j)) : ZMod 3) *
       w (ggQ2xCNe_node D e ha j) = ggQ2xCNe_C i j * w (ggQ2xCNe_node D e ha j)
-  rw [ggQ2xCNe_cartan_E6 D e hE (Fin.succ i) (Fin.succ j)]
+  rw [ggQ2xCT_cartan_E6 D e hE (Fin.succ i) (Fin.succ j)]
   rfl
 
 private theorem ggQ2xCNe_refAct_node (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
@@ -867,7 +817,7 @@ private theorem ggQ2xCNe_neighbour (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
   have hne0 : e.symm b.1 ≠ 0 := fun h =>
     b.2 (by rw [← Equiv.apply_symm_apply e b.1, h, ha])
   have hrow : CartanMatrix.E 6 0 (e.symm b.1) ≠ 0 := by
-    have h := ggQ2xCNe_cartan_E6 D e hE 0 (e.symm b.1)
+    have h := ggQ2xCT_cartan_E6 D e hE 0 (e.symm b.1)
     rw [Equiv.apply_symm_apply] at h
     rw [← h, ← ha]
     exact hb
@@ -944,15 +894,6 @@ private theorem ggQ2xCNm_coxeter_reindex (D : GGQ2Lin 3) {Γ : Type} [Fintype Γ
     (hM : D.coxeter = M.reindex e) (i j : Γ) : D.coxeter (e i) (e j) = M i j := by
   rw [hM, CoxeterMatrix.reindex_apply]
   simp
-
-private theorem ggQ2xCNm_cartan_of_label3 (D : GGQ2Lin 3) {i j : D.ι} (hij : i ≠ j)
-    (h : D.coxeter i j = 3) : D.cartan i j = -1 := by
-  rcases D.isCartan.2 i j hij with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, -, -, -⟩ |
-    ⟨hm, -, -, -⟩
-  · rw [h] at hm; omega
-  · exact h1
-  · rw [h] at hm; omega
-  · rw [h] at hm; omega
 
 private theorem ggQ2xCNm_A_label_adj {m : ℕ} (i j : Fin m) (h : (i : ℕ) + 1 = (j : ℕ)) :
     (CoxeterMatrix.A m) i j = 3 := by
@@ -1044,7 +985,7 @@ theorem ggQ2_caseII_nonsplit (D : GGQ2Lin 3) (hII : D.CaseII) (h4 : 4 ≤ Fintyp
       exact fun h => by have h' := congrArg Fin.val (e.injective h); simp at h'
     have hab : D.cartan D.a (e ⟨1, h1⟩) = -1 := by
       rw [ha0]
-      exact ggQ2xCNm_cartan_of_label3 D
+      exact ggQ2xF4a_label3 D
         (fun h => by have h' := congrArg Fin.val (e.injective h); simp at h') hlab
     exact ggQ2xCN_nonsplit_of_data D hII c hrel hca (e ⟨1, h1⟩) hne hab
       (by rw [hsym]; exact hab) I hI hbI hdI x hx A hW hHL
@@ -1061,7 +1002,7 @@ theorem ggQ2_caseII_nonsplit (D : GGQ2Lin 3) (hII : D.CaseII) (h4 : 4 ≤ Fintyp
       exact fun h => by have h' := congrArg Fin.val (e'.injective h); simp at h'
     have hab : D.cartan D.a (e' ⟨1, h1⟩) = -1 := by
       rw [ha0]
-      exact ggQ2xCNm_cartan_of_label3 D
+      exact ggQ2xF4a_label3 D
         (fun h => by have h' := congrArg Fin.val (e'.injective h); simp at h') hlab
     exact ggQ2xCN_nonsplit_of_data D hII c hrel hca (e' ⟨1, h1⟩) hne hab
       (by rw [hsym]; exact hab) I hI hbI hdI x hx A hW hHL
@@ -1073,7 +1014,7 @@ theorem ggQ2_caseII_nonsplit (D : GGQ2Lin 3) (hII : D.CaseII) (h4 : 4 ≤ Fintyp
       exact fun h => by have h' := congrArg Fin.val (e.injective h); simp at h'
     have hab : D.cartan D.a (e 2) = -1 := by
       rw [ha]
-      exact ggQ2xCNm_cartan_of_label3 D
+      exact ggQ2xF4a_label3 D
         (fun h => by have h' := congrArg Fin.val (e.injective h); simp at h') hlab
     exact ggQ2xCN_nonsplit_of_data D hII c hrel hca (e 2) hne hab
       (by rw [hsym]; exact hab) I hI hbI hdI x hx A hW hHL
@@ -1091,7 +1032,7 @@ theorem ggQ2_caseII_nonsplit (D : GGQ2Lin 3) (hII : D.CaseII) (h4 : 4 ≤ Fintyp
       exact fun h => by have h' := congrArg Fin.val (e'.injective h); simp at h'
     have hab : D.cartan D.a (e' 2) = -1 := by
       rw [ha']
-      exact ggQ2xCNm_cartan_of_label3 D
+      exact ggQ2xF4a_label3 D
         (fun h => by have h' := congrArg Fin.val (e'.injective h); simp at h') hlab
     exact ggQ2xCN_nonsplit_of_data D hII c hrel hca (e' 2) hne hab
       (by rw [hsym]; exact hab) I hI hbI hdI x hx A hW hHL

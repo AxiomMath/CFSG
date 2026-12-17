@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailData
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -73,7 +74,7 @@ theorem false_of_mem_centralizerSection_of_not_mem {Y : Subgroup G}
       exact φ.injective h1
     have hzO : (z : G) ∈ O := by
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-        Sec16.Step163Alt.mem_pCore_two_iff] at hz1
+        Quasithin.szN4_mem_pCore_iff] at hz1
       exact hz1
     obtain ⟨n, hn⟩ := hOp ⟨z, hzO⟩
     refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
@@ -94,7 +95,7 @@ theorem false_of_mem_centralizerSection_of_not_mem {Y : Subgroup G}
     ⟨hS, hS27, O, hO, hOp, (hSK.trans inf_le_left).trans hYO⟩
   have hSe : ∀ x ∈ S, x * e = e * x := fun x hx =>
     (Subgroup.mem_centralizer_iff.mp (hSK hx).2 e (Subgroup.mem_zpowers e)).symm
-  have hsup := hmax S hSE (S ⊔ Subgroup.zpowers e) (Sec15.isElemAbelian_sup_zpowers hS he3 hSe)
+  have hsup := hmax S hSE (S ⊔ Subgroup.zpowers e) (LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hS he3 hSe)
     le_sup_left
   have heS : e ∈ S := hsup ▸ (le_sup_right : Subgroup.zpowers e ≤ S ⊔ Subgroup.zpowers e)
     (Subgroup.mem_zpowers e)
@@ -135,7 +136,7 @@ theorem not_three_dvd_card_cQuot {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     have hj' : e ^ 2 ^ j = 1 := by
       have := congrArg Subtype.val hj
       simpa using this
-    have h1 : e = 1 := Sec16.Step163Alt.eq_one_of_two_three hj' (by rwa [pow_one])
+    have h1 : e = 1 := Quasithin.He9.WrH.eq_one_of_pow_two_three hj' (by rwa [pow_one])
     rw [h1, orderOf_one] at heo
     omega
   · exact false_of_mem_centralizerSection_of_not_mem hmax hO φ he3 hecs heY

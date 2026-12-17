@@ -5,6 +5,8 @@ public import Certificates.Data.SmithB45ExcJ4C11
 public import Certificates.Kernel.J4Q.MaskRep
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.J4Q.QTBase
+import CFSG.Certificates.Kernel.J4Q.RepQT2B
+import CFSG.Shared.Certificates.Kernel.J4Q.Mat
 
 public section
 
@@ -19,15 +21,7 @@ open CertificateChecks.KernelJ4Q
 
 theorem etaR1_enc : WfA (etaR 1) ∧ encR (etaR 1) = E1 := eta_enc 1
 
-theorem gMat0_enc : WfA (gMat 0) ∧ encR (gMat 0) = A := base_gens 0
-
-theorem gMat1_enc : WfA (gMat 1) ∧ encR (gMat 1) = B := base_gens 1
-
 theorem gMat2_enc : WfA (gMat 2) ∧ encR (gMat 2) = Bi := base_invs 1
-
-theorem gInv0_enc : WfA (gInv 0) ∧ encR (gInv 0) = Ai := base_invs 0
-
-theorem gInv1_enc : WfA (gInv 1) ∧ encR (gInv 1) = Bi := base_invs 1
 
 @[expose] noncomputable def CEA : Nat := mulJ c rm (mulJ c rm (mulJ c rm E1 A) E1) A
 
@@ -79,16 +73,16 @@ theorem c7401 : (eqRows (powRows (j4CommEtaA ()) 5) idRows = true)
     ∧ (eqRows (powRows (j4CommAB ()) 2) idRows = false)
     ∧ (wfRows (powRows (j4CommAB ()) 2) = true)
     ∧ (wfRows idRows = true) := by
-  rw [mkEq (mkPow commEtaA_enc 5) mkId, mkEq (mkPow commEtaA_enc 1) mkId,
-    mkEq (mkPow commEtaB_enc 30) mkId, mkEq (mkPow commEtaB_enc 2) mkId,
-    mkEq (mkPow commAB_enc 10) mkId, mkEq (mkPow commAB_enc 2) mkId]
+  rw [CFSG.KC.J4Q.eqRows_of (mkPow commEtaA_enc 5) mkId, CFSG.KC.J4Q.eqRows_of (mkPow commEtaA_enc 1) mkId,
+    CFSG.KC.J4Q.eqRows_of (mkPow commEtaB_enc 30) mkId, CFSG.KC.J4Q.eqRows_of (mkPow commEtaB_enc 2) mkId,
+    CFSG.KC.J4Q.eqRows_of (mkPow commAB_enc 10) mkId, CFSG.KC.J4Q.eqRows_of (mkPow commAB_enc 2) mkId]
   exact ⟨cea5, cea1, wf_bool (mkPow commEtaA_enc 1).1, ceb30, ceb2, wf_bool (mkPow commEtaB_enc 2).1,
     cab10, cab2, wf_bool (mkPow commAB_enc 2).1, wf_bool mkId.1⟩
 
 open CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Quasithin.B45Exc in
 theorem c260381 : eqRows (powRows (C11 ()) 11) idRows = true ∧ eqRows (C11 ()) idRows = false ∧
     wfRows (C11 ()) = true := by
-  rw [mkEq (mkPow c11_enc 11) mkId, mkEq c11_enc mkId]
+  rw [CFSG.KC.J4Q.eqRows_of (mkPow c11_enc 11) mkId, CFSG.KC.J4Q.eqRows_of c11_enc mkId]
   exact ⟨c11_11, c11_1, wf_bool c11_enc.1⟩
 
 end CertificateChecks.KernelJ4F2

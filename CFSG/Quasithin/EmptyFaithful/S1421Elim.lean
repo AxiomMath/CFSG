@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421Surv
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112SliceDefs
 public import CFSG.Quasithin.Background.A3ComponentsCore
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -26,10 +27,6 @@ theorem isSolvable_of_isSolvable_oTwoQuot [Finite G] {H : Subgroup G}
 theorem not_isSolvable_oTwoQuot_of_mem_cComp [Finite G] {K1 X : Subgroup G}
     (hK1 : K1 ∈ cComp X) : ¬ Group.IsSolvable (OTwoQuot K1) :=
   fun h => not_isSolvable_of_mem_cComp hK1 (isSolvable_of_isSolvable_oTwoQuot h)
-
-theorem isSolvable_of_le_of_isSolvable {K X : Subgroup G} (hKX : K ≤ X)
-    (hX : Group.IsSolvable ↥X) : Group.IsSolvable ↥K :=
-  Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKX)
 
 theorem not_isBlock2_of_oTwoQuot_perm3 {L : Subgroup G}
     (hS3 : Nonempty (OTwoQuot L ≃* Equiv.Perm (Fin 3))) : ¬ IsBlock2 L L := by
@@ -85,7 +82,7 @@ theorem le_normalizer_of_card_center_eq_two [Finite G] {L Z : Subgroup G}
     Subgroup.eq_of_le_of_card_ge hle (by rw [hcardZ, hZ2])
   rw [hZeq]
   exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 end S1421Elim
 
@@ -102,7 +99,7 @@ theorem f112_unswapped_legacyBare {K1 L2 S : Subgroup G} (hF : ListedGroupFacts)
   have hnsQ : ¬ Group.IsSolvable (OTwoQuot K1) := not_isSolvable_oTwoQuot_of_mem_cComp hK1
   have hblk : ¬ IsBlock2 L2 L2 := not_isBlock2_of_oTwoQuot_perm3 hS3
   have hnsKS : ¬ Group.IsSolvable ↥(K1 ⊔ S) := fun h =>
-    hnsK (isSolvable_of_le_of_isSolvable le_sup_left h)
+    hnsK (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left h)
   unfold F112ListBare at hl
   unfold F112SurvivorLegacyBare
   dsimp only at hl ⊢
@@ -178,7 +175,7 @@ theorem f112_swapped_legacyBare {K1 L2 S : Subgroup G} (hF : ListedGroupFacts)
   have hnsQ : ¬ Group.IsSolvable (OTwoQuot K1) := not_isSolvable_oTwoQuot_of_mem_cComp hK1
   have hblk : ¬ IsBlock2 L2 L2 := not_isBlock2_of_oTwoQuot_perm3 hS3
   have hnsKS : ¬ Group.IsSolvable ↥(K1 ⊔ S) := fun h =>
-    hnsK (isSolvable_of_le_of_isSolvable le_sup_left h)
+    hnsK (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left h)
   unfold F112ListBare at hl
   dsimp only at hl
   rcases hl with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11 | h12 | h13
@@ -243,7 +240,7 @@ theorem f112_unswapped {K1 L2 S : Subgroup G} (hF : ListedGroupFacts)
   have hnsQ : ¬ Group.IsSolvable (OTwoQuot K1) := not_isSolvable_oTwoQuot_of_mem_cComp hK1
   have hblk : ¬ IsBlock2 L2 L2 := not_isBlock2_of_oTwoQuot_perm3 hS3
   have hnsKS : ¬ Group.IsSolvable ↥(K1 ⊔ S) := fun h =>
-    hnsK (isSolvable_of_le_of_isSolvable le_sup_left h)
+    hnsK (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left h)
   unfold F112List at hl
   unfold F112Survivor
   dsimp only at hl ⊢
@@ -322,7 +319,7 @@ theorem f112_swapped {K1 L2 S : Subgroup G} (hF : ListedGroupFacts)
   have hnsQ : ¬ Group.IsSolvable (OTwoQuot K1) := not_isSolvable_oTwoQuot_of_mem_cComp hK1
   have hblk : ¬ IsBlock2 L2 L2 := not_isBlock2_of_oTwoQuot_perm3 hS3
   have hnsKS : ¬ Group.IsSolvable ↥(K1 ⊔ S) := fun h =>
-    hnsK (isSolvable_of_le_of_isSolvable le_sup_left h)
+    hnsK (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left h)
   unfold F112List at hl
   dsimp only at hl
   rcases hl with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11 | h12 | h13

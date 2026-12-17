@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -125,7 +127,7 @@ theorem not_isCyclic_of_mem {P : Subgroup G} (hexp : ∀ x ∈ P, x ^ 3 = 1) {x 
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨z, hz⟩)
     exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hgx : (g : G) ∈ Subgroup.zpowers x := by
-    rcases eq_of_mem_zpowers_of_pow_three hg3 (hmem x hx) with h | h | h
+    rcases mem_zpowers_cube hg3 (hmem x hx) with h | h | h
     · exact absurd h hx1
     · rw [h]
       exact Subgroup.mem_zpowers _
@@ -401,7 +403,7 @@ theorem item131_seven_of_mem (h131 : Item131) (hspor : SporadicModels131)
       · have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact false_of_isSolvable h isSolvable_projSU_two φ
   · exfalso
     obtain ⟨π, p, f, K, _, hK, hq, ⟨φ⟩⟩ := hPGL

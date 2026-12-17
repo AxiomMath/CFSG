@@ -21,10 +21,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
 
-theorem evalCodes_mem_M23 (w : List ℤ) : evalCodes m23S w ∈ CFSG.Blueprint.NativeSporadic.M23 := by
-  rw [← m23Certificate_originalSubgroup]
-  exact evalCodes_mem _ m23_gens_mem w
-
 @[expose] noncomputable def mooreM23 (j : ℕ) : Equiv.Perm (Fin 23) :=
   if j = 1 then evalCodes m23S m1W else if j = 2 then evalCodes m23S m2W
   else if j = 3 then evalCodes m23S m3W else 1
@@ -32,9 +28,9 @@ theorem evalCodes_mem_M23 (w : List ℤ) : evalCodes m23S w ∈ CFSG.Blueprint.N
 theorem mooreM23_mem (j : ℕ) : mooreM23 j ∈ CFSG.Blueprint.NativeSporadic.M23 := by
   unfold mooreM23
   split_ifs
-  · exact evalCodes_mem_M23 _
-  · exact evalCodes_mem_M23 _
-  · exact evalCodes_mem_M23 _
+  · exact Certificates.mem_m23 _
+  · exact Certificates.mem_m23 _
+  · exact Certificates.mem_m23 _
   · exact Subgroup.one_mem _
 
 theorem m23_three_facts :
@@ -122,7 +118,7 @@ theorem kd264RowData_M23_three : KD264Gen.KD264RowData 3 ↥CFSG.Blueprint.Nativ
     exact absurd h2 (by decide)
   have hcard : Nat.card ↥CFSG.Blueprint.NativeSporadic.M23 = 10200960 := m23_card
   exact KD264Gen.kd264RowData_of_record_sq Nat.prime_three (by rw [hcard]; norm_num)
-    (by rw [hcard]; norm_num) (evalCodes_mem_M23 zW) hzo hDP hs hnab (by rw [hDcard]; norm_num)
+    (by rw [hcard]; norm_num) (Certificates.mem_m23 zW) hzo hDP hs hnab (by rw [hDcard]; norm_num)
     hxD le_rfl card_centralizer_z_le (by rw [hDcard]; norm_num)
 
 theorem kd264SporAt_M23_three

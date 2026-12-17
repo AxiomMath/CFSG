@@ -56,29 +56,6 @@ theorem dConnected_of_liftFam (hΩ : HypOmegaGen Δ) (h2 : ∀ J ∈ Δ, IsPGrou
         ⟨hJ'', (dAdj_liftFam_iff hΩ h2 hl hex hb hJb hJbb hbc.1 hJ'' hJ''c).mp hbc.2⟩
   exact (key _ (hc _ hM _ hM')).2 J hJ h'.le_sat
 
-theorem dstarConnected_of_liftFam (hΩ : HypOmegaGen Δ) (h2 : ∀ J ∈ Δ, IsPGroup 2 J)
-    (hl : HasLifts Δ) (hex : ExactSylow Δ) (hc : T3.DStarConnected (liftFam Δ)) :
-    T3.DStarConnected Δ := by
-  intro K hK J hJ
-  obtain ⟨L, u, h⟩ := hl K hK
-  obtain ⟨L', u', h'⟩ := hl J hJ
-  have hM := satU_mem_liftFam hK h
-  have hM' := satU_mem_liftFam hJ h'
-  have key : ∀ N, Relation.ReflTransGen (dstarAdj (liftFam Δ)) (satU (.sl2 3 1) L u) N →
-      N ∈ liftFam Δ ∧ ∀ J'' ∈ Δ, J'' ≤ N → Relation.ReflTransGen (dstarAdj Δ) K J'' := by
-    intro N hN
-    induction hN with
-    | refl =>
-      refine ⟨hM, fun J'' hJ'' hJ''M => ?_⟩
-      rw [hex.core_unique hΩ h2 hM hK hJ'' h.le_sat hJ''M]
-    | tail _ hbc ih =>
-      obtain ⟨hb, ihJ⟩ := ih
-      refine ⟨hbc.1, fun J'' hJ'' hJ''c => ?_⟩
-      obtain ⟨Jb, hJb, hJbb⟩ := exists_core_of_mem_liftFam hb
-      exact (ihJ Jb hJb hJbb).tail
-        ((dstarAdj_liftFam_iff hΩ h2 hl hex hb hJb hJbb hbc.1 hJ'' hJ''c).mp hbc)
-  exact (key _ (hc _ hM _ hM')).2 J hJ h'.le_sat
-
 theorem exists_lift_clique (hΩ : HypOmegaGen Δ) (h2 : ∀ J ∈ Δ, IsPGroup 2 J) (hl : HasLifts Δ)
     (hex : ExactSylow Δ) {k : ℕ} (B : Fin k → Subgroup X) (hB : ∀ i, B i ∈ Δ)
     (hinj : Function.Injective B) (hadj : ∀ i j, i ≠ j → B j ∈ omegaNbr Δ (B i)) :

@@ -36,7 +36,7 @@ theorem step1518R_of_norm (h1516 : Step1516R) (h1517 : Step1517R) (hTL : Step151
   have hθ := Proof1520.theta_eq_bot_of_isSimpleGroup h.mem_thetaComponentsAt hs
   have hisoL : Sec4.IsoLThreePi ↥L p 2 := Proof1520.isoLThreePi_of_theta_eq_bot hθ hiso
   have hM : IsLThreeEpsAt ↥((L ⊓ Y).subgroupOf L) p 1 :=
-    IsLThreeEpsAt.of_mulEquiv (Subgroup.subgroupOfEquivOfLe inf_le_left).symm hLY
+    Main148.isLThreeEpsAt_congr148 (Subgroup.subgroupOfEquivOfLe inf_le_left).symm hLY
   have hT2 : IsPGroup 2 ↥(S ⊓ H) := (isPiSubgroup_piOf_iff Nat.prime_two _).mp hT.prop.2
   have hU2 : IsPGroup 2 ↥((S ⊓ H ⊓ L).subgroupOf L) :=
     (hT2.to_le inf_le_left).of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm

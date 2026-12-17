@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscL62Final
 public import CFSG.ClassicalInvolution.AschTight.S1916Eta
 public import CFSG.ClassicalInvolution.AschTight.S1916Omega2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem le_of_mem_USet_of_isUniqueInvolution (ht : S19R.TightStd p f K z) {V L :
     {t : G} (hV : V ∈ USet (CoreAssembly.conjClass K)) (hL : L ∈ CoreAssembly.conjClass K)
     (htL : IsUniqueInvolution L t) (htV : t ∈ V) : V ≤ L := by
   have hzK := isUniqueInvolution_of_tight ht.toTightBranch
-  have hCK := (normalizer_eq_centralizer_of_tight ht.toTightBranch).ge
+  have hCK := (S19R.TightStdDelta.normEq ht.toTightBranch).ge
   obtain ⟨M, ⟨g, rfl⟩, hVM⟩ := exists_member_of_mem_USet' hV
   obtain ⟨g', hg'⟩ := hL
   change conjSub g' K = L at hg'
@@ -74,7 +75,7 @@ theorem exists_good_data [IsSimpleGroup G] {W₀ : Subgroup G} (hd : Sec19Data p
   have ht := hd.tight
   have hΩ := hypOmegaMod_of_tightD ht
   have hzK := isUniqueInvolution_of_tight ht.toTightBranch
-  have hCK := (normalizer_eq_centralizer_of_tight ht.toTightBranch).ge
+  have hCK := (S19R.TightStdDelta.normEq ht.toTightBranch).ge
   obtain ⟨L₀, hL₀, t₀, ht₀, ht₀z, V₀, hV₀, hV₀S, ht₀V₀⟩ :=
     exists_data_of_not_allTypeTwo l6_2ModTmp_proved ht hd.mu S hd.hSz
   set C := Subgroup.centralizer ({z} : Set G) with hC
@@ -101,7 +102,7 @@ theorem exists_good_data [IsSimpleGroup G] {W₀ : Subgroup G} (hd : Sec19Data p
     rwa [conjSub_inf, hC, conjSub_centralizer, conjSub_centralizer, hczc] at h1
   have hV₀L₀ : V₀ ≤ L₀ := le_of_mem_USet_of_isUniqueInvolution ht hV₀ hL₀ ht₀ ht₀V₀
   have hLt : L ≤ Subgroup.centralizer ({t} : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isUniqueInvolution htL hx)
+    Subgroup.mem_centralizer_singleton_iff.mpr (Q3.Sec13.comm_uniqueInvolution htL hx)
   have hLtN : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     obtain ⟨g, hg⟩ := hL
     change conjSub g K = L at hg
@@ -110,7 +111,7 @@ theorem exists_good_data [IsSimpleGroup G] {W₀ : Subgroup G} (hd : Sec19Data p
     exact centralizer_le_normalizer_conjSub hCK g
   have hH : IsSylow2In (conjSub c Sig₀ ⊓ (L ⊓ C)) (L ⊓ C) :=
     isSylow2In_inf_of_le_normalizer hSig (le_inf inf_le_right (inf_le_left.trans hLt))
-      (fun x hx => mem_normalizer_inf (hLtN hx.2) (Subgroup.le_normalizer hx.1))
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLtN hx.2) (Subgroup.le_normalizer hx.1))
   have hV₀c : conjSub c V₀ ≤ L ⊓ C := by
     refine le_inf (conjSub_mono hV₀L₀) ?_
     have := conjSub_le_centralizer (c := c) (hV₀S.trans hd.hSz)

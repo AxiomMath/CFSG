@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23JSide
 public import CFSG.Sporadic.SuzOddCore.CTIFirst
 public import CFSG.Sporadic.SuzOddCore.CTISecond
 public import CFSG.Sporadic.SuzOddCore.SmallModel
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.G
   CFSG.ComponentClassification.CatFactsL4U4
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.CatFactsL4U4.OutInv
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mul {E : Type*} [Group E] {x y k k' : E} (h1 : Commute k y)
-    (h2 : Commute k k') (h3 : Commute k' x) : ⁅x * k, y * k'⁆ = ⁅x, y⁆ := by
-  have c : Commute k (y * k') := h1.mul_right h2
-  have d : Commute k' x⁻¹ := h3.inv_right
-  calc ⁅x * k, y * k'⁆ = x * (k * (y * k')) * k⁻¹ * x⁻¹ * (y * k')⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = x * (y * k') * x⁻¹ * (y * k')⁻¹ := by rw [c.eq]; group
-    _ = x * y * (k' * x⁻¹) * k'⁻¹ * y⁻¹ := by group
-    _ = ⁅x, y⁆ := by rw [d.eq, commutatorElement_def]; group
 
 theorem le_of_map_le {E Q : Type*} [Group E] [Group Q] (ρ : E →* Q) {B L : Subgroup E}
     (hB : ⁅B, B⁆ = B) (hBL : B.map ρ ≤ L.map ρ) (hBk : ∀ b ∈ B, ∀ k ∈ ρ.ker, Commute k b)
@@ -46,7 +37,7 @@ theorem le_of_map_le {E Q : Type*} [Group E] [Group Q] (ρ : E →* Q) {B L : Su
 
 theorem commutatorElement_mem_of_index_two {G : Type*} [Group G] {K D : Subgroup G}
     (hD : (D.subgroupOf K).index = 2) {x y : G} (hx : x ∈ K) (hy : y ∈ K) : ⁅x, y⁆ ∈ D := by
-  have h := commutator_le_of_index_two hD
+  have h := Sporadic.FischerOddCore.commutator_le_of_index_two' hD
     (Subgroup.commutator_mem_commutator (mem_top (⟨x, hx⟩ : ↥K)) (mem_top (⟨y, hy⟩ : ↥K)))
   rw [mem_subgroupOf] at h
   exact h

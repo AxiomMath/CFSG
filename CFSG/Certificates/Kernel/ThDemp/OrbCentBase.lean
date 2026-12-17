@@ -124,17 +124,17 @@ structure CentFacts (D : DempData) (O : OrbData) : Prop where
 theorem centChk_facts (h : centChk D O = true) : CentFacts D O := by
   unfold centChk at h
   simp only [strictB_eq] at h
-  obtain ⟨c5, h⟩ := Unfold.andB_split h
-  obtain ⟨c31, h⟩ := Unfold.andB_split h
-  obtain ⟨e1, h⟩ := Unfold.andB_split h
-  obtain ⟨e2, h⟩ := Unfold.andB_split h
-  obtain ⟨-, h⟩ := Unfold.andB_split h
-  obtain ⟨f5, h⟩ := Unfold.andB_split h
-  obtain ⟨f5r, h⟩ := Unfold.andB_split h
-  obtain ⟨-, h⟩ := Unfold.andB_split h
-  obtain ⟨v5, h⟩ := Unfold.andB_split h
-  obtain ⟨v5r, h⟩ := Unfold.andB_split h
-  obtain ⟨g5, g31⟩ := Unfold.andB_split h
+  obtain ⟨c5, h⟩ := Spec.andB_split h
+  obtain ⟨c31, h⟩ := Spec.andB_split h
+  obtain ⟨e1, h⟩ := Spec.andB_split h
+  obtain ⟨e2, h⟩ := Spec.andB_split h
+  obtain ⟨-, h⟩ := Spec.andB_split h
+  obtain ⟨f5, h⟩ := Spec.andB_split h
+  obtain ⟨f5r, h⟩ := Spec.andB_split h
+  obtain ⟨-, h⟩ := Spec.andB_split h
+  obtain ⟨v5, h⟩ := Spec.andB_split h
+  obtain ⟨v5r, h⟩ := Spec.andB_split h
+  obtain ⟨g5, g31⟩ := Spec.andB_split h
   exact ⟨Nat.ble_eq.mp c5, Nat.ble_eq.mp c31, Nat.ble_eq.mp e1, Nat.ble_eq.mp e2, Nat.blt_eq.mp f5,
     Nat.eq_of_beq_eq_true f5r, Nat.blt_eq.mp v5, Nat.eq_of_beq_eq_true v5r, g5, g31⟩
 

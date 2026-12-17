@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612DA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +55,7 @@ theorem IsDecP.pq_le_gen (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedC
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
   have haH : a ∈ H := h.le (h.le₁ haH₁)
   have haPT : a ∈ PQ ⊔ T := by rw [← hred.eq]; exact haH
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 (hTH.trans hred.normal) haPT
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 (hTH.trans hred.normal) haPT
   have hQPQ : pCoreOf 2 H ≤ PQ := hred.lt.le
   have hpPQ : a ^ p ∈ PQ := hQPQ hap
   have haPQ : a ∈ PQ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Conj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34TwoGroup
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Step
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

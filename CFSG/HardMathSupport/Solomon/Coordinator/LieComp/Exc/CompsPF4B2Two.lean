@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPF4Small
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPFinal
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightTorBase
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_inner_cover_derived_two (hT : rootDiagUnit τ ta ∈ S.D.torus)
   have : Fact r.Prime := ⟨hr⟩
   have : CharP L r := hchar
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hK2 : Nat.card ↥(fixSubfield σ) = 2 := by
     have h2 : 2 ≤ r ^ (e * s) :=
@@ -204,8 +205,8 @@ theorem excRationalLieTypesF4B2TwoP_holds {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases f4_nonA_casesP2 hp hp2' S hpL hTp h1 i hA with ⟨v, hroots, -, -⟩ | ⟨v, J, -, -, hr, -⟩
   · exact lieCompData_of_f4B2_two S hT i v hroots hinner (not_le.1 hQ) hqs
   · omega

@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.A78G0.KCount
 public import CFSG.CGT.PushingUpLit.A78G0.Conn
 public import CFSG.CGT.PushingUpLit.A78G0.DualData
 import CFSG.CGT.PushingUpLit.A78G0.Fibers
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 

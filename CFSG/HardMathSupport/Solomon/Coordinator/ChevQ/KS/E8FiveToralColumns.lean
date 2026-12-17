@@ -22,7 +22,7 @@ theorem exists_column_of_mem {K : Type} [Field K] [Finite K] {ω : (AlgebraicClo
     (hE₀p : ∀ x ∈ E₀, x ^ 5 = 1) (D : LangPlaneData Tag.E8 K E₀)
     {x : adjointGroup Tag.E8 K} (hx : x ∈ E₀) :
     ∃ k : Fin Tag.E8.rank → ℕ, rootDiagUnit Tag.E8 (fun l => ω ^ k l) = diagMap D x := by
-  obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+  obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
   have h5 := pow_five_eq_one_of_rootDiagUnit_eq hE₀p D hx ha
   choose k hk using fun i =>
     exists_pow_eq_of_orderOf_five hω (by simpa using congrFun h5 i)

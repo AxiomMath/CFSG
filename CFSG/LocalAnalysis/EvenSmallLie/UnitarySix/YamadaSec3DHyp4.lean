@@ -40,8 +40,8 @@ theorem d_A₁_le : (sec3DData e t).A₁ ≤ (sec3DData e t).X₁ ⊔ (sec3DData
     revert w
     decide
   rcases hw' with h | h
-  · exact mem_sup_left (gw_mem_ch h)
-  · exact mem_sup_right (gw_mem_ch h)
+  · exact Subgroup.mem_sup_left (gw_mem_ch h)
+  · exact Subgroup.mem_sup_right (gw_mem_ch h)
 
 theorem d_z_mem_A₁ : (sec3DData e t).z ∈ (sec3DData e t).A₁ := gw_mem_ch (by decide)
 

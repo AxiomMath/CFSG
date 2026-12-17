@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Z2D8
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Facts
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15421Setting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -46,17 +48,6 @@ theorem exists_odd_subgroup_of_central [Finite Γ] {Y N : Subgroup Γ} (hNY : N 
     have hcop : Nat.Coprime (2 ^ k) (orderOf (⟨y, hy⟩ : ↥Y)) :=
       Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr ho')
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h2 h1)
-
-theorem pow_conj_eq {y l c : Γ} (h : y * l * y⁻¹ = c * l) (hc : y * c = c * y) (j : ℕ) :
-    y ^ j * l * (y ^ j)⁻¹ = c ^ j * l := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have hcj : y * c ^ j = c ^ j * y := (Commute.pow_right hc j).eq
-    calc y ^ (j + 1) * l * (y ^ (j + 1))⁻¹ = y * (y ^ j * l * (y ^ j)⁻¹) * y⁻¹ := by group
-      _ = y * (c ^ j * l) * y⁻¹ := by rw [ih]
-      _ = c ^ j * (y * l * y⁻¹) := by rw [← mul_assoc y, hcj]; group
-      _ = c ^ (j + 1) * l := by rw [h]; group
 
 end Insp15418
 
@@ -132,7 +123,7 @@ theorem commute_of_odd {K : Subgroup ↥I} (hK : CFSG.IsComponent K) (hKn : K.No
       (d.commutator_pPrimeCore_eq_bot hK) hyK
     exact (Subgroup.mem_centralizer_iff.mp hc' c hcO).symm
   have hyl : y * l * y⁻¹ = c * l := by rw [hcdef]; group
-  have hpow := Insp15418.pow_conj_eq hyl hcy (orderOf y)
+  have hpow := pow_conj_eq_of_conj_eq hyl hcy (orderOf y)
   rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one] at hpow
   have hc1 : c ^ orderOf y = 1 := by
     have := congrArg (· * l⁻¹) hpow
@@ -142,14 +133,6 @@ theorem commute_of_odd {K : Subgroup ↥I} (hK : CFSG.IsComponent K) (hKn : K.No
   rw [hcdef] at this
   calc y * l = (y * l * y⁻¹ * l⁻¹) * l * y := by group
     _ = l * y := by rw [this, one_mul]
-
-omit d in
-theorem mem_normalizer_map_subtype {Y : Subgroup ↥I} {k : ↥I}
-    (hk : k ∈ Subgroup.normalizer (Y : Set ↥I)) :
-    (k : G) ∈ Subgroup.normalizer ((Y.map I.subtype : Subgroup G) : Set G) := by
-  refine L15421.mem_normalizer_of_conj_mem ?_
-  rintro _ ⟨y, hy, rfl⟩
-  exact ⟨k * y * k⁻¹, (Subgroup.mem_normalizer_iff.mp hk y).mp hy, rfl⟩
 
 theorem false_of_caseNine (hN : ComponentIndexTwo15418) (hInv : InvolutionCentralizer15418)
     (hc : ¬ CharTwo I)
@@ -211,9 +194,9 @@ theorem false_of_caseNine (hN : ComponentIndexTwo15418) (hInv : InvolutionCentra
   set Ys := oddCoreIn ((K.map π) ⊓
     Subgroup.centralizer ({x} : Set (↥I ⧸ CFSG.pPrimeCore 3 ↥I))) with hYs
   have hYsle : Ys ≤ (K.map π) ⊓ Subgroup.centralizer ({x} : Set (↥I ⧸ CFSG.pPrimeCore 3 ↥I)) :=
-    oddCoreIn_le _
+    E3.oddCoreIn_le _
   have hYsN : (K.map π) ⊓ Subgroup.centralizer ({x} : Set (↥I ⧸ CFSG.pPrimeCore 3 ↥I)) ≤
-      Subgroup.normalizer (Ys : Set (↥I ⧸ CFSG.pPrimeCore 3 ↥I)) := le_normalizer_oddCoreIn _
+      Subgroup.normalizer (Ys : Set (↥I ⧸ CFSG.pPrimeCore 3 ↥I)) := E3.le_normalizer_oddCoreIn _
   have hYsodd : Odd (Nat.card Ys) := odd_card_oddCoreIn _
   obtain ⟨l, hlK, hlx⟩ := hzK
   have hn : l⁻¹ * z ∈ CFSG.pPrimeCore 3 ↥I := by
@@ -296,7 +279,7 @@ theorem false_of_caseNine (hN : ComponentIndexTwo15418) (hInv : InvolutionCentra
   have hK₀K : K₀ ≤ K := (oTwoUpper_le Yt).trans inf_le_left
   have hNK₀ : ∀ k ∈ K, k * l = l * k → k ∈ Subgroup.normalizer (K₀ : Set ↥I) := by
     intro k hk hkl
-    refine normalizer_le_normalizer_oTwoUpper Yt (L15421.mem_normalizer_of_conj_mem ?_)
+    refine normalizer_le_normalizer_oTwoUpper Yt (mem_normalizer_of_forall ?_)
     intro y hy
     refine ⟨K.mul_mem (K.mul_mem hk hy.1) (K.inv_mem hk), ?_⟩
     have hπk : π k ∈ (K.map π) ⊓ Subgroup.centralizer
@@ -360,7 +343,7 @@ theorem false_of_caseNine (hN : ComponentIndexTwo15418) (hInv : InvolutionCentra
     rintro _ ⟨⟨k, hk, rfl⟩, hkz⟩
     have hkz' : k * z = z * k :=
       Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hkz)
-    exact mem_normalizer_map_subtype (hNK₀ k hk ((hzl k hk).mp hkz'))
+    exact HardMathSupport.Solomon.Coordinator.I28_8.mem_normalizer_map_subtype (hNK₀ k hk ((hzl k hk).mp hkz'))
   have hXodd : Odd (Nat.card X) := by
     rwa [hX, Subgroup.card_map_of_injective I.subtype_injective]
   have hXbot := hHc.eq_bot_of_odd_card hXH hHX hXodd

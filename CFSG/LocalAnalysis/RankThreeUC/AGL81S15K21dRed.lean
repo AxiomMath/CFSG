@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dStmt
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bQ8
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bRed
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15KFactsSmall
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -22,97 +30,15 @@ theorem isK21dGroup_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S
   · exact Or.inr (Or.inr (Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩))
   · exact Or.inr (Or.inr (Or.inr ⟨n, hn, ⟨e.symm.trans f⟩⟩))
 
-theorem primePower_p_eq_two_of_card {q : TauCeti.PrimePower} {n : ℕ} (hn : n = 2 ∨ n = 4)
-    (hq : q.card = n) : q.p = 2 := by
-  have h1 : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
-  have hp : q.p.Prime := q.prime_p
-  have h2 : q.p ∣ n := by
-    rw [← hq, h1]
-    exact dvd_pow_self _ (by have := q.exponent_pos; omega)
-  rcases hn with rfl | rfl
-  · exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2
-  · have h4 : q.p ∣ 2 ^ 2 := by simpa using h2
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h4)
-
-theorem isClassicalTwoOrG2_of_isK21dGroup {S : Type} [Group S] (h : IsK21dGroup S) :
-    CFSG.AGLEmbedding.IsClassicalTwoOrG2 S := by
-  rcases h with ⟨d, Q, hcase, he⟩ | h5 | hU | ⟨n, hn, he⟩
-  · rcases hcase with ⟨hQ, hd4⟩ | ⟨hc4, hd⟩
-    · refine Or.inl ⟨d, ?_, he⟩
-      rcases hd4 with hd | hd | hd | hd <;> (rw [hd]; exact hQ)
-    · refine Or.inl ⟨d, ?_, he⟩
-      rw [hd]
-      exact primePower_p_eq_two_of_card (Or.inr rfl) hc4
-  · obtain ⟨d, ⟨q, hq, hd⟩, e⟩ := h5
-    refine Or.inl ⟨d, ?_, e⟩
-    rw [hd]
-    exact primePower_p_eq_two_of_card (Or.inl rfl) hq
-  · obtain ⟨d, ⟨q, hq, hd⟩, e⟩ := hU
-    exact Or.inr (Or.inr ⟨d, Or.inr ⟨q, hq, hd⟩, e⟩)
-  · rcases hn with rfl | rfl
-    · exact Or.inr (Or.inl ⟨6, Or.inr (Or.inl rfl), he⟩)
-    · exact Or.inr (Or.inl ⟨8, Or.inr (Or.inr rfl), he⟩)
-
-theorem isClassicalTwoOrG2_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : CFSG.AGLEmbedding.IsClassicalTwoOrG2 Y') : CFSG.AGLEmbedding.IsClassicalTwoOrG2 Y := by
-  rcases h with ⟨d, hd, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨d, hd, ⟨e'⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.trans e'⟩⟩)
-
 noncomputable def mulEquivInnAut (S : Type) [Group S] (hZ : Subgroup.center S = ⊥) :
     S ≃* ↥(innAut S) :=
   (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)).trans
-    ((QuotientGroup.quotientMulEquivOfEq (K21bRedProof.ker_conj_eq_center S).symm).trans
+    ((QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj S).symm).trans
       (QuotientGroup.quotientKerEquivRange (MulAut.conj : S →* MulAut S)))
 
 theorem isK21dGroup_innAut {S : Type} [Group S] (hZ : Subgroup.center S = ⊥)
     (h : IsK21dGroup S) : IsK21dGroup ↥(innAut S) :=
   isK21dGroup_of_mulEquiv (mulEquivInnAut S hZ) h
-
-theorem center_eq_bot_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hnc : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center S := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
-
-theorem isQuasisimple_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hnc : ∃ a b : S, a * b ≠ b * a) : CFSG.Open.IsQuasisimple S := by
-  have hZ := center_eq_bot_of_simple hnc
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have h1 : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-        (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at h1
-      exact hab (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1))
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
-theorem q8_cases (g : QuaternionGroup 2) :
-    g = 1 ∨ g = QuaternionGroup.a 2 ∨ g * g = QuaternionGroup.a 2 := by
-  revert g
-  decide
-
-theorem q8_central (g : QuaternionGroup 2) :
-    QuaternionGroup.a 2 * g = g * QuaternionGroup.a 2 := by
-  revert g
-  decide
-
-theorem q8_comm (g h : QuaternionGroup 2) (hgh : g * h ≠ h * g) :
-    g * h * g⁻¹ * h⁻¹ = QuaternionGroup.a 2 := by
-  revert g h
-  decide
-
-theorem q8_a2_sq : QuaternionGroup.a 2 * QuaternionGroup.a 2 = (1 : QuaternionGroup 2) := by
-  decide
-
-theorem q8_a2_ne_one : QuaternionGroup.a 2 ≠ (1 : QuaternionGroup 2) := by
-  decide
 
 theorem exists_central_inversion {E : Type} [Group E] [Finite E] (hV : ∀ x y : E, x * y = y * x)
     (hp : ∀ x : E, x ^ 3 = 1) (hc : Nat.card E = 9) {Q : Subgroup (MulAut E)}
@@ -123,7 +49,7 @@ theorem exists_central_inversion {E : Type} [Group E] [Finite E] (hV : ∀ x y :
   set z : ↥Q := e.symm (QuaternionGroup.a 2) with hz
   have hz1 : z ≠ 1 := by
     intro h
-    apply q8_a2_ne_one
+    apply q8_ne
     have h1 := congrArg e h
     rw [hz, MulEquiv.apply_symm_apply, map_one] at h1
     exact h1
@@ -132,7 +58,7 @@ theorem exists_central_inversion {E : Type} [Group E] [Finite E] (hV : ∀ x y :
     intro q
     apply e.injective
     rw [map_mul, map_mul, hz, MulEquiv.apply_symm_apply]
-    exact q8_central _
+    exact quaternion_two_a_comm _
   have hzq : ∀ q : ↥Q, q ≠ 1 → q = z ∨ q * q = z := by
     intro q hq
     rcases q8_cases (e q) with h | h | h
@@ -144,7 +70,7 @@ theorem exists_central_inversion {E : Type} [Group E] [Finite E] (hV : ∀ x y :
     intro a b hab
     apply e.injective
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hz, MulEquiv.apply_symm_apply]
-    exact q8_comm _ _ (fun h => hab (e.injective (by rw [map_mul, map_mul, h])))
+    exact q8_comm_eq _ _ (fun h => hab (e.injective (by rw [map_mul, map_mul, h])))
   have hzz' : ∀ x : E, (z : MulAut E) ((z : MulAut E) x) = x := by
     intro x
     have h := congrArg (fun σ : ↥Q => ((σ : MulAut E) x)) hzz
@@ -279,7 +205,7 @@ theorem card_stab_eq_of_hasQ8 {G : Type} [Group G] (T Inn E : Subgroup G) [Inn.N
   obtain ⟨n, hnT, hnq⟩ := hQA hqQ
   have hw : (n : G) * x * (n : G)⁻¹ = y := by
     have h := congrArg Subtype.val hqxy
-    rw [← hnq, K21bRedProof.normalizerMonoidHom_coe] at h
+    rw [← hnq, actN_mk_coe] at h
     exact h
   rw [← hw]
   exact card_stab_eq T Inn E hnT n.2
@@ -305,27 +231,8 @@ theorem exists_inverting {G : Type} [Group G] (T Inn E : Subgroup G)
     have h1 : E.normalizerMonoidHom (na * nb * na⁻¹ * nb⁻¹) = a * b * a⁻¹ * b⁻¹ := by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hna, hnb]
     have h2 := congrArg (fun σ : MulAut ↥E => ((σ ⟨x, hx⟩ : ↥E) : G)) (h1.trans hz)
-    simp only [K21bRedProof.normalizerMonoidHom_coe, hinv] at h2
+    simp only [CFSG.actN_mk_coe, hinv] at h2
     simpa using h2
-
-theorem mem_normalizer_subgroupOf_iff {G : Type} [Group G] {K E : Subgroup G} (hEK : E ≤ K)
-    (g : ↥K) : g ∈ Subgroup.normalizer ((E.subgroupOf K : Subgroup ↥K) : Set ↥K) ↔
-      (g : G) ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg h
-    constructor
-    · intro hh
-      have h1 := (hg ⟨h, hEK hh⟩).mp hh
-      exact h1
-    · intro hh
-      have hK : h ∈ K := by
-        have h2 : (g : G)⁻¹ * ((g : G) * h * (g : G)⁻¹) * (g : G) ∈ K :=
-          K.mul_mem (K.mul_mem (K.inv_mem g.2) (hEK hh)) g.2
-        simpa [mul_assoc] using h2
-      exact (hg ⟨h, hK⟩).mpr hh
-  · intro hg h
-    exact hg h.1
 
 theorem card_transport {G : Type} [Group G] {K T E : Subgroup G} (hEK : E ≤ K) (x : ↥K) :
     Nat.card ↥((T ⊓ K).subgroupOf K ⊓
@@ -340,13 +247,13 @@ theorem card_transport {G : Type} [Group G] {K T E : Subgroup G} (hEK : E ≤ K)
     ext g
     constructor
     · rintro ⟨⟨hU, hN⟩, hC⟩
-      refine ⟨⟨hU, (mem_normalizer_subgroupOf_iff hEK g).mp hN⟩, ?_⟩
+      refine ⟨⟨hU, (kg7One_mem_normalizer_iff hEK g).mp hN⟩, ?_⟩
       refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
       rw [Set.mem_singleton_iff] at hh
       rw [hh]
       exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hC x rfl)
     · rintro ⟨⟨hU, hN⟩, hC⟩
-      refine ⟨⟨hU, (mem_normalizer_subgroupOf_iff hEK g).mpr hN⟩, ?_⟩
+      refine ⟨⟨hU, (kg7One_mem_normalizer_iff hEK g).mpr hN⟩, ?_⟩
       refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
       rw [Set.mem_singleton_iff] at hh
       rw [hh]
@@ -362,12 +269,12 @@ end K21dRedProof
 theorem K21d_of_K420 (hK420 : K420) (hRes : K21dRes) : K21d := by
   obtain ⟨hSimple, hGeom⟩ := hRes
   intro S _ _ hS N T' R E hInnN hT'N hT'p hSyl hRT' hT'R hRcore hsolv hEN hE hE9 hQ8
-  have := K21bRedProof.finite_mulAut S
+  have := quotFiniteMulAut S
   have := K21bRedProof.innAut_normal S
   obtain ⟨hsimp, hnc⟩ := hSimple S hS
   have : IsSimpleGroup S := hsimp
-  have hZ : Subgroup.center S = ⊥ := K21dRedProof.center_eq_bot_of_simple hnc
-  have hq : CFSG.Open.IsQuasisimple S := K21dRedProof.isQuasisimple_of_simple hnc
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_nonabelian hnc
+  have hq : CFSG.Open.IsQuasisimple S := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnc
   have hcl : CFSG.AGLEmbedding.IsClassicalTwoOrG2 (S ⧸ Subgroup.center S) :=
     K21dRedProof.isClassicalTwoOrG2_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
@@ -379,7 +286,7 @@ theorem K21d_of_K420 (hK420 : K420) (hRes : K21dRes) : K21d := by
       (fun x => Subtype.ext (by simpa using hE.2 x.1 x.2)) hE9 hQ8 _ ?_
     rintro a ⟨n, hn, rfl⟩ x hx
     show ((E.normalizerMonoidHom n x : ↥E) : MulAut S) ∈ E ⊓ innAut S
-    rw [K21bRedProof.normalizerMonoidHom_coe]
+    rw [actN_mk_coe]
     exact ⟨((Subgroup.mem_normalizer_iff.mp n.2) x).mp x.2,
       (K21bRedProof.innAut_normal S).conj_mem x hx.2 n⟩
   rcases hdich with h | h
@@ -406,7 +313,7 @@ theorem K21d_of_K420 (hK420 : K420) (hRes : K21dRes) : K21d := by
     have hu'' := Subgroup.mem_inf.mp hu'.1
     have hSinn : IsK21dGroup ↥(innAut S) := K21dRedProof.isK21dGroup_innAut hZ hS
     have hSylU : CFSG.ABGLocalTools.IsSylowOf 2 ((T' ⊓ innAut S).subgroupOf (innAut S)) ⊤ :=
-      K21bRedProof.isSylowOf_subgroupOf_top hSyl
+      GH74.GLS.Stage2.Final.Thm6.L2012.isSylowOf_subgroupOf hSyl
     have hUD : (T' ⊓ innAut S).subgroupOf (innAut S) ≤
         (N ⊓ Subgroup.normalizer (R : Set (MulAut S))).subgroupOf (innAut S) := by
       intro g hg
@@ -434,7 +341,7 @@ theorem K21d_of_K420 (hK420 : K420) (hRes : K21dRes) : K21d := by
         ∀ e ∈ E.subgroupOf (innAut S), u' * e * u'⁻¹ = e⁻¹ := by
       refine ⟨⟨u, hu''.2⟩, Subgroup.mem_inf.mpr ⟨?_, ?_⟩, ?_⟩
       · exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨hu''.1, hu''.2⟩)
-      · exact (K21dRedProof.mem_normalizer_subgroupOf_iff hEI ⟨u, hu''.2⟩).mpr hu'.2
+      · exact (kg7One_mem_normalizer_iff hEI ⟨u, hu''.2⟩).mpr hu'.2
       · intro e he
         exact Subtype.ext (huinv e.1 he)
     obtain ⟨x, hx, y, hy, hx1, hy1, hne⟩ := hGeom ↥(innAut S) hSinn _ _ _ hSylU hUD hDsolv hEE

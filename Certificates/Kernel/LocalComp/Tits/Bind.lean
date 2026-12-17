@@ -1,8 +1,11 @@
 module
 
 public import Certificates.Kernel.LocalComp.Tits.Data
-public import CFSG.Certificates.Kernel.LocalCompTitsSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.LocalCompTits.Basis
+import CFSG.Certificates.Kernel.LocalCompTits.Orbit
+public import CFSG.Certificates.Kernel.LocalCompTits.Defs
+public import Certificates.Data.Kernel.LocalComp.TitsBfs
 
 set_option maxRecDepth 400000
 
@@ -23,16 +26,16 @@ theorem kCheck : checkK 1755 TP baseVecs.toList CP = true := by quickRfl
 
 theorem pts_eq : orbitPts = Array.ofFn (n := 1755) (fun i => TP i.val) := by
   rw [orbitPts, show (2 : Nat) ^ 11 = 2048 from rfl]
-  exact (orbit_sound kOrbit).1
+  exact (CFSG.KC.LocalComp.TitsSound.orbit_sound kOrbit).1
 
 theorem gens_eq : genTables = Array.ofFn (n := 4) fun s => tabP 1755 (TG s.val) := by
   rw [genTables, orbitPts, show (2 : Nat) ^ 11 = 2048 from rfl]
-  exact (orbit_sound kOrbit).2.1
+  exact (CFSG.KC.LocalComp.TitsSound.orbit_sound kOrbit).2.1
 
-theorem base_eq : chainBase = (CP.take 4).toArray := (checkPts_sound pts_eq kCheck).1
+theorem base_eq : chainBase = (CP.take 4).toArray := (CFSG.KC.LocalComp.TitsSound.checkPts_sound pts_eq kCheck).1
 
 theorem check_eq : checkPts = CP.toArray := by
-  have h := (checkPts_sound pts_eq kCheck).2
+  have h := (CFSG.KC.LocalComp.TitsSound.checkPts_sound pts_eq kCheck).2
   have e : baseVecs.toList.length = 4 := rfl
   change chainBase ++ basisIdx orbitPts = CP.toArray
   rw [base_eq, h, e, List.append_toArray, List.take_append_drop]

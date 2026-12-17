@@ -237,10 +237,10 @@ omit [Finite X] in
 theorem IsProductDisconnected.conjugate_eq_of_mul_inv_mem (h : IsProductDisconnected Z M)
     {x y : X} (hxy : x * y⁻¹ ∈ M) : conjugate M x = conjugate M y := by
   have hnorm : conjugate M (x * y⁻¹) = M := by
-    rw [conjugate_eq_iff_mem_normalizer, h.normalizer_eq_self]
+    rw [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, h.normalizer_eq_self]
     exact hxy
   calc conjugate M x = conjugate (conjugate M (x * y⁻¹)) y := by
-        rw [conjugate_conjugate]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         congr 1
         group
     _ = conjugate M y := by rw [hnorm]
@@ -251,9 +251,9 @@ theorem ZDSetup.exists_centralizer_conj (S : ZDSetup X Z M) {u : X} (hu : orderO
   obtain ⟨a, rfl⟩ := hβ
   obtain ⟨b, rfl⟩ := hγ
   have hua : a * u * a⁻¹ ∈ M :=
-    mem_conjugate_iff.mp ((S.prodDisc.conjugate_eq_iff_mem ⟨a, rfl⟩).mp hβu)
+    Bender.mem_conjugate_iff_mul_inv.mp ((S.prodDisc.conjugate_eq_iff_mem ⟨a, rfl⟩).mp hβu)
   have hub : b * u * b⁻¹ ∈ M :=
-    mem_conjugate_iff.mp ((S.prodDisc.conjugate_eq_iff_mem ⟨b, rfl⟩).mp hγu)
+    Bender.mem_conjugate_iff_mul_inv.mp ((S.prodDisc.conjugate_eq_iff_mem ⟨b, rfl⟩).mp hγu)
   have hu2 : IsPGroup 2 (zpowers (b * u * b⁻¹)) := by
     have h1 : IsPGroup 2 (zpowers u) := by
       refine IsPGroup.of_card (n := 1) ?_
@@ -278,7 +278,7 @@ theorem ZDSetup.exists_centralizer_conj (S : ZDSetup X Z M) {u : X} (hu : orderO
     calc (a⁻¹ * m⁻¹ * b) * u
         = ((a⁻¹ * m⁻¹ * b) * u * (a⁻¹ * m⁻¹ * b)⁻¹) * (a⁻¹ * m⁻¹ * b) := by group
       _ = u * (a⁻¹ * m⁻¹ * b) := by rw [this]
-  · rw [conjugate_conjugate]
+  · rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     apply S.prodDisc.conjugate_eq_of_mul_inv_mem
     have : a * (a⁻¹ * m⁻¹ * b) * b⁻¹ = m⁻¹ := by group
     rw [this]
@@ -287,3 +287,38 @@ theorem ZDSetup.exists_centralizer_conj (S : ZDSetup X Z M) {u : X} (hu : orderO
 end Lemma42
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness.Sec128
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
+
+public theorem _root_.CFSG.GH74.Uniqueness.ZDSetup.sec126_exists_conj_of_isConj (S : ZDSetup X Z M) {u v : X} (huM : u ∈ M) (hu2 : orderOf u = 2)
+    (hvM : v ∈ M) (h : IsConj u v) : ∃ g ∈ M, g⁻¹ * u * g = v := by
+  obtain ⟨g, hg⟩ := isConj_iff.mp h
+  have hg' : g⁻¹⁻¹ * u * g⁻¹ ∈ M := by rw [inv_inv, hg]; exact hvM
+  obtain ⟨m, hm, hmu⟩ := S.exists_mem_conj_of_isPGroup huM (isPGroup_zpowers_of_two hu2) hg'
+  exact ⟨m, hm, by rw [hmu, inv_inv, hg]⟩
+
+end CFSG.GH74.Uniqueness.Sec128
+
+namespace CFSG.GH74.Uniqueness.Sec128
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
+
+public theorem _root_.CFSG.GH74.Uniqueness.ZDSetup.sec126_not_mem_of_mem_dGrp (S : ZDSetup X Z M) {t : X} (htM : t ∉ M) {u : X}
+    (hu : u ∈ M ⊓ conjugate M t) : u ∉ Z := by
+  intro huZ
+  obtain ⟨β, -, huniq⟩ := S.prodDisc.existsUnique_fixed_point S.invariant huZ
+  have hMω : M ∈ omega M := self_mem_omega M
+  have hCω : conjugate M t ∈ omega M := ⟨t, rfl⟩
+  have h1 := huniq M ⟨hMω, (S.prodDisc.conjugate_eq_iff_mem hMω).mpr (Subgroup.mem_inf.mp hu).1⟩
+  have h2 := huniq (conjugate M t)
+    ⟨hCω, (S.prodDisc.conjugate_eq_iff_mem hCω).mpr (Subgroup.mem_inf.mp hu).2⟩
+  have h3 : conjugate M t = M := h2.trans h1.symm
+  apply htM
+  rw [← S.prodDisc.normalizer_eq_self]
+  exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h3
+
+end CFSG.GH74.Uniqueness.Sec128

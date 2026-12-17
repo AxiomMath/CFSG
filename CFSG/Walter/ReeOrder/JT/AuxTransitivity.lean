@@ -5,6 +5,8 @@ import CFSG.Walter.Transitivity.Family
 import CFSG.Walter.Transitivity.OddCore
 import CFSG.Walter.Transitivity.Coprime
 import CFSG.Walter.Transitivity.Step
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
 
 public section
 
@@ -18,16 +20,6 @@ theorem card_le_of_isCyclic_of_pow_eq_one {E : Type*} [Group E] [IsCyclic E] {p 
   exact Nat.le_of_dvd hp (Monoid.exponent_dvd_of_forall_pow_eq_one hexp)
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_centralizer_of_smul_eq_conj {V Q : Subgroup G} [Subgroup.Normalizes V Q]
-    {v : V} {x : Q} (h : v • x = x) :
-    (x : G) ∈ Subgroup.centralizer ({(v : G)} : Set G) := by
-  have h' : (v : G) * x * (v : G)⁻¹ = x := by
-    simpa only [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using
-      congrArg Subtype.val h
-  rw [mul_inv_eq_iff_eq_mul] at h'
-  exact Subgroup.mem_centralizer_singleton_iff.mpr h'.symm
 
 theorem exists_ne_one_centralizer_not_le_of_prime {p : ℕ} [hp : Fact p.Prime]
     {V Q₁ Q₂ D : Subgroup G}
@@ -87,13 +79,13 @@ theorem exists_ne_one_centralizer_not_le_of_prime {p : ℕ} [hp : Fact p.Prime]
     apply hBfix
     intro x hx
     have hbx : (b : V) • x = x := (FixedPoints.mem_subgroup B Q₁ x).mp hx b
-    exact hle ⟨x.2, mem_centralizer_of_smul_eq_conj hbx⟩
+    exact hle ⟨x.2, Transitivity.mem_centralizer_of_smul_eq hbx⟩
   · intro hle
     apply hbfix
     intro x hx
     have hbx : (b : V) • x = x :=
       (FixedPoints.mem_subgroup (Subgroup.zpowers b) Q₂ x).mp hx ⟨b, Subgroup.mem_zpowers b⟩
-    exact hle ⟨x.2, mem_centralizer_of_smul_eq_conj hbx⟩
+    exact hle ⟨x.2, Transitivity.mem_centralizer_of_smul_eq hbx⟩
 
 theorem exists_conjBy_of_le_normalizer_of_prime {p : ℕ} [hp : Fact p.Prime]
     {X Q₁ Q₂ V : Subgroup G} {q : Nat.Primes}
@@ -126,7 +118,7 @@ theorem exists_conjBy_of_le_normalizer_of_prime {p : ℕ} [hp : Fact p.Prime]
     intro Q hQ
     have hmem : Q ⊔ (Q₁ ⊓ Q₂) ∈ section7HFamily X T ({q} : Set Nat.Primes) := by
       refine ⟨sup_le hQ.1.1 (inf_le_left.trans hQ₁.1.1), ?_,
-        le_normalizer_sup hQ.1.2.2 (le_normalizer_inf hQ₁.1.2.2 hQ₂.1.2.2)⟩
+        le_normalizer_sup' hQ.1.2.2 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ₁.1.2.2 hQ₂.1.2.2)⟩
       exact isPiSubgroup_singleton_of_isPGroup
         ((isPGroup_of_isPiSubgroup_singleton hQ.1.2.1).to_sup_of_normal_right'
           (isPGroup_of_isPiSubgroup_singleton (IsPiSubgroup.of_le inf_le_left hQ₁.1.2.1))
@@ -152,7 +144,7 @@ theorem exists_conjBy_of_le_normalizer_of_prime {p : ℕ} [hp : Fact p.Prime]
       Q ⊓ C ≤ K := fun hQ =>
     le_map_pPrimeCore_of_sylow_le_normalizer T hTY (inf_le_inf_right C hQ.1.1)
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) (hcop hQ.1.2.1))
-      (le_normalizer_inf hQ.1.2.2 hTnC)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.2.2 hTnC)
   have hcopK : Nat.Coprime (Nat.card (T : Subgroup G)) (Nat.card K) := by
     obtain ⟨n, hn⟩ := T.isPGroup.exists_card_eq
     rw [hn]
@@ -161,8 +153,8 @@ theorem exists_conjBy_of_le_normalizer_of_prime {p : ℕ} [hp : Fact p.Prime]
     (hTY.trans (le_normalizer_map_pPrimeCore Y))
     (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKY)) hcopK
     (hLK hQ₁) (hLK hQ₂) (IsPiSubgroup.of_le inf_le_left hQ₁.1.2.1)
-    (IsPiSubgroup.of_le inf_le_left hQ₂.1.2.1) (le_normalizer_inf hQ₁.1.2.2 hTnC)
-    (le_normalizer_inf hQ₂.1.2.2 hTnC)
+    (IsPiSubgroup.of_le inf_le_left hQ₂.1.2.1) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ₁.1.2.2 hTnC)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ₂.1.2.2 hTnC)
   obtain ⟨Q₃, hQ₃, hSQ₃⟩ := exists_mem_section7HStarFamily_of_mem_family
     (⟨hSK.trans (hKY.trans inf_le_left), hSπ, hTS⟩ :
       S ∈ section7HFamily X T ({q} : Set Nat.Primes))

@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZeroMulti
 import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -234,7 +236,7 @@ theorem exists_stable_singular_of_similitudes {K V : Type} [Field K] [Finite K] 
     intro u w
     rw [polar, polar, ← map_add, hμAB, hμAB, hμAB]
     ring
-  have h00 : polar Q v v = 0 := by rw [polar_self_eq_two_mul, hQv, mul_zero]
+  have h00 : polar Q v v = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQv, mul_zero]
   have h01 : polar Q v (A v) = 0 := hvA
   have h02 : polar Q v (B v) = 0 := hvB
   have h03 : polar Q v (A (B v)) = 0 := hvAB

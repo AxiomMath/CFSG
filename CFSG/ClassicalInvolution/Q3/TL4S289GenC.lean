@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3C269G9Fin
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenL3
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenU3
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenM12
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -24,43 +25,6 @@ namespace S289G
 section Gen
 
 variable {X : Type} [Group X]
-
-theorem mul_comm_of_mem_omegaStarNbr [Finite X] {Φ : Set (Subgroup X)} (hΩ : HypOmegaGen Φ)
-    {L L' : Subgroup X} (hst : L' ∈ omegaStarNbr Φ L) {a b : X} (ha : IsUniqueInvolution L a)
-    (hb : IsUniqueInvolution L' b) : a * b = b * a := by
-  obtain ⟨-, -, U, hU, hUK, hUN⟩ := hst
-  obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU
-  have hbN : b ∈ Subgroup.normalizer (L : Set X) :=
-    hUN (T3.mem_of_isPGroup hb hUK (Sec6Gen.isPGroup_of_mem_USet hΩ hU) (by omega))
-  have h1 := ha.conj_eq (mem_normalizer_iff_conjSub_eq.mp hbN)
-  calc a * b = (b * a * b⁻¹) * b := by rw [h1]
-    _ = b * a := by group
-
-theorem sup_centralizer_conj {a b : X}
-    (h : Subgroup.centralizer ({a} : Set X) ⊔ Subgroup.centralizer ({b} : Set X) = ⊤) (g : X) :
-    Subgroup.centralizer ({g * a * g⁻¹} : Set X) ⊔
-      Subgroup.centralizer ({g * b * g⁻¹} : Set X) = ⊤ := by
-  have key : ∀ c : X, (Subgroup.centralizer ({c} : Set X)).map (MulAut.conj g).toMonoidHom ≤
-      Subgroup.centralizer ({g * c * g⁻¹} : Set X) := by
-    rintro c _ ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show g * y * g⁻¹ * (g * c * g⁻¹) = g * c * g⁻¹ * (g * y * g⁻¹)
-    calc g * y * g⁻¹ * (g * c * g⁻¹) = g * (y * c) * g⁻¹ := by group
-      _ = g * (c * y) * g⁻¹ := by rw [hy]
-      _ = g * c * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [eq_top_iff]
-  intro x _
-  have hx : g⁻¹ * x * g ∈ Subgroup.centralizer ({a} : Set X) ⊔
-      Subgroup.centralizer ({b} : Set X) := by
-    rw [h]
-    exact Subgroup.mem_top _
-  have h1 := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hx
-  rw [Subgroup.map_sup] at h1
-  have h2 := sup_le_sup (key a) (key b) h1
-  rwa [show (MulAut.conj g).toMonoidHom (g⁻¹ * x * g) = x by
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group] at h2
 
 end Gen
 
@@ -197,7 +161,7 @@ theorem starFrameGenAll_of_lieS3 {X : Type} [Group X] [Finite X] {Φ : Set (Subg
   refine StarFrameGenAll.of_pair hst hn hb fun a ha => ?_
   have hne : a ≠ b := fun e => hst.2.1 (h.noTwins L hL L' ⟨hL'Φ, a, ha, e ▸ hb⟩)
   exact hLMF.2 a b ha.sq ha.ne_one hb.sq hb.ne_one hne
-    (mul_comm_of_mem_omegaStarNbr h.hyp hst ha hb)
+    (T3CII.commute_of_mem_omegaStarNbr_gen h.hyp hst ha hb)
 
 end S3
 
@@ -225,7 +189,7 @@ theorem starFrameGenAll_of_exitS3 {n : ℕ} {X : Type} [Group X] [Finite X]
   obtain ⟨g', hg'⟩ := hL'c
   have hag : a = g * z * g⁻¹ := ha.eq (hg ▸ hz.conj g)
   have hbg : b = g' * z * g'⁻¹ := hb.eq (hg' ▸ hz.conj g')
-  have hab := mul_comm_of_mem_omegaStarNbr h.hyp hst ha hb
+  have hab := T3CII.commute_of_mem_omegaStarNbr_gen h.hyp hst ha hb
   have hne : a ≠ b := fun e => hst.2.1 (h.noTwins L hL L' ⟨hL'Φ, a, ha, e ▸ hb⟩)
   have hex : TightEx X R S z := by
     rcases hout with ⟨h3, -⟩ | hM12
@@ -240,7 +204,7 @@ theorem starFrameGenAll_of_exitS3 {n : ℕ} {X : Type} [Group X] [Finite X]
           rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
             MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
         rw [hk]
-        exact TC.Thin.isPGroup_center_of_oddCore hO
+        exact Generic.isPGroup_center_of_corefree hO
   set s := g⁻¹ * b * g with hs
   have hzs : z * s = s * z := by
     have e1 : z = g⁻¹ * a * g := by rw [hag]; group
@@ -253,7 +217,7 @@ theorem starFrameGenAll_of_exitS3 {n : ℕ} {X : Type} [Group X] [Finite X]
   have hgen' := E3S3NBG.sup_centralizer_of_edgeless_exit e3C269L2_proved e3S3GenL3_proved
     e3S3GenU3_proved e3S3GenM12_proved modelM12Acts3_proved secIdE4Edge_proved h6 hX hm.datum
     (tightClsR_three_iff.mp hm.cls) hex hm.edgeless hO2 hzs hsz hsconj
-  have h2 := sup_centralizer_conj hgen' g
+  have h2 := gen_conj hgen' g
   rw [← hag, show g * s * g⁻¹ = b by rw [hs]; group] at h2
   rw [eq_top_iff, ← h2]
   exact le_sup_left
@@ -278,7 +242,7 @@ theorem tightStar289FrameGenR_of (hN : SecIdStarNbrId3) (hS4 : SecIdStarGenS4)
   rcases hcase.2.2 with hS3 | hS4' | hEx | hE8 | hE64 | hSp6 | hWN
   · exact starFrameGenAll_of_lieS3 hΦ hO hgen hcase.1 hcase.2 hN hS3 hJ'
   · exact hS4 _ _ hΦ hO hgen hcase.1 hcase.2.1 hS4' h284 _ hJ'
-  · exact starFrameGenAll_of_exitS3 (h6 Y R S t hL) (S289.natCard_linkGrp_lt hL) hΦ hO hgen
+  · exact starFrameGenAll_of_exitS3 (h6 Y R S t hL) (natCard_linkGrp_lt_of_large hL) hΦ hO hgen
       hcase.1 hcase.2 hN hEx hJ'
   · exact starFrameGenAll_of_dstarConnected hΦ hgen hE8.2 h284 hJ'
   · exact starFrameGenAll_of_dstarConnected hΦ hgen hE64.2 h284 hJ'

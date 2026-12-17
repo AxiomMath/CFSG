@@ -15,6 +15,11 @@ import CFSG.Sporadic.ON
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 public import CFSG.RankThree.PartTwo.Sec14.Item148PointProofHJ
 public import CFSG.Sporadic.ON.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -50,7 +55,7 @@ theorem Base.false_of_hyperplane_le (hC : Base A a X)
         pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G))) : False := by
   have hKXc : ⁅K, X⁆ ≤ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) :=
     (Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hK hX hKX).trans
-      (inSubgroup_theta_le_pPrimeCoreOf _)
+      (Ronan148B.PS.inSubgroup_theta_le _)
   have hall : ∀ δ ∈ H, ∀ γ, sig X δ γ = γ := fun δ hδ =>
     hC.sig_eq_self_of_commutator_mem (hC.le_centralizer (hH.1 hδ))
       (fun y hy => hKXc (Subgroup.commutator_mem_commutator (hHK hδ) hy))
@@ -66,7 +71,7 @@ theorem Base.false_of_hyperplane_le (hC : Base A a X)
   · exact hC.false_of_trivial hT hAmax hH.1 hxA hAD hall hx
   · push Not at hx
     obtain ⟨i, hi⟩ := hC.exists_zpow_of_trivial hH.1 hxA hAD hall (hD.1 hδ₀D)
-    exact hγ₀ ((hi γ₀).trans (zpow_apply_eq_of_apply_eq (hx γ₀) i))
+    exact hγ₀ ((hi γ₀).trans (zpow_apply_eq_self (hx γ₀) i))
 
 theorem exists_isLBConfig_on
     (h134 : Item134)
@@ -102,7 +107,7 @@ theorem exists_isLBConfig_on
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ2 hdL hd'1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d'} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd'1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd'1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ2 hdL hd'1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hRK⟩ :=
@@ -128,7 +133,7 @@ theorem exists_isLBConfig_on
   obtain ⟨-, h9, -⟩ := j2_point_facts hdata hJ2
   have hH : IsHyperplane A (A ⊓ Lb') := ⟨inf_le_left, by rw [hD13.card_eq, h9]⟩
   have hKa : K ∈ thetaComponentsAt 3 a := by
-    rw [Item148PtRes.thetaComponentsAt_eq_of_zpowers_eq hda]
+    rw [Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq hda]
     exact hK
   have hA6 : Sec4.IsTripleCover (↥K ⧸ aschbacherSolvableCore 3 ↥K)
       (alternatingGroup (Fin 6)) → False := by
@@ -138,7 +143,7 @@ theorem exists_isLBConfig_on
     obtain ⟨-, ⟨e₁⟩⟩ := hKA6
     obtain ⟨-, ⟨e₂⟩⟩ := hT
     have h1 := Nat.card_congr (e₁.symm.trans e₂).toEquiv
-    rw [Item148HJ.card_alternatingGroup_six, CFSG.Sporadic.ON.card_ON] at h1
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, CFSG.Sporadic.ON.card_ON_eq] at h1
     norm_num at h1
   rcases h134 G A b' Lb' hdata hJ2 d' hd'A hd'1 ⟨_, hS⟩ K hK hRK with
     ⟨-, hKA6, -⟩ | ⟨-, hKA6, -⟩ | ⟨-, hWd, hΩeq, hΩ12⟩
@@ -235,7 +240,7 @@ theorem exists_isLBConfig_on
       have h2 := hD.2
       omega
   have hc' := hc.map (MulAut.conj (w₂ * w₁⁻¹))
-  rw [Sec13.map_conj_eq_of_mem_normalizer hwN, hBw] at hc'
+  rw [map_conj_eq_of_mem_normalizer' hwN, hBw] at hc'
   exact ⟨_, _, _, hc'⟩
 
 end Res9Fix

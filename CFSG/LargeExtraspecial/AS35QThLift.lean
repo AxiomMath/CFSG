@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QThXb
 public import CFSG.LargeExtraspecial.AS35QThSec2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,14 +22,6 @@ structure ThLift (S : Setting G) extends ThSetup S where
   hZh : S.ρ ⟨Zh, hZhM⟩ = ζ
   hZt : Zh * (g * S.z * g⁻¹) = g * S.z * g⁻¹ * Zh
   hZ3 : Zh ^ 3 = 1
-
-theorem pow_four_pow_eq {H : Type*} [Monoid H] {x : H} (hx : x ^ 3 = 1) (j : ℕ) :
-    x ^ (2 ^ j * 2 ^ j) = x := by
-  have h41 : 4 ^ j % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [← mul_pow, show (2 * 2 : ℕ) = 4 by norm_num, ← Nat.div_add_mod (4 ^ j) 3, pow_add,
-    pow_mul, hx, one_pow, one_mul, h41, pow_one]
 
 theorem exists_lift (T : ThSetup S) (hS : S.SixHyp) : Nonempty (ThLift S) := by
   obtain ⟨⟨m, hmM⟩, hm⟩ := T.hXM T.hζX
@@ -88,7 +81,7 @@ theorem zeta_cube (v : S.Qt) :
 
 theorem eq_zero_of_zeta {v : S.Qt} (h : (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v) : v = 0 := by
   have := T.zeta_sq v
-  rwa [h, h, add_self_zmod2, zero_add] at this
+  rwa [h, h, f2_add_self, zero_add] at this
 
 theorem eq_one_or_z_of_commute {x : G} (hx : x ∈ S.QG) (hc : x * T.Zh = T.Zh * x) :
     x = 1 ∨ x = S.z := by
@@ -127,7 +120,7 @@ theorem exists_commute_rho_eq {m : G} (hm : m ∈ S.M) :
     have h := T.zeta_sq w
     calc w = (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) w) +
           (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) w + w + w := by rw [h, zero_add]
-      _ = _ := by rw [add_assoc _ w w, add_self_zmod2, add_zero, add_comm]
+      _ = _ := by rw [add_assoc _ w w, f2_add_self, add_zero, add_comm]
   rcases (S.cl_eq_cl_iff huQ hwQ).mp hc with h | h
   · refine ⟨q⁻¹ * m, S.M.mul_mem (S.M.inv_mem (S.QG_le_M hq)) hm, ?_, ?_⟩
     · have h1 : q * T.Zh * q⁻¹ = x := by

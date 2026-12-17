@@ -65,7 +65,7 @@ theorem le_sup_inf_centralizer (hH : Hyp1223 G T L V)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLV := le_normalizer_of_hyp1223 hH
-  have hSyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_quasithinIsSylowTwo hH.sylow le_sup_right
+  have hSyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo hH.sylow le_sup_right
   have hSL : IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal hSyl le_sup_left (sup_le Subgroup.le_normalizer hH.normalizes)
   set α : ↥L →* MulAut ↥V := A4.actionOn V L hLV with hα
@@ -256,7 +256,7 @@ theorem lem12220Transv_of (h1222 : Stmt12_2_2) : Lem12220Transv := by
     rw [htop, Subgroup.card_top]
   obtain ⟨m, hVm⟩ : ∃ m : ℕ, Nat.card ↥V = 2 ^ m := by
     let _ := MulAutTwo.zmod2Module hV2'
-    exact ⟨_, MulAutTwo.card_eq_pow_finrank⟩
+    exact ⟨_, card_eq_pow_finrank_fag⟩
   have hAut : Nat.card (MulAut ↥V) = ∏ i : Fin m, (2 ^ m - 2 ^ (i : ℕ)) :=
     MulAutTwo.card_mulAut hV2' hVm
   rw [hAut] at hcardL

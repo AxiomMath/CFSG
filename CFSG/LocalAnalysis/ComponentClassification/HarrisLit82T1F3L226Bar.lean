@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Cases
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Bar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Bar
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -16,17 +20,6 @@ namespace F3L226
 section Components
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem isSubnormal_subgroupOf_mono {A D C : Subgroup Q} (hDC : D ≤ C)
-    (h : (A.subgroupOf C).IsSubnormal) : (A.subgroupOf D).IsSubnormal := by
-  have h1 := h.subgroupOf (K := D.subgroupOf C)
-  have heq : A.subgroupOf D = ((A.subgroupOf C).subgroupOf (D.subgroupOf C)).comap
-      (subgroupOfEquivOfLe hDC).symm.toMonoidHom := by
-    ext x
-    exact Iff.rfl
-  rw [heq]
-  exact h1.comap _
 
 omit [Finite Q] in
 theorem isQuasisimple_of_gw (hD : GorensteinWalter.IsQuasisimple Q) : IsQuasisimple Q := by
@@ -54,17 +47,11 @@ theorem isQuasisimple_of_gw (hD : GorensteinWalter.IsQuasisimple Q) : IsQuasisim
   exact hne (ha.trans hb.symm)
 
 omit [Finite Q] in
-theorem isSubnormal_of_isComponentOf {D : Subgroup Q}
-    (hD : GorensteinWalter.IsComponentOf D ⊤) : D.IsSubnormal := by
-  have h := hD.2.1.map (f := (⊤ : Subgroup Q).subtype) (fun x => ⟨⟨x, mem_top x⟩, rfl⟩)
-  rwa [subgroupOf_map_subtype, inf_top_eq] at h
-
-omit [Finite Q] in
 theorem isComponentOf_map_conj {D : Subgroup Q} (hD : GorensteinWalter.IsComponentOf D ⊤)
     (g : Q) : GorensteinWalter.IsComponentOf (D.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  refine ⟨le_top, ((isSubnormal_of_isComponentOf hD).map (f := (MulAut.conj g).toMonoidHom)
+  refine ⟨le_top, ((LocalAnalysis.UniquenessCase.UC6.N588.isSubnormal_of_isComponentOf_top hD).map (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).surjective).subgroupOf, ?_⟩
-  exact F3L221.gwIsQuasisimple (LocalCores.isQuasisimple_of_mulEquiv
+  exact Quasithin.SBc3.gwQuasisimple (LocalCores.isQuasisimple_of_mulEquiv
     (D.equivMapOfInjective _ (MulAut.conj g).injective) (isQuasisimple_of_gw hD.2.2))
 
 @[expose] def compCentralizer (Q : Type*) [Group Q] : Subgroup Q :=
@@ -108,7 +95,7 @@ theorem le_compCentralizer {t : Q} {D₀ X : Subgroup Q}
       _ = t * a := by rw [h1, one_mul]
   have hDC : D ≤ centralizer ({t} : Set Q) := fun a ha =>
     mem_centralizer_singleton_iff.mpr (hcomm a ha)
-  exact (F3L221.commute_of_isQuasisimple hDC (isSubnormal_of_isComponentOf hD).subgroupOf
+  exact (F3L221.commute_of_isQuasisimple hDC (LocalAnalysis.UniquenessCase.UC6.N588.isSubnormal_of_isComponentOf_top hD).subgroupOf
     (isQuasisimple_of_gw hD.2.2) hXC hXs hXsol x hx d hd).symm
 
 omit [Finite Q] in
@@ -120,7 +107,7 @@ theorem isSubnormal_of_le_compCentralizer {t : Q} {X : Subgroup Q}
   have : (compCentralizer Q).Normal := compCentralizer_normal
   have h2 : ((compCentralizer Q).subgroupOf ⊤).IsSubnormal :=
     (Subgroup.Normal.subgroupOf inferInstance ⊤).isSubnormal
-  have h3 := CFSG.GroupTheory.isSubnormal_subgroupOf_trans hX le_top h1 h2
+  have h3 := fj_isSubnormal_subgroupOf_trans hX le_top h1 h2
   have h4 := h3.map (f := (⊤ : Subgroup Q).subtype) (fun x => ⟨⟨x, mem_top x⟩, rfl⟩)
   rwa [subgroupOf_map_subtype, inf_top_eq] at h4
 
@@ -129,15 +116,6 @@ theorem compCentralizer_le_centralizer {t : Q} {D₀ : Subgroup Q}
     (hD₀ : GorensteinWalter.IsComponentOf D₀ ⊤) (htD₀ : t ∈ D₀) :
     compCentralizer Q ≤ centralizer {t} := fun _ hx =>
   mem_centralizer_singleton_iff.mpr ((mem_compCentralizer.mp hx D₀ hD₀ t htD₀)).symm
-
-omit [Finite Q] in
-theorem commutator_le_of_le_normalizer {D X : Subgroup Q} (hXN : X ≤ normalizer (D : Set Q)) :
-    ⁅D, X⁆ ≤ D := by
-  rw [Subgroup.commutator_le]
-  intro d hd x hx
-  have h1 : x * d⁻¹ * x⁻¹ ∈ D := (mem_normalizer_iff.mp (hXN hx) _).mp (inv_mem hd)
-  rw [commutatorElement_def, show d * x * d⁻¹ * x⁻¹ = d * (x * d⁻¹ * x⁻¹) by group]
-  exact mul_mem hd h1
 
 omit [Finite Q] in
 theorem commutator_normal_subgroupOf {D X : Subgroup Q} :
@@ -215,7 +193,7 @@ theorem commute_or_le_commutator {D X : Subgroup Q} (hD : GorensteinWalter.IsCom
     have h1 : l * x * l⁻¹ * x⁻¹ ∈ ⁅D, X⁆ := by
       have h0 := commutator_mem_commutator hl hx
       rwa [commutatorElement_def] at h0
-    have h2 : (⟨_, commutator_le_of_le_normalizer hXN h1⟩ : ↥D) ∈ center ↥D :=
+    have h2 : (⟨_, commutator_le_left_of_le_normalizer hXN h1⟩ : ↥D) ∈ center ↥D :=
       h (by rw [mem_subgroupOf]; exact h1)
     have h3 := mem_center_iff.mp h2 ⟨m, hm⟩
     exact (congrArg Subtype.val h3).symm
@@ -228,52 +206,6 @@ end Components
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem centralizer_mk_eq {w v : G} (hvM : v ∈ centralizer ({w} : Set G)) :
-    centralizer ({(⟨v, hvM⟩ : ↥(centralizer ({w} : Set G)))} :
-        Set ↥(centralizer ({w} : Set G))) =
-      (centralizer {w} ⊓ centralizer {v} : Subgroup G).subgroupOf (centralizer {w}) := by
-  ext x
-  rw [mem_subgroupOf, mem_inf]
-  constructor
-  · intro h
-    have h' : x * ⟨v, hvM⟩ = ⟨v, hvM⟩ * x := mem_centralizer_singleton_iff.mp h
-    exact ⟨x.2, mem_centralizer_singleton_iff.mpr (congrArg Subtype.val h')⟩
-  · rintro ⟨-, h⟩
-    exact mem_centralizer_singleton_iff.mpr (Subtype.ext (mem_centralizer_singleton_iff.mp h))
-
-omit [Finite G] in
-theorem isSolvableTwoComponentIn_subgroupOf {J A M : Subgroup G} (hJA : J ≤ A)
-    (hAM : A ≤ M) (h : IsSolvableTwoComponentIn J A) :
-    IsSolvableTwoComponentIn (J.subgroupOf M) (A.subgroupOf M) := by
-  have hJM : J ≤ M := hJA.trans hAM
-  let eA : ↥(A.subgroupOf M) ≃* ↥A := subgroupOfEquivOfLe hAM
-  let eJ : ↥(J.subgroupOf M) ≃* ↥J := subgroupOfEquivOfLe hJM
-  refine ⟨fun x hx => hJA hx, ?_, ?_, ?_⟩
-  · have hmap : (J.subgroupOf A).map eA.symm.toMonoidHom =
-        (J.subgroupOf M).subgroupOf (A.subgroupOf M) := by
-      ext x
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact hy
-      · intro hx
-        exact ⟨eA x, hx, eA.symm_apply_apply x⟩
-    rw [← hmap]
-    exact h.2.1.map eA.symm.surjective
-  · apply map_injective M.subtype_injective
-    rw [map_map, map_map]
-    have h1 : M.subtype.comp (J.subgroupOf M).subtype = J.subtype.comp eJ.toMonoidHom :=
-      MonoidHom.ext fun _ => rfl
-    have h2 : M.subtype.comp (A.subgroupOf M).subtype = A.subtype.comp eA.toMonoidHom :=
-      MonoidHom.ext fun _ => rfl
-    rw [h1, h2, ← map_map, ← map_map, pPrimeCore_map_iso 2 eJ, pPrimeCore_map_iso 2 eA]
-    exact h.2.2.1
-  · rcases h.2.2.2 with h1 | h1
-    · obtain ⟨e⟩ := h1
-      exact .inl ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
-    · obtain ⟨e⟩ := h1
-      exact .inr ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
-
 theorem isSolvableTwoComponentIn_hatIn {w v : G} (hv : orderOf v = 2)
     (hvM : v ∈ centralizer ({w} : Set G)) {J : Subgroup G}
     (hJ : IsSolvableTwoComponentIn J (centralizer {w} ⊓ centralizer {v})) :
@@ -284,7 +216,7 @@ theorem isSolvableTwoComponentIn_hatIn {w v : G} (hv : orderOf v = 2)
     exact hv
   have hJ' : IsSolvableTwoComponentIn (J.subgroupOf (centralizer {w}))
       (centralizer {(⟨v, hvM⟩ : ↥(centralizer ({w} : Set G)))}) := by
-    rw [centralizer_mk_eq hvM]
+    rw [OddStandard.HigherRank.F3.Ident.centralizer_mk_eq hvM]
     exact isSolvableTwoComponentIn_subgroupOf hJ.1 inf_le_left hJ
   exact F3L221.isSolvableTwoComponentIn_map_mk hv' hJ'
 
@@ -294,7 +226,7 @@ theorem isComponentOf_hatIn {w : G} {K : Subgroup G} (hK : IsTwoComponentIn K (c
   have hq : IsQuasisimple ↥(hatIn w K) :=
     LocalCores.isQuasisimple_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot) hcomp.2.2
-  exact ⟨⟨le_top, hcomp.1.subgroupOf, F3L221.gwIsQuasisimple hq⟩, hq⟩
+  exact ⟨⟨le_top, hcomp.1.subgroupOf, Quasithin.SBc3.gwQuasisimple hq⟩, hq⟩
 
 end F3L226
 

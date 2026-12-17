@@ -9,6 +9,9 @@ public import Mathlib.Algebra.Field.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 import Mathlib.Tactic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 namespace CFSG
 end CFSG
@@ -73,40 +76,6 @@ private lemma two_ne_zero_of_odd_card (K : Type u) [Field K] [Finite K]
     simpa [Nat.card_eq_fintype_card] using hdvd_card
   exact hodd.not_two_dvd_nat hprime_dvd
 
-private lemma quad_ne_zero (K : Type u) [Field K] (lam : K) :
-    (X ^ 2 - C lam : K[X]) ≠ 0 := by
-  intro h
-  have hcoeff : (X ^ 2 - C lam).coeff 2 = (0 : K[X]).coeff 2 :=
-    congrArg (fun p : K[X] => p.coeff 2) h
-  simp at hcoeff
-
-private lemma quad_natDegree (K : Type u) [Field K] (lam : K) :
-    (X ^ 2 - C lam : K[X]).natDegree = 2 := by
-  apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [natDegree_X_pow_sub_C]
-  · simp
-
-private lemma emb_det (K : Type u) [Field K] (lam a b : K) :
-    (!![a, b * lam; b, a] : Matrix (Fin 2) (Fin 2) K).det =
-      a ^ 2 - b ^ 2 * lam := by
-  simp [Matrix.det_fin_two, pow_two, mul_comm, mul_left_comm]
-
-private lemma emb_mul (K : Type u) [Field K] (lam a b c d : K) :
-    (!![a, b * lam; b, a] : Matrix (Fin 2) (Fin 2) K) *
-      !![c, d * lam; d, c] =
-    !![a * c + b * d * lam, (a * d + b * c) * lam;
-      a * d + b * c, a * c + b * d * lam] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-
-private lemma emb_diag_conj (K : Type u) [Field K] (lam a b : K) :
-    (!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) K) *
-      !![a, b * lam; b, a] * !![1, 0; 0, -1] =
-    !![a, -(b * lam); -b, a] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 /-- The concrete standard nonsplit torus of `PGL₂(K)`: the projective image
 of the invertible matrices `!![a, b * lam; b, a]`.  Its carrier is the same
 predicate as `pGammaL2NonsplitTorus K lam`; this definition is written with
@@ -133,7 +102,7 @@ public def pgl2ConcreteNonsplitTorus (K : Type u) [Field K] (lam : K) :
           !![a * c + b * d * lam, (a * d + b * c) * lam;
             a * d + b * c, a * c + b * d * lam]
       rw [hA, hB]
-      exact emb_mul K lam a b c d
+      exact CFSG.emb_mul K lam a b c d
   inv_mem' := by
     intro x hx
     rcases hx with ⟨A, a, b, hx, hA⟩
@@ -612,7 +581,7 @@ public theorem pgl2_concrete_nonsplit_torus_centralizer_data
     exact hw_ne_one hw1
   have hnorm_emb (x : Eˣ) :
       (b2.repr (x : E) 0) ^ 2 - (b2.repr (x : E) 1) ^ 2 * lam ≠ 0 := by
-    rw [← emb_det K lam (b2.repr (x : E) 0) (b2.repr (x : E) 1)]
+    rw [← CFSG.emb_det K lam (b2.repr (x : E) 0) (b2.repr (x : E) 1)]
     change (emb (b2.repr (x : E) 0) (b2.repr (x : E) 1)).det ≠ 0
     have hlmx : Algebra.leftMulMatrix b2 (x : E) =
         emb (b2.repr (x : E) 0) (b2.repr (x : E) 1) := by
@@ -640,7 +609,7 @@ public theorem pgl2_concrete_nonsplit_torus_centralizer_data
         Matrix.GeneralLinearGroup.scalar (Fin 2)
           (Units.mk0 (a ^ 2 - b ^ 2 * lam) (by
             simpa [a, b] using hnorm_emb x)) := by
-      rw [emb_mul K lam a (-b) a b]
+      rw [CFSG.emb_mul K lam a (-b) a b]
       apply Matrix.ext
       intro i j
       fin_cases i <;> fin_cases j <;>
@@ -650,7 +619,7 @@ public theorem pgl2_concrete_nonsplit_torus_centralizer_data
         | left; ring
         | ring
     have hdet_neg : (emb a (-b)).det ≠ 0 := by
-      rw [emb_det K lam a (-b)]
+      rw [CFSG.emb_det K lam a (-b)]
       convert hnorm_emb x using 1
       ring
     let A : GL (Fin 2) K :=
@@ -813,10 +782,10 @@ public theorem pgl2_concrete_nonsplit_torus_centralizer_data
         simp [emb, coord, hrepr0, hrepr1]
       have hnorm_z : Algebra.norm K z = a ^ 2 - c ^ 2 * lam := by
         rw [Algebra.norm_eq_matrix_det b2 z, hlm_z]
-        exact emb_det K lam a c
+        exact CFSG.emb_det K lam a c
       have hnorm_z_ne : Algebra.norm K z ≠ 0 := by
         rw [hnorm_z]
-        rwa [← emb_det K lam a c]
+        rwa [← CFSG.emb_det K lam a c]
       have hz_ne : z ≠ 0 :=
         (Algebra.norm_ne_zero_iff_of_basis b2).1 hnorm_z_ne
       let x : Eˣ := Units.mk0 z hz_ne
@@ -880,13 +849,13 @@ public theorem pgl2_concrete_nonsplit_torus_centralizer_data
         simp [emb, coord, hrepr0, hrepr1]
       have hnorm_z : Algebra.norm K z = a ^ 2 - c ^ 2 * lam := by
         rw [Algebra.norm_eq_matrix_det b2 z, hlm_z]
-        rw [emb_det K lam a (-c)]
+        rw [CFSG.emb_det K lam a (-c)]
         ring
       have hnorm_z_ne : Algebra.norm K z ≠ 0 := by
         rw [hnorm_z]
         have hdet' : a ^ 2 - c ^ 2 * lam ≠ 0 := by
           convert hdet using 1
-          rw [emb_det K lam a (-c)]
+          rw [CFSG.emb_det K lam a (-c)]
           ring
         exact hdet'
       have hz_ne : z ≠ 0 :=
@@ -1057,10 +1026,10 @@ public theorem pgl2_concrete_nonsplit_torus_centralizer_data
       exact A.det_ne_zero
     have hnorm_z : Algebra.norm K z = a ^ 2 - b ^ 2 * lam := by
       rw [Algebra.norm_eq_matrix_det b2 z, hlm_z]
-      exact emb_det K lam a b
+      exact CFSG.emb_det K lam a b
     have hnorm_z_ne : Algebra.norm K z ≠ 0 := by
       rw [hnorm_z]
-      rwa [← emb_det K lam a b]
+      rwa [← CFSG.emb_det K lam a b]
     have hz_ne : z ≠ 0 := (Algebra.norm_ne_zero_iff_of_basis b2).1 hnorm_z_ne
     let xu : Eˣ := Units.mk0 z hz_ne
     have hxmul : (mulGL xu : Matrix (Fin 2) (Fin 2) K) = emb a b := by

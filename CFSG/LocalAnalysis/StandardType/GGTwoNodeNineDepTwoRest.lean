@@ -12,11 +12,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem nt9_A_of_Ax {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
-    {Bs X : Subgroup G} {z : G} (h : GGResXDatumAx p Bs X z n) : GGResXDatumA p Bs X n := by
-  obtain ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl, -⟩ := h
-  exact ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl⟩
-
 private lemma nt9_row_tag {p : ℕ} {J X : LargeEvenLabel} (h : ggRowTwoNode p J X) (h9 : 8 ≤ X.rank) :
     X.tag = .A ∨ X.tag = .twA := by
   rcases h with ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩
@@ -44,7 +39,7 @@ theorem ggResTwoNodeNineDepTwo_of_rest (hAll : LR6NineAll) (hOrb : GGResCentBoun
       hRowN hxL with ⟨-, hA⟩ | ⟨hE', -⟩
     · have hXd : GGResXDatumA p Bs L 8 := by
         rcases hA with hAx | ⟨-, hXA⟩
-        · simpa [hrank] using (nt9_A_of_Ax hAx)
+        · simpa [hrank] using (l6a_A_of_Ax hAx)
         · simpa [hrank] using hXA
       exact ggTwoNodeNineDepL_two hAll hOrb hFix hFixK hp3 hH hx hXd hnc hKs
     · exfalso
@@ -68,7 +63,7 @@ theorem ggResTwoNodeNineDepTwoRest_of_W1 (hAll : LR6NineAll) (hOrbK : GGResCentB
     hyK with ⟨-, hA⟩ | ⟨hE', -⟩
   · have hXd : GGResXDatumA p Bs K 8 := by
       rcases hA with hAx | ⟨-, hXA⟩
-      · simpa [hrank] using (nt9_A_of_Ax hAx)
+      · simpa [hrank] using (l6a_A_of_Ax hAx)
       · simpa [hrank] using hXA
     have hstrong : ∀ b : ↥Bs, (∀ ψ ∈ ggAutomizer K Bs, ψ b = b) → (b : G) ∈ Subgroup.zpowers y :=
       fun b hb => hW1 G p B Bs x L D J y K hH hF hS hE hrowK' hnc hLs hXd b hb

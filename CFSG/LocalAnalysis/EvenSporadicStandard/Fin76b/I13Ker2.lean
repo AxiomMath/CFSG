@@ -121,7 +121,7 @@ theorem S0_le_Thz : zpowers z ⊔ c.Zs ≤ c.KR ⊔ zpowers z :=
 
 theorem S0_max {P : Subgroup G} (hP : IsPGroup 2 P) (hPΘ : P ≤ c.KR ⊔ zpowers z)
     (hS : zpowers z ⊔ c.Zs ≤ P) : P ≤ zpowers z ⊔ c.Zs := by
-  have hzP : z ∈ P := hS (mem_sup_left (mem_zpowers z))
+  have hzP : z ∈ P := hS (Subgroup.mem_sup_left (mem_zpowers z))
   have hZP : c.Zs ≤ P := le_sup_right.trans hS
   have hP' : IsPGroup 2 (P ⊓ c.KR : Subgroup G) := hP.to_le inf_le_left
   have hK : P ⊓ c.KR ≤ c.Zs := by
@@ -130,12 +130,12 @@ theorem S0_max {P : Subgroup G} (hP : IsPGroup 2 P) (hPΘ : P ≤ c.KR ⊔ zpowe
   intro p hp
   obtain ⟨k, hk, hpk | hpk⟩ := c.mem_Thz (hPΘ hp)
   · rw [hpk] at hp ⊢
-    exact mem_sup_right (hK ⟨hp, hk⟩)
+    exact Subgroup.mem_sup_right (hK ⟨hp, hk⟩)
   · rw [hpk] at hp ⊢
     have hkP : k ∈ P := by
       have := mul_mem hp (inv_mem hzP)
       simpa using this
-    exact mul_mem (mem_sup_right (hK ⟨hkP, hk⟩)) (mem_sup_left (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_right (hK ⟨hkP, hk⟩)) (Subgroup.mem_sup_left (mem_zpowers z))
 
 theorem exists_conj_into_S0 {y : G} (hy : y ∈ c.KR ⊔ zpowers z) (hy2 : y * y = 1) :
     ∃ g ∈ c.KR ⊔ zpowers z, g⁻¹ * y * g ∈ zpowers z ⊔ c.Zs :=
@@ -208,7 +208,7 @@ theorem exists_comm_adjust {n : G} (hn : n ∈ c.N1)
   have hyΘ : z * u ∈ c.KR ⊔ zpowers z := by
     have : z * u = (z * u * z⁻¹) * z := by group
     rw [this]
-    exact mul_mem (mem_sup_left (c.z_conj_KR huK)) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left (c.z_conj_KR huK)) (Subgroup.mem_sup_right (mem_zpowers z))
   have hy2 : (z * u) * (z * u) = 1 := by
     rw [hyeq]
     calc n⁻¹ * z * n * (n⁻¹ * z * n) = n⁻¹ * (z * z) * n := by group

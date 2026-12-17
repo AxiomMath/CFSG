@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.ModuleS
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockBridge
 public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_small_support_decomposition {S L : Subgroup G}
   have hML : L ⊔ S ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (fun x hx => Subgroup.le_normalizer hx) hSL
   have hXn : ∀ m ∈ L ⊔ S, ∀ x ∈ ⁅blockV S L, L⁆, m * x * m⁻¹ ∈ ⁅blockV S L, L⁆ :=
-    fun m hm x hx => conj_mem_commutator' (hMV hm) (hML hm) hx
+    fun m hm x hx => conj_mem_commutator_of_normalizer (hMV hm) (hML hm) hx
   let Z₀ : Subgroup G := omegaOneCenterOf (thompsonJ S)
   have hZS : Z₀ ≤ S := (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le _).trans
     (thompsonJ_le_self S)
@@ -74,10 +75,10 @@ theorem false_of_small_support_decomposition {S L : Subgroup G}
     have := hN.conj_mem ⟨z, hZS hz⟩ (Subgroup.mem_subgroupOf.2 hz) ⟨s, hs⟩
     exact Subgroup.mem_subgroupOf.1 this
   have hYel : IsElemAbelian 2 (Z₀ ⊔ blockV S L) :=
-    CFSG.CGT.PushingUpLit.BHS.isElemAbelian_sup' (B2F.isElemAbelian_omegaOneCenterOf _) hVel
+    CFSG.CGT.PushingUpLit.BHS.isElemAbelian_sup' (Sec15.SimsBaumann.sbred_isElemAbelian _) hVel
       (fun z hz v hv => hZC z hz v hv)
   have hYc : ∀ a ∈ Z₀ ⊔ blockV S L, ∀ b ∈ Z₀ ⊔ blockV S L, a * b = b * a :=
-    fun a ha b hb => CFSG.CGT.PushingUpLit.BHS.isElemAbelian_comm' hYel ha hb
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hYel ha hb
   have hVY : blockV S L ≤ Z₀ ⊔ blockV S L := le_sup_right
   have hgZV : ∀ y ∈ Z₀ ⊔ blockV S L, ⁅g, y⁆ ∈ blockV S L :=
     commutator_mem_sup hVc (fun z hz v hv => hZC z hz v hv) (fun z hz => hZL z hz g hgL)
@@ -220,7 +221,7 @@ theorem false_of_small_support_decomposition {S L : Subgroup G}
     obtain ⟨j, hjJ, δ, hδS, hδfix, rfl⟩ := hdecomp s hs
     have hzj : Commute (j : G) z :=
       (Subgroup.mem_centralizer_iff.1
-        ((CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf _ hz).2) j hjJ)
+        ((Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hz).2) j hjJ)
     have hjz : j * z⁻¹ = z⁻¹ * j := hzj.inv_right.eq
     have hz' : ⁅z, (δ : G) * j⁆ = ⁅z, (δ : G)⁆ := by
       calc ⁅z, (δ : G) * j⁆ = z * (δ : G) * (j * z⁻¹) * j⁻¹ * (δ : G)⁻¹ := by

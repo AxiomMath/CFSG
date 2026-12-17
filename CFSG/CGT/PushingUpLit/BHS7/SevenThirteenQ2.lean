@@ -29,7 +29,7 @@ theorem not_le_of_mem_offQ (hK2 : pCoreOf 2 K = ⊥) {P E R : Subgroup (MulAut V
         rwa [conjSub_eq_of_mem_normalizer (hPR hg)] at this
       exact ⟨conjSub_mem_offQMin (hPK hg) hB (hle.trans hRS), hle⟩
     · rintro g hg B ⟨hB, hBR⟩
-      rw [conjSub_eq_of_commute (hcomm B hB g hg)]
+      rw [FourOneTools.conjSub_eq_of_comm (hcomm B hB g hg)]
       exact ⟨hB, hBR⟩
     · rintro B ⟨hB, hBR⟩
       exact ⟨hB.1.1.trans hSK, hBR, ne_bot_of_mem_offQ hB.1⟩

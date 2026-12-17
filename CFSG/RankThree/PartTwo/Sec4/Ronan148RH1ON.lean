@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.CoverCentON
 public import CFSG.RankThree.PartTwo.KFacts.K426RestON
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -99,7 +101,7 @@ theorem good427_on (x : Blueprint.NativeSporadic.Carrier .ONan) (hx : orderOf x 
   have : Finite (Blueprint.NativeSporadic.Carrier .ONan) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card Blueprint.NativeSporadic.ON ≠ 0
-      rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   obtain ⟨φ, hφ, hker, hconj, hcard⟩ := Census.Karpilovsky.ComponentPrimary.on_cover_data
   obtain ⟨E, hEn, ⟨eE⟩, hq⟩ :=
     Census.Karpilovsky.ComponentPrimary.alt6_normal_of_cover φ hφ hker hcard
@@ -113,14 +115,14 @@ theorem noCfgS427_on :
     ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →
       Nonempty (S ≃* Blueprint.NativeSporadic.Carrier .ONan) → NoCfgS427 S ∧ NoONS427 S := by
   intro S _ _ _ hna ⟨e⟩
-  have hZ := RonanK429H.center_eq_bot_of_simple_nonab hna
+  have hZ := center_eq_bot_of_nonabelian hna
   have hout := RonanK429H.not_three_dvd_outer_of_mulEquiv e inputs47Core_outON
   refine ⟨noCfgS427_of_inner hZ hout fun s hs =>
     Good427.of_mulEquiv_centralizer e (good427_on (e s) (by rwa [MulEquiv.orderOf_eq])),
     noONS427_of_inner hZ hout fun s hs => ?_⟩
   have hs' : orderOf (e s) = 3 := by rwa [MulEquiv.orderOf_eq]
   have hc := KFacts.K426Rest.onThreeCentralizer (e s) hs'
-  have hcard := RonanK429H.card_centralizer_mulEquiv e s
+  have hcard := OddTranspositions.PartThree.card_centralizer_mulEquiv e s
   rw [hcard.symm.trans hc]
   norm_num
 

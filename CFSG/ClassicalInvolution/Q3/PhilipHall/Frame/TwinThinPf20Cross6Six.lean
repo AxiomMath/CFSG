@@ -171,7 +171,7 @@ theorem ker_le_zpowers_secYu
     rwa [h2] at h1
   have hkN : (k₀ : G) ∈ Subgroup.normalizer
       (pSpan (gCentMembers (CoreAssembly.conjClass K₀) u) : Set G) := by
-    apply mem_normalizer_of_conjSub_eq
+    apply Sec13.e4_mem_normalizer_of_conjSub_eq
     have h1 := CFSG.ClassicalInvolution.Generic.conjSub_centLayer hΩ.conjInvariant (k₀ : G) u
     have h2 : (k₀ : G) * u * (k₀ : G)⁻¹ = u := by rw [hku]; group
     rw [h2] at h1

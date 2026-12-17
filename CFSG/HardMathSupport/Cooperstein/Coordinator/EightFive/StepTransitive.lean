@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolTrans
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolOrbit
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolFaith
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Perfect
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -112,7 +115,7 @@ theorem step_transitive (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ
   obtain ⟨B, hBA, haB, hAB⟩ := exists_hyperplane hcomm hsq haA ha1
   have hmemB : ∀ {y}, y ∈ orbit ((B.subgroupOf H).map ψ) ω₀ ↔
       ∃ b : ↥H, (b : MulAut V) ∈ B ∧ ψ b ω₀ = y := fun {y} => by
-    rw [mem_orbit_iff_perm]
+    rw [mem_orbit_perm_iff]
     constructor
     · rintro ⟨_, hg, rfl⟩
       obtain ⟨b, hb, rfl⟩ := mem_map_subgroupOf.1 hg
@@ -128,7 +131,7 @@ theorem step_transitive (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ
       obtain ⟨b', hb', hb'x⟩ := hmemB.1 hax
       have h1 : ψ (b'⁻¹ * a * b) ω₀ = ω₀ := by
         rw [map_mul, map_mul, map_inv, Perm.mul_apply, Perm.mul_apply, ← hb'x,
-          perm_inv_apply_apply]
+          ComponentClassification.SolMax.NFOrb.perm_inv_apply]
       have h2 := hreg _ (A.mul_mem (A.mul_mem (A.inv_mem (hBA hb')) haA) (hBA hb)) h1
       apply haB
       have h3 : (a : MulAut V) = (b' : MulAut V) * (b : MulAut V)⁻¹ := by
@@ -173,7 +176,7 @@ theorem step_transitive (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ
     obtain ⟨b₁, hb₁, h₁⟩ := hmemB.1 ((hιΓ (ι i)).1 ⟨i, rfl⟩)
     obtain ⟨b₂, hb₂, h₂⟩ := hmemB.1 ((hιΓ (ι j)).1 ⟨j, rfl⟩)
     refine ⟨b₂ * b₁⁻¹, B.mul_mem hb₂ (B.inv_mem hb₁), ?_⟩
-    rw [map_mul, map_inv, Perm.mul_apply, ← h₁, perm_inv_apply_apply, h₂]
+    rw [map_mul, map_inv, Perm.mul_apply, ← h₁, ComponentClassification.SolMax.NFOrb.perm_inv_apply, h₂]
   have hκsurj := fun σ => restrictHom_transM_surjective (ψ := ψ) (ι := ι) (t := ψ a) hAlt ht hψa2 σ
   have hκinj := restrictHom_transM_injective (ψ := ψ) (ι := ι) (t := ψ a) hψ ht hψa2
   have hκA : alternatingGroup (Fin (n / 2)) ≤
@@ -192,7 +195,7 @@ theorem step_transitive (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
       exact (Commute.zpow_left (show Commute (a : MulAut V) d from (hK d hd).symm) j).eq)
   have hMQ := hnormal hMc
-  have hMW := le_stabSub_fixV hMQ
+  have hMW := FixVLat.le_stabSub_fixV_of_le_normalizer hMQ
   have hQ : IsPGroup 2 (Subgroup.zpowers (a : MulAut V)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one]
@@ -232,7 +235,7 @@ theorem step_transitive (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ
         ⟨⟨b, hbH⟩, hb, rfl⟩
   have hBΓ : ∀ b : ↥H, (b : MulAut V) ∈ B → ψ b ∈ permSetStab (Set.range ι) := fun b hb =>
     ((coe_mem_preSub (ψ := ψ) (x := b)).1 (hBM hb)).2
-  have hAW := le_stabSub_fixV (hnormal fun g hg => hcomm g hg _ haA)
+  have hAW := FixVLat.le_stabSub_fixV_of_le_normalizer (hnormal fun g hg => hcomm g hg _ haA)
   have hAMW : autSub A (fixV (Subgroup.zpowers (a : MulAut V))) ≤
       autSub (transM ψ ι (ψ a)) (fixV (Subgroup.zpowers (a : MulAut V))) := by
     intro φ hφ
@@ -242,7 +245,7 @@ theorem step_transitive (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ
     · refine mem_autSub.2 ⟨⟨a * g, hAW (A.mul_mem haA hg)⟩, hBM hagB, ?_⟩
       refine MulEquiv.ext fun w => Subtype.ext ?_
       change (a : MulAut V) ((g : MulAut V) w) = (g : MulAut V) w
-      exact mem_fixV_zpowers_iff.1 ((g.2 w).2 w.2)
+      exact Quasithin.mem_fixV_zpowers_iff_apply.1 ((g.2 w).2 w.2)
   have hWA : commSub (fixV (Subgroup.zpowers (a : MulAut V))) A ≠ ⊥ := by
     intro hbot
     obtain ⟨b, hb, hbij⟩ := hBtr ⟨0, by omega⟩ ⟨1, by omega⟩

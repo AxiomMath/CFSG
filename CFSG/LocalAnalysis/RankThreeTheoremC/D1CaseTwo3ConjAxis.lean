@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOdd
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -103,7 +104,7 @@ theorem conj_axis_mem_zpowers_of_mk {P : Sylow 3 G} {M R : Subgroup G}
     · rw [map_zpow, map_zpow]; exact hj
   have hjb' : w ^ j = z ^ b := by simpa using congrArg Subtype.val hjb
   have hbot : Subgroup.zpowers w ⊓ Subgroup.zpowers z = ⊥ :=
-    zpowers_inf_eq_bot_of_not_mem' Nat.prime_three hwo hwz
+    zpowers_inf_eq_bot_of_notMem Nat.prime_three hwo hwz
   have hz1 : z ^ b = 1 := by
     have : z ^ b ∈ Subgroup.zpowers w ⊓ Subgroup.zpowers z :=
       ⟨hjb' ▸ Subgroup.zpow_mem_zpowers _ _, Subgroup.zpow_mem_zpowers _ _⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TC6C
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -103,7 +104,7 @@ theorem decomp_cent_s₁ {g : G} (hg : g ∈ centralizer ({X.L.e.s₁} : Set G))
   have hcH : c ∈ centralizer ({X.L.e.s₁} : Set G) ⊓ centralizer ({z} : Set G) :=
     mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hc, mem_centralizer_singleton_iff.mpr hcz⟩
   rw [X.L.f.cent] at hcH
-  obtain ⟨p, hp, f', hf', hpf⟩ := SU1.mem_sup_of_commute (A := zpowers X.L.e.s₁) (B := X.L.f.F)
+  obtain ⟨p, hp, f', hf', hpf⟩ := mem_sup_of_comm (H := zpowers X.L.e.s₁) (K := X.L.f.F)
     (fun p hp a ha => zpowers_comm_of_mem_centralizer
       (mem_centralizer_singleton_iff.mpr (X.L.f.F_s₁ a ha)) hp) hcH
   obtain ⟨c', hc', v, hv, hkv⟩ := W_eq_sup_V X.hz X.L.f X.hWc hk

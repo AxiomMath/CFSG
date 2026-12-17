@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem isPComponent_of_pumpUp_eq (hS : SchreierFor Blueprint.Catalog)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := centralizer ({t} : Set G) with hC
   have hgs := gsFixedLayer_eq_of_le hJb hJp hJt
-  have hJbb : conjugate J b = J := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hJb
+  have hJbb : conjugate J b = J := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJb
   have hKe : ∀ k ∈ J ⊔ conjugate J b, k⁻¹ * t⁻¹ * k * t ∈
       (pPrimeCore 2 (centralizer ({b} : Set G))).map (centralizer ({b} : Set G)).subtype := by
     rw [hJbb, sup_idem]
@@ -40,7 +41,7 @@ theorem isPComponent_of_pumpUp_eq (hS : SchreierFor Blueprint.Catalog)
     exact hTV.trans hVE
   have hPN : layerIn C ≤ normalizer (J : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     have h1 : conjugate J g ≤ J := by
       have h2 : conjugate (gsFixedLayer J t) g ≤ pumpUp J t := le_iSup₂_of_le g hg le_rfl
       rwa [hgs, hP] at h2
@@ -157,7 +158,7 @@ theorem centralizer_le_normalizer_of_cor211 (hS : SchreierFor Blueprint.Catalog)
   ·
     set d := (a * t) ^ k with hd
     have hdJ : J ≤ centralizer ({d} : Set G) := hJC d (pow_mem (mem_zpowers _) k)
-    have hdN : d ∈ normalizer (J : Set G) := mem_normalizer_of_commute fun l hl =>
+    have hdN : d ∈ normalizer (J : Set G) := sec35_mem_normalizer_of_comm fun l hl =>
       (mem_centralizer_singleton_iff.mp (hdJ hl)).symm
     have haN := (hstep a a ha hJa hJp ha rfl hJa).2
     intro c hc

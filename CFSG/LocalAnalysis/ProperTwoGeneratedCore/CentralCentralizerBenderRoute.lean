@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBenderQuotient
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBenderComponent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,33 +37,11 @@ theorem isSimpleBenderGroup_center_eq_bot [Finite X] (h : IsSimpleBenderGroup X)
   · exact absurd (fun a b => (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top b) a))
       h.not_commutative
 
-theorem commutator_self_eq_of_commutator_eq_top {K : Subgroup X} (h : commutator K = ⊤) :
-    ⁅K, K⁆ = K := by
-  have hmap := Subgroup.map_commutator (⊤ : Subgroup K) ⊤ K.subtype
-  rw [← commutator_def, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at hmap
-  exact hmap.symm
-
-theorem commutator_eq_top_of_commutator_self_eq {K : Subgroup X} (h : ⁅K, K⁆ = K) :
-    commutator K = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, h]
-
 theorem isComponent_of_normal_of_simple_quotient [Finite X] {L : Subgroup X} [L.Normal]
     (hperf : commutator L = ⊤) (hsimple : IsSimpleGroup (L ⧸ Subgroup.center L)) :
     CFSG.IsComponent L :=
   (CFSG.isComponent_iff_open L).mpr ⟨le_top,
     IsSubnormal.step le_top Subgroup.normal_subgroupOf (IsSubnormal.refl ⊤), hperf, hsimple⟩
-
-theorem le_of_normal_of_odd_index [Finite X] {P : Subgroup X} [P.Normal] (hP : Odd P.index)
-    {T : Subgroup X} (hT : IsPGroup 2 T) : T ≤ P := by
-  intro t ht
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have hk' : QuotientGroup.mk' P t ^ 2 ^ k = 1 := by
-    rw [← map_pow, show t ^ 2 ^ k = 1 by simpa using congrArg Subtype.val hk, map_one]
-  have hodd : Odd (Nat.card (⊤ : Subgroup (X ⧸ P))) := by
-    rwa [Subgroup.card_top, ← Subgroup.index_eq_card]
-  have h1 := eq_one_of_pow_two_pow_eq_one_of_odd hodd (Subgroup.mem_top _) hk'
-  rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
 
 end Helpers
 
@@ -90,7 +75,7 @@ theorem bender_route_component
     rw [← MonoidHom.ker_eq_bot_iff, MonoidHom.ker_domRestrict, QuotientGroup.ker_mk',
       Subgroup.subgroupOf_eq_bot, Subgroup.disjoint_def]
     intro y hy hyD
-    rcases eq_one_or_eq_of_mem_zpowers hq.bar_order hy with h | h
+    rcases involution_zpowers_elements hq.bar_order hy with h | h
     · exact h
     · exact absurd (h ▸ hyD) hxD
   let e : D ≃* N := (MonoidHom.ofInjective hinj).trans
@@ -154,7 +139,7 @@ theorem bender_route_quasisimple
     · intro c hc
       rw [hker, Subgroup.mem_subgroupOf] at hc
       refine Subgroup.mem_center_iff.mpr fun p => Subtype.ext ?_
-      rcases eq_one_or_eq_of_mem_zpowers hq.bar_order hc with h | h
+      rcases involution_zpowers_elements hq.bar_order hc with h | h
       · simp only [Subgroup.coe_mul, h, mul_one, one_mul]
       · simp only [Subgroup.coe_mul, h]
         exact (commute_escapingBar _).eq
@@ -162,10 +147,10 @@ theorem bender_route_quasisimple
     (QuotientGroup.quotientMulEquivOfEq hcenter).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
   have hPcomp : CFSG.IsComponent P :=
-    isComponent_of_normal_of_simple_quotient (commutator_eq_top_of_commutator_self_eq hPperf)
+    isComponent_of_normal_of_simple_quotient (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hPperf)
       e.isSimpleGroup
   obtain ⟨U, hUH, hcore⟩ := hq.sylow
-  have hUP : (U : Subgroup (EscapingQuotient x)) ≤ P := le_of_normal_of_odd_index hPidx U.isPGroup
+  have hUP : (U : Subgroup (EscapingQuotient x)) ≤ P := le_of_isPGroup_of_odd_index hPidx U.isPGroup
   have hPrank : 2 ≤ CFSG.Open.pRank 2 P := by
     have h1 := CFSG.SectionRank.pRank_mono (by decide : 1 < 2) hUP
     rw [CFSG.ProperTwoGeneratedCore.sylow_two_rank_eq] at h1

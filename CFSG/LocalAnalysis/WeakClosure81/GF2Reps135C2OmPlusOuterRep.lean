@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusOuterBound
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusOuterInvol
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusFamRep
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQTrivType
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -128,22 +130,6 @@ private theorem w135c2_omfPORep_T1_y0 {k G V : Type*} [Field k] [Group G] [AddCo
     exact (LinearEquiv.apply_symm_apply _ _).symm
   rw [h1, hy, w135c2_omfPORep_repEquiv_apply]
 
-private theorem w135c2_omfPORep_zmod_two (c : ZMod 2) (hc : c ≠ 0) : c = 1 := by
-  have h0 : c.val ≠ 0 := fun h => hc ((ZMod.val_eq_zero c).mp h)
-  have hlt : c.val < 2 := ZMod.val_lt c
-  have hval : c.val = 1 := by omega
-  rw [← ZMod.natCast_zmod_val c, hval]
-  norm_num
-
-open CFSG.RankThree.GF2n.Smith81.D6Spin in
-private theorem w135c2_omfPORep_graphSpin_graphSpin {n : ℕ} {K : Type} [Field K] (i₀ : Fin n)
-    (x : spinGroup (quadPlus n K)) :
-    graphSpin n K i₀ (graphSpin n K i₀ x) = x := by
-  apply Subtype.ext
-  show CliffordAlgebra.map (swapIso n K i₀) (CliffordAlgebra.map (swapIso n K i₀)
-    (x : CliffordAlgebra (quadPlus n K))) = x
-  exact cliffMap_cliffMap _ (swapIso_swapIso n K i₀) _
-
 private theorem w135c2_omfPORep_omExtWt_comp_swap {n j : ℕ} (hj : j + 2 ≤ n) {hn : 2 ≤ n} :
     omExtWt n j ∘ omGraphSwap hn = omExtWt n j := by
   funext a
@@ -176,15 +162,15 @@ private theorem w135c2_omfPORep_fix_y0 (_hF : Nat.card F = 2) {n : ℕ} (hn3 : 3
           graphSpin n F ⟨n - 1, by omega⟩ := by
         refine MulEquiv.ext fun y => ?_
         apply (graphSpin n F ⟨n - 1, by omega⟩).injective
-        rw [MulEquiv.apply_symm_apply, w135c2_omfPORep_graphSpin_graphSpin]
+        rw [MulEquiv.apply_symm_apply, omPlusTwist_graphSpin_graphSpin]
       have := graphSpin_symm_mem_U_omPlus (K := F) hn3 hu
       rwa [hsymm] at this
     have hint : T' (ρ (graphSpin n F ⟨n - 1, by omega⟩ u) v) = ρ u (T' v) := by
-      rw [hT', w135c2_omfPORep_graphSpin_graphSpin]
+      rw [hT', omPlusTwist_graphSpin_graphSpin]
     rw [← hint, hv (graphSpin n F ⟨n - 1, by omega⟩ u) hγu]
   obtain ⟨c, hc⟩ := D.fixU_eq_smul hρ ht (hfixU ht.1)
   have hc1 : c = 1 := by
-    refine w135c2_omfPORep_zmod_two c fun hc0 => ?_
+    refine zmod2_eq_one c fun hc0 => ?_
     have h0 : T' y₀ = 0 := by rw [hc, hc0, zero_smul]
     exact ht.2.1 (T'.injective (by rw [h0, map_zero]))
   rw [hc, hc1, one_smul]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zJRef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem IsDecP.mIdx_eq_one_of_le (S : Setting146 G T M) {PQ : Subgroup G}
     unfold mIdx
     exact padicValNat_two_le_one (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h1
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hpos2 : 0 < mIdx (conjClosure (VZ T M) H)
       (F8.DH (VZ T M) (quasithinOmegaOneCenter T) H (k : G)) :=
     mIdx_pos_of_lt_of_isPGroup hUp (h98.lemma_14_5_17 sk)
@@ -107,7 +108,7 @@ theorem IsDecP.A₁_le_uHi (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRe
     have := isElemAbelian_pow_eq_one (h98.isElemAbelian_Uγ (g := k)) hx
     simpa [pow_two] using this
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hidx : (F8.DH (VZ T M) (quasithinOmegaOneCenter T) H (k : G)).relIndex
       (conjClosure (VZ T M) H) ≤ 2 := by
     rw [HypF98.relIndex_eq_two_pow_mIdx hUp]
@@ -150,7 +151,7 @@ theorem F8Setup.smul_T (h : HypF81 T V L V₁ H) {γ γ' : F8.Geom T L H} {g : �
   have hτ1 : τ • F8.γ₁ T L H = F8.γ₁ T L H :=
     smul_eq_of_mem_stab (by rw [stab_γ₁ hyp.le₂]; exact hTT.2)
   have hVτ : conjSub (τ : G)⁻¹ V = V :=
-    F7.conjSub_eq_of_mem_normalizer (hyp.normalizes ((L ⊔ T).inv_mem hTT.1))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes ((L ⊔ T).inv_mem hTT.1))
   refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
   · have h1 := dist_smul τ (F8.γ₀ T L H) γ
     rw [hτ0] at h1

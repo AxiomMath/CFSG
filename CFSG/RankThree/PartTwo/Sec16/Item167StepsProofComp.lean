@@ -18,6 +18,8 @@ import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.RankThree.PartTwo.Sec14.Std
 import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -261,7 +263,7 @@ theorem commute_of_mem_oResidual (hgl : KS167GL2)
         intro t _
         rw [mem_centralizer_iff]
         intro b _
-        exact GL_comm_of_le_one (by omega) b t
+        exact gl_comm_of_le_one (by omega) b t
       have : φι y ∈ T := ⟨y, rfl⟩
       rw [hT1, mem_bot] at this
       exact this
@@ -287,13 +289,6 @@ end Residual
 section Components
 
 variable {H : Type*} [Group H] [Finite H]
-
-theorem commute_of_isComponent {K L : Subgroup H} (hK : IsComponent K) (hL : IsComponent L)
-    (hKL : K ≠ L) {x y : H} (hx : x ∈ K) (hy : y ∈ L) : Commute x y := by
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact absurd h hKL
-  · exact (Subgroup.mem_centralizer_iff.mp
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hx) y hy).symm
 
 omit [Finite H] in
 theorem eq_one_of_commute_of_center_eq_bot {K : Subgroup H} (hZ : Subgroup.center K = ⊥)
@@ -346,8 +341,8 @@ theorem map_eq_of_isComponent (h5 : CFSG.Open.pRank 5 (⊤ : Subgroup H) ≤ 2)
   have h12 : K₁ ≠ K₂ := by
     intro h
     apply hne
-    have e1 : K₁.map σ.symm.toMonoidHom = K := CFSG.LocalCores.map_map_symm σ K
-    have e2 : K₂.map σ.symm.toMonoidHom = K₁ := CFSG.LocalCores.map_map_symm σ K₁
+    have e1 : K₁.map σ.symm.toMonoidHom = K := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv σ K
+    have e2 : K₂.map σ.symm.toMonoidHom = K₁ := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv σ K₁
     rw [← h] at e2
     exact e2.symm.trans e1
   have h02 : K ≠ K₂ := by
@@ -437,30 +432,13 @@ theorem map_eq_of_isComponent (h5 : CFSG.Open.pRank 5 (⊤ : Subgroup H) ≤ 2)
     (H := (⊤ : Subgroup H)) le_top
   omega
 
-omit [Finite H] in
-theorem mem_normalizer_of_forall_conj_mem [Finite H] {K : Subgroup H} {z : H}
-    (hle : ∀ k ∈ K, z * k * z⁻¹ ∈ K) : z ∈ Subgroup.normalizer (K : Set H) := by
-  have hmap : K.map (MulAut.conj z).toMonoidHom ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact hle k hk
-  have heq : K.map (MulAut.conj z).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hmap
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj z).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => hle k hk, fun hk => ?_⟩
-  rw [← heq] at hk
-  obtain ⟨k', hk', hkk'⟩ := hk
-  have h1 : z * k' * z⁻¹ = z * k * z⁻¹ := hkk'
-  rwa [mul_left_cancel (mul_right_cancel h1)] at hk'
-
 theorem normal_of_isComponent {A : Type*} [Group A] (β : A →* MulAut H)
     (hgen : Subgroup.closure {z | ∃ x : H, ∃ a : A, z = x * (β a x)⁻¹} = ⊤)
     (hfix : ∀ a : A, ∀ K : Subgroup H, IsComponent K → K.map (β a).toMonoidHom = K)
     {K : Subgroup H} (hK : IsComponent K) : K.Normal := by
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hgen, Subgroup.closure_le]
   rintro _ ⟨x, a, rfl⟩
-  refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
+  refine mem_normalizer_of_forall fun k hk => ?_
   have hk' : k ∈ K.map (β a).toMonoidHom := by rw [hfix a K hK]; exact hk
   obtain ⟨k', hk'K, rfl⟩ := hk'
   set L := K.map (MulAut.conj x⁻¹).toMonoidHom with hL
@@ -566,7 +544,7 @@ theorem fittingSubgroup_le_oResidual (h2 : CFSG.pCore 2 H = ⊥) :
   obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos f).ne'
   have hfm : (f ^ m) ^ 2 ^ a = 1 := by
     rw [← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one]
-  have hfm1 := eq_one_of_mem_fittingSubgroup h2 (Subgroup.pow_mem _ hf m) hfm
+  have hfm1 := CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow h2 (Subgroup.pow_mem _ hf m) hfm
   have hdvd : orderOf f ∣ m := orderOf_dvd_of_pow_eq_one hfm1
   exact Nat.Coprime.coprime_dvd_left hdvd (Nat.coprime_two_right.mpr hm)
 

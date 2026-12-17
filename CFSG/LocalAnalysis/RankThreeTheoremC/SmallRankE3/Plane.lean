@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Setup
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,17 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem_of_lt {p : ℕ} [Fact p.Prime] {Q R : Subgroup G}
-    (hR : IsPGroup p R) (hQR : Q < R) : ∃ y ∈ R, y ∈ normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hlt : Q.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hQR.ne ?_
-    exact le_antisymm hQR.le (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := R) _ hlt
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQR.le, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
 
 theorem le_of_isPGroup_of_plane_le {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65A G P M x z) {Q : Subgroup G} (hQ : IsPGroup 3 Q)
@@ -36,11 +27,11 @@ theorem le_of_isPGroup_of_plane_le {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     lt_of_le_of_ne inf_le_left fun heq => hQM (heq.symm.le.trans inf_le_right)
   have hBY : zpowers x ⊔ zpowers z ≤ Q ⊓ M := le_inf hBQ (hBP.trans hPM)
   have hY2 : 2 ≤ CFSG.Open.pRank 3 (Q ⊓ M) :=
-    le_pRank_of_isElemAbelian Nat.prime_three hBY hpl.isElemAbelian hpl.card_eq
+    GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hBY hpl.isElemAbelian hpl.card_eq
   have hNY : normalizer ((Q ⊓ M : Subgroup G) : Set G) ≤ M :=
     normalizer_le_of_le_of_two_le_pRank h.setting h.u0 hsit.mem_sigmaA hsit.isCoreMaxLocal
       (hQ.to_le inf_le_left) inf_le_right hY2
-  obtain ⟨y, hyQ, hyN, hyY⟩ := exists_mem_normalizer_not_mem_of_lt hQ hYQ
+  obtain ⟨y, hyQ, hyN, hyY⟩ := kx_exists_mem_normalizer_not_mem_of_lt hQ hYQ
   exact hyY ⟨hyQ, hNY hyN⟩
 
 theorem pRank_centralizer_le_two_of_mem_plane {P : Sylow 3 G} {M : Subgroup G} {x z : G}
@@ -97,7 +88,7 @@ theorem centralizer_le_of_isElemAbelian_le_centralizer {P : Sylow 3 G} {M : Subg
     (hEy : E ≤ centralizer ({y} : Set G)) : centralizer ({y} : Set G) ≤ M := by
   by_contra hCM
   have h3 : 3 ≤ CFSG.Open.pRank 3 (centralizer ({y} : Set G)) :=
-    le_pRank_of_isElemAbelian Nat.prime_three hEy hE (by rw [hEc]; norm_num)
+    GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hEy hE (by rw [hEc]; norm_num)
   exact h.situation.largeObstruction_empty y ⟨hyM, hy1, hy3, h3, hCM⟩
 
 theorem normalizer_zpowers_le_of_isElemAbelian_le_centralizer {P : Sylow 3 G} {M : Subgroup G}
@@ -112,11 +103,11 @@ theorem normalizer_zpowers_le_of_isElemAbelian_le_centralizer {P : Sylow 3 G} {M
   have hSsyl : CFSG.ABGLocalTools.IsSylowOf 3 S (centralizer ({y} : Set G)) :=
     CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hSC, hS3, hSidx⟩
   have hS3' : 3 ≤ CFSG.Open.pRank 3 S :=
-    le_pRank_of_isElemAbelian Nat.prime_three hES hE (by rw [hEc]; norm_num)
+    GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hES hE (by rw [hEc]; norm_num)
   have hSM : normalizer (S : Set G) ≤ M :=
     normalizer_le_of_le_of_two_le_pRank h.setting h.u0 hsit.mem_sigmaA hsit.isCoreMaxLocal hS3
       (hSC.trans hCM) (by omega)
-  exact (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer y)
+  exact (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer' y)
     hSsyl).trans (sup_le hCM hSM)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3

@@ -4,8 +4,12 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Co3Cent
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.L28Leaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Pair
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Co3
-public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalBridge
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.QuotientCentralizer
+public import CFSG.RankThree.PartTwo.KFacts.K426A6
+public import CFSG.Sporadic.Schreier.PairJ3CertBase
 
 public section
 
@@ -172,7 +176,7 @@ theorem co3_centShapeRk :
         shape_y (yPm := yPerm_mem)⟩
   obtain ⟨c', hc'val, hc'3, hshape⟩ := hrep
   have hshape' : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (c' ^ e) :=
-    ShapeRkAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc'3 he).symm hshape
+    ShapeRkAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc'3 he).symm hshape
   have hconj := ShapeRkAt.of_equiv Nat.prime_three hGood hRk
     (MulAut.conj (⟨h, hh⟩ : ↥co3P)) hshape'
   have hk : (MulAut.conj (⟨h, hh⟩ : ↥co3P)) (c' ^ e) = k := by

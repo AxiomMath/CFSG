@@ -42,7 +42,7 @@ theorem burnsideC137_natural_of_realizes {L U : Subgroup G} (hU : IsElemAbelian 
     ∃ A : Subgroup G, IsMaxElemAbelian T A ∧ 2 < Nat.card ↥(autOn A V)
 
 theorem burnsideC137_card_Dsp : Nat.card burnsideC137_Dsp.Mod = 16 := by
-  rw [← Nat.card_congr burnsideC137_d6Sp4.toEquiv, card_modV_ut0]
+  rw [← Nat.card_congr burnsideC137_d6Sp4.toEquiv, GC137.card_V6]
 
 theorem burnsideC137_concl5_of [Finite G] {X T L P V U : Subgroup G} (hV : IsElemAbelian 2 V)
     (hXV : X ≤ normalizer (V : Set G)) (hU : IsElemAbelian 2 U) (hUV : U ≤ V)
@@ -65,7 +65,7 @@ theorem burnsideC137_concl5_of [Finite G] {X T L P V U : Subgroup G} (hV : IsEle
     rw [Subgroup.mem_normalizer_iff]
     intro y
     have h1 := Subgroup.mem_normalizer_iff.1 (hXU hx) y
-    have h2 := Subgroup.mem_normalizer_iff.1 (burnsideC137_mem_normalizer_centralizer (hXL hx)) y
+    have h2 := Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (hXL hx)) y
     simp only [Subgroup.mem_inf]
     rw [h1, h2]
   obtain ⟨f, hfs, hfk, hfaith, hX, hX'⟩ := burnsideC137_s6Marking hk N hXeq
@@ -110,7 +110,7 @@ theorem burnsideC137_concl5_of [Finite G] {X T L P V U : Subgroup G} (hV : IsEle
       norm_num at hidx
   have hAV : Nat.card ↥(autOn A V) = Nat.card ↥(autOn A U) := by
     have hAX : A ≤ X := hA.1.trans hTX
-    rw [card_autOn_eq_relIndex (hAX.trans hXV), card_autOn_eq_relIndex (hAX.trans hXU)]
+    rw [AutOn.card_autOn_eq_relIndex (hAX.trans hXV), AutOn.card_autOn_eq_relIndex (hAX.trans hXU)]
     have hAC : A ⊓ centralizer (U : Set G) = A ⊓ centralizer (V : Set G) := by
       have h1 : A ⊓ (X ⊓ centralizer (U : Set G)) = A ⊓ (X ⊓ centralizer (V : Set G)) := by
         rw [hC]

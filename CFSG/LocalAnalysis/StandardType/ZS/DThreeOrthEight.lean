@@ -8,6 +8,7 @@ public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.Fischer.Classification.Defs
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -216,8 +217,8 @@ private theorem orderOf_tau8_mul_tau8 {V : Type} [AddCommGroup V] [Module (ZMod 
         (codeVec8 e a) = codeVec8 e c := by
       change reflect Q (codeVec8 e a) (reflect Q (codeVec8 e c) (codeVec8 e a)) =
         codeVec8 e c
-      rw [reflect_apply_of_map_eq_one huc, hp, one_smul,
-        reflect_apply_of_map_eq_one hua, polar_add_left, polar_codeVec8 e hb a a,
+      rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one huc, hp, one_smul,
+        LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hua, polar_add_left, polar_codeVec8 e hb a a,
         plusPolar8_self, polar_codeVec8 e hb c a, plusPolar8_comm, hac, zero_add, one_smul]
       rw [add_assoc, add_comm (codeVec8 e c) (codeVec8 e a), ← add_assoc,
         ZModModule.add_self, zero_add]

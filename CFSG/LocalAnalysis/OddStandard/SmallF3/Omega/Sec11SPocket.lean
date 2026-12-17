@@ -3,17 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Steps
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZNorm
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem isSubnormal_subgroupOf_of_eq' {X : Type*} [Group X] {K A B : Subgroup X}
-    (hAB : A = B) (h : (K.subgroupOf A).IsSubnormal) : (K.subgroupOf B).IsSubnormal := by
-  subst hAB
-  exact h
 
 theorem asc82StepPocketOfNormal_of (hb : Asc82Basic10) (hP5 : Asc82FactPockets5) :
     Asc82StepPocketOfNormal := by
@@ -65,7 +61,7 @@ theorem asc82StepPocketOfNormal_of (hb : Asc82Basic10) (hP5 : Asc82FactPockets5)
   refine ⟨hctx.toSec10Z.pocket.1, K1 ⊔ oddCoreIn H, Subgroup.mem_sup_left hctx.pocket1.1,
     ?_, ?_, hSL⟩
   · exact le_inf le_top (sup_le hK1H hN)
-  · exact isSubnormal_subgroupOf_of_eq' (K := K1 ⊔ oddCoreIn H) (A := H)
+  · exact isSubnormal_subgroupOf_of_eq (K := K1 ⊔ oddCoreIn H) (A := H)
       (B := ⊤ ⊓ centralizer ({z} : Set G)) (top_inf_eq H).symm hsub
 
 end CFSG.OddStandard.SmallF3.Omega

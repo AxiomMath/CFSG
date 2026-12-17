@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeA
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,10 +17,6 @@ section Transport
 
 variable {p r : ℕ} {R R' : Type} [Group R] [Group R'] {I : Set (MulAut R)}
   {I' : Set (MulAut R')}
-
-theorem card_map_congr (e : R ≃* R') (E : Subgroup (MulAut R)) :
-    Nat.card (E.map (MulAut.congr e).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.congr e).injective
 
 theorem mem_normalizer_map_congr (e : R ≃* R') {E : Subgroup (MulAut R)} {a : MulAut R}
     (ha : a ∈ Subgroup.normalizer (E : Set (MulAut R))) :
@@ -38,8 +37,8 @@ theorem ggNoTransvectionTorus_of_mulEquiv (e : R ≃* R') (hI : ∀ φ ∈ I, Mu
   intro Eh hEhI hEhA hr h3 a htv
   set c := MulAut.congr e with hc
   refine h (Eh.map c.toMonoidHom) (by rintro _ ⟨φ, hφ, rfl⟩; exact hI φ (hEhI hφ))
-    (TableB.isElemAbelian_map hEhA _) (by rw [card_map_congr]; exact hr)
-    (by rw [card_map_congr]; exact h3) ⟨c a, mem_normalizer_map_congr e a.2⟩
+    (TableB.isElemAbelian_map hEhA _) (by rw [card_map_mulAut_congr]; exact hr)
+    (by rw [card_map_mulAut_congr]; exact h3) ⟨c a, mem_normalizer_map_congr e a.2⟩
     (GGIsTransvection.of_mulEquiv (Eh.equivMapOfInjective c.toMonoidHom c.injective)
       (fun x => ?_) htv)
   apply Subtype.ext
@@ -53,23 +52,18 @@ theorem ggCenterCoprime_of_mulEquiv (e : R ≃* R') (h : GGCenterCoprime p R') :
     ((TypeA.ker_comp_mulEquiv e ψ).symm ▸ hker) hperf
   rwa [TypeA.ker_comp_mulEquiv] at h1
 
-theorem congr_conj (e : R ≃* R') (w : R) : MulAut.congr e (MulAut.conj w) = MulAut.conj (e w) := by
-  ext y
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulAut.conj_apply,
-    MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem ggNoInvariantLineTorus_of_mulEquiv (e : R ≃* R') (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I')
     (h : GGNoInvariantLineTorus p r R' I') : GGNoInvariantLineTorus p r R I := by
   intro Eh hEhI hEhA hr h3
   set c := MulAut.congr e with hc
   obtain ⟨hZ, hline⟩ := h (Eh.map c.toMonoidHom)
     (by rintro _ ⟨φ, hφ, rfl⟩; exact hI φ (hEhI hφ)) (TableB.isElemAbelian_map hEhA _)
-    (by rw [card_map_congr]; exact hr) (by rw [card_map_congr]; exact h3)
+    (by rw [card_map_mulAut_congr]; exact hr) (by rw [card_map_mulAut_congr]; exact h3)
   refine ⟨ggCenterCoprime_of_mulEquiv e hZ, fun Λ hΛ hΛp => ?_⟩
   obtain ⟨w', hw', e', he', hne'⟩ := hline (Λ.map c.toMonoidHom) (Subgroup.map_mono hΛ)
-    (by rw [card_map_congr]; exact hΛp)
+    (by rw [card_map_mulAut_congr]; exact hΛp)
   have hcw : c (MulAut.conj (e.symm w')) = MulAut.conj w' := by
-    rw [hc, congr_conj, MulEquiv.apply_symm_apply]
+    rw [hc, congr_conj', MulEquiv.apply_symm_apply]
   have hmemE : ∀ z : MulAut R, c z ∈ Eh.map c.toMonoidHom ↔ z ∈ Eh := fun z => by
     rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
   have hmemΛ : ∀ z : MulAut R, c z ∈ Λ.map c.toMonoidHom ↔ z ∈ Λ := fun z => by
@@ -92,8 +86,8 @@ theorem ggInnerDiagBound_of_mulEquiv (e : R ≃* R') (hI : ∀ φ ∈ I, MulAut.
   set c := MulAut.congr e with hc
   obtain ⟨U, hU, hU2, hEU⟩ := h (Eb.map c.toMonoidHom) (Eh.map c.toMonoidHom)
     (by rintro _ ⟨φ, hφ, rfl⟩; exact hI φ (hEbI hφ)) (TableB.isElemAbelian_map hEbA _)
-    (by rw [card_map_congr]; exact hr) (by rw [card_map_congr]; exact h3) (Subgroup.map_mono hle)
-    (TableB.isElemAbelian_map hEhA _) (by rw [card_map_congr, card_map_congr]; exact hcard)
+    (by rw [card_map_mulAut_congr]; exact hr) (by rw [card_map_mulAut_congr]; exact h3) (Subgroup.map_mono hle)
+    (TableB.isElemAbelian_map hEhA _) (by rw [card_map_mulAut_congr, card_map_mulAut_congr]; exact hcard)
     (fun hsub => hnot fun φ hφ => hI' φ (hsub ⟨φ, hφ, rfl⟩))
   refine ⟨U.comap e.toMonoidHom, ?_, hU2.comap_of_injective _ e.injective, fun φ hφ u hu => ?_⟩
   · intro hbot
@@ -157,7 +151,7 @@ theorem recipeLinear_corFourTwo {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -174,7 +168,7 @@ theorem recipeLinear_corFourTwo {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
   · have hv := fun {X : Subgroup (MulAut (projectiveSL d K))} hXI hX =>
       not_pow_three_le_of_small (X := X) hp hpK (by omega) hd3 hpd' hXI hX
-    refine ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    refine ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggInnerDiagBound_of_mulEquiv (recipeEquiv d K) hI hI'
         fun _ _ hEbI hEbA _ h3 _ _ _ _ => absurd h3 (hv hEbI hEbA),
@@ -184,7 +178,7 @@ theorem recipeLinear_corFourTwo {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
         fun _ hEhI hEhA _ h3 => absurd h3 (hv hEhI hEhA)⟩
   · have hsec : SLHasSections d K :=
       slHasSections_of_card (by omega) (by omega) (by omega) (by omega)
-    exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' hsec),
       ggInnerDiagBound_of_mulEquiv (recipeEquiv d K) hI hI'
         (ggInnerDiagBound_psl hp hp2 hpK (by omega) hpd'),
@@ -209,7 +203,7 @@ theorem largeEvenLabelAll_corFourTwo_typeA {p : ℕ} (hp : p.Prime) {lab : Large
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine recipeLinear_corFourTwo hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -218,7 +212,7 @@ theorem largeEvenLabelAll_corFourTwo_typeA {p : ℕ} (hp : p.Prime) {lab : Large
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine recipeLinear_corFourTwo hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 

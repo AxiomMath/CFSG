@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.Sec12Fus
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -31,27 +34,6 @@ theorem conj_mem_omegaOne {p : ℕ} {K : Subgroup G} {y : G} (hy : ∀ x ∈ K, 
     rw [this]
     exact Subgroup.inv_mem _ ha
 
-theorem conj_mem_center_map {P : Subgroup G} {y : G} (hy : y ∈ Subgroup.normalizer (P : Set G))
-    {x : G} (hx : x ∈ (Subgroup.center ↥P).map P.subtype) :
-    y * x * y⁻¹ ∈ (Subgroup.center ↥P).map P.subtype := by
-  obtain ⟨z, hz, rfl⟩ := hx
-  have hyP : y * (z : G) * y⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.1 hy _).1 z.2
-  refine ⟨⟨y * (z : G) * y⁻¹, hyP⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-  intro w
-  apply Subtype.ext
-  have hw' : y⁻¹ * (w : G) * y ∈ P := by
-    have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (P : Set G)).inv_mem hy)
-      (w : G)).1 w.2
-    simpa [mul_assoc] using this
-  have hzw := Subgroup.mem_center_iff.1 hz ⟨y⁻¹ * (w : G) * y, hw'⟩
-  have h1 : y⁻¹ * (w : G) * y * (z : G) = (z : G) * (y⁻¹ * (w : G) * y) :=
-    congrArg Subtype.val hzw
-  show (w : G) * (y * (z : G) * y⁻¹) = y * (z : G) * y⁻¹ * (w : G)
-  calc (w : G) * (y * (z : G) * y⁻¹) = y * (y⁻¹ * (w : G) * y * (z : G)) * y⁻¹ := by group
-    _ = y * ((z : G) * (y⁻¹ * (w : G) * y)) * y⁻¹ := by rw [h1]
-    _ = y * (z : G) * y⁻¹ * (w : G) := by group
-
 theorem conj_mem_omega_of_normalizes {p : ℕ} {P : Subgroup G} {y : G}
     (hy : y ∈ Subgroup.normalizer (P : Set G)) {e : G} (he : e ∈ omegaOne p P) :
     y * e * y⁻¹ ∈ omegaOne p P :=
@@ -70,7 +52,7 @@ theorem exists_mem_normalizer_sdiff [Finite G] {p : ℕ} [Fact p.Prime] {P S : S
     have : (⟨x, hx⟩ : ↥S) ∈ P.subgroupOf S := by rw [htop]; trivial
     exact this
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥S) (P.subgroupOf S) hlt
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt hgrow
   refine ⟨y, y.2, fun h => hyP h, ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro g
@@ -98,29 +80,6 @@ theorem mem_normalizer_omegaOne {p : ℕ} {P : Subgroup G} {y : G}
     have hy' : y⁻¹ ∈ Subgroup.normalizer (P : Set G) := (Subgroup.normalizer (P : Set G)).inv_mem hy
     have := conj_mem_omega_of_normalizes hy' he
     simpa [mul_assoc] using this
-
-theorem mem_normalizer_zpowers_of_conj [Finite G] {c y : G}
-    (h : y * c * y⁻¹ ∈ Subgroup.zpowers c) :
-    y ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  set f : G →* G := (MulAut.conj y).toMonoidHom with hf
-  have hfc : f c = y * c * y⁻¹ := rfl
-  have hle : (Subgroup.zpowers c).map f ≤ Subgroup.zpowers c := by
-    rw [MonoidHom.map_zpowers, hfc]
-    exact Subgroup.zpowers_le.2 h
-  have heq : (Subgroup.zpowers c).map f = Subgroup.zpowers c := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    exact hle ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← heq] at hg
-    obtain ⟨g', hg', hgg'⟩ := hg
-    have : g' = g := (MulAut.conj y).injective hgg'
-    rw [← this]
-    exact hg'
 
 theorem eq_one_of_pow_eq_one_of_not_dvd {H : Type*} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
     (hH : ¬ p ∣ Nat.card H) {γ : H} {m : ℕ} (hγ : γ ^ (p ^ m) = 1) : γ = 1 := by
@@ -156,10 +115,10 @@ theorem node1214Syl_of_inputs : Node1214Syl := by
       exact Sec12Fus.conj_mem_omega_of_normalizes hyN' he
     have hBy : ∀ e ∈ E ⊓ L, y * e * y⁻¹ ∈ E ⊓ L := fun e he => by
       rw [hout.BZ] at he ⊢
-      exact Sec12Fus.conj_mem_omegaOne (fun x hx => Sec12Fus.conj_mem_center_map hyN hx) he
+      exact Sec12Fus.conj_mem_omegaOne (fun x hx => conj_mem_center_map hyN hx) he
     have hBy' : ∀ e ∈ E ⊓ L, y⁻¹ * e * y⁻¹⁻¹ ∈ E ⊓ L := fun e he => by
       rw [hout.BZ] at he ⊢
-      exact Sec12Fus.conj_mem_omegaOne (fun x hx => Sec12Fus.conj_mem_center_map hyN' hx) he
+      exact Sec12Fus.conj_mem_omegaOne (fun x hx => conj_mem_center_map hyN' hx) he
     have hcA : c ∈ A := h.c_mem
     have hcE : c ∈ E := h.A_le_E hcA
     have hcL : c ∉ L := ctx.c_not_mem
@@ -210,7 +169,7 @@ theorem node1214Syl_of_inputs : Node1214Syl := by
       have h2 : y' * c * y'⁻¹ = u⁻¹ * c' * u := by rw [hy', hc']; group
       rw [h2, h1]
     have hy'H : y' ∈ cNormalizer c :=
-      Sec12Fus.mem_normalizer_zpowers_of_conj (by rw [hy'c]; exact Subgroup.zpow_mem_zpowers c k)
+      mem_normalizer_zpowers_of_conj_mem (by rw [hy'c]; exact Subgroup.zpow_mem_zpowers c k)
     have hy'P : y' ∈ Subgroup.normalizer (P : Set G) :=
       mul_mem ((Subgroup.normalizer (P : Set G)).inv_mem (Subgroup.le_normalizer huP)) hyN
     have hy'E : y' ∈ Subgroup.normalizer (E : Set G) := by

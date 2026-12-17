@@ -132,8 +132,8 @@ theorem eq_one_or_eq_z_of_mem_X_of_mem_L [Finite X] (hσ : Setup42 h hS w z) {x 
     apply hσ.rho_u_not_mem_inn
     have hu : w ^ (orderOf w / 2) = a⁻¹ * (a * w ^ (orderOf w / 2) * c) * c⁻¹ := by group
     have hmem : a⁻¹ * (a * w ^ (orderOf w / 2) * c) * c⁻¹ ∈ zpowers t ⊔ L :=
-      mul_mem (mul_mem (mem_sup_left (inv_mem haL)) (mem_sup_right hxL))
-        (mem_sup_right (inv_mem hcL))
+      mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem haL)) (Subgroup.mem_sup_right hxL))
+        (Subgroup.mem_sup_right (inv_mem hcL))
     have := h.rho_mem_innAut hmem (hS.le (hu ▸ hσ.u_mem))
     convert this using 2
     exact Subtype.ext hu

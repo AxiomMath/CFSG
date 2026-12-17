@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTU6
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU6
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTCompU6Big
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,15 +35,6 @@ theorem nonempty_S6_of_isU6two {T : Type} [Group T] (h : catalogIs T S9.isU6two)
       rcases r with _ | _ | _ | _ | _ | _ | r <;> simp [S9.isU6two, onLie] at hi
       exact LevelLieU6.bridge_u6two_stated hv ((TauCeti.PrimePower.card_def q).trans hi) e
     | _ => simp [S9.isU6two, onLie] at hi
-
-theorem conj_pow_apply {T S : Type} [Group T] [Group S] (e : T ≃* S) (α : MulAut T) (n : ℕ) (x : S) :
-    ((e.symm.trans (α.trans e)) ^ n) x = e ((α ^ n) (e.symm x)) := by
-  induction n generalizing x with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, ih, pow_succ, MulAut.mul_apply]
-    congr 1
-    simp
 
 theorem psimple_nonempty_equiv_quotCenter {G : Type} [Group G] (p : ℕ) (L : Subgroup G)
     (hL : CFSG.Open.IsQuasisimple ↥L) (hnt : Nontrivial (PSimple p L)) :
@@ -115,12 +107,12 @@ theorem u6Glap_typed (β : MulAut LevelLieU6.S6) (h3 : β ^ 3 = 1) (h1 : β ≠ 
     refine hβB u u ?_
     rw [hc₀, ← (commute_scalar c₀ (u : GL (Fin 6) F4)).eq, mul_inv_cancel_right]
   · obtain ⟨J, hJ, ⟨e⟩⟩ := exists_component_transfer β ⟨B, hB⟩ hβB hI
-    refine catalogIs_of_mulEquiv e.symm ?_
+    refine I2018.catalogIs_congr' e.symm ?_
     by_cases h3B : (B : GL (Fin 6) F4) ^ 3 = 1
-    · exact KSubT.catalogIs_mono (fun i hi => hi.elim Or.inl (fun h => Or.inr (Or.inl h)))
+    · exact S10.catalogIs_imp (fun i hi => hi.elim Or.inl (fun h => Or.inr (Or.inl h)))
         (typed_cube_one ⟨B, hB⟩ (Subtype.ext h3B) hsc hJ)
     · have hc1 : c ≠ 1 := fun h => h3B (by rw [hBc, h, map_one])
-      exact KSubT.catalogIs_mono (fun i hi => Or.inr (Or.inr hi)) (typed_nine ⟨B, hB⟩ hc1 hBc hJ)
+      exact S10.catalogIs_imp (fun i hi => Or.inr (Or.inr hi)) (typed_nine ⟨B, hB⟩ hc1 hBc hJ)
 
 theorem u6CompRes_of_threeDvd (h3d : U6ThreeDvdComp) : U6CompRes := by
   intro T _ hT α hα3 hα1 L hL
@@ -168,11 +160,11 @@ theorem u6CompRes_of_threeDvd (h3d : U6ThreeDvdComp) : U6CompRes := by
   obtain ⟨eP⟩ := psimple_nonempty_equiv_quotCenter 3 (L.map e.toMonoidHom) hL6.2.2 inferInstance
   have h6 : catalogIs (↥(L.map e.toMonoidHom) ⧸ Subgroup.center ↥(L.map e.toMonoidHom))
       (fun i => S9.isU4two i ∨ S9.isU5two i ∨ S10.isL2eight i) :=
-    catalogIs_of_mulEquiv eP hty
+    I2018.catalogIs_congr' eP hty
   let eQ : (↥L ⧸ Subgroup.center ↥L) ≃* (↥(L.map e.toMonoidHom) ⧸ Subgroup.center ↥(L.map e.toMonoidHom)) :=
     QuotientGroup.congr (Subgroup.center ↥L) (Subgroup.center ↥(L.map e.toMonoidHom)) eL
       (Subgroup.map_center_eq eL)
-  exact catalogIs_of_mulEquiv eQ.symm h6
+  exact I2018.catalogIs_congr' eQ.symm h6
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT
 

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -13,30 +15,16 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-private lemma central_comm {n : G} (hn : n ∈ center G) (g : G) : g * n = n * g :=
-  Subgroup.mem_center_iff.mp hn g
-
-private lemma bilin_left (hder : ∀ x y : G, ⁅x, y⁆ ∈ center G) (x y w : G) :
-    ⁅x * y, w⁆ = ⁅x, w⁆ * ⁅y, w⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, central_comm (hder y w) x, mul_inv_cancel_right]
-  exact central_comm (hder x w) _
-
 private lemma bilin_right (hder : ∀ x y : G, ⁅x, y⁆ ∈ center G) (x y w : G) :
     ⁅x, y * w⁆ = ⁅x, y⁆ * ⁅x, w⁆ := by
-  rw [← commutatorElement_inv (y * w) x, bilin_left hder, mul_inv_rev, commutatorElement_inv,
+  rw [← commutatorElement_inv (y * w) x, cm_left hder, mul_inv_rev, commutatorElement_inv,
     commutatorElement_inv]
-  exact central_comm (hder x y) _
-
-private lemma comm_left_of_mem_center {n : G} (hn : n ∈ center G) (y : G) : ⁅n, y⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (central_comm hn y).symm
-
-private lemma comm_right_of_mem_center {n : G} (hn : n ∈ center G) (x : G) : ⁅x, n⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (central_comm hn x)
+  exact LocalAnalysis.WeakClosure81.OddCentral.comm_center (hder x y) _
 
 private lemma comm_mul_central (hder : ∀ x y : G, ⁅x, y⁆ ∈ center G) {n n' : G}
     (hn : n ∈ center G) (hn' : n' ∈ center G) (x y : G) : ⁅x * n, y * n'⁆ = ⁅x, y⁆ := by
-  rw [bilin_left hder, bilin_right hder, bilin_right hder, comm_right_of_mem_center hn' x,
-    comm_left_of_mem_center hn y, comm_left_of_mem_center hn n']
+  rw [cm_left hder, bilin_right hder, bilin_right hder, StandardType.commutatorElement_center_right hn' x,
+    StandardType.commutatorElement_center_left hn y, StandardType.commutatorElement_center_left hn n']
   simp
 
 private theorem comm_values_two [Finite G] (hder : ∀ x y : G, ⁅x, y⁆ ∈ center G)
@@ -59,12 +47,12 @@ private theorem comm_values_two [Finite G] (hder : ∀ x y : G, ⁅x, y⁆ ∈ c
     apply hc
     have hn : u⁻¹ * b ∈ center G := QuotientGroup.eq.mp he
     have hb : b = u * (u⁻¹ * b) := by group
-    rw [hb, bilin_right hder, hu, comm_right_of_mem_center hn]
+    rw [hb, bilin_right hder, hu, StandardType.commutatorElement_center_right hn]
     simp
   have hA1 : ((a : G) : G ⧸ center G) ≠ 1 := fun h =>
-    hc (comm_left_of_mem_center (QuotientGroup.eq_one_iff _ |>.mp h) b)
+    hc (StandardType.commutatorElement_center_left (QuotientGroup.eq_one_iff _ |>.mp h) b)
   have hB1 : ((b : G) : G ⧸ center G) ≠ 1 := fun h =>
-    hc (comm_right_of_mem_center (QuotientGroup.eq_one_iff _ |>.mp h) a)
+    hc (StandardType.commutatorElement_center_right (QuotientGroup.eq_one_iff _ |>.mp h) a)
   have hAB : ((a : G) : G ⧸ center G) ≠ ((b : G) : G ⧸ center G) :=
     hrefute a (commutatorElement_self a)
   have hAB' : ((a : G) : G ⧸ center G) * ((b : G) : G ⧸ center G) ≠ 1 := by
@@ -107,8 +95,8 @@ private theorem comm_values_two [Finite G] (hder : ∀ x y : G, ⁅x, y⁆ ∈ c
     · exact absurd (mul_left_cancel h) hAB
   have haa : a * a ∈ center G := (QuotientGroup.eq_one_iff _).mp hA2
   have hcc : ⁅a, b⁆ * ⁅a, b⁆ = 1 := by
-    rw [← bilin_left hder]
-    exact comm_left_of_mem_center haa b
+    rw [← cm_left hder]
+    exact StandardType.commutatorElement_center_left haa b
   have hba : ⁅b, a⁆ = ⁅a, b⁆ := by
     rw [← commutatorElement_inv a b]
     exact inv_eq_of_mul_eq_one_right hcc
@@ -117,7 +105,7 @@ private theorem comm_values_two [Finite G] (hder : ∀ x y : G, ⁅x, y⁆ ∈ c
   obtain ⟨n', hn', hy⟩ := F3G y
   rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
     rw [comm_mul_central hder hn hn'] <;>
-    simp [bilin_left hder, bilin_right hder, hba]
+    simp [cm_left hder, bilin_right hder, hba]
 
 end Abstract
 

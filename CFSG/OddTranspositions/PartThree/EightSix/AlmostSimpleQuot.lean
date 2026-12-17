@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.EightSix.SecondKindSolvable
 import CFSG.GroupTheory.InvolutionPow
 import CFSG.OddTranspositions.WidthOne
 import CFSG.OddTranspositions.SecondKindCoset
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -206,7 +207,7 @@ theorem map_eq_of_thirdKind {X : Type} [Group X] [Finite X] {D : Set X}
   have hπuva : QuotientGroup.mk' M (u * v * a) = QuotientGroup.mk' M a := by
     rw [map_mul, map_mul, hvbar, hu2, one_mul]
   calc QuotientGroup.mk' M a = (QuotientGroup.mk' M a) ^ n :=
-        (CFSG.GroupTheory.pow_eq_self_of_odd_of_mul_self_eq_one ha2 hnodd).symm
+        (cbtPow_odd ha2 hnodd).symm
     _ = QuotientGroup.mk' M ((u * v * a) ^ n) := by rw [map_pow, hπuva]
     _ = QuotientGroup.mk' M z := by rw [hzdef]
     _ = QuotientGroup.mk' M u := hπz

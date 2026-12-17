@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8H69S
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma620A
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

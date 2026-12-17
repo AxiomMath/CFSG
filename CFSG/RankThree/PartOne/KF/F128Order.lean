@@ -102,7 +102,7 @@ theorem factorization_phi3_pow {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 :
     intro z hz
     have h1 : z ^ 2 + z + 1 ≠ 0 := by positivity
     have h2 : z - 1 ≠ 0 := by omega
-    rw [← hid z (by omega), Nat.factorization_mul h1 h2, Finsupp.add_apply]
+    rw [← hid z (by omega), Nat.factorization_mul h1 h2, add_apply]
   have h1 := hΦ (x ^ p) hxp
   have h2 := hΦ x hx
   have e3 : (x ^ p) ^ 3 = (x ^ 3) ^ p := by rw [← pow_mul, ← pow_mul, mul_comm]
@@ -182,7 +182,7 @@ theorem factorization_listprod_fac {p Q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
     simp only [List.map_cons, List.prod_cons]
     rw [Nat.factorization_mul (fac_pos hQp hkx).ne' (hprod_ne _ hQp),
       Nat.factorization_mul (fac_pos hQ hkx).ne' (hprod_ne _ hQ)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [factorization_fac_pow hp hp2 hp3 hQ hpQ hkx, ih hkL]
     by_cases hd : p ∣ fac x.1 x.2 Q <;> simp [hd] <;> omega
 
@@ -267,7 +267,7 @@ theorem ord_lt_of_prod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) 
         (R ^ e * (L.map fun x => fac x.1 x.2 R).prod).factorization p := by
       rw [hord R hR]
     rw [Nat.factorization_mul hord0 hg0, Nat.factorization_mul hRe (hprod_ne R hR)] at h1
-    simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    simp only [add_apply, Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd hpR, Nat.factorization_eq_zero_of_not_dvd (hg R hR),
       smul_zero, zero_add, add_zero] at h1
     exact h1
@@ -537,7 +537,7 @@ theorem ordA_lt (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (h5 : 5 ≤ p) (h
         (R ^ (m * (m + 1) / 2) * (L.map fun x => fac x.1 x.2 R).prod).factorization p := by
       rw [hord R hR]
     rw [Nat.factorization_mul hord0 hg0, Nat.factorization_mul hRe (hP0 R hR)] at h1
-    simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    simp only [add_apply, Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd hpR, smul_zero, zero_add] at h1
     exact h1
   have hgF : ∀ R, 2 ≤ R → (Nat.gcd (m + 1) (R - 1)).factorization p =
@@ -667,7 +667,7 @@ theorem ordTwistedA_lt (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (h5 : 5 �
         (R ^ (m * (m + 1) / 2) * (L.map fun x => fac x.1 x.2 R).prod).factorization p := by
       rw [hord R hR]
     rw [Nat.factorization_mul hord0 hg0, Nat.factorization_mul hRe (hP0 R hR)] at h1
-    simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    simp only [add_apply, Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd hpR, smul_zero, zero_add] at h1
     exact h1
   have hgF : ∀ R, 2 ≤ R → (Nat.gcd (m + 1) (R + 1)).factorization p =

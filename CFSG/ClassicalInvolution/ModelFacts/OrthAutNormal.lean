@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutCompl
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutDiag
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_eigenframe_of_diag (h2 : (2 : F) ≠ 0)
   have hBσ : sigmaLin (B : Matrix (Fin 2) (Fin 2) F) = (S : Matrix (Fin 2) (Fin 2) F) :=
     sigmaLin_sigmaLin _
   have hρ : ∀ Y, fr.swap.La B (fr.incl Y) = fr.incl (Y * (S : Matrix (Fin 2) (Fin 2) F)) :=
-    fun Y => by rw [swap_La_incl, hBσ]
+    fun Y => by rw [LieType.HighestRoot.swap_La_incl, hBσ]
   have hρ' : ∀ Y, (fr.swap.La B).symm (fr.incl Y) =
       fr.incl (Y * ((S⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)) := fun Y => by
     rw [LinearEquiv.symm_apply_eq, hρ, Matrix.mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul,
@@ -463,7 +464,7 @@ theorem exists_diag_form_of_diag {p : ℕ} [Fact p.Prime] [CharP F p] (hm : 3 �
       exact (DFunLike.congr_fun (spinAction_comp_longSL2 Fr h01 s₀ (!t₀)) B).symm
     rw [hLB, hgL, hgL, hgL, hgL]
     exact hα₁c.comm_sq hα₁2 _ x
-  obtain ⟨i₂, hi20, hi21⟩ := exists_ne_and_ne hm i₀ i₁
+  obtain ⟨i₂, hi20, hi21⟩ := exists_ne_ne hm i₀ i₁
   have hI4 : ∀ x, gL (gL (eichler Q (Fr.vec i₂ false) (Fr.vec i₁ (!t₀)) x)) =
       eichler Q (Fr.vec i₂ false) (Fr.vec i₁ (!t₀)) (gL (gL x)) := by
     intro x

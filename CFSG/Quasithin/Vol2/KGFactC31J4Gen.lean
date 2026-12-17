@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +25,7 @@ theorem le_of_normalizer_le [Finite A] {R X Q : Subgroup A} (hR2 : IsPGroup 2 �
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       (hQ2.to_le inf_le_left)
     intro x hx
-    exact mem_normalizer_inf (hXQ (hNX hx)) (Subgroup.le_normalizer hx)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXQ (hNX hx)) (Subgroup.le_normalizer hx)
   have hRQ : R ≤ Subgroup.normalizer (Q : Set A) :=
     Subgroup.le_normalizer.trans (hNX.trans hXQ)
   have hK2 : IsPGroup 2 ↥(Q ⊔ R) := hQ2.to_sup_of_normal_left' hR2 hRQ
@@ -35,7 +39,7 @@ theorem le_of_normalizer_le [Finite A] {R X Q : Subgroup A} (hR2 : IsPGroup 2 �
     have : (⟨q, Subgroup.mem_sup_left hq⟩ : ↥(Q ⊔ R)) ∈ R.subgroupOf (Q ⊔ R) := by
       rw [h]; trivial
     exact this
-  obtain ⟨k, hkN, hkR⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨k, hkN, hkR⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   have hkNA : (k : A) ∈ Subgroup.normalizer (R : Set A) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -64,13 +68,6 @@ theorem le_of_normalizer_le [Finite A] {R X Q : Subgroup A} (hR2 : IsPGroup 2 �
   rw [← hqr]
   exact R.mul_mem (h1 ⟨hq, hqN⟩) hr
 
-theorem thompsonJ_eq_of_unique {R E : Subgroup A} (hE : CFSG.Quasithin.IsMaxElemAbelian R E)
-    (huniq : ∀ B : Subgroup A, CFSG.Quasithin.IsMaxElemAbelian R B → B = E) :
-    CFSG.Quasithin.thompsonJ R = E := by
-  apply le_antisymm
-  · exact iSup₂_le fun B hB => (huniq B hB).le
-  · exact le_iSup₂_of_le E hE le_rfl
-
 theorem eq_bot_of_perfect_of_comm {M₀ E : Subgroup A} (hM₀E : M₀ ≤ E)
     (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hper : ⁅M₀, M₀⁆ = M₀) : M₀ = ⊥ := by
   rw [← hper, Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -89,11 +86,11 @@ theorem eq_of_perfect_normal {H E M₀ : Subgroup A} (hEH : E ≤ H)
     M₀ = H := by
   have hEM : E ≤ Subgroup.normalizer (M₀ : Set A) := hEH.trans hM₀n
   have hsup : H ≤ Subgroup.normalizer ((M₀ ⊔ E : Subgroup A) : Set A) := fun h hh =>
-    mem_normalizer_sup (hM₀n hh) (hEn hh)
+    mem_normalizer_sup' (hM₀n hh) (hEn hh)
   rcases hmax (M₀ ⊔ E) le_sup_right (sup_le hM₀H hEH) hsup with h1 | h1
   · exact absurd (eq_bot_of_perfect_of_comm (h1 ▸ le_sup_left) hE hper) hne
   · have hinf : H ≤ Subgroup.normalizer ((M₀ ⊓ E : Subgroup A) : Set A) := fun h hh =>
-      mem_normalizer_inf (hM₀n hh) (hEn hh)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hM₀n hh) (hEn hh)
     rcases hmin (M₀ ⊓ E) inf_le_right hinf with h2 | h2
     ·
       exfalso
@@ -117,21 +114,6 @@ theorem eq_of_perfect_normal {H E M₀ : Subgroup A} (hEH : E ≤ H)
         _ = x * e := by rw [this]
     · rw [← h1]
       exact le_antisymm le_sup_left (sup_le le_rfl (h2 ▸ inf_le_left))
-
-theorem commutator_eq_top_of_perfect {K : Subgroup A} (hper : ⁅K, K⁆ = K) :
-    commutator ↥K = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype, hper]
-
-theorem eq_bot_of_perfect_of_isPGroup [Finite A] {K : Subgroup A} (hper : ⁅K, K⁆ = K)
-    (hK : IsPGroup 2 ↥K) : K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥K := hK.isNilpotent
-  have hsub := subsingleton_of_perfect_solvable (commutator_eq_top_of_perfect hper) inferInstance
-  rw [eq_bot_iff]
-  intro x hx
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : ↥K) 1))
 
 theorem pCoreOf_eq_of_max [Finite A] {H E : Subgroup A} (hEH : E ≤ H)
     (hEn : H ≤ Subgroup.normalizer (E : Set A)) (hE2 : IsPGroup 2 ↥E)
@@ -181,8 +163,8 @@ theorem isShort2_of_irred [Finite A] {H E : Subgroup A} (hEn : H ≤ Subgroup.no
     rw [hU]
     have hn : H ≤ Subgroup.normalizer
         ((E ⊓ Subgroup.centralizer (H : Set A) : Subgroup A) : Set A) := fun g hg =>
-      mem_normalizer_inf (hEn hg)
-        (normalizer_le_normalizer_centralizer H (Subgroup.le_normalizer hg))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEn hg)
+        (normalizer_le_normalizer_CE H (Subgroup.le_normalizer hg))
     refine (hmin _ inf_le_left hn).resolve_right fun h1 => hcne ?_
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact h1.symm.le.trans inf_le_right
@@ -194,7 +176,7 @@ theorem isShort2_of_irred [Finite A] {H E : Subgroup A} (hEn : H ≤ Subgroup.no
     have hc : commutator (↥H ⧸ N) = ⊤ := by
       have hsurj := QuotientGroup.mk'_surjective N
       rw [commutator_def, ← Subgroup.map_top_of_surjective _ hsurj, ← Subgroup.map_commutator,
-        ← commutator_def, commutator_eq_top_of_perfect hper]
+        ← commutator_def, commutator_top_of_perfect hper]
     have hsub := subsingleton_of_perfect_solvable hc inferInstance
     rw [eq_top_iff]
     intro x _
@@ -230,7 +212,7 @@ theorem comm_eq_bot_of_card_le_four [Finite A] {M₀ V : Subgroup A} (hper : ⁅
       map_one' := by ext v; simp
       map_mul' := fun m n => by ext v; simp [mul_assoc] }
   have hsolv : Group.IsSolvable (Equiv.Perm ↥V) := Equiv.Perm.isSolvable hV
-  have hcommK : commutator ↥M₀ = ⊤ := commutator_eq_top_of_perfect hper
+  have hcommK : commutator ↥M₀ = ⊤ := commutator_top_of_perfect hper
   have hf : Function.Surjective φ.rangeRestrict := MonoidHom.rangeRestrict_surjective φ
   have hcommR : commutator ↥φ.range = ⊤ := by
     rw [commutator_def, ← Subgroup.map_top_of_surjective _ hf, ← Subgroup.map_commutator,

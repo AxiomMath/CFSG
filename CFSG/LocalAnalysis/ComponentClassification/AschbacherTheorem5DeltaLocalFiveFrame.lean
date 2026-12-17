@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Delta
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Transport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveStar
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSeven
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -32,7 +34,7 @@ theorem ti_bar (hC : Counterexample G D r Abar) {i : Fin r} {g : G} {E : Subgrou
   by_contra hne
   have h2 : IsPGroup 2 (bar D E ⊓ bar D (rightConjugate E x₀) : Subgroup (Bar D)) :=
     (isPGroup_bar hE2).to_le inf_le_left
-  obtain ⟨wb, hwb, hwb2⟩ := exists_orderOf_eq_two h2 hne
+  obtain ⟨wb, hwb, hwb2⟩ := exists_orderOf_eq_two_of_isPGroup h2 hne
   obtain ⟨w, hwE, rfl⟩ := (mem_bar_iff D E wb).mp hwb.1
   obtain ⟨w', hw'E, hw'w⟩ := (mem_bar_iff D (rightConjugate E x₀) _).mp hwb.2
   have hwmem : (w : G) ∈ rightConjugate E x₀ ⊔ aschbacherThm5Core D := by
@@ -46,7 +48,7 @@ theorem ti_bar (hC : Counterexample G D r Abar) {i : Fin r} {g : G} {E : Subgrou
     have := congrArg Subtype.val hn
     simpa using this
   obtain ⟨o, ho, hRo⟩ := le_rightConjugate_of_le_sup_core
-    (rightConjugate_le_normalizer hEH x₀) (isPGroup_zpowers_of_pow hwn)
+    (rightConjugate_le_normalizer hEH x₀) (HSFLit.Sec8.isPGroup_zpowers_of_pow hwn)
     (Subgroup.zpowers_le.mpr hwmem)
   rw [rightConjugate_mul] at hRo
   have hwy := hRo (Subgroup.mem_zpowers (w : G))
@@ -108,9 +110,9 @@ theorem exists_of_lemma_4_9 (hin : SectionSixInputs) (hC : Counterexample G D r 
   have hHgN : Hg ≤ Subgroup.normalizer (rightConjugate (zStar D Abar) g : Set G) :=
     AschbacherTheorem3.rightConjugate_le_normalizer (normalizer_le_normalizer_zStar hC.hyp) g
   have hEA0 : E ⊓ A = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ P (hE2.to_le inf_le_left) hodd (inf_le_inf_right A hEZ)
+    two_in_odd_eq_bot _ P (hE2.to_le inf_le_left) hodd (inf_le_inf_right A hEZ)
   have hPE : P ⊓ E = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ P (hE2.to_le inf_le_right) hodd inf_le_left
+    two_in_odd_eq_bot _ P (hE2.to_le inf_le_right) hodd inf_le_left
   have hEP : E ≤ Subgroup.normalizer (P : Set G) := fun e he =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hEZ he), hEA he⟩
   have hE1 : E ≠ ⊥ := by
@@ -130,7 +132,7 @@ theorem exists_of_lemma_4_9 (hin : SectionSixInputs) (hC : Counterexample G D r 
     refine sup_le (fun a ha => ?_) (le_sup_right.trans Subgroup.le_normalizer)
     have haA : a ∈ A := ha.1
     have haHg : a ∈ Hg := ha.2
-    apply AschbacherToolkit.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     have hle : P ⊔ E ≤ (P ⊔ E).comap (MulAut.conj a).toMonoidHom := by
       refine sup_le (fun p hp => ?_) (fun e he => ?_)
       · rw [Subgroup.mem_comap]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QXTw1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QXTw2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QFAt
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem famF_twistedE6 :
   classical
   refine famF_of_fAt fun X _ _ _ n p f hp hp2 hX hq z hz => ?_
   have : Fact p.Prime := ⟨hp⟩
-  have hm := GH74.chevalleyExceptionalModel_of_lieModel (t := .twistedE6) (by decide) hX
+  have hm := F3FG.lieModel_exceptional (τ := .twistedE6) (by decide) hX
   have hf : 1 ≤ f := hm.1.2.1
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card .E6 hp hf hm.2
   have hK2 : Nat.card K = (p ^ f) ^ 2 := hK
@@ -36,7 +37,7 @@ theorem famF_twistedE6 :
     (by rw [hK2, ← pow_mul, mul_comm])
   set L := AlgebraicClosure K
   have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   set C₀ := graphFixedRootGroup TwistTag.E6 K σ.toRingHom with hC₀
   set t : C₀ := e z with htdef
   have ht : orderOf t = 2 := (orderOf_injective e.toMonoidHom e.injective z).trans hz

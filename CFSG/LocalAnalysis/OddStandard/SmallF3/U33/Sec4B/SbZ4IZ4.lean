@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IZ2A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IZ1A
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -14,24 +17,9 @@ variable {H : Type} [Group H] [Finite H]
 
 @[expose] def z4iM (K : Subgroup H) (τ l : H) : Subgroup H := K ⊔ closure {τ, l}
 
-private lemma z4i_pow_add_fin {G : Type*} [Group G] (x : G) (hx : x * x = 1)
-    (a a' : Fin 2) : x ^ (a : ℕ) * x ^ (a' : ℕ) = x ^ ((a + a' : Fin 2) : ℕ) := by
-  rw [← pow_add, pow_eq_pow_mod (n := 2) ((a : ℕ) + (a' : ℕ))
-      (by simpa [pow_two] using hx), ← Fin.val_add]
-
 private lemma z4i_fin_pow_self_inv {G : Type*} [Group G] (x : G) (hx : x * x = 1)
     (a : Fin 2) : (x ^ (a : ℕ))⁻¹ = x ^ (a : ℕ) := by
   rw [← inv_pow, inv_eq_of_mul_eq_one_right hx]
-
-private lemma z4i_mul_pair_comm {G : Type*} [Group G] {a₁ a₂ b₁ b₂ : G}
-    (h : Commute a₂ b₁) : a₁ * a₂ * (b₁ * b₂) = (a₁ * b₁) * (a₂ * b₂) := by
-  calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-    _ = a₁ * (b₁ * a₂) * b₂ := by rw [h.eq]
-    _ = (a₁ * b₁) * (a₂ * b₂) := by group
-
-private lemma z4i_fin2_add_eq_zero {a a' : Fin 2} (h : a + a' = 0) : a = a' := by
-  revert h
-  fin_cases a <;> fin_cases a' <;> decide
 
 namespace ZEData
 
@@ -42,7 +30,7 @@ private lemma word_mul_tl (h : ZEData Q Y V V' B K ρ t τ l) (b c b' c' : Fin 2
     (τ ^ (b : ℕ) * l ^ (c : ℕ)) * (τ ^ (b' : ℕ) * l ^ (c' : ℕ)) =
       τ ^ ((b + b' : Fin 2) : ℕ) * l ^ ((c + c' : Fin 2) : ℕ) := by
   rw [z4i_mul_pair_comm ((show Commute l τ from h.tau_l.symm).pow_pow c b'),
-      z4i_pow_add_fin τ h.tau_sq b b', z4i_pow_add_fin l h.l_sq c c']
+      zj_pow_add_fin τ h.tau_sq b b', zj_pow_add_fin l h.l_sq c c']
 
 omit [Finite H] in
 private lemma word_sq_tl (h : ZEData Q Y V V' B K ρ t τ l) (b c : Fin 2) :
@@ -126,7 +114,7 @@ private lemma card_closure_tl (h : ZEData Q Y V V' B K ρ t τ l) :
         rw [mul_assoc, hword]
         simp
       obtain ⟨_, hbb, hcc⟩ := h.word_mem_K hK
-      exact Prod.ext (z4i_fin2_add_eq_zero hbb) (z4i_fin2_add_eq_zero hcc)
+      exact Prod.ext (fin2_add_eq_zero hbb) (fin2_add_eq_zero hcc)
     · rintro ⟨x, hx⟩
       obtain ⟨b, c, rfl⟩ := (mem_closure_tl_iff h).mp hx
       exact ⟨(b, c), rfl⟩

@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.SignalizerFunctorTheorem.Solvable.SmallPrimes
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -270,16 +272,6 @@ open Subgroup
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem zpowers_eq_one_or_self_delta {z g : G} (hz2 : z * z = 1)
-    (h : g ∈ Subgroup.zpowers z) : g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, zpow_two, hz2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, zpow_two, hz2, one_zpow, one_mul]
-
-omit [Finite G] in
 theorem twoBalancedWrt_of_eight
     {S A : Subgroup G} (hAe : CFSG.Open.IsElemAbelian 2 A) (hAS : A ≤ S)
     (hbal : ∀ V : Subgroup G, V ≤ S → CFSG.Open.IsElemAbelian 2 V →
@@ -301,11 +293,11 @@ theorem twoBalancedWrt_of_eight
     have hdisj : Disjoint F (Subgroup.zpowers a) := by
       rw [Subgroup.disjoint_def]
       intro x hxF hxZ
-      rcases zpowers_eq_one_or_self_delta (by simpa [pow_two] using ha2) hxZ with h1 | h1
+      rcases mem_zpowers_involution (by simpa [pow_two] using ha2) hxZ with h1 | h1
       · exact h1
       · exact absurd (h1 ▸ hxF) haF
     have hPa : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers a) :=
-      CFSG.Open.isElemAbelian_zpowers (p := 2) ha2
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ha2
     have hzle : Subgroup.zpowers a ≤ Subgroup.centralizer (F : Set G) :=
       Subgroup.zpowers_le.mpr hcomm
     have hcardV : Nat.card (F ⊔ Subgroup.zpowers a : Subgroup G) = 8 := by
@@ -329,3 +321,37 @@ theorem twoBalancedWrt_of_eight
 end BalanceEight
 
 end CFSG.ClassicalInvolution.Balance
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.LocBalL3Abs
+open CFSG
+open CFSG.Assembly.Dichotomy
+open CFSG.ClassicalInvolution.Balance
+open Subgroup
+open scoped commutatorElement
+
+public theorem oddCore_props {G : Type*} [Group G] [Finite G] (b : G) :
+    involutionOddCore b ≤ centralizer ({b} : Set G) ∧
+    (∀ g ∈ centralizer ({b} : Set G), ∀ n ∈ involutionOddCore b,
+      g * n * g⁻¹ ∈ involutionOddCore b) ∧
+    Odd (Nat.card ↥(involutionOddCore b)) := by
+  refine ⟨involutionOddCore_le_centralizer b, ?_, ?_⟩
+  · intro g hg n hn
+    obtain ⟨n₀, hn₀, rfl⟩ := hn
+    refine ⟨⟨g, hg⟩ * n₀ * ⟨g, hg⟩⁻¹, ?_, rfl⟩
+    exact Subgroup.Normal.conj_mem n₀ hn₀ ⟨g, hg⟩
+  · unfold involutionOddCore
+    rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), oddCore_eq_pPrimeCore]
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
+
+end CFSG.GH74.Generic.BProg.B3.LocBalL3Abs
+
+namespace CFSG.ClassicalInvolution.Balance.Bootstrap
+variable {G : Type*} [Group G]
+
+public theorem deltaCore_anti {D D' : Subgroup G} (h : D ≤ D') : deltaCore D' ≤ deltaCore D :=
+  le_deltaCore fun _ hd hd1 => deltaCore_le_involutionOddCore (h hd) hd1
+
+end CFSG.ClassicalInvolution.Balance.Bootstrap

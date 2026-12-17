@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420B56Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,23 +17,14 @@ theorem pCoreOf_sup_le (hC23 : HypC23Cat H R M) (hKc : K ∈ cComp H)
     (hRK : R ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 (K ⊔ R) ≤ R :=
   c2_1_pCore_le (C2Push.isTwoRadicalIn_sup_of_le_normalizer hC23.radical hKc hq hRK)
 
-theorem pCoreOf_le_pCoreOf_sup (hRK : R ≤ Subgroup.normalizer (K : Set G)) :
-    pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ R) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
-    (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
-      (hRK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-
 theorem sup_inf_centralizer_pCoreOf_le (hR2 : IsPGroup 2 R)
     (hRK : R ≤ Subgroup.normalizer (K : Set G)) (hch : CharTwo K) :
     (K ⊔ R) ⊓ Subgroup.centralizer (pCoreOf 2 (K ⊔ R) : Set G) ≤ pCoreOf 2 (K ⊔ R) := by
   refine L15420.le_pCoreOf_sup_of_inf_le hR2 hRK inf_le_left
-    (L15420.le_normalizer_inf_centralizer
+    (normalizer_inf_centralizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ R))) ?_
   rintro x ⟨hxK, -, hxC⟩
-  exact hch ⟨hxK, Subgroup.centralizer_le (pCoreOf_le_pCoreOf_sup hRK) hxC⟩
+  exact hch ⟨hxK, Subgroup.centralizer_le (H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRK) hxC⟩
 
 omit [Finite G] in
 theorem omegaOneCenterOf_le {Q : Subgroup G} (hQR : Q ≤ R)
@@ -42,12 +34,6 @@ theorem omegaOneCenterOf_le {Q : Subgroup G} (hQR : Q ≤ R)
   rintro x ⟨⟨hxR, hxC⟩, hx2⟩
   have hxCQ : x ∈ Subgroup.centralizer (Q : Set G) := Subgroup.centralizer_le hQR hxC
   exact Subgroup.subset_closure ⟨⟨hCQ ⟨Subgroup.mem_sup_right hxR, hxCQ⟩, hxCQ⟩, hx2⟩
-
-omit [Finite G] in
-theorem inf_normalizer_le_cgsIn {C : Subgroup G} (hCR : C ≤ R) (hC1 : C ≠ ⊥)
-    (hCc : (C.subgroupOf R).Characteristic) :
-    H ⊓ Subgroup.normalizer (C : Set G) ≤ cgsIn H R :=
-  le_iSup₂_of_le C hCR (le_iSup₂_of_le hC1 hCc le_rfl)
 
 omit [Finite G] in
 theorem sup_le_normalizer (K R : Subgroup G) :
@@ -63,9 +49,9 @@ theorem inf_centralizer_le (hC23 : HypC23Cat H R M) (hKc : K ∈ cComp H)
   set V := omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) with hVdef
   have hR2 : IsPGroup 2 R := hC23.radical.isPGroup
   have hOV : pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) :=
-    (pCoreOf_le_pCoreOf_sup hRK).trans (L15420.le_centralizer_omegaOneCenterOf _)
+    (H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRK).trans (AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self _)
   rcases L15420.le_pCoreOf_or_le hq hZ inf_le_left
-    (L15420.le_normalizer_inf_centralizer (le_sup_left.trans (sup_le_normalizer K R)))
+    (normalizer_inf_centralizer (le_sup_left.trans (sup_le_normalizer K R)))
     (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K) hOV) with h | h
   · exact h
   · exfalso
@@ -74,7 +60,7 @@ theorem inf_centralizer_le (hC23 : HypC23Cat H R M) (hKc : K ∈ cComp H)
     have hKN : K ≤ H ⊓ Subgroup.normalizer (omegaOneCenterOf R : Set G) := fun k hk =>
       ⟨le_of_mem_cComp hKc hk, Subgroup.centralizer_le_normalizer _
         (Subgroup.centralizer_le hZR (h hk).2)⟩
-    exact hKM (hKN.trans ((inf_normalizer_le_cgsIn (Setup.omegaOneCenterOf_le R)
+    exact hKM (hKN.trans ((L246.C123.le_cgsIn_of_char (Setup.omegaOneCenterOf_le R)
       (Setup.omegaOneCenterOf_ne_bot hR2 hC23.radical.2.1)
       (Setup.characteristic_omegaOneCenterOf R)).trans hC23.cgs))
 
@@ -84,7 +70,7 @@ theorem sup_inf_centralizer_le (hR2 : IsPGroup 2 R) (hRK : R ≤ Subgroup.normal
     (K ⊔ R) ⊓ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) : Set G) ≤
       pCoreOf 2 (K ⊔ R) := by
   refine L15420.le_pCoreOf_sup_of_inf_le hR2 hRK inf_le_left
-    (L15420.le_normalizer_inf_centralizer (sup_le_normalizer K R)) ?_
+    (normalizer_inf_centralizer (sup_le_normalizer K R)) ?_
   rintro x ⟨hxK, -, hxC⟩
   exact hCK ⟨hxK, hxC⟩
 
@@ -111,7 +97,7 @@ theorem exists_ffStarOffender (hC23 : HypC23Cat H R M) (hKc : K ∈ cComp H)
       rw [heq]
       exact (CFSG.Quasithin.normalizer_le_normalizer_thompsonJ Q)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ R) (Subgroup.mem_sup_left hk))
-    exact hKM (hN.trans ((inf_normalizer_le_cgsIn hJR
+    exact hKM (hN.trans ((L246.C123.le_cgsIn_of_char hJR
       (Setup.thompsonJ_ne_bot hR2 hC23.radical.2.1) (Setup.characteristic_thompsonJ R)).trans
       hC23.cgs))
   obtain ⟨B, hB⟩ := (offenderImages_nonempty_iff_not_le hV).2 hJ

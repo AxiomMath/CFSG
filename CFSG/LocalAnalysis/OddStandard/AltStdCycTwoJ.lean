@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,17 +12,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {Q : Subgroup G} {z : G}
 
-private theorem cycJ_le_inf (d : Cyc L Q z) :
-    Q ≤ centralizer (L : Set G) ⊓ centralizer ({z} : Set G) :=
-  le_inf d.le (le_centralizer_of_mem_isCyclic d.cyclic d.mem)
-
-private theorem cycJ_odd_relIndex (d : Cyc L Q z) :
-    ¬ 2 ∣ Q.relIndex (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) := by
-  intro h2
-  apply d.odd_index
-  exact h2.trans (Dvd.intro _ (relIndex_mul_relIndex Q _ (centralizer (L : Set G))
-    (cycJ_le_inf d) inf_le_left))
-
 private theorem cycJ_zpowers_eq (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) : zpowers z = Q :=
   Subgroup.eq_of_le_of_card_ge (zpowers_le.2 d.mem) (by rw [hQ2, Nat.card_zpowers, d.order])
 
@@ -30,19 +20,6 @@ private theorem cycJ_ne_one (d : Cyc L Q z) : z ≠ 1 := by
   have := d.order
   rw [hz, orderOf_one] at this
   omega
-
-omit [Finite G] in
-private theorem cycJ_conj_mem_centralizer {c x : G} (hc : c ∈ normalizer (L : Set G))
-    (hx : x ∈ centralizer (L : Set G)) : c * x * c⁻¹ ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff]
-  intro h hh
-  have h' : c⁻¹ * h * c ∈ L := by
-    have := (mem_normalizer_iff.1 (inv_mem hc) h).1 hh
-    simpa using this
-  have hxh := mem_centralizer_iff.1 hx _ h'
-  calc h * (c * x * c⁻¹) = c * ((c⁻¹ * h * c) * x) * c⁻¹ := by group
-    _ = c * (x * (c⁻¹ * h * c)) * c⁻¹ := by rw [hxh]
-    _ = c * x * c⁻¹ * h := by group
 
 private theorem cycJ_oddPart_conj_mem (hS : StandardSetting G L) (d : Cyc L Q z)
     (hQ2 : Nat.card Q = 2) {c : G} (hc : c ∈ centralizer ({z} : Set G)) {x : G}
@@ -53,7 +30,7 @@ private theorem cycJ_oddPart_conj_mem (hS : StandardSetting G L) (d : Cyc L Q z)
     oddPart_spec (cycJ_le_inf d) d.pgroup (cycJ_odd_relIndex d) d.cyclic
   have hxM : x ∈ M := hXM hx
   have hyK : c * x * c⁻¹ ∈ centralizer (L : Set G) :=
-    cycJ_conj_mem_centralizer (cent_le_normalizer hS d hc) hxM.1
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (cent_le_normalizer hS d hc) hxM.1
   have hyC : c * x * c⁻¹ ∈ centralizer ({z} : Set G) :=
     mul_mem (mul_mem hc hxM.2) (inv_mem hc)
   obtain ⟨x', hx', q, hq, hyq⟩ := hXmul _ ⟨hyK, hyC⟩
@@ -122,7 +99,7 @@ theorem commutator_centralizer_le_sup (hS : StandardSetting G L)
         _ = l * x * c' * x⁻¹ * l⁻¹ * c'⁻¹ := by rw [hqc]
         _ = l * (x * (c' * x⁻¹ * c'⁻¹)) * (c' * l⁻¹ * c'⁻¹) := by group
     rw [h1]
-    refine mul_mem (mul_mem (mem_sup_left hl) (mem_sup_right (mul_mem hx ?_))) (mem_sup_left ?_)
+    refine mul_mem (mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mul_mem hx ?_))) (Subgroup.mem_sup_left ?_)
     · exact cycJ_oddPart_conj_mem hS d hQ2 hc' (inv_mem hx)
     · exact (mem_normalizer_iff.1 (hCN hc') l⁻¹).1 (inv_mem hl)
   have hsgn : ∀ y (hy : y ∈ centralizer ({z} : Set G)), y ∉ L ⊔ centralizer (L : Set G) →

@@ -4,14 +4,14 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniPieces
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniCore
 public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSU
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni
 
 open CFSG.Open CFSG.Assembly
-open CFSG.LieType.SemisimpleCentralizers.Held
-  (heldSU hct_heldSU_eq_statedSU hct_isSolvable_of_natCard_eq)
+open CFSG.LieType.SemisimpleCentralizers.Held (heldSU hct_heldSU_eq_statedSU)
 
 theorem nonempty_quot_heldSU_equiv_statedProj (hScal : UniScalar) {E : Type} [Field E]
     [Finite E] {a m : ℕ} (τ' : E ≃+* E) (hτ' : ∀ x, τ' (τ' x) = x)
@@ -63,11 +63,6 @@ theorem ggHasLabel_twA {X : Type} [Group X] {b m : ℕ} {E : Type} [Field E] [Fi
   refine ⟨E, inferInstance, inferInstance, hE, ?_⟩
   exact ⟨e⟩
 
-theorem largeEvenInLambda2_twA {b m : ℕ} (hm : 1 ≤ m) (hb : 2 ≤ b) (hbm : b = 2 → 2 ≤ m) :
-    LargeEvenInLambda2 ⟨.twA, b, m⟩ := by
-  refine ⟨hm, hb, ?_⟩
-  exact hbm
-
 theorem isSolvable_quot_heldSU_three_two {E : Type} [Field E] [Finite E] (τ' : E ≃+* E)
     (hτ' : ∀ x, τ' (τ' x) = x) (hτ'2 : ∀ x, τ' x = x ^ 2) (hE : Nat.card E = 4) :
     Group.IsSolvable (heldSU 3 E τ' hτ' ⧸ Subgroup.center (heldSU 3 E τ' hτ')) := by
@@ -79,7 +74,7 @@ theorem isSolvable_quot_heldSU_three_two {E : Type} [Field E] [Finite E] (τ' : 
     norm_num at hc ⊢
     exact hc
   have hsol : Group.IsSolvable ↥(heldSU 3 E τ' hτ') :=
-    hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 3)
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 3)
       Nat.prime_two Nat.prime_three (by norm_num) hcard
   have := hsol
   exact Group.instIsSolvableQuotientSubgroup (Subgroup.center ↥(heldSU 3 E τ' hτ'))

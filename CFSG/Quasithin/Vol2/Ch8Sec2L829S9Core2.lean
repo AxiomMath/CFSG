@@ -43,16 +43,6 @@ theorem s9c_map_P2 {R S : Type*} [Ring R] [Ring S] (f : R →+* S) (x : R) :
     s9P2 (f x) = f (s9P2 x) := by
   simp [s9P2, map_add, map_mul, map_one]
 
-theorem s9c_SL_mul_inv (A : SL(3, ZMod 2)) :
-    (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) * ((A⁻¹ : SL(3, ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
-      1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem s9c_SL_inv_mul (A : SL(3, ZMod 2)) :
-    ((A⁻¹ : SL(3, ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) * (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
-      1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 theorem s9c_ker_of_conj {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
     (X u v : Module.End (ZMod 2) W) (_huv : u * v = 1) (hvu : v * u = 1)
     (h : LinearMap.ker (u * X * v) = ⊥) : LinearMap.ker X = ⊥ := by
@@ -249,7 +239,7 @@ theorem s9c_alg_graph {G : Type} [Group G] [Finite G] (K₀ : Subgroup G) (τ : 
     refine ⟨g, ?_, ?_⟩
     · rw [hg]
     · have h1 : θ (c g) = α (θ g) := (hα g).symm
-      rw [h1, hg, hA M1, hM1, s9c_conj_P2 _ _ _ (s9c_SL_mul_inv A) (s9c_SL_inv_mul A),
+      rw [h1, hg, hA M1, hM1, s9c_conj_P2 _ _ _ (mul_inv_val A) (inv_mul_val A),
         s9_P2_of_P1 s9M1 s9M1_det s9P1_M1]
       simp
 

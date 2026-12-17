@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QCoFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -39,7 +43,7 @@ theorem trivial_on_commSpace {Y S : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1)
     (hdim : finrank (ZMod 2) (commSpace Y) = 2) (hSY : S * Y = Y * S) (hS : S * S = 1) :
     ∀ v ∈ commSpace Y, S v = v := by
   have hfix : ∀ v, S (S v - v) = S v - v := fun v => by
-    rw [map_sub, ← mul_apply_eq_comp, hS, one_apply', ← neg_sub, neg_eq_self']
+    rw [map_sub, ← mul_apply_eq_comp, hS, one_apply_two, ← neg_sub, neg_eq_self']
   have hne : commSpace Y ≠ ⊥ := fun h => by
     rw [h, finrank_bot] at hdim
     exact absurd hdim (by norm_num)
@@ -51,12 +55,12 @@ theorem trivial_on_commSpace {Y S : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1)
       rw [hK, Submodule.mem_bot] at this
       exact hu0 this
     · have : S u - u ∈ commSpace Y ⊓ fixSpace S :=
-        Submodule.mem_inf.mpr ⟨(commSpace Y).sub_mem (apply_mem_commSpace hSY hu) hu,
+        Submodule.mem_inf.mpr ⟨(commSpace Y).sub_mem (DW.apply_mem_commSpace_of_commute hSY hu) hu,
           mem_fixSpace.mpr (hfix u)⟩
       rw [hK, Submodule.mem_bot, sub_eq_zero] at this
       exact hSu this
   have heven := even_finrank_of_free hY (W := commSpace Y ⊓ fixSpace S)
-    (fun u hu => Submodule.mem_inf.mpr ⟨apply_mem_commSpace rfl (Submodule.mem_inf.mp hu).1,
+    (fun u hu => Submodule.mem_inf.mpr ⟨DW.apply_mem_commSpace_of_commute rfl (Submodule.mem_inf.mp hu).1,
       apply_mem_fixSpace hSY.symm (Submodule.mem_inf.mp hu).2⟩)
     (inf_fixSpace_of_le_commSpace hY inf_le_left)
   have hle : finrank (ZMod 2) ↥(commSpace Y ⊓ fixSpace S) ≤ 2 := by
@@ -82,7 +86,7 @@ theorem exists_ne_on_commSpace {Y S : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1)
   intro v hv
   have e1 : S (Y (S v)) = Y (Y v) := by
     rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hsy, mul_apply_eq_comp]
-  rw [hcon v hv, hcon _ (apply_mem_commSpace rfl hv)] at e1
+  rw [hcon v hv, hcon _ (DW.apply_mem_commSpace_of_commute rfl hv)] at e1
   have e2 : v = Y v := Y.injective e1
   have : v ∈ commSpace Y ⊓ fixSpace Y := Submodule.mem_inf.mpr ⟨hv, mem_fixSpace.mpr e2.symm⟩
   rwa [commSpace_inf_fixSpace hY] at this
@@ -98,7 +102,7 @@ theorem range_sub1 (S : V ≃ₗ[ZMod 2] V) : LinearMap.range (sub1 S) = commSpa
 omit [FiniteDimensional (ZMod 2) V] in
 theorem sub1_mem_fixSpace {S : V ≃ₗ[ZMod 2] V} (hS : S * S = 1) (v : V) :
     sub1 S v ∈ fixSpace S := by
-  rw [mem_fixSpace, sub1_apply, map_sub, ← mul_apply_eq_comp, hS, one_apply', ← neg_sub,
+  rw [mem_fixSpace, sub1_apply, map_sub, ← mul_apply_eq_comp, hS, one_apply_two, ← neg_sub,
     neg_eq_self']
 
 theorem finrank_map_sub1_lt {S : V ≃ₗ[ZMod 2] V} (hS : S * S = 1) {U : Submodule (ZMod 2) V}

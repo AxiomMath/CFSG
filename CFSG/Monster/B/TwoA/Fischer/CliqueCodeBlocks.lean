@@ -73,10 +73,6 @@ theorem mem_zpowers_iff_of_sq {G : Type*} [Group G] {g x : G} (hg : g ^ 2 = 1) :
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _
 
-theorem lab_sq_eq_one (hS : IsFischerSlice act lab Y) {u : V} (hu : u ∈ Y) : lab u ^ 2 = 1 := by
-  rw [← hS.orderOf_lab u hu]
-  exact pow_orderOf_eq_one _
-
 open _root_.Classical in
 theorem sum_eq_gen_of_insert {C : Set V} [CFSG.IsElementaryAbelian 2 (Subgroup.closure (lab '' C))]
     {u : V} (hu : u ∈ C) {T : Finset C} (huT : (⟨u, hu⟩ : C) ∉ T)
@@ -221,7 +217,7 @@ theorem exists_word_of_line {A : Submodule F4 UnitarySix.V} (hAW : A ≤ smulSub
       (by omega)).2 ⟨hT5, A, hAW, hA, hTX⟩
   have hmem := (L.sum_mem_zpowers_iff hS hC hu g hWe T
     (ne_of_not_mem hu huT)).2 hR
-  rw [mem_zpowers_iff_of_sq (lab_sq_eq_one hS (hC.1.1 hu))] at hmem
+  rw [mem_zpowers_iff_of_sq (IsFischerSlice.lab_sq hS (hC.1.1 hu))] at hmem
   refine ⟨T, huT, hT5, ?_, hTX⟩
   rcases hmem with h1 | h1
   · exfalso

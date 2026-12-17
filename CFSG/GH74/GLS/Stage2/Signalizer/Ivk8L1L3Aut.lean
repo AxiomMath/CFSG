@@ -14,7 +14,7 @@ theorem fl3_card_aut_dvd {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (_hp : p.Pr
     (_hf : 1 ≤ f) (_hp2 : p ≠ 2) (hLie : LieModel Y .PSL 3 p f) :
     Nat.card (MulAut Y) ∣ Nat.card Y * (6 * f) := by
   have hcl : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 3 p f :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie
   obtain ⟨-, -, -, -, hO⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound Y 3 p f hcl
   have h1 : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Y) ∣

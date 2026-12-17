@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycGroup
 import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.EscapeTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -24,12 +26,6 @@ open CFSG.AGLEmbedding
 section Types
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem twoCore_le_of_hyp {M S : Subgroup G} (hA : Asc81bHyp M S) : pCoreOf 2 M ≤ S :=
-  le_of_two_radical hA.twoRadical.1 hA.twoRadical.2.2
-    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)
-    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M)
-    (inf_le_left.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M))
 
 omit [Finite G] in
 theorem not_barM_le_blockPL {M S L : Subgroup G} (hQS : pCoreOf 2 M ≤ S)
@@ -59,9 +55,9 @@ theorem aut5Le_of_nineThreeTwo (hP : LieCyclicParabolic) {M S L : Subgroup G}
   have hN : ∀ z : ↥Lb,
       q z ∈ Subgroup.normalizer (((T.subgroupOf Lb).map q : Subgroup _) : Set _) →
         (z : ↥M ⧸ CFSG.pCore 2 ↥M) ∈ Subgroup.normalizer (T : Set _) := fun z hz =>
-    coe_mem_normalizer_of_subgroupOf hT.1 (mem_normalizer_of_mk_center_mem_normalizer hT₁ hz)
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1 (mem_normalizer_of_mk_center_mem_normalizer hT₁ hz)
   have hSyl : IsSylowTwoOf ((T.subgroupOf Lb).map q) ⊤ :=
-    isSylowTwoOf_map_top_of_surjective hT₁ (QuotientGroup.mk'_surjective _)
+    H13.Ch4.L3M.isSylowTwoOf_map_top hT₁ (QuotientGroup.mk'_surjective _)
   have hle : Subgroup.normalizer (((T.subgroupOf Lb).map q : Subgroup _) : Set _) ≤
       (Jb.subgroupOf Lb).map q := by
     intro y hy
@@ -106,15 +102,6 @@ theorem aut5Le_of_nineThreeTwo (hP : LieCyclicParabolic) {M S L : Subgroup G}
   rcases hP _ hcl _ _ hSyl hle hne htop with hE | hAut
   · exact absurd (hasE9_of_surjective (QuotientGroup.mk'_surjective _) hE) hno
   · exact aut5Le_of_center_quotient hAut
-
-theorem five_le_of_perfect_mulEquiv_alternatingGroup {X : Type*} [Group X] [Group.IsPerfect X]
-    [Nontrivial X] {m : ℕ} (e : X ≃* alternatingGroup (Fin m)) : 5 ≤ m := by
-  by_contra h5
-  have hsolv : Group.IsSolvable (alternatingGroup (Fin m)) :=
-    alternatingGroup.isSolvable (by rw [Nat.card_fin]; omega)
-  have : Group.IsSolvable X :=
-    Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  exact Group.IsPerfect.not_isSolvable X this
 
 theorem hasE9_of_nineThree_alt {M S L : Subgroup G} (hL : IsWeakSBlock M S L)
     (h : NineThreeFour M S L ∨ NineThreeFive M L ∨ NineThreeSix M S L ∨ NineThreeSeven M S L ∨
@@ -170,7 +157,7 @@ omit [Finite G] in
 theorem not_hasE9_barM {M L : Subgroup G} (h : ∀ E : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M),
     E ≤ barM M L → IsElemAbelian 3 E → Nat.card E ≤ 3) : ¬ HasE9 ↥(barM M L) := by
   rintro ⟨E, hE, hEc⟩
-  have := h (E.map (barM M L).subtype) (Subgroup.map_subtype_le E) (isElemAbelian_map _ hE)
+  have := h (E.map (barM M L).subtype) (Subgroup.map_subtype_le E) (StandardType.ExcFrames.isElemAbelian_map_frame _ hE)
   rw [Subgroup.card_map_of_injective (barM M L).subtype_injective, hEc] at this
   norm_num at this
 

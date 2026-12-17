@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20w
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevResCore
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevResMain
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreHolds
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 
 public section
 
@@ -49,8 +52,8 @@ theorem uc22p20x_excl_psl (hT : LieOddRankChev) (hres : uc22p20vExclRes)
     rw [uc22p20w_pRank_psl hT hq hS (by omega) (by omega) Nat.prime_three (by norm_num)]
     by_cases hev : Even n
     · exact uc22p20v_four_le_rkLin_true_one Nat.prime_three
-        (by rw [uc22p20v_eP_three, ite_eq_left hev]) hm (fun _ => by norm_num)
-    · exact uc22p20v_four_le_rkLin_true_two (by rw [uc22p20v_eP_three, ite_eq_right hev])
+        (by rw [S15.eP_two_pow_three, ite_eq_left hev]) hm (fun _ => by norm_num)
+    · exact uc22p20v_four_le_rkLin_true_two (by rw [S15.eP_two_pow_three, ite_eq_right hev])
         (hcase.resolve_left hev)
   · obtain ⟨hnodd, hm8⟩ := not_or.1 hcase
     have hodd' : Odd n := Nat.not_even_iff_odd.1 hnodd
@@ -59,7 +62,7 @@ theorem uc22p20x_excl_psl (hT : LieOddRankChev) (hres : uc22p20vExclRes)
     refine uc22p20x_excl_borel hp hp2 ?_ (hres.lin K hq hodd m n (by omega) hn hodd' hM p hp hpd)
     rw [uc22p20w_pRank_psl hT hq hS (by omega) (by omega) hp hp2]
     exact uc22p20v_four_le_rkLin_true_one hp (uc22p20v_eP_of_dvd hpd) hm
-      (fun _ hp5 => uc22p20v_not_five_dvd_sub_one hodd' (hp5 ▸ hpd))
+      (fun _ hp5 => five_not_dvd_two_pow_sub_one hodd' (hp5 ▸ hpd))
 
 theorem uc22p20x_excl_psu (hT : LieOddRankChev) (hres : uc22p20vExclRes)
     (hq : CFSG.Open.IsQuasisimple K) (hodd : Odd (Nat.card (center K))) {m n : ℕ} (hm : 5 ≤ m)
@@ -71,10 +74,10 @@ theorem uc22p20x_excl_psu (hT : LieOddRankChev) (hres : uc22p20vExclRes)
   · refine uc22p20x_excl_three ?_
     rw [uc22p20w_pRank_psu hT hq hS Nat.prime_three (by norm_num)]
     by_cases hev : Even n
-    · exact uc22p20v_four_le_rkLin_false_two (by rw [uc22p20v_eM_three, ite_eq_left hev])
+    · exact uc22p20v_four_le_rkLin_false_two (by rw [S15.eM_two_pow_three, ite_eq_left hev])
         (hcase.resolve_left (not_not.2 hev))
     · exact uc22p20v_four_le_rkLin_false_one Nat.prime_three
-        (by rw [uc22p20v_eM_three, ite_eq_right hev]) hm (fun _ => by norm_num)
+        (by rw [S15.eM_two_pow_three, ite_eq_right hev]) hm (fun _ => by norm_num)
   · obtain ⟨hev', hm8⟩ := not_or.1 hcase
     have hev : Even n := not_not.1 hev'
     obtain ⟨p, hp, hpd, hp3, hp5⟩ := uc22p20o_prime_add_one_ne_three_five (n := n)
@@ -104,7 +107,7 @@ theorem uc22p20x_excl_psp (hT : LieOddRankChev) (hq : CFSG.Open.IsQuasisimple K)
   have hS : StatedClassicalModel (K ⧸ center K) .PSp m 2 n := hM.statedClassicalModel (by decide)
   refine uc22p20x_excl_three ?_
   rw [uc22p20w_pRank_psp hT hq hS Nat.prime_three (by norm_num),
-    uc22p20v_rkSp_of_eS (uc22p20v_eS_three n)]
+    uc22p20v_rkSp_of_eS (S15.eS_two_pow_three n)]
   exact hm
 
 theorem uc22p20x_excl_pomegaPlus (hT : LieOddRankChev) (hq : CFSG.Open.IsQuasisimple K) {m n : ℕ}
@@ -115,7 +118,7 @@ theorem uc22p20x_excl_pomegaPlus (hT : LieOddRankChev) (hq : CFSG.Open.IsQuasisi
     hM.statedClassicalModel (by decide)
   refine uc22p20x_excl_three ?_
   rw [uc22p20w_pRank_pomegaPlus hT hq hS Nat.prime_three (by norm_num)]
-  exact uc22p20v_rkOmPlus_ge hS.1.2.2 (uc22p20v_eS_three n) (uc22p20v_eP_three_cases n)
+  exact uc22p20v_rkOmPlus_ge hS.1.2.2 (S15.eS_two_pow_three n) (uc22p20v_eP_three_cases n)
 
 theorem uc22p20x_excl_pomegaMinus (hT : LieOddRankChev) (hq : CFSG.Open.IsQuasisimple K) {m n : ℕ}
     (hm : 5 ≤ m) (hM : LieModel (K ⧸ center K) .POmegaMinus m 2 n) :
@@ -125,7 +128,7 @@ theorem uc22p20x_excl_pomegaMinus (hT : LieOddRankChev) (hq : CFSG.Open.IsQuasis
     hM.statedClassicalModel (by decide)
   refine uc22p20x_excl_three ?_
   rw [uc22p20w_pRank_pomegaMinus hT hq hS Nat.prime_three (by norm_num)]
-  exact le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := m) (uc22p20v_eS_three n))
+  exact le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := m) (S15.eS_two_pow_three n))
 
 end Excl
 
@@ -155,9 +158,9 @@ theorem uc22p20x_excl_e (hres : uc22p20vExclRes) (hq : CFSG.Open.IsQuasisimple K
   by_cases hZ : center K = ⊥
   · refine uc22p20x_excl_three (uc22p20w_four_le_pRank_three_exc hZ ?_ (by omega) hM)
     rcases ht with rfl | rfl <;> simp
-  · obtain ⟨p, hp, hpd, hp3⟩ := uc22p20o_prime_sub_one_ne_three (n := n) (by omega)
+  · obtain ⟨p, hp, hpd, hp3⟩ := exists_prime_dvd_two_pow_sub_one_ne_three (n := n) (by omega)
     have hp2 := uc22p20v_ne_two_of_dvd_sub_one (by omega) hp hpd
-    have hm0 : m = 0 := (uc22p20v_exc_model hM (by rcases ht with rfl | rfl <;> decide)).1
+    have hm0 : m = 0 := (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by rcases ht with rfl | rfl <;> decide)).1
     subst hm0
     have hM' : LieModel (K ⧸ center K) .E6 0 2 n ∨ LieModel (K ⧸ center K) .twistedE6 0 2 n := by
       rcases ht with rfl | rfl
@@ -221,7 +224,7 @@ theorem uc22p20x_two_lin3 (hT : LieOddRankChev) (hN : uc22p20rNativeGriess) (hre
     ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ ¬ p ∣ Nat.card (center K) ∧ uc22p20oRankWit K p 2 ∧
       (p = 3 ∨ uc22p20oBorelWit K p 1) := by
   have hS : StatedClassicalModel (K ⧸ center K) .PSL 3 2 n := hM.statedClassicalModel (by decide)
-  obtain ⟨p, hp, hpd, hp3⟩ := uc22p20o_prime_sub_one_ne_three (n := n) (by omega)
+  obtain ⟨p, hp, hpd, hp3⟩ := exists_prime_dvd_two_pow_sub_one_ne_three (n := n) (by omega)
   have hp2 := uc22p20v_ne_two_of_dvd_sub_one (by omega) hp hpd
   have hZ := uc22p20v_center_dvd_three_psl hN hq hodd hM
   have h2 : CFSG.Open.pRank p (⊤ : Subgroup K) = 2 := by
@@ -285,7 +288,7 @@ theorem uc22p20x_two_u54 (hT : LieOddRankChev) (hN : uc22p20rNativeGriess)
   · have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_five).1 (hd.trans hZ)
     omega
   · rw [uc22p20w_pRank_psu hT hq hS Nat.prime_three (by norm_num),
-      uc22p20v_rkLin_false_two (by rw [uc22p20v_eM_three, ite_eq_left (by decide)])]
+      uc22p20v_rkLin_false_two (by rw [S15.eM_two_pow_three, ite_eq_left (by decide)])]
 
 theorem uc22p20x_two_psp (hT : LieOddRankChev) (hN : uc22p20rNativeGriess)
     (hq : CFSG.Open.IsQuasisimple K) (hodd : Odd (Nat.card (center K))) {m n : ℕ} (hn : 2 < n)
@@ -297,7 +300,7 @@ theorem uc22p20x_two_psp (hT : LieOddRankChev) (hN : uc22p20rNativeGriess)
     (by unfold uc22p20oNoOddMult; simp [hn, hm]) hM
   refine uc22p20x_two_three (uc22p20x_not_dvd_of_bot Nat.prime_three hZ) ?_
   rw [uc22p20w_pRank_psp hT hq hS Nat.prime_three (by norm_num),
-    uc22p20v_rkSp_of_eS (uc22p20v_eS_three n)]
+    uc22p20v_rkSp_of_eS (S15.eS_two_pow_three n)]
   omega
 
 theorem uc22p20x_two_om8m (hT : LieOddRankChev) (hN : uc22p20rNativeGriess)
@@ -314,7 +317,7 @@ theorem uc22p20x_two_om8m (hT : LieOddRankChev) (hN : uc22p20rNativeGriess)
   have hZ : center K = ⊥ := uc22p20r_center_of_native hN K hq hodd .POmegaMinus 4 n hNo hM
   refine uc22p20x_two_three (uc22p20x_not_dvd_of_bot Nat.prime_three hZ) ?_
   rw [uc22p20w_pRank_pomegaMinus hT hq hS Nat.prime_three (by norm_num)]
-  exact le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := 4) (uc22p20v_eS_three n))
+  exact le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := 4) (S15.eS_two_pow_three n))
 
 theorem uc22p20x_two_d4 (hN : uc22p20rNativeGriess) (hres : uc22p20vTwoRes)
     (hq : CFSG.Open.IsQuasisimple K) (hodd : Odd (Nat.card (center K))) {m n : ℕ} (hn : 2 ≤ n)
@@ -326,7 +329,7 @@ theorem uc22p20x_two_d4 (hN : uc22p20rNativeGriess) (hres : uc22p20vTwoRes)
     · unfold uc22p20oNoOddMult; simp [h]
     · unfold uc22p20oNoOddMult; simp
   have hZ : center K = ⊥ := uc22p20r_center_of_native hN K hq hodd .trialityD4 m n hNo hM
-  have hm0 : m = 0 := (uc22p20v_exc_model hM (by decide)).1
+  have hm0 : m = 0 := (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).1
   subst hm0
   obtain ⟨p, hp, hpd⟩ := uc22p20v_exists_prime_dvd_sub_one hn
   have hp2 := uc22p20v_ne_two_of_dvd_sub_one (by omega) hp hpd
@@ -339,7 +342,7 @@ theorem uc22p20x_two_d4two (hN : uc22p20rNativeGriess) (hres : uc22p20vTwoRes)
       (p = 3 ∨ uc22p20oBorelWit K p 1) := by
   have hZ : center K = ⊥ := uc22p20r_center_of_native hN K hq hodd .trialityD4 m 1
     (by unfold uc22p20oNoOddMult; simp) hM
-  have hm0 : m = 0 := (uc22p20v_exc_model hM (by decide)).1
+  have hm0 : m = 0 := (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).1
   subst hm0
   exact ⟨3, Nat.prime_three, by norm_num, uc22p20x_not_dvd_of_bot Nat.prime_three hZ,
     hres.d4two K hq hodd hM, Or.inl rfl⟩
@@ -371,10 +374,10 @@ theorem uc22p20x_two_g2 (hT : LieOddRankChev) (hN : uc22p20rNativeGriess)
       (p = 3 ∨ uc22p20oBorelWit K p 1) := by
   have hZ : center K = ⊥ := uc22p20r_center_of_native hN K hq hodd .G2 m n
     (by unfold uc22p20oNoOddMult; simp [hn]) hM
-  have hE := (uc22p20v_exc_model hM (by decide)).2
+  have hE := (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).2
   have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup K) = 2 := by
     rw [uc22p20w_pRank_g2 hT hq (by omega) hE Nat.prime_three (by norm_num)]
-    exact uc22p20v_rkG2_of_eS (uc22p20v_eS_three n)
+    exact uc22p20v_rkG2_of_eS (S15.eS_two_pow_three n)
   exact uc22p20x_two_three (uc22p20x_not_dvd_of_bot Nat.prime_three hZ) h2.ge
 
 end TwoG2

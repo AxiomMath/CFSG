@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.GMS.S4FusionLeech
 public import CFSG.Monster.GMS.Facts.Interfaces
 import CFSG.Monster.GMS.Griess13.ChecksUniqueness
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,15 +17,15 @@ theorem mulEquiv_centralizer_apply_self
     (I' : GMSInterfaces d₀ G') {a' z₀' : G'} (hG' : GMSF1Type d₀ a' z₀') {t : G} {t' : G'}
     (ht2 : orderOf t = 2) (ht' : IsConj a' t')
     (φ : ↥(Subgroup.centralizer ({t} : Set G)) ≃* ↥(Subgroup.centralizer ({t'} : Set G'))) :
-    ((φ ⟨t, mem_centralizer_self t⟩ : ↥(Subgroup.centralizer ({t'} : Set G'))) : G') =
+    ((φ ⟨t, self_mem_centralizer t⟩ : ↥(Subgroup.centralizer ({t'} : Set G'))) : G') =
       t' := by
   obtain ⟨b', z', u', hT'⟩ := exists_twoClasses_of_isConj I'.sls I'.tableV I'.leech hG' ht'
   refine S4Fusion.eq_of_forall_comm hT' (φ _).2 ?_ ?_
   · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, Subgroup.orderOf_mk, ht2]
   · intro y hy
     obtain ⟨y₀, hy₀⟩ := φ.surjective ⟨y, hy⟩
-    have hcomm : y₀ * ⟨t, mem_centralizer_self t⟩ =
-        ⟨t, mem_centralizer_self t⟩ * y₀ :=
+    have hcomm : y₀ * ⟨t, self_mem_centralizer t⟩ =
+        ⟨t, self_mem_centralizer t⟩ * y₀ :=
       Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp y₀.2)
     have h1 := congrArg (fun x : ↥(Subgroup.centralizer ({t} : Set G)) =>
       ((φ x : ↥(Subgroup.centralizer ({t'} : Set G'))) : G')) hcomm
@@ -53,16 +55,16 @@ theorem isConj_iff_of_mulEquiv_twoA
   by_cases hs2 : orderOf (s : G) = 2
   swap
   · refine iff_of_false (fun h => hs2 ?_) (fun h => hs2 ?_)
-    · exact (orderOf_eq_of_isConj h).symm.trans hT.orderOf_a
+    · exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).symm.trans hT.orderOf_a
     · rw [← hord s]
-      exact (orderOf_eq_of_isConj h).symm.trans hT'.orderOf_a
+      exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).symm.trans hT'.orderOf_a
   have hs2' : orderOf ((φ s : ↥(Subgroup.centralizer ({t'} : Set G'))) : G') = 2 := by
     rw [hord s]
     exact hs2
   by_cases hst : (s : G) = t
   ·
     have hsφ : ((φ s : ↥(Subgroup.centralizer ({t'} : Set G'))) : G') = t' := by
-      have : s = ⟨t, mem_centralizer_self t⟩ := Subtype.ext hst
+      have : s = ⟨t, self_mem_centralizer t⟩ := Subtype.ext hst
       rw [this]
       exact hφt
     rw [hst, hsφ]
@@ -70,7 +72,7 @@ theorem isConj_iff_of_mulEquiv_twoA
   have hst' : ((φ s : ↥(Subgroup.centralizer ({t'} : Set G'))) : G') ≠ t' := by
     intro e
     apply hst
-    have : φ s = φ ⟨t, mem_centralizer_self t⟩ := Subtype.ext (e.trans hφt.symm)
+    have : φ s = φ ⟨t, self_mem_centralizer t⟩ := Subtype.ext (e.trans hφt.symm)
     exact congrArg Subtype.val (φ.injective this)
   have hcard : Nat.card ↥(Subgroup.centralizer ({t'} : Set G') ⊓
       Subgroup.centralizer ({((φ s : ↥(Subgroup.centralizer ({t'} : Set G'))) : G')} :
@@ -113,13 +115,13 @@ theorem isConj_iff_of_mulEquiv_twoA
   ·
     rcases h1 with ⟨hz1, hm1⟩ | ⟨hA1, hB1⟩ <;> rcases h2 with ⟨hz2, hm2⟩ | ⟨hA2, hB2⟩
     · exact iff_of_false (hnot _ hz1) (hnot' _ hz2)
-    · exact absurd (hPiff.mp (S4Fusion.hasNormalTwoCommutator_of_isConj_mul co1ModuleUniqueness
+    · exact absurd (hPiff.mp (S4Fusion.hasNormalTwoCommutator_of_isConj_mul CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness
         hT (IsConj.refl t) hz1 hts hm1))
-        (S4Fusion.not_hasNormalTwoCommutator co1ModuleUniqueness hNF hT' (IsConj.refl t') hA2
+        (S4Fusion.not_hasNormalTwoCommutator CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness hNF hT' (IsConj.refl t') hA2
           hts' hB2)
-    · exact absurd (hPiff.mpr (S4Fusion.hasNormalTwoCommutator_of_isConj_mul co1ModuleUniqueness
+    · exact absurd (hPiff.mpr (S4Fusion.hasNormalTwoCommutator_of_isConj_mul CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness
         hT' (IsConj.refl t') hz2 hts' hm2))
-        (S4Fusion.not_hasNormalTwoCommutator co1ModuleUniqueness hNF hT (IsConj.refl t) hA1
+        (S4Fusion.not_hasNormalTwoCommutator CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness hNF hT (IsConj.refl t) hA1
           hts hB1)
     · exact iff_of_true hA1 hA2
 

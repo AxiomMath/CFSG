@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.J3InSitu
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTransfer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -104,7 +106,7 @@ theorem stmtJ3Data_of (hS : KFactJ3Sylow) (hO : KFactJ3OuterInvolution)
     obtain ⟨n, ⟨a, ha⟩, hn⟩ := exists_pow_map_eq_of_pow_two_pow_eq_one π t hj'
     refine ⟨(t : G) ^ n, by simpa using Subgroup.mem_subgroupOf.mp (Subgroup.pow_mem _ htM n),
       Subgroup.pow_mem _ htN n,
-      isPGroup_zpowers_of_pow_prime_pow_eq_one (n := a) (by simpa using congrArg Subtype.val ha),
+      isPGroup_zpowers_of_pow_eq_one (k := a) (by simpa using congrArg Subtype.val ha),
       fun W hWR hWidx hsW => ?_⟩
     have hWRb : (W.subgroupOf H).map π ≤ (R.subgroupOf H).map π :=
       Subgroup.map_mono (Subgroup.subgroupOf_mono H hWR)

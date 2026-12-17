@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ParaD
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Fin4
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L131
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ParaC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,7 +129,7 @@ theorem lemma13_1_full (h9 : IG_9_16) (h27 : IV2_2_7) : Lemma13_1Full := by
     have hg' : g ∈ R₁ ⊓ centralizer (V : Set G) := by rw [hR₁C]; exact hg
     rw [← hR₁C]
     exact ⟨R₁.mul_mem (R₁.mul_mem hr hg'.1) (R₁.inv_mem hr),
-      conj_mem_cent (hR₁.le hr) hg'.2⟩
+      conj_mem_centralizer_of_mem_normalizer (hR₁.le hr) hg'.2⟩
   have hR₁B : ∀ r ∈ R₁, r ∈ Bb V (cj c⁻¹ H) := by
     intro r hr
     refine ⟨hR₁.le hr, ?_⟩

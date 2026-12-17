@@ -4,18 +4,14 @@ public import Certificates.Data.Kernel.J3Tk
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.PK.Perm.CompC
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 namespace CFSG.KC.J3Tk
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PF CFSG.KS.Raw CFSG.Monster.B.Co2 CFSG.Sporadic.Schreier
   CFSG.Sporadic.SmallOddCore CFSG.RankThree.PartTwo.Sec8.Hering611.J3T
-
-theorem nBf {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-theorem nLt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
 
 theorem nLtF {a b : Nat} (h : Nat.blt a b = false) : b ≤ a := by
   rcases Nat.lt_or_ge a b with h' | h'
@@ -23,20 +19,6 @@ theorem nLtF {a b : Nat} (h : Nat.blt a b = false) : b ≤ a := by
     rw [h] at this
     exact absurd this Bool.false_ne_true
   · exact h'
-
-theorem nLEf {a b : Nat} (h : Nat.ble a b = false) : b < a := by
-  rcases Nat.lt_or_ge b a with h' | h'
-  · exact h'
-  · have : Nat.ble a b = true := Nat.ble_eq_true_of_le h'
-    rw [h] at this
-    exact absurd this Bool.false_ne_true
-
-theorem nLEf' {a b : Nat} (h : b < a) : Nat.ble a b = false := by
-  cases hb : Nat.ble a b
-  · rfl
-  · exact absurd (Nat.le_of_ble_eq_true hb) (by omega)
-
-theorem fne {P : Prop} (h : false = true) : P := absurd h Bool.false_ne_true
 
 theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
@@ -190,7 +172,7 @@ theorem eq_of_key (hB : ∀ g ∈ j3R, g 0 = 0 → g 1 = 1 → g 3 = 3 → g 2 =
   exact (inv_mul_eq_one.1 hk).symm
 
 theorem val_reg (RT MT : Nat → Nat) (x : Nat) : val RT MT (Nat.add (Nat.mul 2 x) 2) = RT x := by
-  have h0 : Nat.beq (Nat.add (Nat.mul 2 x) 2) 0 = false := nBf (by
+  have h0 : Nat.beq (Nat.add (Nat.mul 2 x) 2) 0 = false := nbeqF (by
     change 2 * x + 2 ≠ 0
     omega)
   have h1 : Nat.land (Nat.add (Nat.mul 2 x) 2) 1 = 0 :=
@@ -202,7 +184,7 @@ theorem val_reg (RT MT : Nat → Nat) (x : Nat) : val RT MT (Nat.add (Nat.mul 2 
   rfl
 
 theorem val_mid (RT MT : Nat → Nat) (m : Nat) : val RT MT (Nat.add (Nat.mul 2 m) 1) = MT m := by
-  have h0 : Nat.beq (Nat.add (Nat.mul 2 m) 1) 0 = false := nBf (by
+  have h0 : Nat.beq (Nat.add (Nat.mul 2 m) 1) 0 = false := nbeqF (by
     change 2 * m + 1 ≠ 0
     omega)
   have h1 : Nat.land (Nat.add (Nat.mul 2 m) 1) 1 = 1 :=
@@ -273,21 +255,21 @@ theorem chunk_good {RT MT : Nat → Nat} {PR PM NM c : Nat}
   have hrun' : runK RT MT PR k c e ins (val RT MT s) = true := by
     cases hr : runK RT MT PR k c e ins (val RT MT s)
     · rw [hr] at hrun
-      exact fne hrun
+      exact false_ne hrun
     · rfl
   have hs : Gd (val RT MT s) := by
     cases hs0 : Nat.beq s 0
     · rw [hs0] at hst
       cases hs1 : Nat.beq (Nat.land s 1) 1
       · rw [hs1] at hst
-        exact fne hst
+        exact false_ne hst
       · rw [hs1] at hst
         obtain ⟨hm1, hm2⟩ := bA hst
         have hv : val RT MT s = MT (Nat.shiftRight s 1) := by
           unfold val
           rw [hs0, hs1]
         rw [hv]
-        exact hM _ (nLt hm1) (nLt hm2)
+        exact hM _ (lt_of_blt hm1) (lt_of_blt hm2)
     · rw [Nat.eq_of_beq_eq_true hs0]
       exact gd_pid
   refine run_good (fun x hx hxk => ?_) ins _ hs hrun'
@@ -295,13 +277,13 @@ theorem chunk_good {RT MT : Nat → Nat} {PR PM NM c : Nat}
       Bool.rec (Bool.rec (Nat.blt (kf PR x) c) true (Nat.blt x (nat_lit 19))) true
         (Nat.beq x k)) = true := hx
   obtain ⟨hx1, hx2⟩ := bA hx'
-  have hne : Nat.beq x k = false := nBf hxk
+  have hne : Nat.beq x k = false := nbeqF hxk
   rw [hne] at hx2
-  refine hR x (nLt hx1) ?_
+  refine hR x (lt_of_blt hx1) ?_
   cases h19 : Nat.blt x 19
   · rw [h19] at hx2
-    exact Or.inr (nLt hx2)
-  · exact Or.inl (nLt h19)
+    exact Or.inr (lt_of_blt hx2)
+  · exact Or.inl (lt_of_blt h19)
 
 theorem nth_eq : ∀ (l : List Nat) (j : Nat), nth l j = l.getD j 0
   | [], _ => rfl
@@ -429,7 +411,7 @@ theorem mid_eq (lo hi : Nat) : Nat.shiftRight (Nat.add lo hi) 1 = (lo + hi) / 2 
 
 theorem bsr_sound (K SR t : Nat) : ∀ f lo hi, bsr K SR t f lo hi = true →
     ∃ j, lo ≤ j ∧ j < hi ∧ keyAt K (kf SR j) = t
-  | 0, _, _, h => fne h
+  | 0, _, _, h => false_ne h
   | f + 1, lo, hi, h => by
     have h' : Bool.rec
       ((fun mid => (fun v => Bool.rec (Bool.rec (bsr K SR t f lo mid)
@@ -453,7 +435,7 @@ theorem bsr_sound (K SR t : Nat) : ∀ f lo hi, bsr K SR t f lo hi = true →
           exact ⟨j, by omega, h2, h3⟩
       · exact ⟨(lo + hi) / 2, by omega, by omega, Nat.eq_of_beq_eq_true hv⟩
     · rw [hle] at h'
-      exact fne h'
+      exact false_ne h'
 
 theorem bsr_complete (K SR t N : Nat)
     (hmono : ∀ j j', j < j' → j' < N → keyAt K (kf SR j) < keyAt K (kf SR j')) :
@@ -488,7 +470,7 @@ theorem bsr_complete (K SR t N : Nat)
             subst this
             exact hne h3
         exact bsr_complete K SR t N hmono f lo _ (by omega) (by omega) j h1 hj h3
-      · have hlt : keyAt K (kf SR ((lo + hi) / 2)) < t := nLt hb
+      · have hlt : keyAt K (kf SR ((lo + hi) / 2)) < t := lt_of_blt hb
         have hj : (lo + hi) / 2 < j := by
           by_contra hc
           rcases Nat.lt_or_ge j ((lo + hi) / 2) with hc' | hc'
@@ -659,7 +641,7 @@ theorem enum_core (hB : ∀ g ∈ j3R, g 0 = 0 → g 1 = 1 → g 3 = 3 → g 2 =
       rcases Nat.eq_zero_or_pos i with rfl | hpos
       · rw [hx, ent_zero]
         rfl
-      · have hb : Nat.beq i 0 = false := nBf (by omega)
+      · have hb : Nat.beq i 0 = false := nbeqF (by omega)
         rw [hb]
         obtain ⟨hp, hl, -⟩ := hent i hi (by omega)
         rw [ih _ (by omega) (by omega) p, (hG _ hl).1, hx, ent_pos g PA LA (by omega) hp]
@@ -680,7 +662,7 @@ theorem enum_core (hB : ∀ g ∈ j3R, g 0 = 0 → g 1 = 1 → g 3 = 3 → g 2 =
       rcases Nat.eq_zero_or_pos i with rfl | hpos
       · rw [hx, ent_zero]
         rfl
-      · have hb : Nat.beq i 0 = false := nBf (by omega)
+      · have hb : Nat.beq i 0 = false := nbeqF (by omega)
         rw [hb]
         obtain ⟨hp, hl, -⟩ := hent i hi (by omega)
         rw [hGI _ hl p, ih _ (by omega) (by omega), hx, ent_pos g PA LA (by omega) hp, mul_inv_rev]
@@ -728,7 +710,7 @@ theorem enum_glue (hB : ∀ g ∈ j3R, g 0 = 0 → g 1 = 1 → g 3 = 3 → g 2 =
     obtain ⟨h4, h5⟩ := bA h4
     have hb : Nat.blt i (cardOf D e) = true := Nat.ble_eq_true_of_le hi
     refine ⟨fun hi0 => ?_, fun hi1 => ?_, ?_⟩
-    · rw [nBf hi0, hb] at h3
+    · rw [nbeqF hi0, hb] at h3
       exact h3
     · have hb1 : Nat.blt (Nat.succ i) (cardOf D e) = true := Nat.ble_eq_true_of_le hi1
       rw [hb1] at h4
@@ -741,7 +723,7 @@ theorem enum_glue (hB : ∀ g ∈ j3R, g 0 = 0 → g 1 = 1 → g 3 = 3 → g 2 =
   obtain ⟨hk0, hh⟩ := bA hh
   obtain ⟨hlast, hgens⟩ := bA hh
   have he' : e < D.enums.length := by
-    have := nLt he
+    have := lt_of_blt he
     rwa [len_eq, List.length_map] at this
   refine ⟨he', ?_⟩
   generalize gensOf D e = gl at hpart hgens ⊢
@@ -757,24 +739,24 @@ theorem enum_glue (hB : ∀ g ∈ j3R, g 0 = 0 → g 1 = 1 → g 3 = 3 → g 2 =
     have e0 : Nat.add 0 j = j := Nat.zero_add j
     rw [e0] at h1
     obtain ⟨h2, h4⟩ := bA h1
-    have hr := hRg _ (nLt h2)
-    exact ⟨hr.1, hr.2, tb_inv hr.1 (Nat.eq_of_beq_eq_true h4), nLt h2⟩
+    have hr := hRg _ (lt_of_blt h2)
+    exact ⟨hr.1, hr.2, tb_inv hr.1 (Nat.eq_of_beq_eq_true h4), lt_of_blt h2⟩
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := enum_core hB (g := fun j => Rg (nth gl j)) (G := gT RT gl)
     (GI := gTI RT gl) (m := len gl) (N := N) (K := K) (PA := PA) (LA := LA) (SR := SR)
     (fun j hj => ⟨(hG j hj).1, (hG j hj).2.1⟩) (fun j hj => (hG j hj).2.2.1)
-    (Nat.le_of_ble_eq_true hN1) (Nat.eq_of_beq_eq_true hk0) (nLt hlast)
+    (Nat.le_of_ble_eq_true hN1) (Nat.eq_of_beq_eq_true hk0) (lt_of_blt hlast)
     (fun i hi hi0 => by
       have h := (hpart i hi).1 hi0
       dsimp only [entK] at h
       obtain ⟨h1, h2⟩ := bA h
       obtain ⟨h2, h3⟩ := bA h2
-      exact ⟨nLt h1, nLt h2, Nat.eq_of_beq_eq_true h3⟩)
+      exact ⟨lt_of_blt h1, lt_of_blt h2, Nat.eq_of_beq_eq_true h3⟩)
     (fun i hi => by
       have h := (hpart i (by omega)).2.1 hi
       dsimp only [srtK] at h
       obtain ⟨h1, h2⟩ := bA h
       obtain ⟨h2, h3⟩ := bA h2
-      exact ⟨nLt h1, nLt h2, nLt h3⟩)
+      exact ⟨lt_of_blt h1, lt_of_blt h2, lt_of_blt h3⟩)
     (fun i hi j hj => by
       have h := (hpart i hi).2.2
       dsimp only [cloK] at h
@@ -807,9 +789,9 @@ theorem prodAt_eq {RT : Nat → Nat} {Rg : Nat → Gp}
     obtain ⟨ih1, ih2⟩ := prodAt_eq hRg l h2
     have e : prodG Rg (r :: l) = Rg r * prodG Rg l := by simp [prodG]
     rw [e]
-    refine ⟨fun p => ?_, mul_mem (hRg r (nLt h1)).2 ih2⟩
+    refine ⟨fun p => ?_, mul_mem (hRg r (lt_of_blt h1)).2 ih2⟩
     change ap (RT r) (prodAt RT l p) = _
-    rw [ih1 p, (hRg r (nLt h1)).1]
+    rw [ih1 p, (hRg r (lt_of_blt h1)).1]
     rfl
 
 theorem wordAt_eq {PS PSI : Nat → Nat}
@@ -823,7 +805,7 @@ theorem wordAt_eq {PS PSI : Nat → Nat}
     obtain ⟨h1, h2⟩ := bA h'
     obtain ⟨w, hw, hwp⟩ := wordAt_eq hS hSP wd h2
     have ha : Nat.shiftRight a 1 < 5 := (Nat.shiftRight_eq_div_pow a 1).trans_lt (by
-      have : a < 10 := nLt h1
+      have : a < 10 := lt_of_blt h1
       omega)
     have hs := hS _ ha
     cases hl : Nat.beq (Nat.land a 1) 1
@@ -864,7 +846,7 @@ theorem prime_of {m : Nat} (h : primeK m = true) : m.Prime := by
     rw [this]
     rfl
   rw [h4] at h3
-  exact fne h3
+  exact false_ne h3
 
 theorem allB_iff {u v : Gp} {F H : Nat → Nat} (hB : ∀ g ∈ j3R, g 0 = 0 → g 1 = 1 → g 3 = 3 →
       g 2 = 2 → g = 1) (hu : u ∈ j3R) (hv : v ∈ j3R)
@@ -1082,7 +1064,7 @@ theorem head_gens {RT ET : Nat → Nat} {D : TData} {Rg : Nat → Gp}
   have e0 : Nat.add 0 j = j := Nat.zero_add j
   rw [e0] at h1
   obtain ⟨h2, h4⟩ := bA h1
-  have hr := hRg _ (nLt h2)
+  have hr := hRg _ (lt_of_blt h2)
   exact ⟨hr.1, hr.2, tb_inv hr.1 (Nat.eq_of_beq_eq_true h4)⟩
 
 theorem facts_get {RT ET PS PSI : Nat → Nat} {D : TData} :
@@ -1191,7 +1173,7 @@ theorem tcheckK_sound {RT MT ET PS PSI : Nat → Nat}
       cond_iff hB hRg hmemE (c1 i hi).2.1 (c1 i hi).1 (c5 i hi) (c6 i hi) c hw)
   have hlen' : ∀ e, Nat.blt e (len (D.enums.map fun p => p.2)) = true → e < D.enums.length := by
     intro e h
-    have := nLt h
+    have := lt_of_blt h
     rwa [len_eq, List.length_map] at this
   have hNK : ∀ l, (loopCond l).wfB 109 D.enums.length = true → ∀ f, loopNK RT ET D f l = true →
       loopCond l = conjAll f (gensOf D f) → l.sem Rg (fun e => Ksub Rg (D.enums[e]!).1) := by
@@ -1258,7 +1240,7 @@ theorem tcheckK_sound {RT MT ET PS PSI : Nat → Nat}
         rw [keyF_eq P1, keyF_eq P2, heq]
         exact Nat.beq_refl _
       rw [hb] at h3
-      exact fne h3
+      exact false_ne h3
     | memE e l =>
       dsimp only [factK] at h
       obtain ⟨h1, h2⟩ := bA h
@@ -1281,13 +1263,13 @@ theorem tcheckK_sound {RT MT ET PS PSI : Nat → Nat}
       rw [eq_of_key hB M1 (hPR hw) e3]
       exact hw
     | notInP l =>
-      exact fne h
+      exact false_ne h
     | ordEq i m =>
       dsimp only [factK] at h
       obtain ⟨h1, h⟩ := bA h
       obtain ⟨h2, h⟩ := bA h
       obtain ⟨h3, h4⟩ := bA h
-      have hr := hRg i (nLt h1)
+      have hr := hRg i (lt_of_blt h1)
       have e3 := Nat.eq_of_beq_eq_true h3
       rw [keyF_eq (powAt_eq hr.1 m), key1_eq] at e3
       have hpow : Rg i ^ m = 1 := eq_of_key hB (pow_mem hr.2 m) (one_mem _) e3
@@ -1297,7 +1279,7 @@ theorem tcheckK_sound {RT MT ET PS PSI : Nat → Nat}
           rw [keyF_eq hr.1, h1', key1_eq]
           exact Nat.beq_refl _
         rw [hb] at h4
-        exact fne h4
+        exact false_ne h4
       have : Fact m.Prime := ⟨prime_of h2⟩
       exact orderOf_eq_prime hpow hne
   ·
@@ -1344,7 +1326,7 @@ theorem tcheckK_sound {RT MT ET PS PSI : Nat → Nat}
       have hpos : 0 < Set.ncard {y | y ∈ Ksub Rg (D.enums[e]!).1 ∧
           c.sem Rg (fun e => Ksub Rg (D.enums[e]!).1) y} := by
         rw [hc]
-        exact nLt h2
+        exact lt_of_blt h2
       obtain ⟨y, hy⟩ := Set.nonempty_of_ncard_ne_zero hpos.ne'
       exact ⟨y, hy.1, hy.2⟩
 

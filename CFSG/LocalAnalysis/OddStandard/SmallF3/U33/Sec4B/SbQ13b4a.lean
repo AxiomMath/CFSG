@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b3a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b2a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem q13b_F_le_U (h : Q13Om t L S x₁ x₂ lam rho tau om) {𝒮 F : Subgrou
       have hx' : t * x * t = x := by rw [← htx, mul_assoc, q13a_t_mul_self h, mul_one]
       rw [hx']; exact hx)
   have hmem := hcomm f hfF
-  rcases q13b_mem_zpowers_sq hz2 hmem with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmem with h1 | h1
   ·
     have htf : t * f = f * t := by
       have hconj : t * f * t⁻¹ = f := by

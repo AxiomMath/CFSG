@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -17,17 +22,17 @@ theorem ffIneq' (P : PiData L) {S A : Subgroup G} (hU : IsElemAbelian 2 (blockU 
     (hUS : blockU L ≤ S) (hAN : A ≤ Subgroup.normalizer (L : Set G)) (hA : IsMaxElemAbelian S A) :
     16 ≤ Nat.card (P.im A) * Nat.card (FixΔ (P.im A)) := by
   set K := A ⊓ Subgroup.centralizer (blockU L : Set G) with hK
-  have hKe : IsElemAbelian 2 K := B2F.isElemAbelian_mono inf_le_left hA.2.1
+  have hKe : IsElemAbelian 2 K := Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hcomm : ∀ k ∈ K, ∀ u ∈ blockU L, k * u = u * k := fun k hk u hu =>
     (Subgroup.mem_centralizer_iff.1 hk.2 u hu).symm
   have hB1e := B2F.isElemAbelian_sup_of_commute hKe hU hcomm
   have hB1S : K ⊔ blockU L ≤ S := sup_le (inf_le_left.trans hA.1) hUS
   have h1 : Nat.card ↥(K ⊔ blockU L) ≤ Nat.card A := hA.2.2 _ hB1S hB1e
-  have h2 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h2 := card_sup_mul_card_inf_of_comm hcomm
   have h3 : Nat.card ↥(K ⊓ blockU L) ≤
       Nat.card ↥(blockU L ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
-    exact B2F.isElemAbelian_comm hA.2.1 ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hx.1.1
   have h4 := P.card_im_mul hAN
   have h5 := P.card_fix hAN
   have h6 := P.card_blockU
@@ -56,16 +61,16 @@ theorem swapGen_imJ' (P : PiData L) (hU : IsElemAbelian 2 (blockU L)) (hUS : blo
   have hW : thompsonJ S ≤ (Cl.comap P.π).map (Subgroup.normalizer (L : Set G)).subtype := by
     refine iSup_le fun A => iSup_le fun hA => ?_
     intro a ha
-    have haN : a ∈ Subgroup.normalizer (L : Set G) := hJN (GammaExtra.le_thompsonJ hA ha)
+    have haN : a ∈ Subgroup.normalizer (L : Set G) := hJN (B6.le_thompsonJ hA ha)
     refine Subgroup.mem_map.2 ⟨⟨a, haN⟩, ?_, rfl⟩
     show P.π ⟨a, haN⟩ ∈ Cl
     have hmem : P.π ⟨a, haN⟩ ∈ P.im A := P.pi_mem_im ha
     have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-      (GammaExtra.le_thompsonJ hA).trans hJN
+      (B6.le_thompsonJ hA).trans hJN
     have := swapGen_im' P hU hUS hAN hA _ hmem
     refine Subgroup.closure_mono ?_ this
     intro s hs
-    exact ⟨P.im_mono (GammaExtra.le_thompsonJ hA) hs.1, hs.2⟩
+    exact ⟨P.im_mono (B6.le_thompsonJ hA) hs.1, hs.2⟩
   intro g hg
   obtain ⟨y, hy, rfl⟩ := (P.mem_im).1 hg
   obtain ⟨y', hy', hyy⟩ := Subgroup.mem_map.1 (hW hy)
@@ -113,12 +118,6 @@ theorem exists_mem_thompsonJ_pi_ne_one' {J : Subgroup G} (P : PiData L) (hL : Is
       exact h3
 
 omit [Finite G] in
-theorem s2SI_le_normalizer : s2SI S L ≤ Subgroup.normalizer (L : Set G) := fun _ hg => hg.2
-
-omit [Finite G] in
-theorem s2SI_le_S : s2SI S L ≤ S := fun _ hg => hg.1
-
-omit [Finite G] in
 theorem not_le_blockQ_of_alt5 {L : Subgroup G} (P : A5Pi L) :
     ¬ L ≤ blockQ L := by
   intro hle
@@ -128,7 +127,7 @@ theorem not_le_blockQ_of_alt5 {L : Subgroup G} (P : A5Pi L) :
   obtain ⟨ℓ, rfl⟩ := P.hα a
   apply ha
   have h1 : ℓ ∈ P.α.ker := by
-    rw [P.hαk, mem_pCore_iff_mem_blockQ]
+    rw [P.hαk, ModA5.mem_pCore_iff_mem_blockQ']
     exact hle ℓ.2
   exact h1
 
@@ -161,15 +160,15 @@ namespace Dbl
 variable {t : G} (D : Dbl T M H S L t)
 include D
 
-theorem isPGroup_s2SI : IsPGroup 2 (s2SI S L) := D.hcs.sylow.isPGroup.to_le s2SI_le_S
+theorem isPGroup_s2SI : IsPGroup 2 (s2SI S L) := D.hcs.sylow.isPGroup.to_le S2.s2SI_le_S
 
 theorem blockU_le_S : blockU L ≤ S :=
   (C56.blockU_le_pCoreOf_general D.hcs).trans (C56.pCoreOf_le_S D.hcs)
 
-theorem blockU_le_L : blockU L ≤ L := (C1.blockU_le_blockQ D.hL).trans (C1.blockQ_le L)
+theorem blockU_le_L : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ D.hL).trans (Setup.Campbell.blockQ_le_self L)
 
 theorem thompsonJ_le_N : thompsonJ S ≤ Subgroup.normalizer (L : Set G) :=
-  C56.le_normalizer_of_commutator_eq D.hcs.thompson
+  le_normalizer_of_commutator_eq1521 D.hcs.thompson
 
 theorem isSylowTwoOf_s2SI_sup : IsSylowTwoOf (s2SI S L) (L ⊔ s2SI S L) := by
   have hN : s2SI S L ≤ Subgroup.normalizer (L : Set G) := s2SI_le_normalizer
@@ -272,7 +271,7 @@ theorem core_J (P : A5Pi L) :
     intro d hd j hj'
     obtain ⟨s, hs, rfl⟩ := (Dd.mem_im).1 hd
     obtain ⟨y, hy, rfl⟩ := (Dd.mem_im).1 hj'
-    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := thompsonJ_conj_mem hs.1 hy
+    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := YG.AppC.thompsonJ_conj_mem hs.1 hy
     have : Dd.π s * Dd.π y * (Dd.π s)⁻¹ = Dd.π (s * y * s⁻¹) := by
       rw [map_mul, map_mul, map_inv]
     rw [this]

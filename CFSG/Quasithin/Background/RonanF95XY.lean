@@ -71,7 +71,7 @@ theorem F95_Y_sides (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hVpN : Vp ≤ Subgroup.normalizer (V₁ : Set G) := hVpU.trans (hUH.trans hH)
   have hVpgN : conjSub g⁻¹ Vp ≤ Subgroup.normalizer (V₁ : Set G) :=
     hVpgU.trans (hUH.trans hH)
-  have hV₁g : conjSub g⁻¹ V₁ = V₁ := F7.conjSub_eq_of_mem_normalizer (hH (H.inv_mem hg))
+  have hV₁g : conjSub g⁻¹ V₁ = V₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH (H.inv_mem hg))
   have hV₁Vpg : V₁ ≤ conjSub g⁻¹ Vp := by
     have : conjSub g⁻¹ V₁ = V₁ := hV₁g
     rw [← this]
@@ -167,9 +167,9 @@ theorem F95_Y_sides (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hC : Nat.card (F9Lin.commSub x (tildeOf V₁ (conjClosure Vp H))) =
       Nat.card (F9Lin.commSub y (tildeOf V₁ (conjClosure Vp H))) := by
     rw [hR1x, hR1y, tildeOf_conjSub (hH (H.inv_mem hg))]
-    exact (card_conjSub _ _).symm
+    exact (Loc442Q.card_conjSub_eq _ _).symm
   have hS : ∀ a ∈ tildeOf V₁ (conjClosure Vp H), ∀ b ∈ tildeOf V₁ (conjClosure Vp H),
-      a * b = b * a := fun a ha b hb => isElemAbelian_comm h.isElemAbelian_tilde ha hb
+      a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem h.isElemAbelian_tilde ha hb
   have hS2 : ∀ a ∈ tildeOf V₁ (conjClosure Vp H), a * a = 1 := fun a ha => by
     have := isElemAbelian_pow_eq_one h.isElemAbelian_tilde ha
     rwa [pow_two] at this
@@ -243,7 +243,7 @@ theorem F95_dict (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hUIU : Vp ⊔ conjSub g⁻¹ Vp ≤ conjClosure Vp H := sup_le hVpU hVpgU
   have hUIH : Vp ⊔ conjSub g⁻¹ Vp ≤ H := hUIU.trans hUH
   have hV₁Vpg : V₁ ≤ conjSub g⁻¹ Vp := by
-    have hV₁g : conjSub g⁻¹ V₁ = V₁ := F7.conjSub_eq_of_mem_normalizer (hH (H.inv_mem hg))
+    have hV₁g : conjSub g⁻¹ V₁ = V₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH (H.inv_mem hg))
     rw [← hV₁g]
     exact conjSub_mono _ h.V₁_le_Vp
   obtain ⟨-, hUV, -⟩ := h.F95_2_aux hidx hV
@@ -305,7 +305,7 @@ theorem F95_dict (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
       exact RonanF95XY.mem_of_toTilde_mem hH hVpH h.V₁_le_Vp hpH hmem
     · intro hpVp
       have hpV : p ∈ V := h.Vp_le_V hpVp
-      have hc : a₀ * p = p * a₀ := isElemAbelian_comm h.elemAbelian ha₀V hpV
+      have hc : a₀ * p = p * a₀ := StandardType.a8nr_comm_of_mem h.elemAbelian ha₀V hpV
       have e : a₀ * p * a₀⁻¹ * p⁻¹ = 1 := by rw [hc]; group
       rw [e]
       exact V₁.one_mem
@@ -336,7 +336,7 @@ theorem F95_dict (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
         rw [mem_conjSub, inv_inv] at hpg
         exact hpg
       have hc : a₀ * (g * p * g⁻¹) = (g * p * g⁻¹) * a₀ :=
-        isElemAbelian_comm h.elemAbelian ha₀V (h.Vp_le_V hpg')
+        StandardType.a8nr_comm_of_mem h.elemAbelian ha₀V (h.Vp_le_V hpg')
       have h1 : a₀ * (g * p * g⁻¹) * a₀⁻¹ * (g * p * g⁻¹)⁻¹ = 1 := by rw [hc]; group
       have h2 := hcj p
       rw [h1] at h2

@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,9 +35,6 @@ structure ChainHyp (A K : Subgroup G) (pos : G → ℕ) (M : ℕ) : Prop where
 
 @[expose] def ClosedIn (A : Subgroup G) (H : Set G) : Prop :=
   H ⊆ A ∧ (1 : G) ∈ H ∧ ∀ a ∈ H, ∀ b ∈ H, a * b ∈ H
-
-theorem inv_eq_of_sq {x : G} (h : x * x = 1) : x⁻¹ = x := by
-  rw [inv_eq_iff_mul_eq_one, h]
 
 theorem closedIn_union {A : Subgroup G} {K : Subgroup G} {pos : G → ℕ} {M : ℕ}
     (hc : ChainHyp A K pos M) {H : Set G} (hH : ClosedIn A H) {y : G} (hy : y ∈ A) :

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreNonab
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Omega8Lift
 public import CFSG.RankThree.PartOne.N143.CaseB1Theta
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreQ
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -52,8 +54,8 @@ theorem kills_of_isLThreeTwo [Finite Y] (hY : IsLThreeTwo (Y ⧸ CFSG.pCore 2 Y)
   have hP2 : IsPGroup 2 P := CFSG.pCore_isPGroup
   have hsimple : IsSimpleGroup (Y ⧸ P) := isLThreeTwo_simple hY
   have hperf : Group.IsPerfect (Y ⧸ P) := by
-    refine CFSG.RankThree.PartOne.N143.isPerfect_of_simple_of_not_prime ?_
-    rw [isLThreeTwo_card_eq hY]
+    refine isPerfect_of_isSimpleGroup_of_not_prime ?_
+    rw [LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo hY]
     norm_num
   have ha3 : a₀ ^ 3 = 1 := by
     have := pow_orderOf_eq_one a₀

@@ -27,7 +27,7 @@ theorem conj_mem_DSet (hΩ : ConjInvariant Ω) {W T : Subgroup Y} (hT : T ∈ DS
     conjSub c T ∈ DSet Ω (conjSub c W) := by
   refine ⟨RSet.conj hΩ hT.1 c, ?_⟩
   have := conjSub_mono (n := c) hT.2
-  rwa [conjSub_normalizer] at this
+  rwa [T3.conjSub_normalizer'] at this
 
 theorem trans_of_mgrp (hΩ : HypOmegaGen Ω)
     (h16 : ∀ J ∈ Ω, ∀ P : Subgroup Y, IsSylow2In P J → 16 ≤ Nat.card P)

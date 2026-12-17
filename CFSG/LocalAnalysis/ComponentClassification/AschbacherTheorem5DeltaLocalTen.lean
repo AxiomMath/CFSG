@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNine
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_moving_of_sylow (hyp : Hyp61 G D r Abar) (hr : r = 2) {a : Fin r}
       rcases htwo hlj l' with h | h
       · exact absurd (hinj z (hl.trans (by rw [hl', h]))).symm hlj
       · rw [← rightConjugate_mul, hl, hl', h]
-  obtain ⟨x, hxK, hxN⟩ := IsConcreteLE.not_le_iff_exists.mp hKA
+  obtain ⟨x, hxK, hxN⟩ := not_le_iff_exists_mem_notMem.mp hKA
   have hxA : rightConjugate (aschbacherThm5Preimage D (Abar a)) x ≠
       aschbacherThm5Preimage D (Abar a) := fun h => hxN ((rightConjugate_eq_self_iff _ x).mp h)
   obtain ⟨e, o, ho, hno⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
@@ -78,7 +79,7 @@ theorem exists_moving_of_sylow (hyp : Hyp61 G D r Abar) (hr : r = 2) {a : Fin r}
     rw [← pow_mul, mul_comm, ← hno, pow_orderOf_eq_one]
   have hx₀K : x ^ (2 * t + 1) ∈ K := K.pow_mem hxK _
   obtain ⟨c, hcK, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hQ
-    (Five.isPGroup_zpowers_of_pow hx₀2) (Subgroup.zpowers_le.mpr hx₀K)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow hx₀2) (Subgroup.zpowers_le.mpr hx₀K)
   have hyQ : c⁻¹ * x ^ (2 * t + 1) * c ∈ Q :=
     hc (AschbacherTheorem3.conj_mem_rightConjugate (Subgroup.mem_zpowers _) c)
   have hyN : c⁻¹ * x ^ (2 * t + 1) * c ∈ Subgroup.normalizer (D : Set G) :=
@@ -166,7 +167,7 @@ theorem of_moving (hC : Counterexample G D r Abar) {g : G}
       exact S.mul_mem h1 hρS
     have hw2 : t⁻¹ * ρ⁻¹ * t * ρ ∈ aschbacherThm5Preimage D' (Abar' a) := by
       have hρN : ρ⁻¹ ∈ Subgroup.normalizer (aschbacherThm5Preimage D' (Abar' a) : Set G) :=
-        Subgroup.inv_mem _ (Eight.le_normalizer_factor hC' a (hKD hρK))
+        Subgroup.inv_mem _ (DeltaGlobal.le_normalizer_factor hC' a (hKD hρK))
       have htL : t ∈ aschbacherThm5Preimage D' (Abar' a) := by rw [← hLa]; exact hTL ht
       have h1 : ρ⁻¹ * t * ρ⁻¹⁻¹ ∈ aschbacherThm5Preimage D' (Abar' a) :=
         (Subgroup.mem_normalizer_iff.mp hρN t).mp htL

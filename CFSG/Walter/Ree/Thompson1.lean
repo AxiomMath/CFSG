@@ -17,7 +17,7 @@ theorem generates_of_fixed {K : Type*} [Field K] [Fintype K] [CharP K 3] (σ : K
       f (algebraMap (ZMod 3) K x) = algebraMap (ZMod 3) K x := fun f x => by
     have := RingHom.ext_zmod (f.toRingHom.comp (algebraMap (ZMod 3) K)) (algebraMap (ZMod 3) K)
     exact congrArg (fun g : ZMod 3 →+* K => g x) this
-  let toAlg : (K ≃+* K) → (K ≃ₐ[ZMod 3] K) := fun f => AlgEquiv.ofRingEquiv (hcomm f)
+  let toAlg : (K ≃+* K) → (K ≃ₐ[ZMod 3] K) := fun f => AlgEquiv.ofCommutes _ (hcomm f)
   let φ : (K ≃ₐ[ZMod 3] K) →* (K ≃+* K) :=
     { toFun := AlgEquiv.toRingEquiv, map_one' := rfl, map_mul' := fun _ _ => rfl }
   have hφ : ∀ f, φ (toAlg f) = f := fun f => rfl

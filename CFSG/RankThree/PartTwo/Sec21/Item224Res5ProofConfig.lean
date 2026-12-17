@@ -168,7 +168,7 @@ theorem autElliptic_bot {X : Type*} [Group X] [Finite X] (hX : IsQuasisimple X) 
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hN g) _).mp hn
   have hQZ : Q ≤ Subgroup.center X := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hX Q with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hX Q with h | h
     · exact h
     · exfalso
       obtain ⟨-, hsimple, a, b, hab⟩ := hX

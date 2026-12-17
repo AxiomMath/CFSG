@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6fL1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6dMain
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem member_conj_of_inv_mem_E3 {J : Subgroup Y} (hJ : J ∈ Ω[R]) {c : Y}
     (hc : IsUniqueInvolution J c) (hcE : c ∈ e3 t y h) :
     ∃ ℓ ∈ ae6L Ω[R] t (tauE t y) (xE t y h), conjSub ℓ⁻¹ J ∈ ae6Vc Ω[R] t := by
   obtain ⟨ℓ, hℓ, hℓc⟩ := exists_conj_t_of_mem_E3 Z hcE hc.ne_one
-  refine ⟨ℓ, hℓ, conjInvariant_conjClass (tightCore R) ℓ⁻¹ J hJ, ?_⟩
+  refine ⟨ℓ, hℓ, Asc77.conjInvariant_conjClass (tightCore R) ℓ⁻¹ J hJ, ?_⟩
   have h1 := hc.conj ℓ⁻¹
   have e : ℓ⁻¹ * c * ℓ⁻¹⁻¹ = t := by rw [← hℓc]; group
   rwa [e] at h1
@@ -73,7 +74,7 @@ theorem MGrp_le_L : MGrp Ω[R] W ≤ ae6L Ω[R] t (tauE t y) (xE t y h) := by
     exact ⟨b * a⁻¹, by rw [conjSub_mul, conjSub_inv_conjSub]⟩
   obtain ⟨g, hg⟩ := htr K hd.mem R' hR'Ω
   have hzg : zR = g * t * g⁻¹ := by
-    have := A6jB.isUniqueInvolution_conjSub hd.hz g
+    have := IsUniqueInvolution.conj hd.hz g
     rw [hg] at this
     exact hzR.eq this
   have hcases := A6Wt.mem_tG_W Z.C.H Z.C.fr hzW hzg.symm
@@ -118,7 +119,7 @@ theorem L_lt_top : ae6L Ω[R] t (tauE t y) (xE t y h) < ⊤ := by
     Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (htop ▸ L_le_normalizer Z))
   have := Z.C.H.ex.1.perp.core.simple
   have hbot := eq_bot_of_normal_isPGroup Z.C.H.ex.1.perp.core.nonab hn
-    (A6d.isPGroup_two_of_sq_eq_one Z.hE.2)
+    (isPGroup_two_of_sq Z.hE.2)
   exact Z.C.H.ex.1.datum.hz.ne_one (by simpa [hbot] using t_mem_e3 t y h)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6f

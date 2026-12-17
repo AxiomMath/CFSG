@@ -119,20 +119,6 @@ private theorem s15_Three_mem_stabSub_zpowers {t : MulAut W} {R : Subgroup W}
   have h := hRt x⁻¹ (Subgroup.inv_mem _ hx) (x u) hu
   simpa [MulAut.inv_apply] using h
 
-omit [Finite W] in
-private theorem s15_Three_tgroup_stable_R {A : Subgroup (MulAut W)} {t : MulAut W}
-    {R : Subgroup W} (hR : StableUnder A R) (hRt : StableUnder (Subgroup.zpowers t) R) :
-    StableUnder (s15TGroup A t) R := by
-  have hle : s15TGroup A t ≤ stabSub R := by
-    rw [s15TGroup, Subgroup.closure_le]
-    rintro x ⟨a, ha, rfl⟩
-    exact (stabSub R).mul_mem
-      ((stabSub R).mul_mem ((stabSub R).inv_mem (s15_Three_mem_stabSub hR ha))
-        (s15_Three_mem_stabSub_zpowers hRt (Subgroup.mem_zpowers t)))
-      (s15_Three_mem_stabSub hR ha)
-  intro x hx r hr
-  exact (mem_stabSub.mp (hle hx) r).2 hr
-
 private theorem s15_Three_act_trivial {A J B : Subgroup (MulAut W)} {R : Subgroup W}
     (hR : StableUnder A R) (_hBJ : B ≤ J) (hB : (B.subgroupOf J).Normal)
     (hidx : (B.subgroupOf J).index ≤ 2)
@@ -242,11 +228,6 @@ private theorem s15_Three_commSub_eq_bot_or_top {A B : Subgroup (MulAut W)} {R :
   · exact Or.inl h
   · exact Or.inr h
 
-private theorem s15_Three_card_comm_two (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W}
-    (ht : InducesTransvection t ⊤) :
-    Nat.card ↥(commSub ⊤ (Subgroup.zpowers t)) = 2 := by
-  rw [card_eq_two_pow hW, ht.2, pow_one]
-
 private theorem s15_Three_card_le_two_of_comm (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W}
     (ht : InducesTransvection t ⊤) {R : Subgroup W}
     (hR : commSub R (Subgroup.zpowers t) = R) : Nat.card ↥R ≤ 2 := by
@@ -354,7 +335,7 @@ theorem s15_Three_act_in_B (hNorm : RNormNat153) (hW : ∀ w : W, w ^ 2 = 1)
   have hSfix : S ≤ fixV (s15TGroup A t) := s15_Three_tgroup_fix_S hS htS
   have hfaithJ : ∀ j ∈ s15TGroup A t, (∀ r ∈ R, j r = r) → j = 1 :=
     s15_Three_tgroup_faithful hRS' hSfix
-  have hJstab : StableUnder (s15TGroup A t) R := s15_Three_tgroup_stable_R hR.2.1 hRt
+  have hJstab : StableUnder (s15TGroup A t) R := s15_Three_tgroup_stable hR.2.1 hRt
   have hact : ∀ a ∈ A, ∃ j ∈ s15TGroup A t, ∀ r ∈ R, a r = j r := by
     intro a ha
     exact hNorm W hW (s15TGroup A t) R hJ hJstab hfaithJ a

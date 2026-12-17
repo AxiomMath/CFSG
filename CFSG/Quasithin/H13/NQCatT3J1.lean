@@ -12,8 +12,6 @@ public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F420Orders
@@ -65,6 +63,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1G22
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
 public import CFSG.Sporadic.Schreier.M23
+import CFSG.Shared.Walter.J1Props.Aut
 
 public section
 

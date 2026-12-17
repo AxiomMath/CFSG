@@ -42,10 +42,6 @@ theorem U10_coord (hd : d.Hyp) {u : G} (hu : u ∈ d.s56U10) :
     · exact hmem 0 (by decide) (by decide)
   exact h10 hu
 
-theorem pv9_mem_F (d : Data G) : d.pv 9 ∈ d.F :=
-  Data.mem_liftSub.2 ⟨Model.parrottV 9, Model.parrottV_mem_parrottF (by simp),
-    Model.parrottF_le_titsD (Model.parrottV_mem_parrottF (by simp)), rfl⟩
-
 theorem z0_sq_eq_one (h49 : d.Thm49Statement) (hd : d.Hyp)
     (hz : d.S56Z0 z₀) : z₀ * z₀ = 1 := by
   by_contra hne

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.ChainLayer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.TypeADevissage
 public import CFSG.GroupTheory.ElementaryAbelianNormalizerBound
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -15,12 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G} {S A B Aa D : Subgroup G}
   {z b : G}
-
-omit [Finite G] in
-private theorem commutator_mem {H : Subgroup G} {x y : G} (hx : x ∈ H) (hy : y ∈ H) :
-    ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
 
 omit [Finite G] in
 private theorem IsLayer.map_commutator {X₀ X : Subgroup G} {ψ : G → G}
@@ -358,7 +354,7 @@ theorem ChainHyp.of_isLayer (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
   have hY6 : IsTypeA L A F X := IsTypeA.step φ (IsTypeA.refl F hF.conj_mem) hφ
   have hstep6Z : ∀ x ∈ X, ∀ y ∈ X, ⁅x, y⁆ ∈ F := by
     intro x hx y hy
-    have hxmem : ⁅x, y⁆ ∈ X := commutator_mem hx hy
+    have hxmem : ⁅x, y⁆ ∈ X := comm_mem_T hx hy
     refine (hφ.eq_one_iff _ hxmem).1 ?_
     rw [IsLayer.map_commutator hφ hx hy]
     exact commutatorElement_eq_one_iff_mul_comm.mpr

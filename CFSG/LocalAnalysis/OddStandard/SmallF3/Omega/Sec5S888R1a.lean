@@ -13,96 +13,16 @@ variable {G : Type} [Group G] {z : G} {K : Fin 4 → Subgroup G}
 @[expose] def Sec5B517Q8.pair (hq : Sec5B517Quad K z) (i j : Fin 4) : Subgroup G :=
   Sec5B517Q8 hq ⊓ (K i ⊔ K j)
 
-private theorem s888r1a_twoCoreIn_le_self (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem s888r1a_isPGroup_twoCoreIn (X : Subgroup G) : IsPGroup 2 (twoCoreIn X) := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact (CFSG.pCore_isPGroup (G := ↥X) (p := 2)).map X.subtype
-
-private theorem s888r1a_le_twoCoreIn_of_normal {X P : Subgroup G} (hPX : P ≤ X)
-    (hP2 : IsPGroup 2 P) (hn : (P.subgroupOf X).Normal) : P ≤ twoCoreIn X := by
-  have hP2' : IsPGroup 2 (P.subgroupOf X) := hP2.comap_subtype
-  have hle : P.subgroupOf X ≤ CFSG.pCore 2 ↥X := le_sSup ⟨hn, hP2'⟩
-  calc
-    P = (P.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hPX).symm
-    _ ≤ (CFSG.pCore 2 ↥X).map X.subtype := Subgroup.map_mono hle
-    _ = twoCoreIn X := rfl
-
-private theorem s888r1a_mem_all_of_mem {i : Fin 4} {x : G} (hx : x ∈ K i) :
-    x ∈ Sec5B517All K := by
-  fin_cases i
-  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left hx))
-  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right hx))
-  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hx)
-  · exact Subgroup.mem_sup_right hx
-
 private theorem s888r1a_sup_le_all (i j : Fin 4) : K i ⊔ K j ≤ Sec5B517All K :=
-  sup_le (fun _ hx => s888r1a_mem_all_of_mem (i := i) hx)
-    (fun _ hx => s888r1a_mem_all_of_mem (i := j) hx)
-
-private lemma s888r1a_iso_z_eq_neg_one (hq : Sec5B517Quad K z) {i : Fin 4}
-    (e : ↥(K i) ≃* SL23) : e ⟨z, hq.z_mem i⟩ = -1 := by
-  have hsq : e ⟨z, hq.z_mem i⟩ * e ⟨z, hq.z_mem i⟩ = 1 := by
-    rw [← map_mul]
-    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) * ⟨z, hq.z_mem i⟩ = 1 :=
-      Subtype.ext (by simpa using hq.z_sq)
-    rw [hsub, map_one]
-  rcases sl23_unique_involution _ hsq with h1 | hneg
-  · exfalso
-    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) = 1 := e.injective (by rw [h1, map_one])
-    exact hq.z_ne (congrArg Subtype.val hsub)
-  · exact hneg
-
-private lemma s888r1a_comm_mem_zpowers (hq : Sec5B517Quad K z) {i : Fin 4} {u v : G}
-    (hu : u ∈ K i) (hu4 : u ^ 4 = 1) (hv : v ∈ K i) (hv4 : v ^ 4 = 1) :
-    u * v * u⁻¹ * v⁻¹ ∈ zpowers z := by
-  obtain ⟨e⟩ := hq.iso i
-  have hzu : e ⟨z, hq.z_mem i⟩ = -1 := s888r1a_iso_z_eq_neg_one hq e
-  have hu4' : (e ⟨u, hu⟩) ^ 4 = 1 := by
-    have hsub : (⟨u, hu⟩ : ↥(K i)) ^ 4 = 1 := Subtype.ext (by simpa using hu4)
-    rw [← map_pow, hsub, map_one]
-  have hv4' : (e ⟨v, hv⟩) ^ 4 = 1 := by
-    have hsub : (⟨v, hv⟩ : ↥(K i)) ^ 4 = 1 := Subtype.ext (by simpa using hv4)
-    rw [← map_pow, hsub, map_one]
-  have hmap : e (⟨u, hu⟩ * ⟨v, hv⟩ * ⟨u, hu⟩⁻¹ * ⟨v, hv⟩⁻¹) =
-      e ⟨u, hu⟩ * e ⟨v, hv⟩ * (e ⟨u, hu⟩)⁻¹ * (e ⟨v, hv⟩)⁻¹ := by
-    simp only [map_mul, map_inv]
-  rcases (sl23_q8_comm_sq (e ⟨u, hu⟩) (e ⟨v, hv⟩) hu4' hv4').1 with hc | hc
-  · have hsub : (⟨u, hu⟩ * ⟨v, hv⟩ * ⟨u, hu⟩⁻¹ * ⟨v, hv⟩⁻¹ : ↥(K i)) = 1 := by
-      apply e.injective
-      rw [hmap, hc]
-      exact (map_one e).symm
-    have hG : u * v * u⁻¹ * v⁻¹ = 1 := by simpa using congrArg Subtype.val hsub
-    rw [hG]
-    exact (zpowers z).one_mem
-  · have hsub : (⟨u, hu⟩ * ⟨v, hv⟩ * ⟨u, hu⟩⁻¹ * ⟨v, hv⟩⁻¹ : ↥(K i)) = ⟨z, hq.z_mem i⟩ := by
-      apply e.injective
-      rw [hmap, hc]
-      exact hzu.symm
-    have hG : u * v * u⁻¹ * v⁻¹ = z := by simpa using congrArg Subtype.val hsub
-    rw [hG]
-    exact Subgroup.mem_zpowers z
-
-private lemma s888r1a_prod_commutator (hq : Sec5B517Quad K z) {k l : Fin 4 → G}
-    (hk : ∀ i, k i ∈ K i) (hl : ∀ i, l i ∈ K i) :
-    Sec5B517Prod k * Sec5B517Prod l * (Sec5B517Prod k)⁻¹ * (Sec5B517Prod l)⁻¹ =
-      Sec5B517Prod (fun i => k i * l i * (k i)⁻¹ * (l i)⁻¹) := by
-  simp only [sec5b517_prod_inv hq hk, sec5b517_prod_inv hq hl,
-    sec5b517_prod_mul hq hk hl,
-    sec5b517_prod_mul hq (fun i => (K i).mul_mem (hk i) (hl i))
-      (fun i => (K i).inv_mem (hk i)),
-    sec5b517_prod_mul hq
-      (fun i => (K i).mul_mem ((K i).mul_mem (hk i) (hl i)) ((K i).inv_mem (hk i)))
-      (fun i => (K i).inv_mem (hl i))]
+  sup_le (fun _ hx => s888b3a_mem_all_of_mem (i := i) hx)
+    (fun _ hx => s888b3a_mem_all_of_mem (i := j) hx)
 
 theorem Sec5B517Q8.mem_pair_iff (hq : Sec5B517Quad K z) {i j : Fin 4} (hij : i ≠ j) {x : G} :
     x ∈ Sec5B517Q8.pair hq i j ↔
       ∃ a ∈ K i, ∃ b ∈ K j, a ^ 4 = 1 ∧ b ^ 4 = 1 ∧ x = a * b := by
   constructor
   · rintro ⟨hxQ, hxX⟩
-    obtain ⟨a, ha, b, hb, hx_eq⟩ := sec5b_mem_sup_of_comm (hq.comm i j hij) hxX
+    obtain ⟨a, ha, b, hb, hx_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (hq.comm i j hij) hxX
     have hx4 : x ^ 4 = 1 := Sec5B517Q8.pow_four hq hxQ
     have hab : Commute a b := hq.comm i j hij a ha b hb
     have hxab4 : (a * b) ^ 4 = 1 := by rw [← hx_eq]; exact hx4
@@ -155,26 +75,26 @@ theorem Sec5B517Q8.commutator_mem_zpowers (hq : Sec5B517Quad K z) {i j : Fin 4} 
     x * y * x⁻¹ * y⁻¹ ∈ zpowers z := by
   obtain ⟨k, hk, rfl⟩ := (Sec5B517Q8.mem_iff hq).mp hx.1
   obtain ⟨l, hl, rfl⟩ := (Sec5B517Q8.mem_iff hq).mp hy.1
-  rw [s888r1a_prod_commutator hq (fun m => (hk m).1) (fun m => (hl m).1)]
+  rw [s888_prod_commutator hq (fun m => (hk m).1) (fun m => (hl m).1)]
   simp only [Sec5B517Prod]
   exact (zpowers z).mul_mem ((zpowers z).mul_mem ((zpowers z).mul_mem
-    (s888r1a_comm_mem_zpowers hq (hk 0).1 (hk 0).2 (hl 0).1 (hl 0).2)
-    (s888r1a_comm_mem_zpowers hq (hk 1).1 (hk 1).2 (hl 1).1 (hl 1).2))
-    (s888r1a_comm_mem_zpowers hq (hk 2).1 (hk 2).2 (hl 2).1 (hl 2).2))
-    (s888r1a_comm_mem_zpowers hq (hk 3).1 (hk 3).2 (hl 3).1 (hl 3).2)
+    (s888_comm_mem_zpowers hq (hk 0).1 (hk 0).2 (hl 0).1 (hl 0).2)
+    (s888_comm_mem_zpowers hq (hk 1).1 (hk 1).2 (hl 1).1 (hl 1).2))
+    (s888_comm_mem_zpowers hq (hk 2).1 (hk 2).2 (hl 2).1 (hl 2).2))
+    (s888_comm_mem_zpowers hq (hk 3).1 (hk 3).2 (hl 3).1 (hl 3).2)
 
 theorem Sec5B517Q8.twoCoreIn_sup_eq_pair (hq : Sec5B517Quad K z) {i j : Fin 4} (_hij : i ≠ j) :
     twoCoreIn (K i ⊔ K j) = Sec5B517Q8.pair hq i j := by
   refine le_antisymm ?_ ?_
   · intro x hx
-    have hxX : x ∈ K i ⊔ K j := s888r1a_twoCoreIn_le_self _ hx
+    have hxX : x ∈ K i ⊔ K j := twoCoreIn_le _ hx
     have hxAll : x ∈ Sec5B517All K := s888r1a_sup_le_all i j hxX
-    obtain ⟨m, hm⟩ := (s888r1a_isPGroup_twoCoreIn (K i ⊔ K j)).exists_pow_pow_eq_one ⟨x, hx⟩
+    obtain ⟨m, hm⟩ := (isPGroup_twoCoreIn (K i ⊔ K j)).exists_pow_pow_eq_one ⟨x, hx⟩
     have hxm : x ^ (2 ^ m) = 1 := by
       simpa using congrArg (fun y : ↥(twoCoreIn (K i ⊔ K j)) => (y : G)) hm
     exact ⟨Sec5B517Q8.mem_of_pow hq hxAll hxm, hxX⟩
   · intro x hx
-    refine s888r1a_le_twoCoreIn_of_normal inf_le_right ?_ ?_ hx
+    refine le_twoCoreIn_of_normal inf_le_right ?_ ?_ hx
     · intro y
       refine ⟨2, Subtype.ext ?_⟩
       have hy4 : (y : G) ^ 4 = 1 := Sec5B517Q8.pow_four hq y.2.1

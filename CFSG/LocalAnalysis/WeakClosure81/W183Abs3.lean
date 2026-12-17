@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183Abs2
 import CFSG.SignalizerFunctorTheorem.Quadratic.Invariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -104,16 +105,6 @@ theorem w183_inf_eq_bot_of_commute {L₁ L₂ : Subgroup (LGL 2 V)} [IsSimpleGro
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at haN hbN
     exact hab (hcomm a ha b hbN.2)
 
-private theorem w183_self_mul_eq_one_comm {Q : Type*} [Group Q] {X : Subgroup Q}
-    (hel : ∀ x ∈ X, x * x = 1) : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
-  intro x hx y hy
-  have hxy : (x * y) * (x * y) = 1 := hel (x * y) (X.mul_mem hx hy)
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hel x hx)
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hel y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hxinv, hyinv]
-
 theorem w183_exists_klein_basis {Q : Type*} [Group Q] {X : Subgroup Q} (hX : Nat.card ↥X = 4)
     (hel : ∀ x ∈ X, x * x = 1) {n : Q} (hn : ∀ x ∈ X, n * x * n⁻¹ ∈ X)
     (hfpf : ∀ x ∈ X, x ≠ 1 → n * x * n⁻¹ ≠ x) :
@@ -121,7 +112,7 @@ theorem w183_exists_klein_basis {Q : Type*} [Group Q] {X : Subgroup Q} (hX : Nat
       (∀ x, x ∈ X ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b) ∧ n * a * n⁻¹ = b ∧
       n * b * n⁻¹ = a * b := by
   classical
-  have hcommX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := w183_self_mul_eq_one_comm hel
+  have hcommX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := comm_of_sq_one hel
   have hXne : X ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hX
@@ -237,7 +228,7 @@ theorem exists_three_members (h : Assumption131 G Γ VA i)
   classical
   obtain ⟨a, b, ha, hb, ha1, hb1, hab, hXchar, hna, hnb⟩ :=
     w183_exists_klein_basis hX₁c hX₁sq hnX hfpf
-  have hcommX₁ : ∀ x ∈ X₁, ∀ y ∈ X₁, x * y = y * x := w183_self_mul_eq_one_comm hX₁sq
+  have hcommX₁ : ∀ x ∈ X₁, ∀ y ∈ X₁, x * y = y * x := comm_of_sq_one hX₁sq
   have hX₁0 : X₁ ≠ ⊥ := by
     intro hb0
     rw [hb0, Subgroup.card_bot] at hX₁c

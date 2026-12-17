@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11.SecTenSeven
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -62,49 +63,6 @@ theorem center_le_theta_of_not_dvd {p : ℕ} (hp : p.Prime) {L : Type*} [Group L
     (h : ¬ p ∣ Nat.card (Subgroup.center L)) : Subgroup.center L ≤ aschbacherSolvableCore p L :=
   (solvable_prime_complement_core_characterization (H := L) hp).2.2.2.1 _ inferInstance
     inferInstance h
-
-theorem commute_of_mem_normalizer_zpowers_of_orderOf {G : Type*} [Group G] {p : ℕ}
-    (hp : p.Prime) {c x : G} (hc : orderOf c = p) (hx : x ^ p = 1)
-    (hn : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) : x * c = c * x := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨j, hj⟩ : ∃ j : ℤ, x * c * x⁻¹ = c ^ j := by
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp
-      ((Subgroup.mem_normalizer_iff.mp hn c).mp (Subgroup.mem_zpowers c))
-    exact ⟨j, hj.symm⟩
-  have hit : ∀ n : ℕ, x ^ n * c * (x ^ n)⁻¹ = c ^ (j ^ n) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      calc x ^ (n + 1) * c * (x ^ (n + 1))⁻¹ = x * (x ^ n * c * (x ^ n)⁻¹) * x⁻¹ := by group
-        _ = x * c ^ (j ^ n) * x⁻¹ := by rw [ih]
-        _ = (x * c * x⁻¹) ^ (j ^ n) := conj_zpow.symm
-        _ = c ^ (j ^ (n + 1)) := by rw [hj, ← zpow_mul, pow_succ, mul_comm]
-  have h1 : c ^ (j ^ p - 1) = 1 := by
-    have := hit p
-    rw [hx] at this
-    rw [zpow_sub, zpow_one, ← this]
-    simp
-  have h2 : (p : ℤ) ∣ j ^ p - 1 := by
-    have := (orderOf_dvd_iff_zpow_eq_one (x := c) (i := j ^ p - 1)).mpr h1
-    rwa [hc] at this
-  have h3 : ((j : ZMod p)) = 1 := by
-    have h4 : (((j ^ p - 1 : ℤ)) : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr h2
-    push_cast at h4
-    rw [ZMod.pow_card] at h4
-    exact sub_eq_zero.mp h4
-  have h5 : (p : ℤ) ∣ j - 1 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    push_cast
-    rw [h3, sub_self]
-  have h6 : c ^ (j - 1) = 1 :=
-    (orderOf_dvd_iff_zpow_eq_one (x := c) (i := j - 1)).mp (by rwa [hc])
-  have h7 : x * c * x⁻¹ = c := by
-    rw [hj]
-    have : c ^ j = c ^ (j - 1) * c := by rw [← zpow_add_one]; simp
-    rw [this, h6, one_mul]
-  calc x * c = x * c * x⁻¹ * x := by group
-    _ = c * x := by rw [h7]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -192,7 +150,7 @@ theorem inSec10EightMoving_of_inspections (hS : SchreierFor InCatalog)
           rw [hX5] at this
           simpa using congrArg Subtype.val this
         have hxc : x * c = c * x :=
-          commute_of_mem_normalizer_zpowers_of_orderOf hp hcord hxp (hXc hx)
+          commute_of_mem_normalizer_zpowers hp hcord hxp (hXc hx)
         have hxcent : x ∈ Subgroup.centralizer ({c} : Set G) :=
           Subgroup.mem_centralizer_singleton_iff.mpr hxc
         have hGe : CFSG.Assembly.evenRank G ≤ 3 := (sectionTenSetup_evenRank_eq h).le

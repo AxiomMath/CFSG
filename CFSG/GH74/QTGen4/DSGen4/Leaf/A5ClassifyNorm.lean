@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate320031
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyAlt
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyFrame
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,9 +12,6 @@ namespace CFSG.GH74.QTGen4.DSGen4
 open CFSG.Open CFSG.QuasithinUnique
 open Certificates.A5GL42 (Mat4 Vec4 NormFacts NoInvCent)
 open scoped commutatorElement Matrix
-
-theorem a5Facts2 : Certificates.A5GL42.Facts2 :=
-  Certificates.certificate320031
 
 @[expose] def finsetSubgroup (N : Finset Mat4) (h1 : (1 : Mat4) ∈ N)
     (hmul : ∀ x ∈ N, ∀ y ∈ N, x * y ∈ N) (hinv : ∀ x ∈ N, ∃ y ∈ N, x * y = 1) :
@@ -155,17 +153,6 @@ theorem relIndex_eq_card_range {P Q : Subgroup G} (M : ↥P →* GL (Fin 4) (ZMo
   rfl
 
 omit [Finite G] in
-theorem not_mem_of_pgroup_of_orderOf_three {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G}
-    (hx3 : orderOf x = 3) : x ∉ Q := by
-  intro hx
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk, hx3] at hk
-  rcases k with _ | k
-  · simp at hk
-  · have : 2 ∣ 2 ^ (k + 1) := dvd_pow_self 2 (Nat.succ_ne_zero k)
-    omega
-
-omit [Finite G] in
 theorem card_map_eq_relIndex {P Q S : Subgroup G} (hSP : S ≤ P) (M : ↥P →* GL (Fin 4) (ZMod 2))
     (hker : ∀ p : ↥P, M p = 1 ↔ (p : G) ∈ Q) :
     Nat.card ((S.subgroupOf P).map M) = Q.relIndex S := by
@@ -285,7 +272,7 @@ theorem m2_not_eight {P Q S : Subgroup G} {H NH T0 : Finset Mat4} (hN : NormFact
   have hx1 : x ≠ 1 := by
     intro h
     have h1 : M y = 1 := congrArg Subtype.val h
-    exact not_mem_of_pgroup_of_orderOf_three hQ2 hd3 ((hker y).mp h1)
+    exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two hQ2 hd3 ((hker y).mp h1)
   have hxnorm : x ∈ Subgroup.normalizer
       ((((S.subgroupOf P).map M).subgroupOf hN.nsub : Subgroup ↥hN.nsub) : Set ↥hN.nsub) := by
     rw [Subgroup.mem_normalizer_iff]

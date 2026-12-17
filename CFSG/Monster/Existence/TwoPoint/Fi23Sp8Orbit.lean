@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Monster.Existence.TwoPoint.Fi23Sp8Cert
 public import CFSG.Sporadic.Bridge.Fi23Surj
 public import CFSG.Sporadic.Fi23.Centralizer
+import Certificates.Kernel.Fi23P.Final
+public import Certificates.Data.CFSGNative.MonsterAxis.Fi23Sp8
+public meta import Certificates.Data.CFSGNative.MonsterAxis.Fi23Sp8
 
 public section
 
@@ -20,7 +22,7 @@ noncomputable abbrev sp8S : Search := search sp8G4 imgT imgTv
 
 theorem sp8_checks :
     sp8Checks sp8G4 imgT imgTv (dTable orb) sp8S = true := by
-  have h := sp8Entry_eq_true
+  have h := CertificateChecks.KernelFi23P.sp8_true
   have e : sp8Entry () = sp8Checks sp8G4 (imgWords.map (wordT 31671 (seedLetter sp8G4)))
       ((imgWords.map (wordT 31671 (seedLetter sp8G4))).map (invT 31671)) (dTable orb)
       (search sp8G4 (imgWords.map (wordT 31671 (seedLetter sp8G4)))
@@ -64,10 +66,6 @@ theorem imgG_neg {z : ℤ} (hz : z ≠ 0) : imgG (-z) = (imgG z)⁻¹ := by
     rw [ite_eq_right h1, ite_eq_left h2, inv_inv]
   · have h1 : ¬ (0 < -z) := by omega
     rw [ite_eq_right h1, ite_eq_left h, neg_neg]
-
-theorem wordG_append {G : Type*} [Group G] (g : ℤ → G) (u v : List ℤ) :
-    wordG g (u ++ v) = wordG g u * wordG g v := by
-  simp [wordG]
 
 theorem wordG_invWord {w : List ℤ} (hw : ∀ z ∈ w, z ≠ 0) :
     wordG imgG (invWord w) = (wordG imgG w)⁻¹ := by
@@ -154,10 +152,6 @@ theorem imgConj_parts
   obtain ⟨h3, h4⟩ := h2 k hk
   exact ⟨h3, fun z hz => by simpa [or_assoc] using h4 z hz⟩
 
-theorem genG_neg
-    {z : ℤ} (hz : z = 1 ∨ z = -1 ∨ z = 2 ∨ z = -2) : genG (-z) = (genG z)⁻¹ := by
-  rcases hz with rfl | rfl | rfl | rfl <;> simp [genG]
-
 theorem wordG_invWord_gen
     {u : List ℤ} (hu : ∀ z ∈ u, z = 1 ∨ z = -1 ∨ z = 2 ∨ z = -2) :
     wordG genG (invWord u) = (wordG genG u)⁻¹ := by
@@ -204,7 +198,7 @@ theorem img_eq_conjPt
       ((wordG genG (prefWord k) • (0 : Fin 31671) : Fin 31671) : ℕ) := idx_of_lt _ (by norm_num)
   rw [e, hconj]
   unfold img
-  rw [hw, wordG_append, wordG_append, wordG_dPow, wordG_invWord_gen hu,
+  rw [hw, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append, wordG_dPow, wordG_invWord_gen hu,
     show ((0 : Fin 31671) : ℕ) = 0 from rfl, conjPt_zero]
 
 noncomputable def Lb (p : ℕ) : ℕ := sp8F.lab[p]!
@@ -234,7 +228,7 @@ theorem labCheck_parts :
       ∀ k ∈ gIdx, Lb (piPt sp8G4 k) = 0 := by
   have h := sp8_parts.2.2.1
   unfold labCheck at h
-  simp only [Bool.and_eq_true, allIn_eq_true, List.all_eq_true, beq_iff_eq,
+  simp only [Bool.and_eq_true, KS.PK.mth_allIn_iff, List.all_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2⟩ := h
   exact ⟨fun p hp => h1 p (Nat.zero_le _) hp, h2⟩
@@ -244,7 +238,7 @@ theorem pathCheck_parts : ∀ p < 31671,
       ∀ z ∈ pathW sp8F p, letterOK z = true := by
   have h := sp8_parts.2.2.2.1
   unfold pathCheck at h
-  simp only [allIn_eq_true, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
+  simp only [KS.PK.mth_allIn_iff, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   intro p hp
   exact h p (Nat.zero_le _) hp
 
@@ -437,7 +431,7 @@ theorem vecCheck_parts :
         sp8F.ptOf[v]! < 31671 ∧ sp8F.lab[sp8F.ptOf[v]!]! = 0 ∧ sp8F.vec[sp8F.ptOf[v]!]! = v := by
   have h := sp8_parts.2.2.2.2.1
   unfold vecCheck at h
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, mem_sigList, allIn_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, mem_sigList, KS.PK.mth_allIn_iff,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, fun p hp hl => by
@@ -558,7 +552,7 @@ theorem sepCheck_parts
   have hc' := h c (List.mem_range.2 hc)
   rw [Bool.and_eq_true] at hc'
   obtain ⟨hws, hy⟩ := hc'
-  rw [allIn_eq_true] at hy
+  rw [KS.PK.mth_allIn_iff] at hy
   refine ⟨fun pr hpr => ?_, fun y hy' hpat => ?_, fun y hy' hl hfix => ?_⟩
   · rw [List.all_eq_true] at hws
     have := hws (stabWord imgT sp8F c pr) (List.mem_map.2 ⟨pr, hpr, rfl⟩)
@@ -667,9 +661,6 @@ theorem tr_rootF_two :
     tr (rootF 2) = d := by
   show conjPt (rootF 2).val = d
   rw [rootF_two_val, conjPt_zero]
-
-theorem rep_dTable : Rep 31671 (dTable orb) d :=
-  Rep.powT (by norm_num) (rep_dWordTab dWord) 7
 
 theorem gen_witness :
     ∃ q : Pt, LbF q = 2 ∧ LbF (d • q) = 1 := by

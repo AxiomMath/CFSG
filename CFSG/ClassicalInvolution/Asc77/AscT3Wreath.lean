@@ -137,13 +137,6 @@ theorem isCyclic_of_abelian_of_isQuatSub [Finite G] {R A : Subgroup G} (hR : IsQ
     rw [hAeq]
     infer_instance
 
-theorem exists_mul_of_mem_sup {R V : Subgroup G} (hV : V ≤ Subgroup.normalizer (R : Set G))
-    {g : G} (hg : g ∈ R ⊔ V) : ∃ r ∈ R, ∃ v ∈ V, r * v = g := by
-  have := Subgroup.coe_mul_of_right_le_normalizer_left R V hV
-  have hg' : g ∈ ((R ⊔ V : Subgroup G) : Set G) := hg
-  rw [this] at hg'
-  exact hg'
-
 theorem exists_cyclic_index_two_le_centralizer [Finite G] {R V : Subgroup G} (hR : IsQuatSub R)
     {z : G} (hz : IsUniqueInvolution R z) (hP : IsWreathed (R ⊔ V)) {w j : G}
     (hw : w ∈ R ⊔ V) (hwj : w * w = j) :

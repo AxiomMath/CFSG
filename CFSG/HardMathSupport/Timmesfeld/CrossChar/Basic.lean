@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Balance.CompCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Faithful
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -38,15 +40,10 @@ theorem fixSub_eq_top_iff {g : MulAut K} : fixSub g = ⊤ ↔ g = 1 := by
   · rintro rfl
     exact eq_top_iff.2 fun x _ => rfl
 
-theorem mul_conj_mul_inv (g : MulAut K) (x : K) :
-    g * MulAut.conj x * g⁻¹ = MulAut.conj (g x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem mem_fixSub_of_commute (hinj : Function.Injective (MulAut.conj : K →* MulAut K))
     {g : MulAut K} {x : K} (h : g * MulAut.conj x = MulAut.conj x * g) : x ∈ fixSub g := by
   apply hinj
-  rw [← mul_conj_mul_inv, h, mul_assoc, mul_inv_cancel, mul_one]
+  rw [← Fischer.mul_conj_mul_inv, h, mul_assoc, mul_inv_cancel, mul_one]
 
 end Fix
 
@@ -109,3 +106,22 @@ theorem le_fixSub_of_component (hp : p.Prime)
 end Component
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+variable {G : Type*} {G' : Type*} [Group G] [Group G']
+
+public theorem mem_fixSub_congr (e : G ≃* G') (x : MulAut G) (y : G') :
+    y ∈ fixSub (MulAut.congr e x) ↔ e.symm y ∈ fixSub x := by
+  rw [mem_fixSub, mem_fixSub, congr_apply']
+  constructor
+  · intro h
+    have h1 := congrArg e.symm h
+    simpa using h1
+  · intro h
+    rw [h]
+    simp
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross

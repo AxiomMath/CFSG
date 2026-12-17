@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL49C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Lemma31Cent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cnt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -13,47 +15,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private lemma isPGroup_of_isElemAbelian {p : ℕ} {A : Subgroup G}
-    (hA : CFSG.Open.IsElemAbelian p A) : IsPGroup p A := by
-  intro x
-  refine ⟨1, ?_⟩
-  rw [pow_one]
-  exact Subtype.ext (by simpa using hA.2 (x : G) x.2)
-
-omit [Finite G] in
-private lemma isMulCommutative_map_of_injective {E : Subgroup G}
-    (hE : IsMulCommutative ↥E) (f : G →* G) (_hf : Function.Injective f) :
-    IsMulCommutative ↥(E.map f) := by
-  have : IsMulCommutative ↥E := hE
-  refine IsMulCommutative.of_comm fun x y => Subtype.ext ?_
-  obtain ⟨a, ha, hxa⟩ := Subgroup.mem_map.mp x.2
-  obtain ⟨b, hb, hxb⟩ := Subgroup.mem_map.mp y.2
-  show (x : G) * (y : G) = (y : G) * (x : G)
-  rw [← hxa, ← hxb, ← map_mul, ← map_mul]
-  exact congrArg f (congrArg (Subtype.val : ↥E → G)
-    (mul_comm' (⟨a, ha⟩ : ↥E) (⟨b, hb⟩ : ↥E)))
-
-omit [Finite G] in
-private lemma isElemAbelian_map_of_injective {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) (f : G →* G) (hf : Function.Injective f) :
-    CFSG.Open.IsElemAbelian p (E.map f) := by
-  refine ⟨isMulCommutative_map_of_injective hE.1 f hf, ?_⟩
-  intro x hx
-  obtain ⟨a, ha, hxa⟩ := Subgroup.mem_map.mp hx
-  rw [← hxa, ← map_pow]
-  simpa using congrArg f (hE.2 a ha)
-
-omit [Finite G] in
-private lemma isElemAbelian_of_le {p : ℕ} {E E₀ : Subgroup G}
-    (hE₀ : CFSG.Open.IsElemAbelian p E₀) (hEE₀ : E ≤ E₀) :
-    CFSG.Open.IsElemAbelian p E := by
-  refine ⟨IsMulCommutative.of_comm fun x y => Subtype.ext ?_,
-    fun x hx => hE₀.2 x (hEE₀ hx)⟩
-  have : IsMulCommutative ↥E₀ := hE₀.1
-  exact congrArg (Subtype.val : ↥E₀ → G) (mul_comm' (⟨(x : G), hEE₀ x.2⟩ : ↥E₀)
-    (⟨(y : G), hEE₀ y.2⟩ : ↥E₀))
 
 theorem c17_cent_eq (hc : Ctx10 t L S x₁ x₂ lam rho tau) {R : Subgroup G} (hR : IsPGroup 2 R)
     (hSR : S ≤ R) : R ⊓ centralizer ({t} : Set G) = S := by
@@ -65,7 +26,7 @@ theorem c17_card_elemAbelian_le (hc : Ctx10 t L S x₁ x₂ lam rho tau) {A : Su
     (hAS : A ≤ S) (hA : CFSG.Open.IsElemAbelian 2 A) : Nat.card A ≤ 16 := by
   by_contra hle
   have hlt : 16 < Nat.card A := Nat.lt_of_not_le hle
-  have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian hA
+  have hA2 : IsPGroup 2 A := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   have h16 : 2 ^ 4 ≤ Nat.card A := by
     have h : (16 : ℕ) ≤ Nat.card A := le_of_lt hlt
     simpa using h
@@ -75,7 +36,7 @@ theorem c17_card_elemAbelian_le (hc : Ctx10 t L S x₁ x₂ lam rho tau) {A : Su
   let Y : Subgroup G := Y'.map A.subtype
   have hYA : Y ≤ A := Subgroup.map_subtype_le Y'
   have hYS : Y ≤ S := hYA.trans hAS
-  have hYe : CFSG.Open.IsElemAbelian 2 Y := isElemAbelian_of_le hA hYA
+  have hYe : CFSG.Open.IsElemAbelian 2 Y := Quasithin.S153D.isElemAbelian_mono_152 hA hYA
   have hYcard : Nat.card Y = 16 := by
     change Nat.card (Y'.map A.subtype) = 16
     rw [Subgroup.card_subtype, hY'card]
@@ -125,7 +86,7 @@ theorem c17_exists_conj (hc : Ctx10 t L S x₁ x₂ lam rho tau) (g : G) {A : Su
 theorem c17_card_elemAbelian_conj_le (hc : Ctx10 t L S x₁ x₂ lam rho tau) (g : G)
     {A : Subgroup G} (hAc : A ≤ centralizer ({g * t * g⁻¹} : Set G))
     (hA : CFSG.Open.IsElemAbelian 2 A) : Nat.card A ≤ 16 := by
-  have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian hA
+  have hA2 : IsPGroup 2 A := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   obtain ⟨k, hk⟩ := c17_exists_conj hc g hA2 hAc
   let A'' : Subgroup G := A.map (MulAut.conj k).toMonoidHom
   have hA''S : A'' ≤ S := by
@@ -241,7 +202,7 @@ theorem c17_card_abelian_ord_eight_le (hc : Ctx10 t L S x₁ x₂ lam rho tau) (
     have hm'cent : m' ∈ zpowers m := by
       have hmemb : m' ∈ m12Grp x₁ x₂ lam tau ⊓ centralizer ({m} : Set G) :=
         ⟨hm'M, Subgroup.mem_centralizer_singleton_iff.mpr hkey⟩
-      rwa [(Ctx4.m12Rel hc.toCtx4).centralizer_eq_zpowers_of_orderOf_eq_eight hmM hm8] at hmemb
+      rwa [(p0_m12Rel hc.toCtx4).centralizer_eq_zpowers_of_orderOf_eq_eight hmM hm8] at hmemb
     exact Subgroup.mul_mem_sup hht hm'cent
   have hA''cent : A'' ≤ S ⊓ centralizer ({w''} : Set G) := by
     refine le_inf hA''S (fun s hs => ?_)

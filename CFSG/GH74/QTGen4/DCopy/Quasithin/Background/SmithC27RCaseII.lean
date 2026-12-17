@@ -27,7 +27,7 @@ theorem three_of_residueTypeII_sym_F4 (hC129 : ASC129Statement G) (hC132 : ASInp
     C27Three H R M K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) := by
   have hs := h.starHyp
   have hKJ : autI hV K ≤ jPStar hV R K := by
-    obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup _) ≤ jPStar hV R K)
+    obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup _) ≤ jPStar hV R K)
       (IsPGroup.of_card (n := 0) (by simp))
     rw [hJK T hT]
     exact le_sup_left

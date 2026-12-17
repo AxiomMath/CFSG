@@ -52,11 +52,6 @@ theorem eq_one_or_fpf (M : Matrix (Fin 2) (Fin 2) F) (hdet : M.det = 1) (h3 : M 
     _ = M ^ 3 := by rw [pow_succ', sq]
     _ = 1 := h3
 
-omit [CharP F 2] in
-theorem det_of_mem_statedSL {A : GL (Fin 2) F} (hA : A ∈ StatedSL 2 F) :
-    (A : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
 end SL2
 
 section Card
@@ -199,7 +194,7 @@ theorem card_chief {L : Subgroup G} (hLΓ : L ≤ Γ) {F : Type} [Field F] [Fint
   have hact : ∀ c : ↥C₂, ∀ h : (γ : G) * c * (γ : G)⁻¹ ∈ C₂,
       Multiplicative.toAdd (βW ⟨_, h⟩) = M *ᵥ Multiplicative.toAdd (βW c) :=
     fun c h => hβe g c ⟨_, h⟩ rfl
-  have hdet : M.det = 1 := det_of_mem_statedSL (αW g).2
+  have hdet : M.det = 1 := HardMathSupport.Solomon.LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem (αW g).2
   have hM3 : M ^ 3 = 1 := by
     have hpow : ∀ w : Fin 2 → F, M ^ 3 *ᵥ w = w := by
       intro w

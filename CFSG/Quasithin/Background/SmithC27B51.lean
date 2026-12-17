@@ -7,6 +7,14 @@ public import CFSG.Quasithin.Background.FFC8A
 public import CFSG.Quasithin.Background.C124AsmOrder
 public import CFSG.Quasithin.Background.C124YZBase
 public import CFSG.Quasithin.Background.C124B51Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -46,24 +54,6 @@ theorem moduleType_of (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsElemAbeli
 end Raw
 
 section Gen
-
-omit [Finite G] in
-theorem le_normalizer_commutator' {Y A B : Subgroup G} (hA : Y ≤ Subgroup.normalizer (A : Set G))
-    (hB : Y ≤ Subgroup.normalizer (B : Set G)) :
-    Y ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hA hy),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hB hy)]
-
-omit [Finite G] in
-theorem le_normalizer_sup' {Y A B : Subgroup G} (hA : Y ≤ Subgroup.normalizer (A : Set G))
-    (hB : Y ≤ Subgroup.normalizer (B : Set G)) :
-    Y ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hA hy),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hB hy)]
 
 omit [Finite G] in
 theorem commutator_le_commutator_commutator {X V K : Subgroup G} (hVX : V ≤ X) (hKX : K ≤ X)
@@ -107,32 +97,6 @@ theorem commutator_le_commutator_commutator {X V K : Subgroup G} (hVX : V ≤ X)
   calc ⁅V, K⁆ = ⁅⁅K, K⁆, V⁆ := by rw [hperf, Subgroup.commutator_comm]
     _ ≤ ⁅⁅V, K⁆, K⁆ := Subgroup.commutator_le.mpr key
 
-theorem card_comap_of_surjective' {A B : Type*} [Group A] [Group B] [Finite A] {f : A →* B}
-    (hf : Function.Surjective f) (S : Subgroup B) :
-    Nat.card (S.comap f) = Nat.card S * Nat.card f.ker := by
-  let f' : ↥(S.comap f) →* ↥S := (f.comp (S.comap f).subtype).codRestrict S fun x => x.2
-  have hf' : Function.Surjective f' := by
-    rintro ⟨s, hs⟩
-    obtain ⟨a, rfl⟩ := hf s
-    exact ⟨⟨a, hs⟩, rfl⟩
-  have hker : Nat.card f'.ker = Nat.card f.ker := by
-    have hle : f.ker ≤ S.comap f := fun x hx => by
-      rw [MonoidHom.mem_ker] at hx
-      rw [Subgroup.mem_comap, hx]
-      exact S.one_mem
-    have e : f'.ker = f.ker.subgroupOf (S.comap f) := by
-      ext x
-      simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-      constructor
-      · intro hx
-        exact congrArg Subtype.val hx
-      · intro hx
-        exact Subtype.ext hx
-    rw [e]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f'.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f' hf').toEquiv, hker]
-
 end Gen
 
 section Block
@@ -169,27 +133,18 @@ theorem commutator_V_K_le_pCore (hs : StarHyp R K V) : ⁅V, K⁆ ≤ pCoreOf 2 
 theorem commutator_V_K_le_comm (h : Hyp27 H R M K) (hs : StarHyp R K V) :
     ⁅V, K⁆ ≤ ⁅⁅V, K⁆, K⁆ :=
   commutator_le_commutator_commutator hs.red.1 le_sup_left h.perfect
-    (le_normalizer_commutator' (le_normalizer_commutator' hs.red.2.1 hs.le_normalizer)
+    (le_normalizer_commutator_of (le_normalizer_commutator_of hs.red.2.1 hs.le_normalizer)
       hs.le_normalizer)
 
 theorem commutator_V_K_le_blockU (h : Hyp27 H R M K) (hs : StarHyp R K V) :
     ⁅V, K⁆ ≤ blockU K :=
   (commutator_V_K_le_comm h hs).trans (Subgroup.commutator_mono (commutator_V_K_le_pCore hs) le_rfl)
 
-omit [Finite G] in
-theorem le_normalizer_blockZ (K : Subgroup G) :
-    K ≤ Subgroup.normalizer ((blockZ K : Subgroup G) : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro k hk
-  exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨le_normalizer_commutator' (le_normalizer_pCoreOf 2 K) (fun x hx => Subgroup.le_normalizer hx)
-      hk, A4.mem_normalizer_centralizer (Subgroup.le_normalizer hk)⟩
-
 theorem blockU_eq_sup (h : Hyp27 H R M K) (hs : StarHyp R K V) (hK : IsShort2 K) :
     blockU K = ⁅V, K⁆ ⊔ blockZ K := by
   have hKN : K ≤ Subgroup.normalizer ((⁅V, K⁆ ⊔ blockZ K : Subgroup G) : Set G) :=
-    le_normalizer_sup' (le_normalizer_commutator' hs.K_le_normalizer_V
-      (fun x hx => Subgroup.le_normalizer hx)) (le_normalizer_blockZ K)
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_commutator_of hs.K_le_normalizer_V
+      (fun x hx => Subgroup.le_normalizer hx)) (H13.le_normalizer_blockZ' K)
   rcases hK.2.2.2.2.2 _ le_sup_right (sup_le (commutator_V_K_le_blockU h hs) inf_le_left)
       hKN with h1 | h1
   · exfalso
@@ -285,7 +240,7 @@ theorem card_fix_le_of_ne_one {g : Matrix (Fin 2) (Fin 2) F} (hg : g ≠ 1) :
   set W := LinearMap.ker (Matrix.toLin' g - LinearMap.id)
   have hW : Nat.card {v : Fin 2 → F // g *ᵥ v = v} = Nat.card W :=
     Nat.card_congr (Equiv.subtypeEquivRight fun v => by
-      simp only [W, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply,
+      simp only [W, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         LinearMap.id_apply, sub_eq_zero])
   have hfr : Module.finrank F W ≤ 1 := by
     by_contra h
@@ -294,39 +249,12 @@ theorem card_fix_le_of_ne_one {g : Matrix (Fin 2) (Fin 2) F} (hg : g ≠ 1) :
       rw [Module.finrank_fin_fun] at this ⊢
       omega
     have htop : W = ⊤ := Submodule.eq_top_of_finrank_eq h2
-    rw [LinearMap.ker_eq_top, sub_eq_zero, ← Matrix.toLin'_one] at htop
+    rw [LinearMap.ker_eq_top, sub_eq_zero, Matrix.toLin'_apply', ← Matrix.mulVecLin_one] at htop
     exact hg (Matrix.toLin'.injective htop)
   rw [hW, Module.natCard_eq_pow_finrank (K := F)]
   calc Nat.card F ^ Module.finrank F W ≤ Nat.card F ^ 1 :=
         Nat.pow_le_pow_right Nat.card_pos hfr
     _ = Nat.card F := pow_one _
-
-omit [Fintype F] in
-theorem mul_self_eq_one_of_mulVec_eq_self [CharP F 2] {M : Matrix (Fin 2) (Fin 2) F}
-    (hM : M.det = 1) {v : Fin 2 → F} (hv : M *ᵥ v = v) (hv0 : v ≠ 0) : M * M = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  rw [Matrix.det_fin_two] at hM
-  have e0 : M 0 0 * v 0 + M 0 1 * v 1 = v 0 := by
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hv 0
-  have e1 : M 1 0 * v 0 + M 1 1 * v 1 = v 1 := by
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hv 1
-  have htr : M 0 0 + M 1 1 = 0 := by
-    by_contra hne
-    apply hv0
-    funext i
-    fin_cases i
-    · have : (M 0 0 + M 1 1) * v 0 = 0 := by
-        linear_combination v 0 * h2 - (M 1 1 - 1) * e0 + M 0 1 * e1 + v 0 * hM
-      simpa [hne] using this
-    · have : (M 0 0 + M 1 1) * v 1 = 0 := by
-        linear_combination v 1 * h2 - (M 0 0 - 1) * e1 + M 1 0 * e0 + v 1 * hM
-      simpa [hne] using this
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination M 0 0 * htr - hM - h2
-  · linear_combination M 0 1 * htr
-  · linear_combination M 1 0 * htr
-  · linear_combination M 1 1 * htr - hM - h2
 
 omit [Fintype F] in
 theorem eq_zero_of_mulVec_eq_self [CharP F 2] {g : Matrix.SpecialLinearGroup (Fin 2) F}
@@ -337,49 +265,21 @@ theorem eq_zero_of_mulVec_eq_self [CharP F 2] {g : Matrix.SpecialLinearGroup (Fi
     Subtype.ext (mul_self_eq_one_of_mulVec_eq_self g.2 hv hv0)
   exact h1 (by rw [← h3, pow_three, hsq, mul_one])
 
-omit [Fintype F] in
-theorem exists_SL2_pow_three [CharP F 2] :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F, g ^ 3 = 1 ∧ g ≠ 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  refine ⟨⟨!![0, 1; 1, 1], ?_⟩, ?_, ?_⟩
-  · rw [Matrix.det_fin_two_of]
-    linear_combination -h2
-  · apply Subtype.ext
-    show !![(0 : F), 1; 1, 1] ^ 3 = 1
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [pow_three, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
-  · intro h
-    have := congrArg
-      (fun g : Matrix.SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp at this
-
-omit [Fintype F] in
-theorem center_SL2_eq_bot [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).mpr fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := CharTwo.sq_injective (by simpa using hr)
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
-
 omit [Field F] [Fintype F] in
 theorem exists_fixed_D5_of_pow_three (σ : Equiv.Perm (Fin 5)) (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) :
     ∃ x ∈ G6.coreMod 5, x ∉ Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 ∧
       G6.permAct 5 σ x = x := by
-  have hsupp : σ.support.card = 3 := by
+  have hsupp : σ.supportFinset.card = 3 := by
     have hc : ∀ c ∈ σ.cycleType, c = 3 := Equiv.Perm.pow_prime_eq_one_iff.mp h3
     have hsum := σ.sum_cycleType
     rw [Multiset.eq_replicate_card.mpr hc, Multiset.sum_replicate, smul_eq_mul] at hsum
-    have hle : σ.support.card ≤ 5 := by
-      simpa using Finset.card_le_univ σ.support
-    have hge := Equiv.Perm.two_le_card_support_of_ne_one h1
+    have hle : σ.supportFinset.card ≤ 5 := by
+      simpa using Finset.card_le_univ σ.supportFinset
+    have hge := Equiv.Perm.two_le_card_supportFinset_of_ne_one h1
     omega
   have hfix : (Finset.univ.filter fun i => σ i = i).card = 2 := by
     have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i => σ i = i)
-    have hs : (Finset.univ.filter fun i => ¬ σ i = i) = σ.support := rfl
+    have hs : (Finset.univ.filter fun i => ¬ σ i = i) = σ.supportFinset := rfl
     rw [hs, hsupp, Finset.card_univ, Fintype.card_fin] at h
     omega
   refine ⟨Multiplicative.ofAdd (fun i => if σ i = i then (1 : ZMod 2) else 0), ?_, ?_, ?_⟩
@@ -394,8 +294,8 @@ theorem exists_fixed_D5_of_pow_three (σ : Equiv.Perm (Fin 5)) (h3 : σ ^ 3 = 1)
         (by omega : 0 < (Finset.univ.filter fun i => σ i = i).card)
       exact ⟨i, (Finset.mem_filter.mp hi).2⟩
     obtain ⟨j, hj⟩ : ∃ j, σ j ≠ j := by
-      obtain ⟨j, hj⟩ := Finset.card_pos.mp (by omega : 0 < σ.support.card)
-      exact ⟨j, Equiv.Perm.mem_support.mp hj⟩
+      obtain ⟨j, hj⟩ := Finset.card_pos.mp (by omega : 0 < σ.supportFinset.card)
+      exact ⟨j, Equiv.Perm.mem_supportFinset_iff.mp hj⟩
     have key : ∀ a b : Fin 5, Multiplicative.toAdd (G6.allOnes 5 ^ k) a =
         Multiplicative.toAdd (G6.allOnes 5 ^ k) b := fun _ _ => rfl
     have hij := key i j
@@ -445,8 +345,8 @@ theorem exists_coord_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsEl
     have hUK : blockU K ≤ K := hK.2.2.1.1.trans (inf_le_left.trans (pCoreOf_le 2 K))
     have hZn : blockZ K ≤ Subgroup.normalizer ((⁅V, K⁆ : Subgroup G) : Set G) :=
       (inf_le_left.trans hUK).trans
-        (le_normalizer_commutator' hKN (fun x hx => Subgroup.le_normalizer hx))
-    obtain ⟨a, ha, z, hz, haz⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZn).1 hw
+        (le_normalizer_commutator_of hKN (fun x hx => Subgroup.le_normalizer hx))
+    obtain ⟨a, ha, z, hz, haz⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZn).1 hw
     obtain ⟨u, hu, hua⟩ := exists_mem_commV_of_mem_commutator hV hKN ha
     refine ⟨⟨u, hu⟩, ?_⟩
     have hzU : z ∈ blockU K := hz.1
@@ -501,7 +401,7 @@ theorem two_pow_le_card_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : I
       rw [← hαk]
       exact h1
     have h3 : (g₀ : G) ∈ pCoreOf 2 K := by
-      rw [C124.pCoreOf_eq_map_pCore]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨_, h2, rfl⟩
     rw [← hb]
     exact (convI_eq_one_iff hV g₀).2 (hs.pCore_K_le_centralizer h3)
@@ -536,7 +436,7 @@ theorem two_pow_le_card_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : I
     rw [h2] at h1
     exact h1.symm
   have hcomap : Nat.card (FixSub.comap c) = Nat.card FixSub * Nat.card Z := by
-    rw [card_comap_of_surjective' hcs, hkerc]
+    rw [FeitThompson.natCard_comap_of_surjective hcs, hkerc]
   have hfixU : Nat.card ↥(fixV B ⊓ U) ≤ Nat.card F * Nat.card Z := by
     calc Nat.card ↥(fixV B ⊓ U) ≤ Nat.card ((FixSub.comap c).map U.subtype) :=
           Subgroup.card_le_of_le hsub
@@ -558,7 +458,7 @@ omit [Finite G] in
 theorem center_eq_bot_of_lin2 {n : ℕ} (hL : IsLin2Type K n) :
     Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := by
   obtain ⟨F, iF, fF, hF, α, hα, hαk, -⟩ := hL
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card]; exact hF)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card]; exact hF)
   let e : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (QuotientGroup.quotientMulEquivOfEq hαk.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hα)
@@ -568,7 +468,7 @@ theorem center_eq_bot_of_lin2 {n : ℕ} (hL : IsLin2Type K n) :
     intro y
     obtain ⟨x, rfl⟩ := e.surjective y
     rw [← map_mul, ← map_mul, hz x]
-  rw [center_SL2_eq_bot, Subgroup.mem_bot] at hez
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at hez
   exact e.injective (hez.trans (map_one e).symm)
 
 theorem card_autI_K_of_lin2 (hs : StarHyp R K V) (hV : IsElemAbelian 2 V) {n : ℕ}
@@ -580,8 +480,8 @@ theorem card_autI_K_of_lin2 (hs : StarHyp R K V) (hV : IsElemAbelian 2 V) {n : �
       (QuotientGroup.quotientKerEquivOfSurjective α hα)
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hF
   rw [show Nat.card ↥(autI hV K) = Nat.card ↥(autOn K V) from rfl, ← Nat.card_congr e₁.toEquiv,
-    Nat.card_congr e.toEquiv, ← Vol2.Ch10.SecA.card_statedSL 2 F,
-    C124.card_statedSL_two_pow hF']
+    Nat.card_congr e.toEquiv, ← StatedAPI.card_statedSL 2 F,
+    R3c23.pairB_card_statedSL_two_pow hF']
 
 omit [Finite G] in
 theorem isSylowTwoOf_of_two_pow_le {Γ : Type*} [Group Γ] [Finite Γ] {B L : Subgroup Γ}
@@ -603,38 +503,6 @@ theorem isSylowTwoOf_of_two_pow_le {Γ : Type*} [Group Γ] [Finite Γ] {B L : Su
   have h5 : n ≤ b := (Nat.pow_le_pow_iff_right (by norm_num)).1 h4
   omega
 
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h2 : 2 ≤ 2 ^ k := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have he : Even (2 ^ k) := (Nat.even_pow' (by omega)).2 even_two
-  obtain ⟨r, hr⟩ := he
-  exact ⟨r - 1, by omega⟩
-
-theorem odd_eq_of_mul_two_pow_eq {a b i j : ℕ} (ha : Odd a) (hb : Odd b)
-    (h : a * 2 ^ i = b * 2 ^ j) : a = b := by
-  rcases le_total i j with hij | hji
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hij
-    have h' : a = b * 2 ^ d :=
-      Nat.eq_of_mul_eq_mul_right (pow_pos (by norm_num : (0 : ℕ) < 2) i) (by rw [h]; ring)
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · simpa using h'
-    · exfalso
-      have : Even a := by
-        rw [h']
-        exact (Nat.even_pow.2 ⟨even_two, hd.ne'⟩).mul_left b
-      exact (Nat.not_even_iff_odd.2 ha) this
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hji
-    have h' : a * 2 ^ d = b :=
-      Nat.eq_of_mul_eq_mul_right (pow_pos (by norm_num : (0 : ℕ) < 2) j) (by rw [← h]; ring)
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · simpa using h'
-    · exfalso
-      have : Even b := by
-        rw [← h']
-        exact (Nat.even_pow.2 ⟨even_two, hd.ne'⟩).mul_left a
-      exact (Nat.not_even_iff_odd.2 hb) this
-
 theorem not_symDn5_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsElemAbelian 2 V)
     (hK : IsShort2 K) {n : ℕ} (hL : IsLin2Type K n) {G₀ : Subgroup (MulAut (IntMod V hV))}
     (hLG : autI hV K ≤ G₀) {π : Equiv.Perm (Fin 5) →* ↥G₀}
@@ -644,7 +512,7 @@ theorem not_symDn5_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsElem
   have hZ := center_eq_bot_of_lin2 hL
   obtain ⟨F, iF, fF, hF, α, hα, hαk, c, -, hc1, hceq⟩ := exists_coord_of_lin2 h hs hV hK hL
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hF
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF'
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
   have hKN : K ≤ Subgroup.normalizer (V : Set G) := hs.K_le_normalizer_V
   obtain ⟨s₀, hs3, hs1⟩ := exists_SL2_pow_three (F := F)
   obtain ⟨k₀, hk₀⟩ := hα s₀
@@ -656,7 +524,7 @@ theorem not_symDn5_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsElem
     have h2 : (y : G) ∈ pCoreOf 2 K := by
       rw [← hs.inf_centralizer_eq hZ]
       exact ⟨y.2, hy⟩
-    rw [C124.pCoreOf_eq_map_pCore] at h2
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore] at h2
     obtain ⟨y', hy', hyy⟩ := h2
     have e : y' = y := Subtype.ext hyy
     rw [e, ← hαk] at hy'
@@ -672,14 +540,14 @@ theorem not_symDn5_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsElem
       rw [← hαk]
       exact h1
     have h3 : ((k₀ ^ 3 : ↥K) : G) ∈ pCoreOf 2 K := by
-      rw [C124.pCoreOf_eq_map_pCore]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨_, h2, rfl⟩
     have h4 := hs.pCore_K_le_centralizer h3
     have e : b ^ 3 = convI hV (g₀ ^ 3) := by rw [hbdef, map_pow]
     rw [e]
     exact (convI_eq_one_iff hV _).2 (by simpa [hg₀] using h4)
   have hinj : Function.Injective (π : Equiv.Perm (Fin 5) → ↥G₀) :=
-    FFC.injective_of_faithful_sec (FFC.symDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful (by norm_num)) hπ
   obtain ⟨σ, hσ⟩ : ∃ σ : Equiv.Perm (Fin 5), π σ = ⟨b, hLG hbL⟩ := hπ.1 _
   have hσ3 : σ ^ 3 = 1 := hinj (by rw [map_pow, hσ, map_one]; exact Subtype.ext hb3)
   have hσ1 : σ ≠ 1 := by
@@ -747,16 +615,16 @@ theorem jP_eq_K_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsElemAbe
   exfalso
   have hTL : T ≤ Subgroup.normalizer (autI hV K : Set (MulAut (IntMod V hV))) := fun t ht =>
     Subgroup.mem_normalizer_fintype fun l hl => B5.normal_L hHyp t (hT.1 ht) l hl
-  have hprod := card_sup_mul_card_inf_of_le_normalizer' hTL
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hTL
   rw [← hGT] at hprod
   obtain ⟨t, ht⟩ := hT.2.1.exists_card_eq
   obtain ⟨s', hs'⟩ := (hT.2.1.to_le inf_le_right : IsPGroup 2 ↥(autI hV K ⊓ T)).exists_card_eq
   rw [ht, hs', card_autI_K_of_lin2 hs hV hL] at hprod
-  have hodd : Odd (2 ^ (2 * n) - 1) := odd_two_pow_sub_one (by omega)
+  have hodd : Odd (2 ^ (2 * n) - 1) := CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
   have key : ∀ e o : ℕ, Odd o → Nat.card G₀ = o * 2 ^ e → o = 2 ^ (2 * n) - 1 := by
     intro e o ho hG
     rw [hG] at hprod
-    refine odd_eq_of_mul_two_pow_eq ho hodd (i := e + s') (j := n + t) ?_
+    refine odd_mul_two_pow_eq ho hodd (i := e + s') (j := n + t) ?_
     rw [pow_add, pow_add]
     linarith [hprod]
   have h16 : 16 ∣ 2 ^ (2 * n) := by
@@ -784,7 +652,7 @@ theorem jP_eq_K_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hV : IsElemAbe
     · have := key 7 315 (by decide) (by rw [hcard]; decide)
       omega
   · obtain ⟨K₂, iK, fK, hK₂, π, hπ⟩ := hG2
-    have : CharP K₂ 2 := FFC.charP_two_of_card_pow hK₂
+    have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK₂
     have hcard : Nat.card G₀ = 12096 := by
       rw [← Nat.card_congr (FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ).toEquiv]
       exact C124.card_G2_two (by simpa using hK₂)
@@ -816,7 +684,7 @@ theorem isSylowTwoOf_of_mem_offenders_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp 
   have hW : Nat.card (IntMod V hV) ≤ Nat.card B * Nat.card (fixV B) := by
     have := hoff.card_le (bot_le : (⊥ : Subgroup (MulAut (IntMod V hV))) ≤ B)
     rwa [B1.card_bot_mul_card_fixV] at this
-  exact isSylowTwoOf_of_two_pow_le hBK hoff.2.2.1.isPGroup (odd_two_pow_sub_one (by omega))
+  exact isSylowTwoOf_of_two_pow_le hBK hoff.2.2.1.isPGroup (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
     (card_autI_K_of_lin2 hs hV hL) (two_pow_le_card_of_lin2 h hs hV hK hL hBK hoff.2.1 hW)
 
 theorem sylow_thompsonJ_of_lin2 (h : Hyp27 H R M K) (hs : StarHyp R K V)

@@ -1,10 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81A8Fuse
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
-public import Certificates.Certificate2019
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +42,7 @@ theorem orderOf_psiC_dvd {u : H} (hu : u ∈ centralizer ({h.a * d.sigma} : Set 
   have h2 : orderOf (⟨h.x * d.g * u * (h.x * d.g)⁻¹, conj_c_mem_normalizer d hu⟩ :
       normalizer (h.K : Set H)) = orderOf u := by
     rw [Subgroup.orderOf_mk, show h.x * d.g * u * (h.x * d.g)⁻¹ =
-      (h.x * d.g)⁻¹⁻¹ * u * (h.x * d.g)⁻¹ by rw [inv_inv], Hyp59.L81Hyp.Data.orderOf_conj_inv]
+      (h.x * d.g)⁻¹⁻¹ * u * (h.x * d.g)⁻¹ by rw [inv_inv], orderOf_kconj]
   rw [h2] at h1
   exact h1
 
@@ -101,13 +103,13 @@ theorem fused_of_dihedral (I : In81)
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
       exact (Commute.zpow_zpow he₁₂ i j).eq
     have hle := card_le_two_of_psiC (M := M) hX2 hXC fun u hu => by
-      obtain ⟨x, hx, y, hy, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hcomm hu
-      have hxC : x ∈ centralizer ({h.a * d.sigma} : Set H) := hXC (mem_sup_left hx)
-      have hyC : y ∈ centralizer ({h.a * d.sigma} : Set H) := hXC (mem_sup_right hy)
+      obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hu
+      have hxC : x ∈ centralizer ({h.a * d.sigma} : Set H) := hXC (Subgroup.mem_sup_left hx)
+      have hyC : y ∈ centralizer ({h.a * d.sigma} : Set H) := hXC (Subgroup.mem_sup_right hy)
       change psiC M d (x * y) (mul_mem hxC hyC) = 1
       rw [psiC_mul hxC hyC]
-      rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self he₁₁ hx with rfl | rfl <;>
-        rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self he₂₂ hy with rfl | rfl
+      rcases mem_zpowers_involution he₁₁ hx with rfl | rfl <;>
+        rcases mem_zpowers_involution he₂₂ hy with rfl | rfl
       · rw [psiC_one, one_mul]
       · rw [psiC_one, one_mul, hpe₂]
       · rw [psiC_one, mul_one, hpe₁]

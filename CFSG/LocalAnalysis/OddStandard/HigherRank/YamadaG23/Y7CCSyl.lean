@@ -13,32 +13,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-private lemma conjSub_mul (c d : G) (Y : Subgroup G) :
-    conjSub (c * d) Y = conjSub c (conjSub d Y) := by
-  unfold conjSub
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
-private lemma mul_comm_of_mem_closure_pair {a b : G} (hab : a * b = b * a) {x y : G}
-    (hx : x ∈ Subgroup.closure ({a, b} : Set G))
-    (hy : y ∈ Subgroup.closure ({a, b} : Set G)) : x * y = y * x := by
-  have hcen : Subgroup.closure ({a, b} : Set G) ≤
-      Subgroup.centralizer (Subgroup.closure ({a, b} : Set G) : Set G) := by
-    rw [Subgroup.closure_le]
-    intro u hu
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro v hv
-    induction hv using Subgroup.closure_induction with
-    | mem w hw =>
-      rcases hu with rfl | rfl <;> rcases hw with rfl | rfl <;> simp [hab]
-    | one => rw [one_mul, mul_one]
-    | mul v w _ _ hv hw => rw [mul_assoc, hw, ← mul_assoc, hv, mul_assoc]
-    | inv v _ hv =>
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hv, mul_assoc, mul_inv_cancel, mul_one]
-  exact Subgroup.mem_centralizer_iff.mp (hcen hy) x hx
-
 private lemma isPGroup_closure_pair_of_pow {p : ℕ} {a b : G} (hab : a * b = b * a) {k : ℕ}
     (ha : a ^ (p ^ k) = 1) (hb : b ^ (p ^ k) = 1) :
     IsPGroup p (Subgroup.closure ({a, b} : Set G)) := by
@@ -49,7 +23,7 @@ private lemma isPGroup_closure_pair_of_pow {p : ℕ} {a b : G} (hab : a * b = b 
       rcases hw with rfl | rfl <;> assumption
     | one => exact one_pow _
     | mul v w hv' hw' hv hw =>
-      rw [Commute.mul_pow (mul_comm_of_mem_closure_pair hab hv' hw'), hv, hw, one_mul]
+      rw [Commute.mul_pow (closure_pair_mul_comm hab hv' hw'), hv, hw, one_mul]
     | inv v _ hv => rw [inv_pow, hv, inv_one]
   intro x
   exact ⟨k, Subtype.ext (by simpa using hpow x x.2)⟩
@@ -311,12 +285,12 @@ theorem y7c_odd_Q {G : Type} [Group G] [Finite G] (M K : Subgroup G) (t g₀ : G
     rw [conjSub]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hq)
   have htQ₀_eq : conjSub t Q₀ = conjSub m Q₀ := by
-    rw [← hxeq, hxmq, conjSub_mul, hqQ₀]
+    rw [← hxeq, hxmq, y7c_conjSub_mul, hqQ₀]
   let t' : G := m⁻¹ * t
   have ht'Q₀ : conjSub t' Q₀ = Q₀ := by
     change conjSub (m⁻¹ * t) Q₀ = Q₀
-    rw [conjSub_mul, htQ₀_eq]
-    rw [← conjSub_mul, inv_mul_cancel]
+    rw [y7c_conjSub_mul, htQ₀_eq]
+    rw [← y7c_conjSub_mul, inv_mul_cancel]
     have hconj1 : MulAut.conj (1 : G) = 1 := by ext x; simp
     change Q₀.map (MulAut.conj (1 : G)).toMonoidHom = Q₀
     rw [hconj1]
@@ -337,7 +311,7 @@ theorem y7c_odd_Q {G : Type} [Group G] [Finite G] (M K : Subgroup G) (t g₀ : G
       have ht'2N : t' ^ 2 ∈ Subgroup.normalizer (Q₀ : Set G) := by
         rw [Subgroup.mem_normalizer_iff_map_conj_eq]
         change conjSub (t' ^ 2) Q₀ = Q₀
-        rw [pow_two, conjSub_mul, ht'Q₀, ht'Q₀]
+        rw [pow_two, y7c_conjSub_mul, ht'Q₀, ht'Q₀]
       have h1 : t' ^ 2 * q * (t' ^ 2)⁻¹ ∈ Q₀ :=
         (Subgroup.mem_normalizer_iff.mp ht'2N q).mp hq₀
       exact mul_mem h1 (inv_mem hq₀)
@@ -371,7 +345,7 @@ theorem y7c_odd_Q {G : Type} [Group G] [Finite G] (M K : Subgroup G) (t g₀ : G
     have htQ : t ∈ Subgroup.normalizer (Q : Set G) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       change conjSub t (conjSub u⁻¹ Q₀) = conjSub u⁻¹ Q₀
-      rw [← conjSub_mul, show t * u⁻¹ = u⁻¹ * (u * t * u⁻¹) by group, conjSub_mul,
+      rw [← y7c_conjSub_mul, show t * u⁻¹ = u⁻¹ * (u * t * u⁻¹) by group, y7c_conjSub_mul,
         show conjSub (u * t * u⁻¹) Q₀ = Q₀ by rw [← ht'_eq]; exact ht'Q₀]
     intro q hq
     exact (Subgroup.mem_normalizer_iff.mp htQ q).mp hq

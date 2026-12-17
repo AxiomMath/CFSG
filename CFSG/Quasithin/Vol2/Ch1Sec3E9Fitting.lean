@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3Solvable
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

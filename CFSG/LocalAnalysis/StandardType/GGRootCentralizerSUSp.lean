@@ -171,8 +171,8 @@ theorem centralizer_a2_le_of_ne [CharP K 2] (hpq : p ≠ q) :
     rw [e1, e2]
     group
   rw [e]
-  refine Subgroup.mul_mem _ (mem_sup_right (mem_sup_left ⟨A, rfl⟩)) ?_
-  exact Subgroup.mul_mem _ (mem_sup_left hq) (mem_sup_right (mem_sup_right hm))
+  refine Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨A, rfl⟩)) ?_
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (Subgroup.mem_sup_right hm))
 
 theorem exists_planes_offPQ {k : ℕ} {p q : Fin (k + 2)} (hpq : p ≠ q) :
     ∃ σ : Fin k → Fin (k + 2), Function.Injective σ ∧

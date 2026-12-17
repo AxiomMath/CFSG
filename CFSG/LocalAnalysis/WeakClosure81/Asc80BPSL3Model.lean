@@ -6,6 +6,7 @@ import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3M
 import CFSG.Quasithin.Vol2.Ch11SecOE8Q
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphField
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -95,7 +96,7 @@ theorem psl3_graph_involution_model_escape {K : Type} [Field K] [Finite K] {f : 
       rw [Subgroup.card_map_of_injective
         (f := (conjAut 3 K H : projectiveSL 3 K →* projectiveSL 3 K))
         (conjAut 3 K H).injective, hrange,
-        CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.L3T.card_SL_two]
+        card_specialLinear_two]
     have hFfix : ∀ x ∈ F, (conjAut 3 K D * dualAut 3 K) x = x := by
       rintro x ⟨y, hy, rfl⟩
       have hyfix : dualAut 3 K y = y := by

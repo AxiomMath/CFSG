@@ -26,7 +26,7 @@ theorem sec1011_conjClassIn_ML (hs : Sec1011Setup t L S z φ) :
     have hct : h * t * h⁻¹ = t := by
       rw [Subgroup.mem_centralizer_iff.mp hs.htC h hhL]
       group
-    refine ⟨permVec σ v0, isEvenVec_permVec σ hv0, ?_, ?_⟩
+    refine ⟨permVec σ v0, permVec_even σ hv0, ?_, ?_⟩
     · rw [vecWeight_permVec]
       exact hw0
     · rw [← hσ v0 hv0, ← hzφ]

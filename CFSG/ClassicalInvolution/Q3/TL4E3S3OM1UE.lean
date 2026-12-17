@@ -78,8 +78,6 @@ theorem isUnitaryF_blkGL {A : GL (Fin 3) F9}
   unfold IsUnitaryF
   rw [coe_blkGL, blkMat_map_barF, blkMat_transpose, ← blkMat_mul, hb, hA, blkMat_one]
 
-theorem natCard_F9 : Nat.card F9 = 9 := by rw [Nat.card_eq_fintype_card, F9.card_eq]
-
 @[expose] noncomputable def beta : StatedSU 3 3 F9 →* Equiv.Perm (Fin 820) :=
   perm820.comp (blkGL.comp (StatedSU 3 3 F9).subtype)
 

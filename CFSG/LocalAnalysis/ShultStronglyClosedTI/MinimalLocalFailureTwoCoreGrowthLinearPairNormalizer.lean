@@ -70,7 +70,7 @@ theorem original_pair_commutator_normal
       (pairOddCore_le H beta t).1
   have hBJ : B ≤ Subgroup.normalizer (J : Set G) := by
     intro b hb
-    exact minimalLocalFailurePairAction_normalizer_preserves_oddCore B
+    exact ProperTwoGeneratedCore.LocalCriterionDenominator.normalizer_normalizes_oddCore_image B
       ((Subgroup.le_normalizer : B ≤ Subgroup.normalizer (B : Set G)) hb)
   have hBN : B ≤ Subgroup.normalizer (X : Set G) := by
     intro b hb

@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGPhiTwoGenLang
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalToral
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4ToralC3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
@@ -166,10 +165,10 @@ private theorem torusElt_three_mem_rootSpan {K : Type} [Field K]
       (le_iSup₂_of_le (f := fun γ (_ : γ ∈ phiTwoB4RootSet) => rootSubgroup .F4 K γ)
         (-CFSG.ComponentClassification.CatLeafProof.b4Root)
         (neg_mem_phiTwoB4RootSet b4Root_mem_phiTwoB4RootSet) le_rfl) hmem
-  · exact CFSG.RankThree.PartOne.SEITZ7.torusElt_mem_rootSpan'
+  · exact HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan
       (single_mem_phiTwoB4RootSet _ (by decide))
       (neg_single_mem_phiTwoB4RootSet _ (by decide)) _
-  · exact CFSG.RankThree.PartOne.SEITZ7.torusElt_mem_rootSpan'
+  · exact HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan
       (single_mem_phiTwoB4RootSet _ (by decide))
       (neg_single_mem_phiTwoB4RootSet _ (by decide)) _
 
@@ -189,7 +188,7 @@ theorem phiTwoB4Subgroup_eq_rootSpan
   by_cases hj : j = CFSG.ComponentClassification.CatLeafProof.f4Node 3
   · subst hj
     exact torusElt_three_mem_rootSpan (c _)
-  · exact CFSG.RankThree.PartOne.SEITZ7.torusElt_mem_rootSpan'
+  · exact HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan
       (single_mem_phiTwoB4RootSet j hj)
       (neg_single_mem_phiTwoB4RootSet j hj) _
 

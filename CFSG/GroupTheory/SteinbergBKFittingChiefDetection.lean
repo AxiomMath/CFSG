@@ -62,12 +62,12 @@ theorem solvable_fitting_chief_factor_detection [Finite G] (hG : Group.IsSolvabl
   have hDF : D ≤ F := by
     have hFD : fittingSubgroupOf D ≤ F :=
       le_fittingSubgroupOf_of_normal_nilpotent ((fittingSubgroupOf_le D).trans hDK)
-        (fittingSubgroupOf_normal D hDn) (fittingSubgroupOf_isNilpotent D)
+        (fittingSubgroupOf_normal D hDn) (OddStandard.HigherRank.YamadaG23.litFit_nilpotent D)
     have hle := normal_le_fittingSubgroupOf_of_centralizes_restricted_chiefFactors D hDn
       fun cf hcf g hg => (mem_centralizerOfChiefFactor (H := ⊤)).mpr
         ⟨Subgroup.mem_top g, ((hmemD g).mp hg).2 cf (hcf.trans hFD)⟩
     have heq : fittingSubgroupOf D = D := le_antisymm (fittingSubgroupOf_le D) hle
-    have hnil : Group.IsNilpotent D := heq ▸ fittingSubgroupOf_isNilpotent D
+    have hnil : Group.IsNilpotent D := heq ▸ OddStandard.HigherRank.YamadaG23.litFit_nilpotent D
     exact le_fittingSubgroupOf_of_normal_nilpotent hDK hDn hnil
   refine ⟨D, ?_, hDn, hDF, fun hempty => ?_⟩
   · ext g

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G10FourGL
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,21 +23,6 @@ noncomputable def slEquivGL (n : ℕ) :
       refine ⟨⟨(A : Matrix (Fin n) (Fin n) (ZMod 2)), hdet⟩, ?_⟩
       apply Units.ext
       rfl⟩
-
-theorem center_SL_eq_bot {n : ℕ} (hn : 1 ≤ n) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr1 : r = 1 := by
-    rw [Fintype.card_fin] at hr
-    rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) r with h | h
-    · rw [h, zero_pow (by omega)] at hr
-      exact absurd hr zero_ne_one
-    · exact h
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hA, hr1]
-  simp
 
 @[expose] def conjAut {W W' : Type} [AddCommMonoid W] [Module (ZMod 2) W] [AddCommMonoid W']
     [Module (ZMod 2) W'] (e : W ≃ₗ[ZMod 2] W') : (W ≃ₗ[ZMod 2] W) ≃* (W' ≃ₗ[ZMod 2] W') where
@@ -90,17 +76,10 @@ noncomputable abbrev zmod2Module (hV : ∀ v : V, v * v = 1) :
     rw [two_nsmul]
     exact hV (Additive.toMul x)
 
-theorem card_eq_pow_finrank [Finite V] [Module (ZMod 2) (Additive V)] :
-    Nat.card V = 2 ^ finrank (ZMod 2) (Additive V) := by
-  have : Module.Finite (ZMod 2) (Additive V) := Module.Finite.of_finite
-  have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive V)
-  rw [Nat.card_zmod] at h
-  exact h
-
 theorem isSimpleGroup_mulAut [Finite V] (hV : ∀ v : V, v * v = 1) (h8 : 8 ≤ Nat.card V) :
     IsSimpleGroup (MulAut V) := by
   let _ := zmod2Module hV
-  have hcard := card_eq_pow_finrank (V := V)
+  have hcard := card_eq_pow_finrank_fag (V := V)
   have h3 : 3 ≤ finrank (ZMod 2) (Additive V) := by
     by_contra h
     have h4 : 2 ^ finrank (ZMod 2) (Additive V) ≤ 2 ^ 2 :=
@@ -112,7 +91,7 @@ theorem isSimpleGroup_mulAut [Finite V] (hV : ∀ v : V, v * v = 1) (h8 : 8 ≤ 
 theorem card_mulAut [Finite V] (hV : ∀ v : V, v * v = 1) {n : ℕ} (hn : Nat.card V = 2 ^ n) :
     Nat.card (MulAut V) = ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
   let _ := zmod2Module hV
-  have hcard := card_eq_pow_finrank (V := V)
+  have hcard := card_eq_pow_finrank_fag (V := V)
   have hn' : finrank (ZMod 2) (Additive V) = n :=
     Nat.pow_right_injective le_rfl (hcard.symm.trans hn)
   rw [Nat.card_congr linEquiv.toEquiv, card_linearEquiv, hn']
@@ -214,7 +193,7 @@ theorem eq_top_of_transv [Finite V] (hV : ∀ v : V, v * v = 1) (H : Subgroup (M
         intro h1
         rw [h1, Subgroup.index_top] at hA
         exact absurd hA (by norm_num)
-      obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hA1)
+      obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hA1)
       have : Additive.ofMul v ∈ (⊤ : Submodule (ZMod 2) (Additive V)) := Submodule.mem_top
       rw [h0, Submodule.mem_bot] at this
       exact hv (by rw [show v = 1 from Additive.ofMul.injective this]; exact A.one_mem)
@@ -249,7 +228,7 @@ theorem eq_top_of_transv [Finite V] (hV : ∀ v : V, v * v = 1) (H : Subgroup (M
       intro h1
       rw [h1, Subgroup.index_top] at hA
       exact absurd hA (by norm_num)
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hA1)
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hA1)
     apply hv
     have h1 : α₀ (Additive.ofMul v) = 0 :=
       LinearMap.congr_fun h0 ⟨Additive.ofMul v, Submodule.mem_top⟩

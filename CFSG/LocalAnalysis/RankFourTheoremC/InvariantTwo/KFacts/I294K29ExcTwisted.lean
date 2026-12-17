@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcFive
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27TwistedE6Order
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,11 +20,6 @@ section Arith
 
 variable {p q : ℕ}
 
-theorem sq_sub_one_eq (q : ℕ) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  rcases q with _ | q
-  · simp
-  · simp only [Nat.add_sub_cancel]; ring_nf; omega
-
 theorem not_dvd_sub_one_of_dvd_add_one (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q + 1) :
     ¬ p ∣ q - 1 := by
   intro h1
@@ -34,14 +31,14 @@ theorem not_dvd_sub_one_of_dvd_add_one (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p �
 
 theorem factorization_sq_sub_one (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 < q) (hpq : p ∣ q + 1) :
     (q ^ 2 - 1).factorization p = (q + 1).factorization p := by
-  rw [sq_sub_one_eq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+  rw [lv_sq_sub_one, Nat.factorization_mul (by omega) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_sub_one_of_dvd_add_one hp hp2 hpq), add_zero]
 
 theorem factorization_pow_two_mul_sub_one (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 < q)
     (hpq : p ∣ q + 1) {k : ℕ} (hk : k ≠ 0) :
     (q ^ (2 * k) - 1).factorization p = (q + 1).factorization p + k.factorization p := by
   have hq2 : 1 < q ^ 2 := by nlinarith
-  have hpq2 : p ∣ q ^ 2 - 1 := by rw [sq_sub_one_eq]; exact Dvd.dvd.mul_right hpq _
+  have hpq2 : p ∣ q ^ 2 - 1 := by rw [lv_sq_sub_one]; exact Dvd.dvd.mul_right hpq _
   rw [pow_mul, factorization_pow_sub_one hp hp2 hq2 hpq2 hk,
     factorization_sq_sub_one hp hp2 hq hpq]
 
@@ -52,7 +49,7 @@ theorem factorization_pow_add_one_of_dvd_add_one (hp : p.Prime) (hp2 : p ≠ 2) 
   have h := factorization_pow_two_mul_sub_one hp hp2 hq hpq hn0
   have hqn : 1 ≤ q ^ n := Nat.one_le_pow _ _ (by omega)
   have hsplit : q ^ (2 * n) - 1 = (q ^ n - 1) * (q ^ n + 1) := by
-    rw [mul_comm 2 n, pow_mul, sq_sub_one_eq, mul_comm]
+    rw [mul_comm 2 n, pow_mul, lv_sq_sub_one, mul_comm]
   have hdvd : p ∣ q ^ n + 1 := by
     have := Odd.nat_add_dvd_pow_add_pow q 1 hn
     rw [one_pow] at this
@@ -67,7 +64,7 @@ theorem factorization_pow_add_one_of_dvd_add_one (hp : p.Prime) (hp2 : p ≠ 2) 
     have : q ^ n = 1 := by omega
     have : q = 1 := (Nat.pow_eq_one.1 this).resolve_right hn0
     omega
-  rw [hsplit, Nat.factorization_mul hq1 (by omega), Finsupp.add_apply,
+  rw [hsplit, Nat.factorization_mul hq1 (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, zero_add] at h
   exact h
 
@@ -100,7 +97,7 @@ theorem factorization_five_numTwistedE6 (hq : 1 < q) (hpq : 5 ∣ q + 1) :
     rw [show (q + 1) - q = 1 by omega] at h1
     norm_num at h1
   have h36 : (q ^ 36).factorization 5 = 0 := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    rw [Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd hnd, mul_zero]
   have ne : ∀ d : ℕ, d ≠ 0 → q ^ d - 1 ≠ 0 := fun d hd h => by
     have : q ^ d ≤ 1 := by omega
@@ -127,7 +124,7 @@ theorem factorization_five_numTwistedE6 (hq : 1 < q) (hpq : 5 ∣ q + 1) :
       simp only [ne_eq, mul_eq_zero, not_or]
       exact ⟨hq0, ne 12 (by norm_num)⟩) (ne' 9),
     Nat.factorization_mul hq0 (ne 12 (by norm_num))]
-  simp only [Finsupp.add_apply, h36, h12, h9, h8, h6, h5, h2, f6, f4, f3, f1, f9, f5]
+  simp only [add_apply, h36, h12, h9, h8, h6, h5, h2, f6, f4, f3, f1, f9, f5]
   ring
 
 end Arith
@@ -163,8 +160,8 @@ theorem factorization_card_adjointGroup_of_dvd {τ : Tag} {K : Type} [Field K] [
   rw [Nat.factorization_eq_zero_of_not_dvd hker, add_zero] at hT
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, hds,
     Nat.factorization_mul (Nat.mul_ne_zero hH0 (pow_ne_zero _ (by omega))) hP0,
-    Nat.factorization_mul hH0 (pow_ne_zero _ (by omega)), Finsupp.add_apply, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    Nat.factorization_mul hH0 (pow_ne_zero _ (by omega)), add_apply, add_apply,
+    Nat.factorization_pow, smul_apply, smul_eq_mul,
     Nat.factorization_eq_zero_of_not_dvd hpq0, mul_zero, add_zero, hT,
     factorization_list_prod _ (fun a ha => by
       obtain ⟨d, hd, rfl⟩ := List.mem_map.1 ha
@@ -190,7 +187,7 @@ theorem rank_twistedE6_five {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K :
   set ι : twistedE6RootGroup K σ →* adjointGroup Tag.E6 K := Subgroup.inclusion hle with hι
   have hιi : Function.Injective ι := Subgroup.inclusion_injective hle
   have hpq' : 5 ∣ Nat.card K - 1 := by
-    rw [hK, sq_sub_one_eq]; exact Dvd.dvd.mul_right hpq _
+    rw [hK, lv_sq_sub_one]; exact Dvd.dvd.mul_right hpq _
   have hker : ¬ 5 ∣ Nat.card (zpowMatrix (G := Kˣ) Tag.E6.cartan).ker :=
     not_dvd_of_dvd_lt card_ker_zpowMatrix_dvd_E6 (by norm_num) (by norm_num)
   have hds : ∀ [Fintype (WeylGroup Tag.E6)] (x : ℕ), ∑ w : WeylGroup Tag.E6,
@@ -199,7 +196,7 @@ theorem rank_twistedE6_five {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K :
     fun x => by
       rw [show (@Finset.univ (WeylGroup Tag.E6) (inferInstance : Fintype (WeylGroup Tag.E6))) =
           @Finset.univ (WeylGroup Tag.E6)
-            CFSG.RankThree.Chevalley.instFintypeWeylGroupE6EWeylLengthPolynomials from
+            CFSG.Timmesfeld.ExceptionalOrders.instFintypeWeylGroupE6ExceptionalWeylData from
         congrArg (fun i : Fintype (WeylGroup Tag.E6) =>
           @Finset.univ (WeylGroup Tag.E6) i) (Subsingleton.elim _ _)]
       exact CFSG.RankThree.Chevalley.sum_length_E6_eq x
@@ -215,7 +212,7 @@ theorem rank_twistedE6_five {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K :
     have h1 : (Nat.card (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) *
         Nat.gcd 3 (q + 1)).factorization 5 =
         (CFSG.SeitzReduction.E6Pilot.numTwistedE6 q).factorization 5 := by rw [hC]
-    rw [Nat.factorization_mul hC0 hg0, Finsupp.add_apply,
+    rw [Nat.factorization_mul hC0 hg0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hg, add_zero,
       factorization_five_numTwistedE6 hq hpq] at h1
     change _ = (Nat.card (graphFixedRootGroup TwistTag.E6 K σ.toRingHom)).factorization 5

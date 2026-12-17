@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate16969
 public import CFSG.GF2Type.Smith1979.GammaU.Transport
+import Certificates.Kernel.GammaU.Orb16963
+import Certificates.Kernel.GammaU.TripleBridge
 
 public section
 
@@ -16,9 +17,9 @@ theorem triple_census
     (hs : ∃ l ∈ Le, ∀ y, l y = linOfRows r y) (ha : vecOf a0 ∈ De)
     (hc : Nat.card (candGrp i Le) = 1152) :
     Viol.Violation (ResPair.n2 i ⊔ candGrp i Le) (compOf i) (compOf i) := by
-  obtain ⟨r0, T, m, te, hB, hP⟩ := Certificates.certificate16969 i hi
+  obtain ⟨r0, T, m, te, hB, hP⟩ := KD.GUBB.tripleFacts i hi
   obtain ⟨h, hh, hrr, hcfg⟩ := hP r hr hrH
-  obtain ⟨G, hG, hR⟩ := census_conj_cfg Certificates.certificate16963
+  obtain ⟨G, hG, hR⟩ := census_conj_cfg KD.GUO.stepAOrbitFacts
     Certificates.certificate16964 (by omega) hB hh hrr hcfg hn H hs ha hc
   rw [hR]
   exact hG

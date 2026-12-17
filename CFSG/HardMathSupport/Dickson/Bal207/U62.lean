@@ -235,7 +235,7 @@ theorem u62S_card : Nat.card U62S = 9196830720 := by
     rw [u62P_card, u62S_card]
     have h : (9196830720 : ℕ) = 3 ^ 6 * 12615680 := by norm_num
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num)

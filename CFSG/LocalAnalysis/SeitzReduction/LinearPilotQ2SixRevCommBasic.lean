@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowSeven
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,24 +46,6 @@ theorem commute_transvection_of_col_row {M : SpecialLinearGroup (Fin n) F} {i j 
       rw [single_mul_apply_same, hrow, Matrix.one_apply_ne (Ne.symm hl), mul_zero]
     · rw [single_mul_apply_of_ne (h := hk)]
 
-theorem eq_one_of_ne_zero_of_natCard_two {K : Type*} [Field K] (hK : Nat.card K = 2) {x : K}
-    (hx : x ≠ 0) : x = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hK, show 2 - 1 = 1 from rfl, pow_one] at h
-
-theorem proj_injective_of_card_two {K : Type*} [Field K] (hK : Nat.card K = 2) :
-    Function.Injective (LinearFlag.proj n K) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  rw [LinearFlag.proj_eq_one_iff, LinearFlag.mem_scalars] at hA
-  obtain ⟨c, -, hc⟩ := hA
-  have hc1 : (c : K) = 1 := eq_one_of_ne_zero_of_natCard_two hK c.ne_zero
-  apply Subtype.ext
-  change (A : Matrix (Fin n) (Fin n) K) = 1
-  rw [hc, hc1, map_one]
-
 theorem eq_transvection_of_commute_row_col {K : Type*} [Field K] (hK : Nat.card K = 2)
     {p q : Fin n} (hpq : p ≠ q) {M : SpecialLinearGroup (Fin n) K}
     (h1 : ∀ m (hm : p ≠ m),
@@ -72,7 +56,7 @@ theorem eq_transvection_of_commute_row_col {K : Type*} [Field K] (hK : Nat.card 
   have e1 := fun m (hm : p ≠ m) => entries_of_commute_transvection hm (h1 m hm)
   have e2 := fun m (hm : m ≠ q) => entries_of_commute_transvection hm (h2 m hm)
   have hpp : (M : Matrix (Fin n) (Fin n) K) p p = 1 := by
-    apply eq_one_of_ne_zero_of_natCard_two hK
+    apply omegaTwo_eq_one_of_ne_zero hK
     intro h0
     have hrow : ∀ l, (M : Matrix (Fin n) (Fin n) K) q l = 0 := by
       intro l
@@ -143,19 +127,6 @@ theorem commute_transvection_of_block_sq (h2 : (2 : F) = 0) {p q : Fin n} (hpq :
 
 end Matrices
 
-theorem commutatorElement_mul_right_mul_right_of_commute {H : Type*} [Group H] {a b w₁ w₂ : H}
-    (h1b : Commute w₁ b) (h2a : Commute w₂ a) (h12 : Commute w₁ w₂) :
-    ⁅a * w₁, b * w₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * w₁ * (b * w₂) * (a * w₁)⁻¹ * (b * w₂)⁻¹
-      = a * (w₁ * b) * w₂ * w₁⁻¹ * a⁻¹ * w₂⁻¹ * b⁻¹ := by group
-    _ = a * (b * w₁) * w₂ * w₁⁻¹ * a⁻¹ * w₂⁻¹ * b⁻¹ := by rw [h1b.eq]
-    _ = a * b * (w₁ * w₂) * w₁⁻¹ * a⁻¹ * w₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (w₂ * w₁) * w₁⁻¹ * a⁻¹ * w₂⁻¹ * b⁻¹ := by rw [h12.eq]
-    _ = a * b * (w₂ * a⁻¹) * w₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w₂) * w₂⁻¹ * b⁻¹ := by rw [h2a.inv_right.eq]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 section Param
 
 variable {G : Type*} [Group G] {L : Subgroup G} {n : ℕ} {K : Type*} [Field K] {F : Type*}
@@ -220,7 +191,7 @@ theorem map_le_map_of_disjoint_roots_of_perfect [Finite G] [Finite F]
     Finset.subset_compl_iff_disjoint_right.2 h1
   refine le_trans (b := centralizerPerfectCore (modelToG e (Xr a b) ⊔ modelToG e (Xr c d))) ?_ ?_
   · refine F4Pilot.le_centralizerPerfectCore (by
-      rw [← map_commutator, commutator_subgroupOf_eq_self (blockSpecialLinear_mono hMN) hperf]) ?_
+      rw [← map_commutator, commutator_subgroupOf_self (blockSpecialLinear_mono hMN) hperf]) ?_
     rw [le_centralizer_iff]
     refine sup_le ?_ ?_
     · rw [← le_centralizer_iff]
@@ -230,7 +201,7 @@ theorem map_le_map_of_disjoint_roots_of_perfect [Finite G] [Finite F]
       refine (modelToG_blockSL_le_map (P a b hab) hcdN).trans ?_
       exact map_le_centralizer_map_of_disjoint _ Finset.disjoint_sdiff
   · exact centralizerPerfectCore_le_map_of_order3_pair (P c d hcd) hab (habN (by simp))
-      (habN (by simp)) le_sup_right (mem_sup_left (symm_mem_modelToG e (hXy a b hab)))
+      (habN (by simp)) le_sup_right (Subgroup.mem_sup_left (symm_mem_modelToG e (hXy a b hab)))
 
 end Param
 

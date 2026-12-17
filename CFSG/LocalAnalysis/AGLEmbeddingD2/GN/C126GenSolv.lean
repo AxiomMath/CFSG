@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenBaum
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,8 +27,8 @@ theorem baumann_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   have hT := h.isSylow
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hKH : twoResidual H ≤ H := twoResidual_le H
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := hT.1.trans hHN
   obtain ⟨g, hgK, hgN, hKI⟩ := exists_twoResidual_le_gen B h hsolv hred hJ
   set E := omegaOneCenterOf (thompsonJ T) with hE
@@ -38,10 +42,10 @@ theorem baumann_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
     simpa [mul_assoc] using this
   have hI₀N : I₀ ≤ Subgroup.normalizer (V : Set G) := hI₀H.trans hHN
   obtain ⟨-, hVα, hEα, -⟩ := alpha_facts hV hVT hTN (not_strong hred hsolv hT hJ)
-  have hαel : IsElemAbelian 2 α := isElemAbelian_omegaOneCenterOf _
+  have hαel : IsElemAbelian 2 α := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   set W := E ⊔ V with hW
   have hWα : W ≤ α := sup_le hEα hVα
-  have hWel : IsElemAbelian 2 W := isElemAbelian_mono hWα hαel
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono hWα hαel
   have hI₀C : I₀ ≤ commCentralizer α V := by
     refine sup_le (fun x hx => ?_) (cjSub_thompsonJ_le_commCentralizer h hred hsolv hJ (hKH hgK))
     refine cjSub_thompsonJ_le_commCentralizer h hred hsolv hJ H.one_mem ?_
@@ -78,8 +82,8 @@ theorem baumann_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   have hX₂ : ∃ x ∈ I₀, cjSub x (cjSub g (thompsonJ T)) ≤ thompsonJ T :=
     ⟨g⁻¹, I₀.inv_mem (hKI hgK), (cjSub_inv_cjSub g _).le⟩
   have hEZ : E ≤ Subgroup.centralizer (thompsonJ T : Set G) :=
-    fun x hx => (omegaOneCenterOf_le_centerOf _ hx).2
-  have hEJ : E ≤ thompsonJ T := fun x hx => (omegaOneCenterOf_le_centerOf _ hx).1
+    fun x hx => (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).2
+  have hEJ : E ≤ thompsonJ T := fun x hx => (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).1
   have hWJ : W ≤ (W ⊓ Subgroup.centralizer (thompsonJ T : Set G)) ⊔ V :=
     sup_le ((le_inf le_sup_left hEZ).trans le_sup_left) le_sup_right
   obtain ⟨hU, hWUV⟩ := W_decomp_two hWel le_sup_right hI₀W hI₀N hKI hd hX₁ hX₂ hWJ
@@ -92,8 +96,8 @@ theorem baumann_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
       Subgroup.centralizer_le (le_sup_left : thompsonJ T ≤ I₀) hu'.2⟩, hWel.2 u hu'.1⟩
   have hVU : V ≤ Subgroup.normalizer
       ((W ⊓ Subgroup.centralizer (twoResidual H : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun a ha b hb =>
-      isElemAbelian_comm hWel ((le_sup_right : V ≤ W) ha) hb.1
+    shift_le_normalizer_of_comm fun a ha b hb =>
+      LocalAnalysis.RankThreeTheoremC.parity_comm hWel ((le_sup_right : V ≤ W) ha) hb.1
   have hEeq : E = (V ⊓ Subgroup.centralizer (thompsonJ T : Set G)) ⊔
       (E ⊓ Subgroup.centralizer (twoResidual H : Set G)) := by
     refine le_antisymm ?_ (sup_le (inf_centralizer_thompsonJ_le hV hVT) inf_le_left)
@@ -128,8 +132,8 @@ theorem isSylowTwoOf_baum_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   have hSH : S ≤ H := hST.trans hT.1
   have hKN : K ≤ Subgroup.normalizer (V : Set G) := hKH.trans hHN
   have hSN : S ≤ Subgroup.normalizer (V : Set G) := hSH.trans hHN
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := hT.1.trans (le_normalizer_twoResidual H)
   have hTS : T ≤ Subgroup.normalizer (S : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
@@ -147,8 +151,8 @@ theorem isSylowTwoOf_baum_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
     inf_le_left.trans (sup_le hKH hSH)
   have hTN' : T ≤ Subgroup.normalizer
       (((K ⊔ S) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf (B2F.le_normalizer_sup hTK hTS)
-      (B2F.le_normalizer_centralizer (hT.1.trans hHN))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (A1a.le_normalizer_sup hTK hTS)
+      (B6.le_normalizer_centralizer (hT.1.trans hHN))
   have hodd := not_two_dvd_relIndex_inf_of_normalizer hT.1 hN_le hT.2.2 hTN'
   have hclaim : T ⊓ ((K ⊔ S) ⊓ Subgroup.centralizer (V : Set G)) =
       S ⊓ Subgroup.centralizer (V : Set G) := by

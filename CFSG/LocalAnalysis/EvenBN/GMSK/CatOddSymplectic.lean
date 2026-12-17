@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthSplit
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveSymplecticLocalComponentPaired
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_4
 
 public noncomputable section
 
@@ -26,31 +33,6 @@ open CFSG.LocalAnalysis.SymplecticFourStandard
 section TwoGroups
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_zpowers_of_mul_self {a : G} (ha : a * a = 1) : IsPGroup 2 (zpowers a) := by
-  have h : orderOf a ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq]; exact ha)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
-
-theorem exists_isPGroup_two_le_of_commute [Finite G] {H : Subgroup G} {a b : G} (haH : a ∈ H)
-    (hbH : b ∈ H) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) (ha1 : a ≠ 1)
-    (hb1 : b ≠ 1) (hne : a ≠ b) :
-    ∃ Q : Subgroup G, Q ≤ H ∧ IsPGroup 2 Q ∧ 3 ≤ Nat.card Q := by
-  refine ⟨zpowers a ⊔ zpowers b, sup_le ((zpowers_le).mpr haH) ((zpowers_le).mpr hbH),
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_mul_self ha)
-      (isPGroup_zpowers_of_mul_self hb) ?_,
-    three_le_card (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers b)) ha1 hb1 hne⟩
-  rw [zpowers_le, mem_normalizer_iff]
-  have hc : ∀ k : ℤ, a * b ^ k * a⁻¹ = b ^ k := fun k => by
-    rw [(Commute.zpow_right hab k).eq, mul_inv_cancel_right]
-  intro x
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, (hc k).symm⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have h1 : a * x * a⁻¹ = a * b ^ k * a⁻¹ := by rw [hc k]; exact hk.symm
-    simpa using h1.symm
 
 end TwoGroups
 
@@ -75,7 +57,7 @@ theorem FixedRootConfigRankOne.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {
     [Field K] (e : P ≃* P') {β : MulAut P} {β' : MulAut P'} (hint : ∀ x, e (β x) = β' (e x))
     (h : FixedRootConfigRankOne β K) : FixedRootConfigRankOne β' K := by
   obtain ⟨S, hSn, hSs, ⟨a, b, hab⟩, ⟨φ⟩, hr⟩ := h
-  have hfix := OddClassSelector.map_fixedSubgroup_of_comm e β β' hint
+  have hfix := CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e β β' hint
   let eF : fixedSubgroup β ≃* fixedSubgroup β' :=
     ((fixedSubgroup β).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hfix)
@@ -88,7 +70,7 @@ theorem FixedRootConfigRankOne.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {
       (fixedSubgroup β').subtype : Subgroup P') : Set P') =
       (fixedSubgroup β ⊓ centralizer ((S.map (fixedSubgroup β).subtype : Subgroup P) :
         Set P)).map e.toMonoidHom := by
-    rw [hmapS, ← map_centralizer_mulEquiv, ← hfix, ← map_inf_eq _ _ _ e.injective]
+    rw [hmapS, ← map_centralizer_of_equiv, ← hfix, ← map_inf_eq _ _ _ e.injective]
   refine ⟨S.map eF.toMonoidHom, hSn.map _ eF.surjective, eS.symm.isSimpleGroup,
     ⟨eS a, eS b, fun h' => hab (eS.injective (by rw [map_mul, map_mul, h']))⟩,
     ⟨eS.symm.trans φ⟩, fun Q hQ hQp => ?_⟩
@@ -181,7 +163,7 @@ theorem exists_lift_rankOne [Finite F] [FiniteDimensional F V] {K : Type*} [Fiel
   · intro hout z hz hφz hzz hnz
     have hQ : zpowers (π z) ≤ fixedSubgroup β ⊓ centralizer (X : Set (projectiveSymplectic B)) :=
       (zpowers_le).mpr (hmem z hz hφz)
-    have h1 := (hr _ hQ (isPGroup_zpowers_of_mul_self (by
+    have h1 := (hr _ hQ (isPGroup_two_zpowers_of_mul_self (by
       rw [← map_mul]; exact (hπZ _).mpr hzz))).2 hout
     rw [zpowers_eq_bot] at h1
     exact hnz ((hπZ _).mp h1)
@@ -332,7 +314,7 @@ theorem exists_unitary_reflection (B : BilinForm F V) (T : V →ₗ[F] V) {ℓ e
   obtain ⟨-, -, hnonsmall⟩ :=
     CatalogueBUnitaryTwo.odd_unitary_all_dimensional_isometry_p_components ℓ e hℓ2 he hE h hsym
       hnd (by omega)
-  have hL' := isComponent_map_of_isComponent Φ hY
+  have hL' := LocalCores.isComponent_map_mulEquiv Φ hY
   obtain ⟨hq, -⟩ := hnonsmall ⟨by omega, fun h' => hq3 (by
     have := congrArg Prod.snd h'
     exact this)⟩
@@ -456,9 +438,9 @@ theorem paired_small_four_false (hB : B.IsAlt) {c : F} (hc : c ^ 2 = -1) (T : V 
   have hbb : ∀ i j, B (b i) (b j) = 0 := fun i j => hisoP _ (hbP i) _ (hbP j)
   have hdd : ∀ i j, B (d i) (d j) = 0 := fun i j => hisoM _ (hdM' i) _ (hdM' j)
   have hdb : ∀ i j, B (d i) (b j) = -(if i = j then 1 else 0) := fun i j => by
-    rw [hdB i (bP j), LinearMap.neg_apply, Basis.coord_apply, Basis.repr_self,
+    rewrite [hdB i (bP j), LinearMap.neg_apply, Basis.coord_apply, Basis.repr_self,
       Finsupp.single_apply]
-    exact congrArg Neg.neg (if_congr eq_comm rfl rfl)
+    exact rfl
   have hbd : ∀ i j, B (b i) (d j) = if i = j then 1 else 0 := fun i j => by
     rw [← hB.neg_eq, hdb j i, neg_neg]
     exact if_congr eq_comm rfl rfl
@@ -742,7 +724,7 @@ theorem linear_case_rankOne_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
             (g : isometryGroup B).val x := fun g x =>
         LinearMap.congr_fun (he' (centralizerSimilitudeEquiv B Agl g)).2 x
       rcases CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-          (isComponent_map_of_isComponent Φ hY₁) with h2' | h1'
+          (LocalCores.isComponent_map_mulEquiv Φ hY₁) with h2' | h1'
       · have h2'' : ∀ x ∈ Y.subgroupOf (symplecticOperatorCentralizer B
             (Agl : Module.End F V)), (Φ x).2 = 1 := fun x hx => h2' _ (mem_map_of_mem _ hx)
         obtain ⟨ρ₁, hρ₁i, hρ₁c, -⟩ := OddClassSelector.restrict_component Φ hY₁ h2''
@@ -796,9 +778,9 @@ theorem linear_case_rankOne_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
             (eigenPlus l (Agl : Module.End F V))) : Module.End F
               (eigenPlus l (Agl : Module.End F V))) (bP j) = c • bP j :=
           Subtype.ext (by rw [hres, hc]; rfl)
-        rw [h3, map_smul, Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply,
-          Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, smul_eq_mul]
-        exact congrArg (c * ·) (if_congr eq_comm rfl rfl)
+        rewrite [h3, map_smul, Basis.repr_self, _root_.smul_apply, Finsupp.single_apply,
+          Matrix.smul_apply, Matrix.one_apply]
+        exact rfl
       obtain ⟨hr2, hF5, hSL⟩ := gl_component_quotient hodd hr Fm hY₁ _ hA₁sc hn hK eQ₁
       subst hr2
       obtain ⟨c, hc⟩ : ∃ c : F, c ^ 2 = -1 := by
@@ -855,7 +837,7 @@ theorem linear_case_rankOne_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
     have hEodd : Odd (Nat.card (scalarSquareField (Agl : Module.End F V))) := by
       rw [hcard]
       exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (Agl : Module.End F V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (Agl : Module.End F V)
     have hscal : ∀ a ∈ A.map eY.symm.toMonoidHom,
@@ -1079,7 +1061,7 @@ theorem odd_symplectic_fixed_root_rankOne_exclusion (K : Type*) [Field K] {n : �
       rw [hK']
       calc 4 = 2 ^ 2 := rfl
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
-  obtain ⟨a, b, hab⟩ := sl2_exists_mul_ne (K := K)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
   let eS : S.subgroupOf (α.toMonoidHom.eqLocus (MonoidHom.id D)) ≃*
       Matrix.SpecialLinearGroup (Fin 2) K := (Subgroup.subgroupOfEquivOfLe hSα).trans φ
   have hnab : ∃ x y : S.subgroupOf (α.toMonoidHom.eqLocus (MonoidHom.id D)), x * y ≠ y * x :=
@@ -1102,13 +1084,9 @@ theorem fixedRootSelector_oddSymplectic :
   exact (odd_symplectic_fixed_root_rankOne_exclusion K hn (by rw [Nat.card_eq_fintype_card, hK])
     α hα S hSα hSn hSK hr p f r hp hmodel).elim
 
-theorem statedClassicalModel_PSp_of_lieModel {D : Type} [Group D] {r p f : ℕ}
-    (h : CFSG.Blueprint.LieModel D .PSp r p f) : StatedClassicalModel D .PSp r p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem fixedRootSelector_oddSymplectic_lieModel :
     FixedRootSelector fun D _ => ∃ r p f : ℕ, p ≠ 2 ∧ CFSG.Blueprint.LieModel D .PSp r p f :=
   fixedRootSelector_oddSymplectic.mono fun _ _ _ _ ⟨r, p, f, hp, h⟩ =>
-    ⟨r, p, f, hp, statedClassicalModel_PSp_of_lieModel h⟩
+    ⟨r, p, f, hp, GH74.Generic.stated_of_lieModel_PSp h⟩
 
 end CFSG.LocalAnalysis.EvenBN.GMSK

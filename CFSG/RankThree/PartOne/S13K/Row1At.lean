@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.N143.JKt1
 public import CFSG.RankThree.PartOne.S13K.BlockAt
 public import CFSG.RankThree.PartOne.KF.R1Final
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,25 +18,11 @@ open CFSG CFSG.Assembly CFSG.RankThree.GroupTheory CFSG.RankThree.PartOne
 open CFSG.RankThree.PartOne.KFOUT3 (SL3 Tor IsZeta diagSL permSL permSL_inv mem_Tor_iff ent ent_ext)
 open scoped commutatorElement
 
-theorem admissible_psl_two {f : ℕ} (hf : 2 ≤ f) : StatedLieAdmissible .PSL 2 2 f := by
-  have h4 : 4 ≤ 2 ^ f := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  refine ⟨Nat.prime_two, by omega, le_refl 2, ?_, ?_⟩
-  · intro h
-    have := congrArg Prod.snd h
-    simp only at this
-    omega
-  · intro h
-    have := congrArg Prod.snd h
-    simp only at this
-    omega
-
 theorem statedModel_of_sl2_equiv {f : ℕ} (hf : 2 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2 ^ f) {X : Type} [Group X]
     (e : Matrix.SpecialLinearGroup (Fin 2) K ≃* X) : StatedClassicalModel X .PSL 2 2 f := by
   obtain ⟨e0⟩ := CFSG.RankThree.PartOne.KFU.nonempty_SL2_mulEquiv_statedProj (F := K)
-  exact ⟨admissible_psl_two hf, K, inferInstance, inferInstance, hK, ⟨e.symm.trans e0⟩⟩
+  exact ⟨StandardType.RCKRP.rckRPb2_admissible_PSL hf, K, inferInstance, inferInstance, hK, ⟨e.symm.trans e0⟩⟩
 
 theorem permSL_swap01_mem_range_blkSL {K : Type} [Field K] [CharP K 2] :
     (permSL (Equiv.swap (0 : Fin 3) 1) : SL3 K) ∈
@@ -86,11 +76,11 @@ theorem jGood_of_row1 (h : Sec12Hyp G p A c L E) (hF : Sec12Facts G p A c L E) (
       quasisimple := hG.quasisimple
       center_pPrime := hG.center_pPrime
       A₀_le := inf_le_right
-      A₀_elem := Planes.isElementaryAbelian_of_le inf_le_left h.A_elem
+      A₀_elem := Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left h.A_elem
       A₀_card := Sec12Three.card_A_inf_L h hG hcL
       A₀_invariant := Sec12Three.invariant_A_inf_L h hG
       F_le := inf_le_right
-      F_elem := Planes.isElementaryAbelian_of_le inf_le_left h.E_elem
+      F_elem := Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left h.E_elem
       A₀_le_F := inf_le_inf_right L h.A_le_E
       F_le_centralizer := fun f hf a ha => by
         have hfE := (Subgroup.mem_inf.1 hf).1
@@ -131,7 +121,7 @@ theorem kfAt_of_cover {K : Type} [Field K] [Finite K] [CharP K 2] {ρ : SL3 K �
   classical
   have hp := h.hyp.prime
   have h5 := Sec12Three.five_le h.hyp
-  have hf3 := three_le_of_dvd_pred h5 hf1 hf
+  have hf3 := three_le_of_dvd h5 hf1 hf
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 2 ^ 3 := by norm_num
@@ -251,7 +241,7 @@ theorem kfAt_of_cover {K : Type} [Field K] [Finite K] [CharP K 2] {ρ : SL3 K �
     intro e he
     have hsup := (node121a_of_hyp G p A c J A h.hyp t₀ ht).1
     rw [hsup] at he
-    obtain ⟨u, hu, w, hw, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk l hl => Sec12Three.mul_comm_of_mem_A h.hyp (Subgroup.map_subtype_le _ hk)
         (Subgroup.map_subtype_le _ hl)) he
     have hw' : w ∈ autMovedInG A t₀ := hw
@@ -294,7 +284,7 @@ theorem kfAt_of_jgood (hGA : CFSG.Open.GriessAllModelsStatement)
     {f : ℕ} (hf : p ∣ 2 ^ f - 1)
     (hm : StatedClassicalModel (↥J ⧸ Subgroup.center ↥J) .PSL 3 2 f) : KFAt p A f t := by
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA h hf hm
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨-, hkf, -⟩ := kfAt_of_cover h hρ hK hm.1.2.1 hf ht htJ
   exact hkf
 

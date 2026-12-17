@@ -26,10 +26,6 @@ private lemma s888V2_even : IsEvenVec s888V2 := by
   unfold IsEvenVec s888V2
   decide +kernel
 
-private lemma s888ZVec_even : IsEvenVec heartZVec := by
-  unfold IsEvenVec heartZVec
-  decide +kernel
-
 private lemma s888V1_first : IsFirstBlockVec s888V1 := by
   unfold IsFirstBlockVec IsEvenVec s888V1
   decide +kernel

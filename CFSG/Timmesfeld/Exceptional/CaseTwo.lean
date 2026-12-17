@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Exceptional.Polar
 public import CFSG.Timmesfeld.Exceptional.Residual
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,21 +17,13 @@ variable {G : Type*} [Group G] {D : Set G}
   ∀ d ∈ D, ∀ y ∈ D, Commute d y → d * y ∈ D →
     ∃ z ∈ D, Commute d z ∧ d * z ∈ D ∧ ¬ Commute y z
 
-theorem mul_sq_comm_of_orderOf_eq_four {d e : G} (hd : d * d = 1) (he : e * e = 1)
-    (h4 : orderOf (d * e) = 4) : (d * e) ^ 2 = (e * d) ^ 2 := by
-  have hinv : (d * e)⁻¹ = e * d := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hd, inv_eq_of_mul_eq_one_right he]
-  have hx4 : (d * e) ^ 4 = 1 := h4 ▸ pow_orderOf_eq_one (d * e)
-  rw [← hinv, inv_pow, eq_inv_iff_mul_eq_one, ← pow_add]
-  exact hx4
-
 theorem NoLevi.orderOf_eq_four (hD : IsRootInvolutionSet D) (hNL : NoLevi D) {d p f : G}
     (hd : d ∈ D) (hp : p ∈ D) (hf : f ∈ D) (hdp : Commute d p) (hdf : Commute d f)
     (hpf : ¬ Commute p f) : orderOf (p * f) = 4 := by
   rcases hD.orderOf_mul hp hf with h2 | h4 | hodd
   · exfalso
     apply hpf
-    rw [commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hp) (hD.mul_self_eq_one hf), ← h2]
+    rw [commute_iff_sq_eq_one (hD.mul_self_eq_one hp) (hD.mul_self_eq_one hf), ← h2]
     exact pow_orderOf_eq_one _
   · exact h4
   · exact absurd hdf (hNL p hp f hf hpf hodd d hd hdp)
@@ -209,7 +202,7 @@ theorem noPolar_of_noLevi [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d�
       rw [← h, hD.mul_self_eq_one hd] at hdzD
       exact hD.ne_one hdzD rfl
     have hzc' : z * (p * z) ^ 2 = p * z * p := by
-      rw [mul_sq_comm_of_orderOf_eq_four hp2 hz2 h4, pow_two]
+      rw [mul_sq_eq_mul_sq_comm hp2 hz2 h4, pow_two]
       simp only [← mul_assoc, hz2, one_mul]
     have hpzp : p * z * p ∈ D := by simpa [hD.inv_eq hp] using hconjD p z hz
     refine hPl d hd z hz ((p * z) ^ 2) hcD hdz hdc hzc hdz' hcd (fun h => hpz ?_) ?_ hdzD

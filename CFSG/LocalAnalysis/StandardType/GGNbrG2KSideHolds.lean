@@ -26,11 +26,6 @@ private theorem ggNbrG2K_ggLAut_trans {G : Type} [Group G] (K : Subgroup G) {R S
   ext s
   simp [ggLAut, MulAut.congr_apply]
 
-private theorem ggNbrG2K_congr_conj {R S : Type} [Group R] [Group S] (e : R ≃* S) (r : R) :
-    MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 private theorem ggNbrG2K_labelAll {lab : LargeEvenLabel} (ht : lab.tag = .G2) {P : LargeEvenRawCont}
     (hP : ∀ (F : Type) [Field F] [Finite F], Nat.card F = 2 ^ lab.n →
       P (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 F false))
@@ -57,7 +52,7 @@ theorem ggNbrG2KSide_holds
       hI
     refine ggNbrG2KSide_core hLB hP hcfg hnb hN hxK hKperf hF h6
       (θ.trans (TableBExc.recipeEquiv Tag.G2 F)) ⟨TableBExc.recipeEquiv Tag.G2 F r, ?_⟩ hcard
-    exact ((ggNbrG2K_congr_conj (TableBExc.recipeEquiv Tag.G2 F) r).symm.trans
+    exact ((congr_conj' (TableBExc.recipeEquiv Tag.G2 F) r).symm.trans
       (congrArg (MulAut.congr (TableBExc.recipeEquiv Tag.G2 F)) hr)).trans
       (ggNbrG2K_ggLAut_trans K θ (TableBExc.recipeEquiv Tag.G2 F) ⟨x, hxK⟩).symm
   · intro Q hQ

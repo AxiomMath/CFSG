@@ -98,3 +98,35 @@ theorem polar_actK (g : spinGroup (quadOdd 3 F)) (x y : W7 K) :
 end Act
 
 end CFSG.ClassicalInvolution.PhanB3.S
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.A0
+open scoped MatrixGroups
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K]
+
+public theorem emb_smul (c : F) (a : W7 F) : emb (K := K) (c • a) = algebraMap F K c • emb a := by
+  funext s
+  simp [emb]
+
+end CFSG.ClassicalInvolution.PhanB3.S.A0
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.A0
+open scoped MatrixGroups
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K]
+
+public theorem emb_sub (a b : W7 F) : emb (K := K) (a - b) = emb a - emb b := by
+  funext s
+  simp [emb]
+
+end CFSG.ClassicalInvolution.PhanB3.S.A0
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.A0
+open scoped MatrixGroups
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K]
+
+public theorem emb_add (a b : W7 F) : emb (K := K) (a + b) = emb a + emb b := by
+  funext s
+  simp [emb]
+
+end CFSG.ClassicalInvolution.PhanB3.S.A0

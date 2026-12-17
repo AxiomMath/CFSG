@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitBasis
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -31,7 +32,7 @@ variable {K : Type*} [Field K]
     have h := congrArg (fun v => ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v)
       (hxg i)
     simp only [Matrix.mulVec_smul] at h
-    rw [inv_mulVec_mulVec] at h
+    rw [RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec] at h
     have h' := congrArg (fun v => (x i)⁻¹ • v) h
     simp only [smul_smul, inv_mul_cancel₀ (hx0 i), one_smul] at h'
     exact h'.symm

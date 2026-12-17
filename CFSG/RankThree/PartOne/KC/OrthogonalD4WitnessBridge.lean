@@ -27,7 +27,7 @@ theorem map_matrixScalars_eq_scalars (hd : 0 < d) :
     have h : matrixLinearIso (GeneralLinearGroup.scalar (Fin d) c) = x := by
       rw [hc, MulEquiv.apply_symm_apply]
     rw [← h]
-    exact matrixLinearEquiv_scalar c v
+    exact ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv c v
   · rintro ⟨c, hc⟩
     have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
     have hc0 : c ≠ 0 := by
@@ -41,7 +41,7 @@ theorem map_matrixScalars_eq_scalars (hd : 0 < d) :
     have h : matrixLinearIso (GeneralLinearGroup.scalar (Fin d) (Units.mk0 c hc0)) = x := by
       refine LinearEquiv.ext fun v => ?_
       change matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) (Units.mk0 c hc0)) v = x v
-      rw [matrixLinearEquiv_scalar, hc]
+      rw [ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv, hc]
       rfl
     rw [← h, MulEquiv.symm_apply_apply]
 
@@ -81,26 +81,6 @@ end Bridge
 section MulAut
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem mulAut_conj_conj (β : MulAut G) (y : G) :
-    β * MulAut.conj y * β⁻¹ = MulAut.conj (β y) := by
-  refine MulEquiv.ext fun z => ?_
-  change β (y * β⁻¹ z * y⁻¹) = β y * z * (β y)⁻¹
-  rw [map_mul, map_mul, map_inv]
-  congr 3
-  simp
-
-theorem conj_injective_of_trivial_center (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g g' e
-  have hc : g'⁻¹ * g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun x => by
-    have h1 := congrArg (fun α : MulAut G => α x) e
-    simp only [MulAut.conj_apply] at h1
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = g'⁻¹ * g * x := by group
-  rw [h, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
 
 end MulAut
 
@@ -175,7 +155,7 @@ theorem isComponent_map_iff {T' : Type*} [Group T'] (e : T ≃* T') (D : Subgrou
   · exact CFSG.LocalCores.isComponent_map_mulEquiv ψ
   · intro h
     have := CFSG.LocalCores.isComponent_map_mulEquiv ψ.symm h
-    rwa [CFSG.LocalCores.map_map_symm] at this
+    rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
 
 end Layer
 

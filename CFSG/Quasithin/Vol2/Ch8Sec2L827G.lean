@@ -10,6 +10,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.Quasithin.Vol2.Ch8Sec2D3Inputs
 public import CFSG.Quasithin.Vol2.Ch8Sec2HLU
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828E
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -120,7 +121,7 @@ theorem step827_of
     have := (hyp.fsu.sylow.1 : IsPGroup 2 ↥T).isNilpotent
     infer_instance
   have hXTs : Group.IsSolvable ↥(X ⊔ T) :=
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hTX hXs hTs
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTX hXs hTs
   have hH's : Group.IsSolvable ↥H' :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hH'XT)
       (Subgroup.inclusion_injective hH'XT)
@@ -142,7 +143,7 @@ theorem step827_of
     intro x w
     show (((eW.symm (conjAct (ch82U (fsuV T I) h) (Subgroup.inclusion hKN x) (eW w)) :
       ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I)))) : ↥(fsuV T I)) : G) = _
-    rw [heWs, CFSG.QuasithinUnique.Setup.coe_conjAct_apply, heW]
+    rw [heWs, F95gens_conjAct_apply, heW]
     rfl
   have hXY : autSub (autOn (ch82LU L (ch82U (fsuV T I) h)) (fsuV T I))
       (fixV (autOn (ch82A (fsuV T I) h) (fsuV T I))) ≤ ψ.range := by
@@ -152,7 +153,7 @@ theorem step827_of
     have hbLU : (b : G) ∈ ch82LU L (ch82U (fsuV T I) h) := Subgroup.mem_subgroupOf.mp hb
     refine ⟨⟨b, hLUK hbLU⟩, ?_⟩
     ext w
-    rw [hψ, resHom_apply, ← hgb, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [hψ, resHom_apply, ← hgb, F95gens_conjAct_apply]
   have hW2 : ∀ w : ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I))), w ^ 2 = 1 := by
     intro w
     apply Subtype.ext

@@ -45,13 +45,7 @@ theorem epsSq_ok : ∀ k : Fin 5, ∀ i, epsFun (epsT k.castSucc k.succ) i = swa
 theorem sign_ok : ∀ k : Fin 5, Perm.sign (epsT k.castSucc k.succ) = -1 := by
   decide +kernel
 
-theorem supp3 : (epsT 0 1 * epsT 1 2).support.card = 6 := by
-  decide +kernel
-
-theorem central6 : ∀ τ : Perm (Fin 6), τ * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * τ →
-    τ * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * τ →
-    τ * (swap 2 3 * swap 3 4) = (swap 2 3 * swap 3 4) * τ →
-    τ * (swap 3 4 * swap 4 5) = (swap 3 4 * swap 4 5) * τ → τ = 1 := by
+theorem supp3 : (epsT 0 1 * epsT 1 2).supportFinset.card = 6 := by
   decide +kernel
 
 theorem clsTrue : L.all (fun p => !decide (p.1 * p.2.1 = 1) ||
@@ -59,7 +53,7 @@ theorem clsTrue : L.all (fun p => !decide (p.1 * p.2.1 = 1) ||
   decide +kernel
 
 theorem invTypes : L.all (fun p => !decide (p.1 * p.1 = 1) || decide (p.1 = 1) || p.2.2 ||
-    decide (p.1.support.card = 2) || decide (p.2.1.support.card = 2)) = true := by
+    decide (p.1.supportFinset.card = 2) || decide (p.2.1.supportFinset.card = 2)) = true := by
   decide +kernel
 
 example : ¬ ∀ i, epsFun (swap 0 1) i = epsT 0 2 i := by decide +kernel
@@ -68,7 +62,7 @@ example : ¬ ∀ i, epsFun (epsT 0 1) i = swap 0 2 i := by decide +kernel
 
 example : Perm.sign (epsT 0 1 * epsT 1 2) ≠ -1 := by decide +kernel
 
-example : (epsT 0 1 * epsT 0 1).support.card ≠ 6 := by decide +kernel
+example : (epsT 0 1 * epsT 0 1).supportFinset.card ≠ 6 := by decide +kernel
 
 example : ¬ ∀ τ : Perm (Fin 6), τ * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * τ →
     τ * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * τ → τ = 1 :=
@@ -79,7 +73,7 @@ example : L.all (fun p => !decide (p.1 * p.2.1 = 1) ||
   decide +kernel
 
 example : L.all (fun p => !decide (p.1 * p.1 = 1) || decide (p.1 = 1) || p.2.2 ||
-    decide (p.1.support.card = 2)) = false := by
+    decide (p.1.supportFinset.card = 2)) = false := by
   decide +kernel
 
 end CFSG.KD.LQT.Six4099

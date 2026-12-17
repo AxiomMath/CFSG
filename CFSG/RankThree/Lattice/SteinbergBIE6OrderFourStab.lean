@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.E6.LargePrimeStabilizers
 public import CFSG.RankThree.Lattice.SteinbergBIRoots
+import CFSG.Init.Prelude
 
 public noncomputable section
 
@@ -158,7 +159,7 @@ theorem e6F4_S27_closed : ∀ l ∈ e6F4S27, ∀ i : Fin Tag.E6.rank,
 
 theorem e6F4_S27_mem (g : WeylGroup Tag.E6) : List.ofFn (g • e6F4X1) ∈ e6F4S27 := by
   obtain ⟨ω, rfl⟩ := (coxeterSystem Tag.E6).wordProd_surjective g
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   induction ω with
   | nil => decide +kernel
   | cons i ω ih =>
@@ -182,10 +183,6 @@ theorem e6F4_S27_mem (g : WeylGroup Tag.E6) : List.ofFn (g • e6F4X1) ∈ e6F4S
 theorem e6F4SearchOK_eq : e6F4SearchOK = true := by
   decide +kernel
 
-theorem bor_of_not {c r : Bool} (h : (!c || r) = true) (hc : c = true) : r = true := by
-  rw [hc] at h
-  simpa using h
-
 theorem e6F4_search {a₀ a₁ a₂ a₃ a₄ a₅ : List ℤ} (h₀ : a₀ ∈ Tag.E6.artifactRoots)
     (h₁ : a₁ ∈ Tag.E6.artifactRoots) (h₂ : a₂ ∈ Tag.E6.artifactRoots)
     (h₃ : a₃ ∈ Tag.E6.artifactRoots) (h₄ : a₄ ∈ Tag.E6.artifactRoots)
@@ -200,12 +197,12 @@ theorem e6F4_search {a₀ a₁ a₂ a₃ a₄ a₅ : List ℤ} (h₀ : a₀ ∈ 
     [a₀, a₁, a₂, a₃, a₄, a₅] ∈ e6F4Tuples := by
   have h := e6F4SearchOK_eq
   rw [e6F4SearchOK] at h
-  have g₀ := bor_of_not (List.all_eq_true.1 h a₀ h₀) (by simp [c₀])
-  have g₁ := bor_of_not (List.all_eq_true.1 g₀ a₁ h₁) (by simp [c₁])
-  have g₂ := bor_of_not (List.all_eq_true.1 g₁ a₂ h₂) (by simp [c₂])
-  have g₃ := bor_of_not (List.all_eq_true.1 g₂ a₃ h₃) (by simp [c₃])
-  have g₄ := bor_of_not (List.all_eq_true.1 g₃ a₄ h₄) (by simp [c₄])
-  have g₅ := bor_of_not (List.all_eq_true.1 g₄ a₅ h₅) (by simp [c₅, c₆])
+  have g₀ := imp_of_or (List.all_eq_true.1 h a₀ h₀) (by simp [c₀])
+  have g₁ := imp_of_or (List.all_eq_true.1 g₀ a₁ h₁) (by simp [c₁])
+  have g₂ := imp_of_or (List.all_eq_true.1 g₁ a₂ h₂) (by simp [c₂])
+  have g₃ := imp_of_or (List.all_eq_true.1 g₂ a₃ h₃) (by simp [c₃])
+  have g₄ := imp_of_or (List.all_eq_true.1 g₃ a₄ h₄) (by simp [c₄])
+  have g₅ := imp_of_or (List.all_eq_true.1 g₄ a₅ h₅) (by simp [c₅, c₆])
   simpa using g₅
 
 @[expose] def gTuple (g : WeylGroup Tag.E6) : List (List ℤ) :=
@@ -217,11 +214,11 @@ theorem e6F4_search {a₀ a₁ a₂ a₃ a₄ a₅ : List ℤ} (h₀ : a₀ ∈ 
 
 theorem gTuple_wordProd (ω : List (Fin 6)) :
     gTuple ((coxeterSystem Tag.E6).wordProd (e6Word ω)) = wordTuple ω := by
-  simp only [gTuple, wordTuple, wordProd_smul]
+  simp only [gTuple, wordTuple, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem gTuple_injective : Function.Injective gTuple := by
   intro g h hgh
-  refine eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   have := congrArg (fun L : List (List ℤ) => L.getD j []) hgh
   simp only [gTuple, List.getD_eq_getElem _ _ (by simp : (j : ℕ) < (List.ofFn
     fun i : Fin Tag.E6.rank => List.ofFn (g • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))).length),

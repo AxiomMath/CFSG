@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.SteinbergR3EOrdinaryECrossPrimeParts
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import CFSG.RankThree.Chevalley.CubicMonomialElementaryNine
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public noncomputable section
 
@@ -24,13 +28,13 @@ theorem e8P4_ordProj {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h
     have := (ZMod.natCast_eq_zero_iff (q * q + 1) p).2 hpf
     simpa using this
   have h2 : (2 : ZMod p) ≠ 0 := by
-    have := CTE6.natCast_ne_zero_of_lt (p := p) (c := 2) (by norm_num) (by omega)
+    have := natCast_zmod_ne_zero (p := p) (c := 2) (by norm_num) (by omega)
     simpa using this
   have h3 : (3 : ZMod p) ≠ 0 := by
-    have := CTE6.natCast_ne_zero_of_lt (p := p) (c := 3) (by norm_num) (by omega)
+    have := natCast_zmod_ne_zero (p := p) (c := 3) (by norm_num) (by omega)
     simpa using this
   have h5 : (5 : ZMod p) ≠ 0 := by
-    have := CTE6.natCast_ne_zero_of_lt (p := p) (c := 5) (by norm_num) (by omega)
+    have := natCast_zmod_ne_zero (p := p) (c := 5) (by norm_num) (by omega)
     simpa using this
   have hx4 : (q : ZMod p) ^ 4 = 1 := by
     linear_combination ((q : ZMod p) * (q : ZMod p) - 1) * hx
@@ -77,7 +81,7 @@ theorem e8P4_ordProj {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h
   have hnd : ∀ y : ℤ, (y : ZMod p) ≠ 0 → ¬ (p : ℤ) ∣ y := fun y hy hd =>
     hy ((ZMod.intCast_zmod_eq_zero_iff_dvd y p).2 hd)
   have hqne : ∀ d : ℕ, ¬ 4 ∣ d → ordProj[p] (q ^ d - 1) = 1 := fun d hd =>
-    CTE6.ordProj_eq_one_of_not_dvd (fun h => hd ((CTE6.dvd_pow_sub_one_iff (by omega) hord).1 h))
+    ordProj_eq_one (fun h => hd ((LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf (by omega) hord).1 h))
   have key8 : ordProj[p] (q ^ 8 - 1) = ordProj[p] (q * q + 1) :=
     CTE6.ordProj_eq_of_int_factor hn₀ (hN 8 (by norm_num))
       (R := ((q : ℤ) * (q : ℤ) - 1) * ((q : ℤ) ^ 4 + 1))

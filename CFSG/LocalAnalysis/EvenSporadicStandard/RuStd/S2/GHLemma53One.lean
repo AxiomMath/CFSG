@@ -44,25 +44,12 @@ theorem eq_one_of_forall_commute_of_centralizer_equiv_prod_M10
     simpa [c, SolomonRed.zz] using h
   exact htc (Subgroup.mem_center_iff.2 fun g => by rw [← hxt_eq]; exact hx g)
 
-private theorem fusionZStar_eq_bot_of_forall_commute {Y : Type} [Group Y]
-    (hO : fusionOddCore Y = ⊥) (hZ : ∀ y : Y, (∀ g : Y, g * y = y * g) → y = 1) :
-    fusionZStar Y = ⊥ := by
-  refine eq_bot_iff.2 fun y hy => ?_
-  rw [mem_bot]
-  refine hZ y fun g => ?_
-  have h1 : QuotientGroup.mk' (fusionOddCore Y) y ∈ center (Y ⧸ fusionOddCore Y) := hy
-  rw [mem_center_iff] at h1
-  have h2 := h1 (QuotientGroup.mk' (fusionOddCore Y) g)
-  rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-    QuotientGroup.eq, hO, mem_bot, inv_mul_eq_one] at h2
-  exact h2
-
 omit [Finite X] in
 theorem fusionZStar_eq_bot_of_centralizer_equiv_prod_M10
     (hO : CFSG.oddCore X = ⊥) (ht : orderOf t = 2) (htc : t ∉ center X)
     (e : ↥(centralizer ({t} : Set X)) ≃* (Multiplicative (ZMod 2) × M10)) :
     fusionZStar X = ⊥ := by
-  refine fusionZStar_eq_bot_of_forall_commute (Y := X) ?_ ?_
+  refine M24Std.GenX.fusionZStar_eq_bot_of (Y := X) ?_ ?_
   · exact hO
   · intro y hy
     exact eq_one_of_forall_commute_of_centralizer_equiv_prod_M10 ht htc e hy

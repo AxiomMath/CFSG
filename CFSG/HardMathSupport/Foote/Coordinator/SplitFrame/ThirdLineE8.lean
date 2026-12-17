@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E8FiveData
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.ThirdLineF4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -127,11 +128,11 @@ theorem exists_offLine_nonsolvable_E8_aux (K : Type) [Field K] [Finite K] {ℓ f
   let χ : (Fin Tag.E8.rank → ℤ) → (E →* Lˣ) := fun α =>
     { toFun := fun x => rootChar (β x) α
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α
-      map_mul' := fun x y => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun x y => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hχ : ∀ α (x : E), χ α x = rootChar (β x) α := fun _ _ => rfl
   have hχp : ∀ α (x : E), χ α x ^ p = 1 := fun α x => CTTorus.rootChar_pow_eq_one (hβp x) α
   have hker : ∀ α, ∃ x : E, x ≠ 1 ∧ χ α x = 1 := fun α =>
-    exists_ne_one_ker_of_card_sq hp hEc (χ α) (hχp α)
+    exists_ne_one_ker hp hEc (χ α) (hχp α)
   have hpow : ∀ (g x : E), x ≠ 1 → x ∈ Subgroup.zpowers g → ∀ α, χ α x = 1 → χ α g = 1 := by
     intro g x hx1 hxg α hα
     obtain ⟨k, rfl⟩ := hxg
@@ -231,7 +232,7 @@ theorem exists_offLine_nonsolvable_E8_aux (K : Type) [Field K] [Finite K] {ℓ f
       (commutator ↥(Subgroup.centralizer ({e} : Set (adjointGroup .E8 K)))) ψ hψinj
     exact Group.isSolvable_of_surjective (f := e2.toMonoidHom) e2.surjective
   rw [hmap] at hs2
-  exact not_isSolvable_of_isQuasisimple' hPq hs2
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hPq hs2
 
 theorem exists_offLine_nonsolvable_E8 (K : Type) [Field K] [Finite K] {ℓ f : ℕ}
     [Fact ℓ.Prime] [CharP K ℓ] (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) {p : ℕ} (hp : p.Prime)

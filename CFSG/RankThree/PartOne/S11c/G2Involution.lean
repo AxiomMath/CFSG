@@ -74,15 +74,11 @@ theorem ker_g2Mul_central {α β : Fin Tag.G2.rank → ℤ} (h : G2SignPair α �
   · rw [hB]
     exact (g2_pair_commute h A D).symm.inv_right
 
-theorem rootChar_mul' {τ : Tag} (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 theorem g2_torus_sq {α β : Fin Tag.G2.rank → ℤ} (h : G2SignPair α β) {x : ModGL .G2 K}
     (hx : x ∈ torusGroup .G2 K) : x ^ 2 ∈ (g2Mul h K).range := by
   obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
   have hl : rootChar (l * l) α = rootChar l α ^ 2 := by
-    rw [rootChar_mul', sq]
+    rw [LieType.SeitzGeneration.ExcHigh.rootChar_mul_apply, sq]
   obtain ⟨c₁, c₂, hc⟩ := g2_pair_rootDiagUnit h (l * l) (rootChar l α) hl
   refine ⟨(HSL c₁, HSL c₂), ?_⟩
   rw [g2Mul_apply, ← hc, sq, ← rootDiagUnit_mul]

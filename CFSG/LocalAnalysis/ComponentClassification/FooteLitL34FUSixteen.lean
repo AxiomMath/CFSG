@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUFrame
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUType
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Real
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,27 +15,6 @@ open CFSG.ComponentClassification.GrSLit.L34Facts.Real
 open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34 CFSG.CosetTable
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isPGroup_of_isSylowTwoIn {P K : Subgroup X} (hP : IsSylowTwoIn P K) : IsPGroup 2 P := by
-  obtain ⟨hPK, Q, hQ⟩ := hP
-  have h := (Q.isPGroup).map K.subtype
-  rwa [hQ, subgroupOf_map_subtype, inf_eq_left.mpr hPK] at h
-
-theorem exists_sylowTwoIn_normalized {K T : Subgroup X} (hT : IsPGroup 2 T)
-    (hTK : T ≤ normalizer (K : Set X)) :
-    ∃ P : Subgroup X, IsSylowTwoIn P K ∧ T ≤ normalizer (P : Set X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hMN : K ⊔ T ≤ normalizer (K : Set X) := sup_le le_normalizer hTK
-  obtain ⟨U, hU⟩ := (hT.comap_subtype (K := K ⊔ T)).exists_le_sylow
-  have hUM : ABGLocalTools.IsSylowOf 2 ((U : Subgroup ↥(K ⊔ T)).map (K ⊔ T).subtype) (K ⊔ T) :=
-    ⟨U, rfl⟩
-  have hTU : T ≤ (U : Subgroup ↥(K ⊔ T)).map (K ⊔ T).subtype := fun t ht =>
-    ⟨⟨t, (le_sup_right : T ≤ K ⊔ T) ht⟩, hU (mem_comap.mpr ht), rfl⟩
-  have hP := hUM.inf_of_le_normalizer (le_sup_left : K ≤ K ⊔ T) hMN
-  obtain ⟨S', hS'⟩ := hP.exists_sylow_eq_subgroupOf
-  refine ⟨_ ⊓ K, ⟨inf_le_right, S', hS'⟩, fun t ht => ?_⟩
-  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer (hTU ht), hTK ht⟩
 
 omit [Finite X] in
 theorem mem_of_isSylowTwoIn_of_central {P K : Subgroup X} (hP : IsSylowTwoIn P K) {b : X}
@@ -55,22 +35,6 @@ theorem mem_of_isSylowTwoIn_of_central {P K : Subgroup X} (hP : IsSylowTwoIn P K
   have hmem : b' ∈ (Q : Subgroup ↥K) := hle (mem_zpowers b')
   rw [hQ, mem_subgroupOf] at hmem
   exact hmem
-
-omit [Finite X] in
-theorem isPGroup_sup_zpowers {u w : X} (hu : u * u = 1) (hw : w * w = 1) (huw : u * w = w * u) :
-    IsPGroup 2 ↥(zpowers u ⊔ zpowers w) := by
-  have hp : ∀ z : X, z * z = 1 → IsPGroup 2 (zpowers z) := by
-    intro z hz
-    rintro ⟨x, hx⟩
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
-    refine ⟨1, Subtype.ext ?_⟩
-    rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one, ← zpow_natCast, ← zpow_mul,
-      mul_comm, zpow_mul, zpow_natCast, sq, hz, one_zpow]
-  refine IsPGroup.to_sup_of_normal_left' (hp u hu) (hp w hw) ?_
-  rw [zpowers_le]
-  refine Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx => ?_)
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
-  exact (Commute.zpow_left huw m).eq
 
 section Frame
 
@@ -215,14 +179,14 @@ theorem exists_order_sixteen
   have hvN : v ∈ normalizer (K : Set X) := hv.1
   have hyN : y ∈ normalizer (K : Set X) := hy.1
   have hy2 : y * y = 1 := hy.2.1
-  have hT2 : IsPGroup 2 ↥(zpowers v ⊔ zpowers y) := isPGroup_sup_zpowers hv.2.1 hy2 hvy
+  have hT2 : IsPGroup 2 ↥(zpowers v ⊔ zpowers y) := isPGroup_two_zpowers_sup hv.2.1 hy2 hvy
   have hTK : zpowers v ⊔ zpowers y ≤ normalizer (K : Set X) :=
     sup_le (zpowers_le.mpr hvN) (zpowers_le.mpr hyN)
   obtain ⟨P, hP, hTP⟩ := exists_sylowTwoIn_normalized hT2 hTK
   have hPK : P ≤ K := hP.1
-  have hP2 : IsPGroup 2 P := isPGroup_of_isSylowTwoIn hP
-  have hvP : v ∈ normalizer (P : Set X) := hTP (mem_sup_left (mem_zpowers v))
-  have hyP : y ∈ normalizer (P : Set X) := hTP (mem_sup_right (mem_zpowers y))
+  have hP2 : IsPGroup 2 P := GrS5.IsSylowTwoIn.isPGroup hP
+  have hvP : v ∈ normalizer (P : Set X) := hTP (Subgroup.mem_sup_left (mem_zpowers v))
+  have hyP : y ∈ normalizer (P : Set X) := hTP (Subgroup.mem_sup_right (mem_zpowers y))
   have hbcen : ∀ k ∈ K, k * b = b * k := fun k hk => mem_centralizer_singleton_iff.mp (hKb hk)
   have hbP : b ∈ P := mem_of_isSylowTwoIn_of_central hP hbK hbcen hb2
   obtain ⟨q, l, hQS, hvq, hT0, hvl, hzz, hinj⟩ := exists_field_frame16 hK hL34 hvN hv h16 hP hvP
@@ -237,8 +201,8 @@ theorem exists_order_sixteen
   have h8 : (p * (y⁻¹ * p * y)) ^ 4 = b := eq_of_jq_eq hPK hP2 h4P hbP (h4.trans hb.symm)
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
   refine ⟨P ⊔ (zpowers v ⊔ zpowers y), IsPGroup.to_sup_of_normal_left' hP2 hT2 hTP, ?_,
-    mem_sup_right (mem_sup_left (mem_zpowers v)), mem_sup_right (mem_sup_right (mem_zpowers y)),
-    p * y, mul_mem (mem_sup_left hpP) (mem_sup_right (mem_sup_right (mem_zpowers y))), ?_, ?_⟩
+    Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers v)), Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers y)),
+    p * y, mul_mem (Subgroup.mem_sup_left hpP) (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers y))), ?_, ?_⟩
   · refine sup_le (hPK.trans hKb) (sup_le ?_ ?_)
     · rw [zpowers_le]
       exact mem_centralizer_singleton_iff.mpr hvb

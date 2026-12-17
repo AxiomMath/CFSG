@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightLeviOTwo
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidual
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIOrthogonal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -100,7 +103,7 @@ theorem exists_conj_eq_mul_longRoot_twoSided_plus_four_of_oneSided (hset : Seitz
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
   have hLt : L ≤ centralizer ({t} : Set G) :=
-    SeitzQ2.le_centralizer_singleton_of_mem_centralizer htC
+    le_centralizer_of_mem_centralizer htC
   have hOut := isSolvable_outer_of_mulEquiv_plus (by norm_num) hf hK e
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   have hzt : (z : G) * t = t * z := mem_centralizer_singleton_iff.1 (hLt z.2)
@@ -203,7 +206,7 @@ theorem exists_conj_eq_mul_longRoot_twoSided_plus_four_of_oneSided (hset : Seitz
     refine mem_inf.2 ⟨?_, ?_⟩
     · rw [mem_centralizer_iff]
       intro l hl
-      have h1 := hact _ (EPilot.conj_mem_conjugate hl g)
+      have h1 := hact _ (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hl g)
       calc l * (g * ((w : G)⁻¹ * t) * g⁻¹) =
             g * ((w : G)⁻¹ * (w * (g⁻¹ * l * g) * (w : G)⁻¹) * t) * g⁻¹ := by group
         _ = g * ((w : G)⁻¹ * (t * (g⁻¹ * l * g) * t⁻¹) * t) * g⁻¹ := by rw [h1]
@@ -220,7 +223,7 @@ theorem exists_conj_eq_mul_longRoot_twoSided_plus_four_of_oneSided (hset : Seitz
         _ = g * ((t' * (w : G)⁻¹) * t) * g⁻¹ := by rw [hwt'']
         _ = t * (g * ((w : G)⁻¹ * t) * g⁻¹) := by rw [ht']; group
   rw [hKt] at hm
-  rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hm with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hm with h1 | h1
   ·
     exfalso
     have htw : t = w := by
@@ -232,10 +235,10 @@ theorem exists_conj_eq_mul_longRoot_twoSided_plus_four_of_oneSided (hset : Seitz
         _ = w := by rw [h3, mul_one]
     have hgtL : g * t * g⁻¹ ∈ L := by
       rw [htw]
-      exact LinearPilot.mem_conjugate_iff_mul_mul_inv_mem.1 hwL'
+      exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hwL'
     have hle : U.map (MulAut.conj g).toMonoidHom ≤ L := by
       rintro _ ⟨u, hu, rfl⟩
-      exact LinearPilot.mem_conjugate_iff_mul_mul_inv_mem.1 (hUL' hu)
+      exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hUL' hu)
     set V : Sylow 2 L := Sylow.ofCard ((U.map (MulAut.conj g).toMonoidHom).subgroupOf L) (by
       rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv,
         card_map_of_injective (MulAut.conj g).injective, hcardU, hU₀card, hcardL]) with hV

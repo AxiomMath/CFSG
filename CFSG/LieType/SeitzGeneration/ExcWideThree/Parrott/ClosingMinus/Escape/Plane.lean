@@ -6,6 +6,9 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddBClose
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddBClass
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddGType
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +40,7 @@ theorem closure_fixUnion_eq_top_minus (hT : TwoLineGen) (hN : OuterToralForm) {�
   classical
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf K hK σ hσ
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   have : Finite (C0 σ) := by
     have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
     exact Finite.of_injective (fun x : C0 σ => (x : ModGL TwistTag.D4.tag K)) Subtype.val_injective
@@ -49,7 +52,7 @@ theorem closure_fixUnion_eq_top_minus (hT : TwoLineGen) (hN : OuterToralForm) {�
   have hβ1 : β ≠ 1 := fun h => hβout (h ▸ one_mem _)
   have hβcx : β * MulAut.conj x = MulAut.conj x * β := elemAb_comm hE _ hβE _ hcx
   have hβx : β x = x := by
-    have h2 := aut_conj_conj β x
+    have h2 := Fischer.mul_conj_mul_inv β x
     apply hinj
     rw [← h2, hβcx, mul_inv_cancel_right]
   by_cases hc : ∃ γ : MulAut (C0 σ), TriOddIsGLine σ γ ∧ ∀ α ∈ E, α * γ = γ * α
@@ -77,13 +80,13 @@ theorem closure_fixUnion_eq_top_minus (hT : TwoLineGen) (hN : OuterToralForm) {�
       simpa [ht] using this
     have hgβ : β (g : C0 σ) = g := g.2
     have hcg : β * MulAut.conj (g : C0 σ) = MulAut.conj (g : C0 σ) * β := by
-      have h2 := aut_conj_conj β (g : C0 σ)
+      have h2 := Fischer.mul_conj_mul_inv β (g : C0 σ)
       rw [hgβ] at h2
       exact mul_inv_eq_iff_eq_mul.1 h2
     have htβ : β t = t := by
       rw [ht, map_mul, map_mul, map_inv, hgβ, hsβ]
     have hct : β * MulAut.conj t = MulAut.conj t * β := by
-      have h2 := aut_conj_conj β t
+      have h2 := Fischer.mul_conj_mul_inv β t
       rw [htβ] at h2
       exact mul_inv_eq_iff_eq_mul.1 h2
     have hctx : MulAut.conj t * MulAut.conj x = MulAut.conj x * MulAut.conj t := by
@@ -147,7 +150,7 @@ theorem triOddXNoG_of_inputs (hT : TwoLineGen) (hN : OuterToralForm) : TriOddXNo
       (Nat.Prime.dvd_of_dvd_pow Nat.prime_three (Nat.dvd_of_mod_eq_zero hq))).symm)
   · obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
       odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf K hK σ hσ
-    have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+    have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
     obtain ⟨β, hβE, hβout⟩ : ∃ β ∈ E, β ∉ innerAut (C0 σ) := by
       by_contra hcon
       push Not at hcon
@@ -157,7 +160,7 @@ theorem triOddXNoG_of_inputs (hT : TwoLineGen) (hN : OuterToralForm) : TriOddXNo
     have hβord : orderOf β = 3 := orderOf_eq_prime hβ3 hβ1
     have hβx : β x = x := by
       have h1 := elemAb_comm hE _ hβE _ hcx
-      have h2 := aut_conj_conj β x
+      have h2 := Fischer.mul_conj_mul_inv β x
       apply hinj
       rw [← h2, h1, mul_inv_cancel_right]
     have hNA := (triOdd_d4OuterThree ℓ f hℓ hℓ2 hℓ3 hf K hK σ hσ β hβord hβout).1

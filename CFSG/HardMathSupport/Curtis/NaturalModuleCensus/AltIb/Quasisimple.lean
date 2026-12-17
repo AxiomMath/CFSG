@@ -21,7 +21,7 @@ theorem exists_hom_alternating_of_hom_prod {X : Type*} [Group X] {p : ℕ}
     (hf : f.ker ≤ Subgroup.center X) :
     ∃ φ : X →* alternatingGroup (Fin p), φ.ker ≤ Subgroup.center X := by
   set g₁ := (MonoidHom.fst _ _).comp f
-  rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX g₁.ker with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX g₁.ker with h | h
   · exact ⟨g₁, h⟩
   · refine ⟨(MonoidHom.snd _ _).comp f, fun x hx => hf ?_⟩
     have h1 : (f x).1 = 1 := by
@@ -43,7 +43,7 @@ theorem mem_center_of_mul_mem_normal {G : Type*} [Group G] {N : Subgroup G} [N.N
     (hg : ∀ a' ∈ A, a' * g = g * a') (hag : a * g ∈ N) :
     (⟨a, ha⟩ : ↥A) ∈ Subgroup.center ↥A := by
   have hNc : N.comap A.subtype ≤ Subgroup.center ↥A := by
-    rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hA
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hA
       (N.comap A.subtype) with h | h
     · exact h
     · exact absurd (fun x hx => (show (⟨x, hx⟩ : ↥A) ∈ N.comap A.subtype from h ▸ trivial))
@@ -64,7 +64,7 @@ theorem mem_center_of_mul_mem_normal {G : Type*} [Group G] {N : Subgroup G} [N.N
         _ = (w : G) * a * (w : G)⁻¹ * a⁻¹ := by group
     rwa [h2] at h1
   have hperf : Group.IsPerfect ↥A := ⟨hA.1⟩
-  have hc := ComponentClassification.Quasisimple.center_comap_of_central_kernel
+  have hc := comap_center_eq_center
     (QuotientGroup.mk' (Subgroup.center ↥A)) (QuotientGroup.mk'_surjective _)
     (by rw [QuotientGroup.ker_mk'])
   rw [← hc, Subgroup.mem_comap, Subgroup.mem_center_iff]
@@ -136,7 +136,7 @@ theorem exists_hom_alternating_of_le_normal {Y : Type*} [Group Y] [Finite Y] {p 
     (hf : p.Coprime (Nat.card ↥(f.ker ⊓ N))) :
     ∃ φ : ↥X →* alternatingGroup (Fin p), φ.ker ≤ Subgroup.center ↥X := by
   set f' := f.comp (Subgroup.inclusion hXV)
-  rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX f'.ker with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX f'.ker with h | h
   · exact exists_hom_alternating_of_hom_prod hX f' h
   · exfalso
     have hle : X.subgroupOf V ≤ f.ker ⊓ N := by
@@ -179,10 +179,10 @@ theorem exists_hom_alternating_of_commuting {Y : Type*} [Group Y] [Finite Y] {p 
   have hX₁V : X₁ ≤ V := le_sup_left
   have hX₂V : X₂ ≤ V := le_sup_right
   have hAq : CFSG.Open.IsQuasisimple ↥(X₁.subgroupOf V) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hX₁V) hq₁
   have hBq : CFSG.Open.IsQuasisimple ↥(X₂.subgroupOf V) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hX₂V) hq₂
   have hcardA : Nat.card (X₁.subgroupOf V) = Nat.card X₁ :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX₁V).toEquiv

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.RouteCDefs
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

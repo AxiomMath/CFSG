@@ -37,13 +37,13 @@ theorem fkTri_exists : ∃ ρ : MulAut Spin₈, FKTri ρ := by
   exact CFSG.ClassicalInvolution.ModelFacts.TG3.exists_triality3 ⟨Nat.prime_three, le_rfl, le_rfl⟩
 
 theorem FKTri.apply_z0 {ρ : MulAut Spin₈} (h : FKTri ρ) : ρ (z0 𝔽₃) = z2 𝔽₃ :=
-  triality_z0 CFSG.ClassicalInvolution.ModelFacts.TG3.two_ne_zero_three ρ h
+  triality_z0 two_ne_zero_gf3 ρ h
 
 theorem FKTri.apply_z2 {ρ : MulAut Spin₈} (h : FKTri ρ) : ρ (z2 𝔽₃) = z3 𝔽₃ :=
-  triality_z2 CFSG.ClassicalInvolution.ModelFacts.TG3.two_ne_zero_three ρ h
+  triality_z2 two_ne_zero_gf3 ρ h
 
 theorem FKTri.apply_z3 {ρ : MulAut Spin₈} (h : FKTri ρ) : ρ (z3 𝔽₃) = z0 𝔽₃ :=
-  triality_z3 CFSG.ClassicalInvolution.ModelFacts.TG3.two_ne_zero_three ρ h
+  triality_z3 two_ne_zero_gf3 ρ h
 
 theorem FKTri.map_node_zero {ρ : MulAut Spin₈} (h : FKTri ρ) :
     (fkNode 0).map ρ.toMonoidHom = fkNode 2 :=

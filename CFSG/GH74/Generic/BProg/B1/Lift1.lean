@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.Vocab
 public import CFSG.GH74.Generic.BProg.B1.Lift0
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G]
 
 theorem centralizer_closure_pair_le_left (x y : G) :
     centralizer ((closure ({x, y} : Set G) : Subgroup G) : Set G) ≤ centralizer ({x} : Set G) := by
-  rw [centralizer_closure_pair]
+  rw [centralizer_closure_pair_eq_inf]
   exact inf_le_left
 
 @[expose] noncomputable def projRes {x : G} {Y : Subgroup G} (h : Y ≤ centralizer ({x} : Set G)) :
@@ -63,12 +65,12 @@ theorem liftAt_pre_eq {x y : G} (Lb : Subgroup (CentralizerBar x)) :
   constructor
   · rintro ⟨⟨c, hcLb, rfl⟩, hgy⟩
     have hgY : (c : G) ∈ centralizer ((closure ({x, y} : Set G) : Subgroup G) : Set G) := by
-      rw [centralizer_closure_pair]
+      rw [centralizer_closure_pair_eq_inf]
       exact Subgroup.mem_inf.2 ⟨c.2, hgy⟩
     exact ⟨⟨(c : G), hgY⟩, hcLb, rfl⟩
   · rintro ⟨⟨g, hgY⟩, hz, rfl⟩
     have hgY' := hgY
-    rw [centralizer_closure_pair] at hgY'
+    rw [centralizer_closure_pair_eq_inf] at hgY'
     exact ⟨⟨⟨g, (Subgroup.mem_inf.1 hgY').1⟩, hz, rfl⟩, (Subgroup.mem_inf.1 hgY').2⟩
 
 end Restrict
@@ -106,7 +108,7 @@ theorem imgBar_centralizer_closure_pair {x y : G} (hxy : x * y = y * x) (hy : or
     have hou : orderOf u = 2 := by rw [hu, Subgroup.orderOf_mk]; exact hy
     obtain ⟨g, hgc, hg⟩ := centralizer_quotient_of_pGroup (pPrimeCore 2 ↥C)
       (Nat.coprime_two_left.1 pPrimeCore_coprime_card) (A := zpowers u)
-      (isPGroup_two_zpowers_of_orderOf hou) (c := c) (by
+      (isPGroup_zpowers_of_orderOf_two hou) (c := c) (by
         intro a ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         have hcomm : Commute c (bar x y) := (Subgroup.mem_centralizer_singleton_iff.1 hc)
@@ -116,7 +118,7 @@ theorem imgBar_centralizer_closure_pair {x y : G} (hxy : x * y = y * x) (hy : or
         rw [← hbar]
         exact this.symm)
     refine mem_imgBar.2 ⟨g, ?_, hgc⟩
-    rw [centralizer_closure_pair]
+    rw [centralizer_closure_pair_eq_inf]
     refine Subgroup.mem_inf.2 ⟨g.2, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hg u (Subgroup.mem_zpowers u)).symm

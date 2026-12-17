@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YRU33
 public import CFSG.LargeExtraspecial.AS35TMain
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -67,7 +68,7 @@ theorem conjL_ne_one_YS (hS : S.SixHyp) (hst : S.Asc512Standing) (hnd : InspNond
     intro l
     exact Subtype.ext (commute_of_conjL_eq_one hst h1 l).symm
   rw [hc, mem_bot] at hcen
-  exact (isTypeA_of_mem_DbarAsc_YL hS hd).2.1
+  exact (AS35V.isTypeA_of_mem_DbarAsc hS hd).2.1
     (congrArg (fun x : S.LbarAsc => ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) hcen)
 
 theorem conjL_inj_pbar_YS (hS : S.SixHyp) (hst : S.Asc512Standing)

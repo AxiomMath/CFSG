@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Y2LCore
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Y2LInst
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Y2LLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,7 +14,7 @@ open scoped Pointwise
 
 theorem y2l_two_part_10752 : 2 ^ (10752 : ℕ).factorization 2 = 512 := by
   rw [show (10752 : ℕ) = 2 ^ 9 * 21 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21)]
   norm_num
@@ -23,15 +24,6 @@ theorem y2l_lift_comp {G H : Type} [Group G] [Group H] (f : G →* H) (x : Fin 5
   have h : FreeGroup.lift (fun i => f (x i)) = f.comp (FreeGroup.lift x) :=
     FreeGroup.ext_hom _ _ fun i => by simp only [FreeGroup.lift_apply_of, MonoidHom.comp_apply]
   rw [h, MonoidHom.comp_apply]
-
-theorem y2l_map_conj {X : Type} [Group X] (M : Subgroup X) [hM : M.Normal] (g : X) :
-    M.map (MulAut.conj g).toMonoidHom = M := by
-  refine le_antisymm (Subgroup.map_le_iff_le_comap.mpr fun m hm => ?_) fun m hm => ?_
-  · rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact hM.conj_mem m hm g
-  · refine ⟨g⁻¹ * m * g, by simpa using hM.conj_mem m hm g⁻¹, ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem y2l_sylow_transport {X : Type} [Group X] [Finite X]
     (hX : 2 ^ (Nat.card X).factorization 2 = 512) {M : Subgroup X} [M.Normal] {e : Bool}

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dTitsBase
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenSU
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -61,18 +62,6 @@ theorem solvOver_of_model_psu {Y : Type} [Group Y] [Finite Y] {n f : ℕ} (hf : 
   exact solvOver_of_borelQuotient (borelQuotient_su hcard (by omega) ζ hζ e)
     (fun i => rankOne_not_solvable_su hcard hf hn i) hU
 
-theorem p_eq_two_of_card_four {Q : TauCeti.PrimePower} (hQ4 : Q.card = 4) :
-    Q.p = 2 ∧ Q.exponent = 2 := by
-  have hpe : Q.p ^ Q.exponent = 4 := by rw [← TauCeti.PrimePower.card_def, hQ4]
-  have hp2 : Q.p = 2 := by
-    have hdvd : Q.p ∣ 2 ^ 2 := by
-      rw [show (2 : ℕ) ^ 2 = Q.p ^ Q.exponent by rw [hpe]; norm_num]
-      exact dvd_pow_self _ Q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq Q.prime_p Nat.prime_two).1 (Q.prime_p.dvd_of_dvd_pow hdvd)
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at hpe
-  exact Nat.pow_right_injective (le_refl 2) (by rw [hpe]; norm_num : 2 ^ Q.exponent = 2 ^ 2)
-
 theorem solvOver_of_typeTwistedA3 {S : Type} [Group S] [Finite S] {Q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA 3 Q).Valid) (hQ : Q.p = 2) (hQ2 : Q.card ≠ 2)
     (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 3 Q, hv⟩) {U : Subgroup S}
@@ -85,7 +74,7 @@ theorem solvOver_of_typeTwistedA4 {S : Type} [Group S] [Finite S] {Q : TauCeti.P
     (hv : (TauCeti.LieTypeIndex.twistedA 4 Q).Valid) (hQ4 : Q.card = 4)
     (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 4 Q, hv⟩) {U : Subgroup S}
     (hU : IsSylowTwoOf U ⊤) : NQCat.SolvOver S U := by
-  obtain ⟨hp2, he2⟩ := p_eq_two_of_card_four hQ4
+  obtain ⟨hp2, he2⟩ := primePower_card_four hQ4
   have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 4 Q hv e
   rw [hp2, he2] at hm
   exact solvOver_of_model_psu le_rfl hm hU

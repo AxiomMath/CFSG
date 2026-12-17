@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S97RQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.LargeExtraspecial.S9
 
 open Subgroup Module CFSG.LargeExtraspecial.S4 CFSG.CGT.Timmesfeld75
 open CFSG.Open (IsElemAbelian)
-
-theorem map_conj_eq_of_forall_conj {H : Type*} [Group H] [Finite H] {N : Subgroup H} {x : H}
-    (h : ∀ n ∈ N, x * n * x⁻¹ ∈ N) : N.map (MulAut.conj x).toMonoidHom = N :=
-  Subgroup.eq_of_le_of_card_ge (by rintro _ ⟨n, hn, rfl⟩; exact h n hn)
-    (card_map_of_injective (MulAut.conj x).injective).ge
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G} {k : S.M} {O : Subgroup S.O}
 
@@ -66,7 +62,7 @@ theorem Tj97_weaklyClosed (Hj : Hyp4 S j) (Cj : Cons311 S j) (y : Q97 S g k)
       have hmem : ((⟨_, hwX⟩ : X97 S g k) : Q97 S g k) ∈
           conjSubgroup (x : Q97 S g k) (Tj97 S g k j) := by
         rw [X.mk_mem_conj_Tj97_iff hj]
-        exact ⟨l, mem_sup_left hl, rfl⟩
+        exact ⟨l, Subgroup.mem_sup_left hl, rfl⟩
       have h2 := hle hmem
       exact X.mem_normalizer_of_mk hj (w := ⟨_, hwX⟩) h2
     have hLx := map_conj_eq_of_le_normalizer Hj Cj X97_le_Mbar hj X.le X.normal X.isPGroup
@@ -83,7 +79,7 @@ end Hyp97
 theorem Tj97_isElemAbelian {j : G} (Hj : Hyp4 S j) : IsElemAbelian 2 (Tj97 S g k j) := by
   have hL : IsElemAbelian 2 ((S.Lbar j).subgroupOf (X97 S g k)) := by
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
-    · exact Lbar_comm S Hj.conj_mem (mem_subgroupOf.mp a.2) (mem_subgroupOf.mp b.2)
+    · exact Setting.Lbar_comm S Hj.conj_mem (mem_subgroupOf.mp a.2) (mem_subgroupOf.mp b.2)
     · refine Subtype.ext ?_
       rw [Subgroup.coe_pow, pow_two]
       exact mul_self_of_mem_Lbar S Hj.conj_mem (mem_subgroupOf.mp hx)

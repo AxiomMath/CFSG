@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveRoot
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneRestSeven
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -15,14 +17,6 @@ open scoped commutatorElement
 section PerE
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem ggCentralizer_le_normalizer_zpowers (r : G) :
-    Subgroup.centralizer ({r} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers r : Set G) := by
-  intro g hg
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact hg
 
 omit [Finite G] in
 theorem ggLe_centralizer_zpowers {Q : Subgroup G} {r : G}
@@ -85,19 +79,19 @@ theorem ggLe_pCoreOf_two_of_perE (hG : IsCharTwoType G) {p : ℕ} [Fact p.Prime]
     · exact absurd h (hex e he he1 Qe hQQe)
     · exact ⟨(Subgroup.mem_inf.mp hb).1, fun a ha =>
         h (Subgroup.commutator_mem_commutator (hQQe ha) hb)⟩
-  have hP2 : IsPGroup 2 ↥P := ggIsPGroup_pCoreOf_two _
+  have hP2 : IsPGroup 2 ↥P := Quasithin.H13.I1277.pcore_isPGroup _
   have hPp : ¬ p ∣ Nat.card P := by
     obtain ⟨k, hk⟩ := hP2.exists_card_eq
     rw [hk]
     intro h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
       ((Fact.out : p.Prime).dvd_of_dvd_pow h))
-  have hDP : D ≤ Subgroup.normalizer (P : Set G) := fun d hd => mem_normalizer_pCoreOf (hDr hd)
+  have hDP : D ≤ Subgroup.normalizer (P : Set G) := fun d hd => ggMem_normalizer_pCoreOf (hDr hd)
   have hPS := ggLe_of_coprime_generation hD hDc hPp hDP hcomm
   have hr2 : IsPGroup 2 ↥(Subgroup.zpowers r) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr, pow_one])
   exact le_pCoreOf_of_stability (ggCentralizer_le_normalizer_zpowers r) hr2
-    (hG _ (ggIsTwoLocal_centralizer_of_orderOf_two hr)) hQr
+    (hG _ (LocalAnalysis.GLTheoremA.Timm.isTwoLocal_centralizer hr)) hQr
     (fun a ha b hb => (hPS hb).2 a ha) (ggLe_centralizer_zpowers hQr)
 
 end PerE

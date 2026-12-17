@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Orders
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Center
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.Glauberman281.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -40,19 +44,19 @@ theorem case1_core_of_Y {p k : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {M R T Y U : S
     disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard
       (by rw [hTcard]; exact Nat.Coprime.pow_left k hRcop))
   have hxN : x ∈ normalizer ((T ⊔ R : Subgroup G) : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_sup T R ⟨case1_mem_normalizer_of_comm hxcT, hRn hxM⟩
+    Subgroup.inf_normalizer_le_normalizer_sup T R ⟨normalizer_of_commute hxcT, hRn hxM⟩
   obtain ⟨c, hcR, hcU, hYB', hVN⟩ :=
     exists_conj_normalizes_inf hVp hRcop (hVM.trans hRn) hUV (hYM.trans hRn) hUY hYB
   set Y' : Subgroup G := Y.map (MulAut.conj c).toMonoidHom with hY'
   have hcM : c ∈ M := hRM hcR
-  have hY'M : Y' ≤ M := map_conj_le_of_mem hcM hYM
+  have hY'M : Y' ≤ M := covtwob_map_conj_le hcM hYM
   have hY'2 : IsPGroup 2 Y' := hY2.map _
   have hUY' : U ≤ normalizer (Y' : Set G) := fun u hu =>
     mem_normalizer_map_conj_of_commute (hcU u hu) (hUY hu)
   have hxY' : x ∈ normalizer (Y' : Set G) := hUY' hxU
   have hcN : c ∈ normalizer ((T ⊔ R : Subgroup G) : Set G) :=
     Subgroup.le_normalizer (Subgroup.mem_sup_right hcR)
-  have hY'N : Y' ≤ normalizer ((T ⊔ R : Subgroup G) : Set G) := map_conj_le_of_mem hcN hYn
+  have hY'N : Y' ≤ normalizer ((T ⊔ R : Subgroup G) : Set G) := covtwob_map_conj_le hcN hYn
   have hKn' : Y' ⊔ zpowers x ≤ normalizer ((T ⊔ R : Subgroup G) : Set G) :=
     sup_le hY'N (zpowers_le.2 hxN)
   obtain ⟨hVsyl, hYsyl, hidx⟩ := case1_orders_gen hp2 hTn hRcop hKn' hTcard hxp hx1 hxT hxcT
@@ -76,12 +80,12 @@ theorem case1_core_of_Y {p k : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {M R T Y U : S
     exists_permutable_conj_sylow hp2 hsolv hYsylL hVsylL hUL (hVp.to_le hUV) hUY'
   set S : Subgroup G := (T ⊔ zpowers x).map (MulAut.conj l).toMonoidHom with hS
   have hlM : l ∈ M := hH₁M (Subgroup.mem_inf.1 hlL).1
-  have hSM : S ≤ M := map_conj_le_of_mem hlM hVM
+  have hSM : S ≤ M := covtwob_map_conj_le hlM hVM
   have hSp : IsPGroup p S := hVp.map _
   have hexpV := pow_eq_one_of_mem_sup_zpowers hTexp hxp hxcT
   have hexp : ∀ s ∈ S, s ^ p = 1 := by
     intro s hs
-    have h1 := hexpV (l⁻¹ * s * l) (mem_map_conj_iff.1 hs)
+    have h1 := hexpV (l⁻¹ * s * l) (mem_conj_map.1 hs)
     have h2 : (l⁻¹ * s * l) ^ p = l⁻¹ * s ^ p * l := by
       simpa using conj_pow (a := l⁻¹) (b := s) (i := p)
     rw [h2] at h1
@@ -90,11 +94,11 @@ theorem case1_core_of_Y {p k : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {M R T Y U : S
   have hUc : ∀ u ∈ U, ∀ s ∈ S, u * s = s * u := by
     intro u hu s hs
     have huM : u ∈ M := hVM (hUV hu)
-    have hw : l⁻¹ * u * l ∈ T ⊔ zpowers x := mem_map_conj_iff.1 (hUS hu)
+    have hw : l⁻¹ * u * l ∈ T ⊔ zpowers x := mem_conj_map.1 (hUS hu)
     have hlN : l ∈ normalizer ((T ⊔ R : Subgroup G) : Set G) := hH₁N (Subgroup.mem_inf.1 hlL).1
     have hcomm := conj_commutes_of_mem_normalizer hTn (hRn hlM) (hRn huM) hlN hTR hxcT
       (hUcT u hu) (hUcx u hu) hw
-    have hv : l⁻¹ * s * l ∈ T ⊔ zpowers x := mem_map_conj_iff.1 hs
+    have hv : l⁻¹ * s * l ∈ T ⊔ zpowers x := mem_conj_map.1 hs
     have h := hcomm _ hv
     calc u * s = l * ((l⁻¹ * u * l) * (l⁻¹ * s * l)) * l⁻¹ := by group
       _ = l * ((l⁻¹ * s * l) * (l⁻¹ * u * l)) * l⁻¹ := by rw [h]
@@ -117,7 +121,7 @@ theorem case1_core_of_Y {p k : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {M R T Y U : S
     have hxS : l * x * l⁻¹ ∈ S := ⟨x, Subgroup.mem_sup_right (Subgroup.mem_zpowers x), rfl⟩
     have hxTl : l * x * l⁻¹ ∈ T.map (MulAut.conj l).toMonoidHom := hTUeq ▸ h hxS
     apply hxT
-    have := mem_map_conj_iff.1 hxTl
+    have := mem_conj_map.1 hxTl
     have e : l⁻¹ * (l * x * l⁻¹) * l = x := by group
     rwa [e] at this
   have hO2Y' : pCoreOf 2 M ≤ Y' ⊓ R :=
@@ -134,7 +138,7 @@ theorem case1_core_of_Y {p k : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {M R T Y U : S
   have hY'1 : Y' ≠ ⊥ := by
     intro h
     exact hM2 (le_bot_iff.1 (hO2Y.trans h.le))
-  exact normalizer_le_of_normalizer_map_conj_le hcM
+  exact normalizer_le_of_map_conj_le hcM
     (case1_final h5 hD1' hY'2 hY'1 hSp hSM hF hperm hexp hUS hUc hUcard hSU hUY')
 
 theorem case1_core_gen {p k : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {M R T Y U : Subgroup G} {x : G}

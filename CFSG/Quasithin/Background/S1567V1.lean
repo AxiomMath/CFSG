@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.S1567W3
 public import CFSG.Quasithin.Background.S1567Z4
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,20 +18,6 @@ namespace S1567
 section Normalizers
 
 variable {G : Type} [Group G]
-
-theorem conjSubgroup_le_normalizer_conjSubgroup {H K : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (K : Set G)) (g : G) :
-    conjSubgroup H g ≤ Subgroup.normalizer ((conjSubgroup K g : Subgroup G) : Set G) := by
-  rw [← CFSG.QuasithinUnique.C5.conjSubgroup_normalizer]
-  exact CFSG.QuasithinUnique.C5.conjSubgroup_mono h g
-
-theorem mem_normalizer_sup67 {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have h1 := conjSubgroup_eq_iff_mem_normalizer.mpr hH
-  have h2 := conjSubgroup_eq_iff_mem_normalizer.mpr hK
-  exact conjSubgroup_eq_iff_mem_normalizer.mp
-    (by rw [CFSG.QuasithinUnique.C5.conjSubgroup_sup, h1, h2])
 
 end Normalizers
 
@@ -111,7 +99,7 @@ theorem YF_not_le_Mc (h11 : StageLemma14111) (h113 : StageLemma14113)
   apply YE_not_le_Mc h11 h113 k
   have h1 := CFSG.QuasithinUnique.C5.conjSubgroup_mono hle s⁻¹
   have h2 : conjSubgroup (YF153 Mc M E s) s⁻¹ = YE153 Mc M E :=
-    CFSG.QuasithinUnique.C5.conjSubgroup_conjSubgroup_inv (YE153 Mc M E) s
+    E3.conjSubgroup_conj_inv (YE153 Mc M E) s
   have h3 : conjSubgroup Mc s⁻¹ = Mc :=
     conjSubgroup_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer (Mc.inv_mem (T_le_Mc67 k (s_mem_T67 gl))))
   rwa [h2, h3] at h1
@@ -143,7 +131,7 @@ theorem false_of_VE_normalized (h11 : StageLemma14111) (h113 : StageLemma14113)
     omega
   have hTEn : TE153 T E ≤ Subgroup.normalizer (A : Set G) := by
     intro u hu
-    refine mem_normalizer_sup67 (normalizer_le_normalizer_VE67 T M E hu.2) ?_
+    refine mem_normalizer_sup_of_mem (normalizer_le_normalizer_VE67 T M E hu.2) ?_
     have hsTE : s ∈ Subgroup.normalizer (TE153 T E : Set G) :=
       T_le_normalizer_TE k.r66 (s_mem_T67 gl)
     have hsu : s * u * s⁻¹ ∈ TE153 T E := (Subgroup.mem_normalizer_iff.mp hsTE u).mp hu
@@ -180,9 +168,9 @@ theorem false_of_VE_normalized (h11 : StageLemma14111) (h113 : StageLemma14113)
   have hYE : YE153 Mc M E ≤ Subgroup.normalizer (VE67 T M E : Set G) := fun y hy =>
     normalizer_le_normalizer_VE67 T M E (((oTwoUpper_le _).trans inf_le_right) hy)
   have hYFn : YF153 Mc M E s ≤ Subgroup.normalizer (A : Set G) := fun y hy =>
-    mem_normalizer_sup67 (hYF hy) (conjSubgroup_le_normalizer_conjSubgroup hYE s hy)
+    mem_normalizer_sup_of_mem (hYF hy) (conjSubgroup_le_normalizer_conjSubgroup hYE s hy)
   have hloc : IsTwoLocal (Subgroup.normalizer (A : Set G)) := ⟨A, hAne, hApg, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hInM : InM T M' := ⟨hM', hTn.trans hle⟩
   rcases (k.c.hyp.lemma_15_3_2_three h11).mp hInM with rfl | rfl
   · exact r67.XE_not_le (fun x hx => hle (hXEn hx))
@@ -206,7 +194,7 @@ theorem card_VZ_inf_conj_le (k : Ctx67 G T Mc M V₁ V₂ E t) {g : G} (hg : g �
   set A : Subgroup G := VZ T M ⊓ conjSubgroup (VZ T M) g with hA
   have hV1N : V₁ ≤ Subgroup.normalizer (A : Set G) := fun v hv =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun a ha =>
-      F7.isElemAbelian_comm k.c.hyp.elemAbelian (hAV ha) (k.c.decomp.le₁ hv))
+      StandardType.a8nr_comm_of_mem k.c.hyp.elemAbelian (hAV ha) (k.c.decomp.le₁ hv))
   have hcard := card_sup_eq_mul67 A V₁ hV1N (disjoint_iff.mpr hA1)
   have hle : Nat.card ↥(A ⊔ V₁) ≤ Nat.card ↥(VZ T M) :=
     Subgroup.card_le_of_le (sup_le hAV k.c.decomp.le₁)
@@ -231,7 +219,7 @@ theorem VZ_inf_conj_eq_E (k : Ctx67 G T Mc M V₁ V₂ E t) {x : G}
 
 theorem sixtyFour_le_card_VE67 (k : Ctx67 G T Mc M V₁ V₂ E t) (r67 : Res15367 T Mc M V₁ V₂ E) :
     64 ≤ Nat.card ↥(VE67 T M E) := by
-  obtain ⟨x, hxX, hxM⟩ := IsConcreteLE.not_le_iff_exists.mp r67.XE_not_le
+  obtain ⟨x, hxX, hxM⟩ := not_le_iff_exists_mem_notMem.mp r67.XE_not_le
   have hxC : x ∈ Subgroup.centralizer (E : Set G) := (oTwoUpper_le _) hxX
   have hxN : x ∈ Subgroup.normalizer (E : Set G) := Subgroup.centralizer_le_normalizer _ hxC
   have hxMc : x ∈ Mc := k.r66.centralizer_le_mc hxC

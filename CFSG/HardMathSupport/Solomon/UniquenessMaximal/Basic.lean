@@ -46,7 +46,7 @@ theorem IsPreUniquenessSubgroup.normalizer_le_of_hyperplane {K : Subgroup G} (hK
     rw [Nat.sub_add_cancel (by omega)]
     exact hS.card_eq hB
   have hKcard := card_eq_of_index_eq hp hKB hidx hB'
-  have hKel : IsElemAbelian p K := isElemAbelian_mono hB.1.1 hKB
+  have hKel : IsElemAbelian p K := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hKB
   have h3 : 3 ≤ pRank p K := by
     have := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hKel hKcard
     omega

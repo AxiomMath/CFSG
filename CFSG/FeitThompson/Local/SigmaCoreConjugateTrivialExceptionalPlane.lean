@@ -21,6 +21,9 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -43,7 +46,7 @@ theorem le_sigmaCore_of_le_of_isPiSubgroup {N J : Subgroup G}
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJN).toEquiv
   have hJ' : IsPiSubgroup (sigmaPrimes N) (J.subgroupOf N) :=
     isPiSubgroup_iff.2 fun r hr => isPiSubgroup_iff.1 hJ r (by rwa [hcard] at hr)
-  exact le_of_subgroupOf_le hJN (hHall.le_of_isPiSubgroup hJ')
+  exact LocalCores.le_of_subgroupOf_le hJN (hHall.le_of_isPiSubgroup hJ')
 
 theorem exists_isSylowSubgroupOf_ge_le_normalizer {D A Q : Subgroup G}
     (hsolv : Group.IsSolvable ↥(D ⊔ A)) (hAD : A ≤ normalizer (D : Set G))

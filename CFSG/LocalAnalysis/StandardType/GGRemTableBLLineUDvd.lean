@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModel
 public import CFSG.LocalAnalysis.StandardType.GGUnitDvdLabelDefs
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLCover
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNotExcFlatDefs
-public import CFSG.LocalAnalysis.StandardType.GGYardstoneLegacyImports
 
 public section
 
@@ -22,7 +21,7 @@ theorem largeEvenLabelAll_unitDvd_line (hU : UnitaryUniversalCover)
   dsimp only at ht hl hpn hpd hno
   subst ht
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   intro Q hQ
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   obtain ⟨K, i1, i2, hK, hQ'⟩ := hQ

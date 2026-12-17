@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverRoots
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -14,29 +16,6 @@ open scoped commutatorElement
 section Identities
 
 variable {G : Type*} [Group G]
-
-theorem exists_fin_ne_four {n : ℕ} (hn : 5 ≤ n) (i j k l : Fin n) :
-    ∃ m : Fin n, m ≠ i ∧ m ≠ j ∧ m ≠ k ∧ m ≠ l := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {i, j, k, l} := fun m _ => by
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    by_cases hi : m = i
-    · exact Or.inl hi
-    by_cases hj : m = j
-    · exact Or.inr (Or.inl hj)
-    by_cases hk : m = k
-    · exact Or.inr (Or.inr (Or.inl hk))
-    exact Or.inr (Or.inr (Or.inr (h m hi hj hk)))
-  have h4 := (Finset.card_le_card hsub).trans Finset.card_le_four
-  rw [Finset.card_univ, Fintype.card_fin] at h4
-  omega
-
-theorem conj_commutatorElement_eq (g p q : G) :
-    g * ⁅p, q⁆ * g⁻¹ = ⁅g * p * g⁻¹, g * q * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem commutatorElement_commutatorElement_right_of_commute {a b c : G} (hac : a * c = c * a) :
     ⁅a, ⁅b, c⁆⁆ = ⁅a, b⁆ * ⁅b, c⁆ * ⁅a, b⁆⁻¹ * ⁅⁅a, b⁆, c⁆ * ⁅b, c⁆⁻¹ := by
@@ -196,7 +175,7 @@ include hker hη
 
 theorem lift_mul_comm (hn : 5 ≤ n) {i j k l : Fin n} (hij : i ≠ j) (hkl : k ≠ l) (hjk : j ≠ k)
     (hil : i ≠ l) {a c : E} (ha : η a = R.x i j) (hc : η c = R.x k l) : a * c = c * a := by
-  obtain ⟨m, hmi, hmj, hmk, hml⟩ := exists_fin_ne_four hn i j k l
+  obtain ⟨m, hmi, hmj, hmk, hml⟩ := exists_ne_four hn i j k l
   obtain ⟨p, hp⟩ := hη (R.x k m)
   obtain ⟨q, hq⟩ := hη (R.x m l)
   have h1 : η (a * p * a⁻¹) = η p := by

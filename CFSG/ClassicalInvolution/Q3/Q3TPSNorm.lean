@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3WFin
 public import CFSG.ClassicalInvolution.Q3.Q3WL65
 public import CFSG.ClassicalInvolution.Q3.Q3ZAutFin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3TPS
 
 open CFSG.ClassicalInvolution.WeakCT (blockSL B12 B23 LinearBlockStandardPair pair_normalize)
 open CFSG.ClassicalInvolution.Q3.Q3W (xp xm b0 b1 comm_b0_xp_iff comm_b0_xm_iff xm_cases xp_cases
-  center_eq_bot slEquiv nonempty_ringEquiv_zmod_three)
+  center_eq_bot slEquiv)
 open CFSG.ClassicalInvolution.Q3.Q3Z (autXp autXm hom_ext_of_gens)
 open scoped MatrixGroups
 

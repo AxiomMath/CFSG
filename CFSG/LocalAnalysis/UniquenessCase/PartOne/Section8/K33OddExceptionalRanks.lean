@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRankAny
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem pRank_three_eq_two_of_lieModel_G2_odd
   have hK' : Nat.card K = p ^ f := hK
   have h3K : ¬ 3 ∣ Nat.card K := by
     rw [hK']
-    exact CFSG.HardMathSupport.Timmesfeld.CrossChar.not_three_dvd_prime_pow hp hp3 f
+    exact not_three_dvd_prime_pow hp hp3 f
   have hZ : Subgroup.center (adjointGroup .G2 K) = ⊥ :=
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   let eZ : adjointGroup .G2 K ≃* AdjointQuotient .G2 K :=

@@ -21,15 +21,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup Perfe
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   (perfectInLayer_of_congr perfectInLayer_projectiveSL)
 
-private theorem linAsm_conj_inj {R : Type} [Group R] (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro a ha
-  refine Subgroup.mem_center_iff.2 fun g => ?_
-  have h := congrArg (fun α : MulAut R => α g) (MonoidHom.mem_ker.1 ha)
-  simp only [MulAut.conj_apply, MulAut.one_apply, mul_inv_eq_iff_eq_mul] at h
-  exact h.symm
-
 private theorem linAsm_noTorsion {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 3 ≤ n)
     (h3 : ¬ 3 ∣ n ∨ ¬ 3 ∣ Nat.card F - 1) : ∀ z ∈ (proj n F).ker, z ^ 3 = 1 → z = 1 := by
   intro z hz hz3
@@ -66,7 +57,7 @@ theorem SG.exists_fix_of_linCore {G : Type} [Group G] {n : ℕ} (hn : 3 ≤ n) {
   have hgi : Function.Injective g := by
     rw [hg]
     exact (MulAut.congr Θ.symm).injective.comp
-      (linAsm_conj_inj (CFSG.EvenSmallLie.UnitarySix.YamadaInputs.center_projectiveSL_eq_bot hn))
+      (conj_inj_of_center_bot (CFSG.EvenSmallLie.UnitarySix.YamadaInputs.center_projectiveSL_eq_bot hn))
   have hfix : ∀ s z : Matrix.SpecialLinearGroup (Fin n) F, s * z = z * s →
       Θ.symm (proj n F z) ∈ fixSubgroup (g (proj n F s)) := fun s z hsz => by
     rw [mem_fixSubgroup, hg]

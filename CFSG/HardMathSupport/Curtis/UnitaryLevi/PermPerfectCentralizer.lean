@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.HardMathSupport.Curtis.UnitaryLevi
 open Equiv Equiv.Perm
 open scoped commutatorElement
 
-theorem hom_eq_one_of_perfect_solvable {H K : Type*} [Group H] [Group K] [Group.IsPerfect H]
-    [Group.IsSolvable K] (f : H →* K) : f = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Group.IsSolvable f.range := inferInstance
-  have hsub : Subsingleton f.range := by
-    by_contra h
-    rw [not_subsingleton_iff_nontrivial] at h
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  ext h
-  have := Subsingleton.elim (⟨f h, h, rfl⟩ : f.range) 1
-  simpa using congrArg Subtype.val this
-
 theorem fixes_of_perfect_of_card_le_four {α : Type*} {H : Subgroup (Perm α)} (hH : ⁅H, H⁆ = H)
     (p : α → Prop) (hp : ∀ h ∈ H, ∀ x, p x ↔ p (h x)) [Finite {x // p x}]
     (hcard : Nat.card {x // p x} ≤ 4) : ∀ h ∈ H, ∀ x, p x → h x = x := by
@@ -29,7 +19,7 @@ theorem fixes_of_perfect_of_card_le_four {α : Type*} {H : Subgroup (Perm α)} (
   let f : H →* Perm {x // p x} :=
     MonoidHom.mk' (fun h => (h : Perm α).subtypePerm (fun x => (hp h h.2 x).symm)) (by intro a b; ext x; rfl)
   have : Group.IsSolvable (Perm {x // p x}) := Equiv.Perm.isSolvable hcard
-  have hf := hom_eq_one_of_perfect_solvable f
+  have hf := hom_eq_one f
   intro h hh x hx
   have := congrArg (fun g : Perm {x // p x} => (g ⟨x, hx⟩ : α)) (DFunLike.congr_fun hf ⟨h, hh⟩)
   simpa [f] using this
@@ -56,18 +46,18 @@ theorem fixes_of_commute_three {α : Type*} [Fintype α] [DecidableEq α] (hα :
   let ρ : H →* Perm g.cycleFactorsFinset :=
     (OnCycleFactors.toPermHom g).comp (Subgroup.inclusion hHC)
   have : Group.IsSolvable (Perm g.cycleFactorsFinset) := Equiv.Perm.isSolvable (by omega)
-  have hρ := hom_eq_one_of_perfect_solvable ρ
+  have hρ := hom_eq_one ρ
   intro h hh x hx
   have hc : g.cycleOf x ∈ g.cycleFactorsFinset :=
-    cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)
+    cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_supportFinset_iff.mpr hx)
   have hcomm : Commute (g.cycleOf x) h := by
     have h1 : (ρ ⟨h, hh⟩) ⟨g.cycleOf x, hc⟩ = ⟨g.cycleOf x, hc⟩ := by
       rw [hρ]; rfl
     have h2 := congrArg Subtype.val h1
     have h3 : h * g.cycleOf x * h⁻¹ = g.cycleOf x := h2
     exact (mul_inv_eq_iff_eq_mul.mp h3).symm
-  have hsupp : (g.cycleOf x).support.card = 3 := by
-    have hmem : (g.cycleOf x).support.card ∈ g.cycleType := by
+  have hsupp : (g.cycleOf x).supportFinset.card = 3 := by
+    have hmem : (g.cycleOf x).supportFinset.card ∈ g.cycleType := by
       rw [cycleType_def]
       exact Multiset.mem_map_of_mem _ hc
     exact pow_prime_eq_one_iff.mp hg _ hmem
@@ -85,7 +75,7 @@ theorem fixes_of_commute_three {α : Type*} [Fintype α] [DecidableEq α] (hα :
     rw [this]
     exact (h.injective.ne_iff).symm
   have hcard4 : Nat.card {y // g.cycleOf x y ≠ y} ≤ 4 := by
-    have : Nat.card {y // g.cycleOf x y ≠ y} = (g.cycleOf x).support.card := by
+    have : Nat.card {y // g.cycleOf x y ≠ y} = (g.cycleOf x).supportFinset.card := by
       rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
       rfl
     omega

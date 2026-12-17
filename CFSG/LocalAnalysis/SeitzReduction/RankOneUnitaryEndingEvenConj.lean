@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingEvenCount
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingEven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -41,7 +45,7 @@ theorem map_conj_eq_of_le (hD : U3EndingData G L f t T R₂ U₁ s)
   have hCt : ∀ y ∈ U₁, y * t = t * y → y ∈ szT₁ L T :=
     fun y hy hyt => hU.mem_szT₁_of_commute hR hy hyt
   have hT₁ : ∀ y ∈ szT₁ L T, y ∈ U₁ ∧ y * t = t * y :=
-    fun y hy => ⟨hU.le (mem_sup_left hy), hR.t_comm y hy⟩
+    fun y hy => ⟨hU.le (Subgroup.mem_sup_left hy), hR.t_comm y hy⟩
   have hY' : Y₂ ⊔ Y₁ = U₁ := by rw [sup_comm]; exact hY
   have hinf' : Y₂ ⊓ Y₁ = ⊥ := by rw [inf_comm]; exact hinf
   have hcomm' : ∀ a ∈ Y₂, ∀ b ∈ Y₁, a * b = b * a := fun a ha b hb => (hcomm b hb a ha).symm
@@ -82,13 +86,13 @@ theorem map_conj_eq_of_le (hD : U3EndingData G L f t T R₂ U₁ s)
       y ∈ normalizer (M₂ : Set G) := by
     intro y hy hy₁
     rcases hdich y hy with ⟨-, h2⟩ | ⟨h1, -⟩
-    · exact mem_normalizer_iff_map_conj_eq'.mpr h2
-    · exact absurd ((mem_normalizer_iff_map_conj_eq'.mp hy₁).symm.trans h1) hne
+    · exact mem_normalizer_iff_map.mpr h2
+    · exact absurd ((mem_normalizer_iff_map.mp hy₁).symm.trans h1) hne
   have hswap : ∀ y ∈ normalizer (U₁ : Set G), y ∉ normalizer (M₁ : Set G) →
       M₁.map (MulAut.conj y).toMonoidHom = M₂ := by
     intro y hy hy₁
     rcases hdich y hy with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact absurd (mem_normalizer_iff_map_conj_eq'.mpr h1) hy₁
+    · exact absurd (mem_normalizer_iff_map.mpr h1) hy₁
     · exact h1
   set D := U₁ ⊓ U' with hDdef
   have hfaith : ∀ y ∈ U', y ∈ centralizerModCenter U₁ → y ∈ U₁ := fun y hy hyK =>
@@ -115,7 +119,7 @@ theorem map_conj_eq_of_le (hD : U3EndingData G L f t T R₂ U₁ s)
   have hUle : Nat.card U₁ ≤ Nat.card Y₁ * Nat.card Y₂ :=
     card_le_card_mul_card_of_forall_eq_mul (A := (Y₁ : Set G)) (B := (Y₂ : Set G))
       (C := (U₁ : Set G)) fun w hw => by
-        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm (hY ▸ hw)
+        obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm (hY ▸ hw)
         exact ⟨a, ha, b, hb, rfl⟩
   have hY₁card : (2 ^ f) ^ 3 ≤ Nat.card Y₁ := by
     have h1 : ((2 ^ f) ^ 3) ^ 2 ≤ Nat.card Y₁ ^ 2 := by
@@ -192,9 +196,9 @@ theorem map_conj_eq_of_le (hD : U3EndingData G L f t T R₂ U₁ s)
           · have hz'M : z' ∉ normalizer (M₁ : Set G) := fun h' => hzM (he.mpr h')
             have e1 := hswap z (hU'U hz) hzM
             have e2 := hswap z' (hU'U hz') hz'M
-            refine mem_normalizer_iff_map_conj_eq'.mpr ?_
+            refine mem_normalizer_iff_map.mpr ?_
             rw [map_conj_mul_eq, e2, ← e1, ← map_conj_mul_eq, inv_mul_cancel]
-            exact mem_normalizer_iff_map_conj_eq'.mp (one_mem _))
+            exact mem_normalizer_iff_map.mp (one_mem _))
       have h2 : Nat.card Bool = 2 := by simp [Nat.card_eq_fintype_card]
       rw [h2] at h1
       exact h1
@@ -333,7 +337,7 @@ theorem u3EndingNormalConjInput_holds : U3EndingNormalConjInput := by
   intro G _ _ L f t T R₂ U₁ s v Y₁ Y₂ hD hvT hv2 hvS _ hY hinf hcomm ht₁ ht₂ P hP2 hQP hPN g hle
     hnorm
   have hTN : T ≤ normalizer (U₁ : Set G) := hD.u1.le_normalizer hD.start hD.card_sylow hD.r2
-  have hTP : T ≤ P := fun x hx => hQP (mem_sup_right (mem_inf.mpr ⟨hx, hTN hx⟩))
+  have hTP : T ≤ P := fun x hx => hQP (Subgroup.mem_sup_right (mem_inf.mpr ⟨hx, hTN hx⟩))
   exact hD.map_conj_eq_of_le hvT hv2 hvS hY hinf hcomm ht₁ ht₂ hP2 (le_sup_left.trans hQP) hTP
     hPN hle hnorm
 

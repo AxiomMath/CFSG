@@ -68,7 +68,7 @@ theorem sP_ok : enumOK (stage1Gens .plus) (decE EnSP.D EnSP.m) = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnSP.head
     EnSP.blocks
   refine (genPairsK_eq (gs := stage1Gens .plus) (size_stage1Gens _) fun j hj => ?_) ▸ h
-  rw [stage1Gens_getD _ hj, kronK_eq, kronK_eq]
+  rw [stage1Gens_getD _ hj, CFSG.KC.O8.kronK_eq_proved, CFSG.KC.O8.kronK_eq_proved]
   revert j
   decide +kernel
 
@@ -76,18 +76,18 @@ theorem sM_ok : enumOK (stage1Gens .minus) (decE EnSM.D EnSM.m) = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnSM.head
     EnSM.blocks
   refine (genPairsK_eq (gs := stage1Gens .minus) (size_stage1Gens _) fun j hj => ?_) ▸ h
-  rw [stage1Gens_getD _ hj, kronK_eq, kronK_eq]
+  rw [stage1Gens_getD _ hj, CFSG.KC.O8.kronK_eq_proved, CFSG.KC.O8.kronK_eq_proved]
   revert j
   decide +kernel
 
 theorem bridge_plus : bridgeCheck .plus cGensPlus tGensPlus (decE EnCP.D EnCP.m)
     (decE EnTP.D EnTP.m) (decE EnSP.D EnSP.m) = true := by
   have hc : ∀ i < 6, kronK (genRows .plus i) = enKey EnCP.D (QCP i) ∧ QCP i < EnCP.m := by
-    simp only [kronK_eq]
+    simp only [CFSG.KC.O8.kronK_eq_proved]
     decide +kernel
   have ht : ∀ k < 6, (tGensPlus.getD (k + 1) (0, 0)).1 = kronK (urRows .plus k) ∧
       kronK (urRows .plus k) = enKey EnTP.D (QTP k) ∧ QTP k < EnTP.m := by
-    simp only [kronK_eq]
+    simp only [CFSG.KC.O8.kronK_eq_proved]
     decide +kernel
   have hs : ∀ j < cGensPlus.size, (cGensPlus.getD j (0, 0)).1 = enKey EnSP.D (QSP j) ∧
       QSP j < EnSP.m := by
@@ -104,11 +104,11 @@ theorem bridge_plus : bridgeCheck .plus cGensPlus tGensPlus (decE EnCP.D EnCP.m)
 theorem bridge_minus : bridgeCheck .minus cGensMinus tGensMinus (decE EnCM.D EnCM.m)
     (decE EnTM.D EnTM.m) (decE EnSM.D EnSM.m) = true := by
   have hc : ∀ i < 6, kronK (genRows .minus i) = enKey EnCM.D (QCM i) ∧ QCM i < EnCM.m := by
-    simp only [kronK_eq]
+    simp only [CFSG.KC.O8.kronK_eq_proved]
     decide +kernel
   have ht : ∀ k < 6, (tGensMinus.getD (k + 1) (0, 0)).1 = kronK (urRows .minus k) ∧
       kronK (urRows .minus k) = enKey EnTM.D (QTM k) ∧ QTM k < EnTM.m := by
-    simp only [kronK_eq]
+    simp only [CFSG.KC.O8.kronK_eq_proved]
     decide +kernel
   have hs : ∀ j < cGensMinus.size, (cGensMinus.getD j (0, 0)).1 = enKey EnSM.D (QSM j) ∧
       QSM j < EnSM.m := by

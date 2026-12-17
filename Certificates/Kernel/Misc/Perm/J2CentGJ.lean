@@ -5,6 +5,7 @@ public import Certificates.Kernel.Misc.Perm.J2Enum
 public import Certificates.Kernel.Misc.Perm.J2Rel
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Gen
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Misc.Perm.J2Fam
 
 public section
 
@@ -55,16 +56,6 @@ theorem card_centralizer_v1 {g : GJ} (hg : Rep 315 v1Arr g.1) :
   exact card_cent_v1 ((SetLike.ext_iff.1 gen_eq_P _).2 g.2)
     (Raw.Orb.prep_of_rep (by rw [← hv1]; exact hg))
 
-theorem keyPts_lt : ∀ p ∈ keyPts, p < 315 := by decide
-
-theorem gensCa_spec :
-    ∀ k < gensCaArr.size, validA 315 gensCaArr[k]! = true ∧ inP gensCaArr[k]! = true :=
-  fun k hk => okA_spec (okga k (ga_size ▸ hk))
-
-theorem gensCv_spec :
-    ∀ k < gensCvArr.size, validA 315 gensCvArr[k]! = true ∧ inP gensCvArr[k]! = true :=
-  fun k hk => okA_spec (okgv k (gv_size ▸ hk))
-
 theorem gensCa_comm (k : ℕ) (hk : k < gensCaArr.size) : commA gensCaArr[k]! xArr = true := by
   rw [ga_size] at hk
   have hr : R gensCaArr[k]! (GA k) := ⟨hga k hk, pGA k hk⟩
@@ -83,7 +74,7 @@ theorem centralizer_x_eq {g : GJ} (hg : Rep 315 xArr g.1) :
   · refine subOf_le_of gensCaArr gensCa_spec fun k hk => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (commute_of_commA (rep_gElt _ _ k hk) hg (gensCa_comm k hk)).eq
-  · rw [card_centralizer_x hg, card_subOf keyPts_lt enumCa gensCa_spec, sizeCa]
+  · rw [card_centralizer_x hg, card_subOf CFSG.ComponentClassification.RankTwoClassical.J2Std.keyPts_lt enumCa gensCa_spec, sizeCa]
 
 theorem centralizer_v1_eq {g : GJ} (hg : Rep 315 v1Arr g.1) :
     Subgroup.centralizer ({g} : Set GJ) = subOf gensCvArr := by
@@ -91,7 +82,7 @@ theorem centralizer_v1_eq {g : GJ} (hg : Rep 315 v1Arr g.1) :
   · refine subOf_le_of gensCvArr gensCv_spec fun k hk => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (commute_of_commA (rep_gElt _ _ k hk) hg (gensCv_comm k hk)).eq
-  · rw [card_centralizer_v1 hg, card_subOf keyPts_lt enumCv gensCv_spec, sizeCv]
+  · rw [card_centralizer_v1 hg, card_subOf CFSG.ComponentClassification.RankTwoClassical.J2Std.keyPts_lt enumCv gensCv_spec, sizeCv]
 
 theorem centralizer_eltOf_x :
     Nat.card (Subgroup.centralizer ({eltOf xArr J2C3.okx} : Set GJ)) = 36 ∧

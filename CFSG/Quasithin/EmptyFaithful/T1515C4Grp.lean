@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Grp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,17 +19,6 @@ open scoped Pointwise
 section Cyc
 
 variable {X : Type*} [Group X]
-
-theorem pow_four_eq_one {τ : X} (h4 : orderOf τ = 4) : τ ^ 4 = 1 := by
-  rw [← h4]
-  exact pow_orderOf_eq_one τ
-
-theorem sq_ne_one_of_orderOf_four {τ : X} (h4 : orderOf τ = 4) : τ * τ ≠ 1 := by
-  intro h
-  have h2 : τ ^ 2 = 1 := by rw [pow_two]; exact h
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [h4] at this
-  omega
 
 theorem ne_one_of_orderOf_four {τ : X} (h4 : orderOf τ = 4) : τ ≠ 1 := by
   intro h
@@ -63,24 +57,6 @@ theorem eq_sq_of_involution {τ : X} (h4 : orderOf τ = 4) {y : X} (hy : y ∈ S
     have := orderOf_dvd_of_pow_eq_one h6
     rw [h4] at this
     omega
-
-theorem zpowers_cases_two {t : X} (ht2 : t * t = 1) {y : X} (hy : y ∈ Subgroup.zpowers t) :
-    y = 1 ∨ y = t := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht2
-  have hm : t ^ m = t ^ (m % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod m 2, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rw [hm]
-  have : m % 2 = 0 ∨ m % 2 = 1 := by omega
-  rcases this with h | h <;> rw [h]
-  · left; simp
-  · right; simp
-
-theorem zpowers_comm {τ a b : X} (ha : a ∈ Subgroup.zpowers τ) (hb : b ∈ Subgroup.zpowers τ) :
-    a * b = b * a := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow_self τ m n).eq
 
 theorem exists_ne_one_of_card_ne {H : Subgroup X} (hH : Nat.card H ≠ 1) : ∃ u ∈ H, u ≠ 1 := by
   by_contra hcon
@@ -140,7 +116,7 @@ theorem tau_not_mem_of {P : Subgroup (MulAut V)} {τ t : MulAut V} (hτ4 : order
   rw [hset] at hτ'
   obtain ⟨p, hp, y, hy, hpy⟩ := hτ'
   have hpy' : p * y = τ := hpy
-  rcases zpowers_cases_two ht2 hy with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hy with rfl | rfl
   · rw [mul_one] at hpy'
     have h3 : τ ^ 3 = 1 := by rw [← hpy']; exact hexp p hp
     have := orderOf_dvd_of_pow_eq_one h3
@@ -155,10 +131,6 @@ theorem tau_not_mem_of {P : Subgroup (MulAut V)} {τ t : MulAut V} (hτ4 : order
 namespace FourCtx
 
 variable {A : Subgroup (MulAut V)} {τ t : MulAut V}
-
-theorem P_conj {a x : MulAut V} (ha : a ∈ A) (hx : x ∈ oTwoUpper A) :
-    a * x * a⁻¹ ∈ oTwoUpper A :=
-  conj_mem_oTwoUpper (Subgroup.le_normalizer ha) hx
 
 variable [Finite V] (h : FourCtx A τ t)
 include h
@@ -188,7 +160,7 @@ theorem exists_conj : ∃ a ∈ A, t = a * (τ * τ) * a⁻¹ := by
     apply Subtype.ext
     rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm,
       zpow_mul, zpow_natCast, pow_two, h.t_sq, one_zpow]
-  obtain ⟨S', hS', hle⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr h.t_mem) hP
+  obtain ⟨S', hS', hle⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr h.t_mem) hP
   obtain ⟨a, haA, ha⟩ := A4.exists_conj_of_isSylowTwoOf h.syl hS'
   have h1 : a⁻¹ * t * a ∈ Subgroup.zpowers τ := (ha t).mp (hle (Subgroup.mem_zpowers t))
   have h2 : (a⁻¹ * t * a) * (a⁻¹ * t * a) = 1 := by
@@ -284,9 +256,6 @@ structure FourGen (A : Subgroup (MulAut V)) (τ g : MulAut V) : Prop where
   sup : fixOf g ⊔ fixOf (hOf τ g) = ⊤
   param : ∀ x ∈ oTwoUpper A, ∃ i j : ℕ, x = g ^ i * (hOf τ g) ^ j
 
-theorem pow_apply_of_fix {g : MulAut V} {u : V} (hu : g u = u) (n : ℕ) : (g ^ n) u = u :=
-  apply_eq_of_mem_zpowers hu (Subgroup.pow_mem _ (Subgroup.mem_zpowers g) n)
-
 theorem pow_mem_zpowers_of_mod {x : MulAut V} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) {n : ℕ}
     (hn : n % 3 ≠ 0) : x ∈ Subgroup.zpowers (x ^ n) := by
   have hord : orderOf x = 3 := by
@@ -316,8 +285,8 @@ theorem fixed_eq_one_of_pair {g h : MulAut V} (hgh : g * h = h * g) (hg3 : g ^ 3
   obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw'
   have ha' : g a = a := ha
   have hb' : h b = b := hb
-  have e1 : ∀ n : ℕ, (h ^ n) b = b := fun n => pow_apply_of_fix hb' n
-  have e2 : ∀ n : ℕ, (g ^ n) a = a := fun n => pow_apply_of_fix ha' n
+  have e1 : ∀ n : ℕ, (h ^ n) b = b := fun n => pow_apply_of_apply_eq hb' n
+  have e2 : ∀ n : ℕ, (g ^ n) a = a := fun n => pow_apply_of_apply_eq ha' n
   have e3 : (g ^ i) ((h ^ j) a) = (h ^ j) a := by
     have : ((g ^ i) * (h ^ j)) a = ((h ^ j) * (g ^ i)) a := by rw [hcomm]
     calc (g ^ i) ((h ^ j) a) = ((g ^ i) * (h ^ j)) a := rfl
@@ -545,18 +514,18 @@ variable {A : Subgroup (MulAut V)} {τ t : MulAut V}
 
 theorem s_sq_apply (h : FourCtx A τ t) (u : V) : (τ * τ) ((τ * τ) u) = u := by
   have h4 : (τ * τ) * (τ * τ) = 1 := by
-    have := pow_four_eq_one h.tau_ord
+    have := pow_four_eq_one_of_orderOf_eq_four h.tau_ord
     calc (τ * τ) * (τ * τ) = τ ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       _ = 1 := this
   exact congrArg (fun φ : MulAut V => φ u) h4
 
 theorem s_mul_s (h : FourCtx A τ t) : (τ * τ) * (τ * τ) = 1 := by
-  have := pow_four_eq_one h.tau_ord
+  have := pow_four_eq_one_of_orderOf_eq_four h.tau_ord
   calc (τ * τ) * (τ * τ) = τ ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     _ = 1 := this
 
 theorem tau_inv_eq (h : FourCtx A τ t) : τ⁻¹ = τ * τ * τ := by
-  have h4 := pow_four_eq_one h.tau_ord
+  have h4 := pow_four_eq_one_of_orderOf_eq_four h.tau_ord
   have : τ * (τ * τ * τ) = 1 := by
     calc τ * (τ * τ * τ) = τ ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       _ = 1 := h4
@@ -595,7 +564,7 @@ theorem exists_moved (h : FourCtx A τ t) (hg : FourGen A τ g) :
   have e2 : (hOf τ g) u = u := by
     have h4 : (hOf τ g) ((hOf τ g)⁻¹ u) = u := by simp
     rw [e1] at h4
-    have h5 := apply_cube_c4 hh3 u
+    have h5 := apply_three hh3 u
     rw [h4] at h5
     exact h5
   have : u ∈ fixOf g ⊓ fixOf (hOf τ g) := ⟨hu, e2⟩
@@ -725,7 +694,7 @@ theorem mem_Cbar (h : FourCtx A τ t) (hg : FourGen A τ g) {a : MulAut V} (ha :
   have hh1 := h1' hg
   have hswap : ∀ w : V, w ∈ fixOf (hOf τ g) → (g ^ i * hOf τ g ^ j) w ∈ fixOf (hOf τ g) := by
     intro w hw
-    have e1 : (hOf τ g ^ j) w = w := pow_apply_of_fix hw j
+    have e1 : (hOf τ g ^ j) w = w := pow_apply_of_apply_eq hw j
     show (g ^ i) ((hOf τ g ^ j) w) ∈ _
     rw [e1]
     exact P_U₂ h hg ((oTwoUpper A).pow_mem hg.gP i) hw
@@ -743,7 +712,7 @@ theorem mem_Cbar (h : FourCtx A τ t) (hg : FourGen A τ g) {a : MulAut V} (ha :
         apply_mem_fixOf_of_comm (Commute.pow_left (show Commute (hOf τ g) g from
           (gh_comm h hg).symm) j).eq hzU₁
       have h2 : (g ^ i) ((hOf τ g ^ j) z) = (hOf τ g ^ j) z :=
-        pow_apply_of_fix (show g ((hOf τ g ^ j) z) = (hOf τ g ^ j) z from hU) i
+        pow_apply_of_apply_eq (show g ((hOf τ g ^ j) z) = (hOf τ g ^ j) z from hU) i
       have h3' : (hOf τ g ^ j) z = z := by
         have : (g ^ i * hOf τ g ^ j) z = (g ^ i) ((hOf τ g ^ j) z) := rfl
         rw [this, h2] at h1
@@ -791,7 +760,7 @@ theorem mem_Cbar_of (h : FourCtx A τ t) (hg : FourGen A τ g) (i : ℕ) {y : Mu
   have hyz : y z = z := apply_eq_of_mem_zpowers (show (τ * τ) z = z from hz.1) hy
   show (g ^ i) (y z) = z
   rw [hyz]
-  exact pow_apply_of_fix (show g z = z from hz.2) i
+  exact pow_apply_of_apply_eq (show g z = z from hz.2) i
 
 theorem Cbar_eq (h : FourCtx A τ t) (hg : FourGen A τ g) :
     sixCbar A (zOne τ g) = Subgroup.zpowers g ⊔ Subgroup.zpowers (τ * τ) := by
@@ -905,7 +874,7 @@ theorem odd_mem_Cbar (h : FourCtx A τ t) (hg : FourGen A τ g) {x : MulAut V}
   obtain ⟨i, y, hy, rfl⟩ := mem_Cbar h hg hxA hfix
   have hss := FourCtx.s_mul_s h
   have hsi : (τ * τ)⁻¹ = τ * τ := inv_eq_of_mul_eq_one_right hss
-  rcases zpowers_cases_two hss hy with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hss hy with rfl | rfl
   · rw [mul_one] at hxo ⊢
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers g) i
   · have hsg := h.s_inv hg.gP
@@ -1003,7 +972,7 @@ theorem zpowers_s_inf_fixingV (h : FourCtx A τ t) (hg : FourGen A τ g) :
   rw [eq_bot_iff]
   rintro x ⟨hx, hfix⟩
   obtain ⟨a, ha, hsa⟩ := exists_moved h hg
-  rcases zpowers_cases_two (FourCtx.s_mul_s h) hx with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (FourCtx.s_mul_s h) hx with rfl | rfl
   · exact Subgroup.one_mem _
   · exact absurd (hfix a ha) hsa
 

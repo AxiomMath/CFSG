@@ -55,8 +55,8 @@ theorem le_of_odd_kernel_map_le {G H : Type*}
   have hoddIndex := TwoResidual.odd_index_of_covering restriction hsurjectiveRestriction
     hoddRestriction (subnormalSubgroup.subgroupOf preimage) hcovering
   have hlocalChain : IsSubnormal (subnormalSubgroup.subgroupOf preimage) ⊤ :=
-    Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hsubnormal Subgroup.IsSubnormal.top).subgroupOf)
+    IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib hsubnormal Subgroup.IsSubnormal.top).subgroupOf)
   have hresidual := TwoResidual.subnormal_contains_of_odd_index
     (subnormalSubgroup.subgroupOf preimage) hlocalChain hoddIndex
   have hcomponentLe : component ≤ preimage := Subgroup.map_le_iff_le_comap.mp himages
@@ -82,7 +82,7 @@ theorem contains_or_normalizes_core {G : Type*} [Group G] [Finite G]
     rw [hkernel]
     exact OddCore.odd_card G
   have hquotientSubnormal : IsSubnormal (subnormalSubgroup.map quotient) ⊤ := by
-    have hchain := Components.chain_map quotient hsubnormal
+    have hchain := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map quotient hsubnormal
     rwa [Subgroup.map_top_of_surjective quotient (QuotientGroup.mk'_surjective _)] at hchain
   rcases LocalComponents.subnormal_contains_or_commutes (component.map quotient)
       (subnormalSubgroup.map quotient) hcomponent.2.1 hquotientSubnormal with

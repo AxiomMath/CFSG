@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S2OrthGen
 public import CFSG.LargeExtraspecial.S2Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -134,7 +135,7 @@ theorem timmesfeld_2_1_b0 {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥)
     have : x * x = 1 := Subtype.ext (by
       change (x : V ≃ₗ[ZMod 2] V) * x = 1
       rw [hxu]
-      exact eichler_mul_self hp₁u)
+      exact AS35YR.siegel_mul_self hp₁u)
     rw [this, map_one]
   have hxF : (x : V ≃ₗ[ZMod 2] V) ∈ fixGroup F := hx.2
   have hdims := finrank_eq_two_mul ρ hF (by omega) hN hpF hp₁F hp0 hp₁0 hp hp₁ hD
@@ -202,9 +203,9 @@ theorem timmesfeld_2_1_b2 {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥)
   have hDb := (timmesfeld_2_1_b0 ρ hF (by omega) hdim hN hp'F hp₁'F hp'0 hp' hp₁' hpp₁' hD'
     b (radFix_anti le_sup_left p₁' hc'R) hc'1 hc'a).1
   have haa : ρ a * ρ a = 1 := by
-    rw [← map_mul, show a * a = 1 from Subtype.ext (eichler_mul_self hp'c), map_one]
+    rw [← map_mul, show a * a = 1 from Subtype.ext (AS35YR.siegel_mul_self hp'c), map_one]
   have hbb : ρ b * ρ b = 1 := by
-    rw [← map_mul, show b * b = 1 from Subtype.ext (eichler_mul_self hp₁'c'), map_one]
+    rw [← map_mul, show b * b = 1 from Subtype.ext (AS35YR.siegel_mul_self hp₁'c'), map_one]
   have haW : ∀ w ∈ W, ρ a w ∈ W := hW a hcR.2
   have hbW : ∀ w ∈ W, ρ b w ∈ W := hW b hc'R.2
   have hWN : W ≤ N := inf_le_left

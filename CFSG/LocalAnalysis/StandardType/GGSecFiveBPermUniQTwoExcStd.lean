@@ -24,7 +24,7 @@ theorem mem_normalizer_of_isComponentOf_of_not_isCyclic {G : Type} [Group G] [Fi
     rw [show z * a = a * z from h.symm, mul_inv_cancel_right]
   have hC : (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj z).toMonoidHom =
       Subgroup.centralizer ({a} : Set G) := by
-    rw [Subgroup.map_conj_centralizer_singleton, hza']
+    rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, hza']
   have hM' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hM z
   rw [hC] at hM'
   have hEz : E ≤ M.map (MulAut.conj z).toMonoidHom := by

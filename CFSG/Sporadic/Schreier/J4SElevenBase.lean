@@ -15,6 +15,7 @@ public meta import CFSG.Sporadic.Schreier.J4SPrimes
 public import CFSG.Sporadic.J4.Local
 public import CFSG.Sporadic.Schreier.J4SOrbitsBase
 public meta import CFSG.Sporadic.Schreier.J4SOrbitsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 @[expose] public noncomputable section
 
@@ -53,19 +54,15 @@ theorem rep_commP {g h : J} {P Q : Pair} (hg : Rep Sp φ g P) (hh : Rep Sp φ h 
   rw [commutatorElement_def]
   exact rep_mulP (rep_mulP (rep_mulP hg hh) (rep_invP hg)) (rep_invP hh)
 
-theorem eq_of_rep_check {g h : J} {G H : Pair} (hg : Rep Sp φ g G) (hh : Rep Sp φ h H)
-    (hc : O.eq G.1 H.1 = true) : g = h :=
-  φ_injective (by rw [← hg.2.2.1, ← hh.2.2.1]; exact Sp.toMat_eq hg.1 hh.1 hc)
-
 theorem conj_of_rep_check {h x w : J} {Hp Xp Wp : Pair} (hh : Rep Sp φ h Hp)
     (hx : Rep Sp φ x Xp) (hw : Rep Sp φ w Wp) (hc : O.conjOK Hp.1 Xp.1 Wp.1 = true) :
     h * x * h⁻¹ = w := by
   rw [mul_inv_eq_iff_eq_mul]
-  exact eq_of_rep_check (rep_mulP hh hx) (rep_mulP hw hh) hc
+  exact eq_of_rep (rep_mulP hh hx) (rep_mulP hw hh) hc
 
 theorem pow_eq_one_of_rep_check {x : J} {Xp : Pair} (hx : Rep Sp φ x Xp) {n : ℕ}
     (hc : O.eq (O.pow Xp.1 n) O.one = true) : x ^ n = 1 :=
-  eq_of_rep_check (rep_powP hx n) rep_oneP hc
+  eq_of_rep (rep_powP hx n) rep_oneP hc
 
 theorem qx_mem : qx ∈ Q11 := Subgroup.subset_closure (Set.mem_insert _ _)
 
@@ -88,31 +85,6 @@ theorem ne_of_rowsDiffer {M N : Array ℕ} (hM : Sp.WF M) (hN : Sp.WF N)
   intro e
   apply Sp.toVec_ne ht
   rw [Sp.toVec_vmul (Sp.unit_wf t) hM, Sp.toVec_vmul (Sp.unit_wf t) hN, e]
-
-theorem mem_normalizer_closure_pair {G : Type*} [Group G] [Finite G] {x y h : G}
-    (hx : h * x * h⁻¹ ∈ Subgroup.closure ({x, y} : Set G))
-    (hy : h * y * h⁻¹ ∈ Subgroup.closure ({x, y} : Set G)) :
-    h ∈ Subgroup.normalizer (Subgroup.closure ({x, y} : Set G) : Set G) := by
-  set R := Subgroup.closure ({x, y} : Set G)
-  have hle : R.map (MulAut.conj h).toMonoidHom ≤ R := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
-    rintro _ (rfl | rfl)
-    · exact hx
-    · exact hy
-  have heq : R.map (MulAut.conj h).toMonoidHom = R :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj h).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [← heq]
-    exact ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← heq] at hg
-    obtain ⟨g', hg', e⟩ := hg
-    have e' : g' = g := (MulAut.conj h).injective e
-    rwa [← e']
 
 theorem mem_normalizer_Q11 {h : J} (hx : h * qx * h⁻¹ ∈ Q11) (hy : h * qy * h⁻¹ ∈ Q11) :
     h ∈ Subgroup.normalizer (Q11 : Set J) :=

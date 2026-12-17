@@ -6,6 +6,11 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import CFSG.Certificates.Kernel.Fi22LH.Prim
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -25,13 +30,6 @@ theorem cnt_le (x : Nat) : ∀ s j, cnt x s j ≤ 2 ^ s
     have := cnt_le x s (2 * j + 1)
     rw [Nat.pow_succ]
     omega
-
-theorem sum_pairs (f : Nat → Nat) : ∀ n,
-    ∑ j ∈ Finset.range n, (f (2 * j) + f (2 * j + 1)) = ∑ j ∈ Finset.range (2 * n), f j
-  | 0 => by simp
-  | n + 1 => by
-    rw [Finset.sum_range_succ, sum_pairs f n, show 2 * (n + 1) = 2 * n + 1 + 1 by ring,
-      Finset.sum_range_succ, Finset.sum_range_succ, Nat.add_assoc]
 
 theorem sum_cnt (x : Nat) : ∀ s n,
     ∑ j ∈ Finset.range n, cnt x s j = ∑ j ∈ Finset.range (2 ^ s * n), (x.testBit j).toNat
@@ -93,12 +91,10 @@ theorem cnt_pair_lt (x s : Nat) (hs : 2 ≤ s) (n i : Nat) :
   have h3 := two_mul_lt s hs
   split <;> omega
 
-theorem nsub_one (a : Nat) : Nat.sub a (nat_lit 1) = a - 1 := rfl
-
 theorem rep_gen {W w n : Nat} (hw : 0 < w) (hn : w * n = W) (v : Nat) :
     Nat.mul v (Nat.div (Nat.sub (Nat.shiftLeft (nat_lit 1) W) (nat_lit 1))
       (Nat.sub (Nat.shiftLeft (nat_lit 1) w) (nat_lit 1))) = lanes w (fun _ => v) n := by
-  rw [shiftLeft_one, shiftLeft_one, nsub_one, nsub_one, ← hn]
+  rw [bmS_shl, bmS_shl, nsub_one, nsub_one, ← hn]
   change v * ((2 ^ (w * n) - 1) / (2 ^ w - 1)) = _
   rw [← lanes_ones_eq hw n, lanes_mul_const, lanes_congr fun i _ => Nat.mul_one v]
 
@@ -117,10 +113,6 @@ theorem testBit_rep {w n : Nat} (hw : 0 < w) (hn : w * n = 3584) {v : Nat} (hv :
     {p : Nat} (hp : 3584 ≤ p) : (rep w v).testBit p = false :=
   Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (rep_lt hw hn hv) (Nat.pow_le_pow_right (by decide) hp))
 
-theorem nlor_eq (a b : Nat) : Nat.lor a b = a ||| b := rfl
-
-theorem nshl_eq (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
-
 theorem masks_eq : masks = Nat.lor (rep (nat_lit 2) (nat_lit 1))
     (Nat.lor (Nat.shiftLeft (rep (nat_lit 4) (nat_lit 3)) (nat_lit 3584))
     (Nat.lor (Nat.shiftLeft (rep (nat_lit 8) (nat_lit 15)) (nat_lit 7168))
@@ -138,8 +130,8 @@ theorem testBit_masks (q : Nat) : masks.testBit q =
       (decide (14336 ≤ q) && (rep 32 65535).testBit (q - 14336)) ||
       (decide (17920 ≤ q) && (rep 64 4294967295).testBit (q - 17920)) ||
       (decide (21504 ≤ q) && (rep 64 1).testBit (q - 21504))) := by
-  rw [masks_eq, nlor_eq, nlor_eq, nlor_eq, nlor_eq, nlor_eq, nlor_eq, nshl_eq, nshl_eq, nshl_eq,
-    nshl_eq, nshl_eq, nshl_eq, Nat.testBit_or, Nat.testBit_or, Nat.testBit_or, Nat.testBit_or,
+  rw [masks_eq, raw_lor, raw_lor, raw_lor, raw_lor, raw_lor, raw_lor, r_shl, r_shl, r_shl,
+    r_shl, r_shl, r_shl, Nat.testBit_or, Nat.testBit_or, Nat.testBit_or, Nat.testBit_or,
     Nat.testBit_or, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft,
     Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft]
   simp only [Bool.or_assoc]
@@ -147,7 +139,7 @@ theorem testBit_masks (q : Nat) : masks.testBit q =
 theorem mI_testBit (i q : Nat) :
     (mI masks i).testBit q = (decide (q < 3584) && masks.testBit (3584 * i + q)) := by
   unfold mI
-  rw [shiftLeft_one, nsub_one, testBit_fld]
+  rw [bmS_shl, nsub_one, testBit_fld]
   rfl
 
 theorem rep_lt' : (rep 2 1 < 2 ^ 3584) ∧ rep 4 3 < 2 ^ 3584 ∧ rep 8 15 < 2 ^ 3584 ∧
@@ -325,7 +317,7 @@ theorem popK_eq {x : Nat} (hx : x < 2 ^ 3584) :
     exact pair_addShift (w := 32) (n := 56) (by decide)
       (fun i _ => cnt_pair_lt x 5 (by decide) _ i)
   unfold popK
-  simp only [strictN_eq]
+  simp only [QMdlK.strictN_q]
   rw [ha, hb, hc, hd, he, hf, mI6, rep_eq (n := 56) (by decide) (by decide)]
   change ((lanes 64 (cnt x 6) 56 * lanes 64 (fun _ => 1) 56) >>> 3520) &&& (2 ^ 64 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, div_mod_pow,
@@ -385,21 +377,10 @@ theorem pop64_eq (x : UInt64) : pop64 x = ∑ t ∈ Finset.range 64, (x.toNat.te
     final_sum (B := 8) (fun i => cnt_le x.toNat 3 i) (by decide), show 7 + 1 = 8 by rfl, sum_cnt]
   rfl
 
-theorem fold_add_sum (g : Nat → Nat) : ∀ n,
-    Nat.fold n (fun w _ acc => acc + g w) 0 = ∑ w ∈ Finset.range n, g w
-  | 0 => by rw [Nat.fold_zero, Finset.sum_range_zero]
-  | n + 1 => by rw [Nat.fold_succ, fold_add_sum g n, Finset.sum_range_succ]
-
-theorem sum_blocks (h : Nat → Nat) : ∀ n,
-    ∑ w ∈ Finset.range n, ∑ t ∈ Finset.range 64, h (64 * w + t) = ∑ y ∈ Finset.range (64 * n), h y
-  | 0 => by simp
-  | n + 1 => by
-    rw [Finset.sum_range_succ, sum_blocks h n, Nat.mul_succ, Finset.sum_range_add]
-
 theorem andPop_eq {A B : Bits} (_hA : A.size = 55) (_hB : B.size = 55) :
     andPop A B = (List.range 3520).countP fun y => bitAt A y && bitAt B y := by
   unfold andPop
-  rw [fold_add_sum, countP_range, show 3520 = 64 * 55 by rfl, ← sum_blocks]
+  rw [fold_sum, countP_range, show 3520 = 64 * 55 by rfl, ← count_sum_blocks]
   refine Finset.sum_congr rfl fun w _ => ?_
   rw [pop64_eq]
   refine Finset.sum_congr rfl fun t ht => ?_

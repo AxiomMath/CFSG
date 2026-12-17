@@ -56,8 +56,8 @@ theorem factorization_card_L2 {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q : 
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_of_modEq_one_of_prime hr hq)
   have hp1zero : (q + 1).factorization r = 0 := by
     simpa using factorization_pow_add_one_eq_zero (k := 1) hr hr2 hq
-  rw [Nat.factorization_mul hq0 hq2, Finsupp.add_apply, hsq,
-    Nat.factorization_mul hm1 hp1, Finsupp.add_apply, hqzero, hp1zero]
+  rw [Nat.factorization_mul hq0 hq2, add_apply, hsq,
+    Nat.factorization_mul hm1 hp1, add_apply, hqzero, hp1zero]
   ring
 
 theorem factorization_card_Sp4 {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q : 2 ≤ q)
@@ -85,10 +85,10 @@ theorem factorization_card_Sp4 {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q :
   have hq4zero : (q ^ 4).factorization r = 0 := by
     rw [Nat.factorization_pow]
     simp [hqzero]
-  rw [Nat.factorization_mul hq4q (mul_ne_zero hq2 hq4), Finsupp.add_apply,
-    Nat.factorization_mul hq2 hq4, Finsupp.add_apply, hq4zero, hsq4,
-    Nat.factorization_mul hq2 hq2p1, Finsupp.add_apply, hsq,
-    Nat.factorization_mul hm1 hp1, Finsupp.add_apply, hp1zero, hq2p1zero]
+  rw [Nat.factorization_mul hq4q (mul_ne_zero hq2 hq4), add_apply,
+    Nat.factorization_mul hq2 hq4, add_apply, hq4zero, hsq4,
+    Nat.factorization_mul hq2 hq2p1, add_apply, hsq,
+    Nat.factorization_mul hm1 hp1, add_apply, hp1zero, hq2p1zero]
   ring
 
 theorem factorization_card_U3 {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q : 2 ≤ q)
@@ -110,9 +110,9 @@ theorem factorization_card_U3 {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q : 
     factorization_pow_add_one_eq_zero (k := 3) hr hr2 hq
   have hp1zero : (q + 1).factorization r = 0 := by
     simpa using factorization_pow_add_one_eq_zero (k := 1) hr hr2 hq
-  rw [Nat.factorization_mul (mul_ne_zero hq3 hq3p1) hq2, Finsupp.add_apply,
-    Nat.factorization_mul hq3 hq3p1, Finsupp.add_apply, hq3zero, hq3p1zero, zero_add,
-    hsq, Nat.factorization_mul hm1 hp1, Finsupp.add_apply, hp1zero, add_zero]
+  rw [Nat.factorization_mul (mul_ne_zero hq3 hq3p1) hq2, add_apply,
+    Nat.factorization_mul hq3 hq3p1, add_apply, hq3zero, hq3p1zero, zero_add,
+    hsq, Nat.factorization_mul hm1 hp1, add_apply, hp1zero, add_zero]
   exact zero_add _
 
 theorem factorization_card_L2Square {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q : 2 ≤ q)
@@ -131,9 +131,9 @@ theorem factorization_card_L2Square {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (
   have hp1zero : (q + 1).factorization r = 0 := by
     simpa using factorization_pow_add_one_eq_zero (k := 1) hr hr2 hq
   have h1 : (q ^ 2 - 1).factorization r = (q - 1).factorization r := by
-    rw [hsq, Nat.factorization_mul hm1 hp1, Finsupp.add_apply, hp1zero, add_zero]
-  rw [Nat.factorization_mul hq2 (pow_ne_zero 2 hq2m1), Finsupp.add_apply, hq2zero,
-    Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul, h1]
+    rw [hsq, Nat.factorization_mul hm1 hp1, add_apply, hp1zero, add_zero]
+  rw [Nat.factorization_mul hq2 (pow_ne_zero 2 hq2m1), add_apply, hq2zero,
+    Nat.factorization_pow, smul_apply, nsmul_eq_mul, h1]
   ring
 
 theorem factorization_card_Sz {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q : 2 ≤ q)
@@ -148,8 +148,8 @@ theorem factorization_card_Sz {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h2q : 
     rw [Nat.factorization_pow]; simp [hqzero]
   have hq2p1zero : (q ^ 2 + 1).factorization r = 0 :=
     factorization_pow_add_one_eq_zero (k := 2) hr hr2 hq
-  rw [Nat.factorization_mul (mul_ne_zero hq2 hq2p1) hm1, Finsupp.add_apply,
-    Nat.factorization_mul hq2 hq2p1, Finsupp.add_apply, hq2zero, hq2p1zero]
+  rw [Nat.factorization_mul (mul_ne_zero hq2 hq2p1) hm1, add_apply,
+    Nat.factorization_mul hq2 hq2p1, add_apply, hq2zero, hq2p1zero]
   simp
 
 theorem not_dvd_gcd_three_add_one {q r : ℕ} (hr : r.Prime) (h2q : 2 ≤ q)

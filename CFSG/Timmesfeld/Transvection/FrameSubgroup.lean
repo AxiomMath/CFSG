@@ -27,21 +27,17 @@ namespace SubgroupForm
 
 variable {G : Type*} [Group G] {V : Subgroup G} {Δ : Set (Subgroup G)}
 
-theorem commuting_subgroupOf_iff' {B C : Subgroup G} (hB : B ≤ V) (hC : C ≤ V) :
-    Commuting (B.subgroupOf V) (C.subgroupOf V) ↔ Commuting B C := by
-  rw [Restrict.commuting_subgroupOf_iff, inf_of_le_left hB, inf_of_le_left hC]
-
 theorem meetsLines_restrict (hΔV : ∀ X ∈ Δ, X ≤ V) (h : MeetsLines Δ) :
     MeetsLines (restrict Δ V) := by
   rintro _ ⟨A, ⟨hA, hAV⟩, rfl⟩ _ ⟨B, ⟨hB, hBV⟩, rfl⟩ hAB hc _ ⟨C, ⟨hC, hCV⟩, rfl⟩
   have hAB' : A ≠ B := fun e => hAB (e ▸ rfl)
-  obtain ⟨D, ⟨hD, hDl⟩, hCD⟩ := h A hA B hB hAB' ((commuting_subgroupOf_iff' hAV hBV).1 hc) C hC
+  obtain ⟨D, ⟨hD, hDl⟩, hCD⟩ := h A hA B hB hAB' ((RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hAV hBV).1 hc) C hC
   have hDV := hΔV D hD
   refine ⟨D.subgroupOf V, ⟨⟨D, ⟨hD, hDV⟩, rfl⟩, ?_⟩,
-    (commuting_subgroupOf_iff' hCV hDV).2 hCD⟩
+    (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hCV hDV).2 hCD⟩
   rintro _ ⟨X, ⟨hX, hXV⟩, rfl⟩ hXA hXB
-  exact (commuting_subgroupOf_iff' hXV hDV).2 (hDl X hX ((commuting_subgroupOf_iff' hXV hAV).1 hXA)
-    ((commuting_subgroupOf_iff' hXV hBV).1 hXB))
+  exact (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV hDV).2 (hDl X hX ((RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV hAV).1 hXA)
+    ((RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV hBV).1 hXB))
 
 theorem isSmallFrame_restrict (hΔV : ∀ X ∈ Δ, X ≤ V) {r : ℕ} {P Q : Fin r → Subgroup G}
     {k : Fin r} (h : IsSmallFrame Δ P Q k) :
@@ -51,12 +47,12 @@ theorem isSmallFrame_restrict (hΔV : ∀ X ∈ Δ, X ≤ V) {r : ℕ} {P Q : Fi
   refine ⟨⟨fun i => ⟨P i, ⟨h.memP i, hP i⟩, rfl⟩, fun i => ⟨Q i, ⟨h.memQ i, hQ i⟩, rfl⟩,
     fun i => Restrict.opposite_subgroupOf (hP i) (hQ i) (h.opposite i), fun i j hij => ?_⟩, ?_⟩
   · rw [← Subgroup.subgroupOf_sup (hP i) (hQ i), ← Subgroup.subgroupOf_sup (hP j) (hQ j),
-      commuting_subgroupOf_iff' (sup_le (hP i) (hQ i)) (sup_le (hP j) (hQ j))]
+      RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (sup_le (hP i) (hQ i)) (sup_le (hP j) (hQ j))]
     exact h.commuting i j hij
   · rintro _ ⟨X, ⟨hX, hXV⟩, rfl⟩ hXc
     have hle := h.residue X hX fun i hi =>
-      ⟨(commuting_subgroupOf_iff' hXV (hP i)).1 (hXc i hi).1,
-        (commuting_subgroupOf_iff' hXV (hQ i)).1 (hXc i hi).2⟩
+      ⟨(RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV (hP i)).1 (hXc i hi).1,
+        (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV (hQ i)).1 (hXc i hi).2⟩
     simp only
     rw [← Subgroup.subgroupOf_sup (hP k) (hQ k)]
     intro x hx

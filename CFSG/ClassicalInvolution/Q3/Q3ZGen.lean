@@ -14,16 +14,6 @@ open TauCeti.GLSymplecticFin (RootSubgroupIndex eq_top_of_adjacent_of_long
   positiveLongRootTransvectionHom_apply negativeLongRootTransvectionUnit
   negativeLongRootTransvectionHom_apply)
 
-private theorem elt_mem_of_one {n : ℕ} (H : Subgroup (StatedSp n (ZMod 3)))
-    (r : RootSubgroupIndex n) (h : elt r (1 : ZMod 3) ∈ H) (c : ZMod 3) : elt r c ∈ H := by
-  have hnat : ∀ k : ℕ, elt r (k : ZMod 3) ∈ H := by
-    intro k
-    induction k with
-    | zero => simp [elt_zero]
-    | succ k ih => rw [Nat.cast_succ, elt_add]; exact H.mul_mem ih h
-  rw [← ZMod.natCast_zmod_val c]
-  exact hnat _
-
 private theorem equivStatedSp_difference {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : ZMod 3) :
     equivStatedSp n (ZMod 3) (differenceShortRootUnit hij c) = elt (.difference i j hij) c := by
   rw [elt, RootSubgroupIndex.hom_difference, differenceShortRootHom_apply, toAdd_ofAdd]

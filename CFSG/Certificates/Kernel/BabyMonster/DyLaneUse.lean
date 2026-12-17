@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.BabyMonster.DyLaneSound
 public import CFSG.Certificates.Kernel.BabyMonster.DyStabP
 public import CFSG.Certificates.Kernel.BabyMonster.FixSound
 public import CFSG.Certificates.Kernel.BabyMonster.Native.DyLaneQ
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -111,7 +113,7 @@ theorem contOK_of_lanes {Bs SS KK : List (List ℕ)} (hD : LnData Bs SS KK) {R :
     exact Nat.div_mul_le_self _ _
   have h5 : (2 : ℕ) ^ 4371 < 2 ^ 5000 := Nat.pow_lt_pow_right (by decide) (by decide)
   change _ + 1 ≤ Nat.shiftLeft 1 5000
-  rw [shl_one]
+  rw [bmS_shl]
   omega
 
 end CFSG.KC.BM.Ln

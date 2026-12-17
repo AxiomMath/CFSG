@@ -26,9 +26,6 @@ open CFSG.Sporadic.Co1.U6OddNative CFSG.Perm.Native
 open CFSG.Sporadic.Co1.Module (co1Act v₂ toVecD_v₂)
 open CFSG.Sporadic.Co1.Module.CoTwo
 
-theorem lit_ok : ∃ W : U6W, U6OK W :=
-  Certificates.certificate10078
-
 @[expose] def U0 : Subgroup NativeSporadic.Co1 :=
   vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2)
 
@@ -38,11 +35,11 @@ theorem lit_ok : ∃ W : U6W, U6OK W :=
 
 theorem y₀_mem_cls :
     toVecD 24 u2 ∈ Pairs.cls 3 :=
-  y₀_mem_cls_lit lit_ok
+  y₀_mem_cls_lit Certificates.certificate10078
 
 theorem card_U0 :
     Nat.card U0 = 9196830720 :=
-  card_U0_lit lit_ok
+  card_U0_lit Certificates.certificate10078
 
 theorem conj_fix {h m : NativeSporadic.Co1} {a b : Fin 24 → ZMod 2} (hh : co1Act h a = b)
     (hm : co1Act m a = a) : co1Act (h * m * h⁻¹) b = b := by
@@ -55,20 +52,20 @@ theorem conj_fix {h m : NativeSporadic.Co1} {a b : Fin 24 → ZMod 2} (hh : co1A
 
 theorem norm_ex_five :
     ∃ g ∈ U0, orderOf g = 5 ∧ Nat.card (normU g) ∣ 120 :=
-  norm_ex_five_lit lit_ok
+  norm_ex_five_lit Certificates.certificate10078
 
 theorem norm_ex_seven :
     ∃ g ∈ U0, orderOf g = 7 ∧ Nat.card (normU g) ∣ 42 :=
-  norm_ex_seven_lit lit_ok
+  norm_ex_seven_lit Certificates.certificate10078
 
 theorem norm_ex_eleven :
     ∃ g ∈ U0, orderOf g = 11 ∧ Nat.card (normU g) ∣ 55 :=
-  norm_ex_eleven_lit lit_ok
+  norm_ex_eleven_lit Certificates.certificate10078
 
 theorem s0_exists :
     ∃ S : Subgroup NativeSporadic.Co1, Nat.card S = 729 ∧ S ≤ U0 ∧
     ∀ A : Subgroup NativeSporadic.Co1, A ≤ S → (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) →
       Nat.card A < 243 :=
-  s0_exists_lit lit_ok
+  s0_exists_lit Certificates.certificate10078
 
 end CFSG.Sporadic.Co1.Module.U6Odd

@@ -69,10 +69,6 @@ theorem pinnedX_one_mul_self
     pinnedX τ K α 1 * pinnedX τ K α 1 = 1 := by
   rw [← pinnedX_add, one_add_one_eq_two, h2, pinnedX_zero]
 
-theorem pinnedX_one_ne_one
-    (α : Fin τ.rank → ℤ) : pinnedX τ K α 1 ≠ 1 := fun h =>
-  one_ne_zero (pinnedX_injective τ K α (h.trans (pinnedX_zero τ K α).symm))
-
 theorem pinnedX_one_ne_pinnedX_one
     {θ β : Fin τ.rank → ℤ} (hθ : IsRoot τ θ ∧ 0 < height θ)
     (hβ : IsRoot τ β ∧ 0 < height β) (hne : θ ≠ β) :
@@ -137,7 +133,7 @@ theorem even_Chevalley_coordinate_fields_fixed_four_group
       pinnedX τ K (Pi.single j 1) 1 * pinnedX τ K θ 1 :=
     commute_pinnedX_of_forall_height_le K hθ hmax hβ.1 hβ.2 1 1
   obtain ⟨A, hAmem, hAle, hA, hAcard⟩ := FourGroup.exists_kleinFour (pinnedX_one_mul_self h2 θ)
-    (pinnedX_one_mul_self h2 _) hxy (pinnedX_one_ne_one θ) (pinnedX_one_ne_one _)
+    (pinnedX_one_mul_self h2 _) hxy (HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one θ) (HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one _)
     (pinnedX_one_ne_pinnedX_one ⟨hθ, height_pos_of_forall_height_le hmax⟩ hβ (Ne.symm hj))
   refine ⟨A, hAle _ (pinnedX_mem_adjointGroup θ 1) (pinnedX_mem_adjointGroup _ 1), hA, hAcard,
     fun δ g hg => ?_⟩

@@ -76,13 +76,6 @@ theorem tiL_mem_monomialSubgroup (g : ↥(monomialSub τ F)) :
     tiL τ F L g ∈ monomialSubgroup τ L :=
   baseChangeGL_mem_monomialSubgroup _ g.2
 
-theorem canonicalRep_baseChange_eq {R S : Type} [Field R] [Field S] (f : R →+* S)
-    (w : WeylGroup τ) :
-    baseChangeGL f (canonicalRep (coxeterSystem τ) R w) = canonicalRep (coxeterSystem τ) S w := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd hω, canonicalRep_wordProd hω, map_list_prod, List.map_map]
-  exact congrArg List.prod (List.map_congr_left fun i _ => baseChangeGL_weylElt_one f i)
-
 theorem tiL_frobenius [Finite F] (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card F)
     (g : ↥(monomialSub τ F)) :
     Units.map (entrywiseHom Fr) (tiL τ F L g) = tiL τ F L g := by

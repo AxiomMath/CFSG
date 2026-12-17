@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der72a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,20 +14,6 @@ open scoped commutatorElement
 section Cyc
 
 variable {G : Type} [Group G]
-
-theorem commutator_mem_centralizer_of_cyclic {H : Subgroup G} (hH : IsCyclic ↥H) {m₁ m₂ : G}
-    (h₁ : m₁ ∈ normalizer (H : Set G)) (h₂ : m₂ ∈ normalizer (H : Set G)) :
-    ⁅m₁, m₂⁆ ∈ centralizer (H : Set G) := by
-  let _ : CommGroup (MulAut ↥H) :=
-    (IsCyclic.mulAutMulEquiv ↥H).toMonoidHom.commGroupOfInjective
-      (IsCyclic.mulAutMulEquiv ↥H).injective
-  let a : ↥(normalizer (H : Set G)) := ⟨m₁, h₁⟩
-  let b : ↥(normalizer (H : Set G)) := ⟨m₂, h₂⟩
-  have h1 : ⁅a, b⁆ ∈ H.normalizerMonoidHom.ker := by
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
-  rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf] at h1
-  exact h1
 
 theorem commutator_le_centralizer_of_cyclic {H K : Subgroup G} (hH : IsCyclic ↥H)
     (hK : K ≤ normalizer (H : Set G)) : ⁅K, K⁆ ≤ centralizer (H : Set G) := by

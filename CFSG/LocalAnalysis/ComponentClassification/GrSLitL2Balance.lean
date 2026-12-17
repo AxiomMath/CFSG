@@ -40,28 +40,25 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import Certificates.Kernel.PermCent.KL27
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
 namespace CFSG.ComponentClassification.GrSLit
 
 open CFSG Subgroup CFSG.GH74.KGroups Equiv
-
-theorem pPrimeCore_eq_bot_of_isPGroup {H : Type*} [Group H] [Finite H] (hp : IsPGroup 2 H) :
-    pPrimeCore 2 H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [pPrimeCore_eq_bot_iff]
-  intro N _ hN
-  obtain ⟨k, hk⟩ := (hp.to_subgroup N).exists_card_eq
-  rw [hk] at hN
-  rcases k with _ | k
-  · exact card_eq_one.mp (by rw [hk, pow_zero])
-  · exfalso
-    have h2 : 2 ∣ 2 ^ (k + 1) := dvd_pow_self 2 (Nat.succ_ne_zero k)
-    rw [Nat.Coprime, Nat.gcd_eq_left h2] at hN
-    exact absurd hN (by norm_num)
 
 theorem isLocallyTwoBalanced_of_autModel {K : Type} [Group K] {n : ℕ}
     (M : AutModel K (Equiv.Perm (Fin n))) (hPA : M.P ≤ M.A)
@@ -142,10 +139,6 @@ theorem l27_norm_check : (elemsT L27.QA).all
     (fun y => (elemsT L27.QP).all fun x => L27.QP.sift (y * x * y⁻¹) 0) = true :=
   Certificates.certificate2331.2.1
 
-theorem l27_inv_check : (elemsT L27.QP).all (fun x => !(decide (x * x = 1)) || decide (x = 1) ||
-    (elemsT L27.QA).all fun y => !(decide (y * x = x * y)) || decide (y ^ 16 = 1)) = true :=
-  Certificates.certificate2331.2.2.1
-
 theorem isLocallyTwoBalanced_of_psl27 {K : Type} [Group K] (h : Blueprint.LieModel K .PSL 2 7 1) :
     ClassicalInvolution.Balance.IsLocallyTwoBalanced K := by
   obtain ⟨e⟩ := L27.equiv_of_lieModel h
@@ -162,14 +155,10 @@ theorem isLocallyTwoBalanced_of_psl27 {K : Type} [Group K] (h : Blueprint.LieMod
   · rw [hP, hA, card_group _ L27.QA_ok, card_group _ L27.QP_ok, L27.QA_valid.2, L27.QP_valid.2]
   · rw [hP, hA]
     intro x hx hx2 hx1 y hy hyx
-    have h1 := forall_of_all _ L27.QP_ok l27_inv_check x hx
+    have h1 := forall_of_all _ L27.QP_ok Certificates.inv2331 x hx
     simp only [hx2, hx1, decide_true, decide_false, Bool.not_true, Bool.false_or] at h1
     have h2 := List.all_eq_true.1 h1 y ((mem_elemsT _ L27.QA_ok y).2 hy)
     simpa [hyx] using h2
-
-theorem a5_inv_check : ∀ x y : Perm (Fin 5), Perm.sign x = 1 → x * x = 1 → x ≠ 1 →
-    y * x = x * y → y ^ 16 = 1 :=
-  Certificates.certificate2331.2.2.2
 
 theorem isLocallyTwoBalanced_of_alternating_five {K : Type} [Group K]
     (e : K ≃* alternatingGroup (Fin 5)) : ClassicalInvolution.Balance.IsLocallyTwoBalanced K := by
@@ -191,11 +180,11 @@ theorem isLocallyTwoBalanced_of_alternating_five {K : Type} [Group K]
     rw [card_top, nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]
     decide
   · intro x hx hx2 hx1 y _ hyx
-    exact a5_inv_check x y (Perm.mem_alternatingGroup.mp hx) hx2 hx1 hyx
+    exact Certificates.Kernel.PkCV.L27T.kA5Inv x y (Perm.mem_alternatingGroup.mp hx) hx2 hx1 hyx
 
 theorem isLocallyTwoBalanced_of_psl25 {K : Type} [Group K] (h : Blueprint.LieModel K .PSL 2 5 1) :
     ClassicalInvolution.Balance.IsLocallyTwoBalanced K := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GSThmB.statedClassicalModel_of_lieModel_ne_zero (by norm_num) h
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   obtain ⟨e'⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five F
     (Or.inr (by simpa using hF))
   exact isLocallyTwoBalanced_of_alternating_five (e.trans e')
@@ -226,8 +215,8 @@ theorem commutator_wGroup_le_of_l2 {a : G} {J E : Subgroup G}
   refine commutator_deltaCore_le_of_isLocallyTwoBalanced hJa hJ rfl ?_
     (fun x hx => mem_inf.mpr ⟨(mem_inf.mp (hE hx)).2, (mem_inf.mp (hE hx)).1⟩) h4 h2
   rcases hmodel with h5 | h7
-  · exact isLocallyTwoBalanced_of_psl25 (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h5)
-  · exact isLocallyTwoBalanced_of_psl27 (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h7)
+  · exact isLocallyTwoBalanced_of_psl25 (Blueprint.LieModel.of_mulEquiv e.symm h5)
+  · exact isLocallyTwoBalanced_of_psl27 (Blueprint.LieModel.of_mulEquiv e.symm h7)
 
 end Components
 

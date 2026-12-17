@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenCanon
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenStage
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

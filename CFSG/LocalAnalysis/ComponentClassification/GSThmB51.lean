@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.LBalanceAssemblyCentral
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainOrbitTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitType
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -44,16 +47,16 @@ theorem lBalancePLayer_centralizer_sup_le {p : ℕ} [Fact p.Prime] {A' : Subgrou
     (hM : LBalance.SchreierSections ↥(centralizer (A' : Set X) ⊔ zpowers y)) :
     lBalancePLayer p (centralizer ((A' ⊔ zpowers y : Subgroup X) : Set X)) ≤
       lBalancePLayer p (centralizer (A' : Set X)) := by
-  have hxY := LBalance.Asm.mem_normalizer_centralizer hyN
+  have hxY := mem_normalizer_centralizer_of_mem hyN
   have hYM : centralizer (A' : Set X) ≤ centralizer (A' : Set X) ⊔ zpowers y := le_sup_left
-  have hxM : y ∈ centralizer (A' : Set X) ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+  have hxM : y ∈ centralizer (A' : Set X) ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
   have hMN : centralizer (A' : Set X) ⊔ zpowers y ≤
       normalizer (centralizer (A' : Set X) : Set X) :=
     sup_le le_normalizer (zpowers_le.mpr hxY)
   have hCP : centralizer ((A' ⊔ zpowers y : Subgroup X) : Set X) =
       centralizer (A' : Set X) ⊓ centralizer ({y} : Set X) := by
     refine le_antisymm (le_inf (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
-      (centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_right (mem_zpowers y))))) ?_
+      (centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_right (mem_zpowers y))))) ?_
     rintro z ⟨hzQ, hzx⟩
     have hle : A' ⊔ zpowers y ≤ centralizer ({z} : Set X) := by
       refine sup_le (fun q hq => mem_centralizer_singleton_iff.mpr
@@ -76,7 +79,7 @@ theorem lBalancePLayer_centralizer_sup_le {p : ℕ} [Fact p.Prime] {A' : Subgrou
       lBalancePLayer p (centralizer (A' : Set X)) := by
     refine LBalance.Asm.pLayer_le_of_pComponents_le p _ _ hYM fun L hL => ?_
     have : Group.IsPerfect L := LBalance.pComponent_perfect p _ L hL
-    exact LBalance.Asm.le_of_perfect_le_sup_zpowers hxY (LBalance.subnormal_le hL.1)
+    exact LBalance.Asm.le_of_perfect_le_sup_zpowers hxY (IsSubnormal.le hL.1)
   exact h1.trans (h2.trans h3)
 
 theorem lBalancePLayer_centralizer_le_of_le
@@ -98,7 +101,7 @@ theorem lBalancePLayer_centralizer_le_of_le
     refine lt_top_iff_ne_top.mpr fun htop => heq (le_antisymm hA'A fun z hz => ?_)
     have h1 : (⟨z, hz⟩ : A) ∈ A'.subgroupOf A := htop ▸ mem_top _
     exact h1
-  obtain ⟨y, hyN, hyA'⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyA'⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (A'.subgroupOf A) hsub)
   have hyN' : (y : X) ∈ normalizer (A' : Set X) := by
     rw [mem_normalizer_iff]
@@ -117,7 +120,7 @@ theorem lBalancePLayer_centralizer_le_of_le
   set A'' := A' ⊔ zpowers (y : X) with hA''def
   have hA''A : A'' ≤ A := sup_le hA'A (zpowers_le.mpr y.2)
   have hA'A'' : A' < A'' := lt_of_le_of_ne le_sup_left fun h =>
-    hyA (h ▸ mem_sup_right (mem_zpowers (y : X)))
+    hyA (h ▸ Subgroup.mem_sup_right (mem_zpowers (y : X)))
   have hcardlt : Nat.card A' < Nat.card A'' :=
     card_lt_of_lt hA'A''
   have hcardle : Nat.card A'' ≤ Nat.card A := card_le_of_le hA''A
@@ -137,28 +140,6 @@ theorem lBalancePLayer_centralizer_le_of_le
     ih (Nat.card A - Nat.card A'') (by omega) A'' rfl hA''A
       (fun h => hA' (eq_bot_iff.mpr (h ▸ le_of_lt hA'A'')))
   exact hrest.trans hstep
-
-theorem isKGroupCat_of_ne_top' (hK : Assembly.KProper Blueprint.Catalog X) {M : Subgroup X}
-    (hM : M ≠ ⊤) : SectionRank.IsKGroupCat ↥M :=
-  UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-    (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK M hM
-
-theorem normalizer_ne_top_of_simple [IsSimpleGroup X] (hnonab : ∃ u v : X, u * v ≠ v * u)
-    {A : Subgroup X} (hA1 : A ≠ ⊥) (hA : IsPGroup 2 A) : normalizer (A : Set X) ≠ ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro htop
-  have hAn : A.Normal := normalizer_eq_top_iff.mp htop
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal A with h | h
-  · exact hA1 h
-  · obtain ⟨u, v, huv⟩ := hnonab
-    have hX : IsPGroup 2 X := by
-      rw [h] at hA
-      exact hA.of_equiv Subgroup.topEquiv
-    have : Nontrivial X := ⟨⟨u * v, v * u, huv⟩⟩
-    have hZ := hX.bot_lt_center
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with hc | hc
-    · exact (ne_of_gt hZ) hc
-    · exact huv ((mem_center_iff.mp (hc ▸ mem_top v : v ∈ center X)) u)
 
 omit [Finite X] in
 theorem mem_normalizer_of_gsUnbalancingTriple {a x : X} {J : Subgroup X}
@@ -190,7 +171,7 @@ theorem exists_involution_commute {C : Subgroup X} (hC : IsPGroup 2 C) (hC1 : C 
     hC.to_sup_of_normal_left' ht2 (zpowers_le.mpr htC)
   set D := C ⊔ zpowers t with hDdef
   have hCD : C ≤ D := le_sup_left
-  have htD : t ∈ D := mem_sup_right (mem_zpowers t)
+  have htD : t ∈ D := Subgroup.mem_sup_right (mem_zpowers t)
   have : Group.IsNilpotent D := hD.isNilpotent
   have hDN : D ≤ normalizer (C : Set X) := sup_le le_normalizer (zpowers_le.mpr htC)
   have : (C.subgroupOf D).Normal := (normal_subgroupOf_iff_le_normalizer hCD).mpr hDN
@@ -227,7 +208,7 @@ theorem commutator_le_oddCoreIn {L T : Subgroup X} {a : X} (haL : a ∈ normaliz
     (hsup : T ⊔ (pPrimeCore 2 L).map L.subtype = L) :
     ⁅L, zpowers a⁆ ≤ oddCoreIn L := by
   have hON : ∀ g ∈ normalizer (L : Set X), g ∈ normalizer (oddCoreIn L : Set X) := fun g hg =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L) hg
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L) hg
   have haO : a ∈ normalizer (oddCoreIn L : Set X) := hON a haL
   rw [commutator_le]
   intro l hl z hz
@@ -282,7 +263,7 @@ theorem inf_conjugate_eq_bot [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catal
   have hxC : x ∈ normalizer (C : Set X) := by
     rw [mem_normalizer_iff]
     intro z
-    simp only [hCdef, mem_inf, mem_conjugate_iff]
+    simp only [hCdef, mem_inf, SolAltLit.mem_conjugate_iff_conj]
     rw [show x * (x * z * x⁻¹) * x⁻¹ = z by
       calc x * (x * z * x⁻¹) * x⁻¹ = (x * x) * z * (x * x)⁻¹ := by group
         _ = z := by rw [hxx]; group]
@@ -300,7 +281,7 @@ theorem inf_conjugate_eq_bot [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catal
   have hJbL : UnbalancedGS.gsFixedLayer J b ≤ L := hC'.gsFixedLayer_le hLa
   have hJBL : GSLit.fixedLayer J B ≤ L := hJBb.trans hJbL
   have hsch : ∀ M : Subgroup X, M ≠ ⊤ → LBalance.SchreierSections ↥M := fun M hM =>
-    schreierSections_of_isKGroupCat hS (isKGroupCat_of_ne_top' hK hM)
+    schreierSections_of_isKGroupCat hS (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hM)
   have hNt : ∀ A' : Subgroup X, A' ≠ ⊥ → IsPGroup 2 A' → normalizer (A' : Set X) ≠ ⊤ :=
     fun A' h1 h2 => normalizer_ne_top_of_simple hnonab h1 h2
   have hb1 : zpowers b ≠ ⊥ := by
@@ -337,7 +318,7 @@ theorem inf_conjugate_eq_bot [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catal
     have heq : conjugate L a = L := eq_of_le_of_card_ge hle hcard
     rw [mem_normalizer_iff]
     intro z
-    rw [← mem_conjugate_iff, heq]
+    rw [← SolAltLit.mem_conjugate_iff_conj, heq]
   have hTa : UnbalancedGS.gsFixedLayer J b ≤ centralizer ({a} : Set X) :=
     (UnbalancedGS.gsFixedLayer_le_inf J b).trans (inf_le_left.trans hJa)
   have hLO : ⁅L, zpowers a⁆ ≤ oddCoreIn L := commutator_le_oddCoreIn haL hJbL hTa hsupL

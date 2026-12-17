@@ -19,16 +19,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem two_dvd_natCard_of_isSimpleGroup {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : 2 ∣ Nat.card R := by
-  rcases finite_or_infinite R with hR | hR
-  · obtain ⟨a, b, hab⟩ := hna
-    by_contra h2
-    have hodd : Odd (Nat.card R) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)
-    exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd) a b)
-  · rw [Nat.card_eq_zero_of_infinite]
-    exact dvd_zero 2
-
 theorem largeEvenLabelAll_weylNonSplit_of_card_lt {p : ℕ} {lab : LargeEvenLabel}
     (h : LargeEvenLabelAll lab fun R _ I _ => IsSimpleGroup R → (∃ a b : R, a * b ≠ b * a) →
       ∀ X : Subgroup (MulAut R), (X : Set (MulAut R)) ⊆ I → IsElemAbelian p X →
@@ -38,21 +28,6 @@ theorem largeEvenLabelAll_weylNonSplit_of_card_lt {p : ℕ} {lab : LargeEvenLabe
   h.mono fun _ _ _ _ hX hs hna =>
     ⟨0, TypeA.ggTorusLift_zero (two_dvd_natCard_of_isSimpleGroup hs hna),
       NbrTableBExc.ggTorusReflGenW_of_card_lt (hX hs hna)⟩
-
-private theorem not_dvd_sub_of_nonSplit {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
-    (hlab : LargeEvenInLambda2 lab) (h : GGNbrNonSplitLabel p lab)
-    (hu : LargeEvenUntwisted lab.tag) : ¬ p ∣ 2 ^ lab.n - 1 := fun hd => by
-  rcases Nat.lt_or_ge lab.n 2 with h2 | h2
-  · have hn : lab.n = 1 := by have := hlab.1; omega
-    rw [hn] at hd
-    exact hp.ne_one (Nat.dvd_one.mp (by simpa using hd))
-  · exact h.2.2.1 ⟨hu, h2, hd⟩
-
-private theorem largeEvenSplit_of_halfSplit_twF4 {p : ℕ} {lab : LargeEvenLabel}
-    (ht : lab.tag = .twF4) (h : LargeEvenHalfSplit p lab True) : LargeEvenSplit p lab := by
-  rcases h with h | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
-  · exact h
-  all_goals simp [ht] at h
 
 theorem ggNbrTableBWeylNonSplitOn_vac :
        GGNbrTableBWeylNonSplitOn GGNbrNonSplitVacLabel := by
@@ -99,12 +74,12 @@ theorem ggNbrTableBWeylNonSplitOn_vac :
         (Or.inl ⟨Or.inl ⟨ht, hr1⟩, fun j hj hj3 => ?_⟩)))))
       have hj1 : j = 1 := by simp only [ht, reduceCtorEq, ite_false] at hj3; omega
       subst hj1
-      simpa using not_dvd_sub_of_nonSplit hp hlab hns (by simp [ht, LargeEvenUntwisted])
+      simpa using CFSG.StandardType.not_dvd_sub_of_nonSplit hp hlab hns (by simp [ht, LargeEvenUntwisted])
   ·
     refine hsmall (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Or.inr ⟨ht, hr⟩, fun j hj hj3 => ?_⟩)))))
     have hj1 : j = 1 := by simp only [ht, ite_true] at hj3; omega
     subst hj1
-    simpa using not_dvd_sub_of_nonSplit hp hlab hns (by simp [ht, LargeEvenUntwisted])
+    simpa using CFSG.StandardType.not_dvd_sub_of_nonSplit hp hlab hns (by simp [ht, LargeEvenUntwisted])
   · exact hguard (largeEvenLabelAll_card_lt_symplecticTwo hp hp2 hlab ht hr)
 
 end CFSG.StandardType

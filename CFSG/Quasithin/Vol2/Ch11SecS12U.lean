@@ -55,7 +55,7 @@ theorem head_of_adjoint (hF : Nat.card F = 4) {Γ V Z L X : Subgroup G}
       Subgroup.normalizer (((L.subgroupOf Γ).map α₂ : Subgroup (PGL3 F)) : Set (PGL3 F)) := by
     rw [hA, ← Subgroup.map_equiv_normalizer_eq]
     exact Subgroup.map_mono (Subgroup.le_normalizer.trans (normalizer_S0P_le j₀))
-  obtain ⟨c, j₁, -, hcj⟩ := exists_conj_Ptheta hF (isSylowTwoOf_map φ hS0) hSA h1 hp hc
+  obtain ⟨c, j₁, -, hcj⟩ := exists_conj_Ptheta hF (H13.F431.U42.isSylowTwoOf_top_map' φ hS0) hSA h1 hp hc
   obtain ⟨α₃, hα₃⟩ : ∃ α₃ : ↥Γ →* PGL3 F, α₃ = (MulAut.conj c).toMonoidHom.comp α₂ := ⟨_, rfl⟩
   have hα₃L : (L.subgroupOf Γ).map α₃ = Ptheta F j₁ := by
     rw [hα₃, ← Subgroup.map_map]

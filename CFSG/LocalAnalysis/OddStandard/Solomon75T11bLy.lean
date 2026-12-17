@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.LyOddCoreAll
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -27,7 +28,7 @@ theorem pPrimeCore_cen_eq_bot_of_Ly {G : Type} [Group G] [Finite G] [IsSimpleGro
     ⟨e.trans hLy.some⟩
   obtain ⟨-, h⟩ := CFSG.Sporadic.LySchreier.full_group_all_involution_odd_core hF hnab hJ
   have h2 := h t ht
-  rwa [ComponentClassification.SymmetricLocal.oddCore_eq_pPrimeCore_two] at h2
+  rwa [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at h2
 
 end Ly
 

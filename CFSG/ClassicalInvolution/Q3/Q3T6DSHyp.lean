@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSFuse
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSComp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -57,9 +58,9 @@ theorem s_hyp51At_z : Hyp51At (Subgroup.closure ({z, t, a} : Set G)) z := by
     intro g hg
     rcases hg with hg | hg
     · exact ⟨hKC hg, fun y' hy' =>
-        (T7S22.commute_of_commutator_eq_bot hc₁' hy' (oddQuotMk_mem_modOdd hg (hKC hg))).symm⟩
+        (comm_of_commutator_eq_bot hc₁' hy' (oddQuotMk_mem_modOdd hg (hKC hg))).symm⟩
     · exact ⟨hK'C hg, fun y' hy' =>
-        (T7S22.commute_of_commutator_eq_bot hc₂' hy' (oddQuotMk_mem_modOdd hg (hK'C hg))).symm⟩
+        (comm_of_commutator_eq_bot hc₂' hy' (oddQuotMk_mem_modOdd hg (hK'C hg))).symm⟩
   exact ⟨fun L₁ L₂ h1 _ m1 _ => (hno L₁ h1 m1).elim, fun L hL hm => (hno L hL hm).elim⟩
 
 end Std20Three

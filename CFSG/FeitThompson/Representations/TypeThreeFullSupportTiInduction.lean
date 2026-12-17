@@ -17,6 +17,8 @@ import CFSG.FeitThompson.OddOrder.MaximalSubgroupsSelfNormalizing
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Statements.TypeIIIIVExclusionStatements
 
 public section
 
@@ -32,17 +34,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem derSignalizer_eq_dadeT [Finite G] (M : Subgroup G) :
-    Prep05.derSignalizer M = Prep06.dadeT M := by
-  funext a
-  have hd : Prep05.derSignalizer M
-      = Prep05.signalizerOn (((⁅M, M⁆ : Subgroup G) : Set G) \ {1}) := rfl
-  by_cases ha : a ∈ ((⁅M, M⁆ : Subgroup G) : Set G) \ {1}
-  · rw [hd, Prep05.signalizerOn_of_mem ha, Prep06.dadeT_of_mem ha,
-      Prep05.signalizer_eq, Prep06.sigSignalizer_eq]
-    rfl
-  · rw [hd, Prep05.signalizerOn_of_notMem ha, Prep06.dadeT_of_notMem ha]
-
 theorem extendZero_eq_extendByZero {X : Subgroup G} (f : ↥X → ℂ) :
     Prep05.extendZero f = extendByZero X f := by
   funext x
@@ -53,12 +44,6 @@ theorem extendZero_eq_extendByZero {X : Subgroup G} (f : ↥X → ℂ) :
     refine Function.extend_apply' _ _ _ ?_
     rintro ⟨a, rfl⟩
     exact hx a.2
-
-theorem indToTop_eq_indClassFun [Fintype G] (X : Subgroup G) (f : ↥X → ℂ) :
-    Prep05.indToTop X f = indClassFun X f := by
-  have h : (Fintype.ofFinite G) = (inferInstance : Fintype G) := Subsingleton.elim _ _
-  change @indClassFun G _ X (Fintype.ofFinite G) f = _
-  rw [h]
 
 theorem tauDerived_eq [Finite G] (M W₁ W₂ : Subgroup G) (f : ↥M → ℂ) :
     Prep05.tauDerived M W₁ W₂ f =
@@ -216,7 +201,7 @@ theorem centralizer_le_of_mem_dadeA0
         FNI_p_configuration_kappa_factors h₁ h₂ G hG04 L E₀ V₁ V₂ hLco
           hcfg.isWitnessedPConfiguration
       obtain ⟨hkM, -⟩ := h₆ G hG07 M hM L hLco a hsig ha1 hCM hLle hkL
-      exact absurd hkM (Set.nonempty_iff_ne_empty.1 hkappaM)
+      exact absurd hkM (Set.ne_empty_iff_nonempty.2 hkappaM)
   ·
     exact centralizer_le_M_of_mem_mixedConj hc ha
 
@@ -254,7 +239,7 @@ theorem FPF_type_iii_full_support_ti_induction
     intro a ha
     have hle := hCle a ha
     refine ⟨?_, ?_⟩
-    · rw [Prep05.centralizerIn_eq, centralizer_coe_zpowers, inf_eq_right.2 hle]
+    · rw [Prep05.centralizerIn_eq, centralizer_zpowers_om, inf_eq_right.2 hle]
     · rw [derSignalizer_eq_dadeT]
       exact eq_bot_of_isDadeData_of_centralizer_le hD ha hle
   ·

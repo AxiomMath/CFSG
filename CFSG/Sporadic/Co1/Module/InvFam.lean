@@ -2,6 +2,8 @@
 module
 
 public import CFSG.Sporadic.Co1.Module.TwoBKernel
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,12 +18,8 @@ theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L[i]?.get
   | _ :: _, 0 => rfl
   | _ :: L, i + 1 => getL_eq x L i
 
-theorem lenL_eq : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenL_eq L)
-
 theorem getL_mem {L : List Nat} {l : Nat} (hl : l < lenL L) : getL 0 L l ∈ L := by
-  rw [lenL_eq] at hl
+  rw [KC.Co1Sub.lenL_eq_length] at hl
   rw [getL_eq, List.getElem?_eq_getElem hl, Option.getD_some]
   exact List.getElem_mem hl
 
@@ -36,11 +34,11 @@ theorem allL_iff {L : List Nat} {f : Nat → Bool} : allL L f = true ↔ ∀ a �
     rw [andB_true_iff, ih, List.forall_mem_cons]
 
 theorem bnd_spec {n : Nat} {L : List Nat} (h : bndK n L = true) : ∀ i ∈ L, i < n :=
-  fun i hi => blt_iff.1 (allL_iff.1 h i hi)
+  fun i hi => blt_eq_true.1 (allL_iff.1 h i hi)
 
 theorem fixAll_spec {RT I vs : List Nat} (h : fixAllK RT I vs = true) :
     ∀ i ∈ I, ∀ v ∈ vs, vmF 24 (getL 0 RT i) v = v :=
-  fun i hi v hv => beq_iff.1 (allL_iff.1 (allL_iff.1 h i hi) v hv)
+  fun i hi v hv => beq_eq_true.1 (allL_iff.1 (allL_iff.1 h i hi) v hv)
 
 theorem anyN_of {f : Nat → Bool} : ∀ {n i : Nat}, i < n → f i = true → anyN n f = true
   | 0, _, hi, _ => absurd hi (Nat.not_lt_zero _)
@@ -59,14 +57,6 @@ theorem not_memK {rec : Nat → Nat} {n wv m : Nat} (h : notB (memK rec n wv m) 
   rw [hm] at h
   exact Bool.false_ne_true h
 
-theorem notB_true {b : Bool} (h : notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def lineGo (R : List Nat) (fac : List (Nat × Nat)) : Nat → Nat :=
   List.rec (motive := fun _ => Nat → Nat) (fun acc => acc)
     (fun p _ ih acc => CFSG.KC.Loop.strictN (Prod.rec (motive := fun _ => Nat)
@@ -83,37 +73,27 @@ theorem pm_lineGo (R : List Nat) : ∀ fac : List (Nat × Nat),
     obtain ⟨y, hy⟩ := hf (i, e) List.mem_cons_self
     have e1 : lineGo R ((i, e) :: fac) acc =
         lineGo R fac (mulF 24 acc (powK 24 (getL (idF 24) R i) e)) :=
-      strictN_eq (mulF 24 acc (powK 24 (getL (idF 24) R i) e)) (lineGo R fac)
+      CFSG.KC.F2W.strictN_eq (mulF 24 acc (powK 24 (getL (idF 24) R i) e)) (lineGo R fac)
     rw [e1]
     exact pm_lineGo R fac (fun p hp => hf p (List.mem_cons_of_mem _ hp)) _ _ (pm_mul h (pm_pow hy e))
-
-theorem facBelow_spec {t : Nat} : ∀ {fac : List (Nat × Nat)}, facBelow fac t = true →
-    ∀ p ∈ fac, p.1 < t
-  | [], _, p, hp => absurd hp List.not_mem_nil
-  | q :: fac, h, p, hp => by
-    obtain ⟨h1, h2⟩ := andB_true_iff.1 h
-    rcases List.mem_cons.1 hp with e | e
-    · subst e
-      exact blt_iff.1 h1
-    · exact facBelow_spec h2 p e
 
 theorem progK_unfold {R : List Nat} {fac : List (Nat × Nat)} {P : List (List (Nat × Nat))} {t : Nat}
     (h : progK 24 R (fac :: P) t = true) :
     facBelow fac t = true ∧ getL 0 R t = lineK 24 R fac ∧ progK 24 R P (t + 1) = true := by
   have h' : andB (facBelow fac t) (andB (Nat.beq (getL (nat_lit 0) R t) (lineK 24 R fac))
       (progK 24 R P (Nat.succ t))) = true := by
-    rw [← strictB_eq t (fun t => andB (facBelow fac t) (andB (Nat.beq (getL (nat_lit 0) R t)
+    rw [← KC.SurjK.Pf.strictB_m t (fun t => andB (facBelow fac t) (andB (Nat.beq (getL (nat_lit 0) R t)
       (lineK 24 R fac)) (progK 24 R P (Nat.succ t))))]
     exact h
   obtain ⟨h1, h2⟩ := andB_true_iff.1 h'
   obtain ⟨h2, h3⟩ := andB_true_iff.1 h2
-  exact ⟨h1, beq_iff.1 h2, h3⟩
+  exact ⟨h1, beq_eq_true.1 h2, h3⟩
 
 theorem progK_len {R : List Nat} : ∀ (P : List (List (Nat × Nat))) (t : Nat),
     progK 24 R P t = true → t + P.length = R.length
   | [], t, h => by
-    have e : lenL R = t := beq_iff.1 h
-    rw [lenL_eq] at e
+    have e : lenL R = t := beq_eq_true.1 h
+    rw [KC.Co1Sub.lenL_eq_length] at e
     simp [e]
   | fac :: P, t, h => by
     have := progK_len P (t + 1) (progK_unfold h).2.2
@@ -137,7 +117,7 @@ theorem prog_elems {R : List Nat} : ∀ (P : List (List (Nat × Nat))) (t : Nat)
     · exact hin i hi
     · rw [h2, lineK_eq]
       refine pm_lineGo R fac (fun p hp => ?_) (idF 24) 1 pm_one
-      have hpt := facBelow_spec h1 p hp
+      have hpt := KC.Co1F2.facBelow_sound h1 p hp
       rw [getL_idF (by omega)]
       exact hin p.1 hpt
 
@@ -287,7 +267,7 @@ theorem conj_family (C : Subgroup NativeSporadic.Co1) {R I Ii : List Nat} {root 
     (fun X => rowsMatrix 24 (unpackR 24 X)) gen hgen Canon hroot
     (fun l _ y _ => by rw [actC_eq]; exact canon_mulF _ _)
     (fun l hl y _ => by
-      rw [actC_eq, ← rM_mul, ← rM_mul, ← hG l hl, ← hGi l hl])
+      rw [actC_eq, ← CFSG.Sporadic.Co1.Module.Odd.rM73_mul, ← CFSG.Sporadic.Co1.Module.Odd.rM73_mul, ← hG l hl, ← hGi l hl])
     (fun x y hx hy e => eq_of_unpackR hx hy
       (rowsMatrix_injective_of_valid (validRows_unpackR x) (validRows_unpackR y) e))
   refine ⟨t, fun i hi => (ht i hi).1, fun i hi j hj e => hd i hi j hj ?_⟩
@@ -315,8 +295,8 @@ include hW hE
 omit hE in
 theorem reg_tr : ∀ i < W.R.length, trK 24 (W.reg i) = W.regT i := by
   intro i hi
-  have h := (allN_iff _ _).1 hW.tr i (by rw [lenL_eq]; exact hi)
-  exact beq_iff.1 h
+  have h := (allN_iff _ _).1 hW.tr i (by rw [KC.Co1Sub.lenL_eq_length]; exact hi)
+  exact beq_eq_true.1 h
 
 theorem reg_act {i : ℕ} (hi : i < W.R.length) (v : ℕ) :
     co1Act (E i) (toVecD 24 v) = toVecD 24 (vmF 24 (W.regT i) v) :=
@@ -332,9 +312,9 @@ theorem reg_inv {I Ii : List Nat} (hI : ∀ i ∈ I, i < W.R.length) (hIi : ∀ 
     (h : invPairsK W.R I Ii = true) :
     lenL I = lenL Ii ∧ ∀ l < lenL I, E (getL 0 Ii l) = (E (getL 0 I l))⁻¹ := by
   obtain ⟨h1, h2⟩ := andB_true_iff.1 h
-  have hl := beq_iff.1 h1
+  have hl := beq_eq_true.1 h1
   refine ⟨hl, fun l hl' => ?_⟩
-  have hm := beq_iff.1 ((allN_iff _ _).1 h2 l hl')
+  have hm := beq_eq_true.1 ((allN_iff _ _).1 h2 l hl')
   have ha := hI _ (getL_mem hl')
   have hb := hIi _ (getL_mem (hl ▸ hl'))
   have hp := pm_mul (hE _ ha) (hE _ hb)
@@ -351,16 +331,16 @@ theorem reg_root {r : List Nat} (hr : ∀ i ∈ r, i < W.R.length) (h : rootK W.
       Canon (W.reg (getL 0 r 2)) := by
   obtain ⟨h1, h2⟩ := andB_true_iff.1 h
   obtain ⟨h2, h3⟩ := andB_true_iff.1 h2
-  have hlen : r.length = 3 := by rw [← lenL_eq]; exact beq_iff.1 h1
+  have hlen : r.length = 3 := by rw [← KC.Co1Sub.lenL_eq_length]; exact beq_eq_true.1 h1
   have hm : ∀ k < 3, getL 0 r k < W.R.length := fun k hk =>
-    hr _ (getL_mem (by rw [lenL_eq, hlen]; exact hk))
+    hr _ (getL_mem (by rw [KC.Co1Sub.lenL_eq_length, hlen]; exact hk))
   have hp := pm_mul (hE _ (hm 0 (by norm_num))) (hE _ (hm 1 (by norm_num)))
   unfold InvFamW.reg at hp
-  rw [beq_iff.1 h2] at hp
+  rw [beq_eq_true.1 h2] at hp
   have hinv : E (getL 0 r 1) = (E (getL 0 r 0))⁻¹ := by
     refine eq_inv_of_mul_eq_one_right (matHom_injective ?_)
     rw [hp, map_one, unpackR_idF, rowsMatrix_idRows]
-  have he := beq_iff.1 h3
+  have he := beq_eq_true.1 h3
   refine ⟨hinv, ?_, ?_⟩
   · have hq := pm_mul (pm_mul (hE _ (hm 0 (by norm_num))) hs) (hE _ (hm 1 (by norm_num)))
     rw [hinv] at hq
@@ -417,7 +397,7 @@ theorem famA {W : InvFamW} (hW : InvFamOK W) {s : NativeSporadic.Co1}
   have hs' : PM s (W.reg 7) := by unfold PM; rw [← hW.sA]; exact hs
   have hb := bnd_spec hW.idx
   have hbK : ∀ {I : List Nat}, (∀ i ∈ I, i ∈ W.idxL) → ∀ i ∈ I, i < W.R.length :=
-    fun hI i hi => by rw [← lenL_eq]; exact hb i (hI i hi)
+    fun hI i hi => by rw [← KC.Co1Sub.lenL_eq_length]; exact hb i (hI i hi)
   have bK1 := hbK (I := W.K1) (fun i hi => by simp [InvFamW.idxL, hi])
   have bK2 := hbK (I := W.K2) (fun i hi => by simp [InvFamW.idxL, hi])
   have bK2i := hbK (I := W.K2i) (fun i hi => by simp [InvFamW.idxL, hi])
@@ -430,9 +410,9 @@ theorem famA {W : InvFamW} (hW : InvFamOK W) {s : NativeSporadic.Co1}
   have br3 := hbK (I := W.r3) (fun i hi => by simp [InvFamW.idxL, hi])
   obtain ⟨hR1, hR23⟩ := andB_true_iff.1 hW.roots
   obtain ⟨hR2, hR3⟩ := andB_true_iff.1 hR23
-  have l1 : lenL W.r1 = 3 := beq_iff.1 (andB_true_iff.1 hR1).1
-  have l2 : lenL W.r2 = 3 := beq_iff.1 (andB_true_iff.1 hR2).1
-  have l3 : lenL W.r3 = 3 := beq_iff.1 (andB_true_iff.1 hR3).1
+  have l1 : lenL W.r1 = 3 := beq_eq_true.1 (andB_true_iff.1 hR1).1
+  have l2 : lenL W.r2 = 3 := beq_eq_true.1 (andB_true_iff.1 hR2).1
+  have l3 : lenL W.r3 = 3 := beq_eq_true.1 (andB_true_iff.1 hR3).1
   obtain ⟨-, hτ1, hc1⟩ := reg_root E hE br1 hR1 hs'
   obtain ⟨-, hτ2, hc2⟩ := reg_root E hE br2 hR2 hs'
   obtain ⟨-, hτ3, hc3⟩ := reg_root E hE br3 hR3 hs'
@@ -476,7 +456,7 @@ theorem famA {W : InvFamW} (hW : InvFamOK W) {s : NativeSporadic.Co1}
       co1Act τ (toVecD 24 v) = toVecD 24 (vmF 24 (W.regT (getL 0 r 2)) v) :=
     fun hr hm _ hτ v => pm_act hτ (reg_tr hW _ (hr _ hm)) v
   have ra := hW.rootAct
-  simp only [andB_true_iff, beq_iff] at ra
+  simp only [andB_true_iff, beq_eq_true] at ra
   obtain ⟨e1a, e1b, e2a, e2b, e3⟩ := ra
   have τ1a0 := act br1 (m1 2 (by norm_num)) hτ1 W.a0
   have τ1a1 := act br1 (m1 2 (by norm_num)) hτ1 W.a1
@@ -598,10 +578,10 @@ theorem famB {W : InvFamW} (hW : InvFamOK W) {s : NativeSporadic.Co1}
     ∃ f : ℕ → NativeSporadic.Co1, (∀ i < 2000, ∀ j < 2000, f i = f j → i = j) ∧
       ∀ i < 2000, IsConjBy (toVecD 24 code4) s (f i) := by
   choose! E hE using reg_elems hW
-  have hb : ∀ i ∈ W.idxL, i < W.R.length := fun i hi => by rw [← lenL_eq]; exact bnd_spec hW.idx i hi
+  have hb : ∀ i ∈ W.idxL, i < W.R.length := fun i hi => by rw [← KC.Co1Sub.lenL_eq_length]; exact bnd_spec hW.idx i hi
   have hs' : PM s (W.reg 9) := by unfold PM; rw [← hW.sB]; exact hs
   exact famBC hW E hE (fun i hi => hb i (by simp [InvFamW.idxL, hi])) hW.fixB
-    (hb 9 (by simp [InvFamW.idxL])) hs' (beq_iff.1 (andB_true_iff.1 hW.img).1)
+    (hb 9 (by simp [InvFamW.idxL])) hs' (beq_eq_true.1 (andB_true_iff.1 hW.img).1)
     (bnd_spec hW.vecs _ (by simp)) hW.vb
 
 theorem famC {W : InvFamW} (hW : InvFamOK W) {s : NativeSporadic.Co1}
@@ -609,10 +589,10 @@ theorem famC {W : InvFamW} (hW : InvFamOK W) {s : NativeSporadic.Co1}
     ∃ f : ℕ → NativeSporadic.Co1, (∀ i < 2000, ∀ j < 2000, f i = f j → i = j) ∧
       ∀ i < 2000, IsConjBy (toVecD 24 code4) s (f i) := by
   choose! E hE using reg_elems hW
-  have hb : ∀ i ∈ W.idxL, i < W.R.length := fun i hi => by rw [← lenL_eq]; exact bnd_spec hW.idx i hi
+  have hb : ∀ i ∈ W.idxL, i < W.R.length := fun i hi => by rw [← KC.Co1Sub.lenL_eq_length]; exact bnd_spec hW.idx i hi
   have hs' : PM s (W.reg 11) := by unfold PM; rw [← hW.sC]; exact hs
   exact famBC hW E hE (fun i hi => hb i (by simp [InvFamW.idxL, hi])) hW.fixC
-    (hb 11 (by simp [InvFamW.idxL])) hs' (beq_iff.1 (andB_true_iff.1 hW.img).2)
+    (hb 11 (by simp [InvFamW.idxL])) hs' (beq_eq_true.1 (andB_true_iff.1 hW.img).2)
     (bnd_spec hW.vecs _ (by simp)) hW.vc
 
 end CFSG.Sporadic.Co1.Module.InvFam

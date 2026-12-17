@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43DForm
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ theorem add_lin {g : V4 → ZMod 2} (hg : ∀ u u', g (u + u') = g u + g u') (u 
     simpa using this
   have gs : ∀ (x : ZMod 2) (e : V4), g (x • e) = x * g e := by
     intro x e
-    rcases zmod_two_cases x with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one x with rfl | rfl
     · simp [g0]
     · simp
   conv_lhs => rw [eq_sum_idc u]
@@ -62,7 +63,7 @@ theorem Fv_zero_right (c : V4) : Fv z t w a c 0 = 0 := by
 
 theorem Fv_smul_right (c d : V4) (x : ZMod 2) :
     Fv z t w a c (x • d) = x * Fv z t w a c d := by
-  rcases zmod_two_cases x with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one x with rfl | rfl
   · simp [s.Fv_zero_right ha]
   · simp
 
@@ -122,7 +123,7 @@ theorem Fv_12 : Fv z t w a (idc 1) (idc 2) = 1 := by
   rw [h10, h11, h13] at hlin
   rw [hlin] at hd
   have hd2 : d 2 * Fv z t w a (idc 1) (idc 2) = 1 := by simpa using hd
-  rcases zmod_two_cases (Fv z t w a (idc 1) (idc 2)) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (Fv z t w a (idc 1) (idc 2)) with h0 | h1
   · rw [h0] at hd2
     simp at hd2
   · exact h1
@@ -150,7 +151,7 @@ theorem Fv_Cmat (u v : V4) : Fv z t w a ((Cmat (Fv z t w a (idc 2) (idc 3))).mul
   set l := Fv z t w a (idc 2) (idc 3) with hl
   obtain ⟨hP0, hP1, hP2, hP3⟩ := Cmat_mulVec_idc l
   have hll : l + l = 0 := by
-    rcases zmod_two_cases l with h | h <;> rw [h] <;> decide
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one l with h | h <;> rw [h] <;> decide
   have h00 := s.Fv_self ha (idc 0)
   have h11 := s.Fv_self ha (idc 1)
   have h22 := s.Fv_self ha (idc 2)

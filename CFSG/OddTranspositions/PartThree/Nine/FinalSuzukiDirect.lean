@@ -36,21 +36,6 @@ private theorem commutator_mem_of_sq_mem {G : Type*} [Group G] {S U : Subgroup G
   rw [h2]
   exact U.mul_mem (U.mul_mem hxx haa) (U.inv_mem hyy)
 
-private theorem le_normalizer_centralizer {G : Type*} [Group G] {U : Subgroup G} :
-    Subgroup.normalizer (U : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro x hx c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro u hu
-  have hxu : x⁻¹ * u * x ∈ U := (Subgroup.mem_set_normalizer_iff''.mp hx u).mp hu
-  calc u * (x * c * x⁻¹) = x * (x⁻¹ * u * x) * c * x⁻¹ := by group
-    _ = x * c * (x⁻¹ * u * x) * x⁻¹ := by
-      rw [show x * (x⁻¹ * u * x) * c * x⁻¹
-            = x * ((x⁻¹ * u * x) * c) * x⁻¹ by group, hc _ hxu]
-      group
-    _ = (x * c * x⁻¹) * u := by group
-
 theorem false_of_wcl_not_commutative_of_sz_direct (hH : Th91Hyp D hC)
     (_hs : IsSimpleGroup (commutator G)) (h3 : Conclusion9_3 D hC) (h4 : Conclusion9_4 D hC T S)
     (h5 : Conclusion9_5 D hC T S) (hU : DeltaSetup hC T S U) {Q : Subgroup G}
@@ -297,7 +282,7 @@ theorem false_of_wcl_not_commutative_of_sz_direct (hH : Th91Hyp D hC)
   have hXu : X ≤ Subgroup.centralizer ({hC.d} : Set G) := fun x hx =>
     PartThree.Halpha_le_centralizer_d hC (Subgroup.map_subtype_le _ hx.1)
   have hXS : X ≤ Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) :=
-    hXU.trans le_normalizer_centralizer
+    hXU.trans ProperTwoGeneratedCore.HighRankPair.le_normalizer_centralizer
   have hVSK : V = (S : Subgroup G) ⊓ commutator G := by
     refine le_antisymm (le_inf hVS hVK) ?_
     intro x hx

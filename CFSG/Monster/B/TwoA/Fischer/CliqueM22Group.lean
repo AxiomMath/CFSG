@@ -54,10 +54,6 @@ theorem isSimpleGroup_P0in :
     IsSimpleGroup P0in :=
   (MulEquiv.isSimpleGroup_congr P0inEquiv).2 fam_m22_simplicity.2.2
 
-theorem natCard_P0in' :
-    Nat.card P0in = 443520 := by
-  rw [Nat.card_congr P0inEquiv.toEquiv, card_M22]
-
 theorem eq_P0in_of_natCard
     {K : Subgroup Ppair} (hK : Nat.card K = 443520) : K = P0in := by
   have hindex : K.index = 2 := by
@@ -72,10 +68,10 @@ theorem eq_P0in_of_natCard
       have h1 : K.relIndex P0in ≤ K.relIndex ⊤ := Subgroup.relIndex_le_of_le_right le_top
         (by rw [Subgroup.relIndex_top_right, hindex]; norm_num)
       rw [Subgroup.relIndex_top_right, hindex, Subgroup.relIndex, h, Subgroup.index_bot,
-        natCard_P0in'] at h1
+        CFSG.Monster.B.TwoA.natCard_P0in] at h1
       omega
     · exact Subgroup.subgroupOf_eq_top.1 h
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hK, natCard_P0in'])).symm
+  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hK, CFSG.Monster.B.TwoA.natCard_P0in])).symm
 
 section Image
 

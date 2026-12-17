@@ -51,7 +51,7 @@ theorem isQuasisimple_orthDerived_of_four (hR : (polarBilin R).Nondegenerate)
   have e : orthDerived R ≃* ρ.range := MulEquiv.subgroupCongr hcomm
   have := hsimple
   have hq : CFSG.IsQuasisimple ρ.range :=
-    CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_of_simple_nonabelian hnonab
+    HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq, ?_, ?_⟩
   · have hc : center ρ.range = ⊥ := by
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ρ.range) with h | h

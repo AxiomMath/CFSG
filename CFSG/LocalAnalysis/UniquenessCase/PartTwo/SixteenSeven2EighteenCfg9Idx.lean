@@ -17,7 +17,7 @@ theorem s16c167_rk_le_mQuot_of_inf_map_eq_bot (hW : ∀ w : W, w ^ 2 = 1) (t : M
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_inf] at hx
-    have hx1 : t x = x := (mem_fixV_zpowers t x).mp hx.1
+    have hx1 : t x = x := (ASVolI.ChH.mem_fixV_zpowers t x).mp hx.1
     have hmem : x ∈ R ⊓ R.map t.toMonoidHom :=
       ⟨hx.2, Subgroup.mem_map.mpr ⟨x, hx.2, hx1⟩⟩
     rw [h, Subgroup.mem_bot] at hmem
@@ -71,7 +71,7 @@ theorem s16c167_mQuot_sup_split (hW : ∀ w : W, w ^ 2 = 1) (t : MulAut W) {A B 
       (x₁ * x₂ ∈ fixV (Subgroup.zpowers t) ↔
         x₁ ∈ fixV (Subgroup.zpowers t) ∧ x₂ ∈ fixV (Subgroup.zpowers t)) := by
     intro x₁ hx₁ x₂ hx₂
-    rw [mem_fixV_zpowers, mem_fixV_zpowers, mem_fixV_zpowers]
+    rw [ASVolI.ChH.mem_fixV_zpowers, ASVolI.ChH.mem_fixV_zpowers, ASVolI.ChH.mem_fixV_zpowers]
     constructor
     · intro h
       have h' : t x₁ * t x₂ = x₁ * x₂ := by rw [← map_mul, h]

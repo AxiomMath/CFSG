@@ -60,7 +60,7 @@ theorem rootData_of_card_ge_four (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.
   refine ⟨hz, ?_, ?_⟩
   · exact exactShape_section_root (exactShape_of_setting h d hQ2) e hS hSc hz
   · intro c hcL
-    refine mem_sup_left ?_
+    refine Subgroup.mem_sup_left ?_
     have hcR : (c : G) ∈ centralizer (corr (X := G) e (altSub S) : Set G) := c.2
     have h1 := perm_mem_centralizer_of_mem_centralizer_corr e (altSub_le_alternatingGroup S)
       hcL hcR

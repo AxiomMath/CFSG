@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4MF163PGL
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -26,7 +27,7 @@ theorem ringAut_isCyclic (K : Type) [Field K] [Finite K] (hK : IsOddPrimePower (
   let : Algebra (ZMod p) K := ZMod.algebra K p
   let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) := {
     toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
+      AlgEquiv.ofCommutes (e := sigma) (by
         intro x
         have h :
             (sigma.toRingHom.comp (algebraMap (ZMod p) K) :
@@ -39,32 +40,11 @@ theorem ringAut_isCyclic (K : Type) [Field K] [Finite K] (hK : IsOddPrimePower (
     map_mul' := by intro sigma tau; ext x; rfl }
   exact e.isCyclic.mpr inferInstance
 
-theorem eq_of_mul_self_eq_one {G : Type*} [Group G] [Finite G] [IsCyclic G] {u v : G}
-    (hu : u * u = 1) (hv : v * v = 1) (hu1 : u ≠ 1) (hv1 : v ≠ 1) : u = v := by
-  classical
-  have := Fintype.ofFinite G
-  by_contra huv
-  have hsub : ({1, u, v} : Finset G) ⊆ Finset.univ.filter (fun a : G => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl <;> simp [sq, hu, hv]
-  have hcard : ({1, u, v} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm hu1, Ne.symm hv1]), Finset.card_pair huv]
-  have hle := Finset.card_le_card hsub
-  have h2 : (Finset.univ.filter (fun a : G => a ^ 2 = 1)).card ≤ 2 := by
-    convert IsCyclic.card_pow_eq_one_le (α := G) (n := 2) (by norm_num)
-  omega
-
 end Cyclic
 
 section Gamma
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem eq_inl_of_right_eq_one {x : PGammaL2 F} (h : x.right = 1) :
-    x = SemidirectProduct.inl x.left :=
-  SemidirectProduct.ext rfl (by rw [h]; rfl)
 
 theorem pgammaL2_eq_of_quat (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) ≠ 0)
     {c₀ : PGL2 F} {y b : PGammaL2 F} (hc2 : c₀ ^ 2 ≠ 1) (hc4 : c₀ ^ 4 = 1)
@@ -78,7 +58,7 @@ theorem pgammaL2_eq_of_quat (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) �
   set c : PGammaL2 F := SemidirectProduct.inl c₀ with hcdef
   have hyr : y.right ≠ 1 := by
     intro h
-    have hye := eq_inl_of_right_eq_one h
+    have hye := ComponentClassification.HSDihedral.Model.eq_inl_of_right h
     rw [hye, hcdef, ← map_inv, ← map_inv, ← map_mul, ← map_mul, SemidirectProduct.inl_inj] at hy
     have h1 := pgl2_mul_self_of_inv h2 hc2 hc4 hy
     apply hc2
@@ -88,7 +68,7 @@ theorem pgammaL2_eq_of_quat (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) �
     have := congrArg SemidirectProduct.right hy2
     rwa [SemidirectProduct.mul_right, hcdef, ← map_pow, SemidirectProduct.right_inl] at this
   by_cases hbr : b.right = 1
-  · have hbe := eq_inl_of_right_eq_one hbr
+  · have hbe := ComponentClassification.HSDihedral.Model.eq_inl_of_right hbr
     rw [hbe, hcdef, ← map_mul, ← map_mul, SemidirectProduct.inl_inj] at hbc
     rw [hbe, ← map_mul, ← map_one SemidirectProduct.inl, SemidirectProduct.inl_inj] at hb
     rcases pgl2_eq_of_comm h2 hc2 hc4 hbc hb with h | h
@@ -100,11 +80,11 @@ theorem pgammaL2_eq_of_quat (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) �
     have hbr2 : b.right * b.right = 1 := by
       have := congrArg SemidirectProduct.right hb
       rwa [SemidirectProduct.mul_right] at this
-    have hbyr : b.right = y.right := eq_of_mul_self_eq_one hbr2 hyr2 hbr hyr
+    have hbyr : b.right = y.right := eq_of_mul_self_eq_one_of_isCyclic hbr2 hyr2 hbr hyr
     set w : PGammaL2 F := b * y⁻¹ with hw
     have hwr : w.right = 1 := by
       rw [hw, SemidirectProduct.mul_right, SemidirectProduct.inv_right, hbyr, mul_inv_cancel]
-    have hwe := eq_inl_of_right_eq_one hwr
+    have hwe := ComponentClassification.HSDihedral.Model.eq_inl_of_right hwr
     have hyinv : y⁻¹ * c * y = c⁻¹ := by
       have h1 : y * c⁻¹ * y⁻¹ = c := by
         have := congrArg (·⁻¹) hy
@@ -154,7 +134,7 @@ theorem pgammaL2_eq_of_quat_hom (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F
   have core : ∀ g h : QuaternionGroup 2, (ρ g).right = 1 → g ^ 2 = QuaternionGroup.a 2 →
       h * g * h⁻¹ = g⁻¹ → h * h = g ^ 2 → b = 1 ∨ b = ρ (QuaternionGroup.a 2) := by
     intro g h hg hg2 hhg hh
-    have hge := eq_inl_of_right_eq_one hg
+    have hge := ComponentClassification.HSDihedral.Model.eq_inl_of_right hg
     have hg4 : g ^ 4 = 1 := by
       have h4 : g ^ 4 = (g ^ 2) ^ 2 := by rw [← pow_mul]
       rw [h4, hg2]
@@ -186,7 +166,7 @@ theorem pgammaL2_eq_of_quat_hom (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F
   · exact core (QuaternionGroup.xa 0) (QuaternionGroup.a 1) h2' (by decide) (by decide)
       (by decide)
   have h3 : (ρ (QuaternionGroup.a 1 * QuaternionGroup.xa 0)).right = 1 := by
-    have he := eq_of_mul_self_eq_one (hr2 _ (by decide)) (hr2 _ (by decide)) h1 h2'
+    have he := eq_of_mul_self_eq_one_of_isCyclic (hr2 _ (by decide)) (hr2 _ (by decide)) h1 h2'
     rw [map_mul, SemidirectProduct.mul_right, he, ← SemidirectProduct.mul_right, ← map_mul,
       ← sq, show (QuaternionGroup.xa 0 : QuaternionGroup 2) ^ 2 = QuaternionGroup.a 2 by decide,
       right_a_two hK]

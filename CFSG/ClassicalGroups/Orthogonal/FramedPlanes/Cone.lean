@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.FramedPlanes.Geometry
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -31,13 +33,6 @@ theorem hullDim_sup_plane_le_of_le_orthogonal [Module.Finite F V] [CharP F 2]
   rw [FrameVert.hullDim_plane x] at h'
   exact h'
 
-private lemma exists_not_mem_of_card_lt {T : Finset (Fin n)} (hT : T.card < n) :
-    ∃ t : Fin n, t ∉ T := by
-  have hcard : T.card < (Finset.univ : Finset (Fin n)).card := by
-    simpa using hT
-  obtain ⟨t, -, ht⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨t, ht⟩
-
 private lemma span_pair_le {u w : V} {W : Submodule F V} (hu : u ∈ W) (hw : w ∈ W) :
     Submodule.span F {u, w} ≤ W := by
   apply Submodule.span_le.mpr
@@ -54,7 +49,7 @@ theorem exists_typ_not_mem_plane_le_orthogonal [Finite F] [CharP F 2] [FiniteDim
       z.plane ≤ LinearMap.BilinForm.orthogonal (polarBilin Q) U := by
   obtain ⟨u, hu, w, hw, hQu, hQw, huw⟩ :=
     exists_framedPair_orthogonal (Q := Q) hQ hU ν
-  obtain ⟨t, ht⟩ := exists_not_mem_of_card_lt hT
+  obtain ⟨t, ht⟩ := exists_not_mem hT
   exact ⟨⟨t, u, w, hQu, hQw, huw⟩, ht, span_pair_le hu hw⟩
 
 theorem frameGraph_adj_of_le_orthogonal {x z : FrameVert Q ν n} {U : Submodule F V}
@@ -128,7 +123,7 @@ theorem isGoodPair_of_polar_w_eq_zero [Module.Finite F V] [CharP F 2] {z y : Fra
   rw [Set.pair_comm z.w z.u] at h
   exact h
 
-private lemma plane_le_orthogonal_of_adj {p q : FrameVert Q ν n}
+public lemma plane_le_orthogonal_of_adj {p q : FrameVert Q ν n}
     (h : (frameGraph Q ν n).Adj p q) :
     q.plane ≤ LinearMap.BilinForm.orthogonal (polarBilin Q) p.plane :=
   FrameVert.orth_iff_plane_le_orthogonal.mp (frameGraph_adj_iff.mp h).2
@@ -270,7 +265,7 @@ private lemma exists_orthogonal_vertex_isGoodPair [Finite F] [CharP F 2]
       ((a.plane ⊔ c.plane) ⊔ x.plane) :=
     LinearMap.BilinForm.orthogonal_le (B := polarBilin Q)
       (sup_le_sup_left le_sup_left _) hz₁U
-  obtain ⟨t, ht⟩ := exists_not_mem_of_card_lt (T := {a.typ, c.typ, x.typ}) (by
+  obtain ⟨t, ht⟩ := exists_not_mem (s := {a.typ, c.typ, x.typ}) (by
     have h3 : ({a.typ, c.typ, x.typ} : Finset (Fin n)).card ≤ 3 := Finset.card_le_three
     omega)
   let z : FrameVert Q ν n := ⟨t, z₁, w, hQz₁, hQw, hz₁w⟩

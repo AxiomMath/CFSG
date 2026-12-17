@@ -26,21 +26,20 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -79,20 +78,6 @@ structure Setting11 (M V Q : Subgroup G) : Prop where
   sylowQ : CFSG.RankThree.PartOne.IsSylowOf 2 Q (M ⊓ Subgroup.centralizer (V : Set G))
   uniqueMax : UniqueMax M (Subgroup.normalizer (Q : Set G) ⊓ M)
 
-theorem exists_isMaxTwoLocalSubgroup_le {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ M' : Subgroup G, IsMaxTwoLocalSubgroup M' ∧ H ≤ M' := by
-  classical
-  set S : Set (Subgroup G) := {K | IsTwoLocal K ∧ H ≤ K} with hS
-  have hfin : S.Finite := Set.toFinite S
-  obtain ⟨M', hM', hmax⟩ := hfin.toFinset.exists_max_image (fun K => Nat.card K)
-    (by rw [Set.Finite.toFinset_nonempty]; exact ⟨H, hH, le_rfl⟩)
-  have hM'S : M' ∈ S := (hfin.mem_toFinset).1 hM'
-  refine ⟨M', ⟨hM'S.1, fun K hK hM'K => ?_⟩, hM'S.2⟩
-  by_contra hne
-  have hlt : M' < K := lt_of_le_of_ne hM'K (fun h => hne h.symm)
-  have hle := hmax K ((hfin.mem_toFinset).2 ⟨hK, hM'S.2.trans hM'K⟩)
-  exact absurd hle (not_le.2 (Subgroup.card_lt_of_lt hlt))
-
 omit [Finite G] in
 theorem eleven_a {V Q : Subgroup G} (hQ : Q ≤ Subgroup.centralizer (V : Set G)) :
     V ≤ Subgroup.centralizer (Q : Set G) := by
@@ -100,17 +85,6 @@ theorem eleven_a {V Q : Subgroup G} (hQ : Q ≤ Subgroup.centralizer (V : Set G)
   rw [Subgroup.mem_centralizer_iff]
   intro q hq
   exact (Subgroup.mem_centralizer_iff.1 (hQ hq) v hv).symm
-
-theorem normalizer_le_of_uniqueMax {M X D : Subgroup G} (huniq : UniqueMax M X)
-    (hD : D ≠ ⊥) (hD2 : IsPGroup 2 D) (hXD : X ≤ Subgroup.normalizer (D : Set G)) :
-    Subgroup.normalizer (D : Set G) ≤ M := by
-  have hloc : IsTwoLocal (Subgroup.normalizer (D : Set G)) := ⟨D, hD, hD2, rfl⟩
-  obtain ⟨M', hM'max, hle⟩ := exists_isMaxTwoLocalSubgroup_le hloc
-  have hmem : M' ∈ calMOf X := ⟨hM'max, hXD.trans hle⟩
-  rw [huniq] at hmem
-  rw [Set.mem_singleton_iff] at hmem
-  rw [← hmem]
-  exact hle
 
 theorem eleven_b {M Q D : Subgroup G}
     (huniq : UniqueMax M (Subgroup.normalizer (Q : Set G) ⊓ M))
@@ -127,16 +101,10 @@ theorem eleven_b_char {M Q C : Subgroup G}
   have : (C.subgroupOf Q).Characteristic := hCchar
   have hNQ : Subgroup.normalizer (Q : Set G) ≤
       Subgroup.normalizer ((C.subgroupOf Q).map Q.subtype : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (C.subgroupOf Q)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (C.subgroupOf Q)
   have hmap : (C.subgroupOf Q).map Q.subtype = C := Subgroup.map_subgroupOf_eq_of_le hCQ
   rw [hmap] at hNQ
   exact eleven_b huniq hC hC2 (inf_le_left.trans hNQ)
-
-omit [Finite G] in
-theorem eleven_c_normalizer {M V : Subgroup G} (hM : rankThreeIsMaxTwoLocal M)
-    (hV : V ≠ ⊥) (hV2 : IsPGroup 2 V) (hle : M ≤ Subgroup.normalizer (V : Set G)) :
-    Subgroup.normalizer (V : Set G) = M :=
-  hM.2 _ ⟨V, hV, hV2, rfl⟩ hle
 
 omit [Finite G] in
 theorem Opp_conjSubgroup (p : ℕ) (X : Subgroup G) (g : G) :
@@ -173,7 +141,7 @@ theorem eleven_c_gamma {M V U : Subgroup G} (hMnorm : M ≤ Subgroup.normalizer 
   · calc conjSubgroup U m ≤ conjSubgroup V m := conjSubgroup_mono_left m hUV
       _ = V := hVmV
   · intro h
-    exact hUne (conjSubgroup_eq_bot_iff.1 h)
+    exact hUne (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.1 h)
   · intro hle
     rw [← conjSubgroup_centralizer U m, ← hMm] at hle
     exact hCU ((conjSubgroup_le_conjSubgroup_iff m).1 hle)
@@ -207,7 +175,7 @@ theorem eleven_d {M V U : Subgroup G} (hV : IsElemAbelian 2 V)
     (hlt : E3.mQuot V U < mBar M ⊥ V hV) :
     Opp 2 (M ⊓ Subgroup.centralizer (U : Set G)) ≤ Subgroup.centralizer (V : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hn : E3.mQuot V U < E3.mParam (Mbar M ⊥ V hV) := hlt
   unfold Opp
   rw [pElementSubgroup, Subgroup.closure_le]
@@ -338,34 +306,6 @@ theorem eleven_f {M V : Subgroup G} (hV : IsElemAbelian 2 V)
   · have : (E3.mQuot V U : ℕ∞) = (n : ℕ∞) := by exact_mod_cast hUeq
     exact this.trans hn
 
-omit [Finite G] in
-theorem kProper_subgroup (hK : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G) (H : Subgroup G) :
-    CFSG.Assembly.KProper CFSG.Assembly.InCatalog ↥H :=
-  CFSG.LocalAnalysis.ComponentInitial.kProper_subgroup
-    (C := CFSG.Assembly.InCatalog) (hC := CFSG.Assembly.inCatalog_isoInvariant) hK H
-
-theorem exists_normalizer_gt_of_isPGroup {S P : Subgroup G} (hS : IsPGroup 2 S) (hP : P ≤ S)
-    (hne : P ≠ S) : ∃ b ∈ S, b ∈ Subgroup.normalizer (P : Set G) ∧ b ∉ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥S := hS.isNilpotent
-  have hlt : P.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hne
-    apply le_antisymm hP
-    intro y hy
-    have : (⟨y, hy⟩ : ↥S) ∈ P.subgroupOf S := by rw [htop]; exact Subgroup.mem_top _
-    exact this
-  have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent
-  have hlt2 : P.subgroupOf S < Subgroup.normalizer ((P.subgroupOf S : Subgroup ↥S) : Set ↥S) :=
-    hnc _ hlt
-  obtain ⟨b, hbN, hbP⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hlt2).2
-  refine ⟨(b : G), b.2, ?_, fun hb => hbP (Subgroup.mem_subgroupOf.2 hb)⟩
-  have hbsub : b ∈ (Subgroup.normalizer (P : Set G)).subgroupOf S := by
-    rw [Subgroup.subgroupOf_normalizer_eq hP]
-    exact hbN
-  exact Subgroup.mem_subgroupOf.1 hbsub
-
 theorem eq_of_isSylowOf_of_isPGroup_le {Q K P : Subgroup G} (hQ : IsSylowOf 2 Q K)
     (hQP : Q ≤ P) (hPK : P ≤ K) (hP2 : IsPGroup 2 P) : P = Q := by
   by_contra hne
@@ -400,13 +340,13 @@ theorem eleven_two_sylow {M V Q U : Subgroup G} (hV : IsElemAbelian 2 V) (hVM : 
   have hVcV : V ≤ Subgroup.centralizer (V : Set G) := fun v hv => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact (B2F.isElemAbelian_comm hV hv hw).symm
+    exact (RankThreeTheoremC.parity_comm hV hv hw).symm
   have hQne : Q ≠ ⊥ := by
     intro hbot
     have hVK' : V ≤ M ⊓ Subgroup.centralizer (V : Set G) := le_inf hVM hVcV
     have hVne : V ≠ ⊥ := fun h => hUne (le_bot_iff.1 (hUV.trans (le_of_eq h)))
     have h2V : 2 ∣ Nat.card V := by
-      obtain ⟨n, hn⟩ := (B2F.isPGroup_of_isElemAbelian hV).exists_card_eq
+      obtain ⟨n, hn⟩ := (G92.isPGroup_two_of_elem hV).exists_card_eq
       rcases Nat.eq_zero_or_pos n with h0 | hpos
       · exact absurd ((Subgroup.eq_bot_iff_card V).2 (by rw [hn, h0, pow_zero])) hVne
       · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hpos)
@@ -433,7 +373,7 @@ theorem eleven_two_sylow {M V Q U : Subgroup G} (hV : IsElemAbelian 2 V) (hVM : 
       rw [← heq] at hnot
       exact hnot (by simpa [Subgroup.relIndex] using hdvd)
     obtain ⟨b, hbS, hbN, hbQ⟩ :=
-      exists_normalizer_gt_of_isPGroup S.isPGroup hQS hSne
+      exists_normalizer_gt S.isPGroup hQS hSne
     have hb'N : (b : G) ∈ Subgroup.normalizer (Q : Set G) := by
       have h := Subgroup.le_normalizer_map
         (H := (Q.subgroupOf (M ⊓ Subgroup.centralizer (U : Set G)) :
@@ -480,7 +420,7 @@ theorem eleven_two_sylow {M V Q U : Subgroup G} (hV : IsElemAbelian 2 V) (hVM : 
     rw [← heq] at hnot
     exact hnot (by simpa [Subgroup.relIndex] using hdvd)
   obtain ⟨b, hbS, hbN, hbQ⟩ :=
-    exists_normalizer_gt_of_isPGroup S.isPGroup hQS hSne
+    exists_normalizer_gt S.isPGroup hQS hSne
   have hb'N : (b : G) ∈ Subgroup.normalizer (Q : Set G) := by
     have h := Subgroup.le_normalizer_map
       (H := (Q.subgroupOf (Subgroup.centralizer (U : Set G)) :
@@ -545,7 +485,7 @@ theorem eleven_three_uncond {M V Q U H : Subgroup G}
         (_ : ¬ (Y.map H.subtype) ≤ M), Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUne : U ≠ ⊥ := hU.2.1
-  have hU2 : IsPGroup 2 U := (B2F.isPGroup_of_isElemAbelian hset.isElemAbelian).to_le hU.1
+  have hU2 : IsPGroup 2 U := (G92.isPGroup_two_of_elem hset.isElemAbelian).to_le hU.1
   have hQ2 : IsPGroup 2 Q := hset.sylowQ.2.1
   have hQleM : Q ≤ M := hset.sylowQ.1.trans inf_le_left
   have hQleCV : Q ≤ Subgroup.centralizer (V : Set G) := hset.sylowQ.1.trans inf_le_right
@@ -557,11 +497,11 @@ theorem eleven_three_uncond {M V Q U H : Subgroup G}
     have hVcV : V ≤ Subgroup.centralizer (V : Set G) := fun v hv => by
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      exact (B2F.isElemAbelian_comm hset.isElemAbelian hv hw).symm
+      exact (RankThreeTheoremC.parity_comm hset.isElemAbelian hv hw).symm
     have hVK' : V ≤ M ⊓ Subgroup.centralizer (V : Set G) := le_inf hset.V_le_M hVcV
     have hVne : V ≠ ⊥ := fun h => hUne (le_bot_iff.1 (hU.1.trans (le_of_eq h)))
     have h2V : 2 ∣ Nat.card V := by
-      obtain ⟨n, hn⟩ := (B2F.isPGroup_of_isElemAbelian hset.isElemAbelian).exists_card_eq
+      obtain ⟨n, hn⟩ := (G92.isPGroup_two_of_elem hset.isElemAbelian).exists_card_eq
       rcases Nat.eq_zero_or_pos n with h0 | hpos
       · exact absurd ((Subgroup.eq_bot_iff_card V).2 (by rw [hn, h0, pow_zero])) hVne
       · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hpos)
@@ -587,7 +527,7 @@ theorem eleven_three_uncond {M V Q U H : Subgroup G}
       refine inf_le_left.trans ?_
       have hmap : ((omegaOneCenterIn Q).subgroupOf Q).map Q.subtype = omegaOneCenterIn Q :=
         Subgroup.map_subgroupOf_eq_of_le (omegaOneCenterIn_le Q)
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
         ((omegaOneCenterIn Q).subgroupOf Q)
       rwa [hmap] at h
     exact eleven_b hset.uniqueMax hω0 hω2 hN
@@ -600,7 +540,7 @@ theorem eleven_three_uncond {M V Q U H : Subgroup G}
       have : ((pushingUpS Q).subgroupOf Q).Characteristic := characteristic_pushingUpS Q
       have hmap : ((pushingUpS Q).subgroupOf Q).map Q.subtype = pushingUpS Q :=
         Subgroup.map_subgroupOf_eq_of_le (inf_le_left : pushingUpS Q ≤ Q)
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
         ((pushingUpS Q).subgroupOf Q)
       rwa [hmap] at h
     have h2 : Subgroup.normalizer (pushingUpS Q : Set G) ≤
@@ -608,7 +548,7 @@ theorem eleven_three_uncond {M V Q U H : Subgroup G}
       have : (B.subgroupOf (pushingUpS Q)).Characteristic := hBc
       have hmap : (B.subgroupOf (pushingUpS Q)).map (pushingUpS Q).subtype = B :=
         Subgroup.map_subgroupOf_eq_of_le hBS
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (B.subgroupOf (pushingUpS Q))
       rwa [hmap] at h
     exact eleven_b hset.uniqueMax hB0 (hQ2.to_le hBQ) ((inf_le_left.trans h1).trans h2)
@@ -619,15 +559,8 @@ theorem eleven_three_uncond {M V Q U H : Subgroup G}
             (T' := T) hT' hQH hC hN)
       _ = M ⊓ H := Subgroup.subgroupOf_map_subtype M H
       _ ≤ M := inf_le_left
-  exact eleven_three (_V := V) hH (kProper_subgroup hK H)
+  exact eleven_three (_V := V) hH (ComponentClassification.CatalogueKProper.subgroup hK H)
     (by rw [hH]; exact eleven_e hset.charTwo hUne hU2) T hcore
-
-theorem mQuot_inf_le_add {V A B : Subgroup G} (hV : IsPGroup 2 V) :
-    E3.mQuot V (A ⊓ B) ≤ E3.mQuot V A + E3.mQuot V B := by
-  have h := Subgroup.relIndex_inf_le (H := A) (K := B) (L := V)
-  rw [E3.relIndex_eq_two_pow hV, E3.relIndex_eq_two_pow hV, E3.relIndex_eq_two_pow hV,
-    ← pow_add] at h
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 
 omit [Finite G] in
 theorem eleven_five {M V U : Subgroup G} (hMmax : rankThreeIsMaxTwoLocal M)
@@ -646,14 +579,14 @@ theorem eleven_five {M V U : Subgroup G} (hMmax : rankThreeIsMaxTwoLocal M)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2)
       (le_trans (CFSG.openPCoreOf_le 2 A) hAE) ?_ ?_
     · exact hAnorm.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pCore 2 ↥A))
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map (pCore 2 ↥A))
     · exact (CFSG.pCore_isPGroup (p := 2) (G := ↥A)).map A.subtype
   have hRne : pCoreOf 2 E ≠ ⊥ := fun hbot =>
     hO2A (le_bot_iff.1 (hle.trans (le_of_eq hbot)))
   have hR2 : IsPGroup 2 (pCoreOf 2 E) := (CFSG.pCore_isPGroup (p := 2) (G := ↥E)).map E.subtype
   have hNE_R : Subgroup.normalizer (E : Set G) ≤
       Subgroup.normalizer (pCoreOf 2 E : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pCore 2 ↥E)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (pCore 2 ↥E)
   have hE_R : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set G) :=
     (Subgroup.le_normalizer (H := E)).trans hNE_R
   have hM_R : M ≤ Subgroup.normalizer (pCoreOf 2 E : Set G) := hEinv.trans hNE_R
@@ -667,7 +600,7 @@ theorem eleven_six {M V : Subgroup G} (hV : IsElemAbelian 2 V)
     (h115 : ∀ U ∈ deltaEleven M V, ∃ g ∈ M, U ⊓ conjSubgroup U g ∉ gammaEleven M V) :
     (mBar M ⊥ V hV : ℕ∞) ≤ 2 * rMV M V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   by_cases hlt : rMV M V < (mBar M ⊥ V hV : ℕ∞)
   · obtain ⟨U, hU⟩ := eleven_f hV hMV hlt
     obtain ⟨g, hgM, hgnot⟩ := h115 U hU
@@ -689,7 +622,7 @@ theorem eleven_six {M V : Subgroup G} (hV : IsElemAbelian 2 V)
         exact hU.1.2.2.1 ((Subgroup.centralizer_le inf_le_left).trans hle)
       exact hgnot ⟨hWV, hWne, hCW, hO⟩
     have h2 : (E3.mQuot V (U ⊓ conjSubgroup U g) : ℕ∞) ≤ 2 * rMV M V := by
-      have hsub := mQuot_inf_le_add (V := V) (A := U) (B := conjSubgroup U g) hVpg
+      have hsub := mQuot_inf_le_add (V := V) (U := U) (U' := conjSubgroup U g) hVpg
       have hVg : conjSubgroup V g = V := conjSubgroup_eq_iff_mem_normalizer.2 (hMV hgM)
       have hmc : E3.mQuot V (conjSubgroup U g) = E3.mQuot V U := by
         conv_lhs => rw [← hVg]

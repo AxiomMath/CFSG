@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430AltTrans
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCTwoLocal
+import Certificates.Kernel.LocalQT.SR.ON
 
 public section
 
@@ -31,7 +32,7 @@ theorem i1430M23ON_holds : I1430M23ON := by
   let e' : H ≃* (TauCeti.CFSGIndex.sporadic .ONan).Group :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hcen.symm)).trans e
   obtain ⟨b0⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-  obtain ⟨A, hA, hAc⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+  obtain ⟨A, hA, hAc⟩ := CertificateChecks.KernelLocalQT.on_elem
   obtain ⟨E, hE, hEc⟩ :=
     exists_elemAbelian_27_of_mulEquiv (hX := Units.instGroup) (b0.trans e'.symm) hA hAc
   obtain ⟨T, hT, hT2, hTN⟩ :=

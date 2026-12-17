@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignWittAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -651,9 +652,6 @@ theorem evalW_basisW (x : Fin 22 → V) (i : Fin 22) : evalW x (basisW i) = x i 
   · intro h
     exact absurd (Finset.mem_univ i) h
 
-theorem two_smul_eq_zero (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem card_supp_le {c : W22} {S : Finset (Fin 22)} (h : ∀ i, c i ≠ 0 → i ∈ S) :
     (supp c).card ≤ S.card :=
   Finset.card_le_card fun i hi => h i (mem_supp.1 hi)
@@ -713,7 +711,7 @@ theorem todd_relations
   · set c : W22 := basisW i + basisW j + basisW k + basisW l
     have hc : evalW x c = 0 := by
       simp only [c, map_add, evalW_basisW, he]
-      rw [show x k + x l + x k + x l = (x k + x l) + (x k + x l) by abel, two_smul_eq_zero]
+      rw [show x k + x l + x k + x l = (x k + x l) + (x k + x l) by abel, f2_add_self]
     have hcv : ∀ m, c m = basisW i m + basisW j m + basisW k m + basisW l m := fun m => rfl
     have hc0 : c = 0 := by
       rcases hmin c hc with h | h
@@ -730,7 +728,7 @@ theorem todd_relations
     exact pair_aux hij hkl fun m => by rw [← hcv, hc0]; rfl
   · set c : W22 := basisW i + basisW j + basisW k
     have hc : evalW x c = 0 := by
-      simp only [c, map_add, evalW_basisW, he, two_smul_eq_zero]
+      simp only [c, map_add, evalW_basisW, he, f2_add_self]
     have hcv : ∀ m, c m = basisW i m + basisW j m + basisW k m := fun m => rfl
     have hc0 : c = 0 := by
       rcases hmin c hc with h | h

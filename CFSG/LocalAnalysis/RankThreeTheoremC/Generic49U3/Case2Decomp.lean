@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2K0
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2GenDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,49 +17,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor (PointConfig pointConfig
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
   {J : Subgroup G}
-
-omit [Finite G] in
-private theorem dec_exists_conj_hom (J H : Subgroup G) (hH : H ≤ Subgroup.normalizer (J : Set G)) :
-    ∃ ι : H →* MulAut J, ∀ (c : H) (j : J), ((ι c j : J) : G) = (c : G) * j * (c : G)⁻¹ := by
-  let f : ∀ c : G, c ∈ Subgroup.normalizer (J : Set G) → MulAut J := fun c hc =>
-    { toFun := fun j => ⟨c * j * c⁻¹, (Subgroup.mem_normalizer_iff.mp hc j).mp j.2⟩
-      invFun := fun j => ⟨c⁻¹ * j * c, by
-        simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hc) j).mp j.2⟩
-      left_inv := fun j => by ext; simp [mul_assoc]
-      right_inv := fun j => by ext; simp [mul_assoc]
-      map_mul' := fun a b => by ext; simp [mul_assoc] }
-  refine ⟨{ toFun := fun c => f c (hH c.2), map_one' := ?_, map_mul' := ?_ }, fun c j => rfl⟩
-  · ext j; simp [f]
-  · intro a b; ext j; simp [f, mul_assoc]
-
-private theorem dec_exists_descent {J Q H : Type} [Group J] [Group Q] [Group H] (ψ : J →* Q)
-    (hψ : Function.Surjective ψ) (ι : H →* MulAut J)
-    (h : ∀ c j, ψ j = 1 → ψ (ι c j) = 1) :
-    ∃ θ : H →* MulAut Q, ∀ c j, θ c (ψ j) = ψ (ι c j) := by
-  have key : ∀ c : H, ∃ f : Q →* Q, ∀ j, f (ψ j) = ψ (ι c j) := by
-    intro c
-    refine ⟨ψ.liftOfSurjective hψ ⟨ψ.comp (ι c).toMonoidHom, fun j hj => h c j hj⟩, fun j => ?_⟩
-    simp
-  choose F hF using key
-  have hmul : ∀ c d : H, ∀ q, F (c * d) q = F c (F d q) := by
-    intro c d q
-    obtain ⟨j, rfl⟩ := hψ q
-    rw [hF, hF, hF]
-    simp
-  have hone : ∀ q, F 1 q = q := by
-    intro q
-    obtain ⟨j, rfl⟩ := hψ q
-    rw [hF]
-    simp
-  let θ' : ∀ c : H, MulAut Q := fun c =>
-    { toFun := F c
-      invFun := F c⁻¹
-      left_inv := fun q => by rw [← hmul, inv_mul_cancel, hone]
-      right_inv := fun q => by rw [← hmul, mul_inv_cancel, hone]
-      map_mul' := (F c).map_mul }
-  refine ⟨{ toFun := θ', map_one' := ?_, map_mul' := ?_ }, fun c j => hF c j⟩
-  · ext q; exact hone q
-  · intro a b; ext q; exact hmul a b q
 
 theorem u3_P_decomp_core {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : PointConfig Typ G p P M x J)
     (hP : (P : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G)) {k : ℕ}
@@ -69,7 +29,7 @@ theorem u3_P_decomp_core {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : Po
   obtain ⟨Q, hQg, ψ, hψ, hker, hQ⟩ := hc.typ
   have : Finite Q := Finite.of_surjective ψ hψ
   have hPN : (P : Subgroup G) ≤ Subgroup.normalizer (J : Set G) := hP.trans hc.cent_le
-  obtain ⟨ι, hι⟩ := dec_exists_conj_hom J (P : Subgroup G) hPN
+  obtain ⟨ι, hι⟩ := sps_conj_hom J (P : Subgroup G) hPN
   have hOker : ∀ j : J, ψ j = 1 ↔ (j : G) ∈ rankThreePrimeCore p J := by
     intro j
     rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
@@ -77,8 +37,8 @@ theorem u3_P_decomp_core {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : Po
     intro c j hj
     rw [hOker] at hj ⊢
     rw [hι]
-    exact u3_core_conj (hPN c.2) hj
-  obtain ⟨θ, hθ⟩ := dec_exists_descent ψ hψ ι hιker
+    exact core_conj_aux (hPN c.2) hj
+  obtain ⟨θ, hθ⟩ := sps_descent ψ hψ ι hιker
   have hθK : ∀ c : (P : Subgroup G), θ c = 1 → (c : G) ∈ u3K0 p x J := by
     intro c hc1
     refine ⟨hP c.2, hPN c.2, fun j hj => ?_⟩
@@ -132,31 +92,6 @@ theorem u3_P_decomp_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : Poi
     (P : Subgroup G) ≤ u3T P x J ⊔ ((P : Subgroup G) ⊓ u3K0 p x J) :=
   u3_P_decomp_core hc hP hTstr.1 hAut
 
-private theorem dec_inf_core (hp : p.Prime) :
-    (P : Subgroup G) ⊓ rankThreePrimeCore p J = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hOcop : p.Coprime (Nat.card (rankThreePrimeCore p J)) :=
-    CFSG.AGLEmbedding.glbPrimeCore_coprime p J
-  have hPp : IsPGroup p ↥((P : Subgroup G) ⊓ rankThreePrimeCore p J) := P.isPGroup.to_inf_left
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hPp
-  have hdvd : Nat.card ((P : Subgroup G) ⊓ rankThreePrimeCore p J : Subgroup G) ∣
-      Nat.card (rankThreePrimeCore p J) := Subgroup.card_dvd_of_le inf_le_right
-  have hk0 : k = 0 := by
-    by_contra hk0
-    have : p ∣ Nat.card (rankThreePrimeCore p J) := (dvd_pow_self p hk0).trans (hk ▸ hdvd)
-    exact (hp.coprime_iff_not_dvd.mp hOcop) this
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq _ hk
-
-omit [Finite G] in
-private theorem dec_mem_sup_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {s : G} (hs : s ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, s = a * b := by
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (fun a b => h a a.2 b b.2)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-  rw [← hr] at hs
-  obtain ⟨⟨a, b⟩, rfl⟩ := hs
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 theorem u3_pdata_common {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : PointConfig Typ G p P M x J)
     (hP : (P : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G)) (hSdec : TypeSDecomp p P x J)
     (hdec : (P : Subgroup G) ≤ u3T P x J ⊔ ((P : Subgroup G) ⊓ u3K0 p x J)) :
@@ -169,7 +104,7 @@ theorem u3_pdata_common {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : Poi
   have : Fact p.Prime := ⟨hp⟩
   have hTP : u3T P x J ≤ (P : Subgroup G) := (inf_le_left : u3T P x J ≤ u3S P x).trans inf_le_left
   have hPN : (P : Subgroup G) ≤ Subgroup.normalizer (J : Set G) := hP.trans hc.cent_le
-  have hPO := dec_inf_core (P := P) (J := J) hp
+  have hPO := GL83P3U3RemarkAux.dec_inf_core (P := P) (J := J) hp
   have hinf : u3T P x J ⊓ ((P : Subgroup G) ⊓ u3K0 p x J) = ⊥ := by
     rw [eq_bot_iff, ← u3_T_inf_K0_gen hc]
     exact inf_le_inf_left _ inf_le_right
@@ -206,7 +141,7 @@ theorem u3_pdata_common {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : Poi
       intro y
       obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective y
       have hs : (s : G) ∈ u3T P x J ⊔ Z := by rw [hTZS]; exact s.2
-      obtain ⟨t, ht, z, hz, hsz⟩ := dec_mem_sup_of_commute (fun a ha b hb => (hZT b hb a ha).symm) hs
+      obtain ⟨t, ht, z, hz, hsz⟩ := exists_mul_of_mem_sup_of_comm (fun a ha b hb => (hZT b hb a ha).symm) hs
       refine ⟨⟨z, hz⟩, ?_⟩
       have hts : (⟨t, hTP ht⟩ : (P : Subgroup G)) ∈ T₀ := ht
       have hsz' : s = ⟨t, hTP ht⟩ * ⟨z, hZS hz⟩ := Subtype.ext hsz

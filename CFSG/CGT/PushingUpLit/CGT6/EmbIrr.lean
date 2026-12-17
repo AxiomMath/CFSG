@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbQuotCfg
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,37 +12,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUpLit
 open scoped commutatorElement
 
 section Fixed
-
-theorem exists_fixed_of_hom {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
-    [Nontrivial W] {Q : Type} [Group Q] (hQ : IsPGroup 2 Q) (ρ : Q →* MulAut W) :
-    ∃ w : W, w ≠ 1 ∧ ∀ q : Q, ρ q w = w := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : MulAction Q W := MulAction.compHom W ρ
-  have hmod := hQ.card_modEq_card_fixedPoints W
-  have hWp : IsPGroup 2 W := fun w => ⟨1, by simpa using hW w⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := W)).mp hWp
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    have h1 : Nat.card W = 1 := by simpa using hk
-    have h2 := Finite.one_lt_card_iff_nontrivial.mpr (inferInstance : Nontrivial W)
-    have h3 : 1 < Nat.card W := by simpa [Nat.card_eq_fintype_card] using h2
-    omega
-  have h2W : 2 ∣ Nat.card W := by
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  have hdvd : 2 ∣ Nat.card (MulAction.fixedPoints Q W) :=
-    (Nat.ModEq.dvd_iff hmod (dvd_refl 2)).mp h2W
-  let x0 : MulAction.fixedPoints Q W := ⟨1, fun q => by show ρ q 1 = 1; exact map_one _⟩
-  have hpos : 0 < Nat.card (MulAction.fixedPoints Q W) := by
-    have : Nonempty (MulAction.fixedPoints Q W) := ⟨x0⟩
-    exact Nat.card_pos
-  have hgt : 1 < Nat.card (MulAction.fixedPoints Q W) := by
-    obtain ⟨m, hm⟩ := hdvd
-    omega
-  have : Nontrivial (MulAction.fixedPoints Q W) := Finite.one_lt_card_iff_nontrivial.mp hgt
-  obtain ⟨x, hx⟩ := exists_ne x0
-  refine ⟨x.1, fun h => hx (Subtype.ext h), fun q => ?_⟩
-  exact x.2 q
 
 end Fixed
 

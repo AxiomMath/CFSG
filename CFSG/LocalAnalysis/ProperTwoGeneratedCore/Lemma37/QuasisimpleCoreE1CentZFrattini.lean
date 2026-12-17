@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentZTau
 public import CFSG.GroupTheory.PCore.CommutingBalance
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,18 +16,6 @@ theorem conj_mem_map_subtype {H : Subgroup X} {K : Subgroup H} [K.Normal] {g a :
     (hg : g ∈ H) (ha : a ∈ K.map H.subtype) : g * a * g⁻¹ ∈ K.map H.subtype := by
   obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp ha
   exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, (inferInstance : K.Normal).conj_mem k hk _, rfl⟩
-
-theorem odd_orderOf_of_mem_map_pPrimeCore [Finite X] {H : Subgroup X} {a : X}
-    (ha : a ∈ (CFSG.pPrimeCore 2 H).map H.subtype) : Odd (orderOf a) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp ha
-  rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
-  exact (Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card).of_dvd_nat
-    (Subgroup.orderOf_dvd_natCard _ hk)
-
-theorem eq_one_of_mul_self_of_odd {a : X} (h : a * a = 1) (hodd : Odd (orderOf a)) : a = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hodd.coprime_two_right dvd_rfl
-    (orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)))
 
 end General
 

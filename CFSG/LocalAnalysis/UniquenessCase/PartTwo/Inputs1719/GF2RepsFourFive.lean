@@ -9,6 +9,7 @@ import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E1Inherit
 public import CFSG.Quasithin.Background.E1Residual
 public import CFSG.Quasithin.Background.E3Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -25,7 +26,7 @@ theorem w4Lem4_5K_holds : W4Lem4_5K := by
   have hAab : IsElemAbelian 2 A := CFSG.Quasithin.H.isElemAbelian2_iff.mp hAin.2.2.1
   obtain ⟨-, hAcard⟩ := E3.card_le_of_isE hS hAT hAab hK
   have hmA : E3.mQuot A (A ⊓ pCoreOf 2 K) ≤ j := by
-    have h1 := E3.card_eq_two_pow_mul (E3.isPGroup_of_isElemAbelian2 hAin.2.2.1)
+    have h1 := E3.card_eq_two_pow_mul (IsElemAbelian2.isPGroup hAin.2.2.1)
       (inf_le_left : A ⊓ pCoreOf 2 K ≤ A)
     rw [h1] at hAcard
     have h2 : 2 ^ E3.mQuot A (A ⊓ pCoreOf 2 K) ≤ 2 ^ j :=
@@ -40,7 +41,7 @@ theorem w4Lem4_5K_holds : W4Lem4_5K := by
     have hAhΩ : Ah ∈ Ω := hΩ A hAΩ h hhY
     have hAhA : Ah ∈ E3.aSet (j + 1) Y := hΩa Ah hAhΩ
     have hAhAb : IsElemAbelian 2 Ah := CFSG.Quasithin.H.isElemAbelian2_iff.mp hAhA.2.2.1
-    have hAh2 : IsPGroup 2 ↥Ah := E3.isPGroup_of_isElemAbelian2 hAhA.2.2.1
+    have hAh2 : IsPGroup 2 ↥Ah := IsElemAbelian2.isPGroup hAhA.2.2.1
     have hpCore : (pCoreOf 2 K).map (MulAut.conj h).toMonoidHom = pCoreOf 2 K := by
       rw [show (pCoreOf 2 K).map (MulAut.conj h).toMonoidHom =
           conjSubgroup (pCoreOf 2 K) h⁻¹ from by simp only [conjSubgroup, inv_inv]]
@@ -64,7 +65,7 @@ theorem w4Lem4_5K_holds : W4Lem4_5K := by
     have hB_eq : B = Ah ⊓ T := rfl
     have hBT : B ≤ T := hB_eq.le.trans inf_le_right
     have hBAh : B ≤ Ah := hB_eq.le.trans inf_le_left
-    have hB2 : IsPGroup 2 ↥B := E3.isPGroup_of_isElemAbelian2 (B6.isElemAbelian2_mono
+    have hB2 : IsPGroup 2 ↥B := IsElemAbelian2.isPGroup (CGT.PushingUpLit.BHS.isElemAbelian2_mono'
       hAhA.2.2.1 hBAh)
     have hmB : E3.mQuot Ah B ≤ j := hmAhT
     have hrk : rk ↥Ah = E3.mQuot Ah B + rk ↥B := by
@@ -72,7 +73,7 @@ theorem w4Lem4_5K_holds : W4Lem4_5K := by
       rw [CFSG.Quasithin.card_eq_two_pow_of_isPGroup hAh2,
         CFSG.Quasithin.card_eq_two_pow_of_isPGroup hB2, ← pow_add] at h1
       exact Nat.pow_right_injective (le_refl 2) h1
-    obtain ⟨D, hDB, -, hmD⟩ := E3.exists_mem_le_mQuot_eq (B2F.isElemAbelian_mono hBAh hAhAb)
+    obtain ⟨D, hDB, -, hmD⟩ := E3.exists_mem_le_mQuot_eq (Fan86.Sigma3.elem_mono hBAh hAhAb)
       (c := j - E3.mQuot Ah B) (by omega) (b := 1) B.one_mem
     have hDAh : D ≤ Ah := hDB.trans hBAh
     have hDT : D ≤ T := hDB.trans hBT

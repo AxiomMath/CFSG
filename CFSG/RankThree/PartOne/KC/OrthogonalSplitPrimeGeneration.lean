@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSplitPrimeCoordinates
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitDiagonalPlane
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointIsometryBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,29 +20,11 @@ section Transport
 
 variable {H H' : Type*} [Group H] [Group H']
 
-theorem map_centralizer_singleton (e : H ≃* H') (a : H) :
-    (Subgroup.centralizer ({a} : Set H)).map e.toMonoidHom =
-      Subgroup.centralizer ({e a} : Set H') := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    replace hy : y ∈ Subgroup.centralizer ({a} : Set H) := hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    show e y * e a = e a * e y
-    rw [← map_mul, ← map_mul, hy]
-  · intro hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    show e.symm x ∈ Subgroup.centralizer ({a} : Set H)
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hx
-
 theorem map_derivedCentralizer (e : H ≃* H') (G₀ : Subgroup H) (a : H) :
     (derivedCentralizer G₀ a).map e.toMonoidHom =
       derivedCentralizer (G₀.map e.toMonoidHom) (e a) := by
   unfold derivedCentralizer
-  rw [Subgroup.map_commutator, Subgroup.map_inf _ _ _ e.injective, map_centralizer_singleton]
+  rw [Subgroup.map_commutator, Subgroup.map_inf _ _ _ e.injective, map_centralizer_singleton_eq]
 
 theorem iSup_derivedCentralizer_of_map (e : H ≃* H') (Ω G : Subgroup H)
     (h : (⨆ (a : H') (_ : a ∈ G.map e.toMonoidHom ∧ a ≠ 1),
@@ -90,20 +74,6 @@ theorem exists_root_of_dvd_card_sub_one {K : Type*} [Field K] [Finite K] {p : �
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p (by rwa [Nat.card_units])
   exact ⟨x, by rw [orderOf_units, hx]⟩
 
-theorem natCast_ne_zero_of_dvd_card_sub_one {K : Type*} [Field K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (h : p ∣ Nat.card K - 1) : (p : K) ≠ 0 := by
-  intro h0
-  have := Fintype.ofFinite K
-  obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
-  have hc : ringChar K ∣ p := (CharP.cast_eq_zero_iff K (ringChar K) p).mp h0
-  have hpc : p = ringChar K := ((Nat.prime_dvd_prime_iff_eq hℓ hp).mp hc).symm
-  have hdvd : p ∣ Nat.card K := by
-    rw [Nat.card_eq_fintype_card, hn, hpc]
-    exact dvd_pow_self _ n.ne_zero
-  have h1 : p ∣ Nat.card K - (Nat.card K - 1) := Nat.dvd_sub hdvd h
-  rw [Nat.sub_sub_self Nat.card_pos] at h1
-  exact hp.one_lt.ne' (Nat.dvd_one.mp h1)
-
 end Root
 
 section Main
@@ -149,7 +119,7 @@ theorem orthogonal_plane_derived_centralizers_generate
     obtain ⟨L, hL3, hLs⟩ := hT
     have hsing : ∀ x ∈ L.map (φ : V →ₗ[K] _), quadTail r (Q.comp U.subtype) x = 0 := by
       rintro _ ⟨v, hv, rfl⟩
-      rw [LinearEquiv.coe_coe, hφQ]
+      rw [LinearEquiv.coe_toLinearMap, hφQ]
       exact hLs v hv
     have := finrank_le_of_totSing_tail hani' hsing
     rwa [LinearEquiv.finrank_map_eq, hL3] at this

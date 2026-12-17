@@ -64,7 +64,6 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -76,8 +75,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import Certificates.Certificate7014
 
 public section
 
@@ -204,7 +202,7 @@ theorem ggNbrLSideOrth_fixed_type {K : Type} [Field K] [Finite K] {V : Type} [Ad
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.center_quot_equiv_of_surjective hperf fX hfX hkX
   have eLF : ↥L ≃* ↥F := eAL.symm.trans eAF
   obtain ⟨eZF⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eLF
+    psimple_equiv eLF
   have eXF : X ⧸ Subgroup.center X ≃* ↥F ⧸ Subgroup.center ↥F := eLZ.symm.trans eZF
   obtain ⟨t, m, k, hne, hmodel⟩ := ofx_lieModel_orthFactorRank (f : ℕ) hf' hf1 hRank2
   exact ⟨t, m, k, hne, CFSG.Blueprint.LieModel.of_mulEquiv eXF hmodel⟩

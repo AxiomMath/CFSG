@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +52,7 @@ theorem SmallRankPlane.exists_transvection {p : ℕ} (hp : p.Prime) {P : Subgrou
     intro h hh
     have hxmem : x ∈ ((zpowers u ⊔ zpowers z : Subgroup G) : Set G) := by
       rw [sup_comm, hBeq]
-      exact mem_sup_left (mem_zpowers x)
+      exact Subgroup.mem_sup_left (mem_zpowers x)
     rw [coe_mul_of_left_le_normalizer_right _ _
       (zpowers_le.mpr ((le_normalizer_zpowers_of_le_centralizer hzc) (hBP huB)))] at hxmem
     obtain ⟨a, ha, c, hc, hac⟩ := hxmem
@@ -89,8 +91,8 @@ theorem SmallRankPlane.exists_transvection {p : ℕ} (hp : p.Prime) {P : Subgrou
   have hnot := (isolatedPlane_structure hp hP hB.isIsolatedPlane hAP hAe hAc).1
   have hQlt : P ⊓ normalizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) < P :=
     lt_of_le_of_ne inf_le_left fun h => hnot (by rw [← h]; exact inf_le_right)
-  obtain ⟨g, hg, hgQ⟩ := IsConcreteLE.exists_of_lt
-    (pGroup_proper_subgroup_lt_internal_normalizer p hp P _ hP hQlt)
+  obtain ⟨g, hg, hgQ⟩ := exists_mem_notMem_of_lt
+    (pgroup_normalizer_strict_growth p hp P _ hP hQlt)
   have hBg : (zpowers x ⊔ zpowers z).map (MulAut.conj g).toMonoidHom ≤ zpowers x ⊔ zpowers z := by
     rintro _ ⟨b, hb, rfl⟩
     have hbp : b ^ p = 1 := hB.isElemAbelian.2 b hb

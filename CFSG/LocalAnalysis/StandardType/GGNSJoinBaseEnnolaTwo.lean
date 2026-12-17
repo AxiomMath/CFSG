@@ -19,6 +19,7 @@ import CFSG.LocalAnalysis.StandardType.GGNSJoinBaseOrthFrame
 import CFSG.LocalAnalysis.StandardType.GGNSJoinBaseE7TwoFrame
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySp
 import CFSG.LocalAnalysis.StandardType.GGUnitaryTwoBstar
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -39,7 +40,7 @@ theorem GGRk1ConclEx.n_eq_one_of_card_six {p : ℕ} {Bs X : Subgroup G} {r : Mul
       Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
     rw [← hθrange]
     exact Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv.symm
-  rw [hcardSL, ggSL2_card F] at h6
+  rw [hcardSL, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F] at h6
   have hq2 : 2 ≤ Nat.card F := Finite.one_lt_card
   have hF2 : Nat.card F = 2 := by
     by_contra hne

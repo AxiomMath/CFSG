@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate3166Base
 import Certificates.Kernel.HN3166.SimpleBase
 
 public import CFSG.Sporadic.HN.F5Group
@@ -11,7 +10,6 @@ public import CFSG.Perm.ChainSpec
 public import CFSG.Sporadic.HN.F5Chain
 import CFSG.Sporadic.Presentation.HNInputs
 import CFSG.Sporadic.HNBase
-import CFSG.Sporadic.Presentation.HN
 import Certificates.Data.CFSGNative.Bridge.HNGPL
 import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import Certificates.Kernel.HN3166.Simple

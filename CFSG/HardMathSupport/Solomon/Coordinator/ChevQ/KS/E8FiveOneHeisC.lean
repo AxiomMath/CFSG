@@ -195,7 +195,7 @@ theorem heisReduction_holds : HeisReduction := by
     have hTe : (e : ModGL Tag.E8 K) ∈ torusGroup Tag.E8 K :=
       (Four.weylQuotientHom_eq_one_iff hem).1 hρ
     obtain ⟨b, hb⟩ :=
-      CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup hTe
+      StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup hTe
     have hcomm' : ((yA : adjointGroup Tag.E8 K) : ModGL Tag.E8 K) * rootDiagUnit Tag.E8 b =
         rootDiagUnit Tag.E8 b * ((yA : adjointGroup Tag.E8 K) : ModGL Tag.E8 K) := by
       have h := hE.1.is_comm.comm ⟨yA, hyAE⟩ ⟨e, he⟩

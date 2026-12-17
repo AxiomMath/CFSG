@@ -87,7 +87,7 @@ theorem ofInvDataB4 {X : Type} [Group X] [Finite X] {Kb : Subgroup X} (hKb : Kb.
     have hA'n : A'.Normal := ⟨fun a ha s => by
       show ((s * a * s⁻¹ : ↥S) : X) ∈ A
       simpa using hA _ ha ((s : ↥Kb) : X) ⟨(s : ↥Kb), s.2, rfl⟩⟩
-    rcases normal_le_center_or_eq_top' hS.quasisimple A' with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hS.quasisimple A' with hc | htop
     · left
       intro a ha s hs
       obtain ⟨s', hs', rfl⟩ := hs
@@ -112,7 +112,7 @@ theorem ofInvDataB4 {X : Type} [Group X] [Finite X] {Kb : Subgroup X} (hKb : Kb.
       rw [this]
       decide
     have htS : t₀ ∈ S := hS.mem
-    rcases normal_le_center_or_eq_top' hS.quasisimple A' with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hS.quasisimple A' with hc | htop
     · have h' : a' = 1 ∨ a' = t₀ := hS.center ⟨a', ha'⟩ (hc haA')
       rcases h' with h | h
       · rw [h]; rfl
@@ -185,8 +185,8 @@ theorem exists_sdata_layer {x : G} {K : Subgroup G} {y : G}
     S3L3KGroup.exists_sl2_component hq3 hZ hyo
   have hX : StatedClassicalModel ↥(S3.imgBar x K) t 3 p f := by
     rcases ht with rfl | rfl
-    · exact stated_of_lieModel_PSL hmod
-    · exact stated_of_lieModel_PSU hmod
+    · exact B2.T4.T4OutCore.stated_PSL hmod
+    · exact B2.T4.T4OutCore.stated_PSU hmod
   have hw2 : S3L3Lift.yK x hK.1 hyK * S3L3Lift.yK x hK.1 hyK = 1 := by
     have := pow_orderOf_eq_one (S3L3Lift.yK x hK.1 hyK)
     rwa [hyo, pow_two] at this

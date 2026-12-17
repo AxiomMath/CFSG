@@ -43,7 +43,7 @@ theorem exists_conj_pow_of_isL2Odd {Y : Type} [Group Y] {q : ℕ} (hq : 5 < q)
     rw [MulEquiv.orderOf_eq, MulEquiv.orderOf_eq,
       CFSG.Walter.Ward.PSLTable.orderOf_unip hF2 one_ne_zero, hchar]
   · rw [← map_inv, ← map_mul, ← map_mul, CFSG.PSL2Table.diag_conj_unip, ← map_pow,
-      CFSG.Walter.Ward.PSLTable.unip_pow, hk]
+      Glauberman.Dickson.MaxNode.unip_pow, hk]
   · have h1 : orderOf z = orderOf ((μ : K) ^ 2) := by
       rw [← hz]
       exact (orderOf_injective (ZMod.castHom (dvd_refl q) K).toMonoidHom
@@ -92,7 +92,7 @@ theorem exists_conj_pow_lbar9 (S : Slice D L D₃ Y H q) :
   have hq2 : q ≠ 2 := by
     have := S.gt
     omega
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   obtain ⟨u₀, d₀, k, hu₀, hdu₀, hk⟩ := exists_conj_pow_of_isL2Odd S.gt S.shape_opp
   have hO : ¬ q ∣ Nat.card (CFSG.pCore 2 ↥(Opp 3 Y)) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

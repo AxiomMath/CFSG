@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDTarget
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HeldLift
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSingle
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem ker_mulAut_conj (Q : Type*) [Group Q] :
-    (MulAut.conj : Q →* MulAut Q).ker = center Q := by
-  ext x
-  rw [MonoidHom.mem_ker, mem_center_iff]
-  constructor
-  · intro h g
-    have h1 := congrArg (fun φ : MulAut Q => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * x = x * g * x⁻¹ * x := by rw [h1]
-      _ = x * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g, mul_inv_cancel_right]
 
 omit [Finite X] in
 theorem heldQuotConj_of_mem {K : Subgroup X} {k : X} (hk : k ∈ K) :
@@ -139,7 +125,7 @@ theorem exists_fixed_preimage {K : Subgroup X} {a : X} (haa : a * a = 1)
         GrS4.heldQuotConj K ⟨c, hc⟩ = MulAut.conj (k : ↥K ⧸ pPrimeCore 2 ↥K) := by
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
   have hk₂ : a * k * a⁻¹ ∈ conjugate K a := by
-    rw [mem_conjugate_iff, hai]
+    rw [SolAltLit.mem_conjugate_iff_conj, hai]
     simpa only [mul_assoc, haa, mul_one, ← mul_assoc a a, one_mul] using k.2
   have h1 : ((k : X) * (a * k * a⁻¹))⁻¹ * (a * ((k : X) * (a * k * a⁻¹)) * a⁻¹) ∈
       (pPrimeCore 2 ↥K).map K.subtype := by
@@ -154,10 +140,10 @@ theorem exists_fixed_preimage {K : Subgroup X} {a : X} (haa : a * a = 1)
       exact commutator_mem_commutator (inv_mem hk₂) (inv_mem k.2)
     rw [h2, h3]
     exact hKK' h4
-  obtain ⟨o, ho, hco⟩ := GrS4.exists_commute_mul_mem (odd_card_map_pPrimeCore K) haa h1
+  obtain ⟨o, ho, hco⟩ := GrS4.exists_commute_mul_mem (UnbalancedGS.odd_card_map_pPrimeCore_two K) haa h1
   have hoK : o ∈ K := map_subtype_le _ ho
-  refine ⟨(k : X) * (a * k * a⁻¹) * o, mem_inf.mpr ⟨mul_mem (mul_mem (mem_sup_left k.2)
-    (mem_sup_right hk₂)) (mem_sup_left hoK), mem_centralizer_singleton_iff.mpr hco.symm⟩,
+  refine ⟨(k : X) * (a * k * a⁻¹) * o, mem_inf.mpr ⟨mul_mem (mul_mem (Subgroup.mem_sup_left k.2)
+    (Subgroup.mem_sup_right hk₂)) (Subgroup.mem_sup_left hoK), mem_centralizer_singleton_iff.mpr hco.symm⟩,
     fun hc => ?_⟩
   have h5 : (⟨(k : X) * (a * k * a⁻¹) * o, hc⟩ : ↥(normalizer (K : Set X))) =
       ⟨k, le_normalizer k.2⟩ * ⟨a * k * a⁻¹, hK'NK hk₂⟩ * ⟨o, le_normalizer hoK⟩ := rfl
@@ -214,7 +200,7 @@ theorem held_equiv_of_moved (hMult : TBLit.HeldTrivialMultiplier)
   obtain ⟨-, -, hq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K M hKM).mp hKc
   let eI : (↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K) ≃*
       ↥(MulAut.conj : ↥K ⧸ pPrimeCore 2 ↥K →* _).range :=
-    (QuotientGroup.quotientMulEquivOfEq (ker_mulAut_conj _).symm).trans
+    (QuotientGroup.quotientMulEquivOfEq (conj_ker_eq_center _).symm).trans
       (QuotientGroup.quotientKerEquivRange _)
   have hIs : IsSimpleGroup ↥(MulAut.conj : ↥K ⧸ pPrimeCore 2 ↥K →* _).range :=
     @MulEquiv.isSimpleGroup _ _ _ _ hq.2.1 eI.symm

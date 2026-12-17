@@ -88,7 +88,7 @@ theorem oddIndex_U5 : OddIndexU5 := by
   have hfM1 : fb ∈ M₁ := hfM.1
   have hTf_eq : imB β ε Tb ⊓ Subgroup.centralizer ({bM β ε ⟨fb, hfM⟩} : Set M) =
       subImg b1 (Tb ⊓ Subgroup.centralizer ({fb} : Set E)) := by
-    rw [burnsideF437_imB_eq β ε hTb12, burnsideF437_bM_eq,
+    rw [burnsideF4d_Z4_imB_eq β ε hTb12, burnsideF4ja_bM_eq,
       CFSG.Quasithin.H13.F431.L3.subImg_inf_centralizer b1 hb1 hfM1]
   have hcardTf :
       Nat.card ↥(imB β ε Tb ⊓ Subgroup.centralizer ({bM β ε ⟨fb, hfM⟩} : Set M)) ≤ 32 := by

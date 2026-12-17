@@ -37,7 +37,7 @@ theorem Ctx12.weaklyClosed [IsSimpleGroup G] (c : Ctx12 p f K z S W L t) :
     subst heq
     intro g hg
     rw [hWη] at hg ⊢
-    refine Sec7.conjSub_iSup_eq_of_forall_mem (hwc g fun U hU => ?_)
+    refine S1911.conjSub_iSup_eq (hwc g fun U hU => ?_)
     exact (conjSub_mono (le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) U hU le_rfl)).trans hg
   · exfalso
     have hV4 := c.four_le_card_V

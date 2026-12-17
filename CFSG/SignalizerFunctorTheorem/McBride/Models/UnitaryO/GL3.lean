@@ -44,6 +44,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,25 +53,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.UnitaryO
 section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem isMulCommutative_of_isPGroup_of_not_dvd_index {r : ℕ} [Fact r.Prime]
-    (A : Subgroup G) [IsMulCommutative A] (hA : ¬ r ∣ A.index) {P : Subgroup G}
-    (hP : IsPGroup r P) : IsMulCommutative P := by
-  obtain ⟨S, hPS⟩ := hP.exists_le_sylow
-  obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow r A))
-  have hT' : IsPGroup r ((T : Subgroup A).map A.subtype) := T.isPGroup.map A.subtype
-  have hidx : ¬ r ∣ ((T : Subgroup A).map A.subtype).index := by
-    rw [Subgroup.index_map_subtype]
-    exact Nat.Prime.not_dvd_mul Fact.out T.not_dvd_index hA
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G (hT'.toSylow hidx) S
-  have hS : (S : Subgroup G) =
-      ((T : Subgroup A).map A.subtype).map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    rfl
-  have : IsMulCommutative (S : Subgroup G) := by
-    rw [hS]
-    infer_instance
-  exact isMulCommutative_anti hPS
 
 theorem not_dvd_index_of_card_eq_mul {r : ℕ} {H : Subgroup G} {m : ℕ}
     (h : Nat.card G = Nat.card H * m) (hm : ¬ r ∣ m) : ¬ r ∣ H.index := by

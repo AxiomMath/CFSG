@@ -43,16 +43,13 @@ theorem tauHom_surjective : Function.Surjective tauHom :=
 
 theorem repDual_apply (g : GL32) (v : Vec3) : repDual g v = ((g⁻¹ : GL32) : Mat3)ᵀ *ᵥ v := rfl
 
-theorem mem_traceZero_iff_trace {X : Mat3} : X ∈ traceZero ↔ X.trace = 0 := by
-  simp [traceZero]
-
 theorem trace_conj (g : GL32) (X : Mat3) :
     ((g : Mat3) * X * ((g⁻¹ : GL32) : Mat3)).trace = X.trace := by
   rw [Matrix.trace_mul_cycle, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
 
 theorem conj_mem_traceZero (g : GL32) {X : Mat3} (hX : X ∈ traceZero) :
     (g : Mat3) * X * ((g⁻¹ : GL32) : Mat3) ∈ traceZero := by
-  rw [mem_traceZero_iff_trace] at hX ⊢
+  rw [mem_traceZero_iff] at hX ⊢
   rw [trace_conj, hX]
 
 theorem mat_conj_inv_conj (g : GL32) (Y : Mat3) :
@@ -149,7 +146,7 @@ theorem isIrr_repDual : IsIrrRep repDual := isIrr_repV.comp_surjective tauHom_su
 
 theorem isIrr_repA : IsIrrRep repA := by
   have hE31 : E31 ∈ traceZero := by
-    rw [mem_traceZero_iff_trace]
+    rw [mem_traceZero_iff]
     decide
   have hE31ne : E31 ≠ (0 : Mat3) := by decide
   have hnt : Nontrivial traceZero := ⟨⟨E31, hE31⟩, 0, fun h => hE31ne (congrArg Subtype.val h)⟩

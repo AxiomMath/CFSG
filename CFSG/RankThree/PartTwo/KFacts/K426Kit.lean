@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.K426Checks
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -175,10 +177,6 @@ theorem rep_evalWA {m : ℕ} {gs : Array (Array ℕ)} (hval : ∀ k < gs.size, v
     · exact rep_compA (rep_inv_of_validA hv) (rep_evalWA hval hm w)
     · exact rep_compA (rep_of_validA hv) (rep_evalWA hval hm w)
 
-theorem card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 @[expose] def NoA6 {G : Type*} [Group G] (C : Subgroup G) : Prop :=
   ∀ H : Subgroup G, H ≤ C → ∀ f : H →* alternatingGroup (Fin 6), ¬ Function.Surjective f
 
@@ -224,7 +222,7 @@ theorem noA6_of_normal_pGroup {G : Type*} [Group G] {C A : Subgroup G} [Finite C
       have h3 : IsPGroup 3 (φ.ker.map f) := hK3.map f
       rw [ht] at h3
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card.1 h3)
-      rw [Subgroup.card_top, card_A6] at hk
+      rw [Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk
       have h5 : 5 ∣ 3 ^ k := hk ▸ (by norm_num : 5 ∣ 360)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_five h5) (by norm_num)
   have hH1 : Nat.card H = Nat.card φ.range * Nat.card φ.ker := by
@@ -232,7 +230,7 @@ theorem noA6_of_normal_pGroup {G : Type*} [Group G] {C A : Subgroup G} [Finite C
       Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
   have hH2 : Nat.card H = 360 * Nat.card f.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv, card_A6]
+      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   obtain ⟨t, ht⟩ := Subgroup.card_dvd_of_le hKf
   have hpos : 0 < Nat.card φ.ker := Nat.card_pos
   have hrange : Nat.card φ.range = 360 * t := by
@@ -248,26 +246,6 @@ theorem noA6_of_normal_pGroup {G : Type*} [Group G] {C A : Subgroup G} [Finite C
   apply h360
   rw [← hQ]
   exact (Dvd.intro t hrange.symm).trans (Subgroup.card_subgroup_dvd_card φ.range)
-
-theorem exists_conj_mem_of_card {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {P Q : Subgroup G}
-    [Finite P] (hQP : Q ≤ P) (hQ : Nat.card Q = p ^ (Nat.card P).factorization p) {x : G}
-    (hx : x ∈ P) (hxo : orderOf x = p) : ∃ g ∈ P, g⁻¹ * x * g ∈ Q := by
-  let S0 : Sylow p P := Sylow.ofCard (Q.subgroupOf P)
-    (by rw [Nat.card_congr (subgroupOfEquivOfLe hQP).toEquiv, hQ])
-  let x' : P := ⟨x, hx⟩
-  have hx'o : orderOf x' = p := by rw [Subgroup.orderOf_mk]; exact hxo
-  have hpg : IsPGroup p (zpowers x') :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx'o, pow_one])
-  obtain ⟨S, hS⟩ := hpg.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P S0 S
-  have hmem : x' ∈ ((g • S0 : Sylow p P) : Subgroup P) := by
-    rw [hg]
-    exact hS (mem_zpowers x')
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv] at hmem
-  refine ⟨g, g.2, ?_⟩
-  have : ((g⁻¹ * x' * g : P) : G) ∈ Q := hmem
-  simpa using this
 
 theorem eq_bot_of_isPerfect_of_isPGroup {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
     {P : Subgroup G} [Finite P] (hP : IsPGroup p P) [Group.IsPerfect P] : P = ⊥ := by

@@ -9,6 +9,8 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.FieldTheory.Minpoly.Field
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -505,7 +507,7 @@ theorem finrank_ge_twenty_of_heisenberg [FiniteDimensional k V] (hk : (5 : k) �
     have hΦ : g ∣ ∑ i ∈ Finset.range 5, (Polynomial.X : k[X]) ^ i := by
       apply minpoly.dvd
       ext ⟨w, hw⟩
-      have h1 := CFSG.LinearAlgebra.coe_aeval_restrict_apply hZN
+      have h1 := StandardType.OrdPNS.coe_aeval_restrict_apply hZN
         (∑ i ∈ Finset.range 5, (Polynomial.X : k[X]) ^ i) ⟨w, hw⟩
       have h2 : aeval Z (∑ i ∈ Finset.range 5, (Polynomial.X : k[X]) ^ i) = sumFive Z := by
         simp [sumFive, map_sum]
@@ -513,7 +515,7 @@ theorem finrank_ge_twenty_of_heisenberg [FiniteDimensional k V] (hk : (5 : k) �
       exact h1
     have hgN : ∀ x : V, x ∈ N → aeval Z g x = 0 := by
       intro x hx
-      have h1 := CFSG.LinearAlgebra.coe_aeval_restrict_apply hZN g ⟨x, hx⟩
+      have h1 := StandardType.OrdPNS.coe_aeval_restrict_apply hZN g ⟨x, hx⟩
       have h2 : aeval T g = 0 := minpoly.aeval k T
       rw [← h1, h2]
       rfl
@@ -563,7 +565,7 @@ theorem finrank_ge_twenty_of_heisenberg [FiniteDimensional k V] (hk : (5 : k) �
       rw [aeval_comp]
       have e : aeval T (Polynomial.X ^ m : k[X]) = T ^ m := by simp
       rw [e, hTdef, Module.End.pow_restrict m hZN hZm]
-      have h1 := CFSG.LinearAlgebra.coe_aeval_restrict_apply hZm g ⟨w, hw⟩
+      have h1 := StandardType.OrdPNS.coe_aeval_restrict_apply hZm g ⟨w, hw⟩
       rw [h1, hgm w (hNW w hw)]
       rfl
     exact (four_le_natDegree_of_closed hk hg0 hg1 hΦ hm hcl).trans hdeg

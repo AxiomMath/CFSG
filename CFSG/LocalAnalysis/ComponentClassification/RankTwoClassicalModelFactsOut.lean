@@ -56,10 +56,12 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -68,7 +70,7 @@ namespace CFSG.ComponentClassification.RankTwoClassical
 open Subgroup CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.RankTwoStandard
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.ComponentClassification.RankTwoExceptional (odd_card_commutator_outer_of_quot
-  odd_card_commutator_outer_of_equiv odd_card_commutator_of_comm)
+  odd_card_commutator_outer_of_equiv)
 open scoped commutatorElement
 
 section Criteria
@@ -103,21 +105,13 @@ theorem odd_card_commutator_outer_of_tower {X : Type*} [Group X] [Finite (MulAut
   rw [hx1, orderOf_one] at hx
   exact absurd hx (by norm_num)
 
-theorem isPGroup_zpowers_of_pow_two {G : Type*} [Group G] {x : G} {k : ℕ}
-    (hk : x ^ 2 ^ k = 1) : IsPGroup 2 (zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hy
-  refine ⟨k, Subtype.ext ?_⟩
-  change (x ^ i) ^ 2 ^ k = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-
 theorem odd_card_commutator_of_burnside {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hidx : ¬ 2 ∣ E.index) {s : G} (hsE : s ∈ E)
     {k : ℕ} (hs2 : s ^ 2 ^ k = 1) (hs : ∀ g : G, g * s * g⁻¹ ∈ E → g ∈ E) :
     Odd (Nat.card (commutator G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs2' : (⟨s, hsE⟩ : E) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hs2)
-  obtain ⟨P₀, hP₀⟩ := (isPGroup_zpowers_of_pow_two hs2').exists_le_sylow
+  obtain ⟨P₀, hP₀⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hs2').exists_le_sylow
   have hPE : (P₀ : Subgroup E).map E.subtype ≤ E := Subgroup.map_subtype_le _
   have hsP : s ∈ (P₀ : Subgroup E).map E.subtype := ⟨⟨s, hsE⟩, hP₀ (mem_zpowers _), rfl⟩
   have hPp : IsPGroup 2 ((P₀ : Subgroup E).map E.subtype) := P₀.isPGroup.map E.subtype
@@ -239,7 +233,7 @@ end Criteria
 section Linear
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
-open CFSG.RankThree.PartOne.OutStructure (linear_D2 ringAut_comm)
+open CFSG.RankThree.PartOne.OutStructure (linear_D2)
 
 theorem odd_card_commutator_outer_projectiveSL {n m : ℕ} {K : Type} [Field K] [Finite K]
     (hn : 3 ≤ n) (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) :
@@ -315,7 +309,6 @@ section Unitary
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag
-open CFSG.RankThree.PartOne.OutStructure (ringAut_comm)
 
 theorem odd_card_commutator_outer_primeFormP {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2)) :

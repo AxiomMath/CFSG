@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -8,8 +10,7 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110n
 
 open CFSG.Open Finset
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula coprime_of_dvd_sub_one
-  coprime_of_dvd_add_one coprime_of_dvd_pow_sub_one coprime_of_dvd_pow_add_one sub_one_dvd_sq_sub_one
-  add_one_dvd_sq_sub_one)
+  coprime_of_dvd_add_one coprime_of_dvd_pow_sub_one coprime_of_dvd_pow_add_one)
 
 section Order
 
@@ -70,7 +71,7 @@ theorem orderA_ne_d4n {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q) : orderA n 
   have hq2 := hq.two_le
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hGd : Nat.gcd (n + 1) (q - 1) ∣ q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (q - 1) * orderA n q =
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) := Nat.mul_div_cancel' hGd
@@ -95,7 +96,7 @@ theorem orderTwistedA_ne_d4n {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q) :
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -207,7 +208,7 @@ theorem orderE6_ne_d4n {q : ℕ} (hq : IsPrimePow q) : orderE6 q ≠ 174182400 :
   have hGd : Nat.gcd 3 (q - 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 3 (q - 1) * orderE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -226,7 +227,7 @@ theorem orderTwistedE6_ne_d4n {q : ℕ} (hq : IsPrimePow q) : orderTwistedE6 q �
   have hGd : Nat.gcd 3 (q + 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (add_one_dvd_sq_sub_one q (by omega))) _) _
+      (l154_dvd_sq_sub_one q (by omega))) _) _
   have hmul : Nat.gcd 3 (q + 1) * orderTwistedE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -245,7 +246,7 @@ theorem orderE7_ne_d4n {q : ℕ} (hq : IsPrimePow q) : orderE7 q ≠ 174182400 :
   have hGd : Nat.gcd 2 (q - 1) ∣ q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
       (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 2 (q - 1) * orderE7 q = q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) *
       (q ^ 12 - 1) * (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -427,9 +428,6 @@ theorem not_three_dvd_theta_d4n (y : ℕ) : ¬ 3 ∣ theta_d4n y := by
   revert z
   decide
 
-theorem not_three_dvd_mul_d4n {a b : ℕ} (ha : ¬ 3 ∣ a) (hb : ¬ 3 ∣ b) : ¬ 3 ∣ a * b := fun h =>
-  ((Nat.Prime.dvd_mul Nat.prime_three).1 h).elim ha hb
-
 theorem not_three_dvd_pow_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) (k : ℕ) : ¬ 3 ∣ Q ^ k := fun h =>
   hQ (Nat.prime_three.dvd_of_dvd_pow h)
 
@@ -462,7 +460,7 @@ theorem orderG2_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
   · unfold orderG2
     rw [pow_pow_five_sub_one_d4n Q 6, pow_pow_five_sub_one_d4n Q 2]
     ring
-  · exact not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_pow_d4n hQ _)
+  · exact not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_pow_d4n hQ _)
       (not_three_dvd_phi5_d4n _)) (not_three_dvd_phi5_d4n _)
 
 theorem orderF4_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
@@ -473,8 +471,8 @@ theorem orderF4_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
     rw [pow_pow_five_sub_one_d4n Q 12, pow_pow_five_sub_one_d4n Q 8, pow_pow_five_sub_one_d4n Q 6,
       pow_pow_five_sub_one_d4n Q 2]
     ring
-  · refine not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_) ?_ <;>
+  · refine not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_) ?_ <;>
       exact not_three_dvd_phi5_d4n _
 
 theorem orderE8_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
@@ -488,9 +486,9 @@ theorem orderE8_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
       pow_pow_five_sub_one_d4n Q 14, pow_pow_five_sub_one_d4n Q 12,
       pow_pow_five_sub_one_d4n Q 8, pow_pow_five_sub_one_d4n Q 2]
     ring
-  · refine not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_)
+  · refine not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_)
       ?_) ?_) ?_) ?_) ?_ <;>
       exact not_three_dvd_phi5_d4n _
 
@@ -511,11 +509,11 @@ theorem orderE7_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
       ring
     have hg : Nat.gcd 2 (Q - 1) ∣ Q ^ 63 * (Q ^ 18 - 1) * (Q ^ 14 - 1) * (Q ^ 12 - 1) *
         (Q ^ 10 - 1) * (Q ^ 8 - 1) * (Q ^ 6 - 1) * (Q ^ 2 - 1) :=
-      ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one Q)).trans (dvd_mul_left _ _)
+      ((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one Q)).trans (dvd_mul_left _ _)
     rw [hN, gcd_two_pow_five_sub_one_d4n, Nat.mul_div_right_comm hg]
-  · refine not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_) ?_) ?_) ?_) ?_ <;>
+  · refine not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_) ?_) ?_) ?_) ?_ <;>
       exact not_three_dvd_phi5_d4n _
 
 theorem orderE6_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
@@ -534,10 +532,10 @@ theorem orderE6_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
       ring
     have hg : Nat.gcd 3 (Q - 1) ∣ Q ^ 36 * (Q ^ 12 - 1) * (Q ^ 9 - 1) * (Q ^ 8 - 1) *
         (Q ^ 6 - 1) * (Q ^ 5 - 1) * (Q ^ 2 - 1) :=
-      ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one Q)).trans (dvd_mul_left _ _)
+      ((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one Q)).trans (dvd_mul_left _ _)
     rw [hN, gcd_three_pow_five_sub_one_d4n, Nat.mul_div_right_comm hg]
-  · refine not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
+  · refine not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
       (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_) ?_) ?_) ?_ <;>
       exact not_three_dvd_phi5_d4n _
 
@@ -559,11 +557,11 @@ theorem orderTwistedE6_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
         (Q ^ 6 - 1) * (Q ^ 5 + 1) * (Q ^ 2 - 1) := by
       rcases Nat.eq_zero_or_pos Q with rfl | hQ0
       · simp
-      · exact ((Nat.gcd_dvd_right _ _).trans (add_one_dvd_sq_sub_one Q hQ0)).trans
+      · exact ((Nat.gcd_dvd_right _ _).trans (l154_dvd_sq_sub_one Q hQ0)).trans
           (dvd_mul_left _ _)
     rw [hN, gcd_three_pow_five_add_one_d4n, Nat.mul_div_right_comm hg]
-  · refine not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
+  · refine not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
       (not_three_dvd_pow_d4n hQ _) ?_) ?_) ?_) ?_) ?_) ?_
     · exact not_three_dvd_phi5_d4n _
     · exact not_three_dvd_phi10_d4n _
@@ -583,7 +581,7 @@ theorem orderTrialityD4_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
       exact this
     rw [h3, pow_pow_five_sub_one_d4n Q 6, pow_pow_five_sub_one_d4n Q 2]
     ring
-  · exact not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
+  · exact not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
       (not_three_dvd_pow_d4n hQ _) (not_three_dvd_theta_d4n _)) (not_three_dvd_phi5_d4n _))
       (not_three_dvd_phi5_d4n _)
 
@@ -594,8 +592,8 @@ theorem orderTwistedF4_pow_five_d4n {Q : ℕ} (hQ : ¬ 3 ∣ Q) :
     rw [pow_pow_five_add_one_d4n Q 6, pow_pow_five_sub_one_d4n Q 4, pow_pow_five_add_one_d4n Q 3,
       pow_five_sub_one_d4n Q]
     ring
-  · exact not_three_dvd_mul_d4n (not_three_dvd_mul_d4n (not_three_dvd_mul_d4n
-      (not_three_dvd_mul_d4n (not_three_dvd_pow_d4n hQ _) (not_three_dvd_phi10_d4n _))
+  · exact not_three_dvd_mul (not_three_dvd_mul (not_three_dvd_mul
+      (not_three_dvd_mul (not_three_dvd_pow_d4n hQ _) (not_three_dvd_phi10_d4n _))
       (not_three_dvd_phi5_d4n _)) (not_three_dvd_phi10_d4n _)) (not_three_dvd_phi5_d4n _)
 
 theorem false_of_dvd_of_eq_mul_d4n {M N R : ℕ} (hM : M ≠ 0) (hN : N = M * R) (hR : ¬ 3 ∣ R)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 

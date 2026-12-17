@@ -3,11 +3,11 @@ module
 public import Certificates.Kernel.Sporadic.RawGen
 public import Certificates.Kernel.Misc.Perm.HexCmd
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Sporadic.SuzRecog.TwistTests
 meta import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0SuzTests
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -124,20 +124,12 @@ theorem size_P {a : Array Nat} {A : Nat} (ha : P a A) : a.size = 64 := by
   rw [ha.1]
   simp [unpack]
 
-theorem all_congr' {l : List Nat} {p q : Nat → Bool} (h : ∀ k ∈ l, p k = q k) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun k hk => h k (List.mem_cons_of_mem _ hk)]
-
 theorem abCheck_true : abCheck = true := by
   have hf : (fun r => wordTab64 r == idTab 64) = (fun r => Nat.beq (wordK r) Id) :=
     funext fun r => beq_P (word_P r) pId
   have hg : allBelow 10 (fun k => wordTab64 (genWords.getD k []) == matTabs[k]!) =
       allBelow 10 (fun k => Nat.beq (wordK (genWords.getD k [])) (SuzABM k)) :=
-    all_congr' fun k hk => beq_P (word_P _) (pM (List.mem_range.1 hk))
+    CFSG.all_congr_mem fun k hk => beq_P (word_P _) (pM (List.mem_range.1 hk))
   unfold abCheck
   rw [size_P pAI, size_P pBI, beq_P (p_comp pAI pA) pId, beq_P (p_comp pBI pB) pId, hf,
     beq_P (word_P _) pId, beq_P (word_P _) pId, hg]

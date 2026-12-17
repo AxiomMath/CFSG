@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5Three.Transvection
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5Three.Regular
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -164,7 +165,7 @@ theorem eq_one_of_commute_five [Finite V] (hV : Nat.card V = 32) {z : V ≃ₗ[Z
   have hsum : k σ - σ = (k u - u) + (k u - u) + (k u - u) + (k u - u) + (k u - u) := by
     rw [hsum', hpow 0 u, hpow 1 u, hpow 2 u, hpow 3 u, hpow 4 u]
   rw [hdσ] at hsum
-  have h2u := add_self_vec (k u - u)
+  have h2u := f2_add_self (k u - u)
   have : k u - u = 0 := by
     have e1 : (k u - u) + (k u - u) + (k u - u) + (k u - u) + (k u - u)
         = ((k u - u) + (k u - u)) + ((k u - u) + (k u - u)) + (k u - u) := by abel

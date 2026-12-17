@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseExclusion
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Tactic.NormNum.Eq
 
 public section
 
@@ -133,7 +135,7 @@ theorem BaseFamily.generic_form
       exact generic_form_arith hs' hs (by linarith only [hprod2, hσ2, hτ2])
         (by linarith only [hprod1, hσ2, hτ2]) hbud
   ·
-    obtain ⟨ψ, hψR, hψ, hzero⟩ := exists_unique_unit_of_sum_sq_eq_one hRn
+    obtain ⟨ψ, hψR, hψ, hzero⟩ := exists_unit_of_sum_mul_self_eq_one hRn
     have hψB := (Finset.mem_filter.mp hψR).1
     refine ⟨(hF.gen I hI).one, hdA, h1, h2, h3, hdχ, ψ, hψB, (Finset.mem_filter.mp hψR).2,
       fun t ht l hψl => ?_, hψ, fun φ hφ hout hne => hzero φ (Finset.mem_filter.mpr ⟨hφ, hout⟩)
@@ -144,7 +146,7 @@ theorem BaseFamily.generic_form
     have hψv : dg I (γ t l) ≠ 0 := by
       rw [← hψl]
       rcases hψ with h | h <;> rw [h] <;> norm_num
-    have hε0 : ∀ l', ε t l' ≠ 0 := fun l' => sign_ne_zero ((hF.quad t ht).sign l')
+    have hε0 : ∀ l', ε t l' ≠ 0 := fun l' => Semidihedral.FieldFactorOne.TableCoordinates.sign_ne_zero ((hF.quad t ht).sign l')
     fin_cases l
     · exact hψv (by
         have := hzt 1 (by decide)

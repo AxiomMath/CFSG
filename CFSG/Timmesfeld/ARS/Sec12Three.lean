@@ -2,6 +2,10 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec12Meets
 public import CFSG.Timmesfeld.ARS.Sec12Center
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -12,50 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] {R : Set (Subgroup G)}
 
 namespace CaseM
-
-theorem eq_one_or_eq_of_card_eq_two [Finite G] {X : Subgroup G} (hX : Nat.card X = 2) {x y : G}
-    (hx : x ∈ X) (hx1 : x ≠ 1) (hy : y ∈ X) : y = 1 ∨ y = x := by
-  by_contra h
-  push Not at h
-  obtain ⟨h1, h2⟩ := h
-  have hsub : ({1, x, y} : Set G) ⊆ X := by
-    intro z hz
-    rcases hz with rfl | rfl | rfl
-    exacts [X.one_mem, hx, hy]
-  have hcard : ({1, x, y} : Set G).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem, Set.ncard_pair (Ne.symm h2)]
-    rintro (h | h)
-    · exact hx1 h.symm
-    · exact h1 h.symm
-  have hle : ({1, x, y} : Set G).ncard ≤ (X : Set G).ncard :=
-    Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [hcard, ← Nat.card_coe_set_eq, SetLike.coe_sort_coe, hX] at hle
-  omega
-
-theorem mul_self_eq_one_of_card_eq_two {X : Subgroup G} (hX : Nat.card X = 2) {x : G}
-    (hx : x ∈ X) : x * x = 1 := by
-  have h := pow_card_eq_one' (G := X) (x := ⟨x, hx⟩)
-  rw [hX, pow_two] at h
-  exact congrArg Subtype.val h
-
-theorem eq_one_of_mul_self_eq_one {N : Subgroup G} (hN : IsPGroup 3 N) {g : G} (hg : g ∈ N)
-    (h2 : g * g = 1) : g = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hN) ⟨g, hg⟩
-  have hdvd : orderOf (⟨g, hg⟩ : N) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simp [pow_two, h2]))
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    rcases k with _ | k
-    · rfl
-    · exfalso
-      have : 3 ∣ 2 := (dvd_pow_self 3 (by omega)).trans hdvd
-      omega
-  rw [hk0, pow_zero, orderOf_eq_one_iff] at hk
-  exact congrArg Subtype.val hk
-
-theorem conj_conj_of_mul_self {x : G} (hxx : x * x = 1) (z : G) : x * (x * z * x) * x = z := by
-  calc x * (x * z * x) * x = (x * x) * z * (x * x) := by group
-    _ = z := by rw [hxx, one_mul, mul_one]
 
 theorem braid_of_opposite [Finite G] {X Y : Subgroup G} (hXY : Opposite X Y) (hY : Nat.card Y = 2)
     {x y : G} (hx : x ∈ X) (hx1 : x ≠ 1) (hxx : x * x = 1) (hy : y ∈ Y) (hy1 : y ≠ 1)
@@ -73,9 +33,9 @@ theorem braid_of_opposite [Finite G] {X Y : Subgroup G} (hXY : Opposite X Y) (hY
   · exfalso
     apply hx1
     have h' : b * x * b = 1 := by
-      rw [← conj_conj_of_mul_self hxx (b * x * b), h, mul_one, hxx]
-    rw [← conj_conj_of_mul_self hyy x, h', mul_one, hyy]
-  · rw [← conj_conj_of_mul_self hxx (b * x * b), h]
+      rw [← tconj_tconj hxx (b * x * b), h, mul_one, hxx]
+    rw [← tconj_tconj hyy x, h', mul_one, hyy]
+  · rw [← tconj_tconj hxx (b * x * b), h]
 
 end CaseM
 
@@ -113,7 +73,7 @@ theorem conjSub_eq_of_commuting_conjSub {X : Subgroup G} (hX : X ∈ leviSet R A
   have hR := hS.hyp.root
   have hX2 := hS.card_eq_two_of_mem hq hX.1.1
   obtain ⟨x, hx, hx1⟩ := hR.exists_ne_one hX.1.1
-  have hxx := CaseM.mul_self_eq_one_of_card_eq_two hX2 hx
+  have hxx := sq_of_card_two hX2 hx
   have hcomm := hc x hx _ (conj_mem_conjSub n hx)
   have hg := mul_conj_mem hnorm hX hx hxx hn
   have hyy : (n * x * n⁻¹) * (n * x * n⁻¹) = 1 := by
@@ -125,13 +85,13 @@ theorem conjSub_eq_of_commuting_conjSub {X : Subgroup G} (hX : X ∈ leviSet R A
       _ = x * (x * (n * x * n⁻¹)) * (n * x * n⁻¹) := by rw [hcomm.eq]
       _ = (x * x) * ((n * x * n⁻¹) * (n * x * n⁻¹)) := by group
       _ = 1 := by rw [hxx, hyy, one_mul]
-  have h1 := CaseM.eq_one_of_mul_self_eq_one h3 hg hgg
+  have h1 := eq_one_of_sq_of_isPGroup h3 hg hgg
   have hnx : n * x * n⁻¹ = x := by
     rw [eq_inv_of_mul_eq_one_right h1, inv_eq_of_mul_eq_one_right hxx]
   have hXn2 : Nat.card (conjSub X n) = 2 := hS.card_eq_two_of_mem hq (hR.conjSub_mem hX.1.1 n)
   refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [hX2, hXn2])
   rintro _ ⟨w, hw, rfl⟩
-  rcases CaseM.eq_one_or_eq_of_card_eq_two hX2 hx hx1 hw with rfl | rfl
+  rcases eq_one_or_eq_of_card_eq_two hX2 hx hx1 hw with rfl | rfl
   · simp
   · change n * w * n⁻¹ ∈ X
     rw [hnx]
@@ -150,8 +110,8 @@ theorem commuting_conjSub_of_isPGroup_three {X Y : Subgroup G} (hX : X ∈ leviS
   have hY2 := hS.card_eq_two_of_mem hq hY.1.1
   obtain ⟨x, hx, hx1⟩ := hR.exists_ne_one hX.1.1
   obtain ⟨y, hy, hy1⟩ := hR.exists_ne_one hY.1.1
-  have hxx := CaseM.mul_self_eq_one_of_card_eq_two hX2 hx
-  have hyy := CaseM.mul_self_eq_one_of_card_eq_two hY2 hy
+  have hxx := sq_of_card_two hX2 hx
+  have hyy := sq_of_card_two hY2 hy
   have hx'1 : n * x * n⁻¹ ≠ 1 := fun h => hx1 (conj_eq_one_iff.1 h)
   have hx'x' : (n * x * n⁻¹) * (n * x * n⁻¹) = 1 := by
     calc (n * x * n⁻¹) * (n * x * n⁻¹) = n * (x * x) * n⁻¹ := by group
@@ -195,14 +155,14 @@ theorem commuting_conjSub_of_isPGroup_three {X Y : Subgroup G} (hX : X ∈ leviS
     rw [eq_inv_of_mul_eq_one_right e]
     rw [hginv] at hgcg
     exact N.inv_mem (N.mul_mem (N.mul_mem hgcg hc') hgcg)
-  have hg1 := CaseM.eq_one_of_mul_self_eq_one h3 hgN hgg
+  have hg1 := eq_one_of_sq_of_isPGroup h3 hgN hgg
   have hxy : y = x := by
     rw [hgdef] at hg1
     rw [eq_inv_of_mul_eq_one_right hg1, inv_eq_of_mul_eq_one_right hxx]
   apply hXY
   refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [hX2, hY2])
   intro w hw
-  rcases CaseM.eq_one_or_eq_of_card_eq_two hX2 hx hx1 hw with rfl | rfl
+  rcases eq_one_or_eq_of_card_eq_two hX2 hx hx1 hw with rfl | rfl
   · exact Y.one_mem
   · rw [← hxy]
     exact hy
@@ -225,7 +185,7 @@ theorem eq_bot_of_forall_conjSub_eq (hfix : ∀ X ∈ leviSet R A A₀, ∀ n �
     have hmem : n * x * n⁻¹ ∈ X := by
       rw [← hfix X hX n hn]
       exact conj_mem_conjSub n hx
-    rcases CaseM.eq_one_or_eq_of_card_eq_two hX2 hx hx1 hmem with h | h
+    rcases eq_one_or_eq_of_card_eq_two hX2 hx hx1 hmem with h | h
     · exact absurd (conj_eq_one_iff.1 h) hx1
     · rw [Commute, SemiconjBy, ← mul_inv_eq_iff_eq_mul]
       exact h
@@ -276,7 +236,7 @@ theorem exists_conjSub_eq_of_special
   obtain ⟨m, hm, hmD⟩ := hmoved D hDB.1
   obtain ⟨d, hd, hd1⟩ := hR.exists_ne_one hDB.1.1.1
   have hD2 := hS.card_eq_two_of_mem hq hDB.1.1.1
-  have hdd := CaseM.mul_self_eq_one_of_card_eq_two hD2 hd
+  have hdd := sq_of_card_two hD2 hd
   have hn : d * (m * d * m⁻¹) ∈ N := mul_conj_mem hnorm hDB.1 hd hdd hm
   set n := d * (m * d * m⁻¹) with hndef
   have hcent : ∀ {W : Subgroup G}, W ∈ deltaSet R A A₀ B → D ≠ W → ∀ w ∈ W, Commute n w := by
@@ -305,7 +265,7 @@ theorem exists_conjSub_eq_of_special
     rw [hndef, conjSub_mul] at h
     apply hDd'
     have h' := congrArg (fun H => conjSub H d⁻¹) h
-    simp only [Plane.conjSub_conjSub_inv] at h'
+    simp only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h'
     rw [h', conjSub_of_mem (D.inv_mem hd)]
   have hnB : conjSub B n ≠ B := by
     intro hBn
@@ -328,7 +288,7 @@ theorem exists_conjSub_eq_of_special
     have hle : B' ≤ B ⊔ ⁅B, Y⁆ := hS.le_sup_of_mem_lambdaSet hB hK hB' hKB hB'B hB'K
     obtain ⟨y', hy', hy'B⟩ := CaseB.exists_conjSub_eq_of_le_sup hR hiso hB.1.1.1 hY.1.1
       hB'.1.1.1 hs hle h2
-    rcases CaseM.eq_one_or_eq_of_card_eq_two hY2 hy hy1 hy' with rfl | rfl
+    rcases eq_one_or_eq_of_card_eq_two hY2 hy hy1 hy' with rfl | rfl
     · left
       rw [← hy'B, conjSub_one]
     · right; left

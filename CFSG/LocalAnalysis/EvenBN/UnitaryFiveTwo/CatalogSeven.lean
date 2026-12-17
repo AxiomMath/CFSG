@@ -102,13 +102,6 @@ theorem catalog_order_cases'
       have : Nontrivial T := ⟨⟨a * b, b * a, hab⟩⟩
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (twentyfive_dvd_card_of_mulEquiv_M e)))))
 
-theorem card_mulAut_dvd (T : Type) [Group T] [Finite T] :
-    Nat.card (MulAut T) ∣ Nat.card T * Nat.card (Outer T) := by
-  have h := (ComponentClassification.OuterAutomorphisms.inner T).card_mul_index
-  rw [Subgroup.index_eq_card] at h
-  rw [← h]
-  exact Nat.mul_dvd_mul_right (Subgroup.card_range_dvd _) _
-
 theorem prime_pow_eq_prime_pow {p f r e : ℕ} (hp : p.Prime) (hr : r.Prime) (hf : 1 ≤ f)
     (h : p ^ f = r ^ e) : p = r ∧ f = e := by
   have hpr : p ∣ r ^ e := h ▸ dvd_pow_self p (by omega)
@@ -190,6 +183,6 @@ theorem c7_not_dvd_card_mulAut
   have hN : (2 ^ 16 * 3 ^ 4 * 7 : ℕ) ≠ 0 := by norm_num
   have hfin : Nat.card T ≠ 0 := fun h => hN (Nat.eq_zero_of_zero_dvd (h ▸ hdvd))
   have : Finite T := Nat.finite_of_card_ne_zero hfin
-  exact fun h81 => c7_not_dvd hT hnonab hdvd h7 (h81.trans (card_mulAut_dvd T))
+  exact fun h81 => c7_not_dvd hT hnonab hdvd h7 (h81.trans (Quasithin.Insp7.card_mulAut_dvd_mul_outer T))
 
 end CFSG.EvenSmallLie.CatalogOrders

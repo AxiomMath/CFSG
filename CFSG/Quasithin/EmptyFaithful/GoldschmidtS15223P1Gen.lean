@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152U21
 public import CFSG.Quasithin.EmptyFaithful.S152U22
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,18 +31,6 @@ theorem eq_oTwoUpper_of_eq_oPrimeResidual {X : Subgroup G} (hX : X = oPrimeResid
     exact mem_oTwoUpper_of_odd hxX (by rw [hk]; exact Odd.pow (by decide))
   exact le_antisymm (hX.le.trans h1) (oTwoUpper_le X)
 
-theorem mem_normalizer_of_conj_mem {X : Subgroup G} {g : G} (h : ∀ y ∈ X, g * y * g⁻¹ ∈ X) :
-    g ∈ Subgroup.normalizer (X : Set G) := by
-  have hsub : conjSub g X ≤ X := by
-    rintro _ ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using h y hy
-  have heq : conjSub g X = X :=
-    Subgroup.eq_of_le_of_card_ge hsub (by
-      have : Nat.card (conjSub g X) = Nat.card X :=
-        Subgroup.card_map_of_injective (MulAut.conj g).injective
-      omega)
-  exact mem_normalizer_of_conjSub_eq152 heq
-
 omit [Finite G] in
 theorem commutator_mem_of_relIndex_le_two {N Q : Subgroup G}
     (h2 : N.relIndex Q = 1 ∨ N.relIndex Q = 2) {x : G}
@@ -51,7 +42,7 @@ theorem commutator_mem_of_relIndex_le_two {N Q : Subgroup G}
   · rcases h2 with h | h
     · exact absurd ((Subgroup.relIndex_eq_one.mp h) hq) hqN
     · have hxqN : x * q * x⁻¹ ∉ N := fun hc => hqN ((Subgroup.mem_normalizer_iff.mp hxN q).mpr hc)
-      exact mul_inv_mem_of_relIndex_two152 h hxqQ hq hxqN hqN
+      exact mul_inv_mem_of_relIndex_two h hxqQ hq hxqN hqN
 
 omit [Finite G] in
 theorem mem_of_orderOf_three_pow_mul {X N : Subgroup G} (hN : IsPGroup 2 N)
@@ -87,7 +78,7 @@ theorem le_normalizer_of_eq_oPrimeResidual {X Q N : Subgroup G} (hX : X = oPrime
     (hN : IsPGroup 2 N) (hNX : N ≤ Subgroup.normalizer (X : Set G))
     (hc : ∀ x ∈ X, ∀ q ∈ Q, q * x * q⁻¹ * x⁻¹ ∈ N) : Q ≤ Subgroup.normalizer (X : Set G) := by
   intro q hq
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hy' : y ∈ oPrimeResidualOf 3 X := by rw [← hX]; exact hy
   clear hy
   induction hy' using Subgroup.closure_induction with

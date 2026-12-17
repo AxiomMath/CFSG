@@ -9,7 +9,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop22
 public import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
@@ -60,7 +59,7 @@ theorem i1910a3_coreFree_psl2 {S : Type} [Group S] [Finite S] (hZ : Subgroup.cen
   let E : S ≃* projectiveSL 2 (K) := e.trans ι
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = p := by
-    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_eq_bot hZ) g]
+    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_bot hZ) g]
     exact hxo
   have hord0 : orderOf (E g) = p := by rw [MulEquiv.orderOf_eq E g]; exact hord
   obtain ⟨N, hN, hN0, hg0⟩ := exists_nilpotent_of_orderOf_eq (p := p) (E g) hord0

@@ -109,22 +109,22 @@ theorem l34g_conj_fixed_of_sqrt [Finite G] {H I L : Subgroup G} {u w : G} (hu : 
         CFSG.conjugate (CFSG.conjugate I w) u := by
       change CFSG.conjugate (CFSG.conjugate I u) w =
         CFSG.conjugate (CFSG.conjugate I w) u
-      rw [l34g_conjugate_conjugate I u w, l34g_conjugate_conjugate I w u, hwu]
+      rw [GF2Type.CenterFour.cj_conj_conj I u w, GF2Type.CenterFour.cj_conj_conj I w u, hwu]
     rw [hJw] at hmap
     exact hmap
   have hI' : IsComponentIn (CFSG.conjugate I w) H :=
     l34g_isComponentIn_conjugate_of_mem_normalizer hI hw
   have hstep : CFSG.conjugate I u = CFSG.conjugate (CFSG.conjugate I w) w := by
-    rw [← hww, ← l34g_conjugate_conjugate]
+    rw [← hww, ← GF2Type.CenterFour.cj_conj_conj]
   rcases l34g_pair_unique hu huH hI hI' hL hLI hLI' with h | h
   · rw [hstep, h]
     exact h
   · calc CFSG.conjugate I u
         = CFSG.conjugate (CFSG.conjugate I w) w := hstep
       _ = CFSG.conjugate (CFSG.conjugate I u) w := by rw [h]
-      _ = CFSG.conjugate I (u * w) := l34g_conjugate_conjugate I u w
+      _ = CFSG.conjugate I (u * w) := GF2Type.CenterFour.cj_conj_conj I u w
       _ = CFSG.conjugate I (w * u) := by rw [hwu]
-      _ = CFSG.conjugate (CFSG.conjugate I w) u := (l34g_conjugate_conjugate I w u).symm
+      _ = CFSG.conjugate (CFSG.conjugate I w) u := (GF2Type.CenterFour.cj_conj_conj I w u).symm
       _ = CFSG.conjugate (CFSG.conjugate I u) u := by rw [h]
       _ = I := l34g_conjugate_conjugate_self I hu
 

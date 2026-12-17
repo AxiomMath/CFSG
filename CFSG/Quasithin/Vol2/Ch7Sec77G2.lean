@@ -171,7 +171,7 @@ theorem false_of_g2Block
   obtain ⟨hvmU, hvmZ⟩ := C.vm_le_blockU hF hK hyK hyM hyo (pow_not_mem hc hr)
   set X := T ⊓ Subgroup.centralizer (Vp : Set G) ⊓ K with hXdef
   have hXS : IsSylowTwoOf X K :=
-    CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) C.conf.sylH
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) C.conf.sylH
   obtain ⟨R, hRX, hR2, hRQ⟩ := C.exists_index_two_Q (inf_le_left : X ≤ _)
   have hsqR : ∀ x ∈ X, x * x ∈ R := by
     intro x hx
@@ -198,7 +198,7 @@ theorem false_of_g2Block
   have hsqU : ∀ w : ↥(blockU K), w ^ 2 = 1 := fun w => Subtype.ext (hshort.2.2.1.2 w w.2)
   have hcomm : IsMulCommutative ↥(blockU K) :=
     IsMulCommutative.of_comm fun a b => Subtype.ext
-      (C1.blockU_comm hshort a.1 a.2 b.1 (C1.blockU_le_blockQ hshort b.2))
+      (C1.blockU_comm hshort a.1 a.2 b.1 (Ch4.G2Ru.blockU_le_blockQ hshort b.2))
   have hsq : ∀ a : ↥(blockU K), a * a = 1 := fun a => by rw [← pow_two]; exact hsqU a
   have hZU : blockZ K ≤ blockU K := inf_le_left
   let Z' : Subgroup ↥(blockU K) := (blockZ K).subgroupOf (blockU K)

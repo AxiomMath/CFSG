@@ -20,14 +20,14 @@ theorem fzc_sy3_conj_mem_sup {N : Subgroup G} {u s : G} (hu : u * u ∈ N)
   intro x hx
   obtain ⟨n, hn, hxn | hxn⟩ := (mem_sup_zpowers_sq hu huN).1 hx
   · rw [hxn]
-    exact mem_sup_left (hsN n hn)
+    exact Subgroup.mem_sup_left (hsN n hn)
   · rw [hxn]
     have e : s * (n * u) * s⁻¹ = (s * n * s⁻¹) * u := by
       calc s * (n * u) * s⁻¹ = (s * n * s⁻¹) * (s * u) * s⁻¹ := by group
         _ = (s * n * s⁻¹) * (u * s) * s⁻¹ := by rw [hsu]
         _ = (s * n * s⁻¹) * u := by group
     rw [e]
-    exact (N ⊔ zpowers u).mul_mem (mem_sup_left (hsN n hn)) (mem_sup_right (mem_zpowers u))
+    exact (N ⊔ zpowers u).mul_mem (Subgroup.mem_sup_left (hsN n hn)) (Subgroup.mem_sup_right (mem_zpowers u))
 
 theorem fzc_sy3_mul_conj_mem {N : Subgroup G} {a b s : G} (ha : a * a ∈ N)
     (haN : ∀ x ∈ N, a * x * a⁻¹ ∈ N) (hb : b * b ∈ N) (hbN : ∀ x ∈ N, b * x * b⁻¹ ∈ N)
@@ -36,7 +36,7 @@ theorem fzc_sy3_mul_conj_mem {N : Subgroup G} {a b s : G} (ha : a * a ∈ N)
   intro m hm
   have hsa' : s * a * s⁻¹ = a := by rw [hsa]; group
   have hsb' : s * b * s⁻¹ = b := by rw [hsb]; group
-  have hb1 : b * b ∈ N ⊔ zpowers a := mem_sup_left hb
+  have hb1 : b * b ∈ N ⊔ zpowers a := Subgroup.mem_sup_left hb
   obtain ⟨m₁, hm₁, hmm | hmm⟩ :=
     (mem_sup_zpowers_sq hb1 (fzc_sy3_conj_mem_sup ha haN hbN hab.symm)).1 hm <;> rw [hmm] <;>
     obtain ⟨n, hn, hmn | hmn⟩ := (mem_sup_zpowers_sq ha haN).1 hm₁ <;> rw [hmn]
@@ -98,15 +98,15 @@ theorem fzc_sy3_a_core [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     fzc_sy3_conj_mem_sup htt1 htP hlP htlam.symm
   have hqP1 : ∀ x ∈ P ⊔ zpowers t, q * x * q⁻¹ ∈ P ⊔ zpowers t :=
     fzc_sy3_conj_mem_sup htt1 htP hqP hqt'
-  have hll1 : lam * lam ∈ P ⊔ zpowers t := mem_sup_left hll
+  have hll1 : lam * lam ∈ P ⊔ zpowers t := Subgroup.mem_sup_left hll
   have hqM : ∀ x ∈ (P ⊔ zpowers t) ⊔ zpowers lam, q * x * q⁻¹ ∈ (P ⊔ zpowers t) ⊔ zpowers lam :=
     fzc_sy3_conj_mem_sup hll1 hlP1 hqP1 hqlam
   have hqq : q * q ∈ (P ⊔ zpowers t) ⊔ zpowers lam := by
     rw [← htq]
-    exact mem_sup_left (mem_sup_right (mem_zpowers t))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))
   have htR : t ∈ P ⊔ zpowers q := by
     rw [htq]
-    exact mul_mem (mem_sup_right (mem_zpowers q)) (mem_sup_right (mem_zpowers q))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers q)) (Subgroup.mem_sup_right (mem_zpowers q))
   have hP1R : P ⊔ zpowers t ≤ P ⊔ zpowers q := sup_le le_sup_left (zpowers_le.2 htR)
   have hqnM : q ∉ (P ⊔ zpowers t) ⊔ zpowers lam := by
     intro hqM'
@@ -134,7 +134,7 @@ theorem fzc_sy3_a_core [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     · apply hlR
       have e : lam = m₁⁻¹ * q := by rw [hq1]; group
       rw [e]
-      exact mul_mem (inv_mem (hP1R hm₁)) (mem_sup_right (mem_zpowers q))
+      exact mul_mem (inv_mem (hP1R hm₁)) (Subgroup.mem_sup_right (mem_zpowers q))
   have hVM : V = ((P ⊔ zpowers t) ⊔ zpowers lam) ⊔ zpowers q := by
     rw [hVeq]
     apply le_antisymm
@@ -143,7 +143,7 @@ theorem fzc_sy3_a_core [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
       · exact (le_sup_right : zpowers lam ≤ (P ⊔ zpowers t) ⊔ zpowers lam).trans le_sup_left
     · exact sup_le (sup_le (hP1R.trans le_sup_left) le_sup_right) (le_sup_right.trans le_sup_left)
   have hMV : (P ⊔ zpowers t) ⊔ zpowers lam ≤ V := by rw [hVM]; exact le_sup_left
-  have hqV : q ∈ V := by rw [hVM]; exact mem_sup_right (mem_zpowers q)
+  have hqV : q ∈ V := by rw [hVM]; exact Subgroup.mem_sup_right (mem_zpowers q)
   have hrel : ((P ⊔ zpowers t) ⊔ zpowers lam).relIndex V = 2 := by
     have hc := card_sup_zpowers_sq hqq hqM hqnM
     have h1 := Subgroup.relIndex_mul_card (H := (P ⊔ zpowers t) ⊔ zpowers lam)
@@ -226,6 +226,6 @@ theorem fzc_sy3_a_of {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
     exact hq.lam_not_mem_R
   · intro g hg
     exact fzc_core42_of h hq.not_conj_z hP2 hq.rho_norm_P hq.lam_norm_P (hq.P_fpf_of_not_mem ht) g
-      (mem_sup_left hg)
+      (Subgroup.mem_sup_left hg)
 
 end CFSG.OddStandard.SmallF3.FritzII

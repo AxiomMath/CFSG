@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.NonToralCoreDefs
 import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootGroup
 public import CFSG.HardMathSupport.Timmesfeld.Torality.LangAssembly
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -113,27 +114,6 @@ private theorem IsMonoAt.conj_mem_rootSpan {g : ModGL τ L} {w : WeylGroup τ}
     rw [hμ]
     exact pinnedX_mem_rootSpan (hmap δ hδ) _
   exact hle hu
-
-private theorem exists_not_comm_negRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {u : L}
-    (hu : u ≠ 0) :
-    ∃ ε : L, pinnedX τ L (-β) ε * pinnedX τ L β u ≠ pinnedX τ L β u * pinnedX τ L (-β) ε := by
-  obtain ⟨ε, -, hv⟩ := exists_rootSL2_vSL_eq (K := L) hβ
-  refine ⟨ε, fun heq => hu ?_⟩
-  have hss : ∀ c : L, (pinnedData τ β).2.2 • ((pinnedData τ β).2.2 • c) = c := by
-    intro c
-    rcases pinnedSign_eq τ β with h | h <;> rw [h] <;> simp
-  have e1 : pinnedX τ L (-β) ε = rootSL2 τ L β (vSL 1) := by rw [hv 1, mul_one]
-  have e2 : pinnedX τ L β u = rootSL2 τ L β (uSL ((pinnedData τ β).2.2 • u)) := by
-    rw [rootSL2_uSL_eq, hss]
-  rw [e1, e2, ← map_mul, ← map_mul] at heq
-  have h := congrArg (fun A : SL2 L => (A : Matrix (Fin 2) (Fin 2) L) 0 0)
-    (CFSG.RankThree.Chevalley.rootSL2_injective_of_field β heq)
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at h
-  simp [vSL, uSL, Matrix.mul_apply, Fin.sum_univ_two] at h
-  rcases h with h | h
-  · exfalso
-    rcases pinnedSign_eq τ β with hs | hs <;> rw [hs] at h <;> simp at h
-  · exact h
 
 private theorem rootSpan_commute_of_iform (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {S₁ S₂ : Set (Fin τ.rank → ℤ)} (hS₁ : ∀ r ∈ S₁, IsRoot τ r) (hS₂ : ∀ r ∈ S₂, IsRoot τ r)
@@ -270,7 +250,7 @@ private theorem exists_blockCore (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
       have h := hzA 1 hu₂
       rwa [show z * (z * u₁ * z⁻¹) * z⁻¹ = z ^ 2 * u₁ * (z ^ 2)⁻¹ by
         rw [pow_two, mul_inv_rev]; group] at h
-    obtain ⟨ε, hε⟩ := exists_not_comm_negRoot hβR ht0
+    obtain ⟨ε, hε⟩ := Dickson.Sec6.I1431.excTL_not_comm_negRoot hβR ht0
     have hv : ζ * pinnedX τ L (-β) ε * ζ⁻¹ ∈ rootSpan τ L (blk 0) :=
       hconjA ζ hζ _ (pinnedX_mem_rootSpan (hneg β hβ) ε)
     have c2 : Commute (z * u₁ * z⁻¹)⁻¹ (ζ * pinnedX τ L (-β) ε * ζ⁻¹) :=

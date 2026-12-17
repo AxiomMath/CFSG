@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularSL3
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningSemilinear
 public import CFSG.LieType.Chevalley.ParabolicRadicalPointwiseRigidity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -48,19 +50,6 @@ theorem zpow_mem_of_pow_mem_mul {H T : Subgroup G} (hTH : T ≤ H)
   rw [show t = (x : G) from rfl, hcoe]
   exact mul_mem (zpow_mem hs _) (zpow_mem (hBT s hs) _)
 
-theorem exists_mul_pow_eq {N : Subgroup G} {t u : G}
-    (ht : t ∈ Subgroup.normalizer (N : Set G)) (hu : u ∈ N) (n : ℕ) :
-    ∃ u' ∈ N, (t * u) ^ n = t ^ n * u' := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ n ih =>
-    obtain ⟨u', hu', h⟩ := ih
-    refine ⟨t⁻¹ * u' * t * u, mul_mem ?_ hu, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (inv_mem ht) u').1 hu'
-      simpa using this
-    · rw [pow_succ, h, pow_succ]
-      group
-
 section D4
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Lattice
@@ -78,7 +67,7 @@ theorem tsM_mem_normalizer_torusGroup :
       exact canonicalRep_mem_normalizer _
   have hP : diagramMap TwistTag.D4 Ω ∈
       Subgroup.normalizer (torusGroup Tag.D4 Ω : Set (ModGL Tag.D4 Ω)) :=
-    mem_normalizer_of_map_eq (map_conj_diagramMap_torusGroup TwistTag.D4)
+    mem_normalizer_of_map_conj_eq' (map_conj_diagramMap_torusGroup TwistTag.D4)
   exact mul_mem (mul_mem (hw 2) (hw 0)) hP
 
 theorem rootChar_tuple_zpow {τ : Tag} (b : Fin τ.rank → Ωˣ) (n : ℤ) (l : Fin τ.rank → ℤ) :
@@ -123,8 +112,8 @@ theorem tsM_conj_quad
       abel
   have hc : ψ (ψ a) * ψ a ^ ε * a = 1 := by
     refine tuple_eq_one_of_rootChar fun μ => ?_
-    rw [rootChar_mul_tuple, rootChar_mul_tuple, rootChar_tuple_zpow, ← hμ μ, hχ, hχ, hχ,
-      ← rootChar_zsmul, ← rootChar_add, ← rootChar_add, hzero, rootChar_zero]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_tuple_zpow, ← hμ μ, hχ, hχ, hχ,
+      ← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ← rootChar_add, ← rootChar_add, hzero, rootChar_zero]
   have e : ∀ b : Fin Tag.D4.rank → Ωˣ, rootDiagUnitHom Tag.D4 Ω b = rootDiagUnit Tag.D4 b :=
     fun _ => rfl
   have h := congrArg (rootDiagUnitHom Tag.D4 Ω) hc
@@ -176,7 +165,7 @@ theorem pow_mem_d4A2Qv_of_fixed
   have htd := zpow_mem_of_pow_mem_mul hTH (fun x hx y hy => torusGroup_mul_comm hx hy) B hBH hBT
     q ε (fun x hx => tsM_conj_quad hε hx) ht hs hfix
   rw [← hd, zpow_natCast] at htd
-  obtain ⟨u', hu', he⟩ := exists_mul_pow_eq (torusGroup_le_normalizer_d4A2Qv v ht) hu d
+  obtain ⟨u', hu', he⟩ := pow_mul_mem_of_mem_normalizer (torusGroup_le_normalizer_d4A2Qv v ht) hu d
   rw [he]
   exact mul_mem (hTQ htd) hu'
 

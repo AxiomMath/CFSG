@@ -41,14 +41,6 @@ variable {S : Type*} [Group S] {N : ℕ} {mul : ℕ → ℕ → ℕ} (Φ : CodeI
   (h0 : mul 0 0 = 0)
 
 include Φ h0 in
-theorem zero_mul_c {y : ℕ} (hy : y < N) : mul 0 y = y := by
-  rw [← Φ.f_one h0, ← Φ.f_g hy, ← Φ.map_mul, one_mul]
-
-include Φ h0 in
-theorem mul_zero_c {y : ℕ} (hy : y < N) : mul y 0 = y := by
-  rw [← Φ.f_one h0, ← Φ.f_g hy, ← Φ.map_mul, mul_one]
-
-include Φ h0 in
 theorem gen_ext' (F : ℕ → ℕ) (z : ℕ) {gens : List ℕ} (hgens : ∀ g ∈ gens, g < N)
     (hG : Gen mul gens N) : Gen (extMul N mul F z) (gens ++ [N]) (2 * N) := by
   have hmul : ∀ c d, c < N → d < N → mul c d < N := fun c d hc hd => by

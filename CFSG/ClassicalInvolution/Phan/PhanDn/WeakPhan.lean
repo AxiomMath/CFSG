@@ -69,20 +69,21 @@ theorem ggCoxeterMatrixD_eq_three_iff {n : ℕ} (hn : 4 ≤ n) (i j : Fin n) :
       · exact absurd h (edgeD_irrefl n i)
       · exact absurd h (edgeD_irrefl n i)
   · rw [ite_eq_right hij]
-    by_cases hD : CartanMatrix.D n i j = 0
+    by_cases hD : CartanMatrix.D n i.rev j.rev = 0
     · rw [ite_eq_left hD]
       constructor
       · intro h
         omega
       · rintro (h | h)
         · exact absurd ((routeD_dAdj_iff_edgeD hn i j).2 (Or.inl h))
-            ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i j).1 hD).2
+            (by simpa using ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i.rev j.rev).1 hD).2)
         · exact absurd ((routeD_dAdj_iff_edgeD hn i j).2 (Or.inr h))
-            ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i j).1 hD).2
+            (by simpa using ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i.rev j.rev).1 hD).2)
     · rw [ite_eq_right hD]
       have hDAdj : CFSG.ClassicalInvolution.RouteD.DAdj n i j := by
         by_contra h
-        exact hD ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i j).2 ⟨hij, h⟩)
+        exact hD ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i.rev j.rev).2
+          ⟨Fin.rev_injective.ne hij, by simpa using h⟩)
       exact ⟨fun _ => (routeD_dAdj_iff_edgeD hn i j).1 hDAdj, fun _ => rfl⟩
 
 theorem ggCoxeterMatrixD_eq_two_iff {n : ℕ} (hn : 4 ≤ n) (i j : Fin n) :
@@ -98,10 +99,10 @@ theorem ggCoxeterMatrixD_eq_two_iff {n : ℕ} (hn : 4 ≤ n) (i j : Fin n) :
     · rintro ⟨h, -⟩
       exact absurd rfl h
   · rw [ite_eq_right hij]
-    by_cases hD : CartanMatrix.D n i j = 0
+    by_cases hD : CartanMatrix.D n i.rev j.rev = 0
     · rw [ite_eq_left hD]
       have hne : ¬ CFSG.ClassicalInvolution.RouteD.DAdj n i j :=
-        ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i j).1 hD).2
+        (by simpa using ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i.rev j.rev).1 hD).2)
       constructor
       · intro _
         refine ⟨hij, ?_, ?_⟩
@@ -116,8 +117,9 @@ theorem ggCoxeterMatrixD_eq_two_iff {n : ℕ} (hn : 4 ≤ n) (i j : Fin n) :
       · intro h
         omega
       · rintro ⟨-, h1, h2⟩
-        exact absurd ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i j).2
-          ⟨hij, fun hd => Or.elim ((routeD_dAdj_iff_edgeD hn i j).1 hd) h1 h2⟩) hD
+        exact absurd ((CFSG.ClassicalInvolution.RouteD.D_eq_zero_iff i.rev j.rev).2
+          ⟨Fin.rev_injective.ne hij, by
+            simpa using fun hd => Or.elim ((routeD_dAdj_iff_edgeD hn i j).1 hd) h1 h2⟩) hD
 
 theorem _root_.CFSG.ClassicalInvolution.Phan.WeakPhanSL.exists_phanFamilyD {n : ℕ} (hn : 4 ≤ n)
     (hK : Nat.card K = (p ^ f) ^ 2)

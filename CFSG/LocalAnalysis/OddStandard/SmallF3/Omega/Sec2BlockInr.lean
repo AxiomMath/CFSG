@@ -57,3 +57,40 @@ theorem blockInr_mem_omegaGroup (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * 
   blockHom_right_mem_omegaGroup hQ hs hU hb
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open QuadraticMap
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem blockInr_apply_commSp {s : OGroup Q} (hs : s * s = 1)
+    (b : OGroup (Q.restrict (commSp s))) (x : commSp s) :
+    ((blockInr hs b : OGroup Q) : V ≃ₗ[ZMod 3] V) (x : V) =
+      (((b : commSp s ≃ₗ[ZMod 3] commSp s) x : commSp s) : V) := by
+  have happ := blockHom_apply hs (1, b) 0 x
+  have h0 : (((0 : fixSp s) : V) + (x : V)) = (x : V) := by simp
+  rw [blockInr_apply, ← h0, happ]
+  simp
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public lemma piOrth_mul_t_mul_blockInr {t : OGroup Q} (htt : t * t = 1)
+    (b : OGroup (Q.restrict (commSp t))) :
+    (piOrth Q * t) * blockInr htt b =
+      blockHom htt (piOrth (Q.restrict (fixSp t)), b) := by
+  calc (piOrth Q * t) * blockInr htt b
+      = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) * blockHom htt (1, b) := by
+          rw [piOrth_mul_t_eq_blockHom htt, blockInr_apply]
+    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), 1) * (1, b)) := (map_mul _ _ _).symm
+    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), b) := by
+          rw [Prod.mk_mul_mk, mul_one, one_mul]
+
+end CFSG.OddStandard.SmallF3.Omega

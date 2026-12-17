@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B2.T4L5Inv
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -38,7 +41,7 @@ theorem le_map_ker_of_quasisimple {W : Type} [Monoid W] (f : X →* P) (φ : X �
     · simp only [map_mul, map_inv, hy, hkn, Subgroup.coe_mul, Subgroup.coe_inv]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact L.mul_mem (L.mul_mem l.2 hnL) (L.inv_mem l.2)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hNn with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hq hNn with htop | hcen
   · intro l hl
     have : (⟨l, hl⟩ : ↥L) ∈ N.subgroupOf L := by rw [htop]; exact Subgroup.mem_top _
     exact (Subgroup.mem_subgroupOf.1 this).1
@@ -50,27 +53,9 @@ theorem le_map_ker_of_quasisimple {W : Type} [Monoid W] (f : X →* P) (φ : X �
     have := Subgroup.mem_center_iff.1 (hcen hmem) ⟨l, hl⟩
     exact (congrArg Subtype.val this).symm
 
-theorem eq_of_isComponent_le {Y : Type} [Group Y] [Finite Y] {Q Q' : Subgroup Y}
-    (hQ : CFSG.IsComponent Q) (hQ' : CFSG.IsComponent Q') (hle : Q ≤ Q') : Q = Q' := by
-  rcases CFSG.LocalCores.component_subnormal_subgroup hQ' hQ.2 with h | h
-  · exact le_antisymm hle h
-  · exfalso
-    have hperf : ⁅Q, Q⁆ = Q := Subgroup.isPerfect_iff.mp hQ.1.1
-    have hbot : ⁅Q, Q⁆ = ⊥ := le_bot_iff.1 (h ▸ Subgroup.commutator_mono hle le_rfl)
-    have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hQ.1
-    obtain ⟨x, hx⟩ := exists_ne (1 : ↥Q)
-    apply hx
-    have h1 : (x : Y) ∈ ⁅Q, Q⁆ := by rw [hperf]; exact x.2
-    rw [hbot, Subgroup.mem_bot] at h1
-    exact Subtype.ext h1
-
-theorem isQuasisimple_of_isCompIn {Y : Type} [Group Y] {C L : Subgroup Y} (h : IsCompIn C L) :
-    CFSG.IsQuasisimple ↥L :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.1
-
 theorem eq_of_isCompIn_le {Y : Type} [Group Y] [Finite Y] {C Q Q' : Subgroup Y}
     (hQ : IsCompIn C Q) (hQ' : IsCompIn C Q') (hle : Q ≤ Q') : Q = Q' := by
-  have h := eq_of_isComponent_le hQ.2 hQ'.2 (Subgroup.subgroupOf_mono C hle)
+  have h := RankThree.PartTwo.Sec4.ys03_I02_isComponent_eq_of_le hQ.2 hQ'.2 (Subgroup.subgroupOf_mono C hle)
   have h2 := Subgroup.subgroupOf_inj.1 h
   rwa [inf_eq_left.2 hQ.1, inf_eq_left.2 hQ'.1] at h2
 
@@ -79,22 +64,6 @@ end Abstract
 section Transport
 
 variable {Y Y' : Type} [Group Y] [Group Y']
-
-theorem centralizer_map_mulEquiv (e : Y ≃* Y') (t : Y) :
-    (centralizer ({t} : Set Y)).map e.toMonoidHom = centralizer ({e t} : Set Y') := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw' : w * t = t * w := Subgroup.mem_centralizer_singleton_iff.1 hw
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hw']
-  · intro hz
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz
-    refine ⟨e.symm z, Subgroup.mem_centralizer_singleton_iff.2 ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hz
 
 theorem isCompIn_map (e : Y ≃* Y') {C L : Subgroup Y} (h : IsCompIn C L) :
     IsCompIn (C.map e.toMonoidHom) (L.map e.toMonoidHom) := by
@@ -124,7 +93,7 @@ theorem b3aAt_of_mulEquiv (e : Y ≃* Y') {t : Y} {L : Subgroup Y}
     (h : B3aAt (e t) (L.map e.toMonoidHom)) : B3aAt t L := by
   intro hL hZ h4
   have hL' : IsCompIn (centralizer ({e t} : Set Y')) (L.map e.toMonoidHom) := by
-    rw [← centralizer_map_mulEquiv]
+    rw [← lmap_centralizer]
     exact isCompIn_map e hL
   have hZ' : ∀ z ∈ L.map e.toMonoidHom, (∀ l ∈ L.map e.toMonoidHom, z * l = l * z) → z * z = 1 →
       z = 1 := by
@@ -155,7 +124,7 @@ theorem b3aAt_of_mulEquiv (e : Y ≃* Y') {t : Y} {L : Subgroup Y}
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact huc (e l) ⟨l, hl, rfl⟩
   · have := isCompIn_map e.symm hL''
-    rwa [centralizer_map_mulEquiv] at this
+    rwa [lmap_centralizer] at this
   · intro l hl
     refine ⟨e l, hle ⟨l, hl, rfl⟩, ?_⟩
     simp
@@ -233,7 +202,7 @@ theorem oneAt_ne (h2 : (2 : F) ≠ 0) {m i : Fin 5} (hi : i ≠ m) : oneAt (F :=
   have e1 : oneAt (F := F) m i = -1 := by simp [oneAt, hi]
   have e2 : oneAt (F := F) m m = 1 := by simp [oneAt]
   rw [e1, e2]
-  exact neg_one_ne_one h2
+  exact neg_one_ne_one_of_two h2
 
 theorem stdSign_four : stdSign (F := F) 4 = oneAt 4 := by
   funext i
@@ -242,45 +211,6 @@ theorem stdSign_four : stdSign (F := F) 4 = oneAt 4 := by
 theorem prod_stdSign {k : ℕ} (hk : k = 2 ∨ k = 4) : ∏ i, stdSign (F := F) k i = 1 := by
   rw [Fin.prod_univ_five]
   rcases hk with rfl | rfl <;> simp [stdSign]
-
-theorem eq_one_or_neg_one_of_sq (h2 : (2 : F) ≠ 0) {A : Matrix (Fin 2) (Fin 2) F} (hA : A * A = 1)
-    (hdet : A.det = 1) : A = 1 ∨ A = -1 := by
-  rw [Matrix.det_fin_two] at hdet
-  have h00 := congrFun (congrFun hA 0) 0
-  have h01 := congrFun (congrFun hA 0) 1
-  have h10 := congrFun (congrFun hA 1) 0
-  have h11 := congrFun (congrFun hA 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at h00 h01 h10 h11
-  have htr : A 0 0 + A 1 1 ≠ 0 := by
-    intro h
-    apply h2
-    have : A 1 1 = - A 0 0 := by linear_combination h
-    rw [this] at hdet h11
-    linear_combination -h00 - hdet
-  have hb : A 0 1 = 0 := by
-    have : A 0 1 * (A 0 0 + A 1 1) = 0 := by linear_combination h01
-    exact (mul_eq_zero.1 this).resolve_right htr
-  have hc : A 1 0 = 0 := by
-    have : A 1 0 * (A 0 0 + A 1 1) = 0 := by linear_combination h10
-    exact (mul_eq_zero.1 this).resolve_right htr
-  rw [hb, zero_mul, add_zero] at h00
-  rw [hc, zero_mul, zero_add] at h11
-  rw [hb, zero_mul, sub_zero] at hdet
-  have had : A 0 0 = A 1 1 := by
-    have : A 0 0 * (A 0 0 - A 1 1) = 0 := by linear_combination h00 - hdet
-    rcases mul_eq_zero.1 this with h | h
-    · rw [h, mul_zero] at h00
-      exact absurd h00 (zero_ne_one)
-    · exact sub_eq_zero.1 h
-  rcases eq_one_or_neg_one h00 with h | h
-  · left
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, ← had, h]
-  · right
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, ← had, h]
 
 theorem stdSign_two_lo {i : Fin 5} (hi : i.val < 2) : stdSign (F := F) 2 i = -1 := by
   simp [stdSign, hi]
@@ -291,7 +221,7 @@ theorem stdSign_two_hi {i : Fin 5} (hi : 2 ≤ i.val) : stdSign (F := F) 2 i = 1
 theorem stdSign_two_ne (h2 : (2 : F) ≠ 0) {i j : Fin 5} (hi : i.val < 2) (hj : 2 ≤ j.val) :
     stdSign (F := F) 2 i ≠ stdSign 2 j := by
   rw [stdSign_two_lo hi, stdSign_two_hi hj]
-  exact neg_one_ne_one h2
+  exact neg_one_ne_one_of_two h2
 
 @[expose] def blk2 (A : Matrix (Fin 5) (Fin 5) F) : Matrix (Fin 2) (Fin 2) F :=
   !![A 0 0, A 0 1; A 1 0, A 1 1]
@@ -584,7 +514,7 @@ theorem false_of_four [Finite P] {L : Subgroup P}
   set X := centralizer ({t} : Set ↥S) with hX
   have hC : centralizer ({π t} : Set P) = (π.comp X.subtype).range := by
     rw [M.centralizer_proj (M.sgnS_sq _ _ _), MonoidHom.range_comp, Subgroup.range_subtype]
-  have hq := isQuasisimple_of_isCompIn hL
+  have hq := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hL
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hq.1
   have hLB : L ≤ blkP S π (Finset.univ.erase 4) := by
     have h1 := le_map_ker_of_perfect (π.comp X.subtype) (M.entryHom 4) (by rw [← hC]; exact hL.1) hperf
@@ -627,7 +557,7 @@ theorem le_blk_of_two [Finite P] {L : Subgroup P}
   set X := centralizer ({t} : Set ↥S) with hX
   have hC : centralizer ({π t} : Set P) = (π.comp X.subtype).range := by
     rw [M.centralizer_proj (M.sgnS_sq _ _ _), MonoidHom.range_comp, Subgroup.range_subtype]
-  have hq := isQuasisimple_of_isCompIn hL
+  have hq := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hL
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hq.1
   set ψ : ↥X →* Fˣ := (Matrix.detMonoidHom.comp (M.blk2Hom X le_rfl)).toHomUnits with hψ
   have h1 : L ≤ ψ.ker.map (π.comp X.subtype) :=
@@ -664,7 +594,7 @@ theorem le_blk_of_two [Finite P] {L : Subgroup P}
       blk2 (((y : ↥S) : GL (Fin 5) F) : Matrix (Fin 5) (Fin 5) F) = 1 ∨
         blk2 (((y : ↥S) : GL (Fin 5) F) : Matrix (Fin 5) (Fin 5) F) = -1 := by
     intro y hy hyy
-    refine eq_one_or_neg_one_of_sq M.two ?_ (hdetY y hy)
+    refine eq_one_or_neg_of_sq M.two ?_ (hdetY y hy)
     have h := congrArg (M.blk2Hom Y hYX) (show (⟨y, hy⟩ : ↥Y) * ⟨y, hy⟩ = 1 from Subtype.ext hyy)
     rw [map_mul, map_one] at h
     exact h

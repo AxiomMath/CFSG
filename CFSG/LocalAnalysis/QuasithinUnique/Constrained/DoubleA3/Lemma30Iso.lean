@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma30Five
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalKleinFourIndexThree
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.AutAlternatingFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -90,7 +95,7 @@ theorem kernel_trivial_of_sylow [Finite G] {Y L₀ Y₀ S : Subgroup G}
     rintro g ⟨⟨-, hgC⟩, hgL⟩
     have := hcenter g hgL fun l hl => (Subgroup.mem_centralizer_iff.mp hgC l hl).symm
     rw [this]; exact one_mem _
-  have hCN : C ≤ normalizer (L₀ : Set G) := C5.le_normalizer_of_commute fun c hc a ha =>
+  have hCN : C ≤ normalizer (L₀ : Set G) := shift_le_normalizer_of_comm fun c hc a ha =>
     (Subgroup.mem_centralizer_iff.mp hc.2 a ha).symm
   have hmul := C5.card_sup_mul_card_inf_of_le_normalizer hCN
   rw [hCL₀, Subgroup.card_bot, mul_one, hcardL₀] at hmul
@@ -105,7 +110,7 @@ theorem kernel_trivial_of_sylow [Finite G] {Y L₀ Y₀ S : Subgroup G}
       (by simpa using hC4)
     exact IsPGroup.of_card hm
   have hCYN : Y ≤ normalizer (C : Set G) := fun g hg =>
-    C5.mem_normalizer_inf (Subgroup.le_normalizer hg) (C5.mem_normalizer_centralizer (hYN hg))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem (hYN hg))
   have hCY0 : C ≤ Y₀ := hsyl.le_of_normalizes inf_le_left hCYN hC2
   have hCD : C ≤ (S ⊓ centralizer (L₀ : Set G)) ⊓ Y :=
     le_inf (le_inf (hCY0.trans hY₀S) inf_le_right) inf_le_left
@@ -123,11 +128,11 @@ theorem card_Y_aux [Finite G] {D U0 U0x L₀ Q R : Subgroup G}
     (hIL : U0x ⊓ L₀ = U0x ⊓ U0) :
     Nat.card ↥(U0 ⊔ U0x) = 64 ∧ Nat.card ↥(L₀ ⊔ U0x) = 576 := by
   have hDN : D ≤ normalizer ((U0 ⊔ U0x : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute fun d hd y hy => hDc d hd y hy
+    shift_le_normalizer_of_comm fun d hd y hy => hDc d hd y hy
   have h1 := C5.card_sup_mul_card_inf_of_le_normalizer hDN
   rw [hDY₀, Subgroup.card_bot, mul_one, ← hR] at h1
   have hDN2 : D ≤ normalizer (U0 : Set G) :=
-    C5.le_normalizer_of_commute fun d hd u hu => hDc d hd u (mem_sup_left hu)
+    shift_le_normalizer_of_comm fun d hd u hu => hDc d hd u (Subgroup.mem_sup_left hu)
   have h2 := C5.card_sup_mul_card_inf_of_le_normalizer hDN2
   have hDU0 : D ⊓ U0 = ⊥ := by
     rw [eq_bot_iff, ← hDY₀]
@@ -164,16 +169,10 @@ namespace A3A3
 
 variable [Finite G] {T M H S L : Subgroup G} {s : G}
 
-theorem card_L0 (h : A3A3 T M H S L s) : Nat.card ↥(conjJoin S L) = 144 := by
-  rw [h.join]
-  have := C5.card_sup_mul_card_inf_of_le_normalizer (C5.le_normalizer_of_commute h.comm_elem)
-  rw [h.inf_Ls, Subgroup.card_bot, mul_one, h.isA4.card_L, h.isA4s.card_L] at this
-  omega
-
 theorem card_V (h : A3A3 T M H S L s) : Nat.card ↥(blockU L ⊔ blockU2 L s) = 16 := by
   have hUU : ∀ a ∈ blockU L, ∀ b ∈ blockU2 L s, a * b = b * a := fun a ha b hb =>
     h.comm_elem a (h.isA4.le ha) b (h.isA4s.le hb)
-  have hUN : blockU L ≤ normalizer (blockU2 L s : Set G) := C5.le_normalizer_of_commute hUU
+  have hUN : blockU L ≤ normalizer (blockU2 L s : Set G) := shift_le_normalizer_of_comm hUU
   have hbot : blockU L ⊓ blockU2 L s = ⊥ :=
     le_bot_iff.mp ((inf_le_inf h.isA4.le h.isA4s.le).trans (le_of_eq h.inf_Ls))
   have := C5.card_sup_mul_card_inf_of_le_normalizer hUN
@@ -189,7 +188,7 @@ theorem lemma2_4_30_iso (hD : AppC.C56DoubleA3)
   have h3 := hcfg.a3
   have hne : conjJoin S L ≠ L := hcfg.conjJoin_ne
   obtain ⟨hidx, -, -⟩ := h27_1 G T M H S L hcs h3 hne
-  have hTN : T ≤ normalizer (S : Set G) := normalizer_of_relIndex_two hcs.le_T hidx
+  have hTN : T ≤ normalizer (S : Set G) := le_normalizer_of_relIndex_two hcs.le_T hidx
   obtain ⟨hU0, -, hbD, hQ, -, -, hx⟩ := hD G T M H S L hcs h3 hne T hcs.le_T le_rfl hidx
   have hQ' : pCoreOf 2 H = blockD S L ⊔ blockU0 S L := by rw [← hbD]; exact hQ
   obtain ⟨-, hbaum, -⟩ := hx x hxT hxS
@@ -249,7 +248,7 @@ theorem lemma2_4_30_iso (hD : AppC.C56DoubleA3)
   have hL₀L : conjJoin S L ≤ normalizer (L : Set G) := by
     rw [hcfg.join]
     exact sup_le Subgroup.le_normalizer
-      (C5.le_normalizer_of_commute fun u hu a ha => (hcfg.comm_elem a ha u hu).symm)
+      (shift_le_normalizer_of_comm fun u hu a ha => (hcfg.comm_elem a ha u hu).symm)
   have hL₀Ls : conjJoin S L ≤ normalizer (conjR L s : Set G) :=
     hcfg.normalizer_conjR hcfg.s_mem
   obtain ⟨f₁, hf₁⟩ := hA.exists_act (sup_le hL₀L (hU0xB.trans hBL))

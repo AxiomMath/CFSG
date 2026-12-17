@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S12.L2Borel
 public import CFSG.RankThree.PartOne.S12.FourCommuting
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,26 +32,10 @@ theorem kfAt_of_transitive {p : ℕ} {E : Subgroup G} {f : ℕ} {t₀ : MulAut E
     ∀ t ∈ reflectionSet p E, KFAt p E f t := by
   intro t ht
   obtain ⟨x, hx, hxt⟩ := htrans t₀ ht₀ t ht
-  obtain ⟨w, hw, hwx⟩ := WeylIso.exists_lift (WeylIso.closure_le_weyl hx)
+  obtain ⟨w, hw, hwx⟩ := Sec1322.exists_lift (WeylIso.closure_le_weyl hx)
   have h := hK.conj hw
   rw [hwx, hxt] at h
   exact h
-
-theorem exists_odd_prime_dvd_two_pow_sub_one {f : ℕ} (hf : 2 ≤ f) :
-    ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ 2 ^ f - 1 := by
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  have hpos : 2 ≤ 2 ^ g := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hne : 2 ^ (g + 1) - 1 ≠ 1 := by
-    rw [pow_succ]
-    omega
-  obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd hne
-  refine ⟨r, hr, ?_, hrd⟩
-  rintro rfl
-  have hodd : (2 : ℕ) ∣ 2 ^ (g + 1) := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ (g + 1) := Nat.one_le_two_pow
-  omega
 
 theorem no_four_of_comm {p : ℕ} {E : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
     (he : CFSG.twoLocalOddRank G = 3) (hK : ∀ t ∈ reflectionSet p E, KFAt p E f t)

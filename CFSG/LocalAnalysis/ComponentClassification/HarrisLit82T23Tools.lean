@@ -12,24 +12,6 @@ open CFSG Subgroup Assembly.LowTwoRank
 
 variable {H : Type} [Group H]
 
-theorem mem_sup_of_commute {S T : Subgroup H} (hc : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : H}
-    (hx : x ∈ S ⊔ T) : ∃ s ∈ S, ∃ t ∈ T, s * t = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ s ∈ S, ∃ t ∈ T, s * t = x) ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, T.one_mem, mul_one x⟩
-    · exact ⟨1, S.one_mem, x, hx, one_mul x⟩
-  · exact ⟨1, S.one_mem, 1, T.one_mem, one_mul 1⟩
-  · rintro x y - - ⟨s, hs, t, ht, rfl⟩ ⟨s', hs', t', ht', rfl⟩
-    refine ⟨s * s', S.mul_mem hs hs', t * t', T.mul_mem ht ht', ?_⟩
-    calc s * s' * (t * t') = s * (s' * t) * t' := by group
-      _ = s * (t * s') * t' := by rw [hc s' hs' t ht]
-      _ = s * t * (s' * t') := by group
-  · rintro x - ⟨s, hs, t, ht, rfl⟩
-    refine ⟨s⁻¹, S.inv_mem hs, t⁻¹, T.inv_mem ht, ?_⟩
-    calc s⁻¹ * t⁻¹ = (t * s)⁻¹ := by group
-      _ = (s * t)⁻¹ := by rw [hc s hs t ht]
-
 theorem mem_of_mem_sup_of_pow_two_pow [Finite H] {A N : Subgroup H} [N.Normal]
     (hNA : N ≤ normalizer (A : Set H)) (hodd : Odd (Nat.card ↥N)) {x : H} (hx : x ∈ A ⊔ N)
     {n : ℕ} (hxn : x ^ 2 ^ n = 1) : x ∈ A := by
@@ -44,10 +26,10 @@ theorem mem_of_mem_sup_of_pow_two_pow [Finite H] {A N : Subgroup H} [N.Normal]
     obtain ⟨⟨s, hs⟩, rfl⟩ := QuotientGroup.mk'_surjective _ q
     obtain ⟨a, ha, m, hm, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hs
     refine ⟨⟨m, hm⟩, ?_⟩
-    have ha' : (⟨a, mem_sup_left ha⟩ : ↥S) ∈ A.subgroupOf S := ha
-    have h1 : π ⟨a, mem_sup_left ha⟩ = 1 := (QuotientGroup.eq_one_iff _).mpr ha'
-    have hmul : (⟨a * m, hs⟩ : ↥S) = ⟨a, mem_sup_left ha⟩ * ⟨m, mem_sup_right hm⟩ := rfl
-    change π ⟨m, mem_sup_right hm⟩ = π ⟨a * m, hs⟩
+    have ha' : (⟨a, Subgroup.mem_sup_left ha⟩ : ↥S) ∈ A.subgroupOf S := ha
+    have h1 : π ⟨a, Subgroup.mem_sup_left ha⟩ = 1 := (QuotientGroup.eq_one_iff _).mpr ha'
+    have hmul : (⟨a * m, hs⟩ : ↥S) = ⟨a, Subgroup.mem_sup_left ha⟩ * ⟨m, Subgroup.mem_sup_right hm⟩ := rfl
+    change π ⟨m, Subgroup.mem_sup_right hm⟩ = π ⟨a * m, hs⟩
     rw [hmul, map_mul, h1, one_mul]
   have hQodd : Odd (Nat.card (↥S ⧸ A.subgroupOf S)) :=
     hodd.of_dvd_nat (Subgroup.card_dvd_of_surjective hsurj)

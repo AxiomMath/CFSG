@@ -21,7 +21,7 @@ theorem kFactKbarListThree_holds
   intro K _ _ hK hrK S _ _ ⟨e⟩ Y V W₁ W₂ W₃ t₁ t₂ t₃ hInn hY3 hcfg hVY ht₁ ht₂ ht₃
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨-, -, hq, -, hmem⟩ := hK
-  have hZS : center S = ⊥ := KbarListThree.center_eq_bot_of_quasisimple hq e
+  have hZS : center S = ⊥ := RankThree.PartTwo.Sec4.Item434CharThree.center_eq_bot_of_quasisimple_quotient hq e
   have hV := hcfg.elem
   have hc := hcfg.card
   have hVd : V ≤ commutator (MulAut S) :=
@@ -30,7 +30,7 @@ theorem kFactKbarListThree_holds
   have hst : ∀ {t : StatedLieTag} {n p f : ℕ}, StatedClassicalModel K t n p f →
       StatedClassicalModel S t n p f := fun h =>
     Open.StatedAPI.statedClassicalModel_of_mulEquiv
-      (hKS (Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h)) h
+      (hKS (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h)) h
   have halt : ∀ {n : ℕ}, 5 ≤ n → (K ≃* alternatingGroup (Fin n)) →
       Nonempty (S ≃* alternatingGroup (Fin n)) := fun hn a =>
     ⟨(hKS (CFSG.LieType.Simplicity.fam_alternating_converse K ⟨_, hn, ⟨a⟩⟩).2.2).symm.trans a⟩

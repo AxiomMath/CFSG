@@ -3,21 +3,14 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4D1MBase
 public import CFSG.ClassicalInvolution.Q3.TL4D1Facts
 public import CFSG.ClassicalInvolution.Q3.AE.PermElt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.Sec13
 
 open CFSG.ClassicalInvolution.Q3.AE
-
-private theorem endm_mul_self_of_permBar {n : ℕ} {y : AEQ n} (h : TL4.permBar n y = 1) :
-    y * y = 1 := by
-  obtain ⟨a, rfl⟩ : ∃ a : Wr n, mkQ n a = y := QuotientGroup.mk_surjective y
-  rw [TL4.permBar_mkQ] at h
-  have ha : a = Wr.ofVec a.vec := Wr.ext rfl h
-  rw [← map_mul, ha, TL4.ofVec_mul_ofVec]
-  have h2 : a.vec + a.vec = 0 := funext fun i => Wr.zmod_two_add_self _
-  rw [h2, show Wr.ofVec (0 : Fin n → ZMod 2) = 1 from rfl, map_one]
 
 private theorem endm_permBar_pow_five {n : ℕ} {y : AEQ n} (h5 : orderOf y = 5) :
     TL4.permBar n y ^ 5 = 1 ∧ TL4.permBar n y ≠ 1 := by
@@ -26,11 +19,9 @@ private theorem endm_permBar_pow_five {n : ℕ} {y : AEQ n} (h5 : orderOf y = 5)
   · have h2 : orderOf y ∣ 2 := by
       apply orderOf_dvd_of_pow_eq_one
       rw [pow_two]
-      exact endm_mul_self_of_permBar h1
+      exact endH_mul_self_of_permBar h1
     rw [h5] at h2
     norm_num at h2
-
-private theorem endm_zmod2_eq : ∀ p q : ZMod 2, p + q = 0 → p = q := by decide
 
 private theorem endm_zmod2_ne : ∀ p q : ZMod 2, p + q = 1 → p ≠ q := by decide
 
@@ -39,12 +30,12 @@ private theorem endm_comm_criterion {n : ℕ} (a : Wr n) (v : Fin n → ZMod 2)
     (∀ x, v (a.perm.symm x) = v x) ∨ (∀ x, v (a.perm.symm x) ≠ v x) := by
   have h2 : mkQ n (a * Wr.ofVec v * a⁻¹) = mkQ n (Wr.ofVec v) := by
     rw [map_mul, map_mul, map_inv, h, mul_inv_cancel_right]
-  rw [TL4.conj_ofVec] at h2
+  rw [PhilipHall.Frame.TwinThinPf10.conj_ofVec] at h2
   rcases mkQ_eq_iff.mp h2 with h3 | h3
   · left
     intro x
     have hz : v (a.perm.symm x) + v x = 0 := congrFun (congrArg Wr.vec h3) x
-    exact endm_zmod2_eq _ _ hz
+    exact zmod_two_eq_of_add _ _ hz
   · right
     intro x
     have hz : v (a.perm.symm x) + v x = 1 := congrFun (congrArg Wr.vec h3) x
@@ -236,16 +227,6 @@ private theorem endm_sq_eq_one {c₁ c₂ σ : Equiv.Perm (Fin n)} (hn : n ≤ 7
 
 end Perm
 
-private theorem endm_embedPerm_swap {n : ℕ} (ι : Fin 4 ↪ Fin n) (i j : Fin 4) :
-    embedPerm ι (Equiv.swap i j) = Equiv.swap (ι i) (ι j) := by
-  classical
-  refine Equiv.ext fun x => ?_
-  by_cases hx : x ∈ Set.range ι
-  · obtain ⟨k, rfl⟩ := hx
-    rw [embedPerm_apply, ι.injective.map_swap]
-  · rw [embedPerm_of_not_mem ι _ hx, Equiv.swap_apply_of_ne_of_ne] <;> rintro rfl <;>
-      exact hx ⟨_, rfl⟩
-
 private def endm_dblTr (a b c d : Fin 5) (m : Fin 3) : Equiv.Perm (Fin 5) :=
   ![Equiv.swap a b * Equiv.swap c d, Equiv.swap a c * Equiv.swap b d,
     Equiv.swap a d * Equiv.swap b c] m
@@ -254,11 +235,11 @@ private theorem endm_embedPerm_three (ι : Fin 4 ↪ Fin 5) (m : Fin 3) :
     embedPerm ι (![d₁, d₂, d₃] m) = endm_dblTr (ι 0) (ι 1) (ι 2) (ι 3) m := by
   fin_cases m
   · show embedPerm ι d₁ = Equiv.swap (ι 0) (ι 1) * Equiv.swap (ι 2) (ι 3)
-    rw [d₁, embedPerm_mul, endm_embedPerm_swap, endm_embedPerm_swap]
+    rw [d₁, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
   · show embedPerm ι d₂ = Equiv.swap (ι 0) (ι 2) * Equiv.swap (ι 1) (ι 3)
-    rw [d₂, embedPerm_mul, endm_embedPerm_swap, endm_embedPerm_swap]
+    rw [d₂, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
   · show embedPerm ι d₃ = Equiv.swap (ι 0) (ι 3) * Equiv.swap (ι 1) (ι 2)
-    rw [d₃, embedPerm_mul, endm_embedPerm_swap, endm_embedPerm_swap]
+    rw [d₃, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
 
 private def endm_pairOK (i j : Fin 5) (σ : Equiv.Perm (Fin 5)) : Prop :=
   (∀ x, (Pi.single i 1 + Pi.single j 1 : Fin 5 → ZMod 2) (σ.symm x) =
@@ -461,7 +442,7 @@ theorem pow_four_eq_one_of_comm_five {n : ℕ} (hn : n ≤ 7) {x y₁ y₂ : AEQ
     rw [map_mul, ← sq]
     exact hsq
   calc x ^ 4 = (x * x) * (x * x) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = 1 := endm_mul_self_of_permBar hxx
+    _ = 1 := endH_mul_self_of_permBar hxx
 
 end AEQEnd
 

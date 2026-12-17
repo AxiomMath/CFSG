@@ -33,13 +33,6 @@ theorem not_dvd_index_ut2 [Finite F] : ¬ 2 ∣ (ut2 F).index := by
   exact odd_index_utri
 
 omit [CharP F 2] in
-theorem det_stated2 (γ : ↥(StatedSL 2 F)) :
-    ((γ : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-  obtain ⟨A, rfl⟩ := (specialLinearGroupEquivStatedSL 2 F).surjective γ
-  rw [specialLinearGroupEquivStatedSL_coe]
-  exact A.2
-
-omit [CharP F 2] in
 theorem coe_utriElt_stated (t : F) :
     (((specialLinearGroupEquivStatedSL 2 F (utriElt t) : ↥(StatedSL 2 F)) :
       Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0, 1] := by
@@ -73,7 +66,7 @@ theorem fix_ut2 [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * 
   have x10 : X 1 0 = 0 := by
     have h3 : X 1 0 * (θ + θ ^ 2 ^ a) = 0 := by
       linear_combination b00 - (θ * θ ^ 2 ^ a) * x11 - θ ^ 2 ^ a * x01
-    exact (mul_eq_zero.mp h3).resolve_right (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h3).resolve_right (B45Sp4.add_frob_ne_zero hθ)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [unitM, x11, x01, x10]
 
@@ -180,7 +173,7 @@ theorem factLieOrthFourRow1321_holds : A5.FactLieOrthFourRow1321 := by
     omega
   obtain ⟨T, hT⟩ := exists_twData hV2 hB4 hc hF' (ut2 F) isPGroup_ut2 not_dvd_index_ut2
     (Or.inr h16) hr
-  exact false_of_twData hF' (Or.inr rfl) det_stated2 isPGroup_ut2 (hi := 0) (lo := 1)
+  exact false_of_twData hF' (Or.inr rfl) ASVolI.burnsideB4h_det_of_mem isPGroup_ut2 (hi := 0) (lo := 1)
     (by decide) (fix_ut2 (by norm_num) hF') (chi_ut2 hF') (wsl2 F) (twist_wsl2_E00 2)
     (twist_wsl2_one 2) hT (fun h => absurd h (by norm_num))
 

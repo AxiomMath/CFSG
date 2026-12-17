@@ -8,6 +8,7 @@ public import CFSG.Goldschmidt75.Comp26
 public import CFSG.Goldschmidt75.Sig3Defs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma22
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem le_of_le_sup_commute {L X N : Subgroup G} (hLres : L ≤ oddResidualIn L
           _ = y := by group
       rw [← h2]
       exact hy
-  obtain ⟨n, hn, x, hx, rfl⟩ := G37.mem_sup_of_le_normalizer hNX (by rw [sup_comm]; exact hLXN hgL)
+  obtain ⟨n, hn, x, hx, rfl⟩ := gmh_exists_mul_of_mem_sup hNX (by rw [sup_comm]; exact hLXN hgL)
   have hnx : Commute n x := hNc n hn x hx
   have hnm : n ^ Nat.card N = 1 := by
     have h1 := congrArg Subtype.val (pow_card_eq_one' (G := N) (x := ⟨n, hn⟩))
@@ -78,7 +79,7 @@ theorem le_sup_oddCoreIn_of_normal {L X : Subgroup G} [IsSimpleGroup (L ⧸ pPri
   obtain ⟨y, hy, hyl⟩ := h1
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyl
   rw [show l = (y : G) * ((y : G)⁻¹ * l) by group]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right ⟨_, hyl, by simp⟩)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ⟨_, hyl, by simp⟩)
 
 theorem le_centralizer_of_commute {L N : Subgroup G} [IsSimpleGroup (L ⧸ pPrimeCore 2 L)]
     (hLres : L ≤ oddResidualIn L) (hLN : L ≤ normalizer (N : Set G)) {t : G} (htL : t ∈ L)

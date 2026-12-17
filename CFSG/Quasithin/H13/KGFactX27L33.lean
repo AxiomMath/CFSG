@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3TabM12
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15FactsSL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverClassical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -58,29 +62,19 @@ theorem map_coreIn (α : X ≃* X) {B G₀ : Subgroup X} (hB : B.map α.toMonoid
     (hG : G₀.map α.toMonoidHom = G₀) : (coreIn B G₀).map α.toMonoidHom = coreIn B G₀ := by
   have hB' : B.map α.symm.toMonoidHom = B := by
     conv_lhs => rw [← hB]
-    exact CFSG.Quasithin.F134.LieOdd.map_symm_map α B
+    exact map_symm_map_mulEquiv α B
   have hG' : G₀.map α.symm.toMonoidHom = G₀ := by
     conv_lhs => rw [← hG]
-    exact CFSG.Quasithin.F134.LieOdd.map_symm_map α G₀
+    exact map_symm_map_mulEquiv α G₀
   refine le_antisymm (map_coreIn_le α hB hG) ?_
   have h := Subgroup.map_mono (f := α.toMonoidHom) (map_coreIn_le α.symm hB' hG')
-  rwa [CFSG.Quasithin.F134.LieOdd.map_map_symm] at h
+  rwa [CFSG.map_symm_map'] at h
 
 end Core
 
 section Radical
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem coe_mul_coe_inv (g : SpecialLinearGroup (Fin n) K) :
-    (g : Matrix (Fin n) (Fin n) K) * ((g⁻¹ : SpecialLinearGroup (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) = 1 :=
-  congrArg Subtype.val (mul_inv_cancel g)
-
-theorem coe_inv_mul_coe' (g : SpecialLinearGroup (Fin n) K) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-      (g : Matrix (Fin n) (Fin n) K) = 1 :=
-  congrArg Subtype.val (inv_mul_cancel g)
 
 @[expose] def radicalOf (W : Submodule K (Fin n → K)) :
     Subgroup (SpecialLinearGroup (Fin n) K) where
@@ -106,7 +100,7 @@ theorem coe_inv_mul_coe' (g : SpecialLinearGroup (Fin n) K) :
     have hinv : ∀ v, (g : Matrix (Fin n) (Fin n) K) *ᵥ
         (((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) = v := by
       intro v
-      rw [mulVec_mulVec, coe_mul_coe_inv, one_mulVec]
+      rw [mulVec_mulVec, sl_coe_mul_inv, one_mulVec]
     refine ⟨fun v => ?_, fun v hv => ?_⟩
     · have := W.neg_mem (hg1 (((g⁻¹ : SpecialLinearGroup (Fin n) K) :
         Matrix (Fin n) (Fin n) K) *ᵥ v))
@@ -114,7 +108,7 @@ theorem coe_inv_mul_coe' (g : SpecialLinearGroup (Fin n) K) :
     · calc ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v
           = ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
               ((g : Matrix (Fin n) (Fin n) K) *ᵥ v) := by rw [hg2 v hv]
-        _ = v := by rw [mulVec_mulVec, coe_inv_mul_coe', one_mulVec]
+        _ = v := by rw [mulVec_mulVec, sl_coe_inv_mul, one_mulVec]
 
 theorem mem_radicalOf {W : Submodule K (Fin n → K)} {g : SpecialLinearGroup (Fin n) K} :
     g ∈ radicalOf W ↔ (∀ v, (g : Matrix (Fin n) (Fin n) K) *ᵥ v - v ∈ W) ∧
@@ -133,7 +127,7 @@ theorem conj_mem_radicalOf {W : Submodule K (Fin n → K)} {s r : SpecialLinearG
   have hssi : ∀ v, (s : Matrix (Fin n) (Fin n) K) *ᵥ
       (((s⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) = v := by
     intro v
-    rw [mulVec_mulVec, coe_mul_coe_inv, one_mulVec]
+    rw [mulVec_mulVec, sl_coe_mul_inv, one_mulVec]
   have hcoe : ((s * r * s⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (s : Matrix (Fin n) (Fin n) K) * (r : Matrix (Fin n) (Fin n) K) *
         ((s⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) := rfl
@@ -252,23 +246,6 @@ theorem card_radicalOf_one {K : Type} [Field K] [Finite K] :
   have := Nat.card_le_card_of_injective _ hinj
   rwa [Nat.card_prod, ← sq] at this
 
-theorem transvection_mem_unitriangular {K : Type} [Field K] {i j : Fin 3} (hij : i < j) (c : K) :
-    SpecialLinearGroup.transvection (ne_of_lt hij) c ∈ unitriangular 3 K := by
-  refine ⟨fun a b hba => ?_, fun a => ?_⟩
-  · rw [SpecialLinearGroup.transvection_coe]
-    simp only [Matrix.add_apply, Matrix.single_apply, Matrix.one_apply_ne (ne_of_lt hba).symm,
-      zero_add]
-    split_ifs with h
-    · obtain ⟨h1, h2⟩ := h
-      subst h1 h2
-      exact absurd (hij.trans hba) (lt_irrefl _)
-    · rfl
-  · rw [SpecialLinearGroup.transvection_coe]
-    simp only [Matrix.add_apply, Matrix.single_apply, Matrix.one_apply_eq]
-    split_ifs with h
-    · exact absurd (h.1.trans h.2.symm) (ne_of_lt hij)
-    · rw [add_zero]
-
 theorem transvection_notMem_unitriangular {K : Type} [Field K] {i j : Fin 3} (hij : j < i)
     {c : K} (hc : c ≠ 0) : SpecialLinearGroup.transvection (ne_of_lt hij).symm c ∉
       unitriangular 3 K := by
@@ -282,7 +259,7 @@ theorem reflection_one_moves {K : Type} [Field K] :
     ¬ ∀ x ∈ unitriangular 3 K, reflection 3 K 1 (by norm_num) (by norm_num) * x *
       (reflection 3 K 1 (by norm_num) (by norm_num))⁻¹ ∈ unitriangular 3 K := by
   intro h
-  have h1 := h _ (transvection_mem_unitriangular (show (0 : Fin 3) < 1 by decide) (-1))
+  have h1 := h _ (ASVolI.burnsideC135_transvection_mem_ut (show (0 : Fin 3) < 1 by decide) (-1))
   rw [L3Odd.reflection_one_conj] at h1
   exact transvection_notMem_unitriangular (show (0 : Fin 3) < 1 by decide) one_ne_zero h1
 
@@ -290,7 +267,7 @@ theorem reflection_two_moves {K : Type} [Field K] :
     ¬ ∀ x ∈ unitriangular 3 K, reflection 3 K 2 (by norm_num) (by norm_num) * x *
       (reflection 3 K 2 (by norm_num) (by norm_num))⁻¹ ∈ unitriangular 3 K := by
   intro h
-  have h1 := h _ (transvection_mem_unitriangular (show (1 : Fin 3) < 2 by decide) (-1))
+  have h1 := h _ (ASVolI.burnsideC135_transvection_mem_ut (show (1 : Fin 3) < 2 by decide) (-1))
   rw [L3Odd.reflection_two_conj] at h1
   exact transvection_notMem_unitriangular (show (1 : Fin 3) < 2 by decide) one_ne_zero h1
 
@@ -301,10 +278,10 @@ theorem x27Inv_S3 : X27Inv SL(3, ZMod 3) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : Nat.card (ZMod 3) = 3 := by simp
   have hG : Nat.card SL(3, ZMod 3) = 5616 := by
-    rw [L3Odd.card_SL_three, hK]
+    rw [card_SL_three, hK]
     norm_num
   have hU16 : Nat.card U = 16 := by
-    have := CFSG.QuasithinUnique.A5.G3.card_eq_of_odd_index hU hidx
+    have := KGAutCover.card_eq_of_odd_index hU hidx
       (show Nat.card SL(3, ZMod 3) = 2 ^ 4 * 351 by rw [hG]; norm_num) (by decide)
     rw [this]
     norm_num

@@ -83,7 +83,7 @@ theorem exists_rElement_commute_involution_of_four {G : Type*} [Group G] [Finite
     rw [← h, h4.2.2.2]
     norm_num
   obtain ⟨u, hu1, hun, hucomm⟩ := hfour _ hA2 hcard
-  exact ⟨u, hu1, hun, hucomm h (mem_sup_left (mem_zpowers h))⟩
+  exact ⟨u, hu1, hun, hucomm h (Subgroup.mem_sup_left (mem_zpowers h))⟩
 
 
 theorem exists_rElement_commute_involution_e6 {K : Type} [Field K]

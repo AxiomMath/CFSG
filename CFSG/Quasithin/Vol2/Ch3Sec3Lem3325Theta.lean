@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3325
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Star
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Cases
 public import CFSG.Quasithin.Background.A3Structure318
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,7 +68,7 @@ theorem fact3_3_25Theta_of (hF : A318Facts) (h36 : A36ForSQTK)
     · rw [h]
   obtain ⟨g3, hg3⟩ := exists_orderOf_eq_three_of_two_le_pRank (le_trans (by norm_num) hR.rank)
   obtain ⟨eS⟩ := nonempty_mulEquiv_starImage L' hQ'
-    (by rw [card_center_eq_of_mulEquiv eQ]; exact hZQ)
+    (by rw [card_center_congr eQ]; exact hZQ)
     ⟨eQ.symm g3, by rw [MulEquiv.orderOf_eq]; exact hg3⟩
   let e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* ↥(starImage 3 L') := eQ.symm.trans eS
   have hX : ListOrd (Nat.card ↥(starImage 3 L')) := by
@@ -78,7 +80,7 @@ theorem fact3_3_25Theta_of (hF : A318Facts) (h36 : A36ForSQTK)
     exact ⟨e.symm.trans e8⟩
   have hZX : Nat.card (Subgroup.center ↥(starImage 3 L')) = 3 →
       Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) ≠ ⊥ := fun h hb => by
-    rw [← card_center_eq_of_mulEquiv e, hb, Subgroup.card_bot] at h
+    rw [← card_center_congr e, hb, Subgroup.card_bot] at h
     omega
   have hXhat : Nat.card (Subgroup.center ↥(starImage 3 L')) = 3 →
       Nat.card ↥(starImage 3 L') = 1080 ∨ Nat.card ↥(starImage 3 L') = 7560 := fun h => by

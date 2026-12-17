@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HN1408.XCentChk
 public import Certificates.Kernel.HN1408.CzTScan
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
 
 public section
 
@@ -16,16 +17,12 @@ open CFSG.EvenSporadicStandard.HNRecog CFSG.KD.HN1408.CzT CFSG.EvenSporadicStand
 noncomputable abbrev nC : Subgroup (Equiv.Perm (Fin 1408)) :=
   closure ({elemW xC1, elemW xC2} : Set (Equiv.Perm (Fin 1408)))
 
-theorem and4 {a b c d : Bool} (h : bAnd(a, bAnd(b, bAnd(c, d))) = true) :
-    a = true ∧ b = true ∧ c = true ∧ d = true := by
-  cases a <;> cases b <;> cases c <;> cases d <;> simp_all
-
 theorem head_gen {Z C₁ C₂ A B : Nat}
     (h : (strictB Z fun Z => strictB C₁ fun C₁ => strictB C₂ fun C₂ =>
       bAnd(Nat.beq C₁ A, bAnd(Nat.beq C₂ B, bAnd(commP C₁ Z, commP C₂ Z)))) = true) :
     C₁ = A ∧ C₂ = B ∧ commP C₁ Z = true ∧ commP C₂ Z = true := by
   simp only [Orb.strictB_eq] at h
-  obtain ⟨a, b, c, d⟩ := and4 h
+  obtain ⟨a, b, c, d⟩ := sk_and4 h
   exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b, c, d⟩
 
 theorem head_parts :
@@ -51,13 +48,13 @@ theorem sub2_mem (i : Nat) : ∃ s ∈ nC, RepC (sub2 (CT 0) (CT 1) i) s := by
   unfold sub2
   cases h1 : Nat.beq i 1
   · cases h2 : Nat.beq i 2
-    · exact ⟨1, one_mem _, repC_idK⟩
+    · exact ⟨1, one_mem _, Cent3.repC_idK⟩
     · exact ⟨_, c2_mem, repC_c2⟩
   · exact ⟨_, c1_mem, repC_c1⟩
 
 theorem foldr_mem (W : Nat) : ∀ L : List Nat, ∃ g ∈ nC,
     RepC (L.foldr (fun k acc => pc (sub2 (CT 0) (CT 1) (fd2 W k)) acc) idK) g
-  | [] => ⟨1, one_mem _, repC_idK⟩
+  | [] => ⟨1, one_mem _, Cent3.repC_idK⟩
   | k :: L => by
     obtain ⟨g, hg, hr⟩ := foldr_mem W L
     obtain ⟨s, hs, hsr⟩ := sub2_mem (fd2 W k)
@@ -92,13 +89,6 @@ theorem eP_spec {k : Nat} (hk : k < 46) : eP k ∈ nC ∧ RepC (E k) (eP k) := b
   rw [dite_eq_left hk]
   exact (e_mem hk).choose_spec
 
-theorem comm_of_commP {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g) (hY : RepC Y h)
-    (hc : commP X Y = true) : g * h = h * g := by
-  have e := Nat.eq_of_beq_eq_true hc
-  have h1 := repC_pc hX hY
-  rw [e] at h1
-  exact eq_of_repC h1 (repC_pc hY hX)
-
 theorem eq_of_beq_pc {X Y U V : Nat} {x y u v : Equiv.Perm (Fin 1408)} (hX : RepC X x)
     (hY : RepC Y y) (hU : RepC U u) (hV : RepC V v) (h : Nat.beq (pc X Y) (pc U V) = true) :
     x * y = u * v := by
@@ -120,7 +110,7 @@ theorem center_gen {Et : Nat → Nat} {C₁ C₂ : Nat}
       allN 8 fun k => bAnd(commP (Et k) C₁, commP (Et k) C₂)) = true) {k : Nat} (hk : k < 8) :
     commP (Et k) C₁ = true ∧ commP (Et k) C₂ = true := by
   simp only [Orb.strictB_eq] at h
-  exact mkA (allN_spec h k hk)
+  exact SporSch.Pf.band_t (allN_spec h k hk)
 
 theorem center_parts {k : Nat} (hk : k < 8) :
     commP (E k) (CT 0) = true ∧ commP (E k) (CT 1) = true := by
@@ -131,8 +121,8 @@ theorem center_parts {k : Nat} (hk : k < 8) :
 theorem center_eP {k : Nat} (hk : k < 8) :
     eP k * elemW xC1 = elemW xC1 * eP k ∧ eP k * elemW xC2 = elemW xC2 * eP k := by
   have hs := (eP_spec (k := k) (by omega)).2
-  exact ⟨comm_of_commP hs repC_c1 (center_parts hk).1,
-    comm_of_commP hs repC_c2 (center_parts hk).2⟩
+  exact ⟨AK.comm_of_commP hs repC_c1 (center_parts hk).1,
+    AK.comm_of_commP hs repC_c2 (center_parts hk).2⟩
 
 end CFSG.KD.HN1408.XCent
 

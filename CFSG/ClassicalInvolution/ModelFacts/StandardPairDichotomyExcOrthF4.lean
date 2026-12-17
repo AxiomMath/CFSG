@@ -15,14 +15,14 @@ variable {p e : ℕ} [Fact p.Prime]
 
 theorem isLongRoot_f4_of_iform_eq_four {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot .F4 γ)
     (h : iform γ γ = 4) : IsLongRoot .F4 γ :=
-  ⟨hγ, fun δ hδ => by rcases iform_self_F4 hδ with h' | h' <;> omega⟩
+  ⟨hγ, fun δ hδ => by rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hδ with h' | h' <;> omega⟩
 
 theorem isLongRoot_f4_of_class_eq (b : Fin Tag.F4.rank → (GaloisField p e)ˣ)
     {γ : Fin Tag.F4.rank → ℤ} (hγ : γ ∈ kernelRoots (maskChar (signTupleBits b)))
     (hclass : componentRootSpan (GaloisField p e) (maskChar (signTupleBits b)) ⟦⟨γ, hγ⟩⟧ =
       rootRankOneGroup .F4 (GaloisField p e) γ) : IsLongRoot .F4 γ := by
   refine isLongRoot_f4_of_iform_eq_four hγ.1 ?_
-  rcases iform_self_F4 hγ.1 with h2 | h4
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ.1 with h2 | h4
   · exfalso
     obtain ⟨δ, hδ, hδγ, hδγ', hδker, hδ0⟩ :=
       F4_short_root_has_nonorthogonal_kernel_root (signTupleBits b) hγ.1 h2 hγ.2

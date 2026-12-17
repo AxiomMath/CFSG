@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf42U3
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf42U3Model
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundation
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf18CaseIB
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -29,7 +31,7 @@ theorem layerU3_not_normal
   have hFle : genFittingFStar T ≤ layerU3 H := CaseIAmbient.fstar_le_of_normal hN hΛ1
   have hFeq : genFittingFStar T = layerU3 H := by
     have hFn : ((genFittingFStar T).subgroupOf (layerU3 H)).Normal :=
-      (CFSG.ClassicalInvolution.genFittingFStar_normal T).subgroupOf _
+      (Quasithin.G11.SzG11S.B5b.fstar_normal T).subgroupOf _
     rcases hFn.eq_bot_or_eq_top with h | h
     · exfalso
       have hbot : genFittingFStar T = ⊥ :=
@@ -39,7 +41,7 @@ theorem layerU3_not_normal
   obtain ⟨eQ⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel hmodel
   let eF : ↥(genFittingFStar T) ≃* _ := (MulEquiv.subgroupCongr hFeq).trans (eΛ.trans eQ)
   have := CFSG.GH74.KGroups.U33.finite_mulAut eF
-  have : (genFittingFStar T).Normal := CFSG.ClassicalInvolution.genFittingFStar_normal T
+  have : (genFittingFStar T).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal T
   have hT : Nat.card T ≤ 12096 := by
     rw [← CFSG.GH74.KGroups.U33.card_mulAut eF]
     refine Nat.card_le_card_of_injective (MulAut.conjNormal (H := genFittingFStar T)) ?_

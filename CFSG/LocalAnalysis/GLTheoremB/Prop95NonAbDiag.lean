@@ -1,25 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95NonAbFactors
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.NonAb
 
 open Subgroup
-
-theorem not_isPGroup_two {T : Type*} [Group T] [Finite T] [IsSimpleGroup T]
-    (hnab : ∃ a b : T, a * b ≠ b * a) : ¬ IsPGroup 2 T := by
-  intro hT
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial T := IsSimpleGroup.toNontrivial
-  have := hT.center_nontrivial
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h1 | h1
-  · exact (Subgroup.nontrivial_iff_ne_bot _).1 inferInstance h1
-  · obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have ha : a ∈ Subgroup.center T := by rw [h1]; trivial
-    exact ((Subgroup.mem_center_iff.1 ha) b).symm
 
 theorem eq_bot_of_normal_isPGroup {T : Type*} [Group T] [Finite T] [IsSimpleGroup T]
     (hnab : ∃ a b : T, a * b ≠ b * a) (U : Subgroup T) [U.Normal] (hU : IsPGroup 2 U) :
@@ -28,25 +16,7 @@ theorem eq_bot_of_normal_isPGroup {T : Type*} [Group T] [Finite T] [IsSimpleGrou
   · exact h
   · exfalso
     rw [h] at hU
-    exact not_isPGroup_two hnab (hU.of_equiv Subgroup.topEquiv)
-
-theorem exists_odd_orderOf {T : Type*} [Group T] [Finite T] [IsSimpleGroup T]
-    (hnab : ∃ a b : T, a * b ≠ b * a) : ∃ s : T, s ≠ 1 ∧ Odd (orderOf s) := by
-  by_contra hno
-  push Not at hno
-  apply not_isPGroup_two hnab
-  rw [IsPGroup.iff_card (p := 2)]
-  have : Nonempty T := ⟨1⟩
-  refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {r} hr hrd => ?_⟩
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' r hrd
-  by_contra hr2
-  have hodd : Odd r := hr.eq_two_or_odd'.resolve_left hr2
-  have hg1 : g ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hg
-    exact hr.one_lt.ne hg
-  exact (Nat.not_even_iff_odd.2 (hg ▸ hodd)) (hno g hg1)
+    exact Quasithin.H13.NQRigid.not_isPGroup_two_of_simple hnab (hU.of_equiv Subgroup.topEquiv)
 
 
 section Diag

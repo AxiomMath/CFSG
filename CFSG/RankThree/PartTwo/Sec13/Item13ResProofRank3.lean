@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.Sec12.Item128StepsProofSLFacts
 import CFSG.RankThree.PartTwo.Sec13.Item136E
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -142,7 +143,7 @@ theorem card_le_eightyOne_of_central (hzZ : z ∈ Subgroup.center R) (hz3 : z ^ 
       _ = (y : R) * x := by rw [h, one_mul]
   set T : Subgroup R := Subgroup.zpowers x ⊔ Subgroup.zpowers z with hT
   have hxzc : x * z = z * x := hzc z (Subgroup.mem_zpowers z) x
-  have hTe : CFSG.Assembly.IsElemAbelian 3 T := isElemAbelian_zpowers_sup hx3 hz3 hxzc
+  have hTe : CFSG.Assembly.IsElemAbelian 3 T := Sec12.Hering129C.isElemAbelian_zpowers_sup_three hx3 hz3 hxzc
   have hinf : Subgroup.zpowers x ⊓ Subgroup.zpowers z = ⊥ := by
     have hdvd3 : Nat.card (Subgroup.zpowers x ⊓ Subgroup.zpowers z : Subgroup R) ∣ 3 := by
       have := Subgroup.card_dvd_of_le
@@ -187,7 +188,7 @@ theorem card_le_eightyOne_of_central (hzZ : z ∈ Subgroup.center R) (hz3 : z ^ 
     exact (Commute.zpow_right h1 k).eq
   set S : Subgroup R := T ⊔ Subgroup.zpowers (y : R) with hS
   have hSe : CFSG.Assembly.IsElemAbelian 3 S :=
-    isElemAbelian_sup hTe (isElemAbelian_zpowers hy3) hyc
+    isElemAbelian_sup hTe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy3) hyc
   have hS9 := hab S (fun a ha b hb => by
       have := hSe.1
       exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : S) ⟨b, hb⟩))

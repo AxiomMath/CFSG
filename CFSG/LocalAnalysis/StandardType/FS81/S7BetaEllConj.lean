@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
-public import Certificates.Certificate8064
 public import CFSG.LocalAnalysis.StandardType.FS81.S7E7Incl
 import CFSG.LocalAnalysis.StandardType.FS81.S7E7InclRange
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelCent
@@ -14,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7Fusion
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
 import CFSG.LocalAnalysis.StandardType.FS81.BasisMonomial
 import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.E7Neg
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -126,7 +126,7 @@ private theorem model_exists_conj_e7Incl
     ∃ g ∈ Dθ, ∃ r : ↥(adjointGroup .E7 (ZMod 2)),
       (r : ModGL .E7 (ZMod 2)) ∈ EPilot.highRootSL2 .E7 (ZMod 2) ∧ orderOf r = 3 ∧
         g * e7Incl r * g⁻¹ = x := by
-  have hK : Nat.card GF₂ = 2 := natCard_galoisField_two_one
+  have hK : Nat.card GF₂ = 2 := card_galoisField_two_one
   have hTcent : T ≤ Subgroup.centralizer ({sθ} : Set (adjointGroup .E8 GF₂)) :=
     (Subgroup.le_centralizer_iff_isMulCommutative.mpr hTab.1).trans
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hsT))
@@ -278,7 +278,7 @@ private theorem model_exists_conj_e7Incl
       (ZMod.intCast_zmod_eq_zero_iff_dvd
         (CFSG.LieType.Steinberg.Adjoint.iform ρ (highRoot .E8)) 3).mp hε
     obtain ⟨k, hk⟩ := hdvd
-    have hle := E8Pilot.abs_iform_le_two hρroot (isRoot_highRoot .E8)
+    have hle := ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E8 hρroot (isRoot_highRoot .E8)
     rw [hk] at hle
     have hk0 : k = 0 := by
       have h1 : (3 : ℤ) * |k| ≤ 2 := by
@@ -320,13 +320,13 @@ private theorem model_exists_conj_e7Incl
         rw [List.map_cons, List.foldr_cons, ih.2, List.foldr_cons, E8Pilot.e7Embed_reflect]
   have hfix : ((coxeterSystem .E8).wordProd (ω.map E8Pilot.e7Node)) • highRoot .E8 =
       highRoot .E8 := by
-    rw [CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.wordProd_smul_foldr]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact (hword ω).1
   have hmap : ((coxeterSystem .E8).wordProd (ω.map E8Pilot.e7Node)) • E8Pilot.e7Embed γ₁ = ρ := by
-    rw [CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.wordProd_smul_foldr]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     have h := (hword ω).2 γ₁
-    rw [← CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.wordProd_smul_foldr
-      (τ := .E7) (l := ω) (v := γ₁)] at h
+    rw [← HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul'
+      (τ := .E7) (ω := ω) (v := γ₁)] at h
     rw [hω, hw₇, hγeq] at h
     exact h
   obtain ⟨n, hnN, hkey⟩ := exists_mem_normalizer_frameTorusE8_torusAct (K := GF₂) hK

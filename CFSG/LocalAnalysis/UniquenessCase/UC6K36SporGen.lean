@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Frame
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,43 +37,14 @@ section Aut
 
 variable {K : Type*} [Group K]
 
-theorem mul_conj_mul_inv (σ : MulAut K) (k : K) : σ * MulAut.conj k * σ⁻¹ = MulAut.conj (σ k) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
-theorem conj_injective (hZ : Subgroup.center K = ⊥) : Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro k hk
-  have hc : k ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : MulAut.conj k g = g := by rw [hk]; rfl
-    rw [MulAut.conj_apply] at h1
-    calc g * k = (k * g * k⁻¹) * k := by rw [h1]
-      _ = k * g := by group
-  rw [hZ] at hc
-  exact (Subgroup.mem_bot.1 hc)
-
-theorem conj_commute_iff (hZ : Subgroup.center K = ⊥) (ε : MulAut K) (k : K) :
-    ε * MulAut.conj k = MulAut.conj k * ε ↔ ε k = k := by
-  constructor
-  · intro h
-    have h2 : ε * MulAut.conj k * ε⁻¹ = MulAut.conj k := by rw [h, mul_inv_cancel_right]
-    rw [mul_conj_mul_inv] at h2
-    exact conj_injective hZ h2
-  · intro h
-    have h2 : ε * MulAut.conj k * ε⁻¹ = MulAut.conj k := by rw [mul_conj_mul_inv, h]
-    calc ε * MulAut.conj k = (ε * MulAut.conj k * ε⁻¹) * ε := by group
-      _ = MulAut.conj k * ε := by rw [h2]
-
 theorem conj_range_iff (ε x : MulAut K) :
     x ∈ (MulAut.conj : K →* MulAut K).range ↔ ε * x * ε⁻¹ ∈ (MulAut.conj : K →* MulAut K).range := by
   constructor
   · rintro ⟨k, rfl⟩
-    exact ⟨ε k, (mul_conj_mul_inv ε k).symm⟩
+    exact ⟨ε k, (Fischer.mul_conj_mul_inv ε k).symm⟩
   · rintro ⟨k, hk⟩
     refine ⟨ε⁻¹ k, ?_⟩
-    rw [← mul_conj_mul_inv, hk]
+    rw [← Fischer.mul_conj_mul_inv, hk]
     group
 
 theorem conj_mem_normalizer_of_mem_closure {Ē R : Subgroup (MulAut K)}
@@ -83,7 +59,7 @@ theorem conj_comm_mem {R : Subgroup (MulAut K)} {k : K} (hk : MulAut.conj k ∈ 
   have h1 : MulAut.conj k * r * (MulAut.conj k)⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.1 hk r).1 hr
   have h2 : MulAut.conj k * r * (MulAut.conj k)⁻¹ * r⁻¹ ∈ R := R.mul_mem h1 (R.inv_mem hr)
   have h3 : MulAut.conj k * r * (MulAut.conj k)⁻¹ * r⁻¹ = MulAut.conj (k * r k⁻¹) := by
-    rw [map_mul, ← mul_conj_mul_inv, map_inv]
+    rw [map_mul, ← Fischer.mul_conj_mul_inv, map_inv]
     group
   rwa [h3] at h2
 
@@ -93,7 +69,7 @@ theorem apply_eq_of_mul_apply_inv_eq_one {k : K} {r : MulAut K} (h : k * r k⁻�
 
 theorem apply_eq_of_conj_comm_eq_one (hZ : Subgroup.center K = ⊥) {k : K} {r : MulAut K}
     (h : MulAut.conj (k * r k⁻¹) = 1) : r k = k :=
-  apply_eq_of_mul_apply_inv_eq_one (conj_injective hZ (h.trans (map_one _).symm))
+  apply_eq_of_mul_apply_inv_eq_one (conj_injective_of_center_bot hZ (h.trans (map_one _).symm))
 
 end Aut
 
@@ -128,14 +104,6 @@ theorem eq_bot_of_forall_commute_eq_one {X : Type*} [Group X] [Finite X] {p : �
   have hx' : (⟨x, hx⟩ : N) ∈ (⊥ : Subgroup N) := htop ▸ Subgroup.mem_top _
   exact Subgroup.mem_bot.2 (congrArg Subtype.val (Subgroup.mem_bot.1 hx'))
 
-theorem not_dvd_card_of_isPGroup_two {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {N : Subgroup X} (hN : IsPGroup 2 N) : ¬ p ∣ Nat.card N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hN.exists_card_eq
-  rw [hn]
-  intro hd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
-
 theorem not_sporPlaneConf_of_planeGenOrExc {K : Type*} [Group K] [Finite K] [IsSimpleGroup K]
     (hZ : Subgroup.center K = ⊥) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : PlaneGenOrExc K p)
     {Ē R : Subgroup (MulAut K)} : ¬ SporPlaneConf K p Ē R := by
@@ -149,7 +117,7 @@ theorem not_sporPlaneConf_of_planeGenOrExc {K : Type*} [Group K] [Finite K] [IsS
     have hinn : ∀ k : K, MulAut.conj k ∈ normalizer (R : Set (MulAut K)) := fun k =>
       conj_mem_normalizer_of_mem_closure hfix (hgen ▸ Subgroup.mem_top k)
     set N : Subgroup K := R.comap MulAut.conj with hNdef
-    have hN2 : IsPGroup 2 N := hR2.comap_of_injective _ (conj_injective hZ)
+    have hN2 : IsPGroup 2 N := hR2.comap_of_injective _ (conj_injective_of_center_bot hZ)
     have hNn : N.Normal := by
       refine ⟨fun n hn g => ?_⟩
       change MulAut.conj (g * n * g⁻¹) ∈ R
@@ -180,7 +148,7 @@ theorem not_sporPlaneConf_of_planeGenOrExc {K : Type*} [Group K] [Finite K] [IsS
       conj_mem_normalizer_of_mem_closure hfix hk
     set N : Subgroup K := R.comap MulAut.conj ⊓ H with hNdef
     have hN2 : IsPGroup 2 N :=
-      (hR2.comap_of_injective _ (conj_injective hZ)).to_le inf_le_left
+      (hR2.comap_of_injective _ (conj_injective_of_center_bot hZ)).to_le inf_le_left
     have hNH : H ≤ normalizer (N : Set K) := by
       intro h hh
       rw [Subgroup.mem_normalizer_iff]
@@ -211,9 +179,9 @@ theorem not_sporPlaneConf_of_planeGenOrExc {K : Type*} [Group K] [Finite K] [IsS
       have hI := conj_range_iff ε x
       exact ⟨fun hx => ⟨hR.1 hx.1, hI.1 hx.2⟩, fun hx => ⟨hR.2 hx.1, hI.2 hx.2⟩⟩
     have hR₀bot : R₀ = ⊥ := by
-      refine eq_bot_of_forall_commute_eq_one hE hEc (not_dvd_card_of_isPGroup_two hp hp2 hR₀2) hER₀ ?_
+      refine eq_bot_of_forall_commute_eq_one hE hEc (ggNot_dvd_card_of_isPGroup_two hp hp2 hR₀2) hER₀ ?_
       rintro ε hε hε1 x ⟨hxR, k, rfl⟩ hcomm
-      have hfixk : ε k = k := (conj_commute_iff hZ ε k).1 hcomm
+      have hfixk : ε k = k := (StandardType.tpq_conj_commute_iff hZ ε k).1 hcomm
       have hkH : k ∈ H := Subgroup.subset_closure ⟨ε, hε, hε1, hfixk⟩
       have hkN : k ∈ N := ⟨hxR, hkH⟩
       rw [hNbot, Subgroup.mem_bot] at hkN

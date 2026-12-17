@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CParityLift
 public import CFSG.Quasithin.H13.NQTermRadicalLocalization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +60,7 @@ theorem exists_twoSubgroup_of_pComponent_orbit {p : ℕ} (hp : p.Prime) (hp2 : p
     with hM
   have hMX : M ≤ X := Subgroup.map_subtype_le _
   have hEM : E ≤ Subgroup.normalizer (M : Set G) := by
-    refine le_normalizer_of_conj_mem fun e he m hm => ?_
+    refine le_normalizer_of_forall_conj fun e he m hm => ?_
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hm
     set γ : ↥(Subgroup.normalizer (X : Set G)) := ⟨e, hEX he⟩
     have hinv : Mbar ≤ Mbar.comap (barAut p X γ).toMonoidHom := by
@@ -89,7 +91,7 @@ theorem exists_twoSubgroup_of_pComponent_orbit {p : ℕ} (hp : p.Prime) (hp2 : p
     rw [gLBConj_one]
     exact ht
   have hM2' : 2 ∣ Nat.card M :=
-    (S8.L89.two_dvd_card_of_two hT2 hT).trans (Subgroup.card_dvd_of_le hTM)
+    (two_dvd_card_of_isPGroup hT2 hT).trans (Subgroup.card_dvd_of_le hTM)
   have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥X)) := by
     unfold GLAPPrimeCore
     exact CFSG.pPrimeCore_coprime_card

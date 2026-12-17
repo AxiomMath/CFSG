@@ -128,7 +128,7 @@ theorem qtwoDU5_conj_b' (hdel : QTwoUnitDel Bs βL a b c α g b') :
     apply Additive.ofMul.injective
     apply βL.injective
     rw [hdel.sign b', hdel.coord]
-    exact qtwoDB16_dSign_single hdel.hca hdel.hcb
+    exact qtwoDB15_dSign_single hdel.hca hdel.hcb
   rw [← hdel.conj b', hαb']
 
 
@@ -274,7 +274,7 @@ theorem qtwoDU5_nbr (hBal : GGLBalanceInput)
     (hJJlay (ggQTwoDUnit_torus (by omega) hbase hcoords hdel.hab hdel.hca hdel.hcb hdel.sign
       hdel.norm hdel.conj (α xB * b'⁻¹) (by
         rw [ofMul_mul, map_add, ofMul_inv, map_neg, hdel.sign, hβx', hdel.coord, Pi.add_apply,
-          Pi.neg_apply, qtwoDB17_dSign_one_apply, ite_eq_right (by tauto), Pi.single_eq_same]
+          Pi.neg_apply, CFSG.StandardType.QTwo.qtwoDB16_dSign_one_apply, ite_eq_right (by tauto), Pi.single_eq_same]
         simp)))
     (htH _) hb'H hb'c (by
       change g * x * g⁻¹ = ((α xB : ↥Bs) : G) * (b' : G)⁻¹ * (b' : G)

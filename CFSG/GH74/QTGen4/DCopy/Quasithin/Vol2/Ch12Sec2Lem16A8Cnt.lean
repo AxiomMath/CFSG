@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem16A8Cnt
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem16A8Zv
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Wired
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -114,7 +115,7 @@ theorem lem12216CoreEight_of_zv_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3)
     set a : ↥V := ⟨v, hvV⟩ with ha
     set h₀ : MulAut ↥V := A4.actionOn V T hTV ⟨t⁻¹, T.inv_mem ht⟩ with hh₀
     have hh₀A : h₀ ∈ autOn T V := (A4.mem_autOn_iff hTV).mpr ⟨_, rfl⟩
-    have hh₀N := Lem16.autOn_le_normalizer_of_le hLV hTV hyp.normalizes hh₀A
+    have hh₀N := autOn_le_normalizer hLV hTV hyp.normalizes hh₀A
     have hcard := Lem16.card_orbitIn_apply hh₀N a
     have hw : ((h₀ a : ↥V) : G) = t⁻¹ * v * t := by
       rw [hh₀, A4.actionOn_apply_coe, inv_inv]
@@ -218,7 +219,7 @@ theorem lem12216CoreEight_of_zv_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3)
       refine ⟨g⁻¹ * y * g, hCx h1, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
-    have heq := huniq M' (quasithinIsMaxTwoLocal_conj hMmax g) hLTM'
+    have heq := huniq M' (quasithinIsMaxTwoLocal_map_conj hMmax g) hLTM'
     exact mem_of_map_conj_eq hMmax heq
 
   have hZvsub : ∀ x ∈ Zv, ∃ c ∈ C, ∃ b ∈ ZL, x = c * b := by

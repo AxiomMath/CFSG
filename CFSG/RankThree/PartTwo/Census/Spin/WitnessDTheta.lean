@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDTheta
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessD
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -18,15 +19,16 @@ theorem epsW_theta_zero : epsW n 0 ⟨0, by omega⟩ + epsW n 1 ⟨0, by omega�
   simp only [epsW]
   split_ifs <;> omega
 
-theorem D_zero_one : CartanMatrix.D n ⟨0, by omega⟩ ⟨1, by omega⟩ = -1 := by
+theorem D_zero_one :
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨0, by omega⟩ ⟨1, by omega⟩ = -1 := by
   simp only [D_apply']
   split_ifs <;> simp only [false_and, true_and, not_false_eq_true] at * <;> omega
 
 theorem hasWitness_theta_gen (hR : (rootData n hn K).RootsInCommutator σ F) (h2 : (2 : K) ≠ 0)
     {p f : ℕ} [CharP K p] (hcard : Nat.card (RootData.fixedField σ) = p ^ f) {κ : Type}
     [Fintype κ] [DecidableEq κ] (J : κ → Fin n) (hJ : ∀ a, (J a).val = 0 ∨ 2 ≤ (J a).val)
-    (horth : ∀ a a', a ≠ a' → CartanMatrix.D n (J a) (J a') = 0)
-    (hk : ∀ a, Even (CartanMatrix.D n ⟨0, by omega⟩ (J a))) :
+    (horth : ∀ a a', a ≠ a' → (CartanMatrix.D n).submatrix Fin.rev Fin.rev (J a) (J a') = 0)
+    (hk : ∀ a, Even ((CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨0, by omega⟩ (J a))) :
     HasWitness (DerivedCentralQuotient (fixedSubgroup F)) p (f * (Fintype.card κ + 1)) := by
   have hDx : ∀ i u, u ∈ RootData.fixedField σ →
       (rootData n hn K).x i u ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆ :=
@@ -38,13 +40,13 @@ theorem hasWitness_theta_gen (hR : (rootData n hn K).RootsInCommutator σ F) (h2
   obtain ⟨Yt, hYt, hYtR⟩ := exists_rootOp_thetaY (hn := hn) (H := fixedSubgroup F) hDy
   set z : Fin n := ⟨0, by omega⟩
   set o : Fin n := ⟨1, by omega⟩
-  have hzo : z ≠ o := fin_ne (by simp [z, o])
+  have hzo : z ≠ o := Fin.ne_of_val_ne (by simp [z, o])
   have hEJ : ∀ a, IsIntOp n
-      ((polarization n).typeDSimpleRootBivector (polarizationBasis n) (by omega) (J a))
-      (rootIntMatrix n hn (.inl (J a))) := fun a => isIntOp_E n hn (J a)
+      ((polarization n).typeDBourbakiRootBivector (polarizationBasis n) (by omega) (J a))
+      (rootIntMatrix n hn (.inl (J a).rev)) := fun a => isIntOp_E n hn (J a)
   have hFJ : ∀ a, IsIntOp n
-      ((polarization n).typeDSimpleNegativeRootBivector (polarizationBasis n) (by omega) (J a))
-      (rootIntMatrix n hn (.inr (J a))) := fun a => isIntOp_F n hn (J a)
+      ((polarization n).typeDBourbakiNegativeRootBivector (polarizationBasis n) (by omega) (J a))
+      (rootIntMatrix n hn (.inr (J a).rev)) := fun a => isIntOp_F n hn (J a)
   have hcomm0 : ∀ a, Commute (intMap K Xt) ((rootData n hn K).E (J a)) ∧
       Commute (intMap K Xt) ((rootData n hn K).F (J a)) ∧
       Commute (intMap K Yt) ((rootData n hn K).E (J a)) ∧
@@ -52,9 +54,9 @@ theorem hasWitness_theta_gen (hR : (rootData n hn K).RootsInCommutator σ F) (h2
     intro a
     rcases hJ a with h0 | h2'
     · have hJa : J a = z := Fin.ext h0
-      have hE0 : (polarization n).typeDSimpleRootBivector (polarizationBasis n) (by omega) z =
+      have hE0 : (polarization n).typeDBourbakiRootBivector (polarizationBasis n) (by omega) z =
           crD n z * anD n o := chainE_eq n (by omega) z (by simp [z]; omega)
-      have hF0 : (polarization n).typeDSimpleNegativeRootBivector (polarizationBasis n)
+      have hF0 : (polarization n).typeDBourbakiNegativeRootBivector (polarizationBasis n)
           (by omega) z = crD n o * anD n z := chainF_eq n (by omega) z (by simp [z]; omega)
       have hE := (hEJ a).congr (by rw [hJa, hE0])
       have hF := (hFJ a).congr (by rw [hJa, hF0])
@@ -71,7 +73,7 @@ theorem hasWitness_theta_gen (hR : (rootData n hn K).RootsInCommutator σ F) (h2
   have hJinj : Function.Injective J := fun a a' h => by
     by_contra hne
     have := horth a a' hne
-    rw [h, CartanMatrix.D_diag] at this
+    rw [h, Matrix.submatrix_apply, CartanMatrix.D_diag] at this
     exact absurd this (by norm_num)
   have hm1 : ((-1 : Kˣ) : K) ∈ RootData.fixedField σ := by
     rw [Units.val_neg, Units.val_one]
@@ -146,8 +148,8 @@ variable (d : TypeDLieIndex)
 
 theorem hasWitness_theta (hodd : d.1.characteristic ≠ 2) {κ : Type} [Fintype κ]
     [DecidableEq κ] (J : κ → Fin d.1.rank) (hJ : ∀ a, (J a).val = 0 ∨ 2 ≤ (J a).val)
-    (horth : ∀ a a', a ≠ a' → CartanMatrix.D d.1.rank (J a) (J a') = 0)
-    (hk : ∀ a, Even (CartanMatrix.D d.1.rank
+    (horth : ∀ a a', a ≠ a' → (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev (J a) (J a') = 0)
+    (hk : ∀ a, Even ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev
       ⟨0, lt_of_lt_of_le (by norm_num) d.toTypeDDiagramLieIndex.four_le_rank⟩ (J a))) :
     HasWitness d.Group d.1.characteristic (d.1.fieldExponent * (Fintype.card κ + 1)) :=
   hasWitness_theta_gen (hn := d.toTypeDDiagramLieIndex.four_le_rank)
@@ -161,11 +163,11 @@ theorem hasWitness_theta_four (hodd : d.1.characteristic ≠ 2) :
     (![⟨0, by omega⟩, ⟨d.1.rank - 2, by omega⟩, ⟨d.1.rank - 1, by omega⟩] : Fin 3 → Fin d.1.rank)
     (fun a => by fin_cases a <;> simp <;> omega)
     (fun a a' h => by
-      fin_cases a <;> fin_cases a' <;> simp at h ⊢ <;> rw [D_apply'] <;> simp only <;>
+      fin_cases a <;> fin_cases a' <;> simp at h ⊢ <;> rw [D_rev_rev_apply] <;> simp only <;>
         split_ifs <;> (try simp only [false_and, not_false_eq_true] at *) <;> omega)
     (fun a => by
       rw [Int.even_iff]
-      fin_cases a <;> simp <;> rw [D_apply'] <;> simp only <;>
+      fin_cases a <;> simp <;> rw [D_rev_rev_apply] <;> simp only <;>
         split_ifs <;> (try simp only [false_and, not_false_eq_true] at *) <;> omega)
   rwa [Fintype.card_fin] at h
 

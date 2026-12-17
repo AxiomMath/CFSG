@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLinBasic
 public import CFSG.CGT.Timmesfeld75.WCBasic
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -11,18 +16,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {K : Type*} [Field K] {m : ℕ}
-
-theorem exists_dot_of_notMem {S : Submodule K (Fin m → K)} {d : Fin m → K} (hd : d ∉ S) :
-    ∃ χ : Fin m → K, (∀ v ∈ S, χ ⬝ᵥ v = 0) ∧ χ ⬝ᵥ d = 1 := by
-  obtain ⟨f, hfd, hS⟩ := Submodule.exists_le_ker_of_notMem hd
-  let χ₀ : Fin m → K := fun i => f fun j => if i = j then 1 else 0
-  have hf : ∀ v, f v = χ₀ ⬝ᵥ v := fun v => by
-    rw [LinearMap.pi_apply_eq_sum_univ f v, dotProduct]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [smul_eq_mul, mul_comm]
-  refine ⟨(f d)⁻¹ • χ₀, fun v hv => ?_, ?_⟩
-  · rw [smul_dotProduct, ← hf, LinearMap.mem_ker.1 (hS hv), smul_zero]
-  · rw [smul_dotProduct, ← hf, smul_eq_mul, inv_mul_cancel₀ hfd]
 
 theorem exists_dot_of_not_smul {c d : Fin m → K} (hdc : ∀ μ : K, d ≠ μ • c) :
     ∃ χ : Fin m → K, χ ⬝ᵥ c = 0 ∧ χ ⬝ᵥ d = 1 := by
@@ -40,13 +33,6 @@ theorem exists_dot_of_not_mem_pair {c e d : Fin m → K}
     rintro ⟨α, β, h⟩
     exact hd α β h.symm)
   exact ⟨θ, h0 c (Submodule.subset_span (by simp)), h0 e (Submodule.subset_span (by simp)), h1⟩
-
-theorem vecMulVec_mulVec' (c a v : Fin m → K) : vecMulVec c a *ᵥ v = (a ⬝ᵥ v) • c := by
-  rw [vecMulVec_mulVec, op_smul_eq_smul]
-
-theorem one_add_vecMulVec_mulVec (c a d : Fin m → K) :
-    (1 + vecMulVec c a) *ᵥ d = d + (a ⬝ᵥ d) • c := by
-  rw [add_mulVec, one_mulVec, vecMulVec_mulVec']
 
 theorem vecMul_one_sub_vecMulVec (ψ c a : Fin m → K) :
     ψ ᵥ* (1 - vecMulVec c a) = ψ - (ψ ⬝ᵥ c) • a := by
@@ -74,9 +60,6 @@ theorem tv_mul_tv_axis {a v w : Fin m → K} (hw : a ⬝ᵥ w = 0) :
 
 variable [CharP K 2]
 
-theorem vec_add_self' (v : Fin m → K) : v + v = 0 :=
-  funext fun i => CharTwo.add_self_eq_zero (v i)
-
 theorem fix_of_commute_tv {x t : SL(m, K)} {c φ : Fin m → K} (hc : c ≠ 0) (hφ : φ ≠ 0)
     (ht : (t : Matrix (Fin m) (Fin m) K) = 1 + vecMulVec c φ) (hxt : x * t = t * x)
     (hx : x * x = 1) :
@@ -100,7 +83,7 @@ theorem fix_of_commute_tv {x t : SL(m, K)} {c φ : Fin m → K} (hc : c ≠ 0) (
     simp only [Pi.smul_apply, smul_eq_mul] at h4
     have hi' : c i ≠ 0 := by simpa using hi
     exact mul_right_cancel₀ hi' (by rw [h4, one_mul])
-  have hμ1 := eq_one_of_mul_self_eq_one_char_two hμ
+  have hμ1 := eq_one_of_mul_self_charTwo hμ
   rw [hμ1, one_smul] at hμc hμφ
   exact ⟨hμc, hμφ⟩
 
@@ -131,12 +114,12 @@ theorem false_of_two_tv {T : Subgroup SL(m, K)} (hT : IsWC T) {t s : SL(m, K)} (
       tv_mul_tv_center hχc, tv_mul_tv_center hφc, add_comm χ φ])
   have hs₁ : ((τ * s * τ⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) =
       1 + vecMulVec (d + c) ψ := by
-    rw [coe_conj_of_coe τ hs, coe_tvSL, one_add_vecMulVec_mulVec, hχd, one_smul, coe_tvSL_inv,
+    rw [coe_conj_of_coe τ hs, coe_tvSL, transv_mulVec, hχd, one_smul, coe_tvSL_inv,
       vecMul_one_sub_vecMulVec, hψc, zero_smul, sub_zero]
   have hr : ((s * (τ * s * τ⁻¹) : SL(m, K)) : Matrix (Fin m) (Fin m) K) =
       1 + vecMulVec c ψ := by
     rw [Matrix.SpecialLinearGroup.coe_mul, hs, hs₁, tv_mul_tv_axis (by
-      rw [dotProduct_add, hψd, hψc, add_zero]), ← add_assoc, vec_add_self', zero_add]
+      rw [dotProduct_add, hψd, hψc, add_zero]), ← add_assoc, add_self_of_char_two, zero_add]
   have hrT : s * (τ * s * τ⁻¹) ∈ T := T.mul_mem hsT (hN τ hτt s hsT)
   obtain ⟨w, hwφ, hwψ⟩ := exists_dot_of_not_smul hψφ
   rw [dotProduct_comm] at hwφ hwψ
@@ -146,12 +129,12 @@ theorem false_of_two_tv {T : Subgroup SL(m, K)} (hT : IsWC T) {t s : SL(m, K)} (
       tv_mul_tv_axis hφc, tv_mul_tv_axis hwφ, add_comm w c])
   have hs₂ : ((τ' * s * τ'⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) =
       1 + vecMulVec d (ψ - φ) := by
-    rw [coe_conj_of_coe τ' hs, coe_tvSL, one_add_vecMulVec_mulVec, hφd, zero_smul, add_zero,
+    rw [coe_conj_of_coe τ' hs, coe_tvSL, transv_mulVec, hφd, zero_smul, add_zero,
       coe_tvSL_inv, vecMul_one_sub_vecMulVec, hwψ, one_smul]
   have hu : ((s * (τ' * s * τ'⁻¹) : SL(m, K)) : Matrix (Fin m) (Fin m) K) =
       1 + vecMulVec d φ := by
     rw [Matrix.SpecialLinearGroup.coe_mul, hs, hs₂, tv_mul_tv_center hψd, ← add_sub_assoc,
-      vec_add_self', zero_sub, neg_eq_of_add_eq_zero_left (vec_add_self' φ)]
+      add_self_of_char_two, zero_sub, neg_eq_of_add_eq_zero_left (add_self_of_char_two φ)]
   have huT : s * (τ' * s * τ'⁻¹) ∈ T := T.mul_mem hsT (hN τ' hτ't s hsT)
   obtain ⟨θ, hθc, hθw, hθd⟩ := exists_dot_of_not_mem_pair (c := c) (e := w) (d := d)
     (fun α β h => by
@@ -163,13 +146,13 @@ theorem false_of_two_tv {T : Subgroup SL(m, K)} (hT : IsWC T) {t s : SL(m, K)} (
   let g := tvSL w θ hθw
   have hgt : g * t = t * g := by
     have h1 : g * t * g⁻¹ = t := Subtype.ext (by
-      rw [coe_conj_of_coe g ht, coe_tvSL, one_add_vecMulVec_mulVec, hθc, zero_smul, add_zero,
+      rw [coe_conj_of_coe g ht, coe_tvSL, transv_mulVec, hθc, zero_smul, add_zero,
         coe_tvSL_inv, vecMul_one_sub_vecMulVec, hwφ, zero_smul, sub_zero, ht])
     calc g * t = g * t * g⁻¹ * g := by group
       _ = t * g := by rw [h1]
   have hr' : ((g * (s * (τ * s * τ⁻¹)) * g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) =
       1 + vecMulVec c (ψ - θ) := by
-    rw [coe_conj_of_coe g hr, coe_tvSL, one_add_vecMulVec_mulVec, hθc, zero_smul, add_zero,
+    rw [coe_conj_of_coe g hr, coe_tvSL, transv_mulVec, hθc, zero_smul, add_zero,
       coe_tvSL_inv, vecMul_one_sub_vecMulVec, hwψ, one_smul]
   have hr'T := hN g hgt _ hrT
   have hval : (ψ - θ) ⬝ᵥ d = -1 := by rw [sub_dotProduct, hψd, hθd, zero_sub]
@@ -221,7 +204,7 @@ theorem exists_commute_move {N : Matrix (Fin m) (Fin m) K} (hN : N * N = 0) {c v
   · show (1 + E) * N = N * (1 + E)
     rw [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hEN]
   · have h1 : (1 + E) *ᵥ c = c + N *ᵥ v₀ := by
-      rw [hE, add_mulVec, add_mulVec, one_mulVec, vecMulVec_mulVec', vecMulVec_mulVec', hθc,
+      rw [hE, add_mulVec, add_mulVec, one_mulVec, vecMulVec_mulVec_smul, vecMulVec_mulVec_smul, hθc,
         hθN, hNc, dotProduct_zero, zero_smul, add_zero, one_smul]
     have hμ' : (1 + E) *ᵥ c = μ • c := hμ
     rw [h1] at hμ'

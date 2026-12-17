@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedBlocks
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,17 +15,13 @@ section CharTwo
 variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V}
 
-theorem res_add_self (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
-    (w : V) : w + w = 0 := by
-  rw [← two_smul K w, CharTwo.two_eq_zero, zero_smul]
-
 theorem res_eichler_apply {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0)
     (v : V) : eichler Q u w v = v + polar Q v u • w + polar Q v w • u := by
   rw [eichler_apply hu huw, hw, zero_mul, add_zero, sub_eq_add_neg, ← neg_smul, CharTwo.neg_eq]
 
 theorem res_eichler_pow_two {u w : V} (huw : polar Q u w = 0) :
     eichler Q u w ^ (2 ^ 1) = 1 := by
-  rw [pow_one, pow_two, eichler_mul huw huw, res_add_self K, eichler_zero_right]
+  rw [pow_one, pow_two, eichler_mul huw huw, vec_add_self K, eichler_zero_right]
 
 omit [CharP K 2] in
 theorem res_mem_isometryCentralizer_of_conj {x g : V ≃ₗ[K] V}

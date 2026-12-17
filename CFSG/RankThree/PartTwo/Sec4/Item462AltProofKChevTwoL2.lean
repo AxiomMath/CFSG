@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.KFacts.K72FixL2
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearOddCentralizer
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,19 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item462AltProof.ChevTwoL2
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.GorensteinWalter
 open CFSG.RankThree.PartTwo.KFacts
 open CFSG.Assembly.RankThreeEven (projSL)
-
-theorem conj_injective_of_center_eq_bot {X : Type} [Group X]
-    (hZ : Subgroup.center X = ⊥) : Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hyc : y ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut X => φ g) hy
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.mp h).symm
-  rw [hZ, Subgroup.mem_bot] at hyc
-  exact hyc
 
 theorem card_psl2_of_card_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
     Nat.card (PSL2 F) = 6 := by
@@ -140,7 +129,7 @@ theorem kChevTwoCentralizer_psl2 (m : ℕ) (hm : 1 ≤ m) :
     e0.trans (CFSG.RankThree.PartTwo.Sec4.projSLEquivPSL (GaloisField 2 m))
   have hZ : Subgroup.center X = ⊥ :=
     CFSG.GorensteinWalter.center_eq_bot_of_mulEquiv e (psl2_center_eq_bot _)
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hβ3 : β ^ 3 = 1 := by rw [← hβ]; exact pow_orderOf_eq_one β
   set R : Subgroup X := W.comap (MulAut.conj : X →* MulAut X) with hRdef
   set U : Subgroup X := V.comap (MulAut.conj : X →* MulAut X) with hUdef
@@ -202,7 +191,7 @@ theorem kChevTwoCentralizer_psl2 (m : ℕ) (hm : 1 ≤ m) :
         have hr' : MulAut.conj r ∈ W := hr
         have h2 : β * MulAut.conj r * β⁻¹ = MulAut.conj r := by
           rw [hβW _ hr', mul_inv_cancel_right]
-        rw [mul_mulAutConj_mul_inv] at h2
+        rw [Fischer.mul_conj_mul_inv] at h2
         exact hinj h2
       have hRnorm : ∀ c ∈ C, ∀ r ∈ R, c * r * c⁻¹ ∈ R := by
         intro c hc r hr

@@ -18,8 +18,8 @@ theorem d2L34BetaNormalizerSolvable_of_twoLocalSylow
   by_contra hns
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hNT : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := T) (C.subgroupOf T)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := T) (C.subgroupOf T)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCT] at h1
   have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) := ⟨C, hC1, hT.2.1.to_le hCT, rfl⟩
   have hsyl := h1318 d G P M A H R Rbar K hc hstr hAll hKmax T hT _ hloc

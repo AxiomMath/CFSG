@@ -3,6 +3,7 @@ module
 public import CFSG.Open.RankThreeDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -51,40 +52,12 @@ theorem exists_split_two_odd {G : Type*} [Group G] (k : G) {a m : ℕ} (hm : Odd
     exact ⟨Nat.gcdB m (2 ^ a), by push_cast; ring⟩
 
 omit [Finite Γ] in
-theorem pCoreOf_two_le : pCoreOf 2 X ≤ X := by
-  intro x hx
-  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
-  exact y.2
-
-omit [Finite Γ] in
 theorem pCoreOf_two_conj {x : Γ} (hx : x ∈ X) {t : Γ} (ht : t ∈ pCoreOf 2 X) :
     x * t * x⁻¹ ∈ pCoreOf 2 X := by
   obtain ⟨t₀, ht₀, rfl⟩ := Subgroup.mem_map.mp ht
   have hN : (CFSG.pCore 2 ↥X).Normal := CFSG.pCore_normal
   exact Subgroup.mem_map.mpr
     ⟨(⟨x, hx⟩ : X) * t₀ * (⟨x, hx⟩ : X)⁻¹, hN.conj_mem t₀ ht₀ _, rfl⟩
-
-theorem pCoreOf_two_isPGroup : IsPGroup 2 (pCoreOf 2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (CFSG.pCore_isPGroup (p := 2) (G := ↥X))
-  refine IsPGroup.of_card (n := n) ?_
-  unfold pCoreOf
-  rw [Subgroup.card_map_of_injective X.subtype_injective, hn]
-
-omit [Finite Γ] in
-theorem le_pCoreOf_two {N : Subgroup Γ} (hNX : N ≤ X) (hN : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N)
-    (hN2 : IsPGroup 2 N) : N ≤ pCoreOf 2 X := by
-  have hM : (N.subgroupOf X).Normal := subgroupOf_normal_of_conj X hN
-  have hM2 : IsPGroup 2 (N.subgroupOf X) := by
-    intro g
-    obtain ⟨k, hk⟩ := hN2 ⟨g.1.1, Subgroup.mem_subgroupOf.mp g.2⟩
-    refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-    have h := congrArg Subtype.val hk
-    simpa using h
-  have hle : N.subgroupOf X ≤ CFSG.pCore 2 ↥X := le_sSup ⟨hM, hM2⟩
-  calc N = (N.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hNX).symm
-    _ ≤ (CFSG.pCore 2 ↥X).map X.subtype := Subgroup.map_mono hle
-    _ = pCoreOf 2 X := rfl
 
 omit [Finite Γ] in
 theorem primeCore_two_le : rankThreePrimeCore 2 X ≤ X :=
@@ -111,7 +84,7 @@ theorem le_primeCore_two {N : Subgroup Γ} (hNX : N ≤ X) (hN : ∀ x ∈ X, �
 theorem primeCore_two_commute_pCore {y t : Γ} (hy : y ∈ rankThreePrimeCore 2 X)
     (ht : t ∈ pCoreOf 2 X) : y * t = t * y := by
   have hyX : y ∈ X := primeCore_two_le X hy
-  have htX : t ∈ X := pCoreOf_two_le X ht
+  have htX : t ∈ X := UniquenessCase.UC22.uc22p20b_pCoreOf_le X ht
   have hc_Y : y * t * y⁻¹ * t⁻¹ ∈ rankThreePrimeCore 2 X := by
     have h1 : t * y⁻¹ * t⁻¹ ∈ rankThreePrimeCore 2 X :=
       primeCore_two_conj X htX ((rankThreePrimeCore 2 X).inv_mem hy)
@@ -185,7 +158,7 @@ theorem inf_central_le_sup {Zc : Subgroup Γ} (hZc : ∀ k ∈ Zc, ∀ g : Γ, g
   have hkoZc : ko ∈ Zc := hkZ hko
   have hT : k2 ∈ pCoreOf 2 X := by
     have h1 : Subgroup.zpowers k2 ≤ pCoreOf 2 X := by
-      refine le_pCoreOf_two X (Subgroup.zpowers_le.mpr (hkX' hk2)) ?_ ?_
+      refine Quasithin.H13.I1277.pcore_max X (Subgroup.zpowers_le.mpr (hkX' hk2)) ?_ ?_
       · intro x _ n hn'
         exact conj_mem_zpowers_of_central hZc hk2Zc hn'
       · refine IsPGroup.of_card_dvd_pow (n := a) ?_
@@ -213,7 +186,7 @@ theorem exists_mem_normalizer_not_mem {T R : Subgroup Γ} (hT : IsPGroup 2 T) (h
     refine lt_top_iff_ne_top.mpr fun h => hne ?_
     exact le_antisymm hRT (Subgroup.subgroupOf_eq_top.mp h)
   obtain ⟨g, hgN, hgR⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥T) (R.subgroupOf T) hlt)
+    _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥T) (R.subgroupOf T) hlt)
   have hgN' := Subgroup.mem_normalizer_iff.mp hgN
   refine ⟨(g : Γ), g.2, fun hmem => hgR (Subgroup.mem_subgroupOf.mpr hmem), fun r => ?_⟩
   by_cases hr : r ∈ T

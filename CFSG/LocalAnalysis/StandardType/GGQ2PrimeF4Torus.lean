@@ -15,20 +15,17 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (primeFormUnitary mem_pri
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 open CFSG.ClassicalGroups.UnitaryFlag (gramForm gramForm_apply gramForm_isometry_iff)
 
-private theorem f4_unitaryFieldData : UnitaryFieldData 2 1 F4 :=
-  ⟨Nat.prime_two, le_rfl, by rw [Nat.card_eq_fintype_card, F4.card]; norm_num⟩
-
-private theorem f4_bar_eq (c : F4) : f4_unitaryFieldData.bar c = c ^ 2 := by
+private theorem f4_bar_eq (c : F4) : LinearGroups.unitaryFieldData_F4.bar c = c ^ 2 := by
   rw [UnitaryFieldData.bar_apply]
   norm_num
 
 private theorem herm_eq_gramForm_one (x y : W) :
-    herm x y = gramForm f4_unitaryFieldData (1 : Matrix (Fin 6) (Fin 6) F4) y x := by
+    herm x y = gramForm LinearGroups.unitaryFieldData_F4 (1 : Matrix (Fin 6) (Fin 6) F4) y x := by
   rw [herm_eq, gramForm_apply, Matrix.one_mulVec]
   exact Finset.sum_congr rfl fun i _ => by dsimp only; rw [f4_bar_eq, mul_comm]
 
 private theorem mem_GU0_iff_mem_primeFormUnitary (g : GL (Fin 6) F4) :
-    g ∈ GU0 ↔ g ∈ primeFormUnitary f4_unitaryFieldData (idGram F4 6) := by
+    g ∈ GU0 ↔ g ∈ primeFormUnitary LinearGroups.unitaryFieldData_F4 (idGram F4 6) := by
   rw [mem_primeFormUnitary, show idGram F4 6 = 1 from Units.val_one, ← gramForm_isometry_iff]
   constructor
   · intro hg x y
@@ -38,23 +35,18 @@ private theorem mem_GU0_iff_mem_primeFormUnitary (g : GL (Fin 6) F4) :
     rw [herm_eq_gramForm_one, herm_eq_gramForm_one]
     exact hg y x
 
-private theorem f4_isPrimitiveRoot_three : IsPrimitiveRoot F4.ω 3 := by
-  refine IsPrimitiveRoot.mk_of_lt F4.ω (by norm_num) (by decide) ?_
-  intro l hl0 hl3
-  interval_cases l <;> decide
-
 theorem exists_conj_le_torusSU {E : Subgroup (GL (Fin 6) F4)} (hE : E ≤ SU0)
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h3 : ∀ a ∈ E, a ^ 3 = 1) :
     ∃ y ∈ GU0, E.map (MulAut.conj y⁻¹).toMonoidHom ≤ torusSU 3 6 F4 := by
-  have hEU : ∀ a ∈ E, a ∈ primeFormUnitary f4_unitaryFieldData (idGram F4 6) := fun a ha =>
+  have hEU : ∀ a ∈ E, a ∈ primeFormUnitary LinearGroups.unitaryFieldData_F4 (idGram F4 6) := fun a ha =>
     (mem_GU0_iff_mem_primeFormUnitary a).mp (SU0_le_GU0 (hE ha))
-  let G : Subgroup (primeFormUnitary f4_unitaryFieldData (idGram F4 6)) :=
-    E.subgroupOf (primeFormUnitary f4_unitaryFieldData (idGram F4 6))
+  let G : Subgroup (primeFormUnitary LinearGroups.unitaryFieldData_F4 (idGram F4 6)) :=
+    E.subgroupOf (primeFormUnitary LinearGroups.unitaryFieldData_F4 (idGram F4 6))
   have hGcomm : ∀ x ∈ G, ∀ y ∈ G, x * y = y * x := fun x hx y hy =>
     Subtype.ext (hcomm _ hx _ hy)
   have hGpow : ∀ x ∈ G, x ^ 3 = 1 := fun x hx => Subtype.ext (h3 _ hx)
   obtain ⟨P, hP⟩ := CFSG.RankThree.PartOne.Q1327C.exists_unitary_conj_diag_m
-    f4_unitaryFieldData f4_isPrimitiveRoot_three (by norm_num) G hGcomm hGpow
+    LinearGroups.unitaryFieldData_F4 LocalAnalysis.GLTheoremA.CatB.U42Cat.primRoot_omega (by norm_num) G hGcomm hGpow
   refine ⟨(P : GL (Fin 6) F4), (mem_GU0_iff_mem_primeFormUnitary _).mpr P.2, ?_⟩
   rintro _ ⟨a, ha, rfl⟩
   obtain ⟨d, hd⟩ := CFSG.RankThree.PartOne.KFU.exists_diagU_of_isDiag (hP ⟨a, hEU a ha⟩ ha)

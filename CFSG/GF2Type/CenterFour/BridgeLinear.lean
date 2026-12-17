@@ -104,7 +104,7 @@ theorem natCard_eq_natCard_inf_mul (U : Subgroup P) :
   have hrange : ((QuotientGroup.mk' (center P)).comp U.subtype).range
       = U.map (QuotientGroup.mk' (center P)) := by
     ext y
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
   have hK : Nat.card ((U ⊓ center P).subgroupOf U) = Nat.card (U ⊓ center P : Subgroup P) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have h1 := ((QuotientGroup.mk' (center P)).comp U.subtype).ker.card_mul_index

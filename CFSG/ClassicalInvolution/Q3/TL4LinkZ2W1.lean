@@ -4,6 +4,14 @@ public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W0
 public import CFSG.GH74.KGroups.PSLN
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2G3Defs
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Psl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -52,35 +60,7 @@ section Certificate43
 
 private local instance : DecidableEq (Equiv.Perm (Fin 3)) := Fintype.decidableEqEquivFintype
 
-private theorem certificate43_local :
-      ∀ s t : Equiv.Perm (Fin 3),
-        (s ≠ 1 ∧ s ^ 2 = 1) → (t ≠ 1 ∧ t ^ 2 = 1) → s ≠ t →
-          (s * t) ^ 3 = 1 ∧ s * t ≠ 1 := by
-  decide +kernel
-
 end Certificate43
-
-theorem sl3_three_center_eq_bot :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have h1 : r = 1 := by
-      have key : ∀ r : ZMod 3, r ^ 3 = 1 → r = 1 := by decide
-      exact key r (by simpa using hr)
-    subst h1
-    apply Subtype.ext
-    rw [← hA]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
-theorem card_psl3_three :
-    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [CFSG.GH74.KGroups.PSLN.card_psl_of_center_bot sl3_three_center_eq_bot,
-    Matrix.card_SL_field 3]
-  norm_num [ZMod.card, Fin.prod_univ_three]
 
 theorem psl3_three_of_lieModel {M : Type} [Group M] (h : LieModel M .PSL 3 3 1) :
     Nonempty (M ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3)) := by
@@ -203,7 +183,7 @@ theorem psl2_not_onto_5616 {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.P
   | _ n ih =>
   have hHbig : 5616 ≤ Nat.card H := hQ ▸ Nat.card_le_card_of_surjective π hπ
   by_cases hperf : commutator ↥H = ⊤
-  · have := certificate43_local
+  · have := certificate43_holds
     rcases CFSG.Glauberman.Dickson.huppert_II_8_27_dickson_psl2_subgroup_classification hF H with
       hE | ⟨z, -, -, hcyc⟩ | ⟨z, -, -, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ |
         ⟨m, t, -, -, N, C, hN, hNe, -, hC, -, -, hNC⟩ | ⟨m, hm, hmf, ⟨e⟩⟩ | ⟨m, hm, hmf, ⟨e⟩⟩
@@ -316,12 +296,6 @@ section Emb
 
 open CFSG.GorensteinWalter
 
-theorem mulAut_congr_conj {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    MulAut.congr e (MulAut.conj a) = MulAut.conj (e a) := by
-  apply MulEquiv.ext
-  intro b
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 variable {X : Type} [Group X] [Finite X]
 
 noncomputable def restrictHom {N : Subgroup X} [N.Normal] [IsSimpleGroup N]
@@ -374,7 +348,7 @@ theorem exists_pgamEmb (hs : IsSimpleGroup ↥(genFittingFStar X)) {p f : ℕ} (
   have hK : IsOddPrimePower (Nat.card F) := ⟨p, f, hp, hp.odd_of_ne_two hp2, hf1, hF⟩
   have hcard : 3 < Nat.card F := by omega
   have := hs
-  have hNn : (genFittingFStar X).Normal := CFSG.ClassicalInvolution.genFittingFStar_normal X
+  have hNn : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   let θ : PGammaL2 F ≃* MulAut (PSL2 F) := MulEquiv.ofBijective
     (pGammaL2ToMulAutPSL2 F hK hcard) ⟨pGammaL2ToMulAutPSL2_injective F hK hcard,
       pGammaL2ToMulAutPSL2_surjective F hF hK hcard⟩
@@ -391,7 +365,7 @@ theorem exists_pgamEmb (hs : IsSimpleGroup ↥(genFittingFStar X)) {p f : ℕ} (
       SemidirectProduct.inl (Matrix.ProjectiveSpecialLinearGroup.toPGL (ψ n)) := by
     intro n
     simp only [ρ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, restrictHom_conj,
-      mulAut_congr_conj, hθ]
+      congr_conj_eq, hθ]
   refine ⟨⟨ρ, ?_, fun n hn => ⟨ψ ⟨n, hn⟩, hρ ⟨n, hn⟩⟩, fun g => ?_, ?_⟩⟩
   · exact θ.symm.injective.comp ((MulAut.congr ψ).injective.comp (restrictHom_injective hC))
   · refine ⟨(ψ.symm g : X), (ψ.symm g).2, ?_⟩
@@ -435,7 +409,7 @@ theorem ringEquiv_pow_eq_one {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : F
   let : Algebra (ZMod p) F := ZMod.algebra F p
   let e : (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) := {
     toFun := fun τ =>
-      AlgEquiv.ofRingEquiv (f := τ) (by
+      AlgEquiv.ofCommutes (e := τ) (by
         intro x
         have h :
             (τ.toRingHom.comp (algebraMap (ZMod p) F) : ZMod p →+* F) =
@@ -526,10 +500,6 @@ theorem q8_inverter_outside : ∀ c y : QuaternionGroup 2, c ^ 2 = QuaternionGro
     y * c * y⁻¹ = c⁻¹ → ¬ (y = 1 ∨ y = c ∨ y = QuaternionGroup.a 2 ∨ y = c⁻¹) := by
   decide
 
-theorem q8_a_two_comm : ∀ g : QuaternionGroup 2,
-    g * QuaternionGroup.a 2 = QuaternionGroup.a 2 * g := by
-  decide
-
 theorem exists_pgl_quat (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) ≠ 0)
     (ρ : QuaternionGroup 2 →* PGammaL2 F) (hρ : Function.Injective ρ) :
     ∃ c₀ : QuaternionGroup 2, c₀ ^ 2 = QuaternionGroup.a 2 ∧ (ρ c₀).right = 1 ∧
@@ -548,15 +518,15 @@ theorem exists_pgl_quat (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) ≠ 0)
     by_cases h2' : (ρ (QuaternionGroup.xa 0)).right = 1
     · exact ⟨QuaternionGroup.xa 0, by decide, h2'⟩
     refine ⟨QuaternionGroup.a 1 * QuaternionGroup.xa 0, by decide, ?_⟩
-    have he := TL4.MF163.eq_of_mul_self_eq_one (hr2 _ (by decide)) (hr2 _ (by decide)) h1 h2'
+    have he := eq_of_mul_self_eq_one_of_isCyclic (hr2 _ (by decide)) (hr2 _ (by decide)) h1 h2'
     rw [map_mul, SemidirectProduct.mul_right, he, ← SemidirectProduct.mul_right, ← map_mul,
       ← sq, show (QuaternionGroup.xa 0 : QuaternionGroup 2) ^ 2 = QuaternionGroup.a 2 by decide,
       TL4.MF163.right_a_two hK]
   refine ⟨c₀, hc₀, hc₀r, fun g hg => ?_⟩
   by_contra hng
   obtain ⟨hinv, hsq⟩ := q8_outside c₀ g hc₀ hng
-  have hge := TL4.MF163.eq_inl_of_right_eq_one hg
-  have hce := TL4.MF163.eq_inl_of_right_eq_one hc₀r
+  have hge := ComponentClassification.HSDihedral.Model.eq_inl_of_right hg
+  have hce := ComponentClassification.HSDihedral.Model.eq_inl_of_right hc₀r
   have hz : ρ (QuaternionGroup.a 2) ≠ 1 := fun h =>
     absurd (hρ (h.trans (map_one ρ).symm)) (by decide)
   have hc2 : (ρ c₀).left ^ 2 ≠ 1 := by
@@ -702,12 +672,6 @@ theorem q8_exists_inverter : ∀ c : QuaternionGroup 2, c ^ 2 = QuaternionGroup.
     ∃ y : QuaternionGroup 2, y * c * y⁻¹ = c⁻¹ := by
   decide
 
-omit [Finite F] in
-theorem right_pow (b : PGammaL2 F) (n : ℕ) : (b ^ n).right = b.right ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, SemidirectProduct.mul_right, ih, pow_succ]
-
 theorem conj_pow_eq {G : Type*} [Group G] (b x : G) (φ : G → G) (hφ : ∀ x, b * x * b⁻¹ = φ x)
     (n : ℕ) : b ^ n * x * (b ^ n)⁻¹ = φ^[n] x := by
   induction n generalizing x with
@@ -768,8 +732,8 @@ theorem pi_facts (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) ≠ 0)
   have hb4r : (b ^ 4).right = 1 := by
     rw [right_pow, show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, show b.right ^ 2 = 1 by rw [sq, hbr],
       one_pow]
-  have hb4e := TL4.MF163.eq_inl_of_right_eq_one hb4r
-  have hce := TL4.MF163.eq_inl_of_right_eq_one hc₀r
+  have hb4e := ComponentClassification.HSDihedral.Model.eq_inl_of_right hb4r
+  have hce := ComponentClassification.HSDihedral.Model.eq_inl_of_right hc₀r
   set c := (ρ c₀).left with hcdef
   have hc2 : c ^ 2 ≠ 1 := by
     intro h1
@@ -805,7 +769,7 @@ theorem pi_facts (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) ≠ 0)
         show (QuaternionGroup.a 2 : QuaternionGroup 2) ^ 2 = 1 by decide, map_one]
   ·
     have hb2r : (b ^ 2).right = 1 := by rw [right_pow, sq, hbr]
-    have hb2e := TL4.MF163.eq_inl_of_right_eq_one hb2r
+    have hb2e := ComponentClassification.HSDihedral.Model.eq_inl_of_right hb2r
     have hφφ : φ (φ c₀) = c₀ := by
       rcases hφc with h | h
       · rw [h, h]
@@ -872,7 +836,7 @@ theorem pgammaL2_commutator_mem (hK : IsOddPrimePower (Nat.card F)) (a b : PGamm
       left_inv_mem_iff]
     tauto
   obtain ⟨g, hg⟩ := hl
-  exact ⟨g, by rw [TL4.MF163.eq_inl_of_right_eq_one hr, ← hg]⟩
+  exact ⟨g, by rw [ComponentClassification.HSDihedral.Model.eq_inl_of_right hr, ← hg]⟩
 
 theorem mul_inv_mem_of_not_mem (hK : IsOddPrimePower (Nat.card F))
     (Xt : Subgroup (PGammaL2 F)) (hS : ∀ s ∈ pslRange F, SemidirectProduct.inl s ∈ Xt)
@@ -885,7 +849,7 @@ theorem mul_inv_mem_of_not_mem (hK : IsOddPrimePower (Nat.card F))
     Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) DFunLike.coe_injective
   have hmemS : ∀ y : PGammaL2 F, y.right = 1 → y.left ∈ pslRange F → y ∈ Xt := by
     intro y hy hyl
-    rw [TL4.MF163.eq_inl_of_right_eq_one hy]
+    rw [ComponentClassification.HSDihedral.Model.eq_inl_of_right hy]
     exact hS _ hyl
   have hout : ∀ y : PGammaL2 F, y ∉ Xt → y.right = 1 → y.left ∉ pslRange F :=
     fun y hy hyr hyl => hy (hmemS y hyr hyl)
@@ -895,7 +859,7 @@ theorem mul_inv_mem_of_not_mem (hK : IsOddPrimePower (Nat.card F))
     intro y hy hyr
     by_cases h1 : y.right = 1
     · exact ⟨y, h1, hout y hy h1, Or.inl rfl⟩
-    · have heq : y.right = x₀.right := TL4.MF163.eq_of_mul_self_eq_one hyr hx₀r2 h1 hx₀r
+    · have heq : y.right = x₀.right := eq_of_mul_self_eq_one_of_isCyclic hyr hx₀r2 h1 hx₀r
       have hr : (y * x₀⁻¹).right = 1 := by
         rw [SemidirectProduct.mul_right, SemidirectProduct.inv_right, heq, mul_inv_cancel]
       refine ⟨y * x₀⁻¹, hr, hout _ (fun hm => hy ?_) hr, Or.inr (by group)⟩
@@ -1200,14 +1164,6 @@ theorem exists_sq_eq_neg_one_units (h4 : 4 ∣ Nat.card Fˣ) : ∃ i : Fˣ, i ^ 
   · exact absurd h h1
   · exact h
 
-omit [Finite F] in
-theorem neg_one_ne_one_units (h2 : (2 : F) ≠ 0) : (-1 : Fˣ) ≠ 1 := by
-  intro h
-  have h1 := congrArg Units.val h
-  simp only [Units.val_neg, Units.val_one] at h1
-  apply h2
-  linear_combination -h1
-
 theorem exists_zpow_of_involution (φ : F ≃+* F) (hφ : φ * φ = 1) :
     ∃ k : ℤ, (∀ g : Fˣ, Units.map φ.toRingHom.toMonoidHom g = g ^ k) ∧
       (Nat.card Fˣ : ℤ) ∣ k * k - 1 := by
@@ -1348,11 +1304,6 @@ omit [Finite F] in
 theorem pD_inv (x : Fˣ) : (pD x)⁻¹ = pD x⁻¹ :=
   (eq_inv_of_mul_eq_one_left (by rw [pD_mul, inv_mul_cancel, pD_one])).symm
 
-omit [Finite F] in
-theorem units_map_neg_one (φ : F ≃+* F) : Units.map φ.toRingHom.toMonoidHom (-1 : Fˣ) = -1 := by
-  apply Units.ext
-  simp
-
 theorem exists_large_order {X : Type} [Group X] [Finite X] (E : PGamEmb X F)
     (hidx : (genFittingFStar X).index ≤ 2) (hK : IsOddPrimePower (Nat.card F)) (h2 : (2 : F) ≠ 0)
     (h16 : 16 ∣ Nat.card Fˣ) {i : Fˣ} (hi : i ^ 2 = -1) (P : Subgroup X)
@@ -1369,7 +1320,7 @@ theorem exists_large_order {X : Type} [Group X] [Finite X] (E : PGamEmb X F)
     E.inj.comp (E.conjInj.comp (Subtype.val_injective.comp e.symm.injective))
   have hρz : ρ' (QuaternionGroup.a 2) = SemidirectProduct.inl (pD (-1)) := hz
   obtain ⟨c₀, hc₀, hc₀r, hcpgl⟩ := exists_pgl_quat hK h2 ρ' hρ'
-  have hce := TL4.MF163.eq_inl_of_right_eq_one hc₀r
+  have hce := ComponentClassification.HSDihedral.Model.eq_inl_of_right hc₀r
   set c := (ρ' c₀).left with hcdef
   have hcc : c * c = pD (-1) := by
     apply inl_inj'
@@ -1420,7 +1371,7 @@ theorem exists_large_order {X : Type} [Group X] [Finite X] (E : PGamEmb X F)
   have hal : a.left = pA 1 * Y := inl_mul_left _ _
   have har : a.right = φ := inl_mul_right _ _
   have haa : (a * a).right = 1 := by rw [SemidirectProduct.mul_right, har, hφ2]
-  have haae := TL4.MF163.eq_inl_of_right_eq_one haa
+  have haae := ComponentClassification.HSDihedral.Model.eq_inl_of_right haa
   have hAz : pA (1 : Fˣ) * pD (-1 : Fˣ) = pD (-1 : Fˣ) * pA (1 : Fˣ) := by
     rw [pA_mul_pD, pD_mul_pA, inv_neg_one, one_mul, mul_one]
   have haz : a * SemidirectProduct.inl (pD (-1)) = SemidirectProduct.inl (pD (-1)) * a := by
@@ -1539,13 +1490,6 @@ theorem field_facts {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime) (
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h1)
 
 variable {X : Type} [Group X]
-
-theorem mulAut_mul_conj_mul_inv (β : MulAut X) (x : X) :
-    β * MulAut.conj x * β⁻¹ = MulAut.conj (β x) := by
-  apply MulEquiv.ext
-  intro y
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.apply_inv_self]
 
 end Assembly
 
@@ -1698,7 +1642,7 @@ theorem modelPiL2_proved :
     refine ⟨e ⟨β (e.symm g), hβP _ (e.symm g).2⟩, ?_⟩
     simp only [ρ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
       Subgroup.coe_subtype]
-    rw [← map_inv, ← map_mul, ← map_mul, mulAut_mul_conj_mul_inv]
+    rw [← map_inv, ← map_mul, ← map_mul, mul_conj_mul_inv]
   obtain ⟨h8, h4'⟩ := pi_facts hK h2 ρ' hρ' hbr hbk hb
   refine ⟨E.inj (by rw [map_pow, h8, map_one]), fun hβ4 => ?_⟩
   rcases h4' (by rw [← map_pow, hβ4, map_one]) with h | h
@@ -1732,7 +1676,7 @@ theorem modelOutL2_proved :
       rintro γ _ ⟨w, rfl⟩
       refine ⟨γ w, ?_⟩
       simp only [MonoidHom.comp_apply]
-      rw [← mulAut_mul_conj_mul_inv, map_mul, map_mul, map_inv]
+      rw [← mul_conj_mul_inv, map_mul, map_mul, map_inv]
     let ρ' : QuaternionGroup 2 →* GorensteinWalter.PGammaL2 F :=
       E.ρ.comp (MulAut.conj.comp (P.subtype.comp e.symm.toMonoidHom))
     have hρ' : Function.Injective ρ' :=
@@ -1773,7 +1717,7 @@ theorem modelL33NotSectionL2_proved :
     obtain ⟨e⟩ := psl3_three_of_lieModel hL
     rw [Nat.card_congr e.toEquiv, card_psl3_three]
   set N := genFittingFStar X with hNdef
-  have hNn : N.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal X
+  have hNn : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   let K : Subgroup ↥N := A.subgroupOf N
   let ι : ↥K →* ↥A :=
     { toFun := fun k => ⟨((k : ↥N) : X), k.2⟩

@@ -42,11 +42,4 @@ theorem HasAbelianSylowTwo.quotient [Finite G] (hG : HasAbelianSylowTwo G) (N : 
     [N.Normal] : HasAbelianSylowTwo (G ⧸ N) :=
   hG.of_surjective (QuotientGroup.mk'_surjective N)
 
-theorem even_card_of_isSimpleGroup [Finite G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Even (Nat.card G) := by
-  by_contra hodd
-  have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.mp hodd)
-  obtain ⟨a, b, hab⟩ := hnonab
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
-
 end CFSG.Walter

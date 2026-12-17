@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,11 +46,11 @@ theorem sd_rot_of_comm {n : ℕ} (hn : 4 ≤ n) {x g : SemidihedralGroup n} (hx 
     (hg : g ∈ centralizer ({x} : Set (SemidihedralGroup n))) : g ∈ rotationSubgroup n := by
   have hn3 : 3 ≤ n := le_trans (by norm_num) hn
   obtain ⟨i, ε, rfl⟩ := sd_coord hn3 x
-  rcases exponent_cases ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   ·
     obtain ⟨j, δ, rfl⟩ := sd_coord hn3 g
     rw [element_mem_rotationSubgroup_iff]
-    rcases exponent_cases δ with rfl | rfl
+    rcases CFSG.zmod2_cases δ with rfl | rfl
     · rfl
     · exfalso
       have hc := (mem_centralizer_singleton_iff.mp hg).eq
@@ -78,7 +79,7 @@ theorem sd_rot_of_comm {n : ℕ} (hn : 4 ≤ n) {x g : SemidihedralGroup n} (hx 
       obtain ⟨j, δ, rfl⟩ := sd_coord hn3 g
       simp only [s, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
         Set.mem_singleton_iff, element_eq_iff]
-      rcases exponent_cases δ with rfl | rfl
+      rcases CFSG.zmod2_cases δ with rfl | rfl
       · rw [element_rotation_mul, element_reflection_mul, element_eq_iff] at hc
         have hfix : twist n * j = j := by
           have := hc.1

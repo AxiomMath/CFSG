@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.B6Sections
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -26,8 +30,6 @@ structure S3Frame (P T₁ V₀ : Subgroup G) : Prop where
   ord3 : ∃ x ∈ P, ActsOrdThree V₀ x
   minimal : ∀ X : Subgroup G, T₁ ≤ X → X ≤ P → (∃ x ∈ X, ActsOrdThree V₀ x) → X = P
   fstar : P ⊓ centralizer (pCoreOf 2 P : Set G) ≤ pCoreOf 2 P
-
-theorem s3_perm3_fixed : ∀ p : Equiv.Perm (Fin 3), p ^ 3 = 1 → p ≠ 1 → ∀ i, p i ≠ i := by decide
 
 section KleinFour
 
@@ -65,29 +67,16 @@ theorem s3_restrict_surjective : Function.Surjective (s3_restrict W) := by
 
 theorem s3_autEquiv_apply (σ : MulAut W) : s3_autEquiv W σ = s3_restrict W σ := rfl
 
-theorem s3_card_omega : Nat.card {v : W // v ≠ 1} = 3 := by
-  classical
-  have h4 : Nat.card W = 4 := IsKleinFour.card_four
-  have : Fintype W := Fintype.ofFinite W
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl, Fintype.card_subtype_eq]
-  rw [Nat.card_eq_fintype_card] at h4
-  omega
-
 theorem s3_exists_equiv_perm_fin3 :
     ∃ (e : MulAut W ≃* Equiv.Perm (Fin 3)) (f : {v : W // v ≠ 1} ≃ Fin 3),
       ∀ (σ : MulAut W) (ω : {v : W // v ≠ 1}), e σ (f ω) = f (s3_restrict W σ ω) := by
   classical
   have : Fintype {v : W // v ≠ 1} := Fintype.ofFinite _
   have h3 : Fintype.card {v : W // v ≠ 1} = Fintype.card (Fin 3) := by
-    rw [← Nat.card_eq_fintype_card, s3_card_omega]; simp
+    rw [← Nat.card_eq_fintype_card, kleinFour_nonidentity_card]; simp
   let f : {v : W // v ≠ 1} ≃ Fin 3 := Fintype.equivOfCardEq h3
   refine ⟨(s3_autEquiv W).trans (Equiv.permCongrHom f), f, fun σ ω => ?_⟩
   simp [s3_autEquiv_apply, Equiv.permCongrHom, Equiv.permCongr_apply]
-
-theorem s3_card_mulAut : Nat.card (MulAut W) = 6 := by
-  obtain ⟨e, f, -⟩ := s3_exists_equiv_perm_fin3 W
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm]
-  rfl
 
 theorem s3_mulAut_center (τ : MulAut W) (h : ∀ g : MulAut W, g * τ = τ * g) : τ = 1 := by
   obtain ⟨e, f, -⟩ := s3_exists_equiv_perm_fin3 W
@@ -101,7 +90,7 @@ theorem s3_mulAut_fixed (σ : MulAut W) (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) (v : W
     v = 1 := by
   by_contra hv1
   obtain ⟨e, f, hef⟩ := s3_exists_equiv_perm_fin3 W
-  refine s3_perm3_fixed (e σ) (by rw [← map_pow, h3, map_one])
+  refine perm3_fpf (e σ) (by rw [← map_pow, h3, map_one])
     (fun h => h1 (e.injective (by rw [h, map_one]))) (f ⟨v, hv1⟩) ?_
   rw [hef]
   exact congrArg f (Subtype.ext hv)
@@ -265,12 +254,6 @@ theorem s3_img_mono {hP : P ≤ normalizer (V₀ : Set G)} {X Y : Subgroup G} (h
 
 end Psi
 
-omit [Finite G] in
-theorem s3_exists_pow_eq_one {T : Subgroup G} (hT : IsPGroup 2 T) {t : G} (ht : t ∈ T) :
-    ∃ k : ℕ, t ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 namespace S3Frame
 
 variable {P T₁ V₀ : Subgroup G} (h : S3Frame P T₁ V₀)
@@ -289,7 +272,7 @@ theorem s3_isKleinFour : IsKleinFour ↥V₀ where
 
 theorem s3_card_aut : Nat.card (MulAut ↥V₀) = 6 := by
   have := h.s3_isKleinFour
-  exact s3_card_mulAut ↥V₀
+  exact kleinFourAut_card ↥V₀
 
 theorem s3_aut_center (τ : MulAut ↥V₀) (hτ : ∀ g : MulAut ↥V₀, g * τ = τ * g) : τ = 1 := by
   have := h.s3_isKleinFour
@@ -309,13 +292,13 @@ theorem s3_psi_pow_three_of_acts {x : G} (hx : x ∈ P) (hact : ActsOrdThree V�
 theorem s3_psi_surjective : Function.Surjective (s3_psi h.norm) := by
   have hA := h.s3_card_aut
   obtain ⟨x, hxP, hxact⟩ := h.ord3
-  obtain ⟨t, htT, htC⟩ := IsConcreteLE.not_le_iff_exists.1 h.act
+  obtain ⟨t, htT, htC⟩ := not_le_iff_exists_mem_notMem.1 h.act
   have h3 : 3 ∣ Nat.card (s3_psi h.norm).range :=
     s3_three_dvd_natCard (N := (s3_psi h.norm).range) (σ := s3_psi h.norm ⟨x, hxP⟩)
       (MonoidHom.mem_range.2 ⟨_, rfl⟩) (h.s3_psi_ne_one_of_acts hxP hxact)
       (h.s3_psi_pow_three_of_acts hxP hxact)
   have h2 : 2 ∣ Nat.card (s3_psi h.norm).range := by
-    obtain ⟨k, hk⟩ := s3_exists_pow_eq_one h.pgroup htT
+    obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem h.pgroup htT
     refine s3_prime_dvd_natCard (N := (s3_psi h.norm).range) (σ := s3_psi h.norm ⟨t, h.le htT⟩)
       (MonoidHom.mem_range.2 ⟨_, rfl⟩) ?_ Nat.prime_two (k := k) ?_
     · exact fun h1 => htC ((s3_psi_mk_eq_one_iff h.norm _).1 h1)
@@ -333,16 +316,16 @@ omit [Finite G] in
 theorem s3_isPGroup_img_T₁ : IsPGroup 2 (s3_img h.norm T₁) := by
   intro σ
   obtain ⟨x, hxT, hxσ⟩ := s3_mem_img.1 σ.2
-  obtain ⟨k, hk⟩ := s3_exists_pow_eq_one h.pgroup hxT
+  obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem h.pgroup hxT
   refine ⟨k, Subtype.ext ?_⟩
   rw [Subgroup.coe_pow, ← hxσ, ← map_pow]
   exact (s3_psi_eq_one_iff h.norm _).2 (by simp [hk])
 
 theorem s3_card_img_T₁ : Nat.card (s3_img h.norm T₁) = 2 := by
   have hA := h.s3_card_aut
-  obtain ⟨t, htT, htC⟩ := IsConcreteLE.not_le_iff_exists.1 h.act
+  obtain ⟨t, htT, htC⟩ := not_le_iff_exists_mem_notMem.1 h.act
   have h2 : 2 ∣ Nat.card (s3_img h.norm T₁) := by
-    obtain ⟨k, hk⟩ := s3_exists_pow_eq_one h.pgroup htT
+    obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem h.pgroup htT
     refine s3_prime_dvd_natCard (N := s3_img h.norm T₁) (σ := s3_psi h.norm ⟨t, h.le htT⟩)
       (s3_psi_mem_img (h.le htT) htT) ?_ Nat.prime_two (k := k) ?_
     · exact fun h1 => htC ((s3_psi_mk_eq_one_iff h.norm _).1 h1)
@@ -459,7 +442,7 @@ theorem S3Frame.minParabolic {P T₁ V₀ : Subgroup G} (h : S3Frame P T₁ V₀
   · intro hn
     apply h.act
     refine hred.2.2.2 T₁ h.le hn (fun d hd => ?_)
-    obtain ⟨k, hk⟩ := s3_exists_pow_eq_one h.pgroup hd
+    obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem h.pgroup hd
     exact ⟨k, by rw [hk]; exact one_mem _⟩
   · rw [isUniqueMaxOver_iff]
     refine ⟨⟨hMlt, fun Y hMY hYP => ?_⟩, hTM, fun N hN hTN => ?_⟩
@@ -512,65 +495,6 @@ section Normal
 
 open CFSG.LieType.BorelTits
 
-theorem s3_pCoreOf_eq_inf {P H : Subgroup G} (hHP : H ≤ P) (hHn : P ≤ normalizer (H : Set G)) :
-    pCoreOf 2 H = H ⊓ pCoreOf 2 P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm
-  · refine le_inf (pCoreOf_le 2 H) ?_
-    exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 H).trans hHP)
-      (hHn.trans (normalizer_le_normalizer_pCoreOf 2 H)) (pCoreOf_isPGroup 2 H)
-  · refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-      ((pCoreOf_isPGroup 2 P).to_le inf_le_right)
-    intro g hg
-    exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, le_normalizer_pCoreOf 2 P (hHP hg)⟩
-
-omit [Finite G] in
-theorem s3_conj_eq_of_commute_commutator {y q : G} {r : ℕ} (hr : Odd r) (hy : y ^ r = 1)
-    (hc2 : ∃ b : ℕ, (y * q * y⁻¹ * q⁻¹) ^ (2 ^ b) = 1)
-    (hcomm : y * (y * q * y⁻¹ * q⁻¹) = (y * q * y⁻¹ * q⁻¹) * y) : y * q * y⁻¹ = q := by
-  set c := y * q * y⁻¹ * q⁻¹ with hc
-  have hyc : y * c * y⁻¹ = c := by rw [hcomm]; group
-  have hyck : ∀ k : ℕ, y * c ^ k * y⁻¹ = c ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc y * c ^ (k + 1) * y⁻¹ = (y * c ^ k * y⁻¹) * (y * c * y⁻¹) := by rw [pow_succ]; group
-        _ = c ^ (k + 1) := by rw [ih, hyc, pow_succ]
-  have hpow : ∀ k : ℕ, y ^ k * q * (y ^ k)⁻¹ = c ^ k * q := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc y ^ (k + 1) * q * (y ^ (k + 1))⁻¹ = y * (y ^ k * q * (y ^ k)⁻¹) * y⁻¹ := by
-            rw [pow_succ']; group
-        _ = (y * c ^ k * y⁻¹) * (y * q * y⁻¹) := by rw [ih]; group
-        _ = c ^ k * (c * q) := by rw [hyck k, hc]; group
-        _ = c ^ (k + 1) * q := by rw [pow_succ]; group
-  have hcr : c ^ r = 1 := by
-    have h1 := hpow r
-    rw [hy] at h1
-    have : q = c ^ r * q := by simpa using h1
-    have h2 := congrArg (fun z => z * q⁻¹) this
-    simpa using h2.symm
-  obtain ⟨b, hb⟩ := hc2
-  have hdvd1 : orderOf c ∣ r := orderOf_dvd_of_pow_eq_one hcr
-  have hdvd2 : orderOf c ∣ 2 ^ b := orderOf_dvd_of_pow_eq_one hb
-  have hcop : Nat.Coprime r (2 ^ b) := Nat.Coprime.pow_right b ((Nat.coprime_two_right).2 hr)
-  have h1 : orderOf c = 1 := Nat.eq_one_of_dvd_coprimes hcop hdvd1 hdvd2
-  have hc1 : c = 1 := orderOf_eq_one_iff.1 h1
-  have : y * q * y⁻¹ * q⁻¹ * q = q := by rw [← hc, hc1, one_mul]
-  simpa using this
-
-omit [Finite G] in
-theorem s3_eq_one_of_odd_of_isPGroup {Q : Subgroup G} (hQ : IsPGroup 2 Q) {y : G} (hyQ : y ∈ Q)
-    {r : ℕ} (hr : Odd r) (hyr : y ^ r = 1) : y = 1 := by
-  obtain ⟨b, hb⟩ := s3_exists_pow_eq_one hQ hyQ
-  have hcop : Nat.Coprime r (2 ^ b) := Nat.Coprime.pow_right b ((Nat.coprime_two_right).2 hr)
-  exact orderOf_eq_one_iff.1
-    (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hyr) (orderOf_dvd_of_pow_eq_one hb))
-
 theorem s3_fstar_of_normal {P H : Subgroup G} (hHP : H ≤ P) (hHn : P ≤ normalizer (H : Set G))
     (hF : P ⊓ centralizer (pCoreOf 2 P : Set G) ≤ pCoreOf 2 P) :
     H ⊓ centralizer (pCoreOf 2 H : Set G) ≤ pCoreOf 2 H := by
@@ -596,15 +520,15 @@ theorem s3_fstar_of_normal {P H : Subgroup G} (hHP : H ≤ P) (hHn : P ≤ norma
         simpa [mul_assoc] using H.mul_mem hyH h1
       have hcR : y * q * y⁻¹ * q⁻¹ ∈ pCoreOf 2 H := by rw [hRe]; exact ⟨hcH, hcQ⟩
       have hcomm := (mem_centralizer_iff.1 hyC) _ hcR
-      have hc2 : ∃ b : ℕ, (y * q * y⁻¹ * q⁻¹) ^ 2 ^ b = 1 := s3_exists_pow_eq_one hQ2 hcQ
-      exact s3_conj_eq_of_commute_commutator hr hyr hc2 hcomm.symm
+      have hc2 : ∃ b : ℕ, (y * q * y⁻¹ * q⁻¹) ^ 2 ^ b = 1 := St84.Setup.exists_pow_two_of_mem hQ2 hcQ
+      exact conj_eq_of_commute_commutator hr hyr hc2 hcomm.symm
     have hyCQ : y ∈ centralizer (pCoreOf 2 P : Set G) := by
       rw [mem_centralizer_iff]
       intro q hq
       calc q * y = (y * q * y⁻¹) * y := by rw [hyQ q hq]
         _ = y * q := by group
     have hy1 : y = 1 :=
-      s3_eq_one_of_odd_of_isPGroup hQ2 (hF ⟨hHP hyH, hyCQ⟩) hr hyr
+      eq_one_of_pow_odd_of_isPGroup hQ2 (hF ⟨hHP hyH, hyCQ⟩) hr hyr
     exact ⟨e, Subtype.ext (by simpa [← hydef] using hy1)⟩
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg => ?_) h2
   exact Subgroup.inf_normalizer_le_normalizer_inf
@@ -778,7 +702,7 @@ theorem s3_twoResidual_le_hGen (hS : S ≤ T₁) (hSn : T₁ ≤ normalizer (S :
 
 theorem s3_img_eq_top {X : Subgroup G} (hS : S ≤ T₁) (hSact : ¬ S ≤ centralizer (V₀ : Set G))
     (hSX : S ≤ X) (hLX : twoResidual P ≤ X) : s3_img h.norm X = ⊤ := by
-  obtain ⟨s, hsS, hsC⟩ := IsConcreteLE.not_le_iff_exists.1 hSact
+  obtain ⟨s, hsS, hsC⟩ := not_le_iff_exists_mem_notMem.1 hSact
   obtain ⟨y, hyL, hyact⟩ := h.s3_exists_twoResidual_actsOrdThree
   have hyP := twoResidual_le P hyL
   have h3 : 3 ∣ Nat.card (s3_img h.norm X) :=
@@ -786,7 +710,7 @@ theorem s3_img_eq_top {X : Subgroup G} (hS : S ≤ T₁) (hSact : ¬ S ≤ centr
       (s3_psi_mem_img hyP (hLX hyL)) (h.s3_psi_ne_one_of_acts hyP hyact)
       (h.s3_psi_pow_three_of_acts hyP hyact)
   have h2 : 2 ∣ Nat.card (s3_img h.norm X) := by
-    obtain ⟨k, hk⟩ := s3_exists_pow_eq_one h.pgroup (hS hsS)
+    obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem h.pgroup (hS hsS)
     refine s3_prime_dvd_natCard (N := s3_img h.norm X)
       (σ := s3_psi h.norm ⟨s, h.le (hS hsS)⟩) (s3_psi_mem_img _ (hSX hsS)) ?_ Nat.prime_two
       (k := k) ?_
@@ -877,7 +801,7 @@ theorem S3Frame.package {P T₁ V₀ S : Subgroup G} (h : S3Frame P T₁ V₀) (
   have hHV : ¬ P ≤ centralizer (V₀ : Set G) := fun hle => h.act (h.le.trans hle)
   have hinf := h.minParabolic.inf_centralizer_eq_pCoreOf h.isTwoReduced hHV
   refine ⟨⟨s3_le_hGen P S, hLH, hHP, hHn⟩, ?_, hRe, s3_fstar_of_normal hHP hHn h.fstar,
-    MinParabolic.pCoreOf_le_centralizer h.isTwoReduced, h.s3_le_twoResidual,
+    A4.pCoreOf_le_centralizer_of_isTwoReducedIn h.isTwoReduced, h.s3_le_twoResidual,
     (inf_le_inf_right _ hS).trans hinf.le, h.s3_relIndex_le_two hS, ?_, h.s3_card_aut, ?_⟩
   · intro x hx
     have hx' : x ∈ ((hGen P S ⊔ pCoreOf 2 P : Subgroup G) : Set G) := by rw [hPeq]; exact hx

@@ -98,7 +98,7 @@ theorem mem_normalizer_of_commute {V : Subgroup G} (hV2 : IsPGroup 2 V) (hV16 : 
     have := hr.trans h2
     exact_mod_cast this
   have hA2 : IsPGroup 2 A := E3.isPGroup_conjSubgroup hV2 g
-  have hAcard : Nat.card A = 16 := by rw [hA, E3.card_conjSubgroup, hV16]
+  have hAcard : Nat.card A = 16 := by rw [hA, S153E.card_conjSubgroup153, hV16]
   have hpow := E3.card_eq_two_pow_mul hA2 hBA
   have hB4 : Nat.card B ≤ 4 := by
     have h4 : 2 ^ 2 ≤ 2 ^ E3.mQuot A B := Nat.pow_le_pow_right (by norm_num) h2'
@@ -148,7 +148,7 @@ theorem case2_false (hMV : M ≤ Subgroup.normalizer (V : Set G))
   have hAM : A ≤ M := hgT.trans hTM
   have hAN : A ≤ Subgroup.normalizer (V : Set G) := hAM.trans hMV
   have hAe : IsElemAbelian 2 A := E3.isElemAbelian_conjSubgroup hV g
-  have hAcard : Nat.card A = 16 := by rw [hA, E3.card_conjSubgroup, hV16]
+  have hAcard : Nat.card A = 16 := by rw [hA, S153E.card_conjSubgroup153, hV16]
   have hA2 : IsPGroup 2 A := E3.isPGroup_conjSubgroup hV2 g
   set C := A ⊓ Subgroup.centralizer (V : Set G) with hCdef
   have hCpos : 0 < Nat.card C := Nat.card_pos
@@ -225,13 +225,13 @@ theorem case2_false (hMV : M ≤ Subgroup.normalizer (V : Set G))
     have := E3.conjSubgroup_mono_left g⁻¹ hUGN
     rwa [E3.conjSubgroup_normalizer, hAinv] at this
   have hU''M : U'' ≤ M := hU''N.trans hHv
-  have hU''card : Nat.card U'' = Nat.card UG := E3.card_conjSubgroup _ _
+  have hU''card : Nat.card U'' = Nat.card UG := S153E.card_conjSubgroup153 _ _
   have hU''fix : Nat.card ↥(U'' ⊓ Subgroup.centralizer (V : Set G)) =
       Nat.card ↥(UG ⊓ Subgroup.centralizer (A : Set G)) := by
     have : U'' ⊓ Subgroup.centralizer (V : Set G) =
         conjSubgroup (UG ⊓ Subgroup.centralizer (A : Set G)) g⁻¹ := by
       rw [E3.conjSubgroup_inf, E3.conjSubgroup_centralizer, hAinv]
-    rw [this, E3.card_conjSubgroup]
+    rw [this, S153E.card_conjSubgroup153]
   have hU''4 : 4 ≤ Nat.card ↥(autI hV U'') := by
     have h1 := card_autI_mul_card_inf hV hU''N
     have hpos : 0 < Nat.card ↥(U'' ⊓ Subgroup.centralizer (V : Set G)) := Nat.card_pos
@@ -241,7 +241,7 @@ theorem case2_false (hMV : M ≤ Subgroup.normalizer (V : Set G))
   have hB'V : B' ≤ V := by
     have := E3.conjSubgroup_mono_left g⁻¹ (inf_le_left : C ≤ A)
     rwa [hAinv] at this
-  have hB'card : Nat.card B' = 4 := by rw [hB', E3.card_conjSubgroup, hC4]
+  have hB'card : Nat.card B' = 4 := by rw [hB', S153E.card_conjSubgroup153, hC4]
   have hU''B' : U'' ≤ Subgroup.centralizer (B' : Set G) := by
     have h1 : UG ≤ Subgroup.centralizer (C : Set G) := fun u hu =>
       Subgroup.mem_centralizer_iff.mpr fun c hc =>
@@ -362,9 +362,9 @@ theorem case1_false (hMV : M ≤ Subgroup.normalizer (V : Set G))
     have : conjSubgroup (V ⊓ Subgroup.centralizer (A' : Set G)) g =
         A ⊓ Subgroup.centralizer (V : Set G) := by
       rw [E3.conjSubgroup_inf, E3.conjSubgroup_centralizer, hA', E3.conjSubgroup_inv_conj]
-    rw [← this, E3.card_conjSubgroup]
+    rw [← this, S153E.card_conjSubgroup153]
   have h1 := card_autI_mul_card_inf hV hAN
-  have hAcard : Nat.card A = 16 := by rw [hA, E3.card_conjSubgroup, hV16]
+  have hAcard : Nat.card A = 16 := by rw [hA, S153E.card_conjSubgroup153, hV16]
   rw [hAcard] at h1
   have hpos := Nat.card_pos (α := ↥(A ⊓ Subgroup.centralizer (V : Set G)))
   have h8 : 8 ≤ Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) := by
@@ -389,13 +389,13 @@ theorem centralizes_of_conj_le (c : Ctx153 G T Mc M V₁ V₂ t) (e : Res15346Ea
     rwa [one_add_one_eq_two] at h2
   have hMV : M ≤ Subgroup.normalizer (VZ T M : Set G) := h.le_normalizer
   have hHv : M = Subgroup.normalizer (VZ T M : Set G) := h.isHv_of_inM' h.inM
-  have hV2 : IsPGroup 2 (VZ T M) := B2F.isPGroup_of_isElemAbelian h.elemAbelian
+  have hV2 : IsPGroup 2 (VZ T M) := G92.isPGroup_two_of_elem h.elemAbelian
   by_cases hgM : g ∈ M
   · have hAV : conjSubgroup (VZ T M) g = VZ T M :=
       conjSubgroup_eq_iff_mem_normalizer.2 (hMV hgM)
     rw [hAV]
     intro x hx
-    exact Subgroup.mem_centralizer_iff.mpr fun v hv => B2F.isElemAbelian_comm h.elemAbelian hv hx
+    exact Subgroup.mem_centralizer_iff.mpr fun v hv => LocalAnalysis.RankThreeTheoremC.parity_comm h.elemAbelian hv hx
   by_contra hnle
   obtain ⟨hV, L₁, L₂, tb, hS, rfl, rfl, -⟩ := c.decomp.model
   have htot₁ : ∀ x : G, x ∉ M →
@@ -414,7 +414,7 @@ theorem centralizes_of_conj_le (c : Ctx153 G T Mc M V₁ V₂ t) (e : Res15346Ea
 
 theorem res15346W0_of (c : Ctx153 G T Mc M V₁ V₂ t) (e : Res15346Easy T M V₁ V₂) :
     Res15346W0 T M := by
-  have hV2 : IsPGroup 2 (VZ T M) := B2F.isPGroup_of_isElemAbelian c.hyp.elemAbelian
+  have hV2 : IsPGroup 2 (VZ T M) := G92.isPGroup_two_of_elem c.hyp.elemAbelian
   unfold Res15346W0 E3.wClos
   refine iSup₂_le fun A hA => ?_
   obtain ⟨hAT, g, hAg, hm⟩ := hA

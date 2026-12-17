@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Gam
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4RRepData
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Q
+import Certificates.Kernel.J4Q.Mat
 
 @[expose] public noncomputable section
 
@@ -191,13 +192,13 @@ end RRepNF
 
 theorem nfHyp_gE :
     RRepNF.NFHyp gE z0 where
-  zz := z0_mul_self matFacts
-  zc k hk := Qgens_comm_z0 matFacts hk
-  sq k hk := Qgens_sq matFacts hk
+  zz := z0_mul_self CertificateChecks.KernelJ4Q.matFacts
+  zc k hk := Qgens_comm_z0 CertificateChecks.KernelJ4Q.matFacts hk
+  sq k hk := Qgens_sq CertificateChecks.KernelJ4Q.matFacts hk
   comm i hi j hj :=
     @RRepNF.comm_of_pow J (Subgroup.toGroup J) _ _ _ _
       (by have := ZMod.val_lt (Qform ⟨i, hi⟩ ⟨j, hj⟩); omega)
-      (Qgens_comm matFacts ⟨i, hi⟩ ⟨j, hj⟩)
+      (Qgens_comm CertificateChecks.KernelJ4Q.matFacts ⟨i, hi⟩ ⟨j, hj⟩)
 
 theorem mem_Qgrp_nf
     {p : J} (hp : p ∈ Qgrp) :

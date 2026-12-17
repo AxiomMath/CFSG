@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.Co1WeightProj
 public import CFSG.Sporadic.Schreier.Co1LocalOrbit
+import Certificates.Kernel.SporSch.Co1.Orb
 
 public section
 
@@ -194,10 +195,10 @@ theorem univ_eq_biUnion : (Finset.univ : Finset (Fin 6 → ZMod 3)) =
     (Finset.univ : Finset (Fin 4)).biUnion orbSet := by
   ext f
   simp only [Finset.mem_univ, Finset.mem_biUnion, true_and, true_iff]
-  obtain ⟨k, hk⟩ := tree_check.2.1 f
+  obtain ⟨k, hk⟩ := CertificateChecks.KernelSporSch.Co1Orb.facts.2.1 f
   refine ⟨k, ?_⟩
   simp only [orbSet, List.mem_toFinset, List.mem_map]
-  exact ⟨_, hk, tree_check.2.2.1 f⟩
+  exact ⟨_, hk, CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.1 f⟩
 
 theorem n_eq_orbits :
     n = ∑ k : Fin 4, orbSize k * Module.finrank Kbar (wt ρ (orbRep k)) := by
@@ -255,10 +256,10 @@ theorem finrank_wt_of_mem
   finrank_wt_orbit ρ (by rw [charOrbit_orbRep]; exact hf)
 
 theorem exists_orbSet (f : Fin 6 → ZMod 3) : ∃ k, f ∈ orbSet k := by
-  obtain ⟨k, hk⟩ := tree_check.2.1 f
+  obtain ⟨k, hk⟩ := CertificateChecks.KernelSporSch.Co1Orb.facts.2.1 f
   refine ⟨k, ?_⟩
   simp only [orbSet, List.mem_toFinset, List.mem_map]
-  exact ⟨_, hk, tree_check.2.2.1 f⟩
+  exact ⟨_, hk, CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.1 f⟩
 
 theorem degree_bound
     (hE : ∃ e : E, ρ ⟨e, E_le_A e.2⟩ ≠ 1) :

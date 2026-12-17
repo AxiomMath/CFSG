@@ -9,6 +9,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,7 +56,7 @@ theorem s3a_aut_prod (hnc : ∃ a b : A, a * b ≠ b * a) (α : A × A ≃* A ×
       congr 1
       simp
     exact ⟨congrArg Prod.fst this, congrArg Prod.snd this⟩
-  have hcen : ∀ z : A, (∀ s, z * s = s * z) → z = 1 := fun z hz => eq_one_of_forall_commute hnc hz
+  have hcen : ∀ z : A, (∀ s, z * s = s * z) → z = 1 := fun z hz => struct_center_trivial hnc hz
   obtain ⟨x0, hx0⟩ := s3a_exists_ne_one hnc
   have hker : ∀ a : A, f a = 1 → g a = 1 → a = 1 := by
     intro a h1 h2
@@ -153,14 +154,6 @@ end Generic
 section A5Sec
 
 local notation "A5" => alternatingGroup (Fin 5)
-
-theorem s3a_A5_noncomm : ∃ a b : ↥A5, a * b ≠ b * a := by
-  refine ⟨⟨swap 0 1 * swap 1 2, Equiv.Perm.mem_alternatingGroup.2 (by decide +kernel)⟩,
-    ⟨swap 0 1 * swap 1 3, Equiv.Perm.mem_alternatingGroup.2 (by decide +kernel)⟩, ?_⟩
-  intro h
-  have := congrArg Subtype.val h
-  revert this
-  decide +kernel
 
 theorem s3a_A5_comm_exists : ∀ a : ↥A5, a ≠ 1 → ∃ x : ↥A5, x * a = a * x ∧ x ≠ 1 ∧ x ≠ a := by
   decide +kernel

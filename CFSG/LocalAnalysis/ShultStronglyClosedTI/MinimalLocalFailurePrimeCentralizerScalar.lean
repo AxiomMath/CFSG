@@ -95,7 +95,7 @@ theorem prime_centralizer_scalar_case
   let A : Sylow p X := default
   obtain ⟨-, -, -, -, -, hR⟩ :=
     CFSG.ProperTwoGeneratedCore.local_involution_point_full_cyclic_sylow_fixed_points H Q X z
-      h.local_datum S₂ hzS hzcenter hQH hQnormal (isPGroup_two_of_isElemAbelian hQ) hzQ beta
+      h.local_datum S₂ hzS hzcenter hQH hQnormal (Quasithin.G92.isPGroup_two_of_elem hQ) hzQ beta
       hbeta t ht.1 hswap hXB hXnormal hXcyclic hXm hinv hclass p hp hpm A
   have hyCX : y ∈ B ⊓ Subgroup.centralizer (X : Set G) := by
     refine ⟨hyB, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩

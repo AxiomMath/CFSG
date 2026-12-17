@@ -90,7 +90,7 @@ theorem map_rankOne_eq_rootSU2 (hF : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (
       rootGroup (unitaryInvolution K p f) (unitaryInvolution_involutive hF) 4
         (-Pi.single (1 : Fin (4 / 2)) 1)).map (conjEquiv Q hQ).toMonoidHom =
       rootSU2 K p f (by norm_num : 2 ≤ 4) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hγ : toStd 4 (Pi.single (1 : Fin (4 / 2)) 1) =
       2 • weight 4 (lowIdx (1 : Fin (4 / 2))) := by decide
   have hγ' : toStd 4 (-Pi.single (1 : Fin (4 / 2)) 1) =

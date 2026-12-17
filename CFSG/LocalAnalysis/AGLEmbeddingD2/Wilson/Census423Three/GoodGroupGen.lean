@@ -36,17 +36,6 @@ theorem rad_of_isQuasisimple {S : Type} [Group S] [Finite S] (hq : CFSG.IsQuasis
         (Subgroup.topEquiv (G := S ⧸ Subgroup.center S)).symm.injective
     exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr hsolv a b)
 
-theorem center_quotient_eq_bot {S : Type} [Group S] (hq : CFSG.IsQuasisimple S) :
-    Subgroup.center (S ⧸ Subgroup.center S) = ⊥ := by
-  obtain ⟨-, hsimple, a, b, hab⟩ := hq
-  have := hsimple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (S ⧸ Subgroup.center S)) with
-    h | h
-  · exact h
-  · exfalso
-    have : a ∈ Subgroup.center (S ⧸ Subgroup.center S) := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
-
 theorem noCentral3_of_card {S : Type} [Group S] [Finite S]
     (h : ¬ 3 ∣ Nat.card (Subgroup.center S)) :
     ∀ z : S, (∀ y, z * y = y * z) → z ^ 3 = 1 → z = 1 := by
@@ -200,7 +189,7 @@ theorem GoodGroup.of_central_quotient {S : Type} [Group S] [Finite S]
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective sbar
     refine ⟨s, fun y => ?_⟩
     have h1 := hsbar (QuotientGroup.mk y)
-    rw [center_quotient_eq_bot hq, Subgroup.mem_bot, hmk] at h1
+    rw [EvenSporadicStandard.Induction.fi24out_center_bot hq, Subgroup.mem_bot, hmk] at h1
     rw [← QuotientGroup.eq_one_iff]
     rw [← h1]
     simp

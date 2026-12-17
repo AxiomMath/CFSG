@@ -18,7 +18,7 @@ theorem not_two_dvd_index_of_residual {X : Type} [Group X] [Finite X] {U : Subgr
     (hcore : ∀ j, U ≤ perfectCore (P j)) {Pa : Subgroup X}
     (hPa : IsMaxParabolic2 (⊤ : Subgroup X) Pa) : ¬ 2 ∣ (perfectCore Pa).index := by
   obtain ⟨⟨-, S₁, hS₁, hN⟩, hne, hmax⟩ := hPa
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hU hS₁
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hU hS₁
   set c : X ≃* X := MulAut.conj g with hc
   have hres' := hres.map c
   rw [hg] at hres'
@@ -35,14 +35,6 @@ theorem not_two_dvd_index_of_residual {X : Type} [Group X] [Finite X] {U : Subgr
     rwa [show (S₁.subgroupOf ⊤).index = S₁.index from Subgroup.relIndex_top_right S₁] at h
   rw [← heq, hj]
   exact fun h2 => hS₁i (h2.trans (Subgroup.index_dvd_of_le (hcore' j)))
-
-theorem isSylowTwoOf_top_map {A B : Type} [Group A] [Group B] (e : A ≃* B) {U : Subgroup A}
-    (hU : IsSylowTwoOf U ⊤) : IsSylowTwoOf (U.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hU.2.1.map _, ?_⟩
-  have h := hU.2.2
-  rw [show (U.subgroupOf ⊤).index = U.index from Subgroup.relIndex_top_right U] at h
-  rwa [show ((U.map e.toMonoidHom).subgroupOf ⊤).index = (U.map e.toMonoidHom).index from
-    Subgroup.relIndex_top_right _, Subgroup.index_map_of_bijective e.bijective]
 
 end G2Core
 
@@ -63,11 +55,11 @@ theorem factG2CoreOddIndex_holds :
       perfectCore
         ((parabolicSubgroup Tag.G2 K {g2Index j}).subgroupOf (adjointGroup Tag.G2 K)) := by
     intro j
-    rw [Rank2.perfectCore_subgroupOf (parabolicSubgroup_le_adjointGroup _ _ _)]
+    rw [H13.L3312.perfectCore_subgroupOf (parabolicSubgroup_le_adjointGroup _ _ _)]
     intro x hx
     exact Subgroup.mem_subgroupOf.2
       (G2Core.posUnipotent_le_perfectCore hK4 _ (Subgroup.mem_subgroupOf.1 hx))
-  refine G2Core.not_two_dvd_index_of_residual (G2Core.isSylowTwoOf_top_map e.symm hU₀)
+  refine G2Core.not_two_dvd_index_of_residual (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e.symm hU₀)
     ((G2_residualOvergroupsAt (K := K)).map e.symm) (fun j => ?_) hP
   rw [← CFSG.Quasithin.map_perfectCore]
   exact Subgroup.map_mono (hcore j)

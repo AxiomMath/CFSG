@@ -25,7 +25,7 @@ theorem spOppStatement_of_models : ∀ (K : Type) [Group K] [Finite K] (A : Subg
       x * y = y * x) → spForm a (SpExtras.mat n (GaloisField 2 f) g' *ᵥ a) ≠ 0 := by
     intro g' h h0
     apply h
-    rw [conjSub_map]
+    rw [CaseH.conjSub_map]
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     have := (hT.commuting (hT.conjSub g') h0) x hx y hy
     rw [← map_mul, ← map_mul, this.eq]
@@ -36,11 +36,11 @@ theorem spOppStatement_of_models : ∀ (K : Type) [Group K] [Finite K] (A : Subg
     have ht1 : t ≠ 1 := fun h => hx1 (by rw [h, map_one])
     obtain ⟨t', ht', hord⟩ := hB n (GaloisField 2 f) a _ T _ hT (hT.conjSub g') h0 t ht ht1
     refine ⟨Φ t', ?_, ?_⟩
-    · rw [conjSub_map]; exact Subgroup.mem_map_of_mem Φ ht'
+    · rw [CaseH.conjSub_map]; exact Subgroup.mem_map_of_mem Φ ht'
     · rw [← map_mul, orderOf_injective Φ hΦ.1, hord]
   · obtain ⟨g', rfl⟩ := hΦ.2 g
     have h0 := hnc g' hg
-    rw [conjSub_map, ← Subgroup.map_normalizer_eq_of_bijective T hΦ,
+    rw [CaseH.conjSub_map, ← Subgroup.map_normalizer_eq_of_bijective T hΦ,
       ← Subgroup.map_inf_eq _ _ Φ hΦ.1,
       hM n (GaloisField 2 f) a _ _ _ hT (hT.conjSub g') h0, Subgroup.map_bot]
 

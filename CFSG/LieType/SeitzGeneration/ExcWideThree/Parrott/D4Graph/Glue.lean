@@ -122,8 +122,4 @@ theorem d4ThreeGraphPlanesEven_of (hA : D4GraphA2PairGen)
   have hβ3 : β ^ 3 = 1 := CFSG.elemPow_eq_one_of_isElementaryAbelian β hβE
   exact pairGenAt_of_type hK3 hK4 hA (hC K hK2 β hβ3 (hG β hβE hβout))
 
-theorem d4ThreeGraphPlanesEven_of_open (hA : D4GraphA2PairGen) (h2 : D4GraphPlanesTwo) :
-    D4ThreeGraphPlanesEven :=
-  d4ThreeGraphPlanesEven_of hA h2
-
 end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph

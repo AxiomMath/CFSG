@@ -62,3 +62,34 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.M24
 end CFSG.KS.SporSch.VOrb
 
 end
+
+namespace CFSG.KS.SporSch.VOrb.GenL
+
+public theorem perm_dist {S T : Nat → Nat} {n : Nat}
+    (hP : ∀ k < n, msK S k < n ∧ invK S k < n ∧ invK S (msK S k) = k ∧ msK S (invK S k) = k ∧
+      (k + 1 < n → ptK T (msK S k) < ptK T (msK S (k + 1)))) :
+    ∀ a < n, ∀ b < n, ptK T a = ptK T b → a = b := by
+  have hinc : ∀ j, j < n → ∀ i, i < j → ptK T (msK S i) < ptK T (msK S j) := by
+    intro j
+    induction j with
+    | zero => intro _ i hi; omega
+    | succ j ih =>
+      intro hj i hij
+      have h5 := (hP j (by omega)).2.2.2.2 hj
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hij) with h | h
+      · exact Nat.lt_trans (ih (by omega) i h) h5
+      · subst h
+        exact h5
+  intro a ha b hb hab
+  obtain ⟨-, hra, -, hma, -⟩ := hP a ha
+  obtain ⟨-, hrb, -, hmb, -⟩ := hP b hb
+  rcases Nat.lt_trichotomy (invK S a) (invK S b) with h | h | h
+  · have := hinc _ hrb _ h
+    rw [hma, hmb] at this
+    omega
+  · rw [← hma, ← hmb, h]
+  · have := hinc _ hra _ h
+    rw [hma, hmb] at this
+    omega
+
+end CFSG.KS.SporSch.VOrb.GenL

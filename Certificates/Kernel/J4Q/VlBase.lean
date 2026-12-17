@@ -9,6 +9,7 @@ public import Certificates.Kernel.J4Q.D4K
 public import Certificates.Kernel.J4Q.VlK
 public import CFSG.Certificates.Kernel.J4Q.RepVlTree
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem vlTables_eq : vlTables = (List.range 75).map fun j => iTS (getN 0 VLI j)
 
 theorem vli_chk : allR 75 (fun j => Nat.blt (getN 0 VLI j) 43264) = true := by quickRfl
 
-theorem vli_lt {j : Nat} (hj : j < 75) : getN 0 VLI j < 43264 := lt_of_blt (allR_spec vli_chk j hj)
+theorem vli_lt {j : Nat} (hj : j < 75) : getN 0 VLI j < 43264 := CFSG.lt_of_blt (allR_spec vli_chk j hj)
 
 @[expose] noncomputable def vlJK (j : Nat) : Bool :=
   (fun w => andB (andB (w.all fun l => letters.contains l) (wordT w == iTS (getN 0 VLI j)))

@@ -23,7 +23,7 @@ theorem entrywise_baseChangeGL_fixSubfield
     (y : ModGL τ (fixSubfield σ)) :
     Units.map (entrywiseHom σ.toRingHom) (baseChangeGL (fixSubfield σ).subtype y) =
       baseChangeGL (fixSubfield σ).subtype y := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
     show σ.toRingHom.comp (fixSubfield σ).subtype = (fixSubfield σ).subtype from
       RingHom.ext fun c => c.2]
 
@@ -162,23 +162,6 @@ section Torus
 
 variable {τ : Tag} {R : Type} [Field R]
 
-theorem conj_rootDiagUnit_mem_rootSpan
-    (a : Fin τ.rank → Rˣ) {S : Set (Fin τ.rank → ℤ)}
-    (hS : ∀ α ∈ S, IsRoot τ α) {g : ModGL τ R} (hg : g ∈ rootSpan τ R S) :
-    rootDiagUnit τ a * g * (rootDiagUnit τ a)⁻¹ ∈ rootSpan τ R S := by
-  have hle : rootSpan τ R S ≤
-      (rootSpan τ R S).comap (MulAut.conj (rootDiagUnit τ a)).toMonoidHom := by
-    refine iSup₂_le fun α hα => (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨c, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have h : rootDiagUnit τ a * pinnedX τ R α c * (rootDiagUnit τ a)⁻¹ =
-        pinnedX τ R α ((rootChar a α : R) * c) := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact Units.ext (rootDiag_mul_pinnedX a (hS α hα) c)
-    rw [h]
-    exact pinnedX_mem_rootSpan hα _
-  exact hle hg
-
 end Torus
 
 section TorusE6
@@ -190,7 +173,7 @@ theorem baseChangeGL_rootDiagUnit_mul_diagramMap :
         (rootDiagUnit TwistTag.E6.tag c * diagramMap TwistTag.E6 (fixSubfield σ)) =
       rootDiagUnit TwistTag.E6.tag (fun i => Units.map (fixSubfield σ).subtype.toMonoidHom (c i)) *
         diagramMap TwistTag.E6 K := by
-  rw [map_mul, baseChangeGL_rootDiagUnit, baseChangeGL_diagramMap]
+  rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, baseChangeGL_diagramMap]
 
 theorem conj_mem_rationalRootGroup
     {h : ModGL TwistTag.E6.tag K}
@@ -224,7 +207,7 @@ theorem conj_mem_rationalRootGroup
       Subtype.ext (Units.inv_mul _)⟩
   have haK : rootDiagUnit TwistTag.E6.tag a = CFSG.LieType.Chevalley.baseChangeGL
       (fixSubfield σ).subtype (rootDiagUnit TwistTag.E6.tag aK) := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
   have haKρ : (fun i => aK (TwistTag.E6.perm.symm i)) = aK := by
     funext i
@@ -353,7 +336,7 @@ theorem pComponent_eq_of_quasisimple_normal {G : Type*} [Group G] [Finite G] (p 
   have hLsub : (L.subgroupOf N).IsSubnormal := hLN'.choose_spec.2.1
   have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hLN'
   have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect hLN'
-  rcases quasisimple_subnormal_subgroups hNq hLsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hNq hLsub with h | h
   · have hLeq : L = N := by
       refine le_antisymm hLN fun g hg => ?_
       have hmem : (⟨g, hg⟩ : N) ∈ L.subgroupOf N := by

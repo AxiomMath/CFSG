@@ -259,7 +259,7 @@ theorem κR_mul (h0 : autJ2VtxC0 () = true) (h4 : autJ2VtxC4 () = true) (x y : Q
   have h4' := h4
   simp only [autJ2VtxC4, Bool.and_eq_true] at h4'
   have hhom : autJ2VtxC4Hom () = true := h4'.1
-  exact (tblEq_iff_eq (rep_κRT h0 (x * y))
+  exact (KS.Tbl.tblEq_iff_eq (rep_κRT h0 (x * y))
     (Rep.compT (rep_κRT h0 x) (rep_κRT h0 y))).1 (autJ2VtxC4Hom_spec hhom x y)
 
 theorem κR_inv (h0 : autJ2VtxC0 () = true) (h4 : autJ2VtxC4 () = true) (y : Q1M) :
@@ -290,7 +290,7 @@ theorem κR_injective (h0 : autJ2VtxC0 () = true) (h4 : autJ2VtxC4 () = true) :
   have hκ : κR (x * y⁻¹) = 1 := by
     rw [κR_mul h0 h4, hxy, κR_inv h0 h4, mul_inv_cancel]
   have htrue : tblEq 315 (κRT (x * y⁻¹)) (idT 315) = true :=
-    (tblEq_iff_eq (rep_κRT h0 _) (Rep.idT (by norm_num))).2 hκ
+    (KS.Tbl.tblEq_iff_eq (rep_κRT h0 _) (Rep.idT (by norm_num))).2 hκ
   rw [htrue] at htab
   exact Bool.noConfusion htab
 
@@ -309,7 +309,7 @@ theorem κR_conj_gen (h0 : autJ2VtxC0 () = true) {c : Table}
   have hL : Rep 315 (conjT 315 c (invT 315 c) (κRT g)) (cR * κR g * cR⁻¹) :=
     rep_conjT hc hci (rep_κRT h0 g)
   have hR : Rep 315 (κRT (α g)) (κR (α g)) := rep_κRT h0 (α g)
-  exact (tblEq_iff_eq hL hR).1 (conjGenOK_spec hall hg)
+  exact (KS.Tbl.tblEq_iff_eq hL hR).1 (conjGenOK_spec hall hg)
 
 theorem κR_conj (h0 : autJ2VtxC0 () = true) (h4 : autJ2VtxC4 () = true) {c : Table}
     {cR : Equiv.Perm (Fin 315)} {α : MulAut Q1M}

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF06
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF04y
 public import CFSG.ClassicalInvolution.Asc77.AscS24BCyc1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -135,7 +136,7 @@ theorem exists_T3 : ∃ T₃ : Subgroup G, IsSylow2In T₃ C.D.F.ρ₃.K ∧ C.D
     sup_le hDH (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hx₃H))
   have hNN : H₁ ⊔ Q ≤ Subgroup.normalizer (H₁ : Set G) := sup_le Subgroup.le_normalizer hQN
   obtain ⟨V, hV, hQV⟩ := IsSylow2In.exists_ge hQ2 (le_sup_right : Q ≤ H₁ ⊔ Q)
-  have hVH : IsSylow2In (V ⊓ H₁) H₁ := isSylow2In_inf_of_le_normalizer hV le_sup_left hNN
+  have hVH : IsSylow2In (V ⊓ H₁) H₁ := AschTight.Sec7.isSylow2In_inf_of_normal hV le_sup_left hNN
   have hR₃H : IsSylow2In C.D.F.ρ₃.R H₁ :=
     ⟨le_inf C.D.F.ρ₃.hRK.1 C.D.F.ρ₃.hR.2, C.D.F.ρ₃.hRK.2.1,
       fun T hTH hT2 hRT => C.D.F.ρ₃.hRK.2.2 T (hTH.trans inf_le_left) hT2 hRT⟩

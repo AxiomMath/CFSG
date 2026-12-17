@@ -21,7 +21,7 @@ theorem l3bf_core_layer {Y P : Type*} [Group Y] [Finite Y] [Group P]
         GLAPLayer 3 (LocalBalance.Lemma53Ns.fixSub α) = L := by
   have hZ : ∀ z ∈ Subgroup.center Y, ∃ n : ℕ, z ^ 3 ^ n = 1 := by
     intro z hz
-    obtain ⟨n, hn⟩ := isPGroup_center Nat.prime_three hcore ⟨z, hz⟩
+    obtain ⟨n, hn⟩ := LocalBalance.Lemma55Ns.t4_isPGroup_center Nat.prime_three hcore ⟨z, hz⟩
     exact ⟨n, congrArg Subtype.val hn⟩
   have := h.simple
   obtain ⟨h1, L, h2, h3, h4, h5, h6⟩ := l3bf_central_fixed
@@ -75,7 +75,7 @@ theorem l3bf_core_of_descent {Y P : Type*} [Group Y] [Finite Y] [Group P]
     GLAPPrimeCore 3 ↥(LocalBalance.Lemma53Ns.fixSub α) = ⊥ := by
   have hZ : ∀ z ∈ Subgroup.center Y, ∃ n : ℕ, z ^ 3 ^ n = 1 := by
     intro z hz
-    obtain ⟨n, hn⟩ := isPGroup_center Nat.prime_three hcore ⟨z, hz⟩
+    obtain ⟨n, hn⟩ := LocalBalance.Lemma55Ns.t4_isPGroup_center Nat.prime_three hcore ⟨z, hz⟩
     exact ⟨n, congrArg Subtype.val hn⟩
   refine l3bf_core_of_fixed_core (π := (e : _ →* P).comp (QuotientGroup.mk' (Subgroup.center Y)))
     (by

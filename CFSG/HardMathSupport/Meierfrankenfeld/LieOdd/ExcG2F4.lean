@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcF4Odd
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.G2Three
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.G2Arith
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcE
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem noIrrFFOffender_lie_G2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid)
   have hcard : q.card = q.p ^ q.exponent := PrimePower.card_def q
   have h5 : 5 ≤ q.card := by
     rw [hcard]
-    exact five_le_of_odd_prime_pow q.prime_p hp2 q.exponent_pos (by rw [← hcard]; exact h3)
+    exact five_le_pow_of_ne_three q.prime_p hp2 q.exponent_pos (by rw [← hcard]; exact h3)
   obtain ⟨hcen, K, _, _, hK, ⟨θ⟩⟩ :=
     exists_adjoint_model_of_lie_G2 hq.1 (FFToolkit.odd_card_center_of_isIrrOn hW hirr) hv hp2 h5 e
   have : Fintype K := Fintype.ofFinite K

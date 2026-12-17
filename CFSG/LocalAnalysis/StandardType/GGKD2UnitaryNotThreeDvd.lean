@@ -12,10 +12,15 @@ import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 import CFSG.Goldschmidt.StatementsG2
 import CFSG.Goldschmidt.StatementsG3
 import CFSG.Goldschmidt.Steps.G37Core
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.Walter.Bender1970.S3.OStar
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -160,7 +165,7 @@ theorem splitLiftUnitaryNotThreeDvd_holds :
     obtain ⟨eQ⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hJperf f hf hkerf
     have hJlabel0 : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel)
         (J.map ψ' ⧸ Subgroup.center (J.map ψ')) :=
-      ggHasLabel_of_mulEquiv eQ hJlabel
+      ggTP_hasLabel_of_mulEquiv eQ hJlabel
     have hsimple : IsSimpleGroup (J.map ψ' ⧸ Subgroup.center (J.map ψ')) := hJ'.2.2.2
     rcases TCJ.tcjUni_component_psu_fixed
       CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.uniScalar_holds

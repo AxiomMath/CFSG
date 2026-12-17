@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.HSp4Pair
 public import CFSG.Quasithin.Background.HConj
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Even
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,19 +26,6 @@ local notation "ι₀" => (Sum.inl 0 : Fin 2 ⊕ Fin 2)
 local notation "ι₁" => (Sum.inl 1 : Fin 2 ⊕ Fin 2)
 local notation "ι₂" => (Sum.inr 0 : Fin 2 ⊕ Fin 2)
 local notation "ι₃" => (Sum.inr 1 : Fin 2 ⊕ Fin 2)
-
-theorem card_fix_conj {V : Type*} [Group V] (x a : MulAut V) :
-    Nat.card {v : V // (x * a * x⁻¹) v = v} = Nat.card {v : V // a v = v} := by
-  refine Nat.card_congr
-    { toFun := fun v => ⟨x⁻¹ v.1, ?_⟩
-      invFun := fun v => ⟨x v.1, ?_⟩
-      left_inv := fun v => Subtype.ext (MulAut.apply_inv_self V x v.1)
-      right_inv := fun v => Subtype.ext (MulAut.inv_apply_self V x v.1) }
-  · have h : x (a (x⁻¹ v.1)) = v.1 := v.2
-    calc a (x⁻¹ v.1) = x⁻¹ (x (a (x⁻¹ v.1))) := (MulAut.inv_apply_self V x _).symm
-      _ = x⁻¹ v.1 := by rw [h]
-  · show x (a (x⁻¹ (x v.1))) = x v.1
-    rw [MulAut.inv_apply_self, v.2]
 
 theorem card_lt_of_imp {α : Type*} [Finite α] {P Q : α → Prop} (hPQ : ∀ a, P a → Q a) {a₀ : α}
     (hQ : Q a₀) (hP : ¬ P a₀) : Nat.card {a // P a} < Nat.card {a // Q a} := by
@@ -171,10 +159,10 @@ theorem exists_conjHom_eq (g : ↥(natNorm (StatedSp 2 K))) :
     set l := upSp (sym2_transpose (1 : K) 0 0) with hl
     have h1 := natAut_conjHom (StatedSp 2 K) g l
     rw [h l, natAut_conjSp, natAut_fieldSp] at h1
-    have c1 := card_fix_conj (g : MulAut (StdMod (Fin 2 ⊕ Fin 2) K)) (natAut (StatedSp 2 K) l)
-    have c2 := card_fix_conj (matAut (A : GL (Fin 2 ⊕ Fin 2) K))
+    have c1 := card_fixed_conj (g : MulAut (StdMod (Fin 2 ⊕ Fin 2) K)) (natAut (StatedSp 2 K) l)
+    have c2 := card_fixed_conj (matAut (A : GL (Fin 2 ⊕ Fin 2) K))
       (fieldMap σ * natAut (StatedSp 2 K) (tauSp l) * (fieldMap σ)⁻¹)
-    have c3 := card_fix_conj (fieldMap (ι := Fin 2 ⊕ Fin 2) σ) (natAut (StatedSp 2 K) (tauSp l))
+    have c3 := card_fixed_conj (fieldMap (ι := Fin 2 ⊕ Fin 2) σ) (natAut (StatedSp 2 K) (tauSp l))
     rw [h1] at c2
     have := card_fix_tau_lt (K := K)
     rw [← hl] at this

@@ -84,13 +84,8 @@ theorem image_involution_facts3 {N : Subgroup G} {w : G}
     apply Subtype.ext
     have hnN : (n : G) ∈ N := Subgroup.mem_subgroupOf.mp hn
     have := Subgroup.mem_centralizer_singleton_iff.mp
-      (CFSG.ClassicalInvolution.isSubnormal_le hw.subnormal hnN)
+      (Open.IsSubnormal.le hw.subnormal hnN)
     exact this.symm
-
-theorem mul_self_eq_one_of_isClassicalMember3 {N : Subgroup G} {w : G}
-    (hw : IsClassicalMember3 N w) : w * w = 1 := by
-  have h2 : w ^ 2 = 1 := by rw [← hw.orderOf_eq_two]; exact pow_orderOf_eq_one w
-  simpa [pow_two] using h2
 
 end Members
 

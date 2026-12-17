@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.RepresentationTheory.Irreducible
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 namespace CFSG
 end CFSG
@@ -166,3 +167,51 @@ OrderIso.isAtomistic_of_isAtomistic subrepresentationSubmoduleOrderIso.symm infe
 end IsAtomic
 
 end Subrepresentation
+
+section
+
+end
+
+section
+
+end
+
+section
+
+set_option backward.isDefEq.respectTransparency false in
+public theorem CFSG.finiteDimensional_of_irreducible_finite_group
+    {G : Type*} [Group G] [Finite G] {F : Type*} [Field F] {V : Type*}
+    [AddCommGroup V] [Module F V] (ρ : Representation F G V)
+    (hirr : Representation.IsIrreducible ρ) :
+    FiniteDimensional F V := by
+  let hSimple : IsSimpleModule (MonoidAlgebra F G) ρ.asModule :=
+    (Representation.irreducible_iff_isSimpleModule_asModule ρ).mp hirr
+  let hNontrivialV : Nontrivial V :=
+    Subrepresentation.irreducible_module_nontrivial (ρ := ρ) (inst := hirr)
+  let hNontrivialM : Nontrivial ρ.asModule :=
+    @Function.Injective.nontrivial _ _ hNontrivialV ρ.asModuleEquiv.symm
+      (LinearEquiv.injective ρ.asModuleEquiv.symm)
+  let hFiniteAM : Module.Finite (MonoidAlgebra F G) ρ.asModule := by
+    obtain ⟨v, hv⟩ := exists_ne (0 : ρ.asModule)
+    exact @Module.Finite.of_surjective
+      (MonoidAlgebra F G) (MonoidAlgebra F G) _ _ _ (MonoidAlgebra F G) ρ.asModule _ _ _ _ _
+      (LinearMap.toSpanSingleton (MonoidAlgebra F G) ρ.asModule v)
+      ((isSimpleModule_iff_toSpanSingleton_surjective.mp hSimple).2 v hv)
+  let hFiniteFM : Module.Finite F ρ.asModule :=
+    @Module.Finite.trans F (MonoidAlgebra F G) ρ.asModule
+      _ _ _ _ _ _ _ _ hFiniteAM
+  exact @Module.Finite.equiv F ρ.asModule V _ _ _ _ _ hFiniteFM
+    (ρ.asModuleEquiv : ρ.asModule ≃ₗ[F] V)
+
+end
+
+namespace CFSG.KD.CoreD2K
+open scoped Pointwise
+
+public theorem card_sup_le_of_le_normalizer {X : Type*} [Group X] {H K : Subgroup X}
+    (h : H ≤ Subgroup.normalizer (K : Set X)) : Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
+  have e := Subgroup.coe_mul_of_left_le_normalizer_right H K h
+  calc Nat.card ↥(H ⊔ K) = Nat.card ((H : Set X) * (K : Set X)) := by rw [← e]; rfl
+    _ ≤ _ := Set.natCard_mul_le
+
+end CFSG.KD.CoreD2K

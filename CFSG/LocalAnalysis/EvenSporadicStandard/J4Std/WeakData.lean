@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Rank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Central
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.YInterface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -16,9 +19,6 @@ section Aux
 
 variable (hS : Setting L z) (hD : LocalData L U T0) (hY : YStruct L U z Y)
 include hS hD hY
-
-omit [Finite G] hY in
-theorem z_mem_W : z ∈ Csub U z := V_le_Csub hS hD z_mem_V
 
 omit [Finite G] in
 theorem cent_Y_aux {y : G} (hy : y ∈ Y) (hc : y * z = z * y) : y ∈ U := by
@@ -52,7 +52,7 @@ theorem card_W_eq_two_mul (hW : Nat.card (Csub U z) = 2 ^ 23) : Nat.card Y = 2 ^
       · exact Or.inr ⟨z * w, h, by show z * (z * w) = w; rw [← mul_assoc, hS.z_mul_self, one_mul]⟩
     · rintro (h | ⟨y, hy, rfl⟩)
       · exact hY.le_W h
-      · exact mul_mem (z_mem_W hS hD) (hY.le_W hy)
+      · exact mul_mem (MFusion.z_mem_Csub hS hD) (hY.le_W hy)
   have h1 : Nat.card (Csub U z) = (Csub U z : Set G).ncard := Nat.card_coe_set_eq _
   have h2 : Nat.card Y = (Y : Set G).ncard := Nat.card_coe_set_eq _
   have h3 : ((fun y => z * y) '' (Y : Set G)).ncard = (Y : Set G).ncard :=
@@ -168,7 +168,7 @@ theorem noconj_Y_aux (hR : RankData L U z) (hYsq : ∀ y ∈ Y, y * y = 1)
       calc b * b' = g⁻¹ * (g * b * g⁻¹ * (g * b' * g⁻¹)) * g := by group
         _ = g⁻¹ * (g * b' * g⁻¹ * (g * b * g⁻¹)) * g := by rw [this]
         _ = b' * b := by group
-  rw [card_conjSub, hcard] at hB
+  rw [MFusion.card_conjSub, hcard] at hB
   norm_num at hB
 
 theorem unique_Y_aux (hYsq : ∀ y ∈ Y, y * y = 1) (hW : Nat.card (Csub U z) = 2 ^ 23) :
@@ -179,7 +179,7 @@ theorem unique_Y_aux (hYsq : ∀ y ∈ Y, y * y = 1) (hW : Nat.card (Csub U z) =
   have hYcard := card_W_eq_two_mul hS hD hY hW
   have hAY : A ≤ Y := by
     by_contra hnle
-    obtain ⟨a, haA, haY⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨a, haA, haY⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have haz : ∃ u ∈ U, a = z * u :=
       involution_mem_zU hS hD hY (hAW haA) haY (hA2 a haA) hYsq
     obtain ⟨u, hu, hau⟩ := haz
@@ -210,7 +210,7 @@ theorem unique_Y_aux (hYsq : ∀ y ∈ Y, y * y = 1) (hW : Nat.card (Csub U z) =
         have h3 := mul_mem (inv_mem h1) h2
         have e : (z * a)⁻¹ * (z * x) = a⁻¹ * x := by group
         rwa [e] at h3
-    have h1 := card_le_two_mul_of_split hsplit
+    have h1 := ClassicalInvolution.Q3.TC.Thin.card_le_two_mul_of_mem_or hsplit
     have h2 : Nat.card (A ⊓ Y : Subgroup G) ≤ Nat.card U := Subgroup.card_le_of_le hinfU
     rw [hD.card_U] at h2
     rw [hAcard] at h1
@@ -227,13 +227,13 @@ theorem sylow_W_aux (hYsq : ∀ y ∈ Y, y * y = 1)
   have hWC : Csub U z ≤ centralizer (U : Set G) := fun c hc =>
     mem_centralizer_iff.2 fun u hu => ((mem_Csub.1 hc).2 u hu).symm
   have hW2 : IsPGroup 2 (Csub U z) := IsPGroup.of_card (n := 23) hW
-  have hzW : z ∈ Csub U z := z_mem_W hS hD
+  have hzW : z ∈ Csub U z := MFusion.z_mem_Csub hS hD
   have hmax : ∀ Q : Subgroup G, Q ≤ centralizer (U : Set G) → IsPGroup 2 Q → Csub U z ≤ Q →
       Q = Csub U z := by
     intro Q hQC hQ hWQ
     by_contra hne
     have hlt : Csub U z < Q := lt_of_le_of_ne hWQ (Ne.symm hne)
-    obtain ⟨x, hxQ, hxW, hxN⟩ := exists_mem_normalizer_of_lt hQ hlt
+    obtain ⟨x, hxQ, hxW, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hQ hlt
     have key : ∀ x' ∈ Q, x' ∈ normalizer (Csub U z : Set G) → ∀ v ∈ Vsub U z,
         x' * v * x'⁻¹ ∈ Vsub U z := by
       intro x' hx'Q hx'N v hv
@@ -259,11 +259,11 @@ theorem sylow_W_aux (hYsq : ∀ y ∈ Y, y * y = 1)
       rwa [e] at this
     exact hxW (mem_Csub.2 ⟨hxN', fun u hu => (mem_centralizer_iff.1 (hQC hxQ) u hu).symm⟩)
   have hsyl : IsSylowOf 2 (Csub U z) (centralizer (U : Set G)) := by
-    obtain ⟨S, hS', hWS⟩ := exists_isSylowOf_ge_of_le hWC hW2
+    obtain ⟨S, hS', hWS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hWC hW2
     have := hmax S hS'.le hS'.isPGroup hWS
     rw [← this]; exact hS'
   intro P hPC hP
-  obtain ⟨k, hk, hkP⟩ := exists_conj_le_of_isSylowOf hsyl hPC hP
+  obtain ⟨k, hk, hkP⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hsyl hPC hP
   refine ⟨k, hk, fun a ha => ?_⟩
   rw [mem_conjSub]
   exact hkP a ha

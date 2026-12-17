@@ -146,7 +146,7 @@ theorem Frame4.false_of_card_Gz_5 (F : Frame4 G z) (h5 : F.Gz.ncard = 5)
     simpa using this
   have hconj' : ∀ g ∈ F.Gz, y⁻¹ * g * y ∈ F.Gz := fun g hg => F.conj_mem_Gz_J hg hyN
   have hyC : y ∈ Subgroup.normalizer (C : Set G) := by
-    rw [Gen.mem_normalizer_iff_cj]
+    rw [RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj]
     show C.map (MulAut.conj y).toMonoidHom = C
     rw [hC, MonoidHom.map_closure]
     congr 1

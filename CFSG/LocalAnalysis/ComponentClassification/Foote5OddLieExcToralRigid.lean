@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcToral
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcFieldPart
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -124,7 +127,7 @@ theorem exists_rootDiagUnit_of_mem_toral
         (maskChar (signTupleBits c)) ⟦⟨β, hβχ⟩⟧).subgroupOf (adjointGroup τ K))
         (oddFixed i₀) := by
       refine ⟨(le_oddClosure_of_perfect le_rfl hEq.1.commutator_eq_top).trans
-        (closure_mono ?_), ?_, gw_isQuasisimple_of_isQuasisimple hEq⟩
+        (closure_mono ?_), ?_, Quasithin.SBc3.gwQuasisimple hEq⟩
       · rintro g ⟨hgE, hgo⟩
         exact ⟨hfixX' g (hSX (hΨS hgE)), hgo⟩
       · refine isSubnormal_subgroupOf_of_conj
@@ -136,7 +139,7 @@ theorem exists_rootDiagUnit_of_mem_toral
       (pinnedX_mem_rootSpan (S := {α | ∃ h : α ∈ kernelRoots (maskChar (signTupleBits c)),
         (⟦⟨α, h⟩⟧ : KernelComponent (maskChar (signTupleBits c))) = ⟦⟨β, hβχ⟩⟧})
         ⟨hβχ, rfl⟩ t)
-  obtain ⟨g, a, φ, hgaφ⟩ := hNF r (odd_orderOf_of_mem hRodd hr)
+  obtain ⟨g, a, φ, hgaφ⟩ := hNF r (ABGTheoremB.odd_orderOf_of_mem hRodd hr)
   obtain ⟨x, hx⟩ : ∃ x : ModGL τ K, x = (g : ModGL τ K) * rootDiagUnit τ a := ⟨_, rfl⟩
   have hr' : ∀ h : adjointGroup τ K, (r h : ModGL τ K) =
       x * Units.map (entrywiseHom φ.toRingHom) (h : ModGL τ K) * x⁻¹ := fun h => by

@@ -53,7 +53,7 @@ theorem Op_le_Ep {r s : ℕ} (hr : r.Prime) (hs : s.Prime) (hrs : r ≠ s) (M : 
   have hKn : K.Normal := ⟨fun x hx g => by
     rw [hK, Subgroup.mem_subgroupOf] at hx ⊢
     have hgM : ((g : ↥(Fm M)) : G) ∈ M := Fm_le M g.2
-    have := (mem_normalizer_iff.mp (le_normalizer_Op r M hgM) (x : G)).mp hx
+    have := (mem_normalizer_iff.mp (Thm2.le_normalizer_Op' r M hgM) (x : G)).mp hx
     simpa using this⟩
   have hcop : Nat.Coprime s (Nat.card ↥K) := by
     have h1 : Nat.card ↥K = Nat.card ↥(Op r M) := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOF).toEquiv

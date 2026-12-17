@@ -494,7 +494,7 @@ theorem exists_threeLocal_of_centralizer
   obtain ⟨Θ, hΘalt, hΘstab, hΘL⟩ := D.exists_theta D.tau D.tau_conj D.tau_mul_tau D.tau_zero
     (D.sign_tau hout) huNL
     (fun y => mem_sup_zpowers_iff huL hS.u_sq) (fun y => mem_sup_zpowers_iff hS.u_norm_K hS.u_sq)
-  have hgtY : g * t * g⁻¹ ∈ L ⊔ zpowers u := mem_sup_left hgtL
+  have hgtY : g * t * g⁻¹ ∈ L ⊔ zpowers u := Subgroup.mem_sup_left hgtL
   refine ⟨Θ, ⟨⟨hKL, huL, huNL, hLt, hC', hZ, ?_⟩, hΘalt, hΘstab, ⟨hgtY, ?_⟩⟩⟩
   · intro w hw
     have e1 : w * u * t * (w * u)⁻¹ = t := by

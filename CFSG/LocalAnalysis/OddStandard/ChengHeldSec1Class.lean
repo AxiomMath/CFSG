@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec1Weak
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec1Quot
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -92,7 +93,7 @@ theorem no_fuse_pi {a : G} (ha : a ∈ A) : cj K.c.pi a ≠ d.q * K.c.pi := by
         QuotientGroup.mk_one]
     · intro h1
       exact K.not_mem_center _ K.pi_sq K.pi_ne_one hπq ((QuotientGroup.eq_one_iff p).mp h1)
-  have hcc := CFSG.Sporadic.HN.Local.card_conj_mul_card_centralizer
+  have hcc := card_isConj_mul_card_centralizer
     (QuotientGroup.mk p : ↥A ⧸ center ↥A)
   rw [K.invol_card _ hord, K.h.card_quotient] at hcc
   have hCp : IsPGroup 2 (centralizer {(QuotientGroup.mk p : ↥A ⧸ center ↥A)}) :=

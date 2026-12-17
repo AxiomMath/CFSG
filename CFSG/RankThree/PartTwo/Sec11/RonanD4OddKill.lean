@@ -46,7 +46,7 @@ theorem not_hasType424_of_quasisimple {Γ : Type} [Group Γ] [Finite Γ] (N : Su
     have hxb1 : xb ≠ 1 := by
       intro h1
       rw [hxb, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1)
+      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
         (Subtype.ext (by simpa using hx3))
       exact hx1 (congrArg Subtype.val h2)
     have hxb3 : xb ^ 3 = 1 := by
@@ -88,7 +88,7 @@ theorem not_hasType424_of_quasisimple {Γ : Type} [Group Γ] [Finite Γ] (N : Su
       intro h1
       apply hyx
       rw [hyb, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1)
+      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
         (Subtype.ext (by simpa using hy3))
       have h3 : y = 1 := congrArg Subtype.val h2
       rw [h3]

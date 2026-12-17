@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.SteinbergCCCComponentSubnormalSolvable
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem isQuasisimple_of_le_mulAut_plane
     [Group W] [Finite W] (hcomm : ∀ a b : W, a * b = b * a) (hpow : ∀ a : W, a ^ p = 1)
     (hcard : Nat.card W = p ^ 2) (J : Subgroup (MulAut W)) [Group.IsPerfect J] (hJ : J ≠ ⊥) :
     CFSG.IsQuasisimple J := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hcard
   set φ := CFSG.SectionRank.Ccomm.elemAutEquivGL e
   have : Group.IsPerfect (J.map φ.toMonoidHom) := Group.IsPerfect.map _
   have hne : J.map φ.toMonoidHom ≠ ⊥ := fun h =>
@@ -40,7 +41,7 @@ variable {H : Type*} [Group H] [Finite H]
 theorem isSolvable_inf_ker_of_mem_cComp {G' : Type*} [Group G'] {L : Subgroup H} [L.Normal]
     (hL : L ∈ cComp L) (ψ : H →* G') (hψ : L.map ψ ≠ ⊥) : Group.IsSolvable ↥(L ⊓ ψ.ker) := by
   have hLC : CFSG.IsCComponent L := mem_cComp_top_iff_isCComponent.mp
-    (cComp_mem_of_subnormal (A3.subnormal_top_iff.mpr (inferInstance : L.Normal).isSubnormal) hL)
+    (cComp_mem_of_subnormal (Open.IsSubnormal.top_iff.mpr (inferInstance : L.Normal).isSubnormal) hL)
   have hlt : L ⊓ ψ.ker < L := by
     refine lt_of_le_of_ne inf_le_left fun h => hψ ?_
     rw [Subgroup.map_eq_bot_iff]
@@ -99,8 +100,8 @@ theorem not_isQuasisimple_pCore_quotient_of_commutator {A X Y : Subgroup H} (hXA
       (Subgroup.subgroupOfEquivOfLe hXA).injective
   have hXbs : Group.IsSolvable ↥((X.subgroupOf A).map π) :=
     Group.isSolvable_of_surjective (π.subgroupMap_surjective (X.subgroupOf A))
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hXbn with h | h
-  · apply CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq
+  rcases LocalCores.quasisimple_normal_subgroups hq hXbn with h | h
+  · apply RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
     rw [h] at hXbs
     let e : (A ⧸ CFSG.pCore 2 A) ≃* ↥(⊤ : Subgroup (A ⧸ CFSG.pCore 2 A)) :=
       Subgroup.topEquiv.symm
@@ -161,7 +162,7 @@ theorem eq_commutator_of_map_eq {G' : Type*} [Group G'] {A Y : Subgroup H} (hA :
   have hDA : ⁅A, Y⁆ ≤ A := (Subgroup.commutator_mono le_rfl hYA).trans hA.le
   have hDn : ((⁅A, Y⁆ : Subgroup H).subgroupOf A).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDA).mpr
-      (le_sup_left.trans (A3.sup_le_normalizer_commutator A Y))
+      (le_sup_left.trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized A Y))
   have hψD : (⁅A, Y⁆ : Subgroup H).map ψ = A.map ψ := by
     rw [Subgroup.map_commutator, ← hψ, hperf]
   have hAeq : A = ⁅A, Y⁆ ⊔ (A ⊓ ψ.ker) := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F7TwoInvSporModel
 public import CFSG.Quasithin.Background.F7TwoInvL2Model
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import Certificates.Certificate7416
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,7 +24,7 @@ theorem hsInvChk_spec :
     orderOf (tp 3850 (hsCentTbl 21) * hsGen 1 * (tp 3850 (hsCentTbl 21))⁻¹ * (hsGen 1)⁻¹) = 3 ∧
     orderOf (tp 3850 (hsCentTbl 34) * hsGen 0 * (tp 3850 (hsCentTbl 34))⁻¹ * (hsGen 0)⁻¹) = 3 ∧
     orderOf (tp 3850 (hsCentTbl 34) * hsGen 1 * (tp 3850 (hsCentTbl 34))⁻¹ * (hsGen 1)⁻¹) = 10 := by
-  have h := Certificates.certificate7416
+  have h := CertificateChecks.Batch7416.holds
   simp only [hsInvChk, Bool.and_eq_true, and_assoc] at h
   obtain ⟨hp12, hp21, hp34, hi12, hi21, hi34, h12a, h12b, h21a, h21b, h34a, h34b⟩ := h
   have repA : Rep 3850 hsPGTbls[0]! (hsGen 0) := hs_groupData.rep 0 (by simp [hsPGTbls])
@@ -55,7 +56,7 @@ theorem invAutGen_hsP :
   have hM := hs_autModel
   obtain ⟨-, -, -, hrows, hcover, -, -, -⟩ := hs_involution_centralizers
   have hgen : Subgroup.closure ({hsa0, hsa1} : Set hsP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   obtain ⟨c12a, c12b, c21a, c21b, c34a, c34b⟩ := hsInvChk_spec
   obtain ⟨-, -, -, c5b⟩ := hs_word_orders
   refine invAutGen_of_model hM.le hM.conj_mem hM.surj hM.inj hgen

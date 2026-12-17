@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporSpec
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -13,11 +14,11 @@ variable {n : ℕ}
 
 theorem tbl_eq_iff_cf67 (hn : n < 2 ^ 32) (p q : Equiv.Perm (Fin n)) :
     tblEq n (toTable p) (toTable q) = true ↔ p = q :=
-  tblEq_eq_iff_cf67 (rep_toTable hn p) (rep_toTable hn q)
+  KS.Tbl.tblEq_iff_eq (rep_toTable hn p) (rep_toTable hn q)
 
 theorem tbl_comp_iff_cf67 (hn : n < 2 ^ 32) (p q t : Equiv.Perm (Fin n)) :
     tblEq n (compT n (toTable p) (toTable q)) (toTable t) = true ↔ p * q = t :=
-  tblEq_eq_iff_cf67 (Rep.compT (rep_toTable hn p) (rep_toTable hn q)) (rep_toTable hn t)
+  KS.Tbl.tblEq_iff_eq (Rep.compT (rep_toTable hn p) (rep_toTable hn q)) (rep_toTable hn t)
 
 theorem nodup_of_cf67NodupT (hn : n < 2 ^ 32) :
     ∀ l : List (Equiv.Perm (Fin n)), cf67NodupT n (l.map toTable) = true → l.Nodup
@@ -38,17 +39,17 @@ theorem cf67IsPair_of (hn : n < 2 ^ 32) {r : ℕ} {a b : Equiv.Perm (Fin n)} (ha
   simp only [cf67IsPair, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.not_eq_true']
   refine ⟨⟨⟨⟨hpow a ha, hpow b hb⟩, ?_⟩, ?_⟩, ?_⟩
   · have h1 : ¬ tblEq n (toTable a) (idT n) = true := fun h =>
-      ha1 ((tblEq_eq_iff_cf67 (rep_toTable hn a) (Rep.idT hn)).1 h)
+      ha1 ((KS.Tbl.tblEq_iff_eq (rep_toTable hn a) (Rep.idT hn)).1 h)
     simpa using h1
   · intro i _
     have hrep := rep_powT hn (rep_toTable hn a) i
     by_contra hc
     simp only [Bool.not_eq_false] at hc
     exact hb1 (Subgroup.mem_zpowers_iff.2 ⟨i, by
-      have := (tblEq_eq_iff_cf67 (rep_toTable hn b) hrep).1 hc
+      have := (KS.Tbl.tblEq_iff_eq (rep_toTable hn b) hrep).1 hc
       simpa [zpow_natCast] using this.symm⟩)
   · exact (tbl_comp_iff_cf67 hn a b (b * a)).2 hab |> fun h => by
-      simpa [commT] using (tblEq_eq_iff_cf67 (Rep.compT (rep_toTable hn a) (rep_toTable hn b))
+      simpa [commT] using (KS.Tbl.tblEq_iff_eq (Rep.compT (rep_toTable hn a) (rep_toTable hn b))
         (Rep.compT (rep_toTable hn b) (rep_toTable hn a))).2 hab
 
 theorem cf67_gen_data_tss (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
@@ -85,7 +86,7 @@ theorem cf67_gen_data_tss (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : Valid
   obtain ⟨⟨hone, hinv⟩, hmul⟩ := hclosed
   have h1 : (1 : Equiv.Perm (Fin n)) ∈ Lg := by
     obtain ⟨t, ⟨q, hq, rfl⟩, ht⟩ := hone
-    have := (tblEq_eq_iff_cf67 (Rep.idT hn) (rep_toTable hn q)).1 ht
+    have := (KS.Tbl.tblEq_iff_eq (Rep.idT hn) (rep_toTable hn q)).1 ht
     rw [this]; exact hq
   have hmulL : ∀ p ∈ Lg, ∀ q ∈ Lg, p * q ∈ Lg := by
     intro p hp q hq
@@ -95,7 +96,7 @@ theorem cf67_gen_data_tss (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : Valid
   have hinvL : ∀ p ∈ Lg, p⁻¹ ∈ Lg := by
     intro p hp
     obtain ⟨t, ⟨u, hu, rfl⟩, ht⟩ := hinv (toTable p) ⟨p, hp, rfl⟩
-    have := (tblEq_eq_iff_cf67 (Rep.compT (rep_toTable hn p) (rep_toTable hn u)) (Rep.idT hn)).1 ht
+    have := (KS.Tbl.tblEq_iff_eq (Rep.compT (rep_toTable hn p) (rep_toTable hn u)) (Rep.idT hn)).1 ht
     have hu' : u = p⁻¹ := eq_inv_of_mul_eq_one_right this
     rw [← hu']; exact hu
   let P : Subgroup G :=
@@ -148,7 +149,7 @@ theorem cf67_gen_data_tss (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : Valid
       obtain ⟨i, -, j, -, rfl⟩ := ht'
       have hrep := Rep.compT (rep_powT hn (rep_toTable hn (a : Equiv.Perm (Fin n))) i)
         (rep_powT hn (rep_toTable hn (b : Equiv.Perm (Fin n))) j)
-      exact ⟨i, j, (tblEq_eq_iff_cf67 (rep_toTable hn p) hrep).1 ht⟩
+      exact ⟨i, j, (KS.Tbl.tblEq_iff_eq (rep_toTable hn p) hrep).1 ht⟩
     have hcl : ∀ x : G, ∀ ij : ℕ × ℕ, (x : Equiv.Perm (Fin n)) =
         (a : Equiv.Perm (Fin n)) ^ ij.1 * (b : Equiv.Perm (Fin n)) ^ ij.2 →
         x ∈ Subgroup.closure ({a, b} : Set G) := by
@@ -173,7 +174,7 @@ theorem cf67_gen_data_tss (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : Valid
       refine ⟨g.2, ?_, ?_⟩
       · rw [← he1]; exact (congrArg Subtype.val hg1).symm
       · rw [← he2]; exact (congrArg Subtype.val hg2).symm
-    obtain ⟨T, hT, hTg⟩ := exists_of_mem_right_forall₂'
+    obtain ⟨T, hT, hTg⟩ := exists_mem_of_forall₂
       (forall₂_commAllT hn Q hTss (rep_toTable hn (evalCodes gG w.1))
         (rep_toTable hn (evalCodes gG w.2))) hgmem
     have hpow := (powFixW_iff perm_faithful (List.Forall₂.cons hTg List.Forall₂.nil)

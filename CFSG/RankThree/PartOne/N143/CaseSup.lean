@@ -2,6 +2,12 @@ module
 
 public import CFSG.RankThree.PartOne.N143.CaseB1
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +67,7 @@ theorem caseM_false {Q : (X : Type) → [Group X] → Prop} (hSchreier : Schreie
     have hKJ' : Kof A J t ≤ J' := hheq ▸ Kof_le_self J' t
     have hKM : Kof A J t ≤ M := hKJ.trans (hJM J hJF)
     refine theta_component_eq_of_perfect_le hp (hKmem J hJF) (hKmem J' hJ'F)
-      (P := (Kof A J t).subgroupOf M) (subgroupOf_ne_bot hKM hne) (isPerfect_subgroupOf hKM hperf)
+      (P := (Kof A J t).subgroupOf M) (subgroupOf_ne_bot_of_ne_bot hKM hne) (isPerfect_subgroupOf hKM hperf)
       ?_ ?_
     · intro g hg
       exact hKle J hJF (Subgroup.mem_subgroupOf.2 (hKJ (Subgroup.mem_subgroupOf.1 hg)))
@@ -114,7 +120,7 @@ theorem caseM_false {Q : (X : Type) → [Group X] → Prop} (hSchreier : Schreie
   have : Fact p.Prime := ⟨hp⟩
   have hE₁elem : IsElementaryAbelian p (A.subgroupOf M) := IsElementaryAbelian.subgroupOf hAM
   have hE₁card : Nat.card (A.subgroupOf M) = p ^ 3 := by
-    rw [card_subgroupOf_of_le hAM]
+    rw [natCard_subgroupOf hAM]
     exact hctx.hyp.A_card
   have hS₁K : S₀.subgroupOf M ≤ K₀ := by
     intro s hs
@@ -125,7 +131,7 @@ theorem caseM_false {Q : (X : Type) → [Group X] → Prop} (hSchreier : Schreie
   have hE₁S₁ : A.subgroupOf M ≤ Subgroup.normalizer ((S₀.subgroupOf M : Subgroup ↥M) : Set ↥M) :=
     normalizer_subgroupOf_of_le hS₀N
   have hS₁comm : ⁅S₀.subgroupOf M, A.subgroupOf M⁆ = S₀.subgroupOf M := by
-    rw [commutator_subgroupOf hS₀M hAM, ← hS₀eq]
+    rw [rcs_commutator_subgroupOf hS₀M hAM, ← hS₀eq]
   have hnotθ : ¬ (S₀.subgroupOf M).subgroupOf K₀ ≤ aschbacherSolvableCore p ↥K₀ := by
     intro hθ
     have hLM : L ≤ M := hJM L hLF
@@ -157,7 +163,7 @@ theorem caseM_false {Q : (X : Type) → [Group X] → Prop} (hSchreier : Schreie
       intro s hs a ha
       have hsL : s ∈ L := hS₀L hs
       rw [hLg.A_eq.1] at ha
-      obtain ⟨k, hk, t, ht, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+      obtain ⟨k, hk, t, ht, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun k hk l hl => Sec12Three.mul_comm_of_mem_A hLg.hyp
           ((Subgroup.zpowers_le).2 hLg.hyp.c_mem hk) (Tof_le A L hl)) ha
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
@@ -186,18 +192,18 @@ theorem caseM_false {Q : (X : Type) → [Group X] → Prop} (hSchreier : Schreie
       Subgroup.center (↥K₀ ⧸ aschbacherSolvableCore p ↥K₀)) :=
     h613 hSchreier ↥M hMK hMe p hp hp7 K₀ hK₀mem (A.subgroupOf M) hE₁elem
       (by rw [hE₁card]; exact Nat.pow_le_pow_right hp.pos (by norm_num)) hAK
-      ⟨S₀.subgroupOf M, subgroupOf_ne_bot hS₀M hS₀1, isPGroup_subgroupOf hS₀M hS₀2, hS₁K, hnotθ,
+      ⟨S₀.subgroupOf M, subgroupOf_ne_bot_of_ne_bot hS₀M hS₀1, LieType.Ree.isPGroup_subgroupOf hS₀M hS₀2, hS₁K, hnotθ,
         hE₁S₁, hS₁comm⟩
   have hK₀e : evenRank ↥K₀ ≤ 3 := (Sec9A.evenRank_subgroup_le K₀).trans hMe
   have hE₂card : Nat.card ((A.subgroupOf M).subgroupOf K₀) = p ^ 3 := by
-    rw [card_subgroupOf_of_le hAK, hE₁card]
+    rw [natCard_subgroupOf hAK, hE₁card]
   have hE₂elem : IsElementaryAbelian p ((A.subgroupOf M).subgroupOf K₀) :=
     IsElementaryAbelian.subgroupOf hAK
-  have hW := h64W ↥K₀ (isKGroup_subgroup hMK K₀) hK₀e hK₀mem.1 p hp hp7 hK₀mem.2.2 hEven
+  have hW := h64W ↥K₀ (IsKGroup.subgroup hMK K₀) hK₀e hK₀mem.1 p hp hp7 hK₀mem.2.2 hEven
     ((A.subgroupOf M).subgroupOf K₀) hE₂elem hE₂card
     ⟨(S₀.subgroupOf M).subgroupOf K₀,
-      subgroupOf_ne_bot hS₁K (subgroupOf_ne_bot hS₀M hS₀1),
-      isPGroup_subgroupOf hS₁K (isPGroup_subgroupOf hS₀M hS₀2),
+      subgroupOf_ne_bot_of_ne_bot hS₁K (subgroupOf_ne_bot_of_ne_bot hS₀M hS₀1),
+      LieType.Ree.isPGroup_subgroupOf hS₁K (LieType.Ree.isPGroup_subgroupOf hS₀M hS₀2),
       normalizer_subgroupOf_of_le hE₁S₁⟩
   have hX : reflectionGroup p A ≤ torusImage A (K₀.map M.subtype) := by
     refine (Subgroup.closure_le _).2 fun t ht => ?_

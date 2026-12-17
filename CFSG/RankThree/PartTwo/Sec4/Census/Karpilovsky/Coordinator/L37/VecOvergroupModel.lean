@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.Vec
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.ModelToJ
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.PerfectSupCenter
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.VecBlocks
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -41,17 +42,6 @@ theorem conj_mem_stabilizer_of_mem_pair {w w' : X} {h g : G}
     exact (inv_smul_eq_iff.1 h1).symm
   · rw [h1, hgw']
     exact (inv_smul_eq_iff.1 h1).symm
-
-theorem commutatorElement_mul_central {a b c d : G}
-    (hc : ∀ g : G, g * c = c * g) (hd : ∀ g : G, g * d = d * g) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hcY : ∀ Y : G, c * Y * c⁻¹ = Y := fun Y => by rw [← hc Y, mul_inv_cancel_right]
-  have hdY : ∀ Y : G, d * Y * d⁻¹ = Y := fun Y => by rw [← hd Y, mul_inv_cancel_right]
-  calc ⁅a * c, b * d⁆ = a * (c * (b * d) * c⁻¹) * a⁻¹ * (b * d)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * (b * d) * a⁻¹ * (b * d)⁻¹ := by rw [hcY]
-    _ = a * b * (d * a⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by rw [hdY, commutatorElement_def]
 
 end General
 
@@ -135,7 +125,7 @@ theorem le_normalizer_or_eq_top_of_vec {T Y : Subgroup GM} [Group.IsPerfect T] {
     have hzY : zG ∈ Y := by
       obtain ⟨y₁, hy₁, n₁, h₁⟩ := hdec (xG 0)
       obtain ⟨y₂, hy₂, n₂, h₂⟩ := hdec (xG 3)
-      rw [← comm_x0_x3, h₁, h₂, commutatorElement_mul_central (hzc n₁) (hzc n₂),
+      rw [← comm_x0_x3, h₁, h₂, commutator_mul_central (hzc n₁) (hzc n₂),
         commutatorElement_def]
       exact Y.mul_mem (Y.mul_mem (Y.mul_mem hy₁ hy₂) (Y.inv_mem hy₁)) (Y.inv_mem hy₂)
     rw [eq_top_iff]

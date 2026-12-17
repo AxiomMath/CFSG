@@ -39,7 +39,7 @@ public theorem component_normal_of_nontrivial_perfect_normal_image
   let F : Subgroup H := conjugateSubgroup E h
   have hFcomp : IsComponentOf F (⊤ : Subgroup H) := by
     dsimp [F]
-    exact fstar_isComponentOf_conjugateSubgroup_of_mem hE h (by simp)
+    exact isComponentOf_conjugateSubgroup_of_mem hE h (by simp)
   have hFE : F = E := by
     by_contra hne
     have hcomm : ⁅F, E⁆ = ⊥ :=

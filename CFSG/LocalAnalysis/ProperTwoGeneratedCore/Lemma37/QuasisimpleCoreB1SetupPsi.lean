@@ -8,32 +8,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
 
 open QuaternionGroup CFSG.Semidihedral.CentralQuotients
 
-theorem dihedralGroup_two_mul_comm : ∀ a b : DihedralGroup 2, a * b = b * a := by
-  decide
-
-theorem dihedralGroup_two_mul_self : ∀ a : DihedralGroup 2, a * a = 1 := by
-  decide
-
-theorem dihedralGroup_eq_of_mem_center {M : ℕ} (hM : Even M) (hM2 : M ≠ 2)
-    {b : DihedralGroup M} (hb : b ∈ Subgroup.center (DihedralGroup M)) (hb1 : b ≠ 1) :
-    b = DihedralGroup.r ((M / 2 : ℕ) : ZMod M) := by
-  rw [DihedralGroup.center_eq_closure_of_even_ne_two hM hM2] at hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  obtain ⟨m, hm⟩ := hM
-  have h0 : (m : ZMod M) + (m : ZMod M) = 0 := by
-    rw [← Nat.cast_add, ← hm, ZMod.natCast_self]
-  rw [show M / 2 = m by omega, DihedralGroup.r_zpow] at hb1 ⊢
-  rcases Int.even_or_odd k with ⟨l, rfl⟩ | ⟨l, rfl⟩
-  · exfalso
-    apply hb1
-    rw [← DihedralGroup.r_zero]
-    congr 1
-    push_cast
-    linear_combination (l : ZMod M) * h0
-  · congr 1
-    push_cast
-    linear_combination (l : ZMod M) * h0
-
 theorem dihedralGroup_r_eq_half {M : ℕ} [NeZero M] (hM : Even M) {i : ZMod M}
     (h : DihedralGroup.r i * DihedralGroup.r i = 1) (h1 : DihedralGroup.r i ≠ 1) :
     i = ((M / 2 : ℕ) : ZMod M) := by

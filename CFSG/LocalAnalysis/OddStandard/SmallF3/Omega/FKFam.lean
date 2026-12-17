@@ -47,22 +47,8 @@ theorem fk_sim_of_pres (β : MulAut Spin₈) (hβ : Q3MFOD.Pres β) :
         ∀ x, spinAction (quadPlus 4 𝔽₃) (β x) = A * spinAction (quadPlus 4 𝔽₃) x * A⁻¹ := by
   have : Group.IsPerfect Spin₈ :=
     CFSG.LieType.Universal.Spin.isPerfect_spinGroup_quadPlus (by norm_num)
-  exact Q3MFOD.exists_sim_of_mat3 ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three β
+  exact Q3MFOD.exists_sim_of_mat3 Q3Z.natCard_galoisField_three β
     (Q3MFOD.spin_plus4_sim_of_family β (Q3MFOD.descAut β) (Q3MFOD.descAut_apply β) hβ)
-
-private theorem fk_neg_ne_one :
-    (LinearEquiv.neg 𝔽₃ : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] (Fin 4 ⊕ Fin 4 → 𝔽₃)) ≠ 1 := by
-  intro h
-  have h' := congrFun (LinearEquiv.congr_fun h (Pi.single (Sum.inl 0) 1)) (Sum.inl 0)
-  exact Q3MFOD.neg_one_ne_one_of_card_three
-    ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three (by simpa using h')
-
-private theorem fk_pres_of_fix (α τ : MulAut Spin₈)
-    (h : Q3MFOD.descAut α • (Q3MFOD.descAut τ • 𝔉) = Q3MFOD.descAut τ • 𝔉) :
-    Q3MFOD.Pres (τ⁻¹ * α * τ) := by
-  unfold Q3MFOD.Pres
-  rw [Q3MFOD.descAut_mul, Q3MFOD.descAut_mul, Q3MFOD.descAut_inv, mul_smul, mul_smul, h,
-    inv_smul_smul]
 
 theorem fk_pres_conj {ρ α : MulAut Spin₈}
     (h1 : ρ (z2 𝔽₃ * z3 𝔽₃) = z3 𝔽₃ * z0 𝔽₃) (h2 : ρ (z3 𝔽₃ * z0 𝔽₃) = z0 𝔽₃ * z2 𝔽₃)
@@ -81,11 +67,11 @@ theorem fk_pres_conj {ρ α : MulAut Spin₈}
     intro h
     have h' : z0 𝔽₃ * z2 𝔽₃ = 1 := ρ.injective (by rw [h3, h, map_one])
     rw [h', map_one] at hθb₂
-    exact fk_neg_ne_one hθb₂.symm
+    exact Q3MFOD.neg_ne_one₃ hθb₂.symm
   have hbb₁ : z2 𝔽₃ * z3 𝔽₃ ≠ z3 𝔽₃ * z0 𝔽₃ := fun h =>
-    fk_neg_ne_one (by rw [← hθb₁, ← h, hθb])
+    Q3MFOD.neg_ne_one₃ (by rw [← hθb₁, ← h, hθb])
   have hbb₂ : z2 𝔽₃ * z3 𝔽₃ ≠ z0 𝔽₃ * z2 𝔽₃ := fun h =>
-    fk_neg_ne_one (by rw [← hθb₂, ← h, hθb])
+    Q3MFOD.neg_ne_one₃ (by rw [← hθb₂, ← h, hθb])
   have hb₁b₂ : z3 𝔽₃ * z0 𝔽₃ ≠ z0 𝔽₃ * z2 𝔽₃ := fun h =>
     hbb₁ (ρ.injective (h1.trans (h.trans h2.symm)))
   let τ : Fin 3 → MulAut Spin₈ := ![1, ρ, ρ * ρ]
@@ -154,7 +140,7 @@ theorem fk_pres_conj {ρ α : MulAut Spin₈}
       rw [← hbbfix i, ← hτb i, ← MulAut.mul_apply, hne, hτb j])
     subst hij
     exact hj
-  have hP : ∀ i, Q3MFOD.Pres ((τ i)⁻¹ * α * τ i) := fun i => fk_pres_of_fix α (τ i) (hfixG i)
+  have hP : ∀ i, Q3MFOD.Pres ((τ i)⁻¹ * α * τ i) := fun i => Q3MFOD.pres_conj_of_fix α (τ i) (hfixG i)
   exact ⟨hP 1, hP 2⟩
 
 end CFSG.OddStandard.SmallF3.Omega

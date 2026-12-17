@@ -159,7 +159,7 @@ theorem mem_gamma_F4 (hinv : InvolFact1248_F4) {W : Subgroup G}
     rw [hF.normalizer_V_eq]
     exact (Subgroup.centralizer_le hWU).trans hle
   · rw [hF.inf_centralizer_eq_F4 hinv hW]
-    exact twoPrimeResidual_le_self _
+    exact E6.E68Proof.twoPrimeResidual_le_self _
 
 theorem lemma115Hyp_F4 (hinv : InvolFact1248_F4) {W : Subgroup G}
     (hW : W = U ∨ (W ≤ U ∧ W.relIndex U = 2)) :

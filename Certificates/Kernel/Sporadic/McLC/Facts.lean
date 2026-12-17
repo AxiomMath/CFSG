@@ -15,6 +15,7 @@ import Mathlib.Tactic.IntervalCases
 public import Mathlib.GroupTheory.Perm.Basic
 import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -27,9 +28,6 @@ namespace CertificateChecks.KernelSpor.McLC
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC
 open CFSG.Sporadic.Th.Native CFSG.Perm.Native
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 @[expose] noncomputable def lettersK : Array Table :=
   Array.ofFn (n := 10) fun l => Array.ofFn (n := 275) fun x => UInt32.ofNat (LJ l.val x.val)
@@ -44,7 +42,7 @@ theorem inv_spec {j x : Nat} (hj : j < 5) (hx : x < 275) : LJ (2 * j) x < 275 �
   unfold invK at h0
   have hj' : j < Nat.div NL 2 := by change j < 10 / 2; omega
   have h := allN_spec (allN_spec h0 j hj') x hx
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
@@ -76,9 +74,9 @@ theorem schSl_spec {i lo len : Nat}
       schK LJ PTSJ POSJ PARJ LABJ CNTJ QB QL 3 i (lvAt LJ BJ NL i t) k = true := by
   intro k h1 h2 h3 t ht
   unfold schSlK at h
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have h' := allN_spec h (k - lo) (by omega)
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add lo (k - lo) = k := by
     change lo + (k - lo) = k
     omega
@@ -119,7 +117,7 @@ theorem cover_all : ∀ t < 40320, coverW t (r32 WT t) = true := by
   have h := coverSlAll (t / 2016) hs
   unfold coverSl at h
   have h' := allN_spec h (t % 2016) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add (Nat.mul (t / 2016) 2016) (t % 2016) = t := by
     change t / 2016 * 2016 + t % 2016 = t
     omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec159Cfg
 public import CFSG.RankThree.PartOne.S12.Sec15SPL
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -10,26 +11,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG CFSG.RankThree StrongP
 
 namespace Sec159Cfg
-
-theorem card_map_mul_card_inf_ker {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (A : Subgroup G) :
-    Nat.card ↥(A.map f) * Nat.card ↥(f.ker ⊓ A : Subgroup G) = Nat.card ↥A := by
-  set g : ↥A →* H := f.comp A.subtype with hg
-  have h1 := Subgroup.card_ker_mul_card_range g
-  have hrange : g.range = A.map f := by
-    ext x
-    simp only [MonoidHom.mem_range, Subgroup.mem_map, hg, MonoidHom.comp_apply, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact ⟨a, a.2, rfl⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, hy⟩, rfl⟩
-  have hker : Nat.card g.ker = Nat.card ↥(f.ker ⊓ A : Subgroup G) := by
-    have : g.ker = f.ker.subgroupOf A := rfl
-    rw [this, ← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  rw [hrange, hker] at h1
-  linarith
 
 variable {p : ℕ} {M : Type} [Group M] [Finite M] {X E P N : Subgroup M} [X.Normal]
   {θ : Subgroup ↥X} [θ.Characteristic] {b : M}
@@ -67,7 +48,7 @@ theorem Cfg159.omegaOne_map (h : Cfg159 p X E P N θ b) :
 
 theorem Cfg159.card_map_E (h : Cfg159 p X E P N θ b) :
     Nat.card ↥(E.map (QuotientGroup.mk' (actQ X θ).ker)) = p ^ 2 := by
-  have h1 := card_map_mul_card_inf_ker (QuotientGroup.mk' (actQ X θ).ker) E
+  have h1 := Quasithin.S153EH60.card_map_mul_card_inf_ker (QuotientGroup.mk' (actQ X θ).ker) E
   rw [QuotientGroup.ker_mk', h.ker_inf_E, Nat.card_zpowers, h.orderOf_b, h.Ecard] at h1
   have hp0 : 0 < p := h.prime.pos
   have : Nat.card ↥(E.map (QuotientGroup.mk' (actQ X θ).ker)) * p = p ^ 2 * p := by

@@ -65,7 +65,7 @@ theorem relIndex_B {Ω : Set (Subgroup G)} {K K' W : Subgroup G} {S : Sylow 2 G}
       have : t' ^ (2 * m + 1) = t' := by
         rw [zpow_add, zpow_mul, hzz, one_zpow, one_mul, zpow_one]
       rwa [this] at hx1
-  have hprod := T7A.card_sup_mul_card_inf hnorm
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hnorm
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, hz2, mul_one, sup_comm] at hprod
   have hBS : R ⊔ R' ⊔ Subgroup.zpowers t' ≤ (S : Subgroup G) :=
     sup_le (sup_le hT.hRS hT.hR'S) (Subgroup.zpowers_le.mpr hT.ht'S)

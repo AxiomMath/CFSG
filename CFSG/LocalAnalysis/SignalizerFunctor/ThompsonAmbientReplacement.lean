@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonSubgroupTransport
 public import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonNormalizedReplacement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,11 +11,6 @@ universe groupUniverse
 namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType] [Finite GroupType]
-
-omit [Finite GroupType] in
-theorem subgroupOf_derived_map (normal parent : Subgroup GroupType) (contained : normal ≤ parent) :
-    (⁅normal.subgroupOf parent, normal.subgroupOf parent⁆).map parent.subtype = ⁅normal, normal⁆ := by
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le contained]
 
 theorem maximum_order_abelian_ambient_normalized_replacement
     (prime : ℕ) (prime_prime : prime.Prime) (odd_prime : prime ≠ 2)

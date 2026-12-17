@@ -94,7 +94,7 @@ theorem cond_add_cond_injective {u₁ u₂ : Fin 5 → ZMod 2} (h1 : u₁ ≠ 0)
     (h12 : u₁ ≠ u₂) :
     Function.Injective fun pq : Bool × Bool => cond pq.1 u₁ 0 + cond pq.2 u₂ 0 := by
   have hs : u₁ + u₂ ≠ 0 := fun h => h12 (by
-    rw [← add_zero u₁, ← vec_add_self u₂, ← add_assoc, h, zero_add])
+    rw [← add_zero u₁, ← pact_add_self u₂, ← add_assoc, h, zero_add])
   have hs1 : u₁ + u₂ ≠ u₁ := fun h => h2 (by simpa using h)
   have hs2 : u₁ + u₂ ≠ u₂ := fun h => h1 (by simpa using h)
   rintro ⟨_ | _, _ | _⟩ ⟨_ | _, _ | _⟩ h <;>
@@ -177,7 +177,7 @@ theorem four_le_card_of_ne_one {N : AddSubgroup Pair} {π : Perm (Fin 5)}
   obtain ⟨h1, h2⟩ := mem_of_matOne hN hv
   have hu0 : v + act π v ≠ 0 := fun h0 => hvπ (by
     rw [← add_zero (act π v), ← h0, ← add_assoc, add_comm (act π v) v, add_assoc,
-      vec_add_self, add_zero])
+      pact_add_self, add_zero])
   let f : Bool × Bool → N := fun pq => ⟨cond pq.1 ((v + act π v, 0) : Pair) 0 +
     cond pq.2 ((0, v + act π v) : Pair) 0, cond_add_cond_mem h1 h2 pq.1 pq.2⟩
   have hf : Function.Injective f := by
@@ -233,7 +233,7 @@ theorem Coord.mem_img_commutator (C : Coord S Z H) (hS : Special S Z) {d : G}
   have e : ⁅s, d⁆ = s * (d * s⁻¹ * d⁻¹) := by
     rw [commutatorElement_def]
     group
-  refine ⟨⁅s, d⁆, ⟨mem_sup_left (commutator_mem_commutator hs (mem_zpowers d)), ?_⟩, ?_⟩
+  refine ⟨⁅s, d⁆, ⟨Subgroup.mem_sup_left (commutator_mem_commutator hs (mem_zpowers d)), ?_⟩, ?_⟩
   · rw [e]
     exact S.mul_mem hs hds
   · rw [e, C.Ψ_mul hS hs hds, h _ (S.inv_mem hs), C.Ψ_inv hS hs, hsm]

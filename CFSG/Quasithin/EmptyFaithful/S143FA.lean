@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143EB
 public import CFSG.Quasithin.EmptyFaithful.S143ED
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -76,11 +77,11 @@ theorem exists_singular_perp (h : OfourStruct X L₁ L₂ t) {q : W → ZMod 2}
   have hinv : ∀ w : W, w⁻¹ = w := fun w => inv_eq_of_mul_eq_one_right (hexp w)
   refine ⟨u₁' * u₂', ?_, ?_, q_eq_zero_of_mul h hq hu₁' hu₂' hu₁'1 hu₂'1, ?_⟩
   · intro he
-    have := S1417.eq_of_mul_eq_of_inf_eq_bot h.inf hu₁' (commV L₁).one_mem hu₂' (commV L₂).one_mem
+    have := eq_of_mul_eq_mul h.inf hu₁' (commV L₁).one_mem hu₂' (commV L₂).one_mem
       (by rw [he, mul_one])
     exact hu₁'1 this.1
   · intro he
-    have := S1417.eq_of_mul_eq_of_inf_eq_bot h.inf hu₁' hu₁ hu₂' hu₂ (by rw [he, hv])
+    have := eq_of_mul_eq_mul h.inf hu₁' hu₁ hu₂' hu₂ (by rw [he, hv])
     exact hu₁'u this.1
   · have e : v * (u₁' * u₂') = (u₁ * u₁') * (u₂ * u₂') := by
       rw [hv]

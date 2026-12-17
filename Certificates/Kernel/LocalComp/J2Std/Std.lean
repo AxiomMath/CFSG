@@ -104,8 +104,6 @@ theorem cZ2 : Can Z2P := by quickRfl
 theorem cH0 : Can H0P := by quickRfl
 theorem cH1 : Can H1P := by quickRfl
 
-theorem okU {p : Nat} (h : okK p = true) : okA (unpack 315 9 p) = true := okK_sound h
-
 theorem gcan {ng : Nat} {G : Nat → Nat}
     (h : allN ng (fun k => canonK 315 9 (mask 9) (Nat.mul 315 9) (G k)) = true) :
     ∀ k < ng, Can (G k) := fun k hk => allN_spec h k hk
@@ -114,8 +112,8 @@ theorem elts : j2StdElts = true := by
   unfold j2StdElts
   simp only [Bool.and_eq_true, beq_iff_eq, allLt_iff]
   and_intros
-  · rw [hZ1]; exact okU (by quickRfl)
-  · rw [hZ2]; exact okU (by quickRfl)
+  · rw [hZ1]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
+  · rw [hZ2]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
   · rw [hZ1, powArr_unpack cZ1 5, hid, eqU (pw_can cZ1 5) kPid]; quickRfl
   · rw [hZ1, hid, eqU cZ1 kPid]; quickRfl
   · rw [hZ2, powArr_unpack cZ2 5, hid, eqU (pw_can cZ2 5) kPid]; quickRfl
@@ -125,17 +123,17 @@ theorem elts : j2StdElts = true := by
     have h := allN_spec kC1 i hi
     rw [Bool.and_eq_true] at h
     rw [bC1.2 i hi, hZ1, commA_unpack (gcan C1.hG i hi) cZ1]
-    exact ⟨okU h.1, h.2⟩
+    exact ⟨CertificateChecks.KernelLC.J2Std.okK_sound h.1, h.2⟩
   · intro i hi
     rw [bC2.1] at hi
     have h := allN_spec kC2 i hi
     rw [Bool.and_eq_true] at h
     rw [bC2.2 i hi, hZ2, commA_unpack (gcan C2.hG i hi) cZ2]
-    exact ⟨okU h.1, h.2⟩
-  · rw [hA1]; exact okU (by quickRfl)
-  · rw [hB1]; exact okU (by quickRfl)
-  · rw [hA2]; exact okU (by quickRfl)
-  · rw [hB2]; exact okU (by quickRfl)
+    exact ⟨CertificateChecks.KernelLC.J2Std.okK_sound h.1, h.2⟩
+  · rw [hA1]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
+  · rw [hB1]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
+  · rw [hA2]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
+  · rw [hB2]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
   · rw [hA1, hZ1, commA_unpack (by quickRfl) cZ1]; quickRfl
   · rw [hB1, hZ1, commA_unpack (by quickRfl) cZ1]; quickRfl
   · rw [hA2, hZ1, commA_unpack (by quickRfl) cZ1]; quickRfl
@@ -145,11 +143,11 @@ theorem elts : j2StdElts = true := by
     have h := allN_spec kCH i hi
     simp only [Bool.and_eq_true] at h
     rw [bCH.2 i hi]
-    exact okU h.1.1
+    exact CertificateChecks.KernelLC.J2Std.okK_sound h.1.1
   · intro i hi
     rw [bH.1] at hi
     rw [bH.2 i hi]
-    exact okU (allN_spec kH i hi)
+    exact CertificateChecks.KernelLC.J2Std.okK_sound (allN_spec kH i hi)
   · exact setC1.1
   · exact setC1.2.2
   · exact setC2.1
@@ -275,7 +273,7 @@ theorem p5 : j2StdP5 = true := by
       exacts [cZ2, cZ1]
     rw [hC i hi, hW i hi, conjA_unpack hpC h3 h4 h5, powZ, eqU (cj_can h3 h4 h5) (pw_can hz _)]
     simp only [Bool.and_eq_true]
-    exact ⟨⟨⟨okU h1, okU h2⟩, h6⟩, h7⟩
+    exact ⟨⟨⟨CertificateChecks.KernelLC.J2Std.okK_sound h1, CertificateChecks.KernelLC.J2Std.okK_sound h2⟩, h6⟩, h7⟩
   · rw [allLt_iff]
     intro k hk
     have hk' : k < 25 := by simpa [CFSG.RankThree.PartTwo.KFacts.KS14.cE25,

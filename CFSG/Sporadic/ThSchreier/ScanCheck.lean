@@ -86,7 +86,7 @@ theorem scanChecks_spec {st : BFSState} {fT uT : Array V4} {fl il : Array ℕ} {
   unfold scanChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hsize, hord⟩, hcnt⟩, hfm⟩, hfs⟩, hfi⟩, him⟩, his⟩, hsi⟩, hsk⟩ := h
-  have hord' := allIn_eq_true.1 hord
+  have hord' := KS.PK.mth_allIn_iff.1 hord
   have hA (i : ℕ) (hi : i < st.count) :
       ap (tblOfBytes st.count st.alpha) i = readU32 st.alpha i := ap_tblOfBytes _ hi
   have hB (i : ℕ) (hi : i < st.count) :
@@ -126,21 +126,21 @@ theorem scanChecks_spec {st : BFSState} {fT uT : Array V4} {fl il : Array ℕ} {
     intro i hi
     rw [hA i (Finset.mem_range.1 hi)]
   · intro k hk
-    have h1 := (allIn_eq_true.1 hfm) k (Nat.zero_le _) hk
+    have h1 := (KS.PK.mth_allIn_iff.1 hfm) k (Nat.zero_le _) hk
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h1
     exact ⟨h1.1, by rw [← hA _ h1.1]; exact h1.2⟩
   · intro k hk
-    have h1 := (allIn_eq_true.1 hfs) k (Nat.zero_le _) (by omega)
+    have h1 := (KS.PK.mth_allIn_iff.1 hfs) k (Nat.zero_le _) (by omega)
     simpa using h1
   · intro k hk
-    have h1 := (allIn_eq_true.1 hfi) k (Nat.zero_le _) hk
+    have h1 := (KS.PK.mth_allIn_iff.1 hfi) k (Nat.zero_le _) hk
     simpa using h1
   · intro k hk
-    have h1 := (allIn_eq_true.1 him) k (Nat.zero_le _) hk
+    have h1 := (KS.PK.mth_allIn_iff.1 him) k (Nat.zero_le _) hk
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
     exact ⟨h1.1.1.1, (Key.beq_iff).1 h1.1.1.2, h1.1.2, h1.2⟩
   · intro k hk
-    have h1 := (allIn_eq_true.1 his) k (Nat.zero_le _) (by omega)
+    have h1 := (KS.PK.mth_allIn_iff.1 his) k (Nat.zero_le _) (by omega)
     simpa using h1
 
 @[noinline, expose] def suborbitChecks (st : BFSState) (reps : List ℕ) : Bool :=

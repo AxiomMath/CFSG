@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.Foundations.FactPrime
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -34,7 +35,7 @@ theorem le_normalizer_of_perfect_le148 {A K Le : Subgroup G} {e : G}
     (hK1 : K ≠ ⊥) : A ≤ Subgroup.normalizer (Le : Set G) := by
   intro a ha
   have hLe' : Le.map (MulAut.conj a).toMonoidHom ∈ thetaComponentsAt 3 e :=
-    Sec6.map_conj_mem_thetaComponentsAt (hAe ha) hLe
+    Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer (hAe ha) hLe
   have hKLe' : K ≤ Le.map (MulAut.conj a).toMonoidHom := by
     intro k hk
     refine ⟨a⁻¹ * k * a, hKLe ?_, ?_⟩
@@ -271,7 +272,7 @@ theorem step148PGLImg_of (hSp : Step148PGLSplit) (hCe : Step148PGLCent) : Step14
     · refine Or.inl (le_antisymm (hsplit.trans (sup_le le_rfl hcent)) ?_)
       have hKY : K ≤ Y := (le_of_mem_thetaComponentsIn hP.2.2.2.2.2.1).trans inf_le_left
       have hKX : K ≤ deltaZero A (lB A) Y :=
-        hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono148 hKY)
+        hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono hKY)
       have hEq : img148 A Y K = img148 A Y J := halt
       rw [← hEq]
       exact img148_mono hKX

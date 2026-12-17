@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -86,7 +87,7 @@ theorem kga_card_automizer {L' : Type} [Group L'] [Finite L'] {p k : ℕ} (hp : 
         rw [h1] at hh
         rw [show (1 : ZMod p) + 1 = 2 by ring] at hh
         exact hh
-      exact coord_two_ne_zero hp hp2 h2
+      exact two_ne_zero_zmod hp hp2 h2
     · intro y hy
       refine Subtype.ext ?_
       rcases y.2 with h | h

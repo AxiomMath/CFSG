@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusDCoordinates
 public import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterD
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthExcEven
 public import CFSG.LocalAnalysis.StandardType.GGTorusWeylFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -241,7 +242,7 @@ theorem evenSignedGroup_le {H : Subgroup (MulAut (Fin N → Multiplicative (ZMod
     rw [hc', Finset.prod_ite_mem_eq, Finset.prod_const]
   have hneg : (-1 : ZMod p) ≠ 1 := by
     intro h
-    have htwo := zmod_two_ne_zero hp2
+    have htwo := two_ne_zero_of_ne_two hp2
     apply htwo
     have h' := congrArg (fun x : ZMod p => x + 1) h
     simpa only [neg_add_cancel, ← two_mul, mul_one] using h'.symm
@@ -370,7 +371,7 @@ theorem exists_ggTorusTorWit_of_planeCoordinates {m : ℕ} {G : Type} [Group G]
     (hE : ∀ g, g ∈ τ.range ↔ g ^ p = 1 ∧ g ∈ D.range)
     (ζ : μ) (hζp : ζ ^ p = 1) (hζ1 : ζ ≠ 1) (n : Fin N → G)
     (hnfull : ∀ i a, n i * D a * (n i)⁻¹ =
-      D (a * (corTuple (Matrix.of (TauCeti.DynkinType.typeDSimpleRoot N hN))
+      D (a * (corTuple (Matrix.of (TauCeti.DynkinType.typeDBourbakiSimpleRoot N (by omega)))
         i (rootCoordinates hN a i))⁻¹))
     (hnprime : ∀ i f, n i * τ f * (n i)⁻¹ = τ (simpleReflection hN i f))
     (hZ : Subgroup.center G = ⊥) (hcent : Subgroup.centralizer (τ.range : Set G) ≤ D.range)
@@ -380,10 +381,11 @@ theorem exists_ggTorusTorWit_of_planeCoordinates {m : ℕ} {G : Type} [Group G]
     (hno : ∀ g : G, ∀ i : Fin N,
       (∀ f, g * τ f * g⁻¹ = τ (sgnAut i f)) → False) :
     ∃ w : GGTorusTorWit m N G (scalarA τ.range),
-      w.Holds (CartanMatrix.D N) (ggCoxeterMatrixD N) ∧
+      w.Holds ((CartanMatrix.D N).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD N) ∧
         w.Tsc = D.range ∧ (∀ i, w.n i = n i) ∧
         (∀ i z, w.cor i z =
-          D (corTuple (Matrix.of (TauCeti.DynkinType.typeDSimpleRoot N hN)) i (l.symm z))) ∧
+          D (corTuple (Matrix.of (TauCeti.DynkinType.typeDBourbakiSimpleRoot N (by omega))) i
+            (l.symm z))) ∧
         (∀ a ∈ w.T, ∃ t ∈ w.Tsc, a = MulAut.conj t) ∧ Odd (Nat.card w.Tsc) := by
   classical
   have : NeZero m := ⟨hm.pos.ne'⟩
@@ -397,13 +399,14 @@ theorem exists_ggTorusTorWit_of_planeCoordinates {m : ℕ} {G : Type} [Group G]
       exact ⟨R.symm a, rfl⟩
     · rintro ⟨a, rfl⟩
       exact ⟨R a, by change D (R.symm (R a)) = _; rw [R.symm_apply_apply]⟩
-  have hRcor : ∀ i z, R.symm (corTuple (CartanMatrix.D N).transpose i z) =
-      corTuple (Matrix.of (TauCeti.DynkinType.typeDSimpleRoot N hN)) i z := by
+  have hRcor : ∀ i z,
+      R.symm (corTuple ((CartanMatrix.D N).submatrix Fin.rev Fin.rev).transpose i z) =
+      corTuple (Matrix.of (TauCeti.DynkinType.typeDBourbakiSimpleRoot N (by omega))) i z := by
     intro i z
     apply R.injective
     rw [MulEquiv.apply_symm_apply, rootCoordinateEquiv_apply, rootCoordinates_corTuple]
   have hnformula : ∀ i a, n i * φ a * (n i)⁻¹ =
-      φ a * (φ (corTuple (CartanMatrix.D N).transpose i (a i)))⁻¹ := by
+      φ a * (φ (corTuple ((CartanMatrix.D N).submatrix Fin.rev Fin.rev).transpose i (a i)))⁻¹ := by
     intro i a
     have hRa : rootCoordinates hN (R.symm a) = a := by
       rw [← rootCoordinateEquiv_apply hN hm l,
@@ -414,7 +417,7 @@ theorem exists_ggTorusTorWit_of_planeCoordinates {m : ℕ} {G : Type} [Group G]
     rw [hRcor, map_mul, map_inv]
   obtain ⟨hnN, eW, heW⟩ := exists_markedAutomizer hp2 hN τ hτ n hnprime hNsig hno
   obtain ⟨hnA, eA, heA⟩ := markedWeyl_innerImage τ.range
-    (CFSG.mulAutConj_injective_of_center_eq_bot hZ) n hnN eW heW
+    (conj_injective_of_center_bot hZ) n hnN eW heW
   let ρ : (ggCoxeterMatrixD N).Group →* MulAut ↥(scalarA τ.range) :=
     (ggAutomizer (MulAut.conj : G →* MulAut G).range (scalarA τ.range)).subtype.comp
       eA.toMonoidHom
@@ -433,16 +436,30 @@ theorem exists_ggTorusTorWit_of_planeCoordinates {m : ℕ} {G : Type} [Group G]
     change (((eA ((ggCoxeterMatrixD N).simple i) : MulAut ↥(scalarA τ.range)) a :
       ↥(scalarA τ.range)) : MulAut G) = _
     rw [heA, ggConjAut_apply]
-  obtain ⟨B, hCB, hBC⟩ := exists_int_matrix_inverse_mod_D (by omega : 2 ≤ N) hm
+  obtain ⟨B, hCB, hBC⟩ : ∃ B : Matrix (Fin N) (Fin N) ℤ,
+      (Int.castRingHom (ZMod m)).mapMatrix ((CartanMatrix.D N).submatrix Fin.rev Fin.rev * B) = 1 ∧
+        (Int.castRingHom (ZMod m)).mapMatrix (B * (CartanMatrix.D N).submatrix Fin.rev Fin.rev) =
+          1 := by
+    obtain ⟨B, hCB, hBC⟩ := exists_int_matrix_inverse_mod_D (m := m) (by omega : 2 ≤ N) hm
+    refine ⟨B.submatrix Fin.rev Fin.rev, ?_, ?_⟩
+    · rw [show (CartanMatrix.D N).submatrix Fin.rev Fin.rev * B.submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D N * B).submatrix Fin.revPerm Fin.revPerm from
+          Matrix.submatrix_mul_equiv _ _ _ Fin.revPerm _, RingHom.mapMatrix_apply,
+        ← Matrix.submatrix_map, ← RingHom.mapMatrix_apply, hCB, Matrix.submatrix_one_equiv]
+    · rw [show B.submatrix Fin.rev Fin.rev * (CartanMatrix.D N).submatrix Fin.rev Fin.rev =
+          (B * CartanMatrix.D N).submatrix Fin.revPerm Fin.revPerm from
+          Matrix.submatrix_mul_equiv _ _ _ Fin.revPerm _, RingHom.mapMatrix_apply,
+        ← Matrix.submatrix_map, ← RingHom.mapMatrix_apply, hBC, Matrix.submatrix_one_equiv]
   obtain ⟨w, hwT, hwTsc, hwcor, hwn, hw⟩ := exists_ggTorusTorWit_of_scalarRootCoordinates_columns_mod
-    l φ hφ (CartanMatrix.D N) B hCB hBC hZ τ.range
+    l φ hφ ((CartanMatrix.D N).submatrix Fin.rev Fin.rev) B hCB hBC hZ τ.range
     (fun g => by rw [hφrange]; exact hE g) ζ hζp hζ1 n hnA hnformula
     (hφrange.symm ▸ hcent) (ggCoxeterMatrixD N) ρ
     ((ggAutomizer _ _).subtype_injective.comp eA.injective) hρrange hρsimple
   refine ⟨w, hw, hwTsc.trans hφrange, hwn, ?_, ?_, ?_⟩
   · intro i z
     rw [hwcor]
-    change D (R.symm (corTuple (CartanMatrix.D N).transpose i (l.symm z))) = _
+    change D (R.symm (corTuple ((CartanMatrix.D N).submatrix Fin.rev Fin.rev).transpose i
+      (l.symm z))) = _
     rw [hRcor]
   · rw [hwT, hwTsc]
     rintro _ ⟨a, rfl⟩

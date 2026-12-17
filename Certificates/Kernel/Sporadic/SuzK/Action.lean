@@ -14,7 +14,6 @@ import Mathlib.Tactic.NormNum
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Suz.CertificateBase
 
 public section
 

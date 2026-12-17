@@ -46,7 +46,7 @@ theorem exists_mul_of_mem {z s : G}
     (hs : s ∈ rightConjugate R z) : ∃ r ∈ R, r⁻¹ * s ∈ A ⊓ centralizer (J : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSR : rightConjugate R z ≤ centralizer (R : Set G) :=
-    hz.trans (centralizer_le fun r hr => mem_sup_left hr)
+    hz.trans (centralizer_le fun r hr => Subgroup.mem_sup_left hr)
   have hSAK := conj_le_sup_centralizer (lemma33Two_of h32 h4 h34) hc.hyp hc.sylowR ⟨z, rfl⟩ hSR
   have hRS : IsPGroup 2 ↥(R ⊔ rightConjugate R z) :=
     IsPGroup.to_sup_of_normal_left' hc.sylowR.isPGroup (hc.sylowR.isPGroup.map _)
@@ -54,7 +54,7 @@ theorem exists_mul_of_mem {z s : G}
   have hle := le_sup_of_isSylowOf (centralizer_le_normalizer _) hc.sylowR le_sup_left hRS
     (sup_le (hc.sylowR.le.trans le_sup_right) hSAK)
   have hRA : R ≤ normalizer (A : Set G) := hc.sylowR.le.trans (centralizer_le_normalizer _)
-  have hs' : s ∈ ((R ⊔ A : Subgroup G) : Set G) := hle (mem_sup_right hs)
+  have hs' : s ∈ ((R ⊔ A : Subgroup G) : Set G) := hle (Subgroup.mem_sup_right hs)
   rw [coe_mul_of_left_le_normalizer_right R A hRA] at hs'
   obtain ⟨r, hr, a, ha, rfl⟩ := hs'
   refine ⟨r, hr, ?_⟩
@@ -62,9 +62,9 @@ theorem exists_mul_of_mem {z s : G}
   obtain ⟨t, ht, hρ⟩ := hV.aPart_mem
   have hsC := hz hs
   have hst : Commute (r * a) t :=
-    (mem_centralizer_iff.mp hsC t (mem_sup_right ht)).symm
+    (mem_centralizer_iff.mp hsC t (Subgroup.mem_sup_right ht)).symm
   have hsρ : Commute (r * a) (t⁻¹ * p) :=
-    (mem_centralizer_iff.mp hsC _ (mem_sup_left hρ)).symm
+    (mem_centralizer_iff.mp hsC _ (Subgroup.mem_sup_left hρ)).symm
   have hrt : Commute r t := (hc.commute_T_R ht hr).symm
   have hrρ : Commute r (t⁻¹ * p) := hc.commute_R h32 hr hρ
   have hat : Commute a t := by
@@ -197,7 +197,7 @@ theorem inf_sec3V_le : sec3V R T ⊓ A ≤ J := by
       exact mem_centralizer_iff.mp h1 j hj
     have hT'W : rightConjugate T b⁻¹ ≤ sec3W R T := by
       have hcen : rightConjugate T b⁻¹ ≤ centralizer ((R ⊔ T : Subgroup G) : Set G) := by
-        refine le_centralizer_sup ?_ ?_
+        refine ClassicalInvolution.Q3.TL4.le_centralizer_sup ?_ ?_
         · intro u hu
           rw [mem_centralizer_iff]
           intro r hr

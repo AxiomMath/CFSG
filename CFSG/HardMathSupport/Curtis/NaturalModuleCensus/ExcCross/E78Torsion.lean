@@ -39,7 +39,7 @@ theorem sq_eq_one_of_zpowMatrix_cartan_eq_one [Finite K] (hτ : τ = Tag.E7 ∨ 
 noncomputable def cubeCoordTorusPow
     (x : Fin τ.rank → (powMonoidHom 3 : Kˣ →* Kˣ).ker) : TableBExc.torusPow τ K 3 :=
   ⟨⟨(torusCoordHom τ K fun i => (x i : Kˣ) : torusGroup τ K),
-      CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (SetLike.coe_mem _)⟩,
+      LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (SetLike.coe_mem _)⟩,
     SetLike.coe_mem _, Subtype.ext (by
       have hx : (fun i => (x i : Kˣ)) ^ 3 = 1 := funext fun i => (MonoidHom.mem_ker).1 (x i).2
       have h : (torusCoordHom τ K fun i => (x i : Kˣ)) ^ 3 = 1 := by

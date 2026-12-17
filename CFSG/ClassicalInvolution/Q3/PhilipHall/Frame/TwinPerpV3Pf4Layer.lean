@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf9Lie
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3PfDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.FStarNormal
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
@@ -23,16 +24,6 @@ section Sec
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
-theorem members_sylow_q8 (h : PerpHypS n Y R S t) :
-    ∀ M ∈ CoreAssembly.conjClass (tightCore R), ∀ P : Subgroup Y, IsSylow2In P M →
-      Nonempty (↥P ≃* QuaternionGroup 2) := by
-  have hC := CoreData.of_S h.core
-  rintro _ ⟨g', rfl⟩
-  apply forall_sylow_iso_of_exists
-  obtain ⟨P, hP', ⟨e⟩⟩ := hC.datum.exists_sylow_q8 hC.q8
-  exact ⟨conjSub g' P, hP'.conj g', ⟨(Subgroup.equivMapOfInjective P (MulAut.conj g').toMonoidHom
-    (MulAut.conj g').injective).symm.trans e⟩⟩
-
 theorem layer_q8Section (h : PerpHypS n Y R S t) {c : Y} (hc : c * c = 1) :
     Q8Section (↥(coreHull (CoreAssembly.conjClass (tightCore R)) c) ⧸
         classicalInvolutionOddCore ↥(coreHull (CoreAssembly.conjClass (tightCore R)) c))
@@ -42,14 +33,14 @@ theorem layer_q8Section (h : PerpHypS n Y R S t) {c : Y} (hc : c * c = 1) :
   exact q8Section_secFam hC.hyp hc2
     (TwinADescent3.isPGroup_two_quotient_conjClass
       (TwinEdge.isPGroup_two_quotient_of_le (tightCore_le R) hC.datum.twoGroup))
-    (members_sylow_q8 h) hC.aEmpty_all
+    (TwinPerp23.members_sylow_q8 h) hC.aEmpty_all
 
 theorem card_layer_lt (h : PerpHypS n Y R S t) {c : Y} (hc1 : c ≠ 1) :
     Nat.card (↥(coreHull (CoreAssembly.conjClass (tightCore R)) c) ⧸
       classicalInvolutionOddCore ↥(coreHull (CoreAssembly.conjClass (tightCore R)) c)) < n := by
   have hC := CoreData.of_S h.core
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+    TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
   have hne : Subgroup.centralizer ({c} : Set Y) ≠ ⊤ := by
     intro htop
     apply hc1

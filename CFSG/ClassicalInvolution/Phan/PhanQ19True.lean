@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanQ18Machinery
 public import CFSG.ClassicalInvolution.Phan.PhanD13Final
 public import CFSG.ClassicalInvolution.Phan.PhanP21Graph
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -94,8 +95,8 @@ variable {p f}
 
 theorem phanD4Geometry_of_shortCycleTrue (H : PhanD4ShortCycleTrue p f) : PhanD4Geometry p f := by
   intro hp2 hq
-  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := StdModel.card_K hq
-  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_gf hp2 (2 * f)
+  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_K hq
+  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_galoisField_td4 hp2 (2 * f)
   have hPG : PhanD4PointGeometryTrue (stdModel hp2 hq).S :=
     ⟨(stdModel hp2 hq).ptStep0 hp2 hq, (stdModel hp2 hq).ptEdge hp2 hq,
       (stdModel hp2 hq).connected hp2 hq, (stdModel hp2 hq).ediam_le_two hp2 hq,

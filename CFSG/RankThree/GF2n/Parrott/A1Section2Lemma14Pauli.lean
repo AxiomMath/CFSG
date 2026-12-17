@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.U33Defs
 import all CFSG.Quasithin.Recognition.U33Defs
 public import CFSG.RankThree.GF2n.Parrott.A1Section2Lemma13Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -135,7 +137,7 @@ variable {G : Type} [Group G] [Finite G] {z : G}
     rintro a b ⟨haH, ha⟩ ⟨hbH, hb⟩
     refine ⟨(H z).mul_mem haH hbH, ?_⟩
     set d := b * w * b⁻¹ * w⁻¹ with hd
-    have had : a * d * a⁻¹ = d := conj_eq_of_mem_zpowers haH hb
+    have had : a * d * a⁻¹ = d := conj_eq_of_mem_zpowers_z haH hb
     have e : a * b * w * (a * b)⁻¹ * w⁻¹ = (a * d * a⁻¹) * (a * w * a⁻¹ * w⁻¹) := by
       rw [hd]; group
     rw [e, had]
@@ -144,7 +146,7 @@ variable {G : Type} [Group G] [Finite G] {z : G}
     rintro b ⟨hbH, hb⟩
     refine ⟨(H z).inv_mem hbH, ?_⟩
     have e : b⁻¹ * w * b⁻¹⁻¹ * w⁻¹ = b⁻¹ * (b * w * b⁻¹ * w⁻¹)⁻¹ * b⁻¹⁻¹ := by group
-    rw [e, conj_eq_of_mem_zpowers ((H z).inv_mem hbH) ((zpowers z).inv_mem hb)]
+    rw [e, conj_eq_of_mem_zpowers_z ((H z).inv_mem hbH) ((zpowers z).inv_mem hb)]
     exact (zpowers z).inv_mem hb
 
 omit [Finite G] in
@@ -239,7 +241,7 @@ theorem mem_CJs_sup_zpowers_cases {r : G} (hrC : ∀ c ∈ CJ z (s1 * s2⁻¹), 
     (hr2 : r * r = z) {m : G} (hm : m ∈ CJ z (s1 * s2⁻¹) ⊔ zpowers r) :
     m ∈ CJ z (s1 * s2⁻¹) ∨ ∃ c ∈ CJ z (s1 * s2⁻¹), m = c * r := by
   have hn : zpowers r ≤ Subgroup.normalizer (CJ z (s1 * s2⁻¹) : Set G) := by
-    apply le_normalizer_of_commute
+    apply q_normalizes_of_comm
     intro ρ hρ c hc
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hρ
     exact (Commute.zpow_left (show Commute r c from hrC c hc) k).eq
@@ -279,7 +281,7 @@ theorem exists_z4q8 {c₁ r e : G} (hc₁H : c₁ ∈ H z)
   have hc₁r' : c₁ * r * c₁⁻¹ = z * r := by
     calc c₁ * r * c₁⁻¹ = (c₁ * r * c₁⁻¹ * r⁻¹) * r := by group
       _ = z * r := by rw [hc₁r]
-  have hzc : ∀ g ∈ H z, g * z = z * g := fun g hg => commute_z_of_mem_H hg
+  have hzc : ∀ g ∈ H z, g * z = z * g := fun g hg => H_commute_w hg
   have hxc : ∀ c ∈ C, x * c * x⁻¹ = e * c * e⁻¹ := by
     intro c hc
     have hc₁ec : c₁ * (e * c * e⁻¹) = (e * c * e⁻¹) * c₁ :=

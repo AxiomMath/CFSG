@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.PartII.Herm.Classify
 public import CFSG.LieType.Universal.Unitary.Hermitian
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryField
 public import TauCeti.LinearAlgebra.Matrix.CrossProduct
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.CrossProduct
 
 public section
 
@@ -630,27 +632,6 @@ private theorem eq_smul_of_image_le_span (_hσ : ∀ c, σ (σ c) = c)
   field_simp [hkB]
 
 omit [Finite K] in
-private theorem exists_mulVec_ne_zero_of_ne_zero {B : Matrix (Fin 3) (Fin 3) K}
-    (hB : B ≠ 0) : ∃ z : Fin 3 → K, B *ᵥ z ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hB
-  ext i j
-  have hh := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using hh
-
-omit [Finite K] in
-private theorem exists_smul_of_cross_eq_zero {u v : Fin 3 → K} (hu : u ≠ 0)
-    (h : crossProduct u v = 0) : ∃ c : K, v = c • u := by
-  by_contra hc
-  push Not at hc
-  have hli : LinearIndependent K ![u, v] := by
-    rw [LinearIndependent.pair_iff' hu]
-    intro a ha
-    exact (hc a) ha.symm
-  exact (crossProduct_ne_zero_iff_linearIndependent.mpr hli) h
-
-omit [Finite K] in
 private theorem eq_zero_of_herm_right (hσ : ∀ c, σ (σ c) = c) {x : Fin 3 → K}
     (h : ∀ y : Fin 3 → K, herm σ y x = 0) : x = 0 := by
   apply eq_zero_of_herm (σ := σ)
@@ -690,7 +671,7 @@ private theorem exists_smul_of_cross_of_rank_one (hσ : IsUnitaryInvolution σ)
       crossProduct (B *ᵥ α) (D *ᵥ β) + crossProduct (D *ᵥ α) (B *ᵥ β) = 0) :
     ∃ c : K, D = c • B := by
   classical
-  obtain ⟨z, hz⟩ := exists_mulVec_ne_zero_of_ne_zero hBne
+  obtain ⟨z, hz⟩ := linConj_exists_mulVec_ne_zero hBne
   let u : Fin 3 → K := B *ᵥ z
   have hu : u ≠ 0 := hz
   have hu_mem : u ∈ LinearMap.range B.mulVecLin := ⟨z, rfl⟩
@@ -728,7 +709,7 @@ private theorem exists_smul_of_cross_of_rank_one (hσ : IsUnitaryInvolution σ)
     have hcond := hpol z (h : Fin 3 → K)
     have hcross : crossProduct u (D *ᵥ (h : Fin 3 → K)) = 0 := by
       simpa [u, hBH h] using hcond
-    exact exists_smul_of_cross_eq_zero hu hcross
+    exact exists_smul_eq_of_cross_eq_zero hu hcross
   have hHorth : ∀ v : Fin 3 → K,
       (∀ h : H, herm σ (h : Fin 3 → K) v = 0) → v ∈ (K ∙ u : Submodule K (Fin 3 → K)) := by
     intro v hv
@@ -812,11 +793,11 @@ private theorem card_le_of_smul_line [CharP K 2]
       have hEq : σ c • B0 = c • B0 := by
         calc
           σ c • B0 = conjTr σ (c • B0) := by
-            rw [conjTr_smul, hB0]
+            rw [StandardType.QTwo.qTwoFrontQ_invol_conjTr_smul, hB0]
           _ = conjTr σ (D : Matrix (Fin 3) (Fin 3) K) := by rw [← hc]
           _ = D := hDherm
           _ = c • B0 := hc
-      obtain ⟨z, hz⟩ := exists_mulVec_ne_zero_of_ne_zero hB0ne
+      obtain ⟨z, hz⟩ := linConj_exists_mulVec_ne_zero hB0ne
       have hzEq : σ c • (B0 *ᵥ z) = c • (B0 *ᵥ z) := by
         have := congrArg (fun M : Matrix (Fin 3) (Fin 3) K => M *ᵥ z) hEq
         simpa [Matrix.smul_mulVec] using this
@@ -976,16 +957,6 @@ private theorem eq_blockMat_of_block [CharP K 2] (_hσ : IsUnitaryInvolution σ)
   fin_cases i <;> fin_cases j <;>
     simp [blockMat, hD00, hD10, hD20, hD01, hD02, hD21, hD22]
 
-theorem crossProduct_mulVec_mulVec {R : Type*} [CommRing R]
-    (M : Matrix (Fin 3) (Fin 3) R) (u v : Fin 3 → R) :
-    crossProduct (M *ᵥ u) (M *ᵥ v) =
-      (Matrix.adjugate M)ᵀ *ᵥ crossProduct u v := by
-  ext i
-  fin_cases i <;>
-    simp [cross_apply, Matrix.adjugate_fin_three, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_three] <;>
-    ring
-
 private theorem card_le_sq_of_rank_two [CharP K 2]
     (hK : Nat.card K = (2 ^ f) ^ 2) (hσ : IsUnitaryInvolution σ)
     (hσeq : σ = CFSG.LieType.BorelTits.unitaryInvolution K 2 f)
@@ -1008,7 +979,7 @@ private theorem card_le_sq_of_rank_two [CharP K 2]
     let M : Matrix (Fin 3) (Fin 3) K := conjTr σ P.val
     have hM : ∀ u v : Fin 3 → K,
         crossProduct (M *ᵥ u) (M *ᵥ v) = (Matrix.adjugate M)ᵀ *ᵥ crossProduct u v :=
-      fun u v => crossProduct_mulVec_mulVec M u v
+      fun u v => Matrix.mulVec_cross_mulVec M u v
     have hTD : T D *ᵥ α = M *ᵥ (D *ᵥ (P.val *ᵥ α)) := by
       simp [T, M, Matrix.mulVec_mulVec, mul_assoc]
     have hTE : T E *ᵥ β = M *ᵥ (E *ᵥ (P.val *ᵥ β)) := by
@@ -1022,7 +993,7 @@ private theorem card_le_sq_of_rank_two [CharP K 2]
   have hDherm (D : S) : conjTr σ (T (D : Matrix (Fin 3) (Fin 3) K)) = T (D : Matrix (Fin 3) (Fin 3) K) := by
     change conjTr σ (conjTr σ P.val * (D : Matrix (Fin 3) (Fin 3) K) * P.val) =
       conjTr σ P.val * (D : Matrix (Fin 3) (Fin 3) K) * P.val
-    rw [conjTr_mul, conjTr_mul, conjTr_conjTr hσ.invol, hherm D D.property]
+    rw [conjTr_mul, conjTr_mul, LieType.SeitzGeneration.SUPair.conjTr_conjTr hσ.invol, hherm D D.property]
     noncomm_ring
   have hDcond (D : S) : ∀ α β : Fin 3 → K,
       crossProduct (Matrix.diagonal ![0, 1, 1] *ᵥ α) (T (D : Matrix (Fin 3) (Fin 3) K) *ᵥ β) +
@@ -1190,7 +1161,7 @@ theorem card_le_sq_of_hermitian_polarized_cross {K : Type} [Field K] [Finite K] 
         have hBrank : finrank K (LinearMap.range B.mulVecLin) = 1 := by
           have hle := hrank_le_one B hB
           have hpos : 0 < finrank K (LinearMap.range B.mulVecLin) := by
-            obtain ⟨z, hz⟩ := exists_mulVec_ne_zero_of_ne_zero hBne
+            obtain ⟨z, hz⟩ := linConj_exists_mulVec_ne_zero hBne
             have hmem : B *ᵥ z ∈ LinearMap.range B.mulVecLin := ⟨z, rfl⟩
             have hspan_le : (K ∙ (B *ᵥ z) : Submodule K (Fin 3 → K)) ≤
                 LinearMap.range B.mulVecLin := by

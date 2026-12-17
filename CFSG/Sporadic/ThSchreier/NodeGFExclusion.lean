@@ -13,7 +13,6 @@ public import Certificates.Certificate2309
 public import Certificates.Certificate2311
 public import Certificates.Certificate2313
 public import Certificates.Certificate2314
-public import Certificates.Certificate2315
 public import Certificates.Certificate2317
 public import Certificates.Certificate2321
 public import Certificates.Certificate2322
@@ -69,9 +68,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Schreier.J1QT
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.StronglyEmbedded.ParityCriterion
@@ -79,6 +76,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -86,13 +84,9 @@ namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.ComponentClassification.OuterAutomorphisms Subgroup
 
-open CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3 in
-private theorem native_ab_ne_ba : eqRows (mulRows rowsA rowsB) (mulRows rowsB rowsA) = false :=
-  Certificates.certificate2335
-
 open CFSG.Sporadic.Th.Max3 in
 theorem ab_ne_ba : a * b ≠ b * a :=
-  (isRows_a.mul isRows_b).ne_of_eqRows (isRows_b.mul isRows_a) native_ab_ne_ba
+  (isRows_a.mul isRows_b).ne_of_eqRows (isRows_b.mul isRows_a) Certificates.certificate2335
 
 theorem th_not_comm : ∃ x y : Blueprint.NativeSporadic.Th, x * y ≠ y * x := by
   refine ⟨thEquivJ.symm a, thEquivJ.symm b, fun h => ab_ne_ba ?_⟩

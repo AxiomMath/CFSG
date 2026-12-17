@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf4Conn
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Core
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -133,7 +134,7 @@ theorem secPath_of_transitive (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup
       (((TwinADescent.coreAt c M).subgroupOf C).subgroupOf X).map (QuotientGroup.mk' N₀) := by
     rw [AscQuot.map_conjSub]
     exact hy
-  obtain ⟨n, hn, hn'⟩ := Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd
+  obtain ⟨n, hn, hn'⟩ := T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd
     (hΛ.conjInvariant x _ hBΛ) hMΛ himg
   rw [← conjSub_mul] at hn'
   have hMB := eq_conjSub_of_hull_eq hΩ hc2 hB hM (n * x) hn'

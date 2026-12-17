@@ -4,6 +4,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Data.ZMod.QuotientGroup
 import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,33 +44,6 @@ private theorem l28m_card_quotient {G : Type} [Group G] [Finite G]
   have h3 : 3 * Nat.card G = (l28mInn G).index * Nat.card G := by rw [← h]
   exact (Nat.eq_of_mul_eq_mul_right hpos h3).symm
 
-private theorem l28m_eq_or_eq_inv_of_card_three {Q : Type*} [Group Q] (hQ : Nat.card Q = 3)
-    {x y : Q} (hx : x ≠ 1) (hy : y ≠ 1) : y = x ∨ y = x⁻¹ := by
-  have hfin : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have hord : orderOf x = 3 := by
-    have hd : orderOf x ∣ 3 := hQ ▸ orderOf_dvd_natCard x
-    rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hx
-    · exact h
-  have hx3 : x ^ 3 = 1 := hord ▸ pow_orderOf_eq_one x
-  have htop : Subgroup.zpowers x = ⊤ :=
-    Subgroup.eq_top_of_card_eq _ (by rw [Nat.card_zpowers, hord, hQ])
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (htop ▸ Subgroup.mem_top y)
-  have hmod := zpow_mod_orderOf x n
-  rw [hord, hn] at hmod
-  have hk : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases hk with h | h | h
-  · rw [show ((3 : ℕ) : ℤ) = 3 from rfl, h, zpow_zero] at hmod
-    exact absurd hmod.symm hy
-  · rw [show ((3 : ℕ) : ℤ) = 3 from rfl, h, zpow_one] at hmod
-    exact Or.inl hmod.symm
-  · rw [show ((3 : ℕ) : ℤ) = 3 from rfl, h] at hmod
-    refine Or.inr ?_
-    rw [← hmod]
-    refine eq_inv_of_mul_eq_one_left ?_
-    calc x ^ (2 : ℤ) * x = x ^ 3 := by group
-      _ = 1 := hx3
-
 theorem l28m_exists_conj_of_pow_eq_one {G : Type} [Group G] [Finite G]
     (hZ : ∀ x : G, (∀ y : G, x * y = y * x) → x = 1) (hA : Nat.card (MulAut G) = 3 * Nat.card G)
     {ψ : MulAut G} {m : ℕ} (hψ : ψ ^ m = 1) (hm : Nat.Coprime m 3) :
@@ -108,7 +82,7 @@ theorem l28m_exists_conj_mul_of_outer {G : Type} [Group G] [Finite G]
     calc β = (β⁻¹)⁻¹ := (inv_inv β).symm
       _ = (MulAut.conj k)⁻¹ * φ := by rw [this]; group
       _ = MulAut.conj k⁻¹ * φ := by rw [map_inv]
-  rcases l28m_eq_or_eq_inv_of_card_three hQ (hnot φ hφ) (hnot α hα) with h | h
+  rcases eq_or_inv_of_card_three hQ (hnot φ hφ) (hnot α hα) with h | h
   · exact Or.inl (hmk α h)
   · refine Or.inr (hmk α⁻¹ ?_)
     rw [map_inv, h, inv_inv]

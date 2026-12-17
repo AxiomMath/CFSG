@@ -30,11 +30,6 @@ theorem relIndex_le_mul_inf [Finite G] {P U C : Subgroup G} :
   have := relIndex_le_mul (A := P ⊓ U) (U := U) (C := C) inf_le_right
   rwa [Subgroup.inf_relIndex_right] at this
 
-theorem relIndex_conjSub (g : G) (K L : Subgroup G) :
-    (conjSub g K).relIndex (conjSub g L) = K.relIndex L :=
-  Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) K L
-    (MulEquiv.injective _)
-
 theorem relIndex_centralizer_conjSub (g : G) (X U : Subgroup G) :
     (Subgroup.centralizer (conjSub g X : Set G)).relIndex (conjSub g U) =
       (Subgroup.centralizer (X : Set G)).relIndex U := by

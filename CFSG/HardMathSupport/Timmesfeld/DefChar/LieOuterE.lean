@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterFamilies
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterE
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterF4G2
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_inner_of_elemAbelian_adjointE_gen (hτ : τ = .E6 ∨ τ = .E7 �
   let α : D →* RingAut K := (MonoidHom.fst _ _).comp (Φ.comp ρ)
   have hexpD : ∀ x : D, x ^ p = 1 := fun x => Subtype.ext (hexp x x.2)
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   have hrange : Nat.card α.range ≤ p := card_range_le_of_cyclic α hp hexpD
@@ -196,7 +197,7 @@ theorem lieOuterRankFamF4 : LieOuterRankFam .F4 := by
   have hlt : p < Nat.card D := hcard ▸ lt_pow_three_of_prime hp
   have hfin : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
-  have hcyc := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have hcyc := fieldAut_isCyclic K
   by_cases h2 : q.p = 2
   · have hchar : CharP K ReeTag.F4.prime := by
       have : CharP K q.p := inferInstance
@@ -230,7 +231,7 @@ theorem lieOuterRankFamG2 : LieOuterRankFam .G2 := by
   have hlt : p < Nat.card D := hcard ▸ lt_pow_three_of_prime hp
   have hfin : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
-  have hcyc := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have hcyc := fieldAut_isCyclic K
   by_cases h2 : q.p = 2
   · have hK2 : Nat.card K = 2 ^ q.exponent := by rw [hK, h2]
     have hq3 : 3 ≤ q.card :=

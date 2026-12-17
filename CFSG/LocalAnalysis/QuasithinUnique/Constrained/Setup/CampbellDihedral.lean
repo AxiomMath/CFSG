@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellCentrality
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -13,15 +14,9 @@ section Dihedral
 
 variable {G : Type*} [Group G]
 
-theorem normal_of_le_center' {N : Subgroup G} (h : N ≤ Subgroup.center G) : N.Normal :=
-  ⟨fun n hn g => by
-    have := Subgroup.mem_center_iff.mp (h hn) g
-    have e : g * n * g⁻¹ = n := by rw [this]; group
-    rw [e]; exact hn⟩
-
 theorem cj_eq_of_le_center {N : Subgroup G} (h : N ≤ Subgroup.center G) (g : G) :
     cj N g = N := by
-  have := normal_of_le_center' h
+  have := Subgroup.normal_of_le_center h
   exact cj_eq_self_of_normal
 
 @[expose] def Wnc (S : Sylow 2 G) (α : (S : Subgroup G) ≃* (S : Subgroup G)) : Subgroup G :=
@@ -183,7 +178,7 @@ theorem commutator_Wnc_Wnc_le (α : (S : Subgroup G) ≃* (S : Subgroup G))
     (hV : aimg (S : Subgroup G) α (Vmod G) ≤ CFSG.pCore 2 G)
     (hF : aimg (S : Subgroup G) α (Fcore G) ≠ Fcore G) :
     ⁅Wnc S α, Wnc S α⁆ ≤ aimg (S : Subgroup G) α (Zfix S) := by
-  have := normal_of_le_center' (h.aimg_Zfix_le_center α hV hF)
+  have := Subgroup.normal_of_le_center (h.aimg_Zfix_le_center α hV hF)
   have h2 : ⁅Wnc S α, ⨆ g : G, cj (aimg (S : Subgroup G) α (Fcore G)) g⁆ ≤
       aimg (S : Subgroup G) α (Zfix S) :=
     commutator_iSup_le_normal _ (fun g => by
@@ -207,7 +202,7 @@ theorem sq_mem_of_mem_Wnc (α : (S : Subgroup G) ≃* (S : Subgroup G))
           Subgroup.mem_iSup_of_mem g hx
         rwa [← Wnc_eq_iSup α] at this
       · have hel := isElemAbelian_cj (isElemAbelian_aimg α (isElemAbelian_Fcore (G := G))) g
-        rw [(isElemAbelian_iff.mp hel).2 x hx]
+        rw [(B6.isElemAbelian_iff.mp hel).2 x hx]
         exact one_mem _
     · exact ⟨one_mem _, by simp⟩
     · rintro a b ⟨ha, ha2⟩ ⟨hb, hb2⟩
@@ -281,7 +276,7 @@ theorem dihedral_commute (α : (S : Subgroup G) ≃* (S : Subgroup G))
   have hhS : hh ∈ (S : Subgroup G) := h.Wnc_le_sylow α hV hhW
   have hel : CFSG.Open.IsElemAbelian 2 (cj (aimg (S : Subgroup G) α (Vmod G)) u⁻¹) :=
     isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) _
-  have hy₁2 : (y₁ : G) ^ 2 = 1 := (isElemAbelian_iff.mp hel).2 y₁ hy₁
+  have hy₁2 : (y₁ : G) ^ 2 = 1 := (B6.isElemAbelian_iff.mp hel).2 y₁ hy₁
   have hv2 : v * v = 1 := by
     rw [← hv₁]
     have h1 : y₁ * y₁ = 1 := Subtype.ext (by simpa [pow_two] using hy₁2)

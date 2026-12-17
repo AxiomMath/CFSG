@@ -26,7 +26,7 @@ theorem oddCore_exactCore_eq_bot (hΩ : Q3T7M.HM Ω) {c : G} (hc2 : c * c = 1)
   classical
   have hc2' : IsPGroup 2 (Subgroup.zpowers c) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
   obtain ⟨t', n', hT, D, hcard, i, hit, hir⟩ := hY
-  obtain ⟨hG2', hD4'⟩ := isOrthTag_ne hT
+  obtain ⟨hG2', hD4'⟩ := PhilipHall.Frame.TwinDimTool.orth_ne_g2d4 hT
   have hG2 : D.tag i ≠ .G2 := hit ▸ hG2'
   have hD4 : D.tag i ≠ .trialityD4 := hit ▸ hD4'
   have hexp : D.exp i = 1 := by
@@ -47,7 +47,7 @@ theorem oddCore_exactCore_eq_bot (hΩ : Q3T7M.HM Ω) {c : G} (hc2 : c * c = 1)
     have h2 := j.2
     omega)
   have hfin : Finite (modelUniv (D.tag j) (D.rank j) 3 (D.exp j) Fact.out).K :=
-    ModelFacts.finite_modelUniv (by norm_num) Fact.out (ih8_isFundTag_mf (D.isFundTag j))
+    ModelFacts.finite_modelUniv (by norm_num) Fact.out (Asc77.isFundTag_modelFacts (D.isFundTag j))
       (D.admissible j)
   obtain ⟨eR⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (by norm_num)
     (D.isFundTag j) (D.admissible j) hG2 hD4 hR

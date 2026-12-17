@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153NBb1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,24 +11,6 @@ open CFSG.Open CFSG.Quasithin
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_le [Finite G] {H : Subgroup G} {c : G}
-    (h : ∀ v ∈ H, c * v * c⁻¹ ∈ H) : c ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj c).toMonoidHom ≤ H := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  have hcard : Nat.card ↥(H.map (MulAut.conj c).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj c).injective
-  have heq : H.map (MulAut.conj c).toMonoidHom = H := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 : c * x * c⁻¹ ∈ H.map (MulAut.conj c).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨w, hw, hwx⟩ := h1
-  have : w = x := by
-    have h2 : c * w * c⁻¹ = c * x * c⁻¹ := hwx
-    simpa using h2
-  exact this ▸ hw
 
 section Abstract
 
@@ -66,7 +49,7 @@ theorem stab_iff_abstract [Finite G] (hEV0 : E ≤ V0) (hV0V : V0 ≤ V)
       (c : G) ∈ Subgroup.normalizer (V0 : Set G) := by
   constructor
   · intro h
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro v hv
     have h1 := h _ (mkQ_mem_imgQ hV0V hv)
     rw [rhoC_mk] at h1

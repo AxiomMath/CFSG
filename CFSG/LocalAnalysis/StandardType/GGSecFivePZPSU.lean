@@ -202,9 +202,8 @@ theorem frob_of_orderOf_eq_three [CharP F 2] (hF : Nat.card F = 64) {θ : F ≃+
   classical
   let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
   let θa : F ≃ₐ[ZMod 2] F :=
-    { θ with
-      commutes' := fun r => congrArg (fun g => g r)
-        (RingHom.ext_zmod (θ.toRingHom.comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F)) }
+    AlgEquiv.ofCommutes θ fun r => congrArg (fun g => g r)
+      (RingHom.ext_zmod (θ.toRingHom.comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F))
   obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 F θa
   have h2 : Nat.card (ZMod 2) = 2 := by simp
   have h64 : ∀ c : F, c ^ 64 = c := fun c => by

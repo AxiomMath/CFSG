@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611D
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611Table
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -342,9 +343,9 @@ theorem eps_eq_one {α : G} (hα : AlphaSpec S z t α) (hF : EFacts611 E t)
       · right; right; right; apply Subtype.ext; simpa [hα', ht'] using e
     rcases key with e | e | e | e
     · rw [e]; exact one_mem _
-    · rw [e]; exact mem_sup_right (mem_zpowers _)
-    · rw [e]; exact mem_sup_left (mem_zpowers _)
-    · rw [e]; exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · rw [e]; exact Subgroup.mem_sup_right (mem_zpowers _)
+    · rw [e]; exact Subgroup.mem_sup_left (mem_zpowers _)
+    · rw [e]; exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
   · apply Subtype.ext
     simpa [hg₁', hg₂', hα', ht'] using T12
   · apply Subtype.ext

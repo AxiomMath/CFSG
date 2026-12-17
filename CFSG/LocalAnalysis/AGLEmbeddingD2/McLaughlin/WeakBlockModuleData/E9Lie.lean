@@ -27,7 +27,7 @@ theorem rootGroup_le_sup_rankOne_of_orth
     D.rootGroup γ ≤ rankOne D.rootGroup i ⊔ rankOne D.rootGroup j := by
   set Φ := RootSystem.ofCartan D.isFiniteType D.divisible with hΦ
   have hij : i ≠ j := fun h => by
-    rw [h, D.isFiniteType.apply_self] at hcij
+    rw [h, D.isFiniteType.isGeneralizedCartan.diag] at hcij
     omega
   have hγΦ : γ ∈ Φ.roots := hγ
   have hnn : ∀ k, 0 ≤ γ k := by
@@ -43,7 +43,7 @@ theorem rootGroup_le_sup_rankOne_of_orth
     simp only [Pi.sub_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
     have hsum : ∑ k, D.cartan i k * γ k = 2 * γ i + D.cartan i j * γ j := by
       rw [Finset.sum_eq_add i j hij]
-      · rw [D.isFiniteType.apply_self]
+      · rw [D.isFiniteType.isGeneralizedCartan.diag]
       · intro k _ ⟨h1, h2⟩
         rw [hsupp k h1 h2, mul_zero]
       · intro h; exact absurd (Finset.mem_univ i) h

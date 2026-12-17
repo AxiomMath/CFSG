@@ -302,3 +302,17 @@ theorem witness_ok : R6.enc (perm6 [[2, 3], [4, 5]]) ∈ saL ∧ R6.enc (perm6 [
   decide +kernel
 
 end CFSG.QuasithinUnique.Borel252.A6
+
+end
+
+namespace CFSG.Quasithin.RonanE211
+open Equiv
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Borel252.A6
+open scoped commutatorElement
+
+public theorem card_perm_six : Nat.card P6 = 720 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+  decide
+
+end CFSG.Quasithin.RonanE211

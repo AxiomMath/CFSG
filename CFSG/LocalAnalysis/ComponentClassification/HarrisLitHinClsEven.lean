@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitaryS
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTISpSocle
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceLinear
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSocle
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,9 +46,9 @@ theorem not_mem_innAut_of_even (hnab : ∃ a b : Y, a * b ≠ b * a)
     (hτ : orderOf τ = 2)
     (hL : Blueprint.LieModel ↥(GSThmB.layerIn (fixedPoints τ)) .PSL 2 p m) : τ ∉ innAut Y := by
   rintro ⟨t₀, rfl⟩
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have ht2 : orderOf t₀ = 2 := by
-    rw [← orderOf_injective _ (conj_injective_of_center hZ) t₀]
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t₀]
     exact hτ
   obtain ⟨B, hB, -⟩ := exists_isComponent_of_eq (centralizer_eq_fixedPoints_conj t₀) hL
   exact OutcomeLocal.no_component_of_even_classical_model ht hY t₀ ht2 B hB
@@ -58,9 +62,9 @@ theorem hinConcl_psl_even (hnab : ∃ a b : Y, a * b ≠ b * a) {n e : ℕ} (hn 
     HinConcl Y p m τ := by
   classical
   have hout := not_mem_innAut_of_even hnab (Or.inl rfl) hY hτ hL
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨⟨-, he, -⟩, K, _, _, hK, ⟨φ₀⟩⟩ := id hY
   set L' := (GSThmB.layerIn (fixedPoints τ)).map (MulAut.conj : Y →* MulAut Y) with hL'
   have hsrc : Assembly.LowTwoRank.StatedClassicalModel (↥L' ⧸ center ↥L') .PSL 2 p m ∨
@@ -113,9 +117,9 @@ theorem hinConcl_psu_even (hnab : ∃ a b : Y, a * b ≠ b * a) {n e : ℕ}
     HinConcl Y p m τ := by
   classical
   have hout := not_mem_innAut_of_even hnab (Or.inr (Or.inl rfl)) hY hτ hL
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨⟨-, he, hn, hne⟩, K, _, _, hK, ⟨φ₀⟩⟩ := hY
   have hUd : UnitaryFieldData 2 e K := ⟨Nat.prime_two, he, by rw [hK, ← pow_mul, mul_comm]⟩
   have hq : ¬ (n = 3 ∧ 2 ^ e = 2) := fun ⟨h3, h2⟩ => hne (by rw [h3, h2])
@@ -145,9 +149,9 @@ theorem hinConcl_psp_even (hnab : ∃ a b : Y, a * b ≠ b * a)
     HinConcl Y p m τ := by
   classical
   have hout := not_mem_innAut_of_even hnab (Or.inr (Or.inr (Or.inl rfl))) hY hτ hL
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨⟨-, he, hr, hne⟩, K, _, _, hK, ⟨φ₀⟩⟩ := hY
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two he hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

@@ -53,7 +53,7 @@ theorem comm_L1_of_card_nine_F4 (h1227 : U3.Stmt13_2_2_7_F4) (hhat : ¬ IsHatA6 
   obtain ⟨I, -, hJX, hcI, hindI, hnat, -⟩ :=
     B2F.structure_of_not_le_of_quot hUe hred hsolv hsyl hJ
   have hI : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hI
     subst hI
     have hbot : autI hUe (thompsonJ X) = ⊥ := by
@@ -83,7 +83,7 @@ theorem comm_L1_of_card_nine_F4 (h1227 : U3.Stmt13_2_2_7_F4) (hhat : ¬ IsHatA6 
     have e : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
       ext k
       rw [Subgroup.mem_subgroupOf]
-      exact A6L74.mem_pCoreOf_iff k
+      exact RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k
     rw [Subgroup.relIndex, e]
     rfl
   have hYK : ∀ y ∈ autI hUe (thompsonJ X), y ^ 3 = 1 → y ∈ autI hUe K := fun y hy hy3 =>

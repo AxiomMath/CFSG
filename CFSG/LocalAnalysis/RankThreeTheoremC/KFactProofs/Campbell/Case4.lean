@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -37,23 +41,6 @@ theorem case4_decomp {G : Type} [Group G] {C U Z : Subgroup G} (hCZ : C ≤ Z) (
       (fun u hu => ⟨1, u, C.one_mem, hu, by simp⟩)
   exact fun z hz => hZS hz
 
-theorem case4_uniq {G : Type} [Group G] {C U : Subgroup G} (hdisj : C ⊓ U = ⊥)
-    {c c' u u' : G} (hc : c ∈ C) (hc' : c' ∈ C) (hu : u ∈ U) (hu' : u' ∈ U)
-    (h : c * u = c' * u') : c = c' ∧ u = u' := by
-  have h1 : c'⁻¹ * c = u' * u⁻¹ := by
-    calc c'⁻¹ * c = c'⁻¹ * (c * u) * u⁻¹ := by group
-      _ = c'⁻¹ * (c' * u') * u⁻¹ := by rw [h]
-      _ = u' * u⁻¹ := by group
-  have h2 : c'⁻¹ * c ∈ C ⊓ U :=
-    ⟨C.mul_mem (C.inv_mem hc') hc, h1 ▸ U.mul_mem hu' (U.inv_mem hu)⟩
-  rw [hdisj, Subgroup.mem_bot] at h2
-  have hcc : c = c' := by
-    have := congrArg (c' * ·) h2
-    simpa using this
-  refine ⟨hcc, ?_⟩
-  subst hcc
-  simpa using h
-
 theorem case4_split_exists {G : Type} [Group G] {C U Z : Subgroup G} (hCZ : C ≤ Z) (hUZ : U ≤ Z)
     (hcomm : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a) (hsum : Z = C ⊔ U) (hdisj : C ⊓ U = ⊥) :
     ∃ π : ↥Z →* ↥U, (∀ u : ↥U, π ⟨(u : G), hUZ u.2⟩ = u) ∧ π.ker = C.subgroupOf Z := by
@@ -71,12 +58,12 @@ theorem case4_split_exists {G : Type} [Group G] {C U Z : Subgroup G} (hCZ : C �
         _ = cc a * (uu a * cc b) * uu b := by group
         _ = cc a * (cc b * uu a) * uu b := by rw [hcomm']
         _ = (cc a * cc b) * (uu a * uu b) := by group
-    exact Subtype.ext (case4_uniq hdisj (hcc _ (a * b).2) (C.mul_mem (hcc a a.2) (hcc b b.2))
+    exact Subtype.ext (eq_of_mul_eq_of_inf_eq_bot hdisj (hcc _ (a * b).2) (C.mul_mem (hcc a a.2) (hcc b b.2))
       (huu _ (a * b).2) (U.mul_mem (huu a a.2) (huu b b.2)) key).2
   · intro u
     have h1 : (1 : G) * (u : G) = cc (u : G) * uu (u : G) := by
       rw [one_mul]; exact hzz _ (hUZ u.2)
-    exact Subtype.ext (case4_uniq hdisj C.one_mem (hcc _ (hUZ u.2)) u.2 (huu _ (hUZ u.2)) h1).2.symm
+    exact Subtype.ext (eq_of_mul_eq_of_inf_eq_bot hdisj C.one_mem (hcc _ (hUZ u.2)) u.2 (huu _ (hUZ u.2)) h1).2.symm
   · ext z
     simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     constructor
@@ -89,7 +76,7 @@ theorem case4_split_exists {G : Type} [Group G] {C U Z : Subgroup G} (hCZ : C �
     · intro hz
       have h1 : (z : G) * 1 = cc (z : G) * uu (z : G) := by
         rw [mul_one]; exact hzz _ z.2
-      have := (case4_uniq hdisj hz (hcc _ z.2) U.one_mem (huu _ z.2) h1).2
+      have := (eq_of_mul_eq_of_inf_eq_bot hdisj hz (hcc _ z.2) U.one_mem (huu _ z.2) h1).2
       exact Subtype.ext this.symm
 
 theorem case4_via_split {G : Type} [Group G] {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type}
@@ -137,25 +124,6 @@ theorem case4_via_split {G : Type} [Group G] {ι : Type} [Fintype ι] [Decidable
     simp only [MonoidHom.comp_apply, hπv₁, hπu₁]
     exact hβeq k u v rfl i
 
-theorem case4_normalizer_centralizer {G : Type} [Group G] {K Q : Subgroup G}
-    (hK : K ≤ normalizer (Q : Set G)) :
-    K ≤ normalizer ((centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro k hk c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro q hq
-  have hq' : k⁻¹ * q * k ∈ Q := (Subgroup.mem_normalizer_iff''.1 (hK hk) q).1 hq
-  have h := hc _ hq'
-  calc q * (k * c * k⁻¹) = k * ((k⁻¹ * q * k) * c) * k⁻¹ := by group
-    _ = k * (c * (k⁻¹ * q * k)) * k⁻¹ := by rw [h]
-    _ = k * c * k⁻¹ * q := by group
-
-theorem case4_normalizer_inf {G : Type} [Group G] {K B C : Subgroup G}
-    (hB : K ≤ normalizer (B : Set G)) (hC : K ≤ normalizer (C : Set G)) :
-    K ≤ normalizer ((B ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff] at hB hC ⊢
-  exact fun k hk x hx => ⟨hB k hk x hx.1, hC k hk x hx.2⟩
-
 omit [Finite A] in
 theorem CampbellHyp.hasNatSection_of_case4 (h : CampbellHyp X K R P) {F : Type} [Field F]
     [Fintype F] (hF : Fintype.card F = 2) {α : ↥K →* ↥(StatedSL 3 F)}
@@ -171,10 +139,10 @@ theorem CampbellHyp.hasNatSection_of_case4 (h : CampbellHyp X K R P) {F : Type} 
       (CFSG.Quasithin.c134CQ X K) := by
   refine hasNatSection_of_via hF hα ?_
   have hKQ : K ≤ normalizer ((CFSG.Quasithin.c134Q X K : Subgroup A) : Set A) :=
-    normalizer_commutator_of_normalizes (le_trans h.K_le (normalizer_pCoreOf X))
+    Quasithin.H13.A5.le_normalizer_commutator (le_trans h.K_le (AGLEmbeddingD2.le_normalizer_twoCore X))
       Subgroup.le_normalizer
   refine case4_via_split ?_ ?_ ?_ hsum hdisj hU
-  · exact case4_normalizer_inf hKQ (case4_normalizer_centralizer hKQ)
+  · exact le_normalizer_inf' hKQ (le_normalizer_centralizer_of_le_normalizer hKQ)
   · intro k hk c hc
     have hkc : k * c = c * k := Subgroup.mem_centralizer_iff.1 hc.2 k hk
     rw [hkc]

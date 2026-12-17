@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic15
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic17
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx53
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic13
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +31,7 @@ theorem cent_Y_yw (_hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂
   have hY := cfg.hY
   have hwS : w ∈ S := Nh_le_S cfg.hwD
   have hSN : S ≤ normalizer (Y : Set G) := hY.S_le_normalizer
-  have hsq1 : (y * w) * (y * w) = 1 := mul_self_eq_one_of_orderOf_eq_two hord
+  have hsq1 : (y * w) * (y * w) = 1 := mul_self_of_orderOf_eq_two hord
   have hwU := hs.w_comm_U cfg
   obtain ⟨m, hm, hmem⟩ := Basic.exists_conj_into_U hUY (fun c hc y hy => (hcentral y hy c hc).symm)
     hcomm hsq hY.card hs.U_four.2

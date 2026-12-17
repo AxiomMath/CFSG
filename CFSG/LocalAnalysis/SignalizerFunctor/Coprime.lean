@@ -110,7 +110,7 @@ theorem signalizer_subgroup_coprime [Finite GroupType] (prime rank : ℕ)
   obtain ⟨subgroup, member⟩ :=
     signalizerFunctorEk_nonempty prime rank prime_prime actor elementary large
   exact coprime_of_centralizer_coprime prime prime_prime subgroup target
-    (elementary_abelian_isPGroup prime subgroup
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime subgroup
       (elementary_abelian_of_le prime elementary member.1))
     (member.1.trans normalizes)
     ((values_coprime subgroup member).of_dvd_right
@@ -132,5 +132,73 @@ theorem invariant_sylow_exists [Finite GroupType] (prime sylowPrime : ℕ)
     (Sylow sylowPrime GroupType)
     (prime_prime.coprime_iff_not_dvd.mp (coprime.of_dvd_right sylow_card_dvd))
   exact ⟨sylow, fixed⟩
+
+end CFSG.SignalizerFunctor.Helpers
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Q3Psi
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+public theorem psi_exists_centralizer_mk {M E : Subgroup X} (hE : IsPGroup 2 E)
+    (hEN : E ≤ normalizer (M : Set X)) (w : ↥M)
+    (hw : ∀ (e : X) (he : e ∈ E), QuotientGroup.mk' (pPrimeCore 2 ↥M)
+      (M.normalizerMonoidHom ⟨e, hEN he⟩ w) = QuotientGroup.mk' (pPrimeCore 2 ↥M) w) :
+    ∃ c : ↥M, (c : X) ∈ centralizer (E : Set X) ∧
+      QuotientGroup.mk' (pPrimeCore 2 ↥M) c = QuotientGroup.mk' (pPrimeCore 2 ↥M) w := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥M) with hρ
+  let _ := SignalizerFunctor.Helpers.conjugationAction E M hEN
+  have hsmul : ∀ (e : ↥E) (v : ↥M), e • v = M.normalizerMonoidHom ⟨e, hEN e.2⟩ v :=
+    fun _ _ => rfl
+  have hO : ∀ (e : ↥E) (o : ↥M), o ∈ pPrimeCore 2 ↥M →
+      M.normalizerMonoidHom ⟨e, hEN e.2⟩ o ∈ pPrimeCore 2 ↥M := by
+    intro e o ho
+    rw [← pPrimeCore_map_iso 2 (M.normalizerMonoidHom ⟨e, hEN e.2⟩)]
+    exact mem_map_of_mem _ ho
+  let fibre : SubMulAction E ↥M := ⟨{v | ρ v = ρ w}, by
+    intro e v hv
+    change ρ (e • v) = ρ w
+    rw [hsmul, ← hw e e.2]
+    change ρ v = ρ w at hv
+    rw [hρ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hv ⊢
+    rw [← map_inv, ← map_mul]
+    exact hO e _ hv⟩
+  have hfibre : Nat.card fibre = Nat.card (pPrimeCore 2 ↥M) := by
+    have heq : {v : ↥M | ρ v = ρ w} = ρ ⁻¹' {ρ w} := by
+      ext v
+      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
+    rw [← QuotientGroup.ker_mk' (pPrimeCore 2 ↥M)]
+    exact (Nat.card_congr (Set.equivOfEq heq)).trans (Nat.card_congr (ρ.fiberEquivKer w))
+  have hnd : ¬ 2 ∣ Nat.card fibre := by
+    rw [hfibre]
+    exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
+  obtain ⟨c, hc⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card fibre hnd
+  refine ⟨c.val, mem_centralizer_iff.mpr fun e he => ?_, c.2⟩
+  have h1 := congrArg (fun v : fibre => ((v.val : ↥M) : X)) (hc ⟨e, he⟩)
+  change e * c.val * e⁻¹ = c.val at h1
+  exact mul_inv_eq_iff_eq_mul.mp h1
+
+end CFSG.ComponentClassification.GSThmB.Q3Psi
+
+namespace CFSG.SignalizerFunctor.Helpers
+universe groupUniverse
+variable {GroupType : Type groupUniverse} [Group GroupType]
+
+public theorem normalized_subgroupOf_invariant (actor target subgroup : Subgroup GroupType)
+    (target_normalized : actor ≤ Subgroup.normalizer (target : Set GroupType))
+    (subgroup_normalized : actor ≤ Subgroup.normalizer (subgroup : Set GroupType)) :
+    let _action := conjugationAction actor target target_normalized
+    ∀ actorElement : actor, ∀ element ∈ subgroup.subgroupOf target,
+      actorElement • element ∈ subgroup.subgroupOf target := by
+  let _action := conjugationAction actor target target_normalized
+  change ∀ actorElement : actor, ∀ element ∈ subgroup.subgroupOf target,
+    actorElement • element ∈ subgroup.subgroupOf target
+  intro actorElement element member
+  exact Subgroup.le_normalizer_iff.mp subgroup_normalized actorElement.val actorElement.property
+    element.val member
 
 end CFSG.SignalizerFunctor.Helpers

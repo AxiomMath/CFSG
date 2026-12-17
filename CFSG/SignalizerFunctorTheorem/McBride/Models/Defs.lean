@@ -86,3 +86,29 @@ open scoped commutatorElement
   Subgroup.closure {y | ∃ x ∈ S, y = x⁻¹ * f x}
 
 end CFSG.SignalizerFunctorTheorem.McBride
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.PSL2Even
+open CFSG.Open
+open CFSG.SignalizerFunctorTheorem.McBride
+open scoped commutatorElement
+variable {Y : Type*} [Group Y]
+
+public theorem commute_of_mem_fixedFitting [Finite Y] {f : MulAut Y} {x y : Y}
+    (hx : x ∈ fixedFitting f) (hy : y ∈ fixedFitting f)
+    (hxy : (orderOf x).Coprime (orderOf y)) : Commute x y := by
+  obtain ⟨x', hx', rfl⟩ := hx
+  obtain ⟨y', hy', rfl⟩ := hy
+  have : Group.IsNilpotent ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)) := inferInstance
+  have hx2 : orderOf (⟨x', hx'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f))) =
+      orderOf (x' : Y) := by rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe]
+  have hy2 : orderOf (⟨y', hy'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f))) =
+      orderOf (y' : Y) := by rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe]
+  have hc : Commute (⟨x', hx'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)))
+      ⟨y', hy'⟩ := Group.IsNilpotent.commute_of_orderOf_coprime (by rw [hx2, hy2]; exact hxy)
+  have h := congrArg (fun z : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)) =>
+    ((z : ↥(signalizerFixedSubgroup f)) : Y)) hc.eq
+  exact h
+
+end CFSG.SignalizerFunctorTheorem.McBride.PSL2Even

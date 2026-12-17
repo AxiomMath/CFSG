@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpStd
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFBase
 public import CFSG.ClassicalInvolution.Q3.Q3MFOSSpB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -19,19 +23,13 @@ section Aut
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem ringChar_ne_two_of_card_three (hF : Nat.card F = 3) : ringChar F ≠ 2 := by
-  intro h
-  apply Q3MFOD.two_ne_zero_of_card_three hF
-  have := (ringChar.spec F 2).mpr (by rw [h])
-  exact_mod_cast this
-
 theorem exists_conjSp_of_aut (hF : Nat.card F = 3)
     (ρ : MulAut (StatedSp 2 F ⧸ Subgroup.center (StatedSp 2 F))) :
     ∃ A : gsp 2 F, autToCentralQuotient (StatedSp 2 F) (conjSp 2 F A) = ρ := by
   obtain ⟨A, σ, hA⟩ :=
     CFSG.ComponentClassification.CatalogueBSymplecticRepresentation.automorphism_standard
-      (ringChar_ne_two_of_card_three hF) le_rfl (MulAut.congr Q3MFO.Sp.centralQuotEquiv ρ)
-  have hσ : σ = 1 := Q3MFO.ringEquiv_eq_one hF σ
+      (PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hF) le_rfl (MulAut.congr Q3MFO.Sp.centralQuotEquiv ρ)
+  have hσ : σ = 1 := ringEquiv_eq_one hF σ
   rw [hσ, map_one, mul_one] at hA
   refine ⟨A, MulEquiv.ext fun xb => ?_⟩
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective xb
@@ -102,7 +100,7 @@ theorem oddCoreIn_fixed_of_outer_psp (hF : Nat.card F = 3) (hB : SpCplxStatement
     rw [h0, map_zero, det_zero] at h3
     exact ((A : GL (Fin 2 ⊕ Fin 2) F) * A).isUnit.map Matrix.detMonoidHom |>.ne_zero h3
   obtain ⟨μ, hμ⟩ := A.2
-  rcases Q3MFOD.cases_of_card_three hF (μ : F) with h | h | h
+  rcases eq_zero_or_one_or_neg_one hF (μ : F) with h | h | h
   · exact absurd h μ.ne_zero
   ·
     exfalso
@@ -117,7 +115,7 @@ theorem oddCoreIn_fixed_of_outer_psp (hF : Nat.card F = 3) (hB : SpCplxStatement
   ·
     have hA' : ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)ᵀ *
         formJ 2 F * (A : GL (Fin 2 ⊕ Fin 2) F) = (-1 : F) • formJ 2 F := by rw [hμ, h]
-    rcases Q3MFOD.cases_of_card_three hF d with hd1 | hd1 | hd1
+    rcases eq_zero_or_one_or_neg_one hF d with hd1 | hd1 | hd1
     · exact absurd hd1 hd0
     · refine oddCoreIn_fixed_conjSp_of_sim_involution hF (by norm_num) A hA' (Units.ext ?_)
       rw [hd, hd1, map_one, Units.val_one]
@@ -139,7 +137,7 @@ theorem outerFixedOddFree_psp_of (hB : SpCplxStatement (GaloisField 3 1)) :
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 2 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .PSp 2 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .PSp 2 3 1 Nat.prime_three hFT hadm).1).1⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

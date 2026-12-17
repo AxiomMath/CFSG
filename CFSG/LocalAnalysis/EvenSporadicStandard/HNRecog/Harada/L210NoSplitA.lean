@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L28Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210Gaschutz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210WrBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210WrElem
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,26 +19,6 @@ open Subgroup CFSG.Open
 
 variable {X : Type} [Group X] [Finite X] {A : Subgroup X} {w : X}
   {ψ : ↥(normalizer (A : Set X)) →* A5WrTwo}
-
-private theorem l210A_natCard_subgroupOf {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-private theorem l210A_isPGroup_two_of_sq_eq_one {G : Type*} [Group G] {E : Subgroup G}
-    (h : ∀ x ∈ E, x ^ 2 = 1) : IsPGroup 2 E := by
-  rw [isPGroup_iff_orderOf_dvd_pow]
-  intro g
-  refine ⟨1, ?_⟩
-  rw [pow_one, orderOf_dvd_iff_pow_eq_one]
-  exact Subtype.ext (by simpa using h (g : G) g.2)
-
-private theorem l210A_factorization_two_pow_mul_odd (a b : ℕ) (hb : b % 2 = 1) :
-    (2 ^ a * b).factorization 2 = a := by
-  have hb0 : b ≠ 0 := by omega
-  rw [Nat.factorization_mul (pow_ne_zero a (by norm_num)) hb0, Finsupp.add_apply,
-    Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by omega)]
-  simp
 
 theorem L210_exists_base_complement (h : L28Hyp A w ψ) {D : Subgroup X}
     (hD : D ≤ normalizer (A : Set X)) (hDe : IsElemAbelian 2 D) (hDA : D ⊓ A = ⊥)
@@ -52,11 +35,11 @@ theorem L210_exists_base_complement (h : L28Hyp A w ψ) {D : Subgroup X}
   have hKN : K.Normal := inferInstance
   have hKcard : Nat.card K = 256 := by
     change Nat.card (A.subgroupOf N) = 256
-    rw [l210A_natCard_subgroupOf (Subgroup.le_normalizer : A ≤ N), h.card]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq (Subgroup.le_normalizer : A ≤ N), h.card]
     norm_num
   have hD'card : Nat.card D' = Nat.card D := by
     change Nat.card (D.subgroupOf N) = Nat.card D
-    exact l210A_natCard_subgroupOf hD
+    exact GH74.GLS.TwoThin.card_subgroupOf_eq hD
   have hKD' : K ⊓ D' = ⊥ := by
     have h1 : K ⊓ D' = (A ⊓ D).subgroupOf N := by
       change (A.subgroupOf N) ⊓ (D.subgroupOf N) = (A ⊓ D).subgroupOf N
@@ -96,7 +79,7 @@ theorem L210_exists_base_complement (h : L28Hyp A w ψ) {D : Subgroup X}
     have h16E := L210_card_le_sixteen_of_isElemAbelian hE
     rwa [hEcard, hD'card] at h16E
   have hEle : E ≤ base := L210_le_base_of_eight_lt_card hE hE8
-  have hD2 : IsPGroup 2 D := l210A_isPGroup_two_of_sq_eq_one hDe.2
+  have hD2 : IsPGroup 2 D := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hDe.2
   obtain ⟨k, hk⟩ := hD2.exists_card_eq
   have hk_le : k ≤ 4 := by
     have hpow : 2 ^ k ≤ 2 ^ 4 := by
@@ -139,22 +122,22 @@ theorem L210_exists_base_complement (h : L28Hyp A w ψ) {D : Subgroup X}
   have hK'comm : IsMulCommutative K' := inferInstance
   have hK'card : Nat.card K' = 2 ^ 8 := by
     change Nat.card (K.subgroupOf N') = 2 ^ 8
-    rw [l210A_natCard_subgroupOf hKN', hKcard]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hKN', hKcard]
     norm_num
   have hD''card : Nat.card D'' = 2 ^ 4 := by
     change Nat.card (D'.subgroupOf N') = 2 ^ 4
-    rw [l210A_natCard_subgroupOf hD'N', hD'card, hD16]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hD'N', hD'card, hD16]
     norm_num
   have hK'pg : IsPGroup 2 K' := IsPGroup.of_card (n := 8) hK'card
   have hD''pg : IsPGroup 2 D'' := IsPGroup.of_card (n := 4) hD''card
   have hNcard : Nat.card N = 256 * 7200 := by
     have hh := Subgroup.card_ker_mul_card_of_surjective (f := ψ) h.surj
-    rw [hkerK, hKcard, L210_card_a5WrTwo] at hh
+    rw [hkerK, hKcard, Section3.card_A5WrTwo_eq] at hh
     exact hh.symm
   have hbaseidx : base.index = 2 := by
     have hbasecard : Nat.card base = 3600 := L210_card_base
     have hh := Subgroup.card_mul_index (H := base)
-    rw [hbasecard, L210_card_a5WrTwo] at hh
+    rw [hbasecard, Section3.card_A5WrTwo_eq] at hh
     omega
   have hN'idx : N'.index = 2 := by
     change (base.comap ψ).index = 2

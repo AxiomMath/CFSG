@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SteinbergBTOddClassicalScalarQuotientSL2
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorOrthogonal
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -128,7 +131,7 @@ theorem cover_scalar_quotient {F : Type} [Field F] [Finite F] (hF : Odd (Nat.car
   have hA'sc : A' ≤ LinearFlag.scalars 2 F := by
     intro x hx
     rw [LinearFlag.scalars_eq_center]
-    exact OddSelector.mem_center_of_map_mem_center f' (hf'ker ▸ hf) (hA hx)
+    exact mem_center_of_map_mem_center f' (hf'ker ▸ hf) (hA hx)
   let π : Matrix.SpecialLinearGroup (Fin 2) F →* B ⧸ A := (QuotientGroup.mk' A).comp f'
   have hπ : Function.Surjective π := (QuotientGroup.mk'_surjective A).comp hf'surj
   have hπker : π.ker = A' := by
@@ -184,7 +187,7 @@ theorem exists_commutator_pow_four_aux {k : Type} [Field k] [Finite k] (hk : Odd
     (hq : q.polarBilin.Nondegenerate) (hdim : 5 ≤ Module.finrank k V) :
     ∃ x ∈ commutator (TauCeti.QuadraticMap.orthogonalGroup q), x ^ 4 = 1 ∧
       ¬ ∃ c : k, ∀ v, ((x ^ 2 : TauCeti.QuadraticMap.orthogonalGroup q) : V ≃ₗ[k] V) v = c • v := by
-  have h2 := SteinbergBT.two_ne_zero_of_odd_card hk
+  have h2 := nb_two_ne_zero_of_odd_card hk
   obtain ⟨τ, hτ⟩ := OddSelector.exists_sp_four_hom hk q hq hdim
   obtain ⟨g, hg4, hg2⟩ := exists_sp_four_pow_four h2
   have : Group.IsPerfect (StatedSp 2 k) := OddSelector.isPerfect_statedSp le_rfl hk
@@ -208,7 +211,7 @@ theorem nondegenerate_comp {k : Type*} [Field k] {V W : Type*} [AddCommGroup V] 
   have hpol : ∀ x y, (q.comp (ψ : W →ₗ[k] V)).polarBilin x y = q.polarBilin (ψ x) (ψ y) := by
     intro x y
     simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, QuadraticMap.comp_apply,
-      LinearEquiv.coe_coe, map_add]
+      LinearEquiv.coe_toLinearMap, map_add]
   refine ⟨fun x hx => ψ.injective ?_, fun y hy => ψ.injective ?_⟩
   · rw [map_zero]
     refine hq.1 (ψ x) fun z => ?_
@@ -230,7 +233,7 @@ theorem exists_commutator_pow_four {k : Type} [Field k] [Finite k] (hk : Odd (Na
   set q' : QuadraticForm k (Fin (Module.finrank k V) → k) := q.comp (ψ.symm : _ →ₗ[k] V)
     with hq'def
   have hψ : ∀ v, q v = ((1 : kˣ) : k) * q' (ψ v) := fun v => by
-    rw [Units.val_one, one_mul, hq'def, QuadraticMap.comp_apply, LinearEquiv.coe_coe,
+    rw [Units.val_one, one_mul, hq'def, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
   set e := CatalogueBOrthogonalThreeSimilarity.similarityOrthogonalEquiv q q' 1 ψ hψ with he
   have hq' : q'.polarBilin.Nondegenerate := nondegenerate_comp q hq ψ.symm
@@ -360,7 +363,7 @@ theorem three_case {k : Type} [Field k] [Finite k] (hk : Odd (Nat.card k))
             ((ψ ((g : V ≃ₗ[k] V) v) : traceZeroSubmodule k) : Matrix (Fin 2) (Fin 2) k) =
               (M : Matrix (Fin 2) (Fin 2) k) * (ψ v : Matrix (Fin 2) (Fin 2) k) *
                 ((M⁻¹ : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) := by
-  have h2 := SteinbergBT.two_ne_zero_of_odd_card hk
+  have h2 := nb_two_ne_zero_of_odd_card hk
   have hk3 : Nat.card k ≠ 3 := by
     intro h3
     have := ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_three_p_components_frontier
@@ -563,8 +566,8 @@ theorem determinantModel_structure (hk2 : Nat.card k ≠ 2) (hk3 : Nat.card k �
   refine ⟨by rw [← Subgroup.map_sup, determinantFactors_sup],
     isQuasisimple_map_mulEquiv e.symm (determinantLeftFactor_quasisimple hk2 hk3),
     isQuasisimple_map_mulEquiv e.symm (determinantRightFactor_quasisimple hk2 hk3),
-    normal_subgroupOf_map_mulEquiv e.symm determinantLeftFactor_le determinantLeftFactor_normal,
-    normal_subgroupOf_map_mulEquiv e.symm determinantRightFactor_le determinantRightFactor_normal⟩
+    normal_subgroupOf_map e.symm determinantLeftFactor_le determinantLeftFactor_normal,
+    normal_subgroupOf_map e.symm determinantRightFactor_le determinantRightFactor_normal⟩
 
 theorem determinantModel_components [FiniteDimensional k V] (hk2 : Nat.card k ≠ 2)
     (hk3 : Nat.card k ≠ 3) :
@@ -644,7 +647,7 @@ theorem split_four_case {k : Type} [Field k] [Finite k] (hk : Odd (Nat.card k))
             ∀ g : TauCeti.QuadraticMap.orthogonalGroup q, g ∈ T ↔
               ∃ M : Matrix.SpecialLinearGroup (Fin 2) k, ∀ v,
                 ψ ((g : V ≃ₗ[k] V) v) = (M : Matrix (Fin 2) (Fin 2) k) * ψ v) := by
-  have h2 := SteinbergBT.two_ne_zero_of_odd_card hk
+  have h2 := nb_two_ne_zero_of_odd_card hk
   have hk2 : Nat.card k ≠ 2 := fun h => absurd (h ▸ hk) (by decide)
   obtain ⟨S, hSdim, hSq⟩ := hS
   have hk3 : Nat.card k ≠ 3 := by
@@ -808,7 +811,7 @@ theorem odd_orthogonal_component_scalar_quotients_even_SL2_small_exceptions
                   ∃ M : Matrix.SpecialLinearGroup (Fin 2) k, ∀ v,
                     ψ ((g : V ≃ₗ[k] V) v) = (M : Matrix (Fin 2) (Fin 2) k) * ψ v))) := by
   obtain ⟨φ⟩ := hBA
-  have h2 := SteinbergBT.two_ne_zero_of_odd_card hk
+  have h2 := nb_two_ne_zero_of_odd_card hk
   by_cases h5 : 5 ≤ Module.finrank k V
   · exact (high_dimension_false hk q hq h5 hB A hA (by omega) K hK φ).elim
   by_cases hsmall : Module.finrank k V ≤ 2

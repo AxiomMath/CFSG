@@ -4,6 +4,8 @@ public import CFSG.LieType.SteinbergBRTriangularSolvable
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitParab
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabComm
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabLevi
+import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -12,10 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
 open CFSG.LocalAnalysis.ComponentInitial LinearFlag CFSG.AGLEmbedding.LinearThreeKit
   CFSG.AGLEmbedding CFSG.QuasithinUnique
 open scoped commutatorElement
-
-theorem isSolvable_map {G G' : Type*} [Group G] [Group G'] (f : G →* G') (B : Subgroup G)
-    [Group.IsSolvable B] : Group.IsSolvable (B.map f) :=
-  Group.isSolvable_of_surjective (f := f.subgroupMap B) (f.subgroupMap_surjective B)
 
 theorem isSolvable_normalizer_sylow {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hf : Nat.card K = 2 ^ f) (T : Sylow 2 (projectiveSL 3 K)) :
@@ -26,9 +24,9 @@ theorem isSolvable_normalizer_sylow {K : Type} [Field K] [Finite K] [CharP K 2] 
   have : Group.IsSolvable (upperTriangular 3 K) :=
     CFSG.LieType.SteinbergBR.isSolvable_upperTriangular_of_card Nat.prime_two hf 3
   have : Group.IsSolvable ↥(projUpperTriangular 3 K) :=
-    isSolvable_map (proj 3 K) (upperTriangular 3 K)
+    LieType.SteinbergBR.isSolvable_map (proj 3 K) (upperTriangular 3 K)
   rw [hg]
-  exact isSolvable_map _ _
+  exact LieType.SteinbergBR.isSolvable_map _ _
 
 theorem hasOffender_projectiveSL (hD : DicksonSL2) {K : Type} [Field K] [Finite K] [CharP K 2]
     {f : ℕ} (hf : Nat.card K = 2 ^ f) (hodd : Odd f) {J H : Subgroup (projectiveSL 3 K)}

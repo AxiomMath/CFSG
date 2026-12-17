@@ -42,7 +42,7 @@ theorem inf_oddIn_le [Finite X] {S K : Subgroup X} (hSK : S ≤ K) : S ⊓ oddIn
       Subgroup.card_map_of_injective K.subtype_injective
     rw [h2] at h1
     exact Nat.Coprime.coprime_dvd_right h1 pPrimeCore_coprime_card
-  exact ⟨⟨x, hxS⟩, CFSG.GroupTheory.le_pPrimeCore_of_normal hNn hcop
+  exact ⟨⟨x, hxS⟩, LocalAnalysis.ComponentInitial.le_pPrimeCore hNn hcop
     (mem_subgroupOf.mpr hxO), rfl⟩
 
 theorem not_commutator_le_oddIn [Finite X] {α : X} {E S K : Subgroup X} (hSK : S ≤ K)
@@ -68,26 +68,6 @@ theorem gsUnbalancingTriple_of_actsProperly [Finite X] {α γ : X} (hα : orderO
     GSUnbalancingTriple γ α K :=
   GrS5.gsUnbalancingTriple_of_not_le solomonCommutingCoreInput hα hγ hαγ hKγ hK
     (le_inf hEα hEγ) (not_commutator_le_oddIn hSK h)
-
-theorem eq_bot_of_perfect_of_le {G : Type*} [Group G] {P C : Subgroup G} (hPC : P ≤ C)
-    (hperf : ⁅P, P⁆ = P) (hC : Group.IsSolvable C) : P = ⊥ := by
-  have hsol : Group.IsSolvable P :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hPC)
-      (Subgroup.inclusion_injective hPC)
-  have hp : Group.IsPerfect P := (Subgroup.isPerfect_iff (H := P)).2 hperf
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def P).1 hsol
-  have htop : ∀ m, Subgroup.derivedSeries P m = ⊤ := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-        rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hp.commutator_eq_top]
-  rw [htop n] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (⟨x, hx⟩ : P) ∈ (⊤ : Subgroup P) := mem_top _
-  rw [hn, mem_bot] at h1
-  exact mem_bot.mpr (congrArg Subtype.val h1)
 
 variable {K S : Subgroup X} (hSK : S ≤ K)
 
@@ -140,7 +120,7 @@ theorem card_sl2_dvd [Finite X] {F : Type*} [Field F] [Finite F] (h2 : (2 : F) �
     intro g
     obtain ⟨t, rfl⟩ := hπs g
     exact (hcomm s hs t).symm
-  have : M.Normal := CFSG.GroupTheory.normal_of_le_center hMc
+  have : M.Normal := Subgroup.normal_of_le_center hMc
   have hM2 : Nat.card M ∣ 2 := by
     have h := Subgroup.card_dvd_of_le hMc
     rwa [CFSG.RankThree.SubgroupLists.natCard_center_sl2 h2] at h

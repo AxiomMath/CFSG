@@ -80,13 +80,13 @@ theorem T2T_eq_sup (hn : 3 ≤ n) :
   refine le_antisymm ((T2T_le_closure hn).trans ((closure_le _).2 ?_))
     (sup_le (Q1_le_T2T (by omega)) (Q2_le_T2T (by omega)))
   have hr1 : r1T n ∈ Q1 (n := n) (by omega) ⊔ Q2 (by omega) :=
-    mem_sup_left (subset_closure (by simp))
+    Subgroup.mem_sup_left (subset_closure (by simp))
   have hr2 : r2T n ∈ Q1 (n := n) (by omega) ⊔ Q2 (by omega) :=
-    mem_sup_right (subset_closure (by simp))
+    Subgroup.mem_sup_right (subset_closure (by simp))
   have hj1 : j1T (n := n) (by omega) ∈ Q1 (n := n) (by omega) ⊔ Q2 (by omega) :=
-    mem_sup_left (subset_closure (by simp))
+    Subgroup.mem_sup_left (subset_closure (by simp))
   have hj2 : j2T (n := n) (by omega) ∈ Q1 (n := n) (by omega) ⊔ Q2 (by omega) :=
-    mem_sup_right (subset_closure (by simp))
+    Subgroup.mem_sup_right (subset_closure (by simp))
   have hx1 : x1T (n := n) (by omega) ∈ Q1 (n := n) (by omega) ⊔ Q2 (by omega) := by
     rw [x1T_eq_mul_pow (by omega)]
     exact mul_mem (pow_mem hr1 _) (pow_mem hr2 _)

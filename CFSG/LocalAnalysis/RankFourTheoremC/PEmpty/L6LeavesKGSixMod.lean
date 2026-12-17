@@ -188,26 +188,4 @@ theorem isTransvection_of_card_le {W : Type} [CommGroup W] [Finite W] {τ : MulA
     simpa using this
   omega
 
-theorem card_le_two_of_sq {C : Type*} [Group C] [Finite C] [IsCyclic C] (R : Subgroup C)
-    (hR : ∀ x ∈ R, x ^ 2 = 1) : Nat.card R ≤ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases hbot : R = ⊥
-  · rw [hbot, Subgroup.card_bot]
-    norm_num
-  · obtain ⟨x, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one.mp hbot)
-    have hx2 : (x : C) ^ 2 = 1 := hR x x.2
-    have hx1' : (x : C) ≠ 1 := fun h => hx1 (Subtype.ext h)
-    have hxo : orderOf (x : C) = 2 := orderOf_eq_prime hx2 hx1'
-    have hle : R ≤ zpowers (x : C) := by
-      intro y hy
-      by_cases hy1 : y = 1
-      · rw [hy1]
-        exact one_mem _
-      · have := eq_of_sq_eq_one (hR y hy) hx2 hy1 hx1'
-        rw [this]
-        exact mem_zpowers _
-    calc Nat.card R ≤ Nat.card ↥(zpowers (x : C)) :=
-        Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le hle)
-      _ = 2 := by rw [Nat.card_zpowers, hxo]
-
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KGSix

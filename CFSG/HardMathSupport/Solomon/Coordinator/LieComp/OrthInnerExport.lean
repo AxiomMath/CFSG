@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OmegaFacts
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.RankThree.PartOne.KC.LinearPlaneBlocks
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public section
 
@@ -41,7 +44,7 @@ private theorem OrthCompData.of_surj {P : (X : Type) → [Group X] → Prop}
   refine ⟨X, inferInstance, inferInstance, φ.comp f, hX, hφ.comp hf, ?_⟩
   intro x hx
   have h1 : f x ∈ Subgroup.center H := hk hx
-  rw [← comap_center_of_surjective (hperf X hX) f hf hfk]
+  rw [← StandardType.u3main_comap_center_of_surjective (hperf X hX) f hf hfk]
   exact h1
 
 private theorem OrthCompData.of_mulEquiv {P : (X : Type) → [Group X] → Prop} {H H' : Type}
@@ -87,39 +90,6 @@ private theorem OrthCompData.map_projective {P : (X : Type) → [Group X] → Pr
   (h.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hFΩ).symm).of_surj hperf _
     (MonoidHom.subgroupMap_surjective _ _) (ker_subgroupMap_le_center _)
 
-private theorem ringChar_eq_three_of_card_eq_nine' {E : Type} [Field E] [Fintype E]
-    (h9 : Fintype.card E = 9) : ringChar E = 3 := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card E (ringChar E)
-  have hdvd : ringChar E ∣ 3 ^ 2 := by
-    have : ringChar E ∣ ringChar E ^ (n : ℕ) := dvd_pow_self _ n.ne_zero
-    rw [← hn, h9] at this
-    simpa using this
-  exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow hdvd)
-
-private theorem nontrivial_of_isQuasisimple' {K : Type*} [Group K] (h : CFSG.IsQuasisimple K) :
-    Nontrivial K := by
-  obtain ⟨a, b, hab⟩ := h.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [h])⟩
-
-private theorem false_of_isQuasisimple_of_isSolvable' {K : Type*} [Group K]
-    (h : CFSG.IsQuasisimple K) (hs : Group.IsSolvable K) : False := by
-  have := nontrivial_of_isQuasisimple' h
-  have : Group.IsPerfect K := h.1
-  exact Group.IsPerfect.not_isSolvable K hs
-
-private theorem isSolvable_sl_two_of_card_lt_four' {E : Type} [Field E] [Finite E]
-    (h : Nat.card E < 4) : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) := by
-  have hcard : Nat.card E = 2 ∨ Nat.card E = 3 := by
-    have h2 : 1 < Nat.card E := Finite.one_lt_card
-    omega
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) E) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable E hcard
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin 2) E →* _))
-    Matrix.SpecialLinearGroup.toGL_injective
-
 private theorem orthCompData_specialBlock_paired (hSL : SLFactorFacts) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
@@ -133,7 +103,7 @@ private theorem orthCompData_specialBlock_paired (hSL : SLFactorFacts) {p : ℕ}
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have h4 : 4 ≤ Fintype.card (AdjoinRoot h) := by
     have := hx.p_lt_card_adjoinRoot hp hh hne1
     have := hp.two_le
@@ -160,7 +130,7 @@ private theorem orthCompData_specialBlock_paired (hSL : SLFactorFacts) {p : ℕ}
       (fun _ => h4), ⟨MulEquiv.refl _⟩⟩
   refine OrthCompData.of_model ⟨hfac, hX, fun hA6 _ _ hℓ3 => ⟨fun e6 => ?_⟩⟩ e₁.symm
   obtain ⟨-, h9⟩ := hA6 (AdjoinRoot h) _ hm ⟨e6⟩
-  exact hℓ3 (hchar ▸ ringChar_eq_three_of_card_eq_nine' h9)
+  exact hℓ3 (hchar ▸ ringChar_eq_three_of_card_nine h9)
 
 private theorem orthCompData_specialBlock_selfDual (hSL : SLFactorFacts) (hSU : SUFactorFacts)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Field K] [Finite K] {V : Type}
@@ -222,7 +192,7 @@ private theorem orthCompData_specialBlock_selfDual (hSL : SLFactorFacts) (hSU : 
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have hfinV : Finite ↥(sesqSpecialUnitaryGroup B) := by
     have : Finite V := Module.finite_of_finite K
     have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
@@ -240,8 +210,8 @@ private theorem orthCompData_specialBlock_selfDual (hSL : SLFactorFacts) (hSU : 
       rw [Fintype.card_eq_nat_card, hU.card_fixedField]
     have h4 : 4 ≤ Fintype.card ↥hU.fixedField := by
       by_contra hlt
-      refine false_of_isQuasisimple_of_isSolvable' hq ?_
-      have := isSolvable_sl_two_of_card_lt_four' (E := ↥hU.fixedField)
+      refine Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq ?_
+      have := ClassicalInvolution.Upgrade.isSolvable_sl_two_of_card_lt (F := ↥hU.fixedField)
         (by rw [Nat.card_eq_fintype_card]; omega)
       exact Group.isSolvable_of_isSolvable_injective (f := (e₁.trans φ).toMonoidHom)
         (e₁.trans φ).injective
@@ -260,11 +230,11 @@ private theorem orthCompData_specialBlock_selfDual (hSL : SLFactorFacts) (hSU : 
     refine OrthCompData.of_model ⟨hfac, hX, fun hA6 _ _ hℓ3 => ⟨fun e6 => ?_⟩⟩
       (φ.symm.trans e₁.symm)
     obtain ⟨-, h9⟩ := hA6 ↥hU.fixedField 2 le_rfl ⟨e6⟩
-    exact hℓ3 (hcharF ▸ ringChar_eq_three_of_card_eq_nine' h9)
+    exact hℓ3 (hcharF ▸ ringChar_eq_three_of_card_nine h9)
   ·
     by_cases hexc : primaryMultiplicity x.toLinearMap h = 3 ∧ ℓ ^ (f * d) = 2
     · exfalso
-      refine false_of_isQuasisimple_of_isSolvable' hq ?_
+      refine Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq ?_
       have : Group.IsSolvable ↥(sesqSpecialUnitaryGroup B) := by
         refine isSolvable_of_card_primeFactors_le_two ?_
         have hcard := (CFSG.LinearGroups.unitary_full_group_order hU hBsymm hBl
@@ -595,18 +565,6 @@ private theorem orthCompData_component_card (hSL : SLFactorFacts) (hSU : SUFacto
     (hfixed := fun hx F hFq hFle hFn => orthCompData_fixedFactor_card hOmF hx F hFq hFle hFn)
     (a := a) (ha := ha) (J := J) (hJ := hJ)
 
-private theorem fixSubgroup_conj_eq_centralizer {X : Type*} [Group X] (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-private theorem congr_conj {S G : Type*} [Group S] [Group G] (e : S ≃* G) (a : S) :
-    MulAut.congr e (MulAut.conj a) = MulAut.conj (e a) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 private theorem exists_projOrth_model_card {t : StatedLieTag}
     (ht : t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) {G : Type} [Group G]
     {n ℓ f : ℕ} (hG : StatedClassicalModel G t n ℓ f) :
@@ -680,7 +638,7 @@ theorem exists_lieFactor_of_component_conj_omega_card (hSL : SLFactorFacts) (hSU
   have hJ' : CFSG.Open.IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
       (Subgroup.centralizer ({e a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
-    rw [← hfix, congr_conj, fixSubgroup_conj_eq_centralizer] at h1
+    rw [← hfix, congr_conj_eq, b3Lie_fixSubgroup_conj] at h1
     exact h1
   obtain ⟨X, _, _, fX, ⟨hfac, hX, hA⟩, hf, hfk⟩ :=
     orthCompData_component_card hSL hSU hOmF hp hp2 hQ hT hpℓ
@@ -722,7 +680,7 @@ theorem exists_lieFactor_of_component_conj_omega (hSL : SLFactorFacts) (hSU : SU
   have hJ' : CFSG.Open.IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
       (Subgroup.centralizer ({e a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
-    rw [← hfix, congr_conj, fixSubgroup_conj_eq_centralizer] at h1
+    rw [← hfix, congr_conj_eq, b3Lie_fixSubgroup_conj] at h1
     exact h1
   obtain ⟨X, _, _, f, ⟨hX, hA⟩, hf, hfk⟩ := orthCompData_component hSL hSU hOm hp hp2 hQ hT
     hpℓ (e a) (by rw [← map_pow, ha, map_one]) _ hJ'

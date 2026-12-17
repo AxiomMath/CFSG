@@ -23,7 +23,7 @@ theorem card_eq_eightyOne_of_hyp81 (h611 : Sec6.Item6_11_1) {G : Type} [Group G]
   have hAp : IsPGroup 3 A := fun g => ⟨1, Subtype.ext (by simpa using hAe.2 g g.2)⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hAp
   have hk4 : k ≤ CFSG.Open.pRank 3 A :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three A)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three A)
       ⟨A, le_rfl, hAe, hk⟩
   have hrank := h611 G h.toPartTwoStanding A h.mem_partTwoF
   have hk' : k = 4 := by

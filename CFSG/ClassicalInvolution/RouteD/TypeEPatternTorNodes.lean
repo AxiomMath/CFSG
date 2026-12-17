@@ -10,9 +10,8 @@ namespace CFSG.ClassicalInvolution.RouteD.ETCtx
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT
   CFSG.ClassicalInvolution.RouteD CFSG.Assembly.LowTwoRank CFSG.LieType CFSG.LieType.RootSystem
   CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.CurtisTits CFSG.Timmesfeld
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_map_equiv map_mem_fund_iso
-  map_symm_mem_fund_iso linearBlockStandardPair_map_equiv exists_isoCompatPlus exists_spin_pair
-  rankOne_plusDatum_of_lt commutes_symm)
+open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_map_equiv map_mem_fund_iso map_symm_mem_fund_iso
+  linearBlockStandardPair_map_equiv exists_isoCompatPlus exists_spin_pair rankOne_plusDatum_of_lt)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {z : G}
@@ -40,7 +39,7 @@ theorem exists_nodeSystem_of_pair (c : ETCtx p f .POmegaPlus 6 Ω K z)
   have hKx : K ∈ centralizingMembers Ω {x} := mem_centralizingMembers_of_commutes c.hK hx.mem hKM
   have hβx : β ∈ centralizingMembers Ω {x} := mem_centralizingMembers_of_commutes hβ hx.mem hβM
   have hKL := IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
-  have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm (fun h => hnKβ (commutes_symm h))
+  have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : Gaps.ModelAdj (Subgroup.center (modelUniv .POmegaPlus 6 p f Fact.out).K) RK Rβ :=
@@ -77,7 +76,7 @@ theorem exists_nodeSystem_of_pair (c : ETCtx p f .POmegaPlus 6 Ω K z)
       ∃ W₁, LinearBlockStandardPair (GaloisField p f) W₁ (R a) (R b) := fun a b h => by
     obtain ⟨W₁, hW₁⟩ := standardPair_plusDatum_edge (F := GaloisField p f) hm3 h
     exact ⟨_, linearBlockStandardPair_map_equiv ι
-      (CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ x₀)⟩
+      (StandardType.ggLinearBlockPair_map_conj hW₁ x₀)⟩
   obtain ⟨j, hj, hjc, hjp, hjM⟩ := cx.exists_nodes R hRfund (fun a b => edgeD 6 a b) hcomm hstd
   have hid : ι.toMonoidHom.comp ι.symm.toMonoidHom = MonoidHom.id _ := by
     ext y

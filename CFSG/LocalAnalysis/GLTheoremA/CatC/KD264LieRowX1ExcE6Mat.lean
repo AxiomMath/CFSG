@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -89,10 +91,6 @@ theorem M2_mul_add_one : (M2 : Matrix (Fin 2) (Fin 2) K) * (M2 + 1) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [M2, Matrix.mul_apply, Fin.sum_univ_two, one_add_one_eq_two, h2]
 
-theorem matrix_add_self {m n : Type*} (B : Matrix m n K) : B + B = 0 := by
-  ext i j
-  simp [CharTwo.add_self_eq_zero]
-
 theorem blocks_eq_zero_of_comm {A : Matrix (Fin 4) (Fin 4) K} {B : Matrix (Fin 4) (Fin 2) K}
     {C : Matrix (Fin 2) (Fin 4) K} {D : Matrix (Fin 2) (Fin 2) K}
     (h : Matrix.fromBlocks A B C D * Matrix.fromBlocks 1 0 0 M2 =
@@ -102,14 +100,14 @@ theorem blocks_eq_zero_of_comm {A : Matrix (Fin 4) (Fin 4) K} {B : Matrix (Fin 4
   obtain ⟨-, hB, hC, -⟩ := h
   constructor
   · have h1 : B * (M2 + 1 : Matrix (Fin 2) (Fin 2) K) = 0 := by
-      rw [Matrix.mul_add, Matrix.mul_one, hB, matrix_add_self]
+      rw [Matrix.mul_add, Matrix.mul_one, hB, matrix_add_self_char_two]
     calc B = B * 1 := (Matrix.mul_one B).symm
       _ = B * (((M2 : Matrix (Fin 2) (Fin 2) K) + 1) * M2) := by rw [M2_add_one_mul]
       _ = (B * ((M2 : Matrix (Fin 2) (Fin 2) K) + 1)) * M2 := (Matrix.mul_assoc _ _ _).symm
       _ = (0 : Matrix (Fin 4) (Fin 2) K) * M2 := congrArg (fun x => x * M2) h1
       _ = 0 := Matrix.zero_mul _
   · have h1 : (M2 + 1 : Matrix (Fin 2) (Fin 2) K) * C = 0 := by
-      rw [Matrix.add_mul, Matrix.one_mul, ← hC, matrix_add_self]
+      rw [Matrix.add_mul, Matrix.one_mul, ← hC, matrix_add_self_char_two]
     calc C = 1 * C := (Matrix.one_mul C).symm
       _ = ((M2 : Matrix (Fin 2) (Fin 2) K) * (M2 + 1)) * C := by rw [M2_mul_add_one]
       _ = M2 * (((M2 : Matrix (Fin 2) (Fin 2) K) + 1) * C) := Matrix.mul_assoc _ _ _
@@ -172,27 +170,12 @@ section Facts
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_or_eq_one_of_card_two' (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  obtain ⟨a, b, hab, hS⟩ := Nat.card_eq_two_iff.1 hK
-  have hmem : ∀ y : K, y = a ∨ y = b := fun y => by
-    have : y ∈ ({a, b} : Set K) := by rw [hS]; exact Set.mem_univ y
-    simpa using this
-  by_contra hne
-  push Not at hne
-  obtain ⟨hx0, hx1⟩ := hne
-  have h01' : (0 : K) ≠ 1 := zero_ne_one
-  rcases hmem 0 with h0 | h0 <;> rcases hmem 1 with h1 | h1 <;> rcases hmem x with hx | hx
-  all_goals first
-    | exact h01' (h0.trans h1.symm)
-    | exact hx0 (hx.trans h0.symm)
-    | exact hx1 (hx.trans h1.symm)
-
 theorem center_sl4_eq_bot (hK : Nat.card K = 2) : Subgroup.center SL(4, K) = ⊥ := by
   rw [eq_bot_iff]
   intro z hz
   obtain ⟨r, hr4, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
   have hr1 : r = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two' hK r with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK r with rfl | rfl
     · simp at hr4
     · rfl
   rw [Subgroup.mem_bot]

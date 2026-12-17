@@ -15,22 +15,6 @@ open CFSG.Open CFSG.ComponentClassification Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem k631_isKGroup_centralizer (hS : Setting G) {a : G} (ha : a ≠ 1) :
-    IsKGroup ↥(centralizer ({a} : Set G)) := by
-  have : IsSimpleGroup G := hS.simple
-  refine CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_isKGroup
-    (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.1 hS.kProper) _ ?_
-  intro htop
-  have hc : a ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ centralizer ({a} : Set G) := htop ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.1 hg
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact ha (by simpa [h] using hc)
-  · obtain ⟨b, c, hbc⟩ := hS.nonab
-    exact hbc (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) c).symm
-
 theorem k631_le_of_sylow_centralizer {f : ℕ} (hf : f.Prime) {F E : Subgroup G}
     (hFp : IsPGroup f F) (hFc : IsMulCommutative F) (hEC : E ≤ centralizer (F : Set G))
     (hEp : IsPGroup f E) (hEs : ¬ f ∣ (E.subgroupOf (centralizer (F : Set G))).index) :
@@ -88,7 +72,7 @@ theorem lemma631_of_core (hS : Setting G) (hSch : CFSG.AGLEmbedding.KFactCatalog
   have hgF : g ∈ normalizer (smallRankF p f x : Set G) := hCF hgS.2
   have hSch' : CatalogueRelativeB.CatalogueSchreier := fun X _ _ _ hnc hcat =>
     hSch X inferInstance hnc hcat
-  exact k631_core hSch' hInn hfp hf2 hS.charTwo (fun a ha => k631_isKGroup_centralizer hS ha)
+  exact k631_core hSch' hInn hfp hf2 hS.charTwo (fun a ha => main62x_isKGroup_centralizer hS ha)
     hrank hEp hEs hEc hE4 hFE hFe hF4 ht2 hy1 htF hgF hyF hgt
 
 theorem prop627W_of_core (hS : Setting G) (hU0 : FullCoreLocal G)

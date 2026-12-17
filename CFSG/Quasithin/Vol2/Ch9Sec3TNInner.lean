@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Bender1970.S3.CoreExchangeTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.Quasithin.H13.Ch9.TN
 open CFSG.Open
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem three_mul_card_le_of_lt {H K : Subgroup Y} (hK : IsPGroup 3 K) (hHK : H < K) :
-    3 * Nat.card H ≤ Nat.card K := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : (H.subgroupOf K).index * Nat.card H = Nat.card K := by
-    have := Subgroup.card_mul_index (H.subgroupOf K)
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK.le).toEquiv] at this
-    rw [mul_comm]
-    exact this
-  have h2 : (H.subgroupOf K).index ≠ 1 := by
-    intro h
-    rw [Subgroup.index_eq_one, Subgroup.subgroupOf_eq_top] at h
-    exact hHK.not_ge h
-  obtain ⟨n, hn⟩ := hK.exists_card_eq
-  have h3 : (H.subgroupOf K).index ∣ 3 ^ n := by
-    rw [← hn, ← h1]
-    exact dvd_mul_right _ _
-  obtain ⟨j, -, hj'⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h3
-  have hj0 : j ≠ 0 := by
-    rintro rfl
-    exact h2 (by rw [hj', pow_zero])
-  rw [← h1, hj']
-  have : 3 ≤ 3 ^ j := by
-    calc 3 = 3 ^ 1 := (pow_one 3).symm
-      _ ≤ 3 ^ j := Nat.pow_le_pow_right (by norm_num) (Nat.one_le_iff_ne_zero.mpr hj0)
-  exact Nat.mul_le_mul_right _ this
 
 theorem le_pRank_three {E : Subgroup Y} (hE : IsElemAbelian 3 E) {k : ℕ}
     (hk : Nat.card E = 3 ^ k) : k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) := by
@@ -85,8 +60,8 @@ theorem false_of_three_commuting (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup Y) �
     refine lt_of_le_of_ne (Subgroup.closure_mono hsub) fun h => hcab ?_
     rw [h]
     exact Subgroup.subset_closure (by simp)
-  have h9 := three_mul_card_le_of_lt (hE3.to_le hABE.le) hAB
-  have h27 := three_mul_card_le_of_lt hE3 hABE
+  have h9 := three_mul_card_le (hE3.to_le hABE.le) hAB
+  have h27 := three_mul_card_le hE3 hABE
   obtain ⟨k, hk⟩ := hE3.exists_card_eq
   have hk3 : 3 ≤ k := by
     have h1 : 3 ^ 3 ≤ 3 ^ k := by rw [← hk]; omega

@@ -46,7 +46,7 @@ theorem flagStabilizer_pair_invariant_four (α : MulAut (SpecialLinearGroup (Fin
   have e2 := map_proj_flagStabilizer_pair (n := 4) 2 (4 - 2)
   rw [← e1, hmap] at h1
   rw [← e2, hmap] at h2
-  have hinj := Subgroup.map_injective (proj_injective_zmod_two 4)
+  have hinj := Subgroup.map_injective (G11.P4GL.proj_inj 4)
   exact ⟨hinj h1, hinj h2⟩
 
 theorem solvable_flagStabilizer_four {I : Set ℕ}
@@ -62,7 +62,7 @@ theorem hasSolvInvPair_sl4 : HasSolvInvPair (SpecialLinearGroup (Fin 4) (ZMod 2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := 4) (by norm_num)
   have hU : IsSylowTwoOf (unitriangular 4 (ZMod 2)) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hUle : ∀ I : Set ℕ, unitriangular 4 (ZMod 2) ≤ flagStabilizer 4 (ZMod 2) I := fun I =>
     (unitriangular_le_upperTriangular 4 (ZMod 2)).trans (upperTriangular_le_flagStabilizer I)
   refine ⟨unitriangular 4 (ZMod 2), flagStabilizer 4 (ZMod 2) {1, 4 - 1},

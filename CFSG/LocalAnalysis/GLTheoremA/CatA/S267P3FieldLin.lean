@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 import CFSG.GroupTheory.WeirSylow.CrossRankLinear
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -89,7 +90,7 @@ theorem p3At_A_of_field
   obtain ⟨φ, hφ, hφS⟩ := exists_embedding_of_mulEquiv H hZ
     ((LinearCover.projectiveSpecialLinearEquivProjectiveSL (n + 1) K).symm.trans e₁.symm)
   exact Or.inl (concA_of_outer H hZ φ hφ hφS
-    (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by omega))
+    (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by omega))
     (card_le_nine_projectiveSL hN (by rwa [hKcard]))
     (exists_modelB_projectiveSL hN (hfield K (by rw [hchK]; exact H.two)
       (by rw [hchK]; exact H.three) (n + 1) hN)))

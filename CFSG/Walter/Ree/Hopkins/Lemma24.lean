@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -12,8 +13,6 @@ variable {k : Type} [Field k] [CharP k 3]
 
 @[expose] def hopF (r : ℕ) (u : k) : k :=
   u ^ r + (u - 1) ^ r + (u + 1) ^ r + (u ^ 2 - u) ^ r + (u ^ 2 + u) ^ r + (u ^ 2 - 1) ^ r
-
-theorem three_eq_zero : (3 : k) = 0 := by exact_mod_cast CharP.cast_eq_zero k 3
 
 omit [CharP k 3] in
 theorem eq_of_cube_eq_self {u : k} (hu : u ^ 3 = u) : u = 0 ∨ u = 1 ∨ u = -1 := by

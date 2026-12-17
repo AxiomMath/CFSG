@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem15B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
   CFSG.LieType.BorelTits CFSG.Quasithin.ASInputs
 open scoped Pointwise
-
-theorem mul_eq_one_of_ne_one_ch615 {a b : Multiplicative (ZMod 2)} (ha : a ≠ 1) (hb : b ≠ 1) :
-    a * b = 1 := by
-  revert a b
-  decide
 
 section General
 
@@ -135,7 +132,7 @@ theorem exists_complement_ch615 {U Z D : Subgroup G}
         have e : (QuotientGroup.mk ⟨x * y, U₀.mul_mem hx hyU₀⟩ : ↥U₀ ⧸ Z.subgroupOf U₀) =
             QuotientGroup.mk ⟨x, hx⟩ * QuotientGroup.mk ⟨y, hyU₀⟩ := rfl
         rw [e, map_mul]
-        exact mul_eq_one_of_ne_one_ch615 hx1 hfy)
+        exact z2_mul_of_ne_one hx1 hfy)
       have e : x = (x * y) * y⁻¹ := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hxy)
@@ -150,7 +147,7 @@ theorem isExtraspecial_ch615 {U Z U₀ : Subgroup G} (hZ2 : Nat.card Z = 2) (hZU
   have hZUc : ∀ z ∈ centerOf U, ∀ x ∈ U, x * z = z * x := fun z hz x hx =>
     Subgroup.mem_centralizer_iff.mp hz.2 x hx
   have hU₀N : U₀ ≤ Subgroup.normalizer (centerOf U : Set G) := fun x hx =>
-    mem_normalizer_of_forall_conj_mem_of_le fun z hz => by
+    od_mem_normalizer_of_conj_subset fun z hz => by
       rw [hZUc z hz x (hU₀U hx), mul_inv_cancel_right]
       exact hz
   have hcoe : ((U₀ ⊔ centerOf U : Subgroup G) : Set G) = (U₀ : Set G) * (centerOf U : Set G) :=

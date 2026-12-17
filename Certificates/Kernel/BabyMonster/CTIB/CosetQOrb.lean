@@ -84,7 +84,7 @@ theorem orbit_full (hS : Setup G AP k Bs T) (hk : k ≤ 22) {n f : QC G}
 
 theorem count_lt_eq {a n : ℕ} (h : a ≤ n) : Nat.count (fun c => c < a) n = a := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-  have hz : Nat.count (fun m => a + m < a) d = 0 := count_false fun m _ hm => by omega
+  have hz : Nat.count (fun m => a + m < a) d = 0 := Nat.count_of_forall_not fun m _ hm => by omega
   rw [Nat.count_add, hz, Nat.add_zero, Nat.count_eq_card_filter_range,
     Finset.filter_true_of_mem fun m hm => Finset.mem_range.1 hm, Finset.card_range]
 
@@ -129,7 +129,7 @@ theorem nv_eIm (hS : Setup G AP k Bs T) (hk : k ≤ 22) {c : ℕ} (hc : c < 2 ^ 
   have h1 := shl_lt hc hk
   have hp : piQ (eIm hS c) = xorFields Bs (c <<< (22 - k)) := by
     rw [piQ, eIm_val hS hk hc, Nat.mod_eq_of_lt (B_lt hS h1)]
-  rw [hp, nv, hS.nm _ (B_lt hS h1), hS.tb _ h1, shl_shr]
+  rw [hp, nv, hS.nm _ (B_lt hS h1), hS.tb _ h1, Nat.shiftLeft_shiftRight]
 
 theorem piQ_autB (hS : Setup G AP k Bs T) {c : ℕ} (hc : c < 2 ^ 22) :
     piQ (mkQ (G := G) (autApply G (arrOf Bs) c) (autApply_lt _ _ _)) = xorFields Bs c := by

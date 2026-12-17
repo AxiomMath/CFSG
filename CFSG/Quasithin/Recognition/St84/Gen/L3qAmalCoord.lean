@@ -7,6 +7,7 @@ import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldUnipotent
 import CFSG.CGT.PushingUpLit.BHS6.ThreeEightGaps
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -437,17 +438,17 @@ theorem exists_normalized_lin2 {L S : Subgroup G} {f : ℕ} [Finite G]
       change (MulAut.conj X) (α₀ y) = 1 ↔ α₀ y = 1
       exact (MulAut.conj X).map_eq_one_iff
     rw [h1, ← MonoidHom.mem_ker, hα₀ker]
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := L) y).symm
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := L) y).symm
   have hαker : α.ker = CFSG.pCore 2 ↥L := by
     ext y
-    rw [MonoidHom.mem_ker, hα1 y, CFSG.mem_openPCoreOf_iff]
+    rw [MonoidHom.mem_ker, hα1 y, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   have hβapply : ∀ z : ↥(blockU L),
       Multiplicative.toAdd (β z) =
         (X : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (β₀ z)) := by
     intro z
     change Multiplicative.toAdd (evec (β₀ z)) =
       (X : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (β₀ z))
-    simp [evec, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    simp [evec, Matrix.SpecialLinearGroup.toLin'_apply]
   have hαS_le_U : (S.subgroupOf L).map α ≤ upperU (F := F) := by
     have hmap : (S.subgroupOf L).map α =
         ((S.subgroupOf L).map α₀).map (MulAut.conj X).toMonoidHom := by

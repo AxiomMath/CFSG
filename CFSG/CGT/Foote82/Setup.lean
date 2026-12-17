@@ -106,3 +106,14 @@ theorem sectHom_mk (H : Subgroup (GLV V)) {W₀ W₁ : Submodule (ZMod 2) V}
   rfl
 
 end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82.BranchB
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem layerIn_le (H : Subgroup (GLV V)) : layerIn H ≤ H := Subgroup.map_subtype_le _
+
+end CFSG.CGT.Foote82.BranchB

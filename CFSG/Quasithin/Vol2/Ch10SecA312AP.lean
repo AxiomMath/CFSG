@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312AH
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL4L5
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -42,11 +45,11 @@ theorem entry_eq_one_of_center {z : SpecialLinearGroup (Fin n) K} (hz : z ∈ un
   by_cases hk : (k : ℕ) + 1 < n
   · have hlt : k < ⟨k + 1, hk⟩ := Fin.mk_lt_mk.2 (by simp)
     exact (entries_of_comm_transvection hlt.ne
-      (hc _ (transvection_mem_unitriangular hlt 1))).1 r hd
+      (hc _ (K1.transvection_mem_unitriangular hlt 1))).1 r hd
   · have hr0 : (r : ℕ) ≠ 0 := fun h0 => hrk ⟨h0, by omega⟩
     have hlt : (⟨r - 1, by omega⟩ : Fin n) < r := Fin.mk_lt_mk.2 (by omega)
     exact (entries_of_comm_transvection hlt.ne
-      (hc _ (transvection_mem_unitriangular hlt 1))).2 k (Ne.symm hd)
+      (hc _ (K1.transvection_mem_unitriangular hlt 1))).2 k (Ne.symm hd)
 
 theorem eq_one_of_entries {z : SpecialLinearGroup (Fin n) K}
     (hz : ∀ r k : Fin n, ¬ ((r : ℕ) = 0 ∧ (k : ℕ) + 1 = n) →
@@ -134,9 +137,6 @@ theorem blkAt_transvection_eq_one {r k : Fin 5} (hrk : r ≠ k) (hr : (r : ℕ) 
 
 theorem fin5_mid {k : Fin 5} (h0 : k ≠ 0) (h4 : k ≠ 4) : k = 1 ∨ k = 2 ∨ k = 3 := by
   fin_cases k <;> simp_all
-
-theorem fin5_cases (r : Fin 5) : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 := by
-  fin_cases r <;> simp
 
 variable (hK : Nat.card K = 2) {I : Set ℕ} (h1 : 1 ∈ I) (h4 : 4 ∈ I)
   (hno : ∀ c ∈ I, ¬ (1 < c ∧ c < 1 + 3))
@@ -294,7 +294,7 @@ theorem comm_single_middle {b : SpecialLinearGroup (Fin 5) K}
     stabilizer_entries (mem_flagStabilizer.1 hb 4 h4)
       (by have := k.isLt; have : (k : ℕ) ≠ 4 := fun h => hk (Fin.ext h); omega) (by simp)
   have hb00 : (b : Matrix (Fin 5) (Fin 5) K) 0 0 = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hK ((b : Matrix (Fin 5) (Fin 5) K) 0 0) with h | h
+    rcases eq_zero_or_eq_one_of_natCard_two hK ((b : Matrix (Fin 5) (Fin 5) K) 0 0) with h | h
     · exfalso
       have := Matrix.det_eq_zero_of_column_eq_zero (A := (b : Matrix (Fin 5) (Fin 5) K))
         (0 : Fin 5) fun r => by
@@ -305,7 +305,7 @@ theorem comm_single_middle {b : SpecialLinearGroup (Fin 5) K}
       exact one_ne_zero this
     · exact h
   have hb44 : (b : Matrix (Fin 5) (Fin 5) K) 4 4 = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hK ((b : Matrix (Fin 5) (Fin 5) K) 4 4) with h | h
+    rcases eq_zero_or_eq_one_of_natCard_two hK ((b : Matrix (Fin 5) (Fin 5) K) 4 4) with h | h
     · exfalso
       have := Matrix.det_eq_zero_of_row_eq_zero (A := (b : Matrix (Fin 5) (Fin 5) K))
         (4 : Fin 5) fun k => by
@@ -351,7 +351,7 @@ theorem zcentFor_sl_two (hK : Nat.card K = 2) {n : ℕ} (hn4 : 4 ≤ n) (hn5 : n
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := n) (by omega)
   have hT₀ : IsSylowTwoOf (unitriangular n K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   refine ZCentFor.of_sylow _ hT₀ fun B hB hBtop z hzT hz1 hzc hzB => ?_
   have hB' : B ∈ cComp (B ⊔ unitriangular n K) := hB
   have hMne : B ⊔ unitriangular n K ≠ ⊤ := by

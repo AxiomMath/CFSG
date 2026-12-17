@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQTermTensorEquality
 public import CFSG.Quasithin.Background.G64NatSec
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
 public import CFSG.Quasithin.Background.SmithB51LnB42
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -94,12 +95,6 @@ theorem axisHom_val (x : Multiplicative (ZMod 2 × ZMod 2)) :
     ((axisHom x : GL32) : Mat3) = unitri 0 (Multiplicative.toAdd x).1 (Multiplicative.toAdd x).2 :=
   rfl
 
-theorem det_eq_one_GL32 (g : GL32) : (g : Mat3).det = 1 := by
-  have hdet : IsUnit (g : Mat3).det := (Matrix.isUnit_iff_isUnit_det _).mp g.isUnit
-  rcases hdet with ⟨u, hu⟩
-  rw [← hu]
-  exact congrArg Units.val (Subsingleton.elim u 1)
-
 section Units
 
 variable {V : Type} [CommGroup V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
@@ -174,10 +169,10 @@ theorem finrank_le_of_offender (θ : V ≃* Multiplicative W) {G A : Subgroup (M
     (hA : IsFFStarOffender G A) :
     Module.finrank (ZMod 2) W ≤ rk ↥A + Module.finrank (ZMod 2)
       ↥(LocalAnalysis.CommutingFactor.fixedSub (A.map (unitsPsi θ).toMonoidHom)) := by
-  have h1 := card_le_of_offender hA
+  have h1 := ASVolI.burnsideB49x_offender_card hA
   rw [← natCard_fixedSub_map θ, B1.card_elemAbelian hA.2.2.1, natCard_eq θ,
-    H13.NQTerm.card_eq_two_pow_finrank (M := W), H13.NQTerm.card_eq_two_pow_finrank
-      (M := ↥(LocalAnalysis.CommutingFactor.fixedSub (A.map (unitsPsi θ).toMonoidHom))),
+    ONan.natCard_space (V := W), ONan.natCard_space
+      (V := ↥(LocalAnalysis.CommutingFactor.fixedSub (A.map (unitsPsi θ).toMonoidHom))),
     ← pow_add] at h1
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
 
@@ -253,10 +248,6 @@ section Data
 variable {V : Type} [CommGroup V] [Finite V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   [Finite W]
 
-theorem rk_of_card {X : Type*} [Group X] {k : ℕ} (h : Nat.card X = 2 ^ k) : rk X = k := by
-  unfold rk
-  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
 theorem l32_offender_data (θ : V ≃* Multiplicative W) [Nontrivial W] {L : Subgroup (MulAut V)}
     (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤)
     (eL : ↥L ≃* GL32) {B : Subgroup (MulAut V)} (hB : IsFFStarOffender L B) :
@@ -322,7 +313,7 @@ theorem exists_natural_l32 (θ : V ≃* Multiplicative W) [Nontrivial W]
     rw [hρ, MulEquiv.symm_apply_apply] at h1
     exact h1
   have hW8 : Nat.card W = 8 := by
-    rw [H13.NQTerm.card_eq_two_pow_finrank (M := W), h3]
+    rw [ONan.natCard_space (V := W), h3]
     norm_num
   have key : ∀ (τ : GL32 →* GL32), Function.Surjective τ →
       (∃ e : Vec3 ≃ₗ[ZMod 2] W, ∀ g v, e ((τ g : Mat3) *ᵥ v) = ρ g (e v)) →
@@ -374,7 +365,7 @@ theorem rAV_eq_of_card {B : Subgroup (MulAut V)} {k c : ℕ} (hV8 : Nat.card V =
     (hB : rk ↥B = k) (hc : Nat.card ↥(fixV B) = 2 ^ c) :
     rAV B = ((3 - c : ℕ) : ℚ) / (k : ℚ) := by
   have h1 := rk_add_rkIdx (fixV B)
-  rw [rk_of_card hc, rk_of_card hV8] at h1
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hc, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hV8] at h1
   unfold rAV
   rw [hB, show rkIdx (fixV B) = 3 - c by omega]
 
@@ -404,7 +395,7 @@ theorem exists_axis {L : Subgroup (MulAut V)} (π' : GL32 →* ↥L)
   have hcard : Nat.card ↥ι₀.range = 4 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
     simp [Nat.card_eq_fintype_card]
-  refine ⟨ι₀.range, ?_, ?_, ⟨?_, ?_⟩, rk_of_card (by rw [hcard]; norm_num), ?_⟩
+  refine ⟨ι₀.range, ?_, ?_, ⟨?_, ?_⟩, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (by rw [hcard]; norm_num), ?_⟩
   · rintro _ ⟨x, rfl⟩
     exact (π' (axisHom x)).2
   · intro h
@@ -446,9 +437,9 @@ theorem asB42L32_holds : AsB42L32 := by
   obtain ⟨eL⟩ := exists_gl32_of_model hZ hmodel
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ := exists_binModel_of_binary hV'
-  have hirr := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2
+  have hirr := B42Ln.irr_of_isIrrSec hHyp.2.2.2
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.2.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -458,7 +449,7 @@ theorem asB42L32_holds : AsB42L32 := by
   obtain ⟨h3, -⟩ := l32_offender_data θ hirr eL (hoffL A hA)
   obtain ⟨π', hπ's, f, hf⟩ := exists_natural_l32 θ hirr eL h3
   have hV8 : Nat.card V = 2 ^ 3 := by
-    rw [natCard_eq θ, H13.NQTerm.card_eq_two_pow_finrank (M := W), h3]
+    rw [natCard_eq θ, QuasithinUnique.ONan.natCard_space (V := W), h3]
   refine Or.inr (Or.inl ⟨le_antisymm (hGL ▸ B6.ffJ_le G) (B5.Ln.le_ffJ_of_center hHyp hZ hA),
     ⟨1, ?_⟩, ?_⟩)
   ·
@@ -467,7 +458,7 @@ theorem asB42L32_holds : AsB42L32 := by
     have hπ : Function.Surjective π := by
       intro l
       obtain ⟨g, rfl⟩ := hπ's l
-      exact ⟨⟨g, Subgroup.subset_closure (det_eq_one_GL32 g)⟩, rfl⟩
+      exact ⟨⟨g, Subgroup.subset_closure (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one g)⟩, rfl⟩
     refine ⟨ZMod 2, inferInstance, inferInstance, by rw [Nat.card_zmod]; norm_num, π, ?_⟩
     exact G64.realizesVia_nat_of hπ bot_le (fun _ _ _ => trivial) (fun h z hz => by
       rw [Subgroup.mem_bot] at hz ⊢
@@ -483,7 +474,7 @@ theorem asB42L32_holds : AsB42L32 := by
     · obtain ⟨-, hdata⟩ := l32_offender_data θ hirr eL (hoffL B hB)
       have hc : Nat.card ↥(fixV B) = 2 ^ Module.finrank (ZMod 2)
           ↥(LocalAnalysis.CommutingFactor.fixedSub (B.map (unitsPsi θ).toMonoidHom)) := by
-        rw [← natCard_fixedSub_map θ, H13.NQTerm.card_eq_two_pow_finrank]
+        rw [← natCard_fixedSub_map θ, QuasithinUnique.ONan.natCard_space]
       rcases hdata with ⟨hk, hd⟩ | ⟨hk, hd | hd⟩ <;> rw [hd] at hc <;>
         rw [rAV_eq_of_card hV8 hk hc] <;> norm_num
     · obtain ⟨B₀, hB₀L, hB₀ne, hB₀el, hB₀rk, hB₀fix⟩ := exists_axis π' f hf

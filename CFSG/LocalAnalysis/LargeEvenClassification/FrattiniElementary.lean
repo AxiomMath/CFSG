@@ -36,40 +36,13 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.LargeEvenClassification.Helpers
 
 universe groupUniverse
-
-theorem quotient_simple_of_coatom {Ambient : Type groupUniverse} [Group Ambient]
-    (MaximalSubgroup : Subgroup Ambient) [MaximalSubgroup.Normal]
-    (hmaximal : IsCoatom MaximalSubgroup) : IsSimpleGroup (Ambient ⧸ MaximalSubgroup) := by
-  let : Nontrivial (Ambient ⧸ MaximalSubgroup) := QuotientGroup.nontrivial_iff.mpr hmaximal.1
-  constructor
-  intro QuotientSubgroup _
-  let preimage := QuotientSubgroup.comap (QuotientGroup.mk' MaximalSubgroup)
-  have hle : MaximalSubgroup ≤ preimage := by
-    intro element helement
-    change (element : Ambient ⧸ MaximalSubgroup) ∈ QuotientSubgroup
-    rw [(QuotientGroup.eq_one_iff element).mpr helement]
-    exact QuotientSubgroup.one_mem
-  by_cases htop : preimage = ⊤
-  · right
-    apply top_unique
-    intro element _
-    obtain ⟨representative, rfl⟩ := QuotientGroup.mk'_surjective MaximalSubgroup element
-    have hrepresentative : representative ∈ preimage := htop ▸ Subgroup.mem_top representative
-    exact hrepresentative
-  · left
-    have heq : preimage = MaximalSubgroup := (hmaximal.le_iff_eq htop).mp hle
-    apply le_antisymm _ bot_le
-    intro element helement
-    obtain ⟨representative, rfl⟩ := QuotientGroup.mk'_surjective MaximalSubgroup element
-    have hpreimage : representative ∈ preimage := helement
-    apply Subgroup.mem_bot.mpr
-    exact (QuotientGroup.eq_one_iff representative).mpr (heq ▸ hpreimage)
 
 theorem pGroup_coatom_normal {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
     {prime : ℕ} (hprime : prime.Prime) (hpgroup : IsPGroup prime Ambient)

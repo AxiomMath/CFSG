@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Main
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -86,7 +87,7 @@ theorem exists_mulEquiv_extending_of_outer_involution (hi₁ : E₁.index = 2) (
     intro y hy
     have h2 : v * y * v⁻¹ = ((c ⟨y, hy⟩ : E₁) : H₁) := (hcv ⟨y, hy⟩).symm
     rw [h2, hΦ (c ⟨y, hy⟩), ← hgα ⟨y, hy⟩, ← hΦ ⟨y, hy⟩]
-  have hxv : ∀ {x : H₁}, x ∉ E₁ → x * v⁻¹ ∈ E₁ := fun hx => mul_inv_mem_of_index_eq_two hi₁ hx hv
+  have hxv : ∀ {x : H₁}, x ∉ E₁ → x * v⁻¹ ∈ E₁ := fun hx => mul_inv_mem_of_index_two hi₁ hx hv
   let ψ : H₁ → H₂ := fun x => if x ∈ E₁ then Φ x else Φ (x * v⁻¹) * g
   have hψin : ∀ {x : H₁}, x ∈ E₁ → ψ x = Φ x := fun hx => by simp [ψ, hx]
   have hψout : ∀ {x : H₁}, x ∉ E₁ → ψ x = Φ (x * v⁻¹) * g := fun hx => by simp [ψ, hx]
@@ -103,7 +104,7 @@ theorem exists_mulEquiv_extending_of_outer_involution (hi₁ : E₁.index = 2) (
         (Subgroup.Normal.conj_mem y hy v), hΦconj y hy]
       exact (by group : Φ (x * v⁻¹) * (g * Φ y * g⁻¹) * g = Φ (x * v⁻¹) * g * Φ y)
     · have hxy : x * y ∈ E₁ := by
-        have := mul_inv_mem_of_index_eq_two hi₁ hx (a := y⁻¹) (fun h => hy (by simpa using h))
+        have := mul_inv_mem_of_index_two hi₁ hx (b := y⁻¹) (fun h => hy (by simpa using h))
         simpa using this
       have hdec : x * y = (x * v⁻¹) * (v * (y * v⁻¹) * v⁻¹) := by
         have hvv : v⁻¹ * v⁻¹ = 1 := by
@@ -143,7 +144,7 @@ theorem exists_mulEquiv_extending_of_outer_involution (hi₁ : E₁.index = 2) (
       refine ⟨w, ?_⟩
       change ψ w = z
       rw [hψin w.2, hΦ w, hw]
-    · have hzg : z * g⁻¹ ∈ E₂ := mul_inv_mem_of_index_eq_two hi₂ hz hgE
+    · have hzg : z * g⁻¹ ∈ E₂ := mul_inv_mem_of_index_two hi₂ hz hgE
       obtain ⟨w, hw⟩ := φ.surjective ⟨z * g⁻¹, hzg⟩
       have hwv : (w : H₁) * v ∉ E₁ := fun h => hv (by simpa using E₁.mul_mem (E₁.inv_mem w.2) h)
       refine ⟨(w : H₁) * v, ?_⟩

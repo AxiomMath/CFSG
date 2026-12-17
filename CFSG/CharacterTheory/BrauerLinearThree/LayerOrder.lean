@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.LayerSetting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -61,7 +63,7 @@ theorem exists_sylow_eq_of_sylow_centralizer [Finite G] (P : Subgroup G)
     exact this
   have hN := Group.normalizerCondition_of_isNilpotent (G := (S : Subgroup G))
     (P.subgroupOf (S : Subgroup G)) hK
-  obtain ⟨y, hyN, hyK⟩ := IsConcreteLE.exists_of_lt hN
+  obtain ⟨y, hyN, hyK⟩ := exists_mem_notMem_of_lt hN
   set x : G := (y : G) with hx_def
   have hxP : ∀ k ∈ P, x * k * x⁻¹ ∈ P := by
     intro k hk
@@ -107,7 +109,7 @@ theorem exists_sylow_eq_of_sylow_centralizer [Finite G] (P : Subgroup G)
       apply Subtype.ext
       change x * J * x⁻¹ * (x * J * x⁻¹) = 1
       calc x * J * x⁻¹ * (x * J * x⁻¹) = x * (J * J) * x⁻¹ := by group
-        _ = 1 := by rw [J_mul_self hJ]; group
+        _ = 1 := by rw [mul_self_of_orderOf_eq_two hJ]; group
     rcases huniq _ hcen hsq with h1 | h1
     · exfalso
       have : x * J * x⁻¹ = 1 :=
@@ -250,7 +252,7 @@ theorem padicValNat_centralizers (p f : ℕ) (hp : p.Prime) (hF : Nat.card F = p
   have hl0 : multiplicity p (Nat.card Z) = 0 :=
     multiplicity_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.1)
   have hq5 : 3 ≤ Nat.card F := by
-    have := odd_card_F h2
+    have := odd_card_of_two_ne_zero h2
     have h1 : 1 < Nat.card F := Finite.one_lt_card
     obtain ⟨k, hk⟩ := this
     omega
@@ -295,7 +297,7 @@ theorem order_formula_of_cube_dvd
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h
@@ -304,11 +306,11 @@ theorem order_formula_of_cube_dvd
   obtain ⟨hn4, S, e', he'r, he's⟩ := exists_semidihedral_sylow_of_G φ hZ hZodd h2 hJ hq
   obtain ⟨basis⟩ := CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists (G := G)
   obtain ⟨principal, hprincipal⟩ :=
-    CFSG.Semidihedral.Principal.finiteIrreducibleCharacterBasis_exists_principal_label basis
+    Semidihedral.Principal.FiveKernel.exists_principal_label basis
   obtain ⟨localBasis⟩ := CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists
     (G := Subgroup.centralizer ({J} : Set G))
   obtain ⟨localPrincipal, hlocalPrincipal⟩ :=
-    CFSG.Semidihedral.Principal.finiteIrreducibleCharacterBasis_exists_principal_label localBasis
+    Semidihedral.Principal.FiveKernel.exists_principal_label localBasis
   obtain ⟨⟨ideal, hmax, h2mem⟩, hchar⟩ :=
     CFSG.BlockBasics.residue_prime_existence 2 Nat.prime_two
   have : ideal.IsMaximal := hmax

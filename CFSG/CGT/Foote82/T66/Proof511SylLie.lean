@@ -4,6 +4,7 @@ public import CFSG.Blueprint.Catalog
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Ref
 import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Ord
 import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Model
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,12 +28,6 @@ theorem card_sqOne_M128 : Nat.card {x : M128 // x ^ 2 = 1} = 36 := by
   rw [← card_sqOneP]
   exact Nat.card_congr (Equiv.subtypeEquiv SemidirectProduct.equivProd (fun x => by
     rw [pow_two, SemidirectProduct.ext_iff]; rfl))
-
-theorem card_sqOne_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card {x : A // x ^ 2 = 1} = Nat.card {x : B // x ^ 2 = 1} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    show x ^ 2 = 1 ↔ e x ^ 2 = 1
-    rw [← map_pow, MulEquiv.map_eq_one_iff])
 
 theorem card_sqOne_of_M128 {Y : Type*} [Group Y] [Finite Y] (S : Sylow 2 Y)
     (e : M128 ≃* ↥(S : Subgroup Y)) (P : Sylow 2 Y) :

@@ -549,7 +549,7 @@ private theorem exists_commutator_ne_one {L S P : Subgroup G} {y : G}
     rw [hφy, QuotientGroup.mk'_apply, Sec4.thetaQuotMulAut_mk]
     apply congrArg (fun z : ↥L => (z : ↥L ⧸ θ))
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, hcomm]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hcomm]
     group
   exact false_of_fixes_image hyN E hEcard (by simpa [φ] using hfixE)
     (by simpa [φ] using hρ3) hpre hSL hSP hyP houter hcent

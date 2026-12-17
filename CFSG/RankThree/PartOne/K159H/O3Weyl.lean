@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K159H.O3Rot
 public import CFSG.RankThree.PartOne.K159H.O3Phi
+import CFSG.Mathlib.Data.Fin.Basic
 
 public noncomputable section
 
@@ -86,22 +87,22 @@ theorem nW_mul_self (hab : coordIdx a ≠ coordIdx b) : nW (K := K) (A := A) hab
   rw [← map_mul, wSL_mul_self, map_one]
 
 theorem πab_a (hab : coordIdx a ≠ coordIdx b) : πab a b a = b := by
-  have h2 : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
+  have h2 : a ≠ a.swap := (swap_ne_self a).symm
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
   simp [πab, Equiv.swap_apply_of_ne_of_ne h2 h3]
 
 theorem πab_b (hab : coordIdx a ≠ coordIdx b) : πab a b b = a := by
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
-  have h5 : b ≠ b.swap := (swap_ne_self'' b).symm
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
+  have h5 : b ≠ b.swap := (swap_ne_self b).symm
   simp [πab, Equiv.swap_apply_of_ne_of_ne h4 h5]
 
 theorem πab_a' (hab : coordIdx a ≠ coordIdx b) : πab a b a.swap = b.swap := by
   simp [πab, Equiv.swap_apply_left,
-    Equiv.swap_apply_of_ne_of_ne (ne_swap_of_coordIdx' hab).symm (swap_ne_self'' b)]
+    Equiv.swap_apply_of_ne_of_ne (CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab).symm (swap_ne_self b)]
 
 theorem πab_b' (hab : coordIdx a ≠ coordIdx b) : πab a b b.swap = a.swap := by
   simp [πab, Equiv.swap_apply_right,
-    Equiv.swap_apply_of_ne_of_ne (swap_ne_self'' a) (ne_swap_of_coordIdx' (Ne.symm hab)).symm]
+    Equiv.swap_apply_of_ne_of_ne (swap_ne_self a) (CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)).symm]
 
 theorem πab_other {c : Fin r ⊕ Fin r} (hca : c ≠ a) (hcb : c ≠ b)
     (hca' : c ≠ a.swap) (hcb' : c ≠ b.swap) : πab a b c = c := by
@@ -141,16 +142,16 @@ theorem πab_invol (hab : coordIdx a ≠ coordIdx b) (c : Fin r ⊕ Fin r) : πa
 
 theorem phiFun_wSL (hab : coordIdx a ≠ coordIdx b) (x : Fin r ⊕ Fin r → K) :
     phiFun a b (wSL K).1 x = fun c' => x (πab a b c') := by
-  have h1 : a ≠ b := ne_of_coordIdx' hab
+  have h1 : a ≠ b := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_of_coordIdx_ne hab
   have h1' : b ≠ a := h1.symm
-  have h2' : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h2'' : a.swap ≠ a := swap_ne_self'' a
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
+  have h2' : a ≠ a.swap := (swap_ne_self a).symm
+  have h2'' : a.swap ≠ a := swap_ne_self a
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
   have h3' : b.swap ≠ a := h3.symm
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
   have h4' : a.swap ≠ b := h4.symm
-  have h5' : b ≠ b.swap := (swap_ne_self'' b).symm
-  have h5 : b.swap ≠ b := swap_ne_self'' b
+  have h5' : b ≠ b.swap := (swap_ne_self b).symm
+  have h5 : b.swap ≠ b := swap_ne_self b
   have h6 : a.swap ≠ b.swap := fun e => h1 (by simpa using congrArg Sum.swap e)
   have h6' : b.swap ≠ a.swap := h6.symm
   funext c'

@@ -4,6 +4,11 @@ public import CFSG.LinearAlgebra.SteinbergBQAlternatingMatrices
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -51,7 +56,7 @@ theorem avgMap_apply_of_mem (hodd : Odd (Nat.card N)) {v : V} (hv : v ∈ fixedS
   simp only [h, Finset.sum_const, Finset.card_univ]
   rw [← Nat.card_eq_fintype_card]
   obtain ⟨k, hk⟩ := hodd
-  rw [hk, succ_nsmul, mul_comm, mul_nsmul, two_nsmul, zmod2_vec_add_self, zero_add]
+  rw [hk, succ_nsmul, mul_comm, mul_nsmul, two_nsmul, f2_add_self, zero_add]
 
 theorem avgMap_comm {g : V ≃ₗ[ZMod 2] V} (hg : ∀ n ∈ N, g * n = n * g) (v : V) :
     g (avgMap N v) = avgMap N (g v) := by
@@ -129,7 +134,7 @@ theorem exists_mem_not_mem_of_relIndex_eq_three {B N N' : Subgroup G} (hN : N �
   by_contra hcon
   push Not at hcon
   have hle : N' ≤ N := hcon
-  obtain ⟨c, hcN, hcN'⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hle hne)
+  obtain ⟨c, hcN, hcN'⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hle hne)
   have hcB : c ∈ B := hN hcN
   have hBN : B ≤ N := by
     intro b hb
@@ -186,7 +191,7 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
     have hC : U ⊓ LinearMap.ker ((h : V →ₗ[ZMod 2] V) - LinearMap.id) = ⊥ := by
       rcases hmin (U ⊓ LinearMap.ker ((h : V →ₗ[ZMod 2] V) - LinearMap.id)) inf_le_left
         (hker_inv _ fun k hk v => by
-          simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub]
+          simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub]
           rw [hcommute h hhB k hk]) with h0 | h1
       · exact h0
       · exfalso
@@ -196,13 +201,13 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
           rw [h1]
           exact hu
         have h2 := LinearMap.mem_ker.1 (Submodule.mem_inf.1 hu').2
-        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h2
+        simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h2
         exact sub_eq_zero.1 h2
     have hmem : u + h u + h (h u) ∈
         U ⊓ LinearMap.ker ((h : V →ₗ[ZMod 2] V) - LinearMap.id) := by
       refine Submodule.mem_inf.2
         ⟨add_mem (add_mem hu (hUinv h hhB u hu)) (hUinv h hhB _ (hUinv h hhB u hu)), ?_⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
         map_add, map_add, hcube_apply h hhB]
       abel
     rw [hC, Submodule.mem_bot] at hmem
@@ -213,29 +218,29 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
     have hhsum := hsum0 h hhB hhK
     rcases hmin (U ⊓ LinearMap.ker ((h : V →ₗ[ZMod 2] V) - (g : V →ₗ[ZMod 2] V)))
         inf_le_left (hker_inv ((h : V →ₗ[ZMod 2] V) - (g : V →ₗ[ZMod 2] V)) fun k hk v => by
-          simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, map_sub]
+          simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, map_sub]
           rw [hcommute h hhB k hk, hcommute g hgB k hk]) with h0 | h1
     · right
       intro u hu
       have hhu := hUinv h hhB u hu
       have e1 : h (h u) = u + h u := by
         have := hhsum u hu
-        rw [add_eq_zero_iff_eq_neg, zmod2_vec_neg] at this
+        rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at this
         exact this.symm
       have e2 : g (g (h u)) = h u + g (h u) := by
         have := hgsum (h u) hhu
-        rw [add_eq_zero_iff_eq_neg, zmod2_vec_neg] at this
+        rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at this
         exact this.symm
       have e3 : h (g (g u)) = g (g (h u)) := by
         rw [hcommute h hhB g hgB, hcommute h hhB g hgB]
       have hw : h u + g (g u) ∈
           U ⊓ LinearMap.ker ((h : V →ₗ[ZMod 2] V) - (g : V →ₗ[ZMod 2] V)) := by
         refine Submodule.mem_inf.2 ⟨add_mem hhu (hUinv g hgB _ (hUinv g hgB u hu)), ?_⟩
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
           sub_eq_zero, map_add, map_add, e1, e3, e2, hcube_apply g hgB,
           show u + h u + (h u + g (h u)) = u + g (h u) + (h u + h u) by abel,
-          zmod2_vec_add_self, add_zero, add_comm]
-      rw [h0, Submodule.mem_bot, add_eq_zero_iff_eq_neg, zmod2_vec_neg] at hw
+          f2_add_self, add_zero, add_comm]
+      rw [h0, Submodule.mem_bot, add_eq_zero_iff_eq_neg, neg_eq_self'] at hw
       exact hw
     · left
       intro u hu
@@ -243,7 +248,7 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
         rw [h1]
         exact hu
       have h2 := LinearMap.mem_ker.1 (Submodule.mem_inf.1 hu').2
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe] at h2
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap] at h2
       exact sub_eq_zero.1 h2
   have hinv_apply : ∀ (x : V ≃ₗ[ZMod 2] V) (v : V), x⁻¹ (x v) = v := fun x v => by
     rw [← mul_apply_eq_comp, inv_mul_cancel]
@@ -453,22 +458,22 @@ theorem exists_planes [FiniteDimensional (ZMod 2) V] {q : QuadraticForm (ZMod 2)
     intro x hx
     rw [Submodule.mem_bot]
     refine hnd x hx fun y hy => ?_
-    have h0 : ∀ z ∈ X, q z = 0 := fun z hz => (zmod2_eq_zero_or_one _).resolve_right (hcon z hz)
+    have h0 : ∀ z ∈ X, q z = 0 := fun z hz => (zmod2_cases _).resolve_right (hcon z hz)
     rw [polar, h0 _ (add_mem hx hy), h0 x hx, h0 y hy, sub_zero, sub_zero]
   obtain ⟨w, hcv⟩ : ∃ w, c v = w := ⟨_, rfl⟩
   have hwX : w ∈ X := hcv ▸ hcX v hvX
   have hqw : q w = 1 := by rw [← hcv, hqc, hqv]
   have hcw : c w = v + w := by
     have h := hsum v hvX
-    rw [hcv, add_eq_zero_iff_eq_neg, zmod2_vec_neg] at h
+    rw [hcv, add_eq_zero_iff_eq_neg, neg_eq_self'] at h
     exact h.symm
   have hqvw : q (v + w) = 1 := by rw [← hcw, hqc, hqw]
   have hvw : polar q v w = 1 := by
     rw [polar, hqvw, hqv, hqw]
     decide
   have hwv : polar q w v = 1 := by rw [polar_comm, hvw]
-  have hvv : polar q v v = 0 := zmod2_polar_self q v
-  have hww : polar q w w = 0 := zmod2_polar_self q w
+  have hvv : polar q v v = 0 := polar_self_zmod q v
+  have hww : polar q w w = 0 := polar_self_zmod q w
   have hv0 : v ≠ 0 := fun h => by
     rw [h, QuadraticMap.map_zero] at hqv
     exact zero_ne_one hqv
@@ -476,7 +481,7 @@ theorem exists_planes [FiniteDimensional (ZMod 2) V] {q : QuadraticForm (ZMod 2)
   set P := Submodule.span (ZMod 2) {v, w} with hPdef
   have hvP : v ∈ P := Submodule.subset_span (by simp)
   have hwP : w ∈ P := Submodule.subset_span (by simp)
-  have hPdim : finrank (ZMod 2) P = 2 := finrank_span_pair hli
+  have hPdim : finrank (ZMod 2) P = 2 := LargeExtraspecial.OrthoF2.finrank_span_pair hli
   have hPX : P ≤ X := by
     rw [hPdef, Submodule.span_le]
     rintro z (rfl | rfl)
@@ -543,7 +548,7 @@ theorem exists_planes [FiniteDimensional (ZMod 2) V] {q : QuadraticForm (ZMod 2)
     rw [hPX'sup, hPX'disj, finrank_bot, add_zero, hPdim, hXn] at h
     omega
   have hcvw : c (v + w) = v := by
-    rw [map_add, hcv, hcw, add_left_comm, zmod2_vec_add_self, add_zero]
+    rw [map_add, hcv, hcw, add_left_comm, f2_add_self, add_zero]
   have hcX' : ∀ x ∈ X', c x ∈ X' := by
     intro x hx
     obtain ⟨hxX, h1, h2⟩ := (hmemX' x).1 hx
@@ -765,25 +770,6 @@ theorem card_eq_card_inf_mul [Finite B] (s : Finset (Subgroup G)) :
 
 end QuotPi
 
-theorem card_mul_card_le_of_inf_eq_bot {G : Type*} [Group G] {B A T : Subgroup G} [Finite B]
-    (hA : A ≤ B) (hT : T ≤ B) (h : A ⊓ T = ⊥) : Nat.card A * Nat.card T ≤ Nat.card B := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => (⟨(p.1 : G) * p.2, B.mul_mem (hA p.1.2) (hT p.2.2)⟩ : B)) ?_
-  rintro ⟨a, t⟩ ⟨a', t'⟩ heq
-  have heq' : (a : G) * t = a' * t' := congrArg Subtype.val heq
-  have h1 : (a' : G)⁻¹ * a = t' * (t : G)⁻¹ := by
-    calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * t) * (t : G)⁻¹ := by group
-      _ = (a' : G)⁻¹ * (a' * t') * (t : G)⁻¹ := by rw [heq']
-      _ = t' * (t : G)⁻¹ := by group
-  have h2 : (a' : G)⁻¹ * a ∈ A ⊓ T :=
-    ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ T.mul_mem t'.2 (T.inv_mem t.2)⟩
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at h2
-  have ha : a = a' := Subtype.ext h2.symm
-  subst ha
-  have ht : (t : G) = t' := mul_left_cancel heq'
-  rw [Subtype.ext ht]
-
 namespace KernelBlockHyp
 
 variable {q : QuadraticForm (ZMod 2) V} {B : Subgroup (V ≃ₗ[ZMod 2] V)}
@@ -833,7 +819,7 @@ theorem eq_sum_avgMap_of_mem_iff (hB : KernelBlockHyp q B)
 theorem avgMap_eq_zero_of_mem_fixedSub (hB : KernelBlockHyp q B)
     {N A : Subgroup (V ≃ₗ[ZMod 2] V)} (hNB : N ≤ B) (hidx : N.relIndex B = 3) (hAB : A ≤ B)
     (hAN : ¬ A ≤ N) {x : V} (hx : x ∈ fixedSub A) : avgMap N x = 0 := by
-  obtain ⟨a, haA, haN⟩ := IsConcreteLE.not_le_iff_exists.1 hAN
+  obtain ⟨a, haA, haN⟩ := not_le_iff_exists_mem_notMem.1 hAN
   refine hB.eq_zero_of_fixed hidx (hAB haA) haN (avgMap_mem_fixedSub x) ?_
   rw [hB.apply_avgMap_comm hNB (hAB haA), hx a haA]
 
@@ -984,15 +970,15 @@ theorem span_eq_iSup (hB : KernelBlockHyp q B) {I : Finset (Subgroup (V ≃ₗ[Z
         obtain ⟨hNI, hAN⟩ := Finset.mem_filter.1 hN
         obtain ⟨hNB, -, -⟩ := (hI N).1 hNI
         rw [map_add, ← hB.apply_avgMap_comm hNB (hAB ha), avgMap_mem_fixedSub v a (hAN ha),
-          zmod2_vec_add_self]
+          f2_add_self]
     rw [h0, zero_add]
     exact Submodule.sum_mem _ fun N hN =>
       Submodule.mem_iSup_of_mem N (Submodule.mem_iSup_of_mem hN (avgMap_mem_fixedSub _))
   · obtain ⟨hNI, hAN⟩ := Finset.mem_filter.1 hN
     obtain ⟨hNB, hidx, -⟩ := (hI N).1 hNI
-    obtain ⟨a, haA, haN⟩ := IsConcreteLE.not_le_iff_exists.1 hAN
+    obtain ⟨a, haA, haN⟩ := not_le_iff_exists_mem_notMem.1 hAN
     have h := hB.add_add_eq_zero hNB hidx (hAB haA) haN hy
-    rw [add_assoc, add_eq_zero_iff_eq_neg, zmod2_vec_neg] at h
+    rw [add_assoc, add_eq_zero_iff_eq_neg, neg_eq_self'] at h
     have e : y = a (a y) + a y := by rw [add_comm]; exact h
     rw [e]
     exact Submodule.subset_span ⟨a, haA, a y, rfl⟩
@@ -1065,10 +1051,10 @@ theorem fixes_span_iff (hB : KernelBlockHyp q B) {I : Finset (Subgroup (V ≃ₗ
     have hle : ⨆ N ∈ I.filter (fun N => ¬ A ≤ N), fixedSub N ≤
         LinearMap.ker ((g : V →ₗ[ZMod 2] V) - LinearMap.id) :=
       iSup₂_le fun N hN => fun z hz => by
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
           hz g (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hgT N) hN), sub_self]
     have h := hle hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero] at h
     exact h
 

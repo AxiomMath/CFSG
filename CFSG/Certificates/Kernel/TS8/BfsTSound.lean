@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8D8Check
 public import CFSG.Certificates.Kernel.S63K.OrbRunSound
 public import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Init.Data.List.Control
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public section
 
@@ -47,16 +49,10 @@ theorem bfsT_eq (n : ℕ) (gens : Array (Array ℕ)) :
 
 variable {n w ng : ℕ} {GW EP W Pa La : ℕ → ℕ}
 
-theorem eqA_self (t : Array ℕ) : eqA n t t = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem unpack_inj {p q : ℕ} (hp : PP n w p) (hq : PP n w q)
     (h : unpack n w p = unpack n w q) : p = q := by
   have e := eqA_PP hp hq
-  rw [h, eqA_self] at e
+  rw [h, Raw.eqA_self] at e
   exact (Nat.eq_of_beq_eq_true e.symm)
 
 structure TInv (n w : ℕ) (EP Pa La : ℕ → ℕ) (c : ℕ) (s : TSt) : Prop where

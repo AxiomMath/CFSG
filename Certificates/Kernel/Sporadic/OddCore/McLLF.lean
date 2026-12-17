@@ -6,6 +6,7 @@ public import CFSG.Sporadic.SmallOddCore.SylowSimple
 public import CFSG.Certificates.Kernel.Misc.PairCountSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem fix_eq : mclFix = fixL := by
   apply List.filter_congr
   intro x hx
   have hx' : x < 275 := List.mem_range.1 hx
-  rw [cent_eq (by norm_num), CFSG.KC.Misc.PairCount.unpack_get hx']
+  rw [cent_eq (by norm_num), SporSch.unpack_getT hx']
   cases h : Nat.beq (pg 9 (mask 9) (McLCT.F 4) x) x
   · have : pg 9 (mask 9) (McLCT.F 4) x ≠ x := fun e => by simp [e] at h
     simp [this]
@@ -92,7 +93,7 @@ theorem xgens_get {k : Nat} (hk : k < 2) : mclXGens[k]! = unpack 35 6 (MXE.G k) 
   · intro a h1 _
     have ha : a < 35 := by simpa [restrictArr, fixL_len] using h1
     simp only [restrictArr, List.getElem_toArray, List.getElem_map]
-    rw [CFSG.KC.Misc.PairCount.unpack_get (fixL_lt ha)]
+    rw [SporSch.unpack_getT (fixL_lt ha)]
     simp only [unpack, Array.getElem_ofFn]
     have e1 := hr a ha
     rw [nget_get fixL (by rw [fixL_len]; exact ha)] at e1
@@ -121,13 +122,13 @@ theorem invs : invsOK 35 mclXGens mclXInvs = true := by
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨by simp [mclXInvs], ?_⟩
   unfold allBelow
-  rw [all_range_iff]
+  rw [CFSG.range_all_iff]
   intro k hk
   have hk2 : k < 2 := by simpa [mclXGens] using hk
   obtain ⟨-, hci, hpi⟩ := xi_facts hk2
   simp only [Bool.and_eq_true, beq_iff_eq]
   rw [xinvs_get hk2, xgens_get hk2]
-  refine ⟨unpack_size _ _ _, ?_⟩
+  refine ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
   rw [comp35 hci (xg_facts hk2).1, idTab_eq, Nat.eq_of_beq_eq_true hpi]
 
 theorem x_pt {i : Nat} (hi : i < MXE.cnt) : penumPtK 35 6 (mask 6) (35 * 6) false MXE.G MXE.GI
@@ -187,7 +188,7 @@ theorem ncl_sound {x c : Nat} (hc : canonK 35 6 (mask 6) (35 * 6) x = true) (h :
   have hsz : mclXGens.size = 2 := by simp [mclXGens]
   have hisz : mclXInvs.size = 2 := by simp [mclXInvs, mclXGens]
   simp only [nclWordsOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq,
-    CFSG.ComponentClassification.PSL3Four.allBelow_eq_true]
+    BfsReplay.allBelow_iff]
   refine ⟨fun cc hcc => ?_, fun j hj => ?_⟩
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hcc
     have hi5 := List.mem_range.1 hi
@@ -307,14 +308,6 @@ theorem syl_all : ∀ i < 4, (∀ w ∈ mclSylWords.getD i [], ∀ j ∈ w, j < 
       sy2_sl ncl2
   · exact syl_sound (words := mclSylWords.getD 3 []) (p := mclSylPrimes.getD 3 0) rfl sy3_g sy3_hd
       sy3_sl ncl3
-
-theorem nget_getD (L : List Nat) (i : Nat) : nget L i = L.getD i 0 := by
-  induction L generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
 
 theorem facts2287 :
     (mclFix.length = 35 ∧ mclXGens.size = 2 ∧ invsOK 35 mclXGens mclXInvs = true ∧

@@ -3,6 +3,7 @@ module
 import CFSG.FeitThompson.Local.ChiefFactorCentralizationFittingBound
 public import CFSG.FeitThompson.Local.PrimeActionChiefFactorsBelowFitting
 import CFSG.FeitThompson.Local.SolvableDerivedKernelCommutators
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Balance.Bender.Stmts
 public import CFSG.GH74.GLS.Balance.PStarComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,16 +14,6 @@ open scoped commutatorElement
 @[expose] def l55_Claim (p : ℕ) [Fact p.Prime] (n : ℕ) : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (X P : Subgroup G), Nat.card X ≤ n → IsPStar p ↥X →
     IsPGroup p ↥P → P ≤ normalizer (X : Set G) → X ≤ ⁅X, P⁆ ⊔ (X ⊓ centralizer (P : Set G))
-
-theorem l55_map_centralizer_le {G : Type} [Group G] {H P : Subgroup G} (hPH : P ≤ H) :
-    (centralizer ((P.subgroupOf H : Subgroup ↥H) : Set ↥H)).map H.subtype ≤
-      centralizer (P : Set G) := by
-  rintro _ ⟨z, hz, rfl⟩
-  rw [mem_centralizer_iff]
-  intro q hq
-  have hq' : (⟨q, hPH hq⟩ : ↥H) ∈ P.subgroupOf H := hq
-  have := mem_centralizer_iff.mp hz _ hq'
-  exact congrArg Subtype.val this
 
 theorem l55_reduce {p : ℕ} [Fact p.Prime] {n : ℕ}
     (h : ∀ (G : Type) [Group G] [Finite G] (X P : Subgroup G), Nat.card X ≤ n → IsPStar p ↥X →

@@ -443,14 +443,14 @@ theorem torus_mat_short (hk : k.val + 1 < n) (t : Fˣ) :
         !![(t : F), 0; 0, ((t⁻¹ : Fˣ) : F)] := by
   have hkk' := ne_succ' hk
   have hdiag : TauCeti.GLSymplecticFin.diagonal (corootVec n F k t) =
-      leviHom (TauCeti.diagGL (corootVec n F k t)) := rfl
+      leviHom (Matrix.GeneralLinearGroup.diagonal (corootVec n F k t)) := rfl
   rw [hdiag]
   refine ⟨⟨_, ?_, rfl⟩, ?_⟩
-  · rw [TauCeti.diagGL_coe]
+  · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     refine isBlk_diagonal fun a ha hb => ?_
     rw [corootVec_of_lt n F hk]
     simp [ha, hb]
-  · rw [toBlock_mat_leviHom, TauCeti.diagGL_coe, toBlock_diagonal hkk', corootVec_of_lt n F hk]
+  · rw [toBlock_mat_leviHom, Matrix.GeneralLinearGroup.coe_diagonal_apply, toBlock_diagonal hkk', corootVec_of_lt n F hk]
     simp [hkk'.symm]
 
 theorem rankOne_short_mem (hk : k.val + 1 < n) {g : StatedSp n F}

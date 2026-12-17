@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTypeACover
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvdBlock
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvdComb
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndNode
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem transvection_eq_of_map_eq (hφker : ∀ g, φ g = 1 → g ∈ scalars d 
     rw [h1, map_mul, map_inv, h, inv_mul_cancel]
   obtain ⟨e, -, he⟩ := mem_scalars.mp (hφker _ h2)
   have h3 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M k l) he
-  simp [CFSG.LinearGroups.coe_transvection, hkl] at h3
+  simp [hkl] at h3
   rw [sub_eq_zero] at h3
   exact h3.symm
 
@@ -43,13 +44,6 @@ theorem ratio_eq_of_act (hφker : ∀ g, φ g = 1 → g ∈ scalars d K) {D D' :
   rw [slConjugation_transvection_of_diagonal hD, slConjugation_transvection_of_diagonal hD',
     mul_one, mul_one] at h1
   exact transvection_eq_of_map_eq hφker hkl h1
-
-theorem diag_ne_zero {D : GL (Fin d) K} {t : Fin d → K}
-    (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t) (k : Fin d) : t k ≠ 0 := by
-  intro hk
-  have h1 := D.isUnit.map (Matrix.detMonoidHom (n := Fin d) (R := K))
-  rw [Matrix.coe_detMonoidHom, hD, det_diagonal, Finset.prod_eq_zero (Finset.mem_univ k) hk] at h1
-  exact not_isUnit_zero h1
 
 theorem act_of_lift_GL (hperfSL : commutator (SpecialLinearGroup (Fin d) K) = ⊤)
     {ψ : L' →* projectiveSL d K} (hker : ψ.ker ≤ Subgroup.center L')
@@ -141,7 +135,7 @@ theorem ggEndNode_of_torality [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p
   choose tr htr using fun a : A => (hDr a).1
   have hact : ∀ (a : A) s, (a : MulAut L') (φ' s) =
       φ' (CatalogueBHigherLinearAction.slConjugation d K (Dr a) s) := fun a => (hDr a).2
-  have htr0 : ∀ a k, tr a k ≠ 0 := fun a k => diag_ne_zero (htr a) k
+  have htr0 : ∀ a k, tr a k ≠ 0 := fun a k => ne_zero_of_diagonal (htr a) k
   set k₀ : Fin d := ⟨3, by omega⟩ with hk₀
   have hrat : ∀ {D D' : GL (Fin d) K} {t t' : Fin d → K},
       (D : Matrix (Fin d) (Fin d) K) = diagonal t →
@@ -151,7 +145,7 @@ theorem ggEndNode_of_torality [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p
       ∀ k, t k * (t k₀)⁻¹ = t' k * (t' k₀)⁻¹ := by
     intro D D' t t' hD hD' h k
     by_cases hk : k = k₀
-    · rw [hk, mul_inv_cancel₀ (diag_ne_zero hD k₀), mul_inv_cancel₀ (diag_ne_zero hD' k₀)]
+    · rw [hk, mul_inv_cancel₀ (ne_zero_of_diagonal hD k₀), mul_inv_cancel₀ (ne_zero_of_diagonal hD' k₀)]
     · exact ratio_eq_of_act hφ'ker hD hD' h hk
   let ν : A →* (Fin d → Kˣ) :=
     { toFun := fun a k => Units.mk0 (tr a k * (tr a k₀)⁻¹)

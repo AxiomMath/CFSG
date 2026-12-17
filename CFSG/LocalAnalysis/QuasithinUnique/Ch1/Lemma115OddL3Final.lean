@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddU3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,13 +28,13 @@ theorem oddDegreeThreeCentralizers : OddDegreeThreeCentralizers := by
       omega
     have hCX : CharTwo (Subgroup.centralizer ({e t} : Set (StatedProj (StatedSL 3 F)))) := by
       have := charTwo_map_mulEquiv e hC
-      rwa [map_centralizer_singleton] at this
+      rwa [map_centralizer_singleton_eq] at this
     exact not_charTwo_centralizer_statedSL3 h2 h4 (hs2 e) (hs1 e) hCX
   · obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := hm
     have hCX : CharTwo (Subgroup.centralizer
         ({e t} : Set (StatedProj (StatedSU 3 (p ^ 1) F)))) := by
       have := charTwo_map_mulEquiv e hC
-      rwa [map_centralizer_singleton] at this
+      rwa [map_centralizer_singleton_eq] at this
     exact not_charTwo_centralizer_statedSU3 hp hp5 hcard (hs2 e) (hs1 e) hCX
 
 theorem oddInvolutionCentralizers : OddInvolutionCentralizers :=

@@ -3,6 +3,9 @@ module
 public import CFSG.Fischer.Classification.Orthogonal2.Inner
 
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -32,7 +35,7 @@ theorem reflect_ne_one (hnd : (polarBilin Q).Nondegenerate) {v : V} (hv : Q v = 
   intro h
   obtain ⟨x, hx⟩ := exists_polar_eq_one hnd hv
   have key := DFunLike.congr_fun h x
-  rw [reflect_apply_of_map_eq_one hv, hx, one_smul] at key
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv, hx, one_smul] at key
   change x + v = x at key
   exact ne_zero_of_map_eq_one hv (add_eq_left.mp key)
 
@@ -65,7 +68,7 @@ theorem isConj_reflO [FiniteDimensional (ZMod 2) V] (hnd : (polarBilin Q).Nondeg
     (fun i => by fin_cases i; simp only [Matrix.cons_val_fin_one]; rw [hu, hw])
     (fun i j => by
       fin_cases i; fin_cases j
-      simp only [Matrix.cons_val_fin_one, polar_self_zmod_two])
+      simp only [Matrix.cons_val_fin_one, polar_self_YR])
   rw [isConj_iff]
   refine ⟨⟨g, hg⟩, ?_⟩
   rw [conj_reflO]
@@ -110,7 +113,7 @@ theorem pair_reflClass [FiniteDimensional (ZMod 2) V]
     have he' : e = reflO Q u := Subtype.ext he
     have hf' : f = reflO Q w := Subtype.ext hf
     rw [he', hf']
-    rcases zmod_two_eq_zero_or_eq_one (polar Q u w) with h0 | h1
+    rcases CFSG.zmod2_cases (polar Q u w) with h0 | h1
     · have hc : reflO Q u * reflO Q w = reflO Q w * reflO Q u :=
         Subtype.ext ((reflect_mul_comm_iff hu hw).mpr h0)
       have h2 : (reflO Q u * reflO Q w) ^ 2 = 1 := by
@@ -153,7 +156,7 @@ theorem pair_reflClass [FiniteDimensional (ZMod 2) V]
         rintro _ ⟨v, rfl⟩
         by_cases hv : Q v = 1
         · exact Subgroup.subset_closure ⟨reflO Q v, ⟨v, hv, rfl⟩, rfl⟩
-        · have hv0 : Q v = 0 := (zmod_two_eq_zero_or_eq_one _).resolve_right hv
+        · have hv0 : Q v = 0 := (CFSG.zmod2_cases _).resolve_right hv
           rw [SetLike.mem_coe, reflect_of_map_eq_zero hv0]
           exact Subgroup.one_mem _
     rw [← hmap] at hg

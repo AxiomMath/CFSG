@@ -10,8 +10,6 @@ open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FieldFourCover CFSG.ComponentClassification
   CFSG.ComponentClassification.PSL3Four CFSG.OddStandard.Seitz77.L34
 
-theorem F4_two : (2 : F4) = 0 := two_eq_zero_of_card natCard_F4
-
 @[expose] def eLow32 (γ : F4) : SpecialLinearGroup (Fin 3) F4 :=
   ⟨!![1, 0, 0; 0, 1, 0; 0, γ, 1], by simp [Matrix.det_fin_three]⟩
 
@@ -26,7 +24,7 @@ theorem coe_eLow21 (γ : F4) :
 
 theorem eLow32_mul_unipU (γ a c : F4) :
     eLow32 γ * unipU F4 a 0 c = unipU F4 (a + γ * c) 0 c * eLow32 γ := by
-  have h2 := F4_two
+  have h2 := CaseBFin.F4_two
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [coe_eLow32, coe_unipU, Matrix.mul_apply, Fin.sum_univ_three]
@@ -95,7 +93,7 @@ theorem exists_chart_of_hom_proj {q : A →* LinearFlag.projectiveSL 3 F4}
     rw [MonoidHom.range_comp, Subgroup.range_subtype, hV₀map]
     simp only [ρ, MonoidHom.range_comp, Subgroup.range_subtype]
     rfl
-  obtain ⟨φ₀, hφ₀⟩ := exists_mulEquiv_of_range_eq hinj₀ hρinj hrange
+  obtain ⟨φ₀, hφ₀⟩ := ClassicalInvolution.Phan.exists_mulEquiv_comp_eq hinj₀ hρinj hrange
   let ι₀ : ↥(unipAll F4) →* A := (V₀ : Subgroup A).subtype.comp φ₀.symm.toMonoidHom
   have hι₀inj : Function.Injective ι₀ :=
     (V₀ : Subgroup A).subtype_injective.comp φ₀.symm.injective

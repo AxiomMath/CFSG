@@ -15,11 +15,6 @@ section StdBare
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem centralizer_map_mulEquiv (e : A ≃* B) (K : Subgroup A) :
-    centralizer ((K.map e.toMonoidHom : Subgroup B) : Set B) =
-      (centralizer (K : Set A)).map e.toMonoidHom :=
-  CFSG.StandardSubgroupAPI.centralizer_map_mulEquiv e K
-
 end StdBare
 
 section Components

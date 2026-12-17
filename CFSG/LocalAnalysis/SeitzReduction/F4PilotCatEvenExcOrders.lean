@@ -7,6 +7,8 @@ public import CFSG.GH74.Orders.LieType
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -26,14 +28,7 @@ theorem profile_ordBC_three {f : ℕ} (hf : 1 ≤ f) :
   refine Profile.of_eq hm ((odd_pow_sub_one (by omega) (by norm_num)).mul
     ((odd_pow_sub_one (by omega) (by norm_num)).mul (odd_pow_sub_one (by omega) (by norm_num))))
     (fun p k hp hk => ?_)
-  simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk]
-
-theorem profile_ordG2' {e : ℕ} (he : 1 ≤ e) :
-    Profile (ordG2 (2 ^ e)) (e * 6) (fun k => k ∣ e * 6 ∨ k ∣ e * 2) := by
-  refine Profile.of_eq (ordG2_eq e)
-    ((odd_pow_sub_one (by omega) (by norm_num)).mul (odd_pow_sub_one (by omega) (by norm_num)))
-    (fun p k hp hk => ?_)
-  rw [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  simp only [hp.prime.dvd_mul, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
 
 theorem profile_ordF4' {e : ℕ} (he : 1 ≤ e) : Profile (ordF4 (2 ^ e)) (e * 24)
     (fun k => k ∣ e * 12 ∨ k ∣ e * 8 ∨ k ∣ e * 6 ∨ k ∣ e * 2) := by
@@ -43,7 +38,7 @@ theorem profile_ordF4' {e : ℕ} (he : 1 ≤ e) : Profile (ordF4 (2 ^ e)) (e * 2
   refine Profile.of_eq hm (by
     repeat' apply Odd.mul
     all_goals exact odd_pow_sub_one (by omega) (by norm_num)) (fun p k hp hk => ?_)
-  simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  simp only [hp.prime.dvd_mul, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
 
 theorem profile_ordE6' {e : ℕ} (he : 1 ≤ e) : Profile (ordE6 (2 ^ e)) (e * 36)
     (fun k => k ∣ e * 12 ∨ k ∣ e * 9 ∨ k ∣ e * 8 ∨ k ∣ e * 6 ∨ k ∣ e * 5 ∨ k ∣ e * 2) := by
@@ -62,7 +57,7 @@ theorem profile_ordE6' {e : ℕ} (he : 1 ≤ e) : Profile (ordE6 (2 ^ e)) (e * 3
         ((q ^ 8 - 1) * ((q ^ 6 - 1) * ((q ^ 5 - 1) * (q ^ 2 - 1))))) by ring,
         Nat.mul_div_cancel' (Nat.sub_one_dvd_pow_sub_one q 12),
         Nat.mul_div_cancel' (Nat.sub_one_dvd_pow_sub_one q 9)]⟩
-  · simp only [hp.prime.dvd_mul, hq, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  · simp only [hp.prime.dvd_mul, hq, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
 
 theorem profile_ordTwistedE6' {e : ℕ} (he : 1 ≤ e) : Profile (ordTwistedE6 (2 ^ e)) (e * 36)
     (fun k => k ∣ e * 12 ∨ (k ∣ 2 * (e * 9) ∧ ¬ k ∣ e * 9) ∨ k ∣ e * 8 ∨ k ∣ e * 6 ∨
@@ -83,7 +78,7 @@ theorem profile_ordTwistedE6' {e : ℕ} (he : 1 ≤ e) : Profile (ordTwistedE6 (
     have h5 := add_one_dvd_pow_add_one q (by decide : Odd 5)
     exact (mul_dvd_mul h9 h5).trans ⟨(q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1),
       by ring⟩
-  · simp only [hp.prime.dvd_mul, hq, PrimDiv.dvd_pow_sub_one_iff hp hk,
+  · simp only [hp.prime.dvd_mul, hq, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk,
       PrimDiv.dvd_pow_add_one_iff hp hk]
 
 theorem profile_ordE7' {e : ℕ} (he : 1 ≤ e) : Profile (ordE7 (2 ^ e)) (e * 63)
@@ -97,7 +92,7 @@ theorem profile_ordE7' {e : ℕ} (he : 1 ≤ e) : Profile (ordE7 (2 ^ e)) (e * 6
   refine Profile.of_eq hm (by
     repeat' apply Odd.mul
     all_goals exact odd_pow_sub_one (by omega) (by norm_num)) (fun p k hp hk => ?_)
-  simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  simp only [hp.prime.dvd_mul, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
 
 theorem profile_ordE8' {e : ℕ} (he : 1 ≤ e) : Profile (ordE8 (2 ^ e)) (e * 120)
     (fun k => k ∣ e * 30 ∨ k ∣ e * 24 ∨ k ∣ e * 20 ∨ k ∣ e * 18 ∨ k ∣ e * 14 ∨ k ∣ e * 12 ∨
@@ -109,7 +104,7 @@ theorem profile_ordE8' {e : ℕ} (he : 1 ≤ e) : Profile (ordE8 (2 ^ e)) (e * 1
   refine Profile.of_eq hm (by
     repeat' apply Odd.mul
     all_goals exact odd_pow_sub_one (by omega) (by norm_num)) (fun p k hp hk => ?_)
-  simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  simp only [hp.prime.dvd_mul, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
 
 theorem profile_ordTrialityD4' {e : ℕ} (he : 1 ≤ e) : Profile (ordTrialityD4 (2 ^ e)) (e * 12)
     (fun k => (k ∣ e * 12 ∧ ¬ k ∣ e * 4) ∨ k ∣ e * 6 ∨ k ∣ e * 2) := by
@@ -124,8 +119,8 @@ theorem profile_ordTrialityD4' {e : ℕ} (he : 1 ≤ e) : Profile (ordTrialityD4
     exact hev.add_one
   refine Profile.of_eq hm (h1.mul ((odd_pow_sub_one (by omega) (by norm_num)).mul
     (odd_pow_sub_one (by omega) (by norm_num)))) (fun p k hp hk => ?_)
-  rw [hp.prime.dvd_mul, hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk,
-    PrimDiv.dvd_pow_sub_one_iff hp hk]
+  rw [hp.prime.dvd_mul, hp.prime.dvd_mul, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk,
+    RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   constructor
   · rintro (h | h | h)
     · rcases PrimDiv.index_of_dvd_triality hp hk e h with h' | rfl
@@ -156,7 +151,7 @@ theorem profile_ordTwistedF4' {e : ℕ} (he : 1 ≤ e) : Profile (ordTwistedF4 (
     ((odd_pow_sub_one (by omega) (by norm_num)).mul ((odd_pow_add_one (by omega) (by norm_num)).mul
     (odd_two_pow_sub_one (by omega))))) (fun p k hp hk => ?_)
   simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_add_one_iff hp hk,
-    PrimDiv.dvd_pow_sub_one_iff hp hk, hp.dvd_sub_one_iff hk]
+    RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, hp.dvd_sub_one_iff hk]
 
 theorem ne_ordBC_three_of_profile {m N w : ℕ} {Z : ℕ → Prop} (h : Profile m N Z) (hw : Z w)
     (hw2 : 2 ≤ w) (hw6 : w ≠ 6) (hle : ∀ k, Z k → k ≤ w) (hrel : 2 * N ≠ 3 * w) (h9 : N ≠ 9)
@@ -184,7 +179,7 @@ theorem not_two_mul_dvd_self {a : ℕ} (ha : 0 < a) : ¬ 2 * a ∣ a := fun h =>
 
 theorem ordG2_ne_ordBC_three {e f : ℕ} (he : 2 ≤ e) (hf : 1 ≤ f) :
     ordG2 (2 ^ e) ≠ ordBC 3 (2 ^ f) :=
-  ne_ordBC_three_of_profile (profile_ordG2' (by omega)) (w := e * 6) (Or.inl dvd_rfl) (by omega)
+  ne_ordBC_three_of_profile (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 (by omega)) (w := e * 6) (Or.inl dvd_rfl) (by omega)
     (by omega) (fun k hk => by
       rcases hk with h | h <;> exact le_mul_of_dvd_mul (by omega) (by norm_num) (by norm_num) h)
     (by omega) (by omega) hf
@@ -292,7 +287,7 @@ namespace EvenExc
 
 theorem card_eq_ordBC_three_of_lieModel {D : Type} [Group D] {f : ℕ}
     (h : LieModel D .PSp 3 2 f) : 1 ≤ f ∧ Nat.card D = ordBC 3 (2 ^ f) := by
-  have hcl := GH74.statedClassicalModel_of_lieModel (by norm_num) h
+  have hcl := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   exact ⟨hcl.1.2.1, (Timmesfeld.card_statedClassicalModel_two hcl).2.2.1 rfl⟩
 
 section Cards
@@ -343,32 +338,32 @@ theorem card_ne_ordBC_three_of_lieModel
       subst h1
       norm_num at hq
     rw [show Nat.card X = ordG2 (2 ^ e) from Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX)]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX)]
     exact ordG2_ne_ordBC_three he2 hf
   case F4 =>
     rw [show Nat.card X = ordF4 (2 ^ e) from Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX)]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX)]
     exact ordF4_ne_ordBC_three he hf
   case E6 =>
     rw [show Nat.card X = ordE6 (2 ^ e) from Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX)]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX)]
     exact ordE6_ne_ordBC_three he hf
   case E7 =>
     rw [show Nat.card X = ordE7 (2 ^ e) from Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX)]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX)]
     exact ordE7_ne_ordBC_three he hf
   case E8 =>
     rw [show Nat.card X = ordE8 (2 ^ e) from Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX)]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX)]
     exact ordE8_ne_ordBC_three he hf
   case twistedE6 =>
     rw [show Nat.card X = ordTwistedE6 (2 ^ e) from Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX)]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX)]
     exact ordTwistedE6_ne_ordBC_three he hf
   case trialityD4 =>
     rw [show Nat.card X = ordTrialityD4 (2 ^ e) from
       Timmesfeld.card_chevalleyExceptionalModel_two
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX)]
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX)]
     exact ordTrialityD4_ne_ordBC_three he hf
   case twistedB2 =>
     rcases hX with ⟨hcl, -⟩ | ⟨-, hce, -⟩ | ⟨-, hrt, -⟩ | ⟨-, -, hsz⟩
@@ -410,3 +405,23 @@ theorem card_ne_of_excEvenType_of_lieModel_PSp_three
     exact EvenExc.ordTwistedA_two_three_ne_ordBC_three hf
 
 end CFSG.SeitzReduction.F4Pilot
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265A
+open CFSG.Open
+
+public theorem conjSp_injective (n : ℕ) :
+    Function.Injective (MulAut.conj : StatedSp n (ZMod 2) →* MulAut (StatedSp n (ZMod 2))) := by
+  rw [injective_iff_map_eq_one]
+  intro g hg
+  have hc : g ∈ Subgroup.center (StatedSp n (ZMod 2)) := by
+    rw [Subgroup.mem_center_iff]
+    intro y
+    have hy := congrArg (fun α : MulAut (StatedSp n (ZMod 2)) => α y) hg
+    simp only [MulAut.conj_apply, MulAut.one_apply] at hy
+    exact (mul_inv_eq_iff_eq_mul.1 hy).symm
+  rwa [CFSG.LieType.Universal.Symplectic.center_eq,
+    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot, Subgroup.mem_bot] at hc
+
+end CFSG.LocalAnalysis.GLTheoremA.S265A

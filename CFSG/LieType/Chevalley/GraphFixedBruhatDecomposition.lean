@@ -62,17 +62,17 @@ theorem twistHom_mem_rootSpan_inversionSet
     ext β
     constructor
     · rintro ⟨α, ⟨hα, hpos, -, hneg⟩, rfl⟩
-      refine ⟨hα.permLattice t.cartan_perm, by rwa [height_permLattice],
+      refine ⟨hα.permLattice t.cartan_perm, by rwa [ToralSign.height_permLattice],
         IsRoot.smul (hα.permLattice t.cartan_perm) w, ?_⟩
-      rw [← hw, weylTwist_smul_permLattice, height_permLattice]
+      rw [← hw, weylTwist_smul_permLattice, ToralSign.height_permLattice]
       exact hneg
     · rintro ⟨hβ, hpos, -, hneg⟩
       refine ⟨permLattice t.perm.symm β, ⟨hβ.permLattice (cartan_perm_symm t.cartan_perm),
-        by rwa [height_permLattice], IsRoot.smul (hβ.permLattice (cartan_perm_symm t.cartan_perm))
+        by rwa [ToralSign.height_permLattice], IsRoot.smul (hβ.permLattice (cartan_perm_symm t.cartan_perm))
           w, ?_⟩, permLattice_permLattice_symm _ _⟩
       have h := weylTwist_smul_permLattice t w (permLattice t.perm.symm β)
       rw [hw, permLattice_permLattice_symm] at h
-      rw [← height_permLattice t.perm, ← h]
+      rw [← ToralSign.height_permLattice t.perm, ← h]
       exact hneg
   rw [← himg, ← map_twistHom_rootSpan t K hσ (S := inversionSet w) fun α hα => hα.1]
   exact Subgroup.mem_map_of_mem _ hu

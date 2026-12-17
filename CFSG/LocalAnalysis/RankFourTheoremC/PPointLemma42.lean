@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointProp34
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFx
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,7 +90,7 @@ theorem centralizer_le_of_not_mem_zpowers {P : Sylow 3 G} (hin : PPointThreeInpu
     exact (hW _).mpr ⟨a ^ 2 * t, i, hi, rfl⟩
   have hL'Q : (zpowers u').map (MulAut.conj g).toMonoidHom ≤
       (P : Subgroup G) ⊓ centralizer ({u'} : Set G) := by
-    rw [map_conj_zpowers, zpowers_le]
+    rw [zpowers_map_conj, zpowers_le]
     exact ⟨(hWQ hgW).1, hPCu' (hWQ hgW).1⟩
   have hL'card : Nat.card ((zpowers u').map (MulAut.conj g).toMonoidHom) = 3 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, Nat.card_zpowers, hu'o]
@@ -131,7 +132,7 @@ theorem centralizer_le_of_not_mem_zpowers {P : Sylow 3 G} (hin : PPointThreeInpu
     exact ⟨huP, hPC huP⟩
   have hLcard : Nat.card (zpowers u) = 3 := by rw [Nat.card_zpowers, huo]
   have hLconj : zpowers u = (zpowers x).map (MulAut.conj m⁻¹).toMonoidHom := by
-    rw [← hzu', map_conj_zpowers]
+    rw [← hzu', zpowers_map_conj]
     congr 1
     simp only [hu'def]
     group

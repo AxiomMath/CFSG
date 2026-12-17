@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cG
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cEnv
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -62,7 +63,7 @@ theorem diag_false' (hF : E2ComponentFacts) (hC2 : C2Facts) (hG : C3Hyp G)
     have hΔcent : (swapDiag hAB).range ≤ centralizer ({sbar x hxY} : Set _) :=
       hΔC.trans inf_le_right
     have hsubC : ((bar f Λ).subgroupOf (centralizer ({sbar x hxY} : Set _))).IsSubnormal :=
-      Components.mathlib_subnormal_of_chain hmap2.1 Subgroup.IsSubnormal.top
+      Open.IsSubnormal.mathlib hmap2.1 Subgroup.IsSubnormal.top
     have hsubΔ := isSubnormal_inf_subgroupOf hsubC hΔcent
     have hΔq' : CFSG.IsQuasisimple ↥(swapDiag hAB).range :=
       (AssemblyBPredicates.isQuasisimple_iff_native _).1 hΔq

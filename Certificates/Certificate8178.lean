@@ -20,7 +20,7 @@ namespace CertificateChecks.Batch8178
 open CFSG.LieType.SeitzGeneration.HeisSmall CFSG.RankThree.PartTwo.Sec14.L3PGLU27
 
 set_option maxHeartbeats 0 in
-private theorem torus_check : torusCheck 8 QExt.omega outerLetters8 torusTable8 = true := by
+public theorem torus_check : torusCheck 8 QExt.omega outerLetters8 torusTable8 = true := by
   decide +kernel
 
 end CertificateChecks.Batch8178
@@ -28,9 +28,5 @@ end CertificateChecks.Batch8178
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.LieType.SeitzGeneration.HeisSmall CFSG.RankThree.PartTwo.Sec14.L3PGLU27 in
-theorem certificate8178 : torusCheck 8 QExt.omega outerLetters8 torusTable8 = true := by
-  exact CertificateChecks.Batch8178.torus_check
 
 end Certificates

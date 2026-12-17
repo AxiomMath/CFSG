@@ -37,7 +37,7 @@ theorem i271ChevQ_of_inputs_v31 (hres : SeitzExcOpenRest3.SeitzExcOpenResidual3)
         seitzGoodInnerUnitaryNonabRest))
       (SeitzHyperGoodInAux.seitzGoodInnerExcAll_of_top (seitzGoodInnerExc_of_open hEo))
   exact i271ChevQ_of_inputs_v30 hres hG hE6.1
-    (chevQOuterFour_of_families kFactSeitzRankTwo_holds CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    (chevQOuterFour_of_families kFactSeitzRankTwo_holds CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       (OuterFourSeitz.seitz2310FourFreeAt_u6_of hL OuterHigh3.u6EightDiagCubes_holds)
       (OuterFourSeitz.seitz2310FourFreeAt_twE6_of hL hE6.2)
       (OuterFourSeitz.seitz2310FourFreeAt_d4_of hL (OuterFourSeitz.d4EightOuterCubes_of_graph kFactSeitzRankTwo_holds

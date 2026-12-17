@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -62,10 +63,6 @@ theorem a5n_zpowers_normal {Q : Type} [Group Q] {Zq : Subgroup Q} {f : Q}
     rw [e] at key
     exact key
 
-theorem a5n_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  norm_num [Nat.factorial]
-
 theorem a5n_false_of_zpowers_normal {Q : Type} [Group Q] [Finite Q] {Zq : Subgroup Q} {f : Q}
     (φ : ↥Zq ≃* alternatingGroup (Fin 5)) (hfZ : f ∈ Zq) (hf3 : f ^ 3 = 1) (hf1 : f ≠ 1)
     (hnorm : ((Subgroup.zpowers f).subgroupOf Zq).Normal) : False := by
@@ -88,7 +85,7 @@ theorem a5n_false_of_zpowers_normal {Q : Type} [Group Q] [Finite Q] {Zq : Subgro
     have h2 : Nat.card (Subgroup.zpowers f) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime hf3 hf1]
     have h3 : Nat.card Zq = 60 := by
-      rw [Nat.card_congr φ.toEquiv, a5n_card_alt5]
+      rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
     omega
 
 theorem zpow_eq_one_of_normalizer_a5 {Q : Type} [Group Q] [Finite Q] {Jq Zq : Subgroup Q}

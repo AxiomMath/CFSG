@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Mathieu.SylowSound
 public import CFSG.RankThree.Native.PermEnumeration
 public import CFSG.RankThree.Native.PrimeLines
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -125,13 +126,6 @@ theorem linesOKG_lines (hp : p.Prime) (hps : ∀ q ∈ ps, q < n)
     rw [Bool.not_eq_true', ← Bool.not_eq_true] at this
     exact this ((eqA_iff (linesOKG_rep h j) (rep_powArr (linesOKG_rep h j') k)).2 hjj)
 
-theorem factorization_pow_mulG {k m : ℕ} (hp : p.Prime) (hm : ¬p ∣ m) :
-    (p ^ k * m).factorization p = k := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, Nat.add_zero]
-
 theorem linesOKG_sylow {k : ℕ} (hp : p.Prime) {P : Subgroup (Equiv.Perm (Fin n))}
     (hps : ∀ q ∈ ps, q < n) (h : linesOKG p N r n gs ps c xs = true)
     (hQP : Subgroup.closure (permsA n gs) ≤ P) (hk : (Nat.card P).factorization p = k)
@@ -148,7 +142,7 @@ theorem linesOKG_sylow_of_card {k m : ℕ} (hp : p.Prime) {P : Subgroup (Equiv.P
     (hQP : Subgroup.closure (permsA n gs) ≤ P) (hP : Nat.card P = p ^ k * m) (hm : ¬p ∣ m)
     (hN : N = p ^ k) :
     ∃ S : Sylow p P, (S : Subgroup P) = (Subgroup.closure (permsA n gs)).subgroupOf P :=
-  linesOKG_sylow hp hps h hQP (by rw [hP]; exact factorization_pow_mulG hp hm) hN
+  linesOKG_sylow hp hps h hQP (by rw [hP]; exact factorization_pow_mul hp hm) hN
 
 end Lines
 

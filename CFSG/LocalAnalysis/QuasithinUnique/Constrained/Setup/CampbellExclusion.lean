@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellExclTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellDouble
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -38,14 +39,14 @@ theorem commutator_B0_Y_le (hYB : Ysub S α g ≤ Bb S α A g) :
     ⁅B0 S α A, Ysub S α g⁆ ≤ aimg (S : Subgroup G) α.symm (Zfix S) := by
   obtain ⟨hB0Q, hB0S, hB0le⟩ := c.seed.B0_isMax α c.hV c.hA
   have hCB0 : ∀ y ∈ Cc S α A g, ∀ w ∈ B0 S α A, y * w = w * y := fun y hy w hw =>
-    (isElemAbelian_iff.mp hB0S.2.1).1 y hy.1 w hw
+    (B6.isElemAbelian_iff.mp hB0S.2.1).1 y hy.1 w hw
   have hPC : ∀ x ∈ Pminus S α g, ∀ y ∈ Cc S α A g, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp hy.2 x hx
   have h1 : ⁅B0 S α A, Bb S α A g⁆ ≤ ⁅B0 S α A, Pminus S α g⁆ := by
     rw [Subgroup.commutator_comm, Subgroup.commutator_comm (B0 S α A) (Pminus S α g)]
     exact commutator_sup_of_commute hPC hCB0
   have h2 : ⁅B0 S α A, Pminus S α g⁆ ≤ aimg (S : Subgroup G) α.symm (Zfix S) := by
-    have hR : B0 S α A ≤ thompsonJ (CFSG.pCore 2 G) := maxElem_le_thompsonJ hB0Q
+    have hR : B0 S α A ≤ thompsonJ (CFSG.pCore 2 G) := B6.le_thompsonJ hB0Q
     calc ⁅B0 S α A, Pminus S α g⁆ ≤ ⁅thompsonJ (CFSG.pCore 2 G), Pminus S α g⁆ :=
           Subgroup.commutator_mono hR le_rfl
       _ = ⁅Pminus S α g, thompsonJ (CFSG.pCore 2 G)⁆ := Subgroup.commutator_comm _ _
@@ -110,9 +111,9 @@ theorem Pminus_le_B0_and (hYB : Ysub S α g ≤ Bb S α A g) :
   have hαBgS := isMaxElemAbelian_aimg α hBgS
   have hαBgQ := IsSeed.isMaxElemAbelian_core_of_le hαBgS hαBg
   have hαBgR : aimg (S : Subgroup G) α (cj (B0 S α A) g) ≤ thompsonJ (CFSG.pCore 2 G) :=
-    maxElem_le_thompsonJ hαBgQ
+    B6.le_thompsonJ hαBgQ
   have hFB : ⁅aimg (S : Subgroup G) α (cj (B0 S α A) g), Fcore G⁆ = ⊥ :=
-    commutator_eq_bot_of_commute fun x hx f hf => Fcore_commute_thompsonJ_core hf (hαBgR hx)
+    ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun x hx f hf => Fcore_commute_thompsonJ_core hf (hαBgR hx)
   have hBgFi : ⁅cj (B0 S α A) g, aimg (S : Subgroup G) α.symm (Fcore G)⁆ = ⊥ := by
     have h1 := aimg_commutator (S := (S : Subgroup G)) (α := α.symm)
       (aimg_le : aimg (S : Subgroup G) α (cj (B0 S α A) g) ≤ (S : Subgroup G)) Fcore_le_sylow
@@ -125,10 +126,10 @@ theorem Pminus_le_B0_and (hYB : Ysub S α g ≤ Bb S α A g) :
   have hPQ : Pminus S α g ≤ CFSG.pCore 2 G := c.seed.Pminus_le_core α c.hV' g
   have hPB : Pminus S α g ≤ B0 S α A :=
     maxElem_le_of_commute hB0Q hPQ isElemAbelian_Pminus fun y hy b hb =>
-      (mul_comm_of_commutator_eq_bot hB0P hb hy).symm
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hB0P hb hy).symm
   refine ⟨hPB, le_antisymm (sup_le hPB inf_le_left) ?_⟩
   have hBC : B0 S α A ≤ Subgroup.centralizer ((Pminus S α g : Subgroup G) : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.mpr fun y hy => (mul_comm_of_commutator_eq_bot hB0P hb hy).symm
+    Subgroup.mem_centralizer_iff.mpr fun y hy => (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hB0P hb hy).symm
   exact (le_inf le_rfl hBC : B0 S α A ≤ Cc S α A g).trans le_sup_right
 
 @[expose] def Xsub (S : Sylow 2 G) (α : (S : Subgroup G) ≃* (S : Subgroup G)) : Subgroup G :=
@@ -168,7 +169,7 @@ theorem X_facts :
     have hxS : x ∈ (S : Subgroup G) := hB0S.1 hx
     have hxc : x ∈ Subgroup.centralizer ((aimg (S : Subgroup G) α (Fcore G) : Subgroup G) : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun w hw =>
-        (isElemAbelian_iff.mp hB0S.2.1).1 w (hFaB0 hw) x hx
+        (B6.isElemAbelian_iff.mp hB0S.2.1).1 w (hFaB0 hw) x hx
     have h1 : aimg (S : Subgroup G) α ((S : Subgroup G) ⊓
         Subgroup.centralizer ((Fcore G : Subgroup G) : Set G)) =
         (S : Subgroup G) ⊓ Subgroup.centralizer
@@ -191,9 +192,9 @@ theorem X_facts :
       aimg (S : Subgroup G) α.symm (B0 S α A) := aimg_mono hFB0
   have hB0'D : aimg (S : Subgroup G) α.symm (B0 S α A) ≤ CFSG.pCore 2 G ⊓ Subgroup.centralizer
       ((Fcore G ⊔ aimg (S : Subgroup G) α.symm (Fcore G) : Subgroup G) : Set G) :=
-    le_inf hB0'Q fun x hx => mem_centralizer_sup
-      (fun y hy => (isElemAbelian_iff.mp hB0'max.2.1).1 y (hFB0' hy) x hx)
-      (fun y hy => (isElemAbelian_iff.mp hB0'max.2.1).1 y (hFiB0' hy) x hx)
+    le_inf hB0'Q fun x hx => EvenSmallLie.UnitarySix.YamadaEnd.mem_centralizer_sup
+      (fun y hy => (B6.isElemAbelian_iff.mp hB0'max.2.1).1 y (hFB0' hy) x hx)
+      (fun y hy => (B6.isElemAbelian_iff.mp hB0'max.2.1).1 y (hFiB0' hy) x hx)
   have hB0'DAe : IsMaxElemAbelian (CFSG.pCore 2 G ⊓ Subgroup.centralizer
       ((Fcore G ⊔ aimg (S : Subgroup G) α.symm (Fcore G) : Subgroup G) : Set G))
       (aimg (S : Subgroup G) α.symm (B0 S α A)) :=
@@ -203,8 +204,8 @@ theorem X_facts :
       IsMaxElemAbelian (CFSG.pCore 2 G) A' := fun A' hA' =>
     ⟨hA'.1.trans inf_le_left, hA'.2.1, fun B hBQ hBe =>
       (hB0'max.2.2 B hBQ hBe).trans (maxElem_card_le hA' hB0'D hB0'max.2.1)⟩
-  refine ⟨maxElem_le_thompsonJ hB0'DAe, ?_, ?_⟩
-  · exact thompsonJ_le_of_forall fun A' hA' => maxElem_le_thompsonJ (hAe A' hA')
+  refine ⟨B6.le_thompsonJ hB0'DAe, ?_, ?_⟩
+  · exact thompsonJ_le_of_forall fun A' hA' => B6.le_thompsonJ (hAe A' hA')
   · refine thompsonJ_le_of_forall fun A' hA' => ?_
     have hA'D := hA'.1
     have hA'S : A' ≤ (S : Subgroup G) := (hA'D.trans inf_le_left).trans hQS
@@ -225,7 +226,7 @@ theorem X_facts :
         have := (hAe A' hA').2.2 B hBQ hBe
         rwa [← card_aimg (α := α) hA'S] at this⟩
     have hαA'R : aimg (S : Subgroup G) α A' ≤ thompsonJ (CFSG.pCore 2 G) :=
-      maxElem_le_thompsonJ hαA'Q
+      B6.le_thompsonJ hαA'Q
     have := aimg_mono (S := (S : Subgroup G)) (α := α.symm) hαA'R
     rwa [aimg_symm_aimg hA'S] at this
 
@@ -242,7 +243,7 @@ theorem Y_not_le_B : ¬ Ysub S α g ≤ Bb S α A g := by
   have hUR : aimg (S : Subgroup G) α.symm (cj (aimg (S : Subgroup G) α (Fcore G)) g) ≤
       thompsonJ (CFSG.pCore 2 G) := by
     obtain ⟨A', hA', hle⟩ := hUAdm
-    exact hle.trans (maxElem_le_thompsonJ hA')
+    exact hle.trans (B6.le_thompsonJ hA')
   have hYB0 : Ysub S α g ≤ B0 S α A := hBeq ▸ hYB
   have hAY : ⁅A, Ysub S α g⁆ ≤ Fcore G :=
     (Subgroup.commutator_mono le_rfl hYB0).trans c.commutator_A_B0_le_F
@@ -310,7 +311,7 @@ theorem Y_not_le_B : ¬ Ysub S α g ≤ Bb S α A g := by
       _ = ⁅Xsub S α, Fcore G ⊔ aimg (S : Subgroup G) α.symm
           (cj (aimg (S : Subgroup G) α (Fcore G)) g)⁆ := by rw [hX, e2]
       _ = Zfix S := hZX
-  obtain ⟨a₀, ha₀, ha₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp c.hAQ
+  obtain ⟨a₀, ha₀, ha₀Q⟩ := not_le_iff_exists_mem_notMem.mp c.hAQ
   have ha : g * a₀ * g⁻¹ ∈ cj A g := by
     rw [mem_cj]
     have : g * (g * a₀ * g⁻¹) * g⁻¹ = a₀ := by

@@ -89,7 +89,7 @@ theorem mem_Xc_of_mem_R (h : Data S P₁ P₂ z t a) {y : G} (hy : y ∈ P₁ �
         calc t = (t * z) * z⁻¹ := by group
           _ = (r⁻¹ * y * r) * z⁻¹ := by rw [e]
       rw [e']
-      exact mul_mem (mul_mem (mul_mem (inv_mem hr) hy) hr) (inv_mem (mem_sup_left h.z_mem₁))
+      exact mul_mem (mul_mem (mul_mem (inv_mem hr) hy) hr) (inv_mem (Subgroup.mem_sup_left h.z_mem₁))
   · intro hy'
     exact Or.inl ⟨hy, hy'⟩
 
@@ -124,7 +124,7 @@ theorem rrt_mem_Zc_iff (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) 
       apply h.t_not
       have e : t = (rr t p q)⁻¹ * z := by rw [← hz']; group
       rw [e]
-      exact mul_mem (inv_mem (h.rr_mem_R hp hq)) (mem_sup_left h.z_mem₁)
+      exact mul_mem (inv_mem (h.rr_mem_R hp hq)) (Subgroup.mem_sup_left h.z_mem₁)
     · obtain ⟨g₁, h1, g₂, h2, rfl⟩ := h.mem_R_iff.1 hr
       rw [h.part_conj_t h1 h2] at hy
       have hrr : rr t p q = rr t (g₁ * g₂⁻¹) (g₂ * g₁⁻¹) := mul_right_cancel hy

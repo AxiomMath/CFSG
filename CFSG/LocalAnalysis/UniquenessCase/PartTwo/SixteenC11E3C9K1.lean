@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9Prod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3ParaZ
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9K1A
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -20,12 +21,6 @@ private lemma s1611e3_c9k1_fac_168 : Nat.factorization (168 * 168) 2 = 6 := by
     norm_num at h
     rw [h, show multiplicity 2 21 = 0 from by rw [Nat.multiplicity_eq_zero_iff]; omega]
   rw [h]
-
-private theorem s1611e3_c9k1_mem_centSub_zpowers_iff' {W : Type} [CommGroup W] (l : MulAut W)
-    (w : W) : l ∈ centSub (Subgroup.zpowers w) ↔ l w = w := by
-  refine ⟨fun h => h w (Subgroup.mem_zpowers w), fun h u hu => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  rw [map_zpow, h]
 
 theorem s1611e3_case9_exists_three {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) (h9 : Case168_9 D V₀ V hV L) :
@@ -48,7 +43,7 @@ theorem s1611e3_case9_exists_three {D : Data G} (h : S1611e3Std D) {V₀ V L : S
     le_stabTil hc.setting.hyp151.hyp125.pairFacts.le_normalizer
       hc.setting.hyp151.hyp125.pairFacts.le_normalizer₀
   have hTsyl : IsSylowIn 2 Tb Mb :=
-    s1611e3_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
+    s16c1_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
   have hxMb : x ∈ Mb := hTsyl.le hxT
   have hLb_ne_bot : Lb ≠ ⊥ := by
     intro hbot
@@ -110,7 +105,7 @@ theorem s1611e3_case9_exists_three {D : Data G} (h : S1611e3Std D) {V₀ V L : S
     (Subgroup.normal_subgroupOf_iff hEMb).2 fun hh k hhk hk =>
       s1611e3_commutator_conj_mem hFn k hk hh hhk
   have hperfLb : Group.IsPerfect ↥Lb :=
-    s16c167_isPSL_isPerfect (s16c167_isPSL_of_isL3 hL3)
+    s16h_e3_l3_isPerfect_of_isPSL (s16n9b_isPSL_of_isL3 hL3)
   have hEcard : Nat.card ↥((commutator ↥(Fstar (Mbar D.M V₀ V hV))).map
       (Fstar (Mbar D.M V₀ V hV)).subtype) = 168 * 168 := by
     rw [Subgroup.card_map_of_injective
@@ -164,14 +159,14 @@ theorem s1611e3_case9_exists_three {D : Data G} (h : S1611e3Std D) {V₀ V L : S
       rw [Subgroup.mem_map]
       constructor
       · rintro ⟨a, ha, rfl⟩
-        rw [s1611e3_c9k1_mem_centSub_zpowers_iff'] at ha ⊢
+        rw [s1611e3_mem_centSub_zpowers_iff] at ha ⊢
         show MulAut.conj x a (x w) = x w
         simp only [MulAut.conj_apply, MulAut.mul_apply]
         rw [show x⁻¹ (x w) = w by simp, ha]
       · intro hy
-        rw [s1611e3_c9k1_mem_centSub_zpowers_iff'] at hy
+        rw [s1611e3_mem_centSub_zpowers_iff] at hy
         refine ⟨(MulAut.conj x)⁻¹ y, ?_, ?_⟩
-        · rw [s1611e3_c9k1_mem_centSub_zpowers_iff']
+        · rw [s1611e3_mem_centSub_zpowers_iff]
           show ((MulAut.conj x)⁻¹ y) w = w
           have hy' : y (x w) = x w := hy
           rw [show (MulAut.conj x)⁻¹ = MulAut.conj x⁻¹ from map_inv MulAut.conj x]
@@ -192,7 +187,7 @@ theorem s1611e3_case9_exists_three {D : Data G} (h : S1611e3Std D) {V₀ V L : S
     have hrk : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 18 :=
       s16t_case9_rk_top D h.h1217 hV hc.setting.hyp151 hv1Sub hc.ne_bot hs15 hsum
     have hc2 : Nat.card (Vtil V₀ V hV) = 2 ^ 18 := by
-      have hh := card_eq_two_pow (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      have hh := card_eq_two_pow (s15_LP_vtil_sq_eq_one V₀ V hV)
         (⊤ : Subgroup (Vtil V₀ V hV))
       rw [Subgroup.card_top, hrk] at hh
       exact hh

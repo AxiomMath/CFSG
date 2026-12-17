@@ -8,6 +8,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Mat
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step213
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2LocalQ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step26
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -49,7 +57,7 @@ theorem card_sec2P_sup_sec2S (h21 : Step21) (h26 : Step26) (hS : Sec2Setting G A
     omega
   refine ⟨hP, hS', hSP, ?_⟩
   have hPN : sec2P E ≤ normalizer (sec2S A R E F : Set G) := le_sup_left.trans hHS
-  have h := card_sup_mul_card_inf hPN
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hPN
   rw [hSP, hP, sup_comm] at h
   omega
 
@@ -130,7 +138,7 @@ theorem le_normalizer_sec2P (h21 : Step21) (h24 : Step24) (h25 : Step25) (h26 : 
   intro t ht
   rw [← hPeq]
   exact inf_normalizer_le_normalizer_inf
-    ⟨le_normalizer ht, normalizer_le_normalizer_centralizer_of _ (hTV ht)⟩
+    ⟨le_normalizer ht, normalizer_le_normalizer_CE _ (hTV ht)⟩
 
 theorem sec2F_le_sec2K
     (h11 : Step11) {d : L34E16Cert} (hE16 : RankTwoL3Four.HypII.l34CheckWE16 d = true)
@@ -226,9 +234,9 @@ theorem relIndex_sec2T_eq_two (h21 : Step21) (h26 : Step26) (h211 : Step211)
   set O := AS76b.oddCoreIn (sec2K E) with hO
   have hPK : sec2P E ≤ sec2K E := le_sup_left.trans hPOK
   have hPO : Nat.card (sec2P E ⊔ O : Subgroup G) = 1024 * Nat.card O := by
-    have hON : O ≤ normalizer (sec2P E : Set G) := (AS76b.oddCoreIn_le _).trans hKP
-    have h := card_sup_mul_card_inf hON
-    rw [NXKernel.inf_eq_bot_of_two_odd (isPGroup_sec2P E) (AS76b.odd_card_oddCoreIn _),
+    have hON : O ≤ normalizer (sec2P E : Set G) := (Asc76X.oddCoreIn_le _).trans hKP
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hON
+    rw [inf_eq_bot_of_isPGroup_two (isPGroup_sec2P E) (AS76b.odd_card_oddCoreIn _),
       card_bot, mul_one, hP] at h
     exact h
   have hK : Nat.card (sec2K E) = 1080 * (1024 * Nat.card O) := by
@@ -384,15 +392,6 @@ theorem exists_perm_conjOnH {H S : Subgroup G} (φ : ↥H →* alternatingGroup 
   rw [← autOfConjH_apply φ hφs hφker hgH hgS, ← autAltFive_apply, MulEquiv.apply_symm_apply]
 
 omit [Finite G] in
-theorem eq_one_of_forall_conj_eq {τ : Equiv.Perm (Fin 5)}
-    (h : ∀ a : alternatingGroup (Fin 5), τ * (a : Equiv.Perm (Fin 5)) * τ⁻¹ = a) : τ = 1 := by
-  apply autAltFive.injective
-  rw [map_one]
-  refine MulEquiv.ext fun a => Subtype.ext ?_
-  rw [autAltFive_apply, h a]
-  rfl
-
-omit [Finite G] in
 theorem perm_conjH_pow {H : Subgroup G} (φ : ↥H →* alternatingGroup (Fin 5)) {g : G}
     (hgH : g ∈ normalizer (H : Set G)) {σ : Equiv.Perm (Fin 5)}
     (hσ : ∀ h : ↥H, ((φ (conjOnH g hgH h) : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) =
@@ -513,7 +512,7 @@ theorem exists_mem_conj_mem_of_comm_mem {H S P : Subgroup G}
     rw [ha, ← hσ' p₁ hp₁H]
     exact hPk _ hp)
   have hσpow : σ ^ 2 ^ n = 1 := by
-    apply eq_one_of_forall_conj_eq
+    apply ProperTwoGeneratedCore.Lemma37.perm_eq_one_of_forall_conj
     intro b
     obtain ⟨h, rfl⟩ := hφs b
     have h1 := perm_conjH_pow φ htH hσ (2 ^ n) h
@@ -1039,7 +1038,7 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
     intro g hg
     set τ := ((C.φ ⟨g, hg⟩ : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) with hτ
     have h1 : τ⁻¹ * σX g = 1 := by
-      apply eq_one_of_forall_conj_eq
+      apply ProperTwoGeneratedCore.Lemma37.perm_eq_one_of_forall_conj
       intro b
       obtain ⟨h, rfl⟩ := C.surj b
       have e1 := hσX g h
@@ -1057,7 +1056,7 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
       _ = τ := by rw [h1, mul_one]
   have hσC : ∀ g : ↥X, (∀ h ∈ H, (g : G) * h * (g : G)⁻¹ * h⁻¹ ∈ S) → σX g = 1 := by
     intro g hgH
-    apply eq_one_of_forall_conj_eq
+    apply ProperTwoGeneratedCore.Lemma37.perm_eq_one_of_forall_conj
     intro b
     obtain ⟨h, rfl⟩ := C.surj b
     rw [← hσX g h]
@@ -1075,8 +1074,8 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
         h * (x⁻¹ * (x * h * x⁻¹)⁻¹ * x * (x * h * x⁻¹)) * h⁻¹ := by group
     rw [e]
     exact h2
-  have hxX : x ∈ X := mem_sup_left (mem_sup_right (mem_zpowers x))
-  have hcX : c ∈ X := mem_sup_right hcT
+  have hxX : x ∈ X := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x))
+  have hcX : c ∈ X := Subgroup.mem_sup_right hcT
   have hrange : ∀ g : ↥X, σX g ∈ alternatingGroup (Fin 5) := by
     let L : Subgroup G := ((alternatingGroup (Fin 5)).comap σX).map X.subtype
     have hL : ∀ g : ↥X, σX g ∈ alternatingGroup (Fin 5) → (g : G) ∈ L :=
@@ -1084,7 +1083,7 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
     have hXL : X ≤ L := by
       refine sup_le (sup_le ?_ ?_) ?_
       · intro h hh
-        have hhX : h ∈ X := mem_sup_left (mem_sup_left hh)
+        have hhX : h ∈ X := Subgroup.mem_sup_left (Subgroup.mem_sup_left hh)
         refine hL ⟨h, hhX⟩ ?_
         rw [hσH ⟨h, hhX⟩ hh]
         exact (C.φ _).2
@@ -1093,9 +1092,9 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
         rw [hσC ⟨x, hxX⟩ hxH'']
         exact one_mem _
       · intro τ hτ
-        have hτX : τ ∈ X := mem_sup_right hτ
+        have hτX : τ ∈ X := Subgroup.mem_sup_right hτ
         obtain ⟨p, hp, hpτ⟩ := hTA τ hτ
-        have hpX : p ∈ X := mem_sup_left (mem_sup_left hp)
+        have hpX : p ∈ X := Subgroup.mem_sup_left (Subgroup.mem_sup_left hp)
         have hc'X : p⁻¹ * τ ∈ X := X.mul_mem (X.inv_mem hpX) hτX
         have e : (⟨τ, hτX⟩ : ↥X) = ⟨p, hpX⟩ * ⟨p⁻¹ * τ, hc'X⟩ := Subtype.ext (by simp)
         refine hL ⟨τ, hτX⟩ ?_
@@ -1131,20 +1130,20 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
     sup_le (sup_le (zpowers_le.mpr hxH) (zpowers_le.mpr hcN)) (hSHle.trans le_normalizer)
   have hXD : X ≤ H ⊔ D := by
     refine sup_le (sup_le le_sup_left ?_) fun τ hτ => ?_
-    · exact (zpowers_le.mpr (mem_sup_left (mem_sup_left (mem_zpowers x)))).trans le_sup_right
+    · exact (zpowers_le.mpr (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers x)))).trans le_sup_right
     · rcases hTH τ hτ with h | h
-      · exact mem_sup_left h
+      · exact Subgroup.mem_sup_left h
       · have e : τ = c * (c⁻¹ * τ) := by group
         rw [e]
-        exact mul_mem (mem_sup_right (mem_sup_left (mem_sup_right (mem_zpowers c))))
-          (mem_sup_left h)
+        exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers c))))
+          (Subgroup.mem_sup_left h)
   have hH60 : Nat.card H = 60 * Nat.card S := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup C.φ.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective C.φ C.surj).toEquiv, C.ker,
-      Nat.card_congr (subgroupOfEquivOfLe hSHle).toEquiv, Sec2V4.card_alternatingGroup_five] at h
+      Nat.card_congr (subgroupOfEquivOfLe hSHle).toEquiv, card_alternatingGroup_fin_five] at h
     exact h
   have hXcard : Nat.card X ≤ 360 * Nat.card S := by
-    have h1 := card_sup_mul_card_inf hDH
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hDH
     have h2 : Nat.card S ≤ Nat.card (H ⊓ D : Subgroup G) :=
       Subgroup.card_le_of_le (le_inf hSHle le_sup_right)
     have h3 : Nat.card X ≤ Nat.card (H ⊔ D : Subgroup G) := Subgroup.card_le_of_le hXD
@@ -1161,7 +1160,7 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
     rintro ⟨π, b⟩
     obtain ⟨i, j, hij⟩ := perm3_gen _ _ π hx3' hx1 hc2' hc1
     obtain ⟨h, rfl⟩ := C.surj b
-    have hhX : (h : G) ∈ X := mem_sup_left (mem_sup_left h.2)
+    have hhX : (h : G) ∈ X := Subgroup.mem_sup_left (Subgroup.mem_sup_left h.2)
     refine ⟨⟨x, hxX⟩ ^ (i : ℕ) * ⟨c, hcX⟩ ^ (j : ℕ) * ⟨h, hhX⟩, Prod.ext ?_ ?_⟩
     · simp only [MonoidHom.prod_apply, map_mul, map_pow, Prod.fst_mul, Prod.pow_fst]
       rw [hφ₁H ⟨h, hhX⟩ h.2, mul_one, hij]
@@ -1180,11 +1179,11 @@ theorem exists_phi_of {S Z H T : Subgroup G} (C : Coord S Z H) (hS : Special S Z
   have hcardX : Nat.card X = 360 * Nat.card (φ₁.prod φ₂).ker := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (φ₁.prod φ₂).ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hsurj).toEquiv,
-      Nat.card_prod, Sec2V4.card_alternatingGroup_five, Nat.card_perm, Nat.card_fin] at h
+      Nat.card_prod, card_alternatingGroup_fin_five, Nat.card_perm, Nat.card_fin] at h
     rw [h]
     rfl
   rw [Nat.card_congr (subgroupOfEquivOfLe (show S ≤ X from
-    fun s hs => mem_sup_left (mem_sup_left (hSHle hs)))).toEquiv]
+    fun s hs => Subgroup.mem_sup_left (Subgroup.mem_sup_left (hSHle hs)))).toEquiv]
   have := hXcard
   rw [hcardX] at this
   omega
@@ -1200,7 +1199,7 @@ theorem exists_mem_I_of {S Z H I O : Subgroup G} (hS : Special S Z) (hSI : S ≤
       ∀ h ∈ H, x⁻¹ * h⁻¹ * x * h ∈ S := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hIOc : I ≤ centralizer (O : Set G) := Subgroup.le_centralizer_iff.mp hOI
-  obtain ⟨i, hi, o, ho, rfl, hio⟩ := NXKernel.exists_mul_of_mem_sup hIOc hx₀
+  obtain ⟨i, hi, o, ho, rfl, hio⟩ := mem_sup_iff_of_le_centralizer hIOc hx₀
   have hoS : ∀ s ∈ S, s * o = o * s := fun s hs => mem_centralizer_iff.mp (hOI ho) s (hSI hs)
   have hoH : ∀ h ∈ H, h * o = o * h := fun h hh => mem_centralizer_iff.mp (hOH ho) h hh
   have hoN : ∀ {K : Subgroup G}, (∀ k ∈ K, k * o = o * k) → o ∈ normalizer (K : Set G) :=
@@ -1361,7 +1360,7 @@ theorem exists_phi_sec2T
     have hoF : o ∈ centralizer (F : Set G) := centralizer_le
       ((le_sec2S_and_le_sec2S (A := A) (R := R) hF).2.trans hSI) (hOI ho)
     exact (h21 G A R g F E hSF).2.2.1
-      (mem_oddCoreIn_centralizer_E hF.symm hL hodd hoF (odd_orderOf_of_mem hOodd ho))
+      (mem_oddCoreIn_centralizer_E hF.symm hL hodd hoF (odd_orderOf_of_odd_card hOodd ho))
   have hOH : O ≤ centralizer (H : Set G) := by
     rw [Subgroup.le_centralizer_iff]
     exact sup_le (Subgroup.le_centralizer_iff.mp hOP) (Subgroup.le_centralizer_iff.mp hOPF)
@@ -1370,7 +1369,7 @@ theorem exists_phi_sec2T
     have h1 : o ∈ H ⊓ centralizer (S : Set G) := ⟨hoH, centralizer_le hSH (hOH ho)⟩
     rw [hHCS] at h1
     have h2 : o ∈ (S : Subgroup G) ⊓ O := ⟨hSp.le h1, ho⟩
-    rw [NXKernel.inf_eq_bot_of_two_odd hS2 hOodd, mem_bot] at h2
+    rw [inf_eq_bot_of_isPGroup_two hS2 hOodd, mem_bot] at h2
     exact h2
   obtain ⟨u, y, huy⟩ := (h27 G A R g E F hS).1
   obtain ⟨x₀, hx₀3, hux₀, hx₀F4, hx₀cl, hx₀H, hx₀H'⟩ := (h27 G A R g E F hS).2 u y huy
@@ -1432,7 +1431,7 @@ theorem exists_phi_sec2T
     have hτH : τ ∈ normalizer (H : Set G) := hNH (hTN hτ)
     have hyt : y⁻¹ * τ⁻¹ * y * τ ∈ P := by
       have h1 := hyPO u y huy τ (hTK hτ)
-      obtain ⟨p, hp, o, ho, hpo, -⟩ := NXKernel.exists_mul_of_mem_sup hOP' h1
+      obtain ⟨p, hp, o, ho, hpo, -⟩ := mem_sup_iff_of_le_centralizer hOP' h1
       have hτy : τ⁻¹ * y * τ ∈ H := by
         have := (mem_normalizer_iff.mp (inv_mem hτH) y).mp hyH
         simpa using this
@@ -1460,7 +1459,7 @@ theorem exists_phi_sec2T
     omega
   obtain ⟨p₀, hp₀, hp₀t⟩ := hTA t htT
   set c := p₀⁻¹ * t with hc
-  have hp₀T : p₀ ∈ T := hPST' (mem_sup_left hp₀)
+  have hp₀T : p₀ ∈ T := hPST' (Subgroup.mem_sup_left hp₀)
   have hcT : c ∈ T := T.mul_mem (T.inv_mem hp₀T) htT
   have hcH : c ∉ H := fun h => htH (by
     have e : t = p₀ * c := by rw [hc]; group
@@ -1600,7 +1599,7 @@ theorem exists_phi_sec2T
   have hY1 : Y ≠ matOne := by
     intro h
     apply hcPS
-    refine mem_sup_right (mem_of_forall_inv_mul_conj_mem hSp hc6 hT₀s (hTT₀ hcT) ?_)
+    refine Subgroup.mem_sup_right (mem_of_forall_inv_mul_conj_mem hSp hc6 hT₀s (hTT₀ hcT) ?_)
     exact hmatOne hcN (by rw [← h]; exact hY)
   obtain ⟨k, hk⟩ := invol_cases Y hYY hY1
   obtain ⟨i, hi⟩ := hXo

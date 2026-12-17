@@ -91,6 +91,6 @@ theorem coprime_centralizer_image_elementary (prime : ℕ) (prime_prime : prime.
       target.map homomorphism ⊓
         Subgroup.centralizer (actor.map homomorphism : Set ImageType) := by
   exact coprime_centralizer_image prime prime_prime homomorphism actor target
-    (elementary_abelian_isPGroup prime actor elementary) normalized coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) normalized coprime
 
 end CFSG.SignalizerFunctor.Helpers

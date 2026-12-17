@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC25H3
 public import CFSG.ClassicalInvolution.Asc77.AscC25H1
 public import CFSG.ClassicalInvolution.Asc77.AscC25V30
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +61,7 @@ theorem eq_one_or_eq_z_of_mem_S (h11 : C25_11 p f)
     rw [← h11 G Ω K K' W S R R' z t u₁ u₂ h.hyp]
     exact Subgroup.mem_inf.mpr ⟨hsS, hcent⟩
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact zpow_eq_one_or_self h.hz.sq j
+  exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq h.hz.sq j
 
 theorem eq_one_or_eq_z_of_triv (h11 : C25_11 p f)
     (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ t') (hp : p ≠ 2) (hq : 5 ≤ p ^ f)

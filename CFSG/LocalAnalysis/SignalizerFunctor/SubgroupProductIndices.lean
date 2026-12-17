@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.ProductPrimeParts
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallProductCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,11 +18,6 @@ theorem subgroup_card_mul_relIndex (subgroup parent : Subgroup GroupType) (conta
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe contained).toEquiv] at formula
   exact formula
 
-theorem subgroup_inf_relIndex (first second : Subgroup GroupType) :
-    (first ⊓ second).relIndex second = first.relIndex second := by
-  simpa only [inf_idem, Subgroup.relIndex_self, mul_one] using
-    (Subgroup.relIndex_inf_mul_relIndex first second second).symm
-
 variable [Finite GroupType]
 
 theorem subgroup_product_relIndex (parent first second : Subgroup GroupType)
@@ -32,7 +28,7 @@ theorem subgroup_product_relIndex (parent first second : Subgroup GroupType)
     ((subgroup_product_eq_subgroup_iff parent first second first_le second_le).mp whole)
   have parent_index := subgroup_card_mul_relIndex second parent second_le
   have first_index := subgroup_card_mul_relIndex (second ⊓ first) first inf_le_right
-  rw [subgroup_inf_relIndex, inf_comm second first] at first_index
+  rw [Subgroup.inf_relIndex_right, inf_comm second first] at first_index
   apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := (first ⊓ second : Subgroup GroupType)))
   apply Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := second))
   calc

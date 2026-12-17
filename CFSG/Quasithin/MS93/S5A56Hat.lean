@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S5A56
 public import CFSG.Quasithin.MS93.MSPLevi
 public import CFSG.Quasithin.MS93.S5A56Sp
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -205,7 +207,7 @@ theorem exists_transv_of_relIndex_le_two (h : PUHyp M T L) (hd : IsSp4Data M T L
   obtain ⟨p, hp, -, hEp⟩ := MSP.exists_point_of_finrank_fixSp_three hd3
   obtain ⟨v, hv, rfl⟩ := MSP.exists_eq_span_of_isPoint hp
   obtain ⟨c, hc⟩ := (MSP.mem_xPoint_span hv).1 (hEp hsE)
-  rcases eq_zero_or_eq_one_of_card_two hq c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hq c with rfl | rfl
   · exact absurd (by rw [← hc, MSP.transv_zero]) hs
   · exact ⟨v, hv, hc.symm⟩
 
@@ -214,7 +216,7 @@ theorem xPoint_span_le_of_card_two (hq : Nat.card F = 2) {v : MSP.V4 F} (hv : v 
     {K : Subgroup ↥(StatedSp 2 F)} (hK : MSP.transv v 1 ∈ K) : MSP.xPoint (F ∙ v) ≤ K := by
   intro g hg
   obtain ⟨c, rfl⟩ := (MSP.mem_xPoint_span hv).1 hg
-  rcases eq_zero_or_eq_one_of_card_two hq c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hq c with rfl | rfl
   · rw [MSP.transv_zero]
     exact one_mem K
   · exact hK
@@ -236,7 +238,7 @@ theorem eq_add_of_form_eq_zero [CharP F 2] (hq : Nat.card F = 2) {c₁ c₂ c : 
     (hc₁ : MSP.form F c₁ c = 0) (hc₂ : MSP.form F c₂ c = 0) (hne₁ : c ≠ c₁) (hne₂ : c ≠ c₂) :
     c = c₁ + c₂ := by
   set W := Submodule.span F ({c₁, c₂} : Set (MSP.V4 F)) with hW
-  have h01 := eq_zero_or_eq_one_of_card_two hq
+  have h01 := eq_zero_or_eq_one_of_card hq
   have hind : LinearIndependent F ![c₁, c₂] := by
     rw [LinearIndependent.pair_iff]
     intro x y hxy
@@ -296,7 +298,7 @@ theorem relIndex_zm_le_two_of_pair {α' : Vtx (puAmalgam h.le)}
   have hcr' := ms22_iii _ hyp hb0 h.centHyp hc
   have hZαst : ZM (puAmalgam h.le) (baseA _) ≤ stab _ α' :=
     zm_le_stab_of_isCritical _ hyp hb0 hcr'
-  have hab := isElemAbelian_zm _ hyp hb0 (isMVtx_baseA (puAmalgam h.le))
+  have hab := isElemAbelian_zm _ hyp hb0 (PU.isMVtx_baseA (puAmalgam h.le))
   have hA : ∀ b ∈ ZM (puAmalgam h.le) (baseA _), ∀ b' ∈ ZM (puAmalgam h.le) (baseA _),
       b * b' = b' * b := fun b hb b' hb' =>
     congrArg Subtype.val (hab.1.is_comm.comm ⟨b, hb⟩ ⟨b', hb'⟩)
@@ -345,7 +347,7 @@ theorem hat_shape (hd : IsSp4Data M T L k F a) (hq : Nat.card F = 2)
   have hZ2 : IsPGroup 2 Z' := by
     have hadj := adj_geo_one_of_isCritical _ hb0 hc
     have hnot : ¬ IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 1) :=
-      (isMVtx_iff_of_adj _ hadj).1 (isMVtx_baseA _)
+      (isMVtx_iff_of_adj _ hadj).1 (PU.isMVtx_baseA _)
     exact (isPGroup_qv _ hyp hnot).to_le (zm_le_qv_geo_one _ hyp hb0 hc)
   have hab := isElemAbelian_zm _ hyp hb0 hα'
   have hQZ : Qv _ α' ≤ Subgroup.centralizer (Z' : Set _) :=
@@ -607,7 +609,7 @@ theorem hat_centers (hd : IsSp4Data M T L k F a) (hq : Nat.card F = 2)
   have hadj := adj_geo_one_of_isCritical _ hb0 hcr
   have hT'st : T' ≤ stab (puAmalgam h.le) (baseA _) := qv_le_stab_of_adj _ hadj.symm
   have hT'2 : IsPGroup 2 T' :=
-    isPGroup_qv _ hyp ((isMVtx_iff_of_adj _ hadj).1 (isMVtx_baseA _))
+    isPGroup_qv _ hyp ((isMVtx_iff_of_adj _ hadj).1 (PU.isMVtx_baseA _))
   have hAst : A ≤ stab (puAmalgam h.le) (baseA _) := zm_le_stab_of_isCritical _ hyp hb0 hcr
   have hAQ : A ≤ Subgroup.normalizer (Q : Set _) := hAst.trans (stab_le_normalizer_qv _ _)
   have habA := isElemAbelian_zm _ hyp hb0 hc.1
@@ -618,7 +620,7 @@ theorem hat_centers (hd : IsSp4Data M T L k F a) (hq : Nat.card F = 2)
     exact habA.2 b hb
   have hQZ : Q ≤ Subgroup.centralizer (Z : Set _) :=
     (qv_le_centralizer_xm _ _).trans
-      (Subgroup.centralizer_le (zm_le_xm _ hyp hb0 (isMVtx_baseA _)))
+      (Subgroup.centralizer_le (zm_le_xm _ hyp hb0 (PU.isMVtx_baseA _)))
   have hst : stab (puAmalgam h.le) (baseA _) = (puAmalgam h.le).ofA.range :=
     (ofA_range_eq h.le).symm
   have hpre : ∀ w ∈ T', ∃ m : ↥M, (puAmalgam h.le).ofA m = w := fun w hw => by
@@ -847,7 +849,7 @@ theorem conj_mem_closure_pair_sup_qv {X : GoldAmalgam (↥M) (↥T) (Hol ↥T)} 
       (Subgroup.closure ({t₁, t₂} : Set X.Universal)).map (MulAut.conj g).toMonoidHom := by
     rw [MonoidHom.map_closure]
     simp [Set.image_insert_eq, Set.image_singleton]
-  rw [hcl, qv_smul, ← Subgroup.map_sup, PU.mem_map_conj]
+  rw [hcl, qv_smul, ← Subgroup.map_sup, mem_map_conj_iff']
   simp [mul_assoc]
 
 theorem zHat_eq_of_isHatTriple (hd : IsSp4Data M T L k F a) (hq : Nat.card F = 2)

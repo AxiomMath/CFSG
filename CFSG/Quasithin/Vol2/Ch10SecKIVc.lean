@@ -2,11 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIVb
 public import CFSG.Quasithin.Background.A312SporJ1
-public import Certificates.Certificate3119
 public import Certificates.Certificate7124
 public import CFSG.Quasithin.Vol2.Ch10SecKITa
 public import CFSG.Quasithin.Vol2.Ch10SecKRefA312
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -127,14 +126,14 @@ theorem sup_eq_top_J1 {Y : Type} [Group Y] [Finite Y] (hY : IsSporadic .J1 Y) {T
   let e : Y ≃* ↥J := e₀.trans nativeEquiv
   have hT' : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ :=
     A312.isSylowTwoOf_top_map e.toMonoidHom e.surjective hT
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf j1_sylow hT'
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq j1_sylow hT'
   let φ : Y ≃* ↥J := e.trans (MulAut.conj g).symm
   have hTφ : T.map φ.toMonoidHom = j1S := by
     have h1 : T.map φ.toMonoidHom =
         (T.map e.toMonoidHom).map (MulAut.conj g).symm.toMonoidHom := by
       rw [Subgroup.map_map]
       rfl
-    rw [h1, ← hg, Vol2Native.A312L.map_map_symm]
+    rw [h1, ← hg, map_symm_map_equiv]
   have hmem : ∀ {B : Subgroup Y}, B ∈ lFamily T → B.map φ.toMonoidHom ∈ lFamily j1S :=
     fun {B} hB => by
       have h1 := cComp_map_mulEquiv φ (show B ∈ cComp (B ⊔ T) from hB)

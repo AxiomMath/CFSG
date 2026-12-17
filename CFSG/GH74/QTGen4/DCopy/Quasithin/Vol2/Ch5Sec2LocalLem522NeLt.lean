@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeLt
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem stmt5_2_2_ne_lt_of_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4) (hR :
     exact le_normalizer_conjClosure L₂ T₁
   have hyM : y ∈ M := (sup_le h.T_le hT₁M) hyY
   have hyK : K.map (MulAut.conj y).toMonoidHom = K :=
-    map_conj_eq_of_mem_normalizer_ch6 ((sup_le hTKN hT₁KN) hyY)
+    map_conj_eq_self ((sup_le hTKN hT₁KN) hyY)
 
   set H₀ := H.map (MulAut.conj y).toMonoidHom with hH₀def
   have hyp₁ : Hyp5_1_8 G T₁ M L H₀ n := hT₁eq ▸ hyp.toHyp5_1_8.conj_of_mem hyM
@@ -63,7 +64,7 @@ theorem stmt5_2_2_ne_lt_of_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4) (hR :
     have hcard : Nat.card ↥(T₁ ⊓ L) = Nat.card ↥(T ⊓ L) := by
       have e : (T ⊓ L).map (MulAut.conj y).toMonoidHom = T₁ ⊓ L := by
         rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj y).injective, hT₁eq,
-          map_conj_eq_of_mem_normalizer_ch6 hyL]
+          map_conj_eq_self hyL]
       rw [← e, Subgroup.card_map_of_injective (MulAut.conj y).injective]
     exact (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
   have hD₁ : Lin2.IsHallTwoPrimeOf D (borelL T₁ L) := by

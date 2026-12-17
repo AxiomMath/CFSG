@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.N143X.EvenOrders
 import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.RankThree.PartOne.N143X.EvenSmall
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

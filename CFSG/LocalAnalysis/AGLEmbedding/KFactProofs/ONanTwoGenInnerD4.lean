@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerAbstrac
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerD4Layers
 public import CFSG.RankThree.PartOne.KLC.D4OutCentral
 public import CFSG.RankThree.PartOne.MB3.OddOutOrthogonal
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,22 +14,12 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
   CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
 open CFSG.RankThree.PartOne.OutStructure (Inn orthD exists_gen mem_orthD_iff
-  orthD_relIndex_inner_not_dvd linearConjugationHom_range_eq_orthD)
+  orthD_relIndex_inner_not_dvd)
 open scoped commutatorElement
 
 section Quotient
 
 variable {G : Type*} [Group G]
-
-theorem card_map_mk'_eq_relIndex (N K : Subgroup G) [N.Normal] :
-    Nat.card (K.map (QuotientGroup.mk' N)) = N.relIndex K := by
-  have h1 : ((QuotientGroup.mk' N).comp K.subtype).range = K.map (QuotientGroup.mk' N) := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have h2 : ((QuotientGroup.mk' N).comp K.subtype).ker = N.subgroupOf K := by
-    ext x
-    simp [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-  rw [← h1, ← Subgroup.index_ker, h2]
-  rfl
 
 theorem commutator_mem_of_layers [Finite G] (N K D E : Subgroup G) [N.Normal]
     (hKE : ∀ e ∈ E, ∀ k ∈ K, e * k * e⁻¹ ∈ K) (hDE : ∀ e ∈ E, ∀ d ∈ D, e * d * e⁻¹ ∈ D)
@@ -115,7 +106,7 @@ theorem commutator_mem_inner_of_pElement (hQ : ∃ v, Q v ≠ 0)
     (orthD_relIndex_inner_not_dvd Q hQ hab hp hp5) hu ha hb hbm
   · have : Finite (Group.Abelianization (matrixIsometries Q)) := inferInstance
     exact (Nat.le_of_dvd Nat.card_pos (relIndex_inner_dvd Q)).trans hab
-  · rw [← linearConjugationHom_range_eq_orthD]
+  · rw [← HardMathSupport.Timmesfeld.Tables.T1b.linearConjugationHom_range_eq_orthD]
     have h3 := relIndex_isometryRange_dvd Q hQ
     have hsq : (powMonoidHom 2 : Kˣ →* Kˣ).range.index = Nat.gcd (Nat.card K - 1) 2 := by
       rw [IsCyclic.index_powMonoidHom_range, Nat.card_units]

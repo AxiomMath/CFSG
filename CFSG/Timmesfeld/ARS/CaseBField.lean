@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseBRankOne
+public import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -14,29 +15,9 @@ namespace CaseB
 variable {G : Type} [Group G] {R : Set (Subgroup G)} {F : Type} [Field F]
   {Ψ : SpecialLinearGroup (Fin 4) F →* G}
 
-theorem ne01 : (0 : Fin 4) ≠ 1 := by decide
-
 theorem ne02 : (0 : Fin 4) ≠ 2 := by decide
 
-theorem ne03 : (0 : Fin 4) ≠ 3 := by decide
-
-theorem ne10 : (1 : Fin 4) ≠ 0 := by decide
-
-theorem ne12 : (1 : Fin 4) ≠ 2 := by decide
-
 theorem ne13 : (1 : Fin 4) ≠ 3 := by decide
-
-theorem ne20 : (2 : Fin 4) ≠ 0 := by decide
-
-theorem ne21 : (2 : Fin 4) ≠ 1 := by decide
-
-theorem ne23 : (2 : Fin 4) ≠ 3 := by decide
-
-theorem ne30 : (3 : Fin 4) ≠ 0 := by decide
-
-theorem ne31 : (3 : Fin 4) ≠ 1 := by decide
-
-theorem ne32 : (3 : Fin 4) ≠ 2 := by decide
 
 variable (Ψ) in
 noncomputable abbrev xs {a b : Fin 4} (h : a ≠ b) (s : F) : G :=
@@ -213,12 +194,12 @@ theorem blk_mem_sup {a b : Fin 4} (h : a ≠ b) (g : SpecialLinearGroup (Fin 2) 
   exact Subgroup.mem_map_of_mem _ this
 
 theorem blk03_inv_mul_blk02 (c : Fˣ) :
-    (blk Ψ ne03 (NaturalModule.diagElt c))⁻¹ *
+    (blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c))⁻¹ *
         blk Ψ ne02 (NaturalModule.diagElt c) =
-      blk Ψ ne23 (NaturalModule.diagElt c⁻¹) := by
-  have e : (bHom (F := F) ne03 (NaturalModule.diagElt c))⁻¹ *
+      blk Ψ CFSG.fin4_two_ne_three (NaturalModule.diagElt c⁻¹) := by
+  have e : (bHom (F := F) zsna_zero_ne_three (NaturalModule.diagElt c))⁻¹ *
       bHom ne02 (NaturalModule.diagElt c) =
-      bHom ne23 (NaturalModule.diagElt c⁻¹) := by
+      bHom fin4_two_ne_three (NaturalModule.diagElt c⁻¹) := by
     rw [← map_inv, NaturalModule.diagElt_inv]
     refine Subtype.ext ?_
     rw [Matrix.SpecialLinearGroup.coe_mul, coe_bHom_diagElt, coe_bHom_diagElt, coe_bHom_diagElt,
@@ -277,7 +258,7 @@ theorem exists_linParam {H : Subgroup G} (hHM : H ≤ M R X) (hHX : H ⊓ X = �
       mul_one] at this
     funext i
     have := congrArg (fun f => f i) this
-    simpa [Finsupp.finsetSum_apply, Finsupp.single_apply] using this
+    simpa [sum_apply, Finsupp.single_apply] using this
   · have hxM := hHM hx
     let m : ↥(M R X) := ⟨x, hxM⟩
     have hv : Sec8Field.mk h hX hX₀ φ hφA m ∈ V := (Sec8Field.mem_submodule h hX hX₀ φ hφA).2
@@ -348,7 +329,7 @@ theorem eq_Qc_of_mem {u : G} (hu : u ∈ hU R Ψ) {s : F}
 
 omit [CharP F 2] h hS in
 theorem blk03_conj_13 (c : Fˣ) (t : F) :
-    blk Ψ ne03 (NaturalModule.diagElt c) * xs Ψ ne13 t * (blk Ψ ne03 (NaturalModule.diagElt c))⁻¹ =
+    blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c) * xs Ψ ne13 t * (blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c))⁻¹ =
       xs Ψ ne13 (t * c) := by
   rw [torBlk_conj_xs]
   congr 1
@@ -356,7 +337,7 @@ theorem blk03_conj_13 (c : Fˣ) (t : F) :
 
 omit [CharP F 2] h hS in
 theorem blk03_conj_02 (c : Fˣ) (t : F) :
-    blk Ψ ne03 (NaturalModule.diagElt c) * xs Ψ ne02 t * (blk Ψ ne03 (NaturalModule.diagElt c))⁻¹ =
+    blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c) * xs Ψ ne02 t * (blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c))⁻¹ =
       xs Ψ ne02 (c * t) := by
   rw [torBlk_conj_xs]
   congr 1
@@ -380,26 +361,26 @@ theorem blk02_conj_02 (c : Fˣ) (t : F) :
   ring
 
 theorem commute_blk03 (c : Fˣ) {u : G} (hu : u ∈ hU R Ψ) :
-    Commute u (blk Ψ ne03 (NaturalModule.diagElt c)) := by
+    Commute u (blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c)) := by
   have hle : xg Ψ 0 3 ⊔ xg Ψ 3 0 ≤ Subgroup.centralizer {u} := sup_le
     (fun x hx => Subgroup.mem_centralizer_singleton_iff.2
-      (commuting_hU h hS ne03 (by decide) u hu x hx).symm)
+      (commuting_hU h hS zsna_zero_ne_three (by decide) u hu x hx).symm)
     (fun x hx => Subgroup.mem_centralizer_singleton_iff.2
-      (commuting_hU h hS ne30 (by decide) u hu x hx).symm)
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle (blk_mem_sup ne03 _))).symm
+      (commuting_hU h hS zsna_three_ne_zero (by decide) u hu x hx).symm)
+  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle (blk_mem_sup zsna_zero_ne_three _))).symm
 
 omit [CharP F 2] in
 theorem blk03_conj_eq_blk02_conj (c : Fˣ) {n : G} (hn : n ∈ hid R Ψ) :
-    blk Ψ ne03 (NaturalModule.diagElt c) * n * (blk Ψ ne03 (NaturalModule.diagElt c))⁻¹ =
+    blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c) * n * (blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c))⁻¹ =
       blk Ψ ne02 (NaturalModule.diagElt c) * n * (blk Ψ ne02 (NaturalModule.diagElt c))⁻¹ := by
   have hle : xg Ψ 2 3 ⊔ xg Ψ 3 2 ≤ Subgroup.centralizer {n} := sup_le
     (fun x hx => Subgroup.mem_centralizer_singleton_iff.2 (commuting_hid_23 n hn x hx).symm)
     (fun x hx => Subgroup.mem_centralizer_singleton_iff.2
       (commuting_hid_32 h hS n hn x hx).symm)
   have hz := Subgroup.mem_centralizer_singleton_iff.1
-    (hle (blk_mem_sup ne23 (NaturalModule.diagElt c⁻¹)))
+    (hle (blk_mem_sup fin4_two_ne_three (NaturalModule.diagElt c⁻¹)))
   rw [← blk03_inv_mul_blk02] at hz
-  set a := blk Ψ ne03 (NaturalModule.diagElt c)
+  set a := blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c)
   set b := blk Ψ ne02 (NaturalModule.diagElt c)
   symm
   calc b * n * b⁻¹ = a * ((a⁻¹ * b) * n) * (a⁻¹ * b)⁻¹ * a⁻¹ := by group
@@ -415,7 +396,7 @@ theorem Qc_Lc_blk02 (c : Fˣ) {u : G} (hu : u ∈ hU R Ψ) :
   set t := blk Ψ ne02 (NaturalModule.diagElt c) with ht
   have hu' : t * u * t⁻¹ ∈ hU R Ψ := by
     have := conj_mem_conjSub t hu
-    rwa [ht, conjSub_hidAt_blk h.root ne02 c ne03 ne12 ne02 ne31] at this
+    rwa [ht, conjSub_hidAt_blk h.root ne02 c zsna_zero_ne_three zsna_one_ne_two ne02 zsna_three_ne_one] at this
   have hc' : t * xs Ψ ne13 1 * t⁻¹ = xs Ψ ne13 1 := blk02_conj_13 c 1
   have key : ⁅xs Ψ ne13 1, t * u * t⁻¹⁆ = xs Ψ ne02 ((c : F) ^ 2 * Qc R Ψ u) *
       (t * Lc R Ψ u * t⁻¹) := by
@@ -427,7 +408,7 @@ theorem Qc_Lc_blk02 (c : Fˣ) {u : G} (hu : u ∈ hU R Ψ) :
     group
   have hLmem : t * Lc R Ψ u * t⁻¹ ∈ hid R Ψ := by
     have := conj_mem_conjSub t (Lc_mem h hS hu)
-    rwa [ht, conjSub_hidAt_blk h.root ne02 c ne01 ne23 ne03 ne12] at this
+    rwa [ht, conjSub_hidAt_blk h.root ne02 c fin4_zero_ne_one fin4_two_ne_three zsna_zero_ne_three zsna_one_ne_two] at this
   have hQ : (c : F) ^ 2 * Qc R Ψ u = Qc R Ψ (t * u * t⁻¹) :=
     eq_Qc_of_mem h hS hu' (by rw [key]; simpa using hLmem)
   refine ⟨hQ.symm, ?_⟩
@@ -497,7 +478,7 @@ theorem commutator_xs13 (c : Fˣ) {u : G} (hu : u ∈ hU R Ψ) :
     ⁅xs Ψ ne13 c, u⁆ = xs Ψ ne02 (c * Qc R Ψ u) *
       Lc R Ψ (blk Ψ ne02 (NaturalModule.diagElt c) * u *
         (blk Ψ ne02 (NaturalModule.diagElt c))⁻¹) := by
-  set t := blk Ψ ne03 (NaturalModule.diagElt c) with ht
+  set t := blk Ψ zsna_zero_ne_three (NaturalModule.diagElt c) with ht
   have hc : Commute u t := commute_blk03 h hS c hu
   have hut : t * u * t⁻¹ = u := by rw [← hc.eq]; group
   have e1 : xs Ψ ne13 c = t * xs Ψ ne13 1 * t⁻¹ := by rw [ht, blk03_conj_13, one_mul]
@@ -558,7 +539,7 @@ theorem eq_one_of_Qc_eq_zero {u : G} (hu : u ∈ hU R Ψ) (hQ : Qc R Ψ u = 0) :
     rw [e01] at hp
     rw [hd']
     exact ((commuting_hid_10 h hS _ hL p hp).inv_left).mul_left
-      (commuting_xg (Ψ := Ψ) ne13 ne10 (by decide) (by decide) _ (xs_mem ne13 1) p hp)
+      (commuting_xg (Ψ := Ψ) ne13 fin4_one_ne_zero (by decide) (by decide) _ (xs_mem ne13 1) p hp)
   have hDom : conjSub (xg Ψ 1 3) u ∈ Om R (perm Ψ σT) := by
     rw [eOm]
     exact conjSub_mem_Om h hS hu (mem_Om_13 h hS)
@@ -568,8 +549,8 @@ theorem eq_one_of_Qc_eq_zero {u : G} (hu : u ∈ hU R Ψ) (hQ : Qc R Ψ u = 0) :
       rw [e02]
       exact hne
     exact hd1 (eq_one_of_commute_01 h hST h8 hΔ hAΔ hDom hne' hdD hdP)
-  exact eq_one_of_mem_M_of_conjSub_eq h (hS.mem 3 1 ne31)
-    ⟨hS.mem 1 3 ne13, hS.opp 3 1 ne31⟩ (hU_le_M_31 hu) hfix
+  exact eq_one_of_mem_M_of_conjSub_eq h (hS.mem 3 1 zsna_three_ne_one)
+    ⟨hS.mem 1 3 ne13, hS.opp 3 1 zsna_three_ne_one⟩ (hU_le_M_31 hu) hfix
 
 end Anisotropic
 
@@ -587,10 +568,10 @@ theorem exists_linParamU [CharP F 2] [Finite F] (h : Hyp G R) (hS : Skel R Ψ) :
   obtain ⟨φ, hφA, -, hφ⟩ := exists_blockIso hS ne02
   have ht : ∀ c : Fˣ, FrameSL3.torPar φ c = blk Ψ ne02 (NaturalModule.diagElt c) :=
     fun c => hφ _
-  have hC₀ : xg Ψ 2 0 ∈ omegaSet R (xg Ψ 0 2) := ⟨hS.mem 2 0 ne20, hS.opp 0 2 ne02⟩
+  have hC₀ : xg Ψ 2 0 ∈ omegaSet R (xg Ψ 0 2) := ⟨hS.mem 2 0 zsna_two_ne_zero, hS.opp 0 2 ne02⟩
   obtain ⟨e, ι, hadd, hinj, hmem, hsurj, hsc⟩ := exists_linParam h (hS.mem 0 2 ne02) hC₀ hφA
     hU_le_M_02 (hU_inf_02 h hS)
-    (fun c => by rw [ht]; exact conjSub_hidAt_blk h.root ne02 c ne03 ne12 ne02 ne31)
+    (fun c => by rw [ht]; exact conjSub_hidAt_blk h.root ne02 c zsna_zero_ne_three zsna_one_ne_two ne02 zsna_three_ne_one)
   exact ⟨e, ι, ⟨hadd, hinj, hmem, hsurj, fun c v => by rw [← ht]; exact hsc c v⟩⟩
 
 variable (R Ψ) in
@@ -689,7 +670,7 @@ theorem LinParamU.βU_smul_right (c : F) (v w : Fin e → F) :
     rw [(hι.xs_βU h hS _ _).1, hι.Lc_smul h hS u w,
       ← blk03_conj_eq_blk02_conj h hS u (Lc_mem h hS (hι.mem w)), ← blk03_conj_02 u,
       (hι.xs_βU h hS _ _).1]
-    set t := blk Ψ ne03 (NaturalModule.diagElt u)
+    set t := blk Ψ zsna_zero_ne_three (NaturalModule.diagElt u)
     have hct : Commute (ι v) t := commute_blk03 h hS u (hι.mem v)
     have hvt : t * ι v * t⁻¹ = ι v := by rw [← hct.eq]; group
     conv_lhs => rw [← hvt]

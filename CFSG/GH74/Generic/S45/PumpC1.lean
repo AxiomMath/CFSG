@@ -38,27 +38,6 @@ theorem barSub_mono {v : G} {J J' : Subgroup G} (h : J ≤ J') : barSub v J ≤ 
   obtain ⟨g, hg, hgJ, rfl⟩ := mem_barSub.1 hy
   exact proj_mem_barSub hg (h hgJ)
 
-theorem eq_one_of_proj_eq_one_of_sq {v g : G} (hg : g ∈ centralizer ({v} : Set G))
-    (h1 : proj v ⟨g, hg⟩ = 1) (hsq : g * g = 1) : g = 1 := by
-  have hodd := proj_odd v ⟨g, hg⟩ h1
-  have h2 : orderOf (⟨g, hg⟩ : ↥(centralizer ({v} : Set G))) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact Subtype.ext hsq)
-  have h3 : orderOf (⟨g, hg⟩ : ↥(centralizer ({v} : Set G))) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-    · exact h
-    · exact absurd (h ▸ hodd) (by decide)
-  exact congrArg Subtype.val (orderOf_eq_one_iff.1 h3)
-
-theorem exists_noncomm_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨a, b, hab⟩ := hQ.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hcon a' b']
-
 theorem barSub_mulEquiv {v : G} {W : Subgroup G} (hWH : W ≤ centralizer ({v} : Set G))
     (hWs : IsSimpleGroup ↥W) {e : G} (heW : e ∈ W) (he2 : e * e = 1) (he1 : e ≠ 1) :
     ∃ φ : ↥W ≃* ↥(barSub v W),
@@ -72,7 +51,7 @@ theorem barSub_mulEquiv {v : G} {W : Subgroup G} (hWH : W ≤ centralizer ({v} :
       have h1 : φ₀ ⟨e, heW⟩ = 1 := by
         have : (⟨e, heW⟩ : ↥W) ∈ φ₀.ker := by rw [h]; trivial
         exact this
-      exact he1 (eq_one_of_proj_eq_one_of_sq (hWH heW) h1 he2)
+      exact he1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq (hWH heW) h1 he2)
   have hinj : Function.Injective φ₀ := (MonoidHom.ker_eq_bot_iff _).1 hker
   have hrange : φ₀.range = barSub v W := by
     ext y

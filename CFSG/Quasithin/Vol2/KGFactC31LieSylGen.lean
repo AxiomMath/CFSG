@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31NoM22FusMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -90,29 +91,6 @@ theorem sylowAutBound_iff_all {ℓ m : ℕ} [Fact ℓ.Prime] {G : Type} [Group G
     obtain ⟨P⟩ : Nonempty (Sylow ℓ G) := inferInstance
     exact ⟨P, h P⟩
 
-theorem centralizer_le_normalizer_of_set {G : Type*} [Group G] (S : Set G) :
-    Subgroup.centralizer S ≤ Subgroup.normalizer S := by
-  intro c hc
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro s
-  have hc' : c⁻¹ ∈ Subgroup.centralizer S := inv_mem hc
-  constructor
-  · intro hs
-    have h1 := Subgroup.mem_centralizer_iff.1 hc s hs
-    have e : c * s * c⁻¹ = s := by
-      rw [← h1]
-      group
-    rw [e]
-    exact hs
-  · intro hs
-    have h2 := Subgroup.mem_centralizer_iff.1 hc' _ hs
-    have e : c * s * c⁻¹ = s := by
-      calc c * s * c⁻¹ = c * s * c⁻¹ * c⁻¹ * c := by group
-        _ = c⁻¹ * (c * s * c⁻¹) * c := by rw [h2]
-        _ = s := by group
-    rw [← e]
-    exact hs
-
 theorem mul_pow_mem_centralizer {G : Type*} [Group G] {R : Subgroup G} {c v : G} {m : ℕ}
     (hc : c ∈ Subgroup.centralizer (R : Set G)) (hv : v ∈ Subgroup.normalizer (R : Set G))
     (h : v ^ m ∈ Subgroup.centralizer (R : Set G)) :
@@ -177,7 +155,7 @@ theorem SylowAutBoundAll.of_isPGroup {ℓ m : ℕ} [Fact ℓ.Prime] {G : Type*} 
       _ = u * ((u⁻¹ * x * u) * (u⁻¹ * r * u)) * u⁻¹ := by rw [hcomm]
       _ = x * r := by group
   obtain ⟨c, hcC, hc⟩ := sylow_exists_smul_eq_of_le hQC hQ'C
-  have hcN : c ∈ Subgroup.normalizer (R : Set G) := centralizer_le_normalizer_of_set _ hcC
+  have hcN : c ∈ Subgroup.normalizer (R : Set G) := Subgroup.centralizer_le_normalizer _ hcC
   obtain ⟨v, hv⟩ : ∃ v : G, v = c⁻¹ * u := ⟨_, rfl⟩
   have hvQ_eq : v • Q = Q := by
     rw [hv, mul_smul, ← hc, inv_smul_smul]
@@ -196,24 +174,6 @@ theorem SylowAutBoundAll.of_isPGroup {ℓ m : ℕ} [Fact ℓ.Prime] {G : Type*} 
   rw [huv]
   exact mul_pow_mem_centralizer hcC hvR hvC
 
-theorem map_mem_normalizer_map {G H : Type*} [Group G] [Group H] (f : G →* H) {P : Subgroup G}
-    {u : G} (hu : u ∈ Subgroup.normalizer (P : Set G)) :
-    f u ∈ Subgroup.normalizer ((P.map f : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hh
-    exact Subgroup.mem_map.2
-      ⟨u * x * u⁻¹, (Subgroup.mem_set_normalizer_iff.1 hu x).1 hx, by simp⟩
-  · intro hh
-    obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.1 hh
-    refine Subgroup.mem_map.2 ⟨u⁻¹ * y * u, ?_, ?_⟩
-    · have := (Subgroup.mem_set_normalizer_iff.1 (inv_mem hu) y).1 hy
-      simpa using this
-    · rw [map_mul, map_mul, map_inv, hyeq]
-      group
-
 theorem SylowAutBoundAll.of_injective {ℓ m : ℕ} [Fact ℓ.Prime] {G H : Type*} [Group G]
     [Finite G] [Group H] [Finite H] (f : G →* H) (hf : Function.Injective f)
     (h : SylowAutBoundAll ℓ m H) : SylowAutBoundAll ℓ m G := by
@@ -226,7 +186,7 @@ theorem SylowAutBoundAll.of_injective {ℓ m : ℕ} [Fact ℓ.Prime] {G H : Type
     intro x hx
     apply hf
     rw [map_mul, map_mul, map_pow]
-    exact Subgroup.mem_centralizer_iff.1 (hR2 (f u) (map_mem_normalizer_map f hu)) (f x)
+    exact Subgroup.mem_centralizer_iff.1 (hR2 (f u) (map_mem_normalizer f hu)) (f x)
       (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)
 
 theorem SylowAutBoundAll.of_surjective {ℓ m : ℕ} [Fact ℓ.Prime] {G N : Type*} [Group G]
@@ -276,7 +236,7 @@ theorem SylowAutBoundAll.of_surjective {ℓ m : ℕ} [Fact ℓ.Prime] {G N : Typ
     Subgroup.mem_centralizer_iff.2 (fun b hb => hPbab b hb (f y) hfy)
   have hfvN : f (y⁻¹ * u) ∈ Subgroup.normalizer ((Pb : Subgroup N) : Set N) := by
     rw [map_mul, map_inv]
-    exact mul_mem (inv_mem (centralizer_le_normalizer_of_set _ hfyC)) hub
+    exact mul_mem (inv_mem (Subgroup.centralizer_le_normalizer _ hfyC)) hub
   have hfvC : f (y⁻¹ * u) ^ m ∈ Subgroup.centralizer ((Pb : Subgroup N) : Set N) := by
     rw [← map_pow, Subgroup.mem_centralizer_iff]
     intro b hb

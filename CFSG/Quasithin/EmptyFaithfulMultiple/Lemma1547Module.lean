@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.Background.B1NaturalL2
 public import CFSG.Quasithin.Background.B2FactorizationOffender
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,51 +41,11 @@ structure ModData (A S P : Subgroup (MulAut W)) (I : Finset (Subgroup (MulAut W)
   gen : ∀ U : Subgroup W, (∀ g ∈ A, ∀ u ∈ U, g u ∈ U) → z₀ ∈ U → U = ⊤
   ne : I.Nonempty
 
-theorem card_SL2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 section Fixed
 
 variable [Finite W]
 
-theorem exists_fixed_of_isPGroup {S : Subgroup (MulAut W)} (hS : IsPGroup 2 S) {U : Subgroup W}
-    (hU : ∀ s ∈ S, ∀ u ∈ U, s u ∈ U) (hUne : U ≠ ⊥) (hU2 : IsPGroup 2 U) :
-    ∃ u ∈ U, u ≠ 1 ∧ ∀ s ∈ S, s u = u := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let act : MulAction S U :=
-    { smul := fun s u => ⟨(s : MulAut W) u, hU s s.2 u u.2⟩
-      one_smul := fun u => Subtype.ext rfl
-      mul_smul := fun s t u => Subtype.ext rfl }
-  have hdvd : 2 ∣ Nat.card U := by
-    obtain ⟨n, hn⟩ := hU2.exists_card_eq
-    rcases n with _ | n
-    · exact absurd (Subgroup.card_eq_one.mp (by simpa using hn)) hUne
-    · rw [hn]
-      exact dvd_pow_self 2 (Nat.succ_ne_zero n)
-  have h1 : (1 : U) ∈ MulAction.fixedPoints S U := fun s =>
-    Subtype.ext (map_one (s : MulAut W))
-  obtain ⟨b, hb, hb1⟩ := hS.exists_fixed_point_of_prime_dvd_card_of_fixed_point U hdvd h1
-  refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun s hs => ?_⟩
-  exact congrArg Subtype.val (hb ⟨s, hs⟩)
-
 end Fixed
-
-theorem eq_of_mul_eq_mul {U₁ U₂ : Subgroup W} (hU : U₁ ⊓ U₂ = ⊥) {a a' b b' : W} (ha : a ∈ U₁)
-    (ha' : a' ∈ U₁) (hb : b ∈ U₂) (hb' : b' ∈ U₂) (hab : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [hab]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ U₁ ⊓ U₂ :=
-    ⟨U₁.mul_mem (U₁.inv_mem ha') ha, h1 ▸ U₂.mul_mem hb' (U₂.inv_mem hb)⟩
-  rw [hU, Subgroup.mem_bot] at h2
-  have h3 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  refine ⟨h3, ?_⟩
-  rw [h3] at hab
-  exact mul_left_cancel hab
 
 theorem iSup_eq_of_pair {α β : Type*} [CompleteLattice β] {I : Finset α} {a b : α}
     (hI : ∀ x, x ∈ I ↔ x = a ∨ x = b) (f : α → β) : ⨆ x ∈ I, f x = f a ⊔ f b := by
@@ -138,32 +106,6 @@ theorem exists_three_two {H : Type*} [Group H] {L : Subgroup H}
   · intro hc
     exact (show slTau * slRho ≠ slRho * slTau by decide) (hι (by rw [map_mul, map_mul, hc]))
 
-theorem comm_of_card_three {H : Type*} [Group H] {R : Subgroup H} (hR : Nat.card R = 3) :
-    ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsCyclic R := isCyclic_of_prime_card hR
-  intro a ha b hb
-  have := (IsCyclic.commGroup (α := R)).mul_comm ⟨a, ha⟩ ⟨b, hb⟩
-  exact congrArg Subtype.val this
-
-theorem pow_three_of_card_three {H : Type*} [Group H] {R : Subgroup H} (hR : Nat.card R = 3)
-    {a : H} (ha : a ∈ R) : a ^ 3 = 1 := by
-  have := Subgroup.orderOf_dvd_natCard R ha
-  rw [hR] at this
-  exact orderOf_dvd_iff_pow_eq_one.mp this
-
-theorem le_centralizer_of_comm {H : Type*} [Group H] {A B : Subgroup H}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ Subgroup.centralizer (A : Set H) :=
-  fun b hb => Subgroup.mem_centralizer_iff.mpr fun a ha => h a ha b hb
-
-theorem comm_sup {H : Type*} [Group H] {A B : Subgroup H} {x : H}
-    (hA : ∀ a ∈ A, x * a = a * x) (hB : ∀ b ∈ B, x * b = b * x) :
-    ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set H) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (hA a ha).symm)
-      (fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (hB b hb).symm)
-  exact fun y hy => (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
-
 namespace ModData
 
 variable {A S P : Subgroup (MulAut W)} {I : Finset (Subgroup (MulAut W))} {z₀ : W}
@@ -177,19 +119,19 @@ theorem card_commV (h : ModData A S P I z₀) {L : Subgroup (MulAut W)} (hL : L 
 theorem card_L (h : ModData A S P I z₀) {L : Subgroup (MulAut W)} (hL : L ∈ I) :
     Nat.card L = 6 := by
   obtain ⟨e, -, -⟩ := h.nat L hL
-  rw [Nat.card_congr e.toEquiv, card_SL2]
+  rw [Nat.card_congr e.toEquiv, FFC.card_sl2_two]
 
 theorem isPGroup_of_le (h : ModData A S P I z₀) (U : Subgroup W) : IsPGroup 2 U :=
   fun u => ⟨1, Subtype.ext (by simpa using h.exp2 u)⟩
 
 theorem conjAut_iSup_le (h : ModData A S P I z₀) {g : MulAut W} (hg : g ∈ A) :
     B1.conjAut g (⨆ L ∈ I, L) ≤ ⨆ L ∈ I, L := by
-  rw [conjAut_eq_map, Subgroup.map_iSup]
+  rw [B3.conjAut_eq_map_conj, Subgroup.map_iSup]
   refine iSup_le fun L => ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun hL => ?_
   have := (h.perm g hg L hL).1
-  rw [← conjAut_eq_map]
+  rw [← B3.conjAut_eq_map_conj]
   exact le_iSup₂_of_le (f := fun (K : Subgroup (MulAut W)) (_ : K ∈ I) => K) _ this le_rfl
 
 theorem fixV_eq_bot [Finite W] (h : ModData A S P I z₀) : fixV (⨆ L ∈ I, L) = ⊥ := by
@@ -206,7 +148,7 @@ theorem fixV_eq_bot [Finite W] (h : ModData A S P I z₀) : fixV (⨆ L ∈ I, L
     have h2 := congrArg g this
     simpa using h2
   by_contra hne
-  obtain ⟨u, huF, hu1, hufix⟩ := exists_fixed_of_isPGroup h.S2
+  obtain ⟨u, huF, hu1, hufix⟩ := S153E57.exists_fixed_of_isPGroup h.S2
     (fun s hs u hu => hinv s (h.SA hs) u hu) hne (h.isPGroup_of_le _)
   have huz : u = z₀ := ((h.fix u).mp hufix).resolve_left hu1
   have htop := h.gen _ hinv (huz ▸ huF)
@@ -227,20 +169,6 @@ theorem iSup_commV_eq_top [Finite W] (h : ModData A S P I z₀) : ⨆ L ∈ I, c
   have := h.span
   rwa [h.fixV_eq_bot, bot_sup_eq] at this
 
-theorem conjAut_injective (g : MulAut W) : Function.Injective (B1.conjAut g) := by
-  intro A₁ A₂ h12
-  rw [← B1.conjAut_inv_conjAut g A₁, h12, B1.conjAut_inv_conjAut]
-
-theorem conjAut_mul (g h' : MulAut W) (L : Subgroup (MulAut W)) :
-    B1.conjAut (g * h') L = B1.conjAut g (B1.conjAut h' L) := by
-  ext x
-  simp only [B1.mem_conjAut]
-  rw [show (g * h')⁻¹ * x * (g * h') = h'⁻¹ * (g⁻¹ * x * g) * h' by group]
-
-theorem conjAut_one (L : Subgroup (MulAut W)) : B1.conjAut 1 L = L := by
-  ext x
-  simp [B1.mem_conjAut]
-
 theorem conjAut_eq_of_odd (h : ModData A S P I z₀) (hI : I.card ≤ 2) {g : MulAut W} (hg : g ∈ A)
     {k : ℕ} (hk : Odd k) (hgk : g ^ k = 1) {L : Subgroup (MulAut W)} (hL : L ∈ I) :
     B1.conjAut g L = L := by
@@ -250,7 +178,7 @@ theorem conjAut_eq_of_odd (h : ModData A S P I z₀) (hI : I.card ≤ 2) {g : Mu
   have hL'I : L' ∈ I := (h.perm g hg L hL).1
   have hgL' : B1.conjAut g L' = L := by
     have hmem : B1.conjAut g L' ∈ I := (h.perm g hg L' hL'I).1
-    have hne' : B1.conjAut g L' ≠ L' := fun heq => hne (conjAut_injective g (heq.trans hL'))
+    have hne' : B1.conjAut g L' ≠ L' := fun heq => hne (L15412.conjAut_injective g (heq.trans hL'))
     have hsub : ({L, L'} : Finset _) = I := by
       refine Finset.eq_of_subset_of_card_le ?_ ?_
       · intro x hx
@@ -266,7 +194,7 @@ theorem conjAut_eq_of_odd (h : ModData A S P I z₀) (hI : I.card ≤ 2) {g : Mu
   have hsq : ∀ K ∈ ({L, L'} : Finset (Subgroup (MulAut W))), B1.conjAut (g ^ 2) K = K := by
     intro K hK
     simp only [Finset.mem_insert, Finset.mem_singleton] at hK
-    rw [pow_two, conjAut_mul]
+    rw [pow_two, H13.A6.A6Tv.conjAut_mul']
     rcases hK with rfl | rfl
     · rw [← hL', hgL']
     · rw [hgL']
@@ -274,13 +202,13 @@ theorem conjAut_eq_of_odd (h : ModData A S P I z₀) (hI : I.card ≤ 2) {g : Mu
       B1.conjAut ((g ^ 2) ^ n) K = K := by
     intro K hK n
     induction n with
-    | zero => rw [pow_zero, conjAut_one]
-    | succ n ih => rw [pow_succ, conjAut_mul, hsq K hK, ih]
+    | zero => rw [pow_zero, H13.U3.GC137.conjAut_one_gc]
+    | succ n ih => rw [pow_succ, H13.A6.A6Tv.conjAut_mul', hsq K hK, ih]
   obtain ⟨j, rfl⟩ := hk
   have h1 : B1.conjAut (g ^ (2 * j + 1)) L = L' := by
-    rw [pow_succ, pow_mul, conjAut_mul, ← hL']
+    rw [pow_succ, pow_mul, H13.A6.A6Tv.conjAut_mul', ← hL']
     exact hpow L' (by simp) j
-  rw [hgk, conjAut_one] at h1
+  rw [hgk, H13.U3.GC137.conjAut_one_gc] at h1
   exact hne h1.symm
 
 theorem commV_ne_bot (h : ModData A S P I z₀) {L : Subgroup (MulAut W)} (hL : L ∈ I) :
@@ -310,7 +238,7 @@ theorem exists_swap [Finite W] (h : ModData A S P I z₀) {L₁ L₂ : Subgroup 
     intro s hs
     have hmem := (hI _).mp (h.perm s (h.SA hs) L₂ hL₂I).1
     rcases hmem with h1 | h1
-    · exact absurd (conjAut_injective s ((hfix1 s hs).trans h1.symm)) hne
+    · exact absurd (L15412.conjAut_injective s ((hfix1 s hs).trans h1.symm)) hne
     · exact h1
   have hz : ∀ L ∈ I, (∀ s ∈ S, B1.conjAut s L = L) → z₀ ∈ commV L := by
     intro L hL hfixL
@@ -319,7 +247,7 @@ theorem exists_swap [Finite W] (h : ModData A S P I z₀) {L₁ L₂ : Subgroup 
       have := h.maps_commV (h.SA hs) hL hu
       rwa [hfixL s hs] at this
     obtain ⟨u, hu, hu1, hufix⟩ :=
-      exists_fixed_of_isPGroup h.S2 hinv (h.commV_ne_bot hL) (h.isPGroup_of_le _)
+      S153E57.exists_fixed_of_isPGroup h.S2 hinv (h.commV_ne_bot hL) (h.isPGroup_of_le _)
     have := ((h.fix u).mp hufix).resolve_left hu1
     rwa [← this]
   have h1 := hz L₁ hL₁I hfix1
@@ -353,13 +281,13 @@ theorem exists_components [Finite W] (h : ModData A S P I z₀) {L₁ L₂ : Sub
     have hmem := (hI _).mp (h.perm s (h.SA hs) L₂ hL₂I).1
     rcases hmem with h1 | h1
     · exact h1
-    · exact absurd (conjAut_injective s (hsL.trans h1.symm)) hne
+    · exact absurd (L15412.conjAut_injective s (hsL.trans h1.symm)) hne
   have hs1 : s z₁ ∈ commV L₂ := hsL ▸ h.maps_commV (h.SA hs) hL₁I hz₁
   have hs2 : s z₂ ∈ commV L₁ := hsL₂ ▸ h.maps_commV (h.SA hs) hL₂I hz₂
   have hsz : s z₀ = z₀ := ((h.fix z₀).mpr (Or.inr rfl)) s hs
   have heq : s z₂ * s z₁ = z₁ * z₂ := by
     rw [mul_comm, ← map_mul, hz₀, hsz]
-  obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul (h.inf_eq_bot_of_pair hne hI) hs2 hz₁ hs1 hz₂ heq
+  obtain ⟨e1, e2⟩ := decomp_eq_of_mul_eq (h.inf_eq_bot_of_pair hne hI) hs2 hz₁ hs1 hz₂ heq
   refine ⟨z₁, hz₁, z₂, hz₂, ?_, ?_, hz₀.symm⟩
   · intro h1
     apply h.z_ne
@@ -395,7 +323,7 @@ theorem eq_one_of_odd_of_fix [Finite W] (h : ModData A S P I z₀) (hI : I.card 
     have hL₂I : L₂ ∈ I := (hI L₂).mpr (Or.inr rfl)
     obtain ⟨z₁, hz₁, z₂, hz₂, hz₁1, hz₂1, hz₀⟩ := h.exists_components hne hI
     have hdec : g z₁ * g z₂ = z₁ * z₂ := by rw [← map_mul, ← hz₀, hgz]
-    obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul (h.inf_eq_bot_of_pair hne hI) (hfixL L₁ hL₁I z₁ hz₁) hz₁
+    obtain ⟨e1, e2⟩ := decomp_eq_of_mul_eq (h.inf_eq_bot_of_pair hne hI) (hfixL L₁ hL₁I z₁ hz₁) hz₁
       (hfixL L₂ hL₂I z₂ hz₂) hz₂ hdec
     have hf1 := mulAut_fix_of_card_eq_four (h.card_commV hL₁I) (fun u _ => h.exp2 u) g
       (hfixL L₁ hL₁I) hz₁ hz₁1 e1 hk hgk
@@ -474,7 +402,7 @@ theorem eight_le_card [Finite W] (h : ModData A S P I z₀) {L₁ L₂ : Subgrou
   have hJ : (⨆ L ∈ I, L) = L₁ ⊔ L₂ := iSup_eq_of_pair hI (fun L => L)
   have hcomm12 : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a := h.comm L₁ hL₁I L₂ hL₂I hne
   have hcardJ : Nat.card ↥(L₁ ⊔ L₂) = 36 := by
-    have := B2F.card_sup_mul_card_inf_of_commute hcomm12
+    have := card_sup_mul_card_inf_of_comm hcomm12
     rw [h.inf_eq_bot hL₁I hL₂I hne, Subgroup.card_bot, mul_one, h.card_L hL₁I,
       h.card_L hL₂I] at this
     exact this
@@ -542,14 +470,14 @@ theorem exists_noncyclic [Finite W] (h : ModData A S P I z₀) (h3 : 2 < I.card)
   set R : Subgroup (MulAut W) := R₁ ⊔ E with hRdef
   set Q : Subgroup (MulAut W) := R ⊔ Subgroup.zpowers τ with hQdef
   have hτE : ∀ x ∈ E, τ * x = x * τ :=
-    comm_sup (fun b hb => c12 τ hτL b (hR₂L hb)) (fun b hb => c13 τ hτL b (hR₃L hb))
+    commutes_sup (fun b hb => c12 τ hτL b (hR₂L hb)) (fun b hb => c13 τ hτL b (hR₃L hb))
   have hR₁E : ∀ a ∈ R₁, ∀ x ∈ E, a * x = x * a := fun a ha =>
-    comm_sup (fun b hb => c12 a (hR₁L ha) b (hR₂L hb)) (fun b hb => c13 a (hR₁L ha) b (hR₃L hb))
+    commutes_sup (fun b hb => c12 a (hR₁L ha) b (hR₂L hb)) (fun b hb => c13 a (hR₁L ha) b (hR₃L hb))
   have hR₂R₃ : ∀ a ∈ R₂, ∀ b ∈ R₃, a * b = b * a := fun a ha b hb => c23 a (hR₂L ha) b (hR₃L hb)
   have hinf23 : R₂ ⊓ R₃ = ⊥ := le_bot_iff.mp (le_trans (inf_le_inf hR₂L hR₃L)
     (h.inf_eq_bot hL₂ hL₃ h23).le)
   have hcardE : Nat.card E = 9 := by
-    have := B2F.card_sup_mul_card_inf_of_commute hR₂R₃
+    have := card_sup_mul_card_inf_of_comm hR₂R₃
     rw [hinf23, Subgroup.card_bot, mul_one, hR₂c, hR₃c] at this
     exact this
   have hEcube : ∀ x ∈ E, x ^ 3 = 1 := by
@@ -583,25 +511,25 @@ theorem exists_noncyclic [Finite W] (h : ModData A S P I z₀) (h3 : 2 < I.card)
       rw [Subgroup.coe_mul_of_right_le_normalizer_left R₂ R₃ hN'] at hx'
       obtain ⟨a, ha, b, hb, rfl⟩ := hx'
       show (a * b) * y = y * (a * b)
-      refine comm_sup (x := a * b) (fun c hc => ?_) (fun c hc => ?_) y hy
+      refine commutes_sup (x := a * b) (fun c hc => ?_) (fun c hc => ?_) y hy
       · exact (calc c * (a * b) = (c * a) * b := by group
-          _ = (a * c) * b := by rw [comm_of_card_three hR₂c c hc a ha]
+          _ = (a * c) * b := by rw [commute_of_card_three_ch615 hR₂c c hc a ha]
           _ = a * (c * b) := by group
           _ = a * (b * c) := by rw [hR₂R₃ c hc b hb]
           _ = a * b * c := by group).symm
       · exact (calc c * (a * b) = (c * a) * b := by group
           _ = (a * c) * b := by rw [(hR₂R₃ a ha c hc).symm]
           _ = a * (c * b) := by group
-          _ = a * (b * c) := by rw [comm_of_card_three hR₃c c hc b hb]
+          _ = a * (b * c) := by rw [commute_of_card_three_ch615 hR₃c c hc b hb]
           _ = a * b * c := by group).symm
     intro x hx y hy
     have hx' : x ∈ ((R₁ ⊔ E : Subgroup (MulAut W)) : Set (MulAut W)) := hx
     rw [Subgroup.coe_mul_of_right_le_normalizer_left R₁ E hN] at hx'
     obtain ⟨a, ha, b, hb, rfl⟩ := hx'
     show (a * b) * y = y * (a * b)
-    refine comm_sup (x := a * b) (fun c hc => ?_) (fun c hc => ?_) y hy
+    refine commutes_sup (x := a * b) (fun c hc => ?_) (fun c hc => ?_) y hy
     · exact (calc c * (a * b) = (c * a) * b := by group
-        _ = (a * c) * b := by rw [comm_of_card_three hR₁c c hc a ha]
+        _ = (a * c) * b := by rw [commute_of_card_three_ch615 hR₁c c hc a ha]
         _ = a * (c * b) := by group
         _ = a * (b * c) := by rw [hR₁E c hc b hb]
         _ = a * b * c := by group).symm
@@ -611,14 +539,14 @@ theorem exists_noncyclic [Finite W] (h : ModData A S P I z₀) (h3 : 2 < I.card)
         _ = a * (b * c) := by rw [hEab c hc b hb]
         _ = a * b * c := by group).symm
   have hR3 : IsPGroup 3 R := by
-    have := B2F.card_sup_mul_card_inf_of_commute hR₁E
+    have := card_sup_mul_card_inf_of_comm hR₁E
     rw [hR₁c, hcardE] at this
     have hdvd : Nat.card R ∣ 3 ^ 3 := Dvd.intro _ (this.trans (by norm_num))
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
     exact IsPGroup.of_card hk
   have hτR : τ ∈ Subgroup.normalizer (R : Set (MulAut W)) := by
     refine le_normalizer_sup (C := Subgroup.zpowers τ) ?_ ?_ (Subgroup.mem_zpowers τ)
-    · exact Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_mem fun r hr => hR₁n τ hτL r hr)
+    · exact Subgroup.zpowers_le.mpr (mem_normalizer_of_forall fun r hr => hR₁n τ hτL r hr)
     · refine Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ ?_)
       exact Subgroup.mem_centralizer_iff.mpr fun x hx => (hτE x hx).symm
   have hτRle : Subgroup.zpowers τ ≤ Subgroup.normalizer (R : Set (MulAut W)) :=

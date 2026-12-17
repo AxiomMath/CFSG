@@ -67,7 +67,7 @@ theorem I106T1430At_of_facts (G : Type) [Group G] [Finite G]
             ((conjJ J y hy ⟨w, hw⟩)⁻¹ * (u * ⟨w, hw⟩ * u⁻¹))⁻¹ := by group
         rw [e']
         exact (GLAPPrimeCore 3 ↥J).inv_mem hw2
-      have hz' := (mem_glaPPrimeCoreOf_iff' _).2 hz
+      have hz' := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff _).2 hz
       convert hz' using 1
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, conjJ_val]
       group

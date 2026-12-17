@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieParabolicCharCoatom
 public import CFSG.LocalAnalysis.StandardType.GGLieParabolicCharOrthRadical
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
+import CFSG.Mathlib.GroupTheory.Goursat
 
 public section
 
@@ -53,12 +54,6 @@ end Stabilizer
 section Glue
 
 variable {E X : Type*} [Group E] [MulAction E X]
-
-private theorem map_map_conj_mk (N : Subgroup E) [N.Normal] (H : Subgroup E) (g : E) :
-    (H.map (MulAut.conj g).toMonoidHom).map (QuotientGroup.mk' N) =
-      (H.map (QuotientGroup.mk' N)).map (MulAut.conj (QuotientGroup.mk' N g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem exists_map_stabilizer_of_isCoatom [Finite E] (Z : Subgroup E) [Z.Normal] (p : ℕ)
     [Fact p.Prime] (B : Subgroup E) (Φ : X → Prop) (hΦ : ∀ (g : E) (x : X), Φ x → Φ (g • x))

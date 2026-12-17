@@ -3,6 +3,11 @@ module
 public import CFSG.Sporadic.Co1.Module.CoTwoAutGraphLitInputs
 public import CFSG.Sporadic.Co1.Module.CoTwoAutOrbit
 public import CFSG.Sporadic.Co2Rank3.Graph
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Certificates.Kernel.Co1M.OrbitSizesBase
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -16,15 +21,9 @@ open CFSG.Blueprint CFSG.KC.InvFam CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.
   CFSG.Sporadic.Co1.Module.TwoBK CFSG.Sporadic.Co2Cert CFSG.Sporadic.Co2Rank3 CFSG.Monster.B.Co2
   CFSG.Monster.B.Mathieu MulAction
 
-theorem orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [orB]
-
-theorem nbeq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := ⟨Nat.eq_of_beq_eq_true, fun h => by
-  rw [h]; exact Nat.beq_refl b⟩
-
 theorem clsEq_iff {V : ℕ → ℕ} {w y : ℕ} : clsEq V w y = true ↔ w = V y ∨ w = V y ^^^ 2 := by
   unfold clsEq
-  rw [orB_iff, nbeq_iff, nbeq_iff]
+  rw [CFSG.Sporadic.Co1.Module.Odd.orB73, beq_eq_true, beq_eq_true]
   rfl
 
 theorem eqvK_cons (GT : ℕ) (V : ℕ → ℕ) (n y : ℕ) (L : List ℕ) (x : ℕ) :
@@ -40,7 +39,7 @@ theorem eqvK_spec {GT n : ℕ} {V : ℕ → ℕ} : ∀ (L : List ℕ) (x₀ : �
     obtain ⟨h1, h2⟩ := andB_true_iff.1 h
     obtain ⟨h2, h3⟩ := andB_true_iff.1 h2
     cases j with
-    | zero => exact ⟨blt_iff.1 h1, by simpa using clsEq_iff.1 h2⟩
+    | zero => exact ⟨blt_eq_true.1 h1, by simpa using clsEq_iff.1 h2⟩
     | succ j =>
       have := eqvK_spec L (x₀ + 1) h3 j (by simpa using hj)
       rw [show x₀ + (j + 1) = x₀ + 1 + j by omega]
@@ -54,8 +53,8 @@ theorem lit_vert (hW : GraphOK W) : ∀ x < 2300, vtxK x < 2 ^ 24 ∧ inO (vtxK 
   have h := (allN_iff _ _).1 hW.vert x hx
   obtain ⟨h1, h2⟩ := andB_true_iff.1 h
   obtain ⟨h2, h3⟩ := andB_true_iff.1 h2
-  have h1' := blt_iff.1 h1
-  rw [pw2_eq] at h1'
+  have h1' := blt_eq_true.1 h1
+  rw [KS.SporSch.PF2.pw2_eq] at h1'
   exact ⟨h1', h2, h3⟩
 
 theorem keyK_xor (v : ℕ) : keyK (v ^^^ 2) = keyK v := by
@@ -73,20 +72,20 @@ theorem lit_dist (hW : GraphOK W) : ∀ i < 2300, ∀ j < i,
   let κ : ℕ → ℕ := fun k => W.KS k &&& (2 ^ 24 - 1)
   have hm : maskN 24 = 2 ^ 24 - 1 := by
     unfold maskN
-    rw [pw2_eq]
+    rw [KS.SporSch.PF2.pw2_eq]
     rfl
   have hk : ∀ k < 2300, s k < 2300 ∧ keyK (vtxK (s k)) = κ k ∧ (k + 1 < 2300 → κ k < κ (k + 1)) := by
     intro k hk
     obtain ⟨h1, h2⟩ := andB_true_iff.1 (hs k hk)
     obtain ⟨h2, h3⟩ := andB_true_iff.1 h2
-    refine ⟨blt_iff.1 h1, ?_, fun hk1 => ?_⟩
-    · have := nbeq_iff.1 h2
+    refine ⟨blt_eq_true.1 h1, ?_, fun hk1 => ?_⟩
+    · have := beq_eq_true.1 h2
       rw [hm] at this
       exact this
-    · rcases orB_iff.1 h3 with h | h
-      · have := ble_iff.1 h
+    · rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h3 with h | h
+      · have := ble_gl.1 h
         omega
-      · have := blt_iff.1 h
+      · have := blt_eq_true.1 h
         rw [hm] at this
         exact this
   have hmono : ∀ a b, a < b → b < 2300 → κ a < κ b := by
@@ -149,9 +148,9 @@ theorem co2OrigArrs_eq (k : ℕ) (hk : k < 2) :
 theorem lit_len (hW : GraphOK W) (k : ℕ) (hk : k < 2) : ([co2G0, co2G1].getD k []).length = 2300 := by
   obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
   · have := hW.len.1
-    rwa [InvFam.lenL_eq] at this
+    rwa [KC.Co1Sub.lenL_eq_length] at this
   · have := hW.len.2
-    rwa [InvFam.lenL_eq] at this
+    rwa [KC.Co1Sub.lenL_eq_length] at this
 
 theorem lit_eqv (hW : GraphOK W) (k : ℕ) (hk : k < 2) :
     eqvK (getL 0 W.RT (getL 0 W.G k)) vtxK 2300 ([co2G0, co2G1].getD k []) 0 = true := by
@@ -174,7 +173,7 @@ theorem lit_gen (hW : GraphOK W) (k : ℕ) (hk : k < 2) :
   have hl := InvFam.progK_len W.P 2 hW.prog
   have hG : ∀ i ∈ W.G, i < W.R.length := fun i hi => by
     have := InvFam.bnd_spec hW.idx i hi
-    rwa [InvFam.lenL_eq] at this
+    rwa [KC.Co1Sub.lenL_eq_length] at this
   have hkG : k < lenL W.G := by rw [hW.lenG]; exact hk
   set i := getL 0 W.G k with hi
   have hiR : i < W.R.length := hG i (InvFam.getL_mem hkG)
@@ -191,7 +190,7 @@ theorem lit_gen (hW : GraphOK W) (k : ℕ) (hk : k < 2) :
       rw [← hW.rB]
       exact hg) i hiR
   have htr : trK 24 (getL 0 W.R i) = getL 0 W.RT i :=
-    beq_iff.1 ((allN_iff _ _).1 hW.tr i (by rw [InvFam.lenL_eq]; exact hiR))
+    beq_eq_true.1 ((allN_iff _ _).1 hW.tr i (by rw [KC.Co1Sub.lenL_eq_length]; exact hiR))
   have hact := pm_act hg htr
   refine ⟨g, ?_, fun x => ?_⟩
   · have hf := InvFam.fixAll_spec hW.fix i (InvFam.getL_mem hkG) 2 (by simp)
@@ -208,10 +207,8 @@ theorem lit_gen (hW : GraphOK W) (k : ℕ) (hk : k < 2) :
 
 @[expose] def Rel (i j : Fin 2300) : Prop := toVecD 24 (vtxK i) + toVecD 24 (vtxK j) ∈ Tadj
 
-theorem vadd_self (v : Vec24) : v + v = 0 := funext fun i => CharTwo.add_self_eq_zero (v i)
-
 theorem tadj_add {u : Vec24} : v₂ + u ∈ Tadj ↔ u ∈ Tadj := by
-  have e : v₂ + (v₂ + u) = u := by rw [← add_assoc, vadd_self, zero_add]
+  have e : v₂ + (v₂ + u) = u := by rw [← add_assoc, vec_add_self, zero_add]
   constructor
   · rintro (h | h)
     · exact Or.inr h
@@ -220,10 +217,6 @@ theorem tadj_add {u : Vec24} : v₂ + u ∈ Tadj ↔ u ∈ Tadj := by
   · rintro (h | h)
     · exact Or.inr (by rw [e]; exact h)
     · exact Or.inl h
-
-theorem co1Act_add65 (x : NativeSporadic.Co1) (a b : Vec24) :
-    co1Act x (a + b) = co1Act x a + co1Act x b :=
-  Matrix.mulVec_add _ _ _
 
 theorem orbit_iff_smul {g : NativeSporadic.Co1} {a t : Vec24} :
     co1Act g t ∈ MulAction.orbit NativeSporadic.Co1 a ↔ t ∈ MulAction.orbit NativeSporadic.Co1 a := by
@@ -239,12 +232,12 @@ theorem tadj_smul {g : NativeSporadic.Co1} (hg : co1Act g v₂ = v₂) {u : Vec2
     co1Act g u ∈ Tadj ↔ u ∈ Tadj := by
   have hc : ∀ y : Vec24, co1Act g y ∈ Pairs.cls 1 ↔ y ∈ Pairs.cls 1 := by
     intro y
-    have e : v₂ + co1Act g y = co1Act g (v₂ + y) := by rw [co1Act_add65, hg]
+    have e : v₂ + co1Act g y = co1Act g (v₂ + y) := by rw [KC.Co1Orb.co1Act_add', hg]
     change (co1Act g y ∈ MulAction.orbit NativeSporadic.Co1 v₂ ∧
         v₂ + co1Act g y ∈ MulAction.orbit NativeSporadic.Co1 v₄) ↔
       (y ∈ MulAction.orbit NativeSporadic.Co1 v₂ ∧ v₂ + y ∈ MulAction.orbit NativeSporadic.Co1 v₄)
     rw [e, orbit_iff_smul, orbit_iff_smul]
-  have e2 : v₂ + co1Act g u = co1Act g (v₂ + u) := by rw [co1Act_add65, hg]
+  have e2 : v₂ + co1Act g u = co1Act g (v₂ + u) := by rw [KC.Co1Orb.co1Act_add', hg]
   change (co1Act g u ∈ Pairs.cls 1 ∨ v₂ + co1Act g u ∈ Pairs.cls 1) ↔
     (u ∈ Pairs.cls 1 ∨ v₂ + u ∈ Pairs.cls 1)
   rw [e2, hc, hc]
@@ -253,16 +246,14 @@ theorem rel_gen (hW : GraphOK W) (k : ℕ) (hk : k < 2) (x y : Fin 2300) :
     Rel (co2Gen k x) (co2Gen k y) ↔ Rel x y := by
   obtain ⟨g, hg, he⟩ := lit_gen hW k hk
   unfold Rel
-  rw [← tadj_smul hg (u := toVecD 24 (vtxK x) + toVecD 24 (vtxK y)), co1Act_add65]
+  rw [← tadj_smul hg (u := toVecD 24 (vtxK x) + toVecD 24 (vtxK y)), KC.Co1Orb.co1Act_add']
   rcases he x with hx | hx <;> rcases he y with hy | hy <;> rw [hx, hy]
   · rw [add_left_comm, tadj_add]
   · rw [add_assoc, tadj_add]
   · have e : v₂ + toVecD 24 (vtxK (co2Gen k x)) + (v₂ + toVecD 24 (vtxK (co2Gen k y))) =
         toVecD 24 (vtxK (co2Gen k x)) + toVecD 24 (vtxK (co2Gen k y)) := by
-      rw [add_add_add_comm, vadd_self, zero_add]
+      rw [add_add_add_comm, vec_add_self, zero_add]
     rw [e]
-
-theorem perm_inv_cancel65 (σ : Equiv.Perm (Fin 2300)) (x : Fin 2300) : σ (σ⁻¹ x) = x := by simp
 
 @[expose] def relStab : Subgroup (Equiv.Perm (Fin 2300)) where
   carrier := {σ | ∀ x y, Rel (σ x) (σ y) ↔ Rel x y}
@@ -271,7 +262,7 @@ theorem perm_inv_cancel65 (σ : Equiv.Perm (Fin 2300)) (x : Fin 2300) : σ (σ�
     exact (hσ _ _).trans (hτ x y)
   one_mem' x y := Iff.rfl
   inv_mem' {σ} hσ x y := by
-    rw [← hσ (σ⁻¹ x) (σ⁻¹ y), perm_inv_cancel65, perm_inv_cancel65]
+    rw [← hσ (σ⁻¹ x) (σ⁻¹ y), ap_inv, ap_inv]
 
 theorem rel_P (hW : GraphOK W) {σ : Equiv.Perm (Fin 2300)} (hσ : σ ∈ co2P) :
     ∀ x y, Rel (σ x) (σ y) ↔ Rel x y := by
@@ -297,11 +288,11 @@ theorem adjB_iff {u : ℕ}
     fun w hw => by
       rw [Pairs.orbit_Co1_eq]
       exact Pairs.tyLab_spec w hw 1 (by norm_num)
-  have ev : v₂ + (v₂ + toVecD 24 u) = toVecD 24 u := by rw [← add_assoc, vadd_self, zero_add]
+  have ev : v₂ + (v₂ + toVecD 24 u) = toVecD 24 u := by rw [← add_assoc, vec_add_self, zero_add]
   have hb : adjB labG u = true ↔ ((labG u = 3 ∧ labG (u ^^^ 2) = 1) ∨
       (labG (u ^^^ 2) = 3 ∧ labG u = 1)) := by
     unfold adjB
-    rw [orB_iff, andB_true_iff, andB_true_iff, nbeq_iff, nbeq_iff, nbeq_iff, nbeq_iff]
+    rw [CFSG.Sporadic.Co1.Module.Odd.orB73, andB_true_iff, andB_true_iff, beq_eq_true, beq_eq_true, beq_eq_true, beq_eq_true]
     rfl
   rw [hb, l3 u hu, l1 _ hu2, l3 _ hu2, l1 u hu, e]
   change _ ↔ (toVecD 24 u ∈ MulAction.orbit NativeSporadic.Co1 v₂ ∧

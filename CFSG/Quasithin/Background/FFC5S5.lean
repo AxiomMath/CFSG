@@ -86,7 +86,7 @@ variable {V : Type} [CommGroup V]
 theorem sym5_h1_vanish {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : ∀ g ∈ L, ∀ w ∈ W, g w ∈ W)
     (h : (FFModel.symDn 5).Realizes L W ⊥) : ∀ f ∈ Z1A (muW hLW), f ∈ B1A (muW hLW) := by
   obtain ⟨π, hπ⟩ := h
-  obtain ⟨f₀, hfs, hfk, hfe⟩ := RealizesVia.secMap symDn_ker_five hπ
+  obtain ⟨f₀, hfs, hfk, hfe⟩ := RealizesVia.secMap B42L2.symDn_five_ker hπ
   have hf₀i : Function.Injective f₀ := by
     rw [injective_iff_map_eq_one]
     intro u hu

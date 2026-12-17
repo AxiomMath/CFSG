@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLSpin
 public import CFSG.ClassicalInvolution.Q3.Q3TLFam
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Split
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -19,11 +20,6 @@ open scoped Pointwise
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem finrank_plusEight : finrank K (Fin 4 ⊕ Fin 4 → K) = 8 := by
-  rw [finrank_fintype_fun_eq_card]
-  simp
-
 theorem fixFam_point_of_sq_eq_one (hK : Nat.card K = 3) (g : StatedOmega (StatedQuadPlus 4 K))
     (hg2 : toLinEquiv _ K g.val * toLinEquiv _ K g.val = 1) :
     FixFam (statedPointFamily (coe_quadPlus 4 K))
@@ -32,7 +28,7 @@ theorem fixFam_point_of_sq_eq_one (hK : Nat.card K = 3) (g : StatedOmega (Stated
   obtain ⟨G, hG⟩ : ∃ G, G = toLinEquiv _ K g.val := ⟨_, rfl⟩
   rw [← hG] at hg2
   have hsum := Submodule.finrank_add_eq_of_isCompl (isCompl_plusSp_minusSp h2 hg2)
-  rw [finrank_plusEight] at hsum
+  rw [TL4.finrank_d4] at hsum
   obtain ⟨w, hw0, hwQ, hGw⟩ : ∃ w, w ≠ 0 ∧ quadPlus 4 K w = 0 ∧ (G w = w ∨ G w = -w) := by
     by_cases h3 : 3 ≤ finrank K (plusSp G)
     · obtain ⟨w, hw, hw0, hwQ⟩ := exists_singular_of_three_le_finrank hK (plusSp G) h3
@@ -40,7 +36,7 @@ theorem fixFam_point_of_sq_eq_one (hK : Nat.card K = 3) (g : StatedOmega (Stated
     · obtain ⟨w, hw, hw0, hwQ⟩ := exists_singular_of_three_le_finrank hK (minusSp G) (by omega)
       exact ⟨w, hw0, hwQ, Or.inr (mem_minusSp.mp hw)⟩
   refine fixFam_point_of_le hw0 hwQ (Subgroup.zpowers_le.mpr ?_)
-  rw [mk_mem_stabilizer_iff, ← hG, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe]
+  rw [mk_mem_stabilizer_iff, ← hG, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap]
   rcases hGw with h | h
   · rw [h]
   · rw [h, ← Set.neg_singleton, Submodule.span_neg]
@@ -84,9 +80,9 @@ theorem root_of_solid (hK : Nat.card K = 3) (g : StatedOmega (StatedQuadPlus 4 K
     rw [← hinv]
     exact ⟨v, hv, rfl⟩
   obtain ⟨ha, hb⟩ := two_mul_finrank_inf_eq hQ h2 hGO hg2 hSG hS.2
-    (by rw [hS.1, finrank_plusEight])
+    (by rw [hS.1, TL4.finrank_d4])
   have hsum := Submodule.finrank_add_eq_of_isCompl (isCompl_plusSp_minusSp h2 hg2)
-  rw [finrank_plusEight] at hsum
+  rw [TL4.finrank_d4] at hsum
   have hP0 : plusSp G ≠ ⊥ := fun h => hgs (mem_scalars_of_plusSp_eq_bot h2 hg2 h)
   have hM0 : minusSp G ≠ ⊥ := fun h => hgs (mem_scalars_of_minusSp_eq_bot h2 hg2 h)
   have hP1 : finrank K (plusSp G) ≠ 0 := fun h => hP0 (Submodule.finrank_eq_zero.mp h)

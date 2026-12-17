@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423StepsProof432Use
 import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.Late.Item2010
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,29 +24,14 @@ namespace Res5
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_conj_one (S : Subgroup G) : S.map (MulAut.conj (1 : G)).toMonoidHom = S := by
-  ext x
-  simp
-
-omit [Finite G] in
-theorem map_conj_map_conj (S : Subgroup G) (a b : G) :
-    (S.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      S.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev,
-    mul_assoc]
-
 theorem map_conj_eq_of_le {P : Subgroup G} {c : G} (hP : IsSylowOf 3 P ⊤)
     (hconj : Sec18.conjugatesIn (Subgroup.zpowers c) P = {Subgroup.zpowers c})
     {R : Subgroup G} (hR : IsPGroup 3 R) (hcR : c ∈ R) {g : G}
     (hgR : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom ≤ R) :
     (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers c := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P', hP', hRP'⟩ := Sec20.exists_isSylowOf_le hR (le_top : R ≤ ⊤)
-  obtain ⟨h, -, rfl⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hP hP'
+  obtain ⟨P', hP', hRP'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hR (le_top : R ≤ ⊤)
+  obtain ⟨h, -, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP hP'
   have key : ∀ k : G, (Subgroup.zpowers c).map (MulAut.conj k).toMonoidHom ≤
       P.map (MulAut.conj h).toMonoidHom →
       (Subgroup.zpowers c).map (MulAut.conj (h⁻¹ * k)).toMonoidHom = Subgroup.zpowers c := by
@@ -50,7 +39,7 @@ theorem map_conj_eq_of_le {P : Subgroup G} {c : G} (hP : IsSylowOf 3 P ⊤)
     have hmem : (Subgroup.zpowers c).map (MulAut.conj (h⁻¹ * k)).toMonoidHom ∈
         Sec18.conjugatesIn (Subgroup.zpowers c) P := by
       refine ⟨⟨h⁻¹ * k, rfl⟩, ?_⟩
-      rw [← map_conj_map_conj]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
       rintro _ ⟨y, hy, rfl⟩
       obtain ⟨p, hp, hpy⟩ := hk hy
       rw [← hpy]
@@ -60,7 +49,7 @@ theorem map_conj_eq_of_le {P : Subgroup G} {c : G} (hP : IsSylowOf 3 P ⊤)
   have h1 : (Subgroup.zpowers c).map (MulAut.conj (h⁻¹ * 1)).toMonoidHom =
       Subgroup.zpowers c := by
     refine key 1 ?_
-    rw [map_conj_one]
+    rw [conj_map_one]
     exact (Subgroup.zpowers_le.mpr hcR).trans hRP'
   have h2 := key g (hgR.trans hRP')
   have hh : (Subgroup.zpowers c).map (MulAut.conj h).toMonoidHom = Subgroup.zpowers c := by
@@ -68,10 +57,10 @@ theorem map_conj_eq_of_le {P : Subgroup G} {c : G} (hP : IsSylowOf 3 P ⊤)
         = ((Subgroup.zpowers c).map (MulAut.conj (h⁻¹ * 1)).toMonoidHom).map
             (MulAut.conj h).toMonoidHom := by rw [h1]
       _ = Subgroup.zpowers c := by
-          rw [map_conj_map_conj, mul_one, mul_inv_cancel, map_conj_one]
+          rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_one, mul_inv_cancel, conj_map_one]
   calc (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom
       = ((Subgroup.zpowers c).map (MulAut.conj (h⁻¹ * g)).toMonoidHom).map
-          (MulAut.conj h).toMonoidHom := by rw [map_conj_map_conj, mul_inv_cancel_left]
+          (MulAut.conj h).toMonoidHom := by rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel_left]
     _ = Subgroup.zpowers c := by rw [h2, hh]
 
 theorem weaklyClosed_of_conjugatesIn {P : Subgroup G} {c : G} (hP : IsSylowOf 3 P ⊤)
@@ -104,8 +93,8 @@ theorem false_of_comm {P : Subgroup G} {c : G} (hP : IsSylowOf 3 P ⊤) (hc : or
   have hceq : Subgroup.zpowers c = Subgroup.zpowers ⁅x, y⁆ :=
     Sec17.Proof176Steps.eq_zpowers_of_card_three h3 hxy hxy1
   have hcR : c ∈ R := (Subgroup.zpowers_le.mpr hcomR) (hceq ▸ Subgroup.mem_zpowers c)
-  obtain ⟨P', hP', hRP'⟩ := Sec20.exists_isSylowOf_le hp (le_top : R ≤ ⊤)
-  obtain ⟨h, -, rfl⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hP hP'
+  obtain ⟨P', hP', hRP'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hp (le_top : R ≤ ⊤)
+  obtain ⟨h, -, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP hP'
   have hmem : ∀ z ∈ R, h⁻¹ * z * h ∈ P := by
     intro z hz
     obtain ⟨p, hp, hpz⟩ := hRP' hz
@@ -175,7 +164,7 @@ theorem pRank_normalClosureIn_le_one
   have hwc := Sec17.Proof176.weaklyClosed_quot hc hweak hcX
   have hZH : Zt ≤ H := Subgroup.subset_normalClosure
   have hZ3' : Nat.card (Zt.subgroupOf H) = 3 := by
-    rw [Sec17.Proof176Steps.card_subgroupOf_eq hZH, hZ3]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hZH, hZ3]
   have hwc' := Sec17.Proof176Steps.weaklyClosed_subgroupOf hZH hwc
   have key : Sec17.Proof176Steps.HasCommOfZ (Zt.subgroupOf H) → False := fun hh => by
     obtain ⟨x, y, hx3, hy3, -, -, hxy, hxy1, hp⟩ :=
@@ -218,7 +207,7 @@ theorem step204Cyclic_of
   have hXtop : X ≠ ⊤ := by
     obtain ⟨⟨Q, hQ1, hQ2, hXQ⟩, -⟩ := hX.1
     rw [hXQ]
-    exact normalizer_ne_top_of_isPGroup_two hT.nonabelian hQ2 hQ1
+    exact SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two hT.nonabelian hQ2 hQ1
   have hcX : c ∈ X := hX.2 (Subgroup.mem_sup_left (self_mem_normalClosureIn M c))
   exact Res5.pRank_normalClosureIn_le_one h432 h41 hG2 hT.toTheoremFourHyp hXtop hc hcX
     (Res5.weaklyClosed_of_conjugatesIn hset.sylow_top hc hset.conjugatesIn_eq)

@@ -171,7 +171,7 @@ theorem det_frobL [CharP K 2] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : (p : K) ≠ 
   have hsq : (frobL K g : AdjoinRoot g →ₗ[K] AdjoinRoot g) *
       (frobL K g : AdjoinRoot g →ₗ[K] AdjoinRoot g) = 1 := by
     refine LinearMap.ext fun x => ?_
-    rw [mul_apply_eq_comp, LinearEquiv.coe_coe, frobL_apply, frobL_apply,
+    rw [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, frobL_apply, frobL_apply,
       ← pow_mul, ← sq, ← hcard, FiniteField.pow_card, one_apply_eq_self]
   have h1 : LinearMap.det (frobL K g : AdjoinRoot g →ₗ[K] AdjoinRoot g) ^ 2 = 1 := by
     rw [sq, ← map_mul, hsq, map_one]

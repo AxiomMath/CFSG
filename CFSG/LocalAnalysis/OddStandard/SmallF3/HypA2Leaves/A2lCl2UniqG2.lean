@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2UniqBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrderArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,7 +19,7 @@ private theorem cl24_E_eq_two_N {τ : StatedLieTag} {n j : ℕ}
     have hn2 : 2 ≤ n := hadm.2.2.1
     have hn0 : 0 < n := by omega
     simp only [cl24E, lieSylowExponent] at h
-    rw [cl24_tri n] at h
+    rw [two_mul_choose n] at h
     have h' : n * 1 = n * (n - 1) := by rw [Nat.mul_one]; exact h
     have := Nat.mul_left_cancel hn0 h'
     omega
@@ -26,12 +28,12 @@ private theorem cl24_E_eq_two_N {τ : StatedLieTag} {n j : ℕ}
     by_cases hEven : Even n
     · exfalso
       simp only [cl24E, lieSylowExponent, ite_eq_left hEven] at h
-      rw [cl24_tri n] at h
+      rw [two_mul_choose n] at h
       have hnm1 : 0 < n - 1 := by omega
       have := Nat.mul_right_cancel hnm1 h
       omega
     · simp only [cl24E, lieSylowExponent, ite_eq_right hEven] at h
-      rw [cl24_tri n] at h
+      rw [two_mul_choose n] at h
       have hn0 : 0 < n := by omega
       rw [mul_comm 2 n] at h
       have := Nat.mul_left_cancel hn0 h
@@ -85,13 +87,6 @@ private theorem cl24_E_eq_two_N {τ : StatedLieTag} {n j : ℕ}
   · exfalso; simp only [cl24E, lieSylowExponent] at h; omega
   · exfalso; exact absurd hadm.2.2.2.1 (by norm_num)
 
-private theorem cl24_cube_sub_one (q : ℕ) (hq : 1 ≤ q) :
-    q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
-  have h := geom_sum_mul_of_one_le hq 3
-  norm_num [Finset.sum_range_succ, Finset.sum_range_zero] at h
-  rw [← h]
-  ring
-
 private theorem cl24_two_dvd_three_pow_sub_one (d : ℕ) : 2 ∣ 3 ^ d - 1 := by
   obtain ⟨k, hk⟩ := (show Odd (3 : ℕ) by norm_num).pow (n := d)
   exact ⟨k, by omega⟩
@@ -138,7 +133,7 @@ theorem cl24_twistedG2_small {τ' : StatedLieTag} {n' j d : ℕ}
       simpa using Nat.sq_sub_sq ((3 ^ j) ^ 3) 1
     rw [hsq, mul_assoc] at hC
     have h3 := Nat.mul_left_cancel hq31 hC
-    have hcube := cl24_cube_sub_one (3 ^ j) h1
+    have hcube := cube_sub_one (3 ^ j) h1
     rw [hcube] at h3
     have h4 := Nat.mul_left_cancel hq1 h3
     nlinarith

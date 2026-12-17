@@ -107,7 +107,7 @@ theorem tab_u4 : tab 24 u4 = wordTab 24 gens4T u4w := by
 theorem u4_mem : u4 ∈ Z4 := evalEltL_mem gens4 gens4_mem u4w
 
 theorem u4_pow : u4 ^ 7 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_u4, tab_one_L]
   decide +kernel
 

@@ -6,6 +6,8 @@ public import CFSG.LieType.Universal.Spin.Forms
 import CFSG.LocalAnalysis.StandardType.GGQuadChar2Isometry
 import CFSG.RankThree.GF2n.Stroth80.Sec7Om4NonsingStab
 import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem exists_transvection_of_defect {K : Type} [Field K] [Finite K] [CharP K 2
     intro v
     by_contra hcon
     push Not at hcon
-    obtain ⟨μ, hμ⟩ := CFSG.RankThree.GF2n.Stroth80.sec7ns_sq_surj (Q (F v - v) / Q u₀)
+    obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (Q (F v - v) / Q u₀)
     have hD : F (v + μ • w₀) - (v + μ • w₀) = (F v - v) + μ • u₀ := by
       rw [map_add, map_smul, hu₀, smul_sub]
       abel
@@ -80,7 +82,7 @@ theorem exists_transvection_of_defect {K : Type} [Field K] [Finite K] [CharP K 2
       rw [eq_div_iff hq]
       linear_combination key - polar Q v u₀ * h2
     rw [hc, hc_eq]
-  obtain ⟨μ, hμ⟩ := CFSG.RankThree.GF2n.Stroth80.sec7ns_sq_surj (Q u₀)⁻¹
+  obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (Q u₀)⁻¹
   refine ⟨μ • u₀, ?_, fun v => ?_⟩
   · rw [QuadraticMap.map_smul, smul_eq_mul, hμ, inv_mul_cancel₀ hq]
   · rw [polar_smul_right, smul_eq_mul, smul_smul]
@@ -242,22 +244,22 @@ theorem IsCoord.transport (hc : IsCoord a π σ) (A : GL (Fin 5 ⊕ Fin 5) K)
     exact hv
   refine ⟨?_, ?_, fun y => ?_, fun y => ?_, fun v hv => ?_, fun v w hv hw => ?_, fun y => ?_, ?_⟩
   · rw [hA, hc.quad_a]
-  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hMM', hc.proj_a]
-  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hpA, hc.perp_sec]
-  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hMM', hc.proj_sec]
   · obtain ⟨c, hcv⟩ := hc.sec_proj _ (hperp v hv)
     refine ⟨c, ?_⟩
-    simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+    simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     calc v = M *ᵥ (M' *ᵥ v) := (hM'M v).symm
       _ = M *ᵥ (σ (π (M' *ᵥ v)) + c • a) := by rw [← hcv]
       _ = M *ᵥ σ (π (M' *ᵥ v)) + c • (M *ᵥ a) := by
         rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hc.form _ _ (hperp v hv) (hperp w hw), hpA']
-  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  · simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hA, hc.quad_sec]
   · obtain ⟨v₁, hv₁⟩ := hc.exists_one
     exact ⟨M *ᵥ v₁, by rw [hpA, hv₁]⟩
@@ -291,13 +293,13 @@ noncomputable def rhoHom (hc : IsCoord a π σ) {Y : Type*} [Group Y]
     ({ toFun := fun y => LinearMap.toMatrix'
           (π ∘ₗ Matrix.toLin' (f y : Matrix (Fin 5 ⊕ Fin 5) (Fin 5 ⊕ Fin 5) K) ∘ₗ σ)
        map_one' := by
-        rw [map_one, Units.val_one, Matrix.toLin'_one, LinearMap.id_comp,
+        rw [map_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.id_comp,
           show π ∘ₗ σ = LinearMap.id from LinearMap.ext hc.proj_sec, LinearMap.toMatrix'_id]
        map_mul' := fun x y => by
         rw [← LinearMap.toMatrix'_comp]
         congr 1
         refine LinearMap.ext fun z => ?_
-        simp only [LinearMap.comp_apply, Matrix.toLin'_apply, map_mul, Units.val_mul,
+        simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_mul, Units.val_mul,
           ← Matrix.mulVec_mulVec]
         exact (hc.proj_mulVec_sec_proj (hfa x)
           (polar_mulVec_eq_zero (hf y) (hfa y) (hc.perp_sec z))).symm } :
@@ -314,7 +316,7 @@ theorem rhoHom_mulVec (hc : IsCoord a π σ) {Y : Type*} [Group Y]
       π ((f y : Matrix (Fin 5 ⊕ Fin 5) (Fin 5 ⊕ Fin 5) K) *ᵥ σ z) := by
   simp only [rhoHom, MonoidHom.coe_toHomUnits, MonoidHom.coe_mk, OneHom.coe_mk]
   rw [LinearMap.toMatrix'_mulVec]
-  simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem rhoHom_mem_statedSp (hc : IsCoord a π σ) {Y : Type*} [Group Y]
     (f : Y →* GL (Fin 5 ⊕ Fin 5) K)
@@ -404,8 +406,8 @@ theorem exists_lift [Finite K] [CharP K 2] (hc : IsCoord a π σ)
     ∃ w, polar (quadPlus 5 K) b w = 0 ∧ polar (quadPlus 5 K) w a = 0 ∧ π w = w' ∧
       quadPlus 5 K w = c := by
   have haa : polar (quadPlus 5 K) a a = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero (R := K), zero_mul]
-  obtain ⟨μ, hμ⟩ := CFSG.RankThree.GF2n.Stroth80.sec7ns_sq_surj (c - quadPlus 5 K (σ w'))
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero (R := K), zero_mul]
+  obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (c - quadPlus 5 K (σ w'))
   refine ⟨σ w' + μ • a, ?_, ?_, ?_, ?_⟩
   · rw [polar_add_right, polar_smul_right, hba, smul_zero, add_zero,
       ← hc.form _ _ hba (hc.perp_sec w'), hc.proj_sec, hw']

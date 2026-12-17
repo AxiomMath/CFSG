@@ -5,6 +5,8 @@ public import CFSG.Monster.B.TwoA.Base.Space34CBase
 
 public import CFSG.Monster.B.TwoA.Base.Space34B
 public import CFSG.Monster.B.TwoA.Base.Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -166,7 +168,7 @@ theorem resHomU4_surjective :
   rw [← MonoidHom.range_eq_top]
   apply Subgroup.eq_top_of_card_eq
   have h : Nat.card (resHomU U4).range * Nat.card (resHomU U4).ker =
-      Nat.card (wSetStab U4) := natCard_range_mul_ker (resHomU U4)
+      Nat.card (wSetStab U4) := StandardType.TableB.card_range_mul_card_ker (resHomU U4)
   have hker : Nat.card (resHomU U4).ker = 2 ^ 11 := by
     rw [ker_resHomU, ← natCard_CU4]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe wFix_le_wSetStab).toEquiv
@@ -180,7 +182,7 @@ theorem resHomU3_surjective :
   rw [← MonoidHom.range_eq_top]
   apply Subgroup.eq_top_of_card_eq
   have h : Nat.card (resHomU U3).range * Nat.card (resHomU U3).ker =
-      Nat.card (wSetStab U3) := natCard_range_mul_ker (resHomU U3)
+      Nat.card (wSetStab U3) := StandardType.TableB.card_range_mul_card_ker (resHomU U3)
   have hker : Nat.card (resHomU U3).ker = 2 ^ 15 := by
     rw [ker_resHomU, ← natCard_CU3]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe wFix_le_wSetStab).toEquiv

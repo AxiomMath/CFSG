@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerB1
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlShape
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -244,7 +245,7 @@ theorem commutator_range_spAPartnerHom [Finite K] (hK : 4 ≤ Nat.card K) (hjn :
     ⁅(spAPartnerHom K n hjn).range, (spAPartnerHom K n hjn).range⁆ =
       (spAPartnerHom K n hjn).range := by
   have : Group.IsPerfect (StatedSp 1 K) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp 1 K (Or.inl (exists_finset_card_four hK))
+    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp 1 K (Or.inl (exists_finset_four hK))
   have : Group.IsPerfect SL(2, K) :=
     Group.IsPerfect.ofSurjective (f := (longBlockEquivOne K).symm.toMonoidHom)
       (MulEquiv.surjective _)

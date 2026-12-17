@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import Certificates.Kernel.LocalComp.L34FWGlue
 
 public section
 
@@ -20,10 +21,6 @@ theorem involution_closure_S
     (h₀ : P x₀) : ∀ y ∈ S, y * y = 1 → y ≠ 1 → P y :=
   Certificates.certificate22256.1 P hP x₀ hx₀S hx₀2 hx₀1 h₀
 
-theorem le_of_involutions_S
-    {H : Subgroup (Equiv.Perm (Fin 42))} (hH : ∀ y ∈ S, y * y = 1 → y ≠ 1 → y ∈ H) : S ≤ H :=
-  Certificates.certificate22256.2 H hH
-
 theorem exists_commute_involution_S
     {x : Equiv.Perm (Fin 42)} (hxS : x ∈ S) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     ∃ y ∈ S, y * y = 1 ∧ y ≠ 1 ∧ y ≠ x ∧ x * y = y * x := by
@@ -34,7 +31,7 @@ theorem exists_commute_involution_S
       subst ha
       by_contra hba
       exact hno b hbS hb2 hb1 hba hab) hxS hx2 hx1 rfl
-  have hle : S ≤ Subgroup.zpowers x := le_of_involutions_S fun y hyS hy2 hy1 => by
+  have hle : S ≤ Subgroup.zpowers x := CertificateChecks.KernelLC.L34FW.le_of_involutions fun y hyS hy2 hy1 => by
     rw [hall y hyS hy2 hy1]
     exact Subgroup.mem_zpowers x
   have hc := Subgroup.card_le_of_le hle

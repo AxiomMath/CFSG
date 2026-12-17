@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G2SixCore
 public import CFSG.Quasithin.Background.G2SL3Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

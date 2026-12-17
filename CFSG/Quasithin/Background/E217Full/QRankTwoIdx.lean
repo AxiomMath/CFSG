@@ -21,10 +21,10 @@ theorem relIndex_inf_centSub_le_two [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hV16
     intro x hx u
     constructor
     · intro hu
-      have h := fixV_zpowers_invariant (hzc x⁻¹ (X.inv_mem hx)) hu
+      have h := H13.Q511.mem_fix_of_comm (hzc x⁻¹ (X.inv_mem hx)) hu
       simpa using h
     · intro hu
-      exact fixV_zpowers_invariant (hzc x hx) hu
+      exact H13.Q511.mem_fix_of_comm (hzc x hx) hu
   let ρ : X →* MulAut (fixV (Subgroup.zpowers z)) :=
     (resHom (fixV (Subgroup.zpowers z))).comp (Subgroup.inclusion hXst)
   have hker : ρ.ker = (X ⊓ centSub (fixV (Subgroup.zpowers z))).subgroupOf X := by

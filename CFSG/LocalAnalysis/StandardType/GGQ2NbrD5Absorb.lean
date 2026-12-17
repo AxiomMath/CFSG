@@ -127,15 +127,15 @@ private theorem lup10c_theta_mulVec (M : GGQTwoAmbModel 3 Bs x y L H)
     (κ : M.V ≃ₗ[ZMod 3] (Fin 5 → ZMod 3)) (ψ : MulAut ↥Bs) (v : M.V) :
     (lup10c_theta M κ ψ).mulVec (κ v) = κ (ggLin (p := 3) M.model ψ v) := by
   show (LinearMap.toMatrix' _).mulVec _ = _
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   simp
 
 private theorem lup10c_theta_eq (M : GGQTwoAmbModel 3 Bs x y L H)
     (κ : M.V ≃ₗ[ZMod 3] (Fin 5 → ZMod 3)) (ψ : MulAut ↥Bs) (A : Matrix (Fin 5) (Fin 5) (ZMod 3))
     (h : ∀ v : M.V, κ (ggLin (p := 3) M.model ψ v) = A.mulVec (κ v)) :
     lup10c_theta M κ ψ = A := by
-  refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun u => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   obtain ⟨v, rfl⟩ := κ.surjective u
   rw [lup10c_theta_mulVec, h]
 
@@ -184,7 +184,8 @@ theorem lup10d_absorb_amb_gen {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {u v : G} {X Y : Subgroup G} (T : Subgroup G) (D : Subgroup G)
     (hp : p = 3) (hu : u ≠ 1) (hXT : X ≤ T) (hYT : Y ≤ T)
     (M : GGQTwoAmbModel p Bs u v X Y) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hV : Submodule.span (ZMod p)
       (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤)
     (hbas : M.toLin.Basis) (hTF : lup10fa_TwistFacts)
@@ -283,7 +284,8 @@ theorem lup10d_absorb_swapped {p : ℕ} [Fact p.Prime]
     (_hS : GGQTwoSetting p B Bs x L D J) (hp : p = 3)
     {y : G} {K : Subgroup G} (hnb : GGNbr p B x D J y K)
     (M : GGQTwoAmbModel p Bs y x K (L ⊔ K)) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hV : Submodule.span (ZMod p)
       (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤)
     (hbas : M.toLin.Basis) (hTF : lup10fa_TwistFacts)

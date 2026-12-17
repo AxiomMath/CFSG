@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE187P1c
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,7 +40,7 @@ theorem E187C.part1_of (hSH : (S : Subgroup G) ≤ H)
   have hgH : g ∉ H := fun hg => hno g hg rfl
   have ha2' : orderOf (g * a * g⁻¹) = 2 := by
     rw [orderOf_conj_mul_inv_eq]
-    exact orderOf_eq_two_of_sq ha1 ha2
+    exact orderOf_eq_two_of_involution ha1 ha2
   have hv : IsPGroup 2 (Subgroup.zpowers (g * a * g⁻¹)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha2']; norm_num)
   obtain ⟨h₁, hh₁H, hh₁⟩ := exists_conj_mem_of_sylow_le hSH hgt hv

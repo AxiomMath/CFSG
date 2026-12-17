@@ -145,8 +145,8 @@ theorem homocyclic_of_power_image {p : ℕ} [hp : Fact p.Prime] {Q : Type*} [Gro
         rw [← pow_add, Nat.sub_add_cancel (by omega : k ≤ a - 1)]
       have hwAB : x₁ ^ (p ^ (a - 1 - k) * i) * x₂ ^ (p ^ (a - 1 - k) * j) ∈
           zpowers x₁ ⊔ zpowers x₂ :=
-        mul_mem (mem_sup_left (pow_mem (mem_zpowers x₁) _))
-          (mem_sup_right (pow_mem (mem_zpowers x₂) _))
+        mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers x₁) _))
+          (Subgroup.mem_sup_right (pow_mem (mem_zpowers x₂) _))
       have hwk : (x₁ ^ (p ^ (a - 1 - k) * i) * x₂ ^ (p ^ (a - 1 - k) * j)) ^ (p ^ k) =
           y ^ (p ^ k) := by
         rw [Commute.mul_pow (hcomm _ _), ← pow_mul, ← pow_mul,

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveSix
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenDichAut
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -13,16 +18,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {X : Type} [Group X] [Finite X] {Y : Subgroup X}
-
-private theorem w16ex_odd_card_fusionOddCore (H : Type) [Group H] [Finite H] :
-    Odd (Nat.card (fusionOddCore H)) := by
-  have h : fusionOddCore H = CFSG.pPrimeCore 2 H := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    exact and_congr Iff.rfl Nat.coprime_two_left.symm
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := H))
 
 omit [Finite X] in
 private theorem w16ex_card_eq_two_of_shape166 {Y : Subgroup X} (hX : Shape166 X Y 1) :
@@ -73,7 +68,7 @@ private theorem w16ex_commutator_zpowers_eq_oddCore_of_shape166
   have hsup : Y ⊔ N = ⊤ := w16ex_sup_oddCore_eq_top_of_shape166 hX
   have hYt : Subgroup.zpowers t = Y :=
     w16ex_zpowers_eq_of_isElemAbelian_card_two hY hYcard ht ht1
-  have hodd : Odd (Nat.card N) := w16ex_odd_card_fusionOddCore X
+  have hodd : Odd (Nat.card N) := OddCoreLiftSC.odd_card_fusionOddCore X
   have hinf : Y ⊓ N = ⊥ := w16ex_inf_oddCore_eq_bot_of_card_two hYcard hodd
   set M : Subgroup X := ⁅N, Subgroup.zpowers t⁆ with hM
   have hMnle : M ≤ N := by
@@ -162,88 +157,6 @@ section ConjData
 
 variable {G : Type*} [Group G]
 
-private lemma w16ex_zpow_eq_one_or_self {v : G} (hv : v * v = 1) (n : ℤ) :
-    v ^ n = 1 ∨ v ^ n = v := by
-  have hv2 : v ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hv]
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, hv2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-private theorem w16ex_commutator_eq_center_of_isExtraspecial {p : ℕ} [Fact p.Prime]
-    {H : Type*} [Group H] [CFSG.IsExtraspecial p H] : commutator H = Subgroup.center H := by
-  have hZtop : Subgroup.center H ≠ ⊤ := by
-    intro h
-    have : Nontrivial (H ⧸ Subgroup.center H) := CFSG.IsExtraspecial.quotient_nontrivial p H
-    exact (not_subsingleton_iff_nontrivial.mpr ‹Nontrivial (H ⧸ Subgroup.center H)›)
-      (QuotientGroup.subsingleton_iff.mpr h)
-  have hle : commutator H ≤ Subgroup.center H := by
-    have : IsElementaryAbelian p (H ⧸ Subgroup.center H) :=
-      CFSG.IsExtraspecial.quotient_elementary_abelian p H
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [← QuotientGroup.eq_one_iff (⁅a, b⁆)]
-    change (QuotientGroup.mk' (Subgroup.center H)) ⁅a, b⁆ = 1
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm' _ _)
-  have hbot : commutator H ≠ ⊥ := by
-    intro h
-    have hc : IsMulCommutative H := (commutator_eq_bot_iff H).mp h
-    have : IsMulCommutative H := hc
-    exact hZtop Subgroup.center_eq_top
-  have hdiv : Nat.card (commutator H) ∣ p := by
-    rw [← CFSG.IsExtraspecial.center_order_p p H]
-    exact Subgroup.card_dvd_of_le hle
-  have hne1 : Nat.card (commutator H) ≠ 1 := fun h =>
-    hbot (Subgroup.eq_bot_of_card_eq (commutator H) h)
-  have hpc : Nat.card (commutator H) = p := by
-    rcases (Fact.out : Nat.Prime p).eq_one_or_self_of_dvd _ hdiv with h1 | hp
-    · exact absurd h1 hne1
-    · exact hp
-  have : Finite (Subgroup.center H) :=
-    Nat.finite_of_card_ne_zero (by
-      rw [CFSG.IsExtraspecial.center_order_p p H]; exact (Fact.out : Nat.Prime p).ne_zero)
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [CFSG.IsExtraspecial.center_order_p p H, hpc])
-
-private lemma w16ex_commutatorElement_mul_mem_center {H : Type*} [Group H] (x y : H) {c d : H}
-    (hc : c ∈ Subgroup.center H) (hd : d ∈ Subgroup.center H) : ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  have hc' : ∀ g : H, c * g * c⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hc g, mul_inv_cancel_right]
-  have hd' : ∀ g : H, d * g * d⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hd g, mul_inv_cancel_right]
-  calc ⁅x * c, y * d⁆ = x * (c * (y * d) * c⁻¹) * x⁻¹ * d⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = x * y * (d * x⁻¹ * d⁻¹) * y⁻¹ := by rw [hc']; group
-    _ = ⁅x, y⁆ := by rw [hd', commutatorElement_def]
-
-private lemma w16ex_conj_eq_self_of_mem_center {H : Type*} [Group H] {z : H}
-    (hz : z ∈ Subgroup.center H) (g : H) : g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-
-private lemma w16ex_commutatorElement_inv_inv_of_mem_center {H : Type*} [Group H] {a b : H}
-    (hab : ⁅a, b⁆ ∈ Subgroup.center H) : ⁅a⁻¹, b⁻¹⁆ = ⁅a, b⁆ := by
-  have h1 : ⁅a⁻¹, b⁆ = ⁅a, b⁆⁻¹ := by
-    rw [commutatorElement_inv_left, ← commutatorElement_inv]
-    simpa using w16ex_conj_eq_self_of_mem_center ((Subgroup.center H).inv_mem hab) a⁻¹
-  calc ⁅a⁻¹, b⁻¹⁆ = b⁻¹ * ⁅b, a⁻¹⁆ * b := commutatorElement_inv_right a⁻¹ b
-    _ = b⁻¹ * ⁅a, b⁆ * b := by rw [← commutatorElement_inv, h1, inv_inv]
-    _ = ⁅a, b⁆ := by simpa using w16ex_conj_eq_self_of_mem_center hab b⁻¹
-
-private lemma w16ex_conj_commutator_mul_self {H : Type*} [Group H] {p v : H} (hv : v * v = 1) :
-    v * ⁅p, v⁆ * v⁻¹ * ⁅p, v⁆ = 1 := by
-  have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  rw [commutatorElement_def, hv']
-  calc v * (p * v * p⁻¹ * v) * v * (p * v * p⁻¹ * v)
-      = v * p * v * p⁻¹ * (v * v) * p * v * p⁻¹ * v := by group
-    _ = v * p * v * p⁻¹ * p * v * p⁻¹ * v := by rw [hv, mul_one]
-    _ = v * p * (v * v) * p⁻¹ * v := by group
-    _ = v * p * p⁻¹ * v := by rw [hv, mul_one]
-    _ = v * v := by group
-    _ = 1 := hv
-
 private theorem w16ex_exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime] (_hp : p ≠ 2)
     {P : Subgroup G} {v : G} [CFSG.IsExtraspecial p ↥P] (_hcard : Nat.card ↥P = p ^ 3)
     (hv : v * v = 1) (hvP : v ∈ Subgroup.normalizer (P : Set G))
@@ -258,7 +171,7 @@ private theorem w16ex_exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime
   have : IsElementaryAbelian p (↥P ⧸ Subgroup.center ↥P) :=
     CFSG.IsExtraspecial.quotient_elementary_abelian p ↥P
   let Z : Subgroup ↥P := Subgroup.center ↥P
-  have hcommZ : commutator ↥P = Z := w16ex_commutator_eq_center_of_isExtraspecial (p := p)
+  have hcommZ : commutator ↥P = Z := commutator_eq_center_of_isExtraspecial (p := p)
   have hHH : commutator ↥P ≤ Z := le_of_eq hcommZ
   let σ : ↥P → ↥P := fun y =>
     ⟨v * (y : G) * v⁻¹, ((Subgroup.mem_normalizer_iff.mp hvP) (y : G)).mp y.2⟩
@@ -290,7 +203,7 @@ private theorem w16ex_exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime
     rw [Subgroup.commutator_le]
     intro p _hp w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    rcases w16ex_zpow_eq_one_or_self hv k with hk | hk
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hv k with hk | hk
     · rw [hk, commutatorElement_one_right]
       exact (ψ.ker.map P.subtype).one_mem
     · rw [hk]
@@ -302,7 +215,7 @@ private theorem w16ex_exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime
       have h1 : σ ⟨⁅p, v⁆, hmemP⟩ * ⟨⁅p, v⁆, hmemP⟩ = 1 := by
         apply Subtype.ext
         simp only [Subgroup.coe_mul, Subgroup.coe_one, hσ]
-        exact w16ex_conj_commutator_mul_self hv
+        exact conj_commutator_mul_self hv
       rw [h1]
       exact Z.one_mem
   have hker_map : ψ.ker.map P.subtype = P := by
@@ -345,8 +258,8 @@ private theorem w16ex_exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime
       change ⁅a, b⁆ ∈ Z
       rw [← hcommZ]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hca, hcb, w16ex_commutatorElement_mul_mem_center a⁻¹ b⁻¹ (hσy_mem a) (hσy_mem b)]
-    exact w16ex_commutatorElement_inv_inv_of_mem_center hab
+    rw [hca, hcb, comm_mul_central a⁻¹ b⁻¹ (hσy_mem a) (hσy_mem b)]
+    exact comm_inv_inv_of_central hab
   have hσz : ∀ z ∈ Z, σ z = z := fun z hz => hfix (hcommZ.symm ▸ hz)
   exact ⟨σ, hσ, hσy_mem, hσz⟩
 
@@ -361,7 +274,7 @@ theorem Shape166.mul_mem_center_of_extraspecial (hY : IsElemAbelian 2 Y)
   have hNinst : CFSG.IsExtraspecial p ↥(fusionOddCore X) := hN
   have hp_ne_two : p ≠ 2 := by
     intro hp2
-    have hodd := w16ex_odd_card_fusionOddCore X
+    have hodd := OddCoreLiftSC.odd_card_fusionOddCore X
     rw [hNc, hp2] at hodd
     norm_num at hodd
   have ht2 : t * t = 1 := by
@@ -386,7 +299,7 @@ theorem Shape166.center_le_centralizer_of_extraspecial (hY : IsElemAbelian 2 Y)
   have hNinst : CFSG.IsExtraspecial p ↥(fusionOddCore X) := hN
   have hp_ne_two : p ≠ 2 := by
     intro hp2
-    have hodd := w16ex_odd_card_fusionOddCore X
+    have hodd := OddCoreLiftSC.odd_card_fusionOddCore X
     rw [hNc, hp2] at hodd
     norm_num at hodd
   have hYcard : Nat.card Y = 2 := w16ex_card_eq_two_of_shape166 hX
@@ -434,7 +347,7 @@ theorem Shape166.inv_center_of_extraspecial (hY : IsElemAbelian 2 Y)
   have hNinst : CFSG.IsExtraspecial p ↥(fusionOddCore X) := hN
   have hp_ne_two : p ≠ 2 := by
     intro hp2
-    have hodd := w16ex_odd_card_fusionOddCore X
+    have hodd := OddCoreLiftSC.odd_card_fusionOddCore X
     rw [hNc, hp2] at hodd
     norm_num at hodd
   have hYcard : Nat.card Y = 2 := w16ex_card_eq_two_of_shape166 hX
@@ -457,7 +370,7 @@ theorem Shape166.inv_center_of_extraspecial (hY : IsElemAbelian 2 Y)
     refine ⟨?_, ?_⟩
     · exact (inferInstance : (fusionOddCore X).Normal).map α.toMonoidHom α.surjective
     · rw [Subgroup.card_map_of_injective α.injective]
-      exact w16ex_odd_card_fusionOddCore X
+      exact OddCoreLiftSC.odd_card_fusionOddCore X
   have hαN : (fusionOddCore X).map α.toMonoidHom = fusionOddCore X := by
     refine Subgroup.eq_of_le_of_card_ge hmap_le ?_
     rw [Subgroup.card_map_of_injective α.injective]

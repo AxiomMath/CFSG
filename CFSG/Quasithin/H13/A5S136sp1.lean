@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S136sz1
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem mem_of_inner (hsyl : IsSylowTwoOf (T ⊓ K) K)
     (hk : ∀ x ∈ K, s * x * s⁻¹ = k * x * k⁻¹) : k ∈ T ⊓ K := by
   have hk' : ∀ x ∈ K, s⁻¹ * x * s = k⁻¹ * x * k := by
     intro x hx
-    have := hk _ (SzPair.conj_inv_mem_of_mem_normalizer hsN hx)
+    have := hk _ (conj_inv_mem_of_mem_normalizer hsN hx)
     rw [show s * (s⁻¹ * x * s) * s⁻¹ = x by group] at this
     calc s⁻¹ * x * s = k⁻¹ * (k * (s⁻¹ * x * s) * k⁻¹) * k := by group
       _ = k⁻¹ * x * k := by rw [← this]
@@ -29,14 +30,14 @@ theorem mem_of_inner (hsyl : IsSylowTwoOf (T ⊓ K) K)
     · intro hx
       rw [← hk x hx.2]
       exact ⟨T.mul_mem (T.mul_mem hs hx.1) (T.inv_mem hs),
-        SzPair.conj_mem_of_mem_normalizer hsN hx.2⟩
+        conj_mem_of_mem_normalizer' hsN hx.2⟩
     · intro hx
       have hxK : k * x * k⁻¹ ∈ K := hx.2
       have e := hk' _ hxK
       rw [show k⁻¹ * (k * x * k⁻¹) * k = x by group] at e
       rw [← e]
       exact ⟨T.mul_mem (T.mul_mem (T.inv_mem hs) hx.1) hs,
-        SzPair.conj_inv_mem_of_mem_normalizer hsN hxK⟩
+        conj_inv_mem_of_mem_normalizer hsN hxK⟩
   obtain ⟨m, hm⟩ := hT ⟨s, hs⟩
   have hsm : s ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hkpow : ∀ j : ℕ, ∀ x ∈ K, s ^ j * x * (s ^ j)⁻¹ = k ^ j * x * (k ^ j)⁻¹ := by
@@ -48,7 +49,7 @@ theorem mem_of_inner (hsyl : IsSylowTwoOf (T ⊓ K) K)
       calc s ^ (j + 1) * x * (s ^ (j + 1))⁻¹ = s ^ j * (s * x * s⁻¹) * (s ^ j)⁻¹ := by
             rw [pow_succ]; group
         _ = k ^ j * (s * x * s⁻¹) * (k ^ j)⁻¹ :=
-            ih _ (SzPair.conj_mem_of_mem_normalizer hsN hx)
+            ih _ (conj_mem_of_mem_normalizer' hsN hx)
         _ = k ^ j * (k * x * k⁻¹) * (k ^ j)⁻¹ := by rw [hk x hx]
         _ = k ^ (j + 1) * x * (k ^ (j + 1))⁻¹ := by rw [pow_succ]; group
   have hk2 : k ^ 2 ^ m = 1 := by
@@ -71,10 +72,6 @@ theorem mem_of_inner (hsyl : IsSylowTwoOf (T ⊓ K) K)
   rwa [heq] at hmem
 
 omit [Finite G] in
-theorem omegaOneCenter_le (P : Subgroup G) : omegaOneCenterOf P ≤ P :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1.1
-
-omit [Finite G] in
 theorem omegaOneCenter_comm (P : Subgroup G) {u : G} (hu : u ∈ omegaOneCenterOf P) {y : G}
     (hy : y ∈ P) : u * y = y * u := by
   have hle : omegaOneCenterOf P ≤ Subgroup.centralizer ({y} : Set G) := by
@@ -84,29 +81,16 @@ theorem omegaOneCenter_comm (P : Subgroup G) {u : G} (hu : u ∈ omegaOneCenterO
   exact Subgroup.mem_centralizer_singleton_iff.mp (hle hu)
 
 omit [Finite G] in
-theorem omegaOneCenter_elemAb (P : Subgroup G) : IsElemAbelian 2 (omegaOneCenterOf P) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext
-    (omegaOneCenter_comm P a.2 (omegaOneCenter_le P b.2))⟩⟩, ?_⟩
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hx.2
-  | one => exact one_pow 2
-  | mul x y hx hy hx2 hy2 =>
-    have hc : x * y = y * x := omegaOneCenter_comm P hx (omegaOneCenter_le P hy)
-    rw [(Commute.mul_pow hc 2), hx2, hy2, one_mul]
-  | inv x hx hx2 => rw [inv_pow, hx2, inv_one]
-
-omit [Finite G] in
 theorem conj_mem_omegaOneCenter {P : Subgroup G} {g u : G}
     (hg : g ∈ Subgroup.normalizer (P : Set G)) (hu : u ∈ omegaOneCenterOf P) :
     g * u * g⁻¹ ∈ omegaOneCenterOf P := by
   induction hu using Subgroup.closure_induction with
   | mem x hx =>
     refine Subgroup.subset_closure
-      ⟨Subgroup.mem_inf.mpr ⟨SzPair.conj_mem_of_mem_normalizer hg hx.1.1, ?_⟩, ?_⟩
+      ⟨Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer' hg hx.1.1, ?_⟩, ?_⟩
     · rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      have hy' := SzPair.conj_inv_mem_of_mem_normalizer hg hy
+      have hy' := conj_inv_mem_of_mem_normalizer hg hy
       have e := Subgroup.mem_centralizer_iff.mp hx.1.2 _ hy'
       calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
         _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [e]
@@ -130,8 +114,8 @@ theorem mem_normalizer_baum_of_le (hT : IsPGroup 2 T)
     {b : G} (hbK : b ∈ K) (hbN : b ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G)) :
     b ∈ Subgroup.normalizer (baum T : Set G) := by
   set U := omegaOneCenterOf (T ⊓ K) with hU
-  have hUT : U ≤ T := (omegaOneCenter_le _).trans inf_le_left
-  rw [baum_eq_baum_centralizer (omegaOneCenter_elemAb _) hUT hJ]
+  have hUT : U ≤ T := (LocalAnalysis.RankThreeUC.S15.omegaOneCenterOf_le_subgroup _).trans inf_le_left
+  rw [baum_eq_baum_centralizer (CGT.PushingUpLit.BHS.isElemAbelian_omegaOneCenterOf' _) hUT hJ]
   refine normalizer_le_normalizer_baum _ ?_
   have key : ∀ g ∈ K, g ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) →
       ∀ c ∈ T ⊓ Subgroup.centralizer (U : Set G),
@@ -160,7 +144,7 @@ theorem mem_normalizer_baum_of_le (hT : IsPGroup 2 T)
         _ = (g * k * g⁻¹) * d := by rw [hgd]; group
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · rw [hceq]
-      have hgk : g * k * g⁻¹ ∈ T ⊓ K := SzPair.conj_mem_of_mem_normalizer hgN hkP
+      have hgk : g * k * g⁻¹ ∈ T ⊓ K := conj_mem_of_mem_normalizer' hgN hkP
       have hdT : d ∈ T := by
         rw [hd]
         exact T.mul_mem (T.inv_mem hkP.1) hcT

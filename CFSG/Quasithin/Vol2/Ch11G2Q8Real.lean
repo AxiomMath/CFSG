@@ -13,11 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParsha
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem g2Act_mul_apply (a b : ↥(cayleyGroup K)) (x : Ix3 → K) :
-    g2Act (a * b) x = g2Act a (g2Act b x) := by
-  rw [map_mul]
-  rfl
-
 theorem g2Act_inv_apply (g : ↥(cayleyGroup K)) (x : Ix3 → K) : g2Act g⁻¹ (g2Act g x) = x := by
   rw [← g2Act_mul_apply, inv_mul_cancel, map_one]
   rfl
@@ -25,11 +20,6 @@ theorem g2Act_inv_apply (g : ↥(cayleyGroup K)) (x : Ix3 → K) : g2Act g⁻¹ 
 theorem g2Act_apply_inv (g : ↥(cayleyGroup K)) (x : Ix3 → K) : g2Act g (g2Act g⁻¹ x) = x := by
   rw [← g2Act_mul_apply, mul_inv_cancel, map_one]
   rfl
-
-theorem g2Derived_eq {c : K} (hc0 : c ≠ 0) (hc1 : c ≠ 1) :
-    ⁅quasithinG2 K, quasithinG2 K⁆ = cayleyGroup K := by
-  rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
-    cayley_commutator_eq hc0 hc1]
 
 theorem g2Derived_le : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ cayleyGroup K := by
   rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
@@ -46,7 +36,7 @@ variable {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)} {Z : Subgroup W}
 
 @[expose] noncomputable def rhoG {c : K} (hc0 : c ≠ 0) (hc1 : c ≠ 1)
     (π : ↥⁅quasithinG2 K, quasithinG2 K⁆ →* ↥H) : ↥(cayleyGroup K) →* ↥H :=
-  π.comp (MulEquiv.subgroupCongr (g2Derived_eq hc0 hc1).symm).toMonoidHom
+  π.comp (MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm).toMonoidHom
 
 theorem IsCoord.actG (hf : IsCoord (lmG K) H Z π f) {c : K} (hc0 : c ≠ 0) (hc1 : c ≠ 1)
     (g : ↥(cayleyGroup K)) (w : W) :
@@ -214,19 +204,10 @@ theorem exists_eq_preG_of_isFlagW (hW : ∀ w : W, w ^ 2 = 1) (hf : IsCoord (lmG
 
 end Flag
 
-omit [CharP K 2] in
-theorem exists_ne_zero_ne_one_of_card [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 :=
-  exists_ne_zero_ne_one (by
-    rw [hK]
-    calc 2 < 4 := by norm_num
-      _ = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
-
 theorem factFlagG2_holds : Ch11.SecA.FactFlagG2 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ P hP
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [← hK]

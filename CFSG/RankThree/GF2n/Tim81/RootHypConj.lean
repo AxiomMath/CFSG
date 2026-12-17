@@ -41,7 +41,7 @@ theorem RootHyp.conjSubgroup (h : RootHyp M V) (a : G) :
     RootHyp (CGT.Timmesfeld75.conjSubgroup a M) (CGT.Timmesfeld75.conjSubgroup a V) where
   toHyp := Hyp.conjSubgroup h.toHyp a
   four_le_card := by
-    rw [CFSG.RankThree.GF2n.card_conjSubgroup a V]
+    rw [Stroth80.natCard_conjSubgroup a V]
     exact h.four_le_card
   weaklyClosed_P := by
     have hwc : WeaklyClosedIn (CGT.Timmesfeld75.conjSubgroup a V)

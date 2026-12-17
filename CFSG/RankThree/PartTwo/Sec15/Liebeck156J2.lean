@@ -9,6 +9,7 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.RankThree.PartTwo.Sec15.Item155wProofTools
 import CFSG.RankThree.PartTwo.Sec18.Components
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -64,7 +65,7 @@ private theorem facts_of_j2
   classical
   obtain ⟨φJ⟩ := hQ
   have hZ : Subgroup.center Q = ⊥ := KFacts.KS14.Native.center_eq_bot_of_j2 ⟨φJ⟩
-  have hconj := Wales154.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hinn : P ≤ (MulAut.conj : Q →* MulAut Q).range :=
     Sec16.ks162J2TwoInner Q ⟨φJ⟩ E hE9 P hP2 hEP
   refine ⟨hinn, ?_⟩
@@ -123,7 +124,7 @@ private theorem eq_one_of_commutator_mem {Q : Type} [Group Q] {Ks T : Subgroup Q
       have h2' : IsPGroup 2 (alternatingGroup (Fin 5)) :=
         (h2.of_equiv Subgroup.topEquiv).of_equiv eK
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2'
-      rw [card_alternatingGroup_five] at hk
+      rw [card_alternatingGroup_fin_five] at hk
       have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 60)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   have hZ : Subgroup.center Ks = ⊥ := by
@@ -157,8 +158,8 @@ private theorem exists_perfect_cover {A X Lf : Subgroup G}
     (CFSG.perfect_residual_characterization (G := ↥(X ⊓ Lf))).2.1
   refine ⟨inSubgroup perfectResidual (X ⊓ Lf), Subgroup.map_subtype_le _, ?_,
     Subgroup.isPerfect_iff.mpr (Sec18.commutator_inSubgroup_perfectResidual _),
-    (Late.le_normalizer_inf hAX hAL).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)⟩
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hAL).trans
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)⟩
   refine Proof155w.le_sup_theta_of_map_eq_top (eq_top_iff.mpr ?_)
   rw [← hDtop]
   exact Subgroup.map_mono (Subgroup.comap_mono hDK)
@@ -216,7 +217,7 @@ private theorem core
   set R := (U.subgroupOf N).map (act Lf)
   set Ab := (A.subgroupOf N).map (act Lf)
   have hZ : Subgroup.center (↥Lf ⧸ θ) = ⊥ := KFacts.KS14.Native.center_eq_bot_of_j2 ⟨φJ⟩
-  have hconj := Wales154.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hAb9 : Nat.card Ab = 9 := card_map_act hAN hA27 hfA hf3 hker
   have hAinn : Ab ≤ (MulAut.conj : (↥Lf ⧸ θ) →* MulAut (↥Lf ⧸ θ)).range := by
     rintro _ ⟨a, ha, rfl⟩
@@ -280,7 +281,7 @@ private theorem core
     rintro _ ⟨s, ⟨⟨x, hxL⟩, hxK, rfl⟩, rfl⟩
     have hxK' : x ∈ K := Subgroup.mem_subgroupOf.mp hxK
     have hxN : x ∈ N := Subgroup.le_normalizer hxL
-    have h1 : act Lf ⟨x, hxN⟩ = MulAut.conj (ρ ⟨x, hxL⟩) := Proof156.thetaQuotMulAut_eq_conj hxL
+    have h1 : act Lf ⟨x, hxN⟩ = MulAut.conj (ρ ⟨x, hxL⟩) := Proof142Res.thetaQuotMulAut_of_mem hxL
     rw [← h1]
     exact act_mem_normalizer hxN (hKU hxK')
   obtain ⟨hinn, hcent, hfix⟩ := facts_of_j2 ⟨φJ⟩ hE9 hKs1 hKsp hEK hR2 hEP hKP
@@ -297,7 +298,7 @@ private theorem core
           ⟨k, hkN⟩ * ⟨u, huN⟩ * ⟨k, hkN⟩⁻¹ * ⟨u, huN⟩⁻¹ := Subtype.ext rfl
       rw [e1, map_mul, map_mul, map_mul, map_inv, map_inv]
       have hk' : act Lf ⟨k, hkN⟩ = MulAut.conj (ρ ⟨k, hkL⟩) :=
-        Proof156.thetaQuotMulAut_eq_conj hkL
+        Proof142Res.thetaQuotMulAut_of_mem hkL
       have hv : act Lf ⟨u, huN⟩ ∈ R := ⟨⟨u, huN⟩, Subgroup.mem_subgroupOf.mpr hu, rfl⟩
       have hcm := hcent (ρ ⟨k, hkL⟩) (hKsmem k hk) _ hv
       rw [hk']
@@ -420,9 +421,9 @@ theorem exists_centralizes_cq_of_point
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) M).to_le inf_le_left
   have hUN : U ≤ Subgroup.normalizer (Lf : Set G) := inf_le_right.trans hCN
   have hAU : A ≤ Subgroup.normalizer (U : Set G) :=
-    Late.le_normalizer_inf (hAM.trans hMQ) (hAC.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAM.trans hMQ) (hAC.trans Subgroup.le_normalizer)
   have hKU : K ≤ Subgroup.normalizer (U : Set G) :=
-    Late.le_normalizer_inf ((hKX.trans hXM).trans hMQ)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((hKX.trans hXM).trans hMQ)
       ((hKL.trans hLC).trans Subgroup.le_normalizer)
   have hker : ∀ a ∈ A, a ∈ Sec4.thetaQuotCentralizer Lf ↔ a ∈ Subgroup.zpowers f := by
     intro a ha
@@ -445,14 +446,14 @@ theorem exists_centralizes_cq_of_point
     intro hbot
     obtain ⟨e⟩ := hX5
     have hcard : Nat.card (↥X₁ ⧸ CFSG.pCore 2 ↥X₁) = 60 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     have htop : CFSG.pCore 2 ↥X₁ = ⊤ := by
       rw [eq_top_iff]
       intro x _
       have hx : (x : G) ∈ CFSG.Open.pCoreOf 2 X₁ := by
         have h1 := hKcov x.2
         rwa [hbot, bot_sup_eq] at h1
-      exact (CFSG.mem_openPCoreOf_iff x).mp hx
+      exact (Sec17.PropU.pu_mem_pCoreOf_iff x).mp hx
     have h1 : (CFSG.pCore 2 ↥X₁).index = 1 := by
       rw [htop]
       exact Subgroup.index_top

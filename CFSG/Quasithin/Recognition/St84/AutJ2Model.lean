@@ -637,19 +637,19 @@ private theorem rep_κRT_f2 {h0 : autJ2VtxC0 () = true} : Rep 315 (κRT f2) F2R 
   simpa [mul_one, one_mul, inv_one] using h
 
 private theorem κR_e1 : κR e1 = E1R :=
-  rep_unique (rep_κRT Certificates.certificate733002.1 e1)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_κRT Certificates.certificate733002.1 e1)
     (rep_κRT_e1 (h0 := Certificates.certificate733002.1))
 
 private theorem κR_e2 : κR e2 = E2R :=
-  rep_unique (rep_κRT Certificates.certificate733002.1 e2)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_κRT Certificates.certificate733002.1 e2)
     (rep_κRT_e2 (h0 := Certificates.certificate733002.1))
 
 private theorem κR_f1 : κR f1 = F1R :=
-  rep_unique (rep_κRT Certificates.certificate733002.1 f1)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_κRT Certificates.certificate733002.1 f1)
     (rep_κRT_f1 (h0 := Certificates.certificate733002.1))
 
 private theorem κR_f2 : κR f2 = F2R :=
-  rep_unique (rep_κRT Certificates.certificate733002.1 f2)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_κRT Certificates.certificate733002.1 f2)
     (rep_κRT_f2 (h0 := Certificates.certificate733002.1))
 
 private abbrev Q1Gens : List Table := q1Gens

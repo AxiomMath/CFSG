@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Transport
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -280,7 +281,7 @@ theorem blkHom_surjective : Function.Surjective (blkHom (K := K)) := by
 
 theorem isQuasisimple_SL3 : CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 3) K) := by
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := K) (n := 3) (by omega) (Or.inl le_rfl)
   exact ⟨Group.isPerfect_def.mp hperf, hsimple⟩
@@ -395,10 +396,10 @@ theorem InH0_comm {g f : Matrix (Fin 7) (Fin 7) K} (hg : InH0 g) (hf1 : f * Dg K
   exact hvec _
 
 theorem H0_isQuasisimple : CFSG.Open.IsQuasisimple (H0 (K := K)) :=
-  CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv blkEquiv isQuasisimple_SL3
+  GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv blkEquiv isQuasisimple_SL3
 
 theorem H0_three_dvd : 3 ∣ Nat.card (↥(H0 (K := K)) ⧸ Subgroup.center ↥(H0 (K := K))) := by
-  rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv blkEquiv]
+  rw [← card_quot_center_congr blkEquiv]
   exact three_dvd_quot_SL3
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KA7

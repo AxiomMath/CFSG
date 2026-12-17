@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUM4L
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUBGL
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,7 +64,7 @@ theorem pairToral_psl_of_diag {H : Type} [Group H] (ψ : SL(4, GaloisField p e) 
     rw [this, map_mul, map_mul, map_inv]
   let P : Subgroup (GL (Fin 4) (GaloisField p e)) := Subgroup.closure ({X₀, Y₀} : Set _)
   have hP : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := by
-    refine ChainFrame.commutes_closure ?_
+    refine GH74.GLS.Stage2.Signalizer.Odd87.closure_comm ?_
     intro a ha b hb
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
     · rfl

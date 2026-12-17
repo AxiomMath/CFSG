@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecE9U
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -104,19 +106,19 @@ theorem card_commV_sup_of_piece {L : Subgroup (MulAut V)} {W W' C : Subgroup V}
   · exfalso
     obtain ⟨n, K, _, _, hK, π, hπ⟩ := h2
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hK] at h1
-    exact LRed5.sl2_ne (FFL.one_le_of_card hK) (Or.inl hc) h1.symm
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK] at h1
+    exact LRed5.sl2_ne (one_le_of_card_field hK) (Or.inl hc) h1.symm
   · exfalso
     obtain ⟨π, hπ⟩ := h5
-    have h1 := FFL.card_eq_of_realizesVia (G64.symDn_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (G64.symDn_faithful (by norm_num)) hπ
     change Nat.card ↥L = Nat.card (Equiv.Perm (Fin 5)) at h1
-    rw [LRed4.card_perm_fin] at h1
+    rw [card_perm_fin] at h1
     norm_num [Nat.factorial] at h1
     omega
   · left
     have h1 := card_eq_of_nat_realizes1527d hπ
     rw [card_statedSL_three1527d, hK] at h1
-    rcases LRed5.sl3_cases (FFL.one_le_of_card hK) with hm | hm
+    rcases LRed5.sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       rw [← hWeq]
       have h := G64.RealizesVia.card_eq hπ
@@ -127,7 +129,7 @@ theorem card_commV_sup_of_piece {L : Subgroup (MulAut V)} {W W' C : Subgroup V}
     obtain ⟨Ic, π, hZI, hind, hsup, hreal⟩ := hDS
     have h1 := card_eq_of_nat_realizes1527d (hreal 0)
     rw [card_statedSL_three1527d, hK] at h1
-    rcases LRed5.sl3_cases (FFL.one_le_of_card hK) with hm | hm
+    rcases LRed5.sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       exact ⟨hWeq, FFC.DirectSumOfCopies.zmod (K := K) (by rw [hK]; norm_num)
         ⟨Ic, π, hZI, hind, hsup, hreal⟩⟩

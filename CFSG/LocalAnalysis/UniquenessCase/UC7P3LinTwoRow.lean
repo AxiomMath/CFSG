@@ -5,6 +5,7 @@ import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.HardMathSupport.Solomon.Coordinator.I18_10Basic
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_isoLie_A1_of_gls3ConclusionPlus {X : Type} [Group X] [Finite X]
     have hEq : E = P := Subgroup.eq_of_le_of_card_ge hEP (by omega)
     exact congrArg Subtype.val (hE.1.is_comm.comm ⟨a, hEq ▸ ha⟩ ⟨b, hEq ▸ hb⟩)
   have hPK : ¬ 3 ∣ K.index → P ≤ K :=
-    CFSG.HardMathSupport.Solomon.Coordinator.i1810_le_of_not_dvd_index hP
+    i1810_le_of_not_dvd_index hP
   obtain ⟨-, -, h⟩ := h
   rcases h with ⟨q, hq3, hI, hidx, -, -, hEl, hcard⟩ | ⟨q, hq3, hI, hidx, -, -, hnab, hcard, -⟩ |
       ⟨m, hI, -⟩ | ⟨-, -, -, -, -, -, hP27, hnab⟩ | ⟨-, hidx, -, h9, -⟩ |

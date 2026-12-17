@@ -2,6 +2,11 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitE16
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,17 +14,10 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open MulAction
 
-theorem lit_card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem lit_isSimpleGroup_alt6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
 theorem lit_orbit_ne_five {S : Type*} [Finite S] [MulAction (alternatingGroup (Fin 6)) S]
     (s : S) : (orbit (alternatingGroup (Fin 6)) s).ncard ≠ 5 := by
   intro h5
-  have := lit_isSimpleGroup_alt6
+  have := isSimpleGroup_alt6
   set H := stabilizer (alternatingGroup (Fin 6)) s with hH
   have hidx : H.index = 5 := by rw [hH, index_stabilizer, h5]
   have : H.FiniteIndex := ⟨by omega⟩
@@ -28,7 +26,7 @@ theorem lit_orbit_ne_five {S : Type*} [Finite S] [MulAction (alternatingGroup (F
       ← Nat.card_perm]
     exact Subgroup.card_subgroup_dvd_card _
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with hb | ht
-  · rw [hb, Subgroup.index_bot, lit_card_alt6, hidx] at hdvd
+  · rw [hb, Subgroup.index_bot, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hidx] at hdvd
     have := Nat.le_of_dvd (Nat.factorial_pos 5) hdvd
     simp [Nat.factorial] at this
   · have : H = ⊤ := top_le_iff.mp (ht ▸ H.normalCore_le)
@@ -152,7 +150,7 @@ theorem lit_free_mulAut {V : Type*} [Group V] [Finite V] (hV : Nat.card V = 16) 
     exact h.symm
   have hdvd : Nat.card F ∣ 16 := hV ▸ Subgroup.card_subgroup_dvd_card F
   have hF1 : Nat.card F = 1 := by
-    rcases lit_one_or_sixteen hdvd (hcard.trans (by decide)) with h | h
+    rcases eq_one_or_sixteen hdvd (hcard.trans (by decide)) with h | h
     · exact h
     · exfalso
       apply hnt
@@ -171,7 +169,7 @@ theorem lit_alt6_transitive_group {P V : Type*} [Group P] [Group V] [Finite V]
     ∀ v w : V, v ≠ 1 → w ≠ 1 → ∃ g : P, ρ g v = w := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨k, hk⟩ := exists_prime_orderOf_dvd_card' (G := alternatingGroup (Fin 6)) 5
-    (by rw [lit_card_alt6]; norm_num)
+    (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
   obtain ⟨n, rfl⟩ := hψ k
   have hn5 : ρ n ^ 5 = 1 := by
     rw [← map_pow]
@@ -199,7 +197,7 @@ theorem lit_alt6_transitive_group {P V : Type*} [Group P] [Group V] [Finite V]
         simp
       map_mul' := fun g h => by
         ext v
-        simp [lit_toPerm_apply] }
+        simp only [map_mul, Equiv.Perm.mul_apply, Equiv.Perm.subtypePerm_apply] }
   intro v w hv hw
   obtain ⟨g, hg⟩ := lit_alt6_transitive hS ρ'' ψ hψ
     (fun g hg => by

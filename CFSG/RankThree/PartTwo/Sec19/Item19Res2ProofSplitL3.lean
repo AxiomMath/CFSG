@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -132,7 +133,7 @@ theorem ks1919SplitAut_psl {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 1 ≤
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨y, rfl⟩ := hFinn hx
       change Γ (MulAut.conj y) ∈ linearAutGroup 3 K
-      rw [hΓ, KFacts.congr_mulAutConj]
+      rw [hΓ, congr_mulAutConj]
       exact KFacts.innAut_le_linearAutGroup 3 K ⟨Ψ y, rfl⟩
     have hF₁E' : F₁ ≤ E' := le_inf (Subgroup.map_mono hFE) hF₁lin
     have hαE' : α ∈ E' := ⟨⟨c, hcE, rfl⟩, hlin⟩

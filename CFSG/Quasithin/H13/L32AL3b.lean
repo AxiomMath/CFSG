@@ -22,27 +22,6 @@ theorem mem_map_subgroupOf_iff {A : Subgroup G} {x : M} :
   · rintro ⟨a, ha, rfl⟩
     exact ⟨a, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
 
-theorem map_subgroupOf_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    (A.subgroupOf H).map ψ ≤
-      Subgroup.normalizer (((B.subgroupOf H).map ψ : Subgroup M) : Set M) := by
-  rintro _ ⟨a, ha, rfl⟩
-  have haN := hAB (Subgroup.mem_subgroupOf.mp ha)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    refine ⟨a * b * a⁻¹, Subgroup.mem_subgroupOf.mpr ?_, by rw [map_mul, map_mul, map_inv]⟩
-    have := (Subgroup.mem_normalizer_iff.mp haN (b : G)).mp (Subgroup.mem_subgroupOf.mp hb)
-    simpa using this
-  · rintro ⟨b, hb, hbx⟩
-    refine ⟨a⁻¹ * b * a, Subgroup.mem_subgroupOf.mpr ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ haN) (b : G)).mp
-        (Subgroup.mem_subgroupOf.mp hb)
-      simpa using this
-    · rw [map_mul, map_mul, map_inv, hbx]
-      group
-
 theorem exists_pow_of_mem_map {A : Subgroup G} (hA : IsPGroup 2 A) {x : M}
     (hx : x ∈ (A.subgroupOf H).map ψ) : ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
   obtain ⟨a, ha, rfl⟩ := hx

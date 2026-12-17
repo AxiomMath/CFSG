@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec6Lin1
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec6Lin2
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6Split
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckSL44
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 

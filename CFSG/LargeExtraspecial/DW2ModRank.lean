@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S12Good
 public import CFSG.LargeExtraspecial.DW2ModBasic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -16,10 +17,6 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 @[expose] noncomputable def secRank (g : V ≃ₗ[ZMod 2] V) (A B : Submodule (ZMod 2) V) : ℕ :=
   finrank (ZMod 2) ↥(B.map ((g : V →ₗ[ZMod 2] V) - 1) ⊔ A) - finrank (ZMod 2) A
-
-theorem sub_one_apply (g : V ≃ₗ[ZMod 2] V) (v : V) :
-    ((g : V →ₗ[ZMod 2] V) - 1) v = g v - v := by
-  simp
 
 variable [FiniteDimensional (ZMod 2) V]
 
@@ -36,7 +33,7 @@ theorem secRank_eq_zero_iff {g : V ≃ₗ[ZMod 2] V} {A B : Submodule (ZMod 2) V
     have heq : B.map ((g : V →ₗ[ZMod 2] V) - 1) ⊔ A = A :=
       (Submodule.eq_of_le_of_finrank_le le_sup_right h).symm
     rw [← sub_one_apply, ← heq]
-    exact mem_sup_left (mem_map_of_mem hb)
+    exact Submodule.mem_sup_left (mem_map_of_mem hb)
   · intro h
     refine Submodule.finrank_mono (sup_le ?_ le_rfl)
     rintro _ ⟨b, hb, rfl⟩

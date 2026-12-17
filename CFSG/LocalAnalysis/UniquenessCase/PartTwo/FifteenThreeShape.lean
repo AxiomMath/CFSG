@@ -54,68 +54,6 @@ private theorem s15_Three_wStarConj_eq (h : Hyp151 D V₀ V L) :
   · rintro ⟨e, he, rfl⟩
     exact s15_Infra_map_wStar_mem_wStarConj h.hyp125 hV he
 
-private theorem s15_Three_commSub_star (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
-    (hL : barSub V₀ V h.isElemAbelian L ≠ ⊥)
-    {B : Subgroup (MulAut ↥(wStar D.M V₀ V h.isElemAbelian L))} (hBA : B ≤ s15AW h) :
-    commSub ⊤ (barSub (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian (s15K0 h B)) =
-      (commSub ⊤ B).map (wStar D.M V₀ V h.isElemAbelian L).subtype := by
-  have hV := h.isElemAbelian
-  obtain ⟨hind, htop⟩ := fifteen_two_directSum D h1217 h hV hL
-  rw [s15_Three_wStarConj_eq h] at hind htop
-  have hKM : barSub (v1Sub D.M V₀ V hV L) V hV (s15K0 h B) ≤
-      Mbar D.M (v1Sub D.M V₀ V hV L) V hV :=
-    barSub_mono _ V hV ((s15_Three_K0_le h B).trans h.le)
-  have hKL : barSub (v1Sub D.M V₀ V hV L) V hV (s15K0 h B) ≤ lStar D.M V₀ V hV L :=
-    barSub_mono _ V hV (s15_Three_K0_le h B)
-  have hstab : barSub (v1Sub D.M V₀ V hV L) V hV (s15K0 h B) ≤
-      stabSub (wStar D.M V₀ V hV L) := by
-    intro k hk
-    obtain ⟨g, hgK, rfl⟩ := (mem_barSub _ _ _ _ _).1 hk
-    obtain ⟨hgn, -, -⟩ := (s15_Three_mem_K0 h B).1 hgK
-    exact s15PsiStar_mem_stabSub h ⟨(g : G), hgn⟩
-  have hAut : autSub (barSub (v1Sub D.M V₀ V hV L) V hV (s15K0 h B)) (wStar D.M V₀ V hV L) =
-      B := by
-    ext φ
-    rw [mem_autSub]
-    constructor
-    · rintro ⟨s, hsK, rfl⟩
-      obtain ⟨g, hgK, hgs⟩ := (mem_barSub _ _ _ _ _).1 hsK
-      obtain ⟨hgn, -, hgB⟩ := (s15_Three_mem_K0 h B).1 hgK
-      have hres : resHom (wStar D.M V₀ V hV L) s = s15Phi h ⟨(g : G), hgn⟩ := by
-        change resHom _ s = resHom _ ((s15PsiStar h).codRestrict _ (s15PsiStar_mem_stabSub h)
-          ⟨(g : G), hgn⟩)
-        congr 1
-        exact Subtype.ext hgs.symm
-      rw [hres]
-      exact hgB
-    · intro hφ
-      have hφA : φ ∈ s15AW h := hBA hφ
-      rw [s15_Three_AW_eq] at hφA
-      obtain ⟨l, hlL, rfl⟩ := Subgroup.mem_map.1 hφA
-      have hlK : (l : G) ∈ s15K0 h B := (s15_Three_mem_K0 h B).2 ⟨l.2, hlL, hφ⟩
-      exact ⟨⟨s15PsiStar h l, s15PsiStar_mem_stabSub h l⟩,
-        actTil_mem_barSub _ V hV hlK
-          (s15_Three_M_le_stabTil_star h (s15_Three_nBar_le_M h l.2)), rfl⟩
-  have hWmem : wStar D.M V₀ V hV L ∈
-      {Z | ∃ e ∈ Mbar D.M (v1Sub D.M V₀ V hV L) V hV,
-        Z = (wStar D.M V₀ V hV L).map e.toMonoidHom} :=
-    ⟨1, (Mbar D.M (v1Sub D.M V₀ V hV L) V hV).one_mem, by ext x; simp [Subgroup.mem_map]⟩
-  calc commSub ⊤ (barSub (v1Sub D.M V₀ V hV L) V hV (s15K0 h B))
-      = (commSub ⊤ (autSub (barSub (v1Sub D.M V₀ V hV L) V hV (s15K0 h B))
-          (wStar D.M V₀ V hV L))).map (wStar D.M V₀ V hV L).subtype :=
-        commSub_top_eq_map_autSub hind htop hWmem hstab
-          (by
-            rintro k hk _ ⟨e, he, rfl⟩
-            refine ⟨k * e, (Mbar D.M (v1Sub D.M V₀ V hV L) V hV).mul_mem (hKM hk) he, ?_⟩
-            rw [Subgroup.map_map]
-            rfl)
-          (by
-            intro k hk v
-            have h1 : k v * v⁻¹ ∈ commSub ⊤ (lStar D.M V₀ V hV L) :=
-              Subgroup.subset_closure ⟨k, hKL hk, v, Subgroup.mem_top v, rfl⟩
-            rwa [s15_Three_commSub_top_lStar h hV] at h1)
-    _ = (commSub ⊤ B).map (wStar D.M V₀ V hV L).subtype := by rw [hAut]
-
 private theorem s15_Three_family_eq (h : Hyp151 D V₀ V L) (K₀ : Subgroup G) :
     {Z : Subgroup (vStar D.M V₀ V h.isElemAbelian L) | ∃ m ∈ D.M,
       Z = commSub (⊤ : Subgroup (vStar D.M V₀ V h.isElemAbelian L))
@@ -165,7 +103,7 @@ private theorem s15_Three_indep_transfer (h1217 : R1217 D) (h : Hyp151 D V₀ V 
       Z = commSub (⊤ : Subgroup (vStar D.M V₀ V h.isElemAbelian L))
         (barSub (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian
           (conjSubgroup (s15K0 h B) m))} := by
-  rw [s15_Three_family_eq h, s15_Three_commSub_star h1217 h hL hBA]
+  rw [s15_Three_family_eq h, s15_Three_commSub_K0_star h1217 h hL hBA]
   rw [s15_Three_family_eq_W h B] at hind
   refine sSupIndep_orbit_of_autSub _ _ _ ?_ hind
   rw [← s15_Three_wStarConj_eq h]
@@ -181,7 +119,7 @@ private theorem s15_Three_sup_transfer (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
       Z = commSub (⊤ : Subgroup (vStar D.M V₀ V h.isElemAbelian L))
         (barSub (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian
           (conjSubgroup (s15K0 h B) m))} = ⊤ := by
-  rw [s15_Three_family_eq h, s15_Three_commSub_star h1217 h hL hBA]
+  rw [s15_Three_family_eq h, s15_Three_commSub_K0_star h1217 h hL hBA]
   rw [s15_Three_family_eq_W h B] at hsup
   refine sSup_orbit_of_autSub _ _ _ ?_ hsup
   rw [← s15_Three_wStarConj_eq h]

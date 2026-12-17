@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartFour.SpPlaneSL2
 import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfSpElt
 import CFSG.RankThree.GF2n.Stroth80.Sec83SpA2
 import CFSG.OddTranspositions.PartFour.Fourteen.TableSp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -99,7 +100,7 @@ private theorem rootGroupSp_mul_mem_insert_one [CharP F 2]
       spTransvection a ((μ * μ + ν * ν) * c) := by
     rw [CFSG.RankThree.PartOne.CTP.spTransvection_smul,
       CFSG.RankThree.PartOne.CTP.spTransvection_smul,
-      CFSG.LocalAnalysis.WeakClosure81.spConf_transvection_mul]
+      SpSeitz.spTransvection_mul_same]
     congr 1
     ring
   have hsq : (μ + ν) * (μ + ν) = μ * μ + ν * ν := by
@@ -180,7 +181,7 @@ private theorem rootGroupSp_two_le_ncard [Finite F] [CharP F 2]
   let S : Set ↥(StatedSp k F) := {x | ∃ b, b ≠ 0 ∧ x = spTransvection b c}
   have hV : Vmem S (spTransvection a c) =
       {x | ∃ μ : F, μ ≠ 0 ∧ x = spTransvection (μ • a) c} := rootGroupSp_Vmem_eq ha hc
-  obtain ⟨l, hl0, hl1⟩ := Fourteen.exists_ne_zero_ne_one hcard
+  obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_ne_one' hcard
   have hlt : spTransvection a c ∈ Vmem S (spTransvection a c) := mem_Vmem_self ⟨a, ha, rfl⟩
   have hlu : spTransvection (l • a) c ∈ Vmem S (spTransvection a c) := by
     rw [hV]
@@ -211,23 +212,23 @@ private theorem rootGroupSp_four {c : F} (hc : c ≠ 0) (hk : 2 ≤ k) :
   let e₁ : Fin k ⊕ Fin k → F := Pi.single (Sum.inl i₁) 1
   let f₁ : Fin k ⊕ Fin k → F := Pi.single (Sum.inr i₁) 1
   have ht : ¬ Commute (spTransvection e₀ c) (spTransvection f₀ c) := by
-    rw [commute_spTransvection_iff hc hc, spForm_single_inl_left]
+    rw [commute_spTransvection_iff hc hc, SignalizerFunctorTheorem.NonLocal.spForm_single_inl]
     simp [f₀]
   have hw : ¬ Commute (spTransvection e₁ c) (spTransvection f₁ c) := by
-    rw [commute_spTransvection_iff hc hc, spForm_single_inl_left]
+    rw [commute_spTransvection_iff hc hc, SignalizerFunctorTheorem.NonLocal.spForm_single_inl]
     simp [f₁]
   exact ⟨spTransvection e₀ c, ⟨e₀, Pi.single_ne_zero_iff.2 one_ne_zero, rfl⟩,
     spTransvection f₀ c, ⟨f₀, Pi.single_ne_zero_iff.2 one_ne_zero, rfl⟩,
     spTransvection e₁ c, ⟨e₁, Pi.single_ne_zero_iff.2 one_ne_zero, rfl⟩,
     spTransvection f₁ c, ⟨f₁, Pi.single_ne_zero_iff.2 one_ne_zero, rfl⟩,
     ht, hw,
-    (commute_spTransvection_iff hc hc).mpr (spForm_single_inl_inl i₁ i₀),
+    (commute_spTransvection_iff hc hc).mpr (LieType.SeitzGeneration.RootPair.spForm_ll i₁ i₀),
     (commute_spTransvection_iff hc hc).mpr (by
-      rw [spForm_single_inl_left]
+      rw [SignalizerFunctorTheorem.NonLocal.spForm_single_inl]
       simp [f₀, hi.symm]),
-    (commute_spTransvection_iff hc hc).mpr (by rw [spForm_single_inr_inl, ite_eq_right hi.symm]),
+    (commute_spTransvection_iff hc hc).mpr (by rw [LieType.SeitzGeneration.RootPair.spForm_rl, ite_eq_right hi.symm]),
     (commute_spTransvection_iff hc hc).mpr (by
-      rw [spForm_single_inr_left]
+      rw [SignalizerFunctorTheorem.NonLocal.spForm_single_inr]
       simp [f₀])⟩
 
 private theorem rootGroupSp_subgroup_of_image_class {X : Type} [Group X] {k : ℕ} {F : Type}

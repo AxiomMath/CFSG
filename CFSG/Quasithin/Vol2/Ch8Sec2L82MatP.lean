@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HLUBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,7 +32,7 @@ theorem pCore_le_ker_of_simple_mat {G S : Type*} [Group G] [Group S] [Finite G] 
 theorem pCoreOf_le_centSub {V : Type} [CommGroup V] [Finite V] {P : Subgroup (MulAut V)}
     {U : Subgroup V} (hP : P ≤ stabSub U) [IsSimpleGroup ↥(autSub P U)]
     (hnc : ∃ a b : ↥(autSub P U), a * b ≠ b * a) : pCoreOf 2 P ≤ centSub U := by
-  have : Finite (MulAut V) := finite_mulAut_z (V := V)
+  have : Finite (MulAut V) := finite_mulAut_z (W := V)
   rintro _ ⟨y, hy, rfl⟩
   have hker : y ∈ (resP hP).ker := pCore_le_ker_of_simple_mat (resP hP) (resP_surjective hP) hnc hy
   intro u hu
@@ -59,7 +60,7 @@ theorem pCoreOf_le_of_index_three {V : Type} [CommGroup V] [Finite V] {P K : Sub
     (hnc : ∃ a b : ↥(autSub P U), a * b ≠ b * a) (hKP : K ≤ P)
     (hKn : P ≤ Subgroup.normalizer (K : Set (MulAut V))) (hKC : K ≤ centSub U)
     (hCK : Nat.card ↥(P ⊓ centSub U) = 3 * Nat.card ↥K) : pCoreOf 2 P ≤ K := by
-  have : Finite (MulAut V) := finite_mulAut_z (V := V)
+  have : Finite (MulAut V) := finite_mulAut_z (W := V)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro x hx
   have hxC : x ∈ centSub U := pCoreOf_le_centSub hP hnc hx

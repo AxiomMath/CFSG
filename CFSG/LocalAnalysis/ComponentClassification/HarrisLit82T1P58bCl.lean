@@ -5,16 +5,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBTypeInputs
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Generic.Shapes
@@ -33,7 +30,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorInner
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocle
@@ -54,7 +50,6 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
@@ -65,9 +60,23 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -93,10 +102,6 @@ theorem autFixed_conj {G : Type*} [Group G] (x : G) :
   · intro h
     calc x * g * x⁻¹ = g * x * x⁻¹ := by rw [h]
       _ = g := by group
-
-theorem admissible_of_lieModel {G : Type} [Group G] {τ : StatedLieTag} {n p f : ℕ}
-    (h : LieModel G τ n p f) : StatedLieAdmissible τ n p f :=
-  CFSG.Blueprint.LieModel.admissible h
 
 theorem false_of_cover_center_pow (hX : IsQuasisimple X) (h2 : IsPGroup 2 (center X)) {c : X}
     (hcZ : c ∈ center X) (hc2 : orderOf c = 2) {G : Type} [Group G] [Finite G]
@@ -142,7 +147,7 @@ theorem noConfig_classicalS (hcl : Burgoyne.BurgoynePropBClassicalS) {τ : State
     rcases Nat.eq_zero_or_pos k with rfl | h
     · simp at h5
     · exact h
-  have hZS := center_quotient_eq_bot hX
+  have hZS := EvenSporadicStandard.Induction.fi24out_center_bot hX
   obtain ⟨hxx, hx1, hRv, hRc, N, hN, hNodd, ⟨eN⟩⟩ := exists_psl2_component hX
     (QuotientGroup.mk' (center X)) (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _)
     hp2 hcfg
@@ -171,7 +176,7 @@ theorem noConfig_classicalS (hcl : Burgoyne.BurgoynePropBClassicalS) {τ : State
 theorem noConfig_PSL_odd {n : ℕ} (hodd : Odd n) : Harris82Lemma58bNoConfig .PSL n := by
   intro X _ _ hX hO p f hp hp2 hm k c t Q hcfg
   obtain ⟨hc2, hcZ, -⟩ := hcfg
-  obtain ⟨-, -, hn2, -⟩ := admissible_of_lieModel hm
+  obtain ⟨-, -, hn2, -⟩ := LieModel.admissible hm
   obtain ⟨F, _, _, hFc, ⟨θ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hm
   have : Fintype F := Fintype.ofFinite F
   have : Fact p.Prime := ⟨hp⟩
@@ -220,7 +225,7 @@ theorem noConfig_PSU_odd {n : ℕ} (hodd : Odd n) : Harris82Lemma58bNoConfig .PS
   intro z hz
   rw [hZG, mem_subgroupOf] at hz
   obtain ⟨r, hr⟩ := hz
-  have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.2
   have hzr : ((z : GL (Fin n) K₀) : Matrix (Fin n) (Fin n) K₀) =
       Matrix.scalar (Fin n) (r : K₀) := by
     have h' := congrArg Units.val hr
@@ -237,7 +242,7 @@ theorem noConfig_PSL_two : Harris82Lemma58bNoConfig .PSL 2 := by
   intro X _ _ hX hO p f hp hp2 hm k c t Q hcfg
   obtain ⟨hc2, hcZ, ht2, htZ, -⟩ := hcfg
   have : Group.IsPerfect X := hX.1
-  obtain ⟨-, hf, -, -, h23⟩ := admissible_of_lieModel hm
+  obtain ⟨-, hf, -, -, h23⟩ := LieModel.admissible hm
   obtain ⟨F, _, _, hFc, ⟨θ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hm
   have : Fintype F := Fintype.ofFinite F
   have : Fact p.Prime := ⟨hp⟩
@@ -279,7 +284,7 @@ theorem noConfig_PSL_two : Harris82Lemma58bNoConfig .PSL 2 := by
   have hβZ := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hG hnt
   have hpm : ∀ z ∈ β.ker, z = 1 ∨ z = -1 := fun z hz =>
     Burgoyne.C.eq_one_or_eq_neg_one hF2 z (by
-      rw [← pow_two]; exact Burgoyne.C.sq_eq_one_of_mem_center_SL (hβZ hz))
+      rw [← pow_two]; exact sq_eq_one_of_mem_center_SL (hβZ hz))
   have hc : c ∈ β.ker.map α := by rw [← hker, hη]; exact hcZ
   obtain ⟨z, hz, hzc⟩ := hc
   have hc1 : c ≠ 1 := by

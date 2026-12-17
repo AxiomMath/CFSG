@@ -43,7 +43,7 @@ theorem typeII_smul [Finite K] (hK : Nat.card K = 3) (β : MulAut (D4P K))
   obtain ⟨h3, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   set φ := toLinEquiv _ K g.val with hφ
   have hφO : φ ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) :=
-    toLinEquiv_mem_orthogonalGroup g
+    AGLEmbedding.TrialityTwo.toLinEquiv_mem_orthogonalGroup g
   have hQ := nondegenerate_polarBilin_quadPlus 4 K
   obtain ⟨m, hm, ⟨ab⟩⟩ := exists_adaptedBasis hK hQ hφO hg2
   rw [finrank_d4] at hm

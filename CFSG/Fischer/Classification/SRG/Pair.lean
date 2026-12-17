@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Basic.Transitivity
 public import CFSG.Fischer.Classification.SRG.Conference
 public import CFSG.Fischer.Classification.Skeleton
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QIxNine
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,24 +39,6 @@ variable [Finite G] {S : Setting G}
 namespace IxSetup
 
 variable (T : IxSetup S)
-
-theorem conj_mul_self_of {H : Type*} [Group H] (x y : H) (hy : y * y = 1) :
-    (x * y * x⁻¹) * (x * y * x⁻¹) = 1 := by
-  rw [show x * y * x⁻¹ * (x * y * x⁻¹) = x * (y * y) * x⁻¹ by group, hy, mul_one,
-    mul_inv_cancel]
-
-theorem conj_comm_of {H : Type*} [Group H] (x y y' : H) (h : y * y' = y' * y) :
-    (x * y * x⁻¹) * (x * y' * x⁻¹) = (x * y' * x⁻¹) * (x * y * x⁻¹) := by
-  calc (x * y * x⁻¹) * (x * y' * x⁻¹) = x * (y * y') * x⁻¹ := by group
-    _ = x * (y' * y) * x⁻¹ := by rw [h]
-    _ = (x * y' * x⁻¹) * (x * y * x⁻¹) := by group
-
-theorem mul_mul_self_of_comm {H : Type*} [Group H] {a b : H} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) : (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
 
 include T in
 theorem conj_eq_of_bar {e x : S.O} (he : e ∈ S.Mbar) (hx : x ∈ S.Mbar) (hee : e * e = 1)
@@ -103,8 +87,8 @@ theorem conj_eq_of_bar {e x : S.O} (he : e ∈ S.Mbar) (hx : x ∈ S.Mbar) (hee 
     have hinv₃ : e₃ * T.ζ * e₃⁻¹ = T.ζ⁻¹ := he₃ ▸ hconjinv e₂ hinv₂
     have hf₁ := T.comm_of_inv_of_inv hinv₁ hinv₂
     have hf₂ := T.comm_of_inv_of_inv hinv₂ hinv₃
-    have hf₁f₁ := mul_mul_self_of_comm hee he₂e₂ hc
-    have hf₂f₂ := mul_mul_self_of_comm he₂e₂ he₃e₃ hc₂₃
+    have hf₁f₁ := mul_mul_self_eq_one hee he₂e₂ hc
+    have hf₂f₂ := mul_mul_self_eq_one he₂e₂ he₃e₃ hc₂₃
     have hff : (e * e₂) * (e₂ * e₃) = (e₂ * e₃) * (e * e₂) := by
       calc (e * e₂) * (e₂ * e₃) = e * (e₂ * e₂) * e₃ := by group
         _ = e * e₃ := by rw [he₂e₂, mul_one]
@@ -201,7 +185,7 @@ theorem mem_QG_inf_or_Qa_of_mem {f b : G} (hfQ : f ∈ S.QG) (hft : f * T.t = T.
   set H : Subgroup G := S.QG ⊓ centralizer ({T.t} : Set G) with hH
   set K : Subgroup G := S.Qa T.g ⊓ S.M with hK
   have hHp : IsPGroup 2 H := S.isPGroup_QG.to_le inf_le_left
-  have hKp : IsPGroup 2 K := (Setting.AS35T.isPGroup_Qa S T.g).to_le inf_le_left
+  have hKp : IsPGroup 2 K := (AschTI.isPGroup_Qa S T.g).to_le inf_le_left
   have hKt : ∀ k ∈ K, k * T.t = T.t * k := fun k hk =>
     Setting.AS35T.commute_of_mem_Qa S (mem_inf.mp hk).1
   have hKN : K ≤ normalizer (H : Set G) := by
@@ -248,7 +232,7 @@ theorem mem_QG_inf_or_Qa_of_mem {f b : G} (hfQ : f ∈ S.QG) (hft : f * T.t = T.
         _ = S.z * (b * f⁻¹ * b⁻¹) := by rw [hbt]
   have hmem : f * b * f⁻¹ * b⁻¹ ∈ (H ⊔ K : Subgroup G) := by
     rw [show f * b * f⁻¹ * b⁻¹ = f * (b * f⁻¹ * b⁻¹) by group]
-    exact mul_mem (mem_sup_left hfH) (mem_sup_right hbf)
+    exact mul_mem (Subgroup.mem_sup_left hfH) (Subgroup.mem_sup_right hbf)
   obtain ⟨k, hk⟩ := hR ⟨_, hmem⟩
   exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
@@ -325,7 +309,7 @@ theorem propP_zt (hS : S.SixHyp) : PropP (S.z * T.t) := by
       _ = S.z⁻¹ * (f * (S.z * T.t)) := by group
       _ = S.z⁻¹ * (S.z * T.t * f) := by rw [hzt]
       _ = T.t * f := by group
-  have hff : (e * e₂) * (e * e₂) = 1 := mul_mul_self_of_comm hee he₂e₂ hc
+  have hff : (e * e₂) * (e * e₂) = 1 := mul_mul_self_eq_one hee he₂e₂ hc
   have hfx : (e * e₂) * (x * (e * e₂) * x⁻¹) = (x * (e * e₂) * x⁻¹) * (e * e₂) := by
     rw [show x * (e * e₂) * x⁻¹ = (x * e * x⁻¹) * (x * e₂ * x⁻¹) by group, ← he₂, ← he₃]
     calc e * e₂ * (e₂ * e₃) = e * e₃ := by rw [mul_assoc e, ← mul_assoc e₂, he₂e₂, one_mul]

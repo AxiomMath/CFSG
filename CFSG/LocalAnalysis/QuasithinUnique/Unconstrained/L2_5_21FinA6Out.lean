@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,22 +39,6 @@ end Index
 
 section Group10
 
-theorem le_normalizer_map_subtype {X : Type*} [Group X] (E : Subgroup X) (K' : Subgroup E)
-    [K'.Normal] : E ≤ Subgroup.normalizer ((K'.map E.subtype : Subgroup X) : Set X) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, (inferInstance : K'.Normal).conj_mem k hk ⟨h, hh⟩, rfl⟩
-  · rintro ⟨k, hk, hkg⟩
-    refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩, ?_, ?_⟩
-    · have := (inferInstance : K'.Normal).conj_mem k hk ⟨h, hh⟩⁻¹
-      simpa using this
-    · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
-      rw [hkg]
-      group
-
 theorem oddNormalFix_of_card_ten {X : Type*} [Group X] [Finite X] {α : MulAut X}
     (h : Nat.card ↥(fixSub α) = 10) : OddNormalFix α := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -81,7 +66,7 @@ theorem oddNormalFix_of_card_ten {X : Type*} [Group X] [Finite X] {α : MulAut X
   have hsub : Subsingleton (Sylow 5 ↥E) := (Nat.card_eq_one_iff_unique.mp hn).1
   have hnormal : (S5 : Subgroup ↥E).Normal := Sylow.normal_of_subsingleton S5
   refine ⟨(S5 : Subgroup ↥E).map E.subtype, ?_, ?_, Subgroup.map_subtype_le _,
-    le_normalizer_map_subtype E _⟩
+    le_normalizer_map_subtype' E _⟩
   · intro hbot
     have h1 : Nat.card ↥((S5 : Subgroup ↥E).map E.subtype) = 1 := by
       rw [hbot]; simp

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofSmall
 import CFSG.RankThree.PartTwo.KFacts.K412Conjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec21
 open CFSG Equiv
 
 namespace Item211Res3Proof
-
-theorem not_three_dvd_card_of_isPGroup_two {M : Type*} [Group M] [Finite M] {T : Subgroup M}
-    (hT : IsPGroup 2 T) : ¬ 3 ∣ Nat.card T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hT
-  rw [hk]
-  intro h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h)
-  omega
 
 theorem map_conj_le_normalizer {M : Type*} [Group M] {T D : Subgroup M} (g : M)
     (hDT : D ≤ Subgroup.normalizer (T : Set M)) :
@@ -47,9 +39,9 @@ theorem ks211TwoLocalS7 : KS211TwoLocalS7 := by
   intro T D hT _ hD9 hDT
   obtain ⟨g, hg⟩ := KFacts.K412.exists_conj_eq_eNine hD9
   set T' := T.map (MulAut.conj g).toMonoidHom with hT'
-  have hcard : Nat.card T' = Nat.card T := KFacts.K412.card_map_conj T g
+  have hcard : Nat.card T' = Nat.card T := card_map_conj T g
   have hT'2 : IsPGroup 2 T' := hT.map _
-  have h3 : ¬ 3 ∣ Nat.card T' := not_three_dvd_card_of_isPGroup_two hT'2
+  have h3 : ¬ 3 ∣ Nat.card T' := not_three_dvd_of_isPGroup_two hT'2
   have hN : KFacts.KP2.eNine ≤ Subgroup.normalizer (T' : Set (Perm (Fin 7))) := by
     rw [← hg]
     exact map_conj_le_normalizer g hDT

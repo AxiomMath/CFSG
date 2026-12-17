@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Fifteen
 import CFSG.LargeExtraspecial.OrthoF2Pairs57
 import CFSG.LargeExtraspecial.S3bTenGeom
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -154,7 +155,7 @@ theorem isElemAbelian_commutator_zpowers_of_q_eq_zero (S : Setting z E F) {x : G
     have hy₂H : y₂ ∈ H z := Subgroup.zpowers_le.mpr hxH hy₂
     have h₁ := mem_commSpace_of_commutator_zpowers S hxH hx2 hq₁ hy₁H hy₁
     have h₂ := mem_commSpace_of_commutator_zpowers S hxH hx2 hq₂ hy₂H hy₂
-    have hp := CFSG.LargeExtraspecial.polar_eq_zero_of_forall_eq_zero
+    have hp := polar_eq_zero_of_mem
       (q := qS S) hq0 h₁ h₂
     exact (polar_q_eq_zero_iff S ⟨⁅q₁, y₁⁆, commutator_mem_Q_of_mem_H hy₁H hq₁⟩
       ⟨⁅q₂, y₂⁆, commutator_mem_Q_of_mem_H hy₂H hq₂⟩).mp hp

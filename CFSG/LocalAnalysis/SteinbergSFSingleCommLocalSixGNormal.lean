@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixGElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,14 +43,6 @@ theorem map_conj_le {E T : Subgroup G} {g : G} (hg : g ∈ normalizer (T : Set G
     E.map (MulAut.conj g).toMonoidHom ≤ T := by
   rintro _ ⟨x, hx, rfl⟩
   exact (mem_normalizer_iff.mp hg x).mp (hET hx)
-
-theorem card_map_conj (E : Subgroup G) (g : G) :
-    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
-  card_map_of_injective (MulAut.conj g).injective
-
-theorem conj_mem_map {E : Subgroup G} {g x : G} (hx : x ∈ E) :
-    g * x * g⁻¹ ∈ E.map (MulAut.conj g).toMonoidHom :=
-  ⟨x, hx, rfl⟩
 
 end General
 
@@ -145,7 +142,7 @@ theorem map_Bstar_eq (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
       𝐁⋆[i].map (MulAut.conj g).toMonoidHom = 𝐂⋆[i] :=
   (card_le_of_elem h i hne hbot hM2 (map_conj_le hgT (Bstar_le_T₃ h i hne hbot |>.trans
     inf_le_right)) (elem_map_conj hgK fun _ hx _ hy => elem_Bstar h i hne hbot hM2 hx hy)).2
-    ((card_map_conj _ g).trans (card_Bstar h i hne hbot))
+    ((card_map_mulAutConj _ g).trans (card_Bstar h i hne hbot))
 
 theorem map_Cstar_eq (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) (hM2 : ∀ x ∈ 𝐌₀[i], x * x ∈ 𝐔[i]) {g : G}
@@ -155,7 +152,7 @@ theorem map_Cstar_eq (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
   (card_le_of_elem h i hne hbot hM2 (map_conj_le hgT ((Cstar_le_Astar i).trans
     (Astar_le_T₂ h i hne hbot))) (elem_map_conj hgK fun _ hx _ hy =>
       elem_Cstar h i hne hbot hM2 hx hy)).2
-    ((card_map_conj _ g).trans (card_Cstar h i hne hbot))
+    ((card_map_mulAutConj _ g).trans (card_Cstar h i hne hbot))
 
 theorem Bstar_ne_Cstar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐁⋆[i] ≠ 𝐂⋆[i] := fun he =>
@@ -203,12 +200,12 @@ theorem map_Cstar_of_P₂ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
 theorem Tbar_le_normalizer_T₂ (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     𝐓̄[i] ≤ normalizer (𝐓₂[i.swap] : Set G) := fun _ hg =>
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_T₂ h i hne hbot (Tbar_le_Nhat h i hne hbot hg) hx
+  mem_normalizer_of_forall fun _ hx => conj_mem_T₂ h i hne hbot (Tbar_le_Nhat h i hne hbot hg) hx
 
 theorem Tbar_le_normalizer_T₃ (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     𝐓̄[i] ≤ normalizer (𝐓₃[i] : Set G) := fun _ hg =>
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_T₃ h i hne hbot (Tbar_le_Nhat h i hne hbot hg) hx
+  mem_normalizer_of_forall fun _ hx => conj_mem_T₃ h i hne hbot (Tbar_le_Nhat h i hne hbot hg) hx
 
 theorem Tbar_le_normalizer_K (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
@@ -227,7 +224,7 @@ theorem T₀_le_normalizer_T₂ (h : FCHyp L K n φ t) (i : Axis)
     𝐓₀[i.swap] ≤ normalizer (𝐓₂[i.swap] : Set G) := by
   obtain ⟨β, -, hβ⟩ := exists_snd_hom h i hne hbot
   intro g hg
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hxT := (mem_inf.mp hx).1
   have hgx : g * x * g⁻¹ ∈ 𝐓₀[i.swap] := mul_mem (mul_mem hg hxT) (inv_mem hg)
   refine mem_inf.mpr ⟨hgx, (mem_normalizer_R_iff h i hne hbot hgx).mpr ?_⟩
@@ -264,7 +261,7 @@ theorem T₀_le_normalizer_Bstar (h : FCHyp L K n φ t) (i : Axis)
 theorem H_inf_Cstar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐇 ⊓ 𝐂⋆[i] = 𝐋[i.swap] := by
   refine le_antisymm (fun x hx => ?_) (le_inf (fun _ hl => Ks_le_H h (L_le_Ks h _ hl))
-    (fun _ hl => (Cstar_eq h i hne hbot).ge (mem_sup_right (L_le_X h _ hl))))
+    (fun _ hl => (Cstar_eq h i hne hbot).ge (Subgroup.mem_sup_right (L_le_X h _ hl))))
   obtain ⟨hxH, hxC⟩ := mem_inf.mp hx
   obtain ⟨m, hm, y, hy, rfl⟩ := (mem_Cstar_iff h i hne hbot).mp hxC
   have hmR : m ∈ 𝐑[i.swap] := by
@@ -293,15 +290,15 @@ theorem mem_Nhat_of_normalizer_T₃ (h : FCHyp L K n φ t) (i : Axis)
   have hle := le_Bstar_or_le_H h i hne hbot hM2 (map_conj_le hg3 (H_le_T₃ h i))
     (elem_map_conj hgK fun _ hx _ hy => elem_H h _ hx hy)
   have hHH : 𝐇.map (MulAut.conj g).toMonoidHom ≤ 𝐇 := hle.resolve_left fun hB => by
-    have h1 := hB (conj_mem_map (g := g) t_mem_H)
-    have h2 := conj_inv_mem hgB h1
+    have h1 := hB (conj_mem_conj_map (g := g) t_mem_H)
+    have h2 := conj_inv_mem_of_mem_normalizer hgB h1
     rw [show g⁻¹ * (g * t * g⁻¹) * g = t by group] at h2
     exact t_not_mem_Bstar h i hne hbot h2
   have hgH : g ∈ normalizer ((𝐇 : Subgroup G) : Set G) := mem_normalizer_of_map_eq
-    (Subgroup.eq_of_le_of_card_ge hHH (card_map_conj _ g).ge)
+    (Subgroup.eq_of_le_of_card_ge hHH (card_map_mulAutConj _ g).ge)
   have hgL : g ∈ normalizer (𝐋[i.swap] : Set G) := by
     rw [← H_inf_Cstar h i hne hbot]
-    exact mem_normalizer_of_conj_le fun x hx => mem_inf.mpr
+    exact mem_normalizer_of_forall fun x hx => mem_inf.mpr
       ⟨(mem_normalizer_iff.mp hgH x).mp (mem_inf.mp hx).1,
         (mem_normalizer_iff.mp hgC x).mp (mem_inf.mp hx).2⟩
   have hgU := mem_normalizer_closure_sq hgL
@@ -310,7 +307,7 @@ theorem mem_Nhat_of_normalizer_T₃ (h : FCHyp L K n φ t) (i : Axis)
 
 theorem J_le_normalizer_X (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐉 ≤ normalizer (𝐗[i.swap] : Set G) := fun _ hj =>
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_X_of_En h i hbot
+  mem_normalizer_of_forall fun _ hx => conj_mem_X_of_En h i hbot
     (N_le_En h _ (mem_inf.mp (J_le_NRB h i hne hbot i.swap hj)).2) hx
 
 theorem J_le_normalizer_Ks (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
@@ -320,7 +317,7 @@ theorem J_le_normalizer_Ks (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 
 theorem J_le_normalizer_Bstar (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     𝐉 ≤ normalizer (𝐁⋆[i] : Set G) := fun _ hj =>
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun _ hy => (mem_normalizer_iff.mp (J_le_normalizer_M h i hne hbot hj) _).mp hy)
     (fun _ hy => (mem_normalizer_iff.mp (J_le_normalizer_Ks h i hne hbot hj) _).mp hy) hx
 
@@ -328,7 +325,7 @@ theorem J_le_normalizer_Cstar (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     𝐉 ≤ normalizer (𝐂⋆[i] : Set G) := fun _ hj => by
   rw [Cstar_eq h i hne hbot]
-  exact mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  exact mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun _ hy => (mem_normalizer_iff.mp (J_le_normalizer_M h i hne hbot hj) _).mp hy)
     (fun _ hy => (mem_normalizer_iff.mp (J_le_normalizer_X h i hne hbot hj) _).mp hy) hx
 
@@ -341,13 +338,13 @@ theorem J_le_normalizer_Astar (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     𝐉 ≤ normalizer (𝐀⋆[i] : Set G) := fun _ hj => by
   rw [Astar_eq_sup i]
-  exact mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  exact mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun _ hy => (mem_normalizer_iff.mp (J_le_normalizer_Bstar h i hne hbot hj) _).mp hy)
     (fun _ hy => (mem_normalizer_iff.mp (J_le_normalizer_Cstar h i hne hbot hj) _).mp hy) hx
 
 theorem J_le_normalizer_K (h : FCHyp L K n φ t) (k : Axis) :
     𝐉 ≤ normalizer (𝐊[k] : Set G) := fun _ hj =>
-  mem_normalizer_of_conj_le fun _ hx => conj_torus_mem_K h k hj hx
+  mem_normalizer_of_forall fun _ hx => conj_torus_mem_K h k hj hx
 
 end Normal
 

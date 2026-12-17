@@ -7,6 +7,7 @@ public import CFSG.CGT.Timmesfeld75.Cfg214Gen
 import CFSG.CGT.Timmesfeld75.Core214Proof
 import CFSG.CGT.Timmesfeld75.AschbacherNoPolarDischarge
 public import CFSG.CGT.Timmesfeld75.NormalClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -139,7 +140,7 @@ theorem exists_conj_eq : ∃ x : X, T₁ = conjSubgroup x T := by
     refine ⟨g⁻¹, ?_⟩
     rw [← hg, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
   ·
-    have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hss htt) (k + 1)
+    have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hss htt) (k + 1)
     have hpow : (s * t) ^ (2 * (k + 1)) = s * t := by
       rw [show 2 * (k + 1) = orderOf (s * t) + 1 by omega, pow_succ, pow_orderOf_eq_one,
         one_mul]
@@ -244,7 +245,7 @@ theorem exists_normalizer_conj (hCen : BenderCenterInput) (hU : UnitaryTwoGenera
   obtain ⟨c, hc⟩ := isConj_iff.mp (P.isConj_of_involution hCen hU
     (P.sq_eq_one mem_pairConj_left ht) ht1 (P.sq_eq_one mem_pairConj_left ht') ht'1)
   refine ⟨c, ?_, hc⟩
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine (P.closed _ (conj_mem_pairConj mem_pairConj_left c) _ mem_pairConj_left t' ?_ ht'1 t'
     ht' ht'1 rfl)
   rw [mem_conjSubgroup, ← hc, show c⁻¹ * (c * t * c⁻¹) * c = t by group]

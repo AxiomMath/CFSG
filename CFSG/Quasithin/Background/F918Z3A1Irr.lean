@@ -82,7 +82,7 @@ theorem X_comm_of_irr (hZ : Z37 D X G T' s)
     ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
   have := hZ.nontrivial
   have hsec : XMod.IsIrrSec ↥D (⊥ : Subgroup V) ⊤ := by
-    refine ⟨?_, fun J hJ _ _ => hirr J (isInv_iff.mp hJ)⟩
+    refine ⟨?_, fun J hJ _ _ => hirr J (SzTorus.isInv_iff.mp hJ)⟩
     obtain ⟨a, ha⟩ := exists_ne (1 : V)
     refine lt_of_le_of_ne bot_le fun h => ha ?_
     have : a ∈ (⊤ : Subgroup V) := Subgroup.mem_top a
@@ -133,7 +133,7 @@ theorem iSup_smul_eq_top (hZ : Z37 D X G T' s) {J : Subgroup V} (hJ : XMod.IsIrr
     · intro u w hu hw
       rw [map_mul]
       exact mul_mem hu hw
-  rcases hZ.irr _ (MatModel.invariant_sup_aut (isInv_iff.mp hDinv) hXinv) with h | h
+  rcases hZ.irr _ (MatModel.invariant_sup_aut (SzTorus.isInv_iff.mp hDinv) hXinv) with h | h
   · exfalso
     have h1 : J ≤ ⨆ t : ↥X, t • J := by
       have := le_iSup (fun t : ↥X => t • J) 1

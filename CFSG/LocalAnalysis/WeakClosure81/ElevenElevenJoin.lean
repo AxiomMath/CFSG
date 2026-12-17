@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenDInf
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenPushUp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -14,18 +17,6 @@ open scoped commutatorElement Pointwise
 open CFSG.QuasithinUnique.Lin2 (IsHallTwoPrimeOf ActsRegularlyOn nonIdentity)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem exists_pow_mul_eq {N : Subgroup G} {n d : G} (hn : n ∈ N)
-    (hd : d ∈ Subgroup.normalizer (N : Set G)) (m : ℕ) :
-    ∃ n' ∈ N, (n * d) ^ m = n' * d ^ m := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    refine ⟨n * (d * n' * d⁻¹), N.mul_mem hn ((Subgroup.mem_normalizer_iff.1 hd n').1 hn'), ?_⟩
-    rw [pow_succ', h, pow_succ']
-    group
 
 omit [Finite G] in
 theorem le_of_le_sup_of_oResidualTwo_eq_top {L N D : Subgroup G} (hres : oResidualTwo ↥L = ⊤)
@@ -42,7 +33,7 @@ theorem le_of_le_sup_of_oResidualTwo_eq_top {L N D : Subgroup G} (hres : oResidu
     obtain ⟨k, hk⟩ := hD ⟨d, hd'⟩
     refine ⟨k, ?_⟩
     have hdk : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨n', hn', h⟩ := exists_pow_mul_eq hn (hDN hd') (2 ^ k)
+    obtain ⟨n', hn', h⟩ := exists_pow_eq_mul hn (hDN hd') (2 ^ k)
     rw [Subgroup.mem_subgroupOf]
     simp only [Subgroup.coe_pow]
     rw [← hgnd, h, hdk, mul_one]
@@ -50,26 +41,6 @@ theorem le_of_le_sup_of_oResidualTwo_eq_top {L N D : Subgroup G} (hres : oResidu
   intro l hl
   have : (⟨l, hl⟩ : ↥L) ∈ N.subgroupOf L := by rw [htop]; trivial
   exact this
-
-omit [Finite G] in
-private theorem mem_conj_smul_iff_aux {g z : G} {Y : Subgroup G} :
-    z ∈ MulAut.conj g • Y ↔ g⁻¹ * z * g ∈ Y := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, MulAut.smul_def,
-    MulAut.conj_apply, inv_inv]
-
-omit [Finite G] in
-private theorem conj_mem_sup_of_mem {A B C : Subgroup G} {y : G}
-    (hA : ∀ a ∈ A, y * a * y⁻¹ ∈ C) (hB : ∀ b ∈ B, y * b * y⁻¹ ∈ C) :
-    ∀ n ∈ A ⊔ B, y * n * y⁻¹ ∈ C := by
-  intro n hn
-  have hmap : (A ⊔ B).map (MulAut.conj y).toMonoidHom ≤ C := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact hA a ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact hB b hb
-  exact hmap ⟨n, hn, rfl⟩
 
 theorem eleven11_le_join_conj {M V Q U L X : Subgroup G}
     (hd : Eleven11Data M V Q U L X) (h8 : Nat.card V = 8) {x : G}
@@ -105,12 +76,12 @@ theorem eleven11_le_join_conj {M V Q U L X : Subgroup G}
   have hWxk : ∀ y ∈ Q ⊓ centralizerModCore L, ∀ w ∈ MulAut.conj ((k : G) * x) • blockU L,
       y * w * y⁻¹ ∈ MulAut.conj ((k : G) * x) • blockU L := by
     intro y hy w hw
-    rw [mem_conj_smul_iff_aux] at hw ⊢
+    rw [H13.AS91.mem_conj_smul] at hw ⊢
     have hw' : (k : G)⁻¹ * w * (k : G) ∈ MulAut.conj x • blockU L := by
-      rw [mem_conj_smul_iff_aux]
+      rw [H13.AS91.mem_conj_smul]
       simpa [mul_assoc] using hw
     have := hWx _ (hkD y hy) _ hw'
-    rw [mem_conj_smul_iff_aux] at this
+    rw [H13.AS91.mem_conj_smul] at this
     simpa [mul_assoc] using this
   set D := Q ⊓ centralizerModCore L with hD
   set N := (MulAut.conj x • blockU L) ⊔ (MulAut.conj ((k : G) * x) • blockU L) with hN
@@ -118,7 +89,7 @@ theorem eleven11_le_join_conj {M V Q U L X : Subgroup G}
   have hNle2 : MulAut.conj ((k : G) * x) • blockU L ≤ N := le_sup_right
   have hDN : D ≤ Subgroup.normalizer (N : Set G) := by
     have key : ∀ y ∈ D, ∀ n ∈ N, y * n * y⁻¹ ∈ N := fun y hy =>
-      conj_mem_sup_of_mem (fun a ha => hNle1 (hWx y hy a ha)) (fun b hb => hNle2 (hWxk y hy b hb))
+      conj_mem_sup_of_conj_mem (fun a ha => hNle1 (hWx y hy a ha)) (fun b hb => hNle2 (hWxk y hy b hb))
     intro y hy
     rw [Subgroup.mem_normalizer_iff]
     intro n
@@ -131,11 +102,11 @@ theorem eleven11_le_join_conj {M V Q U L X : Subgroup G}
   have hkQ : ∀ t ∈ Q, (k : G) * t * (k : G)⁻¹ ∈ N ⊔ D := by
     intro t ht
     rw [← hQ] at ht
-    refine conj_mem_sup_of_mem (A := MulAut.conj x • blockU L) (B := D) ?_ ?_ t ht
+    refine conj_mem_sup_of_conj_mem (A := MulAut.conj x • blockU L) (B := D) ?_ ?_ t ht
     · intro w hw
       refine Subgroup.mem_sup_left (hNle2 ?_)
-      rw [mem_conj_smul_iff_aux]
-      rw [mem_conj_smul_iff_aux] at hw
+      rw [H13.AS91.mem_conj_smul]
+      rw [H13.AS91.mem_conj_smul] at hw
       simpa [mul_assoc] using hw
     · intro d hdd
       exact Subgroup.mem_sup_right (eleven11_normalizer_D hd _ k.2 d hdd)

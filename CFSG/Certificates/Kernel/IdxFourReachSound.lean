@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.IdxFourReachK
 public import CFSG.Certificates.Kernel.IdxFourOrbitTreeSound
 public import CFSG.Certificates.Kernel.IdxFourTcosetSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.KC.IF4C CFSG.KC.IF4O CFSG.KC.IF4L CFSG.GF2Type.Smith1979.GammaU
 open CFSG.GF2Type.Smith1979.IdxFour
 
 theorem inOmK_eq (n : Nat) : inOmK n = Orb.inOmegab n := by
-  simp only [inOmK, Orb.inOmegab, o378K_eq, CFSG.KC.IF4T.f0K_eq, nbeq, bne]
+  simp only [inOmK, Orb.inOmegab, o378K_eq, CFSG.KC.IF4T.f0K_eq, nbeq_eq, bne]
 
 theorem reach_of_reachOK {G D r k : Nat} {P : Nat → Bool} {K : Subgroup (V12 ≃ₗ[ZMod 2] V12)}
     (hT : reachOK G D r k P = true) (hG : ∀ g < k, ∃ U ∈ K, IsP U (look G g)) :

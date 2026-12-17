@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -111,13 +112,6 @@ theorem exists_lift_weyl {L' : Type} [Group L'] [Finite L'] {Z T : Subgroup L'}
 
 variable {G : Type} [Group G]
 
-theorem eq_one_of_cube {Z : Subgroup G} (hZ2 : IsPGroup 2 Z) {c : G} (hc : c ∈ Z)
-    (h3 : c ^ 3 = 1) : c = 1 := by
-  obtain ⟨k, hk⟩ := hZ2 ⟨c, hc⟩
-  have hk' : c ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have := pow_gcd_eq_one.mpr ⟨hk', h3⟩
-  rwa [(Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)).gcd_eq_one, pow_one] at this
-
 theorem comm_of_cube {Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) (hZ2 : IsPGroup 2 Z)
     {x y : G} (hx : x ^ 3 = 1) (hc : (y * x)⁻¹ * (x * y) ∈ Z) : x * y = y * x := by
   set c := (y * x)⁻¹ * (x * y) with hcdef
@@ -133,7 +127,7 @@ theorem comm_of_cube {Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) (hZ2 : IsPG
   have h3 : c ^ 3 = 1 := by
     rw [h1, Commute.mul_pow (show Commute x c from hcen x), hx, one_mul] at h2
     exact h2
-  have := eq_one_of_cube hZ2 hc h3
+  have := eq_one_of_pow_three hZ2 hc h3
   rw [hxy, this, mul_one]
 theorem exists_lift_fixed {L' : Type} [Group L'] [Finite L'] {Z : Subgroup L'}
     {A : Subgroup (MulAut L')} (hZ : Z ≤ Subgroup.center L') (hZ2 : IsPGroup 2 Z)
@@ -202,7 +196,7 @@ theorem exists_lift_fixed {L' : Type} [Group L'] [Finite L'] {Z : Subgroup L'}
     have h1 : (s a * s b) ^ 3 = 1 := by
       rw [Commute.mul_pow (hscomm a ha b hb), hs3 a ha, hs3 b hb, one_mul]
     rw [hsc, Commute.mul_pow (hcen c hc _), hs3 _ (A.mul_mem ha hb), one_mul] at h1
-    rw [hsc, eq_one_of_cube hZ2 hc h1, mul_one]
+    rw [hsc, eq_one_of_pow_three hZ2 hc h1, mul_one]
   let σ : A →* L' :=
     { toFun := fun a => s a.1
       map_one' := by simp only [hsdef, hudef]; simp

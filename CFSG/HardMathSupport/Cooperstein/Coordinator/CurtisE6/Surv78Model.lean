@@ -85,10 +85,6 @@ theorem adjTop_E6 : AdjTop TwistTag.E6.tag e6Theta e6node2 where
   sub_ne_neg := e6_check_ne.2.2.2
   weight := e6_check_weight
 
-theorem cartan6_symm (i j : Fin Tag.E6.rank) : Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  have h : ∀ i j : Fin Tag.E6.rank, Tag.E6.cartan i j - Tag.E6.cartan j i = 0 := by decide +kernel
-  exact sub_eq_zero.1 (h i j)
-
 theorem cartan6_vals : ∀ i j : Fin Tag.E6.rank,
     (Tag.E6.cartan i j - 2) * (Tag.E6.cartan i j + 1) * Tag.E6.cartan i j = 0 := by
   decide +kernel
@@ -124,7 +120,7 @@ theorem cartan6_mod_two_inj {F : Type} [Field F] [CharP F 2] : ∀ x : Fin Tag.E
     intro c
     rw [← hx c]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [natAbs_cartan6_cast, cartan6_symm]
+    rw [natAbs_cartan6_cast, LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm]
   have h3 : (3 : F) * x l = 0 := by
     have key : ∑ c, ((e6Omega3 c l : ℤ) : F) * ∑ j, ((Tag.E6.cartan c j : ℤ) : F) * x j = 0 :=
       Finset.sum_eq_zero fun c _ => by rw [h1 c, mul_zero]
@@ -183,10 +179,10 @@ theorem fixU_le_line78 {v : RootModule TwistTag.E6.tag K} (hv : v ∈ (adjDatum7
   rw [Dop_apply, h, sub_self]
 
 theorem rootVec_theta_ne_zero : rootVec TwistTag.E6.tag K e6Theta ≠ 0 := by
-  rw [rootVec_eq_single adjTop_E6.root]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot adjTop_E6.root]
   intro h
   have := congrArg (fun v : RootModule TwistTag.E6.tag K => v (Sum.inr ⟨e6Theta, adjTop_E6.root⟩)) h
-  rw [Finsupp.single_eq_same, Finsupp.zero_apply] at this
+  rw [Finsupp.single_eq_same, zero_apply] at this
   exact one_ne_zero this
 
 instance nontrivialRootModuleE6 : Nontrivial (RootModule TwistTag.E6.tag K) :=
@@ -249,11 +245,6 @@ theorem adj78_isChevTypeLD :
     · rw [adjChi78_dC, ite_eq_right hs, zpow_zero]
       rfl
     · exact (adj78_heckeT_theta s).trans (adj_heckeSum_of_ne adjTop_E6 hs)
-
-theorem finrank_adj78 : Module.finrank K (RootModule TwistTag.E6.tag K) = 78 := by
-  rw [Module.finrank_finsupp_self, ← Nat.card_eq_fintype_card, Nat.card_sum, Nat.card_fin,
-    Nat.card_eq_fintype_card (α := {v : Fin TwistTag.E6.tag.rank → ℤ // IsRoot TwistTag.E6.tag v}), card_isRoot]
-  rfl
 
 end Rep
 

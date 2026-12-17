@@ -24,7 +24,7 @@ theorem isGomiChevTwo_of_surjective {G X : Type} [Group G] [Group X] [Finite X] 
     exact hZ.of_dvd_nat (Subgroup.card_map_dvd (center G) φ)
   have e := CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hq hφ hker
   exact IsGomiChevTwo.of_isQuasisimple hqX hoddX
-    (CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevTwo_of_mulEquiv e hC)
+    (AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr e hC)
 
 theorem gomiLeviFactor_of_range_eq {G K : Type} [Group G] [Group K] [Finite K]
     (hq : CFSG.IsQuasisimple G) (hZ : Odd (Nat.card (center G)))

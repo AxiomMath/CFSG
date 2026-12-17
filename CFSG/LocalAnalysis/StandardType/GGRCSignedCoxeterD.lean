@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflTypeD
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.LieType.Universal.Spin.Roots.TypeD
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,15 +21,14 @@ namespace CFSG.StandardType
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 private lemma l05nK42d_cartanD_ne_zero_iff {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} (hij : i ≠ j) :
-    CartanMatrix.D n i j ≠ 0 ↔
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j ≠ 0 ↔
       (i.val + 1 = j.val ∧ j.val + 2 < n) ∨
       (j.val + 1 = i.val ∧ i.val + 2 < n) ∨
       (i.val + 3 = n ∧ (j.val + 2 = n ∨ j.val + 1 = n)) ∨
       (j.val + 3 = n ∧ (i.val + 2 = n ∨ i.val + 1 = n)) := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply]
+  rw [D_apply', ite_eq_right (fun e => hij (Fin.ext e))]
   have h2 : ¬ n ≤ 2 := by omega
-  split_ifs with hd h1 h2' h3 h4 <;> simp_all
+  split_ifs with h1 h2' h3 h4 <;> simp_all
 
 private lemma l05nK42d_diagMap_apply
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -41,17 +49,6 @@ private lemma l05nK42d_diagMap_apply
   · subst h; rfl
   · simp [h]
 
-private lemma l05nK42d_ext_basis
-    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {e₁ e₂ : V ≃ₗ[ZMod p] V}
-    (h : ∀ k, e₁ (b k) = e₂ (b k)) : e₁ = e₂ := by
-  apply LinearEquiv.ext
-  intro v
-  have h' : (e₁ : V →ₗ[ZMod p] V) = (e₂ : V →ₗ[ZMod p] V) := by
-    apply Module.Basis.ext
-    exact h
-  exact congrArg (fun f : V →ₗ[ZMod p] V => f v) h'
-
 private noncomputable def l05nK42d_Tp
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j : Fin n) : V ≃ₗ[ZMod p] V :=
@@ -63,17 +60,11 @@ private noncomputable def l05nK42d_Tm
   ZS.permMap p b (Equiv.swap i j) *
     ZS.diagMap p b (fun k => if k = i ∨ k = j then -1 else 1)
 
-private lemma l05nK42d_permMap_apply
-    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (σ : Equiv.Perm (Fin n)) (k : Fin n) :
-    ZS.permMap p b σ (b k) = b (σ k) :=
-  Module.Basis.equiv_apply (b := b) (b' := b) (e := σ) (i := k)
-
 private lemma l05nK42d_Tp_apply
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j k : Fin n) :
     l05nK42d_Tp b i j (b k) = b (Equiv.swap i j k) := by
-  rw [l05nK42d_Tp, l05nK42d_permMap_apply]
+  rw [l05nK42d_Tp, l05nK42_permMap_apply]
 
 private lemma l05nK42d_Tm_apply
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -81,7 +72,7 @@ private lemma l05nK42d_Tm_apply
     l05nK42d_Tm b i j (b k) =
       (if k = i ∨ k = j then -1 else 1 : ZMod p) • b (Equiv.swap i j k) := by
   rw [l05nK42d_Tm, mul_apply_eq_comp, l05nK42d_diagMap_apply, map_smul,
-    l05nK42d_permMap_apply]
+    l05nK42_permMap_apply]
   congr 1
   by_cases h : k = i ∨ k = j <;> simp [h]
 
@@ -89,7 +80,7 @@ private lemma l05nK42d_Tp_mul_self
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j : Fin n) :
     l05nK42d_Tp b i j * l05nK42d_Tp b i j = 1 := by
-  apply l05nK42d_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [mul_apply_eq_comp, l05nK42d_Tp_apply, l05nK42d_Tp_apply, Equiv.swap_apply_self]
   simp
@@ -98,7 +89,7 @@ private lemma l05nK42d_Tm_mul_self
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j : Fin n) :
     l05nK42d_Tm b i j * l05nK42d_Tm b i j = 1 := by
-  apply l05nK42d_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   have hd : (if Equiv.swap i j k = i ∨ Equiv.swap i j k = j then -1 else 1 : ZMod p) =
       (if k = i ∨ k = j then -1 else 1 : ZMod p) := by
@@ -116,42 +107,22 @@ private noncomputable def l05nK42d_permHom
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) : Equiv.Perm (Fin n) →* (V ≃ₗ[ZMod p] V) where
   toFun σ := ZS.permMap p b σ
   map_one' := by
-    apply l05nK42d_ext_basis (b := b)
+    apply l6km_ext_basis (b := b)
     intro k
-    rw [l05nK42d_permMap_apply]
+    rw [l05nK42_permMap_apply]
     simp
   map_mul' σ τ := by
-    apply l05nK42d_ext_basis (b := b)
+    apply l6km_ext_basis (b := b)
     intro k
-    rw [l05nK42d_permMap_apply,
+    rw [l05nK42_permMap_apply,
       mul_apply_eq_comp (f := ZS.permMap p b σ) (g := ZS.permMap p b τ),
-      l05nK42d_permMap_apply, l05nK42d_permMap_apply]
+      l05nK42_permMap_apply, l05nK42_permMap_apply]
     rfl
 
 private lemma l05nK42d_Tp_eq
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j : Fin n) :
     l05nK42d_Tp b i j = l05nK42d_permHom b (Equiv.swap i j) := rfl
-
-private lemma l05nK42d_swap3 {α : Type} [DecidableEq α] {i j k : α}
-    (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
-    (Equiv.swap i j * Equiv.swap j k) ^ 3 = 1 := by
-  ext m
-  simp only [pow_succ, pow_zero, one_mul, Equiv.Perm.mul_apply, Equiv.Perm.coe_one, id_eq]
-  by_cases hmi : m = i
-  · subst hmi
-    simp [Equiv.swap_apply_left, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne,
-      hij, hik, Ne.symm hjk, Ne.symm hik]
-  by_cases hmj : m = j
-  · subst hmj
-    simp [Equiv.swap_apply_left, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne,
-      hij, hik, Ne.symm hjk, Ne.symm hik]
-  by_cases hmk : m = k
-  · subst hmk
-    simp [Equiv.swap_apply_left, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne,
-      hij, hik, Ne.symm hjk, Ne.symm hik]
-  · simp [Equiv.swap_apply_of_ne_of_ne,
-      hmi, hmj, hmk]
 
 private lemma l05nK42d_Tp_Tp_cube
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -223,7 +194,7 @@ private lemma l05nK42d_Tp_Tm_cube
     · subst hmk; rw [hσk, hσi, hc]; simp [hij, hik, hjk]
     · have h1 : σ m = m := hσfix m hmi hmj hmk
       rw [h1, h1, hc]; simp [hmj, hmk]
-  apply l05nK42d_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro m
   change X (X (X (b m))) = b m
   rw [h3 m, hσ3m m, hcoef m, one_smul]
@@ -453,11 +424,11 @@ private lemma l05nK42d_permMap_mul_diagMap
     (d : Fin n → (ZMod p)ˣ) :
     l05nK42d_permHom b σ * ZS.diagMap p b d =
       ZS.diagMap p b (fun k => d (σ.symm k)) * l05nK42d_permHom b σ := by
-  apply l05nK42d_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   change (ZS.permMap p b σ) (ZS.diagMap p b d (b k)) =
       (ZS.diagMap p b (fun k => d (σ.symm k))) ((ZS.permMap p b σ) (b k))
-  rw [l05nK42d_diagMap_apply, map_smul, l05nK42d_permMap_apply]
+  rw [l05nK42d_diagMap_apply, map_smul, l05nK42_permMap_apply]
   simp only [l05nK42d_diagMap_apply]
   congr 1
   simp
@@ -518,7 +489,7 @@ private lemma l05nK42d_Tp_Tm_sq
     rw [show ZS.permMap p b (Equiv.swap i j) = l05nK42d_Tp b i j from rfl]
     rw [l05nK42d_Tp_mul_self, one_mul]
   rw [hdiag, pow_two]
-  apply l05nK42d_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [mul_apply_eq_comp, l05nK42d_diagMap_apply, map_smul, l05nK42d_diagMap_apply,
     smul_smul]
@@ -561,7 +532,8 @@ private lemma l05nK42d_Tp_Tm_comm
 private lemma l05nK42d_cartanD_ne_zero_small
     {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} (hi : i.val ≠ n - 1) (hj : j.val ≠ n - 1)
     (hij : i ≠ j) :
-    CartanMatrix.D n i j ≠ 0 ↔ (i.val + 1 = j.val ∨ j.val + 1 = i.val) := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j ≠ 0 ↔
+      (i.val + 1 = j.val ∨ j.val + 1 = i.val) := by
   rw [l05nK42d_cartanD_ne_zero_iff hn hij]
   constructor
   · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩)
@@ -585,7 +557,7 @@ private lemma l05nK42d_cartanD_ne_zero_small
 
 private lemma l05nK42d_cartanD_ne_zero_last_right
     {n : ℕ} (hn : 4 ≤ n) {i : Fin n} (hi : i.val ≠ n - 1) :
-    CartanMatrix.D n i ⟨n - 1, by omega⟩ ≠ 0 ↔ i.val = n - 3 := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i ⟨n - 1, by omega⟩ ≠ 0 ↔ i.val = n - 3 := by
   have hne : i ≠ (⟨n - 1, by omega⟩ : Fin n) := by
     intro h; exact hi (by rw [h])
   rw [l05nK42d_cartanD_ne_zero_iff hn hne]
@@ -603,7 +575,7 @@ private lemma l05nK42d_cartanD_ne_zero_last_right
 
 private lemma l05nK42d_cartanD_ne_zero_last_left
     {n : ℕ} (hn : 4 ≤ n) {j : Fin n} (hj : j.val ≠ n - 1) :
-    CartanMatrix.D n ⟨n - 1, by omega⟩ j ≠ 0 ↔ j.val = n - 3 := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - 1, by omega⟩ j ≠ 0 ↔ j.val = n - 3 := by
   have hne : (⟨n - 1, by omega⟩ : Fin n) ≠ j := by
     intro h; exact hj (by rw [← h])
   rw [l05nK42d_cartanD_ne_zero_iff hn hne]
@@ -635,18 +607,6 @@ private lemma l05nK42d_pow_conj {G : Type*} [Group G] (x y : G) (m : ℕ) :
   | zero => simp
   | succ m ih => rw [pow_succ, pow_succ, ih]; group
 
-private lemma l05nK42d_sq_of_comm {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) (hy : y * y = 1) (hcomm : x * y = y * x) : (x * y) ^ 2 = 1 := by
-  rw [pow_two]
-  calc x * y * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [hcomm]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by simp [hx, hy]
-
-
-private lemma l05nK42d_pow_conj_one {G : Type*} [Group G] {x y : G} {m : ℕ}
-    (h : (x * y) ^ m = 1) : (y * x) ^ m = 1 := by
-  rw [l05nK42d_pow_conj x y m, h, mul_one, mul_inv_cancel]
 
 private lemma l05nK42d_intCast_neg_one {p : ℕ} : ((-1 : ℤ) : ZMod p) = -1 := by
   rw [Int.cast_neg, Int.cast_one]
@@ -736,9 +696,6 @@ private lemma l05nK42d_halpha
 
 
 
-private lemma l05nK42d_fin_ne {n : ℕ} {a b : Fin n} (h : a.val ≠ b.val) : a ≠ b :=
-  fun hh => h (by rw [hh])
-
 private lemma l05nK42d_sub_three_lt {n : ℕ} (hn : 2 ≤ n) : n - 3 < n := by omega
 
 private lemma l05nK42d_sub_one_lt {n : ℕ} (hn : 2 ≤ n) : n - 1 < n := by omega
@@ -756,16 +713,16 @@ private lemma l05nK42d_rel_adj_three
     Fin.ext (by first | (simp only [l05nK42d_next_val]; omega))
   rw [hgi, hgj, hib]
   exact l05nK42d_Tp_Tp_cube b
-    (l05nK42d_fin_ne (by first | omega))
-    (l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega)))
-    (l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega)))
+    (Fin.ne_of_val_ne (by first | omega))
+    (Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega)))
+    (Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega)))
 
 private lemma l05nK42d_rel_adj_three_rev
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n) (ZMod p) V) {i j : Fin n}
     (hi : i.val ≠ n - 1) (hj : j.val ≠ n - 1) (hadj : j.val + 1 = i.val) :
     (l05nK42d_g hn b i * l05nK42d_g hn b j) ^ 3 = 1 :=
-  l05nK42d_pow_conj_one (l05nK42d_rel_adj_three hn b hj hi hadj)
+  cox_symm (l05nK42d_rel_adj_three hn b hj hi hadj)
 
 private lemma l05nK42d_rel_disj_two
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -779,15 +736,15 @@ private lemma l05nK42d_rel_disj_two
   have hgj : l05nK42d_g hn b j = l05nK42d_Tp b j (l05nK42d_next j hj) :=
     l05nK42d_g_adj hn b hj
   rw [hgi, hgj]
-  refine l05nK42d_sq_of_comm (l05nK42d_Tp_mul_self b i (l05nK42d_next i hi))
+  refine sq_of_comm (l05nK42d_Tp_mul_self b i (l05nK42d_next i hi))
     (l05nK42d_Tp_mul_self b j (l05nK42d_next j hj)) ?_
   refine l05nK42d_Tp_Tp_comm (b := b) ?_ ?_ ?_ ?_ ?_ ?_
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
   · exact hij
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
 
 private lemma l05nK42d_rel_n3_three
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -802,9 +759,9 @@ private lemma l05nK42d_rel_n3_three
     Fin.ext (by first | (simp only [l05nK42d_next_val]; omega))
   rw [hgi, hgj, hib]
   exact l05nK42d_Tp_Tp_cube b
-    (l05nK42d_fin_ne (by first | omega))
-    (l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega)))
-    (l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega)))
+    (Fin.ne_of_val_ne (by first | omega))
+    (Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega)))
+    (Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega)))
 
 private lemma l05nK42d_rel_fork_three
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -822,23 +779,23 @@ private lemma l05nK42d_rel_fork_three
       Fin.ext (by first | (simp only [l05nK42d_next_val]; omega)),
     show i = (⟨n - 3, l05nK42d_sub_three_lt hn⟩ : Fin n) from Fin.ext hi3]
   exact l05nK42d_Tp_Tm_cube b
-    (l05nK42d_fin_ne (by first | (simp only; omega)))
-    (l05nK42d_fin_ne (by first | (simp only; omega)))
-    (l05nK42d_fin_ne (by first | (simp only; omega)))
+    (Fin.ne_of_val_ne (by first | (simp only; omega)))
+    (Fin.ne_of_val_ne (by first | (simp only; omega)))
+    (Fin.ne_of_val_ne (by first | (simp only; omega)))
 
 private lemma l05nK42d_rel_fork_three_rev
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (hn : 2 ≤ n) (hn4 : 4 ≤ n) (b : Module.Basis (Fin n) (ZMod p) V) {i j : Fin n}
     (hi : i.val = n - 1) (hj : j.val ≠ n - 1) (hj3 : j.val = n - 3) :
     (l05nK42d_g hn b i * l05nK42d_g hn b j) ^ 3 = 1 :=
-  l05nK42d_pow_conj_one (l05nK42d_rel_fork_three hn hn4 b hj hi hj3)
+  cox_symm (l05nK42d_rel_fork_three hn hn4 b hj hi hj3)
 
 private lemma l05nK42d_rel_n3_three_rev
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (hn : 2 ≤ n) (hn4 : 4 ≤ n) (b : Module.Basis (Fin n) (ZMod p) V) {i j : Fin n}
     (hi : i.val ≠ n - 1) (hj : j.val ≠ n - 1) (hi2 : i.val = n - 2) (hj3 : j.val = n - 3) :
     (l05nK42d_g hn b i * l05nK42d_g hn b j) ^ 3 = 1 :=
-  l05nK42d_pow_conj_one (l05nK42d_rel_n3_three hn hn4 b hj hi hj3 hi2)
+  cox_symm (l05nK42d_rel_n3_three hn hn4 b hj hi hj3 hi2)
 
 private lemma l05nK42d_rel_pn_sq
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -863,7 +820,7 @@ private lemma l05nK42d_rel_pn_sq_rev
     {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n) (ZMod p) V) {i j : Fin n}
     (hi : i.val = n - 1) (hj : j.val ≠ n - 1) (hj2 : j.val = n - 2) :
     (l05nK42d_g hn b i * l05nK42d_g hn b j) ^ 2 = 1 :=
-  l05nK42d_pow_conj_one (l05nK42d_rel_pn_sq hn b hj hj2 hi)
+  cox_symm (l05nK42d_rel_pn_sq hn b hj hj2 hi)
 
 private lemma l05nK42d_rel_last_far_sq
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -878,15 +835,15 @@ private lemma l05nK42d_rel_last_far_sq
         (⟨n - 1, l05nK42d_sub_one_lt hn⟩ : Fin n) :=
     l05nK42d_g_last hn b hj
   rw [hgi, hgj]
-  refine l05nK42d_sq_of_comm (l05nK42d_Tp_mul_self b i (l05nK42d_next i hi))
+  refine sq_of_comm (l05nK42d_Tp_mul_self b i (l05nK42d_next i hi))
     (l05nK42d_Tm_mul_self b _ _) ?_
   refine l05nK42d_Tp_Tm_comm (b := b) ?_ ?_ ?_ ?_ ?_ ?_
-  · exact l05nK42d_fin_ne (by first | (simp only; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only; omega))
-  · exact l05nK42d_fin_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only; omega))
+  · exact Fin.ne_of_val_ne (by first | (simp only [l05nK42d_next_val]; omega))
 
 private lemma l05nK42d_rel_last_far_sq_rev
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -894,7 +851,7 @@ private lemma l05nK42d_rel_last_far_sq_rev
     (hi : i.val = n - 1) (hj : j.val ≠ n - 1)
     (hj2 : j.val ≠ n - 2) (hj3 : j.val ≠ n - 3) :
     (l05nK42d_g hn b i * l05nK42d_g hn b j) ^ 2 = 1 :=
-  l05nK42d_pow_conj_one (l05nK42d_rel_last_far_sq hn b hj hi hj2 hj3)
+  cox_symm (l05nK42d_rel_last_far_sq hn b hj hi hj2 hj3)
 
 private lemma l05nK42d_isLiftable
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -906,12 +863,13 @@ private lemma l05nK42d_isLiftable
   · rw [(ggCoxeterMatrixD n).diagonal i, pow_one]
     exact l05nK42d_g_mul_self hn2 b i
   · rw [ggCoxeterMatrixD_apply, ite_eq_right hij]
-    by_cases hD : CartanMatrix.D n i j = 0
+    by_cases hD : CartanMatrix.D n i.rev j.rev = 0
     · rw [ite_eq_left hD]
       by_cases hi : i.val = n - 1
       · by_cases hj : j.val = n - 1
         · exact absurd (Fin.ext (by omega)) hij
-        · have hDl : CartanMatrix.D n (⟨n - 1, by omega⟩ : Fin n) j = 0 := by
+        · have hDl :
+              (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n - 1, by omega⟩ : Fin n) j = 0 := by
             rw [show (⟨n - 1, by omega⟩ : Fin n) = i from (Fin.ext hi).symm]; exact hD
           have hj3 : j.val ≠ n - 3 := fun h3 =>
             ((l05nK42d_cartanD_ne_zero_last_left hn hj).mpr h3) hDl
@@ -919,7 +877,8 @@ private lemma l05nK42d_isLiftable
           · exact l05nK42d_rel_pn_sq_rev hn2 b hi hj hj2
           · exact l05nK42d_rel_last_far_sq_rev hn2 b hi hj (fun h => hj2 h) hj3
       · by_cases hj : j.val = n - 1
-        · have hDl : CartanMatrix.D n i (⟨n - 1, by omega⟩ : Fin n) = 0 := by
+        · have hDl :
+              (CartanMatrix.D n).submatrix Fin.rev Fin.rev i (⟨n - 1, by omega⟩ : Fin n) = 0 := by
             rw [show (⟨n - 1, by omega⟩ : Fin n) = j from (Fin.ext hj).symm]; exact hD
           have hi3 : i.val ≠ n - 3 := fun h3 =>
             ((l05nK42d_cartanD_ne_zero_last_right hn hi).mpr h3) hDl
@@ -1030,22 +989,6 @@ private lemma l05nK42d_permHom_mem_closure
   exact htop (Subgroup.mem_top σ)
 
 
-private lemma l05nK42d_exists_perm_pair {n : ℕ} (a b x y : Fin n)
-    (hab : a ≠ b) (hxy : x ≠ y) : ∃ σ : Equiv.Perm (Fin n), σ a = x ∧ σ b = y := by
-  by_cases hxa : x = a
-  · have hay : a ≠ y := fun h => hxy (by rw [hxa, h])
-    refine ⟨Equiv.swap b y, ?_, ?_⟩
-    · rw [hxa, Equiv.swap_apply_of_ne_of_ne hab hay]
-    · exact Equiv.swap_apply_left b y
-  · refine ⟨Equiv.swap (Equiv.swap a x b) y * Equiv.swap a x, ?_, ?_⟩
-    · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-      refine Equiv.swap_apply_of_ne_of_ne ?_ hxy
-      by_cases hxb : x = b
-      · rw [hxb, Equiv.swap_apply_right]; exact Ne.symm hab
-      · rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hab) (Ne.symm hxb)]; exact hxb
-    · rw [Equiv.Perm.mul_apply]
-      exact Equiv.swap_apply_left _ _
-
 private noncomputable def l05nK42d_Dpair
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (x y : Fin n) : V ≃ₗ[ZMod p] V :=
@@ -1067,7 +1010,7 @@ private lemma l05nK42d_permHom_apply
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (σ : Equiv.Perm (Fin n)) (k : Fin n) :
     l05nK42d_permHom b σ (b k) = b (σ k) :=
-  l05nK42d_permMap_apply b σ k
+  l05nK42_permMap_apply b σ k
 
 private lemma l05nK42d_conj_Dpair
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -1075,7 +1018,7 @@ private lemma l05nK42d_conj_Dpair
     l05nK42d_permHom b σ * l05nK42d_Dpair b x y * (l05nK42d_permHom b σ)⁻¹ =
       l05nK42d_Dpair b (σ x) (σ y) := by
   rw [l05nK42d_permHom_inv]
-  apply l05nK42d_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   simp only [mul_apply_eq_comp, l05nK42d_Dpair, l05nK42d_diagMap_apply,
     l05nK42d_permHom_apply, map_smul]
@@ -1105,9 +1048,9 @@ private lemma l05nK42d_Dpair_mem_closure
     {x y : Fin n} (hxy : x ≠ y) :
     l05nK42d_Dpair b x y ∈ Subgroup.closure (Set.range (l05nK42d_g (by omega) b)) := by
   have hn2 : 2 ≤ n := by omega
-  obtain ⟨σ, hσx, hσy⟩ := l05nK42d_exists_perm_pair (⟨n - 2, l05nK42d_sub_two_lt hn2⟩ : Fin n)
+  obtain ⟨σ, hσx, hσy⟩ := hdRo7DSmGenAux_exists_perm_pair (⟨n - 2, l05nK42d_sub_two_lt hn2⟩ : Fin n)
     (⟨n - 1, l05nK42d_sub_one_lt hn2⟩ : Fin n) x y
-    (l05nK42d_fin_ne (by simp only; omega)) hxy
+    (Fin.ne_of_val_ne (by simp only; omega)) hxy
   have hbase : l05nK42d_Dpair b (⟨n - 2, l05nK42d_sub_two_lt hn2⟩ : Fin n)
       (⟨n - 1, l05nK42d_sub_one_lt hn2⟩ : Fin n) ∈
       Subgroup.closure (Set.range (l05nK42d_g (by omega) b)) := by
@@ -1128,18 +1071,6 @@ private lemma l05nK42d_Dpair_mem_closure
     (Subgroup.inv_mem _ (l05nK42d_permHom_mem_closure hn2 b σ))
 
 
-private lemma l05nK42d_neg_one_ne_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (-1 : ZMod p) ≠ 1 := by
-  intro h
-  have h2 : (2 : ZMod p) = 0 := by
-    have h3 := congrArg (fun x : ZMod p => x + 1) h
-    rw [show (-1 : ZMod p) + 1 = 0 by ring,
-      show (1 : ZMod p) + 1 = 2 by ring] at h3
-    exact h3.symm
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h2
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle (Fact.out : p.Prime).two_le)
-
 private lemma l05nK42d_even_card_of_prod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {n : ℕ} {c : Fin n → ZMod p} (hc : ∀ i, c i = 1 ∨ c i = -1)
     (hprod : ∏ i, c i = 1) :
@@ -1155,7 +1086,7 @@ private lemma l05nK42d_even_card_of_prod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
       · exact hh
       · exact absurd (by simp [hh]) h
   rw [hpoint, Finset.prod_ite_mem_eq, Finset.prod_const] at hprod
-  exact (neg_one_pow_eq_one_iff_even (l05nK42d_neg_one_ne_one hp2)).mp hprod
+  exact (neg_one_pow_eq_one_iff_even (nt1_neg_one_ne_one hp2)).mp hprod
 
 private lemma l05nK42d_prod_dpairFun {p : ℕ} [Fact p.Prime] {n : ℕ} {x y : Fin n}
     (hxy : x ≠ y) :
@@ -1187,7 +1118,7 @@ private lemma l05nK42d_diagMap_one
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) :
     ZS.diagMap p b (fun _ : Fin n => (1 : (ZMod p)ˣ)) = 1 := by
-  apply l05nK42d_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [l05nK42d_diagMap_apply, Units.val_one, one_smul]
   rfl
@@ -1266,7 +1197,7 @@ private lemma l05nK42d_even_diag_mem_closure
     have heq : ZS.diagMap p b (fun i => if i ∈ s then (-1 : (ZMod p)ˣ) else 1) =
         ZS.diagMap p b (fun i => if i ∈ ({a, y} : Finset (Fin n)) then (-1 : (ZMod p)ˣ) else 1) *
           ZS.diagMap p b (fun i => if i ∈ (s.erase a).erase y then (-1 : (ZMod p)ˣ) else 1) := by
-      apply l05nK42d_ext_basis (b := b)
+      apply l6km_ext_basis (b := b)
       intro k
       simp only [Finset.mem_insert, Finset.mem_singleton, mul_apply_eq_comp,
         l05nK42d_diagMap_apply, map_smul, smul_smul, l05nK42d_units_ite_val]
@@ -1300,12 +1231,12 @@ private lemma l05nK42d_A_le_closure
     · rw [ite_eq_left h, ite_eq_left (Finset.mem_filter.mp h).2]
     · rw [ite_eq_right h]
       rcases hc i with hh | hh
-      · rw [hh, ite_eq_right (Ne.symm (l05nK42d_neg_one_ne_one hp2))]
+      · rw [hh, ite_eq_right (Ne.symm (nt1_neg_one_ne_one hp2))]
       · exact absurd (by simp [hh]) h
   rw [hsgn] at hdiag
   have hdecomp : a = l05nK42d_permHom b σ *
       ZS.diagMap p b (fun i => if c i = -1 then (-1 : (ZMod p)ˣ) else 1) := by
-    apply l05nK42d_ext_basis (b := b)
+    apply l6km_ext_basis (b := b)
     intro k
     simp only [mul_apply_eq_comp, l05nK42d_diagMap_apply, map_smul,
       l05nK42d_permHom_apply]
@@ -1317,7 +1248,7 @@ private lemma l05nK42d_A_le_closure
         rcases hc k with h1 | h1
         · exact h1
         · exact absurd h1 hneg
-      simp [h1, Ne.symm (l05nK42d_neg_one_ne_one hp2)]
+      simp [h1, Ne.symm (nt1_neg_one_ne_one hp2)]
   rw [hdecomp]
   exact Subgroup.mul_mem _ hperm hdiag
 
@@ -1442,20 +1373,10 @@ private lemma l05nK42d_evenElem_mem
       (l05nK42d_evenSign (p := p) v) Finset.univ).symm).trans h'
   · intro i; rw [l05nK42d_evenElem_apply]
 
-private lemma l05nK42d_equivFun_b
-    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (k : Fin n) :
-    b.equivFun (b k) = Pi.single k 1 := by
-  funext j
-  rw [Module.Basis.equivFun_self, Pi.single_apply]
-  by_cases h : k = j
-  · rw [ite_eq_left h, ite_eq_left h.symm]
-  · rw [ite_eq_right h, ite_eq_right (fun hh => h hh.symm)]
-
 private lemma l05nK42d_bool_sign_inj {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {a b : Bool}
     (h : (if a then (-1 : ZMod p) else 1) = (if b then (-1 : ZMod p) else 1)) : a = b := by
-  cases a <;> cases b <;> simp_all [l05nK42d_neg_one_ne_one hp2]
-  · exact l05nK42d_neg_one_ne_one hp2 h.symm
+  cases a <;> cases b <;> simp_all [nt1_neg_one_ne_one hp2]
+  · exact nt1_neg_one_ne_one hp2 h.symm
 
 private lemma l05nK42d_evenElem_injective
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -1473,7 +1394,7 @@ private lemma l05nK42d_evenElem_injective
     have hv := congrArg (fun x : V ≃ₗ[ZMod p] V => b.equivFun (x (b i))) hval
     rw [l05nK42d_evenElem_apply, l05nK42d_evenElem_apply, map_smul, map_smul] at hv
     have h2 := congrFun hv (σ i)
-    simp only [Pi.smul_apply, smul_eq_mul, l05nK42d_equivFun_b, Pi.single_eq_same,
+    simp only [Pi.smul_apply, smul_eq_mul, l05nK42b_equivFun_b, Pi.single_eq_same,
       Pi.single_apply, mul_one] at h2
     by_cases hne : σ i = σ' i
     · exact hne
@@ -1485,7 +1406,7 @@ private lemma l05nK42d_evenElem_injective
     have hw := congrArg (fun x : V ≃ₗ[ZMod p] V => b.equivFun (x (b (Fin.castSucc i)))) hval
     rw [l05nK42d_evenElem_apply, l05nK42d_evenElem_apply, hσ, map_smul, map_smul] at hw
     have h2 := congrFun hw (σ' (Fin.castSucc i))
-    simp only [Pi.smul_apply, smul_eq_mul, l05nK42d_equivFun_b, Pi.single_eq_same,
+    simp only [Pi.smul_apply, smul_eq_mul, l05nK42b_equivFun_b, Pi.single_eq_same,
       mul_one, l05nK42d_evenSign_castSucc, l05nK42d_units_ite_val] at h2
     exact l05nK42d_bool_sign_inj (p := p) hp2 h2
   exact Prod.ext hσ hv
@@ -1528,33 +1449,11 @@ private lemma l05nK42d_card_coxeterD_le_A
 
 open CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin CFSG.Timmesfeld.ARS.CaseOA
 
-private theorem l05nK42d_coxeterMatrixD_eq (r : ℕ) :
-    ggCoxeterMatrixD r = coxeterMatrix (isFiniteType_cartanD r) := by
-  ext i j
-  rw [ggCoxeterMatrixD_apply, ← cartanD_eq r]
-  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
-  by_cases hij : i = j
-  · subst hij
-    rw [ite_eq_left rfl]
-    simp [cartanD, TauCeti.coxeterOrder_four]
-  · rw [ite_eq_right hij]
-    have hsymm : cartanD r j i = cartanD r i j := by
-      rw [cartanD_eq]
-      exact (CartanMatrix.D_isSymm r).apply i j
-    rw [hsymm]
-    have h01 : cartanD r i j = -1 ∨ cartanD r i j = 0 := by
-      rw [cartanD_eq]
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-      split_ifs <;> omega
-    rcases h01 with h | h
-    · rw [h]; simp [TauCeti.coxeterOrder_one]
-    · rw [h]; simp [TauCeti.coxeterOrder_zero]
-
 private lemma l05nK42d_finite_coxeterD (r : ℕ) (hr : 2 ≤ r) :
     Finite (ggCoxeterMatrixD r).Group := by
   rcases r with _ | n
   · omega
-  rw [l05nK42d_coxeterMatrixD_eq]
+  rw [pnd_coxeterMatrixD_eq]
   classical
   have key : ∀ w : (coxeterMatrix (isFiniteType_cartanD (n + 1))).Group,
       ∃ q : Equiv.Perm (Fin (n + 1)) × (Fin (n + 1) → ℤ),
@@ -1601,17 +1500,13 @@ private lemma l05nK42d_finite_coxeterD (r : ℕ) (hr : 2 ≤ r) :
     rw [(hq w).2.2 v, (hq w').2.2 v, hs, hπ]
   exact Finite.of_injective f hf
 
-private lemma l05nK42d_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
 private lemma l05nK42d_g_isRefl
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n) (ZMod p) V) (i : Fin n) :
     ZS.IsRefl p (l05nK42d_g hn b i) := by
   by_cases hi : i.val = n - 1
   · rw [l05nK42d_g_last hn b hi]
-    exact l05nK42d_Tm_isRefl b (l05nK42d_fin_ne (by simp only; omega))
+    exact l05nK42d_Tm_isRefl b (Fin.ne_of_val_ne (by simp only; omega))
   · rw [l05nK42d_g_adj hn b hi]
     exact l05nK42d_Tp_isRefl b (by
       intro h
@@ -1650,7 +1545,7 @@ theorem ggRC_linWeyl_of_even_signed {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V 
     ZS.LinWeyl p A := by
   refine ⟨Fin n, ggCoxeterMatrixD n, ?_, ?_⟩
   · refine Or.inl ⟨n, Equiv.refl (Fin n), by omega, Or.inr (Or.inr ⟨hn, ?_⟩)⟩
-    exact (l05nK42d_reindex_refl (ggCoxeterMatrixD n)).symm
+    exact (ggBCDE_reindex_refl (ggCoxeterMatrixD n)).symm
   · obtain ⟨e, he⟩ := ggRC_coxeterD_equiv_evenSigned hp2 hn b A hA
     refine ⟨e, ?_⟩
     intro i

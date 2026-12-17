@@ -13,6 +13,9 @@ public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
 public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryComponent
 public import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNIOne
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -60,11 +63,6 @@ theorem unitaryTwo_trace_surjective {f : ℕ} {K : Type} [Field K] [Finite K] [C
   simpa [g, A, Matrix.trace, Fin.sum_univ_two] using htrace
 
 
-theorem unitaryTwo_trace_map_ringEquiv {K : Type} [Field K] (τ : K ≃+* K)
-    (M : Matrix (Fin 2) (Fin 2) K) :
-    Matrix.trace (M.map τ) = τ (Matrix.trace M) := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.map_apply, map_sum]
-
 theorem unitaryTwo_trace_gl_conj {K : Type} [Field K] (D : GL (Fin 2) K)
     (M : Matrix (Fin 2) (Fin 2) K) :
     Matrix.trace ((D : Matrix (Fin 2) (Fin 2) K) * M *
@@ -99,7 +97,7 @@ theorem unitaryTwo_fieldAction_not_inner {f : ℕ} {K : Type} [Field K] [Finite 
         (((B⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)) from rfl]
     rw [unitaryTwo_trace_gl_conj]
     rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.coe_glAut]
-    rw [unitaryTwo_trace_map_ringEquiv, hgtr]
+    rw [trace_map_two, hgtr]
   have hinner : Matrix.trace (((f' g : ↥(LargeEvenSUGroup (Fin 2) K (2 ^ f))) :
       GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = (z : K) := by
     have hcongr : f' g = MulAut.conj C g := by
@@ -109,16 +107,6 @@ theorem unitaryTwo_fieldAction_not_inner {f : ℕ} {K : Type} [Field K] [Finite 
     rw [unitaryTwo_trace_gl_conj, hgtr]
   exact hz (haction.symm.trans hinner)
 
-
-theorem unitaryTwo_odd_card_units {F : Type} [Field F] [Finite F] [CharP F 2] :
-    Odd (Nat.card Fˣ) := by
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨k, -, hk⟩ := FiniteField.card F 2
-  rw [Nat.card_units, Nat.card_eq_fintype_card, hk]
-  obtain ⟨j, hj⟩ : ∃ j, (k : ℕ) = j + 1 := ⟨(k : ℕ) - 1, by have := k.pos; omega⟩
-  rw [hj, pow_succ]
-  have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  exact ⟨2 ^ j - 1, by omega⟩
 
 theorem unitaryTwo_largeEvenSL_two_perfect {F : Type} [Field F] [Finite F]
     (h4card : 4 ≤ Nat.card F) :
@@ -163,7 +151,7 @@ theorem unitaryTwo_matConjImage_subset_inn {F : Type} [Field F] [Finite F] [Char
     LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin 2) F)) Set.univ ⊆
       LargeEvenInnSet (LargeEvenProj (LargeEvenSLGroup (Fin 2) F)) :=
   CFSG.StandardType.matConjImage_gl_subset_inn (K := F) (d := 2)
-    (unitaryTwo_odd_card_units (F := F)).coprime_two_right
+    (odd_card_units (F := F)).coprime_two_right
 
 theorem unitaryTwo_largeEvenMarking_PSL2_not_inner {F : Type} [Field F] [Finite F]
     [CharP F 2] {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 2 ≤ f)
@@ -272,7 +260,7 @@ theorem unitaryTwo_fieldAction_oneMarking {f : ℕ} {K : Type} [Field K] [Finite
   let L := LargeEvenSLGroup (Fin 2) F
   let eL : Matrix.SpecialLinearGroup (Fin 2) F ≃* ↥L := InnerDiagA.slEquiv 1 F
   have hcenterSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ :=
-    CFSG.Timmesfeld.RankOne.center_SL2_eq_bot F
+    center_sl_eq_bot F
   have hcenterL : Subgroup.center ↥L = ⊥ := by
     rw [← Subgroup.map_center_eq eL, hcenterSL, Subgroup.map_bot]
   let Z0 := (LargeEvenScalars (Fin 2) F).subgroupOf L

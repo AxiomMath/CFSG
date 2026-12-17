@@ -9,6 +9,7 @@ import CFSG.Quasithin.Background.C126NatSL2
 public import CFSG.Quasithin.Vol2.Ch11SecOE8P
 public import CFSG.Quasithin.Vol2.Ch11SecOE8Q
 public import CFSG.Quasithin.Vol2.Ch11SecOE8S
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem inCalEi_sup_tA_of_quot_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [Ch
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
   have hJs : IsSimpleGroup (ModO2 X) := e.isSimpleGroup
   have hJnab : ∃ a b : ModO2 X, a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := SecE3.sl2_nonabelian (K := F)
+    obtain ⟨x, y, hxy⟩ := exists_noncommuting_sl2 (F := F)
     exact ⟨e.symm x, e.symm y, fun h => hxy (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
   have hJpsl : IsPSL 2 2 n (ModO2 X) := isPSL_two_of_mulEquiv_sl2 e hF hF4
   have hK2 : ∀ x ∈ K, ∃ k : ℕ, x ^ 2 ^ k ∈ X := by
@@ -92,7 +93,7 @@ theorem inCalEi_sup_tA_of_quot_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [Ch
   have hEII : ECaseII T A K := eCaseII_of_normal_perfect hXK hJn hXperf hJs hK2 hAK hAJ
   have hm : E3.mQuot A (pCoreOf 2 K) ≤ n :=
     mQuot_pCoreOf_le_of_normal_psl hXK hJn hJs hJnab hJpsl hK2 hAK hA
-  have hSyl : IsSylowIn 2 (T ⊓ K) K := SecU1.Comp.isSylowIn_sup hT.2.1 hτT hτN hL
+  have hSyl : IsSylowIn 2 (T ⊓ K) K := E2.E22N.E111R.isSylowIn_inf_sup hT.2.1 hτT hτN hL
   have hnot : ¬ A ≤ pCoreOf 2 K := by
     intro hAO
     obtain ⟨a, ha, x, hx, hne⟩ := hAJ
@@ -198,9 +199,9 @@ theorem inCalEi_of_twisted {L T A : Subgroup G} [hLn : L.Normal] (h : AlmostSimp
     have hmul := Subgroup.relIndex_mul_card (H := T ⊓ L₀) (K := L₀)
     rw [inf_of_le_left inf_le_right] at hmul
     obtain ⟨s, hs⟩ := Subgroup.card_dvd_of_le hZT
-    rw [Subgroup.card_map_of_injective hι, card_Wg] at hs
+    rw [Subgroup.card_map_of_injective hι, H13.F431.L3.P3.card_Wg] at hs
     have hL₀c : Nat.card L₀ = Nat.card K * (Nat.card K ^ 2 - 1) := by
-      rw [Nat.card_congr eL.toEquiv, card_SL_two]
+      rw [Nat.card_congr eL.toEquiv, card_specialLinear_two]
     rw [hs, hL₀c] at hmul
     have hKpos : 0 < Nat.card K := Nat.card_pos
     have hrs : (T ⊓ L₀).relIndex L₀ * s = Nat.card K ^ 2 - 1 := by
@@ -224,7 +225,7 @@ theorem inCalEi_of_twisted {L T A : Subgroup G} [hLn : L.Normal] (h : AlmostSimp
       exact ha
     have huL₀ : ι u ∈ L₀ := ⟨u, hWF (hBW huB), rfl⟩
     have : IsSimpleGroup SL(2, K) := E1.RootLift.isSimpleGroup_SL2 hK4
-    have hZ := SecE3.center_eq_bot_of_simple (SecE3.sl2_nonabelian (K := K))
+    have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (exists_noncommuting_sl2 (F := K))
     have hcen : eL ⟨ι u, huL₀⟩ ∈ Subgroup.center SL(2, K) := by
       rw [Subgroup.mem_center_iff]
       intro y

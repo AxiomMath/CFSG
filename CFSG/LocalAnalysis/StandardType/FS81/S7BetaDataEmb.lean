@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.S7E7Incl
 public import CFSG.LocalAnalysis.StandardType.FS81.S7CentDefs
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.S7PCoreCentE7
 import CFSG.LocalAnalysis.StandardType.FS81.S7PCoreConjE8
 import CFSG.LocalAnalysis.StandardType.FS81.S7CentRootThree
@@ -31,8 +30,8 @@ private theorem pCoreOf_centralizer_inf_range_map {H G : Type} [Group H] [Group 
     (φ : H →* G) (hφ : Function.Injective φ) (s : H) :
     pCoreOf 2 (φ.range ⊓ Subgroup.centralizer ({φ s} : Set G)) =
       (pCoreOf 2 (Subgroup.centralizer ({s} : Set H))).map φ := by
-  rw [inf_comm, centralizer_singleton_inf_range_eq_map φ hφ s]
-  exact CFSG.GroupTheory.pCoreOf_map_of_injective 2 φ hφ _
+  rw [inf_comm, map_cent_single φ hφ s]
+  exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 φ hφ _
 
 private theorem pCoreOf_centralizer_conj {G : Type*} [Group G] (g u : G) :
     pCoreOf 2 (Subgroup.centralizer ({g * u * g⁻¹} : Set G)) =

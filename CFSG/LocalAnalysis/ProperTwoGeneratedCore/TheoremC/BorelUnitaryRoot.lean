@@ -24,7 +24,7 @@ theorem inCenterOf_unitaryCoverRoot_iff (hcard : Nat.card K = (2 ^ f) ^ 2)
     have hz : z ∈ Subgroup.center (hermitianUnipotentCoord J) := by
       rw [Subgroup.mem_center_iff]
       intro v
-      apply CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+      apply BenderSuzuki.Converse.hUPSU_injective J hJ
       rw [map_mul, map_mul]
       exact hw _ ⟨v, rfl⟩
     rw [center_eq_ker_firstCoord J (2 ^ f) hcard hfixed] at hz
@@ -63,7 +63,7 @@ theorem card_inCenterOf_unitaryCoverRoot (hcard : Nat.card K = (2 ^ f) ^ 2)
     (fun z => ⟨hermitianUnipotentPSU J hJ z.1,
       (inCenterOf_unitaryCoverRoot_iff J hcard hfixed hJ).2 ⟨z.1, z.2, rfl⟩⟩) ⟨?_, ?_⟩)
   · intro z w h
-    exact Subtype.ext (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (congrArg Subtype.val h))
+    exact Subtype.ext (BenderSuzuki.Converse.hUPSU_injective J hJ (congrArg Subtype.val h))
   · rintro ⟨w, hw⟩
     obtain ⟨z, hz, rfl⟩ := (inCenterOf_unitaryCoverRoot_iff J hcard hfixed hJ).1 hw
     exact ⟨⟨z, hz⟩, rfl⟩

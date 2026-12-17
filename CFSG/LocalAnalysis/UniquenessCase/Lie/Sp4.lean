@@ -18,12 +18,6 @@ open Subgroup Matrix
 
 variable {K : Type} [Field K]
 
-theorem uc22pwI2_sp4_diagHom_torusHom (t : Fin 2 → Kˣ) :
-    diagHom 2 K ⟨torusHom t, torus_le_borelSubgroup ⟨t, rfl⟩⟩ = t := by
-  funext i
-  apply Units.ext
-  simp [diagHom, diagEntry, coe_torusHom]
-
 theorem uc22pwI2_sp4_borel :
     borelSubgroup 2 K = unipotent 2 K ⊔ torus 2 K ∧ Disjoint (unipotent 2 K) (torus 2 K) := by
   constructor
@@ -87,13 +81,6 @@ theorem uc22pwI2_sp4_tau_torus [CharP K 2] (t : Fin 2 → Kˣ) :
     simp [CFSG.QuasithinUnique.Lin2.Five.tauMat_apply, CFSG.QuasithinUnique.Lin2.Five.tauPair,
       uc22pwI2Rho]; ring
 
-theorem uc22pwI2_sp4_field_torus (σ : K ≃+* K) (t : Fin 2 → Kˣ) :
-    fieldSp 2 K σ (torusHom t) = torusHom (fun i => Units.map (σ : K →* K) (t i)) := by
-  apply statedSp_ext
-  rw [coe_fieldSp, coe_torusHom, coe_torusHom]
-  ext r c
-  fin_cases r <;> fin_cases c <;> simp
-
 variable (K) in
 @[expose] def uc22pwI2WeylGL : GL (Fin 2 ⊕ Fin 2) K where
   val := fromBlocks 0 1 (-1) 0
@@ -147,7 +134,7 @@ theorem uc22pwI2_weyl_gen :
   obtain ⟨hAeq, -⟩ := borel_overgroups A hBA
   have hcuts : borelCuts K A = ∅ := by
     by_contra hne
-    obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
     have hwA : uc22pwI2Weyl K ∈ A := Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
     rw [hAeq] at hwA
     have hw' := (mem_flagStabilizer.mp hwA) i hi

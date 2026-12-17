@@ -11,34 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
 
-private theorem s16k_qm_isPGroup_top_of_sq_eq_one {W : Type} [Group W]
-    (h : ∀ x : W, x ^ 2 = 1) : IsPGroup 2 (⊤ : Subgroup W) := fun x =>
-  ⟨1, Subtype.ext (by simpa using h (x : W))⟩
-
-private theorem s16k_qm_exists_induced_hom {W : Type} [CommGroup W] {A : Subgroup (MulAut W)}
-    {Z : Subgroup W} (hZA : ∀ a ∈ A, ∀ z ∈ Z, a z ∈ Z) :
-    ∃ ρ : ↥A →* MulAut (W ⧸ Z),
-      ∀ (a : ↥A) (w : W), ρ a (QuotientGroup.mk' Z w) = QuotientGroup.mk' Z ((a : MulAut W) w) := by
-  have hex : ∀ a : ↥A, ∃ ψ : MulAut (W ⧸ Z),
-      ∀ w : W, ψ (QuotientGroup.mk' Z w) = QuotientGroup.mk' Z ((a : MulAut W) w) := by
-    intro a
-    refine s16g_exists_induced_aut (QuotientGroup.mk' Z) (QuotientGroup.mk'_surjective Z) ?_
-    intro w
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply]
-    exact ⟨fun hw => (QuotientGroup.eq_one_iff ((a : MulAut W) w)).2
-        (hZA a a.2 w ((QuotientGroup.eq_one_iff w).1 hw)), fun haw => by
-      have haw' := (QuotientGroup.eq_one_iff ((a : MulAut W) w)).1 haw
-      have h2 := hZA a⁻¹ (inv_mem a.2) ((a : MulAut W) w) haw'
-      exact (QuotientGroup.eq_one_iff w).2 (by simpa using h2)⟩
-  choose ρ₀ hρ₀ using hex
-  have hmul : ∀ a b : ↥A, ρ₀ (a * b) = ρ₀ a * ρ₀ b := by
-    intro a b
-    ext q
-    obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective Z q
-    rw [hρ₀ (a * b) w, MulAut.mul_apply, hρ₀ b w, hρ₀ a ((b : MulAut W) w)]
-    rfl
-  exact ⟨MonoidHom.mk' ρ₀ hmul, fun a w => hρ₀ a w⟩
-
 private theorem s16k_qm_rho_injective {W : Type} [CommGroup W] [Finite W]
     {H A : Subgroup (MulAut W)} (hHA : H ≤ A)
     (hHn : ∀ a ∈ A, ∀ h ∈ H, a * h * a⁻¹ ∈ H)
@@ -156,10 +128,10 @@ theorem s16k_qm_quotMap {W : Type} [CommGroup W] [Finite W]
     have hmem : a⁻¹ * b * a ∈ H := H.mul_mem (H.mul_mem (H.inv_mem ha) hb) ha
     calc b (a z) = a ((a⁻¹ * b * a) z) := by simp [MulAut.mul_apply]
       _ = a z := by rw [hz _ hmem]
-  obtain ⟨ρ, hρ⟩ := s16k_qm_exists_induced_hom (A := H) (Z := fixV H) hZA
+  obtain ⟨ρ, hρ⟩ := s16k_exists_induced_hom (A := H) (Z := fixV H) hZA
   have hρinj : Function.Injective ρ :=
     s16k_qm_rho_injective (H := H) (A := H) le_rfl hHn hq hcomm ρ hρ
-  have hWp : IsPGroup 2 (⊤ : Subgroup W) := s16k_qm_isPGroup_top_of_sq_eq_one hsq
+  have hWp : IsPGroup 2 (⊤ : Subgroup W) := s16k_isPGroup_top_of_sq_eq_one hsq
   have hcardQ : Nat.card (W ⧸ fixV H) = 2 ^ E3.mQuot (⊤ : Subgroup W) (fixV H) := by
     have h1 : Nat.card (⊤ : Subgroup W) =
         2 ^ E3.mQuot (⊤ : Subgroup W) (fixV H) * Nat.card (fixV H) :=
@@ -228,7 +200,7 @@ theorem s16k_exists_quot_map (h : S16gRowCtx D V₀ V L hV) :
         ∀ B : Subgroup Q, (∀ (l : ↥(lBar V₀ V hV L)), ∀ b ∈ B, ρ l b ∈ B) → B = ⊥ ∨ B = ⊤) := by
   obtain ⟨Q, hQc, hQf, q, ρ, hqsurj, hqker, hρinj, heq, hexp, hcard, hirr⟩ :=
     s16k_qm_quotMap (W := Vtil V₀ V hV) (H := lBar V₀ V hV L) h.quasi h.comm_top
-      (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      (s15_LP_vtil_sq_eq_one V₀ V hV)
   refine ⟨Q, hQc, hQf, q, ρ, hqsurj, hqker, hρinj, heq, hexp, ?_, ?_⟩
   · rw [h.comm_top, top_inf_eq]
     exact hcard

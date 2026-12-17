@@ -38,12 +38,12 @@ theorem orth_comm (cx : Ctx15350 T Mc M V₁ V₂ t) {a b : G} (h : Orth153 cx.c
 theorem orth_one_left (cx : Ctx15350 T Mc M V₁ V₂ t) {b : G} (hb : b ∈ VZ T M) :
     Orth153 cx.c 1 b := by
   rw [orth_iff cx (VZ T M).one_mem hb]
-  exact quadPolar_one_left (qW_spec cx).1 _
+  exact S153.polar_one_left (qW_spec cx).1 _
 
 theorem orth_one_right (cx : Ctx15350 T Mc M V₁ V₂ t) {a : G} (ha : a ∈ VZ T M) :
     Orth153 cx.c a 1 := by
   rw [orth_iff cx ha (VZ T M).one_mem]
-  exact quadPolar_one_right (qW_spec cx).1 _
+  exact S153.polar_one_right (qW_spec cx).1 _
 
 theorem orth_conj (cx : Ctx15350 T Mc M V₁ V₂ t) {y : G} (hy : y ∈ M) {a b : G}
     (ha : a ∈ VZ T M) (hb : b ∈ VZ T M)
@@ -220,7 +220,7 @@ theorem inf_le_V (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t) (c 
   set X := U ⊓ rconj U g with hXdef
   have hYI : Y153 Mc M ≤ I := hI' ▸ le_sup_left
   have hgI : g ∈ I := hYI hg
-  obtain ⟨-, -, hST, hINorm, hSU⟩ := sx_facts_gen hI' (U_le_T cx) (T_le_normalizer_U cx)
+  obtain ⟨-, -, hST, hINorm, hSU⟩ := sx_facts_gen hI' (U_le_T cx) (S153E55.T_le_normalizer_U cx)
     cx.hF.normalizes_L cx.hF.sylow_LT
   have hgM : g ∈ M := Y153_le Mc M hg
   have hVn := cx.c.hyp.le_normalizer

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOL2
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3L2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem eq_central_involution {K T M : Subgroup X} (hX : E2P.ASHyp K T M) {v z :
     commute_closure hv2 hz2' hvz (hvM m hm) (hzM m hm) x hx
   have hsq : ∀ x ∈ V1, x * x = 1 := by
     intro x hx
-    rcases klein_closure hv2 hz2' hvz x hx with h | h | h | h <;> rw [h]
+    rcases RankThree.PartTwo.Sec21.Hering214.klein_closure hv2 hz2' hvz x hx with h | h | h | h <;> rw [h]
     · simp
     · exact hv2
     · exact hz2'

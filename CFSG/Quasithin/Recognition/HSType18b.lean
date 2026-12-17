@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.HSType18a
 public import CFSG.Sporadic.Recognition.HSWales
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -21,7 +23,7 @@ theorem inf_conj_c
     C.J ⊓ C.J.map (MulAut.conj c).toMonoidHom = C.L := by
   have hLc : C.L ≤ C.J.map (MulAut.conj c).toMonoidHom := by
     intro k hk
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hcL) k).mp hk
     rw [inv_inv] at this
     exact C.L_le_J this
@@ -45,7 +47,7 @@ theorem inf_conj_d
     C.J ⊓ C.J.map (MulAut.conj d).toMonoidHom = C.I0 := by
   have hIc : C.I0 ≤ C.J.map (MulAut.conj d).toMonoidHom := by
     intro k hk
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hdI) k).mp hk
     rw [inv_inv] at this
     exact C.I0_le_J this
@@ -115,7 +117,7 @@ theorem nonempty_mulEquiv_hs_of_card
   have hΓ : Γ.ncard = 77 :=
     C.ncard_orbit_eq d (C.inf_conj_d hdI hdJ') (by rw [C.card_I0, C.card_J])
   have hω : orbit (stabilizer G ω) ω = {ω} :=
-    CFSG.Sporadic.Recognition.HSWales.orbit_stabilizer_self ω
+    orbit_stabilizer_self ω
   have hdisj : ∀ x y : G ⧸ C.J, orbit (stabilizer G ω) x ≠ orbit (stabilizer G ω) y →
       Disjoint (orbit (stabilizer G ω) x) (orbit (stabilizer G ω) y) := by
     intro x y hne

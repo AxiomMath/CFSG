@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S7b
 public import CFSG.Walter.ReeOrder.JT.Section2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -152,7 +153,7 @@ theorem card_normalizer_sylow (hK : Nat.card K = p) (hp : Odd p) (h5 : 5 ≤ p)
       hV.card_four] at h1
     exact h1.symm
   have hdvd6 : Nat.card φ.range ∣ 6 := by
-    rw [← CFSG.Walter.JT.PSL2Facts.card_mulAut_of_isKleinFour V]
+    rw [← kleinFourAut_card V]
     exact Subgroup.card_subgroup_dvd_card _
   have hodd : ¬ 2 ∣ Nat.card φ.range := by
     rintro ⟨c, hc⟩

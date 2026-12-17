@@ -8,6 +8,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic12
 public import CFSG.GH74.GLS.C3.Layer1.Back91Core
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitReach
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GH74.GLS.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -65,24 +68,6 @@ theorem even_card_of_isPCompIn {M L : Subgroup G} (hL : IsPCompIn 2 M L) : Even 
     Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
   exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr h2 a b)
 
-omit [Finite G] in
-theorem mem_normalizer_of_commute {R : Subgroup G} {u : G} (h : ∀ r ∈ R, u * r = r * u) :
-    u ∈ normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  constructor
-  · intro hr
-    have : u * r * u⁻¹ = r := by rw [h r hr]; group
-    rw [this]; exact hr
-  · intro hr
-    have h2 := h _ hr
-    have : u * r * u⁻¹ = r := by
-      have h3 : u * (u * r * u⁻¹) = (u * r * u⁻¹) * u := h _ hr
-      have : u * r * u⁻¹ * u = u * r := by group
-      rw [this] at h3
-      exact mul_left_cancel h3
-    rwa [this] at hr
-
 
 theorem frattini_wrap {M L S : Subgroup G} (hLM : L ≤ M) (hLn : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L)
     (hS : IsSylowOf 2 S L) : ∀ n ∈ M, ∃ m ∈ L, ∃ x ∈ normalizer (S : Set G), n = m * x := by
@@ -120,23 +105,23 @@ theorem key_normalized (hG : IsSimpleGroup G) {M L Q : Subgroup G} (hM : IsCoato
   have huX : u ∈ conjugate M g := by
     have h1 : normalizer (R : Set G) ≤ conjugate M g :=
       normalizer_le_conjugate hΓ inf_le_left (one_le_pRank_of_ne_bot hR2 hR)
-    exact h1 (mem_normalizer_of_commute huR)
+    exact h1 (normalizer_of_commute huR)
   obtain ⟨K₀, hK₀L, hK₀C, hK₀P, hK₀cov⟩ := exists_fixedLayer hL hLn huC hu2
   set X := conjugate M g with hXdef
   have hK₀X : K₀ ≤ X ⊓ centralizer ({u} : Set G) := le_inf (hK₀L.trans hLg) hK₀C
   have hXC : X ⊓ centralizer ({u} : Set G) ≤ M ⊓ centralizer ({u} : Set G) :=
     le_inf (inf_le_right.trans hCu) inf_le_right
-  have hK₀P' : IsPCompIn 2 (X ⊓ centralizer ({u} : Set G)) K₀ := isPCompIn_of_le hK₀P hK₀X hXC
+  have hK₀P' : IsPCompIn 2 (X ⊓ centralizer ({u} : Set G)) K₀ := Iv251.isPCompIn_of_le hK₀P hK₀X hXC
   have hcX : cmap g X = M := cmap_cancel g M
   set u' := g * u * g⁻¹ with hu'
-  have hu'M : u' ∈ M := mem_conjugate_iff'.mp huX
+  have hu'M : u' ∈ M := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp huX
   have hu'2 : orderOf u' = 2 := by
     rw [← hu2]
     exact MulEquiv.orderOf_eq (MulAut.conj g) u
   have hinf : cmap g (X ⊓ centralizer ({u} : Set G)) = M ⊓ centralizer ({u'} : Set G) := by
     rw [cmap, Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, ← cmap, hcX]
     congr 1
-    have := ComponentClassification.GSLit.map_centralizer_singleton (MulAut.conj g) u
+    have := Wreathed.ReducedInvolution.centralizer_map_mulEquiv (MulAut.conj g) u
     rw [this]
     simp [hu', MulAut.conj_apply]
   have hK₀P'' : IsPCompIn 2 (M ⊓ centralizer ({u'} : Set G)) (cmap g K₀) := by
@@ -147,15 +132,15 @@ theorem key_normalized (hG : IsSimpleGroup G) {M L Q : Subgroup G} (hM : IsCoato
   ·
     have hK₀'L : cmap g K₀ ≤ L := by
       refine le_of_perfect_of_le_sup_odd (perfect_of_isPCompIn hK₀P'')
-        (TwoThin.card_pPrimeCoreOf_odd M) ?_ h
+        (Stage2.Signalizer.L52Two.odd_card_O M) ?_ h
       intro x hx
-      exact U1a.mem_normalizer_of_norm hLn (TwoThin.pPrimeCoreOf_le M hx)
+      exact U1a.mem_normalizer_of_norm hLn (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M hx)
     set L₁ := cmap g L with hL₁
     have hL₁M : L₁ ≤ M := by
       intro y hy
       have h1 : g⁻¹ * y * g ∈ L := mem_cmap.mp hy
       have h2 := hLg h1
-      rw [mem_conjugate_iff'] at h2
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h2
       have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
       rwa [e] at h2
     have hK₀L₁ : cmap g K₀ ≤ L₁ := Subgroup.map_mono hK₀L
@@ -163,10 +148,10 @@ theorem key_normalized (hG : IsSimpleGroup G) {M L Q : Subgroup G} (hM : IsCoato
       rw [hL₁, cmap, ← Subgroup.map_commutator, perfect_of_isPCompIn hL]
     have hO₁ : Odd (Nat.card ↥(cmap g (pPrimeCoreOf 2 L))) := by
       rw [cmap, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-      exact TwoThin.card_pPrimeCoreOf_odd L
+      exact Stage2.Signalizer.L52Two.odd_card_O L
     have hOn : cmap g (pPrimeCoreOf 2 L) ≤ normalizer ((L ⊓ L₁ : Subgroup G) : Set G) := by
       intro o ho
-      have hoL₁ : o ∈ L₁ := Subgroup.map_mono (TwoThin.pPrimeCoreOf_le L) ho
+      have hoL₁ : o ∈ L₁ := Subgroup.map_mono (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L) ho
       have hoM := hL₁M hoL₁
       rw [Subgroup.mem_normalizer_iff]
       intro y
@@ -209,12 +194,12 @@ theorem key_normalized (hG : IsSimpleGroup G) {M L Q : Subgroup G} (hM : IsCoato
       have h2 : ⁅k, l⁆ ∈ L := by
         rw [commutatorElement_def]
         exact L.mul_mem (hLn k hkM l hl) (L.inv_mem hl)
-      have h3 : ⁅k, l⁆ ∈ pPrimeCoreOf 2 L := inf_pPrimeCoreOf_le' hLM ⟨h2, h1⟩
+      have h3 : ⁅k, l⁆ ∈ pPrimeCoreOf 2 L := OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hLM ⟨h2, h1⟩
       rw [← commutatorElement_inv k l]
       exact (pPrimeCoreOf 2 L).inv_mem h3
     obtain ⟨S, hS⟩ := exists_isSylowOf 2 K₀
     have hcover : IsSylowOf 2 S L :=
-      isSylowOf_of_cover hK₀L (TwoThin.pPrimeCoreOf_le L) (TwoThin.card_pPrimeCoreOf_odd L)
+      isSylowOf_of_cover hK₀L (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L) (Stage2.Signalizer.L52Two.odd_card_O L)
         (fun l hl o ho => TwoThin.pPrimeCoreOf_normalized L hl ho) hK₀cov hS
     have hS2 : IsPGroup 2 S := hS.isPGroup
     have hSne : S ≠ ⊥ := by
@@ -231,10 +216,10 @@ theorem key_normalized (hG : IsSimpleGroup G) {M L Q : Subgroup G} (hM : IsCoato
     have hS'K : cmap g S ≤ CMK M L := (Subgroup.map_mono hS.le).trans hK₀'C
     have hS'2 : IsPGroup 2 (cmap g S) := hS2.map (MulAut.conj g).toMonoidHom
     obtain ⟨k, hk, hkS'⟩ :=
-      C3.Layer2.exists_mem_conj_le_of_isSylowOf hQ hS'K hS'2
+      LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQ hS'K hS'2
     have hS'Q : cmap g S ≤ conjugate Q k⁻¹ := by
       intro y hy
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa using hkS' y hy
     have hSne' : cmap g S ≠ ⊥ := by
       intro hb
@@ -244,10 +229,10 @@ theorem key_normalized (hG : IsSimpleGroup G) {M L Q : Subgroup G} (hM : IsCoato
     have hkM : k ∈ M := (U1a.mem_CMK_iff.1 hk).1
     have hN' : normalizer (cmap g S : Set G) ≤ M := by
       have := normalizer_le_conjugate hΓ hS'Q (one_le_pRank_of_ne_bot hS'2 hSne')
-      rwa [conjugate_of_mem (M.inv_mem hkM)] at this
+      rwa [Quasithin.H13.conjugate_eq_self_of_mem (M.inv_mem hkM)] at this
     have hNS : normalizer (S : Set G) ≤ X := by
       intro x hx
-      rw [hXdef, mem_conjugate_iff']
+      rw [hXdef, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       apply hN'
       rw [Subgroup.mem_normalizer_iff] at hx ⊢
       intro y
@@ -261,11 +246,11 @@ theorem key_normalized (hG : IsSimpleGroup G) {M L Q : Subgroup G} (hM : IsCoato
       intro n hn
       obtain ⟨m, hm, x, hx, rfl⟩ := hfr n hn
       exact X.mul_mem (hLg hm) (hNS hx)
-    have hMXeq : M = X := Subgroup.eq_of_le_of_card_ge hMX (by rw [hXdef, card_conjugate'])
+    have hMXeq : M = X := Subgroup.eq_of_le_of_card_ge hMX (by rw [hXdef, Stage1.Thm3.Sec8.conjugate_card])
     have hgN : g ∈ normalizer (M : Set G) := by
       rw [Subgroup.mem_normalizer_iff]
       intro h
-      have : g * h * g⁻¹ ∈ M ↔ h ∈ X := mem_conjugate_iff'.symm
+      have : g * h * g⁻¹ ∈ M ↔ h ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.symm
       rw [this, ← hMXeq]
     rw [hNM] at hgN
     exact hgN

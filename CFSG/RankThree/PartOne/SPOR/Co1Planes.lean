@@ -1,12 +1,14 @@
 module
 
 public import CFSG.RankThree.PartOne.SPOR.Co1PlanesSound
-public import CFSG.RankThree.PartOne.SPOR.Co1PlanesCheck
 public import CFSG.RankThree.PartOne.SPOR.Outer
 public import CFSG.RankThree.PartOne.KS.Arith
 public import CFSG.Sporadic.Co1Block.TwoACent
 public import CFSG.Sporadic.Co1Block.TwoCCent
 public import CFSG.Sporadic.Co1Block.TwoBCentBase2
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import Certificates.Kernel.Co1Planes.Glue
 
 public section
 
@@ -35,7 +37,7 @@ theorem co1_center_trivial :
   have hfin := CFSG.Sporadic.Co1.fam_co1_simplicity
   have : Finite CFSG.Blueprint.NativeSporadic.Co1 := hfin.1
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.Co1 := hfin.2.2
-  refine trivial_center_of_simple (not_commutative_of_simple_of_not_prime ?_)
+  refine trivial_center_of_simple (PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ?_)
   rw [CFSG.Sporadic.Co1.card_Co1]
   norm_num
 
@@ -80,9 +82,9 @@ theorem co1_cover_data :
   have hc := co1_center_trivial
   have hbase := co1_base_rep
   have hmem := co1_base_mem
-  obtain ⟨tA, htA, hA1, hA2⟩ := co1Class_cover co1Iota hbase hmem hι hc co1_plane_check_a
-  obtain ⟨tC, htC, hC1, hC2⟩ := co1Class_cover co1Iota hbase hmem hι hc co1_plane_check_c
-  obtain ⟨tB, htB, hB1, hB2⟩ := co1Class_cover co1Iota hbase hmem hι hc co1_plane_check_b
+  obtain ⟨tA, htA, hA1, hA2⟩ := co1Class_cover co1Iota hbase hmem hι hc CertificateChecks.KernelCo1Planes.okA
+  obtain ⟨tC, htC, hC1, hC2⟩ := co1Class_cover co1Iota hbase hmem hι hc CertificateChecks.KernelCo1Planes.okC
+  obtain ⟨tB, htB, hB1, hB2⟩ := co1Class_cover co1Iota hbase hmem hι hc CertificateChecks.KernelCo1Planes.okB
   have htA' : co1Iota tA = (iotaA : GL24) := by
     rw [htA, co1PlaneA_t]
     simp only [Nat.reduceSub, List.getD_cons_succ, List.getD_cons_zero]

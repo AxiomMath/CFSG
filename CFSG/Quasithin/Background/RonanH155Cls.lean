@@ -114,7 +114,7 @@ theorem alt4_chain {A : Subgroup P24} {l : List PG2}
     CFSG.Quasithin.rk ↥(A ⊓ fixO) = 3 ∧ CFSG.Quasithin.rk ↥(fixV (rImg Rc A)) = 3 ∧
       rkIdx (xiV (rImg Rc A)) ≤ 1 := by
   obtain ⟨hfix, hw, hwl, hnd, hlen⟩ := h
-  refine ⟨rk_eq_of_card ?_, rk_fixV_chain hAeq hfix, xi_idx_wit hAeq hw hwl⟩
+  refine ⟨LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow ?_, rk_fixV_chain hAeq hfix, xi_idx_wit hAeq hw hwl⟩
   rw [card_of_chain _ hnd _ (mem_inf_fixO_chain hAeq), hlen]
 
 theorem xi_le_chain {A : Subgroup P24} {l : List PG2}
@@ -167,7 +167,7 @@ theorem xi_KO_le : xiV (rImg Rc fixO) ≤ mS evenBasis :=
 
 theorem rk_W10 : CFSG.Quasithin.rk W10 = 10 := by
   unfold CFSG.Quasithin.rk
-  rw [chc_card_W10, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  rw [CFSG.Quasithin.RonanH163.ch_card_W10, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem witKO_length : witKO.length = 9 := by decide +kernel
 
@@ -184,7 +184,7 @@ theorem alt1_KO : CFSG.Quasithin.rk ↥(fixV (rImg Rc fixO)) = 5 ∧
   have hle : Nat.card (xiV (rImg Rc fixO)) ≤ 2 ^ 9 :=
     hH ▸ Subgroup.card_le_of_le xi_KO_le
   have hrk : CFSG.Quasithin.rk ↥(xiV (rImg Rc fixO)) = 9 :=
-    rk_eq_of_card (le_antisymm hle hge)
+    LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (le_antisymm hle hge)
   have h3 : CFSG.Quasithin.rk ↥(xiV (rImg Rc fixO)) + rkIdx (xiV (rImg Rc fixO)) = 10 :=
     (rk_add_rkIdx (xiV (rImg Rc fixO))).trans rk_W10
   omega

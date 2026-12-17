@@ -2,6 +2,9 @@ module
 
 import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
 public import CFSG.ClassicalInvolution.Q3.Q3T8Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -305,7 +308,7 @@ theorem exists_orderOf_four (hΩ : HypOmegaMod Ω)
   have hinfo := Q3CL.Thompson.inf_W_of_mem_D hΩ hW hR hK hRK
   obtain ⟨g, hg⟩ := exists_zpowers_eq_inf_W hΩ hW hR
   have hgm : g ∈ R ⊓ W := hg ▸ Subgroup.mem_zpowers g
-  obtain ⟨j, hj⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup hRK.2.1 hgm.1
+  obtain ⟨j, hj⟩ := orderOf_eq_two_pow_of_isPGroup hRK.2.1 hgm.1
   have hcard : orderOf g = Nat.card ↥(R ⊓ W) := by rw [← hg, Nat.card_zpowers]
   have h4 : 4 ≤ orderOf g := by rw [hcard]; exact hinfo.2.2.2.1
   have hj2 : 2 ≤ j := by
@@ -520,7 +523,7 @@ section
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 
-theorem thompsonStar : ThompsonStar := thompsonStar_of_key (fun _ _ _ _ hP => Q3CL.thompsonKey hP)
+theorem thompsonStar : ThompsonStar := thompsonStar_of_key (fun _ _ _ _ hP => Q3CL.Sec7.l7_1Key hP)
 end Asc77
 
 end
@@ -544,7 +547,7 @@ theorem conjSub_mem_omegaNbr (hΩ : HypOmegaMod Ω)
     (hRS : R ≤ (S : Subgroup G)) {z : G} (hz : IsUniqueInvolution K z) {s : G}
     (hs : s ∈ (S : Subgroup G)) (hfix : conjSub s R ≠ R) : conjSub s K ∈ omegaNbr Ω K := by
   exact CFSG.ClassicalInvolution.Asc77.T8.conjSub_mem_omegaNbrE hΩ.conjInvariant
-    (fun hM hR hRM => Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hM hR hRM)
+    (fun hM hR hRM => AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hM hR hRM)
     (fun hR => hΩ.eight_le_of_mem_RSet hR) (l6_7_proved G Ω hΩ S)
     (fun hK hJ hKJ hz hAJ hA2 hA3 hAc =>
       hΩ.le_normalizer_of_le_centralizer hK hJ hKJ hz hAJ hA2 hA3 hAc)
@@ -918,7 +921,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3CL.Thompson.Ctx.not_mem_closure {x 
   have hgN : g ∈ Subgroup.normalizer (W : Set G) := ((Subgroup.closure_le _).mpr hLN) hg
   obtain ⟨hRW, -, hcyc, h4, -⟩ :=
     Q3CL.Thompson.inf_W_of_mem_D c.hΩ c.hW (rep x).hR (rep x).hK (rep x).hRK
-  obtain ⟨v, hvU, hv2⟩ := exists_sq_ne_one hcyc (by omega)
+  obtain ⟨v, hvU, hv2⟩ := skel_exists_sq_ne hcyc (by omega)
   have hvKW : v ∈ (rep x).K ⊓ W := by rw [← hRW]; exact hvU
   have hgv : g * v * g⁻¹ = v := by
     have hcl : Subgroup.closure L ≤ Subgroup.centralizer ({v} : Set G) := by
@@ -978,7 +981,7 @@ theorem thompsonClique : ThompsonClique := by
   classical
   intro G _ _ Ω hP W hW hnc d hd
   have hΩ : HypOmegaMod Ω := hP.hyp
-  let c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.thompsonKey hP W hW, hP.aEmpty⟩
+  let c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.Sec7.l7_1Key hP W hW, hP.aEmpty⟩
   have hTT := Thompson.isTT_muDelta hΩ hW (Q3CL.thompsonCube hP W hW)
   have hS := Thompson.isStar_muDelta hΩ hW (thompsonStar G Ω hP W hW)
   obtain ⟨d₀, hd₀, a₀, ha₀, hn₀⟩ := Thompson.exists_not_conn_of_not_connected hΩ hW hnc
@@ -1060,3 +1063,37 @@ end Asc77
 end
 
 end CFSG.ClassicalInvolution.Q3.Q3T8
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Asc77.T8
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem repElt_commute_iff (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K) :
+    repElt ρ * repElt σ = repElt σ * repElt ρ ↔ σ.K ∈ omegaNbr Ω ρ.K :=
+  ⟨fun h => c.omega_of_comm ρ σ hne (congrArg Subtype.val h),
+    fun h => Subtype.ext (c.comm_of_omega ρ σ h)⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Asc77.T8
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem repElt_eq_iff (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) : repElt ρ = repElt σ ↔ ρ.K = σ.K
+    :=
+  ⟨fun h => c.K_eq_of_img_eq ρ σ (congrArg Subtype.val h),
+    fun h => Subtype.ext (c.img_eq_of_K_eq ρ σ h)⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8

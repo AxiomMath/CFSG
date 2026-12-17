@@ -5,6 +5,7 @@ import CFSG.Goldschmidt.Steps.G75Basic
 import CFSG.Quasithin.Recognition.Stroth.Str83G4S1Vertex
 public import CFSG.Quasithin.Recognition.Stroth.Str86AbHyp
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +27,7 @@ private theorem eq_bot_of_isPGroup_le_commutator
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hI2 : IsPGroup 2 I :=
-    (CFSG.Goldschmidt.G75.isPGroup_of_isElemAbelian hA).to_le hIA
+    (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA).to_le hIA
   have hWinf : W ⊓ Subgroup.centralizer ({y} : Set G) = ⊥ := by
     rw [hW]
     exact CFSG.Goldschmidt.G75.commutator_inf_centralizer_eq_bot hA hy hodd
@@ -136,7 +137,7 @@ theorem Str86AbHyp.mem_centralizer_z2_of_odd
     (le_sup_left : L1 ≤ L1 ⊔ Q1 L1 L2 S).trans hI.hZI
   have hSC1 : S ≤ Subgroup.centralizer (Z1 L1 L2 S : Set G) := by
     rw [hZ1eq, Subgroup.le_centralizer_iff]
-    exact (A4.omegaOneCenterOf_le_centerOf S).trans (A4.centerOf_le_centralizer S)
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans (A4.centerOf_le_centralizer S)
   have hwC1 : w ∈ Subgroup.centralizer (Z1 L1 L2 S : Set G) :=
     (sup_le hL1C1 hSC1) hwL
   set Z : Subgroup G := Z2 L1 L2 S with hZdef
@@ -168,7 +169,7 @@ theorem Str86AbHyp.mem_centralizer_z2_of_odd
     exact Subgroup.mem_centralizer_iff.mp hwC1 z hz
   have hWleZ : W ≤ Z := by
     rw [hWdef]
-    exact CFSG.Goldschmidt.G75.commutator_zpowers_le_self hwNZ
+    exact commutator_zpowers_le_self hwNZ
   have hWbot : W = ⊥ :=
     eq_bot_of_isPGroup_le_commutator (A := Z) (I := W) (T := S) (W := W) (y := w)
       hZea hwNZ hw hI.hF.1.h1.pgroup hSNW hWleZ le_rfl hWdef hC

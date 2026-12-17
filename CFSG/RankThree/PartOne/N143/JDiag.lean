@@ -214,8 +214,8 @@ theorem ActsBy.perm_eq_one {G : Type} [Group G] {A J : Subgroup G} {ρ : SL3 K �
     (KFU.torusElt_mem (by decide : (0 : Fin 3) ≠ 1) hζ.pow :
       KFU.torusElt 0 1 ζ ∈ KFU.torusVec p 3 K).1 k
   have h1 : m * diagSL (tSep ζ 0 1) hv0 * m⁻¹ = diagSL (tSep ζ 0 1) hv0 :=
-    hρ.eq_of_map_eq hp (by rw [conj_pow, Tor_pow_eq_one hw, mul_one, mul_inv_cancel])
-      (Tor_pow_eq_one hw) h
+    hρ.eq_of_map_eq hp (by rw [conj_pow, KFOUT3.Tor_pow_eq_one hw, mul_one, mul_inv_cancel])
+      (KFOUT3.Tor_pow_eq_one hw) h
   rw [hm _ hv0 hv1] at h1
   have h2 : ∀ a, permVec σ (tSep ζ 0 1) a = tSep ζ 0 1 a := by
     intro a

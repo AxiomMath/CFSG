@@ -40,16 +40,16 @@ theorem finite_cat_orthogonal {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogonal
   obtain ⟨d, hv⟩ := d
   rcases hd with ⟨r, q, rfl, hr3, hq⟩ | ⟨r, q, rfl⟩ | ⟨r, q, rfl⟩
   · have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     exact Finite.of_equiv _
       (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
         hr3).symm.toEquiv
   · have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     exact Finite.of_equiv _
       (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv).symm.toEquiv
   · have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     obtain ⟨b, c', hirr, ⟨e⟩⟩ :=
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
@@ -81,7 +81,7 @@ theorem fixPlaneGen_orthogonal_index
       let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
         hr3
       have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-        CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+        TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
       have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
           q.p ^ q.exponent := by
         rw [card_fixedField_eq]
@@ -97,7 +97,7 @@ theorem fixPlaneGen_orthogonal_index
       have hr4 : 4 ≤ r := hrange
       let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
       have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-        CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+        TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
       have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
           q.p ^ q.exponent := by
         rw [card_fixedField_eq]
@@ -115,7 +115,7 @@ theorem fixPlaneGen_orthogonal_index
         CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
           r q hv
       have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-        CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+        TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
       have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
           q.p ^ q.exponent := by
         rw [card_fixedField_eq]

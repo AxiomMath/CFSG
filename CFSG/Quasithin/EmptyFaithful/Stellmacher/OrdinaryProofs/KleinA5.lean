@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,13 +13,9 @@ namespace CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs
 open Equiv
 open scoped Pointwise
 
-theorem natCard_alternatingGroup_fin5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem four_eq_two_pow_factorization_alt5 :
     (4 : ℕ) = 2 ^ (Nat.card (alternatingGroup (Fin 5))).factorization 2 := by
-  rw [natCard_alternatingGroup_fin5, Nat.factorization_def _ Nat.prime_two]
+  rw [card_alternatingGroup_fin_five, Nat.factorization_def _ Nat.prime_two]
   have h1 : multiplicity 2 (2 ^ 2 * 15) = multiplicity 2 (2 ^ 2) + multiplicity 2 15 :=
     Nat.multiplicity_mul (by norm_num) (by norm_num)
   have h2 : multiplicity 2 (2 ^ 2) = 2 := Nat.multiplicity_prime_pow 2

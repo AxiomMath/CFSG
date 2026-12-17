@@ -152,7 +152,7 @@ theorem layer5_facts_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieT
   have he : e ≠ 0 := by
     rintro rfl
     simp at hq
-  have h2 := C25W.two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : 4 ≤ Nat.card (GaloisField p e) := by
     rw [GaloisField.card p e he]
     omega

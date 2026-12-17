@@ -65,8 +65,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
 public import CFSG.YGroups.Y443.Native.Image
-public import Certificates.Certificate13622Base
 public import Certificates.Data.CFSGNative.Timmesfeld.PcFus
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.Co1ThreeK.GlueNodes
+import Certificates.Kernel.Fi23Q.RestateGlue
 
 public section
 
@@ -157,7 +159,7 @@ theorem no295_suzM :
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     have hcard : Nat.card Esub = 360 := Esub_derived.2
     exact excl295At_of_ambient_simple yPerm_mem Esub_le_C eA.isSimpleGroup
-      (exists_noncomm_of_isSimpleGroup eA.isSimpleGroup (by rw [hcard]; norm_num))
+      (nonab_of_simple eA.isSimpleGroup (by rw [hcard]; norm_num))
       (by rw [hcard]; norm_num)
   rcases hcase with hD | hy1 | hy2
   · have hm : h * k * h⁻¹ ∈ suzM := suzM.mul_mem (suzM.mul_mem hh k.2) (suzM.inv_mem hh)
@@ -168,7 +170,7 @@ theorem no295_suzM :
   · exact Excl295At.of_isConj (hconj yPerm_mem hy1) hy
   · refine Excl295At.of_isConj (hconj (suzM.pow_mem yPerm_mem 2) hy2) ?_
     refine Excl295At.of_centralizer_eq ?_ hy
-    exact (centralizer_pow_two_eq (x := (⟨yPerm, yPerm_mem⟩ : ↥suzM))
+    exact (cen_sq_eq (g := (⟨yPerm, yPerm_mem⟩ : ↥suzM))
       (Subtype.ext (by simpa using yPerm_pow))).symm
 
 theorem no295_Suz :
@@ -240,12 +242,12 @@ theorem no295_Fi22 :
 theorem allExcl295_Fi23J :
     AllExcl295 ↥CFSG.Sporadic.Fi23.J := by
   intro x hx
-  obtain ⟨e, he, hex⟩ := Fi23Sylow.fi23ThreeTranspositionFixed x hx
+  obtain ⟨e, he, hex⟩ := CertificateChecks.KernelFi23Q.three_transposition_fixed x hx
   obtain ⟨t, ht, hcard, -⟩ :=
     CFSG.HardMathSupport.Dickson.I271.TabFi23.exists_lift_conj he hx hex.symm
   obtain ⟨k, hk, hc⟩ := fi22_classify t ht
   have h22 : 3 ^ 5 ∣ Nat.card (Subgroup.centralizer ({t} : Set ↥CFSG.Sporadic.Fi22.J)) := by
-    rw [card_centralizer_eq_of_isConj hc]
+    rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj hc]
     exact (by norm_num : 3 ^ 5 ∣ 2187).trans (three_pow_seven_dvd_card_centralizer_xRep hk)
   refine excl295At_of_le (J := Subgroup.centralizer ({x} : Set ↥CFSG.Sporadic.Fi23.J) ⊓
     Subgroup.centralizer ({e} : Set ↥CFSG.Sporadic.Fi23.J)) inf_le_left ?_
@@ -339,7 +341,7 @@ theorem card_co1E :
     Nat.card Co1T.eSplit.T = 3 ^ 6 := by
   rw [Co1T.SplitData.T, MonoidHom.range_eq_map,
     Subgroup.card_map_of_injective (Co1T.SplitData.φ_injective _), Subgroup.card_top,
-    Co3T.card_vec, Co1T.aGA_length]
+    ggKGTr_card_multiplicative, Co1T.aGA_length]
 
 theorem co1_eE_mem
     {k : ℕ} (hk : k < 729) : Co1Spor.eE k ∈ Co1T.eSplit.T := by
@@ -366,7 +368,7 @@ theorem allExcl295_GA :
   · exact hE (by norm_num)
   · exact hE (by norm_num)
   · have hx : MRep (CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeDRoot.rootRows3D ())
-        ((Co1T.root 2 : ↥GA) : GL24) := Co1T.wordL_rep _
+        ((Co1T.root 2 : ↥GA) : GL24) := CertificateChecks.KernelCo1ThreeK.wordL_repK _
     obtain ⟨-, -, hxy, hM, hy1⟩ := CFSG.HardMathSupport.Dickson.I271.TabCo1.moore_data hx
     obtain ⟨-, ⟨e⟩⟩ := (CFSG.Sporadic.SchreierLemmas.moore_alternating_presentation (n := 9)
       (by norm_num) CFSG.HardMathSupport.Dickson.I271.TabCo1.mooreM hM).2.2.2.2.2 (by norm_num)
@@ -378,7 +380,7 @@ theorem allExcl295_GA :
       rintro _ ⟨j, ⟨hj1, hj7⟩, rfl⟩
       exact ⟨Subgroup.mem_centralizer_singleton_iff.2 (hxy j hj1 (by omega)).symm,
         CFSG.HardMathSupport.Dickson.I271.TabCo1.mooreM_mem j⟩
-    obtain ⟨hsL, hnab, hcardL⟩ := CFSG.HardMathSupport.Dickson.I271.alt9_subgroup_data e
+    obtain ⟨hsL, hnab, hcardL⟩ := GLTheoremA.Fi24FiveRows.alt9_data e
     exact excl295At_of_ambient_simple (Co1T.root 2).2 hLC hsL hnab (by rw [hcardL]; norm_num)
 
 theorem no295_Co1 :
@@ -438,7 +440,7 @@ theorem allExcl295_Fi24J :
     @AllExcl295 ↥CFSG.Sporadic.Fi24.J _ Fi24Three.finite_J := by
   have : Finite ↥CFSG.Sporadic.Fi24.J := Fi24Three.finite_J
   intro x hx
-  obtain ⟨i, hi⟩ := Fi24Sylow.fi24ThreeClasses_holds x hx
+  obtain ⟨i, hi⟩ := Certificates.certificate13693 x hx
   have hord : orderOf (fi24Rep3 i) = 3 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hi
     rw [← hc, ← MulAut.conj_apply, MulEquiv.orderOf_eq, hx]
@@ -490,7 +492,7 @@ theorem allExcl295_MGriess : AllExcl295 MGriess := by
     · obtain ⟨e⟩ := hsh
       refine excl295At_of_le (J := Subgroup.centralizer ({α} : Set MGriess) ⊓
         Subgroup.centralizer ({s} : Set MGriess)) inf_le_right ?_
-      rw [Nat.card_congr e.toEquiv, CFSG.RankThree.OddKernel.card_Th_eq]
+      rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Th.card_nativeTh_kernel]
       norm_num
   · have hinv' : ¬ InvertedByTwoA (φ s) := fun h => hinv (by
       simpa using InvertedByTwoA.map φ.symm h)
@@ -787,7 +789,7 @@ theorem input29_5'LieD42_of_t2
     have hcT : Nat.card ↥((CFSG.HardMathSupport.Dickson.Bal207.D42Tri.l0Sub.comap
         (CFSG.HardMathSupport.Dickson.Bal207.D42Tri.conjEmb e g)).map L.subtype) = 6048 := by
       rw [Nat.card_congr f.toEquiv, CFSG.HardMathSupport.Dickson.Bal207.D42Tri.card_l0Sub]
-    obtain ⟨a₁, a₂, ha⟩ := exists_noncomm_of_isSimpleGroup hsT (by rw [hcT]; norm_num)
+    obtain ⟨a₁, a₂, ha⟩ := nonab_of_simple hsT (by rw [hcT]; norm_num)
     exact CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.not_isPSolvable_three_of_simple hsT
       (fun ⟨hcomm⟩ => ha (hcomm.comm a₁ a₂)) (by rw [hcT]; norm_num)
       (CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_of_le hsolv hTC)
@@ -822,7 +824,7 @@ theorem input29_5'LieD42_of_t2
       rw [Nat.card_congr ε.toEquiv, hCc]
     have hf : (216 : ℕ).factorization 3 = 3 := by
       rw [show (216 : ℕ) = 3 ^ 3 * 8 by norm_num, Nat.factorization_mul (by norm_num)
-        (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+        (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_three,
         Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     let S₁ : Sylow 3 ↥(L ⊓ Subgroup.centralizer ({x} : Set X)) :=
       { toSubgroup := Q.subgroupOf (L ⊓ Subgroup.centralizer ({x} : Set X))
@@ -921,7 +923,7 @@ theorem input29_5'Lie_of_id
         exact inf_of_le_right hPi
       rw [← hFm, Subgroup.card_map_of_injective hconj]
       exact (CFSG.LocalAnalysis.GLTheoremA.CatB.card_le_81_d4 hL42
-        (isElemAbelian_comap hconj hPa)).trans (by norm_num)
+        (StandardType.ggF4_isElemAbelian_comap hconj hPa)).trans (by norm_num)
     · exact (CFSG.LocalAnalysis.GLTheoremA.D4XF.d4two_aut_le hL42 _ hPa hPi).trans
         (by norm_num)
   ·
@@ -933,7 +935,7 @@ theorem input29_5'Lie_of_id
       Or.inl ⟨by simp [CFSG.Blueprint.classicalTags],
         CFSG.LocalAnalysis.GLTheoremA.D4XF.statedModel_of_d4two hL42⟩
     obtain ⟨E, hEa, hE81, hDE⟩ := CFSG.RankThree.PartTwo.Sec4.Item434O8pOuter.exists_e81_of_e9_o8p
-      hLie (isElemAbelian_comap L.subtype_injective hDa) hD'c
+      hLie (StandardType.ggF4_isElemAbelian_comap L.subtype_injective hDa) hD'c
     have hEle := CFSG.LocalAnalysis.GLTheoremA.CatB.card_le_81_d4 hL42 hEa
     refine ⟨E.map L.subtype, fun y hy => ⟨⟨y, hDL hy⟩, hDE hy, rfl⟩, Subgroup.map_subtype_le E,
       CFSG.SectionRank.isElemAbelian_map hEa _, ?_⟩

@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,27 +17,6 @@ open CFSG.RankThree.Classical2 CFSG.Assembly CFSG.Assembly.RankThreeEven
 section Closure
 
 variable {T : Type*} [Group T]
-
-theorem commute_of_mem_closure {S : Set T} (hS : ∀ s ∈ S, ∀ t ∈ S, Commute s t) {x y : T}
-    (hx : x ∈ Subgroup.closure S) (hy : y ∈ Subgroup.closure S) : Commute x y := by
-  have hyS : ∀ s ∈ S, Commute s y := by
-    intro s hs
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {s} :=
-      (Subgroup.closure_le _).2 fun t ht =>
-        Subgroup.mem_centralizer_singleton_iff.2 (hS t ht s hs).eq
-    exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hy)).symm
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer {y} :=
-    (Subgroup.closure_le _).2 fun s hs => Subgroup.mem_centralizer_singleton_iff.2 (hyS s hs).eq
-  exact Subgroup.mem_centralizer_singleton_iff.1 (hle hx)
-
-theorem pow_eq_one_of_mem_closure {S : Set T} (hS : ∀ s ∈ S, ∀ t ∈ S, Commute s t) {n : ℕ}
-    (hSn : ∀ s ∈ S, s ^ n = 1) {x : T} (hx : x ∈ Subgroup.closure S) : x ^ n = 1 := by
-  induction hx using Subgroup.closure_induction with
-  | mem s hs => exact hSn s hs
-  | one => exact one_pow n
-  | mul a b ha hb iha ihb =>
-    rw [(commute_of_mem_closure hS ha hb).mul_pow, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
 
 end Closure
 
@@ -52,7 +36,7 @@ theorem liftComm_eq_one_of_conj_inv (hφ : Function.Surjective φ)
     exact inv_mul_cancel _
   have hp1 : liftComm φ hφ s t ^ p = 1 := by
     rw [← liftComm_pow_left hφ hker h, hs, liftComm_one_left hφ hker]
-  exact eq_one_of_sq_eq_one_of_pow_eq_one hp h2 hp1
+  exact StandardType.TableBExc.eq_one_of_sq_of_pow_odd hp h2 hp1
 
 theorem liftComm_eq_one_of_mem_closure (hφ : Function.Surjective φ)
     (hker : φ.ker ≤ Subgroup.center Y) {S : Set T} (hS : ∀ s ∈ S, ∀ t ∈ S, Commute s t)
@@ -65,16 +49,16 @@ theorem liftComm_eq_one_of_mem_closure (hφ : Function.Surjective φ)
     | mem s hs => exact h s hs t ht
     | one => exact liftComm_one_left hφ hker t
     | mul a b ha hb iha ihb =>
-      rw [liftComm_mul_left hφ hker (commute_of_mem_closure hS hb htc), iha, ihb, one_mul]
+      rw [liftComm_mul_left hφ hker (commute_of_mem_closure_pairwise hS hb htc), iha, ihb, one_mul]
     | inv a ha iha =>
-      rw [liftComm_inv_left hφ hker (commute_of_mem_closure hS ha htc), iha, inv_one]
+      rw [liftComm_inv_left hφ hker (commute_of_mem_closure_pairwise hS ha htc), iha, inv_one]
   induction hy using Subgroup.closure_induction with
   | mem t ht => exact h1 t ht x hx
   | one => exact liftComm_one_right hφ hker x
   | mul a b ha hb iha ihb =>
-    rw [liftComm_mul_right hφ hker (commute_of_mem_closure hS hx hb), iha, ihb, one_mul]
+    rw [liftComm_mul_right hφ hker (commute_of_mem_closure_pairwise hS hx hb), iha, ihb, one_mul]
   | inv a ha iha =>
-    rw [liftComm_swap, liftComm_inv_left hφ hker (commute_of_mem_closure hS ha hx),
+    rw [liftComm_swap, liftComm_inv_left hφ hker (commute_of_mem_closure_pairwise hS ha hx),
       liftComm_swap, iha, inv_one, inv_one, inv_one]
 
 theorem comap_closure_comm (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center Y)
@@ -134,7 +118,7 @@ theorem card_closure_of_inversions {ι : Type*} [Fintype ι] [DecidableEq ι] {r
     have hr1 : (h i ^ k) ^ r = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hord i,
         pow_orderOf_eq_one, one_zpow]
-    exact eq_one_of_sq_eq_one_of_pow_eq_one hr h2 hr1
+    exact StandardType.TableBExc.eq_one_of_sq_of_pow_odd hr h2 hr1
   rw [hcl, card_iSup_eq_prod hcommH hind]
   simp only [Nat.card_zpowers, hord, Finset.prod_const, Finset.card_univ]
 
@@ -158,7 +142,7 @@ theorem inversion_basis_package (hφ : Function.Surjective φ) (hker : φ.ker �
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact hcomm i j
   have hpow : ∀ i, h i ^ r = 1 := fun i => by rw [← hord i, pow_orderOf_eq_one]
-  refine ⟨⟨⟨⟨fun a b => Subtype.ext (commute_of_mem_closure hS a.2 b.2).eq⟩⟩, fun x hx =>
+  refine ⟨⟨⟨⟨fun a b => Subtype.ext (commute_of_mem_closure_pairwise hS a.2 b.2).eq⟩⟩, fun x hx =>
     pow_eq_one_of_mem_closure hS (by rintro _ ⟨i, rfl⟩; exact hpow i) hx⟩,
     card_closure_of_inversions hodd h w hcomm hord hinv hfix, ?_⟩
   refine comap_closure_comm hφ hker hS ?_
@@ -172,11 +156,6 @@ theorem inversion_basis_package (hφ : Function.Surjective φ) (hker : φ.ker �
 end Package
 
 section Witness
-
-theorem centralizer_le_normalizer_zpowers {G : Type*} [Group G] (u : G) :
-    Subgroup.centralizer {u} ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_le_normalizer _
 
 theorem isTwoLocal_normalizer_zpowers {G : Type*} [Group G] {u : G} (hu : orderOf u = 2) :
     IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers u : Set G)) := by
@@ -205,7 +184,7 @@ theorem central_cover_involution_witness (hφ : Function.Surjective φ)
   obtain ⟨u, huY, hu, A, hA, hAab, hAcard⟩ :=
     exists_involution_elemAbelian_of_cover Y hφ hker hp hp2 hDp hF hr hz1 hz2 hzD
   exact ⟨u, huY, hu, A, hA, hAab, hAcard,
-    (le_inf_iff.1 hA).2.trans (centralizer_le_normalizer_zpowers u),
+    (le_inf_iff.1 hA).2.trans (ggSix_centralizer_le_normalizer_zpowers u),
     isTwoLocal_normalizer_zpowers hu,
     le_localRank_of_involution_elemAbelian hp hu (le_inf_iff.1 hA).2 hAab hAcard⟩
 

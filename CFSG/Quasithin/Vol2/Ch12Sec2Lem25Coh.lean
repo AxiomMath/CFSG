@@ -49,7 +49,7 @@ theorem exists_eq_of_isCocycle_of_axis [FiniteDimensional (ZMod 2) E]
         mul_transvection_mul_inv g h₀' (transvection_comp_apply_eq_zero g h₀')]
       ext x
       rw [transvection_apply, transvection_apply, LinearEquiv.apply_symm_apply]
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hfg, LinearEquiv.apply_symm_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hfg, LinearEquiv.apply_symm_apply]
     have e1 := hcongr (lift f d h) k (by rw [hlift, hk])
     have e2 : δ (k * l) = δ l := by
       rw [show k * l = l * lift f₀ (g.symm d) h₀' by rw [hkdef]; group, hδ,

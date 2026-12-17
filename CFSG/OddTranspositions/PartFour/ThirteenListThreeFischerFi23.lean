@@ -2,6 +2,8 @@ module
 
 public import CFSG.OddTranspositions.PartFour.ThirteenListThreeFischerY
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23ThreeA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartOne.N143.O7
 
 public section
 
@@ -100,17 +102,17 @@ theorem exists_fi23_refl_embedding :
     have hle : f.range ≤ Subgroup.centralizer ({z} : Set J) := by
       rw [hfrange, Subgroup.closure_le]
       rintro g ⟨i, rfl⟩
-      exact cen_iff' (hsz i)
-    exact cen_iff (G := J) (t := z) (u := g) (hle hg)
+      exact mem_centralizer_singleton_of_comm (hsz i)
+    exact comm_of_mem_centralizer (G := J) (t := z) (u := g) (hle hg)
   let N := Subgroup.closure (Set.range s ∪ {z})
   have hN : f.range ≤ N := hfrange ▸ Subgroup.closure_mono Set.subset_union_left
   have hzN : z ∈ N := Subgroup.subset_closure (Set.mem_union_right _ rfl)
   have hNC : N ≤ Subgroup.centralizer ({z} : Set J) := by
     rw [Subgroup.closure_le]
     rintro g (⟨i, rfl⟩ | hg)
-    · exact cen_iff' (hsz i)
+    · exact mem_centralizer_singleton_of_comm (hsz i)
     · rw [Set.mem_singleton_iff.mp hg]
-      exact cen_iff' rfl
+      exact mem_centralizer_singleton_of_comm rfl
   have hNcard : Nat.card N ≤ 3 * 4585351680 := by
     have h := Subgroup.card_le_of_le hNC
     rw [card_cent_t3_zero] at h
@@ -120,7 +122,7 @@ theorem exists_fi23_refl_embedding :
   have := tabFi23_isSimpleGroup_om
   have : Finite (YGroup 3 2 2) := Nat.finite_of_card_ne_zero (by rw [card_y322]; decide)
   obtain ⟨hker, -⟩ := tabFi23_recog_abstract tabFi23_center_om πO hπO hπOcard
-    f hnc z hz hzc N hN hzN (by rw [tabFi23_card_om]; exact hNcard)
+    f hnc z hz hzc N hN hzN (by rw [AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om]; exact hNcard)
   have hker' : f.ker = π.ker := hker.trans (hπOker.trans hπker.symm)
   let κ : R3 sevenForm →* J := π.liftOfSurjective hπ ⟨f, hker'.ge⟩
   have hκcomp : ∀ y, κ (π y) = f y :=

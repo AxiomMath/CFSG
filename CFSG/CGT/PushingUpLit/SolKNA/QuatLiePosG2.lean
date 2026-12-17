@@ -10,7 +10,6 @@ public import CFSG.CGT.PushingUpLit.SolK.Inputs
 public import CFSG.CGT.PushingUpLit.SolKNA.Quaternion
 public import CFSG.CGT.PushingUpLit.Statements
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -25,10 +24,11 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.G2Three.Final
 
 public section
 
@@ -73,27 +73,6 @@ theorem isPGroup_two_of_quaternion {X : Type*} [Group X] {Q : Subgroup X} {n : �
       _ = 2 ^ n := by congr 1; omega
   exact h4
 
-theorem exists_conj_mem_of_isPGroup {H : Type*} [Group H] [Finite H] {S : Subgroup H}
-    (hSp : IsPGroup 2 S) (hSi : ¬ 2 ∣ S.index) {Q : Subgroup H} (hQ : IsPGroup 2 Q) :
-    ∃ c : H, ∀ q ∈ Q, c * q * c⁻¹ ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := hQ.exists_le_sylow
-  let SS : Sylow 2 H := hSp.toSylow hSi
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H SS P
-  have hPeq : (P : Subgroup H) = S.map (MulAut.conj g).toMonoidHom := by
-    have h1 : ((g • SS : Sylow 2 H) : Subgroup H) = (P : Subgroup H) := by rw [hg]
-    rw [Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe] at h1
-    exact h1.symm
-  refine ⟨g⁻¹, fun q hq => ?_⟩
-  have hqP : q ∈ (P : Subgroup H) := hP hq
-  rw [hPeq] at hqP
-  obtain ⟨s, hs, rfl⟩ := hqP
-  have e : g⁻¹ * (MulAut.conj g).toMonoidHom s * g⁻¹⁻¹ = s := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  rw [e]
-  exact hs
-
 theorem nonempty_quaternion_two_of_sylow {X : Type} {H : Type*} [Group X] [Group H] [Finite H]
     (ψ : X →* H) (hψ : Function.Injective ψ) {S : Subgroup H} (hSp : IsPGroup 2 S)
     (hSi : ¬ 2 ∣ S.index)
@@ -111,7 +90,7 @@ theorem nonempty_quaternion_two_of_sylow {X : Type} {H : Type*} [Group X] [Group
   let φ : QuaternionGroup (2 ^ (n - 2)) →* H := (ψ.comp Q.subtype).comp e.symm.toMonoidHom
   have hφ : Function.Injective φ := (hψ.comp Q.subtype_injective).comp e.symm.injective
   have hQp : IsPGroup 2 (Q.map ψ) := (isPGroup_two_of_quaternion e hn).map ψ
-  obtain ⟨c, hc⟩ := exists_conj_mem_of_isPGroup hSp hSi hQp
+  obtain ⟨c, hc⟩ := ffRA_exists_conj_le hSp hSi hQp
   have hmem : ∀ z : QuaternionGroup (2 ^ (n - 2)), c * φ z * c⁻¹ ∈ S := fun z =>
     hc _ ⟨((e.symm z : ↥Q) : X), (e.symm z).2, rfl⟩
   refine hfree (c * φ x₀ * c⁻¹) (hmem x₀) (c * φ y₀ * c⁻¹) (hmem y₀) ?_ ?_ ?_ ?_
@@ -169,7 +148,7 @@ theorem S2H_q16Free : ∀ x ∈ G2Three.S2H, ∀ y ∈ G2Three.S2H, x ^ 8 = 1 �
   intro x hx y hy h8 h4 hy2 hxy
   obtain ⟨k, hk, hkx⟩ := G2Three.exists_code_S2 (Subgroup.mem_subgroupOf.mp hx)
   obtain ⟨k', hk', hky⟩ := G2Three.exists_code_S2 (Subgroup.mem_subgroupOf.mp hy)
-  have hcan : allCheck canon14 elemsS = true := G2Three.certS.2.2.2
+  have hcan : allCheck canon14 elemsS = true := KD.G2Three.okS.2.2.2
   have hfree : allCheck (q16FreeAt elemsS) elemsS = true :=
     Certificates.certificate77002
   let ρ : G2Three.H3 →* Matrix (Fin 14) (Fin 14) (ZMod 3) :=

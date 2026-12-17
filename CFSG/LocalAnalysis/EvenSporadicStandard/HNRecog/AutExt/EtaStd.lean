@@ -75,7 +75,7 @@ theorem exists_eta_Gz_of_std (h : F5Std a z) {w x : G} (hw : IsConj z w) (hx : I
     have hTp : IsPGroup 2 ↥T :=
       hAH.plus.isExtraspecialPGroup.1.comap_of_injective _ (Subgroup.inclusion_injective hY'Gx)
     have hTle : T ≤ CFSG.pCore 2 ↥(derivedOf (Gxy x w)) :=
-      CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hTn hTp
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hTn hTp
     have hl₀ : (⟨(y : G), hyY'⟩ : ↥(derivedOf (Gxy x w))) ∈
         CFSG.pCore 2 ↥(derivedOf (Gxy x w)) := hTle hyQ
     exact (hψker ⟨(y : G), hyY'⟩).mpr (Subgroup.mem_map.mpr ⟨_, hl₀, rfl⟩)

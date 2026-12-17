@@ -60,18 +60,14 @@ theorem sufR_append {A B : List Char} {wd n w lines la d : Nat} {F : Nat → Nat
   unfold sufR
   rw [rec_append (fun _ _ _ _ => rfl), s, Nat.add_comm la d]
 
-theorem dropL2 (cs : List Char) (x y : Nat) : dropL x (dropL y cs) = cs.drop (y + x) := by
-  simp only [dropL_eq, List.drop_drop]
-  all_goals (congr 1; omega)
-
 theorem sufR_step {cs : List Char} {wd n w lines la d d' K x y x' y' : Nat} {F : Nat → Nat}
     (hA : hexBind (takeL K (dropL x (dropL y cs))) wd n w la 0 la (shF F d) = true)
     (hm : y + x + K = y' + x') (hd : d + la = d') (hle : d + la ≤ lines)
     (hnext : sufR wd n w lines F (dropL x' (dropL y' cs)) d' = true) :
     sufR wd n w lines F (dropL x (dropL y cs)) d = true := by
-  rw [takeL_eq, dropL2] at hA
-  rw [dropL2, ← hm] at hnext
-  rw [dropL2, ← List.take_append_drop K (cs.drop (y + x)), sufR_append hA hle, hd,
+  rw [takeL_eq, KC.Misc.HexFlat.dropL_dropL] at hA
+  rw [KC.Misc.HexFlat.dropL_dropL, ← hm] at hnext
+  rw [KC.Misc.HexFlat.dropL_dropL, ← List.take_append_drop K (cs.drop (y + x)), sufR_append hA hle, hd,
     List.drop_drop]
   first
     | exact hnext
@@ -88,7 +84,7 @@ theorem sufR_last {cs : List Char} {wd n w lines la d x y : Nat} {F : Nat → Na
 theorem hexBind_of_sufR {cs : List Char} {wd n w lines : Nat} {F : Nat → Nat} (hwd : 0 < wd)
     (h : sufR wd n w lines F (dropL 0 (dropL 0 cs)) 0 = true) :
     hexBind cs wd n w lines 0 lines F = true := by
-  rw [dropL2, List.drop_zero] at h
+  rw [KC.Misc.HexFlat.dropL_dropL, List.drop_zero] at h
   unfold hexBind
   rw [bAnd_iff, bAnd_iff]
   refine ⟨Nat.blt_eq.mpr hwd, Nat.ble_eq.mpr (by change 0 + lines ≤ lines; omega), ?_⟩

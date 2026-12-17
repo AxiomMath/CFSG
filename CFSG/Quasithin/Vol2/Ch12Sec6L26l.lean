@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26k
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGFacts26
 public import CFSG.Quasithin.Vol2.Ch12Sec6D29
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,19 +32,19 @@ theorem inv_bar (h1224 : Lemma12_6_24) (F : Frame126 T L V) (hH : Hyp126 G T L V
   have hodd : (y : G) ^ (2 * m + 1) ∈ pCoreOf 2 H := by
     have : ((y ^ (2 * m + 1) : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) = 1 := by
       rw [QuotientGroup.mk_pow, ← hm, pow_orderOf_eq_one]
-    exact (mk_eq_one_iff _).mp this
+    exact (He16.mk_eq_one_iff_mem_pCoreOf' _).mp this
   have hinv' : v * y * v⁻¹ * y ∈ pCoreOf 2 H := by
     have : ((⟨v, hvH⟩ * y * (⟨v, hvH⟩ : ↥H)⁻¹ * y : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) = 1 := by
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
         hinv, inv_mul_cancel]
-    exact (mk_eq_one_iff _).mp this
+    exact (He16.mk_eq_one_iff_mem_pCoreOf' _).mp this
   rcases inverted_pow_mem h hidx hyp5 hcard hC hv hvQ y.2 hinv' hodd with h3 | h5
   · left
     rw [← QuotientGroup.mk_pow]
-    exact (mk_eq_one_iff (y ^ 3)).mpr h3
+    exact (He16.mk_eq_one_iff_mem_pCoreOf' (y ^ 3)).mpr h3
   · right
     rw [← QuotientGroup.mk_pow]
-    exact (mk_eq_one_iff (y ^ 5)).mpr h5
+    exact (He16.mk_eq_one_iff_mem_pCoreOf' (y ^ 5)).mpr h5
 
 omit [Finite G] in
 theorem mem_normalizer_closure {S : Set G} {x : G} (h1 : ∀ s ∈ S, x * s * x⁻¹ ∈ S)

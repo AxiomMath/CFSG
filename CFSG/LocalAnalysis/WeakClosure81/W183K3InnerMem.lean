@@ -18,7 +18,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V}
 
 omit [Finite V] in
-private theorem w183k3_isSylowIn_imgOf_range {R L N : Subgroup (LGL 2 V)}
+public theorem w183k3_isSylowIn_imgOf_range {R L N : Subgroup (LGL 2 V)}
     (hcore : QuasiCore R L N) {T : Subgroup (LGL 2 V)} (hTR : IsSylowIn 2 T R) :
     IsSylowIn 2 (imgOf (psiQuot R L hcore.normal) T)
       (psiQuot R L hcore.normal).range := by

@@ -3,16 +3,13 @@ module
 public import CFSG.Sporadic.SmallOddCore.HSLocal
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.GroupCentralQuotient
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.Sporadic.SmallOddCore
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
-
-theorem card_nativeHS :
-    Nat.card NativeSporadic.HS = 44352000 := by
-  rw [Nat.card_congr CFSG.Sporadic.Schreier.hsPermEquiv.toEquiv, CFSG.Sporadic.Schreier.card_hsP]
 
 theorem commuting_block_hs_overgroup_exclusion
     {G : Type*} [Group G] [Finite G]
@@ -41,13 +38,13 @@ theorem commuting_block_hs_overgroup_exclusion
     obtain ⟨hπt, hcompK⟩ := hloc Ka hKa Kb hKb hab t htK ht2
     obtain ⟨hs, hnab, hcard⟩ :=
       cti_hs_involution_local_components_simple_order_360 ⟨e⟩ hπt hcompK
-    rw [CFSG.Sporadic.SuzOddCore.center_eq_bot_of_simple' hs hnab,
+    rw [sd_center_eq_bot_of_simple hs hnab,
       Nat.card_congr QuotientGroup.quotientBot.toEquiv, hcard]
   have hsq := card_quotient_center_sq_dvd (hcomm K₁ hK₁ K₂ hK₂ hne).2
     (bot_le : (⊥ : Subgroup (L ⧸ center L)) ≤ center (L ⧸ center L))
     (by rw [h360 K₁ hK₁ K₂ hK₂ hne, h360 K₂ hK₂ K₁ hK₁ hne.symm])
   rw [h360 K₁ hK₁ K₂ hK₂ hne, Nat.card_congr QuotientGroup.quotientBot.toEquiv,
-    Nat.card_congr e.toEquiv, card_nativeHS] at hsq
+    Nat.card_congr e.toEquiv, CFSG.Sporadic.HS.card_HS] at hsq
   norm_num at hsq
 
 end CFSG.Sporadic.SmallOddCore

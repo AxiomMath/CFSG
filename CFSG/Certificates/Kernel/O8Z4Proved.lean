@@ -2,6 +2,12 @@ module
 
 public import CFSG.Certificates.Kernel.O8S0Proved
 public import Certificates.Data.Kernel.O8.T0
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -45,13 +51,6 @@ theorem ent4_mk (f : ℕ → ℕ → ℕ) {i j : ℕ} (hi : i < 6) (hj : j < 6) 
   rw [show (6 * i + j) / 6 = i by omega, show (6 * i + j) % 6 = j by omega]
   exact Nat.and_two_pow_sub_one_eq_mod _ 2
 
-theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ k ∈ Finset.range n, f k := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change f n + sumN n f = _
-    rw [ih, Finset.sum_range_succ, Nat.add_comm]
-
 theorem ofFn66_congr {f g : Fin 6 → Fin 6 → ℕ} (h : ∀ i j, f i j = g i j) :
     (Array.ofFn fun i => Array.ofFn fun j => f i j) = Array.ofFn fun i => Array.ofFn fun j => g i j := by
   have : f = g := funext fun i => funext fun j => h i j
@@ -64,7 +63,7 @@ theorem dec4M_mul4K (A B : ℕ) : dec4M (mul4K A B) = mul4 (dec4M A) (dec4M B) :
   intro i j
   change ent4 (strictN A fun A => strictN B fun B =>
     mk fun i j => sumN 6 fun k => Nat.mul (ent4 A i k) (ent4 B k j)) i j = _
-  rw [strictN_eq, strictN_eq, ent4_mk _ i.2 j.2, sumN_eq, ← Fin.sum_univ_eq_sum_range]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, ent4_mk _ i.2 j.2, GmsPath.sumN_eq, ← Fin.sum_univ_eq_sum_range]
   congr 1
   apply Finset.sum_congr rfl
   intro k _
@@ -78,7 +77,7 @@ theorem dec4M_add4K (A B : ℕ) : dec4M (add4K A B) = add4 (dec4M A) (dec4M B) :
   intro i j
   change ent4 (strictN A fun A => strictN B fun B => mk fun i j => Nat.add (ent4 A i j) (ent4 B i j))
     i j = _
-  rw [strictN_eq, strictN_eq, ent4_mk _ i.2 j.2, m4Get_dec4M A i.2 j.2, m4Get_dec4M B i.2 j.2]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, ent4_mk _ i.2 j.2, m4Get_dec4M A i.2 j.2, m4Get_dec4M B i.2 j.2]
   rfl
 
 theorem dec4M_lift2K (M : ℕ) : dec4M (lift2K M) = lift2 (decR M) := by
@@ -87,7 +86,7 @@ theorem dec4M_lift2K (M : ℕ) : dec4M (lift2K M) = lift2 (decR M) := by
   apply ofFn66_congr
   intro i j
   change ent4 (strictN M fun M => mk fun i j => bitN (frow M i) j) i j = _
-  rw [strictN_eq, ent4_mk _ i.2 j.2, decR_getD M i.2, bitN_eq]
+  rw [KS.Ord.strictN_eqO, ent4_mk _ i.2 j.2, decR_getD M i.2, AS81.bitN_toNat]
   cases (frow M i).testBit j <;> rfl
 
 theorem dec4M_ONE : dec4M ONE = one4 := by decide +kernel
@@ -129,7 +128,7 @@ theorem testBit_orN6 {f : ℕ → ℕ} (hf : ∀ k < 6, f k < 2) {k : ℕ} (hk :
   simpa using this
 
 theorem bitN_lt2 (x i : ℕ) : bitN x i < 2 := by
-  rw [bitN_eq]
+  rw [AS81.bitN_toNat]
   cases x.testBit i <;> decide
 
 theorem sliceK_testBit (A : ℕ) {i k b : ℕ} (hi : i < 6) (hk : k < 6) (hb : b < 2) :
@@ -138,7 +137,7 @@ theorem sliceK_testBit (A : ℕ) {i k b : ℕ} (hi : i < 6) (hk : k < 6) (hb : b
     (Nat.add (orN 6 fun k => Nat.shiftLeft (bitN (ent4 A i k) 0) k)
       (Nat.shiftLeft (orN 6 fun k => Nat.shiftLeft (bitN (ent4 A i k) 1) k) 6))
     (Nat.mul 12 i)).testBit _ = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   have hlo : ∀ i, (orN 6 fun k => Nat.shiftLeft (bitN (ent4 A i k) 0) k) < 64 :=
     fun i => orN6_lt (fun k _ => bitN_lt2 _ _)
   have hhi : ∀ i, (orN 6 fun k => Nat.shiftLeft (bitN (ent4 A i k) 1) k) < 64 :=
@@ -159,7 +158,7 @@ theorem sliceK_testBit (A : ℕ) {i k b : ℕ} (hi : i < 6) (hk : k < 6) (hb : b
     ring
   rw [e, Nat.testBit_two_pow_mul_add _ (hlo i)]
   have hb' : ∀ x, (bitN x b).testBit 0 = x.testBit b := fun x => by
-    rw [bitN_eq]
+    rw [AS81.bitN_toNat]
     cases x.testBit b <;> rfl
   interval_cases b
   · rw [ite_eq_left (by omega), show 6 * 0 + k = k by omega, testBit_orN6 (fun k _ => bitN_lt2 _ _) hk, hb']
@@ -180,11 +179,9 @@ theorem encV_lt (v : Array ℕ) : encV v < 4096 := by
     rw [testBit_encV, decide_eq_false (by omega), Bool.false_and]
   simpa using this
 
-theorem tb (x i : ℕ) : x.testBit i = decide (x / 2 ^ i % 2 = 1) := Nat.testBit_eq_decide_div_mod_eq
-
 theorem digit_eq {x y : ℕ} (hx : x < 4) (hy : y < 4) (h0 : x.testBit 0 = y.testBit 0)
     (h1 : x.testBit 1 = y.testBit 1) : x = y := by
-  rw [tb, tb] at h0 h1
+  rw [testBit_eq_decide, testBit_eq_decide] at h0 h1
   simp only [pow_zero, Nat.div_one, pow_one, decide_eq_decide] at h0 h1
   omega
 
@@ -203,13 +200,11 @@ theorem encV_inj {v w : Array ℕ} (hv : v.size = 6) (hw : w.size = 6) (hv4 : �
     simpa [testBit_encV, hk, show k + 6 < 12 by omega] using this
 
 theorem testBit_land63 (x k : ℕ) : (Nat.land x 63).testBit k = (decide (k < 6) && x.testBit k) := by
-  rw [testBit_land, show (63 : ℕ) = 2 ^ 6 - 1 by norm_num, Nat.testBit_two_pow_sub_one, Bool.and_comm]
+  rw [tb_land, show (63 : ℕ) = 2 ^ 6 - 1 by norm_num, Nat.testBit_two_pow_sub_one, Bool.and_comm]
 
 theorem testBit_shr6 (x k : ℕ) : (Nat.shiftRight x 6).testBit k = x.testBit (6 + k) := by
   change (x >>> 6).testBit k = _
   rw [Nat.testBit_shiftRight]
-
-theorem toNat_testBit_lt (x : ℕ) : (Nat.land x 1) < 2 := Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 theorem testBit_orN_pair {a b : ℕ → ℕ} (ha : ∀ i < 6, a i < 2) (hb : ∀ i < 6, b i < 2) (p : ℕ) :
     (orN 6 fun i => Nat.lor (Nat.shiftLeft (a i) i) (Nat.shiftLeft (b i) (Nat.add 6 i))).testBit p =
@@ -252,8 +247,8 @@ theorem testBit_orN_pair {a b : ℕ → ℕ} (ha : ∀ i < 6, a i < 2) (hb : ∀
       simp [show 6 + (p - 6) ≤ p by omega]
 
 theorem popc6_eq (x : ℕ) : popc 6 x = ∑ k ∈ Finset.range 6, (x.testBit k).toNat := by
-  rw [show popc 6 x = sumN 6 fun i => bitN x i from rfl, sumN_eq]
-  exact Finset.sum_congr rfl fun k _ => bitN_eq x k
+  rw [show popc 6 x = sumN 6 fun i => bitN x i from rfl, GmsPath.sumN_eq]
+  exact Finset.sum_congr rfl fun k _ => AS81.bitN_toNat x k
 
 theorem POPT_get : ∀ x < 64, fget POPT x 3 = popc 6 x := by decide +kernel
 
@@ -261,12 +256,12 @@ theorem toNat_and (a b : Bool) : (a && b).toNat = a.toNat * b.toNat := by
   cases a <;> cases b <;> rfl
 
 theorem toNat_testBit0 (x : ℕ) : (x.testBit 0).toNat = x % 2 := by
-  rw [tb]
+  rw [testBit_eq_decide]
   simp only [pow_zero, Nat.div_one]
   rcases Nat.mod_two_eq_zero_or_one x with h | h <;> simp [h]
 
 theorem toNat_testBit1 (x : ℕ) : (x.testBit 1).toNat = x / 2 % 2 := by
-  rw [tb]
+  rw [testBit_eq_decide]
   simp only [pow_one]
   rcases Nat.mod_two_eq_zero_or_one (x / 2) with h | h <;> simp [h]
 
@@ -287,23 +282,23 @@ theorem sum_mod4 (a v : ℕ → ℕ) :
   ring
 
 theorem xor_toNat_mod (a b : ℕ) : (Nat.xor a b).testBit 0 = decide ((a + b) % 2 = 1) := by
-  rw [testBit_nxor, tb, tb]
+  rw [testBit_nxor, testBit_eq_decide, testBit_eq_decide]
   simp only [pow_zero, Nat.div_one]
   rcases Nat.mod_two_eq_zero_or_one a with h | h <;>
     rcases Nat.mod_two_eq_zero_or_one b with h' | h' <;> simp [h, h', Nat.add_mod]
 
 theorem bitN1_t0 (x : ℕ) : (bitN x 1).testBit 0 = decide (x / 2 % 2 = 1) := by
-  rw [bitN_eq, tb (x := x), pow_one]
+  rw [AS81.bitN_toNat, testBit_eq_decide (x := x), pow_one]
   cases decide (x / 2 % 2 = 1) <;> rfl
 
 theorem xor_mod2 (a b : ℕ) : Nat.xor a b % 2 = (a + b) % 2 := by
   have h := xor_toNat_mod a b
-  rw [tb] at h
+  rw [testBit_eq_decide] at h
   simp only [pow_zero, Nat.div_one, decide_eq_decide] at h
   omega
 
 theorem land1_testBit0 (x : ℕ) : (Nat.land x 1).testBit 0 = decide (x % 2 = 1) := by
-  rw [testBit_land, tb, tb]
+  rw [tb_land, testBit_eq_decide, testBit_eq_decide]
   simp
 
 theorem pc_land (P x y : ℕ) (hP : P = POPT) (hx : x < 64) :
@@ -311,7 +306,7 @@ theorem pc_land (P x y : ℕ) (hP : P = POPT) (hx : x < 64) :
   subst hP
   have hl : Nat.land x y < 64 := Nat.lt_of_le_of_lt Nat.and_le_left hx
   rw [pc6, POPT_get _ hl, popc6_eq]
-  exact Finset.sum_congr rfl fun k _ => by rw [testBit_land]
+  exact Finset.sum_congr rfl fun k _ => by rw [tb_land]
 
 theorem mvB_eq {A : Array (Array ℕ)} {X : ℕ} (hA : SlOK A X) (hA4 : ∀ i < 6, ∀ k < 6, m4Get A i k < 4)
     {v : Array ℕ} (hv : ∀ k < 6, v.getD k 0 < 4) : mvB POPT X (encV v) = encV (mv4 A v) := by
@@ -321,14 +316,14 @@ theorem mvB_eq {A : Array (Array ℕ)} {X : ℕ} (hA : SlOK A X) (hA4 : ∀ i < 
   have hhi : ∀ i < 6, fget X (Nat.succ (Nat.mul 2 i)) 6 < 64 := fun i _ => fget_lt _ _ 6
   have bl : ∀ i < 6, ∀ k < 6, (fget X (Nat.mul 2 i) 6).testBit k = (m4Get A i k).testBit 0 := by
     intro i hi k hk
-    rw [testBit_fget, decide_eq_true hk, Bool.true_and, ← hA i hi k hk 0 (by norm_num)]
+    rw [GMS.S17.testBit_fget, decide_eq_true hk, Bool.true_and, ← hA i hi k hk 0 (by norm_num)]
     congr 1
     change 2 * i * 6 + k = _
     ring
   have bh : ∀ i < 6, ∀ k < 6, (fget X (Nat.succ (Nat.mul 2 i)) 6).testBit k =
       (m4Get A i k).testBit 1 := by
     intro i hi k hk
-    rw [testBit_fget, decide_eq_true hk, Bool.true_and, ← hA i hi k hk 1 (by norm_num)]
+    rw [GMS.S17.testBit_fget, decide_eq_true hk, Bool.true_and, ← hA i hi k hk 1 (by norm_num)]
     congr 1
     change (2 * i + 1) * 6 + k = _
     ring
@@ -380,12 +375,12 @@ theorem mvB_eq {A : Array (Array ℕ)} {X : ℕ} (hA : SlOK A X) (hA4 : ∀ i < 
     have key := fun i (hi : i < 6) => sum_mod4 (fun k => m4Get A i k) (fun k => v.getD k 0)
       (fun k hk => hA4 i hi k hk) (fun k hk => hv k hk)
     by_cases hp6 : p < 6
-    · rw [ite_eq_left hp6, ite_eq_left hp6, sc p hp6, land1_testBit0, hmv p hp6, key p hp6, tb]
+    · rw [ite_eq_left hp6, ite_eq_left hp6, sc p hp6, land1_testBit0, hmv p hp6, key p hp6, testBit_eq_decide]
       simp only [pow_zero, Nat.div_one, decide_eq_decide]
       omega
     · have hi : p - 6 < 6 := by omega
       rw [ite_eq_right hp6, ite_eq_right hp6, sc _ hi, sh _ hi, sl _ hi, testBit_nxor, land1_testBit0,
-        hmv _ hi, key _ hi, Finset.sum_add_distrib, bitN1_t0, xor_mod2, tb, pow_one]
+        hmv _ hi, key _ hi, Finset.sum_add_distrib, bitN1_t0, xor_mod2, testBit_eq_decide, pow_one]
       generalize (∑ k ∈ Finset.range 6, m4Get A (p - 6) k % 2 * (v.getD k 0 % 2)) = c
       generalize (∑ k ∈ Finset.range 6, m4Get A (p - 6) k / 2 % 2 * (v.getD k 0 % 2)) = x
       generalize (∑ k ∈ Finset.range 6, m4Get A (p - 6) k % 2 * (v.getD k 0 / 2 % 2)) = y

@@ -32,12 +32,6 @@ namespace Step1917Steps
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isoLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] {p e : ℕ} [Fact p.Prime]
-    (φ : Y ≃* X) (h : Sec4.IsoLThreePi X p e) : Sec4.IsoLThreePi Y p e := by
-  rcases h with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-  · exact Or.inl ⟨hq, ⟨φ.trans ψ⟩⟩
-  · exact Or.inr ⟨hq, ⟨φ.trans ψ⟩⟩
-
 theorem kStar_of_alt
     (h1913 : Step1913)
     {A L E M K : Subgroup G} {c : G} (hctx : Ctx1912 G A c L E M) (hLK : L ≤ K)
@@ -52,7 +46,7 @@ theorem kStar_of_alt
     obtain ⟨ι, -⟩ := Step1918Proof.exists_quotientEquiv hLK hKL
     refine kStar_of_source ?_ hlist
     rcases h1913 G A c L E M hctx with ⟨p, e, hp, he, hiso⟩ | ⟨⟨ψ⟩⟩
-    · exact Or.inl ⟨p, e, hp, he, isoLThreePi_of_mulEquiv ι.symm hiso⟩
+    · exact Or.inl ⟨p, e, hp, he, Sec17.Proof17Res7.isoLThreePi_of_mulEquiv ι.symm hiso⟩
     · exact Or.inr ⟨ι.symm.trans ψ⟩
   ·
     exact kStar_of_source (Or.inl ⟨p, 3 * e, hp, by omega, hKq⟩) hlist
@@ -67,11 +61,11 @@ theorem conj_mem_starIm {K H : Subgroup G} {a : G} (haH : a ∈ H)
     (haK : a ∈ Subgroup.normalizer (K : Set G)) {k k' : K} (hk' : (k' : G) = a * k * a⁻¹)
     (hk : (k : K ⧸ CFSG.pCore 2 K) ∈ starIm K H) : (k' : K ⧸ CFSG.pCore 2 K) ∈ starIm K H := by
   obtain ⟨x, hxH, hx⟩ := hk
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Step1911EndProof.mem_pCore_iff] at hx
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff] at hx
   have hax : a * (x : G) * a⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp haK x).mp x.2
   refine ⟨⟨a * (x : G) * a⁻¹, hax⟩, Subgroup.mem_subgroupOf.mpr
     (H.mul_mem (H.mul_mem haH (Subgroup.mem_subgroupOf.mp hxH)) (H.inv_mem haH)), ?_⟩
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Step1911EndProof.mem_pCore_iff]
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff]
   have haO : a ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 K : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K haK
   have h1 := (Subgroup.mem_normalizer_iff.mp haO _).mp hx

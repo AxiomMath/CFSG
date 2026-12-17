@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3AMPspC01
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadFrame
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -68,22 +69,13 @@ theorem closure_triple_eq_insert (z₁ z₂ s : G) :
 
 variable [Finite G]
 
-theorem isSolvablePsp_of_isClassicalMember3 {K : Subgroup G} {z : G}
-    (h : IsClassicalMember3 K z) : Group.IsSolvable ↥K := by
-  have hq := Q3T6.isSolvable_oddCoreQuotient_of_isClassicalMember3 h
-  have ho : Group.IsSolvable ↥(classicalInvolutionOddCore ↥K) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ComponentClassification.OddCore.odd_card ↥K)
-  exact Group.isSolvable_of_ker_le_range (classicalInvolutionOddCore ↥K).subtype
-    (QuotientGroup.mk' (classicalInvolutionOddCore ↥K))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
 theorem commutator_component_modOddPsp {K : Subgroup G} {z : G} (hK : IsClassicalMember3 K z)
     {L : Subgroup (OddQuot z)} (hL : CFSG.IsComponent L) : ⁅L, modOdd z K⁆ = ⊥ := by
   have hsubC : IsSubnormal K (Subgroup.centralizer ({z} : Set G)) := hK.subnormal
-  have hMC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hsubC
+  have hMC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hsubC
   have hsolv : Group.IsSolvable ↥(modOdd z K) :=
-    isSolvable_modOdd3 hMC (isSolvablePsp_of_isClassicalMember3 hK)
-  rcases CFSG.LocalCores.component_subnormal_subgroup hL (isSubnormal_modOdd3 hsubC) with h | h
+    Q3T7P24.isSolvable_modOdd_of_solvable hMC (IsClassicalMember3.isSolvable hK)
+  rcases CFSG.LocalCores.component_subnormal_subgroup hL (Q3T7P24.isSubnormal_modOdd_of_subnormal hsubC) with h | h
   · exfalso
     have : Group.IsSolvable ↥L :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h)
@@ -131,13 +123,13 @@ theorem hyp51At_vertex_of_edges (hnab : ∃ x y : G, x * y ≠ y * x)
   have h₁ := isSectionMember3_exactCore3 eM.invN hcp htq₁
   have h₂ := isSectionMember3_exactCore3 eM'.invN hcp htq₂
   have hΦ := secData3_sFamily3 h₁ h₂ h₂
-  have hnc := Balance.not_subset_center_of_ne_one hnab hc1
+  have hnc := not_subset_center_of_ne_one hnab hc1
   have htM₀ : tM ∈ exactCore3 c M :=
     ⟨htM, Subgroup.mem_centralizer_singleton_iff.mpr hctM.symm⟩
   have htM₀' : tM' ∈ exactCore3 c M' :=
     ⟨htM', Subgroup.mem_centralizer_singleton_iff.mpr hctM'.symm⟩
   have htVC : tV ∈ Subgroup.centralizer ({c} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (isUniqueInvolution_comm eM.uniqueM htV)
+    Subgroup.mem_centralizer_singleton_iff.mpr (Sec13.e15i_central eM.uniqueM htV)
   exact hyp51At_of_pair_layers (c := c) (b := a) (b' := a') (d := s) (k := tV) (y := tM * tM')
     (M := exactCore3 c M) (M' := exactCore3 c M') (B := B) hBelow hΦ hnc
     (mem_sFamily3_one c _ _ _) (mem_sFamily3_two c _ _ _) h₁ h₂ haa' hB

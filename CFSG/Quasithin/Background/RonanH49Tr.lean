@@ -10,14 +10,9 @@ namespace CFSG.Quasithin.RonanH49
 open CFSG.Quasithin CFSG.Quasithin.H.L3Wr
 open scoped Matrix
 
-theorem toAdd_dWd_tr : Multiplicative.toAdd dWd = (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
-  decide
-
-theorem toAdd_eW_tr (i j : Fin 3) : Multiplicative.toAdd (eW i j) = Matrix.single i j 1 := rfl
-
 theorem dWd_mul_self_tr : dWd * dWd = 1 := by
   apply Multiplicative.toAdd.injective
-  rw [toAdd_mul, toAdd_dWd_tr, toAdd_one]
+  rw [toAdd_mul, toAdd_dWd, toAdd_one]
   decide
 
 theorem dWd_zpow_tr (k : ℤ) : dWd ^ k = 1 ∨ dWd ^ k = dWd := by
@@ -33,9 +28,6 @@ theorem dWd_zpow_tr (k : ℤ) : dWd ^ k = 1 ∨ dWd ^ k = dWd := by
       rw [zpow_sub_one, h, one_mul]
       exact inv_eq_of_mul_eq_one_right dWd_mul_self_tr
     · exact Or.inl (by rw [zpow_sub_one, h, mul_inv_cancel])
-
-theorem trZ_mem_iff {X : WMod} : X ∈ trZ ↔ Matrix.trace (Multiplicative.toAdd X) = 0 :=
-  Iff.rfl
 
 theorem det_trSL_ne {i j : Fin 3} (hij : i ≠ j) :
     ((1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) + Matrix.single i j 1).det ≠ 0 := by
@@ -82,7 +74,7 @@ theorem trRho_mem_Cd {i j : Fin 3} (hij : i ≠ j) : trRho hij ∈ Cd := by
   rw [mem_Cd]
   refine ⟨img_le_norm (rho_mem_img _), ?_⟩
   apply Multiplicative.toAdd.injective
-  rw [toAdd_trRho, toAdd_dWd_tr, Matrix.mul_one, trE_sq i j hij]
+  rw [toAdd_trRho, toAdd_dWd, Matrix.mul_one, trE_sq i j hij]
 
 theorem mem_commOnR_tr {a : MulAut WMod} (ha : a ∈ Cd) (w : WMod) :
     a w * w⁻¹ ∈ commOnR ⊤ Cd := by
@@ -95,16 +87,16 @@ theorem trace_act_Cd_tr {a : MulAut WMod} (ha : a ∈ Cd) (w : WMod) :
   obtain ⟨g, hg | hg⟩ := mem_norm_iff.1 hn
   · have key : mat g.1 * (mat g.2)ᵀ = 1 := by
       have h := congrArg Multiplicative.toAdd hd
-      rw [hg, toAdd_rho, toAdd_dWd_tr, Matrix.mul_one] at h
+      rw [hg, toAdd_rho, toAdd_dWd, Matrix.mul_one] at h
       exact h
     have hBA : (mat g.2)ᵀ * mat g.1 = 1 := mul_eq_one_comm.1 key
     rw [hg, toAdd_rho, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hBA, Matrix.one_mul]
   · have htd : tau dWd = dWd := by
       apply Multiplicative.toAdd.injective
-      rw [toAdd_tau, toAdd_dWd_tr, Matrix.transpose_one]
+      rw [toAdd_tau, toAdd_dWd, Matrix.transpose_one]
     have key : mat g.1 * (mat g.2)ᵀ = 1 := by
       have h := congrArg Multiplicative.toAdd hd
-      rw [hg, MulAut.mul_apply, htd, toAdd_rho, toAdd_dWd_tr, Matrix.mul_one] at h
+      rw [hg, MulAut.mul_apply, htd, toAdd_rho, toAdd_dWd, Matrix.mul_one] at h
       exact h
     have hBA : (mat g.2)ᵀ * mat g.1 = 1 := mul_eq_one_comm.1 key
     rw [hg, MulAut.mul_apply, toAdd_rho, toAdd_tau, Matrix.trace_mul_comm, ← Matrix.mul_assoc,
@@ -114,7 +106,7 @@ theorem commOnR_le_trZ_tr : commOnR ⊤ Cd ≤ trZ := by
   unfold commOnR
   rw [Subgroup.closure_le]
   rintro u ⟨a, ha, w, -, rfl⟩
-  refine trZ_mem_iff.2 ?_
+  refine irr_mem_trZ.2 ?_
   rw [toAdd_mul, toAdd_inv, Matrix.trace_add]
   have h1 := trace_act_Cd_tr ha w
   have h2 : Matrix.trace (-Multiplicative.toAdd w) = -Matrix.trace (Multiplicative.toAdd w) :=
@@ -126,7 +118,7 @@ theorem eW_mem_commOnR_tr {i j : Fin 3} (hij : i ≠ j) : eW i j ∈ commOnR ⊤
   have hik : i ≠ k := hk.symm
   have e : trRho hik (eW k j) * (eW k j)⁻¹ = eW i j := by
     apply Multiplicative.toAdd.injective
-    simp only [toAdd_mul, toAdd_inv, toAdd_trRho, toAdd_eW_tr]
+    simp only [toAdd_mul, toAdd_inv, toAdd_trRho, CFSG.Quasithin.H.L3Wr.toAdd_eW]
     rw [trA_eq i j k hij]
     abel
   rw [← e]
@@ -139,7 +131,7 @@ theorem eW_diag_mem_commOnR_tr {i j : Fin 3} (hij : i ≠ j) :
   have h2 : eW i j ∈ commOnR ⊤ Cd := eW_mem_commOnR_tr hij
   have e : trRho hij (eW j i) * (eW j i)⁻¹ * (eW i j)⁻¹ = eW i i * eW j j := by
     apply Multiplicative.toAdd.injective
-    simp only [toAdd_mul, toAdd_inv, toAdd_trRho, toAdd_eW_tr]
+    simp only [toAdd_mul, toAdd_inv, toAdd_trRho, CFSG.Quasithin.H.L3Wr.toAdd_eW]
     rw [trB_eq i j hij]
     abel
   rw [← e]
@@ -158,7 +150,7 @@ theorem trZ_eq_prod_tr (X : WMod) (hX : Matrix.trace (Multiplicative.toAdd X) = 
     rw [Matrix.trace_fin_three] at hX
     exact hX
   apply Multiplicative.toAdd.injective
-  simp only [toAdd_mul, toAdd_pow, toAdd_eW_tr]
+  simp only [toAdd_mul, toAdd_pow, CFSG.Quasithin.H.L3Wr.toAdd_eW]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [h22]
@@ -173,15 +165,15 @@ theorem trZ_le_commOnR_tr : trZ ≤ commOnR ⊤ Cd := by
   have g21 : eW 2 1 ∈ commOnR ⊤ Cd := eW_mem_commOnR_tr (by decide)
   have gd0 : eW 0 0 * eW 2 2 ∈ commOnR ⊤ Cd := eW_diag_mem_commOnR_tr (by decide)
   have gd1 : eW 1 1 * eW 2 2 ∈ commOnR ⊤ Cd := eW_diag_mem_commOnR_tr (by decide)
-  rw [trZ_eq_prod_tr X (trZ_mem_iff.1 hX)]
+  rw [trZ_eq_prod_tr X (irr_mem_trZ.1 hX)]
   exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem
     (pow_mem g01 _) (pow_mem g02 _)) (pow_mem g10 _)) (pow_mem g12 _))
     (pow_mem g20 _)) (pow_mem g21 _)) (pow_mem gd0 _)) (pow_mem gd1 _)
 
 theorem card_trZ_tr : Nat.card ↥trZ = 256 := by
   have e : ↥trZ ≃ {M : Matrix (Fin 3) (Fin 3) (ZMod 2) // Matrix.trace M = 0} :=
-    { toFun := fun X => ⟨Multiplicative.toAdd (X : WMod), trZ_mem_iff.1 X.2⟩
-      invFun := fun M => ⟨Multiplicative.ofAdd M.1, trZ_mem_iff.2 M.2⟩
+    { toFun := fun X => ⟨Multiplicative.toAdd (X : WMod), irr_mem_trZ.1 X.2⟩
+      invFun := fun M => ⟨Multiplicative.ofAdd M.1, irr_mem_trZ.2 M.2⟩
       left_inv := fun X => Subtype.ext rfl
       right_inv := fun M => Subtype.ext rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -195,9 +187,9 @@ theorem trZ_sup_dWd : trZ ⊔ Subgroup.zpowers dWd = ⊤ := by
   intro X _
   rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) (Matrix.trace (Multiplicative.toAdd X))
     with h | h
-  · exact Subgroup.mem_sup_left (trZ_mem_iff.2 h)
+  · exact Subgroup.mem_sup_left (irr_mem_trZ.2 h)
   · have hY : X * dWd ∈ trZ := by
-      rw [trZ_mem_iff, toAdd_mul, toAdd_dWd_tr, Matrix.trace_add, Matrix.trace_one, h,
+      rw [irr_mem_trZ, toAdd_mul, toAdd_dWd, Matrix.trace_add, Matrix.trace_one, h,
         Fintype.card_fin]
       decide
     have hm := mul_mem (Subgroup.mem_sup_left hY)
@@ -213,8 +205,8 @@ theorem trZ_inf_dWd : trZ ⊓ Subgroup.zpowers dWd = ⊥ := by
     exact Subgroup.mem_bot.2 rfl
   · exfalso
     rw [h] at hX
-    have h0 : Matrix.trace (Multiplicative.toAdd dWd) = 0 := trZ_mem_iff.1 hX
-    rw [toAdd_dWd_tr] at h0
+    have h0 : Matrix.trace (Multiplicative.toAdd dWd) = 0 := irr_mem_trZ.1 hX
+    rw [toAdd_dWd] at h0
     exact absurd h0 (by decide)
 
 theorem rk_trZ : rk ↥trZ = 8 := by

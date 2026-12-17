@@ -40,7 +40,7 @@ theorem thm14_7_29_of_F4 (h28 : Lemma14_7_28_F4) (h1222 : Stmt12_2_2_F4) (h1332 
   have hs : Group.IsSolvable Xs := by
     have := hXs
     infer_instance
-  have h2 : CFSG.pCore 2 Xs = ⊥ := pCore_two_quot_eq_bot ↥X
+  have h2 : CFSG.pCore 2 Xs = ⊥ := Fan86.Model.pCore_quotient_pCore_eq_bot ↥X
   have hFO := fitting_le_oddCore h2
 
   have hTL : T ≤ Subgroup.normalizer (L : Set G) :=
@@ -60,7 +60,7 @@ theorem thm14_7_29_of_F4 (h28 : Lemma14_7_28_F4) (h1222 : Stmt12_2_2_F4) (h1332 
       exact hyx
     have hO : ((y⁻¹ * ⟨x, hx⟩ : ↥X) : G) ∈ pCoreOf 2 X := by
       refine ⟨y⁻¹ * ⟨x, hx⟩, ?_, rfl⟩
-      rw [SetLike.mem_coe, CFSG.QuasithinUnique.Lin2.openPCore_eq_pCore]
+      rw [SetLike.mem_coe, GH74.QTGen4.Recog.G23.open_pCore_eq]
       exact hyx'
     have hx' : x = (y : G) * ((y⁻¹ * ⟨x, hx⟩ : ↥X) : G) := by simp
     rw [hx']
@@ -80,7 +80,7 @@ theorem thm14_7_29_of_F4 (h28 : Lemma14_7_28_F4) (h1222 : Stmt12_2_2_F4) (h1332 
         intro y hy
         rw [Subgroup.mem_subgroupOf]
         refine hOT ⟨y, ?_, rfl⟩
-        rw [SetLike.mem_coe, CFSG.QuasithinUnique.Lin2.openPCore_eq_pCore]
+        rw [SetLike.mem_coe, GH74.QTGen4.Recog.G23.open_pCore_eq]
         exact hy
       rw [modO2Image, Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _) hker]
       intro hd
@@ -102,7 +102,7 @@ theorem thm14_7_29_of_F4 (h28 : Lemma14_7_28_F4) (h1222 : Stmt12_2_2_F4) (h1332 
   · exact hFne hF1
   have hL1odd : Odd (Nat.card ↥L1s) := by
     rw [← hO]
-    exact CFSG.Quasithin.A312.odd_card_oddCore Xs
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Xs
   have hL1d : Nat.card ↥L1s ∣ 3 := by
     have hl1X : l1 T L V ≤ X := le_sup_left.trans hLX
     have hdvd : Nat.card ↥L1s ∣ Nat.card ↥(l1 T L V) := by

@@ -39,11 +39,6 @@ theorem nsOrth_refl_class {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {V :
     (ggIsReflection_iff_ggLinRefl (p := 3) (by decide) ι a).mp ha
   exact (linRefl_iff_orthRefl (Q := Q) hQ hgO).mp hgr
 
-theorem nsOrth_refl_class_unique {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {Q : QuadraticForm (ZMod 3) V} {c c' : ZMod 3} {g : V ≃ₗ[ZMod 3] V}
-    (h : OrthReflOfNorm Q c g) (h' : OrthReflOfNorm Q c' g) : c = c' :=
-  orthReflOfNorm_unique h h'
-
 theorem nsOrth_weyl_generated {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
     {A : Subgroup (MulAut ↥Bs)} (hW : GGWeylReflectionGroup p A) :
     A = Subgroup.closure {a | a ∈ A ∧ GGIsReflection p a} := by
@@ -70,14 +65,6 @@ theorem nsOrth_weyl_generated {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
     exact hx
   · exact (Subgroup.closure_le A).mpr (fun x hx => hx.1)
 
-theorem nsOrth_automizer_le_induced {G : Type} [Group G] {L Bs : Subgroup G} :
-    ggAutomizer L Bs ≤ ggInduced ⊤ Bs := by
-  intro φ hφ
-  rw [ggAutomizer_eq] at hφ
-  change φ ∈ ggInduced L Bs at hφ
-  obtain ⟨g, hgL, hgN, hgφ⟩ := hφ
-  exact ⟨g, trivial, hgN, hgφ⟩
-
 theorem nsOrth_reflConj_of_base
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     {𝒦 : Finset (Subgroup G)} (hcfg : GGSecFiveRouteCfg' 3 B Bs x L D J 𝒦)
@@ -90,7 +77,7 @@ theorem nsOrth_reflConj_of_base
       ∀ a ∈ ggAutomizer L Bs, ∀ b ∈ ggAutomizer L Bs, GGIsReflection 3 a →
         GGIsReflection 3 b → ∃ g ∈ ggAutomizer L Bs, b = g * a * g⁻¹ := by
   classical
-  have hAind : ggAutomizer L Bs ≤ ggInduced ⊤ Bs := nsOrth_automizer_le_induced
+  have hAind : ggAutomizer L Bs ≤ ggInduced ⊤ Bs := OrthF3.ct_alr_automizer_le_induced
   have hstar : GGBstar 3 B Bs := hcfg.1.1.2.1
   have hEl : IsElemAbelian 3 Bs := hstar.2.1
   have hNT : GGNoTransvection 3 Bs := hcfg.1.2.2.2.1
@@ -155,13 +142,6 @@ theorem nsOrth_reflConj_of_base
       group
     have := congrArg (Subtype.val) hEq
     simpa [uA] using this
-
-theorem nsOrth_class_conj {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {Q : QuadraticForm (ZMod 3) V} {c : ZMod 3} {g : V ≃ₗ[ZMod 3] V}
-    (h : OrthReflOfNorm Q c g) (e : V ≃ₗ[ZMod 3] V)
-    (he : e ∈ QuadraticMap.orthogonalGroup Q) :
-    OrthReflOfNorm Q c (e * g * e⁻¹) :=
-  OrthReflOfNorm.conj h e he
 
 end NSJoin
 

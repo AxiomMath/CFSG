@@ -11,38 +11,6 @@ namespace DerivedShared
 
 open scoped commutatorElement
 
-lemma mem_sup_of_commute {H : Type*} [Group H] {L₁ L₂ : Subgroup H}
-    (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, Commute a b) {x : H} :
-    x ∈ L₁ ⊔ L₂ ↔ ∃ a ∈ L₁, ∃ b ∈ L₂, a * b = x := by
-  let T : Subgroup H :=
-    { carrier := {x : H | ∃ a ∈ L₁, ∃ b ∈ L₂, a * b = x}
-      one_mem' := ⟨1, L₁.one_mem, 1, L₂.one_mem, by simp⟩
-      mul_mem' := by
-        rintro x y ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, L₁.mul_mem ha₁ ha₂, b₁ * b₂, L₂.mul_mem hb₁ hb₂, ?_⟩
-        have h := (hcomm a₂ ha₂ b₁ hb₁).eq
-        calc (a₁ * a₂) * (b₁ * b₂) = a₁ * (a₂ * (b₁ * b₂)) := by rw [mul_assoc]
-          _ = a₁ * ((a₂ * b₁) * b₂) := by rw [mul_assoc]
-          _ = a₁ * ((b₁ * a₂) * b₂) := by rw [h]
-          _ = a₁ * (b₁ * (a₂ * b₂)) := by rw [mul_assoc]
-          _ = (a₁ * b₁) * (a₂ * b₂) := by rw [mul_assoc]
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, L₁.inv_mem ha, b⁻¹, L₂.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact ((hcomm a ha b hb).inv_inv).eq }
-  have hT : L₁ ⊔ L₂ = T := by
-    apply le_antisymm
-    · rw [Subgroup.sup_eq_closure_mul]
-      refine (Subgroup.closure_le T).mpr ?_
-      rintro x ⟨a, ha, b, hb, rfl⟩
-      exact ⟨a, ha, b, hb, rfl⟩
-    · intro x hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx
-      exact Subgroup.mul_mem_sup ha hb
-  rw [hT]
-  exact Iff.rfl
-
 lemma map_conj_comap {H X : Type*} [Group H] [Group X] (π : H →* X)
     {A B : Subgroup X} {r : H} (h : A.map (MulAut.conj (π r)).toMonoidHom = B) :
     (A.comap π).map (MulAut.conj r).toMonoidHom = B.comap π := by

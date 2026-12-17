@@ -50,8 +50,8 @@ theorem Prop24Setup.not_isPGroup
   obtain ⟨⟨m, hm⟩, hm1⟩ :=
     Subgroup.ne_bot_iff_exists_ne_one.mp (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
   obtain ⟨hmM, hmZ⟩ := Subgroup.mem_inf.mp hm
-  obtain ⟨a, ha, haL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hcomm : ∀ x ∈ A ⊔ Ab, x * (m : G) = m * x := by
     intro x hx
     have := Subgroup.mem_center_iff.mp hmZ ⟨x, hx⟩

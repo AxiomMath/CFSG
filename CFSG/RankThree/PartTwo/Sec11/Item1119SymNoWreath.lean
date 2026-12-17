@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolLineEq
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolWreathObs
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolWreathExp
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolCenterD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,11 +22,6 @@ section Facts
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
   {R Y : Subgroup G} {d x s r g : G}
-
-theorem sym1119_isPGroup_P (h : Sec11Data G A c L a R Y d x s r g) :
-    IsPGroup 3 (sec11P R g) := fun q => by
-  obtain ⟨k, hk⟩ := Item1119Proof.exists_pow_eq_one_of_mem_P h q.2
-  exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
 theorem sym1119_A_lt_W0 (_h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g)
     (hord : orderOf x = 27) : A < sym1119W0 A x := by
@@ -47,9 +44,9 @@ theorem sym1119_card_P_gt (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x 
     (hord : orderOf x = 27) (hyr1 : x ^ 3 * r * (x ^ 3)⁻¹ * r⁻¹ ≠ 1) :
     81 < Nat.card (sec11P R g) := by
   have h1 := Item1119Sym.three_mul_card_le_of_lt A (sym1119W0 A x)
-    ((sym1119_isPGroup_P h).to_le (sym1119_W0_le_P h45 h)) (sym1119_A_lt_W0 h45 h hord)
+    ((Sec11Data.isPGroup_sec11P h).to_le (sym1119_W0_le_P h45 h)) (sym1119_A_lt_W0 h45 h hord)
   have h2 := Item1119Sym.three_mul_card_le_of_lt (sym1119W0 A x) (sec11P R g)
-    (sym1119_isPGroup_P h) (sym1119_W0_lt_P h45 h hyr1)
+    (Sec11Data.isPGroup_sec11P h) (sym1119_W0_lt_P h45 h hyr1)
   have h27 : Nat.card A = 27 := h.card_eq
   omega
 theorem sym1119_mem_zpowers_of_order_three {w d : G} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1)
@@ -84,7 +81,7 @@ theorem sym1119_d_mem_K (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hac : a * c = c * a := Item1117Proof.commute_of_mem_A h h.a_mem h.mem_A
   have had : a * d = d * a := Item1117Proof.commute_of_mem_A h h.a_mem hdA
   have hcd : c * d = d * c := Item1117Proof.commute_of_mem_A h h.mem_A hdA
-  have hga : g * a = a * g := sym1119_g_comm_a h
+  have hga : g * a = a * g := Item1117Proof.commute_g_a h
   have hgd : g * d = d * g :=
     Item1119Proof.commute_of_mem_zpowers_d h113 h117 h (Subgroup.mem_zpowers d)
       (Item1119Proof.g_mem_P R g)
@@ -106,8 +103,8 @@ theorem sym1119_d_mem_K (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hxP : x ∈ sec11P R g := Item1119Proof.R_le_P R g (sym1119_x_mem_R h)
   have hgP : g ∈ sec11P R g := Item1119Proof.g_mem_P R g
   obtain ⟨z, hzK, hz1, hzc⟩ := Item1119Sym.exists_ne_one_mem_center_of_normal (sec11P R g)
-    (sym1119_isPGroup_P h) K hK
-  obtain ⟨n, hn⟩ := Item1119Sym.exists_pow_orderOf_eq_three z hz1 (sym1119_isPGroup_P h z)
+    (Sec11Data.isPGroup_sec11P h) K hK
+  obtain ⟨n, hn⟩ := Item1119Sym.exists_pow_orderOf_eq_three z hz1 (Sec11Data.isPGroup_sec11P h z)
   have hwK : z ^ n ∈ K := K.pow_mem hzK n
   have hwc : z ^ n ∈ Subgroup.center (sec11P R g) := Subgroup.pow_mem _ hzc n
   have hw3 : (z ^ n) ^ 3 = 1 := by
@@ -159,7 +156,7 @@ theorem sym1119_comm_A_P (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hac : a * c = c * a := Item1117Proof.commute_of_mem_A h h.a_mem h.mem_A
   have had : a * d = d * a := Item1117Proof.commute_of_mem_A h h.a_mem hdA
   have hcd : c * d = d * c := Item1117Proof.commute_of_mem_A h h.mem_A hdA
-  have hga : g * a = a * g := sym1119_g_comm_a h
+  have hga : g * a = a * g := Item1117Proof.commute_g_a h
   have hgd : g * d = d * g :=
     Item1119Proof.commute_of_mem_zpowers_d h113 h117 h (Subgroup.mem_zpowers d)
       (Item1119Proof.g_mem_P R g)
@@ -238,7 +235,7 @@ theorem sym1119_noWreath (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     exact K'.one_mem
   have hVcomm : ⁅Subgroup.closure ({s, x, a} : Set G), Subgroup.closure ({s, x, a} : Set G)⁆ ≤
       K' := by
-    refine commutator_closure_le (T := ({s, x, a} : Set G)) (V := K') ?_ ?_
+    refine commutator_le_of_gens (T := ({s, x, a} : Set G)) (V := K') ?_ ?_
     · refine (Subgroup.closure_le _).mpr ?_
       intro t ht
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
@@ -251,13 +248,13 @@ theorem sym1119_noWreath (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv
       rcases hu with hu | hu | hu <;> rcases hv with hv | hv | hv <;> rw [hu, hv]
       · exact sym1119_comm_self _ _
-      · exact sym1119_comm_symm hxs1
-      · exact sym1119_comm_symm has1
+      · exact comm_mem_swap hxs1
+      · exact comm_mem_swap has1
       · exact hxs1
       · exact sym1119_comm_self _ _
       · exact hxa1
       · exact has1
-      · exact sym1119_comm_symm hxa1
+      · exact comm_mem_swap hxa1
       · exact sym1119_comm_self _ _
   have hxK : x ^ 3 ∈ K' := by
     have hVn : ∀ p : sec11P R g, ∀ v ∈ (Subgroup.closure ({s, x, a} : Set G)).subgroupOf
@@ -288,7 +285,7 @@ theorem sym1119_noWreath (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     rw [sym1119_comm_of_mem_zpowers hscl (sym1119_R_comm_c h r hrR)]; exact K'.one_mem
   have hRcomm' : ⁅Subgroup.closure ({r, x, s} : Set G), Subgroup.closure ({r, x, s} : Set G)⁆ ≤
       K' := by
-    refine commutator_closure_le (T := ({r, x, s} : Set G)) (V := K') ?_ ?_
+    refine commutator_le_of_gens (T := ({r, x, s} : Set G)) (V := K') ?_ ?_
     · refine (Subgroup.closure_le _).mpr ?_
       intro t ht
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
@@ -303,11 +300,11 @@ theorem sym1119_noWreath (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
       · exact sym1119_comm_self _ _
       · exact hrx1
       · exact hrs1
-      · exact sym1119_comm_symm hrx1
+      · exact comm_mem_swap hrx1
       · exact sym1119_comm_self _ _
       · exact hxs1
-      · exact sym1119_comm_symm hrs1
-      · exact sym1119_comm_symm hxs1
+      · exact comm_mem_swap hrs1
+      · exact comm_mem_swap hxs1
       · exact sym1119_comm_self _ _
   have hRcomm : ⁅R, R⁆ ≤ K' := by rw [h.R_eq]; exact hRcomm'
   have hZ : ∀ z ∈ (sym1119W0 A x).subgroupOf (sec11P R g), ∀ p : sec11P R g,

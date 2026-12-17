@@ -7,6 +7,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalSchur
 import CFSG.Quasithin.Recognition.St84.Gen.AmalVertexLocal
 import CFSG.Quasithin.H13.L32NLem14324g
 import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -70,19 +71,6 @@ private theorem U4qTorusData.odd_card (hT : U4qTorusData L1 L2 S H₀ f) (hf : 1
 private theorem U4qTorusData.coprime_two_pow (hT : U4qTorusData L1 L2 S H₀ f) (hf : 1 ≤ f)
     (k : ℕ) : Nat.Coprime (Nat.card H₀) (2 ^ k) :=
   Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr (hT.odd_card hf))
-
-private theorem conj_mem_centerOf_tor {Q : Subgroup G} {p z : G}
-    (hp : p ∈ Subgroup.normalizer (Q : Set G)) (hz : z ∈ centerOf Q) :
-    p * z * p⁻¹ ∈ centerOf Q := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hp z).mp hz.1,
-    Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-  have hy' : p⁻¹ * y * p ∈ Q := by
-    have e := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hp) y).mp hy
-    rwa [inv_inv] at e
-  have hc := Subgroup.mem_centralizer_iff.mp hz.2 _ hy'
-  calc y * (p * z * p⁻¹) = p * ((p⁻¹ * y * p) * z) * p⁻¹ := by group
-    _ = p * (z * (p⁻¹ * y * p)) * p⁻¹ := by rw [hc]
-    _ = p * z * p⁻¹ * y := by group
 
 theorem U4qTorusData.exists_mul_beta (hT : U4qTorusData L1 L2 S H₀ f) {F : Type} [Field F]
     (c₁ : U4qCoordLeft L1 L2 S f F) {h : G} (hh : h ∈ H₀) :
@@ -224,26 +212,6 @@ private theorem twist_mul_self_eq_of_eq_tor {A : Matrix (Fin 2) (Fin 2) K} (h10 
     rw [map_mul]
     linear_combination (A 1 1 * hU.bar (A 1 1) + 1) * hN
   rw [hsq, twist_smul_one_tor hU, hc, one_smul]
-
-private theorem exists_fixed_ne_zero_ne_one_tor (hm : 2 ≤ m) :
-    ∃ c : K, hU.bar c = c ∧ c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective fun c : hU.fixedField => decide ((c : K) = 0) := by
-    intro a b hab
-    by_cases ha : (a : K) = 0
-    · have hb : (b : K) = 0 := by simpa [ha] using hab.symm
-      exact Subtype.ext (ha.trans hb.symm)
-    · have hb : (b : K) ≠ 0 := by simpa [ha] using hab.symm
-      exact Subtype.ext ((hcon a ((hU.mem_fixedField).mp a.2) ha).trans
-        (hcon b ((hU.mem_fixedField).mp b.2) hb).symm)
-  have hle := Nat.card_le_card_of_injective _ hinj
-  rw [hU.card_fixedField, Nat.card_eq_fintype_card, Fintype.card_bool] at hle
-  have h4 : 4 ≤ 2 ^ m :=
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  omega
 
 end Faithful
 

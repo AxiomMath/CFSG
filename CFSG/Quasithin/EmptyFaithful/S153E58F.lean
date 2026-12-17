@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1531Geom
 public import CFSG.Quasithin.EmptyFaithful.S153E52C
 public import CFSG.Quasithin.EmptyFaithful.S153E57G
 public import CFSG.Quasithin.EmptyFaithful.S153E58B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,7 +63,7 @@ theorem a_central (cx : Ctx15350 T Mc M V₁ V₂ t)
         (tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) ≤
       Subgroup.normalizer (autOn (tildeOf (quasithinOmegaOneCenter T) (VZ T M))
         (tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) : Set _) :=
-    autOn_le_normalizer_autOn (HypF91.tilde_le_normalizer (hBH := cx.hF.T_le_H))
+    Setup.Lift.autOn_le_normalizer_autOn (HypF91.tilde_le_normalizer (hBH := cx.hF.T_le_H))
       (HypF91.tilde_le_normalizer (hBH := cx.hF.V_le_H)) (S153E.tildeT_le_normalizer_tildeV cx)
   have ha : a ∈ XStar153 T M V₁ Mc (VZ T M) := hV ▸ Subgroup.mem_zpowers a
   have hxa : x * a * x⁻¹ ∈ XStar153 T M V₁ Mc (VZ T M) :=
@@ -257,7 +258,7 @@ theorem threePrime_N (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15356 cx N₁ 
     rw [← piU_conj cx n hnMc ⟨x, hxU⟩] at h2
     exact (mem_Pt_iff cx _).1 h2
   have hnorm : (n : G) ∈ Subgroup.normalizer ((VZ T M ⊓ UH153 T M V₁ Mc : Subgroup G) : Set G) :=
-    mem_normalizer_of_forall' hnP
+    mem_normalizer_of_forall hnP
   have hP8 := card_P cx c
   have hNM : Subgroup.normalizer ((VZ T M ⊓ UH153 T M V₁ Mc : Subgroup G) : Set G) ≤ M := by
     by_contra hnot
@@ -309,7 +310,7 @@ theorem threePrime_ZS (cx : Ctx15350 T Mc M V₁ V₂ t) :
       rw [h2]
       exact h1
     exact (mem_tildeZS_iff cx _).1 h3'
-  have hnorm : (n : G) ∈ Subgroup.normalizer (ZS153 T M V₁ : Set G) := mem_normalizer_of_forall' hnZ
+  have hnorm : (n : G) ∈ Subgroup.normalizer (ZS153 T M V₁ : Set G) := mem_normalizer_of_forall hnZ
   have hthree : ¬ 3 ∣ Nat.card ↥(Subgroup.normalizer (ZS153 T M V₁ : Set G)) := cx.r49.threePrime_N
   have h1 : orderOf (n : G) ∣ Nat.card ↥(Subgroup.normalizer (ZS153 T M V₁ : Set G)) := by
     let x : ↥(Subgroup.normalizer (ZS153 T M V₁ : Set G)) := ⟨(n : G), hnorm⟩

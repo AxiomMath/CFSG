@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmCompClass
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem fixed_cases (hx : OddOrderIsometry Q p a) (hp : p.Prime) (hp2 : p ≠ 2)
         ((L.subgroupOf F).equivMapOfInjective ρ hρinj)) hLq
   have hTs : CFSG.Assembly.IsSubnormal T OW := by
     have h1 : CFSG.Assembly.IsSubnormal L F :=
-      ggSubnormal_mono hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
+      ggIsSubnormal_of_le_of_le hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
     have h2 := ggSubnormal_comap F.subtype h1
     rw [show F.comap F.subtype = ⊤ from Subgroup.subgroupOf_self F] at h2
     have h3 := ggSubnormal_map ρ h2
@@ -156,7 +157,7 @@ theorem comp_fixed (hsf : GGOmSplitFourCentInput) (hQ : (QuadraticMap.polarBilin
   rcases fixed_cases hx hp hp2 hL hLF with hall | ⟨hsp, hTq, hTs⟩
   · exact fun s hsj hsj' => hall _ (hzero s hsj hsj') (F.pow_p _)
   exfalso
-  obtain ⟨a, b, hab, haj, haj', hbj, hbj'⟩ := SevOm.exists_two_ne hr4 j j'
+  obtain ⟨a, b, hab, haj, haj', hbj, hbj'⟩ := exists_two_ne_ne hr4 j j'
   have hβa : β a = 0 := hjj a haj haj'
   have hβb : β b = 0 := hjj b hbj hbj'
   have hUa : F.U a ≤ fixedSpace x := F.le_fixedSpace hβa
@@ -173,7 +174,7 @@ theorem comp_fixed (hsf : GGOmSplitFourCentInput) (hQ : (QuadraticMap.polarBilin
   have hβj' : β j' ≠ 0 := hthree j' (Ne.symm haj') (Ne.symm hbj')
   have hjne : j ≠ j' := by
     intro hjj'
-    obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1k, h2k, h3k⟩ := SevOm.exists_three_ne hr4 j
+    obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1k, h2k, h3k⟩ := exists_three_ne_of_four_le hr4 j
     have hUx : ∀ i, i ≠ j → F.U i ≤ fixedSpace x := fun i hi =>
       F.le_fixedSpace (s := ofAdd β) (hjj i hi (hjj' ▸ hi))
     have h6 := F.finrank_add_add_le h12 h13 h23 (hUx i₁ h1k) (hUx i₂ h2k) (hUx i₃ h3k)

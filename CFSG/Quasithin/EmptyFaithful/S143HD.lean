@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S143HC
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Quasithin.EmptyFaithful.S143HA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem Counter.splits_kOf {A : Subgroup G} {t : G} (hb : Concl18b T M A t)
   have hNnormal : (A.subgroupOf K).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAN
   have hNcomm : IsMulCommutative (A.subgroupOf K) :=
     ⟨⟨fun a b => Subtype.ext (Subtype.ext
-      (mul_comm_of_sq_eq_one (fun x hx => c.sq_Ac hrW hrV hr2 hx) a.2 b.2))⟩⟩
+      (comm_of_sq (fun x hx => c.sq_Ac hrW hrV hr2 hx) a.2 b.2))⟩⟩
   have hA2 : IsPGroup 2 ↥A := c.hyp.sylow.1.to_le (hAR.trans hRT)
   have hN2 : IsPGroup 2 ↥(A.subgroupOf K) := hA2.of_equiv (Subgroup.subgroupOfEquivOfLe hAK).symm
   have hP2 : IsPGroup 2 ↥(P₀.subgroupOf K) :=

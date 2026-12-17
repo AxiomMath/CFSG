@@ -22,18 +22,6 @@ theorem ggStdSubNotG2Input_of_tablePThree (h : ∀ (X : Type) [Group X] [Finite 
   exact h ↥L hst.1.1 (ggAutsOf L B hNL) δ (J.subgroupOf L) hdat
     (GGTablePThree.largeEvenMarking_subgroupOf (le_of_stdSub_left hDJ) hG2)
 
-private theorem ggMarkingAll_not_of_not {X : Type*} [Group X] {S : LargeEvenLabel → Prop}
-    (h : ¬ LargeEvenMarking X fun lab _ _ _ _ _ => S lab) :
-    GGMarkingAll (K := X) fun lab _ _ _ _ _ => ¬ S lab := by
-  intro P hP
-  obtain ⟨hX, lab, hlab, hraw⟩ := hP
-  by_cases hS : S lab
-  · exact absurd ⟨hX, lab, hlab, largeEvenRawDatum_mono
-      (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, hS⟩) hraw⟩ h
-  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
-    rintro R _ I F ⟨hs, hna, θ, hθ⟩
-    exact ⟨hs, hna, θ, hθ, hS⟩
-
 theorem ggStdSubA2CentreInput_of_tablePThree
     (h : GGTablePThreeA2CentrelessKnown) :
     GGStdSubA2CentreInput := by
@@ -104,8 +92,8 @@ theorem ggStdSubTwA2CentreInput_of_tablePThree
     ggMarkingAll_not_of_not (fun hM => by
       have := seven_le_twoLocalRank_of_tablePThree_twA8 hI hM
       omega)
-  have hAll := ggMarkingAll_and hKG (ggMarkingAll_and hNa (ggMarkingAll_and hNc hNd))
-  exact ggMarkingAll_mono (fun lab R _ I F θ hh => by
+  have hAll := ggL45_markingAll_and hKG (ggL45_markingAll_and hNa (ggL45_markingAll_and hNc hNd))
+  exact NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ hh => by
     intro hsp
     rcases hh.1 hsp with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact absurd ⟨h1, h2⟩ hh.2.1

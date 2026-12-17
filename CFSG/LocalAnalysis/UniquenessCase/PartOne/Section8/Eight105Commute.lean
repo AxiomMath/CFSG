@@ -10,6 +10,10 @@ import CFSG.GroupTheory.PRankMapOfKerPrimeNotDvd
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.GLTheoremA.S8.Close
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDCentralizerReduction
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -61,7 +65,7 @@ private theorem eq_of_le_normalizer_of_isL2 {K X D : Subgroup G} {m : ℕ}
       exact hp.of_equiv Subgroup.topEquiv
     have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
     have htop : X.subgroupOf K = ⊤ :=
-      CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect
+      eq_top_of_perfect_pgroup_quotient
         (p := 2) (X.subgroupOf K) hP
     exact le_antisymm hXK (Subgroup.subgroupOf_eq_top.mp htop)
 
@@ -72,14 +76,14 @@ private lemma le_ncl {N X : Subgroup G} (_hXN : X ≤ N) : X ≤ ncl N X := by
   exact Subgroup.subset_closure ⟨1, N.one_mem, x, hx, by simp⟩
 
 omit [Finite G] in
-private lemma ncl_le_self {N X : Subgroup G} (hXN : X ≤ N) : ncl N X ≤ N := by
+public lemma ncl_le_self {N X : Subgroup G} (hXN : X ≤ N) : ncl N X ≤ N := by
   rw [ncl]
   refine (Subgroup.closure_le N).mpr ?_
   rintro y ⟨g, hg, x, hx, rfl⟩
   exact N.mul_mem (N.mul_mem hg (hXN hx)) (N.inv_mem hg)
 
 omit [Finite G] in
-private lemma le_normalizer_ncl (N X : Subgroup G) :
+public lemma le_normalizer_ncl (N X : Subgroup G) :
     N ≤ normalizer (ncl N X : Set G) := by
   intro g hg
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -201,17 +205,6 @@ private lemma pRank_sup_relPPrimeCore_le_one {N X : Subgroup G} (hXN : X ≤ N)
     _ = Open.pRank 3 X := pRank_subgroupOf_eq hXN
     _ ≤ 1 := hXrank
 
-private lemma P_le_of_mem_calK8104 {D : Data G} {P K H : Subgroup G}
-    (hH : H ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PartOne.calK8104 D P K) :
-    P ≤ H := by
-  intro p hp
-  have hprod : p ∈ ((pCoreOf 2 H : Set G) * ((K ⊓ H : Subgroup G) : Set G)) * P := by
-    refine ⟨1, ?_, p, hp, by simp⟩
-    exact ⟨1, Subgroup.one_mem _, 1, Subgroup.one_mem _, by simp⟩
-  change p ∈ (H : Set G)
-  rw [hH.2.2.2]
-  exact hprod
-
 private lemma pRank_P_subgroupOf_le_three {D : Data G} {L P B B' D₀ H N : Subgroup G}
     {p n : ℕ} (c : Ctx8105 D L P B B' D₀ H N p n) :
     Open.pRank 3 (P.subgroupOf N : Subgroup ↥N) ≤ 3 := by
@@ -265,7 +258,7 @@ private lemma isSylowOf_P_subgroupOf {D : Data G} {L P B B' D₀ H N : Subgroup 
     Subgroup.map_top, Subgroup.range_subtype] using
     (CFSG.ABGLocalTools.IsSylowOf.of_le c.sylow3 hPN le_top)
 
-private lemma pRank_ncl_aux (h332 : UCK.K332ThreeAb) {D : Data G}
+public lemma pRank_ncl_aux (h332 : UCK.K332ThreeAb) {D : Data G}
     {L P B B' D₀ H N Z : Subgroup G} {p n : ℕ} (c : Ctx8105 D L P B B' D₀ H N p n)
     (hZ : Z = B ∨ Z = B') : Open.pRank 3 (ncl N Z) = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -317,11 +310,6 @@ private lemma pRank_ncl_aux (h332 : UCK.K332ThreeAb) {D : Data G}
     h332 (↥N) hNK (P.subgroupOf N) hS hΩ hSrank (Z.subgroupOf N) hZsub hZcard' hwc
   exact pRank_ncl_of_normalClosure c hZN hres
 
-theorem pRank_ncl (h332 : UCK.K332ThreeAb) {D : Data G} {L P B B' D₀ H N Z : Subgroup G}
-    {p n : ℕ} (c : Ctx8105 D L P B B' D₀ H N p n) (hZ : Z = B ∨ Z = B') :
-    Open.pRank 3 (ncl N Z) = 1 :=
-  pRank_ncl_aux h332 c hZ
-
 
 private lemma false_of_three_dvd_card_inf_ncl (h332 : UCK.K332ThreeAb) {D : Data G}
     {L P B B' D₀ H N : Subgroup G} {p n : ℕ} (c : Ctx8105 D L P B B' D₀ H N p n)
@@ -337,8 +325,8 @@ private lemma false_of_three_dvd_card_inf_ncl (h332 : UCK.K332ThreeAb) {D : Data
   have hN2N : ncl N B' ≤ N := by
     rw [ncl_eq_nclIn hB'N]
     exact CFSG.AGLEmbedding.nclIn_le_self N B'
-  have hN1rank : Open.pRank 3 (ncl N B) = 1 := pRank_ncl h332 c (Or.inl rfl)
-  have hN2rank : Open.pRank 3 (ncl N B') = 1 := pRank_ncl h332 c (Or.inr rfl)
+  have hN1rank : Open.pRank 3 (ncl N B) = 1 := pRank_ncl_aux h332 c (Or.inl rfl)
+  have hN2rank : Open.pRank 3 (ncl N B') = 1 := pRank_ncl_aux h332 c (Or.inr rfl)
   obtain ⟨e, he⟩ := exists_prime_orderOf_dvd_card' (G := ↥(ncl N B ⊓ ncl N B')) 3 h3dvd
   let E : Subgroup G := Subgroup.zpowers (e : G)
   have hEcard : Nat.card E = 3 := by
@@ -481,11 +469,11 @@ private lemma sup_ncl_relPPrimeCore_le_normalizer (h332 : UCK.K332ThreeAb) {D : 
   have hcommN1K : ⁅ncl N B, K⁆ ≤ I :=
     (Subgroup.commutator_mono le_rfl hK_N2).trans (commutator_ncl_le h332 c)
   have hcommIN1 : ⁅I, ncl N B⁆ ≤ I :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.commutator_le_of_le_normalizer
-      (K := I) (S := ncl N B) (hN1N.trans hInorm)
+    Quasithin.F112W.commutator_le_self_of_le_normalizer
+      (V := I) (A := ncl N B) (hN1N.trans hInorm)
   have hcommIK : ⁅I, K⁆ ≤ I :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.commutator_le_of_le_normalizer
-      (K := I) (S := K) (hKN.trans hInorm)
+    Quasithin.F112W.commutator_le_self_of_le_normalizer
+      (V := I) (A := K) (hKN.trans hInorm)
   exact sup_le
     (le_normalizer_sup_relPPrimeCore_of_commutator_le hN1N hcommN1K)
     (le_normalizer_sup_relPPrimeCore_of_commutator_le hIN hcommIK)
@@ -501,7 +489,7 @@ private lemma mem_normalizer_sup_of_mem_normalizer_B {D : Data G}
     exact CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_le N
   have huL : u ∈ normalizer (L : Set G) := c.normal huM
   have huC : u ∈ normalizer (centralizer (B : Set G) : Set G) :=
-    CFSG.Walter.Huppert.normalizer_le_normalizer_centralizer B huB
+    normalizer_le_centralizer_normalizer B huB
   have huLC : u ∈ normalizer ((L ⊓ centralizer (B : Set G) : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨huL, huC⟩
   have huK : u ∈ normalizer (K : Set G) := by
@@ -513,7 +501,7 @@ private lemma mem_normalizer_sup_of_mem_normalizer_B {D : Data G}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hIN).mp
       (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_normal
         Nat.prime_three N) huN
-  exact CFSG.Walter.Huppert.mem_normalizer_sup huK huI
+  exact mem_normalizer_sup' huK huI
 
 private lemma mem_normalizer_sup_of_mem_inf {D : Data G} {L P B B' D₀ H N : Subgroup G}
     {p n : ℕ} (c : Ctx8105 D L P B B' D₀ H N p n) {W : Subgroup G} {x : G}
@@ -585,7 +573,7 @@ theorem inf_le_normalizer (h332 : UCK.K332ThreeAb) {D : Data G} {L P B B' D₀ H
         Nat.prime_three N)
   have hJoinNorm : ncl N B ⊔ I ≤ normalizer ((K ⊔ I : Subgroup G) : Set G) :=
     sup_ncl_relPPrimeCore_le_normalizer h332 c
-  have hN1rank : Open.pRank 3 (ncl N B) = 1 := pRank_ncl h332 c (Or.inl rfl)
+  have hN1rank : Open.pRank 3 (ncl N B) = 1 := pRank_ncl_aux h332 c (Or.inl rfl)
   have hJoinRank : Open.pRank 3 (ncl N B ⊔ I) ≤ 1 :=
     pRank_sup_relPPrimeCore_le_one hN1N hN1rank.le
   have hWle : W ≤ ncl N B ⊔ I := inf_le_right
@@ -601,7 +589,7 @@ theorem inf_le_normalizer (h332 : UCK.K332ThreeAb) {D : Data G} {L P B B' D₀ H
   have hxM : x ∈ D.M := hxMcapN.1
   have hxN : x ∈ N := hxMcapN.2
   have hxJoin : x ∈ normalizer ((ncl N B ⊔ I : Subgroup G) : Set G) :=
-    CFSG.Walter.Huppert.mem_normalizer_sup (hN1norm hxN) (hInorm hxN)
+    mem_normalizer_sup' (hN1norm hxN) (hInorm hxN)
   have hxW : x ∈ normalizer (W : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf (H := McapN) (K := ncl N B ⊔ I)
       ⟨Subgroup.le_normalizer hxMcapN, hxJoin⟩

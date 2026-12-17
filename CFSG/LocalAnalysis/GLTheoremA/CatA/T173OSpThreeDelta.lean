@@ -87,7 +87,7 @@ private theorem four_le_finrank_unitary [Fact (Irreducible (SpFin.h3 F))]
   have : Group.IsSolvable ↥(spSupported d {(SpFin.h3 F)}) :=
     Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
   exact
-    CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.LinUnitParab.not_isSolvable_of_isQuasisimple
+    ClassicalInvolution.not_isSolvable_of_open_isQuasisimple
     hQh
     (Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion (Subgroup.commutator_le_self _))

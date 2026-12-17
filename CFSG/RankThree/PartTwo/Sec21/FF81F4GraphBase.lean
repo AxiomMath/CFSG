@@ -114,7 +114,7 @@ theorem exists_fixSub_map_eq (hK : Nat.card K = 2) {α : MulAut (adjointGroup Re
 
 theorem factorization_two_card_Gamma : (35942400 : ℕ).factorization 2 = 12 := by
   have h : (35942400 : ℕ) = 2 ^ 12 * 8775 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

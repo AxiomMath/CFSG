@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.A38c10Fix
 public import CFSG.Quasithin.EmptyFaithful.LRed4Alt
 public import CFSG.Quasithin.Background.FLc2Fix
 public import CFSG.Quasithin.Background.FLc2Sum
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.Quasithin.A38c10
 
 open Matrix CFSG.Quasithin CFSG.Quasithin.FLc CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem fixed_elem_eq_zero (v : Fin 4 → ZMod 2)
-    (h : ∀ i j : Fin 4, i ≠ j → ((1 : Matrix (Fin 4) (Fin 4) (ZMod 2)) + Matrix.single i j 1) *ᵥ v = v) :
-    v = 0 := by
-  revert v
-  decide
 
 theorem det_elem (i j : Fin 4) (hij : i ≠ j) :
     ((1 : Matrix (Fin 4) (Fin 4) (ZMod 2)) + Matrix.single i j 1).det = 1 := by
@@ -37,10 +32,6 @@ theorem fixed_nat_eq_one (a : Multiplicative (Vt 4)) (h : ∀ g : SLt 4, actM g 
   have := congrArg Multiplicative.toAdd (h (trv i j hij))
   rw [toAdd_actM] at this
   exact this
-
-theorem false_of_sl5 {K : Type} [Group K] [Finite K] (hK : Nat.card K = 20160)
-    (π : ↥(StatedSL 5 (ZMod 2)) →* K) (hπ : Function.Surjective π) : False :=
-  LRed4.no_epi_sl5 hK π hπ
 
 section Iso
 

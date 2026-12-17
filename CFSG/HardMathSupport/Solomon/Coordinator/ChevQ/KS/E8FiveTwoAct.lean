@@ -183,7 +183,7 @@ theorem sup_le_actsSubgroup (v w : WeylGroup Tag.E8)
   refine sup_le ?_ (sup_le ?_ ?_)
   · intro t ht
     obtain ⟨b, rfl⟩ :=
-      CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup ht
+      StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht
     exact ⟨_, actsBy_rootDiagUnit v b⟩
   · rintro _ ⟨Y, rfl⟩
     refine ⟨Matrix.SpecialLinearGroup.toGL Y, fun A => ?_⟩
@@ -254,7 +254,7 @@ theorem exists_actsBy_of_centralizer
     refine sup_le_sup_left ?_ _
     rw [(rhoSigmaE8A4_range e8VA).trans (congrArg _ QuasiE8Ten.sigmaSet_A),
       (rhoSigmaE8A4_range e8VB).trans (congrArg _ QuasiE8Ten.sigmaSet_B),
-      ← CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.rootSpan_union_eq]
+      ← RankThree.PartOne.KE.rootSpan_union_eq]
     exact rootSpan_mono hker
   refine ⟨sup_le_actsSubgroup e8VA e8VB rhoA_commute_rhoB (hle hgc), ?_⟩
   refine sup_le_actsSubgroup e8VB e8VA (fun B A => (rhoA_commute_rhoB A B).symm) ?_

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2G5a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitMacWilliams
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public noncomputable section
 
@@ -52,7 +56,7 @@ theorem false_of_not_isSylowOf_four
     (hFC : AutPSL2FieldCentralizerInput) (hc : L2Ctx hs W) (hV : ¬ IsSylowOf 2 V ⊤)
     (hSV : S.relIndex V = 4) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨ℰ, hℰ, hWℰ⟩ := exists_isSylowOf_ge hc.sylow.isPGroup (le_top : W ≤ ⊤)
+  obtain ⟨ℰ, hℰ, hWℰ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hc.sylow.isPGroup (le_top : W ≤ ⊤)
   obtain ⟨Y, hYℰ, hYn, hYc, hY2, hY8⟩ := exists_normal_E8 hs.standing.sect hℰ
   obtain ⟨hnt, hβY⟩ := hc.beta_mem_of_normal hV hSV hℰ hWℰ hYℰ hYn hYc hY2 hY8
   have hℰβ : ℰ ⊓ centralizer ({β₀} : Set X) = W :=
@@ -79,7 +83,7 @@ theorem false_of_not_isSylowOf_four
   have hN : ∀ n ∈ ℰ, n ∈ normalizer (W : Set X) → n ∈ W := by
     intro n hn hnW
     have hnt' : n * t * n⁻¹ ∈ W := (mem_normalizer_iff.mp hnW t).mp hc.t_mem_W
-    have hna : n * y₀ * n⁻¹ ∈ A₀ := hYA ▸ hYn n hn y₀ (hYA ▸ mem_sup_left hy₀)
+    have hna : n * y₀ * n⁻¹ ∈ A₀ := hYA ▸ hYn n hn y₀ (hYA ▸ Subgroup.mem_sup_left hy₀)
     have hm := hc.A_comm_mem hKC h4 hnt' hna
     have hnaW : n * y₀ * n⁻¹ ∈ W := hYW (hYA ▸ hna)
     have h1 : n * β₀ * n⁻¹ = (n * y₀ * n⁻¹)⁻¹ *
@@ -92,7 +96,7 @@ theorem false_of_not_isSylowOf_four
       exact hm
     rw [← hℰβ]
     refine Subgroup.mem_inf.mpr ⟨hn, mem_centralizer_singleton_iff.mpr ?_⟩
-    rcases L415.mem_zpowers_two hc.beta_sq h2 with h3 | h3
+    rcases mem_zpowers_involution hc.beta_sq h2 with h3 | h3
     · exfalso
       apply hs.beta.ne_one
       have := congrArg (fun y => n⁻¹ * y * n) h3
@@ -102,7 +106,7 @@ theorem false_of_not_isSylowOf_four
   have hWeq : W = ℰ := by
     by_contra hne
     obtain ⟨n, hn, hnW, hnN⟩ :=
-      L415.exists_mem_normalizer_of_lt hℰ.isPGroup (lt_of_le_of_ne hWℰ hne)
+      RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hℰ.isPGroup (lt_of_le_of_ne hWℰ hne)
     exact hnW (hN n hn hnN)
   have hWS : IsSylowOf 2 W ⊤ := hWeq ▸ hℰ
   have hWU := hc.eq_U_of_normal_X fun g hg x hx => hc.X_normal hKG hKC hFC h4' hQ2 hg hx

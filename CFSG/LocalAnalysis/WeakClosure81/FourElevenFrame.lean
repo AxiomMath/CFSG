@@ -11,6 +11,7 @@ public import CFSG.CGT.Timmesfeld75.JLemmaTrans
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathPlane
 public import CFSG.LocalAnalysis.WeakClosure81.FourElevenVocab
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -197,7 +198,7 @@ theorem bar2_and_pCore_of_complement {L M N B X W : Subgroup Q}
     rw [show Nat.card (↥X ⧸ φ.ker) = Nat.card (↥X ⧸ B.subgroupOf X) by
       rw [hφkerB]]
     exact hcardquot
-  have hcardAut : Nat.card (MulAut ↥W) = 6 := kleinFour_automorphism_card ↥W
+  have hcardAut : Nat.card (MulAut ↥W) = 6 := kleinFourAut_card ↥W
   have hrange_top : φ.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
     rw [hcardφ, hcardAut]
@@ -313,7 +314,7 @@ theorem exists_permThreeMember_of_frame {L : Subgroup Q} [L.Normal] {T A W : Sub
     rw [Subgroup.normalizer_eq_top]; exact le_top
   have hRnW : R ≤ Subgroup.normalizer
       (Subgroup.normalizer (W : Set Q) : Set Q) :=
-    fun r hr => CFSG.ABGLocalTools.mem_normalizer_normalizer (hR hr)
+    fun r hr => EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux.mem_normalizer_normalizer' (hR hr)
   have hRN : R ≤ Subgroup.normalizer (N : Set Q) := by
     rw [hN]
     exact (le_inf hRL hRnW).trans Subgroup.inf_normalizer_le_normalizer_inf

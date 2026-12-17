@@ -44,6 +44,8 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -332,8 +334,6 @@ theorem Adj.symm {p q : Datum A} (h : p.Adj q) : q.Adj p := ⟨h.2, h.1⟩
 
 theorem pair_self (p : Datum A) : p.pair p = 0 := p.form_vec
 
-private theorem zmod_two_eq_zero_of_ne_one : ∀ x : ZMod 2, x ≠ 1 → x = 0 := by decide
-
 @[expose] def conj (p q : Datum A) : Datum A where
   vec := q.vec + (if p.pair q = 1 then p.vec else 0)
   form := q.form + (if q.pair p = 1 then p.form else 0)
@@ -364,9 +364,9 @@ private theorem zmod_two_eq_zero_of_ne_one : ∀ x : ZMod 2, x ≠ 1 → x = 0 :
       have h2 : p.form q.vec = 1 := ha
       rw [h1, h2]
       decide
-    · have h1 : q.form p.vec = 0 := zmod_two_eq_zero_of_ne_one _ hb
+    · have h1 : q.form p.vec = 0 := Q3.Sec13.Polar.polar_zmod2_ne_one _ hb
       exact h1
-    · have h2 : p.form q.vec = 0 := zmod_two_eq_zero_of_ne_one _ ha
+    · have h2 : p.form q.vec = 0 := Q3.Sec13.Polar.polar_zmod2_ne_one _ ha
       exact h2
 
 end Datum

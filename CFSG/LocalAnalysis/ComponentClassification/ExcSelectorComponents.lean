@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorReduction
 public import CFSG.LieType.Chevalley.CLSOddToralOrdinaryComponentRootFactor
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -18,9 +19,9 @@ theorem component_conj (ψ β : MulAut C) {K : Subgroup C}
     Assembly.IsComponentOf (K.map ψ.toMonoidHom) (fixedSubgroup (ψ * β * ψ⁻¹)) ∧
       ((K.map ψ.toMonoidHom).subgroupOf (fixedSubgroup (ψ * β * ψ⁻¹))).Normal := by
   have hc : MulAut.congr ψ β = ψ * β * ψ⁻¹ := MulEquiv.ext fun _ => rfl
-  have hfix := fixedSubgroup_congr ψ β
+  have hfix := CatFC.fixedSubgroup_congr_eq ψ β
   rw [hc] at hfix
-  refine ⟨hfix ▸ isComponentOf_map_of_equiv ψ hK, ?_⟩
+  refine ⟨hfix ▸ StandardType.ClassicalPosition.bmstm_isComponentOf_map ψ hK, ?_⟩
   rw [hfix]
   refine ⟨fun n hn g => ?_⟩
   obtain ⟨k, hk, hkn⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 hn)
@@ -42,14 +43,6 @@ theorem not_smallType_of_conj {ψ β γ : MulAut C} (hψ : ψ * β * ψ⁻¹ = �
   rw [hψ] at h1 h2
   intro hs
   exact h _ h1 h2 ((smallType_congr (ψ.subgroupMap K)).1 hs)
-
-theorem center_eq_bot_of_isSimpleGroup' {S : Type*} [Group S] [IsSimpleGroup S]
-    (hS : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hS
-    exact hab (mem_center_iff.mp (h ▸ mem_top b) a)
 
 theorem ne_bot_of_assembly_isQuasisimple {K : Subgroup C} (hK : Assembly.IsQuasisimple K) :
     K ≠ ⊥ := by
@@ -96,13 +89,13 @@ theorem eq_of_isComponentOf_of_normal_simple {K J F : Subgroup C} [IsSimpleGroup
   have hKJ : K ≤ J := by
     intro y hy
     have hf := MonoidHom.range_eq_bot_iff.1
-      (LieType.Chevalley.OddToralOrdinary.range_eq_bot_of_commutator_eq_top hK.2.2.1
+      (range_eq_bot_of_perfect hK.2.2.1
         ((QuotientGroup.mk' (J.subgroupOf F)).comp (Subgroup.inclusion hK.1)))
     have hy' : (QuotientGroup.mk (Subgroup.inclusion hK.1 ⟨y, hy⟩) : F ⧸ J.subgroupOf F) = 1 :=
       DFunLike.congr_fun hf ⟨y, hy⟩
     exact (QuotientGroup.eq_one_iff (Subgroup.inclusion hK.1 ⟨y, hy⟩)).1 hy'
   have hKc : Assembly.IsComponentOf K J :=
-    LieType.Chevalley.OddToralOrdinary.isComponentOf_of_le_of_le hK hKJ hJF
+    Assembly.IsComponentOf.of_le_of_le hK hKJ hJF
   exact eq_of_isComponentOf_of_isSimpleGroup hKc
 
 theorem eq_of_isComponentOf_of_commutator_eq {K J F : Subgroup C} [IsSimpleGroup J]
@@ -116,7 +109,7 @@ theorem eq_of_isComponentOf_of_commutator_eq {K J F : Subgroup C} [IsSimpleGroup
     exact h1
   have hJF : J ≤ F := hJ ▸ Subgroup.commutator_le_self F
   exact eq_of_isComponentOf_of_isSimpleGroup
-    (LieType.Chevalley.OddToralOrdinary.isComponentOf_of_le_of_le hK hKJ hJF)
+    (Assembly.IsComponentOf.of_le_of_le hK hKJ hJF)
 
 theorem isComponentOf_comap_of_injective {H : Type} [Group H] (ι : H →* C)
     (hι : Function.Injective ι) {L : Subgroup C} {F : Subgroup H}
@@ -126,7 +119,7 @@ theorem isComponentOf_comap_of_injective {H : Type} [Group H] (ι : H →* C)
   · obtain ⟨y, hy, hyx⟩ := hL.1 hx
     rw [← hι hyx]
     exact hy
-  · have h := LocalAnalysis.ComponentInitial.assembly_isSubnormal_comap ι hL.2.1
+  · have h := Assembly.IsSubnormal.comap ι hL.2.1
     rwa [Subgroup.comap_map_eq_self_of_injective hι] at h
   · have e : L.comap ι ≃* L :=
       ((L.comap ι).equivMapOfInjective ι hι).trans

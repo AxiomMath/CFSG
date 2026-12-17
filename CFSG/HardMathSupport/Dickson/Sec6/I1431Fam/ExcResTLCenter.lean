@@ -17,27 +17,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Ch
 set_option linter.unusedSectionVars false
 
 
-theorem excTL_not_comm_negRoot {τ : Tag} {K : Type} [Field K] {β : Fin τ.rank → ℤ}
-    (hβ : IsRoot τ β) {u : K} (hu : u ≠ 0) :
-    ∃ ε : K, pinnedX τ K (-β) ε * pinnedX τ K β u ≠ pinnedX τ K β u * pinnedX τ K (-β) ε := by
-  obtain ⟨ε, hεε, hv⟩ := exists_rootSL2_vSL_eq (K := K) hβ
-  refine ⟨ε, fun heq => hu ?_⟩
-  have hss : ∀ x : K, (pinnedData τ β).2.2 • ((pinnedData τ β).2.2 • x) = x := by
-    intro x
-    rcases pinnedSign_eq τ β with h | h <;> rw [h] <;> simp
-  have e1 : pinnedX τ K (-β) ε = rootSL2 τ K β (vSL 1) := by rw [hv 1, mul_one]
-  have e2 : pinnedX τ K β u = rootSL2 τ K β (uSL ((pinnedData τ β).2.2 • u)) := by
-    rw [rootSL2_uSL_eq, hss]
-  rw [e1, e2, ← map_mul, ← map_mul] at heq
-  have h := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 0)
-    (rootSL2_injective_of_field β heq)
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at h
-  simp [vSL, uSL, Matrix.mul_apply, Fin.sum_univ_two] at h
-  rcases h with h | h
-  · exfalso
-    rcases pinnedSign_eq τ β with hs | hs <;> rw [hs] at h <;> simp at h
-  · exact h
-
 @[expose] def excTLElt {τ : Tag} {K : Type} [Field K] {M : Type*} [CommGroup M]
     {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {i : KernelComponent χ}
     {α : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ i) (c : K) : ↥(componentRootSpan K χ i) :=

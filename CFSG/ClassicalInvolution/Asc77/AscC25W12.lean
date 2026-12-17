@@ -15,11 +15,6 @@ open CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank
 variable {p f : ℕ} [Fact p.Prime]
 
 
-theorem two_ne_zero_gf (e : ℕ) (h : p ≠ 2) : (2 : GaloisField p e) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (GaloisField p e) p 2).1 (by exact_mod_cast h0)
-  exact h ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 hdvd)
-
 theorem layer5Sq_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieTag) (k e : ℕ)
     (hadm : StatedLieAdmissible t k p e) (ψ : (modelUniv t k p e Fact.out).K →* Y)
     (hker : ψ.ker ≤ Subgroup.center (modelUniv t k p e Fact.out).K)
@@ -36,7 +31,7 @@ theorem layer5Sq_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieTag) 
   have he : e ≠ 0 := by
     rintro rfl
     simp at hq
-  have h2 := two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : 4 ≤ Nat.card (GaloisField p e) := by
     rw [GaloisField.card p e he]
     omega

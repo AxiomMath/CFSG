@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.SU4Hyp
 public import CFSG.ClassicalInvolution.Asc77.SU4Trace
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutSimilitude
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -163,7 +164,7 @@ theorem core_fixed_short_linear (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) 
   classical
   set σ := unitaryInvolution K p f with hσ
   have hσσ : ∀ c, σ (σ c) = c := unitaryInvolution_involutive hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hn : (2 : ℕ) ≤ 4 := by norm_num
   have hf : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with rfl | h
@@ -319,7 +320,7 @@ theorem exists_fixed_shortPair_linear (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hq3 : 
   have hf : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have hK := card_galoisField_two_mul_eq (p := p) hq
+  have hK := card_K (p := p) hq
   obtain ⟨g₁, hg₁⟩ := (mem_longRootSetU_iff (K := GaloisField p (2 * f)) (p := p) (f := f)
     (by norm_num : 2 ≤ 4)).mp hR
   set ψ₁ : Su (GaloisField p (2 * f)) p f 4 →* X := ψ.comp (MulAut.conj g₁).toMonoidHom with hψ₁

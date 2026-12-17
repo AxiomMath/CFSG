@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K147Excl
 import CFSG.GroupTheory.E3Params
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.Quasithin.Background.SmithB42G2Id
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -53,7 +54,7 @@ theorem w135c2_four_le_mQuot_g2
     exact hW v
   obtain ⟨hlt, -, -, hirrW⟩ := hctx.2.2.2.2.2
   have hWnt : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 1, fun h => hv (h ▸ Subgroup.one_mem _)⟩⟩
   have hMnt : Nontrivial M := by
     obtain ⟨v, hv⟩ := exists_ne (1 : W)
@@ -105,7 +106,7 @@ theorem w135c2_four_le_mQuot_g2
   let ρ : Representation (ZMod 2) ↥(cayleyGroup K) M :=
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp π
   have : Fact ρ.IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).2
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).2
       ⟨hMnt, fun U hU => hirrπ U hU⟩⟩
   have hntρ : ∃ g, ρ g ≠ 1 := by
     have : Nontrivial ↥(cayleyGroup K) :=

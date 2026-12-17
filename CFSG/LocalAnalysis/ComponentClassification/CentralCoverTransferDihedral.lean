@@ -6,6 +6,9 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,21 +16,6 @@ namespace CFSG.ComponentClassification.CentralCover
 
 open Subgroup
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a₁ a₂ : G} (h₁ : a₁ ∈ center G)
-    (h₂ : a₂ ∈ center G) (b₁ b₂ : G) : ⁅a₁ * b₁, a₂ * b₂⁆ = ⁅b₁, b₂⁆ := by
-  have key : ∀ a ∈ center G, ∀ x : G, a * x * a⁻¹ = x := fun a ha x => by
-    rw [← Subgroup.mem_center_iff.1 ha x, mul_inv_cancel_right]
-  calc ⁅a₁ * b₁, a₂ * b₂⁆ = a₁ * (b₁ * (a₂ * b₂) * b₁⁻¹) * a₁⁻¹ * (a₂ * b₂)⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = b₁ * a₂ * (b₂ * b₁⁻¹ * b₂⁻¹ * a₂⁻¹) := by
-        rw [key a₁ h₁]
-        group
-    _ = a₂ * (b₁ * b₂ * b₁⁻¹ * b₂⁻¹) * a₂⁻¹ := by
-        rw [Subgroup.mem_center_iff.1 h₂ b₁]
-        group
-    _ = ⁅b₁, b₂⁆ := by rw [key a₂ h₂, commutatorElement_def]
 
 namespace IsCentralDoubleExt
 
@@ -88,7 +76,7 @@ theorem splits_of_complement [Group.IsPerfect D] {B : Subgroup E} (hinf : zpower
       obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hdecomp g₂
       have hc₁ : a₁ ∈ center E := zpowers_le.2 hρ.mem_center ha₁
       have hc₂ : a₂ ∈ center E := zpowers_le.2 hρ.mem_center ha₂
-      rw [commutatorElement_mul_central hc₁ hc₂, commutatorElement_def]
+      rw [commutatorElement_mul_central' hc₁ hc₂, commutatorElement_def]
       exact B.mul_mem (B.mul_mem (B.mul_mem hb₁ hb₂) (B.inv_mem hb₁)) (B.inv_mem hb₂)
     · calc B = ⁅B, B⁆ := Subgroup.commutator_eq_self.symm
         _ ≤ ⁅(⊤ : Subgroup E), ⊤⁆ := Subgroup.commutator_mono le_top le_top
@@ -120,33 +108,6 @@ end IsCentralDoubleExt
 section Dihedral
 
 variable {D E : Type*} [Group D] [Group E] {ρ : E →* D} {z : E}
-
-theorem exists_zpow_of_mem_closure_pair {R S x : E} (hS : S * S = 1) (hRS : S * R * S⁻¹ = R⁻¹)
-    (hx : x ∈ closure {R, S}) : ∃ i : ℤ, x = R ^ i ∨ x = R ^ i * S := by
-  have hSinv : S⁻¹ = S := inv_eq_of_mul_eq_one_left hS
-  have hSR : ∀ j : ℤ, S * R ^ j = R ^ (-j) * S := by
-    intro j
-    have h := (conj_zpow (a := S) (b := R) (i := j)).symm
-    rw [hRS, inv_zpow', zpow_neg, ← inv_zpow] at h
-    rw [zpow_neg, ← inv_zpow, ← h, inv_mul_cancel_right]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact ⟨1, Or.inl (zpow_one y).symm⟩
-    · exact ⟨0, Or.inr (by rw [zpow_zero, one_mul])⟩
-  | one => exact ⟨0, Or.inl (zpow_zero R).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨i, rfl | rfl⟩ := hx <;> obtain ⟨j, rfl | rfl⟩ := hy
-    · exact ⟨i + j, Or.inl (zpow_add R i j).symm⟩
-    · exact ⟨i + j, Or.inr (by rw [← mul_assoc, ← zpow_add])⟩
-    · exact ⟨i - j, Or.inr (by rw [mul_assoc, hSR, ← mul_assoc, ← zpow_add, sub_eq_add_neg])⟩
-    · refine ⟨i - j, Or.inl ?_⟩
-      rw [mul_assoc, ← mul_assoc S, hSR, mul_assoc, hS, mul_one, ← zpow_add, sub_eq_add_neg]
-  | inv x _ hx =>
-    obtain ⟨i, rfl | rfl⟩ := hx
-    · exact ⟨-i, Or.inl (zpow_neg R i).symm⟩
-    · refine ⟨i, Or.inr ?_⟩
-      rw [mul_inv_rev, hSinv, ← zpow_neg, hSR, neg_neg]
 
 theorem splits_of_dihedral_of_odd_index [Finite E] [Group.IsPerfect D] (hρ : IsCentralDoubleExt ρ z)
     (hlift : ∀ x : E, orderOf (ρ x) = 2 → orderOf x = 2) {W : Subgroup D}

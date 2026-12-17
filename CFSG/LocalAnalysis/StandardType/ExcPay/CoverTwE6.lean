@@ -108,18 +108,6 @@ private theorem excPayV6_psi_ker {L : Type} [Group L] {K : Type} [Field K] {f : 
       exact hx
     rw [h1, map_one]
 
-private theorem excPayV6_pow_apply {L R : Type} [Group L] [Group R] {ψ : L →* R}
-    {φ : MulAut R} {c : MulAut L} (hφ : ∀ l, φ (ψ l) = ψ (c l)) (k : ℕ) (l : L) :
-    (φ ^ k) (ψ l) = ψ ((c ^ k) l) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    calc (φ ^ (k + 1)) (ψ l)
-        = φ ((φ ^ k) (ψ l)) := by rw [pow_succ', MulAut.mul_apply]
-      _ = φ (ψ ((c ^ k) l)) := by rw [ih]
-      _ = ψ (c ((c ^ k) l)) := hφ _
-      _ = ψ ((c ^ (k + 1)) l) := by rw [pow_succ', MulAut.mul_apply]
-
 private theorem excPayV6_conj_inner {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G}
     (hp : p.Prime) (hp3 : p ≠ 3) (hBs : IsElemAbelian p Bs)
     {f : ℕ} (hf : 2 ≤ f) {K : Type} [Field K] [Finite K]
@@ -156,7 +144,7 @@ private theorem excPayV6_conj_inner {G : Type} [Group G] {p : ℕ} {Bs X : Subgr
   have hφp : φ ^ p = 1 := by
     ext r
     obtain ⟨l, rfl⟩ := hψ r
-    rw [excPayV6_pow_apply hφ p l, hcp]
+    rw [pow_apply_comp_eq hφ p l, hcp]
     rfl
   have hφinn : φ ∈ (MulAut.conj : TwE6Delta.RecipeR K f →*
       MulAut (TwE6Delta.RecipeR K f)).range :=
@@ -230,7 +218,7 @@ theorem exists_twE6Cover_of_marking {G : Type} [Group G] [Finite G] {p : ℕ}
       exact MonoidHom.mem_ker.1 hx
     exact hφker (MonoidHom.mem_ker.2 h1)
   have hlm : LieModel (↥X ⧸ Subgroup.center ↥X) .twistedE6 0 2 f :=
-    lieModel_of_mulEquiv' θ.symm
+    LieModel.of_mulEquiv θ.symm
       (show LieModel (TwE6Delta.RecipeR K f) .twistedE6 0 2 f from hm)
   have hpres : GGPresentsG0 X (ggU .twistedE6 0 f).D .twistedE6 0 f ψ₀ := by
     have hrk : 2 ≤ (ggU .twistedE6 0 f).D.rank := by

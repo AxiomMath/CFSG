@@ -13,6 +13,9 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofTheta
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -40,7 +43,7 @@ theorem odd_card_theta [Finite G] (h224 : Item224) {A E U L : Subgroup G} {c : G
     Subgroup.card_map_of_injective X.subtype_injective
   have hTG3 : ¬ 3 ∣ Nat.card TG := hcardTG ▸ hT3
   have hAT : A ≤ Subgroup.normalizer (TG : Set G) := le_normalizer_theta hAX
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hpair.mem_S.1.1
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hpair.mem_S.1.1
   let _ : MulDistribMulAction A TG := PartOne.conjActionOn hAT
   obtain ⟨P₀⟩ := (inferInstance : Nonempty (Sylow 2 TG))
   have hcardSyl : ¬ 3 ∣ Nat.card (Sylow 2 TG) := fun h =>
@@ -49,7 +52,7 @@ theorem odd_card_theta [Finite G] (h224 : Item224) {A E U L : Subgroup G} {c : G
   set P' : Subgroup G := (P : Subgroup TG).map TG.subtype with hP'def
   have hP'2 : IsPGroup 2 P' := P.isPGroup.map TG.subtype
   have hAP' : A ≤ Subgroup.normalizer (P' : Set G) := by
-    refine le_normalizer_of_forall_mul_mem fun e he p hp => ?_
+    refine le_normalizer_of_conj fun e he p hp => ?_
     obtain ⟨p, hp, rfl⟩ := hp
     have hfix : (⟨e, he⟩ : A) • P = P := hP ⟨e, he⟩
     have hmem : (⟨e, he⟩ : A) • p ∈ (P : Subgroup TG) := by
@@ -90,7 +93,7 @@ theorem false_of_psp45 [Finite G] (h224 : Item224) {A E U L : Subgroup G} {c : G
     (hAX : A ≤ Subgroup.normalizer (X : Set G))
     (hP : StatedClassicalModel (X ⧸ aschbacherSolvableCore 3 X) .PSp 2 5 1) : False := by
   have hAe : IsElemAbelian 3 A := hpair.mem_S.1.1
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   obtain ⟨i, hi2, hfix⟩ := psp45AutThreeInv _ hP (Sec4.thetaAct hAX).range
     (Sec4.isElemAbelian_range_thetaAct hAX hAe)
   obtain ⟨y, hy, hyC⟩ := Item223KFactsProof.exists_lift_of_fixed hAX hA3 i
@@ -107,7 +110,7 @@ theorem false_of_psp45 [Finite G] (h224 : Item224) {A E U L : Subgroup G} {c : G
 
 theorem eq_one_of_mem_center_of_isSimpleGroup {Y : Type*} [Group Y] [IsSimpleGroup Y]
     (hY : Group.IsPerfect Y) {z : Y} (hz : z ∈ Subgroup.center Y) : z = 1 := by
-  rwa [Item223PrintProof.center_eq_bot_of_isSimpleGroup_of_isPerfect hY,
+  rwa [center_eq_bot_of_simple_perfect hY,
     Subgroup.mem_bot] at hz
 
 theorem eq_one_of_mem_center_SL3 {Y : Type*} [Group Y] {m : ℕ} (e : Y ≃* SL3 m) {z : Y}
@@ -216,7 +219,7 @@ theorem item228ThetaTrivial_of
         omega
       obtain ⟨E₀, hE₀K, hE₀, hE₀c⟩ :=
         Item223PrintProof.exists_elemAbelian_of_mulEquiv_projSL (by omega) eK
-      refine ⟨E₀.subgroupOf X, isElemAbelian_subgroupOf hE₀ X, m, hm4, ?_⟩
+      refine ⟨E₀.subgroupOf X, LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hE₀ X, m, hm4, ?_⟩
       rw [← hE₀c]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hE₀K.trans hKX)).toEquiv
   have hloc : ∀ s : ℕ, s.Prime → 3 < s → localRank s X < 3 := fun s hs hs3 =>

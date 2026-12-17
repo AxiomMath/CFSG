@@ -39,7 +39,7 @@ theorem abelianization_of_reflect_eq_of_two_eq_zero [Finite K] (h2 : (2 : K) = 0
         ⟨reflect Q w, reflect_mem_orthogonalGroup Q w⟩ := by
     refine Subtype.ext ?_
     change g * reflect Q v * g⁻¹ = reflect Q w
-    rw [reflect_conj hgO, hgv, reflect_smul_of_ne_zero hc0]
+    rw [reflect_conj hgO, hgv, LieType.Universal.Spin.reflect_smul_of_ne_zero hc0]
   rw [← hconj, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of _), mul_inv_cancel_right]
 
 theorem char_two_orthogonal_abelianization_bound [Finite K] (h2 : (2 : K) = 0)

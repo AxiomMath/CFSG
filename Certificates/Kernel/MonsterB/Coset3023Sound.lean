@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Kernel.MonsterB.Coset3023Defs
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -12,31 +15,8 @@ namespace CertificateChecks.Coset3023
 open CFSG.KC.KDense CFSG.KC.Trace6091 CFSG.KLie.CT CFSG.Monster.B CFSG.KC.SortTree
   CFSG.Monster.B.TwoA.Census
 
-theorem allN_iff' (n : ℕ) (f : ℕ → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => simp [allN]
-  | succ n ih =>
-    change andB (f n) (allN n f) = true ↔ _
-    rw [show ∀ a b : Bool, andB a b = (a && b) from fun a b => by cases a <;> rfl,
-      Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact h2 i hi
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
-
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-theorem pw2_eq' (w : ℕ) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
-
 theorem land_4095 (x : ℕ) : Nat.land x 4095 = x % 2 ^ 12 :=
   Nat.and_two_pow_sub_one_eq_mod x 12
-
-theorem nbeq (a b : ℕ) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, beq_iff_eq])
 
 theorem tb_toNat (b : Bool) : tb b.toNat = b := by cases b <;> rfl
 
@@ -116,7 +96,7 @@ theorem thetaN_split {n a' : ℕ} (hn : n < 12) (ha : a' < 2 ^ n) :
     combN_congr _ n _ a' fun j hj => by rw [hb j, ite_eq_left hj]]
 
 theorem thetaL_lt (h : thOK = true) : ∀ a < 2 ^ 12, thetaL a = Model.thetaN a := by
-  rw [thOK, andB_iff, andB_iff, allN_iff'] at h
+  rw [thOK, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.allN_iff] at h
   obtain ⟨h0, -, hs⟩ := h
   intro a
   induction a using Nat.strong_induction_on with
@@ -130,8 +110,8 @@ theorem thetaL_lt (h : thOK = true) : ∀ a < 2 ^ 12, thetaL a = Model.thetaN a 
       rw [Nat.succ_eq_add_one, Nat.sub_add_cancel hpos] at hst
       unfold thStep at hst
       dsimp only at hst
-      rw [andB_iff, andB_iff, andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq,
-        pw2_eq'] at hst
+      rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, Nat.blt_eq, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq,
+        CFSG.KC.U6Orb.pw2_eq] at hst
       obtain ⟨hn, hle, hlt, he⟩ := hst
       generalize thN a = n at hn hle hlt he
       change a - 2 ^ n < 2 ^ n at hlt
@@ -250,7 +230,7 @@ theorem sqTest_eq_sqW {TT : ℕ → ℕ} {tA tB : Array Model.Pauli} (hT : TabSp
   have hPd : P.2.2 = d ^^^ (w.2.2 ^^^ (0 ^^^ (t.2.2 ^^^ u.2.2))) := by rw [← hP]; rfl
   have hone : oneW P = Rep4371.Native.CosetEnum.isOne P := by
     unfold oneW Rep4371.Native.CosetEnum.isOne
-    rw [land_4095, land_4095, nbeq, nbeq]
+    rw [land_4095, land_4095, CFSG.nbeq_eq, CFSG.nbeq_eq]
     cases P.1 <;> cases (P.2.1 % 2 ^ 12 == 0) <;> cases (P.2.2 % 2 ^ 12 == 0) <;> rfl
   rw [hone]
   cases hI : Rep4371.Native.CosetEnum.isOne P
@@ -272,9 +252,9 @@ theorem c3GenPW_eq (k : ℕ) : c3GenPW k = Rep4371.Native.CosetEnum.gen k := by
   unfold c3GenPW Rep4371.Native.CosetEnum.gen
   by_cases h : k < 12
   · have hb : Nat.blt k 12 = true := by rwa [Nat.blt_eq]
-    rw [hb, ite_eq_left h, pw2_eq' k]
+    rw [hb, ite_eq_left h, CFSG.KC.U6Orb.pw2_eq k]
   · have hb : Nat.blt k 12 = false := Bool.eq_false_iff.2 fun e => h (by rwa [Nat.blt_eq] at e)
-    rw [hb, ite_eq_right h, pw2_eq' (k.sub 12)]
+    rw [hb, ite_eq_right h, CFSG.KC.U6Orb.pw2_eq (k.sub 12)]
     rfl
 
 theorem c3EncW_eq (x : Model.Pauli) : c3EncW x = Rep4371.Native.CosetEnum.enc x := by
@@ -339,77 +319,38 @@ theorem c3PartK_eq (TT : ℕ → ℕ) (w : Model.Pauli) (J : ℕ → ℕ) (k v :
   unfold partOK c3PartK blockSum c3BlockSum
   simp only [c3HW_eq]
 
-theorem c3XorSum_congr {f g : ℕ → Bool} : ∀ {n}, (∀ i < n, f i = g i) →
-    Model.xorSum f n = Model.xorSum g n
-  | 0, _ => rfl
-  | n + 1, h => by
-    simp only [Model.xorSum]
-    rw [c3XorSum_congr fun i hi => h i (by omega), h n (by omega)]
-
-theorem c3XorSum_succ (f : ℕ → Bool) : ∀ k,
-    Model.xorSum f (k + 1) = (f 0 ^^ Model.xorSum (fun i => f (i + 1)) k)
-  | 0 => by simp [Model.xorSum]
-  | k + 1 => by rw [Model.xorSum, c3XorSum_succ f k, Model.xorSum, Bool.xor_assoc]
-
-theorem c3XorSum_xor (f g : ℕ → Bool) : ∀ n,
-    Model.xorSum (fun i => f i ^^ g i) n = (Model.xorSum f n ^^ Model.xorSum g n)
-  | 0 => rfl
-  | n + 1 => by
-    simp only [Model.xorSum]
-    rw [c3XorSum_xor f g n]
-    have h4 : ∀ a b c d : Bool, ((a ^^ b) ^^ (c ^^ d)) = ((a ^^ c) ^^ (b ^^ d)) := by decide
-    exact h4 _ _ _ _
-
-theorem c3XorSum_false : ∀ n, Model.xorSum (fun _ => false) n = false
-  | 0 => rfl
-  | n + 1 => by rw [Model.xorSum, c3XorSum_false n, Bool.xor_false]
-
-theorem c3ParN_bits : ∀ k x, Model.parN k x = Model.xorSum x.testBit k
-  | 0, _ => rfl
-  | k + 1, x => by
-    have ih := c3ParN_bits k (x / 2)
-    have hf : (fun i => x.testBit (i + 1)) = (x / 2).testBit := funext fun i => Nat.testBit_succ x i
-    unfold Model.parN at ih ⊢
-    rw [c3XorSum_succ, hf, ← ih, Model.popcN, Nat.testBit_zero]
-    rcases Nat.mod_two_eq_zero_or_one x with h | h <;>
-      rcases Nat.mod_two_eq_zero_or_one (Model.popcN k (x / 2)) with h' | h' <;>
-      simp [Nat.add_mod, h, h']
-
-theorem c3TestBit_xor (x y j : ℕ) : (Nat.xor x y).testBit j = (x.testBit j ^^ y.testBit j) :=
-  Nat.testBit_xor x y j
-
 theorem c3TbPairT (x y : ℕ) :
     tb (pairT x y) = Model.xorSum (fun j => x.testBit j && y.testBit j) 12 := by
-  rw [pairT_eq, tb_toNat, Model.pairN, c3ParN_bits]
-  exact c3XorSum_congr fun j _ => Nat.testBit_and x y j
+  rw [pairT_eq, tb_toNat, Model.pairN, CFSG.KC.Trace6091.parN_eq]
+  exact CFSG.KC.Trace6091.xorSum_congr fun j _ => Nat.testBit_and x y j
 
 theorem c3Q_xorL (x y z : ℕ) : tb (pairT (Nat.xor x y) z) = (tb (pairT x z) ^^ tb (pairT y z)) := by
-  rw [c3TbPairT, c3TbPairT, c3TbPairT, ← c3XorSum_xor]
-  exact c3XorSum_congr fun j _ => by rw [c3TestBit_xor, Bool.and_xor_distrib_right]
+  rw [c3TbPairT, c3TbPairT, c3TbPairT, ← CFSG.KC.Trace6091.xorSum_xor]
+  exact CFSG.KC.Trace6091.xorSum_congr fun j _ => by rw [CFSG.testBit_nxor, Bool.and_xor_distrib_right]
 
 theorem c3Q_xorR (x y z : ℕ) : tb (pairT x (Nat.xor y z)) = (tb (pairT x y) ^^ tb (pairT x z)) := by
-  rw [c3TbPairT, c3TbPairT, c3TbPairT, ← c3XorSum_xor]
-  exact c3XorSum_congr fun j _ => by rw [c3TestBit_xor, Bool.and_xor_distrib_left]
+  rw [c3TbPairT, c3TbPairT, c3TbPairT, ← CFSG.KC.Trace6091.xorSum_xor]
+  exact CFSG.KC.Trace6091.xorSum_congr fun j _ => by rw [CFSG.testBit_nxor, Bool.and_xor_distrib_left]
 
 theorem c3Q_zeroL (z : ℕ) : tb (pairT 0 z) = false := by
   rw [c3TbPairT]
-  exact (c3XorSum_congr fun j _ => by rw [Nat.zero_testBit, Bool.false_and]).trans
-    (c3XorSum_false 12)
+  exact (CFSG.KC.Trace6091.xorSum_congr fun j _ => by rw [Nat.zero_testBit, Bool.false_and]).trans
+    (CFSG.KC.Trace6091.xorSum_false 12)
 
 theorem c3Q_zeroR (x : ℕ) : tb (pairT x 0) = false := by
   rw [c3TbPairT]
-  exact (c3XorSum_congr fun j _ => by rw [Nat.zero_testBit, Bool.and_false]).trans
-    (c3XorSum_false 12)
+  exact (CFSG.KC.Trace6091.xorSum_congr fun j _ => by rw [Nat.zero_testBit, Bool.and_false]).trans
+    (CFSG.KC.Trace6091.xorSum_false 12)
 
 theorem c3Q_lowL {x x' : ℕ} (h : ∀ j < 12, x.testBit j = x'.testBit j) (z : ℕ) :
     tb (pairT x z) = tb (pairT x' z) := by
   rw [c3TbPairT, c3TbPairT]
-  exact c3XorSum_congr fun j hj => by rw [h j hj]
+  exact CFSG.KC.Trace6091.xorSum_congr fun j hj => by rw [h j hj]
 
 theorem c3Q_lowR {z z' : ℕ} (h : ∀ j < 12, z.testBit j = z'.testBit j) (x : ℕ) :
     tb (pairT x z) = tb (pairT x z') := by
   rw [c3TbPairT, c3TbPairT]
-  exact c3XorSum_congr fun j hj => by rw [h j hj]
+  exact CFSG.KC.Trace6091.xorSum_congr fun j hj => by rw [h j hj]
 
 theorem c3Land_zero {x : ℕ} (h : ∀ j < 12, x.testBit j = false) : Nat.beq (Nat.land x 4095) 0 = true := by
   rw [land_4095, Nat.beq_eq]
@@ -447,8 +388,8 @@ theorem c3HS_eq {TT : ℕ → ℕ} {w : Model.Pauli} {a d : ℕ} (h : kA TT w a 
     fun j hj => (bit hA j hj).symm
   have bD : ∀ j < 12, d.testBit j = (Nat.xor (Nat.xor wd td) ud).testBit j := fun j hj => by
     have e := bit hD j hj
-    rw [c3TestBit_xor, c3TestBit_xor] at e
-    rw [c3TestBit_xor, c3TestBit_xor, e]
+    rw [CFSG.testBit_nxor, CFSG.testBit_nxor] at e
+    rw [CFSG.testBit_nxor, CFSG.testBit_nxor, e]
     cases d.testBit j <;> cases ud.testBit j <;> rfl
   refine congrArg (fun b : Bool => Nat.mul 2 b.toNat) ?_
   unfold oneW mulW c3SgnA
@@ -470,7 +411,7 @@ theorem c3HS_eq {TT : ℕ → ℕ} {w : Model.Pauli} {a d : ℕ} (h : kA TT w a 
     revert w1 t1 u1 q1 q2 q3 q4 q5 q6 q7 q8 q9
     decide
   all_goals
-    simp only [c3TestBit_xor, Nat.zero_testBit, bA j hj, bD j hj]
+    simp only [CFSG.testBit_nxor, Nat.zero_testBit, bA j hj, bD j hj]
     generalize a.testBit j = p1
     generalize wa.testBit j = p2
     generalize ta.testBit j = p3
@@ -490,7 +431,7 @@ theorem c3BlockS_eq {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} {a : 
     (hb : blockOK TT w J a = true) : c3BlockSum TT w J a = c3BlockS TT w J a := by
   unfold blockOK at hb
   dsimp only at hb
-  rw [andB_iff, andB_iff, andB_iff, allN_iff'] at hb
+  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.allN_iff] at hb
   obtain ⟨-, he, -, -⟩ := hb
   exact c3SumN_congr fun j hj => c3HS_eq (Nat.eq_of_beq_eq_true (he j hj)).symm
 
@@ -499,10 +440,10 @@ theorem c3Blocks_all {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ}
     ∀ a < 4096, blockOK TT w J a = true := by
   intro a ha
   rcases Nat.lt_or_ge a 2048 with h | h
-  · have := (allN_iff' _ _).1 h0 a h
+  · have := (CFSG.KC.SortTree.allN_iff _ _).1 h0 a h
     change blockOK TT w J (0 + a) = true at this
     rwa [Nat.zero_add] at this
-  · have := (allN_iff' _ _).1 h1 (a - 2048) (by omega)
+  · have := (CFSG.KC.SortTree.allN_iff _ _).1 h1 (a - 2048) (by omega)
     change blockOK TT w J (2048 + (a - 2048)) = true at this
     rwa [show 2048 + (a - 2048) = a by omega] at this
 
@@ -518,7 +459,7 @@ theorem mono_of_succ {K : ℕ → ℕ} {N : ℕ} (h : ∀ j, j + 1 < N → K j �
 
 theorem c3BlockOK_of {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} (hs : sortOK TT J = true) {a : ℕ}
     (hb : c3BlockF TT w J a = true) : blockOK TT w J a = true := by
-  rw [sortOK, andB_iff, allN_iff', allN_iff'] at hs
+  rw [sortOK, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.allN_iff, CFSG.KC.SortTree.allN_iff] at hs
   obtain ⟨-, hm⟩ := hs
   have hmono := mono_of_succ (K := fun j => kD TT (jpi J j)) (N := 4096) fun j hj => by
     have := hm j (by omega)
@@ -526,9 +467,9 @@ theorem c3BlockOK_of {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} (hs 
   unfold c3BlockF at hb
   unfold blockOK
   dsimp only at hb ⊢
-  rw [andB_iff, andB_iff] at hb
+  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff] at hb
   obtain ⟨hle, hfl, hrest⟩ := hb
-  rw [andB_iff, andB_iff, allN_iff']
+  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.allN_iff]
   refine ⟨hle, fun j hj => ?_, hrest⟩
   rw [Nat.ble_eq] at hle
   generalize kA TT w a = k at hfl ⊢
@@ -541,7 +482,7 @@ theorem c3BlockOK_of {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} (hs 
     · exact absurd (Nat.eq_of_beq_eq_true h) (by omega)
   rw [hn] at hfl
   change andB _ _ = true at hfl
-  rw [andB_iff, Nat.beq_eq, Nat.beq_eq] at hfl
+  rw [CFSG.KC.SortTree.andB_true_iff, Nat.beq_eq, Nat.beq_eq] at hfl
   obtain ⟨h1, h2⟩ := hfl
   change kD TT (jpi J (lo + n - 1)) = k at h2
   have a1 := hmono lo (lo + j) (by omega) (by omega)
@@ -554,7 +495,7 @@ theorem c3BlocksOK_of {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} (hs
     {lo m : ℕ} (h : c3BlocksF TT w J lo m = true) : blocksOK TT w J lo m = true := by
   unfold c3BlocksF at h
   unfold blocksOK
-  rw [allN_iff'] at h ⊢
+  rw [CFSG.KC.SortTree.allN_iff] at h ⊢
   exact fun i hi => c3BlockOK_of hs (h i hi)
 
 theorem c3PartS_eq {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} {k v : ℕ} (hk : k < 8)
@@ -566,22 +507,6 @@ theorem c3PartS_eq {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} {k v :
 section TabHom
 
 open CFSG.Monster.B.Rep4371 CFSG.Monster.Visible
-
-theorem c3Xor_two_pow {n a : ℕ} (ha : a < 2 ^ n) : a ^^^ 2 ^ n = 2 ^ n + a := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  have hb := testBit_split ha j
-  rw [Nat.mul_one] at hb
-  rw [Nat.testBit_xor, Nat.testBit_two_pow, hb]
-  by_cases h : j < n
-  · simp [h, show n ≠ j by omega]
-  · have hlow : a.testBit j = false :=
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num) (by omega)))
-    rw [hlow, ite_eq_right h]
-    by_cases e : n = j
-    · simp [e]
-    · simp [e]
-      omega
 
 theorem c3TabE_lt (TT : ℕ → ℕ) (j : ℕ) : (tabE TT j).2.1 < 2 ^ 12 ∧ (tabE TT j).2.2 < 2 ^ 12 := by
   unfold tabE
@@ -623,7 +548,7 @@ theorem c3TabL_sound {TT : ℕ → ℕ} {o i : ℕ} {f : ℕ → Model.Pauli}
     (hf : ∀ a b, f (a ^^^ b) = Model.Pauli.mul (f a) (f b)) (hf0 : f 0 = (false, 0, 0))
     (hL : c3TabL TT o = true) (hB : ∀ n < 12, tabE TT (o + 2 ^ n) = alphaN i (f (2 ^ n))) :
     ∀ A < 2 ^ 12, tabE TT (o + A) = alphaN i (f A) := by
-  rw [c3TabL, andB_iff, allN_iff'] at hL
+  rw [c3TabL, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.allN_iff] at hL
   obtain ⟨h0, hL⟩ := hL
   have hP : ∀ A < 2 ^ 12, pauliQ (tabE TT (o + A)) = conjQ (cosetPair i) (pauliQ (f A)) := by
     intro A
@@ -641,12 +566,12 @@ theorem c3TabL_sound {TT : ℕ → ℕ} {o i : ℕ} {f : ℕ → Model.Pauli}
           have := Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.1 h)
           omega
         have hs := hL n hn
-        rw [pw2_eq', allN_iff'] at hs
+        rw [CFSG.KC.U6Orb.pw2_eq, CFSG.KC.SortTree.allN_iff] at hs
         have he := of_decide_eq_true (hs a ha)
         have hpos' := Nat.two_pow_pos n
         change tabE TT (o + (2 ^ n + a)) = mulW (tabE TT (o + a)) (tabE TT (o + 2 ^ n)) at he
         have hc : f (2 ^ n + a) = Model.Pauli.mul (f a) (f (2 ^ n)) := by
-          rw [← c3Xor_two_pow ha]
+          rw [← CFSG.KC.Misc.Oq.two_pow_add_eq_xor' ha]
           exact hf a (2 ^ n)
         rw [he]
         exact c3Q_mul hc (ih a (by omega) (by omega)) (hB n hn)
@@ -659,8 +584,8 @@ theorem c3Tab_spec {c : ℕ} {TT : ℕ → ℕ} {e : ℕ} {pe : Bool} {P BT : �
     (hα : ∀ y, alphaW e pe P BT y = alphaN c y) (hLA : c3TabL TT 0 = true)
     (hLD : c3TabL TT 4096 = true) (ha : c3TabBA TT e pe P BT = true)
     (hd : c3TabBD TT e pe P BT = true) : TabSpec TT (tT c) (tD c) := by
-  rw [c3TabBA, allN_iff'] at ha
-  rw [c3TabBD, allN_iff'] at hd
+  rw [c3TabBA, CFSG.KC.SortTree.allN_iff] at ha
+  rw [c3TabBD, CFSG.KC.SortTree.allN_iff] at hd
   refine ⟨fun A hA => ?_, fun D hD => ?_⟩
   · have h := c3TabL_sound (o := 0) (i := c) (f := fun a => (false, a, 0))
       (fun a b => by
@@ -669,7 +594,7 @@ theorem c3Tab_spec {c : ℕ} {TT : ℕ → ℕ} {e : ℕ} {pe : Bool} {P BT : �
         rfl)
       rfl hLA (fun n hn => by
         have hb := of_decide_eq_true (ha n hn)
-        rw [pw2_eq', hα] at hb
+        rw [CFSG.KC.U6Orb.pw2_eq, hα] at hb
         rw [Nat.zero_add]
         exact hb.symm) A hA
     rw [Nat.zero_add] at h
@@ -681,7 +606,7 @@ theorem c3Tab_spec {c : ℕ} {TT : ℕ → ℕ} {e : ℕ} {pe : Bool} {P BT : �
         rfl)
       rfl hLD (fun n hn => by
         have hb := of_decide_eq_true (hd n hn)
-        rw [pw2_eq', hα] at hb
+        rw [CFSG.KC.U6Orb.pw2_eq, hα] at hb
         exact hb.symm) D hD
     rw [tD_get c hD]
     exact h.symm

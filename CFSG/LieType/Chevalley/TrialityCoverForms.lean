@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.TrialityCoverWeights
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -289,44 +290,6 @@ theorem form_orbit_eq_zero
   rw [hRi, hRj] at hb₁ hb₂ hbT ⊢
   exact form_trialityGroup_eq_zero σ hσ (hsep i j hij) b hb₁ hb₂ hbT
 
-theorem not_dvd_two_pow_add_two_pow {n i j : ℕ} (hn : 3 ≤ n) (hi : i < n) (hj : j < n) :
-    ¬ (2 ^ n - 1) ∣ 2 ^ i + 2 ^ j := by
-  rintro ⟨m, hm⟩
-  have h8 : 8 ≤ 2 ^ n := by
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hi' : 2 ^ i ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hj' : 2 ^ j ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hn2 : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have hpos : 0 < 2 ^ i := by positivity
-  have hpos' : 0 < 2 ^ j := by positivity
-  have hm1 : m = 1 := by
-    rcases Nat.lt_or_ge m 2 with hm2 | hm2
-    · interval_cases m
-      · omega
-      · rfl
-    · have : (2 ^ n - 1) * 2 ≤ (2 ^ n - 1) * m := Nat.mul_le_mul_left _ hm2
-      omega
-  subst hm1
-  rw [mul_one] at hm
-  have key : ∀ k : ℕ, 2 ≤ k → 4 ∣ 2 ^ k := fun k hk => by
-    have h := Nat.pow_dvd_pow 2 hk
-    norm_num at h
-    exact h
-  obtain ⟨d, hd⟩ := key n (by omega)
-  rcases Nat.lt_or_ge i 2 with hi2 | hi2 <;> rcases Nat.lt_or_ge j 2 with hj2 | hj2
-  · interval_cases i <;> interval_cases j <;> simp at hm <;> omega
-  · obtain ⟨c, hc⟩ := key j hj2
-    interval_cases i <;> simp at hm <;> omega
-  · obtain ⟨c, hc⟩ := key i hi2
-    interval_cases j <;> simp at hm <;> omega
-  · obtain ⟨c, hc⟩ := key i hi2
-    obtain ⟨c', hc'⟩ := key j hj2
-    omega
-
 variable [Finite K] [CharP K 2]
 
 omit [CharP K 2] in
@@ -352,7 +315,7 @@ theorem exists_weight_zero_pow_ne_one {n : ℕ} (hn : 3 ≤ n) (hK : Nat.card K 
   have hdvd' : 2 ^ n - 1 ∣ 2 * (2 ^ i + 2 ^ j) := by
     convert hdvd using 1
     ring
-  exact not_dvd_two_pow_add_two_pow hn hi hj (hodd.dvd_of_dvd_mul_left hdvd')
+  exact not_dvd_two_pow_add_two hn hi hj (hodd.dvd_of_dvd_mul_left hdvd')
 
 theorem form_trialityGroup_zero_self_eq_zero
     (hσ : σ ^ 3 = 1) {n : ℕ} (hn : 3 ≤ n)

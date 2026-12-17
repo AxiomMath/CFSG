@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Wreathed.FourPointCompleteModelCharacters
 public import CFSG.CharacterTheory.Wreathed.SelfcentralizingUniqueBlock
 public import CFSG.CharacterTheory.Wreathed.NormalComplementQuotientBlock
 public import CFSG.CharacterTheory.BlockBasics.Bridge
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public noncomputable section
 
@@ -113,9 +115,9 @@ theorem four_point_actual_centralizer_complete_model_and_principal_block
     constructor
     · rintro ⟨χ, hχ, rfl⟩
       obtain ⟨η, hη⟩ := (hto χ).mp hχ
-      exact ⟨_, CFSG.BlockBasics.basis_character_mem_irr basisW η, hη.symm⟩
+      exact ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basisW η, hη.symm⟩
     · rintro ⟨η', hη', rfl⟩
-      obtain ⟨η, rfl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basisW hη'
+      obtain ⟨η, rfl⟩ := Walter.WardLocal.mem_range_basis basisW hη'
       obtain ⟨χ, hχ, hχη⟩ := hfrom η
       exact ⟨χ, hχ, hχη⟩
   have hval : ∀ η : W → ℂ, (fun η : W → ℂ => η ∘ Φ.symm ∘ π) η 1 = η 1 := by

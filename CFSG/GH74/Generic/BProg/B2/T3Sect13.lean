@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.T3Sect13Sylow
 public import CFSG.GH74.Generic.BProg.B2.Prop111
 import CFSG.GH74.Generic.BProg.Cor2
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
 
 public section
 
@@ -25,15 +26,15 @@ theorem gammaK_conjugate_le {S M : Subgroup G} {k : ℕ} {m : G} (hm : m ∈ M)
   set Q' := conjugate Q m with hQ'
   have hQ'S : Q' ≤ S := by
     intro q hq
-    rw [hQ', Back.mem_conjugate_iff'] at hq
+    rw [hQ', ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hq
     have := hQS hq
-    rw [Back.mem_conjugate_iff', show m⁻¹ * (m * q * m⁻¹) * m⁻¹⁻¹ = q by group] at this
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show m⁻¹ * (m * q * m⁻¹) * m⁻¹⁻¹ = q by group] at this
     exact this
   have hrank : k ≤ pRank 2 ↥Q' := by rw [hQ', Back.pRank_conjugate']; exact hk
   have hg' : m⁻¹ * g * m ∈ normalizer (Q' : Set G) := by
     rw [mem_normalizer_iff]
     intro x
-    rw [hQ', Back.mem_conjugate_iff', Back.mem_conjugate_iff']
+    rw [hQ', ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e1 : m * (m⁻¹ * g * m * x * (m⁻¹ * g * m)⁻¹) * m⁻¹ = g * (m * x * m⁻¹) * g⁻¹ := by group
     rw [e1]
     exact mem_normalizer_iff.1 hg (m * x * m⁻¹)
@@ -48,9 +49,9 @@ theorem inU0_conjugate {A M : Subgroup G} (hA : InU0 M A) {u : G} (hu : u ∈ M)
     InU0 M (conjugate A u⁻¹) := by
   obtain ⟨⟨hAM, hAel, hr2⟩, hrk, hγ⟩ := hA
   have hrank : pRank 2 ↥(conjugate A u⁻¹) = pRank 2 ↥A := Back.pRank_conjugate' A u⁻¹
-  refine ⟨⟨?_, Back.isElementaryAbelian_conjugate hAel u⁻¹, hrank ▸ hr2⟩, hrank ▸ hrk, ?_⟩
+  refine ⟨⟨?_, T4.T4Basic.isElementaryAbelian_conjugate hAel u⁻¹, hrank ▸ hr2⟩, hrank ▸ hrk, ?_⟩
   · intro a ha
-    rw [Back.mem_conjugate_iff'] at ha
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at ha
     have e : a = u * (u⁻¹ * a * u⁻¹⁻¹) * u⁻¹ := by group
     rw [e]
     exact M.mul_mem (M.mul_mem hu (hAM ha)) (M.inv_mem hu)
@@ -71,7 +72,7 @@ theorem not_mem_M_of_commuting_conj (hs : Stage2Setup G x K A M P Q) (hKM : K �
   have hy2 : orderOf (h * x * h⁻¹) = 2 := by
     rw [← hx2]
     exact (isConj_iff.2 ⟨h, rfl⟩ : IsConj x (h * x * h⁻¹)).orderOf_eq.symm
-  have := T3Sect13Sylow.two_le_pRank_of_commuting_involutions hxX hyX hx2 hy2 hcomm.symm hne.symm
+  have := C3.Layer1.U1a.two_le_pRank_of_commute hxX hyX hx2 hy2 hcomm.symm hne.symm
   omega
 
 theorem not_centralizes_conj_A_of (hZ : CenterlessS345) (hs : Stage2Setup G x K A M P Q)
@@ -84,7 +85,7 @@ theorem not_centralizes_conj_A_of (hZ : CenterlessS345) (hs : Stage2Setup G x K 
   have hB : InU0 M (conjugate A u⁻¹) := T3Sect13.inU0_conjugate (inU0_A hs) hu
   have hBy : ∀ b ∈ conjugate A u⁻¹, b * (h * x * h⁻¹) = (h * x * h⁻¹) * b := by
     intro b hb
-    rw [C3.Layer1.Back.mem_conjugate_iff'] at hb
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb
     have := hall _ hb
     rw [show u * (u⁻¹ * b * u⁻¹⁻¹) * u⁻¹ = b by group] at this
     exact this.symm

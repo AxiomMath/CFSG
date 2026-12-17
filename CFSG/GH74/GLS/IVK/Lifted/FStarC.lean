@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Lem13a52
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,19 +20,13 @@ section FStar
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
 
 omit [Finite G] in
-theorem comm_mul_right_aux (k c₁ c₂ : G) :
-    ⁅k, c₁ * c₂⁆ = ⁅k, c₁⁆ * (c₁ * ⁅k, c₂⁆ * c₁⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-omit [Finite G] in
 @[expose] def centBarSub (z : G) (K : Subgroup G) : Subgroup G where
   carrier := {c | c ∈ Cz z ∧ ∀ k ∈ K, ⁅k, c⁆ ∈ Oz z}
   one_mem' := ⟨one_mem _, fun k _ => by simp⟩
   mul_mem' := by
     rintro c₁ c₂ ⟨hc₁C, hc₁⟩ ⟨hc₂C, hc₂⟩
     refine ⟨mul_mem hc₁C hc₂C, fun k hk => ?_⟩
-    rw [comm_mul_right_aux]
+    rw [cmE_mul_right]
     exact (Oz z).mul_mem (hc₁ k hk) (Oz_conj hc₁C (hc₂ k hk))
   inv_mem' := by
     rintro c ⟨hcC, hc⟩
@@ -62,7 +59,7 @@ theorem centBarSub_conj (hM : M.M4 (pPrimeCoreOf 2) FA SD z S K₁ K₂) {x c : 
 omit [Finite G] in
 theorem mem_normalizer_centBarSub (hM : M.M4 (pPrimeCoreOf 2) FA SD z S K₁ K₂) {x : G}
     (hx : x ∈ Cz z) : x ∈ normalizer (centBarSub z (K₁ ⊔ K₂) : Set G) :=
-  M.mem_normalizer_of_both (fun _ hc => centBarSub_conj hM hx hc)
+  mem_normalizer_of_both (fun _ hc => centBarSub_conj hM hx hc)
     (fun _ hc => by simpa using centBarSub_conj hM (inv_mem hx) hc)
 
 theorem centBarSub_fix (hM : M.M4 (pPrimeCoreOf 2) FA SD z S K₁ K₂) (hpc₁ : IsPCompIn 2 (Cz z) K₁)
@@ -78,13 +75,13 @@ theorem centBarSub_fix (hM : M.M4 (pPrimeCoreOf 2) FA SD z S K₁ K₂) (hpc₁ 
   obtain ⟨m, hm_def⟩ : ∃ m : G, m = ⁅b, s⁆ := ⟨_, rfl⟩
   have hm : m ∈ Oz z := by
     rw [hm_def]
-    exact hs.2 b (mem_sup_left hb)
-  have hmC : m ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) hm
+    exact hs.2 b (Subgroup.mem_sup_left hb)
+  have hmC : m ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) hm
   have hbm : b = m * (s * b * s⁻¹) := by
     rw [hm_def]
     simp only [commutatorElement_def]
     group
-  have e := comm_mul_right_aux a m (s * b * s⁻¹)
+  have e := cmE_mul_right a m (s * b * s⁻¹)
   rw [← hbm] at e
   have h3 : ⁅a, b⁆ ∈ Oz z := by
     rw [e]
@@ -154,16 +151,16 @@ theorem centBarSub_le_sup (hII : II4_4_4_center) (hstd : Std4 G z S K₁ K₂) (
     have h1 : Nat.card ↥(P2 : Subgroup ↥N) = Nat.card ↥((zpowers z).subgroupOf N) := by
       rw [hP2]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzN).toEquiv,
-      M.card_zpowers_of_sq hM.z_sq hM.z_ne] at h1
+      card_zpowers_of_sq hM.z_sq hM.z_ne] at h1
     exact h1
   have hP2c : IsCyclic ↥P2 := isCyclic_of_prime_card hP2card
   obtain ⟨-, hmul, -, -, -⟩ := CFSG.cyclic_sylow_normal_odd_complement P2 hP2c
   set M' : Subgroup G := pPrimeCoreOf 2 N with hM'
-  have hM'N : M' ≤ N := TwoThin.pPrimeCoreOf_le N
+  have hM'N : M' ≤ N := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le N
   have hM'O : M' ≤ Oz z :=
     le_pPrimeCoreOf' (hM'N.trans hNC)
       (fun x hx m hm => TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (hCN x hx) hm)
-      (TwoThin.card_pPrimeCoreOf_odd N)
+      (Stage2.Signalizer.L52Two.odd_card_O N)
   intro c hc
   have hcmem : (⟨c, hc⟩ : ↥N) ∈ (Set.univ : Set ↥N) := Set.mem_univ _
   rw [← hmul] at hcmem
@@ -177,7 +174,7 @@ theorem centBarSub_le_sup (hII : II4_4_4_center) (hstd : Std4 G z S K₁ K₂) (
     rw [hP2] at this
     exact Subgroup.mem_subgroupOf.1 this
   rw [hck]
-  exact (zpowers z ⊔ Oz z).mul_mem (mem_sup_right (hM'O hkM)) (mem_sup_left hwz)
+  exact (zpowers z ⊔ Oz z).mul_mem (Subgroup.mem_sup_right (hM'O hkM)) (Subgroup.mem_sup_left hwz)
 
 theorem fStar_C_of_II4 (hII : II4_4_4_center) : FStar_C := by
   intro G _ _ z S K₁ K₂ hstd hQ c hc hcomm

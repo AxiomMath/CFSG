@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.CoverBSigned
 public import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,7 +59,7 @@ theorem not_dvd_card_center_of_signed_inv (he : CFSG.Open.evenRank G ≤ 2) {Y :
     (hd₁a : d₁ * a * d₁⁻¹ = a⁻¹) (hd₁b : d₁ * b * d₁⁻¹ = b) (hd₂b : d₂ * b * d₂⁻¹ = b⁻¹) :
     ¬ r ∣ Nat.card (center ↥Y) :=
   not_dvd_card_center_of_signed_equiv he e hr hr2 (R := zpowers t)
-    (fun h => ht1 (Subgroup.zpowers_eq_bot.mp h)) (isPGroup_zpowers_of_sq ht)
-    (mem_normalizer_zpowers hta) (mem_normalizer_zpowers htb) har hbr hab hind hd₁a hd₁b hd₂b
+    (fun h => ht1 (Subgroup.zpowers_eq_bot.mp h)) (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht)
+    (zElement_mem_normalizer_zpowers_of_commute hta) (zElement_mem_normalizer_zpowers_of_commute htb) har hbr hab hind hd₁a hd₁b hd₂b
 
 end CFSG.SectionRank.QTK.CoverB

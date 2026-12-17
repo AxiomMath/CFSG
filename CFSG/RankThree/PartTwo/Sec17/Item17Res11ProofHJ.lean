@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec17.Item176StepsProof172
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -116,7 +118,7 @@ theorem map_conj_le_of_threeCentral
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1 ⟨S, hdS, hSd⟩
   have hG4 : SectionFourHyp ↥C := hD13.toTheoremFourHyp.sectionFourHyp
-    (centralizer_singleton_ne_top h.toSec14Std.isSimpleGroup h.toSec14Std.nonabelian hd1)
+    (AGLEmbedding.centralizer_singleton_ne_top h.toSec14Std.isSimpleGroup h.toSec14Std.nonabelian hd1)
   obtain ⟨K, hK, hLdK⟩ :=
     exists_mem_thetaComponentsAt_le_residual h48 hG4 hA hcA hdA hc1 hD13.mem_lA.1 hJq
   have hS' := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
@@ -138,7 +140,7 @@ theorem map_conj_le_of_threeCentral
     (show d ∈ ((A ⊓ L : Subgroup G) : Set G) from ⟨hdA, hdL⟩)) hg
   have hKg : K.map (MulAut.conj g).toMonoidHom = K := by
     by_contra hne
-    have hKg' := Sec6.map_conj_mem_thetaComponentsAt hgC hK
+    have hKg' := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hgC hK
     have hcomm := Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hK hKg' (Ne.symm hne)
     have hBKg : A ⊓ L ≤ K.map (MulAut.conj g).toMonoidHom := fun x hx => by
       refine ⟨x, hBK hx, ?_⟩
@@ -156,7 +158,7 @@ theorem map_conj_le_of_threeCentral
     rw [hKeq]
     exact sup_le le_sup_right ((Res7MemFix.theta_le_of_mem hK).trans le_sup_left)
   have hgO : g ∈ Subgroup.normalizer (O : Set G) := le_normalizer_pPrimeCoreOf 3 C hgC
-  rw [Subgroup.map_sup, Late.map_conj_eq_of_mem_normalizer hgO]
+  rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgO]
   refine sup_le le_sup_left ?_
   calc Ld.map (MulAut.conj g).toMonoidHom ≤ K.map (MulAut.conj g).toMonoidHom :=
         Subgroup.map_mono hLdK
@@ -182,7 +184,7 @@ theorem isThreeCentralIn_of_lB_ne_bot {A : Subgroup G} {c : G} {L Y₀ : Subgrou
     rw [hΩ] at hb'Ω
     exact hb'Ω
   have hLL' : L = L' := by
-    have hL' : L ∈ lA A b' := (lA_eq_of_zpowers_eq hb'c) ▸ hD13.mem_lA
+    have hL' : L ∈ lA A b' := (Sec13.lA_congr hb'c) ▸ hD13.mem_lA
     rw [hLb'] at hL'
     exact hL'
   subst hLL'
@@ -194,7 +196,7 @@ theorem isThreeCentralIn_of_lB_ne_bot {A : Subgroup G} {c : G} {L Y₀ : Subgrou
     rw [hDeq, Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
       ← Subgroup.zpowers_eq_closure, hb'c]
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
-    Subgroup.zpowers_le.mpr (centralizer_singleton_le_normalizer_zpowers d
+    Subgroup.zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers d
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm c hcA d hdA)))
   have hbD' : b ∈ ((Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) : Set G) := by
     rw [← hDeq']
@@ -235,7 +237,7 @@ theorem centralizer_le_normalizer_nB177
     Subgroup.centralizer ((A ⊓ L : Subgroup G) : Set G) ≤
       Subgroup.normalizer (nB177 A L : Set G) := by
   intro g hg
-  refine Proof176Steps.mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_le ?_
   set E := ⨆ (b : G) (_ : b ∈ A ⊓ L) (_ : b ≠ 1) (_ : IsThreeCentralIn L b),
     (pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) ⊔
       inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G))) with hEdef
@@ -270,7 +272,7 @@ theorem centralizer_le_normalizer_nB177
           (pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) : Set G) :=
         le_normalizer_pPrimeCoreOf 3 _
           (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hb) hg)
-      rw [heq, Late.map_conj_eq_of_mem_normalizer hgb, ← heq]
+      rw [heq, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgb, ← heq]
       exact (le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl)) :
         xb172 A b ≤ xB172 A (A ⊓ L)).trans hXle
   · rw [Subgroup.map_le_iff_le_comap]
@@ -311,7 +313,7 @@ theorem step177Contra_of_items
       have hb'c : Subgroup.zpowers b' = Subgroup.zpowers c := by
         rw [hΩ] at hb'Ω
         exact hb'Ω
-      have hL' : L ∈ lA A b' := (lA_eq_of_zpowers_eq hb'c) ▸ h.toSec13Data.mem_lA
+      have hL' : L ∈ lA A b' := (Sec13.lA_congr hb'c) ▸ h.toSec13Data.mem_lA
       rw [hLb'] at hL'
       exact hL'
     subst hLL'

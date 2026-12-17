@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.GroupTheory.PCore.PrimeCoreImages
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinConvention
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,17 +15,6 @@ open CFSG CFSG.LocalCores
 open scoped Pointwise commutatorElement
 
 variable {X : Type*} [Group X]
-
-theorem commutatorElement_mul_central_left {g h z : X} (hz : z ∈ Subgroup.center X) :
-    ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_assoc g z h, ← hz' h,
-    ← mul_assoc g h z]
-  group
-
-theorem commutatorElement_mul_central_right {g h z : X} (hz : z ∈ Subgroup.center X) :
-    ⁅g, h * z⁆ = ⁅g, h⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_central_left hz, commutatorElement_inv]
 
 theorem commutator_sup_central (A K : Subgroup X) (hK : K ≤ Subgroup.center X) :
     ⁅A ⊔ K, A ⊔ K⁆ = ⁅A, A⁆ := by
@@ -36,7 +27,7 @@ theorem commutator_sup_central (A K : Subgroup X) (hK : K ≤ Subgroup.center X)
   obtain ⟨a, ha, k, hk, rfl⟩ := hg
   obtain ⟨b, hb, l, hl, rfl⟩ := hh
   change ⁅a * k, b * l⁆ ∈ ⁅A, A⁆
-  rw [commutatorElement_mul_central_left (hK hk), commutatorElement_mul_central_right (hK hl)]
+  rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hK hk), StandardType.TwoLocalAt.commutatorElement_mul_center_right (hK hl)]
   exact Subgroup.commutator_mem_commutator ha hb
 
 variable [Finite X] {p : ℕ} [Fact p.Prime]

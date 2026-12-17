@@ -13,8 +13,8 @@ namespace IsSubnormalQuotient
 open Equiv.Perm.OnCycleFactors
 
 theorem card_support_cycle {α : Type u} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α} {p : ℕ}
-    (hp : p.Prime) (hσ : σ ^ p = 1) (c : σ.cycleFactorsFinset) : c.val.support.card = p := by
-  have hmem : c.val.support.card ∈ σ.cycleType := by
+    (hp : p.Prime) (hσ : σ ^ p = 1) (c : σ.cycleFactorsFinset) : c.val.supportFinset.card = p := by
+  have hmem : c.val.supportFinset.card ∈ σ.cycleType := by
     rw [Equiv.Perm.cycleType_def]
     exact Multiset.mem_map_of_mem _ c.2
   have h1 := (Equiv.Perm.dvd_of_mem_cycleType hmem).trans (orderOf_dvd_of_pow_eq_one hσ)

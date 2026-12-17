@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3S28TwinB
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameTwinP1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -256,7 +257,7 @@ theorem twinInvolutionRow {tY : StatedLieTag} {nY : ℕ} (hrow : TwinRow tY nY)
       · calc g * u₀ = (g * u₀ * g⁻¹) * g := by group
           _ = ε * g := by rw [h1]
           _ = u₀ * g := by rw [hεu]
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hcen
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hcen
     exact hu1 hcen
   ·
     have hnorm : (Subgroup.centralizer ({u₀} : Set G)).Normal := by

@@ -2,25 +2,14 @@ module
 
 public import CFSG.Milestones.OO_odd_order_solvable
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.SeitzReduction.RankOne
 
 open Subgroup
-
-theorem mulAut_conj_apply_eq {Y : Type*} [Group Y] (φ : MulAut Y) (y : Y) :
-    MulAut.conj (φ y) = φ * MulAut.conj y * φ⁻¹ := by
-  ext z
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-theorem mulAut_conj_commute_of_fixed {Y : Type*} [Group Y] {x : MulAut Y} {c : Y} (hc : x c = c) :
-    MulAut.conj c * x = x * MulAut.conj c := by
-  have h := mulAut_conj_apply_eq x c
-  rw [hc] at h
-  calc MulAut.conj c * x = x * MulAut.conj c * x⁻¹ * x := by rw [← h]
-    _ = x * MulAut.conj c := by group
 
 theorem hypOneStar_at_of_simple_fixed {Y : Type*} [Group Y] [Finite Y] {x u : MulAut Y}
     (hx : orderOf x = 2) (hu : u ^ 2 = x) (J : Subgroup Y) (hJfix : ∀ y : Y, x y = y ↔ y ∈ J)
@@ -105,7 +94,7 @@ theorem hypOneStar_at_of_simple_fixed {Y : Type*} [Group Y] [Finite Y] {x u : Mu
       have hmem : (⟨c * (u c)⁻¹, mul_mem hc (inv_mem (huJ c hc))⟩ : J) ∈ D := by
         rw [mem_comap]
         change ι (c * (u c)⁻¹) ∈ H
-        rw [map_mul, map_inv, hι, mulAut_conj_apply_eq]
+        rw [map_mul, map_inv, hι, conj_apply_eq]
         have h1 : MulAut.conj c * (u * MulAut.conj c * u⁻¹)⁻¹ =
             MulAut.conj c * u * (MulAut.conj c)⁻¹ * u⁻¹ := by group
         rw [h1]

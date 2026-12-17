@@ -1,9 +1,15 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.OuterCheck
 public import CFSG.Sporadic.SuzOddCore.CharClassC
 public import CFSG.Sporadic.SuzOddCore.SmallModel
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Sporadic.Schreier.Outer
+import Certificates.Kernel.Sporadic.OddCore.Suz2304
+import Certificates.Kernel.Sporadic.OddCore.Suz2308
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -15,13 +21,13 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 theorem suzOuter_sq :
     suzOuter * suzOuter = 1 :=
-  (eqA_iff (rep_compA rep_suzOuter rep_suzOuter) rep_idA).1 outer_check.1
+  (eqA_iff (rep_compA rep_suzOuter rep_suzOuter) rep_idA).1 CertificateChecks.KernelSpor.OddCore.facts2304.1
 
 theorem suzOuter_ne_one :
     suzOuter ≠ 1 := by
   intro h
   have := (eqA_iff rep_suzOuter rep_idA).2 h
-  rw [outer_check.2.1] at this
+  rw [CertificateChecks.KernelSpor.OddCore.facts2304.2.1] at this
   exact Bool.false_ne_true this
 
 theorem suzOuter_inv :
@@ -32,7 +38,7 @@ theorem zpow_two_cycle {σ : Equiv.Perm (Fin 22880)} {a : Fin 22880} (h : σ (σ
     ∀ k : ℤ, (σ ^ k) a = a ∨ (σ ^ k) a = σ a := by
   have hinv : σ⁻¹ a = σ a := by
     have := congrArg (⇑σ⁻¹) h
-    rw [perm_inv_apply_self] at this
+    rw [ComponentClassification.SolMax.NFOrb.perm_inv_apply] at this
     exact this.symm
   intro k
   induction k using Int.induction_on with
@@ -46,12 +52,12 @@ theorem zpow_two_cycle {σ : Equiv.Perm (Fin 22880)} {a : Fin 22880} (h : σ (σ
     rw [sub_eq_neg_add, zpow_add, zpow_neg_one, Equiv.Perm.mul_apply]
     rcases ih with h1 | h1
     · right; rw [h1, hinv]
-    · left; rw [h1, ← h, perm_inv_apply_self, h]
+    · left; rw [h1, ← h, ComponentClassification.SolMax.NFOrb.perm_inv_apply, h]
 
 theorem suzS_fix3
     {j : ℕ} (hj : j < 10) (h0 : suzS j 0 = 0) (h1 : suzS j 1 = 1)
     (h2 : suzS j 2 = 2) : j = 9 := by
-  have hidx := certChain_check.2.2.2.1 3 (by norm_num)
+  have hidx := Certificates.certificate2292.2.2.2.1 3 (by norm_num)
   have hmem : j ∈ levelIdx certStrongArrs certBaseNat.toArray 3 := by
     rw [levelIdx, List.mem_filter, List.mem_range, certStrongArrs_size, fixesFirst, allLt_iff]
     refine ⟨hj, fun k hk => ?_⟩
@@ -82,7 +88,7 @@ theorem levelSubgroup_three_le :
 theorem suzOuter_not_mem :
     suzOuter ∉ suzP := by
   intro hu
-  obtain ⟨-, -, hw, h0, h1, h2, h3, h9, h9', -⟩ := outer_check
+  obtain ⟨-, -, hw, h0, h1, h2, h3, h9, h9', -⟩ := CertificateChecks.KernelSpor.OddCore.facts2304
   have hrep := rep_compA (rep_strongWord hw) rep_suzOuter
   set r := strongWord uRejectWord * suzOuter
   have hr : r ∈ suzP := suzP.mul_mem (strongWord_mem_suzP _) hu
@@ -120,7 +126,7 @@ theorem suzOuter_not_mem :
 theorem suzOuter_conj_gen
     {i : ℕ} (hi : i < 2) :
     suzOuter * (if i = 0 then suzA0 else suzA1) * suzOuter⁻¹ ∈ suzP := by
-  have h := (outer_check.2.2.2.2.2.2.2.2.2.1 i hi)
+  have h := (CertificateChecks.KernelSpor.OddCore.facts2304.2.2.2.2.2.2.2.2.2.1 i hi)
   have hrepi : Rep 22880 (certArr i) (if i = 0 then suzA0 else suzA1) := by
     interval_cases i
     · exact rep_suzA0
@@ -279,13 +285,13 @@ theorem suzP_centralizer :
   have hcm : ∀ m ∈ suzP, m * c = c * m := fun m hm => Subgroup.mem_centralizer_iff.1 hc m hm
   have h0 : c 0 = 0 := by
     by_contra hne
-    obtain ⟨j, hj, hmove⟩ := outer_check.2.2.2.2.2.2.2.2.2.2 (c 0) (c 0).2
+    obtain ⟨j, hj, hmove⟩ := CertificateChecks.KernelSpor.OddCore.facts2304.2.2.2.2.2.2.2.2.2.2 (c 0) (c 0).2
       (fun h => hne (Fin.ext h))
     have hj10 := certStabIdx_lt hj
     have hfix : suzS j 0 = 0 := (suzS_zero_iff hj10).2 hj
     apply hmove
     rw [(rep_certStrong hj10) (c 0)]
-    have := congrArg (fun σ : Equiv.Perm (Fin 22880) => σ 0) (hcm _ (suzS_mem_suzP hj10))
+    have := congrArg (fun σ : Equiv.Perm (Fin 22880) => σ 0) (hcm _ (CertificateChecks.KernelSpor.OddCore.S2308.suzS_memP hj10))
     simp only [Equiv.Perm.mul_apply, hfix] at this
     rw [this]
   ext d
@@ -362,30 +368,6 @@ theorem suzConjR_map_suzP :
     ext q
     simp [suzConjR_apply, MulAut.conj_apply]
 
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have hb : b ∈ Subgroup.center G := h1 ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.1 hb a)
-
-theorem card_inn {G : Type*} [Group G] (h : Subgroup.center G = ⊥) :
-    Nat.card (ComponentClassification.OuterAutomorphisms.inner G) = Nat.card G := by
-  have hinj : Function.Injective (MulAut.conj : G →* MulAut G) := by
-    rw [injective_iff_map_eq_one]
-    intro g hg
-    have hc : g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun x => by
-      have := congrArg (fun α : MulAut G => α x) hg
-      simp only [MulAut.conj_apply, MulAut.one_apply] at this
-      calc x * g = g * x * g⁻¹ * g := by rw [this]
-        _ = g * x := by group
-    rw [h, Subgroup.mem_bot] at hc
-    exact hc
-  rw [ComponentClassification.OuterAutomorphisms.inner, MonoidHom.range_eq_map,
-    Subgroup.card_map_of_injective hinj, Subgroup.card_top]
-
 theorem suzP_not_comm :
     ∃ a b : suzP, a * b ≠ b * a := by
   obtain ⟨x, y, hxy⟩ := suzM_not_comm
@@ -397,14 +379,14 @@ theorem card_out_eq_two {G : Type*} [Group G] (hpos : 0 < Nat.card G)
     (h : Subgroup.center G = ⊥) (hc : Nat.card (MulAut G) = 2 * Nat.card G) :
     Nat.card (Outer G) = 2 := by
   have h1 := (ComponentClassification.OuterAutomorphisms.inner G).card_mul_index
-  rw [card_inn h, hc, Subgroup.index_eq_card] at h1
+  rw [Schreier.card_inner_of_center_eq_bot h, hc, Subgroup.index_eq_card] at h1
   have : Nat.card G * Nat.card (Outer G) = Nat.card G * 2 := by rw [h1]; ring
   exact Nat.eq_of_mul_eq_mul_left hpos this
 
 theorem suzP_center :
     Subgroup.center suzP = ⊥ := by
   have := suzP_isSimpleGroup
-  exact center_eq_bot_of_simple suzP_not_comm
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative suzP_not_comm
 
 theorem card_out_suzP :
     Nat.card (Outer suzP) = 2 :=
@@ -443,7 +425,7 @@ theorem out_suz :
     have := suzP_isSimpleGroup
     exact e.isSimpleGroup
   have hcen : @Subgroup.center Blueprint.NativeSporadic.Suz suzGroupStr = ⊥ := by
-    refine @center_eq_bot_of_simple Blueprint.NativeSporadic.Suz suzGroupStr hsimple ?_
+    refine @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative Blueprint.NativeSporadic.Suz suzGroupStr hsimple ?_
     obtain ⟨a, b, hab⟩ := suzP_not_comm
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h

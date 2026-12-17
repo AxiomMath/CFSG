@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A1410a
 public import CFSG.Quasithin.H13.L32A1410h
 public import CFSG.Quasithin.EmptyFaithful.S1422Quot
 public import CFSG.Quasithin.H13.L32A1410f
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -46,7 +47,7 @@ theorem not_f112ListC (hSz : Nat.card ↥(Sz 0) = 20) (hK : Nat.card (oTwoQuot �
       have h6 : Nat.card (OTwoQuot I) = 6 := hI
       omega
     · have hc := Nat.card_congr eK.toEquiv
-      rw [card_z2_perm_four] at hc
+      rw [card_gp] at hc
       have := Subgroup.card_le_of_le (le_sup_left : K ≤ K ⊔ S)
       omega
   ·
@@ -127,7 +128,7 @@ theorem not_f112List_swapC (hK : Nat.card (oTwoQuot ↥K) = 60)
       have h6 : Nat.card (OTwoQuot I) = 6 := hI
       omega
     · have hc := Nat.card_congr eK.toEquiv
-      rw [card_z2_perm_four] at hc
+      rw [card_gp] at hc
       have := Subgroup.card_le_of_le (le_sup_left : K ≤ K ⊔ S)
       omega
   ·
@@ -139,12 +140,12 @@ theorem not_f112List_swapC (hK : Nat.card (oTwoQuot ↥K) = 60)
     have := hqI.eq_one_of_card_eq_six (by omega) hI
     omega
   ·
-    have := eq_two_of_card_sixty (by omega) hqK hK
+    have := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hqK hK
     omega
   ·
     exact hKs hB.1
   ·
-    have := eq_two_of_card_sixty (by norm_num) hqK hK
+    have := F112L24G2.eq_two_of_isL2Quot_card_sixty (by norm_num) hqK hK
     omega
   ·
     have := card_oTwoQuot_of_isL2Quot_one hqK

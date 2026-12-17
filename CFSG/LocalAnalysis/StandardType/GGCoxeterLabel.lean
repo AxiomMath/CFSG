@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,20 +78,6 @@ theorem ggWeylReflectionGroup_of_lift {Γ : Type} {M : CoxeterMatrix Γ} (hM : G
 
 end Recognition
 
-theorem linearIndependent_of_det_ne_zero {K V Γ : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [Fintype Γ] [DecidableEq Γ] (h : Γ → V) (α : Γ → Module.Dual K V)
-    (hdet : (Matrix.of fun i j => α i (h j)).det ≠ 0) : LinearIndependent K h := by
-  rw [Fintype.linearIndependent_iff]
-  intro g hg
-  have hv : Matrix.mulVec (Matrix.of fun i j => α i (h j)) g = 0 := by
-    ext i
-    have hi := congrArg (α i) hg
-    simp only [map_sum, map_smul, smul_eq_mul, map_zero] at hi
-    simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply]
-    rw [← hi]
-    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  exact fun i => congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet hv) i
-
 @[expose] def GGCartanFaithfulInput : Prop :=
   ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ (Γ : Type) (M : CoxeterMatrix Γ) (C : Matrix Γ Γ ℤ),
     GGIsWeylMatrix M → ∀ (hC : GGIntCartan M C) (V : Type) [AddCommGroup V] [Module (ZMod p) V]
@@ -110,7 +97,7 @@ theorem ggReflection_linearIndependent_of_noTransvection (hp2 : p ≠ 2)
     (hfx : f x = 2) (hgy : g y = 2) (hLφ : ggLin (p := p) ι φ = reflection hfx)
     (hLψ : ggLin (p := p) ι ψ = reflection hgy) :
     LinearIndependent (ZMod p) ![x, y] ∧ LinearIndependent (ZMod p) ![f, g] := by
-  have : NeZero (2 : ZMod p) := ⟨zmod_two_ne_zero hp2⟩
+  have : NeZero (2 : ZMod p) := ⟨two_ne_zero_of_ne_two hp2⟩
   rcases linearIndependent_and_or_exists_transvection hfx hgy with hind | ⟨w, θ, hθw, hT⟩
   · exact hind
   · exfalso
@@ -221,5 +208,131 @@ theorem ggWeylReflectionGroup_sup_of_label (hp2 : p ≠ 2) (hNT : GGNoTransvecti
     hCba
 
 end Main
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.FrameRoute
+
+public theorem ggIntCartan_transpose {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
+    (h : GGIntCartan M C) : GGIntCartan M C.transpose := by
+  refine ⟨fun i => by simpa using h.1 i, fun i j hij => ?_⟩
+  simp only [Matrix.transpose_apply]
+  rcases h.2 i j hij with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩
+  · exact Or.inl ⟨h1, h3, h2⟩
+  · exact Or.inr (Or.inl ⟨h1, h3, h2⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨h1, by rw [mul_comm]; exact h2, h4, h3⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨h1, by rw [mul_comm]; exact h2, h4, h3⟩))
+
+end CFSG.StandardType.FrameRoute
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+
+public theorem pnx_ggIntCartan_F4 : GGIntCartan CoxeterMatrix.F₄ (Tag.cartan .F4) := by
+  refine ⟨fun i => ?_, fun i j hij => ?_⟩
+  · fin_cases i <;> decide
+  · fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+variable {ι : Type}
+
+public theorem ggIntCartan_three {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ} (hC : GGIntCartan M C)
+    {a b : ι} (hab : a ≠ b) (hm : M a b = 3) : C a b = -1 ∧ C b a = -1 := by
+  rcases hC.2 a b hab with ⟨h2, -⟩ | ⟨-, h1, h2⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
+  · exfalso; omega
+  · exact ⟨h1, h2⟩
+  · exfalso; omega
+  · exfalso; omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+
+public theorem pnx_ggIntCartan_E8 : GGIntCartan CoxeterMatrix.E₈ (Tag.cartan .E8) := by
+  refine ⟨fun i => ?_, fun i j hij => ?_⟩
+  · fin_cases i <;> decide
+  · fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+
+public theorem pnx_ggIntCartan_E7 : GGIntCartan CoxeterMatrix.E₇ (Tag.cartan .E7) := by
+  refine ⟨fun i => ?_, fun i j hij => ?_⟩
+  · fin_cases i <;> decide
+  · fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l6aF_ggIntCartan_two {ι : Type} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
+    (hC : GGIntCartan M C) {a b : ι} (hab : a ≠ b) (hm : M a b = 2) :
+    C a b = 0 ∧ C b a = 0 := by
+  rcases hC.2 a b hab with ⟨-, h1, h2⟩ | ⟨h3, -, -⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
+  · exact ⟨h1, h2⟩
+  · exfalso; omega
+  · exfalso; omega
+  · exfalso; omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l05nTn_cartan_eq_zero_iff {Λ : Type} {M : CoxeterMatrix Λ} {C : Matrix Λ Λ ℤ}
+    (hC : GGIntCartan M C) {i j : Λ} (hij : i ≠ j) : C i j = 0 ↔ M.M i j = 2 := by
+  constructor
+  · intro h
+    rcases hC.2 i j hij with ⟨hm, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
+    · exact hm
+    · rw [h] at h1; exact absurd h1 (by norm_num)
+    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
+    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
+  · intro h
+    rcases hC.2 i j hij with ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
+    · exact h1
+    · exact absurd (hm.symm.trans h) (by norm_num)
+    · exact absurd (hm.symm.trans h) (by norm_num)
+    · exact absurd (hm.symm.trans h) (by norm_num)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+
+public theorem pnx_ggIntCartan_E6 : GGIntCartan CoxeterMatrix.E₆ (Tag.cartan .E6) := by
+  refine ⟨fun i => ?_, fun i j hij => ?_⟩
+  · fin_cases i <;> decide
+  · fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggQ2gc_F4_coxeter {ι : Type} [Fintype ι] [DecidableEq ι]
+    (N : CoxeterMatrix ι) (C : Matrix ι ι ℤ) (h : GGIntCartan N C)
+    (a : ι) (e : Fin 4 ≃ {k // k ≠ a})
+    (hC : (∀ i j : Fin 4, C (e i) (e j) = CartanMatrix.F₄ i j) ∨
+          (∀ i j : Fin 4, C (e i) (e j) = CartanMatrix.F₄ j i)) :
+    ∀ i j : Fin 4, N (e i) (e j) = CoxeterMatrix.F₄ i j := by
+  intro i j
+  by_cases hij : i = j
+  · subst hij
+    exact (CoxeterMatrix.diagonal N (e i)).trans
+      (CoxeterMatrix.diagonal CoxeterMatrix.F₄ i).symm
+  · have hne : (e i : ι) ≠ (e j : ι) := fun hh => hij (e.injective (Subtype.ext hh))
+    have h2 := h.2 (e i) (e j) hne
+    rcases hC with hC | hC <;>
+      (fin_cases i <;> fin_cases j <;>
+        (rcases h2 with ⟨hm, hcond⟩ | ⟨hm, hcond⟩ | ⟨hm, hcond⟩ | ⟨hm, hcond⟩ <;>
+          first
+            | (rw [hm]; decide +kernel)
+            | (exfalso; simp only [hC] at hcond; revert hcond; decide +kernel)))
 
 end CFSG.StandardType

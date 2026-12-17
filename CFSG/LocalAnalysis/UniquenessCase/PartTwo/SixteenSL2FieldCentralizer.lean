@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.PRankBound
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.MbarSigmaRank
+import CFSG.GH74.KGroups.L28
 
 public section
 
@@ -44,7 +45,7 @@ theorem centralizer_ne_bot_of_isL2_four_or_eight
     norm_num
   · refine finish (by rw [hp7]; norm_num) ?_
     have hAut : Nat.card (MulAut ↥H) = 1512 :=
-      CFSG.LocalAnalysis.GLTheoremA.small_card_psl28 hL2
+      GH74.KGroups.L28.card_mulAut hL2
     rw [hAut, hp7]
     norm_num
 

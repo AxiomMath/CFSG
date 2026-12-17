@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.F2NatMat
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+import CFSG.Init.Prelude
 
 public section
 
@@ -19,7 +20,7 @@ theorem mulK_lt (n a b : ℕ) : mulK n a b < 2 ^ (n * n) := by
   intro p hp
   have hj : p % n < n := Nat.mod_lt _ hn
   have hi : ¬ p / n < n := fun h => by
-    have := idx_lt h hj
+    have := lt_mul_of_lt h hj
     rw [idx_eq] at this
     omega
   rw [← idx_eq (n := n) (p := p), mulK, testBit_mulAux hj, decide_eq_false hi, Bool.false_and]

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.N143.CaseB1Theta
 public import CFSG.RankThree.PartOne.N143.Weyl613List
 public import CFSG.RankThree.PartOne.S12.Sec12Two
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +26,7 @@ theorem not_dvd_card_center_of_le_centralizer (hSLB : SectionListBound) [IsSimpl
     (hq : CFSG.IsQuasisimple ↥K) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ7 : 7 ≤ ℓ) :
     ¬ ℓ ∣ Nat.card (center ↥K) := by
   have hne : centralizer ({c} : Set G) ≠ ⊤ :=
-    EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hc1
+    HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hc1
   have hCK : CFSG.IsKGroup ↥(centralizer ({c} : Set G)) := hKP _ hne
   have hCe : evenRank ↥(centralizer ({c} : Set G)) ≤ 3 :=
     (Sec9A.evenRank_subgroup_le _).trans he
@@ -74,7 +78,7 @@ theorem inner_small (hSchreier : SchreierFor InCatalog) (hSLB : SectionListBound
   have h12 : Sec12Hyp G 7 A c K E := ⟨hS, hcA, hc1, ⟨⟨hK, hK1⟩, hKc⟩, hE1, hE2, hE3⟩
   obtain ⟨A₀, hA₀K, hA₀e, hA₀c, S, hSK, hS1, hS2, hA₀S, hSA₀⟩ :=
     Sec12Two.exists_plane_data h12 hKq hAK hcyc hZ
-  have hne : C ≠ ⊤ := EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hc1
+  have hne : C ≠ ⊤ := HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hc1
   have hCK : CFSG.IsKGroup ↥C := hKP C hne
   have hCe : evenRank ↥C ≤ 3 := (Sec9A.evenRank_subgroup_le C).trans he3
   have hA₀C : A₀ ≤ C := hA₀K.trans hKC
@@ -107,10 +111,10 @@ theorem inner_small (hSchreier : SchreierFor InCatalog) (hSLB : SectionListBound
     exact hS1 (hSA₀.trans hbot)
   have hQ := item613With_listEven hSLB hI hSchreier ↥C hCK hCe 7 hp le_rfl L' hKθ
     (A₀.subgroupOf C) hA₀e' hcard (fun x hx => hA₀K hx)
-    ⟨S.subgroupOf C, subgroupOf_ne_bot hSC hS1, isPGroup_subgroupOf hSC hS2,
+    ⟨S.subgroupOf C, subgroupOf_ne_bot_of_ne_bot hSC hS1, LieType.Ree.isPGroup_subgroupOf hSC hS2,
       fun x hx => hSK hx, hnotθ, normalizer_subgroupOf_of_le hA₀S,
-      (commutator_subgroupOf hSC hA₀C).trans (by rw [← hSA₀])⟩
-  have hL'K : CFSG.IsKGroup ↥L' := isKGroup_subgroup hCK L'
+      (rcs_commutator_subgroupOf hSC hA₀C).trans (by rw [← hSA₀])⟩
+  have hL'K : CFSG.IsKGroup ↥L' := IsKGroup.subgroup hCK L'
   have hL'e : evenRank ↥L' ≤ 3 := (Sec9A.evenRank_subgroup_le L').trans hCe
   have hq : CFSG.IsQuasisimple (↥L' ⧸ aschbacherSolvableCore 7 ↥L') := hKθ.2.2
   obtain ⟨hZ', -⟩ := thetaQuotient_center_bot_and_list hSLB hL'K hL'e 7 hp le_rfl hq

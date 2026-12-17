@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +18,7 @@ theorem le_of_abelian_of_lt_card {L1 A : Subgroup G} {w : G}
     (hcard : 2 * Nat.card ↥(centralizer ({w} : Set G) ⊓ L1) < Nat.card A) : A ≤ L1 := by
   classical
   by_contra hA
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.1 hA
   obtain ⟨l, hl, hal⟩ : ∃ l ∈ L1, a = w * l := by
     rcases mem_sup_zpowers_invol hw2 hwN (hAK haA) with h | h
     · exact absurd h haL

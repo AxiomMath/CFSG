@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25X13
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,15 +43,6 @@ theorem eq_closure_of_card_le_four [Finite G] {A : Subgroup G} {a z : G}
   rw [← heq]
   exact hE
 
-theorem comm_of_forall_sq_eq_one {A : Subgroup G} (hA : ∀ x ∈ A, x * x = 1) {x y : G} (hx : x ∈ A)
-    (hy : y ∈ A) : x * y = y * x := by
-  have h1 := hA (x * y) (A.mul_mem hx hy)
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hA x hx)
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hA y hy)
-  have : x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-  rw [mul_inv_rev, hxi, hyi] at this
-  exact this
-
 end Four
 
 section Swap
@@ -81,7 +74,7 @@ theorem exceptional_swap (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂) {a : G
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
+      exact conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
     rw [← ht'R, h1]
   have ht'z : t' * z = z * t' := hyp.hzS t' ht'S
   have hzc : z * t' * z⁻¹ = t' := by
@@ -156,7 +149,7 @@ theorem c25_11Typed_of_residuals (h9 : C25_9 p f) (hM6 : Layer6Cen4 p f) (h5 : C
   obtain ⟨hAeq, hE⟩ := eq_closure_of_card_le_four hcard ha2 hz2 ha1 hz1 haz haz' haA hzA
   have hA0 : ∀ b ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G),
       b = 1 ∨ b = a ∨ b = z ∨ b = a * z := fun b hb =>
-    mem_closure_pair ha2 hz2 haz' (hAeq ▸ hb)
+    mem_closure_pair_of_comm ha2 hz2 haz' (hAeq ▸ hb)
   have hc4 : Nat.card ↥((S : Subgroup G) ⊓
       Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G)) = 4 := by
     rw [hE.1]; norm_num
@@ -165,10 +158,10 @@ theorem c25_11Typed_of_residuals (h9 : C25_9 p f) (hM6 : Layer6Cen4 p f) (h5 : C
     rw [← hcl]
     exact Subgroup.subset_closure (by simp)
   have ha'2 : a' * a' = 1 := hE.2 a' ha'A
-  have ha'z : a' * z = z * a' := comm_of_forall_sq_eq_one hE.2 ha'A hzA
+  have ha'z : a' * z = z * a' := four_comm hE.2 ha'A hzA
   have haa' : a = a' ∨ a = a' * z := by
     have hmem : a ∈ Subgroup.closure ({a', z} : Set G) := by rw [hcl]; exact haA
-    rcases mem_closure_pair ha'2 hz2 ha'z hmem with h | h | h | h
+    rcases mem_closure_pair_of_comm ha'2 hz2 ha'z hmem with h | h | h | h
     · exact absurd h ha1
     · exact Or.inl h
     · exact absurd h haz

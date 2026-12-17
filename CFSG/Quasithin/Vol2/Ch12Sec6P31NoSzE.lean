@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzOut
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoM22
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26d
 public import CFSG.RankThree.PartTwo.KFacts.AutSzOrderThree
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -39,7 +40,7 @@ theorem star_not_isCyclic {P : Subgroup G} (hPH : P ≤ H) (hP3 : ∀ p ∈ P, p
       have := congrArg Subtype.val hm
       exact Subtype.ext (by simpa using this)
     have h3 : (⟨(a : G), hPH a.2⟩ : ↥H) ^ 3 = 1 := Subtype.ext (by simpa using hP3 a a.2)
-    have h4 := S126L26.eq_one_of_two_three' h2 h3
+    have h4 := cube_two_pow_eq_one h2 h3
     rw [Subgroup.mem_bot]
     exact Subtype.ext (congrArg (Subtype.val : ↥H → G) h4)
   have : IsCyclic ↥P := isCyclic_of_injective f hinj
@@ -98,7 +99,7 @@ theorem exists_odd_normal_fpf (h1222 : Stmt12_2_2)
   obtain ⟨x, hxP, hx1, hxC⟩ := exists_ne_one_centralizes (star H K) hOut h3 (star H P) hP3
     (star_not_isCyclic hPH hPel.2 hP9)
   set S : Subgroup (HStar H) := star H (Li L F.V1 ⊔ T) with hS
-  have hxS : x ∈ S := star_mono (hPL1.trans le_sup_left) hxP
+  have hxS : x ∈ S := L1233.star_mono (hPL1.trans le_sup_left) hxP
   let E₀ : Subgroup (HStar H) := Subgroup.closure {z | ∃ s ∈ S, z = s * x * s⁻¹}
   have hE₀S : E₀ ≤ S := by
     refine (Subgroup.closure_le S).2 ?_

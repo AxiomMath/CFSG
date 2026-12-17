@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -114,10 +115,10 @@ theorem false_of_fixed_point_free_aut_hundred {N : Type*} [Group N] [Finite N]
     simp only [Equiv.Perm.coe_one, id_eq]
     rw [hpow, h11]
     rfl
-  have hmod := Equiv.Perm.card_compl_support_modEq (σ := σ) hσ
-  have hfixed : σ.supportᶜ = {1} := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (σ := σ) hσ
+  have hfixed : σ.supportFinsetᶜ = {1} := by
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hx
       exact Subtype.ext (hfix x (congrArg Subtype.val hx))

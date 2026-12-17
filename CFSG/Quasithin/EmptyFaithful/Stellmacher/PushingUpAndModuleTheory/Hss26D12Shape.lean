@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss26D12Count
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,7 +20,7 @@ theorem oTwoQuot_perm3_of_relIndex {X P : Subgroup G} (hP : IsSylowTwoOf P X)
   have hT2 : IsPGroup 2 T := (hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm).map _
   have hkerP : φ.ker ≤ P.subgroupOf X := by
     intro x hx
-    rw [hφ, QuotientGroup.ker_mk', F1.mem_pCore_iff_coe] at hx
+    rw [hφ, QuotientGroup.ker_mk', A38c8.mem_pCore_iff_coe'] at hx
     exact isSylowTwoOf_pCoreOf_le hP hx
   have hTi : T.index = 3 := by
     rw [hT, Subgroup.index_map_eq (f := φ) (H := P.subgroupOf X) (QuotientGroup.mk'_surjective _)
@@ -31,7 +32,7 @@ theorem oTwoQuot_perm3_of_relIndex {X P : Subgroup G} (hP : IsSylowTwoOf P X)
     intro p hp
     have hpT : φ ⟨p, hP.1 hp⟩ ∈ T := Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hp)
     rw [hT0, Subgroup.mem_bot] at hpT
-    exact (F1.mem_pCore_iff_coe _).mp ((QuotientGroup.eq_one_iff _).mp hpT)
+    exact (A38c8.mem_pCore_iff_coe' _).mp ((QuotientGroup.eq_one_iff _).mp hpT)
   exact nonempty_mulEquiv_perm3 (noNormalTwo_oTwoQuot X) hT2 hT0 hTi
 
 omit [Finite G] in
@@ -48,15 +49,6 @@ theorem mem_or_of_relIndex_two {K L : Subgroup G} (h2 : K.relIndex L = 2) {a b :
       · intro hh; exact absurd (by simpa using hh) haK
       · intro hh; exact absurd hh hbK)
     simpa using this
-
-omit [Finite G] in
-theorem mul_self_mem_of_relIndex_two {K L : Subgroup G} (h2 : K.relIndex L = 2) {a : G}
-    (ha : a ∈ L) : a * a ∈ K := by
-  have hidx : (K.subgroupOf L).index = 2 := h2
-  have key := Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨a, ha⟩ : ↥L)) (b := ⟨a, ha⟩)
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf] at key
-  have := key.mpr Iff.rfl
-  simpa using this
 
 namespace SitSigma
 
@@ -85,7 +77,7 @@ theorem shape_three_of_not_le (hA : F53Amalgam H M S) (h : SitSigma δ μ X)
   have hKA : P ⊓ Qv δ ≤ Qv δ := inf_le_right
   have hq₀K : q₀ ∉ P ⊓ Qv δ := fun hh => hq₀A hh.2
   have ht2 : t * t = 1 := by
-    have hmem := mul_self_mem_of_relIndex_two hQA2 hq₀Q
+    have hmem := ClassicalInvolution.Disconnected.AschTight.Sec7.mul_self_mem_of_relIndex_two hQA2 hq₀Q
     have : φ (⟨q₀, hQX hq₀Q⟩ * ⟨q₀, hQX hq₀Q⟩) = 1 := (hφ1 _).mpr hmem.2
     rwa [map_mul] at this
   have hI : ∀ q (hq : q ∈ Q), φ ⟨q, hQX hq⟩ = 1 ∨ φ ⟨q, hQX hq⟩ = t := by
@@ -165,7 +157,7 @@ theorem shape_three_of_not_le (hA : F53Amalgam H M S) (h : SitSigma δ μ X)
       omega
     have hx5' : x ^ 5 = 1 := hx5 ▸ pow_orderOf_eq_one x
     have hφ5 : φ x ^ 5 = 1 := by rw [← map_pow, hx5', map_one]
-    exact perm5_no_commute _ hφ5 hφx t ht2 ht1 (hIII x).symm
+    exact qa_no_commute _ hφ5 hφx t ht2 ht1 (hIII x).symm
   have hm3 : P.relIndex X = 3 := by
     have hmem : P.relIndex X ∈ Nat.divisors 15 := Nat.mem_divisors.mpr ⟨hm15, by norm_num⟩
     rw [show Nat.divisors 15 = {1, 3, 5, 15} from by decide] at hmem

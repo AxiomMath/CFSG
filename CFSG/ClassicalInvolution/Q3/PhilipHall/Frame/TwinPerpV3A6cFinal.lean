@@ -1,7 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cPair
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cFinProof
+import Certificates.Kernel.AE6Twin.Glue
 
 public section
 
@@ -34,6 +34,6 @@ variable {n : ℕ}
 local notation "Ω[" R "]" => CoreAssembly.conjClass (tightCore R)
 
 theorem v3AE6EComm_of (hE : V3AE6E n) : V3AE6EComm n :=
-  v3AE6EComm_of_pair hE (v3AE6cPair_of ae6Fin_of hE)
+  v3AE6EComm_of_pair hE (v3AE6cPair_of KD.AE6Twin.ae6Fin_k hE)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6c

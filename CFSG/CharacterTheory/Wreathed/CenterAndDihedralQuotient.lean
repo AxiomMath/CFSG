@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.Coordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem element_mem_center_iff (m : ℕ) (hm : 1 < m)
   constructor
   · intro h
     have hswap := Subgroup.mem_center_iff.mp h (element m 0 0 1)
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [element_swap_mul, element_base_mul] at hswap
       have hc := congrArg (fun g : Wreath m =>
         Multiplicative.toAdd (g.left (Multiplicative.ofAdd 0))) hswap
@@ -49,7 +50,7 @@ theorem element_mem_center_iff (m : ℕ) (hm : 1 < m)
     intro g
     obtain ⟨⟨c, d, f⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
     change element m c d f * element m a a 0 = element m a a 0 * element m c d f
-    rcases swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases f with rfl | rfl
     · simp only [element_base_mul, add_comm]
     · rw [element_swap_mul, element_base_mul]
       simp only [add_comm, zero_add]
@@ -120,8 +121,8 @@ theorem center_isCyclic (m : ℕ) (hm : 1 < m) : IsCyclic (Subgroup.center (Wrea
         else DihedralGroup.sr (x.2.1 - x.1)) =
       (if e = 0 then DihedralGroup.r (a - b) else DihedralGroup.sr (b - a)) *
         (if f = 0 then DihedralGroup.r (c - d) else DihedralGroup.sr (d - c))
-    rcases swap_exponent_cases e with rfl | rfl <;>
-      rcases swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl <;>
+      rcases zmod2_cases f with rfl | rfl
     · rw [element_base_mul]
       simp [coordinateEquiv, element]
       abel
@@ -152,7 +153,7 @@ theorem dihedralProjection_ker_eq_center (m : ℕ) (hm : 1 < m) :
   change element m a b e ∈ (dihedralProjection m).ker ↔
     element m a b e ∈ Subgroup.center (Wreath m)
   rw [element_mem_center_iff m hm]
-  rcases swap_exponent_cases e with rfl | rfl <;>
+  rcases zmod2_cases e with rfl | rfl <;>
     simp [MonoidHom.mem_ker, dihedralProjection, coordinateEquiv, element,
       ← DihedralGroup.r_zero, sub_eq_zero]
 

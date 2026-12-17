@@ -26,7 +26,7 @@ theorem pinned_comm_of_not_isRoot
     rw [← pinnedX_add, ← pinnedX_add, add_comm]
   · have hne' : α ≠ -β := fun h' => by
       have := congrArg height h'
-      rw [height_neg'] at this
+      rw [LieType.Chevalley.height_neg] at this
       omega
     exact (simply_laced_root_commutator_unit τ (simplyLaced_of hτ) hα hβ hab hne').2 h R
       _ (mem_rootSubgroup.2 ⟨c, rfl⟩) _ (mem_rootSubgroup.2 ⟨d, rfl⟩)
@@ -39,7 +39,7 @@ theorem exists_pinned_comm_of_isRoot
       ⁅pinnedX τ R α c, pinnedX τ R β d⁆ = pinnedX τ R (α + β) ((ε : R) * c * d) := by
   have hne' : α ≠ -β := fun h' => by
     have := congrArg height h'
-    rw [height_neg'] at this
+    rw [LieType.Chevalley.height_neg] at this
     omega
   obtain ⟨hε, hf⟩ := (simply_laced_root_commutator_unit τ (simplyLaced_of hτ) hα hβ hab hne').1 h
   exact ⟨_, hε, fun R _ c d => hf R c d⟩
@@ -104,7 +104,7 @@ theorem exists_comm_ss
   have hβpos := hF.pos_of_mem β hβ
   have hlt := hF.two_height_lt β hβ
   have hγpos : 0 < height (heisα0 τ - β) := by
-    rw [height_sub']
+    rw [LieType.Chevalley.height_sub]
     omega
   have hne : heisα0 τ - β ≠ β := fun h => hF.sub_not_mem β hβ (by rw [h]; exact hβ)
   have hsum : heisα0 τ - β + β = heisα0 τ := sub_add_cancel _ _
@@ -126,7 +126,7 @@ theorem heis_gamma_pos {hF : HeisFacts τ} {β : Fin τ.rank → ℤ} (hβ : β 
     0 < height (heisα0 τ - β) := by
   have hlt := hF.two_height_lt β hβ
   have hpos := hF.pos_of_mem β hβ
-  rw [height_sub']
+  rw [LieType.Chevalley.height_sub]
   omega
 
 @[expose] noncomputable def heisSystem

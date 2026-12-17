@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.SteinbergBYModularRealization
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

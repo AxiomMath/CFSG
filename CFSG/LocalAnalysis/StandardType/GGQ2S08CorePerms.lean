@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CorePermsAux
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomialRefl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_5
 
 public section
 
@@ -71,16 +75,16 @@ private theorem ggQ2s08k4_mono_const_of_stab
     rw [map_sum]
     exact Finset.sum_congr rfl (fun j _ => ha j)
   have h1 : f.repr (a (∑ j, f j)) (σ i) = ε i := by
-    rw [hx, map_sum, _root_.Finsupp.finsetSum_apply, Finset.sum_eq_single i]
-    · rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self_apply]
+    rw [hx, map_sum, sum_apply, Finset.sum_eq_single i]
+    · rw [map_smul, smul_apply, Module.Basis.repr_self_apply]
       simp
     · intro j _ hj
-      rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self_apply]
+      rw [map_smul, smul_apply, Module.Basis.repr_self_apply]
       have hne : σ j ≠ σ i := fun h => hj (σ.injective h)
       simp [hne]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   have hone : f.repr (∑ j, f j) (σ i) = 1 := by
-    rw [map_sum, Finsupp.finsetSum_apply, Finset.sum_eq_single (σ i)]
+    rw [map_sum, sum_apply, Finset.sum_eq_single (σ i)]
     · rw [Module.Basis.repr_self_apply]
       simp
     · intro j _ hj
@@ -88,7 +92,7 @@ private theorem ggQ2s08k4_mono_const_of_stab
       simp [hj]
     · intro h; exact absurd (Finset.mem_univ (σ i)) h
   have h2 : f.repr (a (∑ j, f j)) (σ i) = c := by
-    rw [hax, map_smul, Finsupp.smul_apply, hone, smul_eq_mul, mul_one]
+    rw [hax, map_smul, smul_apply, hone, smul_eq_mul, mul_one]
   rw [h1] at h2
   exact h2
 
@@ -105,7 +109,7 @@ private theorem ggQ2s08k4_monoEven_of_mono_const
     rw [show (fun i => ε i) = fun _ => c from funext hconst]
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   rw [hprod]
-  rcases ggQ2s08k4_zmod3_eq_one_or_neg_one c hc with h | h
+  rcases omm_sign_eq c hc with h | h
   · rw [h, one_pow]
   · rw [h, show (-1 : ZMod 3) ^ N = 1 from Even.neg_one_pow hEven]
 
@@ -207,7 +211,7 @@ private theorem ggQ2s08k4_prod_eq_one_or_neg_one
     rw [sq, ← Finset.prod_mul_distrib]
     apply Finset.prod_eq_one
     intro i _
-    rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (ε i) (hε i) with h | h <;> rw [h] <;> decide
+    rcases omm_sign_eq (ε i) (hε i) with h | h <;> rw [h] <;> decide
   rcases sq_eq_one_iff.mp hsq with h | h
   · exact Or.inl h
   · exact Or.inr h
@@ -233,9 +237,6 @@ private theorem ggQ2s08k4_neg_mul_monoEven
     rw [mul_apply_eq_comp, haε i, map_smul, ggQ2s08k4_neg_apply_basis, smul_smul]
     congr 1
     ring
-
-private theorem ggQ2s08k4_neg_one_ne_zero
-    : (-1 : ZMod 3) ≠ 0 := by decide
 
 theorem ggQ2s08core_all_perms {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ} (_hN : 4 ≤ N)
     (f : Module.Basis (Fin N) (ZMod 3) V) (R W : Subgroup (V ≃ₗ[ZMod 3] V))
@@ -303,8 +304,8 @@ theorem ggQ2s08core_all_perms {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hpermH (Equiv.swap i0 b)) hrH)
         (Subgroup.inv_mem _ (hpermH (Equiv.swap i0 b)))) a ((hRmono a).mp ha)
   · have hcneg : c i0 = (-1 : ZMod 3) ∧ c j0 = -1 := by
-      rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (c i0) (hc i0) with h1 | h1 <;>
-        rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (c j0) (hc j0) with h2 | h2
+      rcases omm_sign_eq (c i0) (hc i0) with h1 | h1 <;>
+        rcases omm_sign_eq (c j0) (hc j0) with h2 | h2
       · exfalso
         have hc1 : ∀ k, c k = 1 := by
           intro k
@@ -400,7 +401,7 @@ theorem ggQ2s08core_all_perms {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N
             apply hstabH
             refine ⟨?_, ⟨-1, by decide, ggQ2s08k4_neg_sum f⟩⟩
             rw [hRm]
-            exact ⟨1, fun _ => -1, fun _ => ggQ2s08k4_neg_one_ne_zero, fun i => by
+            exact ⟨1, fun _ => -1, fun _ => FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero, fun i => by
               rw [ggQ2s08k4_neg_apply_basis]; simp⟩
           have hbH : ggQ2s08k4_neg f * a ∈ H :=
             ggQ2s08k4_monoEven_mem f H hpermH i0 hpairH _ hneg_mono

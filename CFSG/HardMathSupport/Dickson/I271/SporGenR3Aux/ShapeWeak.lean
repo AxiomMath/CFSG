@@ -47,10 +47,10 @@ theorem ShapeRkAt'.of_equiv {p : ℕ} (hp : p.Prime) {Good Rk : ∀ (T : Type) [
     (hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → Rk T → Rk T') [Finite Q']
     (e : Q ≃* Q') {k : Q} (h : ShapeRkAt' p Good Rk k) : ShapeRkAt' p Good Rk (e k) := by
   have hmap : (Subgroup.centralizer ({k} : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ({e k} : Set Q') := map_centralizer_singleton e k
+      Subgroup.centralizer ({e k} : Set Q') := lmap_centralizer e k
   have hmap' : (Subgroup.centralizer ({e k} : Set Q')).map e.symm.toMonoidHom =
       Subgroup.centralizer ({k} : Set Q) := by
-    rw [map_centralizer_singleton e.symm (e k), MulEquiv.symm_apply_apply]
+    rw [lmap_centralizer e.symm (e k), MulEquiv.symm_apply_apply]
   rcases h with hno | ⟨J, hJ, hu, hG, hR⟩
   · left
     intro J' hJ'
@@ -140,7 +140,7 @@ theorem strong_of_centShapeRk' {name : TauCeti.SporadicName} {p : ℕ}
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hloc : IsLocallyOneBalancedAbs p (↥K ⧸ Subgroup.center ↥K) :=
     isLocallyOneBalancedAbs_of_pair hOut hBr hC.prime hC.odd hP _ hq.2
-      (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+      (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   let eK : ↥K ≃* NativeSporadic.Carrier name :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans
       (e.trans (hBr name).some.symm)

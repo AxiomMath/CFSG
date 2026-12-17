@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -103,18 +104,6 @@ section Gen
 
 variable {F : Type*} [Field F]
 
-theorem sl2_eq_uElt_lElt_uElt (m : SL(2, F)) (hc : (m : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0) :
-    m = uElt (((m : Matrix (Fin 2) (Fin 2) F) 0 0 - 1) / (m : Matrix (Fin 2) (Fin 2) F) 1 0) *
-      lElt ((m : Matrix (Fin 2) (Fin 2) F) 1 0) *
-      uElt (((m : Matrix (Fin 2) (Fin 2) F) 1 1 - 1) / (m : Matrix (Fin 2) (Fin 2) F) 1 0) := by
-  have hdet := m.2
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp [uElt, lElt, Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp <;>
-    first | ring1 | linear_combination hdet | linear_combination (-1 : F) * hdet
-
 theorem lElt_neg_one_mul_lElt_one : lElt (-1 : F) * lElt 1 = 1 := by
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul]
@@ -143,7 +132,7 @@ theorem fix_of_fix_uElt_lElt {v : V} (hu : ∀ t : F, ρ (uElt t) v = v)
     (hl : ∀ t : F, ρ (lElt t) v = v) (g : SL(2, F)) : ρ g v = v := by
   have key : ∀ m : SL(2, F), (m : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 → ρ m v = v := by
     intro m hm
-    rw [sl2_eq_uElt_lElt_uElt m hm, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    rw [QuasithinUnique.Setup.Lift.sl2_eq_u_l_u m hm, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hu, hl, hu]
   by_cases hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0
   · have h00 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by

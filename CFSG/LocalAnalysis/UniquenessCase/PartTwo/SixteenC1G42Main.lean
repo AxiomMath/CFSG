@@ -29,15 +29,6 @@ theorem s16c1G_singular_of_not_cent_le {D : Data G} {V₀ V : Subgroup G}
   by_contra hne
   exact hUC ((Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxU)).trans (hns x hne))
 
-private theorem s16c1G_centralizer_singleton_le_M_of_mem_V₀ (D : Data G) {V₀ V : Subgroup G}
-    (h : Hyp125 D V₀ V) {z : G} (hzV₀ : z ∈ V₀) (hz : z ≠ 1) :
-    centralizer ({z} : Set G) ≤ D.M := by
-  have hcent_eq : centralizer ({z} : Set G) = centralizer (Subgroup.zpowers z : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact (le_of_eq hcent_eq).trans
-    (centralizer_le_M_of_mem_inf_V₀ D h (U := Subgroup.zpowers z)
-      (Subgroup.mem_zpowers z) hzV₀ hz)
-
 theorem s16c1G_exists_singular_comm (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hS : Sect16 D V₀ V L hV) {Q : Vtil V₀ V hV → ZMod 2}
     (hns : ∀ x : IntMod V hV, Q (mkTil V₀ V hV x) ≠ 0 → centralizer ({x.val} : Set G) ≤ D.M)
@@ -74,7 +65,7 @@ theorem s16c1G_exists_singular_comm (D : Data G) {V₀ V L : Subgroup G} {hV : I
     calc t * w = t * (t⁻¹ * w * t) := by rw [h2]
       _ = w * t := by group
   have hz₀V₀ : w⁻¹ * t⁻¹ * w * t ∉ V₀ := fun hmem =>
-    hDz (s16c1G_centralizer_singleton_le_M_of_mem_V₀ D hH125 hmem hz₁)
+    hDz (centralizer_singleton_le_M_of_mem_V₀ D hH125 hmem hz₁)
   let xw : IntMod V hV := IntMod.mk hV ⟨w, hwV⟩
   let x₀ : IntMod V hV := xw⁻¹ * actStab V₀ V hV ⟨t⁻¹, hts⟩ xw
   have hval : x₀.val = w⁻¹ * t⁻¹ * w * t := by
@@ -142,7 +133,7 @@ theorem s16c1G_rk_imgTil_le_four (D : Data G) (hkit : OmegaKit) (hkitC : OmegaKi
     (hkitC (Vtil V₀ V hV) (lBar V₀ V hV L) hc.2.1).2.2.1
   have hcard := s16c1G_card_le_of_singular_commutator hW hnt hout hQ hQi hgN hw hwQ
     (A := imgTil V₀ V hV U) hfix
-  have hW2 : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := fun v => s15_Infra_vtil_sq_eq_one V₀ V hV v
+  have hW2 : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := fun v => s15_LP_vtil_sq_eq_one V₀ V hV v
   rw [card_eq_two_pow hW2 (imgTil V₀ V hV U)] at hcard
   have h16 : (2 : ℕ) ^ rk ↥(imgTil V₀ V hV U) ≤ 2 ^ 4 := by simpa using hcard
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h16
@@ -157,7 +148,7 @@ theorem s16c1G_cent_le_of_plane (D : Data G) (h61 : UC6.R6_1 D) (hkitC : OmegaKi
   have hH125 : Hyp125 D ⊥ V := hS.setting.hyp16.hyp125
   have hP : PairFacts D.M ⊥ V := hH125.pairFacts
   let P : Subgroup (Vtil ⊥ V hV) := imgTil ⊥ V hV U
-  have hsq : ∀ v : Vtil ⊥ V hV, v ^ 2 = 1 := fun v => s15_Infra_vtil_sq_eq_one ⊥ V hV v
+  have hsq : ∀ v : Vtil ⊥ V hV, v ^ 2 = 1 := fun v => s15_LP_vtil_sq_eq_one ⊥ V hV v
   have hPcard : Nat.card P = 4 := by
     show Nat.card ↥(imgTil ⊥ V hV U) = 4
     rw [card_eq_two_pow hsq (imgTil ⊥ V hV U), h2]
@@ -203,7 +194,7 @@ theorem s16c1G_rMV_ge (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2
   have h6 := s16c1G_rk_top D hc
   have hrk := rk_top_vtil_add_mSub V₀ V hV hH.pairFacts.le
   have hsq : ∀ x : Vtil V₀ V hV, x * x = 1 := fun w => by
-    simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+    simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV w
   refine le_rMV_of_forall_rk_imgTil_le D hH (b := 2) (c := mSub V₀ + 4) (by omega) ?_
   intro U _ hUC
   exact s16c1G_rk_le_two h6 hsq hQ (s16c1G_singular_of_not_cent_le hns hUC)
@@ -232,7 +223,7 @@ theorem s16c1G_rMV_gt_four (D : Data G) (h61 : UC6.R6_1 D) (hkitC : OmegaKitC)
     rw [hV0]
     exact rk_bot
   have hsq : ∀ x : Vtil V₀ V hV, x * x = 1 := fun w => by
-    simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+    simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV w
   have hb : ∀ U : Subgroup G, U ≤ V → ¬ centralizer (U : Set G) ≤ D.M →
       rk ↥(imgTil V₀ V hV U) ≤ 1 := by
     intro U hUV hUC

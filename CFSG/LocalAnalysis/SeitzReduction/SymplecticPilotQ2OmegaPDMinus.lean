@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPDFrame
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPCMinusFrame
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -144,7 +146,7 @@ section Singular
 
 theorem pd_exists_totallySingular_quadPlus {n : ℕ} (hn : 3 ≤ n) (K : Type) [Field K] :
     ∃ T : Submodule K (Fin n ⊕ Fin n → K), finrank K T = 3 ∧ ∀ x ∈ T, quadPlus n K x = 0 := by
-  refine pd_exists_totallySingular_of _ (fun k => .inl (Fin.castLE hn k))
+  refine exists_totallySingular_of _ (fun k => .inl (Fin.castLE hn k))
     (fun a b h => Fin.castLE_injective hn (Sum.inl_injective h)) fun v hv => ?_
   rw [coe_quadPlus, StatedQuadPlus]
   refine Finset.sum_eq_zero fun i _ => ?_
@@ -154,7 +156,7 @@ theorem pd_exists_totallySingular_quadMinus {n : ℕ} (hn : 4 ≤ n) (K : Type) 
     ∃ T : Submodule K (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K),
       finrank K T = 3 ∧ ∀ x ∈ T, quadMinus n K b c x = 0 := by
   have hn' : 3 ≤ n - 1 := by omega
-  refine pd_exists_totallySingular_of _ (fun k => .inl (Fin.castLE hn' k))
+  refine exists_totallySingular_of _ (fun k => .inl (Fin.castLE hn' k))
     (fun a b h => Fin.castLE_injective hn' (Sum.inl_injective h)) fun v hv => ?_
   rw [coe_quadMinus, StatedQuadMinus]
   have h1 : ∀ k : Fin (n - 1) ⊕ Fin 2, v (.inr k) = 0 := fun k =>

@@ -3,6 +3,11 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterTorusBasic
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusDickson
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -87,7 +92,7 @@ theorem factorization_card_H : (Nat.card (torusH G t s₀)).factorization p = f 
     rw [show (p ^ f) ^ 2 - ((p ^ f) ^ 2 - 1) = 1 by omega] at h3
     exact hp.one_lt.ne' (Nat.dvd_one.mp h3)
   rw [h.card_H, Nat.factorization_mul hW0 (mul_ne_zero hq0 (by omega)),
-    Nat.factorization_mul hq0 (by omega), Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul hq0 (by omega), add_apply, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h.not_dvd_card_W,
     Nat.factorization_eq_zero_of_not_dvd hnot, hp.factorization_pow, Finsupp.single_eq_same]
   ring
@@ -166,7 +171,7 @@ theorem sylow_H_facts (h : EqualParameterData G t s₀ d d₁ J p f F κ F' φ) 
     have hodd : Odd (orderOf (⟨x, hPH hx⟩ : torusH G t s₀)) := by
       rw [Subgroup.orderOf_mk, hk]
       exact h.odd.pow
-    exact Subgroup.mem_subgroupOf.mp (mem_of_index_two_of_odd h.relIndex_K_H' hodd)
+    exact Subgroup.mem_subgroupOf.mp (ABGTheoremB.mem_of_index_eq_two_of_odd h.relIndex_K_H' hodd)
   have hPW := h.inf_W_eq_bot_of_isPGroup hPp
   have hXD := map_torusPsiD_le_coordinateD (φ := φ) P
   have hXp : IsPGroup p ((P.subgroupOf (torusH G t s₀)).map (torusPsiD φ)) :=
@@ -341,16 +346,16 @@ theorem Bd_le_centralizer {b : G} (hb : b ∈ (N t).map (C t).subtype) :
 
 theorem mem_B_of_mem_Bd_of_odd {x : G} (hx : x ∈ (N t).map (C t).subtype ⊔ Subgroup.zpowers d)
     (hodd : Odd (orderOf x)) : x ∈ (N t).map (C t).subtype := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup h.Bd_comm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.Bd_comm hx
   have hcomm : Commute a b := h.Bd_comm a ha b hb
   have hbodd : Odd (orderOf b) := by
     have h1 : b = a⁻¹ * (a * b) := by group
     rw [h1]
-    exact odd_orderOf_mul_of_commute ((Commute.refl a).mul_right hcomm).inv_left
+    exact GH74.GLS.IVK.odd_orderOf_mul_of_commute ((Commute.refl a).mul_right hcomm).inv_left
       (by rw [orderOf_inv]; exact h.localData.B_odd a ha) hodd
   have hd2 : IsPGroup 2 (Subgroup.zpowers d) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, h.d_orderOf]; norm_num)
-  rw [eq_one_of_mem_of_odd hd2 hb hbodd, mul_one]
+  rw [eq_one_of_odd_of_mem_pGroup hd2 hb hbodd, mul_one]
   exact ha
 
 theorem Bd_inf_W : ((N t).map (C t).subtype ⊔ Subgroup.zpowers d) ⊓ torusW G t s₀ = ⊥ := by
@@ -365,7 +370,7 @@ theorem card_Bd : Nat.card ((N t).map (C t).subtype ⊔ Subgroup.zpowers d : Sub
   have hnorm : Subgroup.zpowers d ≤ Subgroup.normalizer
       (((N t).map (C t).subtype : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     rw [h.d_comm_B x hx, mul_assoc, mul_inv_cancel, mul_one]
     exact hx
@@ -440,7 +445,7 @@ theorem exists_two_point_of_mod_four_eq_one (he : p ^ f % 4 = 1) :
     have hcomm : torusPsiD φ c * torusPsiD φ b' = torusPsiD φ b' * torusPsiD φ c := by
       rw [← map_mul, ← map_mul, hcb]
     have : Finite (Equiv.Perm (Omega F')) := inferInstance
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro e he'
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he'
     have h1 : torusPsiD φ c * torusPsiD φ b' ^ k * (torusPsiD φ c)⁻¹ = torusPsiD φ b' ^ k := by
@@ -635,7 +640,7 @@ theorem exists_split_torus_sylow
   have hBdN : (N t).map (C t).subtype ⊔ Subgroup.zpowers d ≤
       Subgroup.normalizer (P : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro z hz
     set cH : torusH G t s₀ := ⟨c, hBdH hc⟩
     set zH : torusH G t s₀ := ⟨z, hPH hz⟩
@@ -697,7 +702,7 @@ theorem exists_split_torus_sylow
       (disjoint_iff.mpr h.W_inf_B)
   have hWN : torusW G t s₀ ≤ Subgroup.normalizer (P : Set G) := by
     intro w hw
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro z hz
     have h1 : w * z = z * w := ((Subgroup.mem_centralizer_iff.mp (hPK hz)) w hw)
     rw [h1, mul_assoc, mul_inv_cancel, mul_one]

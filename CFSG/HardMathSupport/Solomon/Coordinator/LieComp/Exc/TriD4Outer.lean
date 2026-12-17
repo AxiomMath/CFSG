@@ -75,12 +75,6 @@ theorem nonempty_fixSubgroup_fieldActor_equiv_G2 {ℓ f : ℕ} [Fact ℓ.Prime] 
       exact_mod_cast h3
     exact ⟨e.trans (Seitz.TrialityOdd.Inner.trialityFieldImageEquivG2 σ hk3)⟩
 
-theorem charP_of_card_pow_three {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type} [Field K]
-    [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 3) : CharP K ℓ := by
-  have hK3 : Nat.card K = ℓ ^ (3 * f) := by rw [hK, ← pow_mul, mul_comm]
-  exact CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hℓ
-    (by omega) hK3
-
 theorem compsWith_fixSubgroup_fieldActor {P : (X : Type) → [Group X] → Prop}
     (hP : IsComponentProperty P) {ℓ f : ℕ} [Fact ℓ.Prime] (hℓ3 : ℓ ≠ 3) (hf : 1 ≤ f)
     (hℓ2 : ℓ = 2 ∨ 5 ≤ ℓ) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 3)
@@ -95,7 +89,7 @@ theorem compsFine_fixSubgroup_fieldActor {ℓ f : ℕ} [Fact ℓ.Prime] (hℓ3 :
     (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) :
     CompsFine ℓ ↥(fixSubgroup (fieldActor (t := TwistTag.D4) σ σ)) := by
   rw [compsFine_iff_compsWith]
-  have : CharP K ℓ := charP_of_card_pow_three Fact.out hf hK
+  have : CharP K ℓ := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.d4_field_charP Fact.out hf hK
   have : Finite (fixSubfield σ) := Subtype.finite
   refine compsWith_fixSubgroup_fieldActor (isComponentProperty_componentFactor ℓ) hℓ3 hf hℓ2 hK σ
     hσ ?_

@@ -18,6 +18,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec5Vt
 public import CFSG.RankThree.GF2n.Stroth80.Sec9Defs
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,9 +71,9 @@ theorem Q_le_pCoreIn (hc : Ctx M Q Z B) {X : Subgroup G} (hQX : Q ≤ X) (hXM : 
   have hQn : (Q.subgroupOf X).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (fun x hx => hc.hyp.Q_normal.2 (hXM hx))
   have hQp : IsPGroup 2 ↥(Q.subgroupOf X) :=
-    (isPGroup_Q' hc.hyp).of_equiv (Subgroup.subgroupOfEquivOfLe hQX).symm
+    (isPGroup_Q hc.hyp).of_equiv (Subgroup.subgroupOfEquivOfLe hQX).symm
   have h1 : Q.subgroupOf X ≤ CFSG.pCore 2 ↥X :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hQn hQp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hQn hQp
   intro x hx
   refine ⟨⟨x, hQX hx⟩, h1 (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
@@ -80,7 +81,7 @@ theorem Q1_le_Wt (hc : Ctx M Q Z B) {s : G} (hsH : s ∈ H0 M Z) {V : Subgroup G
     (hV : ⁅Q, Subgroup.zpowers s⁆ ⊔ Z = V) : Q1 hc s ≤ Wt Q V := by
   have hsZ : Subgroup.zpowers s ≤ Subgroup.centralizer (Z : Set G) :=
     Subgroup.zpowers_le.mpr hsH.2
-  have hZs : Z ≤ Subgroup.centralizer (Subgroup.zpowers s : Set G) := sec39_centralizer_symm hsZ
+  have hZs : Z ≤ Subgroup.centralizer (Subgroup.zpowers s : Set G) := le_centralizer_symm hsZ
   have hZQ : Z ≤ Subgroup.centralizer (Q : Set G) := fun z hz => by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -106,7 +107,7 @@ theorem Q1_le_Wt (hc : Ctx M Q Z B) {s : G} (hsH : s ∈ H0 M Z) {V : Subgroup G
       exact (hc.hyp.toHyp79.V_central hz hy.1).symm
   have h6 : V ≤ Subgroup.centralizer (Q1 hc s : Set G) := hV ▸ sup_le h4 h5
   intro x hx
-  exact ⟨hx.1, sec39_centralizer_symm h6 hx⟩
+  exact ⟨hx.1, le_centralizer_symm h6 hx⟩
 
 theorem conjB_le_Wt_of_mem_F {hc : Ctx M Q Z B} {_n : ℕ} {t : G} {Z0 B' F : Subgroup G}
     (hB'Q : B' ≤ Q) (hZ0L : Z0 ≤ LB M Q B)
@@ -134,13 +135,13 @@ theorem conjB_le_Wt_of_inf_CN (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : 
     have hcm : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hm
     have hxnorm : conjSubgroup x (LB M Q (conjSubgroup m B)) = LB M Q (conjSubgroup m B) :=
       conj_LB_eq_of_forall_comm_mem_Z hcm hxM fun b' hb' =>
-        (Ctx.mem_CN.mp hxN).2 b' (sec39_conjB_le_Vt hm hT hb')
+        (Ctx.mem_CN.mp hxN).2 b' (aux_le_Vt hm hT hb')
     have hne : conjSubgroup (h * m⁻¹) (LB M Q (conjSubgroup m B)) ⊓
         Subgroup.normalizer (LB M Q (conjSubgroup m B) : Set G) ≠ Q := by
       intro hne'
       have hxmem : x ∈ conjSubgroup (h * m⁻¹) (LB M Q (conjSubgroup m B)) ⊓
           Subgroup.normalizer (LB M Q (conjSubgroup m B) : Set G) := by
-        refine ⟨?_, conjSubgroup_eq_self_iff.mp hxnorm⟩
+        refine ⟨?_, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxnorm⟩
         rw [hc.LB_conj hm, ← conjSubgroup_mul, mul_assoc, inv_mul_cancel, mul_one]
         exact hxL'
       rw [hne'] at hxmem
@@ -150,7 +151,7 @@ theorem conjB_le_Wt_of_inf_CN (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : 
       rw [← conjSubgroup_mul, mul_assoc, inv_mul_cancel, mul_one]
     exact key b hb c (by rw [e]; exact hcB)
   have hVc : Vt M (LB M Q B) B Z t ≤ Subgroup.centralizer (conjSubgroup h B : Set G) := by
-    refine sec39_Vt_le ?_ fun m hm hT => ?_
+    refine aux_Vt_le ?_ fun m hm hT => ?_
     · intro z hz
       rw [Subgroup.mem_centralizer_iff]
       intro c hcB
@@ -160,7 +161,7 @@ theorem conjB_le_Wt_of_inf_CN (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : 
       intro c hcB
       exact (hpair m hm hT b hb c hcB).symm
   intro c hcB
-  exact ⟨hB'Q hcB, sec39_centralizer_symm hVc hcB⟩
+  exact ⟨hB'Q hcB, le_centralizer_symm hVc hcB⟩
 
 end HS9
 

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Thm90Y
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Thm90Pt
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Thm90Two
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,67 +21,6 @@ theorem K9For_J2 (h : Res3K9) : K9For CFSG.Blueprint.NativeSporadic.J2 := h
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem mem_map_conj_iff {L : Subgroup G} {w y : G} :
-    y ∈ L.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * y * w ∈ L := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    have h : w⁻¹ * (w * z * w⁻¹) * w = z := by group
-    show w⁻¹ * (w * z * w⁻¹) * w ∈ L
-    rw [h]
-    exact hz
-  · intro hy
-    refine ⟨w⁻¹ * y * w, hy, ?_⟩
-    show w * (w⁻¹ * y * w) * w⁻¹ = y
-    group
-
-theorem mem_normalizer_map_conj {L : Subgroup G} {w x : G}
-    (hx : w⁻¹ * x * w ∈ Subgroup.normalizer (L : Set G)) :
-    x ∈ Subgroup.normalizer ((L.map (MulAut.conj w).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [mem_map_conj_iff, mem_map_conj_iff]
-  have h1 := Subgroup.mem_normalizer_iff.mp hx (w⁻¹ * y * w)
-  have h2 : (w⁻¹ * x * w) * (w⁻¹ * y * w) * (w⁻¹ * x * w)⁻¹ = w⁻¹ * (x * y * x⁻¹) * w := by
-    group
-  rw [h2] at h1
-  exact h1
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have e : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    rw [← mul_left_cancel (mul_right_cancel e)]
-    exact hy
-
-theorem conj_mem_centralizer {A : Subgroup G} {w x : G}
-    (hw : w ∈ Subgroup.normalizer (A : Set G)) (hx : x ∈ Subgroup.centralizer (A : Set G)) :
-    w⁻¹ * x * w ∈ Subgroup.centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have ha' : w * a * w⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hw a).mp ha
-  have h1 := Subgroup.mem_centralizer_iff.mp hx (w * a * w⁻¹) ha'
-  calc a * (w⁻¹ * x * w) = w⁻¹ * ((w * a * w⁻¹) * x) * w := by group
-    _ = w⁻¹ * (x * (w * a * w⁻¹)) * w := by rw [h1]
-    _ = w⁻¹ * x * w * a := by group
-
-theorem isElemAbelian_subgroupOf {p : ℕ} {A Y : Subgroup G}
-    (hA : CFSG.Assembly.IsElemAbelian p A) : CFSG.Assembly.IsElemAbelian p (A.subgroupOf Y) := by
-  have hcomm : IsMulCommutative (A.subgroupOf Y) := by
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have h' := hA.1.is_comm.comm (⟨(a.1 : G), a.2⟩ : ↥A) ⟨(b.1 : G), b.2⟩
-    have h'' : (a.1 : G) * (b.1 : G) = (b.1 : G) * (a.1 : G) := congrArg Subtype.val h'
-    exact Subtype.ext (Subtype.ext h'')
-  refine ⟨hcomm, fun g hg => ?_⟩
-  exact Subtype.ext (by simpa using hA.2 (g : G) (Subgroup.mem_subgroupOf.mp hg))
 
 end Conj
 
@@ -132,7 +73,7 @@ theorem centralizer_le_normalizer (h : Res3Ctx A c L d K) :
   have h3' : 3 ∣ Nat.card (L.map (MulAut.conj g).toMonoidHom) := by
     rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have heq := (h.R.chosen136.2 c h.R.zpowers_mem_omegaA L h.R.mem_lA).2 _ hLg h3'
-  exact mem_normalizer_of_map_conj_eq heq
+  exact mem_normalizer_of_map_conj_eq_self heq
 
 end Res
 
@@ -203,13 +144,13 @@ theorem Res3Ctx.theorem90 {G : Type} [Group G] [Finite G]
     exact hθ
   have hxL' : x ∈ Subgroup.normalizer
       ((L.map (MulAut.conj w).toMonoidHom : Subgroup G) : Set G) := by
-    apply Thm90.mem_normalizer_map_conj
-    have hx' := Thm90.conj_mem_centralizer hwN hx
+    apply AGLEmbedding.mem_normalizer_map_conj_of_conj_mem
+    have hx' := z4o_conj_mem_centralizer hwN hx
     exact Thm90.centralizer_le_normalizer h
       (Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hx' c h.c_mem).symm)
   have hdL' : d ∈ L.map (MulAut.conj w).toMonoidHom := by
-    rw [Thm90.mem_map_conj_iff]
+    rw [mem_conj_map]
     have hwd' : w⁻¹ * d * w = d := by
       calc w⁻¹ * d * w = w⁻¹ * (w * d * w⁻¹) * w := by rw [hwd]
         _ = d := by group
@@ -219,7 +160,7 @@ theorem Res3Ctx.theorem90 {G : Type} [Group G] [Finite G]
     hθ h.d_L hd3 h.d_ne
   obtain ⟨M', hM', hdM', φ', hφ', -⟩ := Thm90.point_component hJ hxprime hp7 hxp hc'Y hdY hL' e'
     hxL' hθ' hdL' hd3 h.d_ne
-  have hAe_Y := Thm90.isElemAbelian_subgroupOf (Y := Subgroup.centralizer ({x} : Set G)) hAe
+  have hAe_Y := LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf (L := Subgroup.centralizer ({x} : Set G)) hAe
   have hA27_Y : Nat.card (A.subgroupOf (Subgroup.centralizer ({x} : Set G))) = 27 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY).toEquiv).trans hA27
   have hdY' : (⟨d, hdY⟩ : ↥(Subgroup.centralizer ({x} : Set G))) ∈

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerFactorization
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -60,14 +61,14 @@ theorem signalizer_hyperplane_core_properties
       groupPrime_prime actor elementary large values conditions complete selected member
   · apply normalizer_biSup_of_le
     intro selected member
-    apply normalizer_iSup_of_le
+    apply normalizes_iSup
     intro _
     let _characteristic := prime_set_core_characteristic (GroupType := values selected) ({groupPrime}ᶜ)
     exact characteristic_subgroup_map_normalized actor (values selected)
       (conditions.normalized selected member) (primeSetCore (GroupType := values selected) ({groupPrime}ᶜ))
   · apply normalizer_biSup_of_le
     intro selected member
-    apply normalizer_iSup_of_le
+    apply normalizes_iSup
     intro contained
     let _characteristic := prime_set_core_characteristic (GroupType := values selected) ({groupPrime}ᶜ)
     have fixed_le : signalizerHyperplaneCommonFixed prime rank actor hyperplane values ≤ values selected :=

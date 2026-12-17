@@ -24,13 +24,13 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
 theorem factorization_two_11520 : (11520 : ℕ).factorization 2 = 8 := by
   have h : (11520 : ℕ) = 2 ^ 8 * 45 := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.add_apply, Finsupp.single_eq_same,
+    Nat.Prime.factorization_pow Nat.prime_two, add_apply, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_two_23040 : (23040 : ℕ).factorization 2 = 9 := by
   have h : (23040 : ℕ) = 2 ^ 9 * 45 := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.add_apply, Finsupp.single_eq_same,
+    Nat.Prime.factorization_pow Nat.prime_two, add_apply, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 section Sylow
@@ -109,7 +109,7 @@ theorem mem_Lbar_of_centralizes {c : S.O} (hcM : c ∈ S.Mbar)
   rw [← hE] at hφL
   obtain ⟨l, hl, hφl⟩ := mem_LmodN.mp hφL
   have hxM : l⁻¹ * c ∈ S.Mbar := mul_mem (inv_mem (S.Lbar_le_Mbar g hl)) hcM
-  have hlt : Commute l t := Lbar_comm S H.conj_mem hl ht
+  have hlt : Commute l t := Setting.Lbar_comm S H.conj_mem hl ht
   have hxt : (l⁻¹ * c) * t = t * (l⁻¹ * c) := by
     calc l⁻¹ * c * t = l⁻¹ * (c * t) := by group
       _ = l⁻¹ * (t * c) := by rw [hct]
@@ -133,7 +133,7 @@ theorem permDelta_eq_one_iff_mem_Lbar (hΔ : (Delta S g t).ncard = 6) (n : NLbar
   · intro h
     exact mem_Lbar_of_centralizes hCE H hNo C ht ht1 hVQ hΩ hN h6 n.2.1 h
   · intro hn l hl
-    exact Lbar_comm S H.conj_mem hn hl
+    exact Setting.Lbar_comm S H.conj_mem hn hl
 
 theorem ker_permDelta_eq (hΔ : (Delta S g t).ncard = 6) :
     (permDelta S g t).ker = (S.Lbar g).subgroupOf (NLbar S g) := by

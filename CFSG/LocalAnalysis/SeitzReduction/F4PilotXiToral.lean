@@ -18,14 +18,6 @@ variable {K : Type} [Field K]
 
 section Torus
 
-theorem rootChar_mul_left {τ : Tag} (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_one_left {τ : Tag} (v : Fin τ.rank → ℤ) :
-    rootChar (1 : Fin τ.rank → Kˣ) v = 1 := by
-  simp only [rootChar, Pi.one_apply, one_zpow, Finset.prod_const_one]
-
 theorem rootChar_comp_smul {τ : Tag} (a : Fin τ.rank → Kˣ) (w : WeylGroup τ)
     (v : Fin τ.rank → ℤ) :
     rootChar (fun j => rootChar a (w • (Pi.single j 1 : Fin τ.rank → ℤ))) v =
@@ -40,18 +32,18 @@ theorem rootChar_comp_smul {τ : Tag} (a : Fin τ.rank → Kˣ) (w : WeylGroup �
   rw [hw, rootChar_sum]
   conv_lhs => rw [hv, rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, rootChar_single_one]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, RankThree.Chevalley.rootChar_pi_single]
 
 variable (K) in
 @[expose] noncomputable def kerTorus (γ : Fin (Tag.rank .F4) → ℤ) : Subgroup (ModGL .F4 K) where
   carrier := {g | ∃ a : Fin (Tag.rank .F4) → Kˣ, rootChar a γ = 1 ∧ rootDiagUnit .F4 a = g}
-  one_mem' := ⟨1, rootChar_one_left γ, rootDiagUnit_one⟩
+  one_mem' := ⟨1, RankThree.PartOne.rootChar_one' γ, rootDiagUnit_one⟩
   mul_mem' := by
     rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    exact ⟨a * b, by rw [rootChar_mul_left, ha, hb, one_mul], rootDiagUnit_mul a b⟩
+    exact ⟨a * b, by rw [LieType.SeitzGeneration.ExcHigh.rootChar_mul_apply, ha, hb, one_mul], rootDiagUnit_mul a b⟩
   inv_mem' := by
     rintro _ ⟨a, ha, rfl⟩
-    refine ⟨a⁻¹, by rw [rootChar_inv_apply, ha, inv_one], ?_⟩
+    refine ⟨a⁻¹, by rw [HardMathSupport.C14Torus.rootChar_inv_left, ha, inv_one], ?_⟩
     rw [← mul_eq_one_iff_eq_inv, ← rootDiagUnit_mul, inv_mul_cancel, rootDiagUnit_one]
 
 theorem mem_kerTorus {γ : Fin (Tag.rank .F4) → ℤ} {g : ModGL .F4 K} :
@@ -62,7 +54,7 @@ theorem kerTorus_single (i : Fin (Tag.rank .F4)) :
     kerTorus K (Pi.single i 1) = leviTorus K {i} := by
   ext g
   rw [mem_kerTorus, mem_leviTorus]
-  simp only [rootChar_single_one, Finset.mem_singleton, forall_eq]
+  simp only [RankThree.Chevalley.rootChar_pi_single, Finset.mem_singleton, forall_eq]
 
 theorem map_conj_canonicalRep_kerTorus (w : WeylGroup .F4) (γ : Fin (Tag.rank .F4) → ℤ) :
     (kerTorus K γ).map (MulAut.conj (canonicalRep (coxeterSystem .F4) K w)).toMonoidHom =
@@ -89,17 +81,6 @@ theorem map_conj_canonicalRep_kerTorus (w : WeylGroup .F4) (γ : Fin (Tag.rank .
 end Torus
 
 section Weyl
-
-theorem map_conj_eq_self_of_mem_kerTorus_aux {G : Type*} [Group G] {C : Subgroup G} {n : G}
-    (hn : n ∈ C) :
-    C.map (MulAut.conj n).toMonoidHom = C := by
-  ext g
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact mul_mem (mul_mem hn hx) (inv_mem hn)
-  · intro hg
-    exact ⟨n⁻¹ * g * n, mul_mem (mul_mem (inv_mem hn) hg) hn, by group⟩
 
 theorem rootSpan_amalgamRoots_singleton_F4 (i : Fin (Tag.rank .F4)) :
     rootSpan .F4 K (amalgamRoots {i}) =
@@ -143,7 +124,7 @@ theorem exists_weyl_kerTorus {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4
     · rw [map_conj_canonicalRep_kerTorus, hw, kerTorus_single]
     · rw [(canonical_weyl_root_transport .F4 K).2.1 w γ hγ, hw]
     · rw [(canonical_weyl_root_transport .F4 K).2.1 w (-γ) (IsRoot.neg hγ), smul_neg, hw]
-  rcases iform_self_eq_two_or_four hγ with h | h
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ with h | h
   · obtain ⟨w₁, hw₁⟩ := exists_smul_eq_rootS hγ h
     obtain ⟨w₂, hw₂⟩ := exists_smul_eq_rootS (isRoot_single .F4 (2 : Fin (Tag.rank .F4)))
       (by decide +kernel)
@@ -162,7 +143,7 @@ theorem canonicalRep_mul_pinnedX_mul_inv_eq_single (h2 : (2 : K) = 0)
     (hw : w • γ = Pi.single i 1) (c : K) :
     canonicalRep (coxeterSystem .F4) K w * pinnedX .F4 K γ c *
         (canonicalRep (coxeterSystem .F4) K w)⁻¹ = pinnedX .F4 K (Pi.single i 1) c := by
-  rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ c, hw]
+  rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ c, hw]
 
 end Weyl
 

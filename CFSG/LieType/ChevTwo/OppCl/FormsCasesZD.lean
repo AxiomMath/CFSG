@@ -5,6 +5,8 @@ import CFSG.LieType.ChevTwo.OppCl.Toolkit
 import CFSG.LieType.ChevTwo.OppCl.FormsCasesBase
 import CFSG.LieType.ChevTwo.OppCl.FormsCasesSplit
 import CFSG.LieType.ChevTwo.OppCl.FormsCasesCtx
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.LieType.ChevTwo.OppCl.ToolkitMaschke
 
 public section
 
@@ -32,10 +34,6 @@ theorem split3_kernel_M {Φ : ReflForm F V} {TS : Submodule F V → Prop}
   have h3 : Φ.β u w' = 0 := hS.perp_MW' u hu w' hw'
   rw [Φ.add_right, Φ.add_right, h1, h2, h3, add_zero, add_zero]
 
-theorem vec_add_self (K : Type) [Field K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W]
-    (u : W) : u + u = 0 := by
-  rw [← two_smul K u, CharTwo.two_eq_zero, zero_smul]
-
 omit [Finite F] in
 theorem zdual_abs {Φ : ReflForm F V} {TS : Submodule F V → Prop} {Sing : V → Prop} (E2 : Prop)
     {W M W' : Submodule F V} (hS : Split3 Φ TS W M W') (hW : Φ.IsTotallyIsotropic W)
@@ -57,8 +55,8 @@ theorem zdual_abs {Φ : ReflForm F V} {TS : Submodule F V → Prop} {Sing : V �
     intro r hr v hv
     obtain ⟨hv1, hv2⟩ := (hK'mem v).mp hv
     refine (hK'mem _).mpr ⟨hW'inv r hr v hv1, ?_⟩
-    rw [← hcc r hr v, hv2, semilin_zero (hs hr)]
-  obtain ⟨C₀, hC₀, hC₀inv⟩ := exists_invariant_compl p hp2 Rh hs hR K' hK'inv
+    rw [← hcc r hr v, hv2, TK.semilin_map_zero (hs hr)]
+  obtain ⟨C₀, hC₀, hC₀inv⟩ := TK.exists_invariant_compl p hp2 Rh hs hR K' hK'inv
   obtain ⟨W₁', hW₁'mem⟩ : ∃ W₁' : Submodule F V, ∀ v, v ∈ W₁' ↔ v ∈ W' ∧ v ∈ C₀ :=
     ⟨W' ⊓ C₀, fun v => Submodule.mem_inf⟩
   have hW₁'W' : ∀ v ∈ W₁', v ∈ W' := fun v hv => ((hW₁'mem v).mp hv).1
@@ -108,7 +106,7 @@ theorem zdual_abs {Φ : ReflForm F V} {TS : Submodule F V → Prop} {Sing : V �
     rintro r hr _ ⟨v, rfl⟩
     exact ⟨r v, (hcc r hr v).symm⟩
   have hD₁inv : ∀ r ∈ Rh, ∀ v ∈ Φ.perp W₁', r v ∈ Φ.perp W₁' :=
-    perp_invariant Φ Rh hiso W₁' hW₁'inv
+    FS.perp_inv Φ Rh hiso W₁' hW₁'inv
   have hMW'D : ∀ v ∈ M ⊔ W', v ∈ Φ.perp W₁' := by
     intro v hv s hs
     obtain ⟨μ, hμ, w', hw', rfl⟩ := Submodule.mem_sup.mp hv

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Bk113aFiveW
 public import CFSG.GH74.GLS.C3.Layer1.Bk113aFiveOrbit
 public import CFSG.GH74.GLS.C3.Layer2.L5C7
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -50,8 +52,8 @@ theorem abelian_sup_of_commDisj {P Q : Subgroup G} (hCD : CommDisj P Q)
     (hPab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) (hQab : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a) :
     ∀ a ∈ P ⊔ Q, ∀ b ∈ P ⊔ Q, a * b = b * a := by
   intro a ha b hb
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm ha
-  obtain ⟨p', hp', q', hq', rfl⟩ := mem_sup_of_commute hCD.comm hb
+  obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm ha
+  obtain ⟨p', hp', q', hq', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm hb
   calc p * q * (p' * q') = p * (q * p') * q' := by group
     _ = p * (p' * q) * q' := by rw [← hCD.comm p' hp' q hq]
     _ = (p * p') * (q * q') := by group
@@ -67,7 +69,7 @@ theorem five_TI_aux (hh : Hyp9A x K L M T Q) (hG : IsKProperSimple G) (h81 : B_i
     (hn : n ∈ normalizer (R : Set G)) :
     (n ∈ M → conjugate Q n = Q) ∧ (n ∉ M → conjugate Q n ⊓ Q = ⊥) := by
   have hVR : conjugate Q n ≤ R := fun v hv => by
-    have h1 : n * v * n⁻¹ ∈ R := hQR (mem_conjugate_iff'.1 hv)
+    have h1 : n * v * n⁻¹ ∈ R := hQR (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hv)
     have h2 := (Subgroup.mem_normalizer_iff.1 ((normalizer _).inv_mem hn) (n * v * n⁻¹)).1 h1
     have e : n⁻¹ * (n * v * n⁻¹) * n⁻¹⁻¹ = v := by group
     rwa [e] at h2
@@ -76,17 +78,17 @@ theorem five_TI_aux (hh : Hyp9A x K L M T Q) (hG : IsKProperSimple G) (h81 : B_i
   refine ⟨fun hnM => ?_, fun hnM => ?_⟩
   · have hle : conjugate Q n ≤ Q := by
       intro v hv
-      have hu : n * v * n⁻¹ ∈ Q := mem_conjugate_iff'.1 hv
+      have hu : n * v * n⁻¹ ∈ Q := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hv
       have h1 := conj_mem_CMK hh.L_normal.2 (M.inv_mem hnM) (hh.sylowQ.le hu)
       rw [inv_inv] at h1
       have e : n⁻¹ * (n * v * n⁻¹) * n = v := by group
       rw [e] at h1
       have h2 : v ∈ T ⊓ CMK M L := ⟨hVT hv, h1⟩
       rwa [T_inf_CMK hh] at h2
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjugate', hQ4])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stage1.Thm3.Sec8.conjugate_card, hQ4])
   · have hV0 : conjugate Q n ≠ ⊥ := by
       intro h0
-      have h1 : Nat.card ↥(conjugate Q n) = 4 := by rw [card_conjugate']; exact hQ4
+      have h1 : Nat.card ↥(conjugate Q n) = 4 := by rw [Stage1.Thm3.Sec8.conjugate_card]; exact hQ4
       rw [h0, Subgroup.card_bot] at h1
       omega
     have hV2 : 2 ≤ pRank 2 ↥(conjugate Q n) := by
@@ -154,7 +156,7 @@ theorem five_weak_closure (hh : Hyp9A x K L M T Q)
     have hdec : ∀ r ∈ R ⊓ centralizer ({y} : Set G), ∃ p ∈ (T ⊓ K) ⊓ centralizer ({y} : Set G),
         ∃ q ∈ Q ⊓ centralizer ({y} : Set G), p * q = r := by
       intro r hr
-      obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm hr.1
+      obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm hr.1
       have hyc : (p * q) * y = y * (p * q) := mem_centralizer_singleton_iff.1 hr.2
       have hp' := hPn y hyT p hp
       have hq' := hQn y hyT q hq
@@ -252,9 +254,9 @@ theorem lemma113a_five
   have hs : IsSimpleGroup (kBar K) := by
     rcases hlist with h | h
     · exact isSimpleGroup_of_hasL2Model h
-    · exact isSimpleGroup_of_alt7 h
+    · exact isSimpleGroup_of_A7 h
   have hn : ∃ a b : kBar K, a * b ≠ b * a :=
-    nonab_of_quasisimple (TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2)
+    PumpCalc.exists_noncomm_of_isQuasisimple' (TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2)
   obtain ⟨eKL⟩ := hh.kBar_equiv
   have hsL : IsSimpleGroup (kBar L) := by
     have := hs
@@ -297,7 +299,7 @@ theorem lemma113a_five
     have h4 := a5_no_order_four e5 _ h3
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h4
     have hO : p ^ 2 ∈ pPrimeCoreOf 2 K := by
-      refine Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.pow_mem hpK 2, ?_⟩
+      refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.pow_mem hpK 2, ?_⟩
       exact h4
     have hmem : p ^ 2 ∈ T ⊓ pPrimeCoreOf 2 K := ⟨T.pow_mem hp.1 2, hO⟩
     rw [Setup91.inf_pPrimeCoreOf_eq_bot K hTp, Subgroup.mem_bot] at hmem
@@ -324,8 +326,8 @@ theorem lemma113a_five
         conj_mem_CMK hKN (hTC ht) (mem_CxK_of_mem_Q hh hq)⟩
     rwa [← hh.hQ] at h1
   have hTN : T ≤ normalizer ((((T ⊓ K) ⊔ Q : Subgroup G)) : Set G) := fun t ht =>
-    mem_normalizer_of_conj_le (fun r hr => by
-      obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hcomm hr
+    mem_normalizer_of_forall_conj_mem (fun r hr => by
+      obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hr
       have e : t * (p * q) * t⁻¹ = (t * p * t⁻¹) * (t * q * t⁻¹) := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hPn t ht p hp))
@@ -341,7 +343,7 @@ theorem lemma113a_five
   have hweak := fun g' hg' => five_weak_closure hh hKN hsL hnL e5 hP4 hQ4 hR16 hRab hCD hPn hQn
     hT32 hL112 g' hg'
   have hux : g⁻¹ * x * g ∈ conjugate Q g := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [e]; exact hh.x_mem_Q
   have huxR : g⁻¹ * x * g ∈ (T ⊓ K) ⊔ Q := hgR hux

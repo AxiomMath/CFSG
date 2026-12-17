@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bE8Disc
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bFilter
+import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralE8
 
 public section
 
@@ -53,7 +54,7 @@ theorem levTwoS3b_e8_mask_cases
   have hnorm : iform β β = l := hβpart.2
   have hl : l = 2 := by
     rw [← hnorm]
-    exact levTwoS3b_e8_iform_self hβroot
+    exact HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hβroot
   have hpart := levTwoS3b_e8_partOf_eq D hD
   have hcard : s.card ≤ D.card :=
     levTwoS3b_card_le_of_linearIndependent kacE8 D l s hs hli

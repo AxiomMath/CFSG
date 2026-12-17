@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxThompson
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxRho
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxInvol
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxSylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -122,7 +123,7 @@ theorem Ctx0.of_data {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
     norm_num
   have hfacL : (Nat.card L).factorization 2 = 5 := by
     rw [hL, show (6048 : ℕ) = 2 ^ 5 * 189 from by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hcard1 : Nat.card (wreathGrp x₁ x₂ lam) = 2 ^ (Nat.card L).factorization 2 := by
@@ -135,7 +136,7 @@ theorem Ctx0.of_data {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
     card_sup_of_commute hPTc hPT
   have hfacPL : (Nat.card ↥(twoCore t ⊔ L)).factorization 2 = a + 5 := by
     rw [hcardPL, ha, hL, show (6048 : ℕ) = 2 ^ 5 * 189 from by norm_num, ← mul_assoc,
-      ← pow_add, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      ← pow_add, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hcard2 : Nat.card ↥(twoCore t ⊔ wreathGrp x₁ x₂ lam) =
@@ -147,7 +148,7 @@ theorem Ctx0.of_data {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
     inf_eq_of_isPGroup hS2 (le_inf hST (sup_le le_sup_left (le_sup_of_le_right hTL))) hcard2
   have habelian_W : IsMulCommutative (ctxW t x₁ x₂) := by
     rw [ctxW]
-    exact isMulCommutative_sup_of_commute hPAc hPab hAab
+    exact isMulCommutative_sup_of_elementwise_commute hPAc hPab hAab
   have hJ0 : CFSG.ambientMaxCardThompson (twoCore t ⊔ wreathGrp x₁ x₂ lam) =
       ctxW t x₁ x₂ := by
     rw [ctxW]

@@ -29,7 +29,7 @@ theorem inFFor_top_map_conj {Q : Type} [Group Q] [Finite Q] {j : ℕ} {T : Subgr
       rw [hcomp, Subgroup.map_id]
   have hE : eGenP j (⊤ : Subgroup Q) (T.map (MulAut.conj g).toMonoidHom) Ω =
       (eGenP j (⊤ : Subgroup Q) T Ω).map (MulAut.conj g).toMonoidHom := by
-    have h1 := eGenP_map_mulEquiv (MulAut.conj g) j (⊤ : Subgroup Q) T Ω
+    have h1 := WeakClosure81.gf2_EF_eGenP_map_image (MulAut.conj g) j (⊤ : Subgroup Q) T Ω
     rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective, hΩmap] at h1
   have hprod := h Ω hΩ hne hbot
   have himg := congrArg (fun s : Set Q => (MulAut.conj g).toMonoidHom '' s) hprod

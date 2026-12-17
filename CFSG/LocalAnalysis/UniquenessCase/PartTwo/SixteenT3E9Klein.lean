@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3E9GL
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FifteenEight
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,11 +46,6 @@ private def s16t_klein_conjHom {H : Type} [Group H] {A B : Subgroup H}
 private theorem s16t_klein_conjHom_apply {H : Type} [Group H] {A B : Subgroup H}
     (hnorm : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A) (b : ↥B) (a : ↥A) :
     s16t_klein_conjHom hnorm b a = s16t_klein_conjAut hnorm b a := rfl
-
-private theorem s16t_klein_congr_apply {G K : Type} [Group G] [Group K] (e : G ≃* K)
-    (f : MulAut G) (x : G) : (MulAut.congr e) f (e x) = e (f x) := by
-  rw [MulAut.congr_apply]
-  simp
 
 private theorem s16t_klein_conjHom_injective {H : Type} [Group H] {A B : Subgroup H}
     (hnorm : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A)
@@ -95,7 +91,7 @@ theorem s16t_klein_of_selfCentralizing {H : Type} [Group H] [Finite H] {A B : Su
   intro a ha
   have hza : ψ z (⟨a, ha⟩ : ↥A) = (⟨a, ha⟩ : ↥A)⁻¹ := by
     apply e.injective
-    rw [map_inv, ← s16t_klein_congr_apply e (ψ z) ⟨a, ha⟩]
+    rw [map_inv, ← congr_apply_mk e (ψ z) ⟨a, ha⟩]
     exact hz (e ⟨a, ha⟩)
   have hcoe := congrArg (fun w : ↥A => (w : H)) hza
   simpa [ψ, s16t_klein_conjHom_apply, s16t_klein_conjAut_coe] using hcoe

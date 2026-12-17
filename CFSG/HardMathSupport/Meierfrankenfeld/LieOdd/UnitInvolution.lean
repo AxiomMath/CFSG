@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitInvPair
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem refl_case_data (h : UnitaryFieldData 3 1 K) (A : GL (HypIndex 2 0) K)
   · intro x
     rw [Matrix.mulVec_mulVec, hAAmat, hl2, Matrix.smul_mulVec, Matrix.one_mulVec]
   · have h1 : h.norm l * h.norm l = 1 := by
-      rw [← norm_mul_eq' h l l, ← pow_two, hl2, hdN]
+      rw [← ClassicalGroups.UnitaryFlag.norm_mul_eq h l l, ← pow_two, hl2, hdN]
     have h2 := mul_self_eq_one_iff.1 h1
     rcases h2 with h3 | h3
     · left; rw [mul_comm]; exact h3
@@ -86,7 +87,7 @@ theorem exists_heis_of_involution_hyp (h : UnitaryFieldData 3 1 K)
   classical
   have : Fact (Nat.Prime 3) := ⟨h.prime⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf α = 2 := orderOf_eq_prime (by rw [pow_two]; exact hα2) hα1
   obtain ⟨hAct, -, -, hinv⟩ := odd_unitary_automorphism_semilinear_representation h hp2

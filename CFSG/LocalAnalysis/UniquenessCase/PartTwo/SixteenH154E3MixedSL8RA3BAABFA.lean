@@ -252,7 +252,7 @@ theorem s16h_sl28_kbar_two_abelian_exp_seven
   let K : Subgroup (MulAut Vt) := s16h_sl28_kbar_two D V L x hV
   have hcardA : Nat.card ↥(autSub (Subgroup.centralizer (A : Set (MulAut Vt))) W) ∣ 7 :=
     s16h_sl28_centralizer_aut_card_dvd_seven (W := Vt) (L := A)
-      (s15_Infra_vtil_sq_eq_one ⊥ V hV) hrow
+      (s15_LP_vtil_sq_eq_one ⊥ V hV) hrow
   have hcardB : Nat.card ↥(autSub (Subgroup.centralizer (B : Set (MulAut Vt))) Wx) ∣ 7 :=
     s16h_sl28_centralizer_aut_card_dvd_seven_conj D S h hrow hxM
   have hsup : W ⊔ Wx = ⊤ :=
@@ -305,7 +305,7 @@ theorem s16h_sl28_tau_conj_kbar_two
     · exact hc
   have hmapτB : (barSub ⊥ V h.hyp151.isElemAbelian (conjSubgroup L x)).map
       (MulAut.conj τ).toMonoidHom = lBar ⊥ V h.hyp151.isElemAbelian L := by
-    have h := CFSG.Walter.map_conj_map_conj_inv τ (lBar ⊥ V h.hyp151.isElemAbelian L)
+    have h := wj_map_conj_map_conj_inv τ (lBar ⊥ V h.hyp151.isElemAbelian L)
     rw [hmapτ] at h
     rwa [hτinv] at h
   intro a ha
@@ -357,7 +357,7 @@ theorem s16h_sl28_tau_swaps_wTil
     · exact hc
   have hmapτB : (barSub ⊥ V h.hyp151.isElemAbelian (conjSubgroup L x)).map
       (MulAut.conj τ).toMonoidHom = lBar ⊥ V h.hyp151.isElemAbelian L := by
-    have h := CFSG.Walter.map_conj_map_conj_inv τ (lBar ⊥ V h.hyp151.isElemAbelian L)
+    have h := wj_map_conj_map_conj_inv τ (lBar ⊥ V h.hyp151.isElemAbelian L)
     rw [hmapτ] at h
     rwa [hτinv] at h
   simp only [wTil]

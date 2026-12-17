@@ -92,12 +92,12 @@ theorem a2l_g23_explicit {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prim
       LiteratureLocal.small_Ree_G2_fixed_points_and_Ree3_PGammaL2_8 0 K hK'
     obtain ⟨-, -, -, -, hstated, -⟩ := h0 rfl
     have hL0 : LieModel (commutator Γ) .PSL 2 2 3 := Or.inl ⟨by decide, hstated⟩
-    exact LieType.CurtisTits.lieModel_of_mulEquiv (E.trans eJ.symm).symm hL0
+    exact LieModel.of_mulEquiv (E.trans eJ.symm).symm hL0
 
 theorem a2lG23Comp_holds : a2lG23Comp := by
   intro S _ hS α hα L hL
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LieType.Chevalley.nonempty_mulEquiv_adjointGroup .G2
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hS).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hS).2 :
       UntwistedChevalleyModel S .G2 (3 ^ 1))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα

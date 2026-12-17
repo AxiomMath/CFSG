@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Point.Norm
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

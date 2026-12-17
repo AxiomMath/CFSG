@@ -37,24 +37,6 @@ theorem not_dvd_thirtySix {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 36
   · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h3)
     omega
 
-theorem card_generic_exceptional (t : StatedLieTag) (n p f : ℕ)
-    (h1 : (Blueprint.Multiplier.genericOrders t n p f).1 ≠ 0)
-    (h2 : (Blueprint.Multiplier.genericOrders t n p f).2 ≠ 0)
-    (h3 : (Blueprint.Multiplier.exceptionalOrders t n p f).1 ≠ 0)
-    (h4 : (Blueprint.Multiplier.exceptionalOrders t n p f).2 ≠ 0) :
-    Nat.card (Blueprint.Multiplier.generic t n p f × Blueprint.Multiplier.exceptional t n p f) =
-      ((Blueprint.Multiplier.genericOrders t n p f).1 *
-        (Blueprint.Multiplier.genericOrders t n p f).2) *
-      ((Blueprint.Multiplier.exceptionalOrders t n p f).1 *
-        (Blueprint.Multiplier.exceptionalOrders t n p f).2) := by
-  have : NeZero (Blueprint.Multiplier.genericOrders t n p f).1 := ⟨h1⟩
-  have : NeZero (Blueprint.Multiplier.genericOrders t n p f).2 := ⟨h2⟩
-  have : NeZero (Blueprint.Multiplier.exceptionalOrders t n p f).1 := ⟨h3⟩
-  have : NeZero (Blueprint.Multiplier.exceptionalOrders t n p f).2 := ⟨h4⟩
-  unfold Blueprint.Multiplier.generic Blueprint.Multiplier.exceptional
-  rw [Nat.card_prod, Nat.card_prod, Nat.card_prod]
-  simp only [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-
 theorem card_multiplier_psl_four_dvd {r f : ℕ} (hr : r ≠ 2) :
     Nat.card (Blueprint.Multiplier.generic .PSL 4 r f ×
       Blueprint.Multiplier.exceptional .PSL 4 r f) ∣ 36 := by
@@ -63,7 +45,7 @@ theorem card_multiplier_psl_four_dvd {r f : ℕ} (hr : r ≠ 2) :
     unfold Blueprint.Multiplier.exceptionalOrders
     split <;> simp_all
   have hg0 : Nat.gcd 4 (r ^ f - 1) ≠ 0 := (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
-  rw [card_generic_exceptional _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
+  rw [HardMathSupport.Solomon.Coordinator.lbi_card_gen_exc _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
     (by rw [hexc]; norm_num) (by rw [hexc]; norm_num), hgen, hexc]
   simp only [mul_one]
   exact (Nat.gcd_dvd_left 4 _).trans (by norm_num)
@@ -79,11 +61,11 @@ theorem card_multiplier_psu_four_dvd {r f : ℕ} (hr : r ≠ 2) :
   have hg0 : Nat.gcd 4 (r ^ f + 1) ≠ 0 := (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
   have hg4 : Nat.gcd 4 (r ^ f + 1) ∣ 4 := Nat.gcd_dvd_left 4 _
   rcases hexc with hexc | hexc
-  · rw [card_generic_exceptional _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
+  · rw [HardMathSupport.Solomon.Coordinator.lbi_card_gen_exc _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
       (by rw [hexc]; norm_num) (by rw [hexc]; norm_num), hgen, hexc]
     simp only [mul_one]
     exact hg4.trans (by norm_num)
-  · rw [card_generic_exceptional _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
+  · rw [HardMathSupport.Solomon.Coordinator.lbi_card_gen_exc _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
       (by rw [hexc]; norm_num) (by rw [hexc]; norm_num), hgen, hexc]
     simp only [mul_one]
     exact (Nat.mul_dvd_mul hg4 (dvd_refl 9)).trans (by norm_num)
@@ -96,7 +78,7 @@ theorem card_multiplier_psp_two_dvd {r f : ℕ} (hr : r ≠ 2) :
     unfold Blueprint.Multiplier.exceptionalOrders
     split <;> simp_all
   have hg0 : Nat.gcd 2 (r ^ f - 1) ≠ 0 := (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
-  rw [card_generic_exceptional _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
+  rw [HardMathSupport.Solomon.Coordinator.lbi_card_gen_exc _ _ _ _ (by rw [hgen]; exact hg0) (by rw [hgen]; norm_num)
     (by rw [hexc]; norm_num) (by rw [hexc]; norm_num), hgen, hexc]
   simp only [mul_one]
   exact (Nat.gcd_dvd_left 2 _).trans (by norm_num)
@@ -110,10 +92,10 @@ theorem card_multiplier_g2_dvd {r f : ℕ} (hr : r ≠ 2) :
     unfold Blueprint.Multiplier.exceptionalOrders
     split <;> simp_all
   rcases hexc with hexc | hexc
-  · rw [card_generic_exceptional _ _ _ _ (by rw [hgen]; norm_num) (by rw [hgen]; norm_num)
+  · rw [HardMathSupport.Solomon.Coordinator.lbi_card_gen_exc _ _ _ _ (by rw [hgen]; norm_num) (by rw [hgen]; norm_num)
       (by rw [hexc]; norm_num) (by rw [hexc]; norm_num), hgen, hexc]
     norm_num
-  · rw [card_generic_exceptional _ _ _ _ (by rw [hgen]; norm_num) (by rw [hgen]; norm_num)
+  · rw [HardMathSupport.Solomon.Coordinator.lbi_card_gen_exc _ _ _ _ (by rw [hgen]; norm_num) (by rw [hgen]; norm_num)
       (by rw [hexc]; norm_num) (by rw [hexc]; norm_num), hgen, hexc]
     norm_num
 

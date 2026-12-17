@@ -70,15 +70,12 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183Asch66
 public import CFSG.LocalAnalysis.WeakClosure81.W183Cited
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASBasic
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -89,7 +86,6 @@ public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
@@ -126,9 +122,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSyl
 public import CFSG.Timmesfeld.Bridge.Connectivity
 public import CFSG.Timmesfeld.Bridge.RootSetsSolv
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.Reduced
+import CFSG.Shared.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -143,8 +139,7 @@ open CFSG.QuasithinUnique.Setup.X7a
 open CFSG.Assembly.LowTwoRank
 open CFSG.Open
 open scoped MatrixGroups
-open CFSG.RankThree.PartTwo.Sec4.Census
-  (nonempty_mulEquiv_of_odd_splitting card_scalars_dvd_three)
+open CFSG.RankThree.PartTwo.Sec4.Census (nonempty_mulEquiv_of_odd_splitting)
 
 local notation "Kc" => AlgebraicClosure (ZMod 2)
 
@@ -181,7 +176,7 @@ private theorem w183finTrace_eq_of_equiv {G V W : Type*} [Group G] [AddCommGroup
     LinearMap.trace Kc W (τ g) = LinearMap.trace Kc V (σ g) := by
   have h : τ g = φ.toLinearEquiv.conj (σ g) := by
     ext w
-    simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply]
     have := Representation.IntertwiningMap.isIntertwining _ _ φ.toIntertwiningMap g
       (φ.toLinearEquiv.symm w)
@@ -196,12 +191,6 @@ private noncomputable instance w183finAlgGF4 : Algebra (GaloisField 2 2) Kc :=
 
 private noncomputable instance w183finGf4Fintype : Fintype (GaloisField 2 2) :=
   Fintype.ofFinite _
-
-private theorem w183finGf4_pow_four (u : GaloisField 2 2) : u ^ 4 = u := by
-  have h := FiniteField.pow_card u
-  have hc : Fintype.card (GaloisField 2 2) = 4 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 2 (by norm_num)]; norm_num
-  rwa [hc] at h
 
 private theorem w183finTrace_tensorRepS_mem {F : Type} [Field F] [CharP F 2] [Finite F]
     (k : Type*) [Field k] [Algebra F k] (A : Finset ℕ) (g : antiSp F) :
@@ -235,7 +224,7 @@ theorem w183finAbsIrrOverF4_sp44 {M : Type} [Group M] (hM : IsSp4 M 2) : AbsIrrO
       (repOf ρ') hσ
     have h1 : Matrix.trace (ρ g : Matrix (Fin n) (Fin n) Kc) =
         LinearMap.trace Kc _ (repOf ρ' (e.symm g)) := by
-      rw [repOf_eq, Matrix.trace_toLin'_eq]
+      rw [repOf_eq, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
       simp [ρ']
     have h2 : LinearMap.trace Kc _
         (matRep (tensorRepS (F := GaloisField 2 2) Kc A) (e.symm g)) =
@@ -244,10 +233,10 @@ theorem w183finAbsIrrOverF4_sp44 {M : Type} [Group M] (hM : IsSp4 M 2) : AbsIrrO
           Matrix.toLin' (tensorRepS (F := GaloisField 2 2) Kc A (e.symm g)) := by
         ext w
         simp [matRep_apply]
-      rw [this, Matrix.trace_toLin'_eq]
+      rw [this, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     rw [h1, w183finTrace_eq_of_equiv ψ (e.symm g), h2]
     obtain ⟨u, hu⟩ := w183finTrace_tensorRepS_mem (F := GaloisField 2 2) Kc A (e.symm g)
-    rw [← hu, ← map_pow, w183finGf4_pow_four]
+    rw [← hu, ← map_pow, RankThree.PartTwo.Sec4.RonanK429F.pow_four_gf4]
 
 section L3
 
@@ -352,7 +341,7 @@ private theorem w183finAbsIrrOverF4_of_sl3 {X : Type} [Group X] [Finite X] (K : 
       squareFiltrationExhaustion 2 K (by norm_num) hKcard Kc (Fin n → Kc) (repOf ρ') hσ
     have h1 : Matrix.trace (ρ (π s) : Matrix (Fin n) (Fin n) Kc) =
         LinearMap.trace Kc _ (repOf ρ' s) := by
-      rw [repOf_eq, Matrix.trace_toLin'_eq]
+      rw [repOf_eq, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
       simp [ρ']
     have h2 : LinearMap.trace Kc _ (matRep (tensorRep (F := K) Kc a b) s) =
         Matrix.trace (tensorRep (F := K) Kc a b s) := by
@@ -360,7 +349,7 @@ private theorem w183finAbsIrrOverF4_of_sl3 {X : Type} [Group X] [Finite X] (K : 
           Matrix.toLin' (tensorRep (F := K) Kc a b s) := by
         ext w
         simp [matRep_apply]
-      rw [this, Matrix.trace_toLin'_eq]
+      rw [this, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     rw [h1, ← w183finTrace_eq_of_equiv ψ s, h2]
     obtain ⟨u, hu⟩ := w183finTrace_tensorRep_mem (F := K) Kc a b s
     rw [← hu, ← map_pow, w183finFinite_pow_four K hKcard u]
@@ -419,7 +408,7 @@ theorem w183finAbsIrrOverF4_cover_L3
         (by norm_num) hπ hC hoddπ
     exact ⟨s, hs⟩
   obtain ⟨φ⟩ := nonempty_mulEquiv_of_odd_splitting hodd hZne e
-    (card_scalars_dvd_three (Or.inl ⟨hK, rfl⟩)) hsplit
+    (RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (Or.inl ⟨hK, rfl⟩)) hsplit
   exact w183finAbsIrrOverF4_of_sl3 K hKcard
     ((specialLinearGroupEquivStatedSL 3 K).trans φ.symm).toMonoidHom
     ((specialLinearGroupEquivStatedSL 3 K).trans φ.symm).surjective

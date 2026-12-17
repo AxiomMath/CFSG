@@ -26,15 +26,15 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremC
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -118,7 +118,7 @@ theorem triD4Rank_holds : TriD4Rank := by
         obtain ⟨a, b, hab⟩ := hna
         have ha : a ∈ Subgroup.center (GGTriD4R lab.n K) := by rw [h1]; trivial
         exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
-    have hinj := conj_injective_of_center_eq_bot hZR
+    have hinj := conj_inj_of_center_bot hZR
     have hSinn : (ggBeta J θ hBN).range ≤ (MulAut.conj : GGTriD4R lab.n K →* MulAut (GGTriD4R lab.n K)).range := by
       rintro _ ⟨b, rfl⟩
       obtain ⟨a, haJ, hact⟩ := hin b b.2
@@ -129,7 +129,7 @@ theorem triD4Rank_holds : TriD4Rank := by
       | H j =>
         rw [ggBeta_eq, ggLAut_apply, MulAut.conj_apply]
         have h1 : (J.normalizerMonoidHom ⟨b, hBN b.2⟩ j : ↥J) = ⟨a, haJ⟩ * j * ⟨a, haJ⟩⁻¹ :=
-          Subtype.ext (by rw [normalizerMonoidHom_coe]; exact hact j j.2)
+          Subtype.ext (by rw [nmh_coe]; exact hact j j.2)
         rw [h1, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, map_mul, map_mul, map_inv]
     set E : Subgroup (GGTriD4R lab.n K) :=
       (ggBeta J θ hBN).range.comap (MulAut.conj : GGTriD4R lab.n K →* MulAut (GGTriD4R lab.n K)) with hE

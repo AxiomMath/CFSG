@@ -21,9 +21,9 @@ theorem spanOf_map_isP {T : GL} {t : Nat} (hT : IsP T t) (D0 : List Nat) :
   simp only [List.mem_map, Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨_, ⟨v, hv, rfl⟩, rfl⟩
-    exact ⟨vecOf v, ⟨v, hv, rfl⟩, by rw [LinearEquiv.coe_coe, hT.apply_code]⟩
+    exact ⟨vecOf v, ⟨v, hv, rfl⟩, by rw [LinearEquiv.coe_toLinearMap, hT.apply_code]⟩
   · rintro ⟨_, ⟨v, hv, rfl⟩, rfl⟩
-    exact ⟨ap12 t v, ⟨v, hv, rfl⟩, by rw [LinearEquiv.coe_coe, hT.apply_code]⟩
+    exact ⟨ap12 t v, ⟨v, hv, rfl⟩, by rw [LinearEquiv.coe_toLinearMap, hT.apply_code]⟩
 
 theorem into_spec {A : Nat} {ds vs : List Nat} (hvs : ∀ v ∈ vs, v < 4096)
     (h : intoOK A ds (spanList vs) = true) : ∀ y ∈ spanOf ds, linP A y ∈ spanOf vs := by

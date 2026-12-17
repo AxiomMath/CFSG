@@ -230,20 +230,6 @@ theorem ggTWLow_weyl_E6
   have hcard : 51840 ≤ Nat.card ↥A := hcardS_eq.trans hcardS_le
   exact ggWeylReflectionGroup_of_E6_system (p := 3) φ hrelφ hrefl hφclosure hcard
 
-private theorem l05nD9_card_weyl_E8 :
-    Nat.card CoxeterMatrix.E₈.Group = 696729600 := by
-  have hmat : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E8) =
-        CoxeterMatrix.E₈ :=
-    coxeterMatrix_eq_of_ggIntCartan
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E8)
-      (by
-        rw [show CFSG.Blueprint.Chevalley.Tag.cartan CFSG.Blueprint.Chevalley.Tag.E8 =
-            CartanMatrix.E 8 from CFSG.LieType.Chevalley.cartanE_eq 8]
-        exact ggIntCartan_E₈)
-  rw [← hmat]
-  exact NoOffExc.card_weyl_E8
-
 theorem ggTWLow_weyl_E8
     {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] (ι : Additive ↥Bs ≃+ V) {A : Subgroup (MulAut ↥Bs)}
@@ -290,7 +276,7 @@ theorem ggTWLow_weyl_E8
       exact hP i j
     rw [hmap, ← RingHom.map_det, hdet8]
     norm_num
-  have hind : LinearIndependent (ZMod 3) x := linearIndependent_of_det_ne_zero x β hdet
+  have hind : LinearIndependent (ZMod 3) x := alg_linearIndependent_of_det_ne_zero x β hdet
   have hM8 : GGIsWeylMatrixFixed CoxeterMatrix.E₈ :=
     Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩)))
   have hlinLift : CoxeterMatrix.E₈.IsLiftable (fun i => Module.reflection (hβx i)) :=
@@ -310,7 +296,7 @@ theorem ggTWLow_weyl_E8
       funext fun i => CoxeterMatrix.E₈.toCoxeterSystem.lift_apply_simple hlinLift i]
   have hcardE : 696729600 ≤
       Nat.card ↥(Subgroup.closure (Set.range (fun i => Module.reflection (hβx i)))) := by
-    rw [← l05nD9_card_weyl_E8]
+    rw [← OrthF3.ct_od2_card_coxeterE8]
     let G' : CoxeterMatrix.E₈.Group →
         ↥(Subgroup.closure (Set.range (fun i => Module.reflection (hβx i)))) := fun w =>
       ⟨F w, by rw [← hFrange]; exact MonoidHom.mem_range.mpr ⟨w, rfl⟩⟩

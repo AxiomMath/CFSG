@@ -23,7 +23,7 @@ theorem U_le_perfectCore_rad (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) (j : Fin 2
   intro u hu
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
-  exact ((mem_centerOf_iff.mp (rootU_le_center j hz)).2 u hu).symm
+  exact ((A1c.mem_centerOf_iff.mp (rootU_le_center j hz)).2 u hu).symm
 
 end Perf
 
@@ -99,7 +99,7 @@ theorem extFacts_sp {G : Type} [Group G] {M₁ M₂ : Subgroup G} {Y : Type} [Gr
       (Subgroup.equivMapOfInjective (E.N1 ⊓ E.N2) θ.toMonoidHom θ.injective).injective
   · intro φ hφ
     have hmap : pCoreOf 2 Nsub = (pCoreOf 2 (E.N1 ⊓ E.N2)).map θ.toMonoidHom :=
-      pCoreOf_map_of_injective θ.toMonoidHom θ.injective _
+      ASVolI.burnsideB46_pCoreOf_map θ.toMonoidHom θ.injective _
     have hθφ : θ φ ∈ pCoreOf 2 Nsub := by
       rw [hmap]
       exact ⟨φ, hφ, rfl⟩

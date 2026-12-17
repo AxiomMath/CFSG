@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalDescent
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ omit [Finite G] in
 theorem leviJ₀_map_le_centralizer_J₀ (d : TrialityD4Data L q) :
     d.leviJ₀.map L.subtype ≤ centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) := by
   rintro _ ⟨k, hk, rfl⟩
-  exact coe_mem_centralizer_of_mem (d.leviJ₀_le_centralizer_J₀ hk)
+  exact coe_mem_centralizer_map (d.leviJ₀_le_centralizer_J₀ hk)
 
 omit [Finite G] in
 noncomputable def leviJ₀MapEquiv (d : TrialityD4Data L q) :
@@ -175,7 +176,7 @@ theorem not_normal_leviJ₀_bar (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
   obtain ⟨T, hT⟩ := htp.exists_le_sylow
   have htT : (⟨t, htH⟩ : H) ∈ (T : Subgroup H) := hT (mem_zpowers _)
   have hO : Odd (Nat.card (CFSG.oddCore H)) :=
-    CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore H
+    ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
   have hTO : ∀ y ∈ (T : Subgroup H), y ∈ CFSG.oddCore H → y = 1 := by
     intro y hyT hyO
     obtain ⟨k, hk⟩ := T.isPGroup ⟨y, hyT⟩

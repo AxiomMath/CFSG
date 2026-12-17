@@ -20,30 +20,6 @@ private theorem exists_even_moved :
       ∃ y : Fin 5 → ZMod 2, ∑ i, y i = 0 ∧ ∃ i, y (σ⁻¹ i) ≠ y i := by
   decide +kernel
 
-private theorem ker_five :
-    Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = (⊥ : Subgroup (G6.PermMod 5)) := by
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz1
-  have hsq : G6.allOnes 5 * G6.allOnes 5 = 1 := by decide +kernel
-  have hnot : G6.allOnes 5 ∉ G6.coreMod 5 := by
-    rw [G6.mem_coreMod]
-    decide +kernel
-  have hord : orderOf (G6.allOnes 5) = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact hsq) (by decide +kernel)
-  have hmod := zpow_mod_orderOf (G6.allOnes 5) k
-  rw [hord] at hmod
-  simp only [Nat.cast_ofNat] at hmod
-  rw [← hmod]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero]
-  · exfalso
-    apply hnot
-    rw [← hmod, h, zpow_one] at hz2
-    exact hz2
-
 private theorem false_of_data {W : Type} [CommGroup W] (hW : ∀ v : W, v ^ 2 = 1)
     {Γ J : Subgroup (MulAut W)} {w : W} (hJΓ : J ≤ Γ) (hw : w ∉ fixV J)
     (h3 : ¬ 3 ∣ Nat.card ↥(stabAt Γ w)) (π : Equiv.Perm (Fin 5) →* ↥J)
@@ -98,7 +74,7 @@ private theorem false_of_data {W : Type} [CommGroup W] (hW : ∀ v : W, v ^ 2 = 
       rfl
     rw [h7, hu'] at h6
     have h8 := QuotientGroup.eq.1 h6
-    rw [Subgroup.mem_subgroupOf, ker_five, Subgroup.mem_bot] at h8
+    rw [Subgroup.mem_subgroupOf, H13.zpowers_allOnes_inf_coreMod_five627, Subgroup.mem_bot] at h8
     have h9 : (ym : G6.PermMod 5) = G6.permAct 5 σ (ym : G6.PermMod 5) := inv_mul_eq_one.1 h8
     exact hi (congrArg (fun m : G6.PermMod 5 => Multiplicative.toAdd m i) h9).symm
   exact false_of_lift hW hJΓ h3 (π σ).2 hg1 hg3 h4

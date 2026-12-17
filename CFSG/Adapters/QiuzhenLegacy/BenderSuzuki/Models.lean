@@ -32,3 +32,16 @@ inductive IsBenderGroup (G : Type u) [Group G] : Prop
   | isPSU3 (n : ℕ) (_ : 2 ≤ n) (e : G ≃* PSU3Model n)
 
 end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.CGT.Timmesfeld75
+
+public theorem isBenderGroup_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
+    (h : CFSG.BenderSuzuki.IsBenderGroup B) : CFSG.BenderSuzuki.IsBenderGroup A := by
+  rcases h with ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩
+  · exact CFSG.BenderSuzuki.IsBenderGroup.isPSL2 n hn (e.trans e')
+  · exact CFSG.BenderSuzuki.IsBenderGroup.isSuzuki n hn (e.trans e')
+  · exact CFSG.BenderSuzuki.IsBenderGroup.isPSU3 n hn (e.trans e')
+
+end CFSG.CGT.Timmesfeld75

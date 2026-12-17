@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.A2
 public import CFSG.Quasithin.Background.RonanF615QTK
 public import CFSG.Quasithin.Background.RonanF617
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -62,13 +64,6 @@ private theorem odd_card_oddCoreIn_top {D : Type} [Group D] [Finite D] :
   rw [CFSG.QuasithinUnique.oddCoreIn, Nat.card_congr ((CFSG.Open.fusionOddCore
     ↥(⊤ : Subgroup D)).equivMapOfInjective (⊤ : Subgroup D).subtype
     (⊤ : Subgroup D).subtype_injective).toEquiv.symm]
-  exact CFSG.ComponentClassification.OddCore.odd_card_sSup _ (Set.toFinite _)
-    (fun _ hmem => hmem.1) (fun _ hmem => hmem.2)
-
-private theorem odd_card_oddCoreIn_of {D : Type} [Group D] [Finite D] (X : Subgroup D) :
-    Odd (Nat.card ↥(CFSG.QuasithinUnique.oddCoreIn X)) := by
-  rw [CFSG.QuasithinUnique.oddCoreIn, Nat.card_congr ((CFSG.Open.fusionOddCore
-    ↥X).equivMapOfInjective X.subtype X.subtype_injective).toEquiv.symm]
   exact CFSG.ComponentClassification.OddCore.odd_card_sSup _ (Set.toFinite _)
     (fun _ hmem => hmem.1) (fun _ hmem => hmem.2)
 
@@ -293,7 +288,7 @@ theorem as_F_6_13 : F_6_13 := by
     ⟨⟨hEl, k, hk3, hk⟩, fun hle => h2 (le_sup_right.trans hle), h3⟩, ?_⟩
   intro hodd
   have hO : Odd (Nat.card ↥X) := by
-    have := odd_card_oddCoreIn_of X
+    have := C2Nine.odd_card_oddCoreIn X
     rw [hodd] at this
     exact this
   exact CFSG.Quasithin.F6.commutator_eq_bot_of_odd hL₁ hO
@@ -324,32 +319,6 @@ theorem as_F_6_14 : F_6_14 := by
       (IsQTKModOThreePrime D →
         ∀ K : Subgroup D, CFSG.IsComponent K → CFSG.ASVolI.ChA.TheoremBList (↥K ⧸ Subgroup.center ↥K))
 
-open scoped commutatorElement in
-private theorem f615_isQuasisimple_of_simple {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hn : ∃ a b : S, a * b ≠ b * a) : CFSG.IsQuasisimple S := by
-  have hc : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  let e : S ⧸ Subgroup.center S ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup, ?_⟩
-  · refine Group.isPerfect_def.mpr ?_
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hn
-    refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-    have := congrArg e h
-    simpa using this
-
 private theorem f615_map_bot_or_top {X S : Type} [Group X] [Group S] {A C : Subgroup X}
     (h : CFSG.Open.IsSubnormal A C) (hS : IsSimpleGroup S) (ρ : C →* S)
     (hρ : Function.Surjective ρ) :
@@ -372,12 +341,6 @@ private theorem f615_map_bot_or_top {X S : Type} [Group X] [Group S] {A C : Subg
         simp only [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hx hy ⊢
         simpa using hn _ _ hx hy
       exact hS.eq_bot_or_eq_top_of_normal _
-
-private theorem f615_isComponent_subgroupOf {E : Type} [Group E] {H L : Subgroup E}
-    (h : CFSG.Open.IsComponentOf L H) : CFSG.IsComponent (L.subgroupOf H) := by
-  rw [CFSG.isComponent_iff_open]
-  exact ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib h.2.1.subgroupOf,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
 
 private theorem f615_center_statedSU {p f : ℕ} {K : Type} [Field K] [Finite K] (hp : p.Prime)
     (hK : Nat.card K = (p ^ f) ^ 2) (h3 : 3 ∣ p ^ f + 1) :
@@ -404,39 +367,6 @@ private theorem f615_evenRank_le_two {S : Type} [Group S] [Finite S]
     rintro _ ⟨T, -, rfl⟩
     exact CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt T
   exact (le_csSup hbdd hmem).trans (h p hp hp2)
-
-private theorem f615_sqtk_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Milestones.SQTKSimpleList B) : CFSG.Milestones.SQTKSimpleList A := by
-  unfold CFSG.Milestones.SQTKSimpleList at h ⊢
-  rcases h with ⟨n, h1, h2, ⟨e'⟩⟩ | ⟨p, hp, hp2, h'⟩ | h' | ⟨n, hn, hm⟩ | ⟨s, hs, ⟨e'⟩⟩
-  · exact Or.inl ⟨n, h1, h2, ⟨e.trans e'⟩⟩
-  · refine Or.inr (Or.inl ⟨p, hp, hp2, ?_⟩)
-    rcases h' with ⟨f, hf, hm⟩ | hm | hm
-    · exact Or.inl ⟨f, hf, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩
-    · exact Or.inr (Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm))
-    · exact Or.inr (Or.inr (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm))
-  · rcases h' with h' | h'
-    · obtain ⟨f, hf⟩ := h'
-      refine Or.inr (Or.inr (Or.inl (Or.inl ⟨f, ?_⟩)))
-      rcases hf with ⟨h1, hm⟩ | ⟨h1, hm⟩ | ⟨h1, hm⟩ | ⟨h1, hm⟩ | ⟨h1, hm⟩ | ⟨h1, hm⟩ |
-        ⟨h1, h2, hm⟩ | ⟨h1, h2, hm⟩
-      · exact Or.inl ⟨h1, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩
-      · exact Or.inr (Or.inl ⟨h1, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩)
-      · exact Or.inr (Or.inr (Or.inl ⟨h1, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩))
-      · exact Or.inr (Or.inr (Or.inr (Or.inl
-          ⟨h1, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩)))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          ⟨h1, CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv e hm⟩))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          ⟨h1, CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv e hm⟩)))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          ⟨h1, h2, CFSG.SectionRank.reeTitsModel_of_mulEquiv e hm⟩))))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-          ⟨h1, h2, CFSG.SectionRank.suzukiModel_of_mulEquiv e hm⟩))))))
-    · exact Or.inr (Or.inr (Or.inl (Or.inr (CFSG.SectionRank.reeTitsModel_of_mulEquiv e h'))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨n, hn, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨s, hs, ⟨e.trans e'⟩⟩)))
 
 private noncomputable def f615Hom {E D : Type} [Group E] [Group D] (φ : E →* D) (K : Subgroup D) :
     ↥(K.comap φ) →* ↥K ⧸ Subgroup.center ↥K :=
@@ -480,8 +410,8 @@ private theorem f615_commute_of_ne {E : Type} [Group E] [Finite E] {H H₁ H₂ 
     apply hne
     have h' := Subgroup.subgroupOf_inj.mp h
     rwa [inf_eq_left.mpr h₁.1, inf_eq_left.mpr h₂.1] at h'
-  rcases CFSG.LocalCores.distinct_components_commute (f615_isComponent_subgroupOf h₁)
-    (f615_isComponent_subgroupOf h₂) with h | h
+  rcases CFSG.LocalCores.distinct_components_commute (burnsideA134_isComponent_subgroupOf h₁)
+    (burnsideA134_isComponent_subgroupOf h₂) with h | h
   · exact absurd h hne'
   · have ha' : (⟨a, h₁.1 ha⟩ : ↥H) ∈ H₁.subgroupOf H := Subgroup.mem_subgroupOf.mpr ha
     have hb' : (⟨b, h₂.1 hb⟩ : ↥H) ∈ H₂.subgroupOf H := Subgroup.mem_subgroupOf.mpr hb
@@ -490,18 +420,6 @@ private theorem f615_commute_of_ne {E : Type} [Group E] [Finite E] {H H₁ H₂ 
     have hcomm : Commute (⟨a, h₁.1 ha⟩ : ↥H) ⟨b, h₂.1 hb⟩ :=
       commutatorElement_eq_one_iff_commute.mp hc
     exact hcomm.map H.subtype
-
-private theorem f615_three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  omega
 
 section F615Full
 
@@ -521,7 +439,7 @@ private theorem f615_sqtk_component
     simpa using this
   have hSQ := CFSG.Milestones.cl_lit_sqtk_simple_list_section E hE (K.comap φ)
     (f615Hom φ K).ker hnonab
-  exact f615_sqtk_of_mulEquiv hiso.symm hSQ
+  exact F6.sqtkSimpleList_of_mulEquiv hiso.symm hSQ
 
 private theorem f615_theoremB
     {D E : Type} [Group D] [Finite D] [Group E] [Finite E]
@@ -534,7 +452,7 @@ private theorem f615_theoremB
   have hgfl : CFSG.Open.genFittingLayer (↥K ⧸ Subgroup.center ↥K) = ⊤ := by
     have hQ : CFSG.IsQuasisimple ↥(⊤ : Subgroup (↥K ⧸ Subgroup.center ↥K)) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm
-        (f615_isQuasisimple_of_simple hKs hKn)
+        (OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hKs hKn)
     have hIC : CFSG.Open.IsComponentOf (⊤ : Subgroup (↥K ⧸ Subgroup.center ↥K)) ⊤ :=
       (CFSG.isComponent_iff_open _).mp ⟨hQ, Subgroup.IsSubnormal.top⟩
     refine le_antisymm le_top ?_
@@ -569,7 +487,7 @@ private theorem f615_theoremB
       rw [hHH'] at eS
       obtain ⟨K₁, hfld, hfin, hcard, ⟨e₁⟩⟩ := hSU1
       have hcen₁ := f615_center_statedSU (p := 2) (f := n₁) Nat.prime_two hcard
-        (f615_three_dvd_two_pow_add_one hodd1)
+        (three_dvd_two_pow_add_one hodd1)
       let e₂ : ↥H₁ ⧸ Subgroup.center ↥H₁ ≃*
           CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (2 ^ n₁) K₁) :=
         QuotientGroup.congr (Subgroup.center ↥H₁)
@@ -713,7 +631,7 @@ private theorem f6_17_evenRank_le_two
   have hsec : ChA.IsSectionOf (↥K ⧸ Subgroup.center ↥K) E := ⟨H, N, hN, ⟨f⟩⟩
   obtain ⟨hA, -⟩ := as_A_2_1 E hQT hKE _ hsec
     (CFSG.Quasithin.RonanF615.genFittingLayer_eq_top hnab)
-  refine CFSG.Quasithin.RonanF615.evenRank_le_two_of_forall fun q hq hq2 => ?_
+  refine burnsideTA11_evenRank_le_two_of_local fun q hq hq2 => ?_
   have hcq := hA q hq hq2
   unfold ChA.TheoremAConclusion at hcq
   obtain ⟨hcq1, -⟩ := hcq
@@ -748,10 +666,6 @@ end F617Cert
       ((CharTwo (H₁ ⊔ T' ⊔ borelOf H₂ T') ∧ CharTwo (H₂ ⊔ T' ⊔ borelOf H₁ T')) →
         IsWeakBNPair H₁ H₂ ∧ (IsGoldCaseVICat H₁ H₂ ∨ IsGoldCaseVICat H₂ H₁))
 
-private theorem f64_perm3_centralizer :
-    ∀ c t : Equiv.Perm (Fin 3), t * t = 1 → t ≠ 1 → c * t = t * c → c = 1 ∨ c = t := by
-  decide
-
 private theorem f64_normalizer_le {E : Type} [Group E] [Finite E] {A B : Subgroup E}
     (h : CFSG.Quasithin.IsGoldschmidtTriple A B) {x : E} (hxB : x ∈ B)
     (hxN : x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup E) : Set E)) : x ∈ A ⊓ B := by
@@ -767,7 +681,7 @@ private theorem f64_normalizer_le {E : Type} [Group E] [Finite E] {A B : Subgrou
     have h1 : e (QuotientGroup.mk' (CFSG.pCore 2 B) y) = 1 := hy
     have h2 : QuotientGroup.mk' (CFSG.pCore 2 B) y = 1 := e.injective (h1.trans (map_one e).symm)
     have h3 : y ∈ CFSG.pCore 2 B := (QuotientGroup.eq_one_iff y).mp h2
-    have h4 : (y : E) ∈ pCoreOf 2 B := (CFSG.Quasithin.F1.mem_pCore_iff_coe y).mp h3
+    have h4 : (y : E) ∈ pCoreOf 2 B := (A38c8.mem_pCore_iff_coe' y).mp h3
     have h5 : (y : E) ∈ A ⊓ B := CFSG.Quasithin.F6.pCoreOf_le_inf_right h h4
     exact Subgroup.mem_subgroupOf.mpr h5
   have hTBidx : TB.index = 3 := h.relIndex_inf_right
@@ -828,7 +742,7 @@ private theorem f64_normalizer_le {E : Type} [Group E] [Finite E] {A B : Subgrou
     · exact h'
   have hcomm : π y * t = t * π y := mul_inv_eq_iff_eq_mul.mp hconj
   have hPy : π y ∈ P := by
-    rcases f64_perm3_centralizer (π y) t htt ht1 hcomm with h' | h'
+    rcases perm_three_eq_of_comm_inv (π y) t htt ht1 hcomm with h' | h'
     · rw [h']; exact P.one_mem
     · rw [h']; exact htP
   obtain ⟨s, hsTB, hs⟩ := Subgroup.mem_map.mp hPy

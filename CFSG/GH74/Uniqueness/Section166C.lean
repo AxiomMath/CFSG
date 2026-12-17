@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.Section166A
 public import CFSG.GH74.Uniqueness.Section12BenderDict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,18 +15,12 @@ open Subgroup
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
-theorem isPGroup_zpowers_of_mul_self {G : Type*} [Group G] {a : G} (ha : a * a = 1) :
-    IsPGroup 2 (zpowers a) := by
-  have hdvd : orderOf a ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq, ha])
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 theorem exists_conj_mem_of_isSylowOf {T K : Subgroup X} (hT : ABGLocalTools.IsSylowOf 2 T K)
     {y : X} (hyK : y ∈ K) (hy : y * y = 1) : ∃ k ∈ K, k * y * k⁻¹ ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T', rfl⟩ := hT
   have hp : IsPGroup 2 (zpowers (⟨y, hyK⟩ : ↥K)) :=
-    isPGroup_zpowers_of_mul_self (Subtype.ext hy)
+    isPGroup_two_zpowers_of_mul_self (Subtype.ext hy)
   obtain ⟨R, hR⟩ := hp.exists_le_sylow
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq ↥K R T'
   refine ⟨k, k.2, ?_⟩
@@ -69,13 +67,6 @@ theorem eq_of_comm_of_pRank {A : Subgroup X} (hA : Open.pRank 2 A = 1) :
   have := two_le_pRank_of_commuting ha2 hb2 ha hb hne hab
   omega
 
-omit [Finite X] in
-theorem orderOf_conj' (g y : X) : orderOf (g * y * g⁻¹) = orderOf y := by
-  have h : SemiconjBy g y (g * y * g⁻¹) := by
-    unfold SemiconjBy
-    group
-  exact (SemiconjBy.orderOf_eq _ h).symm
-
 theorem exists_conj_of_invol_benderSub {F : Subgroup X} {n i e : ℕ}
     (hB : BenderSub Z M F n i e) {a b : X} (ha : a ∈ F) (hb : b ∈ F) (ha2 : orderOf a = 2)
     (hb2 : orderOf b = 2) : ∃ h ∈ F, h * a * h⁻¹ = b := by
@@ -107,21 +98,21 @@ theorem exists_conj_of_invol_D (h165 : Prop165Stmt Z M) {w : X} (hw : w ∈ c.D)
     (hw2 : orderOf w = 2) : ∃ d ∈ c.D, w = d⁻¹ * c.u * d := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcomm := eq_of_comm_of_pRank (h165 c)
-  obtain ⟨Su, hSu, huSu⟩ := exists_isSylowOf_ge_of_le (Subgroup.zpowers_le.mpr c.hu)
-    (isPGroup_zpowers_of_mul_self (u_mul_self c))
-  obtain ⟨Sw, hSw, hwSw⟩ := exists_isSylowOf_ge_of_le (Subgroup.zpowers_le.mpr hw)
-    (isPGroup_zpowers_of_mul_self (by
+  obtain ⟨Su, hSu, huSu⟩ := stage2_exists_isSylowOf_ge (Subgroup.zpowers_le.mpr c.hu)
+    (isPGroup_two_zpowers_of_mul_self (Conf16.u_mul_self c))
+  obtain ⟨Sw, hSw, hwSw⟩ := stage2_exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hw)
+    (isPGroup_two_zpowers_of_mul_self (by
       have := pow_orderOf_eq_one w
       rwa [hw2, sq] at this))
   obtain ⟨d, hdD, hd⟩ := exists_conj_of_isSylowOf hSu hSw
   have hmem : d⁻¹ * c.u * d ∈ Sw := by
-    rw [← hd, mem_conjugate_iff]
+    rw [← hd, Bender.mem_conjugate_iff_mul_inv]
     have : d * (d⁻¹ * c.u * d) * d⁻¹ = c.u := by group
     rw [this]
     exact huSu (mem_zpowers _)
   refine ⟨d, hdD, eq_of_isPGroup_of_comm hSw.isPGroup
     (fun a ha b hb => hcomm a (hSw.le ha) b (hSw.le hb)) (hwSw (mem_zpowers _)) hmem hw2 ?_⟩
-  have := orderOf_conj' d⁻¹ c.u
+  have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq d⁻¹ c.u
   rw [inv_inv] at this
   rw [this, c.hu2]
 
@@ -129,8 +120,8 @@ theorem odd_card_conj_u (h165 : Prop165Stmt Z M) :
     Odd (Nat.card {x : X // ∃ d ∈ c.D, x = d⁻¹ * c.u * d}) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcomm := eq_of_comm_of_pRank (h165 c)
-  obtain ⟨Su, hSu, huSu⟩ := exists_isSylowOf_ge_of_le (Subgroup.zpowers_le.mpr c.hu)
-    (isPGroup_zpowers_of_mul_self (u_mul_self c))
+  obtain ⟨Su, hSu, huSu⟩ := stage2_exists_isSylowOf_ge (Subgroup.zpowers_le.mpr c.hu)
+    (isPGroup_two_zpowers_of_mul_self (Conf16.u_mul_self c))
   have hSC : Su ≤ centralizer ({c.u} : Set X) ⊓ c.D := by
     intro x hx
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, hSu.le hx⟩
@@ -227,9 +218,9 @@ theorem exists_conj_uz_of_mul_mem_Q
     calc y * c.u * (y * c.u) = y * (c.u * y) * c.u := by group
       _ = y * (y * c.u) * c.u := by rw [hyB]
       _ = (y * y) * (c.u * c.u) := by group
-      _ = 1 := by rw [hy2, u_mul_self c, one_mul]
+      _ = 1 := by rw [hy2, Conf16.u_mul_self c, one_mul]
   have hz2 : orderOf c.z = 2 := S.invariant.1 c.z c.hz
-  obtain ⟨h, hhF, hh⟩ := exists_conj_of_invol_benderSub hB (Q_le_B0 c hyQ) (z_mem_B0 c) hq2 hz2
+  obtain ⟨h, hhF, hh⟩ := exists_conj_of_invol_benderSub hB (Sec164.Q_le_B0 c hyQ) (z_mem_B0 c) hq2 hz2
   refine ⟨h, ?_⟩
   have hhu : h * c.u * h⁻¹ = c.u := by
     rw [comm_u_of_mem_B c (B0_le_B c hhF)]
@@ -250,7 +241,7 @@ theorem cor166c_conj
   have hy2 : y * y = 1 := by
     rw [hydef]
     calc g * c.u * g⁻¹ * (g * c.u * g⁻¹) = g * (c.u * c.u) * g⁻¹ := by group
-      _ = 1 := by rw [u_mul_self c]; group
+      _ = 1 := by rw [Conf16.u_mul_self c]; group
   have hyu : IsConj c.u y := isConj_iff.mpr ⟨g, rfl⟩
   obtain ⟨b, hbB, hbT⟩ := exists_conj_mem_of_isSylowOf (h163 c).2.2.1 hyB hy2
   set y' := b * y * b⁻¹ with hy'def
@@ -260,13 +251,13 @@ theorem cor166c_conj
       _ = 1 := by rw [hy2]; group
   have hy'u : IsConj c.u y' := hyu.trans (isConj_iff.mpr ⟨b, rfl⟩)
   have hy'ord : orderOf y' = 2 := by
-    rw [hy'def, hydef, orderOf_conj', orderOf_conj', c.hu2]
+    rw [hy'def, hydef, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, c.hu2]
   rcases mem_or_mul_mem_Q S c h164 h165 hB hbT hy'2 with hQ | hQ
-  · exact u_not_mem_Z c S (S.invariant.isConj_mem (hB.invol y' (Q_le_B0 c hQ) hy'ord) hy'u)
+  · exact u_not_mem_Z c S (S.invariant.isConj_mem (hB.invol y' (Sec164.Q_le_B0 c hQ) hy'ord) hy'u)
   · by_cases hq1 : y' * c.u = 1
     · apply hgne
       have hy'eq : y' = c.u := by
-        calc y' = y' * c.u * c.u := by rw [mul_assoc, u_mul_self c, mul_one]
+        calc y' = y' * c.u * c.u := by rw [mul_assoc, Conf16.u_mul_self c, mul_one]
           _ = c.u := by rw [hq1, one_mul]
       have hbu : b * c.u * b⁻¹ = c.u := by
         rw [comm_u_of_mem_B c hbB]
@@ -295,7 +286,7 @@ theorem cor166c_invol
     push Not at hall
     have hcore : y ∈ M.normalCore := Subgroup.mem_carrier.mp fun b => by
       have := hall (conjugate M b) ⟨b, rfl⟩
-      rwa [mem_conjugate_iff] at this
+      rwa [Bender.mem_conjugate_iff_mul_inv] at this
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M.normalCore with h | h
     · rw [h, Subgroup.mem_bot] at hcore
       exact hy1 hcore
@@ -309,7 +300,7 @@ theorem cor166c_invol
   have hy₁M : conjugate M y₁ = conjugate M c.t := by
     calc conjugate M y₁ = conjugate (conjugate γ g) y₁ := by rw [hg1]
       _ = conjugate δ g := by
-        rw [conjugate_conjugate, hδdef, conjugate_conjugate]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hδdef, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         congr 1
         rw [hy₁def]
         group
@@ -317,16 +308,16 @@ theorem cor166c_invol
   have hy₁Mt : conjugate (conjugate M c.t) y₁ = M := by
     calc conjugate (conjugate M c.t) y₁ = conjugate (conjugate δ g) y₁ := by rw [hg2]
       _ = conjugate γ g := by
-        rw [conjugate_conjugate, hδdef, conjugate_conjugate]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hδdef, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         congr 1
         rw [hy₁def]
         calc y * (g * (g⁻¹ * y * g)) = (y * y) * g := by group
           _ = g := by rw [hyy, one_mul]
       _ = M := hg1
   have hy₁N : y₁ ∈ normalizer (c.D : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     change conjugate (M ⊓ conjugate M c.t) y₁ = M ⊓ conjugate M c.t
-    rw [conjugate_inf, hy₁M, hy₁Mt, inf_comm]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hy₁M, hy₁Mt, inf_comm]
   have hy₁2 : y₁ * y₁ = 1 := by
     rw [hy₁def]
     calc g⁻¹ * y * g * (g⁻¹ * y * g) = g⁻¹ * (y * y) * g := by group
@@ -337,7 +328,7 @@ theorem cor166c_invol
         (Subgroup.mem_normalizer_iff.mp hy₁N _).mp
           (c.D.mul_mem (c.D.mul_mem (c.D.inv_mem hd) c.hu) hd)
       have hord : orderOf (y₁ * (d⁻¹ * c.u * d) * y₁⁻¹) = 2 := by
-        rw [orderOf_conj', show d⁻¹ * c.u * d = d⁻¹ * c.u * d⁻¹⁻¹ by rw [inv_inv], orderOf_conj',
+        rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, show d⁻¹ * c.u * d = d⁻¹ * c.u * d⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq,
           c.hu2]
       obtain ⟨d', hd', h⟩ := exists_conj_of_invol_D c h165 hmem hord
       exact ⟨d', hd', h⟩)
@@ -363,11 +354,11 @@ theorem cor166c_invol
     calc b * y₂ * b⁻¹ * (b * y₂ * b⁻¹) = b * (y₂ * y₂) * b⁻¹ := by group
       _ = 1 := by rw [hy₂2]; group
   have hy₃ord : orderOf y₃ = 2 := by
-    rw [hy₃def, hy₂def, hy₁def, orderOf_conj', orderOf_conj',
-      show g⁻¹ * y * g = g⁻¹ * y * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj', hy2]
+    rw [hy₃def, hy₂def, hy₁def, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq,
+      show g⁻¹ * y * g = g⁻¹ * y * g⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hy2]
   rcases mem_or_mul_mem_Q S c h164 h165 hB hbT hy₃2 with hQ | hQ
   · left
-    have hy₃Z : y₃ ∈ Z := hB.invol y₃ (Q_le_B0 c hQ) hy₃ord
+    have hy₃Z : y₃ ∈ Z := hB.invol y₃ (Sec164.Q_le_B0 c hQ) hy₃ord
     obtain ⟨z₀, hz₀, hZeq⟩ := S.theorem1_unconditional.2.2.1
     have hz₀z : IsConj z₀ c.z := by
       have : c.z ∈ {y : X | IsConj z₀ y} := hZeq ▸ c.hz
@@ -379,7 +370,7 @@ theorem cor166c_invol
   · right
     by_cases hq1 : y₃ * c.u = 1
     · have hy₃eq : y₃ = c.u := by
-        calc y₃ = y₃ * c.u * c.u := by rw [mul_assoc, u_mul_self c, mul_one]
+        calc y₃ = y₃ * c.u * c.u := by rw [mul_assoc, Conf16.u_mul_self c, mul_one]
           _ = c.u := by rw [hq1, one_mul]
       rw [← hy₃eq]
       exact hyy₃.symm

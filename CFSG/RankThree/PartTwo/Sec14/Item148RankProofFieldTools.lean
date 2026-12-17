@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -119,11 +122,6 @@ theorem pow_eq_one_of_twisted148 {G : Type*} [CommGroup G] {d l : G} {t : ℕ}
   rw [show 1 + (3 * t + 1) + (3 * t + 1) ^ 2 = 3 * (3 * t ^ 2 + 3 * t + 1) by ring] at hl
   exact hl
 
-theorem pow_three_mod_three148 (a : ℕ) : a ^ 3 % 3 = a % 3 := by
-  have h : a % 3 = 0 ∨ a % 3 = 1 ∨ a % 3 = 2 := by omega
-  rw [Nat.pow_mod]
-  rcases h with h | h | h <;> rw [h]
-
 theorem ringAut_eq_or_mul_eq_one148 {K : Type*} [Field K] [Finite K] {p F : ℕ} (hp : p.Prime)
     (hF : 1 ≤ F) (hcard : Nat.card K = p ^ F) {σ τ : K ≃+* K} (hσ : orderOf σ = 3)
     (hτ : orderOf τ = 3) : τ = σ ∨ τ * σ = 1 := by
@@ -153,7 +151,7 @@ theorem exists_pow_form148 {K : Type*} [Field K] [Finite K] {p F : ℕ} (hp : p.
   obtain ⟨h3F, hσf⟩ := eq_frobenius_pow_of_orderOf_eq_three hp hF hcard hσ
   have hmod : ∀ a : ℕ, (a ^ 3 = p ^ F ∨ a ^ 3 = (p ^ F) ^ 2) → a % 3 = 1 := by
     intro a ha
-    have h1 : a ^ 3 % 3 = a % 3 := pow_three_mod_three148 a
+    have h1 : a ^ 3 % 3 = a % 3 := pow_three_mod_three a
     rcases ha with ha | ha
     · rw [← h1, ha, hK]
     · rw [← h1, ha, Nat.pow_mod, hK]
@@ -179,18 +177,11 @@ section Linear
 
 variable {K : Type} [Field K]
 
-theorem det_scalar_three148 (c : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) = c ^ 3 := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar, scalar_apply,
-    det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    Units.val_pow_eq_pow_val]
-
 theorem isInnerAut_conjAut_of_det_eq_cube148 (A : GL (Fin 3) K) {u : Kˣ}
     (hu3 : u ^ 3 = GeneralLinearGroup.det A) : IsInnerAut (conjAut 3 K A) := by
   set B : GL (Fin 3) K := GeneralLinearGroup.scalar (Fin 3) u⁻¹ * A with hB
   have hdet : GeneralLinearGroup.det B = 1 := by
-    rw [hB, map_mul, det_scalar_three148, ← hu3, inv_pow, inv_mul_cancel]
+    rw [hB, map_mul, det_scalar_units, ← hu3, inv_pow, inv_mul_cancel]
   have hrange : B ∈ (SpecialLinearGroup.toGL :
       SpecialLinearGroup (Fin 3) K →* GL (Fin 3) K).range := by
     rw [SpecialLinearGroup.range_toGL_eq_ker_det]
@@ -203,27 +194,6 @@ theorem isInnerAut_conjAut_of_det_eq_cube148 (A : GL (Fin 3) K) {u : Kˣ}
 theorem map_eq_glAut148 (σ : K ≃+* K) (A : GL (Fin 3) K) :
     GeneralLinearGroup.map (σ : K →+* K) A = glAut σ A :=
   Units.ext (Matrix.ext fun _ _ => rfl)
-
-theorem glAut_scalar148 (σ : K ≃+* K) (c : Kˣ) :
-    glAut σ (GeneralLinearGroup.scalar (Fin 3) c) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
-  refine Units.ext ?_
-  rw [coe_glAut, GeneralLinearGroup.coe_scalar, GeneralLinearGroup.coe_scalar, scalar_apply,
-    scalar_apply, diagonal_map (map_zero σ), Units.coe_map]
-  rfl
-
-theorem det_glAut148 (σ : K ≃+* K) (A : GL (Fin 3) K) :
-    GeneralLinearGroup.det (glAut σ A) = Units.map (σ : K →* K) (GeneralLinearGroup.det A) := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, coe_glAut, Units.coe_map, GeneralLinearGroup.val_det_apply]
-  exact (RingHom.map_det (σ : K →+* K) _).symm
-
-theorem scalar_injective148 : Function.Injective
-    (GeneralLinearGroup.scalar (Fin 3) : Kˣ →* GL (Fin 3) K) := by
-  intro a b hab
-  have h := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 0 0) hab
-  simp only [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_apply_eq] at h
-  exact Units.ext h
 
 theorem norm_eq_one_of_glAut_eq148 {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) {A : GL (Fin 3) K} {c : Kˣ}
     (hA : glAut σ A = GeneralLinearGroup.scalar (Fin 3) c * A) :
@@ -240,7 +210,7 @@ theorem norm_eq_one_of_glAut_eq148 {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) {A : GL 
     have h5 := h3
     rw [← mul_assoc, ← mul_assoc] at h5
     exact mul_eq_right.mp h5
-  have h6 := scalar_injective148 (h4.trans (map_one _).symm)
+  have h6 := Sec4.scalar_injective_three (h4.trans (map_one _).symm)
   rw [← h6]
   ac_rfl
 
@@ -267,7 +237,7 @@ theorem exists_cube_det_of_commute148 [Finite K] {p F : ℕ} (hp : p.Prime) (hF 
   obtain ⟨t, ht, hσu⟩ := exists_pow_form148 hp hF hcard hK hσ
   set d := GeneralLinearGroup.det A with hd
   have hdσ : d ^ (3 * t + 1) = c ^ 3 * d := by
-    rw [← hσu, hd, ← det_glAut148, hc, map_mul, det_scalar_three148]
+    rw [← hσu, hd, ← det_glAut148, hc, map_mul, det_scalar_units]
   have hcN : c ^ (1 + (3 * t + 1) + (3 * t + 1) ^ 2) = 1 := by
     rw [hσu, hσu, ← pow_mul] at hN
     rw [pow_add, pow_add, pow_one, sq]
@@ -330,7 +300,7 @@ theorem isInnerAut_psuConj_of_det_eq_cube148 (A : unitaryIsom3 h) {u : Kˣ}
   set B : GL (Fin 3) K := GeneralLinearGroup.scalar (Fin 3) u⁻¹ * A with hB
   have hBI : B ∈ unitaryIsom3 h := mul_mem hsu A.2
   have hdet : GeneralLinearGroup.det B = 1 := by
-    rw [hB, map_mul, det_scalar_three148, ← hu3, inv_pow, inv_mul_cancel]
+    rw [hB, map_mul, det_scalar_units, ← hu3, inv_pow, inv_mul_cancel]
   have hBSU : B ∈ unitarySU p f K 3 := by
     refine (mem_unitarySU_iff h).mpr ⟨?_, hBI⟩
     rw [← GeneralLinearGroup.val_det_apply, hdet, Units.val_one]
@@ -369,7 +339,7 @@ theorem exists_cube_det_of_commute_psu148 (hq : p ^ f % 3 = 2) {σ : K ≃+* K}
   obtain ⟨t, ht, hσu⟩ := exists_pow_form148 h.prime (by have := h.one_le; omega) h.card hK hσ
   set d := GeneralLinearGroup.det (A : GL (Fin 3) K) with hd
   have hdσ : d ^ (3 * t + 1) = c ^ 3 * d := by
-    rw [← hσu, hd, ← det_glAut148, hcA, map_mul, det_scalar_three148]
+    rw [← hσu, hd, ← det_glAut148, hcA, map_mul, det_scalar_units]
   have hcN : c ^ (1 + (3 * t + 1) + (3 * t + 1) ^ 2) = 1 := by
     rw [hσu, hσu, ← pow_mul] at hN
     rw [pow_add, pow_add, pow_one, sq]

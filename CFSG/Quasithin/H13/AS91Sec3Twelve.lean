@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.AS91Sec3TwelveDefs
 public import CFSG.Quasithin.H13.AS91Sec3XiKappa
 public import Certificates.Certificate89018
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -142,14 +143,12 @@ theorem tPerm_mem (j : Fin 6) : tPerm j ∈ M24g :=
 section Read
 
 
-theorem trio12Check_true : Native.trio12Check () = true := Certificates.certificate89018
-
 theorem genFix_spec :
     (Native.sextsOfBase ()).length = 7 ∧ ∀ t ∈ Native.tTabs, Native.img t 255 = 255 ∧
       Native.img t 65280 = 65280 ∧ Native.img t 16711680 = 16711680 ∧
       ∀ q ∈ Native.sextsOfBase (),
         Native.imgSext t (Native.sextList ())[q]! = (Native.sextList ())[q]! := by
-  have h := trio12Check_true
+  have h := CertificateChecks.Batch89018.check_holds
   simp only [Native.trio12Check, Bool.and_eq_true] at h
   have h1 := h.1.1.1
   simp only [Native.genFixCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h1
@@ -159,7 +158,7 @@ theorem genFix_spec :
 
 theorem baseSext_spec : ∀ U ∈ [Native.baseSext, Native.sextU2, Native.sextU3],
     Native.trioIn Native.baseTrio U = true ∧ Native.sextIdx U < 1771 := by
-  have h := trio12Check_true
+  have h := CertificateChecks.Batch89018.check_holds
   simp only [Native.trio12Check, Bool.and_eq_true] at h
   have h1 := h.1.1.2
   simp only [Native.baseSextCheck, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1
@@ -172,7 +171,7 @@ theorem trioOrbit_spec {p : ℕ} (hp : p < 3795)
       (∀ q ∈ Native.orbitFive (Native.trioSteps Native.tTabs) p, q < 3795) ∧
       Native.reachOK 3795 (Native.trioSteps Native.tTabs) p
         (Native.orbitFive (Native.trioSteps Native.tTabs) p) = true := by
-  have h := trio12Check_true
+  have h := CertificateChecks.Batch89018.check_holds
   simp only [Native.trio12Check, Bool.and_eq_true] at h
   have h1 := h.1.2
   simp only [Native.trioOrbitCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true,
@@ -189,7 +188,7 @@ theorem tupOrbit_spec :
         q < Native.nTup) ∧
       Native.reachOK Native.nTup (Native.tupSteps Native.lTabs) (Native.x0Code ())
         (Native.orbitTup (Native.tupSteps Native.lTabs) (Native.x0Code ())) = true := by
-  have h := trio12Check_true
+  have h := CertificateChecks.Batch89018.check_holds
   simp only [Native.trio12Check, Bool.and_eq_true] at h
   have h1 := h.2
   simp only [Native.tupOrbitCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h1
@@ -347,7 +346,7 @@ theorem tup_step (j : Fin 4) (i : ℕ)
   have e : (Native.tupSteps Native.lTabs).getD j id i =
       Native.stepTup (Native.octList ()) (Native.sextList ()) (Native.lTabs.getD j #[]) i := by
     simp only [Native.tupSteps]
-    rw [getD_map_of_lt _ Native.lTabs #[] id j.2]
+    rw [getD_mapT _ Native.lTabs #[] id j.2]
   rw [e] at hji ⊢
   have hrep := repT_lPerm j
   generalize Native.lTabs.getD j #[] = t at hji hrep ⊢
@@ -369,20 +368,6 @@ end Base
 
 section Sext
 
-
-theorem exists_smul_fix_trio_sextet' {l U U' : Finset (Finset (Fin 24))} (hl : IsTrio l)
-    (hU : IsSextet U) (hU' : IsSextet U') (hlU : TrioIn l U) (hlU' : TrioIn l U') :
-    ∃ g ∈ M24g, g • l = l ∧ g • U = U' := by
-  obtain ⟨a, ha, haU⟩ := sextet_transitive hU
-  obtain ⟨b, hb, hbU⟩ := sextet_transitive hU'
-  set g := b⁻¹ * a with hg
-  have hgm : g ∈ M24g := M24g.mul_mem (M24g.inv_mem hb) ha
-  have hgU : g • U = U' := by rw [hg, mul_smul, haU, ← hbU, inv_smul_smul]
-  have hgl : TrioIn (g • l) U' := by
-    rw [← hgU]
-    exact (trioIn_smul_iff g).2 hlU
-  obtain ⟨k, hk, hkU, hkl⟩ := kappa_orbit hU' ((isTrio_smul_iff hgm).2 hl) hl (i := 0) hgl hlU'
-  exact ⟨k * g, M24g.mul_mem hk hgm, by rw [mul_smul, hkl], by rw [mul_smul, hgU, hkU]⟩
 
 end Sext
 
@@ -509,7 +494,7 @@ theorem IsBaseNormal.fix_sextet {N : Subgroup S24} (hN : IsBaseNormal N) :
   have htrans : ∀ U ∈ {U | IsSextet U ∧ TrioIn (trioFin 0) U},
       ∃ s ∈ StabTrio0, s • sextFin 0 = U := by
     rintro U ⟨hU, hUt⟩
-    obtain ⟨g, hg, hgl, hgU⟩ := exists_smul_fix_trio_sextet' (isTrio_trioFin zero_lt_3795)
+    obtain ⟨g, hg, hgl, hgU⟩ := exists_smul_fix_trio_sextet (isTrio_trioFin zero_lt_3795)
       (isSextet_sextFin zero_lt_1771) hU trioIn_base hUt
     exact ⟨g, mem_StabTrio0.2 ⟨hg, hgl⟩, hgU⟩
   have hodd : ¬ 2 ∣ {U | IsSextet U ∧ TrioIn (trioFin 0) U}.ncard := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordBDenseDefs
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordConj
 import CFSG.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 import CFSG.Walter.Bender1970.S3.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem exists_coords_of_map_eq_conj_aPermutationFull {X : Type*} [Group X] {n p
   refine ⟨eta.trans θ, ?_, ?_, ?_⟩
   · have h1 := hmap_eq A𝒦
     rw [h1, h𝒦]
-    exact CFSG.Walter.map_conj_eq_self_of_mem hθ
+    exact ggRCS_map_conj_eq_of_mem hθ
   · have h1 := hmap_eq AL
     rw [h1, hL, (hconj_mul _ τ δ⁻¹).symm, hj']
     dsimp only [τ]
@@ -106,7 +107,7 @@ theorem exists_coords_of_map_eq_conj_aPermutationFull {X : Type*} [Group X] {n p
     rw [h1, hK, hconj_mul _ θ δ]
     have hθδ : θ * δ = τ := by dsimp only [θ]; group
     rw [hθδ]
-    exact CFSG.Walter.map_conj_eq_self_of_mem hτ_perm
+    exact ggRCS_map_conj_eq_of_mem hτ_perm
 
 theorem GGSecFiveBCoordBDenseNbr.exists_coords {G : Type} [Group G] {p n : ℕ}
     {Bs L : Subgroup G} {𝒦 : Finset (Subgroup G)} {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))}

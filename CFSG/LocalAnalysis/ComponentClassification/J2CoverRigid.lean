@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverLift
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBActionKernel
 public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,20 +43,6 @@ theorem betaP_mul_self : betaP * betaP = 1 :=
 theorem card_outer_models : Nat.card (OuterAutomorphisms.Outer Models.P) = 2 := by
   rw [Nat.card_congr (OuterAutomorphisms.equivalence Lift.toModels.symm).toEquiv, card_outer_P]
 
-theorem eq_of_ne_one_of_card_eq_two {G : Type*} [Group G] (hG : Nat.card G = 2) {a b : G}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  have : Finite G := Nat.finite_of_card_ne_zero (by rw [hG]; norm_num)
-  have := Fintype.ofFinite G
-  by_contra hab
-  have h3 : ({1, a, b} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm ha, Ne.symm hb⟩
-  have h4 := Finset.card_le_univ ({1, a, b} : Finset G)
-  rw [h3, ← Nat.card_eq_fintype_card, hG] at h4
-  omega
-
 theorem exists_mul_conj_eq_betaP {α : MulAut Models.P}
     (hα : α ∉ OuterAutomorphisms.inner Models.P) : ∃ g : Models.P, α * MulAut.conj g = betaP := by
   have h1 : (QuotientGroup.mk α : OuterAutomorphisms.Outer Models.P) ≠ 1 := by
@@ -58,7 +50,7 @@ theorem exists_mul_conj_eq_betaP {α : MulAut Models.P}
   have h2 : (QuotientGroup.mk betaP : OuterAutomorphisms.Outer Models.P) ≠ 1 := by
     rw [Ne, QuotientGroup.eq_one_iff]
     exact betaP_not_mem_inner
-  obtain ⟨g, hg⟩ := QuotientGroup.eq.1 (eq_of_ne_one_of_card_eq_two card_outer_models h1 h2)
+  obtain ⟨g, hg⟩ := QuotientGroup.eq.1 (eq_of_ne_one_of_card_two card_outer_models h1 h2)
   exact ⟨g, by rw [hg, mul_inv_cancel_left]⟩
 
 theorem exists_lift_beta {H : Type*} [Group H] {L : Subgroup H} [L.Normal] [Group.IsPerfect L]
@@ -72,13 +64,6 @@ theorem exists_lift_beta {H : Type*} [Group H] {L : Subgroup H} [L.Normal] [Grou
     rwa [mul_inv_cancel_right] at this
   · rw [map_mul, fullAction_coe, hg]
 
-theorem map_mem_center {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') {x : G}
-    (hx : x ∈ Subgroup.center G) : e x ∈ Subgroup.center G' := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro y
-  obtain ⟨w, rfl⟩ := e.surjective y
-  rw [← map_mul, ← map_mul, hx w]
-
 theorem center_facts_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (h4 : Nat.card (Subgroup.center G') = 4) (hsq : ∀ x ∈ Subgroup.center G', x ^ 2 = 1)
     (hfix : ∀ φ : G' ≃* G', ∀ x ∈ Subgroup.center G', φ x = x) :
@@ -87,7 +72,7 @@ theorem center_facts_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃*
   refine ⟨?_, fun x hx => e.injective ?_, aut_fix_center_of_mulEquiv e hfix⟩
   · rw [← h4]
     exact Nat.card_congr (Subgroup.centerCongr e).toEquiv
-  · rw [map_pow, hsq _ (map_mem_center e hx), map_one]
+  · rw [map_pow, hsq _ (mem_center_map e hx), map_one]
 
 theorem center_facts_RfN :
     Nat.card (Subgroup.center RfN) = 4 ∧ (∀ x ∈ Subgroup.center RfN, x ^ 2 = 1) ∧
@@ -97,7 +82,7 @@ theorem center_facts_RfN :
 theorem center_facts_TepsN (ε : ZMod 2) :
     Nat.card (Subgroup.center (TepsN ε)) = 4 ∧ (∀ x ∈ Subgroup.center (TepsN ε), x ^ 2 = 1) ∧
       ∀ φ : TepsN ε ≃* TepsN ε, ∀ x ∈ Subgroup.center (TepsN ε), φ x = x := by
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · exact center_facts_of_mulEquiv (tEquiv 0) card_center_T0 center_T0_sq aut_fix_center_T0
   · exact center_facts_of_mulEquiv (tEquiv 1) card_center_T1 center_T1_sq aut_fix_center_T1
 
@@ -106,7 +91,7 @@ theorem mk_zero_mem_center (ε : ZMod 2) {x : RfN} (hx : x ∈ Subgroup.center R
   rw [Subgroup.mem_center_iff]
   intro p
   have hτ : TwistExt.tauPow (tDataN ε) p.e x = x := by
-    rcases zmod_two_cases p.e with h | h
+    rcases zmod2_cases p.e with h | h
     · rw [h, TwistExt.tauPow_zero]
     · rw [h, TwistExt.tauPow_one]
       exact aut_fix_center_RfN tauN x hx
@@ -123,18 +108,18 @@ theorem mk_zero_mem_center (ε : ZMod 2) {x : RfN} (hx : x ∈ Subgroup.center R
     have K1 : ∀ (e : ZMod 2) (y : RfN),
         q ^ e.val * j y = j (TwistExt.tauPow (tDataN ε) e y) * q ^ e.val := by
       intro e y
-      rcases zmod_two_cases e with rfl | rfl
+      rcases zmod2_cases e with rfl | rfl
       · rw [TwistExt.tauPow_zero, ZMod.val_zero, pow_zero, one_mul, mul_one]
       · rw [TwistExt.tauPow_one, zmod_two_val_one, pow_one]
         exact mul_inv_eq_iff_eq_mul.1 (hconj y)
     have K2 : ∀ e d : ZMod 2, q ^ e.val * q ^ d.val =
         j (TwistExt.zPow (tDataN ε) (ε * e * d)) * q ^ (e + d).val := by
       intro e d
-      rcases zmod_two_cases e with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+      rcases zmod2_cases e with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
       · simp [TwistExt.zPow_zero]
       · simp [TwistExt.zPow_zero]
       · simp [TwistExt.zPow_zero]
-      · rw [mul_one, mul_one, CentralCover.zmod_two_add_self, ZMod.val_zero, pow_zero, mul_one,
+      · rw [mul_one, mul_one, two_add_self, ZMod.val_zero, pow_zero, mul_one,
           zmod_two_val_one, pow_one, ← sq, hq]
     change j (p.x * TwistExt.tauPow (tDataN ε) p.e p'.x *
         TwistExt.zPow (tDataN ε) (ε * p.e * p'.e)) * q ^ (p.e + p'.e).val =
@@ -166,20 +151,15 @@ theorem twistHom_injective {H : Type*} [Group H] (j : RfN →* H) (q : H) (ε : 
     Function.Injective (twistHom j q ε hconj hq) := by
   refine (injective_iff_map_eq_one _).2 fun p hp => ?_
   rw [twistHom_apply] at hp
-  rcases zmod_two_cases p.e with he | he
+  rcases zmod2_cases p.e with he | he
   · rw [he, ZMod.val_zero, pow_zero, mul_one, ← map_one j] at hp
     exact TwistExt.ext (hj hp) he
   · rw [he, zmod_two_val_one, pow_one] at hp
     exact absurd (by rw [map_inv]; exact (eq_inv_of_mul_eq_one_right hp).symm) (hqj p.x⁻¹)
 
-theorem isElementaryAbelian_center_of {G : Type*} [Group G]
-    (h : ∀ w ∈ Subgroup.center G, w ^ 2 = 1) : IsElementaryAbelian 2 (Subgroup.center G) where
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun w =>
-    Subtype.ext (by simpa using h w w.2)
-
 theorem factorization_two_pow_mul_4725 (k : ℕ) : (2 ^ k * 4725).factorization 2 = k := by
-  rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 4725)]
   simp
 
@@ -215,23 +195,16 @@ theorem exists_sylow_of_model {H M : Type*} [Group H] [Finite H] [Group M] (Ψ :
     refine ⟨isElementaryAbelian_center_of hsq, h4, hfix, ⟨⟨t, htΨ⟩, htc _ rfl, rfl⟩,
       fun φ x hx => hfix φ x (htc x hx), fun u hu hu2 => ?_⟩
     obtain ⟨k, hk, m, hm, hΨm⟩ := hinv u hu hu2
-    exact ⟨k, hk, e m, map_mem_center e hm, by rw [MonoidHom.ofInjective_apply]; exact hΨm⟩
+    exact ⟨k, hk, e m, mem_center_map e hm, by rw [MonoidHom.ofInjective_apply]; exact hΨm⟩
   exact ⟨Sylow.ofCard Ψ.range hT, key⟩
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {t x : G} (ht : orderOf t = 2)
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [Nat.cast_ofNat, h] <;> simp
 
 end CFSG.ComponentClassification.J2Cover.Rigid
 
 namespace CFSG.ComponentClassification.J2Cover
 
 open CFSG.ComponentClassification.CentralCover CFSG.ComponentClassification.J2Cover.Models
-open Rigid (betaP_mul_self exists_lift_beta center_facts_RfN center_facts_TepsN
-  mk_zero_mem_center twistHom twistHom_mk_zero twistHom_injective exists_sylow_of_model
-  factorization_two_pow_mul_4725 eq_one_or_eq_of_mem_zpowers)
+open Rigid (betaP_mul_self exists_lift_beta center_facts_RfN center_facts_TepsN mk_zero_mem_center
+  twistHom twistHom_mk_zero twistHom_injective exists_sylow_of_model factorization_two_pow_mul_4725)
 
 theorem ctss_j2_central_double_cover_internal_sylow_data_frontier {H : Type*} [Group H]
     [Finite H] {L : Subgroup H} {t : H} (hLn : L.Normal) (hLq : CFSG.Assembly.IsQuasisimple L)
@@ -287,7 +260,7 @@ theorem ctss_j2_central_double_cover_internal_sylow_data_frontier {H : Type*} [G
     · have hmem : (⟨u, hu⟩ : L) ∈ Subgroup.zpowers tL := by
         rw [← hπ.ker_eq]
         exact h1
-      rcases eq_one_or_eq_of_mem_zpowers htL hmem with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements htL hmem with h | h
       · rw [h, orderOf_one] at huL2
         exact absurd huL2 (by norm_num)
       · refine ⟨1, L.one_mem, ⟨1, 1⟩, CocycleExtension.mk_one_mem_center 1, ?_⟩
@@ -307,7 +280,7 @@ theorem ctss_j2_central_double_cover_internal_sylow_data_frontier {H : Type*} [G
         have hsnd : (ι ⟨_, hyS⟩).snd = zN := Subtype.ext ((hιs _).trans hy)
         refine ⟨(l : H)⁻¹, L.inv_mem l.2, ι ⟨_, hyS⟩, ?_, ?_⟩
         · rw [center_RfN']
-          rcases zmod_two_cases (ι ⟨_, hyS⟩).fst with h0 | h0
+          rcases zmod2_cases (ι ⟨_, hyS⟩).fst with h0 | h0
           · exact Or.inr (Or.inl (CocycleExtension.ext h0 hsnd))
           · exact Or.inr (Or.inr (Or.inr (CocycleExtension.ext h0 hsnd)))
         · change (((ι.symm (ι ⟨_, hyS⟩) : Sp.comap π) : L) : H) = _
@@ -340,7 +313,7 @@ theorem ctss_j2_central_double_cover_internal_sylow_data_frontier {H : Type*} [G
       rw [← hCL, ← ker_fullAction π hπs hkerZ, MonoidHom.mem_ker, map_pow, hθq, sq,
         betaP_mul_self]
     obtain ⟨ε, hε⟩ : ∃ ε : ZMod 2, q ^ 2 = j (TwistExt.zPow (tDataN ε) ε) := by
-      rcases eq_one_or_eq_of_mem_zpowers ht hq2 with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hq2 with h | h
       · exact ⟨0, by rw [h, TwistExt.zPow_zero, map_one]⟩
       · exact ⟨1, by rw [h, TwistExt.zPow_one]; exact hjt.symm⟩
     have hφ : ∀ x : L, π (MulAut.conjNormal q x) = betaP (π x) := fun x => by

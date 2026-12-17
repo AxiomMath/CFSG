@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23L4
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,7 +33,7 @@ theorem l316 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSL 3 2 4 := 
   intro G _ _ N hN hC hY α J hα hJN hJα hJ _ hsmall _ _
   exfalso
   have := hN
-  obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := RestrictedStd.statedClassicalModel_of_lieModel_PSL hY
+  obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hY
   let φ' : ↥N ≃* projectiveSL 3 K := φ.trans (SymmetricLocal.statedProjEquivProjectiveSL 3 K)
   have : IsSimpleGroup (projectiveSL 3 K) :=
     OutcomeLocal.isSimpleGroup_projectiveSL (k := K) (by norm_num)
@@ -51,7 +52,7 @@ theorem l316 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSL 3 2 4 := 
         StatedClassicalModel (↥J ⧸ center ↥J) .PSL 3 2 2) := by
     rcases hsmall with ⟨p', f', hp', hp'2, hf', -, hm'⟩ | h7
     · exact ⟨p', f', hp', hp'2, hf',
-        Or.inl (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm')⟩
+        Or.inl (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm')⟩
     · exact ⟨3, 1, Nat.prime_three, by decide, le_rfl, Or.inr (Or.inl h7)⟩
   obtain ⟨ρ, -, -, -, -, -, -, c, hrows⟩ :=
     OutcomeLocal.faithful_even_higher_linear_socle_small_source_involution_selector hs hnab hC hα

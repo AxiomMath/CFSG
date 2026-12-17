@@ -14,6 +14,9 @@ public meta import Certificates.Data.CFSGNative.J3.Data
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Certificates.Kernel.SporSch.J3F80.Core
+import CFSG.Certificates.Kernel.SporSch.J3F80.Words
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 
@@ -24,15 +27,6 @@ open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairJ3 CFSG.Monster.B.Co2.Nat
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSpor.J3K
 
 set_option maxRecDepth 100000
-
-theorem hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6 := CertificateChecks.KernelJ4Q.hK
-
-theorem andR {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
 
 theorem slices_all {k S : Nat} {f : Nat → Bool} (h : ∀ s < S, allBlk (Nat.mul k s) f k = true) :
     ∀ j < k * S, f j = true := by
@@ -60,15 +54,15 @@ theorem hasc : ∀ c ∈ chunks, le70K c = true := by
 
 theorem hF : ∀ r < 6156, hexAt j3FormsHex.toUTF8 (810 * r) 810 = FW r := by
   have hlen : chunks.length = 38 := rfl
-  have h := words_sound (k := 162) (F := FW) hasc fun j hj =>
+  have h := WordsPf.words_sound' (k := 162) (F := FW) hasc fun j hj =>
     slices_all (k := 1) (S := 38) FWC.all j (by rw [hlen] at hj; omega)
   rw [PJ3FT.eq, chars_eq]
   intro r hr
   exact h r (by rw [hlen]; omega)
 
 theorem hInv : j3InvWord = INVW := by
-  obtain ⟨h1, h2⟩ := andR (a := le70K PJ3I.c0) (b := wordsK (fun _ => INVW) 1 0 PJ3I.c0) invC
-  have h := words_sound (cs := [PJ3I.c0]) (k := 1) (F := fun _ => INVW)
+  obtain ⟨h1, h2⟩ := Pf.band_t (a := le70K PJ3I.c0) (b := wordsK (fun _ => INVW) 1 0 PJ3I.c0) invC
+  have h := WordsPf.words_sound' (cs := [PJ3I.c0]) (k := 1) (F := fun _ => INVW)
     (by simpa using h1) (fun j hj => by
       have hj0 : j = 0 := by simpa using hj
       subst hj0
@@ -81,15 +75,14 @@ theorem fF_lt {r : Nat} (h : fF r = true) : FW r < 2 ^ 3240 := by
   have h' : formsF c rm t0 t1 t2 t3 t4 t5 t6 usK dgK FW (PJ3.S 0) (PJ3.S 1) A1 A1T A2 A2T r = true :=
     h
   unfold formsF at h'
-  rw [strictB_eq'] at h'
-  have := (andR h').1
+  rw [CFSG.KS.PF.strictB_eqP] at h'
+  have := (Pf.band_t h').1
   have e : Nat.shiftLeft (nat_lit 1) (nat_lit 3240) = 2 ^ 3240 := by norm_num [Nat.shiftLeft_eq]
   rw [e] at this
   simpa [Nat.blt_eq] using this
 
 theorem fF_all : ∀ r < 6156, fF r = true := slices_all (k := 162) (S := 38) FFS.all
 
-open Certificates in
 open CFSG CFSG.Sporadic CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairJ3 in
 open CFSG.Sporadic.Schreier.PairF2 CFSG.Sporadic.SmallF2.Native CFSG.Monster.B.Co2.Native in
 set_option exponentiation.threshold 3240 in
@@ -101,7 +94,7 @@ theorem facts : (formsCheckWith j3FormsHex.toUTF8 j3StrongArrs rowsA1 rowsA2 = t
     ∧ (sepCheckWith TRows = true) := by
   have hA1 : rowsA1 = RAL.toArray := rowsA_D
   have hA2 : rowsA2 = RBL.toArray := rowsB_D
-  obtain ⟨r1, r2⟩ := andR (a := rows80K RAL) (b := rows80K RBL) rows
+  obtain ⟨r1, r2⟩ := Pf.band_t (a := rows80K RAL) (b := rows80K RBL) rows
   have p2 := pull1
   have p3 := pull2
   have hlt : INVW < 2 ^ 3240 := by
@@ -111,15 +104,15 @@ theorem facts : (formsCheckWith j3FormsHex.toUTF8 j3StrongArrs rowsA1 rowsA2 = t
     simpa [Nat.blt_eq] using p1
   refine ⟨?_, ?_, ⟨?_, ?_, ?_⟩, ?_⟩
   · rw [hA1, hA2]
-    exact forms_sound hK hF (PJ3Cert.arr_eq 0 (by norm_num)) (PJ3Cert.arr_eq 1 (by norm_num)) r1 r2
+    exact CorePf.forms_sound' CertificateChecks.KernelJ4Q.hK hF (PJ3Cert.arr_eq 0 (by norm_num)) (PJ3Cert.arr_eq 1 (by norm_num)) r1 r2
       fF_all
-  · exact sort_sound hF sort
+  · exact WordsPf.sort_sound' hF sort
   · rw [hA1, hInv]
-    exact pull_sound hK r1 hlt p2
+    exact CorePf.pull_sound' CertificateChecks.KernelJ4Q.hK r1 hlt p2
   · rw [hA2, hInv]
-    exact pull_sound hK r2 hlt p3
+    exact CorePf.pull_sound' CertificateChecks.KernelJ4Q.hK r2 hlt p3
   · rw [BInv, BRows, hInv]
-    exact binv_sound hK hlt binv
+    exact CorePf.binv_sound' CertificateChecks.KernelJ4Q.hK hlt binv
   · have hw : ∀ r : Fin 4, j3FormWord r.val = [FW 0, FW 1, FW 2, FW 3].getD r.val 0 := by
       intro r
       fin_cases r
@@ -142,7 +135,7 @@ theorem facts : (formsCheckWith j3FormsHex.toUTF8 j3StrongArrs rowsA1 rowsA2 = t
       · exact fF_lt (fF_all 2 (by norm_num))
       · exact fF_lt (fF_all 3 (by norm_num))
     have hlen : [FW 0, FW 1, FW 2, FW 3].length = 4 := List.length_cons ▸ rfl
-    have hsep := sep_sound (zB := INVW) (RB := RB) (SI := SI) (zs := [FW 0, FW 1, FW 2, FW 3]) hK
+    have hsep := sep_sound (zB := INVW) (RB := RB) (SI := SI) (zs := [FW 0, FW 1, FW 2, FW 3]) CertificateChecks.KernelJ4Q.hK
       hlen hlt hz4 prow sep
     rw [hT]
     exact hsep

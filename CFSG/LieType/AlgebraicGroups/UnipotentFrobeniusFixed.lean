@@ -233,7 +233,7 @@ private lemma exists_fixed_of_dense {W : Subgroup (ModGL τ k)} {N e : ℕ}
     intro a b
     ext c
     show σ ((a - b) c) = σ (a c) - σ (b c)
-    rw [Finsupp.sub_apply, map_sub]
+    rw [sub_apply, map_sub]
   have hVUstable : ∀ x ∈ VU, σv x ∈ VU := by
     intro x hx
     have hset : {g : ModGL τ k | ((g : Module.End k V)) (σv x) = σv x} =
@@ -315,7 +315,7 @@ private lemma exists_fixed_of_dense {W : Subgroup (ModGL τ k)} {N e : ℕ}
     Submodule.projection_apply_of_mem_left hVc hy
   have hPiff : ∀ y : V, y ∈ VU ↔ P y = y := fun y =>
     ⟨hPid y, fun h => h ▸ hPmem y⟩
-  let Pa : Label τ → V →ₗ[k] k := fun a => (Finsupp.lapply a) ∘ₗ (P - LinearMap.id)
+  let Pa : Label τ → V →ₗ[k] k := fun a => FunLike.evalLinearMap k V a ∘ₗ (P - LinearMap.id)
   have hPa : ∀ (a : Label τ) (y : V), Pa a y = (P y - y) a := fun a y => rfl
   have hVUiff : ∀ y : V, y ∈ VU ↔ ∀ a : Label τ, Pa a y = 0 := by
     intro y
@@ -342,7 +342,7 @@ private lemma exists_fixed_of_dense {W : Subgroup (ModGL τ k)} {N e : ℕ}
         rw [LinearMap.sub_apply, one_apply_eq_self], map_sub, sub_eq_zero]
     rw [hset]
     exact isPointClosed_iInter fun a =>
-      isPointClosed_setOf_linearMap_apply_eq (Pa a) (σv x) (Pa a (σv x))
+      isPointClosed_setOf_linearMap_apply_eq_aux (Pa a) (σv x) (Pa a (σv x))
   have hW₂stable : ∀ x ∈ W₂, σv x ∈ W₂ := by
     intro x hx
     refine memW₂.mpr fun u => ?_
@@ -391,7 +391,7 @@ private lemma exists_fixed_of_dense {W : Subgroup (ModGL τ k)} {N e : ℕ}
     have hgoal : ((((u * u' : W) : ModGL τ k) : Module.End k V)) v a - v a =
         ((((((u * u' : W) : ModGL τ k) : Module.End k V)) v - v)) a := by simp
     rw [hgoal, h1, h2]
-    simp only [Finsupp.add_apply, Finsupp.sub_apply]
+    simp only [add_apply, sub_apply]
     ring
   have hψ1 : ψ 1 = 0 := by
     show ((((1 : W) : ModGL τ k) : Module.End k V)) v a - v a = 0

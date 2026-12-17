@@ -106,10 +106,6 @@ section Transport
 
 variable {V W : Type*} [CommGroup V] [CommGroup W]
 
-theorem congrHom_apply_eg (eg : V ≃* W) (g : MulAut V) (v : V) :
-    congrHom eg g (eg v) = eg (g v) := by
-  rw [congrHom_apply, MulEquiv.symm_apply_apply]
-
 theorem inducesOn_of_map (eg : V ≃* W) {G : Subgroup (MulAut V)} {U Z : Subgroup V}
     {A : Type*} [CommGroup A] {Γ : Subgroup (MulAut A)}
     (h : InducesOn (G.map (congrHom eg)) (U.map eg.toMonoidHom) (Z.map eg.toMonoidHom) A Γ) :

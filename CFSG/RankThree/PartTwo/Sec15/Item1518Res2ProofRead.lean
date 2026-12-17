@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec15.Item15Type
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -33,15 +34,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
       ¬ p ^ 3 ∣ Nat.card (Subgroup.normalizer (N : Set X))
 
 namespace Proof1518R2
-
-theorem gcd_three_eq_one {x : ℕ} (h : x % 3 ≠ 0) : Nat.gcd 3 x = 1 := by
-  rw [Nat.gcd_rec]
-  have hx : x % 3 = 1 ∨ x % 3 = 2 := by omega
-  rcases hx with h1 | h2
-  · rw [h1]
-    rfl
-  · rw [h2]
-    rfl
 
 theorem gcd_three_eq_three {x : ℕ} (h : x % 3 = 0) : Nat.gcd 3 x = 3 :=
   Nat.gcd_eq_left (Nat.dvd_of_mod_eq_zero h)
@@ -114,10 +106,6 @@ theorem card_le_of_isLThreeEpsAt_one {X Z : Type} [Group X] [Group Z] {p : ℕ} 
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCore_iff' {Y : Subgroup G} {y : ↥Y} :
-    y ∈ CFSG.pCore 2 ↥Y ↔ (y : G) ∈ CFSG.Open.pCoreOf 2 Y := (CFSG.mem_openPCoreOf_iff y).symm
-
 theorem two_dvd_and_coprime_of_isPGroup_two {H : Subgroup G} (hH : IsPGroup 2 ↥H) (h1 : H ≠ ⊥)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : 2 ∣ Nat.card ↥H ∧ Nat.Coprime p (Nat.card ↥H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -146,7 +134,7 @@ theorem surjective_inf_toQuot {L Y : Subgroup G}
   obtain ⟨j, hj, q, hq, hjq⟩ := hy
   refine ⟨⟨j, hj⟩, ?_⟩
   simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply]
-  rw [QuotientGroup.eq, mem_pCore_iff']
+  rw [QuotientGroup.eq, Quasithin.H13.KGFFZ.mem_pCore_iff']
   have hval : (((Subgroup.inclusion (inf_le_right : L ⊓ Y ≤ Y) ⟨j, hj⟩)⁻¹ * y : ↥Y) : G) = q := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]
     rw [← hjq]
@@ -181,7 +169,7 @@ theorem step1518Read_of (hK2 : KS1518InvRank) (hK3 : KS1518PRank) (hK4 : KS1518T
   have he2 : e' + 1 ≤ 2 := by
     obtain ⟨t, ht, E, hEt, hE, hEcard⟩ := hK2 ↥L p (e' + 1) hp2 (by omega) hisoL
     have hSD : E.map L.subtype ≤ Subgroup.normalizer (Subgroup.zpowers (t : G) : Set G) := by
-      refine le_trans ?_ (centralizer_singleton_le_normalizer_zpowers (t : G))
+      refine le_trans ?_ (ggCentralizer_le_normalizer_zpowers (t : G))
       rintro _ ⟨x, hx, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp (hEt hx))
@@ -280,11 +268,11 @@ theorem step1518Read_of (hK2 : KS1518InvRank) (hK3 : KS1518PRank) (hK4 : KS1518T
     rw [injective_iff_map_eq_one]
     intro x hx
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_iff'] at hx
+      Quasithin.H13.KGFFZ.mem_pCore_iff'] at hx
     have hxL : (x : G) ∈ L ⊓ CFSG.Open.pCoreOf 2 Y :=
       Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp x.2).1, hx⟩
     rw [hLQ, Subgroup.mem_bot] at hxL
     exact Subtype.ext hxL
-  exact IsLThreeEpsAt.of_mulEquiv (MulEquiv.ofBijective φ ⟨hφi, hφs⟩).symm hYbar
+  exact Main148.isLThreeEpsAt_congr148 (MulEquiv.ofBijective φ ⟨hφi, hφs⟩).symm hYbar
 
 end CFSG.RankThree.PartTwo.Sec15

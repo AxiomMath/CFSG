@@ -59,7 +59,6 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwCoreAssembly
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Plane
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Class
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwClass
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwLayers
@@ -74,6 +73,7 @@ import CFSG.LocalAnalysis.SeitzReduction.E6PilotClassesRoots
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainSetup
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverConj
 import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
+import CFSG.Shared.RankThree.PartOne.KE.D4TranspositionInterface
 
 public section
 
@@ -349,18 +349,18 @@ private theorem frobShapeAux_step_x (S : LangSetup .E6 L p₀) {v u : WeylGroup 
   have hg : nv * xUnit .E6 L j c * nv⁻¹ =
       pinnedX .E6 L (v • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) c := by
     rw [hnv, ← pinnedX_single .E6 L j c]
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_single .E6 j) c
+    exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_single .E6 j) c
   have hPv : pinnedX .E6 L (v • (u • (Pi.single (π j) 1 : Fin Tag.E6.rank → ℤ)))
         (c ^ S.D.q) =
       nv * pinnedX .E6 L (u • (Pi.single (π j) 1 : Fin Tag.E6.rank → ℤ)) (c ^ S.D.q) *
         nv⁻¹ := by
     rw [hnv]
-    exact (canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
+    exact (RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
       (IsRoot.smul (isRoot_single .E6 (π j)) u) (c ^ S.D.q)).symm
   have hPu : pinnedX .E6 L (u • (Pi.single (π j) 1 : Fin Tag.E6.rank → ℤ)) (c ^ S.D.q) =
       nu * xUnit .E6 L (π j) (c ^ S.D.q) * nu⁻¹ := by
     rw [hnu, ← pinnedX_single .E6 L (π j) (c ^ S.D.q)]
-    exact (canonicalRep_mul_pinnedX_mul_inv_of_two h2 u (isRoot_single .E6 (π j))
+    exact (RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 u (isRoot_single .E6 (π j))
       (c ^ S.D.q)).symm
   rw [hg, CFSG.StandardType.LangRat.step_pinnedX_of_charTwo S
     (IsRoot.smul (isRoot_single .E6 j) v) c, hact, hPv, hPu]
@@ -385,35 +385,26 @@ private theorem frobShapeAux_step_y (S : LangSetup .E6 L p₀) {v u : WeylGroup 
   have hg : nv * yUnit .E6 L j c * nv⁻¹ =
       pinnedX .E6 L (v • (-(Pi.single j 1) : Fin Tag.E6.rank → ℤ)) c := by
     rw [hnv, ← pinnedX_neg_single .E6 L j c]
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
+    exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
       (isRoot_neg_single .E6 j) c
   have hPv : pinnedX .E6 L (v • (u • (-(Pi.single (π j) 1) :
         Fin Tag.E6.rank → ℤ))) (c ^ S.D.q) =
       nv * pinnedX .E6 L (u • (-(Pi.single (π j) 1) : Fin Tag.E6.rank → ℤ)) (c ^ S.D.q) *
         nv⁻¹ := by
     rw [hnv]
-    exact (canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
+    exact (RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
       (IsRoot.smul (isRoot_neg_single .E6 (π j)) u) (c ^ S.D.q)).symm
   have hPu : pinnedX .E6 L (u • (-(Pi.single (π j) 1) : Fin Tag.E6.rank → ℤ))
         (c ^ S.D.q) =
       nu * yUnit .E6 L (π j) (c ^ S.D.q) * nu⁻¹ := by
     rw [hnu, ← pinnedX_neg_single .E6 L (π j) (c ^ S.D.q)]
-    exact (canonicalRep_mul_pinnedX_mul_inv_of_two h2 u (isRoot_neg_single .E6 (π j))
+    exact (RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 u (isRoot_neg_single .E6 (π j))
       (c ^ S.D.q)).symm
   rw [hg, CFSG.StandardType.LangRat.step_pinnedX_of_charTwo S
     (IsRoot.smul (isRoot_neg_single .E6 j) v) c, hact, hPv, hPu]
   group
 
 end
-
-private theorem frobShapeAux_exists_d4Idx {j : Fin Tag.E6.rank} (hj : j ∈ d4Nodes .E6) :
-    ∃ k : Fin Tag.D4.rank, d4Idx k = j := by
-  have hj1 : 1 ≤ j.val := hj.1
-  have hj4 : j.val ≤ 4 := hj.2
-  refine ⟨⟨j.val - 1, by change j.val - 1 < 4; omega⟩, ?_⟩
-  ext
-  simp [d4Idx]
-  omega
 
 section
 

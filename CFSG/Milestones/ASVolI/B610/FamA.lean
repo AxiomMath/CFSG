@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Background.B2FactorizationBaumannVar
 public import CFSG.Milestones.ASVolI.B610.Nat
 public import CFSG.Milestones.ASVolI.B610.NatFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,12 +20,6 @@ theorem burnsideB610_cjSub_cjSub (s t : G) (K : Subgroup G) :
     cjSub s (cjSub t K) = cjSub (s * t) K := by
   ext x
   simp [mem_cjSub, mul_assoc]
-
-theorem burnsideB610_cjSub_eq_of_mem_normalizer {K : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (K : Set G)) : cjSub t K = K := by
-  ext x
-  rw [mem_cjSub]
-  simpa using (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ ht) x).symm
 
 theorem burnsideB610_act_eq_one_of_cent {L V : Subgroup G} {F : Type} [Field F]
     (D : NatData L V F) (a : ↥(nLV L V))
@@ -65,7 +60,7 @@ theorem le_normalizer (hFam : burnsideB610_Fam H T V hV F S X D) {i j : ι} (hi 
     rw [e]
     exact (X i).mul_mem h3 hx
   intro y hy
-  exact B6.mem_normalizer_of_forall_mem (fun x hx => key y hy x hx)
+  exact r5e_mem_normalizer_of_conj (fun x hx => key y hy x hx)
     (fun x hx => by simpa using key y⁻¹ ((X j).inv_mem hy) x hx)
 
 theorem iSup_le_normalizer (hFam : burnsideB610_Fam H T V hV F S X D) {i : ι} (hi : i ∈ S) :
@@ -152,7 +147,7 @@ theorem mem_centralizer_of_odd [Finite G] (hFam : burnsideB610_Fam H T V hV F S 
   have hwV : w ∈ V := hFam.famW_le hHV hwW
   have hw : b * v * b⁻¹ = w * v := by rw [hwdef]; group
   have hbw : b * w = w * b := (Subgroup.mem_centralizer_iff.mp hbW w hwW).symm
-  have hvw : v * w = w * v := B2F.isElemAbelian_comm hV hv hwV
+  have hvw : v * w = w * v := LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hwV
   have hm := burnsideB610_pow_conj hw hbw hvw (orderOf b)
   rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one] at hm
   have hwm : w ^ orderOf b = 1 := by
@@ -180,7 +175,7 @@ theorem faith [Finite G] (hFam : burnsideB610_Fam H T V hV F S X D)
       ⟨Subgroup.le_normalizer hh, B6.le_normalizer_centralizer hHW hh⟩
   have hpow : ∀ x ∈ C, ∃ k : ℕ, x ^ (2 ^ k) ∈ Subgroup.centralizer (V : Set G) := by
     intro x hx
-    obtain ⟨a, b, hab, ha, hb, ⟨k, hak⟩, hbodd⟩ := B2F.exists_two_part_odd_part x
+    obtain ⟨a, b, hab, ha, hb, ⟨k, hak⟩, hbodd⟩ := exists_two_part_odd_part x
     have hzC : Subgroup.zpowers x ≤ C := Subgroup.zpowers_le.mpr hx
     have hbV := hFam.mem_centralizer_of_odd hHV (hzC hb).1 (hzC hb).2 hbodd
     have hcomm : Commute b a := by
@@ -219,7 +214,7 @@ theorem orbitT [Finite G] {M : Subgroup G} (hFam : burnsideB610_Fam H T V hV F S
   obtain ⟨l, hl, htl⟩ := hFam.conj i hi t (hT.1 ht)
   refine ⟨t, ht, ?_⟩
   rw [← hij, ← burnsideB610_cjSub_cjSub, htl,
-    burnsideB610_cjSub_eq_of_mem_normalizer (hFam.iSup_le_normalizer hl (hFam.res hk))]
+    H13.U3.cjSub_eq_self (hFam.iSup_le_normalizer hl (hFam.res hk))]
 
 end burnsideB610_Fam
 

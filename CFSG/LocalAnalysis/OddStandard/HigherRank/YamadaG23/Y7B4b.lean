@@ -24,11 +24,11 @@ theorem y7b_SM5_comm_sq (c : Ctx7 G L) (hb : B6Std c) :
   rw [y7b_SM5_eq c hb.toB5Std]
   have hn₁ : AM5 c.e ≤ normalizer (BM5 c.e : Set G) :=
     (y7b_AM5_le_SM5 c).trans
-      (le_normalizer_of_relIndex_two (y7b_BM5_le_SM5 c hb.toB5Std)
+      (le_normalizer_of_relIndex_two_aux (y7b_BM5_le_SM5 c hb.toB5Std)
         (y7b_relIndex_BM5_SM5 c hb))
   have hn₂ : BM5 c.e ≤ normalizer (AM5 c.e : Set G) :=
     (y7b_BM5_le_SM5 c hb.toB5Std).trans
-      (le_normalizer_of_relIndex_two (y7b_AM5_le_SM5 c)
+      (le_normalizer_of_relIndex_two_aux (y7b_AM5_le_SM5 c)
         (y7b_relIndex_AM5_SM5 c hb))
   exact comm_sq_mem_sup_of_relIndex_two (y7b_M5_le_AM5 c) (y7b_M5_le_BM5 c)
     (y7b_relIndex_M5_AM5 c hb) (y7b_relIndex_M5_BM5 c hb) (y7b_AM5_inf_BM5 c hb) hn₁ hn₂
@@ -37,18 +37,18 @@ theorem y7b_X76_le_NAM5 (c : Ctx7 G L) (hb : B6Std c) :
     X76 c.e ≤ normalizer (AM5 c.e : Set G) := by
   intro x hx
   rw [← y7b_R5_inf_cs c hb.toB5Std]
-  exact mem_normalizer_inf hx.1.1.1 (mem_normalizer_centralizerSection hx.1.1.2 hx.1.2)
+  exact mem_normalizer_inf_of hx.1.1.1 (mem_normalizer_centralizerSection hx.1.1.2 hx.1.2)
 
 theorem y7b_X76_le_NBM5 (c : Ctx7 G L) (hb : B6Std c) :
     X76 c.e ≤ normalizer (BM5 c.e : Set G) := by
   intro x hx
   rw [← y7b_R5_inf_cV2 c hb]
-  exact mem_normalizer_inf hx.1.1.1 (mem_normalizer_centralizer hx.2)
+  exact mem_normalizer_inf_of hx.1.1.1 (mem_normalizer_centralizer hx.2)
 
 theorem y7b_X76_le_NSM5 (c : Ctx7 G L) (hb : B6Std c) :
     X76 c.e ≤ normalizer (SM5 c.e : Set G) := by
   intro x hx
   rw [y7b_SM5_eq c hb.toB5Std]
-  exact mem_normalizer_sup (y7b_X76_le_NAM5 c hb hx) (y7b_X76_le_NBM5 c hb hx)
+  exact b5_mem_normalizer_sup (y7b_X76_le_NAM5 c hb hx) (y7b_X76_le_NBM5 c hb hx)
 
 end CFSG.OddStandard.HigherRank.YamadaG23

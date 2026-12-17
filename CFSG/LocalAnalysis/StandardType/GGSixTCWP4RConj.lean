@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RC1
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Orbit
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -146,15 +147,6 @@ section CompImage
 
 variable {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
 
-private theorem tch_eqvGen_map {α β : Type*} {R : α → α → Prop} {R' : β → β → Prop} (f : α → β)
-    (hf : ∀ x y, R x y → R' (f x) (f y)) {x y : α} (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R' (f x) (f y) := by
-  induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (hf x y h)
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
-
 private theorem tch_eqvGen_congr {α : Type*} {R : α → α → Prop} {a a' b b' : α}
     (ha : a = a') (hb : b = b') (h : Relation.EqvGen R a b) : Relation.EqvGen R a' b' := by
   subst ha hb
@@ -194,7 +186,7 @@ private theorem tch_eqvGen_smul_fwd
       dotProduct (α : Fin τ.rank → ℤ) (Matrix.mulVec τ.symmetrizedCartan (β : Fin τ.rank → ℤ)) ≠ 0)
       ⟨g • (a : Fin τ.rank → ℤ), tch_smul_mem_kernelRoots g hker a.2⟩
       ⟨g • (b : Fin τ.rank → ℤ), tch_smul_mem_kernelRoots g hker b.2⟩ := by
-  refine tch_eqvGen_map (fun a : kernelRoots χ =>
+  refine CFSG.eqvGen_map' (fun a : kernelRoots χ =>
     (⟨g • (a : Fin τ.rank → ℤ), tch_smul_mem_kernelRoots g hker a.2⟩ : kernelRoots χ')) ?_ h
   intro x y hxy
   exact (tch_rel_smul g (x : Fin τ.rank → ℤ) (y : Fin τ.rank → ℤ)).2 hxy
@@ -210,7 +202,7 @@ private theorem tch_eqvGen_smul_bwd
       dotProduct (α : Fin τ.rank → ℤ) (Matrix.mulVec τ.symmetrizedCartan (β : Fin τ.rank → ℤ)) ≠ 0)
       ⟨g⁻¹ • (a : Fin τ.rank → ℤ), tch_inv_smul_mem_kernelRoots g hker a.2⟩
       ⟨g⁻¹ • (b : Fin τ.rank → ℤ), tch_inv_smul_mem_kernelRoots g hker b.2⟩ := by
-  refine tch_eqvGen_map (fun a : kernelRoots χ' =>
+  refine CFSG.eqvGen_map' (fun a : kernelRoots χ' =>
     (⟨g⁻¹ • (a : Fin τ.rank → ℤ), tch_inv_smul_mem_kernelRoots g hker a.2⟩ : kernelRoots χ)) ?_ h
   intro x y hxy
   exact (tch_rel_smul g⁻¹ (x : Fin τ.rank → ℤ) (y : Fin τ.rank → ℤ)).2 hxy

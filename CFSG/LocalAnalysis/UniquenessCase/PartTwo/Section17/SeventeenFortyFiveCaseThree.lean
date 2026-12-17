@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSixteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveBot
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveMBar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFivePThree
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -40,7 +41,7 @@ theorem centralizer_Z_le_of_centralizersUnique (D : Data G)
     rw [Set.mem_singleton_iff] at hw
     exact hw ▸ hzZ
   · intro t ht
-    exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hzZ).2.1 t ht).symm
+    exact ((CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hzZ).2.1 t ht).symm
 
 theorem s17_45_uniqueMax_ABT (D : Data G) (h147 : Inputs1719.UC2_14_7Three D)
     {V₀ V L X : Subgroup G} {p n l r : ℕ} {C Dc : Subgroup G} {Gamma : Set G} {x : G}

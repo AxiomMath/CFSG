@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push28Trans
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,40 +15,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_two_odd [Finite G] (n : G) :
-    ∃ a ∈ zpowers n, ∃ b ∈ zpowers n, n = a * b ∧ (∃ k : ℕ, a ^ 2 ^ k = 1) ∧ Odd (orderOf b) := by
-  obtain ⟨k, m, hm, hN⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos n).ne'
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm)
-  have hb := Nat.gcd_eq_gcd_ab (2 ^ k) m
-  rw [Nat.Coprime.gcd_eq_one hcop, Nat.cast_one] at hb
-  set α := Nat.gcdA (2 ^ k) m
-  set β := Nat.gcdB (2 ^ k) m
-  have hNz : ((orderOf n : ℕ) : ℤ) = (2 ^ k : ℕ) * (m : ℤ) := by rw [hN, Nat.cast_mul]
-  have hone : n ^ ((orderOf n : ℕ) : ℤ) = 1 := by rw [zpow_natCast, pow_orderOf_eq_one]
-  refine ⟨n ^ ((m : ℤ) * β), zpow_mem (mem_zpowers n) _, n ^ (((2 ^ k : ℕ) : ℤ) * α),
-    zpow_mem (mem_zpowers n) _, ?_, ⟨k, ?_⟩, ?_⟩
-  · rw [← zpow_add, add_comm, ← hb, zpow_one]
-  · rw [← zpow_natCast, ← zpow_mul]
-    have : (m : ℤ) * β * ((2 ^ k : ℕ) : ℤ) = ((orderOf n : ℕ) : ℤ) * β := by rw [hNz]; ring
-    rw [this, zpow_mul, hone, one_zpow]
-  · apply hm.of_dvd_nat
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← zpow_natCast, ← zpow_mul]
-    have : ((2 ^ k : ℕ) : ℤ) * α * (m : ℤ) = ((orderOf n : ℕ) : ℤ) * α := by rw [hNz]; ring
-    rw [this, zpow_mul, hone, one_zpow]
-
-theorem mem_normalizer_of_conj_mem_of_finite' [Finite G] {H : Subgroup G} {g : G}
-    (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hle : rightConjugate H g⁻¹ ≤ H := by
-    intro x hx
-    rw [mem_rightConjugate_iff, inv_inv] at hx
-    have := hg _ hx
-    simpa [mul_assoc] using this
-  have heq : rightConjugate H g⁻¹ = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [rightConjugate_card])
-  have := inv_mem ((rightConjugate_eq_self_iff H g⁻¹).mp heq)
-  rwa [inv_inv] at this
 
 structure Push28Torus (L T R : Subgroup G) (y d : G) : Prop where
   mem_normalizer : d ∈ normalizer (R : Set G)
@@ -76,7 +45,7 @@ variable {y d : G}
 omit [Finite G] in
 theorem conj_T₀ (hd : Push28Torus L T R y d) (hy : Sec3.IsTorus L T y) {t : G}
     (ht : t ∈ T ⊓ centralizer (L : Set G)) : d * t * d⁻¹ = t := by
-  rw [hd.conj_eq t (mem_sup_right ht), hy.commute ht, mul_inv_cancel_right]
+  rw [hd.conj_eq t (Subgroup.mem_sup_right ht), hy.commute ht, mul_inv_cancel_right]
 
 omit [Finite G] in
 theorem pow_conj_eq (hd : Push28Torus L T R y d) (hy : Sec3.IsTorus L T y) (k : ℕ) :
@@ -118,7 +87,7 @@ theorem fix_iff
       rw [hQ, mem_rightConjugate_iff, inv_inv] at hq'
       set a := d * x * d⁻¹ * x⁻¹ with ha'
       have hcomm : a * q = q * a :=
-        congrArg Subtype.val (hVel.1.is_comm.comm ⟨a, mem_sup_left ha⟩ ⟨q, hQV hq⟩)
+        congrArg Subtype.val (hVel.1.is_comm.comm ⟨a, Subgroup.mem_sup_left ha⟩ ⟨q, hQV hq⟩)
       have e1 : d * q * d⁻¹ = (d * x * d⁻¹) * (d * (x⁻¹ * q * x) * d⁻¹) * (d * x * d⁻¹)⁻¹ := by
         group
       have e2 : d * (x⁻¹ * q * x) * d⁻¹ = x⁻¹ * q * x := hd.conj_T₀ hy hq'
@@ -127,7 +96,7 @@ theorem fix_iff
       have e4 : a * x * (x⁻¹ * q * x) * (a * x)⁻¹ = a * q * a⁻¹ := by group
       rw [e4, hcomm, mul_inv_cancel_right]
       exact hq
-    have hyQ : y ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem_of_finite' fun q hq => by
+    have hyQ : y ∈ normalizer (Q : Set G) := mem_normalizer_of_forall_conj_mem fun q hq => by
       rw [← hd.conj_eq q (hQV hq)]
       exact hdQ q hq
     have hne : (⟨Q, hQΔ⟩ : gmsDelta L T) ≠ deltaT₀ L T := fun h1 => hQT (congrArg Subtype.val h1)
@@ -167,7 +136,7 @@ theorem exists_conj_eq_of_mem_centralizer
       exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
     have hp := hap.to_sup_of_normal_right' hR.isPGroup (zpowers_le.mpr (hzR ha))
     have heq := hR.sylow.eq_of_le le_sup_right (sup_le (zpowers_le.mpr haTr) hR.le_gmsTrans) hp
-    have haR : a ∈ R := heq ▸ mem_sup_left (mem_zpowers a)
+    have haR : a ∈ R := heq ▸ Subgroup.mem_sup_left (mem_zpowers a)
     exact hR.mem_gmsV_of_psl2 h313 h hF hf e hX haR Sec3.mem_delta_T₀
       (Subgroup.centralizer_le_normalizer _ (Sec3.mem_centralizer_T₀ (hzC ha)))
   have hbR : ∀ x ∈ R, b * x * b⁻¹ = x := by
@@ -212,7 +181,7 @@ theorem exists_conj_eq_of_mem_T
   have hwV := h.le_normalizer_gmsV hw
   have hle : zpowers y ≤ normalizer (centralizer (gmsV L T : Set G) : Set G) :=
     zpowers_le.mpr (Sec3.normalizer_le_normalizer_centralizer_gmsV hy.mem_normalizer)
-  obtain ⟨a, ha, c, hc, hac⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hle
+  obtain ⟨a, ha, c, hc, hac⟩ := gmh_exists_mul_of_mem_sup hle
     (hy.conj w (mem_inf.mpr ⟨h.sylow.le hw, hwV⟩))
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
   obtain ⟨m, hm⟩ : ∃ m : ℕ, y ^ m = y ^ k :=

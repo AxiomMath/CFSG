@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.BMRows.M13L33Invol
 public import CFSG.HardMathSupport.Dickson.BMRows.Types
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2SporRows
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
 
 public section
 

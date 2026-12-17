@@ -6,6 +6,7 @@ public import CFSG.GH74.Generic.BProg.B2.SDOrders
 import CFSG.GH74.GLS.SP.Local.SPLRankTools
 import CFSG.GH74.Generic.BProg.B2.SDRank
 import CFSG.GH74.Generic.BProg.B2.Thm2AssemblyBasic
+import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Quotient
 
 public section
 
@@ -60,11 +61,6 @@ theorem exists_surjective_sup {X : Type} [Group X] [Finite X] {J₁ J₂ : Subgr
     obtain ⟨z, rfl⟩ := hρ y
     exact ⟨θ.rangeRestrict z, by simp [π]⟩
 
-theorem isQuasisimple_quotient_center {J : Type} [Group J] (hJ : IsQuasisimple J) :
-    IsQuasisimple (J ⧸ center J) := by
-  have : IsSimpleGroup (J ⧸ center J) := hJ.2.1
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hJ.2.2).1
-
 theorem lt_card_of_qShape3 {Kt : Type} [Group Kt] [Finite Kt] (h : QShape3 Kt) :
     7920 < Nat.card Kt := by
   obtain ⟨p, f, hp, hp2, hq, h | h⟩ := h
@@ -108,8 +104,8 @@ theorem component_eq_of_ne_barK {x : G} {K A M P Q H : Subgroup G} (hs : Stage2S
   have hrank : SectionalTwoRankLE ↥Y 2 :=
     SD.sectionalRank_le_two_of_le_centBarK hs h1 h3 (hY.trans (sup_le hle₁ hle₂))
   have hrank' := SectionalTwoRankLE.of_surjective π hπ hrank
-  have hq₁ := SDUnique.isQuasisimple_quotient_center hJ₁.1
-  have hq₂ := SDUnique.isQuasisimple_quotient_center hJ₂.1
+  have hq₁ := QuasithinUnique.Ch1.isQuasisimple_quotient hJ₁.1
+  have hq₂ := QuasithinUnique.Ch1.isQuasisimple_quotient hJ₂.1
   have hcert := ((GLS.SP.Local.rankCertified_one_of_quasisimple hq₁).prod
     (GLS.SP.Local.rankCertified_one_of_quasisimple hq₂)).mono (show 2 ≤ 1 + 1 + 1 by norm_num)
   exact hcert.not_sectionalTwoRankLE hrank'

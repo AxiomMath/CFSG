@@ -26,13 +26,13 @@ theorem block_b51_setup
   let _ : CommGroup ↥(blockV S L) := blockVCommGroup S L
   have hVsq : ∀ v : ↥(blockV S L), v ^ 2 = 1 := fun v =>
     Subtype.ext
-      ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v v.2)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v v.2)
   obtain ⟨h, hs, hker, hcompat⟩ := exists_central_factor_blockV hA hL hSL
   have hperf : ⁅(⊤ : Subgroup ↥(barM M L)), (⊤ : Subgroup ↥(barM M L))⁆ = ⊤ := by
     rw [← commutator_def]
     exact hL.component.2.2.1
   have hcat : CatalogSimpleSections ↥(autOn L (blockV S L)) :=
-    (((catalogSimpleSections_of_isKGroup hK).quotient (CFSG.pCore 2 ↥M)).subgroup
+    (((AGLEmbedding.catalogSimpleSections_of_isKGroup hK).quotient (CFSG.pCore 2 ↥M)).subgroup
       (barM M L)).of_surjective h hs
   have hSQTK : SQTKGroup ↥(autOn L (blockV S L)) :=
     sqtkGroup_of_sl3_cover hf1 e h hs hker hbridge hcat
@@ -66,7 +66,7 @@ theorem commutator_inf_center_eq_bot_of_sl3
   let _ : CommGroup ↥(blockV S L) := blockVCommGroup S L
   have hVsq : ∀ v : ↥(blockV S L), v ^ 2 = 1 := fun v =>
     Subtype.ext
-      ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v v.2)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v v.2)
   obtain ⟨h, hs, hker0, hcompat, hB⟩ := block_b51_setup h51 hbridge hK hA hL hSL hf hf1 e
   let ρQ := Setup.rho (blockV S L) Q hQV
   let ρL := Setup.rho (blockV S L) L hLV

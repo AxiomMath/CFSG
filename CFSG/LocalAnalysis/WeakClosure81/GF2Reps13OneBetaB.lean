@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneB
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,20 +17,6 @@ private def w16gZP (P : Subgroup (MulAut W)) : Subgroup (MulAut W) :=
 
 private def w16gZ2 (P : Subgroup (MulAut W)) : Subgroup (MulAut W) :=
   (Subgroup.upperCentralSeries ↥P 2).map P.subtype
-
-private theorem w16g_conj_inv_of_involution {A : Type*} [Group A] {t y : A}
-    (ht : t * t = 1) : t * (y⁻¹ * (t * y * t⁻¹)) * t⁻¹ = (y⁻¹ * (t * y * t⁻¹))⁻¹ := by
-  have hφ : MulAut.conj t (MulAut.conj t y) = y := by
-    have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left ht
-    rw [MulAut.conj_apply, MulAut.conj_apply, htinv]
-    calc t * (t * y * t) * t = t * t * y * (t * t) := by group
-      _ = y := by simp [ht]
-  calc t * (y⁻¹ * (t * y * t⁻¹)) * t⁻¹
-      = MulAut.conj t (y⁻¹ * (t * y * t⁻¹)) := (MulAut.conj_apply t _).symm
-    _ = MulAut.conj t (y⁻¹ * MulAut.conj t y) := by
-          rw [show t * y * t⁻¹ = MulAut.conj t y from (MulAut.conj_apply t y).symm]
-    _ = (MulAut.conj t y)⁻¹ * y := by rw [map_mul, map_inv, hφ]
-    _ = (y⁻¹ * (t * y * t⁻¹))⁻¹ := by rw [mul_inv_rev, inv_inv, MulAut.conj_apply]
 
 omit [Finite W] in
 private theorem w16g_mem_z2_iff {P : Subgroup (MulAut W)} {x : MulAut W} (hx : x ∈ P) :
@@ -209,7 +196,7 @@ theorem beta2_exists_heisenberg {t : MulAut W} {P : Subgroup (MulAut W)} (h : In
   have hxP : x ∈ P := Subgroup.map_subtype_le _ hxS
   have hxinv : t * x * t⁻¹ = x⁻¹ := by
     rw [hxdef]
-    exact w16g_conj_inv_of_involution htt
+    exact exists_lift_inverted htt
   have hxne : x ≠ 1 := by
     intro h1
     apply hsmove

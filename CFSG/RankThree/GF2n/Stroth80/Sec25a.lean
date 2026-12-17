@@ -11,12 +11,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-private theorem inf_centralizer_Z_eq_Q (hc : Ctx M Q Z B) :
-    Q ⊓ Subgroup.centralizer (Z : Set G) = Q := by
-  refine inf_eq_left.mpr ?_
-  intro y hy
-  exact Subgroup.mem_centralizer_iff.mpr fun z hz => hc.hyp.toHyp79.V_central hz hy
-
 theorem Ctx.card_QB_eq (hc : Ctx M Q Z B) :
     Nat.card (QB B) = Nat.card ↥(QB B ⊓ Subgroup.centralizer (Z : Set G)) * Nat.card Z := by
   obtain ⟨g, hg⟩ := hc.conj
@@ -30,7 +24,7 @@ theorem Ctx.card_QB_eq (hc : Ctx M Q Z B) :
   have h := hc.hyp.toHyp79.toHyp218 hgV hgQ
   obtain ⟨y, hy⟩ := h.exists_isOpp
   obtain ⟨x₁, hxW, hxV⟩ := h.exists_conj_eq_V1 hy
-  have hPQ := inf_centralizer_Z_eq_Q hc
+  have hPQ := inf_centralizer_Z_eq hc
   have hH : Q ⊔ conjSubgroup g Q = (Q ⊓ Subgroup.centralizer (Z : Set G)) ⊔
       conjSubgroup g (Q ⊓ Subgroup.centralizer (Z : Set G)) := by
     rw [hPQ]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S512NOff
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
 
 namespace S512G
-
-theorem mem_of_index_two_of_pow_odd {Γ : Type*} [Group Γ] {H : Subgroup Γ} (hH : H.index = 2)
-    {g : Γ} {n : ℕ} (hg : g ^ (2 * n + 1) = 1) : g ∈ H := by
-  have e : g = (g ^ n)⁻¹ * (g ^ n)⁻¹ := by
-    rw [← mul_inv_rev, eq_inv_iff_mul_eq_one, ← pow_add, ← pow_succ', ← two_mul]
-    exact hg
-  rw [e]
-  exact Subgroup.mul_self_mem_of_index_two hH _
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
@@ -96,7 +90,7 @@ theorem false_of_even_offender (h14 : MS14AS) (hSQ : SQTKQuot)
     rw [hcA, pow_one]
     have h0 : (Qv _ (baseA (puAmalgam h.le))).relIndex E ≠ 0 := by
       have hfin : Finite ↥(stab (puAmalgam h.le) (baseA _)) :=
-        S310.finite_stab_of_isMVtx h (isMVtx_baseA _)
+        S310.finite_stab_of_isMVtx h (PU.isMVtx_baseA _)
       have : Finite ↥E := Finite.of_injective _ (Subgroup.inclusion_injective hEs)
       exact Subgroup.index_ne_zero_of_finite
     have h1 : (Qv _ (baseA (puAmalgam h.le))).relIndex E ≠ 1 :=

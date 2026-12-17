@@ -3,6 +3,10 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970API
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ControlCore
 import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -39,45 +43,13 @@ universe u
 needed below are re-provided here under `fstar_`-prefixed names to avoid a
 later name clash with that module's public API. -/
 
-/-- If `H / N` is a `p`-group and `N` is normal in `H`, then `O^p(H) ≤ N`. -/
-public theorem fstar_pResidualOf_le_of_quotient_isPGroup
-    {G : Type u} [Group G] [Finite G]
-    (H N : Subgroup G) (p : ℕ) (hp : p.Prime)
-    (hNle : N ≤ H)
-    (hN : (N.subgroupOf H).Normal)
-    (hQ : IsPGroup p (H ⧸ N.subgroupOf H)) :
-    pResidualOf H p ≤ N := by
-  let : Fact p.Prime := ⟨hp⟩
-  rcases (IsPGroup.iff_card.mp hQ) with ⟨n, hn⟩
-  have hidx : ∃ n : ℕ, (N.subgroupOf H).index = p ^ n := ⟨n, by
-    rw [← hn]
-    exact (Subgroup.index_eq_card (N.subgroupOf H)).symm⟩
-  have hle := pResidualOf_le_of_normal_index H p (N.subgroupOf H) hN hidx
-  simpa [Subgroup.map_subgroupOf_eq_of_le hNle] using hle
-
-/-- `O^p(H)` is characteristic in `H`. -/
-public theorem fstar_pResidualOf_subgroupOf_characteristic
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (p : ℕ) :
-    ((pResidualOf H p).subgroupOf H).Characteristic := by
-  classical
-  let family : Set (Subgroup H) :=
-    {N : Subgroup H | N.Normal ∧ ∃ n : ℕ, N.index = p ^ n}
-  have hNres : (pResidualOf H p).subgroupOf H = sInf family := by
-    unfold pResidualOf
-    exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective (sInf family)
-  rw [hNres]
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro e
-  exact pResidual_map_iso (G := H) (H := H) p e
-
 /-- `O^p(H)` is normal in `H`. -/
 public instance fstar_pResidualOf_subgroupOf_normal
     {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) (p : ℕ) :
     ((pResidualOf H p).subgroupOf H).Normal := by
   have : ((pResidualOf H p).subgroupOf H).Characteristic :=
-    fstar_pResidualOf_subgroupOf_characteristic H p
+    pResidualOf_subgroupOf_characteristic H p
   infer_instance
 
 /-- `H / O^p(H)` is a `p`-group. -/
@@ -172,129 +144,7 @@ public theorem fstar_characteristic_map_of_mulEquiv
     simpa [Subgroup.map_map] using hα'
   simpa [Subgroup.map_map, htrans] using hα''
 
-/-- The `p`-residual of a `p`-residual is itself. -/
-public theorem fstar_pResidualOf_idempotent
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (p : ℕ) (hp : p.Prime) :
-    pResidualOf (pResidualOf H p) p = pResidualOf H p := by
-  classical
-  let R : Subgroup G := pResidualOf H p
-  let Q : Subgroup G := pResidualOf R p
-  have hRleH : R ≤ H := pResidualOf_le H p
-  have hQleR : Q ≤ R := pResidualOf_le R p
-  have hQleH : Q ≤ H := hQleR.trans hRleH
-  have hQnormH : (Q.subgroupOf H).Normal := by
-    let RH : Subgroup (↥H) := R.subgroupOf H
-    let K' : Subgroup RH := (Q.subgroupOf H).subgroupOf RH
-    let QR : Subgroup (↥R) := Q.subgroupOf R
-    let e : RH ≃* R := Subgroup.subgroupOfEquivOfLe hRleH
-    have hQRchar : QR.Characteristic := fstar_pResidualOf_subgroupOf_characteristic R p
-    have hK'eq : K' = QR.map e.symm.toMonoidHom := by
-      ext q
-      constructor
-      · intro hq
-        have hq1 : (q : ↥H) ∈ Q.subgroupOf H := Subgroup.mem_subgroupOf.mp hq
-        have hq2 : (q : G) ∈ Q := Subgroup.mem_subgroupOf.mp hq1
-        let x : ↥R := ⟨(q : G), hQleR hq2⟩
-        refine Subgroup.mem_map.mpr ⟨x, ?_, ?_⟩
-        · rw [Subgroup.mem_subgroupOf]
-          exact hq2
-        · ext
-          rfl
-      · intro hq
-        rcases (Subgroup.mem_map).1 hq with ⟨x, hx, rfl⟩
-        have hxQ : (x : G) ∈ Q := (Subgroup.mem_subgroupOf).1 hx
-        rw [Subgroup.mem_subgroupOf]
-        rw [Subgroup.mem_subgroupOf]
-        exact hxQ
-    have hK'char : K'.Characteristic := hK'eq ▸
-      fstar_characteristic_map_of_mulEquiv e.symm hQRchar
-    have : K'.Characteristic := hK'char
-    have hK'norm : (K'.map RH.subtype).Normal :=
-      ConjAct.normal_of_characteristic_of_normal (H := RH) (K := K')
-    have hmap : K'.map RH.subtype = Q.subgroupOf H := by
-      have hQRHle : Q.subgroupOf H ≤ RH := Subgroup.subgroupOf_mono H hQleR
-      simpa [K'] using (Subgroup.map_subgroupOf_eq_of_le (G := H)
-        (H := Q.subgroupOf H) (K := RH) hQRHle)
-    exact hmap ▸ hK'norm
-  have hQHR : IsPGroup p (H ⧸ R.subgroupOf H) :=
-    fstar_isPGroup_quotient_pResidualOf H p hp
-  have hQRp : IsPGroup p (R ⧸ Q.subgroupOf R) :=
-    fstar_isPGroup_quotient_pResidualOf R p hp
-  have hQquot : IsPGroup p (H ⧸ Q.subgroupOf H) := by
-    classical
-    let : Fact p.Prime := ⟨hp⟩
-    rcases (IsPGroup.iff_card.mp hQHR) with ⟨a, ha⟩
-    rcases (IsPGroup.iff_card.mp hQRp) with ⟨b, hb⟩
-    have hQindex : (Q.subgroupOf H).index =
-        (Q.subgroupOf R).index * (R.subgroupOf H).index := by
-      have hQHRle : Q.subgroupOf H ≤ R.subgroupOf H := Subgroup.subgroupOf_mono H hQleR
-      have hrel := Subgroup.relIndex_mul_index (G := ↥H)
-        (H := Q.subgroupOf H) (K := R.subgroupOf H) hQHRle
-      have hrel2 : (Q.subgroupOf H).relIndex (R.subgroupOf H) = (Q.subgroupOf R).index := by
-        have h := Subgroup.relIndex_subgroupOf (G := G) (H := Q) (K := R) (L := H) hRleH
-        simpa [Subgroup.relIndex] using h
-      simpa [hrel2, Subgroup.index_eq_card] using hrel.symm
-    have hcard : Nat.card (H ⧸ Q.subgroupOf H) = p ^ (a + b) := by
-      calc
-        Nat.card (H ⧸ Q.subgroupOf H) = (Q.subgroupOf H).index :=
-          (Subgroup.index_eq_card (Q.subgroupOf H)).symm
-        _ = (Q.subgroupOf R).index * (R.subgroupOf H).index := hQindex
-        _ = Nat.card (R ⧸ Q.subgroupOf R) * Nat.card (H ⧸ R.subgroupOf H) := by
-          rw [Subgroup.index_eq_card, Subgroup.index_eq_card]
-        _ = p ^ b * p ^ a := by rw [hb, ha]
-        _ = p ^ (b + a) := by rw [pow_add]
-        _ = p ^ (a + b) := by rw [add_comm]
-    exact IsPGroup.of_card hcard
-  have hResleQ : pResidualOf H p ≤ Q :=
-    fstar_pResidualOf_le_of_quotient_isPGroup H Q p hp hQleH hQnormH hQquot
-  exact le_antisymm hQleR hResleQ
-
 /-! ## `O_p(F(A))` centralizers -/
-
-/-- `O_p(A) ≤ F(A)`. -/
-public theorem fstar_qCoreOf_le_fittingSubgroupOf {G : Type u} [Group G] [Finite G]
-    (A : Subgroup G) (p : ℕ) (hp : p.Prime) : qCoreOf A p ≤ fittingSubgroupOf A := by
-  let : Fact p.Prime := ⟨hp⟩
-  have hle : pCore p (↥A) ≤ fittingSubgroup (↥A) := pCore_le_fitting (G := ↥A) p
-  exact Subgroup.map_mono (f := A.subtype) hle
-
-/-- `F(A)` is the join of its `O_q(A)`. -/
-public theorem fstar_fittingSubgroupOf_eq_iSup_qCoreOf {G : Type u} [Group G] [Finite G]
-    (A : Subgroup G) :
-    fittingSubgroupOf A =
-      ⨆ q : (Nat.card (↥A)).primeFactors.attach, qCoreOf A q.1.1 := by
-  unfold fittingSubgroupOf qCoreOf
-  rw [fitting_eq_sup_pCore, Subgroup.map_iSup]
-
-/-- For distinct primes, `O_q(A)` centralizes `O_p(A)`. -/
-public theorem fstar_qCoreOf_centralizer_of_ne {G : Type u} [Group G] [Finite G]
-    (A : Subgroup G) {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
-    qCoreOf A q ≤ Subgroup.centralizer ((qCoreOf A p : Subgroup G) : Set G) := by
-  let : Fact p.Prime := ⟨hp⟩
-  let : Fact q.Prime := ⟨hq⟩
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  rcases (Subgroup.mem_map).1 hx with ⟨x₀, hx₀, rfl⟩
-  rcases (Subgroup.mem_map).1 hy with ⟨y₀, hy₀, rfl⟩
-  have hdisj : Disjoint (pCore q (↥A)) (pCore p (↥A)) :=
-    IsPGroup.disjoint_of_ne q p (hne.symm)
-      (pCore q (↥A)) (pCore p (↥A))
-      (pCore_isPGroup (p := q) (G := ↥A)) (pCore_isPGroup (p := p) (G := ↥A))
-  have hcomm₀ : ⁅x₀, y₀⁆ = (1 : ↥A) := by
-    have hmem : ⁅x₀, y₀⁆ ∈ ⁅pCore q (↥A), pCore p (↥A)⁆ :=
-      Subgroup.commutator_mem_commutator hx₀ hy₀
-    have hle : ⁅pCore q (↥A), pCore p (↥A)⁆ ≤
-        pCore q (↥A) ⊓ pCore p (↥A) :=
-      Subgroup.commutator_le_inf (H₁ := pCore q (↥A)) (H₂ := pCore p (↥A))
-    have hinf : (pCore q (↥A) ⊓ pCore p (↥A) : Subgroup (↥A)) = ⊥ := by
-      exact hdisj.eq_bot
-    have : ⁅x₀, y₀⁆ ∈ (⊥ : Subgroup (↥A)) := by
-      rw [← hinf]
-      exact hle hmem
-    simpa using this
-  exact congrArg Subtype.val ((commutatorElement_eq_one_iff_mul_comm.mp hcomm₀).symm)
 
 /-- `O_q(A) ≤ O_q(F(A))`. -/
 public theorem fstar_qCoreOf_le_qCoreOf_fittingSubgroupOf
@@ -304,7 +154,7 @@ public theorem fstar_qCoreOf_le_qCoreOf_fittingSubgroupOf
   let : Fact q.Prime := ⟨hq⟩
   let F : Subgroup G := fittingSubgroupOf A
   let Q : Subgroup G := qCoreOf A q
-  have hQF : Q ≤ F := fstar_qCoreOf_le_fittingSubgroupOf A q hq
+  have hQF : Q ≤ F := qCoreOf_le_fittingSubgroupOf A q hq
   have hFleA : F ≤ A := by
     intro x hx
     rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, rfl⟩
@@ -356,7 +206,7 @@ public theorem fstar_center_qCoreOf_fitting_centralizes_fitting
     simpa [hz] using congrArg Subtype.val hcomm
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
-  rw [fstar_fittingSubgroupOf_eq_iSup_qCoreOf A] at hx
+  rw [fittingSubgroupOf_eq_iSup_qCoreOf A] at hx
   rw [Subgroup.iSup_eq_closure] at hx
   have hgen : ∀ y : G,
       y ∈ ⋃ q : (Nat.card (↥A)).primeFactors.attach, (qCoreOf A q.1.1 : Set G) →
@@ -371,7 +221,7 @@ public theorem fstar_center_qCoreOf_fitting_centralizes_fitting
     · have hqCoreF : qCoreOf A q.1.1 ≤ qCoreOf F q.1.1 :=
         fstar_qCoreOf_le_qCoreOf_fittingSubgroupOf A q.1.1 hqprime
       have hC : qCoreOf F q.1.1 ≤ Subgroup.centralizer (P : Set G) :=
-        fstar_qCoreOf_centralizer_of_ne F hp hqprime (by
+        qCoreOf_centralizer_of_ne F hp hqprime (by
           intro hpq
           exact hqp hpq.symm)
       have hzY : z * y = y * z :=
@@ -527,112 +377,7 @@ public theorem fstar_center_qCoreOf_fitting_le_qCoreOf_S
   change Z ≤ qCoreOf S p
   simpa [hZmap, qCoreOf] using hmap
 
-/-- Every element of `H` whose order is coprime to `p` lies in `O^p(H)`. -/
-public theorem fstar_mem_pResidualOf_of_order_coprime
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (p : ℕ) (hp : p.Prime) {x : G} (hx : x ∈ H)
-    (hcop : Nat.Coprime p (orderOf x)) : x ∈ pResidualOf H p := by
-  rw [pResidualOf]
-  refine Subgroup.mem_map.mpr ⟨⟨x, hx⟩, ?_, rfl⟩
-  rw [Subgroup.mem_sInf]
-  intro N hN
-  rcases hN with ⟨hNnormal, n, hn⟩
-  let : Fact p.Prime := ⟨hp⟩
-  have hQ : IsPGroup p (H ⧸ N) := IsPGroup.of_card (n := n) (by
-    rw [← hn]
-    exact (Subgroup.index_eq_card N).symm)
-  let q : H ⧸ N := QuotientGroup.mk' N ⟨x, hx⟩
-  have hcopH : Nat.Coprime p (orderOf (⟨x, hx⟩ : H)) := by
-    have hord : orderOf (⟨x, hx⟩ : H) = orderOf x :=
-      (orderOf_injective H.subtype H.subtype_injective (⟨x, hx⟩ : H)).symm
-    rwa [hord]
-  have hqcop : (orderOf q).Coprime (orderOf (⟨x, hx⟩ : H)) :=
-    hQ.orderOf_coprime hcopH q
-  have hqdiv : orderOf q ∣ orderOf (⟨x, hx⟩ : H) :=
-    orderOf_map_dvd (QuotientGroup.mk' N) (⟨x, hx⟩)
-  have hq1 : q = 1 :=
-    (orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hqcop dvd_rfl hqdiv))
-  exact (QuotientGroup.eq_one_iff (N := N) (x := (⟨x, hx⟩ : H))).1 hq1
-
 /-! ## Component normality and subnormal transport -/
-
-/-- The image of the center under a group isomorphism is the center. -/
-private theorem fstar_map_center_eq_center_of_mulEquiv {G H : Type u}
-    [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  apply le_antisymm
-  · intro x hx
-    rcases hx with ⟨y, hy, rfl⟩
-    exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-  · intro x hx
-    refine ⟨e.symm x, ?_, ?_⟩
-    · exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-    · exact e.apply_symm_apply x
-
-/-- Quasisimplicity is invariant under a group isomorphism. -/
-private theorem fstar_isQuasisimple_mulEquiv
-    {G H : Type u} [Group G] [Group H]
-    (e : G ≃* H) (hG : IsQuasisimple G) :
-    IsQuasisimple H := by
-  have hNontriv : Nontrivial H := by
-    let : Nontrivial G := hG.1
-    exact e.toEquiv.injective.nontrivial
-  have hPerf : Group.IsPerfect H := by
-    let : Group.IsPerfect G := (Group.isPerfect_def).2 hG.2.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.toEquiv.surjective
-  have hSimple : IsSimpleGroup (H ⧸ Subgroup.center H) := by
-    have he : (Subgroup.center G).map e.toMonoidHom = Subgroup.center H :=
-      fstar_map_center_eq_center_of_mulEquiv e
-    exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e he)).mp hG.2.2
-  exact ⟨hNontriv, (Group.isPerfect_def).1 hPerf, hSimple⟩
-
-/-- Conjugation by an ambient element transports quasisimplicity. -/
-public theorem fstar_isQuasisimple_conjugateSubgroup
-    {G : Type u} [Group G]
-    (E : Subgroup G) (g : G) (hE : IsQuasisimple E) :
-    IsQuasisimple (conjugateSubgroup E g) :=
-  fstar_isQuasisimple_mulEquiv ((MulAut.conj g).subgroupMap E) hE
-
-/-- Conjugation by an ambient element transports subnormality. -/
-public theorem fstar_isSubnormal_conjugateSubgroup
-    {G : Type u} [Group G]
-    (E : Subgroup G) (g : G) (hE : E.IsSubnormal) :
-    (conjugateSubgroup E g).IsSubnormal := by
-  simpa [conjugateSubgroup] using hE.map (MulAut.conj g).surjective
-
-/-- A conjugate (by an element of `A`) of a component of `A` is again a
-component of `A`. -/
-public theorem fstar_isComponentOf_conjugateSubgroup_of_mem
-    {G : Type u} [Group G]
-    {E A : Subgroup G} (hE : IsComponentOf E A) (a : G) (ha : a ∈ A) :
-    IsComponentOf (conjugateSubgroup E a) A := by
-  refine ⟨?_, ?_, fstar_isQuasisimple_conjugateSubgroup E a hE.2.2⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨e, he, rfl⟩
-    exact A.mul_mem (A.mul_mem ha (hE.1 he)) (A.inv_mem ha)
-  · have hsnA : (E.subgroupOf A).IsSubnormal := hE.2.1
-    have hconjA : (conjugateSubgroup (E.subgroupOf A) (⟨a, ha⟩ : ↥A)).IsSubnormal :=
-      fstar_isSubnormal_conjugateSubgroup (E.subgroupOf A) (⟨a, ha⟩ : ↥A) hsnA
-    have hEq : conjugateSubgroup (E.subgroupOf A) (⟨a, ha⟩ : ↥A) =
-        (conjugateSubgroup E a).subgroupOf A := by
-      ext x
-      constructor
-      · intro hx
-        rw [Subgroup.mem_subgroupOf]
-        rcases (Subgroup.mem_map).1 hx with ⟨k, hk, hkx⟩
-        exact Subgroup.mem_map.mpr ⟨(k : G), (Subgroup.mem_subgroupOf).1 hk,
-          by simpa [conjugateSubgroup] using congrArg Subtype.val hkx⟩
-      · intro hx
-        rw [Subgroup.mem_subgroupOf] at hx
-        rcases (Subgroup.mem_map).1 hx with ⟨y, hy, hxy⟩
-        let v : ↥A := ⟨y, hE.1 hy⟩
-        refine Subgroup.mem_map.mpr ⟨v, ?_, ?_⟩
-        · rw [Subgroup.mem_subgroupOf]
-          exact hy
-        · ext
-          simpa [v, conjugateSubgroup] using hxy
-    simpa [hEq] using hconjA
 
 /-- The layer `E(A)` is normal in `A`. -/
 public theorem fstar_componentLayerOf_isNormalIn {G : Type u} [Group G]
@@ -648,7 +393,7 @@ public theorem fstar_componentLayerOf_isNormalIn {G : Type u} [Group G]
       intro y hy
       rcases (Set.mem_iUnion).1 hy with ⟨E, hyE⟩
       exact Subgroup.mem_sSup_of_mem
-        (fstar_isComponentOf_conjugateSubgroup_of_mem E.2 a ha)
+        (isComponentOf_conjugateSubgroup_of_mem E.2 a ha)
         (by
           exact Subgroup.mem_map.mpr ⟨y, hyE, by simp⟩)
     refine Subgroup.closure_induction'' hgen ?_ ?_ ?_ he
@@ -738,42 +483,6 @@ public theorem fstar_isSubnormal_subgroupOf_of_subnormal_subgroupOf_normal
 
 /-! ## Self-centralizing subnormal subgroups of `F*(A)` -/
 
-/-- Transport of commutator triviality through `subgroupOf`. -/
-public theorem fstar_commutator_subgroupOf_eq_bot_iff_of_le
-    {G : Type u} [Group G] {A B H : Subgroup G}
-    (hAH : A ≤ H) (hBH : B ≤ H) :
-    ⁅A.subgroupOf H, B.subgroupOf H⁆ = ⊥ ↔ ⁅A, B⁆ = ⊥ := by
-  constructor
-  · intro hbot
-    have hmap : (⁅A.subgroupOf H, B.subgroupOf H⁆).map H.subtype = ⊥ := by
-      rw [hbot]
-      exact Subgroup.map_bot H.subtype
-    have hm : ⁅(A.subgroupOf H).map H.subtype, (B.subgroupOf H).map H.subtype⁆ = ⊥ := by
-      rw [← Subgroup.map_commutator (H₁ := A.subgroupOf H) (H₂ := B.subgroupOf H)
-        (f := H.subtype)]
-      exact hmap
-    have hA : (A.subgroupOf H).map H.subtype = A := Subgroup.map_subgroupOf_eq_of_le hAH
-    have hB : (B.subgroupOf H).map H.subtype = B := Subgroup.map_subgroupOf_eq_of_le hBH
-    simpa [hA, hB] using hm
-  · intro hbot
-    have hm : (⁅A.subgroupOf H, B.subgroupOf H⁆).map H.subtype = ⊥ := by
-      rw [Subgroup.map_commutator (H₁ := A.subgroupOf H) (H₂ := B.subgroupOf H)
-        (f := H.subtype)]
-      rw [Subgroup.map_subgroupOf_eq_of_le hAH, Subgroup.map_subgroupOf_eq_of_le hBH]
-      exact hbot
-    exact (Subgroup.map_eq_bot_iff_of_injective (H := ⁅A.subgroupOf H, B.subgroupOf H⁆)
-      (f := H.subtype) (hf := H.subtype_injective)).mp hm
-
-/-- A component of `A` is a component of the ambient group `↥A`. -/
-public theorem fstar_isComponentOf_subgroupOf_top
-    {G : Type u} [Group G]
-    {A E : Subgroup G} (hE : IsComponentOf E A) :
-    IsComponentOf (E.subgroupOf A) (⊤ : Subgroup (↥A)) := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact Subgroup.IsSubnormal.subgroupOf (K := (⊤ : Subgroup (↥A))) hE.2.1
-  · exact fstar_isQuasisimple_mulEquiv
-      (Subgroup.subgroupOfEquivOfLe hE.1).symm hE.2.2
-
 /-- `F*(A) ≤ A`. -/
 public theorem fstar_generalizedFittingSubgroupOf_le {G : Type u} [Group G]
     (A : Subgroup G) : generalizedFittingSubgroupOf A ≤ A := by
@@ -836,38 +545,6 @@ public theorem fstar_componentLayer_le_selfCentralizingSubnormal
     intro x hx
     exact hCS ⟨hEX hx, hEC hx⟩
 
-/-- If `z` centralizes two subgroups, it centralizes their join. -/
-public theorem fstar_centralizer_of_centralizes_join
-    {G : Type u} [Group G] {F E : Subgroup G} {z : G}
-    (hzF : z ∈ Subgroup.centralizer (F : Set G))
-    (hzE : z ∈ Subgroup.centralizer (E : Set G)) :
-    z ∈ Subgroup.centralizer ((F ⊔ E : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction'' ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rcases hy with hyF | hyE
-    · exact (Subgroup.mem_centralizer_iff.mp hzF) y hyF
-    · exact (Subgroup.mem_centralizer_iff.mp hzE) y hyE
-  · intro y hy
-    have hcomm : y * z = z * y := by
-      rcases hy with hyF | hyE
-      · exact (Subgroup.mem_centralizer_iff.mp hzF) y hyF
-      · exact (Subgroup.mem_centralizer_iff.mp hzE) y hyE
-    calc
-      y⁻¹ * z = y⁻¹ * (z * y * y⁻¹) := by group
-      _ = y⁻¹ * (y * z * y⁻¹) := by rw [hcomm]
-      _ = z * y⁻¹ := by group
-  · simp
-  · intro x y _hx _hy hx' hy'
-    calc
-      (x * y) * z = x * (y * z) := by group
-      _ = x * (z * y) := by rw [hy']
-      _ = (x * z) * y := by group
-      _ = (z * x) * y := by rw [hx']
-      _ = z * (x * y) := by group
-
 /-- `Z(F(A))` lies in every subnormal self-centralizing `S ≤ F*(A)`. -/
 public theorem fstar_centerFitting_le_selfCentralizingSubnormal
     {G : Type u} [Group G] [Finite G]
@@ -900,9 +577,98 @@ public theorem fstar_centerFitting_le_selfCentralizingSubnormal
     intro e he
     exact ((Subgroup.mem_centralizer_iff.mp (hEcentF he) z hzFmem).symm)
   have hzXcent : z ∈ Subgroup.centralizer (X : Set G) :=
-    fstar_centralizer_of_centralizes_join (F := F) (E := E) hzFcent hzEcent
+    FeitThompson.mem_centralizer_sup (A := F) (B := E) hzFcent hzEcent
   have hzScent : z ∈ Subgroup.centralizer (S : Set G) :=
     (Subgroup.centralizer_le (show (S : Set G) ⊆ (X : Set G) from hSF)) hzXcent
   exact hCS ⟨hzX, hzScent⟩
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- A nontrivial `O_p(A)` forces `p ∈ π(F(A))`. -/
+public theorem _root_.CFSG.GorensteinWalter.lemma25_mem_primesOfOrder_of_qCoreOf_ne_bot
+    {G : Type u} [Group G] [Finite G]
+    (A : Subgroup G) (p : ℕ) (hp : p.Prime)
+    (hQ : qCoreOf A p ≠ ⊥) :
+    p ∈ primesOfOrder (fittingSubgroupOf A) := by
+  let F : Subgroup G := fittingSubgroupOf A
+  let Q : Subgroup G := qCoreOf A p
+  have hQleF : Q ≤ F := qCoreOf_le_fittingSubgroupOf A p hp
+  have hQnt : Nontrivial (↥Q) := (Subgroup.nontrivial_iff_ne_bot Q).2 hQ
+  have : Fact p.Prime := ⟨hp⟩
+  rcases exists_ne (1 : ↥Q) with ⟨xQ, hxne⟩
+  let x : G := (xQ : ↥Q)
+  rcases (IsPGroup.iff_orderOf.mp (qCoreOf_isPGroup A p)) xQ with ⟨k, hk⟩
+  have hkpos : k ≠ 0 := by
+    intro hk0
+    have hord : orderOf xQ = 1 := by simpa [hk0] using hk
+    exact hxne (orderOf_eq_one_iff.mp hord)
+  have hpdvd : p ∣ orderOf xQ := by
+    rw [hk]
+    exact dvd_pow_self p hkpos
+  have hordG : orderOf x = orderOf xQ :=
+    (orderOf_injective Q.subtype Q.subtype_injective xQ)
+  have hpdvdG : p ∣ orderOf x := by
+    rw [hordG]
+    exact hpdvd
+  have hxG : x ∈ F := hQleF xQ.2
+  have hordF : orderOf x ∣ Nat.card (↥F) := by
+    have : Fintype (↥F) := Fintype.ofFinite _
+    let xF : ↥F := ⟨x, hxG⟩
+    have hord : orderOf xF = orderOf x :=
+      (orderOf_injective F.subtype F.subtype_injective xF).symm
+    simpa [hord] using orderOf_dvd_card (G := ↥F) (x := xF)
+  have hpdvdF : p ∣ Nat.card (↥F) := hpdvdG.trans hordF
+  have hpf : p ∈ (Nat.card (↥F)).primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨hp, hpdvdF, Nat.card_pos.ne'⟩
+  simpa [primesOfOrder] using hpf
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- A component of `G` contained in `H` is a component of `H`. -/
+public theorem isComponentOf_subgroupOf_local
+    {G : Type u} [Group G] {K H : Subgroup G}
+    (hK : IsComponentOf K (⊤ : Subgroup G))
+    (hKH : K ≤ H) :
+    IsComponentOf (K.subgroupOf H) (⊤ : Subgroup H) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro x hx
+    trivial
+  · have hKsn : K.IsSubnormal := by
+      have h' : ((K.subgroupOf (⊤ : Subgroup G)).map (⊤ : Subgroup G).subtype).IsSubnormal :=
+        hK.2.1.map (f := (⊤ : Subgroup G).subtype)
+          (by intro x; exact ⟨⟨x, trivial⟩, rfl⟩)
+      rwa [Subgroup.map_subgroupOf_eq_of_le (le_top : K ≤ (⊤ : Subgroup G))] at h'
+    have hmap' : ((K.subgroupOf H).subgroupOf (⊤ : Subgroup H)).map
+        (⊤ : Subgroup H).subtype = K.subgroupOf H :=
+      Subgroup.map_subgroupOf_eq_of_le (le_top : K.subgroupOf H ≤ (⊤ : Subgroup H))
+    have hsnmap : (((K.subgroupOf H).subgroupOf (⊤ : Subgroup H)).map
+        (⊤ : Subgroup H).subtype).IsSubnormal := by
+      rw [hmap']
+      exact hKsn.subgroupOf
+    have hsnc : (Subgroup.comap (⊤ : Subgroup H).subtype
+        (Subgroup.map (⊤ : Subgroup H).subtype
+          ((K.subgroupOf H).subgroupOf (⊤ : Subgroup H)))).IsSubnormal :=
+      Subgroup.IsSubnormal.comap (f := (⊤ : Subgroup H).subtype) hsnmap
+    have hc' : Subgroup.comap (⊤ : Subgroup H).subtype
+          (Subgroup.map (⊤ : Subgroup H).subtype
+            ((K.subgroupOf H).subgroupOf (⊤ : Subgroup H))) =
+        (K.subgroupOf H).subgroupOf (⊤ : Subgroup H) := by
+      rw [hmap']
+      apply le_antisymm
+      · intro x hx
+        exact (Subgroup.mem_subgroupOf).mpr ((Subgroup.mem_comap).mp hx)
+      · intro x hx
+        apply (Subgroup.mem_comap).mpr
+        exact (Subgroup.mem_subgroupOf).mp hx
+    simpa [hc'] using hsnc
+  · exact isQuasisimple_mulEquiv (Subgroup.subgroupOfEquivOfLe hKH).symm hK.2.2
 
 end CFSG.GorensteinWalter

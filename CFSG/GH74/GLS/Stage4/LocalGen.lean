@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage4.LocalCor97
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.StronglyEmbedded.UniqueCosetBasic
 public import CFSG.GH74.GLS.SP.GlueBN
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -167,28 +170,12 @@ theorem oneClass_of_transfer {Q : Type*} [Group Q] [Finite Q] {S S₀ : Subgroup
         (fun g' => hmem' g')
       exact hno N hN hNidx
 
-theorem orderOf_conj_eq (t x : G) : orderOf (x⁻¹ * t * x) = orderOf t := by
-  have := orderOf_injective (MulAut.conj x⁻¹).toMonoidHom (MulAut.conj x⁻¹).injective t
-  simpa [MulAut.conj_apply, mul_assoc] using this
-
-theorem mem_of_odd_orderOf {N : Subgroup G} (hN : N.index = 2) {x : G} (hx : Odd (orderOf x)) :
-    x ∈ N := by
-  obtain ⟨k, hk⟩ := hx
-  have hxp : x ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
-  have hsq : x * x ∈ N := Subgroup.mul_self_mem_of_index_two hN x
-  have heq : x = (x * x) ^ (k + 1) := by
-    calc x = x ^ (2 * k + 1) * x := by rw [hxp, one_mul]
-      _ = x ^ (2 * (k + 1)) := by rw [← pow_succ]; congr 1
-      _ = (x * x) ^ (k + 1) := by rw [pow_mul, sq]
-  rw [heq]
-  exact N.pow_mem hsq _
-
 theorem no_index_two {Q : Type*} [Group Q] [Finite Q] {S : Subgroup Q} (hSidx : ¬ 2 ∣ S.index)
     (hS : S ≤ Subgroup.closure {x : Q | Odd (orderOf x)}) :
     ∀ N : Subgroup Q, N.Normal → N.index ≠ 2 := by
   intro N hN hN2
   have h1 : Subgroup.closure {x : Q | Odd (orderOf x)} ≤ N :=
-    (Subgroup.closure_le N).2 (fun x hx => mem_of_odd_orderOf hN2 hx)
+    (Subgroup.closure_le N).2 (fun x hx => mem_of_odd_of_index_two hN2 hx)
   have hSN : S ≤ N := hS.trans h1
   have hdvd : N.index ∣ S.index := Subgroup.index_dvd_of_le hSN
   rw [hN2] at hdvd
@@ -263,27 +250,6 @@ structure Gen97 (p : ℕ) (H : Subgroup G) (r₁ r₂ : G) (U : Subgroup G) (roo
   P₀_normU : P₀ ≤ normalizer (U : Set G)
   Sylow_UP₀ : ∃ T : Sylow p G, (T : Subgroup G) = U ⊔ P₀
 
-theorem normalizer_sup_of_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ normalizer (A : Set G) → g ∈ normalizer (B : Set G) →
-      ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
-    intro g hA hB x hx
-    have : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · rw [Subgroup.mem_comap]
-        exact Subgroup.mem_sup_left (by simpa [MulAut.conj_apply] using (mem_normalizer_iff.1 hA a).1 ha)
-      · rw [Subgroup.mem_comap]
-        exact Subgroup.mem_sup_right (by simpa [MulAut.conj_apply] using (mem_normalizer_iff.1 hB b).1 hb)
-    have h2 := this hx
-    rw [Subgroup.mem_comap] at h2
-    simpa [MulAut.conj_apply] using h2
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hA hB x, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hx
-  simpa [mul_assoc] using this
-
 namespace Gen97
 
 variable {p : ℕ} {H : Subgroup G} {r₁ r₂ : G} {U : Subgroup G} {root : ℤ → Subgroup G}
@@ -355,7 +321,7 @@ theorem top [Finite G] [IsSimpleGroup G] (D : Cor97 p H r₁ r₂ U root)
       refine Subgroup.subset_closure ⟨?_, ?_⟩
       · simpa [MulAut.conj_apply] using G₀.mul_mem (G₀.mul_mem hn hy.1) (G₀.inv_mem hn)
       · have h1 : orderOf (n * y * n⁻¹) = orderOf y := by
-          have := orderOf_conj_eq y n⁻¹
+          have := ShultStronglyClosedTI.PairInvolutionFixedField.orderOf_conj_eq y n⁻¹
           simpa using this
         show Odd (orderOf (n * y * n⁻¹))
         rw [h1]
@@ -373,7 +339,7 @@ theorem top [Finite G] [IsSimpleGroup G] (D : Cor97 p H r₁ r₂ U root)
   have hcl : ∀ t ∈ S ⊓ (K₁ ⊔ K₂), orderOf t = 2 → ∃ g ∈ G₀, g * z * g⁻¹ = t := E.z_class
   have hone := oneClass_in hSG₀ E.S_pGroup E.S_sylow inf_le_left E.S_idx hS_odd hcl hzG₀
   have hFnorm : F ≤ normalizer (G₀ : Set G) := fun f hf =>
-    normalizer_sup_of_normalizer (E.F_normB hf) (E.F_normN hf)
+    mem_normalizer_sup_of_mem (E.F_normB hf) (E.F_normN hf)
   have hC : centralizer ({z} : Set G) ≤ G₀ ⊔ F :=
     E.C_le.trans (sup_le (sup_le (sup_le (hK₁.trans le_sup_left) (hK₂.trans le_sup_left))
       (hSG₀.trans le_sup_left)) le_sup_right)

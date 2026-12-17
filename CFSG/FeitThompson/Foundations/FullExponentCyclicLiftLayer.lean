@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Local.ClassTwoPrimeTorsionCharacteristic
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 import CFSG.FeitThompson.Foundations.SylowExponentPrimePart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -46,11 +48,6 @@ theorem le_omega1_of_card_eq_prime {B : Subgroup S} (hB : Nat.card B = p) : B �
   have h : (⟨x, hx⟩ : ↥B) ^ Nat.card ↥B = 1 := pow_card_eq_one'
   rw [hB] at h
   simpa using congrArg (Subgroup.subtype B) h
-
-private theorem card_lt_card_of_lt {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (h : H < K) : Nat.card H < Nat.card K :=
-  lt_of_le_of_ne (Nat.card_le_card_of_injective _ (Subgroup.inclusion_injective h.le))
-    fun he => absurd (Subgroup.eq_of_le_of_card_ge h.le he.ge) h.ne
 
 theorem card_omega1_le_sq [Finite S] (hp : p.Prime) (h3 : 3 ∉ elementaryAbelianRanks p S) :
     Nat.card ↥(omega1 p S) ≤ p ^ 2 := by
@@ -148,7 +145,7 @@ theorem card_range_powMonoidHom_eq_of_lt [Finite S] (hp : p.Prime) (hS : IsPGrou
     · exact h
   have h2 : d < 2 := by
     have hlt' : Nat.card ↥((powMonoidHom (p ^ m) : S →* S).range) < p ^ 2 :=
-      lt_of_lt_of_le (card_lt_card_of_lt hlt) (card_omega1_le_sq hp h3)
+      lt_of_lt_of_le (SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt) (card_omega1_le_sq hp h3)
     rw [hd] at hlt'
     exact (Nat.pow_lt_pow_iff_right hp.one_lt).1 hlt'
   rw [hd, show d = 1 by omega, pow_one]

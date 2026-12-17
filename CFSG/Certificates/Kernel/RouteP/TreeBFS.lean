@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.NatChain
 public import Certificates.Data.CFSGNative.HN.LevelChain
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.KS.RouteP
 open CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.KS.PK
 
 variable {n root : Nat} {letters : Array Table} {lv : Array Nat}
-
-theorem toNat_ofNat_of_lt' {k : Nat} (hk : k < 2 ^ 32) : (UInt32.ofNat k).toNat = k := by
-  rw [UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hk
 
 theorem hF_toList (hF : ∀ l ∈ lv, ∀ x < n, ap letters[l]! x < n) :
     ∀ l ∈ lv.toList, ∀ x < n, tabF letters l x < n :=
@@ -113,7 +111,7 @@ theorem exists_treeBFS_pts_iff (hn : n < 2 ^ 32) (hr : root < n)
     unfold ap
     rw [getElem!_pos _ k (by simpa using hk)]
     simp only [List.getElem_toArray, List.getElem_map]
-    rw [toNat_ofNat_of_lt' (hl _ (List.getElem_mem hk))]
+    rw [toNat_ofNat_lt (hl _ (List.getElem_mem hk))]
     exact List.getElem_mem hk
   · intro hx
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hx
@@ -121,7 +119,7 @@ theorem exists_treeBFS_pts_iff (hn : n < 2 ^ 32) (hr : root < n)
     unfold ap
     rw [getElem!_pos _ k (by simpa using hk)]
     simp only [List.getElem_toArray, List.getElem_map]
-    exact toNat_ofNat_of_lt' (hl _ (List.getElem_mem hk))
+    exact toNat_ofNat_lt (hl _ (List.getElem_mem hk))
 
 open CFSG.Sporadic.LevelChain.Native in
 theorem levelTrees_get {starts base : Array Nat} {i : Nat} (hi : i < base.size) :

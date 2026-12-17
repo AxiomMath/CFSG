@@ -8,6 +8,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_8_27
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_8_3_split
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -190,19 +192,6 @@ private theorem conjugate_family_card
   rw [← horbit, Nat.card_coe_set_eq,
     ← MulAction.index_stabilizer G P, hstab]
 
-/-- The elements of a subgroup of prime order `p` have order exactly `p`. -/
-private lemma orderOf_eq_prime_of_mem
-    {G : Type u} [Group G] {p : ℕ} [Fact p.Prime]
-    {H : Subgroup G} (hHcard : Nat.card H = p) {x : G} (hx : x ∈ H)
-    (hx1 : x ≠ 1) :
-    orderOf x = p := by
-  have hdvd : orderOf x ∣ p := by
-    simpa [hHcard] using Subgroup.orderOf_dvd_natCard H hx
-  rcases (Nat.dvd_prime (Fact.out : p.Prime)).mp hdvd with h1 | hp
-  · exfalso
-    exact hx1 (orderOf_eq_one_iff.mp h1)
-  · exact hp
-
 /-- A cyclic group of order `k` with `p ∣ k` has a unique subgroup of
 order `p`. -/
 public theorem secondCase_unique_order_p_subgroup_of_cyclic
@@ -232,7 +221,7 @@ public theorem secondCase_unique_order_p_subgroup_of_cyclic
     rw [Nat.card_zpowers]
     exact (Subgroup.orderOf_coe y).trans hy
   let hH0sub : {z : H0 // (z : G) ≠ 1} → Alpha :=
-    fun z => ⟨⟨(z : G), hH0le z.1.2⟩, orderOf_eq_prime_of_mem (H := H0)
+    fun z => ⟨⟨(z : G), hH0le z.1.2⟩, orderOf_eq_prime_of_mem_of_card_eq (H := H0)
       hH0card z.1.2 z.2⟩
   have hH0inj : Function.Injective hH0sub := by
     intro a b hab
@@ -271,18 +260,18 @@ public theorem secondCase_unique_order_p_subgroup_of_cyclic
     · rw [hx1]
       exact H0.one_mem
     · have hxT : x ∈ T := hHle hx
-      have hxord : orderOf x = p := orderOf_eq_prime_of_mem (H := H)
+      have hxord : orderOf x = p := orderOf_eq_prime_of_mem_of_card_eq (H := H)
         hHcard hx hx1
       exact hAlpha_sub ⟨⟨x, hxT⟩, hxord⟩
   · intro x hx
     by_cases hx1 : x = 1
     · rw [hx1]
       exact H.one_mem
-    · have hxord : orderOf x = p := orderOf_eq_prime_of_mem (H := H0)
+    · have hxord : orderOf x = p := orderOf_eq_prime_of_mem_of_card_eq (H := H0)
         hH0card hx hx1
       have hxT : x ∈ T := hH0le hx
       let hHsub : {z : H // (z : G) ≠ 1} → Alpha :=
-        fun z => ⟨⟨(z : G), hHle z.1.2⟩, orderOf_eq_prime_of_mem (H := H)
+        fun z => ⟨⟨(z : G), hHle z.1.2⟩, orderOf_eq_prime_of_mem_of_card_eq (H := H)
           hHcard z.1.2 z.2⟩
       have hHinj : Function.Injective hHsub := by
         intro a b hab
@@ -392,7 +381,7 @@ public theorem secondCase_linearEquation11_orbit_card_of_unique_torus_family
       exact hx ⟨x, hx0, hx1⟩
     exact hP0ne (le_bot_iff.mp hle)
   obtain ⟨x, hxP, hx1⟩ := hx
-  have hord : orderOf x = p := orderOf_eq_prime_of_mem (H := P0) hP0card hxP hx1
+  have hord : orderOf x = p := orderOf_eq_prime_of_mem_of_card_eq (H := P0) hP0card hxP hx1
   let T0 : {T : Subgroup G // ∃ g : G,
       T = U.map (MulAut.conj g).toMonoidHom} := (hpart x hord).choose
   have hT0x : x ∈ T0.1 := (hpart x hord).choose_spec.1
@@ -561,14 +550,9 @@ public theorem secondCase_linearEquation11_orbit_card_of_unique_torus_family
 
 /-! ## 2. The internal orbit through `E/Z(E)` -/
 
-/-- Unfolding of the conjugation action. -/
-private lemma conj_mul_eq {G : Type u} [Group G] (g x : G) :
-    (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := by
-  rfl
-
 /-- For `e ∈ E`, the quotient of the conjugate `P0^e` agrees with the
 conjugate of the quotient. -/
-private lemma quotient_conj_comm
+public lemma quotient_conj_comm
     {G : Type u} [Group G] (E : Subgroup G) (P0 : Subgroup G)
     (hP0leE : P0 ≤ E) (e : E) :
     ((P0.map (MulAut.conj (e : G)).toMonoidHom).subgroupOf E).map
@@ -589,14 +573,14 @@ private lemma quotient_conj_comm
     · exact Subgroup.mem_map.mpr ⟨xE, Subgroup.mem_comap.mpr hx, rfl⟩
     · calc
         (MulAut.conj (q e)).toMonoidHom (q xE)
-            = q e * q xE * (q e)⁻¹ := by exact conj_mul_eq (q e) (q xE)
+            = q e * q xE * (q e)⁻¹ := by exact wsup_conj_apply (q e) (q xE)
         _ = q (⟨(e : G) * (x : G) * (e : G)⁻¹,
               E.mul_mem (E.mul_mem e.2 (hP0leE hx)) (E.inv_mem e.2)⟩ : E) := by
               change q (e * xE * e⁻¹) = q e * q xE * (q e)⁻¹
               rw [map_mul, map_mul, map_inv]
         _ = q w := by
               congr 1
-              simpa [Subtype.ext_iff, mul_assoc] using (conj_mul_eq (e : G) (x : G)).trans hxw
+              simpa [Subtype.ext_iff, mul_assoc] using (wsup_conj_apply (e : G) (x : G)).trans hxw
         _ = z := hwz
   · intro hz
     rcases Subgroup.mem_map.mp hz with ⟨y, hy, hyz⟩
@@ -608,13 +592,13 @@ private lemma quotient_conj_comm
     refine Subgroup.mem_map.mpr ⟨exe, ?_, ?_⟩
     · -- exe ∈ (P0^e).subgroupOf E
       exact Subgroup.mem_comap.mpr
-        (Subgroup.mem_map.mpr ⟨(x : G), hxG, by exact conj_mul_eq (e : G) (x : G)⟩)
+        (Subgroup.mem_map.mpr ⟨(x : G), hxG, by exact wsup_conj_apply (e : G) (x : G)⟩)
     · calc
         q exe = q e * q ⟨(x : G), hP0leE hxG⟩ * (q e)⁻¹ := by
           change q (e * ⟨(x : G), hP0leE hxG⟩ * e⁻¹) = q e * q ⟨(x : G), hP0leE hxG⟩ * (q e)⁻¹
           rw [map_mul, map_mul, map_inv]
         _ = (MulAut.conj (q e)).toMonoidHom (q ⟨(x : G), hP0leE hxG⟩) := by
-              exact (conj_mul_eq (q e) (q ⟨(x : G), hP0leE hxG⟩)).symm
+              exact (wsup_conj_apply (q e) (q ⟨(x : G), hP0leE hxG⟩)).symm
         _ = (MulAut.conj (q e)).toMonoidHom y := by rw [hxy]
         _ = z := hyz
 

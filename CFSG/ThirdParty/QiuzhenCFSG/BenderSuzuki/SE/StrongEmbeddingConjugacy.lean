@@ -29,53 +29,6 @@ open PFAppendixIII PFchapter1section1
 
 universe u
 
-private theorem exists_involution_mem_zpowers_of_even_order
-    {X : Type u} [Group X] [Finite X] {r : X}
-    (hrEven : Even (orderOf r)) :
-    ∃ w : X, w ∈ Subgroup.zpowers r ∧ IsInvolution w := by
-  classical
-  let C : Subgroup X := Subgroup.zpowers r
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htwo : 2 ∣ Nat.card C := by
-    simpa [C, Nat.card_zpowers] using hrEven.two_dvd
-  obtain ⟨w, hwOrder⟩ :=
-    exists_prime_orderOf_dvd_card' (G := C) 2 htwo
-  refine ⟨(w : X), w.property, ?_⟩
-  have hwOrderX : orderOf (w : X) = 2 := by
-    rw [Subgroup.orderOf_coe, hwOrder]
-  have hw := (orderOf_eq_prime_iff (x := (w : X)) (p := 2)).mp hwOrderX
-  exact ⟨hw.2, hw.1⟩
-
-private theorem commute_with_zpowers_involution_of_product
-    {X : Type u} [Group X] {s t w : X}
-    (hs : IsInvolution s) (ht : IsInvolution t) (hw : IsInvolution w)
-    (hwMem : w ∈ Subgroup.zpowers (s * t)) :
-    Commute s w ∧ Commute t w := by
-  rcases Subgroup.mem_zpowers_iff.mp hwMem with ⟨n, hn⟩
-  have hsInv : s⁻¹ = s := hs.inv_eq_self
-  have htInv : t⁻¹ = t := ht.inv_eq_self
-  have hwInv : w⁻¹ = w := hw.inv_eq_self
-  have hss : s * s = 1 := by
-    simpa [pow_two] using hs.sq_eq_one
-  have hsSemi : SemiconjBy s (s * t) (s * t)⁻¹ := by
-    change s * (s * t) = (s * t)⁻¹ * s
-    rw [mul_inv_rev, hsInv, htInv, ← mul_assoc, hss, one_mul,
-      mul_assoc, hss, mul_one]
-  have htSemi : SemiconjBy t (s * t) (s * t)⁻¹ := by
-    change t * (s * t) = (s * t)⁻¹ * t
-    simp [hsInv, htInv, mul_assoc]
-  constructor
-  · change s * w = w * s
-    have h := hsSemi.zpow_right n
-    have hright : ((s * t)⁻¹) ^ n = w := by
-      rw [inv_zpow, hn, hwInv]
-    simpa only [hn, hright] using h.eq
-  · change t * w = w * t
-    have h := htSemi.zpow_right n
-    have hright : ((s * t)⁻¹) ^ n = w := by
-      rw [inv_zpow, hn, hwInv]
-    simpa only [hn, hright] using h.eq
-
 namespace IsStronglyEmbedded
 
 /-- If `s` is an involution in a strongly embedded subgroup `M` and `t` is
@@ -89,20 +42,20 @@ public theorem orderOf_mul_odd_of_mem_not_mem
   let alpha : conjugateCosetSpace M := QuotientGroup.mk 1
   have hsFix : s • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer M]
+    rw [MulAction.stabilizer_quotient M]
     exact hsM
   have htNotFix : t • alpha ≠ alpha := by
     intro htFix
     apply htM
     have htStab : t ∈ MulAction.stabilizer X alpha :=
       MulAction.mem_stabilizer_iff.mpr htFix
-    rwa [baseCoset_stabilizer M] at htStab
+    rwa [MulAction.stabilizer_quotient M] at htStab
   apply Nat.not_even_iff_odd.mp
   intro hEven
   obtain ⟨w, hwMem, hw⟩ :=
-    exists_involution_mem_zpowers_of_even_order hEven
+    PFchapter1section1.exists_involution_mem_zpowers_of_even_order hEven
   obtain ⟨hsw, htw⟩ :=
-    commute_with_zpowers_involution_of_product hs ht hw hwMem
+    PFchapter1section1.commute_with_zpowers_involution_of_product hs ht hw hwMem
   obtain ⟨gamma, hwGamma, hwUnique⟩ :=
     hM.involution_fixed_coset_unique hw
   have hsGamma : s • gamma = gamma := by
@@ -223,4 +176,29 @@ public theorem twoPrimeCore_le_center_of_involutionCore_eq_top
   exact Subgroup.mem_centralizer_singleton_iff.mp hxCentral
 
 end IsStronglyEmbedded
+end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open scoped Pointwise
+open PFAppendixIII
+
+/-- In a finite group with a strongly embedded subgroup, every normal
+subgroup containing one involution contains the full involution core. -/
+public theorem _root_.CFSG.BenderSuzuki.IsStronglyEmbedded.involutionCore_le_normal_of_mem
+    {G : Type u} [Group G] [Finite G]
+    {M K : Subgroup G} (hM : IsStronglyEmbedded M) [K.Normal]
+    {t : G} (ht : IsInvolution t) (htK : t ∈ K) :
+    involutionCore G ≤ K := by
+  rw [involutionCore_eq_closure, Subgroup.closure_le]
+  intro x hx
+  have hxInv : IsInvolution x := hx
+  obtain ⟨g, hg⟩ := hM.involutions_conjugate ht hxInv
+  rw [← hg]
+  simpa [rightConjugateElem, mul_assoc] using
+    (inferInstance : K.Normal).conj_mem t htK g⁻¹
+
 end CFSG.BenderSuzuki

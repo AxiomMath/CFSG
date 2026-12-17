@@ -175,14 +175,6 @@ private theorem eq_bot_of_perfect
   rw [iSup_of_empty] at hle
   exact le_bot_iff.1 hle
 
-private theorem ne_bot_of_isComponentOf {G : Type*} [Group G] {J C : Subgroup G}
-    (h : IsComponentOf J C) : J ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨x, y, hxy⟩ := h.2.2.2.toNontrivial.exists_pair_ne
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-  exact hxy (congrArg _ (Subsingleton.elim x y))
-
 theorem kgTwAdjNonIso :
     ∀ (n : ℕ), 1 ≤ n → 3 ∣ 2 ^ n + 1 → ∀ (K : Type) [Field K] [Finite K] (σ : K ≃+* K),
       Nat.card K = (2 ^ n) ^ 2 → (∀ c, σ c = c ^ 2 ^ n) →
@@ -252,9 +244,9 @@ theorem kgTwAdjNonIso :
       rw [← hmap]
       exact Subgroup.map_mono hJ.1
     have hJperf : ⁅J.map Θ, J.map Θ⁆ = J.map Θ := by
-      rw [← Subgroup.map_commutator, SCFourCover.commutator_eq_self_of_isComponentOf hJ]
+      rw [← Subgroup.map_commutator, ggComponent_perfect hJ]
     have hbot := eq_bot_of_perfect h3L S hap h1 hT h18 hρ hq2 hJle hJperf
-    exact ne_bot_of_isComponentOf hJ ((Subgroup.map_eq_bot_iff_of_injective _ hΘinj).1 hbot)
+    exact LocalAnalysis.ComponentInitial.ne_bot_of_isComponentOf hJ ((Subgroup.map_eq_bot_iff_of_injective _ hΘinj).1 hbot)
   ·
     have hq4 : 4 ≤ S.D.q := by
       rw [hSD]

@@ -11,7 +11,6 @@ public import CFSG.Open.StatedAPI
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
@@ -26,15 +25,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQuad
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSect1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B2FactorizationOffender
@@ -51,11 +47,16 @@ public import CFSG.Quasithin.EmptyFaithful.SmithD391Main
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.Vol2.Ch3Sec2Inputs
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -69,66 +70,11 @@ section IrrTop
 
 variable {G : Type*} [Group G] {V : Type*} [CommGroup V] [MulDistribMulAction G V]
 
-private theorem iso_of_iso_map_injOn {A : Type*} [Group A] {Q₁ Q₂ : Type*} [CommGroup Q₁]
-    [CommGroup Q₂] [MulDistribMulAction A Q₁] [MulDistribMulAction A Q₂] (θ : Q₁ →* Q₂)
-    (hθ : ∀ (a : A) (x : Q₁), θ (a • x) = a • θ x) {S : Subgroup Q₁} (hS : XMod.IsInv A S)
-    (hinj : ∀ x ∈ S, ∀ y ∈ S, θ x = θ y → x = y) {L₁ L₂ : Subgroup Q₁} (h₁ : L₁ ≤ S)
-    (h₂ : L₂ ≤ S) (h : XMod.Iso A (L₁.map θ) (L₂.map θ)) : XMod.Iso A L₁ L₂ := by
-  obtain ⟨φ, hφ⟩ := h
-  obtain ⟨e₁, he₁⟩ := exists_equivMap_of_injOn θ hinj h₁
-  obtain ⟨e₂, he₂⟩ := exists_equivMap_of_injOn θ hinj h₂
-  refine ⟨e₁.trans (φ.trans e₂.symm), fun a l l' hll' => ?_⟩
-  have hx : ∀ y : ↥(L₂.map θ), θ ((e₂.symm y : ↥L₂) : Q₁) = (y : Q₂) := fun y => by
-    rw [← he₂, MulEquiv.apply_symm_apply]
-  have h1 : a • ((e₁ l : ↥(L₁.map θ)) : Q₂) = ((e₁ l' : ↥(L₁.map θ)) : Q₂) := by
-    rw [he₁, he₁, ← hθ, hll']
-  have h2 := hφ a _ _ h1
-  apply hinj _ (hS a _ (h₂ (e₂.symm (φ (e₁ l))).2)) _ (h₂ (e₂.symm (φ (e₁ l'))).2)
-  show θ (a • ((e₂.symm (φ (e₁ l)) : ↥L₂) : Q₁)) = θ ((e₂.symm (φ (e₁ l')) : ↥L₂) : Q₁)
-  rw [hθ, hx, hx, h2]
-
-theorem mem_irrPlusOn_of_le {X T : Subgroup G} {W W' : Subgroup V}
-    (hTX : T ≤ Subgroup.normalizer (X : Set G)) (hWT : ∀ t ∈ T, ∀ w ∈ W, t • w ∈ W)
-    (hWX : IsModInv X W) (hW'T : ∀ t ∈ T, ∀ w ∈ W', t • w ∈ W') (hWW' : W ≤ W')
-    {I : Subgroup V} (hI : I ∈ IrrPlusOn X W T) : I ∈ IrrPlusOn X W' T := by
-  have hI' : I ∈ IrrPlus X W' := ⟨hI.1.1.trans hWW', hI.1.2⟩
-  refine (forall_smul_eq_iff_mem_irrPlusOn hTX hW'T hI').1 ?_
-  rintro t ⟨ht, hiso⟩
-  refine (forall_smul_eq_iff_mem_irrPlusOn hTX hWT hI.1).2 hI t ⟨ht, ?_⟩
-  have hle : modFix X W ≤ modFix X W' := XMod.fixed_mono hWW'
-  let θ : V ⧸ modFix X W →* V ⧸ modFix X W' := QuotientGroup.map _ _ (MonoidHom.id V) hle
-  have hθ : ∀ (a : ↥X) (x : V ⧸ modFix X W), θ (a • x) = a • θ x := by
-    intro a x
-    induction x using QuotientGroup.induction_on with
-    | H v => rfl
-  have hmap : ∀ J : Subgroup V, tilde X W' J = (tilde X W J).map θ := by
-    intro J
-    unfold tilde
-    rw [Subgroup.map_map]
-    rfl
-  have hinj : ∀ x ∈ tilde X W W, ∀ y ∈ tilde X W W, θ x = θ y → x = y := by
-    intro x hx y hy hxy
-    obtain ⟨v, hv, rfl⟩ := mem_tilde_iff.1 hx
-    obtain ⟨u, hu, rfl⟩ := mem_tilde_iff.1 hy
-    have h1 : (QuotientGroup.mk v : V ⧸ modFix X W') = QuotientGroup.mk u := hxy
-    rw [QuotientGroup.eq] at h1 ⊢
-    exact ⟨W.mul_mem (W.inv_mem hv) hu, h1.2⟩
-  have hItW : t • I ≤ W := by
-    intro x hx
-    obtain ⟨i, hi, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists x t I).1 hx
-    exact hWT t ht i (hI.1.1 hi)
-  rw [hmap, hmap] at hiso
-  exact iso_of_iso_map_injOn θ hθ (isInv_tilde hWX) hinj (tilde_mono hItW)
-    (tilde_mono hI.1.1) hiso
-
 end IrrTop
 
 section Nat3
 
 variable {Γ : Type*} [Group Γ] {Q : Type*} [CommGroup Q] [MulDistribMulAction Γ Q]
-
-private theorem card_statedSL_three_two : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
 
 private theorem exists_realizesVia_of_eq_top {V : Type*} [CommGroup V] [Finite V]
     (hV2 : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V = 2 ^ 3) {H : Subgroup (MulAut V)}
@@ -153,7 +99,7 @@ theorem exists_realizesVia_sl3_two (hQ : ∀ q : Q, q ^ 2 = 1) {Λ : Subgroup Γ
   have hAut : Nat.card (MulAut ↥Vt) = 168 := by
     rw [← Subgroup.card_top,
       ← Nat.card_eq_of_bijective π₀ (SmithD310U.bijective_of_realizesVia hπ₀),
-      card_statedSL_three_two]
+      Open.StatedAPI.card_statedSL_three_zmod_two]
   have : Finite (MulAut ↥Vt) := Nat.finite_of_card_ne_zero (by rw [hAut]; norm_num)
   apply Subgroup.eq_top_of_card_eq
   rw [hAut, ← hΛ]
@@ -192,7 +138,7 @@ theorem nB_smul_of_comm [Finite Q] {P : Subgroup Γ} {a : Γ} (ha : ∀ x ∈ P,
     (S : Subgroup Q) : nB P (a • S) = nB P S := by
   have hmap : P.map (MulAut.conj a).toMonoidHom = P := by
     ext x
-    rw [mem_conjMap]
+    rw [mem_map_conj_iff']
     constructor
     · intro hx
       have e : a⁻¹ * x * a = x := by
@@ -573,15 +519,10 @@ private theorem smul_ne_bot {G : Type*} [Group G] {Q : Type*} [CommGroup Q]
   have h2 := congrArg (g⁻¹ • ·) h1
   simpa using h2
 
-private theorem T_le_normalizer_Mp (hD : D3Std M Mp T L V) :
-    T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-  rw [hD.hyp.Mp_eq]
-  exact le_normalizer_conjClosure L T
-
 theorem mem_irrPlusOn_top (hD : D3Std M Mp T L V) : V ∈ IrrPlusOn Mp (⊤ : Subgroup W) T := by
   have hst : Mp ≤ stabSub (orbSup T V) :=
     (le_sup_left : Mp ≤ Mp ⊔ T).trans ((n1_sup_le_stabSub_sec hD.hyp).trans inf_le_left)
-  exact mem_irrPlusOn_of_le (T_le_normalizer_Mp hD)
+  exact mem_irrPlusOn_of_le (n2_hTX hD)
     (fun _ ht _ hw => mem_orbSup_of_mem_map ht hw) (fun a w hw => (hst a.2 w).2 hw)
     (fun _ _ _ _ => Subgroup.mem_top _) le_top hD.irrT
 
@@ -621,7 +562,7 @@ theorem not_iso_ml (hB : D321Base M Mp T L V t) (hVt : ∀ v ∈ V, ∀ y ∈ co
     rw [hB.conj_Lt_of_mem_normalizer (hB.T_le hsT) hsN] at h1
     exact h1
   have hmp := iso_mp_of_iso_ml hB hVt hsVt hiso
-  have heq := tilde_smul_eq_of_iso_of_mem_irrPlusOn (T_le_normalizer_Mp hB.hD)
+  have heq := tilde_smul_eq_of_iso_of_mem_irrPlusOn (n2_hTX hB.hD)
     (fun _ _ _ _ => Subgroup.mem_top _) (mem_irrPlusOn_top hB.hD) T.one_mem hsT
     (by rwa [one_smul])
   rw [one_smul] at heq
@@ -635,7 +576,7 @@ theorem tilde_eq_or_eq (hB : D321Base M Mp T L V t) {s x : MulAut W} (hsT : s �
   by_contra hne
   push Not at hne
   obtain ⟨hne1, hne2⟩ := hne
-  have hind := (sSupIndep_tilde_smul_of_mem_irrPlusOn (T_le_normalizer_Mp hB.hD)
+  have hind := (sSupIndep_tilde_smul_of_mem_irrPlusOn (n2_hTX hB.hD)
     (fun _ _ _ _ => Subgroup.mem_top _) (mem_irrPlusOn_top hB.hD)).1
   set S := {c : Subgroup (W ⧸ modFix Mp (⊤ : Subgroup W)) |
     ∃ r ∈ T, c = tilde Mp ⊤ (r • V)} with hSdef
@@ -697,7 +638,7 @@ private theorem tilde_smul_eq_or_eq (hB : D321Base M Mp T L V t) {s : MulAut W} 
   refine tilde_eq_or_eq hB hsT hxT ?_
   have hVU : V ≤ commSub (orbSup T V) L := by rw [hU]; exact le_sup_left
   have hxU : (commSub (orbSup T V) L).map x.toMonoidHom = commSub (orbSup T V) L := by
-    rw [← Z391.commSub_map_conj, mem_stabSub_iff_map_eq.1 (le_stabSub_orbSup T V hxT)]
+    rw [← ASVolI.burnsideKC_commSub_map_conj, StabLat.mem_stabSub_iff_map.1 (le_stabSub_orbSup T V hxT)]
     congr 1
     exact mem_normalizer_iff_conjAutSub.1 hxN
   have h1 : x • V ≤ V ⊔ V.map s.toMonoidHom := by
@@ -825,12 +766,6 @@ private theorem two_le_mult (hB : D321Base M Mp T L V t) (htop : orbSup T V ≠ 
       (QuotientGroup.mk' (modFix Mp (⊤ : Subgroup W))) :=
     htopQ (Subgroup.mem_top (QuotientGroup.mk w))
   rwa [comap_tilde, SmithD391.modFix_top_eq] at h1
-
-omit [Finite W] in
-private theorem rk_conjAutSub (g : MulAut W) (X : Subgroup (MulAut W)) :
-    rk ↥(conjAutSub g X) = rk ↥X := by
-  unfold rk conjAutSub
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 omit [Finite W] in
 private theorem rk_subgroupOf {X K : Subgroup (MulAut W)} (h : X ≤ K) :
@@ -1025,7 +960,7 @@ private theorem smul_le_tildeU (g : ↥(ML)) :
     Subgroup.pointwise_smul_le_pointwise_smul_iff.2 (h.hB.V_le_commV h.hVt)
   refine h1.trans (le_of_eq ?_)
   change (commV L).map (g : MulAut W).toMonoidHom = commV L
-  rw [map_commV_conjAutSub, mem_normalizer_iff_conjAutSub.1 g.2.2]
+  rw [map_commV_conj, mem_normalizer_iff_conjAutSub.1 g.2.2]
 
 private theorem Y_le :
     letI := qAct (ml_le_normalizer h.hB)
@@ -1174,7 +1109,7 @@ private theorem smul_tildeU_eq {g : MulAut W} (hg : g ∈ ML) :
   rw [smul_tildeQ h.hB.hD.hyp.Mp_normal]
   congr 1
   change (commV L).map g.toMonoidHom = commV L
-  rw [map_commV_conjAutSub, mem_normalizer_iff_conjAutSub.1 hg.2]
+  rw [map_commV_conj, mem_normalizer_iff_conjAutSub.1 hg.2]
 
 private theorem twelve_le_rk_tildeU : 12 ≤ rk ↥(tilde Mp ⊤ (commV L)) := by
   let _j := qAct (ml_le_normalizer h.hB)
@@ -1318,7 +1253,7 @@ private theorem swap_false {a₀ : MulAut W} (ha₀ : a₀ ∈ A)
     rw [hB.smul_tildeU, smul_tildeQ hB.hD.hyp.Mp_normal]
     congr 1
     change (commV L).map a₀.toMonoidHom = commV (conjAutSub t L)
-    rw [map_commV_conjAutSub, (hB.conj_swap (hAM ha₀) ha₀N).1]
+    rw [map_commV_conj, (hB.conj_swap (hAM ha₀) ha₀N).1]
   have hdisjU : tilde Mp ⊤ (commV L) ⊓ a₀M • tilde Mp ⊤ (commV L) = ⊥ := by
     rw [hswapU]
     exact hB.inf_tildeU h.hVt

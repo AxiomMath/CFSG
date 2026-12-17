@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Cent2Proof
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2Proof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBExcReeFinal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -273,7 +274,7 @@ theorem reeF4_centralizer_three (a : ℕ) (K : Type) [Field K] [Finite K] [CharP
   obtain ⟨g, hg⟩ := reeF4OrderThreeConj_holds a K ha hK y₀ y hy₀ hy
   subst hg
   refine ⟨K', hf, hfin, hK', ⟨?_⟩⟩
-  rw [← map_conj_centralizer_singleton_eq g y₀]
+  rw [← map_conj_cen g y₀]
   exact (Subgroup.equivMapOfInjective _ (MulAut.conj g).toMonoidHom
     (MulAut.conj g).injective).symm.trans e
 

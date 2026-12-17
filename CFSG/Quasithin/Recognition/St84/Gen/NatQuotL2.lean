@@ -67,7 +67,7 @@ private theorem natQuot_of_isL2Quot_top {P : Subgroup H} {n : ℕ} (hn : 2 ≤ n
       have hperf' : Group.IsPerfect ↥(⊤ : Subgroup (oTwoQuot ↥(⊤ : Subgroup H))) :=
         Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv).symm.toMonoidHom)
           (by simpa using (Subgroup.topEquiv).symm.surjective)
-      exact CFSG.Quasithin.perfect_le_oTwoUpper le_rfl hperf'
+      exact B1Red.perfect_le_oTwoUpper' le_rfl hperf'
     have hmap : (oTwoUpper (⊤ : Subgroup ↥(⊤ : Subgroup H))).map q = ⊤ := by
       rw [← oTwoUpper_map q (⊤ : Subgroup ↥(⊤ : Subgroup H)), Subgroup.map_top,
         MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective _), hp]
@@ -861,7 +861,7 @@ theorem natQuot_of_isL2Quot {G : Type} [Group G] {L P : Subgroup G} [Finite ↥L
     let Z : Subgroup G := centerOf L
     have hEtop : pCoreOf 2 (⊤ : Subgroup ↥L) = E.subgroupOf L := by
       ext x
-      rw [CFSG.Quasithin.F53Push.pCoreOf_top_eq, ← CFSG.Quasithin.F53Push.mem_pCoreOf_iff x,
+      rw [ASVolI.burnsideB2d_pCoreOf_top, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x,
         Subgroup.mem_subgroupOf]
     have hZtop : centerOf (⊤ : Subgroup ↥L) = Z.subgroupOf L := by
       ext x
@@ -889,7 +889,7 @@ theorem natQuot_of_isL2Quot {G : Type} [Group G] {L P : Subgroup G} [Finite ↥L
       exact ⟨(CFSG.Quasithin.F112R.oTwoQuotCongr
         (Subgroup.topEquiv (G := ↥L))).trans eL⟩
     have hPtop : IsSylowTwoOf (P.subgroupOf L) (⊤ : Subgroup ↥L) :=
-      CFSG.Quasithin.X1512.sylow_subgroupOf_top hP
+      AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hP
     have hnctop : NoCharNormal (P.subgroupOf L) (⊤ : Subgroup ↥L) :=
       noCharNormal_subgroupOf hP.1 hnc
     have hetop : IsElemAbelian 2 (pCoreOf 2 (⊤ : Subgroup ↥L)) := by
@@ -926,7 +926,7 @@ theorem natQuot_of_isL2Quot {G : Type} [Group G] {L P : Subgroup G} [Finite ↥L
       have hcommSub : ⁅pCoreOf 2 (⊤ : Subgroup ↥L), oTwoRes (⊤ : Subgroup ↥L)⁆ =
           (⁅E, oTwoUpper L⁆).subgroupOf L := by
         rw [hEtop, hRtop,
-          CFSG.GroupTheory.commutator_subgroupOf_eq (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
+          qd46_commutator_subgroupOf (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
             (oTwoUpper_le L)]
       apply hcommtop
       rw [hcommSub, hbotO]

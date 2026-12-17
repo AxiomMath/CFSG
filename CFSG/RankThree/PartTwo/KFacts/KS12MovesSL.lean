@@ -15,12 +15,6 @@ section SL
 
 variable {π : Bool} {p f : ℕ} {K : Type} [Field K]
 
-theorem cycThree_pow_three' : (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, coe_cycThree, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem exists_conj_eq_smul_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     {x : GL (Fin 3) K} (hx : x ∈ slPi π 3 (p ^ f) K) (hx3 : x ^ 3 = 1)
@@ -49,7 +43,7 @@ theorem exists_conj_eq_smul_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ 
       rw [hw, Units.val_mul, Units.val_mul, det_mul, det_mul, hC.2, mul_one,
         ← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]
     have hwS : w ∈ slPi π 3 (p ^ f) K := (mem_slPi_iff hπ).mpr ⟨hwH, hwdet⟩
-    have hw3 : w ^ 3 = 1 := by rw [hw, conj_pow, cycThree_pow_three', mul_one, mul_inv_cancel]
+    have hw3 : w ^ 3 = 1 := by rw [hw, conj_pow, Sec13.RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel]
     refine ⟨w, hwS, hw3, ?_⟩
     have hxe : x = g * diagTau hτ * g⁻¹ * z⁻¹ := by
       rw [← hD]
@@ -144,7 +138,7 @@ theorem exists_normalizer_moves_slPi (hK : PiField π p f K) (hq : ModThree π (
     rw [Units.val_pow_eq_pow_val, hζ, Units.val_mk0, ← pow_mul, mul_comm, pow_mul, hτ, one_pow,
       Units.val_one])
   set s : slPi π 3 (p ^ f) K :=
-    ⟨GeneralLinearGroup.scalar (Fin 3) ζ, scalar_mem_slPi_of_pow_three hK hq hζ3⟩
+    ⟨GeneralLinearGroup.scalar (Fin 3) ζ, HardMathSupport.Solomon.Coordinator.L3Model.scalar_mem_sl hK hq hζ3⟩
   have hsZ : s ∈ Z := Subgroup.mem_center_iff.mpr fun g =>
     Subtype.ext (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar ζ (g : GL (Fin 3) K)).eq
   have hs1 : s ≠ 1 := by

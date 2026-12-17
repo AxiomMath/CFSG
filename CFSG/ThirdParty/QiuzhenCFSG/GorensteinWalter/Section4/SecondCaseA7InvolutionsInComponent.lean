@@ -44,7 +44,7 @@ public theorem secondCase_a7_involutions_in_component
   have hoddEi : Odd Ei.index := Nat.not_even_iff_odd.mp hnotEven
   let : Ei.Normal := by
     apply Subgroup.normal_subgroupOf_of_le_normalizer
-    exact le_normalizer_of_isNormalIn d.E_normal
+    exact le_normalizer_of_isNormalIn_local d.E_normal
   have hquotOdd : Odd (Nat.card (M ⧸ Ei)) := by
     simpa only [Subgroup.index_eq_card] using hoddEi
   intro x hxM hxI

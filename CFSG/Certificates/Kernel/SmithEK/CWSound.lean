@@ -4,20 +4,13 @@ public import Certificates.Data.Kernel.SmithEKCW
 public import CFSG.LargeExtraspecial.S14SMICheck
 public import CFSG.Certificates.Kernel.SmithEK.TSound
 public import CFSG.Certificates.Kernel.SmithEK.SpanSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.SmithE.K
 
 open CFSG.SmithE
-
-theorem cwBit_eq (B v : Nat) : Nat.beq (Nat.land (Nat.shiftRight B v) 1) 1 = B.testBit v := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  have e : Nat.land (Nat.shiftRight B v) 1 = B / 2 ^ v % 2 := by
-    change (B >>> v) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e]
-  rcases Nat.mod_two_eq_zero_or_one (B / 2 ^ v) with h | h <;> rw [h] <;> rfl
 
 theorem cwK_cons (B e : Nat) (E : List Nat) (c : List Nat) (Cs : List (List Nat)) :
     cwK B (e :: E) (c :: Cs) = (Nat.blt e 2048 &&
@@ -30,7 +23,7 @@ theorem cwK_sound (B : Nat) : ∀ (E : List Nat) (Cs : List (List Nat)), cwK B E
   | [], _ :: _, h => absurd h (by simp [cwK])
   | _ :: _, [], h => absurd h (by simp [cwK])
   | e :: E, c :: Cs, h => by
-    rw [cwK_cons, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, cwBit_eq] at h
+    rw [cwK_cons, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, beq_bit] at h
     obtain ⟨hl, hk⟩ := cwK_sound B E Cs h.2
     refine ⟨by simp [hl], fun k hk' => ?_⟩
     cases k with

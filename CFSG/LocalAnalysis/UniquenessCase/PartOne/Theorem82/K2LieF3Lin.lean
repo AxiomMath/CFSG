@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K2LieDefs
 import CFSG.LieType.SemisimpleCentralizers.HeldLangI5Lin
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

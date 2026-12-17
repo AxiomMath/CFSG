@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.PLTypeHolds
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -267,7 +268,7 @@ theorem elevenThreeInspection_core (h85 : Asc81bEightFive) (h93 : Asc81bNineThre
     obtain ⟨h3, rfl⟩ := hSy _ _ _ n (quotPCore_congr hPP hPn) hsyl hntr
     obtain ⟨e5⟩ := quotPCore_congr hPP hPn
     obtain ⟨C, hCn, ⟨eC⟩⟩ := exists_altFive_of_symFive e5
-    have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+    have hcen := center_eq_bot_of_mulEquiv_alt
       (by norm_num : 4 ≤ 4 * 5) eL
     exact ⟨hp3 h3, ⟨20, by norm_num, ⟨10, rfl⟩,
       ⟨((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans eL⟩⟩,
@@ -284,7 +285,7 @@ theorem elevenThreeInspection_core (h85 : Asc81bEightFive) (h93 : Asc81bNineThre
     obtain ⟨e5⟩ := quotPCore_congr hPP ⟨φ⟩
     obtain ⟨C, hCn, ⟨eC⟩⟩ := exists_altFive_of_symFive_prod e5
     have hN16 : 10 ≤ N := by omega
-    have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+    have hcen := center_eq_bot_of_mulEquiv_alt
       (by omega : 4 ≤ N) eL
     exact ⟨hp3 h3, ⟨N, hN16, hNe,
       ⟨((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans eL⟩⟩,

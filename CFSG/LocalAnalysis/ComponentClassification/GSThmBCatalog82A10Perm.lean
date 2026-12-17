@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -20,11 +22,6 @@ theorem le_derivedSeries_of_perfect {G : Type*} [Group G] (P : Subgroup G) (hP :
       _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ :=
         Subgroup.commutator_mono (le_derivedSeries_of_perfect P hP n)
           (le_derivedSeries_of_perfect P hP n)
-
-theorem eq_bot_of_perfect_of_solvable {G : Type*} [Group G] [hG : Group.IsSolvable G]
-    (P : Subgroup G) (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  obtain ⟨n, hn⟩ := hG.solvable
-  exact eq_bot_iff.mpr (hn ▸ le_derivedSeries_of_perfect P hP n)
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
@@ -52,7 +49,7 @@ theorem perfect_fix_small (L : Subgroup (Perm α)) (hL : ⁅L, L⁆ = L) (S : Fi
     exact Group.IsPerfect.commutator_eq_top
   have hperf : ⁅ρ.range, ρ.range⁆ = ρ.range := by
     rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, hLtop]
-  have hbot := eq_bot_of_perfect_of_solvable ρ.range hperf
+  have hbot := eq_bot_of_perfect ρ.range hperf
   intro g hg x hx
   have h1 : ρ ⟨g, hg⟩ = 1 := by
     have : ρ ⟨g, hg⟩ ∈ ρ.range := ⟨_, rfl⟩
@@ -62,8 +59,8 @@ theorem perfect_fix_small (L : Subgroup (Perm α)) (hL : ⁅L, L⁆ = L) (S : Fi
   exact h2
 
 theorem mem_support_iff_of_commute {g σ : Perm α} (h : g * σ = σ * g) (x : α) :
-    g x ∈ σ.support ↔ x ∈ σ.support := by
-  simp only [Equiv.Perm.mem_support]
+    g x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := by
+  simp only [Equiv.Perm.mem_supportFinset_iff]
   have key : σ (g x) = g (σ x) := by
     change (σ * g) x = (g * σ) x
     rw [h]
@@ -76,18 +73,18 @@ theorem mem_support_iff_of_commute {g σ : Perm α} (h : g * σ = σ * g) (x : �
     apply g.injective
     rw [← key, hx']
 
-theorem commute_of_support_subset_compl {g σ : Perm α} (h : g.support ⊆ σ.supportᶜ) :
+theorem commute_of_support_subset_compl {g σ : Perm α} (h : g.supportFinset ⊆ σ.supportFinsetᶜ) :
     g * σ = σ * g := by
   have hd : Disjoint g σ := by
     intro x
-    by_cases hx : x ∈ σ.support
+    by_cases hx : x ∈ σ.supportFinset
     · left
       by_contra hgx
-      have := h (Equiv.Perm.mem_support.mpr hgx)
+      have := h (Equiv.Perm.mem_supportFinset_iff.mpr hgx)
       rw [Finset.mem_compl] at this
       exact this hx
     · right
-      exact Equiv.Perm.notMem_support.mp hx
+      exact Equiv.Perm.notMem_supportFinset_iff.mp hx
   exact hd.commute.eq
 
 end Perfect
@@ -100,7 +97,7 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
   ((alternatingGroup.ofSubtype T).range).map (alternatingGroup α).subtype
 
 theorem mem_altOn {T : Finset α} {g : Perm α} :
-    g ∈ altOn T ↔ g ∈ alternatingGroup α ∧ g.support ⊆ T := by
+    g ∈ altOn T ↔ g ∈ alternatingGroup α ∧ g.supportFinset ⊆ T := by
   constructor
   · rintro ⟨k, hk, rfl⟩
     exact ⟨k.2, (alternatingGroup.mem_range_ofSubtype_iff T k).mp hk⟩
@@ -129,25 +126,25 @@ section Involution
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
 theorem cycleType_of_orderOf_two {σ : Perm α} (h : orderOf σ = 2) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 ∧
-      σ.support.card = 2 * (σ.support.card / 2) ∧ 1 ≤ σ.support.card / 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 ∧
+      σ.supportFinset.card = 2 * (σ.supportFinset.card / 2) ∧ 1 ≤ σ.supportFinset.card / 2 := by
   obtain ⟨n, hn⟩ := cycleType_prime_order (h ▸ Nat.prime_two)
   rw [h] at hn
   have hsum := sum_cycleType σ
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have h2 : σ.support.card / 2 = n + 1 := by omega
+  have h2 : σ.supportFinset.card / 2 = n + 1 := by omega
   refine ⟨by rw [hn, h2], by omega, by omega⟩
 
 theorem card_centralizer_of_orderOf_two {σ : Perm (Fin 10)} (h : orderOf σ = 2) :
     Nat.card (centralizer ({σ} : Set (Perm (Fin 10)))) =
-      (10 - 2 * (σ.support.card / 2)).factorial * 2 ^ (σ.support.card / 2) *
-        (σ.support.card / 2).factorial := by
+      (10 - 2 * (σ.supportFinset.card / 2)).factorial * 2 ^ (σ.supportFinset.card / 2) *
+        (σ.supportFinset.card / 2).factorial := by
   obtain ⟨hct, -, hm⟩ := cycleType_of_orderOf_two h
-  have hne : σ.support.card / 2 ≠ 0 := by omega
+  have hne : σ.supportFinset.card / 2 ≠ 0 := by omega
   rw [nat_card_centralizer, hct, Multiset.sum_replicate, Multiset.prod_replicate, smul_eq_mul,
     Fintype.card_fin, Multiset.toFinset_replicate]
   simp only [hne, ↓reduceIte, Finset.prod_singleton, Multiset.count_replicate_self,
-    mul_comm (σ.support.card / 2) 2]
+    mul_comm (σ.supportFinset.card / 2) 2]
 
 end Involution
 
@@ -165,28 +162,20 @@ theorem orderOf_sigmaOne : orderOf sigmaOne = 2 :=
 theorem orderOf_sigmaTwo : orderOf sigmaTwo = 2 :=
   orderOf_eq_prime (by decide) (by decide)
 
-theorem card_support_sigmaOne : sigmaOne.support.card = 2 := by decide
+theorem card_support_sigmaOne : sigmaOne.supportFinset.card = 2 := by decide
 
-theorem card_support_sigmaTwo : sigmaTwo.support.card = 4 := by decide
+theorem card_support_sigmaTwo : sigmaTwo.supportFinset.card = 4 := by decide
 
-theorem support_sigmaTwo_compl : sigmaTwo.supportᶜ = fixTwo := by decide
+theorem support_sigmaTwo_compl : sigmaTwo.supportFinsetᶜ = fixTwo := by decide
 
 theorem mem_support_of_commute {g c : Perm (Fin 10)} (h : g * c = c * g) {x : Fin 10}
-    (hx : x ∈ c.support) : g x ∈ c.support := by
-  have h1 : (g * c * g⁻¹).support = c.support.map g.toEmbedding := support_conj
+    (hx : x ∈ c.supportFinset) : g x ∈ c.supportFinset := by
+  have h1 : (g * c * g⁻¹).supportFinset = c.supportFinset.map g.toEmbedding := supportFinset_conj
   rw [h, mul_inv_cancel_right] at h1
   rw [h1]
   exact Finset.mem_map_of_mem _ hx
 
-theorem eq_of_commute_two {g c₁ c₂ : Perm (Fin 10)} {x : Fin 10} (h₁ : g * c₁ = c₁ * g)
-    (h₂ : g * c₂ = c₂ * g) (hx₁ : x ∈ c₁.support) (hx₂ : x ∈ c₂.support)
-    (hint : c₁.support ∩ c₂.support = {x}) : g x = x := by
-  have : g x ∈ c₁.support ∩ c₂.support :=
-    Finset.mem_inter.mpr ⟨mem_support_of_commute h₁ hx₁, mem_support_of_commute h₂ hx₂⟩
-  rw [hint, Finset.mem_singleton] at this
-  exact this
-
-theorem threeCycle_mem (x a b : Fin 10) (hsupp : (swap x a * swap x b).support ⊆ fixTwo)
+theorem threeCycle_mem (x a b : Fin 10) (hsupp : (swap x a * swap x b).supportFinset ⊆ fixTwo)
     (hxa : x ≠ a) (hxb : x ≠ b) : swap x a * swap x b ∈ altOn fixTwo := by
   refine mem_altOn.mpr ⟨?_, hsupp⟩
   rw [mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hxa, Perm.sign_swap hxb]
@@ -194,10 +183,10 @@ theorem threeCycle_mem (x a b : Fin 10) (hsupp : (swap x a * swap x b).support �
 
 theorem fix_of_commute_altOn {g : Perm (Fin 10)}
     (hg : ∀ n ∈ altOn fixTwo, g * n = n * g) : ∀ x ∈ fixTwo, g x = x := by
-  have key : ∀ x a b c d : Fin 10, (swap x a * swap x b).support ⊆ fixTwo →
-      (swap x c * swap x d).support ⊆ fixTwo → x ≠ a → x ≠ b → x ≠ c → x ≠ d →
-      x ∈ (swap x a * swap x b).support → x ∈ (swap x c * swap x d).support →
-      (swap x a * swap x b).support ∩ (swap x c * swap x d).support = {x} → g x = x := by
+  have key : ∀ x a b c d : Fin 10, (swap x a * swap x b).supportFinset ⊆ fixTwo →
+      (swap x c * swap x d).supportFinset ⊆ fixTwo → x ≠ a → x ≠ b → x ≠ c → x ≠ d →
+      x ∈ (swap x a * swap x b).supportFinset → x ∈ (swap x c * swap x d).supportFinset →
+      (swap x a * swap x b).supportFinset ∩ (swap x c * swap x d).supportFinset = {x} → g x = x := by
     intro x a b c d hs₁ hs₂ hxa hxb hxc hxd hx₁ hx₂ hint
     exact eq_of_commute_two (hg _ (threeCycle_mem x a b hs₁ hxa hxb))
       (hg _ (threeCycle_mem x c d hs₂ hxc hxd)) hx₁ hx₂ hint

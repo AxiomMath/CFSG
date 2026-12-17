@@ -18,7 +18,7 @@ theorem not_dvd_card_center_thetaQuot (hSLB : N143.SectionListBound) {G : Type} 
     ¬ ℓ ∣ Nat.card (Subgroup.center (↥I ⧸ aschbacherSolvableCore p ↥I)) := by
   have hKI : CFSG.IsKGroup ↥I := hKP I hItop
   have heI : CFSG.Assembly.evenRank ↥I ≤ 3 :=
-    (CFSG.RankThree.PartTwo.evenRank_subgroup_le I).trans
+    (Sec9A.evenRank_subgroup_le I).trans
       ((CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank G).le.trans he)
   have hq : CFSG.IsQuasisimple (↥I ⧸ aschbacherSolvableCore p ↥I) :=
     isQuasisimple_thetaQuotient_of_mem_thetaComponentsAt hp hI
@@ -77,7 +77,7 @@ theorem oddDatum_of_pair (hSLB : N143.SectionListBound) (hInsp : Row8U3Inspectio
       have := hsimp
       have hItop : I ≠ ⊤ := by
         intro htop
-        exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab he1
+        exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab he1
           (eq_top_iff.2 (htop ▸ hIC))
       exact not_dvd_card_center_thetaQuot hSLB hKP he3.le hp hI hItop hp h7 hdvd
   · obtain ⟨P, PD⟩ := exists_planeData hSLB h hEA hF13.noTransvection ht.1 hs.1 htw hsw hts hK

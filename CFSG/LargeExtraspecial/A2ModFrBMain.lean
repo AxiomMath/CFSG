@@ -65,7 +65,7 @@ theorem lieModel_of_spin (hn : 4 ≤ n) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠
     rwa [hZ, Subgroup.mem_bot] at this
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .POmegaMinus n 2 1 :=
     ⟨Nat.prime_two, le_rfl, hn⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hkerZ.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective Ψ hsurj))
     (Or.inl ⟨by decide, statedClassicalModel_spin_quadMinus hadm (by rw [hK]; norm_num) hirr⟩)

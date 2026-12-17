@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8B18B
 public import CFSG.ClassicalInvolution.Q3.Q3AMLY5Stmt
 public import CFSG.ClassicalInvolution.Q3.Q3AMLYEdge
 public import CFSG.ClassicalInvolution.Q3.Q3T8B05
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,14 +37,6 @@ theorem commute_R_tY [IsSimpleGroup G] {K J : Subgroup G} {S : Sylow 2 G} {R T W
   have hcomm : Commutes T R :=
     l6_7_proved G Ω hΩ S T hTΩ R hRΩ hTS hRS (Ne.symm (T8R.R_ne_T hs))
   exact fun r hr => (hcomm t htT r hr).symm
-
-private theorem mem_of_eq' {H : Subgroup G} {a b : G} (e : a = b) (h : b ∈ H) : a ∈ H := by
-  rw [e]
-  exact h
-
-private theorem closure_eq_of_mem {A B : Set G} (h₁ : ∀ a ∈ A, a ∈ Subgroup.closure B)
-    (h₂ : ∀ b ∈ B, b ∈ Subgroup.closure A) : Subgroup.closure A = Subgroup.closure B :=
-  le_antisymm ((Subgroup.closure_le _).mpr h₁) ((Subgroup.closure_le _).mpr h₂)
 
 theorem layerShapeLeafY_proved :
     ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G] (Ω : Set (Subgroup G)) (K J : Subgroup G)
@@ -81,7 +74,7 @@ theorem vertexALeafY_of_layerShape : Q3AM.VertexALeafY := by
   have hzt : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hstd.hz hstd.hJ hstd.ht
   have hNK : Q3AM.NoTriangleAtEdge Ω K J := h.noTri
   have hB : CFSG.Open.IsElemAbelian 2 (Subgroup.closure ({z, t, s} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz2 ht2 hs2 hzt hs.comm_z hs.comm_t
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs2 hzt hs.comm_z hs.comm_t
   have hRsyl : IsSylow2In R K :=
     Disconnected.AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hstd.hR.1 hstd.hR.2.1
   have hRt : ∀ r ∈ R, r * t = t * r := commute_R_tY hstd
@@ -106,7 +99,7 @@ theorem vertexALeafY_of_layerShape : Q3AM.VertexALeafY := by
       rwa [← mul_assoc, hz2, one_mul] at this
     have hBgen : Subgroup.closure ({z, t, s} : Set G) =
         Subgroup.closure ({z, s, z * t} : Set G) :=
-      closure_eq_of_mem (fun a ha => by
+      closure_eq_of_mem' (fun a ha => by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         rcases ha with h | h | h <;> rw [h]
         exacts [hz₁, ht₁, hs₁]) (fun a ha => by
@@ -116,7 +109,7 @@ theorem vertexALeafY_of_layerShape : Q3AM.VertexALeafY := by
     exact hyp51At_vertexAY hstd hNK hs2 hs.comm_z hs.comm_t (Ne.symm hts) hRsyl hs.cent_R
       hs.norm_J hJ₁ hv₁ hLS1 hB hBgen
   ·
-    obtain ⟨S₁, R₁, T₁, W₁, hs₁⟩ := exists_std8_of_omegaNbr hstd.stand hstd.noTwins hstd.hz hJ₁ hv₁
+    obtain ⟨S₁, R₁, T₁, W₁, hs₁⟩ := c27_setupB hstd.stand hstd.noTwins hstd.hz hJ₁ hv₁
     have hz₂ : z ∈ Subgroup.closure ({z, t, z * s} : Set G) := Subgroup.subset_closure (by simp)
     have ht₂ : t ∈ Subgroup.closure ({z, t, z * s} : Set G) := Subgroup.subset_closure (by simp)
     have hzs₂ : z * s ∈ Subgroup.closure ({z, t, z * s} : Set G) :=
@@ -126,7 +119,7 @@ theorem vertexALeafY_of_layerShape : Q3AM.VertexALeafY := by
       rwa [← mul_assoc, hz2, one_mul] at this
     have hBgen : Subgroup.closure ({z, t, s} : Set G) =
         Subgroup.closure ({z, t, z * s} : Set G) :=
-      closure_eq_of_mem (fun a ha => by
+      closure_eq_of_mem' (fun a ha => by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         rcases ha with h | h | h <;> rw [h]
         exacts [hz₂, ht₂, hs₂]) (fun a ha => by
@@ -137,7 +130,7 @@ theorem vertexALeafY_of_layerShape : Q3AM.VertexALeafY := by
     exact hyp51At_vertexAY hs₁ hNJ₁ ht2 hzt hs.comm_t.symm hts hRsyl hRt
       (hnorm hJ₁.1 hv₁ t hs.comm_t) hstd.hJ hstd.ht (hLS2 J₁ hJ₁ hv₁) hB hBgen
   ·
-    obtain ⟨S₂, R₂, T₂, W₂, hs₂⟩ := exists_std8_of_omegaNbr hstd.stand hstd.noTwins hstd.hz hJ₂ hv₂
+    obtain ⟨S₂, R₂, T₂, W₂, hs₂⟩ := c27_setupB hstd.stand hstd.noTwins hstd.hz hJ₂ hv₂
     have hz₃ : z ∈ Subgroup.closure ({z, t, z * (t * s)} : Set G) :=
       Subgroup.subset_closure (by simp)
     have ht₃ : t ∈ Subgroup.closure ({z, t, z * (t * s)} : Set G) :=
@@ -153,7 +146,7 @@ theorem vertexALeafY_of_layerShape : Q3AM.VertexALeafY := by
       exact mem_of_eq' e (Subgroup.mul_mem _ ht₃ (Subgroup.mul_mem _ hz₃ hzts₃))
     have hBgen : Subgroup.closure ({z, t, s} : Set G) =
         Subgroup.closure ({z, t, z * (t * s)} : Set G) :=
-      closure_eq_of_mem (fun a ha => by
+      closure_eq_of_mem' (fun a ha => by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         rcases ha with h | h | h <;> rw [h]
         exacts [hz₃, ht₃, hs₃]) (fun a ha => by
@@ -171,8 +164,6 @@ theorem vertexALeafY_of_layerShape : Q3AM.VertexALeafY := by
     have := hyp51At_vertexAY hs₂ hNJ₂ ht2 hzt hcomm hne hRsyl hRt hnormJ₂ hstd.hJ hstd.ht
       (hLS3 J₂ hJ₂ hv₂) hB hBgen
     rwa [← mul_assoc] at this
-
-theorem vertexALeafY_proved : Q3AM.VertexALeafY := vertexALeafY_of_layerShape
 
 end Leaf
 

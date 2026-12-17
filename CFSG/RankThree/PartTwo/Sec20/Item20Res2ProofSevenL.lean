@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofLCentral
 import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofLNormal
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -35,7 +40,7 @@ theorem exists_hom_sl3_of_odd {K : Subgroup G} {n : ℕ} (hn : Odd n)
     ε.surjective.comp (QuotientGroup.mk'_surjective _), ?_⟩
   ext w
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.mem_subgroupOf,
-    ← mem_pCore_iff_mem_pCoreOf_two, ← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply]
+    ← Quasithin.szN4_mem_pCore_iff, ← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply]
   constructor
   · intro h
     apply ε.injective
@@ -60,7 +65,7 @@ theorem le_normalizer_normalClosureIn_of_hom_core {A M L N : Subgroup G} {c : G}
       exact Subgroup.one_mem _
     intro l _
     rw [hX]
-    exact mem_normalizer_of_map_conj_le (le_of_eq (Subgroup.map_bot _))
+    exact Sec21.Item2113Proof.mem_normalizer_of_map_le (le_of_eq (Subgroup.map_bot _))
   have hcA : c ∈ A := mem_of_hyp201 hT.toHyp201
   have hc3 : c ^ 3 = 1 := hT.mem_partTwoE.1.2 c hcA
   have hcK : c ∈ kTwenty M c := self_mem_normalClosureIn M c
@@ -79,8 +84,8 @@ theorem le_normalizer_normalClosureIn_of_hom_core {A M L N : Subgroup G} {c : G}
   have hTX : T ≤ Subgroup.normalizer (normalClosureIn (kTwenty M c ⊓ N) c : Set G) := by
     intro t ht
     have htKN : t ∈ Subgroup.normalizer ((kTwenty M c ⊓ N : Subgroup G) : Set G) :=
-      mem_normalizer_inf_of_mem (hMK (hT.sylow.le ht)) (Subgroup.le_normalizer (hTN ht))
-    apply mem_normalizer_of_map_conj_le
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMK (hT.sylow.le ht)) (Subgroup.le_normalizer (hTN ht))
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
     have hkcKN : k * c * k⁻¹ ∈ kTwenty M c ⊓ N :=
@@ -94,7 +99,7 @@ theorem le_normalizer_normalClosureIn_of_hom_core {A M L N : Subgroup G} {c : G}
     (pCoreOf_le_core hT hN hO2L hTN).trans hTX
   have hLXO := le_normalizer_normalClosureIn_sup_pCoreOf_core hT hN hAL
   intro l hl
-  apply mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
   have hmem : k * c * k⁻¹ ∈ normalClosureIn (kTwenty M c ⊓ N) c ⊔ CFSG.Open.pCoreOf 2 L :=
@@ -104,13 +109,6 @@ theorem le_normalizer_normalClosureIn_of_hom_core {A M L N : Subgroup G} {c : G}
     ((Subgroup.mem_normalizer_iff.mp (hLXO hl) _).mp hmem) ?_
   rw [conj_pow, conj_pow, hc3]
   group
-
-omit [Finite G] in
-theorem mem_normalizer_commutator_of_mem {Z I : Subgroup G} {x : G}
-    (hZ : x ∈ Subgroup.normalizer (Z : Set G)) (hI : x ∈ Subgroup.normalizer (I : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅Z, I⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hZ, Subgroup.mem_normalizer_iff_map_conj_eq.mp hI]
 
 theorem le_centralizer_of_le_normalizer_core {A L E : Subgroup G} (hLp : ⁅L, L⁆ = L)
     (hLq : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* projSL 3 (GaloisField 2 2)))
@@ -128,9 +126,9 @@ theorem le_centralizer_of_le_normalizer_core {A L E : Subgroup G} (hLp : ⁅L, L
   have hgen := closure_pow_eq_one_eq hLp hs Nat.prime_three (by norm_num) h3L
   rw [← hgen, Subgroup.closure_le]
   rintro y ⟨hyL, hy3⟩
-  obtain ⟨P, hP, hyP⟩ := exists_isSylowOf_le (isPGroup_zpowers_of_pow_three hy3)
+  obtain ⟨P, hP, hyP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (isPGroup_three_zpowers hy3)
     (Subgroup.zpowers_le.mpr hyL)
-  obtain ⟨l, hlL, hPl⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hsyl hP
+  obtain ⟨l, hlL, hPl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hsyl hP
   have hyP' : y ∈ P := hyP (Subgroup.mem_zpowers y)
   rw [hPl] at hyP'
   obtain ⟨b, hb, rfl⟩ := hyP'
@@ -159,7 +157,7 @@ theorem step207LE_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   obtain ⟨α, -, hαk⟩ := exists_hom_sl3_of_odd hn e
   have hq : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n hn.pos.ne']
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   have hLI := le_normalizer_normalClosureIn_of_hom_core hT hN hAL hO2L hTN hq α hαk
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
   have hEV : ⁅zTwenty T, normalClosureIn (kTwenty M c ⊓ N) c⁆ ≤ vTwenty M c T :=

@@ -191,7 +191,7 @@ theorem exists_mem_relative_center_aux {p : ℕ} [Fact p.Prime] {Γ : Type*} [Gr
   let π := QuotientGroup.mk' E
   have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective E
   have : (R.map π).Normal := Subgroup.Normal.map ‹R.Normal› π hsurj
-  obtain ⟨r, hr, hrE⟩ := IsConcreteLE.exists_of_lt hER
+  obtain ⟨r, hr, hrE⟩ := exists_mem_notMem_of_lt hER
   have hne : R.map π ≠ ⊥ := by
     intro h
     have : π r ∈ R.map π := mem_map_of_mem π hr
@@ -218,7 +218,7 @@ theorem exists_mem_relative_center {p : ℕ} [Fact p.Prime] {P : Type*} [Group P
   have hRΓ : R ≤ Γ := Subgroup.le_normalizer
   have : (R.subgroupOf Γ).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hRΓ).2 le_rfl
   have hlt : E.subgroupOf Γ < R.subgroupOf Γ := by
-    obtain ⟨r, hr, hrE⟩ := IsConcreteLE.exists_of_lt hER
+    obtain ⟨r, hr, hrE⟩ := exists_mem_notMem_of_lt hER
     refine lt_of_le_of_ne (fun a ha => hER.le ha) (fun h => hrE ?_)
     have : (⟨r, hRΓ hr⟩ : Γ) ∈ R.subgroupOf Γ := hr
     rw [← h] at this

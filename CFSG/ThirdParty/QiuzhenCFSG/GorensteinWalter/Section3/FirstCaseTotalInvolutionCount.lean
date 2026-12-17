@@ -25,7 +25,7 @@ public theorem firstCase_total_involution_card_eq_H_index
   have hcard := involutions_card_eq_centralizer_index_of_fusion c.t
     c.t_involution (by
       intro x hx
-      obtain ⟨g, hg⟩ := fact_2_preamble_involutions_conjugate hmin x c.t hx
+      obtain ⟨g, hg⟩ := fact_2_preamble_involutions_conjugate_proved hmin x c.t hx
         c.t_involution
       exact ⟨g, hg⟩)
   simpa [c.H_eq_centralizer] using hcard

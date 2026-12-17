@@ -23,6 +23,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedS
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.Timmesfeld.RankTwo.LevisExceptional
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -154,8 +156,8 @@ theorem hasBQ_or_residual {Y : Type} [Group Y] (h : IsChevTwo Y) : HasBQ Y ∨ M
     · obtain ⟨dd, hv⟩ := d
       simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       exact Or.inl (HasBQ.of_hasBorelModel (ChevGen.hasBorelModel_model_seven h))
     · exact Or.inr (Or.inr (Or.inl ⟨d, ⟨q, hq, hdq⟩, ⟨e⟩⟩))

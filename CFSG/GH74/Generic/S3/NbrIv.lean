@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S3.L3Cover
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_Iv_lin {G : Type*} [Group G] {F : Type} [Field F] [Finite F]
     ∃ Iv : Subgroup G, Iv ≤ α.range ∧ y ∈ Iv ∧ Nonempty (SL(2, F) ≃* Iv) ∧
       (∀ g ∈ α.range, g * y = y * g → ∀ i ∈ Iv, g * i * g⁻¹ ∈ Iv) := by
   have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
-  exact exists_Iv_of_isClassicalSL2 hodd α hker CFSG.GH74.GLS.LU.center_pow_three hy hy2 hy1
+  exact exists_Iv_of_isClassicalSL2 hodd α hker center_pow_three hy hy2 hy1
     (fun _ hz2 hz1 =>
       ⟨_, (CFSG.GH74.GLS.LU.isLongRootSL2_of_involution h2 hz2 hz1).isClassicalSL2 h2⟩)
 

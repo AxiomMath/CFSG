@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellGamma
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -79,83 +80,6 @@ theorem lowerSL_mulVec (b : F) (v : Fin 2 → F) :
   ext i
   fin_cases i <;> simp [lowerSL, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-theorem commutant_sl2 (ψ : (Fin 2 → F) → (Fin 2 → F))
-    (hadd : ∀ x y, ψ (x + y) = ψ x + ψ y)
-    (hcomm : ∀ (A : Matrix.SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F),
-      ψ ((A : Matrix (Fin 2) (Fin 2) F).mulVec v) = (A : Matrix (Fin 2) (Fin 2) F).mulVec (ψ v)) :
-    ∃ d : F, ∀ v, ψ v = d • v := by
-  have hsplit : ∀ x y : F, (![x, y] : Fin 2 → F) = ![x, 0] + ![0, y] := by
-    intro x y
-    ext i
-    fin_cases i <;> simp
-  have hU : ∀ (b x y : F), ψ ![x + b * y, y] = ψ ![x, y] + ψ ![b * y, 0] := by
-    intro b x y
-    rw [← hadd]
-    congr 1
-    ext i
-    fin_cases i <;> simp
-  have hL : ∀ (b x y : F), ψ ![x, b * x + y] = ψ ![x, y] + ψ ![0, b * x] := by
-    intro b x y
-    rw [← hadd]
-    congr 1
-    ext i
-    fin_cases i <;> simp [add_comm]
-  have h1 : ∀ b x y : F, (ψ ![x + b * y, y]) 1 = (ψ ![x, y]) 1 := by
-    intro b x y
-    have := congrFun (hcomm (upperSL b) ![x, y]) 1
-    rw [upperSL_mulVec] at this
-    simpa [upperSL, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this
-  have h2 : ∀ b x y : F, (ψ ![x + b * y, y]) 0 = (ψ ![x, y]) 0 + b * (ψ ![x, y]) 1 := by
-    intro b x y
-    have := congrFun (hcomm (upperSL b) ![x, y]) 0
-    rw [upperSL_mulVec] at this
-    simpa [upperSL, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this
-  have h3 : ∀ b x y : F, (ψ ![x, b * x + y]) 0 = (ψ ![x, y]) 0 := by
-    intro b x y
-    have := congrFun (hcomm (lowerSL b) ![x, y]) 0
-    rw [lowerSL_mulVec] at this
-    simpa [lowerSL, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this
-  have q1 : ∀ b : F, (ψ ![b, 0]) 1 = 0 := by
-    intro b
-    have e := h1 b 0 1
-    rw [hU] at e
-    have : (ψ ![0, 1]) 1 + (ψ ![b * 1, 0]) 1 = (ψ ![0, 1]) 1 := by simpa using e
-    simpa using this
-  set d : F := (ψ ![0, 1]) 1 with hd
-  have q0 : ∀ b : F, (ψ ![b, 0]) 0 = b * d := by
-    intro b
-    have e := h2 b 0 1
-    rw [hU] at e
-    have : (ψ ![0, 1]) 0 + (ψ ![b * 1, 0]) 0 = (ψ ![0, 1]) 0 + b * (ψ ![0, 1]) 1 := by
-      simpa using e
-    have := add_left_cancel this
-    simpa using this
-  have r1 : ∀ y : F, (ψ ![0, y]) 1 = y * d := by
-    intro y
-    have e := h2 1 0 y
-    rw [hU] at e
-    have : (ψ ![0, y]) 0 + (ψ ![1 * y, 0]) 0 = (ψ ![0, y]) 0 + 1 * (ψ ![0, y]) 1 := by
-      simpa using e
-    have h5 := add_left_cancel this
-    have h6 := q0 (1 * y)
-    rw [h5] at h6
-    simpa using h6
-  have r0 : ∀ b : F, (ψ ![0, b]) 0 = 0 := by
-    intro b
-    have e := h3 b 1 0
-    rw [hL] at e
-    have : (ψ ![1, 0]) 0 + (ψ ![0, b * 1]) 0 = (ψ ![1, 0]) 0 := by simpa using e
-    simpa using this
-  refine ⟨d, fun v => ?_⟩
-  have hv : v = ![v 0, 0] + ![0, v 1] := by
-    ext i
-    fin_cases i <;> simp
-  rw [hv, hadd]
-  ext i
-  fin_cases i
-  · simp [q0, r0, mul_comm]
-  · simp [q1, r1, mul_comm]
-
 end Commutant
 
 section Semilinear
@@ -196,7 +120,7 @@ theorem exists_scalar_of_normalizes (g : Equiv.Perm (Fin 2 → F))
       rw [← hA' x] at this
       simpa using this
     rw [hA', ← Matrix.mulVec_smul, hA'', hAA]
-  obtain ⟨d, hd⟩ := commutant_sl2 (fun v => g (c • g⁻¹ v)) hψadd hψcomm
+  obtain ⟨d, hd⟩ := schur_vec (fun v => g (c • g⁻¹ v)) hψadd hψcomm
   refine ⟨d, fun x => ?_⟩
   have := hd (g x)
   simpa using this

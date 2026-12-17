@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A6S13829a
 public import CFSG.Quasithin.H13.A6S13833d
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,7 +25,7 @@ variable {M : Type*} [AddCommGroup M]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun p _ => ?_
     simp only [Pi.add_apply]
-    rcases zmodTwo_cases (x p) with h | h <;> rcases zmodTwo_cases (y p) with h' | h' <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x p) with h | h <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (y p) with h' | h' <;>
       rw [h, h'] <;> simp [ZMod.val_one, h2, show (1 : ZMod 2) + 1 = 0 from rfl]
 
 theorem lin6_single (m : Fin 6 → M) (h2 : ∀ a : M, a + a = 0) (p : Fin 6) :
@@ -43,7 +46,7 @@ theorem additive6_eq_zero (f : (Fin 6 → ZMod 2) →+ M) (hb : ∀ p, f (Pi.sin
   intro x
   rw [vec6_decomp x, map_sum]
   refine Finset.sum_eq_zero fun p _ => ?_
-  rcases zmodTwo_cases (x p) with h | h
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x p) with h | h
   · rw [h, zero_smul, map_zero]
   · rw [h, one_smul, hb]
 
@@ -145,7 +148,7 @@ theorem bv_mul (u v : ↥(conjClosure S.V3 S.G1)) : S.bv β (u * v) = S.bv β u 
 theorem bv_inv (u : ↥(conjClosure S.V3 S.G1)) : S.bv β u⁻¹ = S.bv β u := by
   show Multiplicative.toAdd (β u⁻¹) = Multiplicative.toAdd (β u)
   rw [map_inv β u, toAdd_inv]
-  exact neg_eq_of_add_eq_zero_right (add_self_vec4 _)
+  exact neg_eq_of_add_eq_zero_right (A2_add_self _)
 
 @[expose] noncomputable def w1 : Fin 4 → ZMod 2 := S.bv β ⟨S.u1, S.V3_le_UH S.u1_mem_V3⟩
 
@@ -182,7 +185,7 @@ theorem bv_eq_iff (hβk : ∀ u : ↥(conjClosure S.V3 S.G1), β u = 1 ↔ (u : 
   rw [← S.bv_eq_zero_iff hβk, bv_mul, bv_inv]
   constructor
   · intro h
-    rw [h, add_self_vec4]
+    rw [h, A2_add_self]
   · exact eq_of_add_eq_zero_vec4
 
 theorem bv_V3 (hβk : ∀ u : ↥(conjClosure S.V3 S.G1), β u = 1 ↔ (u : G) ∈ fsuV1 T V)
@@ -234,7 +237,7 @@ theorem mem_V3_of_bv (hβk : ∀ u : ↥(conjClosure S.V3 S.G1), β u = 1 ↔ (u
       simp
     rw [e]
     exact S.V3.mul_mem (S.V1_le_V3 h1) hy
-  rcases zmodTwo_cases s₁ with h₁ | h₁ <;> rcases zmodTwo_cases s₂ with h₂ | h₂ <;>
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with h₁ | h₁ <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₂ with h₂ | h₂ <;>
     rw [h₁, h₂] at hx <;> simp only [zero_smul, one_smul, zero_add, add_zero] at hx
   · refine hV3 1 S.V3.one_mem ?_
     rw [hx]
@@ -360,11 +363,6 @@ theorem Phi_zero (hβk : ∀ u : ↥(conjClosure S.V3 S.G1), β u = 1 ↔ (u : G
 
 end PhiSec
 
-theorem add_self_vec6 (x : Fin 6 → ZMod 2) : x + x = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact (by decide : ∀ s : ZMod 2, s + s = 0) _
-
 theorem pl_single_cases : ∀ i j : Fin 4, pl (Pi.single i 1) (Pi.single j 1) = 0 ∨
     ∃ p : Fin 6, pl (Pi.single i 1) (Pi.single j 1) = Pi.single p 1 := by
   decide
@@ -421,7 +419,7 @@ theorem Phi_add_right (hline : ∀ a b c : Fin 4 → ZMod 2, pl a b ≠ 0 → pl
   by_cases h2 : pl a c = 0
   · rw [pl_add_right, h2, add_zero, S.Phi_zero hβk, add_zero]
   by_cases h3 : pl a b = pl a c
-  · rw [pl_add_right, h3, add_self_vec6, S.Phi_zero hβk, S.cls_add_self hF]
+  · rw [pl_add_right, h3, w6_add_self, S.Phi_zero hβk, S.cls_add_self hF]
   exact (hline a b c h1 h2 h3).symm
 
 end Theta

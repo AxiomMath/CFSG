@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterFaithfulRadical
 public import CFSG.LocalAnalysis.StandardType.GGCartanATypeArith
 import CFSG.LocalAnalysis.StandardType.GGRCWeylCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -28,7 +29,7 @@ private theorem ta_independent {Λ : Type} [Fintype Λ] [DecidableEq Λ] {n : �
     [Fact p.Prime] (hpn : ¬ p ∣ n + 1) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (h : Λ → V) (α : Λ → Module.Dual (ZMod p) V) (hP : ∀ i j, α i (h j) = (C i j : ZMod p)) :
     LinearIndependent (ZMod p) h := by
-  refine linearIndependent_of_det_ne_zero h α ?_
+  refine alg_linearIndependent_of_det_ne_zero h α ?_
   have hmap : (Matrix.of fun i j => α i (h j)) =
       Matrix.reindex e e ((CartanMatrix.A n).map fun x : ℤ => (x : ZMod p)) := by
     ext i j

@@ -74,7 +74,7 @@ theorem linkTrans_of_not_dConnected (h4 : Thm4RBelow r n) (hL : TightLargeHypR r
     (hnc : ¬ DConnected (linkFam R t)) : LinkTrans R t := by
   have hΦ : TypeRFam r (linkFam R t) := (typeRFam_coreLinkFam hL).restrict (linkGrp R t)
   have hO := oddCore_linkGrp_eq_bot hL
-  have hn := S289.natCard_linkGrp_lt hL
+  have hn := TL4.natCard_linkGrp_lt_of_large hL
   intro L hL' L' hL''
   by_contra hno
   exact hnc (dConnected_of_not_conjR h4 hΦ hO hn hL' hL''
@@ -99,7 +99,7 @@ theorem linkShape_four_le (hr : 4 ≤ r) (hNo : NoQ16E4) (hG : GH74SectionalMode
   have hΦ : TypeRFam r (linkFam R t) := (typeRFam_coreLinkFam hL).restrict (linkGrp R t)
   have hO := oddCore_linkGrp_eq_bot hL
   have hgen : omegaGen (linkFam R t) = ⊤ := omegaGen_linkRestrict
-  have hn := S289.natCard_linkGrp_lt hL
+  have hn := TL4.natCard_linkGrp_lt_of_large hL
   have h4' : Thm4RBelow r n := h4 hL.below hL.tbelow
   have hnc := hdisc Y R S t hL hc hA hbad
   have htr := linkTrans_of_not_dConnected h4' hL hnc

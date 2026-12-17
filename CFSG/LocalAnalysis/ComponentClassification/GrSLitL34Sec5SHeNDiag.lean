@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SHeNCenC
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SHeNCompV
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMURDiagInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RCenterTrivial
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -45,14 +46,14 @@ theorem false_of_diagonal (hS : SchreierFor Blueprint.Catalog)
     HeUC.isComponent_of_central hNw hNp hON
   have hN₂c : IsComponent (N₂.subgroupOf (centralizer ({w} : Set X))) :=
     HeKP.isComponent_conjugate hNcomp hcC
-  have hNN₂ := HeKP.commute_of_components hNw hN₂w hNcomp hN₂c (Ne.symm hNc)
+  have hNN₂ := HeKN.commute_of_components hNw hN₂w hNcomp hN₂c (Ne.symm hNc)
   have hNq : IsQuasisimple ↥N :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hNw) hNcomp.1
   have hcN : ∀ y ∈ N, c * y * c⁻¹ ∈ N₂ := fun y hy => by
-    rw [hN₂, HeKP.mem_conjugate,
+    rw [hN₂, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       show c * (c * y * c⁻¹) * c⁻¹ = (c * c) * y * (c * c)⁻¹ by group, hcc]
     simpa using hy
-  have hcN₂ : ∀ y ∈ N₂, c * y * c⁻¹ ∈ N := fun y hy => HeKP.mem_conjugate.mp hy
+  have hcN₂ : ∀ y ∈ N₂, c * y * c⁻¹ ∈ N := fun y hy => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
   obtain ⟨-, v, hvZ', -, -, hv2', -, hv1, -, -, -⟩ :=
     HeKMC.type_and_pair hset ha hLa hLc hu hMu hMp hne hfix hc
   obtain ⟨-, -, -, hMq, -⟩ := diag_data ha hLa hu hMu hMp hne hfix hc
@@ -98,19 +99,19 @@ theorem false_of_diagonal (hS : SchreierFor Blueprint.Catalog)
       _ = n₀ * (n * (c * n₀ * c⁻¹)) := mul_assoc _ _ _
       _ = n₀ * ((c * n₀ * c⁻¹) * n) := by rw [h2]
       _ = (n₀ : X) * (c * n₀ * c⁻¹) * n := (mul_assoc _ _ _).symm
-  have hvtop := HeKC.centralizer_ne_top hsimp hnab hv1
+  have hvtop := asm_centralizer_ne_top hsimp hnab hv1
   have hMw : M ≤ centralizer ({w} : Set X) := by
     rw [← hNfix]
     exact (gsFixedLayer_le_inf _ c).trans (inf_le_left.trans (sup_le hNw hN₂w))
   have hwv : w * v = v * w := (mem_centralizer_singleton_iff.mp (hMw hvM)).symm
   have hNwv : N ≤ centralizer ({w} : Set X) ⊓ centralizer ({v} : Set X) := le_inf hNw hvN
   obtain ⟨R, hRv, hRp, hNR, -⟩ := HeK.exists_pump hS hK hw2 hwv hvtop hNwv
-    (UnbalancedCorr.isPComponent_subgroupOf_of_le hNwv inf_le_left hNp)
-  have hMwc : conjugate M w = M := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hMw
+    (GSThmB.B5a.isPComponent_subgroupOf_of_le hNwv inf_le_left hNp)
+  have hMwc : conjugate M w = M := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hMw
   by_cases hRM : R = M
   ·
     rw [hRM, hMwc, sup_idem] at hNR
-    exact hNc (UnbalancedCorr.conjugate_eq_self_of_le_centralizer
+    exact hNc (StandardType.GGPumpup.conjugate_eq_of_le_centralizer
       ((hNR.trans inf_le_left).trans hMc))
   have hwCv : w ∈ centralizer ({v} : Set X) := mem_centralizer_singleton_iff.mpr hwv
   have hRwv : conjugate R w ≤ centralizer ({v} : Set X) :=
@@ -120,7 +121,7 @@ theorem false_of_diagonal (hS : SchreierFor Blueprint.Catalog)
   have hRwM : conjugate R w ≠ M := by
     intro h
     apply hRM
-    apply UnbalancedLayer.conjugate_injective (g := w)
+    apply RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (g := w)
     rw [h, hMwc]
   have hRC : R ≤ centralizer (M : Set X) := fun r hr => mem_centralizer_iff.mpr fun m hm =>
     commute_of_isComponent hMv hRv hMvc hMvp hRp (Ne.symm hRM) m hm r hr
@@ -147,7 +148,7 @@ theorem false_of_diagonal (hS : SchreierFor Blueprint.Catalog)
   have hNbot : N = ⊥ := hNperf.symm.trans hNab
   apply hNc
   rw [hN₂, hNbot]
-  exact UnbalancedCorr.conjugate_eq_self_of_le_centralizer
+  exact StandardType.GGPumpup.conjugate_eq_of_le_centralizer
     (bot_le : (⊥ : Subgroup X) ≤ centralizer ({c} : Set X))
 
 end HeNT

@@ -88,13 +88,6 @@ theorem tSix_spec : Perm.sign tSix = 1 ∧
     ∀ i j : Fin 3, tSix * K412.sixF i j * tSix⁻¹ = (K412.sixF i j)⁻¹ := by
   decide +kernel
 
-theorem factorization_alternating_seven :
-    (Nat.card (alternatingGroup (Fin 7))).factorization 3 = 2 := by
-  rw [KS14.card_alternatingGroup_five_seven_ten.2.1, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow
-      Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 theorem alternatingGroup_six_threeElements (s : alternatingGroup (Fin 6))
     (hs : ∃ k : ℕ, s ^ 3 ^ k = 1) : s ^ 3 = 1 ∧ ∃ g, g * s * g⁻¹ = s⁻¹ := by
   set E := K412.eSix.subgroupOf (alternatingGroup (Fin 6)) with hEdef
@@ -163,10 +156,10 @@ theorem exists_card_eq_of_isTripleCover {X : Type*} [Group X] [Finite X]
     ∃ m : ℕ, ¬ 3 ∣ m ∧ Nat.card X = 27 * m := by
   rcases hX with h | h | h
   · refine ⟨40, by norm_num, ?_⟩
-    rw [card_of_isTripleCover h, K412.card_alternating_six_seven.1]
+    rw [Sec15.card_of_isTripleCover h, K412.card_alternating_six_seven.1]
   · refine ⟨280, by norm_num, ?_⟩
-    rw [card_of_isTripleCover h, K412.card_alternating_six_seven.2]
+    rw [Sec15.card_of_isTripleCover h, K412.card_alternating_six_seven.2]
   · refine ⟨49280, by norm_num, ?_⟩
-    rw [card_of_isTripleCover h, KS14.card_nativeM22]
+    rw [Sec15.card_of_isTripleCover h, KS14.card_nativeM22]
 
 end CFSG.RankThree.PartTwo.KFacts

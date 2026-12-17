@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CommutingFamilySupport
 public import CFSG.LocalAnalysis.ComponentClassification.BlockProperSupportOdd
 public import CFSG.LocalAnalysis.ComponentClassification.OddOrderCoordinates
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +41,7 @@ theorem subproduct_eq {G : Type*} [Group G] (component : Subgroup G)
 theorem subgroup_le {G : Type*} [Group G] (component : Subgroup G)
     (subset : Set (Subgroup G)) (hsubset : subset ⊆ UniversalOrbitBlock.block component) :
     BlockProperSupportOdd.subgroup component subset ≤ UniversalOrbitBlock.generated component :=
-  sup_le (sSup_le_sSup hsubset) (MappedCenter.contained _)
+  sup_le (sSup_le_sSup hsubset) (RankThree.GroupTheory.SteinbergBY.map_center_le _)
 
 @[expose] def support {G : Type*} [Group G] (component : Subgroup G) (member : G) : Set (Subgroup G) :=
   {factor | factor ∈ UniversalOrbitBlock.block component ∧ member ∉ Subgroup.centralizer (factor : Set G)}
@@ -82,14 +83,14 @@ theorem support_conjugate {G : Type*} [Group G] [Finite G]
       dsimp only [original]
       rw [UniversalOrbitBlock.conjugate_conjugate, mul_inv_cancel, UniversalOrbitBlock.conjugate_one]
     refine ⟨original, ⟨horiginal, ?_⟩, hback⟩
-    have htransport := CommutingFamilySupport.centralizer_transport (MulAut.conj actor) original member
+    have htransport := centralizer_transport (MulAut.conj actor) original member
     change (MulAut.conj actor) member ∈ Subgroup.centralizer (UniversalOrbitBlock.conjugate original actor : Set G) ↔ _ at htransport
     rw [hback] at htransport
     exact hfactor.2 ∘ htransport.mpr
   · rintro ⟨original, horiginal, rfl⟩
     refine ⟨(UniversalOrbitBlock.normalizer_iff_preserves_block component heven huniversal hquasisimple actor).mp
       hactor original horiginal.1, ?_⟩
-    exact horiginal.2 ∘ (CommutingFamilySupport.centralizer_transport (MulAut.conj actor) original member).mp
+    exact horiginal.2 ∘ (centralizer_transport (MulAut.conj actor) original member).mp
 
 theorem support_subproduct {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))

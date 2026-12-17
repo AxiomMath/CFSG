@@ -20,27 +20,6 @@ private theorem yd_map_eq_of_mem {L : Subgroup (MulAut W)} {V : Subgroup W}
   rintro _ ⟨v, hv, rfl⟩
   exact hinv x hx v hv
 
-private theorem yd_mem_stabSub_of_map_eq {V : Subgroup W} {g : MulAut W}
-    (h : V.map g.toMonoidHom = V) : g ∈ stabSub V :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq h
-
-private theorem yd_map_mul (a b : MulAut W) (V : Subgroup W) :
-    V.map (a * b).toMonoidHom = (V.map b.toMonoidHom).map a.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem yd_resHom_mem_stabSub_iff {U V : Subgroup W} (hVU : V ≤ U) (s : stabSub U) :
-    resHom U s ∈ stabSub (V.subgroupOf U) ↔ (s : MulAut W) ∈ stabSub V := by
-  constructor
-  · intro h w
-    by_cases hw : w ∈ U
-    · have := h ⟨w, hw⟩
-      simpa [Subgroup.mem_subgroupOf, resHom_apply] using this
-    · have h1 : s.1 w ∉ U := fun h' => hw ((s.2 w).mp h')
-      exact ⟨fun h' => absurd (hVU h') h1, fun h' => absurd (hVU h') hw⟩
-  · intro h u
-    simpa [Subgroup.mem_subgroupOf, resHom_apply] using h u
-
 private theorem yd_map_subtype_map {U V : Subgroup W} (hVU : V ≤ U) {s : MulAut W}
     (hs : s ∈ stabSub U) :
     ((V.subgroupOf U).map (resHom U ⟨s, hs⟩).toMonoidHom).map U.subtype = V.map s.toMonoidHom := by
@@ -72,30 +51,9 @@ private theorem yd_normalizes {L : Subgroup (MulAut W)} {U : Subgroup W} {s : Mu
   have h1 := yd_conj_mem_autSub (g := ⟨s, hs⟩⁻¹) (Subgroup.inv_mem _ hsN) h
   simpa [map_inv, mul_assoc] using h1
 
-private theorem yd_forall_mem_orbSup {Mp T : Subgroup (MulAut W)} {V : Subgroup W}
-    (hT : T ≤ Subgroup.normalizer (Mp : Set (MulAut W))) (hV : ∀ g ∈ Mp, ∀ v ∈ V, g v ∈ V) :
-    ∀ g ∈ Mp, ∀ w ∈ orbSup T V, g w ∈ orbSup T V := by
-  intro g hg w hw
-  have h : orbSup T V ≤ (orbSup T V).comap g.toMonoidHom := by
-    refine orbSup_le fun t ht => ?_
-    rintro _ ⟨v, hv, rfl⟩
-    show g (t v) ∈ orbSup T V
-    have hg' : t⁻¹ * g * t ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (hT ht) g).mp hg
-    have e : g (t v) = t ((t⁻¹ * g * t) v) := by simp [MulAut.mul_apply]
-    rw [e]
-    exact map_le_orbSup ht ⟨_, hV _ hg' v hv, rfl⟩
-  exact h hw
-
-private theorem yd_exists_moved {Mp : Subgroup (MulAut W)} {V : Subgroup W}
-    (h : V ∈ IrrPlus Mp (⊤ : Subgroup W)) : ∃ v ∈ V, ∃ g ∈ Mp, g v ≠ v := by
-  by_contra hcon
-  push Not at hcon
-  refine h.2.2.2.1.not_ge fun v hv => ?_
-  exact ⟨hv, fun a => hcon v hv a a.2⟩
-
 private theorem yd_lt_of_sup [Finite W] {V U : Subgroup W} {s : MulAut W} (hVU : V ≤ U)
     (hU : U = V ⊔ V.map s.toMonoidHom) (hsV : s ∉ stabSub V) : V < U := by
-  refine lt_of_le_of_ne hVU fun h => hsV (yd_mem_stabSub_of_map_eq ?_)
+  refine lt_of_le_of_ne hVU fun h => hsV (LocalAnalysis.UniquenessCase.PartTwo.s16e_twoO_mem_stabSub ?_)
   have h1 : V.map s.toMonoidHom ≤ V :=
     calc V.map s.toMonoidHom ≤ V ⊔ V.map s.toMonoidHom := le_sup_right
       _ = U := hU.symm
@@ -132,10 +90,10 @@ private theorem yd_assemble {W : Type} [CommGroup W] [Finite W]
     have h2 := card_fixV_le_two_of_natural3 hexp (autSub L U) (V.subgroupOf U) hinv hcomm hnat
     omega
   · intro h
-    exact hsV ((yd_resHom_mem_stabSub_iff hVU ⟨s, hsU⟩).mp (yd_mem_stabSub_of_map_eq h))
+    exact hsV ((yd_resHom_mem_stabSub_iff hVU ⟨s, hsU⟩).mp (LocalAnalysis.UniquenessCase.PartTwo.s16e_twoO_mem_stabSub h))
   · rintro ⟨l₀, hl₀, hc⟩
     refine hnot (secIsoL_of_commuting hinv hc ?_)
-    rw [yd_map_mul, yd_map_eq_of_mem hinv (Subgroup.inv_mem _ hl₀)]
+    rw [yc_map_mul, yd_map_eq_of_mem hinv (Subgroup.inv_mem _ hl₀)]
   · intro x hx
     have h1 : (x : W) ∈ V.map s.toMonoidHom := by
       have : (x : W) ∈ ((V.subgroupOf U).map (resHom U ⟨s, hsU⟩).toMonoidHom).map U.subtype :=
@@ -168,9 +126,9 @@ theorem d36_n4_base (h35 : D35)
     n.std.hyp.Mp_eq ▸ le_normalizer_conjClosure L T
   have hLMp : L ≤ Mp := by rw [n.Mp_eq]; exact le_sup_left
   have hLVT : L ≤ stabSub (orbSup T V) :=
-    le_stabSub_of_forall_mem fun g hg w hw => yd_forall_mem_orbSup hTn hMpinv g (hLMp hg) w hw
+    RonanD34.leStab_of_inv fun g hg w hw => yd_forall_mem_orbSup hTn hMpinv g (hLMp hg) w hw
   have hLU : L ≤ stabSub (commSub (orbSup T V) L) := fun g hg =>
-    mem_stabSub_commSub (hLVT hg) (Subgroup.le_normalizer hg)
+    d321h_stab_commSub (hLVT hg) (Subgroup.le_normalizer hg)
   have hsU : s ∈ stabSub (commSub (orbSup T V) L) := by
     rw [hUeq]
     exact le_stabSub_orbSup _ _ ⟨hsT, hsN⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2FamCore
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddExc
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem cl24_odd_field
     (hL : IsComponent L) : Cl24Q p (fun f' => f' = e) L := by
   obtain ⟨E⟩ := odd_field_component_equiv hp hp2 he hKe δ hδ hαg hα Ψ hL
   have hk := card_fixSubfield_of_sq_pow hp he hKe δ hδ
-  have h3 := three_le_pow_of_odd_prime hp hp2 he
+  have h3 := three_le_prime_pow hp hp2 he
   have hadm : StatedLieAdmissible t 0 p e := by
     rcases htτ with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact ⟨hp, he, rfl, h3⟩
@@ -104,7 +105,7 @@ theorem cl24_family_of_explicit
     Cl24OddFamily t := by
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel J p f (GH74.chevalleyExceptionalModel_of_lieModel ht hm))
+    (hmodel J p f (HarrisLit.T1.F3FG.lieModel_exceptional ht hm))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   exact Or.inl ((hexp F p f hp hp2 hadm.2.1 hF _ hβ _ (fixedSubgroupCongrEquiv e α) Kc

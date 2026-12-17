@@ -5,6 +5,12 @@ public import CFSG.Certificates.Kernel.Common.Loop
 public import CFSG.Sporadic.Th.TableSpec
 public import Certificates.Data.RouteP.Plane
 public import Mathlib
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -45,13 +51,6 @@ abbrev TS := Array Nat × Array Nat × Array Nat × Array Nat × Array Nat × Ar
   { us := b.snd.fst, vs := b.snd.snd.fst, ws := b.snd.snd.snd.fst, par := b.snd.snd.snd.snd.fst,
     lab := b.snd.snd.snd.snd.snd, pos := b.fst }
 
-theorem foldl_fixedT {β : Type} (g : β → Nat → β) (b : β) :
-    ∀ l : List Nat, (∀ h ∈ l, g b h = b) → l.foldl g b = b
-  | [], _ => rfl
-  | h :: l, H => by
-    rw [List.foldl_cons, H h (List.mem_cons_self ..)]
-    exact foldl_fixedT g b l fun h' hh' => H h' (List.mem_cons_of_mem _ hh')
-
 theorem forIn_range'_breakT {β : Type} (f : Nat → β → β) (c : Nat → β → Prop)
     [∀ h b, Decidable (c h b)] (hmono : ∀ h h' b, h ≤ h' → ¬ c h b → ¬ c h' b) :
     ∀ (k s : Nat) (b : β),
@@ -69,16 +68,11 @@ theorem forIn_range'_breakT {β : Type} (f : Nat → β → β) (c : Nat → β 
       rw [List.mem_range'_1] at hh
       exact ite_eq_right (hmono s h b (by omega) hc)
 
-theorem ite_pure_yieldT {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
-
 theorem tripleBFS_eq_foldl (pa pb : Array Nat) :
     tripleBFS pa pb = finalTr ((List.range 13824).foldl (stepTr pa pb) initTr) := by
   unfold tripleBFS
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
-    ite_pure_yieldT, List.forIn_pure_yield_eq_foldl, Nat.sub_zero,
+    ite_pure_yield, List.forIn_pure_yield_eq_foldl, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one, pure_bind, Prod.eta]
   rw [List.range_eq_range']
   exact congrArg finalTr (forIn_range'_breakT (β := TS)
@@ -100,11 +94,6 @@ theorem getElem!_mapT (f : Nat → Nat) (l : List Nat) {h : Nat} (hh : h < l.len
     ((l.map f).toArray)[h]! = f (l.getD h 0) := by
   rw [getElem!_pos _ h (by simpa using hh)]
   simp [List.getD_eq_getElem?_getD, hh]
-
-theorem length_le_of_nodupT {n : Nat} {l : List Nat} (hl : l.Nodup) (h : ∀ p ∈ l, p < n) :
-    l.length ≤ n := by
-  have := hl.length_le_of_subset (l₂ := List.range n) fun p hp => List.mem_range.2 (h p hp)
-  simpa using this
 
 variable {pa pb : Array Nat}
 
@@ -253,18 +242,6 @@ theorem trun_rel (hpa : ∀ i < 24, pa[i]! < 24) (hpb : ∀ i < 24, pb[i]! < 24)
       List.foldl_cons, List.foldl_nil]
     exact stepTr_rel hpa hpb ih k
 
-theorem idxOf_getDT {l : List Nat} (hnd : l.Nodup) {k : Nat} (hk : k < l.length) :
-    l.idxOf (l.getD k 0) = k := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
-  exact List.Nodup.idxOf_getElem hnd k hk
-
-theorem getD_memT {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-  exact List.getElem_mem h
-
-theorem getD_idxOfT {l : List Nat} {q : Nat} (hq : q ∈ l) : l.getD (l.idxOf q) 0 = q := by
-  simp [List.getD_eq_getElem?_getD, List.idxOf_lt_length_of_mem hq]
-
 set_option maxRecDepth 100000 in
 theorem tripleOK_tripleBFS (hsa : pa.size = 24) (hsb : pb.size = 24)
     (hpa : ∀ i < 24, pa[i]! < 24) (hpb : ∀ i < 24, pb[i]! < 24)
@@ -310,14 +287,14 @@ theorem tripleOK_tripleBFS (hsa : pa.size = 24) (hsb : pb.size = 24)
   refine ⟨hsa, hsb, by rw [hrel.vs, hrel.us]; simp, by rw [hrel.ws, hrel.us]; simp,
     by rw [hrel.par, hrel.us]; simp [hlenpar], by rw [hrel.lab, hrel.us]; simp [hlenlab],
     by rw [hsz]; exact h0, by rw [hus 0 h0, hr], by rw [hvs 0 h0, hr], by rw [hws 0 h0, hr], ?_, ?_⟩
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro k hk1 hk
     rw [hsz] at hk
     have hpk := hok.par_lt k hk1 hk
     have hlk := hok.lab_mem k hk1 hk
     have hek := hok.edge k hk1 hk
     have hpl : s.par.getD k 0 < s.pts.length := by omega
-    have hxl : s.pts.getD (s.par.getD k 0) 0 < 13824 := hok.lt _ (getD_memT hpl)
+    have hxl : s.pts.getD (s.par.getD k 0) 0 < 13824 := hok.lt _ (getD_mem hpl)
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq]
     rw [hpar k hk]
     refine ⟨hpk, ?_⟩
@@ -345,11 +322,11 @@ theorem tripleOK_tripleBFS (hsa : pa.size = 24) (hsb : pb.size = 24)
       simp only [one_ne_zero, ite_false]
       have := hpb _ h1; have := hpb _ h2; have := hpb _ h3
       refine ⟨⟨?_, ?_⟩, ?_⟩ <;> omega
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro u _ hu
-    rw [CFSG.Sporadic.Th.allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro v _ hv
-    rw [CFSG.Sporadic.Th.allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro w _ hw
     simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq]
     by_cases e1 : u = v
@@ -381,16 +358,6 @@ theorem bitK_eq (S k : Nat) : bitK S k = S.testBit k := by
     (fun k ih a => strictN (nIf(c k, Nat.lor a (Nat.lor (Nat.shiftLeft 1 (f k))
       (Nat.shiftLeft 1 (g k))), a)) ih) n acc
 
-theorem strictN_eqT (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem nIf_eqT (c : Bool) (t e : Nat) : nIf(c, t, e) = if c then t else e := by
-  cases c <;> rfl
-
-theorem testBit_one_shiftLeft (m y : Nat) : (Nat.shiftLeft 1 m).testBit y = decide (m = y) := by
-  change (1 <<< m).testBit y = _
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem testBit_orSel2 (c : Nat → Bool) (f g : Nat → Nat) (n : Nat) :
     ∀ acc y, (orSel2 c f g n acc).testBit y = true ↔
       acc.testBit y = true ∨ ∃ k < n, c k = true ∧ (f k = y ∨ g k = y) := by
@@ -403,7 +370,7 @@ theorem testBit_orSel2 (c : Nat → Bool) (f g : Nat → Nat) (n : Nat) :
     have e : orSel2 c f g (k + 1) acc = orSel2 c f g k (if c k then Nat.lor acc
         (Nat.lor (Nat.shiftLeft 1 (f k)) (Nat.shiftLeft 1 (g k))) else acc) := by
       change strictN _ _ = _
-      rw [strictN_eqT, nIf_eqT]
+      rw [Ord.strictN_eqO, nIf_eq]
       rfl
     rw [e, ih]
     constructor
@@ -471,7 +438,7 @@ theorem layersK_sound (P : Nat → Prop)
         (fun R' => strictN (Nat.xor I (Nat.land I R)) (fun F' => layersK k R' F'))) := rfl
     have e : layersK (k + 1) R Fr = layersK k (Nat.lor R (imgK Fr))
         (Nat.xor (imgK Fr) (Nat.land (imgK Fr) R)) := by
-      rw [e0, strictN_eqT, strictN_eqT, strictN_eqT]
+      rw [e0, Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO]
     rw [e] at hy
     have hI : ∀ z, (imgK Fr).testBit z = true → P z := by
       intro z hz

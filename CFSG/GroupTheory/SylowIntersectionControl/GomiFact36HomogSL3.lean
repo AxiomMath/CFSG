@@ -964,18 +964,18 @@ private theorem secIsoL_of_two_realizations {W : Type} [CommGroup W] [Finite W]
     (hcost : Nat.card (Sec I Z) * Nat.card (Sec I' Z') ≤ Nat.card ↥(autSec A I Z) *
       Nat.card ↥(fixV (autSec A I Z)) * Nat.card ↥(fixV (autSec A I' Z'))) :
     SecIsoL L I Z I' Z' := by
-  have hLI : L ≤ stabSub I := B1.le_stabSub_of_invariant
+  have hLI : L ≤ stabSub I := Quasithin.le_stabSub_of_forall
     (fun a ha u hu => hRV₁.2.2.2.1 ⟨a, ha⟩ u hu)
-  have hLZ : L ≤ stabSub Z := B1.le_stabSub_of_invariant
+  have hLZ : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall
     (fun a ha z hz => hRV₁.2.2.2.2.1 ⟨a, ha⟩ z hz)
-  have hLI' : L ≤ stabSub I' := B1.le_stabSub_of_invariant
+  have hLI' : L ≤ stabSub I' := Quasithin.le_stabSub_of_forall
     (fun a ha u hu => hRV₂.2.2.2.1 ⟨a, ha⟩ u hu)
-  have hLZ' : L ≤ stabSub Z' := B1.le_stabSub_of_invariant
+  have hLZ' : L ≤ stabSub Z' := Quasithin.le_stabSub_of_forall
     (fun a ha z hz => hRV₂.2.2.2.2.1 ⟨a, ha⟩ z hz)
   let π₁e : ↥(StatedSL 3 K) ≃* ↥L := MulEquiv.ofBijective π₁
-    ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hRV₁, hRV₁.1⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hRV₁, hRV₁.1⟩
   let π₂e : ↥(StatedSL 3 K') ≃* ↥L := MulEquiv.ofBijective π₂
-    ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hRV₂, hRV₂.1⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hRV₂, hRV₂.1⟩
   obtain ⟨e₁, he₁⟩ := exists_coord_sec hLI hLZ hRV₁
   obtain ⟨e₂, he₂₀⟩ := exists_coord_sec hLI' hLZ' hRV₂
   let eSL := specialLinearGroupEquivStatedSL 3 K

@@ -1,9 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step48Tim
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step48NCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step47
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step48
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Certificates.Kernel.LocalComp.N48Check
 
 public section
 
@@ -101,7 +102,7 @@ theorem exists_nstarCoord (hQC : Q ≤ centralizer ({z} : Set G)) (c : VCode Q z
     conv_lhs => rw [← hπn]
     rw [← map_inv, ← map_mul, ← map_mul]
     have hconj : ((Quotient.out n * x * (Quotient.out n)⁻¹ : ↥C) : G) ∈ Q := by
-      simpa using VCode.conj_mem_Q hnN hx'
+      simpa using conj_mem_of_normalizer hnN hx'
     rw [hκ _ hconj, hκ x hx']
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv_self]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -115,7 +116,7 @@ theorem step48NoTim_of
   intro G _ _ A R g E F S₁ Q z hQ h
   obtain ⟨c, hs, c₀, hc₀, hN, -⟩ := step47_rho_nstar h44 hNX hQ
   obtain ⟨κ, δ, hκ⟩ := exists_nstarCoord hQ.Q_le_centralizer c hs hc₀ hN
-  exact hκ.not_tim77 (N48.facts_of N48.n48_check) h
+  exact hκ.not_tim77 (N48.facts_of CertificateChecks.KernelLC.N48Check.n48Check_true) h
 
 theorem step48_of_tim77
     (hT : Tim77Lemma24) (h44 : Step44ii) (hNX : Sec4NXModel) : Step48 :=

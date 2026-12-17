@@ -4,6 +4,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213CaseB
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Signalizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +26,7 @@ theorem fixes_of_normalizes_conj {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [
   have hfinj := injective_of_surjective_perm hp hdvd f hf
   let e : V ≃* S := MulEquiv.ofBijective f ⟨hfinj, hf⟩
   have hconjinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot (center_eq_bot_of_simple hnab)
+    conj_injective_of_center_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
   let A' : Subgroup S := A.comap (MulAut.conj : S →* MulAut S)
   have hA'cop : p.Coprime (Nat.card A') := by
     have h1 : Nat.card A' ∣ Nat.card A := Subgroup.card_dvd_of_injective

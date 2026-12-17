@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.SLTwoDatum
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.Phase2Inputs
 public import CFSG.Holt.General.Simple
 public import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -28,7 +29,7 @@ theorem centralDatum_of_pRank_le_one (hGr : TBLit.GriessMultipliersOdd) (hD : Di
   have hnonab : ∃ a b : K ⧸ center K, a * b ≠ b * a := hK.2.2
   have hev : Even (Nat.card K) := by
     have hbar : Even (Nat.card (K ⧸ center K)) :=
-      CFSG.Holt.General.even_card_of_isSimpleGroup hnonab
+      Walter.even_card_of_isSimpleGroup hnonab
     exact even_iff_two_dvd.mpr
       ((even_iff_two_dvd.mp hbar).trans (Subgroup.card_quotient_dvd_card (center K)))
   obtain ⟨hZne, n, hn2, P, heP⟩ := rankOne_sylow_dihedral hK hO hev h1
@@ -39,7 +40,7 @@ theorem centralDatum_of_pRank_le_one (hGr : TBLit.GriessMultipliersOdd) (hD : Di
     have hcard : Nat.card (K ⧸ center K) = CFSG.Open.ordA 1 (p ^ f) :=
       GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hm
     have hO2 : CFSG.pPrimeCore 2 K = ⊥ := by
-      rw [← oddCore_eq_pPrimeCore_two K]
+      rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two K]
       exact hO
     have h2 : IsPGroup 2 ↥(center K) := Sol78.center_isPGroup_two hO2
     have hpodd : Odd p := hp.odd_of_ne_two hp2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AConcl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,13 +30,9 @@ private lemma mul_swap_centralizer_iff {G : Type*} [Group G] {t tau x : G} (htx 
       _ = t * (tau * x) := by rw [h]
       _ = (t * tau) * x := (mul_assoc t tau x).symm
 
-private lemma mul_t_t_swap {G : Type*} [Group G] {p t tau : G} (ht2 : t * t = 1) :
-    (p * t) * (t * tau) = p * tau := by
-  rw [← mul_assoc, mul_assoc p t t, ht2, mul_one]
-
 theorem ctx4_swap (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
     Ctx4 t L S x₁ x₂ lam rho (t * tau) := by
-  have ht2 : t * t = 1 := t_mul_self hc.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq hc.hyp
   have htP : t ∈ twoCore t := hc.hyp.mem_twoCore
   have h0 : Ctx0 t L S x₁ x₂ lam rho := hc.toCtx0
   have hcommS : ∀ s ∈ S, s * t = t * s :=

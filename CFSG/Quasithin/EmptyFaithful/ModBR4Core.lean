@@ -158,7 +158,7 @@ theorem cycleType_involution {n : ℕ} (hn : n ≤ 7) {g : Perm (Fin n)} (hg1 : 
     have hk2 : 2 ≤ k := Equiv.Perm.two_le_of_mem_cycleType hk
     have := Nat.le_of_dvd (by norm_num) (hdvd.trans hord)
     omega
-  have hsupp : g.support.card ≤ n := by simpa using g.support.card_le_univ
+  have hsupp : g.supportFinset.card ≤ n := by simpa using g.supportFinset.card_le_univ
   rw [← Multiset.eq_replicate_card] at h2
   rw [← sum_cycleType, h2, Multiset.sum_replicate, smul_eq_mul] at hsupp
   have hcard : Multiset.card g.cycleType ≤ 3 := by omega
@@ -182,7 +182,7 @@ theorem alt_involution_isConj {n : ℕ} (h6 : 6 ≤ n) (h7 : n ≤ 7) {a b : alt
   have hc : IsConj (a : Perm (Fin n)) (b : Perm (Fin n)) :=
     isConj_iff_cycleType_eq.2 (hca.trans hcb.symm)
   refine alternatingGroup.isConj_of hc ?_
-  have : (a : Perm (Fin n)).support.card = 4 := by
+  have : (a : Perm (Fin n)).supportFinset.card = 4 := by
     rw [← sum_cycleType, hca]
     simp
   rw [this, Fintype.card_fin]

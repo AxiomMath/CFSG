@@ -1,23 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Ronan148A
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
-
-private theorem l3pi_F_mono {a b : ℕ} (ha : 2 ≤ a) (hab : a < b) :
-    a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 - 1)) < b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 - 1)) := by
-  have h0 : 0 < a ^ 3 := pow_pos (by omega) 3
-  have h4 : 4 ≤ a ^ 2 := by nlinarith
-  have h1 : a ^ 3 < b ^ 3 := Nat.pow_lt_pow_left hab (by norm_num)
-  have h2 : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
-  have h2' : a ^ 2 - 1 < b ^ 2 - 1 := by omega
-  have h3' : a ^ 3 - 1 < b ^ 3 - 1 := by omega
-  exact mul_lt_mul'' h1 (mul_lt_mul'' h2' h3' (Nat.zero_le _) (Nat.zero_le _))
-    (Nat.zero_le _) (Nat.zero_le _)
 
 private theorem l3pi_H_mono {a b : ℕ} (ha : 2 ≤ a) (hab : a < b) :
     a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 + 1)) < b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 + 1)) := by
@@ -34,7 +24,7 @@ private theorem l3pi_F_mono_le {a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) :
     a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 - 1)) ≤ b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 - 1)) := by
   rcases eq_or_lt_of_le hab with rfl | h
   · exact le_rfl
-  · exact (l3pi_F_mono ha h).le
+  · exact (S_lt ha h).le
 
 private theorem l3pi_H_mono_le {a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) :
     a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 + 1)) ≤ b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 + 1)) := by
@@ -42,39 +32,11 @@ private theorem l3pi_H_mono_le {a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) :
   · exact le_rfl
   · exact (l3pi_H_mono ha h).le
 
-private theorem l3pi_F_lt_H {a : ℕ} (ha : 2 ≤ a) :
-    a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 - 1)) < a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 + 1)) := by
-  have h0 : 0 < a ^ 3 := pow_pos (by omega) 3
-  have h4 : 4 ≤ a ^ 2 := by nlinarith
-  have hpos : 0 < a ^ 2 - 1 := by omega
-  have h3 : a ^ 3 - 1 < a ^ 3 + 1 := by omega
-  exact mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left h3 hpos) h0
-
-private theorem l3pi_H_lt_F_succ {a : ℕ} (ha : 2 ≤ a) :
-    a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 + 1)) <
-      (a + 1) ^ 3 * (((a + 1) ^ 2 - 1) * ((a + 1) ^ 3 - 1)) := by
-  have h0 : 0 < a ^ 3 := pow_pos (by omega) 3
-  have h4 : 4 ≤ a ^ 2 := by nlinarith
-  have hpos : 0 < a ^ 2 - 1 := by omega
-  have e3 : (a + 1) ^ 3 = a ^ 3 + 3 * a ^ 2 + 3 * a + 1 := by ring
-  have e2 : (a + 1) ^ 2 = a ^ 2 + 2 * a + 1 := by ring
-  have hA : a ^ 3 ≤ (a + 1) ^ 3 := Nat.pow_le_pow_left (by omega) 3
-  have hB : a ^ 2 - 1 ≤ (a + 1) ^ 2 - 1 := by omega
-  have hC : a ^ 3 + 1 < (a + 1) ^ 3 - 1 := by omega
-  have h5 : (a ^ 2 - 1) * (a ^ 3 + 1) < (a ^ 2 - 1) * ((a + 1) ^ 3 - 1) :=
-    mul_lt_mul_of_pos_left hC hpos
-  have h6 : (a ^ 2 - 1) * ((a + 1) ^ 3 - 1) ≤ ((a + 1) ^ 2 - 1) * ((a + 1) ^ 3 - 1) :=
-    Nat.mul_le_mul_right _ hB
-  have h7 : a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 + 1)) <
-      a ^ 3 * (((a + 1) ^ 2 - 1) * ((a + 1) ^ 3 - 1)) :=
-    mul_lt_mul_of_pos_left (lt_of_lt_of_le h5 h6) h0
-  exact lt_of_lt_of_le h7 (Nat.mul_le_mul_right _ hA)
-
 private theorem l3pi_F_ne_H {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) :
     a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 - 1)) ≠ b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 + 1)) := by
   rcases le_or_gt a b with hab | hab
-  · exact ((l3pi_F_lt_H ha).trans_le (l3pi_H_mono_le ha hab)).ne
-  · exact (lt_of_lt_of_le (l3pi_H_lt_F_succ hb)
+  · exact ((A_gt_B ha).trans_le (l3pi_H_mono_le ha hab)).ne
+  · exact (lt_of_lt_of_le (A_lt_B_succ hb)
       (l3pi_F_mono_le (show 2 ≤ b + 1 by omega) (show b + 1 ≤ a by omega))).ne'
 
 private theorem l3pi_eq_of_order {n a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
@@ -84,9 +46,9 @@ private theorem l3pi_eq_of_order {n a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
       n * 3 = b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 + 1))) : a = b := by
   rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
   · rcases lt_trichotomy a b with hab | rfl | hab
-    · exact absurd (h1.symm.trans h2) (l3pi_F_mono ha hab).ne
+    · exact absurd (h1.symm.trans h2) (S_lt ha hab).ne
     · rfl
-    · exact absurd (h2.symm.trans h1) (l3pi_F_mono hb hab).ne
+    · exact absurd (h2.symm.trans h1) (S_lt hb hab).ne
   · exact absurd (h1.symm.trans h2) (l3pi_F_ne_H ha hb)
   · exact absurd (h2.symm.trans h1) (l3pi_F_ne_H hb ha)
   · rcases lt_trichotomy a b with hab | rfl | hab

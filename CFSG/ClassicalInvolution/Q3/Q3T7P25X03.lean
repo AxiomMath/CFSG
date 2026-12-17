@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25X02
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -251,7 +253,7 @@ theorem not_goodFusion (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G}
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
+      exact Asc77.conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
     rw [← ht'R, h1]
   have ht'z : t' * z = z * t' := hzS t' ht'S
   have hzc : z * t' * z⁻¹ = t' := by
@@ -534,9 +536,9 @@ theorem nc4_lift (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G} (ha2 : a *
   have hR2 : IsPGroup 2 (Subgroup.zpowers y₁) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hy₁4]; norm_num)
   have hcN : b ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (mem_normalizer_iff_conjSub_eq.mpr hbY)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (mem_normalizer_iff_conjSub_eq.mpr hbY)
   have huN : y₁ ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hy₁Y)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy₁Y)
   obtain ⟨n, hn, hncent⟩ := T7L.exists_conj_centralizes hb2 (oddCoreOf_odd_natCard Y) hR2
     (Subgroup.zpowers_le.mpr huN) hcN
     (fun r hr => C25X.comm_mem_of_mem_zpowers huN hcom hr)
@@ -609,7 +611,7 @@ theorem exists_centralizer_conj_of_member (hyp : Hyp25 Ω K K' W S R R' z t u₁
     (ExactLayer.exactLayer Ω a).mul_mem ((ExactLayer.exactLayer Ω a).mul_mem x.2 hzY)
         ((ExactLayer.exactLayer Ω a).inv_mem x.2)
   have hbY : b ∈ ExactLayer.exactLayer Ω a :=
-    ExactLayer.exactCore_le_exactLayer hM (T7H.isUniqueInvolution_exactCore hΩ hcpg hM hb).mem
+    ExactLayer.exactCore_le_exactLayer hM (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hM hb).mem
   have hbarM := T7H.exactImg_isUnique hΩ hcpg hM hb hbY
   have hbar₁ := T7H.exactImg_isUnique hΩ hcpg hK₁ hb₁ hb₁Y
   have hEq : T7H.exactImg Ω a (conjSub (x : G) K) = T7H.exactImg Ω a M := by
@@ -784,7 +786,7 @@ theorem c25_11Typed_of_residuals (hnc4 : C25X.NC4Fact) (h9 : C25_9) (hM6 : Layer
   obtain ⟨hAeq, hE⟩ := eq_closure_of_card_le_four hcard ha2 hz2 ha1 hz1 haz haz' haA hzA
   have hA0 : ∀ b ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G),
       b = 1 ∨ b = a ∨ b = z ∨ b = a * z := fun b hb =>
-    mem_closure_pair ha2 hz2 haz' (hAeq ▸ hb)
+    mem_closure_pair_of_comm ha2 hz2 haz' (hAeq ▸ hb)
   have hc4 : Nat.card ↥((S : Subgroup G) ⊓
       Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G)) = 4 := by
     rw [hE.1]; norm_num
@@ -793,10 +795,10 @@ theorem c25_11Typed_of_residuals (hnc4 : C25X.NC4Fact) (h9 : C25_9) (hM6 : Layer
     rw [← hcl]
     exact Subgroup.subset_closure (by simp)
   have ha'2 : a' * a' = 1 := hE.2 a' ha'A
-  have ha'z : a' * z = z * a' := comm_of_forall_sq_eq_one hE.2 ha'A hzA
+  have ha'z : a' * z = z * a' := four_comm hE.2 ha'A hzA
   have haa' : a = a' ∨ a = a' * z := by
     have hmem : a ∈ Subgroup.closure ({a', z} : Set G) := by rw [hcl]; exact haA
-    rcases mem_closure_pair ha'2 hz2 ha'z hmem with h | h | h | h
+    rcases mem_closure_pair_of_comm ha'2 hz2 ha'z hmem with h | h | h | h
     · exact absurd h ha1
     · exact Or.inl h
     · exact absurd h haz
@@ -866,7 +868,7 @@ theorem c25_11Typed_of_residuals (hnc4 : C25X.NC4Fact) (h9 : C25_9) (hM6 : Layer
       _ = (x * a) * z := by rw [h1]
       _ = x * (a * z) := by group
   have h5z : LayerOrthType Ω (a * z) 5 true := by
-    rcases C25X.layer_a_typed_proved hnc4 hyp ha₂2 ha₂1 haR₂ haR'₂ with h | h | h
+    rcases C25X.layer_a_typed hnc4 hyp ha₂2 ha₂1 haR₂ haR'₂ with h | h | h
     · exact absurd h hbad'
     · exact h
     · exact absurd h (not_layerOrthSix hM6 hyp ha₂2 ha₂1 ha₂z haA₂ hconj₂ hA0₂)

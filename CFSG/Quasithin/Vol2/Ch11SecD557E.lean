@@ -14,19 +14,6 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem coprime_card_of_odd {X P : Subgroup G} (hX : Odd (Nat.card X)) (hP : IsPGroup 2 P) :
-    Nat.Coprime (Nat.card X) (Nat.card P) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  rw [hk]
-  exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hX)
-
-theorem isSolvable_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 P) :
-    Group.IsSolvable ↥P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hP.isNilpotent
-  infer_instance
-
 omit [Finite G] in
 theorem S₃_le (S : Subgroup G) (Uk : Fin 3 → Subgroup G) : TripleGrp.S₃ S Uk ≤ S :=
   sup_le (sup_le (inf_le_left.trans inf_le_right) (inf_le_left.trans inf_le_right))
@@ -107,7 +94,7 @@ theorem le_S₂_of_comm (hg : g ∈ L) (hh : h ∈ L) (hV : V = V₁ ⊔ rconj V
   obtain ⟨-, -, -, hInorm, -⟩ := St.sxFacts
   have htg := St.tripleGrp hg hh hV
   have h4 := St.G25_four_inv hg hh hV
-  obtain ⟨u, huU, huO⟩ := IsConcreteLE.not_le_iff_exists.mp St.hyp.U_ne
+  obtain ⟨u, huU, huO⟩ := not_le_iff_exists_mem_notMem.mp St.hyp.U_ne
   have huI : u ∈ L ⊔ conjClosure V H := (le_sup_right : conjClosure V H ≤ _) huU
   have hPhi : St.Phi ⟨u, huI⟩ ≠ 1 := fun h1 => huO ((St.Phi_eq_one_iff _).mp h1)
   have hVU : ∀ k, V ≤ tripleU (conjClosure V H) g h k := fun k =>

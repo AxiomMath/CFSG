@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenSetting
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenSolvC126
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -98,7 +101,7 @@ theorem Y_inf_S : Y ⊓ baum T = Y ⊓ pCoreOf 2 H := by
           ⟨s.S_norm hx, le_normalizer_pCoreOf 2 H ((C1GN.baum_le T).trans s.hT.1 hx)⟩
     have h1 := le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left) hn
       ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
-    exact fun x hx => ⟨hx.1, B6.pCoreOf_two_le_of_isSylowTwoOf s.sylow_S (h1 hx)⟩
+    exact fun x hx => ⟨hx.1, Quasithin.pCoreOf_le_of_isSylowTwoOf s.sylow_S (h1 hx)⟩
 
 theorem sandwich_P₃ {K : Subgroup G} (h1 : baum T ≤ K) (h2 : K ≤ Y ⊔ baum T) :
     K = baum T ∨ K = Y ⊔ baum T := by
@@ -122,7 +125,7 @@ theorem sandwich_P₃ {K : Subgroup G} (h1 : baum T ≤ K) (h2 : K ≤ Y ⊔ bau
 theorem relIndex_S_P₃ : (baum T).relIndex (Y ⊔ baum T) = 3 := by
   have h1 := Subgroup.relIndex_mul_card (baum T) (Y ⊔ baum T)
   rw [inf_eq_left.2 le_sup_right] at h1
-  have h2 := card_sup_mul_card_inf_of_le_normalizer s.S_norm
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes s.S_norm
   have h3 := Subgroup.relIndex_mul_card (Y ⊓ pCoreOf 2 H) Y
   rw [inf_eq_left.2 (inf_le_left : Y ⊓ pCoreOf 2 H ≤ Y), s.relIndex_Y] at h3
   rw [s.Y_inf_S] at h2
@@ -177,7 +180,7 @@ theorem twoResidual_P₃ : twoResidual (Y ⊔ baum T) = Y := by
   have hn := s.P₃_le_normalizer
   refine le_antisymm (twoResidual_le_of_isTwoQuotient le_sup_left hn
     (isTwoQuotient_of_sup_eq (s.hT.2.1.to_le (C1GN.baum_le T)) hn (sup_comm _ _))) ?_
-  have := twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum T)
+  have := ASVolI.burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum T)
   rwa [s.Y_res] at this
 
 theorem inClassG_P₃ : InClassG (Y ⊔ baum T) (baum T) := by
@@ -196,7 +199,7 @@ theorem dichotomy_weak {C₁ C₂ : Subgroup G} (hP : IsC118WeakPair T C₁ C₂
   rcases hP.dichotomy s.inClassG_P₃ with h1 | h2 | h3
   · left
     intro c hc
-    have hcT : c ∈ centerOf T := C1GN.omegaOneCenterOf_le_centerOf T (h1Z hc)
+    have hcT : c ∈ centerOf T := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T (h1Z hc)
     have hHc : H ≤ Subgroup.centralizer ({c} : Set G) := by
       rw [← s.gen]
       refine sup_le (fun y hy => ?_) (fun t ht => ?_)

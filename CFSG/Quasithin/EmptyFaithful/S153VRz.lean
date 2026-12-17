@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153VIz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -26,20 +28,6 @@ theorem bf_zel {L : Subgroup G} (P : AppC.A5Pi L) (p : Fin 5) :
   (Classical.choose_spec (P.toPiData.bf_surj
     ⟨zvec p, (mem_evenWeight_iff _).mpr (isEven_zvec p)⟩)).2
 
-omit [Finite G] in
-theorem mem_centralizer_sup_of {d : G} (h₁ : ∀ x ∈ K₁, x * d = d * x)
-    (h₂ : ∀ x ∈ K₂, x * d = d * x) :
-    d ∈ Subgroup.centralizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := by
-  have hle : K₁ ⊔ K₂ ≤ Subgroup.centralizer ({d} : Set G) := by
-    refine sup_le (fun x hx => Subgroup.mem_centralizer_iff.mpr fun h hh => ?_)
-      (fun x hx => Subgroup.mem_centralizer_iff.mpr fun h hh => ?_)
-    · rw [Set.mem_singleton_iff.mp hh]
-      exact (h₁ x hx).symm
-    · rw [Set.mem_singleton_iff.mp hh]
-      exact (h₂ x hx).symm
-  exact Subgroup.mem_centralizer_iff.mpr fun x hx =>
-    (Subgroup.mem_centralizer_iff.mp (hle hx) d rfl).symm
-
 namespace A5Cfg
 
 variable (c : A5Cfg I S Iz K₁ K₂)
@@ -53,10 +41,10 @@ theorem exists_U_mul_D {q : G} (hq : q ∈ blockQ K₁) :
   have hqC : ∀ u ∈ blockU K₁, q * u = u * q := fun u hu =>
     (C1.blockU_comm c.blk₁.1 u hu q hq).symm
   obtain ⟨u, hu, hcent⟩ := AppCS2.exists_split_abs c.blk₁.1 c.a5₁ P hbb hqC
-  have huQ : u ∈ blockQ K₁ := C1.blockU_le_blockQ c.blk₁.1 hu
+  have huQ : u ∈ blockQ K₁ := H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1 hu
   have hdQ : u * q ∈ blockQ K₁ := (blockQ K₁).mul_mem huQ hq
-  have hdK : u * q ∈ K₁ := C1.blockQ_le K₁ hdQ
-  refine ⟨u⁻¹, inv_mem hu, u * q, ⟨(c.pCore_le₁ hdQ).1, mem_centralizer_sup_of hcent ?_⟩, by group⟩
+  have hdK : u * q ∈ K₁ := Setup.Campbell.blockQ_le_self K₁ hdQ
+  refine ⟨u⁻¹, inv_mem hu, u * q, ⟨(c.pCore_le₁ hdQ).1, C56.mem_centralizer_sup hcent ?_⟩, by group⟩
   intro x hx
   exact (c.comm (u * q) hdK x hx).symm
 
@@ -83,7 +71,7 @@ theorem central_mem_of_sub (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ imgS
         exact hpf1
       exact Subtype.ext this
     have h2 : (⟨r, hrSK.2⟩ : ↥K₁) ∈ CFSG.pCore 2 ↥K₁ := by rw [← P.hαk]; exact h1
-    exact (AppC.mem_pCore_iff_mem_blockQ _).mp h2
+    exact (ModA5.mem_pCore_iff_mem_blockQ' _).mp h2
   obtain ⟨u, hu, d, hd, hrud⟩ := c.exists_U_mul_D hrQ
   have huc : ∀ t ∈ T, u * t = t * u := by
     intro t ht
@@ -155,13 +143,13 @@ theorem exists_odd_lift (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ imgS K�
 theorem R_inf_le : pCoreOf 2 (oTwoUpper Iz ⊓ K₁) ≤ S ⊓ K₁ := by
   have hX_le : oTwoUpper Iz ⊓ K₁ ≤ Iz ⊓ K₁ := inf_le_inf_right _ (oTwoUpper_le Iz)
   have hnormX : ∀ g ∈ Iz ⊓ K₁, g ∈ Subgroup.normalizer ((oTwoUpper Iz ⊓ K₁ : Subgroup G) : Set G) :=
-    fun g hg => C5.mem_normalizer_inf (le_normalizer_oTwoUpper Iz hg.1) (Subgroup.le_normalizer hg.2)
+    fun g hg => mem_normalizer_inf_of_mem (le_normalizer_oTwoUpper Iz hg.1) (Subgroup.le_normalizer hg.2)
   have hR : pCoreOf 2 (oTwoUpper Iz ⊓ K₁) ≤ pCoreOf 2 (Iz ⊓ K₁) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans hX_le)
       (fun g hg => C1.mem_normalizer_blockQ (hnormX g hg)) (pCoreOf_isPGroup 2 _)
   have hsyl : IsSylowTwoOf (S ⊓ K₁) (Iz ⊓ K₁) :=
     B6.isSylowTwoOf_mono c.sylow₁ (inf_le_inf_right K₁ c.S_le_Iz) inf_le_right
-  exact hR.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl)
+  exact hR.trans (pCoreOf_le_of_isSylowTwoOf hsyl)
 
 theorem X_inf_S_le_R (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ imgS K₁ S P.α, g p = p)
     (hnot : ¬ K₁ ≤ Iz) :
@@ -169,7 +157,7 @@ theorem X_inf_S_le_R (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ imgS K₁ 
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
     (c.sylow.isPGroup.to_le (inf_le_right.trans inf_le_left))
   intro x hx
-  exact C5.mem_normalizer_inf (Subgroup.le_normalizer hx)
+  exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
     (c.inf_Iz_le_normalizer P hp hnot x hx.2 ((oTwoUpper_le Iz) hx.1))
 
 omit [Finite G] c in
@@ -186,13 +174,13 @@ theorem comm_mem_R (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ imgS K₁ S 
     (hnot : ¬ K₁ ≤ Iz) {u x : G} (hu : u ∈ blockU K₁) (hx : x ∈ oTwoUpper Iz ⊓ K₁) :
     u * x * u⁻¹ * x⁻¹ ∈ pCoreOf 2 (oTwoUpper Iz ⊓ K₁) := by
   have heU := comm_mem_U (K₁ := K₁) hu hx.2
-  have huIz : u ∈ Iz := c.S_le_Iz (c.pCore_le₁ (C1.blockU_le_blockQ c.blk₁.1 hu)).1
+  have huIz : u ∈ Iz := c.S_le_Iz (c.pCore_le₁ (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1 hu)).1
   have huK : u ∈ K₁ := c.U₁_le_K₁ hu
   have hn : u ∈ Subgroup.normalizer ((oTwoUpper Iz ⊓ K₁ : Subgroup G) : Set G) :=
-    C5.mem_normalizer_inf (le_normalizer_oTwoUpper Iz huIz) (Subgroup.le_normalizer huK)
+    mem_normalizer_inf_of_mem (le_normalizer_oTwoUpper Iz huIz) (Subgroup.le_normalizer huK)
   have hux : u * x * u⁻¹ ∈ oTwoUpper Iz ⊓ K₁ := (Subgroup.mem_normalizer_iff.mp hn x).mp hx
   refine c.X_inf_S_le_R P hp hnot ⟨(oTwoUpper Iz ⊓ K₁).mul_mem hux ((oTwoUpper Iz ⊓ K₁).inv_mem hx), ?_, c.U₁_le_K₁ heU⟩
-  exact (c.pCore_le₁ (C1.blockU_le_blockQ c.blk₁.1 heU)).1
+  exact (c.pCore_le₁ (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1 heU)).1
 
 theorem bf_comm (P : AppC.A5Pi K₁) {u x : G} (hu : u ∈ blockU K₁) (hx : x ∈ K₁) :
     (P.toPiData.bf (u * x * u⁻¹ * x⁻¹)).1 =

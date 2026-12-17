@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnFourNorm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -143,7 +145,7 @@ theorem normConcl_of_fixed_four {p n : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {Y : 
         (g : V ≃ₗ[K] V) ∈ Subgroup.zpowers a := by
       intro g hg
       refine hE.A_cent g g.2 fun d hd => ?_
-      refine commute_of_fix_orbit hx hmem (hcomm g g.2) ?_ (commutator_self_le _ (hX hd))
+      refine commute_of_fix_orbit hx hmem (hcomm g g.2) ?_ (Subgroup.commutator_le_self _ (hX hd))
       rw [hW]
       intro u hu
       exact congrArg Subtype.val (LinearEquiv.congr_fun (MonoidHom.mem_ker.mp hg) ⟨u, hu⟩)

@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Representations.CyclicTIIsometryMixedSetValues
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -30,10 +31,6 @@ structure IsOddSimpleMinimal (G : Type*) [Group G] [Finite G] : Prop where
 def maximals (G : Type*) [Group G] : Set (Subgroup G) := {M : Subgroup G | IsCoatom M}
 
 theorem mem_maximals {M : Subgroup G} : M ∈ maximals G ↔ IsCoatom M := Iff.rfl
-
-theorem natCard_hallCoreIn (M : Subgroup G) :
-    Nat.card (hallCoreIn M) = Nat.card (hallCore M) := by
-  rw [hallCoreIn_eq, Subgroup.card_subtype]
 
 theorem coe_hallCoreSharp (M : Subgroup G) :
     hallCoreSharp M = (hallCoreIn M : Set G) \ {1} := by
@@ -66,11 +63,6 @@ theorem coe_conjSubgroup' (Y : Subgroup G) (g : G) :
   rw [conjSubgroup_eq, Subgroup.coe_map]
   simp [MulAut.conj]
 
-theorem natCard_conjSubgroup (Y : Subgroup G) (g : G) :
-    Nat.card (conjSubgroup Y g) = Nat.card Y := by
-  rw [conjSubgroup_eq]
-  exact Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 @[expose]
 def IsSylowSubgroup (p : ℕ) (R : Subgroup G) : Prop := ∃ S : Sylow p G, (S : Subgroup G) = R
 
@@ -101,7 +93,7 @@ theorem IsElementaryAbelianPlane.mem_elementaryAbelianRanks {p : ℕ} {A : Subgr
 theorem IsElementaryAbelianPlane.natCard' {p : ℕ} {A : Subgroup G}
     (h : IsElementaryAbelianPlane p A) : Nat.card A = p ^ 2 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+  rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 theorem IsElementaryAbelianPlane.isElementaryAbelianSubgroup {p : ℕ} {A : Subgroup G}
     (h : IsElementaryAbelianPlane p A) : IsElementaryAbelianSubgroup p A := by

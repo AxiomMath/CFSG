@@ -97,7 +97,7 @@ theorem card_imgK_conjV (h : Hyp612Sym n M V g) :
   rw [inf_comm, h.V_inf_KOf] at h1
   rw [inf_comm, h.conjV_inf_KOf] at h2
   have hU : 0 < Nat.card (UOf M V g) := Nat.card_pos
-  rw [E3.card_conjSubgroup V g, ← h.card_UOf_eq_card_BOf] at h2
+  rw [S153E.card_conjSubgroup153 V g, ← h.card_UOf_eq_card_BOf] at h2
   exact Nat.eq_of_mul_eq_mul_right hU (h2.trans h1.symm)
 
 omit [Finite G] in

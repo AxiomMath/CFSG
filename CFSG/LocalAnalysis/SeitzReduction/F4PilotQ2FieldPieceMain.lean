@@ -106,12 +106,6 @@ section Bookkeeping
 
 variable {G : Type} [Group G] {L : Subgroup G}
 
-theorem subgroupToG_sup_q2p {K : Type} [Field K] (e : L ≃* adjointGroup .F4 K)
-    (A B : Subgroup (adjointGroup .F4 K)) :
-    subgroupToG e (A ⊔ B) = subgroupToG e A ⊔ subgroupToG e B := by
-  unfold subgroupToG
-  rw [Subgroup.map_sup, Subgroup.map_sup]
-
 theorem subgroupToG_trans_map_q2p {K K' : Type} [Field K] [Field K'] (e : L ≃* adjointGroup .F4 K)
     (f : adjointGroup .F4 K ≃* adjointGroup .F4 K') (W : Subgroup (adjointGroup .F4 K)) :
     subgroupToG (e.trans f) (W.map f.toMonoidHom) = subgroupToG e W := by
@@ -121,14 +115,6 @@ theorem subgroupToG_trans_map_q2p {K K' : Type} [Field K] [Field K'] (e : L ≃*
     rw [Subgroup.map_map, hc]
   unfold subgroupToG
   rw [h]
-
-theorem subgroupToG_trans_symm_q2p {K : Type} [Field K] (e : L ≃* adjointGroup .F4 K)
-    (ψ : MulAut (adjointGroup .F4 K)) (W : Subgroup (adjointGroup .F4 K)) :
-    subgroupToG (e.trans ψ.symm) W = subgroupToG e (W.map ψ.toMonoidHom) := by
-  unfold subgroupToG
-  congr 1
-  rw [Subgroup.map_map]
-  rfl
 
 end Bookkeeping
 
@@ -235,7 +221,7 @@ theorem f4TwoFieldPieceInput_holds : F4TwoFieldPieceInput := by
     (subgroupToG_trans_map_q2p e _ X₀).symm
   have hYe : subgroupToG (e.trans (graphAutF4 K).symm) X₀ =
       subgroupToG (e.trans (adjointGroupF4RingEquiv ε)) B := by
-    rw [subgroupToG_trans_symm_q2p, ← subgroupToG_trans_map_q2p e (adjointGroupF4RingEquiv ε)]
+    rw [subgroupToG_trans_symm, ← subgroupToG_trans_map_q2p e (adjointGroupF4RingEquiv ε)]
   have hX'E : (centralizerPerfectCore (subgroupToG e X₀)).map (MulAut.conj
       (((e.trans (adjointGroupF4RingEquiv ε)).symm (n1242 (fixSubfield σ)) : L) : G)).toMonoidHom =
         centralizerPerfectCore (subgroupToG (e.trans (adjointGroupF4RingEquiv ε)) (A.map

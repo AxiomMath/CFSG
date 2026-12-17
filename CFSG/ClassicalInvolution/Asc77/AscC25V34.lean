@@ -68,16 +68,6 @@ theorem longInv_mul_self (k : Fin 2) : longInv F 2 k * longInv F 2 k = 1 := by
     simp
   rw [this, map_one]
 
-theorem map_conjSub_of_hom {G H : Type*} [Group G] [Group H] (ψ : G →* H) (g : G)
-    (R : Subgroup G) : (conjSub g R).map ψ = conjSub (ψ g) (R.map ψ) := by
-  ext x
-  simp only [conjSub, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨ψ r, ⟨r, hr, rfl⟩, by simp only [map_mul, map_inv]⟩
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨g * r * g⁻¹, ⟨r, hr, rfl⟩, by simp only [map_mul, map_inv]⟩
-
 theorem map_conj_eq_swap_mul (h2 : (2 : F) ≠ 0) (k : Fin 2) {a b : StatedSp 2 F}
     (ha : a ∈ longRootSp2 F 2 k) (hb : b ∈ complGroup (longInv F 2 k)) :
     (longRootSp2 F 2 k).map (MulAut.conj (swapSp * a * b)).toMonoidHom =
@@ -139,8 +129,8 @@ theorem psp4_std_twin (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 2
   constructor
   · refine ⟨ψ swapSp, ?_, ?_, ?_⟩
     · rw [← map_mul, ← map_mul, hσi, map_mul, map_mul, hψ]
-    · rw [← map_conjSub_of_hom, hσL]
-    · rw [← map_conjSub_of_hom, hσL']
+    · rw [← RouteD.map_conjSub_eq, hσL]
+    · rw [← RouteD.map_conjSub_eq, hσL']
   · intro y hyz hyN
     obtain ⟨g, rfl⟩ := hsurj y
     have hker1 : g * longInv F 2 k * g⁻¹ * (longInv F 2 k)⁻¹ ∈ ψ.ker := by
@@ -211,7 +201,7 @@ theorem psp4_std_twin (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 2
         rw [hg]
         exact map_conj_eq_swap_mul h2 k ha hb
       apply hne
-      rw [← hyN, ← map_conjSub_of_hom, hconj]
+      rw [← hyN, ← RouteD.map_conjSub_eq, hconj]
 
 theorem psp4_model_twin (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 2 F →* Y)
     (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 F)) (hsurj : Function.Surjective ψ)
@@ -221,8 +211,8 @@ theorem psp4_model_twin (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp
     (∃ s : Y, s * z' = z' * s ∧ conjSub s (R.map ψ) = R'.map ψ ∧
         conjSub s (R'.map ψ) = R.map ψ) ∧
       ∀ y : Y, y * z' = z' * y → conjSub y (R.map ψ) = R.map ψ → y ∈ R.map ψ ⊔ R'.map ψ := by
-  have hψi := C25W.Sp.psp4_map_inv_eq h2 ψ hker hR hz
-  have hψi' := C25W.Sp.psp4_map_inv_eq h2 ψ hker hR' hz'
+  have hψi := C5O.M.map_inv_eq h2 ψ hker hR hz
+  have hψi' := C5O.M.map_inv_eq h2 ψ hker hR' hz'
   have hiR : i ∈ R := (hR.isClassicalSL2 h2).mem
   have hi'R' : i' ∈ R' := (hR'.isClassicalSL2 h2).mem
   have hi2 : i * i = 1 := by
@@ -272,10 +262,10 @@ theorem psp4_model_twin (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp
     rw [hR'g]
     exact (isLongRootSp2_standard (Fin.rev k)).conj g
   have hz₁ : ψ₁ (longInv F 2 k) = z' := by
-    rw [← C25W.Sp.psp4_map_inv_eq h2 ψ hker hRi hz]
+    rw [← C5O.M.map_inv_eq h2 ψ hker hRi hz]
     rfl
   have hz₂ : ψ₁ (longInv F 2 (Fin.rev k)) = z' := by
-    rw [← C25W.Sp.psp4_map_inv_eq h2 ψ hker hR'i hz']
+    rw [← C5O.M.map_inv_eq h2 ψ hker hR'i hz']
     rfl
   obtain ⟨⟨s, hs1, hs2, hs3⟩, hy⟩ := psp4_std_twin h2 ψ₁ hker₁ hsurj₁ k
     (by rw [← hRψ, ← hR'ψ]; exact hne) (by rw [hz₁, hz₂])
@@ -316,7 +306,7 @@ theorem twinCent5_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieTag)
         conjSub s (R'.map ψ) = R.map ψ) ∧
       ∀ y : Y, y * z' = z' * y → conjSub y (R.map ψ) = R.map ψ → y ∈ R.map ψ ⊔ R'.map ψ := by
   subst ht hk
-  have h2 := C25W.two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   obtain ⟨P, hP, hRP⟩ := (mem_fundamentalSubgroups_PSp_iff hadm R).mp hR
   obtain ⟨P', hP', hRP'⟩ := (mem_fundamentalSubgroups_PSp_iff hadm R').mp hR'
   obtain ⟨i, hi⟩ := (exists_isLongRootSp2_iff h2 R).mpr ⟨P, hP, hRP⟩

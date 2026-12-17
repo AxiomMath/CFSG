@@ -27,22 +27,6 @@ theorem omegaOneCenterIn_eq (T : Subgroup G) : omegaOneCenterIn T = omegaOneCent
     refine ⟨⟨⟨x, hxT⟩, fun y => ?_, rfl⟩, h2⟩
     exact Subtype.ext (hx y y.2)
 
-theorem pCoreOf_top_eq (G : Type) [Group G] :
-    CFSG.Open.pCoreOf 2 (⊤ : Subgroup G) = CFSG.pCore 2 G := by
-  unfold CFSG.Open.pCoreOf
-  rw [← CFSG.pCore_map_iso 2 (Subgroup.topEquiv (G := G)).symm, Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
-theorem charTwo_top_of_isCharacteristicP (h : CFSG.IsCharacteristicP 2 G) :
-    CharTwo (⊤ : Subgroup G) := by
-  intro x hx
-  rw [pCoreOf_top_eq] at hx ⊢
-  exact h hx.2
-
 theorem inSubgroup_elemThompsonCenterTorsion_eq [Finite G] (T : Subgroup G) :
     inSubgroup (fun K _ => elemThompsonCenterTorsion K 2) T = omegaOneCenterOf (thompsonJ T) := by
   rw [← elemThompson_map_subtype_eq_thompsonJ T]

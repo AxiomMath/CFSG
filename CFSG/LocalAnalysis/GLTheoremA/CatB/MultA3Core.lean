@@ -109,7 +109,7 @@ theorem layer_wrapper (hGA : CFSG.Open.GriessAllModelsStatement) {X L I C : Subg
     have hk' : (QuotientGroup.mk (ι k) : PQuot 3 L) ∈ Subgroup.center (PQuot 3 L) := by
       have h1 : (QuotientGroup.mk' (Subgroup.center (PQuot 3 L))) (QuotientGroup.mk (ι k) : PQuot 3 L) = 1 := hk
       exact (QuotientGroup.eq_one_iff _).1 h1
-    obtain ⟨a, ha⟩ := I2611.isPGroup_center_pQuot' Nat.prime_three L ⟨_, hk'⟩
+    obtain ⟨a, ha⟩ := l227_isPGroup_center_pQuot Nat.prime_three L ⟨_, hk'⟩
     refine ⟨a, ?_⟩
     have h2 : (QuotientGroup.mk (ι k) : PQuot 3 L) ^ (3 ^ a) = 1 := by
       have := congrArg Subtype.val ha

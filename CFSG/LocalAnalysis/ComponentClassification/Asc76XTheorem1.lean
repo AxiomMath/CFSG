@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma311
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -61,20 +63,12 @@ theorem rightConjugate_inf_normalizer (J K : Subgroup G) (g : G) :
       at this
     exact this
 
-omit [Finite G] in
-theorem mem_normalizer_rightConjugate_iff {K : Subgroup G} {g x : G} :
-    x ∈ normalizer ((rightConjugate K g : Subgroup G) : Set G) ↔
-      g * x * g⁻¹ ∈ normalizer (K : Set G) := by
-  have h := SetLike.ext_iff.mp (rightConjugate_inf_normalizer ⊤ K g) x
-  simp only [mem_inf, mem_rightConjugate_iff, mem_top, true_and] at h
-  exact h.symm
-
 theorem sylowNormalizes_rightConjugate {J K : Subgroup G} (h : SylowNormalizes J K) (g : G) :
     SylowNormalizes (rightConjugate J g) (rightConjugate K g) := by
   obtain ⟨S, hS, hSK⟩ := h
-  refine ⟨rightConjugate S g, isSylowOf_rightConjugate hS g, fun x hx => ?_⟩
+  refine ⟨rightConjugate S g, RankTwoSporadic.J2End.isSylowOf_conj hS g, fun x hx => ?_⟩
   rw [mem_rightConjugate_iff] at hx
-  exact mem_normalizer_rightConjugate_iff.mpr (hSK hx)
+  exact Sec5.mem_normalizer_rightConjugate.mpr (hSK hx)
 
 theorem sec3Setting_of_tightlyEmbedded {K : Subgroup G} (hK : TightlyEmbedded K)
     (hG : normalClosure (K : Set G) = ⊤) (hK2 : oUpperTwoPrime K = K)
@@ -106,9 +100,9 @@ theorem sec3Setting_of_tightlyEmbedded {K : Subgroup G} (hK : TightlyEmbedded K)
     exact sylowNormalizes_rightConjugate (hstar _ heven') a
   ·
     rintro _ ⟨a, rfl⟩ R' hR'
-    obtain ⟨m, -, hm'⟩ := exists_conj_of_isSylowOf (isSylowOf_rightConjugate hR a) hR'
+    obtain ⟨m, -, hm'⟩ := exists_conj_of_isSylowOf (RankTwoSporadic.J2End.isSylowOf_conj hR a) hR'
     rw [rightConjugate_mul] at hm'
-    obtain ⟨E, hER, hE, hE4⟩ := exists_fourGroup_le hm
+    obtain ⟨E, hER, hE, hE4⟩ := AS76b.exists_elemAbelian_four hm
     refine ⟨one_lt_pRank_of_fourGroup (E := rightConjugate E (a * m)) ?_
       (isElemAbelian_rightConjugate hE _) (by rw [rightConjugate_card, hE4]), fun h => hΦ ?_⟩
     · rw [hm']
@@ -173,7 +167,7 @@ theorem asc76Theorem1_of_theorem4 (hB : BenderFacts) (h4 : Asc76Theorem4) : Asc7
     exact hKg h2
   have hKR : K = R := eq_of_le_normalizer_of_isSylowOf le_top hRG hR'.1 hKN hK2
   subst hKR
-  obtain ⟨E, hEK, hE, hE4⟩ := exists_fourGroup_le hm
+  obtain ⟨E, hEK, hE, hE4⟩ := AS76b.exists_elemAbelian_four hm
   have hK1 : K ≠ ⊥ := fun h => by
     have := card_le_of_le hEK
     rw [h, card_bot, hE4] at this
@@ -193,9 +187,9 @@ theorem asc76Theorem1_of_theorem4 (hB : BenderFacts) (h4 : Asc76Theorem4) : Asc7
       apply (rightConjugate_eq_self_iff ⊤ g).mpr
       rw [normalizer_eq_top_iff.mpr inferInstance]
       exact mem_top g
-    have hRGg : IsSylowOf 2 (rightConjugate K g) ⊤ := htop ▸ isSylowOf_rightConjugate hRG g
+    have hRGg : IsSylowOf 2 (rightConjugate K g) ⊤ := htop ▸ RankTwoSporadic.J2End.isSylowOf_conj hRG g
     have hxNg' : (x : G) ∈ normalizer ((rightConjugate K g : Subgroup G) : Set G) :=
-      mem_normalizer_rightConjugate_iff.mpr ((mem_rightConjugate_iff _ g _).mp hxNg)
+      Sec5.mem_normalizer_rightConjugate.mpr ((mem_rightConjugate_iff _ g _).mp hxNg)
     have hxKg : (x : G) ∈ rightConjugate K g :=
       mem_of_mem_normalizer_of_isSylowOf hRGg (mem_top _) hxNg' hx2
     have hne : K ≠ rightConjugate K g := fun h =>

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CACj
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.SylowConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,20 +15,13 @@ open scoped Pointwise
 variable {Γ : Type} [Group Γ] [Finite Γ] {t : Γ}
 
 omit [Finite Γ] in
-private lemma y7c_conj_invol (ht : t ^ 2 = 1) (x : Γ) : t * (t * x * t⁻¹) * t⁻¹ = x := by
-  have h2 : t * t = 1 := by simpa [pow_two] using ht
-  rw [show t⁻¹ = t from inv_eq_of_mul_eq_one_right h2]
-  calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-    _ = x := by rw [h2, one_mul, mul_one]
-
-omit [Finite Γ] in
 private lemma y7c_mem_normalizer_of_conj {X : Subgroup Γ} (ht : t ^ 2 = 1)
     (hX : ∀ x ∈ X, t * x * t⁻¹ ∈ X) : t ∈ Subgroup.normalizer (X : Set Γ) := by
   rw [Subgroup.mem_normalizer_iff]
   intro x
   refine ⟨hX x, fun hx => ?_⟩
   have h := hX (t * x * t⁻¹) hx
-  rwa [y7c_conj_invol ht x] at h
+  rwa [conj_self_apply_of_sq_one ht x] at h
 
 private noncomputable def y7c_conjAut (ht : t ^ 2 = 1) (X : Subgroup Γ)
     (hX : ∀ x ∈ X, t * x * t⁻¹ ∈ X) : MulAut ↥X :=
@@ -45,7 +40,7 @@ private lemma y7c_conjAut_sq (ht : t ^ 2 = 1) {X : Subgroup Γ}
     (hX : ∀ x ∈ X, t * x * t⁻¹ ∈ X) : y7c_conjAut ht X hX ^ 2 = 1 := by
   ext x
   rw [pow_two, MulAut.mul_apply, y7c_conjAut_apply, y7c_conjAut_apply,
-    y7c_conj_invol ht (x : Γ)]
+    conj_self_apply_of_sq_one ht (x : Γ)]
   simp
 
 private theorem isSylowIn_map_subtype {p : ℕ} [Fact p.Prime] {V : Subgroup Γ}
@@ -56,13 +51,6 @@ private theorem isSylowIn_map_subtype {p : ℕ} [Fact p.Prime] {V : Subgroup Γ}
   rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
   rw [h]
   exact P.not_dvd_index
-
-omit [Finite Γ] in
-private lemma y7c_isPGroup_zpowers (ht : t ^ 2 = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers t) :=
-  IsPGroup.of_card_dvd_pow (G := ↥(Subgroup.zpowers t)) (p := 2) (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_iff_pow_eq_one.mpr ht)
 
 theorem y7c_exists_inv_sylow (ht : t ^ 2 = 1) {X : Subgroup Γ}
     (hX : ∀ x ∈ X, t * x * t⁻¹ ∈ X) :
@@ -97,12 +85,12 @@ omit [Finite Γ] in
 theorem y7c_two_group_join (ht : t ^ 2 = 1) {W : Subgroup Γ} (hW : IsPGroup 2 ↥W)
     (hn : ∀ w ∈ W, t * w * t⁻¹ ∈ W) : IsPGroup 2 ↥(W ⊔ Subgroup.zpowers t) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine IsPGroup.to_sup_of_normal_left' hW (y7c_isPGroup_zpowers ht) ?_
+  refine IsPGroup.to_sup_of_normal_left' hW (frattini_isPGroup_zpowers ht) ?_
   rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
   intro w
   refine ⟨hn w, fun hw => ?_⟩
   have h := hn (t * w * t⁻¹) hw
-  rwa [y7c_conj_invol ht w] at h
+  rwa [conj_self_apply_of_sq_one ht w] at h
 
 theorem y7c_exists_conj_le_sylow {X E W : Subgroup Γ} (g : Γ) (hW : IsSylowIn 2 (conjSub g X) W)
     (hE : E ≤ X) (hE2 : IsPGroup 2 ↥E) : ∃ h : Γ, conjSub h E ≤ W := by

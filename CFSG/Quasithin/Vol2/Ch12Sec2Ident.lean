@@ -52,7 +52,7 @@ theorem exists_ne_one_sl {K : Type} [Field K] {n : ℕ} (hn : 2 ≤ n) :
     (show (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ by simp [Fin.ext_iff]) (1 : K), fun h1 => ?_⟩
   have := congrArg (fun M : Matrix.SpecialLinearGroup (Fin n) K =>
     (M : Matrix (Fin n) (Fin n) K) ⟨0, by omega⟩ ⟨1, by omega⟩) h1
-  simp [Matrix.SpecialLinearGroup.transvection_coe, Fin.ext_iff] at this
+  simp [Fin.ext_iff] at this
 
 theorem injective_of_quasisimple_of_sl_char_two
     {Q : Type*} [Group Q] [Finite Q]

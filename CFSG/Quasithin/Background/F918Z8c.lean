@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918Z8Def2
 public import CFSG.Quasithin.EmptyFaithful.S153ZQ
 public import CFSG.Quasithin.Background.F918P2
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 open scoped Pointwise commutatorElement
-
-theorem d391ll_perfect_sup {G : Type*} [Group G] {L Lt : Subgroup G} (hL : ⁅L, L⁆ = L)
-    (hLt : ⁅Lt, Lt⁆ = Lt) : ⁅L ⊔ Lt, L ⊔ Lt⁆ = L ⊔ Lt := by
-  refine le_antisymm ?_ (sup_le ?_ ?_)
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact (L ⊔ Lt).mul_mem ((L ⊔ Lt).mul_mem ((L ⊔ Lt).mul_mem ha hb) ((L ⊔ Lt).inv_mem ha))
-      ((L ⊔ Lt).inv_mem hb)
-  · calc L = ⁅L, L⁆ := hL.symm
-      _ ≤ ⁅L ⊔ Lt, L ⊔ Lt⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc Lt = ⁅Lt, Lt⁆ := hLt.symm
-      _ ≤ ⁅L ⊔ Lt, L ⊔ Lt⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
 
 theorem d391ll_centralizes_of_mem_kernel {G : Type*} [Group G] {L C : Subgroup G}
     (hq : CFSG.IsQuasisimple ↥L) (hLC : ¬ L ≤ C) (hCn : ∀ g ∈ L, ∀ c ∈ C, g * c * g⁻¹ ∈ C)
@@ -97,7 +85,7 @@ theorem d391ll_inf_centSec_eq_bot {W : Type} [CommGroup W] {G Mp A : Subgroup (M
     rw [commutatorElement_def]
     exact Mp.mul_mem h1 (Mp.inv_mem hl)
   · have h1 : l * a⁻¹ * l⁻¹ ∈ centSec Y Z :=
-      conj_mem_centSec (hGY (hLG hl)) (hGZ (hLG hl)) ((centSec Y Z).inv_mem ha.2)
+      StabLat.conj_mem_centSec (hGY (hLG hl)) (hGZ (hLG hl)) ((centSec Y Z).inv_mem ha.2)
     have h2 : ⁅a, l⁆ = a * (l * a⁻¹ * l⁻¹) := by
       simp [commutatorElement_def, mul_assoc]
     rw [h2]
@@ -158,7 +146,7 @@ theorem d391ll_isFF_of_faithful {W : Type} [CommGroup W] [Finite W]
   have hΛ : ∀ g : ↥M, ∀ l ∈ Mp.subgroupOf M, g * l * g⁻¹ ∈ Mp.subgroupOf M :=
     fun g l hl => hMn (g : MulAut W) g.2 (l : MulAut W) hl
   have hT : IsSylowTwoOf (T.subgroupOf M) (⊤ : Subgroup ↥M) :=
-    Z391.isSylowTwoOf_subgroupOf_top hD.sylow
+    isSylowTwoOf_subgroupOf_top'' hD.sylow
   have hAT₀ : A.subgroupOf M ≤ T.subgroupOf M := fun x hx => hAT hx
   have hAc : ∀ x ∈ A.subgroupOf M, ∀ y ∈ A.subgroupOf M, x * y = y * x :=
     fun x hx y hy => Subtype.ext (hA.2.2.1 _ hx _ hy)
@@ -315,7 +303,7 @@ theorem d391ll_isFF_of_faithful {W : Type} [CommGroup W] [Finite W]
     rw [← hq']
     exact_mod_cast e3
   obtain ⟨A', hA'2, -, hA'r⟩ := kq_le_iff.1 hle
-  exact (isFFModule_iff (Bridge.sec_sq_eq_one hexp V (V ⊓ fixV Mp))).2 ⟨A', hA'2, hA'r⟩
+  exact (isFFModule_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp V (V ⊓ fixV Mp))).2 ⟨A', hA'2, hA'r⟩
 
 theorem d391ll_faithful_sec {W : Type} [CommGroup W] [Finite W]
     {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} (hD : D31 M Mp T L V)
@@ -347,7 +335,7 @@ theorem d391ll_faithful_sec {W : Type} [CommGroup W] [Finite W]
     exact lt_irrefl _ (lt_of_lt_of_le hVlt h1)
   have hconj : ∀ g ∈ Mp ⊔ T, ∀ c ∈ centSec V (V ⊓ fixV Mp),
       g * c * g⁻¹ ∈ centSec V (V ⊓ fixV Mp) := fun g hg c hc =>
-    conj_mem_centSec (hGV hg) (hGC hg) hc
+    StabLat.conj_mem_centSec (hGV hg) (hGC hg) hc
   have htG : t ∈ Mp ⊔ T := (le_sup_right : T ≤ Mp ⊔ T) htT
   have hLtC : L ≤ centSec V (V ⊓ fixV Mp) → conjAutSub t L ≤ centSec V (V ⊓ fixV Mp) := by
     intro h x hx
@@ -377,7 +365,7 @@ theorem d391ll_faithful_sec {W : Type} [CommGroup W] [Finite W]
     exact Subgroup.commutator_eq_self
   have hperf : ⁅Mp, Mp⁆ = Mp := by
     rw [hMp]
-    exact d391ll_perfect_sup hperfL hperfLt
+    exact commutator_sup_eq_of_perfect hperfL hperfLt
   have hkc := d391ll_kernel_central hMp hqL hqLt hcomm'
     (fun g hg c hc => hconj g ((le_sup_left : Mp ≤ Mp ⊔ T) hg) c hc) hLnot hLtnot
   exact d391ll_inf_centSec_eq_bot hperf le_sup_left hBG hN hGV hGC hkc hBf

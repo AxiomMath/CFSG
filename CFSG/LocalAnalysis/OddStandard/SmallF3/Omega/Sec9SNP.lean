@@ -19,25 +19,11 @@ private theorem sec9n_priv_B_le_A : B ≤ Asub9 t t₀ B := by
   rw [Asub9]
   exact le_sup_right
 
-omit [Finite G] in
-private theorem sec9n_priv_A8_le_A : (zpowers t ⊔ B : Subgroup G) ≤ Asub9 t t₀ B := by
-  rw [Asub9]
-  exact sup_le (le_sup_left.trans le_sup_left) le_sup_right
-
-omit [Finite G] in
-private theorem sec9n_priv_t_mem_A : t ∈ Asub9 t t₀ B :=
-  sec9n_priv_A8_le_A (Subgroup.mem_sup_left (Subgroup.mem_zpowers t))
-
-omit [Finite G] in
-private theorem sec9n_priv_t0_mem_A : t₀ ∈ Asub9 t t₀ B := by
-  rw [Asub9]
-  exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers t₀))
-
 private theorem sec9n_priv_centMod_conj_mem_sup (_hctx : Sec9Ctx G t L S z g B t₀) {x : G}
     (hx : x ∈ centMod (Asub9 t t₀ B) B) {y : G} (hy : y ∈ zpowers t ⊔ B) :
     x * y * x⁻¹ ∈ zpowers t ⊔ B := by
   obtain ⟨-, hx'⟩ := hx
-  have hyA : y ∈ Asub9 t t₀ B := sec9n_priv_A8_le_A hy
+  have hyA : y ∈ Asub9 t t₀ B := sec9n_A8_le_A hy
   have hcomm : x * y * x⁻¹ * y⁻¹ ∈ B := hx' y hyA
   rw [show x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y by group]
   exact (zpowers t ⊔ B).mul_mem (Subgroup.mem_sup_right hcomm) hy
@@ -105,7 +91,7 @@ theorem sec9n_commutator_mem (hT : Asc82Tab9M) (hctx : Sec9Ctx G t L S z g B t�
     (hpA : p ∈ normalizer (Asub9 t t₀ B : Set G)) :
     p * t₀ * p⁻¹ * t₀⁻¹ ∈ zpowers t ⊔ B := by
   have hmemA : p * t₀ * p⁻¹ ∈ Asub9 t t₀ B :=
-    (Subgroup.mem_normalizer_iff.mp hpA t₀).mp sec9n_priv_t0_mem_A
+    (Subgroup.mem_normalizer_iff.mp hpA t₀).mp sec9n_t0_mem_A
   obtain ⟨b, hb, h | h | h | h⟩ := sec9n_mem_A hctx hmemA
   · exact absurd (show p * t₀ * p⁻¹ ∈ zpowers t ⊔ B by
         rw [h]
@@ -134,7 +120,7 @@ theorem sec9n_mem_centMod_iff (hctx : Sec9Ctx G t L S z g B t₀)
     p ∈ centMod (Asub9 t t₀ B) B ↔ p * t₀ * p⁻¹ * t₀⁻¹ ∈ B := by
   constructor
   · intro hp
-    exact hp.2 t₀ sec9n_priv_t0_mem_A
+    exact hp.2 t₀ sec9n_t0_mem_A
   · intro hp0
     have hpB : p ∈ normalizer (B : Set G) :=
       sec9n_M_le_normalizer_B (sec9n_t_sq hctx) (sec9n_t_B hctx) hM hpM
@@ -149,12 +135,12 @@ theorem sec9n_mem_centMod_iff (hctx : Sec9Ctx G t L S z g B t₀)
     obtain ⟨b, hb, h | h | h | h⟩ := sec9n_mem_A hctx ha
     · rw [h]; exact hpb b hb
     · rw [h]
-      exact sec9n_priv_comm_mul_mem hctx sec9n_priv_t_mem_A hpt (hpb b hb)
+      exact sec9n_priv_comm_mul_mem hctx sec9n_t_mem_A hpt (hpb b hb)
     · rw [h]
-      exact sec9n_priv_comm_mul_mem hctx sec9n_priv_t0_mem_A hp0 (hpb b hb)
+      exact sec9n_priv_comm_mul_mem hctx sec9n_t0_mem_A hp0 (hpb b hb)
     · rw [h]
-      exact sec9n_priv_comm_mul_mem hctx sec9n_priv_t_mem_A hpt
-        (sec9n_priv_comm_mul_mem hctx sec9n_priv_t0_mem_A hp0 (hpb b hb))
+      exact sec9n_priv_comm_mul_mem hctx sec9n_t_mem_A hpt
+        (sec9n_priv_comm_mul_mem hctx sec9n_t0_mem_A hp0 (hpb b hb))
 
 theorem sec9n_index_two (hT : Asc82Tab9M) (hctx : Sec9Ctx G t L S z g B t₀)
     (hM : ConjTwoTransOn (normalizer ((zpowers t ⊔ B : Subgroup G) : Set G)) (cosetSet t B)) :

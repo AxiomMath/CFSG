@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote82.T66.Perm310
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltCent
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -13,23 +14,10 @@ open Equiv Equiv.Perm
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-omit [Fintype α] [DecidableEq α] in
-theorem perm_apply_inv (σ : Perm α) (x : α) : σ (σ⁻¹ x) = x := σ.apply_symm_apply x
-
-omit [Fintype α] [DecidableEq α] in
-theorem perm_inv_apply (σ : Perm α) (x : α) : σ⁻¹ (σ x) = x := σ.symm_apply_apply x
-
 theorem mem_altOn_iff {m : ℕ} {F : Set (Fin m)} {σ : Perm (Fin m)} :
     σ ∈ altOn F ↔ σ ∈ alternatingGroup (Fin m) ∧ ∀ x, x ∉ F → σ x = x := by
   rw [altOn, Subgroup.mem_inf, mem_fixingSubgroup_iff]
   exact and_congr_right fun _ => ⟨fun h x hx => h x hx, fun h x hx => h x hx⟩
-
-theorem altOn_eq_ghInv {m : ℕ} (F : Set (Fin m)) [DecidablePred (· ∈ F)] :
-    altOn F = CFSG.GH74.GLS.IVK.GHInv.altOn (Finset.univ.filter (· ∈ F)) := by
-  ext g
-  rw [CFSG.GH74.GLS.IVK.GHInv.mem_altOn, mem_altOn_iff, Equiv.Perm.mem_alternatingGroup,
-    and_comm]
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 theorem fixes_of_commute_altOn {m : ℕ} {F : Set (Fin m)} (hF : 5 ≤ Nat.card F)
     {g : Perm (Fin m)} (hg : ∀ k ∈ altOn F, g * k = k * g) {x : Fin m} (hx : x ∈ F) : g x = x := by
@@ -38,7 +26,7 @@ theorem fixes_of_commute_altOn {m : ℕ} {F : Set (Fin m)} (hF : 5 ≤ Nat.card 
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   refine CFSG.GH74.GLS.IVK.GHInv.fixes_of_commute_altOn (F := Finset.univ.filter (· ∈ F))
     (by rw [hcard]; exact hF) (fun k hk => hg k ?_) (by simpa using hx)
-  rw [altOn_eq_ghInv]
+  rw [Perm310.altOn_eq_ghInv]
   exact hk
 
 theorem eq_one_or_eq_swap_of_commute_altOn {m : ℕ} (hm : 7 ≤ m) {a b : Fin m} (hab : a ≠ b)
@@ -89,14 +77,6 @@ theorem eq_one_or_eq_swap_of_commute_altOn {m : ℕ} (hm : 7 ≤ m) {a b : Fin m
     · rw [hxb, hgb, swap_apply_right]
     · rw [hfix x hxa hxb, swap_apply_of_ne_of_ne hxa hxb]
 
-theorem exists_two_not_mem {m : ℕ} (X : Finset (Fin m)) (hX : X.card + 2 ≤ m) :
-    ∃ p q : Fin m, p ∉ X ∧ q ∉ X ∧ p ≠ q := by
-  have h1 : (Finset.univ \ X).card = m - X.card := by
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ X), Finset.card_univ, Fintype.card_fin]
-  have h2 : 1 < (Finset.univ \ X).card := by omega
-  obtain ⟨p, hp, q, hq, hpq⟩ := Finset.one_lt_card.1 h2
-  exact ⟨p, q, (Finset.mem_sdiff.1 hp).2, (Finset.mem_sdiff.1 hq).2, hpq⟩
-
 theorem alternatingGroup_le_sup_altOn {m : ℕ} (hm : 8 ≤ m) {a b c d : Fin m} (hab : a ≠ b)
     (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     alternatingGroup (Fin m) ≤ altOn {i | i ≠ a ∧ i ≠ b} ⊔ altOn {i | i ≠ c ∧ i ≠ d} := by
@@ -111,23 +91,23 @@ theorem alternatingGroup_le_sup_altOn {m : ℕ} (hm : 8 ≤ m) {a b c d : Fin m}
     rcases hx with rfl | rfl
     · exact hσab.1
     · exact hσab.2
-  set X : Finset (Fin m) := {a, b, c, d} ∪ σ.support with hX
+  set X : Finset (Fin m) := {a, b, c, d} ∪ σ.supportFinset with hX
   have hXcard : X.card + 2 ≤ m := by
-    have h1 : X.card ≤ ({a, b, c, d} : Finset (Fin m)).card + σ.support.card :=
+    have h1 : X.card ≤ ({a, b, c, d} : Finset (Fin m)).card + σ.supportFinset.card :=
       Finset.card_union_le _ _
     have h2 : ({a, b, c, d} : Finset (Fin m)).card ≤ 4 := Finset.card_le_four
-    have h3 : σ.support.card = 3 := hσ3.card_support
+    have h3 : σ.supportFinset.card = 3 := hσ3.card_supportFinset
     have h4 : X.card ≤ 6 := by
-      have hmem : a ∈ σ.support ∨ b ∈ σ.support := by
+      have hmem : a ∈ σ.supportFinset ∨ b ∈ σ.supportFinset := by
         by_contra h
         push Not at h
-        exact hσab ⟨Equiv.Perm.notMem_support.1 h.1, Equiv.Perm.notMem_support.1 h.2⟩
+        exact hσab ⟨Equiv.Perm.notMem_supportFinset_iff.1 h.1, Equiv.Perm.notMem_supportFinset_iff.1 h.2⟩
       have hsub : X ⊆ (({a, b, c, d} : Finset (Fin m)).erase
-          (if a ∈ σ.support then a else b)) ∪ σ.support := by
+          (if a ∈ σ.supportFinset then a else b)) ∪ σ.supportFinset := by
         intro x hx
         rw [hX, Finset.mem_union] at hx
         rw [Finset.mem_union]
-        by_cases hxs : x ∈ σ.support
+        by_cases hxs : x ∈ σ.supportFinset
         · exact Or.inr hxs
         · left
           rcases hx with hx | hx
@@ -140,9 +120,9 @@ theorem alternatingGroup_le_sup_altOn {m : ℕ} (hm : 8 ≤ m) {a b c d : Fin m}
           · exact absurd hx hxs
       have hcard := Finset.card_le_card hsub
       have h5 := Finset.card_union_le ((({a, b, c, d} : Finset (Fin m)).erase
-          (if a ∈ σ.support then a else b))) σ.support
-      have h6 : (({a, b, c, d} : Finset (Fin m)).erase (if a ∈ σ.support then a else b)).card ≤ 3 := by
-        have hm : (if a ∈ σ.support then a else b) ∈ ({a, b, c, d} : Finset (Fin m)) := by
+          (if a ∈ σ.supportFinset then a else b))) σ.supportFinset
+      have h6 : (({a, b, c, d} : Finset (Fin m)).erase (if a ∈ σ.supportFinset then a else b)).card ≤ 3 := by
+        have hm : (if a ∈ σ.supportFinset then a else b) ∈ ({a, b, c, d} : Finset (Fin m)) := by
           split_ifs <;> simp
         rw [Finset.card_erase_of_mem hm]
         omega
@@ -150,7 +130,7 @@ theorem alternatingGroup_le_sup_altOn {m : ℕ} (hm : 8 ≤ m) {a b c d : Fin m}
     omega
   obtain ⟨p, q, hp, hq, hpq⟩ := exists_two_not_mem X hXcard
   simp only [hX, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or,
-    Equiv.Perm.mem_support, not_not] at hp hq
+    Equiv.Perm.mem_supportFinset_iff, not_not] at hp hq
   obtain ⟨⟨hpa, hpb, hpc, hpd⟩, hσp⟩ := hp
   obtain ⟨⟨hqa, hqb, hqc, hqd⟩, hσq⟩ := hq
   set τ : Perm (Fin m) := swap a p * swap b q with hτ
@@ -188,29 +168,6 @@ theorem alternatingGroup_le_sup_altOn {m : ℕ} (hm : 8 ≤ m) {a b c d : Fin m}
   rw [hσeq]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_sup_right hτB))
     (Subgroup.mem_sup_left hconjA)) (Subgroup.mem_sup_right hτB)
-
-theorem cycleType_eq_replicate_of_mul_self {σ : Perm α} (hσ : σ * σ = 1) :
-    σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 := by
-  refine Multiset.eq_replicate.2 ⟨rfl, fun c hc => ?_⟩
-  have h1 : c ∣ orderOf σ := Equiv.Perm.dvd_of_mem_cycleType hc
-  have h2 : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hσ])
-  have h3 : 2 ≤ c := Equiv.Perm.two_le_of_mem_cycleType hc
-  have h4 : c ∣ 2 := h1.trans h2
-  have h5 : c ≤ 2 := Nat.le_of_dvd (by norm_num) h4
-  omega
-
-theorem card_support_of_mul_self {σ : Perm α} (hσ : σ * σ = 1) :
-    σ.support.card = 2 * Multiset.card σ.cycleType ∧
-      sign σ = (-1) ^ Multiset.card σ.cycleType := by
-  have h := cycleType_eq_replicate_of_mul_self hσ
-  refine ⟨?_, ?_⟩
-  · rw [← Equiv.Perm.sum_cycleType, h, Multiset.sum_replicate, Multiset.card_replicate,
-      smul_eq_mul, mul_comm]
-  · rw [Equiv.Perm.sign_of_cycleType]
-    set c := Multiset.card σ.cycleType with hc
-    rw [h, Multiset.sum_replicate, smul_eq_mul,
-      show c * 2 + c = 2 * c + c by ring, pow_add, pow_mul]
-    simp
 
 omit [Fintype α] in
 private theorem swap_mul_of_mul_self {σ : Perm α} (hσ : σ * σ = 1) {a : α} :
@@ -269,7 +226,7 @@ private theorem four_cycle_sq {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (ha
       swap_apply_of_ne_of_ne hxa hxb, swap_apply_of_ne_of_ne hxa hxd]
   rw [hρx, hρx, swap_apply_of_ne_of_ne hxc hxd, swap_apply_of_ne_of_ne hxa hxb]
 
-theorem exists_mul_self_eq_aux : ∀ k : ℕ, ∀ σ : Perm α, σ.support.card = k → σ * σ = 1 →
+theorem exists_mul_self_eq_aux : ∀ k : ℕ, ∀ σ : Perm α, σ.supportFinset.card = k → σ * σ = 1 →
     sign σ = 1 → ∃ τ : Perm α, τ * τ = σ ∧ ∀ x, σ x = x → τ x = x := by
   intro k
   induction k using Nat.strong_induction_on with
@@ -312,10 +269,10 @@ theorem exists_mul_self_eq_aux : ∀ k : ℕ, ∀ σ : Perm α, σ.support.card 
     fun x hxa hxb hxc hxd => by rw [hσ₂x x hxc hxd, hσ₁x x hxa hxb]
   have hsign₂ : sign σ₂ = 1 := by
     rw [hσ₂def, map_mul, sign_swap hcd, hsign₁]; rfl
-  have hsupp : σ₂.support.card < k := by
+  have hsupp : σ₂.supportFinset.card < k := by
     rw [← hk]
     refine Finset.card_lt_card ⟨fun x hx => ?_, fun h => ?_⟩
-    · rw [Equiv.Perm.mem_support] at hx ⊢
+    · rw [Equiv.Perm.mem_supportFinset_iff] at hx ⊢
       by_cases hxa : x = a
       · exact absurd (hxa ▸ hσ₂a) hx
       by_cases hxb : x = σ a
@@ -325,8 +282,8 @@ theorem exists_mul_self_eq_aux : ∀ k : ℕ, ∀ σ : Perm α, σ.support.card 
       by_cases hxd : x = σ c
       · exact absurd (hxd ▸ hσ₂d) hx
       rwa [← hσ₂off x hxa hxb hxc hxd]
-    · have := h (Equiv.Perm.mem_support.2 ha)
-      exact (Equiv.Perm.mem_support.1 this) hσ₂a
+    · have := h (Equiv.Perm.mem_supportFinset_iff.2 ha)
+      exact (Equiv.Perm.mem_supportFinset_iff.1 this) hσ₂a
   obtain ⟨τ₂, hτ₂, hτ₂fix⟩ := ih _ hsupp σ₂ rfl hσ₂ hsign₂
   set ρ := swap a (σ c) * swap a (σ a) * swap a c with hρ
   have hρfix : ∀ x, x ≠ a → x ≠ σ a → x ≠ c → x ≠ σ c → ρ x = x :=
@@ -415,45 +372,16 @@ theorem card_le_of_unique_involution {Q : Subgroup (Perm α)} (hQ : IsPGroup 2 Q
   have := hp _ (Q.mul_mem (Q.inv_mem q₂.2) q₁.2) h'
   exact Subtype.ext (inv_mul_eq_one.1 this).symm
 
-theorem sign_eq_neg_one_of_orderOf_eq_four {s : Perm α} (hs : orderOf s = 4)
-    (hsupp : s.support.card ≤ 4) : sign s = -1 := by
-  have h4 : 4 ∈ s.cycleType := by
-    by_contra h4
-    have hdvd : s.cycleType.lcm ∣ 2 := by
-      refine Multiset.lcm_dvd.2 fun c hc => ?_
-      have h1 : c ∣ 4 := hs ▸ Equiv.Perm.dvd_of_mem_cycleType hc
-      have h2 : 2 ≤ c := Equiv.Perm.two_le_of_mem_cycleType hc
-      have h3 : c ≤ 4 := Nat.le_of_dvd (by norm_num) h1
-      have h5 : c ≠ 4 := fun h => h4 (h ▸ hc)
-      interval_cases c
-      · exact dvd_refl 2
-      · exact absurd h1 (by norm_num)
-      · exact absurd rfl h5
-    rw [Equiv.Perm.lcm_cycleType, hs] at hdvd
-    exact absurd hdvd (by norm_num)
-  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem h4
-  have hsum : s.cycleType.sum = s.support.card := Equiv.Perm.sum_cycleType s
-  rw [ht, Multiset.sum_cons] at hsum
-  have ht0 : t = 0 := by
-    by_contra hne
-    obtain ⟨c, hc⟩ := Multiset.exists_mem_of_ne_zero hne
-    have hc' : c ∈ s.cycleType := by rw [ht]; exact Multiset.mem_cons_of_mem hc
-    have h2 : 2 ≤ c := Equiv.Perm.two_le_of_mem_cycleType hc'
-    have : c ≤ t.sum := Multiset.le_sum_of_mem hc
-    omega
-  rw [Equiv.Perm.sign_of_cycleType, ht, ht0]
-  rfl
-
 theorem fixes_support_of_commute_isThreeCycle {γ s : Perm α} (hγ : γ.IsThreeCycle)
-    (hc : s * γ = γ * s) {k : ℕ} (hs : s ^ (2 ^ k) = 1) {x : α} (hx : x ∈ γ.support) :
+    (hc : s * γ = γ * s) {k : ℕ} (hs : s ^ (2 ^ k) = 1) {x : α} (hx : x ∈ γ.supportFinset) :
     s x = x := by
-  have hγx : γ x ≠ x := Equiv.Perm.mem_support.1 hx
-  have hsupp : γ.support = {x, γ x, γ (γ x)} := (hγ.support_eq_iff_mem_support).2 hx
+  have hγx : γ x ≠ x := Equiv.Perm.mem_supportFinset_iff.1 hx
+  have hsupp : γ.supportFinset = {x, γ x, γ (γ x)} := (hγ.supportFinset_eq_iff_mem_supportFinset).2 hx
   have hcomm : ∀ m : ℕ, ∀ y, s ((γ ^ m) y) = (γ ^ m) (s y) := fun m y => by
     have : s * γ ^ m = γ ^ m * s := ((Commute.pow_right (show Commute s γ from hc) m)).eq
     exact congrArg (fun f : Perm α => f y) this
-  have hsx : s x ∈ γ.support := by
-    rw [Equiv.Perm.mem_support]
+  have hsx : s x ∈ γ.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     intro h
     have : γ (s x) = s (γ x) := by
       have := hcomm 1 x
@@ -495,10 +423,10 @@ theorem exists_two_orbits_of_orderOf_eq_three {σ : Perm α} (h3 : orderOf σ = 
   by_contra h
   push Not at h
   apply hn
-  rw [← card_support_eq_three_iff]
-  have hsub : σ.support ⊆ {a, σ a, σ (σ a)} := by
+  rw [← card_supportFinset_eq_three_iff]
+  have hsub : σ.supportFinset ⊆ {a, σ a, σ (σ a)} := by
     intro d hd
-    rw [Equiv.Perm.mem_support] at hd
+    rw [Equiv.Perm.mem_supportFinset_iff] at hd
     simp only [Finset.mem_insert, Finset.mem_singleton]
     by_contra hd'
     push Not at hd'
@@ -513,10 +441,10 @@ theorem exists_two_orbits_of_orderOf_eq_three {σ : Perm α} (h3 : orderOf σ = 
     have h' := congrArg σ h
     rw [hσ3] at h'
     exact ha h'
-  have hsup : ({a, σ a, σ (σ a)} : Finset α) ⊆ σ.support := by
+  have hsup : ({a, σ a, σ (σ a)} : Finset α) ⊆ σ.supportFinset := by
     intro y hy
     simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     rcases hy with rfl | rfl | rfl
     · exact ha
     · exact fun h => ha (σ.injective h)
@@ -530,7 +458,7 @@ theorem exists_two_orbits_of_orderOf_eq_three {σ : Perm α} (h3 : orderOf σ = 
 theorem two_mul_card_altOn {m : ℕ} (F : Set (Fin m)) (hF : 2 ≤ Nat.card F) :
     2 * Nat.card (altOn F) = (Nat.card F).factorial := by
   classical
-  rw [altOn_eq_ghInv]
+  rw [Perm310.altOn_eq_ghInv]
   have e := CFSG.GH74.GLS.IVK.GHInv.altOnEquiv (Finset.univ.filter (· ∈ F))
   rw [← Nat.card_congr e.toEquiv]
   have hcard : Nat.card {x // x ∈ Finset.univ.filter (· ∈ F)} = Nat.card F := by

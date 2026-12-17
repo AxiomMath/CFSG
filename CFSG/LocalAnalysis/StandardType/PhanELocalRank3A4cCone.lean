@@ -1,35 +1,12 @@
 module
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A4cSkew
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A4cPlane
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 public section
 namespace CFSG.ClassicalInvolution.Phan.PhanE
 open CFSG.Monster.B.Geometry Module
 open scoped Classical
 variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2]
-omit [Finite K] [CharP K 2] in
-private lemma plh_inf_eq_bot_iff_not_le {a Y : Submodule K (Fin 4 → K)}
-    (ha : finrank K a = 1) : a ⊓ Y = ⊥ ↔ ¬ a ≤ Y := by
-  constructor
-  · intro h hle
-    have hbot : a = ⊥ := by rw [← inf_eq_left.mpr hle]; exact h
-    have h0 : finrank K a = 0 := by rw [hbot, finrank_bot]
-    omega
-  · intro h
-    by_contra hne
-    have h0 : finrank K ↥(a ⊓ Y) ≠ 0 := fun h0 => hne (Submodule.finrank_eq_zero.mp h0)
-    have hle1 : finrank K ↥(a ⊓ Y) ≤ 1 := ha ▸ Submodule.finrank_mono inf_le_left
-    have h1 : finrank K ↥(a ⊓ Y) = 1 := by omega
-    have heq : a ⊓ Y = a :=
-      Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h1, ha])
-    exact h (heq ▸ inf_le_right)
-omit [Finite K] [CharP K 2] in
-private lemma plh_finrank_sup_point {L a : Submodule K (Fin 4 → K)}
-    (hL : finrank K L = 2) (ha : finrank K a = 1) (h : ¬ a ≤ L) :
-    finrank K ↥(L ⊔ a) = 3 := by
-  have hinf : L ⊓ a = ⊥ := by
-    rw [inf_comm]
-    exact (plh_inf_eq_bot_iff_not_le ha).mpr h
-  rw [finrank_sup_of_disjoint (disjoint_iff.mpr hinf), hL, ha]
 private lemma plh_conj_not_le_of_le (hK : Nat.card K = (2 ^ f) ^ 2)
     {c L : Submodule K (Fin 4 → K)} (hc : finrank K c = 1) (hcL : c ≤ L)
     (hskew : L ⊓ sgS K f 4 L = ⊥) : ¬ sgS K f 4 c ≤ L := by
@@ -48,7 +25,7 @@ private lemma plh_sup_conj_eq_of_le (hK : Nat.card K = (2 ^ f) ^ 2)
     (hcH : sgS K f 4 c ≤ H) : L ⊔ sgS K f 4 c = H := by
   have hncL : ¬ sgS K f 4 c ≤ L := plh_conj_not_le_of_le (f := f) hK hc hcL hskew
   have hσc1 : finrank K (sgS K f 4 c) = 1 := by rw [finrank_sgS hK]; exact hc
-  have hS3 : finrank K ↥(L ⊔ sgS K f 4 c) = 3 := plh_finrank_sup_point hL hσc1 hncL
+  have hS3 : finrank K ↥(L ⊔ sgS K f 4 c) = 3 := plh_finrank_sup_point_of_not_le hL hσc1 hncL
   exact Submodule.eq_of_le_of_finrank_eq (sup_le hLH hcH) (by rw [hS3, hH])
 omit [Finite K] [CharP K 2] in
 private lemma plh_inf_of_le_skew {L t R : Submodule K (Fin 4 → K)} (htR : t ≤ R)
@@ -295,17 +272,17 @@ theorem adm4c_coneTri (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) :
   have hσy1 : finrank K (sgS K f 4 y) = 1 := by rw [finrank_sgS hK]; exact hy1
   have hσz1 : finrank K (sgS K f 4 z) = 1 := by rw [finrank_sgS hK]; exact hz1
   have hS1_3 : finrank K S1 = 3 :=
-    plh_finrank_sup_point hxy2 hσx1 (plh_conj_not_le_of_le (f := f) hK hx1 le_sup_left hskewxy)
+    plh_finrank_sup_point_of_not_le hxy2 hσx1 (plh_conj_not_le_of_le (f := f) hK hx1 le_sup_left hskewxy)
   have hS2_3 : finrank K S2 = 3 :=
-    plh_finrank_sup_point hxy2 hσy1 (plh_conj_not_le_of_le (f := f) hK hy1 le_sup_right hskewxy)
+    plh_finrank_sup_point_of_not_le hxy2 hσy1 (plh_conj_not_le_of_le (f := f) hK hy1 le_sup_right hskewxy)
   have hS3_3 : finrank K S3 = 3 :=
-    plh_finrank_sup_point hyz2 hσy1 (plh_conj_not_le_of_le (f := f) hK hy1 le_sup_left hskewyz)
+    plh_finrank_sup_point_of_not_le hyz2 hσy1 (plh_conj_not_le_of_le (f := f) hK hy1 le_sup_left hskewyz)
   have hS4_3 : finrank K S4 = 3 :=
-    plh_finrank_sup_point hyz2 hσz1 (plh_conj_not_le_of_le (f := f) hK hz1 le_sup_right hskewyz)
+    plh_finrank_sup_point_of_not_le hyz2 hσz1 (plh_conj_not_le_of_le (f := f) hK hz1 le_sup_right hskewyz)
   have hS5_3 : finrank K S5 = 3 :=
-    plh_finrank_sup_point hzx2 hσz1 (plh_conj_not_le_of_le (f := f) hK hz1 le_sup_left hskewzx)
+    plh_finrank_sup_point_of_not_le hzx2 hσz1 (plh_conj_not_le_of_le (f := f) hK hz1 le_sup_left hskewzx)
   have hS6_3 : finrank K S6 = 3 :=
-    plh_finrank_sup_point hzx2 hσx1 (plh_conj_not_le_of_le (f := f) hK hx1 le_sup_right hskewzx)
+    plh_finrank_sup_point_of_not_le hzx2 hσx1 (plh_conj_not_le_of_le (f := f) hK hx1 le_sup_right hskewzx)
   have hbad1 : ∀ S ∈ T,
       (Finset.univ.filter (fun lam : K => u + lam • v ∈ S)).card ≤ 1 := by
     intro S hS

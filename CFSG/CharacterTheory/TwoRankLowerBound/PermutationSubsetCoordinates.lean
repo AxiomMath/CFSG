@@ -96,8 +96,8 @@ theorem permutationSubsetCoordinates_symm_single_left {ring points : Type*}
     have hne : point.val ≠ member.val := by
       intro hequal
       exact member.property (hequal ▸ point.property)
-    simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, hne, ite_false,
-      MonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+    simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, Ne.symm hne, ite_false,
+      MonoidAlgebra.coeff_zero, zero_apply]
 
 theorem fixedBasisReduction_eq_leftCoordinate_residue {ring residue group points : Type*}
     [CommRing ring] [CommRing residue] [Group group] [MulAction group points] [Fintype points]

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22CTICheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22SylowCheck
 public import Certificates.Kernel.Sporadic.Fi22.C2064
 public import Certificates.Kernel.Sporadic.Fi22.K2064
 public import CFSG.Sporadic.FischerOddCore.ClosureSearchEq
@@ -244,7 +243,7 @@ theorem image_eq : ctiImageOK (ctiS5.extract 0 9) (closureSearch 512 (ctiS5.extr
     rw [← hXr.apply hx', ← hYr.apply hx']
     exact hpt x hx)
   rw [hXY] at hXr
-  exact Fin.ext (hinj i hi j hj (arr_eq_of_rep (hsz i hi) (hsz j hj) hXr hYr))
+  exact Fin.ext (hinj i hi j hj (CFSG.Monster.B.Mathieu.eq_of_rep_of_size (hsz i hi) (hsz j hj) hXr hYr))
 
 theorem checks : ctiChecks = true := by
   have h1 := search_eq

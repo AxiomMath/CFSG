@@ -10,13 +10,6 @@ open CFSG.Open CFSG.LieType.Chevalley
 open CFSG.Blueprint.Chevalley (Tag TwistTag ModGL adjointGroup)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem twInR_rootDiagUnit_mem_graphFixed
-    {K : Type} [Field K] {σ : K →+* K}
-    {t : Fin 6 → Kˣ} (ht : t ∈ TableB.TwE6.torus₀ σ) :
-    rootDiagUnit TwistTag.E6.tag t ∈ graphFixedRootGroup TwistTag.E6 K σ := by
-  obtain ⟨s, hs, rfl⟩ := ht
-  exact TableB.TwE6.rootDiagUnit_cartanChar_mem (t := TwistTag.E6) hs
-
 theorem twInndiag_pow_three_mem
     {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n)
@@ -35,7 +28,7 @@ theorem twInndiag_pow_three_mem
     (fun c => by rw [iterateFrobenius_def]) hd
   let b6 : Fin 6 → Kˣ := b
   have hσσ : ∀ x : K, σ.toRingHom (σ.toRingHom x) = x :=
-    TableB.TwE6.sigma_sigma (σ := σ.toRingHom) hK hσ
+    LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card (σ := σ.toRingHom) hK hσ
   have hb3T : b6 ^ 3 ∈ TableB.TwE6.torus₀ σ.toRingHom := by
     have hb' : b6 ∈ TableB.TwE6.compat σ.toRingHom :=
       (TableB.TwE6.mem_compat σ.toRingHom).2 hb
@@ -49,7 +42,7 @@ theorem twInndiag_pow_three_mem
   have hb3C : rootDiagUnit TwistTag.E6.tag b6 ^ 3 ∈
       graphFixedRootGroup TwistTag.E6 K σ.toRingHom := by
     rw [rootDiagUnit_pow (τ := TwistTag.E6.tag) b6 3]
-    exact twInR_rootDiagUnit_mem_graphFixed hb3T
+    exact TableCRes.w6X_rootDiagUnit_mem_graphFixed hb3T
   set a : ModGL TwistTag.E6.tag K := rootDiagUnit TwistTag.E6.tag b6 with ha
   have haΓ : a ∈ RecipeExcLang.twInndiagGroup K σ :=
     RecipeExcLang.rootDiagUnit_mem_twInndiag hb

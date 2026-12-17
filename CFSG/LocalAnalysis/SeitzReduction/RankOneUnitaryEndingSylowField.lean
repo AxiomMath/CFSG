@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.SeitzReduction.RankOne
 namespace NormInvolution
 
 variable {E : Type*} [Field E]
-
-theorem eq_of_add_eq_zero [CharP E 2] {a b : E} (h : a + b = 0) : b = a := by
-  have h2 : (2 : E) = 0 := CharTwo.two_eq_zero
-  linear_combination h - a * h2
 
 theorem exists_eq_add_mul [CharP E 2] (ρ : E →+* E) (hρρ : ∀ x, ρ (ρ x) = x) {ω : E}
     (hω : ρ ω ≠ ω) (d : E) : ∃ l m : E, ρ l = l ∧ ρ m = m ∧ d = l + m * ω := by
@@ -57,17 +55,6 @@ theorem card_eq_sq [CharP E 2] (ρ : E →+* E) (hρρ : ∀ x, ρ (ρ x) = x) {
       obtain ⟨l, m, hl, hm, rfl⟩ := exists_eq_add_mul ρ hρρ hω d
       exact ⟨(⟨l, hl⟩, ⟨m, hm⟩), rfl⟩
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod, sq]
-
-theorem pow_card_eq_of_fixed [Finite E] (ρ : E →+* E) {x : E} (hx : ρ x = x) :
-    x ^ Nat.card {y : E // ρ y = y} = x := by
-  let K := ρ.eqLocusField (RingHom.id E)
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Nat.card {y : E // ρ y = y} = Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun y => Iff.rfl)
-  have h := congrArg Subtype.val (FiniteField.pow_card (⟨x, hx⟩ : K))
-  rw [hcard]
-  simpa using h
 
 theorem sigma_sigma [Finite E] (σ : E →+* E) {q : ℕ} (hσq : ∀ x, σ x = x ^ q)
     (hE : Nat.card E = q ^ 2) (y : E) : σ (σ y) = y := by
@@ -211,7 +198,7 @@ theorem fixed_of_normalized [CharP E 2] [Finite E] (σ : E →+* E) {q : ℕ}
     exact (Nat.pow_left_injective (by norm_num : (2 : ℕ) ≠ 0) h).symm
   have hsub : ∀ y, φ y = y → σ y = y := by
     intro y hy
-    have h := pow_card_eq_of_fixed φR (x := y) hy
+    have h := pow_card_fix φR (x := y) hy
     rw [hK] at h
     rw [hσq, h]
   let f : {y : E // φR y = y} → {y : E // σ y = y} := fun y => ⟨y.1, hsub y.1 y.2⟩

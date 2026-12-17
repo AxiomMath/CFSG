@@ -331,12 +331,12 @@ private theorem mem_frameResidue_iff_exists_conjSub_map
     have hlrange : l ∈ θ.range := by rw [hθr]; exact hlL
     obtain ⟨s, rfl⟩ := hlrange
     refine ⟨s * g₀, ?_⟩
-    rw [← hl, ← hg₀, ModelRank.conjSub_map, ← conjSub_mul]
+    rw [← hl, ← hg₀, CaseH.conjSub_map, ← conjSub_mul]
   · rintro ⟨g, rfl⟩
     have hP : P k ∈ frameResidue Δ P Q k := hF.toIsFrame.memP_frameResidue k
     have hform : (conjSub (su3Top (unitaryInvolution F 2 n)) g).map θ =
         conjSub (P k) (θ (g * g₀⁻¹)) := by
-      rw [← hg₀, ModelRank.conjSub_map, ← conjSub_mul]
+      rw [← hg₀, CaseH.conjSub_map, ← conjSub_mul]
       congr 2
       group
     rw [hform]

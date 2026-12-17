@@ -282,22 +282,6 @@ private lemma mat1_injective {ι : Type*} [Fintype ι] (γ : MulAut ↥(modelA1 
     rw [map_sub, h, sub_self]
   exact sub_eq_zero.mp (mat1_eq_zero γ hγ hV hVJ b hzero)
 
-omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
-private lemma diagY_inv (y : V₀ ≃ₗ[k] V₀) :
-    (diagY (VJ := VJ) y)⁻¹ = diagY (VJ := VJ) y.symm := by
-  change (diagY (VJ := VJ) y).symm = diagY (VJ := VJ) y.symm
-  rw [diagY, diagY, LinearEquiv.prodCongr_symm, LinearEquiv.refl_symm]
-
-omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
-private lemma diagY_apply (y : V₀ ≃ₗ[k] V₀) (v : VJ) (w : V₀) :
-    diagY (VJ := VJ) y (v, w) = (v, y w) := by
-  rw [diagY, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
-
-omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
-private lemma diagY_symm_apply (y : V₀ ≃ₗ[k] V₀) (v : VJ) (w : V₀) :
-    (diagY (VJ := VJ) y)⁻¹ (v, w) = (v, y.symm w) := by
-  rw [diagY_inv, diagY_apply]
-
 omit [Finite k] in
 private lemma diagY_conj_A1 (y : V₀ ≃ₗ[k] V₀) (φ : V₀ →ₗ[k] VJ) :
     diagY (VJ := VJ) y * SpecialLinearGroup.toLinearEquiv (modelA1Elt φ) *
@@ -306,7 +290,7 @@ private lemma diagY_conj_A1 (y : V₀ ≃ₗ[k] V₀) (φ : V₀ →ₗ[k] VJ) :
   apply LinearEquiv.ext
   rintro ⟨v, w⟩
   rw [mul_apply_eq_comp, mul_apply_eq_comp, diagY_symm_apply,
-    SpecialLinearGroup.toLinearEquiv_apply, modelA1Elt_apply, diagY_apply,
+    SpecialLinearGroup.toLinearEquiv_apply, modelA1Elt_apply, diagY_apply_dual,
     SpecialLinearGroup.toLinearEquiv_apply, modelA1Elt_apply, LinearMap.comp_apply]
   simp
 

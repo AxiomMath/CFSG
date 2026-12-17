@@ -1,9 +1,10 @@
 module
 
-public import CFSG.Sporadic.ONOddCore.LocalAutDataCheck
 public import CFSG.Sporadic.ONOddCore.FirstDiscovery
 public import CFSG.Sporadic.Schreier.ONCentralQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import Certificates.Kernel.Sporadic.OddCore.ON2123T
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
 
 public noncomputable section
 
@@ -74,7 +75,7 @@ theorem r3e_on_local_automorphism_certificate_data :
       hGens.map (fun h => (h : Equiv.Perm (Fin N))) = onMgens ∧
       (∀ e, liftFun e = substFun hGens (e.words.map (evalPos hGens))) ∧
       ∀ r, quotFun r = substFun qGens [qImgPerm r 0, qImgPerm r 1] := by
-  have h := local_form_cert
+  have h := CertificateChecks.KernelSpor.ON2123.facts2123_proved
   simp only [localFormOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩ := h
   refine ⟨h1, h2, h3, fun r hr => ?_, fun _ => rfl, rfl, fun _ _ _ => rfl, fun _ _ _ _ => rfl,

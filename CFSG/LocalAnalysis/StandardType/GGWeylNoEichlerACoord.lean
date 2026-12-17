@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112AModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -28,18 +29,13 @@ lemma ggAE_x_self {n : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     rw [ite_eq_right (fun h : k = j => hj h.symm), mul_zero]
   · intro hk; exact absurd (Finset.mem_univ k) hk
 
-private lemma ggAE_A_apply (n : ℕ) (u v : Fin n) :
-    CartanMatrix.A n u v = if u = v then (2 : ℤ)
-      else if (u.val + 1 = v.val ∨ v.val + 1 = u.val) then -1 else 0 := by
-  simp [CartanMatrix.A, Matrix.of_apply]
-
 lemma ggAE_A_eq (n : ℕ) (i j : Fin n) :
     ((CartanMatrix.A n i j : ℤ) : ZMod 3) =
       ((if i.castSucc = j.castSucc then (1 : ZMod 3) else 0)
         - (if i.castSucc = j.succ then (1 : ZMod 3) else 0))
       - ((if i.succ = j.castSucc then (1 : ZMod 3) else 0)
         - (if i.succ = j.succ then (1 : ZMod 3) else 0)) := by
-  rw [ggAE_A_apply]
+  rw [pks_cartanA_entry]
   push_cast
   have hcc : (i.castSucc = j.castSucc) ↔ (i = j) := by
     rw [Fin.ext_iff]; simp only [Fin.val_castSucc]; exact Fin.ext_iff.symm

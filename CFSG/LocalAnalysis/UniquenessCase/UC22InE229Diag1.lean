@@ -22,7 +22,7 @@ theorem uc22ine229_mk_mem_map_iff {L : Subgroup G} (Q : Sylow 2 ↥L) (l : ↥L)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   change QuotientGroup.mk' (CFSG.pCore 2 ↥L) l ∈ _ ↔ _
   rw [← Subgroup.mem_comap, Subgroup.comap_map_eq, QuotientGroup.ker_mk',
-    sup_eq_left.2 (CFSG.fitting_pCore_le_sylow Q)]
+    sup_eq_left.2 (BenderSuzuki.External.hkt_pCore_le_sylow Q)]
 
 theorem uc22ine229_exists_mem_normalizer_of_concl {L T₀ : Subgroup G}
     (hT₀L : T₀ ≤ normalizer (L : Set G)) (hS : IsSylowOf 2 (T₀ ⊓ L) L) {n s r : ℕ} (hn : n ≠ 0)

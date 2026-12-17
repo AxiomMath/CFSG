@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3OQGen
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPrime
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem outNoA4_statedProj_sp {ℓ f r : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
     (relIndex_inner_spLinearAutGroup_dvd (r := r) hℓ hf hK).trans (Nat.gcd_dvd_left 2 _)
   have : IsCyclic (MulAut (StatedProj (StatedSp r K)) ⧸ spLinearAutGroup r K) :=
     isCyclic_quotient_of_exists_zpow_top ⟨g, fun x => hg x (hE ▸ Subgroup.mem_top x)⟩
-  exact outNoA4_of_ker_cyclic (QuotientGroup.mk' (spLinearAutGroup r K)) mul_comm_of_isCyclic
+  exact outNoA4_of_ker_cyclic (QuotientGroup.mk' (spLinearAutGroup r K)) comm_of_isCyclic
     (QuotientGroup.ker_mk' _).le (isCyclic_of_card_dvd_prime Nat.prime_two hcard)
 
 theorem outNoA4_of_statedClassicalModel_PSp {S : Type} [Group S] {n p f : ℕ} (hp2 : p ≠ 2)

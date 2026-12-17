@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenFourteenE3Tools
 public import CFSG.RankThree.PartOne.K133H.SylowTorus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,67 +20,11 @@ private lemma s1614e3_hsum {W : Type} [CommGroup W] {z : MulAut W}
   rw [map_mul, map_mul, hzzz]
   ac_rfl
 
-private lemma s1614e3_elemAbelianRank_comm_pow {q n : ℕ} {P : Type*} [Group P]
-    (h : IsElemAbelianOfRank q n P) :
-    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ q = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
 private lemma s1614e3_card_elemAbelianOfRank {X : Type*} [Group X]
     (h : IsElemAbelianOfRank 3 2 X) : Nat.card X = 3 ^ 2 := by
   obtain ⟨e⟩ := h
   rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.ofAdd.symm,
     Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-
-private lemma s1614e3_mem_of_card_sq_of_central {G : Type*} [Group G] [Finite G]
-    {p : ℕ} [hp : Fact p.Prime] (hG : Nat.card G = p ^ 3) {z : G}
-    (hz : z ∈ Subgroup.center G) (hnc : ¬ ∀ a b : G, a * b = b * a)
-    {R : Subgroup G} (hR : Nat.card R = p ^ 2) : z ∈ R := by
-  by_contra hzR
-  have hRc : ∀ a b : R, a * b = b * a :=
-    (IsPGroup.isMulCommutative_of_card_eq_prime_sq hR).is_comm.comm
-  set H : Subgroup G := Subgroup.closure ((R : Set G) ∪ {z}) with hH
-  have hRH : R ≤ H := fun x hx => Subgroup.subset_closure (Or.inl hx)
-  have hzH : z ∈ H := Subgroup.subset_closure (Or.inr rfl)
-  have hHc : IsMulCommutative ↥H := by
-    refine Subgroup.isMulCommutative_closure ?_
-    intro u hu v hv _
-    rcases hu with hu | hu <;> rcases hv with hv | hv
-    · exact congrArg Subtype.val (hRc ⟨u, hu⟩ ⟨v, hv⟩)
-    · rw [Set.mem_singleton_iff] at hv
-      subst hv
-      exact Subgroup.mem_center_iff.1 hz u
-    · rw [Set.mem_singleton_iff] at hu
-      subst hu
-      exact (Subgroup.mem_center_iff.1 hz v).symm
-    · rw [Set.mem_singleton_iff] at hu hv
-      subst hu
-      subst hv
-      exact absurd rfl ‹_›
-  have hdvd1 : p ^ 2 ∣ Nat.card H := hR ▸ Subgroup.card_dvd_of_le hRH
-  have hdvd2 : Nat.card H ∣ p ^ 3 := hG ▸ Subgroup.card_subgroup_dvd_card H
-  have hne : Nat.card H ≠ p ^ 2 := by
-    intro h
-    have : R = H := Subgroup.eq_of_le_of_card_ge hRH (by rw [h, hR])
-    exact hzR (this ▸ hzH)
-  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow hp.out).1 hdvd2
-  have hp2 : 2 ≤ k := by
-    have h1 : p ^ 2 ∣ p ^ k := hk' ▸ hdvd1
-    exact (Nat.pow_dvd_pow_iff_le_right hp.out.one_lt).1 h1
-  have hk3 : k = 3 := by
-    interval_cases k
-    · exact absurd hk' hne
-    · rfl
-  have hHtop : H = ⊤ := Subgroup.eq_top_of_card_eq H (by rw [hk', hk3, hG])
-  apply hnc
-  intro a b
-  have ha : a ∈ H := hHtop ▸ Subgroup.mem_top a
-  have hb : b ∈ H := hHtop ▸ Subgroup.mem_top b
-  exact congrArg Subtype.val (hHc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem s1614e3_row3_lin {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x = 1)
     (hcard : Nat.card W = 2 ^ 6) {z t : MulAut W} (hz3 : z * z * z = 1)
@@ -301,13 +246,13 @@ theorem s1614e3_row3_sylow {W : Type} [CommGroup W] [Finite W] {L X : Subgroup (
   intro E hEX hErank ℓ hℓ
   have hEcard : Nat.card ↥E = 3 ^ 2 := s1614e3_card_elemAbelianOfRank hErank
   have hEpow : ∀ x ∈ E, x ^ 3 = 1 := fun x hx => by
-    have := (s1614e3_elemAbelianRank_comm_pow hErank).2 ⟨x, hx⟩
+    have := (A36B.IsElemAbelianOfRank.comm_pow hErank).2 ⟨x, hx⟩
     simpa using this
   have hEL' : E ≤ L := hEL E hEX hEpow
   have hRcard : Nat.card ↥(E.subgroupOf L) = 3 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL').toEquiv, hEcard]
   have hzmem : ℓ ∈ E.subgroupOf L :=
-    s1614e3_mem_of_card_sq_of_central (p := 3) hLcard hℓ hnc hRcard
+    mem_of_card_sq_of_central (p := 3) hLcard hℓ hnc hRcard
   exact Subgroup.mem_subgroupOf.mp hzmem
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

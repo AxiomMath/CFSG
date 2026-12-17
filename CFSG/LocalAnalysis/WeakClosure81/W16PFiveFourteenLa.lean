@@ -17,19 +17,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem w16pLa_card_sp {J E : Subgroup G} (M : ModDataE J E) (S : Subgroup G) :
-    Nat.card ↥(M.sp S) = Nat.card ↥(S ⊓ E) := by
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun x : ↥(S ⊓ E) => (⟨M.ι (x : G), M.mem_sp.2 ⟨(x : G), x.2, rfl⟩⟩ : ↥(M.sp S)))
-    ⟨?_, ?_⟩)).symm
-  · intro x y hxy
-    apply Subtype.ext
-    exact M.ι_injOn x.2.2 y.2.2 (congrArg Subtype.val hxy)
-  · intro w
-    obtain ⟨e, he, hwe⟩ := M.mem_sp.1 w.2
-    exact ⟨⟨e, he⟩, Subtype.ext hwe⟩
-
 theorem le_mQuot_of_setting12Two (hMult : SchurMultiplierInput)
     {M Y D N P Q : Subgroup G} {k : ℕ}
     (h12 : Setting12Two (D.subgroupOf Y) (M.subgroupOf Y) k) (hD : IsElemAbelian 2 D)
@@ -129,10 +116,10 @@ theorem le_mQuot_of_setting12Two (hMult : SchurMultiplierInput)
     exact MD.mem_sp.2 ⟨p, ⟨hfix ⟨hpP, hpC⟩, hpN⟩, rfl⟩
   have hcardP : Nat.card ↥((MD.sp P).toAddSubgroup) = Nat.card ↥P := by
     change Nat.card ↥(MD.sp P) = Nat.card ↥P
-    rw [w16pLa_card_sp MD P, inf_of_le_left hPN]
+    rw [Cfg1620.hatL_card_sp MD P, inf_of_le_left hPN]
   have hcardQ : Nat.card ↥((MD.sp Q).toAddSubgroup) = Nat.card ↥Q := by
     change Nat.card ↥(MD.sp Q) = Nat.card ↥Q
-    rw [w16pLa_card_sp MD Q, inf_of_le_left (hQP.le.trans hPN)]
+    rw [Cfg1620.hatL_card_sp MD Q, inf_of_le_left (hQP.le.trans hPN)]
   have hrel : (MD.sp Q).toAddSubgroup.relIndex (MD.sp P).toAddSubgroup = Q.relIndex P := by
     have hQle : (MD.sp Q).toAddSubgroup ≤ (MD.sp P).toAddSubgroup := MD.sp_mono hQP.le
     have h1 := AddSubgroup.relIndex_mul_card (H := (MD.sp Q).toAddSubgroup)
@@ -152,12 +139,6 @@ theorem le_mQuot_of_setting12Two (hMult : SchurMultiplierInput)
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hcount
 
 variable {M V₀ V U S H : Subgroup G} {g : G} {X T : Subgroup G}
-
-private theorem w16pLa_conjSubgroup_le_centralizer_V (h1 : W16One G) (hS : Std15 G)
-    (hX : Hyp167 M V₀ V U S H g X T) :
-    conjSubgroup V g ≤ Subgroup.centralizer (V : Set G) :=
-  (E3.le_wClos (E3.mem_gammaSet_iff.mpr ⟨hX.le_S, g, le_rfl, E3.mQuot_self _⟩)).trans
-    (hX.cex.wClos_le_centralizer h1 hS)
 
 theorem Hyp167.le_n_of_quad (hMult : SchurMultiplierInput)
     (hS : Std15 G) (h152 : Thm152 G) (h1 : W16One G) (hX : Hyp167 M V₀ V U S H g X T)
@@ -232,7 +213,7 @@ theorem Hyp167.le_mSub_of_F (hMult : SchurMultiplierInput)
         exact (conjSubgroup V g).mul_mem hmem ((conjSubgroup V g).inv_mem hb)
       have h2 : ⁅e, b⁆⁻¹ ∈ conjSubgroup V g := (conjSubgroup V g).inv_mem h1
       rwa [commutatorElement_inv] at h2
-    have hcomm := CFSG.Quasithin.B2F.isElemAbelian_comm hAab ha hx
+    have hcomm := RankThreeTheoremC.parity_comm hAab ha hx
     calc a * (b * e * b⁻¹ * e⁻¹) * a⁻¹
         = (b * e * b⁻¹ * e⁻¹) * a * a⁻¹ := by rw [hcomm]
       _ = b * e * b⁻¹ * e⁻¹ := by group

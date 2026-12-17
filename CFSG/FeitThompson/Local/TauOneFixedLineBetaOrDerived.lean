@@ -18,6 +18,10 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -89,7 +93,7 @@ theorem FTS_tau_one_fixed_line_beta_or_derived
   have hVcE' : V ≤ centralizer ((⁅E, E⁆ : Subgroup G) : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hVE'
   have hXcE₁ : X ≤ centralizer (E₁ : Set G) := hXc.trans inf_le_right
-  have hE₁X : E₁ ≤ normalizer (X : Set G) := le_normalizer_of_le_centralizer hXcE₁
+  have hE₁X : E₁ ≤ normalizer (X : Set G) := section13_le_normalizer_of_le_centralizer hXcE₁
   obtain ⟨W, hWS, hWhall, hXW, hE₁W⟩ :=
     exists_isHallSubgroup_subgroupOf_ge_le_normalizer_of_le_normalizer (D := sigmaCore M)
       (A := E₁) (R := X) hsolvSE₁ hE₁S hcopE₁ ({q} : Set ℕ) hXS (by rw [hXcard]; exact hqπ) hE₁X
@@ -109,8 +113,8 @@ theorem FTS_tau_one_fixed_line_beta_or_derived
     le_trans (le_inf (le_inf hXcS hXcE₁') (le_inf hXcS (hXcV.trans hVcE'))) hjoint
   have hnorm : (MulAut.conj c • (⁅sigmaCore M, sigmaCore M⁆ : Subgroup G) : Subgroup G) =
       ⁅sigmaCore M, sigmaCore M⁆ :=
-    conj_smul_eq_self_iff_mem_normalizer.2
-      (le_normalizer_commutator_self (S := sigmaCore M) Subgroup.le_normalizer hcS)
+    conj_smul_eq_iff_mem_normalizer.2
+      (RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (C := sigmaCore M) Subgroup.le_normalizer hcS)
   have hfinal := Subgroup.pointwise_smul_le_pointwise_smul_iff (a := MulAut.conj c).2 hXcderived
   rw [hnorm] at hfinal
   refine le_trans (le_of_eq ?_) hfinal

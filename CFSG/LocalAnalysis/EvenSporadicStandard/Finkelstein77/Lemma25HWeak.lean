@@ -4,6 +4,8 @@ public import CFSG.GH74.Uniqueness.SU.SU1BgNormalEp2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25HBig
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallWeak
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -94,7 +96,7 @@ theorem isDihedral_or_isSemidihedral_of_inv_le [Finite G] {D S₀ : Subgroup G}
     have hcj : c ^ i = z ^ j := by
       rw [hj, zpow_mul, hz, zpow_natCast]
     rw [hcj]
-    exact zpow_eq_one_or_self hz2 j
+    exact HarrisLit.Hin.zpow_eq_one_or_eq hz2 j
   have hstar : ∀ E : Subgroup ↥S₀, E.Normal → E ≤ ⊤ → Open.IsElemAbelian 2 E →
       Nat.card E = 2 ^ 2 → False := by
     intro E hEn _ hEab hEcard

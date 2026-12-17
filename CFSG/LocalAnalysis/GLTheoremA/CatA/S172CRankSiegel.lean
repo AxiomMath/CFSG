@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S172C.Rank
 
 open QuadraticMap Module CFSG.ClassicalGroups.Orthogonal CFSG.RankThree.Classical2
 open scoped commutatorElement
-
-private theorem vec_add_self (F : Type*) [Field F] [CharP F 2] {V : Type*} [AddCommGroup V]
-    [Module F V] (w : V) : w + w = 0 := by
-  rw [← two_smul F w, CharTwo.two_eq_zero, zero_smul]
 
 variable {F : Type*} [Field F] [CharP F 2] {V : Type*} [AddCommGroup V] [Module F V]
   {Q : QuadraticForm F V}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallCurtisGroupInputs
 public import CFSG.Quasithin.Background.SmithB42LnL5Gen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,21 +10,12 @@ namespace CFSG.Quasithin.B42Ln
 
 open CFSG.Quasithin.JonesParshall CFSG.Quasithin.JonesParshall.Curtis Matrix
 
-theorem vecMulVec_mulVec_eq (v φ x : Fin 5 → ZMod 2) :
-    vecMulVec v φ *ᵥ x = (φ ⬝ᵥ x) • v := by
-  ext i
-  simp only [mulVec, dotProduct, vecMulVec_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
 theorem exists_dot_eq_one : ∀ φ : Fin 5 → ZMod 2, φ ≠ 0 → ∃ x : Fin 5 → ZMod 2, φ ⬝ᵥ x = 1 := by
   decide
 
 theorem exists_dot_one_zero : ∀ φ₁ φ₂ : Fin 5 → ZMod 2, φ₁ ≠ 0 → φ₂ ≠ 0 → φ₁ ≠ φ₂ →
     ∃ x : Fin 5 → ZMod 2, φ₁ ⬝ᵥ x = 1 ∧ φ₂ ⬝ᵥ x = 0 := by
   decide
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with h | h <;> simp [h]
 
 theorem vecMulVec_inj {v φ v' φ' : Fin 5 → ZMod 2} (hv : v ≠ 0) (hφ : φ ≠ 0) (hv' : v' ≠ 0)
     (h : vecMulVec v φ = vecMulVec v' φ') : v = v' ∧ φ = φ' := by

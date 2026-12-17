@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafGen
+import CFSG.Mathlib.LinearAlgebra.FreeModule.PID
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -56,8 +58,10 @@ lemma rank_eps (n f : ℕ) (S : Set (GL (Ix n) (GaloisField 2 f)))
       heJ.2.1.eq]
   rw [heqJ, finrank_range_add_of_orth heJ.2.1 hstaridem horth hba]
   have hr : rk f (Fadj n f e_J) = kJ + 1 := by
-    rw [show rk f (Fadj n f e_J) = Matrix.rank (Fadj n f e_J) from rfl, rank_formAdj hG]
-    exact hrankJ
+    have h1 := rank_formAdj hG (M := e_J)
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+      ← Matrix.toLin'_apply', ← Matrix.toLin'_apply'] at h1
+    exact h1.trans hrankJ
   rw [hrankJ, hr]
   ring
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneStructure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -177,7 +179,7 @@ theorem comm_iff_of_not_mem_planeD {y d : Y} (hy : y ∈ Subgroup.centralizer (B
     rw [← hxd, mul_inv_cancel_right] at hc
     exact h.mem_B_of_mem_planeD hl hd (left_eq_mul.mp hc)
   · intro hdB
-    have hxd : x * d = d * x := mul_comm_of_mem hx (h.le hdB) |>.trans rfl
+    have hxd : x * d = d * x := LargeExtraspecial.DW.MaxEA.comm_of_mem hx (h.le hdB) |>.trans rfl
     calc d₀ * x * d = d₀ * (d * x) := by rw [mul_assoc, hxd]
       _ = d * (d₀ * x) := by rw [← mul_assoc, hdd₀, mul_assoc]
 
@@ -208,26 +210,12 @@ theorem eq_planeD_of_abelian [Finite Y] {A : Subgroup Y}
     exact hrel
   nlinarith
 
-omit [U.Normal] [IsElementaryAbelian 2 U] h hl in
-theorem conj_mem_centralizer {n y : Y} (hn : n ∈ Subgroup.normalizer (B : Set Y))
-    (hy : y ∈ Subgroup.centralizer (B : Set Y)) :
-    n * y * n⁻¹ ∈ Subgroup.centralizer (B : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  have hb' : n⁻¹ * b * n ∈ B := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) b).mp hb
-    rwa [inv_inv] at this
-  have hc := (Subgroup.mem_centralizer_iff.mp hy) _ hb'
-  calc b * (n * y * n⁻¹) = n * ((n⁻¹ * b * n) * y) * n⁻¹ := by group
-    _ = n * (y * (n⁻¹ * b * n)) * n⁻¹ := by rw [hc]
-    _ = n * y * n⁻¹ * b := by group
-
 theorem conj_mem_planeD [Finite Y] {n d : Y} (hn : n ∈ Subgroup.normalizer (B : Set Y))
     (hd : d ∈ planeD B c₁ c₂) : n * d * n⁻¹ ∈ planeD B c₁ c₂ := by
   let A : Subgroup Y := (planeD B c₁ c₂).map (MulAut.conj n).toMonoidHom
   have hAC : A ≤ Subgroup.centralizer (B : Set Y) := by
     rintro _ ⟨x, hx, rfl⟩
-    exact conj_mem_centralizer hn (planeD_le_centralizer B c₁ c₂ hx)
+    exact conj_mem_centralizer_of_mem_normalizer hn (planeD_le_centralizer B c₁ c₂ hx)
   have hAab : IsMulCommutative A := by
     refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
     obtain ⟨x, hx, hxa⟩ := a.2

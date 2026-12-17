@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec6.Item611FixProofTools
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res3ProofMinus
 import CFSG.RankThree.PartTwo.Sec6.Item612UsedOf
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +24,7 @@ theorem item611ChooseMinus_holdsFix (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hEmem, hEA⟩ := hE
   have hEab := hEmem.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   obtain ⟨hEN, hTab, hT4⟩ := mem_fourGroups_iff.mp hT.1
   have hT2 : IsPGroup 2 T := IsPGroup.of_card (n := 2) (by rw [hT4]; norm_num)
   have he := hst.evenRank_eq
@@ -52,7 +53,7 @@ theorem item611ChooseMinus_holdsFix (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
     have hTH : T ≤ H := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
       ((Subgroup.mem_centralizer_iff.mp hc'T x hx))
     have hH4 : SectionFourHyp H :=
-      hst.toTheoremFourHyp.sectionFourHyp (centralizer_ne_top_of_ne_one hst.toTheoremFourHyp hc'1)
+      hst.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hc'1)
     have h3Z : 3 ∣ Nat.card (Subgroup.center H) := by
       set c'' : H := ⟨c', Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
       have hc''3 : orderOf c'' = 3 := by
@@ -96,9 +97,9 @@ theorem item611ChooseMinus_holdsFix (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
     Res611Res3.inf_thetaQuotCentralizer_eq_bot_of_le he hBe hBL hB81 hTab
   have hRC : R ⊓ C' = ⊥ := inf_thetaQuotCentralizer_eq_bot_of_isPGroup he hBe hBL hB81 hR2
   have hdecT : ∀ t ∈ T, ∃ r ∈ R, ∃ z ∈ C', t = r * z := fun t ht =>
-    exists_mul_eq_of_mem_sup hRC'N (hTR ht)
+    mem_sup_decomp hRC'N (hTR ht)
   have hdecR : ∀ r ∈ R, ∃ t ∈ T, ∃ z ∈ C', r = t * z := fun r hr =>
-    exists_mul_eq_of_mem_sup hTC'N (hRT hr)
+    mem_sup_decomp hTC'N (hRT hr)
   have hmemC : ∀ {x y : G}, x ∈ C' → y ∈ C' → x⁻¹ * y ∈ C' := fun hx hy =>
     C'.mul_mem (C'.inv_mem hx) hy
   have hcard : Nat.card R = 4 := by

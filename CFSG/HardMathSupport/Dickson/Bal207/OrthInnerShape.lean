@@ -6,6 +6,8 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Image
 import CFSG.HardMathSupport.Dickson.Bal207.SpShape
 import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorUnit
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -68,7 +70,7 @@ theorem semilinConj_mem_specialBlock {σ : K ≃+* K} {Fs : V ≃+ V}
     intro z hz
     let ψ : ↥((specialBlock Q xe h).map φ) →* AdjoinRoot h :=
       (blockDet Q xe h).comp (Subgroup.inclusion hP'S)
-    exact KCOrthComm.hom_eq_one_of_perfect_of_commMonoid hP'perf ψ ⟨z, hz⟩
+    exact StandardType.GGHalf.perfect_hom_eq_one hP'perf ψ ⟨z, hz⟩
   have hfm : φ f ∈ (specialBlock Q xe h).map φ := ⟨f, hf, rfl⟩
   exact mem_specialBlock.mpr ⟨hP'S hfm, hdet _ hfm⟩
 
@@ -422,7 +424,7 @@ theorem orthInner_comp_unique_two {F : Type} [Field F] [Finite F] [CharP F 2]
     exact Module.nontrivial_of_finrank_pos (R := F)
       (lt_of_lt_of_le (by norm_num : 0 < 3) (hU3 ▸ Submodule.finrank_le U))
   obtain ⟨x, rfl, hx3⟩ := exists_lift_orderOf_three hQ ht
-  rw [fixSubgroup_conj_eq_centralizer] at hL hL'
+  rw [Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hL hL'
   obtain ⟨hx, -, hmem, s, hs, hsm, htype⟩ :=
     dims_of_orderOf_three (Or.inl hF2) hQ (by rw [Module.finrank_fin_fun, hdim]) hV x hx3
   have key : ∀ L₀ : Subgroup (ProjOrthDerived Q), CFSG.Open.IsComponentOf L₀
@@ -487,7 +489,7 @@ theorem orthInnerShape {F : Type} [Field F] [Finite F] [CharP F 2]
       CFSG.Open.IsComponentOf L₀ (Solomon.Coordinator.fixSubgroup (MulAut.conj (piOrth Q x))) →
       CFSG.Open.IsComponentOf L₀
         (Subgroup.centralizer ({piOrth Q x} : Set (ProjOrthDerived Q))) := fun L₀ hL₀ => by
-    rwa [fixSubgroup_conj_eq_centralizer] at hL₀
+    rwa [Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hL₀
   refine ⟨hlayer, fun L hL => ?_, fun ω hα hω hω3 L hL => ?_, fun ω hω L hL hne => ?_⟩
   ·
     rcases orthInner_comp_cases hF hQ hT hdim hn hV x hx3 (hcomp L hL) with
@@ -563,8 +565,8 @@ theorem orthInnerShape {F : Type} [Field F] [Finite F] [CharP F 2]
       · right
         rw [hLG]
         exact hC G hGq hGle hGn
-    have hc1 := isComponentOf_map_of_commute hω hL
-    have hc2 := isComponentOf_map_of_commute hω hc1
+    have hc1 := isComponentOf_map_of_commute_w hω hL
+    have hc2 := isComponentOf_map_of_commute_w hω hc1
     have h3' : ∀ g, ω (ω (ω g)) = g := fun g => by
       have := congrArg (fun φ : MulAut (ProjOrthDerived Q) => φ g) hω3
       simpa [pow_three, MulAut.mul_apply] using this
@@ -595,7 +597,7 @@ theorem orthInnerShape {F : Type} [Field F] [Finite F] [CharP F 2]
       | exact h12 (h2.trans h4.symm)
       | exact h20 (h4.trans h1.symm)
   ·
-    have hc := isComponentOf_map_of_commute hω hL
+    have hc := isComponentOf_map_of_commute_w hω hL
     rcases orthInner_comp_cases hF hQ hT hdim hn hV x hx3 (hcomp L hL) with
       ⟨-, -, -, hLJ, -⟩ | ⟨_, -, -, -, -, hZ, -⟩
     · rcases orthInner_comp_cases hF hQ hT hdim hn hV x hx3 (hcomp _ hc) with

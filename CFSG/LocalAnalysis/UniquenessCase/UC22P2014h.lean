@@ -80,7 +80,7 @@ theorem s20_14N_of_strongParab207 {D : Data G} (hB : ListBNonabelian) (h66 : UC6
     ⟨uc22p2014d_barImage_ne_top D hL.1, hpΥ, fun w hw =>
       uc22p2014d_not_dvd_card_inf_conj D hsp hL.1 w hw⟩
   obtain ⟨m, n, hm, hm4, hn, hq, hLie, h1, ⟨e⟩⟩ := hSP (Bar2 L) (h207 h1930 L hL.1)
-    uc22p20c_pCore_quotient_pCore p hp hp2 _ (uc22p2014d_isParabolicTwo D hB h1930 hL.1) hstrong
+    ASVolI.a1b4_pCore_quotient_pCore_eq_bot p hp hp2 _ (uc22p2014d_isParabolicTwo D hB h1930 hL.1) hstrong
   have hLC : L ∈ CFSG.Quasithin.cComp H := uc22p2014c_mem_cComp_of_isQuasisimple D hL hq
   have hpL : p ∣ Nat.card L := hx ▸ Subgroup.orderOf_dvd_natCard L hxL
   have hHL : H ≤ normalizer (L : Set G) :=

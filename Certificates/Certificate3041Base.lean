@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Unitary.OrbitInputs
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
 public import CFSG.Monster.B.TwoA.Unitary.NData
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Monster.B.TwoA.Unitary.OrbitInputs
 
 @[expose] public section
 
@@ -15,13 +16,9 @@ namespace CertificateChecks.Batch3041
 
 set_option maxRecDepth 100000
 
-theorem kVec : boundL (pw2 22) n6VecArr.toList = true := by quickRfl
-
 theorem kDist : nodupM n6VecArr.toList 0 = true := by quickRfl
 
 theorem kPerm : shapeL 891 891 n6PermsArr.toList = true := by quickRfl
-
-theorem kRow : shapeL 22 (pw2 22) n6RowArr.toList = true := by quickRfl
 
 theorem kEdge : edgeLOK n6VecArr.toList n6RowArr.toList (packP 891 10 n6PermsArr.toList)
     (permTab 891 10) 891 17 = true := by quickRfl

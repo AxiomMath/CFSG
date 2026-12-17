@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L48AltCfg
 public import CFSG.GH74.Uniqueness.SU.SU13TA1Class
 public import CFSG.GH74.Uniqueness.SU.SU13TA2Cent
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,10 +45,6 @@ theorem comm_of_mem {R : Subgroup (Perm (Fin n))} {B : Set (Fin n)} (hc : AltCon
     _ = y * x := by rw [e1, e2]
 
 open scoped IsMulCommutative
-
-theorem perm_apply_inv_self {α : Type*} (ρ : Perm α) (x : α) : ρ (ρ⁻¹ x) = x := by
-  rw [← Perm.mul_apply, mul_inv_cancel]
-  rfl
 
 @[expose] def conjAction {Γ : Type*} [Group Γ] (R Yb : Subgroup Γ) (h : ∀ ρ ∈ R, ∀ σ ∈ Yb, ρ * σ * ρ⁻¹ ∈ Yb) :
     ↥R →* MulAut ↥Yb where
@@ -230,14 +227,6 @@ theorem core_twoAlt [Finite K] (hn8 : 8 ≤ n) (hπ : TwoCover π) {R : Subgroup
   rw [← hcomm, hbot]
 
 end Core
-
-theorem mem_map_conj_inv {K : Type} [Group K] (Y : Subgroup K) (c x : K) :
-    x ∈ Y.map (MulAut.conj c⁻¹).toMonoidHom ↔ c * x * c⁻¹ ∈ Y := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨c * x * c⁻¹, hx, by simp [mul_assoc]⟩
 
 section Main
 

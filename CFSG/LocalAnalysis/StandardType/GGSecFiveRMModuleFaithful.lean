@@ -117,7 +117,8 @@ private lemma exists_functionals
   let coords : V →ₗ[ZMod p] (Fin m →₀ ZMod p) :=
     b.repr.comp (f.codRestrict (LinearMap.range f)
       (fun v => LinearMap.mem_range_self f v))
-  let ξ : Fin m → (V →ₗ[ZMod p] ZMod p) := fun i => (Finsupp.lapply i).comp coords
+  let ξ : Fin m → (V →ₗ[ZMod p] ZMod p) := fun i =>
+    (FunLike.evalLinearMap (ZMod p) (Fin m →₀ ZMod p) i).comp coords
   refine ⟨ξ, fun i v => rfl, ?_⟩
   ext v
   simp only [LinearMap.sum_apply, LinearMap.smulRight_apply]
@@ -128,7 +129,7 @@ private lemma exists_functionals
     simpa only [map_sum, map_smul, Submodule.subtype_apply] using h2
   rw [← hsum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [ξ, coords, LinearMap.comp_apply, Finsupp.lapply_apply]
+  simp only [ξ, coords, LinearMap.comp_apply, FunLike.evalLinearMap_apply]
   rfl
 
 private lemma functionals_kill_U

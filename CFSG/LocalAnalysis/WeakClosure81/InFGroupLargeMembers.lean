@@ -13,13 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Fstar)
 
-theorem centralizer_eq_bot_of_fstar_top_eq {Q : Type} [Group Q] [Finite Q] {L : Subgroup Q}
-    (hF : Fstar (⊤ : Subgroup Q) = L) (hsimple : IsSimpleGroup ↥L)
-    (hnab : ∃ a b : ↥L, a * b ≠ b * a) : Subgroup.centralizer (L : Set Q) = ⊥ := by
-  rw [fstar_top_eq_generalizedFitting] at hF
-  subst hF
-  exact CFSG.Adapters.centralizer_generalizedFitting_eq_bot_of_isSimpleGroup Q hsimple hnab
-
 theorem pow_succ_le_card_of_pow_lt {Q : Type} [Group Q] [Finite Q] {p : ℕ} [Fact p.Prime]
     {A : Subgroup Q} {j : ℕ} (hA : IsPGroup p A) (h : p ^ j < Nat.card A) :
     p ^ (j + 1) ≤ Nat.card A := by

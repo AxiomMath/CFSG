@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpComp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -76,7 +77,7 @@ theorem comp_of_aligned_shape {G : Type} [Group G] [Finite G] {F : Type} [Field 
       rw [MonoidHom.range_comp, range_blockSp]
     have hZ1 : 1 ≤ (spClass β 0).card := by
       by_contra h0
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       rw [hrange] at hZ
       obtain ⟨X, rfl⟩ := hZ hx
       obtain ⟨Z, rfl⟩ := hZ hy
@@ -85,7 +86,7 @@ theorem comp_of_aligned_shape {G : Type} [Group G] [Finite G] {F : Type} [Field 
       CFSG.LieType.Universal.Symplectic.isQuasisimple _ F hZ1 (Or.inl (Or.inr h4))
     have hL₁ : L₁ = KZ.map φ := by
       have hc' :=
-        CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp hZ (Subgroup.map_mono hKZC)
+        IsComponentOf.of_le_of_le hcomp hZ (Subgroup.map_mono hKZC)
       rw [hrange] at hc' ⊢
       exact CoordSL.eq_of_isComponentOf_range hQ _ hc'
     refine ⟨?_, hZ1⟩
@@ -99,15 +100,15 @@ theorem comp_of_aligned_shape {G : Type} [Group G] [Finite G] {F : Type} [Field 
       rw [hrange] at hLc
       have hS2 : 2 ≤ (spClass β c).card := by
         by_contra h1
-        refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+        refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
         obtain ⟨X, rfl⟩ := hLc hx
         obtain ⟨Z, rfl⟩ := hLc hy
         rw [← map_mul, ← map_mul, CoordSL.specialLinear_comm_of_le_one (by omega) X Z]
       have hQ : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin (spClass β c).card) F) :=
         CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple _ F hS2
-          (Or.inr (by omega)) (Or.inr LinSemisimple.natCard_ne_three)
+          (Or.inr (by omega)) (Or.inr card_ne_three)
       have hL₁ : L₁ = (KC c).map φ := by
-        have hc' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp hLc
+        have hc' := IsComponentOf.of_le_of_le hcomp hLc
           (by rw [← hrange]; exact Subgroup.map_mono (hKCC c))
         rw [hrange]
         exact CoordSL.eq_of_isComponentOf_range hQ _ hc'
@@ -136,7 +137,7 @@ theorem comp_of_aligned_shape {G : Type} [Group G] [Finite G] {F : Type} [Field 
           exact hcommN hZb _ hw _ (Subgroup.mem_map_of_mem φ hM)
         · rw [map_mul, map_mul]
           exact hcommN (hCb c hc) _ hw _ (Subgroup.mem_map_of_mem φ hM)
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       obtain ⟨u, hu, rfl⟩ := hcomp.1 hx
       obtain ⟨v, hv, rfl⟩ := hcomp.1 hy
       rw [← map_mul, ← map_mul, commute_of_comm_blocks hp2 hal ((hmemC₀ u).mp hu)

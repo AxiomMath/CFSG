@@ -27,11 +27,8 @@ namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3 Pointwise
 
-private theorem native_rowKey_wKey : rowKeyOf wKey = wKeyRow :=
-  Certificates.certificate2311
-
 theorem psiSet_W : psiSet W = planeWSet := by
-  rw [psiSet, W, ← rowPlane_rowKeyOf, native_rowKey_wKey, rowPlane_wKeyRow]
+  rw [psiSet, W, ← rowPlane_rowKeyOf, Certificates.certificate2311, rowPlane_wKeyRow]
 
 theorem planeX_eq_image : planeX = psiSet '' MulAction.orbit J W := by
   ext U

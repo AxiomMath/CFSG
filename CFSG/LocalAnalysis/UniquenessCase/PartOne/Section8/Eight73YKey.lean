@@ -21,23 +21,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem mem_normalizer_of_forall_commutator_mem {L : Subgroup G} {x : G}
-    (h : ∀ y ∈ L, ⁅x, y⁆ ∈ CFSG.Open.pCoreOf 2 L) :
-    x ∈ Subgroup.normalizer (L : Set G) := by
-  have hOle : CFSG.Open.pCoreOf 2 L ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-  have hmaple : L.map (MulAut.conj x).toMonoidHom ≤ L := by
-    rintro z ⟨y, hy, rfl⟩
-    change x * y * x⁻¹ ∈ L
-    have hxy : x * y * x⁻¹ = ⁅x, y⁆ * y := by
-      rw [commutatorElement_def]
-      group
-    rw [hxy]
-    exact L.mul_mem (hOle (h y hy)) hy
-  have hmap : L.map (MulAut.conj x).toMonoidHom = L :=
-    Subgroup.eq_of_le_of_card_ge hmaple (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmap
-
 theorem commutatorElement_mem_pCoreOf_of_commute {P L : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hZ : ¬ p ∣ Nat.card (center (Bar2 L))) {c u v : G}
     (hc : c ∈ normalizer (L : Set G)) (hu : u ∈ L) (hup : ∃ k : ℕ, u ^ p ^ k = 1)
@@ -81,7 +64,7 @@ theorem commutatorElement_mem_pCoreOf_of_commute {P L : Subgroup G} {p : ℕ} (h
     refine CFSG.SectionRank.Ccomm.mk_mem_center_iff.mpr fun y => ?_
     have hmem : ⁅(wL : G), (y : G)⁆ ∈ CFSG.Open.pCoreOf 2 L :=
       (mem_centralizerBar_iff.mp hwC').2 (y : G) y.2
-    exact (CFSG.mem_openPCoreOf_iff (⁅wL, y⁆)).mp (by
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⁅wL, y⁆)).mp (by
       simpa [commutatorElement_def] using hmem)
   obtain ⟨k, hk⟩ := hup
   let uL : ↥L := ⟨u, hu⟩
@@ -124,7 +107,7 @@ theorem commutatorElement_mem_pCoreOf_of_commute {P L : Subgroup G} {p : ℕ} (h
       (Subgroup.orderOf_dvd_natCard _ hwbar_center)
   have hwN : wL ∈ CFSG.pCore 2 ↥L :=
     (QuotientGroup.eq_one_iff wL).mp (orderOf_eq_one_iff.mp horder)
-  exact (CFSG.mem_openPCoreOf_iff wL).mpr hwN
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff wL).mpr hwN
 
 theorem false_of_isPSolvable_inf_centralizer {P L Y : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hLq : CFSG.Open.IsQuasisimple (Bar2 L)) (hpL : p ∣ Nat.card L)

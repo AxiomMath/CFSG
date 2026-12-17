@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftLayerStruct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -41,35 +43,6 @@ section Commute
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_commute {A D : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) {x : G} (hx : x ∈ A ⊔ D) :
-    ∃ a ∈ A, ∃ d ∈ D, x = a * d := by
-  have hAD : A ≤ Subgroup.normalizer (D : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro d
-    have hc : ∀ d ∈ D, a * d * a⁻¹ = d := fun d hd => by rw [hcomm a ha d hd]; group
-    constructor
-    · intro hd
-      rw [hc d hd]
-      exact hd
-    · intro hd
-      have h2 : a⁻¹ * (a * d * a⁻¹) * a = d := by group
-      rw [← h2]
-      have hinv : ∀ d' ∈ D, a⁻¹ * d' * a = d' := fun d' hd' => by
-        have := hcomm a ha d' hd'
-        calc a⁻¹ * d' * a = a⁻¹ * (d' * a) := by group
-          _ = a⁻¹ * (a * d') := by rw [this]
-          _ = d' := by group
-      rw [hinv _ hd]
-      exact hd
-  have hset : ((A ⊔ D : Subgroup G) : Set G) = (A : Set G) * (D : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAD
-  have hx' : x ∈ ((A ⊔ D : Subgroup G) : Set G) := hx
-  rw [hset] at hx'
-  obtain ⟨a, ha, d, hd, rfl⟩ := hx'
-  exact ⟨a, ha, d, hd, rfl⟩
-
 theorem supIndep_insert_of_commute [DecidableEq (Subgroup G)] {s : Finset (Subgroup G)}
     {A : Subgroup G} (hs : s.SupIndep id) (hA : A ∉ s) (hdisj : Disjoint A (s.sup id))
     (hcomm : ∀ A₁ ∈ insert A s, ∀ A₂ ∈ insert A s, ∀ a ∈ A₁, ∀ a' ∈ A₂, a * a' = a' * a) :
@@ -90,7 +63,7 @@ theorem supIndep_insert_of_commute [DecidableEq (Subgroup G)] {s : Finset (Subgr
       exact Subgroup.mem_centralizer_iff.1 (this hy) a ha
     rw [disjoint_iff, eq_bot_iff]
     rintro x ⟨hxi, hxAY⟩
-    obtain ⟨a, ha, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hYA hxAY
+    obtain ⟨a, ha, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hYA hxAY
     have hxs : a * y ∈ s.sup id := (Finset.le_sup (f := id) his) hxi
     have hys : y ∈ s.sup id := (Finset.sup_mono (f := id) (Finset.erase_subset i s)) hy
     have hamem : a ∈ s.sup id := by
@@ -114,7 +87,7 @@ theorem exists_minOffender_le {H E : Subgroup (V ≃ₗ[ZMod 2] V)} (h : IsOffen
   have : Nontrivial ↥E := (Subgroup.nontrivial_iff_ne_bot E).2 hEne
   let ρ : ↥E →* (V ≃ₗ[ZMod 2] V) := (MonoidHom.id (V ≃ₗ[ZMod 2] V)).comp E.subtype
   have e2 := weight_comp_subtype (MonoidHom.id (V ≃ₗ[ZMod 2] V)) E ⊤
-  rw [map_subtype_top] at e2
+  rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at e2
   have hρ : Nat.card V ≤ weight ρ ⊤ := by
     rw [e2]
     exact hEoff
@@ -124,7 +97,7 @@ theorem exists_minOffender_le {H E : Subgroup (V ≃ₗ[ZMod 2] V)} (h : IsOffen
     ⟨(Subgroup.map_subtype_le B).trans hEH, ?_, ?_, ?_, ?_⟩⟩
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective B E.subtype_injective]
     exact hBbot
-  · exact isElementaryAbelian_of_mulEquiv
+  · exact Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm
       (show ↥(B.map E.subtype) ≃* ↥B from
         (B.equivMapOfInjective E.subtype E.subtype_injective).symm)
       (hel 2 hEel)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154LinAbs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -72,10 +75,10 @@ theorem l154_JImage_glaPComponent {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω
   have hφx : φx = MulAut.congr θ (MI.indAut p S x hxN) := (MI.induces_indRel_iff hxN θ).1 hindx
   have hxN' : x⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hxN
   have hJ' : GLAPComponent p (S ⊓ Subgroup.centralizer ({x⁻¹} : Set Ω)) J := by
-    rw [l154_centralizer_inv_singleton]
+    rw [centralizer_inv_singleton]
     exact hJ
   have hT := glaPComponent_chevTransfer hp hxN'
-    (l154_isPGroup_zpowers_of_pow_eq_one (by simp [inv_pow, hxp])) hJ'
+    (isPGroup_zpowers_four (by simp [inv_pow, hxp])) hJ'
   have hcompat : ∀ k : PSimple p S, θ (MI.indAut p S x hxN k) = φx (θ k) := by
     intro k
     rw [hφx]
@@ -127,7 +130,7 @@ theorem l154_JImage_equiv {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Finit
   have hΘker : Θ.ker ≤ Subgroup.center ↥J := by
     intro l hl
     have hc : ρ' l ∈ Subgroup.center ↥JI := (QuotientGroup.eq_one_iff (ρ' l)).1 hl
-    refine Y10GInnLin.mem_center_of_commutator_mem_center hperfJ fun j => ?_
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ fun j => ?_
     apply l154JHom_ker_le_center hSp hJS θ
     have hcomm : l154JHom p hJS θ l * l154JHom p hJS θ j =
         l154JHom p hJS θ j * l154JHom p hJS θ l :=

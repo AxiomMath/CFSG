@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825N
 public import CFSG.Quasithin.Vol2.Ch8Sec2L823Res
 public import CFSG.Quasithin.Vol2.Ch8Sec2L824Res
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -112,11 +113,11 @@ theorem stmt8_2_5_of
   have hAT : ch82A (fsuV T I) h ≤ T := fun x hx =>
     (CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hSyl hx.2).1
   have hS := hnorm (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) (autI hV ⊤)
-    (isOver_autI_82 hV hNM) (autI hV T) (autI hV (ch82A (fsuV T I) h)) hTsyl'.1 hTsyl'.2.1
+    (isOver_autI hV hNM) (autI hV T) (autI hV (ch82A (fsuV T I) h)) hTsyl'.1 hTsyl'.2.1
     hTsyl'.2.2 (autI_mono hV hAT) hAel2 hrowA
   have hTU : T ≤ Subgroup.normalizer (ch82U (fsuV T I) h : Set G) :=
     le_normalizer_ch82U_82 hV hTV hAN hS
-  have hVp : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   have hUp : IsPGroup 2 ↥(ch82U (fsuV T I) h) := hVp.to_le inf_le_left
   have hInH : InH T (Subgroup.normalizer (ch82U (fsuV T I) h : Set G)) := by
     refine ⟨hTU, fun hbot => ?_⟩

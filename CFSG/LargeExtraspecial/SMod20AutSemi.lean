@@ -51,8 +51,6 @@ theorem map_mulVec_fvec (φ : F4 ≃+* F4) (M : Matrix (Fin 6) (Fin 6) F4) (x : 
   funext i
   exact (RingHom.map_mulVec (φ : F4 →+* F4) M x i).symm
 
-theorem cube_eq_one : ∀ c : F4, c ≠ 0 → c * c * c = 1 := by decide
-
 theorem inv_mulVec_mulVec' (g : GL (Fin 6) F4) (x : W) :
     ((g⁻¹ : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) *ᵥ
       ((g : Matrix (Fin 6) (Fin 6) F4) *ᵥ x) = x := by
@@ -258,7 +256,7 @@ theorem semiPerm_tvP (A : GU0) (φ : F4 ≃+* F4) (p : Fin 693) :
       c * (φ (hermStd (uVec q) (uVec p))) := by
     calc c * (d ^ 2 * φ (hermStd (uVec q) (uVec p))) * d
         = c * ((d * d * d) * φ (hermStd (uVec q) (uVec p))) := by ring
-      _ = c * (φ (hermStd (uVec q) (uVec p))) := by rw [cube_eq_one d hd, one_mul]
+      _ = c * (φ (hermStd (uVec q) (uVec p))) := by rw [Quasithin.SimsF5.mk_cube d hd, one_mul]
   rw [e, ← smul_smul, ← smul_add, ptIdx_smul hc]
 
 end Perm

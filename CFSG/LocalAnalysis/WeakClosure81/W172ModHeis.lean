@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Toolkit
 public import CFSG.LocalAnalysis.WeakClosure81.W172ModDim
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -1011,22 +1012,6 @@ private lemma w172_iSup_eig_eq_top {U : Submodule (ZMod 2) W} {y z : LGL 2 W} {p
     exact Submodule.mem_iSup_of_mem ⟨m, Finset.mem_range.mp hm⟩
       (w172Norm_eig hp hy hz hUy hUz hzy m hu)
 
-private lemma w172_eq_or_eq_of_relIndex_prime {G : Type*} [Group G] {A B C : Subgroup G}
-    {p : ℕ} (hp : p.Prime) (hAB : A ≤ B) (hBC : B ≤ C) (hAC : A.relIndex C = p) :
-    B = A ∨ B = C := by
-  have h := Subgroup.relIndex_mul_relIndex (H := A) (K := B) (L := C) hAB hBC
-  rw [hAC] at h
-  have hdvd : A.relIndex B ∣ p := ⟨B.relIndex C, h.symm⟩
-  rcases (Nat.dvd_prime hp).1 hdvd with h1 | h1
-  · left
-    exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hAB
-  · right
-    rw [h1] at h
-    have h2 : B.relIndex C = 1 := by
-      have hh : p * B.relIndex C = p * 1 := by rw [h, mul_one]
-      exact Nat.eq_of_mul_eq_mul_left hp.pos hh
-    exact le_antisymm hBC (Subgroup.relIndex_eq_one.mp h2)
-
 private lemma w172_eig_zero_finrank {U : Submodule (ZMod 2) W} {x y z : LGL 2 W} {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hy : y ^ p = 1) (hz : z ^ p = 1)
     (hUx : ∀ u ∈ U, x u ∈ U) (hUy : ∀ u ∈ U, y u ∈ U) (hUz : ∀ u ∈ U, z u ∈ U)
@@ -1210,14 +1195,14 @@ theorem w172_heis_dim {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y : Subgroup (LG
               exact (hgY1.1.2 u hu).symm
             have hxY1 : x ∉ Y1 := fun h => hxCy h.2
             have hle1 : Cx ≤ w172CenY Y U hUY g := by
-              rcases w172_eq_or_eq_of_relIndex_prime hp (le_inf hS1 hY1_le_Cx) inf_le_right
+              rcases eq_or_eq_of_relIndex_eq_prime hp (le_inf hS1 hY1_le_Cx) inf_le_right
                 hY1Rel with h | h
               · exact absurd (h ▸ hxS) hxY1
               · exact (le_of_eq h.symm).trans inf_le_left
             have hyS : y ∈ w172CenY Y U hUY g :=
               ⟨hyY, fun u hu => (hgY1.2.2 u hu).symm⟩
             have hEqY : w172CenY Y U hUY g = Y := by
-              rcases w172_eq_or_eq_of_relIndex_prime hp hle1 (fun h hh => hh.1) hCxRel with h | h
+              rcases eq_or_eq_of_relIndex_eq_prime hp hle1 (fun h hh => hh.1) hCxRel with h | h
               · exact absurd (h ▸ hyS) hyCx
               · exact h
             refine ⟨hY1_le_Y hgY1, fun h hh u hu => ?_⟩

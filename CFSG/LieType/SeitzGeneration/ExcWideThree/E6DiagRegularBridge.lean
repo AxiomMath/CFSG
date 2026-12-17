@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_cube_params {L : Type} [Field L] {ω : L} (hω : IsPrimitiveRoot 
   choose k hk using hk
   have hsum : ω' ^ (∑ i, e6c i * (k i : ℤ)) = 1 := by
     have h1 : ∏ i, a i ^ e6c i = ω' ^ (∑ i, e6c i * (k i : ℤ)) := by
-      rw [CFSG.LieType.Steinberg.CentralExt.AdjointClosed.zpow_sum_eq_prod]
+      rw [zpow_finset_sum]
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [hk i, ← zpow_natCast, ← zpow_mul, mul_comm]
     rw [← h1]
@@ -82,23 +83,11 @@ theorem exists_cube_params {L : Type} [Field L] {ω : L} (hω : IsPrimitiveRoot 
   · rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hω'3, one_zpow]
   · change ∏ l, (ω' ^ m l) ^ Tag.cartan Tag.E6 l j = a j
     simp_rw [← zpow_mul]
-    rw [← CFSG.LieType.Steinberg.CentralExt.AdjointClosed.zpow_sum_eq_prod, hS j, hk j,
+    rw [← zpow_finset_sum, hS j, hk j,
       ← zpow_natCast]
     split_ifs
     · rw [zpow_sub, hsum, inv_one, mul_one]
     · rw [sub_zero]
-
-theorem e6RootParams_mul {K : Type} [Field K] (u u' : Fin Tag.E6.rank → Kˣ) :
-    e6RootParams (u * u') = e6RootParams u * e6RootParams u' := by
-  funext j
-  simp only [e6RootParams, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem e6RootParams_map {K k : Type} [Field K] [Field k] (ι : K →+* k)
-    (u : Fin Tag.E6.rank → Kˣ) :
-    e6RootParams (fun l => Units.map ι.toMonoidHom (u l)) =
-      fun j => Units.map ι.toMonoidHom (e6RootParams u j) := by
-  funext j
-  simp only [e6RootParams, map_prod, map_zpow]
 
 section Lift
 

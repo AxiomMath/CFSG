@@ -1,21 +1,12 @@
 module
 
 public import CFSG.Sporadic.Th.Certificate
-public import Certificates.Certificate9013
 
 public section
 
 namespace CFSG.Sporadic.Th.Max3
 
 open CFSG.Sporadic.Th
-
-theorem natCard_J :
-    Nat.card J = 90745943887872000 :=
-  Kernel.card_J_eq th_kernel_facts
-
-theorem natCard_J_9013 :
-    Nat.card J = 90745943887872000 :=
-  Certificates.certificate9013
 
 theorem all_involutions_conjugate :
     ∀ u : J, orderOf u = 2 → IsConj a u :=

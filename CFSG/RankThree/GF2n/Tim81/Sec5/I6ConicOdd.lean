@@ -53,7 +53,7 @@ private theorem eq_xOf_of_not_le (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     card_sup_three h hS (hsub hC₂) (hsub hC₃) hV₂ hV₃ h₂₃
   have hcardC₄ : Nat.card C₄ = Nat.card V := by
     obtain ⟨y, -, rfl⟩ := hC₄pts
-    exact card_conjSubgroup y V
+    exact Stroth80.natCard_conjSubgroup y V
   have hcomm : ∀ x ∈ (V ⊔ C₂ ⊔ C₃ : Subgroup G), ∀ y ∈ C₄, x * y = y * x := by
     intro x hx y hy
     exact congrArg Subtype.val ((hS.isElemAbelian h).1.is_comm.comm

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205HComp
 public import CFSG.ClassicalInvolution.Q3.TL4OddBasic
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf49G23Row
 import CFSG.ClassicalInvolution.Q3.Q3CHHyp51
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -17,23 +18,6 @@ open scoped commutatorElement
 section Model
 
 
-theorem center_eq_bot_of_lieModel_g2 {X : Type} [Group X] {p f : ℕ}
-    (hm : CFSG.Blueprint.LieModel X .G2 0 p f) : Subgroup.center X = ⊥ := by
-  obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := hm.chevalleyExceptionalModel (by decide)
-  let e' : X ≃* ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) :=
-    e.trans ((QuotientGroup.quotientMulEquivOfEq
-      (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K))).trans
-      QuotientGroup.quotientBot)
-  refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
-  have hx' : e' x ∈ Subgroup.center ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := e'.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-  rw [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K),
-    Subgroup.mem_bot] at hx'
-  exact e'.injective (hx'.trans (map_one e').symm)
-
 theorem isSimpleGroup_of_lieModel_g2 {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 2)
     (hm : CFSG.Blueprint.LieModel X .G2 0 p f) : IsSimpleGroup X := by
   have hq := (lieModel_g2_facts hp2 hm).1
@@ -44,15 +28,6 @@ theorem isSimpleGroup_of_lieModel_g2 {X : Type} [Group X] {p f : ℕ} (hp2 : p �
 end Model
 
 section Simple
-
-theorem exists_noncomm_of_center_eq_bot {X : Type} [Group X] [IsSimpleGroup X]
-    (hZ : Subgroup.center X = ⊥) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx⟩ := exists_ne (1 : X)
-  have hxc : x ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun g => hcon g x
-  rw [hZ, Subgroup.mem_bot] at hxc
-  exact hx hxc
 
 end Simple
 
@@ -88,7 +63,7 @@ theorem autOddFreeInner_of_surj_simple {L Q : Type} [Group L] [Finite L] [Group 
       intro q
       obtain ⟨y, rfl⟩ := hψ q
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-    have hc : Subgroup.center Q = ⊥ := center_eq_bot_of_nonabelian' hnab
+    have hc : Subgroup.center Q = ⊥ := center_eq_bot_of_nonabelian hnab
     rw [hc, Subgroup.mem_bot] at hzQ
     exact hzQ
   have hkereq : ψ.ker = Subgroup.center L := le_antisymm hker_le hcen

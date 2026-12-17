@@ -10,6 +10,7 @@ public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,7 +50,7 @@ theorem fieldKind_omegaPlus_data {S : Type} [Group S] {labK : GLALabel} {α : Mu
     fun h => hnot ⟨i * f, h, hind⟩⟩
   refine MulEquiv.ext fun r => ?_
   obtain ⟨s, rfl⟩ := e.surjective r
-  rw [CFSG.RankThree.PartOne.AUTSL.congr_apply_apply']
+  rw [mulAut_congr_apply_apply]
   exact (hind s (α s) rfl).symm
 
 namespace FOC
@@ -62,10 +63,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance
 open CFSG.LieType.Universal.Spin (quadPlus coe_quadPlus)
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 
-theorem congr_trans {A B C : Type*} [Group A] [Group B] [Group C] (e₁ : A ≃* B) (e₂ : B ≃* C)
-    (β : MulAut A) : MulAut.congr (e₁.trans e₂) β = MulAut.congr e₂ (MulAut.congr e₁ β) :=
-  MulEquiv.ext fun _ => rfl
-
 theorem congr_symm_eq {R : Type*} [Group R] (u β : MulAut R) :
     MulAut.congr (MulEquiv.symm u) β = u⁻¹ * β * u :=
   MulEquiv.ext fun _ => rfl
@@ -76,7 +73,7 @@ theorem congr_derivedProjEquiv_conjAct {K : Type} [Field K] [Finite K] [CharP K 
       matrixProjectiveConjugationHom Q g := by
   refine MulEquiv.ext fun x => ?_
   obtain ⟨A, rfl⟩ := (AUTSL.derivedProjEquiv Q hQ).surjective x
-  rw [AUTSL.congr_apply_apply']
+  rw [mulAut_congr_apply_apply]
   exact (matrixProjectiveConjugation_mk Q g A).symm
 
 theorem exists_congr_field_eq_fieldAutT {m : ℕ} (hm : 1 ≤ m) {K : Type} [Field K] [Finite K]
@@ -88,7 +85,7 @@ theorem exists_congr_field_eq_fieldAutT {m : ℕ} (hm : 1 ≤ m) {K : Type} [Fie
       fieldAutT (coordinateQuadPlus m K) σ (coordinateQuadPlus_fieldAut m σ) := by
   obtain ⟨σ, hσ⟩ := RecipeFieldOmega.congr_plusEquiv_of_mem_field hm hf'
   refine ⟨σ, ?_⟩
-  rw [congr_trans, hσ, AutOm.fieldAutP_apply, congr_derivedProjEquiv_conjAct]
+  rw [congr_trans_apply, hσ, AutOm.fieldAutP_apply, congr_derivedProjEquiv_conjAct]
   rfl
 
 theorem exists_congr_eq_fieldAutT {m p : ℕ} (hm3 : 3 ≤ m) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -110,7 +107,7 @@ theorem exists_congr_eq_fieldAutT {m p : ℕ} (hm3 : 3 ≤ m) (hp : p.Prime) (hp
       (Subgroup.subset_closure hf) hout hpow
   obtain ⟨σ, hfT⟩ := exists_congr_field_eq_fieldAutT hm hf'
   have h1 : MulAut.congr (e.trans (MulEquiv.symm (MulAut.conj r))) α = f' := by
-    rw [congr_trans, hcongr, heq, congr_symm_eq]
+    rw [congr_trans_apply, hcongr, heq, congr_symm_eq]
     group
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadPlus m K hm3
   refine ⟨σ, (e.trans (MulEquiv.symm (MulAut.conj r))).trans ((RecipeFieldOmega.plusEquiv hm).trans
@@ -118,7 +115,7 @@ theorem exists_congr_eq_fieldAutT {m p : ℕ} (hm3 : 3 ≤ m) (hp : p.Prime) (hp
     ?_, ?_⟩
   · rw [← orderOf_fieldAutT _ σ (coordinateQuadPlus_fieldAut m σ) hnd hT
       (coordinate_plus_point_action_properties m K hm3), ← hfT, MulEquiv.orderOf_eq, hord]
-  · rw [congr_trans, h1, hfT]
+  · rw [congr_trans_apply, h1, hfT]
 
 theorem statedClassicalModel_coordinatePlus {m a : ℕ} (hm4 : 4 ≤ m) (ha : 1 ≤ a) {K : Type}
     [Field K] [Finite K] (hK : Nat.card K = 2 ^ a) :

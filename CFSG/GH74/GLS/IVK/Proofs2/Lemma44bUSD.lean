@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bUW
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,12 +40,6 @@ section Arithmetic
 
 variable {p n : ℕ}
 
-theorem sq_sub_one (q : ℕ) (hq : 1 ≤ q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  rw [Nat.add_sub_cancel]
-  apply Nat.sub_eq_of_eq_add
-  ring
-
 theorem card_units_eq (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p n F) :
     Nat.card Fˣ = (p ^ n) ^ 2 - 1 := by
   have : Finite F := h.finite
@@ -80,7 +76,7 @@ theorem exists_lam (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p n
   have : Finite F := h.finite
   obtain ⟨-, hdvdk, -⟩ := wreathed_arith hq hq1
   rw [hk] at hdvdk
-  apply exists_orderOf_eq_of_dvd_natCard (α := Fˣ)
+  apply exists_orderOf_eq_of_dvd_natCard (H := Fˣ)
   rw [card_units_eq h, sq_sub_one _ hq1.le, pow_succ]
   obtain ⟨v, hv⟩ : ∃ v, p ^ n + 1 = 2 * (2 * v + 1) := ⟨(p ^ n - 1) / 4, by omega⟩
   exact mul_dvd_mul hdvdk ⟨2 * v + 1, hv⟩

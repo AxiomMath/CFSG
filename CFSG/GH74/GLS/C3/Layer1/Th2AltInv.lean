@@ -4,6 +4,11 @@ public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Centralizer
 
 public section
 
@@ -146,54 +151,11 @@ theorem card_centralizer_alt {s : alternatingGroup (Fin m)} (hs2 : s * s = 1) (h
   rw [hbij]
   exact h1
 
-theorem nat_card_centralizer_two_two {σ : Perm (Fin m)} (h : σ.cycleType = {2, 2}) :
-    Nat.card ↥(centralizer ({σ} : Set (Perm (Fin m)))) = (m - 4).factorial * 8 := by
-  rw [nat_card_centralizer, h]
-  simp [Multiset.toFinset_cons, Multiset.count_cons]
-  ring
-
 theorem nat_card_centralizer_two_four {σ : Perm (Fin m)} (h : σ.cycleType = {2, 2, 2, 2}) :
     Nat.card ↥(centralizer ({σ} : Set (Perm (Fin m)))) = (m - 8).factorial * 384 := by
   rw [nat_card_centralizer, h]
   simp [Multiset.toFinset_cons, Multiset.count_cons, Nat.factorial]
   ring
-
-theorem isConj_equiv_iff' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {a b : X} :
-    IsConj (e a) (e b) ↔ IsConj a b := by
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := isConj_iff.1 h
-    refine isConj_iff.2 ⟨e.symm c, ?_⟩
-    apply e.injective
-    simpa using hc
-  · intro h
-    obtain ⟨c, hc⟩ := isConj_iff.1 h
-    exact isConj_iff.2 ⟨e c, by simpa using congrArg e hc⟩
-
-theorem card_centralizer_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    Nat.card ↥(centralizer ({x} : Set X)) = Nat.card ↥(centralizer ({e x} : Set Y)) := by
-  have h : (centralizer ({x} : Set X)).map e.toMonoidHom = centralizer ({e x} : Set Y) := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      have hz' : z * x = x * z := mem_centralizer_singleton_iff.1 hz
-      rw [mem_centralizer_singleton_iff, commute_iff_eq]
-      simpa using congrArg e hz'
-    · intro hy
-      have hy' : y * e x = e x * y := mem_centralizer_singleton_iff.1 hy
-      refine ⟨e.symm y, ?_, by simp⟩
-      show e.symm y ∈ centralizer ({x} : Set X)
-      rw [mem_centralizer_singleton_iff]
-      apply e.injective
-      simpa using hy'
-  rw [← h, Subgroup.card_map_of_injective e.injective]
-
-theorem factorization_two_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 2 ^ k ∣ n) (h2 : ¬ 2 ^ (k + 1) ∣ n) :
-    n.factorization 2 = k := by
-  have a := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn).1 h1
-  have b : ¬ k + 1 ≤ n.factorization 2 := fun h =>
-    h2 ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn).2 h)
-  omega
 
 theorem numerics (hm : m = 9 ∨ m = 10 ∨ m = 11) :
     ¬ 5 ∣ (m - 8).factorial * 384 ∧
@@ -211,10 +173,6 @@ theorem numerics (hm : m = 9 ∨ m = 10 ∨ m = 11) :
     have : (Nat.factorial 11 / 2).factorization 2 = 7 :=
       factorization_two_eq (by decide) (by decide) (by decide)
     rw [this]; decide
-
-theorem orderOf_two_sq {X : Type*} [Group X] {x : X} (hx : orderOf x = 2) : x * x = 1 := by
-  have := pow_orderOf_eq_one x
-  rwa [hx, sq] at this
 
 theorem alt_facts (hm : m = 9 ∨ m = 10 ∨ m = 11) {X : Type} [Group X] [Finite X]
     (e : X ≃* alternatingGroup (Fin m)) {x : X} (hx : orderOf x = 2)
@@ -234,16 +192,16 @@ theorem alt_facts (hm : m = 9 ∨ m = 10 ∨ m = 11) {X : Type} [Group X] [Finit
   set k := (Nat.card X).factorization 2 with hk
   have hone : ∀ {y : X}, orderOf y = 2 → e y * e y = 1 ∧ e y ≠ 1 := by
     intro y hy
-    refine ⟨by rw [← map_mul, orderOf_two_sq hy, map_one], fun h => ?_⟩
+    refine ⟨by rw [← map_mul, mul_self_of_orderOf_eq_two hy, map_one], fun h => ?_⟩
     have : y = 1 := e.injective (by rw [h, map_one])
     rw [this, orderOf_one] at hy
     omega
   obtain ⟨hx'2, hx'1⟩ := hone hx
   obtain ⟨hv'2, hv'1⟩ := hone hv2
   have hCx : Nat.card ↥(centralizer ({x} : Set X)) = Nat.card ↥(centralizer ({e x} : Set _)) :=
-    card_centralizer_equiv e x
+    card_centralizer_congr e x
   have hCv : Nat.card ↥(centralizer ({v} : Set X)) = Nat.card ↥(centralizer ({e v} : Set _)) :=
-    card_centralizer_equiv e v
+    card_centralizer_congr e v
   have hAx := card_centralizer_alt hx'2 hx'1
   have hAv := card_centralizer_alt hv'2 hv'1
   have htype_x : ((e x : alternatingGroup (Fin m)) : Perm (Fin m)).cycleType = {2, 2} := by
@@ -276,7 +234,7 @@ theorem alt_facts (hm : m = 9 ∨ m = 10 ∨ m = 11) {X : Type} [Group X] [Finit
     · exact h
   refine ⟨?_, ?_, k, h2k, by rw [hCxval]; exact hn2⟩
   · intro h
-    have h1 := (isConj_equiv_iff' e).2 h
+    have h1 := (isConj_map_iff e).2 h
     obtain ⟨c, hc⟩ := isConj_iff.1 h1
     have h2 : IsConj ((e x : alternatingGroup (Fin m)) : Perm (Fin m))
         ((e v : alternatingGroup (Fin m)) : Perm (Fin m)) :=
@@ -288,8 +246,8 @@ theorem alt_facts (hm : m = 9 ∨ m = 10 ∨ m = 11) {X : Type} [Group X] [Finit
     obtain ⟨ht2, ht1⟩ := hone ht
     rcases cycleType_involution hm11 ht2 ht1 with h | h
     · left
-      exact (isConj_equiv_iff' e).1 (isConj_of_cycleType_eq ht2 ht1 (h.trans htype_x.symm))
+      exact (isConj_map_iff e).1 (isConj_of_cycleType_eq ht2 ht1 (h.trans htype_x.symm))
     · right
-      exact (isConj_equiv_iff' e).1 (isConj_of_cycleType_eq ht2 ht1 (h.trans htype_v.symm))
+      exact (isConj_map_iff e).1 (isConj_of_cycleType_eq ht2 ht1 (h.trans htype_v.symm))
 
 end CFSG.GH74.GLS.Th2.AltInv

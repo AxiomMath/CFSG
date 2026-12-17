@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaFacts
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem Ctx.omega_singular (h34 : Stroth34Statement) (hRoot : Stroth310RootState
   have ht : t ∈ LB M Q B := hs.mem
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨nn, γ, M₀, h, θ, hθ⟩ := hc.exists_globalRingEquiv ht hK hX φ hφ ψ hψ
   obtain ⟨b₀, hb₀B, hu0, hBiff⟩ := hc.exists_point_of_le hBV ψ h θ hθ
   set u := secVec ψ b₀ with hu
@@ -110,7 +111,7 @@ theorem Ctx.omega_singular (h34 : Stroth34Statement) (hRoot : Stroth310RootState
   let H : (ι → K) → Prop := fun x =>
     ∃ w : ↥(Vt M (LB M Q B) B Z t), (w : G) ∈ Vt M (LB M Q B) B Z t ⊓ QB B ∧ secVec ψ w = x
   have hBZ : ∀ y ∈ B ⊔ Z, ∃ b ∈ B, ∃ z ∈ Z, y = b * z := fun y hy =>
-    exists_mul_of_mem_sup (fun b hb z hz => by
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
       have := hc.conj_Z_of_mem_Q (hc.le hb) hz
       calc b * z = (b * z * b⁻¹) * b := by group
         _ = z * b := by rw [this]) hy

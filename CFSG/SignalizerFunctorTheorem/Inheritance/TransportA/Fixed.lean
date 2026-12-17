@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.Fitting
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,13 +11,10 @@ namespace CFSG.SignalizerFunctorTheorem.TransportA
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem congr_symm_apply (e : X ≃* Y) (f : MulAut Y) (x : X) :
-    (MulAut.congr e.symm f) x = e.symm (f (e x)) := rfl
-
 theorem mem_fixedSubgroup_congr (e : X ≃* Y) (f : MulAut Y) (x : X) :
     x ∈ signalizerFixedSubgroup (MulAut.congr e.symm f) ↔ e x ∈ signalizerFixedSubgroup f := by
   change (MulAut.congr e.symm f) x = x ↔ f (e x) = e x
-  rw [congr_symm_apply, e.symm_apply_eq]
+  rw [mulAut_congr_symm_apply, e.symm_apply_eq]
 
 theorem map_fixedSubgroup_congr (e : X ≃* Y) (f : MulAut Y) :
     (signalizerFixedSubgroup (MulAut.congr e.symm f)).map (e : X →* Y) =
@@ -64,7 +62,7 @@ theorem eq_one_of_congr (e : X ≃* Y) (f : MulAut Y) {p : ℕ}
   intro g hg hfix
   have h1 : MulAut.congr e.symm g = 1 := by
     refine h _ (by rwa [MulEquiv.orderOf_eq]) fun x hx => ?_
-    rw [congr_symm_apply, hfix (e x) ((mem_fixedSubgroup_congr e f x).mp hx)]
+    rw [mulAut_congr_symm_apply, hfix (e x) ((mem_fixedSubgroup_congr e f x).mp hx)]
     exact e.symm_apply_apply x
   exact (map_eq_one_iff _ (MulEquiv.injective _)).mp h1
 

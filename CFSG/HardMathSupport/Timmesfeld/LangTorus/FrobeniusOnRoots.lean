@@ -146,3 +146,47 @@ theorem frobeniusOnRoots_proved : FrobeniusOnRoots := by
     exact mul_right_cancel₀ hμ (by rw [h3]; ring)
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem famKernel_step_mem_torusGroup
+    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {f : ℕ} {D : LangDatum τ L}
+    {Q : ModGL τ L} (hstep : D.step = frobTwistGL τ L 2 f Q)
+    (hQ : Q ∈ Subgroup.normalizer (torusGroup τ L : Set (ModGL τ L))) :
+    (torusGroup τ L).map D.step ≤ torusGroup τ L := by
+  have : PerfectRing L 2 := IsAlgClosed.perfectRing L 2
+  rw [hstep, map_frobTwistGL_torusGroup 2 f hQ]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.LangTorus.LangSetup.rho_add {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
+    (S : LangSetup τ L p₀) (x y : Fin τ.rank → ℤ) :
+    S.ρ (x + y) = S.ρ x + S.ρ y := by
+  have h : ∀ z, iform (S.ρ (x + y) - S.ρ x - S.ρ y) (S.ρ z) = 0 := by
+    intro z
+    rw [iform_sub_left, iform_sub_left, S.frob.iform_eq, S.frob.iform_eq, S.frob.iform_eq,
+      iform_add_left]
+    ring
+  have h0 := h (S.ρ.symm (S.ρ (x + y) - S.ρ x - S.ρ y))
+  rw [Equiv.apply_symm_apply] at h0
+  have h1 : S.ρ (x + y) - S.ρ x - S.ρ y = 0 := by
+    by_contra hne
+    exact (iform_self_pos hne).ne' h0
+  rw [sub_sub, sub_eq_zero] at h1
+  exact h1
+
+end CFSG.StandardType.LangRat

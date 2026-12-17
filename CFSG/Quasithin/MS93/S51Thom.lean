@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S5ACand
 public import CFSG.Quasithin.MS93.S51Cand
 public import CFSG.Quasithin.MS93.S32Basic
 public import CFSG.Quasithin.MS93.S5ALift
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -94,13 +95,13 @@ theorem thompson_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T L)
       hAJ (S5.mem_imSp.2 ⟨t, ht, hAT.trans h.le ht, rfl⟩)⟩
   have hnotQ : ¬ thompsonJ T ≤ pCoreOf 2 M := by
     intro hle
-    have heq : thompsonJ (pCoreOf 2 M) = thompsonJ T := B6.thompsonJ_eq_of_le hle h.pCore_le
+    have heq : thompsonJ (pCoreOf 2 M) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hle h.pCore_le
     have := Setup.characteristic_thompsonJ (pCoreOf 2 M)
-    have hN := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have hN := Holt.General.NoRelevant.normalizer_le_normalizer_map
       ((thompsonJ (pCoreOf 2 M)).subgroupOf (pCoreOf 2 M))
-    rw [Subgroup.map_subgroupOf_eq_of_le (C1GN.thompsonJ_le _), heq] at hN
-    exact h.noChar _ (C1GN.thompsonJ_le T) (Setup.thompsonJ_ne_bot h.isPGroup h.ne_bot)
-      (Setup.characteristic_thompsonJ T) ((le_normalizer_pCoreOf M).trans hN)
+    rw [Subgroup.map_subgroupOf_eq_of_le (Setup.Campbell.thompsonJ_le_self' _), heq] at hN
+    exact h.noChar _ (Setup.Campbell.thompsonJ_le_self' T) (Setup.thompsonJ_ne_bot h.isPGroup h.ne_bot)
+      (Setup.characteristic_thompsonJ T) ((AGLEmbeddingD2.le_normalizer_twoCore M).trans hN)
   have hbaum : baum T ≤ J := by
     obtain ⟨nv⟩ := hd.nonempty_natVec
     have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (h.Z0q_le_pCoreOf.trans h.pCore_le)

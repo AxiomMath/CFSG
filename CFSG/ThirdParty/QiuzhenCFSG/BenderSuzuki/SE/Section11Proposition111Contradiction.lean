@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Proposition102Final
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma112
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG
 end CFSG
@@ -55,7 +56,7 @@ public theorem proposition111_fitting_eq_bot_of_normalizes
   have hPY : P ≤ Y := le_sup_right
   have hNnormY : N ≤ Subgroup.normalizer (Y : Set X) := by
     intro x hx
-    apply mem_normalizer_sup_of_mem_normalizers
+    apply mem_normalizer_sup'
     · exact hNnormF hx
     · exact hx.2
   have hYeqP : Y = P := by

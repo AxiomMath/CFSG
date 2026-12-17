@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
 public import CFSG.HardMathSupport.Dickson.Bal207.Restate
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -15,7 +17,7 @@ theorem ker_le_center_of_surjective {Q H : Type} [Group Q] [Group H]
     (hQ : CFSG.Open.IsQuasisimple Q) [Nontrivial (H ⧸ Subgroup.center H)] (ψ : Q →* H)
     (hψ : Function.Surjective ψ) :
     ψ.ker ≤ Subgroup.center Q := by
-  rcases i253_normal_le_center_or_top hQ ψ.ker with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ ψ.ker with h | h
   · exact h
   · exfalso
     obtain ⟨u, v, huv⟩ := exists_pair_ne (H ⧸ Subgroup.center H)
@@ -66,7 +68,7 @@ theorem false_of_threeCover {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQu
   have hβ3 : β ^ 3 = 1 := by
     refine MulEquiv.ext fun q => ?_
     obtain ⟨k, rfl⟩ := hπ q
-    rw [← b3Lie_intertwine_pow π α β hαβ, hα]
+    rw [← intertwine_pow π α β hαβ, hα]
     rfl
   have hJ' : GLAPComponent 3 (fixSubgroup β) (J.map π) :=
     glaPComponent_map_fixSubgroup π hker α β hαβ hπ Nat.prime_three hJ

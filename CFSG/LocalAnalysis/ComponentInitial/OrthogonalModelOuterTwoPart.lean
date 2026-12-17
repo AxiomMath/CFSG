@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelFamily
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelImage
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -22,20 +25,12 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit
   (orthogonal_geometry_plus_point_family_orbit)
 open scoped Pointwise
 
-theorem relIndex_map_dvd_relIndex {G G' : Type*} [Group G] [Group G'] (φ : G →* G')
-    (H K : Subgroup G) : (H.map φ).relIndex (K.map φ) ∣ H.relIndex K := by
-  have hK : K.map φ = (φ.comp K.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hK, ← Subgroup.index_comap]
-  exact Subgroup.index_dvd_of_le fun k hk =>
-    Subgroup.mem_comap.mpr (Subgroup.mem_map.mpr ⟨k, hk, rfl⟩)
-
 theorem ordProj_two_le_two_of_le_three {k : ℕ} (hk : k ≤ 3) : ordProj[2] k ≤ 2 := by
   interval_cases k
   · simp
-  · exact (ordProj_two_eq_one_of_odd odd_one).trans_le (by norm_num)
-  · exact (ordProj_two_two_pow 1).le
-  · exact (ordProj_two_eq_one_of_odd ⟨1, rfl⟩).trans_le (by norm_num)
+  · exact (ordProj_two_of_odd odd_one).trans_le (by norm_num)
+  · exact (ordProj_two_pow 1).le
+  · exact (ordProj_two_of_odd ⟨1, rfl⟩).trans_le (by norm_num)
 
 section Semilinear
 
@@ -48,16 +43,6 @@ variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 @[expose] def linearConjugationHom :
     linearSimilarityPairs Q →* MulAut (matrixProjectiveDerived Q) :=
   (matrixProjectiveConjugationHom Q).comp (linearSimilarityPairs Q).subtype
-
-theorem matrixProjectiveConjugationHom_derivedInclusion (A : matrixDerived Q) :
-    matrixProjectiveConjugationHom Q (matrixDerivedInclusion Q A) =
-      MulAut.conj (matrixProjectiveProjection Q A) := by
-  apply MulEquiv.ext
-  intro x
-  obtain ⟨B, rfl⟩ := matrixProjectiveProjection_surjective Q x
-  change matrixProjectiveConjugation Q _ (matrixProjectiveProjection Q B) = _
-  rw [matrixProjectiveConjugation_mk, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
 
 theorem matrixProjectiveConjugationHom_eq_of_left_eq_mul_scalar {g h : similarityPairs Q}
     (c : Kˣ) (hleft : g.val.left = h.val.left * GeneralLinearGroup.scalar (Fin d) c)
@@ -302,7 +287,7 @@ theorem exists_outer_two_part_le (T : Type) [Group T] (t : StatedLieTag)
     ∃ k : ℕ, (p = 2 → ordProj[2] (Nat.card (Outer T)) ≤ 2 * ordProj[2] f * k) ∧
       (p ≠ 2 → ordProj[2] (Nat.card (Outer T)) ≤ 8 * ordProj[2] f * k) ∧ k ≤ 2 ∧
       (¬(t = .POmegaPlus ∧ n = 4) → k = 1) := by
-  have h1 : ordProj[2] 1 = 1 := ordProj_two_eq_one_of_odd odd_one
+  have h1 : ordProj[2] 1 = 1 := ordProj_two_of_odd odd_one
   rcases ht with rfl | rfl | rfl
   ·
     have h0 := h

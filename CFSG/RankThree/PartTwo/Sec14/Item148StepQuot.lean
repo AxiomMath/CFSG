@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,19 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec14
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_pow_three_pow_eq_one148 {N : Subgroup G} (hN : Nat.Coprime 3 (Nat.card N))
-    {x : G} (hx : x ∈ N) {k : ℕ} (hk : x ^ 3 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hx
-  have h2 : orderOf x ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h3 : Nat.Coprime (orderOf x) (Nat.card N) :=
-    Nat.Coprime.coprime_dvd_left h2 (Nat.Coprime.pow_left k hN)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h3 h1)
-
-omit [Finite G] in
-theorem isPGroup_three_of_pow148 {B : Subgroup G} (hB : ∀ b ∈ B, b ^ 3 = 1) : IsPGroup 3 B :=
-  fun b => ⟨1, Subtype.ext (by simpa using hB b b.2)⟩
 
 theorem exists_commute_mem_coset148 {B N : Subgroup G} (hB3 : IsPGroup 3 B)
     (hN3 : Nat.Coprime 3 (Nat.card N)) (hBN : B ≤ Subgroup.normalizer (N : Set G)) {k : G}
@@ -124,7 +113,7 @@ theorem alpha148_inv {a : G} (ha : a ∈ A) :
 theorem alpha148_injective (hA3 : ∀ a ∈ A, a ^ 3 = 1) {a b : G} (ha : a ∈ A) (hb : b ∈ A)
     (h : alpha148 A Y a ha = alpha148 A Y b hb) : a = b := by
   rw [alpha148_eq_mk', alpha148_eq_mk', mk'_ker148_eq_iff] at h
-  have h1 : a⁻¹ * b = 1 := eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h
+  have h1 : a⁻¹ * b = 1 := eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h
     (k := 1) (by rw [pow_one]; exact hA3 _ (A.mul_mem (A.inv_mem ha) hb))
   calc a = a * (a⁻¹ * b) := by rw [h1, mul_one]
     _ = b := by group
@@ -139,12 +128,6 @@ theorem img148_le_normalizer {S X : Subgroup G} (hSX : S ≤ Subgroup.normalizer
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
   have hmX := Subgroup.mem_normalizer_iff.mp (hSX (Subgroup.mem_subgroupOf.mp hm)) x
   simpa using hmX
-
-omit [Finite G] in
-theorem img148_sup {X X' : Subgroup G} (hX : X ≤ Y ⊔ A) (hX' : X' ≤ Y ⊔ A) :
-    img148 A Y (X ⊔ X') = img148 A Y X ⊔ img148 A Y X' := by
-  unfold img148
-  rw [Subgroup.subgroupOf_sup hX hX', Subgroup.map_sup]
 
 omit [Finite G] in
 theorem img148_mono {X X' : Subgroup G} (h : X ≤ X') : img148 A Y X ≤ img148 A Y X' :=
@@ -185,7 +168,7 @@ theorem img148_isE27 (hA : Late.IsE27 A) :
     rw [card_map_eq_of_ker148 fun x hx h1 => ?_]
     · exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
     · rw [mk'_ker148_eq_one_iff] at h1
-      exact Subtype.ext (eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h1
+      exact Subtype.ext (eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h1
         (k := 1) (by rw [pow_one]; exact hA3 _ (Subgroup.mem_subgroupOf.mp hx)))
 
 theorem exists_alpha148_eq_of_mem_img148 (hAF : A ∈ partTwoF G)
@@ -219,7 +202,7 @@ theorem exists_alpha148_eq_of_mem_img148 (hAF : A ∈ partTwoF G)
       (coprime_card_pPrimeCoreOf 3 Y)
   have hANU : A ≤ Subgroup.normalizer ((N ⊓ U : Subgroup G) : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hAN ha, hAU ha⟩
-  obtain ⟨y, hy, hyA⟩ := exists_commute_mem_coset148 (isPGroup_three_of_pow148 hA3) hNU3 hANU hk
+  obtain ⟨y, hy, hyA⟩ := exists_commute_mem_coset148 (isPGroup_three_of_pow_three hA3) hNU3 hANU hk
   have hyU : y ∈ U := by
     have := U.mul_mem hjU hy.2
     rwa [mul_inv_cancel_left] at this
@@ -243,7 +226,7 @@ theorem exists_alpha148_eq_of_mem_img148 (hAF : A ∈ partTwoF G)
         rw [show (⟨(y ^ m) ^ 3, hv3M⟩ : ↥(Y ⊔ A)) = ⟨y ^ m, hvM⟩ ^ 3 from rfl, map_pow, hαv,
           hx3]
       exact mk'_ker148_eq_one_iff.mp this
-    refine eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h1 (k := k) ?_
+    refine eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h1 (k := k) ?_
     rw [← pow_mul, show 3 * 3 ^ k = 3 ^ k * 3 by ring, pow_mul, hv, one_pow]
   have hvA : ∀ a ∈ A, a * y ^ m = y ^ m * a := fun a ha => (Commute.pow_right (hyA a ha) m).eq
   have hvAm : y ^ m ∈ A :=
@@ -388,3 +371,47 @@ theorem eq_zpowers_sup_inf_of_innerOn (hAF : A ∈ partTwoF G)
 end Decomp
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Item148Res4
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Y : Subgroup G} [(ker148 A Y).Normal]
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.HJRes2.img148_deltaZero_le_of {LB : Subgroup G → Subgroup G}
+    {T : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)}
+    (h : ∀ Q ∈ collectionIn (scriptQZero A LB) Y, img148 A Y Q ≤ T) :
+    img148 A Y (deltaZero A LB Y) ≤ T := by
+  set T' : Subgroup G := (T.comap (QuotientGroup.mk' (ker148 A Y))).map (Y ⊔ A).subtype
+    with hT'
+  have hle : deltaZero A LB Y ≤ T' := by
+    refine sSup_le fun Q hQ => ?_
+    intro g hg
+    have hgM : g ∈ Y ⊔ A := Subgroup.mem_sup_left (hQ.2 hg)
+    exact ⟨⟨g, hgM⟩, h Q hQ (mem_img148_iff.mpr ⟨g, hgM, hg, rfl⟩), rfl⟩
+  intro x hx
+  obtain ⟨g, hgM, hgD, rfl⟩ := mem_img148_iff.mp hx
+  obtain ⟨m, hm, hmg⟩ := hle hgD
+  have : m = ⟨g, hgM⟩ := Subtype.ext hmg
+  rw [← this]
+  exact hm
+
+end CFSG.RankThree.PartTwo.Sec14.Item148Res4
+
+namespace CFSG.RankThree.PartTwo.Sec14.Ronan148A
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open CFSG.GH74.GLS
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Y : Subgroup G} [(ker148 A Y).Normal]
+
+omit [Finite G] in
+public theorem alpha148_one_eq : alpha148 A Y 1 A.one_mem = 1 :=
+  (alpha148_eq_mk' A.one_mem).trans (mk'_ker148_eq_one_iff.mpr (Subgroup.one_mem _))
+
+end CFSG.RankThree.PartTwo.Sec14.Ronan148A

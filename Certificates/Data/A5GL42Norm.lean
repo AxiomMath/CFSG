@@ -66,10 +66,6 @@ attribute [local instance 2000] Finset.decidableDforallFinset Finset.decidableEx
 
 @[expose, irreducible] def T0O : Finset Mat4 := (codesT0O.map ofCode).toFinset
 
-theorem HN_eq : HN = (codesN.map ofCode).toFinset := by unfold HN; rfl
-
-theorem HO_eq : HO = (codesO.map ofCode).toFinset := by unfold HO; rfl
-
 theorem NHN_eq : NHN = (codesNHN.map ofCode).toFinset := by unfold NHN; rfl
 
 theorem NHO_eq : NHO = (codesNHO.map ofCode).toFinset := by unfold NHO; rfl

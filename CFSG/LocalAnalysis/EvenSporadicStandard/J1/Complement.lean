@@ -1,33 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Orbit
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.J1Std
 
 open Subgroup
-
-private theorem mem_zpowers_iff_of_mul_self_eq_one {U : Type*} [Group U] {c : U}
-    (hc : c * c = 1) {x : U} : x ∈ zpowers c ↔ x = 1 ∨ x = c := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, zpow_two, hc, one_zpow]
-    · right
-      rw [zpow_add_one, zpow_mul, zpow_two, hc, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
-private theorem pow_apply_of_intertwine {X Y : Type*} [Group X] [Group Y] (θ : X → Y)
-    (ψ : MulAut X) (φ : MulAut Y) (h : ∀ x, θ (ψ x) = φ (θ x)) (n : ℕ) (x : X) :
-    θ ((ψ ^ n) x) = (φ ^ n) (θ x) := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, ih, h]
 
 private theorem exists_restrict_aut {U : Type*} [Group U] (σ : MulAut U) (hσ : σ ^ 7 = 1)
     (W : Subgroup U) (hW : ∀ w ∈ W, σ w ∈ W) :
@@ -130,7 +111,7 @@ theorem exists_complement_of_elementary_abelian {U : Type*} [Group U] [Finite U]
       intro x hx
       have hxk : (x : U) ∈ zpowers c := by
         rw [← hker, MonoidHom.mem_ker, hδ, hx, mul_inv_cancel]
-      rcases (mem_zpowers_iff_of_mul_self_eq_one hc2).mp hxk with h | h
+      rcases (wsup_mem_zpowers_iff hc2).mp hxk with h | h
       · exact Subtype.ext h
       · exact absurd (h ▸ x.2) hcW
     have hτ1 : τ ≠ 1 := by
@@ -205,8 +186,8 @@ theorem exists_complement_quotient {R : Type*} [Group R] [Finite R] (N : Subgrou
     obtain ⟨r, rfl⟩ := QuotientGroup.mk_surjective u
     have h1 : σ (r : R ⧸ N) * (r : R ⧸ N)⁻¹ = ((τ r * r⁻¹ : R) : R ⧸ N) := by
       rw [hσmk, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [h1, mem_zpowers_iff_of_mul_self_eq_one hc'2] at hu
-    rw [mem_zpowers_iff_of_mul_self_eq_one hc'2]
+    rw [h1, wsup_mem_zpowers_iff hc'2] at hu
+    rw [wsup_mem_zpowers_iff hc'2]
     have hr := hfree r (by
       rcases hu with h | h
       · exact Or.inl ((QuotientGroup.eq_one_iff _).mp h)

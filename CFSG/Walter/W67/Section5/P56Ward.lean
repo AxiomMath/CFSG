@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.Section5.Prop56N
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -93,7 +94,7 @@ theorem _root_.CFSG.Walter.W67.Std.card_le_q_of_le_K (s : Std G) (hp : s.p = 3) 
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
   rw [hk] at hdvd ⊢
   rw [Hyp.q, hp]
-  have hev := Borel5.even_mul_sq_sub_one (Odd.pow (by decide : Odd 3) : Odd (3 ^ s.f))
+  have hev := even_mul_sq_sub_one (Odd.pow (by decide : Odd 3) : Odd (3 ^ s.f))
   have h1 : 3 ^ k ∣ 3 ^ s.f * ((3 ^ s.f) ^ 2 - 1) :=
     hdvd.trans (Nat.div_dvd_of_dvd (even_iff_two_dvd.mp hev))
   have hcop : Nat.Coprime (3 ^ k) ((3 ^ s.f) ^ 2 - 1) := by
@@ -113,13 +114,13 @@ theorem inf_H_eq_P₁ (hp : s.p = 3) {Q : Subgroup G} (hQ : IsPGroup 3 Q) (hP₁
   have hBH : f5.B ≤ s.H := f5.B_le.trans s.K_le_H
   have hQ₁3 : IsPGroup 3 (Q ⊓ s.H : Subgroup G) := hQ.to_le inf_le_left
   have hBQ₁ : f5.B ≤ Subgroup.normalizer ((Q ⊓ s.H : Subgroup G) : Set G) := fun b hb =>
-    Sec54.mem_normalizer_inf (hBQ hb) (Subgroup.le_normalizer (hBH hb))
+    mem_normalizer_inf_C (hBQ hb) (Subgroup.le_normalizer (hBH hb))
   obtain ⟨b₀, hb₀, hb₀1⟩ := (Subgroup.bot_or_exists_ne_one f5.B).resolve_left f5.B_ne_bot
   have hle : (Q ⊓ s.H : Subgroup G) ≤ s.K := by
     have := Sec56.le_of_coprime_trivial (Q := Q ⊓ s.H) (M := Q ⊓ s.H ⊓ s.K) (R₀ := f5.B) hQ₁3
       inf_le_left (f5.three_not_dvd_B hp) hBQ₁
-      (fun b hb => Sec54.mem_normalizer_inf (hBQ₁ hb) (Subgroup.le_normalizer (f5.B_le hb)))
-      (fun y hy => Sec54.mem_normalizer_inf (Subgroup.le_normalizer hy)
+      (fun b hb => mem_normalizer_inf_C (hBQ₁ hb) (Subgroup.le_normalizer (f5.B_le hb)))
+      (fun y hy => mem_normalizer_inf_C (Subgroup.le_normalizer hy)
         (hHK (Subgroup.mem_inf.mp hy).2))
       (fun b hb y hy => by
         refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩

@@ -78,28 +78,6 @@ theorem noFiveOver_of_powOver {W : Type} [Group W] [Finite W] {U : Subgroup W}
     (Nat.prime_five.dvd_of_dvd_pow h7)
   omega
 
-theorem pow_mem_of_mem_sup {G : Type*} [Group G] {T U : Subgroup G}
-    (hTU : T ≤ Subgroup.normalizer (U : Set G)) {m : ℕ} (hT : ∀ t ∈ T, t ^ m = 1) {x : G}
-    (hx : x ∈ T ⊔ U) : x ^ m ∈ U := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right T U hTU] at hx
-  obtain ⟨t, ht, u, hu, rfl⟩ := hx
-  have key : ∀ n : ℕ, ∃ u' ∈ U, (t * u) ^ n = t ^ n * u' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, U.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨u', hu', he⟩ := ih
-      refine ⟨t⁻¹ * u' * t * u, ?_, ?_⟩
-      · have h1 : t⁻¹ * u' * t⁻¹⁻¹ ∈ U :=
-          (Subgroup.mem_normalizer_iff.mp (hTU (T.inv_mem ht)) u').mp hu'
-        rw [inv_inv] at h1
-        exact U.mul_mem h1 hu
-      · rw [pow_succ, he]
-        group
-  obtain ⟨u', hu', he⟩ := key m
-  rw [he, hT t ht, one_mul]
-  exact hu'
-
 theorem fiveInner_of_hom {W Q : Type} [Group W] [Group Q] (Θ : MulAut W →* Q)
     (hker : ∀ α : MulAut W, Θ α = 1 → ∃ x : W, α = MulAut.conj x)
     (hQ : ∀ q : Q, q ^ 5 = 1 → q = 1) : FiveInner W := fun α hα =>
@@ -122,16 +100,6 @@ theorem eq_one_of_pow_five_eq_one {Q : Type*} [Group Q] (h : Nat.Coprime (Nat.ca
   orderOf_eq_one_iff.mp
     (Nat.eq_one_of_dvd_coprimes h (orderOf_dvd_natCard q) (orderOf_dvd_of_pow_eq_one hq))
 
-theorem center_eq_bot_of_isPerfect {W : Type*} [Group W] [IsSimpleGroup W] [Group.IsPerfect W] :
-    Subgroup.center W = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center W) with h | h
-  · exact h
-  · exfalso
-    have hc : IsMulCommutative W := ⟨⟨fun a b => by
-      have ha : a ∈ Subgroup.center W := h ▸ Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative W hc
-
 theorem fiveRigid_of_subsingleton {W : Type} [Group W] [Subsingleton W] : FiveRigid W := by
   refine ⟨Subgroup.eq_bot_of_subsingleton _, fun α _ => ⟨1, MulEquiv.ext fun _ =>
     Subsingleton.elim _ _⟩, fun S H _ _ hcard => ?_⟩
@@ -152,15 +120,5 @@ theorem fiveRigid_quotCenter_of_mulEquiv {X P : Type} [Group X] [Group P] [IsSim
       induction b using QuotientGroup.induction_on with | H b =>
       exact QuotientGroup.eq.mpr (by rw [h]; exact Subgroup.mem_top _)⟩
     exact fiveRigid_of_subsingleton
-
-theorem ringEquiv_pow_eq_one {F : Type} [Field F] {e : ℕ} (he : 1 ≤ e)
-    (hF : Nat.card F = 2 ^ e) (σ : F ≃+* F) : σ ^ e = 1 := by
-  obtain ⟨-, -, -, -, hcard, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two he hF
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; positivity)
-  have : Finite (F ≃+* F) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
-  have := pow_card_eq_one' (G := F ≃+* F) (x := σ)
-  rwa [hcard] at this
 
 end CFSG.Quasithin.H13.FiveNorm

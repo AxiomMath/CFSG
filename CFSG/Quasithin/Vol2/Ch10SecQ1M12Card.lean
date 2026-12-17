@@ -25,7 +25,7 @@ theorem psi23_mog23EquivM23
 theorem card_stabilizer_D23 :
     Nat.card (MulAction.stabilizer M23g D23) = 7920 := by
   rw [stabilizer_eq_closure]
-  exact card_closure_eq yM yM_rel1 yM_rel2 yM_ne_one
+  exact card_closure_eq yM CFSG.KD.LQT.M23D.yM_rel1 CFSG.KD.LQT.M23D.yM_rel2 CFSG.KD.LQT.M23D.yM_ne_one
 
 theorem smul_D23_of_mem_presSub
     (x : ↥mog23) (hx : (x : Equiv.Perm (Fin 24)) ∈ presSub) :

@@ -7,7 +7,6 @@ public import CFSG.Certificates.Kernel.Spor.RawSlSound
 meta import CFSG.Sporadic.Schreier.J4SOrbitsBase
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-import CFSG.Certificates.Kernel.SporSch.J4SBfsProved
 
 public section
 
@@ -112,10 +111,10 @@ theorem facts : (bfsOK xyGens 1 1771 orb1 = true) ∧ (bfsOK xyGens 14 276 orb14
   · unfold fixCheck
     simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq]
     refine ⟨fun g hg => ?_, fun g hg => ?_⟩
-    · rw [g1_bind.2 g hg, app_eq]
+    · rw [g1_bind.2 g hg, SporSch.C11.app_eq']
       exact Nat.eq_of_beq_eq_true (allN_spec fx1 g hg)
     · obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 (allN_spec fx2 g hg)
-      rw [g2_bind.2 g hg, app_eq, app_eq]
+      rw [g2_bind.2 g hg, SporSch.C11.app_eq', SporSch.C11.app_eq']
       exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2⟩
   · rw [orbB, hB.1]
     exact hB.2

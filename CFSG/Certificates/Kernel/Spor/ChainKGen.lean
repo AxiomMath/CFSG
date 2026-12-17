@@ -1,12 +1,15 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.ChainKProof
-import Mathlib.Data.Finset.Attr
+import Aesop.Frontend
+import Aesop.Frontend.Basic
+import Mathlib.Init
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Prelude
 
 public section
 
@@ -53,7 +56,7 @@ theorem trInvK_lt_nz {n m r : Nat} {PAR LAB : Nat → Nat} {INV : Nat → Nat �
   | 0, _, _, _, hp => hp
   | f + 1, k, p, hk, hp => by
     change nIf(Nat.beq k 0, p, trInvK PAR LAB INV f (PAR k) (INV (LAB k) p)) < n
-    rw [nIf_v]
+    rw [nIf_eq]
     split
     · exact hp
     · rename_i h
@@ -117,7 +120,7 @@ theorem memIn3_gen {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
     refine ⟨by simp; omega, fun j hj x hx => ?_⟩
     simp only [Nat.mul_eq] at hj
     unfold stepX
-    rw [nIf_v]
+    rw [nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -137,7 +140,7 @@ theorem memIn3_gen {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
     unfold allInvSteps
     rw [getElem!_pos _ i (by simp [hb]; exact hi), Array.getElem_ofFn]
     unfold levInvSteps invX
-    rw [hl, nIf_v]
+    rw [hl, nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -173,7 +176,7 @@ theorem memIn3_gen {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
   have hIlt : ∀ i < 3, ∀ j < Nat.mul 2 (LEN i), ∀ x < n, invX F FI (IDX i) (LEN i) j x < n :=
     fun i hi j hj x hx => (hinv i hi j hj x hx).2
   unfold sift3 at hsift
-  simp only [strictB_v, bAnd_iff] at hsift
+  simp only [KC.C690.gcSB, bAnd_iff] at hsift
   obtain ⟨s0, s1, s2⟩ := hsift
   have k0lt : POS 0 (G 0) < Mr 0 := Nat.blt_eq.mp s0
   generalize hy1 : trInvK (PAR 0) (LAB 0) (invX F FI (IDX 0) (LEN 0)) (Mr 0) (POS 0 (G 0)) (G 1) = y1

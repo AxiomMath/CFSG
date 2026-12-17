@@ -59,7 +59,7 @@ private theorem b15_W15ElevenDichDih_perm_four {K I : Subgroup G} (hIK : I ≤ K
     exact Subtype.ext (by simpa using Subgroup.mem_bot.mp hmem)
   · ext
     simpa [tK] using htt
-  · obtain ⟨g, hgI, hgC⟩ := IsConcreteLE.not_le_iff_exists.mp hmov
+  · obtain ⟨g, hgI, hgC⟩ := not_le_iff_exists_mem_notMem.mp hmov
     refine ⟨⟨g, hIK hgI⟩, Subgroup.mem_subgroupOf.2 hgI, ?_⟩
     intro heq
     apply hgC
@@ -103,7 +103,7 @@ theorem s4Branch15_of_not_le
     simpa [pow_two] using c.cex.hyp.elemAbelian₀.2 v hX.mem
   have hvN : v ∈ normalizer (iHull15 V₀ U H : Set G) :=
     c.tSub15_le_normalizer_iHull15 hvT
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have haT : a ∈ tSub15 M V₀ V U S := hAT haA
   let σ : MulAut N := ρ ⟨a, haT⟩
   let τ : MulAut N := ρ ⟨v, hvT⟩

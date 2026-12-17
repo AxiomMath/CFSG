@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E6ToralGraphInvolution
 public import CFSG.LieType.Chevalley.E6SignedGraphCollection
 public import CFSG.LieType.Chevalley.E6SignedGraphStabilizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -19,12 +20,6 @@ variable (K : Type) [Field K]
   rootSpan TwistTag.E6.tag K (inversionSet w) ⊓ fixedGroup K
 
 variable {K}
-
-theorem conjP_eq_twistHom (g : ModGL TwistTag.E6.tag K) :
-    diagramMap TwistTag.E6 K * g * (diagramMap TwistTag.E6 K)⁻¹ =
-      twistHom TwistTag.E6 K (RingHom.id K) g :=
-  congrArg (fun φ : ModGL TwistTag.E6.tag K →* ModGL TwistTag.E6.tag K => φ g)
-    (conj_diagramMap_eq_twistHom TwistTag.E6 K)
 
 theorem surjective_ringHom_id : Function.Surjective (RingHom.id K) := fun x => ⟨x, rfl⟩
 
@@ -114,7 +109,7 @@ theorem rootChar_inv_mul_eq_of_conj
   change (c : K) • rootDiag m (rootVec TwistTag.E6.tag K (w • α)) = _ at h1
   rw [hwα] at h1
   rw [rootDiag_rootVec m (isRoot_single _ j), smul_smul, smul_smul] at h1
-  have h2 := eq_of_smul_rootVec_eq_smul (isRoot_single _ j) h1
+  have h2 := RankThree.PartTwo.Census.Carrier.D4Even.eq_of_smul_rootVec (isRoot_single _ j) h1
   have hm : rootChar m (Pi.single j 1 : E6Vec) = m j := by
     simpa using rootChar_nsmul_single m j 1
   have hb : rootChar (signTuple K) (Pi.single j 1 : E6Vec) = signTuple K j := by
@@ -123,15 +118,6 @@ theorem rootChar_inv_mul_eq_of_conj
   apply Units.ext
   rw [mul_comm] at h2
   exact (mul_right_cancel₀ c.ne_zero h2).symm
-
-theorem neg_one_zpow_eq_one_iff (hK : ringChar K ≠ 2) (n : ℤ) :
-    (-1 : Kˣ) ^ n = 1 ↔ Even n := by
-  rcases Int.even_or_odd n with he | ho
-  · exact iff_of_true he.neg_one_zpow he
-  · refine iff_of_false ?_ (Int.not_even_iff_odd.2 ho)
-    rw [ho.neg_one_zpow]
-    intro h1
-    exact Ring.neg_one_ne_one_of_char_ne_two hK (by simpa using congrArg Units.val h1)
 
 theorem mem_weylGroup_of_mem_fixedGroup
     (hK : ringChar K ≠ 2) {g : ModGL TwistTag.E6.tag K}
@@ -195,7 +181,7 @@ theorem mem_weylGroup_of_mem_fixedGroup
         (Ring.neg_one_ne_one_of_char_ne_two hK)
     · exact ho
   have heven : Even ((w⁻¹ • (Pi.single ⟨3, by decide⟩ 1 : E6Vec)) ⟨1, by decide⟩) :=
-    (neg_one_zpow_eq_one_iff hK _).1 h4
+    (CFSG.neg_one_zpow_eq_one_iff hK _).1 h4
   obtain ⟨-, -, -, -, -, -, -, h8, -⟩ := E6_signed_graph_root_system_and_Weyl_stabilizer
   have hmem : w ∈ (weylGroup : Set (WeylGroup TwistTag.E6.tag)) := by
     rw [h8]

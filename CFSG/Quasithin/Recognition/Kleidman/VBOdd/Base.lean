@@ -27,9 +27,9 @@ theorem Prim.two_fixed (hP : Prim P T V z) : ∀ e ∈ P, e * e = 1 → e ∈ Su
   have hxk : (⟨e, heP⟩ : ↥P) ∉ kerAct P V := fun h => hne (hP.ker_le _ h)
   obtain ⟨ω, -, hu⟩ := hP.inv_one_fixed ⟨e, heP⟩ (Subtype.ext he2) hxk
   have h1 : (⟨e, heP⟩ : ↥P) • ConjSet.base P V = ConjSet.base P V :=
-    Subtype.ext (F7.conjSub_eq_of_mem_normalizer heV)
+    Subtype.ext (OddAux.conjSub_eq_of_mem_normalizer' heV)
   have h2 : (⟨e, heP⟩ : ↥P) • ConjSet.mk P V ⟨k, hk⟩ = ConjSet.mk P V ⟨k, hk⟩ :=
-    Subtype.ext (F7.conjSub_eq_of_mem_normalizer hek)
+    Subtype.ext (OddAux.conjSub_eq_of_mem_normalizer' hek)
   have h3 := (hu _ h1).trans (hu _ h2).symm
   exact hkV (congrArg Subtype.val h3).symm
 
@@ -89,7 +89,7 @@ theorem Prim.exists_comm_hom (hP : Prim P T V z) {y : ↥P} (R : Finset (ConjSet
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ↥P →* MulAut ↥W,
       ∀ (x : ↥P) (a : ↥W), ((ρ x a : ↥W) : G) = x * a * (x : G)⁻¹ :=
     ⟨(conjAct W).comp (Subgroup.inclusion hPN),
-      fun x a => OddAux.conjAct_coe W (Subgroup.inclusion hPN x) a⟩
+      fun x a => AutOn.coe_conjAct_apply W (Subgroup.inclusion hPN x) a⟩
   obtain ⟨tW, htW⟩ : ∃ tW : ConjSet P V → ↥W, ∀ a, ((tW a : ↥W) : G) = t a :=
     ⟨fun a => ⟨t a, ht.t_mem a⟩, fun a => rfl⟩
   obtain ⟨zW, hzW⟩ : ∃ zW : ↥W, (zW : G) = z := ⟨⟨z, ht.z_mem⟩, rfl⟩

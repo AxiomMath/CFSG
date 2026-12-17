@@ -93,7 +93,7 @@ theorem isLocallyBalancedAbs_adjointE6_three {ℓ f : ℕ} (hℓ : ℓ.Prime) (h
     · rw [← hK] at h3
       rw [e6Inndiag_eq_innerAut_of_not_dvd K h3] at hDd
       exact absurd hDd hDin
-  obtain ⟨x, hxD, hxo⟩ := IsConcreteLE.not_le_iff_exists.1 hDd
+  obtain ⟨x, hxD, hxo⟩ := not_le_iff_exists_mem_notMem.1 hDd
   have hx1 : x ≠ 1 := fun h => hxo (h ▸ one_mem _)
   have : Finite (ModGL Tag.E6 K) := finite_modGL
   have hinj := mulAut_conj_injective_of_center_eq_bot
@@ -122,7 +122,7 @@ theorem isLocallyBalancedAbs_twistedE6_three {ℓ f : ℕ} (hℓ : ℓ.Prime) (h
     · rw [twistedE6Inndiag_eq_inn_of_mod_three K hK σ hσ h1] at hDd
       exact absurd hDd hDin
     · exact hdiag (by omega) D hD hcard hDd hDin H hH hDH
-  obtain ⟨x, hxD, hxo⟩ := IsConcreteLE.not_le_iff_exists.1 hDd
+  obtain ⟨x, hxD, hxo⟩ := not_le_iff_exists_mem_notMem.1 hDd
   have hx1 : x ≠ 1 := fun h => hxo (h ▸ one_mem _)
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have hinj := mulAut_conj_injective_of_center_eq_bot

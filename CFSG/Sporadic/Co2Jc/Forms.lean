@@ -1,17 +1,15 @@
 module
 
 public import CFSG.Sporadic.Co2Jc.Linear
-public import Certificates.Certificate719040
+import Certificates.Kernel.Co2Jc.Forms
+public import CFSG.Sporadic.Co2Jc.Native.Forms
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Sporadic.Co2Jc
 
 open CFSG.Sporadic.Co2Smith Subgroup
-
-private theorem zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
 
 private theorem bit_testBit_xor (u w r : ℕ) :
     (if (u ^^^ w).testBit r then (1 : ZMod 2) else 0) =
@@ -20,14 +18,6 @@ private theorem bit_testBit_xor (u w r : ℕ) :
   rw [Nat.testBit_xor]
   cases hu : u.testBit r <;> cases hw : w.testBit r <;>
     simp [show (1 : ZMod 2) + 1 = 0 from by decide]
-
-private theorem list_sum_map_range (n : ℕ) (f : ℕ → ZMod 2) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
 
 private theorem bsum_foldr_list (n : ℕ) (c : ℕ → ℕ) (x : ℕ) (v : ℕ → ZMod 2) (l : List ℕ)
     (init : ℕ) :
@@ -230,15 +220,12 @@ private theorem bilinEqs_zero (β : ↥Jc → ↥Jc → ZMod 2)
     rw [Native.uBilin, Nat.one_shiftLeft, bsum_two_pow (by omega)]
     exact hv i j hi hj
   rw [Native.bilinEq, bsum_xor, hlin, hunit, hQ (qA k) (qA_mem hk3) (jcA (2 ^ i)) (jcA (2 ^ j))]
-  exact zmod2_add_self _
+  exact two_add_self _
 
 private theorem wedge_diag_bit {β : ↥Jc → ↥Jc → ↥Jc} (h3 : ∀ a, β a a = 1) (p r : ℕ) :
     (if (coord (β (jcA (2 ^ p)) (jcA (2 ^ p)))).testBit r then (1 : ZMod 2) else 0) = 0 := by
   rw [h3, coord_one]
   simp
-
-private theorem bool_cases (b : Bool) : b = true ∨ b = false := by
-  cases b <;> simp
 
 private theorem wedge_symm {β : ↥Jc → ↥Jc → ↥Jc}
     (h1 : ∀ a b c, β (a * b) c = β a c * β b c)
@@ -359,7 +346,7 @@ private theorem wed_eq_zero (β : ↥Jc → ↥Jc → ↥Jc)
     intro s hs
     have hs10 : s < 10 := List.mem_range.1 hs
     simp only [Function.comp_apply]
-    obtain hg | hg := bool_cases ((Co2Smith.Native.glNJT k (2 ^ s)).testBit r)
+    obtain hg | hg := Bool.eq_false_or_eq_true ((Co2Smith.Native.glNJT k (2 ^ s)).testBit r)
     · rw [hg]
       simp only [ite_true]
       change bsum 1000 (1 <<< (10 * (10 * i + j) + s)) v =
@@ -398,15 +385,15 @@ private theorem wed_eq_zero (β : ↥Jc → ↥Jc → ↥Jc)
     apply congrArg List.sum
     apply List.map_congr_left
     intro s hs
-    obtain hw | hw := bool_cases ((coord (β (jcA (2 ^ i)) (jcA (2 ^ j)))).testBit s)
-    · obtain hg | hg := bool_cases ((Co2Smith.Native.glNJT k (2 ^ s)).testBit r)
+    obtain hw | hw := Bool.eq_false_or_eq_true ((coord (β (jcA (2 ^ i)) (jcA (2 ^ j)))).testBit s)
+    · obtain hg | hg := Bool.eq_false_or_eq_true ((Co2Smith.Native.glNJT k (2 ^ s)).testBit r)
       · simp [hw, hg]
       · simp [hw, hg]
-    · obtain hg | hg := bool_cases ((Co2Smith.Native.glNJT k (2 ^ s)).testBit r)
+    · obtain hg | hg := Bool.eq_false_or_eq_true ((Co2Smith.Native.glNJT k (2 ^ s)).testBit r)
       · simp [hw, hg]
       · simp [hw, hg]
   rw [Native.wedEq, bsum_xor, hL', hunit, heq]
-  exact zmod2_add_self _
+  exact two_add_self _
 
 theorem noBilin_Qj (β : ↥Jc → ↥Jc → ZMod 2) (h1 : ∀ a b c, β (a * b) c = β a c + β b c)
     (h2 : ∀ a b c, β a (b * c) = β a b + β a c) (hQ : ∀ g ∈ Qj, ∀ a b, β (g a) (g b) = β a b) :
@@ -424,7 +411,7 @@ theorem noBilin_Qj (β : ↥Jc → ↥Jc → ZMod 2) (h1 : ∀ a b c, β (a * b)
     rw [hvB p q hp hq]
   have hparts : Native.bilinCheck = true ∧ Native.wedgeCheck = true := by
     rw [← Bool.and_eq_true]
-    simpa [Native.formsOK] using (Certificates.certificate719040 : Native.formsOK = true)
+    simpa [Native.formsOK] using (CertificateChecks.KernelCo2Jc.forms_check : Native.formsOK = true)
   have hzero : ∀ m ∈ Native.bilinEqs, bsum 100 m v = 0 :=
     bilinEqs_zero β h1 h2 hQ v hv
   have hunit : ∀ u < 100, v u = 0 := by
@@ -478,7 +465,7 @@ theorem noWedge_Qj (β : ↥Jc → ↥Jc → ↥Jc) (h1 : ∀ a b c, β (a * b) 
     rw [h1, h2, h3]
   have hparts : Native.bilinCheck = true ∧ Native.wedgeCheck = true := by
     rw [← Bool.and_eq_true]
-    simpa [Native.formsOK] using (Certificates.certificate719040 : Native.formsOK = true)
+    simpa [Native.formsOK] using (CertificateChecks.KernelCo2Jc.forms_check : Native.formsOK = true)
   have hzero : ∀ m ∈ Native.wedEqs, bsum 1000 m v = 0 := by
     intro m hm
     have hm' : m ∈ Native.wedEqsList := by
@@ -522,7 +509,7 @@ theorem noWedge_Qj (β : ↥Jc → ↥Jc → ↥Jc) (h1 : ∀ a b c, β (a * b) 
           have : 2 ^ 10 ≤ 2 ^ s := Nat.pow_le_pow_right (by norm_num) (by omega)
           omega
         simp [hlt]
-    obtain hh | hh := bool_cases ((coord (β a b)).testBit s)
+    obtain hh | hh := Bool.eq_false_or_eq_true ((coord (β a b)).testBit s)
     · rw [hh] at hind
       simp at hind
     · exact hh

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU6
 public import CFSG.Goldschmidt75.B1Comp
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Rank23
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.GLTheoremA.PartI.LevelLieU6
 
 public section
 
@@ -45,13 +47,6 @@ theorem twoNilpotent_outer_six : TwoNilpotent (Outer S6) :=
 
 theorem outTwoNilpConcl_six : CFSG.LieType.ChevTwo.OutTwoNilpConcl S6 :=
   CFSG.Quasithin.H13.OutTwoNilp.outTwoNilpotent_of_twoNilpotent_outer twoNilpotent_outer_six
-
-theorem center_six : Subgroup.center S6 = ⊥ := by
-  have := isSimple_S6
-  have : Group.IsPerfect M6 :=
-    CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (p := 2) (f := 1) (K := F4) hF4card
-      (n := 6) (by norm_num) (by decide)
-  exact CFSG.Goldschmidt75.center_eq_bot_of_simple
 
 theorem oddCoreFact_three_six : OddCoreFact 3 S6 := by
   refine ⟨outTwoNilpConcl_six, fun α hα => ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TCtx
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIA0Fuse
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -38,7 +39,7 @@ private theorem propB_mem_S0 (c : Eight2.CtxA0 X) {w : X} (hw : w * w = 1)
       (zpowers_le.mpr (centralizer_le_normalizer _ (mem_centralizer_iff.mpr hc)))
   have hQ := hSyl.eq_of_le_of_isPGroup (sup_le hSyl.1 (zpowers_le.mpr hwM)) hQ2 le_sup_left
   have hw' : w ∈ (c.s.h.S ⊓ normalizer (c.s.h.secB0 c.s.y : Set X)) ⊔ zpowers w :=
-    mem_sup_right (mem_zpowers w)
+    Subgroup.mem_sup_right (mem_zpowers w)
   rw [hQ] at hw'
   exact hw'
 
@@ -66,7 +67,7 @@ private theorem propB_exists_conj (c : Eight2.CtxA0 X) :
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C Q (R0.subtype hR0C)
   refine ⟨g, g.2, fun r hr => ?_⟩
   have h1 : g * (⟨r, hRC hr⟩ : C) * g⁻¹ ∈ ((g • Q : Sylow 2 C) : Subgroup C) := by
-    rw [P29.mem_smul_sylow_iff, show g⁻¹ * (g * ⟨r, hRC hr⟩ * g⁻¹) * g = ⟨r, hRC hr⟩ by group]
+    rw [mem_sylow_smul_iff, show g⁻¹ * (g * ⟨r, hRC hr⟩ * g⁻¹) * g = ⟨r, hRC hr⟩ by group]
     exact hQ (show (⟨r, hRC hr⟩ : C) ∈ R.subgroupOf C from mem_subgroupOf.mpr hr)
   rw [hg, Sylow.coe_subtype, hR0] at h1
   exact mem_subgroupOf.mp h1
@@ -97,8 +98,8 @@ theorem gs82PropBStatementK_holds :
       _ = g⁻¹ * (w * (g * r * g⁻¹)) * g := by rw [h1]
       _ = (g⁻¹ * w * g) * r := by group
   have hcS : ∀ u ∈ c.s.h.S ⊓ c.s.h.secG0 c.s.y, u * (g⁻¹ * w * g) = (g⁻¹ * w * g) * u :=
-    fun u hu => hcR u (mem_sup_left hu)
-  refine ⟨propB_mem_S0 c ?_ hcS, hcS, hcR _ (mem_sup_right (mem_zpowers _))⟩
+    fun u hu => hcR u (Subgroup.mem_sup_left hu)
+  refine ⟨propB_mem_S0 c ?_ hcS, hcS, hcR _ (Subgroup.mem_sup_right (mem_zpowers _))⟩
   calc g⁻¹ * w * g * (g⁻¹ * w * g) = g⁻¹ * (w * w) * g := by group
     _ = 1 := by rw [hw2]; group
 

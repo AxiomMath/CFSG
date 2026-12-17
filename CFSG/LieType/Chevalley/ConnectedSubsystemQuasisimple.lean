@@ -18,20 +18,16 @@ variable {τ : Tag} {K : Type} [Field K] {A : Set (Fin τ.rank)}
 section Lengths
 
 
-theorem height_reflect (j : Fin τ.rank) (v : Fin τ.rank → ℤ) :
-    height (reflect τ j v) = height v - ∑ k, τ.cartan j k * v k := by
-  simp [reflect, height, Finset.sum_sub_distrib, Pi.single_apply]
-
 theorem adjacent_lengths {i j : Fin τ.rank} (hij : i ≠ j) (hc : τ.cartan i j ≠ 0) :
     (coxeterSystem τ).length (simple τ i * simple τ j) =
         (coxeterSystem τ).length (simple τ j) + 1 ∧
       (coxeterSystem τ).length (simple τ j * (simple τ i * simple τ j)) =
         (coxeterSystem τ).length (simple τ i * simple τ j) + 1 := by
   have hA := isFiniteType_cartan τ
-  have hji : τ.cartan j i ≠ 0 := fun h => hc ((hA.apply_eq_zero_iff).2 h)
-  have hle1 : τ.cartan i j ≤ 0 := hA.apply_le_zero_of_ne hij
-  have hle2 : τ.cartan j i ≤ 0 := hA.apply_le_zero_of_ne hij.symm
-  have hjj : τ.cartan j j = 2 := hA.apply_self j
+  have hji : τ.cartan j i ≠ 0 := fun h => hc ((hA.isGeneralizedCartan.zero_comm _ _).2 h)
+  have hle1 : τ.cartan i j ≤ 0 := hA.isGeneralizedCartan.offDiag_nonpos _ _ hij
+  have hle2 : τ.cartan j i ≤ 0 := hA.isGeneralizedCartan.offDiag_nonpos _ _ hij.symm
+  have hjj : τ.cartan j j = 2 := hA.isGeneralizedCartan.diag j
   rw [length_simple_mul_eq_add_one_iff, length_simple_mul_eq_add_one_iff, mul_inv_rev,
     simple_inv, simple_inv, mul_smul, simple_smul, simple_smul, simple_smul]
   refine ⟨?_, ?_⟩

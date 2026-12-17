@@ -38,46 +38,6 @@ public theorem CFOn_mono
   intro l hlB
   exact hα.2 l (fun hlA => hlB (hAB hlA))
 
-public theorem proposition_2_7 {G : Type u} [Group G] [Finite G]
-    (A : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G)
-    (h : Hypothesis2 A L H) (hAL : ∀ a ∈ A, a ∈ L) :
-    proposition_2_7_statement A L H h hAL := by
-  have hstmt :
-      ∀ (α : Section1.ClassFunction L) (χ : Section1.ClassFunction G),
-        CFOn L A α →
-          Section1.IsClassFunction χ →
-            ∀ ψ : Section1.ClassFunction L,
-              Section1.IsClassFunction ψ →
-                (∀ ⦃a : G⦄, (ha : a ∈ A) →
-                  ψ ⟨a, hAL a ha⟩ = dadeAveragingFunction L H χ ⟨a, hAL a ha⟩) →
-                  Section1.scalarProduct G (dadeTransform H hAL α) χ =
-                    Section1.scalarProduct L α ψ ∧
-                  (constantOnDadeCosets A H χ →
-                    Section1.scalarProduct G (dadeTransform H hAL α) χ =
-                      Section1.scalarProduct L α (Section1.subgroupRestriction L χ)) := by
-    intro α χ hα hχclass ψ _hψclass hψ
-    constructor
-    · calc
-        Section1.scalarProduct G (dadeTransform H hAL α) χ =
-            Section1.scalarProduct L α (dadeAveragingFunction L H χ) := by
-          exact theorem_2_6_inner_product_core A L H h hAL α χ hα hχclass
-        _ = Section1.scalarProduct L α ψ := by
-          exact scalarProduct_right_congr_on_left_support
-            (A := {l : L | (l : G) ∈ A}) (φ := α)
-            (ψ := dadeAveragingFunction L H χ) (χ := ψ)
-            (by
-              intro l hlA
-              exact hα.2 l hlA)
-            (by
-              intro l hlA
-              have hsub : (⟨(l : G), hAL (l : G) hlA⟩ : L) = l := by
-                ext
-                rfl
-              simpa [hsub] using (hψ (a := (l : G)) hlA).symm)
-    · intro hχ
-      exact theorem_2_6_inner_product_restrict_core A L H h hAL α χ hα hχclass hχ
-  simpa [proposition_2_7_statement] using hstmt
-
 public theorem dadeTransform_eq_inducedCF_of_coset_constancy_on_support
     {G : Type u} [Group G] [Finite G]
     (A B : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G)
@@ -192,65 +152,5 @@ public theorem dadeTransform_eq_inducedCF_of_trivial_signalizer_on_support
       have hh01 : h0 = 1 := htriv ha hh0
       simp [hh01])
 
-
-public theorem proposition_2_11 {G : Type u} [Group G] [Finite G]
-    (A A1 : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G) :
-    proposition_2_11_statement A A1 L H := by
-  have hstmt :
-      A1 ⊆ A →
-        L ≤ setNormalizer A1 →
-          Hypothesis2 A L H →
-            Hypothesis2 A1 L H ∧
-              ∀ (hAL : ∀ a ∈ A, a ∈ L) (hA1L : ∀ a ∈ A1, a ∈ L),
-                ∀ α : Section1.ClassFunction L,
-                  CFOn L A1 α →
-                    dadeTransform H hAL α = dadeTransform H hA1L α := by
-    intro hsub hnorm h
-    let hA1 : Hypothesis2 A1 L H := proposition_2_11_hypothesis h hsub hnorm
-    refine ⟨hA1, ?_⟩
-    intro hAL hA1L α hα
-    have hαA : CFOn L A α := by
-      refine ⟨hα.1, ?_⟩
-      intro l hlA
-      exact hα.2 l (by
-        intro hlA1
-        exact hlA (hsub hlA1))
-    ext g
-    by_cases hgA1 : g ∈ dadeSupport A1 H
-    · rcases hgA1 with ⟨a, ha1, h₀, hh₀, hconj⟩
-      have ha : a ∈ A := hsub ha1
-      have hleft :
-          dadeTransform H hAL α g = α ⟨a, hAL a ha⟩ :=
-        ((definition_2_5 A L H h hAL α hαA).1)
-          (g := g) (a := a) (h' := h₀) ha hh₀ hconj
-      have hright :
-          dadeTransform H hA1L α g = α ⟨a, hA1L a ha1⟩ :=
-        ((definition_2_5 A1 L H hA1 hA1L α hα).1)
-          (g := g) (a := a) (h' := h₀) ha1 hh₀ hconj
-      have hsubeq : (⟨a, hAL a ha⟩ : L) = ⟨a, hA1L a ha1⟩ := by
-        ext
-        rfl
-      have hright' :
-          dadeTransform H hA1L α g = α ⟨a, hAL a ha⟩ := by
-        simpa [← hsubeq] using hright
-      exact hleft.trans hright'.symm
-    · have hright : dadeTransform H hA1L α g = 0 :=
-        (definition_2_5 A1 L H hA1 hA1L α hα).2 g hgA1
-      by_cases hgA : g ∈ dadeSupport A H
-      · rcases hgA with ⟨a, ha, h₀, hh₀, hconj⟩
-        have ha1not : a ∉ A1 := by
-          intro ha1
-          exact hgA1 ⟨a, ha1, h₀, hh₀, hconj⟩
-        have hleft :
-            dadeTransform H hAL α g = α ⟨a, hAL a ha⟩ :=
-          ((definition_2_5 A L H h hAL α hαA).1)
-            (g := g) (a := a) (h' := h₀) ha hh₀ hconj
-        have hzero : α ⟨a, hAL a ha⟩ = 0 :=
-          hα.2 ⟨a, hAL a ha⟩ ha1not
-        rw [hleft, hzero, hright]
-      · have hleft : dadeTransform H hAL α g = 0 :=
-          (definition_2_5 A L H h hAL α hαA).2 g hgA
-        rw [hleft, hright]
-  simpa [proposition_2_11_statement] using hstmt
 
 end CFSG.Section2

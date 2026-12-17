@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitF4Three
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourNonregular
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourActors
 public import CFSG.RankThree.Chevalley.SteinbergCAF4NonregularSp4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,7 +42,7 @@ theorem dvd_card_of_isComponentOf_phiFour {K : Type} [Field K] [Finite K] [CharP
     {x₁ : adjointGroup .F4 K} (hx₁p : orderOf x₁ = p) {X : Subgroup (adjointGroup .F4 K)}
     (hX : IsComponentOf X (Subgroup.centralizer {x₁})) : p ∣ Nat.card X := by
   classical
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow K
+  obtain ⟨f, hf, hK⟩ := spHomTriv_card K
   obtain ⟨F, hF⟩ := exists_frobenius_pow K
   set Ω := AlgebraicClosure K with hΩ
   obtain ⟨g, hg, hgn, x, hx, hxp, hx₁⟩ := exists_lang_coordinate K Ω F hF hp hp3 hpd hx₁p
@@ -78,8 +79,8 @@ theorem dvd_card_of_isComponentOf_phiFour {K : Type} [Field K] [Finite K] [CharP
       rw [hq] at hpd
       exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 hpd
     refine dvd_card_of_isComponentOf_of_map_eq hι (MulAut.conj _).injective hCx
-      (isQuasisimple_of_isSimpleGroup hsimp hperf hnc) ?_ hX
-    rw [card_eq_of_alternating (hRP ▸ F4Nonsplit.commutator_le_self P) e he, hp5]
+      (HardMathSupport.Timmesfeld.LocalTwo.isQuasisimple_of_simple_perfect hsimp hperf hnc) ?_ hX
+    rw [card_eq_of_alternating (hRP ▸ Subgroup.commutator_le_self P) e he, hp5]
     decide
   ·
     have hq4 : 4 ≤ Nat.card K := by
@@ -88,7 +89,7 @@ theorem dvd_card_of_isComponentOf_phiFour {K : Type} [Field K] [Finite K] [CharP
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
     obtain ⟨hRP, -, hsimp, hperf, hnc⟩ := h4 hq4
     refine dvd_card_of_isComponentOf_of_map_eq hι (MulAut.conj _).injective hCx
-      (isQuasisimple_of_isSimpleGroup hsimp hperf hnc) ?_ hX
+      (HardMathSupport.Timmesfeld.LocalTwo.isQuasisimple_of_simple_perfect hsimp hperf hnc) ?_ hX
     have hPeq : P = ((subsystemGroup .F4 K {1, 2}).map (baseChangeGL (algebraMap K Ω))).map
         (MulAut.conj (baseChangeGL (algebraMap K₄ Ω) a)).toMonoidHom := by
       ext z

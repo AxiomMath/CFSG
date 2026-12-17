@@ -37,10 +37,6 @@ structure RadicalData (ε : Eps) (L U Q P : Subgroup G) (a : G) (ψ : V6 → G) 
 
 @[expose] noncomputable def lin (ψ : V6 → G) (g : G) (v : V6) : V6 := coord ψ (g * ψ v * g⁻¹)
 
-theorem toMat_id6 : toMat 6 6 id6 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem genRows_of_le (ε : Eps) {i : ℕ} (hi : 6 ≤ i) : genRows ε i = id6 := by
   obtain ⟨k, rfl⟩ : ∃ k, i = k + 6 := ⟨i - 6, by omega⟩
   cases ε <;> rfl

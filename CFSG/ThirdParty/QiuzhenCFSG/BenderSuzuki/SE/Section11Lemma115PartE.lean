@@ -24,22 +24,6 @@ open scoped Pointwise
 
 universe u
 
-private theorem lemma115_subgroupOf_le_pPrimeCore_map
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {K H : Subgroup G} (hKH : K ≤ H)
-    [hKN : (K.subgroupOf H).Normal]
-    (hcop : Nat.Coprime p (Nat.card K)) :
-    K ≤ (pPrimeCore p ↥H).map H.subtype := by
-  have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv
-  have hcop' : Nat.Coprime p (Nat.card (K.subgroupOf H)) := by
-    rw [hcard]
-    exact hcop
-  have hsub : K.subgroupOf H ≤ pPrimeCore p ↥H :=
-    le_sSup ⟨hKN, hcop'⟩
-  simpa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hKH] using
-    (Subgroup.map_mono (f := H.subtype) hsub)
-
 /-- Source notation `B₁ = O_{f'}(B)`, embedded back into the ambient group. -/
 @[expose] public def lemma115BOne
     {X : Type u} [Group X] (B : Subgroup X) (f : ℕ) : Subgroup X :=
@@ -174,7 +158,7 @@ public theorem lemma115_BOne_ne_bot_of_cyclic_subgroup_not_isPGroup
     exact pPrimeCore_coprime_card
   have hKleCore : K ≤ lemma115BOne B f := by
     simpa [lemma115BOne] using
-      lemma115_subgroupOf_le_pPrimeCore_map hKleB hKcop
+      subgroupOf_le_pPrimeCore_map_local hKleB hKcop
   intro hBbot
   apply hKne
   apply eq_bot_iff.mpr

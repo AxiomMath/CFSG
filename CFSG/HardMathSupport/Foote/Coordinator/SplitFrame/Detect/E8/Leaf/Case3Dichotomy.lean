@@ -72,7 +72,7 @@ private theorem c3_nTheta_mem : nTheta K ∈ rootSpan Tag.E8 K {theta, -theta} :
       (IsRoot.basis (τ := Tag.E8) 7)
     rw [← pinnedX_single]
     have h' := h c
-    rw [wordProd_smul_foldr, omegaW_single] at h'
+    rw [Timmesfeld.CrossChar.wordProd_smul_E8, omegaW_single] at h'
     unfold nOmega
     rw [h']
     exact pinnedX_mem_rootSpan (by simp) _
@@ -83,28 +83,18 @@ private theorem c3_nTheta_mem : nTheta K ∈ rootSpan Tag.E8 K {theta, -theta} :
       (isRoot_neg_single Tag.E8 7)
     rw [← pinnedX_neg_single]
     have h' := h c
-    rw [wordProd_smul_foldr, show omegaW.foldr (reflect .E8) (-Pi.single 7 1) = -theta by
-      rw [← omegaW_single, ← wordProd_smul_foldr, ← wordProd_smul_foldr, smul_neg]] at h'
+    rw [Timmesfeld.CrossChar.wordProd_smul_E8, show omegaW.foldr (reflect .E8) (-Pi.single 7 1) = -theta by
+      rw [← omegaW_single, ← Timmesfeld.CrossChar.wordProd_smul_E8, ← Timmesfeld.CrossChar.wordProd_smul_E8, smul_neg]] at h'
     unfold nOmega
     rw [h']
     exact pinnedX_mem_rootSpan (by simp) _
   have e : nTheta K = (nOmega K * xUnit Tag.E8 K 7 1 * (nOmega K)⁻¹) *
       (nOmega K * yUnit Tag.E8 K 7 (-1) * (nOmega K)⁻¹) *
       (nOmega K * xUnit Tag.E8 K 7 1 * (nOmega K)⁻¹) := by
-    rw [nTheta, weylElt_one_eq]
+    rw [nTheta, Timmesfeld.CrossChar.weylElt_eq_xUnit_yUnit]
     group
   rw [e]
   exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-
-private theorem c3_commute_theta {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot Tag.E8 γ) (hd : γ 7 = 0)
-    (s t : K) : Commute (pinnedX Tag.E8 K theta s) (pinnedX Tag.E8 K γ t) := by
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg γ (mem_rootFinset.2 hγ) (Or.inl hd)
-  refine Heis.commute_pinnedX_of_commPairs_nil Tag.E8 K (mem_rootFinset.1 theta_mem) hγ hne hne'
-    ?_ s t
-  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
-  rw [mem_commPairs] at hp
-  exact commCandidates_theta_data γ (mem_rootFinset.2 hγ) (Or.inl hd) p hp.1
-    (mem_rootFinset.2 hp.2)
 
 private theorem c3_commute_neg_theta {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot Tag.E8 γ)
     (hd : γ 7 = 0) (s t : K) :
@@ -236,11 +226,11 @@ theorem case3_dichotomy (K : Type) [Field K] {l : ModGL Tag.E8 K} (hl : l ∈ L�
   intro g hg
   have e1 : conjSub (m * t) (rootSubgroup Tag.E8 K β) = conjSub m (rootSubgroup Tag.E8 K β) := by
     rw [conjSub_mul, conjSub_eq_of_mem_normalizer
-      (CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup (K := K) hβ ht)]
+      (QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (K := K) hβ ht)]
   have e2 : conjSub (m * t) (rootSubgroup Tag.E8 K (theta + β)) =
       conjSub m (rootSubgroup Tag.E8 K (theta + β)) := by
     rw [conjSub_mul, conjSub_eq_of_mem_normalizer
-      (CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup (K := K) hδroot ht)]
+      (QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (K := K) hδroot ht)]
   rw [e1, mem_conjSub_iff] at hg
   obtain ⟨u, hu⟩ := mem_rootSubgroup.1 hg
   have hg' : g = m * pinnedX Tag.E8 K β u * m⁻¹ := by
@@ -264,7 +254,7 @@ theorem case3_dichotomy (K : Type) [Field K] {l : ModGL Tag.E8 K} (hl : l ∈ L�
   have hQ : s * g * s⁻¹ ∈ Qθ Tag.E8 K := by
     have hqm := mem_conjSub_iff.1 hqmem
     obtain ⟨c, hc⟩ := mem_rootSubgroup.1 hqm
-    have hcQ := pinnedX_mem_Qθ_of_mem_Deg1 (K := K) hδ c
+    have hcQ := TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (F := K) hδ c
     have hN := (Subgroup.mem_normalizer_iff.1
       (parabolicSubgroup_le_normalizer_parabolicRadical (Jθ Tag.E8) hlP) _).1 hcQ
     rw [hc] at hN

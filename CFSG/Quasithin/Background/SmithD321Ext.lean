@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.SmithD321Three
 public import CFSG.Quasithin.Background.F918D4
 public import CFSG.Quasithin.Background.F918D2
 public import CFSG.Quasithin.Background.SmithD310UCaseI
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -53,11 +56,6 @@ theorem card_modEq_card_inf_fixed [Finite Q] {p n : ℕ} [Fact p.Prime] {y : Γ}
       exact (mem_fixed_zpowers_iff (b := y)).1 s.2.2
   rw [← h2]
   exact h1
-
-theorem two_pow_mod_five (n : ℕ) : 2 ^ n % 5 = 2 ^ (n % 4) % 5 := by
-  conv_lhs => rw [← Nat.div_add_mod n 4, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem eq_of_two_pow_modEq_five {m c j : ℕ} (hm : Odd m) (hjc : j ≤ c) (hc : c ≤ 4)
     (h : 2 ^ (c * m) ≡ 2 ^ (j * m) [MOD 5]) : j = c ∨ (j = 0 ∧ c = 4) := by
@@ -207,28 +205,7 @@ end SecCount
 
 section Split
 
-theorem quot_sq_of {W : Type} [CommGroup W] (hW : ∀ w : W, w ^ 2 = 1) (N : Subgroup W) :
-    ∀ q : W ⧸ N, q ^ 2 = 1 := by
-  intro q
-  induction q using QuotientGroup.induction_on with
-  | H v => rw [← QuotientGroup.mk_pow, hW v, QuotientGroup.mk_one]
-
 variable {W : Type} [CommGroup W] [Finite W] {M Mp L : Subgroup (MulAut W)}
-
-omit [Finite W] in
-theorem smul_mem_commV_of_comm {L : Subgroup (MulAut W)} {y : MulAut W}
-    (hyL : ∀ l ∈ L, y * l = l * y) : ∀ u ∈ commV L, y u ∈ commV L := by
-  refine B15P4.map_commV_mem (Subgroup.mem_normalizer_iff.2 fun x => ?_)
-  constructor
-  · intro hx
-    rw [hyL x hx, mul_assoc, mul_inv_cancel, mul_one]
-    exact hx
-  · intro hx
-    have h1 : x = y⁻¹ * (y * x * y⁻¹) * y := by group
-    have h2 : y⁻¹ * (y * x * y⁻¹) * y = y * x * y⁻¹ := by
-      rw [mul_assoc, ← hyL _ hx, ← mul_assoc, inv_mul_cancel, one_mul]
-    rw [h1, h2]
-    exact hx
 
 theorem inf_fixV_eq_bot_of_split (hW : ∀ w : W, w ^ 2 = 1)
     (hMp : M ≤ Subgroup.normalizer (Mp : Set (MulAut W))) (hLMp : L ≤ Mp)
@@ -255,7 +232,7 @@ theorem inf_fixV_eq_bot_of_split (hW : ∀ w : W, w ^ 2 = 1)
     have h1 : (g⁻¹ * x * g) w = w := mem_fixV.1 hw _ hx'
     calc x (g w) = g ((g⁻¹ * x * g) w) := by simp only [MulAut.mul_apply, MulAut.apply_inv_self]
       _ = g w := by rw [h1]
-  have hyU : ∀ u ∈ U, y u ∈ U := smul_mem_commV_of_comm hyL
+  have hyU : ∀ u ∈ U, y u ∈ U := SmithB57.commV_inv_of_comm hyL
   let Pc := {P' : Subgroup W // P' ≤ U ∧ XMod.IsIrr ↥L P' ∧ P' ⊓ fixV Mp = ⊥}
   set X : Subgroup W := ⨆ P' : Pc, (P' : Subgroup W) with hX
   have hXU : X ≤ U := iSup_le fun P' => P'.2.1
@@ -448,7 +425,7 @@ theorem card_le_four_of_equiv {X : Subgroup (MulAut W)} {K : Type} [Field K] [Fi
     (hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hE2 : ∀ x ∈ E, x ^ 2 = 1) :
     Nat.card ↥E ≤ 4 := by
   have h2 : (2 : K) = 0 := by
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact CharTwo.two_eq_zero
   let f : ↥E → Matrix (Fin 3) (Fin 3) K := fun x =>
     (((e.symm (x : ↥X) : ↥(StatedSL 3 K)) : Matrix.GeneralLinearGroup (Fin 3) K) :
@@ -1076,11 +1053,6 @@ end Final2
 section Final3
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp : Subgroup (MulAut W)}
-
-omit [Finite W] in
-theorem commV_conjAutSub (t : MulAut W) (X : Subgroup (MulAut W)) :
-    commV (conjAutSub t X) = (commV X).map t.toMonoidHom :=
-  CFSG.Quasithin.commV_map_conj_eq X t
 
 theorem commV_inf_fixV_eq_bot (hW : ∀ w : W, w ^ 2 = 1)
     {hMp : M ≤ Subgroup.normalizer (Mp : Set (MulAut W))} {L L' : Subgroup (MulAut W)}

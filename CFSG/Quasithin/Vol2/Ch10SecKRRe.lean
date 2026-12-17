@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKRRd
 public import CFSG.Quasithin.Vol2.Ch10SecKRefA312
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOddRankOneGlue
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -33,10 +35,6 @@ theorem rankWit_of {X : Type} [Group X] [Finite X] {B L : Subgroup X} {r : ℕ} 
     (hr2 : r ≠ 2) (hB : r ∣ Nat.card B) (hL : 2 ≤ CFSG.Open.pRank r L) : RankWit B L :=
   ⟨r, hr, hr2, dvd_card_modO2 hr hr2 hB, hL⟩
 
-theorem card_sl3_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 3 K) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two hK
-
 theorem not_dvd_168 {n : ℕ} (hn : 2 ≤ n) : ¬ 2 ^ n * ((2 ^ n) ^ 2 - 1) ∣ 168 := by
   intro h
   have hle := Nat.le_of_dvd (by norm_num) h
@@ -51,11 +49,6 @@ theorem not_dvd_168 {n : ℕ} (hn : 2 ≤ n) : ¬ 2 ^ n * ((2 ^ n) ^ 2 - 1) ∣ 
       Nat.mul_le_mul h16 (Nat.sub_le_sub_right h2 1)
     omega
   interval_cases n <;> norm_num at h
-
-theorem three_dvd_four_pow_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 n
-  rw [one_pow, show (4 : ℕ) - 1 = 3 by rfl] at h
-  rwa [← pow_mul, mul_comm, pow_mul, show (2 : ℕ) ^ 2 = 4 by rfl]
 
 section C2
 
@@ -83,7 +76,7 @@ theorem rankWit_C2 (hLF : A312LeviField) {X : Type} [Group X] [Finite X] {B L : 
     exact Dvd.dvd.mul_left (hr.trans (h1.trans h2)) _
   have h3 : 3 ∣ Nat.card (ModO2 B) := by
     rw [hN]
-    exact Dvd.dvd.mul_left (three_dvd_four_pow_sub_one n) _
+    exact Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _
   have hBL : B ≤ L := hBP ▸ (perfectCore_le P).trans hP.1.1
   have hNL : Nat.card (ModO2 B) ∣ Nat.card L :=
     (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_dvd_of_le hBL)
@@ -96,26 +89,26 @@ theorem rankWit_C2 (hLF : A312LeviField) {X : Type} [Group X] [Finite X] {B L : 
       rw [card_of_isPSL_three_two hm, hN] at hNL
       exact not_dvd_168 hn2 hNL
   · by_cases hf2 : 2 ≤ f
-    · obtain ⟨r, hr, hr2, hrd⟩ := CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hf2
+    · obtain ⟨r, hr, hr2, hrd⟩ := CFSG.exists_odd_prime_dvd_two_pow_sub_one hf2
       obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
       exact ⟨r, hr, hr2, hdvd r hrd, two_le_open_pRank_of_mulEquiv hr e
         (two_le_pRank_sl3_torus hr (by rw [hK]; exact hrd))⟩
     · exfalso
       obtain rfl : f = 1 := by omega
       obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
-      rw [Nat.card_congr e.toEquiv, card_sl3_of_card_two (by rw [hK]; rfl), hN] at hNL
+      rw [Nat.card_congr e.toEquiv, H13.A6.A6B51.card_statedSL_three_of_two (by rw [hK]; rfl), hN] at hNL
       exact not_dvd_168 hn2 hNL
   · obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := hm
     refine ⟨3, Nat.prime_three, by norm_num, h3,
       two_le_open_pRank_of_mulEquiv Nat.prime_three e ?_⟩
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_three_psp le_rfl
-  · obtain ⟨r, hr, hr2, hrd⟩ := CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hf2
+  · obtain ⟨r, hr, hr2, hrd⟩ := CFSG.exists_odd_prime_dvd_two_pow_sub_one hf2
     exact ⟨r, hr, hr2, hdvd r hrd, two_le_open_pRank_of_mulEquiv hr (MulEquiv.refl _)
       (two_le_pRank_G2_of_dvd hr hrd hm.2)⟩
   · by_cases hf2 : 2 ≤ f
     · obtain ⟨r, hr, hr2, hrd⟩ :=
-        CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hf2
+        CFSG.exists_odd_prime_dvd_two_pow_sub_one hf2
       exact ⟨r, hr, hr2, hdvd r hrd, two_le_open_pRank_of_mulEquiv hr (MulEquiv.refl _)
         (two_le_pRank_3D4_of_dvd hf1 hr hrd hm.2)⟩
     · obtain rfl : f = 1 := by omega
@@ -123,7 +116,7 @@ theorem rankWit_C2 (hLF : A312LeviField) {X : Type} [Group X] [Finite X] {B L : 
         two_le_open_pRank_of_mulEquiv Nat.prime_three (MulEquiv.refl _)
           (CFSG.QuasithinUnique.Setup.Family.trialityTwoHasRankTwo ↥L hm)⟩
   · obtain ⟨r, hr, hr2, hrd⟩ :=
-      CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one (by omega : 2 ≤ f)
+      CFSG.exists_odd_prime_dvd_two_pow_sub_one (by omega : 2 ≤ f)
     exact ⟨r, hr, hr2, hdvd r hrd, two_le_open_pRank_of_mulEquiv hr (MulEquiv.refl _)
       (two_le_pRank_2F4_of_dvd hm hr hrd)⟩
 
@@ -137,7 +130,7 @@ theorem rankWit_C3 {X : Type} [Group X] [Finite X] {B L : Subgroup X} (h : A312C
   obtain ⟨f, hSz, hL, -⟩ := h
   obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨e⟩⟩ := hSz
   obtain ⟨r, hr, hr2, hrd⟩ :=
-    CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one (by omega : 2 ≤ f)
+    CFSG.exists_odd_prime_dvd_two_pow_sub_one (by omega : 2 ≤ f)
   refine ⟨r, hr, hr2, ?_, two_le_open_pRank_of_mulEquiv hr (MulEquiv.refl _)
     (two_le_pRank_2F4_of_dvd hL hr hrd)⟩
   rw [hf] at hK hrd

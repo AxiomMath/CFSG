@@ -6,11 +6,7 @@ import Certificates.Kernel.TwoAC.Comm
 import Certificates.Kernel.BabyMonster.Seeds
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBReduce
 import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.SymplecticPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
 import CFSG.ClassicalInvolution.Q3.ModelCenter
 import CFSG.ClassicalInvolution.RouteD.LocalLift
@@ -22,7 +18,6 @@ import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma39Bar
 import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -38,9 +33,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
 import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 import CFSG.Sporadic.Schreier.TitsOther
-import CFSG.Walter.J1Recog
 import CFSG.Walter.Ree.Thompson2.BaseFin
-import CFSG.Walter.ReeOrder.WardLocal
 import CFSG.Walter.W67.Section8.Prop83
 import Certificates.Certificate7000
 import Certificates.Certificate7001
@@ -54,6 +47,12 @@ import Certificates.Certificate7008
 import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
+import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -64,8 +63,8 @@ open CFSG.Blueprint CFSG.KC.BM.TwoAC Subgroup
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 
 theorem rank_add_le' (M N : MatB) : (M + N).rank ≤ M.rank + N.rank := by
-  unfold Matrix.rank
-  rw [Matrix.mulVecLin_add]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+    ← Matrix.finrank_range_mulVecLin, Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 

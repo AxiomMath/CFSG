@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148TLocDefs
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 
 public section
 
@@ -64,15 +66,12 @@ theorem core_invariant {E : Subgroup (MulAut X)} [Finite X] (hEc : ∀ a ∈ E, 
   have h1 : ε y ∈ (pPrimeCoreOf 3 (K ⊓ Sec4.autFix b)).map ε.toMonoidHom := ⟨y, hy, rfl⟩
   rwa [← pPrimeCoreOf_map_mulAut, hmap] at h1
 
-theorem finite_mulAut [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun σ : MulAut X => (σ : X → X)) fun _a _b h => MulEquiv.ext (congrFun h)
-
 theorem mem_fixE_of_autFix [Finite X] {E : Subgroup (MulAut X)} (hE9 : Nat.card E = 9)
     (hE3 : ∀ ε ∈ E, ε ^ 3 = 1) {ε₀ ε₁ : MulAut X} (h₀ : ε₀ ∈ E) (h₀1 : ε₀ ≠ 1) (h₁ : ε₁ ∈ E)
     (h₁0 : ε₁ ∉ Subgroup.zpowers ε₀) {x : X} (hx₀ : ε₀ x = x) (hx₁ : ε₁ x = x) :
     x ∈ fixE E := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut X) := finite_mulAut
+  have : Finite (MulAut X) := ggIE_finite_mulAut
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
       (by rw [hE9]; norm_num)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -156,13 +155,6 @@ theorem autFix_eq_of_mem_zpowers {ε₀ ε₁ : MulAut X} (h3 : ε₀ ^ 3 = 1) (
   · intro hx
     exact hfix ε₀ k x hx
 
-theorem isSolvable_inSubgroup_theta [Finite X] (H : Subgroup X) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) H) := by
-  have h := (solvable_prime_complement_core_characterization (H := ↥H) Nat.prime_three).1
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (Subgroup.equivMapOfInjective (aschbacherSolvableCore 3 ↥H) H.subtype
-      H.subtype_injective).symm.toMonoidHom) (MulEquiv.injective _)
-
 theorem eq_bot_of_loc [Finite X] {E : Subgroup (MulAut X)} (hE9 : Nat.card E = 9)
     (hE3 : ∀ ε ∈ E, ε ^ 3 = 1) (hloc : LocE X E) (hfix : IsPGroup 3 (fixE E))
     {K : Subgroup X} (hKE : ∀ ε ∈ E, ∀ k ∈ K, ε k ∈ K) (hKp : Group.IsPerfect K) (hK1 : K ≠ ⊥)
@@ -170,7 +162,7 @@ theorem eq_bot_of_loc [Finite X] {E : Subgroup (MulAut X)} (hE9 : Nat.card E = 9
     {N : Subgroup X} (hN3 : ¬ 3 ∣ Nat.card N) (hNE : ∀ ε ∈ E, ∀ n ∈ N, ε n ∈ N)
     (hNK : K ≤ Subgroup.normalizer (N : Set X)) : N = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut X) := finite_mulAut
+  have : Finite (MulAut X) := ggIE_finite_mulAut
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
       (by rw [hE9]; norm_num)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -228,7 +220,7 @@ theorem eq_bot_of_loc [Finite X] {E : Subgroup (MulAut X)} (hE9 : Nat.card E = 9
       exact mem_fixE_of_autFix hE9 hE3 hε₀ hε₀1 hε₁ hε₁0 hx₀ hx₁
   have hKT : K ≤ inSubgroup (aschbacherSolvableCore 3) (Sec4.autFix ε₀) :=
     hgen.trans (iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => hcore b hb hb1)
-  have := isSolvable_inSubgroup_theta (Sec4.autFix ε₀)
+  have := Sec11.isSolvable_inSubgroup_theta (Sec4.autFix ε₀)
   have hsol : Group.IsSolvable K :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKT)
       (Subgroup.inclusion_injective hKT)
@@ -295,7 +287,7 @@ theorem faithful_of_loc [Finite X] {E : Subgroup (MulAut X)} (hE9 : Nat.card E =
     (hgen : K ≤ ⨆ (ε : MulAut X) (_ : ε ∈ E) (_ : ε ≠ 1), pPrimeCoreOf 3 (K ⊓ Sec4.autFix ε))
     {ε₀ : MulAut X} (hε₀ : ε₀ ∈ E) (hε₀1 : ε₀ ≠ 1) : ¬ K ≤ Sec4.autFix ε₀ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut X) := finite_mulAut
+  have : Finite (MulAut X) := ggIE_finite_mulAut
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
       (by rw [hE9]; norm_num)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)

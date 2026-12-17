@@ -11,17 +11,6 @@ open scoped Pointwise commutatorElement
 
 variable {W : Type*} [CommGroup W] [Finite W] (S : SixData151b W 5)
 
-theorem iff_of_forall_mem' {H : Subgroup W} {g : MulAut W} (h : ∀ w ∈ H, g w ∈ H) :
-    ∀ w : W, w ∈ H ↔ g w ∈ H := by
-  intro w
-  refine ⟨h w, fun hw => ?_⟩
-  have hinj : Function.Injective (fun x : H => (⟨g x, h x x.2⟩ : H)) := fun a b hab =>
-    Subtype.ext (g.injective (congrArg Subtype.val hab))
-  obtain ⟨x, hx⟩ := Finite.injective_iff_surjective.mp hinj ⟨g w, hw⟩
-  have hx' : g x = g w := congrArg Subtype.val hx
-  rw [← g.injective hx']
-  exact x.2
-
 omit [Finite W] in
 theorem vEMod_inf_W₁ (x₁ x₂ : MulAut W) :
     S.vEMod x₁ x₂ ⊓ S.W₁ = S.W₁ ⊓ fixV (Subgroup.zpowers x₁) := by
@@ -58,12 +47,12 @@ theorem fixV_closure_pair {x₁ x₂ : MulAut W} (hx₁ : x₁ ∈ S.A₁) (hx�
         have := h2
         rwa [map_mul, S.fix_W₁_of_mem_A₂ hx₂ hu₁] at this
       exact mul_left_cancel h
-    exact Subgroup.mul_mem_sup ⟨hu₁, mem_fixV_zpowers_iff.mpr e1⟩
-      ⟨hu₂, mem_fixV_zpowers_iff.mpr e2⟩
+    exact Subgroup.mul_mem_sup ⟨hu₁, mem_fixV_zpowers_iff_apply.mpr e1⟩
+      ⟨hu₂, mem_fixV_zpowers_iff_apply.mpr e2⟩
   · intro w hw
     obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := Subgroup.mem_sup.mp hw
-    have e1 : x₁ l₁ = l₁ := mem_fixV_zpowers_iff.mp hl₁.2
-    have e2 : x₂ l₂ = l₂ := mem_fixV_zpowers_iff.mp hl₂.2
+    have e1 : x₁ l₁ = l₁ := mem_fixV_zpowers_iff_apply.mp hl₁.2
+    have e2 : x₂ l₂ = l₂ := mem_fixV_zpowers_iff_apply.mp hl₂.2
     have hfix : ∀ y ∈ Subgroup.closure {x₁, x₂}, y (l₁ * l₂) = l₁ * l₂ := by
       intro y hy
       refine Subgroup.closure_induction (p := fun y _ => y (l₁ * l₂) = l₁ * l₂) ?_ ?_ ?_ ?_ hy
@@ -86,8 +75,8 @@ theorem maps_vEMod_of_comm {x₁ x₂ ε : MulAut W} (hε₁ : ∀ w ∈ S.W₁,
   intro w hw
   obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := Subgroup.mem_sup.mp hw
   have h2 : ε l₂ ∈ S.W₂ ⊓ fixV (Subgroup.zpowers x₂) := by
-    refine ⟨hεW₂ l₂ hl₂.1, mem_fixV_zpowers_iff.mpr ?_⟩
-    have e2 : x₂ l₂ = l₂ := mem_fixV_zpowers_iff.mp hl₂.2
+    refine ⟨hεW₂ l₂ hl₂.1, mem_fixV_zpowers_iff_apply.mpr ?_⟩
+    have e2 : x₂ l₂ = l₂ := mem_fixV_zpowers_iff_apply.mp hl₂.2
     calc x₂ (ε l₂) = (x₂ * ε) l₂ := rfl
       _ = (ε * x₂) l₂ := by rw [hc]
       _ = ε l₂ := by show ε (x₂ l₂) = ε l₂; rw [e2]
@@ -101,8 +90,8 @@ theorem maps_vEMod_of_comm₁ {x₁ x₂ ε : MulAut W} (hε₂ : ∀ w ∈ S.W�
   intro w hw
   obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := Subgroup.mem_sup.mp hw
   have h1 : ε l₁ ∈ S.W₁ ⊓ fixV (Subgroup.zpowers x₁) := by
-    refine ⟨hεW₁ l₁ hl₁.1, mem_fixV_zpowers_iff.mpr ?_⟩
-    have e1 : x₁ l₁ = l₁ := mem_fixV_zpowers_iff.mp hl₁.2
+    refine ⟨hεW₁ l₁ hl₁.1, mem_fixV_zpowers_iff_apply.mpr ?_⟩
+    have e1 : x₁ l₁ = l₁ := mem_fixV_zpowers_iff_apply.mp hl₁.2
     calc x₁ (ε l₁) = (x₁ * ε) l₁ := rfl
       _ = (ε * x₁) l₁ := by rw [hc]
       _ = ε l₁ := by show ε (x₁ l₁) = ε l₁; rw [e1]

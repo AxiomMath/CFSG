@@ -33,7 +33,7 @@ theorem sec8t84_gen_proved (hM : Asc82Tab6M) (h36 : Asc82Lemma36) : Asc82Sec8Gen
       have hnconj : n ∈ CFSG.conjugate L h := by
         rw [hnorm h hh]
         exact hn
-      exact mem_conjugate_iff'.mp hnconj)
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hnconj)
   obtain ⟨V, _, _, _, Q, hQ, e, hdim, hsgn⟩ := ff6m_exists_model hLM
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) := ff6m_odd_center hLM
   have hφ : OddCentralCover (ff6mPhi e) := ff6m_phi_cover e hodd

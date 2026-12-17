@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K517SixSUKill
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -169,7 +170,7 @@ theorem KCoverSU6_holds :
       exact heven2.add_one.not_two_dvd_nat hqf
     have hq3 : q ≠ 3 := by
       rintro rfl
-      have hmod := CFSG.two_pow_mod_three_of_even heven
+      have hmod := two_pow_mod_three_even heven
       have hmod2 : (2 ^ Q.exponent + 1) % 3 = 2 := by
         simp [Nat.add_mod, hmod]
       have h0 : (2 ^ Q.exponent + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.1 hqf

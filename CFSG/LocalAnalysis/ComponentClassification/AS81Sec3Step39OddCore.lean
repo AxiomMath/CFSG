@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step39Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -96,11 +98,11 @@ theorem range_le_omega_of_odd
     rw [H.q0.dData.suz.B_center]
     exact mem_zpowers x
   have hxB : x ∈ sec3B A₁ x := (mem_inf.mp hxZ).1
-  have hR₃C : R₃ ≤ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) := AS76b.oddCoreIn_le _
+  have hR₃C : R₃ ≤ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) := Asc76X.oddCoreIn_le _
   have hR₃x : ∀ s ∈ R₃, s * x = x * s := fun s hs =>
     (mem_centralizer_iff.mp (hOB hs) x hxB).symm
   have hNR : ∀ n ∈ H.xsub.N, n ∈ normalizer (R₃ : Set G) := fun n hn =>
-    AS76b.normalizer_le_normalizer_oddCoreIn _ (mem_normalizer_centralizer hn)
+    AS76b.normalizer_le_normalizer_oddCoreIn _ (mem_normalizer_centralizer_of_mem_normalizer hn)
   have hQ₁2 : IsPGroup 2 ↥(Q₀ ⊔ Q) := IsPGroup.of_card (n := 9) H.card
   have hR₃Q₁ : R₃ ⊓ (Q₀ ⊔ Q) = ⊥ := AS76b.oddCoreIn_inf_eq_bot hQ₁2
   have hR₃N : R₃ ≤ H.xsub.N := hR₃C.trans (centralizer_le_normalizer _)
@@ -115,7 +117,7 @@ theorem range_le_omega_of_odd
     have h2 := H.le_sup_oddCoreIn_of_le_centralizer (le_refl _) hcn'
     rw [show x⁻¹ * ((g₀ : G) * x * (g₀ : G)⁻¹) =
       c * (c⁻¹ * (x⁻¹ * ((g₀ : G) * x * (g₀ : G)⁻¹))) by group]
-    exact mul_mem (mem_sup_left hcQ) h2
+    exact mul_mem (Subgroup.mem_sup_left hcQ) h2
   have hy' : x⁻¹ * ((g₀ : G) * x * (g₀ : G)⁻¹) ∈ (((Q₀ ⊔ Q) ⊔ R₃ : Subgroup G) : Set G) := hy
   rw [coe_mul_of_left_le_normalizer_right (Q₀ ⊔ Q) R₃ (fun a ha => hNR a (H.xsub.le_N ha)),
     Set.mem_mul] at hy'
@@ -163,7 +165,7 @@ theorem range_le_omega_of_odd
   have hx3 : orderOf x = 3 := H.q0.dData.suz.setting.order_x
   have hcardX : Nat.card (zpowers x) = 3 := by rw [Nat.card_zpowers, hx3]
   have hcardL : Nat.card L = 2 ^ 9 * 3 := by
-    have h := card_sup_mul_card_inf (H := Q₀ ⊔ Q) (R := zpowers x)
+    have h := card_sup_mul_card_inf_ch62 (A := Q₀ ⊔ Q) (C := zpowers x)
       (zpowers_le.mpr H.x_mem_N)
     have hinf : (Q₀ ⊔ Q) ⊓ zpowers x = ⊥ :=
       disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by rw [H.card, hcardX]; norm_num))
@@ -179,8 +181,8 @@ theorem range_le_omega_of_odd
     have h2 : (zpowers w).relIndex L = 2 ^ 9 := by omega
     rw [h2]
     norm_num
-  have hxL : x ∈ L := mem_sup_right (mem_zpowers x)
-  have huL : u ∈ L := mul_mem hxL (mem_sup_left hq)
+  have hxL : x ∈ L := Subgroup.mem_sup_right (mem_zpowers x)
+  have huL : u ∈ L := mul_mem hxL (Subgroup.mem_sup_left hq)
   obtain ⟨l, hlL, hl⟩ := IsSylowOf.exists_mem_conj (hsyl hxL hx3) (hsyl huL hu3')
   have hl1 := (hl u).mp (mem_zpowers _)
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hl1
@@ -373,7 +375,7 @@ theorem range_le_omega_of_odd
   have hmap : (H.xsub.clSub Q).map ((H.ρG gN : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) =
       (H.xsub.clSub Q).map ((H.ρG ⟨b₀, H.B₀_le_N hb₀⟩ : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) := by
     ext u
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
     constructor
     · rintro ⟨w, hw, rfl⟩
       exact ⟨w, hw, by rw [hgb₀ w hw]⟩
@@ -382,7 +384,7 @@ theorem range_le_omega_of_odd
   have hmapr : (H.xsub.clSub Q).map ((H.ρG gN : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) =
       (H.xsub.clSub Q).map ((r : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) := by
     ext u
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
     constructor
     · rintro ⟨w, hw, rfl⟩
       exact ⟨w, hw, by rw [hgW' w hw]⟩
@@ -409,7 +411,7 @@ theorem range_le_omega_of_odd
     have h0 : (H.xsub.clSub Q₀).map ((r : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) = ⊥ := by
       refine eq_bot_iff.mpr ?_
       rintro _ ⟨w, hw, rfl⟩
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hrW₀ w hw, sub_self]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, hrW₀ w hw, sub_self]
       exact Submodule.zero_mem _
     rw [h0, finrank_bot, zero_add, hr1] at h
     exact h.symm

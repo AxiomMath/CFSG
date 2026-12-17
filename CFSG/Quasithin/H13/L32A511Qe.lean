@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A511Qd
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.Quasithin.H13.L32A511Qb
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -122,7 +123,7 @@ theorem false_of_good (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prime] 
     have huD : u ∈ D₁ := hZD huZ
     have huc : ∀ d ∈ D₁, u * d = d * u := hZc u huZ
     have hux : x * u * x⁻¹ = u := hZx u huZ
-    have hus : s * u * s⁻¹ = u⁻¹ := by rw [hu, pow_conj, hzs, inv_pow]
+    have hus : s * u * s⁻¹ = u⁻¹ := by rw [hu, mul_pow_mul_inv, hzs, inv_pow]
     have hzu : z * (u * u * u) = 1 := by
       have : z * (u * u * u) = z ^ (3 * k₀ + 1) := by
         rw [hu, ← pow_add, ← pow_add, ← pow_succ', show k₀ + k₀ + k₀ + 1 = 3 * k₀ + 1 by ring]
@@ -211,7 +212,7 @@ theorem false_of_good (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prime] 
         have h1' : c * r * c⁻¹ = r ^ (1 : ℤ) := by rw [zpow_one]; exact h1
         have hz' := hcz 1 h1'
         rw [zpow_one] at hz'
-        have hcu : c * u * c⁻¹ = u := by rw [hu, pow_conj, hz']
+        have hcu : c * u * c⁻¹ = u := by rw [hu, mul_pow_mul_inv, hz']
         have h2 : c * r₁ * c⁻¹ = r₁ := by
           have := hcr₁ 1 h1'
           rwa [zpow_one] at this
@@ -222,7 +223,7 @@ theorem false_of_good (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prime] 
         have h1' : c * r * c⁻¹ = r ^ (-1 : ℤ) := by rw [zpow_neg_one]; exact h1
         have hz' := hcz (-1) h1'
         rw [zpow_neg_one] at hz'
-        have hcu : c * u * c⁻¹ = u⁻¹ := by rw [hu, pow_conj, hz', inv_pow]
+        have hcu : c * u * c⁻¹ = u⁻¹ := by rw [hu, mul_pow_mul_inv, hz', inv_pow]
         constructor
         · rw [hR, show c * (r * u) * c⁻¹ = (c * r * c⁻¹) * (c * u * c⁻¹) by group, h1, hcu,
             ← hur, mul_inv_rev]

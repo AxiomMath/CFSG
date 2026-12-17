@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4AutB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_mulAut_cycle (hE : ∀ x y : E, x * y = y * x) (h2 : ∀ x : E, x
     ∃ σ : MulAut E, σ a = a ∧ σ b₂ = b₃ ∧ σ b₃ = b₃ * b₂ := by
   have hfix : ∀ (τ : MulAut E) (u : E), u ≠ 1 → (∀ x : E, x⁻¹ * τ x ∈ zpowers u) → τ u = u := by
     intro τ u hu1 hτ
-    rcases GrS4.eq_one_or_eq_of_mem_zpowers (h2 u) (hτ u) with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (h2 u) (hτ u) with h | h
     · calc τ u = u * (u⁻¹ * τ u) := by group
         _ = u := by rw [h, mul_one]
     · exfalso

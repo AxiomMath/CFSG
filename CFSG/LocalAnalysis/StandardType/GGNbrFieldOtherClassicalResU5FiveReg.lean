@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModel
 public import CFSG.LocalAnalysis.StandardType.GGL45FixA2Comp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -126,7 +127,7 @@ theorem commute_of_regular_scalar_U5Five {F : Type} [Field F] {ζ : F} (hζ : Is
     rw [hc'.mul_pow, hA, hc, ← map_pow, ← map_mul, inv_pow, inv_mul_cancel, map_one]
   have hcmat : ((c * A : GL (Fin 5) F) : Matrix (Fin 5) (Fin 5) F) =
       ((t⁻¹ : Fˣ) : F) • (A : Matrix (Fin 5) (Fin 5) F) := by
-    rw [Units.val_mul, hc, Matrix.GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul]
+    rw [Units.val_mul, hc, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
   have hMN : ((c * A : GL (Fin 5) F) : Matrix (Fin 5) (Fin 5) F) * N =
       ζ • ((N : Matrix (Fin 5) (Fin 5) F) * (c * A : GL (Fin 5) F)) := by
     rw [hcmat, Matrix.smul_mul, hAN, Matrix.mul_smul, smul_comm]
@@ -193,7 +194,7 @@ theorem isSolvable_ggFix_of_regular_U5Five {n : ℕ} {K : Type} [Field K] {A : G
         ⁅A * (h₁ : GL (Fin 5) K) * A⁻¹, A * (h₂ : GL (Fin 5) K) * A⁻¹⁆ := by
       simp only [commutatorElement_def]
       group
-    rw [hu₁, hu₂, LineU.comm_mul_central (hcent u₁) (hcent u₂)] at h1
+    rw [hu₁, hu₂, commutator_central_mul (hcent u₁) (hcent u₂)] at h1
     calc A * ⁅(h₁ : GL (Fin 5) K), (h₂ : GL (Fin 5) K)⁆
         = A * ⁅(h₁ : GL (Fin 5) K), (h₂ : GL (Fin 5) K)⁆ * A⁻¹ * A := by group
       _ = ⁅(h₁ : GL (Fin 5) K), (h₂ : GL (Fin 5) K)⁆ * A := by rw [h1]
@@ -250,7 +251,7 @@ theorem not_isComponentOf_ggFix_of_regular_U5Five {n : ℕ} {K : Type} [Field K]
       (fun h h' => (h' : GL (Fin 5) K) = A * h * A⁻¹) φ)
     (J : Subgroup (LargeEvenProj (LargeEvenSUGroup (Fin 5) K (2 ^ n)))) :
     ¬ IsComponentOf J (ggFix φ) := fun hJ =>
-  gffa2_false_of_solvable (isSolvable_ggFix_of_regular_U5Five hAnorm hA5 hζ1 hζ5 hAN hφ) hJ
+  ggFieldOuterInvPSp_false_of_component (isSolvable_ggFix_of_regular_U5Five hAnorm hA5 hζ1 hζ5 hAN hφ) hJ
 
 end CFSG.StandardType
 

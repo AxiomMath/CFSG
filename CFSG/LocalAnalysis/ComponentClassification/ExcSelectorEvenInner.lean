@@ -12,25 +12,12 @@ namespace CFSG.ComponentClassification.ExcSelector
 open CFSG Subgroup CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem fixedSubgroup_conj {C : Type*} [Group C] (c : C) :
-    fixedSubgroup (MulAut.conj c) = centralizer ({c} : Set C) := by
-  ext x
-  change c * x * c⁻¹ = x ↔ _
-  rw [mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * c = c * x * c⁻¹ * c := by rw [h]
-      _ = c * x := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem not_isComponentOf_fixedSubgroup_conj {K : Type} [Field K] [Finite K] [CharP K 2]
     (D : RootWeightDatum K) {c : D.group} (hc : c ≠ 1) (hc2 : c ^ 2 = 1)
     (L : Subgroup D.group) : ¬ Assembly.IsComponentOf L (fixedSubgroup (MulAut.conj c)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro hL
-  rw [fixedSubgroup_conj] at hL
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hL
   set Q := zpowers c with hQ
   have hQp : IsPGroup 2 Q := by
     intro x

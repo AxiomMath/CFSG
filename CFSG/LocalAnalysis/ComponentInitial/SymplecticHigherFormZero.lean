@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Ring.RingNF
 public import Mathlib.Tactic.SetLike
 
@@ -64,3 +66,13 @@ theorem form_zero_relation {b c : M →ₗ[K] N →ₗ[K] K} (h : ∀ v w, b v w
   rw [Units.val_mk0, div_mul_eq_mul_div, eq_div_iff h₀, mul_comm, key v w]
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux
+
+public theorem zpow_pow_five_aux {L : Type} [Field L] {x : Lˣ} (hx : x ^ 5 = 1) (n : ℤ) :
+    (x ^ n) ^ 5 = 1 := by
+  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux

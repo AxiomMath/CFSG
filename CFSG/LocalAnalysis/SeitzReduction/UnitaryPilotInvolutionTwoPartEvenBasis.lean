@@ -72,7 +72,7 @@ theorem exists_rebase [CharP K 2] [FiniteDimensional K V] (hV : Module.finrank K
     (hw : ∀ x y, B (w x) (w y) = hypGram (m + 1) 0 K x y) :
     ∃ w' : Module.Basis (HypIndex m 2) K V, (∀ x y, B (w' x) (w' y) = hypGram m 2 K x y) ∧
       (aSpan w m : Submodule K V) ≤ aSpanTop K ⇑w' := by
-  obtain ⟨θ, hθ⟩ := exists_add_bar_eq_one h
+  obtain ⟨θ, hθ⟩ := StandardType.LayerCores.exists_add_bar_eq_one h
   have hv := rebaseFamily_gram h hθ hw
   refine ⟨basisOfHypGram _ hv hV, fun x y => by rw [coe_basisOfHypGram, hv], ?_⟩
   rw [coe_basisOfHypGram, aSpan, Submodule.span_le]

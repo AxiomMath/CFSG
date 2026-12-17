@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He17C
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,12 +19,6 @@ theorem swap_comm_identity {α : Type*} [DecidableEq α] (u0 u1 u2 u3 : α)
   ext z
   simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_def]
   split_ifs <;> simp_all
-
-theorem swap_comm_of_fixed {α : Type*} [DecidableEq α] {σ : Equiv.Perm α} {x y : α}
-    (hx : σ x = x) (hy : σ y = y) : σ * Equiv.swap x y = Equiv.swap x y * σ := by
-  have h := Equiv.swap_apply_apply σ x y
-  rw [hx, hy, eq_comm, mul_inv_eq_iff_eq_mul] at h
-  exact h
 
 theorem orbit_distinct {α : Type*} (a : Equiv.Perm α) (ha5 : a ^ 5 = 1) {x : α} (hx : a x ≠ x) :
     Set.InjOn (fun i => (⇑a)^[i] x) (Set.Iio 5) := by
@@ -130,7 +125,7 @@ theorem fix_card {τ : Perm (Fin 6)} (h : orderOf τ = 5) :
     exact hne (Equiv.Perm.cycleType_eq_zero.mp (Multiset.card_eq_zero.mp h0))
   have hle : τ.cycleType.sum ≤ 6 := by
     rw [Equiv.Perm.sum_cycleType]
-    simpa using Finset.card_le_univ τ.support
+    simpa using Finset.card_le_univ τ.supportFinset
   have hcard := Equiv.Perm.card_fixedPoints τ
   rw [hcard, Fintype.card_fin]
   omega
@@ -416,10 +411,10 @@ theorem false_of_altBlock {G₀ K R M₁ Y V : Subgroup G} (hKG : K ≤ G₀) (h
   set yK : ↥K := ⟨y, hyK⟩ with hyK'
   have hcomm_y : Commute (conjAct V ⟨t, htV⟩) (conjAct V ⟨y, hyN⟩) := by
     have hmem : conjAct V ⟨y, hyN⟩ ∈ autOn (M₁ ⊓ K) V :=
-      mem_autOn_iff_exists.mpr ⟨y, hyN, ⟨hyM, hyK⟩, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨y, hyN, ⟨hyM, hyK⟩, rfl⟩
     rw [hMK] at hmem
     have htmem : conjAct V ⟨t, htV⟩ ∈ autOn R V :=
-      mem_autOn_iff_exists.mpr ⟨t, htV, htR, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨t, htV, htR, rfl⟩
     exact Subgroup.mem_centralizer_iff.mp hmem.2 _ htmem
   have hσy : σ * ((α yK : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) * σ⁻¹ =
       ((α yK : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) :=
@@ -455,7 +450,7 @@ theorem false_of_altBlock {G₀ K R M₁ Y V : Subgroup G} (hKG : K ≤ G₀) (h
     have hcomm : Commute (conjAct V ⟨t, htV⟩) (conjAct V ⟨(k : G), hKN k k.2⟩) :=
       (commute_conjAct_iff htV (hKN k k.2)).mpr hk1
     have hmem1 : conjAct V ⟨(k : G), hKN k k.2⟩ ∈ autOn K V :=
-      mem_autOn_iff_exists.mpr ⟨k, hKN k k.2, k.2, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨k, hKN k k.2, k.2, rfl⟩
     have hmem2 : conjAct V ⟨(k : G), hKN k k.2⟩ ∈
         Subgroup.centralizer (autOn R V : Set (MulAut ↥V)) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -465,7 +460,7 @@ theorem false_of_altBlock {G₀ K R M₁ Y V : Subgroup G} (hKG : K ≤ G₀) (h
       exact (hcomm.zpow_left j)
     have hmem3 : conjAct V ⟨(k : G), hKN k k.2⟩ ∈ autOn (M₁ ⊓ K) V := by
       rw [hMK]; exact ⟨hmem1, hmem2⟩
-    obtain ⟨m, hmN, ⟨hmM, hmK⟩, hmeq⟩ := mem_autOn_iff_exists.mp hmem3
+    obtain ⟨m, hmN, ⟨hmM, hmK⟩, hmeq⟩ := FLc.mem_autOn_iff.mp hmem3
     refine ⟨m, hmM, hmK, ?_⟩
     have hkm : (k : G)⁻¹ * m ∈ Subgroup.centralizer (V : Set G) := by
       have hmem : (k : G)⁻¹ * m ∈ Subgroup.normalizer (V : Set G) :=
@@ -523,10 +518,10 @@ theorem exists_autOn_equiv {K V : Subgroup G} (hKN : K ≤ Subgroup.normalizer (
       ∀ k : ↥K, ((ρ k : ↥(autOn K V)) : MulAut ↥V) = conjAct V ⟨(k : G), hKN k.2⟩ := by
   let ρ : ↥K →* ↥(autOn K V) :=
     ((conjAct V).comp (Subgroup.inclusion hKN)).codRestrict (autOn K V)
-      (fun k => mem_autOn_iff_exists.mpr ⟨k, hKN k.2, k.2, rfl⟩)
+      (fun k => FLc.mem_autOn_iff.mpr ⟨k, hKN k.2, k.2, rfl⟩)
   have hρs : Function.Surjective ρ := by
     rintro ⟨y, hy⟩
-    obtain ⟨x, hxN, hxK, rfl⟩ := mem_autOn_iff_exists.mp hy
+    obtain ⟨x, hxN, hxK, rfl⟩ := FLc.mem_autOn_iff.mp hy
     exact ⟨⟨x, hxK⟩, rfl⟩
   have hker : ρ.ker = α.ker := by
     ext k
@@ -568,7 +563,7 @@ theorem false_of_a6Block {G₀ K R M₁ Y V : Subgroup G} (hKG : K ≤ G₀) (hs
     intro s hs h hh
     obtain ⟨z, hzY, rfl⟩ := (hmemY₁ h).mp hh
     have hsS : (s : MulAut ↥V) ∈ S := hs
-    obtain ⟨m, hmN, ⟨hmM, hmK⟩, hmeq⟩ := mem_autOn_iff_exists.mp (hSP hsS)
+    obtain ⟨m, hmN, ⟨hmM, hmK⟩, hmeq⟩ := FLc.mem_autOn_iff.mp (hSP hsS)
     have hsρ : s = ρ ⟨m, hmK⟩ := Subtype.ext (by rw [hρ]; exact hmeq.symm)
     refine (hmemY₁ _).mpr ⟨⟨m, hmK⟩ * z * ⟨m, hmK⟩⁻¹, hYM m hmM z hzY, ?_⟩
     rw [hsρ]
@@ -611,19 +606,12 @@ theorem false_of_g2 {K R V : Subgroup G} {y : G} (hyK : y ∈ K)
     (hyN : y ∈ Subgroup.normalizer (V : Set G)) (hy5 : orderOf (conjAct V ⟨y, hyN⟩) = 5)
     (hg2 : IsG2Two ↥(autOn (K ⊔ R) V)) : False := by
   have hmem : conjAct V ⟨y, hyN⟩ ∈ autOn (K ⊔ R) V :=
-    mem_autOn_iff_exists.mpr ⟨y, hyN, Subgroup.mem_sup_left hyK, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨y, hyN, Subgroup.mem_sup_left hyK, rfl⟩
   have h1 : orderOf (⟨conjAct V ⟨y, hyN⟩, hmem⟩ : ↥(autOn (K ⊔ R) V)) = 5 := by
     rw [Subgroup.orderOf_mk, hy5]
   have h2 := orderOf_dvd_natCard (⟨conjAct V ⟨y, hyN⟩, hmem⟩ : ↥(autOn (K ⊔ R) V))
   rw [h1, hg2.1] at h2
   omega
-
-theorem card_Y {T Mc M H K₁ K₂ : Subgroup G} {π : ↥H →* W5} (c : Ctx15204 T Mc M H K₁ K₂ π) :
-    ∃ e : ℕ, Nat.card (yOf152 T Mc M) = 5 * 2 ^ e := by
-  have hmul := Subgroup.relIndex_mul_card (H := pCoreOf 2 (yOf152 T Mc M)) (K := yOf152 T Mc M)
-  rw [c.y.relIndex_five, inf_eq_left.mpr (pCoreOf_le 2 _)] at hmul
-  obtain ⟨e, he⟩ := (IsPGroup.iff_card).1 (pCoreOf_isPGroup 2 (yOf152 T Mc M))
-  exact ⟨e, by rw [← hmul, he]⟩
 
 @[expose] def C27Rest3 (R M K V : Subgroup G) : Prop :=
   (IsSp4Block K ∧ IsMaxParabolic2 (autOn K V) (autOn (M ⊓ K) V)) ∨
@@ -656,7 +644,7 @@ theorem input15204QuasiRest2_of_rest3
   have hRN : R ≤ Subgroup.normalizer (Lc : Set G) := hRG.trans hNG
   obtain ⟨⟨h11, h12, -⟩, -, -⟩ := hC27 G (g0Of T Mc M K₁) R (M ⊓ g0Of T Mc M K₁) Lc V tail.hyp
     tail.comp (isQuasisimple_quot tail.comp hq)
-    (CFSG.Quasithin.CT.CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
+    (CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
   have hVN : Lc ⊔ R ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
     A4.normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 (Lc ⊔ R))
       (le_normalizer_pCoreOf 2 (Lc ⊔ R) hg)
@@ -665,10 +653,10 @@ theorem input15204QuasiRest2_of_rest3
   have hrest' := h G T Mc M H K₁ K₂ π c Lc tail hYL hnot hq
   rcases hrest with ⟨⟨n, α, hn5, -, -, hα, t, htR, htV, hRt, -, σ, hσ, hconj⟩, hMK⟩ | he | hf | hg | hh
   · exact false_of_altBlock hLG (subnormal_of_mem_cComp tail.comp) hRG hRN hVN h11 h12
-      (Y_le_inf c hYL) hYM (card_Y c) hyY hyN hy5 hn5 hα htR htV hRt hσ hconj hMK
+      (Y_le_inf c hYL) hYM (Ctx15204.card_Y_eq c) hyY hyN hy5 hn5 hα htR htV hRt hσ hconj hMK
   · rcases he with ⟨⟨-, α, hα⟩ | hsp, hmax⟩
     · exact false_of_a6Block hLG (subnormal_of_mem_cComp tail.comp) hRG hRN hVN h11 h12
-        (Y_le_inf c hYL) hYM (card_Y c) hyY hyN hy5 hα hmax.1
+        (Y_le_inf c hYL) hYM (Ctx15204.card_Y_eq c) hyY hyN hy5 hα hmax.1
     · exact hrest' (Or.inl ⟨hsp, hmax⟩)
   · exact false_of_g2 (hYL hyY) hyN hy5 hf.2.1
   · exact hrest' (Or.inr (Or.inl hg))

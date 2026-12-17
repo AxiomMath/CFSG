@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.DMod.RhoTD6
+import Certificates.Kernel.SmithD6Adj.Glue
 
 public section
 
@@ -183,7 +184,7 @@ section Code
 
 theorem applyCols_tv_lt {k : Nat} (_hk : k < 365211) (c : Nat) :
     applyCols (tvCols k) c < 2 ^ 32 :=
-  applyCols_lt (size_tvCols k) (fun _c' hc' => tvCols_lt k hc') c
+  CertificateChecks.SmithD6Adj.d6a_applyCols_lt (CFSG.KD.SmithD6.tvCols_size k) (fun _c' hc' => CFSG.KD.SmithD6.tvCols_lt k hc') c
 
 theorem tv_invol_code {k : Nat} (hk : k < 365211) {c : Nat} (hc : c < 2 ^ 32) :
     applyCols (tvCols k) (applyCols (tvCols k) c) = c := by

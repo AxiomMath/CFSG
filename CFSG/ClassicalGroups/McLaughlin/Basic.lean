@@ -10,6 +10,7 @@ public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -90,17 +91,12 @@ theorem mem_axisSpace_iff {X : Subgroup (LinearMap.GeneralLinearGroup K V)} {v x
   rw [Submodule.mem_dualCoannihilator]
   exact Iff.rfl
 
-private theorem units_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (y : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) y) = y := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
-
 theorem isRootElt_conj {X : Subgroup (LinearMap.GeneralLinearGroup K V)} {v : V} {φ : Dual K V}
     (hx : IsRootElt X v φ) {g : LinearMap.GeneralLinearGroup K V} (hg : g ∈ X) :
     IsRootElt X ((g : V →ₗ[K] V) v)
       (φ.comp ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)) := by
   refine ⟨?_, fun c => ?_⟩
-  · simp [units_inv_apply_apply, hx.1]
+  · simp [gl_inv_apply_apply, hx.1]
   · obtain ⟨h, hh, hhv⟩ := hx.2 c
     refine ⟨g * h * g⁻¹, X.mul_mem (X.mul_mem hg hh) (X.inv_mem hg), ?_⟩
     have hA : (g : V →ₗ[K] V) * φ.smulRight v *
@@ -206,14 +202,14 @@ theorem isCentre_smul {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
   obtain ⟨hv0, φ, hφ0, hφ⟩ := hv
   refine ⟨fun h => hv0 ?_, φ.comp ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V), ?_,
     isRootElt_conj hφ hg⟩
-  · have h1 := units_inv_apply_apply g v
+  · have h1 := gl_inv_apply_apply g v
     rw [h, map_zero] at h1
     exact h1.symm
   · intro h0
     apply hφ0
     ext y
     have h1 := LinearMap.congr_fun h0 ((g : V →ₗ[K] V) y)
-    simpa [units_inv_apply_apply] using h1
+    simpa [gl_inv_apply_apply] using h1
 
 section Irreducible
 

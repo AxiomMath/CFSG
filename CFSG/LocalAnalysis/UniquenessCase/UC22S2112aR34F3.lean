@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20c
 import CFSG.Adapters.TauCetiExceptional.ReeCatalog
 import CFSG.Mathlib.Arithmetic.TwoPowSubOnePrimes
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Aut
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -60,7 +62,7 @@ theorem s21_12aFR34F3_of {D : Data G} {Ch : Choice2011 G} (hGA : GriessAllModels
   obtain ⟨hpσ, hMs⟩ := uc22s2112r34_sig_of_le_pRank hσ hL hp hp2 h4
   have hBN : c.B0 ≤ normalizer (L : Set G) :=
     h5 hH { c with B := c.B0, hB := c.hB0, hle := le_rfl } L hL
-  obtain ⟨r, hr, hr5, hrd⟩ := CFSG.exists_prime_five_le_dvd_two_pow_sub_one
+  obtain ⟨r, hr, hr5, hrd⟩ := uc22p22c_exists_prime_ge_five
     (uc22p20g_hn3_of uc22p20g_excFacts D Ch h207 hH c)
   have hrB : r ∈ piSet c.B0 := by
     rw [c.hpi]
@@ -104,7 +106,7 @@ theorem s21_12aFR34F3_of {D : Data G} {Ch : Choice2011 G} (hGA : GriessAllModels
   obtain ⟨P, ψ, hψ, hperm⟩ := uc22s2112r34_exists_innerHom_permutes hZ (hRB.trans hBN)
     (fun x hx => uc22s2112r34_inner_of_mem hKF1 hKF7 hH c hL hp hp2 hadm hX hA1 hRee hpσ hMs hpN
       hBN hfaith hr hr5 hrg hrN hRB hRr hx)
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hRT
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hRT
   have hinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
     intro x hx

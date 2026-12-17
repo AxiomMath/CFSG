@@ -1,20 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 open CFSG.QuasithinUnique
 
 namespace CFSG.Quasithin.SBc5S8
-
-theorem card_perm8 : Nat.card (Equiv.Perm (Fin 8)) = 40320 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
-theorem card_alt8 : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem card_sylow8 {T : Subgroup (Equiv.Perm (Fin 8))} (hT : IsSylowTwoOf T ⊤) :
     Nat.card ↥T = 128 := by
@@ -25,7 +19,7 @@ theorem card_sylow8 {T : Subgroup (Equiv.Perm (Fin 8))} (hT : IsSylowTwoOf T ⊤
     change ¬ 2 ∣ T.relIndex ⊤ at h
     rwa [Subgroup.relIndex_top_right] at h
   have h := Subgroup.card_mul_index T
-  rw [card_perm8, hn] at h
+  rw [CFSG.card_perm8, hn] at h
   have hle : n ≤ 7 := by
     by_contra hlt
     push Not at hlt

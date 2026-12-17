@@ -115,7 +115,7 @@ theorem exists_ctx14325 (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : St
       (Subgroup.mem_normalizer_iff.mp (L14332.l32nH_le_normalizer_zU hx) z).mp (hZzU hz)
   have hcent : Subgroup.centralizer (vH T L V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     have hZ2 : IsPGroup 2 ↥(zL T L V) := hU2.to_le (inf_le_left.trans inf_le_right)
-    obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (L := Subgroup.normalizer (zL T L V : Set G)) ⟨zL T L V, hZne, hZ2, rfl⟩
     have hLTN : L ⊔ T ≤ Subgroup.normalizer (zL T L V : Set G) := by
       intro x hx

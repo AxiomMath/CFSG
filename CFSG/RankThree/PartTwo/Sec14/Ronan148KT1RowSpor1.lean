@@ -141,8 +141,8 @@ theorem rowOf143_spor_m22 :
   have : Finite (Spor .M22) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hO : Nat.card (Outer (Spor .M22)) ≤ 2 := by
     rw [← Nat.card_congr (equivalence b').toEquiv]
-    exact CFSG.RankThree.PartTwo.Sec4.card_outer_le_two_of_card_mulAut_le
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card
+    exact HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot
+      Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card
   exact rowOf143_of_card hcard hO (by norm_num) (by norm_num)
 
 theorem rowOf143_spor_m23 :

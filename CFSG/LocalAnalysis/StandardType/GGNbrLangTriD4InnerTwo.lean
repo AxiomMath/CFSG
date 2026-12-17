@@ -13,7 +13,6 @@ import CFSG.LocalAnalysis.StandardType.GGTriD4NoneMarking
 import CFSG.LocalAnalysis.StandardType.GGNbrLangRestRank
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylRest5
 import CFSG.LocalAnalysis.StandardType.MarkingClassical
-import Certificates.Certificate8064
 
 public section
 
@@ -223,7 +222,7 @@ theorem ggNbrLangAxisInnerOn_t3Two (hsub : GGNbrSubcomponentInput) (hKG : GGTriD
       (LargeEvenProj (LargeEvenSLGroup (Fin 2) E)) .PSL 2 2 3 :=
     Or.inl ⟨by decide, hSCM⟩
   have hPSLJ : CFSG.Blueprint.LieModel (↥J ⧸ Subgroup.center ↥J) .PSL 2 2 3 :=
-    lieModel_of_mulEquiv' σJ.symm hPSL0
+    Blueprint.LieModel.of_mulEquiv σJ.symm hPSL0
   have hlab := ggNbrLangTriD4InnerTwoAux_label hlab_J hMarkedCenter hPSLJ
   obtain ⟨hAtag, hArank, hAn⟩ := hlab
   have hlab_eq : lab_J = ⟨.A, 1, 3⟩ := by

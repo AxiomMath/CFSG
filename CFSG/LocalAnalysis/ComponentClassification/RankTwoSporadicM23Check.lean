@@ -9,15 +9,9 @@ namespace CFSG.ComponentClassification.RankTwoSporadic.M23
 open CFSG.ComponentClassification.RankTwoSporadic CFSG.ComponentClassification.RankTwoSporadic.Cert
 open CFSG.KC.Census
 
-theorem m23_check :
-    ∃ (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP)
-      (wcs : Array (Array ArrCertP)) (pfs : Array PerfWP),
-    m23CheckW2 sG roots nodes cS wcs pfs = true :=
-  Certificates.certificate8044
-
 theorem m23_yCensus_cert :
     YCensus17 (⊤ : Subgroup ↥Blueprint.NativeSporadic.M23) (fun _ => False) := by
-  obtain ⟨_, _, _, _, _, _, h⟩ := m23_check
+  obtain ⟨_, _, _, _, _, _, h⟩ := Certificates.certificate8044
   exact census_of_m23CheckW2 h
 
 theorem sporadicCaseOdd_M23_of (hi : OuterAutomorphisms.inner ↥Blueprint.NativeSporadic.M23 = ⊤)

@@ -115,20 +115,13 @@ section Normalizer
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem p_dvd_card {p : ℕ} [CharP F p] : p ∣ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨k, -, hk⟩ := FiniteField.card F p
-  rw [← Nat.card_eq_fintype_card] at hk
-  rw [hk]
-  exact dvd_pow_self p k.ne_zero
-
 theorem scalars_coprime {p : ℕ} (hp : p.Prime) [CharP F p] :
     Nat.Coprime (Nat.card (scalars 3 F)) p := by
   refine Nat.Coprime.coprime_dvd_left (card_scalars_dvd (by norm_num : 1 ≤ 3)) ?_
   rw [Nat.coprime_comm, hp.coprime_iff_not_dvd]
   intro hdvd
   have h1 : 1 ≤ Nat.card F := Finite.card_pos
-  have := Nat.dvd_sub (p_dvd_card (F := F) (p := p)) hdvd
+  have := Nat.dvd_sub (Stage2.Signalizer.Odd87.dvd_card_field (F := F) (p := p)) hdvd
   rw [Nat.sub_sub_self h1] at this
   exact hp.one_lt.ne' (Nat.dvd_one.mp this)
 

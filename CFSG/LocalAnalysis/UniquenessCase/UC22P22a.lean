@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22a
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -60,17 +61,6 @@ theorem uc22p22a_not_isPowTwo_of_odd {n : ℕ} (hodd : Odd n) (hn : n ≠ 1) : �
     have : Even (2 ^ (k + 1)) := (Nat.even_pow.2 ⟨even_two, Nat.succ_ne_zero k⟩)
     exact (Nat.not_even_iff_odd.2 hodd) this
 
-theorem uc22p22a_qs_nontrivial {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := h.2
-  exact (QuotientGroup.mk_surjective :
-    Function.Surjective (QuotientGroup.mk : X → X ⧸ Subgroup.center X)).nontrivial
-
-theorem uc22p22a_qs_not_solvable {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) :
-    ¬ Group.IsSolvable X := by
-  intro hs
-  have := uc22p22a_qs_nontrivial h
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := X)).ne h.1
-
 theorem uc22p22a_qs_normal {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) {W : Subgroup X}
     (hW : W.Normal) : W ≤ Subgroup.center X ∨ W ⊔ Subgroup.center X = ⊤ := by
   have : IsSimpleGroup (X ⧸ Subgroup.center X) := h.2
@@ -93,7 +83,7 @@ theorem uc22p22a_qs_solvable_normal_le_center {X : Type} [Group X] (h : CFSG.Ope
   rcases uc22p22a_qs_normal h hW with h1 | h2
   · exact h1
   · exfalso
-    apply uc22p22a_qs_not_solvable h
+    apply AGLEmbedding.LeviBlock.spFlag_not_isSolvable h
     have := hW
     have := hs
     have hf : Function.Surjective ((QuotientGroup.mk' W).comp (Subgroup.center X).subtype) := by
@@ -131,7 +121,7 @@ theorem uc22p22a_ker_solvable {A Q B : Type} [Group A] [Group Q] [Group B] (g : 
       fun x hx => h1 (Subgroup.mem_map_of_mem _ hx)
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
   · exfalso
-    apply uc22p22a_qs_not_solvable hB
+    apply AGLEmbedding.LeviBlock.spFlag_not_isSolvable hB
     have hsurj : Function.Surjective (f.comp ((Subgroup.center Q).comap g).subtype) := by
       intro y
       obtain ⟨a, rfl⟩ := hf y
@@ -162,7 +152,7 @@ theorem uc22p22a_sol_eq {A Q : Type} [Group A] [Group Q] [Finite A] (g : A →* 
       Group.isSolvable_of_surjective (MonoidHom.subgroupMap_surjective g (CFSG.solvableRadical A))
     exact uc22p22a_qs_solvable_normal_le_center hQ hnorm inferInstance
       (Subgroup.mem_map_of_mem _ hx)
-  · exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+  · exact Timmesfeld.Bridge.le_solvableRadical'
       (Subgroup.Normal.comap inferInstance _) inferInstance
 
 theorem uc22p22a_equiv_of_sol_eq {A Q : Type} [Group A] [Group Q] (g : A →* Q)
@@ -186,12 +176,6 @@ theorem uc22p22a_key {A Q B : Type} [Group A] [Group Q] [Group B] [Finite A] (g 
   obtain ⟨e₁⟩ := uc22p22a_equiv_of_sol_eq g hg (uc22p22a_sol_eq g hg hgker hQ)
   obtain ⟨e₂⟩ := uc22p22a_equiv_of_sol_eq f hf (uc22p22a_sol_eq f hf hfker hB)
   exact ⟨⟨e₁.symm.trans e₂⟩, ⟨e₂⟩⟩
-
-omit [Finite G] in
-theorem uc22p22a_le_of_isSubnormal {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B) : A ≤ B := by
-  induction h with
-  | refl => exact le_rfl
-  | step hHM _ _ ih => exact hHM.trans ih
 
 omit [Finite G] in
 theorem uc22p22a_exists_surj (M V K : Subgroup G) (hKM : K ≤ M) :
@@ -226,28 +210,6 @@ theorem uc22p22a_shape_su3 (D : Data G) {Ch : Choice2011 G} (c : Ctx22b D Ch) {K
   obtain ⟨⟨e⟩, -⟩ := uc22p22a_data D c hKC hsu.1
   exact ⟨hKC.2.2, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hsu.2⟩
 
-theorem uc22p22a_center_eq_bot {X : Type} [Group X] [IsSimpleGroup X]
-    (hn : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases (inferInstance : (Subgroup.center X).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have ha : a ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem uc22p22a_isQuasisimple_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hn : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  have hc := uc22p22a_center_eq_bot hn
-  refine ⟨?_, ?_⟩
-  · rcases (inferInstance : (commutator X).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      have h1 := (commutator_eq_bot_iff_center_eq_top X).1 h
-      rw [hc] at h1
-      exact bot_ne_top h1
-    · exact h
-  · exact MulEquiv.isSimpleGroup
-      ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot)
-
 theorem uc22p22a_sp4_simple (X : Type) [Group X] (n : ℕ) (hsp : IsSp4 X n) :
     IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
   have hn2 := uc22p22a_two_le_of_isSp4 hsp
@@ -280,8 +242,31 @@ theorem uc22p22a_shape_sp4 (D : Data G) {Ch : Choice2011 G} (c : Ctx22b D Ch) {K
   obtain ⟨hsimple, hnab⟩ := uc22p22a_sp4_simple _ n hsp
   have := hsimple
   obtain ⟨-, ⟨e⟩⟩ := uc22p22a_data D c hKC (uc22p22a_isQuasisimple_of_simple hnab)
-  have hc : Subgroup.center ↥(mbarImage D.M c.V K) = ⊥ := uc22p22a_center_eq_bot hnab
+  have hc : Subgroup.center ↥(mbarImage D.M c.V K) = ⊥ := center_eq_bot_of_nonabelian hnab
   exact CFSG.Blueprint.LieModel.of_mulEquiv
     (e.trans ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot)).symm hsp
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16h_not_isNilpotent_of_isQuasisimple {X : Type} [Group X]
+    (h : CFSG.Open.IsQuasisimple X) : ¬ Group.IsNilpotent X := by
+  have : Nontrivial X := s16h_nontrivial_of_isQuasisimple h
+  have : Group.IsPerfect X := Group.isPerfect_def.mpr h.1
+  exact Group.IsPerfect.not_isNilpotent (G := X)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+
+public theorem s16h_false_of_isElemAbelianOfRank {X : Type} [Group X]
+    (hQ : CFSG.Open.IsQuasisimple X) {p n : ℕ} (h : IsElemAbelianOfRank p n X) : False := by
+  have : IsMulCommutative X := s16h_isMulCommutative_of_isElemAbelianOfRank h
+  exact s16h_not_isNilpotent_of_isQuasisimple hQ (inferInstance : Group.IsNilpotent X)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

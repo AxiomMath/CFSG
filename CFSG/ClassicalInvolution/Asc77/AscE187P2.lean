@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE187EndA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,48 +12,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-theorem eq_or_eq_inv_of_orderOf_four_of_cyclic [Finite G] {U : Subgroup G} (hU : IsCyclic U)
-    {x y : G} (hx : x ∈ U) (hy : y ∈ U) (hx4 : orderOf x = 4) (hy4 : orderOf y = 4) :
-    y = x ∨ y = x⁻¹ := by
-  classical
-  have : Fintype U := Fintype.ofFinite _
-  by_contra hne
-  push Not at hne
-  obtain ⟨hne1, hne2⟩ := hne
-  have hd : 4 ∣ Fintype.card U := by
-    rw [← Nat.card_eq_fintype_card, ← hx4]
-    have := Subgroup.orderOf_dvd_natCard U hx
-    exact this
-  have hcard := IsCyclic.card_orderOf_eq_totient (α := U) hd
-  have hX : orderOf (⟨x, hx⟩ : U) = 4 := by rw [Subgroup.orderOf_mk]; exact hx4
-  have hXi : orderOf (⟨x, hx⟩ : U)⁻¹ = 4 := by rw [orderOf_inv]; exact hX
-  have hY : orderOf (⟨y, hy⟩ : U) = 4 := by rw [Subgroup.orderOf_mk]; exact hy4
-  have hsub : ({⟨x, hx⟩, (⟨x, hx⟩ : U)⁻¹, ⟨y, hy⟩} : Finset U) ⊆
-      Finset.univ.filter (fun a : U => orderOf a = 4) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl <;> assumption
-  have h1 : (⟨x, hx⟩ : U) ≠ (⟨x, hx⟩ : U)⁻¹ := by
-    intro h
-    have : (⟨x, hx⟩ : U) * ⟨x, hx⟩ = 1 := by
-      calc (⟨x, hx⟩ : U) * ⟨x, hx⟩ = (⟨x, hx⟩ : U) * (⟨x, hx⟩ : U)⁻¹ := by rw [← h]
-        _ = 1 := mul_inv_cancel _
-    have h2 := orderOf_dvd_of_pow_eq_one (show (⟨x, hx⟩ : U) ^ 2 = 1 by rw [pow_two]; exact this)
-    rw [hX] at h2
-    omega
-  have h2 : (⟨y, hy⟩ : U) ≠ ⟨x, hx⟩ := fun h => hne1 (congrArg Subtype.val h)
-  have h3 : (⟨y, hy⟩ : U) ≠ (⟨x, hx⟩ : U)⁻¹ := fun h => hne2 (congrArg Subtype.val h)
-  have hcard3 : ({⟨x, hx⟩, (⟨x, hx⟩ : U)⁻¹, ⟨y, hy⟩} : Finset U).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using h3.symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨h1, fun h => h2 h.symm⟩
-  have := Finset.card_le_card hsub
-  rw [hcard3, hcard] at this
-  have ht : Nat.totient 4 = 2 := by decide
-  omega
 
 @[expose] def GoodFour (H : Subgroup G) (t : G) : Prop :=
   ∃ d₁ d₂ : G, GoodInv H t d₁ ∧ GoodInv H t d₂ ∧ GoodInv H t (d₁ * d₂) ∧ d₁ * d₂ = d₂ * d₁
@@ -72,10 +33,6 @@ theorem sq_eq_of_orderOf_four {z u : G} {K : Subgroup G} (hz : IsUniqueInvolutio
     rw [hu4] at this
     omega
   · exact h1
-
-theorem isPGroup_zpowers_of_orderOf_four {u : G} (hu4 : orderOf u = 4) :
-    IsPGroup 2 (Subgroup.zpowers u) :=
-  IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hu4]; norm_num)
 
 section GoodFour
 
@@ -262,7 +219,7 @@ theorem E187C.goodFour_of_fixed_gen (htw : ∀ {K K' : Subgroup G} {z : G} {W : 
         rwa [htM] at this
       · have := conj_mem_conjSub (n := t) hxW
         rwa [htW] at this
-    rcases eq_or_eq_inv_of_orderOf_four_of_cyclic hMW ⟨hxM, hxW⟩ h1
+    rcases eq_or_inv_of_orderOf_four hMW ⟨hxM, hxW⟩ h1
       hx4 (by rw [orderOf_conj_mul_inv_eq, hx4]) with h | h
     · exfalso
       apply hC M hM hzM x hxM hx4
@@ -440,7 +397,7 @@ theorem E187C.goodFour_of_fixedW_gen
         rwa [htM] at this
       · have := conj_mem_conjSub (n := t) hxW
         rwa [htW] at this
-    rcases eq_or_eq_inv_of_orderOf_four_of_cyclic hMW ⟨hxM, hxW⟩ h1
+    rcases eq_or_inv_of_orderOf_four hMW ⟨hxM, hxW⟩ h1
       hx4 (by rw [orderOf_conj_mul_inv_eq, hx4]) with h | h
     · exfalso
       apply hC M hM hzM x hxM hx4

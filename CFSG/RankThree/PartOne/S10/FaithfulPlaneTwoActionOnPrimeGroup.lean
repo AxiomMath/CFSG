@@ -8,6 +8,8 @@ import CFSG.RankThree.PartOne.S10.PlaneHyperplane
 import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
 import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -70,7 +72,7 @@ theorem actionCentralizes_sup {X Y : Subgroup S} (hXY : ∀ x ∈ X, ∀ y ∈ Y
     (hX : ActionCentralizes B X) (hY : ActionCentralizes B Y) :
     ActionCentralizes B (X ⊔ Y) := by
   intro b g hg
-  obtain ⟨x, hx, y, hy, rfl⟩ := PlaneCommuting.exists_mul_of_mem_sup hXY hg
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hXY hg
   rw [smul_mul', hX b x hx, hY b y hy]
 
 theorem plane_core (hp : p.Prime) (hp3 : 3 < p) (hB : IsElementaryAbelian p B)
@@ -122,7 +124,7 @@ theorem plane_core (hp : p.Prime) (hp3 : 3 < p) (hB : IsElementaryAbelian p B)
   have hZcent : ∀ z ∈ inSubgroup Subgroup.center S₁ ⊔ inSubgroup Subgroup.center S₂,
       ∀ s ∈ S₁, z * s = s * z := by
     intro z hz s hs
-    obtain ⟨x, hx, y, hy, rfl⟩ := PlaneCommuting.exists_mul_of_mem_sup hZ₁Z₂ hz
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZ₁Z₂ hz
     calc x * y * s = x * (y * s) := mul_assoc _ _ _
       _ = x * (s * y) := by rw [hcomm' s hs y (hsp₂.le hy)]
       _ = x * s * y := (mul_assoc _ _ _).symm

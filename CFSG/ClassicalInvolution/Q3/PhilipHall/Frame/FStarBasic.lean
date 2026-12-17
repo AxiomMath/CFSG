@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TMFSBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -69,32 +70,23 @@ section FStar
 
 variable {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup (genFittingFStar Y)]
 
-theorem fstar_normal : (genFittingFStar Y).Normal := genFittingFStar_normal Y
-
-theorem centralizer_fstar_eq_bot (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b * a) :
-    Subgroup.centralizer (genFittingFStar Y : Set Y) = ⊥ :=
-  CFSG.ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab
+theorem fstar_normal : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
 
 theorem isComponentOf_fstar (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b * a) :
     IsComponentOf (genFittingFStar Y) ⊤ :=
   have : (genFittingFStar Y).Normal := fstar_normal
   isComponentOf_top_of_normal_simple _ hnab
 
-theorem oddCore_eq_bot_of_fstar (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b * a) :
-    classicalInvolutionOddCore Y = ⊥ :=
-  have : (genFittingFStar Y).Normal := fstar_normal
-  oddCore_eq_bot_of_normal_simple hnab (centralizer_fstar_eq_bot hnab)
-
 theorem fstar_le_of_normal (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b * a) {N : Subgroup Y}
     (hN : N.Normal) (hN1 : N ≠ ⊥) : genFittingFStar Y ≤ N :=
   have : (genFittingFStar Y).Normal := fstar_normal
-  le_of_normal_of_ne_bot (centralizer_fstar_eq_bot hnab) hN hN1
+  le_of_normal_of_ne_bot (centralizer_genFittingFStar_eq_bot hnab) hN hN1
 
 theorem nonCommConnected_conjClass (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b * a) {z : Y}
     {K : Subgroup Y} (hK : IsClassicalMember3 K z)
     (hgen : Subgroup.normalClosure (K : Set Y) = ⊤) : NonCommConnected (Q3B.conjClass K) := by
   have : (genFittingFStar Y).Normal := fstar_normal
-  refine nonCommConnected_of_normal_simple hnab (centralizer_fstar_eq_bot hnab)
+  refine nonCommConnected_of_normal_simple hnab (centralizer_genFittingFStar_eq_bot hnab)
     ⟨K, Q3B.mem_conjClass_self K⟩ (Q3B.conjInvariant_conjClass K) (Q3B.conjClass_generated hgen) ?_
   rintro _ ⟨g, rfl⟩ h
   have h' : conjSub g K = ⊥ := h
@@ -125,14 +117,14 @@ theorem setting_of_fstar (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b * a) {
     {K : Subgroup Y} (hK : IsClassicalMember3 K z)
     (hgen : Subgroup.normalClosure (K : Set Y) = ⊤) (hsup : genFittingFStar Y ⊔ K = ⊤) :
     Setting z K (genFittingFStar Y) where
-  oddCore := oddCore_eq_bot_of_fstar hnab
+  oddCore := classicalInvolutionOddCore_eq_bot_of_fstar hnab
   member := hK
   comp := isComponentOf_fstar hnab
   sup := hsup
   gen := hgen
   conn := nonCommConnected_conjClass hnab hK hgen
   normal := fstar_normal
-  cent := centralizer_fstar_eq_bot hnab
+  cent := centralizer_genFittingFStar_eq_bot hnab
 
 end Family
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommPowPow
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.AbelianCentrality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,24 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.Section5.SpecialCenterFromAction
 open CFSG.LocalAnalysis.RankThreeUC.Section5
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem conj_mem_of_char {X : Type} [Group X] {S U : Subgroup X} (hUS : U ≤ S)
-    (hc : (U.subgroupOf S).Characteristic) {b : X} (hb : b ∈ Subgroup.normalizer (S : Set X))
-    {u : X} (hu : u ∈ U) : b * u * b⁻¹ ∈ U := by
-  have hbS : ∀ s, s ∈ S → b * s * b⁻¹ ∈ S := fun s hs =>
-    ((Subgroup.mem_normalizer_iff.mp hb) s).mp hs
-  let φ : S ≃* S :=
-    { toFun := fun s => ⟨b * s * b⁻¹, hbS s s.2⟩
-      invFun := fun s => ⟨b⁻¹ * s * b, by
-        have := ((Subgroup.mem_normalizer_iff.mp (inv_mem hb)) s.1).mp s.2
-        simpa using this⟩
-      left_inv := fun s => by ext; simp [mul_assoc]
-      right_inv := fun s => by ext; simp [mul_assoc]
-      map_mul' := fun x y => by ext; simp [mul_assoc] }
-  have h1 : Subgroup.comap φ.toMonoidHom (U.subgroupOf S) = U.subgroupOf S := hc.fixed φ
-  have : (⟨u, hUS hu⟩ : S) ∈ Subgroup.comap φ.toMonoidHom (U.subgroupOf S) := by
-    rw [h1]; exact hu
-  exact this
 
 theorem special_and_center {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V}

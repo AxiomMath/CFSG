@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -21,29 +23,6 @@ theorem exists_sylow_of_relIndex {G : Type*} [Group G] [Finite G] {P D : Subgrou
     ∃ R : Sylow 2 ↥D, (R : Subgroup ↥D) = P.subgroupOf D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact ⟨(hP.comap_subtype (K := D)).toSylow hodd, rfl⟩
-
-theorem secImage_sup_secB0 {Y : Subgroup X} (hY : Y ≤ h.secG0 y) :
-    h.secImage y (Y ⊔ h.secB0 y) = h.secImage y Y := by
-  show ((Y ⊔ h.secB0 y).subgroupOf (h.secG0 y)).map (h.secMk y) =
-    (Y.subgroupOf (h.secG0 y)).map (h.secMk y)
-  rw [subgroupOf_sup hY (h.secB0_le_G0 y), Subgroup.map_sup]
-  have h1 : ((h.secB0 y).subgroupOf (h.secG0 y)).map (h.secMk y) = ⊥ := by
-    rw [Subgroup.map_eq_bot_iff, Hyp52.ker_secMk]
-  rw [h1, sup_bot_eq]
-
-omit [Finite X] in
-theorem mem_normalizer_sup {A C : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hC : g ∈ normalizer (C : Set X)) : g ∈ normalizer ((A ⊔ C : Subgroup X) : Set X) := by
-  apply mem_normalizer_of_conjugate_eq
-  show (A ⊔ C).map (MulAut.conj g⁻¹).toMonoidHom = A ⊔ C
-  rw [Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) (conjugate_eq_of_mem_normalizer hA) (conjugate_eq_of_mem_normalizer hC)
-
-theorem mem_normalizer_of_secMk {Y : Subgroup X} (hBY : h.secB0 y ≤ Y) (hYG : Y ≤ h.secG0 y)
-    {g : ↥(h.secG0 y)} (hg : h.secMk y g ∈ normalizer (h.secImage y Y : Set (h.secBar y))) :
-    (g : X) ∈ normalizer (Y : Set X) := by
-  rw [normalizer_secImage hBY hYG] at hg
-  exact (secMk_mem_secImage_iff (hBY.trans le_normalizer) g).mp hg
 
 theorem relIndex_secImage {A C : Subgroup X} (hBA : h.secB0 y ≤ A) (hAC : A ≤ C)
     (hCG : C ≤ h.secG0 y) : (h.secImage y A).relIndex (h.secImage y C) = A.relIndex C := by
@@ -99,7 +78,7 @@ theorem mem_secImage_secC0 (hc : h.SecCond y)
     exact SubSylAux.mem_normalizer_of_secMk le_sup_right hJBG hqJ
   have hcG : c ∈ h.secG0 y := (mem_inf.mp hcC).2
   have hcN : c ∈ normalizer ((h.secJ0 y ⊔ h.secB0 y : Subgroup X) : Set X) :=
-    SubSylAux.mem_normalizer_sup (mem_normalizer_secJ0 hcG (hCN (mem_inf.mp hcC).1)) hcG
+    mem_normalizer_sup_of_mem (mem_normalizer_secJ0 hcG (hCN (mem_inf.mp hcC).1)) hcG
   have hlN : l ∈ normalizer ((h.secJ0 y ⊔ h.secB0 y : Subgroup X) : Set X) := by
     have e : l = (g : X) * c⁻¹ := by
       rw [← hlc]
@@ -160,7 +139,7 @@ theorem SecCond.subS_sylow (hc : h.SecCond y)
         normalizer ((h.subJ y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 (h.subS y) :=
-    (((B5a.isPGroup_S h).comap_subtype (K := h.secG0 y)).map (h.secMk y)).comap_subtype
+    (((isPGroup_S_aux h).comap_subtype (K := h.secG0 y)).map (h.secMk y)).comap_subtype
   have hBS : h.secB0 y ≤ h.S ⊓ h.secG0 y :=
     le_inf ((h.secB0_le_B y).trans (h.B_le.trans inf_le_left)) (h.secB0_le_G0 y)
   have hodd : ¬ 2 ∣ (h.subS y).relIndex (centralizer ({hc.subA} : Set ↥(h.secSubImg y)) ⊓

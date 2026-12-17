@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13821zz9
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,7 +29,7 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
     have e2 : q ^ 2 = 2 ^ (2 * n) := by rw [hqdef, ← pow_mul, mul_comm]
     have e3 : q ^ 3 = 2 ^ (3 * n) := by rw [hqdef, ← pow_mul, mul_comm]
     rw [hr, e2, e3]
-    exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+    exact (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
   have hLc : Nat.card ↥L = q ^ 3 * r * z := by
     rw [← hcard, hz]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
@@ -35,7 +37,7 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
   have hL2 : Nat.card ↥L = 2 ^ (n * 3) * (r * z) := by rw [hLc, hq3, mul_assoc]
   have hrz : Odd (r * z) := hrodd.mul hodd
   have hlow : 16482816 ≤ Nat.card ↥L := by
-    have h1 := le_card_sl3_of_three_le hn
+    have h1 := sl3_card_ge hn
     rw [hLc]
     calc 16482816 ≤ q ^ 3 * r := by rw [hr, mul_assoc] at *; exact h1
       _ ≤ q ^ 3 * r * z := Nat.le_mul_of_pos_right _ hz1
@@ -54,15 +56,15 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
   ·
     exfalso
     have e : ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F) ≃* ↥L := MulEquiv.ofBijective π
-      ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hR, hR.1⟩
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR, hR.1⟩
     have h1m := one_le hFc
     have h1 : Nat.card ↥L = 2 ^ m * (4 ^ m - 1) := by
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
         Vol2.Ch10.SecA.card_SL_two_pow hFc]
     have hodd' : Odd (4 ^ m - 1) := by
       rw [show (4 : ℕ) ^ m = 2 ^ (2 * m) by rw [pow_mul]; norm_num]
-      exact odd_two_pow_sub_one (by omega)
-    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hL2)
+      exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
+    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hL2)
     have h4 : q ^ 6 = 4 ^ m := by
       rw [hm3, hqdef, ← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
       ring_nf
@@ -71,21 +73,21 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
   ·
     obtain ⟨F, _, _, hFc, π, hR⟩ := hnat
     have e : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) ≃* ↥L := MulEquiv.ofBijective π
-      ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hR, hR.1⟩
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR, hR.1⟩
     have h1m := one_le hFc
     rcases Nat.lt_or_ge m 2 with h2 | h2
     · exfalso
       have hm1 : m = 1 := by omega
       subst hm1
       refine small (M := 168) (le_of_eq ?_) (by norm_num)
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-        Vol2.Ch10.SecA.card_SL_three_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+        Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFc]
       norm_num
     · exact ⟨m, h2, F, inferInstance, inferInstance, hFc, π, hR⟩
   ·
     exfalso
     have e : ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) ≃* ↥L := MulEquiv.ofBijective π
-      ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hR, hR.1⟩
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR, hR.1⟩
     have h1m := one_le hFc
     have h1 : Nat.card ↥L = 2 ^ (4 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) := by
       rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_Sp4_pow hFc]
@@ -94,8 +96,8 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
       subst hm1
       exact small (M := 720) (le_of_eq (by rw [h1]; norm_num)) (by norm_num)
     · have hodd' : Odd ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) :=
-        (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
-      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hL2)
+        (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
+      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hL2)
       set s := 2 ^ m with hs
       have e2 : (2 : ℕ) ^ (2 * m) = s ^ 2 := by rw [hs, ← pow_mul, mul_comm]
       have e4 : (2 : ℕ) ^ (4 * m) = s ^ 4 := by rw [hs, ← pow_mul, mul_comm]
@@ -104,15 +106,15 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
       exact false_of_sp4_sl3_eq hq4 hz1 hqs hodd2
   ·
     exfalso
-    have := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFc
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFc
     have e : ↥(quasithinG2 F) ≃* ↥L := MulEquiv.ofBijective π
-      ⟨G64.RealizesVia.injective_of_faithful' (FFC.zornQ_faithful _ le_rfl) hR, hR.1⟩
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hR, hR.1⟩
     have h1m := one_le hFc
     rcases Nat.lt_or_ge m 2 with h2 | h2
     · have hm1 : m = 1 := by omega
       subst hm1
       refine small (M := 12096) (le_of_eq ?_) (by norm_num)
-      rw [← Nat.card_congr e.toEquiv, U3.card_quasithinG2_two (by rw [hFc]; norm_num)]
+      rw [← Nat.card_congr e.toEquiv, C124.card_G2_two (by rw [hFc]; norm_num)]
     · set s := 2 ^ m with hs
       have h1 : Nat.card ↥L = 2 ^ (6 * m) * ((s ^ 6 - 1) * (s ^ 2 - 1)) := by
         rw [← Nat.card_congr e.toEquiv, card_quasithinG2_1527d hFc, hFc, hs, ← pow_mul,
@@ -121,8 +123,8 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
       have e2 : (2 : ℕ) ^ (2 * m) = s ^ 2 := by rw [hs, ← pow_mul, mul_comm]
       have hodd' : Odd ((s ^ 6 - 1) * (s ^ 2 - 1)) := by
         rw [← e6, ← e2]
-        exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
-      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hL2)
+        exact (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
+      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hL2)
       have hqs : s ^ 6 = q ^ 3 := by rw [hq3, ← e6, hm3]
       exact false_of_g2_sl3_eq hq4 hz1 hqs hodd2
   ·
@@ -131,7 +133,7 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
     calc Nat.card ↥L ≤ Nat.card ↥⁅quasithinG2 F, quasithinG2 F⁆ :=
           Nat.card_le_card_of_surjective _ hR.1
       _ ≤ Nat.card ↥(quasithinG2 F) := Subgroup.card_le_of_le (Subgroup.commutator_le_self _)
-      _ = 12096 := U3.card_quasithinG2_two (by rw [hFc]; norm_num)
+      _ = 12096 := C124.card_G2_two (by rw [hFc]; norm_num)
   ·
     exfalso
     refine small (M := 60) ?_ (by norm_num)
@@ -175,7 +177,7 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
     calc Nat.card ↥L ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 F) :=
           Nat.card_le_card_of_surjective _ hR.1
       _ = 20160 := by
-        rw [Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_four_of_two hF2]
+        rw [StatedAPI.card_statedSL, card_sl_four hF2]
   ·
     exfalso
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
@@ -183,21 +185,21 @@ theorem natural_sl3_of_pair {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
     calc Nat.card ↥L ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 F) :=
           Nat.card_le_card_of_surjective _ hR.1
       _ = 9999360 := by
-        rw [Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_five_of_two hF2]
+        rw [StatedAPI.card_statedSL, card_sl_five hF2]
   ·
     exfalso
     refine small (M := 20160) ?_ (by norm_num)
     calc Nat.card ↥L ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) :=
           Nat.card_le_card_of_surjective _ hR.1
       _ = 20160 := by
-        rw [Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_four_of_two (by simp)]
+        rw [StatedAPI.card_statedSL, card_sl_four (by simp)]
   ·
     exfalso
     refine small (M := 9999360) ?_ (by norm_num)
     calc Nat.card ↥L ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2)) :=
           Nat.card_le_card_of_surjective _ hR.1
       _ = 9999360 := by
-        rw [Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_five_of_two (by simp)]
+        rw [StatedAPI.card_statedSL, card_sl_five (by simp)]
 
 open scoped commutatorElement in
 theorem commutator_eq_of_faithful {Y : Type} [Group Y] {L A : Subgroup Y}
@@ -250,7 +252,7 @@ theorem commutator_eq_of_faithful {Y : Type} [Group Y] {L A : Subgroup Y}
   rw [eq_bot_iff]
   intro a ha
   rw [Subgroup.mem_bot]
-  refine hfaith a ha (B5.commute_of_comm_central (B5.commutator_L_perfect' hq)
+  refine hfaith a ha (B5.commute_of_comm_central (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq)
     (fun l hl => (Subgroup.mem_normalizer_iff.mp (hAL ha) l).mp hl) hZ fun l hl => ?_)
   have h1 : ⁅l, a⁆ ∈ ⁅L, A⁆ := Subgroup.commutator_mem_commutator hl ha
   have e : ⁅a, l⁆ = ⁅l, a⁆⁻¹ := by simp only [commutatorElement_def]; group
@@ -277,7 +279,7 @@ theorem fixProp_of_b51 {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, v ^
   have hoddK : Odd (Nat.card (Subgroup.center ↥Kr)) := Odd.of_dvd_nat hoddZ hdvd
   have hcardK' := hcardK.trans hcard
   have hlow : 16482816 ≤ Nat.card ↥Kr := by
-    have h1 := le_card_sl3_of_three_le hn
+    have h1 := sl3_card_ge hn
     have h2 : Nat.card ↥Kr = Nat.card (↥Kr ⧸ Subgroup.center ↥Kr) *
         Nat.card (Subgroup.center ↥Kr) := Subgroup.card_eq_card_quotient_mul_card_subgroup _
     rw [h2, hcardK']
@@ -323,7 +325,7 @@ theorem fixProp_of_b51 {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, v ^
       ⟨F, inferInstance, inferInstance, hFc, π, hR i⟩
     have hm : 2 ≤ m := by
       have e : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) ≃* ↥Kr := MulEquiv.ofBijective π
-        ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) (hR 0), (hR 0).1⟩
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hR 0), (hR 0).1⟩
       by_contra hlt
       have h1 : 1 ≤ m := by
         by_contra h0
@@ -333,8 +335,8 @@ theorem fixProp_of_b51 {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, v ^
       have hm1 : m = 1 := by omega
       subst hm1
       have h168 : Nat.card ↥Kr = 168 := by
-        rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-          Vol2.Ch10.SecA.card_SL_three_pow hFc]
+        rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+          Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFc]
         norm_num
       omega
     obtain ⟨k₀, hk₀N, hk₀⟩ := exists_fpf_of_natural_sl3 (hnat 0) hm κ hκ hsyl hker
@@ -385,10 +387,10 @@ theorem fixProp_of_b51 {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, v ^
       calc Nat.card ↥Kr ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL m (ZMod 2)) :=
             Nat.card_le_card_of_surjective _ hR1.1
         _ ≤ 9999360 := by
-          rw [Vol2.Ch10.SecA.card_statedSL]
+          rw [StatedAPI.card_statedSL]
           rcases hm45 with rfl | rfl
-          · rw [Vol2.Ch10.SecA.card_SL_four_of_two (by simp)]; norm_num
-          · rw [Vol2.Ch10.SecA.card_SL_five_of_two (by simp)]
+          · rw [card_sl_four (by simp)]; norm_num
+          · rw [card_sl_five (by simp)]
     omega
   ·
     exfalso
@@ -397,10 +399,10 @@ theorem fixProp_of_b51 {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, v ^
       calc Nat.card ↥Kr ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL m (ZMod 2)) :=
             Nat.card_le_card_of_surjective _ (hR ⟨0, by omega⟩).1
         _ ≤ 9999360 := by
-          rw [Vol2.Ch10.SecA.card_statedSL]
+          rw [StatedAPI.card_statedSL]
           rcases hm45 with rfl | rfl
-          · rw [Vol2.Ch10.SecA.card_SL_four_of_two (by simp)]; norm_num
-          · rw [Vol2.Ch10.SecA.card_SL_five_of_two (by simp)]
+          · rw [card_sl_four (by simp)]; norm_num
+          · rw [card_sl_five (by simp)]
     omega
 
 end CFSG.Quasithin.H13.A6.A6S20

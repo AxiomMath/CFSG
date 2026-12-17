@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.HatA6Concl
 public import CFSG.Quasithin.Vol2.KGFactC31HeSx
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.He7223.GlueOrd
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -108,7 +111,7 @@ theorem isHat_comap
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRM).toEquiv, hRc]
   have hcM : Nat.card M = 69120 := by
     change Nat.card ↥(lGrp.comap ι) = 69120
-    rw [hι.card_comap hLsP, card_Ls]
+    rw [hι.card_comap hLsP, CertificateChecks.KernelHe7223.card_lGrp]
   have hcq : Nat.card (↥M ⧸ R.subgroupOf M) = 1080 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (R.subgroupOf M)
     rw [hcM, hRMc] at h1
@@ -116,7 +119,7 @@ theorem isHat_comap
   have hφk : Nat.card φ.ker = 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv,
-      M24.card_alt6, hcq] at h1
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcq] at h1
     omega
   have hcommM : commutator ↥M = ⊤ := by
     have hcommLs : commutator ↥lGrp = ⊤ := by
@@ -134,7 +137,7 @@ theorem isHat_comap
       (QuotientGroup.mk'_surjective (R.subgroupOf M)), ← Subgroup.map_commutator,
       ← _root_.commutator_def, hcommM]
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  exact isHat_of_surj (CFSG.Quasithin.H13.alternatingGroup_nonabelian (by norm_num))
+  exact isHat_of_surj (alternatingGroup_nonabelian (by norm_num))
     hperfQ φ hφs hφk
 
 omit [Finite A] in

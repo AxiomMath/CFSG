@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniBlocks
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexTransport
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,7 +18,7 @@ open Matrix CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.LeviBlock
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.AGLEmbedding.ParabPrime (perfectJoin)
-open CFSG.RankThree.PartOne.OutStructure (exists_pow_eq_of_pow_eq ringAut_comm)
+open CFSG.RankThree.PartOne.OutStructure (exists_pow_eq_of_pow_eq)
 open scoped Pointwise commutatorElement
 
 theorem uniActsInnerly_of_levi_data_index
@@ -704,44 +706,6 @@ end BlockGU
 
 section Cover
 
-theorem uniCenter_le_of_compParab {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
-    (hCP : CompParab L P) {z : ↥L} (hz : z ∈ Subgroup.center ↥L) : (z : Y) ∈ P := by
-  obtain ⟨-, T, ⟨hTL, -, -⟩, hN⟩ := hCP.parab
-  refine hN ⟨z.2, ?_⟩
-  show (z : Y) ∈ Subgroup.normalizer (T : Set Y)
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  have hc : ∀ t' ∈ L, (z : Y) * t' = t' * z := fun t' ht' =>
-    congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨t', ht'⟩).symm
-  constructor
-  · intro ht
-    have := hc t (hTL ht)
-    rw [this, mul_inv_cancel_right]
-    exact ht
-  · intro ht
-    have htL : t ∈ L := by
-      have := L.mul_mem (L.mul_mem (L.inv_mem z.2) (hTL ht)) z.2
-      simpa [mul_assoc] using this
-    have := hc t htL
-    rwa [this, mul_inv_cancel_right] at ht
-
-theorem uniMem_of_normalizes_coverSub {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
-    (hCP : CompParab L P) {K : Type} [Group K] (ρ : K →* ↥L) (hρs : Function.Surjective ρ)
-    {Q : Subgroup K} (hQ : Q = (P.subgroupOf L).comap ρ) {s : K}
-    (hs : ∀ x ∈ Q, s * x * s⁻¹ ∈ Q) : s ∈ Q := by
-  have hmemQ : ∀ x : K, x ∈ Q ↔ ((ρ x : ↥L) : Y) ∈ P := fun x => by
-    rw [hQ]
-    rfl
-  have hN : ((ρ s : ↥L) : Y) ∈ Subgroup.normalizer (P : Set Y) := by
-    refine Subgroup.mem_normalizer_fintype fun p hp => ?_
-    obtain ⟨x, hx⟩ := hρs ⟨p, hCP.parab.1 hp⟩
-    have hxQ : x ∈ Q := (hmemQ x).2 (by rw [hx]; exact hp)
-    have h1 := (hmemQ _).1 (hs x hxQ)
-    simpa [map_mul, map_inv, hx] using h1
-  exact (hmemQ s).2
-    (CFSG.HardMathSupport.Curtis.UnitaryLevi.mem_of_mem_normalizer_of_isParabolicTwo
-      hCP.parab (ρ s).2 hN)
-
 end Cover
 
 section LeviData
@@ -767,7 +731,7 @@ theorem uniBlockOK (h : UnitaryFieldData 2 f K) (hε : ε ≤ 1) {I : Finset ℕ
   rcases j with _ | b
   · exact blockOK_gu_su h hε hq
   · have hm := two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq)
+      (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq)
     exact blockOK_gl_sl _ hm
 
 theorem uniBlockSub_subsingleton_of_card_three (h : UnitaryFieldData 2 f K) (hε : ε ≤ 1)
@@ -901,7 +865,7 @@ theorem uniActsInnerly_of_compat
     have h2 : ρ (uniConjSU A hA x) = ((MulAut.conjNormal a : MulAut ↥L) (ρ x) *
         (ρ (uniConjSU A hA x))⁻¹)⁻¹ * (MulAut.conjNormal a : MulAut ↥L) (ρ x) := by group
     rw [h2]
-    exact P.mul_mem (uniCenter_le_of_compParab hCP (Subgroup.inv_mem _ h1))
+    exact P.mul_mem (center_le_of_compParab hCP (Subgroup.inv_mem _ h1))
       ((Subgroup.mem_normalizer_iff.1 haN _).1 hx)
   set δ : Kˣ := GeneralLinearGroup.det A with hδ
   have hδn : h.norm (δ : K) = 1 := by
@@ -942,7 +906,7 @@ theorem uniActsInnerly_of_compat
       Subtype.ext (by simp [s₁, uniConjSU_coe, mul_assoc])
     rw [e]
     exact hQA _ (hdQ' x hx)
-  have hs₁Q : s₁ ∈ Q := uniMem_of_normalizes_coverSub hCP ρ hρs hcomap.symm hs₁N
+  have hs₁Q : s₁ ∈ Q := mem_of_normalizes_coverSub hCP ρ hρs hcomap.symm hs₁N
   let φ₀ : ↥Q →* ↥Q := ((uniConjSU A hA).toMonoidHom.comp Q.subtype).codRestrict Q
     fun x => hQA x x.2
   have hφinj : Function.Injective φ₀ := fun x y hxy =>

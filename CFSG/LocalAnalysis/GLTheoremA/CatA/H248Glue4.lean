@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248Facts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,22 +10,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H248
 open scoped commutatorElement
 open scoped Pointwise
 
-theorem card_le_pow_factorization {K : Type} [Group K] [Finite K] {q : ℕ} (hq : q.Prime)
-    {W H : Subgroup K} (hHW : H ≤ W) (hH : IsPGroup q H) :
-    Nat.card H ≤ q ^ (Nat.card W).factorization q := by
-  have := Fact.mk hq
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hH
-  have hdvd : Nat.card H ∣ Nat.card W := Subgroup.card_dvd_of_le hHW
-  have hWne : Nat.card W ≠ 0 := Nat.card_pos.ne'
-  have hk2 : q ^ k ∣ Nat.card W := by rw [← hk]; exact hdvd
-  have hk' := (Nat.Prime.pow_dvd_iff_le_factorization hq hWne).mp hk2
-  rw [hk]
-  exact Nat.pow_le_pow_right hq.pos hk'
-
 def sylowOfCard {K : Type} [Group K] [Finite K] {q : ℕ} (hq : q.Prime) (Q : Subgroup K)
     (hQ : IsPGroup q Q) (hcard : Nat.card Q = q ^ (Nat.card K).factorization q) : Sylow q K :=
   Sylow.mk Q ⟨hQ, fun {R} hR hle => by
-    have h1 := card_le_pow_factorization hq (le_top : R ≤ ⊤) hR
+    have h1 := card_pSub_le_vp hq (le_top : R ≤ ⊤) hR
     rw [Subgroup.card_top] at h1
     exact le_of_eq (Subgroup.eq_of_le_of_card_ge hle (by rw [hcard]; exact h1)).symm⟩
 
@@ -85,7 +74,7 @@ theorem card_inf_normal {K : Type} [Group K] [Finite K] {q : ℕ} (hq : q.Prime)
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
   apply le_antisymm
-  · exact card_le_pow_factorization hq inf_le_right hQ'W
+  · exact card_pSub_le_vp hq inf_le_right hQ'W
   · rw [← hRcard]
     exact Subgroup.card_le_of_le (le_inf hRQ' hRW)
 

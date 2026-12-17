@@ -5,8 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicRuCover
 public import Certificates.Certificate15022
 public import Certificates.Certificate15023
 public import Certificates.Certificate15024
-public import Certificates.Certificate15025
-public import Certificates.Certificate15026
+import Certificates.Kernel.CosetJ.RhoRu
+import Certificates.Kernel.CosetJ.Ru
 
 public section
 
@@ -19,26 +19,11 @@ theorem ru_censusCheck :
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, h⟩ := Certificates.certificate15022
   exact census_of_ruCheckR h
 
-theorem ru_endCheck : RuEndFactsK :=
-  Certificates.certificate15023
-
-theorem ru_tabCheck :
-    CFSG.Sporadic.Recognition.RuMultiplier.RuTabFact :=
-  Certificates.certificate15024
-
-theorem ru_rhoCheck :
-    CFSG.Sporadic.Recognition.RuMultiplier.ruRhoCheck = true :=
-  Certificates.certificate15025
-
-theorem ru_l0Check :
-    CFSG.Sporadic.Recognition.RuMultiplier.RuIndexK :=
-  Certificates.certificate15026
-
 theorem sporadicCaseOdd_Ru
     (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) :
     SporadicCaseOdd .Ru :=
-  sporadicCaseOdd_Ru_of_check ru_censusCheck ru_endCheck
-    (ruCentralTwoGroupOrderBound_of_checks ru_tabCheck ru_l0Check)
-    (ruDoubleCoverTwoBLift_of_checks ru_tabCheck ru_rhoCheck ru_l0Check) h32 h33
+  sporadicCaseOdd_Ru_of_check ru_censusCheck Certificates.certificate15023
+    (ruCentralTwoGroupOrderBound_of_checks Certificates.certificate15024 CertificateChecks.KernelCosetJ.Ru.index_le)
+    (ruDoubleCoverTwoBLift_of_checks Certificates.certificate15024 CertificateChecks.KernelCosetJ.RhoRu.check CertificateChecks.KernelCosetJ.Ru.index_le) h32 h33
 
 end CFSG.ComponentClassification.RankTwoSporadic.Ru

@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S4SevenB2
 public import CFSG.LargeExtraspecial.S4SevenA6
 public import CFSG.LargeExtraspecial.S4SevenB
 public import CFSG.LargeExtraspecial.S4SevenC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -43,12 +44,12 @@ theorem le_normalizer_inf_sup_inf {A B N : Subgroup X} (hAN : A ≤ normalizer (
     (hNA : N ≤ normalizer (A : Set X)) :
     A ≤ normalizer (((A ⊓ N) ⊔ (B ⊓ N) : Subgroup X) : Set X) := by
   intro a ha
-  refine mem_normalizer_of_conj_le fun p hp => ?_
+  refine mem_normalizer_of_forall fun p hp => ?_
   have hle : (A ⊓ N) ⊔ (B ⊓ N) ≤ ((A ⊓ N) ⊔ (B ⊓ N)).comap (MulAut.conj a).toMonoidHom := by
     refine sup_le ?_ ?_
     · intro y hy
       obtain ⟨hyA, hyN⟩ := mem_inf.mp hy
-      exact mem_sup_left (mem_inf.mpr ⟨mul_mem (mul_mem ha hyA) (inv_mem ha),
+      exact Subgroup.mem_sup_left (mem_inf.mpr ⟨mul_mem (mul_mem ha hyA) (inv_mem ha),
         (mem_normalizer_iff.mp (hAN ha) y).mp hyN⟩)
     · intro y hy
       obtain ⟨hyB, hyN⟩ := mem_inf.mp hy
@@ -60,7 +61,7 @@ theorem le_normalizer_inf_sup_inf {A B N : Subgroup X} (hAN : A ≤ normalizer (
       rw [mem_comap]
       show a * y * a⁻¹ ∈ (A ⊓ N) ⊔ (B ⊓ N)
       rw [show a * y * a⁻¹ = (a * y * a⁻¹ * y⁻¹) * y by group]
-      exact mul_mem (mem_sup_left hc) (mem_sup_right (mem_inf.mpr ⟨hyB, hyN⟩))
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hyB, hyN⟩))
   exact hle hp
 
 end Abstract
@@ -87,7 +88,7 @@ theorem timmesfeld_4_7_b (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2 
     (Nbar_eq_N0bar_or hCE H C ht hD hpair).resolve_right fun h => hnA h.1
   have hRN : Rbar S g t ≤ normalizer (Nbar S g t : Set S.O) := by
     intro r hr
-    refine mem_normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨k', rfl⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar hr)
     exact conj_mem_Nbar haQ (commute_of_mem_Rbar haQ hr) hx
   have htk : ∀ {k' : S.M}, S.ρ k' ∈ Rbar S g t → t ∈ S.Lbar ((k' : G) * g) := by
@@ -141,16 +142,16 @@ theorem timmesfeld_4_7_b (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2 
     have hlN : l ∈ Nbar S g t := by
       have := (mem_normalizer_iff.mp (hRN (inv_mem hk')) _).mp hyN
       rwa [show (S.ρ k')⁻¹ * (S.ρ k' * l * (S.ρ k')⁻¹) * (S.ρ k')⁻¹⁻¹ = l by group] at this
-    exact (mem_normalizer_iff.mp (hPR hk') l).mp (mem_sup_left (mem_inf.mpr ⟨hl, hlN⟩))
+    exact (mem_normalizer_iff.mp (hPR hk') l).mp (Subgroup.mem_sup_left (mem_inf.mpr ⟨hl, hlN⟩))
   have haQk := conj_mem_QG' S k.2 haQ
   have hcomm := commutator_sup_le_inf (A := S.Lbar g ⊓ Nbar S g t)
     (B := S.Lbar ((k : G) * g) ⊓ Nbar S g t)
-    (fun a ha a' ha' => Lbar_comm S haQ (mem_inf.mp ha).1 (mem_inf.mp ha').1)
-    (fun b hb b' hb' => Lbar_comm S haQk (mem_inf.mp hb).1 (mem_inf.mp hb').1)
-    (fun b hb => mem_normalizer_of_conj_le fun a ha => mem_inf.mpr
+    (fun a ha a' ha' => Setting.Lbar_comm S haQ (mem_inf.mp ha).1 (mem_inf.mp ha').1)
+    (fun b hb b' hb' => Setting.Lbar_comm S haQk (mem_inf.mp hb).1 (mem_inf.mp hb').1)
+    (fun b hb => mem_normalizer_of_forall fun a ha => mem_inf.mpr
       ⟨(mem_normalizer_iff.mp (hNLg (mem_inf.mp hb).2) a).mp (mem_inf.mp ha).1,
         (mem_normalizer_iff.mp (hRN (hLkR (mem_inf.mp hb).1)) a).mp (mem_inf.mp ha).2⟩)
-    (fun a ha => mem_normalizer_of_conj_le fun b hb => mem_inf.mpr
+    (fun a ha => mem_normalizer_of_forall fun b hb => mem_inf.mpr
       ⟨(mem_normalizer_iff.mp (hNLk (mem_inf.mp ha).2) b).mp (mem_inf.mp hb).1,
         (mem_normalizer_iff.mp (hRN (hLR (mem_inf.mp ha).1)) b).mp (mem_inf.mp hb).2⟩)
   refine ⟨hRY.trans (by rw [hLk]), hNP, ?_⟩
@@ -161,10 +162,10 @@ theorem timmesfeld_4_7_b (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2 
   refine mem_inf.mpr ⟨mem_centralizer_iff.mpr fun x hx => ?_, hyL⟩
   have hxY : x ∈ Y := hRY ▸ hx
   have hle : Y ≤ centralizer {y} := by
-    refine sup_le (fun l hl => mem_centralizer_singleton_iff.mpr (Lbar_comm S haQ hl hyL)) ?_
+    refine sup_le (fun l hl => mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S haQ hl hyL)) ?_
     rw [← hLk]
     intro l hl
-    exact mem_centralizer_singleton_iff.mpr (Lbar_comm S haQk hl hyLk)
+    exact mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S haQk hl hyLk)
   exact (mem_centralizer_singleton_iff.mp (hle hxY))
 
 end CFSG.LargeExtraspecial.S4

@@ -1,19 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofOuter
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Tactic.Matrix.Swaps
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec12.Hering129D4H
-
-theorem sl2c2_two_eq_zero {k : Type} [Field k] [CharP k 2] : (2 : k) = 0 :=
-  CharTwo.two_eq_zero
-
-theorem sl2c2_fin_two_ext {R : Type*} {a b c d a' b' c' d' : R} (h1 : a = a')
-    (h2 : b = b') (h3 : c = c') (h4 : d = d') :
-    (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) R) = !![a', b'; c', d'] := by
-  subst h1 h2 h3 h4
-  rfl
 
 theorem sl2c2_fin_two_entries {R : Type*} {a b c d a' b' c' d' : R}
     (h : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) R) = !![a', b'; c', d']) :
@@ -37,7 +32,7 @@ theorem sl2c2_conj_of_vec {k : Type} [Field k] [Finite k] [CharP k 2] {a b c e p
   · rw [Matrix.det_fin_two_of]
     linear_combination hs
   · rw [Matrix.mul_fin_two, Matrix.mul_fin_two]
-    apply sl2c2_fin_two_ext
+    apply Sec11.Item1118Res3Proof.fin_two_eq_of
     · linear_combination (s * (a * p + b * q)) * h2
     · linear_combination s * ((p * a + b * q) * htr - p * hdet - p * h2)
     · linear_combination (s * (c * p + e * q)) * h2
@@ -48,7 +43,7 @@ theorem sl2c2_conj_matrix {k : Type} [Field k] [Finite k] [CharP k 2]
     ∃ P : Matrix (Fin 2) (Fin 2) k, P.det = 1 ∧ M * P = P * !![0, 1; -1, -1] := by
   obtain ⟨a, b, c, e, rfl⟩ : ∃ a b c e : k, M = !![a, b; c, e] :=
     ⟨M 0 0, M 0 1, M 1 0, M 1 1, Matrix.eta_fin_two M⟩
-  have h2 : (2 : k) = 0 := sl2c2_two_eq_zero
+  have h2 : (2 : k) = 0 := GF2n.Smith81.seg_two
   rw [Matrix.det_fin_two_of] at hdet
   rw [pow_three', Matrix.mul_fin_two, Matrix.mul_fin_two, Matrix.one_fin_two] at hM3
   obtain ⟨E00, E01, E10, E11⟩ := sl2c2_fin_two_entries hM3
@@ -70,7 +65,7 @@ theorem sl2c2_conj_matrix {k : Type} [Field k] [Finite k] [CharP k 2]
       linear_combination haa - (a - 1) * h2
     have ha' : a = 1 := sub_eq_zero.1 (mul_self_eq_zero.1 ha)
     rw [Matrix.one_fin_two]
-    exact sl2c2_fin_two_ext ha' hb hc (hae.symm.trans ha')
+    exact Sec11.Item1118Res3Proof.fin_two_eq_of ha' hb hc (hae.symm.trans ha')
   have G : (a + e) ^ 2 - 1 = 0 := by
     by_contra hD
     apply N

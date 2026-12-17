@@ -69,14 +69,6 @@ theorem commOf (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) {J J' : Subg
     (uniqInvOf H hJ') hx
   exact commute_of_trivialOnQuot (h2gOf H J' hJ'.1) h1 hy
 
-theorem tmemOf (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) : t ∈ W := by
-  rw [← (stdOf H).datum.sq₁]
-  exact W.mul_mem H.hu₁ H.hu₁
-
-theorem abelianOf (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) :
-    ∀ x ∈ W, ∀ y ∈ W, x * y = y * x :=
-  Q3.Q3T6.abelian_of_mem_WSet3 (hypOf H) H.hW
-
 theorem memKOf (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) : K ∈ twinSet Ω[R] K :=
   mem_twinSet_self (stdOf H).datum.mem (stdOf H).datum.hz
 

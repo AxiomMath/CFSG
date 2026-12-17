@@ -53,7 +53,7 @@ theorem twentySeven_dvd_fixedSubgroup_largeRee {a : ℕ} (ha : 1 ≤ a) {F : Typ
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK hp β hβord α'
     hα'p ⟨x, hxβ⟩
-  obtain ⟨b, hbp, hbcard, hfix⟩ := largeRee_fixed_data_of_odd hK hp hp2 β hβord
+  obtain ⟨b, hbp, hbcard, hfix⟩ := SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 β hβord
   have : Finite (fixSubfield β) := Subtype.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hchar : CharP (fixSubfield β) F4.prime := by
@@ -62,7 +62,7 @@ theorem twentySeven_dvd_fixedSubgroup_largeRee {a : ℕ} (ha : 1 ≤ a) {F : Typ
       rw [← Nat.card_eq_fintype_card, hbcard])
   have hcard2 : Nat.card (fixedSubgroup α') =
       Nat.card (fixedSubgroup (F4.reeGammaFieldAut F a β)) :=
-    (card_fixedSubgroup_eq_of_intertwine (MulAut.conj g : _ ≃* _) _ α' fun y => by
+    (LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (MulAut.conj g : _ ≃* _) _ α' fun y => by
       rw [hg]
       simp [MulAut.mul_apply]
       group).symm

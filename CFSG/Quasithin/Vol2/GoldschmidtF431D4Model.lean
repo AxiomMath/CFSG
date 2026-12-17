@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Gen
-public import Certificates.Certificate4234
+import Certificates.Kernel.S63K.IBind
+import Certificates.Kernel.S63K.L4234
+public import Certificates.Data.D4HexLinkCheck
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -18,15 +21,13 @@ theorem cz_eq : cz = mkClass d4Gens z0R := by
   unfold cz
   rfl
 
-theorem d4Gens_size' : d4Gens.size = 8 := rfl
-
 section Link
 
 theorem link_parts : gensOK d4Gens = true ∧
     classTreeOK d4Gens z0R cz.T cz.P cz.K cz.idx = true ∧ cz.T.size = 819 ∧
     ∀ j < 8, ∀ i < 819, (permArrs[j]!)[i]! < 819 ∧
       cz.T[(permArrs[j]!)[i]!]! = conjR d4Gens[j]! cz.T[i]! := by
-  have h := Certificates.certificate4234
+  have h := CertificateChecks.KernelS63.L4234.c4234
   simp only [CFSG.D4Hex.linkCheck, Bool.and_eq_true] at h
   obtain ⟨⟨h, -⟩, -⟩ := h
   simp only [linkCheckOn, Bool.and_eq_true, beq_iff_eq] at h
@@ -36,19 +37,9 @@ theorem link_parts : gensOK d4Gens = true ∧
   have := allLt_spec (allLt_spec hp hj) hi
   simpa only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] using this
 
-theorem lineCheck_true : lineCheck = true := by
-  have h := Certificates.certificate4234
-  simp only [CFSG.D4Hex.linkCheck, Bool.and_eq_true] at h
-  exact h.1.2
-
-theorem baseFlagCheck_true : baseFlagCheck = true := by
-  have h := Certificates.certificate4234
-  simp only [CFSG.D4Hex.linkCheck, Bool.and_eq_true] at h
-  exact h.2
-
 theorem gens_hyp : ∀ k < d4Gens.size, RepE d4E d4Gens[k]! (d4GenG k) ∧
     d4GenG k * d4GenG k = 1 :=
-  mul_self_of_gensOK (fun _ hk => repE_d4Gens (by rw [d4Gens_size'] at hk; exact hk))
+  mul_self_of_gensOK (fun _ hk => repE_d4Gens (by rw [CertificateChecks.KernelS63.ID.gens_size] at hk; exact hk))
     link_parts.1
 
 theorem lt_size_cz {i : ℕ} (hi : i < 819) : i < cz.T.size := by
@@ -89,7 +80,7 @@ theorem zElt_injective : Function.Injective zElt := by
 theorem gen_conj {j : ℕ} (hj : j < 8) (i : Fin 819) :
     d4GenG j * zElt i * (d4GenG j)⁻¹ =
       zElt ⟨(permArrs[j]!)[i.1]!, (link_parts.2.2.2 j hj i.1 i.2).1⟩ := by
-  have hg := gens_hyp j (by rw [d4Gens_size']; exact hj)
+  have hg := gens_hyp j (by rw [CertificateChecks.KernelS63.ID.gens_size]; exact hj)
   have h1 := repE_conjR hg.1 (repE_zElt i) hg.2
   have h2 := (link_parts.2.2.2 j hj i.1 i.2).2
   have h3 := repE_zElt ⟨(permArrs[j]!)[i.1]!, (link_parts.2.2.2 j hj i.1 i.2).1⟩
@@ -210,3 +201,29 @@ theorem smul_pt0_iff (g : D) : g • pt0 = pt0 ↔ g * d4z = d4z * g := by
 end Link
 
 end CFSG.Quasithin.D4Hex
+
+end
+
+namespace CFSG.Quasithin.D4Hex
+
+public theorem finite_D : Finite D :=
+  Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
+
+end CFSG.Quasithin.D4Hex
+
+namespace CFSG.Quasithin.Background.Harris.R1.D4Vert
+open CFSG.LargeExtraspecial.S63
+
+public theorem d4Word_reverse {w : List ℕ} (hw : ∀ k ∈ w, k < 8) :
+    (d4Word w)⁻¹ = d4Word w.reverse := by
+  induction w with
+  | nil => simp [d4Word]
+  | cons k w ih =>
+    have hk := hw k List.mem_cons_self
+    have ih := ih fun k' hk' => hw k' (List.mem_cons_of_mem k hk')
+    have hk2 : (d4GenG k)⁻¹ = d4GenG k := inv_eq_of_mul_eq_one_right (CertificateChecks.KernelS63.I21111.gens_inv hk)
+    have hc : d4Word (k :: w) = d4GenG k * d4Word w := by simp [d4Word]
+    rw [hc, mul_inv_rev, ih, hk2, List.reverse_cons, LargeExtraspecial.A2Mod.d4Word_append]
+    simp [d4Word]
+
+end CFSG.Quasithin.Background.Harris.R1.D4Vert

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveQ
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveQbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,7 +61,7 @@ theorem qbarNoComponent_of_eps_one
     · rw [h1]; exact one_mem _
     · rw [h1]; exact mem_zpowers z
   have hzpow : ∀ y : G, y ∈ zpowers z ↔ y = 1 ∨ y = z := fun y =>
-    ⟨eq_one_or_eq_of_mem_zpowers_of_sq hz2, by
+    ⟨mem_zpowers_involution hz2, by
       rintro (h1 | h1) <;> rw [h1]
       · exact one_mem _
       · exact mem_zpowers z⟩

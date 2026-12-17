@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09Field
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIBase
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -80,15 +84,6 @@ end Graph
 section Field
 
 open scoped Matrix
-
-theorem isCyclic_ringEquiv (K : Type) [Field K] [Finite K] : IsCyclic (K ≃+* K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, -, n, hp, hK⟩ := FiniteField.card' K
-  have hK' : Nat.card K = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hK]
-  exact (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic hp K hK').2
-
-theorem finite_ringEquiv (K : Type) [Field K] [Finite K] : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
 
 theorem matField_cyclic {ι K R : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K] [Group R]
     (H : Subgroup (GL ι K))
@@ -184,7 +179,7 @@ theorem recOmegaMinus_cyc {n j : ℕ} (hn4 : 4 ≤ n) (Q : LargeEvenRawCont)
     (h : LargeEvenRecipeOmegaMinus (n - 1) (2 ^ j) Q) :
     LargeEvenRecipeOmegaMinus (n - 1) (2 ^ j) (CycCont Q) := by
   obtain ⟨K, hF, hfin, hK, b, c, hirr, hQ⟩ := h
-  have : CharP K 2 := charP_two_of_card_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ⟨K, hF, hfin, hK, b, c, hirr, ⟨hQ, phiQ_cyclic hn4 hirr⟩⟩
 
 theorem recChevalley_cyc {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) {q : ℕ} (derived : Bool)

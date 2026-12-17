@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -46,27 +48,6 @@ namespace CFSG.OddStandard.Harada75
 
 open Subgroup
 open scoped commutatorElement
-
-private theorem ord8_inv_mul_mem {M : Type} [Group M] [Finite M] {H K : Subgroup M}
-    (hHK : H ≤ K) (hcard : Nat.card K = 2 * Nat.card H) {x y : M} (hx : x ∈ K) (hy : y ∈ K)
-    (hxH : x ∉ H) (hyH : y ∉ H) : x⁻¹ * y ∈ H := by
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [inf_eq_left.mpr hHK, hcard] at h1
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have h2 : H.relIndex K = 2 := by
-    have : H.relIndex K * Nat.card H = 2 * Nat.card H := h1
-    exact Nat.eq_of_mul_eq_mul_right hpos this
-  obtain ⟨a, ha, hall⟩ := Subgroup.relIndex_eq_two_iff'.mp h2
-  have hax : a * x ∈ H := by
-    rcases hall x hx with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hxH
-  have hay : a * y ∈ H := by
-    rcases hall y hy with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hyH
-  have := H.mul_mem (H.inv_mem hax) hay
-  simpa [mul_assoc] using this
 
 private theorem ord8_commutator_mem {M : Type} [Group M] [Finite M] {A Q : Subgroup M}
     (hAn : A.Normal) (hQn : Q.Normal) (hAQ : A ≤ Q) (hQ : Nat.card Q = 2 * Nat.card A) {p : M}
@@ -81,7 +62,7 @@ private theorem ord8_commutator_mem {M : Type} [Group M] [Finite M] {A Q : Subgr
       apply hpA
       have := hAn.conj_mem _ h n
       simpa [mul_assoc] using this
-    exact ord8_inv_mul_mem hAQ hQ hp hq hpA hqA
+    exact inv_mul_mem_of_card hAQ hQ hp hq hpA hqA
 
 private theorem ord8_card_center {G : Type} [Group G] [Finite G] (hG : Nat.card G = 8)
     (hnc : ∃ x y : G, x * y ≠ y * x) : Nat.card (Subgroup.center G) = 2 := by

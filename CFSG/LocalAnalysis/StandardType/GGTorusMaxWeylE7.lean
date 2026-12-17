@@ -57,7 +57,7 @@ theorem tmW7_closure_eq_evenWeyl :
   obtain ⟨f⟩ := tmW7_closure_mulEquiv_sp62
   have hcard : Nat.card ↥(Subgroup.closure (Set.range tmW7_x)) = 1451520 := by
     rw [Nat.card_congr f.toEquiv,
-      CFSG.ClassicalInvolution.Solomon73.Yamaki.card_sp62]
+      LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_three]
   apply Subgroup.eq_of_le_of_card_ge tmW7_closure_le_evenWeyl
   rw [hcard, natCard_evenWeyl]
 
@@ -86,7 +86,7 @@ theorem tmW7_evenWeyl_le_commutator :
     evenWeyl ≤ commutator (WeylGroup Tag.E7) := by
   obtain ⟨f⟩ := tmW7_evenWeyl_mulEquiv_sp62
   have : IsSimpleGroup (StatedSp 3 (ZMod 2)) :=
-    CFSG.ClassicalInvolution.Solomon73.Yamaki.isSimpleGroup_sp62
+    LocalAnalysis.GLTheoremA.CatB.U4Sp8.isSimpleGroup_sp_three
   have : IsSimpleGroup evenWeyl := f.isSimpleGroup
   have hperf : commutator (↥evenWeyl) = ⊤ :=
     CFSG.GroupTheory.commutator_eq_top_of_isSimpleGroup inferInstance
@@ -110,7 +110,7 @@ theorem tmW7_isSimpleGroup_commutator :
   rw [tmW7_commutator_eq_evenWeyl]
   obtain ⟨f⟩ := tmW7_evenWeyl_mulEquiv_sp62
   have : IsSimpleGroup (StatedSp 3 (ZMod 2)) :=
-    CFSG.ClassicalInvolution.Solomon73.Yamaki.isSimpleGroup_sp62
+    LocalAnalysis.GLTheoremA.CatB.U4Sp8.isSimpleGroup_sp_three
   exact f.isSimpleGroup
 
 theorem tmW7_hom_trivial_of_le_nine

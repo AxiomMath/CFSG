@@ -18,12 +18,12 @@ theorem exists_pow_two_pow_eq {f : ℕ} (hf : f ≠ 0) (σ : GaloisField 2 f ≃
       (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) (GaloisField 2 f)))
         (algebraMap (ZMod 2) (GaloisField 2 f)))
   obtain ⟨⟨s, hs⟩, hσ⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2)
-    (GaloisField 2 f)).2 (AlgEquiv.ofRingEquiv hcomm)
+    (GaloisField 2 f)).2 (AlgEquiv.ofCommutes _ hcomm)
   rw [GaloisField.finrank 2 hf] at hs
   refine ⟨s, hs, fun x => ?_⟩
   have h1 := congrArg (fun τ : GaloisField 2 f ≃ₐ[ZMod 2] GaloisField 2 f => τ x) hσ
   simp only [AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate, ZMod.card,
-    AlgEquiv.ofRingEquiv_apply] at h1
+    AlgEquiv.ofCommutes_apply] at h1
   exact h1.symm
 
 theorem exists_pow_eq_of_pow_div_eq_one {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime)
@@ -245,7 +245,7 @@ theorem ggPsiInnerDiag_of_mem_ggInducedPairs [Finite F] [CharP F 2] (hm : 2 ≤ 
       rw [← GeneralLinearGroup.val_det_apply, hdet, Units.val_one]⟩ with hs
   have hsD : Matrix.SpecialLinearGroup.toGL s = A⁻¹ * D := Units.ext rfl
   have hcs : (c * ψ s, D) ∈ LinFusion.ggInducedPairs ψ := by
-    have h1 := (LinFusion.ggInducedPairs ψ).mul_mem hcA (map_toGL_mem_ggInducedPairs ψ s)
+    have h1 := (LinFusion.ggInducedPairs ψ).mul_mem hcA (LinFusion.mem_ggInducedPairs_toGL ψ s)
     rwa [Prod.mk_mul_mk, hsD, mul_inv_cancel_left] at h1
   have hcs' := (LinFusion.ggInducedPairs ψ).inv_mem hcs
   rw [Prod.inv_mk, hD, ← LinFusion.diagGL_inv] at hcs'

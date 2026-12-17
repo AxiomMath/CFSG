@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.SzVBA5Geo
 public import CFSG.Quasithin.Recognition.SzVBA5Uc
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,35 +13,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin CFSG.Q
   CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G}
-
-omit [Finite G] in
-private theorem eq_one_or_eq_of_mem_zpowers_of_mul_self_eq_one {x y : G} (hx : x * x = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
-private theorem mem_or_mul_inv_mem_of_relIndex_le_two_of_notMem {Q Y : Subgroup G}
-    (h : Q.relIndex Y ≤ 2) {v y : G} (hv : v ∈ Y) (hvQ : v ∉ Q) (hy : y ∈ Y) :
-    y ∈ Q ∨ y * v⁻¹ ∈ Q := by
-  have hpos : 0 < Q.relIndex Y :=
-    Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card (H := Q) (K := Y)) Nat.card_pos
-  have hdvd : Q.relIndex Y ∣ 2 := by
-    rcases (show Q.relIndex Y = 1 ∨ Q.relIndex Y = 2 by omega) with h1 | h2
-    · rw [h1]
-      exact one_dvd _
-    · rw [h2]
-  obtain ⟨a, -, ha⟩ := Subgroup.relIndex_dvd_two_iff.mp hdvd
-  have hva : v * a ∈ Q := (ha v hv).resolve_right hvQ
-  rcases ha y hy with hya | hyQ
-  · right
-    have e : y * a * (v * a)⁻¹ = y * v⁻¹ := by group
-    simpa only [e] using Q.mul_mem hya (Q.inv_mem hva)
-  · exact Or.inl hyQ
 
 theorem Uc_le_pCoreOf_u {u δ x ω p2 : CosetGeom G₀ G₁ G₂}
     (D : CritFacts G₀ G₁ G₂ T V z u δ x ω p2)
@@ -80,7 +53,7 @@ theorem Uc_le_pCoreOf_u {u δ x ω p2 : CosetGeom G₀ G₁ G₂}
       (hle.trans (CosetGeom.pCoreOf_le_centralizer hC.hyp))
   have ha'A : a' ∈ Vv V u := D.Vω_le_A ha'ω
   have hcases : ∀ a ∈ Vv V u, a ∈ pCoreOf 2 G₁ ∨ a * a'⁻¹ ∈ pCoreOf 2 G₁ := fun a ha =>
-    mem_or_mul_inv_mem_of_relIndex_le_two_of_notMem D.A_rel ha'A ha'Q ha
+    mem_or_mul_inv_mem_of_relIndex_le_two D.A_rel ha'A ha'Q ha
   have hzA : z ∈ Vv V u := by
     have h : z ∈ V ⊓ Vv V u := by
       rw [D.A_inf]
@@ -100,12 +73,12 @@ theorem Uc_le_pCoreOf_u {u δ x ω p2 : CosetGeom G₀ G₁ G₂}
     have h4 : w * a * w⁻¹ * a⁻¹ ∈ Subgroup.zpowers z := by
       rw [← D.A_inf]
       exact Subgroup.mem_inf.mpr ⟨h2, h3⟩
-    exact eq_one_or_eq_of_mem_zpowers_of_mul_self_eq_one hzz h4
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self hzz h4
   obtain ⟨c₀, hc₀⟩ : ∃ c₀ : G, c₀ = w * a' * w⁻¹ * a'⁻¹ := ⟨_, rfl⟩
   have hc₀A : c₀ ∈ Vv V u := by
     rw [hc₀]
     exact (Vv V u).mul_mem (hconjA a' ha'A) ((Vv V u).inv_mem ha'A)
-  have hzc : z * c₀ = c₀ * z := F7.isElemAbelian_comm D.A_abel hzA hc₀A
+  have hzc : z * c₀ = c₀ * z := StandardType.a8nr_comm_of_mem D.A_abel hzA hc₀A
   have hclaim : ∀ a ∈ Vv V u, w * a * w⁻¹ * a⁻¹ = 1 ∨ w * a * w⁻¹ * a⁻¹ = c₀ ∨
       w * a * w⁻¹ * a⁻¹ = z ∨ w * a * w⁻¹ * a⁻¹ = c₀ * z := by
     intro a haA
@@ -121,7 +94,7 @@ theorem Uc_le_pCoreOf_u {u δ x ω p2 : CosetGeom G₀ G₁ G₂}
         exact (Vv V u).mul_mem haA ((Vv V u).inv_mem ha'A)
       have e2 : c₀ * a₀⁻¹ = a₀⁻¹ * c₀ :=
         (Commute.inv_left (show Commute a₀ c₀ from
-          F7.isElemAbelian_comm D.A_abel ha₀A hc₀A)).eq.symm
+          StandardType.a8nr_comm_of_mem D.A_abel ha₀A hc₀A)).eq.symm
       have e3 : w * a * w⁻¹ * a⁻¹ = (w * a₀ * w⁻¹ * a₀⁻¹) * c₀ := by
         calc w * a * w⁻¹ * a⁻¹ = (w * a₀ * w⁻¹) * c₀ * a₀⁻¹ := by rw [hae, hc₀]; group
           _ = (w * a₀ * w⁻¹) * (c₀ * a₀⁻¹) := mul_assoc _ _ _

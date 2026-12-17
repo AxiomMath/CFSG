@@ -3,7 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqTrackBasic
 import CFSG.Quasithin.Recognition.Stroth.F112Tree
 import CFSG.Timmesfeld.RankOne.Basic
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,7 +24,7 @@ omit [Finite G] in
 private theorem mem_map_conj_iff_of_map_eq {A B : Subgroup G} {g z : G}
     (h : A.map (MulAut.conj g).toMonoidHom = B) :
     z ∈ A ↔ MulAut.conj g z ∈ B := by
-  rw [← h, mem_map_conj_iff, MulAut.conj_apply]
+  rw [← h, mem_map_conj_iff', MulAut.conj_apply]
   constructor
   · intro hz; convert hz using 1; group
   · intro hz; convert hz using 1; group
@@ -36,7 +37,7 @@ private theorem mem_of_mem_of_map_conj {A B : Subgroup G} {g z : G}
     simpa [MulAut.conj_apply, mul_assoc] using hz)
 
 omit [Finite G] in
-private theorem Gv_map_tau (i k : ℤ) :
+public theorem Gv_map_tau (i k : ℤ) :
     (t.Gv i).map (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom = t.Gv (i + 2 * k) := by
   change (qv (P1 L1 L2 S) (P2 L1 L2 S) t.x₁ t.x₂ i).map
       (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom =
@@ -44,7 +45,7 @@ private theorem Gv_map_tau (i k : ℤ) :
   exact map_qv_tau_pow i k
 
 omit [Finite G] in
-private theorem Zv_map_tau (i k : ℤ) :
+public theorem Zv_map_tau (i k : ℤ) :
     (t.Zv i).map (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom = t.Zv (i + 2 * k) := by
   change (qv (Z1 L1 L2 S) (Z2 L1 L2 S) t.x₁ t.x₂ i).map
       (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom =
@@ -237,7 +238,7 @@ private theorem mem_Gv_of_mem_Gw_one_two {z : G} (hz : z ∈ t.Gw 1 2)
         Subgroup.le_normalizer Subgroup.le_normalizer 1 2
       simpa [g] using this
     rw [← hmap]
-    exact (mem_map_conj_iff (K := t.Gw 1 2) (g := g) (y := z')).mpr (by
+    exact (mem_map_conj_iff' (K := t.Gw 1 2) (g := g) (y := z')).mpr (by
       simpa [z', g, mul_assoc] using hz)
   have hz'K : z' ∈ normalizer (t.K : Set G) := by
     simp only [z', g]
@@ -273,7 +274,7 @@ private theorem mem_Gw_expand {u : ℤ} {z : G} (hz : z ∈ t.Gw u (u + 1))
         rw [t.Gw_map_tau]
         congr 1 <;> ring
       rw [← hmap]
-      exact (mem_map_conj_iff (K := t.Gw (2 * k) (2 * k + 1)) (g := g) (y := z')).mpr (by
+      exact (mem_map_conj_iff' (K := t.Gw (2 * k) (2 * k + 1)) (g := g) (y := z')).mpr (by
         simpa [z', g, mul_assoc] using hz)
     have hz'K : z' ∈ normalizer (t.K : Set G) := by
       have hτ : t.x₂ * t.x₁ ∈ normalizer (t.K : Set G) := t.track.tau_mem_normalizer
@@ -313,7 +314,7 @@ private theorem mem_Gw_expand {u : ℤ} {z : G} (hz : z ∈ t.Gw u (u + 1))
         rw [t.Gw_map_tau]
         congr 1 <;> ring
       rw [← hmap]
-      exact (mem_map_conj_iff (K := t.Gw (2 * k + 1) (2 * k + 1 + 1)) (g := g)
+      exact (mem_map_conj_iff' (K := t.Gw (2 * k + 1) (2 * k + 1 + 1)) (g := g)
         (y := z')).mpr (by simpa [z', g, mul_assoc] using hz)
     have hz'K : z' ∈ normalizer (t.K : Set G) := by
       have hτ : t.x₂ * t.x₁ ∈ normalizer (t.K : Set G) := t.track.tau_mem_normalizer

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.F4Torus
 public import CFSG.RankThree.PartOne.KF.WCtx
 public import CFSG.RankThree.PartOne.KF.G2Torus
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -98,7 +99,7 @@ theorem exists_wctx_f4
     intro i hg
     refine MulEquiv.ext fun t => ?_
     obtain ⟨b, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     exact hconjM i b
   have key : ∀ γ ∈ D, ∃ (g : ↥(F4.reeGamma K a))
@@ -139,16 +140,16 @@ theorem exists_wctx_f4
     obtain ⟨δ, hδ, hδb⟩ := exists_action_nGamma (a := a) τ hτ w
     refine ⟨⟨δ, hδ⟩, MulEquiv.ext fun t => ?_⟩
     obtain ⟨b, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     have h1 : g * tp4M h b * g⁻¹ ∈ Tp4 h :=
       (Subgroup.mem_normalizer_iff.mp hg _).mp (tp4M_mem_Tp4 h b)
     obtain ⟨b', hb'⟩ := h1
     have h2 : (g : ModGL F4.tag K) * tp4Hom p a K b * (g : ModGL F4.tag K)⁻¹ =
         tp4Hom p a K b' := (congrArg Subtype.val hb').symm
-    obtain ⟨c, hc⟩ := exists_eq_rootDiagUnit_of_mem_torusGroup
+    obtain ⟨c, hc⟩ := LieType.Chevalley.exists_rootDiagUnit_eq_of_mem_torusGroup
       (tp4Hom_mem_torusGroup (p := p) (a := a) (K := K) b)
-    obtain ⟨c', hc'⟩ := exists_eq_rootDiagUnit_of_mem_torusGroup
+    obtain ⟨c', hc'⟩ := LieType.Chevalley.exists_rootDiagUnit_eq_of_mem_torusGroup
       (tp4Hom_mem_torusGroup (p := p) (a := a) (K := K) b')
     have h3 := rootDiagUnit_eq_conj_canonicalRep_of_mem_bruhatCell_of_mem_torus c' c
       (hc' ▸ tp4Hom_mem_torusGroup (p := p) (a := a) (K := K) b')

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918P5
 public import CFSG.Quasithin.Background.RonanF918Hat
 import CFSG.Quasithin.Background.F918C8
 import CFSG.Quasithin.Background.F918C9
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem tilde_mem_normalizer_CcOf {G : Type} [Group G] {V₁ Ug K₀ : Subgroup 
     (X := Ug) (a := ⟨x, hxN⟩) hxU
   have h2 := secMk_mem_normalizer_secImg (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁)
     (X := K₀) (a := ⟨x, hxN⟩) hxK
-  have h3 := CFSG.Quasithin.RonanF918.mem_normalizer_centralizer_of_mem_normalizer h2
+  have h3 := mem_normalizer_centralizer_of_mem h2
   rw [Subgroup.mem_normalizer_iff] at h1 h3 ⊢
   intro c
   constructor
@@ -74,7 +75,7 @@ theorem tildeUg_le_normalizer_CcOf {G : Type} [Group G] {V₁ Ug K₀ : Subgroup
   intro u hu
   rw [Subgroup.mem_normalizer_iff]
   intro c
-  have hcomm : ∀ d ∈ CcOf V₁ Ug K₀, u * d = d * u := fun d hd => isElemAbelian_comm hU hu hd.1
+  have hcomm : ∀ d ∈ CcOf V₁ Ug K₀, u * d = d * u := fun d hd => StandardType.a8nr_comm_of_mem hU hu hd.1
   constructor
   · intro hc
     have : u * c * u⁻¹ = c := by rw [hcomm c hc]; group
@@ -178,7 +179,7 @@ theorem le_of_hat_le {G : Type} [Group G] [Finite G]
       Subgroup.mem_centralizer_iff.mp hcCc.2 _ (secMk_mem_secImg hk)
     have hca : c * secMk (Subgroup.normalizer (V₁ : Set G)) V₁ i₁ =
         secMk (Subgroup.normalizer (V₁ : Set G)) V₁ i₁ * c :=
-      isElemAbelian_comm hUel hcCc.1 (secMk_mem_secImg (hIU hi₁))
+      StandardType.a8nr_comm_of_mem hUel hcCc.1 (secMk_mem_secImg (hIU hi₁))
     have key : secMk (Subgroup.normalizer (V₁ : Set G)) V₁ (i₁ * k₁ * i₁⁻¹ * k₁⁻¹) =
         secMk (Subgroup.normalizer (V₁ : Set G)) V₁ (j₁ * k₁ * j₁⁻¹ * k₁⁻¹) := by
       simp only [map_mul, map_inv]
@@ -221,7 +222,7 @@ theorem conjSub_le_comm {G : Type} [Group G] {V₁ I K₀ : Subgroup G} {x : G}
   rw [e]
   refine Subgroup.mul_mem_sup ?_ ?_
   · have h1 : x * (c₁ : G) * x⁻¹ ∈ conjSub x ⁅I, K₀⁆ := mul_mem_conjSub hc₁
-    rw [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer hxK] at h1
+    rw [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxK] at h1
     exact h1
   · exact (Subgroup.mem_normalizer_iff.mp hxN _).mp hv
 
@@ -269,13 +270,13 @@ theorem conjSub_le_of_hom {G : Type} [Group G] [Finite G]
     rwa [e] at this
   have hKJ : conjClosure K T ≤ Subgroup.normalizer (conjSub x I : Set G) := by
     intro k hk
-    apply mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     have hk' : x⁻¹ * k * x ∈ conjClosure K T := (Subgroup.mem_normalizer_iff''.mp hxK k).mp hk
     have e : k = x * (x⁻¹ * k * x) * x⁻¹ := by group
     calc conjSub k (conjSub x I) = conjSub (k * x) I := (conjSub_mul k x I).symm
       _ = conjSub (x * (x⁻¹ * k * x)) I := by congr 1; group
       _ = conjSub x (conjSub (x⁻¹ * k * x) I) := conjSub_mul x _ I
-      _ = conjSub x I := by rw [F7.conjSub_eq_of_mem_normalizer (hKI hk')]
+      _ = conjSub x I := by rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hKI hk')]
   have hS1 : hat' V₁ Vp H K T (conjSub x I) ≤ hat' V₁ Vp H K T (conjClosure I T) :=
     secImg_mono (secImg_mono hJT)
   have hS2 := hatOf_le_normalizer (V₁ := V₁) (Ug := conjClosure Vp H)
@@ -403,7 +404,7 @@ theorem o2inv_of_homHat {G : Type} [Group G] [Finite G]
     refine conjSub_le_of_hom h hV₁I hIU hIrr hhom hxT fun k hk => ?_
     have := hQ x⁻¹ ((pCoreOf 2 (conjClosure K T ⊔ T)).inv_mem hx) k hk
     simpa using this
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   exact Subgroup.eq_of_le_of_card_ge hle (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge
 
 section ExistsI

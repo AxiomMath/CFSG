@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.NormalProduct
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -68,8 +72,8 @@ theorem commutator_eq_bot_or_twoSet_le {F K : Subgroup G} (hF : QFacts F)
     intro q hq
     obtain ⟨a, ha, b, hb, hqab⟩ := hF.normal_dich d hd.1 ⟨g, hg, hne⟩ q hq.1 hq.2
     rw [hqab]
-    exact K.mul_mem (commutator_mem_of_normalizes (A := K) (B := F) hFK hd.2 ha)
-      (commutator_mem_of_normalizes (A := K) (B := F) hFK hd.2 hb)
+    exact K.mul_mem (comm_mem_of_normal (A := K) (B := F) hFK hd.2 ha)
+      (comm_mem_of_normal (A := K) (B := F) hFK hd.2 hb)
 
 
 theorem map_conj_pow_three {x : G} (hx3 : x ^ 3 = 1) (A : Subgroup G) :
@@ -129,9 +133,9 @@ theorem conj_eq_of_cube {SH SK : Finset (Subgroup G)} (hQH : ∀ F ∈ SH, QFact
   set hcc := x * hb * x⁻¹ with hhcc
   have hbF' : hb ∈ F.map c := Subgroup.mem_map.mpr ⟨h, hhF, rfl⟩
   have hccF'' : hcc ∈ (F.map c).map c := Subgroup.mem_map.mpr ⟨hb, hbF', rfl⟩
-  have hab : Commute h hb := commute_of_commutator_eq_bot hFF' hhF hbF'
-  have hac : Commute h hcc := commute_of_commutator_eq_bot hFF'' hhF hccF''
-  have hbc : Commute hb hcc := commute_of_commutator_eq_bot hF'F'' hbF' hccF''
+  have hab : Commute h hb := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFF' hhF hbF'
+  have hac : Commute h hcc := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFF'' hhF hccF''
+  have hbc : Commute hb hcc := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hF'F'' hbF' hccF''
   have hb3 : hb ^ 3 = 1 := by
     rw [hhb, conj_pow, hh3]
     group
@@ -170,8 +174,8 @@ theorem conj_eq_of_cube {SH SK : Finset (Subgroup G)} (hQH : ∀ F ∈ SH, QFact
       _ = hb ^ 2 * hcc⁻¹ := by group
   have hcen : ∀ g ∈ F, g * h = h * g := by
     intro g hg
-    have e1 : Commute g hb := commute_of_commutator_eq_bot hFF' hg hbF'
-    have e2 : Commute g hcc := commute_of_commutator_eq_bot hFF'' hg hccF''
+    have e1 : Commute g hb := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFF' hg hbF'
+    have e2 : Commute g hcc := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFF'' hg hccF''
     rw [hhe]
     exact ((e1.pow_right 2).mul_right e2.inv_right).eq
   have hsq := (hQH F hF).center_sq h hhF hcen
@@ -192,14 +196,14 @@ theorem inner_of_commProd {S : Finset (Subgroup G)} (hQ : ∀ A ∈ S, QFacts A)
     subst hf
     simp
   · rintro F N hF ⟨a, haF, ha3, hFa⟩ hFN ⟨b, hbN, hb3, hNa⟩
-    refine ⟨a * b, mul_mem (mem_sup_left haF) (mem_sup_right hbN), ?_, ?_⟩
-    · rw [(commute_of_commutator_eq_bot hFN haF hbN).mul_pow, ha3, hb3, one_mul]
+    refine ⟨a * b, mul_mem (Subgroup.mem_sup_left haF) (Subgroup.mem_sup_right hbN), ?_, ?_⟩
+    · rw [(ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN haF hbN).mul_pow, ha3, hb3, one_mul]
     · intro f hf
       obtain ⟨f1, hf1, f2, hf2, rfl⟩ := (mem_sup_of_commutator_eq_bot hFN).mp hf
-      have c1 : b * f1 = f1 * b := (commute_of_commutator_eq_bot hFN hf1 hbN).symm.eq
+      have c1 : b * f1 = f1 * b := (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN hf1 hbN).symm.eq
       have hbfN : b * f2 * b⁻¹ ∈ N := N.mul_mem (N.mul_mem hbN hf2) (N.inv_mem hbN)
       have c2 : a⁻¹ * (b * f2 * b⁻¹) = (b * f2 * b⁻¹) * a⁻¹ :=
-        (commute_of_commutator_eq_bot hFN (F.inv_mem haF) hbfN).eq
+        (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN (F.inv_mem haF) hbfN).eq
       have key : (a * b) * (f1 * f2) * (a * b)⁻¹ = (a * f1 * a⁻¹) * (b * f2 * b⁻¹) := by
         calc (a * b) * (f1 * f2) * (a * b)⁻¹ = a * (b * f1) * f2 * b⁻¹ * a⁻¹ := by group
           _ = a * (f1 * b) * f2 * b⁻¹ * a⁻¹ := by rw [c1]
@@ -211,15 +215,7 @@ theorem inner_of_commProd {S : Finset (Subgroup G)} (hQ : ∀ A ∈ S, QFacts A)
       group
 
 
-theorem commutator_mul_left (a b c : G) : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem commutator_mul_right (a b c : G) : ⁅a, b * c⁆ = ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutator_inv_left' (a c : G) : ⁅a⁻¹, c⁆ = a⁻¹ * ⁅a, c⁆⁻¹ * a := by
   simp only [commutatorElement_def]
   group
 
@@ -232,7 +228,7 @@ theorem commutator_mem_of_sup {H K : Subgroup G}
       mul_mem' := by
         rintro a b ⟨ha, hax⟩ ⟨hb, hbx⟩
         refine ⟨(H ⊔ K).mul_mem ha hb, fun g' hg' => ?_⟩
-        rw [commutator_mul_left]
+        rw [commutatorElement_mul_left']
         refine H.mul_mem ?_ (hax g' hg')
         have : a * ⁅b, g'⁆ * a⁻¹ ∈ H := (mem_normalizer_iff.mp (hN ha) _).mp (hbx g' hg')
         exact this
@@ -240,23 +236,23 @@ theorem commutator_mem_of_sup {H K : Subgroup G}
       inv_mem' := by
         rintro a ⟨ha, hax⟩
         refine ⟨(H ⊔ K).inv_mem ha, fun g' hg' => ?_⟩
-        rw [commutator_inv_left']
+        rw [comm_inv_left_eq]
         have h1 : ⁅a, g'⁆⁻¹ ∈ H := H.inv_mem (hax g' hg')
         have : a⁻¹ * ⁅a, g'⁆⁻¹ * a⁻¹⁻¹ ∈ H :=
           (mem_normalizer_iff.mp (hN ((H ⊔ K).inv_mem ha)) _).mp h1
         simpa using this }
   have hHX : H ≤ X := fun h hh =>
-    ⟨mem_sup_left hh, fun g' hg' => commutator_mem_of_normalizes (A := H) (B := H ⊔ K) hN hh hg'⟩
+    ⟨Subgroup.mem_sup_left hh, fun g' hg' => comm_mem_of_normal (A := H) (B := H ⊔ K) hN hh hg'⟩
   have hKX : K ≤ X := by
     intro k hk
-    refine ⟨mem_sup_right hk, fun g' hg' => ?_⟩
+    refine ⟨Subgroup.mem_sup_right hk, fun g' hg' => ?_⟩
     obtain ⟨h, hh, k', hk', rfl⟩ :=
-      (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing H K hKH g').mp hg'
+      (mem_sup_of_normalizing H K hKH g').mp hg'
     rw [commutator_mul_right]
     have h1 : ⁅k, h⁆ ∈ H := by
       have : ⁅k, h⁆ = ⁅h, k⁆⁻¹ := (commutatorElement_inv h k).symm
       rw [this]
-      exact H.inv_mem (commutator_mem_of_normalizes (A := H) (B := K) hKH hh hk)
+      exact H.inv_mem (comm_mem_of_normal (A := H) (B := K) hKH hh hk)
     have h2 : h * ⁅k, k'⁆ * h⁻¹ ∈ H := H.mul_mem (H.mul_mem hh (hKK k hk k' hk')) (H.inv_mem hh)
     have : ⁅k, h⁆ * h * ⁅k, k'⁆ * h⁻¹ = ⁅k, h⁆ * (h * ⁅k, k'⁆ * h⁻¹) := by group
     rw [this]
@@ -273,7 +269,7 @@ theorem commutator_pow_of_commute {d e : G} (h : Commute d ⁅d, e⁆) (n : ℕ)
     have h1 : d * ⁅d, e⁆ ^ n * d⁻¹ = ⁅d, e⁆ ^ n := by
       rw [(h.pow_right n).eq]
       group
-    rw [pow_succ' d n, commutator_mul_left, ih, h1, pow_succ]
+    rw [pow_succ' d n, commutatorElement_mul_left', ih, h1, pow_succ]
 
 theorem eq_one_of_centralizes {SH : Finset (Subgroup G)} (hQH : ∀ F ∈ SH, QFacts F)
     (hcH : PComm SH) {K : Subgroup G}
@@ -380,7 +376,7 @@ theorem perm_hyp {SH : Finset (Subgroup G)} (hQ : GoodQ Q) (hS : ∀ F ∈ SH, N
     have hcomm : ⁅F.map (MulAut.conj k).toMonoidHom, F⁆ = ⊥ :=
       hc (Finset.mem_coe.mpr hmem) (Finset.mem_coe.mpr hF) heq
     have : k * f * k⁻¹ ∈ F.map (MulAut.conj k).toMonoidHom := Subgroup.mem_map.mpr ⟨f, hf, rfl⟩
-    exact (commute_of_commutator_eq_bot hcomm this hf').eq
+    exact (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hcomm this hf').eq
 
 
 omit [Finite G] in
@@ -406,9 +402,9 @@ theorem joinStmt_caseA (hQ : GoodQ Q) {m : ℕ} (IH : ∀ m' < m, JoinStmt G Q m
   have hKN : K ≤ H ⊔ K := le_sup_right
   have hHN : H ≤ H ⊔ K := le_sup_left
   have hFcK : ∀ f ∈ F, ∀ k ∈ K, f * k = k * f := fun f hf k hk =>
-    (commute_of_commutator_eq_bot hFK hf hk).eq
+    (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFK hf hk).eq
   have hFcH0 : ∀ f ∈ F, ∀ x ∈ H0, f * x = x * f := fun f hf x hx =>
-    (commute_of_commutator_eq_bot hFH0 hf hx).eq
+    (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFH0 hf hx).eq
   have hKH0 : K ≤ normalizer (H0 : Set G) := by
     rw [Subgroup.le_normalizer_iff]
     intro k hk
@@ -441,7 +437,7 @@ theorem joinStmt_caseA (hQ : GoodQ Q) {m : ℕ} (IH : ∀ m' < m, JoinStmt G Q m
           intro g hg
           have h1 := hyc g hg
           rw [← hfr] at h1
-          have h2 : g * r' = r' * g := (commute_of_commutator_eq_bot hFH0 hg hr').eq
+          have h2 : g * r' = r' * g := (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFH0 hg hr').eq
           have : g * f' * r' = f' * g * r' := by
             calc g * f' * r' = g * (f' * r') := by rw [mul_assoc]
               _ = f' * r' * g := h1
@@ -450,7 +446,7 @@ theorem joinStmt_caseA (hQ : GoodQ Q) {m : ℕ} (IH : ∀ m' < m, JoinStmt G Q m
               _ = f' * g * r' := by rw [mul_assoc]
           exact mul_right_cancel this
         have hsq := (hQH F hF).center_sq f' hf' hf'c
-        have hcm : Commute f' r' := commute_of_commutator_eq_bot hFH0 hf' hr'
+        have hcm : Commute f' r' := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFH0 hf' hr'
         have h3 : f' * r' ^ 3 = 1 := by
           have := hy3
           rw [← hfr, hcm.mul_pow] at this
@@ -554,7 +550,7 @@ theorem joinStmt_caseB (hQ : GoodQ Q)
     intro k hk k' hk'
     have h4 := comm_two_of_commProd hQK hcK k (hK ▸ hk) k' (hK ▸ hk')
     exact two_mem_of_commProd hQK hcK
-      (fun A hA f hf hf4 => hB2 A hA ⟨hf, hf4⟩) _ (hK ▸ commutator_mem_self (hK ▸ hk) (hK ▸ hk')) h4
+      (fun A hA f hf hf4 => hB2 A hA ⟨hf, hf4⟩) _ (hK ▸ comm_mem_T (hK ▸ hk) (hK ▸ hk')) h4
   have hKH : K ≤ normalizer ((SH.sup id : Subgroup G) : Set G) := hKle.trans hnH
   have hKleH : K ≤ SH.sup id := by
     rw [← hK]
@@ -567,7 +563,7 @@ theorem joinStmt_caseB (hQ : GoodQ Q)
     have hfix : ∀ F ∈ SH, F.map (MulAut.conj x).toMonoidHom = F := fun F hF =>
       conj_eq_of_cube hQH hcH hQK hcK hx hx3 (by rw [hK]; exact hHle.trans hnK) hperm hF
     have houter : ∀ F ∈ SH, ∃ h ∈ F, h ^ 3 = 1 ∧ ∀ f ∈ F, x * f * x⁻¹ = h * f * h⁻¹ :=
-      fun F hF => (hQH F hF).outer3 x (mem_normalizer_of_map_conj_eq (hfix F hF)) hx3
+      fun F hF => (hQH F hF).outer3 x (GH74.GLS.Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hfix F hF)) hx3
     obtain ⟨h, hhH, hh3, hha⟩ := inner_of_commProd hQH hcH x houter
     have hcc : ∀ f ∈ SH.sup id, h⁻¹ * x * f = f * (h⁻¹ * x) := by
       intro f hf

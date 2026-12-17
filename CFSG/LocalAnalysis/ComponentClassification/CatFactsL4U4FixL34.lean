@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxA
-public import Certificates.Certificate22300
+import Certificates.Kernel.LocalComp.L34ScanFinal
+public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4FixL34Inputs
 
 public section
 
@@ -35,7 +36,7 @@ theorem eq_of_fixCheck {r : Equiv.Perm (Fin 42)} {rT : Tab}
   obtain ⟨t, ht, hty⟩ := enumerates_R.complete y hy
   obtain ⟨k, hk, rfl⟩ := exists_getElem!_of_mem ht
   unfold fixCheck at hchk
-  have h := (allBelow_eq_true.mp hchk) k hk
+  have h := (KS.BfsReplay.allBelow_iff.mp hchk) k hk
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h with (((h1 | h2) | h3) | h4) | h5
   · exfalso
@@ -182,14 +183,14 @@ theorem fixCat_S {n : ℕ}
         change ¬ 60 ∣ Nat.card C₂
         rw [hC2]
         norm_num
-      · exact Or.inl Certificates.certificate22300.1
+      · exact Or.inl CertificateChecks.KernelLC.L34Scan.fix_true.1
     · change n ∣ Nat.card C₂ at hd
       change Nat.card C₂ ≤ n
       rw [hC2] at hd ⊢
       rcases hn with rfl | rfl <;> omega
   · refine key r₃R r₃T tabRep_r₃ h ?_ (fun hd => ?_)
     · rcases hn with rfl | rfl
-      · exact Or.inl Certificates.certificate22300.2
+      · exact Or.inl CertificateChecks.KernelLC.L34Scan.fix_true.2
       · right
         change ¬ 168 ∣ Nat.card C₃
         rw [hC3]

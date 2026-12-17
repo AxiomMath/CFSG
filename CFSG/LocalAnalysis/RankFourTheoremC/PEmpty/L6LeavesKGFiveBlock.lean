@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGFiveDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGCfg
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGBasic
 import CFSG.Quasithin.EmptyFaithful.S152He9A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,10 +20,10 @@ theorem S_le_normalizer (d : KGC.KGData p H D S B L M z) : S ≤ normalizer (L :
 
 theorem exists_two_pow_mem (d : KGC.KGData p H D S B L M z) {y : G} (hy : y ∈ L ⊔ S) :
     ∃ a : ℕ, y ^ (2 ^ a) ∈ L := by
-  obtain ⟨s, hs, k, hk, rfl⟩ := KGB.exists_mul_of_le_normalizer (S_le_normalizer d) hy
+  obtain ⟨s, hs, k, hk, rfl⟩ := chevTools_mem_sup_eq_mul (S_le_normalizer d) hy
   obtain ⟨a, ha⟩ := d.S_two ⟨s, hs⟩
   have hsa : s ^ (2 ^ a) = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨k', hk', hm⟩ := KGB.pow_mul_mem (S_le_normalizer d hs) hk (2 ^ a)
+  obtain ⟨k', hk', hm⟩ := pow_mul_mem_of_normalizes (S_le_normalizer d hs) hk (2 ^ a)
   refine ⟨a, ?_⟩
   rw [hm, hsa, one_mul]
   exact hk'

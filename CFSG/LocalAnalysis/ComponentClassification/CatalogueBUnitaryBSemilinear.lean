@@ -372,7 +372,7 @@ theorem one_ne_neg_one_end (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteDi
   have h2 := congrArg (fun φ : Module.End E V => φ v) h1
   simp only [one_apply_eq_self, LinearMap.neg_apply] at h2
   have h3 : (2 : E) • v = 0 := by rw [two_smul]; nth_rewrite 1 [h2]; exact neg_add_cancel v
-  exact hv ((smul_eq_zero.mp h3).resolve_left (two_ne_zero_of_odd h hp))
+  exact hv ((smul_eq_zero.mp h3).resolve_left (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp))
 
 theorem odd_unitary_semilinear_projective_fixed_structure (h : UnitaryFieldData p f E)
     (hp : p ≠ 2) [FiniteDimensional E V] (hn : 1 ≤ finrank E V) {B : V →ₛₗ[h.bar] V →ₗ[E] E}

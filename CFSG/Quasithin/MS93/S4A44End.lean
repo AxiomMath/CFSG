@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S4A44E1
 public import CFSG.Quasithin.MS93.S4A433
 public import CFSG.Quasithin.MS93.S4A44Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -260,7 +262,7 @@ theorem commutator_vv_qv_le_stabCenter_of (hfull : IsSL3Full M T L)
   rw [zm_eq_uloc_sup_zloc h hfull hα] at hxZ
   have hn : Uloc h.le L α ≤
       Subgroup.normalizer (Zloc h.le L α : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_le_centralizer ?_
+    refine le_normalizer_of_le_centralizer' ?_
     refine (uloc_le_zm h hfull hα).trans ((zm_le_qv_self _ hα h.critDist_pos).trans
       ((qv_le_stab _ α).trans ?_))
     exact Subgroup.le_centralizer_iff.mp hzc
@@ -395,7 +397,7 @@ theorem sq_le_relIndex_qv_of_straight (hC : CentHyp (puAmalgam h.le))
   have hq₂ : Fintype.card F ≤ Nat.card ↥(natImage ψ (ZM (puAmalgam h.le) x₂)) := by
     rw [S46.card_natImage_eq_relIndex h hφ hz hψ hs₂, ← Nat.card_eq_fintype_card]
     exact le_relIndex_zm_of_isCritical h hC hφ hc₂
-  have hsup := card_mul_card_le_card_sup hE
+  have hsup := card_mul_card_le_card_sup' hE
   have hle : natImage ψ (ZM (puAmalgam h.le) x₁) ⊔ natImage ψ (ZM (puAmalgam h.le) x₂) ≤
       natImage ψ (Qv (puAmalgam h.le) (geo _ α' α 5)) :=
     sup_le (natImage_mono hQ₁) (natImage_mono hQ₂)
@@ -496,7 +498,7 @@ theorem critDist_eq_eight_of (hC : CentHyp (puAmalgam h.le))
   rw [Nat.sub_self] at hpe
   apply hpe
   rw [← hmir, hUeq]
-  refine le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp ?_)
+  refine le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp ?_)
   have hUZ8 : Usup (puAmalgam h.le) (p (4 + 4)) (p (4 + 5)) ≤ ZM (puAmalgam h.le) (p 8) := by
     rw [Usup, zv_of_isMVtx _ hp8]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp

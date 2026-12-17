@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1U4Alg
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1UnCore
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1UnGen
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -106,18 +107,13 @@ section Final
 
 variable [Fact p.Prime] [CharP K p]
 
-theorem two_ne_zero_of_ne_two (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h0
-  have h1 : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h0)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h1)
-
 theorem scalar_eq_one_u4 (hp2 : p ≠ 2) :
     ∀ c : K, c ^ (2 * 2 + 0) = 1 → ((2 * 2 + 0 : ℕ) : K) * (1 - c) = 0 → c = 1 := by
   intro c _ hmul
   have h4 : ((2 * 2 + 0 : ℕ) : K) ≠ 0 := by
     have : ((2 * 2 + 0 : ℕ) : K) = 2 * 2 := by push_cast; ring
     rw [this]
-    exact mul_ne_zero (two_ne_zero_of_ne_two hp2) (two_ne_zero_of_ne_two hp2)
+    exact mul_ne_zero (two_ne_zero_of_char hp2) (two_ne_zero_of_char hp2)
   have := (mul_eq_zero.mp hmul).resolve_left h4
   linear_combination -this
 
@@ -151,7 +147,7 @@ theorem radFixPow_u4_one (hp2 : p ≠ 2) :
       have := comm_of_fix h (by norm_num) (by norm_num) (by norm_num) (scalar_eq_one_u4 hp2) x hg
         (hb g hg)
       rwa [hgN, add_sub_cancel_left] at this
-  obtain ⟨hσ, a, ha, hM⟩ := shape_u4_one h (two_ne_zero_of_ne_two hp2) _
+  obtain ⟨hσ, a, ha, hM⟩ := shape_u4_one h (two_ne_zero_of_char hp2) _
     (((x : SemiGL (HypIndex 2 0) K).left⁻¹ : GL (HypIndex 2 0) K) :
       Matrix (HypIndex 2 0) (HypIndex 2 0) K) (Units.inv_mul _)
     (x : SemiGL (HypIndex 2 0) K).right hc0 hc0b

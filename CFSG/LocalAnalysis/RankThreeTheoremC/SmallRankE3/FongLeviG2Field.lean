@@ -33,7 +33,7 @@ theorem g2_false {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : A}
     have h1 : q.exponent = 1 := by have := hmodel.1.2.1; omega
     rw [h1] at h3
     omega
-  obtain ⟨T₀, hT₀⟩ := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottLeviExc.exists_sylow_posUnipotent
+  obtain ⟨T₀, hT₀⟩ := HardMathSupport.Solomon.Coordinator.YS08.LieQ.exists_sylow_posUnipotent
     (τ := .G2) (K := F)
   obtain ⟨φ, P, hφ, hrange, hPK₀, hN⟩ := parabolic_transport θ S.hpar T₀
   have hT₀' : (T₀ : Set ↥(adjointGroup Tag.G2 F)) =

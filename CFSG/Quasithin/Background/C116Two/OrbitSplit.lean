@@ -31,7 +31,7 @@ theorem orbitW_le_blockU_sup {H T V L A : Subgroup G} (h : Ctx H T V L) (hAT : A
       intro g hg
       rw [Subgroup.mem_centralizer_iff]
       intro l hl
-      have hgL : g ∈ conjByElt a L := blockU_le_left (conjByElt a L) hg
+      have hgL : g ∈ conjByElt a L := HardMathSupport.Curtis.Proving.blockU_le_L (conjByElt a L) hg
       exact ((Subgroup.mem_centralizer_iff.mp (hc hl)) g hgL).symm
     have hW : blockU (conjByElt a L) ≤ orbitW A L := le_iSup₂_of_le a ha le_rfl
     exact le_sup_of_le_right (le_inf hW hcent)

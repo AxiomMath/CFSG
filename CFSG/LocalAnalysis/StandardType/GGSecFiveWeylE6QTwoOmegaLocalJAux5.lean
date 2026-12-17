@@ -27,7 +27,7 @@ theorem exists_pow_mem_supportedFixedDerived_of_fixedSpace_eq_six
         (CFSG.RankThree.Classical2.orthDerived (TableBOrth.qPlusForm K 4)) := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   let Q : QuadraticForm K (Fin 4 ⊕ Fin 4 → K) := TableBOrth.qPlusForm K 4
   let xV : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K) := x'
   have hQ : Q.polarBilin.Nondegenerate := TableBOrth.nondegenerate_qPlusForm (K := K) 4

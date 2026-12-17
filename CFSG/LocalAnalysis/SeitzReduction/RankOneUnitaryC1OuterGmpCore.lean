@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,16 +14,6 @@ section GmpGeneral
 
 variable {G : Type*} [Group G]
 
-theorem gmp_pow_conj_mem {Z : Subgroup G} {g : G} (hgZ : ∀ y ∈ Z, g * y * g⁻¹ ∈ Z) (n : ℕ) :
-    ∀ y ∈ Z, g ^ n * y * (g ^ n)⁻¹ ∈ Z := by
-  induction n with
-  | zero => intro y hy; simpa using hy
-  | succ n ih =>
-    intro y hy
-    have h1 := hgZ _ (ih y hy)
-    rwa [show g * (g ^ n * y * (g ^ n)⁻¹) * g⁻¹ = g ^ (n + 1) * y * (g ^ (n + 1))⁻¹ by
-      rw [pow_succ']; group] at h1
-
 theorem gmp_pow_conj_eq {Z : Subgroup G} {g : G} {π : G → G}
     (hgZ : ∀ y ∈ Z, g * y * g⁻¹ ∈ Z) (hπg : ∀ y ∈ Z, π (g * y * g⁻¹) = g * π y * g⁻¹)
     (n : ℕ) : ∀ y ∈ Z, π (g ^ n * y * (g ^ n)⁻¹) = g ^ n * π y * (g ^ n)⁻¹ := by
@@ -31,7 +22,7 @@ theorem gmp_pow_conj_eq {Z : Subgroup G} {g : G} {π : G → G}
   | succ n ih =>
     intro y hy
     rw [show g ^ (n + 1) * y * (g ^ (n + 1))⁻¹ = g * (g ^ n * y * (g ^ n)⁻¹) * g⁻¹ by
-      rw [pow_succ']; group, hπg _ (gmp_pow_conj_mem hgZ n y hy), ih y hy, pow_succ']
+      rw [pow_succ']; group, hπg _ (conj_pow_mem hgZ n y hy), ih y hy, pow_succ']
     group
 
 theorem gmp_pow_conj_eq₂ {Z : Subgroup G} {g : G} {B : G → G → G}
@@ -45,7 +36,7 @@ theorem gmp_pow_conj_eq₂ {Z : Subgroup G} {g : G} {B : G → G → G}
     intro y hy y' hy'
     have e : ∀ x : G, g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ :=
       fun x => by rw [pow_succ']; group
-    rw [e, e, hBg _ (gmp_pow_conj_mem hgZ n y hy) _ (gmp_pow_conj_mem hgZ n y' hy'), ih y hy y' hy',
+    rw [e, e, hBg _ (conj_pow_mem hgZ n y hy) _ (conj_pow_mem hgZ n y' hy'), ih y hy y' hy',
       pow_succ']
     group
 
@@ -105,7 +96,7 @@ theorem gmp_pairing_polar {A Z : Subgroup G} {π : G → G} {B : G → G → G} 
     (htr : ∀ a ∈ A, ∀ b ∈ A, a ≠ 1 → b ≠ 1 → ∃ n : ℕ, g ^ n * a * (g ^ n)⁻¹ = b)
     (j : ℕ) {y₁ y₂ : G} (hy₁ : y₁ ∈ Z) (hy₂ : y₂ ∈ Z) :
     B y₁ (g ^ j * y₂ * (g ^ j)⁻¹) * B y₂ (g ^ j * y₁ * (g ^ j)⁻¹) = 1 := by
-  have hZn := gmp_pow_conj_mem hgZ
+  have hZn := conj_pow_mem hgZ
   have hπn := gmp_pow_conj_eq hgZ hπg
   have hBn := gmp_pow_conj_eq₂ hgZ hBg
   have hform : ∀ y₀ ∈ Z, ∀ y ∈ Z, π y₀ ≠ 1 → π y ≠ 1 → ∃ k : ℕ,
@@ -197,7 +188,7 @@ theorem gmp_pairing_eq_one {A Z : Subgroup G} {π : G → G} {B : G → G → G}
       rw [show l + m + 1 + (l + m + 1) = (2 * l + 1) + (2 * m + 1) by ring, pow_add, hgN,
         mul_one]
       exact hk
-  have hZn := gmp_pow_conj_mem hgZ
+  have hZn := conj_pow_mem hgZ
   have hy₂ : g ^ a * y * (g ^ a)⁻¹ ∈ Z := hZn a y hy
   have hp := gmp_pairing_polar hπA hπmul hBA hBl hBr hB0l hB0r hgZ hπg hBg htr a hy hy₂
   rw [hBd _ hy₂, mul_one,

@@ -43,7 +43,7 @@ theorem goodRes_of_centralizer_not_four_dvd {p : ℕ} (hp : p.Prime) {X : Type} 
     [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) (hOut : ¬ p ∣ Nat.card (Outer X))
     (h4 : ∀ D : Subgroup X, (∀ g ∈ D, g ^ p = 1) → Nat.card D = p ^ 2 →
       ¬ 4 ∣ Nat.card (Subgroup.centralizer (D : Set X))) : GoodRes p X :=
-  goodRes_of_inner_noConfig hp (CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab)
+  goodRes_of_inner_noConfig hp (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
     (fun _ hE => le_inner_of_isPGroup_of_not_dvd_outer hp hOut hE)
     (fun C hC hCc Kb hKs hKn _ => noConfig_of_centralizer_not_four_dvd h4 C hC hCc Kb hKs hKn)
 

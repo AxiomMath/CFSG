@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStart
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.OddOuter
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rk
 public import CFSG.Quasithin.Recognition.Stroth.BenderDisplacement
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Blueprint.LieModelAPI
 
 public section
 
@@ -25,7 +27,7 @@ theorem two_mul_le_mParam_of_isSz
   have hZ : Subgroup.center ↥S = ⊥ := hBS.center_eq_bot
   have hout := CFSG.LocalAnalysis.EvenBN.GMSK.odd_card_outer_of_lieModel_twistedB2 hS
   obtain ⟨-, a, ha, K, _, _, hna, hK, ⟨e⟩⟩ :=
-    CFSG.LocalAnalysis.EvenBN.GMSK.suzukiModel_of_lieModel_twistedB2 hS
+    RankThree.PartOne.K133.suzukiModel_of_lieModel hS
   have hnab : ∃ x y : ↥S, x * y ≠ y * x := by
     by_contra hcon
     push Not at hcon
@@ -34,8 +36,8 @@ theorem two_mul_le_mParam_of_isSz
     rw [hZ, Subgroup.mem_bot] at hxc
     exact hx hxc
   have hperf : Group.IsPerfect ↥S :=
-    CFSG.GH74.Generic.S45.isPerfect_of_isSimpleGroup_of_nonabelian hs hnab
-  obtain ⟨x0, -, hx0⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    isPerfect_of_simple_nonab hs hnab
+  obtain ⟨x0, -, hx0⟩ := _root_.exists_mem_notMem_of_lt hirr.1
   have : Nontrivial U := ⟨⟨x0, 1, fun h => hx0 (h ▸ Subgroup.one_mem _)⟩⟩
   let α : CFSG.QuasithinUnique.Setup.Family.CQ S ≃* CFSG.Blueprint.suzukiGroup a K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e)

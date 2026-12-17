@@ -143,24 +143,6 @@ theorem e7_words : ∀ x y : Option (Fin 7), (nodeIdx x, nodeIdx y) ∈ e7EdgeId
 
 section Frames
 
-theorem e7_base_frame {L : Type} [Field L] :
-    CFSG.RankThree.PartOne.KF4.IsA2Frame (rhoSigma L 1) (sigmaRoot 1) where
-  injective := rhoSigma_injective 1
-  isRoot _ _ hij := isRoot_sigmaRoot 1 hij
-  neg i j := (sigmaRoot_neg 1 i j).symm
-  add := sigmaRoot_add 1
-  transv := rhoSigma_transvection 1
-  range := by rw [rhoSigma_range, sigmaSet_eq]
-  diag := rhoSigma_diagonal 1
-
-theorem e7_base_01 : sigmaRoot 1 0 1 = (Pi.single 0 1 : Fin Tag.E7.rank → ℤ) := by
-  rw [sigmaRoot_eq_smul, one_smul, chainRoot13_values.1]
-  rfl
-
-theorem e7_base_12 : sigmaRoot 1 1 2 = (Pi.single 2 1 : Fin Tag.E7.rank → ℤ) := by
-  rw [sigmaRoot_eq_smul, one_smul, chainRoot13_values.2.1]
-  rfl
-
 theorem e7_frames {L : Type} [Field L] : ∀ x y : Option (Fin Tag.E7.rank),
     (nodeIdx x, nodeIdx y) ∈ e7EdgeIdx →
       ∃ (ρ : SL(3, L) →* ModGL Tag.E7 L) (σ : Fin 3 → Fin 3 → Fin Tag.E7.rank → ℤ),
@@ -169,7 +151,7 @@ theorem e7_frames {L : Type} [Field L] : ∀ x y : Option (Fin Tag.E7.rank),
   intro x y h
   rw [kacE7_extRoot]
   obtain ⟨h1, h2⟩ := e7_words x y h
-  refine exists_a2Frame_of_word (e7_base_frame (L := L)) (e7EdgeWord x y) ?_ ?_
+  refine exists_a2Frame_of_word (Solomon.Coordinator.LieSemisimple.e7FiveFrame (L := L)) (e7EdgeWord x y) ?_ ?_
   · rw [e7_base_01]
     exact h1
   · rw [e7_base_12]

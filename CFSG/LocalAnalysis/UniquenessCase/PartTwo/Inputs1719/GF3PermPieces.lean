@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.GF2Perm.Witness
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PlaneAbstract
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderBound
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -137,7 +140,7 @@ theorem permWitnessAt_of_commuting_pieces (U : Sylow 2 G)
   have hQ3 : ∀ z ∈ Q, z ^ 3 = 1 := by
     rw [hQ]
     intro z hz
-    exact CFSG.AGLEmbeddingD2.AltFiveRankTools.pow_eq_one_of_mem_closure_of_pairwise_commute
+    exact pow_eq_one_of_mem_closure_of_pairwise_commute
       hScomm hS3 hz
   have hXmap : ∀ (x : G) (hx : x ∈ X), π ⟨x, hx⟩ ∈ Q := by
     have hclosure : X = Subgroup.closure (⋃ K : 𝓕s, (P K : Set G)) := by
@@ -285,8 +288,8 @@ theorem permWitnessAt_of_commuting_pieces (U : Sylow 2 G)
     exact Nat.Coprime.pow (k := 3) (l := 2) 2 n (by norm_num)
   have hdisj : E ⊓ R = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
   have hcard :=
-    CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.card_sup_mul_card_inf_of_le_normalizer
-      (G := G) (L := R) (E := E) hER
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+      (G := G) (A := R) (B := E) hER
   rw [sup_comm, inf_comm, mul_comm (Nat.card R), hdisj, Subgroup.card_bot,
     show Nat.card E = 9 from hE9, mul_one] at hcard
   have hcardX : 9 * Nat.card R ≤ Nat.card X := by

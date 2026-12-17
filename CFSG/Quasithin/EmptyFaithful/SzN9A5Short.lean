@@ -41,7 +41,7 @@ theorem a5IsShort_holds : A5IsShort := by
     have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hF
     have hA : Nat.card ↥(autOn L (omegaOneCenterOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)))) =
         2 ^ (3 * n) * ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hF']
+      rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hF']
     have h8 : 8 ≤ 2 ^ (3 * n) := by
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ (3 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -63,14 +63,14 @@ theorem a5IsShort_holds : A5IsShort := by
     obtain ⟨hSL, -, -⟩ := hh
     rcases hSL with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · have hA : Nat.card ↥(autOn L (omegaOneCenterOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)))) = 20160 := by
-        rw [Nat.card_congr e.toEquiv, card_statedSL,
-          card_SL_four_of_two (K := ZMod 2) (by simp)]
+        rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+          card_sl_four (F := ZMod 2) (by simp)]
       have heq := card_autOn_eq_card_quot hR hO hNV (by rw [hA]; norm_num)
       rw [hA, hN60] at heq
       omega
     · have hA : Nat.card ↥(autOn L (omegaOneCenterOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)))) = 9999360 := by
-        rw [Nat.card_congr e.toEquiv, card_statedSL,
-          card_SL_five_of_two (K := ZMod 2) (by simp)]
+        rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+          card_sl_five (F := ZMod 2) (by simp)]
       have heq := card_autOn_eq_card_quot hR hO hNV (by rw [hA]; norm_num)
       rw [hA, hN60] at heq
       omega

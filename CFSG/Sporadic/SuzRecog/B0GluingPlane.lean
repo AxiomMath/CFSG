@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.B0GluingAut
+import CFSG.Init.GetElem
+import Certificates.Kernel.Sporadic.OddCore.SuzGl
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -42,13 +46,13 @@ theorem r0E_mem_R0 (ρ : ℕ) : r0E ρ ∈ Model.R0 := by
 
 theorem tabRep_r0Tabs {ρ : ℕ} (hρ : ρ < 4) : TabRep r0Tabs[ρ]! (r0E ρ) := by
   interval_cases ρ
-  · rw [r0Tabs, getElem!_quad_zero]
+  · rw [r0Tabs, arr4_get0]
     exact TabRep.idTab
-  · rw [r0Tabs, getElem!_quad_one]
+  · rw [r0Tabs, arr4_get1]
     exact tabRep_w0
-  · rw [r0Tabs, getElem!_quad_two]
+  · rw [r0Tabs, arr4_get2]
     exact tabRep_r1
-  · rw [r0Tabs, getElem!_quad_three]
+  · rw [r0Tabs, arr4_get3]
     exact tabRep_r2
 
 theorem jPerm_mem_J0 (w : List ℕ) : jPerm w ∈ J0 :=
@@ -62,10 +66,10 @@ theorem nWord_lt : ∀ l < 4, ∀ k ∈ nWord l, k < (#[tTab, C1Model.zT] : Arra
 
 theorem nTabs_get {l : ℕ} (hl : l < 4) : nTabs[l]! = jTab (nWord l) := by
   interval_cases l
-  · exact getElem!_quad_zero _ _ _ _
-  · exact getElem!_quad_one _ _ _ _
-  · exact getElem!_quad_two _ _ _ _
-  · exact getElem!_quad_three _ _ _ _
+  · exact arr4_get0 _ _ _ _
+  · exact arr4_get1 _ _ _ _
+  · exact arr4_get2 _ _ _ _
+  · exact arr4_get3 _ _ _ _
 
 theorem tabRep_nTabs {l : ℕ} (hl : l < 4) : TabRep nTabs[l]! (nPerm l) := by
   rw [nTabs_get hl]
@@ -85,8 +89,8 @@ theorem cPerm_mem {X : ℕ} (hX : X < 2) : cPerm X ∈ invE 1 := decPerm_mem (wi
 
 theorem cTabsW_get {X : ℕ} (hX : X < 2) : cTabsW[X]! = cTabW X := by
   interval_cases X
-  · exact getElem!_pair_zero _ _
-  · exact getElem!_pair_one _ _
+  · exact arr2_get0 _ _
+  · exact arr2_get1 _ _
 
 theorem tabRep_cTabsW {X : ℕ} (hX : X < 2) : TabRep cTabsW[X]! (cPerm X) := by
   rw [cTabsW_get hX]
@@ -102,9 +106,9 @@ theorem y0Tabs_get {X p : ℕ} (hX : X < 2) (hp : p < 64) :
     (y0Tabs[X]!)[p]! = comp 1782 ttabs[(rads[X]!)[p / 4]!]! r0Tabs[p % 4]! := by
   have e : y0Tabs[X]! = y0TabsOf X := by
     interval_cases X
-    · exact getElem!_pair_zero _ _
-    · exact getElem!_pair_one _ _
-  rw [e, y0TabsOf, getElem!_ofFn' _ hp]
+    · exact arr2_get0 _ _
+    · exact arr2_get1 _ _
+  rw [e, y0TabsOf, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hp]
 
 theorem inRad_spec {X e : ℕ} (h : inRad X e = true) :
     (radIdxs[X]!)[e]! < 16 ∧ (rads[X]!)[(radIdxs[X]!)[e]!]! = e := by
@@ -116,7 +120,7 @@ theorem radOK_parts {X : ℕ} (h : radOK X = true) :
       (∀ p < 64, (cActs[X]!)[p]! < 64 ∧
         (y0Tabs[X]!)[(cActs[X]!)[p]!]! = conjTab 1782 cTabsW[X]! cInvsW[X]! (y0Tabs[X]!)[p]!) ∧
       inRad X oneI = true ∧ inRad X zI[1]! = true := by
-  simp only [radOK, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  simp only [radOK, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
@@ -136,7 +140,7 @@ theorem nActs_spec {l k : ℕ} (hl : l < 4) (hk : k < 64) (h : (nActs[l]!)[k]! <
       if tFound (conjTab 1782 nTabs[l]! nInvs[l]! ttabs[k]!) then
         tPos (conjTab 1782 nTabs[l]! nInvs[l]! ttabs[k]!) else 64 := by
     unfold nActs
-    rw [getElem!_ofFn' _ hl, getElem!_ofFn' _ hk]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hl, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   rw [e] at h ⊢
   split_ifs at h ⊢ with hf
   · exact (tFound_spec hf).2
@@ -154,8 +158,8 @@ theorem plane_parts :
           (pR0 (witRadical.getD (r' + 1) 0) 1)]!)[i]! = i ∧
         ¬ ((y0Tabs[witRadical.getD (r' + 1) 0]!)[hAct (r' + 1)
           (pR0 (witRadical.getD (r' + 1) 0) 2)]!)[i]! = i := by
-  have h := b0Plane_check
-  simp only [planeCheck, Bool.and_eq_true, allBelow_eq_true, anyBelow_eq_true, beq_iff_eq,
+  have h := CertificateChecks.KernelSpor.SuzGl.planeCheck_true
+  simp only [planeCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff, beq_iff_eq,
     decide_eq_true_eq, Bool.not_eq_true', beq_eq_false_iff_ne] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨h1, h2, h3, h4, fun r' hr' => ?_⟩
@@ -285,7 +289,7 @@ theorem plane_test {G : Type*} [Group G] {Φ Ι : Equiv.Perm (Fin 1782) → G}
   obtain ⟨-, hE, -, -, -, h1E, ht1E⟩ := radOK_parts hrad
   have hletS : ∀ s < 2, ∀ i < 16, jE (2 * X + s) (r' + 1) (rads[X]!)[i]! < 64 ∧
       inRad X (jE (2 * X + s) (r' + 1) (rads[X]!)[i]!) = true := by
-    simpa only [letterOK, allBelow_eq_true, Bool.and_eq_true, decide_eq_true_eq] using hlet
+    simpa only [letterOK, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, decide_eq_true_eq] using hlet
   set g := Ι (nPerm (2 * X + 1)) * Φ (cPerm X) * Ι (nPerm (2 * X)) with hg
   have hact : ∀ p < 64, hAct (r' + 1) p < 64 ∧
       g * Φ (yE X p) * g⁻¹ = Φ (yE X (hAct (r' + 1) p)) := by

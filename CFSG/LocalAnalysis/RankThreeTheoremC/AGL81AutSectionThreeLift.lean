@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LThreeFourAutModel
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81AutSectionLinear
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LThreeFourAutGSp
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81AutSectionAutomizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,67 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.AutSectionThree
 
 open CFSG.Open
 open CFSG.LocalAnalysis.RankThreeTheoremC.AutSection
-
-theorem exists_isPGroup_map_eq_and_lift {H L : Type*} [Group H] [Group L] [Finite H] {p : ℕ}
-    [Fact p.Prime] (f : H →* L) (hf : Function.Surjective f) {E : Subgroup L}
-    (hE : IsPGroup p E) :
-    ∃ S : Subgroup H, IsPGroup p S ∧ S.map f = E ∧
-      ∀ t ∈ Subgroup.normalizer (E : Set L), ∃ n ∈ Subgroup.normalizer (S : Set H), f n = t := by
-  set M : Subgroup H := E.comap f with hM
-  obtain ⟨Q⟩ : Nonempty (Sylow p M) := inferInstance
-  set S : Subgroup H := (Q : Subgroup M).map M.subtype with hS
-  have hSM : S ≤ M := Subgroup.map_subtype_le _
-  have hSE : S.map f = E := by
-    refine le_antisymm (Subgroup.map_le_iff_le_comap.mpr hSM) fun e he => ?_
-    let P : Sylow p E := Q.mapSurjective (f.subgroupComap_surjective E hf)
-    have htop : (⊤ : Subgroup E) = P := P.maximal_isPGroup.eq_of_ge (hE.to_subgroup ⊤) le_top
-    have hmem : (⟨e, he⟩ : E) ∈ (P : Subgroup E) := htop ▸ Subgroup.mem_top _
-    rw [Sylow.coe_mapSurjective] at hmem
-    obtain ⟨x, hx, hxe⟩ := hmem
-    exact ⟨x, ⟨x, hx, rfl⟩, congrArg Subtype.val hxe⟩
-  refine ⟨S, Q.isPGroup.map M.subtype, hSE, fun t ht => ?_⟩
-  obtain ⟨h, rfl⟩ := hf t
-  set S' : Subgroup H := S.map (MulAut.conj h⁻¹).toMonoidHom with hS'
-  have hmemS' : ∀ x, x ∈ S' ↔ h * x * h⁻¹ ∈ S := by
-    intro x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      simpa [MulAut.conj_apply, mul_assoc] using hy
-    · intro hx
-      exact ⟨h * x * h⁻¹, hx, by simp [mul_assoc]⟩
-  have hS'M : S' ≤ M := by
-    intro x hx
-    have h1 : f (h * x * h⁻¹) ∈ E := hSM ((hmemS' x).mp hx)
-    rw [map_mul, map_mul, map_inv] at h1
-    exact (Subgroup.mem_normalizer_iff.mp ht (f x)).mpr h1
-  have hcard : Nat.card (S'.subgroupOf M) = p ^ (Nat.card M).factorization p := by
-    calc Nat.card (S'.subgroupOf M) = Nat.card S' :=
-          Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS'M).toEquiv
-      _ = Nat.card S := Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective
-      _ = Nat.card (Q : Subgroup M) := Subgroup.card_map_of_injective M.subtype_injective
-      _ = _ := Sylow.card_eq_multiplicity Q
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq M Q (Sylow.ofCard (S'.subgroupOf M) hcard)
-  have hcN : h * (c : H) ∈ Subgroup.normalizer (S : Set H) := by
-    refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-    obtain ⟨y, hy, rfl⟩ := hx
-    have h1 : c * y * c⁻¹ ∈ ((c • Q : Sylow p M) : Subgroup M) := by
-      rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul y (MulAut.conj c) _ hy
-    rw [hc, Sylow.coe_ofCard, Subgroup.mem_subgroupOf] at h1
-    have h2 := (hmemS' _).mp h1
-    have e : h * (c : H) * (y : H) * (h * (c : H))⁻¹ =
-        h * ((c * y * c⁻¹ : M) : H) * h⁻¹ := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      group
-    change h * (c : H) * (y : H) * (h * (c : H))⁻¹ ∈ S
-    rw [e]
-    exact h2
-  have hcE : f (c : H) ∈ S.map f := by
-    rw [hSE]
-    exact c.2
-  obtain ⟨s, hs, hsc⟩ := hcE
-  refine ⟨h * c * s⁻¹, Subgroup.mul_mem _ hcN (Subgroup.le_normalizer (S.inv_mem hs)), ?_⟩
-  rw [map_mul, map_mul, map_inv, hsc, mul_inv_cancel_right]
 
 theorem eq_of_map_eq_of_isPGroup {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
     {H L : Type*} [Group H] [Group L] (ρ : H →* L)

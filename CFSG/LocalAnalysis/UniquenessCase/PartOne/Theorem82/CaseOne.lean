@@ -81,7 +81,7 @@ theorem false_of_rank_conditions {c : Counterexample4 G} (h : Case811Sylow c) {p
       have h1 : 1 ≤ CFSG.Open.pRank 3 X :=
         CFSG.SectionRank.le_pRank (p := 3) (by norm_num) (le_refl X) hXab
           (by rw [hXcard]; norm_num)
-      have hcore := CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+      have hcore := GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
         (p := 3) (k := 1) (P := E) (Q := X) hXE h1
       simpa [CFSG.Open.rankThreeGamma] using hcore
     exact ⟨hNX_le_ΓE.trans hΓE, hdvd X hXA hXcard⟩

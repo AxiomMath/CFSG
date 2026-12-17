@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153D35
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,58 +25,11 @@ theorem conjAct_mul_self_eq_one {G : Type} [Group G] {V : Subgroup G} {t : G}
   calc t * (t * (v : G) * t⁻¹) * t⁻¹ = (t * t) * (v : G) * (t * t)⁻¹ := by group
     _ = (v : G) := by rw [← h2, mul_inv_cancel_right]
 
-theorem map_conj_map_conj {H : Type*} [Group H] {τ : H} (hτ : τ * τ = 1) (A : Subgroup H) :
-    (A.map (MulAut.conj τ).toMonoidHom).map (MulAut.conj τ).toMonoidHom = A := by
-  have hinv : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ
-  have hcc : (MulAut.conj τ).toMonoidHom.comp (MulAut.conj τ).toMonoidHom = MonoidHom.id H := by
-    ext x
-    show τ * (τ * x * τ⁻¹) * τ⁻¹ = x
-    rw [hinv]
-    calc τ * (τ * x * τ) * τ = (τ * τ) * x * (τ * τ) := by group
-      _ = x := by rw [hτ]; group
-  rw [Subgroup.map_map, hcc, Subgroup.map_id]
-
 end Involution
 
 section Decomposition
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
-
-theorem decomp153_swap (D : Decomp153 T M V₁ V₂ t) : Decomp153 T M V₂ V₁ t where
-  le₁ := D.le₂
-  le₂ := D.le₁
-  inf := by rw [inf_comm]; exact D.inf
-  sup := by rw [sup_comm]; exact D.sup
-  card₁ := D.card₂
-  card₂ := D.card₁
-  definite := by
-    obtain ⟨q, h1, h2, h3, h4, h5⟩ := D.definite
-    exact ⟨q, h1, h2, h3, h4, fun v hv => by rw [h5 v hv]; exact and_congr_left' or_comm⟩
-  t_mem := D.t_mem
-  swap₁ := D.swap₂
-  swap₂ := D.swap₁
-  t_sq := D.t_sq
-  t_ne := D.t_ne
-  comm₁ := D.comm₂
-  comm₂ := D.comm₁
-  iso₁ := D.iso₂
-  iso₂ := D.iso₁
-  inf_aut := by rw [inf_comm]; exact D.inf_aut
-  comm_aut := fun a ha b hb => (D.comm_aut b hb a ha).symm
-  conj_aut := fun ht => by
-    rw [← D.conj_aut ht]
-    exact map_conj_map_conj (conjAct_mul_self_eq_one ht D.t_sq) _
-  factor := fun ht => by
-    rw [sup_comm (autOn (M ⊓ Subgroup.centralizer (V₁ : Set G)) (VZ T M))]
-    exact D.factor ht
-  model := by
-    obtain ⟨hV, L₁, L₂, tb, hS, h1, h2, ht⟩ := D.model
-    exact ⟨hV, L₂, L₁, tb, hS.symm, h2, h1, ht⟩
-
-theorem sgp153_swap (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t) :
-    Sgp153 T V₂ = Sgp153 T V₁ :=
-  le_antisymm (le_inf inf_le_left (h.Sgp153_le_normalizer_V₂ (decomp153_swap D)))
-    (le_inf inf_le_left (h.Sgp153_le_normalizer_V₂ D))
 
 theorem mem_V₂_iff_conj_mem_V₁ (D : Decomp153 T M V₁ V₂ t) (g : G) :
     g ∈ V₂ ↔ t⁻¹ * g * t ∈ V₁ := by
@@ -101,7 +55,7 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} 
 
 theorem hyp15310_swap (h : Hyp15310 G T Mc M V₁ V₂ Yp t) (hY : Yp = Y153 Mc M) :
     Hyp15310 G T Mc M V₂ V₁ Yp t :=
-  ⟨h.hyp, decomp153_swap h.decomp, Or.inl hY⟩
+  ⟨h.hyp, Decomp153.swapPlanes h.decomp, Or.inl hY⟩
 
 theorem facts153_congr (hS : Sgp153 T V₂ = Sgp153 T V₁) (f : Facts153 T M V₁ Yp I) :
     Facts153 T M V₂ Yp I :=
@@ -125,7 +79,7 @@ theorem concl15333_congr (hS : Sgp153 T V₂ = Sgp153 T V₁) (c : Concl15333 T 
 
 theorem ctxComp_swap (c : CtxComp T Mc M V₁ V₂ Yp I t) (hY : Yp = Y153 Mc M) :
     CtxComp T Mc M V₂ V₁ Yp I t := by
-  have hS : Sgp153 T V₂ = Sgp153 T V₁ := sgp153_swap c.hyp.hyp c.hyp.decomp
+  have hS : Sgp153 T V₂ = Sgp153 T V₁ := Hyp153.Sgp153_eq_inf_normalizer_V₂ c.hyp.hyp c.hyp.decomp
   exact
     { hyp := hyp15310_swap c.hyp hY
       inH := by rw [hS]; exact c.inH
@@ -136,7 +90,7 @@ theorem ctxComp_swap (c : CtxComp T Mc M V₁ V₂ Yp I t) (hY : Yp = Y153 Mc M)
 
 theorem ctxComp2_swap (c : CtxComp2 T Mc M V₁ V₂ Yp I L t) (hY : Yp = Y153 Mc M) :
     CtxComp2 T Mc M V₂ V₁ Yp I L t := by
-  have hS : Sgp153 T V₂ = Sgp153 T V₁ := sgp153_swap c.hyp.hyp c.hyp.decomp
+  have hS : Sgp153 T V₂ = Sgp153 T V₁ := Hyp153.Sgp153_eq_inf_normalizer_V₂ c.hyp.hyp c.hyp.decomp
   exact
     { toCtxComp := ctxComp_swap c.toCtxComp hY
       rank := c.rank

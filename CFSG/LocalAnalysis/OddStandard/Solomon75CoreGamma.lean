@@ -120,8 +120,8 @@ theorem Wsub_complete (hbal : OddCoreBalanced G) {E : Subgroup G} (hE : Open.IsE
     (hE8 : 8 ≤ Nat.card E) :
     Odd (Nat.card (Wsub E)) ∧ (∀ a ∈ E, a ≠ 1 → Wsub E ⊓ cen a ≤ oddCoreOf (cen a)) ∧
       E ≤ normalizer (Wsub E : Set G) := by
-  have hE2 : ∀ b ∈ E, b ^ 2 = 1 := (isElemAbelian_iff.mp hE).2
-  have hcommE := (isElemAbelian_iff.mp hE).1
+  have hE2 : ∀ b ∈ E, b ^ 2 = 1 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2
+  have hcommE := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1
   let _ : CommGroup E :=
     { (inferInstance : Group E) with
       mul_comm := fun x y => Subtype.ext (hcommE x x.2 y y.2) }
@@ -165,13 +165,13 @@ theorem Wsub_complete (hbal : OddCoreBalanced G) {E : Subgroup G} (hE : Open.IsE
     show a * g * a⁻¹ = g
     rw [hga]
     simp
-  · exact mem_normalizer_of_map_conj_eq (hinv ⟨b, hb⟩)
+  · exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hinv ⟨b, hb⟩)
 
 theorem Wsub_eq_of_le (hbal : OddCoreBalanced G) {U E : Subgroup G} (hE : Open.IsElemAbelian 2 E)
     (hE8 : 8 ≤ Nat.card E) (hUE : U ≤ E) (hU4 : Nat.card U = 4) : Wsub U = Wsub E := by
   refine le_antisymm (Wsub_mono hUE) ?_
   obtain ⟨hodd, hcen, hnorm⟩ := Wsub_complete hbal hE hE8
-  have hgen := le_iSup_inf_cen_of_four (isElemAbelian_mono hUE hE) hU4.ge
+  have hgen := le_iSup_inf_cen_of_four (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hUE hE) hU4.ge
     (hUE.trans hnorm) hodd
   refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => ?_)
   exact (hcen a (hUE ha) ha1).trans (oddCoreOf_cen_le_Wsub ha ha1)
@@ -197,7 +197,7 @@ theorem gamma_le_normalizer_W (hbal : OddCoreBalanced G) {P : Subgroup G}
   have h2 : Wsub (U.map (MulAut.conj g).toMonoidHom) = Wsub U₀.1 :=
     Wsub_eq_of_reach hbal (⟨U.map (MulAut.conj g).toMonoidHom, hU'Q.trans hQP, hU'ab, hU'4⟩ :
       FourSub P) U₀ (hconn _ _)
-  refine mem_normalizer_of_map_conj_eq ?_
+  refine Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq ?_
   rw [← h1, Wsub_map_conj, h2, h1]
 
 end Signalizer

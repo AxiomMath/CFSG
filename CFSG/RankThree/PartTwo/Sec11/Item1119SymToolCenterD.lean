@@ -37,61 +37,12 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Defs_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_CenterD_comm_pow {G : Type*} [Group G] (a c d : G)
-    (hac : a * c = c * a) (had : a * d = d * a) (hcd : c * d = d * c)
-    (i j k i' j' k' : ℤ) :
-    (a ^ i * c ^ j * d ^ k) * (a ^ i' * c ^ j' * d ^ k') =
-      a ^ (i + i') * c ^ (j + j') * d ^ (k + k') := by
-  have hac' : Commute a c := hac
-  have had' : Commute a d := had
-  have hcd' : Commute c d := hcd
-  have hAC : Commute (a ^ i') (c ^ j) := hac'.zpow_zpow i' j
-  have hAD : Commute (a ^ i') (d ^ k) := had'.zpow_zpow i' k
-  have hCD : Commute (c ^ j') (d ^ k) := hcd'.zpow_zpow j' k
-  have e1 : d ^ k * a ^ i' = a ^ i' * d ^ k := hAD.eq.symm
-  have e2 : c ^ j * a ^ i' = a ^ i' * c ^ j := hAC.eq.symm
-  have e3 : d ^ k * c ^ j' = c ^ j' * d ^ k := hCD.eq.symm
-  rw [zpow_add, zpow_add, zpow_add]
-  calc a ^ i * c ^ j * d ^ k * (a ^ i' * c ^ j' * d ^ k')
-      = a ^ i * c ^ j * (d ^ k * a ^ i') * c ^ j' * d ^ k' := by simp only [mul_assoc]
-    _ = a ^ i * c ^ j * (a ^ i' * d ^ k) * c ^ j' * d ^ k' := by rw [e1]
-    _ = a ^ i * (c ^ j * a ^ i') * d ^ k * c ^ j' * d ^ k' := by simp only [mul_assoc]
-    _ = a ^ i * (a ^ i' * c ^ j) * d ^ k * c ^ j' * d ^ k' := by rw [e2]
-    _ = a ^ i * a ^ i' * c ^ j * d ^ k * c ^ j' * d ^ k' := by simp only [mul_assoc]
-    _ = a ^ i * a ^ i' * c ^ j * (d ^ k * c ^ j') * d ^ k' := by simp only [mul_assoc]
-    _ = a ^ i * a ^ i' * c ^ j * (c ^ j' * d ^ k) * d ^ k' := by rw [e3]
-    _ = a ^ i * a ^ i' * (c ^ j * c ^ j') * (d ^ k * d ^ k') := by simp only [mul_assoc]
-
-theorem aux_CenterD_normal_form {G : Type*} [Group G] (a c d : G)
-    (hac : a * c = c * a) (had : a * d = d * a) (hcd : c * d = d * c) (z : G)
-    (hz : z ∈ Subgroup.closure ({c, a, d} : Set G)) :
-    ∃ i j k : ℤ, z = a ^ i * c ^ j * d ^ k := by
-  let H : Subgroup G :=
-    { carrier := {w | ∃ i j k : ℤ, w = a ^ i * c ^ j * d ^ k}
-      mul_mem' := by
-        rintro _ _ ⟨i, j, k, rfl⟩ ⟨i', j', k', rfl⟩
-        exact ⟨i + i', j + j', k + k', aux_CenterD_comm_pow a c d hac had hcd i j k i' j' k'⟩
-      one_mem' := ⟨0, 0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨i, j, k, rfl⟩
-        refine ⟨-i, -j, -k, ?_⟩
-        apply inv_eq_of_mul_eq_one_right
-        rw [aux_CenterD_comm_pow a c d hac had hcd i j k (-i) (-j) (-k)]
-        simp }
-  have hmem : ∀ w : G, w ∈ H ↔ ∃ i j k : ℤ, w = a ^ i * c ^ j * d ^ k := fun w => Iff.rfl
-  have hsub : ({c, a, d} : Set G) ⊆ H := by
-    intro w hw
-    rcases hw with h | h | h
-    · exact (hmem w).2 ⟨0, 1, 0, by simp [h]⟩
-    · exact (hmem w).2 ⟨1, 0, 0, by simp [h]⟩
-    · exact (hmem w).2 ⟨0, 0, 1, by simp [Set.mem_singleton_iff.mp h]⟩
-  have hcl : Subgroup.closure ({c, a, d} : Set G) ≤ H := (Subgroup.closure_le H).2 hsub
-  exact (hmem z).1 (hcl hz)
 
 theorem mem_zpowers_d_of_central {G : Type*} [Group G] (x g a c d z : G) (m κ : ℤ)
     (hxa : x * a * x⁻¹ = d ^ m * a) (hm : ¬ (3 : ℤ) ∣ m)

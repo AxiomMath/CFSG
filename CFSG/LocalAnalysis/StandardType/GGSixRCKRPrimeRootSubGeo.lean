@@ -229,7 +229,7 @@ theorem rckRPRootSubOf_PSU_of_unitTransv
     exact CFSG.LieType.Universal.card_galoisField_two_mul 2 (g + 1) (by omega)
   have hn : 2 ≤ n := rckRPrsg_two_le_n_of_unitTransv σ hv hvw
   obtain ⟨β, hβ, hlong, u, h1, -⟩ :=
-    exists_conj_rootGroup_eq_unitTransvGroup_PSU (F := F₀) (f := g + 1) hc n hn
+    ClassicalPosition.gPSUr_long (F := F₀) (f := g + 1) hc n hn
       v w hv hw hvw
   change ∃ γ ∈ (Unitary.rootDatum hc n).roots,
     (GGLongRoot (Unitary.rootDatum hc n) γ ∨

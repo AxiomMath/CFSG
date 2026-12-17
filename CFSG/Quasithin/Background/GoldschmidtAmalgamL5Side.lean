@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Rel
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2Label
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -29,17 +30,6 @@ theorem mem_normalizer_of_cube {N : Subgroup D} {y : D} (hy3 : y ^ 3 = 1)
   · intro hn
     have := h _ hn
     have e : y⁻¹ * (y * n * y⁻¹) * y = n := by group
-    rwa [e] at this
-
-theorem mem_normalizer_of_both {N : Subgroup D} {g : D} (h1 : ∀ n ∈ N, g * n * g⁻¹ ∈ N)
-    (h2 : ∀ n ∈ N, g⁻¹ * n * g ∈ N) : g ∈ Subgroup.normalizer (N : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · exact h1 n
-  · intro hn
-    have := h2 _ hn
-    have e : g⁻¹ * (g * n * g⁻¹) * g = n := by group
     rwa [e] at this
 
 theorem range_le_normalizer_N {a b s ρ : D} (hT : TRel a b s) (hR : RhoRel a b s ρ) :

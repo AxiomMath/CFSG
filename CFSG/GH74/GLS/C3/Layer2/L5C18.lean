@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5C17
 public import CFSG.GH74.GLS.C3.Layer2.L5C15
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -152,7 +154,7 @@ theorem Coord5.class0_false_of_not_sylow
         exact h2
       rw [h1]
       exact hRtoR r' hr'0
-    have hsN : (s : G) ∈ c.N := mem_normalizer_of_conj_le fun r hr => by
+    have hsN : (s : G) ∈ c.N := mem_normalizer_of_forall_conj_mem fun r hr => by
       have := hconjR (idx16 (c.rco r))
       rwa [← Coord5.exists_liftEl c hr] at this
     have hsS₁ : (s : G) ∈ S₁ := mem_of_sylow_normalizes hSylN hS₂p h12 s.2 hsN
@@ -182,7 +184,7 @@ theorem Coord5.class0_false_of_not_sylow
     rcases hX.e16 ty B hBcard hBsq hBcomm with hRhat | hR1hat
     ·
       have hbN' : b ∈ c.N := by
-        refine mem_normalizer_of_conj_le fun r hr => ?_
+        refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
         obtain ⟨r₀, hr₀, hy⟩ := hRhat _ (hBy r hr)
         have h1 : ψ₂ ⟨b * r * b⁻¹, hbR r hr⟩ = ψ₂ (Subgroup.inclusion h12 (Ψ.ψ.symm r₀)) := by
           rw [hincl, MulEquiv.apply_symm_apply]
@@ -211,7 +213,7 @@ theorem Coord5.class0_false_of_not_sylow
           rw [this]
           exact (Ψ.ψ.symm g).2)
       have hbb₀ : b₀⁻¹ * b ∈ c.N := by
-        refine mem_normalizer_of_conj_le fun r hr => ?_
+        refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
         obtain ⟨r₁, hr₁, hy⟩ := hR1hat _ (hBy r hr)
         obtain ⟨r₂, hr₂, hmv⟩ := hX.move ty (ψ₂ ⟨b₀, hb₀S₂⟩) hnotrange r₁ hr₁
         have h1 : ψ₂ ⟨b * r * b⁻¹, hbR r hr⟩ =

@@ -30,7 +30,7 @@ theorem k150s_goodFor_ly {J : Type} [Group J] (hJ : K150sTgt J)
   have := hJ.simple.toNontrivial
   have : Finite (Blueprint.NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card Blueprint.NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hS : Nonempty (Blueprint.NativeSporadic.Carrier .Ly ≃*
       Blueprint.NativeSporadic.Carrier .Ly) := ⟨MulEquiv.refl _⟩
@@ -40,7 +40,7 @@ theorem k150s_goodFor_ly {J : Type} [Group J] (hJ : K150sTgt J)
   have hA : GoodFor J (centralizer ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
       Set (Blueprint.NativeSporadic.Carrier .Ly))) := by
     refine k150s_goodFor_of_isQuasisimple
-      (RonanK429H.isQuasisimple_of_open (tabLy_quasisimple D St)) ?_
+      (Quasithin.B1Red.isQuasisimple_of_open (Sporadic.LyI301.isQuasisimple_centralizer D St)) ?_
     rw [D.center_centralizer St, Nat.card_zpowers, Subgroup.orderOf_mk, LyData.orderOf_x₁ St]
   have hB : GoodFor J (centralizer ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly) *
       (x₂ : Blueprint.NativeSporadic.Carrier .Ly)} :
@@ -65,7 +65,7 @@ theorem k150s_noCfg_ly {J : Type} [Group J] (hJ : K150sTgt J) :
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Ly)) := by
     rcases RankThree.PartOne.SPOR.card_outer_Ly with h | h <;> rw [h] <;> norm_num
   exact k150s_noCfg_of_model (G' := Blueprint.NativeSporadic.Carrier .Ly) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) (k150s_goodFor_ly hJ)
 
 section Row

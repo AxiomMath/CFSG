@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4P
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4H
 public import CFSG.Quasithin.Background.B5NonInputs
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
 
 public section
 

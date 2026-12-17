@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlNJG1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_Jc : Nat.card Jc = 1024 := by
   rw [← Nat.card_eq_of_bijective _ hb, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem card_JGc : Nat.card (JGc φ) = 1024 := by
-  rw [JGc, card_map_of_injective (phiH_injective φ), card_subgroupOf_eq Jc_le_Cz, card_Jc]
+  rw [JGc, card_map_of_injective (phiH_injective φ), natCard_subgroupOf Jc_le_Cz, card_Jc]
 
 theorem elemTwo_JGc : ElemTwo (JGc φ) := by
   constructor
@@ -50,7 +52,7 @@ theorem exists_NG_conj [Finite G] [IsSimpleGroup G] (hz : orderOf z = 2) (k : Fi
   obtain ⟨g, hg, hAg⟩ := (hypG hz φ).one_class A hA hAe (hAc.trans hcard)
   obtain ⟨g', hg', hJg⟩ := (hypG hz φ).one_class (JGc φ) (JGc_le_H φ) hJ hcard
   refine ⟨g * g'⁻¹, mul_mem hg (inv_mem hg'), ?_⟩
-  rw [hAg, hJg, map_conj_mul, inv_mul_cancel_right]
+  rw [hAg, hJg, szz_map_conj_mul, inv_mul_cancel_right]
 
 theorem piG_zero_iff [Finite G] [IsSimpleGroup G] (hz : orderOf z = 2)
     (hφz : φ (zH z) = z0C) (g : normalizer (JGc φ : Set G)) :

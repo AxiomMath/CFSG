@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Lem47b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem lemma47 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
     obtain ⟨q, hqQ, hq1, hqz⟩ := hq
     intro e
     rw [e] at hqQ
-    rcases (mem_zpowers_of_sq h.z_sq).1 hqQ with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hqQ with h1 | h1
     · exact hq1 h1
     · exact hqz h1
   obtain ⟨U, hUR, hU4, hUn⟩ := h.rn4 hQne
@@ -46,7 +48,7 @@ theorem lemma47 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
       by_cases he1 : e = 1
       · exact Or.inl he1
       · exact Or.inr (hcon e he he1)
-    have h1 := B.card_subgroup_le_finset U _ hsub
+    have h1 := card_subgroup_le_finset U _ hsub
     have h2 : ({1, z} : Finset G).card ≤ 2 := Finset.card_le_two
     have h3 := hU4.2
     omega
@@ -67,7 +69,7 @@ theorem lemma47 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
     intro hmem
     apply hy₀PF
     have : q⁻¹ * (q * y₀) ∈ P ⊔ F :=
-      mul_mem (inv_mem (mem_sup_right (h.Q_le_F hqQ))) hmem
+      mul_mem (inv_mem (Subgroup.mem_sup_right (h.Q_le_F hqQ))) hmem
     simpa using this
   have hy₂ : Is47b S P F (q * y₀) := h.toCfg1.is47b_of hy₂S hqy2 hy₂PF
   have hy₂c : ∀ v ∈ U, (q * y₀) * v = v * (q * y₀) := by
@@ -102,11 +104,11 @@ theorem lemma47 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
     h.toCfg1.maxClass_Qy hF h1024 hy₁' hu₂Q hu₂sq hinv₁, ?_, U, hUR, hU4, hUn, ?_⟩
   · intro s hsS hs2
     by_cases hsPF : s ∈ P ⊔ F
-    · exact mem_sup_left (h.invol_PF_in_R hF hq hsPF hs2)
+    · exact Subgroup.mem_sup_left (h.invol_PF_in_R hF hq hsPF hs2)
     · have hd := h.diag' hsS hy₁S hs2 hy₁2 hsPF hy₁PF
       have e : s = s * y₁⁻¹ * y₁ := by group
       rw [e]
-      exact mul_mem (mem_sup_left hd) (mem_sup_right (mem_zpowers y₁))
+      exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right (mem_zpowers y₁))
   · intro v hv
     have hv' : p * v * p⁻¹ ∈ U := hUn p (h.P_le hp) v hv
     have hcv : (q * y₀) * (p * v * p⁻¹) = (p * v * p⁻¹) * (q * y₀) := hy₂c _ hv'

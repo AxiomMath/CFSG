@@ -41,7 +41,7 @@ theorem comm_of_theta {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t 
   have hRC : Rt M (LB M Q B) t ≤ E1Ct hc t := fun r hr =>
     Subgroup.mem_inf.mpr ⟨(hc.Rt_le_CommQ t) hr, hRH0 hr⟩
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc hH.mem
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   have hcomR : ⁅Rt M (LB M Q B) t, Rt M (LB M Q B) t⁆ ≤ Rt M (LB M Q B) t := by
     rw [Subgroup.commutator_le]
     intro x hx y hy
@@ -184,7 +184,7 @@ theorem core_R_le_H0 {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t :
 
 theorem core_N_le_R {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : G}
     (_hH : E1Hyp M Q Z B t) : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t :=
-  orthE1_Nt_le_Rt M (LB M Q B) t
+  SubCfg.Nt_le_Rt M (LB M Q B) t
 
 theorem core_R_le_C {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : G}
     (hH : E1Hyp M Q Z B t) : Rt M (LB M Q B) t ≤ E1Ct hH.ctx t := fun _r hr =>

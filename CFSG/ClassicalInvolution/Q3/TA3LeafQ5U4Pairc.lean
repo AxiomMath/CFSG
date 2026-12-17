@@ -88,7 +88,7 @@ theorem dichotomy_pair (hp2 : p ≠ 2) {μ : Kˣ} (hμ : ∀ x : Kˣ, x ∈ Subg
     α ∈ blkConjU p f P ∨ α * α = 1 := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h4 : (4 : K) ≠ 0 := by
     rw [show (4 : K) = 2 * 2 by norm_num]
     exact mul_ne_zero h2K h2K

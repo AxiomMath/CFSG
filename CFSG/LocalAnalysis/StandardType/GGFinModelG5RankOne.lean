@@ -49,18 +49,6 @@ private theorem g5_pinnedX_mem_fixGp
   show ggPhi t f (pinnedX (langTag t) GGL γ c) = pinnedX (langTag t) GGL γ c
   rw [g5_phi_pinnedX_fixed ht f hγ hfix c, hc]
 
-private theorem g5_map_sl2Upper {L K : Type} [Field L] [Field K] (f : L →+* K) (c : L) :
-    Matrix.SpecialLinearGroup.map f (CFSG.LocalAnalysis.ComponentInitial.sl2Upper L c) =
-      uSL (f c) := by
-  rw [show CFSG.LocalAnalysis.ComponentInitial.sl2Upper L c = uSL c from rfl]
-  exact map_uSL f c
-
-private theorem g5_map_sl2Lower {L K : Type} [Field L] [Field K] (f : L →+* K) (c : L) :
-    Matrix.SpecialLinearGroup.map f (CFSG.LocalAnalysis.ComponentInitial.sl2Lower L c) =
-      vSL (f c) := by
-  rw [show CFSG.LocalAnalysis.ComponentInitial.sl2Lower L c = vSL c from rfl]
-  exact map_vSL f c
-
 private theorem g5_ratSL2_le_range (f : ℕ) :
     ratSL2 f ≤
       (Matrix.SpecialLinearGroup.map (g5_fixField f).subtype).range := by
@@ -109,14 +97,14 @@ private theorem g5_range_map_le
     · show rootSL2 (langTag t) GGL β
         (Matrix.SpecialLinearGroup.map (g5_fixField f).subtype
           (CFSG.LocalAnalysis.ComponentInitial.sl2Upper (g5_fixField f) c)) ∈ ratRankOne t f β
-      rw [g5_map_sl2Upper,
+      rw [LieType.SeitzGeneration.ExcWideThree.map_sl2Upper_eq_uSL,
         CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_uSL_of_two h2 β ((g5_fixField f).subtype c)]
       exact Subgroup.mem_sup_left (g5_pinnedX_mem_fixGp ht f hβ hfix ((g5_fixField f).subtype c)
         ((g5_mem_fixField).mp c.2))
     · show rootSL2 (langTag t) GGL β
         (Matrix.SpecialLinearGroup.map (g5_fixField f).subtype
           (CFSG.LocalAnalysis.ComponentInitial.sl2Lower (g5_fixField f) c)) ∈ ratRankOne t f β
-      rw [g5_map_sl2Lower,
+      rw [LieType.SeitzGeneration.ExcWideThree.map_sl2Lower_eq_vSL,
         CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_vSL_of_two h2 hβ ((g5_fixField f).subtype c)]
       exact Subgroup.mem_sup_right (g5_pinnedX_mem_fixGp ht f (IsRoot.neg hβ) hfixβ
         ((g5_fixField f).subtype c) ((g5_mem_fixField).mp c.2))

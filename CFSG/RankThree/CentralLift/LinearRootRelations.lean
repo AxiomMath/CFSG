@@ -178,21 +178,6 @@ theorem sl2ConjDiag_uSL (u : kˣ) (a : k) : sl2ConjDiag u (uSL a) = uSL (a * u�
   rw [coe_sl2ConjDiag, coe_uSL, coe_uSL]
   fin_cases x <;> fin_cases y <;> simp
 
-theorem uSL_add (a b : k) : uSL (a + b) = uSL a * uSL b := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_uSL, coe_uSL]
-  fin_cases x <;> fin_cases y <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
-theorem uSL_zero : uSL (0 : k) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [coe_uSL]
-  fin_cases x <;> fin_cases y <;> simp
-
-theorem uSL_injective : Function.Injective (uSL (K := k)) := by
-  intro a b h
-  have := congrArg (fun g : SpecialLinearGroup (Fin 2) k => (g : Matrix (Fin 2) (Fin 2) k) 0 1) h
-  simpa [coe_uSL] using this
-
 @[expose] def signUnit (A : Finset (Fin n)) (x : Fin n) : kˣ := if x ∈ A then -1 else 1
 
 theorem prod_signUnit {A : Finset (Fin n)} (hA : A.card = 2) :
@@ -253,14 +238,14 @@ theorem xLift_add (i j : Fin n) (a b : k) : xLift π i j (a + b) = xLift π i j 
 
 omit [Finite k] [Finite E] hk hπ in
 theorem xLift_zero (i j : Fin n) : xLift π i j 0 = 1 := by
-  rw [xLift, uSL_zero, map_one]
+  rw [xLift, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
 
 omit [Finite k] [Finite E] hk hπ in
 theorem xLift_neg (i j : Fin n) (a : k) : xLift π i j (-a) = (xLift π i j a)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← xLift_add, neg_add_cancel, xLift_zero]
 
 theorem xLift_injective {i j : Fin n} (hij : i ≠ j) : Function.Injective (xLift π i j) :=
-  (sl2Lift_injective_large hk hπ (rhoSL_injective hij)).comp uSL_injective
+  (sl2Lift_injective_large hk hπ (rhoSL_injective hij)).comp ClassicalInvolution.ModelFacts.LeviE6.uSL_injective_E6
 
 theorem rhoLift_swap {i j : Fin n} (hij : i ≠ j) : rhoLift π j i = (rhoLift π i j).comp swapSL := by
   rw [rhoLift, rhoLift, rhoSL_swap hij, sl2Lift_comp_large hk hk hπ]
@@ -492,14 +477,6 @@ theorem map_unipotentLift :
     rintro _ ⟨i, j, a, hij, rfl⟩
     exact ⟨xLift π i j a, Subgroup.subset_closure ⟨i, j, a, hij, rfl⟩, pi_xLift hk hπ hij.ne a⟩
 
-omit hk hπ [Finite k] [Finite E] in
-theorem card_sup_le_of_le_normalizer {H N : Subgroup E} (h : H ≤ Subgroup.normalizer (N : Set E)) :
-    Nat.card (H ⊔ N : Subgroup E) ≤ Nat.card H * Nat.card N := by
-  have e := Subgroup.coe_mul_of_left_le_normalizer_right H N h
-  change Nat.card (((H ⊔ N : Subgroup E) : Set E)) ≤ _
-  rw [e]
-  exact Set.natCard_mul_le
-
 end Relations
 
 section Filtration
@@ -514,7 +491,7 @@ variable {E : Type*} [Group E] (π : E →* SpecialLinearGroup (Fin n) k)
 
 @[expose] def uSLHom : Multiplicative k →* SpecialLinearGroup (Fin 2) k where
   toFun a := uSL a.toAdd
-  map_one' := uSL_zero
+  map_one' := ClassicalInvolution.G2D4Models.uSL_zero_tt
   map_mul' a b := uSL_add a.toAdd b.toAdd
 
 theorem colLift_zero : colLift π 0 = ⊥ := by
@@ -623,7 +600,7 @@ theorem card_colLift_le : ∀ m : ℕ, m ≤ n → Nat.card (colLift π m) ≤ N
     have h := colLift_succ π ⟨m, hm⟩
     simp only at h
     rw [h, Nat.triangle_succ, pow_add]
-    exact (card_sup_le_of_le_normalizer (colLift_le_normalizer hk hπ ⟨m, hm⟩)).trans
+    exact (KD.CoreD2K.card_sup_le_of_le_normalizer (colLift_le_normalizer hk hπ ⟨m, hm⟩)).trans
       (Nat.mul_le_mul (card_colLift_le m (by omega)) (card_colRoots_le hk hπ ⟨m, hm⟩))
 
 theorem injective_unipotentLift : Function.Injective (π.comp (unipotentLift π).subtype) := by
@@ -693,3 +670,32 @@ theorem odd_field_linear_central_large_prime_root_relations_and_unipotent_lift {
 end LinearRoots
 
 end CFSG.RankThree.CentralLift
+
+end
+
+namespace CFSG.RankThree.CentralLiftSO.Lift
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (sl2Diag sl2W coe_sl2Diag coe_sl2W)
+open CFSG.LieType.Chevalley (uSL vSL coe_uSL coe_vSL)
+variable {k : Type} [Field k]
+
+public theorem uSL_mul_sl2W {t : k} (ht : t ≠ 0) :
+    uSL t * (sl2W : SpecialLinearGroup (Fin 2) k) =
+      vSL t⁻¹ * sl2Diag (Units.mk0 t ht) * uSL (-t⁻¹) := by
+  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_sl2W, coe_sl2Diag,
+    Units.val_mk0, Units.val_inv_eq_inv_val]
+  fin_cases x <;> fin_cases y <;> simp [ht]
+
+end CFSG.RankThree.CentralLiftSO.Lift
+
+namespace CFSG.ASVolI
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem burnsideAut_uSL_one_ne_one {K : Type*} [Field K] : uSL (1 : K) ≠ 1 := by
+  intro h
+  have h1 := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
+  simp [uSL] at h1
+
+end CFSG.ASVolI

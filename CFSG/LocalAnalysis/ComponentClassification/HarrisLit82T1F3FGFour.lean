@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGFourDe
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGSol
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3Props
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM11
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -19,10 +20,6 @@ theorem exists_sl23_quaternion_pair : ∃ x y : SL(2, ZMod 3), x * x = -1 ∧ y 
   ⟨⟨!![0, 2; 1, 0], by rw [Matrix.det_fin_two_of]; decide⟩,
     ⟨!![1, 1; 1, 2], by rw [Matrix.det_fin_two_of]; decide⟩, by decide, by decide, by decide,
     by decide, by decide⟩
-
-theorem orderOf_neg_one_sl23 : orderOf (-1 : SL(2, ZMod 3)) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by decide) (by decide)
 
 theorem orderOf_mk_pPrimeCore_eq_two {X : Type*} [Group X] [Finite X] {w : X}
     (hw : orderOf w = 2) : orderOf (QuotientGroup.mk w : X ⧸ pPrimeCore 2 X) = 2 := by
@@ -69,7 +66,7 @@ theorem false_of_lieModel_psl2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥K) with hρ
   obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥K
-  have hm' := GSThmB.OddQuot.lieModel_of_equiv eZ hm
+  have hm' := Blueprint.LieModel.of_mulEquiv eZ hm
   have ht2 : orderOf (ρ ⟨z₂, hz₂K⟩) = 2 :=
     orderOf_mk_pPrimeCore_eq_two (by rw [Subgroup.orderOf_mk]; exact hz₂)
   obtain ⟨S, hSab, hScomm, hSsq⟩ := exists_abelian_of_psl2 hKq.2

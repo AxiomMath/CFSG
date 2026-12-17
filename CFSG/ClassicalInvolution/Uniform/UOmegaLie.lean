@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.ULieSystemIff
 public import CFSG.ClassicalInvolution.Uniform.UStand
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

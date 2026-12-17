@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftX1Centre
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81FiveTwentySixStar
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbExtra
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -124,7 +125,7 @@ theorem not_map_toStar_subgroupOf_le_gnImg_centralizer {T T₁ L M : Subgroup X}
     have hc' : c ∈ Subgroup.centralizer ((T₁.subgroupOf M : Subgroup ↥M) : Set ↥M) := hc
     rw [Subgroup.mem_centralizer_iff] at hc' hk' ⊢
     intro t ht
-    have htM : t ∈ M := uCore_le_of_le hTM (hT₁U ht)
+    have htM : t ∈ M := UniquenessCase.UC22.uc22p22e_uCore_le hTM (hT₁U ht)
     have h1 : t * (c : X) = c * t :=
       congrArg Subtype.val (hc' ⟨t, htM⟩ (Subgroup.mem_subgroupOf.mpr ht))
     have h2 : t * ((c : X)⁻¹ * l) = (c : X)⁻¹ * l * t := by simpa using hk' t ht
@@ -202,7 +203,7 @@ theorem inf_comap_centralizer_le_centralizer_uCore {T L M : Subgroup X} (hTM : T
   have hz₁ : toStar (T.subgroupOf M) ⟨z, hLM hzL⟩ ∈ Ls₁ :=
     Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hzL)
   have hcen : (⟨_, hz₁⟩ : ↥Ls₁) ∈ Subgroup.center ↥Ls₁ := by
-    rw [CFSG.AGLEmbedding.mem_center_subtype_iff, Subgroup.mem_centralizer_iff]
+    rw [mem_center_subtype_iff, Subgroup.mem_centralizer_iff]
     rintro _ ⟨l, hl, rfl⟩
     have hlL : (l : X) ∈ L := Subgroup.mem_subgroupOf.mp hl
     have h1 : toStar T (l : X) * toStar T z = toStar T z * toStar T (l : X) :=

@@ -10,6 +10,8 @@ public import Mathlib.GroupTheory.Commutator.Finite
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -79,7 +81,7 @@ theorem psl2_eq_one_of_commute (hF : Nat.card F = p ^ f) {c x : PSL2MatrixGroup 
   have hox : orderOf x = p := orderOf_eq_prime hxp hx
   have hmul : orderOf (c * x) = orderOf c * p := by
     rw [hcx.orderOf_mul_eq_mul_orderOf_of_coprime (hox ▸ hc), hox]
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hpq : p ∣ Nat.card F := hF ▸ dvd_pow_self p hf0
   have hq1 : 1 ≤ Nat.card F := Nat.one_le_iff_ne_zero.mpr Nat.card_pos.ne'
   have hpc : p ∣ orderOf (c * x) := hmul ▸ dvd_mul_left p (orderOf c)
@@ -144,7 +146,7 @@ theorem dickson_psl2_subgroup_list (hF : Nat.card F = p ^ f)
     (∃ m, 2 * m ∣ f ∧ Nonempty (H ≃* Matrix.ProjGenLinGroup (Fin 2) (GaloisField p m))) := by
   classical
   have hp' := hp.out
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hsub := card_sub_one_div_eq hF
   have hadd := card_add_one_div_eq hF
   rcases huppert_II_8_27_dickson_psl2_subgroup_classification hF H with

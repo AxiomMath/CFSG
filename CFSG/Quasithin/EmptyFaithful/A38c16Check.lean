@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c16Mod
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -62,10 +64,6 @@ theorem card_utSub : Nat.card utSub = 8 := by
   rw [← Nat.card_congr e]
   simp
 
-theorem card_sl3_two : Nat.card SL(3, ZMod 2) = 168 := by
-  rw [Nat.card_eq_fintype_card]
-  set_option maxRecDepth 100000 in decide +kernel
-
 @[expose] def utP : Subgroup (SL(3, ZMod 2) × SL(3, ZMod 2)) := utSub.prod utSub
 
 theorem card_utP : Nat.card utP = 64 := by
@@ -76,7 +74,7 @@ theorem isPGroup_utP : IsPGroup 2 utP :=
 
 theorem not_two_dvd_index_utP : ¬ 2 ∣ utP.index := by
   have h := Subgroup.card_mul_index utP
-  rw [card_utP, Nat.card_prod, card_sl3_two] at h
+  rw [card_utP, Nat.card_prod, E9P2.FinL3.card_sl3] at h
   omega
 
 theorem exists_conj_le_utP (E : Subgroup (SL(3, ZMod 2) × SL(3, ZMod 2)))

@@ -145,3 +145,15 @@ theorem simple_unbalanced_section {G : Type} [Group G] [Finite G]
   exact ⟨hsimple, hperfect, hgeneralized, hindex, z, hz, hcover, hbadFailure, hlocalCore⟩
 
 end CFSG.ComponentClassification.CatalogueRelativeB
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.HS7
+
+public theorem kProper_subgroup_catalog {Y : Type} [Group Y]
+    (hK : Assembly.KProper Blueprint.Catalog Y) (H : Subgroup Y) :
+    Assembly.KProper Blueprint.Catalog H :=
+  LocalAnalysis.ComponentInitial.kProper_subgroup (fun e h => (SectionRank.catalog_congr e).mpr h)
+    hK H
+
+end CFSG.ComponentClassification.HSFLit.HS7

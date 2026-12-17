@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S145Two
 public import CFSG.Quasithin.EmptyFaithful.S146Stmts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -47,16 +49,16 @@ theorem Setting146.lemma_14_6_2 (S : Setting146 G T M) {H : Subgroup G} (hH : Is
   have hXU := hXH.trans hHU
   have hQU := hQH.trans hHU
   have hUXU : ⁅conjClosure (VZ T M) H, X⁆ ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer hXU
+    commutator_le_left_of_le_normalizer hXU
   have hQUX : pCoreOf 2 H ≤ Subgroup.normalizer ((⁅conjClosure (VZ T M) H, X⁆ : Subgroup G) : Set G) :=
-    S145.le_normalizer_commutator hQU hQX
+    le_normalizer_commutator_of hQU hQX
   have hUXQ : ⁅⁅conjClosure (VZ T M) H, X⁆, pCoreOf 2 H⁆ ≤ quasithinOmegaOneCenter T := by
     rw [Subgroup.commutator_le]
     intro u hu q hq
     rw [commutatorElement_def]
     exact h91.commutator_conjClosure_le u (hUXU hu) q hq
   have hUXQ' : ⁅⁅conjClosure (VZ T M) H, X⁆, pCoreOf 2 H⁆ ≤ ⁅conjClosure (VZ T M) H, X⁆ :=
-    S145.commutator_le_of_le_normalizer hQUX
+    commutator_le_left_of_le_normalizer hQUX
   rcases HypF98.eq_bot_or_eq_of_card_eq_two S.card_Z hUXQ with hbot | heq
   · exfalso
     have hQc : ∀ q ∈ pCoreOf 2 H, ∀ y ∈ ⁅conjClosure (VZ T M) H, X⁆, y * q = q * y := by
@@ -85,7 +87,7 @@ theorem Setting146.lemma_14_6_2 (S : Setting146 G T M) {H : Subgroup G} (hH : Is
         exact Odd.of_dvd_nat hox hd
       have hcomm : ⁅conjClosure (VZ T M) H, Subgroup.zpowers x⁆ = ⊥ := by
         refine eq_bot_iff.mpr fun z hz => ?_
-        have hzU := S145.commutator_le_of_le_normalizer hPU hz
+        have hzU := commutator_le_left_of_le_normalizer hPU hz
         have hzX : z ∈ ⁅conjClosure (VZ T M) H, X⁆ := Subgroup.commutator_mono le_rfl hPX hz
         have hfix : ∀ p ∈ Subgroup.zpowers x, p * z * p⁻¹ = z := by
           intro p hp

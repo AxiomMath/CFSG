@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.Rigid
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.Transport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.ThreeC
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,18 +17,8 @@ theorem card_P_inf_centralizer (x : P) :
     Nat.card ↥(P ⊓ centralizer ({(x : Equiv.Perm (Fin 45))} : Set (Equiv.Perm (Fin 45)))) =
       Nat.card (centralizer ({x} : Set P)) := by
   rw [← Subgroup.card_map_of_injective P.subtype_injective,
-    map_centralizer_singleton P.subtype_injective, P.range_subtype]
+    ComponentInitial.map_centralizer_singleton_of_injective P.subtype_injective, P.range_subtype]
   rfl
-
-theorem card_centralizer_mulAut {G : Type*} [Group G] (α : MulAut G) (x : G) :
-    Nat.card (centralizer ({α x} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  have hinj : Function.Injective α.toMonoidHom := fun a b hab => α.injective hab
-  have h := map_centralizer_singleton hinj x
-  have : α.toMonoidHom.range = ⊤ := MonoidHom.range_eq_top.2 α.surjective
-  rw [this, top_inf_eq] at h
-  have h2 := Subgroup.card_map_of_injective (K := centralizer ({x} : Set G)) hinj
-  rw [h] at h2
-  exact h2
 
 theorem card_centralizer_tau (j : Fin 45) :
     Nat.card ↥(P ⊓ centralizer ({tauPerm j} : Set (Equiv.Perm (Fin 45)))) = 576 := by

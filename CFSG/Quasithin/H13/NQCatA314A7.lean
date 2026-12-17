@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCatA314Gen
 public import CFSG.Quasithin.Vol2.Ch10SecKITu
 public import CFSG.Quasithin.EmptyFaithful.A38c14CentralLift
 public import CFSG.Quasithin.Background.A3Structure314Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -100,7 +101,7 @@ theorem stab_of_cover
     ∃ f : X →* Perm (Fin 7), f.range = alternatingGroup (Fin 7) ∧
       f.ker ≤ Subgroup.center X ∧
       ∀ g : X, g ∈ Subgroup.normalizer (B : Set X) ↔ ∀ x ∈ s5, f g x ∈ s5 := by
-  obtain ⟨g₀, hg₀⟩ := exists_conj_of_isSylowTwoOf (A312.isSylowTwoOf_top_map π hπ hT)
+  obtain ⟨g₀, hg₀⟩ := L32A.C.SkPf.exists_map_conj_eq (A312.isSylowTwoOf_top_map π hπ hT)
     isSylowTwoOf_T7
   set ρ : X →* ↥A7s := (MulAut.conj g₀).toMonoidHom.comp π with hρ
   have hρs : Function.Surjective ρ := (MulAut.conj g₀).surjective.comp hπ
@@ -125,7 +126,7 @@ theorem stab_of_cover
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_center_iff.mp hbZ x.1)
-    rw [Vol2.Ch10.SecB.C10KH.center_alt5, Subgroup.mem_bot, map_eq_one_iff _ e5.injective] at hc
+    rw [center_alt_five, Subgroup.mem_bot, map_eq_one_iff _ e5.injective] at hc
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hc
   have hBbar : B.map ρ ∈ lFamily T7 := by

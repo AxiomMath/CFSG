@@ -14,6 +14,7 @@ import CFSG.Sporadic.Schreier.TitsOuterTwo
 public import CFSG.Blueprint.Catalog
 import CFSG.RankThree.PartOne.S11d.OutEsix
 import CFSG.RankThree.PartOne.S11d.OutExceptional
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs
 
 public section
 

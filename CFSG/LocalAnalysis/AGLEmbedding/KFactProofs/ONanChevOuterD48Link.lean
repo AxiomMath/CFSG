@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD48Gl
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Chevalley.TwistedE6NormalFormActors
 public import CFSG.LieType.Steinberg.TwistedD4.Quasisimple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,25 +17,13 @@ open CFSG.Quasithin CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Steinberg.TwistedD4 CFSG.LieType.Ree
 open CFSG.Open (quasithinRootElt quasithinD4Root)
 
-theorem map_rootElt {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
-    (pos : List (Fin 8 × Fin 8)) (t : K) :
-    (quasithinRootElt pos t).map f = quasithinRootElt pos (f t) := by
-  ext r c
-  simp only [quasithinRootElt, Matrix.map_apply, Matrix.of_apply]
-  split_ifs <;> simp
-
 theorem map_Xm {k : Type*} [CommRing k] (f : k →+* GF512) (a : k) (s : Bool) :
     (quasithinRootElt (quasithinD4Root 0 s) a * quasithinRootElt (quasithinD4Root 2 s) (a ^ 8) *
       quasithinRootElt (quasithinD4Root 3 s) (a ^ 64)).map f =
     quasithinRootElt (quasithinD4Root 0 s) (f a) *
       quasithinRootElt (quasithinD4Root 2 s) (f a ^ 8) *
       quasithinRootElt (quasithinD4Root 3 s) (f a ^ 64) := by
-  rw [Matrix.map_mul, Matrix.map_mul, map_rootElt, map_rootElt, map_rootElt, map_pow, map_pow]
-
-theorem coe_map_gl {k L : Type*} [CommRing k] [CommRing L] (f : k →+* L) (A : GL (Fin 8) k) :
-    ((Matrix.GeneralLinearGroup.map f A : GL (Fin 8) L) : Matrix (Fin 8) (Fin 8) L) =
-      (A : Matrix (Fin 8) (Fin 8) k).map f := by
-  simp [Matrix.GeneralLinearGroup.map]
+  rw [Matrix.map_mul, Matrix.map_mul, Quasithin.d4b_map_rootElt, Quasithin.d4b_map_rootElt, Quasithin.d4b_map_rootElt, map_pow, map_pow]
 
 section Outer
 
@@ -103,7 +92,7 @@ theorem range_psiTw :
       · have hc' : (e c) ^ 8 = e c := by rw [← map_pow, hc]
         have : Matrix.GeneralLinearGroup.map e.toRingHom A = ZGL s (e c) := by
           apply Units.ext
-          rw [coe_map_gl, hs, map_rootElt]
+          rw [coe_map_gl, hs, Quasithin.d4b_map_rootElt]
           cases s <;> rfl
         rw [this]
         exact ZGL_mem s hc'
@@ -145,7 +134,7 @@ theorem range_psiTw :
         rw [coe_map_gl]
         have hm : ((d4bNat k (nd 2) s (e.symm c) : GL (Fin 8) k) : Matrix (Fin 8) (Fin 8) k) =
             quasithinRootElt (quasithinD4Root 1 s) (e.symm c) := d4bUm_mid (nd 2) rfl s _
-        rw [hm, map_rootElt]
+        rw [hm, Quasithin.d4b_map_rootElt]
         simp [ZGL, Zm]
       rwa [this] at h
     by_cases h9 : n < 9

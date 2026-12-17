@@ -11,12 +11,6 @@ open CFSG.KC.Enum CFSG.KC.PGrp CFSG.KS CFSG.KS.Raw.Orb
 
 variable {n : ℕ}
 
-theorem strictN_apply (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_apply (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem posWord_rec_rep {w : ℕ} (hn : n < 2 ^ 32) {G : ℕ → ℕ} {σ : ℕ → Equiv.Perm (Fin n)} :
     ∀ (wd : List ℕ), (∀ l ∈ wd, PRep n w (G l) (σ l)) → ∀ (acc : ℕ) (g : Equiv.Perm (Fin n)),
       PRep n w acc g →
@@ -26,7 +20,7 @@ theorem posWord_rec_rep {w : ℕ} (hn : n < 2 ^ 32) {G : ℕ → ℕ} {σ : ℕ 
   | [], _, acc, g, h => by simpa using h
   | l :: wd, hG, acc, g, h => by
     change PRep n w (strictN (pcomp n w (mask w) acc (G l)) _) _
-    rw [strictN_apply, List.map_cons, List.prod_cons, ← mul_assoc]
+    rw [CFSG.KS.PF.strictN_eqP, List.map_cons, List.prod_cons, ← mul_assoc]
     exact posWord_rec_rep hn wd (fun l' hl' => hG l' (List.mem_cons_of_mem _ hl')) _ _
       (prep_pcomp hn h (hG l List.mem_cons_self))
 

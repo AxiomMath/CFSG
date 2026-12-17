@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.SpTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.SymplecticTwo
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubCenter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveTower
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,15 +22,6 @@ open scoped commutatorElement
 
 section SpTwo
 
-theorem mem_of_odd_orderOf_of_index_two {G : Type*} [Group G] {H : Subgroup G} (h : H.index = 2)
-    {x : G} (hx : Odd (orderOf x)) : x ∈ H := by
-  obtain ⟨c, hc⟩ := hx
-  have hx1 : x = (x ^ 2) ^ (c + 1) := by
-    rw [← pow_mul, show 2 * (c + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [hx1]
-  exact Subgroup.pow_mem _ (Subgroup.sq_mem_of_index_two h x) _
-
 variable {k : ℕ} {X : Fin k → Type} [∀ i, Group (X i)] [∀ i, Finite (X i)]
 
 omit [∀ (i : Fin k), Finite (X i)] in
@@ -42,7 +34,7 @@ theorem mem_spTwoProduct_of_odd {x : ∀ i, X i} (hx : Odd (orderOf x)) :
   by_cases h6 : Nonempty (X i ≃* Equiv.Perm (Fin 6))
   · rw [ParabCensus.spTwoLev_eq_map_alt h6]
     refine ⟨Classical.choice h6 (x i),
-      mem_of_odd_orderOf_of_index_two alternatingGroup.index_eq_two ?_, ?_⟩
+      mem_of_odd_of_index_two alternatingGroup.index_eq_two ?_, ?_⟩
     · rw [MulEquiv.orderOf_eq]
       exact hxi
     · simp

@@ -16,12 +16,6 @@ section
 
 variable {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
 
-theorem eq_one_of_mem_statedScalars_statedOmega_two' (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
-    (hn : 2 ≤ n) {A : StatedOmega (StatedQuadMinus n F b c)}
-    (hA : (A : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) ∈
-      StatedScalars (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) : A = 1 :=
-  CFSG.HardMathSupport.Curtis.NaturalModuleCensus.eq_one_of_mem_statedScalars_statedQuadMinus_omega hirr hn hA
-
 theorem false_of_stable_totSingular (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hn4 : 4 ≤ n)
     (hcard : Nat.card F = 2)
     {J : Subgroup (StatedProj (StatedOmega (StatedQuadMinus n F b c)))}
@@ -43,7 +37,7 @@ theorem false_of_stable_totSingular (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) 
       rw [QuotientGroup.mk_pow, hM0]
       exact hv3
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
-    have := eq_one_of_mem_statedScalars_statedOmega_two' hirr (by omega) h1
+    have := eq_one_of_mem_statedScalars_statedQuadMinus_omega hirr (by omega) h1
     simpa using congrArg Subtype.val this
   have hC' : ∀ g ∈ StatedOmega (StatedQuadMinus n F b c),
       g * (M0 : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) =

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallAlt
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -139,7 +142,7 @@ end Fixed
 section Degree
 
 theorem card_fixedPoints_add_card_support {k : ℕ} {π : Perm (Fin k)} :
-    Nat.card (MulAction.fixedPoints (zpowers π) (Fin k)) + π.support.card = k := by
+    Nat.card (MulAction.fixedPoints (zpowers π) (Fin k)) + π.supportFinset.card = k := by
   classical
   have hfix : ∀ i : Fin k, i ∈ MulAction.fixedPoints (zpowers π) (Fin k) ↔ π i = i := by
     intro i
@@ -155,16 +158,8 @@ theorem card_fixedPoints_add_card_support {k : ℕ} {π : Perm (Fin k)} :
       (Finset.univ.filter fun i => π i = i).card := by
     rw [← Nat.card_eq_finsetCard]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun i => by rw [hfix]; simp)
-  rw [h1, Perm.support, Finset.card_filter_add_card_filter_not, Finset.card_univ,
+  rw [h1, Perm.supportFinset, Finset.card_filter_add_card_filter_not, Finset.card_univ,
     Fintype.card_fin]
-
-theorem swap_mul_swap_comm_of_pairwise_ne {k : ℕ} {a b c d : Fin k} (hab : a ≠ b) (hcd : c ≠ d)
-    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    swap a b * swap c d = swap c d * swap a b := by
-  have h : Perm.Disjoint (swap a b) (swap c d) := by
-    rw [Perm.disjoint_iff_disjoint_support, Perm.support_swap hab, Perm.support_swap hcd]
-    simp [Finset.disjoint_left, hac, had, hbc, hbd]
-  exact h.commute.eq
 
 set_option linter.unusedSimpArgs false in
 theorem klein_of_two_cycles {k : ℕ} {a b c d : Fin k} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
@@ -332,7 +327,7 @@ theorem eq_ten_of_alternating {Kc : Subgroup Y} {k : ℕ} (ε : Kc ≃* alternat
     · rw [F4Pilot.fixedSubgroup_normalizerMonoidHom]
       intro x hx
       exact mem_subgroupOf.mpr (hDs (mem_subgroupOf.mp hx))
-    · exact LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+    · exact GH74.E2.isPComponent_two_of_component
         (F4Pilot.isComponent_subgroupOf_subgroupOf
           (F4Pilot.map_fixedSubgroup_normalizerMonoidHom Kc hsN) hDcomp)
     · intro htop
@@ -377,14 +372,14 @@ theorem eq_ten_of_alternating {Kc : Subgroup Y} {k : ℕ} (ε : Kc ≃* alternat
     calc q * s = s * q * s⁻¹ * s := by rw [h4]
       _ = s * q := by group
   have hπ2 : orderOf π = 2 := orderOf_eq_prime (by rw [sq]; exact hππ) hπ1
-  have hsupp : π.support.card ≤ 3 := by
+  have hsupp : π.supportFinset.card ≤ 3 := by
     by_contra h4
     push Not at h4
-    obtain ⟨T, hTs, hT4⟩ := Finset.exists_subset_card_eq (show 4 ≤ π.support.card by omega)
+    obtain ⟨T, hTs, hT4⟩ := Finset.exists_subset_card_eq (show 4 ≤ π.supportFinset.card by omega)
     obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, rfl⟩ := Finset.card_eq_four.1 hT4
     obtain ⟨U, hU2, hU3, hUfix⟩ := exists_klein_alternatingGroup hab hac had hbc hbd hcd
     have hmem : ∀ i ∈ ({a, b, c, d} : Finset (Fin k)), π i ≠ i := fun i hi =>
-      Perm.mem_support.1 (hTs hi)
+      Perm.mem_supportFinset_iff.1 (hTs hi)
     set W : Subgroup Y := (U.map ε.symm.toMonoidHom).map Kc.subtype with hW
     have hWc : Nat.card W = Nat.card U := by
       rw [hW, Subgroup.card_map_of_injective Kc.subtype_injective,

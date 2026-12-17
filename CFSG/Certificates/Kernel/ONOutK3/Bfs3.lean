@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import Certificates.Data.GrSLitL34FactsCF23ONOutK3Data
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 

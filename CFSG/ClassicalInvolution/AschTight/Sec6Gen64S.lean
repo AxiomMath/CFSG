@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64R
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -66,11 +69,11 @@ theorem Kstar_inf_centralizer : conjSub (r * t)⁻¹ J ⊓ Subgroup.centralizer 
   simp only [Subgroup.mem_inf]
   constructor
   · rintro ⟨hx, hxj⟩
-    exact ⟨hx, mem_centralizer_mul (le_centralizer_of_isUniqueInvolution d.isUniqueInvolution_J' hx)
+    exact ⟨hx, mem_centralizer_mul (Q3.PhilipHall.Frame.le_centralizer_of_unique d.isUniqueInvolution_J' hx)
       hxj⟩
   · rintro ⟨hx, hxzj⟩
     refine ⟨hx, ?_⟩
-    have hxz := le_centralizer_of_isUniqueInvolution d.isUniqueInvolution_J' hx
+    have hxz := Q3.PhilipHall.Frame.le_centralizer_of_unique d.isUniqueInvolution_J' hx
     have := mem_centralizer_mul hxz hxzj
     rwa [← mul_assoc, d.c.hz.sq, one_mul] at this
 
@@ -110,7 +113,7 @@ theorem mem_X_or_of_mem_XT {w : G} (hw : w ∈ 𝕏(K, J) ⊔ Subgroup.zpowers t
   have hYN := d.c.Y_le_normalizer_X d.hK0 d.hJ0
   have htN : Subgroup.zpowers t ≤ Subgroup.normalizer ((𝕏(K, J) : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr (hYN d.t_mem_Y)
-  obtain ⟨x, hx, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer htN hw
+  obtain ⟨x, hx, s, hs, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer htN hw
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
   have htt : t * t ∈ 𝕏(K, J) := by
     rw [d.c.symm.sq_of_not_mem d.ht d.htv]

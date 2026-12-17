@@ -67,7 +67,7 @@ theorem sylow_five_card_twenty_five_fixedPoints_eq_nine
   · obtain ⟨r⟩ :=
       (Nat.card_pos_iff.mp hfive).1
     have hr :
-        (r.1.1 : Equiv.Perm X).support.card = 5 :=
+        (r.1.1 : Equiv.Perm X).supportFinset.card = 5 :=
       r.prop
     obtain ⟨u, hu⟩ := r.1.prop
     have hmem :
@@ -77,7 +77,7 @@ theorem sylow_five_card_twenty_five_fixedPoints_eq_nine
         (((T : Subgroup H).subtype u : H) : P).prop
     have hne : (r.1 : Equiv.Perm X) ≠ 1 := by
       intro hrone
-      rw [hrone, Equiv.Perm.support_one] at hr
+      rw [hrone, Equiv.Perm.supportFinset_one] at hr
       norm_num at hr
     exact False.elim
       (hnotAlt

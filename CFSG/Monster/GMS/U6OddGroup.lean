@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -194,24 +195,6 @@ end Burnside
 
 section SylowData
 
-theorem sylow_card_eq_prime {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    (P : Sylow p G) (hpG : p ∣ Nat.card G) (hp2 : ¬ p ^ 2 ∣ Nat.card G) : Nat.card P = p := by
-  have hPmult := P.card_eq_multiplicity
-  have hPdvd : Nat.card P ∣ Nat.card G := Subgroup.card_subgroup_dvd_card _
-  have hpP : p ∣ Nat.card P := P.dvd_card_of_dvd_card hpG
-  rcases hPmult' : (Nat.card G).factorization p with _ | _ | e
-  · rw [hPmult', pow_zero] at hPmult
-    rw [hPmult] at hpP
-    exact absurd (Nat.le_of_dvd one_pos hpP) (by have := hp.out.two_le; omega)
-  · rw [hPmult', pow_one] at hPmult
-    exact hPmult
-  · exfalso
-    rw [hPmult'] at hPmult
-    apply hp2
-    refine (pow_dvd_pow p (by omega : 2 ≤ e + 1 + 1)).trans ?_
-    rw [← hPmult]
-    exact hPdvd
-
 variable {U : Type*} [Group U] [Finite U]
 
 theorem sylow_data (M : Subgroup U) {p D : ℕ} (hp : p.Prime)
@@ -224,7 +207,7 @@ theorem sylow_data (M : Subgroup U) {p D : ℕ} (hp : p.Prime)
       Nat.card (normalizer ((P : Subgroup M) : Set M)) * Nat.card (Sylow p M) = Nat.card M ∧
       Nat.card (Sylow p M) % p = 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have hPcard : Nat.card P = p := sylow_card_eq_prime P hpM hp2
+  have hPcard : Nat.card P = p := card_sylow_eq_prime P hpM hp2
   have hNcard : Nat.card (normalizer ((P : Subgroup M) : Set M)) ∣ Nat.card M :=
     Subgroup.card_subgroup_dvd_card _
   have hNodd : Odd (Nat.card (normalizer ((P : Subgroup M) : Set M))) :=
@@ -334,7 +317,7 @@ theorem case_five_eleven (hU : U6Hyp U) (M : Subgroup U) (hodd : Odd (Nat.card M
     omega
   obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 11 K5))
   have hQ : Nat.card Q = 11 :=
-    sylow_card_eq_prime Q (by rw [hK5]; norm_num) (by rw [hK5]; norm_num)
+    card_sylow_eq_prime Q (by rw [hK5]; norm_num) (by rw [hK5]; norm_num)
   have hQM : Nat.card ((Q : Subgroup K5).map K5.subtype) = 11 := by
     rw [Subgroup.card_map_of_injective K5.subtype_injective, hQ]
   have hQ11 : IsPGroup 11 ((Q : Subgroup K5).map K5.subtype) :=

@@ -74,7 +74,7 @@ theorem ivk73Cfg_of_subgroup (hgen : Gen4 ↥N) (hGH : GHList ↥L) (hN : IsKGro
     intro l hl
     have := hn ⟨l, hLN hl⟩ (show (⟨l, hLN hl⟩ : ↥N) ∈ L.subgroupOf N from hl)
     exact congrArg Subtype.val this
-  · rw [C3.Layer1.Bk.centralizer_subgroupOf_eq hKN]
+  · rw [a9_centralizer_subgroupOf hKN]
     exact C3.Layer1.Bk.isSylowOf_subgroupOf_of_le hQle inf_le_right hQ
   · rw [Stage1.Thm2.Recip.pRank_eq_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hQN)]
     exact hrank
@@ -127,8 +127,8 @@ theorem ivk73Concl_to_subgroup [Finite G] (hLN : L ≤ N) (hKL : K ≤ L) (hQN :
     le_antisymm (Subgroup.subgroupOf_eq_top.1 htop) hLN
   refine ⟨isElementaryAbelian_two_of_mulEquiv eQ hel, (Nat.card_congr eQ.toEquiv).symm.trans hcard, ?_⟩
   rcases hrows with ⟨⟨e5⟩, hM, hc⟩ | ⟨⟨e5⟩, hJ, hc⟩ | ⟨htop, n, hn, ⟨eA⟩, ⟨eAL⟩⟩
-  · exact Or.inl ⟨⟨e2.symm.trans e5⟩, CFSG.GH74.isSporadic_of_mulEquiv eL hM, by rw [← hcardL]; exact hc⟩
-  · refine Or.inr (Or.inl ⟨⟨e2.symm.trans e5⟩, CFSG.GH74.isSporadic_of_mulEquiv eL hJ, ?_⟩)
+  · exact Or.inl ⟨⟨e2.symm.trans e5⟩, ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv eL hM, by rw [← hcardL]; exact hc⟩
+  · refine Or.inr (Or.inl ⟨⟨e2.symm.trans e5⟩, ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv eL hJ, ?_⟩)
     rcases hc with hc | hc
     · exact Or.inl (hNL hc)
     · exact Or.inr (by rw [← hcardL]; exact hc)

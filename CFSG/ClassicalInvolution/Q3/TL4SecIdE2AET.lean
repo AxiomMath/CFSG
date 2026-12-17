@@ -205,7 +205,7 @@ theorem dstarConnected_of_phi (hd : TightDatum R S t) (hc : TightCls Y R S t)
     cases b
     · exact hstep L hL M hM hlab hlabM
         (exists_normalizing_memBar_of_comm hm fun x hx y hy =>
-          (comm_memBar_twin α h y hy x hx).symm)
+          (PhilipHall.Frame.TwinThin.comm_memBar_twin α h y hy x hx).symm)
     · have hLM := hsame L hL M hM (hlab.trans hlabM.symm)
       subst hLM
       exact ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩

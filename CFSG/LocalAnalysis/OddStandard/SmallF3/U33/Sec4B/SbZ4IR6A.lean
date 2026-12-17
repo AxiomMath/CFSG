@@ -54,25 +54,6 @@ variable {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 namespace Ctx4Z
 
 
-omit [Finite G] in
-private lemma isElemAbelian_zpowers_of_mul_self {a : G} (ha : a * a = 1) :
-    CFSG.Open.IsElemAbelian 2 (zpowers a) := by
-  have ha2 : a ^ 2 = 1 := by rwa [pow_two]
-  have haz : a ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    exact ha2
-  refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-  · intro x y
-    apply Subtype.ext
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp x.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp y.2
-    show (x : G) * (y : G) = (y : G) * (x : G)
-    rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
-  · intro x hx
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hx
-    show (x : G) ^ 2 = 1
-    rw [← hm, pow_two, ← zpow_add, show m + m = 2 * m by ring, zpow_mul a 2 m, haz, one_zpow]
-
 theorem z4i_tG_not_cent_Y (hz : Ctx4Z t L S x₁ x₂ lam rho tau) (g : G)
     (h : ∀ y ∈ ctxYq t tau x₁ x₂ rho, y * (g * t * g⁻¹) = (g * t * g⁻¹) * y) : False := by
   set u : G := g * t * g⁻¹ with hu
@@ -90,7 +71,7 @@ theorem z4i_tG_not_cent_Y (hz : Ctx4Z t L S x₁ x₂ lam rho tau) (g : G)
     exact (show Commute y u from hcomm y hy).zpow_right k
   let B : Subgroup G := ctxYq t tau x₁ x₂ rho ⊔ zpowers u
   have hBe : CFSG.Open.IsElemAbelian 2 B :=
-    S4B.isElemAbelian_sup hz.Y_isElemAbelian (isElemAbelian_zpowers_of_mul_self hu2) hcomm'
+    S4B.isElemAbelian_sup hz.Y_isElemAbelian (QuasithinUnique.A5.zpowers_isElemAbelian hu2) hcomm'
   have hBcard : Nat.card B = 32 := by
     have hcard := S4B.card_sup_zpowers_of_commute (T := ctxYq t tau x₁ x₂ rho) (lam := u)
       (by rw [pow_two]; exact hu2) huNotY hcomm

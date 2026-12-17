@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E6Low
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -115,7 +117,7 @@ theorem normalizesRSubgroup_twistedE6_of_dvd_sub_one (q : PrimePower)
   have hKfin : Finite K := Nat.finite_of_card_ne_zero (by
     rw [hK]; exact pow_ne_zero _ (pow_ne_zero _ q.prime_p.ne_zero))
   have hσ' : ∀ c, σ.toRingHom c = c ^ (q.p ^ q.exponent) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hdiv : p ∣ q.p ^ q.exponent - 1 := by
     rw [← PrimePower.card_def]
     exact hpq
@@ -123,7 +125,7 @@ theorem normalizesRSubgroup_twistedE6_of_dvd_sub_one (q : PrimePower)
     hK hσ' hp hp5 hdiv
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   have hfin : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have hsurj : Function.Surjective σ.toRingHom := σ.surjective
   have hq := card_orbitField (t := TwistTag.E6) q.prime_p q.exponent_pos hK hσ'
@@ -156,7 +158,7 @@ theorem seitzExcHighTwE6One : SeitzExcHighTwE6One := by
     rw [PrimePower.card_def]
     exact Nat.one_le_pow _ _ q.prime_p.pos
   exact absurd (normalizesRSubgroup_twistedE6_of_dvd_sub_one q hv hp hp5
-    (dvd_sub_one_of_orderOf_eq_one hq hord) (IsPGroup.of_card hc) hin) hn
+    (dvd_sub_one_of_orderOf_eq_one' hq hord) (IsPGroup.of_card hc) hin) hn
 
 end Vacuity
 

@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.AschTight.S19QF2a
 public import CFSG.ClassicalInvolution.AschTight.S19QF2b
 public import CFSG.ClassicalInvolution.AschTight.S1911F0c
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -36,7 +40,7 @@ theorem exists_fixed_of_isSquare (hp : p ≠ 2) (hq : 5 ≤ p ^ e)
     (hsq : IsSquare ((G₀ : Matrix (Fin 2) (Fin 2) (GaloisField p e)).det)) :
     ∃ h : SL(2, GaloisField p e), orderOf h = 4 ∧ β h = h := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (GaloisField p e)) := Generic.odd_natCard_galoisField hp hq
+  have hodd : Odd (Nat.card (GaloisField p e)) := odd_card_galoisField hp hq
   have hF : ringChar (GaloisField p e) ≠ 2 := by
     rw [ringChar.eq (GaloisField p e) p]
     exact hp
@@ -147,16 +151,6 @@ theorem fixed_or_nonsquare (hp : p ≠ 2) (hq : 5 ≤ p ^ e)
   · rw [hβG]
     exact (ι.symm (QuaternionMatrices.slQuatI _)).2
 
-theorem isSquare_mul_of_not_isSquare {K : Type} [Field K] [Finite K]
-    {a b : K} (ha : ¬ IsSquare a) (hb : ¬ IsSquare b) : IsSquare (a * b) := by
-  classical
-  have := Fintype.ofFinite K
-  have ha0 : a ≠ 0 := fun h => ha (h ▸ IsSquare.zero)
-  have hb0 : b ≠ 0 := fun h => hb (h ▸ IsSquare.zero)
-  rw [← quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0), map_mul,
-    quadraticChar_neg_one_iff_not_isSquare.mpr ha, quadraticChar_neg_one_iff_not_isSquare.mpr hb]
-  norm_num
-
 end SL2
 
 section Act
@@ -229,7 +223,7 @@ theorem exists_orderOf_four_of_four_group (J : Subgroup G) (hp : p ≠ 2) (hq : 
     rw [← map_mul, show n * n = 1 from Subtype.ext hn, map_one]
   have h2grp : ∀ n : Subgroup.normalizer (J : Set G), (n : G) * n = 1 →
       IsPGroup 2 (Subgroup.zpowers (n : G)) := fun n hn =>
-    (S19Q.isPGroup_zpowers_iff_exists_pow (n : G)).mpr ⟨1, by rw [pow_one, sq, hn]⟩
+    (isPGroup_zpowers_iff (n : G)).mpr ⟨1, by rw [pow_one, sq, hn]⟩
   rcases fixed_or_nonsquare hp hq (oddAct J e₁ a) (hinv a ha2) with ⟨h, hh, hfix⟩ |
     ⟨Ga, hGa, hsqa⟩
   · exact absurd (exists_orderOf_four_of_fixed J e₁ a (h2grp a ha2) hh hfix) hna

@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnAut
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -99,40 +101,6 @@ theorem specialFactor_comm {A : GL (Fin n) k}
   have h2 := congrArg Subtype.val (blockPiHom_injective hsq h1)
   exact h2
 
-theorem symm_mulSingle_mem_linearSpecialBlock' {K : Type*} [Field K] {V : Type*}
-    [AddCommGroup V] [Module K V] [FiniteDimensional K V] {x : LinearMap.GeneralLinearGroup K V}
-    [DecidableEq (primaryFactors (x : Module.End K V))]
-    (hsq : Squarefree (minpoly K (x : Module.End K V)))
-    (b : primaryFactors (x : Module.End K V)) (c : blockGL (x : Module.End K V) (b : K[X]))
-    (hc : LinearMap.det (c : Module.End (AdjoinRoot (b : K[X]))
-      (primaryComponent (x : Module.End K V) (b : K[X]))) = 1) :
-    (((glCentralizerEquivPi hsq).symm (Pi.mulSingle b c) : gl_centralizer x) :
-      LinearMap.GeneralLinearGroup K V) ∈ linearSpecialBlock x (b : K[X]) := by
-  set g := (glCentralizerEquivPi hsq).symm (Pi.mulSingle b c) with hgdef
-  have hgapp : ∀ (j : primaryFactors (x : Module.End K V)) (v : V)
-      (hv : v ∈ primaryComponent (x : Module.End K V) (j : K[X])),
-      ((g : LinearMap.GeneralLinearGroup K V) : Module.End K V) v =
-        blockApply ((Pi.mulSingle b c : (j : primaryFactors (x : Module.End K V)) →
-          blockGL (x : Module.End K V) (j : K[X])) j) v hv := by
-    intro j v hv
-    rw [← blockApply_glCentralizerEquivPi hsq g j v hv, hgdef, MulEquiv.apply_symm_apply]
-  refine ⟨g.2, fun j hj hjh v hv => ?_, ?_⟩
-  · rw [hgapp ⟨j, hj⟩ v hv, Pi.mulSingle_eq_of_ne (fun h' => hjh (congrArg Subtype.val h'))]
-    rfl
-  · have heq : commutantRestrict (b : K[X]) ⟨((g : LinearMap.GeneralLinearGroup K V) :
-        Module.End K V), mem_commutant_of_mem_gl_centralizer g.2⟩ =
-        (c : Module.End (AdjoinRoot (b : K[X]))
-          (primaryComponent (x : Module.End K V) (b : K[X]))) :=
-      LinearMap.ext fun v => Subtype.ext
-        ((hgapp b v v.2).trans (by rw [Pi.mulSingle_eq_same]; rfl))
-    rw [heq]
-    exact hc
-
-theorem eq_one_of_pow_two_pow_eq_one {E : Type*} [Field E] [CharP E 2] {u : E} {m : ℕ}
-    (hu : u ^ (2 ^ m) = 1) : u = 1 := by
-  have h1 : (u - 1) ^ (2 ^ m) = 0 := by rw [sub_pow_char_pow, hu, one_pow, sub_self]
-  exact sub_eq_zero.1 (pow_eq_zero_iff (pow_ne_zero m two_ne_zero) |>.1 h1)
-
 omit [Finite k] in
 theorem mem_iSup_specialFactor_of_two [CharP k 2] {A : GL (Fin n) k}
     (hsq : Squarefree (minpoly k (glA A : Module.End k (Fin n → k))))
@@ -150,14 +118,14 @@ theorem mem_iSup_specialFactor_of_two [CharP k 2] {A : GL (Fin n) k}
       charP_of_injective_algebraMap (algebraMap k (AdjoinRoot (b : k[X]))).injective 2
     have h1 : (blockPiHom hsq g b) ^ (2 ^ m) = 1 := by
       rw [← Pi.pow_apply, ← map_pow, hgm, map_one, Pi.one_apply]
-    refine eq_one_of_pow_two_pow_eq_one (m := m) ?_
+    refine sk_eq_one_of_pow_two_pow (k := m) ?_
     rw [← map_pow, ← Units.val_pow_eq_pow_val, h1, Units.val_one, map_one]
   set W : Subgroup (Matrix.SpecialLinearGroup (Fin n) k) :=
     ⨆ b : primaryFactors (glA A : Module.End k (Fin n → k)), specialFactor A b
   have key : blockPiHom hsq g ∈ (W.subgroupOf
       (fixSubgroup (CatalogueBHigherLinearAction.slConjugation n k A))).map (blockPiHom hsq) := by
     refine Subgroup.pi_mem_of_mulSingle_mem _ fun b => ?_
-    have hγ := symm_mulSingle_mem_linearSpecialBlock' (x := glA A) hsq b (blockPiHom hsq g b) (hdet b)
+    have hγ := HardMathSupport.Solomon.Coordinator.LieSemisimple.symm_mulSingle_mem_linearSpecialBlock (x := glA A) hsq b (blockPiHom hsq g b) (hdet b)
     obtain ⟨s, hs⟩ := mem_range_slGL (det_eq_one_of_mem_linearSpecialBlock hsq b.2 hγ)
     have hsmem : s ∈ specialFactor A b := by
       rw [specialFactor, Subgroup.mem_comap, hs]
@@ -193,7 +161,7 @@ theorem coprime_two_card_ker_proj (hn : 1 ≤ n) : Nat.Coprime 2 (Nat.card (Line
       Matrix.SpecialLinearGroup.coe_one] at h1
     rw [hzc, ← map_pow, Matrix.scalar_apply, Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h1
     simpa using h1
-  have hc1 : (c : k) = 1 := eq_one_of_pow_two_pow_eq_one hc2
+  have hc1 : (c : k) = 1 := sk_eq_one_of_pow_two_pow hc2
   have hz1 : z = 1 := by
     apply Subtype.ext
     apply Subtype.ext
@@ -207,18 +175,11 @@ theorem ker_proj_le_center : (LinearFlag.proj n k).ker ≤ Subgroup.center (Matr
   rw [LinearFlag.ker_proj]
   exact LinearFlag.scalars_le_center n k
 
-omit [Finite k] in
-theorem three_ne_zero_of_charTwo : ((3 : ℕ) : k) ≠ 0 := by
-  have h2 : ((2 : ℕ) : k) = 0 := CharP.cast_eq_zero k 2
-  have e : ((3 : ℕ) : k) = ((2 : ℕ) : k) + 1 := by push_cast; ring
-  rw [e, h2, zero_add]
-  exact one_ne_zero
-
 theorem structAt_conjAut (hn : 1 ≤ n) {A : GL (Fin n) k} {c : kˣ}
     (hA : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) c) {J : Subgroup (LinearFlag.projectiveSL n k)}
     (hJ : GLAPComponent 3 (fixSubgroup (LinearFlag.conjAut n k A)) J) :
     StructAt (LinearFlag.conjAut n k A) J := by
-  have h3 : ((3 : ℕ) : k) ≠ 0 := three_ne_zero_of_charTwo
+  have h3 : ((3 : ℕ) : k) ≠ 0 := ggTw_cast_three_ne_zero
   have hsq := squarefree_minpoly_glA h3 hA
   have hαβ : ∀ x, LinearFlag.proj n k (CatalogueBHigherLinearAction.slConjugation n k A x) =
       LinearFlag.conjAut n k A (LinearFlag.proj n k x) := fun x => (LinearFlag.conjAut_proj A x).symm
@@ -244,76 +205,6 @@ theorem structAt_conjAut (hn : 1 ≤ n) {A : GL (Fin n) k} {c : kˣ}
     refine hlay.trans (sSup_le fun K hK => ?_)
     obtain ⟨h, rfl⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.linear_inner_components h3 hA K hK
     exact le_iSup₂_of_le _ ⟨h.1, rfl⟩ (le_iSup_of_le hK le_rfl)
-
-theorem false_of_glaPComponent_of_isSolvable {G : Type} [Group G] [Finite G] {C J : Subgroup G}
-    (hC : Group.IsSolvable ↥C) (hJ : GLAPComponent 3 C J) : False := by
-  have hJC : J ≤ C := hJ.1
-  have : Group.IsSolvable ↥J :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJC) (Subgroup.inclusion_injective hJC)
-  have hperf : commutator ↥J = ⊤ := by
-    have h1 : (commutator ↥J).map J.subtype = ⁅J, J⁆ := by
-      rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    rw [glaPComponent_perfect hJ] at h1
-    rw [eq_top_iff]
-    intro x _
-    have hx : (x : G) ∈ (commutator ↥J).map J.subtype := by
-      rw [h1]
-      exact x.2
-    obtain ⟨y, hy, hyx⟩ := hx
-    rwa [Subtype.ext hyx] at hy
-  obtain ⟨m, hm⟩ := (‹Group.IsSolvable ↥J›).solvable
-  have htop : ∀ i, Subgroup.derivedSeries ↥J i = ⊤ := by
-    intro i
-    induction i with
-    | zero => rfl
-    | succ i ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
-  have hJbot : J = ⊥ := by
-    have h1 := htop m
-    rw [hm] at h1
-    rw [eq_bot_iff]
-    intro x hx
-    have h2 : (⟨x, hx⟩ : ↥J) ∈ (⊥ : Subgroup ↥J) := h1 ▸ Subgroup.mem_top _
-    rw [Subgroup.mem_bot] at h2
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val h2)
-  exact Input183.glaPComponent_ne_bot' hJ hJbot
-
-open Matrix in
-omit [Finite k] [CharP k 2] in
-theorem injective_map_subtype' (k₀ : Subfield k) :
-    Function.Injective (SpecialLinearGroup.map k₀.subtype :
-      SpecialLinearGroup (Fin n) k₀ →* SpecialLinearGroup (Fin n) k) := by
-  intro g g' hgg'
-  refine Subtype.ext (Matrix.ext fun a b => Subtype.val_injective ?_)
-  have h1 := congrArg (fun x : SpecialLinearGroup (Fin n) k =>
-    (x : Matrix (Fin n) (Fin n) k) a b) hgg'
-  simpa [SpecialLinearGroup.map_apply_coe] using h1
-
-open Matrix in
-omit [Finite k] [CharP k 2] in
-theorem fixSubgroup_slFieldAut_eq_range' {k₀ : Subfield k} {σ : k ≃+* k}
-    (hk : ∀ x, x ∈ k₀ ↔ σ x = x) :
-    fixSubgroup (CatalogueBHigherLinearField.slFieldAut (Fin n) k σ) =
-      (SpecialLinearGroup.map k₀.subtype :
-        SpecialLinearGroup (Fin n) k₀ →* SpecialLinearGroup (Fin n) k).range := by
-  ext g
-  rw [mem_fixSubgroup]
-  constructor
-  · intro hg
-    have hent : ∀ a b, σ ((g : Matrix (Fin n) (Fin n) k) a b) =
-        (g : Matrix (Fin n) (Fin n) k) a b := fun a b =>
-      congrArg (fun x : SpecialLinearGroup (Fin n) k => (x : Matrix (Fin n) (Fin n) k) a b) hg
-    let g₀ : Matrix (Fin n) (Fin n) k₀ := Matrix.of fun a b => ⟨_, (hk _).2 (hent a b)⟩
-    have hg₀ : g₀.map k₀.subtype = g := Matrix.ext fun _ _ => rfl
-    have hdet : g₀.det = 1 := Subtype.val_injective (by
-      change k₀.subtype g₀.det = k₀.subtype 1
-      rw [RingHom.map_det, map_one]
-      change (g₀.map k₀.subtype).det = 1
-      rw [hg₀]
-      exact g.2)
-    exact ⟨⟨g₀, hdet⟩, Subtype.ext hg₀⟩
-  · rintro ⟨g₀, rfl⟩
-    refine Subtype.ext (Matrix.ext fun a b => ?_)
-    exact (hk _).1 ((g₀ : Matrix (Fin n) (Fin n) k₀) a b).2
 
 theorem structAt_fieldAut (hn : 2 ≤ n) (σ : k ≃+* k) {J : Subgroup (LinearFlag.projectiveSL n k)}
     (hJ : GLAPComponent 3 (fixSubgroup (LinearFlag.fieldAut n k σ)) J) :
@@ -347,7 +238,7 @@ theorem structAt_fieldAut (hn : 2 ≤ n) (σ : k ≃+* k) {J : Subgroup (LinearF
         Matrix.SpecialLinearGroup.toGL_injective
     have hsolv : Group.IsSolvable ↥(fixSubgroup (CatalogueBHigherLinearField.slFieldAut (Fin 2) k σ)) :=
       Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
-    exact false_of_glaPComponent_of_isSolvable hsolv hJ₀
+    exact GLTheoremA.H1429Sub.false_of_solvable hsolv hJ₀
 
 end Projective
 
@@ -394,44 +285,6 @@ theorem projectiveSL_cases_of_three_le {n : ℕ} (hn : 3 ≤ n) {K : Type} [Fiel
       hdesc.2.2.2.2.2.2.2 3 Nat.prime_three (fun h => hK3 h.symm) _ hmem hlin hord
     exact ⟨h, τ, hτ, hβτ⟩
 
-theorem projectiveSL_cases_two {K : Type} [Field K] [Finite K]
-    (β : MulAut (LinearFlag.projectiveSL 2 K)) (hβ : β ^ 3 = 1) :
-    (∃ (A : GL (Fin 2) K) (c : Kˣ), A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 2) c ∧
-      β = LinearFlag.conjAut 2 K A) ∨
-    (∃ (h : MulAut (LinearFlag.projectiveSL 2 K)) (σ : K ≃+* K), orderOf σ = 3 ∧
-      β = h * LinearFlag.fieldAut 2 K σ * h⁻¹) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨β₀, hββ₀⟩ : ∃ β₀ : MulAut (PSL2 K), MulAut.congr (psl2Equiv K) β₀ = β :=
-    ⟨(MulAut.congr (psl2Equiv K)).symm β, (MulAut.congr (psl2Equiv K)).apply_symm_apply β⟩
-  have hβ₀p : β₀ ^ 3 = 1 :=
-    (MulAut.congr (psl2Equiv K)).injective (by rw [map_pow, hββ₀, hβ, map_one])
-  by_cases hD : β₀ ∈ (pglAction K).range
-  · left
-    obtain ⟨g, hg⟩ := hD
-    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
-    have hβA : β = LinearFlag.conjAut 2 K A := by
-      rw [← hββ₀, ← hg]
-      exact congr_pglAction_mk A
-    have hAp : A ^ 3 ∈ Subgroup.center (GL (Fin 2) K) := by
-      have h1 : pglAction K (Matrix.ProjGenLinGroup.mk (A ^ 3)) = pglAction K 1 := by
-        rw [map_pow, map_pow, hg, hβ₀p, map_one]
-      exact Matrix.ProjGenLinGroup.mk_eq_one.1
-        (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_injective K h1)
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hAp
-    obtain ⟨c, hc⟩ := hAp
-    exact ⟨A, c, hc.symm, hβA⟩
-  · right
-    have hne : β₀ ≠ 1 := fun h => hD ⟨1, by rw [map_one, h]⟩
-    have hord : orderOf β₀ = 3 := orderOf_eq_prime hβ₀p hne
-    obtain ⟨σ, hσ, g, hgσ⟩ :=
-      CFSG.RankThree.PartTwo.KFacts.linear_two_prime_order_field_descent Nat.prime_three β₀ hord hD
-    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
-    have hcongr : MulAut.congr (psl2Equiv K)
-        (pglAction K (Matrix.ProjGenLinGroup.mk A)) = LinearFlag.conjAut 2 K A :=
-      congr_pglAction_mk A
-    refine ⟨LinearFlag.conjAut 2 K A, σ, hσ, ?_⟩
-    rw [← hββ₀, hgσ, map_mul, map_mul, map_inv, hcongr, congr_psl2FieldAut]
-
 end Cases
 
 section Linear
@@ -454,7 +307,7 @@ theorem structAt_projectiveSL {n : ℕ} (hn : 2 ≤ n) {k : Type} [Field k] [Fin
         β = h * LinearFlag.fieldAut n k σ * h⁻¹) := by
     rcases Nat.lt_or_ge n 3 with hn3 | hn3
     · obtain rfl : n = 2 := by omega
-      exact projectiveSL_cases_two β hβ
+      exact HardMathSupport.Solomon.Coordinator.LieComp.linear_cases_three_two β hβ
     · refine projectiveSL_cases_of_three_le hn3 ?_ β hβ
       rw [ringChar.eq k 2]
       norm_num
@@ -499,21 +352,6 @@ section SuzukiReeTitsFree
 
 open CFSG.LieType.Ree CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
 
-theorem not_three_dvd_suzuki_order' (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · have := Nat.prime_three.dvd_of_dvd_pow h
-      omega
-    · omega
-  · omega
-
 theorem card_dvd_card_of_isLThreeFour {S : Type} [Group S] [Finite S] {C J : Subgroup S}
     (hJ : GLAPComponent 3 C J) (hJt : IsLThreeFour (barOf 3 J ⧸ Subgroup.center (barOf 3 J))) :
     20160 ∣ Nat.card S :=
@@ -543,7 +381,7 @@ theorem input14_1StructFor_suzuki :
   have hK : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK', hf]
   have hS := card_dvd_card_of_isLThreeFour hJ hJt
   rw [Nat.card_congr (e.trans θ).toEquiv, CFSG.LieType.Ree.suzuki_order hK] at hS
-  exact not_three_dvd_suzuki_order' a ((by norm_num : 3 ∣ 20160).trans hS)
+  exact not_three_dvd_suzuki_order a ((by norm_num : 3 ∣ 20160).trans hS)
 
 end SuzukiReeTitsFree
 
@@ -613,7 +451,7 @@ theorem structAt_fieldAut_reeGamma {a : ℕ} {K : Type} [Field K] [Finite K] [Ch
     have h7 := hJ7.trans hcard
     norm_num at h7
   · have hs : IsSimpleGroup (ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hkcard
+      StandardType.gff_isSimpleGroup_reeGamma hb hkcard
     have hperf : commutator (ReeTag.F4.reeGamma (fixSubfield σ) b) = ⊤ :=
       ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hkcard
     have hnc : ∃ x y : ReeTag.F4.reeGamma (fixSubfield σ) b, x * y ≠ y * x := by
@@ -667,7 +505,7 @@ theorem structAt_reeGamma {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite 
     have hq := (CFSG.RankThree.PartTwo.Sec8.Item87Proof.isQuasisimple_statedSU_three
       (F := GaloisField 2 (2 * (2 * a + 1))) (f := 2 * a + 1) hK' (by omega)).1
     have hqC : CFSG.IsQuasisimple ↥(fixSubgroup β) := by
-      rw [hy, CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj]
+      rw [hy, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
       exact CFSG.LocalCores.isQuasisimple_of_mulEquiv eC.symm hq
     exact structAt_of_isQuasisimple_fixSubgroup ⟨hqC.1.1, hqC.2.1⟩ hJ.1
   · have hσo : orderOf σ = 3 := orderOf_eq_prime hσp hσ1

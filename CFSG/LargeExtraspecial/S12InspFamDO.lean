@@ -2,6 +2,14 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspFamDFi
 public import CFSG.LargeExtraspecial.S12InspFamOMinus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -15,25 +23,6 @@ open CFSG.Fischer.Classification CFSG.Fischer.Classification.Recognition.SymO
   CFSG.ClassicalGroups.Orthogonal
 
 namespace S12InspO
-
-theorem nonempty_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) (a : A) :
-    Nonempty (centralizer ({a} : Set A) ≃* centralizer ({ψ a} : Set B)) := by
-  have h : (centralizer ({a} : Set A)).map ψ.toMonoidHom = centralizer ({ψ a} : Set B) := by
-    ext b
-    rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    constructor
-    · intro hb
-      simpa using Commute.map hb ψ
-    · intro hb
-      simpa using Commute.map hb ψ.symm
-  exact ⟨(ψ.subgroupMap _).trans (MulEquiv.subgroupCongr h)⟩
-
-theorem nonempty_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (commutator A ≃* commutator B) := by
-  have h : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  exact ⟨(e.subgroupMap _).trans (MulEquiv.subgroupCongr h)⟩
 
 theorem mul_comm_of_eq_one_or_eq {A : Type*} [Group A] {a : A} {k : centralizer ({a} : Set A)}
     (h : (k : A) = 1 ∨ (k : A) = a) (x : centralizer ({a} : Set A)) : k * x = x * k := by
@@ -59,27 +48,6 @@ theorem exists_commutator_hom {C P : Type*} [Group C] [Group P] (ρ : C →* P) 
       (MonoidHom.mem_ker.mp hk))
     exact Subtype.ext (hker _ hk' x)
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem isSimpleGroup_alternatingGroup_six : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
-
-theorem not_isSolvable_alternatingGroup_six : ¬ Group.IsSolvable (alternatingGroup (Fin 6)) := by
-  have := isSimpleGroup_alternatingGroup_six
-  refine s12_not_isSolvable_of_simple ?_
-  rw [card_alternatingGroup_six]
-  norm_num
-
-theorem commutator_alternatingGroup_six :
-    ⁅alternatingGroup (Fin 6), alternatingGroup (Fin 6)⁆ = alternatingGroup (Fin 6) := by
-  have := isSimpleGroup_alternatingGroup_six
-  have h := congrArg (Subgroup.map (alternatingGroup (Fin 6)).subtype)
-    (s12_commutator_eq_top_of_simple not_isSolvable_alternatingGroup_six)
-  rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    range_subtype] at h
-
 theorem commutator_eq_alternatingGroup_six {R : Subgroup (Equiv.Perm (Fin 6))}
     (hR : alternatingGroup (Fin 6) ≤ R) : ⁅R, R⁆ = alternatingGroup (Fin 6) := by
   have h6 : 5 ≤ Nat.card (Fin 6) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega
@@ -87,13 +55,13 @@ theorem commutator_eq_alternatingGroup_six {R : Subgroup (Equiv.Perm (Fin 6))}
   · rw [← alternatingGroup.commutator_perm_eq h6, _root_.commutator_def]
     exact Subgroup.commutator_mono le_top le_top
   · calc alternatingGroup (Fin 6) = ⁅alternatingGroup (Fin 6), alternatingGroup (Fin 6)⁆ :=
-          commutator_alternatingGroup_six.symm
+          EvenSporadicStandard.M24Std.DRes.alt6_commutator_sub.symm
       _ ≤ ⁅R, R⁆ := Subgroup.commutator_mono hR hR
 
 theorem nonempty_isometryGroup_mulEquiv_perm_six {W : Type*} [AddCommGroup W]
     [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W] (B : LinearMap.BilinForm (ZMod 2) W)
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hdim : finrank (ZMod 2) W = 4) :
-    Nonempty (LinearMap.BilinForm.isometryGroup B ≃* Equiv.Perm (Fin 6)) := by
+    Nonempty (LinearMap.isometryGroup B ≃* Equiv.Perm (Fin 6)) := by
   obtain ⟨k, b, hk, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hnd
   obtain rfl : k = 2 := by omega
@@ -157,7 +125,7 @@ theorem rho_ker_eq (hnd : (polarBilin Q).Nondegenerate) {v y : V} (hv : Q v = 1)
     have := eq_proj_add hyv (g y - y)
     rw [hpu, huv, zero_smul, sub_zero, Submodule.coe_zero, zero_add] at this
     exact this
-  rcases zmod_two_eq_zero_or_eq_one (polar Q y (g y - y)) with h0 | h0
+  rcases zmod2_cases (polar Q y (g y - y)) with h0 | h0
   · left
     have hg1 : g = 1 := LinearEquiv.ext fun x => by
       rw [hform, hu, h0, zero_smul, smul_zero, sub_zero]
@@ -172,9 +140,9 @@ theorem rho_ker_eq (hnd : (polarBilin Q).Nondegenerate) {v y : V} (hv : Q v = 1)
 theorem exists_normal_le_range_rho (hnd : (polarBilin Q).Nondegenerate) {v y : V}
     (hv : Q v = 1) (hyv : polar Q y v = 1) (t : TauCeti.QuadraticMap.orthogonalGroup Q)
     (ht : ∀ x, (t : V ≃ₗ[ZMod 2] V) x = x + polar Q x v • v) (hW : ∃ w : perp Q v y, w ≠ 0) :
-    ∃ N : Subgroup (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))),
+    ∃ N : Subgroup (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))),
       N.Normal ∧ N ≠ ⊥ ∧ N ≤ (rho hnd hv hyv t ht).range := by
-  set T : Set (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
+  set T : Set (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))) :=
     {σ | ∃ w : perp Q v y, ∀ x, (σ : perp Q v y ≃ₗ[ZMod 2] perp Q v y) x = x + polar Q x w • w}
   have hTρ : T ⊆ (rho hnd hv hyv t ht).range := by
     rintro σ ⟨w, hw⟩
@@ -187,7 +155,7 @@ theorem exists_normal_le_range_rho (hnd : (polarBilin Q).Nondegenerate) {v y : V
     refine ⟨(s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w, fun x => ?_⟩
     have key : polar Q ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x : V) w =
         polar Q x ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w) := by
-      have := LinearMap.BilinForm.mem_isometryGroup_iff.mp s.2
+      have := LinearMap.mem_isometryGroup_iff.mp s.2
         ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x) w
       simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, bil_apply,
         LinearEquiv.apply_inv_apply'] at this
@@ -200,7 +168,7 @@ theorem exists_normal_le_range_rho (hnd : (polarBilin Q).Nondegenerate) {v y : V
     refine hw0 (separatingLeft_restrict hnd hyv w fun x => ?_)
     simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, bil_apply]
     rw [polar_comm]
-    exact (zmod_two_eq_zero_or_eq_one _).resolve_right (h x)
+    exact (zmod2_cases _).resolve_right (h x)
   obtain ⟨c, hc⟩ := exists_rho_eq hnd hv hyv t ht w
   refine ⟨Subgroup.normalClosure T, inferInstance, fun h => ?_,
     (Subgroup.closure_le _).mpr (hconj.trans hTρ)⟩
@@ -242,13 +210,15 @@ theorem exists_orth_mulEquiv {g : G} {t : S.O} (ht : t ∈ S.Lbar g)
     ⟨φ.trans (((toLinEquiv (Fin (2 * m)) (ZMod 2)).subgroupMap _).trans
       (MulEquiv.subgroupCongr hmap)), fun x => rfl⟩
   exact ⟨ψ, v, hv, fun x => by
-    rw [hψ, hφt, toLinEquiv_orthTransvectionGL, reflect_apply_of_map_eq_one hv]⟩
+    rw [hψ, hφt, toLinEquiv_orthTransvectionGL, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]⟩
 
 theorem finrank_perp {m : ℕ} {Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
     (_hQ : (polarBilin Q).Nondegenerate) {v y : Fin (2 * m) → ZMod 2} (hyv : polar Q y v = 1) :
     finrank (ZMod 2) (perp Q v y) = 2 * (m - 1) := by
   have h : finrank (ZMod 2) (perp Q v y) + 2 = finrank (ZMod 2) (Fin (2 * m) → ZMod 2) :=
-    (bil_isAlt Q).finrank_orthogonal_span_pair_add_two (bil_eq_one hyv)
+    (bil_isAlt Q).finrank_orthogonal_span_pair_add_two
+      (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one
+        (bil_isAlt Q) (bil_eq_one hyv)).ne_zero
   rw [Module.finrank_fin_fun] at h
   omega
 
@@ -279,14 +249,14 @@ theorem false_of_orth_ge_four {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g
   have : Finite (perp Q v y ≃ₗ[ZMod 2] perp Q v y) :=
     Finite.of_injective _ DFunLike.coe_injective
   have hns : ¬ Group.IsSolvable
-      (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
-    refine s12_not_isSolvable_of_simple ?_
+      (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+    refine not_isSolvable_of_simple ?_
     rw [card_isometryGroup_two _ hB' hnd' hdim]
     exact S12InspO.not_prime_card_sp (by omega)
   have hker : ∀ k ∈ (rho hQ hv hyv _ ht').ker, ∀ x, k * x = x * k := fun k hk =>
     S12InspO.mul_comm_of_eq_one_or_eq (S12InspO.rho_ker_eq hQ hv hyv _ ht' hk)
-  obtain ⟨e⟩ := S12InspO.nonempty_centralizer_mulEquiv ψ ⟨t, htX⟩
-  obtain ⟨ρ', hρ', hker'⟩ := s12_exists_hom_of_mulEquiv e.symm (rho hQ hv hyv _ ht') hsurj hker
+  obtain ⟨e⟩ := centralizer_equiv ψ ⟨t, htX⟩
+  obtain ⟨ρ', hρ', hker'⟩ := asc_exists_hom_of_mulEquiv e.symm (rho hQ hv hyv _ ht') hsurj hker
   exact false_of_centralizer_hom_simple haQ hne hn ht htA htX hns ρ' hρ' hker'
 
 theorem false_of_orth_six {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z)
@@ -331,12 +301,12 @@ theorem false_of_orth_six {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S
     exact S12InspO.mul_comm_of_eq_one_or_eq
       (S12InspO.rho_ker_eq hQ hv hyv _ ht' (MonoidHom.mem_ker.mpr hk))
   obtain ⟨σ', hσ', hker'⟩ := S12InspO.exists_commutator_hom σ hcomm6 hker
-  obtain ⟨e⟩ := S12InspO.nonempty_centralizer_mulEquiv ψ ⟨t, htX⟩
-  obtain ⟨ec⟩ := S12InspO.nonempty_commutator_mulEquiv e
-  have := S12InspO.isSimpleGroup_alternatingGroup_six
-  obtain ⟨ρ', hρ', hker''⟩ := s12_exists_hom_of_mulEquiv ec.symm σ' hσ' hker'
+  obtain ⟨e⟩ := centralizer_equiv ψ ⟨t, htX⟩
+  obtain ⟨ec⟩ := nonempty_commutator_mulEquiv e
+  have := isSimpleGroup_alt6
+  obtain ⟨ρ', hρ', hker''⟩ := asc_exists_hom_of_mulEquiv ec.symm σ' hσ' hker'
   exact false_of_centralizer_commutator_hom_simple haQ hne hn ht htA htX
-    S12InspO.not_isSolvable_alternatingGroup_six ρ' hρ' hker''
+    not_isSolvable_alt_six ρ' hρ' hker''
 
 end Setting
 

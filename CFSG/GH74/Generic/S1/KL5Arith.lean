@@ -73,7 +73,7 @@ theorem kl5_false_M11 {S : Type} [Group S] [Finite S]
     (hS : NativeSporadic.IsSporadic S .M11) {A B : Subgroup S} {p f : ℕ}
     (h : KL5Cfg A B p f) : False :=
   kl5_false_of_card h (N := 7920) (M := 10)
-    (CFSG.GH74.card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hS)
+    (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hS)
     (by norm_num) (by norm_num) (by decide) (by decide +kernel)
 
 theorem kl5_false_M12 {S : Type} [Group S] [Finite S]
@@ -156,7 +156,7 @@ theorem kl5_false_small {S : Type} [Group S] [Finite S]
   · have hc := CFSG.GH74.card_of_lieModel_PSL (n := 3) (by norm_num) hS
     exact kl5_false_of_card h (N := 20160) (M := 12) (hc.trans (by decide)) (by norm_num)
       (by norm_num) (by decide) (by decide +kernel)
-  · have hc := kl5_card_mul_gcd_psu_three (CFSG.GH74.statedClassicalModel_of_lieModel
+  · have hc := kl5_card_mul_gcd_psu_three (LieModel.statedClassicalModel_of_ne_zero
       (by norm_num) hS)
     exact kl5_false_of_card h (N := 62400) (M := 16) (by norm_num at hc; exact hc)
       (by norm_num) (by norm_num) (by decide) (by decide +kernel)

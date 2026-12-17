@@ -29,7 +29,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Shared.LocalAnalysis.StandardType.ClassicalPosition.IDPOmegaMinus
 
 public section
 
@@ -101,7 +101,7 @@ private lemma rck_spin_restrict_POmegaMinus {n : ℕ} {F : Type} [Field F] [Fini
       Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))) hS hε.1 hε.2.1 _ hs'
   have hG : IsUnit (LinearMap.toMatrix₂' F
       (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq))).det :=
-    CFSG.StandardType.ClassicalPosition.Geo.isUnit_det_toMatrix₂'_polarBilin _
+    polarGram_isUnit_det _
       (Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr)
   have hpol : ∀ u v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F,
       QuadraticMap.polarBilin (Spin.quadMinus n F bq cq) u v =

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86AbHyp
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Core
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -35,7 +36,7 @@ theorem str86_le_lhat_of_isPGroup {L1 L2 S : Subgroup G}
       bigB_le_normalizer_of_hyp111 hF.1
     have hPN : P1 L1 L2 S ≤ Subgroup.normalizer ((L1 ⊔ S : Subgroup G) : Set G) := by
       rw [heq]
-      exact F1.le_normalizer_sup (sup_le Subgroup.le_normalizer hBL1)
+      exact A1a.le_normalizer_sup (sup_le Subgroup.le_normalizer hBL1)
         (le_normalizer_pCoreOf 2 _)
     have hS := f112_isSylowTwoOf_P1 hF.toW
     have hodd : ¬ 2 ∣ (L1 ⊔ S).relIndex (P1 L1 L2 S) := fun h2 => by
@@ -49,7 +50,7 @@ theorem str86_le_lhat_of_isPGroup {L1 L2 S : Subgroup G}
       have := bigB_le_normalizer_of_hyp111 hF.1.symm
       rwa [bigB_comm] at this
     have hPN : P2 L1 L2 S ≤ Subgroup.normalizer ((u3H L1 L2 S : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (sup_le Subgroup.le_normalizer hBL2) (le_normalizer_pCoreOf 2 _)
+      A1a.le_normalizer_sup (sup_le Subgroup.le_normalizer hBL2) (le_normalizer_pCoreOf 2 _)
     have hSN : S ≤ u3H L1 L2 S := str86_s_le_u3H hF.toW hI.hSB hI.hm hI.hL2
     have hS := f112_isSylowTwoOf_P2 hF.toW
     have hodd : ¬ 2 ∣ (u3H L1 L2 S).relIndex (P2 L1 L2 S) := fun h2 => by
@@ -74,13 +75,13 @@ theorem str86_conj_z2_ne {L1 L2 S : Subgroup G} {k m : ℕ}
     intro n
     constructor
     · intro hn
-      rw [← hc, mem_conj_smul_iff']
+      rw [← hc, H13.AS91.mem_conj_smul]
       have e : h⁻¹ * (h * n * h⁻¹) * h = n := by group
       rw [e]
       exact hn
     · intro hn
       rw [← hc] at hn
-      have hn' := mem_conj_smul_iff'.mp hn
+      have hn' := H13.AS91.mem_conj_smul.mp hn
       have e : h⁻¹ * (h * n * h⁻¹) * h = n := by group
       rwa [e] at hn'
   have hP1Z2 : P1 L1 L2 S ≤ Subgroup.normalizer (Z2 L1 L2 S : Set G) := by
@@ -93,7 +94,7 @@ theorem str86_conj_z2_ne {L1 L2 S : Subgroup G} {k m : ℕ}
     rw [← F1.parabolic_sup_parabolic L1 L2 S]
     exact sup_le hP1Z2 hP2Z2
   have hQ2S : Q2 L1 L2 S ≤ S := F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)
-  have hZS : Z2 L1 L2 S ≤ S := (omegaOneCenterOf_le _).trans hQ2S
+  have hZS : Z2 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hQ2S
   have hZO : Z2 L1 L2 S ≤ pCoreOf 2 (L1 ⊔ L2 ⊔ S) :=
     le_pCoreOf_of_le_normalizer 2 (hZS.trans le_sup_right) hG0 (hF.1.h1.pgroup.to_le hZS)
   rw [hF.1.o2] at hZO
@@ -143,7 +144,7 @@ theorem str86_conjClosure_frame {L1 L2 S : Subgroup G}
   · intro h hh
     obtain ⟨l, hl, b, hb, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hBL).mp hh
     intro x hx
-    have hx' := mem_conj_smul_iff'.mp hx
+    have hx' := H13.AS91.mem_conj_smul.mp hx
     have hbz : b * ((l * b)⁻¹ * x * (l * b)) * b⁻¹ ∈ Z2 L1 L2 S :=
       (Subgroup.mem_normalizer_iff.mp (hBZ hb) _).mp hx'
     have e : l * (b * ((l * b)⁻¹ * x * (l * b)) * b⁻¹) * l⁻¹ = x := by group
@@ -153,3 +154,21 @@ theorem str86_conjClosure_frame {L1 L2 S : Subgroup G}
 end CFSG.Quasithin.Stroth
 
 end
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem str86_mem_lhat_of_involution
+    {L1 L2 S : Subgroup G} {k m : ℕ} {F : Type} [Field F] [Finite F]
+    (hI : Str86AbHyp L1 L2 S k m F) {t : G} (htP : t ∈ P1 L1 L2 S)
+    (htQ : t ∉ Q1 L1 L2 S) (ht2 : t * t = 1) : t ∈ L1 ⊔ S := by
+  have ht1 : t ≠ 1 := fun h => htQ (h ▸ (Q1 L1 L2 S).one_mem)
+  have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
+  have hX2 : IsPGroup 2 (Subgroup.zpowers t) :=
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
+  exact (str86_le_lhat_of_isPGroup hI hX2).1 (Subgroup.zpowers_le.mpr htP)
+    (Subgroup.mem_zpowers t)
+
+end CFSG.Quasithin.Stroth

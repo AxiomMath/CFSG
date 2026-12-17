@@ -1,37 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NQ1N
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
-
-theorem conj_mem_closure {G : Type*} [Group G] {s : Set G} {K : Subgroup G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ K) {y : G} (hy : y ∈ closure s) : g * y * g⁻¹ ∈ K := by
-  induction hy using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have e : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [e]; exact mul_mem ha hb
-  | inv a _ ha =>
-    have e : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [e]; exact inv_mem ha
-
-theorem map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (K : Set G)) : K.map (MulAut.conj g).toMonoidHom = K := by
-  ext x
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    have := (mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mpr
-    apply this
-    simpa [mul_assoc] using hx
 
 theorem eps_eq {P : Prop} {ε ε' : Fin 2} (h : ε = 0 ↔ P) (h' : ε' = 0 ↔ P) : ε = ε' := by
   rcases Fin.exists_fin_two.mp ⟨ε, rfl⟩ with rfl | rfl <;>
@@ -57,9 +35,6 @@ theorem cvw_add₂ : ∀ p q : V4, ∀ φ : Fin 2, addV (addV p q) (0, 0, 0, φ)
 
 theorem M3C_ki : ∀ ε φ : Fin 2, lin (M3C ε) (0, 0, 0, φ) = (0, 0, 0, φ) := by decide
 
-theorem sig_decomp : ∀ σ₁ ∈ three, ∀ σ₂ ∈ three, σ₁ = σ₂ ∨
-    ∃ i : Fin 3, ∃ j : Fin 2, comp (pw3 dCols i) (pw xCols j) = sigCols σ₁ σ₂ := by decide
-
 theorem gC_transl : ∀ ε a b c : Fin 2, ∀ j,
     blk (lin (gC ε a b c) (pt j)) = j + blk (lin (gC ε a b c) (pt 0)) := by decide
 
@@ -81,7 +56,7 @@ theorem mem_normalizer_Q0 {g : X} (hz : g * S.z * g⁻¹ ∈ S.Q0 I.yi I.ki D.w�
     (h1 : g * D.w₁ * g⁻¹ ∈ S.Q0 I.yi I.ki D.w₁ D.w₂)
     (h2 : g * D.w₂ * g⁻¹ ∈ S.Q0 I.yi I.ki D.w₁ D.w₂) :
     g ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X) :=
-  mem_normalizer_of_conj_mem fun q hq => conj_mem_closure (fun x hx => by
+  mem_normalizer_of_forall fun q hq => RankThree.PartTwo.Sec21.Hering233i.conj_mem_of_mem_closure (fun x hx => by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl
     · exact hz
@@ -149,7 +124,7 @@ theorem d_normalizer : D.d ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X)
 
 theorem u_conj_w₁ : ∃ φ : V4, φ.2.2.1 = 0 ∧ D.u * D.w₁ * D.u⁻¹ = D.w₁ * I.wV φ := by
   have huM := D.u_mat
-  have huiM : I.Mat D.u⁻¹ xCols := huM.inv xCols_xCols
+  have huiM : I.Mat D.u⁻¹ xCols := huM.inv xCols_sq
   have hvu : D.v * D.u = D.u * D.v := D.u_v.symm
   have hM : I.Mat (D.u * D.w₁ * D.u⁻¹) (M1C D.ε) := by
     have := (huM.mul D.w₁_mat).mul huiM
@@ -169,7 +144,7 @@ theorem u_conj_w₁ : ∃ φ : V4, φ.2.2.1 = 0 ∧ D.u * D.w₁ * D.u⁻¹ = D.
 
 theorem u_conj_w₂ : ∃ φ : V4, φ.2.2.1 = 0 ∧ D.u * D.w₂ * D.u⁻¹ = D.w₁ * D.w₂ * I.wV φ := by
   have huM := D.u_mat
-  have huiM : I.Mat D.u⁻¹ xCols := huM.inv xCols_xCols
+  have huiM : I.Mat D.u⁻¹ xCols := huM.inv xCols_sq
   have hvu : D.v * D.u = D.u * D.v := D.u_v.symm
   have hM : I.Mat (D.u * D.w₂ * D.u⁻¹) (M3C D.ε) := by
     have := (huM.mul D.w₂_mat).mul huiM
@@ -214,7 +189,7 @@ theorem centralizer_normalizer {c : X} (hc : c ∈ centralizer (I.E : Set X))
     rw [← this]
     exact mul_mem (inv_mem (le_normalizer (D.E_le_Q₁ he))) hcQ
   have hkN : k ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X) := by
-    refine mem_normalizer_of_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     have hqQ₁ : q ∈ D.Q₁ := by
       obtain ⟨a, b, f, hf, rfl⟩ := R.rel.mem_Q0_iff.mp hq
       exact mul_mem (mul_mem (pow_mem D.w₂_Q₁ _) (pow_mem D.w₁_Q₁ _))
@@ -227,7 +202,7 @@ include R in
 theorem Q0_invariant {n : X}
     (hn : n ∈ normalizer (I.E : Set X) ⊓ normalizer (D.Q₁ : Set X)) :
     (S.Q0 I.yi I.ki D.w₁ D.w₂).map (MulAut.conj n).toMonoidHom = S.Q0 I.yi I.ki D.w₁ D.w₂ := by
-  apply map_conj_eq_of_mem_normalizer
+  apply map_conj_eq_of_mem_normalizer'
   obtain ⟨ε', hε', hcl⟩ := I.classify H
   rw [eps_eq hε' D.hε] at hcl
   obtain ⟨a, b, c, σ₁, h₁, σ₂, h₂, h12, hcols⟩ := hcl ⟨n, hn.1⟩

@@ -67,3 +67,45 @@ structure Input25_3Facts : Prop extends Input25_3FactsNo38 where
       J = K ∨ ∃ a ∈ A, a ≠ 1 ∧ b ∉ oPrimePOf 3 (K ⊓ Subgroup.centralizer ({a} : Set Y))
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
+
+public theorem isChevIndexOfChar_of_lieIndexChar' {p : ℕ} {d : TauCeti.LieTypeIndex}
+    (h : CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar d = p) :
+    CFSG.HardMathSupport.Solomon.Coordinator.IsChevIndexOfChar p d := by
+  cases d with
+  | A r q =>
+    match r with
+    | 0 => exact h
+    | 1 => exact Or.inl h
+    | r + 2 => exact h
+  | twistedA r q =>
+    match r with
+    | 0 => exact h
+    | 1 => exact h
+    | 2 => exact Or.inl h
+    | r + 3 => exact h
+  | _ => exact h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.BM2
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem finite_of_sl3EpsOfChar {p : ℕ} {W : Type} [Group W] (h : SL3EpsOfChar p W) : Finite W := by
+  rcases h with ⟨F, hF, hfin, -, -, ⟨e⟩⟩ | ⟨F, hF, hfin, q, -, -, -, -, ⟨e⟩⟩
+  · exact Finite.of_equiv _ e.symm.toEquiv
+  · exact Finite.of_equiv _ e.symm.toEquiv
+
+end CFSG.HardMathSupport.Dickson.Sec6.BM2
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ
+
+public theorem lieIndexChar_eq_characteristic (d : TauCeti.LieTypeIndex) :
+    lieIndexChar d = d.characteristic := by
+  cases d <;> simp [lieIndexChar]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2E7T
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2T1
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2Fam
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -48,7 +50,7 @@ theorem noPSL2Odd_pairSpan_hiE6
       obtain ⟨k, hk⟩ := hodd
       omega
     have := (hfin.1 h3').1
-    exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
       (Group.isSolvable_of_isSolvable_injective (f := e₀.toMonoidHom) e₀.injective)
 
 section Datum
@@ -218,7 +220,7 @@ theorem noPSL2Odd_twE6A5
   have hθα₄ : (D.withOrbit J').θ (toReal (e6A5Root 2)) = toReal (e6A5Root 2) := by
     change D.θ (toReal (Pi.single (e6Node 3) 1)) = toReal (Pi.single (e6Node 3) 1)
     rw [hθ]
-    exact congrArg toReal thetaMap_e6_alpha4
+    exact congrArg toReal Burgoyne.E2.TwE6In.thetaMap_e6_alpha4
   have hK₂ : Nat.card (frobeniusFixedField k p ((D.withOrbit J').e * 2)) =
       p ^ ((D.withOrbit J').e * 2) :=
     card_frobeniusFixedField (by have := D.one_le_e; change 0 < D.e * 2; omega)
@@ -308,7 +310,7 @@ theorem noPSL2Odd_twE6Twenty
   have hθα₄ : (D.withOrbit J').θ (toReal (e6D5TwRoot 0)) = toReal (e6D5TwRoot 0) := by
     change D.θ _ = _
     rw [hθ]
-    exact congrArg toReal thetaMap_e6_alpha4
+    exact congrArg toReal Burgoyne.E2.TwE6In.thetaMap_e6_alpha4
   have hσy : ∀ c, quadAut (D.withOrbit J') hθ2 (y c) = y (c ^ p ^ D.e) := by
     intro c
     apply Subtype.ext
@@ -359,13 +361,13 @@ theorem twE6InnerNoPSL2_holds
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, σ, hF, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card TwistTag.E6 hp hf
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   have hF2 : Nat.card F = (p ^ f) ^ 2 := hF
   have : CharP F p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
     (show 1 ≤ f * 2 by omega) (by rw [hF2, ← pow_mul])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   have hα' : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hα'2 : MulAut.congr e α ^ 2 = 1 := by
@@ -373,7 +375,7 @@ theorem twE6InnerNoPSL2_holds
     exact pow_orderOf_eq_one _
   have hα'i : MulAut.congr e α ∈ twistedE6Inn F σ := by
     obtain ⟨g, hg⟩ := hαi
-    exact ⟨e g, by rw [← hg, mulAut_congr_conj_twistedE6]⟩
+    exact ⟨e g, by rw [← hg, congr_conj_eq]⟩
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergCE.exists_mulEquiv_twisted_E6_inner_fixed hp2 hf hF2 σ hσ hα'2 hα'i
   obtain ⟨-, h6, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -402,7 +404,7 @@ theorem twE6InnerNoPSL2_holds
       (by rw [hsub]; exact hS'c)
   obtain ⟨Dd, J₀, ⟨mr, hmr, l, hl, hDχ, hDθ⟩, hXfin, hJ₀X, hJ₀c, ⟨eL⟩⟩ :=
     LocalAnalysis.SteinbergCA.exists_datum_isPComponent_of_twistReduction p hp2 hk hf
-      (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm symmetrizedCartan_perm_E6 h6.theta
+      (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.theta
       (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
       (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 _ (Or.inl rfl))
       n6 (r6 x hxR hx2) (S'.map N.subtype) hMN

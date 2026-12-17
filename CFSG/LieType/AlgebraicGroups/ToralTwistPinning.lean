@@ -126,14 +126,6 @@ theorem finite_setOf_entrywiseFrobGL_eq {n : ℕ} (hn : 1 ≤ n) :
     hφ.injOn).subset hsub
 
 omit [IsAlgClosed k] in
-theorem pow_smul_mem_of_forall
-    {ω : WeylGroup τ} {Δ : Set (Fin τ.rank → ℤ)}
-    (hΔ : ∀ β ∈ Δ, ω • β ∈ Δ) (m : ℕ) : ∀ β ∈ Δ, ω ^ m • β ∈ Δ := by
-  induction m with
-  | zero => intro β hβ; rwa [pow_zero, one_smul]
-  | succ m ih => intro β hβ; rw [pow_succ', mul_smul]; exact hΔ _ (ih β hβ)
-
-omit [IsAlgClosed k] in
 theorem iterate_frobTwistGL_rootSL2
     (e : ℕ) {Q : ModGL τ k} {ω : WeylGroup τ}
     {Δ : Set (Fin τ.rank → ℤ)} (hΔ : ∀ β ∈ Δ, ω • β ∈ Δ)

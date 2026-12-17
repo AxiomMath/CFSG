@@ -115,3 +115,132 @@ open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits)
   if t = 0 then 0 else if u then 5760 else if qOf false t = 0 then 0 else 1152
 
 end CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+end
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_zero)
+
+public theorem xorBits_xorP (n : ℕ) (f : ℕ → ℕ) (v w : ℕ) :
+    xorBits n f (v ^^^ w) = xorBits n f v ^^^ xorBits n f w := by
+  induction n with
+  | zero => simp [xorBits_zero]
+  | succ n ih =>
+    have hlc : ∀ x y z : ℕ, x ^^^ (y ^^^ z) = y ^^^ (x ^^^ z) := fun x y z =>
+      Nat.eq_of_testBit_eq fun i => by simp [Nat.testBit_xor, Bool.xor_left_comm]
+    have hc : ∀ x y : ℕ, x ^^^ (x ^^^ y) = y := fun x y => by
+      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+    rw [xorBits_succ, xorBits_succ, xorBits_succ, ih, Nat.testBit_xor]
+    cases v.testBit n <;> cases w.testBit n <;>
+      simp [Nat.xor_assoc, Nat.xor_comm, hlc, hc]
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.KC.Misc
+
+public theorem outer_lt (a b : ℕ) : outer a b < 512 := by
+  have h : ∀ (c : Prop) [Decidable c] (n : ℕ), n < 8 → (if c then n else 0) < 8 := by
+    intro c _ n hn; split <;> omega
+  have h1 : (if a.testBit 0 then b &&& 7 else 0) < 512 := by
+    have := h (a.testBit 0 = true) (b &&& 7) (Nat.lt_of_le_of_lt Nat.and_le_right (by omega))
+    omega
+  have h2 : (if a.testBit 1 then (b &&& 7) <<< 3 else 0) < 512 := by
+    have e : (b &&& 7) < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by omega)
+    rw [Nat.shiftLeft_eq]
+    split <;> omega
+  have h3 : (if a.testBit 2 then (b &&& 7) <<< 6 else 0) < 512 := by
+    have e : (b &&& 7) < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by omega)
+    rw [Nat.shiftLeft_eq]
+    split <;> omega
+  exact Nat.xor_lt_two_pow (n := 9) (Nat.xor_lt_two_pow (n := 9) h1 h2) h3
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_lt)
+
+public theorem evalV_zero (l : List ℕ) : evalV l 0 = 0 := by
+  unfold evalV xorBits
+  simp
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.KC.Misc
+
+public theorem mkv_a (i : ℕ) (hi : i < 3) : mkv (2 ^ i) 0 = 4 ^ i := by
+  rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2) with rfl | rfl | rfl <;> decide
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+public theorem qOf_zero (u : Bool) : qOf u 0 = 0 := by cases u <;> decide
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.KC.Misc
+
+public theorem mkv_b (j : ℕ) (hj : j < 3) : mkv 0 (2 ^ j) = 2 * 4 ^ j := by
+  rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl <;> decide
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.KC.Misc
+
+public theorem wpart_xor : ∀ v < 64, ∀ w < 64, wpart (v ^^^ w) = wpart v ^^^ wpart w := by decide +kernel
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.KC.Misc
+
+public theorem xpart_xor : ∀ v < 64, ∀ w < 64, xpart (v ^^^ w) = xpart v ^^^ xpart w := by decide +kernel
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.KC.Misc
+
+public theorem qOf_lt (u : Bool) (v : ℕ) : qOf u v < 512 := by
+  have h1 := outer_lt (wpart v) (wpart v)
+  have h2 := outer_lt (wpart v) (xpart v)
+  have h3 : (if u then outer (xpart v) (xpart v) else 0) < 512 := by
+    split
+    · exact outer_lt _ _
+    · omega
+  exact Nat.xor_lt_two_pow (n := 9) (Nat.xor_lt_two_pow (n := 9) h1 h2) h3
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+public theorem evalV_two_pow {l : List ℕ} {j : ℕ} (hj : j < 6) : evalV l (2 ^ j) = l.getD j 0 :=
+  KC.Misc.Oq.xorBits_two_pow_singleP _ hj
+
+end CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+namespace CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+public theorem evalV_xor (l : List ℕ) (v w : ℕ) : evalV l (v ^^^ w) = evalV l v ^^^ evalV l w :=
+  KC.Misc.Oq.xorBits_xorP 6 _ v w
+
+end CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+namespace CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+public theorem evalE_xor (l : List ℕ) (x y : ℕ) : evalE l (x ^^^ y) = evalE l x ^^^ evalE l y :=
+  KC.Misc.Oq.xorBits_xorP 9 _ x y
+
+end CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne

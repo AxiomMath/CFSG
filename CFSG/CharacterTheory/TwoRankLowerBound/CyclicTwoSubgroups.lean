@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.AbelianRankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

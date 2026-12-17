@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,84 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 open scoped commutatorElement
-
-private theorem commutator_prod_eq :
-    _root_.commutator (Elem2 2 × alternatingGroup (Fin 8)) =
-      (⊥ : Subgroup (Elem2 2)).prod ⊤ := by
-  apply le_antisymm
-  · rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_prod]
-    refine ⟨?_, Subgroup.mem_top _⟩
-    have hxy : ⁅x, y⁆ = (⁅x.1, y.1⁆, ⁅x.2, y.2⁆) := by
-      ext <;> simp [commutatorElement_def]
-    rw [hxy]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all x.1 y.1)
-  · have hcommB : _root_.commutator (alternatingGroup (Fin 8)) = ⊤ :=
-      commutator_alternatingGroup_eq_top (by rw [Nat.card_fin]; norm_num)
-    have hran : (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))).range =
-        (⊥ : Subgroup (Elem2 2)).prod ⊤ := by
-      ext p; constructor
-      · rintro ⟨b, rfl⟩
-        exact ⟨Subgroup.mem_bot.mpr rfl, Subgroup.mem_top b⟩
-      · rintro ⟨hp1, -⟩
-        exact ⟨p.2, by ext <;> simp [Subgroup.mem_bot.mp hp1]⟩
-    rw [← hran]
-    intro x hx
-    rw [MonoidHom.mem_range] at hx
-    obtain ⟨b, rfl⟩ := hx
-    have hb : b ∈ _root_.commutator (alternatingGroup (Fin 8)) := by rw [hcommB]; trivial
-    have hmapcomm : (_root_.commutator (alternatingGroup (Fin 8))).map
-        (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))) =
-        ⁅(MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))).range,
-          (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))).range⁆ := by
-      rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top]
-    have hmem : MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8)) b ∈
-        (_root_.commutator (alternatingGroup (Fin 8))).map
-          (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))) :=
-      Subgroup.mem_map.mpr ⟨b, hb, rfl⟩
-    rw [hmapcomm] at hmem
-    exact Subgroup.commutator_mono le_top le_top hmem
-
-private theorem natCard_elem2_two : Nat.card (Elem2 2) = 4 := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-  norm_num
-
-private theorem elem2_sq (g : Elem2 2) : g * g = 1 := by
-  apply Multiplicative.ext
-  rw [toAdd_mul, toAdd_one]
-  funext i
-  exact CharTwo.add_self_eq_zero (g.toAdd i)
-
-private theorem mem_closure_pair_iff' {A : Type*} [Group A] {a b : A} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) {x : A} :
-    x ∈ Subgroup.closure ({a, b} : Set A) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · have ha : a ∈ Subgroup.closure ({a, b} : Set A) := Subgroup.subset_closure (by simp)
-      have hb : b ∈ Subgroup.closure ({a, b} : Set A) := Subgroup.subset_closure (by simp)
-      exact Subgroup.mul_mem (Subgroup.closure ({a, b} : Set A)) ha hb
 
 private theorem elem2_closure_pair_eq_top {α β : Elem2 2} (hα : α ≠ 1) (hβ : β ≠ 1)
     (hαβ : α ≠ β) : Subgroup.closure ({α, β} : Set (Elem2 2)) = ⊤ := by
@@ -97,7 +20,7 @@ private theorem elem2_closure_pair_eq_top {α β : Elem2 2} (hα : α ≠ 1) (h�
       ({1, α, β, α * β} : Set (Elem2 2)) := by
     ext x
     change x ∈ Subgroup.closure ({α, β} : Set (Elem2 2)) ↔ x ∈ ({1, α, β, α * β} : Set (Elem2 2))
-    rw [mem_closure_pair_iff' hsqa hsqb hcomm]
+    rw [mem_four_iff hsqa hsqb hcomm]
     simp [Set.mem_insert_iff, Set.mem_singleton_iff]
   have hab1 : α ≠ α * β := by
     intro h
@@ -138,7 +61,7 @@ private theorem elem2_closure_pair_eq_top {α β : Elem2 2} (hα : α ≠ 1) (h�
     _ = 4 := by
       rw [Set.ncard_insert_of_notMem h1, Set.ncard_insert_of_notMem h2,
         Set.ncard_insert_of_notMem h3, Set.ncard_singleton]
-    _ = Nat.card (Elem2 2) := by rw [natCard_elem2_two]
+    _ = Nat.card (Elem2 2) := by rw [Section4.natCard_elem2_two]
 
 theorem exists_mul_eq_of_isShapeTwoTwoTimesA8 {G : Type} [Group G] {a b : G}
     (hX : IsShapeTwoTwoTimesA8 ↥(Gxy a b)) (_ha : a ^ 2 = 1) (_hb : b ^ 2 = 1) (hab : a * b = b * a)
@@ -209,7 +132,7 @@ theorem exists_mul_eq_of_isShapeTwoTwoTimesA8 {G : Type} [Group G] {a b : G}
     intro γ
     have hγ : γ ∈ Subgroup.closure ({(e ea).1, (e eb).1} : Set (Elem2 2)) := by
       rw [hgen]; trivial
-    rcases (mem_closure_pair_iff' hsqa hsqb hcomm).mp hγ with h | h | h | h
+    rcases (mem_four_iff hsqa hsqb hcomm).mp hγ with h | h | h | h
     · left; rw [h]; simp
     · right; left; rw [h, ← hea, MulEquiv.symm_apply_apply]
     · right; right; left; rw [h, ← heb, MulEquiv.symm_apply_apply]

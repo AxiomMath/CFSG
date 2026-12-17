@@ -40,9 +40,6 @@ variable [Small n]
     (S.all fun s => allN n fun x => !inMS F x || Nat.beq (img n s.1 x) x) &&
     allN n fun x => !(G.all fun s => Nat.beq (img n s.1 x) x) || inMS F x
 
-theorem strictB_eqS (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem walkS_cons (body : CV n → Bool) (T : List (CV n)) (M : Nat) (tl : List (List (CV n) × Nat))
     (p : CV n) (as : List Nat) : walkS body ((T, M) :: tl) p as = T.all fun t =>
       strictB (t⁻¹).1 fun ti =>
@@ -111,17 +108,12 @@ theorem pre_inS {F M : Nat} (hs : subS n F M = true) {Ls : List (List (CV n))}
   rw [e]
   exact prod_closedS M Ls hc r hr _ (subS_apply hs _ hy)
 
-theorem inv_stepS (p t : CV n) (y : Fin n) :
-    img n (t⁻¹).1 ((ev p)⁻¹ y) = ((ev (p * t))⁻¹ y : Nat) := by
-  rw [ev_mul, mul_inv_rev, Equiv.Perm.mul_apply, ← ev_inv]
-  rfl
-
 theorem imgsS_map (p t : CV n) : ∀ fs : List (Fin n),
     imgsS n (t⁻¹).1 (fs.map fun f => ((ev p)⁻¹ f : Nat)) = fs.map fun f => ((ev (p * t))⁻¹ f : Nat)
   | [] => rfl
   | f :: fs => by
     change img n (t⁻¹).1 ((ev p)⁻¹ f) :: imgsS n (t⁻¹).1 (fs.map fun f => ((ev p)⁻¹ f : Nat)) = _
-    rw [inv_stepS, imgsS_map p t fs]
+    rw [inv_step, imgsS_map p t fs]
     rfl
 
 theorem walkS_sound (body : CV n → Bool) (F : Nat) (fs : List (Fin n)) :
@@ -146,7 +138,7 @@ theorem walkS_sound (body : CV n → Bool) (F : Nat) (fs : List (Fin n)) :
     simp only [← mul_assoc] at hg ⊢
     rw [walkS_cons, List.all_eq_true] at hw
     have hw' := hw t ht
-    rw [strictB_eqS] at hw'
+    rw [CFSG.KS.PF.strictB_eqP] at hw'
     have ea : imgsS n (t⁻¹).1 as = fs.map fun f => ((ev (p * t))⁻¹ f : Nat) := by
       rw [ha]; exact imgsS_map p t fs
     have ia : allInS M (imgsS n (t⁻¹).1 as) = true := by
@@ -174,9 +166,6 @@ theorem walkS_sound (body : CV n → Bool) (F : Nat) (fs : List (Fin n)) :
 @[expose] noncomputable def coverF {α : Type*} (g : α → Bool) (r : Nat) (xs : List α) : Nat → Bool :=
   List.rec (motive := fun _ => Nat → Bool) (fun _ => true)
     (fun x _ ih k => Bool.rec true (inMS r k) (g x) && ih (Nat.succ k)) xs
-
-theorem strictN_eqS (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem inMS_iff {M k : Nat} : inMS M k = true ↔ M.testBit k = true := by
   change Nat.blt 0 (M &&& (1 <<< k)) = true ↔ _
@@ -223,7 +212,7 @@ theorem foldF_sound (M : Nat) (k : CV n → List Nat → Nat → Nat) (p : CV n)
     change inMS (strictN (strictN (t⁻¹).1 fun ti =>
       Bool.rec acc (k (p * t) (imgsS n ti as) acc) (allInS M (imgsS n ti as)))
         (foldF M k p as ts)) j = true at h
-    rw [strictN_eqS, strictN_eqS] at h
+    rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP] at h
     rcases foldF_sound M k p as j X ts (fun t' ht' => hk t' (List.mem_cons_of_mem _ ht')) _ h with
       h | ⟨t', ht', hx⟩
     · cases hb : allInS M (imgsS n (t⁻¹).1 as)

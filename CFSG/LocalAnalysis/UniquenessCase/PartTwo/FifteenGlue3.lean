@@ -8,7 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenFiveTen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenUniqueMax
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs15
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,8 +57,8 @@ theorem s15_Glue3_inf_V_eq_bot_conj (D : Data G) {V₀ V L : Subgroup G} (h : Hy
 omit [Finite G] in
 theorem s15_Glue3_rk_conjSubgroup (X : Subgroup G) (g : G) :
     rk ↥(conjSubgroup X g) = rk ↥X := by
-  rw [← s15_FiveTen_mQuot_bot_eq_rk, ← s15_FiveTen_mQuot_bot_eq_rk, ← E3.mQuot_conjSubgroup X ⊥ g,
-    (conjSubgroup_eq_bot_iff (A := (⊥ : Subgroup G)) (g := g)).2 rfl]
+  rw [← WeakClosure81.nineStep6b_mQuot_bot, ← WeakClosure81.nineStep6b_mQuot_bot, ← E3.mQuot_conjSubgroup X ⊥ g,
+    (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff (X := (⊥ : Subgroup G)) (g := g)).2 rfl]
 
 theorem s15_Glue3_rk_wConj (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
     (hV : IsElemAbelian 2 V) (hV1 : v1Sub D.M V₀ V hV L = ⊥) {X : Subgroup G}
@@ -415,6 +415,6 @@ theorem s15_Glue3_normalizer_eq_of_s_two (D : Data G) {V₀ V L : Subgroup G}
 theorem s15_Glue3_exists_fixed {P U : Subgroup G} (hP : IsPGroup 2 P) (hU : IsPGroup 2 U)
     (hU1 : U ≠ ⊥) (hPU : P ≤ normalizer (U : Set G)) :
     ∃ u ∈ U, u ≠ 1 ∧ ∀ x ∈ P, x * u = u * x :=
-  CFSG.AGLEmbeddingD2.McLaughlin.exists_ne_one_mem_centralizer_of_normalizes hP hU hU1 hPU
+  exists_ne_one_mem_centralizer_of_normalizes hP hU hU1 hPU
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

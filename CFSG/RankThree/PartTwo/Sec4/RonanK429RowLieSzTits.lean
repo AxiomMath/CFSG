@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowsS
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieRows
 public import CFSG.Quasithin.Background.A318POutCheap
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +42,7 @@ theorem isInnerAut_of_not_three_dvd_outer {S : Type} [Group S] [Finite S]
     (hout : ¬ 3 ∣ Nat.card (Outer S)) {σ : MulAut S} (hσ3 : σ ^ 3 = 1) : IsInnerAut σ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := CFSG.ComponentClassification.OuterAutomorphisms.inner_normal S
-  have := CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree.finite_outer S
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer S
   set x : Outer S := QuotientGroup.mk' (inner S) σ with hx
   have h1 : x ^ 3 = 1 := by rw [hx, ← map_pow, hσ3, map_one]
   have h2 : orderOf x ∣ Nat.card (Outer S) := orderOf_dvd_natCard x
@@ -66,7 +67,7 @@ theorem seven_Tits : ∀ ht : TauCeti.LieTypeIndex.tits.Valid,
     CFSG.SectionRank.reeTitsModel_of_mulEquiv e (Census.bridgeExceptional46.tits ht)
   have hin : IsInnerAut σ := isInnerAut_of_not_three_dvd_outer
     (CFSG.Quasithin.A318P.not_dvd_outer_tits hm Nat.prime_three (by norm_num)) hσ3
-  have hZ := center_trivial_of_isSimpleGroup hs hna
+  have hZ := centerless_of_simple hs hna
   refine false_of_fix_e9 (MulAut.conj : S →* MulAut S).range ?_ (fun s => ⟨s, rfl⟩) hZ hin hσ3
     hc.ne_one hEK hEc hE3 hE9 hfix hEZ
   intro B hB h3B hcB

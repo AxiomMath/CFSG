@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Prod.L145Pgl
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.GH74.GLS.Stage1.Main.P49HBase
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.L145K0
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -11,44 +14,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm6.Prod.L145
 
 open Subgroup CFSG CFSG.GorensteinWalter DihedralGroup
 open scoped commutatorElement
-
-theorem d8_closure : ∀ g : DihedralGroup 4,
-    g ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-  intro g
-  have h0 : (sr 0 : DihedralGroup 4) ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) :=
-    Subgroup.subset_closure (by simp)
-  have h1 : (sr 1 : DihedralGroup 4) ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) :=
-    Subgroup.subset_closure (by simp)
-  set S := Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4))
-  have hr1 : (r 1 : DihedralGroup 4) ∈ S := by
-    have : (r 1 : DihedralGroup 4) = sr 0 * sr 1 := by decide
-    rw [this]; exact S.mul_mem h0 h1
-  have hr2 : (r 2 : DihedralGroup 4) ∈ S := by
-    have : (r 2 : DihedralGroup 4) = r 1 * r 1 := by decide
-    rw [this]; exact S.mul_mem hr1 hr1
-  have hr3 : (r 3 : DihedralGroup 4) ∈ S := by
-    have : (r 3 : DihedralGroup 4) = r 2 * r 1 := by decide
-    rw [this]; exact S.mul_mem hr2 hr1
-  have hr0 : (r 0 : DihedralGroup 4) ∈ S := by
-    have : (r 0 : DihedralGroup 4) = 1 := by decide
-    rw [this]; exact S.one_mem
-  have hs2 : (sr 2 : DihedralGroup 4) ∈ S := by
-    have : (sr 2 : DihedralGroup 4) = sr 0 * r 2 := by decide
-    rw [this]; exact S.mul_mem h0 hr2
-  have hs3 : (sr 3 : DihedralGroup 4) ∈ S := by
-    have : (sr 3 : DihedralGroup 4) = sr 0 * r 3 := by decide
-    rw [this]; exact S.mul_mem h0 hr3
-  rcases g with i | i
-  · fin_cases i
-    · exact hr0
-    · exact hr1
-    · exact hr2
-    · exact hr3
-  · fin_cases i
-    · exact h0
-    · exact h1
-    · exact hs2
-    · exact hs3
 
 structure Cfg {X : Type} [Group X] [Finite X] (x : X) [CentralInv x] (ψ : DihedralGroup 4 →* X)
     (T : Sylow 2 X) (P : X → Prop) : Prop where
@@ -167,7 +132,7 @@ theorem pi_y_not_mem_Lc (hc : Cfg x ψ T P) (hLodd : Odd L.index)
       rcases hg with rfl | rfl
       · exact hy
       · exact pi_a_mem_Lc hc hLodd
-    exact hcl (d8_closure g)
+    exact hcl (closure_sr g)
   let f' : DihedralGroup 4 →* ↥(Lc L) := f.codRestrict (Lc L) hall
   have hinj : Function.Injective f' := fun a b hab =>
     hc.dih.piPsi_injective (congrArg Subtype.val hab)
@@ -184,21 +149,11 @@ section Clauses
 
 variable {X : Type} [Group X] [Finite X] {x : X} [CentralInv x]
 
-omit [Finite X] [CentralInv x] in
-theorem mem_zpowers_of_orderOf_two {g s : X} (hg : orderOf g = 2) (hs : s ∈ zpowers g) :
-    s = 1 ∨ s = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  have hk : g ^ k = g ^ (k % 2) := by
-    rw [← zpow_mod_orderOf, hg]; rfl
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left; rw [hk, h0]; simp
-  · right; rw [hk, h1]; simp
-
 theorem ker_restrict_sup {Lc : Subgroup (Qh x)} [Lc.Normal] [Group.IsPerfect ↥Lc]
     (hxK : x ∉ K0 x Lc) {y : X} (hy2 : orderOf y = 2) (hynot : piH x y ∉ Lc) {g : X}
     (hg : g ∈ K0 x Lc ⊔ zpowers y) (hπ : piH x g = 1) : g ∈ K0 x Lc ⊓ pPrimeCore 2 X := by
   obtain ⟨k, hk, s, hs, hks⟩ := Subgroup.mem_sup_of_normal_left.1 hg
-  rcases mem_zpowers_of_orderOf_two hy2 hs with hs1 | hs1
+  rcases eq_one_or_eq_of_mem_zpowers_two hy2 hs with hs1 | hs1
   · rw [hs1, mul_one] at hks
     rw [← hks] at hπ ⊢
     exact ⟨hk, ker_inf_le hxK ⟨hk, hπ⟩⟩
@@ -260,7 +215,7 @@ omit [CentralInv x] in
 theorem le_oPrimeResidual_of_perfect {Kb : Subgroup X} (hP : Group.IsPerfect ↥Kb) :
     Kb ≤ oPrimeResidual 2 X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (oPrimeResidual 2 X).Normal := Stage1.Thm3.Sec6.P49H.oPrimeResidual_two_normal X
+  have : (oPrimeResidual 2 X).Normal := Thm3.Sec7.Leaf.oPrimeResidual_normal_two X
   set M : Subgroup ↥Kb := (oPrimeResidual 2 X).subgroupOf Kb with hM
   have : M.Normal := Subgroup.Normal.subgroupOf inferInstance Kb
   obtain ⟨S⟩ : Nonempty (Sylow 2 ↥Kb) := inferInstance
@@ -326,7 +281,7 @@ theorem orderOf_dvd_card_O [Finite X] {k : X} (hk : k ∈ pPrimeCore 2 X) : ¬ o
     have := orderOf_dvd_natCard (⟨k, hk⟩ : pPrimeCore 2 X)
     rwa [Subgroup.orderOf_mk] at this
   rw [h] at hd
-  exact (Nat.not_even_iff_odd.2 (odd_card_pPrimeCore X)) (even_iff_two_dvd.2 hd)
+  exact (Nat.not_even_iff_odd.2 (OddStandard.ThmC.O2.A8.oc_odd_card X)) (even_iff_two_dvd.2 hd)
 
 theorem orderOf_pi_eq_two {Lc : Subgroup (Qh x)} [Lc.Normal] [Group.IsPerfect ↥Lc]
     (hxK : x ∉ K0 x Lc) {k : X} (hk : k ∈ K0 x Lc) (hk2 : orderOf k = 2) :
@@ -445,7 +400,7 @@ theorem main_pgl2 (hc : Cfg x ψ T P) {K : Type} [Field K] [Finite K]
   have hL2 := card_L hK hcard e
   have hLc : ∃ m'', Odd m'' ∧ Nat.card (Lc L) = 4 * m'' := ⟨m', hm', by omega⟩
   have hq8 : Nat.card K % 8 = 3 ∨ Nat.card K % 8 = 5 := by
-    refine mod8_of_not_dvd_sixteen (odd_of_isOddPrimePower hK) fun h16 => ?_
+    refine card_mod_eight_of_not_dvd (IVK.odd_of_isOddPrimePower hK) fun h16 => ?_
     have h1 : Nat.card L = Nat.card K * (Nat.card K ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv, pgl2_card_formula]
     rw [← h1, hLm'] at h16

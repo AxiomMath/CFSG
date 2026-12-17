@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item1418Res3ProofOff
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,7 +32,7 @@ theorem commutator_zpowers_eq {A B U : Subgroup G} {c' : G} (hc'A : c' ∈ A)
   rw [Subgroup.commutator_le]
   intro u hu a ha
   have hle : Subgroup.zpowers c' ≤ Subgroup.normalizer (B : Set G) := by
-    refine Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_mem fun x hx => ?_)
+    refine Subgroup.zpowers_le.mpr (mem_normalizer_of_forall fun x hx => ?_)
     rw [hAab c' hc'A x (hBA hx), mul_inv_cancel_right]
     exact hx
   have ha' : a ∈ ((Subgroup.zpowers c' ⊔ B : Subgroup G) : Set G) := by

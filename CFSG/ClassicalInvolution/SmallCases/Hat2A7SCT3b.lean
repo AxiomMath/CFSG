@@ -34,12 +34,12 @@ theorem eq_of_swap (hs : Std8 Ω K J S R T W z t)
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
   have hcl := hΩ.conjInvariant
-  have hRsyl : IsSylow2In R K := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
-  have hzRu : IsUniqueInvolution R z := uniqueInvolution_restrict hs.hz hRK hzR
+  have hzRu : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hs.hz hRK hzR
   have haa : z * t * (z * t) = 1 := Q3.Q3CL.T8.mul_self_zt hΩ hs.hz hs.hJ hs.ht
   have haS : ∀ s ∈ (S : Subgroup G), s * (z * t) = (z * t) * s := fun s hs' => by
     have := conj_zt_of_mem_sylow hs hC hs'

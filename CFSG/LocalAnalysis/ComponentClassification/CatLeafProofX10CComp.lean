@@ -12,7 +12,6 @@ public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotients
 public import CFSG.CharacterTheory.Wreathed.BrauerWongSylowCentralizer
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.GroupTheory.QuasiDihedralFusion.WreathedSupport
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.LieType.Multipliers.U42Bridge
@@ -20,7 +19,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
@@ -34,7 +32,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S7d
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Statement
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5L34
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitAssembly
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
@@ -51,23 +48,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -78,6 +63,16 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public noncomputable section
 
@@ -97,24 +92,6 @@ theorem hasNormalPComplement_of_injective {A B : Type*} [Group A] [Group B] [Fin
   exact QuasiDihedralFusion.hasNormalPComplement_of_mulEquiv
     (MonoidHom.ofInjective hf).symm h1
 
-theorem mem_normalizer_of_map_conj_eq_self' {G : Type*} [Group G] {L : Subgroup G} {g : G}
-    (h : L.map (MulAut.conj g).toMonoidHom = L) : g ∈ normalizer (L : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hxy : x = y := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      have h2 := congrArg (fun w => g⁻¹ * w * g) h1
-      simpa [mul_assoc] using h2.symm
-    rw [hxy]
-    exact hy
-
 theorem map_mem_normalizer_of_isComponent {a : X} (ha : orderOf a = 2)
     (hL : pLayer ↥(centralizer ({a} : Set X)) 2 = ⊥) {L₀ : Subgroup (X ⧸ pPrimeCore 2 X)}
     (hL₀ : IsComponent L₀) : π a ∈ normalizer (L₀ : Set (X ⧸ pPrimeCore 2 X)) := by
@@ -122,7 +99,7 @@ theorem map_mem_normalizer_of_isComponent {a : X} (ha : orderOf a = 2)
   obtain ⟨hW, hWm⟩ := CatalogueBPrimeJoin.canonicalPrimeLift_isPComponent 2 L₀ hL₀
   set W := CatalogueBPrimeJoin.canonicalPrimeLift 2 L₀ with hWdef
   have hWa := conj_eq_of_pLayer_centralizer_eq_bot ha hL hW
-  apply mem_normalizer_of_map_conj_eq_self'
+  apply mem_normalizer_of_map_conj_eq'
   rw [← hWm, map_map]
   have hc : (MulAut.conj (π a)).toMonoidHom.comp π =
       MonoidHom.comp π (MulAut.conj a).toMonoidHom := by
@@ -162,7 +139,7 @@ theorem sl2_or_twoA7_of_component (hN : CFTwoNilpSL2) (hK : SectionRank.IsKGroup
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     have h2 := orderOf_dvd_natCard (⟨z, h1⟩ : ↥(pPrimeCore 2 X))
     rw [Subgroup.orderOf_mk, hz2] at h2
-    exact Nat.not_even_iff_odd.mpr OddQuot.odd_card_pPrimeCore (even_iff_two_dvd.mpr h2)
+    exact Nat.not_even_iff_odd.mpr Burgoyne.C.odd_card_pPrimeCore (even_iff_two_dvd.mpr h2)
   have hZ : ∃ w ∈ center ↥L₀, orderOf w = 2 := by
     refine ⟨⟨π z, hzL⟩, mem_center_iff.mpr fun y => Subtype.ext (hzc y), ?_⟩
     rw [Subgroup.orderOf_mk]

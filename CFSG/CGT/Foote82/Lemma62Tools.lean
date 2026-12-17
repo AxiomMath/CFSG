@@ -7,6 +7,11 @@ import CFSG.LocalAnalysis.PreuniquenessRankFour.HyperplaneGeneration
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Quasithin.Background.G11Basic
 import CFSG.SignalizerFunctorTheorem.Quadratic.Toolkit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
+import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 
@@ -120,19 +125,6 @@ private theorem commSub_eq_commSpace_top (K : Subgroup (GLV V)) :
   · rintro ⟨x, hx, u, -, rfl⟩
     exact ⟨x, hx, u, rfl⟩
 
-omit [Finite V] in
-private theorem neg_eq_self_of_zmod_two (v : V) : -v = v := by
-  have hvv : v + v = 0 := by
-    have h2v : (2 : ZMod 2) • v = 0 := by
-      have : (2 : ZMod 2) = 0 := rfl
-      rw [this, zero_smul]
-    rwa [two_smul] at h2v
-  exact neg_eq_of_add_eq_zero_right hvv
-
-omit [Finite V] in
-private theorem sub_eq_add_of_zmod_two (u v : V) : u - v = u + v := by
-  rw [sub_eq_add_neg, neg_eq_self_of_zmod_two]
-
 theorem isCompl_fixedSpace_commSpace {K : Subgroup (GLV V)} (hK : Odd (Nat.card K)) :
     IsCompl (fixedSpace K) (commSpace K ⊤) := by
   have h := CFSG.SignalizerFunctorTheorem.Quadratic.isCompl_fixSub_commSub (p := 2) (V := V)
@@ -208,18 +200,9 @@ theorem exists_eq_sub_of_inverts {B : Subgroup (GLV V)} {s : GLV V} {W : Submodu
     (Finset.sum_congr rfl fun b _ => hpt b).trans hsum
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at hall
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hall
-  rw [hsu, sub_eq_add_of_zmod_two]
+  rw [hsu, sub_V]
   have h3 : ∑ b, g' b + ∑ b, g b = -w := eq_neg_of_add_eq_zero_left hall
-  rw [h3, neg_eq_self_of_zmod_two]
-
-private theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  obtain ⟨x, y, hxy⟩ := hsimple.exists_pair_ne
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact ⟨a, b, fun hab => hxy (by rw [hab])⟩
+  rw [h3, neg_V]
 
 theorem Setup6.false_of_inverts {G S L B : Subgroup (GLV V)} (h : Setup6 G S L) {s : GLV V}
     (hsS : s ∈ S) (hs : s ^ 2 = 1) (hB : Odd (Nat.card B)) (hab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a)
@@ -244,7 +227,7 @@ theorem Setup6.false_of_inverts {G S L B : Subgroup (GLV V)} (h : Setup6 G S L) 
   have hL1 : ∀ l ∈ L, l = 1 := fun l hl => by
     ext v
     simpa using commSpace_eq_bot_iff.1 h1 l hl v Submodule.mem_top
-  obtain ⟨a, b, hab⟩ := (nontrivial_of_isQuasisimple h.component.2.2).exists_pair_ne
+  obtain ⟨a, b, hab⟩ := (ComponentClassification.Quasisimple.nontrivial h.component.2.2).exists_pair_ne
   exact hab (Subtype.ext ((hL1 a a.2).trans (hL1 b b.2).symm))
 
 theorem iSup_fixedSpace_eq_top {E : Subgroup (GLV V)} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -291,56 +274,6 @@ theorem iSup_fixedSpace_eq_top {E : Subgroup (GLV V)} {p : ℕ} (hp : p.Prime) (
       obtain ⟨x, hx, rfl⟩ := hh
       exact (hρ x v).symm.trans (hkF x hx v hv)
     exact hFH.trans (le_iSup_of_le _ (le_iSup_of_le hHE (le_iSup_of_le hHc le_rfl)))
-
-omit [Finite V] in
-private theorem commSpace_commSpace_of_perfect {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L)
-    {X : Submodule (ZMod 2) V} (hX : Invariant L X) :
-    commSpace L (commSpace L X) = commSpace L X := by
-  have hconj : ∀ k' ∈ L, ∀ k ∈ L, k' * k * k'⁻¹ ∈ L := fun k' hk' k hk =>
-    L.mul_mem (L.mul_mem hk' hk) (L.inv_mem hk')
-  refine le_antisymm (commSpace_le_of_invariant (invariant_commSpace hconj hX)) ?_
-  set M : Submodule (ZMod 2) V := commSpace L (commSpace L X) with hM
-  let K : Subgroup (GLV V) :=
-    { carrier := {k | k ∈ L ∧ ∀ v ∈ X, k v - v ∈ M}
-      mul_mem' := fun {a b} ha hb => by
-        refine ⟨L.mul_mem ha.1 hb.1, fun v hv => ?_⟩
-        have h := M.add_mem (ha.2 (b v) (hX b hb.1 v hv)) (hb.2 v hv)
-        rwa [sub_add_sub_cancel] at h
-      one_mem' := ⟨L.one_mem, fun v _ => by simp⟩
-      inv_mem' := fun {a} ha => by
-        refine ⟨L.inv_mem ha.1, fun v hv => ?_⟩
-        have h := M.neg_mem (ha.2 (a⁻¹ v) (hX a⁻¹ (L.inv_mem ha.1) v hv))
-        simpa using h }
-  have hcomm : ⁅L, L⁆ ≤ K := by
-    rw [Subgroup.commutator_le]
-    intro g hg h hh
-    refine ⟨L.mul_mem (L.mul_mem (L.mul_mem hg hh) (L.inv_mem hg)) (L.inv_mem hh),
-      fun v hv => ?_⟩
-    have key : ∀ u ∈ X, (g * h * g⁻¹ * h⁻¹) (h (g u)) - h (g u) ∈ M := by
-      intro u hu
-      have e1 : (g * h * g⁻¹ * h⁻¹) (h (g u)) = g (h u) := by simp
-      have e2 : g (h u) - h (g u) = (g (h u - u) - (h u - u)) - (h (g u - u) - (g u - u)) := by
-        simp only [map_sub]
-        abel
-      rw [e1, e2]
-      exact M.sub_mem (sub_mem_commSpace hg (sub_mem_commSpace hh hu))
-        (sub_mem_commSpace hh (sub_mem_commSpace hg hu))
-    have hu : g⁻¹ (h⁻¹ v) ∈ X := hX g⁻¹ (L.inv_mem hg) _ (hX h⁻¹ (L.inv_mem hh) v hv)
-    have e : h (g (g⁻¹ (h⁻¹ v))) = v := by simp
-    have := key _ hu
-    rw [e] at this
-    exact this
-  rw [hperf] at hcomm
-  exact commSpace_le_iff.2 fun l hl v hv => (hcomm hl).2 v hv
-
-omit [Finite V] in
-private theorem trivial_of_commSpace_le_fixedSpace {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L)
-    {X : Submodule (ZMod 2) V} (hX : Invariant L X) (h : commSpace L X ≤ fixedSpace L) :
-    ∀ l ∈ L, ∀ x ∈ X, l x = x := by
-  have h0 : commSpace L (commSpace L X) = ⊥ :=
-    commSpace_eq_bot_iff.2 fun l hl w hw => h hw l hl
-  rw [commSpace_commSpace_of_perfect hperf hX] at h0
-  exact commSpace_eq_bot_iff.1 h0
 
 omit [Finite V] in
 theorem trivial_on_summand {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L) (hirr : HasIrrTildeV L)
@@ -416,12 +349,51 @@ theorem Setup6.commutator_eq_bot_of_le_centralizer {G S L K : Subgroup (GLV V)}
     have hLK' : L ≤ K := CFSG.LocalCores.le_of_subgroupOf_le hLA h1
     have hoddL : Odd (Nat.card L) := hK.of_dvd_nat (Subgroup.card_dvd_of_le hLK')
     have hq : CFSG.Open.IsQuasisimple ↥L := h.component.2.2
-    have : Nontrivial ↥L := nontrivial_of_isQuasisimple hq
+    have : Nontrivial ↥L := ComponentClassification.Quasisimple.nontrivial hq
     have : Group.IsPerfect ↥L := Group.isPerfect_def.2 hq.1
     exact Group.IsPerfect.not_isSolvable ↥L (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hoddL)
   · have h2 := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf hLA h1
     rw [inf_of_le_left hKA] at h2
     rw [Subgroup.commutator_comm]
     exact h2
+
+end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem trivial_or_commSpace_le_inh {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L)
+    (hirr : HasIrrTildeV L) {U : Submodule (ZMod 2) V} (hU : Invariant L U) :
+    (∀ l ∈ L, ∀ u ∈ U, l u = u) ∨ commSpace L ⊤ ≤ U := by
+  obtain ⟨-, hmin⟩ : IrrSec L (fixedSpace L ⊓ commSpace L ⊤) (commSpace L ⊤) := hirr
+  have hAinv : Invariant L (commSpace L ⊤) := L13Aux.invariant_commSpace_top L
+  have hCinv : Invariant L (fixedSpace L ⊓ commSpace L ⊤) := fun l hl u hu => by
+    rw [hu.1 l hl]
+    exact hu
+  have hJinv : Invariant L (U ⊓ commSpace L ⊤ ⊔ fixedSpace L ⊓ commSpace L ⊤) :=
+    (hU.inf hAinv).sup hCinv
+  rcases hmin _ hJinv le_sup_right (sup_le inf_le_right inf_le_right) with hJ | hJ
+  · left
+    refine trivial_of_commSpace_le_fixedSpace hperf hU fun w hw => ?_
+    have hwJ : w ∈ U ⊓ commSpace L ⊤ ⊔ fixedSpace L ⊓ commSpace L ⊤ :=
+      Submodule.mem_sup_left ⟨commSpace_le_of_invariant hU hw, commSpace_mono le_rfl le_top hw⟩
+    rw [hJ] at hwJ
+    exact hwJ.1
+  · right
+    rw [← commSpace_commSpace_top_of_perfect hperf]
+    refine commSpace_le_iff.2 fun l hl a ha => ?_
+    have haJ : a ∈ U ⊓ commSpace L ⊤ ⊔ fixedSpace L ⊓ commSpace L ⊤ := by
+      rw [hJ]
+      exact ha
+    obtain ⟨u, hu, c, hc, rfl⟩ := Submodule.mem_sup.1 haJ
+    have e : l (u + c) - (u + c) = l u - u := by
+      rw [map_add, hc.1 l hl]
+      abel
+    rw [e]
+    exact U.sub_mem (hU l hl u hu.1) hu.1
 
 end CFSG.CGT.Foote82

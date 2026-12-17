@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152UStruct
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -16,11 +23,11 @@ variable {G : Type} [Group G] [Finite G]
 theorem isSylowTwoOf_of_forall_le_normalizer {S I : Subgroup G} (hSI : S ≤ I) (hS : IsPGroup 2 S)
     (h : ∀ Q : Subgroup G, S ≤ Q → Q ≤ I → IsPGroup 2 Q →
       Q ≤ Subgroup.normalizer (S : Set G) → Q ≤ S) : IsSylowTwoOf S I := by
-  obtain ⟨P, hP, hSP⟩ := EscapingLocal.exists_isSylowTwoOf_ge hSI hS
+  obtain ⟨P, hP, hSP⟩ := Loc442Q.exists_sylowTwo_ge hSI hS
   have hSP' : S = P := by
     by_contra hne
     obtain ⟨x, hxP, hxS, hxN⟩ :=
-      exists_mem_normalizer_not_mem_of_lt hP.2.1 (lt_of_le_of_ne hSP hne)
+      LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hP.2.1 (lt_of_le_of_ne hSP hne)
     have hQP : S ⊔ Subgroup.zpowers x ≤ P := sup_le hSP (Subgroup.zpowers_le.mpr hxP)
     have hQ := h (S ⊔ Subgroup.zpowers x) le_sup_left (hQP.trans hP.1) (hP.2.1.to_le hQP)
       (sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hxN))
@@ -32,45 +39,16 @@ theorem cgsIn_le_CGS (H S : Subgroup G) : cgsIn H S ≤ CGS S :=
   iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => inf_le_right
 
 omit [Finite G] in
-theorem oTwoUpper_eq_bot_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) : oTwoUpper P = ⊥ :=
-  le_bot_iff.mp (oTwoUpper_le_of_pow_mem fun x hx => by
-    obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-    exact ⟨k, Subgroup.mem_bot.mpr (by simpa using congrArg Subtype.val hk)⟩)
-
-omit [Finite G] in
 theorem mem_of_mem_preOn_autOn {M V X N : Subgroup G} (hXM : X ≤ M) (hXN : X ≤ N)
     (hC : M ⊓ Subgroup.centralizer (V : Set G) ≤ N) {x : G}
     (hx : x ∈ preOn M V (autOn X V)) : x ∈ N := by
   obtain ⟨hxM, hxV, hxa⟩ := mem_preOn.mp hx
-  obtain ⟨y, hyV, hyX, hy⟩ := mem_autOn_iff_exists.mp hxa
+  obtain ⟨y, hyV, hyX, hy⟩ := FLc.mem_autOn_iff.mp hxa
   have hc : y⁻¹ * x ∈ Subgroup.centralizer (V : Set G) := (conjAct_eq_iff hyV hxV).mp hy
   have hcM : y⁻¹ * x ∈ M := M.mul_mem (M.inv_mem (hXM hyX)) hxM
   have : x = y * (y⁻¹ * x) := by group
   rw [this]
   exact N.mul_mem (hXN hyX) (hC ⟨hcM, hc⟩)
-
-theorem mem_normalizer_of_commutes {A : Type*} [Group A] {B : Subgroup A} {t : A}
-    (ht : ∀ b ∈ B, t * b = b * t) : t ∈ Subgroup.normalizer (B : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : t * h * t⁻¹ = h := by rw [ht h hh]; group
-    rw [this]
-    exact hh
-  · intro hx
-    have h1 := ht _ hx
-    have h2 : t * h * t⁻¹ = h := by
-      have : t * (t * h * t⁻¹) = (t * h * t⁻¹) * t := h1
-      have h3 : t * t * h * t⁻¹ = t * h := by
-        calc t * t * h * t⁻¹ = (t * (t * h * t⁻¹)) * t⁻¹ * t := by group
-          _ = ((t * h * t⁻¹) * t) * t⁻¹ * t := by rw [this]
-          _ = t * h := by group
-      calc t * h * t⁻¹ = t⁻¹ * (t * t * h * t⁻¹) := by group
-        _ = t⁻¹ * (t * h) := by rw [h3]
-        _ = h := by group
-    rw [← h2]
-    exact hx
 
 section Main
 
@@ -94,19 +72,19 @@ theorem isSylowTwoOf_S152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     (S_le_T152.trans hTM).trans hMV
   have hCvN : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf_centralizer' Subgroup.le_normalizer hMV
+    le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer hMV
   have hsylCv : IsSylowTwoOf (T ⊓ (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)))
       (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) :=
-    isSylowTwoOf_inf_of_le_normalizer (isSylowTwoOf_of_le151 hs.qtfe.sylow hTM) inf_le_left hCvN
+    A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM) inf_le_left hCvN
   intro q hq
   have hqM : q ∈ M := hQM hq
   have hqV : q ∈ Subgroup.normalizer (V154 T Mc M : Set G) := hMV hqM
   have hq1 : conjAct (V154 T Mc M) ⟨q, hqV⟩ ∈ Subgroup.normalizer
       (autOn (sOf152 T Mc M B₀) (V154 T Mc M) : Set (MulAut (V154 T Mc M))) :=
-    autOn_le_normalizer_autOn hQV hSV hQN (mem_autOn_of_mem hqV hq)
+    Setup.Lift.autOn_le_normalizer_autOn hQV hSV hQN (mem_autOn_of_mem hqV hq)
   have hq2 : conjAct (V154 T Mc M) ⟨q, hqV⟩ ∈ autOn M (V154 T Mc M) := mem_autOn_of_mem hqV hqM
   have hq3 := normalizer_autS_le_autT hs hB₀ hD hOm _ hq2 hq1
-  obtain ⟨t, htV, htT, hteq⟩ := mem_autOn_iff_exists.mp hq3
+  obtain ⟨t, htV, htT, hteq⟩ := FLc.mem_autOn_iff.mp hq3
   have hc : t⁻¹ * q ∈ Subgroup.centralizer (V154 T Mc M : Set G) :=
     (conjAct_eq_iff htV hqV).mp hteq
   have hcM : t⁻¹ * q ∈ M := M.mul_mem (M.inv_mem (hTM htT)) hqM
@@ -149,7 +127,7 @@ theorem oTwoUpper_le_cv_of_le_Mc (hs : Setting152 T Mc M) (hD : Inputs152 T Mc M
   have hCv0 : autOn (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) (V154 T Mc M) = ⊥ := by
     rw [eq_bot_iff]
     intro φ hφ
-    obtain ⟨x, hxV, hxC, rfl⟩ := mem_autOn_iff_exists.mp hφ
+    obtain ⟨x, hxV, hxC, rfl⟩ := FLc.mem_autOn_iff.mp hφ
     rw [Subgroup.mem_bot]
     exact A4.conjAct_eq_one_iff.mpr hxC.2
   have h1 : autOn Y (V154 T Mc M) ≤ autOn T (V154 T Mc M) := by
@@ -157,16 +135,16 @@ theorem oTwoUpper_le_cv_of_le_Mc (hs : Setting152 T Mc M) (hD : Inputs152 T Mc M
         ≤ autOn ((M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) ⊔ T) (V154 T Mc M) :=
           A4.autOn_mono hY
       _ = autOn (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) (V154 T Mc M) ⊔
-            autOn T (V154 T Mc M) := autOn_sup hCvV (hTM.trans hMV)
+            autOn T (V154 T Mc M) := H13.S127.Mod.autOn_sup hCvV (hTM.trans hMV)
       _ = autOn T (V154 T Mc M) := by rw [hCv0, bot_sup_eq]
   have hYV : Y ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hYM.trans hMV
   have h2 : autOn (oTwoUpper Y) (V154 T Mc M) = ⊥ := by
     rw [← A4.oTwoUpper_autOn hYV]
     exact le_bot_iff.mp ((oTwoUpper_mono h1).trans
-      (oTwoUpper_eq_bot_of_isPGroup (isPGroup_autOn hs.qtfe.sylow.1 (hTM.trans hMV))).le)
+      (H13.Ch4.oTwoUpper_eq_bot_of_isPGroup (isPGroup_autOn hs.qtfe.sylow.1 (hTM.trans hMV))).le)
   refine le_inf ((oTwoUpper_le Y).trans hYM) ?_
   by_contra hcon
-  exact autOn_ne_bot_of_not_le_centralizer ((oTwoUpper_le Y).trans hYV) hcon h2
+  exact AutOn.autOn_ne_bot_of_not_le_centralizer ((oTwoUpper_le Y).trans hYV) hcon h2
 
 theorem not_normal_oTwoUpper152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     (hI : Hyp15215 T Mc M B₀ I) (hD : Inputs152 T Mc M H B₀ I)
@@ -220,7 +198,7 @@ theorem not_normal_oTwoUpper152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
   have hnotMc : ¬ G₀ ⊔ T ≤ Mc := by
     intro hle
     have h1 := oTwoUpper_le_cv_of_le_Mc hs hD hXM (hXG.trans hle)
-    rw [oTwoUpper_idem] at h1
+    rw [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper'] at h1
     exact hX h1
   obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hG₁.2
   have hTM' : InM T M' := ⟨hM'.1, hG₁.1.trans hM'.2⟩
@@ -248,7 +226,7 @@ theorem card_autOn_T152 (hs : Setting152 T Mc M)
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    exact eq_one_of_mem_of_odd_of_isPGroup (by rw [h9]; decide) hT2 hx.1 hx.2
+    exact Timmesfeld.Bridge.eq_one_of_mem_odd_of_mem_two (by rw [h9]; decide) hT2 hx.1 hx.2
   have hcard := card_sup_eq_mul_of_le_normalizer hTbN hinf
   rw [sup_comm, ← hMb, h36, h9] at hcard
   omega
@@ -269,10 +247,6 @@ theorem autOn_S_eq_B₀152 (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
   rw [inf_of_le_left hSTb, relIndex_autOn_S_T152 hs hD, hT4] at hmul
   have hS2 : Nat.card (autOn (sOf152 T Mc M B₀) (V154 T Mc M)) = 2 := by omega
   exact (Subgroup.eq_of_le_of_card_ge (B₀_le_autOn_S152 hs hB₀) (by rw [hS2, hB₀.2.1])).symm
-
-omit [Finite G] in
-theorem comm_of_isElemAbelian152 {E : Subgroup G} (h : IsElemAbelian 2 E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm h hx hy
 
 theorem mem_normalizer_of_inverts {A : Type*} [Group A] {E Y : Subgroup A} {b : A}
     (hb2 : b ^ 2 = 1) (hinv : ∀ e ∈ E, b * e * b⁻¹ = e⁻¹) (hYE : Y ≤ E) :
@@ -341,7 +315,7 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
   have hB₀le := B₀_le_autOn_M152 hs hB₀
   have hfpf := B₀_fpf hs hB₀ hD hOm
   have hAne : autOn (oTwoUpper (M ⊓ I)) (V154 T Mc M) ≠ ⊥ :=
-    autOn_ne_bot_of_not_le_centralizer hXV
+    AutOn.autOn_ne_bot_of_not_le_centralizer hXV
       (fun h => hX (le_inf ((oTwoUpper_le _).trans inf_le_left) h))
   obtain ⟨z, hz1, hzZs, hzstab, t, htΩ, htB, htz⟩ :=
     om4_stab152 hOm hΩ hB₀.1 hB₀le hB₀.2.1 hfpf hAE hAne hnn
@@ -364,27 +338,27 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
   have hZcard := hD.h17.2.1
   have hzZ : (z : G) ∉ quasithinOmegaOneCenter T := by
     intro hzZ
-    obtain ⟨p, hpV, hpT, hpt⟩ := mem_autOn_iff_exists.mp htT
+    obtain ⟨p, hpV, hpT, hpt⟩ := FLc.mem_autOn_iff.mp htT
     apply htz
     rw [← hpt]
     apply Subtype.ext
-    rw [conj_coe_apply]
+    rw [H13.M22F.conjAct_apply_m22f]
     show p * (z : G) * p⁻¹ = z
-    have hc : p * (z : G) = (z : G) * p := (quasithinOmegaOneCenter_le_center T hzZ).2 p hpT
+    have hc : p * (z : G) = (z : G) * p := (SzF53B2.B2Base.zb_le_S T hzZ).2 p hpT
     rw [hc]
     group
   have hZ₁Z : Subgroup.zpowers (z : G) ⊓ quasithinOmegaOneCenter T = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hx.1 with h | h
+    rcases mem_zpowers_of_sq hz2 hx.1 with h | h
     · exact h
     · exact absurd (h ▸ hx.2) hzZ
   have hZ₁sup : Subgroup.zpowers (z : G) ⊔ quasithinOmegaOneCenter T = zSOf T Mc M B₀ := by
     have hnorm : quasithinOmegaOneCenter T ≤ Subgroup.normalizer
         ((Subgroup.zpowers (z : G) : Subgroup G) : Set G) := fun y hy =>
       mem_normalizer_of_commutes fun w hw =>
-        comm_of_isElemAbelian152 hZsab (hZZs hy) (hZ₁Zs hw)
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZsab (hZZs hy) (hZ₁Zs hw)
     have hcard := card_sup_eq_mul_of_le_normalizer hnorm hZ₁Z
     have hle : quasithinOmegaOneCenter T ⊔ Subgroup.zpowers (z : G) ≤ zSOf T Mc M B₀ :=
       sup_le hZZs hZ₁Zs
@@ -395,7 +369,7 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     exact heq
   have hSNi : sOf152 T Mc M B₀ ≤ M ⊓ I := le_inf (S_le_T152.trans hTM) (S_le_I152 hD)
   have hNiX : M ⊓ I = oTwoUpper (M ⊓ I) ⊔ sOf152 T Mc M B₀ :=
-    eq_oTwoUpper_sup_of_isSylowTwoOf (isSylowTwoOf_restrict hSyl hSNi inf_le_right)
+    eq_oTwoUpper_sup_of_isSylowTwoOf (SmithC27.isSylowTwoOf_of_le_of_le'' hSyl hSNi inf_le_right)
   have hCvNi : M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) ≤ M ⊓ I :=
     le_inf inf_le_left ((cv_le_inf152 hs hD).trans inf_le_right)
   have hNb : autOn (M ⊓ I) (V154 T Mc M) =
@@ -403,7 +377,7 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     have h1 : autOn (M ⊓ I) (V154 T Mc M) =
         autOn (oTwoUpper (M ⊓ I) ⊔ sOf152 T Mc M B₀) (V154 T Mc M) :=
       congrArg (fun Y => autOn Y (V154 T Mc M)) hNiX
-    rw [h1, autOn_sup hXV (S_le_T152.trans hTV), hSbB]
+    rw [h1, H13.S127.Mod.autOn_sup hXV (S_le_T152.trans hTV), hSbB]
   have hA3 : Nat.card (autOn (oTwoUpper (M ⊓ I)) (V154 T Mc M)) = 3 := by
     have hdvd : Nat.card (autOn (oTwoUpper (M ⊓ I)) (V154 T Mc M)) ∣ 3 ^ 2 := by
       have := Subgroup.card_dvd_of_le hAE
@@ -428,7 +402,7 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     · rw [hb1]
       exact Subgroup.one_mem _
     · obtain ⟨b₀, -, hb02, hB₀eq⟩ := exists_zpowers_eq_of_card_two hB₀.2.1
-      have hbb₀ : b = b₀ := (eq_one_or_eq_of_mem_zpowers hb02 (hB₀eq ▸ hb)).resolve_left hb1
+      have hbb₀ : b = b₀ := (mem_zpowers_of_sq hb02 (hB₀eq ▸ hb)).resolve_left hb1
       have hb2 : b ^ 2 = 1 := by rw [hbb₀]; exact hb02
       exact mem_normalizer_of_inverts hb2 (B₀_inverts hs hB₀ hD hOm b hb hb1) hAE
   have hAB : autOn (oTwoUpper (M ⊓ I)) (V154 T Mc M) ⊓ B₀ = ⊥ := by
@@ -436,7 +410,7 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    exact eq_one_of_mem_of_odd_of_isPGroup (by rw [h9]; decide) hB2 (hAE hx.1) hx.2
+    exact Timmesfeld.Bridge.eq_one_of_mem_odd_of_mem_two (by rw [h9]; decide) hB2 (hAE hx.1) hx.2
   have hNb6 : Nat.card (autOn (M ⊓ I) (V154 T Mc M)) = 6 := by
     have := card_sup_eq_mul_of_le_normalizer hBnorm hAB
     rw [hNb, sup_comm, this, hB₀.2.1, hA3]
@@ -453,7 +427,7 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
         (hzstab _ (mem_autOn_of_mem hxV hx.1)).mpr hmem
       have hxz : x * (z : G) = (z : G) * x := by
         have h1 := congrArg Subtype.val hfix
-        rw [conj_coe_apply] at h1
+        rw [H13.M22F.conjAct_apply_m22f] at h1
         calc x * (z : G) = (x * (z : G) * x⁻¹) * x := by group
           _ = (z : G) * x := by rw [show x * (z : G) * x⁻¹ = z from h1]
       refine ⟨hx.1, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
@@ -465,7 +439,7 @@ theorem concl15218ii_of_not_le152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
         Subgroup.mem_centralizer_iff.mp hx.2 (z : G) (Subgroup.mem_zpowers (z : G))
       have hfix : conjAct (V154 T Mc M) ⟨x, hxV⟩ z = z := by
         apply Subtype.ext
-        rw [conj_coe_apply]
+        rw [H13.M22F.conjAct_apply_m22f]
         show x * (z : G) * x⁻¹ = z
         rw [← hxz]
         group
@@ -487,7 +461,7 @@ theorem lemma_15_2_18 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hB₀ : IsB
     have hSNi : sOf152 T Mc M B₀ ≤ M ⊓ I :=
       le_inf (S_le_T152.trans (T_le_M152 hs)) (S_le_I152 hD)
     have hNiX : M ⊓ I = oTwoUpper (M ⊓ I) ⊔ sOf152 T Mc M B₀ :=
-      eq_oTwoUpper_sup_of_isSylowTwoOf (isSylowTwoOf_restrict hSyl hSNi inf_le_right)
+      eq_oTwoUpper_sup_of_isSylowTwoOf (SmithC27.isSylowTwoOf_of_le_of_le'' hSyl hSNi inf_le_right)
     show M ⊓ I ≤ Mc ⊓ I
     rw [hNiX]
     exact sup_le (hX.trans (cv_le_inf152 hs hD)) (S_le_inf152 hD)

@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.PerfectCentralExtensionUnique
 public import CFSG.GroupTheory.PCore.NormalPCoreOf
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -123,7 +124,7 @@ theorem mul_eq_top_of_chiefFactor_perfect {Q : Type} [Group Q] [Finite Q]
     have hsup : K.subgroupOf F ⊔ Z.subgroupOf F = ⊤ := by
       rw [sup_comm, ← Subgroup.subgroupOf_sup hZF hKF, ← hFK, Subgroup.subgroupOf_self]
     have hKtop : K.subgroupOf F = ⊤ :=
-      CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect hZ' hsup
+      ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center hZ' hsup
     exact Subgroup.subgroupOf_eq_top.mp hKtop
   rcases hcover with hcover | hcover
   · have hFle : F ≤ E ⊔ T :=

@@ -33,7 +33,7 @@ theorem conjSub_eq_self_of_forall_comm {g : D} {X : Subgroup D} (hc : ∀ x ∈ 
   have hgc : g ∈ Subgroup.centralizer (X : Set D) := Subgroup.mem_centralizer_iff.mpr fun x hx => by
     calc x * g = (g * x * g⁻¹) * g := by rw [hc x hx]
       _ = g * x := by group
-  exact conjSub_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer (X : Set D) hgc)
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer (X : Set D) hgc)
 
 namespace GoldHyp3
 

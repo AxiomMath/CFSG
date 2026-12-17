@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.HSQuot
 public import CFSG.GF2Type.Aschbacher1976Full.WidthZ1
 public import CFSG.GF2Type.Aschbacher1976Full.HSDefs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.GF2Type.Aschbacher1976Full.WidthCore
 
 public section
 
@@ -43,24 +45,14 @@ theorem ZF_z (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 
     ZF z = Z :=
   Subgroup.ext fun _ => Width.mem_centerAt_iff hD hz hF2
 
-theorem ZF_conj (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (Fz z))
-    (g : G) : ZF (g⁻¹ * z * g) = conjugate Z g := by
-  rw [← ZF_z hD hz hF2]
-  exact centerAt_conj z g
-
-omit [Finite G] in
-theorem exists_conj {v : G} (h : IsConj z v) : ∃ g : G, v = g⁻¹ * z * g := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  exact ⟨c⁻¹, by rw [← hc]; simp⟩
-
 theorem ZF_props (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (Fz z))
     {v : G} (h : IsConj z v) :
     IsCyclic (ZF v) ∧ Nat.card (ZF v) = 4 ∧ v ∈ ZF v ∧ v ^ 2 = 1 ∧ v ≠ 1 := by
-  obtain ⟨g, rfl⟩ := exists_conj h
-  rw [ZF_conj hD hz hF2 g]
+  obtain ⟨g, rfl⟩ := exists_inv_conj h
+  rw [ZF_conj_eq hD hz hF2 g]
   have := hD.cyc
-  refine ⟨Width.isCyclic_conjugate' Z g, by rw [Width.card_conjugate', hD.card_Z], ?_, ?_, ?_⟩
-  · apply Width.mem_conjugate_iff.mpr
+  refine ⟨Width.isCyclic_conjugate' Z g, by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hD.card_Z], ?_, ?_, ?_⟩
+  · apply ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr
     rw [show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
     exact hD.mem_z
   · rw [pow_two, show g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g by group, ← pow_two,
@@ -78,9 +70,9 @@ theorem gen_props (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2) (hF2 : IsPGro
   obtain ⟨-, hcard, -, -, -⟩ := ZF_props hD hz hF2 h
   have hord : orderOf y = 4 := by rw [← Nat.card_zpowers, ← hy, hcard]
   refine ⟨hord, ?_⟩
-  obtain ⟨g, rfl⟩ := exists_conj h
-  rw [ZF_conj hD hz hF2 g] at hy
-  have hyZ : g * y * g⁻¹ ∈ Z := Width.mem_conjugate_iff.mp (hy ▸ mem_zpowers y)
+  obtain ⟨g, rfl⟩ := exists_inv_conj h
+  rw [ZF_conj_eq hD hz hF2 g] at hy
+  have hyZ : g * y * g⁻¹ ∈ Z := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hy ▸ mem_zpowers y)
   have hy4 : y ^ 4 = 1 := hord ▸ pow_orderOf_eq_one y
   have hsq : (g * y * g⁻¹) ^ 2 = z := by
     apply Width.involution_eq hD hz (Z.pow_mem hyZ 2)
@@ -108,7 +100,7 @@ theorem mem_ZF_conj_iff {v n x : G} : x ∈ ZF (n * v * n⁻¹) ↔ n⁻¹ * x *
   have h : ZF (n * v * n⁻¹) = conjugate (ZF v) n⁻¹ := by
     have := centerAt_conj v n⁻¹
     rwa [inv_inv] at this
-  rw [h, Width.mem_conjugate_iff, inv_inv]
+  rw [h, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
 
 omit [Finite G] in
 theorem ZF_conj_zpowers {v y : G} (n : G) (hy : ZF v = zpowers y) :

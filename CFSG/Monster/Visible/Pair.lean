@@ -229,7 +229,7 @@ theorem Xlift_eq_sgn_smul {r r' : Q} {e : ZMod 2} (hc : coordOf r' = coordOf r)
   · have h' : ¬ IsShortCoord (coordOf r') := hc ▸ h
     rw [Xlift_eq_zero h', Xlift_eq_zero h, smul_zero]
 
-private theorem coord_of_symm_eq {r r' : Q} {e : ZMod 2}
+public theorem coord_of_symm_eq {r r' : Q} {e : ZMod 2}
     (h : spinEquiv.symm r' = ⟨e, 0, 0⟩ * spinEquiv.symm r) :
     coordOf r' = coordOf r ∧ centralCoord r' = e + centralCoord r := by
   unfold coordOf centralCoord
@@ -245,11 +245,6 @@ theorem symm_zQ_pow_mul (e : ZMod 2) (r : Q) :
 theorem Xlift_zQ_pow_mul (e : ZMod 2) (r : Q) : Xlift (zQ ^ e.val * r) = sgn e • Xlift r :=
   have h := coord_of_symm_eq (symm_zQ_pow_mul e r)
   Xlift_eq_sgn_smul h.1 h.2
-
-theorem Xlift_rep (c : ShortIdx) : Xlift (rep c.1) = Pi.single c 1 := by
-  have h : IsShortCoord (coordOf (rep c.1)) := (coordOf_rep c.1).symm ▸ c.2
-  rw [Xlift_eq h, centralCoord_rep, sgn_zero, one_smul]
-  exact congrArg (fun x => (Pi.single x 1 : SpaceX)) (Subtype.ext (coordOf_rep c.1))
 
 @[expose] def thetaA (g : Matrix (Fin 24) (Fin 24) ℚ) : symMat →ₗ[ℚ] symMat where
   toFun A := ⟨gᵀ * (A : Matrix (Fin 24) (Fin 24) ℚ) * g, by
@@ -464,3 +459,21 @@ theorem compatible_spin_lattice_pair_data :
     fun _ => mem_Gvis, Gvis_eq_unop_range⟩
 
 end CFSG.Monster.Visible
+
+end
+
+namespace CFSG.Monster.B
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.ScalarKernel
+
+public theorem phi0_conjQ (p : Pvis) (q : Q) :
+    phi0 (coordOf (conjQ p q)) = modTwoEnd p.1.2 (phi0 (coordOf q)) :=
+  ((toAdd_phi_mk _).symm.trans (phi_conjQ p q)).trans
+    (congrArg (modTwoEnd p.1.2) (toAdd_phi_mk q))
+
+end CFSG.Monster.B

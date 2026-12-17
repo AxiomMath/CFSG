@@ -23,7 +23,7 @@ theorem wordA_co2 {wd : List Int} (hl : CFSG.Monster.B.Co2.Native.lettersOK 11 w
   have hp := strong_permB
   refine CFSG.KC.Misc.ArrEnum.wordA_unpack sz_ok (j := 11) (fun h hh => Co2A.binds.2.2.2.2.1 h hh)
     (fun h hh => ?_) (fun h hh => ?_) (fun h hh => ?_) hl
-  · rw [Orb.rawInvs_get (by rw [strong_size]; exact hh), Co2A.binds.2.2.2.2.1 h hh]
+  · rw [Orb.rawInvs_get (by rw [CFSG.Sporadic.Co2Cert.co2StrongArrs_size]; exact hh), Co2A.binds.2.2.2.2.1 h hh]
     exact CFSG.KC.LQT.Cov.T.invCand_unpack (allN_spec Co2A.perm h hh)
   · have := allN_spec hp h hh
     simp only [Bool.and_eq_true] at this
@@ -89,7 +89,7 @@ theorem p01Rec_eq : p01Rec = (unpack 2300 12 (LR 12), unpack 2300 12 (LR 13),
     replay2
 
 theorem get12 {A x : Nat} (hx : x < 2300) : (unpack 2300 12 A)[x]! = at12 A x := by
-  rw [CFSG.KS.Raw.Orb.unpack_get hx]
+  rw [SporSch.unpack_getT hx]
   rfl
 
 theorem cosetLab_ok : glCosetLabOK = true := by

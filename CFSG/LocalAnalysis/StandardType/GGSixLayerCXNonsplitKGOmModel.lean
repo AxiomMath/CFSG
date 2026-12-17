@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmMark
+import CFSG.Shared.RankThree.PartOne.K159.Klein
 
 public section
 
@@ -13,35 +14,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.LieType.Universa
   CFSG.RankThree.PartOne CFSG.LieType.Universal.Spin CFSG.RankThree.Classical2
 open CFSG.RankThree.PartOne.Sec66T (lieModel_classical_iff centerQuotientEquivSelf)
 open scoped MatrixGroups
-
-theorem nonempty_commutator_equiv_SL4 {K : Type} [Field K] [Finite K] [CharP K 2]
-    {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
-    (Q : QuadraticForm K W) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hd : Module.finrank K W = 6)
-    (hts : ∃ U : Submodule K W, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Nonempty (commutator (TauCeti.QuadraticMap.orthogonalGroup Q) ≃* StatedSL 4 K) := by
-  obtain ⟨e⟩ := K159.Klein.exists_isometry_quadPlus_three Q hQ hd hts
-  obtain ⟨hs, hp⟩ := K159.Klein.sl4_isSimpleGroup_and_perfect (K := K)
-  have hρinj := transportHom_injective e
-    (K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _) K159.Klein.rho_injective
-  have hρmem := transportHom_mem e
-    (K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _) K159.Klein.rho_mem
-  set O := TauCeti.QuadraticMap.orthogonalGroup Q with hO
-  set ρ := transportHom e (K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _) with hρ
-  have hle : ρ.range ≤ O := by
-    rintro _ ⟨g, rfl⟩
-    exact hρmem g
-  have hcard : Nat.card O = 2 * Nat.card (Matrix.SpecialLinearGroup (Fin 4) K) := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_congr e,
-      K159.Klein.card_orthogonalGroup_quadPlus_three]
-  obtain ⟨-, -, -, -, -, -, hcomm, -⟩ := derived_of_index_two_model O ρ hρinj hle hcard
-  have h1 : (commutator ↥O).map O.subtype = ρ.range := by
-    rw [Subgroup.map_subtype_commutator, hcomm]
-  let e1 : commutator ↥O ≃* ρ.range :=
-    (Subgroup.equivMapOfInjective _ O.subtype O.subtype_injective).trans
-      (MulEquiv.subgroupCongr h1)
-  let e2 : ρ.range ≃* Matrix.SpecialLinearGroup (Fin 4) K := (MonoidHom.ofInjective hρinj).symm
-  exact ⟨e1.trans (e2.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 K))⟩
 
 theorem center_eq_bot_of_mulEquiv {F : Type} [Field F] [Finite F] [CharP F 2] {W : Type}
     [AddCommGroup W] [Module F W] [FiniteDimensional F W] [Nontrivial W]
@@ -77,11 +49,11 @@ theorem exists_lieModel_omega {F : Type} [Field F] [Finite F] [CharP F 2] {W : T
     rcases CFSG.GroupTheory.WeirSylow.exists_isometry_quadPlus_or_quadMinus R hR (by omega)
       hdim with he | ⟨b, c, hirr, he⟩
     · obtain ⟨e'⟩ := he
-      exact ⟨.POmegaPlus, m, f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      exact ⟨.POmegaPlus, m, f, LieModel.of_mulEquiv
         (centerQuotientEquivSelf hZG).symm (lieModel_of_orthDerived_plus hm4 hf hF e' e),
         Or.inl ⟨Or.inl rfl, hm4, rfl⟩⟩
     · obtain ⟨e'⟩ := he
-      exact ⟨.POmegaMinus, m, f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      exact ⟨.POmegaMinus, m, f, LieModel.of_mulEquiv
         (centerQuotientEquivSelf hZG).symm (lieModel_of_orthDerived_minus hm4 hf hF hirr e' e),
         Or.inl ⟨Or.inr rfl, hm4, rfl⟩⟩
   · by_cases hT : ∃ U : Submodule F W, finrank F U = 3 ∧ ∀ u ∈ U, R u = 0
@@ -91,10 +63,10 @@ theorem exists_lieModel_omega {F : Type} [Field F] [Finite F] [CharP F 2] {W : T
         have := CFSG.ComponentClassification.UnbalancedCatalog.two_mul_finrank_le_of_singular hR
           hUs
         omega
-      obtain ⟨κ⟩ := nonempty_commutator_equiv_SL4 R hR hd6 hT
+      obtain ⟨κ⟩ := LocalAnalysis.WeakClosure81.kleinCommutatorOrthogonalSix R hR hd6 hT
       have hZG := center_eq_bot_of_mulEquiv hR hT e
       let φ : G ≃* ↥(StatedSL 4 F) := e.trans ((orthDerivedEquivCommutator R).symm.trans κ)
-      exact ⟨.PSL, 4, f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      exact ⟨.PSL, 4, f, LieModel.of_mulEquiv
         (centerQuotientEquivSelf hZG).symm ((lieModel_classical_iff (by decide)).mpr
           ⟨⟨Nat.prime_two, hf, by norm_num, fun hc => absurd (Prod.mk.inj hc).1 (by norm_num),
             fun hc => absurd (Prod.mk.inj hc).1 (by norm_num)⟩, F, inferInstance, inferInstance,
@@ -160,7 +132,7 @@ theorem not_ggNbrClauseFiveMarking_of_omModel {G : Type} [Group G] {K' : Subgrou
         exact CFSG.SeitzReduction.UnitaryPilot.lieModel_PSU_two_unique_of_card_eq le_rfl hX hX'
           rfl
       · exact CFSG.SeitzReduction.RankOne.sl2EvenTypeDet _ _ _ _ _ hX
-          (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX') hX'
+          (LieModel.admissible hX') hX'
     have hlabel : ∀ lab : LargeEvenLabel, LargeEvenInLambda2 lab → markChar lab = 2 →
         MarkedModel lab (↥K' ⧸ Subgroup.center ↥K') →
           (∀ c, ¬ LargeEvenHalfSplit p lab c) ∧ LargeEvenLabelAll lab (GGRawInnField p) := by

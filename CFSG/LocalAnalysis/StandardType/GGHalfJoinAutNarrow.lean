@@ -8,7 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfJoinSL
 public import CFSG.LocalAnalysis.StandardType.GGHalfJoinTorus
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrModel
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
 public import CFSG.LocalAnalysis.StandardType.GGTPNNarrow
 
 public section

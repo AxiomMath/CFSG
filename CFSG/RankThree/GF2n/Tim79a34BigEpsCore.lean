@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34BigEpsCentralizer
 public import CFSG.RankThree.GF2n.Tim79a34SpSchurMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -169,10 +170,6 @@ theorem BigEpsInA.mem_V (hx : BigEpsExtra φ a M P Q B V) {x : G} (hA : BigEpsIn
   obtain ⟨l, rfl⟩ := hA
   exact hx.AV l
 
-theorem bigEps_comm_mul (x y z : G) : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem BigEpsCfg.comm_root_inA (h : BigEpsCfg φ a M P Q B)
     (hx : BigEpsExtra φ a M P Q B V) {t r : G} (hrM : r ∈ M) (htr : ⁅t, r⁆ ∈ Q)
     (hrV : ∀ v ∈ V, r * v * r⁻¹ = v) (hV : ∀ p ∈ P, ⁅t, p⁆ ∈ V) {p : G} (hp : p ∈ P) :
@@ -217,7 +214,7 @@ theorem BigEpsCfg.comm_root_inA (h : BigEpsCfg φ a M P Q B)
   have hcomm : ⁅t, p⁆ * ⁅⁅t, r⁆, r * p * r⁻¹⁆ = ⁅⁅t, r⁆, r * p * r⁻¹⁆ * ⁅t, p⁆ :=
     hx.Vcent _ hvV _ (hx.VP (BigEpsInA.mem_V hx hAy))
   have hfinal : ⁅t, r * p * r⁻¹ * p⁻¹⁆ = ⁅⁅t, r⁆, ⁅t, p⁆⁆ * ⁅⁅t, r⁆, r * p * r⁻¹⁆ := by
-    rw [bigEps_comm_mul t (r * p * r⁻¹) p⁻¹, hty, hinv, hcen]
+    rw [cmE_mul_right t (r * p * r⁻¹) p⁻¹, hty, hinv, hcen]
     calc ⁅⁅t, r⁆, ⁅t, p⁆⁆ * ⁅t, p⁆ * ⁅⁅t, r⁆, r * p * r⁻¹⁆ * (⁅t, p⁆)⁻¹
         = ⁅⁅t, r⁆, ⁅t, p⁆⁆ * (⁅t, p⁆ * ⁅⁅t, r⁆, r * p * r⁻¹⁆) * (⁅t, p⁆)⁻¹ := by group
       _ = ⁅⁅t, r⁆, ⁅t, p⁆⁆ * (⁅⁅t, r⁆, r * p * r⁻¹⁆ * ⁅t, p⁆) * (⁅t, p⁆)⁻¹ := by rw [hcomm]
@@ -237,7 +234,7 @@ theorem BigEpsCfg.good_mul (h : BigEpsCfg φ a M P Q B) (hx : BigEpsExtra φ a M
     {t s₁ s₂ : G} (hs₁ : s₁ ∈ P) (hA₁ : BigEpsInA φ a ⁅t, s₁⁆) (hA₂ : BigEpsInA φ a ⁅t, s₂⁆) :
     BigEpsInA φ a ⁅t, s₁ * s₂⁆ := by
   have hc : ⁅t, s₂⁆ * s₁ = s₁ * ⁅t, s₂⁆ := hx.Vcent _ (BigEpsInA.mem_V hx hA₂) s₁ hs₁
-  rw [bigEps_comm_mul]
+  rw [cmE_mul_right]
   have e : s₁ * ⁅t, s₂⁆ * s₁⁻¹ = ⁅t, s₂⁆ := by
     rw [← hc]
     group
@@ -477,7 +474,7 @@ theorem BigEpsCfg.rel_left_mul (h : BigEpsCfg φ a M P Q B) (hx : BigEpsExtra φ
     rw [e1]
     exact V.mul_mem h1 (V.inv_mem hv₃)
   have hz : ⁅t, φ x * v₃⁆ = φ (l₀ • a) * ⁅t, v₃⁆ := by
-    rw [bigEps_comm_mul, hcxA]
+    rw [cmE_mul_right, hcxA]
     congr 1
     have hc2 : ⁅t, v₃⁆ * φ x = φ x * ⁅t, v₃⁆ := hx.Vcent _ hv₃t _ hφx
     rw [← hc2]
@@ -489,7 +486,7 @@ theorem BigEpsCfg.rel_left_mul (h : BigEpsCfg φ a M P Q B) (hx : BigEpsExtra φ
         = ((φ y * v) * (φ x * v₃)) * (φ x * v₃)⁻¹ := by rw [h4]
       _ = φ y * v := by group
   have hres : ⁅t, φ x * v₃ * g⁆ = φ (y + l₀ • a) * (⁅t, v₃⁆ * v) := by
-    rw [bigEps_comm_mul, hz, hconj, e]
+    rw [cmE_mul_right, hz, hconj, e]
     have hc3 : ⁅t, v₃⁆ * φ y = φ y * ⁅t, v₃⁆ := hx.Vcent _ hv₃t _ hφy
     calc φ (l₀ • a) * ⁅t, v₃⁆ * (φ y * v) = φ (l₀ • a) * (⁅t, v₃⁆ * φ y) * v := by group
       _ = φ (l₀ • a) * (φ y * ⁅t, v₃⁆) * v := by rw [hc3]
@@ -521,7 +518,7 @@ theorem BigEpsCfg.rel_mul (h : BigEpsCfg φ a M P Q B) (hx : BigEpsExtra φ a M 
     rw [← h5]
     group
   have hb : ⁅t, p * p'⁆ = (φ y * v) * (φ (y' + spForm u y' • a) * v') := by
-    rw [bigEps_comm_mul, e, e']
+    rw [cmE_mul_right, e, e']
     congr 1
     calc p * (φ y' * v') * p⁻¹ = (p * φ y' * p⁻¹) * (p * v' * p⁻¹) := by group
       _ = φ (y' + spForm u y' • a) * v' := by rw [hpφ, hpv]

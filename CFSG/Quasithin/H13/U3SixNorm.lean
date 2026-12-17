@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.U3Basic
 public import Certificates.Certificate17004
 public import Certificates.Certificate16950
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 
 public section
@@ -16,12 +19,6 @@ open CFSG.Quasithin Matrix
 section General
 
 variable {G : Type*} [Group G]
-
-theorem relIndex_sup_eq_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
 
 theorem card_sup_zpowers_of_involution [Finite G] {H : Subgroup G} {d : G}
     (hd : d ∈ Subgroup.normalizer (H : Set G)) (hd2 : d * d = 1) (hdH : d ∉ H) :
@@ -47,8 +44,8 @@ theorem card_sup_zpowers_of_involution [Finite G] {H : Subgroup G} {d : G}
       exact absurd hxH hdH
   have h1 := Subgroup.relIndex_mul_card H (Subgroup.zpowers d)
   rw [hinf, Subgroup.card_bot, mul_one, hZ] at h1
-  rw [← card_mul_relIndex (le_sup_right : H ≤ Subgroup.zpowers d ⊔ H),
-    relIndex_sup_eq_of_le_normalizer hle, h1]
+  rw [← ComponentClassification.AutL2Facts.card_mul_relIndex (le_sup_right : H ≤ Subgroup.zpowers d ⊔ H),
+    QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hle, h1]
 
 end General
 
@@ -88,9 +85,6 @@ theorem mem_list_of_closure {G : Type*} [Group G] [Finite G]
     obtain ⟨c, hc, hfc⟩ := hS z hz
     exact ⟨mul6 e c, hcl e he c hc, by rw [map_mul, hfe, hfc, colMat_mul6]⟩
 
-theorem tc_closed : id6 ∈ tc ∧ ∀ e ∈ tc, ∀ c ∈ [u6c 0, u6c 1, u6c 2], mul6 e c ∈ tc :=
-  Certificates.certificate17004.1
-
 noncomputable abbrev rhoT
     : Subgroup (GL (Fin 6) (ZMod 2)) := u33Data.T.map rho6
 
@@ -102,18 +96,15 @@ theorem mem_tc_of_mem_T
     (t : U33G) (ht : t ∈ u33Data.T) :
     ∃ e ∈ tc, ((rho6 t : GL (Fin 6) (ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat e := by
   refine mem_list_of_closure ((Units.coeHom _).comp rho6) (gens := [u6c 0, u6c 1, u6c 2]) ?_
-    tc_closed.1 tc_closed.2 t ht
+    CertificateChecks.Batch17004.tc_closed_0.1 CertificateChecks.Batch17004.tc_closed_0.2 t ht
   rintro g (rfl | rfl | rfl)
   · exact ⟨u6c 0, by simp, by rw [MonoidHom.comp_apply, rho6_abs.1]; rfl⟩
   · exact ⟨u6c 1, by simp, by rw [MonoidHom.comp_apply, rho6_abs.2.1]; rfl⟩
   · exact ⟨u6c 2, by simp, by rw [MonoidHom.comp_apply, rho6_abs.2.2.1]; rfl⟩
 
-theorem dc_mul_self : mul6 dc dc = id6 :=
-  Certificates.certificate17004.2.1
-
 @[expose] def dGL : GL (Fin 6) (ZMod 2) :=
-  ⟨colMat dc, colMat dc, by rw [← colMat_mul6, dc_mul_self, colMat_id6],
-    by rw [← colMat_mul6, dc_mul_self, colMat_id6]⟩
+  ⟨colMat dc, colMat dc, by rw [← colMat_mul6, CertificateChecks.Batch17004.dc_mul_self_1, colMat_id6],
+    by rw [← colMat_mul6, CertificateChecks.Batch17004.dc_mul_self_1, colMat_id6]⟩
 
 theorem dGL_inv : dGL⁻¹ = dGL :=
   Units.ext rfl
@@ -122,15 +113,12 @@ theorem dGL_mul_self : dGL * dGL = 1 := by
   apply Units.ext
   rw [Units.val_mul]
   change colMat dc * colMat dc = 1
-  rw [← colMat_mul6, dc_mul_self, colMat_id6]
-
-theorem dc_conj : ∀ i : Fin 5, mul6 (mul6 dc (u6c i)) dc = wordMat (dWords i) :=
-  Certificates.certificate17004.2.2.1
+  rw [← colMat_mul6, CertificateChecks.Batch17004.dc_mul_self_1, colMat_id6]
 
 theorem dGL_conj
     (i : Fin 5) : dGL * rho6 (u33GenPG i) * dGL⁻¹ = rho6 (wordElem (dWords i)) := by
   apply Units.ext
-  rw [Units.val_mul, Units.val_mul, rho6_gen, dGL_inv, coe_rho6_wordElem, ← dc_conj i,
+  rw [Units.val_mul, Units.val_mul, rho6_gen, dGL_inv, coe_rho6_wordElem, ← CertificateChecks.Batch17004.dc_conj_2 i,
     colMat_mul6, colMat_mul6]
   rfl
 
@@ -209,17 +197,14 @@ theorem dGL_mem_normalizer_rhoT
       mul_one] at h1
     exact h1
 
-theorem dc_not_mem_tc : dc ∉ tc :=
-  Certificates.certificate17004.2.2.2.1
-
 theorem dGL_not_mem_rhoT
     : dGL ∉ rhoT := by
   rintro ⟨t, ht, hdt⟩
   obtain ⟨e, he, hte⟩ := mem_tc_of_mem_T t ht
   rw [hdt] at hte
-  have hcan : ∀ e ∈ tc, canon6 e = true := Certificates.certificate16950
+  have hcan : ∀ e ∈ tc, canon6 e = true := CertificateChecks.Batch16950.dGL_not_mem_rhoT_0
   have h1 : dc = e := colMat_injective (by decide) (hcan e he) hte
-  exact dc_not_mem_tc (h1 ▸ he)
+  exact CertificateChecks.Batch17004.dc_not_mem_tc_3 (h1 ▸ he)
 
 noncomputable abbrev S0
     : Subgroup (GL (Fin 6) (ZMod 2)) := Subgroup.zpowers dGL ⊔ rhoT
@@ -242,10 +227,6 @@ theorem dGL_not_mem_J6
   rw [card_S0, card_J6] at h
   norm_num at h
 
-theorem fixed_abs_only : ∀ c < 64, vapp (u6c 0) c = c → vapp (u6c 1) c = c → vapp (u6c 2) c = c →
-    c = 0 ∨ c = 15 :=
-  Certificates.certificate17004.2.2.2.2
-
 theorem eq_one_of_commute_J6
     {g : GL (Fin 6) (ZMod 2)} (hg : ∀ h ∈ J6, h * g = g * h) : g = 1 := by
   set M := (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) with hM
@@ -265,7 +246,7 @@ theorem eq_one_of_commute_J6
     rw [u6c_w0 i hi4, ← hcv] at h1
     exact vecOf_injective (vapp_u6c_lt i c) hc h1
   have hc15 : c = 15 := by
-    rcases fixed_abs_only c hc (hgen 0 (by decide)) (hgen 1 (by decide)) (hgen 2 (by decide))
+    rcases CertificateChecks.Batch17004.fixed_abs_only_4 c hc (hgen 0 (by decide)) (hgen 1 (by decide)) (hgen 2 (by decide))
       with h0 | h15
     · exfalso
       rw [h0, vecOf_zero] at hcv

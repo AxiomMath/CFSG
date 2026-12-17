@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosAdapter
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosTransport
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSLieEsu
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSAPairAux2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

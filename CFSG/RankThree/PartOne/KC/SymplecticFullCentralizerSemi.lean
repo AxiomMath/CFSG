@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerLift
 public import CFSG.RankThree.PartOne.KC.ExactLiftingGeneric
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,21 +36,16 @@ theorem coe_semiConj (A : gsp r K) (σ : K ≃+* K) (g : StatedSp r K) :
 theorem alpha_apply_proj (A : gsp r K) (σ : K ≃+* K) (g : StatedSp r K) :
     (conjAut r K A * fieldAut r K σ) (proj r K g) = proj r K (semiConj A σ g) := rfl
 
-theorem mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (t : G) :
-    α * MulAut.conj t * α⁻¹ = MulAut.conj (α t) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
 theorem commute_conj_iff {G : Type*} [Group G]
     (hinj : Function.Injective (MulAut.conj : G →* MulAut G)) (α : MulAut G) (t : G) :
     α * MulAut.conj t = MulAut.conj t * α ↔ α t = t := by
   constructor
   · intro h
     have h1 : MulAut.conj (α t) = MulAut.conj t := by
-      rw [← mul_conj_mul_inv, h, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← Fischer.mul_conj_mul_inv, h, mul_assoc, mul_inv_cancel, mul_one]
     exact hinj h1
   · intro h
-    have h1 := mul_conj_mul_inv α t
+    have h1 := Fischer.mul_conj_mul_inv α t
     rw [h] at h1
     calc α * MulAut.conj t = α * MulAut.conj t * α⁻¹ * α := (inv_mul_cancel_right _ _).symm
       _ = MulAut.conj t * α := by rw [h1]
@@ -66,7 +63,7 @@ theorem semiConj_eq_of_commute
       (semiConj A σ) (conjAut r K A * fieldAut r K σ) (fun g => ?_) hperf hcomm
     · rw [ker_spInnerLift hinj] at hz
       exact (Subgroup.mem_center_iff.mp (ker_proj_le_center hz) g).symm
-    · rw [spInnerLift_apply, mul_conj_mul_inv, alpha_apply_proj, spInnerLift_apply]
+    · rw [spInnerLift_apply, Fischer.mul_conj_mul_inv, alpha_apply_proj, spInnerLift_apply]
   · intro g hg
     have h1 := (commute_conj_iff hinj _ _).mp (hcomm g hg)
     rw [alpha_apply_proj] at h1
@@ -162,3 +159,19 @@ theorem semilinMap_comm (A : gsp r K) (σ : K ≃+* K) {g : StatedSp r K}
   rw [spEnd_apply, spEnd_apply, hσv, Matrix.mulVec_mulVec, hA, ← Matrix.mulVec_mulVec]
 
 end CFSG.RankThree.PartOne.KCSpFull
+
+end
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalGroups.Alternating
+open CFSG.LocalAnalysis.ComponentInitial
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spEnd_isometry (g : StatedSp r K) (y z : Fin r ⊕ Fin r → K) :
+    spForm r K (spEnd g y) (spEnd g z) = spForm r K y z :=
+  mem_sesqUnitaryGroup.mp (spLin_mem g) y z
+
+end CFSG.RankThree.PartOne.CTP

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29NonSwap
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29PGLInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -102,7 +106,7 @@ theorem mem_inf_of_sq_one_of_centralizes {H : Type*} [Group H] {A B : Subgroup H
     (hinvB : ∀ x ∈ B, ∀ y ∈ B, orderOf x = 2 → orderOf y = 2 → x = y)
     {c : H} (hc : c ∈ A ⊔ B) (hc2 : c * c = 1) (hcen : ∀ a ∈ A, c * a = a * c) :
     c ∈ A ⊓ B := by
-  obtain ⟨a, ha, b, hb, hcab⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hc
+  obtain ⟨a, ha, b, hb, hcab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hc
   have hac : ∀ x ∈ A, a * x = x * a := by
     intro x hx
     have h1 := hcen x hx
@@ -140,27 +144,6 @@ theorem mem_inf_of_sq_one_of_centralizes {H : Type*} [Group H] {A B : Subgroup H
     rw [this]
     exact ζ.2
 
-theorem le_normalizer_of_commute_aux {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ normalizer (A : Set Y) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : b * x * b⁻¹ = x := by rw [← h x hx b hb]; group
-    rw [this]; exact hx
-  · intro hx
-    have hc : (b * x * b⁻¹) * b⁻¹ = b⁻¹ * (b * x * b⁻¹) := h _ hx b⁻¹ (B.inv_mem hb)
-    have : x = b * x * b⁻¹ := by
-      calc x = b⁻¹ * (b * x * b⁻¹) * b := by group
-        _ = (b * x * b⁻¹) * b⁻¹ * b := by rw [← hc]
-        _ = b * x * b⁻¹ := by group
-    rw [this]; exact hx
-
-theorem sup_le_normalizer_aux {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ⊔ B ≤ normalizer (A : Set Y) :=
-  sup_le Subgroup.le_normalizer (le_normalizer_of_commute_aux h)
-
 variable {G : Type} [Group G] {z : G} {q₁ q₂ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
 
 theorem normalizes_of_mem_LBar (hp : PairShape z q₁ q₂ L₁ L₂) {c : CentralizerBar z}
@@ -169,9 +152,9 @@ theorem normalizes_of_mem_LBar (hp : PairShape z q₁ q₂ L₁ L₂) {c : Centr
       c ∈ normalizer (L₂ : Set (CentralizerBar z)) := by
   obtain ⟨hsup, hcomm, -⟩ := hp.prod
   rw [← hsup] at hc
-  refine ⟨sup_le_normalizer_aux hcomm hc, ?_⟩
+  refine ⟨sup_le_normalizer_of_commute hcomm hc, ?_⟩
   rw [sup_comm] at hc
-  exact sup_le_normalizer_aux (fun b hb a ha => (hcomm a ha b hb).symm) hc
+  exact sup_le_normalizer_of_commute (fun b hb a ha => (hcomm a ha b hb).symm) hc
 
 theorem zbar_mem_inf [Finite G] (hp : PairShape z q₁ q₂ L₁ L₂) :
     toBar z ⟨z, z_mem_cen z⟩ ∈ L₁ ⊓ L₂ :=
@@ -248,14 +231,9 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)}
 
 omit [Finite G] in
-theorem LC_le_cen (z : G) : LC z ≤ Cen z := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
-omit [Finite G] in
 theorem toBar_mem_LBar {u : G} (hu : u ∈ LC z) :
-    toBar z ⟨u, LC_le_cen z hu⟩ ∈ LBar z :=
-  ⟨⟨u, LC_le_cen z hu⟩, hu, rfl⟩
+    toBar z ⟨u, Stage1.Main.lc_le_cen z hu⟩ ∈ LBar z :=
+  ⟨⟨u, Stage1.Main.lc_le_cen z hu⟩, hu, rfl⟩
 
 omit [Finite G] in
 theorem not_mem_normalizer_of_swaps (hne : L₁ ≠ L₂) {s : G} (hs : s ∈ Cen z)
@@ -264,7 +242,7 @@ theorem not_mem_normalizer_of_swaps (hne : L₁ ≠ L₂) {s : G} (hs : s ∈ Ce
   intro hn
   obtain ⟨hs', h1, -⟩ := hsw
   have h2 : conjugate L₁ (toBar z ⟨s, hs'⟩) = L₁ :=
-    map_conj_eq_of_mem_normalizer ((normalizer (L₁ : Set (CentralizerBar z))).inv_mem hn)
+    map_conj_eq_self ((normalizer (L₁ : Set (CentralizerBar z))).inv_mem hn)
   exact hne (h2.symm.trans h1)
 
 theorem mem_RC_of_nonswap (hp : Stage1PSp4 G z S q L₁ L₂) {u : G} (huS : u ∈ S)
@@ -292,7 +270,7 @@ theorem mem_RC_of_nonswap (hp : Stage1PSp4 G z S q L₁ L₂) {u : G} (huS : u �
   have hprodR : u⁻¹ * s ∈ RC S z := hprod
   have hLB := toBar_mem_LBar (z := z) hprodR.2
   have hsn : toBar z ⟨s, hs⟩ ∈ normalizer (L₁ : Set (CentralizerBar z)) := by
-    have e : toBar z ⟨s, hs⟩ = toBar z ⟨u, hu⟩ * toBar z ⟨u⁻¹ * s, LC_le_cen z hprodR.2⟩ := by
+    have e : toBar z ⟨s, hs⟩ = toBar z ⟨u, hu⟩ * toBar z ⟨u⁻¹ * s, Stage1.Main.lc_le_cen z hprodR.2⟩ := by
       rw [← map_mul]
       congr 1
       apply Subtype.ext
@@ -308,14 +286,6 @@ end Psp4
 section PGLCase
 
 variable {G : Type} [Group G] [Finite G] {z : G} {q₁ q₂ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
-
-omit [Finite G] in
-theorem card_of_sl2_model_aux {Y : Type} [Group Y] {L : Subgroup Y} {q : ℕ}
-    (h : HasSL2Model ↥L (fun r => r = q)) : Nat.card ↥L = q * (q ^ 2 - 1) := by
-  obtain ⟨F, hF, hFin, hq, ⟨e⟩⟩ := h
-  have hq' : Nat.card F = q := hq
-  rw [Nat.card_congr (e.trans (specialLinearGroupEquivStatedSL 2 F).symm).toEquiv,
-    CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F, hq']
 
 omit [Finite G] in
 theorem PairShape.symm (hp : PairShape z q₁ q₂ L₁ L₂) : PairShape z q₂ q₁ L₂ L₁ where
@@ -355,7 +325,7 @@ theorem false_of_centralizes_of_index_two (hp : PairShape z q₁ q₂ L₁ L₂)
   by_cases hcR : (c : G) ∈ R
   · have hLB := toBar_mem_LBar (z := z) (hRL hcR)
     rw [← hsup] at hLB
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hLB
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hLB
     refine ⟨a, ha, ?_⟩
     rw [hab, inv_mul_cancel_left]
     exact Subgroup.mem_centralizer_iff.mpr fun x hx => hcomm x hx b hb
@@ -367,9 +337,9 @@ theorem false_of_centralizes_of_index_two (hp : PairShape z q₁ q₂ L₁ L₂)
     have hprodR : (c : G) * u⁻¹ ∈ R := hprod
     have hLB := toBar_mem_LBar (z := z) (hRL hprodR)
     rw [← hsup] at hLB
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hLB
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hLB
     refine ⟨a, ha, ?_⟩
-    have e : toBar z c = toBar z ⟨(c : G) * u⁻¹, LC_le_cen z (hRL hprodR)⟩ * toBar z ⟨u, hMC huM⟩ := by
+    have e : toBar z c = toBar z ⟨(c : G) * u⁻¹, Stage1.Main.lc_le_cen z (hRL hprodR)⟩ * toBar z ⟨u, hMC huM⟩ := by
       rw [← map_mul]
       congr 1
       apply Subtype.ext
@@ -447,7 +417,7 @@ theorem nonswap_nontriv_l4 (hp : Stage1L4 G z S ε q L₁ L₂) (hz2 : orderOf z
     · have hRM : RC S z ≤ S1 S z := by
         intro r hr
         have hLB := toBar_mem_LBar (z := z) hr.2
-        exact mem_S1_of_normalizes hpair hr.1 (LC_le_cen z hr.2)
+        exact mem_S1_of_normalizes hpair hr.1 (Stage1.Main.lc_le_cen z hr.2)
           (normalizes_of_mem_LBar hpair hLB).1 (normalizes_of_mem_LBar hpair hLB).2
       have hMS : S1 S z ≤ S := inf_le_left
       have hsw : ∃ s ∈ S, s ∉ S1 S z := by

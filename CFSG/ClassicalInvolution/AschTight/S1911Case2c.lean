@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911Case2a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -53,7 +55,7 @@ theorem conj_eq_inv_of_conj_eq_mul (hd : Sec19DataT p f K z S W L t V) {r : G}
     exact hI.ne_one (mul_eq_left.mp hrt.symm)
   have hrU : r ∉ K ⊓ W := fun h => hrW h.2
   have hr2 : r * r ∈ K ⊓ W := by
-    have h := inv_mul_mem_of_not_mem_of_card_two_mul hUR (card_inf_eq hd0)
+    have h := OddStandard.Harada75.inv_mul_mem_of_card hUR (card_inf_eq hd0)
       (((S : Subgroup G) ⊓ K).inv_mem hr) hr
       (fun h => hrU (by simpa using (K ⊓ W).inv_mem h)) hrU
     simpa using h
@@ -139,7 +141,7 @@ theorem le_normalizer_W_of_case2 (hd : Sec19DataT p f K z S W L t V)
     have h2 : r * t * r⁻¹ = t := by rw [hcomm r hrW t (mem_W hd)]; group
     rw [h2] at hrt
     exact hI.ne_one (mul_eq_left.mp hrt.symm)
-  have hyr : y⁻¹ * r ∈ W := inv_mul_mem_of_not_mem_of_card_two_mul (le_inf_sup hd)
+  have hyr : y⁻¹ * r ∈ W := OddStandard.Harada75.inv_mul_mem_of_card (le_inf_sup hd)
     (card_inf_sup hd) (hW'P hyW') (Subgroup.mem_sup_left hr) hyW hrW
   have hint : W ⊓ conjSub s W ≤ W ⊓ sec19Y K z := by
     rintro w ⟨hwW, hwW'⟩

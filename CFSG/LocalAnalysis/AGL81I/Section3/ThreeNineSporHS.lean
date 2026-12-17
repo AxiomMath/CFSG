@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveOverHolds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoHSU35
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -13,23 +15,6 @@ namespace CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
 open CFSG.Open
 open CFSG.LocalAnalysis.AGL81TheoremCD.Section12 (oPrimeModPrimeComplement)
-
-theorem statedClassicalModel_catU35 :
-    StatedClassicalModel (TauCeti.CFSGIndex.lie
-      CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.threeFourTwoU35Index).Group .PSU 3 5 1 := by
-  have hL := CFSG.Models.lieModel_twistedA 2
-    CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.threeFourTwoQFive
-    CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.valid_twistedA_two_threeFourTwoQFive
-    (MulEquiv.refl _)
-  simp only [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent,
-    TauCeti.LieTypeIndex.characteristic_twistedA, TauCeti.LieTypeIndex.fieldExponent_twistedA]
-    at hL
-  exact hL.2.resolve_right fun h => absurd h.1 (by norm_num)
-
-theorem statedClassicalModel_psu_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {n p f : ℕ} (h : StatedClassicalModel B .PSU n p f) : StatedClassicalModel A .PSU n p f := by
-  obtain ⟨hadm, F, hF, hFf, hc, ⟨e'⟩⟩ := h
-  exact ⟨hadm, F, hF, hFf, hc, ⟨e.trans e'⟩⟩
 
 theorem statedClassicalModel_oPrime_hsOUA2 :
     StatedClassicalModel (oPrimeModPrimeComplement 7 CFSG.AGLEmbeddingD2.hsOUA2) .PSU 3 5 1 := by
@@ -51,7 +36,7 @@ theorem statedClassicalModel_oPrime_hsOUA2 :
     (d := 7) (by norm_num) (CFSG.AGLEmbeddingD2.hsOUA.subgroupOf CFSG.AGLEmbeddingD2.hsOUA2)
     (by rw [hMc]; norm_num) (by rw [hMidx]; norm_num)
   obtain ⟨e2⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.nonempty_hsOUA_mulEquiv_catU35
-  exact statedClassicalModel_psu_of_mulEquiv ((e1.trans eM).trans e2) statedClassicalModel_catU35
+  exact statedClassicalModel_psu_of_mulEquiv ((e1.trans eM).trans e2) RankThreeTheoremC.TenThirteen.statedClassicalModel_catU35
 
 end CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
@@ -72,7 +57,7 @@ theorem conclusion_of_hs
   have hcK : Nat.card ↥K = 44352000 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.HS.card_HS
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   have hO : Nat.card (Outer ↥K) ≤ 2 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact CFSG.Sporadic.Schreier.HS_outer_card_le_two.1
@@ -96,7 +81,7 @@ theorem conclusion_of_hs
   have hNS := hN S S.isPGroup hES
   have hSc : Nat.card ((S : Subgroup ↥K).map θ.toMonoidHom) = 5 ^ 3 := by
     rw [Subgroup.card_map_of_injective θ.injective, Sylow.card_eq_multiplicity, hcK,
-      SporCent.factorization_eq_of_pow_dvd (e := 3) Nat.prime_five (by norm_num) (by norm_num)
+      factorization_eq_of_dvd (k := 3) Nat.prime_five (by norm_num) (by norm_num)
         (by norm_num)]
   have hR₀c : Nat.card (hsOR0.subgroupOf hs100P) = 5 ^ 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hR0P).toEquiv, hF.card_R0]

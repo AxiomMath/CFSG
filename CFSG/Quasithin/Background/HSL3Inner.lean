@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3One
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -22,7 +23,7 @@ theorem four_le_card_sup_zpowers {W : Type*} [CommGroup W] [Finite (MulAut W)]
   have hF : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ E :=
     sup_le (Subgroup.zpowers_le.mpr hxE) (Subgroup.zpowers_le.mpr hyE)
   have hpg : IsPGroup 2 ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) :=
-    (E3.isPGroup_of_isElemAbelian2 hE).to_le hF
+    (IsElemAbelian2.isPGroup hE).to_le hF
   have hlt : Subgroup.zpowers x < Subgroup.zpowers x ⊔ Subgroup.zpowers y := by
     refine lt_of_le_of_ne le_sup_left fun h => ?_
     have hy : y ∈ Subgroup.zpowers x := h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
@@ -33,7 +34,7 @@ theorem four_le_card_sup_zpowers {W : Type*} [CommGroup W] [Finite (MulAut W)]
     · apply hxy
       rw [← hk, zpow_add, zpow_mul, zpow_two, hxx, one_zpow, one_mul, zpow_one]
   have h2 := Subgroup.card_lt_of_lt hlt
-  rw [card_zpowers_eq_two hxx hx1, card_eq_two_pow_of_isPGroup hpg] at h2
+  rw [card_zpowers_of_sq hxx hx1, card_eq_two_pow_of_isPGroup hpg] at h2
   rw [card_eq_two_pow_of_isPGroup hpg]
   have hk : 2 ≤ rk ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
     by_contra h
@@ -69,9 +70,9 @@ theorem card_sup_ge_of_sub (hK : Nat.card K = 2) {E : Subgroup (MulAut (PairMod 
     have hS : F ≤ MulAction.stabilizer (MulAut (PairMod K)) v := by
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
       · rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-        exact H.mem_fixV_zpowers_iff.mp hv.1
+        exact mem_fixV_zpowers_iff_apply.mp hv.1
       · rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-        exact H.mem_fixV_zpowers_iff.mp hv.2
+        exact mem_fixV_zpowers_iff_apply.mp hv.2
     rw [mem_fixV]
     intro f hf
     have h := hS hf
@@ -144,7 +145,7 @@ theorem H4_SL3One_inner {V : Type*} [CommGroup V] [Finite V] {H : Subgroup (MulA
       by_contra h
       push Not at h
       have hle := Subgroup.card_le_of_le (show E ≤ Subgroup.zpowers x from h)
-      rw [hE4, card_zpowers_eq_two (hsq x hxE) hx1] at hle
+      rw [hE4, card_zpowers_of_sq (hsq x hxE) hx1] at hle
       omega
     have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)
     have hxy : x ≠ y := fun h => hyx (h ▸ Subgroup.mem_zpowers x)

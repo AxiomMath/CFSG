@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux28
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux23
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -39,17 +40,6 @@ theorem E_identity {G : Type*} [Group G] (v a' u : G) :
       (v * u * v⁻¹ * u⁻¹)⁻¹) := by
   simp only [commutatorElement_def]
   group
-
-theorem conj_comm_central {G : Type*} [Group G] {a v X : G} (ha : a * v = v * a) :
-    ⁅a, v * X * v⁻¹⁆ = v * ⁅a, X⁆ * v⁻¹ := by
-  have e : v⁻¹ * a * v = a := by
-    calc v⁻¹ * a * v = v⁻¹ * (a * v) := by group
-      _ = v⁻¹ * (v * a) := by rw [ha]
-      _ = a := by group
-  calc ⁅a, v * X * v⁻¹⁆ = v * ⁅v⁻¹ * a * v, X⁆ * v⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = v * ⁅a, X⁆ * v⁻¹ := by rw [e]
 
 end Group
 
@@ -186,7 +176,7 @@ theorem case2_main (hchk : e8TenTwoCheck () = true) (hK : Nat.card K = 2)
   have hMH : ⁅a₁, v * ⁅a₂, u⁆ * v⁻¹⁆ ∈ H := by
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha₁H hEH) (inv_mem ha₁H)) (inv_mem hEH)
-  have hcomm1 : a₁ * v = v * a₁ := Uθ_comm_Qθ' ha₁U hvQ
+  have hcomm1 : a₁ * v = v * a₁ := E8Two.Uθ_comm_Qθ ha₁U hvQ
   have hM : ⁅a₁, v * ⁅a₂, u⁆ * v⁻¹⁆ = v * ⁅a₁, ⁅a₂, u⁆⁆ * v⁻¹ := conj_comm_central hcomm1
   have hc₁ : a₁ * h' = h' * a₁ := hb.comm a₁ (hb.Uθ_le ha₁U) h' hh'
   have hc₂ : a₂ * h' = h' * a₂ := hb.comm a₂ (hb.Uneg_le ha₂U) h' hh'

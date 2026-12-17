@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch7Lem734Mod
 public import CFSG.Quasithin.Vol2.Ch10SecABasicL0
 public import CFSG.Quasithin.Vol2.Ch10SecAModels
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,10 +64,6 @@ theorem inf_fsuM_eq_of_ti (hC58 : TheoremC58) (h317 : AS317Sylow) (h37 : A37ForS
   exact inf_eq_inf_normalizer_of_center hTI hNM (fsuV_inf_omegaOneCenter_ne_bot hyp.fsu hV hN)
     (center_facts_fsu hC58 h317 h37 h38 h39 h3228 hyp hH).1
 
-omit [Finite G] in
-theorem not_le_normalizer_of_lt (hlt : L < fsuL0 T L) : ¬ T ≤ Subgroup.normalizer (L : Set G) :=
-  fun h => hlt.ne (fsuL0_eq_of_le_normalizer h).symm
-
 theorem conjSubgroupsBy_eq (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hfsu : FSU G T L I)
     (hnot : ¬ T ≤ Subgroup.normalizer (L : Set G)) {t : G} (ht : t ∈ T)
     (htn : t ∉ Subgroup.normalizer (L : Set G)) :
@@ -88,16 +85,6 @@ theorem conjugate_eq_or_of_mem (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hfsu : FSU
   have h := Vol2.Ch10.SecA.conjugate_mem_conjSubgroupsBy hs
   rw [conjSubgroupsBy_eq h37 h38 hfsu hnot ht htn] at h
   exact h
-
-omit [Finite G] in
-theorem conjugate_conjugate_inv_self (X : Subgroup G) (s : G) :
-    CFSG.conjugate (CFSG.conjugate X s) s⁻¹ = X := by
-  rw [Vol2.Ch10.SecA.conjugate_conjugate, mul_inv_cancel, Vol2.Ch10.SecA.conjugate_one]
-
-omit [Finite G] in
-theorem conjugate_injective {X Y : Subgroup G} {s : G}
-    (h : CFSG.conjugate X s = CFSG.conjugate Y s) : X = Y := by
-  rw [← conjugate_conjugate_inv_self X s, h, conjugate_conjugate_inv_self]
 
 theorem mem_normalizer_of_odd_wreath (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hfsu : FSU G T L I)
     (hnot : ¬ T ≤ Subgroup.normalizer (L : Set G)) {t : G} (ht : t ∈ T)
@@ -121,7 +108,7 @@ theorem mem_normalizer_of_odd_wreath (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hfsu
           rw [Vol2.Ch10.SecA.conjugate_conjugate, h2, h1]
         have h4 : CFSG.conjugate L s = L := by
           have := congrArg (fun X => CFSG.conjugate X s⁻¹) h3
-          simpa only [conjugate_conjugate_inv_self] using this
+          simpa only [conjugate_conjugate_inv'] using this
         exact hne (h4.symm.trans h1)
   have hbL : b ∈ Subgroup.normalizer (L : Set G) := by
     obtain ⟨m, hm⟩ := hodd
@@ -138,7 +125,7 @@ theorem mem_normalizer_of_odd_wreath (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hfsu
   · exfalso
     have : CFSG.conjugate (CFSG.conjugate L t) b = CFSG.conjugate L b := by
       rw [Vol2.Ch10.SecA.conjugate_conjugate, h1, hLb]
-    exact hne (conjugate_injective this).symm
+    exact hne (ASVolI.burnsideI25b_conjugate_inj this).symm
   · exact h1
 
 theorem pCoreOf_le_centralizer_fsuV (h3228 : Stmt3_2_2_eight) (hyp : Hyp7_0_2 G T L I) :
@@ -187,7 +174,7 @@ theorem fsuL0_eq_sup' (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hfsu : FSU G T L I)
   refine le_antisymm (conjClosure_le fun s hs l hl => ?_)
     (sup_le (le_fsuL0 T L) (Vol2.Ch10.SecA.conjugate_le_fsuL0 ht))
   have hmem : s * l * s⁻¹ ∈ CFSG.conjugate L s⁻¹ := by
-    rw [Vol2.Ch10.SecA.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   rcases conjugate_eq_or_of_mem h37 h38 hfsu hnot ht htn
       (Vol2.Ch10.SecA.le_fsuM T L (T.inv_mem hs)) with h | h
@@ -195,20 +182,6 @@ theorem fsuL0_eq_sup' (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hfsu : FSU G T L I)
     exact Subgroup.mem_sup_left hmem
   · rw [h] at hmem
     exact Subgroup.mem_sup_right hmem
-
-omit [Finite G] in
-theorem conj_mem_centralizer {V : Subgroup G} {t x : G}
-    (ht : t ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ Subgroup.centralizer (V : Set G)) :
-    t * x * t⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hw : t⁻¹ * v * t ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) v).mp hv
-    simpa using this
-  have hc := Subgroup.mem_centralizer_iff.mp hx _ hw
-  calc v * (t * x * t⁻¹) = t * ((t⁻¹ * v * t) * x) * t⁻¹ := by group
-    _ = t * (x * (t⁻¹ * v * t)) * t⁻¹ := by rw [hc]
-    _ = t * x * t⁻¹ * v := by group
 
 theorem commutator_mem_pCoreOf_fsuL0 (h3228 : Stmt3_2_2_eight) (hyp : Hyp7_0_2 G T L I)
     {t : G} (ht : t ∈ T) (hL0 : fsuL0 T L = L ⊔ CFSG.conjugate L t) {b : G}
@@ -255,7 +228,7 @@ theorem commutator_mem_pCoreOf_fsuL0 (h3228 : Stmt3_2_2_eight) (hyp : Hyp7_0_2 G
         exact hb l' (le_fsuL0 T L hl')) l hl
     rwa [commutatorElement_def] at this
   have hmc : ∀ y : G, y ∈ CFSG.conjugate L t ↔ t * y * t⁻¹ ∈ L := fun y =>
-    Vol2.Ch10.SecA.mem_conjugate_iff
+    ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   set b' := t * b * t⁻¹ with hb'
   have hb'L : b' ∈ Subgroup.normalizer (L : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -287,7 +260,7 @@ theorem commutator_mem_pCoreOf_fsuL0 (h3228 : Stmt3_2_2_eight) (hyp : Hyp7_0_2 G
       rw [commutatorElement_def, hb']
       group
     rw [e]
-    exact conj_mem_centralizer (hTV ht) h1
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTV ht) h1
   have hb'O := commutatorElement_mem_pCoreOf_of_centralizer hyp.fsu.quasisimple hperf hLN
     (hO1.trans hO2) hLC hb'L hb'c
   have hLtS : CFSG.conjugate L t ≤ S := by
@@ -315,7 +288,7 @@ theorem inf_centralizer_le_of_faithful' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
         (∀ m ∈ conjClosure L T, b * m * b⁻¹ * m⁻¹ ∈ pCoreOf 2 (conjClosure L T)) → b = 1) :
     H ⊓ fsuM T L ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤ pCoreOf 2 (H ⊓ fsuM T L) := by
   obtain ⟨hV, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
-  have hnot := not_le_normalizer_of_lt hlt
+  have hnot := Vol2.Ch10Reselect.not_le_normalizer_of_lt hlt
   obtain ⟨t, ht, htn⟩ : ∃ t ∈ T, t ∉ Subgroup.normalizer (L : Set G) := by
     by_contra h
     push Not at h
@@ -344,14 +317,8 @@ theorem inf_centralizer_le_of_faithful' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (N := H ⊓ fsuM T L ⊓ oTwoUpper H) (L0 := fsuL0 T L) inf_le_left hXV hL0N hN2
     (fun x hx ho => ⟨hx, mem_oTwoUpper_of_odd hx.1 ho⟩)
     (Vol2.Ch10.SecD.exists_relIndex_oTwoUpper_eq_two_pow inf_le_left) hB
-  exact QuasithinUnique.le_pCoreOf_of_normalizes inf_le_left
-    (Vol2.Ch10.SecD.le_normalizer_inf_centralizer hXV) hp
-
-omit [Finite G] in
-theorem card_fsuV_wreath [IsMulCommutative ↥(fsuV T I)] (h : Row711L3Wreath T L I) :
-    Nat.card ↥(fsuV T I) = 2 ^ 9 := by
-  obtain ⟨-, π, hπ⟩ := h
-  rw [Vol2.Ch10.SecA.card_eq_of_realizesVia_tensorPair hπ, Nat.card_zmod, Fintype.card_fin]
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left
+    (normalizer_inf_centralizer hXV) hp
 
 theorem fsuV_eq_conjClosure_of_eq (hyp : Hyp7_0_2 G T L I) (hIV : I = fsuV T I)
     (hV : IsElemAbelian 2 (fsuV T I))

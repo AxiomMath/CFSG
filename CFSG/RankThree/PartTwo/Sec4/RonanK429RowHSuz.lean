@@ -34,7 +34,7 @@ theorem good429_suz_A :
       exact orderOf_eq_prime fuseXA_pow fuseXA_ne_one
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hord, pow_one]
-  exact good429_of_isQuasisimple (B := 214) (isQuasisimple_of_open hq) hZ3
+  exact good429_of_isQuasisimple (B := 214) (Quasithin.B1Red.isQuasisimple_of_open hq) hZ3
     (by rw [card_aSub]; norm_num) (by rw [card_aSub]; decide)
 
 theorem good429_suz (x : Equiv.Perm (Fin 1782)) (hx : x ∈ suzM) (hxo : orderOf x = 3) :
@@ -59,7 +59,7 @@ theorem noCfgS429_suz :
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Suz)) := by
     rw [CFSG.Sporadic.SuzOddCore.outer_carrier_suz.1]
     norm_num
-  exact noCfgS429_of_subgroupModel (e.trans suzEquivM) (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_subgroupModel (e.trans suzEquivM) (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e hout) good429_suz
 
 theorem rowSOf429_suz :

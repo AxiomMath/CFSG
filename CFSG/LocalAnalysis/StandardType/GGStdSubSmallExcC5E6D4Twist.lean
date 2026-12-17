@@ -104,7 +104,7 @@ theorem twistHom_conj_gD4 [CharP L 2] (σ : L →+* L) {l : Lˣ} (hl : orderOf l
           ((coxeterSystem .E6).wordProd d4Word • γ)) (σ c) :=
       E6GraphRadical.twistHom_pinnedX_of_two CharTwo.two_eq_zero σ (IsRoot.smul hr _) c
     have e3 : Units.map (entrywiseHom σ) (pinnedX .E6 L γ c) = pinnedX .E6 L γ (σ c) :=
-      E6GraphLevi.units_map_entrywiseHom_pinnedX' σ γ c
+      LocalAnalysis.WeakClosure81.units_map_entrywiseHom_pinnedX_E6 σ γ c
     have e4 : gD4 L * mD4 L * pinnedX .E6 L γ (σ c) * (gD4 L * mD4 L)⁻¹ =
         pinnedX .E6 L ((coxeterSystem .E6).wordProd (d4Word ++ [1, 2]) • γ) (σ c) := by
       rw [gD4_mul_mD4]

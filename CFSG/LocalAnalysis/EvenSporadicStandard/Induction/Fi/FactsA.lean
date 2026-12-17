@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.FactsPinned
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.FactsRow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.EngRowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.NoUp
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,7 +35,7 @@ theorem isU62_card {X : Type} [Group X] (h : IsU62 X) : Nat.card X = 9196830720 
 
 theorem isU62_lieModel {X : Type} [Group X] (h : IsU62 X) : LieModel X .PSU 6 2 1 := by
   obtain ⟨e⟩ := h
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm fi22D_classical
+  exact LieModel.of_mulEquiv e.symm fi22D_classical
 
 theorem ka_cq_u62 {X : Type} [Group X] (h : IsOddCentralExt Fi22D X) : IsU62 (X ⧸ center X) :=
   oddCentralExt_cqEquiv h
@@ -76,9 +77,9 @@ theorem reachRow_fi22A (pf : FiPinned) (hyp12 : Hyp12Fi) (atl : FiAtlas) :
   K_not_sporadic := fun X _ hX s hs hXs => by
     have hs' : s = .Fi22 ∨ s = .Fi23 ∨ s = .Fi24Prime := by simpa using hs
     rcases hs' with rfl | rfl | rfl
-    · exact not_isSporadic_of_card_ne (ka_card_cq hX) pinCard22 (by norm_num) hXs
+    · exact not_isSporadic_of_card_ne (ka_card_cq hX) fi22_card (by norm_num) hXs
     · exact not_isSporadic_of_card_ne (ka_card_cq hX) pinCard23 (by norm_num) hXs
-    · exact not_isSporadic_of_card_ne (ka_card_cq hX) pinCard24 (by norm_num) hXs
+    · exact not_isSporadic_of_card_ne (ka_card_cq hX) fi24_card (by norm_num) hXs
   K_odd_lo := fun X _ _ _ s hs => absurd hs List.not_mem_nil
   lo := Or.inl fun s hs => absurd hs List.not_mem_nil
   K_iso := fun X Y _ _ hX hY hOX hOY => oddCentralExt_kIso hX hY hOX hOY
@@ -86,7 +87,7 @@ theorem reachRow_fi22A (pf : FiPinned) (hyp12 : Hyp12Fi) (atl : FiAtlas) :
   not_exc := fun X _ hR => by
     rcases hR with h | h | h | h
     exacts [pinNotExc22 X h, pinNotExc23 X h, pinNotExc24 X h,
-      fiNotExc_of_card (c := 2639) (isU62_card h) (by norm_num) (by norm_num) (by norm_num)]
+      notExc_of_card_group (c := 2639) (isU62_card h) (by norm_num) (by norm_num) (by norm_num)]
   sp_not_exc := fun s hs => by
     have hs' : s = .Fi22 ∨ s = .Fi23 ∨ s = .Fi24Prime := by simpa using hs
     rcases hs' with rfl | rfl | rfl
@@ -94,7 +95,7 @@ theorem reachRow_fi22A (pf : FiPinned) (hyp12 : Hyp12Fi) (atl : FiAtlas) :
   rank := fun X _ _ hq hR hodd => by
     rcases hR with h | h | h | h
     · have hev22 : Even (Nat.card (X ⧸ center X)) := by
-        rw [card_of_isSporadic pinCard22 h]
+        rw [card_of_isSporadic fi22_card h]
         exact ⟨32280875827200, by norm_num⟩
       exact three_le_pRank_of_fixesElem (by norm_num) (atl.fi22Covers X hq.1 h) hev22
     · exfalso
@@ -141,7 +142,7 @@ theorem reachRow_fi22A (pf : FiPinned) (hyp12 : Hyp12Fi) (atl : FiAtlas) :
 theorem fiKnown_fi22A : Eng.FiKnown [.Fi22] IsU62 FiKnownA :=
   ⟨fun _ _ h => h, fun X _ _ hU s hs => by
     rcases List.mem_singleton.1 hs with rfl
-    rw [isU62_card hU, pinCard22]
+    rw [isU62_card hU, fi22_card]
     norm_num⟩
 
 theorem fiRowFacts_fi22 (pf : FiPinned) (hyp12 : Hyp12Fi) (lo : LieModelOrders)

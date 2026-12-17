@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKM5Comm
 public import CFSG.LocalAnalysis.StandardType.GGSporKM5Sylow
 import CFSG.LocalAnalysis.StandardType.GGSporKCommDataF
 import CFSG.LocalAnalysis.StandardType.GGSporKCommDataSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -83,7 +84,7 @@ private theorem fiveB_low_normalizes (hD : CommData 5 qFiveB xFiveB mFiveB)
     exact hmem
   have hx : (fiveGenG i)⁻¹ ∈
       Subgroup.normalizer (Subgroup.closure (Set.range qFiveB) : Set Gmat) :=
-    mem_normalizer_of_conj fun g hg => CommData.conj_mem (b := (fiveGenG i)⁻¹) hb hg
+    mem_normalizer_of_forall_conj_mem fun g hg => CommData.conj_mem (b := (fiveGenG i)⁻¹) hb hg
   simpa using Subgroup.inv_mem _ hx
 
 private theorem fiveB_closure_le_normalizer

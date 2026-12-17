@@ -103,8 +103,8 @@ theorem rk_commSub_le_of_le_closure {W : Type} [CommGroup W] [Finite W]
       rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers (g * t * g⁻¹))) =
       rk ↥(commV (Subgroup.zpowers t)) := by
     intro g
-    rw [hconj g, Asc81c.commSub_map_conj, commV_eq_commSub]
-    exact RonanH163.rk_map g _
+    rw [hconj g, s15_Infra_commSub_top_map_conj, commV_eq_commSub]
+    exact ASVolI.H16.rk_map_mulEquiv g _
   have hcl : Subgroup.closure
       ({t, g₁ * t * g₁⁻¹, g₂ * t * g₂⁻¹, g₃ * t * g₃⁻¹} : Set (MulAut W)) =
       Subgroup.zpowers t ⊔ (Subgroup.zpowers (g₁ * t * g₁⁻¹) ⊔
@@ -112,14 +112,14 @@ theorem rk_commSub_le_of_le_closure {W : Type} [CommGroup W] [Finite W]
     simp only [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure]
   have h1 := rk_mono (commSub_mono (le_refl (⊤ : Subgroup W)) hX)
   rw [hcl, Asc81c.Pf.commSub_sup, Asc81c.Pf.commSub_sup, Asc81c.Pf.commSub_sup] at h1
-  have e1 := SmithB57.rk_sup_le (commSub (⊤ : Subgroup W) (Subgroup.zpowers t))
+  have e1 := WeakClosure81.w107t_rk_sup_le (commSub (⊤ : Subgroup W) (Subgroup.zpowers t))
     (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₁ * t * g₁⁻¹)) ⊔
       (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₂ * t * g₂⁻¹)) ⊔
         commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₃ * t * g₃⁻¹))))
-  have e2 := SmithB57.rk_sup_le (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₁ * t * g₁⁻¹)))
+  have e2 := WeakClosure81.w107t_rk_sup_le (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₁ * t * g₁⁻¹)))
     (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₂ * t * g₂⁻¹)) ⊔
       commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₃ * t * g₃⁻¹)))
-  have e3 := SmithB57.rk_sup_le (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₂ * t * g₂⁻¹)))
+  have e3 := WeakClosure81.w107t_rk_sup_le (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₂ * t * g₂⁻¹)))
     (commSub (⊤ : Subgroup W) (Subgroup.zpowers (g₃ * t * g₃⁻¹)))
   have e0 : rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers t)) =
       rk ↥(commV (Subgroup.zpowers t)) := by rw [commV_eq_commSub]

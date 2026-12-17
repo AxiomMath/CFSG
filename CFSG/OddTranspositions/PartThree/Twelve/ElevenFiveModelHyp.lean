@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveChart
 import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveForm
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.GrpOdd
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem isPGroup_two_center_fiveReflectionGroup {k : ℕ} (hk : 4 ≤ k) (ε π 
 theorem orderOf_mk_fiveProjective_of_odd {k : ℕ} (hk : 4 ≤ k) {ε π : Bool}
     {g : fiveReflectionGroup k ε π} (hg : Odd (orderOf g)) :
     orderOf (QuotientGroup.mk g : fiveProjective k ε π) = orderOf g :=
-  CFSG.EvenSporadicStandard.HNRecog.CSide.cSide_orderOf_mk_of_odd
+  cSide_orderOf_mk_of_odd
     (isPGroup_two_center_fiveReflectionGroup hk ε π) hg
 
 theorem fiveForm_sub_smul_left_eq_zero (n : ℕ) (ε : Bool) {a : Fin (n + 1) → ZMod 5}
@@ -37,11 +38,6 @@ theorem fiveForm_sub_smul_left_eq_zero (n : ℕ) (ε : Bool) {a : Fin (n + 1) �
     fiveForm n ε (v - (fiveForm n ε v a * (fiveForm n ε a a)⁻¹) • a) a = 0 := by
   rw [fiveForm_sub_left, fiveForm_smul_left]
   rw [mul_assoc, inv_mul_cancel₀ ha, mul_one, sub_self]
-
-private theorem zmod5_sq_mul (x y : ZMod 5) (h : IsSquare x ↔ IsSquare y) :
-    IsSquare (x * y) := by
-  revert x y
-  decide
 
 private theorem zmod5_sq_eq_neg (x y : ZMod 5) (hx : x ≠ 0) (hy : y ≠ 0)
     (hsx : IsSquare x) (hsy : IsSquare y) (hne : x ≠ y) : x = -y := by
@@ -106,7 +102,7 @@ theorem fiveForm_orthComp_clause (n : ℕ) (ε π : Bool) {a v w : Fin (n + 1) �
     refine ⟨zmod5_proj_ne _ _ _ ha hβ2, ?_⟩
     have hsqb : IsSquare ((fiveForm n ε v a) ^ 2) := ⟨_, by ring⟩
     have hsqp : IsSquare (fiveForm n ε a a * fiveForm n ε v v) :=
-      zmod5_sq_mul _ _ (haπ.trans hvπ.symm)
+      isSquare_mul_of_iff _ _ (haπ.trans hvπ.symm)
     have hβ2eq : (fiveForm n ε v a) ^ 2 = -(fiveForm n ε a a * fiveForm n ε v v) :=
       zmod5_sq_eq_neg _ _ (pow_ne_zero 2 hβ) (mul_ne_zero ha hv) hsqb hsqp hβ2
     rw [zmod5_proj_eq_two _ _ _ ha hβ2eq]

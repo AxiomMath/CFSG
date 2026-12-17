@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.E2Eleven
 public import CFSG.Quasithin.Vol2.E2NineMembers
 public import CFSG.Quasithin.Vol2.Ch3E213MFam
 public import CFSG.Quasithin.Vol2.Ch3E213MShare
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -65,7 +68,7 @@ theorem not_isPGroup_of_isDihL2Sz {X : Type} [Group X] [Finite X]
     have hq : (2 ^ k) ^ 2 = 2 ^ (2 * k) := by rw [← pow_mul, mul_comm]
     refine false_of_odd_dvd_two_pow (d := (2 ^ k) ^ 2 - 1) ?_ ?_ ⟨2 ^ k, by rw [← hn, mul_comm]⟩
     · rw [hq]
-      exact Ch3E213M.odd_two_pow_sub_one (by omega)
+      exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
     · have : 4 ≤ (2 ^ k) ^ 2 := by
         rw [hq]
         calc 4 = 2 ^ 2 := by norm_num
@@ -150,7 +153,7 @@ theorem ASInputs.e2_13_I_of_isDihL2Sz
   have hcharI : CharTwo I := (ASInputs.e2_9C_members h hI).2 hchar
   have hIV : I ≠ V := by
     intro hIV
-    have hV2 : IsPGroup 2 ↥V := B6.isPGroup_of_isElemAbelian h.elem
+    have hV2 : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem h.elem
     rw [← hIV] at hV2
     exact E2.not_isPGroup_of_isDihL2Sz hD (hV2.to_quotient _)
   obtain ⟨-, -, hAel, hcub, hnc, hCA⟩ := Ch3n.exists_cubic_of_pair hp hcharI hIV

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.KSquares
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -89,7 +90,7 @@ theorem sq_conj_cases (h : OneClassData L z t) (D : NData L F) {k k' : G} (hk : 
   have hk'e : k' = k * (u * b) := by
     rw [← hub]
     group
-  rcases mem_zpowers_involution h.z_mul_self hb with hb1 | hbz
+  rcases zpowers_cases h.z_mul_self hb with hb1 | hbz
   · left
     rw [hk'e, hb1, mul_one]
     exact sq_mul_F D hk hu
@@ -145,7 +146,7 @@ theorem involutions_eq (h : OneClassData L z t) (D : NData L F) {x : G} (hx : x 
     have hke : k = x * (u * b) := by
       rw [← hub]
       group
-    rcases mem_zpowers_involution h.z_mul_self hb with hb1 | hbz
+    rcases zpowers_cases h.z_mul_self hb with hb1 | hbz
     · exact ⟨u, hu, by rw [hke, hb1, mul_one]⟩
     · exfalso
       rw [hbz] at hke

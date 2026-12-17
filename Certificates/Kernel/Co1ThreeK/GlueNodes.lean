@@ -7,6 +7,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -89,19 +90,13 @@ theorem lG_getD_a {i : Nat} (hi : i < 6) : lG.getD i 1 = a ⟨i, hi⟩ := by
 
 section Nodes
 
-theorem seedsK : (Nat.beq CS.T.length 39 && allN 9 (fun k => Nat.beq (TS k) (L.M k)) &&
-    lettersK 75 (Co1T.Data.qGenWords.getD 6 []) && lettersK 75 (Co1T.Data.qGenWords.getD 7 []) &&
-    Nat.beq (TS 9) (wordWK L.M L.MI (Co1T.Data.qGenWords.getD 6 [])) &&
-    Nat.beq (TS 10) (wordWK L.M L.MI (Co1T.Data.qGenWords.getD 7 [])) &&
-    Nat.beq (TS 11) oneK && Nat.beq oneK idM && canAllK TS 12) = true := kSeeds
-
 theorem TS_LM {k : Nat} (hk : k < 9) : TS k = L.M k := by
-  have h := seedsK
+  have h := CertificateChecks.KernelCo1ThreeK.kSeeds
   simp only [Bool.and_eq_true] at h
   exact Nat.eq_of_beq_eq_true (MatL.allN_iff.1 h.1.1.1.1.1.1.1.2 k hk)
 
 theorem nodeK_ex : ∀ k < 39, ∃ g : ↥GA, matK (TS k) = ιK g := by
-  have h := seedsK
+  have h := CertificateChecks.KernelCo1ThreeK.kSeeds
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, h6⟩, h7⟩, h9⟩, h10⟩, h11⟩, -⟩, -⟩ := h
   have hseed : ∀ k < 12, ∃ g : ↥GA, matK (TS k) = ιK g := by
@@ -134,19 +129,19 @@ theorem nodeK_ex : ∀ k < 39, ∃ g : ↥GA, matK (TS k) = ιK g := by
           rw [Nat.eq_of_beq_eq_true h11] at hg
           exact hg
       · have hr := runK_sound hP.2 l (by omega)
-        rw [← CFSG.KC.Co1Cl.getL_eq] at hr
+        rw [← CFSG.Sporadic.Co1.Module.Odd.getL73] at hr
         have e := recK_mul hr h0
         have hS : ([9, 10, 11] : List Nat).length = 3 := rfl
         rw [hS] at e
         have e1 : refK [9, 10, 11] 3 12 (Nat.land (Nat.shiftRight (getL 0 CS.W l) 1) 1048575) =
             12 + (Nat.land (Nat.shiftRight (getL 0 CS.W l) 1) 1048575 - 3) := by
           unfold refK
-          rw [nrec_eq, ite_eq_right (by rw [Nat.blt_eq]; omega)]
+          rw [CFSG.nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; omega)]
           rfl
         have e2 : refK [9, 10, 11] 3 12 (Nat.shiftRight (getL 0 CS.W l) 21) =
             9 + Nat.shiftRight (getL 0 CS.W l) 21 := by
           unfold refK
-          rw [nrec_eq, ite_eq_left (by rw [Nat.blt_eq]; omega)]
+          rw [CFSG.nIf_eq, ite_eq_left (by rw [Nat.blt_eq]; omega)]
           generalize Nat.shiftRight (getL 0 CS.W l) 21 = j at hj ⊢
           interval_cases j <;> rfl
         rw [e1, e2] at e
@@ -178,7 +173,7 @@ theorem nodeK_a {i : Nat} (hi : i < 6) : nodeK i = aK i hi := by
 
 theorem nodeK_q {j : Nat} (hj : j < 2) :
     nodeK (9 + j) = wG (Co1T.Data.qGenWords.getD (6 + j) []) := by
-  have h := seedsK
+  have h := CertificateChecks.KernelCo1ThreeK.kSeeds
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, h6⟩, h7⟩, h9⟩, h10⟩, -⟩, -⟩, -⟩ := h
   refine nodeK_eq (by omega) _ ?_

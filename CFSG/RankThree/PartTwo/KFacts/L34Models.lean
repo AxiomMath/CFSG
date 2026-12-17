@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

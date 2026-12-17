@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL319Facts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,25 +15,6 @@ variable {t tau lam rho : G} {Z E W Q R T P : Subgroup G}
   (D : Fz319Data t tau lam rho Z E W Q R T P)
 
 namespace Fz319Data
-
-omit [Finite G] in
-private lemma fzl_conj_comm {a b : G} (hab : a * b = b * a) (x : G) :
-    a * (b * x * b⁻¹) * a⁻¹ = b * (a * x * a⁻¹) * b⁻¹ := by
-  have hab' : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := by
-    have := congrArg Inv.inv hab
-    simpa [mul_inv_rev] using this
-  calc a * (b * x * b⁻¹) * a⁻¹
-      = (a * b) * x * (b⁻¹ * a⁻¹) := by group
-    _ = (b * a) * x * (a⁻¹ * b⁻¹) := by rw [hab, hab']
-    _ = b * (a * x * a⁻¹) * b⁻¹ := by group
-
-omit [Finite G] in
-private lemma fzl_conj_sq {a : G} (ha : a * a = 1) (x : G) :
-    a * (a * x * a⁻¹) * a⁻¹ = x := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  rw [hainv]
-  calc a * (a * x * a) * a = (a * a) * x * (a * a) := by group
-    _ = x := by rw [ha]; group
 
 omit [Finite G] in
 private lemma fzl_conj_inv_sq {a b : G} (hab : a * b * a⁻¹ = b⁻¹) (hb : b ^ 3 = 1) (x : G) :
@@ -91,7 +73,7 @@ theorem validTriple : FzValidTriple D.cT D.cS D.cL := by
         intro x
         apply fzl_eq_of_coe (D := D)
         rw [D.cT_coe, D.cT_coe]
-        exact fzl_conj_sq ht2 (D.φ.symm x : G)
+        exact conj_conj_eq_of_mul_self ht2 (D.φ.symm x : G)
       t_rho := by
         intro x
         rw [← D.cR_apply x, ← D.cR_apply (D.cT x)]
@@ -142,7 +124,7 @@ theorem validTriple : FzValidTriple D.cT D.cS D.cL := by
         intro x
         apply fzl_eq_of_coe (D := D)
         rw [D.cS_coe, D.cS_coe]
-        exact fzl_conj_sq htau2 (D.φ.symm x : G)
+        exact conj_conj_eq_of_mul_self htau2 (D.φ.symm x : G)
       s_rho := by
         intro x
         rw [← D.cR_apply x, ← D.cR_apply (D.cS x)]
@@ -209,7 +191,7 @@ theorem validTriple : FzValidTriple D.cT D.cS D.cL := by
         intro x
         apply fzl_eq_of_coe (D := D)
         rw [D.cL_coe, D.cL_coe]
-        exact fzl_conj_sq hlam2 (D.φ.symm x : G)
+        exact conj_conj_eq_of_mul_self hlam2 (D.φ.symm x : G)
       l_rho := by
         intro x
         rw [← D.cR_apply x, ← D.cR_apply (fzRho0 (D.cL x)), ← D.cR_apply (D.cL x)]

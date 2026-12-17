@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ExTransport
 public import CFSG.RankThree.Chevalley.SteinbergCFExceptionalModelCover
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Classes
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -91,7 +93,7 @@ theorem lie23To89At_trialityD4 : Lie23To89At .trialityD4 := by
   have hσ3' : σE.toRingHom ^ 3 = 1 := toRingHom_pow_three_d4 σE hσ3
   have hz : d4z K ∈ d4C K σE := (d4x_long_mem σE (map_one σE)).2.2
   have ht : d4t K σE ∈ d4C K σE := (d4x_short_mem σE hσ3' 1).2.2
-  have h89 : 89 ∣ 2 ^ f - 1 := (eightynine_dvd_two_pow_sub_one_iff f).2 h11
+  have h89 : 89 ∣ 2 ^ f - 1 := (ClArith.eightynine_dvd_two_pow_sub_one_iff f).2 h11
   obtain ⟨ε, hε⟩ := exists_unit_orderOf_eightynine (K := K) (by
     rw [hcard1]
     have := Nat.sub_dvd_pow_sub_pow (2 ^ f) 1 3

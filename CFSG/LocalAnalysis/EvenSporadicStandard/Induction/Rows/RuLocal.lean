@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Setting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSQuasi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.HypOne
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -57,44 +61,13 @@ theorem eq_commutator_of_perfect_of_index_le_four {X : Type} [Group X] [Finite X
     E = _root_.commutator X := by
   apply le_antisymm (le_commutator_of_isPerfect hp)
   have hc : IsMulCommutative (X ⧸ E) :=
-    isMulCommutative_of_card_le_four (by rw [← Subgroup.index_eq_card]; exact hi)
+    commutative_of_card_le_four (by rw [← Subgroup.index_eq_card]; exact hi)
   rw [_root_.commutator_def, Subgroup.commutator_le]
   intro a _ b _
   have hmk : (QuotientGroup.mk' E) ⁅a, b⁆ = 1 := by
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.2 (hc.is_comm.comm _ _)
   exact (QuotientGroup.eq_one_iff _).1 hmk
-
-theorem card_centralizer_subgroupOf {G : Type} [Group G] {L K : Subgroup G} (hKL : K ≤ L) :
-    Nat.card ↥(centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)) =
-      Nat.card ↥(L ⊓ centralizer (K : Set G)) := by
-  have h : (centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)).map L.subtype =
-      L ⊓ centralizer (K : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.coe_subtype, mem_centralizer_iff,
-      SetLike.mem_coe]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨y.2, fun k hk => ?_⟩
-      have := hy ⟨k, hKL hk⟩ (by simpa [mem_subgroupOf] using hk)
-      exact congrArg Subtype.val this
-    · rintro ⟨hxL, hx⟩
-      refine ⟨⟨x, hxL⟩, fun k hk => ?_, rfl⟩
-      exact Subtype.ext (hx k (mem_subgroupOf.1 hk))
-  rw [← h, Subgroup.card_map_of_injective L.subtype_injective]
-
-theorem not_comm_of_simple_not_prime {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (h : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := hc }
-  exact h (IsSimpleGroup.prime_card (α := X))
-
-theorem factorization_two_29120 : (29120 : ℕ).factorization 2 = 6 := by
-  have h : (29120 : ℕ) = 2 ^ 6 * 455 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_two_four : (4 : ℕ).factorization 2 = 2 := by
   have h : (4 : ℕ) = 2 ^ 2 := by norm_num
@@ -105,7 +78,7 @@ theorem ruPair_not_mem (hf : RuLocalFacts) {G : Type} [Group G] [Finite G] {L K 
   intro huK
   have hs := hf.simple G L K u hL hQ
   have hna : ∃ a b : ↥K, a * b ≠ b * a :=
-    not_comm_of_simple_not_prime (by rw [hQ.2.2.2.2]; norm_num)
+    nonab_of_simple_card (by rw [hQ.2.2.2.2]; norm_num)
   have hz : (⟨u, huK⟩ : ↥K) ∈ center ↥K := by
     rw [Subgroup.mem_center_iff]
     intro k
@@ -130,7 +103,7 @@ theorem card_centralizer_of_ruPair (hL : IsSporadic ↥L .Ru) (hQ : RuPair G L K
   have hF := ruFacts_of_isSporadic hL
   have hu' : orderOf (⟨u, huL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hu2
   have h1 := hF.card_centralizer ⟨u, huL⟩ hu'
-  rw [card_centralizer_subtype L ⟨u, huL⟩] at h1
+  rw [card_centralizer_subgroup L ⟨u, huL⟩] at h1
   have hKle : K ≤ L ⊓ centralizer ({u} : Set G) := fun k hk =>
     ⟨hKL hk, mem_centralizer_singleton_iff.2 (hKu k hk)⟩
   have h3 : Nat.card K ∣ Nat.card ↥(L ⊓ centralizer ({u} : Set G)) :=
@@ -154,9 +127,9 @@ theorem ruPair_eq_commutator (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru)
   have hsE : IsSimpleGroup ↥(K.subgroupOf C) := (MulEquiv.isSimpleGroup_congr e).2 hs
   have hcardE : Nat.card ↥(K.subgroupOf C) = 29120 := (Nat.card_congr e.toEquiv).trans hcard
   have hnaE : ∃ a b : ↥(K.subgroupOf C), a * b ≠ b * a :=
-    not_comm_of_simple_not_prime (by rw [hcardE]; norm_num)
+    nonab_of_simple_card (by rw [hcardE]; norm_num)
   have hperf : _root_.commutator ↥(K.subgroupOf C) = ⊤ :=
-    (isQuasisimple_of_simple hsE hnaE).1
+    (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hsE hnaE).1
   have hC116 : Nat.card ↥C = 116480 := card_centralizer_of_ruPair hL hQ'
   have hidx : (K.subgroupOf C).index ≤ 4 := by
     have h := Subgroup.card_mul_index (K.subgroupOf C)
@@ -178,8 +151,8 @@ theorem ruPair_isQuasisimple (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru)
     (hQ : RuPair G L K u) : CFSG.IsQuasisimple ↥K := by
   have hs := hf.simple G L K u hL hQ
   have hna : ∃ a b : ↥K, a * b ≠ b * a :=
-    not_comm_of_simple_not_prime (by rw [hQ.2.2.2.2]; norm_num)
-  exact (CFSG.Foundations.SteinbergCA.quasisimple_iff ↥K).2.2.1.2 (isQuasisimple_of_simple hs hna)
+    nonab_of_simple_card (by rw [hQ.2.2.2.2]; norm_num)
+  exact (CFSG.Foundations.SteinbergCA.quasisimple_iff ↥K).2.2.1.2 (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hs hna)
 
 theorem ruPair_characteristic (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru)
     (hQ : RuPair G L K u) : (K.subgroupOf (L ⊓ centralizer ({u} : Set G))).Characteristic := by
@@ -198,8 +171,8 @@ theorem ruPair_solStd (hf : RuLocalFacts) (hΛ : IsSporadic ↥(⊤ : Subgroup �
   obtain ⟨-, hu2, -, hKu, hcard⟩ := hQ
   have hs := hf.simple Λ ⊤ K u hΛ hQ'
   have hna : ∃ a b : ↥K, a * b ≠ b * a :=
-    not_comm_of_simple_not_prime (by rw [hcard]; norm_num)
-  have hKq : CFSG.Open.IsQuasisimple ↥K := isQuasisimple_of_simple hs hna
+    nonab_of_simple_card (by rw [hcard]; norm_num)
+  have hKq : CFSG.Open.IsQuasisimple ↥K := HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hs hna
   have huC : u ∈ centralizer (K : Set Λ) := mem_centralizer_iff.2 hKu
   have hc4 : Nat.card ↥(centralizer (K : Set Λ)) = 4 := by
     have h := hf.card_centralizer Λ ⊤ K u hΛ hQ'
@@ -277,7 +250,7 @@ theorem card_autCentralizer_ru_le (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru)
 theorem ruAut_solvable (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru) (hQ : RuPair H L K u) :
     Group.IsSolvable ↥(autCentralizer L K) := by
   have : IsMulCommutative ↥(autCentralizer L K) :=
-    isMulCommutative_of_card_le_four (card_autCentralizer_ru_le hf hL hQ)
+    commutative_of_card_le_four (card_autCentralizer_ru_le hf hL hQ)
   infer_instance
 
 theorem ruAut_elemBound (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru) (hQ : RuPair H L K u) :

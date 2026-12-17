@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.F
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -86,7 +88,7 @@ theorem spectral_coeff_eq {l x c : F} (hl : l ^ 3 = 1) (hx : x ^ 3 = 1) (hc3 : c
       calc x = l ^ 3 * x := by rw [hl, one_mul]
         _ = l * (l ^ 2 * x) := by ring
         _ = l := by rw [h1, mul_one]
-    have hsum := cube_root_sq_add_eq_zeroU ht3 ht1
+    have hsum := kds_quad ht3 ht1
     have hsq : (l ^ 2 * x) ^ 2 = l * (x * x) := by
       calc (l ^ 2 * x) ^ 2 = l ^ 3 * l * (x * x) := by ring
         _ = l * (x * x) := by rw [hl, one_mul]
@@ -104,7 +106,7 @@ theorem exists_isom_commute_det_eq_of_pow_three_eq_one (hF : UnitaryFieldData p 
   obtain ⟨ω, hω⟩ := exists_isPrimitiveRoot_three (three_dvd_card_sub_one_of_unitary hF h3)
   have hω3 : ω ^ 3 = 1 := hω.pow_eq_one
   have hω1 : ω ≠ 1 := hω.ne_one (by norm_num)
-  have h3F : (3 : F) ≠ 0 := three_ne_zero_of_cube_rootU hω3 hω1
+  have h3F : (3 : F) ≠ 0 := twThree_ne_zero hω3 hω1
   have hS3' : S * (S * S) = 1 := by rw [← pow_three]; exact hS3
   have hS3'' : S * S * S = 1 := by rw [mul_assoc]; exact hS3'
   have hS4 : S * S * (S * S) = S := by

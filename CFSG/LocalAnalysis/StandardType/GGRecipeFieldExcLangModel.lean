@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangInner
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_inndiagConj_of_mem_markID {u : MulAut (LargeEvenCenterQuot (adjoi
     · refine ⟨⟨_, adjointGroup_le_inndiagGroup
         (centerQuotEquivOfBot center_adjointGroup_eq_bot x).2⟩, ?_⟩
       rw [inndiagConj_of_mem]
-      exact (mulAut_congr_conj _ x).symm
+      exact (congr_conj_eq _ x).symm
     · refine ⟨⟨_, rootDiagUnit_mem_inndiagGroup a⟩, MulEquiv.ext fun h => ?_⟩
       apply mk_injective
       change LargeEvenCenterMk _ (inndiagConj τ K ⟨_, rootDiagUnit_mem_inndiagGroup a⟩ h) =
@@ -120,7 +121,7 @@ theorem exists_inndiagConj_of_mem_markID {u : MulAut (LargeEvenCenterQuot (adjoi
 theorem autEquiv_symm_conj (g : adjointGroup τ K) :
     (autEquiv τ K).symm (MulAut.conj g) =
       MulAut.conj ((centerQuotEquivOfBot center_adjointGroup_eq_bot).symm g) := by
-  rw [MulEquiv.symm_apply_eq, autEquiv, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+  rw [MulEquiv.symm_apply_eq, autEquiv, congr_conj_eq, MulEquiv.apply_symm_apply]
 
 theorem inndiagConj_mem_markID (w : inndiagGroup τ K) :
     (autEquiv τ K).symm (inndiagConj τ K w) ∈ markIDImage (IsRoot τ) K (adjointGroup τ K) := by

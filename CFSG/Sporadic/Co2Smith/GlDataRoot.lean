@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlData
 public import CFSG.Sporadic.Co2Smith.GlDataRootInputs
+import Certificates.Kernel.Co2Smith.Root
 
 public section
 
@@ -40,19 +41,12 @@ theorem glPosNF_lt4 : ∀ i < 4, ∀ t < 4, ∀ k ∈ (Native.glPosNF[i]!)[t]!, 
 theorem glPosNF_size : ∀ i < 4, (Native.glPosNF[i]!).size = 4 := by
   decide
 
-theorem glPosNF_lt {i : ℕ} (hi : i < 4) (t : ℕ) : ∀ k ∈ (Native.glPosNF[i]!)[t]!, k < 22 := by
-  by_cases ht : t < 4
-  · exact glPosNF_lt4 i hi t ht
-  · rw [getElem!_neg _ t (by rw [glPosNF_size i hi]; exact ht)]
-    intro k hk
-    exact absurd hk List.not_mem_nil
-
 section Rows
 
 
 theorem x24K_val (t : ℕ) : (x24K t).val.val = rowsMatrix 22 (Native.glX24R t) := by
   rw [x24K, val_val_mul, val_val_mul, val_val_mul, val_val_mul, γ3K_val, δ1hK_val,
-    glE_val (glPosNF_lt (by norm_num : 1 < 4) t), Native.glX24R, Native.glGD, Native.glDG,
+    glE_val (CertificateChecks.KernelCo2Smith.nf_ok (by norm_num : 1 < 4) t), Native.glX24R, Native.glGD, Native.glDG,
     rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_mulRows]
 
 theorem xPosK_val (i t : ℕ) :
@@ -61,7 +55,7 @@ theorem xPosK_val (i t : ℕ) :
   split_ifs with h0 h1 h2
   · rw [rowsMatrix_idRows]
     rfl
-  · exact glE_val (glPosNF_lt h1 t)
+  · exact glE_val (CertificateChecks.KernelCo2Smith.nf_ok h1 t)
   · exact x24K_val t
   · rw [val_mul3 w3K_val (x24K_val t) w3K_val]
     rfl

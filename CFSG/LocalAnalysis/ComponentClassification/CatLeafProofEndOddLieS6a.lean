@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieLCore2
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCSpSplit
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieLCore
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem false_of_config_block [Finite K] (hK : ringChar K ≠ 2) {A : StatedSp r
   set Ag : gsp r K := ⟨A, statedSp_le_gsp A.2⟩ with hAg
   set N := fixSub r K Ag W' with hN
   have hZ : Z ≤ center (StatedSp r K) := scalars_subgroupOf_le_center
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have hinj : Function.Injective ((QuotientGroup.mk' Z).comp N.subtype) := by
     rw [injective_iff_map_eq_one]
     intro g hg
@@ -126,7 +127,7 @@ theorem false_of_config_split [Finite K] (hK : ringChar K ≠ 2) (hr : 3 ≤ r) 
     (h : Config (QuotientGroup.mk' ((StatedScalars (Fin r ⊕ Fin r) K).subgroupOf
       (StatedSp r K)) A) L D) : False := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   set Ag : gsp r K := ⟨A, statedSp_le_gsp A.2⟩ with hAg
   have hl0 : (1 : K) ≠ 0 := one_ne_zero
   have hAA1 : ((Ag : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *
@@ -147,7 +148,7 @@ theorem false_of_config_split [Finite K] (hK : ringChar K ≠ 2) (hr : 3 ≤ r) 
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : K, ((linA Ag : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
       Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
@@ -196,7 +197,7 @@ theorem false_of_config_split [Finite K] (hK : ringChar K ≠ 2) (hr : 3 ≤ r) 
       (CatalogueBAlternatingIsometry.isometry_quasisimple _ haltP hndP
         (CatalogueBSymplecticB.two_le_finrank_of_ne_bot hPne _ haltP hndP) hodd hPx) h
   · push Not at hPx
-    have hc := UnitaryHigher.isCompl_ker_sub_one_ker_add_one h2 (UnitaryHigher.invSMulOp_mul_self
+    have hc := isCompl_ker_sq_one h2 (UnitaryHigher.invSMulOp_mul_self
       hl0 hAA')
     have hsum := Submodule.finrank_add_eq_of_isCompl hc
     rw [finrank_standard] at hsum

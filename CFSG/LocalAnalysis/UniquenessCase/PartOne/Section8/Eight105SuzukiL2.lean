@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KFacts
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -72,7 +73,7 @@ theorem kSuzukiL2_holds : KSuzukiL2 := by
       iSup_le fun p z hz => hfixP p.1.1 (Nat.prime_of_mem_primeFactors p.1.2) k' z hz
     exact hle hy
   have hKX : CFSG.IsKGroup (↥I ⧸ Q) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient
+    IsKGroup.quotient
       (CFSG.KCore.KGroupNonab.kGroupAllSimple CFSG.Assembly.inCatalog_isoInvariant
         CFSG.Assembly.inCatalog_containsAbelianSimple hIK) Q
   have h3X : ¬ 3 ∣ Nat.card (↥I ⧸ Q) := fun hd =>

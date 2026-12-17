@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanE114L2Main
 public import CFSG.Quasithin.Vol2.Ch11SecOE8K
 public import CFSG.Quasithin.Vol2.Ch11SecOE8V
 public import CFSG.Quasithin.Vol2.Ch11SecOE9Q
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_15
 
 public section
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC10
 public import CFSG.Quasithin.Vol2.Ch10SecABasicV
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -21,7 +25,7 @@ theorem inf_conjSubgroup_eq_bot_of_mem {T L I B A : Subgroup G} (hyp : Hyp10 G T
     (hnc : ∀ x ∈ fsuVM T L I, x ≠ 1 → x ∉ Subgroup.centralizer (fsuL0 T L : Set G))
     {g : G} (hgM : g ∈ fsuM T L) (hgn : g ∉ Subgroup.normalizer (W : Set G)) :
     W ⊓ conjSubgroup W g = ⊥ := by
-  have hLperf : ⁅L, L⁆ = L := commutator_self_of_local hyp.fsu.faithful.1
+  have hLperf : ⁅L, L⁆ = L := SecA.perfect_L hyp.fsu.faithful.1
   have hMV : fsuM T L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     le_normalizer_conjClosure (fsuV T I) (fsuM T L)
   rw [eq_bot_iff]
@@ -46,10 +50,10 @@ theorem inf_conjSubgroup_eq_bot_of_mem {T L I B A : Subgroup G} (hyp : Hyp10 G T
     exact ⟨s * g, SecA.conjugate_conjugate L s g⟩
   have hle := le_of_le_fsuL0_of_le_centralizer hLperf hsimp hBA hBn hAn hA hKc hOA hxW.1 hBx hxA
     hBgL0 hBgx
-  have heq : CFSG.conjugate B g = B := Subgroup.eq_of_le_of_card_ge hle (card_conjugate B g).ge
+  have heq : CFSG.conjugate B g = B := Subgroup.eq_of_le_of_card_ge hle (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card B g).ge
   apply hgn
   rw [← hW]
-  exact mem_normalizer_inf_centralizer (hMV hgM) (SecA.conjugate_eq_self_iff.mp heq)
+  exact mem_N_CLE (hMV hgM) (SecA.conjugate_eq_self_iff.mp heq)
 
 theorem isTISetIn_of_cvm_eq_bot {T L I : Subgroup G} (hyp : Hyp10 G T L I)
     (h1011 : Stmt10_1_1) (h1013 : Stmt10_1_3) (h1026 : Stmt10_2_6) (h1029 : Stmt10_2_9)
@@ -101,12 +105,12 @@ theorem isTISetIn_of_cvm_eq_bot {T L I : Subgroup G} (hyp : Hyp10 G T L I)
       rw [eq_bot_iff]
       rintro x ⟨hx1, hxg⟩
       have hy1 : t⁻¹ * x * t ∈ ⁅V, Lt⁆ := by
-        rw [← hconj, SecA.mem_conjugate_iff]
+        rw [← hconj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
         rw [this]
         exact hx1
       have hy2 : t⁻¹ * x * t ∈ conjSubgroup ⁅V, Lt⁆ (t⁻¹ * g * t) := by
-        rw [mem_conjSubgroup_iff, ← hconj, SecA.mem_conjugate_iff]
+        rw [mem_conjSubgroup_iff, ← hconj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have : t * (t⁻¹ * g * t * (t⁻¹ * x * t) * (t⁻¹ * g * t)⁻¹) * t⁻¹ = g * x * g⁻¹ := by
           group
         rw [this]

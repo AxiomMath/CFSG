@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,21 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_mul_of_commute {u v a b : G} (hua : Commute u a)
-    (hub : Commute u b) (hva : Commute v a) (hvb : Commute v b) (huv : Commute u v) :
-    ⁅u * a, v * b⁆ = ⁅a, b⁆ := by
-  have h1 : ⁅u * a, v * b⁆ = ⁅u * a, b⁆ := by
-    have hc : Commute v (b * (u * a)⁻¹ * b⁻¹) :=
-      (hvb.mul_right (huv.symm.mul_right hva).inv_right).mul_right hvb.inv_right
-    calc ⁅u * a, v * b⁆ = (u * a) * (v * (b * (u * a)⁻¹ * b⁻¹) * v⁻¹) := by
-          simp only [commutatorElement_def]; group
-      _ = (u * a) * (b * (u * a)⁻¹ * b⁻¹) := by rw [hc.mul_inv_cancel]
-      _ = ⁅u * a, b⁆ := by simp only [commutatorElement_def]; group
-  have hc : Commute u (a * b * a⁻¹) := (hua.mul_right hub).mul_right hua.inv_right
-  calc ⁅u * a, v * b⁆ = ⁅u * a, b⁆ := h1
-    _ = (u * (a * b * a⁻¹) * u⁻¹) * b⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [hc.mul_inv_cancel]; simp only [commutatorElement_def]
 
 theorem commute_commutatorElement_of_commute {y a b : G}
     (h1 : Commute ⁅y, a⁆ a) (h2 : Commute ⁅y, a⁆ b) (h3 : Commute ⁅y, b⁆ a)
@@ -94,31 +81,6 @@ theorem exists_perfect_core {H : Type*} [Group H] [Finite G] (ψ : G →* H) {W 
     · rw [map_commutator, hQψ, hper]
   by_contra hne
   exact hmin _ hmem (lt_of_le_of_ne hle hne)
-
-theorem inv_of_fpf {A : Subgroup G} [Finite A] {t : G} (ht : t * t = 1)
-    (hA : ∀ a ∈ A, t * a * t⁻¹ ∈ A) (hfix : ∀ a ∈ A, t * a * t⁻¹ = a → a = 1) :
-    ∀ a ∈ A, t * a * t⁻¹ = a⁻¹ := by
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hinj : ∀ a b : G, a ∈ A → b ∈ A → a⁻¹ * (t * a * t⁻¹) = b⁻¹ * (t * b * t⁻¹) → a = b := by
-    intro a b ha hb h
-    have hd : b * a⁻¹ ∈ A := A.mul_mem hb (A.inv_mem ha)
-    have h3 : t * b * t⁻¹ = b * (a⁻¹ * (t * a * t⁻¹)) := by rw [h]; group
-    have h2 : t * (b * a⁻¹) * t⁻¹ = b * a⁻¹ := by
-      calc t * (b * a⁻¹) * t⁻¹ = (t * b * t⁻¹) * (t * a * t⁻¹)⁻¹ := by group
-        _ = b * a⁻¹ := by rw [h3]; group
-    exact (mul_inv_eq_one.1 (hfix _ hd h2)).symm
-  let f : A → A := fun a => ⟨(a : G)⁻¹ * (t * a * t⁻¹), A.mul_mem (A.inv_mem a.2) (hA a a.2)⟩
-  have hf : Function.Injective f := fun a b hab =>
-    Subtype.ext (hinj a b a.2 b.2 (congrArg Subtype.val hab))
-  intro a ha
-  obtain ⟨⟨c, hcA⟩, hc⟩ := Finite.injective_iff_surjective.1 hf ⟨a, ha⟩
-  have hc' : c⁻¹ * (t * c * t⁻¹) = a := congrArg Subtype.val hc
-  have h2 : t⁻¹ * t⁻¹ = 1 := by rw [ht']; exact ht
-  subst hc'
-  calc t * (c⁻¹ * (t * c * t⁻¹)) * t⁻¹ = t * c⁻¹ * t * c * (t⁻¹ * t⁻¹) := by group
-    _ = t * c⁻¹ * t * c := by rw [h2, mul_one]
-    _ = (c⁻¹ * (t * c * t⁻¹))⁻¹ := by
-      rw [show (c⁻¹ * (t * c * t⁻¹))⁻¹ = t * c⁻¹ * t⁻¹ * c by group, ht']
 
 theorem comm_of_fpf {A : Subgroup G} [Finite A] {t : G} (ht : t * t = 1)
     (hA : ∀ a ∈ A, t * a * t⁻¹ ∈ A) (hfix : ∀ a ∈ A, t * a * t⁻¹ = a → a = 1) :

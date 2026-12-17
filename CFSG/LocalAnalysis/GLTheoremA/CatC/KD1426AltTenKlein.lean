@@ -31,20 +31,8 @@ theorem card_le_nine_of_2520 {G : Type} [Group G] [Finite G] (hG : Nat.card G = 
   calc 3 ^ m ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hm2
     _ = 9 := by norm_num
 
-theorem isElemAbelian_subgroupOf {G : Type} [Group G] {p : ℕ} {F H : Subgroup G}
-    (hH : CFSG.Open.IsElemAbelian p H) : CFSG.Open.IsElemAbelian p (H.subgroupOf F) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    have h := hH.1.is_comm.comm (⟨(x : G), Subgroup.mem_subgroupOf.1 x.2⟩ : ↥H)
-      ⟨(y : G), Subgroup.mem_subgroupOf.1 y.2⟩
-    simpa using congrArg Subtype.val h
-  · apply Subtype.ext
-    have := hH.2 (x : G) (Subgroup.mem_subgroupOf.1 hx)
-    simpa using this
-
 theorem decomp_P {σ : ↥(alternatingGroup (Fin 10))} (h3 : σ ^ 3 = 1)
-    (hc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).support.card = 3)
+    (hc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     {P : Subgroup ↥(alternatingGroup (Fin 10))} (hP : CFSG.Open.IsElemAbelian 3 P) (hσP : σ ∈ P)
     (x : ↥(alternatingGroup (Fin 10))) (hx : x ∈ P) :
     ∃ i : ℕ, i < 3 ∧ (σ ^ i)⁻¹ * x ∈ P ⊓ altFix (σ : Equiv.Perm (Fin 10)) := by
@@ -66,7 +54,7 @@ theorem decomp_P {σ : ↥(alternatingGroup (Fin 10))} (h3 : σ ^ 3 = 1)
   rw [h2, Perm.mul_apply, h1, Equiv.Perm.inv_eq_iff_eq]
 
 theorem altFix_comm_pow {σ : ↥(alternatingGroup (Fin 10))}
-    (_hc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).support.card = 3)
+    (_hc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     {u : ↥(alternatingGroup (Fin 10))} (hu : u ∈ altFix (σ : Equiv.Perm (Fin 10))) (j : ℕ) :
     σ ^ j * u = u * σ ^ j := by
   have hle : altFix (σ : Equiv.Perm (Fin 10)) ≤
@@ -76,12 +64,12 @@ theorem altFix_comm_pow {σ : ↥(alternatingGroup (Fin 10))}
     intro g hg
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
     rw [Subgroup.coe_zpow]
-    exact Equiv.Perm.support_zpow_le _ _
+    exact Equiv.Perm.supportFinset_zpow_subset _ _
   have hm := Subgroup.mem_centralizer_iff.1 (hle hu) (σ ^ j) (Subgroup.pow_mem _ (Subgroup.mem_zpowers σ) j)
   exact hm
 
 theorem klein_on_P {σ : ↥(alternatingGroup (Fin 10))} (h3 : σ ^ 3 = 1)
-    (hc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).support.card = 3)
+    (hc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     {P : Subgroup ↥(alternatingGroup (Fin 10))} (hP : CFSG.Open.IsElemAbelian 3 P) (hσP : σ ∈ P)
     (hPc : Nat.card P = 27) :
     ∃ TA : Subgroup ↥(alternatingGroup (Fin 10)), Nat.card TA = 4 ∧
@@ -93,13 +81,13 @@ theorem klein_on_P {σ : ↥(alternatingGroup (Fin 10))} (h3 : σ ^ 3 = 1)
   set F : Subgroup ↥(alternatingGroup (Fin 10)) := altFix (σ : Equiv.Perm (Fin 10)) with hF
   set D : Subgroup ↥(alternatingGroup (Fin 10)) := P ⊓ F with hD
   obtain ⟨R⟩ : Nonempty (↥F ≃* ↥(alternatingGroup (Fin 7))) := by
-    have hm : 10 - (σ : Equiv.Perm (Fin 10)).support.card = 7 := by rw [hc]
+    have hm : 10 - (σ : Equiv.Perm (Fin 10)).supportFinset.card = 7 := by rw [hc]
     exact nonempty_altFix_equiv (σ : Equiv.Perm (Fin 10)) hm
   have hFcard : Nat.card ↥F = 2520 := by
     rw [Nat.card_congr R.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     norm_num [Nat.factorial]
-  have hDel : CFSG.Open.IsElemAbelian 3 D := KD1426Common.isElemAbelian_of_le inf_le_left hP
+  have hDel : CFSG.Open.IsElemAbelian 3 D := GLTheoremB.MovingAround.l119_isElemAbelian_of_le inf_le_left hP
   have hDF_map : (D.subgroupOf F).map F.subtype = D := by
     rw [Subgroup.subgroupOf_map_subtype]
     exact inf_eq_left.2 inf_le_right
@@ -128,7 +116,7 @@ theorem klein_on_P {σ : ↥(alternatingGroup (Fin 10))} (h3 : σ ^ 3 = 1)
     omega
   set DA : Subgroup ↥(alternatingGroup (Fin 7)) := (D.subgroupOf F).map R.toMonoidHom with hDA
   have hDAel : CFSG.Open.IsElemAbelian 3 DA :=
-    isElemAbelian_map R.injective (isElemAbelian_subgroupOf hDel)
+    KD264Gen.isElemAbelian_map R.injective (RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hDel)
   have hDAcard : Nat.card DA = 9 := by
     rw [hDA, Subgroup.card_map_of_injective R.injective, hDFcard, hDcard]
   obtain ⟨T7, hT7el, hT7card, hT7norm, hT7cov⟩ := KD1426Klein.klein7 DA hDAel hDAcard
@@ -140,7 +128,7 @@ theorem klein_on_P {σ : ↥(alternatingGroup (Fin 10))} (h3 : σ ^ 3 = 1)
     simp [hψ0]
   refine ⟨T7.map ψ0, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hψ0inj, hT7card]
-  · exact isElemAbelian_map hψ0inj hT7el
+  · exact KD264Gen.isElemAbelian_map hψ0inj hT7el
   · intro t ht
     obtain ⟨s, _, rfl⟩ := Subgroup.mem_map.1 ht
     have := (R.symm s).2

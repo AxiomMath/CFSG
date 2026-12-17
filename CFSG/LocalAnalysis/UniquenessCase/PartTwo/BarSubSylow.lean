@@ -35,6 +35,6 @@ theorem isSylowIn_barSub_T_sup {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 
       Subgroup.map_subgroupOf_eq_of_le hK]
     exact CFSG.ABGLocalTools.isSylowOf_iff.2 (isSylowIn_T_sup hLM)
   exact CFSG.ABGLocalTools.isSylowOf_iff.1
-    (s16c7_isSylowOf_map h1 (actTil V₀ V h.isElemAbelian))
+    (RankThreeUC.S15.kSecLift_isSylowOf_map h1 (actTil V₀ V h.isElemAbelian))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

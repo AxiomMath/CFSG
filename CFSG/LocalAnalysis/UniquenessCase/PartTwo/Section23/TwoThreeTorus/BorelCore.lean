@@ -78,7 +78,7 @@ theorem exists_mem_normalizer_apply_ne (hBI : KNatBorelIrr) (hTa : KTab23a)
     intro x hx u hu
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hu
     have hxH : x ∈ H ⊓ normalizer (S : Set (MulAut U)) :=
-      ⟨uc22p21c_Hinf_le H hx.1, hx.2⟩
+      ⟨uc22s209_hinf_le H hx.1, hx.2⟩
     rw [← hm, map_zpow, hcon x hxH]
     exact Subgroup.zpow_mem_zpowers v m
   have hJcase :=
@@ -101,7 +101,7 @@ theorem exists_mem_normalizer_apply_ne (hBI : KNatBorelIrr) (hTa : KTab23a)
     exact hcardJ
   have h4 : 4 ≤ 2 ^ k := by
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ k := pow_le_pow_right' (by norm_num : 1 ≤ (2 : ℕ)) hk
+      _ ≤ 2 ^ k := pow_le_pow_right (by norm_num : 1 ≤ (2 : ℕ)) hk
   omega
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.TwoConj

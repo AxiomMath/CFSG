@@ -2,6 +2,8 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -256,30 +258,6 @@ section Unipotent
 
 variable {p : ℕ} [Fact p.Prime] [CharP K p]
 
-theorem sq_eq_zero_of_pow_eq_zero {T : Matrix (Fin 2) (Fin 2) K} {n : ℕ} (h : T ^ n = 0) :
-    T * T = 0 := by
-  have hCH : T * T = T.trace • T - T.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Matrix.trace, Matrix.det_fin_two, Fin.sum_univ_two] <;> ring
-  rcases n with _ | m
-  · exfalso
-    simp at h
-  have hdet : T.det = 0 := by
-    have := congrArg Matrix.det h
-    rw [Matrix.det_pow, Matrix.det_zero] at this
-    exact pow_eq_zero_iff (Nat.succ_ne_zero m) |>.1 this
-  rw [hdet, zero_smul, sub_zero] at hCH
-  have hpow : ∀ k : ℕ, T ^ (k + 1) = T.trace ^ k • T := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, ih, Matrix.smul_mul, hCH, smul_smul, ← pow_succ]
-  rw [hpow m] at h
-  rcases smul_eq_zero.1 h with h1 | h1
-  · rw [hCH, pow_eq_zero_iff'.1 h1 |>.1, zero_smul] 
-  · rw [hCH, h1, smul_zero]
-
 theorem exists_nilpotent_of_pow_eq_one {N : SpecialLinearGroup (Fin 2) K}
     (hN1 : (N : PSL2MatrixGroup K) ≠ 1) (hNp : (N : PSL2MatrixGroup K) ^ p = 1) :
     ∃ r : K, r ^ 2 = 1 ∧ (N : Matrix (Fin 2) (Fin 2) K) - r • (1 : Matrix (Fin 2) (Fin 2) K) ≠ 0 ∧
@@ -457,15 +435,6 @@ theorem UniqueEigenline.exists_smul_of_comm {M M' : Matrix (Fin 2) (Fin 2) K} {�
 
 end Eigenline
 
-theorem SL_mulVec_ne_zero (X : SpecialLinearGroup (Fin 2) K) {v : Fin 2 → K} (hv : v ≠ 0) :
-    (X : Matrix (Fin 2) (Fin 2) K) *ᵥ v ≠ 0 := by
-  intro h
-  apply hv
-  have : ((X⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ
-      ((X : Matrix (Fin 2) (Fin 2) K) *ᵥ v) = 0 := by rw [h, Matrix.mulVec_zero]
-  rwa [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec] at this
-
 section Borel
 
 variable {p : ℕ} [Fact p.Prime] [CharP K p]
@@ -545,13 +514,9 @@ theorem exists_common_eigenvector_of_normal_pGroup {H : Subgroup (PSL2MatrixGrou
 
 end Borel
 
-theorem card_SL_two (K : Type*) [Field K] [Finite K] :
-    Nat.card (SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two K
-
 theorem card_psl2_ge (F : Type*) [Field F] [Finite F] :
     Nat.card F * (Nat.card F ^ 2 - 1) ≤ 2 * Nat.card (PSL2MatrixGroup F) := by
-  have h1 := card_SL_two F
+  have h1 := card_SL_two_D4 F
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (SpecialLinearGroup (Fin 2) F))
   have hz : Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) F)) ≤ 2 := by

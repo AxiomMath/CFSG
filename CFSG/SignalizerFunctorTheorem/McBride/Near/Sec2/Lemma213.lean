@@ -32,7 +32,7 @@ theorem lemma213b :
   obtain ⟨hdK₂, hdA⟩ := Subgroup.mem_inf.1 hd
   have hdW : d ∈ W ⊔ k1 G W :=
     H.cenIn_le_sup (Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hdK₂).1, hdA⟩)
-  obtain ⟨w, hw, k, hk, rfl⟩ := (mem_sup_iff_of_commute (fun x hx y hy =>
+  obtain ⟨w, hw, k, hk, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hy).2 x hx : x * y = y * x))).1 hdW
   have hkK₂ : k ∈ k2 G W := by
     have := mul_mem (inv_mem (H.le_k2 hw)) hdK₂

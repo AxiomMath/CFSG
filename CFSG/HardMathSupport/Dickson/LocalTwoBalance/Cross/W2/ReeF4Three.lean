@@ -18,7 +18,7 @@ theorem reeF4InnerThreeBalance_holds : ReeF4InnerThreeBalance := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   have hne : ∃ x ∈ E, x ≠ 1 := by
     by_contra hall

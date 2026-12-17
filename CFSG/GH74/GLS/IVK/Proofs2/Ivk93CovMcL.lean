@@ -30,7 +30,7 @@ theorem ivk93cov_mcl :
     exact hnab
   have hperf : Group.IsPerfect ↥mclCt := Subgroup.isPerfect_iff.2 mclCt_perfect
   have hqs : IsQuasisimple ↥mclCt :=
-    GHInv.isQuasisimple_of_perfect_cover hperf mclRho.rangeRestrict mclRho.rangeRestrict_surjective hs'
+    LocalAnalysis.GLTheoremA.YS04Lift.isQuasisimple_of_perfect_cover hperf mclRho.rangeRestrict mclRho.rangeRestrict_surjective hs'
       (by
         obtain ⟨a, b, hab⟩ := hnab'
         exact ⟨a, b, hab⟩)

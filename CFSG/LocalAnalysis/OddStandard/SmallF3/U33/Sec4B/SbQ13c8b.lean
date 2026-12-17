@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c8a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b2a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13a4b
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -88,12 +89,6 @@ private theorem q13c_om_conj_f (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   · exact Or.inl (q13c_om_conj_f_II h hII)
 
 omit [Finite G] in
-private theorem q13c_mul_tau_comm {a b tau : G}
-    (ha : a * tau = tau * a) (hb : b * tau = tau * b) :
-    (a * b) * tau = tau * (a * b) := by
-  rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
-
-omit [Finite G] in
 private theorem q13c_conj_mul_aux {a f tau : G} (ha : a * tau = tau * a) :
     a * (f * tau) * a⁻¹ = (a * f * a⁻¹) * tau := by
   have hconj : a * tau * a⁻¹ = tau := by rw [ha, mul_assoc, mul_inv_cancel, mul_one]
@@ -121,7 +116,7 @@ private theorem q13c_E_conj_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     { carrier := {n | P n}
       mul_mem' := by
         intro a b ha hb
-        exact ⟨q13c_mul_tau_comm ha.1 hb.1, by
+        exact ⟨mul_comm_mul ha.1 hb.1, by
           have hconj : (a * b) * (t * lam) * (a * b)⁻¹ =
               a * (b * (t * lam) * b⁻¹) * a⁻¹ := by group
           rw [hconj]

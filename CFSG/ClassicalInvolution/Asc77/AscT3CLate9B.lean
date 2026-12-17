@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate9A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -80,7 +83,7 @@ theorem Std20.late_exists_sq_W (d : Std20 p f K K' J S R R' W V z t) (c3 : Concl
     d.hR' d.late_hzK'
   obtain ⟨hK'u, hRu, -, hSu⟩ := d.late_swap_data hu huK
   have hRu' : conjSub u R' = R := by
-    rw [d.late_R'_eq, late_conjSub_inf, hK'u, hSu, ← d.late_R_eq]
+    rw [d.late_R'_eq, late_conjSub_infE, hK'u, hSu, ← d.late_R_eq]
   have hzW := d.late_z_mem_W
   have hconjW : ∀ g ∈ (S : Subgroup G), ∀ w ∈ W, g * w * g⁻¹ ∈ W := fun g hg w hw =>
     (Subgroup.mem_normalizer_iff.mp (d.hWN hg) w).mp hw
@@ -169,9 +172,9 @@ theorem Std20.late_exists_sq_W (d : Std20 p f K K' J S R R' W V z t) (c3 : Concl
   have hs : u * u ∈ R ⊔ R' ⊔ V := by
     rw [← d.late_SX c3]
     exact ⟨Subgroup.mul_mem _ hu hu, hX⟩
-  obtain ⟨m, hm, v, hv, hsmv⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨m, hm, v, hv, hsmv⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
     d.late_V_le_N_RR' hs
-  obtain ⟨ρ, hρ, ρ', hρ', hmρ⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨ρ, hρ, ρ', hρ', hmρ⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
     d.late_R'_le_N_R hm
   have hρS : ρ ∈ (S : Subgroup G) := d.hRS hρ
   have hρ'S : ρ' ∈ (S : Subgroup G) := d.hR'S hρ'

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -117,7 +118,7 @@ theorem conj_V_le_centralizer (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h3 : Lemm
   have hAV : A = V := by
     have h1 : conjSubgroup (conjSubgroup V (g * l)) l⁻¹ = conjSubgroup V l⁻¹ := by rw [hAl]
     rw [conjSubgroup_conjSubgroup, mul_inv_cancel_right] at h1
-    rw [hAdef, h1, conjSubgroup_inv_eq_map, map_conj_of_mem_normalizer
+    rw [hAdef, h1, conjSubgroup_inv_eq_map, map_conj_eq_self
       (by simpa using hlN)]
   apply hnc
   rw [hAV, Subgroup.commutator_eq_bot_iff_le_centralizer]

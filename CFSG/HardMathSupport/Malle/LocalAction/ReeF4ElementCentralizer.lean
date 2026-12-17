@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4ElementCentralizerPlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public noncomputable section
 
@@ -16,51 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [← h a ha b hb] }
-  have hle : A ⊔ B ≤ T := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
-
-theorem card_sup_of_commute_of_inf_eq_bot {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAB : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_eq_of_bijective (fun p => ⟨p.1.1 * p.2.1, Subgroup.mul_mem_sup p.1.2 p.2.2⟩) ⟨?_, ?_⟩
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
-    have h1 : a * b = a' * b' := congrArg Subtype.val hab
-    have h2 : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h1]
-        _ = b' * b⁻¹ := by group
-    have h3 : a'⁻¹ * a ∈ A ⊓ B := ⟨A.mul_mem (A.inv_mem ha') ha, h2 ▸ B.mul_mem hb' (B.inv_mem hb)⟩
-    rw [hAB, Subgroup.mem_bot] at h3
-    have h4 : a = a' := by
-      have := congrArg (fun y => a' * y) h3
-      simpa using this
-    subst h4
-    have h5 : b = b' := mul_left_cancel h1
-    subst h5
-    rfl
-  · rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
 end Generic
 
@@ -186,7 +144,7 @@ theorem exists_centralizer_decomp (hK : Nat.card K = 2 ^ (2 * 2 + 1))
       have hpC : p ∈ A ⊔ S := by
         rw [hsupAS, Subgroup.mem_centralizer_singleton_iff]
         exact (hPcomm x hxP p hp).symm
-      obtain ⟨a, ha, s, hs, rfl⟩ := mem_sup_of_commute hcommAS hpC
+      obtain ⟨a, ha, s, hs, rfl⟩ := mem_sup_of_comm hcommAS hpC
       have hsP : s ∈ (P : Subgroup (ReeTag.F4.reeGamma K 2)) := by
         have : s = a⁻¹ * (a * s) := by group
         rw [this]
@@ -199,7 +157,7 @@ theorem exists_centralizer_decomp (hK : Nat.card K = 2 ^ (2 * 2 + 1))
     rw [eq_bot_iff, ← hinfAS]
     exact inf_le_inf_left _ inf_le_right
   have hcardPS : Nat.card ((P : Subgroup (ReeTag.F4.reeGamma K 2)) ⊓ S : Subgroup _) = 25 := by
-    have h := card_sup_of_commute_of_inf_eq_bot hcommAPS hinfAPS
+    have h := card_sup_of_comm hcommAPS hinfAPS
     rw [← hPsup, hPcard, hcardA] at h
     omega
   exact ⟨A, S, hAP, hcardA, hcycA, hcommAS, hinfAS, hsupAS, hcardS, ⟨eSz⟩, hcardPS, hPsup, hxA⟩

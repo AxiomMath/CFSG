@@ -53,12 +53,6 @@ theorem isCoatom_fixedNormalizer_psl2Three
   by_contra hbtop
   exact not_le_of_gt hb (hF.overgroup b ((fixed_le_fixedNormalizer f).trans hb.le) hbtop)
 
-theorem fixedNormalizer_psl2Three {p : ℕ} (hp : p.Prime)
-    (hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)))
-    (f : MulAut PSL(2, GaloisField 3 p)) (hf : orderOf f = p) :
-    fixedNormalizer f = signalizerFixedSubgroup f :=
-  fixedNormalizer_eq_fixed hp hcop f hf
-
 theorem fixedCore1_psl2Three {p : ℕ} (hp : p.Prime)
     (hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)))
     (f : MulAut PSL(2, GaloisField 3 p)) (hf : orderOf f = p) :

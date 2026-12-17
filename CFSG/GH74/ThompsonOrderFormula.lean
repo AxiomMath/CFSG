@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +22,7 @@ theorem thompson_two_involution_class_order_formula {G : Type*} [Group G] [Finit
     · exact absurd h hnu
   · rintro v hv p hp
     have hvv : orderOf v = 2 := by rcases hv with rfl | rfl <;> assumption
-    exact mem_centralizer_of_mem_thompsonPairs (mul_self_eq_one_of_orderOf_eq_two ht)
-      (mul_self_eq_one_of_orderOf_eq_two hu) (mul_self_eq_one_of_orderOf_eq_two hvv) hp
+    exact mem_centralizer_of_mem_thompsonPairs (mul_self_of_orderOf_eq_two ht)
+      (mul_self_of_orderOf_eq_two hu) (mul_self_of_orderOf_eq_two hvv) hp
 
 end CFSG.GH74

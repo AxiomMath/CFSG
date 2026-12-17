@@ -2,6 +2,8 @@
 module
 
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -100,26 +102,7 @@ theorem card_frattini_quotient_two {q : ℕ} (hq : q.Prime) {P : Type*} [Group P
     Nat.card (P ⧸ frattini P) = q ^ 2 :=
   h.elim (card_frattini_quotient_of_elem hq hP) (card_frattini_quotient_of_onePlusTwo hq hP)
 
-theorem map_frattini_mulEquiv {P Q : Type*} [Group P] [Group Q] (ι : P ≃* Q) :
-    (frattini P).map ι.toMonoidHom = frattini Q := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective ι.surjective
-  · intro y hy
-    have h : frattini Q ≤ (frattini P).comap ι.symm.toMonoidHom :=
-      frattini_le_comap_frattini_of_surjective ι.symm.surjective
-    exact ⟨ι.symm y, h hy, by simp⟩
-
 variable {X : Type} [Group X]
-
-theorem frattiniIn_map_subtype (R : Subgroup X) (P : Subgroup R) :
-    frattiniIn (P.map R.subtype) = (frattiniIn P).map R.subtype := by
-  let e : P ≃* P.map R.subtype := P.equivMapOfInjective R.subtype R.subtype_injective
-  have h1 : frattini ↥(P.map R.subtype) = (frattini ↥P).map e.toMonoidHom :=
-    (map_frattini_mulEquiv e).symm
-  unfold frattiniIn
-  rw [h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 section Action
 
@@ -139,7 +122,7 @@ theorem conj_mem_ker_frattiniActionX_iff (x : X) :
       ActsTriviallyOnFrattiniQuotient (P.map R.subtype) x := by
   rw [mem_ker_frattiniActionX]
   unfold ActsTriviallyOnFrattiniQuotient
-  rw [frattiniIn_map_subtype]
+  rw [A36B.frattiniIn_map_subtype]
   constructor
   · intro h d hd
     obtain ⟨d₀, hd₀, rfl⟩ := hd

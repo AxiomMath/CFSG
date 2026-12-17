@@ -14,9 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.MulHCa
 
 variable {n w : Nat} {S SI : Nat → Nat}
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def letV (S SI : Nat → Nat) (z : Int) : Nat :=
   nIf(Nat.beq (Nat.land (CFSG.KS.Mathieu.icode z) (nat_lit 1)) (nat_lit 0),
     S (Nat.sub (Nat.shiftRight (CFSG.KS.Mathieu.icode z) (nat_lit 1)) (nat_lit 1)),
@@ -24,7 +21,7 @@ theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
 
 theorem wordK_cons' {m idn : Nat} (z : Int) (l : List Int) :
     wordK n w m idn S SI (z :: l) = pcomp n w m (letV S SI z) (wordK n w m idn S SI l) := by
-  rw [CFSG.KC.PermTool.wordK_cons, strictN_eq', strictN_eq']
+  rw [CFSG.KC.PermTool.wordK_cons, CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem canonK_letV (hS : ∀ j, canonK n w (mask w) (n * w) (S j) = true)

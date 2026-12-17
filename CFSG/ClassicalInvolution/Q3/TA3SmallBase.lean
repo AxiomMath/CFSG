@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallDescent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -83,10 +85,10 @@ theorem smallSimple_of_leaves (hGH : GH74SectionalModels) (hL : SmallLeaves) (Y 
   · exact hL.u3 Y hA hnab hP h R S t hd hc hE2
   · exact hL.m11 Y hA hnab hP h R S t hd hc hE2
   · exfalso
-    have := genFittingFStar_normal Y
+    have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
     obtain ⟨r, hr, ⟨eS⟩⟩ := hd.quat
     exact (Nobq.smallNoDatum_of_dvd Nobq.card_outer_Ly_dvd_two).noDatum _ hex Y
-      (genFittingFStar Y) ⟨MulEquiv.refl _⟩ (Nobq.centralizer_genFittingFStar_eq_bot hnab) R S r
+      (genFittingFStar Y) ⟨MulEquiv.refl _⟩ (centralizer_genFittingFStar_eq_bot hnab) R S r
       hr ⟨eS⟩ t hd.mem hd.order hd.cent hd.normal
 
 theorem tightSmallBase_of_leaves (hGH : GH74SectionalModels) (hL : SmallLeaves) :

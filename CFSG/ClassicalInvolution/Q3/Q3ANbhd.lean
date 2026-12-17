@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ARank
 public import CFSG.ClassicalInvolution.Balance.GoodDataBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,7 +95,7 @@ theorem lieSystemMod3_nbrSpan3 {z : G} (hΩ : InClass3 Ω) (hBelow : CIT3Below (
     (hz : IsClassicalMember3 K z) (hne : (nbrs3 Ω K).Nonempty) :
     LieSystemMod3 {L' : Subgroup ↥(nbrSpan3 Ω K) |
       ∃ L ∈ nbrs3 Ω K, L' = L.subgroupOf (nbrSpan3 Ω K)} :=
-  hBelow _ (card_lt_of_ne_top (nbrSpan3_ne_top hz)) _ (inClass3_nbrSpan3 hΩ hne)
+  hBelow _ (natCard_lt_natCard_of_ne_top (nbrSpan3_ne_top hz)) _ (inClass3_nbrSpan3 hΩ hne)
 
 end Class
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoBasic
 public import CFSG.RankThree.PartOne.KE.SuzukiFinal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +35,7 @@ theorem isQuasisimple_suzukiGroup {b : ℕ} {k : Type} [Field k]
     [Finite k] (hb : 1 ≤ b) (hk : Nat.card k = 2 ^ (2 * b + 1)) :
     IsQuasisimple (suzukiGroup b k) := by
   obtain ⟨-, hnt, hs⟩ := suzuki_simple hb hk
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot hb hk
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot hb hk
   refine (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ?_).1
   by_contra hcon
   push Not at hcon
@@ -71,7 +73,7 @@ theorem isCyclic_of_isPGroup_suzukiGroup_zero {k : Type} [Field k]
         _ = u * p := by group
     rw [hcent] at hcu
     have h5 : orderOf (u : suzukiGroup 0 k) ∣ 5 := hP5 ▸ Subgroup.orderOf_dvd_natCard P hcu
-    exact Subtype.ext (eq_one_of_isPGroup_two_of_odd hU u.2 (Odd.of_dvd_nat (by decide) h5))
+    exact Subtype.ext (eq_one_of_odd_of_mem hU u.2 (Odd.of_dvd_nat (by decide) h5))
   exact isCyclic_of_surjective (MonoidHom.ofInjective hφ).symm.toMonoidHom
     (MonoidHom.ofInjective hφ).symm.surjective
 
@@ -108,7 +110,7 @@ theorem suzukiGroup_not_pullDatum {a : ℕ} {K : Type} [Field K]
       refine hD'.false_of_quasisimple_fixed C hC ((isQuasisimple_suzukiGroup hb1 hk).of_mulEquiv eC)
         ?_
       rw [Nat.card_congr (Subgroup.centerCongr eC).toEquiv,
-        CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot hb1 hk, Subgroup.card_bot]
+        Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot hb1 hk, Subgroup.card_bot]
       exact odd_one
 
 end Suzuki
@@ -122,7 +124,7 @@ theorem kChevTwo_suzuki (n : ℕ) (_hn : Odd n) :
   have hZ : Subgroup.center X = ⊥ := by
     refine Subgroup.eq_bot_of_card_eq _ ?_
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv,
-      CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK, Subgroup.card_bot]
+      Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK, Subgroup.card_bot]
   exact not_innThetaNoncyclic_of_mulEquiv e hZ
     (fun β' hβ' => suzukiGroup_not_pullDatum ha hK β' hβ') β hβ
 

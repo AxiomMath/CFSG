@@ -13,6 +13,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -308,10 +314,6 @@ theorem exists_conj_eq_mul {A : Subgroup X} (hcard : Nat.card A = 1080)
       _ = c⁻¹ * (x⁻¹ * (x * r * x⁻¹) * x) := by rw [hxr]
       _ = c⁻¹ * r := by group
 
-omit [Finite X] in
-theorem conj_eq_self_of_comm {y t : X} (h : y * t = t * y) : y * t * y⁻¹ = t := by
-  rw [h]; group
-
 theorem false_of_two_blocks {A₀ A₁ U : Subgroup X} {zb r₀ r₁ ζ ζ₁ : X}
     (hcard₀ : Nat.card A₀ = 1080) (hcard₁ : Nat.card A₁ = 1080)
     (hb₀ : ∀ l ∈ A₀, (∃ k : ℕ, l ^ 3 ^ k = 1) → l ^ 3 = 1)
@@ -371,7 +373,7 @@ theorem false_of_two_blocks {A₀ A₁ U : Subgroup X} {zb r₀ r₁ ζ ζ₁ : 
       rcases eq_or_eq_inv_of_mem_zpowers hζ₁3 hyz (Subgroup.mem_zpowers ζ₁) hy1 hζ₁1 with h | h
       · exact hζ₁A₀ (h ▸ hyA₀)
       · exact hζ₁A₀ (h ▸ A₀.inv_mem hyA₀)
-    have hc := card_sup_of_le_centralizer
+    have hc := card_sup_of_commute
       ((hQ₁A.trans h01).trans (Subgroup.centralizer_le hQ₀A)) hinf
     have he := d1_isElemAbelian_sup_of_le_centralizer hQ₀e hQ₁e
       ((hQ₀A.trans h10).trans (Subgroup.centralizer_le hQ₁A))
@@ -407,12 +409,12 @@ theorem false_of_two_blocks {A₀ A₁ U : Subgroup X} {zb r₀ r₁ ζ ζ₁ : 
   have e1 : x₁ * zb * x₁⁻¹ = r₀ * (ζ⁻¹ * r₁) * d := by
     rw [hzb, show x₁ * (r₀ * r₁ * d) * x₁⁻¹ =
       (x₁ * r₀ * x₁⁻¹) * (x₁ * r₁ * x₁⁻¹) * (x₁ * d * x₁⁻¹) by group, hx₁,
-      conj_eq_self_of_comm (hcomm r₀ hr₀ x₁ hx₁A).symm, conj_eq_self_of_comm cd₁]
+      conj_eq_of_comm (hcomm r₀ hr₀ x₁ hx₁A).symm, conj_eq_of_comm cd₁]
   have e2 : x₀ * (r₀ * (ζ⁻¹ * r₁) * d) * x₀⁻¹ = zb := by
     rw [show x₀ * (r₀ * (ζ⁻¹ * r₁) * d) * x₀⁻¹ =
       (x₀ * r₀ * x₀⁻¹) * (x₀ * ζ⁻¹ * x₀⁻¹) * (x₀ * r₁ * x₀⁻¹) * (x₀ * d * x₀⁻¹) by group, hx₀,
-      conj_eq_self_of_comm (hcomm x₀ hx₀A r₁ hr₁), conj_eq_self_of_comm cd₀,
-      conj_eq_self_of_comm (Subgroup.mem_centralizer_iff.mp (Subgroup.inv_mem _ hζC) x₀ hx₀A),
+      conj_eq_of_comm (hcomm x₀ hx₀A r₁ hr₁), conj_eq_of_comm cd₀,
+      conj_eq_of_comm (Subgroup.mem_centralizer_iff.mp (Subgroup.inv_mem _ hζC) x₀ hx₀A),
       hzb]
     have hζr : ζ * r₀ = r₀ * ζ := (Subgroup.mem_centralizer_iff.mp hζC r₀ hr₀).symm
     calc ζ * r₀ * ζ⁻¹ * r₁ * d = (ζ * r₀) * ζ⁻¹ * r₁ * d := rfl
@@ -426,17 +428,17 @@ theorem false_of_two_blocks {A₀ A₁ U : Subgroup X} {zb r₀ r₁ ζ ζ₁ : 
       _ = zb * u := by rw [h]
   have hur₀ : u * r₀ ≠ r₀ * u := by
     intro h
-    have h' : u * r₀ * u⁻¹ = r₀ := conj_eq_self_of_comm h
+    have h' : u * r₀ * u⁻¹ = r₀ := conj_eq_of_comm h
     rw [hu, show x₀ * x₁ * r₀ * (x₀ * x₁)⁻¹ = x₀ * (x₁ * r₀ * x₁⁻¹) * x₀⁻¹ by group,
-      conj_eq_self_of_comm (hcomm r₀ hr₀ x₁ hx₁A).symm, hx₀] at h'
+      conj_eq_of_comm (hcomm r₀ hr₀ x₁ hx₁A).symm, hx₀] at h'
     exact hζ1 (by simpa using h')
   have hur₁ : u * r₁ ≠ r₁ * u := by
     intro h
-    have h' : u * r₁ * u⁻¹ = r₁ := conj_eq_self_of_comm h
+    have h' : u * r₁ * u⁻¹ = r₁ := conj_eq_of_comm h
     rw [hu, show x₀ * x₁ * r₁ * (x₀ * x₁)⁻¹ = x₀ * (x₁ * r₁ * x₁⁻¹) * x₀⁻¹ by group, hx₁,
       show x₀ * (ζ⁻¹ * r₁) * x₀⁻¹ = (x₀ * ζ⁻¹ * x₀⁻¹) * (x₀ * r₁ * x₀⁻¹) by group,
-      conj_eq_self_of_comm (hcomm x₀ hx₀A r₁ hr₁),
-      conj_eq_self_of_comm (Subgroup.mem_centralizer_iff.mp (Subgroup.inv_mem _ hζC) x₀ hx₀A)]
+      conj_eq_of_comm (hcomm x₀ hx₀A r₁ hr₁),
+      conj_eq_of_comm (Subgroup.mem_centralizer_iff.mp (Subgroup.inv_mem _ hζC) x₀ hx₀A)]
       at h'
     exact hζ1 (inv_eq_one.mp (by simpa using h'))
   have hT01 : IsPGroup 3 (T₀ ⊔ T₁ : Subgroup X) := hT₀3.to_sup_of_normal_right' hT₁3
@@ -456,16 +458,6 @@ theorem false_of_two_blocks {A₀ A₁ U : Subgroup X} {zb r₀ r₁ ζ ζ₁ : 
       hr₀ hr₀n hur₀ (hgU _ hr₀T) (hgU _ huT)
   · exact false_of_conj_pair hU hidx (B := A₁) (fun t => by rw [conj_mem_centralizer_iff, h])
       hr₁ hr₁n hur₁ (hgU _ hr₁T) (hgU _ huT)
-
-omit [Finite X] in
-theorem map_conj_map_conj_inv (A : Subgroup X) (μ : X) :
-    (A.map (MulAut.conj μ).toMonoidHom).map (MulAut.conj μ⁻¹).toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id A
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-    MulAut.conj_apply, MonoidHom.id_apply]
-  group
 
 theorem mem_zpowers_of_card_center {A : Subgroup X} (hZ : Nat.card (Subgroup.center A) = 3)
     {ζ : X} (hζA : ζ ∈ A) (hζC : ζ ∈ Subgroup.centralizer (A : Set X)) (hζ1 : ζ ≠ 1)
@@ -502,7 +494,7 @@ theorem conj_block_facts {A A' : Subgroup X} (μ : X)
       μ * ζ * μ⁻¹ ≠ 1 ∧ (μ * ζ * μ⁻¹) ^ 3 = 1 ∧
       ∀ y ∈ A', y ∈ Subgroup.centralizer (A' : Set X) → y ∈ Subgroup.zpowers (μ * ζ * μ⁻¹) := by
   have hback : A'.map (MulAut.conj μ⁻¹).toMonoidHom = A := by
-    rw [hA']; exact map_conj_map_conj_inv A μ
+    rw [hA']; exact conj_conj_inv A μ
   have hinj : ∀ ν : X, Function.Injective (MulAut.conj ν).toMonoidHom :=
     fun ν => (MulAut.conj ν).injective
   have hCiff : ∀ a : X, μ * a * μ⁻¹ ∈ Subgroup.centralizer (A' : Set X) ↔

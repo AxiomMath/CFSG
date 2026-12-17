@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitSLLift
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCoverExclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -9,16 +13,6 @@ namespace CFSG.ComponentClassification.TBLit
 
 open CFSG Subgroup CFSG.Blueprint CFSG.ComponentClassification.UnbalancingLocal
 open scoped commutatorElement Pointwise MatrixGroups
-
-theorem isSubnormal_subgroupOf_of_le {G : Type*} [Group G] {A D C : Subgroup G} (hDC : D ≤ C)
-    (h : (A.subgroupOf C).IsSubnormal) : (A.subgroupOf D).IsSubnormal := by
-  have h1 := h.subgroupOf (K := D.subgroupOf C)
-  have heq : A.subgroupOf D = ((A.subgroupOf C).subgroupOf (D.subgroupOf C)).comap
-      (subgroupOfEquivOfLe hDC).symm.toMonoidHom := by
-    ext x
-    exact Iff.rfl
-  rw [heq]
-  exact h1.comap _
 
 theorem isSubnormal_commutator_comap {Q B : Type} [Group Q] [Group B] (σ : Q →* B)
     {S C : Subgroup B} (hSC : S ≤ C) (h : (S.subgroupOf C).IsSubnormal) :
@@ -31,7 +25,7 @@ theorem isSubnormal_commutator_comap {Q B : Type} [Group Q] [Group B] (σ : Q �
       exact Iff.rfl
     rw [heq]
     exact h.comap σ'
-  have hle : ⁅S.comap σ, S.comap σ⁆ ≤ S.comap σ := commutator_self_le _
+  have hle : ⁅S.comap σ, S.comap σ⁆ ≤ S.comap σ := Subgroup.commutator_le_self _
   have hn : (⁅S.comap σ, S.comap σ⁆.subgroupOf (S.comap σ)).Normal := by
     rw [normal_subgroupOf_iff hle]
     intro x k hx hk
@@ -119,7 +113,7 @@ theorem hull_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultipliersCen
     rw [hσmk] at h2
     exact (hρone k).mp (congrArg Subtype.val h2)
   have hσker2 : IsPGroup 2 σ.ker :=
-    (center_isPGroup_two_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)).to_le
+    (Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)).to_le
       hσker
   have hSperf : ⁅S, S⁆ = S := commutator_self_of_isPComponent hSu hSc
   have : Group.IsPerfect S := Subgroup.isPerfect_iff.mpr hSperf
@@ -167,7 +161,7 @@ theorem hull_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultipliersCen
     have hu2 : u ^ 2 = 1 := by
       have h := pow_orderOf_eq_one u
       rwa [hu] at h
-    rcases eq_one_or_eq_of_mem_zpowers hu2 hmem with h | h
+    rcases mem_zpowers_of_sq hu2 hmem with h | h
     · exact absurd (hTinj γK hγKT h) hγK1
     · exact h
   have hequiv : ∀ (g : G) (q : K ⧸ pPrimeCore 2 K),
@@ -224,7 +218,7 @@ theorem hull_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultipliersCen
   have hsub : (T.subgroupOf (centralizer ({γK} : Set (K ⧸ pPrimeCore 2 K)))).IsSubnormal := by
     have h1 := isSubnormal_commutator_comap σ hSu (isPComponent_data hSu hSc).1
     rw [← hT] at h1
-    exact isSubnormal_subgroupOf_of_le hCC h1
+    exact subgroupOf_isSubnormal_of_le hCC h1
   refine ⟨T, γK, hγKT, hγK2, hTC, isPComponent_of_mulEquiv_sl hTC hsub hp2 h5 eT, ⟨eT⟩,
     hTinv _ htS, fun e he => hTinv e (hES e he), hfixγ, ?_, ?_⟩
   · by_contra hall
@@ -277,7 +271,7 @@ theorem propA_false (hI : TBInputs) (hX : TBSetting X) {b a : X}
   have hHb : hull Y a E ≤ centralizer ({b} : Set X) := (config_almost_simple hC).1
   have hHtop : hull Y a E ≠ ⊤ :=
     (lt_of_le_of_lt hHb (centralizer_lt_top (hX.not_mem_center hb))).ne
-  have hKH := kGroupOver_of_kProper SectionRank.catalog_of_mulEquiv catalog_of_abelian_simple
+  have hKH := kGroupOver_of_kProper SectionRank.catalog_of_mulEquiv QuasithinUnique.catalog_of_commutative
     hX.kProper _ hHtop
   have hcat := hKH _ _ hsimple
   have hsol := @hI.schreier _ _ _ hsimple hnonab hcat
@@ -291,7 +285,7 @@ theorem propA_false (hI : TBInputs) (hX : TBSetting X) {b a : X}
       (fun k => conjQuotAction_coe k) hZ hsol (a₀ := ⟨a, haH⟩) (Subtype.ext ha2) haρ hEodd hu
       hSu hSc hp2 hn eS hSZ hprop
   have hJM : ∀ g : hull Y a E, (g : X) ∈ normalizer (Y : Set X) := fun g =>
-    UnbalancedLayer.mem_normalizer_of_subgroupOf hYH (by
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hYH (by
       rw [normalizer_eq_top_iff.mpr hYn]
       exact mem_top g)
   have hdict : ∀ (g : hull Y a E) (q : Y.subgroupOf (hull Y a E) ⧸

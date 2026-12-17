@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -23,20 +25,6 @@ theorem conj_conj_of_comm {w n : G} (h : w * n = n * w) (v : G) :
     _ = w * (n * v * n⁻¹) * w⁻¹ := by group
 
 omit [Finite G] in
-theorem comm_of_conj_eq {x v : G} (h : x * v * x⁻¹ = v) : x * v = v * x := by
-  calc x * v = (x * v * x⁻¹) * x := by group
-    _ = v * x := by rw [h]
-
-omit [Finite G] in
-theorem conj_eq_of_comm {x v : G} (h : x * v = v * x) : x * v * x⁻¹ = v := by
-  rw [h]
-  group
-
-omit [Finite G] in
-theorem pow_four_eq (w : G) : w ^ 4 = w * w * (w * w) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
-
-omit [Finite G] in
 theorem comm_mul_of_transv {L : Subgroup G} {u v₁ v₂ : G} (hu : u * u = 1)
     (huL : ∀ l ∈ L, l * u = u * l) (hu₁ : u * v₁ = v₁ * u)
     (h₁ : ∀ l ∈ L, l * v₁ * l⁻¹ = v₁ ∨ l * v₁ * l⁻¹ = u * v₁)
@@ -45,7 +33,7 @@ theorem comm_mul_of_transv {L : Subgroup G} {u v₁ v₂ : G} (hu : u * u = 1)
     ∀ l ∈ L, l * (v₁ * v₂) = v₁ * v₂ * l := by
   have key : ∀ l : G, ∀ v : G, (l * v * l⁻¹ = v ∨ l * v * l⁻¹ = u * v) → l * v ≠ v * l →
       l * v * l⁻¹ = u * v := fun l v h hne =>
-    h.resolve_left fun h' => hne (comm_of_conj_eq h')
+    h.resolve_left fun h' => hne (comm_of_conj' h')
   obtain ⟨l₀, hl₀, hl₀₂⟩ := hne
   have hl₀₁ : l₀ * v₁ ≠ v₁ * l₀ := fun h => hl₀₂ (hno l₀ hl₀ h)
   have e₁ := key l₀ v₁ (h₁ l₀ hl₀) hl₀₁
@@ -70,18 +58,18 @@ theorem comm_mul_of_transv {L : Subgroup G} {u v₁ v₂ : G} (hu : u * u = 1)
   · have f₁ := key l v₁ (h₁ l hl) hl₁
     have hm : l₀⁻¹ * l ∈ L := L.mul_mem (L.inv_mem hl₀) hl
     have hm₁ : (l₀⁻¹ * l) * v₁ = v₁ * (l₀⁻¹ * l) := by
-      refine comm_of_conj_eq ?_
+      refine comm_of_conj' ?_
       calc (l₀⁻¹ * l) * v₁ * (l₀⁻¹ * l)⁻¹ = l₀⁻¹ * (l * v₁ * l⁻¹) * l₀ := by group
         _ = l₀⁻¹ * (u * v₁) * l₀ := by rw [f₁]
         _ = (l₀⁻¹ * u * l₀) * (l₀⁻¹ * v₁ * l₀) := by group
         _ = u * (u * v₁) := by rw [hul₀, g₁]
         _ = v₁ := by rw [← mul_assoc, hu, one_mul]
-    have hm₂ := conj_eq_of_comm (hno _ hm hm₁)
+    have hm₂ := conj_of_comm (hno _ hm hm₁)
     have f₂ : l * v₂ * l⁻¹ = u * v₂ := by
       calc l * v₂ * l⁻¹ = l₀ * ((l₀⁻¹ * l) * v₂ * (l₀⁻¹ * l)⁻¹) * l₀⁻¹ := by group
         _ = l₀ * v₂ * l₀⁻¹ := by rw [hm₂]
         _ = u * v₂ := e₂
-    refine comm_of_conj_eq ?_
+    refine comm_of_conj' ?_
     calc l * (v₁ * v₂) * l⁻¹ = (l * v₁ * l⁻¹) * (l * v₂ * l⁻¹) := by group
       _ = (u * v₁) * (u * v₂) := by rw [f₁, f₂]
       _ = u * (v₁ * u) * v₂ := by group
@@ -171,7 +159,7 @@ theorem ThinStd.centX_pow_four {N : Subgroup G} (hN : MaxAdj (nbrAdj Ω) M N) {w
     · rw [h, h]
     · rw [h]
       calc w * (u * v) * w⁻¹ = (w * u * w⁻¹) * (w * v * w⁻¹) := by group
-        _ = u * (u * v) := by rw [conj_eq_of_comm hwu, h]
+        _ = u * (u * v) := by rw [conj_of_comm hwu, h]
         _ = v := by rw [← mul_assoc, hu.sq, one_mul]
   intro L hL l hl
   obtain ⟨uL, huL⟩ := Sec6Gen.exists_uniqueInvolution hS.hyp hL.1.2.1
@@ -231,8 +219,8 @@ theorem ThinStd.centX_pow_four {N : Subgroup G} (hN : MaxAdj (nbrAdj Ω) M N) {w
           = ((w * w) * l * (w * w)⁻¹) * ((w * w) * uL * (w * w)⁻¹) := by group
         _ = l * uL * uL := by rw [h, h2 uL huLV]
         _ = l := by rw [mul_assoc, huL.sq, mul_one]
-  rw [pow_four_eq]
-  exact comm_of_conj_eq hfix
+  rw [pow_four_eq_mul]
+  exact comm_of_conj' hfix
 
 theorem ThinStd.exists_comm_not_comm {L : Subgroup G} (hL : MaxAdj (nbrAdj Ω) M L) {u : G}
     (hu : IsUniqueInvolution L u) {v₁ v₂ : G} (hv₁ : v₁ ∈ vM Ω M) (hv₂ : v₂ ∈ vM Ω M)
@@ -247,7 +235,7 @@ theorem ThinStd.exists_comm_not_comm {L : Subgroup G} (hL : MaxAdj (nbrAdj Ω) M
     push Not at hall
     exact h₂ (hS.eq_of_centralizes hth hind hz hL hu hv₂ hall)
   have huL : ∀ l ∈ L, l * u = u * l := fun l hl =>
-    comm_of_conj_eq (hu.conj_eq (conjSub_eq_self_of_mem hl))
+    comm_of_conj' (hu.conj_eq (conjSub_eq_self_of_mem hl))
   have hc := comm_mul_of_transv hu.sq huL (hcV u huV v₁ hv₁)
     (fun l hl => hS.conj_vM hth hind hz hL hu hv₁ hl)
     (fun l hl => hS.conj_vM hth hind hz hL hu hv₂ hl) hne hno
@@ -318,7 +306,7 @@ theorem ThinStd.centX_inv {N : Subgroup G} (hN : MaxAdj (nbrAdj Ω) M N) (hthN :
       exact hcVN z hzV c hcV
   obtain ⟨l₁, hl₁, hl₁z, hl₁c⟩ := hS.exists_comm_not_comm hthN hindN hw hLb hbu hzV hcV hcn hzc
   have hl₁c' : l₁ * c * l₁⁻¹ = b * c :=
-    (hS.conj_vM hthN hindN hw hLb hbu hcV hl₁).resolve_left fun h => hl₁c (comm_of_conj_eq h)
+    (hS.conj_vM hthN hindN hw hLb hbu hcV hl₁).resolve_left fun h => hl₁c (comm_of_conj' h)
   have hbn : ¬ (b = 1 ∨ b = c) := by
     rintro (h | h)
     · exact hb1 h
@@ -334,7 +322,7 @@ theorem ThinStd.centX_inv {N : Subgroup G} (hN : MaxAdj (nbrAdj Ω) M N) (hthN :
         _ = c * z := hcVN z hzV c hcV
   obtain ⟨l₂, hl₂, hl₂z, hl₂b⟩ := hS.exists_comm_not_comm hthN hindN hw hL hc hzV hbV hbn hzb
   have hl₂b' : l₂ * b * l₂⁻¹ = c * b :=
-    (hS.conj_vM hthN hindN hw hL hc hbV hl₂).resolve_left fun h => hl₂b (comm_of_conj_eq h)
+    (hS.conj_vM hthN hindN hw hL hc hbV hl₂).resolve_left fun h => hl₂b (comm_of_conj' h)
   have hl₂c : l₂ * c * l₂⁻¹ = c := hc.conj_eq (conjSub_eq_self_of_mem hl₂)
   have hl₁b : l₁ * b * l₁⁻¹ = b := hbu.conj_eq (conjSub_eq_self_of_mem hl₁)
   have hhz : (l₂ * l₁) * z = z * (l₂ * l₁) := by
@@ -370,7 +358,7 @@ theorem ThinStd.centX_inv {N : Subgroup G} (hN : MaxAdj (nbrAdj Ω) M N) (hthN :
       _ = c := by rw [← hbcc, ← mul_assoc, hbu.sq, one_mul]
   have e4 : ∀ x y : G, x ^ 4 * y * (x ^ 4)⁻¹ = x * (x * (x * (x * y * x⁻¹) * x⁻¹) * x⁻¹) * x⁻¹ := by
     intro x y
-    rw [pow_four_eq]
+    rw [pow_four_eq_mul]
     group
   have hy : (l₂ * l₁) ^ 4 * b * ((l₂ * l₁) ^ 4)⁻¹ = c * b := by
     rw [e4, hb1', hcb1, hc1, hb1']

@@ -32,13 +32,13 @@ theorem E6QTwo.omegaMinusFive_of_marking
   let : Finite K := hfin
   obtain ⟨-, -, θ, hP, -⟩ := hq
   have hModelQuot : StatedClassicalModel (↥L ⧸ Subgroup.center ↥L) .POmegaMinus 5 2 1 :=
-    statedClassicalModel_of_mulEquiv' θ.symm
+    StatedAPI.statedClassicalModel_of_mulEquiv θ.symm
       (statedClassicalModel_omegaMinus 5 1 hK bf cf hbc ⟨Nat.prime_two, le_rfl, by norm_num⟩)
   have : Group.IsPerfect ↥L := ⟨hperf⟩
   have hZ : Subgroup.center ↥L = ⊥ := HalfRowData.center_eq_bot_of_pomegaMinus_two hModelQuot
   have e : ↥L ⧸ Subgroup.center ↥L ≃* ↥L :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact ⟨hperf, hZ, statedClassicalModel_of_mulEquiv' e hModelQuot⟩
+  exact ⟨hperf, hZ, StatedAPI.statedClassicalModel_of_mulEquiv e hModelQuot⟩
 
 theorem GGSecFiveRestHyp.normal_of_twD5
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}

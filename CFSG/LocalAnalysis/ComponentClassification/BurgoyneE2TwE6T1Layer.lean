@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Layer
 public import CFSG.ClassicalInvolution.Q3.Q3ExcE6Data
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ section Derived
 variable (D : OrthogonalSemilinearFixedRootDatum TwistTag.E6.tag p k)
 
 theorem commutator_fixedGroup_le_e6 : ⁅D.fixedGroup, D.fixedGroup⁆ ≤ D.orbitGroupC := by
-  refine TwE7.commutator_le_of_eq_mul (fun h hh n hn => ?_) D.fixedTorus_le_fixedGroup
+  refine commutator_le_of_eq_mul (fun h hh n hn => ?_) D.fixedTorus_le_fixedGroup
     (fun a ha b hb => ?_) (fun h hh => ?_)
   · have hnorm := D.orbitGroupC_normal
     have h1 := hnorm.conj_mem ⟨n, D.orbitGroupC_le_fixedGroup hn⟩ (Subgroup.mem_subgroupOf.2 hn)
@@ -55,7 +56,7 @@ theorem commutator_torusKernelSpan_le_e6 :
   have hMN : D.torusKernelSpan ≤
       Subgroup.normalizer (D.kernelSpan : Set (ModGL TwistTag.E6.tag k)) :=
     sup_le hTN (Subgroup.le_normalizer)
-  refine TwE7.commutator_le_of_eq_mul (fun h hh n hn => ?_) le_sup_left
+  refine commutator_le_of_eq_mul (fun h hh n hn => ?_) le_sup_left
     (fun a ha b hb => torus_mul_comm_e6 ha hb) (fun h hh => ?_)
   · exact (Subgroup.mem_normalizer_iff.1 (hMN hh) n).1 hn
   · rw [OrthogonalSemilinearFixedRootDatum.torusKernelSpan, ← SetLike.mem_coe,
@@ -129,7 +130,7 @@ theorem exists_twenty_datum (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e)
       (⟨20, 27, 1, e6OmegaWords20⟩ : SignRep .E6).omegaWords := by
     simp [e6OmegaWords20]
   obtain ⟨D, h, -, hDχ, hDe, hDθ, -, hX, u, hu, hconj⟩ := exc3_exists_pinned_datum p hp2 hk he
-    (τ := TwistTag.E6.tag) (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm symmetrizedCartan_perm_E6
+    (τ := TwistTag.E6.tag) (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm
     (h6.theta _ hr [] hl) (Q₀ := wordWeylMatrix TwistTag.E6.tag k [] * diagramMap TwistTag.E6 k)
     (fun γ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 [] hγ)
     (mul_mem (wordWeylMatrix_mem_normalizer []) (diagramMap_mem_normalizer TwistTag.E6))

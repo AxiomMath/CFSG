@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.TwistedE6NormalFormActors
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -11,11 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.ComponentClassification
 open scoped Pointwise
-
-theorem mulAut_mul_conj {G : Type*} [Group G] (β : MulAut G) (x : G) :
-    β * MulAut.conj x = MulAut.conj (β x) * β :=
-  MulEquiv.ext fun y => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem eq_one_or_eq_of_sq_eq_one {p n : ℕ} (hp : p.Prime) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = p ^ n) {σ : RingAut K} (hσ1 : σ ≠ 1) (hσ2 : σ ^ 2 = 1)
@@ -83,7 +79,7 @@ theorem exists_mulEquiv_graphFixedRootGroup_E6
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields TwistTag.E6 hp hf K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   have hperf := (finite_fixed_root_group_perfect TwistTag.E6 hp hf K hcard σ hσ).2.2.1
   have hZ := exceptional_fixed_center_trivial TwistTag.E6 K σ'
   rw [hσσ'] at hZ
@@ -226,7 +222,7 @@ theorem twisted_E6_all_characteristic_exact_automorphism_normal_form
           simp only [mul_assoc]
       _ = MulAut.conj (gF α) * (MulAut.conj (normalActor σ (uF α) (δF α) (gF β)) *
           normalActor σ (uF α) (δF α)) * normalActor σ (uF β) (δF β) := by
-          rw [mulAut_mul_conj]
+          rw [aut_mul_conj]
       _ = MulAut.conj (gF α * normalActor σ (uF α) (δF α) (gF β)) *
           (normalActor σ (uF α) (δF α) * normalActor σ (uF β) (δF β)) := by
           rw [map_mul]

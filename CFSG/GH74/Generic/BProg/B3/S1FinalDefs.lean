@@ -47,10 +47,6 @@ theorem barJ_surjective (hJa : J ≤ centralizer ({a} : Set G)) : Function.Surje
 theorem Pi0_surjective (hJa : J ≤ centralizer ({a} : Set G)) : Function.Surjective (Pi0 hJa) :=
   (QuotientGroup.mk'_surjective _).comp (barJ_surjective hJa)
 
-theorem mem_normalizer_conj {e : G} (he : e ∈ normalizer (J : Set G)) (j : ↥J) :
-    e * (j : G) * e⁻¹ ∈ J :=
-  (mem_normalizer_iff.1 he j).1 j.2
-
 theorem rho_Pi0 (hJa : J ≤ centralizer ({a} : Set G)) (e : ↥(NJ a J)) (j : ↥J) :
     rho hJa e (Pi0 hJa j) = Pi0 hJa ⟨(e : G) * j * (e : G)⁻¹, mem_normalizer_conj e.2.1 j⟩ := rfl
 

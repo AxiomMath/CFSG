@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10T326CFsu
 public import CFSG.Quasithin.H13.StatementsCh7
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -11,18 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch10
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
-
-theorem map_map_symm (σ : G ≃* G) (J : Subgroup G) :
-    (J.map σ.symm.toMonoidHom).map σ.toMonoidHom = J := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_symm,
-    MulEquiv.apply_symm_apply]
-
-theorem map_symm_map (σ : G ≃* G) (J : Subgroup G) :
-    (J.map σ.toMonoidHom).map σ.symm.toMonoidHom = J := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_symm,
-    MulEquiv.symm_apply_apply]
 
 theorem isIrrPlusIn_map {X A Y I : Subgroup G} (σ : G ≃* G) (h : IsIrrPlusIn X A Y I) :
     IsIrrPlusIn (X.map σ.toMonoidHom) (A.map σ.toMonoidHom) (Y.map σ.toMonoidHom)
@@ -35,11 +26,11 @@ theorem isIrrPlusIn_map {X A Y I : Subgroup G} (σ : G ≃* G) (h : IsIrrPlusIn 
   have hIC : (I ⊓ Subgroup.centralizer (X : Set G)).map σ.toMonoidHom =
       I.map σ.toMonoidHom ⊓
         Subgroup.centralizer ((X.map σ.toMonoidHom : Subgroup G) : Set G) := by
-    rw [Subgroup.map_inf _ _ _ hinj, map_centralizer_equiv]
+    rw [Subgroup.map_inf _ _ _ hinj, fz410x_fz410_fusk_map_centralizer]
   have hAC : (A ⊓ Subgroup.centralizer (X : Set G)).map σ.toMonoidHom =
       A.map σ.toMonoidHom ⊓
         Subgroup.centralizer ((X.map σ.toMonoidHom : Subgroup G) : Set G) := by
-    rw [Subgroup.map_inf _ _ _ hinj, map_centralizer_equiv]
+    rw [Subgroup.map_inf _ _ _ hinj, fz410x_fz410_fusk_map_centralizer]
   refine ⟨Subgroup.map_mono hIA,
     fun h0 => hI0 ((Subgroup.map_eq_bot_iff_of_injective I hinj).mp h0),
     (Subgroup.map_mono hXI).trans (hN I).le, ?_, ?_, ?_, ?_⟩
@@ -48,7 +39,7 @@ theorem isIrrPlusIn_map {X A Y I : Subgroup G} (σ : G ≃* G) (h : IsIrrPlusIn 
     exact (Subgroup.map_lt_map_iff_of_injective hinj).mpr hlt
   · intro J hJ1 hJ2 hJ3
     obtain ⟨J₀, rfl⟩ : ∃ J₀ : Subgroup G, J₀.map σ.toMonoidHom = J :=
-      ⟨J.map σ.symm.toMonoidHom, map_map_symm σ J⟩
+      ⟨J.map σ.symm.toMonoidHom, map_map_symm_self σ J⟩
     rw [← hIC] at hJ1 ⊢
     rw [← hN] at hJ3
     have h1 := (Subgroup.map_le_map_iff_of_injective hinj).mp hJ1
@@ -59,7 +50,7 @@ theorem isIrrPlusIn_map {X A Y I : Subgroup G} (σ : G ≃* G) (h : IsIrrPlusIn 
     · exact Or.inr (congrArg (fun K : Subgroup G => K.map σ.toMonoidHom) h)
   · intro J hJ1 hJ2 hJ3 hJ4
     obtain ⟨J₀, rfl⟩ : ∃ J₀ : Subgroup G, J₀.map σ.toMonoidHom = J :=
-      ⟨J.map σ.symm.toMonoidHom, map_map_symm σ J⟩
+      ⟨J.map σ.symm.toMonoidHom, map_map_symm_self σ J⟩
     rw [← hAC] at hJ1 hJ2 hJ4 ⊢
     rw [← hN] at hJ3
     rw [← map_conjClosure, ← Subgroup.map_sup] at hJ2
@@ -68,26 +59,8 @@ theorem isIrrPlusIn_map {X A Y I : Subgroup G} (σ : G ≃* G) (h : IsIrrPlusIn 
     have h2 := (Subgroup.map_le_map_iff_of_injective hinj).mp hJ2
     have h3 := (Subgroup.map_le_map_iff_of_injective hinj).mp hJ3
     have h4 := isXSectionIso_map σ.symm hJ4
-    simp only [map_symm_map] at h4
+    simp only [OddStandard.Solomon75.map_symm_map_mulEquiv] at h4
     exact Subgroup.map_mono (hhom J₀ h1 h2 h3 h4)
-
-theorem le_normalizer_reducedAggregate [Finite G] (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (reducedAggregate X : Set G) := by
-  intro g hg
-  have hn := (primeReducedAggregate_normal_elementaryAbelian (E := ↥X) 2).1
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨y', hy', rfl⟩
-    exact ⟨⟨g, hg⟩ * y' * ⟨g, hg⟩⁻¹, hn.conj_mem _ hy' _, rfl⟩
-  · rintro ⟨z, hz, hzy⟩
-    refine ⟨⟨g, hg⟩⁻¹ * z * ⟨g, hg⟩, ?_, ?_⟩
-    · have h1 := hn.conj_mem _ hz (⟨g, hg⟩⁻¹)
-      rwa [inv_inv] at h1
-    · have h1 : (z : G) = g * y * g⁻¹ := hzy
-      show g⁻¹ * (z : G) * g = y
-      rw [h1]
-      group
 
 theorem fsu_conjugate [Finite G] {T L I : Subgroup G} (hfsu : FSU G T L I) {x : G}
     (hx : x ∈ T) : FSU G T L (CFSG.conjugate I x) := by
@@ -97,7 +70,7 @@ theorem fsu_conjugate [Finite G] {T L I : Subgroup G} (hfsu : FSU G T L I) {x : 
   have hR : (reducedAggregate (L ⊔ T)).map (MulAut.conj x⁻¹).toMonoidHom =
       reducedAggregate (L ⊔ T) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (le_normalizer_reducedAggregate (L ⊔ T) (Subgroup.mem_sup_right hx'))
+      (Lem3228.le_normalizer_reducedAggregate' (L ⊔ T) (Subgroup.mem_sup_right hx'))
   have hT : T.map (MulAut.conj x⁻¹).toMonoidHom = T :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hx')
   have h := isIrrPlusIn_map (MulAut.conj x⁻¹) hfsu.irrPlus
@@ -129,9 +102,5 @@ theorem fsuCVM_conjugate {T L I : Subgroup G} {x : G} (hx : x ∈ T) :
     fsuCVM T L (CFSG.conjugate I x) = fsuCVM T L I := by
   show fsuVM T L (CFSG.conjugate I x) ⊓ Subgroup.centralizer (fsuL0 T L : Set G) = _
   rw [fsuVM_conjugate hx]
-
-theorem card_conjugate (I : Subgroup G) (x : G) :
-    Nat.card ↥(CFSG.conjugate I x) = Nat.card ↥I :=
-  Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective
 
 end CFSG.Quasithin.Vol2.Ch10

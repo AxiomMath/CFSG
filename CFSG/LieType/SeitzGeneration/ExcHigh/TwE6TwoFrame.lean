@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFTwistedE6CommutingSL2
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Chevalley.GraphFixedRankOneImage
 
 public noncomputable section
 
@@ -218,7 +220,7 @@ theorem commute_rootDiagUnit_of_rootChar_eq_one (b : Fin TwistTag.E6.tag.rank �
     {x : ModGL TwistTag.E6.tag K}
     (hx : x ∈ rootSubgroup TwistTag.E6.tag K β ⊔ rootSubgroup TwistTag.E6.tag K (-β)) :
     Commute (rootDiagUnit TwistTag.E6.tag b) x := by
-  rw [← range_rootSL2_of_isRoot hβ] at hx
+  rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hx
   obtain ⟨B, rfl⟩ := hx
   have h := rootDiagUnit_conj_rootSL2 (K := K) b hβ B
   rw [hb] at h
@@ -269,10 +271,6 @@ abbrev sU : Kˣ →* Kˣ := Units.map (σ : K →* K)
       (e6TorParamHom ⟨4, by decide⟩).comp ((sU σ).comp (MonoidHom.snd Kˣ Kˣ)))
 
 @[expose] def torusTuple (u v : Kˣ) : Fin Tag.E6.rank → Kˣ := torusTupleHom σ (u, v)
-
-theorem rootChar_mul_apply {τ : Tag} (a b : Fin τ.rank → Kˣ) (u : Fin τ.rank → ℤ) :
-    rootChar (a * b) u = rootChar a u * rootChar b u := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
 
 theorem torusTuple_eq (u v : Kˣ) :
     torusTuple σ u v = e6TorParam ⟨0, by decide⟩ u * e6TorParam ⟨5, by decide⟩ (sU σ u) *
@@ -379,17 +377,6 @@ theorem torusAB_eq (σ : K →+* K) (u v : Kˣ) :
     torusElt_eq_rootDiagUnit nd2, torusElt_eq_rootDiagUnit nd4]
   rfl
 
-theorem orbitH_two (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
-    (ha : (TwistTag.E6.orbit a).card = 2) (w : (orbitField TwistTag.E6 K σ a)ˣ) :
-    ((orbitH TwistTag.E6 K σ a w : adjointGroup TwistTag.E6.tag K) : ModGL TwistTag.E6.tag K) =
-      torusElt TwistTag.E6.tag K (TwistTag.E6.orbitMin a)
-          (Units.map (orbitField TwistTag.E6 K σ a).subtype.toMonoidHom w) *
-        torusElt TwistTag.E6.tag K (TwistTag.E6.perm (TwistTag.E6.orbitMin a))
-          (Units.map (σ.comp (orbitField TwistTag.E6 K σ a).subtype).toMonoidHom w) := by
-  rw [orbitH_eq_prod, ha]
-  simp [List.range_succ]
-  rfl
-
 theorem orbitH_mem (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
     (w : (orbitField TwistTag.E6 K σ a)ˣ) :
     ((orbitH TwistTag.E6 K σ a w : adjointGroup TwistTag.E6.tag K) : ModGL TwistTag.E6.tag K) ∈
@@ -402,8 +389,8 @@ theorem torusAB_mem (σ : K →+* K) {u v : Kˣ} (hu : u ∈ normOne σ) (hv : v
     rw [orb0_card]; exact sigma_sq_of_normOne σ hu
   have hv2 : (σ ^ (TwistTag.E6.orbit orb1).card) (v : K) = v := by
     rw [orb1_card]; exact sigma_sq_of_normOne σ hv
-  have h0 := orbitH_two σ orb0 orb0_card (orbUnit σ orb0 u hu2)
-  have h1 := orbitH_two σ orb1 orb1_card (orbUnit σ orb1 v hv2)
+  have h0 := SeitzReduction.coe_orbitH_of_card_two σ orb0 orb0_card (orbUnit σ orb0 u hu2)
+  have h1 := SeitzReduction.coe_orbitH_of_card_two σ orb1 orb1_card (orbUnit σ orb1 v hv2)
   rw [orb0_perm, orb0_min] at h0
   rw [orb1_perm, orb1_min] at h1
   have hu0 : Units.map (orbitField TwistTag.E6 K σ orb0).subtype.toMonoidHom

@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SBlkModelDefs
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkAutPerf
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkAutAb
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkAutLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -52,7 +56,7 @@ theorem autFactL2Block1521_of (hmodel : L2ModelFacts) : AutFactL2Block1521 := by
     (Z := blockZ L) hLL hQL hLQ rfl hUc hU2 rfl hZU hirr hv hvQ hv2 hA
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) :=
     Subgroup.normalizer_commutator_ge_right (blockQ L) L
-  have hvU : v ∈ Subgroup.normalizer (blockU L : Set G) := A4.mem_normalizer_commutator hvQ hv
+  have hvU : v ∈ Subgroup.normalizer (blockU L : Set G) := mem_normalizer_commutator' hvQ hv
   have hZmem : ∀ z, z ∈ blockZ L ↔ z ∈ blockU L ∧ ∀ l ∈ L, l * z = z * l := by
     intro z
     show z ∈ blockU L ⊓ Subgroup.centralizer (L : Set G) ↔ _
@@ -61,13 +65,13 @@ theorem autFactL2Block1521_of (hmodel : L2ModelFacts) : AutFactL2Block1521 := by
     intro z hz l hl
     rw [(hZmem z).1 hz |>.2 l hl]; group
   have hLZ : L ≤ Subgroup.normalizer (blockZ L : Set G) :=
-    le_normalizer_of_forall_conj_mem1521 fun l hl z hz => by rw [hZcent z hz l hl]; exact hz
+    CFSG.le_normalizer_of_conj fun l hl z hz => by rw [hZcent z hz l hl]; exact hz
   have hUZ : blockU L ≤ Subgroup.normalizer (blockZ L : Set G) :=
-    le_normalizer_of_forall_conj_mem1521 fun u hu z hz => by
+    CFSG.le_normalizer_of_conj fun u hu z hz => by
       have : u * z * u⁻¹ = z := by rw [hUcomm u hu z ((hZmem z).1 hz).1]; group
       rw [this]; exact hz
   have hvZ : v ∈ Subgroup.normalizer (blockZ L : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hvU, mem_normalizer_centralizer1521 hv⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hvU, mem_normalizer_centralizer_of_mem_normalizer hv⟩
   obtain ⟨H, hHL, hHidx, hHprop⟩ := exists_odd_index_oTwoUpper1521 hP hπ hkerπ hidx0
   have hδH : ∀ h ∈ H, ⁅h, v⁆ ∈ blockZ L := by
     intro h hh

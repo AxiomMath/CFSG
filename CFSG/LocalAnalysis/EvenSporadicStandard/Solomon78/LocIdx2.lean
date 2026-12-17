@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.MRowExistence
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobFactor
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem central_eq_of_idx2Cover {L K : Subgroup G} {u : G} (huL : u ∈ L) (hu2 
     rw [Subgroup.mem_center_iff]
     intro y
     exact Subtype.ext (Subtype.ext (hc _ (mem_subgroupOf.1 y.2)).symm)
-  rcases eq_one_or_eq_of_card_eq_two hcov.card_center hx1 ⟨⟨⟨c, hcC⟩, hcE⟩, hcen⟩ with h | h
+  rcases two_elems_of_card_two hcov.card_center hx1 ⟨⟨⟨c, hcC⟩, hcE⟩, hcen⟩ with h | h
   · left
     exact congrArg (fun w : ↥(center ↥E) => (((w : ↥E) : ↥Cu) : G)) h
   · right
@@ -84,7 +85,7 @@ theorem solomonLocal_of_idx2Cover {L K : Subgroup G} {u : G} (hsimple : IsSimple
     · rw [show x = u' from Subtype.ext h]
       exact mem_zpowers u'
   have hq : CFSG.Open.IsQuasisimple ↥(K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv'
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       ((Subgroup.subgroupOfEquivOfLe hKL).trans (Subgroup.subgroupOfEquivOfLe hKC).symm).symm
       hcov.quasisimple
   have hcentC : Nat.card ↥(centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)) ≤ 2 := by

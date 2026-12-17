@@ -31,7 +31,7 @@ theorem smul_eq_iff (y : X) (v w : V') : Φ y • v = w ↔ y • e v = e w := b
   exact e.injective.eq_iff.symm
 
 theorem dist (u v : V') : Γ'.dist u v = Γ.dist (e u) (e v) :=
-  (iso_dist (G := Γ') (H := Γ) ⟨e, fun {a b} => (E.adj a b).symm⟩ u v).symm
+  (SimpleGraph.Iso.dist_eq (G := Γ') (H := Γ) ⟨e, fun {a b} => (E.adj a b).symm⟩ u v).symm
 
 theorem ncard_neighborSet (a : V') :
     (Γ'.neighborSet a).ncard = (Γ.neighborSet (e a)).ncard := by

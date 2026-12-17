@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S8CBF3D4Cfg
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -43,20 +44,6 @@ theorem eq_or_eq_of_isSimpleGroup_quotient {R N H : Subgroup X}
     rw [e]
     simp only [coe_mul, coe_inv] at hyx
     exact mul_mem hy (hNH hyx)
-
-theorem exists_mul_ne_of_extraspecial {N : Subgroup X} (hN : CFSG.IsExtraspecialPGroup 2 N) :
-    ∃ x ∈ N, ∃ y ∈ N, x * y ≠ y * x := by
-  by_contra h
-  push Not at h
-  have hcomm : commutator N = ⊥ := by
-    rw [_root_.commutator_def, commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [mem_centralizer_iff]
-    intro y _
-    exact Subtype.ext (h y y.2 x x.2)
-  have hc := hN.2.2.2
-  rw [← hN.2.1, hcomm, card_bot] at hc
-  exact absurd hc (by norm_num)
 
 theorem sq_commute_of_mk_commute {U : Subgroup X} {t : X} (htU : t ∈ U) (hto : orderOf t = 2)
     {u : U}

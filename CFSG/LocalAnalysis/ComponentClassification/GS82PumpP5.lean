@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.TwoAltEightPowFou
 public import CFSG.Sporadic.Recognition.HeMultiplierCert
 public import CFSG.Sporadic.Recognition.HNMultiplierCert
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -100,7 +101,7 @@ theorem altCentralPumpInput_holds :
   rcases Nat.even_or_odd n with hev | hodd
   · rcases (show n = 8 ∨ 10 ≤ n by obtain ⟨j, rfl⟩ := hev; omega) with rfl | h10
     · rcases EvenPump.a8PumpInput_of_leaf
-        (EvenPump.a8PumpLeaf_of_clauses CatLeafProof.gls3OddLieAutComponentsInput_holds
+        (EvenPump.a8PumpLeaf_of_clauses SeitzReduction.gls3OddLieAutComponentsInput
             CatLeafProof.lieOrderFormulasInput CatFC.evenOuterTypedInput_holds
             EvenPump.a8SporadicClause_holds) H hK M hM x hx hxN T hTM hTC hTpc hex ⟨eT⟩ with
         ⟨m', -, hm', ⟨e⟩⟩ | hL | hHS
@@ -109,14 +110,14 @@ theorem altCentralPumpInput_holds :
           (Blueprint.LieModel.of_mulEquiv eQ.symm hL))).elim
       · exact (not_hs_of_twoAltEight hTM hTdc hQ hm hm2 hwT hHS).elim
     · rcases EvenPump.evenAltPumpInput_of_leaf
-        (EvenPump.evenAltPumpLeaf_of_clauses CatLeafProof.gls3OddLieAutComponentsInput_holds
+        (EvenPump.evenAltPumpLeaf_of_clauses SeitzReduction.gls3OddLieAutComponentsInput
             CatLeafProof.lieOrderFormulasInput CatLeafProof.evenLieOuterTwoComponentsInput_holds
             (EvenPump.evenAltPumpSporadicClause_of_inputs SolMax.suzOuterComponentsInput_holds hONO)) H hK M hM x hx hxN T hTM hTC hTpc hex n hev h10
         ⟨eT⟩ with ⟨m', -, hm', ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩
       · exact ⟨m', hm', alt m' (by omega) e⟩
       · exact (hQZ (Sporadic.Recognition.HNMultiplier.center_eq_bot_of_certificate hQ.1
           (Sol78.center_isPGroup_two hQO) (eQ.trans e))).elim
-  · rcases SolMax.alternatingPumpUpInput_of_gls3 CatLeafProof.gls3OddLieAutComponentsInput_holds
+  · rcases SolMax.alternatingPumpUpInput_of_gls3 SeitzReduction.gls3OddLieAutComponentsInput
       SolMax.suzOuterComponentsInput_holds hONO H hK M hM x hx hxN T hTM hTC hTpc hex n hodd hn
       ⟨eT⟩ with ⟨m', -, hm', ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩
     · exact ⟨m', hm', alt m' (by omega) e⟩

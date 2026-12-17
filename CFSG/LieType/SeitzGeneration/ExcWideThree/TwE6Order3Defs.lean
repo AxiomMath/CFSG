@@ -70,3 +70,32 @@ instance e6Order3NeZeroRank : NeZero Tag.E6.rank := ⟨by decide⟩
         (∃ γ₁ γ₂, E6Kind2A2 (w₁ ^ k * w₂ ^ l) γ₁ γ₂ ∧ ∀ δ ∈ a2Roots γ₁ γ₂, (3 : ℤ) ∣ δ 3)
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+end
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+
+public theorem root_coeff_one : ∀ α ∈ rootFinset Tag.E6, -2 ≤ α 1 ∧ α 1 ≤ 2 := by
+  decide +kernel
+
+end CFSG.StandardType.KG87B
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+
+public theorem card_root_coeff_one :
+    ((rootFinset Tag.E6).filter fun α => α 1 = 0).card = 30 := by
+  decide +kernel
+
+end CFSG.StandardType.KG87B
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+
+public theorem coeff_one_eq_zero {α : Fin Tag.E6.rank → ℤ}
+    (hα : IsRoot Tag.E6 α) (h : (3 : ℤ) ∣ α 1) : α 1 = 0 := by
+  have := root_coeff_one α (mem_rootFinset.2 hα)
+  omega
+
+end CFSG.StandardType.KG87B

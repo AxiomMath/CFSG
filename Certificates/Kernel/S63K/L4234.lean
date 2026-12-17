@@ -4,6 +4,7 @@ public import Certificates.Kernel.S63K.LChecks
 public import Certificates.Kernel.S63K.I21111
 public import Certificates.Kernel.S63K.G4235
 public import CFSG.Certificates.Kernel.S63K.ClassBfsSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem gensOK_d4 : gensOK d4Gens = true := by
   intro k hk
   have h := MatL.allN_iff.1 ID.invG k hk
   have e : CFSG.KC.F2W.mulW 24 (ID.G k) (ID.G k) % 2 ^ 576 = idP := by
-    rw [← idM_eq, ← shiftLeft_576]
+    rw [← idM_eq, ← CFSG.lkg_sh]
     exact Nat.eq_of_beq_eq_true h
   rw [ID.gens_eq k hk, mulR_unpackR, unpackR_mod, e, ← oneR_eq]
   exact beq_self_eq_true _
@@ -120,7 +121,7 @@ theorem img_line {j l : ℕ} (hj : j < 8) (hl : l < 2457) :
 
 theorem line_parts : lineCheck = true := by
   have hb := LK.base
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hb
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hb
   unfold lineCheck
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,21 +65,6 @@ theorem mem_mulSub {H₁ H₂ : Subgroup G} {hcomm : ∀ x ∈ H₁, ∀ y ∈ H
     a ∈ mulSub H₁ H₂ hcomm ↔ ∃ c ∈ H₁, ∃ d ∈ H₂, a = c * d :=
   Iff.rfl
 
-theorem commutatorElement_mul_mul {N₁ N₂ : Subgroup G}
-    (hcomm : ∀ x ∈ N₁, ∀ y ∈ N₂, x * y = y * x) {n n' m m' : G} (hn : n ∈ N₁) (hn' : n' ∈ N₁)
-    (hm : m ∈ N₂) (hm' : m' ∈ N₂) : ⁅n * m, n' * m'⁆ = ⁅n, n'⁆ * ⁅m, m'⁆ := by
-  let φ : N₁ × N₂ →* G := MonoidHom.noncommCoprod N₁.subtype N₂.subtype
-    (fun a b => hcomm a a.2 b b.2)
-  have h := map_commutatorElement φ (⟨n, hn⟩, ⟨m, hm⟩) (⟨n', hn'⟩, ⟨m', hm'⟩)
-  have h1 : φ (⟨n, hn⟩, ⟨m, hm⟩) = n * m := rfl
-  have h2 : φ (⟨n', hn'⟩, ⟨m', hm'⟩) = n' * m' := rfl
-  rw [h1, h2] at h
-  have h3 : ⁅((⟨n, hn⟩ : N₁), (⟨m, hm⟩ : N₂)), ((⟨n', hn'⟩ : N₁), (⟨m', hm'⟩ : N₂))⁆ =
-      (⁅(⟨n, hn⟩ : N₁), ⟨n', hn'⟩⁆, ⁅(⟨m, hm⟩ : N₂), ⟨m', hm'⟩⁆) := by
-    simp [commutatorElement_def]
-  rw [← h, h3]
-  rfl
-
 section Aux
 
 variable {T N₁ N₂ A : Subgroup G}
@@ -98,7 +84,7 @@ theorem exists_mul_commutator_projSub (hperf : ⁅A, A⁆ = A)
     refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
     obtain ⟨n, hn, m, hm, rfl⟩ := hdec a ha
     obtain ⟨n', hn', m', hm', rfl⟩ := hdec b hb
-    refine ⟨⁅n, n'⁆, ?_, ⁅m, m'⁆, ?_, commutatorElement_mul_mul hcomm hn hn' hm hm'⟩
+    refine ⟨⁅n, n'⁆, ?_, ⁅m, m'⁆, ?_, commutatorElement_mul_ch615 hcomm hn hn' hm hm'⟩
     · exact Subgroup.commutator_mem_commutator ⟨hn, m, hm, ha⟩ ⟨hn', m', hm', hb⟩
     · refine Subgroup.commutator_mem_commutator ⟨hm, n, hn, ?_⟩ ⟨hm', n', hn', ?_⟩
       · rw [← hcomm n hn m hm]; exact ha
@@ -133,7 +119,7 @@ theorem commutator_projSub_le_commutator (hperf : ⁅A, A⁆ = A)
   obtain ⟨c₂, hc₂, z₂, hz₂, rfl⟩ := exists_eq_mul_of_mem_projSub hperf hdec hcomm hcomm' hy
   have hc₁N : c₁ ∈ N₁ := projSub_le (Subgroup.commutator_le_of_le (le_refl _) (le_refl _) hc₁)
   have hc₂N : c₂ ∈ N₁ := projSub_le (Subgroup.commutator_le_of_le (le_refl _) (le_refl _) hc₂)
-  rw [commutatorElement_mul_mul hcomm hc₁N hc₂N hz₁.2 hz₂.2,
+  rw [commutatorElement_mul_ch615 hcomm hc₁N hc₂N hz₁.2 hz₂.2,
     commutatorElement_eq_one_iff_commute.mpr (hcomm z₁ hz₁.1 z₂ hz₂.2), mul_one]
   exact Subgroup.commutator_mem_commutator hc₁ hc₂
 

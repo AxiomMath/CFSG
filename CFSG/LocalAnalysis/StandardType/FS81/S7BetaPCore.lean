@@ -3,36 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.S7CentDefs
 import CFSG.LocalAnalysis.StandardType.FS81.S7Coprime
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
 namespace CFSG.StandardType.FrameRoute.FS81
 
 open CFSG.Open CFSG.Assembly CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-private theorem mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, K.one_mem, by simp⟩
-    · exact ⟨1, H.one_mem, x, hx, by simp⟩
-  · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-    calc (h₁ * h₂) * (k₁ * k₂) = h₁ * (h₂ * (k₁ * k₂)) := by group
-      _ = h₁ * (h₂ * k₁) * k₂ := by group
-      _ = h₁ * (k₁ * h₂) * k₂ := by rw [hcomm h₂ hh₂ k₁ hk₁]
-      _ = (h₁ * k₁) * (h₂ * k₂) := by group
-  · rintro _ _ ⟨h, hh, k, hk, rfl⟩
-    refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-    rw [mul_inv_rev]
-    have hcomm' : k⁻¹ * h⁻¹ = h⁻¹ * k⁻¹ := by
-      have h1 : (h * k)⁻¹ = (k * h)⁻¹ := congrArg Inv.inv (hcomm h hh k hk)
-      rw [mul_inv_rev, mul_inv_rev] at h1
-      exact h1
-    exact hcomm'.symm
 
 private theorem mem_of_mem_sup_zpowers_of_pow_eq_one {G : Type*} [Group G] {β x : G}
     {L : Subgroup G} (hβL : ∀ l ∈ L, l * β = β * l)
@@ -49,7 +27,7 @@ private theorem mem_of_mem_sup_zpowers_of_pow_eq_one {G : Type*} [Group G] {β x
     have hmem := hle hh
     rw [Subgroup.mem_centralizer_iff] at hmem
     exact (hmem k (Set.mem_singleton k)).symm
-  obtain ⟨h, hh, k, hk, hk_eq⟩ := mem_sup_of_commute hcomm hx
+  obtain ⟨h, hh, k, hk, hk_eq⟩ := mem_sup_of_comm hcomm hx
   have hcommhk : Commute h k := hcomm h hh k hk
   have hxpow : x ^ (2 ^ n) = h ^ (2 ^ n) * k ^ (2 ^ n) := by
     rw [← hk_eq, hcommhk.mul_pow]

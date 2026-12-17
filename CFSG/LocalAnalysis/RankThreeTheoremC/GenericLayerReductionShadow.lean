@@ -97,3 +97,32 @@ theorem exists_genericShadow (hS : Setting G) (hU0 : FullCoreLocal G) {p : ℕ}
       ((comap_normalizer_map_le_sup hprime O hOcop hDp).trans (sup_le hOM hNH))
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open CFSG.ABGLocalTools
+open CFSG.AGLEmbedding
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem l28s_mem_of_mk_mem (hS : Setting G) (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G}
+    {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M) {x : G} (hgen : IsGenericPoint 3 P M x)
+    {c : centralizer ({x} : Set G)}
+    (hc : QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3) c ∈
+      ((centralizer ({x} : Set G) ⊓ M).subgroupOf (centralizer ({x} : Set G))).map
+        (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3))) :
+    (c : G) ∈ M := by
+  have hOM : primeComplementCore (G := centralizer ({x} : Set G)) 3 ≤
+      (centralizer ({x} : Set G) ⊓ M).subgroupOf (centralizer ({x} : Set G)) := by
+    have h1 : GLBPrimeCore 3 (centralizer ({x} : Set G)) ≤ M :=
+      (glbPrimeCore_le_pPrimeCoreIn 3 _).trans (pPrimeCoreIn_centralizer_le hS hp hM hgen.2.2.2.ge)
+    rw [← glbPrimeCore_subgroupOf 3 (centralizer ({x} : Set G))]
+    exact glbPrimeCore_subgroupOf_le_inf h1
+  have h2 := Subgroup.mem_comap.mpr hc
+  rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hOM] at h2
+  exact (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp h2)).2
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

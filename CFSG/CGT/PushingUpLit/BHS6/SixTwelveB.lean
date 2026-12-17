@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.SixTwelveC
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem isBTBlock_conjSub_of_nonCentral (hG : CharTwo G) (hT : IsSylowOf 2 T G)
   obtain ⟨g, hg, hE₀⟩ := hE
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hT₀' : IsSylowTwoOf (A1b.conjSub g T) G := isSylowTwoOf_conjSub_of_mem hT' hg
-  have hT₀ : IsSylowOf 2 (A1b.conjSub g T) G := isSylowOf_of_isSylowTwoOf hT₀'
+  have hT₀ : IsSylowOf 2 (A1b.conjSub g T) G := AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hT₀'
   set T₀ : Subgroup Γ := A1b.conjSub g T with hT₀def
   have hy : x * g⁻¹ ∈ G := G.mul_mem hx (G.inv_mem hg)
   have hxy : A1b.conjSub x T = A1b.conjSub (x * g⁻¹) T₀ := by

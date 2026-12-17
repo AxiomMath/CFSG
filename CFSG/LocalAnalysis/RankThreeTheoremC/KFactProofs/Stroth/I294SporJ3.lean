@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
 public import CFSG.Sporadic.Bridge.J3Surj
 public import Certificates.Certificate452000
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -20,12 +22,6 @@ theorem j3Native_sylow_central :
   obtain ⟨P, Z, hP, hZP, hZc, hZ⟩ := sylowCentral_of_check (spec2 80) (fun _ => trivial)
     j3SylowCentralData Certificates.certificate452000
   exact ⟨P, Z, hP.trans (by norm_num [j3SylowCentralData]), hZP, hZc, hZ⟩
-
-private theorem factorization_three_j3 : (50232960 : ℕ).factorization 3 = 5 := by
-  rw [show (50232960 : ℕ) = 3 ^ 5 * 206720 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem j3ThreeCentralizer_native
     (x : NativeSporadic.J3) (hx : orderOf x = 3) :
@@ -47,7 +43,7 @@ theorem three_dvd_card_centralizer_of_carrier (s : TauCeti.SporadicName)
     3 ^ 3 ∣ Nat.card (Subgroup.centralizer ({x} : Set (TauCeti.CFSGIndex.sporadic s).Group)) := by
   obtain ⟨e⟩ := hbr
   have hx' : orderOf (e.symm x) = 3 := by rw [MulEquiv.orderOf_eq, hx]
-  have hcard := sylowCentral_card_centralizer_mulEquiv e (e.symm x)
+  have hcard := card_centralizer_equiv e (e.symm x)
   rw [MulEquiv.apply_symm_apply] at hcard
   rw [hcard]
   exact h _ hx'

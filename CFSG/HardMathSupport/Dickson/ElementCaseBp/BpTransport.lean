@@ -32,25 +32,6 @@ private theorem conj_aut_pow {Q A : Type} [Group Q] [Group A] (ι : Q →* A) (b
     rw [pow_succ' β n, MulAut.mul_apply, hβ, ih, pow_succ' b n]
     group
 
-private theorem pLayer_map_mulEquiv {H K : Type*} [Group H] [Group K] [Finite H] [Finite K]
-    (p : ℕ) (hp : p.Prime) (ψ : H ≃* K) :
-    (CFSG.pLayer H p).map ψ.toMonoidHom = CFSG.pLayer K p := by
-  have hT := CFSG.LocalAnalysis.ComponentInitial.p_component_isomorphism_transport p hp ψ
-  have hT' := CFSG.LocalAnalysis.ComponentInitial.p_component_isomorphism_transport p hp ψ.symm
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun L hL => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup ((hT.1 L).1 hL)
-  · refine sSup_le fun L hL => ?_
-    have h1 : (L.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = L := by
-      rw [Subgroup.map_map]
-      convert L.map_id
-      ext x
-      simp
-    rw [← h1]
-    exact Subgroup.map_mono (le_sSup ((hT'.1 L).1 hL))
-
 private theorem map_layer_core_eq {Q A : Type} [Group Q] [Group A] [Finite Q] (ι : Q →* A)
     (hι : Function.Injective ι) (F : Subgroup Q) (D : Subgroup A) (hFD : F.map ι = D) {p : ℕ}
     (hp : p.Prime) :
@@ -62,7 +43,7 @@ private theorem map_layer_core_eq {Q A : Type} [Group Q] [Group A] [Finite Q] (�
     rfl
   have : Finite ↥D := Finite.of_equiv _ ψ.toEquiv
   constructor
-  · rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, pLayer_map_mulEquiv p hp ψ]
+  · rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, ComponentClassification.SolMax.HeGen.pLayer_map_mulEquiv p hp ψ]
   · rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, CFSG.pPrimeCore_map_iso p ψ]
 
 theorem commutator_pLayer_pPrimeCore_eq_bot_of_simpleBp {Q A : Type} [Group Q] [Group A]

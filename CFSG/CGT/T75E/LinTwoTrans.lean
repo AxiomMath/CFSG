@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75E.RootLin
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -15,7 +16,7 @@ variable {F : Type} [Field F] {n : ℕ}
 
 theorem tvSL_mulVec {v φ : Fin n → F} (h : φ ⬝ᵥ v = 0) (x : Fin n → F) :
     ((tvSL v φ h : SL(n, F)) : Matrix (Fin n) (Fin n) F) *ᵥ x = x + (φ ⬝ᵥ x) • v := by
-  rw [coe_tvSL, one_add_vecMulVec_mulVec]
+  rw [coe_tvSL, transv_mulVec]
 
 theorem exists_sl_mulVec_eq {p q : Fin n → F} (hpq : ∀ μ : F, q ≠ μ • p)
     (hqp : ∀ μ : F, p ≠ μ • q) :

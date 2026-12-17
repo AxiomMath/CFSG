@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S1565M11
 public import CFSG.Quasithin.Background.SmithB45SzNat
 public import CFSG.Quasithin.H13.A6S13816h
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -17,7 +20,7 @@ variable {W : Type} [CommGroup W]
 
 theorem center_eq_bot_of_isSz {X : Type} [Group X] {n : ℕ}
     (h : IsSz n X) : Subgroup.center X = ⊥ := by
-  have hs : IsSimpleGroup X := isSimpleGroup_of_psl2_or_sz (Or.inr h)
+  have hs : IsSimpleGroup X := E2.isSimpleGroup_of_psl_or_sz (Or.inr h)
   have hn3 : 3 ≤ n := by
     obtain ⟨-, a, ha, -, -, -, hf, -⟩ := h
     omega
@@ -44,7 +47,7 @@ theorem nonempty_cq_equiv {G' : Type} [Group G']
 theorem inf_centSec_eq_bot {L : Subgroup (MulAut W)} {V C : Subgroup W} {n : ℕ}
     (hL : IsSz n ↥L) (hLV : L ≤ stabSub V) (hLC : L ≤ stabSub C)
     (hnt : ¬ L ≤ centSec V C) : L ⊓ centSec V C = ⊥ := by
-  have hs : IsSimpleGroup ↥L := isSimpleGroup_of_psl2_or_sz (Or.inr hL)
+  have hs : IsSimpleGroup ↥L := E2.isSimpleGroup_of_psl_or_sz (Or.inr hL)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (B5.secHom L hLV hLC).ker with h | h
   · rw [eq_bot_iff]
     intro x hx
@@ -58,31 +61,19 @@ theorem inf_centSec_eq_bot {L : Subgroup (MulAut W)} {V C : Subgroup W} {n : ℕ
     have hk : (⟨x, hx⟩ : ↥L) ∈ (B5.secHom L hLV hLC).ker := h ▸ Subgroup.mem_top _
     exact (B5.mem_ker_secHom L hLV hLC _).mp hk
 
-theorem card_statedSL_three {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) =
-      Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
-
-theorem three_dvd_sq_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h4 : (2 ^ n) ^ 2 % 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, Nat.pow_mod]
-    norm_num
-  have : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  omega
-
 theorem three_dvd_card_of_natural_sl3 {L : Subgroup (MulAut W)} {U Z : Subgroup W} {n : ℕ}
     (h : BinaryNaturalSL L U Z 3 n) : 3 ∣ Nat.card ↥L := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have hinj := SzMod.realizesVia_injective (FFModel.nat_faithful _) hπ
+  have hinj := S153M.twoB56_injective_of_faithful (FFModel.nat_faithful _) hπ
   have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K) :=
     (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
-  rw [hcard, card_statedSL_three, hK]
+  rw [hcard, card_statedSL_three1527d, hK]
   exact ((three_dvd_sq_sub_one n).mul_right _).mul_left _
 
 theorem three_dvd_card_of_natural_sp4 {L : Subgroup (MulAut W)} {U Z : Subgroup W} {n : ℕ}
     (h : BinaryNaturalSp4 L U Z n) : 3 ∣ Nat.card ↥L := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have hinj := SzMod.realizesVia_injective (FFModel.nat_faithful _) hπ
+  have hinj := S153M.twoB56_injective_of_faithful (FFModel.nat_faithful _) hπ
   have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 K) :=
     (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
   rw [hcard, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp,
@@ -112,23 +103,6 @@ theorem not_d310Two_of_isSz [Finite W]
     rw [this]
     exact Subgroup.one_mem _
 
-theorem autSec_le_normalizer {L Y : Subgroup (MulAut W)} {V C : Subgroup W}
-    (hLV : L ≤ stabSub V) (hLC : L ≤ stabSub C) (hYV : Y ≤ stabSub V) (hYC : Y ≤ stabSub C)
-    (hYL : Y ≤ Subgroup.normalizer (L : Set (MulAut W))) :
-    autSec Y V C ≤ Subgroup.normalizer ((autSec L V C : Subgroup (MulAut (Sec V C))) :
-      Set (MulAut (Sec V C))) := by
-  set X' : Subgroup (MulAut W) := stabSub V ⊓ stabSub C with hX'
-  have hX'V : X' ≤ stabSub V := inf_le_left
-  have hX'C : X' ≤ stabSub C := inf_le_right
-  rw [← B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hYV hYC),
-    ← B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hLV hLC)]
-  refine le_trans (Subgroup.map_mono ?_) (Subgroup.le_normalizer_map _)
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp (hYL (Subgroup.mem_subgroupOf.mp hy)) (g : MulAut W)
-
 theorem sec_data (hW : ∀ w : W, w ^ 2 = 1)
     {L : Subgroup (MulAut W)} {V C : Subgroup W} {n : ℕ} (hL : IsSz n ↥L) (hCV : C < V)
     (hLV : L ≤ stabSub V) (hLC : L ≤ stabSub C)
@@ -148,9 +122,9 @@ theorem sec_data (hW : ∀ w : W, w ^ 2 = 1)
   have hZ := center_eq_bot_of_isSz hL'
   obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨eS⟩⟩ := hL'
   refine ⟨a, ha, hf, K, inferInstance, inferInstance, hf ▸ hK, ?_, fun w => ?_, hperf,
-    Bridge.TypeList.irr_of_isIrrSec (B5.isIrrSec_autSec hCV hirr hLV hLC),
+    B42Ln.irr_of_isIrrSec (B5.isIrrSec_autSec hCV hirr hLV hLC),
     nonempty_cq_equiv eS hZ⟩
-  · obtain ⟨v, hvV, hvC⟩ := IsConcreteLE.exists_of_lt hCV
+  · obtain ⟨v, hvV, hvC⟩ := exists_mem_notMem_of_lt hCV
     refine ⟨⟨QuotientGroup.mk (⟨v, hvV⟩ : ↥V), 1, fun h => hvC ?_⟩⟩
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h
     exact h
@@ -176,7 +150,7 @@ theorem binaryNaturalSz_of_offender
   have hAX : A ≤ X' := le_inf hAV hAC
   have hLX : L ≤ X' := le_inf hLV hLC
   set f := B5.secHom X' hX'V hX'C with hf
-  have hÂN := autSec_le_normalizer hLV hLC hAV hAC hAL
+  have hÂN := LocalAnalysis.UniquenessCase.PartTwo.s16h_autSec_le_normalizer hLV hLC hAV hAC hAL
   have hsqÂ : ∀ y ∈ autSec A V C, y ^ 2 = 1 := by
     intro y hy
     rw [← B5.map_secHom_eq_autSec X' hX'V hX'C hAX] at hy
@@ -270,7 +244,7 @@ theorem not_isFFModule [Finite W]
     sec_data hW hL hCV hLV hLC hirr hfaith
   obtain ⟨-, -, -, -, h5⟩ := Setup.Family.suzuki_irreducible_normalizer_excludes a ha hK
     (Sec V C) hW' (autSec L V C) hperf hirr' α
-  have hN := autSec_le_normalizer hLV hLC (sup_le hLV hXV) (sup_le hLC hXC)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.s16h_autSec_le_normalizer hLV hLC (sup_le hLV hXV) (sup_le hLC hXC)
     (sup_le Subgroup.le_normalizer hXL)
   exact absurd hcard (not_le.mpr (h5 A hA1 hA2 (hA.trans hN)))
 
@@ -312,7 +286,7 @@ theorem mem_of_trivial_mod (hW : ∀ w : W, w ^ 2 = 1) {σ : MulAut W} (hσ3 : �
     (hQ : ∀ w : W, σ w * w⁻¹ ∈ F) (w : W) : w ∈ F := by
   obtain ⟨g, hg⟩ : ∃ g, g = σ w * w⁻¹ := ⟨_, rfl⟩
   have hn : G64.norm3 σ w = 1 :=
-    hfpf _ (G64.fixV_zpowers_iff.mp (G64.norm3_mem_fixV σ hσ3 w))
+    hfpf _ (mem_fixV_zpowers_iff_apply.mp (G64.norm3_mem_fixV σ hσ3 w))
   rw [G64.norm3_apply] at hn
   have e1 : σ w = g * w := by rw [hg, inv_mul_cancel_right]
   have e2 : σ (σ w) = σ g * (g * w) := by rw [e1, map_mul, e1]
@@ -323,18 +297,6 @@ theorem mem_of_trivial_mod (hW : ∀ w : W, w ^ 2 = 1) {σ : MulAut W} (hσ3 : �
   rw [e3, hw2, hg2, one_mul, one_mul] at hn
   rw [eq_inv_of_mul_eq_one_left hn]
   exact F.inv_mem (hσF g (hg ▸ hQ w))
-
-theorem map_mem_orbSup {T : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W} (ht : t ∈ T)
-    {w : W} (hw : w ∈ orbSup T V) : t w ∈ orbSup T V := by
-  have h : orbSup T V ≤ (orbSup T V).comap t.toMonoidHom := by
-    refine iSup₂_le fun s hs => ?_
-    rintro _ ⟨v, hv, rfl⟩
-    show t (s v) ∈ orbSup T V
-    have e : t (s v) = (t * s) v := rfl
-    rw [e]
-    exact (le_iSup₂ (f := fun r (_ : r ∈ T) => V.map r.toMonoidHom) (t * s) (T.mul_mem ht hs))
-      ⟨v, hv, rfl⟩
-  exact h hw
 
 end SzSec
 

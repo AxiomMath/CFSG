@@ -5,6 +5,10 @@ public import CFSG.CharacterTheory.Wreathed.OriginalSylowCentralizerCoverage
 public import CFSG.CharacterTheory.Wreathed.OriginalScalarSylowCoverage
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeNonabelian
 public import CFSG.Foundations.QuasisimpleMulEquiv
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public noncomputable section
 open scoped Classical Pointwise
@@ -24,8 +28,8 @@ variable {G : Type u} [Group G]
   apply Equiv.ofBijective f
   constructor
   · intro a b
-    refine Quotient.ind' (fun a => ?_) a
-    refine Quotient.ind' (fun b => ?_) b
+    refine QuotientGroup.induction_on a fun a => ?_
+    refine QuotientGroup.induction_on b fun b => ?_
     intro h
     change QuotientGroup.mk ((Subgroup.inclusion le_sup_left) a) =
       QuotientGroup.mk ((Subgroup.inclusion le_sup_left) b) at h
@@ -35,7 +39,7 @@ variable {G : Type u} [Group G]
     change (a : G)⁻¹ * (b : G) ∈ X at hm
     exact hm
   · intro c
-    refine Quotient.ind' (fun c => ?_) c
+    refine QuotientGroup.induction_on c fun c => ?_
     obtain ⟨r, hr, x, hx, he⟩ := Subgroup.mem_sup_of_normal_left.mp c.property
     refine ⟨QuotientGroup.mk (⟨r, hr⟩ : R), ?_⟩
     apply QuotientGroup.eq.mpr
@@ -133,18 +137,9 @@ open scoped commutatorElement
       change (QuotientGroup.mk' (Subgroup.center B)) (f a) = 1 ↔ f a ∈ Subgroup.center B
       exact QuotientGroup.eq_one_iff (f a)
     rw [hqker]
-    exact CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel f hf hker
+    exact comap_center_eq_center f hf hker
   exact (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective q hq)
-
-theorem nonabelian_of_equiv (e : A ≃* B) (hB : ∃ a b : B, a * b ≠ b * a) :
-    ∃ a b : A, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hB
-  refine ⟨e.symm a, e.symm b, ?_⟩
-  intro he
-  apply hab
-  have hm := congrArg e he
-  simpa only [map_mul, MulEquiv.apply_symm_apply] using hm
 
 theorem perfect_central_extension_quasisimple [Group.IsPerfect A]
     (f : A →* B) (hf : Function.Surjective f)
@@ -153,7 +148,7 @@ theorem perfect_central_extension_quasisimple [Group.IsPerfect A]
     CFSG.IsQuasisimple A ∧ Even (Nat.card (A ⧸ Subgroup.center A)) := by
   let e := perfectCentralQuotientEquiv f hf hker
   let : IsSimpleGroup (B ⧸ Subgroup.center B) := hB.2.1
-  exact ⟨⟨inferInstance, e.isSimpleGroup, nonabelian_of_equiv e hB.2.2⟩,
+  exact ⟨⟨inferInstance, e.isSimpleGroup, nonabelian_of_mulEquiv e hB.2.2⟩,
     (Nat.card_congr e.toEquiv).symm ▸ heven⟩
 
 theorem odd_inf_two_eq_bot (D T : Subgroup B)
@@ -165,14 +160,6 @@ theorem odd_inf_two_eq_bot (D T : Subgroup B)
     hD.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   exact (Subgroup.eq_bot_iff_card _).mpr
     (hI.card_eq_or_dvd.resolve_right hodd.not_two_dvd_nat)
-
-theorem odd_subgroupOf (D C : Subgroup B) (hD : Odd (Nat.card D)) :
-    Odd (Nat.card (D.subgroupOf C)) := by
-  have he : Nat.card (D.subgroupOf C) = Nat.card (D ⊓ C : Subgroup B) := by
-    rw [← Subgroup.card_map_of_injective (K := D.subgroupOf C)
-      (f := C.subtype) Subtype.coe_injective, Subgroup.subgroupOf_map_subtype]
-  rw [he]
-  exact hD.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
 
 theorem normalized_odd_subgroup_eq_bot (M D : Subgroup B) [M.Normal]
     (hM : CFSG.IsQuasisimple M)
@@ -190,7 +177,7 @@ theorem normalized_odd_subgroup_eq_bot (M D : Subgroup B) [M.Normal]
   have hIcentral : I ≤ Subgroup.center M := by
     have hq : CFSG.Open.IsQuasisimple M :=
       ⟨Group.IsPerfect.commutator_eq_top, hM.2.1⟩
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq I with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq I with h | h
     · exact h
     · have hoddM : Odd (Nat.card M) := by
         have hc : Nat.card I = Nat.card M :=
@@ -374,10 +361,6 @@ theorem ambient_odd_core_intersection_le_kernel [Finite A] (H0 N : Subgroup A)
   intro d hd
   exact ⟨⟨d, hd.2⟩, hDR hd.1, rfl⟩
 
-theorem quasisimple_of_equiv (e : A ≃* B) (hB : CFSG.IsQuasisimple B) :
-    CFSG.IsQuasisimple A :=
-  hB.of_mulEquiv e
-
 theorem even_central_quotient_of_equiv (e : A ≃* B) [Group.IsPerfect B]
     (heven : Even (Nat.card (B ⧸ Subgroup.center B))) :
     Even (Nat.card (A ⧸ Subgroup.center A)) := by
@@ -404,7 +387,7 @@ theorem centralizing_lift_le_covering_product [Finite A]
   have hXle : X ≤ Y := (le_sup_right : X ≤ R ⊔ X).trans_eq hcover
   let eJ := Subgroup.subgroupOfEquivOfLe hJle
   let : Group.IsPerfect J := hJ.1
-  have hJq : CFSG.IsQuasisimple JJ := quasisimple_of_equiv eJ hJ
+  have hJq : CFSG.IsQuasisimple JJ := IsQuasisimple.of_mulEquiv eJ hJ
   have hJe : Even (Nat.card (JJ ⧸ Subgroup.center JJ)) :=
     even_central_quotient_of_equiv eJ heven
   have hRJodd : Odd (Nat.card RJ) :=
@@ -536,21 +519,6 @@ theorem covering_involution_centralizer_factorization
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
-
-theorem quotient_involution_central_of_factorization
-    (O : Subgroup A) [O.Normal] (x : A)
-    (hfactor : O ⊔ Subgroup.centralizer {x} = ⊤) :
-    (QuotientGroup.mk' O) x ∈ Subgroup.center (A ⧸ O) := by
-  let q := QuotientGroup.mk' O
-  apply Subgroup.mem_center_iff.mpr
-  intro y
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective O y
-  have hg : g ∈ O ⊔ Subgroup.centralizer {x} := hfactor ▸ Subgroup.mem_top g
-  obtain ⟨o, ho, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hg
-  have hoq : q o = 1 := (QuotientGroup.eq_one_iff o).mpr ho
-  change q (o * c) * q x = q x * q (o * c)
-  rw [map_mul, hoq, one_mul, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp hc]
 
 theorem original_Sylow_normalizer_involution_factorization [Finite A]
     (H0 : Subgroup A) (x : A) (hx : x ∈ H0) (hx2 : orderOf x = 2)

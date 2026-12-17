@@ -3,16 +3,14 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.G112A2
 
 open Module
-
-theorem not_dvd_card_GL {k : ℕ} (hk : k ≤ 5) : ¬ 27 ∣ Nat.card (GL (Fin k) (ZMod 2)) := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  interval_cases k <;> norm_num [Fin.prod_univ_succ]
 
 theorem card_linearEquiv {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W] :
     Nat.card (W ≃ₗ[ZMod 2] W) = Nat.card (GL (Fin (finrank (ZMod 2) W)) (ZMod 2)) := by
@@ -40,10 +38,6 @@ theorem map_commW {z p : V ≃ₗ[ZMod 2] V} (h : p * z = z * p) :
     simp only [mul_apply_eq_comp] at this
     simp [this]
   exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq p _)
-
-omit [Finite V] in
-theorem two_smul_zero (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem fix_eq_zero {P : Type} [Group P] [Finite P] (hP : Nat.card P = 27)
     (ι : P →* (V ≃ₗ[ZMod 2] V)) (hι : Function.Injective ι) (hV : finrank (ZMod 2) V ≤ 6)
@@ -104,9 +98,9 @@ theorem fix_eq_zero {P : Type} [Group P] [Finite P] (hP : Nat.card P = 27)
     rw [map_sub] at h1
     have h2 : z (z x) = x := by
       have h3 : z (z x) - z x + z x = z x - x + z x := by rw [h1]
-      rw [sub_add_cancel, sub_add_eq_add_sub, two_smul_zero, zero_sub] at h3
+      rw [sub_add_cancel, sub_add_eq_add_sub, add_self_V, zero_sub] at h3
       rw [h3]
-      exact neg_eq_of_add_eq_zero_right (two_smul_zero x)
+      exact neg_eq_of_add_eq_zero_right (add_self_V x)
     have h3 := hz3' x
     rw [h2] at h3
     exact h3

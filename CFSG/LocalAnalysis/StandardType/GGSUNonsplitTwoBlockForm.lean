@@ -54,7 +54,7 @@ theorem exists_linearMap_of_gram {ι : Type} [Fintype ι] {F F' : ι → V}
     (LinearMap.ker Φ).liftQ Φ' hle ∘ₗ Φ.quotKerEquivRange.symm.toLinearMap with hθ₀
   have hθ₀c : ∀ (c : ι → K) (h : Φ c ∈ LinearMap.range Φ), θ₀ ⟨Φ c, h⟩ = Φ' c := by
     intro c h
-    rw [hθ₀, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [hθ₀, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.quotKerEquivRange_symm_apply_image, Submodule.mkQ_apply, Submodule.liftQ_apply]
   obtain ⟨θ, hθ⟩ := LinearMap.exists_extend θ₀
   refine ⟨θ, fun i => ?_⟩

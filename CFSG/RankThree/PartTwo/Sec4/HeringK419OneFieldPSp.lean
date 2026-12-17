@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldPSL
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -26,6 +27,6 @@ theorem k419OneFieldPSp_of_pin (hpin : K419PinPSp) : K419OneFieldPSp := by
       exact absurd hγ (Set.notMem_empty γ)
   have hlist : IsList46 (StatedProj (StatedSp r F)) :=
     CFSG.RankThree.PartTwo.Sec21.Item223PrintProof.isList46_of_mulEquiv e h46
-  exact hσ (HeringOF.ringEquiv_eq_one_of_prime_card (hpin r F hr hlist) σ)
+  exact hσ (ringEquiv_eq_one_of_prime_card (hpin r F hr hlist) σ)
 
 end CFSG.RankThree.PartTwo.Sec4

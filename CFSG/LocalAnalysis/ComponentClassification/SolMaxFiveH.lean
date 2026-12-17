@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveG
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineE
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +45,7 @@ theorem exists_pump_of_kernel (hPump : Sol78.AlternatingPumpUpInput)
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J Ct hJC).mp hJpc).2.2
   have hJsub : (J.subgroupOf Ct).IsSubnormal := hJpc.choose_spec.2.1
   have hE : zpowers y ≤ UnbalancedLayer.coreActionKernel J := zpowers_le.mpr hyK
-  have hE2 : IsPGroup 2 (zpowers y) := isPGroup_zpowers_of_mul_self hy2
+  have hE2 : IsPGroup 2 (zpowers y) := isPGroup_two_zpowers_of_mul_self hy2
   have hyCt : y ∈ Ct := mem_centralizer_singleton_iff.mpr hyt
   have htCy : t ∈ Cy := mem_centralizer_singleton_iff.mpr hyt.symm
   have hEC : zpowers y ≤ Ct := zpowers_le.mpr hyCt
@@ -58,7 +60,7 @@ theorem exists_pump_of_kernel (hPump : Sol78.AlternatingPumpUpInput)
   rw [hCE] at hpc hle
   obtain ⟨θ₁', -⟩ := exists_coreQuot_of_sup hJ₁J hsup θ
   have hK : SectionRank.IsKGroupCat ↥Cy :=
-    UnbalancedCorr.isKGroupCat_of_ne_top hKP (centralizer_ne_top_of_ne_one hnab hy1)
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP (centralizer_ne_top hnab hy1)
   have hTY : J₁ ≤ Cy ⊓ Ct := by
     rw [inf_comm]
     exact hle.trans (inf_le_inf_right _ hJC)
@@ -122,7 +124,7 @@ theorem exists_pump_of_kernel (hPump : Sol78.AlternatingPumpUpInput)
     rw [hg]
     group
   obtain ⟨ρ₁, hρ₁⟩ := exists_isPermAction (M := M₁) (by norm_num) (by norm_num) θ₁
-  have hJ₁perf : ⁅J₁, J₁⁆ = J₁ := UnbalancedCorr.commutator_eq_of_isPComponent hTY hTpc
+  have hJ₁perf : ⁅J₁, J₁⁆ = J₁ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hTY hTpc
   have hJ₁q : Nontrivial (↥J₁ ⧸ pPrimeCore 2 ↥J₁) := by
     have : Nontrivial (alternatingGroup (Fin 9)) :=
       alternatingGroup.nontrivial_of_three_le_card (by rw [Nat.card_fin]; norm_num)

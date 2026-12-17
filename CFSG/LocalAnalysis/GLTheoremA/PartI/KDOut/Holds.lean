@@ -20,14 +20,6 @@ section Certificates
 
 
 
-private theorem five_le_of_prime_ne_two_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hp3 : p ≠ 3) : 5 ≤ p := by
-  have h2 := hp.two_le
-  by_contra h
-  have h4 : p = 4 := by omega
-  subst h4
-  exact absurd hp (by norm_num)
-
 theorem outTwoTowerAt_lie (d : TauCeti.ValidLieTypeIndex) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hexc : p = 3 → ∀ q : TauCeti.PrimePower, d.1 = .D 4 q → q.p = 2) :
     OutTwoTowerAt (TauCeti.CFSGIndex.lie d).Group p := by
@@ -69,7 +61,7 @@ theorem outTwoTowerAt_lie (d : TauCeti.ValidLieTypeIndex) {p : ℕ} (hp : p.Prim
           · exact h5
         exact outTwoTowerAt_of_outTowerAt (outTowerAt_of_statedPlus_odd_three hq2 h5 hmod)
     · exact outTwoTowerAt_of_outTowerAt (outTowerAt_orthogonal (d := ⟨.D r q, hv⟩)
-        (Or.inr (Or.inl ⟨r, q, rfl⟩)) hp (five_le_of_prime_ne_two_three hp hp2 hp3))
+        (Or.inr (Or.inl ⟨r, q, rfl⟩)) hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3))
   | twistedD r q =>
     by_cases hp3 : p = 3
     · subst hp3
@@ -78,7 +70,7 @@ theorem outTwoTowerAt_lie (d : TauCeti.ValidLieTypeIndex) {p : ℕ} (hp : p.Prim
       · exact outTwoTowerAt_of_statedMinus_charTwo hq2 hmod hp hp2
       · exact outTwoTowerAt_of_outTowerAt (outTowerAt_of_statedMinus_odd_three hq2 hmod)
     · exact outTwoTowerAt_of_outTowerAt (outTowerAt_orthogonal (d := ⟨.twistedD r q, hv⟩)
-        (Or.inr (Or.inr ⟨r, q, rfl⟩)) hp (five_le_of_prime_ne_two_three hp hp2 hp3))
+        (Or.inr (Or.inr ⟨r, q, rfl⟩)) hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3))
   | E6 q => exact hexcl _ hv trivial
   | E7 q => exact hexcl _ hv trivial
   | E8 q => exact hexcl _ hv trivial

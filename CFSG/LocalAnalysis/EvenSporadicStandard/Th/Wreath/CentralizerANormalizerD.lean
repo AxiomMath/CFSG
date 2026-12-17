@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.NormalizerDAction
 import CFSG.LinearAlgebra.GLInvariantEndSubgroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -20,19 +25,13 @@ private theorem ThCyc.conj_eq_of_mem_centralizer {G : Type} [Group G] {A : Subgr
   calc c * a * c⁻¹ = (a * c) * c⁻¹ := by rw [← h]
     _ = a := by group
 
-private theorem ThCyc.mem_centralizer_of_conj_eq {G : Type} [Group G] {A : Subgroup G} {c : G}
-    (hc : ∀ a ∈ A, c * a * c⁻¹ = a) : c ∈ centralizer (A : Set G) :=
-  mem_centralizer_iff.2 fun a ha => by
-    calc a * c = (c * a * c⁻¹) * c := by rw [hc a ha]
-      _ = c * a := by group
-
 private theorem ThCyc.mem_ThP_conj {G : Type} [Group G] {A D : Subgroup G} {c : ↥(ThP A D)} {l : G}
     (hlD : l ∈ normalizer (D : Set G)) (hlAinv : ∀ a ∈ A, l⁻¹ * a * l ∈ A) :
     l * c.1 * l⁻¹ ∈ ThP A D := by
   refine ⟨?_, ?_⟩
   · exact (normalizer (D : Set G)).mul_mem ((normalizer (D : Set G)).mul_mem hlD c.2.1)
       ((normalizer (D : Set G)).inv_mem hlD)
-  · refine ThCyc.mem_centralizer_of_conj_eq fun a ha => ?_
+  · refine ggMem_centralizer_of_conj fun a ha => ?_
     have hca : c.1 * (l⁻¹ * a * l) * c.1⁻¹ = l⁻¹ * a * l :=
       ThCyc.conj_eq_of_mem_centralizer c.2.2 _ (hlAinv a ha)
     calc (l * c.1 * l⁻¹) * a * (l * c.1 * l⁻¹)⁻¹
@@ -46,7 +45,7 @@ variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G} {S A B Aa D 
 private theorem ThCyc.t_mem_ThP (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) : t ∈ ThP A D := by
   refine ⟨?_, ?_⟩
-  · exact le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD)
+  · exact le_normalizer_of_conj hD.norm (H.t_mem_normalizer W W2 hD)
   · exact mem_centralizer_iff.2 fun a ha =>
       (H.comm_of_mem_L (le_trans (fun x hx => ((W.mem_A_iff x).1 hx).1) W.S_le ha)).symm
 
@@ -62,7 +61,7 @@ theorem ThCyc.normalizer_D_inf_centralizer_A_inf_centralizer_t_le (H : ThCyc G L
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     exact mem_centralizer_iff.2 fun l hl =>
       (((show Commute l t from (H.comm_of_mem_L hl.1).symm).zpow_right k).eq)
-  obtain ⟨l, hl, r, hr, hclr⟩ := exists_mul_of_mem_sup hcomm hxN
+  obtain ⟨l, hl, r, hr, hclr⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hxN
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
   have hA_le_L : A ≤ L := fun a ha => W.S_le ((W.mem_A_iff a).1 ha).1
   have htA : t ∈ centralizer (A : Set G) :=
@@ -98,11 +97,11 @@ theorem ThCyc.natCard_B_sup_t (H : ThCyc G L R t) (W : ThLocalIn L S A B z) :
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxB, hxt⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxt
-    rcases zpow_eq_one_or_self H.sq_t k with h | h
+    rcases rankBound_zpow_cases H.sq_t k with h | h
     · rw [h]; exact one_mem _
     · rw [h] at hxB
       exact absurd (W.B_le hxB) H.t_not_mem_L
-  rw [natCard_sup_of_commute hcomm hdisj, Nat.card_zpowers, H.order_two, W.B_card]
+  rw [card_sup_eq_mul hcomm hdisj, Nat.card_zpowers, H.order_two, W.B_card]
   norm_num
 
 private noncomputable def lambda (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
@@ -605,7 +604,7 @@ private theorem ThCyc.conj_omega1_eq_or_of_mem_normalizer_D_aux (H : ThCyc G L R
       (∀ v ∈ omega1 D hD.comm, c * v * c⁻¹ = t * v * t⁻¹) := by
   classical
   have hsq : ∀ d ∈ D, d ^ 2 ∈ A := fun d hd => H.D_sq_mem_A_of_fourth W W2 hD h4 hd
-  let c' : ↥(ThP A D) := ⟨c, hcD, ThCyc.mem_centralizer_of_conj_eq hcA⟩
+  let c' : ↥(ThP A D) := ⟨c, hcD, ggMem_centralizer_of_conj hcA⟩
   have hmem : muHom H W W2 hD hV hsq c' ∈ (muHom H W W2 hD hV hsq).range :=
     ⟨c', rfl⟩
   have hid : MonoidHom.id ↥A ∈ (muHom H W W2 hD hV hsq).range :=

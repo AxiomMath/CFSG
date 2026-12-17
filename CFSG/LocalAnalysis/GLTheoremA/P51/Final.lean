@@ -26,7 +26,7 @@ theorem not_isPGroup_of_glaPComponent {p q : ℕ} (hp : p.Prime) (hq : q.Prime) 
     rw [htop]
     exact QuotientGroup.subsingleton_quotient_top
   exact (not_nontrivial_iff_subsingleton.2 hsub)
-    (isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hK))
+    (ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hK))
 
 omit [Finite G] in
 private theorem le_of_commutator_aux {K X : Subgroup G} (hK : IsSubnormal K X) :
@@ -62,7 +62,7 @@ theorem eq_bot_of_le_sup_glaPPrimeCoreOf {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQ : CFSG.Open.IsQuasisimple (PQuot p K) := isQuasisimple_pQuot_of_glaPComponent hp hK
-  have : Nontrivial (PQuot p K) := isQuasisimple_nontrivial hQ
+  have : Nontrivial (PQuot p K) := ComponentClassification.Quasisimple.nontrivial hQ
   have hOX : GLAPPrimeCoreOf p K ≤ GLAPPrimeCoreOf p X := by
     rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hK.2.1]
     exact inf_le_right

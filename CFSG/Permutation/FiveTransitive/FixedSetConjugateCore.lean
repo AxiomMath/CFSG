@@ -21,9 +21,9 @@ private theorem support_outside_of_ne
     {X : Type*} [Fintype X] [DecidableEq X]
     (u : Perm X) (S : Finset X) (c : X)
     (hfix : ∀ x ∈ S, x ≠ c → u x = x)
-    {a : X} (ha : a ∈ u.support) (hac : a ≠ c) : a ∉ (S : Set X) := by
+    {a : X} (ha : a ∈ u.supportFinset) (hac : a ≠ c) : a ∉ (S : Set X) := by
   intro haS
-  exact Perm.mem_support.mp ha (hfix a haS hac)
+  exact Perm.mem_supportFinset_iff.mp ha (hfix a haS hac)
 
 theorem card_outside {X : Type*} [Fintype X] (S : Finset X) :
     Nat.card (Outside S) = Fintype.card X - S.card := by
@@ -36,18 +36,18 @@ theorem card_moved_outside
     {X : Type*} [Fintype X] [DecidableEq X]
     (u : Perm X) (S : Finset X) (c : X) (hc : c ∈ S)
     (hmove : u c ≠ c) (hfix : ∀ x ∈ S, x ≠ c → u x = x) :
-    Nat.card {a : Outside S // u a.val ≠ a.val} = u.support.card - 1 := by
+    Nat.card {a : Outside S // u a.val ≠ a.val} = u.supportFinset.card - 1 := by
   classical
-  let E : {a : Outside S // u a.val ≠ a.val} ≃ ↥(u.support.erase c) :=
+  let E : {a : Outside S // u a.val ≠ a.val} ≃ ↥(u.supportFinset.erase c) :=
     { toFun := fun a => ⟨a.val.val, Finset.mem_erase.mpr
-        ⟨outside_ne hc a.val, Perm.mem_support.mpr a.property⟩⟩
+        ⟨outside_ne hc a.val, Perm.mem_supportFinset_iff.mpr a.property⟩⟩
       invFun := fun a => ⟨⟨a.val, support_outside_of_ne u S c hfix
         (Finset.mem_erase.mp a.property).2 (Finset.mem_erase.mp a.property).1⟩,
-        Perm.mem_support.mp (Finset.mem_erase.mp a.property).2⟩
+        Perm.mem_supportFinset_iff.mp (Finset.mem_erase.mp a.property).2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr E, Nat.card_eq_fintype_card, Fintype.card_coe,
-    Finset.card_erase_of_mem (Perm.mem_support.mpr hmove)]
+    Finset.card_erase_of_mem (Perm.mem_supportFinset_iff.mpr hmove)]
 
 private theorem card_embedding_both {Y : Type*} [Fintype Y] [DecidableEq Y] (p : Y → Prop) :
     Nat.card {e : Fin 2 ↪ Y // p (e 0) ∧ p (e 1)} =
@@ -67,7 +67,7 @@ theorem card_both_moved_outside
     (u : Perm X) (S : Finset X) (c : X) (hc : c ∈ S)
     (hmove : u c ≠ c) (hfix : ∀ x ∈ S, x ≠ c → u x = x) :
     Nat.card {e : Fin 2 ↪ Outside S // u (e 0).val ≠ (e 0).val ∧
-      u (e 1).val ≠ (e 1).val} = (u.support.card - 1) * (u.support.card - 2) := by
+      u (e 1).val ≠ (e 1).val} = (u.supportFinset.card - 1) * (u.supportFinset.card - 2) := by
   classical
   let _ := Fintype.ofFinite (Outside S)
   rw [card_embedding_both (fun a : Outside S => u a.val ≠ a.val),
@@ -76,12 +76,12 @@ theorem card_both_moved_outside
 
 private theorem inv_moved {X : Type*} [Fintype X] [DecidableEq X]
     (u : Perm X) {c : X} (hmove : u c ≠ c) :
-    u.symm c ∈ u.support ∧ u.symm c ≠ c := by
+    u.symm c ∈ u.supportFinset ∧ u.symm c ≠ c := by
   have hne : u.symm c ≠ c := by
     intro he
     exact hmove ((congrArg u he).symm.trans (u.apply_symm_apply c))
   refine ⟨?_, hne⟩
-  rw [Perm.mem_support]
+  rw [Perm.mem_supportFinset_iff]
   intro he
   exact hne (he.symm.trans (u.apply_symm_apply c))
 
@@ -103,10 +103,10 @@ theorem card_directed_outside
     (u : Perm X) (S : Finset X) (c : X) (hc : c ∈ S)
     (hmove : u c ≠ c) (hfix : ∀ x ∈ S, x ≠ c → u x = x) :
     Nat.card {e : Fin 2 ↪ Outside S // u (e 0).val = (e 1).val} =
-      u.support.card - 2 := by
+      u.supportFinset.card - 2 := by
   classical
   have hpre := inv_moved u hmove
-  let A := (u.support.erase c).erase (u.symm c)
+  let A := (u.supportFinset.erase c).erase (u.symm c)
   let f : {e : Fin 2 ↪ Outside S // u (e 0).val = (e 1).val} → A := fun e =>
     ⟨(e.val 0).val, by
       have hne : u (e.val 0).val ≠ (e.val 0).val := by
@@ -114,7 +114,7 @@ theorem card_directed_outside
         have he01 : e.val 0 = e.val 1 := Subtype.ext (he.symm.trans e.property)
         exact Fin.zero_ne_one (e.val.injective he01)
       apply Finset.mem_erase.mpr
-      refine ⟨?_, Finset.mem_erase.mpr ⟨outside_ne hc (e.val 0), Perm.mem_support.mpr hne⟩⟩
+      refine ⟨?_, Finset.mem_erase.mpr ⟨outside_ne hc (e.val 0), Perm.mem_supportFinset_iff.mpr hne⟩⟩
       intro he
       have hu0 : u (e.val 0).val = c := by rw [he]; exact u.apply_symm_apply c
       exact outside_ne hc (e.val 1) (e.property.symm.trans hu0)⟩
@@ -135,8 +135,8 @@ theorem card_directed_outside
         exact ha.1 (u.injective (he.trans (u.apply_symm_apply c).symm))
       let a₀ : Outside S := ⟨a.val, support_outside_of_ne u S c hfix has.2 has.1⟩
       let a₁ : Outside S := ⟨u a.val, support_outside_of_ne u S c hfix
-        (Perm.apply_mem_support.mpr has.2) hua⟩
-      have hne : a₀ ≠ a₁ := fun he => (Perm.mem_support.mp has.2) (congrArg Subtype.val he).symm
+        (Perm.apply_mem_supportFinset.mpr has.2) hua⟩
+      have hne : a₀ ≠ a₁ := fun he => (Perm.mem_supportFinset_iff.mp has.2) (congrArg Subtype.val he).symm
       let e : Fin 2 ↪ Outside S := ⟨![a₀, a₁], by
         intro i j hij
         fin_cases i <;> fin_cases j
@@ -149,7 +149,7 @@ theorem card_directed_outside
   change A.card = _
   dsimp [A]
   rw [Finset.card_erase_of_mem (by simp [hpre.1, hpre.2]),
-    Finset.card_erase_of_mem (Perm.mem_support.mpr hmove)]
+    Finset.card_erase_of_mem (Perm.mem_supportFinset_iff.mpr hmove)]
   omega
 
 theorem card_from_distinguished
@@ -157,7 +157,7 @@ theorem card_from_distinguished
     (u : Perm X) (S : Finset X) (c : X)
     (hmove : u c ≠ c) (hfix : ∀ x ∈ S, x ≠ c → u x = x) :
     Nat.card {a : Outside S // u c = a.val} = 1 := by
-  have hm : u c ∈ u.support := Perm.apply_mem_support.mpr (Perm.mem_support.mpr hmove)
+  have hm : u c ∈ u.supportFinset := Perm.apply_mem_supportFinset.mpr (Perm.mem_supportFinset_iff.mpr hmove)
   let a : Outside S := ⟨u c, support_outside_of_ne u S c hfix hm hmove⟩
   let _ : Unique {b : Outside S // u c = b.val} :=
     { default := ⟨a, rfl⟩
@@ -171,7 +171,7 @@ theorem card_neighbors_distinguished
     (hnot2 : u (u c) ≠ c) :
     Nat.card {e : Fin 2 ↪ Outside S // u c = (e 0).val ∧ u (e 1).val = c} = 1 := by
   classical
-  have hm : u c ∈ u.support := Perm.apply_mem_support.mpr (Perm.mem_support.mpr hmove)
+  have hm : u c ∈ u.supportFinset := Perm.apply_mem_supportFinset.mpr (Perm.mem_supportFinset_iff.mpr hmove)
   have hp := inv_moved u hmove
   let a : Outside S := ⟨u c, support_outside_of_ne u S c hfix hm hmove⟩
   let b : Outside S := ⟨u.symm c, support_outside_of_ne u S c hfix hp.1 hp.2⟩

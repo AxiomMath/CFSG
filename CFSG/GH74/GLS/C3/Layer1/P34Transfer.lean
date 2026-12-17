@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34T0Card
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -137,7 +139,7 @@ theorem lemma35 (c : Cfg34 X T P Q x z f h) : Lemma35 T P Q f := by
         obtain ⟨r, hr, ff, hff, hrf⟩ := hy'
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hff
         have hrf' : r * f ^ k = xx.1.out⁻¹ * f * xx.1.out := hrf
-        rcases zpow_involution_cases c.f_sq k with hk | hk
+        rcases zpow_eq_one_or_eq c.f_sq k with hk | hk
         · exfalso
           rw [hk, mul_one] at hrf'
           exact hnone xx (hrf' ▸ hr)
@@ -169,7 +171,7 @@ theorem lemma35 (c : Cfg34 X T P Q x z f h) : Lemma35 T P Q f := by
         rw [hk, pow_succ, pow_mul, ha2', one_pow, one_mul]
         exact ha1
       · have hb1 : b ≠ 1 := fun h1 =>
-          hhR (mem_sup_left (show h ∈ P ⊔ Q from (phiQ_eq_one_iff T R _).1 h1))
+          hhR (Subgroup.mem_sup_left (show h ∈ P ⊔ Q from (phiQ_eq_one_iff T R _).1 h1))
         exact odd_prod_ne_one ha1 hb1 ha2 hb2 hcard' _ hcls
     exact hprod ((h1.symm.trans hτf.symm).trans (hτ1 f))
   obtain ⟨xx, hxx⟩ := hex

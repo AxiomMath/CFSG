@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBLayer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public noncomputable section
 
@@ -48,15 +51,15 @@ theorem mem_sup_zpowers_iff (hn : ∀ k ∈ K, u * k * u⁻¹ ∈ K) (hu2 : u ^ 
       rw [mul_inv_cancel]; exact one_mem K)))
     exact hle hx
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · rw [show x = (x * u⁻¹) * u by group]
-      exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers u))
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers u))
 
 theorem card_sup_zpowers [Finite G] (hn : ∀ k ∈ K, u * k * u⁻¹ ∈ K) (hu2 : u ^ 2 ∈ K)
     (hu : u ∉ K) : Nat.card ↥(K ⊔ zpowers u) = 2 * Nat.card K := by
   have hidx : (K.subgroupOf (K ⊔ zpowers u)).index = 2 := by
     rw [Subgroup.index_eq_two_iff]
-    refine ⟨⟨u, mem_sup_right (mem_zpowers u)⟩, fun b => ?_⟩
+    refine ⟨⟨u, Subgroup.mem_sup_right (mem_zpowers u)⟩, fun b => ?_⟩
     simp only [mem_subgroupOf, Subgroup.coe_mul]
     rcases (mem_sup_zpowers_iff hn hu2).mp b.2 with hb | hb
     · refine Or.inr ⟨hb, fun h => hu ?_⟩
@@ -124,8 +127,8 @@ theorem exists_mem_A
         x = e ∨ x = betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j) * e := by
     intro x hx
     rw [hQ] at hx
-    obtain ⟨e, he, q, hq, rfl⟩ := M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute hcomm hx
-    rcases eq_one_or_eq_of_mem_zpowers hβ2 hq with rfl | rfl
+    obtain ⟨e, he, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
+    rcases eq_one_or_eq_of_mem_zpowers_two hβ2 hq with rfl | rfl
     · exact ⟨e, he, Or.inl (mul_one e)⟩
     · exact ⟨e, he, Or.inr (hcomm e he _ (mem_zpowers _))⟩
   have hct : ∀ e, betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j) * e =
@@ -133,14 +136,14 @@ theorem exists_mem_A
     fun e => (mem_center_iff.mp (betaBar_mem_center _) e).symm
   rcases hJ.mem_sup_or g with hg | hg
   · obtain ⟨e, he, h | h⟩ := hdec g hg
-    · exact ⟨e, mem_sup_left he, Or.inl h⟩
-    · exact ⟨e, mem_sup_left he, Or.inr h⟩
+    · exact ⟨e, Subgroup.mem_sup_left he, Or.inl h⟩
+    · exact ⟨e, Subgroup.mem_sup_left he, Or.inr h⟩
   · obtain ⟨e, he, h | h⟩ := hdec _ hg
-    · refine ⟨e * hs.setup.tBar i j, mul_mem (mem_sup_left he) (mem_sup_right (mem_zpowers _)),
+    · refine ⟨e * hs.setup.tBar i j, mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (mem_zpowers _)),
         Or.inl ?_⟩
       rw [← h]
       group
-    · refine ⟨e * hs.setup.tBar i j, mul_mem (mem_sup_left he) (mem_sup_right (mem_zpowers _)),
+    · refine ⟨e * hs.setup.tBar i j, mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (mem_zpowers _)),
         Or.inr ?_⟩
       rw [← mul_assoc, ← h]
       group
@@ -163,7 +166,7 @@ theorem betaBar_not_mem_A
     rw [hJ.theta_mem_inner_iff]
     rw [show hs.setup.tBar i j = (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j) *
       (hs.setup.tBar i j)⁻¹)⁻¹ * betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j) by group]
-    exact mul_mem (mem_sup_left (inv_mem h1)) (mem_sup_right hs.betaBar_mem_pCore)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem h1)) (Subgroup.mem_sup_right hs.betaBar_mem_pCore)
 
 theorem commutator_mem_A
     (hJ : JLayer hs π)

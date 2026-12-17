@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Q1
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Q2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_4
 
 public section
 
@@ -28,7 +29,7 @@ theorem pairConclusion_of_sl5 {G : Type} [Group G] [Finite G] {L R : Subgroup G}
   have hSyl : IsSylowOf 2 SL (⊤ : Subgroup ↥L) := isSylowOf_top_of_sylowTwo hS
   have hSyl' : IsSylowOf 2 (SL.map φ.toMonoidHom)
       (⊤ : Subgroup (SpecialLinearGroup (Fin 5) (ZMod 2))) := by
-    have := isSylowOf_map_injective_local φ.toMonoidHom φ.injective hSyl
+    have := Setup.X6.isSylowOf_map_injective φ.toMonoidHom φ.injective hSyl
     rwa [Subgroup.map_top_of_surjective φ.toMonoidHom φ.surjective] at this
   obtain ⟨Sy, hSy⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := 5) (by norm_num)
   have hU : IsSylowOf 2 (unitriangular 5 (ZMod 2)) ⊤ := by

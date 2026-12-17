@@ -4,6 +4,10 @@ public import CFSG.RankThree.GF2n.Smith81.OrthTensorNormFix
 public import CFSG.RankThree.GF2n.Smith81.OrthTensorNormRank
 public import CFSG.RankThree.GF2n.Smith81.OrthTensorNormCube
 public import CFSG.RankThree.GF2n.Smith81.OrthTensorNormFactors
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,18 +80,6 @@ theorem b7b_heart_data (hq : 4 ≤ Nat.card K) (T : Cube 3 K ≃ₗ[K] Cube 3 K)
     rw [← hz]
     exact hc
 
-theorem b7b_card_eq_two_pow (hq : 4 ≤ Nat.card K) : ∃ k : ℕ, 2 ≤ k ∧ Nat.card K = 2 ^ k := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  refine ⟨(n : ℕ), ?_, by rw [Nat.card_eq_fintype_card, hn]⟩
-  by_contra hlt
-  have hn1 : (n : ℕ) ≤ 1 := by omega
-  have : 2 ^ (n : ℕ) ≤ 2 := by
-    calc 2 ^ (n : ℕ) ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hn1
-      _ = 2 := by norm_num
-  rw [Nat.card_eq_fintype_card, hn] at hq
-  omega
-
 omit [Finite K] [CharP K 2] in
 theorem b7b_pow_upper_entries (A : Matrix (Fin 2) (Fin 2) K) (h10 : A 1 0 = 0) (m : ℕ) :
     (A ^ m) 1 0 = 0 ∧ (A ^ m) 0 0 = (A 0 0) ^ m ∧ (A ^ m) 1 1 = (A 1 1) ^ m := by
@@ -150,7 +142,7 @@ theorem b7b_mem_cubeU_of_upper (hq : 4 ≤ Nat.card K) (T : Cube 3 K ≃ₗ[K] C
     have := cubeU_mul_self hT2
     calc T ^ 4 = (T * T) * (T * T) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       _ = 1 := this
-  obtain ⟨k, hk, hqk⟩ := b7b_card_eq_two_pow hq
+  obtain ⟨k, hk, hqk⟩ := exists_card_eq_two_pow_of_four_le hq
   have hmod : Nat.card K - 1 = 4 * (2 ^ (k - 2) - 1) + 3 := by
     have h1 : 2 ^ k = 4 * 2 ^ (k - 2) := by
       have : k = (k - 2) + 2 := by omega
@@ -257,7 +249,7 @@ theorem b7b_exists_labels {π : Equiv.Perm (Fin 3)} (hππ : π * π = 1) (hπ1 
     by_contra hcon
     push Not at hcon
     exact hπ1 (Equiv.ext hcon)
-  have hb : π (π a) = a := perm_invol hππ a
+  have hb : π (π a) = a := sigma_sq_apply hππ a
   have key : ∀ a b : Fin 3, b ≠ a → ∃ x : Fin 3, x ≠ a ∧ x ≠ b := by decide
   have exh : ∀ a b x : Fin 3, b ≠ a → x ≠ a → x ≠ b → ∀ y : Fin 3, y = a ∨ y = b ∨ y = x := by
     decide
@@ -266,10 +258,10 @@ theorem b7b_exists_labels {π : Equiv.Perm (Fin 3)} (hππ : π * π = 1) (hπ1 
   rcases exh a (π a) x ha hxa hxb (π x) with h1 | h1 | h1
   · exfalso
     apply hxb
-    rw [← perm_invol hππ x, h1]
+    rw [← sigma_sq_apply hππ x, h1]
   · exfalso
     apply hxa
-    rw [← perm_invol hππ x, h1, hb]
+    rw [← sigma_sq_apply hππ x, h1, hb]
   · exact h1
 
 omit [Finite K] in
@@ -286,7 +278,7 @@ theorem b7b_heart_rank (π : Equiv.Perm (Fin 3)) (hππ : π * π = 1) (hπ1 : �
   have R1 : h x 0 0 = h x 1 1 := by
     have := hκ x
     rw [hx] at this
-    exact eq_of_mul_self_eq this
+    exact eq_of_mul_self_eq_mul_self this
   have R2 : h a 0 0 * h b 0 0 = h a 1 1 * h b 1 1 := by
     have := hκ a
     rwa [ha] at this
@@ -299,7 +291,7 @@ theorem b7b_heart_rank (π : Equiv.Perm (Fin 3)) (hππ : π * π = 1) (hπ1 : �
     rw [one_mul]
     rw [← R4]
     ring
-  have R6 : h x 0 0 * (h a 0 0 * h b 0 0) = 1 := eq_of_mul_self_eq R5
+  have R6 : h x 0 0 * (h a 0 0 * h b 0 0) = 1 := eq_of_mul_self_eq_mul_self R5
   set M : Matrix (Fin 2) (Fin 2) K := dgMat (h a 0 0) (h a 1 1) with hM
   have hMu : IsUnit M.det := by
     rw [hM, det_dgMat]
@@ -317,7 +309,7 @@ theorem b7b_heart_rank (π : Equiv.Perm (Fin 3)) (hππ : π * π = 1) (hπ1 : �
         (Pi.mulSingle b M : Fin 3 → Matrix (Fin 2) (Fin 2) K)) i =
         cc i • (Pi.mulSingle a M : Fin 3 → Matrix (Fin 2) (Fin 2) K) i := by
       intro i
-      rcases fin3_cases hxa hxb hab i with hi | hi | hi <;> rw [hi]
+      rcases cases_three hxa hxb hab i with hi | hi | hi <;> rw [hi]
       · rw [Pi.mul_apply, Pi.mulSingle_eq_of_ne hxb, Pi.mulSingle_eq_of_ne hxa, mul_one, hcx,
           ← R1, dgMat_scalar]
       · rw [Pi.mul_apply, Pi.mulSingle_eq_of_ne hab, Pi.mulSingle_eq_same, mul_one, hca, one_smul]

@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 public import CFSG.LieType.Chevalley.G2ThreeAutomorphismNormalForm
 public import CFSG.LieType.Chevalley.OddTrialityAutomorphismNormalForm
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -16,12 +17,6 @@ open CFSG.Assembly.LowTwoRank (StatedLieTag)
 section Counting
 
 variable {G Q : Type*} [Group G] [Group Q]
-
-theorem card_eq_card_subgroupOf_ker_mul_card_map (ψ : G →* Q) (B : Subgroup G) :
-    Nat.card B = Nat.card (ψ.ker.subgroupOf B) * Nat.card (B.map ψ) := by
-  have h := Subgroup.card_mul_index (ψ.comp B.subtype).ker
-  rw [Subgroup.index_ker, MonoidHom.range_comp, Subgroup.range_subtype] at h
-  exact h.symm
 
 theorem card_dvd_two_of_isCyclic [IsCyclic Q] {S : Subgroup Q} (hS : ∀ y ∈ S, y ^ 2 = 1) :
     Nat.card S ∣ 2 := by
@@ -59,14 +54,14 @@ theorem card_subgroupOf_ker_le (ψ : G →* Q) [Finite ψ.ker] (B : Subgroup G) 
 
 theorem card_le_two_of_ker_cube [IsCyclic Q] (ψ : G →* Q) (hker : ∀ x ∈ ψ.ker, x ^ 3 = 1)
     {B : Subgroup G} (hB : ∀ x ∈ B, x ^ 2 = 1) : Nat.card B ≤ 2 := by
-  rw [card_eq_card_subgroupOf_ker_mul_card_map ψ B, card_subgroupOf_ker_eq_one ψ hker hB,
+  rw [card_eq_card_ker_mul_card_map ψ B, card_subgroupOf_ker_eq_one ψ hker hB,
     one_mul]
   exact Nat.le_of_dvd two_pos (card_dvd_two_of_isCyclic (map_pow_two_eq_one ψ hB))
 
 theorem card_le_of_prod {A E : Type*} [Group A] [Group E] [IsCyclic A] [Finite E]
     {S : Subgroup (A × E)} (hS : ∀ y ∈ S, y ^ 2 = 1) :
     Nat.card S ≤ 2 * Nat.card E ∧ (Odd (Nat.card A) → Nat.card S ≤ Nat.card E) := by
-  have hc := card_eq_card_subgroupOf_ker_mul_card_map (MonoidHom.fst A E) S
+  have hc := card_eq_card_ker_mul_card_map (MonoidHom.fst A E) S
   have hk : Nat.card ((MonoidHom.fst A E).ker.subgroupOf S) ≤ Nat.card E := by
     refine Nat.card_le_card_of_injective (fun x => ((x : S) : A × E).2) fun x y hxy => ?_
     have hx : ((x : S) : A × E).1 = 1 := x.2
@@ -84,7 +79,7 @@ theorem card_le_of_prod_bound {A E : Type*} [Group A] [Group E] [IsCyclic A] [Fi
     Nat.card B ≤ Nat.card (Φ.ker.subgroupOf B) * (2 * Nat.card E) ∧
       (Odd (Nat.card A) → Nat.card B ≤ Nat.card (Φ.ker.subgroupOf B) * Nat.card E) := by
   obtain ⟨h1, h2⟩ := card_le_of_prod (map_pow_two_eq_one Φ hB)
-  rw [card_eq_card_subgroupOf_ker_mul_card_map Φ B]
+  rw [card_eq_card_ker_mul_card_map Φ B]
   exact ⟨Nat.mul_le_mul_left _ h1, fun hodd => Nat.mul_le_mul_left _ (h2 hodd)⟩
 
 theorem exists_outer_subgroup_transport {H : Type*} [Group H] (e : G ≃* H)
@@ -219,7 +214,7 @@ theorem exists_mulEquiv_graphFixedRootGroup_card
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := h
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields t hp hf K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   have hperf := (finite_fixed_root_group_perfect t hp hf K hcard σ'.toRingHom hσ).2.2.1
   obtain ⟨e'⟩ :=
@@ -319,3 +314,35 @@ theorem odd_exceptional_elementary_outer_two_rank
     omega
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.Q3L
+open CFSG
+open CFSG.Open
+open CFSG.Blueprint
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
+set_option linter.unusedSectionVars false
+
+public theorem card_outer_le_two_g23
+    {X : Type} [Group X]
+    (hm : LieModel X .G2 0 3 1) : Nat.card (Outer X) ≤ 2 := by
+  obtain ⟨⟨-, hf1, -⟩, hm'⟩ :=
+    LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide)
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hm'
+  have : CharP K ReeTag.G2.prime :=
+    CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_three
+      hf1 hK
+  obtain ⟨-, -, ⟨Θ, -, hsurj, hker⟩, -⟩ := G2_three_exact_automorphism_normal_form hf1 K hK
+  have hinner : inner (CFSG.Blueprint.Chevalley.adjointGroup ReeTag.G2.tag K) = Θ.ker :=
+    hker.symm
+  let e₂ : Outer (CFSG.Blueprint.Chevalley.adjointGroup ReeTag.G2.tag K) ≃*
+      Multiplicative (ZMod (2 * 1)) :=
+    (QuotientGroup.quotientMulEquivOfEq hinner).trans
+      (QuotientGroup.quotientKerEquivOfSurjective Θ hsurj)
+  rw [Nat.card_congr (((equivalence e).trans e₂).toEquiv.trans Multiplicative.toAdd),
+    Nat.card_zmod]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.Q3L

@@ -105,23 +105,14 @@ theorem commonPerp_check : ∀ a ∈ rootFinset .F4, ∀ b ∈ rootFinset .F4, a
     ∃ c ∈ rootFinset .F4, iform c a = 0 ∧ iform c b = 0 := by
   decide +kernel
 
-theorem iform_eq_sum_mul_iform_single {τ : Tag} (θ v : Fin τ.rank → ℤ) :
-    iform θ v = ∑ j, v j * iform θ (Pi.single j 1) := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 theorem iform_rootR (v : Fin (Tag.rank .F4) → ℤ) : iform rootR v = 2 * v 0 := by
-  rw [iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_rootR_single, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
     ite_true]
   ring
 
 theorem iform_rootS (v : Fin (Tag.rank .F4) → ℤ) : iform rootS v = v 3 := by
-  rw [iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_rootS_single, mul_ite, mul_zero, mul_one, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
 
@@ -182,9 +173,6 @@ theorem mem_endPerpRoots_iff : γ ∈ endPerpRoots ↔
 theorem mem_C3Roots_and_mem_B3Roots_iff : γ ∈ C3Roots ∧ γ ∈ B3Roots ↔ γ ∈ rsPerpRoots := by
   rw [mem_C3Roots_iff, mem_B3Roots_iff, mem_rsPerpRoots_iff]
   tauto
-
-theorem iform_self_eq_two_or_four (hγ : IsRoot .F4 γ) : iform γ γ = 2 ∨ iform γ γ = 4 :=
-  (coeff_check γ (mem_rootFinset.2 hγ)).2.2.2.2.2
 
 theorem abs_coeff_zero_le_two (hγ : IsRoot .F4 γ) : |γ 0| ≤ 2 :=
   (coeff_check γ (mem_rootFinset.2 hγ)).1
@@ -352,7 +340,7 @@ theorem exists_smul_mem_C3Roots_or_B3Roots {a b : Fin (Tag.rank .F4) → ℤ} (h
     (hb : IsRoot .F4 b) (hab : a ≠ b) (hab' : a ≠ -b) : ∃ w : WeylGroup .F4,
       (w • a ∈ C3Roots ∧ w • b ∈ C3Roots) ∨ (w • a ∈ B3Roots ∧ w • b ∈ B3Roots) := by
   obtain ⟨c, hc, hca, hcb⟩ := exists_isRoot_perp_of_ne ha hb hab hab'
-  rcases iform_self_eq_two_or_four hc with h | h
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hc with h | h
   · obtain ⟨w, -, hw⟩ := exists_smul_mem_B3Roots_of_perp hc h
     exact ⟨w, Or.inr ⟨hw a ha hca, hw b hb hcb⟩⟩
   · obtain ⟨w, -, hw⟩ := exists_smul_mem_C3Roots_of_perp hc h

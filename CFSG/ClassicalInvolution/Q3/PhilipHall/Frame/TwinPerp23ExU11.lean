@@ -87,7 +87,7 @@ theorem p23_hyp51_vertices (hD4 : TwinCentRes.ModelFactD42) (hM12 : TwinCentRes.
     TwinADescent3.isPGroup_two_quotient_conjClass
       (TwinEdge.isPGroup_two_quotient_of_le (tightCore_le R) hC.datum.twoGroup)
   have hsolv : ∀ M ∈ Om R, Group.IsSolvable ↥M :=
-    fun M hM => CFSG.ClassicalInvolution.Q8P.P24.isSolvable_of_quot2 (h2 M hM)
+    fun M hM => FrameAEmptyPf.isSolvable_of_twoGroup_oddCore (h2 M hM)
   have hBab := B_isElemAbelian hc
   obtain ⟨R₁, R₁', b₁, b', hR₁, hR₁', hRD, hR'D, hcomm, hb₁R, hb'R', ob₁, ob', hub, hne_ue⟩ :=
     e_decomp hc

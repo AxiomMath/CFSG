@@ -114,7 +114,7 @@ theorem exists_plus_four_two_innerDiag_presentation_of_fixed_five
     have hα'out : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner P := by
       intro hmem
       exact hβout
-        ((CFSG.ComponentClassification.OuterAutomorphisms.congr_mem_inner_iff e β).mp hmem)
+        ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).mp hmem)
     have hα'3 : α' ^ 3 = 1 := by
       change (MulAut.congr e β) ^ 3 = 1
       rw [← map_pow, hβ3, map_one]

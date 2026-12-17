@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19SporThree
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19SporMathieu
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -18,7 +19,7 @@ set_option linter.unusedSectionVars false
 theorem localTwoBalanceSporadicThree_of_open (hOne : SporadicOneParts)
     (hopen : ∀ name ∈ openNames3', SporadicTwoBalanceThree name) :
     LocalTwoBalanceSporadicThree := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   refine localTwoBalanceSporadicThree_of_open_names hOne fun name hname => ?_
   have hcls : name = .M11 ∨ name = .M23 ∨ name ∈ openNames3' := by

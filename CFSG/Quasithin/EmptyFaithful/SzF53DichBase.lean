@@ -43,7 +43,7 @@ theorem not_Zv_le_Qv_of_nbr (hA : F53Amalgam H M S) {δ μ ν : Geo H M} (hμ : 
     (hν : ν ∈ nbrs δ) (h : ¬ Zv δ ≤ Qv μ) : ¬ Zv δ ≤ Qv ν := by
   obtain ⟨g, hg, hgμ⟩ := stab_transitive_on_nbrs hμ hν
   have hn : (g : G) ∈ Subgroup.normalizer (Zv δ : Set G) := stab_le_normalizer_Zv hA δ hg
-  have hZ : conjSub (g : G) (Zv δ) = Zv δ := conjSub_eq_of_mem_normalizer hn
+  have hZ : conjSub (g : G) (Zv δ) = Zv δ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hn
   intro hle
   apply h
   have hle' : conjSub (g : G) (Zv δ) ≤ conjSub (g : G) (Qv μ) := by

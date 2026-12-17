@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KE.A2Family
 public import CFSG.RankThree.PartOne.KLCE.TypeSU
 public import CFSG.RankThree.PartOne.KLCE.Frob
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -121,16 +123,9 @@ theorem map_transvection₃ (f : L →+* L) {i j : Fin 3} (h : i ≠ j) (a : L) 
   ext k l
   simp [SpecialLinearGroup.transvection_coe, Matrix.one_apply, Matrix.single_apply]
 
-theorem toGL_injective₃ :
-    Function.Injective (Matrix.SpecialLinearGroup.toGL : SL(3, L) →* GL (Fin 3) L) :=
-  fun _ _ h => Subtype.ext (congrArg (fun G : GL (Fin 3) L => (G : Matrix (Fin 3) (Fin 3) L)) h)
-
-theorem diagGL3_inv (h : Fin 3 → Lˣ) : (diagGL3 h)⁻¹ = diagGL3 (fun i => (h i)⁻¹) :=
-  Units.ext rfl
-
 theorem conjDiag3_inv_conjDiag3 (h : Fin 3 → Lˣ) (X : SL(3, L)) :
     conjDiag3 (fun i => (h i)⁻¹) (conjDiag3 h X) = X := by
-  apply toGL_injective₃
+  apply mp_toGL_injective
   rw [toGL_conjDiag3, toGL_conjDiag3, ← diagGL3_inv]
   group
 
@@ -497,7 +492,7 @@ theorem exists_sigma_unitary {K : Type} [Field K] {f₀ p : ℕ} (hf₀ : 1 ≤ 
   obtain ⟨φ, hφ, hφord, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hpf hn
-  refine ⟨φ ^ (f₀ * (p + 1)), ?_, fun a => pow_apply_of_squaring hφ _ a⟩
+  refine ⟨φ ^ (f₀ * (p + 1)), ?_, fun a => excTw_pow_sq_apply hφ _ a⟩
   have : Fact p.Prime := ⟨hp⟩
   refine orderOf_eq_prime ?_ ?_
   · rw [← pow_mul, ← orderOf_dvd_iff_pow_eq_one, hφord]

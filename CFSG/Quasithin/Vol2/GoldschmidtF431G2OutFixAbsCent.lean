@@ -15,17 +15,10 @@ section Syl
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowTwoOf_of_top {T N : Subgroup G} (hT : IsSylowTwoOf T ⊤) (hTN : T ≤ N) :
-    IsSylowTwoOf T N := by
-  refine isSylowTwoOf_of_card_eq hTN hT.isPGroup ?_
-  refine le_antisymm (card_le_twoPart hTN hT.isPGroup) ?_
-  rw [hT.card_eq]
-  exact twoPart_mono le_top
-
 theorem card_mul_le_card_mul_inf {Y S T : Subgroup G} (hYT : Y ≤ T) (hST : S ≤ T)
     (hTS : T ≤ Subgroup.normalizer (S : Set G)) :
     Nat.card Y * Nat.card S ≤ Nat.card T * Nat.card ↥(Y ⊓ S) := by
-  have h := Lin2.card_sup_mul_card_inf (A := Y) (B := S) (hYT.trans hTS)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := Y) (K := S) (hYT.trans hTS)
   have hsup : Nat.card ↥(Y ⊔ S) ≤ Nat.card T := Subgroup.card_le_of_le (sup_le hYT hST)
   calc Nat.card Y * Nat.card S = Nat.card ↥(Y ⊔ S) * Nat.card ↥(Y ⊓ S) := h.symm
     _ ≤ Nat.card T * Nat.card ↥(Y ⊓ S) := Nat.mul_le_mul_right _ hsup
@@ -45,7 +38,7 @@ theorem isSylowTwoOf_centralizer_inf {T N R : Subgroup G} {f : G} (hR : R.Normal
   have hPN : P ≤ N := hP.le.trans inf_le_right
   have hPC : P ≤ Subgroup.centralizer ({f} : Set G) := hP.le.trans inf_le_left
   obtain ⟨S', hPS', hS'⟩ := exists_isSylowTwoOf_of_le hPN hP.isPGroup
-  obtain ⟨h, -, hS'eq⟩ := (isSylowTwoOf_of_top hT hTN).exists_conj hS'
+  obtain ⟨h, -, hS'eq⟩ := (L246C127.AltBig.isSylowTwoOf_of_top hT hTN).exists_conj hS'
   have hconj : ∀ p ∈ P, h⁻¹ * p * h ∈ T := by
     intro p hp
     have hp' := hPS' hp

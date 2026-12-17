@@ -66,7 +66,7 @@ theorem XbarPre_normal (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
     rw [hclass]
     exact (hc.Xbar_normal).conj_mem (QuotientGroup.mk ⟨x, hxM⟩) hxbar
       (QuotientGroup.mk ⟨d, hd⟩)
-  refine conjSubgroup_eq_self_iff.mpr ?_
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ?_
   rw [Subgroup.mem_normalizer_iff]
   intro x
   constructor

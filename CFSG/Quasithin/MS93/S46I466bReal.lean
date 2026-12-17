@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S46I466bLin
 public import CFSG.Quasithin.MS93.S46I464Loc
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -17,28 +20,6 @@ section Grp
 
 variable {𝔾 : Type*} [Group 𝔾]
 
-theorem exists_mul_of_mem_sup_of_commute {H K : Subgroup 𝔾}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {g : 𝔾} (hg : g ∈ H ⊔ K) :
-    ∃ x ∈ H, ∃ y ∈ K, g = x * y := by
-  have hHN : H ≤ Subgroup.normalizer (K : Set 𝔾) := by
-    intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [hc x hx y hy, mul_inv_cancel_right]
-      exact hy
-    · intro hy
-      have hy' : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-      rw [hy']
-      have e := hc x⁻¹ (H.inv_mem hx) _ hy
-      rw [e, inv_mul_cancel_right]
-      exact hy
-  have hg' : g ∈ ((H ⊔ K : Subgroup 𝔾) : Set 𝔾) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right H K hHN] at hg'
-  obtain ⟨x, hx, y, hy, rfl⟩ := hg'
-  exact ⟨x, hx, y, hy, rfl⟩
-
 theorem card_sup_mul_card_inf_of_commute {H K : Subgroup 𝔾} [Finite H] [Finite K]
     (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
     Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
@@ -52,7 +33,7 @@ theorem card_sup_mul_card_inf_of_commute {H K : Subgroup 𝔾} [Finite H] [Finit
       rw [hf]
       exact Subgroup.mul_mem_sup x.2 y.2
     · intro hg
-      obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hg
+      obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
       exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), hf _ _⟩
   have hker : Nat.card f.ker = Nat.card ↥(H ⊓ K) := by
     refine Nat.card_congr
@@ -96,7 +77,7 @@ theorem exists_uloc_mul_zloc (hfull : IsSL3Full M T L) {y : Vtx (puAmalgam h.le)
     (hy : IsMVtx _ y) {z : (puAmalgam h.le).Universal} (hz : z ∈ ZM (puAmalgam h.le) y) :
     ∃ u ∈ Uloc h.le L y, ∃ ζ ∈ Zloc h.le L y, z = u * ζ := by
   rw [zm_eq_uloc_sup_zloc h hfull hy] at hz
-  refine exists_mul_of_mem_sup_of_commute (fun u hu ζ hζ => ?_) hz
+  refine HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu ζ hζ => ?_) hz
   exact (Subgroup.mem_centralizer_iff.mp (zloc_le_centralizer_stab h hfull hy hζ) u
     (puTrans_le_stab h.le _ y hu))
 
@@ -178,7 +159,7 @@ theorem mem_normalizer_qv_of_toSL3 {y ρ : Vtx (puAmalgam h.le)} (hy : IsMVtx _ 
       simp [mul_assoc]
     rw [e]
     exact Subgroup.mul_mem _ (hQT h2) ht'
-  refine mem_normalizer_of_map_conj_le ?_ ?_
+  refine Ch1Sec3.mem_normalizer_of_map_conj_le ?_ ?_
   · rintro _ ⟨t, ht, rfl⟩
     exact key g hg t ht
   · rintro _ ⟨t, ht, rfl⟩
@@ -190,7 +171,7 @@ theorem mem_normalizer_qv_of_toSL3 {y ρ : Vtx (puAmalgam h.le)} (hy : IsMVtx _ 
 omit [Fintype F] hφ in
 theorem finite_of_le_stab {y : Vtx (puAmalgam h.le)} (hy : IsMVtx _ y)
     {K : Subgroup (puAmalgam h.le).Universal} (hK : K ≤ stab _ y) : Finite K :=
-  have := finite_stab h hy
+  have := S310.finite_stab_of_isMVtx h hy
   Finite.of_injective _ (Subgroup.inclusion_injective hK)
 
 omit [Fintype F] hφ in
@@ -221,7 +202,7 @@ theorem exists_rot {x ρ : Vtx (puAmalgam h.le)} (hx : IsMVtx _ x)
   set P := fixN (natImage ψ (Qv (puAmalgam h.le) ρ)) with hPdef
   set R' := ⁅Uloc h.le L x, A'⁆ with hR'def
   have hUs : Uloc h.le L x ≤ stab _ x := puTrans_le_stab h.le _ x
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) x
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) x
   have hHU : ⁅ZM (puAmalgam h.le) x, Qv _ ρ⁆ = ⁅Uloc h.le L x, Qv _ ρ⁆ :=
     commutator_zm_eq_uloc h hfull hx hT
   have hmemH : ∀ u : ↥(Uloc h.le L x),
@@ -281,15 +262,15 @@ theorem exists_rot {x ρ : Vtx (puAmalgam h.le)} (hx : IsMVtx _ x)
     exact Subgroup.pow_mem _ hg₀N _
   have hg₁H : (g₁ : (puAmalgam h.le).Universal) ∈
       Subgroup.normalizer ((⁅ZM (puAmalgam h.le) x, Qv _ ρ⁆ : Subgroup _) : Set _) :=
-    le_normalizer_of_map_conj_le (Z := Subgroup.zpowers (g₁ : (puAmalgam h.le).Universal))
+    AGLEmbedding.le_normalizer_of_forall_map_conj_le (K := Subgroup.zpowers (g₁ : (puAmalgam h.le).Universal))
       (fun k hk => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
         have hks : (g₁ : (puAmalgam h.le).Universal) ^ n ∈ stab (puAmalgam h.le) x :=
           Subgroup.zpow_mem _ g₁.2 n
         have hkN : (g₁ : (puAmalgam h.le).Universal) ^ n ∈
             Subgroup.normalizer (Qv (puAmalgam h.le) ρ : Set _) := Subgroup.zpow_mem _ hg₁N n
-        rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
-          (stab_le_normalizer_zm _ x hks), map_conj_eq_of_mem_normalizer hkN])
+        rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
+          (stab_le_normalizer_zm _ x hks), LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hkN])
       (Subgroup.mem_zpowers _)
   have hconj : ∀ u : ↥(Uloc h.le L x), ∃ hm : (g₁ : (puAmalgam h.le).Universal) * u *
       (g₁ : (puAmalgam h.le).Universal)⁻¹ ∈ Uloc h.le L x,
@@ -303,7 +284,7 @@ theorem exists_rot {x ρ : Vtx (puAmalgam h.le)} (hx : IsMVtx _ x)
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hA'.trans hUn)
   have hRmapU : R'.map (MulAut.conj (g₁ : (puAmalgam h.le).Universal)).toMonoidHom ≤
       Uloc h.le L x :=
-    (Subgroup.map_mono hRU).trans (map_conj_eq_of_mem_normalizer (hUn g₁.2)).le
+    (Subgroup.map_mono hRU).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hUn g₁.2)).le
   have hinf : R' ⊓ R'.map (MulAut.conj (g₁ : (puAmalgam h.le).Universal)).toMonoidHom = ⊥ := by
     rw [eq_bot_iff]
     rintro _ ⟨hwR, w', hw'R, rfl⟩
@@ -356,7 +337,7 @@ theorem exists_rot {x ρ : Vtx (puAmalgam h.le)} (hx : IsMVtx _ x)
     exact hUZ hH
   · have hRmap : R'.map (MulAut.conj (g₁ : (puAmalgam h.le).Universal)).toMonoidHom ≤
         ⁅ZM (puAmalgam h.le) x, Qv _ ρ⁆ :=
-      (Subgroup.map_mono hle).trans (map_conj_eq_of_mem_normalizer hg₁H).le
+      (Subgroup.map_mono hle).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg₁H).le
     have : Finite ↥R' := finite_of_le_stab h hx (hRU.trans hUs)
     have : Finite ↥(R'.map (MulAut.conj (g₁ : (puAmalgam h.le).Universal)).toMonoidHom) :=
       finite_of_le_stab h hx (hRmapU.trans hUs)
@@ -390,7 +371,7 @@ theorem exists_transv {y ρ : Vtx (puAmalgam h.le)} (hy : IsMVtx _ y)
   obtain ⟨h2, -⟩ := fixN_natImage_qv h hφ h464 hsq hy hyρ hψ
   set P := fixN (natImage ψ (Qv (puAmalgam h.le) ρ)) with hPdef
   have hUs : Uloc h.le L y ≤ stab _ y := puTrans_le_stab h.le _ y
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) y
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) y
   have hZs : Zloc h.le L y ≤ stab _ y := puTrans_le_stab h.le _ y
   have hZc := zloc_le_centralizer_stab h hfull hy
   have hZρZ : ZH (puAmalgam h.le) ρ ≤ ZM _ y := zh_le_zm _ hyρ

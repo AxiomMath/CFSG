@@ -29,10 +29,6 @@ theorem a7main_W_le (H : Subgroup G) : a7W H ≤ pCoreOf 2 H :=
   (Subgroup.closure_le _).mpr fun _ hx => hx.1.1
 
 omit [Finite G] in
-theorem a7main_W_le_centralizer (H : Subgroup G) : a7W H ≤ centralizer (pCoreOf 2 H : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1.2
-
-omit [Finite G] in
 theorem a7main_mem_W_of {H : Subgroup G} {x : G} (hxS : x ∈ pCoreOf 2 H)
     (hxC : x ∈ centralizer (pCoreOf 2 H : Set G)) (hx2 : x ^ 2 = 1) : x ∈ a7W H :=
   Subgroup.subset_closure ⟨⟨hxS, hxC⟩, hx2⟩
@@ -99,7 +95,7 @@ theorem gl83RelPair2A7Module_proved
   obtain ⟨A, hA, hAι⟩ := hF.exists_offender hRW fun a haV ha2 haS =>
     hF.rank_ge_four hY₁I hY₁n hperf hι hVY hRW hR0 hRY haV ha2 haS
   have hbound := hF.card_a7W_le hJH hJι hJKS hVJ hA hAι
-  have hWel : IsElemAbelian 2 (a7W H) := B2F.isElemAbelian_omegaOneCenterOf _
+  have hWel : IsElemAbelian 2 (a7W H) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hWn : H ≤ normalizer (a7W H : Set G) := by
     have := CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 H)
     rw [hF.H_norm] at this
@@ -114,7 +110,7 @@ theorem gl83RelPair2A7Module_proved
       rw [hF.ker_eq] at this
       exact ⟨j, this, rfl⟩
     have hjS : (j : G) ∈ pCoreOf 2 H := hJKS ⟨hjJ, hjK⟩
-    have hc := Subgroup.mem_centralizer_iff.mp (a7main_W_le_centralizer H hw) j hjS
+    have hc := Subgroup.mem_centralizer_iff.mp (a7r_a7W_le_centralizer H hw) j hjS
     rw [hc]
     group
   have hX₀W : a7J H ⁅pCoreOf 2 H, Y₁⁆ ≤ a7W H := a7main_J_le_of_normalizer hRW hWn
@@ -174,7 +170,7 @@ theorem gl83RelPair2A7Module_proved
     have hUeq : U.map (MulAut.conj h).toMonoidHom = U :=
       Subgroup.eq_of_le_of_card_ge hUh (by rw [hcard])
     exact mem_normalizer_iff_map_conj_eq.mpr hUeq
-  have hUS : U ≤ centralizer (pCoreOf 2 H : Set G) := hUW.trans (a7main_W_le_centralizer H)
+  have hUS : U ≤ centralizer (pCoreOf 2 H : Set G) := hUW.trans (a7r_a7W_le_centralizer H)
   have hUel : IsElemAbelian 2 U := by
     refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => hWel.2 x (hUW hx)⟩
     exact Subtype.ext (by

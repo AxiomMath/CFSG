@@ -254,7 +254,7 @@ theorem weakClosure_eq_bot_of_no_two_of_card_lt_four
     (h4 : ∀ A ∈ Ω, A ≤ T → Nat.card A < 4) :
     weakClosure T Ω = ⊥ := by
   refine le_bot_iff.mp (iSup₂_le fun A hA => iSup_le fun hAT => ?_)
-  have hp : IsPGroup 2 A := CFSG.Quasithin.E1.isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hA)
+  have hp : IsPGroup 2 A := Open.IsElemAbelian.isPGroup (hΩ.isElemAbelian A hA)
   obtain ⟨k, hk⟩ := hp.exists_card_eq
   have hne2 := h2 A hA
   have hlt4 := h4 A hA hAT
@@ -862,7 +862,7 @@ theorem exists_actualFusionData
     exact haz (Subtype.ext h)
   let Ah : Subgroup H := AO.subgroupOf H
   have hAh_p : IsPGroup 2 Ah := by
-    have hAO_p : IsPGroup 2 AO := (CFSG.Quasithin.E1.isPGroup_of_isElemAbelian hAab).map S.G.subtype
+    have hAO_p : IsPGroup 2 AO := (Open.IsElemAbelian.isPGroup hAab).map S.G.subtype
     exact hAO_p.of_equiv (Subgroup.subgroupOfEquivOfLe hAO_le_H).symm
   have hAh_le_Ca : Ah ≤ Subgroup.centralizer ({aHG} : Set H) := by
     intro x hx
@@ -871,7 +871,7 @@ theorem exists_actualFusionData
     have hxAO : (x : O) ∈ AO := hx
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hxAO
     have hcomm : (y : O) * aO = aO * (y : O) := by
-      have := CFSG.Quasithin.E1.commute_of_isElemAbelian hAab hy haA
+      have := StandardType.a8nr_comm_of_mem hAab hy haA
       simpa [aO] using congrArg (fun w : S.G => (w : O)) this
     have hxy : (x : O) = (y : O) := hyx.symm
     calc (x : O) * (aHG : O) = (y : O) * aO := by rw [hxy]
@@ -973,7 +973,7 @@ theorem setup_pCore_bot
       intro y
       apply Subtype.ext
       exact Subgroup.mem_centralizer_iff.mp hx (y : S.G) y.property
-    rw [CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple (X := L) hnc,
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (G := L) hnc,
       Subgroup.mem_bot] at hz
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val hz)
   exact CFSG.Quasithin.E1.pCoreOf_top_eq_bot_of_normal_simple L hnc hC

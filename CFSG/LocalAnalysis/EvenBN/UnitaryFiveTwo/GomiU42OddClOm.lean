@@ -20,7 +20,7 @@ theorem oddU42Free_POmegaOdd : OddU42Free .POmegaOdd := by
   have hf : 1 ≤ f := hadm.2.1
   have hn : 3 ≤ n := hadm.2.2.1
   have hstated : StatedClassicalModel S .POmegaOdd n 3 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hstated
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaOdd (Or.inl rfl)
     hstated K hK e
@@ -46,7 +46,7 @@ theorem oddU42Free_POmegaPlus : OddU42Free .POmegaPlus := by
   have hf : 1 ≤ f := hadm.2.1
   have hn : 4 ≤ n := hadm.2.2
   have hstated : StatedClassicalModel S .POmegaPlus n 3 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hstated
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaPlus
     (Or.inr (Or.inl rfl)) hstated K hK e
@@ -73,7 +73,7 @@ theorem oddU42Free_POmegaMinus : OddU42Free .POmegaMinus := by
   have hn4 : 4 ≤ n := hadm.2.2
   have hn : 1 ≤ n := by omega
   have hstated : StatedClassicalModel S .POmegaMinus n 3 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := id hstated
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaMinus
     (Or.inr (Or.inr rfl)) hstated hn K hK b c hirr e

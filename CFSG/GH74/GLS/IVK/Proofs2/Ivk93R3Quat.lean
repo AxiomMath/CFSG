@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93R3SL23
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93PGLType
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -269,7 +270,7 @@ theorem exists_quatW {H : Subgroup G} (hCH : Cen z ≤ H) (hz2 : orderOf z = 2)
     exact Subgroup.mem_subgroupOf.2 (hQsC (Subgroup.mem_subgroupOf.1 hy))
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQJ).toEquiv,
       Subgroup.card_map_of_injective C'.subtype_injective]
-    obtain ⟨e⟩ := ivk93l_equiv_map π hinjQ
+    obtain ⟨e⟩ := nonempty_mulEquiv_map π hinjQ
     rw [Nat.card_congr e.toEquiv, hQ₁map, hQb8]
   · exact Subtype.ext (congrArg (fun t : ↥C' => (t : HBar H)) hta2)
   · exact Subtype.ext (congrArg (fun t : ↥C' => (t : HBar H)) htb2)
@@ -318,7 +319,7 @@ theorem exists_quatW {H : Subgroup G} (hCH : Cen z ≤ H) (hz2 : orderOf z = 2)
         have h1 : ι y ∈ π.ker := hy
         have := hodd _ h1
         rwa [orderOf_injective ι hι] at this
-      exact GroupTheory.le_pPrimeCore_of_normal ψ.normal_ker (Nat.coprime_two_left.2 hodd')
+      exact LocalAnalysis.ComponentInitial.le_pPrimeCore ψ.normal_ker (Nat.coprime_two_left.2 hodd')
     have hψc : (⟨⁅a, b⁆, hcB⟩ : ↥(B.subgroupOf J)) ∈ ψ.ker := by
       have h1 : ι ⟨⁅a, b⁆, hcB⟩ = ⁅u', b₀'⁆ := by
         apply Subtype.ext

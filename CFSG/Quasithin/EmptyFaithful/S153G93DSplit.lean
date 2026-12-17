@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153G93Split
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -59,16 +61,6 @@ end Center
 
 section Structure
 
-theorem map_conj_eq_self_of_normal {Q : Type} [Group Q] {N : Subgroup Q} (hN : N.Normal) (g : Q) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact hN.conj_mem x hx g
-  · intro y hy
-    refine ⟨g⁻¹ * y * g, ?_, by show g * (g⁻¹ * y * g) * g⁻¹ = y; group⟩
-    have := hN.conj_mem y hy g⁻¹
-    simpa using this
-
 theorem exists_twoStruct (h38 : A38ForSQTKCat) (hS : A38TypesSimple) {Q : Type} [Group Q] [Finite Q]
     (hQ : IsQuotientOfSQTKTC Q) (hO2 : CFSG.pCore 2 Q = ⊥) {K : Subgroup Q} (hKn : K.Normal)
     (hK1 : K ≠ ⊥) (hmin : ∀ M : Subgroup Q, M.Normal → M ≤ K → M = ⊥ ∨ M = K)
@@ -82,7 +74,7 @@ theorem exists_twoStruct (h38 : A38ForSQTKCat) (hS : A38TypesSimple) {Q : Type} 
   · right
     refine ⟨N, N.map (MulAut.conj g).toMonoidHom, g, ?_⟩
     have hZ := inf_centralizer_eq_bot hKn hmin hnc
-    have hnn : ¬ N.Normal := fun h => hne (map_conj_eq_self_of_normal h g)
+    have hnn : ¬ N.Normal := fun h => hne (GroupTheory.ThreeTranspositions.map_conj_eq_of_normal h g)
     have hNcomp : N ∈ cComp (⊤ : Subgroup Q) := mem_cComp_top_of_isComponent hNc
     obtain ⟨Shat, _, φ, hφ, hSQ, Lhat, hLhat, hmap⟩ := exists_sqtk_cover hQ hO2 hNcomp
     have ha38 : A38Types ↥N := by
@@ -163,44 +155,6 @@ section Swap
 
 variable {Q : Type} [Group Q]
 
-theorem map_conj_mul (N : Subgroup Q) (x y : Q) :
-    N.map (MulAut.conj (x * y)).toMonoidHom =
-      (N.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [mul_assoc]
-
-theorem map_conj_eq_iff_mem_normalizer (N : Subgroup Q) (x : Q) :
-    N.map (MulAut.conj x).toMonoidHom = N ↔ x ∈ Subgroup.normalizer (N : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    constructor
-    · intro hy
-      rw [← h]
-      exact ⟨y, hy, rfl⟩
-    · intro hy
-      rw [← h] at hy
-      obtain ⟨n, hn, hny⟩ := hy
-      have : n = y := by
-        have h2 : x * n * x⁻¹ = x * y * x⁻¹ := hny
-        simpa using h2
-      rw [← this]
-      exact hn
-  · intro h
-    ext y
-    constructor
-    · rintro ⟨n, hn, rfl⟩
-      exact (h n).1 hn
-    · intro hy
-      refine ⟨x⁻¹ * y * x, ?_, by show x * (x⁻¹ * y * x) * x⁻¹ = y; group⟩
-      have := (h (x⁻¹ * y * x)).2 (by
-        have e : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
-        rw [e]
-        exact hy)
-      exact this
-
 theorem TwoStruct.conj_cases {K N N' : Subgroup Q} {g : Q} (hK : TwoStruct K N N' g)
     (hKn : K.Normal) (x : Q) :
     N.map (MulAut.conj x).toMonoidHom = N ∨ N.map (MulAut.conj x).toMonoidHom = N' := by
@@ -220,10 +174,10 @@ theorem TwoStruct.index_normalizer {K N N' : Subgroup Q} {g : Q} (hK : TwoStruct
   rw [Subgroup.index_eq_two_iff]
   refine ⟨g, fun b => ?_⟩
   have hbg : N.map (MulAut.conj (b * g)).toMonoidHom = N'.map (MulAut.conj b).toMonoidHom := by
-    rw [map_conj_mul, ← hK.conj_eq]
+    rw [conj_map_mul, ← hK.conj_eq]
   have hne : N.map (MulAut.conj b).toMonoidHom ≠ N'.map (MulAut.conj b).toMonoidHom := fun h =>
     hK.ne (Subgroup.map_injective (MulAut.conj b).injective h)
-  rw [← map_conj_eq_iff_mem_normalizer, ← map_conj_eq_iff_mem_normalizer, hbg]
+  rw [← cc_map_conj_eq_iff, ← cc_map_conj_eq_iff, hbg]
   rcases hK.conj_cases hKn b with h1 | h1
   · rcases hK.conj_cases' hKn b with h2 | h2
     · exact absurd (h1.trans h2.symm) hne
@@ -242,7 +196,7 @@ theorem exists_swap_of_sylow {K N N' : Subgroup Q} {g : Q} (hK : TwoStruct K N N
   by_contra hcon
   push Not at hcon
   have hTP : T ≤ Subgroup.normalizer (N : Set Q) := fun t ht => by
-    rw [← map_conj_eq_iff_mem_normalizer]
+    rw [← cc_map_conj_eq_iff]
     rcases hK.conj_cases hKn t with h | h
     · exact h
     · exact absurd h (hcon t ht)

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Norm
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Iso
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,9 +27,6 @@ structure I224Ctx (p : ℕ) (B L : Subgroup Ω) : Prop where
     (_ : F ≤ B ⊓ Subgroup.normalizer (L : Set Ω) ∧
       Nat.card ↥(B ⊓ Subgroup.normalizer (L : Set Ω)) ≤ p * Nat.card F),
     L ⊓ Subgroup.centralizer (F : Set Ω)
-
-theorem i224_elem_comm {p : ℕ} {B : Subgroup Ω} (hB : CFSG.Open.IsElemAbelian p B) {x y : Ω}
-    (hx : x ∈ B) (hy : y ∈ B) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hB hx hy
 
 theorem i224K_conj {B L : Subgroup Ω} {b : Ω} (hb : b ∈ B) {x : Ω} (hx : x ∈ i224K B L) :
     b * x * b⁻¹ ∈ i224K B L := by
@@ -54,7 +52,7 @@ theorem i224W_conj {p : ℕ} {B K : Subgroup Ω} (hB : CFSG.Open.IsElemAbelian p
     show b * y * b⁻¹ ∈ Subgroup.centralizer (E : Set Ω)
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
-    have c1 : Commute h b := i224_elem_comm hB (hE.1 hh) hb
+    have c1 : Commute h b := Open.IsElemAbelian.comm hB (hE.1 hh) hb
     have c2 : Commute h y := (Subgroup.mem_centralizer_iff.1 hy.2 h hh)
     exact ((c1.mul_right c2).mul_right c1.inv_right).eq
   exact key hw
@@ -92,7 +90,7 @@ theorem i224_norm_elt [Finite Ω] (hc : I224Ctx p B L) {R F : Subgroup Ω} (hRB 
       (∀ g₀ ∈ R, ∃ z : Ω, (∀ u ∈ i224Cj g₀ L, u * z = z * u) ∧ n = (g₀ * y * g₀⁻¹) * z) ∧
       (∀ Y : Subgroup Ω, (∀ g ∈ R, ∀ y ∈ Y, ∀ u ∈ L, y * (g * u * g⁻¹) = (g * u * g⁻¹) * y) →
         ∀ y ∈ Y, y * n = n * y) := by
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => i224_elem_comm hc.elem hx hy
+  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => Open.IsElemAbelian.comm hc.elem hx hy
   have hmemcj : ∀ g (x : Ω), x ∈ L → g * x * g⁻¹ ∈ i224Cj g L := fun g x hx => by
     rw [mem_i224Cj]
     have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
@@ -119,7 +117,7 @@ theorem i224_norm_elt [Finite Ω] (hc : I224Ctx p B L) {R F : Subgroup Ω} (hRB 
   have hFR : F ⊓ R = ⊥ := by
     rw [eq_bot_iff, ← hRA]
     exact inf_le_inf_right _ hFA
-  have hcFR := i224_card_sup (P := F) (Q := R)
+  have hcFR := card_sup_of_comm (K := F) (N := R)
     (fun x hx y hy => hBc x (hFB hx) y (hRB hy)) hFR
   have hnC : (N ⟨y, hyL⟩ : Ω) ∈ Subgroup.centralizer ((F ⊔ R : Subgroup Ω) : Set Ω) := by
     have hle : F ⊔ R ≤ Subgroup.centralizer ({(N ⟨y, hyL⟩ : Ω)} : Set Ω) := by

@@ -7,6 +7,8 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 public import CFSG.RankThree.PartTwo.KFacts.KP14Monomial
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofTv
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -89,7 +91,7 @@ theorem conj_field_pow_sp4 (g : StatedSp 2 F) (φ : F ≃+* F) (j : ℕ) :
   | succ j ih =>
     have h1 : fieldAut 2 F φ * MulAut.conj (proj 2 F (spIter g φ j)) * (fieldAut 2 F φ)⁻¹ =
         MulAut.conj (proj 2 F (fieldSp 2 F φ (spIter g φ j))) := by
-      rw [Item224KFactsProof.mul_conj_mul_inv, fieldAut_proj]
+      rw [Fischer.mul_conj_mul_inv, fieldAut_proj]
     rw [pow_succ', ih, pow_succ']
     calc MulAut.conj (proj 2 F g) * fieldAut 2 F φ *
           (MulAut.conj (proj 2 F (spIter g φ j)) * fieldAut 2 F (φ ^ j)) =
@@ -140,7 +142,7 @@ theorem natRep_conj_semPsi (A h : GL ι F) (φ : F ≃+* F) (v : ι → F) :
       ((h : Matrix ι ι F).map φ) *ᵥ (((A⁻¹ : GL ι F) : Matrix ι ι F) *ᵥ v) := by
     funext i
     have := RingHom.map_mulVec (φ : F →+* F) (h : Matrix ι ι F) ((semPsi A φ).symm v) i
-    rw [RingEquiv.coe_toRingHom] at this
+    rw [RingHom.coe_coe] at this
     rw [this]
     congr 1
     funext j
@@ -177,7 +179,7 @@ theorem semPsi_iterate (g : StatedSp 2 F) (φ : F ≃+* F) (j : ℕ) (v : Fin 2 
     have := RingHom.map_mulVec (φ : F →+* F)
       ((((spIter g φ j : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) (fun i => (φ ^ j) (v i)) i
-    rw [RingEquiv.coe_toRingHom] at this
+    rw [RingHom.coe_coe] at this
     rw [this, pow_succ']
     rfl
 
@@ -193,7 +195,7 @@ theorem semPsi_β (g : StatedSp 2 F) (φ : F ≃+* F) (u v : Fin 2 ⊕ Fin 2 →
   have h2 : (spJ 2 F *ᵥ fun i => φ (v i)) = fun i => φ ((spJ 2 F *ᵥ v) i) := by
     funext i
     have := RingHom.map_mulVec (φ : F →+* F) (spJ 2 F) v i
-    rw [RingEquiv.coe_toRingHom, hJ] at this
+    rw [RingHom.coe_coe, hJ] at this
     rw [this]
     rfl
   rw [h2, dotProduct, dotProduct, map_sum]

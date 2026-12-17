@@ -92,7 +92,7 @@ theorem core (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X)
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := le_normalizer_pResidualOf X
   obtain ⟨A₀, hA₀, hA₀Q⟩ := exists_offender hJ
   obtain ⟨hmS, -, -, hWWQ⟩ := offender_equality h hA₀ (hall A₀ hA₀ hA₀Q)
-  have hZJ : Z ≤ J := le_sup_right.trans (le_thompsonJ_of_isMax' hmS)
+  have hZJ : Z ≤ J := le_sup_right.trans (CGT.PushingUpLit.T2K.le_thompsonJ' hmS)
   obtain ⟨g₀, hg₀, hgen'⟩ := hgen
   obtain ⟨hIeq, hLI⟩ := conjJoin_eq_sup_cj h hg₀ hgen'
   set I := CFSG.Quasithin.F53Push.conjJoin X J with hI
@@ -131,7 +131,7 @@ theorem core (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X)
     refine Subgroup.subset_closure ⟨⟨hZJ hz.1, hz.2⟩, ?_⟩
     exact h.elemAbelian.2 z hz.1
   · intro w hw
-    obtain ⟨z, hz, c, hc, hwzc⟩ := mem_sup_of_le_normalizer (N := Z) (K := D) hDZ
+    obtain ⟨z, hz, c, hc, hwzc⟩ := ABGTheoremB.exists_mul_of_mem_sup (A := Z) (B := D) hDZ
       (hMD (le_sup_left (a := W) (b := Z) hw))
     refine ⟨z, ⟨hz, Subgroup.mem_centralizer_iff.mpr fun j hj => ?_⟩, c, hc.2, hwzc⟩
     have hjX : j ∈ X := hJX hj

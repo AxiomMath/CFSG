@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.MB3.LnSevenOne
 public import CFSG.RankThree.PartOne.MB3.LnSevenGLTwo
 public import CFSG.RankThree.PartOne.MB3.LnSevenReindex
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -137,8 +138,6 @@ theorem dd_pow (a b k : ZMod 7) :
   congr 2
   · exact (cSL_pow_val_eq (n := a.val * k.val) (by simp [mul_comm])).symm
   · exact (cSL_pow_val_eq (n := b.val * k.val) (by simp [mul_comm])).symm
-
-theorem val_one_seven : (1 : ZMod 7).val = 1 := by decide
 
 theorem val_three_seven : (3 : ZMod 7).val = 3 := by decide
 

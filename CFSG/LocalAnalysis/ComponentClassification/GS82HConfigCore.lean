@@ -12,15 +12,11 @@ open scoped commutatorElement MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem nonempty_quot_equiv_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (A ⧸ pPrimeCore 2 A ≃* B ⧸ pPrimeCore 2 B) :=
-  ⟨QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)⟩
-
 theorem isSLTwoOver_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {q : ℕ}
     (h : HarrisLit.IsSLTwoOver q (A ⧸ pPrimeCore 2 A)) :
     HarrisLit.IsSLTwoOver q (B ⧸ pPrimeCore 2 B) := by
   obtain ⟨F, hF, hFt, hFq, ⟨eA⟩⟩ := h
-  obtain ⟨e'⟩ := nonempty_quot_equiv_of_mulEquiv e
+  obtain ⟨e'⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr e
   exact ⟨F, hF, hFt, hFq, ⟨e'.symm.trans eA⟩⟩
 
 theorem nonempty_quot_equiv_of_central_surj

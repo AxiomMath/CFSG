@@ -152,32 +152,6 @@ theorem noCfgS429_of_inner {S : Type} [Group S] [Finite S] (hZ : Subgroup.center
   exact not_isType429_of_dvd hN ((Subgroup.card_quotient_dvd_card _).trans hK) hB hL hU h7 h12
     h22 hJ hc.isType
 
-theorem center_eq_bot_of_simple {S : Type*} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center S := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
-
-theorem card_centralizer_congr {S T : Type*} [Group S] [Group T] (φ : S ≃* T) (x : S) :
-    Nat.card (Subgroup.centralizer ({x} : Set S)) =
-      Nat.card (Subgroup.centralizer ({φ x} : Set T)) := by
-  have hmap : (Subgroup.centralizer ({x} : Set S)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ x} : Set T) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact hz.map φ.toMonoidHom
-    · intro hy
-      refine ⟨φ.symm y, φ.injective ?_, φ.apply_symm_apply y⟩
-      rw [map_mul, map_mul, φ.apply_symm_apply, hy]
-  rw [← hmap]
-  exact Nat.card_congr (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).toEquiv
-
 end RowV
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK429

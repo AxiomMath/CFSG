@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HSU3
 public import CFSG.Quasithin.Background.HBang
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -112,12 +114,6 @@ theorem exists_anisotropic (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   obtain ⟨c, hc⟩ := eq_smul_of_isotropic hK hu0 (h u huW) (h u' hu'W) hk
   have h3 := (LinearIndependent.pair_iff.mp hli) c (-1) (by rw [hc, neg_one_smul, add_neg_cancel])
   exact one_ne_zero (neg_eq_zero.mp h3.2)
-
-omit [Finite K] in
-theorem odd_nsmul_eq {p : ℕ} (hp : Odd p) (y : Fin 3 → K) : p • y = y := by
-  obtain ⟨m, rfl⟩ := hp
-  rw [add_smul, one_smul, mul_comm, mul_smul, two_smul, CharTwo.add_self_eq_zero, smul_zero,
-    zero_add]
 
 theorem eq_zero_of_mem_fixSub_of_perp (hK : Nat.card K = (2 ^ n) ^ 2)
     {A : Matrix (Fin 3) (Fin 3) K} (hA : IsUnitaryM n A)
@@ -555,7 +551,7 @@ theorem le_rkIdx_fixV_of_odd (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     (hp2 : p ≠ 2) {x : MulAut (StdMod (Fin 3) K)} (hxX : x ∈ X) (hxo : orderOf x = p) :
     4 * n ≤ rkIdx (fixV (Subgroup.zpowers x)) := by
   have : Finite (MulAut (StdMod (Fin 3) K)) := MulEquiv.finite_left
-  have hK' := card_eq_two_pow hK
+  have hK' := card_eq_two_pow_of_card hK
   have hΓ := hasScalarCommutant' (by omega) hK
   have hp : p.Prime := hpf.out
   have hpodd : Odd p := hp.eq_two_or_odd'.resolve_left hp2
@@ -814,7 +810,7 @@ theorem le_rkIdx_fixV_of_odd (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hz := mem_zpowers_of_isCyclic hcyc hexp hxmem hx1 hzmem
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
   have hb0fix : Multiplicative.ofAdd (b 0) ∈ fixV (Subgroup.zpowers (matAut Ag)) := by
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     exact congrArg Multiplicative.ofAdd hb0
   have h1 : toAddMap (matAut gz) (b 0) = b 0 := by
     rw [← hk]
@@ -857,7 +853,7 @@ theorem le_betaH (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hxo : orderOf (y : MulAut (StdMod (Fin 3) K)) = p := by
     rw [Subgroup.orderOf_coe, hy]
   have hUx : U ≤ fixV (Subgroup.zpowers (y : MulAut (StdMod (Fin 3) K))) := fun u hu =>
-    mem_fixV_zpowers_iff.mpr (y.2.2 u hu)
+    mem_fixV_zpowers_iff_apply.mpr (y.2.2 u hu)
   have h1 := le_rkIdx_fixV_of_odd hn hK hLX hXN hB hp2 y.2.1 hxo
   have h2 := rkIdx_anti hUx
   exact_mod_cast h1.trans h2
@@ -871,7 +867,7 @@ theorem H2_SU3_beta {V : Type*} [CommGroup V] [Finite V] {L M : Subgroup (MulAut
     ((4 * n : ℕ) : ℕ∞) ≤ betaH M := by
   obtain ⟨K, _, _, hK, hreal⟩ := hL
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-    Nat.prime_two (by omega : 1 ≤ 2 * n) (SU3.card_eq_two_pow hK)
+    Nat.prime_two (by omega : 1 ≤ 2 * n) (card_eq_two_pow_of_card hK)
   obtain ⟨e, h1, h2⟩ := exists_transport_natural hreal hLM hMN
   rw [← betaH_map_congrHom e]
   exact le_betaH hn hK h1 h2 ((hypBang_map_congrHom e).mpr hB)

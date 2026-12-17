@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6XChain
 public import CFSG.ClassicalInvolution.Q3.Q3T6XStmt
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -68,15 +71,15 @@ theorem bstar_of_min {S : Set F} (hD : DiagInputNormOn F S) {J K : Subgroup F} {
   have c02 : q * q2 = q2 * q := h2 q hqV q2 hq2m
   have c03 : q * q3 = q3 * q := h3 q hqV q3 hq3m
   have c12 : q1 * q2 = q2 * q1 := by
-    have := conj_comm_aux (a := a) c01
+    have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := a) c01
     rw [← hq1d, ← hq2d] at this
     exact this
   have c13 : q1 * q3 = q3 * q1 := by
-    have := conj_comm_aux (a := a) c02
+    have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := a) c02
     rw [← hq1d, ← hq3d] at this
     exact this
   have c23 : q2 * q3 = q3 * q2 := by
-    have := conj_comm_aux (a := a) c12
+    have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := a) c12
     rw [← hq2d, ← hq3d] at this
     exact this
   have hg1 : g * q1 = q1 * g := h1 g hgV q1 hq1
@@ -232,7 +235,7 @@ theorem twoElementsNormalize_of_min {K : Subgroup F} {z : F} (hK : Mem3 K z)
   have hJ : Mem3 (conjSub g K) (g * z * g⁻¹) := hK.conj g
   have hvJ : g * k * g⁻¹ ∈ conjSub g K := conj_mem_conjSub hkK
   have hv2 : IsPGroup 2 (Subgroup.zpowers (g * k * g⁻¹)) := by
-    have := AscHypOmega.isPGroup_zpowers_conj hk2 g
+    have := isPGroup_zpowers_conj hk2 g
     simpa using this
   have hvz : (g * k * g⁻¹) * z = z * (g * k * g⁻¹) :=
     Subgroup.mem_centralizer_singleton_iff.mp hg
@@ -255,7 +258,7 @@ theorem twoElementsNormalize_of_min {K : Subgroup F} {z : F} (hK : Mem3 K z)
       · exact absurd (by rw [h]; exact Subgroup.one_mem _) hkz
       · exact absurd (by rw [h]; exact Subgroup.mem_zpowers z) hkz
     · exact h4
-  have hv4 : orderOf (g * k * g⁻¹) = 4 := by rw [orderOf_conj_eq]; exact hk4
+  have hv4 : orderOf (g * k * g⁻¹) = 4 := by rw [Monster.GMS.orderOf_conj_aux]; exact hk4
   have htS : g * z * g⁻¹ ∈ invClass z := ⟨g, rfl⟩
   have htK : g * z * g⁻¹ ∈ Subgroup.normalizer (K : Set F) :=
     bstar_of_min h.diagNorm hJ hK htS hzS hvJ hv4 hvz

@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.Chevalley.CubicMonomialElementaryNine
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import CFSG.RankThree.SteinbergR3EOrdinaryECrossPrimeParts
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -23,7 +27,7 @@ theorem e6Qp_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : (p : ℤ) ∣ (q
     have : p = 4 := by omega
     exact absurd (this ▸ hp) (by norm_num)
   have h2 : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 2) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 2) (by norm_num) (by omega)
   have hQ1 : (q : ZMod p) ≠ 1 := fun h1 => by
     rw [h1] at hx
     apply h2
@@ -119,19 +123,19 @@ theorem e6Qp_ordProj (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     (R := (q : ℤ) ^ 10 + (q : ℤ) ^ 8 + (q : ℤ) ^ 6 + (q : ℤ) ^ 4 + (q : ℤ) ^ 2 + 1)
     (by rw [hcast, hn₀Z]; ring) hR3
   have h5 : ordProj[p] (q ^ 5 - 1) = 1 :=
-    CTE6.ordProj_eq_one_of_not_dvd fun hd => by
-      have := (CTE6.dvd_pow_sub_one_iff hq1' hord).1 hd
+    ordProj_eq_one fun hd => by
+      have := (LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf hq1' hord).1 hd
       omega
   have h9 : ordProj[p] (q ^ 9 - 1) = 1 :=
-    CTE6.ordProj_eq_one_of_not_dvd fun hd => by
-      have := (CTE6.dvd_pow_sub_one_iff hq1' hord).1 hd
+    ordProj_eq_one fun hd => by
+      have := (LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf hq1' hord).1 hd
       omega
   rw [(CFSG.RankThree.OrdinaryECrossPrime.ordinary_E_exact_cross_prime_order_parts hp hp3 hpq).1]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
   rw [h5, h9, h6, h8, h12]
   have hq1n : q - 1 ≠ 0 := by omega
   have hq1p : ordProj[p] (q - 1) = 1 :=
-    CTE6.ordProj_eq_one_of_not_dvd fun hd => hq1 (by
+    ordProj_eq_one fun hd => hq1 (by
       have := Int.natCast_dvd_natCast.2 hd
       rwa [Nat.cast_sub hq1', Nat.cast_one] at this)
   have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by

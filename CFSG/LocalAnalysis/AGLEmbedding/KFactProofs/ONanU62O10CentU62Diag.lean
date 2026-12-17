@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU62O10CentU62Perfe
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU62O10CentChain
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU62O10CentAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU62O10CentU62Twist
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -92,10 +94,10 @@ theorem centAlt_diag (κ : Fin 6 → ZMod 3) (a : gramSU uData M6)
   let y : GU6 := ⟨(a : GL (Fin 6) F4), a.2.1⟩
   have hy : (y : GL (Fin 6) F4) = dK κ := ha
   have hy' : conj6 y = MulAut.conj (a : P6) := primeFormConjHom_eq_conj uData M6 a
-  have hker8 := (unitary_prime_form_full_semilinear_realization uData hC6 hn6 hq6).2.2.2.2.2.2.2.1
-  have hker : (primeFormFieldFactor uData hC6 hn6 hq6).ker = conj6.range := hker8
+  have hker8 := (unitary_prime_form_full_semilinear_realization uData hC6 three_le_six not_six_eq_three).2.2.2.2.2.2.2.1
+  have hker : (primeFormFieldFactor uData hC6 three_le_six not_six_eq_three).ker = conj6.range := hker8
   obtain ⟨r, s, hr, hs, hstrong, heq⟩ := card_centralizer_aut_mul conj6
-    (primeFormFieldFactor uData hC6 hn6 hq6) hker ker_conj6_le_center (a : P6) y hy'
+    (primeFormFieldFactor uData hC6 three_le_six not_six_eq_three) hker ker_conj6_le_center (a : P6) y hy'
   rw [card_ringAut_F4] at hr
   rw [card_ker_conj6] at hs heq
   have hC := card_centralizer_dvd_prod hy

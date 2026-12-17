@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.Catalog
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisInputs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_18
 
 public section
 
@@ -142,11 +143,6 @@ theorem gen4_of_sylow {K : Type} [Group K] [Finite K] (hT : TFacts) (T : Sylow 2
     ext x; simp [hf]
   rw [h1, Subgroup.subgroupOf_map_subtype]
   exact inf_eq_left.2 hPT'
-
-theorem T_nonabelian : ∃ u v : SylSL3_4, u * v ≠ v * u := by
-  refine ⟨⟨1, 0, 0⟩, ⟨0, 1, 0⟩, fun h => ?_⟩
-  have := congrArg UT3.c h
-  simp [UT3.mul_def] at this
 
 theorem simple_core_data {X : Type} [Group X] {K : Subgroup X} {T : Sylow 2 X}
     (hTK : (T : Subgroup X) ≤ K) (e : (T : Subgroup X) ≃* SylSL3_4) :

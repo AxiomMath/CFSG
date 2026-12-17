@@ -19,13 +19,6 @@ open CFSG.LieType.Universal.Spin (quadPlus quadMinus)
 
 section Simple
 
-theorem p4insporth_orthogonalGroup_eq {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    (Q : QuadraticForm (ZMod 2) V) :
-    TauCeti.QuadraticMap.orthogonalGroup Q = orthSub ⇑Q := by
-  ext g
-  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-  exact Iff.rfl
-
 theorem p4insporth_nonempty_proj_equiv {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [Nontrivial V] (Q : QuadraticForm (ZMod 2) V) :
     Nonempty (ProjElementary Q ≃* ↥(elementaryGroup Q)) := by
@@ -69,7 +62,7 @@ theorem p4insporth_simple_plus [Finite U] (hf : IsSymplectic f)
     have : Nontrivial (Fin n ⊕ Fin n → ZMod 2) := e.toLinearEquiv.symm.nontrivial
     obtain ⟨φ⟩ := p4insporth_nonempty_proj_equiv (quadPlus n (ZMod 2))
     have hs := isSimpleGroup_projElementary_quadPlus (K := ZMod 2) hn
-    rw [← p4insporth_orthogonalGroup_eq, commutator_orthogonalGroup_quadPlus hn]
+    rw [← GF2Type.Smith1979.W4Insp.orthogonalGroup_eq_orthSub, commutator_orthogonalGroup_quadPlus hn]
     exact φ.symm.isSimpleGroup
 
 theorem p4insporth_simple_minus [Finite U] (hf : IsSymplectic f)
@@ -88,7 +81,7 @@ theorem p4insporth_simple_minus [Finite U] (hf : IsSymplectic f)
       e.toLinearEquiv.symm.nontrivial
     obtain ⟨φ⟩ := p4insporth_nonempty_proj_equiv (quadMinus n (ZMod 2) 1 1)
     have hs := isSimpleGroup_projElementary_quadMinus (K := ZMod 2) hn hirr
-    rw [← p4insporth_orthogonalGroup_eq, commutator_orthogonalGroup_quadMinus hn hirr]
+    rw [← GF2Type.Smith1979.W4Insp.orthogonalGroup_eq_orthSub, commutator_orthogonalGroup_quadMinus hn hirr]
     exact φ.symm.isSimpleGroup
 
 end Simple

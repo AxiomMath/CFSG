@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFittingN
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsOmega
 public import CFSG.LocalAnalysis.UniquenessCase.UC22BarLemmas
 public import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -21,7 +22,7 @@ private theorem centTV_centralizer_V_le_M (D : Data G) (Ch : Choice2011 G)
   have hNZ : Subgroup.normalizer (D.Z : Set G) = D.M := by
     rw [← hUZ]
     exact D.normalizer_U_eq
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   exact (Subgroup.centralizer_le hZleV).trans
     ((Subgroup.centralizer_le_normalizer (D.Z : Set G)).trans (le_of_eq hNZ))
 
@@ -91,8 +92,8 @@ theorem inf_centralizer_V_le_pCoreOf_L (D : Data G) (Ch : Choice2011 G)
       exact (Subgroup.mem_normalizer_iff.mp (hLTnorm hn) k).1 hk
     have hO2L_le_O2S : CFSG.Open.pCoreOf 2 c.L ≤
         CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) :=
-      uc22main1_le_pCoreOf (K := c.L ⊔ D.T) (P := CFSG.Open.pCoreOf 2 c.L)
-        ((uc22main1_pCoreOf_le c.L).trans le_sup_left)
+      uc22main1_le_pCoreOf (Y := c.L ⊔ D.T) (W := CFSG.Open.pCoreOf 2 c.L)
+        ((uc22p20b_pCoreOf_le c.L).trans le_sup_left)
         (uc22main1_isPGroup_pCoreOf c.L)
         (fun n hn x hx => uc22main1_conj_mem_pCoreOf hnorm hn hx)
     have hO2S_le_T : CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) ≤ D.T :=
@@ -214,8 +215,8 @@ theorem centTVLeO2LT_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
   have hKp : IsPGroup 2 ↥((c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G)) :=
     Ctx23L.isPGroup_sup_inf_centralizer_V D Ch h4 h23 h1930 c
   have hKconj := Ctx23L.conj_mem_sup_inf_centralizer_V D Ch c
-  refine (uc22main1_le_pCoreOf (K := c.L ⊔ D.T)
-    (P := (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G)) inf_le_left hKp ?_) ?_
+  refine (uc22main1_le_pCoreOf (Y := c.L ⊔ D.T)
+    (W := (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G)) inf_le_left hKp ?_) ?_
   · intro n hn y hy
     exact hKconj n hn y hy
   · exact ⟨(le_sup_right : D.T ≤ c.L ⊔ D.T) hx.1, hx.2⟩

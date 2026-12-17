@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
 public import CFSG.HardMathSupport.Cooperstein.Proving.EvenWeightCard
 public import CFSG.Quasithin.H13.U3S1347P
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Init.Core
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -337,17 +340,8 @@ section Centre
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-omit [Finite V] in
-theorem exists_of_card_eq_two {H : Subgroup V} (h : Nat.card H = 2) :
-    ∃ e ∈ H, e ≠ 1 ∧ ∀ x ∈ H, x = 1 ∨ x = e := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : H)).mp h
-  refine ⟨y, y.2, fun h1 => hy (Subtype.ext h1), fun x hx => ?_⟩
-  by_cases hx1 : (⟨x, hx⟩ : H) = 1
-  · exact Or.inl (congrArg Subtype.val hx1)
-  · exact Or.inr (congrArg Subtype.val (huniq _ hx1))
-
 @[expose] noncomputable def tvCentre (g : MulAut V) : V :=
-  if h : Nat.card (commMap g).range = 2 then (exists_of_card_eq_two h).choose else 1
+  if h : Nat.card (commMap g).range = 2 then (exists_eq_of_card_two h).choose else 1
 
 section
 
@@ -357,19 +351,19 @@ include hg
 omit [Finite V] in
 theorem tvCentre_mem : tvCentre g ∈ (commMap g).range := by
   rw [tvCentre, dite_eq_left hg]
-  exact (exists_of_card_eq_two hg).choose_spec.1
+  exact (exists_eq_of_card_two hg).choose_spec.1
 
 omit [Finite V] in
 theorem tvCentre_ne_one : tvCentre g ≠ 1 := by
   rw [tvCentre, dite_eq_left hg]
-  exact (exists_of_card_eq_two hg).choose_spec.2.1
+  exact (exists_eq_of_card_two hg).choose_spec.2.1
 
 omit [Finite V] in
 theorem mem_commRange_iff {x : V} : x ∈ (commMap g).range ↔ x = 1 ∨ x = tvCentre g := by
   constructor
   · intro hx
     rw [tvCentre, dite_eq_left hg]
-    exact (exists_of_card_eq_two hg).choose_spec.2.2 x hx
+    exact (exists_eq_of_card_two hg).choose_spec.2.2 x hx
   · rintro (rfl | rfl)
     · exact (commMap g).range.one_mem
     · exact tvCentre_mem hg
@@ -419,18 +413,6 @@ theorem eq_sum_pairVec : ∀ x : Fin 6 → ZMod 2, ∑ k, x k = 0 →
 
 theorem sum_allOnes_add_pairVec : ∀ i j : Fin 6, ∑ l, (allOnes 6 + pairVec i j) l = 0 := by
   decide
-
-theorem exists_ne_ne_fin_six : ∀ i j : Fin 6, ∃ k, k ≠ i ∧ k ≠ j := by
-  decide
-
-omit [Finite V] in
-theorem pow_val_add_of_sq {v : V} (hv : v * v = 1) (a b : ZMod 2) :
-    v ^ (a + b).val = v ^ a.val * v ^ b.val := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · rw [show (1 + 1 : ZMod 2) = 0 from rfl, ZMod.val_zero, ZMod.val_one, pow_zero, pow_one, hv]
 
 variable (h2 : ∀ v : V, v * v = 1)
 
@@ -637,22 +619,6 @@ end Natural
 
 section Classify
 
-theorem card_evenWeightOnes_six : Nat.card (evenWeightOnes 6) = 2 := by
-  have hmem : allOnes 6 ∈ evenWeight 6 := by
-    show ∑ _i : Fin 6, (1 : ZMod 2) = 0
-    decide
-  have hone : (⟨allOnes 6, hmem⟩ : evenWeight 6) ∈ evenWeightOnes 6 :=
-    mem_evenWeightOnes_of_forall_eq (c := 1) fun _ => rfl
-  rw [Nat.card_eq_two_iff' (0 : evenWeightOnes 6)]
-  refine ⟨⟨⟨allOnes 6, hmem⟩, hone⟩, fun h => ?_, ?_⟩
-  · have := congrArg (fun x : evenWeightOnes 6 => ((x : evenWeight 6) : Fin 6 → ZMod 2) 0) h
-    simp [allOnes] at this
-  · rintro ⟨⟨y, hy⟩, hy'⟩ hne
-    obtain ⟨c, hc⟩ := exists_forall_eq_of_mem_evenWeightOnes hy'
-    rcases zmod_two_cases c with rfl | rfl
-    · exact absurd (Subtype.ext (Subtype.ext (funext hc))) hne
-    · exact Subtype.ext (Subtype.ext (funext hc))
-
 theorem card_altHeart_six : Nat.card (altHeart 6) = 16 := by
   have h := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (evenWeightOnes 6)
   rw [CFSG.HardMathSupport.Cooperstein.Proving.card_evenWeight 6 (by norm_num),
@@ -674,7 +640,7 @@ theorem exists_mulEquiv_altHeart_of_isTv (h2 : ∀ v : V, v * v = 1) (hV : Nat.c
     obtain ⟨c, hc⟩ := exists_forall_eq_of_mem_evenWeightOnes hx
     rw [AddMonoidHom.mem_ker]
     show natMap ρ h2 (x : Fin 6 → ZMod 2) = 0
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [show (x : Fin 6 → ZMod 2) = 0 from funext hc, map_zero]
     · rw [show (x : Fin 6 → ZMod 2) = allOnes 6 from funext hc, natMap_allOnes h2 hρ htv hV]
   let φ : altHeart 6 →+ Additive V := QuotientAddGroup.lift (evenWeightOnes 6) φ₀ hle

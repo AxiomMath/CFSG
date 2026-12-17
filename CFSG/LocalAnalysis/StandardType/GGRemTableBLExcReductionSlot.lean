@@ -45,10 +45,10 @@ theorem ggRemainderTableBL_of_exc'
     GGTableBCxInputOn.mono (fun p lab h => ggRemTableBLExc2Label_of_exc p lab h) hCx
   have hMod1 : GGTableBModuleInputOn
       (fun p lab => GGRemTableBLExcLabel p lab ∧ ¬ GGE6TwoThreeLabel p lab) :=
-    ggTableBModuleInputOn_mono_exc (fun p lab h => ggRemTableBLExc2Label_of_exc p lab h) hMod
+    CFSG.StandardType.GGTableBModuleInputOn.mono (fun p lab h => ggRemTableBLExc2Label_of_exc p lab h) hMod
   have hAct1 : GGTableBActionInputOn
       (fun p lab => GGRemTableBLExcLabel p lab ∧ ¬ GGE6TwoThreeLabel p lab) :=
-    ggTableBActionInputOn_mono_exc (fun p lab h => ggRemTableBLExc2Label_of_exc p lab h) hAct
+    CFSG.StandardType.GGTableBActionInputOn.mono (fun p lab h => ggRemTableBLExc2Label_of_exc p lab h) hAct
   have hTv1 : GGLTransvectionCenterInputOn
       (fun p lab => GGRemTableBLExcLabel p lab ∧ ¬ GGE6TwoThreeLabel p lab) :=
     CorFourTwoVacMore.lTransvectionCenterInputOn_mono

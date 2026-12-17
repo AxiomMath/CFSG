@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +105,7 @@ theorem alt_orbit_nine (h23 : Input23_5) (h : Cex127 G m 3 B M E A N D) (hs : Se
       Subgroup.normalizer (barX 3 N K : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) :=
     barX_le_normalizer (inf_le_right.trans hAK)
   have hHp : IsPGroup 3 ↥(barX 3 N (E ⊓ A)) :=
-    Lemma129.isPGroup_barX ((A_el h).mono inf_le_right).isPGroup hA0N
+    GLTheoremA.S10.lemma105more_r4_isPGroup_map ((A_el h).mono inf_le_right).isPGroup hA0N
   obtain ⟨κ₀, hκ₀⟩ := exists_implementer (by omega) (by omega) D'.ψ hp hp2 hH hHp
   have hA0K : barX 3 N (E ⊓ A) ≤ barX 3 N K := (barX_mono129 inf_le_right).trans hle
   have hκself : ∀ a : ↥(barX 3 N (E ⊓ A)), κ₀ a = ⟨(a : ↥N ⧸ GLAPPrimeCore 3 ↥N), hA0K a.2⟩ := by
@@ -113,10 +115,10 @@ theorem alt_orbit_nine (h23 : Input23_5) (h : Cex127 G m 3 B M E A N D) (hs : Se
     rw [← hκ₀ a x]
   have hAcard : Nat.card A = 27 := by
     have := card_A_of_ne hp hs hFA
-    rw [card_eq_pow_pRank hp ((A_el h).mono hFA'), hr2] at this
+    rw [Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA'), hr2] at this
     simpa using this
   have hA0card : Nat.card (E ⊓ A : Subgroup G) ≤ 9 := by
-    have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := card_lt_of_lt' (A0_lt_A h)
+    have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := SignalizerFunctor.Helpers.subgroup_card_strict_mono (A0_lt_A h)
     have hdvd : Nat.card (E ⊓ A : Subgroup G) ∣ 3 ^ 3 := by
       have := Subgroup.card_dvd_of_le (inf_le_right : E ⊓ A ≤ A)
       rw [hAcard] at this
@@ -132,7 +134,7 @@ theorem alt_orbit_nine (h23 : Input23_5) (h : Cex127 G m 3 B M E A N D) (hs : Se
       _ = 9 := by norm_num
   have hAr : CFSG.Open.pRank 3 A = CFSG.Open.pRank 3 F + 1 := by
     have h1 := card_A_of_ne hp hs hFA
-    rw [card_eq_pow_pRank hp (A_el h), card_eq_pow_pRank hp ((A_el h).mono hFA'),
+    rw [Claims1116.card_eq_pow_pRank' hp (A_el h), Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA'),
       ← pow_succ'] at h1
     exact (Nat.pow_right_injective hp.two_le) h1
   obtain ⟨i, hi⟩ := alt_orbit_big h23 h hs D' hAK (Or.inr ⟨rfl, hδ4, hAr⟩) κ₀ hκ₀
@@ -220,7 +222,7 @@ theorem alt_case_of_norm (h23 : Input23_5) (h121 : Prop121_corStatement)
     exact D'.hfix f j hj
   have hFel : IsElemAbelian 3 F := (A_el h).mono hFA'
   have hFcard : Nat.card (barX 3 N F) = 3 ^ CFSG.Open.pRank 3 F := by
-    rw [card_barX_of_isPGroup hp hFN hFel.isPGroup, card_eq_pow_pRank hp hFel]
+    rw [card_barX_of_isPGroup hp hFN hFel.isPGroup, Claims1116.card_eq_pow_pRank' hp hFel]
   have hFmoves : ∀ j, j ∉ D'.Ω₀ → ∃ g ∈ permImage D'.ψ (barX 3 N F), g j ≠ j := by
     intro j hj
     have h9 : Nat.card (barX 3 N F) = 9 := by rw [hFcard, hr2]; norm_num
@@ -231,10 +233,10 @@ theorem alt_case_of_norm (h23 : Input23_5) (h121 : Prop121_corStatement)
     refine (mem_permImage D'.ψ).2 ⟨D'.κ f, ?_, rfl⟩
     rw [hκself]
     exact f.2
-  have hF : IsEkIn 3 2 A F := ⟨hFA', hFel, by rw [card_eq_pow_pRank hp hFel, hr2]⟩
+  have hF : IsEkIn 3 2 A F := ⟨hFA', hFel, by rw [Claims1116.card_eq_pow_pRank' hp hFel, hr2]⟩
   have hAr : CFSG.Open.pRank 3 A = 3 := by
     have h1 := card_A_of_ne hp hs hFA
-    rw [card_eq_pow_pRank hp (A_el h), card_eq_pow_pRank hp hFel, hr2] at h1
+    rw [Claims1116.card_eq_pow_pRank' hp (A_el h), Claims1116.card_eq_pow_pRank' hp hFel, hr2] at h1
     have h2 : (3 : ℕ) ^ CFSG.Open.pRank 3 A = 3 ^ 3 := by rw [h1]; norm_num
     exact (Nat.pow_right_injective hp.two_le) h2
   have hA0 : CFSG.Open.pRank 3 (E ⊓ A) = 2 :=

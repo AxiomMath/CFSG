@@ -101,7 +101,7 @@ theorem Ctx.exists_involution_A0 (hc : Ctx M Q Z B) {w : ℕ} (hw : Width Q Z w)
   have hcardU : Nat.card (GaloisField 2 m) ^ w ≤ Nat.card ↥U :=
     Tim79.QuadModel.card_ge_of_perp_singular (M₀.conj g) h'.hyperbolic hdim hU hperp
   rw [h.card] at hcardU
-  rw [card_conjSubgroup] at hcardL
+  rw [natCard_conjSubgroup] at hcardL
   have hpow : Nat.card Z ^ (w + 1) = Nat.card Z * Nat.card Z ^ w := by ring
   have key : Nat.card Z ^ (w + 1) ≤ Nat.card ↥(Q ⊓ QB (conjSubgroup g Z)) := by
     rw [hcardL, hpow]

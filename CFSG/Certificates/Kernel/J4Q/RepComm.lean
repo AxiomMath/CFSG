@@ -105,13 +105,10 @@ theorem v2N_ofFn (f : Nat → Bool) : v2N (V2.ofFn f) = bitsJ f := by
       rw [V2.toVec_apply] at hv'
       cases h1 : (V2.ofFn f).testBit j <;> cases h2 : f j <;>
         simp [h1, h2] at hv' ⊢
-    rw [ite_eq_left hj, ← testBit_v2N _ (by omega)]
+    rw [ite_eq_left hj, ← testBit_V2 _ (by omega)]
     exact hv
   · rw [ite_eq_right hj, Nat.testBit_lt_two_pow
       (hlt.trans_le (Nat.pow_le_pow_right (by norm_num) (by omega)))]
-
-theorem wf_ofFn (f : Nat → Bool) : (V2.ofFn f).wf = true := by
-  exact CFSG.Sporadic.J4.Native.V2.ofFn_wf f
 
 end Prim
 
@@ -126,12 +123,12 @@ theorem enc_powFuel (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) :
     by_cases he : e = 0
     · subst he
       exact id_enc hK
-    · have hb : Nat.beq e 0 = false := nbeq_false he
+    · have hb : Nat.beq e 0 = false := SlpM.chk_beq_false he
       have ih := enc_powFuel hK fuel (mulRows M M) (mulJ c rm m m) (e / 2) (mul_enc hK hM hM)
       change _ ∧ _ = Bool.rec (motive := fun _ => Nat)
         (strictN (powFuelK c rm one fuel (mulJ c rm m m) (Nat.div e 2)) fun r =>
           Bool.rec (motive := fun _ => Nat) r (mulJ c rm m r) (Nat.beq (Nat.mod e 2) 1)) one (Nat.beq e 0)
-      rw [hb, strictN_eq]
+      rw [hb, KS.Ord.strictN_eqO]
       simp only [he, ↓reduceIte]
       by_cases h2 : e % 2 = 1
       · have : Nat.beq (Nat.mod e 2) 1 = true := by
@@ -140,7 +137,7 @@ theorem enc_powFuel (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) :
         simp only [h2, ↓reduceIte]
         rw [this]
         exact mul_enc hK hM ih
-      · have : Nat.beq (Nat.mod e 2) 1 = false := nbeq_false h2
+      · have : Nat.beq (Nat.mod e 2) 1 = false := SlpM.chk_beq_false h2
         simp only [h2, ↓reduceIte]
         rw [this]
         exact ih

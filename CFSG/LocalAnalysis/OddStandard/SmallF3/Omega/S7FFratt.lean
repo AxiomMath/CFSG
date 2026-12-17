@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7E1
 public import TauCeti.Algebra.Group.Subgroup.Pointwise
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import TauCeti.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,19 +17,11 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem s7f_mem_normalizer_of_conj_le [Finite G] {H : Subgroup G} {c : G}
-    (h : ∀ x ∈ H, c * x * c⁻¹ ∈ H) : c ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro x ⟨s, hs, rfl⟩
-    simpa [MulAut.conj_apply] using h s hs
-  · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 theorem s7f_eq_one_of_mem_oddCore [Finite G] {E K : Subgroup G} (hE : IsPGroup 2 E) {x : G}
     (hxE : x ∈ E) (hxO : x ∈ oddCoreIn K) : x = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : ¬ 2 ∣ Nat.card (oddCoreIn K) := fun h2 =>
-    (Nat.not_even_iff_odd.mpr (odd_card_oddCoreIn K)) (even_iff_two_dvd.mpr h2)
+    (Nat.not_even_iff_odd.mpr (s888GT3_odd_card_oddCoreIn K)) (even_iff_two_dvd.mpr h2)
   exact Subgroup.disjoint_def.mp (TauCeti.disjoint_of_not_dvd_natCard_of_isPGroup hodd hE) hxO hxE
 
 theorem s7f_oddCore_comm_of_normalizes [Finite G] {M E : Subgroup G} (hEM : E ≤ M)
@@ -81,7 +74,7 @@ theorem s7f_M_decomp [Finite G] (h710c : Asc82Lemma710c) (h710d : Asc82Lemma710d
   intro m hm
   have hle : L ⊓ MSub S B ≤ normalizer ((MSub S B ⊓ centralizer (B : Set G) : Subgroup G) :
       Set G) := fun n hn =>
-    s7f_mem_normalizer_of_conj_le fun k hk => s7f_K_normal h710c hc n hn.2 k hk
+    mem_normalizer_of_forall_conj_mem fun k hk => s7f_K_normal h710c hc n hn.2 k hk
   have hm' : m ∈ (MSub S B ⊓ centralizer (B : Set G)) ⊔ (L ⊓ MSub S B) := by
     rw [← (h710d G t L S z g B hc).1]
     exact hm
@@ -121,7 +114,7 @@ theorem s7f_frattini [Finite G] (h36 : Asc82Lemma36) (h76 : Asc82Lemma76) (hP : 
     exact s7f_K_normal h710c hc m hm x (hE.1 hx)
   obtain ⟨c, hcK, hcE⟩ := exists_conj_le_of_isSylow2Of hE hE'2 hE'K
   have hcmN : c * m ∈ normalizer (E : Set G) := by
-    refine s7f_mem_normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hx' : m * x * m⁻¹ ∈ E' := ⟨x, hx, by simp [MulAut.conj_apply]⟩
     have h1 := hcE _ hx'
     have h2 : c * m * x * (c * m)⁻¹ = c * (m * x * m⁻¹) * c⁻¹ := by group

@@ -37,6 +37,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDSelOrth
 import CFSG.LocalAnalysis.StandardType.GGQTwoDSelModuleOfB2
 import CFSG.LocalAnalysis.StandardType.GGQTwoDL1PrimeToThree
 import CFSG.LocalAnalysis.StandardType.GGQTwoDSelBases
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 

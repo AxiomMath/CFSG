@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,27 +19,13 @@ section Centralizer
 
 variable {Z : Type*} [Group Z]
 
-theorem isPGroup_quotient_of_sup_eq_top {Lb Tb : Subgroup Z} [Lb.Normal] (hTb : IsPGroup 2 Tb)
-    (hsup : Lb ⊔ Tb = ⊤) : IsPGroup 2 (Z ⧸ Lb) := by
-  let g : Tb →* Z ⧸ Lb := (QuotientGroup.mk' Lb).comp Tb.subtype
-  have hgs : Function.Surjective g := by
-    intro q
-    obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective Lb q
-    have hz : z ∈ Lb ⊔ Tb := hsup ▸ mem_top z
-    obtain ⟨l, hl, t, ht, rfl⟩ := mem_sup_of_normal_left.mp hz
-    refine ⟨⟨t, ht⟩, ?_⟩
-    have hl1 : (QuotientGroup.mk' Lb) l = 1 := (QuotientGroup.eq_one_iff l).mpr hl
-    change (QuotientGroup.mk' Lb) t = (QuotientGroup.mk' Lb) (l * t)
-    rw [map_mul, hl1, one_mul]
-  exact hTb.of_surjective g hgs
-
 theorem centralizer_le_of_isPGroup_quotient [Finite Z] {Lb Tb : Subgroup Z} [Lb.Normal]
     (hTb : IsPGroup 2 Tb) (hsup : Lb ⊔ Tb = ⊤)
     (hO2 : ∀ K : Subgroup Z, K.Normal → IsPGroup 2 K → K = ⊥) :
     centralizer (Lb : Set Z) ≤ Lb := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set D := centralizer (Lb : Set Z) with hD
-  have hQ2 := isPGroup_quotient_of_sup_eq_top hTb hsup
+  have hQ2 := isPGroup_quotient_of_sup hTb hsup
   let f : D →* Z ⧸ Lb := (QuotientGroup.mk' Lb).comp D.subtype
   have hfk : f.ker ≤ center D := by
     intro d hd
@@ -69,20 +56,6 @@ theorem centralizer_le_of_isPGroup_quotient [Finite Z] {Lb Tb : Subgroup Z} [Lb.
   rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
   exact (QuotientGroup.eq_one_iff d).mp hj
 
-theorem centralizer_eq_map_center {Lb : Subgroup Z} (hle : centralizer (Lb : Set Z) ≤ Lb) :
-    centralizer (Lb : Set Z) = (center Lb).map Lb.subtype := by
-  ext z
-  constructor
-  · intro hz
-    refine ⟨⟨z, hle hz⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro l
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hz _ l.2)
-  · rintro ⟨l, hl, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hl ⟨h, hh⟩)
-
 end Centralizer
 
 section Kernel
@@ -95,7 +68,7 @@ theorem eq_bot_of_normal_of_isPGroup_two {N : Subgroup G} {Z : Type} [Group Z] (
   have hker2 : IsPGroup 2 ψ.ker := by
     have hk : ψ.ker = CFSG.pCore 2 ↥N := by
       ext y
-      rw [MonoidHom.mem_ker, hψk, CFSG.mem_openPCoreOf_iff]
+      rw [MonoidHom.mem_ker, hψk, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
     rw [hk]
     exact CFSG.pCore_isPGroup
   have hP2 : IsPGroup 2 (K.comap ψ) := hK2.comap_of_ker_isPGroup ψ hker2
@@ -103,7 +76,7 @@ theorem eq_bot_of_normal_of_isPGroup_two {N : Subgroup G} {Z : Type} [Group Z] (
   rw [eq_bot_iff]
   intro k hk
   obtain ⟨n, rfl⟩ := hψs k
-  exact (hψk n).mpr ((CFSG.mem_openPCoreOf_iff n).mpr (hPle hk))
+  exact (hψk n).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff n).mpr (hPle hk))
 
 end Kernel
 

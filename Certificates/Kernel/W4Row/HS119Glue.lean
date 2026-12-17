@@ -5,6 +5,8 @@ public import Certificates.Kernel.W4Row.HS119Cert
 public import Certificates.Kernel.SporSch.PairHS.HS2272Facts
 public import CFSG.Certificates.Kernel.W4Row.HS119KSound
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem tree' : ∀ k < 1024, k ≠ 0 → Nat.land (SPA k) 16777215 < k ∧
     Nat.shiftRight (SPA k) 24 < 4 :=
   fun k hk hk0 => ⟨(tree k hk hk0).1, (tree k hk hk0).2.1⟩
 
-theorem SE_zero : SE 0 = one 32 := treeAt_zero ((allN_iff _ _).1 s_tree 0 (by norm_num))
+theorem SE_zero : SE 0 = one 32 := KC.Yosh26900.tree_zero ((allN_iff _ _).1 s_tree 0 (by norm_num))
 
 theorem sg_rep {l : ℕ} (hl : l < 4) : RepF 3850 (fun x => fd 12 (Gt l) x) (sg l) := by
   rw [fun_fd_eq_pg]
@@ -125,7 +127,7 @@ theorem idx_eq_of_om {a b : ℕ} (ha : a < 1024) (hb : b < 1024)
     refine Equiv.ext fun i => Fin.ext ?_
     have h1 := congrArg Fin.val (h i i.isLt)
     rw [e_om ha, e_om hb, ← hσ, ← hτ] at h1
-    have h2 := om_inj (img_lt _ _) (img_lt _ _) h1
+    have h2 := om_inj (KC.LQT.M.GrpP.img_lt32 _ _) (KC.LQT.M.GrpP.img_lt32 _ _) h1
     rwa [img_code (by norm_num), img_code (by norm_num)] at h2
   rw [← hσ, ← hτ, hst]
 
@@ -161,7 +163,7 @@ theorem eq_of_om {x y : Equiv.Perm (Fin 3850)} (hx : x ∈ hsS) (hy : y ∈ hsS)
 theorem e_mul {a b m : ℕ} (ha : a < 1024) (hb : b < 1024) (hm : m < 1024)
     (h : mul 32 (SE a) (SE b) = SE m) : e a * e b = e m := by
   refine eq_of_om (hsS.mul_mem (e_memS ha) (e_memS hb)) (e_memS hm) fun i hi => Fin.ext ?_
-  have hb' : e b (omF i hi) = omF (img (SE b) i) (img_lt _ _) := Fin.ext (e_om hb hi)
+  have hb' : e b (omF i hi) = omF (img (SE b) i) (KC.LQT.M.GrpP.img_lt32 _ _) := Fin.ext (e_om hb hi)
   rw [Equiv.Perm.mul_apply, hb', e_om ha, e_om hm, ← h, img_mul32 hi]
 
 end HS2
@@ -222,7 +224,7 @@ theorem evH_small {c : ℕ} (hc : c < 1024) : RepF 3850 (evH c) (e c) := by
 theorem aLet_parts {c : ℕ} (h : aLetOK c = true) :
     (Nat.shiftRight c 10 = 2 ∨ Nat.shiftRight c 10 = 3) ∧ Nat.land c 1023 < 2 := by
   unfold aLetOK at h
-  rw [andB_iff, andB_iff, blt_iff, blt_iff] at h
+  rw [andB_iff, andB_iff, blt_eq_true, blt_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have h1' : 2048 ≤ c := Nat.le_of_ble_eq_true h1
   have h2' : c < 4096 := h2
@@ -259,14 +261,14 @@ theorem z_parts : HZ 0 < 1024 ∧ HZ 1 < 3850 ∧ (∀ q < 4, evH (HZ 0) q = q) 
     evH (HZ 0) (HZ 1) ≠ HZ 1 := by
   have h := c_z
   unfold zAt at h
-  rw [andB_iff, andB_iff, andB_iff, blt_iff, blt_iff, allN_iff, notB_iff, beq_iff] at h
+  rw [andB_iff, andB_iff, andB_iff, blt_eq_true, blt_eq_true, allN_iff, notB_iff, beq_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
-  exact ⟨h1, h2, fun q hq => beq_iff.1 (h3 q hq), h4⟩
+  exact ⟨h1, h2, fun q hq => beq_eq_true.1 (h3 q hq), h4⟩
 
 theorem ez_notMem : e (HZ 0) ∉ hsP := by
   obtain ⟨h1, h2, h3, h4⟩ := z_parts
   intro hP
-  rw [HS72.P_eq] at hP
+  rw [CFSG.Sporadic.Schreier.hsP_eq_original] at hP
   have hrep := evH_small h1
   have h1' := hs_baseFaithful _ hP fun x hx => by
     refine Fin.ext ?_
@@ -306,11 +308,11 @@ theorem bit6 {l : ℕ} (hl : l < 4) :
 theorem sg_mem_iff {l : ℕ} (hl : l < 4) :
     sg l ∈ hsP ↔ Nat.land (Nat.shiftRight (GO 0) l) 1 = 0 := by
   have h := c_cos
-  rw [andB_iff, beq_iff, allN_iff] at h
+  rw [andB_iff, beq_eq_true, allN_iff] at h
   obtain ⟨hgo, hc⟩ := h
   have hl' := hc l hl
   unfold cosAt at hl'
-  rw [letB_eq, andB_iff] at hl'
+  rw [KC.Misc.E6Std.letB_eq', andB_iff] at hl'
   obtain ⟨hw, h5⟩ := hl'
   rw [hgo]
   have hsR' := HS72.S_le_R (sg_memS hl)

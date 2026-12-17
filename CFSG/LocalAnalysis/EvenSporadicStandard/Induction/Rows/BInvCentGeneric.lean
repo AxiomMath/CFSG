@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FixLift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,22 +70,6 @@ theorem isPerfect_closure_pair {K : Type*} [Group K] {a b : K} (ha : a * a = 1)
   · exact Subtype.ext hb
   · exact Subtype.ext hab
 
-theorem commutator_le_centralizer_of_central_twist {G : Type*} [Group G] {D : Subgroup G} {t : G}
-    (hc : ∀ d ∈ D, d * t * d⁻¹ * t⁻¹ ∈ center G) :
-    ⁅D, D⁆ ≤ centralizer ({t} : Set G) := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  let ψ := twistedCommHom (le_refl (center G)) hc
-  have h1 := map_commutatorElement ψ ⟨a, ha⟩ ⟨b, hb⟩
-  have h3 : ⁅ψ ⟨a, ha⟩, ψ ⟨b, hb⟩⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_commute]
-    exact (Subgroup.mem_center_iff.1 (hc a ha) (ψ ⟨b, hb⟩)).symm
-  rw [h3] at h1
-  have h4 : ⁅a, b⁆ * t * ⁅a, b⁆⁻¹ * t⁻¹ = 1 := h1
-  rw [mem_centralizer_singleton_iff]
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h4
-  exact h4
-
 theorem not_isSolvable_centralizer_of_perfect_section {G K : Type*} [Group G] [Group K]
     (π : G →* K) (hπ : Function.Surjective π) {t : G} {P : Subgroup K} [Nontrivial P]
     [Group.IsPerfect P] (hc : ∀ d : G, π d ∈ P → d * t * d⁻¹ * t⁻¹ ∈ center G) :
@@ -92,7 +77,7 @@ theorem not_isSolvable_centralizer_of_perfect_section {G K : Type*} [Group G] [G
   intro hsolv
   set D : Subgroup G := P.comap π with hD
   have hle : ⁅D, D⁆ ≤ centralizer ({t} : Set G) :=
-    commutator_le_centralizer_of_central_twist (fun d hd => hc d hd)
+    commutator_le_centralizer_of_central (fun d hd => hc d hd)
   have himg : (⁅D, D⁆).map π = P := by
     rw [Subgroup.map_commutator, hD, Subgroup.map_comap_eq_self_of_surjective hπ,
       Subgroup.commutator_eq_self]
@@ -107,19 +92,6 @@ theorem not_isSolvable_centralizer_of_perfect_section {G K : Type*} [Group G] [G
     Group.isSolvable_of_surjective (f := (MulEquiv.subgroupCongr hρ).toMonoidHom)
       (MulEquiv.subgroupCongr hρ).surjective
   exact Group.IsPerfect.not_isSolvable P hsP
-
-theorem isSolvable_centralizer_subgroup {G : Type*} [Group G] (H : Subgroup G) (t : ↥H)
-    (h : Group.IsSolvable ↥(centralizer ({(t : G)} : Set G))) :
-    Group.IsSolvable ↥(centralizer ({t} : Set ↥H)) := by
-  let f : ↥(centralizer ({t} : Set ↥H)) →* ↥(centralizer ({(t : G)} : Set G)) :=
-    { toFun := fun x => ⟨(x : ↥H), by
-        rw [mem_centralizer_singleton_iff]
-        exact congrArg Subtype.val (mem_centralizer_singleton_iff.1 x.2)⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  refine Group.isSolvable_of_isSolvable_injective (f := f) fun x y hxy => ?_
-  exact Subtype.ext (Subtype.ext (congrArg (fun z : ↥(centralizer ({(t : G)} : Set G)) => (z : G))
-    hxy))
 
 theorem isSolvable_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G)
     (h : Group.IsSolvable ↥(centralizer ({g} : Set G))) :

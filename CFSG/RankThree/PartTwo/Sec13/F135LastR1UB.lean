@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastR1Z
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Seven
 public import CFSG.RankThree.PartTwo.Sec13.F135LastAct
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,7 +96,7 @@ theorem u1_exists_sqrt {E : Type} [Group E] [Finite E] (hE : Group.IsPerfect E)
       CFSG.ComponentClassification.Sol78.mem_center_of_orderOf_eq_two_of_alternating_seven hZ e hy2
     apply hd1
     rw [← hq, (QuotientGroup.eq_one_iff y).mpr hyc, map_one]
-  exact ⟨y, (CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two
+  exact ⟨y, (eq_one_or_eq_of_card_subgroup_two
     (Subgroup.center E) hZ hz hz1 hyy).resolve_left hyy1⟩
 
 theorem u1_center_central {M : Type} [Group M] (J : Subgroup M) [J.Normal]
@@ -128,7 +130,7 @@ theorem u1_center_central {M : Type} [Group M] (J : Subgroup M) [J.Normal]
       _ = m * ((z : M) * (m⁻¹ * (g : M) * m)) * m⁻¹ := by rw [hkz]
       _ = m * (z : M) * m⁻¹ * (g : M) := by group
   have hwz : w = z :=
-    (CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two
+    (eq_one_or_eq_of_card_subgroup_two
       (Subgroup.center J) hZ hz hz1 hwc).resolve_left hw1
   have h3 : m * (z : M) * m⁻¹ = (z : M) := by rw [← hw, hwz]
   calc m * (z : M) = m * (z : M) * m⁻¹ * m := by group
@@ -136,7 +138,7 @@ theorem u1_center_central {M : Type} [Group M] (J : Subgroup M) [J.Normal]
 
 theorem u1b3_mul_self_eq_one {G : Type} [Group G] (S : Subgroup G) (hS : Nat.card S = 2)
     {z : G} (hz : z ∈ S) (hz1 : z ≠ 1) : z * z = 1 := by
-  rcases CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two S hS hz hz1
+  rcases eq_one_or_eq_of_card_subgroup_two S hS hz hz1
     (Subgroup.mul_mem S hz hz) with h | h
   · exact h
   · have h' : z * z = z * 1 := by rw [mul_one]; exact h
@@ -144,7 +146,7 @@ theorem u1b3_mul_self_eq_one {G : Type} [Group G] (S : Subgroup G) (hS : Nat.car
 
 theorem u1b3_sq_ne {G : Type} [Group G] (S : Subgroup G) (hS : Nat.card S = 2)
     {c z : G} (hc : c ∈ S) (hz : z ∈ S) (hz1 : z ≠ 1) (hcc : c * c = z) : False := by
-  rcases CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two S hS hz hz1 hc
+  rcases eq_one_or_eq_of_card_subgroup_two S hS hz hz1 hc
     with h | h
   · rw [h, one_mul] at hcc
     exact hz1 hcc.symm
@@ -213,7 +215,7 @@ theorem u1_K {M : Type} [Group M] [Finite M] (J : Subgroup M) [J.Normal] (hJ : G
       rw [e1, ← hcomm, e2, hxM]
       exact u1b3_mul_self_eq_one _ hZc2 hhh hz1
     · intro hu
-      rcases CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two _ hZc2 hhh hz1 hu
+      rcases eq_one_or_eq_of_card_subgroup_two _ hZc2 hhh hz1 hu
         with h1 | h1
       · have hxinv : (x : M) = h⁻¹ := eq_inv_of_mul_eq_one_right h1
         have hcent : (x : M) ∈ Subgroup.centralizer (J : Set M) := by
@@ -258,7 +260,7 @@ theorem u1b4_exists_nontriv {G : Type*} [Group G] (S : Subgroup G) (hS : Nat.car
 theorem u1b4_sq_eq_one {M : Type} [Group M] (J : Subgroup M)
     (hZ : Nat.card (Subgroup.center J) = 2) {z : J} (hz : z ∈ Subgroup.center J) (hz1 : z ≠ 1) :
     z * z = 1 := by
-  rcases CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two
+  rcases eq_one_or_eq_of_card_subgroup_two
       (Subgroup.center J) hZ hz hz1 (mul_mem hz hz) with h | h
   · exact h
   · have h' : z * z = z * 1 := by rw [mul_one]; exact h
@@ -327,7 +329,7 @@ theorem u1b4_not_alt {M : Type} [Group M] [Finite M] (J : Subgroup M) [J.Normal]
     calc (y : M)⁻¹ * t * d * ((y : M)⁻¹ * t)⁻¹ = (y : M)⁻¹ * (t * d * t⁻¹) * (y : M) := by group
       _ = (y : M)⁻¹ * d⁻¹ * (y : M) := by rw [htd]
       _ = d⁻¹ := by rw [mul_assoc, hyd', inv_mul_cancel_left]
-  obtain ⟨o, ho, e', he'⟩ := u1_two_part ((y : M)⁻¹ * t)
+  obtain ⟨o, ho, e', he'⟩ := exists_odd_pow_two ((y : M)⁻¹ * t)
   obtain ⟨n, rfl⟩ := ho
   apply hK
   refine ⟨((y : M)⁻¹ * t) ^ (2 * n + 1), pow_mem hs₀C _, ⟨e', he'⟩, fun hgZ => ?_⟩
@@ -348,7 +350,7 @@ theorem u1_main {M : Type} [Group M] [Finite M] (J : Subgroup M) [J.Normal] (hJ 
   have hZc_one_or : ∀ w : M, w ∈ (Subgroup.center J).map J.subtype → w = 1 ∨ w = (z₀ : M) := by
     intro w hw
     obtain ⟨w', hw', rfl⟩ := Subgroup.mem_map.mp hw
-    rcases CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two
+    rcases eq_one_or_eq_of_card_subgroup_two
         (Subgroup.center J) hZ hz₀ hz₀1 hw' with h1 | h1
     · exact Or.inl ((congrArg J.subtype h1).trans (map_one J.subtype))
     · exact Or.inr (congrArg J.subtype h1)

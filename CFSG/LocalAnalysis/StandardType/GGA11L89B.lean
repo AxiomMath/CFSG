@@ -15,16 +15,12 @@ open CFSG CFSG.Assembly CFSG.StandardType CFSG.StandardType.A8Coord Matrix
 
 namespace CFSG.StandardType.A11
 
-private theorem a11lb_card_f2 : Nat.card F2 = 2 := by
-  rw [GaloisField.card 2 1 (by norm_num)]
-  norm_num
-
 private theorem a11lb_ringEquiv_f2_eq_one (σ : F2 ≃+* F2) : σ = 1 := by
   have : Fintype F2 := Fintype.ofFinite F2
   ext x
   have hx : x ^ 2 = x := by
     have h := FiniteField.pow_card x
-    rw [← Nat.card_eq_fintype_card, a11lb_card_f2] at h
+    rw [← Nat.card_eq_fintype_card, a11ws_F2_card] at h
     exact h
   have hx01 : x = 0 ∨ x = 1 := by
     have h : x * (x - 1) = 0 := by
@@ -45,16 +41,11 @@ private theorem a11lb_aut_sl9 (β : MulAut (SL 9)) :
   have hfield : CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 9) F2 σ = 1 := by
     rw [hσ, map_one]
   have hgcd : Nat.gcd 9 (Nat.card F2 - 1) = 1 := by
-    rw [a11lb_card_f2]; norm_num
+    rw [a11ws_F2_card]; norm_num
   obtain ⟨g, hgA⟩ :=
     CFSG.RankThree.PartOne.TAIL.slConjugation_mem_inn (F := F2) (n := 9) hgcd A
   refine ⟨g, ε, hε, ?_⟩
   rw [hβ, hfield, mul_one, ← hgA]
-
-private theorem a11lb_conj_conj {S : Type} [Group S] (g : MulAut S) (C : S) :
-    g * MulAut.conj C * g⁻¹ = MulAut.conj (g C) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul]
 
 private theorem a11lb_aut_decomp {S : Type} [Group S]
     (g δ : MulAut S) (hg2 : g ^ 2 = 1)
@@ -73,7 +64,7 @@ private theorem a11lb_aut_decomp {S : Type} [Group S]
       have h1 : g * δ⁻¹ * g = MulAut.conj C := by
         rw [hC, mul_assoc, hgg, mul_one]
       have h2 : δ⁻¹ = MulAut.conj (g C) := by
-        rw [← a11lb_conj_conj g C, ← h1]
+        rw [← mul_conj_mul_inv g C, ← h1]
         rw [show g * (g * δ⁻¹ * g) * g⁻¹ = (g * g) * δ⁻¹ * (g * g⁻¹) by group]
         rw [hgg, mul_inv_cancel]
         group

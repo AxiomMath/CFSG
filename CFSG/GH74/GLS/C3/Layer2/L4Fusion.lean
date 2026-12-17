@@ -15,7 +15,7 @@ variable {X : Type*} [Group X]
 
 theorem exists_conj_of_isSylowOf [Finite X] {P P' : Subgroup X} (hP : IsSylowOf 2 P ⊤)
     (hP' : IsSylowOf 2 P' ⊤) : ∃ k : X, ∀ w, w ∈ P' ↔ k * w * k⁻¹ ∈ P := by
-  obtain ⟨k, -, hk⟩ := exists_mem_conj_le_of_isSylowOf hP' (le_top : P ≤ ⊤) hP.isPGroup
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP' (le_top : P ≤ ⊤) hP.isPGroup
   let Pk : Subgroup X := P.map (MulAut.conj k⁻¹).toMonoidHom
   have hPk : Pk ≤ P' := by
     rintro _ ⟨y, hy, rfl⟩
@@ -190,7 +190,7 @@ theorem fusion_facts
   have hcardS₁ : Nat.card ↥(φ.range ⊔ zpowers a₀) =
       2 ^ (Nat.card (alternatingGroup (Fin (n + 4)))).factorization 2 := by
     rw [card_alt_factorization n hn, card_sup_zpowers ha₀N ha₀2 ha₀r,
-      Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv.symm, card_T0 n hn]
+      Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv.symm, Model.card_T0_eq n hn]
     norm_num
   have hS₁Syl : IsSylowOf 2 (φ.range ⊔ zpowers a₀) ⊤ :=
     isSylowOf_of_card le_top (by rw [Subgroup.card_top]; exact hcardS₁)
@@ -227,7 +227,7 @@ theorem fusion_facts
   have hcommφ : ∀ t : T0 n, φ t * φ (x0T n) = φ (x0T n) * φ t := fun t => by
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (x0_central n (T0_le_Fgrp n t.2))
+    exact Subtype.ext (CFSG.GH74.GLS.C3.Layer2.Model.x0_central_aux n (T0_le_Fgrp n t.2))
   have hcomm_r : ∀ r ∈ φ.range, r * x₁ = x₁ * r := by
     intro r hr
     have hmain : ∀ r' ∈ φ.range, r' * φ (x0T n) = φ (x0T n) * r' := by

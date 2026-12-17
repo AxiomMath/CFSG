@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ9.SzField
 public import CFSG.LieType.Ree.SuzukiUnipotentStructure
+import CFSG.Shared.LieType.Ree.SuzukiFrobeniusExponents
 
 public section
 

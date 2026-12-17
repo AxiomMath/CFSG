@@ -7,6 +7,7 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -88,12 +89,6 @@ end Torus
 
 section Reduction
 
-theorem crossExcCl_isMulCommutative_of_map_injective {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') (hf : Function.Injective f) {P : Subgroup G} (h : IsMulCommutative (P.map f)) :
-    IsMulCommutative P :=
-  .of_setLike_mul_comm fun a ha b hb => hf (by
-    simpa using setLike_mul_comm (Subgroup.mem_map_of_mem f ha) (Subgroup.mem_map_of_mem f hb))
-
 theorem crossExcCl_exists_order_data {K : Type*} [Field K] [Finite K] {p : ℕ} [hp : Fact p.Prime]
     (hpK : ¬ p ∣ Nat.card K) : ∃ e : ℕ, 0 < e ∧ ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j := by
   set q := Nat.card K with hq
@@ -116,7 +111,7 @@ theorem crossExcCl_isMulCommutative_GL {ι : Type} [Fintype ι] [DecidableEq ι]
   let ψ : GL ι K ≃* (Module.End K (ι → K))ˣ := Matrix.GeneralLinearGroup.toLin
   have h1 : IsPGroup p (P.map ψ.toMonoidHom) := hP.map ψ.toMonoidHom
   have hfr : Module.finrank K (ι → K) = Fintype.card ι := Module.finrank_fintype_fun_eq_card K
-  exact crossExcCl_isMulCommutative_of_map_injective ψ.toMonoidHom ψ.injective
+  exact isMulCommutative_of_map ψ.toMonoidHom ψ.injective
     (isMulCommutative_of_isPGroup_GL (V := ι → K) hp2 hpK he hpe (by rw [hfr]; exact hne) h1)
 
 theorem crossExcCl_sylow_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
@@ -138,7 +133,7 @@ theorem crossExcCl_sylow_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K
       have hodd : Odd p := hp.odd_of_ne_two hp2
       have h2 : IsMulCommutative ((S : Subgroup H).map H.subtype) :=
         crossExcCl_isMulCommutative_GL hodd hpK he hpe hne (S.isPGroup.map _)
-      exact crossExcCl_isMulCommutative_of_map_injective H.subtype H.subtype_injective h2
+      exact isMulCommutative_of_map H.subtype H.subtype_injective h2
   exact isMulCommutative_sylow_of_surjective
     (QuotientGroup.mk' ((StatedScalars ι K).subgroupOf H)) (QuotientGroup.mk'_surjective _) hH R
 

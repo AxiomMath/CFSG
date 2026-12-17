@@ -13,6 +13,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -46,11 +47,6 @@ omit [Finite G] in
 theorem map_subgroupOf_mono {H X L : Subgroup G} (hXL : X ≤ L) {Q : Type*} [Group Q]
     (f : ↥H →* Q) : (X.subgroupOf H).map f ≤ (L.subgroupOf H).map f :=
   Subgroup.map_mono (Subgroup.subgroupOf_mono H hXL)
-
-theorem not_isSolvable_of_isPerfect {X : Type*} [Group X] [Nontrivial X] (hX : Group.IsPerfect X) :
-    ¬ Group.IsSolvable X := by
-  have := hX
-  exact Group.IsPerfect.not_isSolvable X
 
 omit [Finite G] in
 theorem not_isSolvable_of_le {J M : Subgroup G} (hJM : J ≤ M) (hJp : Group.IsPerfect ↥J)
@@ -86,8 +82,8 @@ theorem isQuasisimple_of_nhj (h134 : Item134) (h48 : Sec4.Item4_8) {A L : Subgro
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm
         (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL'.1)
     · have := Y4Core.isSimpleGroup_alternatingGroup 7 (by norm_num)
-      exact Proof15Res6.isQuasisimple_of_isSimpleGroup_of_isPerfect φ.isSimpleGroup hperf
-    · exact Proof15Res6.isQuasisimple_of_isSimpleGroup_of_isPerfect
+      exact Ronan148A.isQuasisimple_of_simple_perfect φ.isSimpleGroup hperf
+    · exact Ronan148A.isQuasisimple_of_simple_perfect
         (Main148.isSimpleGroup_of_isLThreeEpsAt148 hf hε) hperf
     · exact (hnoJ2 c' L' hc' hL' hJ).elim
   ·
@@ -96,11 +92,11 @@ theorem isQuasisimple_of_nhj (h134 : Item134) (h48 : Sec4.Item4_8) {A L : Subgro
   ·
     obtain ⟨⟨φ⟩, -, -⟩ := h4
     have := Y4Core.isSimpleGroup_alternatingGroup 10 (by norm_num)
-    exact Proof15Res6.isQuasisimple_of_isSimpleGroup_of_isPerfect φ.isSimpleGroup hperf
+    exact Ronan148A.isQuasisimple_of_simple_perfect φ.isSimpleGroup hperf
   ·
     obtain ⟨c', -, L', n, m, -, -, hn, -, hiso, -⟩ := h5
     have : Group.IsPerfect ↥(img148 A M (deltaZero A (lB A) M)) := hperf
-    exact Proof15Res6.isQuasisimple_of_isSimpleGroup_of_isPerfect
+    exact Ronan148A.isQuasisimple_of_simple_perfect
       (Sec19.Step1914TriProof.isSimpleGroup_of_isoLThreePi (by omega : 1 ≤ 3 * n) hiso).1 hperf
   ·
     obtain ⟨-, ⟨c', L', hc', hL', hJ⟩, -⟩ := h6
@@ -158,11 +154,11 @@ theorem not_isSolvable_of_steps (hCore : Step148Core) (hPoint : Step148Point)
   have hKb3 : oPrimeResidual 3 ↥f.range = ⊤ :=
     Sec17.Proof171Steps.oPrimeResidual_eq_top_of_mulEquiv
       ((eK.trans (MulEquiv.subgroupCongr hfr.symm)).symm)
-      (Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isSimpleGroup h3K)
+      (Sec21.Item222Proof.oPrimeResidual_three_eq_top h3K)
   have hKbp : Group.IsPerfect ↥f.range :=
     Group.IsPerfect.ofSurjective (f := f.rangeRestrict) f.rangeRestrict_surjective
   have : Nontrivial ↥f.range := IsSimpleGroup.toNontrivial
-  obtain ⟨x₀, y₀, hxy₀⟩ := Y4Core.exists_ne_comm_of_isPerfect hKbp
+  obtain ⟨x₀, y₀, hxy₀⟩ := exists_ne_comm_of_isPerfect hKbp
   set D := ((deltaZero A (lB A) M).subgroupOf M).map π with hD
   have hDc : IsComponent D := ⟨hq, ((h148 M hM.1).1 : D.Normal).isSubnormal⟩
   have hJR' : ¬ J.subgroupOf M ≤ CFSG.pPrimeCore 3 ↥M := fun hle => hJR (by

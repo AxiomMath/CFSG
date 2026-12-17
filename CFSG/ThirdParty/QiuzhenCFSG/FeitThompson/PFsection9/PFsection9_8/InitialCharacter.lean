@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.InitialCanonical
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.Basic
 
 namespace CFSG
 end CFSG
@@ -244,7 +246,7 @@ public theorem
       Section2.IsInternalSemidirectProduct (⊤ : Subgroup M) Dm (W1.subgroupOf M) :=
     internalSemidirectProduct_top_of_normal_isComplement'_sec9 hcomp
   refine
-    inducedCF_isIrreducible_of_semidirect_no_nontrivial_complement_fixed_sec9
+    Section10.inducedCF_isIrreducible_of_semidirect_no_nontrivial_complement_fixed
       Dm (W1.subgroupOf M) hsemiM hinner ?_
   intro g hgW1 hg_ne hfix
   have hkerMFD :
@@ -291,7 +293,7 @@ public theorem
         (Section1.subgroupInKernel'_quotientCharacterInflation A B (ψlin k))
     have hMFDnormal : MFD.Normal := by
       simpa [MFD, Dm] using
-        theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+        CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
           M MF U W1 W2 H0 C p q a hcase
     let : MFD.Normal := hMFDnormal
     let W : Subgroup Dm := (U.subgroupOf M).subgroupOf Dm
@@ -350,7 +352,7 @@ public theorem
       MF_le_ambientDerived_of_hypothesis_9_2_sec9
         M MF U W1 W2 q (case_9_7_a_hypothesis_9_2_sec9 hcase)
     have hDleM : ambientDerivedSubgroup M ≤ M :=
-      section12_ambientDerivedSubgroup_le (E := M)
+      section15_ambientDerived_le (M := M)
     have hqMFD_surj : Function.Surjective qMFD := by
       intro x
       rcases QuotientGroup.mk'_surjective (H0.subgroupOf MF) x with ⟨mMF, rfl⟩
@@ -825,7 +827,7 @@ public theorem
     let : Dm.Normal := hDnormal
     have hMFDnormal : MFD.Normal := by
       simpa [MFD, Dm] using
-        theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+        CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
           M MF U W1 W2 H0 C p q a hcase
     let : MFD.Normal := hMFDnormal
     have hsemiTop :
@@ -849,7 +851,7 @@ public theorem
       exact Section1.inducedCF_isClassFunction B
         (Section1.quotientCharacterInflation A B (ψlin r))
     intro k l hInd
-    rcases induced_eq_imp_conjugateOrbitConj_of_irreducible_sec9
+    rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9
         Dm (hinner_irr k) (hinner_irr l) hInd with ⟨i, hi⟩
     revert hi
     refine Quotient.inductionOn i ?_
@@ -974,7 +976,7 @@ public theorem
           MF_le_ambientDerived_of_hypothesis_9_2_sec9
             M MF U W1 W2 q (case_9_7_a_hypothesis_9_2_sec9 hcase)
         have hDleM : ambientDerivedSubgroup M ≤ M :=
-          section12_ambientDerivedSubgroup_le (E := M)
+          section15_ambientDerived_le (M := M)
         have hqMFD_surj : Function.Surjective qMFD := by
           intro x
           rcases QuotientGroup.mk'_surjective (H0.subgroupOf MF) x with ⟨mMF, rfl⟩
@@ -1253,7 +1255,7 @@ public theorem
         MulAction.orbitRel ρBase.range (Fin (p - 1) × Lam) k l := by
     have hMFDnormal : MFD.Normal := by
       simpa [MFD, Dm] using
-        theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+        CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
           M MF U W1 W2 H0 C p q a hcase
     let : MFD.Normal := hMFDnormal
     have hsemiTop :
@@ -1296,7 +1298,7 @@ public theorem
           MF_le_ambientDerived_of_hypothesis_9_2_sec9
             M MF U W1 W2 q (case_9_7_a_hypothesis_9_2_sec9 hcase)
         have hDleM : ambientDerivedSubgroup M ≤ M :=
-          section12_ambientDerivedSubgroup_le (E := M)
+          section15_ambientDerived_le (M := M)
         rcases QuotientGroup.mk'_surjective (H0.subgroupOf MF)
             (x : MF ⧸ H0.subgroupOf MF) with
           ⟨mMF, hmMFx⟩
@@ -1653,7 +1655,7 @@ public theorem
           _ = ψlin l (QuotientGroup.mk' (A.subgroupOf B) wConjB) := hconj_units
           _ = l.2 (σ0 (f uU) (QuotientGroup.mk' Hsub xK)) := hl_eval)
     intro k l hθeq
-    rcases induced_eq_imp_conjugateOrbitConj_of_irreducible_sec9
+    rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9
         B (hψirr k) (hψirr l) hθeq with ⟨i, hi⟩
     revert hi
     refine Quotient.inductionOn i ?_
@@ -1892,7 +1894,7 @@ public theorem
     exact Prod.ext hfst hη
   have hMFDnormal : MFD.Normal := by
     simpa [MFD, Dm] using
-      theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+      CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
         M MF U W1 W2 H0 C p q a hcase
   let : MFD.Normal := hMFDnormal
   have hsemiTop :
@@ -1944,7 +1946,7 @@ public theorem
         MF_le_ambientDerived_of_hypothesis_9_2_sec9
           M MF U W1 W2 q (case_9_7_a_hypothesis_9_2_sec9 hcase)
       have hDleM : ambientDerivedSubgroup M ≤ M :=
-        section12_ambientDerivedSubgroup_le (E := M)
+        section15_ambientDerived_le (M := M)
       rcases QuotientGroup.mk'_surjective (H0.subgroupOf MF)
           (x : MF ⧸ H0.subgroupOf MF) with
         ⟨mMF, hmMFx⟩
@@ -2179,7 +2181,7 @@ public theorem
       rw [hg]
       exact B.mul_mem hmB huB
     refine le_antisymm hI_le_B ?_
-    exact Section1.proposition_1_7_inertia_contains_H (H := B)
+    exact Section1.subgroup_le_inertia_of_isClassFunction (H := B)
       (theta := Section1.quotientCharacterInflation A B (ψlin k))
       (hclass := Section1.quotientCharacterInflation_isClassFunction A B (ψlin k))
   have hθnotMF :
@@ -2600,7 +2602,7 @@ public theorem
   let : IsMulCommutative Clam := hClamComm
   let : CommGroup Clam := IsMulCommutative.instCommGroup
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent Clam) :=
-    Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Clam)
+    complex_hasEnoughRootsOfUnity (Monoid.exponent Clam)
   let Lam : Type u := Clam →* ℂˣ
   let instFintypeLam : Fintype Lam := Fintype.ofFinite Lam
   let instDecidableEqLam : DecidableEq Lam := Classical.decEq Lam

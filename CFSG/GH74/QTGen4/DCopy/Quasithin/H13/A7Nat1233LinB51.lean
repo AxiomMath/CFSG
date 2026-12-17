@@ -48,7 +48,7 @@ theorem lin_alt8_F4 (h1222 : Stmt12_2_2_F4)
 
   obtain ⟨hsimp, hcardK⟩ := simple_of_isPSL_four_five h4.1
   have hnaK := nonabelian_of_card (X := ↥K ⧸ CFSG.pCore 2 ↥K) hcardK
-  have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := isQuasisimple_of_simple hnaK
+  have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnaK
 
   have hz2 : orderOf z = 2 := orderOf_eq_prime (hC28.V_elem.2 z hzV) hz1
   have hKH : K ≤ hyp.Gv z := le_of_mem_cComp hK
@@ -80,11 +80,11 @@ theorem lin_alt8_F4 (h1222 : Stmt12_2_2_F4)
   have hqa : CFSG.IsQuasisimple ↥(autOn K W) := InternalSec.isQuasisimple_autOn hKW hq hO2L hnt
   have hker : IsPGroup 2 ↥(K ⊓ centralizer (W : Set G)) :=
     InternalSec.isPGroup_ker_of_simple hKW hsimp hO2L hnt
-  have hSQK : SQTKGroup ↥K := B5.sqtk_of_le hC28.sqtk hKH
+  have hSQK : SQTKGroup ↥K := InternalSec.sqtkGroup_mono hC28.sqtk hKH
   have hSQa : SQTKGroup ↥(autOn K W) := InternalSec.sqtkGroup_autOn hKW hSQK hker
   have h2 : ∀ y ∈ K ⊔ Q, ∃ e : ℕ, y ^ 2 ^ e ∈ K ⊔ centralizer (W : Set G) := fun y hy => by
     obtain ⟨e, he⟩ := InternalSec.two_of_sup hQ2 hQK y hy
-    exact ⟨e, mem_sup_left he⟩
+    exact ⟨e, Subgroup.mem_sup_left he⟩
 
   have hle := InternalSec.pCore_le_ker_autOnHom hKW hO2L
   set ρ : (↥K ⧸ CFSG.pCore 2 ↥K) →* ↥(autOn K W) :=
@@ -113,7 +113,7 @@ theorem lin_alt8_F4 (h1222 : Stmt12_2_2_F4)
     exact e.symm.isSimpleGroup
   have hna := nonabelian_of_card (X := ↥(autOn K W)) hcard
 
-  have hLA := commutator_autOn_eq hKQW le_sup_left hYK h2 hO2 hsa hna
+  have hLA := AutOn.commutator_autOn_eq_of_simple hKQW le_sup_left hYK h2 hO2 hsa hna
     (hAQ.trans (InternalSec.autOn_le_autOn_of_le le_sup_right)) hAoff.2.1
   obtain ⟨hB51, -⟩ := InternalSec.b51Hyp_ffJ_autOn hKQW le_sup_left hYK h2 hO2 hqa hSQa hAoff hLA
   have hW2 : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hWe.2 w w.2)
@@ -122,9 +122,9 @@ theorem lin_alt8_F4 (h1222 : Stmt12_2_2_F4)
   have hzW : z ∈ W := hVW hzV
   have hzfix : (⟨z, hzW⟩ : ↥W) ∈ fixV (autOn K W) := by
     intro x hx
-    obtain ⟨g, hgK, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     apply Subtype.ext
-    rw [QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have hgz : (g : G) * z = z * g := mem_centralizer_singleton_iff.1 (hKH hgK)
     show (g : G) * z * (g : G)⁻¹ = z
     rw [hgz, mul_inv_cancel_right]

@@ -463,7 +463,7 @@ theorem mem_normalizer_closure {A J' : G} (hJJ' : h.J * J' = J' * h.J) (hJ'2 : J
     · change A * y * A⁻¹ ∈ H
       rw [e1]
       exact hJH
-  exact JT.mem_normalizer_of_conj_mem fun y hy => hle hy
+  exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => hle hy
 
 theorem q_sub_e_ne_four : (h.q : ℤ) - h.e ≠ 4 := by
   intro h4

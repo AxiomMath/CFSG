@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch5StatementsDS
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.S1422Setting
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -91,7 +93,7 @@ theorem pCoreOf_sup_T_eq {T M L H : Subgroup G} {n : ℕ} (hyp : Hyp5_1_8 G T M 
   have h := hyp.toHyp5_0_1
   have hTH : IsSylowTwoOf T H := h.isSylowTwoOf hyp.hStar.1.1
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hTH
   set S := sec52S M H with hSdef
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
@@ -112,7 +114,7 @@ theorem pCoreOf_sup_T_eq {T M L H : Subgroup G} {n : ℕ} (hyp : Hyp5_1_8 G T M 
       ((pCoreOf 2 (oTwoUpper H ⊔ S) : Subgroup G) : Set G) :=
     (le_sup_left.trans Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf 2 _)
   have hTn : T ≤ Subgroup.normalizer ((pCoreOf 2 (oTwoUpper H ⊔ S) : Subgroup G) : Set G) :=
-    (F1.le_normalizer_sup (hTH.1.trans hKN) hTS).trans (normalizer_le_normalizer_pCoreOf 2 _)
+    (A1a.le_normalizer_sup (hTH.1.trans hKN) hTS).trans (normalizer_le_normalizer_pCoreOf 2 _)
   have hHn : H ≤ Subgroup.normalizer ((pCoreOf 2 (oTwoUpper H ⊔ S) : Subgroup G) : Set G) :=
     hKT.ge.trans (sup_le hKn hTn)
   have h2 : pCoreOf 2 (oTwoUpper H ⊔ S) ≤ pCoreOf 2 H :=

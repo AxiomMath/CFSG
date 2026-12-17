@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionQuotient
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,41 +16,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Isolated
 
-omit [Finite G] in
-theorem isPGroup_two_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : IsPGroup 2 (Subgroup.closure ({a, b} : Set G)) := by
-  have hcomm : IsMulCommutative (Subgroup.closure ({a, b} : Set G)) :=
-    Subgroup.isMulCommutative_closure (fun x hx y hy _ => by
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-      · rfl
-      · exact hab
-      · exact hab.symm
-      · rfl)
-  have key : ∀ x ∈ Subgroup.closure ({a, b} : Set G), x * x = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact ha
-      · exact hb
-    | one => simp
-    | mul x y hx hy hx2 hy2 =>
-      have hxy : x * y = y * x :=
-        congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : Subgroup.closure ({a, b} : Set G)) ⟨y, hy⟩)
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [← hxy]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hx2, hy2, one_mul]
-    | inv x _ hx2 =>
-      calc x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-        _ = 1 := by rw [hx2, inv_one]
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  have := key x.1 x.2
-  simpa [pow_one, sq] using this
-
 theorem isolated_of_closed {J Q : Subgroup G} (hQ : IsSylowTwoOf Q J) {t : G} (htJ : t ∈ J)
     (ht2 : t * t = 1) (hwc : ∀ g ∈ J, g⁻¹ * t * g ∈ Q → g⁻¹ * t * g = t) :
     ∀ g ∈ J, (g * t * g⁻¹) * t = t * (g * t * g⁻¹) → g * t * g⁻¹ = t := by
@@ -58,7 +26,7 @@ theorem isolated_of_closed {J Q : Subgroup G} (hQ : IsSylowTwoOf Q J) {t : G} (h
       _ = 1 := by rw [ht2]; group
   have hyJ : y ∈ J := J.mul_mem (J.mul_mem hg htJ) (J.inv_mem hg)
   have hE : IsPGroup 2 (Subgroup.closure ({t, y} : Set G)) :=
-    isPGroup_two_closure_pair ht2 hy2 hcomm.symm
+    isPGroup_closure_pair ht2 hy2 hcomm.symm
   have hEJ : Subgroup.closure ({t, y} : Set G) ≤ J := by
     rw [Subgroup.closure_le]
     intro z hz
@@ -151,12 +119,12 @@ theorem exists_sylow_closed {R A J : Subgroup G} (hR : IsSylowTwoOf R ⊤) (hAR 
       ∀ b ∈ A ⊓ J, ∀ g ∈ J, g⁻¹ * b * g ∈ Q → g⁻¹ * b * g ∈ A ⊓ J := by
   have hA2 : IsPGroup 2 A := hR.2.1.to_le hAR
   have hAN : A ≤ Subgroup.normalizer (J : Set G) := fun b hb =>
-    mem_normalizer_of_conj_mem (fun j hj => hAJ b hb j hj)
+    mem_normalizer_of_forall (fun j hj => hAJ b hb j hj)
   have hMN : J ⊔ A ≤ Subgroup.normalizer (J : Set G) := sup_le Subgroup.le_normalizer hAN
   have hAM : A ≤ J ⊔ A := le_sup_right
   have hJM : J ≤ J ⊔ A := le_sup_left
-  obtain ⟨R₀, hR₀, hAR₀⟩ := EscapingLocal.exists_isSylowTwoOf_ge hAM hA2
-  obtain ⟨R₁, hR₁, hR₀R₁⟩ := EscapingLocal.exists_isSylowTwoOf_ge (le_top : R₀ ≤ ⊤) hR₀.2.1
+  obtain ⟨R₀, hR₀, hAR₀⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge hAM hA2
+  obtain ⟨R₁, hR₁, hR₀R₁⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (le_top : R₀ ≤ ⊤) hR₀.2.1
   have hcl₁ := stronglyClosed_of_le_pGroup hR le_top hR₁.2.1 (hAR₀.trans hR₀R₁)
     (fun a ha g _ hg => hcl a ha g hg)
   have hJn : (J.subgroupOf (J ⊔ A)).Normal := by
@@ -176,13 +144,6 @@ end Closed
 
 section Burnside
 
-omit [Finite G] in
-theorem isSylowTwoOf_mono {Q M J : Subgroup G} (hQ : IsSylowTwoOf Q J) (hQM : Q ≤ M)
-    (hMJ : M ≤ J) : IsSylowTwoOf Q M := by
-  refine ⟨hQM, hQ.2.1, fun hd => hQ.2.2 ?_⟩
-  have h := Subgroup.relIndex_mul_relIndex Q M J hQM hMJ
-  exact hd.trans (Dvd.intro _ h)
-
 theorem burnside_abelian {J Q : Subgroup G} (hQ : IsSylowTwoOf Q J)
     (hQab : ∀ x ∈ Q, ∀ y ∈ Q, x * y = y * x) {x y g : G} (hxQ : x ∈ Q) (hyQ : y ∈ Q)
     (hg : g ∈ J) (hxy : g⁻¹ * x * g = y) :
@@ -191,7 +152,7 @@ theorem burnside_abelian {J Q : Subgroup G} (hQ : IsSylowTwoOf Q J)
   have hMJ : M ≤ J := inf_le_left
   have hQM : Q ≤ M := fun q hq =>
     ⟨hQ.1 hq, Subgroup.mem_centralizer_singleton_iff.mpr (hQab q hq x hxQ)⟩
-  have hQM' : IsSylowTwoOf Q M := isSylowTwoOf_mono hQ hQM hMJ
+  have hQM' : IsSylowTwoOf Q M := Quasithin.ya7_isSylowTwoOf_restrict hQ hQM hMJ
   let S : Subgroup G := Q.map (MulAut.conj g).toMonoidHom
   have hS2 : IsPGroup 2 S := hQ.2.1.map _
   have hxg : x = g * y * g⁻¹ := by rw [← hxy]; group
@@ -208,7 +169,7 @@ theorem burnside_abelian {J Q : Subgroup G} (hQ : IsSylowTwoOf Q J)
     EscapingLocal.exists_conj_mem_of_isPGroup hQM hQM'.2.1 hQM'.2.2 hSM hS2
   have hmx : m * x = x * m := Subgroup.mem_centralizer_singleton_iff.mp hmM.2
   refine ⟨m * g, ⟨J.mul_mem (hMJ hmM) hg, ?_⟩, ?_⟩
-  · refine mem_normalizer_of_conj_mem fun q hq => ?_
+  · refine mem_normalizer_of_forall fun q hq => ?_
     have := hm (g * q * g⁻¹) ⟨q, hq, rfl⟩
     simpa [mul_assoc] using this
   · calc (m * g)⁻¹ * x * (m * g) = g⁻¹ * (m⁻¹ * x * m) * g := by group
@@ -335,14 +296,6 @@ theorem mem_sup_zpowers_of_sq {L : Subgroup G} [L.Normal] {a : G} (ha : a * a = 
     rw [hk, h, zpow_one]
 
 omit [Finite G] in
-theorem isMulCommutative_of_le {A B : Subgroup G} (hA : IsMulCommutative A) (hBA : B ≤ A) :
-    IsMulCommutative B :=
-  ⟨⟨fun x y => Subtype.ext (by
-    have h := hA.is_comm.comm ⟨x.1, hBA x.2⟩ ⟨y.1, hBA y.2⟩
-    have h' : (x.1 * y.1 : G) = y.1 * x.1 := congrArg Subtype.val h
-    exact h')⟩⟩
-
-omit [Finite G] in
 theorem conj_mem_sup_zpowers {L : Subgroup G} [L.Normal] {A : Subgroup G}
     (hA : IsMulCommutative A) {a : G} (ha : a ∈ A) (ha2 : a * a = 1) :
     ∀ b ∈ A, ∀ j ∈ L ⊔ Subgroup.zpowers a, b * j * b⁻¹ ∈ L ⊔ Subgroup.zpowers a := by
@@ -404,7 +357,7 @@ theorem core_nasc {L : Subgroup G} [L.Normal] (hL : IsSimpleGroup L) (hev : 2 �
     isSylowTwoOf_inf_of_subnormal hQ hLJ hLn.isSubnormal
   have hbot : A ⊓ L = ⊥ := by
     refine hN (Q ⊓ L) (A ⊓ L) hQL (fun x hx => ⟨hAQ ⟨hx.1, hLJ hx.2⟩, hx.2⟩)
-      (isMulCommutative_of_le hA.1 inf_le_left) ?_
+      (uc22pws_isMulCommutative_of_le hA.1 inf_le_left) ?_
     intro x hx g hg hgQ
     have hx' : x ∈ A ⊓ (L ⊔ Subgroup.zpowers a) := ⟨hx.1, hLJ hx.2⟩
     have := hclJ x hx' g (hLJ hg) hgQ.1

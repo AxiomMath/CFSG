@@ -6,7 +6,6 @@ public import CFSG.RankThree.PerfectCover.HopfCover
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3009
-public import Certificates.Certificate12041
 import CFSG.LocalAnalysis.WeakClosure81.W18ASNineOrthBridge
 import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.RankThree.PartOne.S11d.OrthModels
@@ -22,7 +21,6 @@ public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.CGT.Timmesfeld75.Derivations
 import CFSG.CGT.Timmesfeld75.Form2
 import CFSG.CGT.Timmesfeld75.Main
@@ -56,12 +54,10 @@ import CFSG.Quasithin.Background.B3Facts
 import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C4Statement
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E2TwoLieQuotLift
 import CFSG.Quasithin.Background.E2TwoProofDefs
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
 import CFSG.Quasithin.Background.F9Sixteen
@@ -79,7 +75,6 @@ import CFSG.Quasithin.Background.SmithB45SL3Outer
 import CFSG.Quasithin.Background.SmithB51LnRealB
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import CFSG.Quasithin.EmptyFaithful.S14110
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S152N11
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.Vol2.Ch10SecA1011B
@@ -104,8 +99,6 @@ import CFSG.Timmesfeld.Bridge.RootSetsSolv
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix5
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 
 public section

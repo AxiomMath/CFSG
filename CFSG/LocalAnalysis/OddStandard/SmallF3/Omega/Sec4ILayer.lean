@@ -33,7 +33,7 @@ theorem sec4I_exists_layer_involution (Y : Subgroup G) {P : Type} [Group P] (ρ 
     rw [h1, map_one] at hρû
     exact hu1 hρû.symm
   refine ⟨((û : ↥Y) : G), ?_, ?_⟩
-  · have h1 := CFSG.WholeGroup.layer_map_mulEquiv (fixConjEquiv Y hs hsN)
+  · have h1 := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (fixConjEquiv Y hs hsN)
     have h2 : fixConjEquiv Y hs hsN û ∈ CFSG.layer ↥(Y ⊓ centralizer ({s} : Set G)) := by
       rw [← h1]
       exact ⟨û, hûL, rfl⟩

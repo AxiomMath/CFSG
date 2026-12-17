@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AZ18K
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AZ18E
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,7 +17,7 @@ theorem z18_invol_tQ1 (h : L41GPh17 t L S x₁ x₂ lam rho) {q : G}
     (hq : q ∈ l41Q1 t x₁ x₂ rho) (hinv : (t * q) * (t * q) = 1) :
     ∃ w ∈ l41Q1 t x₁ x₂ rho, w * t * w⁻¹ = t * q := by
   have htM := z18_t_mem_M t x₁ x₂ rho
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hqq : q * q ∈ l41Y t x₁ x₂ rho := h.q1elem q hq
   have hqt' : q * t = t * q⁻¹ := by
@@ -54,7 +55,7 @@ theorem z18_invol_tQ1 (h : L41GPh17 t L S x₁ x₂ lam rho) {q : G}
   obtain ⟨g, hgQ, hg⟩ := htq
   have hzN : zpowers t ≤ normalizer ((l41Q1 t x₁ x₂ rho : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_conj_mem fun q' hq' => z18_conj_Q1 h.toL41GPh15 htM hq'
+    exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun q' hq' => z18_conj_Q1 h.toL41GPh15 htM hq'
   have hg' : g ∈ ((l41Q1 t x₁ x₂ rho ⊔ zpowers t : Subgroup G) : Set G) := by
     rw [← h.q1facts.Q_eq]
     exact hgQ
@@ -62,7 +63,7 @@ theorem z18_invol_tQ1 (h : L41GPh17 t L S x₁ x₂ lam rho) {q : G}
   obtain ⟨q', hq', p, hp, rfl⟩ := Set.mem_mul.mp hg'
   refine ⟨q', hq', ?_⟩
   rw [← hg]
-  rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
   · rw [h1]
     group
   · rw [h1]
@@ -73,7 +74,7 @@ theorem z18_mem_V1_of_comm (h : L41GPh17 t L S x₁ x₂ lam rho) {V₂ : Subgro
     (hV₂ : IsPGroup 2 V₂) (hV₁ : l41V1 t x₁ x₂ rho lam ≤ V₂) {x : G} (hx : x ∈ V₂)
     (hxt : x * t * x⁻¹ * t⁻¹ ∈ l41Q1 t x₁ x₂ rho) : x ∈ l41V1 t x₁ x₂ rho lam := by
   have htM := z18_t_mem_M t x₁ x₂ rho
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hq : t * (x * t * x⁻¹ * t⁻¹) * t⁻¹ ∈ l41Q1 t x₁ x₂ rho :=
     z18_conj_Q1 h.toL41GPh15 htM hxt

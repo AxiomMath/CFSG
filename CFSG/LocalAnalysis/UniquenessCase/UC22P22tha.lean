@@ -35,19 +35,6 @@ theorem uc22p22th_center_eq_bot {X : Type} [Group X] [Finite X] (hX : commutator
   rw [hO2] at hle
   exact le_bot_iff.1 hle
 
-theorem uc22p22th_simple {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple X) (hZ : Subgroup.center X = ⊥) :
-    IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
-  have hs : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2
-  let e : (X ⧸ Subgroup.center X) ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have hsX : IsSimpleGroup X := e.isSimpleGroup_congr.1 hs
-  refine ⟨hsX, ?_⟩
-  have : Group.IsPerfect X := ⟨hq.1⟩
-  by_contra h
-  push Not at h
-  have : IsMulCommutative X := ⟨⟨fun a b => h a b⟩⟩
-  exact Group.IsPerfect.not_isMulCommutative X ‹_›
-
 theorem uc22p22th_catalog {X : Type} [Group X] [Finite X] [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
     (hK : CFSG.IsKGroup X) (hB : CFSG.RankThree.PartOne.TauCetiCatalogBridge) : CFSG.Blueprint.Catalog X :=
   hB X hnonab (CFSG.KCore.KGroupAllSimple.catalogue_self CFSG.Assembly.inCatalog_isoInvariant hK)

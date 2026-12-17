@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.CommMap
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Timmesfeld.Transvection
 
 variable {G : Type*} [Group G] {M : Subgroup G} {h : G}
   (hM : ∀ x ∈ M, ∀ y ∈ M, Commute x y) (hhM : ∀ x ∈ M, h * x * h⁻¹ ∈ M)
-
-theorem commute_of_commute_sq_of_odd {y : G} (hodd : Odd (orderOf h))
-    (hy : Commute (h ^ 2) y) : Commute h y := by
-  obtain ⟨k, hk⟩ := hodd
-  have hpow : h = (h ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = orderOf h + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [hpow]
-  exact hy.pow_left _
 
 include hM hhM
 
@@ -48,7 +40,7 @@ theorem inf_ker_range_commMap (h2 : ∀ x ∈ M, x * x = 1) (hodd : Odd (orderOf
     rw [pow_two]
     calc h * h * (y : G) = h * (h * (y : G) * h⁻¹) * h⁻¹ * (h * h) := by group
       _ = y * (h * h) := by rw [hb]
-  have hy1 := (commute_of_commute_sq_of_odd hodd hsq).eq
+  have hy1 := (commute_of_sq_commute hodd hsq).eq
   rw [Subgroup.mem_bot]
   apply Subtype.ext
   rw [hc, show h * (y : G) * h⁻¹ = y by rw [hy1, mul_inv_cancel_right], h2 _ hyM]

@@ -163,7 +163,7 @@ theorem exists_central_involution
     omega
   · intro hea
     have hrepa : Rep 315 (arrTable 315 autStrong[0]!) permA := rep_arrTable hn rep_permA
-    have h2 := (tblEq_iff_eq rep0 hrepa).2 hea
+    have h2 := (KS.Tbl.tblEq_iff_eq rep0 hrepa).2 hea
     rw [hne] at h2
     exact Bool.false_ne_true h2
   · rw [← genOf_c2BGens, genOf, Subgroup.closure_le]

@@ -50,8 +50,8 @@ private theorem ggQ2HeartJFrameAux_cent {G : Type} [Group G] [Finite G] {B Bs : 
   have hBs : IsElemAbelian 3 Bs := hS.1.1.2.1.2.1
   have hxC := mem_centralizer_of_le_centralizer hLC.1
   have hE : IsElemAbelian 3 (Bs ⊓ Subgroup.centralizer (L : Set G)) :=
-    TableB.isElemAbelian_mono hBs inf_le_left
-  have hcE := hcyc _ inf_le_right (TableB.isPGroup_of_isElemAbelian hE)
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs inf_le_left
+  have hcE := hcyc _ inf_le_right (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hx3 : x ^ 3 = 1 := hBs.2 x hxBs
   have hle : Subgroup.zpowers x ≤ Bs ⊓ Subgroup.centralizer (L : Set G) :=
     (Subgroup.zpowers_le).mpr ⟨hxBs, hxC⟩
@@ -318,7 +318,7 @@ theorem ggQ2HeartJ_frame {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x 
     norm_num
   let hDL : D ≤ Subgroup.normalizer (L : Set G) := QTwoCav.d_le_normalizer hS hN
   have hcompR := QTwoCav.isComponentOf_quotient_image hDL θ hJ
-  have hcompF := isComponentOf_map_of_injective f hf hcompR
+  have hcompF := E6ThreeModel.isComponentOf_map_of_injective f hf hcompR
   have hβD : ∀ d : ↥D, ggBeta L θ hDL d = ggBeta L θ hN ⟨d, hBBs (hDB d.2)⟩ := fun d => rfl
   let yD : ↥D := ⟨yB, hyB⟩
   have hβy1 : ggBeta L θ hDL yD ≠ 1 := by

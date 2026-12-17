@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F431.JRed2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,13 +34,6 @@ theorem burnsideF4m_invCent_of_twoClassD {D : Type} [Group D] [Finite D] (A : Li
   · obtain ⟨P, hP, hC⟩ := H.cent_t
     exact ⟨Lift.iK A hgen t0, ((Lift.iK A hgen).map_isConj h).symm,
       Lift.cent_le_Mb A hgen hcen hP hC H.aut_t⟩
-
-theorem burnsideF4m_map_conj_inv_map {Cg : Type} [Group Cg] (S : Subgroup Cg) (c : Cg) :
-    (S.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  ext x
-  simp [MulAut.conj_apply]
-  constructor <;> intro h <;> simpa [mul_assoc] using h
 
 end Goldschmidt
 

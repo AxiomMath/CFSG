@@ -5,6 +5,7 @@ public import Certificates.Kernel.Parrott946.Glue
 public import Certificates.Kernel.Parrott946.Checks16
 public import Certificates.Kernel.Parrott946.Checks16b
 public import Certificates.Kernel.J4Q.ListAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -17,12 +18,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb CFSG.KC.OrbGroup CFSG.KC.A45Cls CFSG.K
   CFSG.RankThree.GF2n.Parrott CFSG.GH74.KGroups CertificateChecks.KernelA45 Subgroup
 
 local notation "P45" => Equiv.Perm (Fin 45)
-
-theorem prep_ev (a : CV 45) : PRep 45 6 a.1 (ev a) := by
-  intro x
-  rw [ev_apply]
-  change pg 6 (mask 6) a.1 x = pg (wC 45) (mask (wC 45)) a.1 x
-  rw [wC45]
 
 theorem cOf_ev (a : CV 45) : cOf (ev a) = a := ev_injective (ev_cOf (ev a))
 
@@ -203,7 +198,7 @@ theorem O3_normal' {c : P45}
     (hc : c ∈ A ⊓ centralizer ({sigma1} : Set P45)) {x : P45} (hx : x ∈ O3 ()) :
     c * x * c⁻¹ ∈ O3 () := by
   rw [← centS1_eq] at hc
-  refine conj_closed_A (O := {x | x ∈ O3 ()}) ?_ c hc x hx
+  refine CFSG.conj_closed (S := {x | x ∈ O3 ()}) ?_ c hc x hx
   rintro _ ⟨k, hk, rfl⟩ y hy
   have hy' : cOf y ∈ O3C := mem_O3.1 hy
   obtain ⟨b, hb, h⟩ := List.any_eq_true.1

@@ -123,7 +123,7 @@ theorem two_mul_le_mSub_of_u3 (d : DichCfg M V₀ V U S H φ) [Finite X] (hK : K
     rintro A ⟨z, rfl⟩
     exact d.conj_V₀_le_iSub16 z
   have hIp : IsPGroup 2 (iSub16 V H) :=
-    B2F.isPGroup_of_isElemAbelian
+    G92.isPGroup_two_of_elem
       (Cex16.isElemAbelian_iSub16 d.cfg.one d.cfg.std d.cfg.cex d.cfg.min.fam16)
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (hIp.to_le hJI)
   have hnc : 𝒞.ncard = (2 ^ n) ^ 3 + 1 :=

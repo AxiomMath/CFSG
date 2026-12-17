@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.PairF4Normal
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -49,7 +50,7 @@ theorem f4_dtheta_ne_one (hF : ringChar F ≠ 2) :
   rw [← rootDiagUnit_one] at h
   have h1 := congrFun (rootDiagUnit_injective h) ⟨0, by decide⟩
   simp only [corootDiagF4, iform_thetaF4_single, Pi.one_apply] at h1
-  exact neg_one_ne_one_units_of_ringChar hF (by simpa using h1)
+  exact units_neg_one_ne_one hF (by simpa using h1)
 
 
 theorem f4_dtheta_commute_layer {x : ModGL .F4 F}

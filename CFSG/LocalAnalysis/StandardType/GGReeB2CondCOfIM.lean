@@ -1,20 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGReeB2LamArith
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
 namespace CFSG.StandardType.ReeB2Fixed
 
-private theorem two_pow_e_eq_one (e : ℕ) : (2 : ZMod (2 ^ e - 1)) ^ e = 1 := by
-  have h1 : 1 ≤ 2 ^ e := Nat.one_le_two_pow
-  rw [show (2 : ZMod (2 ^ e - 1)) = ((2 : ℕ) : ZMod (2 ^ e - 1)) by norm_num]
-  rw [← Nat.cast_pow, ← Nat.sub_add_cancel h1, Nat.cast_add, ZMod.natCast_self,
-    zero_add, Nat.cast_one]
-
 private theorem pow_eq_pow_mod_zmod (e k : ℕ) :
     (2 : ZMod (2 ^ e - 1)) ^ k = 2 ^ (k % e) :=
-  pow_eq_pow_mod k (two_pow_e_eq_one e)
+  pow_eq_pow_mod k (two_pow_one e)
 
 private theorem two_pow_succσ (e : ℕ) (p : Fin e) :
     (2 : ZMod (2 ^ e - 1)) ^ (succσ e p : ℕ) =
@@ -27,7 +23,7 @@ private theorem r_mul_theta (e : ℕ) (he : Odd e) :
   obtain ⟨m, rfl⟩ := he
   rw [← pow_add,
     show (2 * m + 1 + 1) / 2 + (2 * m + 1 - 1) / 2 = 2 * m + 1 by omega,
-    two_pow_e_eq_one]
+    two_pow_one]
 
 private theorem two_pow_eq_succσ_mul (e : ℕ) (he : Odd e) (p : Fin e) :
     (2 : ZMod (2 ^ e - 1)) ^ (p : ℕ) =

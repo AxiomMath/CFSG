@@ -26,8 +26,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.PGrp CFSG.KC.K426K
 
 @[expose] noncomputable def mulK (i j : Nat) : Nat := mulIdx 513 10 [0, 1] KR (UR.T i) (UR.T j)
 
-theorem kW : szOK 513 10 = true := by quickRfl
-
 theorem permRH : allN 12 (fun j => permB 513 10 (RH.F j)) = true := by quickRfl
 
 theorem nums : Nat.beq UR.N 729 = true ∧ Nat.beq UR.ng 3 = true :=

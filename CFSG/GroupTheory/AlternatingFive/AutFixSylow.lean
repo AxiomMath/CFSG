@@ -7,8 +7,10 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Background.F7Basic
 public import Mathlib.GroupTheory.GroupAction.ConjAct
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.Quasithin.Background.Basic
+public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -38,25 +40,6 @@ private theorem eq_one_of_commutes_generators (τ : Perm (Fin 5))
     (hb : τ * ((b0' : Alt5) : Perm (Fin 5)) * τ⁻¹ = ((b0' : Alt5) : Perm (Fin 5))) :
     τ = 1 := by
   decide +kernel +revert
-
-private theorem pow_eight_eq_one_of_twoPow (σ : Perm (Fin 5)) (m : ℕ)
-    (hm : σ ^ (2 ^ m) = 1) : σ ^ 8 = 1 := by
-  have hdvd1 : orderOf σ ∣ 2 ^ m := orderOf_dvd_iff_pow_eq_one.mpr hm
-  have hdvd2 : orderOf σ ∣ 120 := by
-    have h := orderOf_dvd_natCard σ
-    rwa [Nat.card_perm, Nat.card_fin] at h
-  obtain ⟨k, hk_le, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd1
-  have hk_dvd : 2 ^ k ∣ 120 := hk ▸ hdvd2
-  have hcop : Nat.Coprime (2 ^ k) 15 := (by norm_num : Nat.Coprime 2 15).pow_left k
-  have hk8 : 2 ^ k ∣ 8 := by
-    have h : 2 ^ k ∣ 8 * 15 := by norm_num at hk_dvd ⊢; exact hk_dvd
-    exact hcop.dvd_mul_right.mp h
-  have hk3 : k ≤ 3 := (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < (2 : ℕ))).mp
-    (by simpa using hk8)
-  rw [← orderOf_dvd_iff_pow_eq_one]
-  calc orderOf σ = 2 ^ k := hk
-    _ ∣ 2 ^ 3 := pow_dvd_pow 2 hk3
-    _ = 8 := by norm_num
 
 theorem eq_one_of_preserves_sylow_of_twoPow
     (φ : MulAut Alt5) (V : Sylow 2 Alt5) (k : Alt5)
@@ -107,8 +90,8 @@ theorem eq_one_of_preserves_sylow_of_twoPow
       ((b0' : Alt5) : Perm (Fin 5)) at h
     exact h
   have hσpow : σ ^ (2 ^ m) = 1 := eq_one_of_commutes_generators _ hσm_a hσm_b
-  have hσ8 : σ ^ 8 = 1 := pow_eight_eq_one_of_twoPow σ m hσpow
-  obtain ⟨g, hVW⟩ := exists_conj_kleinStd (V : Subgroup Alt5) (card_sylow_two_eq V)
+  have hσ8 : σ ^ 8 = 1 := pow_eight_of_pow_two_pow σ m hσpow
+  obtain ⟨g, hVW⟩ := exists_conj_kleinStd (V : Subgroup Alt5) (SteinbergCB.nat_card_sylow_two_alternating_five V)
   have hVWmap : (V : Subgroup Alt5) =
       (kleinStd : Subgroup Alt5).map (MulAut.conjNormal (H := Alt5) g) := by
     ext x
@@ -247,7 +230,7 @@ theorem exists_mem_sylow_of_fixes (φ : MulAut Alt5) (V : Sylow 2 Alt5)
     intro v hv
     calc σ * (v : Perm (Fin 5)) * σ⁻¹ = (φ v : Perm (Fin 5)) := (hσ v).symm
       _ = (v : Perm (Fin 5)) := congrArg (fun x : Alt5 => (x : Perm (Fin 5))) (hfix v hv)
-  obtain ⟨g, hVW⟩ := exists_conj_kleinStd (V : Subgroup Alt5) (card_sylow_two_eq V)
+  obtain ⟨g, hVW⟩ := exists_conj_kleinStd (V : Subgroup Alt5) (SteinbergCB.nat_card_sylow_two_alternating_five V)
   have hVWmap : (V : Subgroup Alt5) =
       (kleinStd : Subgroup Alt5).map (MulAut.conjNormal (H := Alt5) g) := by
     ext x

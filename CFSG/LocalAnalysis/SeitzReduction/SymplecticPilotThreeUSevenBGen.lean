@@ -129,13 +129,13 @@ theorem coe_ug3Sl (A : SL(2, K)) :
 theorem coe_ug3Sl_upper (c : K) :
     ((ug3Sl σ ι hι (sl2Upper c) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       !![1, 0, ι c; 0, 1, 0; 0, 0, 1] := by
-  rw [coe_ug3Sl, CFSG.LieType.Steinberg.coe_sl2Upper]
+  rw [coe_ug3Sl, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   simp
 
 theorem coe_ug3Sl_lower (c : K) :
     ((ug3Sl σ ι hι (sl2Lower c) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       !![1, 0, 0; 0, 1, 0; ι c, 0, 1] := by
-  rw [coe_ug3Sl, CFSG.LieType.Steinberg.coe_sl2Lower]
+  rw [coe_ug3Sl, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   simp
 
 theorem coe_ug3Sl_diag (r : Kˣ) :
@@ -143,14 +143,6 @@ theorem coe_ug3Sl_diag (r : Kˣ) :
       !![ι r, 0, 0; 0, 1, 0; 0, 0, ι ((r⁻¹ : Kˣ) : K)] := by
   rw [coe_ug3Sl, LinearPilot.coe_diagUnit]
   simp
-
-omit [CharP K 2] in
-theorem ug3_diagUnit_inv (r : Kˣ) : (diagUnit r)⁻¹ = diagUnit r⁻¹ := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, LinearPilot.coe_diagUnit, inv_inv,
-    Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp
 
 variable (K) in
 @[expose] noncomputable def ug3W : SL(2, K) := sl2Upper 1 * sl2Lower 1 * sl2Upper 1
@@ -160,8 +152,8 @@ theorem coe_ug3Sl_W :
       !![0, 0, 1; 0, 1, 0; 1, 0, 0] := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hW : ((ug3W K : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; 1, 0] := by
-    simp only [ug3W, Matrix.SpecialLinearGroup.coe_mul, CFSG.LieType.Steinberg.coe_sl2Upper,
-      CFSG.LieType.Steinberg.coe_sl2Lower, Matrix.mul_fin_two]
+    simp only [ug3W, Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_fin_two]
     ext i j
     fin_cases i <;> fin_cases j <;> simp <;> linear_combination h2
   rw [coe_ug3Sl, hW]
@@ -204,7 +196,7 @@ omit [CharP F 2] in
 theorem ug3_conj_diag (r : Kˣ) {a b : F} (h : b + σ b + σ a * a = 0) :
     ug3Sl σ ι hι (diagUnit r) * ug3Heis hσ h * (ug3Sl σ ι hι (diagUnit r))⁻¹ =
       ug3Heis hσ (ug3_valid_conj hι r h) := by
-  rw [← map_inv, ug3_diagUnit_inv]
+  rw [← map_inv, diagUnit_inv]
   apply Subtype.ext
   apply Units.ext
   simp only [Subgroup.coe_mul, Units.val_mul]

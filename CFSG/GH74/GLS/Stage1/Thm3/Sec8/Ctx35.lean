@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic5
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx19
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -35,13 +37,13 @@ theorem S_normalizes_Pz (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁
         have hq1 : q ∈ K₁ := hq.2
         rw [← h2] at hq1
         have hP₂ : x * q * x⁻¹ ∈ Pof S K₂ :=
-          Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hxS hq.1) (inv_mem hxS), mem_conjugate_iff.1 hq1⟩
+          Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hxS hq.1) (inv_mem hxS), ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq1⟩
         exact Subgroup.mem_sup_right hP₂
       · intro q hq
         have hq2 : q ∈ K₂ := hq.2
         rw [← h1] at hq2
         have hP₁ : x * q * x⁻¹ ∈ Pof S K₁ :=
-          Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hxS hq.1) (inv_mem hxS), mem_conjugate_iff.1 hq2⟩
+          Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hxS hq.1) (inv_mem hxS), ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq2⟩
         exact Subgroup.mem_sup_left hP₁
   exact hle hp
 
@@ -132,7 +134,7 @@ theorem card_CP_u (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
         calc (b * y₁) * u = ((b * y₁) * u * (b * y₁)⁻¹) * (b * y₁) := by group
           _ = u * (b * y₁) := by rw [h3]
       exact h4.symm
-  have hmul := Basic.card_mul_relIndex_of_le
+  have hmul := ComponentClassification.AutL2Facts.card_mul_relIndex
     (inf_le_left : Pz S z ⊓ centralizer ({u} : Set G) ≤ Pz S z)
   rw [hrel] at hmul
   have hP := hs.card_P hII
@@ -150,7 +152,7 @@ theorem lemma_8_7 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
             conjugate E₁ s = E₁ ∧ conjugate E₂ s = E₂ := by
   intro G _ _ z S K₁ K₂ W₁ W₂ U u h Y D t w hs hP8 hS7 hC E₁ E₂ hE s hsP hs2 hsu
   have hsS : s ∈ S := hsP.1
-  have hsq : s * s = 1 := mul_self_eq_one_of_orderOf_eq_two hs2
+  have hsq : s * s = 1 := mul_self_of_orderOf_eq_two hs2
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hsq
   have hYS : Y ≤ S := by
     rw [hC.2.1]
@@ -174,13 +176,13 @@ theorem lemma_8_7 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
     · exact hE.invol x hx (orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1)
   have hconjY : ∀ E : Subgroup G, E ≤ Y → conjugate E s ≤ Y := by
     intro E hEY x hx
-    have h1 : s * x * s⁻¹ ∈ E := mem_conjugate_iff.1 hx
+    have h1 : s * x * s⁻¹ ∈ E := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
     have h2 := hYN s⁻¹ (inv_mem hsS) _ (hEY h1)
     have e : s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x := by group
     rwa [e] at h2
   have hconjsq : ∀ E : Subgroup G, (∀ e ∈ E, e * e = 1) → ∀ x ∈ conjugate E s, x * x = 1 := by
     intro E hE' x hx
-    have h1 := hE' _ (mem_conjugate_iff.1 hx)
+    have h1 := hE' _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)
     have h2 : s * (x * x) * s⁻¹ = 1 := by
       rw [show s * (x * x) * s⁻¹ = (s * x * s⁻¹) * (s * x * s⁻¹) by group]
       exact h1
@@ -202,11 +204,11 @@ theorem lemma_8_7 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
     apply hne
     ext x
     have h1 : x ∈ E₁ ↔ s⁻¹ * x * s ∈ conjugate E₁ s := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : s * (s⁻¹ * x * s) * s⁻¹ = x := by group
       rw [this]
     have h2 : x ∈ E₂ ↔ s⁻¹ * x * s ∈ conjugate E₂ s := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : s * (s⁻¹ * x * s) * s⁻¹ = x := by group
       rw [this]
     rw [h1, h2, h12]
@@ -239,7 +241,7 @@ theorem lemma_8_7 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
       exact hs.four_comm u hs.u_mem x hx
     have hswap : ∀ x, x ∈ E₂ ↔ s * x * s⁻¹ ∈ E₁ := fun x => by
       rw [← h12]
-      exact mem_conjugate_iff
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate
     have he' : ∀ e ∈ E₁, s⁻¹ * e * s ∈ E₂ := by
       intro e he
       rw [hswap]

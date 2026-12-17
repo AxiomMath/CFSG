@@ -83,7 +83,7 @@ set_option linter.unusedSectionVars false
 theorem lieModelFacts_f4 : LieModelFacts .twistedF4 0 :=
   Yam.lieModelFacts_of_std fun Y _ f _ hY => by
     obtain ⟨-, hX⟩ :=
-      CFSG.LieType.Steinberg.CentralExt.GriessNative.reeTits_of_lieModel hY (by decide)
+      LieModel.reeTitsModel hY (by decide)
     obtain ⟨a, K, _, _, _, ha, hfa, hK, ⟨e⟩⟩ :=
       CFSG.QuasithinUnique.Setup.X6.exists_mulEquiv_largeRee_model hX
     have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hfa]

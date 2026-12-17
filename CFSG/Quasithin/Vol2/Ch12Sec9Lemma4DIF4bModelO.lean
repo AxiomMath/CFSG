@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bModelS
 public import CFSG.LargeExtraspecial.S45QLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

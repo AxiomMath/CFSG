@@ -38,8 +38,8 @@ theorem isUpperTriangular_of_mem_diagonalGroup {g : (Module.End R (RootModule τ
     (hg : g ∈ diagonalGroup) : IsUpperTriangular τ R (g : Module.End R (RootModule τ R)) := by
   intro a b hba
   obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hg b
-  have hab : a ≠ b := fun h => Label.Precedes.irrefl b (h ▸ hba)
-  rw [hc, Finsupp.smul_apply, Finsupp.single_eq_of_ne hab, smul_zero]
+  have hab : a ≠ b := fun h => Label.not_precedes_self b (h ▸ hba)
+  rw [hc, smul_apply, Finsupp.single_eq_of_ne hab, smul_zero]
 
 end Triangular
 
@@ -88,12 +88,12 @@ theorem mem_torusGroup_of_mem_adjointGroup_of_mem_diagonalGroup {g : ModGL τ K}
       Finsupp.single c 1 := fun c => by
     obtain ⟨x, hx⟩ := exists_apply_single_of_mem_diagonalGroup huD c
     have h1 := hu1.1 c
-    rw [hx, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h1
+    rw [hx, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h1
     rw [hx, h1, one_smul]
   have hueq : u = 1 := by
-    refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α hα => ?_))
+    refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) (fun α hα => ?_))
     · exact hone (Sum.inl j)
-    · rw [Units.val_one, one_apply_eq_self, rootVec_eq_single_of_isRoot hα]
+    · rw [Units.val_one, one_apply_eq_self, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
       exact hone _
   rw [← hhu, hueq, mul_one]
   exact hh
@@ -117,7 +117,7 @@ variable {K : Type} [Field K]
 theorem map_subtype_levi
     (N : E6Neighbour) :
     (N.levi K).map (adjointGroup .E6 K).subtype = rootSpan .E6 K (orthRoots N.root) := by
-  rw [E6Neighbour.levi, subgroupOf_map_subtype, inf_of_le_left (rootSpan_le_adjointGroup_E6 _)]
+  rw [E6Neighbour.levi, subgroupOf_map_subtype, inf_of_le_left (RankThree.Lattice.e6RootSpan_le_adjointGroup _)]
 
 theorem mem_levi_of_coe_mem
     {N : E6Neighbour} {g : adjointGroup .E6 K}

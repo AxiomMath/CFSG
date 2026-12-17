@@ -38,46 +38,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_ExistsF_mem_closure_pair {G : Type*} [Group G] {a d : G} (had : a * d = d * a)
-    {f : G} (hf : f ∈ Subgroup.closure ({a, d} : Set G)) :
-    ∃ i j : ℤ, f = a ^ i * d ^ j := by
-  have hc : Commute a d := had
-  have hmul : ∀ x y : G, (∃ i j : ℤ, x = a ^ i * d ^ j) → (∃ i j : ℤ, y = a ^ i * d ^ j) →
-      ∃ i j : ℤ, x * y = a ^ i * d ^ j := by
-    rintro x y ⟨i, j, rfl⟩ ⟨k, l, rfl⟩
-    refine ⟨i + k, j + l, ?_⟩
-    calc a ^ i * d ^ j * (a ^ k * d ^ l) = a ^ i * (d ^ j * a ^ k) * d ^ l := by
-          simp only [mul_assoc]
-      _ = a ^ i * (a ^ k * d ^ j) * d ^ l := by
-          rw [(hc.symm.zpow_zpow j k).eq]
-      _ = a ^ (i + k) * d ^ (j + l) := by
-          rw [zpow_add, zpow_add]
-          simp only [mul_assoc]
-  have hinv : ∀ x : G, (∃ i j : ℤ, x = a ^ i * d ^ j) → ∃ i j : ℤ, x⁻¹ = a ^ i * d ^ j := by
-    rintro x ⟨i, j, rfl⟩
-    refine ⟨-i, -j, ?_⟩
-    rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-    exact (hc.symm.zpow_zpow (-j) (-i)).eq
-  let S : Subgroup G :=
-    { carrier := {x | ∃ i j : ℤ, x = a ^ i * d ^ j}
-      mul_mem' := fun {x y} hx hy => hmul x y hx hy
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := fun {x} hx => hinv x hx }
-  have hle : Subgroup.closure ({a, d} : Set G) ≤ S := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with hx | hx
-    · rw [hx]
-      exact ⟨1, 0, by simp⟩
-    · rw [hx]
-      exact ⟨0, 1, by simp⟩
-  exact hle hf
 
 theorem aux_ExistsF_zpow_eq_one {G : Type*} [Group G] (B : Subgroup G) {a : G}
     (haB : a ∉ B) (ha3 : a ^ 3 = 1) {i : ℤ} (hi : a ^ i ∈ B) : a ^ i = 1 := by
@@ -130,7 +95,7 @@ theorem exists_f_of_card_nine {G : Type*} [Group G] [Finite G] (B : Subgroup G) 
     Subgroup.zpowers_le.2 hdmem
   refine ⟨f, hfB, ?_, ?_⟩
   · intro hf
-    obtain ⟨i, j, hij⟩ := aux_ExistsF_mem_closure_pair had hf
+    obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair had hf
     have hai : a ^ i ∈ B := by
       have heq : a ^ i = f * (d ^ j)⁻¹ := by
         rw [hij, mul_inv_cancel_right]

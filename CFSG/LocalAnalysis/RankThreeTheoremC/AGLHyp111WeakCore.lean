@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111Config
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieUniqueJ
 import CFSG.Goldschmidt.Steps.Sec82e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -72,20 +77,6 @@ theorem normalizer_le_of_central {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M D :
   exact (normalizer_le_weakCore p hDm h2 (hEz3.trans (pRank_mono p hp hle))).trans
     (glbWeakCore_smul_le hp hcore hm)
 
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer {D : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (D : Set G)) (hx : x ∈ Subgroup.centralizer (D : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (D : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro d hd
-  have hd' : g⁻¹ * d * g ∈ D := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) d).mp hd
-    simpa using this
-  have hc := hx _ hd'
-  calc d * (g * x * g⁻¹) = g * ((g⁻¹ * d * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * d * g)) * g⁻¹ := by rw [hc]
-    _ = g * x * g⁻¹ * d := by group
-
 theorem normalizer_le_of_centralizer {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M D : Subgroup G}
     (hcore : GLBWeakCore p (P : Subgroup G) ≤ M) (hC : Subgroup.centralizer (D : Set G) ≤ M)
     (h3 : 3 ≤ Open.pRank p (Subgroup.centralizer (D : Set G))) :
@@ -103,15 +94,15 @@ theorem normalizer_le_of_centralizer {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M
     normalizer_le_of_three hcore ((Subgroup.map_subtype_le _).trans hC) (S.isPGroup.map _) hR3
   intro g hg
   let σ : MulAut C :=
-    { toFun := fun c => ⟨g * c * g⁻¹, conj_mem_centralizer_of_mem_normalizer hg c.2⟩
+    { toFun := fun c => ⟨g * c * g⁻¹, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg c.2⟩
       invFun := fun c => ⟨g⁻¹ * c * g, by
-        simpa using conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ hg) c.2⟩
+        simpa using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hg) c.2⟩
       left_inv := fun c => Subtype.ext (by simp [mul_assoc])
       right_inv := fun c => Subtype.ext (by simp [mul_assoc])
       map_mul' := fun a b => Subtype.ext (by simp [mul_assoc]) }
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq C (σ • S) S
   have hcg : (c : G) * g ∈ Subgroup.normalizer (R : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨s, hs, rfl⟩
     have h1 : σ • s ∈ ((σ • S : Sylow p C) : Subgroup C) :=
       Subgroup.smul_mem_pointwise_smul s σ _ hs
@@ -152,7 +143,7 @@ theorem isSylow_of_inter {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M Y : Subgrou
       intro r hr
       exact ⟨⟨r, (hRYM hr).1⟩, hT hr, rfl⟩
     have hTp : IsPGroup p (T.1.map Y.subtype) := T.isPGroup.map _
-    obtain ⟨x, hxT, hxR, hxN⟩ := exists_mem_normalizer_not_mem_of_lt_of_isPGroup hTp
+    obtain ⟨x, hxT, hxR, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hTp
       (lt_of_le_of_ne hRT (Ne.symm (fun h => hne h.le)))
     have hxYM : x ∈ Y ⊓ M := ⟨Subgroup.map_subtype_le _ hxT, hNR hxN⟩
     have hRx : IsPGroup p (R ⊔ Subgroup.zpowers x : Subgroup G) :=

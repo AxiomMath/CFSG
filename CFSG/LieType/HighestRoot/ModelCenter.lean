@@ -139,7 +139,7 @@ theorem eq_one_of_mem_iSup_torus_of_pow
   obtain ⟨μ, hμ⟩ := hV.exists_diagOp_of_mem_iSup_torus k hg
   have hμp : μ ^ p = 1 := by
     apply diagOp_injective
-    rw [← diagOp_pow, ← hμ, ← endo_pow, hgp, hV.endo_one, diagOp_one]
+    rw [← diagOp_pow, ← hμ, ← ClassicalInvolution.ModelFacts.A2Isogeny.endo_pow_nat, hgp, hV.endo_one, diagOp_one]
   have hμ1 : μ = 1 := by
     funext a
     exact eq_one_of_pow_eq_one_of_charP (by simpa using congrFun hμp a)

@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.VertexIsoSpecial
 import CFSG.Quasithin.Recognition.St84.Gen.SecRepForms
 import CFSG.Quasithin.Recognition.St84.Gen.TorusEndTransfer
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6KProd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -770,24 +771,6 @@ private lemma crossedHomPrincipal_data (hf : 2 ≤ f) (hd : D4qVertexOneData Q Z
     exact h2
   rw [hk']
   exact hd'.levi_centralizes (e_K ⟨(k : G), hk⟩) (e_K ⟨(k : G), hk⟩).2 z hz
-
-private lemma mem_iff_of_restrict {G G' : Type*} [Group G] [Group G']
-    {P A : Subgroup G} {P' A' : Subgroup G'} (hA : A ≤ P) (ψ : ↥P ≃* ↥P')
-    (θ : ↥A ≃* ↥A') (hψ : ∀ a : ↥A, (ψ ⟨a, hA a.2⟩ : G') = θ a) (x : ↥P) :
-    (x : G) ∈ A ↔ (ψ x : G') ∈ A' := by
-  constructor
-  · intro hx
-    rw [show (ψ x : G') = θ ⟨x, hx⟩ from hψ ⟨x, hx⟩]
-    exact (θ ⟨x, hx⟩).2
-  · intro hx
-    let a : ↥A := θ.symm ⟨(ψ x : G'), hx⟩
-    have ha : (ψ ⟨a, hA a.2⟩ : G') = (ψ x : G') := by
-      rw [hψ a]
-      exact congrArg Subtype.val (θ.apply_symm_apply _)
-    have hxeq : (⟨a, hA a.2⟩ : ↥P) = x := ψ.injective (Subtype.ext ha)
-    have hxa : (x : G) = (a : G) := by rw [← hxeq]
-    rw [hxa]
-    exact a.2
 
 private lemma assemble (hd : D4qVertexOneData Q Z K H f)
     (hd' : D4qVertexOneData Q' Z' K' H' f) (e : ↥(K ⊔ H) ≃* ↥(K' ⊔ H'))

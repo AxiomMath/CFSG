@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Setting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,11 +15,8 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {L A : Subgroup G} {z : G}
 
-theorem z_mul_self (hs : LocalSetting G L z) : z * z = 1 := by
-  rw [← pow_two, ← hs.order_z, pow_orderOf_eq_one]
-
 theorem z_inv (hs : LocalSetting G L z) : z⁻¹ = z :=
-  inv_eq_of_mul_eq_one_right (z_mul_self hs)
+  inv_eq_of_mul_eq_one_right (Octad.z_mul_self hs)
 
 theorem z_ne_one (hs : LocalSetting G L z) : z ≠ 1 := by
   intro h
@@ -41,7 +40,7 @@ theorem exists_mem_L (hs : LocalSetting G L z) {q : G} (hq : q * z = z * q) :
     exact hq
   rw [hs.centralizer_eq] at hq'
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hs.z_central hq'
-  rcases eq_one_or_eq_of_mul_self (z_mul_self hs) hb with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (Octad.z_mul_self hs) hb with rfl | rfl
   · exact ⟨a, ha, Or.inl (mul_one a)⟩
   · exact ⟨a, ha, Or.inr rfl⟩
 
@@ -58,7 +57,7 @@ theorem mul_self_ne (hs : LocalSetting G L z) (g : G) : g * g ≠ z := by
         _ = l * l * (z * z) := by
           rw [mul_assoc, ← mul_assoc z l z, ← comm_z hs hl]
           group
-        _ = l * l := by rw [z_mul_self hs, mul_one]
+        _ = l * l := by rw [Octad.z_mul_self hs, mul_one]
     rw [this]
     exact L.mul_mem hl hl
 
@@ -71,18 +70,12 @@ theorem mem_egV (hs : LocalSetting G L z) (hAL : A ≤ L) {x : G} (hx : x ∈ eg
   have hle : zpowers z ≤ centralizer (A : Set G) := fun y hy =>
     mem_centralizer_iff.2 fun a ha => mem_centralizer_iff.1 (hs.z_central hy) a (hAL ha)
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hle hx
-  rcases eq_one_or_eq_of_mul_self (z_mul_self hs) hb with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (Octad.z_mul_self hs) hb with rfl | rfl
   · exact ⟨a, ha, Or.inl (mul_one a)⟩
   · exact ⟨a, ha, Or.inr (comm_z hs (hAL ha))⟩
 
 omit [Finite G] in
-theorem z_mem_egV : z ∈ egV A z := mem_sup_right (mem_zpowers z)
-
-omit [Finite G] in
-theorem le_egV : A ≤ egV A z := le_sup_left
-
-omit [Finite G] in
-theorem z_mem_egM : z ∈ egM A z := le_normalizer z_mem_egV
+theorem z_mem_egM : z ∈ egM A z := le_normalizer Trans.z_mem_V
 
 theorem z_mem_lam (hs : LocalSetting G L z) (hAL : A ≤ L) : z ∈ egLam A z :=
   ⟨z_mem_egM, mem_centralizer_iff.2 fun _ ha => comm_z hs (hAL ha)⟩
@@ -106,11 +99,6 @@ theorem tau_mem (hs : LocalSetting G L z) (hAL : A ≤ L) (hT : TranslationData 
   rw [this]
   exact A.inv_mem ha
 
-omit [Finite G] in
-theorem comm_of_tau_eq_one {t : G} (h : z * t * z⁻¹ * t⁻¹ = 1) : z * t = t * z := by
-  calc z * t = (z * t * z⁻¹ * t⁻¹) * (t * z) := by group
-    _ = t * z := by rw [h, one_mul]
-
 theorem ker_tau (hs : LocalSetting G L z) (hAL : A ≤ L) (hF : SextetFacts L A) {t : G}
     (ht : t ∈ egLam A z) (htz : z * t = t * z) : t ∈ A ∨ z * t ∈ A := by
   obtain ⟨l, hl, rfl | rfl⟩ := exists_mem_L hs htz.symm
@@ -129,7 +117,7 @@ theorem ker_tau (hs : LocalSetting G L z) (hAL : A ≤ L) (hF : SextetFacts L A)
           _ = a * l * z := by group
       exact mul_right_cancel this
     have hzl : z * (l * z) = l := by
-      rw [← mul_assoc, ← comm_z hs hl, mul_assoc, z_mul_self hs, mul_one]
+      rw [← mul_assoc, ← comm_z hs hl, mul_assoc, Octad.z_mul_self hs, mul_one]
     rw [hzl]
     exact hF.cent l hl hlc
 
@@ -167,7 +155,7 @@ theorem nl_le_egM (hs : LocalSetting G L z) (hAL : A ≤ L) {n : G} (hn : n ∈ 
         rw [← mul_assoc g z a, nl_comm_z hs hg]
         group
       rw [this]
-      exact (egV A z).mul_mem z_mem_egV (le_egV (nl_conj_mem hg ha))
+      exact (egV A z).mul_mem Trans.z_mem_V (le_egV (nl_conj_mem hg ha))
   refine mem_normalizer_iff.2 fun h => ⟨key n hn h, fun hh => ?_⟩
   have := key n⁻¹ ((egNL L A).inv_mem hn) _ hh
   simpa [mul_assoc] using this
@@ -241,12 +229,12 @@ theorem sq_mem (hs : LocalSetting G L z) (hAL : A ≤ L) (hF : SextetFacts L A)
   have h1 : z * (s * s) * z⁻¹ * (s * s)⁻¹ = 1 := by
     rw [tau_mul hs hAL hT hs' hs']
     exact hF.elem.2 _ hx
-  rcases ker_tau hs hAL hF ((egLam A z).mul_mem hs' hs') (comm_of_tau_eq_one h1) with h | h
+  rcases ker_tau hs hAL hF ((egLam A z).mul_mem hs' hs') (OddStandard.Harada75.caseIa_comm_of_eq_one h1) with h | h
   · exact h
   · exfalso
     obtain ⟨t, -, ht⟩ := hT.trans _ h
     apply mul_self_ne hs (t⁻¹ * s * t)
-    have hss : s * s = z * (z * (s * s)) := by rw [← mul_assoc, z_mul_self hs, one_mul]
+    have hss : s * s = z * (z * (s * s)) := by rw [← mul_assoc, Octad.z_mul_self hs, one_mul]
     calc t⁻¹ * s * t * (t⁻¹ * s * t) = t⁻¹ * (s * s) * t := by group
       _ = t⁻¹ * (z * (z * (s * s))) * t := by rw [← hss]
       _ = t⁻¹ * (t * z * t⁻¹) * t := by rw [ht]

@@ -1,28 +1,18 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open scoped commutatorElement
-
-theorem commutator_mul_central_left {X : Type*} [Group X] {g h z : X}
-    (hz : z ∈ Subgroup.center X) : ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have hz' : ∀ x : X, z * x = x * z := fun x => (Subgroup.mem_center_iff.mp hz x).symm
-  have hzh : z * h * z⁻¹ = h := by rw [hz' h, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc g * z * h * (g * z)⁻¹ * h⁻¹ = g * (z * h * z⁻¹) * g⁻¹ * h⁻¹ := by group
-    _ = g * h * g⁻¹ * h⁻¹ := by rw [hzh]
-
-theorem commutator_mul_central_right {X : Type*} [Group X] {g h w : X}
-    (hw : w ∈ Subgroup.center X) : ⁅g, h * w⁆ = ⁅g, h⁆ := by
-  have hw' : ∀ x : X, w * x = x * w := fun x => (Subgroup.mem_center_iff.mp hw x).symm
-  have hwg : w * g⁻¹ * w⁻¹ = g⁻¹ := by rw [hw' g⁻¹, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc g * (h * w) * g⁻¹ * (h * w)⁻¹ = g * h * (w * g⁻¹ * w⁻¹) * h⁻¹ := by group
-    _ = g * h * g⁻¹ * h⁻¹ := by rw [hwg]
 
 theorem normal_le_center_or_eq_top {X : Type*} [Group X] [Finite X]
     (hX : CFSG.IsQuasisimple X) {N : Subgroup X} (hN : N.Normal) :
@@ -54,7 +44,7 @@ theorem normal_le_center_or_eq_top {X : Type*} [Group X] [Finite X]
       intro a _ b _
       obtain ⟨n, hn, z, hz, rfl⟩ := hsurj a
       obtain ⟨m, hm, w, hw, rfl⟩ := hsurj b
-      rw [commutator_mul_central_left hz, commutator_mul_central_right hw, commutatorElement_def]
+      rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz, StandardType.TwoLocalAt.commutatorElement_mul_center_right hw, commutatorElement_def]
       exact N.mul_mem (N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)) (N.inv_mem hm)
     rw [Group.isPerfect_def.mp hperf] at hcomm
     exact top_le_iff.mp hcomm
@@ -173,111 +163,13 @@ theorem odd_card_center_of_normal_normal {Γ : Type} [Group Γ] [Finite Γ]
   rw [hΓ, Subgroup.mem_bot] at hxO
   exact hx1 hxO
 
-private theorem stroth80_central_one {G : Type*} [Group G] [IsSimpleGroup G]
-    (hG : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : ∀ g : G, z * g = g * z) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · have hzc : z ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g => (hz g).symm
-    rw [h, Subgroup.mem_bot] at hzc
-    exact hzc
-  · obtain ⟨a, b, hab⟩ := hG
-    have ha : a ∈ Subgroup.center G := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
-private theorem stroth80_exists_not_comm {G : Type*} [Group G] [IsSimpleGroup G]
+public theorem stroth80_exists_not_comm {G : Type*} [Group G] [IsSimpleGroup G]
     (hG : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : z ≠ 1) : ∃ g : G, z * g ≠ g * z := by
   by_contra hcon
   push Not at hcon
-  exact hz (stroth80_central_one hG hcon)
+  exact hz (struct_center_trivial hG hcon)
 
-private theorem stroth80_comm_ne_one {G : Type*} [Group G] {x g : G} (h : x * g ≠ g * x) :
-    g * x * g⁻¹ * x⁻¹ ≠ 1 := by
-  intro h1
-  apply h
-  exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
-
-private theorem stroth80_mem_fst_comm {A B : Type*} [Group A] [Group B]
-    (N : Subgroup (A × B)) [hN : N.Normal] {a : A} {b : B} (h : ((a, b) : A × B) ∈ N)
-    (g : A) :
-    ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) ∈ N := by
-  have h1 : ((g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ : A × B) ∈ N :=
-    hN.conj_mem _ h _
-  have h2 := N.mul_mem h1 (N.inv_mem h)
-  have heq : ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) =
-      (g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ * (a, b)⁻¹ := by
-    ext <;> simp
-  rw [heq]
-  exact h2
-
-private theorem stroth80_mem_snd_comm {A B : Type*} [Group A] [Group B]
-    (N : Subgroup (A × B)) [hN : N.Normal] {a : A} {b : B} (h : ((a, b) : A × B) ∈ N)
-    (g : B) :
-    ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) ∈ N := by
-  have h1 : (((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ : A × B) ∈ N :=
-    hN.conj_mem _ h _
-  have h2 := N.mul_mem h1 (N.inv_mem h)
-  have heq : ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) =
-      ((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ * (a, b)⁻¹ := by
-    ext <;> simp
-  rw [heq]
-  exact h2
-
-private theorem stroth80_le_fst {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
-    (N : Subgroup (A × B)) [N.Normal] {c : A} (hc : c ≠ 1)
-    (hmem : ((c, (1 : B)) : A × B) ∈ N) :
-    (⊤ : Subgroup A).prod (⊥ : Subgroup B) ≤ N := by
-  have hK : N.comap (MonoidHom.inl A B) = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.comap (MonoidHom.inl A B)) with h | h
-    · exfalso
-      have hcK : c ∈ N.comap (MonoidHom.inl A B) := hmem
-      rw [h, Subgroup.mem_bot] at hcK
-      exact hc hcK
-    · exact h
-  intro p hp
-  rw [Subgroup.mem_prod] at hp
-  obtain ⟨_, hp2⟩ := hp
-  have hp2' : p.2 = 1 := Subgroup.mem_bot.mp hp2
-  have hpK : p.1 ∈ N.comap (MonoidHom.inl A B) := by
-    rw [hK]
-    exact Subgroup.mem_top _
-  have hp' : ((p.1, (1 : B)) : A × B) ∈ N := hpK
-  have hpe : p = (p.1, (1 : B)) := Prod.ext rfl hp2'
-  rw [hpe]
-  exact hp'
-
-private theorem stroth80_le_snd {A B : Type*} [Group A] [Group B] [IsSimpleGroup B]
-    (N : Subgroup (A × B)) [N.Normal] {c : B} (hc : c ≠ 1)
-    (hmem : (((1 : A), c) : A × B) ∈ N) :
-    (⊥ : Subgroup A).prod (⊤ : Subgroup B) ≤ N := by
-  have hK : N.comap (MonoidHom.inr A B) = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.comap (MonoidHom.inr A B)) with h | h
-    · exfalso
-      have hcK : c ∈ N.comap (MonoidHom.inr A B) := hmem
-      rw [h, Subgroup.mem_bot] at hcK
-      exact hc hcK
-    · exact h
-  intro p hp
-  rw [Subgroup.mem_prod] at hp
-  obtain ⟨hp1, _⟩ := hp
-  have hp1' : p.1 = 1 := Subgroup.mem_bot.mp hp1
-  have hpK : p.2 ∈ N.comap (MonoidHom.inr A B) := by
-    rw [hK]
-    exact Subgroup.mem_top _
-  have hp' : (((1 : A), p.2) : A × B) ∈ N := hpK
-  have hpe : p = ((1 : A), p.2) := Prod.ext hp1' rfl
-  rw [hpe]
-  exact hp'
-
-private theorem stroth80_top_bot_mem {A B : Type*} [Group A] [Group B] (a : A) :
-    ((a, (1 : B)) : A × B) ∈ (⊤ : Subgroup A).prod (⊥ : Subgroup B) :=
-  Subgroup.mem_prod.mpr ⟨Subgroup.mem_top a, Subgroup.mem_bot.mpr rfl⟩
-
-private theorem stroth80_bot_top_mem {A B : Type*} [Group A] [Group B] (b : B) :
-    (((1 : A), b) : A × B) ∈ (⊥ : Subgroup A).prod (⊤ : Subgroup B) :=
-  Subgroup.mem_prod.mpr ⟨Subgroup.mem_bot.mpr rfl, Subgroup.mem_top b⟩
-
-private theorem stroth80_le_or {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
+public theorem stroth80_le_or {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
     [IsSimpleGroup B] (hA : ∃ a b : A, a * b ≠ b * a) (hB : ∃ a b : B, a * b ≠ b * a)
     (N : Subgroup (A × B)) [N.Normal] (h : N ≠ ⊥) :
     (⊤ : Subgroup A).prod (⊥ : Subgroup B) ≤ N ∨
@@ -293,10 +185,10 @@ private theorem stroth80_le_or {A B : Type*} [Group A] [Group B] [IsSimpleGroup 
       rintro rfl
       exact hne rfl
     obtain ⟨g, hg⟩ := stroth80_exists_not_comm hB hb
-    exact stroth80_le_snd N (stroth80_comm_ne_one hg) (stroth80_mem_snd_comm N hx g)
+    exact subnormal_le_snd N (subnormal_comm_ne_one hg) (subnormal_mem_snd_comm N hx g)
   · left
     obtain ⟨g, hg⟩ := stroth80_exists_not_comm hA ha
-    exact stroth80_le_fst N (stroth80_comm_ne_one hg) (stroth80_mem_fst_comm N hx g)
+    exact subnormal_le_fst N (subnormal_comm_ne_one hg) (subnormal_mem_fst_comm N hx g)
 
 theorem commuting_normal_ne_bot_prod {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
     [IsSimpleGroup B] (hA : ∃ a b : A, a * b ≠ b * a) (hB : ∃ a b : B, a * b ≠ b * a)
@@ -308,46 +200,46 @@ theorem commuting_normal_ne_bot_prod {A B : Type*} [Group A] [Group B] [IsSimple
     rcases stroth80_le_or hA hB N₂ h2 with hP2 | hQ2
   · exfalso
     obtain ⟨a, b, hab⟩ := hA
-    have hmem1 : ((a, (1 : B)) : A × B) ∈ N₁ := hP1 (stroth80_top_bot_mem a)
-    have hmem2 : ((b, (1 : B)) : A × B) ∈ N₂ := hP2 (stroth80_top_bot_mem b)
+    have hmem1 : ((a, (1 : B)) : A × B) ∈ N₁ := hP1 (subnormal_top_bot_mem a)
+    have hmem2 : ((b, (1 : B)) : A × B) ∈ N₂ := hP2 (subnormal_top_bot_mem b)
     have h := congrArg Prod.fst (hc _ hmem1 _ hmem2)
     exact hab h
   · left
     refine ⟨le_antisymm ?_ hP1, le_antisymm ?_ hQ2⟩
     · intro x hx
       rw [Subgroup.mem_prod]
-      refine ⟨Subgroup.mem_top _, Subgroup.mem_bot.mpr (stroth80_central_one hB ?_)⟩
+      refine ⟨Subgroup.mem_top _, Subgroup.mem_bot.mpr (struct_center_trivial hB ?_)⟩
       intro g
-      have hmem : ((1 : A), g) ∈ N₂ := hQ2 (stroth80_bot_top_mem g)
+      have hmem : ((1 : A), g) ∈ N₂ := hQ2 (subnormal_bot_top_mem g)
       have h := congrArg Prod.snd (hc x hx _ hmem)
       exact h
     · intro y hy
       rw [Subgroup.mem_prod]
-      refine ⟨Subgroup.mem_bot.mpr (stroth80_central_one hA ?_), Subgroup.mem_top _⟩
+      refine ⟨Subgroup.mem_bot.mpr (struct_center_trivial hA ?_), Subgroup.mem_top _⟩
       intro g
-      have hmem : ((g, (1 : B)) : A × B) ∈ N₁ := hP1 (stroth80_top_bot_mem g)
+      have hmem : ((g, (1 : B)) : A × B) ∈ N₁ := hP1 (subnormal_top_bot_mem g)
       have h := congrArg Prod.fst (hc _ hmem y hy)
       exact h.symm
   · right
     refine ⟨le_antisymm ?_ hQ1, le_antisymm ?_ hP2⟩
     · intro x hx
       rw [Subgroup.mem_prod]
-      refine ⟨Subgroup.mem_bot.mpr (stroth80_central_one hA ?_), Subgroup.mem_top _⟩
+      refine ⟨Subgroup.mem_bot.mpr (struct_center_trivial hA ?_), Subgroup.mem_top _⟩
       intro g
-      have hmem : ((g, (1 : B)) : A × B) ∈ N₂ := hP2 (stroth80_top_bot_mem g)
+      have hmem : ((g, (1 : B)) : A × B) ∈ N₂ := hP2 (subnormal_top_bot_mem g)
       have h := congrArg Prod.fst (hc x hx _ hmem)
       exact h
     · intro y hy
       rw [Subgroup.mem_prod]
-      refine ⟨Subgroup.mem_top _, Subgroup.mem_bot.mpr (stroth80_central_one hB ?_)⟩
+      refine ⟨Subgroup.mem_top _, Subgroup.mem_bot.mpr (struct_center_trivial hB ?_)⟩
       intro g
-      have hmem : ((1 : A), g) ∈ N₁ := hQ1 (stroth80_bot_top_mem g)
+      have hmem : ((1 : A), g) ∈ N₁ := hQ1 (subnormal_bot_top_mem g)
       have h := congrArg Prod.snd (hc _ hmem y hy)
       exact h.symm
   · exfalso
     obtain ⟨a, b, hab⟩ := hB
-    have hmem1 : (((1 : A), b) : A × B) ∈ N₁ := hQ1 (stroth80_bot_top_mem b)
-    have hmem2 : (((1 : A), a) : A × B) ∈ N₂ := hQ2 (stroth80_bot_top_mem a)
+    have hmem1 : (((1 : A), b) : A × B) ∈ N₁ := hQ1 (subnormal_bot_top_mem b)
+    have hmem2 : (((1 : A), a) : A × B) ∈ N₂ := hQ2 (subnormal_bot_top_mem a)
     have h := congrArg Prod.snd (hc _ hmem1 _ hmem2)
     exact hab h.symm
 

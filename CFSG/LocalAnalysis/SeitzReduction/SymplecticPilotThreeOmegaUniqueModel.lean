@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeOmegaUniqueCore
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlParamMain
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -78,7 +83,7 @@ theorem false_of_linear_of_even (hset : SeitzSetting G L) {n f : ℕ} (hn : 3 �
   rw [matrixProjectiveConjugationHom_eq_conj Q s hsΩ] at hβ
   have hc : MulAut.congr ε ((spGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩) =
       MulAut.conj (β (matrixProjectiveProjection Q ⟨s, hsΩ⟩)) := by
-    rw [← lagMulAut_mul_conj_mul_inv, ← hβ]
+    rw [← Fischer.mul_conj_mul_inv, ← hβ]
     group
   exact not_mem_range_conj_of_mod_four hset hn hn4 hKc hf e ht hKt hκ hglob hg
     (lagMem_range_conj_of_congr ε _ hc)
@@ -260,7 +265,7 @@ theorem exists_bPartner_of_linear (σ : K ≃+* K') (hQ : Q.polarBilin.Nondegene
   have hc'1 : c' = 1 := by
     have h3 := congrArg Q hc'
     rw [CFSG.ClassicalGroups.Orthogonal.map_smul_eq_sq, hw, mul_one, hv'1, _root_.sq] at h3
-    exact CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.eq_one_of_mul_self_eq_one_of_charTwo h3
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h3
   have hvw : c • v = w := by rw [← hc', hc'1, one_smul]
   have hs₀ρ : s₀ = ρI := by
     apply Subtype.ext

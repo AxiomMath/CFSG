@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagFinLists
 public import CFSG.LieType.Chevalley.KernelComponentRoots
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -15,21 +16,6 @@ section Cols
 
 @[expose] def rfCols (w : WeylGroup Tag.E6) : List (List ℤ) :=
   List.ofFn fun j : Fin Tag.E6.rank => List.ofFn (w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ))
-
-theorem rf_smul_apply (w : WeylGroup Tag.E6) (v : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
-    (w • v) i = ∑ j, v j * (w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) i := by
-  have hv : v = ∑ j, v j • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) := by
-    funext x
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  rw [smul_def, map_sum, Finset.sum_apply]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_smul]
-  rfl
-
-theorem rf_map_range_eq_ofFn {α : Type*} (n : ℕ) (f : ℕ → α) :
-    (List.range n).map f = List.ofFn fun i : Fin n => f i := by
-  apply List.ext_getElem <;> simp
 
 theorem rf_cols_row (w : WeylGroup Tag.E6) (i : Fin Tag.E6.rank) :
     (rfCols w).map (fun b => b.getD i 0) =
@@ -132,7 +118,7 @@ theorem rfLincomb3_getD_cast (m : List ℕ) (β : List (List ℤ)) (i : ℕ) (hi
     congr 1
     funext b
     exact rf_getD_map_res3 b i
-  rw [h1, Int.natCast_mod, ← rfDotN_res3]
+  rw [h1, Int.natCast_emod, ← rfDotN_res3]
   push_cast
   rfl
 
@@ -194,9 +180,6 @@ theorem rfCCond_rfCols (w : WeylGroup Tag.E6) :
       rw [hlen]; exact h6
     simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none (not_lt.1 h6),
       List.getElem?_eq_none (not_lt.1 h7)]
-
-theorem rf_cartan_symm (i j : Fin Tag.E6.rank) : Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  fin_cases i <;> fin_cases j <;> rfl
 
 theorem rf_map_cast_eq_ofFn (mL : List ℕ) (h : mL.length = Tag.E6.rank) :
     mL.map (fun x : ℕ => (x : ℤ)) =

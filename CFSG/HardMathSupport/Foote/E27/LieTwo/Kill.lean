@@ -107,13 +107,13 @@ theorem E27Config.exists_conj_central (h : E27Config X K R T z)
   let P' : Sylow 3 J := Sylow.ofCard _ hcard
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq J P' S₀
   refine ⟨k, ?_, ?_⟩
-  · rw [← hk, mem_smul_sylow_iff]
+  · rw [← hk, RankThree.PartTwo.KFacts.KP7.mem_smul_sylow_iff]
     show k⁻¹ * (k * φ tK * k⁻¹) * k ∈ (P' : Subgroup J)
     have : k⁻¹ * (k * φ tK * k⁻¹) * k = φ tK := by group
     rw [this]
     exact ⟨tK, htP, rfl⟩
   · intro s hs
-    rw [← hk, mem_smul_sylow_iff] at hs
+    rw [← hk, RankThree.PartTwo.KFacts.KP7.mem_smul_sylow_iff] at hs
     obtain ⟨x, hx, hxs⟩ := hs
     have hs' : s = k * φ x * k⁻¹ := by
       have : k⁻¹ * s * k = φ x := hxs.symm
@@ -147,7 +147,7 @@ theorem E27Config.false_of_central_T (h : E27Config X K R T z)
   obtain ⟨k₀, hk₀⟩ := MulAction.exists_smul_eq J Q S₀'
   have hconj : ∀ x ∈ T', k₀ * x * k₀⁻¹ ∈ S₀ := by
     intro x hx
-    rw [← hS₀', ← hk₀, mem_smul_sylow_iff]
+    rw [← hS₀', ← hk₀, RankThree.PartTwo.KFacts.KP7.mem_smul_sylow_iff]
     have : k₀⁻¹ * (k₀ * x * k₀⁻¹) * k₀ = x := by group
     rw [this]
     exact hQ hx

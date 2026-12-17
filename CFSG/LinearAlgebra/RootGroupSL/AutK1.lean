@@ -54,7 +54,7 @@ private lemma diagE_conj_blockSLk_apply (s : Eˣ) (B : SpecialLinearGroup k VJ)
         (diagE (k := k) (VJ := VJ) (V₀ := V₀) s)⁻¹) (v, w) =
       ((s : E) • B (((s⁻¹ : Eˣ) : E) • v), w) := by
   rw [mul_apply_eq_comp, mul_apply_eq_comp, diagE_inv_apply, diagE_apply,
-    SpecialLinearGroup.toLinearEquiv_apply, blockSLk_apply]
+    SpecialLinearGroup.toLinearEquiv_apply, blockSLk_apply_aux]
 
 omit [Finite E] in
 private lemma units_mk0_val (s : E) (hs : s ≠ 0) :
@@ -141,7 +141,7 @@ theorem exists_diagE_of_mulAut_modelK1 (hm : 3 ≤ Module.finrank E VJ)
     rw [SpecialLinearGroup.toLinearEquiv_apply]
     rw [show ((e (α B) : ↥(modelK1 k VJ V₀)) : SpecialLinearGroup k (VJ × V₀)) =
         blockSLk k V₀ (α B) from e_coe (α B)]
-    rw [blockSLk_apply]
+    rw [blockSLk_apply_aux]
     rw [diagE_conj_blockSLk_apply]
     have hcoord : (α B) v = s • B (s⁻¹ • v) := by
       have h1 := hTeq B (s⁻¹ • v)

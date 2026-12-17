@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.M3BFib.Fib13Sound
 public import Certificates.Data.Kernel.M3BFib.Fib0
 public import Certificates.Data.Kernel.M3BFib.Fib0Root
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -91,7 +95,7 @@ theorem normChk_spec {K D : List (List ℕ)} {hw nw : List ℕ} (h : normChk K h
 theorem f0S_lane_lt {y : ℕ} (hy : GoodRow y) (k : ℕ) : lane y k < 3 := by
   by_cases hk : k < 12
   · rw [f13S_lane_eq hy hk]
-    exact getD_mem_lt (dig3_lt y) (by norm_num) _
+    exact getD_lt_of (dig3_lt y) (by norm_num) _
   · rw [f13S_lane_big hy (by omega)]
     norm_num
 
@@ -159,14 +163,6 @@ theorem f0S_pow_sum {p : ℕ} (hp : p < 12) :
     rw [ite_eq_right fun h => hb (Fin.ext h), zero_mul]) (by simp)]
   simp
 
-theorem f0S_blt_t {a b : ℕ} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem f0S_blt_f {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff, Ne, Nat.blt_eq]
-  exact h
-
 theorem f0S_repK_def (n : ℕ) : repK n =
     bif Nat.blt n 758 then
       (bif Nat.blt n 29 then
@@ -180,27 +176,27 @@ theorem f0S_repK_off {i q : ℕ} (hi : i < 4) (hq : q < 3 ^ (9 - 3 * i)) :
     repK (offK i + q) = 64 ^ (3 * i) + ptQ (frL i) q := by
   interval_cases i
   · change repK (758 + q) = 64 ^ 0 + ptQ (frL 0) q
-    rw [f0S_repK_def, f0S_blt_f (a := 758 + q) (b := 758) (by omega), Bool.cond_false]
+    rw [f0S_repK_def, blt_false (a := 758 + q) (b := 758) (by omega), Bool.cond_false]
     change 64 ^ 0 + ptQ (frL 0) (758 + q - 758) = _
     rw [Nat.add_sub_cancel_left]
   · have hq' : q < 729 := by simpa using hq
     change repK (29 + q) = 64 ^ 3 + ptQ (frL 1) q
-    rw [f0S_repK_def, f0S_blt_t (a := 29 + q) (b := 758) (by omega),
-      f0S_blt_f (a := 29 + q) (b := 29) (by omega), _root_.Bool.cond_true, Bool.cond_false]
+    rw [f0S_repK_def, blt_t (a := 29 + q) (b := 758) (by omega),
+      blt_false (a := 29 + q) (b := 29) (by omega), _root_.Bool.cond_true, Bool.cond_false]
     change 64 ^ 3 + ptQ (frL 1) (29 + q - 29) = _
     rw [Nat.add_sub_cancel_left]
   · have hq' : q < 27 := by simpa using hq
     change repK (2 + q) = 64 ^ 6 + ptQ (frL 2) q
-    rw [f0S_repK_def, f0S_blt_t (a := 2 + q) (b := 758) (by omega),
-      f0S_blt_t (a := 2 + q) (b := 29) (by omega), f0S_blt_f (a := 2 + q) (b := 2) (by omega),
+    rw [f0S_repK_def, blt_t (a := 2 + q) (b := 758) (by omega),
+      blt_t (a := 2 + q) (b := 29) (by omega), blt_false (a := 2 + q) (b := 2) (by omega),
       Bool.cond_true, _root_.Bool.cond_true, Bool.cond_false]
     change 64 ^ 6 + ptQ (frL 2) (2 + q - 2) = _
     rw [Nat.add_sub_cancel_left]
   · have hq' : q < 1 := by simpa using hq
     change repK (1 + q) = 64 ^ 9 + ptQ (frL 3) q
-    rw [f0S_repK_def, f0S_blt_t (a := 1 + q) (b := 758) (by omega),
-      f0S_blt_t (a := 1 + q) (b := 29) (by omega), f0S_blt_t (a := 1 + q) (b := 2) (by omega),
-      f0S_blt_f (a := 1 + q) (b := 1) (by omega), _root_.Bool.cond_true, _root_.Bool.cond_true, _root_.Bool.cond_true, Bool.cond_false]
+    rw [f0S_repK_def, blt_t (a := 1 + q) (b := 758) (by omega),
+      blt_t (a := 1 + q) (b := 29) (by omega), blt_t (a := 1 + q) (b := 2) (by omega),
+      blt_false (a := 1 + q) (b := 1) (by omega), _root_.Bool.cond_true, _root_.Bool.cond_true, _root_.Bool.cond_true, Bool.cond_false]
     change 64 ^ 9 + ptQ (frL 3) (1 + q - 1) = _
     rw [Nat.add_sub_cancel_left]
 
@@ -257,7 +253,7 @@ theorem f0S_branch {D : List (List ℕ)} {tb : List ℕ}
   have hDz : ∀ j k : Fin 12, (j : ℕ) / 3 ≠ (k : ℕ) / 3 → vz ((D.getD e []).getD j 0) k = 0 := by
     intro j k hjk
     have hg : GoodRow ((D.getD e []).getD j 0) :=
-      hDg.2 _ (getD_mem (by rw [hDg.1]; exact j.isLt))
+      hDg.2 _ (q125m_mem_getD (by rw [hDg.1]; exact j.isLt))
     rw [f0S_vz_lane hg, f0S_lane_out (hrow j j.isLt).1 (hrow j j.isLt).2 (Ne.symm hjk),
       Nat.cast_zero]
   have hz0 : ∀ j : Fin 12, (j : ℕ) / 3 < i → vz z j = 0 := by
@@ -472,9 +468,6 @@ theorem chain_spec {K D : List (List ℕ)} {tb : List ℕ} {os : List (List (ℕ
     rowsK0_spec P hs _ _ _ (beq_iff_eq.1 (hc n (by omega)))
       (chain_spec P hs n (fun j hj => hc j (by omega)) h0)
 
-theorem headD_eq_getD (l : List ℕ) : l.headD 0 = l.getD 0 0 := by
-  cases l <;> rfl
-
 theorem getLastD_eq_getD {l : List ℕ} {n : ℕ} (h : l.length = n + 1) : l.getLastD 0 = l.getD n 0 := by
   rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getD_eq_getElem?_getD, h,
     Nat.add_sub_cancel]
@@ -534,7 +527,7 @@ theorem fibre0_roots_of_checks (hinv : letterInvCheck () = true)
       unfold coordChk at hco
       simp only [Bool.and_eq_true, beq_iff_eq] at hco
       exact hco.1.1.1.1.1.1.1
-    have hmem : (mapsOf gs).getD m ([], 0) ∈ mapsOf gs := getD_mem (by omega)
+    have hmem : (mapsOf gs).getD m ([], 0) ∈ mapsOf gs := q125m_mem_getD (by omega)
     obtain ⟨h0, hgM⟩ := hms _ hmem
     obtain ⟨-, x, hx, hxm⟩ := hmv _ hmem
     refine ⟨hgM, fun w y hy => ⟨x, hx, ?_⟩⟩
@@ -578,7 +571,7 @@ theorem fibre0_roots_of_checks (hinv : letterInvCheck () = true)
       Reach oneK (vecK sM (vz z)) (vecK sM (vz (repK (nidxK D tb z)))) := by
     intro z hz
     obtain ⟨hlt, e, he, hv⟩ := nidxK_spec (fun e he => ⟨(hDm e he).1,
-      hDb _ (getD_mem (by omega))⟩) htb z hz
+      hDb _ (q125m_mem_getD (by omega))⟩) htb z hz
     refine ⟨hlt, ?_⟩
     rw [← hv, vz_mvK (hDm e he).1]
     exact (hDm e he).2 _
@@ -609,7 +602,7 @@ theorem fibre0_roots_of_checks (hinv : letterInvCheck () = true)
   obtain ⟨⟨hm0, hmL⟩, hlen⟩ := hmk
   have hP0 : ∀ i, bit (mk.getD 0 0) i = true → ToRoot sM rs i := by
     intro i hi
-    rw [← headD_eq_getD, hm0] at hi
+    rw [← KS.SporSch.Orb.headD_eq_getD, hm0] at hi
     obtain ⟨r, hr, rfl⟩ := bit_rootMask0 rs i hi
     exact hroot r hr
   have hall : ∀ i < nRep, ToRoot sM rs i := by
@@ -655,3 +648,24 @@ end Fibre
 end CFSG.KC.M3BF
 
 end
+
+namespace CFSG.KC.M3BS
+open CFSG.KC.M3BF (enc dig3 vm vz GoodRow GoodMat vecK Ins insWT slpNodes slpWT idRows)
+set_option linter.unusedSectionVars false
+
+public theorem goodRow_inj {a b : ℕ} (ha : GoodRow a) (hb : GoodRow b) (h : vz a = vz b) : a = b := by
+  suffices hd : dig3 a = dig3 b by
+    calc a = enc (dig3 a) := ha.symm
+      _ = enc (dig3 b) := by rw [hd]
+      _ = b := hb
+  refine List.ext_getElem (by rw [M3BF.dig3_length, M3BF.dig3_length]) fun k h1 h2 => ?_
+  have hk : k < 12 := by rwa [M3BF.dig3_length] at h1
+  have e := congrFun h ⟨k, hk⟩
+  simp only [vz] at e
+  rw [List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2] at e
+  have l1 := M3BF.dig3_lt a _ (List.getElem_mem h1)
+  have l2 := M3BF.dig3_lt b _ (List.getElem_mem h2)
+  have := congrArg ZMod.val e
+  rwa [ZMod.val_cast_of_lt l1, ZMod.val_cast_of_lt l2] at this
+
+end CFSG.KC.M3BS

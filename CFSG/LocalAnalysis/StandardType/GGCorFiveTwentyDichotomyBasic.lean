@@ -13,8 +13,8 @@ variable {G : Type} [Group G] [Finite G]
 theorem commutator_le_primeCore_of_ne {p : ℕ} [Fact p.Prime] {Y K L : Subgroup G}
     (hK : CFSG.Open.lBalanceIsPComponent p Y K) (hL : CFSG.Open.lBalanceIsPComponent p Y L)
     (hne : K ≠ L) : ⁅K, L⁆ ≤ CFSG.Open.lBalancePrimeCore p Y := by
-  have hKY : K ≤ Y := LBalance.subnormal_le hK.1
-  have hLY : L ≤ Y := LBalance.subnormal_le hL.1
+  have hKY : K ≤ Y := Open.IsSubnormal.le hK.1
+  have hLY : L ≤ Y := Open.IsSubnormal.le hL.1
   have hK' : IsPComponent p (K.subgroupOf Y) :=
     (CatalogueBAlternating.pComponent_subgroupOf_iff_lBalance p Y K hKY).mpr hK
   have hL' : IsPComponent p (L.subgroupOf Y) :=
@@ -66,7 +66,7 @@ theorem exists_pComponent_orbit (hL : GGLBalanceInput) {p : ℕ} (hp : p.Prime) 
     (hT : CFSG.Open.lBalanceIsPComponent p (Y ⊓ centralizer ({e} : Set G)) T) :
     ∃ A : Subgroup G, CFSG.Open.lBalanceIsPComponent p Y A ∧ T ≤ GGPumpup.orbitJoinLT A e p := by
   have : Fact p.Prime := ⟨hp⟩
-  have hTle : T ≤ Y ⊓ centralizer ({e} : Set G) := LBalance.subnormal_le hT.1
+  have hTle : T ≤ Y ⊓ centralizer ({e} : Set G) := Open.IsSubnormal.le hT.1
   have hTW' : T ≤ CFSG.Open.lBalancePLayer p (Y ⊓ centralizer ({e} : Set G)) := le_sSup hT
   have hTW : T ≤ CFSG.Open.lBalancePLayer p Y :=
     hTW'.trans (lBalancePLayer_inf_centralizer_le_of_input hL hp hYK heY hep)
@@ -102,7 +102,7 @@ theorem pComponent_le_or_commutator_le (hL : GGLBalanceInput) {p : ℕ} (hp : p.
       T ≤ X ∨ ⁅T, X⁆ ≤ CFSG.Open.lBalancePrimeCore p Y := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hXY : X ≤ Y := LBalance.subnormal_le hX.1
+  have hXY : X ≤ Y := Open.IsSubnormal.le hX.1
   have hOn : Y ≤ normalizer (CFSG.Open.lBalancePrimeCore p Y : Set G) :=
     (normal_subgroupOf_iff_le_normalizer (LBalance.primeCore_le p Y)).mp
       (LBalance.primeCore_normal p Y)
@@ -145,20 +145,20 @@ theorem pComponent_le_or_commutator_le (hL : GGLBalanceInput) {p : ℕ} (hp : p.
     · left
       refine hTA.trans (GGPumpup.orbitJoinLT_le fun i _ => ?_)
       exact ((GGPumpup.conjugate_le_conjugate_iff (e ^ i)).mpr hAX).trans
-        (GGPumpup.conjugate_eq_of_mem_normalizer (Subgroup.pow_mem _ heX i)).le
+        (UnbalancedLayer.conjugate_eq_of_mem_normalizer (Subgroup.pow_mem _ heX i)).le
     · right
-      have hA₀Y : A₀ ≤ Y := (LBalance.subnormal_le hA₀.1).trans inf_le_left
+      have hA₀Y : A₀ ≤ Y := (Open.IsSubnormal.le hA₀.1).trans inf_le_left
       refine (Subgroup.commutator_mono hTA le_rfl).trans ?_
       refine commutator_iSup_le_primeCore (fun i => CFSG.conjugate A₀ (e ^ i)) p hXY
         (fun i _ => ?_) (fun i _ => ?_)
       · exact ((GGPumpup.conjugate_le_conjugate_iff (e ^ i)).mpr hA₀Y).trans
-          (GGPumpup.conjugate_eq_of_mem_normalizer
+          (UnbalancedLayer.conjugate_eq_of_mem_normalizer
             (Subgroup.le_normalizer (Subgroup.pow_mem _ heY i))).le
       · have hXi : CFSG.conjugate X (e ^ i) = X :=
-          GGPumpup.conjugate_eq_of_mem_normalizer (Subgroup.pow_mem _ heX i)
+          UnbalancedLayer.conjugate_eq_of_mem_normalizer (Subgroup.pow_mem _ heX i)
         have hOi : CFSG.conjugate (CFSG.Open.lBalancePrimeCore p Y) (e ^ i) =
             CFSG.Open.lBalancePrimeCore p Y :=
-          GGPumpup.conjugate_eq_of_mem_normalizer
+          UnbalancedLayer.conjugate_eq_of_mem_normalizer
             (Subgroup.pow_mem _ (hOn heY) i)
         calc ⁅CFSG.conjugate A₀ (e ^ i), X⁆
             = ⁅CFSG.conjugate A₀ (e ^ i), CFSG.conjugate X (e ^ i)⁆ := by rw [hXi]

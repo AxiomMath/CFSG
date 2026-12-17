@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtI51Trans
 public import CFSG.Quasithin.H13.Sp62D3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -53,7 +56,7 @@ theorem ModelIdx.transport {P₀ X₁ X₂ : Subgroup K} (hM : ModelIdx K P₀ X
   have hTc : T.subgroupOf X = P₀.comap φ := by
     rw [I51.subgroupOf_eq_comap_map hT φ hker le_rfl, hTφ]
   have hTm : T = (P₀.comap φ).map X.subtype := by
-    rw [← hTc, map_subtype_subgroupOf hTX]
+    rw [← hTc, map_subgroupOf_subtype hTX]
   set A₁ := (X₁.comap φ).map X.subtype with hA₁
   set A₂ := (X₂.comap φ).map X.subtype with hA₂
   have hle : ∀ {B C : Subgroup K}, (B.comap φ).map X.subtype ≤ (C.comap φ).map X.subtype ↔
@@ -106,7 +109,7 @@ theorem ModelIdx.transport {P₀ X₁ X₂ : Subgroup K} (hM : ModelIdx K P₀ X
       rw [← hTφ]
       exact Subgroup.map_mono (Subgroup.subgroupOf_mono _ hTY)
     have hYm : Y = (((Y.subgroupOf X).map φ).comap φ).map X.subtype := by
-      rw [← hYc, map_subtype_subgroupOf hYX]
+      rw [← hYc, map_subgroupOf_subtype hYX]
     rcases hM.cls _ hPY with h | h | h | h
     · left
       rw [hYm, h, ← hTm]
@@ -174,17 +177,13 @@ theorem index_D6 : D6sub.index = 45 := by
   have : Nat.factorial 6 = 720 := by decide
   omega
 
-theorem card_A6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem card_QA6_A6 : Nat.card ↥(QA6sub.subgroupOf (alternatingGroup (Fin 6))) = 8 := by
   have hQA : QA6sub ≤ alternatingGroup (Fin 6) := inf_le_right
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQA).toEquiv, card_QA6sub]
 
 theorem index_QA6 : (QA6sub.subgroupOf (alternatingGroup (Fin 6))).index = 45 := by
   have h := Subgroup.card_mul_index (QA6sub.subgroupOf (alternatingGroup (Fin 6)))
-  rw [card_QA6_A6, card_A6] at h
+  rw [card_QA6_A6, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
   omega
 
 @[expose] def a6x : ↥(alternatingGroup (Fin 6)) :=
@@ -227,7 +226,7 @@ theorem modelIdx_A6 : ModelIdx ↥(alternatingGroup (Fin 6))
     ?_, ?_, relIndex_eq_of_card hle₁ (by rw [hcard₁, hcardP]) (by rw [hcardP]; norm_num),
     relIndex_eq_of_card hle₂ (by rw [hcard₂, hcardP]) (by rw [hcardP]; norm_num), ?_, ?_⟩
   · have := Subgroup.card_mul_index (QA6sub.subgroupOf (alternatingGroup (Fin 6)))
-    rw [hcardP, card_A6] at this
+    rw [hcardP, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     have h45 : (QA6sub.subgroupOf (alternatingGroup (Fin 6))).index = 45 := by omega
     rw [h45]
     norm_num

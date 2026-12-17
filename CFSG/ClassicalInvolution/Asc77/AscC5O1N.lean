@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC5O1
 public import CFSG.ClassicalInvolution.Asc77.AscC5O1G
 public import CFSG.ClassicalInvolution.TwoGroupCase.Fusion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -100,7 +101,7 @@ theorem mem_S_triv [IsSimpleGroup G] (hM5 : Om5Centerless p f)
       exact (S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem
         ((S : Subgroup G).mul_mem hwS hrS) ((S : Subgroup G).inv_mem hwS))
         ((S : Subgroup G).inv_mem hrS)
-    have h3 := eq_one_of_isPGroup_of_odd S.isPGroup hO h2 h1
+    have h3 := eq_one_of_pgroup_of_odd S.isPGroup hO h2 h1
     rw [commutatorElement_eq_one_iff_mul_comm] at h3
     exact Subgroup.mem_centralizer_singleton_iff.mpr h3.symm
   have hle : R ⊔ R' ≤ Subgroup.centralizer ({w} : Set G) :=

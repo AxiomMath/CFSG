@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Structb
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Model
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Struct
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct3
 
 public section
 
@@ -198,7 +199,7 @@ theorem l28iv_hom_conj_mul_inv_mem (hS : Setting G) (hU0 : FullCoreLocal G)
       Subgroup.normalCore_eq_self]
     rw [show b⁻¹ * (l : C ⧸ O) = ((l : C ⧸ O)⁻¹ * b)⁻¹ by group]
     exact inv_mem hD
-  rw [hπ, l28s_img_J_eq]
+  rw [hπ, a6s_img_J_eq]
   exact ⟨l, l.2, rfl⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionDatum
 public import CFSG.LocalAnalysis.QuasithinUnique.ComponentSplitting
 import CFSG.LocalAnalysis.QuasithinUnique.RankOneModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem localComponentRecognition_of_centralQuotient
     confined_inner_rank_one_component_splitting (H := Subgroup.centralizer ({u} : Set G)) (M := M)
       (V := omegaOne (S ⊓ L)) (A := U ⊓ L) (C := U ⊓ Subgroup.centralizer (L : Set G))
       hS hUS hd.elem hcl hd.normal hL.1
-      (RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hcenter) hP hUL hinner
+      (inf_centralizer_eq_bot_of_center_eq_bot hcenter) hP hUL hinner
       (RankOneRecog.commutator_ne_bot_of_not_le_centralizer hwU hwnc) rfl hVcard htrans hcyc hwU
       hwR rfl rfl
   exact ⟨hsimple, hnonab, hbender, hUL, hAV, by rw [hAV]; exact hVcard, hUAC.symm, hAC, hNM,

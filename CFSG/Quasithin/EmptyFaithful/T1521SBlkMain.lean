@@ -17,9 +17,9 @@ theorem nrm1521_l2_of {G : Type} [Group G] [Finite G] {S L : Subgroup G} {n : �
     (hS2 : IsPGroup 2 ↥S) (hsyl : IsSylowTwoOf (S ⊓ L) L) (hth : ⁅L, thompsonJ S⁆ = L) :
     Nrm1521 S L :=
   ⟨oTwoUpper (L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G)),
-    (oTwoUpper_le _).trans le_conjJoin,
+    (oTwoUpper_le _).trans L246Double.le_conjJoin_self,
     (oTwoUpper_le _).trans (borel_le_normalizer_thompsonJ_l2 (by omega) hLn hshort hS2 hsyl hth),
-    oTwoUpper_oTwoUpper1521 _, fun v hvS hvN hc l hl =>
+    S15221.oTwoUpper_idem_eq _, fun v hvS hvN hc l hl =>
     hAut G L (S ⊓ L) hshort ⟨n, hn, hLn⟩ hsyl v hvN
       (hS2.to_le (Subgroup.zpowers_le.mpr hvS)) hc l hl⟩
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.AGLEmbedding
@@ -9,16 +10,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
-omit [Finite G] [Fact p.Prime] in
-theorem mem_center_subtype_iff {X : Subgroup G} (x : X) :
-    x ∈ Subgroup.center X ↔ (x : G) ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    exact congrArg Subtype.val (h ⟨y, hy⟩)
-  · intro h y
-    exact Subtype.ext (h y y.2)
 
 theorem card_commutator_of_extraspecial {X : Subgroup G} (hcard : Nat.card X = p ^ 3)
     (hZ : ⁅X, X⁆ = X ⊓ Subgroup.centralizer (X : Set G)) :

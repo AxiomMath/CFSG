@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphTwist
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixRevCommBasic
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphPlane
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -75,13 +77,6 @@ theorem eq_one_of_commute_q2SpBlock [CharP K 2] (hK : Nat.card K = 2) (hε : ε 
       q2SpBlock ε K hK R := (mem_q2SpBlock hK).2 ⟨y, hy, rfl⟩
   exact congrArg Subtype.val (ha _ hs)
 
-theorem q2Transvection_one_mul_self [CharP K 2] {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
-    SpecialLinearGroup.transvection hab (1 : K) * SpecialLinearGroup.transvection hab 1 = 1 := by
-  apply Subtype.ext
-  change Matrix.transvection a b (1 : K) * Matrix.transvection a b 1 = 1
-  rw [Matrix.transvection_mul_transvection_same a b hab (1 : K) 1, CharTwo.add_self_eq_zero,
-    Matrix.transvection_zero]
-
 theorem q2Graph_transvection_ne [CharP K 2] (hK : Nat.card K = 2) {p p' : Fin N} (hpp : p ≠ p') :
     q2Graph ε hK (SpecialLinearGroup.transvection (show q2Coord N ε (Sum.inl (Sum.inl p)) ≠
       q2Coord N ε (Sum.inl (Sum.inl p')) from fun h => hpp (Sum.inl.inj (Sum.inl.inj
@@ -97,7 +92,7 @@ theorem q2Graph_transvection_ne [CharP K 2] (hK : Nat.card K = 2) {p p' : Fin N}
     (z : Matrix (Fin (2 * N + ε)) (Fin (2 * N + ε)) K) a b) h
   have hinv : (SpecialLinearGroup.transvection hab (1 : K))⁻¹ =
       SpecialLinearGroup.transvection hab 1 :=
-    inv_eq_of_mul_eq_one_right (q2Transvection_one_mul_self hab)
+    inv_eq_of_mul_eq_one_right (transvection_one_mul_self hab)
   rw [coe_q2Graph, hinv, q2GramMat_mul_mul_apply, transpose_apply,
     SpecialLinearGroup.transvection_coe] at h1
   have hpa : q2Par N ε a = q2Coord N ε (Sum.inl (Sum.inr p)) := by

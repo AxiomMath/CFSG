@@ -10,6 +10,8 @@ import CFSG.Quasithin.Recognition.St84.Gen.NatSecSum
 import CFSG.GroupTheory.SupMulCommutative
 public import CFSG.Quasithin.Background.G2
 import CFSG.Quasithin.Recognition.St84.RelCentMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -551,7 +553,7 @@ private theorem s46w1_isMulCommutative_sup_centerOf_A1
     refine IsMulCommutative.of_comm ?_
     intro a b
     exact Subtype.ext (hA1 a a.2 b b.2)
-  refine CFSG.GroupTheory.isMulCommutative_sup_of_elementwise_commute ?_ hZab hAab
+  refine isMulCommutative_sup_of_elementwise_commute ?_ hZab hAab
   intro z hz a ha
   exact (Subgroup.mem_centralizer_iff.mp hz.2 a ha.1).symm
 

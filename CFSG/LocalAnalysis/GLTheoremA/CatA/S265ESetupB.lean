@@ -40,33 +40,13 @@ end Iso
 
 section Models
 
-private theorem s265e_sz32_model {R : Type} [Group R] (h : catalogIs R tySz32) :
-    SuzukiModel R 2 5 := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic _ _ => exact hi.elim
-  | alternating _ _ => exact hi.elim
-  | sporadic _ => exact hi.elim
-  | lie d =>
-    obtain ⟨d1, hv⟩ := d
-    cases d1 with
-    | suzuki m =>
-      have hm : m = 2 := by
-        rcases m with _ | _ | _ | m <;> first | rfl | (exfalso; exact hi)
-      subst hm
-      have hS := CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index 2 hv
-      have hL : CFSG.Blueprint.LieModel (TauCeti.CFSGIndex.lie ⟨.suzuki 2, hv⟩).Group .twistedB2 0 2 5 :=
-        Or.inr (Or.inr (Or.inr ⟨rfl, rfl, hS⟩))
-      exact (LieModel.suzukiModel (LieModel.of_mulEquiv e.symm hL)).2
-    | _ => exact hi.elim
-
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
 omit [Finite Ω] in
 theorem s265e_lieModel_sz {K : Subgroup Ω} (hKq : CFSG.Open.IsQuasisimple ↥K)
     (hSz : catalogIs (PSimple 5 K) tySz32) {Q : Type} [Group Q]
     (e : ↥K ⧸ Subgroup.center ↥K ≃* Q) : LieModel Q .twistedB2 0 2 5 := by
-  have hM := s265e_sz32_model hSz
+  have hM := s265f_sz32_model hSz
   have : Nontrivial (PSimple 5 K) := (CFSG.LieType.Simplicity.fam_2b2_simplicity _ 2 5 hM).1
   obtain ⟨θ⟩ := SF.nonempty_centerQuot_equiv_pSimple (p := 5) hKq
   exact LieModel.of_mulEquiv (θ.symm.trans e) (Or.inr (Or.inr (Or.inr ⟨rfl, rfl, hM⟩)))

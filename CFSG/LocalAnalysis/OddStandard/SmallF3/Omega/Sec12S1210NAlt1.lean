@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S1210NBt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S1210NPure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JA1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +43,7 @@ theorem sec12N_alt1 [Finite G] {t : G} {L S V : Subgroup G} (hbd : Sec10BData t 
     · intro h1
       have hn : (n : G) ∈ centralizer (V : Set G) := sec12J_beta_ker V h1
       rw [hCV] at hn
-      obtain ⟨v, hv, o, ho, hn'⟩ := sec12J_mem_sup_of_comm hVO hn
+      obtain ⟨v, hv, o, ho, hn'⟩ := exists_mul_of_mem_sup_of_comm hVO hn
       have ho' : o ∈ secN V := CFSG.ClassicalInvolution.Balance.oddCoreIn_le _ ho
       have hxo : n = ⟨v, hVN hv⟩ * ⟨o, ho'⟩ := Subtype.ext hn'
       have hφo : φN ⟨o, ho'⟩ = 1 := by

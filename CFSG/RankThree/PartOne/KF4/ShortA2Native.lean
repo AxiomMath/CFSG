@@ -92,48 +92,38 @@ theorem f4Short_Mat_x3 (t : K) :
      0, 0, 0, t, 1, 0;
      0, 0, 0, t^2, 2*t, 1]
 
-theorem f4Short_y3_up (b : Fin 6) :
-    stringUp Tag.F4 (f4Index 2) (f4ShortWeight b) = (![0, 0, 1, 0, 1, 2] : Fin 6 → ℕ) b := by
-  rw [(f4Short_str b _ (Or.inl rfl)).1]
-  fin_cases b <;> decide +kernel
-
-theorem f4Short_y3_down (b : Fin 6) :
-    stringDown Tag.F4 (f4Index 2) (f4ShortWeight b) = (![0, 1, 0, 2, 1, 0] : Fin 6 → ℕ) b := by
-  rw [(f4Short_str b _ (Or.inl rfl)).2]
-  fin_cases b <;> decide +kernel
-
 theorem f4Short_y3_cols (t : K) (b : Fin 6) :
     yOp Tag.F4 K (f4Index 2) t (f4Short_data.vec K b) =
       ∑ a, f4ShortY3 t a b • f4Short_data.vec K a := by
   match b with
   | 0 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inl rfl)) t 0 0 0
-        (by rw [f4Short_y3_up]; rfl) (by rw [f4Short_y3_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_down]; rfl)
         ![0] (by decide +kernel)]
     simp [f4ShortY3, Fin.sum_univ_succ]
   | 1 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inl rfl)) t 1 0 1
-        (by rw [f4Short_y3_up]; rfl) (by rw [f4Short_y3_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_down]; rfl)
         ![1, 2] (by decide +kernel)]
     simp [f4ShortY3, Fin.sum_univ_succ]
   | 2 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inl rfl)) t 2 1 0
-        (by rw [f4Short_y3_up]; rfl) (by rw [f4Short_y3_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_down]; rfl)
         ![2] (by decide +kernel)]
     simp [f4ShortY3, Fin.sum_univ_succ]
   | 3 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inl rfl)) t 3 0 2
-        (by rw [f4Short_y3_up]; rfl) (by rw [f4Short_y3_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_down]; rfl)
         ![3, 4, 5] (by decide +kernel)]
     simp [f4ShortY3, Fin.sum_univ_succ]
   | 4 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inl rfl)) t 4 1 1
-        (by rw [f4Short_y3_up]; rfl) (by rw [f4Short_y3_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_down]; rfl)
         ![4, 5] (by decide +kernel)]
     simp [f4ShortY3, Fin.sum_univ_succ]
   | 5 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inl rfl)) t 5 2 0
-        (by rw [f4Short_y3_up]; rfl) (by rw [f4Short_y3_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x3_down]; rfl)
         ![5] (by decide +kernel)]
     simp [f4ShortY3, Fin.sum_univ_succ]
 
@@ -213,48 +203,38 @@ theorem f4Short_Mat_x4 (t : K) :
      0, 0, t, 0, 1, 0;
      0, 0, 0, 0, 0, 1]
 
-theorem f4Short_y4_up (b : Fin 6) :
-    stringUp Tag.F4 (f4Index 3) (f4ShortWeight b) = (![0, 1, 0, 2, 1, 0] : Fin 6 → ℕ) b := by
-  rw [(f4Short_str b _ (Or.inr rfl)).1]
-  fin_cases b <;> decide +kernel
-
-theorem f4Short_y4_down (b : Fin 6) :
-    stringDown Tag.F4 (f4Index 3) (f4ShortWeight b) = (![2, 1, 1, 0, 0, 0] : Fin 6 → ℕ) b := by
-  rw [(f4Short_str b _ (Or.inr rfl)).2]
-  fin_cases b <;> decide +kernel
-
 theorem f4Short_y4_cols (t : K) (b : Fin 6) :
     yOp Tag.F4 K (f4Index 3) t (f4Short_data.vec K b) =
       ∑ a, f4ShortY4 t a b • f4Short_data.vec K a := by
   match b with
   | 0 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inr rfl)) t 0 0 2
-        (by rw [f4Short_y4_up]; rfl) (by rw [f4Short_y4_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_down]; rfl)
         ![0, 1, 3] (by decide +kernel)]
     simp [f4ShortY4, Fin.sum_univ_succ]
   | 1 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inr rfl)) t 1 1 1
-        (by rw [f4Short_y4_up]; rfl) (by rw [f4Short_y4_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_down]; rfl)
         ![1, 3] (by decide +kernel)]
     simp [f4ShortY4, Fin.sum_univ_succ]
   | 2 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inr rfl)) t 2 0 1
-        (by rw [f4Short_y4_up]; rfl) (by rw [f4Short_y4_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_down]; rfl)
         ![2, 4] (by decide +kernel)]
     simp [f4ShortY4, Fin.sum_univ_succ]
   | 3 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inr rfl)) t 3 2 0
-        (by rw [f4Short_y4_up]; rfl) (by rw [f4Short_y4_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_down]; rfl)
         ![3] (by decide +kernel)]
     simp [f4ShortY4, Fin.sum_univ_succ]
   | 4 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inr rfl)) t 4 1 0
-        (by rw [f4Short_y4_up]; rfl) (by rw [f4Short_y4_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_down]; rfl)
         ![4] (by decide +kernel)]
     simp [f4ShortY4, Fin.sum_univ_succ]
   | 5 =>
     rw [f4Short_data.yOp_vec_eq ((mem_f4ShortSupport _).2 (Or.inr rfl)) t 5 0 0
-        (by rw [f4Short_y4_up]; rfl) (by rw [f4Short_y4_down]; rfl)
+        (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_up]; rfl) (by rw [CFSG.RankThree.PartOne.KF4.f4Short_x4_down]; rfl)
         ![5] (by decide +kernel)]
     simp [f4ShortY4, Fin.sum_univ_succ]
 

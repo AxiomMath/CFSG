@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverHigherModel
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -72,7 +73,7 @@ theorem map_sq_eq_one_of_mem {y : E} (hy : y ∈ preTauN θ) : θ (y ^ 2) = 1 :=
     apply Multiplicative.toAdd.injective
     apply Subtype.ext
     rw [toAdd_pow, AddSubgroup.coe_nsmul, two_nsmul]
-    exact binary_add_self _
+    exact mat_add_self _
   rw [this, map_one]
 
 theorem conj_mem_preTauN {T : Finset (Fin n)} {w : E} (hw : θ w = swapElt T) {i j : Fin n}
@@ -264,7 +265,7 @@ theorem ker_eq_bot_of_sq [Finite E] [Group.IsPerfect E] (hn : 4 ≤ n)
       exact leviSp_mem_closure_rootX hA
     obtain ⟨u, hu, hθu⟩ := mem_map.mp hAU
     obtain ⟨v, hv, hθv⟩ := hVsurj B
-    exact mem_map.mpr ⟨u * v, mul_mem (mem_sup_left hu) (mem_sup_right hv), by
+    exact mem_map.mpr ⟨u * v, mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hv), by
       rw [map_mul, hθu, hθv]⟩
   have : Finite (P₀.map θ) := Finite.of_surjective _ (θ.subgroupMap_surjective P₀)
   have hbij : Function.Bijective (θ.subgroupMap P₀) := by

@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.A5W1620L32c
 public import CFSG.Quasithin.H13.A5W1622a
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.SteinbergCCPerfectCentralization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,18 +25,9 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem commutator_le_left_of_le_normalizer {W K : Subgroup G}
-    (hKW : K ≤ Subgroup.normalizer (W : Set G)) : ⁅W, K⁆ ≤ W := by
-  rw [Subgroup.commutator_le]
-  intro w hw k hk
-  have h1 : k * w⁻¹ * k⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp (hKW hk) _).mp (W.inv_mem hw)
-  have e : ⁅w, k⁆ = w * (k * w⁻¹ * k⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact W.mul_mem hw h1
-
 theorem conj_mem_commutator_left {W K : Subgroup G} (hKW : K ≤ Subgroup.normalizer (W : Set G))
     {k : G} (hk : k ∈ K) : ∀ u ∈ ⁅W, K⁆, k * u * k⁻¹ ∈ ⁅W, K⁆ := fun _ hu =>
-  SteinbergCC.conj_mem_commutator
+  LargeExtraspecial.S14.conj_mem_commutator
     (fun w hw => (Subgroup.mem_normalizer_iff.mp (hKW hk) w).mp hw)
     (fun _ hk' => K.mul_mem (K.mul_mem hk hk') (K.inv_mem hk)) hu
 
@@ -40,15 +35,15 @@ theorem commutator_le_commutator_commutator {W K : Subgroup G}
     (hKW : K ≤ Subgroup.normalizer (W : Set G)) (hWc : ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' * w)
     (hKp : ⁅K, K⁆ = K) : ⁅W, K⁆ ≤ ⁅⁅W, K⁆, K⁆ := by
   set N := ⁅⁅W, K⁆, K⁆ with hNdef
-  have hNW : N ≤ W := (commutator_le_left_of_le_normalizer
-    (SteinbergCC.le_normalizer_of_conj_mem fun k hk => conj_mem_commutator_left hKW hk)).trans
-    (commutator_le_left_of_le_normalizer hKW)
+  have hNW : N ≤ W := (comm_le_of_le_normalizer
+    (le_normalizer_of_forall_conj fun k hk => conj_mem_commutator_left hKW hk)).trans
+    (comm_le_of_le_normalizer hKW)
   have hNK : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N := fun k hk n hn =>
-    SteinbergCC.conj_mem_commutator (conj_mem_commutator_left hKW hk)
+    LargeExtraspecial.S14.conj_mem_commutator (conj_mem_commutator_left hKW hk)
       (fun _ hk' => K.mul_mem (K.mul_mem hk hk') (K.inv_mem hk)) hn
   have hle : K ⊔ W ≤ Subgroup.normalizer (N : Set G) :=
-    sup_le (SteinbergCC.le_normalizer_of_conj_mem hNK)
-      (SteinbergCC.le_normalizer_of_conj_mem fun w hw n hn => by
+    sup_le (le_normalizer_of_forall_conj hNK)
+      (le_normalizer_of_forall_conj fun w hw n hn => by
         rw [hWc w hw n (hNW hn), mul_inv_cancel_right]
         exact hn)
   have h := SteinbergCC.commutator_le_of_perfect_mod (P := K) (A := W) (N := N) (K := K ⊔ W)
@@ -110,7 +105,7 @@ theorem conj_eq_of_natural {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
     (hcomm : ∀ k ∈ K, ∀ u ∈ ⁅W, K⁆, k * (y * u * y⁻¹) * k⁻¹ = y * (k * u * k⁻¹) * y⁻¹) :
     ∀ u ∈ ⁅W, K⁆, y * u * y⁻¹ = u := by
   set M := ⁅W, K⁆ with hMdef
-  have hMW : M ≤ W := commutator_le_left_of_le_normalizer hKW
+  have hMW : M ≤ W := comm_le_of_le_normalizer hKW
   have hMc : ∀ u ∈ M, ∀ w ∈ M, u * w = w * u := fun u hu w hw => hWc u (hMW hu) w (hMW hw)
   have hKM : ∀ k ∈ K, ∀ u ∈ M, k * u * k⁻¹ ∈ M := fun k hk => conj_mem_commutator_left hKW hk
   have hZfix : ∀ u ∈ Z, ∀ k ∈ K, k * u * k⁻¹ = u := by
@@ -152,7 +147,7 @@ theorem commutator_pCoreOf_eq_blockU {H K₀ : Subgroup G} (hK₀H : K₀ ≤ H)
     rw [e]
     exact (blockU K₀).inv_mem h
   · refine Subgroup.commutator_mono ?_ le_rfl
-    refine le_pCoreOf_of_normalizes ((CFSG.LieType.BorelTits.pCoreOf_le 2 K₀).trans hK₀H)
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' ((CFSG.LieType.BorelTits.pCoreOf_le 2 K₀).trans hK₀H)
       (hHK₀.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K₀))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₀)
 
@@ -163,7 +158,7 @@ theorem conj_mem_commutator_pCoreOf {H K₀ : Subgroup G} (hK₀H : K₀ ≤ H)
   rw [commutator_pCoreOf_eq_blockU hK₀H hHK₀ hK₀p]
   intro q hq
   have hyO := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K₀ hy
-  exact SteinbergCC.conj_mem_commutator
+  exact LargeExtraspecial.S14.conj_mem_commutator
     (fun x hx => (Subgroup.mem_normalizer_iff.mp hyO x).mp hx)
     (fun x hx => (Subgroup.mem_normalizer_iff.mp hy x).mp hx) hq
 
@@ -325,7 +320,7 @@ theorem false_of_commute_of_fix_red (h1222 : Stmt12_2_2)
     have e1 : k * S.v12 * k⁻¹ = (k * S.z * k⁻¹) * (k * (y' * S.z * y'⁻¹) * k⁻¹) *
         (k * (y'⁻¹ * S.z * y') * k⁻¹) := by rw [hv]; group
     rw [e1, hkz, h1, h2, hv]
-    have key := L32.mul_three_of_sq (⟨w, hwW⟩ : ↥W) ⟨S.z, hzW⟩ ⟨_, hzyW⟩ ⟨_, hzyiW⟩
+    have key := mul_three_of_sq (⟨w, hwW⟩ : ↥W) ⟨S.z, hzW⟩ ⟨_, hzyW⟩ ⟨_, hzyiW⟩
       (Subtype.ext (hW2 w hwW))
     exact congrArg Subtype.val key
   have hvc : k * S.v12 * k⁻¹ = S.v12 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.M24R.L2FC
+import Certificates.Kernel.M24L2.L2
 
 public section
 
@@ -21,7 +22,7 @@ omit hcard in
 theorem fcCheck_spec : (∀ i : Fin 3, codeOf (thT i) < 1048576 ∧
       (mkCtx ()).tab (codeOf (thT i)) = thT i) ∧
     (mkCtx ()).fcTree (mkCtx ()).dList (fcAll (mkCtx ())) thCodes 3 [] = true := by
-  have h := Certificates.certificate21193.2.2.2.2.2.2.2.2
+  have h := CertificateChecks.KernelM24L2.l2_facts.2.2.2.2.2.2.2.2
   simp only [fcCheck, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, forall_const,
     decide_eq_true_eq, beq_iff_eq] at h
   exact h

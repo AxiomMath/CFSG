@@ -2,24 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenThreeCard
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenRankTwoSL
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3
 
 open CFSG.LocalAnalysis.RankThreeUC.AGL81C
-
-theorem natCard_alternatingGroup_fin_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [natCard_alternatingGroup_fin 7 (by norm_num)]
-  norm_num
-
-theorem natCard_alternatingGroup_fin_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [natCard_alternatingGroup_fin 6 (by norm_num)]
-  norm_num
-
-theorem natCard_alternatingGroup_fin_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [natCard_alternatingGroup_fin 5 (by norm_num)]
-  norm_num
 
 theorem natCard_eq_card_subgroup_mul_card_quotient {X : Type} [Group X]
     (N : Subgroup X) [N.Normal] :
@@ -42,7 +32,7 @@ theorem natCard_of_isExtNotation_alternating_seven_two {X : Type} [Group X]
   have := hN
   obtain ⟨e⟩ := hAN
   have hquot : Nat.card (X ⧸ N) = 2520 := by
-    rw [Nat.card_congr e.toEquiv, natCard_alternatingGroup_fin_seven]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   rw [hcard, hquot, hBN]
 
 theorem natCard_of_isExtNotation_alternating_six_two {X : Type} [Group X]
@@ -53,7 +43,7 @@ theorem natCard_of_isExtNotation_alternating_six_two {X : Type} [Group X]
   have := hN
   obtain ⟨e⟩ := hAN
   have hquot : Nat.card (X ⧸ N) = 360 := by
-    rw [Nat.card_congr e.toEquiv, natCard_alternatingGroup_fin_six]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rw [hcard, hquot, hBN]
 
 theorem natCard_of_isExtNotation_zmod_five_q8d8 {X : Type} [Group X]

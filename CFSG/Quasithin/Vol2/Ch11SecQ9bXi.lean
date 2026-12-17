@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecA12Setup
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -143,10 +146,10 @@ theorem pCoreOf_ne_bot_of_isXi (hCT : QuasithinUnique.CharTwo K) {Y : Subgroup G
     (IsPGroup.disjoint_of_ne p 2 hp2 Y (pCoreOf 2 K) hYp
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)).eq_bot
   have hc : ⁅Y, pCoreOf 2 K⁆ ≤ Y ⊓ pCoreOf 2 K := by
-    refine le_inf ?_ (commutator_le_of_le_normalizer
+    refine le_inf ?_ (commutator_le_right_of_le_normalizer
       (hYK.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)))
     rw [Subgroup.commutator_comm]
-    exact commutator_le_of_le_normalizer ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKY)
+    exact commutator_le_right_of_le_normalizer ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKY)
   rw [hdisj, le_bot_iff] at hc
   have hYC := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc
   have hYO : Y ≤ pCoreOf 2 K := fun y hy => hCT ⟨hYK hy, hYC hy⟩

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -48,9 +49,6 @@ variable {k : ℕ} {F : Type} [Field F]
 
 private theorem spConfRad_ext {g h : ↥(StatedSp k F)} (hh : spEnd g = spEnd h) : g = h :=
   spLin_injective (Units.ext hh)
-
-private theorem spConfRad_add_self [CharP F 2] (x : Fin k ⊕ Fin k → F) : x + x = 0 := by
-  rw [← two_smul F x, CharTwo.two_eq_zero, zero_smul]
 
 private theorem spConfRad_form_f_e [CharP F 2] {e f : Fin k ⊕ Fin k → F}
     (hef : spForm k F e f = 1) : spForm k F f e = 1 := by
@@ -101,7 +99,7 @@ private theorem spConfRad_pow_four [CharP F 2] {e : Fin k ⊕ Fin k → F}
     rw [pow_two, spEnd_mul, mul_apply_eq_comp]
     rw [hgw, map_add, hgw, hgw']
     rw [add_assoc w (A w) (A w + A (A w)), ← add_assoc (A w) (A w) (A (A w)),
-      spConfRad_add_self (A w), zero_add]
+      add_self_vec (A w), zero_add]
   apply spConfRad_ext
   apply LinearMap.ext
   intro v
@@ -109,7 +107,7 @@ private theorem spConfRad_pow_four [CharP F 2] {e : Fin k ⊕ Fin k → F}
   have hp : (g : ↥(StatedSp k F)) ^ 4 = (g ^ 2) ^ 2 := pow_mul g 2 2
   rw [hp, pow_two, spEnd_mul, mul_apply_eq_comp, hsq (spEnd (g ^ 2) v), hsq v,
     map_add, map_add, hA3 (A v), add_zero, add_assoc v (A (A v)) (A (A v)),
-    spConfRad_add_self (A (A v)), add_zero]
+    add_self_vec (A (A v)), add_zero]
 
 variable (e : Fin k ⊕ Fin k → F)
 
@@ -187,7 +185,7 @@ private theorem spConfRad_E_apply [CharP F 2] {e v : Fin k ⊕ Fin k → F}
   rw [hinner]
   simp only [add_smul, smul_add]
   have h2 : (spForm k F x v) • v + (spForm k F x v) • v = 0 :=
-    spConfRad_add_self _
+    add_self_vec _
   calc (x + (spForm k F x v) • v) + (((spForm k F x e) • e + (spForm k F x v) • e) +
         ((spForm k F x e) • v + (spForm k F x v) • v))
       = x + ((spForm k F x e) • e + (spForm k F x e) • v) + (spForm k F x v) • e +
@@ -343,8 +341,8 @@ theorem spConf_transCenter_all [CharP F 2] (hef : spForm k F e f = 1)
         exact one_ne_zero
       have hadd := TransCenter.add hp hq hpq
       have hsum : (f + α • e + (b₀ + v)) + (f + b₀) = α • e + v := by
-        have hff' : f + f = 0 := spConfRad_add_self f
-        have hbb : b₀ + b₀ = 0 := spConfRad_add_self b₀
+        have hff' : f + f = 0 := add_self_vec f
+        have hbb : b₀ + b₀ = 0 := add_self_vec b₀
         calc (f + α • e + (b₀ + v)) + (f + b₀)
             = (f + f) + α • e + (b₀ + b₀) + v := by abel
           _ = 0 + α • e + 0 + v := by rw [hff', hbb]

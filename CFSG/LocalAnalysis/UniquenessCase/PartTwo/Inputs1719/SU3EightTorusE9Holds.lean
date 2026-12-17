@@ -75,7 +75,7 @@ theorem exists_unitarySU_three_orderOf_nine_elemAbelian {F : Type} [Field F]
       orderOf x = 9 ∧ x ^ 3 ∈ Subgroup.center (unitarySU 2 3 F 3) ∧
         CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 ∧ ∀ e ∈ E, e * x = x * e := by
   classical
-  obtain ⟨ζ, hζ⟩ := KSFourU.exists_orderOf_nine h
+  obtain ⟨ζ, hζ⟩ := RankThree.PartTwo.KFacts.exists_orderOf_eq_nine h
   have hζ9 : ζ ^ 9 = 1 := KSFourU.pow_nine_eq_one hζ
   let a : Fˣ := ζ ^ 3
   have ha3 : a ^ 3 = 1 := by
@@ -283,7 +283,7 @@ theorem exists_unitarySU_three_orderOf_nine_elemAbelian {F : Type} [Field F]
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     exact Commute.zpow_zpow hcomm m n
   have hEel : IsElemAbelian 3 (Subgroup.zpowers e₁ ⊔ Subgroup.zpowers e₂) :=
-    (isElemAbelian_zpowers he₁3).sup_of_commute (isElemAbelian_zpowers he₂3)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he₁3).sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he₂3)
       (fun y hy z hz => hcommute y hy z hz)
   have hEcard : Nat.card ↥(Subgroup.zpowers e₁ ⊔ Subgroup.zpowers e₂) = 9 := by
     rw [CFSG.card_sup_eq_mul_of_commute (Subgroup.zpowers e₁) (Subgroup.zpowers e₂)

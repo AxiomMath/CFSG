@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76O
 public import CFSG.Quasithin.H13.A6S1372L76P2
 public import CFSG.Quasithin.H13.A6S1372L76N
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -129,10 +131,6 @@ theorem mat_mul_inv (σ : (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMo
 theorem finite_gam : Finite (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))).Gam :=
   inferInstanceAs (Finite ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2)))
 
-theorem add_self_vec (x : Fin 4 → ZMod 2) : x + x = 0 := by
-  funext i
-  exact A6L76M.add_self_eq (by decide) (x i)
-
 @[expose] noncomputable def P0 :
     Subgroup (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))).Gam where
   carrier := {σ | BUT (mat σ)}
@@ -154,18 +152,10 @@ theorem add_self_vec (x : Fin 4 → ZMod 2) : x + x = 0 := by
     rw [hinv]
     exact hpow _
 
-theorem statedSL_eq_top : CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2) = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  apply Subgroup.subset_closure
-  have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 theorem card_gam : Nat.card (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))).Gam =
     Nat.card (GL (Fin 4) (ZMod 2)) := by
   show Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) = _
-  rw [statedSL_eq_top, Subgroup.card_top]
+  rw [ASVolI.burnsideB4h_StatedSL, Subgroup.card_top]
 
 theorem card_secKer : Nat.card (↥(FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 4
     (ZMod 2))).sec ⧸ (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))).ker.subgroupOf
@@ -372,7 +362,7 @@ theorem hat_of_four (h1337 : Stmt13_3_7)
           · intro h1
             apply hxy
             have h2 := congrArg (· + C.cv2g hgL) h1
-            simp only [zero_add, add_assoc, A6L76Q.add_self_vec, add_zero] at h2
+            simp only [zero_add, add_assoc, A2_add_self, add_zero] at h2
             exact h2
         exact hne0 _ z hz0 h0
       · exact A6L76Q.in3v_mulVec _ h0
@@ -477,7 +467,7 @@ theorem tilde_eq_of_four
     autSec (autOn H (conjClosure S.V3 H)) ⊤ ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) =
       autSec (autOn K (conjClosure S.V3 H)) ⊤ ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : Sec (⊤ : Subgroup ↥(conjClosure S.V3 H))
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) => mul_comm a b) C.sq_tildeU
     (C.card_tildeU_four hfix)

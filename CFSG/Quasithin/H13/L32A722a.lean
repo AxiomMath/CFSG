@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32A770e
 public import CFSG.Quasithin.H13.L32A72e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -69,7 +72,7 @@ end Data
 theorem exists_data (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     {T L V H : Subgroup G} (S : Setting147 G T L V H) : ∃ θ c, Data T L V θ c := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod : StmtL32NModule := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨hVe, hV8, hLTV, hV1, -⟩ := hMod G T L V S.hyp.hyp S.hyp.fsu
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hLTV
@@ -77,7 +80,7 @@ theorem exists_data (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13
   obtain ⟨hcard, hsq, -⟩ := h1281.card_sq
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hρs := repV_surjective hLV e (autOn_eq_top_of_hyp1281One h1281)
   obtain ⟨z, hzV1, hz1, hgen⟩ := exists_gen_of_card_two hV1

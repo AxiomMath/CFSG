@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitStepOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem config_odd_two_quotient [Finite X] {b a : X} {Y E : Subgroup X}
   have hYH : Y ≤ H := le_hull_left Y a E
   have hEH : E ≤ H := le_hull_right Y a E
   have hHb : H ≤ centralizer ({b} : Set X) :=
-    sup_le (sup_le hYb (zpowers_le.mpr (mem_centralizer_singleton.mpr hab))) hEb
+    sup_le (sup_le hYb (zpowers_le.mpr (cen_mem_iff.mpr hab))) hEb
   have hQ := hull_quasisimple hYb hY hYH
   obtain ⟨hS, -, -, -, -, -, -, -, hF, ⟨f⟩, hy1, hD1⟩ :=
     normal_quasisimple_section_automorphism_image (Y.subgroupOf H) (pPrimeCore 2 (Y.subgroupOf H))
@@ -73,15 +74,15 @@ theorem config_odd_two_quotient [Finite X] {b a : X} {Y E : Subgroup X}
     intro e he
     have h1 : (e : X) ∈ oddCentralizerCore a := he
     obtain ⟨e', -, he'⟩ := h1
-    refine mem_centralizer_singleton.mpr (Subtype.ext ?_)
-    have h2 := mem_centralizer_singleton.mp e'.2
+    refine cen_mem_iff.mpr (Subtype.ext ?_)
+    have h2 := cen_mem_iff.mp e'.2
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← he']
     exact h2
   have hE'n : (E'.subgroupOf (centralizer {aH})).Normal := by
     rw [normal_subgroupOf_iff hE'a]
     intro e c he hc
     have hca : (c : X) ∈ centralizer ({a} : Set X) :=
-      mem_centralizer_singleton.mpr (congrArg Subtype.val (mem_centralizer_singleton.mp hc))
+      cen_mem_iff.mpr (congrArg Subtype.val (cen_mem_iff.mp hc))
     exact conj_mem_oddCentralizerCore hca he
   have hE'odd : Nat.Coprime 2 (Nat.card E') := by
     have h1 : Nat.card E' ∣ Nat.card (oddCentralizerCore a) := by
@@ -128,7 +129,7 @@ theorem config_almost_simple [Finite X] {b a : X} {Y E : Subgroup X}
     ⟨a, mem_hull_elem Y a E⟩, ?_, ?_⟩
   · rw [← orderOf_injective _ (MonoidHom.range _).subtype_injective]
     exact hαa
-  · rw [oddCore_eq_pPrimeCore_two]
+  · rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact ne_bot_of_le_map_subtype hE1 hEcore
 
 theorem config_uList (hUc : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) [Finite X]
@@ -136,7 +137,7 @@ theorem config_uList (hUc : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) [Fi
     (hC : IsUnbalancingConfig b a Y E) : UList (Y ⧸ Open.fusionZStar Y) := by
   obtain ⟨hHb, hS, B, _, _, ⟨eF⟩, hz⟩ := config_almost_simple hC
   have hHtop : hull Y a E ≠ ⊤ := (lt_of_le_of_lt hHb (centralizer_lt_top hbZ)).ne
-  have hKH := kGroupOver_of_kProper SectionRank.catalog_of_mulEquiv catalog_of_abelian_simple hK
+  have hKH := kGroupOver_of_kProper SectionRank.catalog_of_mulEquiv QuasithinUnique.catalog_of_commutative hK
     _ hHtop
   have := hS.1
   have hcatS : Catalog (hullSection Y (hull Y a E)) := hKH _ _ hS.1
@@ -150,3 +151,25 @@ theorem config_uList (hUc : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) [Fi
     (uList_of_uOutcome (hUc B hsimple hnonab (SectionRank.catalog_of_mulEquiv eF hcatS) hz))
 
 end CFSG.ComponentClassification.TBLit
+
+end
+
+namespace CFSG.ComponentClassification.Burgoyne
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.TBLit
+
+public theorem odd_orderOf_of_mem_oddCentralizerCore {X : Type} [Group X] [Finite X] {t y : X}
+    (hy : y ∈ oddCentralizerCore t) : Odd (orderOf y) := by
+  obtain ⟨z, hz, rfl⟩ := hy
+  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 (centralizer ({t} : Set X)))) :=
+    pPrimeCore_coprime_card
+  have hdvd : orderOf z ∣ Nat.card (pPrimeCore 2 (centralizer ({t} : Set X))) :=
+    Subgroup.orderOf_dvd_natCard _ hz
+  rw [Subgroup.coe_subtype, Subgroup.orderOf_coe, Nat.odd_iff, ← Nat.two_dvd_ne_zero]
+  intro h2
+  have := Nat.Coprime.coprime_dvd_right hdvd hcop
+  rw [Nat.coprime_two_left] at this
+  exact (Nat.not_even_iff_odd.2 this) (even_iff_two_dvd.2 h2)
+
+end CFSG.ComponentClassification.Burgoyne

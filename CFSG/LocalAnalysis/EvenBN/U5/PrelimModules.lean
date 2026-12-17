@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenBN.U5.Prelim
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.SL2Modules
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,23 +23,13 @@ variable {G : Type*} [Group G] {k : Type*} [Field k]
 
 namespace Prelim
 
-theorem centralizer_sup_eq (P P' : Subgroup G) :
-    centralizer ((P ⊔ P' : Subgroup G) : Set G) =
-      centralizer (P : Set G) ⊓ centralizer (P' : Set G) := by
-  refine le_antisymm (le_inf (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
-    (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right))) fun c hc => ?_
-  have hle : P ⊔ P' ≤ centralizer ({c} : Set G) :=
-    sup_le (fun p hp => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hc.1 p hp))
-      (fun p hp => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hc.2 p hp))
-  exact mem_centralizer_iff.mpr fun x hx => mem_centralizer_singleton_iff.mp (hle hx)
-
 theorem inf_centralizer_map_conj {V P : Subgroup G} {x : G} (hx : x ∈ normalizer (V : Set G)) :
     V ⊓ centralizer ((P.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) =
       (V ⊓ centralizer (P : Set G)).map (MulAut.conj x).toMonoidHom := by
   ext z
   constructor
   · rintro ⟨hzV, hz⟩
-    refine ⟨x⁻¹ * z * x, ⟨conj_mem_of_mem_normalizer hx hzV, mem_centralizer_iff.mpr
+    refine ⟨x⁻¹ * z * x, ⟨inv_conj_mem_L hx hzV, mem_centralizer_iff.mpr
       fun p hp => ?_⟩, by simp [MulAut.conj_apply]; group⟩
     have h1 := mem_centralizer_iff.mp hz (x * p * x⁻¹) ⟨p, hp, rfl⟩
     calc p * (x⁻¹ * z * x) = x⁻¹ * ((x * p * x⁻¹) * z) * x := by group
@@ -49,45 +44,11 @@ theorem inf_centralizer_map_conj {V P : Subgroup G} {x : G} (hx : x ∈ normaliz
       _ = x * (w * p) * x⁻¹ := by rw [h1]
       _ = x * w * x⁻¹ * (x * p * x⁻¹) := by group
 
-theorem card_map_conj (H : Subgroup G) (x : G) :
-    Nat.card (H.map (MulAut.conj x).toMonoidHom) = Nat.card H :=
-  card_map_of_injective (MulAut.conj x).injective
-
-theorem map_conj_self {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    X.map (MulAut.conj x).toMonoidHom = X := by
-  ext z
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact X.mul_mem (X.mul_mem hx hw) (X.inv_mem hx)
-  · intro hz
-    exact ⟨x⁻¹ * z * x, X.mul_mem (X.mul_mem (X.inv_mem hx) hz) hx, by group⟩
-
-theorem map_conj_map_conj (P : Subgroup G) (x y : G) :
-    (P.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom =
-      P.map (MulAut.conj (x * y)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-theorem map_conj_eq_of_le_centralizer {P : Subgroup G} {y : G}
-    (hy : y ∈ centralizer (P : Set G)) : P.map (MulAut.conj y).toMonoidHom = P := by
-  ext z
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [← mem_centralizer_iff.mp hy w hw, mul_inv_cancel_right]
-    exact hw
-  · intro hz
-    exact ⟨z, hz, by rw [← mem_centralizer_iff.mp hy z hz, mul_inv_cancel_right]⟩
-
 theorem le_normalizer_inf_centralizer {V P Y : Subgroup G} (hYV : Y ≤ normalizer (V : Set G))
     (hYP : Y ≤ centralizer (P : Set G)) :
     Y ≤ normalizer ((V ⊓ centralizer (P : Set G) : Subgroup G) : Set G) := fun _ hy =>
   inf_normalizer_le_normalizer_inf ⟨hYV hy,
-    normalizer_le_normalizer_centralizer P (centralizer_le_normalizer _ (hYP hy))⟩
+    normalizer_le_centralizer_normalizer P (centralizer_le_normalizer _ (hYP hy))⟩
 
 section Action
 
@@ -269,25 +230,6 @@ theorem isSylowOf_ofSL_upperUnipotent [Finite k] {m : ℕ} (hk : Nat.card k = 2 
     exact ⟨r - 1, by omega⟩
   exact fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
 
-theorem exists_conj_of_isSylowOf {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (hP : IsSylowOf p P K) (hP' : IsSylowOf p P' K) :
-    ∃ x ∈ K, P' = P.map (MulAut.conj x).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨Q', rfl⟩ := hP'
-  obtain ⟨x, rfl⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨x, x.2, ?_⟩
-  ext z
-  rw [Sylow.coe_subgroup_smul]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [SetLike.mem_coe, mem_smul_pointwise_iff_exists] at hw
-    obtain ⟨s, hs, rfl⟩ := hw
-    exact ⟨s, ⟨s, hs, rfl⟩, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-  · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-    refine ⟨x * s * x⁻¹, ?_, by simp [MulAut.conj_apply]⟩
-    rw [SetLike.mem_coe, mem_smul_pointwise_iff_exists]
-    exact ⟨s, hs, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-
 theorem mul_upperElt_eq_of_eq_zero {g : SpecialLinearGroup (Fin 2) k}
     (hg : (g : Matrix (Fin 2) (Fin 2) k) 1 0 = 0) (t : k) :
     g * upperElt k t =
@@ -297,7 +239,7 @@ theorem mul_upperElt_eq_of_eq_zero {g : SpecialLinearGroup (Fin 2) k}
   rw [Matrix.det_fin_two, hg, mul_zero, sub_zero] at hdet
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_upperElt, Matrix.mul_apply, Fin.sum_univ_two, hg]
+    simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, Matrix.mul_apply, Fin.sum_univ_two, hg]
   linear_combination (-((g : Matrix (Fin 2) (Fin 2) k) 0 0 * t)) * hdet
 
 theorem map_conj_upperUnipotent_of_eq_zero [Finite k] {g : SpecialLinearGroup (Fin 2) k}
@@ -317,13 +259,13 @@ theorem sup_eq_of_isSylowOf_ne [Finite k] {m : ℕ} (hk : Nat.card k = 2 ^ m) (h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set R := ofSL φ (upperUnipotent k)
   have hR := isSylowOf_ofSL_upperUnipotent hk hm φ
-  obtain ⟨x, hx, rfl⟩ := exists_conj_of_isSylowOf hR hP
-  obtain ⟨x', hx', rfl⟩ := exists_conj_of_isSylowOf hR hP'
+  obtain ⟨x, hx, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hR hP
+  obtain ⟨x', hx', rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hR hP'
   set y : X := ⟨x⁻¹ * x', X.mul_mem (X.inv_mem hx) hx'⟩
   have hxy : x * (y : G) = x' := by simp [y]
   have hR' : R.map (MulAut.conj x').toMonoidHom =
       (R.map (MulAut.conj (y : G)).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-    rw [map_conj_map_conj, hxy]
+    rw [szz_map_conj_mul, hxy]
   have hRy : R.map (MulAut.conj (y : G)).toMonoidHom =
       ofSL φ ((upperUnipotent k).map (MulAut.conj (φ y)).toMonoidHom) :=
     (ofSL_map_conj φ _ y).symm
@@ -333,13 +275,13 @@ theorem sup_eq_of_isSylowOf_ne [Finite k] {m : ℕ} (hk : Nat.card k = 2 ^ m) (h
     rw [hR', hRy, map_conj_upperUnipotent_of_eq_zero h10]
   · rw [hR', hRy, ← Subgroup.map_sup, ← ofSL_sup, upperUnipotent_sup_map_conj_eq_top h10,
       ofSL_top]
-    exact map_conj_self hx
+    exact map_conj_self_of_mem hx
 
 theorem card_of_isSylowOf [Finite k] {m : ℕ} (hk : Nat.card k = 2 ^ m) (hm : 1 ≤ m)
     (φ : X ≃* SpecialLinearGroup (Fin 2) k) {P : Subgroup G} (hP : IsSylowOf 2 P X) :
     Nat.card P = 2 ^ m := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, -, rfl⟩ := exists_conj_of_isSylowOf (isSylowOf_ofSL_upperUnipotent hk hm φ) hP
+  obtain ⟨x, -, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (isSylowOf_ofSL_upperUnipotent hk hm φ) hP
   rw [card_map_conj, card_ofSL, card_upperUnipotent, hk]
 
 theorem inf_inf_centralizer_eq [Finite k] {m : ℕ} (hk : Nat.card k = 2 ^ m) (hm : 1 ≤ m)
@@ -347,7 +289,7 @@ theorem inf_inf_centralizer_eq [Finite k] {m : ℕ} (hk : Nat.card k = 2 ^ m) (h
     (hP : IsSylowOf 2 P X) (hP' : IsSylowOf 2 P' X) (hne : P ≠ P') :
     (V ⊓ centralizer (P : Set G)) ⊓ (V ⊓ centralizer (P' : Set G)) =
       V ⊓ centralizer (X : Set G) := by
-  rw [← sup_eq_of_isSylowOf_ne hk hm φ hP hP' hne, centralizer_sup_eq]
+  rw [← sup_eq_of_isSylowOf_ne hk hm φ hP hP' hne, centralizer_sup_eq_inf]
   ext z
   simp only [mem_inf]
   tauto
@@ -366,10 +308,10 @@ theorem exists_isNaturalModule (hk : Nat.card k = 2 ^ m) (hm : 1 ≤ m)
     (hNS : Nat.card (N ⊓ centralizer (S : Set G) : Subgroup G) = 2 ^ m) :
     ∃ θ : (Fin 2 → k) → G, IsNaturalModule φ θ ∧ Set.range θ = (N : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP k 2 := U4.charP_two_of_card hk
+  have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   have : IsElementaryAbelian 2 N := hN
   set R := ofSL φ (upperUnipotent k) with hRdef
-  obtain ⟨x, hx, rfl⟩ := exists_conj_of_isSylowOf (isSylowOf_ofSL_upperUnipotent hk hm φ) hS
+  obtain ⟨x, hx, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (isSylowOf_ofSL_upperUnipotent hk hm φ) hS
   have hNR : Nat.card (N ⊓ centralizer (R : Set G) : Subgroup G) = 2 ^ m := by
     rw [← hNS, inf_centralizer_map_conj (hXN hx), card_map_conj]
   set ρ := slAction φ hXN
@@ -447,7 +389,7 @@ theorem exists_isNaturalModule (hk : Nat.card k = 2 ^ m) (hm : 1 ≤ m)
     obtain ⟨⟨w, hw⟩, hw1⟩ := exists_ne (1 : (N ⊓ centralizer (R : Set G) : Subgroup G))
     exact ⟨w, hw, fun h => hw1 (Subtype.ext h)⟩
   obtain ⟨θ, hθ, hrange, -⟩ := exists_natural_of_quadratic_conj φ (A := R)
-    (map_subgroupOf_ofSL φ _) (fun n hn n' hn' => mul_comm_of_mem hN hn hn')
+    (map_subgroupOf_ofSL φ _) (fun n hn n' hn' => Sporadic.LySchreier.ea_comm hN hn hn')
     (fun y hy n hn => (mem_normalizer_iff.mp (hXN hy) n).mp hn)
     (fun n hn hcomm => by
       have hnX : n ∈ N ⊓ centralizer (X : Set G) :=
@@ -506,7 +448,7 @@ theorem card_inf_centralizer_eq_mul [Finite G] {V A A' S : Subgroup G}
     have ha'S : a' ∈ centralizer (S : Set G) := by
       have := mul_mem (inv_mem haS) hz.2
       rwa [inv_mul_cancel_left] at this
-    exact mul_mem (mem_sup_left ⟨ha, haS⟩) (mem_sup_right ⟨ha', ha'S⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨ha, haS⟩) (Subgroup.mem_sup_right ⟨ha', ha'S⟩)
   have hc := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (A ⊓ centralizer (S : Set G))
     (A' ⊓ centralizer (S : Set G)) fun a ha b hb => hcAA' a ha.1 b hb.1).1
   have hbot : (A ⊓ centralizer (S : Set G)) ⊓ (A' ⊓ centralizer (S : Set G)) = ⊥ :=
@@ -543,7 +485,7 @@ theorem isPGroup : IsPGroup 2 V := @IsElementaryAbelian.isPGroup 2 V _ h.elem
 theorem isPGroup_of_le {A : Subgroup G} (hA : A ≤ V) : IsPGroup 2 A := h.isPGroup.to_le hA
 
 theorem comm_of_le {A : Subgroup G} (hA : A ≤ V) : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a :=
-  fun _ ha _ hb => mul_comm_of_mem h.elem (hA ha) (hA hb)
+  fun _ ha _ hb => Sporadic.LySchreier.ea_comm h.elem (hA ha) (hA hb)
 
 theorem elem_of_le {A : Subgroup G} (hA : A ≤ V) : IsElementaryAbelian 2 A where
   toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (h.comm_of_le hA a a.2 b b.2)⟩⟩
@@ -579,10 +521,10 @@ theorem card_inf_inf_centralizer_eq {P P' : Subgroup G} (hP : IsSylowOf 2 P X)
     Nat.card (V ⊓ centralizer (P' : Set G) ⊓ centralizer (S : Set G) : Subgroup G) =
       Nat.card (V ⊓ centralizer (P : Set G) ⊓ centralizer (S : Set G) : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx, rfl⟩ := exists_conj_of_isSylowOf hP hP'
+  obtain ⟨x, hx, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP hP'
   have hxS : S.map (MulAut.conj x).toMonoidHom = S := map_conj_eq_of_le_centralizer
     (mem_centralizer_iff.mpr fun s hs => (h.comm x hx s (hS hs)).symm)
-  rw [inf_assoc, inf_assoc, ← centralizer_sup_eq, ← centralizer_sup_eq, ← hxS, ← Subgroup.map_sup,
+  rw [inf_assoc, inf_assoc, ← centralizer_sup_eq_inf, ← centralizer_sup_eq_inf, ← hxS, ← Subgroup.map_sup,
     inf_centralizer_map_conj (h.normX hx), card_map_conj, hxS]
 
 theorem card_inf_centralizer_eq {P P' : Subgroup G} (hP : IsSylowOf 2 P X)
@@ -590,7 +532,7 @@ theorem card_inf_centralizer_eq {P P' : Subgroup G} (hP : IsSylowOf 2 P X)
     Nat.card (V ⊓ centralizer (P' : Set G) : Subgroup G) =
       Nat.card (V ⊓ centralizer (P : Set G) : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx, rfl⟩ := exists_conj_of_isSylowOf hP hP'
+  obtain ⟨x, hx, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP hP'
   rw [inf_centralizer_map_conj (h.normX hx), card_map_conj]
 
 theorem inf_centralizer_eq_bot (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m) (hm3 : m ≠ 3)
@@ -600,7 +542,7 @@ theorem inf_centralizer_eq_bot (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m) (hm3 : m
     (hW : Nat.card (V ⊓ centralizer (Q : Set G) : Subgroup G) = 2 ^ (2 * m)) :
     V ⊓ centralizer (X : Set G) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP k 2 := U4.charP_two_of_card hk
+  have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   by_contra hD
   set D := V ⊓ centralizer (X : Set G) with hDdef
   set U := V ⊓ centralizer (P : Set G) with hUdef
@@ -688,7 +630,7 @@ theorem inf_centralizer_ne_bot_of_lt (hk : Nat.card k = 2 ^ m) (hm : 1 ≤ m)
   set U := V ⊓ centralizer (P : Set G)
   set U' := V ⊓ centralizer (P' : Set G)
   have hc := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute U U' fun a ha b hb =>
-    mul_comm_of_mem h.elem ha.1 hb.1).1
+    Sporadic.LySchreier.ea_comm h.elem ha.1 hb.1).1
   rw [hbot, card_bot, mul_one, h.card_inf_centralizer_eq hP hP'] at hc
   have hle : Nat.card (U ⊔ U' : Subgroup G) ≤ Nat.card V :=
     card_le_of_le (sup_le inf_le_left inf_le_left)
@@ -725,21 +667,6 @@ theorem card_inf_centralizer_eq_of_ne_bot (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ 
       (mem_centralizer_iff.mp (hXV hx) v hv.1).symm⟩, hv.2⟩
 
 end PairSetting
-
-theorem isSylowOf_map_conj [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
-    (hP : IsSylowOf p P K) {x : G} (hx : x ∈ K) :
-    IsSylowOf p (P.map (MulAut.conj x).toMonoidHom) K := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff] at hP ⊢
-  obtain ⟨hle, hp, hdvd⟩ := hP
-  have hle' : P.map (MulAut.conj x).toMonoidHom ≤ K := by
-    rw [← map_conj_self hx]
-    exact map_mono hle
-  refine ⟨hle', hp.map _, ?_⟩
-  have h1 := relIndex_mul_card P K
-  have h2 := relIndex_mul_card (P.map (MulAut.conj x).toMonoidHom) K
-  rw [inf_eq_left.mpr hle] at h1
-  rw [inf_eq_left.mpr hle', card_map_conj, ← h1] at h2
-  rwa [Nat.eq_of_mul_eq_mul_right Nat.card_pos h2]
 
 end Prelim
 
@@ -788,7 +715,7 @@ theorem sl2_pair_module_small [Finite G] [Finite k] {m : ℕ} (hk : Nat.card k =
       Nat.card A = 2 ^ (2 * m) → Nat.card A' = 2 ^ (2 * m) → A ⊔ A' = V := by
     intro A A' hA hA' hAA hcA hcA'
     have hc := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A A' fun a ha b hb =>
-      mul_comm_of_mem hV (hA ha) (hA' hb)).1
+      Sporadic.LySchreier.ea_comm hV (hA ha) (hA' hb)).1
     rw [hAA, card_bot, mul_one, hcA, hcA', ← h4, ← hVcard] at hc
     exact eq_of_le_of_card_ge (sup_le hA hA') hc.ge
   have hUU' : U ⊔ U' = V := hsup inf_le_left inf_le_left hUU hU hU'
@@ -863,7 +790,7 @@ theorem sl2_pair_module_large [Finite G] [Finite k] {m : ℕ} (hk : Nat.card k =
     simp only [mem_inf]
     tauto
   have hc := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (V ⊓ centralizer (X : Set G))
-    (V ⊓ centralizer (Y : Set G)) fun a ha b hb => mul_comm_of_mem hV ha.1 hb.1).1
+    (V ⊓ centralizer (Y : Set G)) fun a ha b hb => Sporadic.LySchreier.ea_comm hV ha.1 hb.1).1
   rw [hinf, card_bot, mul_one, hXc, hYc, ← pow_add, show 2 * m + 2 * m = 4 * m by ring,
     ← hVcard] at hc
   exact ⟨(inf_inf_centralizer_eq hk hm1 φX V hP hP' hPP).symm,

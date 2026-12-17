@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public noncomputable section
 
@@ -105,9 +108,9 @@ theorem footeF_le_of_mem_Rs (hK : AschbacherKnownGroup.AschbacherKnownGroupFacts
     rw [h1, orderOf_one] at hr2
     omega
   refine hWN _ _ (zpowers_le_of_mem hr) (zpowers_le_of_mem hb) hr1 hb1 ?_
-  exact mem_normalizer_sup
-    (mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp hxr))
-    (mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp (hM.2.1 hxM)))
+  exact mem_normalizer_sup_of_mem
+    (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (mem_centralizer_singleton_iff.mp hxr))
+    (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (mem_centralizer_singleton_iff.mp (hM.2.1 hxM)))
 
 end Hyp
 

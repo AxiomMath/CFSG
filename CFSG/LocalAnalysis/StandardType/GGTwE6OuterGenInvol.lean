@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeOuterInn
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -99,7 +100,7 @@ theorem mem_range_conj_of_commute_outer {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card 
   have hσσ := apply_apply_eq hK hσ'
   set I := (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)).range
     with hI
-  have : I.Normal := RootCentExc.normal_range_mulAutConj
+  have : I.Normal := mulAut_conj_range_normal
   have hψ : ∀ y ∈ I, QuotientGroup.mk' I y = 1 := fun y hy => by
     rw [QuotientGroup.mk'_apply]
     exact (QuotientGroup.eq_one_iff y).2 hy
@@ -125,7 +126,7 @@ theorem mem_range_conj_of_commute_outer {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card 
   rw [htd, hη, ← hb'] at hc
   simp only [map_mul, hψ _ ⟨g, rfl⟩, hψ a ha, one_mul] at hc
   have hinv := NoOffTwE6Three.etaAut_conj_compatParamAut_mul_inv_quotient σ.toRingHom hσσ hσ'
-    (TwE6Toral.two_le_two_pow hf) hK b
+    (two_le_two_pow hf) hK b
   rw [map_mul, map_mul, map_inv] at hinv
   have hdp : QuotientGroup.mk' I (RootCentExc.compatParamAut σ.toRingHom b') *
       QuotientGroup.mk' I (RootCentExc.compatParamAut σ.toRingHom b) =
@@ -134,7 +135,7 @@ theorem mem_range_conj_of_commute_outer {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card 
     rw [← map_mul, ← map_mul, mul_comm b' b, map_mul, map_mul]
   have h3 : QuotientGroup.mk' I (RootCentExc.compatParamAut σ.toRingHom b) ^ 3 = 1 := by
     rw [← map_pow]
-    exact hψ _ (TwE6Toral.compatParamAut_pow_three_mem (TwE6Toral.two_le_two_pow hf) hK hσ' b)
+    exact hψ _ (TwE6Toral.compatParamAut_pow_three_mem (two_le_two_pow hf) hK hσ' b)
   have hP := eq_one_of_inv_conj_of_commute hinv hdp hc h3
   rw [QuotientGroup.mk'_apply] at hP
   exact mul_mem ha ((QuotientGroup.eq_one_iff _).1 hP)

@@ -26,7 +26,7 @@ theorem main_of_core_endgame (h1 : U43Core) (h2 : U43Endgame) : U43Main := by
   have e' : G ≃* X₀ :=
     ((Subgroup.topEquiv (G := G)).symm.trans (MulEquiv.subgroupCongr hX.symm)).trans e
   obtain ⟨e0⟩ := nonempty_mulEquiv_X₀ lieModel_U43
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (e0.trans e'.symm) lieModel_U43
+  exact Blueprint.LieModel.of_mulEquiv (e0.trans e'.symm) lieModel_U43
 
 theorem stmtU43Type_of_core_endgame (h1 : U43Core) (h2 : U43Endgame) : StmtU43Type :=
   stmtU43Type_of_main (main_of_core_endgame h1 h2)

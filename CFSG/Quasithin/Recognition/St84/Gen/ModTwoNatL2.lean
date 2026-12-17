@@ -220,21 +220,21 @@ theorem isTwoNatType_of_quadratic {G : Type} [Group G] {L : Subgroup G} [Finite 
     rw [commutatorElement_def, mul_assoc, mul_assoc]
     exact mul_mem hq (by rw [← mul_assoc]; exact h1)
   have : Finite ↥(blockU L) :=
-    Finite.of_injective _ (Subgroup.inclusion_injective (hUQ.trans (C1.blockQ_le L)))
+    Finite.of_injective _ (Subgroup.inclusion_injective (hUQ.trans (Setup.Campbell.blockQ_le_self L)))
   have : Finite ↥(blockZ L) :=
     Finite.of_injective _ (Subgroup.inclusion_injective
-      ((inf_le_left : blockZ L ≤ blockU L).trans (hUQ.trans (C1.blockQ_le L))))
+      ((inf_le_left : blockZ L ≤ blockU L).trans (hUQ.trans (Setup.Campbell.blockQ_le_self L))))
   have hd : SecData L α :=
     { surj := hαs
       normU := fun l hl u hu =>
         (Subgroup.mem_normalizer_iff.mp (Lin2.le_normalizer_blockU L hl) u).mp hu
       normZ := fun l hl z hz => by
         rwa [((hZ z).1 hz).2 l hl, mul_inv_cancel_right]
-      le := hUQ.trans (C1.blockQ_le L)
+      le := hUQ.trans (Setup.Campbell.blockQ_le_self L)
       comm := fun a ha b hb => hQU a (hUQ ha) b hb
       sq := hsq
       ker := fun l hl u hu => hQU l
-        ((CFSG.mem_openPCoreOf_iff l).2 (hαker ▸ MonoidHom.mem_ker.2 hl)) u hu }
+        ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff l).2 (hαker ▸ MonoidHom.mem_ker.2 hl)) u hu }
   have hfix' : ∀ v : SecMod hd, (∀ x : SL(2, GaloisField 2 f), x • v = v) → v = 0 := by
     intro v hv
     obtain ⟨u, rfl⟩ := SecMod.mk_surjective hd v

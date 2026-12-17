@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterKleinThree
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -39,8 +40,8 @@ theorem pairData_conj {x : G} (h : PairData x) (c : G) : PairData (c * x * c⁻�
     apply hne
     have := congrArg (fun y => c⁻¹ * y * c) h
     simpa [mul_assoc] using this
-  · rw [natCard_centralizer_conj']; exact hca
-  · rw [natCard_centralizer_conj']; exact hcb
+  · rw [nat_card_centralizer_conj]; exact hca
+  · rw [nat_card_centralizer_conj]; exact hcb
 
 theorem invertedByTwoA_conj {x : G} (h : InvertedByTwoA x) (c : G) : InvertedByTwoA (c * x * c⁻¹) := by
   have := h.map (MulAut.conj c)

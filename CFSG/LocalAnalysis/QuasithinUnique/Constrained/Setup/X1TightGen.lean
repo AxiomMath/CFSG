@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1MathieuGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,11 +48,6 @@ theorem SylowData.gen2_top (h : SylowData S a m Rl) {k : ℕ} (reps : List (S ×
   rcases hu with rfl | rfl
   · exact h1
   · exact h2
-
-omit [Finite S] [DecidableEq S] in
-theorem conj_map_mem {B : Subgroup S} {g y : S} :
-    y ∈ B.map (MulAut.conj g).toMonoidHom ↔ ∃ x ∈ B, g * x * g⁻¹ = y := by
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
 
 theorem SylowData.unique32 (h : SylowData S a m Rl) (E5 : Subgroup S) (El : List S)
     (hEl : ∀ x, x ∈ E5 ↔ x ∈ El) (hE5 : Nat.card E5 = 32)

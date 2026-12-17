@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.Infrastructure
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -36,7 +37,7 @@ public theorem CFSG.lemma_4_15 {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact 
     rcases Subgroup.mem_map.mp hcomm_mem with ⟨c, hc, hc_eq⟩
     have hconj : r * s * r⁻¹ = c * s := by
       calc
-        r * s * r⁻¹ = ⁅r, s⁆ * s := conjugate_eq_commutator_mul r s
+        r * s * r⁻¹ = ⁅r, s⁆ * s := CFSG.conj_eq_commutator_mul r s
         _ = (c : R) * s := by
           rw [← hc_eq]
           rfl
@@ -133,7 +134,7 @@ public theorem CFSG.lemma_4_15 {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact 
       calc
         ((α x : S) : R) = r * (x : S) * r⁻¹ := by rfl
         _ = ⁅r, ((x : S) : R)⁆ * (x : S) :=
-          conjugate_eq_commutator_mul r ((x : S) : R)
+          CFSG.conj_eq_commutator_mul r ((x : S) : R)
         _ = (d : R) * (x : S) := by simpa using congrArg (fun t : R => t * (x : S)) hd_eq.symm
     rw [div_eq_mul_inv, hconj]
     simpa [mul_assoc] using hd_center

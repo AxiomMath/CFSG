@@ -2,42 +2,12 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.Defs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdBasicZStar
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution
-
-theorem eq_of_orderOf_eq_two_of_isCyclic {P : Type} [Group P] [Finite P] [IsCyclic P] {a b : P}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have : Fintype P := Fintype.ofFinite P
-  have hdvd : 2 ∣ Fintype.card P := by
-    rw [← ha]
-    exact orderOf_dvd_card
-  have hcard := IsCyclic.card_orderOf_eq_totient hdvd
-  rw [Nat.totient_two] at hcard
-  exact Finset.card_le_one.1 hcard.le a (Finset.mem_filter.2 ⟨Finset.mem_univ _, ha⟩) b
-    (Finset.mem_filter.2 ⟨Finset.mem_univ _, hb⟩)
-
-theorem eq_zero_or_eq_natCast_of_add_self_eq_zero {N : ℕ} [NeZero N] (i : ZMod (2 * N))
-    (hi : i + i = 0) : i = 0 ∨ i = (N : ZMod (2 * N)) := by
-  have : NeZero (2 * N) := ⟨by have := NeZero.ne N; omega⟩
-  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hdvd : 2 * N ∣ i.val + i.val := by
-    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, ZMod.natCast_zmod_val, hi]
-  obtain ⟨k, hk⟩ := hdvd
-  have hlt : i.val < 2 * N := ZMod.val_lt i
-  have hk2 : k < 2 := by
-    by_contra h
-    push Not at h
-    have : 2 * N * 2 ≤ 2 * N * k := Nat.mul_le_mul_left (2 * N) h
-    omega
-  interval_cases k
-  · left
-    have h0 : i.val = 0 := by omega
-    rw [← ZMod.natCast_zmod_val i, h0, Nat.cast_zero]
-  · right
-    have h1 : i.val = N := by omega
-    rw [← ZMod.natCast_zmod_val i, h1]
 
 theorem sq_eq_one_quaternion {N : ℕ} [NeZero N] (x : QuaternionGroup N) (hx : x ^ 2 = 1) :
     x = 1 ∨ x = QuaternionGroup.a (N : ZMod (2 * N)) := by
@@ -46,7 +16,7 @@ theorem sq_eq_one_quaternion {N : ℕ} [NeZero N] (x : QuaternionGroup N) (hx : 
   cases x with
   | a i =>
     rw [pow_two, QuaternionGroup.a_mul_a, QuaternionGroup.one_def] at hx
-    rcases eq_zero_or_eq_natCast_of_add_self_eq_zero i (QuaternionGroup.a.inj hx) with rfl | rfl
+    rcases two_mul_eq_zero_zmod i (QuaternionGroup.a.inj hx) with rfl | rfl
     · exact Or.inl QuaternionGroup.one_def.symm
     · exact Or.inr rfl
   | xa i =>
@@ -80,7 +50,7 @@ theorem eq_of_orderOf_eq_two {P : Type} [Group P] [Finite P]
     (h : IsCyclic P ∨ ∃ n : ℕ, 4 ≤ n ∧ Nonempty (P ≃* QuaternionGroup (2 ^ (n - 2))))
     {a b : P} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
   rcases h with hc | ⟨n, -, ⟨e⟩⟩
-  · exact eq_of_orderOf_eq_two_of_isCyclic ha hb
+  · exact eq_of_orderOf_eq_two_of_cyclic ha hb
   · have : NeZero (2 ^ (n - 2)) := ⟨by positivity⟩
     exact eq_of_orderOf_eq_two_of_quaternion e ha hb
 

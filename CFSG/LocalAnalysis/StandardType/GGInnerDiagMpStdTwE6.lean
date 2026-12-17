@@ -161,7 +161,7 @@ theorem ggInndiag_le
     refine ⟨⟨(xiEquiv τ hτ hτ' T hZ r : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))),
       Subgroup.le_normalizer (xiEquiv τ hτ hτ' T hZ r).2⟩,
       ⟨xiEquiv τ hτ hτ' T hZ r, (xiEquiv τ hτ hτ' T hZ r).2, 1, isCompat_one,
-        by rw [MpStdE6.rootDiagUnit_one, mul_one]⟩, MulEquiv.ext fun x => Subtype.ext ?_⟩
+        by rw [LieType.Chevalley.rootDiagUnit_one, mul_one]⟩, MulEquiv.ext fun x => Subtype.ext ?_⟩
     show (xiEquiv τ hτ hτ' T hZ r : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))) * x *
         (xiEquiv τ hτ hτ' T hZ r : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f)))⁻¹ =
       ((xiEquiv τ hτ hτ' T hZ (r * (xiEquiv τ hτ hτ' T hZ).symm x * r⁻¹) :

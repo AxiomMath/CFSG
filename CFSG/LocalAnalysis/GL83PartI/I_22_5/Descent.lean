@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Norm
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -26,7 +27,7 @@ theorem cj_zpow_normSub {K : Subgroup G} {b : G} (hc : NormComm p K b) (hb : b ^
 theorem IsFam.isFam_normFam (hF : IsFam p B 𝒦) {K₀ : Subgroup G} (hK₀ : K₀ ∈ 𝒦) {b : G}
     (hb : b ∈ B) (hbA : b ∉ stab B K₀) {B' : Subgroup G} (hB'B : B' ≤ B)
     (hsup : B ≤ B' ⊔ Subgroup.zpowers b) : IsFam p B' (normFam hF b hb) := by
-  refine ⟨elem_mono hF.elem hB'B, ⟨_, normSub_mem_normFam hF hK₀ hb hbA⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨IsElemAbelian.mono hF.elem hB'B, ⟨_, normSub_mem_normFam hF hK₀ hb hbA⟩, ?_, ?_, ?_, ?_⟩
   · rintro M ⟨K, hK, hbA', rfl⟩
     exact isQuasisimple_normSub _ (hF.quasi K hK)
   · rintro M ⟨K, hK, hbA₁, rfl⟩ M' ⟨K', hK', hbA₂, rfl⟩ hne
@@ -68,7 +69,7 @@ theorem IsFam.stab_normSub_le (hF : IsFam p B 𝒦) {K₀ : Subgroup G} (hK₀ :
       fun i j h => hne ⟨i, j, h⟩
     have hcomm := hF.normSub_comm hK₀ hcK₀ hb hbA hbA₂ hne'
     rw [hF.normSub_conj hK₀ hb hcB hbA hbA₂, hcN'] at hcomm
-    obtain ⟨x, y, hxy⟩ := quasisimple_nonabelian
+    obtain ⟨x, y, hxy⟩ := CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple
       (isQuasisimple_normSub (hF.normComm hK₀ hb hbA) (hF.quasi K₀ hK₀))
     exact hxy (Subtype.ext (hcomm x x.2 y y.2))
   obtain ⟨i, j, hij⟩ := horb

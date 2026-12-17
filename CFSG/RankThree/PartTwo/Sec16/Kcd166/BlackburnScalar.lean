@@ -13,7 +13,6 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.IG109
 public import CFSG.Assembly.InCatalog
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Defs
 import CFSG.CharacterTheory.Blocks.Defs
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der62
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.ExtraInv
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Statements
@@ -33,6 +32,7 @@ import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -179,21 +179,6 @@ private lemma index_le_sq_of_sup_frattini_eq_top
   rw [hidx]
   exact hErel
 
-
-private lemma not_isMulCommutative_of_isExtraspecial {p : ℕ} {E : Type*} [Group E]
-    [IsExtraspecial p E] : ¬ IsMulCommutative E := by
-  intro hcomm
-  have hcenter : Subgroup.center E = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact (hcomm.is_comm.comm x y).symm
-  have : Subsingleton (E ⧸ Subgroup.center E) :=
-    (QuotientGroup.subsingleton_iff (N := Subgroup.center E)).2 hcenter
-  have := IsExtraspecial.quotient_nontrivial p E
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (E ⧸ Subgroup.center E)
-  exact hxy (Subsingleton.elim x y)
 
 private lemma conj_mem_characteristic_iff
     {P : Type*} [Group P] {Z : Subgroup P} (hZchar : Z.Characteristic) :
@@ -1252,7 +1237,7 @@ private lemma case_E_le_frattini_of_not_sup
   have hrel : (frattini P).relIndex (S.C ⊔ frattini P) ≤ p := by
     rw [Subgroup.relIndex_sup_right S.C (frattini P), hcC]
     exact Nat.le_of_dvd (Fact.out : p.Prime).pos
-      (CFSG.GroupTheory.relIndex_zpowers_dvd (frattini P) c
+      (relIndex_zpowers_dvd (frattini P) c
         (CFSG.pth_power_mem_frattini_of_isPGroup c))
   exact frattini_index_le_pow_two_of_relIndex_le hsupIndex hrel
 

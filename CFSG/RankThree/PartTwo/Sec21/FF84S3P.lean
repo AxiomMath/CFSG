@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Commute33Tools
 public import CFSG.GroupTheory.SteinbergCBFTHall
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -39,48 +40,11 @@ theorem three_dvd_of_zpow_eq_one {x : G} (hx : orderOf x = 3) {m : ℤ} (h1 : x 
   rw [hx] at this
   exact_mod_cast this
 
-private theorem mem_zpowers_of_cyclic_sylow_S3 {H : Type} [Group H] [Finite H]
-    (hS : ∀ P : Sylow 3 H, IsCyclic ↥(P : Subgroup H)) {u v : H} (hu3 : u ^ 3 = 1)
-    (hu1 : u ≠ 1) (hv3 : v ^ 3 = 1) (hv1 : v ≠ 1) (huv : Commute u v) :
-    u ∈ Subgroup.zpowers v := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hou : orderOf u = 3 := orderOf_eq_prime hu3 hu1
-  have hov : orderOf v = 3 := orderOf_eq_prime hv3 hv1
-  have hzu : IsPGroup 3 (Subgroup.zpowers u) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hou, pow_one])
-  have hzv : IsPGroup 3 (Subgroup.zpowers v) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hov, pow_one])
-  have hle : Subgroup.zpowers u ≤
-      Subgroup.normalizer ((Subgroup.zpowers v : Subgroup H) : Set H) := by
-    rw [Subgroup.zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    rintro h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    exact huv.symm.zpow_left k
-  obtain ⟨P, hP⟩ := (IsPGroup.to_sup_of_normal_right' hzu hzv hle).exists_le_sylow
-  have := hS P
-  have hmu : u ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_left (Subgroup.mem_zpowers u))
-  have hmv : v ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_right (Subgroup.mem_zpowers v))
-  have hu' : orderOf (⟨u, hmu⟩ : (P : Subgroup H)) = 3 := by
-    rw [Subgroup.orderOf_mk, hou]
-  have hv' : orderOf (⟨v, hmv⟩ : (P : Subgroup H)) = 3 := by
-    rw [Subgroup.orderOf_mk, hov]
-  have heq : Subgroup.zpowers (⟨u, hmu⟩ : (P : Subgroup H)) =
-      Subgroup.zpowers (⟨v, hmv⟩ : (P : Subgroup H)) :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, hu', hv'])
-  have hmem : (⟨u, hmu⟩ : (P : Subgroup H)) ∈
-      Subgroup.zpowers (⟨v, hmv⟩ : (P : Subgroup H)) := by
-    rw [← heq]
-    exact Subgroup.mem_zpowers _
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem mem_zpowers_of_cyc {L : Subgroup G} (hcyc : FFCentCyclicSylow L) {u v : G}
     (hu : u ∈ Subgroup.centralizer (L : Set G)) (hv : v ∈ Subgroup.centralizer (L : Set G))
     (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1) (hv3 : v ^ 3 = 1) (hv1 : v ≠ 1) (huv : Commute u v) :
     u ∈ Subgroup.zpowers v := by
-  have h := mem_zpowers_of_cyclic_sylow_S3 (H := ↥(Subgroup.centralizer (L : Set G))) hcyc
+  have h := mem_zpowers_of_cyclic_sylow (H := ↥(Subgroup.centralizer (L : Set G))) hcyc
     (u := ⟨u, hu⟩) (v := ⟨v, hv⟩) (Subtype.ext hu3) (fun h => hu1 (congrArg Subtype.val h))
     (Subtype.ext hv3) (fun h => hv1 (congrArg Subtype.val h)) (Subtype.ext huv.eq)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h
@@ -228,30 +192,6 @@ theorem P_center_dvd_two
       (Or.inl ⟨by decide, h.hyp.model⟩)
   exact CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.card_center_dvd_two_of_eight h.hyp.quasi e
 
-private theorem quasi_normal_le_center_or_eq_top {K : Type*} [Group K] (hq : CFSG.IsQuasisimple K)
-    (M : Subgroup K) [M.Normal] : M ≤ Subgroup.center K ∨ M = ⊤ := by
-  obtain ⟨hperf, hs, -⟩ := hq
-  have hnorm : (M.map (QuotientGroup.mk' (Subgroup.center K))).Normal :=
-    Subgroup.Normal.map ‹M.Normal› (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  rcases hs.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (Subgroup.center K))) with h | h
-  · left
-    intro m hm
-    have h1 : QuotientGroup.mk' (Subgroup.center K) m ∈
-        M.map (QuotientGroup.mk' (Subgroup.center K)) := Subgroup.mem_map_of_mem _ hm
-    rw [h, Subgroup.mem_bot] at h1
-    exact (QuotientGroup.eq_one_iff m).mp h1
-  · right
-    have hsup : M ⊔ Subgroup.center K = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center K)) M
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator K ≤ M :=
-      (by
-        have : IsMulCommutative (Subgroup.center K) := Subgroup.center.isMulCommutative K
-        exact Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup)
-    rw [Group.isPerfect_def.mp hperf] at hle
-    exact top_le_iff.mp hle
-
 theorem quasi_commute_of_normal_proper {G : Type*} [Group G] {L : Subgroup G}
     (hq : CFSG.IsQuasisimple L) {I : Subgroup G} (hIL : I ≤ L)
     (hI : ∀ x ∈ L, ∀ y ∈ I, x * y * x⁻¹ ∈ I) (hne : ¬ L ≤ I) :
@@ -260,7 +200,7 @@ theorem quasi_commute_of_normal_proper {G : Type*} [Group G] {L : Subgroup G}
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have := hI (g : G) g.2 (n : G) hn
     simpa using this⟩
-  rcases quasi_normal_le_center_or_eq_top hq (I.subgroupOf L) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (I.subgroupOf L) with h | h
   · intro y hy x hx
     have hyL : (⟨y, hIL hy⟩ : ↥L) ∈ I.subgroupOf L := Subgroup.mem_subgroupOf.2 hy
     exact congrArg Subtype.val (Subgroup.mem_center_iff.1 (h hyL) ⟨x, hx⟩)
@@ -553,7 +493,7 @@ theorem P_C_structure (h : FF84Sec3 b L B b₁ b₂) :
   have hSi : ¬ 3 ∣ S.index := by
     rw [← hSeq]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hcop
-  obtain ⟨N, hNn, hNcop, hNq⟩ := CFSG.theorem_1_18 3
+  obtain ⟨N, hNn, hNcop, hNq⟩ := hasNormalPComplement_of_sylow_le_center_normalizer 3
     (CFSG.Quasithin.SBc17.sylowOfIndex S hSp hSi) (by
     intro x hx
     have hx' : x ∈ S := hx

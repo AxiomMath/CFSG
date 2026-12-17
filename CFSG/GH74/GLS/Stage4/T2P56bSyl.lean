@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage4.T2FourQ
 public import CFSG.GH74.GLS.Stage4.T2CentS
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SelfCentralizingFour
 public import CFSG.GH74.GLS.Stage4.T2FourWey
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,14 +49,6 @@ theorem t2P56_sylow_shape {X : Type*} [Group X] [Finite X] (U : Subgroup X)
       exact hVab h v hh hv
 
 
-theorem t2P56_two_ne_zero {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  refine Ring.two_ne_zero fun h => ?_
-  have := Fintype.ofFinite F
-  have h1 : Fintype.card F % 2 = 0 := FiniteField.even_card_of_char_two h
-  rw [← Nat.card_eq_fintype_card] at h1
-  have := Nat.odd_iff.mp hodd
-  omega
-
 theorem t2P56_eight_dvd_card_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
     8 ∣ Nat.card (SL2 F) := by
   rw [t2C_card_sl2]
@@ -73,7 +66,7 @@ theorem t2P56_not_dihedral {X : Type} [Group X] [Finite X] {F : Type} [Field F] 
     (hodd : Odd (Nat.card F)) (K : Subgroup X) (e : ↥K ≃* SL2 F) (S : Sylow 2 X) {m : ℕ}
     (hS : Nonempty (↥(S : Subgroup X) ≃* DihedralGroup (2 ^ m))) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 := t2P56_two_ne_zero hodd
+  have h2 := two_ne_zero_of_odd_card' hodd
   obtain ⟨φ⟩ := hS
   set z : X := (e.symm (negOne F) : X) with hz
   have hzK : z ∈ K := (e.symm (negOne F)).2
@@ -149,7 +142,7 @@ theorem t2P56_not_dihedral {X : Type} [Group X] [Finite X] {F : Type} [Field F] 
   let W : Subgroup (DihedralGroup (2 ^ m)) := (Q.subgroupOf (S' : Subgroup X)).map ψ.toMonoidHom
   let f : ↥W ≃* ↥Q :=
     (ψ.subgroupMap (Q.subgroupOf (S' : Subgroup X))).symm.trans (Subgroup.subgroupOfEquivOfLe hS')
-  rcases CFSG.GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm W with
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm W with
     hcyc | ⟨k, hk, ⟨eW⟩⟩
   · apply hQnc
     have : IsCyclic ↥Q := isCyclic_of_surjective f.toMonoidHom f.surjective

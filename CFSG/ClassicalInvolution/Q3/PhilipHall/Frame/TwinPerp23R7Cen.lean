@@ -114,7 +114,7 @@ theorem p23_e_not_zstar (hT : Thm4RTwinBelow 3 n) (hTwo : P23Two n) (hα : P23Al
   have hUc : ∀ ℓ ∈ Subgroup.centralizer ({u} : Set Y),
       u * e * ℓ * (u * e)⁻¹ * ℓ⁻¹ ∈ oddCoreOf (Subgroup.centralizer ({u} : Set Y)) := by
     intro ℓ hℓ
-    have h1 := ((C25V.mem_zStarOf_iff' _).mp hZ).2 ℓ⁻¹ (Subgroup.inv_mem _ hℓ)
+    have h1 := ((C25W.mem_zStarOf_iff _).mp hZ).2 ℓ⁻¹ (Subgroup.inv_mem _ hℓ)
     rw [hinv, inv_inv] at h1
     rw [hinv]
     exact h1

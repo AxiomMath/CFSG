@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.A2Facts
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.A2Lemma
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.IrrationalRoot
 public import CFSG.LinearAlgebra.DesarguesianPlanes.SteinbergRecognition
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 open scoped commutatorElement MatrixGroups
@@ -17,14 +18,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne
 section Gen
 
 variable {τ : Tag}
-
-theorem exists_adjData_valid_all (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
-    ∃ D : AdjData τ, D.Valid ∧ NoG2 τ := by
-  rcases hτ with rfl | rfl | rfl | rfl
-  · exact ⟨_, f4Data_valid, noG2_F4⟩
-  · exact exists_adjData_valid_E (Or.inl rfl)
-  · exact exists_adjData_valid_E (Or.inr (Or.inl rfl))
-  · exact exists_adjData_valid_E (Or.inr (Or.inr rfl))
 
 theorem commutator_xPar_pair {D : AdjData τ} (hD : D.Valid) (hτ : NoG2 τ) {K : Type} [Field K]
     {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β) (hne : α ≠ β) (hne' : α ≠ -β)
@@ -45,19 +38,13 @@ theorem commutator_xPar_pair {D : AdjData τ} (hD : D.Valid) (hτ : NoG2 τ) {K 
   · rw [commutator_xPar (F := rootOperatorFamily τ) hD hτ hα hβ hne hne' a b,
       xPar_of_not_isRoot h12, xPar_of_not_isRoot h21, mul_one, mul_one]
 
-theorem intCast_eq_one_of_pm_one {K : Type} [Field K] [CharP K 2] {ε : ℤ} (h : ε = 1 ∨ ε = -1) :
-    (ε : K) = 1 := by
-  rcases h with rfl | rfl
-  · simp
-  · simp [CharTwo.neg_eq]
-
 @[expose] noncomputable def a2X (τ : Tag) (K : Type) [Field K] (i j : Fin 3) (c : K) :
     ↥(adjointGroup τ K) :=
   xPar (rootOperatorFamily τ) (a2Root τ i j) c
 
 theorem a2_steinbergFamily (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K]
     [CharP K 2] : CFSG.DesarguesianPlanes.IsSteinbergFamily (a2X τ K) := by
-  obtain ⟨D, hD, hG2⟩ := exists_adjData_valid_all hτ
+  obtain ⟨D, hD, hG2⟩ := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.exists_adjData_valid hτ
   have hroot : ∀ i j : Fin 3, i ≠ j → IsRoot τ (a2Root τ i j) := fun i j hij =>
     mem_rootFinset.1 (a2Root_mem hτ i j hij)
   refine ⟨fun i j _ c d => (xPar_add _ c d).symm, fun i j k l hij hkl hex c d => ?_⟩
@@ -73,7 +60,7 @@ theorem a2_steinbergFamily (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E
       rwa [neg_sub] at this))
     obtain ⟨ε, hε, hcomm⟩ := commutator_xPar_pair hD hG2 (K := K) (hroot i j hij) (hroot j l hkl) h4 h5
       hsum hd' (fun h => h2 (mem_rootFinset.2 h)) (fun h => h3 (mem_rootFinset.2 h))
-    rw [hcomm c d, a2Root_add, intCast_eq_one_of_pm_one hε, one_mul, ite_eq_left rfl]
+    rw [hcomm c d, a2Root_add, intCast_eq_one_of_charTwo hε, one_mul, ite_eq_left rfl]
   · by_cases hil : i = l
     · subst hil
       obtain ⟨h1, h2, h3, h4, h5⟩ := a2_adj hτ i j k i ⟨hij, hkl, hex, Or.inr rfl⟩
@@ -85,7 +72,7 @@ theorem a2_steinbergFamily (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E
         rwa [neg_sub] at this))
       obtain ⟨ε, hε, hcomm⟩ := commutator_xPar_pair hD hG2 (K := K) (hroot i j hij) (hroot k i hkl) h4 h5
         hsum hd' (fun h => h2 (mem_rootFinset.2 h)) (fun h => h3 (mem_rootFinset.2 h))
-      rw [hcomm c d, add_comm (a2Root τ i j) (a2Root τ k i), a2Root_add, intCast_eq_one_of_pm_one hε,
+      rw [hcomm c d, add_comm (a2Root τ i j) (a2Root τ k i), a2Root_add, intCast_eq_one_of_charTwo hε,
         one_mul, ite_eq_right hjk, ite_eq_left rfl, CharTwo.neg_eq]
     · obtain ⟨h1, h2⟩ := a2_far hτ i j k l ⟨hij, hkl, hjk, hil⟩
       rw [ite_eq_right hjk, ite_eq_right hil]

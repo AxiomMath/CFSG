@@ -1,24 +1,15 @@
 module
 
 public import CFSG.Quasithin.H13.L32A768c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.BorelTits.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.L32A
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-theorem oTwoUpper_map_of_injective {Y G : Type} [Group Y] [Group G] (f : Y →* G)
-    (hf : Function.Injective f) (A : Subgroup Y) :
-    (oTwoUpper A).map f = oTwoUpper (A.map f) := by
-  rw [oTwoUpper, oTwoUpper, MonoidHom.map_closure]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨a, ⟨haA, hodd⟩, rfl⟩
-    exact ⟨⟨a, haA, rfl⟩, by rwa [orderOf_injective f hf]⟩
-  · rintro ⟨⟨a, haA, rfl⟩, hodd⟩
-    exact ⟨a, ⟨haA, by rwa [orderOf_injective f hf] at hodd⟩, rfl⟩
 
 section Central
 
@@ -60,23 +51,6 @@ theorem mem_centralizer_of_odd (hker : φ.ker ≤ Subgroup.center Y) (hker2 : Is
   calc g * y = c * (y * g) := by rw [hc]; group
     _ = y * g := by rw [hc1, one_mul]
 
-theorem exists_odd_preimage (hφs : Function.Surjective φ) (hker2 : IsPGroup 2 φ.ker) {x : Q}
-    (hodd : Odd (orderOf x)) : ∃ g : Y, φ g = x ∧ Odd (orderOf g) := by
-  obtain ⟨g₀, rfl⟩ := hφs x
-  have hm : g₀ ^ orderOf (φ g₀) ∈ φ.ker := by
-    rw [MonoidHom.mem_ker, map_pow, pow_orderOf_eq_one]
-  obtain ⟨k, hk⟩ := hker2 ⟨_, hm⟩
-  have hk' : (g₀ ^ orderOf (φ g₀)) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  set g₁ := g₀ ^ 2 ^ k with hg₁
-  have hg₁o : orderOf g₁ ∣ orderOf (φ g₀) := by
-    refine orderOf_dvd_of_pow_eq_one ?_
-    rw [hg₁, ← pow_mul, mul_comm, pow_mul, hk']
-  have hcop : Nat.Coprime (2 ^ k) (orderOf (φ g₀)) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨b, hb⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨g₁ ^ b, by rw [map_pow, hg₁, map_pow, hb], ?_⟩
-  exact (hodd.of_dvd_nat hg₁o).of_dvd_nat (orderOf_pow_dvd b)
-
 theorem oTwoUpper_centralizer_map (hφs : Function.Surjective φ)
     (hker : φ.ker ≤ Subgroup.center Y) (hker2 : IsPGroup 2 φ.ker) (y : Y) :
     oTwoUpper (Subgroup.centralizer ({φ y} : Set Q)) =
@@ -97,30 +71,6 @@ theorem oTwoUpper_centralizer_map (hφs : Function.Surjective φ)
     rw [Subgroup.mem_centralizer_singleton_iff] at hgC ⊢
     exact hgC.map φ
 
-theorem pCoreOf_map_eq [Finite Y] [Finite Q] (hker2 : IsPGroup 2 φ.ker) (B : Subgroup Y) :
-    pCoreOf 2 (B.map φ) = (pCoreOf 2 B).map φ := by
-  apply le_antisymm
-  · set P := B ⊓ (pCoreOf 2 (B.map φ)).comap φ with hP
-    have hPB : P ≤ pCoreOf 2 B := by
-      refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun b hb => ?_) fun p => ?_
-      · exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
-          (Subgroup.le_normalizer_comap φ (le_normalizer_pCoreOf 2 (B.map φ) ⟨b, hb, rfl⟩))
-      · obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 (B.map φ)) ⟨φ p, (Subgroup.mem_inf.mp p.2).2⟩
-        have h1 : (p : Y) ^ 2 ^ k ∈ φ.ker := by
-          rw [MonoidHom.mem_ker, map_pow]
-          simpa using congrArg Subtype.val hk
-        obtain ⟨j, hj⟩ := hker2 ⟨_, h1⟩
-        have hj' : ((p : Y) ^ 2 ^ k) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-        refine ⟨k + j, Subtype.ext ?_⟩
-        rw [SubgroupClass.coe_pow, OneMemClass.coe_one, pow_add, pow_mul, hj']
-    intro x hx
-    obtain ⟨b, hb, rfl⟩ := (pCoreOf_le 2 (B.map φ)) hx
-    exact ⟨b, hPB (Subgroup.mem_inf.mpr ⟨hb, hx⟩), rfl⟩
-  · refine le_pCoreOf_of_le_normalizer 2 (Subgroup.map_mono (pCoreOf_le 2 B)) ?_
-      ((pCoreOf_isPGroup 2 B).map φ)
-    rintro _ ⟨b, hb, rfl⟩
-    exact Subgroup.le_normalizer_map φ ⟨b, le_normalizer_pCoreOf 2 B hb, rfl⟩
-
 theorem nonempty_quot_map_equiv [Finite Y] [Finite Q] (hker2 : IsPGroup 2 φ.ker) (B : Subgroup Y) :
     Nonempty (↥(B.map φ) ⧸ CFSG.pCore 2 ↥(B.map φ) ≃* ↥B ⧸ CFSG.pCore 2 ↥B) := by
   set ψ : ↥B →* ↥(B.map φ) ⧸ CFSG.pCore 2 ↥(B.map φ) :=
@@ -129,14 +79,14 @@ theorem nonempty_quot_map_equiv [Finite Y] [Finite Q] (hker2 : IsPGroup 2 φ.ker
     (QuotientGroup.mk'_surjective _).comp (φ.subgroupMap_surjective B)
   have hKB : B ⊓ φ.ker ≤ pCoreOf 2 B :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun b hb => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
+      (fun b hb => mem_normalizer_inf_of (Subgroup.le_normalizer hb)
         (by rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]; exact Subgroup.mem_top b))
       (hker2.to_le inf_le_right)
   have hψk : ψ.ker = CFSG.pCore 2 ↥B := by
     ext b
     rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf_self, ← pCoreOf_subgroupOf_self, Subgroup.mem_subgroupOf,
-      Subgroup.mem_subgroupOf, pCoreOf_map_eq φ hker2 B]
+      QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf,
+      Subgroup.mem_subgroupOf, KGRu.pCoreOf_map_eq φ hker2 B]
     constructor
     · rintro ⟨p, hp, hpb⟩
       have hm : p⁻¹ * b ∈ B ⊓ φ.ker := by
@@ -157,7 +107,7 @@ theorem relIndex_centralizer_map [Finite Y] [Finite Q] (hker : φ.ker ≤ Subgro
       (A ⊓ Subgroup.centralizer (pCoreOf 2 B : Set Y)).relIndex A := by
   set C := Subgroup.centralizer (pCoreOf 2 B : Set Y) with hC
   have hset : A.map φ ⊓ Subgroup.centralizer (pCoreOf 2 (B.map φ) : Set Q) = (A ⊓ C).map φ := by
-    rw [pCoreOf_map_eq φ hker2 B]
+    rw [KGRu.pCoreOf_map_eq φ hker2 B]
     apply le_antisymm
     · rintro x ⟨⟨a, ha, rfl⟩, hxC⟩
       refine ⟨a, Subgroup.mem_inf.mpr ⟨ha, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩, rfl⟩

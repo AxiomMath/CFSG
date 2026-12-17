@@ -26,7 +26,7 @@ private theorem IsSaturated101.conj_le_X_of_mem_LB_of_commutator
     rw [h1]
     exact (LB M Q C).mul_mem (sec39_Q_le_LB ((hcC.conj_mem_Q_of_mem_M hτM).2 _ hστ)) hσ
   have hR : Rt M (LB M Q C) σ ≠ LB M Q C := hC.Rt_ne H hC' hσC' hne
-  exact (sec39_conjB_le_Vt hτM (by rw [← hcC.LB_conj hτM]; exact hσC')).trans
+  exact (aux_le_Vt hτM (by rw [← hcC.LB_conj hτM]; exact hσC')).trans
     (IsSaturated101.Vt_le h34 H hX.1 hsat hC hCX hσ hσQ hR)
 
 private theorem IsSaturated101.conj_eq_self_of_conj_root_le
@@ -73,7 +73,7 @@ private theorem IsSaturated101.exists_commutator_not_mem_Z
       (Subgroup.mem_sup_left (hall _ (C.inv_mem hc')))
   obtain ⟨p, hpQ, hpC⟩ := hcC.exists_conj_of_le_ZB ((hC.conj hτM).ctx hc) hle
   have e := hcC.conj_sup_Z_of_mem_Q hpQ
-  rw [conjSubgroup_sup', hcC.conj_Z_eq (hc.hyp.Q_normal.1 hpQ)] at e
+  rw [Tim77.conjSubgroup_sup_t77, hcC.conj_Z_eq (hc.hyp.Q_normal.1 hpQ)] at e
   exact hne (by rw [← hpC, e])
 
 private theorem IsSaturated101.mem_normalizer_sup_Z_of_commutator
@@ -99,10 +99,10 @@ private theorem IsSaturated101.mem_normalizer_sup_Z_of_commutator
       simpa [mul_assoc] using this
     exact hxZ hzy
   obtain ⟨p, hpQ, hpE⟩ := hcE.exists_conj_of_le_ZB (hEτ.ctx hc) hle
-  apply conjSubgroup_eq_self_iff.mp
+  apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
   have e := hcE.conj_sup_Z_of_mem_Q hpQ
-  rw [conjSubgroup_sup', hcE.conj_Z_eq (hc.hyp.Q_normal.1 hpQ), hpE] at e
-  rw [conjSubgroup_sup', hcE.conj_Z_eq hτM, e]
+  rw [Tim77.conjSubgroup_sup_t77, hcE.conj_Z_eq (hc.hyp.Q_normal.1 hpQ), hpE] at e
+  rw [Tim77.conjSubgroup_sup_t77, hcE.conj_Z_eq hτM, e]
 
 private theorem IsSaturated101.false_of_commutator_root
     (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n)
@@ -145,13 +145,13 @@ private theorem IsSaturated101.false_of_not_normalizing_LB
   have hne : C ⊔ Z ≠ conjSubgroup τ C ⊔ Z := by
     intro h
     apply hτCZ
-    apply conjSubgroup_eq_self_iff.mp
-    rw [conjSubgroup_sup', hcC.conj_Z_eq hτM, ← h]
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
+    rw [Tim77.conjSubgroup_sup_t77, hcC.conj_Z_eq hτM, ← h]
   have hC'X : conjSubgroup τ C ≤ X :=
     IsSaturated101.conj_le_X_of_mem_LB_of_commutator h34 H hX hsat hC hCX hσ hσQ hστ hτM hne
   have hXτ : conjSubgroup τ X = X :=
     IsSaturated101.conj_eq_self_of_conj_root_le (hc := hc) hX.1 hsat hC hCX hτM hC'X
-  have hτX : τ ∈ Subgroup.normalizer (X : Set G) := conjSubgroup_eq_self_iff.mp hXτ
+  have hτX : τ ∈ Subgroup.normalizer (X : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hXτ
   have hcommX : ∀ w ∈ X, ⁅w, τ⁆ ∈ X := fun w hw => by
     rw [commutatorElement_def]
     simpa [mul_assoc] using

@@ -16,63 +16,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem l05nEU_sup_eq {G : Type} [Group G] {Bs L K : Subgroup G}
-    {Λ Λa : Type} {b₁ b₂ : Λ} (φ : Λ ⊕ Λa → MulAut ↥Bs)
-    (hAL : ggAutomizer L Bs = Subgroup.closure (Set.range fun i : Λ => φ (Sum.inl i)))
-    (hAK : ggAutomizer K Bs = Subgroup.closure
-      (Set.range (fun j : {j : Λ // j ≠ b₁ ∧ j ≠ b₂} => φ (Sum.inl j.1)) ∪
-        Set.range fun a : Λa => φ (Sum.inr a))) :
-    ggAutomizer L Bs ⊔ ggAutomizer K Bs = Subgroup.closure (Set.range φ) := by
-  rw [hAL, hAK, ← Subgroup.closure_union]
-  congr 1
-  ext γ
-  constructor
-  · rintro (⟨i, rfl⟩ | ⟨j, rfl⟩ | ⟨a, rfl⟩)
-    · exact ⟨Sum.inl i, rfl⟩
-    · exact ⟨Sum.inl j.1, rfl⟩
-    · exact ⟨Sum.inr a, rfl⟩
-  · rintro ⟨o, rfl⟩
-    cases o with
-    | inl i => exact Or.inl ⟨i, rfl⟩
-    | inr a => exact Or.inr (Or.inr ⟨a, rfl⟩)
-
-theorem l05nEU_exists_psi {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ Λa : Type} (φ : Λ ⊕ Λa → MulAut ↥Bs) :
-    ∀ g ∈ Subgroup.closure (Set.range fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)),
-      ∃ ψ ∈ Subgroup.closure (Set.range φ), ggLin (p := p) ι ψ = g := by
-  intro g hg
-  have himg : Set.range (fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)) =
-      (ggLin (p := p) ι) '' Set.range φ := by
-    ext z
-    constructor
-    · rintro ⟨o, rfl⟩
-      exact ⟨φ o, ⟨o, rfl⟩, rfl⟩
-    · rintro ⟨ψ, ⟨o, rfl⟩, rfl⟩
-      exact ⟨o, rfl⟩
-  rw [himg, ← MonoidHom.map_closure] at hg
-  exact Subgroup.mem_map.mp hg
-
-theorem l05nEU_cartan_of_reindex {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (e : Fin 6 ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = CoxeterMatrix.E₆.reindex e) :
-    ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [hCL.1]
-    fin_cases i <;> decide
-  · have heij : e i ≠ e j := fun h => hij (e.injective h)
-    have h₂ : GGIntCartan ML (Matrix.reindex e e (CartanMatrix.E 6)) := by
-      rw [hML]
-      exact GGIntCartan.reindex e ggIntCartan_E₆
-    have hMle : ML.M (e i) (e j) ≤ 3 := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-      fin_cases i <;> fin_cases j <;> decide
-    have h1 := (hCL.pair h₂ heij).2 hMle
-    rw [h1.1]
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-
 theorem l05nEU_kernel_row :
     ∀ j : Fin 6, (∑ i : Fin 6, (((![1, 0, 2, 0, 1, 2] : Fin 6 → ℕ) i : ℕ) : ℤ) *
       CartanMatrix.E 6 j i) = 3 * (if j = 0 then 0 else if j = 2 then 1 else if j = 3 then -1
@@ -93,7 +36,7 @@ theorem l05nEU_dep {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     ¬ LinearIndependent (ZMod p) h := by
   classical
   intro hli
-  have hcart := l05nEU_cartan_of_reindex e hCL hML
+  have hcart := e6Cartan_reindex e hCL hML
   let M : AddSubgroup V :=
     { carrier := {w | ∃ b : ↥Bs, (b : G) ∈ L ∧ ι (Additive.ofMul b) = w}
       zero_mem' := by
@@ -232,7 +175,7 @@ theorem ggDepED4UpCfg_of_aligned (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
       · exact ⟨Sum.inr a, rfl⟩
   have hAK' : ggAutomizer K Bs = Subgroup.closure (Set.range ΦK) := by
     rw [hAK, ← hAKrange]
-  have hcart := l05nEU_cartan_of_reindex e hCLcartan hML
+  have hcart := e6Cartan_reindex e hCLcartan hML
   have hdep : ¬ LinearIndependent (ZMod p) (fun i : Λ => h (Sum.inl i)) :=
     l05nEU_dep hFix hp2 hp3 hH hx hxL e hCLcartan hML
       (φ := fun i : Λ => φ (Sum.inl i)) (h := fun i : Λ => h (Sum.inl i))
@@ -240,7 +183,7 @@ theorem ggDepED4UpCfg_of_aligned (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
       (hpair := fun i j => hpairL i j) (hAL := hAL)
   have hx1 : (⟨x, hx⟩ : ↥Bs) ≠ 1 := by
     intro h1
-    exact l05nDD1_x_ne_one hH (by simpa using congrArg Subtype.val h1)
+    exact l6aF_x_ne_one hH (by simpa using congrArg Subtype.val h1)
   have hxVne : xV ≠ 0 := by
     intro h0
     apply hx1

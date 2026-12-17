@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.Glue.ModuleTrivial
 public import CFSG.CGT.PushingUpLit.BHS.BlockStatements
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.Glue.ClassXBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,31 +15,13 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
 
-theorem oTwoIn_eq_pCoreOf' (E : Subgroup Γ) : oTwoIn E = CFSG.Open.pCoreOf 2 E := by
-  unfold oTwoIn CFSG.Open.pCoreOf inSubgroup
-  show Subgroup.map E.subtype (CFSG.pCore 2 ↥E) = Subgroup.map E.subtype (CFSG.Open.pCore 2 ↥E)
-  with_reducible rfl
-
-theorem conj_mem_centralizer {W : Subgroup Γ} {g x : Γ} (hg : g ∈ Subgroup.normalizer (W : Set Γ))
-    (hx : x ∈ Subgroup.centralizer (W : Set Γ)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (W : Set Γ) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro y hy
-  have hy' : g⁻¹ * y * g ∈ W := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) y).1 hy
-    simpa using this
-  have h1 := hx _ hy'
-  calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * y := by group
-
 variable [Finite Γ]
 
 theorem commutator_thompsonJ_eq {G T E : Subgroup Γ} (hE : BHS.IsBTBlock G T E)
     (hX : InClassX ↥E) (hT2 : IsPGroup 2 T) (hWT : oTwoIn E ≤ T) :
     CFSG.Quasithin.thompsonJ T ≤ Subgroup.normalizer (E : Set Γ) ∧
       ⁅E, CFSG.Quasithin.thompsonJ T⁆ = E := by
-  have hW : oTwoIn E = CFSG.Open.pCoreOf 2 E := oTwoIn_eq_pCoreOf' E
+  have hW : oTwoIn E = CFSG.Open.pCoreOf 2 E := BHS6.oTwoIn_eq_pCoreOf E
   have hab : ∀ x ∈ oTwoIn E, ∀ y ∈ oTwoIn E, x * y = y * x := by
     rw [hW]
     exact hE.elemAbelian.1
@@ -52,7 +35,7 @@ theorem commutator_thompsonJ_eq {G T E : Subgroup Γ} (hE : BHS.IsBTBlock G T E)
     have := Subgroup.normalizer_commutator_ge_right E (CFSG.Quasithin.baum T)
     rwa [hE.commutator] at this
   have hIB : CFSG.Quasithin.thompsonJ T ≤ CFSG.Quasithin.baum T :=
-    CFSG.Quasithin.B6.thompsonJ_le_baum T
+    QuasithinUnique.C5.thompsonJ_le_baum' T
   have hIn : CFSG.Quasithin.thompsonJ T ≤ Subgroup.normalizer (E : Set Γ) := hIB.trans hBn
   refine ⟨hIn, ?_⟩
   have hNX : ⁅E, CFSG.Quasithin.thompsonJ T⁆ ≤ E :=
@@ -74,8 +57,8 @@ theorem commutator_thompsonJ_eq {G T E : Subgroup Γ} (hE : BHS.IsBTBlock G T E)
       intro i hi w hw
       calc i * w = (i * w * i⁻¹) * i := by group
         _ = w * i := by rw [hcen i hi w hw]
-    obtain ⟨A, hA⟩ := CFSG.QuasithinUnique.GammaExtra.exists_isMaxElemAbelian T
-    have hAI : A ≤ CFSG.Quasithin.thompsonJ T := CFSG.QuasithinUnique.GammaExtra.le_thompsonJ hA
+    obtain ⟨A, hA⟩ := Quasithin.exists_isMaxElemAbelian T
+    have hAI : A ≤ CFSG.Quasithin.thompsonJ T := Quasithin.B6.le_thompsonJ hA
     have hAc : A ≤ Subgroup.centralizer (oTwoIn E : Set Γ) := fun a ha =>
       Subgroup.mem_centralizer_iff.2 fun w hw => (hcomm a (hAI ha) w hw).symm
     have hWel : CFSG.Open.IsElemAbelian 2 (oTwoIn E) :=
@@ -97,25 +80,25 @@ theorem commutator_thompsonJ_eq {G T E : Subgroup Γ} (hE : BHS.IsBTBlock G T E)
           Subgroup Γ) : Set Γ) := by
         intro g hg
         have hgW : g ∈ Subgroup.normalizer (oTwoIn E : Set Γ) :=
-          normalizer_le_normalizer_oTwoIn E (Subgroup.le_normalizer hg)
+          ThreeFromEight.normalizer_le_normalizer_oTwoIn E (Subgroup.le_normalizer hg)
         rw [Subgroup.mem_normalizer_iff]
         intro x
         constructor
         · rintro ⟨hxE, hxC⟩
-          exact ⟨E.mul_mem (E.mul_mem hg hxE) (E.inv_mem hg), conj_mem_centralizer hgW hxC⟩
+          exact ⟨E.mul_mem (E.mul_mem hg hxE) (E.inv_mem hg), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hgW hxC⟩
         · rintro ⟨hxE, hxC⟩
           have hx1 : g⁻¹ * (g * x * g⁻¹) * g = x := by group
           refine ⟨?_, ?_⟩
           · have := E.mul_mem (E.mul_mem (E.inv_mem hg) hxE) hg
             rwa [hx1] at this
-          · have := conj_mem_centralizer (inv_mem hgW) hxC
+          · have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem hgW) hxC
             rw [inv_inv] at this
             rwa [hx1] at this
       rcases inClassX_normal_le_or_sup hX inf_le_left hnorm with h2 | h2
       · exact h2
       · exfalso
         have hWle : oTwoIn E ≤ E ⊓ Subgroup.centralizer (oTwoIn E : Set Γ) :=
-          le_inf (oTwoIn_le E) fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => hab y hy x hx
+          le_inf (SixThree.oTwoIn_le E) fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => hab y hy x hx
         have hN : E ⊓ Subgroup.centralizer (oTwoIn E : Set Γ) = E := by
           rwa [sup_eq_left.2 hWle] at h2
         have hEC : E ≤ Subgroup.centralizer (oTwoIn E : Set Γ) := fun x hx =>
@@ -152,7 +135,7 @@ theorem commutator_thompsonJ_eq {G T E : Subgroup Γ} (hE : BHS.IsBTBlock G T E)
     have hEW : E ≤ oTwoIn E :=
       calc E = ⁅E, CFSG.Quasithin.baum T⁆ := hE.commutator.symm
         _ ≤ oTwoIn E := hEB
-    exact isShortGroup_not_isPGroup hX.1 ((isPGroup_oTwoIn E).to_le hEW)
+    exact not_isPGroup_of_isShortGroup hX.1 ((SixThree.isPGroup_oTwoIn E).to_le hEW)
   · exact isShortGroup_eq_of_sup_oTwoIn hX.1 hNX hXN h1
 
 end CFSG.CGT.PushingUpLit.Glue

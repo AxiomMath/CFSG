@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Env
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,11 +15,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.
 section KeyC
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K T V W : Subgroup G} {f z : G}
-
-omit [Finite G] in
-theorem mem_map_conj {D : Subgroup G} {b e : G} :
-    e ∈ D.map (MulAut.conj b).toMonoidHom ↔ ∃ d ∈ D, b * d * b⁻¹ = e := by
-  simp [Subgroup.mem_map, MulAut.conj_apply]
 
 theorem Env33.hS_z (E : Env33 x y K T V W f z) : z ∈ V ⊓ centralizer ({x} : Set G) :=
   ⟨E.hPV E.hzP, mem_centralizer_singleton_iff.2 (E.hxcommK z E.hzP.2)⟩
@@ -87,7 +84,7 @@ theorem Env33.key_c (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K 
   have hfZ : f ∈ zCenter V := ⟨E.cfg.f_mem_V, fun v hv => E.hVf v hv⟩
   have hbfZ : b * f * b⁻¹ ∈ zpowers z ⊔ zpowers f := by rw [← hZV]; exact hZb f hfZ
   have hzf_comm : z * f = f * z := (E.hfP z E.hzP).symm
-  have hcases := klein_cases E.hz2' E.hf2' hzf_comm hbfZ
+  have hcases := ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hbfZ
   have hbf1 : b * f * b⁻¹ ≠ 1 := by
     intro h
     apply E.hf1
@@ -96,12 +93,12 @@ theorem Env33.key_c (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K 
   set D' := D.map (MulAut.conj b).toMonoidHom with hD'
   have hD'V : D' ≤ V := by
     intro e he
-    obtain ⟨d, hd, rfl⟩ := mem_map_conj.1 he
+    obtain ⟨d, hd, rfl⟩ := conj_map_mem.1 he
     exact hbn d (E.hDV hd)
   have hD'n : ∀ v ∈ V, ∀ e ∈ D', v * e * v⁻¹ ∈ D' := by
     intro v hv e he
-    obtain ⟨d, hd, rfl⟩ := mem_map_conj.1 he
-    refine mem_map_conj.2 ⟨(b⁻¹ * v * b) * d * (b⁻¹ * v * b)⁻¹, E.hDn _ (hbn' v hv) d hd, ?_⟩
+    obtain ⟨d, hd, rfl⟩ := conj_map_mem.1 he
+    refine conj_map_mem.2 ⟨(b⁻¹ * v * b) * d * (b⁻¹ * v * b)⁻¹, E.hDn _ (hbn' v hv) d hd, ?_⟩
     group
   have hDD' : D ⊓ D' = ⊥ := by
     by_contra hne
@@ -110,7 +107,7 @@ theorem Env33.key_c (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K 
     have hwZ : w ∈ zCenter V := ⟨E.hDV hwD, fun v hv => hwc v hv⟩
     rw [hZV] at hwZ
     have hwf : w = f := by
-      rcases klein_cases E.hz2' E.hf2' hzf_comm hwZ with h | h | h | h
+      rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hwZ with h | h | h | h
       · exact absurd h hw1
       · exact absurd (h ▸ hwD) E.hzD
       · exact h
@@ -119,7 +116,7 @@ theorem Env33.key_c (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K 
         have : z = w * f⁻¹ := by rw [h]; group
         rw [this]
         exact D.mul_mem hwD (D.inv_mem E.hfD)
-    obtain ⟨d, hd, hdw⟩ := mem_map_conj.1 hwD'
+    obtain ⟨d, hd, hdw⟩ := conj_map_mem.1 hwD'
     have hdZ : d ∈ zCenter V := by
       have : d = b⁻¹ * w * b := by rw [← hdw]; group
       rw [this]
@@ -128,7 +125,7 @@ theorem Env33.key_c (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K 
       exact hfZ
     rw [hZV] at hdZ
     have hdf : d = f := by
-      rcases klein_cases E.hz2' E.hf2' hzf_comm hdZ with h | h | h | h
+      rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hdZ with h | h | h | h
       · exfalso
         apply hw1
         rw [← hdw, h]
@@ -144,7 +141,7 @@ theorem Env33.key_c (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K 
     rw [hdf] at hdw
     rw [hdw, hwf]
   have hcomm : ∀ d ∈ D, ∀ e ∈ D', d * e = e * d :=
-    commute_of_inf_eq_bot E.hDV hD'V E.hDn hD'n hDD'
+    P34.commute_of_inf_bot E.hDV hD'V E.hDn hD'n hDD'
   have hD'S : ∀ e ∈ D', e ∈ V ⊓ centralizer ({x} : Set G) := fun e he =>
     ⟨hD'V he, mem_centralizer_singleton_iff.2 (hcomm x E.hxD e he).symm⟩
   have hfbz : b * f * b⁻¹ = z := by
@@ -155,11 +152,11 @@ theorem Env33.key_c (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K 
     · have h4' : Nat.card ↥D = 4 := h4
       omega
     · have hfS' : b * f * b⁻¹ ∈ V ⊓ centralizer ({x} : Set G) :=
-        hD'S _ (mem_map_conj.2 ⟨f, E.hfD, rfl⟩)
+        hD'S _ (conj_map_mem.2 ⟨f, E.hfD, rfl⟩)
       have haS' : b * a * b⁻¹ ∈ V ⊓ centralizer ({x} : Set G) :=
-        hD'S _ (mem_map_conj.2 ⟨a, haD, rfl⟩)
+        hD'S _ (conj_map_mem.2 ⟨a, haD, rfl⟩)
       have hxS' : b * x * b⁻¹ ∈ V ⊓ centralizer ({x} : Set G) :=
-        hD'S _ (mem_map_conj.2 ⟨x, E.hxD, rfl⟩)
+        hD'S _ (conj_map_mem.2 ⟨x, E.hxD, rfl⟩)
       have hxa_ne : x * a * x⁻¹ ≠ a := by
         intro h
         have hax : a * x = x * a := by
@@ -248,7 +245,7 @@ theorem Env33.zCenter_sup_zpowers (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.ca
   have hzZ := E.hzZ
   have hfZ : f ∈ zCenter V := ⟨hfV, fun v hv => E.hVf v hv⟩
   have hX2 : IsPGroup 2 ↥(V ⊔ zpowers b) :=
-    E.hV2.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_eq_one hb2el) ((zpowers_le).2 hbN)
+    E.hV2.to_sup_of_normal_left' (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hb2el) ((zpowers_le).2 hbN)
   have hXN : V ⊔ zpowers b ≤ normalizer (V : Set G) :=
     sup_le Subgroup.le_normalizer ((zpowers_le).2 hbN)
   have hbX : b ∈ V ⊔ zpowers b := Subgroup.mem_sup_right (mem_zpowers b)
@@ -261,7 +258,7 @@ theorem Env33.zCenter_sup_zpowers (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.ca
   · rw [zpowers_le]
     refine ⟨hzfX, fun w hw => ?_⟩
     have hw' : w ∈ zpowers b ⊔ V := by rwa [sup_comm] at hw
-    obtain ⟨a, ha, v, hv, rfl⟩ := Thm1.exists_mul_of_mem_sup_of_normalizes
+    obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_normalizes
       (fun a ha u hu => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
         have hmem : b ^ k ∈ normalizer (V : Set G) := (normalizer (V : Set G)).zpow_mem hbN k
@@ -298,7 +295,7 @@ theorem Env33.zCenter_sup_zpowers (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.ca
     have hbw : b * w * b⁻¹ = w := by
       calc b * w * b⁻¹ = (w * b) * b⁻¹ := by rw [hwb]
         _ = w := by group
-    rcases klein_cases E.hz2' E.hf2' hzf_comm hwZ with h | h | h | h
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hwZ with h | h | h | h
     · rw [h]; exact (zpowers (z * f)).one_mem
     · exfalso
       rw [h] at hbw

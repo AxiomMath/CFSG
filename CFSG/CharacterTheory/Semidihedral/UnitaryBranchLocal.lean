@@ -2,6 +2,11 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchProjective
 public import CFSG.CharacterTheory.Semidihedral.ActualSimpleLayerLocalPackage
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -11,21 +16,6 @@ namespace CFSG.Semidihedral.UnitaryBranch
 
 open CFSG.Open CFSG.Semidihedral CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.Semidihedral.Principal
-
-theorem conj_pow_eq_of_central {C : Type*} [Group C] {c d z : C} (hz : z ∈ Subgroup.center C)
-    (hcd : c * d * c⁻¹ = z * d) (m : ℕ) : c ^ m * d * (c ^ m)⁻¹ = z ^ m * d := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hzc : ∀ y : C, z ^ m * y = y * z ^ m := fun y =>
-      (Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hz m) y).symm
-    calc c ^ (m + 1) * d * (c ^ (m + 1))⁻¹ = c * (c ^ m * d * (c ^ m)⁻¹) * c⁻¹ := by group
-      _ = c * (z ^ m * d) * c⁻¹ := by rw [ih]
-      _ = z ^ m * (c * d * c⁻¹) := by
-        calc c * (z ^ m * d) * c⁻¹ = (c * z ^ m) * d * c⁻¹ := by group
-          _ = (z ^ m * c) * d * c⁻¹ := by rw [hzc c]
-          _ = z ^ m * (c * d * c⁻¹) := by group
-      _ = z ^ (m + 1) * d := by rw [hcd, pow_succ, mul_assoc]
 
 theorem commute_of_mem_comap {C X : Type*} [Group C] [Group X] [Finite C] (κ : C →* X)
     (hker : κ.ker ≤ Subgroup.center C) (T : Subgroup X) [Finite T]
@@ -65,26 +55,6 @@ theorem commute_of_mem_comap {C X : Type*} [Group C] [Group X] [Finite C] (κ : 
   calc c * d = c * d * c⁻¹ * d⁻¹ * (d * c) := by group
     _ = d * c := by rw [hz1, one_mul]
 
-theorem card_comap_of_le_range {C X : Type*} [Group C] [Group X] [Finite C] (κ : C →* X)
-    (T : Subgroup X) (hT : T ≤ κ.range) :
-    Nat.card (T.comap κ) = Nat.card T * Nat.card κ.ker := by
-  have : Finite κ.range := Finite.of_surjective _ κ.rangeRestrict_surjective
-  have h1 := Subgroup.card_mul_index (T.comap κ)
-  rw [Subgroup.index_comap] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := T) (K := κ.range)
-  rw [inf_eq_left.mpr hT] at h2
-  have h3 : Nat.card C = Nat.card κ.ker * Nat.card κ.range := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup κ.ker, mul_comm,
-      Nat.card_congr (QuotientGroup.quotientKerEquivRange κ).toEquiv]
-  have hpos : 0 < T.relIndex κ.range := by
-    rcases Nat.eq_zero_or_pos (T.relIndex κ.range) with h | h
-    · rw [h, zero_mul] at h2
-      exact absurd h2.symm Nat.card_pos.ne'
-    · exact h
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [h1, h3, ← h2]
-  ring
-
 theorem eq_zpowers_r_of_commute (n : ℕ) (hn : 4 ≤ n) (R : Subgroup (SemidihedralGroup n))
     (hR : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a) (hcard : Nat.card R = 2 ^ (n - 1)) :
     R = Subgroup.zpowers (r n) := by
@@ -109,7 +79,7 @@ theorem eq_zpowers_r_of_commute (n : ℕ) (hn : 4 ≤ n) (R : Subgroup (Semidihe
   obtain ⟨⟨j, e⟩, hje⟩ : ∃ c : ZMod (modulus n) × ZMod 2, element n hn3 c.1 c.2 = g :=
     ⟨coordinateEquiv n hn3 g, (coordinateEquiv n hn3).symm_apply_apply g⟩
   have he : e = 1 := by
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exfalso
       apply hgr
       rw [← hje, ← ZMod.natCast_zmod_val j, ← Int.cast_natCast,
@@ -374,15 +344,6 @@ theorem card_multiplierHom_range (F' : Type) [Field F'] [Finite F'] :
   rw [← Nat.card_congr (MonoidHom.ofInjective (multiplierHom_injective F')).toEquiv,
     Nat.card_units]
 
-theorem factorization_prime_pow_mul {p f m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
-    (p ^ f * m).factorization p = f := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
-
 theorem exists_translation_sylow {t : G} {p f : ℕ} {F : Type} [Field F] [Finite F]
     {κ : C t →* Equiv.Perm (Omega F)} (hD : UnitaryLocalData t p f F κ) :
     ∃ Q₀ : Subgroup (C t), Nat.card Q₀ = p ^ f ∧ (∀ a ∈ Q₀, ∀ b ∈ Q₀, a * b = b * a) ∧
@@ -410,7 +371,7 @@ theorem exists_translation_sylow {t : G} {p f : ℕ} {F : Type} [Field F] [Finit
       rw [hD.core_coprime] at h1
       exact hp.one_lt.ne' (Nat.dvd_one.mp h1)
   have hUprecard : Nat.card Upre = p ^ f * (2 * Nat.card (N t)) := by
-    rw [card_comap_of_le_range κ U hUle, hUcard, hkercard]
+    rw [card_comap_eq κ U hUle, hUcard, hkercard]
   have hcopU : Nat.Coprime (Nat.card U) (Nat.card κ.ker) := by
     rw [hUcard, hkercard]
     exact Nat.Coprime.pow_left f ((Nat.Prime.coprime_iff_not_dvd hp).mpr hnot)
@@ -418,7 +379,7 @@ theorem exists_translation_sylow {t : G} {p f : ℕ} {F : Type} [Field F] [Finit
     commute_of_mem_comap κ hker U hUcomm hcopU hx hy
   let P : Sylow p Upre := default
   have hPcard : Nat.card P = p ^ f := by
-    rw [Sylow.card_eq_multiplicity, hUprecard, factorization_prime_pow_mul hp hnot]
+    rw [Sylow.card_eq_multiplicity, hUprecard, factorization_pow_mul hp hnot]
   have hPnormal : (P : Subgroup Upre).Normal := by
     have : IsMulCommutative Upre := ⟨⟨fun a b => Subtype.ext (hUprecomm a a.2 b b.2)⟩⟩
     infer_instance
@@ -511,7 +472,7 @@ theorem factorization_two_multiplier_preimage {t : G} {p f : ℕ} {F : Type} [Fi
   have hMle : M ≤ κ.range := hD.range_eq ▸ multiplierHom_range_le F
   have hMcard : Nat.card M = p ^ f - 1 := by rw [card_multiplierHom_range F, hD.card_field]
   have hH'card : Nat.card (M.comap κ) = (p ^ f - 1) * (2 * Nat.card (N t)) := by
-    rw [card_comap_of_le_range κ M hMle, hMcard, hkercard]
+    rw [card_comap_eq κ M hMle, hMcard, hkercard]
   refine ⟨?_, hH'card⟩
   set q := p ^ f with hqdef
   have hq1 : 1 ≤ q := Nat.one_le_pow _ _ hp.pos
@@ -556,8 +517,8 @@ theorem factorization_two_multiplier_preimage {t : G} {p f : ℕ} {F : Type} [Fi
   have hm0 : m ≠ 0 := by omega
   have hq0 : q ≠ 0 := by omega
   rw [hsplit, Nat.factorization_mul hH0 (Nat.mul_ne_zero (by norm_num) (Nat.mul_ne_zero hq0 hm0)),
-    Finsupp.add_apply,
-    factorization_prime_pow_mul Nat.prime_two hnot] at hC2
+    add_apply,
+    factorization_pow_mul Nat.prime_two hnot] at hC2
   omega
 
 theorem multiplier_preimage_isCyclic {t : G} {p f : ℕ} {F : Type} [Field F] [Finite F]
@@ -862,7 +823,7 @@ theorem not_four_dvd_card_centralizer {t : G} {p f : ℕ} {F : Type} [Field F] [
   have hfac : (Nat.card (C t)).factorization p = f := by
     rw [hCcard, show 2 * Nat.card (N t) * (p ^ f * ((p ^ f) ^ 2 - 1)) =
       p ^ f * (2 * Nat.card (N t) * ((p ^ f) ^ 2 - 1)) by ring]
-    apply factorization_prime_pow_mul hp
+    apply factorization_pow_mul hp
     intro hdvd
     have hKp := (unitaryK_properties hD).2.2.1
     rw [(unitaryLocalData_card hD).1] at hKp

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32ACSk10
 public import CFSG.Quasithin.H13.NQCatBNExc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Abstract
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 

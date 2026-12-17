@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Base
+public import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -206,29 +207,8 @@ variable {K : Type} [Field K]
 
 @[expose] def zornEF (K : Type) [Field K] : quasithinZorn K := (0, Pi.single 0 1, Pi.single 0 1, 0)
 
-theorem two_eq_zero_of_card_two (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  classical
-  by_contra h
-  have h1 : (2 : K) ≠ 1 := by
-    intro h'
-    have : (1 : K) + 1 = 1 := by rw [← one_add_one_eq_two] at h'; exact h'
-    exact one_ne_zero (add_eq_left.1 this)
-  have h3 : ({0, 1, 2} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair h1.symm]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, Ne.symm h⟩
-  have := Finset.card_le_univ ({0, 1, 2} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at this
-  omega
-
-theorem charP_two_of_card_two (hK : Nat.card K = 2) : CharP K 2 := by
-  have h := two_eq_zero_of_card_two hK
-  exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h)
-
 @[expose] noncomputable def castTwo (hK : Nat.card K = 2) : ZMod 2 →+* K :=
-  have := charP_two_of_card_two hK
+  have := charP_two_of_card_two' hK
   ZMod.castHom (dvd_refl 2) K
 
 theorem castTwo_bijective (hK : Nat.card K = 2) : Function.Bijective (castTwo hK) := by

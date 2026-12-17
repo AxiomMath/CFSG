@@ -49,15 +49,15 @@ theorem exists_doubleCover_of_containerCase (hC : CatalogNoFixedDoubleCover) {k 
     rw [hKt] at hKH
     exact hHtop (top_le_iff.1 hKH)
   have hOH : pPrimeCore 2 ↥H = ⊥ :=
-    pPrimeCore_eq_bot_of_standardComponentOddCore_eq_bot (h.oddCore u hu2)
+    LocalAnalysis.EvenBN.GMSK.pPrimeCore_eq_bot_of_oddCore_eq_bot (h.oddCore u hu2)
   have hsub : (K.subgroupOf H).IsSubnormal :=
-    CFSG.QuasithinUnique.Id2519.subgroupOf_isSubnormal_of_open
+    ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary
       (CFSG.Quasithin.subnormal_of_mem_cComp hA.1.1)
   have hOK : pPrimeCore 2 ↥K = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hKH hsub hOH
   have hKq : CFSG.IsQuasisimple ↥K := isQuasisimple_of_pPrimeCore_eq_bot hA.1.2 hOK
-  have hZK : IsPGroup 2 ↥(center ↥K) := isPGroup_center_of_pPrimeCore_eq_bot hOK
+  have hZK : IsPGroup 2 ↥(center ↥K) := ComponentClassification.Sol78.center_isPGroup_two hOK
   have hcat : CFSG.Blueprint.Catalog (↥K ⧸ center ↥K) :=
-    catalog_center_quotient_of_kProper h.kProper hKtop hKq
+    OddStandard.HigherRank.F3.catalog_quotCenter h.kProper hKtop hKq
   have hBt : B ≤ centralizer ({t} : Set G) := fun b hb =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 ht b hb.2)
   have hnorm := normal_subgroupOf_inf_centralizer h ht ht2 hKH
@@ -75,7 +75,7 @@ theorem exists_doubleCover_of_containerCase (hC : CatalogNoFixedDoubleCover) {k 
     have hk8 : 8 ≤ k := by rcases hk with rfl | rfl <;> norm_num
     obtain ⟨hkm, hcov⟩ := doubleCover_of_alt hk8 hm5 hKq hZK hBK hB hZ huB hu2 hucomm e
     refine ⟨m, le_trans hk8 hkm, ?_⟩
-    exact CFSG.GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr
+    exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
       ((QuotientGroup.quotientMulEquivOfEq hOK).trans QuotientGroup.quotientBot).symm hcov
   · exact (hC k hk G K B t hKq hZK hcat halt ht2 hA.2 hBK hBt hB hZ hnorm).elim
 

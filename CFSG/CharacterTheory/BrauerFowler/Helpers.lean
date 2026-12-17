@@ -35,6 +35,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -235,7 +236,7 @@ theorem exists_centralizer_index_le
       Finset.one_lt_card.mpr ⟨t, htX, q, hqX, hqne.symm⟩
     omega
   have hmc : m * c = Nat.card G := by
-    simpa [m, c, C] using BenderSuzuki.External.huppert_XI_6_6_class_card_mul_centralizer_card t
+    simpa [m, c, C] using card_carrier_mul_card_centralizer t
   have hzpos : 0 < z := Nat.card_pos
   have hmpos : 0 < m := by omega
   have hDcard : D.card = m * (m - 1) := by
@@ -270,28 +271,6 @@ theorem exists_centralizer_index_le
   apply (Nat.mul_le_mul_right_iff hzpos).mp
   rw [hkz, ← hmc]
   simpa [pow_two] using hproduct_bound
-
-theorem natCard_le_factorial_index_of_simple
-    {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (H : Subgroup G) (hH : H ≠ ⊤) :
-    Nat.card G ≤ H.index.factorial := by
-  let rho := MulAction.toPermHom G (G ⧸ H)
-  have hcore : H.normalCore = ⊥ := by
-    rcases (haveI := (Subgroup.normalCore_normal H); IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore) with h | h
-    · exact h
-    · exfalso
-      apply hH
-      apply top_unique
-      rw [← h]
-      exact Subgroup.normalCore_le H
-  have hker : rho.ker = ⊥ := by
-    rw [← Subgroup.normalCore_eq_ker]
-    exact hcore
-  have hinj : Function.Injective rho :=
-    (MonoidHom.ker_eq_bot_iff rho).mp hker
-  have hcard := Nat.card_le_card_of_injective rho hinj
-  rw [Nat.card_perm, ← Subgroup.index_eq_card] at hcard
-  exact hcard
 
 end BrauerFowler.Helpers
 

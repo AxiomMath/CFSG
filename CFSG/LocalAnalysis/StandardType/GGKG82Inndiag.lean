@@ -71,7 +71,7 @@ theorem exists_inndiag_rankFive
     refine ⟨Subgroup.zpowers (ε t), ?_, ?_, ?_⟩
     · rw [Ne, Subgroup.zpowers_eq_bot, map_eq_one_iff ε ε.injective]
       exact ht1
-    · refine (CFSG.Open.isElemAbelian_zpowers ?_).isPGroup
+    · refine (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ?_).isPGroup
       rw [← map_pow, ht2, map_one]
     · intro e he v hv
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv

@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.OddRootLocalQ
 import CFSG.Timmesfeld.Bridge.OddRootNormalizer
 import CFSG.Timmesfeld.Bridge.OddLocalRoot
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ private theorem inf_rootGen_le_Qof {d y c : G} (hXcY : rootGen D d c ≤ rootGen
     have h1 : IsPGroup 2 ↥(X ⊓ N) := hNp.to_le inf_le_right
     exact h1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_left).symm
   have hle : (X ⊓ N).subgroupOf X ≤ CFSG.pCore 2 X :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hHnorm hHp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hHnorm hHp
   intro q hq
   have hqX : q ∈ X := hq.1
   refine ⟨⟨q, hqX⟩, hle ?_, rfl⟩
@@ -88,7 +89,7 @@ private theorem sylow_map_conj_ne_of_not_mem {L : Type} [Group L] [Finite L] {n 
     exact (congrArg (fun P : Sylow 2 L => (P : Subgroup L)) heq).symm
   have hcnorm : c ∈ Subgroup.normalizer ((Sd : Subgroup L) : Set L) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmap
-  obtain ⟨Sc, hcSc⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hc2).exists_le_sylow
+  obtain ⟨Sc, hcSc⟩ := (isPGroup_two_zpowers_of_mul_self hc2).exists_le_sylow
   have hSc_ne : Sc ≠ Sd := fun hsc => hcS (hsc ▸ hcSc (Subgroup.mem_zpowers c))
   have hmem : c ∈ Subgroup.normalizer ((Sd : Subgroup L) : Set L) ⊓ (Sc : Subgroup L) :=
     ⟨hcnorm, hcSc (Subgroup.mem_zpowers c)⟩
@@ -248,7 +249,7 @@ theorem rootGen_eq_of_mem
   let N := Qof D d y
   have hpx : PSL2Pair D d y := hall d hd y hy hdy
   have hXcY : rootGen D d c ≤ rootGen D d y := rootGen_le_of_mem hcY
-  obtain ⟨Y₁, S₁, hC₁⟩ := exists_goodCompl h hd hy hdy hpx
+  obtain ⟨Y₁, S₁, hC₁⟩ := exists_goodCompl_aux h hd hy hdy hpx
   obtain ⟨z, hzN, hzd, hcz⟩ := exists_conj_mem_of_compl h hd hy hdy hpx hC₁.le hC₁.inf
     hC₁.sup ⟨y, hC₁.x_mem, hy⟩ hc hcY hdc
   have hY₂X : conjSubgroup z Y₁ ≤ rootGen D d c :=
@@ -310,7 +311,7 @@ private theorem commute_of_commute_of_mem_rootGroup
     change Commute (QuotientGroup.mk' (CFSG.pCore 2 ↥Y) ⟨y, hyY⟩)
       (QuotientGroup.mk' (CFSG.pCore 2 ↥Y) ⟨z, hzY⟩)
     exact h1.map _
-  obtain ⟨Sd, hdzSd⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hdz2).exists_le_sylow
+  obtain ⟨Sd, hdzSd⟩ := (isPGroup_two_zpowers_of_mul_self hdz2).exists_le_sylow
   have hzzSd : zz ∈ (Sd : Subgroup L) :=
     psl2_mem_sylow_of_commute e hn hdz1 (hdzSd (Subgroup.mem_zpowers dz)) hcomm_zd
   have hyzSd : yz ∈ (Sd : Subgroup L) :=
@@ -392,10 +393,10 @@ private theorem not_commute_conj_of_mem_rootGroup
     change Commute (QuotientGroup.mk' (CFSG.pCore 2 ↥Y) ⟨z, hzY⟩)
       (QuotientGroup.mk' (CFSG.pCore 2 ↥Y) ⟨d, hdY⟩)
     exact h1.map _
-  obtain ⟨Sd, hdzSd⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hdz2).exists_le_sylow
+  obtain ⟨Sd, hdzSd⟩ := (isPGroup_two_zpowers_of_mul_self hdz2).exists_le_sylow
   have hzzSd : zz ∈ (Sd : Subgroup L) :=
     psl2_mem_sylow_of_commute e hn hdz1 (hdzSd (Subgroup.mem_zpowers dz)) hcomm_zd
-  obtain ⟨S, hyzS⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hyz2).exists_le_sylow
+  obtain ⟨S, hyzS⟩ := (isPGroup_two_zpowers_of_mul_self hyz2).exists_le_sylow
   have hyzS' : yz ∈ (S : Subgroup L) := hyzS (Subgroup.mem_zpowers yz)
   have hS_ne : S ≠ Sd := by
     intro heq

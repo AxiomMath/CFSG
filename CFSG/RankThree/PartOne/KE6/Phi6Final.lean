@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Core
 public import CFSG.RankThree.PartOne.KE.NativeCyclicEndpoint
 public import CFSG.RankThree.PartOne.KE.NativeCyclicLocalCore
 public import CFSG.RankThree.PartOne.KE.OrdinaryEOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.RankThree.Chevalley CFSG.RankThree.Lattice
 open CFSG.RankThree.PartOne.KE (twistedTorus mem_twistedTorus adjEmb adjEmb_injective adjEmb_mem
   OddEndpoint cycloVal planeLocalCoreOdd_of_odd_kernels_abstract oddEndpoint_E6_of_native
-  ordinary_E_outer_derived_subgroup_odd localCoreTrivialOn_noninner_E conj_injective_of_center_eq_bot)
+  ordinary_E_outer_derived_subgroup_odd localCoreTrivialOn_noninner_E)
 open scoped Matrix MatrixGroups Pointwise commutatorElement
 
 theorem card_core_conj_eq' {C : Type*} [Group C] [Finite C] {p : ℕ} (hp : p.Prime)
@@ -65,11 +67,11 @@ theorem phi6_actor (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime
   have hpq' : (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ 2 - ((ℓ ^ f : ℕ) : ℤ) + 1 := by
     rw [hK] at hpq
     exact hpq
-  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq'
+  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq'
   have hC : Subgroup.center (adjointGroup Tag.E6 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   obtain ⟨g0, hg0C, hg0, hperf, hconj⟩ := e6_six_frame K hf hK hp hp3 hpq L
   set A₀ : Subgroup (adjointGroup Tag.E6 K) :=
     A.comap (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) with hA₀

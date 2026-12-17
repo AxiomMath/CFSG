@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.CertQ8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -73,18 +74,6 @@ end Wit
 section Omega
 
 variable {G : Type} [Group G] [Finite G] [DecidableEq G]
-
-theorem classicalInvolutionOddCore_eq_bot_of_isPGroup {P : Type*} [Group P] [Finite P]
-    (hP : IsPGroup 2 P) : classicalInvolutionOddCore P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (classicalInvolutionOddCore P)) :=
-    CFSG.ComponentClassification.OddCore.odd_card P
-  obtain ⟨k, hk⟩ := (hP.to_subgroup (classicalInvolutionOddCore P)).exists_card_eq
-  apply Subgroup.eq_bot_of_card_eq
-  rw [hk] at hodd ⊢
-  rcases k with _ | k
-  · rfl
-  · exact absurd hodd (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, by omega⟩))
 
 theorem oddCoreOf_eq_bot_of_twoGroup {T : Subgroup G} (hT : IsPGroup 2 T) : oddCoreOf T = ⊥ := by
   rw [oddCoreOf, classicalInvolutionOddCore_eq_bot_of_isPGroup hT, Subgroup.map_bot]
@@ -214,7 +203,7 @@ theorem mem_conjClass_of_model (H S : Subgroup (Equiv.Perm (Fin n))) (hSH : S �
   obtain ⟨i, hi, j, hj, hij, -⟩ := exists_q8Pair e₂
   have hT₂ : T₂ = Subgroup.closure ({i, j} : Set ↥H) :=
     (Subgroup.eq_of_le_of_card_ge (closure_pair_le hi hj)
-      (by rw [card_closure_pair hij, card_eq_eight ⟨e₂⟩])).symm
+      (by rw [card_closure_pair hij, lc_card_eq_eight ⟨e₂⟩])).symm
   have hiS : (i : Equiv.Perm (Fin n)) ∈ S := Subgroup.mem_subgroupOf.mp (hT₂S i hi)
   have hjS : (j : Equiv.Perm (Fin n)) ∈ S := Subgroup.mem_subgroupOf.mp (hT₂S j hj)
   have hi4 : orderOf (i : Equiv.Perm (Fin n)) = 4 := by
@@ -294,7 +283,7 @@ theorem hypOmegaGen_map (θ : X ≃* M) {T : Subgroup X} (hT : Nonempty (↥T �
   have hinv : ConjInvariant ((fun K : Subgroup X => K.map θ.toMonoidHom) ''
       CoreAssembly.conjClass T) := by
     rw [image_conjClass]
-    exact TL4.conjInvariant_conjClass _
+    exact Asc77.conjInvariant_conjClass _
   have h := TL4.Vtx.hypOmegaGen_map_of_inj θ.toMonoidHom θ.injective hΩ h2 hinv
   rwa [image_conjClass] at h
 

@@ -24,21 +24,15 @@ private theorem phi_inv_fix (AM : Smith81.Smith23E1.ActionModel M Q Z) {m : ↥(
       rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
 
-omit [Finite G] in
-private theorem phi_mul_inv_apply (AM : Smith81.Smith23E1.ActionModel M Q Z) (m : ↥(H0 M Z))
-    (x : AM.M₀.E) : AM.φ m (AM.φ m⁻¹ x) = x := by
-  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
-  rfl
-
 private theorem comm_inv (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
     {m : ↥(H0 M Z)}
     (hm : ∀ e, AM.φ m (AM.φ ⟨t, D.t_mem_H0⟩ e) = AM.φ ⟨t, D.t_mem_H0⟩ (AM.φ m e)) :
     ∀ e, AM.φ m⁻¹ (AM.φ ⟨t, D.t_mem_H0⟩ e) = AM.φ ⟨t, D.t_mem_H0⟩ (AM.φ m⁻¹ e) := by
   intro e
   have h := hm (AM.φ m⁻¹ e)
-  rw [phi_mul_inv_apply AM m] at h
+  rw [phi_phi_inv AM m] at h
   apply (AM.φ m).injective
-  rw [phi_mul_inv_apply AM m, h]
+  rw [phi_phi_inv AM m, h]
 
 private theorem fix_Vsp_of_comm_Vt (AM : Smith81.Smith23E1.ActionModel M Q Z) {d : G}
     (hd : d ∈ H0 M Z) (hdV : ∀ v ∈ Vt M (LB M Q B) B Z t, ⁅d, v⁆ ∈ Z) :
@@ -82,7 +76,7 @@ theorem Sec108Data.comm_mem_CN_of_fix (D : Sec108Data hc t Y) {d : G} (hd : d �
       rw [commutatorElement_def]
     rw [hsub]
     simp only [map_mul, mul_apply_eq_comp]
-    rw [hde, hfixd _ hrinv, phi_mul_inv_apply]
+    rw [hde, hfixd _ hrinv, phi_phi_inv]
   exact hc.comm_Vt_of_fix AM hcommH hfix v hv
 
 private theorem phiMat_sqrtDiag_fix (D : Sec108Data hc t Y)
@@ -146,7 +140,7 @@ theorem Sec108Data.phiMat_diag_of_fix (D : Sec108Data hc t Y)
   have ht : ∀ e, AM.φ ⟨d, hd⟩ (AM.φ ⟨t, D.t_mem_H0⟩ e) =
       AM.φ ⟨t, D.t_mem_H0⟩ (AM.φ ⟨d, hd⟩ e) := Sec108Data.phi_comm_of_comm_mem AM hdt
   have hzero : CFSG.LinearAlgebra.sqrtDiag (D.phiMat AM ⟨d, hd⟩) = 0 := by
-    apply CFSG.LinearAlgebra.eq_zero_of_forall_specialLinear_mulVec_eq
+    apply fixed_eq_zero
     intro A
     exact phiMat_sqrtDiag_fix D AM hd hdY hdV hV ht A
   exact (CFSG.LinearAlgebra.sqrtDiag_eq_zero_iff _).mp hzero i

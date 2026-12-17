@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151XC
 public import CFSG.Quasithin.EmptyFaithful.T1515eA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -29,14 +31,14 @@ theorem input15124SevenBlock_of (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38Fo
   have hsub : IsSubnormal (g1_1516 Z₁) H :=
     A3.subnormal_of_normal hCH
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mpr
-        (normalizer_le_normalizer_centralizer Z₁))
+        (normalizer_le_centralizer_normalizer Z₁))
   have hLcH : L ∈ cComp H := cComp_mem_of_subnormal hsub hc.hL.comp
   have hZ1ab : IsElemAbelian 2 Z₁ :=
-    isElemAbelian_mono151 (hS.z1_le.trans inf_le_left) (hS.V_isElemAbelian hc.ctx.qtfe hc.ctx.mf)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (hS.z1_le.trans inf_le_left) (hS.V_isElemAbelian hc.ctx.qtfe hc.ctx.mf)
   have hpc : pCoreOf 2 H ≠ ⊥ := by
     intro h0
     have := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      (Subgroup.le_normalizer : Z₁ ≤ H) le_rfl (isPGroup_of_isElemAbelian hZ1ab)
+      (Subgroup.le_normalizer : Z₁ ≤ H) le_rfl (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hZ1ab)
     rw [h0] at this
     exact hS.z1_ne (le_bot_iff.mp this)
   have hH : SQTKGroup ↥H :=

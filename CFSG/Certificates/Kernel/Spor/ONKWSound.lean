@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Spor.ONKW
 public import CFSG.Certificates.Kernel.Spor.ONVecLib
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -124,44 +127,35 @@ theorem rep_eq (M : Nat) : ∀ n : Nat, rep M n = encF n (fun _ => M)
   | 0 => rfl
   | n + 1 => by
     change Nat.add M (Nat.shiftLeft (rep M n) 512) = _
-    rw [rep_eq M n, PackFld.shl_eq, encF]
+    rw [rep_eq M n, PF.shl_eq, encF]
     simp only [Nat.add_eq]
     rw [Nat.mul_comm, Nat.add_comm]
 
 @[expose] def Bd (n : Nat) (f : Nat → Nat) : Prop := ∀ i < n, f i < 2 ^ 512
 
-theorem hop_and (a b k : Nat) : (Nat.land a b).testBit k = (a.testBit k && b.testBit k) :=
-  Nat.testBit_and a b k
-
-theorem hop_or (a b k : Nat) : (Nat.lor a b).testBit k = (a.testBit k || b.testBit k) :=
-  Nat.testBit_or a b k
-
-theorem hop_xor (a b k : Nat) : (Nat.xor a b).testBit k = (a.testBit k ^^ b.testBit k) :=
-  Nat.testBit_xor a b k
-
 theorem enc_and {n : Nat} {f h : Nat → Nat} (hf : Bd n f) (hh : Bd n h) :
     Nat.land (encF n f) (encF n h) = encF n (fun i => Nat.land (f i) (h i)) :=
-  enc_op (g := fun x y => x && y) rfl hop_and n f h hf hh
+  enc_op (g := fun x y => x && y) rfl tb_land n f h hf hh
 
 theorem enc_or {n : Nat} {f h : Nat → Nat} (hf : Bd n f) (hh : Bd n h) :
     Nat.lor (encF n f) (encF n h) = encF n (fun i => Nat.lor (f i) (h i)) :=
-  enc_op (g := fun x y => x || y) rfl hop_or n f h hf hh
+  enc_op (g := fun x y => x || y) rfl tb_lor n f h hf hh
 
 theorem enc_xor {n : Nat} {f h : Nat → Nat} (hf : Bd n f) (hh : Bd n h) :
     Nat.xor (encF n f) (encF n h) = encF n (fun i => Nat.xor (f i) (h i)) :=
-  enc_op (g := fun x y => x ^^ y) rfl hop_xor n f h hf hh
+  enc_op (g := fun x y => x ^^ y) rfl testBit_nxor n f h hf hh
 
 theorem Bd.and {n : Nat} {f h : Nat → Nat} (hf : Bd n f) (hh : Bd n h) :
     Bd n (fun i => Nat.land (f i) (h i)) := fun i hi =>
-  op_lt (g := fun x y => x && y) rfl hop_and (hf i hi) (hh i hi)
+  op_lt (g := fun x y => x && y) rfl tb_land (hf i hi) (hh i hi)
 
 theorem Bd.or {n : Nat} {f h : Nat → Nat} (hf : Bd n f) (hh : Bd n h) :
     Bd n (fun i => Nat.lor (f i) (h i)) := fun i hi =>
-  op_lt (g := fun x y => x || y) rfl hop_or (hf i hi) (hh i hi)
+  op_lt (g := fun x y => x || y) rfl tb_lor (hf i hi) (hh i hi)
 
 theorem Bd.xor {n : Nat} {f h : Nat → Nat} (hf : Bd n f) (hh : Bd n h) :
     Bd n (fun i => Nat.xor (f i) (h i)) := fun i hi =>
-  op_lt (g := fun x y => x ^^ y) rfl hop_xor (hf i hi) (hh i hi)
+  op_lt (g := fun x y => x ^^ y) rfl testBit_nxor (hf i hi) (hh i hi)
 
 theorem enc_addP {n : Nat} {a b c d : Nat → Nat} (ha : Bd n a) (hb : Bd n b) (hc : Bd n c)
     (hd : Bd n d) : addP (encF n a) (encF n b) (encF n c) (encF n d) =
@@ -188,47 +182,6 @@ theorem enc_addM {n : Nat} {a b c d : Nat → Nat} (ha : Bd n a) (hb : Bd n b) (
 theorem Bd.addM {n : Nat} {a b c d : Nat → Nat} (ha : Bd n a) (hb : Bd n b) (hc : Bd n c)
     (hd : Bd n d) : Bd n (fun i => addM (a i) (b i) (c i) (d i)) :=
   ((hb.xor (hb.and (hc.or hd))).or (hd.xor (hd.and (ha.or hb)))).or (ha.and hc)
-
-private theorem nIfE (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem land_one_beq (y : Nat) : Nat.beq (Nat.land y 1) 1 = y.testBit 0 := by
-  change Nat.beq (y &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one y with h | h <;> rw [h] <;> rfl
-
-theorem mvL_cons (c : Nat) (L : List Nat) (xp xm ap am : Nat) : mvL (c :: L) xp xm ap am =
-    if xp.testBit 0 = true then
-      mvL L (xp >>> 1) (xm >>> 1) (addP ap am (vP c) (vM c)) (addM ap am (vP c) (vM c))
-    else if xm.testBit 0 = true then
-      mvL L (xp >>> 1) (xm >>> 1) (addP ap am (vM c) (vP c)) (addM ap am (vM c) (vP c))
-    else mvL L (xp >>> 1) (xm >>> 1) ap am := by
-  have e : mvL (c :: L) xp xm ap am = strictN (vP c) fun cp => strictN (vM c) fun cm =>
-      nIf(Nat.beq (Nat.land xp (nat_lit 1)) (nat_lit 1),
-        strictN (addP ap am cp cm) fun ap' => strictN (addM ap am cp cm) fun am' =>
-          mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap' am',
-        nIf(Nat.beq (Nat.land xm (nat_lit 1)) (nat_lit 1),
-          strictN (addP ap am cm cp) fun ap' => strictN (addM ap am cm cp) fun am' =>
-            mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap' am',
-          mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap am)) := rfl
-  rw [e]
-  simp only [PackFld.strictN_eqP, nIfE, land_one_beq]
-  rfl
-
-theorem addP_zero (ap am : Nat) : addP ap am 0 0 = ap := by
-  unfold addP
-  apply Nat.eq_of_testBit_eq
-  intro k
-  change ((ap ^^^ (ap &&& (0 ||| 0))) ||| (0 ^^^ (0 &&& (ap ||| am))) ||| (am &&& 0)).testBit k = _
-  simp
-
-theorem addM_zero (ap am : Nat) : addM ap am 0 0 = am := by
-  unfold addM
-  apply Nat.eq_of_testBit_eq
-  intro k
-  change ((am ^^^ (am &&& (0 ||| 0))) ||| (0 ^^^ (0 &&& (ap ||| am))) ||| (ap &&& 0)).testBit k = _
-  simp
 
 theorem step_field {L : List Nat} {xp xm j c ap am : Nat} (hd : xp &&& xm = 0) :
     (if (xp >>> j).testBit 0 = true then
@@ -265,7 +218,7 @@ theorem step_field {L : List Nat} {xp xm j c ap am : Nat} (hd : xp &&& xm = 0) :
       simp only [Nat.zero_or]
     · simp only [h1, h2, Bool.false_eq_true, ite_false, Nat.zero_mul]
       change _ = mvL L _ _ (addP ap am (0 ||| 0) (0 ||| 0)) (addM ap am (0 ||| 0) (0 ||| 0))
-      simp only [Nat.zero_or, addP_zero, addM_zero]
+      simp only [Nat.zero_or, ONLane.addP_zero, ONLane.addM_zero]
 
 theorem lt512_of_lt256 {x : Nat} (h : x < 2 ^ 256) : x < 2 ^ 512 :=
   Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by omega) (by omega))
@@ -278,11 +231,6 @@ theorem sel_le (y j : Nat) : Nat.land (y >>> j) 1 ≤ 1 := by
 
 theorem sel_mul_lt (y j : Nat) {c : Nat} (hc : c < 2 ^ 512) : Nat.land (y >>> j) 1 * c < 2 ^ 512 :=
   Nat.lt_of_le_of_lt (Nat.le_trans (Nat.mul_le_mul_right c (sel_le y j)) (by omega)) hc
-
-theorem vP_lt (c : Nat) : vP c < 2 ^ 256 := by
-  change c &&& mask 256 < 2 ^ 256
-  rw [PackFld.mask_eq]
-  exact Nat.and_lt_two_pow _ (by omega)
 
 theorem vM_lt {c : Nat} (h : c < 2 ^ 512) : vM c < 2 ^ 256 := by
   change c >>> 256 < 2 ^ 256
@@ -318,7 +266,7 @@ theorem wmvL_spec {n : Nat} {xp xm gp gm : Nat → Nat} (hxp : Bd n xp) (hxm : B
     obtain ⟨hj, h⟩ := (bAnd_iff _ _).1 h
     have hc : c < 2 ^ 512 := by
       have := Nat.blt_eq.mp hc
-      rwa [PackFld.shl_eq, Nat.one_mul] at this
+      rwa [PF.shl_eq, Nat.one_mul] at this
     have hj : j < 512 := Nat.blt_eq.mp hj
     simp only [PackFld.strictB_eqP] at h
     have h1 : (1 : Nat) < 2 ^ (512 - j) := Nat.one_lt_two_pow (by omega)
@@ -327,7 +275,7 @@ theorem wmvL_spec {n : Nat} {xp xm gp gm : Nat → Nat} (hxp : Bd n xp) (hxm : B
     have esm : selW (encF n xm) (encF n (fun _ => 1)) j = encF n (fun i => Nat.land (xm i >>> j) 1) :=
       enc_sel h1 n xm hxm
     rw [esp, esm] at h
-    have hcp : vP c < 2 ^ 512 := lt512_of_lt256 (vP_lt c)
+    have hcp : vP c < 2 ^ 512 := lt512_of_lt256 (ONLane.vP_lt c)
     have hcm : vM c < 2 ^ 512 := lt512_of_lt256 (vM_lt hc)
     have b1 : Bd n (fun i => Nat.land (xp i >>> j) 1 * vP c) := fun i _ => sel_mul_lt _ _ hcp
     have b2 : Bd n (fun i => Nat.land (xm i >>> j) 1 * vM c) := fun i _ => sel_mul_lt _ _ hcm
@@ -344,11 +292,11 @@ theorem wmvL_spec {n : Nat} {xp xm gp gm : Nat → Nat} (hxp : Bd n xp) (hxm : B
     rw [etp, etm, enc_addP hap ham (b1.or b2) (b3.or b4), enc_addM hap ham (b1.or b2) (b3.or b4)] at h
     have ih := wmvL_spec hxp hxm hgp hgm hd L (Nat.succ j) _ _ (hap.addP ham (b1.or b2) (b3.or b4))
       (hap.addM ham (b1.or b2) (b3.or b4)) h i hi
-    rw [mvL_cons, step_field (hd i hi)]
+    rw [ON.mvL_cons, step_field (hd i hi)]
     exact ih
 
 theorem lo_eq : mask 256 < 2 ^ (512 - 0) ∧ mask 256 < 2 ^ (512 - 256) := by
-  rw [PackFld.mask_eq]
+  rw [Raw.Orb.mask_eq']
   constructor <;> omega
 
 theorem field_lo (x : Nat) : (x >>> 0) &&& mask 256 = vP x := by
@@ -357,7 +305,7 @@ theorem field_lo (x : Nat) : (x >>> 0) &&& mask 256 = vP x := by
 
 theorem field_hi {x : Nat} (h : x < 2 ^ 512) : (x >>> 256) &&& mask 256 = vM x := by
   have e : vM x = x >>> 256 := rfl
-  rw [e, PackFld.mask_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt (a := x >>> 256) (vM_lt h)]
+  rw [e, Raw.Orb.mask_eq', Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt (a := x >>> 256) (vM_lt h)]
 
 theorem finW_spec {LA LB : List Nat} {cnt : Nat} {fK fA fB : Nat → Nat} (hK : Bd cnt fK)
     (hA : Bd cnt fA) (hB : Bd cnt fB) (hc : ∀ i < cnt, canon (fK i) = true)
@@ -384,7 +332,7 @@ theorem finW_spec {LA LB : List Nat} {cnt : Nat} {fK fA fB : Nat → Nat} (hK : 
     exact enc_congr cnt _ _ fun i hi => field_hi (hf i hi)
   rw [hP hK, hM hK, hP hA, hM hA, hP hB, hM hB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (vP_lt _)
+  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (ONLane.vP_lt _)
   have bM : ∀ {f : Nat → Nat}, Bd cnt f → Bd cnt (fun i => vM (f i)) :=
     fun hf i hi => lt512_of_lt256 (vM_lt (hf i hi))
   have hd : ∀ i < cnt, vP (fK i) &&& vM (fK i) = 0 := fun i hi => (canon_bits (hc i hi)).1
@@ -394,7 +342,7 @@ theorem finW_spec {LA LB : List Nat} {cnt : Nat} {fK fA fB : Nat → Nat} (hK : 
   intro i hi
   have e : ∀ L, mv L (fK i) = mvL L (vP (fK i) >>> 0) (vM (fK i) >>> 0) 0 0 := by
     intro L
-    simp only [mv, PackFld.strictN_eqP, Nat.shiftRight_zero]
+    simp only [mv, QMdlK.strictN_q, Nat.shiftRight_zero]
   rw [e, e, sA i hi, sB i hi, vmk_vP_vM, vmk_vP_vM]
   exact ⟨rfl, rfl⟩
 
@@ -430,7 +378,7 @@ theorem ptsW_spec {K A B : Nat → Nat} {n lo : Nat} {fin : Nat → Nat → Nat 
     · have e : ∀ (f : Nat → Nat) (x : Nat), encF k f + 2 ^ (512 * k) * Nat.add (f k) (Nat.shiftLeft x 512) =
           encF (k + 1) f + 2 ^ (512 * (k + 1)) * x := by
         intro f x
-        rw [enc_top, PackFld.shl_eq, Nat.add_eq, show 512 * (k + 1) = 512 * k + 512 by omega,
+        rw [enc_top, PF.shl_eq, Nat.add_eq, show 512 * (k + 1) = 512 * k + 512 by omega,
           Nat.pow_add]
         simp only [Nat.mul_add, Nat.mul_assoc, Nat.mul_comm x]
         omega
@@ -445,9 +393,9 @@ theorem key_lt (K : Nat → Nat) (i : Nat) : key K i < 2 ^ 512 := by
   have e : key K i = rget K 4 15 512 (mask 512) i := rfl
   rw [e]
   unfold rget
-  rw [PackFld.strictN_eqP]
+  rw [QMdlK.strictN_q]
   change _ &&& mask 512 < _
-  rw [PackFld.mask_eq]
+  rw [Raw.Orb.mask_eq']
   exact Nat.and_lt_two_pow _ (by omega)
 
 theorem mvRangeW_imp {K : Nat → Nat} {LA LB : List Nat} {A B : Nat → Nat} {n lo cnt : Nat}

@@ -4,6 +4,9 @@ public import CFSG.Certificates.ExtraspecialNormalForm
 
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -38,7 +41,7 @@ theorem hasVec_list_prod (h : Rel z q c) :
 
 theorem hasVec_pow_val (_h : Rel z q c) {x : G} {w : Fin n → ZMod 2} (hx : HasVec z q x w)
     (b : ZMod 2) : HasVec z q (x ^ b.val) (b • w) := by
-  rcases zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · simpa using hasVec_one
   · simpa [val_one_two] using hx
 
@@ -76,18 +79,7 @@ theorem conj_nf_hasVec (h : Rel z q c) {g : G} (hz : g * z * g⁻¹ = z)
       _ = z ^ s.val * (g * mon q v * g⁻¹) := by rw [hzp]
   rw [e, ht]
   simp only [nf]
-  rw [← mul_assoc, ← pow_val_add h.z_sq]
-
-theorem bil_sub_left (c : Fin n → Fin n → ZMod 2) (v w u : Fin n → ZMod 2) :
-    bil c (v - w) u = bil c v u - bil c w u := by
-  simp only [bil, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-
-theorem zpow_val_inj (hz : z ≠ 1) {a b : ZMod 2} (h : z ^ a.val = z ^ b.val) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · rfl
-  · exact absurd (by simpa [val_one_two] using h.symm) hz
-  · exact absurd (by simpa [val_one_two] using h) hz
-  · rfl
+  rw [← mul_assoc, ← zpow_val_add h.z_sq]
 
 theorem injective_nf_of_nondeg (h : Rel z q c) (hz : z ≠ 1) (hnd : Nondegenerate c) :
     Function.Injective (Function.uncurry (nf z q)) := by
@@ -105,7 +97,7 @@ theorem injective_nf_of_nondeg (h : Rel z q c) (hz : z ≠ 1) (hnd : Nondegenera
   have hvw : v = w := by
     by_contra hne
     obtain ⟨u, hu⟩ := hnd (v - w) (sub_ne_zero.2 hne)
-    rw [bil_sub_left, hbil u, sub_self] at hu
+    rw [ComponentClassification.RankTwoAltFive.IIbM12.bil_sub_left, hbil u, sub_self] at hu
     exact hu rfl
   subst hvw
   have hs : z ^ s.val = z ^ s'.val := mul_right_cancel hst

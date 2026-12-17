@@ -69,7 +69,7 @@ theorem fix_center_root (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
   have : IsSimpleGroup (ProjectiveSpecialUnitaryMatrixGroup J) :=
     huppert_II_10_13 J (2 ^ f) (by omega) hKcard hfixed
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hconjU : ∀ (k : Kˣ) (z : hermitianUnipotentCoord J),
       hermitianTorusPSU J hJ k * U z * (hermitianTorusPSU J hJ k)⁻¹ =
         U (hermitianTorusAction J k z) := unitaryCoverTorus_conj_root J hJ
@@ -197,7 +197,7 @@ theorem fix_center_of_mulEquiv_psu3 {X : Type*} [Group X] [Finite X] {f : ℕ} (
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (ProjectiveSpecialUnitaryMatrixGroup J) S TM
   have hmemS : ∀ y, g * y * g⁻¹ ∈ (TM : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)) ↔
       y ∈ (S : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)) := fun y => by
-    rw [← hg, Omega.mem_conj_smul_iff, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
+    rw [← hg, CGT.T75B.mem_smul_sylow, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
   set β : MulAut (ProjectiveSpecialUnitaryMatrixGroup J) :=
     (MulAut.conj g)⁻¹ * MulAut.congr e₃ α * MulAut.conj g with hβdef
   have hβ : ∀ y, β y = g⁻¹ * e₃ (α (e₃.symm (g * y * g⁻¹))) * g := fun y => by

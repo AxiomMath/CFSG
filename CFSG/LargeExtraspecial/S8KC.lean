@@ -3,12 +3,12 @@ module
 public import CFSG.LargeExtraspecial.S6SevenC
 public import CFSG.LargeExtraspecial.S8Lin
 public import CFSG.LargeExtraspecial.S8ThreeF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -85,7 +85,7 @@ theorem comm_apply_sub_eq (H : Hyp4 S g) {l τ : S.O} (hl : l ∈ S.Lbar g)
       (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p + c • a - (p + d • a) := by
     rw [map_sub, hc', hd']
   rw [e1, e2]
-  have hneg : -(d • a) = d • a := by rw [neg_eq_iff_add_eq_zero, add_self_zmod2]
+  have hneg : -(d • a) = d • a := by rw [neg_eq_iff_add_eq_zero, f2_add_self]
   rw [show (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p + c • a - (p + d • a) -
       ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p) = c • a + -(d • a) by abel, hneg]
   abel
@@ -160,7 +160,7 @@ theorem clSub_inf_fixSub_commSub_Lbar (H : Hyp4 S g) (ht : t ∈ S.Lbar g) {τ :
   have hτa := hτV _ (cl_a_mem_Vt ht)
   have hτP : ∀ p ∈ S.clSub (S.QG ⊓ S.Qa g),
       (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ S.clSub (S.QG ⊓ S.Qa g) := fun p hp =>
-    apply_mem_clSub_of_apply_cl_eq haQ H.conj_ne hτM hτa hp
+    S6.apply_mem_clSub_of_fix haQ H.conj_ne hτM hτa hp
   ext p
   rw [Submodule.mem_inf, Submodule.mem_inf]
   refine and_congr_right fun hp => ?_
@@ -186,7 +186,7 @@ theorem clSub_inf_fixSub_commSub_Abar (D : Std H C ht ht1 hVQ) {τ : S.O} (hτM 
   have hτa := hτV _ (cl_a_mem_Vt ht)
   have hτP : ∀ p ∈ S.clSub (S.QG ⊓ S.Qa g),
       (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ S.clSub (S.QG ⊓ S.Qa g) := fun p hp =>
-    apply_mem_clSub_of_apply_cl_eq haQ H.conj_ne hτM hτa hp
+    S6.apply_mem_clSub_of_fix haQ H.conj_ne hτM hτa hp
   have hA := clSub_inf_fixSub_Abar H C ht ht1 hVQ D.hA
   ext p
   rw [Submodule.mem_inf, Submodule.mem_inf]
@@ -237,7 +237,7 @@ theorem card_commSub_Lbar_le_of_inf_eq_bot (H : Hyp4 S g) (C : Cons311 S g)
   have hτa := hτV _ (cl_a_mem_Vt ht)
   have hτP : ∀ p ∈ S.clSub (S.QG ⊓ S.Qa g),
       (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ S.clSub (S.QG ⊓ S.Qa g) := fun p hp =>
-    apply_mem_clSub_of_apply_cl_eq haQ H.conj_ne hτM hτa hp
+    S6.apply_mem_clSub_of_fix haQ H.conj_ne hτM hτa hp
   have hτN := mem_normalizer_Lbar_of_fix H ht hτM hτV
   have h1 := card_mul_two_pow_finrank_fix H C (commSub_le_Lbar (le_refl (S.Lbar g)) hτN)
   rw [clSub_inf_fixSub_commSub_Lbar H ht hτM hτV hττ hVτ] at h1

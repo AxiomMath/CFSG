@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXTri
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3A75D4Cover
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3B57N
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public noncomputable section
 
@@ -35,13 +39,6 @@ theorem not_five_distinct_of_card {α : Type*} [Finite α] (hα : Nat.card α = 
   omega
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem mulEquiv_mem_center {G : Type*} [Group G] (σ : G ≃* G) {w : G} (hw : w ∈ center G) :
-    σ w ∈ center G := by
-  rw [mem_center_iff] at hw ⊢
-  intro g
-  obtain ⟨g, rfl⟩ := σ.surjective g
-  rw [← map_mul, ← map_mul, hw g]
 
 theorem exists_mulEquiv_apply_eq_negOne8 (h2 : (2 : K) ≠ 0) {z : Sp8 K}
     (hz : z ∈ center (Sp8 K)) (hz1 : z ≠ 1) : ∃ σ : Sp8 K ≃* Sp8 K, σ z = negOne8 K := by
@@ -118,7 +115,7 @@ theorem mem_inner_of_mem_pointFamilyAut (hK : Nat.card K = 3) {δ : MulAut (P8 K
   have hδI : δ ∈ matrixProjectiveImage (Q8 K) := hPA ▸ hδ
   have hδL : δ ∈ (linearConjugationHom (Q8 K)).range := by
     have hker : (⟨δ, hδI⟩ : matrixProjectiveImage (Q8 K)) ∈ ψ.ker :=
-      MonoidHom.mem_ker.mpr (ringEquiv_eq_one_of_card_eq_three hK _)
+      MonoidHom.mem_ker.mpr (ringEquiv_eq_one hK _)
     rw [hψker] at hker
     exact hker
   have hI : ((inner (P8 K)).subgroupOf (linearConjugationHom (Q8 K)).range).index = 2 ^ m := hm
@@ -143,7 +140,7 @@ theorem oddAutInnerFix_d4 (hK : Nat.card K = 3) {X : Type} [Group X] (hX : Group
   set δ₀ := descend8 K α' with hδ₀
   have hδ₀l : liftAut K hp2 δ₀ = α' := liftAut_descend8 K hp2 α'
   have hcen : ∀ g : Sp8 K, cv.θ g ∈ center X → g ∈ center (Sp8 K) := fun g hg =>
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.mem_center_of_commutator_mem_center
+    mem_center_of_forall_commutator_mem_center
       fun y => cv.ker_le (by
         rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
         exact (mem_center_iff.mp hg (cv.θ y)).symm)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec53Hbound
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,10 +20,10 @@ theorem Ctx.vone_eq_inf_QB_sup (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (_hs : Sec
   set V1 : Subgroup G := Vone Q B (conjSubgroup r B) V with hV1def
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hQV : Q ≤ Subgroup.normalizer (V : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hc' : ⁅x, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hx (hVQ hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
-    exact V.mul_mem (sec39_Z_le_Vt hc') hy
+    exact V.mul_mem (aux_Z_le_Vt hc') hy
   apply le_antisymm
   · intro x hx
     have hx1 : x ∈ (Q ⊓ QB B) ⊔ V := hx.1

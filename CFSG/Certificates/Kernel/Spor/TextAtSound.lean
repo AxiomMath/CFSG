@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.Spor.TextAt
 public import Certificates.Data.CFSGNative.MonsterB.Max2Tower
 public import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.ByteArray.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -12,9 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PackFld
 
 @[expose] noncomputable def hexNum (v : Nat) (ds : List Char) : Nat :=
   ds.foldl (fun v c => v * 16 + hexV c.toNat) v
-
-theorem strictB_eqT (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 @[expose] noncomputable def lineStep (wd n w P : Nat) (ch : Char) (ih : Nat → Nat → Nat → Nat → Bool)
     (e t v acc : Nat) : Bool :=
@@ -34,30 +35,6 @@ theorem lineRun_cons (wd n w P : Nat) (ch : Char) (ds : List Char) (e t v acc : 
     lineRun wd n w P (ch :: ds) e t v acc = lineStep wd n w P ch (lineRun wd n w P ds) e t v acc :=
   rfl
 
-theorem bool_rec_true {α : Sort _} (a b : α) : Bool.rec (motive := fun _ => α) a b true = b := rfl
-
-theorem bool_rec_false {α : Sort _} (a b : α) : Bool.rec (motive := fun _ => α) a b false = a := rfl
-
-theorem bool_rec_eq {α : Sort _} (a b : α) (c : Bool) :
-    Bool.rec (motive := fun _ => α) a b c = if c = true then b else a := by
-  cases c <;> rfl
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rwa [Nat.blt_eq]
-
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases hb : Nat.blt a b
-  · rfl
-  · exact absurd (lt_of_blt hb) h
-
-theorem beq_false' {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem lineStep_eq (wd n w P : Nat) (ch : Char) (ih : Nat → Nat → Nat → Nat → Bool)
     (e t v acc : Nat) : lineStep wd n w P ch ih e t v acc =
       if e < n then
@@ -72,7 +49,7 @@ theorem lineStep_eq (wd n w P : Nat) (ch : Char) (ih : Nat → Nat → Nat → N
     change 1 <<< w = 2 ^ w
     rw [Nat.shiftLeft_eq, Nat.one_mul]
   unfold lineStep
-  simp only [bool_rec_eq, strictB_eqT, Nat.blt_eq, Nat.beq_eq, Nat.add_eq, Nat.mul_eq,
+  simp only [bool_rec_eq, CFSG.KS.PackFld.strictB_eqP, Nat.blt_eq, Nat.beq_eq, Nat.add_eq, Nat.mul_eq,
     Nat.succ_eq_add_one, e2]
   rfl
 
@@ -204,7 +181,7 @@ theorem asciiK_of : ∀ {cs : List Char}, (∀ c ∈ cs, c.toNat < 128) → asci
   | [], _ => rfl
   | ch :: cs, h => by
     change Bool.rec (motive := fun _ => Bool) false (asciiK cs) (Nat.blt (Char.toNat ch) 128) = true
-    rw [blt_true (h ch List.mem_cons_self)]
+    rw [blt_t (h ch List.mem_cons_self)]
     exact asciiK_of fun c hc => h c (List.mem_cons_of_mem _ hc)
 
 theorem utf8_char {c : Char} (h : c.toNat < 128) :
@@ -223,10 +200,6 @@ theorem flatMap_ascii' : ∀ (l : List Char), (∀ c ∈ l, c.toNat < 128) →
       flatMap_ascii' l (fun c' hc => h c' (List.mem_cons_of_mem _ hc)), List.map_cons]
     rfl
 
-theorem byteArray_get!_eq (b : ByteArray) (j : Nat) : b.get! j = b.data[j]! := by
-  cases b
-  rfl
-
 theorem get!_toUTF8 {cs : List Char} {K j : Nat} (ha : ∀ c ∈ cs.take K, c.toNat < 128)
     (hj : j < K) (hl : j < cs.length) :
     (String.ofList cs).toUTF8.get! j = UInt8.ofNat (cs[j]'hl).toNat := by
@@ -236,7 +209,7 @@ theorem get!_toUTF8 {cs : List Char} {K j : Nat} (ha : ∀ c ∈ cs.take K, c.to
     rw [List.flatMap_append, flatMap_ascii' _ ha]
   have hjt : j < ((cs.take K).map (fun c => UInt8.ofNat c.toNat)).length := by simp; omega
   rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, List.utf8Encode, e,
-    byteArray_get!_eq, List.data_toByteArray, getElem!_pos _ j (by simp at hjt ⊢; omega),
+    get!_data, getElem!_pos _ j (by simp at hjt ⊢; omega),
     List.getElem_toArray, List.getElem_append_left hjt, List.getElem_map, List.getElem_take]
 
 theorem hexV_eq (c : Nat) : hexV c =
@@ -244,17 +217,17 @@ theorem hexV_eq (c : Nat) : hexV c =
     else 16 := by
   unfold hexV
   by_cases h1 : c < 48
-  · rw [blt_true h1, ite_eq_left h1]
+  · rw [blt_t h1, ite_eq_left h1]
   · rw [blt_false h1, ite_eq_right h1]
     by_cases h2 : c < 58
-    · rw [blt_true h2, ite_eq_left h2]
+    · rw [blt_t h2, ite_eq_left h2]
       rfl
     · rw [blt_false h2, ite_eq_right h2]
       by_cases h3 : c < 65
-      · rw [blt_true h3, ite_eq_left h3]
+      · rw [blt_t h3, ite_eq_left h3]
       · rw [blt_false h3, ite_eq_right h3]
         by_cases h4 : c < 71
-        · rw [blt_true h4, ite_eq_left h4]
+        · rw [blt_t h4, ite_eq_left h4]
           rfl
         · rw [blt_false h4, ite_eq_right h4]
 
@@ -346,3 +319,16 @@ theorem lineK_sound {cs : List Char} {wd n w L P : Nat} (ha : asciiK (cs.take ((
 end CFSG.KS.Text
 
 end
+
+namespace CertificateChecks.KernelSpor.F3149
+open CFSG.KS
+open CFSG.KS.Text
+set_option maxRecDepth 400000
+
+public theorem utf8_size {cs : List Char} (h : ∀ c ∈ cs, c.toNat < 128) :
+    (String.ofList cs).toUTF8.size = cs.length := by
+  rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, List.utf8Encode,
+    flatMap_ascii' cs h]
+  exact List.length_map _
+
+end CertificateChecks.KernelSpor.F3149

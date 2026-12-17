@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusInner
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -95,7 +97,7 @@ theorem olRow_of_E16_ext (S : Type) [Group S]
     rw [Sylow.card_eq_multiplicity, hWcard]
     have : (48 : ℕ).factorization 2 = 4 := by
       rw [show (48 : ℕ) = 2 ^ 4 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this]
     norm_num
@@ -213,22 +215,6 @@ theorem conjAut_eq_one_iff {L : Subgroup X} {x : X} (hx : x ∈ Subgroup.normali
     rw [coe_conjAut_apply, MulAut.one_apply, h l l.2]
     group
 
-theorem mem_center_of_conj_eq_one {S : Type} [Group S] {k : S} (h : MulAut.conj k = 1) :
-    k ∈ Subgroup.center S := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg (fun φ : MulAut S => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc g * k = k * g * k⁻¹ * k := by rw [h1]
-    _ = k * g := by group
-
-theorem conj_eq_one_of_mem_center {S : Type} [Group S] {k : S} (h : k ∈ Subgroup.center S) :
-    MulAut.conj k = 1 := by
-  apply MulEquiv.ext
-  intro g
-  rw [MulAut.conj_apply, MulAut.one_apply, (Subgroup.mem_center_iff.mp h g).symm]
-  group
-
 theorem exists_inner_of_innerThree {L : Subgroup X} (h : InnerThree ↥L) {x : X}
     (hx : x ∈ Subgroup.normalizer (L : Set X)) (hx3 : x ^ 3 = 1) :
     ∃ k : L, conjAut hx = MulAut.conj k := by
@@ -265,7 +251,7 @@ theorem OLCfg.inf_centralizer_L (hcfg : OLCfg P L Q) :
   have hPn : P ≤ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) :=
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨hcfg.normQ hx,
-      mem_normalizer_centralizer (hcfg.normL hx)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (hcfg.normL hx)⟩
   rcases eq_bot_or_eq_of_le_kleinFour hcfg.klein inf_le_left hPn hCP with h | h
   · exact h
   · exact absurd (h ▸ inf_le_right) hcfg.Qnc
@@ -329,7 +315,7 @@ theorem OLCfg.exists_pt_pair (hcfg : OLCfg P L Q) (h : InnerThree ↥L) :
   have hx₀ : p₀ ∈ innerSub L := hPI hp₀
   have hy₀ : q ∈ innerSub L := hQI hq
   refine ⟨innerElt ⟨p₀, hx₀⟩, innerElt ⟨q, hy₀⟩, ?_, ?_, ?_, ?_, ?_⟩
-  · apply mem_center_of_conj_eq_one
+  · apply ii4_mem_center_of_conj_eq_one
     rw [map_pow, ← conjAut_eq_conj_innerElt' hx₀, ← conjAut_pow]
     exact (conjAut_eq_one_iff _).mpr fun l _ => by rw [hcfg.e27.1.2 p₀ hp₀]; group
   · intro hc
@@ -337,7 +323,7 @@ theorem OLCfg.exists_pt_pair (hcfg : OLCfg P L Q) (h : InnerThree ↥L) :
     apply hcfg.cent p₀ hp₀
     rw [← conjAut_eq_one_iff (mem_innerSub.mp hx₀).1, conjAut_eq_conj_innerElt' hx₀]
     exact conj_eq_one_of_mem_center hc
-  · apply mem_center_of_conj_eq_one
+  · apply ii4_mem_center_of_conj_eq_one
     rw [map_pow, ← conjAut_eq_conj_innerElt' hy₀, ← conjAut_pow]
     exact (conjAut_eq_one_iff _).mpr fun l _ => by rw [hq2]; group
   · intro hc
@@ -348,7 +334,7 @@ theorem OLCfg.exists_pt_pair (hcfg : OLCfg P L Q) (h : InnerThree ↥L) :
       ⟨hq, Subgroup.mem_centralizer_iff.mpr fun l hl => (h1 l hl).symm⟩
     rw [hcfg.inf_centralizer_L] at hqC
     exact hqC
-  · apply mem_center_of_conj_eq_one
+  · apply ii4_mem_center_of_conj_eq_one
     have hcomm : p₀ * q = q * p₀ :=
       (Subgroup.mem_centralizer_singleton_iff.mp (hQp₀ hq)).symm
     have hc : conjAut (mem_innerSub.mp hx₀).1 * conjAut (mem_innerSub.mp hy₀).1 = conjAut (mem_innerSub.mp hy₀).1 * conjAut (mem_innerSub.mp hx₀).1 := by

@@ -28,10 +28,10 @@ theorem ggTwE6OfOutsideSplitKnown_of_at
   rintro R _ _ _ hR hs hna L' _ _ ψ hψ hker hL s t n hs3 ht3 hst ⟨φs, hφsI, hφs⟩
     ⟨φt, hφtI, hφt⟩ hn J₁ hJ₁ hmark hout
   have hfin : Finite R := Finite.of_surjective ψ hψ
-  have hJ := commutator_eq_self_of_isComponentOf hJ₁
+  have hJ := ggComponent_perfect hJ₁
   exact hR hs hna hfin φs φt n
-    ((induced_eq_one_iff hψ hker hL (TypeA.induced_pow ψ hφs 3)).2 hs3)
-    ((induced_eq_one_iff hψ hker hL (TypeA.induced_pow ψ hφt 3)).2 ht3)
+    ((induced_eq_one_iff hψ hker hL (induced_pow ψ hφs 3)).2 hs3)
+    ((induced_eq_one_iff hψ hker hL (induced_pow ψ hφt 3)).2 ht3)
     ((induced_commute_iff hψ hker hL hφs hφt).2 hst) hφsI hφtI hn (J₁.map ψ)
     ((isComponentOf_map_iff hψ hker hφs hJ).1 hJ₁) ((largeEvenMarking_map_iff hker hJ _).1 hmark)
     ((ggOutsideInndiag_map_iff hker hφt hJ).1 hout)

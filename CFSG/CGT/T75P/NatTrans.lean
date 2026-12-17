@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.PaperSteps
 public import CFSG.CGT.Timmesfeld75.SLTransvection
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups Matrix
 
 variable {G : Type} [Group G] {T : Subgroup G}
-
-theorem units_eq_one_of_card_two {F : Type} [Field F] [Finite F] (h : Nat.card F = 2)
-    (u : Fˣ) : u = 1 := by
-  have h1 : Nat.card Fˣ = 1 := by rw [Nat.card_units, h]
-  have := (Nat.card_eq_one_iff_unique.1 h1).1
-  exact Subsingleton.elim _ _
 
 theorem natural_trans {H : Subgroup G} {n : ℕ} (hHN : H ≤ Subgroup.normalizer (T : Set G))
     (hnat : NaturalSL T H n 1) :
@@ -40,7 +35,7 @@ theorem natural_trans {H : Subgroup G} {n : ℕ} (hHN : H ≤ Subgroup.normalize
   have hdet : (LinearMap.toMatrix' (σ : (Fin n → GaloisField 2 1) →ₗ[GaloisField 2 1]
       (Fin n → GaloisField 2 1))).det = 1 := by
     rw [LinearMap.det_toMatrix', ← LinearEquiv.coe_det,
-      units_eq_one_of_card_two hcardF (LinearEquiv.det σ)]
+      unit_eq_one_of_card_two hcardF (LinearEquiv.det σ)]
     rfl
   let g : SL(n, GaloisField 2 1) :=
     ⟨LinearMap.toMatrix' (σ : (Fin n → GaloisField 2 1) →ₗ[GaloisField 2 1]

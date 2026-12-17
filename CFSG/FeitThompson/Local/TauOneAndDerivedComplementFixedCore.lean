@@ -25,6 +25,14 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Local.CoprimeSolvableCommutatorDecomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Shared.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -40,11 +48,6 @@ universe u
 
 variable {G : Type*} [Group G]
 
-theorem map_subtype_centralizer_subgroupOf {J X : Subgroup G} (hXJ : X ≤ J) :
-    (centralizer ((X.subgroupOf J : Subgroup ↥J) : Set ↥J)).map J.subtype =
-      J ⊓ centralizer (X : Set G) := by
-  rw [centralizer_subgroupOf_of_le hXJ, Subgroup.subgroupOf_map_subtype, inf_comm]
-
 theorem sup_inf_centralizer_commutator_eq_of_le_normalizer [Finite G] {A K : Subgroup G}
     (hA : IsMulCommutative ↥A) (hKA : K ≤ normalizer (A : Set G))
     (hcop : (Nat.card ↥K).Coprime (Nat.card ↥A)) :
@@ -55,13 +58,13 @@ theorem sup_inf_centralizer_commutator_eq_of_le_normalizer [Finite G] {A K : Sub
     Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hKA)
   have hcop' : (Nat.card ↥(K.subgroupOf (A ⊔ K))).Coprime
       (Nat.card ↥(A.subgroupOf (A ⊔ K))) := by
-    rw [natCard_subgroupOf_of_le' hKL, natCard_subgroupOf_of_le' hAL]; exact hcop
+    rw [natCard_subgroupOf hKL, natCard_subgroupOf hAL]; exact hcop
   have key := sup_inf_centralizer_commutator_eq (A.subgroupOf (A ⊔ K)) (K.subgroupOf (A ⊔ K))
     (isMulCommutative_subgroupOf_of_isMulCommutative hA) hcop'
   have hmap := congrArg (Subgroup.map (A ⊔ K).subtype) key
   rw [Subgroup.map_sup, Subgroup.map_inf _ _ _ (A ⊔ K).subtype_injective,
     map_subtype_centralizer_subgroupOf hKL, Subgroup.map_subgroupOf_eq_of_le hAL,
-    commutator_subgroupOf hAL hKL,
+    rcs_commutator_subgroupOf hAL hKL,
     Subgroup.map_subgroupOf_eq_of_le (commutator_le_sup A K)] at hmap
   rwa [← inf_assoc, inf_eq_left.2 hAL] at hmap
 
@@ -112,13 +115,13 @@ theorem FTS_tau_one_and_derived_complement_fixed_core
     obtain ⟨r, R, hr, hRE₁, hRcard, hrd⟩ := exists_prime_natCard_le_of_ne_bot hE₁ne
     have hrτ : r ∈ tau1Primes M := by
       refine isPiSubgroup_iff.1 hE₁hall.isPiSubgroup r ?_
-      rw [natCard_subgroupOf_of_le' hE₁E]
+      rw [natCard_subgroupOf hE₁E]
       exact Nat.mem_primeFactors.2 ⟨hr, hrd, Nat.card_pos.ne'⟩
     have hpnotE₁ : ¬ p ∣ Nat.card ↥E₁ := by
       intro hd
       have hmem : p ∈ tau1Primes M := by
         refine isPiSubgroup_iff.1 hE₁hall.isPiSubgroup p ?_
-        rw [natCard_subgroupOf_of_le' hE₁E]
+        rw [natCard_subgroupOf hE₁E]
         exact Nat.mem_primeFactors.2 ⟨hpp, hd, Nat.card_pos.ne'⟩
       have h2 := (mem_tau1Primes_iff.1 hmem).2.2.2.1
       rw [hprank] at h2
@@ -171,7 +174,7 @@ theorem FTS_tau_one_and_derived_complement_fixed_core
       by_contra hne
       obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd hne
       have hmem : q ∈ (Nat.card ↥(F₂.subgroupOf E)).primeFactors := by
-        rw [natCard_subgroupOf_of_le' hsplit.le_E₂]
+        rw [natCard_subgroupOf hsplit.le_E₂]
         exact Nat.mem_primeFactors.2 ⟨hq, hqd, Nat.card_pos.ne'⟩
       have hq2 := isPiSubgroup_iff.1 hsplit.isHall_E₂.isPiSubgroup q hmem
       rw [hτ₂] at hq2
@@ -192,10 +195,10 @@ theorem FTS_tau_one_and_derived_complement_fixed_core
     have hgG : MulAut.conj (g : G) • F₁ = E₁ := conj_smul_eq_of_subgroupOf hsplit.le_E₁ hE₁E hg
     have hEE₁ : (⁅E, E⁆ : Subgroup G) ⊔ E₁ = E := by
       have h1 : MulAut.conj (g : G) • ((⁅E, E⁆ : Subgroup G) ⊔ F₁) = E := by
-        rw [hFsup, conj_smul_eq_self_iff_mem_normalizer]
+        rw [hFsup, conj_smul_eq_iff_mem_normalizer]
         exact Subgroup.le_normalizer g.2
-      rwa [Subgroup.smul_sup, hgG, conj_smul_eq_self_iff_mem_normalizer.2
-        (le_normalizer_commutator_self (S := E) Subgroup.le_normalizer g.2)] at h1
+      rwa [Subgroup.smul_sup, hgG, conj_smul_eq_iff_mem_normalizer.2
+        (RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (C := E) Subgroup.le_normalizer g.2)] at h1
     have hUE : U ≤ sigmaCore M ⊓ centralizer (E : Set G) := by
       intro u hu
       obtain ⟨⟨huS, huE₁⟩, ⟨-, huE'⟩⟩ := hu

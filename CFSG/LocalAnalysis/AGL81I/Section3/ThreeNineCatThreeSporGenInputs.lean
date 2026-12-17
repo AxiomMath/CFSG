@@ -8,6 +8,17 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableCo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294SporRank
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListE1
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -59,7 +70,7 @@ theorem four_le_pRank_of_fi22Cover
     simp [f]
   have h5 := CFSG.RankThree.PartTwo.Sec4.Census.LiftCert.five_le_localRank_of_check'
     (CFSG.SectionRank.spec3 77) CFSG.RankThree.PartTwo.Census.fi22Lift
-    CFSG.RankThree.PartTwo.Sec4.Census.fi22Lift_check
+    Certificates.certificate431001
     CFSG.RankThree.PartTwo.Sec4.Census.fi22Lift_covers (b.trans (ψ₁.trans ψ₂)) hf hker.le
     (by rw [hker]; exact h3)
   exact (by norm_num : 4 ≤ 5).trans (h5.trans
@@ -121,7 +132,7 @@ theorem card_center_dvd_sporadicMultiplierOrder :
 theorem card_outer_sporadic_le_two :
     ∀ s : SporadicName, s ≠ .M → Nat.card (Outer s.Group) ≤ 2 := by
   intro s hs
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨e⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   exact (Nat.card_congr (equivalence e).toEquiv).symm.le.trans
     (CFSG.AGLEmbeddingD2.card_outer_carrier_le_two_of_ne_M s hs)
 
@@ -131,28 +142,28 @@ theorem four_le_pRank_of_rankFourSporadic :
   intro s hs L _ _ ⟨e⟩
   have : Finite (CFSGIndex.sporadic s).Group := Finite.of_equiv L e.toEquiv
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e]
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3 in
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Suz_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.ON_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Co1_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Co2_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Co3_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Fi22_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Fi23_elementary_three_rank_four
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.suz_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.on_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.co1_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.co2_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.co3_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.fi22_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.fi23_elem
   · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Fi24prime_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.HN_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Ly_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.Th_elementary_three_rank_four
-  · exact four_le_pRank_of_elem _ hbr CFSG.SectionRank.B_elementary_three_rank_four
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.hn_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.ly_elem
+  · exact four_le_pRank_of_elem _ hbr CertificateChecks.KernelLocalQT.th_elem
+  · exact four_le_pRank_of_elem _ hbr CFSG.KC.BM.E35Group.elemAbelian_three_four_B
   · exact monsterThreeRankFour_holds
 
 theorem not_nine_dvd_card_J1 :
     ∀ (L : Type) [Group L] [Finite L], Nonempty (L ≃* SporadicName.J1.Group) →
       ¬ 3 ^ 2 ∣ Nat.card L := by
   intro L _ _ ⟨e⟩
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .J1
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .J1
   rw [Nat.card_congr (e.trans b.symm).toEquiv,
     CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder .J1 (by decide)]
   norm_num [CFSG.AGLEmbeddingD2.d2SporadicOrder]
@@ -163,7 +174,7 @@ theorem sporadicCentGen_three_of_row
   intro L _ _ ⟨e⟩ A hA hAc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hsM : s ≠ .M := by rcases hs with rfl | rfl <;> decide
-  obtain ⟨f⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨f⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   let eL : L ≃* NativeSporadic.Carrier s := e.trans f.symm
   have hfacts :=
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.carrierFacts_of_ne_M s hsM

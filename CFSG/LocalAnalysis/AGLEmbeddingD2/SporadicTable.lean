@@ -19,6 +19,9 @@ public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
 public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.Sporadic.SuzOddCore.Outer
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Sporadic.Bridge.BBound
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -69,7 +72,7 @@ theorem card_carrier_eq_d2SporadicOrder (s : TauCeti.SporadicName) (hs : s ≠ .
     Nat.card (NativeSporadic.Carrier s) = d2SporadicOrder s := by
   by_cases hTh : s = .Th
   · subst hTh
-    exact CFSG.RankThree.PartOne.CTP.card_Th.trans (by norm_num [d2SporadicOrder])
+    exact CFSG.Sporadic.Th.card_nativeTh_kernel.trans (by norm_num [d2SporadicOrder])
   · rw [CFSG.EvenSmallLie.Child3.card_carrier s hTh hs]
     cases s <;> first
       | exact absurd rfl hTh
@@ -111,7 +114,7 @@ theorem card_outer_carrier_le_two_of_ne_M (s : TauCeti.SporadicName) (hs : s ≠
   case Co3 =>
     exact (CFSG.RankThree.PartOne.CTUC_Co3_all_automorphisms_inner.{0}.2.2.2.1).le.trans
       (by norm_num)
-  case Fi22 => exact CFSG.RankThree.PartOne.card_outer_fi22_carrier.le
+  case Fi22 => exact ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22.le
   case Fi23 => exact CFSG.Sporadic.FischerOddCore.card_outer_fi23.le.trans (by norm_num)
   case Fi24Prime => exact CFSG.Sporadic.Schreier.Fi24.card_outer_fi24prime.le
   case HN => exact CFSG.RankThree.PartOne.SPOR.card_outer_HN.le

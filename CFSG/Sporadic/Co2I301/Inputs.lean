@@ -862,3 +862,13 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Monster.B.Mathieu
 @[expose] def i301Check (_ : Unit := ()) : Bool := smallCheck () && searchB () && search63 ()
 
 end CFSG.Sporadic.Co2I301
+
+end
+
+namespace CertificateChecks.KernelCo2I301
+open CFSG.Sporadic.Co2I301
+open CFSG.Sporadic.Co2Schreier
+
+public theorem sixCols_size (t : Array ℕ) : (sixCols t).size = 6 := by simp [sixCols]
+
+end CertificateChecks.KernelCo2I301

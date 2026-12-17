@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415J
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Q
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -40,7 +43,7 @@ theorem eq_of_mem_zpowers_sq {G : Type*} [Group G] [Finite G] {g c : G} {m : ℕ
     rw [hgo] at this
     rw [← sq]
     exact this
-  rcases mem_zpowers_two hgg h1 with h2 | h2
+  rcases mem_zpowers_involution hgg h1 with h2 | h2
   · exact absurd h2 hc1
   · exact h2
 
@@ -279,20 +282,20 @@ theorem conj_mem_of_normalizer_of {X : Type} [Group X] [Finite X] {β t z₁ z x
     · rintro _ ⟨y, hy, rfl⟩
       have hy' : (y : X) ∈ W ⊓ centralizer {z₁} := hy
       refine mem_inf.mpr ⟨⟨y, (mem_inf.mp hy').1, rfl⟩, ?_⟩
-      rw [IsProd.mem_normalizer_iff_map]
+      rw [mem_normalizer_iff_map_eq]
       exact (hcomm y (mem_inf.mp hy').1 y.2).mp
         (mem_centralizer_singleton_iff.mp (mem_inf.mp hy').2)
     · rintro _ ⟨⟨y, hy, rfl⟩, hyN⟩
       have hy' : (y : X) ∈ W := hy
       refine ⟨y, mem_inf.mpr ⟨hy', mem_centralizer_singleton_iff.mpr ?_⟩, rfl⟩
-      exact (hcomm y hy' y.2).mpr ((IsProd.mem_normalizer_iff_map _ _).mp hyN)
+      exact (hcomm y hy' y.2).mpr ((mem_normalizer_iff_map_eq _ _).mp hyN)
   have hcomm' : barOf M ⁅W₀, W₀⁆ = ⁅P ⊓ normalizer (Kb₁ : Set (MBar β)),
       P ⊓ normalizer (Kb₁ : Set (MBar β))⁆ := by
     rw [barOf_commutator hW₀M, hP₀]
   have hdP₀ : d ∈ P ⊓ normalizer (Kb₁ : Set (MBar β)) :=
     mem_inf.mpr ⟨(mem_inf.mp hd).1, le_normalizer (mem_inf.mp hd).2⟩
   have habP₀ : ab ∈ P ⊓ normalizer (Kb₁ : Set (MBar β)) :=
-    mem_inf.mpr ⟨mk_mem_barOf hαM hαW, (IsProd.mem_normalizer_iff_map _ _).mpr habK⟩
+    mem_inf.mpr ⟨mk_mem_barOf hαM hαW, (mem_normalizer_iff_map_eq _ _).mpr habK⟩
   have hγb : d * ab * d⁻¹ * ab⁻¹ ∈ barOf M ⁅W₀, W₀⁆ := by
     rw [hcomm']
     exact commutator_mem_commutator hdP₀ habP₀
@@ -304,7 +307,7 @@ theorem conj_mem_of_normalizer_of {X : Type} [Group X] [Finite X] {β t z₁ z x
       hγeq, hdz]
   have hgγ : g * γ * g⁻¹ ∈ ⁅W₀, W₀⁆ := by
     have h1 : (⁅W₀, W₀⁆).map (MulAut.conj g).toMonoidHom = ⁅W₀, W₀⁆ := by
-      rw [map_commutator, (IsProd.mem_normalizer_iff_map _ _).mp hg]
+      rw [map_commutator, (mem_normalizer_iff_map_eq _ _).mp hg]
     rw [← h1]
     exact ⟨γ, hγ, rfl⟩
   have hgγW : g * γ * g⁻¹ ∈ W := (mem_inf.mp (hAA hgγ)).1

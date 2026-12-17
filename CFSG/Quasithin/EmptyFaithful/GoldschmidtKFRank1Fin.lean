@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank1Heis
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.RankThree.PartOne.S11d.OutCentral
 
 public section
 
@@ -85,7 +89,7 @@ theorem false_of_inf_ne_bot (hq : CFSG.IsQuasisimple ↥L) (h1 : CFSG.Open.pRank
     rintro _ ⟨b, rfl⟩
     rw [← map_pow, hBexp b, map_one]
   have hZ : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian hq.2.2
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hq.2.2
   have hle := card_le_nine_of_outThreeBound (fun T hT => isCyclic_of_isPGroup_quotient h1 hT) hZ
     hS ρ.range hexp
   omega
@@ -117,9 +121,9 @@ theorem three_le_pRank_of_rank_one (hq : CFSG.IsQuasisimple ↥L) (h1 : CFSG.Ope
       rw [← hord]
       exact orderOf_dvd_natCard _
     obtain ⟨E, hEle, hE, hEc⟩ := exists_elemAbelian_twentySeven_of_inf_eq_bot
-      (fun T hTL hT => isCyclic_of_le_of_pRank_eq_one h1 hTL hT) hL3 hBN hB.2.1
+      (fun T hTL hT => LocalAnalysis.UniquenessCase.UC22.R8107Shape.isCyclic_of_isPGroup_of_pRank_eq_one h1 hTL hT) hL3 hBN hB.2.1
       (fun b hb => hB.2.2 ⟨b, hb⟩ |> fun h => by simpa using congrArg Subtype.val h) hBL
-    exact CFSG.RankThree.PartTwo.Sec5.le_pRank_of_elemAbelian Nat.prime_three hEle hE
+    exact HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three hEle hE
       (by rw [hEc]; norm_num)
   · exfalso
     rcases hgood with hS | ⟨E, hE, hEc⟩

@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec5SL
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatPsi
 public import CFSG.RankThree.GF2n.Stroth80.Sec41iiTensorGlue
 public import CFSG.RankThree.GF2n.Stroth80.Sec41iiTensorNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -289,12 +290,6 @@ theorem Ctx.bar_LB_le_normalizer_CN (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M 
   Subgroup.mem_normalizer_fintype fun _ν hν =>
     hc.bar_CN_conj_mem ht (hc.bar_LB_le_bar_Rt ht hℓ) hν
 
-theorem act_mul_apply {E : Type*} [AddCommGroup E] {Γ : Type*} [Group Γ]
-    (ρ : Γ →* Multiplicative (AddAut E)) (a b : Γ) (v : E) :
-    (ρ (a * b)).toAdd v = (ρ a).toAdd ((ρ b).toAdd v) := by
-  rw [map_mul]
-  rfl
-
 theorem Ctx.sq_inter (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {X : Subgroup (Mbar M Q)}
     (hXN : X ⊓ bar M Q (hc.CN t) = ⊥) :
     ∀ p ∈ X ⊓ (bar M Q (LB M Q B) ⊔ bar M Q (hc.CN t)), p * p = 1 := by
@@ -340,12 +335,12 @@ theorem Ctx.fix_inter (hc : Ctx M Q Z B) {n : ℕ} {K : Type} [Field K] [Finite 
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_sup_right hν))
         (Subgroup.mem_sup_left hℓ)
     have hxv : (ρ x).toAdd v = v := h x hxP
-    rw [← hνx, act_mul_apply, hxv]
+    rw [← hνx, toAdd_mul_apply, hxv]
     exact hc.act_CN hS ht ν hν v hv
   · intro h p hp
     obtain ⟨ℓ, hℓ, ν, hν, hℓν⟩ :=
       exists_mul_of_mem_sup_of_le_normalizer (hc.bar_LB_le_normalizer_CN ht) hp.2
-    rw [← hℓν, act_mul_apply, hc.act_CN hS ht ν hν v hv]
+    rw [← hℓν, toAdd_mul_apply, hc.act_CN hS ht ν hν v hv]
     exact h ℓ hℓ
 
 
@@ -446,7 +441,7 @@ theorem Ctx.tensorSide_uniform (hc : Ctx M Q Z B) {n : ℕ} {K : Type} [Field K]
   have hbW : b ∈ hc.VtSub hS.model t := by
     obtain ⟨u, huB, huQ, hu⟩ := hS.b_img
     have hB1 : conjSubgroup 1 B ≤ Vt M (LB M Q B) B Z t :=
-      sec39_conjB_le_Vt M.one_mem (by rw [conjSubgroup_one]; exact ht)
+      aux_le_Vt M.one_mem (by rw [conjSubgroup_one]; exact ht)
     refine ⟨u, hB1 (by rw [conjSubgroup_one]; exact huB), huQ, hu⟩
   have hirred : ∀ S : Submodule K M₀.E, S ≤ hc.VtSub hS.model t →
       (∀ x ∈ X, ∀ v ∈ S, (ρ x).toAdd v ∈ S) → S = ⊥ ∨ S = hc.VtSub hS.model t := by
@@ -454,7 +449,7 @@ theorem Ctx.tensorSide_uniform (hc : Ctx M Q Z B) {n : ℕ} {K : Type} [Field K]
     refine hc.irred_VtSub hS h35 ht S hSW (fun x hx v hv => ?_)
     have hxR : x ∈ bar M Q (hc.CN t) ⊔ X := hsup ▸ hx
     obtain ⟨ν, hν, x', hx', hνx⟩ := exists_mul_of_mem_sup_of_le_normalizer hCNX hxR
-    rw [← hνx, act_mul_apply, hc.act_CN hS ht ν hν _ (hSW (hSX x' hx' v hv))]
+    rw [← hνx, toAdd_mul_apply, hc.act_CN hS ht ν hν _ (hSW (hSX x' hx' v hv))]
     exact hSX x' hx' v hv
   exact ⟨hc.VtSub hS.model t, tensorSide_of_natural ρ X _ b _ Xcl hcl θ Ψ hΨθ φ hφr hφinj hinv
     (fun x w => hΨπ ⟨x, hXR x.2⟩ w) (fun x hx => hS.lin x (hXH hx)) hirred hbW hS.b_ne inf_le_left
@@ -478,18 +473,18 @@ theorem tensorSide_of_ctx (h34 : Stroth34Statement) (h310 : Stroth310Statement)
   have hXR : X ≤ bar M Q (Rt M (LB M Q B) (t : G)) :=
     hc.component_le_bar_Rt h34 hw hn hno hgen hcs hXc ht fun x hx => (hcomm x hx).symm
   have hXn : ∀ r ∈ bar M Q (Rt M (LB M Q B) (t : G)), ∀ x ∈ X, r * x * r⁻¹ ∈ X :=
-    fun r hr x hx => conj_mem_of_subgroupOf_normal hX.1 hX.2.1
+    fun r hr x hx => conj_mem_of_normal hX.1 hX.2.1
       (Ctx.bar_Rt_le_bar_Lgen (t : G) hr) hx
   have hXN : X ⊓ bar M Q (hc.CN (t : G)) = ⊥ :=
     hc.component_inf_CN_eq_bot h34 hw hn hno hgen hcs ht hXc hXR
   have hsup := hc.Rt_eq_CN_sup h34 h310 hCQ hw hn hno hgen hcs ht htQ hXc hXR hXn hXSL
   have hCNX : bar M Q (hc.CN (t : G)) ≤ Subgroup.normalizer (X : Set (Mbar M Q)) := fun m hm =>
     Subgroup.mem_normalizer_fintype fun x hx => hXn m (hc.bar_CN_le_bar_Rt _ hm) x hx
-  have := isSimpleGroup_of_center_eq_bot hXc (hcs X hXc)
+  have := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hXc (hcs X hXc)
   have hΛ := hc.swapHyp hw hn hno
   have hRne : Rt M (LB M Q B) (t : G) ≠ LB M Q B := by
     intro hRL
-    obtain ⟨a, b', hab⟩ := exists_noncomm_of_isComponent hXc
+    obtain ⟨a, b', hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hXc
     have hXΛ : X ≤ bar M Q (LB M Q B) := by
       have := hXR
       rwa [hRL] at this

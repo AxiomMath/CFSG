@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Lemma65Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.M24Cat
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TrivialRows
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -24,7 +25,7 @@ theorem m24Multiplier_of_certs :
     M24Multiplier := by
   intro X _ hX
   obtain ⟨e⟩ := hX
-  rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv
+  rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr
     e]
   exact CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.nativeRow_M24.trans (by decide)
 

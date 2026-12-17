@@ -196,7 +196,7 @@ theorem exists_e7Three_a5Layer_J_split_data (F : E7ThreeFrame K L ℓ f p 1) (hf
   set Cx : Subgroup (adjointGroup .E7 K) :=
     Subgroup.centralizer ({x} : Set (adjointGroup .E7 K)) with hCxdef
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [CFSG.RankThree.Chevalley.rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   obtain ⟨ψ, hψinj, hψ, hψHQ, hψR, hψadj, hPψ, hψV⟩ :=
     sigma_embedding_data_of_stab (adjEmb .E7 K L) adjEmb_injective adjEmb_mem
       (Units.map (entrywiseHom Fr)) (adjEmb_frobenius Fr hFrK) F.n F.g0 F.hg0C F.hg0 F.hperf hp

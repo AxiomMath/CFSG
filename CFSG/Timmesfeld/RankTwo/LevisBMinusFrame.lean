@@ -8,6 +8,9 @@ public import CFSG.LieType.Universal.SymplecticRoots
 public import CFSG.Timmesfeld.RankTwo.LevisBCone
 public import CFSG.Timmesfeld.RankTwo.LevisBWords
 public import CFSG.Timmesfeld.RankTwo.ModelG2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.PartB
 
 public section
 
@@ -16,27 +19,6 @@ namespace CFSG.Timmesfeld.RankTwo
 open CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Universal.Spin
 open CFSG.LieType.Universal.Spin.Twisted CFSG.LieType.Steinberg CFSG.Timmesfeld.GradedPresentation
 open scoped commutatorElement MatrixGroups
-
-theorem injective_of_sl2_charTwo {E : Type} [Field E] [CharP E 2] (hE : 4 ≤ Nat.card E)
-    {H : Type*} [Group H] (Θ : Matrix.SpecialLinearGroup (Fin 2) E →* H)
-    (hΘ : Θ (sl2Upper 1) ≠ 1) : Function.Injective Θ := by
-  have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) E) = ⊥ :=
-    eq_bot_iff.2 fun g hg => (Subgroup.mem_bot).2 (LevisExtras.eq_one_of_mem_center_sl2 hg)
-  have hs : IsSimpleGroup PSL(2, E) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hE
-  set π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) E)) with hπdef
-  have hπ : Function.Injective π := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hZ]
-  rw [← MonoidHom.ker_eq_bot_iff]
-  have hN : (Θ.ker.map π).Normal :=
-    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  rcases (haveI := hN; hs.eq_bot_or_eq_top_of_normal (Θ.ker.map π)) with h | h
-  · exact (Subgroup.map_eq_bot_iff_of_injective _ hπ).1 h
-  · exfalso
-    have hmem : π (sl2Upper 1) ∈ Θ.ker.map π := by
-      rw [h]
-      exact Subgroup.mem_top _
-    obtain ⟨g, hg, hgx⟩ := hmem
-    exact hΘ (by rw [← hπ hgx]; exact hg)
 
 theorem extendsToHom_pair_of_hom {ι K : Type*} [Group K] {X : (ι → ℤ) → Subgroup K}
     {G : Type*} [Group G] {φ : ∀ γ, X γ → G} {k : Type*} [Field k]
@@ -83,10 +65,6 @@ variable (b c) in
 noncomputable abbrev mnD (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     spinGroup (quadMinus 4 F b c) :=
   shortWeyl 4 hirr (2 : Fin 3)
-
-theorem conj_mul_conj {G : Type*} [Group G] (a b' y : G) :
-    a * b' * y * (a * b')⁻¹ = a * (b' * y * b'⁻¹) * a⁻¹ := by
-  group
 
 variable [CharP F 2] (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
 
@@ -151,22 +129,22 @@ theorem mnB_L11 (x : F) : mnB b c * b3xL b c 11 x * (mnB b c)⁻¹ = b3xL b c 11
   · decide
 
 theorem mnC_L2 (x : F) : mnC b c * b3xL b c 2 x * (mnC b c)⁻¹ = b3xL b c 10 x := by
-  simp only [mnC, conj_mul_conj, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr]
+  simp only [mnC, conj_frob_eq, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr]
   · congr 1
   all_goals decide
 
 theorem mnC_L3 (x : F) : mnC b c * b3xL b c 3 x * (mnC b c)⁻¹ = b3xL b c 11 x := by
-  simp only [mnC, conj_mul_conj, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr, mlr_swap]
+  simp only [mnC, conj_frob_eq, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr, mlr_swap]
   · congr 1
   all_goals decide
 
 theorem mnC_L10 (x : F) : mnC b c * b3xL b c 10 x * (mnC b c)⁻¹ = b3xL b c 2 x := by
-  simp only [mnC, conj_mul_conj, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr]
+  simp only [mnC, conj_frob_eq, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr]
   · congr 1
   all_goals decide
 
 theorem mnC_L11 (x : F) : mnC b c * b3xL b c 11 x * (mnC b c)⁻¹ = b3xL b c 3 x := by
-  simp only [mnC, conj_mul_conj, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr, mlr_swap]
+  simp only [mnC, conj_frob_eq, b3xL]; rw [longWeyl_conj_mlr, longWeyl_conj_mlr, mlr_swap]
   · congr 1
   all_goals decide
 
@@ -191,16 +169,16 @@ theorem mnB_S9 (p : Fin 2 → F) : mnB b c * b3xS hirr 9 p * (mnB b c)⁻¹ = b3
   simp only [mnB, b3xS]; rw [longWeyl_conj_msr]; congr 1
 
 theorem mnC_S4 (p : Fin 2 → F) : mnC b c * b3xS hirr 4 p * (mnC b c)⁻¹ = b3xS hirr 5 p := by
-  simp only [mnC, conj_mul_conj, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
+  simp only [mnC, conj_frob_eq, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
 
 theorem mnC_S5 (p : Fin 2 → F) : mnC b c * b3xS hirr 5 p * (mnC b c)⁻¹ = b3xS hirr 4 p := by
-  simp only [mnC, conj_mul_conj, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
+  simp only [mnC, conj_frob_eq, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
 
 theorem mnC_S8 (p : Fin 2 → F) : mnC b c * b3xS hirr 8 p * (mnC b c)⁻¹ = b3xS hirr 8 p := by
-  simp only [mnC, conj_mul_conj, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
+  simp only [mnC, conj_frob_eq, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
 
 theorem mnC_S9 (p : Fin 2 → F) : mnC b c * b3xS hirr 9 p * (mnC b c)⁻¹ = b3xS hirr 9 p := by
-  simp only [mnC, conj_mul_conj, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
+  simp only [mnC, conj_frob_eq, b3xS]; rw [longWeyl_conj_msr, longWeyl_conj_msr]; congr 1
 
 theorem mnD_L0 (x : F) : mnD hirr * b3xL b c 0 x * (mnD hirr)⁻¹ = b3xL b c 0 x := by
   simp only [mnD, b3xL]; rw [shortWeyl_conj_mlr]; · congr 1
@@ -357,11 +335,6 @@ theorem exists_sl2_b3_1 :
     rw [mlr_of_ne (by decide)]
     exact HypFrame.longSL2_lowerSL2 _ _ _ _ x
 
-theorem four_le_card_shortField [Finite F] : 4 ≤ Nat.card (ShortField b c) := by
-  have h2 : 2 ≤ Nat.card F := Finite.one_lt_card
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod]
-  nlinarith
-
 theorem exists_sl2_b3_2 [CharP F 2] [Finite F] [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] :
     ∃ φ : SL2E b c →* spinGroup (quadMinus 4 F b c),
       Function.Injective φ ∧ (∀ t, φ (sl2Upper t) = b3xS hirr 4 (fieldCoord t)) ∧
@@ -376,7 +349,7 @@ theorem exists_sl2_b3_2 [CharP F 2] [Finite F] [Fact (∀ r : F, r ^ 2 ≠ -c + 
   have ey : ∀ t, (shortRels 4 hirr (2 : Fin 3)).y t = b3xS hirr 5 (starCoord t) := fun t => by
     rw [shortRels_y, b3xS, msr]
     rfl
-  refine ⟨Θ, injective_of_sl2_charTwo four_le_card_shortField Θ ?_, fun t => (hU t).trans (ex t),
+  refine ⟨Θ, injective_of_sl2_charTwo ClassicalInvolution.Models.TwistedPairs.four_le_card_shortField' Θ ?_, fun t => (hU t).trans (ex t),
     fun t => (hL t).trans (ey t)⟩
   rw [hU, shortRels_x]
   intro h1

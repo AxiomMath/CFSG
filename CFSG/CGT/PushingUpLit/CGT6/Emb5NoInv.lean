@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem no_inversion_of_order_seven {W : Type} [CommGroup W] [Finite W] (hW : �
   have hAodd : Odd (Nat.card ↥A) := by rw [hAcard]; decide
   have hAp : IsPGroup 7 ↥A := IsPGroup.of_card (n := 1) (by simpa using hAcard)
   set W₀ : Subgroup W := commV A with hW₀
-  have hfixbot : commV A ⊓ fixV A = ⊥ := commV_inf_fixV_eq_bot_of_odd hW A hAodd
+  have hfixbot : commV A ⊓ fixV A = ⊥ := Diag.Bound.commV_inf_fixV_eq_bot_of_odd hW A hAodd
   have hzA : z ∈ A := Subgroup.mem_zpowers z
   have hfix : ∀ w ∈ W₀, z w = w → w = 1 := by
     intro w hw hzw
@@ -63,7 +64,7 @@ theorem no_inversion_of_order_seven {W : Type} [CommGroup W] [Finite W] (hW : �
     push Not at hcon
     apply hz1
     ext w
-    have h1 : z w * w⁻¹ ∈ W₀ := G6.mem_commV_of_mem hzA w
+    have h1 : z w * w⁻¹ ∈ W₀ := AGLEmbeddingD2.GN.mem_commV_gen' hzA w
     have h2 := hcon _ h1
     simp only [MulAut.one_apply]
     exact mul_inv_eq_one.mp h2
@@ -187,7 +188,7 @@ theorem no_inversion_of_order_seven {W : Type} [CommGroup W] [Finite W] (hW : �
       group
     exact h2.symm
   have hsA : s ∈ Subgroup.normalizer (A : Set (MulAut W)) := by
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       have : s * z ^ k * s⁻¹ = z⁻¹ ^ k := by rw [← hs, conj_zpow]
       rw [this]

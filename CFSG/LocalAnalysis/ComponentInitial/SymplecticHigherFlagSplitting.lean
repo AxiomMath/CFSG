@@ -371,7 +371,9 @@ theorem two_selfdual_flag_splitting [FiniteDimensional K V] {r : ℕ} (hB : B.Is
   have hjk : j ≠ k := by omega
   set Z := B.orthogonal (span K {v, f}) with hZ
   have hZdim : finrank K Z = 2 * (r - 1) := by
-    have h : finrank K Z + 2 = finrank K V := hB.finrank_orthogonal_span_pair_add_two hfe
+    have h : finrank K Z + 2 = finrank K V :=
+      hB.finrank_orthogonal_span_pair_add_two
+        (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one hB hfe).ne_zero
     omega
   have hndZ : (B.restrict Z).Nondegenerate := hB.restrict_nondegenerate_orthogonal_span_pair hfe hnd
   have hFZ := isSelfDualChain_comap hB hfe hFc hcF

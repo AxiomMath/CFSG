@@ -13,14 +13,6 @@ open Matrix CFSG.Open CFSG.GroupTheory.WeirSylow CFSG.ClassicalGroups.Orthogonal
 open CFSG.LieType.Universal.Spin (quadMinus coe_quadMinus
   nondegenerate_polarBilin_quadMinus_of_finite)
 
-private theorem s16g_card_le_pow_of_pRank {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {H F : Subgroup G} (hFH : F ≤ H) (hF : IsElemAbelian p F) {r : ℕ}
-    (hr : Open.pRank p H ≤ r) : Nat.card F ≤ p ^ r := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := hF.isPGroup.exists_card_eq
-  rw [hk]
-  exact Nat.pow_le_pow_right hp.pos ((CFSG.SectionRank.le_pRank hp.one_lt hFH hF hk).trans hr)
-
 private theorem s16g_orderOf_eight_zmod_three : orderOf (((8 : ℕ) : ZMod 3)) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact orderOf_eq_prime (by decide) (by decide)
@@ -83,19 +75,6 @@ private theorem s16g_isMinusType_quadMinus {K : Type} [Field K] [Finite K] {n : 
     rw [CFSG.LieType.Universal.Spin.quadMinus_apply]
     simp [s16gMinusHalf]
 
-private theorem s16g_pRank_top_eq_of_sylow {p : ℕ} [hp : Fact p.Prime] {G G' : Type}
-    [Group G] [Finite G] [Group G'] [Finite G'] (P : Sylow p G) (P' : Sylow p G')
-    (φ : P ≃* P') : Open.pRank p (⊤ : Subgroup G) = Open.pRank p (⊤ : Subgroup G') := by
-  calc Open.pRank p (⊤ : Subgroup G) = Open.pRank p (P : Subgroup G) :=
-        ((CFSG.SectionRank.pRank_sylow P).1).symm
-    _ = Open.pRank p (⊤ : Subgroup P) :=
-        CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P : Subgroup G)
-    _ = Open.pRank p (⊤ : Subgroup P') :=
-        CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.out.one_lt φ
-    _ = Open.pRank p (P' : Subgroup G') :=
-        (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P' : Subgroup G')).symm
-    _ = Open.pRank p (⊤ : Subgroup G') := (CFSG.SectionRank.pRank_sylow P').1
-
 private theorem s16g_pRank_orthMinus_le {K : Type} [Field K] [Finite K] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (hpK : ¬ p ∣ Nat.card K) {n : ℕ} (hn : 1 ≤ n) {r : ℕ}
@@ -125,11 +104,11 @@ private theorem s16g_pRank_orthMinus_le {K : Type} [Field K] [Finite K] {b c : K
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · obtain ⟨P'⟩ : Nonempty (Sylow p (StatedSp n K)) := inferInstance
     obtain ⟨φ⟩ := c1 (by rwa [hcard]) P'
-    rw [s16g_pRank_top_eq_of_sylow P P' φ]
+    rw [RankFourTheoremC.pRank_top_eq_of_sylow_mulEquiv P P' φ]
     exact h2
   · obtain ⟨P'⟩ : Nonempty (Sylow p (StatedSp (n - 1) K)) := inferInstance
     obtain ⟨φ⟩ := c2 (by rwa [hcard]) P'
-    rw [s16g_pRank_top_eq_of_sylow P P' φ]
+    rw [RankFourTheoremC.pRank_top_eq_of_sylow_mulEquiv P P' φ]
     exact h2
 
 private theorem s16g_card_le_isometries {K : Type} [Field K] [Finite K] {m : ℕ} {b c : K}

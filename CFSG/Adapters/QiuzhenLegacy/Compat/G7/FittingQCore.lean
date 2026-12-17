@@ -19,6 +19,6 @@ lemma qCoreOf_fittingSubgroupOf_le_qCoreOf
     simpa [qCoreOf] using h
   exact le_qCoreOf_of_normal_isPGroup A (qCoreOf F q) q hQFnormA.1 (by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQFnormA.1]
-    exact le_normalizer_of_isNormalIn hQFnormA) (qCoreOf_isPGroup F q)
+    exact le_normalizer_of_isNormalIn_local hQFnormA) (qCoreOf_isPGroup F q)
 
 end CFSG.GorensteinWalter

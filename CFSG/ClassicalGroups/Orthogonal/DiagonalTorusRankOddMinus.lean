@@ -21,8 +21,8 @@ theorem threeToFinMinus_injective (hm : 4 ≤ m) :
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem diagGL_toLinEquiv_single (c : ι → Fˣ) (k : ι) :
-    toLinEquiv ι F (TauCeti.diagGL c) (Pi.single k 1) = (c k : F) • Pi.single k 1 := by
-  rw [toLinEquiv_apply, TauCeti.diagGL_coe]
+    toLinEquiv ι F (Matrix.GeneralLinearGroup.diagonal c) (Pi.single k 1) = (c k : F) • Pi.single k 1 := by
+  rw [toLinEquiv_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   funext j
   rw [Matrix.mulVec_diagonal, Pi.smul_apply]
   by_cases hjk : j = k
@@ -40,7 +40,7 @@ theorem reflect_mul_reflect_eq_diagGL {Q : QuadraticForm F (ι → F)} {e f : ι
         polar Q (Pi.single f 1) (Pi.single k 1) = 0) :
     reflect Q (Pi.single e 1 + Pi.single f 1) *
         reflect Q (Pi.single e 1 + (t : F) • Pi.single f 1) =
-      toLinEquiv ι F (TauCeti.diagGL c) := by
+      toLinEquiv ι F (Matrix.GeneralLinearGroup.diagonal c) := by
   have ht : (t : F) ≠ 0 := t.ne_zero
   have hBe : polar Q (Pi.single e 1) (Pi.single e 1) = 0 := polar_self_eq_zero he
   have hBf : polar Q (Pi.single f 1) (Pi.single f 1) = 0 := polar_self_eq_zero hf
@@ -123,20 +123,20 @@ theorem reflect_mul_reflect_eq_diagGL {Q : QuadraticForm F (ι → F)} {e f : ι
       rw [hp2 k, ite_eq_right hke, ite_eq_right hkf]
     rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hp2k,
       reflect_apply_of_polar_eq_zero hp1k]
-  have hrhs_e : toLinEquiv ι F (TauCeti.diagGL c) (Pi.single e 1) =
+  have hrhs_e : toLinEquiv ι F (Matrix.GeneralLinearGroup.diagonal c) (Pi.single e 1) =
       (t : F) • Pi.single e 1 := by
     rw [diagGL_toLinEquiv_single, hce]
-  have hrhs_f : toLinEquiv ι F (TauCeti.diagGL c) (Pi.single f 1) =
+  have hrhs_f : toLinEquiv ι F (Matrix.GeneralLinearGroup.diagonal c) (Pi.single f 1) =
       ((t⁻¹ : Fˣ) : F) • Pi.single f 1 := by
     rw [diagGL_toLinEquiv_single, hcf]
   have hrhs_other : ∀ k, k ≠ e → k ≠ f →
-      toLinEquiv ι F (TauCeti.diagGL c) (Pi.single k 1) = Pi.single k 1 := by
+      toLinEquiv ι F (Matrix.GeneralLinearGroup.diagonal c) (Pi.single k 1) = Pi.single k 1 := by
     intro k hke hkf
     rw [diagGL_toLinEquiv_single, hc k hke hkf]
     simp
   have h : (reflect Q (Pi.single e 1 + Pi.single f 1) *
       reflect Q (Pi.single e 1 + (t : F) • Pi.single f 1)).toLinearMap =
-      (toLinEquiv ι F (TauCeti.diagGL c)).toLinearMap := by
+      (toLinEquiv ι F (Matrix.GeneralLinearGroup.diagonal c)).toLinearMap := by
     refine (Pi.basisFun F ι).ext fun k => ?_
     rw [Pi.basisFun_apply]
     by_cases hke : k = e
@@ -179,14 +179,14 @@ theorem oddDiagHom_inr_inr (d : Fin m → Fˣ) (u : Unit) :
 
 @[expose] noncomputable def diagGLOddHom (m : ℕ) (F : Type) [Field F] :
     (Fin m → Fˣ) →* GL (Fin m ⊕ Fin m ⊕ Unit) F :=
-  (TauCeti.diagGL (k := F) (ι := Fin m ⊕ Fin m ⊕ Unit)).comp (oddDiagHom m F)
+  (Matrix.GeneralLinearGroup.diagonal (R := F) (n := Fin m ⊕ Fin m ⊕ Unit)).comp (oddDiagHom m F)
 
 @[simp]
 theorem coe_diagGLOddHom (d : Fin m → Fˣ) :
     ((diagGLOddHom m F d : GL (Fin m ⊕ Fin m ⊕ Unit) F) :
         Matrix (Fin m ⊕ Fin m ⊕ Unit) (Fin m ⊕ Fin m ⊕ Unit) F) =
       Matrix.diagonal (fun k => (oddDiagHom m F d k : F)) :=
-  TauCeti.diagGL_coe _
+  Matrix.GeneralLinearGroup.coe_diagonal_apply _
 
 theorem oddDiagGen_mem_statedOmega (hm : 4 ≤ m) (t : Fˣ) (i : Fin 3)
     {q : ℕ} (hodd : Odd q) (ht : orderOf t = q) :
@@ -195,7 +195,7 @@ theorem oddDiagGen_mem_statedOmega (hm : 4 ≤ m) (t : Fˣ) (i : Fin 3)
   rw [statedOmega_eq_comap (coe_quadOdd m F), Subgroup.mem_comap, MulEquiv.coe_toMonoidHom]
   set j : Fin m := threeToFinOrth hm i with hj
   set c : Fin m ⊕ Fin m ⊕ Unit → Fˣ := oddDiagHom m F (Pi.mulSingle j t) with hcdef
-  have hdiag : diagGLOddHom m F (Pi.mulSingle j t) = TauCeti.diagGL c := rfl
+  have hdiag : diagGLOddHom m F (Pi.mulSingle j t) = Matrix.GeneralLinearGroup.diagonal c := rfl
   rw [hdiag]
   have horth : ∀ k, k ≠ Sum.inl j → k ≠ Sum.inr (Sum.inl j) →
       polar (quadOdd m F) (Pi.single (Sum.inl j) 1) (Pi.single k 1) = 0 ∧
@@ -306,11 +306,11 @@ theorem minusDiagHom_injective (m : ℕ) (F : Type) [Field F] :
 
 @[expose] noncomputable def diagGLMinusHom (m : ℕ) (F : Type) [Field F] :
     (Fin (m - 1) → Fˣ) →* GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) F :=
-  (TauCeti.diagGL (k := F) (ι := Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2)).comp (minusDiagHom m F)
+  (Matrix.GeneralLinearGroup.diagonal (R := F) (n := Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2)).comp (minusDiagHom m F)
 
 theorem diagGLMinusHom_injective (m : ℕ) (F : Type) [Field F] :
     Function.Injective (diagGLMinusHom m F) :=
-  TauCeti.diagGL_injective.comp (minusDiagHom_injective m F)
+  Matrix.GeneralLinearGroup.diagonal_injective.comp (minusDiagHom_injective m F)
 
 @[simp]
 theorem coe_diagGLMinusHom (d : Fin (m - 1) → Fˣ) :
@@ -318,7 +318,7 @@ theorem coe_diagGLMinusHom (d : Fin (m - 1) → Fˣ) :
         Matrix (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2)
           (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) F) =
       Matrix.diagonal (fun k => (minusDiagHom m F d k : F)) :=
-  TauCeti.diagGL_coe _
+  Matrix.GeneralLinearGroup.coe_diagonal_apply _
 
 @[expose] noncomputable def diagTorusMinus (m : ℕ) (F : Type) [Field F] :
     Subgroup (GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) F) :=
@@ -333,7 +333,7 @@ theorem minusDiagGen_mem_statedOmega {b c : F} (hm : 4 ≤ m) (t : Fˣ) (i : Fin
   set j : Fin (m - 1) := threeToFinMinus hm i with hj
   set d : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → Fˣ := minusDiagHom m F (Pi.mulSingle j t)
     with hddef
-  have hdiag : diagGLMinusHom m F (Pi.mulSingle j t) = TauCeti.diagGL d := rfl
+  have hdiag : diagGLMinusHom m F (Pi.mulSingle j t) = Matrix.GeneralLinearGroup.diagonal d := rfl
   rw [hdiag]
   have horth : ∀ k, k ≠ Sum.inl j → k ≠ Sum.inr (Sum.inl j) →
       polar (quadMinus m F b c) (Pi.single (Sum.inl j) 1) (Pi.single k 1) = 0 ∧

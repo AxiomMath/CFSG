@@ -100,7 +100,7 @@ theorem exists_centralizer_eq_sup_of_ON {X : Type} [Group X] (ψ : X ≃* GM) {u
   · intro x hx
     have hxz : ψ x ∈ zpowers zG :=
       (CFSG.RankThree.PartTwo.Sec13.ON134.mem_center_iff_model ψ).mp hx
-    have hzK₁ : zG ∈ K₁ := ⟨zG, zG_mem_K0', conj_zG n⟩
+    have hzK₁ : zG ∈ K₁ := ⟨zG, CFSG.RankThree.Native.ONTriple.zG_mem_K0, conj_zG n⟩
     have hψK₁ : ψ x ∈ K₁ := zpowers_le.mpr hzK₁ hxz
     exact ⟨ψ x, hψK₁, by simp⟩
 

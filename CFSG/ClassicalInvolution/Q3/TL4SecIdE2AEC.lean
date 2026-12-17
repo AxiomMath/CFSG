@@ -120,9 +120,6 @@ theorem affinePlanes_inter : ∀ α ∈ affinePlanes, ∀ β ∈ affinePlanes, �
     (α ∩ β).card = 2 ∨ α ∩ β = ∅ := by
   decide +kernel
 
-theorem affinePlanes_card : ∀ α ∈ affinePlanes, α.card = 4 := by
-  decide +kernel
-
 theorem adj4_of_mem_e29Sets {α β : Finset (Fin 8)} (hα : α ∈ e29Sets) (hβ : β ∈ e29Sets)
     (hne : α ≠ β) : Adj4 α β := by
   rcases affinePlanes_inter α hα β hβ hne with h | h
@@ -130,6 +127,6 @@ theorem adj4_of_mem_e29Sets {α β : Finset (Fin 8)} (hα : α ∈ e29Sets) (hβ
   · exact Or.inr (Finset.disjoint_iff_inter_eq_empty.mpr h)
 
 theorem card_of_mem_e29Sets {α : Finset (Fin 8)} (hα : α ∈ e29Sets) : α.card = 4 :=
-  affinePlanes_card α hα
+  Sec13.dewh_card_affinePlane α hα
 
 end CFSG.ClassicalInvolution.Q3.TL4.SecIdE2

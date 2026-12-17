@@ -11,7 +11,7 @@ variable {K : Type} [Field K]
 theorem burnsideF411a_ringEquiv_pow [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (ρ : K ≃+* K) : ∃ j : ℕ, ∀ x : K, ρ x = x ^ (p ^ j) := by
   let : Algebra (ZMod p) K := ZMod.algebra K p
-  let ρ' : K ≃ₐ[ZMod p] K := AlgEquiv.ofRingEquiv (f := ρ) (fun x => by
+  let ρ' : K ≃ₐ[ZMod p] K := AlgEquiv.ofCommutes (e := ρ) (fun x => by
     have : (ρ.toRingHom).comp (algebraMap (ZMod p) K) = algebraMap (ZMod p) K :=
       RingHom.ext_zmod _ _
     exact congrArg (fun f : ZMod p →+* K => f x) this)

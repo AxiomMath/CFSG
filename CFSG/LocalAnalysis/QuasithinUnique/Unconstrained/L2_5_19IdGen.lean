@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdAux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinL2p
 import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -52,18 +58,9 @@ theorem isComponentIn_conjugate_of_mem_normalizer {A P : Subgroup G} (hA : IsCom
     IsComponentIn (CFSG.conjugate A g) P := by
   have h := BenderBranch.isComponentIn_map (MulAut.conj g⁻¹) hA
   have hP : P.map (MulAut.conj g⁻¹).toMonoidHom = P :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hg
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hg
   rw [hP] at h
   exact h
-
-theorem center_eq_bot_of_simple_nonabelian {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases (Subgroup.center Q).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : b ∈ Subgroup.center Q := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp this a)
 
 end Components
 
@@ -87,9 +84,9 @@ theorem pCore_eq_center_of_simple_quotient {J : Subgroup G} (hJ : CFSG.IsQuasisi
     (hs : IsSimpleGroup (↥J ⧸ CFSG.pCore 2 ↥J))
     (hnc : ∃ a b : ↥J ⧸ CFSG.pCore 2 ↥J, a * b ≠ b * a) :
     CFSG.pCore 2 ↥J = Subgroup.center ↥J := by
-  refine le_antisymm (pCore_le_center_of_isQuasisimple hJ) fun z hz => ?_
+  refine le_antisymm (H13.NQRigid.pCore_le_center_of_quasisimple hJ) fun z hz => ?_
   have hZ : Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian hs hnc
+    sd_center_eq_bot_of_simple hs hnc
   have hmem : (z : ↥J ⧸ CFSG.pCore 2 ↥J) ∈ Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J) := by
     rw [Subgroup.mem_center_iff]
     intro q
@@ -112,19 +109,9 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conjugate_sup (A B : Subgroup G) (g : G) :
-    CFSG.conjugate (A ⊔ B) g = CFSG.conjugate A g ⊔ CFSG.conjugate B g := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_sup _ _ _
-
-theorem conjugate_commutator (A B : Subgroup G) (g : G) :
-    ⁅CFSG.conjugate A g, CFSG.conjugate B g⁆ = CFSG.conjugate ⁅A, B⁆ g := by
-  unfold CFSG.conjugate
-  exact (Subgroup.map_commutator _ _ _).symm
-
 theorem conj_involution_mem {A B : Subgroup G} {t : G} (ht2 : t * t = 1)
     (hB : B = CFSG.conjugate A t) {x : G} (hx : x ∈ A) : t * x * t ∈ B := by
-  rw [hB, BenderBranch.mem_conjugate_iff]
+  rw [hB, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have : t * (t * x * t) * t⁻¹ = x := by
     calc t * (t * x * t) * t⁻¹ = (t * t) * x * (t * t⁻¹) := by group
       _ = x := by rw [ht2]; group
@@ -133,7 +120,7 @@ theorem conj_involution_mem {A B : Subgroup G} {t : G} (ht2 : t * t = 1)
 
 theorem conj_involution_mem' {A B : Subgroup G} {t : G} (ht2 : t * t = 1)
     (hB : B = CFSG.conjugate A t) {y : G} (hy : y ∈ B) : t * y * t ∈ A := by
-  rw [hB, BenderBranch.mem_conjugate_iff] at hy
+  rw [hB, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hy
   have h1 : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   rw [h1] at hy
   exact hy
@@ -142,7 +129,7 @@ theorem diag_mem_centralizer {A B : Subgroup G} {t : G} (ht2 : t * t = 1)
     (hB : B = CFSG.conjugate A t) (hc : ⁅A, B⁆ = ⊥) {x : G} (hx : x ∈ A) :
     x * (t * x * t) ∈ Subgroup.centralizer ({t} : Set G) := by
   have hcomm : x * (t * x * t) = (t * x * t) * x :=
-    BenderBranch.commute_of_commutator_eq_bot hc hx (conj_involution_mem ht2 hB hx)
+    commute_of_commutator_eq_bot hc hx (conj_involution_mem ht2 hB hx)
   rw [Subgroup.mem_centralizer_singleton_iff]
   have e1 : x * (t * x * t) * t = x * t * x := by
     calc x * (t * x * t) * t = x * (t * x) * (t * t) := by group
@@ -158,8 +145,8 @@ theorem exists_diag {A B : Subgroup G} {t : G} (ht2 : t * t = 1) (hB : B = CFSG.
     (hAB : A ⊓ B = ⊥) (hc : ⁅A, B⁆ = ⊥) {z : G} (hz : z ∈ A ⊔ B)
     (hzt : z ∈ Subgroup.centralizer ({t} : Set G)) : ∃ x ∈ A, z = x * (t * x * t) := by
   have hc' : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    BenderBranch.commute_of_commutator_eq_bot hc ha hb
-  obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc').mp hz
+    commute_of_commutator_eq_bot hc ha hb
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc').mp hz
   have hzt' : a * b * t = t * (a * b) := Subgroup.mem_centralizer_singleton_iff.mp hzt
   have h1 : (t * b * t) * (t * a * t) = a * b := by
     calc (t * b * t) * (t * a * t) = t * (b * a) * t := by
@@ -171,7 +158,7 @@ theorem exists_diag {A B : Subgroup G} {t : G} (ht2 : t * t = 1) (hB : B = CFSG.
             _ = t * (t * (a * b)) := by rw [hzt']
             _ = (t * t) * (a * b) := by group
             _ = a * b := by rw [ht2, one_mul]
-  have h2 := eq_and_eq_of_mul_eq_mul hAB (conj_involution_mem' ht2 hB hb) ha
+  have h2 := eq_of_mul_eq_mul hAB (conj_involution_mem' ht2 hB hb) ha
     (conj_involution_mem ht2 hB ha) hb h1
   exact ⟨a, ha, by rw [h2.2]⟩
 
@@ -206,8 +193,8 @@ theorem conj_eq_or_conj_eq {A : Subgroup G} {t : G} (ht2 : t * t = 1)
     CFSG.conjugate A r = A ∨ CFSG.conjugate A r = CFSG.conjugate A t := by
   set P : Subgroup G := A ⊔ CFSG.conjugate A t with hP
   have htP : t ∈ Subgroup.normalizer (P : Set G) := by
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, hP, conjugate_sup,
-      BenderBranch.conjugate_conjugate, ht2, BenderBranch.conjugate_one, sup_comm]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, hP, OddStandard.SmallF3.Omega.sec5b_conjugate_sup,
+      H13.A7.conjugate_conjugate_eq_conjugate_mul, ht2, ComponentClassification.LiteratureLocal.conjugate_one', sup_comm]
   have hAt : IsComponentIn (CFSG.conjugate A t) P :=
     isComponentIn_conjugate_of_mem_normalizer hA htP
   have hAr : IsComponentIn (CFSG.conjugate A r) P :=
@@ -233,9 +220,9 @@ theorem conj_eq_or_conj_eq {A : Subgroup G} {t : G} (ht2 : t * t = 1)
     have : P ≤ Subgroup.centralizer ({x} : Set G) := by
       refine sup_le (fun a ha => ?_) (fun a ha => ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact BenderBranch.commute_of_commutator_eq_bot hc1' ha hx
+        exact commute_of_commutator_eq_bot hc1' ha hx
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact BenderBranch.commute_of_commutator_eq_bot hc2' ha hx
+        exact commute_of_commutator_eq_bot hc2' ha hx
     exact Subgroup.mem_centralizer_singleton_iff.mp (this hy)
   have hbot : ⁅CFSG.conjugate A r, P⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hcP
   have : CFSG.conjugate A r = ⊥ := by
@@ -257,8 +244,8 @@ theorem normalizes_sup_of_two_orbit {H A : Subgroup G}
     (ht : t ∈ H) (hne : CFSG.conjugate A t ≠ A) :
     H ≤ Subgroup.normalizer ((A ⊔ CFSG.conjugate A t : Subgroup G) : Set G) := by
   intro y hy
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, conjugate_sup,
-    BenderBranch.conjugate_conjugate]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, OddStandard.SmallF3.Omega.sec5b_conjugate_sup,
+    H13.A7.conjugate_conjugate_eq_conjugate_mul]
   obtain ⟨x₁, x₂, hx12, hx⟩ := Nat.card_eq_two_iff.mp hcard
   have hall : ∀ L' : Subgroup G, (∃ h ∈ H, L' = CFSG.conjugate A h) → L' = x₁.1 ∨ L' = x₂.1 := by
     intro L' hL'
@@ -267,13 +254,13 @@ theorem normalizes_sup_of_two_orbit {H A : Subgroup G}
     rcases this with h | h
     · exact Or.inl (congrArg Subtype.val h)
     · exact Or.inr (congrArg Subtype.val h)
-  have hA : ∃ h ∈ H, A = CFSG.conjugate A h := ⟨1, H.one_mem, (BenderBranch.conjugate_one A).symm⟩
+  have hA : ∃ h ∈ H, A = CFSG.conjugate A h := ⟨1, H.one_mem, (ComponentClassification.LiteratureLocal.conjugate_one' A).symm⟩
   have hAt : ∃ h ∈ H, CFSG.conjugate A t = CFSG.conjugate A h := ⟨t, ht, rfl⟩
   have hAy : ∃ h ∈ H, CFSG.conjugate A y = CFSG.conjugate A h := ⟨y, hy, rfl⟩
   have hAty : ∃ h ∈ H, CFSG.conjugate A (t * y) = CFSG.conjugate A h := ⟨t * y, H.mul_mem ht hy, rfl⟩
   have hne2 : CFSG.conjugate A y ≠ CFSG.conjugate A (t * y) := by
     intro h
-    rw [← BenderBranch.conjugate_conjugate] at h
+    rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul] at h
     exact hne (BenderBranch.conjugate_inj.mp h.symm)
   exact sup_eq_of_mem_pair (hall _ hA) (hall _ hAt) (hall _ hAy) (hall _ hAty) hne.symm hne2
 
@@ -303,7 +290,7 @@ theorem exists_E9_of_commute {x y : G} (hx : orderOf x = 3) (hy : orderOf y = 3)
     exact congrArg Subtype.val this
   have hform : ∀ a ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y, ∃ m n : ℤ, a = x ^ m * y ^ n := by
     intro a ha
-    obtain ⟨h, hh, k, hk, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp ha
+    obtain ⟨h, hh, k, hk, rfl⟩ := (mem_sup_iff_of_comm hc).mp ha
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
     exact ⟨m, n, rfl⟩
@@ -321,7 +308,7 @@ theorem exists_E9_of_commute {x y : G} (hx : orderOf x = 3) (hy : orderOf y = 3)
   · obtain ⟨m, n, rfl⟩ := hform a ha
     rw [(hxy' m n).mul_pow, hex _ (Subgroup.zpow_mem_zpowers x m), hey _ (Subgroup.zpow_mem_zpowers y n),
       one_mul]
-  · rw [BenderBranch.card_sup_of_commute_of_inf_eq_bot hc hinf, Nat.card_zpowers, Nat.card_zpowers,
+  · rw [reduce_card_sup hc hinf, Nat.card_zpowers, Nat.card_zpowers,
       hx, hy]
 
 end Nine3
@@ -333,10 +320,6 @@ variable {G : Type} [Group G]
 omit [Group G] in
 theorem isFermatOrMersenne_seven : IsFermatOrMersenne 7 :=
   ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩
-
-theorem psl2_seven_of_psl3_two {X : Type} [Group X] (h : StatedClassicalModel X .PSL 3 2 1) :
-    StatedClassicalModel X .PSL 2 7 1 :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h
 
 theorem IsL2pType.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : IsL2pType Y) :
     IsL2pType X := by
@@ -394,18 +377,6 @@ theorem relIndex_le_two_of_forall {Y Y₀ : Subgroup G}
   · obtain ⟨a, haY, haY₀⟩ := Set.not_subset.mp hY
     rw [Subgroup.relIndex_eq_two_iff.mpr ⟨a, haY, h a haY haY₀⟩]
 
-theorem mem_normalizer_inf {A B : Subgroup G} {c : G} (hA : c ∈ Subgroup.normalizer (A : Set G))
-    (hB : c ∈ Subgroup.normalizer (B : Set G)) : c ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, BenderBranch.conjugate_inf,
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hA,
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hB]
-
-theorem mem_normalizer_centralizer {A : Subgroup G} {c : G}
-    (hA : c ∈ Subgroup.normalizer (A : Set G)) :
-    c ∈ Subgroup.normalizer ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) := by
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, BenderBranch.conjugate_centralizer,
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hA]
-
 theorem perfectResidualOf_of_perfect {D : Subgroup G} (hD : ⁅D, D⁆ = D) :
     CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf D = D := by
   have hP : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr hD
@@ -452,7 +423,7 @@ theorem inf_eq_bot_of_center_eq_bot {A B : Subgroup G} (hc : ⁅A, B⁆ = ⊥)
     (hZ : Subgroup.center ↥A = ⊥) : A ⊓ B = ⊥ := by
   refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
   have hxc : ∀ y ∈ A, y * x = x * y := fun y hy =>
-    BenderBranch.commute_of_commutator_eq_bot hc hy hx.2
+    commute_of_commutator_eq_bot hc hy hx.2
   have hmem : (⟨x, hx.1⟩ : ↥A) ∈ Subgroup.center ↥A := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -466,75 +437,11 @@ section Elementary2
 
 variable {G : Type} [Group G]
 
-theorem commutator_zpowers_eq_bot_of_commute {A : Subgroup G} {t : G}
-    (h : ∀ a ∈ A, a * t = t * a) : ⁅A, Subgroup.zpowers t⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp (SetLike.mem_coe.mp hy)
-  exact (Commute.zpow_left (show Commute t a from (h a ha).symm) n).eq
-
-theorem eq_one_of_isPGroup_two_of_pow_three {Y : Type} [Group Y] {P : Subgroup Y}
-    (hP : IsPGroup 2 P) {x : Y} (hx : x ∈ P) (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨x, hx⟩
-  have hk' : orderOf x = 2 ^ k := (Subgroup.orderOf_coe (⟨x, hx⟩ : P)).trans hk
-  have h3' : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  rw [hk'] at h3'
-  have : (2 ^ k).Coprime 3 := Nat.Coprime.pow_left _ (by norm_num)
-  have h1 : 2 ^ k = 1 := Nat.Coprime.eq_one_of_dvd this h3'
-  rw [h1] at hk'
-  exact orderOf_eq_one_iff.mp hk'
-
-theorem exists_noncomm_of_perfect {Q : Type*} [Group Q] [Nontrivial Q] (h : Group.IsPerfect Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  by_contra hcon
-  have hcomm : ∀ a b : Q, a * b = b * a := fun a b => by
-    by_contra hab
-    exact hcon ⟨a, b, hab⟩
-  let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-  have := h
-  exact Group.IsPerfect.not_isSolvable Q inferInstance
-
 end Elementary2
 
 section PerfectResidual
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-open CFSG.RankThreeCoreUniqueness.Helpers in
-theorem perfectResidualOf_le (X : Subgroup G) : perfectResidualOf X ≤ X :=
-  Subgroup.map_subtype_le _
-
-open CFSG.RankThreeCoreUniqueness.Helpers in
-theorem perfectResidualOf_perfect (X : Subgroup G) :
-    ⁅perfectResidualOf X, perfectResidualOf X⁆ = perfectResidualOf X :=
-  Subgroup.isPerfect_iff.mp (finite_perfectResidualOf_isPerfect X)
-
-omit [Finite G] in
-open CFSG.RankThreeCoreUniqueness.Helpers in
-theorem le_perfectResidualOf {P X : Subgroup G} (hP : ⁅P, P⁆ = P) (hPX : P ≤ X) :
-    P ≤ perfectResidualOf X := by
-  set Q : Subgroup ↥X := P.comap X.subtype with hQ
-  have hQmap : Q.map X.subtype = P := by
-    rw [hQ, Subgroup.map_comap_eq, Subgroup.range_subtype]
-    exact inf_eq_right.mpr hPX
-  have hQperf : ⁅Q, Q⁆ = Q := by
-    apply Subgroup.map_injective X.subtype_injective
-    rw [Subgroup.map_commutator, hQmap, hP]
-  have hder : ∀ n : ℕ, Q ≤ Subgroup.derivedSeries ↥X n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-        rw [Subgroup.derivedSeries_succ]
-        calc Q = ⁅Q, Q⁆ := hQperf.symm
-          _ ≤ ⁅Subgroup.derivedSeries ↥X n, Subgroup.derivedSeries ↥X n⁆ :=
-            Subgroup.commutator_mono ih ih
-  have hle : Q ≤ perfectResidual ↥X := le_iInf hder
-  calc P = Q.map X.subtype := hQmap.symm
-    _ ≤ (perfectResidual ↥X).map X.subtype := Subgroup.map_mono hle
 
 open CFSG.RankThreeCoreUniqueness.Helpers in
 theorem perfectResidualOf_conjugate (X : Subgroup G) (g : G) :
@@ -543,15 +450,15 @@ theorem perfectResidualOf_conjugate (X : Subgroup G) (g : G) :
   · have hperf : ⁅CFSG.conjugate (perfectResidualOf (CFSG.conjugate X g)) g⁻¹,
         CFSG.conjugate (perfectResidualOf (CFSG.conjugate X g)) g⁻¹⁆ =
         CFSG.conjugate (perfectResidualOf (CFSG.conjugate X g)) g⁻¹ := by
-      rw [conjugate_commutator, perfectResidualOf_perfect]
+      rw [CGT.PushingUpLit.CGT6.Nine7.conjugate_commutator, OddStandard.Seitz77.prOf_perfect]
     have hle : CFSG.conjugate (perfectResidualOf (CFSG.conjugate X g)) g⁻¹ ≤ X := by
-      have := BenderBranch.conjugate_mono (perfectResidualOf_le (CFSG.conjugate X g)) g⁻¹
-      rwa [BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one] at this
+      have := LocalAnalysis.GorensteinLyons.conjugate_mono_wc (OddStandard.Seitz77.prOf_le (CFSG.conjugate X g)) g⁻¹
+      rwa [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at this
     have hQ := le_perfectResidualOf hperf hle
-    have := BenderBranch.conjugate_mono hQ g
-    rwa [BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one] at this
-  · refine le_perfectResidualOf ?_ (BenderBranch.conjugate_mono (perfectResidualOf_le X) g)
-    rw [conjugate_commutator, perfectResidualOf_perfect]
+    have := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hQ g
+    rwa [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at this
+  · refine le_perfectResidualOf ?_ (LocalAnalysis.GorensteinLyons.conjugate_mono_wc (OddStandard.Seitz77.prOf_le X) g)
+    rw [CGT.PushingUpLit.CGT6.Nine7.conjugate_commutator, OddStandard.Seitz77.prOf_perfect]
 
 end PerfectResidual
 

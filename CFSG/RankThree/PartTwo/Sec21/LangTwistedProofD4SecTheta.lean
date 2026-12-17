@@ -47,7 +47,7 @@ theorem secElt_conj_pinnedX (h2 : (2 : L) = 0) (μ : Lˣ) {γ : Fin TwistTag.D4.
         (((μ ^ height γ : Lˣ) : L) * x) := by
   rw [secElt_conj_eq, twistHom_id_pinnedX h2 hγ x,
     rootDiagUnit_conj_pinnedX _ (hγ.permLattice TwistTag.D4.cartan_perm), rootChar_secTuple,
-    CFSG.LieType.Chevalley.height_permLattice]
+    ToralSign.height_permLattice]
 
 theorem secElt_conj_rootDiagUnit (μ : Lˣ) (a : Fin TwistTag.D4.tag.rank → Lˣ) :
     secElt μ * rootDiagUnit TwistTag.D4.tag a * (secElt μ)⁻¹ =

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X21
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,7 +46,7 @@ theorem fixTwo_of_sec (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {b : G} (hb2 
   · left
     rw [h1, map_one]
   · right
-    rw [h1, congr_conj]
+    rw [h1, congr_conj']
     rfl
 
 theorem layer_cases (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {b : G} (hbA : b ∈ cA S R R')

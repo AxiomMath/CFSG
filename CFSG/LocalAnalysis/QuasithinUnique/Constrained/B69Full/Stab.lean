@@ -3,7 +3,9 @@ module
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.Algebra.Group.Subgroup.Ker
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.GroupAction.Defs
 
 public section

@@ -49,7 +49,7 @@ theorem r9_19A5_of_inputs (D : Data G) (h71 : F07.R71 D)
           (hAY ha) (by simpa using ha3)
       obtain ⟨l, hlL, hAeq⟩ := exists_eq_map_conj_of_card_three hA5 hD₃L hD₃ hAL hAcard
       rw [hAeq]
-      exact PartTwo.conj_mem_uniqueSet hD₃U (hLM hlL)
+      exact UC22.uc22s13a_conj_mem_uniqueSet hD₃U (hLM hlL)
   have hMOf : calMOf Y ≠ {D.M} := by
     intro hEq
     have hHmem : H ∈ calMOf Y := ⟨hH, hYH⟩

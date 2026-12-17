@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.SporCentreTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -35,22 +36,17 @@ theorem ker_rho0_le_commutator :
   rw [HeGS.layer_facts.2.1]
   exact hxD
 
-theorem orderOf_eq_two_of_mem_conjClass {p : Equiv.Perm (Fin 8330)}
-    (hp : p ∈ CFSG.Sporadic.Schreier.conjClass heP (heGenPerm 0)) : orderOf p = 2 := by
-  obtain ⟨c, -, rfl⟩ := hp
-  rw [orderOf_conj_eq, orderOf_heA0]
-
 theorem ker_rho0_mul_self {k : ↥(centralizerIn heP (heGenPerm 0))} (hk : k ∈ HeLay.rho0.ker) :
     k * k = 1 := by
   rcases HeGS.mem_ker_rho0 hk with rfl | rfl | rfl | rfl
   · exact one_mul 1
   · exact Subtype.ext HeGS.heGenPerm0_sq
   · refine Subtype.ext ?_
-    have h := orderOf_eq_two_of_mem_conjClass HeGS.heGSU_mem_conjClass
+    have h := CFSG.ComponentClassification.GrSLit.HeFM.orderOf_of_mem_conjClass HeGS.heGSU_mem_conjClass
     rw [Subgroup.coe_mul, ← sq, ← h, pow_orderOf_eq_one]
     rfl
   · refine Subtype.ext ?_
-    have h := orderOf_eq_two_of_mem_conjClass HeGS.heGST0U_mem_conjClass
+    have h := CFSG.ComponentClassification.GrSLit.HeFM.orderOf_of_mem_conjClass HeGS.heGST0U_mem_conjClass
     show (heGenPerm 0 * (HeGS.heGSU : Equiv.Perm (Fin 8330))) *
       (heGenPerm 0 * (HeGS.heGSU : Equiv.Perm (Fin 8330))) = 1
     rw [← sq, ← h, pow_orderOf_eq_one]
@@ -101,7 +97,7 @@ theorem nonempty_center_equiv_kleinFour_of_component_C0
     MulEquiv.subgroupCongr (MonoidHom.ker_rangeRestrict _)
   have hsq : ∀ x : ↥HeLay.rho0.ker, x ^ 2 = 1 := fun x =>
     Subtype.ext (by rw [Subgroup.coe_pow, sq]; exact ker_rho0_mul_self x.2)
-  obtain ⟨e2⟩ := nonempty_mulEquiv_of_card_four hk4 hsq
+  obtain ⟨e2⟩ := nonempty_mulEquiv_klein hk4 hsq
   exact ⟨(c.trans e1).trans e2⟩
 
 theorem nonempty_center_equiv_kleinFour
@@ -124,7 +120,7 @@ theorem nonempty_center_equiv_kleinFour
     have g2 : ↥(heP ⊓ centralizer ({((f a : ↥heP) : Equiv.Perm (Fin 8330))} :
         Set (Equiv.Perm (Fin 8330)))) ≃* ↥heInnerGrp1 :=
       ((MulEquiv.subgroupCongr (by rw [hca])).trans (infCentralizerConjEquiv hc heT1P)).trans
-        (MulEquiv.subgroupCongr heInnerGrp1_eq.symm)
+        (MulEquiv.subgroupCongr QuasithinUnique.Id2519.HeInner.heInnerGrp1_eq.symm)
     exact heC1_no_component _ (isComponent_map_mulEquiv (g1.trans g2) hQ)
 
 end He

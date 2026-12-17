@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,21 +40,6 @@ theorem mem_centralizer_of_noncommPiCoprod_eq_one [Fintype ι] [DecidableEq ι]
   have hsi : ((s i : A i) : G) = P⁻¹ := eq_inv_of_mul_eq_one_left h2
   rw [hsi]
   exact inv_mem hPC
-
-private theorem commutator_mul_left_of_commute {z u b : G} (hzu : Commute z u)
-    (hzb : Commute z b) : ⁅z * u, b⁆ = ⁅u, b⁆ := by
-  have h : z * (u * b * u⁻¹) = (u * b * u⁻¹) * z :=
-    ((hzu.mul_right hzb).mul_right hzu.inv_right).eq
-  calc ⁅z * u, b⁆ = (z * (u * b * u⁻¹)) * z⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ((u * b * u⁻¹) * z) * z⁻¹ * b⁻¹ := by rw [h]
-    _ = ⁅u, b⁆ := by simp only [commutatorElement_def]; group
-
-private theorem commutator_mul_mul_of_commute {z w u v : G} (hzu : Commute z u)
-    (hzv : Commute z v) (hzw : Commute z w) (hwu : Commute w u) (hwv : Commute w v) :
-    ⁅z * u, w * v⁆ = ⁅u, v⁆ := by
-  rw [commutator_mul_left_of_commute hzu (hzw.mul_right hzv), ← commutatorElement_inv,
-    commutator_mul_left_of_commute hwv hwu, commutatorElement_inv]
 
 theorem commutator_mem_iSup_inf_fixed [Finite ι] (F : G →* G) (A : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ x ∈ A i, ∀ y ∈ A j, Commute x y) (hF : ∀ i, ∀ x ∈ A i, F x ∈ A i)
@@ -97,7 +83,7 @@ theorem commutator_mem_iSup_inf_fixed [Finite ι] (F : G →* G) (A : ι → Sub
   have hFv : F v = (F v * v⁻¹) * v := (inv_mul_cancel_right _ _).symm
   show F ⁅u, v⁆ = ⁅u, v⁆
   rw [map_commutatorElement, hFu, hFv]
-  exact commutator_mul_mul_of_commute (hcz u hAu) (hcz v hAv) (hcz _ hwA) (hcw u hAu)
+  exact commutatorElement_central_mul (hcz u hAu) (hcz v hAv) (hcz _ hwA) (hcw u hAu)
     (hcw v hAv)
 
 theorem perfect_le_iSup_inf_fixed [Finite ι] (F : G →* G) (A : ι → Subgroup G)
@@ -108,14 +94,6 @@ theorem perfect_le_iSup_inf_fixed [Finite ι] (F : G →* G) (A : ι → Subgrou
     Subgroup.commutator_le.2 fun x hx y hy =>
       commutator_mem_iSup_inf_fixed F A hc hF (hPA hx) (hPF x hx) (hPA hy) (hPF y hy)
   rwa [hP] at h
-
-theorem isSolvable_sup_quotient_of_comm {H N : Subgroup G} [(N.subgroupOf (H ⊔ N)).Normal]
-    (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (hLE : H ≤ Subgroup.normalizer (N : Set G)) :
-    Group.IsSolvable (↥(H ⊔ N) ⧸ N.subgroupOf (H ⊔ N)) := by
-  have : (N.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hLE
-  have : Group.IsSolvable ↥H := Group.isSolvable_of_comm fun x y => Subtype.ext (hH x x.2 y y.2)
-  let e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hLE
-  exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 
 private def dsub (H : Subgroup G) : ℕ → Subgroup G
   | 0 => H

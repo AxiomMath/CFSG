@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.UnitaryOuterRoot
 public import CFSG.GH74.Uniqueness.Bender.Aut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,11 +17,6 @@ open scoped Pointwise
 section General
 
 variable {K : Type*} [Group K]
-
-theorem mulAut_mul_conj_eq_conj_mul (σ : MulAut K) (g : K) :
-    σ * MulAut.conj g = MulAut.conj (σ g) * σ := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem isPGroup_zpowers_of_mul_self_eq_one {α : MulAut K} (hα : α * α = 1) :
     IsPGroup 2 (zpowers α) := by
@@ -47,21 +46,6 @@ theorem exists_sylow_forall_mem_of_mul_self_eq_one [Finite K] {α : MulAut K} (h
     rw [Sylow.pointwise_smul_def]
     exact Subgroup.smul_mem_pointwise_smul x α _ hx
   rwa [h2] at h3
-
-theorem mem_smul_sylow_iff {p : ℕ} (Q : Sylow p K) (k x : K) :
-    x ∈ ((k • Q : Sylow p K) : Subgroup K) ↔ k⁻¹ * x * k ∈ (Q : Subgroup K) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-
-theorem eq_one_of_conj_eq_one (hZ : center K = ⊥) {c : K} (hc : MulAut.conj c = 1) : c = 1 := by
-  have hcZ : c ∈ center K := by
-    refine mem_center_iff.mpr fun x => ?_
-    have := congrArg (fun φ : MulAut K => φ x) hc
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * c = c * x * c⁻¹ * c := by rw [this]
-      _ = c * x := by group
-  rw [hZ, mem_bot] at hcZ
-  exact hcZ
 
 end General
 
@@ -129,7 +113,7 @@ theorem conj_of_outer_involution_of_sylow {n e : ℕ}
       calc MulAut.conj y * σ * (MulAut.conj y * σ) = MulAut.conj y * (σ * MulAut.conj y) * σ := by
             group
         _ = MulAut.conj y * (MulAut.conj (σ y) * σ) * σ := by
-            rw [mulAut_mul_conj_eq_conj_mul σ y]
+            rw [aut_mul_conj σ y]
         _ = MulAut.conj (y * σ y) * (σ * σ) := by rw [map_mul]; group
         _ = MulAut.conj (y * σ y) := by rw [hσ, mul_one]
     have h1 : MulAut.conj (y * σ y) = 1 := by rw [← h0, hy2]
@@ -195,7 +179,7 @@ theorem conj_of_outer_involution_of_sylow {n e : ℕ}
     group
   have hsplit : MulAut.conj y * σ = MulAut.conj y₂ * σ₁ := by
     have h1 : σ₁ = MulAut.conj (w * w) * σ := by
-      rw [hσ₁, ← map_inv, mul_assoc, mulAut_mul_conj_eq_conj_mul σ w⁻¹, map_inv, hσw, inv_inv,
+      rw [hσ₁, ← map_inv, mul_assoc, aut_mul_conj σ w⁻¹, map_inv, hσw, inv_inv,
         ← mul_assoc, ← map_mul]
     rw [h1, ← mul_assoc, ← map_mul, hyw]
   obtain ⟨-, -, -, -, -, -, -, -, hW⟩ := h.lemma_3_4_d5_unitary Q σ₁ hσ₁σ₁ hσ₁out hσ₁Q
@@ -211,7 +195,7 @@ theorem conj_of_outer_involution_of_sylow {n e : ℕ}
   unfold autComm at hx
   refine ⟨x⁻¹ * w, ?_⟩
   rw [hsplit, ← hx, map_mul, map_inv, mul_assoc (MulAut.conj x)⁻¹,
-    ← mulAut_mul_conj_eq_conj_mul σ₁ x, hσ₁, map_mul, map_inv]
+    ← aut_mul_conj σ₁ x, hσ₁, map_mul, map_inv]
   group
 
 theorem conj_of_outer_involution_unitary {n e : ℕ}
@@ -229,7 +213,7 @@ theorem conj_of_outer_involution_unitary {n e : ℕ}
     calc (MulAut.conj k)⁻¹ * (MulAut.conj y * σ) * MulAut.conj k =
           (MulAut.conj k)⁻¹ * MulAut.conj y * (σ * MulAut.conj k) := by group
       _ = (MulAut.conj k)⁻¹ * MulAut.conj y * (MulAut.conj (σ k) * σ) := by
-          rw [mulAut_mul_conj_eq_conj_mul σ k]
+          rw [aut_mul_conj σ k]
       _ = MulAut.conj y'' * σ := by rw [hy'', map_mul, map_mul, map_inv]; group
   have hy2 : MulAut.conj y'' * σ * (MulAut.conj y'' * σ) = 1 := by
     rw [heq]
@@ -242,11 +226,11 @@ theorem conj_of_outer_involution_unitary {n e : ℕ}
     intro x hx
     rw [heq, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_inv_apply]
     have h1 : k * x * k⁻¹ ∈ ((k • Q₀ : Sylow 2 K) : Subgroup K) := by
-      rw [mem_smul_sylow_iff]
+      rw [mem_sylow_smul_iff]
       simpa [mul_assoc] using hx
     rw [hk] at h1
     have h2 := hQ' _ h1
-    rw [← hk, mem_smul_sylow_iff] at h2
+    rw [← hk, mem_sylow_smul_iff] at h2
     exact h2
   obtain ⟨z, hz⟩ := conj_of_outer_involution_of_sylow h Q₀ hσ hout hQ₀ hy2 hyQ
   refine ⟨k * z, ?_⟩

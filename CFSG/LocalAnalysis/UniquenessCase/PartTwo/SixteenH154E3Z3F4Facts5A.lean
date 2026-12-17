@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,17 +10,8 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.LinearAlgebra
 
-theorem s16h_e3_z3f5_card_omegaField : Nat.card OmegaField = 4 := by
-  have : Module.Finite (ZMod 2) OmegaField := (AdjoinRoot.powerBasis' omegaPoly_monic).finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), finrank_omegaField, Nat.card_zmod]
-  norm_num
-
 theorem s16h_e3_z3f5_omegaField_add_self (x : OmegaField) : x + x = 0 := by
   rw [← two_mul, omegaField_two_eq_zero, zero_mul]
-
-theorem s16h_e3_z3f5_omega_cube : omega ^ 3 = 1 := by
-  rw [pow_succ, omega_sq, add_mul, one_mul, ← sq, omega_sq, add_assoc, add_comm 1 omega,
-    ← add_assoc, s16h_e3_z3f5_omegaField_add_self, zero_add]
 
 theorem s16h_e3_z3f5_cube_eq_zero_or_one (y : OmegaField) : y ^ 3 = 0 ∨ y ^ 3 = 1 := by
   obtain ⟨a, b, rfl⟩ := omegaField_eq y
@@ -27,20 +19,18 @@ theorem s16h_e3_z3f5_cube_eq_zero_or_one (y : OmegaField) : y ^ 3 = 0 ∨ y ^ 3 
   rcases h2 a with rfl | rfl <;> rcases h2 b with rfl | rfl <;>
     simp only [map_zero, map_one, zero_add, zero_mul, one_mul, add_zero]
   · left; simp
-  · right; exact s16h_e3_z3f5_omega_cube
+  · right; exact AGLEmbedding.OmegaMinusPerf.omega_pow_three
   · right; simp
   · right
     rw [add_comm, ← omega_sq, ← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul,
-      s16h_e3_z3f5_omega_cube, one_pow]
-
-private theorem s16h_e3_z3f5_zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
+      AGLEmbedding.OmegaMinusPerf.omega_pow_three, one_pow]
 
 theorem s16h_e3_z3f5_root_cases (y : OmegaField) (hy : y ^ 2 + y + 1 = 0) :
     y = omega ∨ y = omega ^ 2 := by
   obtain ⟨A, B, hAB⟩ := omegaField_eq y
   rw [hAB] at hy
-  rcases s16h_e3_z3f5_zmod_two_cases A with rfl | rfl <;>
-    rcases s16h_e3_z3f5_zmod_two_cases B with rfl | rfl
+  rcases zmod2_cases A with rfl | rfl <;>
+    rcases zmod2_cases B with rfl | rfl
   · exfalso; simp at hy
   · left; simpa using hAB
   · exfalso; simp [s16h_e3_z3f5_omegaField_add_self] at hy
@@ -54,7 +44,7 @@ theorem s16h_e3_z3f5_ringEquiv_eq_sq (σ : OmegaField ≃+* OmegaField) (hσ : �
   have hfix : ∀ c : ZMod 2,
       σ (algebraMap (ZMod 2) OmegaField c) = algebraMap (ZMod 2) OmegaField c := by
     intro c
-    rcases s16h_e3_z3f5_zmod_two_cases c with rfl | rfl <;> simp
+    rcases zmod2_cases c with rfl | rfl <;> simp
   have hbase : omega ^ 2 + omega + 1 = 0 := by
     rw [omega_sq, add_assoc, s16h_e3_z3f5_omegaField_add_self]
   have hroot : σ omega ^ 2 + σ omega + 1 = 0 := by

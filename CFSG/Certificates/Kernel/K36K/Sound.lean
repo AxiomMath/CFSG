@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.K36K.Check
 public import CFSG.Certificates.Kernel.CoreD2K.Sound
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -32,7 +34,7 @@ variable {n w : Nat}
 
 theorem pr_pg {p : Nat} {g : Equiv.Perm (Fin n)} (hp : PR n w p g) (x : Fin n) :
     pg w (mask w) p x = (g x : ℕ) := by
-  rw [← get_u x.2]
+  rw [← SporSch.unpack_getT x.2]
   exact hp.2.apply x
 
 theorem centEK_sound (hn : szOK n w = true) {z v g f1 f2 : Nat} {zz vv gg : Equiv.Perm (Fin n)}

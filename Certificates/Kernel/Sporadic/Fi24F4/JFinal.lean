@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.Spor.Fi24F4WSound
 public import Certificates.Kernel.Sporadic.Fi24Base.Glue
 public import Certificates.Kernel.Sporadic.Fi24F4.JInd
 public import Certificates.Kernel.Sporadic.Fi24F4.RowP
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,18 +31,6 @@ theorem base_lt' : ∀ m, nthV base m < 306936
   | 4 => by decide
   | 5 => by decide
   | m + 6 => (by norm_num : (0 : ℕ) < 306936)
-
-theorem card_subtype_fin_eq' (n : ℕ) (q : ℕ → Prop) [DecidablePred q] :
-    Nat.card {k : Fin n // q k.val} = ((range n).filter q).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, ← card_map Fin.valEmbedding]
-  congr 1
-  ext i
-  simp only [mem_map, mem_filter, mem_univ, true_and, Fin.valEmbedding_apply, mem_range]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨k.2, hk⟩
-  · rintro ⟨hi, hq⟩
-    exact ⟨⟨i, hi⟩, hq, rfl⟩
 
 theorem prodW_lt {X : List (List ℕ)} (hX : ∀ i < 5, ∀ l ∈ nthW X i, l < 26) (e : List ℕ) :
     ∀ l ∈ prodW X e, l < 26 := by
@@ -86,7 +75,7 @@ theorem card_fixedBy_x0 : Nat.card (MulAction.fixedBy (Fin 306936) (xJ 0)) = 324
     (w := nthW J.sx 0) (fun l hl q hq => CFSG.KD.Fi24Base.LN_lt19 (hw l hl) hq)
     (fun l hl v q _ => CFSG.KS.Fi24NetPt.testBit_planeL (CFSG.KD.Fi24Base.nv_LN (hw l hl)) v q)
     Ck.fix
-  rw [← hfix, ← card_subtype_fin_eq']
+  rw [← hfix, ← card_subtype_fin_eq]
   change Nat.card {k : Fin 306936 // xJ 0 • k = k} = _
   refine Nat.card_congr (Equiv.subtypeEquivRight fun k => ?_)
   rw [xJ_eq (by norm_num : 0 < 5)]
@@ -188,8 +177,8 @@ theorem sigma_not_mem {x : Equiv.Perm (Fin 504)}
   have hsig := CFSG.KS.allN_spec Ck.sig
   have hxj : ∀ j : Fin 504, (x j).val = pg 9 (mask 9) sigP j.val := by
     intro j
-    obtain ⟨hl, h4⟩ := CFSG.KS.Fi24F4W.andB_iff.1 (hsig j.val j.isLt)
-    obtain ⟨hp, hT⟩ := CFSG.KS.Fi24F4W.andB_iff.1 h4
+    obtain ⟨hl, h4⟩ := KDenseP.rpAnd.1 (hsig j.val j.isLt)
+    obtain ⟨hp, hT⟩ := KDenseP.rpAnd.1 h4
     have hlt : nthV S.sig j.val < 504 := Nat.le_of_ble_eq_true hl
     have e1 := hx j
     rw [fpts_get j.isLt, fpts_get (x j).isLt] at e1
@@ -200,9 +189,9 @@ theorem sigma_not_mem {x : Equiv.Perm (Fin 504)}
       exact Nat.eq_of_beq_eq_true hT
     rw [Nat.eq_of_beq_eq_true hp]
     exact fpt_inj (x j).isLt hlt (e1.symm.trans e2)
-  obtain ⟨hcn, hsft⟩ := CFSG.KS.Fi24F4W.andB_iff.1 Ck.sft
+  obtain ⟨hcn, hsft⟩ := KDenseP.rpAnd.1 Ck.sft
   have hrep : CFSG.Monster.B.Co2.Rep 504 (unpack 504 9 sigP) x := fun j => by
-    rw [CFSG.KS.Raw.Orb.unpack_get j.isLt, hxj j]
+    rw [SporSch.unpack_getT j.isLt, hxj j]
   intro hmem
   have hs := (CFSG.Certificates.siftA_iff_mem_originalSubgroup fi24KChain_arrays (by norm_num)
     fi24KChain_facts.2.1 hrep).2 hmem

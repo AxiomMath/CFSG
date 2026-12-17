@@ -56,12 +56,6 @@ theorem sylowSubgroupOf_restrict
     exact Subgroup.mem_map_of_mem D.subtype
       (show f aE ∈ (PD : Subgroup D) from haE)
 
-theorem restrictedSubgroupStabilizer
-    {Ω : Type v} [MulAction G Ω] (A : Subgroup G) (omega : Ω) :
-    MulAction.stabilizer A omega = (MulAction.stabilizer G omega).subgroupOf A := by
-  ext a
-  rfl
-
 def restrictedSubgroupFixedEquiv
     {Ω : Type v} [MulAction G Ω] (A : Subgroup G) (Q : Subgroup A) :
     {omega : Ω // omega ∈ fixedPointsOfSubgroup A Ω Q} ≃

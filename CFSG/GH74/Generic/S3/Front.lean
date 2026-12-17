@@ -10,12 +10,6 @@ namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.Blueprint Subgroup
 
-theorem isSimpleGroup_of_lieModel_L3 {K : Type} [Group K] {p f : ℕ}
-    (h : LieModel K .PSL 3 p f ∨ LieModel K .PSU 3 p f) : IsSimpleGroup K := by
-  rcases h with h | h
-  · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity K 3 p f (stated_of_lieModel_PSL h)).2
-  · exact (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity K 3 p f (stated_of_lieModel_PSU h)).2
-
 theorem rankCertified_two_of_eps {K : Type} [Group K]
     (he : ∃ p f : ℕ, (LieModel K .PSL 3 p f ∧ p ^ f % 4 = 1) ∨
       (LieModel K .PSU 3 p f ∧ p ^ f % 4 = 3)) : RankCertified K 2 := by

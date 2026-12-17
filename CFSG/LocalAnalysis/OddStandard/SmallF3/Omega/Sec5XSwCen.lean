@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5XSwList
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -13,14 +14,7 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open CFSG.LieType.Multipliers.U43 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Quasithin.H13.U43 CFSG.KGroups.U43 Certificates.Asc82Swap
 
-private lemma natAny_eq_true (n : ℕ) (f : (i : ℕ) → i < n → Bool) :
-    Nat.any n f = true ↔ ∃ i, ∃ h : i < n, f i h = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  constructor
-  · rintro ⟨x, -, hx⟩; exact ⟨x.1, x.2, hx⟩
-  · rintro ⟨i, hi, hf⟩; exact ⟨⟨i, hi⟩, List.mem_finRange _, hf⟩
-
-private lemma commB_eq_true {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)}
+public lemma commB_eq_true {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)}
     (ht : Rep n t g) (hu : Rep n u h) : commB n t u = true ↔ g * h = h * g := by
   rw [commB, eqA_iff (rep_compA ht hu) (rep_compA hu ht)]
 
@@ -30,17 +24,11 @@ private lemma conjArr_getElem {O Oi : Array (Array ℕ)} {ga : Array ℕ} {k : �
   unfold conjArr
   rw [getElem!_pos _ k (by simpa using hk), Array.getElem_map, Array.getElem_range]
 
-private lemma rep_inv_of_invsOK {L Li : Array (Array ℕ)} (h : invsOK 820 L Li = true)
-    {i : ℕ} (hi : i < L.size) {s : X₀} (hs : Rep 820 L[i]! (psi s)) :
-    Rep 820 Li[i]! (psi (s⁻¹)) := by
-  have := rep_inv_of_isInvA hs (invsOK_spec h i hi)
-  rwa [← map_inv] at this
-
 private lemma conjArr_rep {O Oi : Array (Array ℕ)} {ga : Array ℕ} {g : X₀}
     (hg : Rep 820 ga (psi g)) (hOi : invsOK 820 O Oi = true) {k : ℕ} (hk : k < O.size)
     {o : X₀} (ho : Rep 820 O[k]! (psi o)) :
     Rep 820 (conjArr 820 O Oi ga)[k]! (psi (o * g * o⁻¹)) := by
-  have hOi' : Rep 820 Oi[k]! (psi (o⁻¹)) := rep_inv_of_invsOK hOi hk ho
+  have hOi' : Rep 820 Oi[k]! (psi (o⁻¹)) := sw_rep_inv hOi hk ho
   rw [conjArr_getElem hk]
   have h1 : Rep 820 (compA 820 ga Oi[k]!) (psi g * psi (o⁻¹)) := rep_compA hg hOi'
   have h2 : Rep 820 (compA 820 O[k]! (compA 820 ga Oi[k]!))
@@ -68,7 +56,7 @@ theorem sw_cenB_iff {O Oi : Array (Array ℕ)} (hO : SwCover O {o | o ∈ SwC �
           = psi h * psi (o * g * o⁻¹) := map_mul psi h _
         _ = psi (o * g * o⁻¹) * psi h := hEq
         _ = psi ((o * g * o⁻¹) * h) := (map_mul psi _ h).symm
-    exact psi_inj hcalc
+    exact CFSG.LieType.Multipliers.U43.psi_injective hcalc
   · intro hmain
     rw [cenB, Array.all_eq_true]
     intro k hk
@@ -96,8 +84,8 @@ theorem sw_t1_sound {L O Oi : Array (Array ℕ)} (hL : SwCover L (SwC : Set X₀
   rcases ht1 with h | h
   · rcases h with h | h
     · simp at h
-    · exact Or.inl (psi_inj ((eqA_iff hjrep hone).1 h))
-  · exact Or.inr (psi_inj ((eqA_iff hjrep hxA).1 h))
+    · exact Or.inl (CFSG.LieType.Multipliers.U43.psi_injective ((eqA_iff hjrep hone).1 h))
+  · exact Or.inr (CFSG.LieType.Multipliers.U43.psi_injective ((eqA_iff hjrep hxA).1 h))
 
 theorem sw_t2_sound {L Li O Oi : Array (Array ℕ)} (hL : SwCover L (SwC : Set X₀))
     (hLi : invsOK 820 L Li = true) (hO : SwCover O {o | o ∈ SwC ∧ Odd (orderOf o)})
@@ -109,11 +97,11 @@ theorem sw_t2_sound {L Li O Oi : Array (Array ℕ)} (hL : SwCover L (SwC : Set X
     ∃ c ∈ SwC, (∀ o ∈ SwC, Odd (orderOf o) → o ∈ SwCen g₂ → c⁻¹ * o * c ∈ SwCen g₁) ∧
       (∀ o ∈ SwC, Odd (orderOf o) → o ∈ SwCen g₁ → c * o * c⁻¹ ∈ SwCen g₂) := by
   unfold t2Check at hT
-  obtain ⟨kc, hkc, hval⟩ := (natAny_eq_true L.size _).mp hT
+  obtain ⟨kc, hkc, hval⟩ := (natAny_iff L.size _).mp hT
   rw [Bool.and_eq_true_iff] at hval
   obtain ⟨hX1, hX2⟩ := hval
   obtain ⟨c, hc, hLc⟩ := hL.1 kc hkc
-  have hLic : Rep 820 Li[kc]! (psi (c⁻¹)) := rep_inv_of_invsOK hLi hkc hLc
+  have hLic : Rep 820 Li[kc]! (psi (c⁻¹)) := sw_rep_inv hLi hkc hLc
   refine ⟨c, hc, ?_, ?_⟩
   · intro o hoC hoOdd hoCen
     obtain ⟨k, hk, hkrep⟩ := hO.2 o ⟨hoC, hoOdd⟩

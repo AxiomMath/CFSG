@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312AJ
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Gen
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 
@@ -221,7 +222,7 @@ theorem zcentFor_F4
     have hQO := subgroupOf_le_pCoreOf (C := F4.reeGamma K a)
       (B := perfectCore ((F4.reeParabolic K a {⟨1, by decide⟩}).subgroupOf (F4.reeGamma K a)))
       (isPGroup_rad ha hK _) (fun q hq => hup _ q (by rw [hPL]; exact hVB hq))
-      (fun b hb => parabolic_le_normalizer_rad _ (by
+      (fun b hb => LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement _ (by
         rw [← hPL]; exact Subgroup.mem_subgroupOf.1 (perfectCore_le _ hb)))
     have hvC : (v : ModGL F4.tag K) ∈ Subgroup.centralizer
         (F4.reeFixedOrbitComplementUnipotent K a ⟨1, by decide⟩ : Set (ModGL F4.tag K)) :=

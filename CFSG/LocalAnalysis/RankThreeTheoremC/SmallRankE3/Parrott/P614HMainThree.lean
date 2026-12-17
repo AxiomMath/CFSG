@@ -1,12 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614R3Defs
-import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HMain
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HA5
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HB
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HOdd
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HConstr
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -53,7 +53,7 @@ theorem piece620Three_holds : Piece620Three := by
     rcases hkbar with ⟨⟨f, hf, hk⟩, -⟩ | ⟨f, hf, hk⟩
     · left
       rw [card_kbar_eq hyp h618 f hf hk]
-      exact card_alternatingGroup_five
+      exact card_alternatingGroup_fin_five
     · right
       rw [card_kbar_eq hyp h618 f hf hk]
       exact L32Insp.card_GL

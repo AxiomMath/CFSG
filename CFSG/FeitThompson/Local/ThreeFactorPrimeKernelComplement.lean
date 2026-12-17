@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.PGroup
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -18,7 +19,7 @@ variable {E : Type*} [Group E]
 private theorem natCard_sup_of_coe_mul_of_inf_eq_bot {H K : Subgroup E}
     (hmul : (↑(H ⊔ K) : Set E) = (H : Set E) * (K : Set E)) (hinf : H ⊓ K = ⊥) :
     Nat.card (H ⊔ K : Subgroup E) = Nat.card H * Nat.card K := by
-  have h := natCard_mul_mul_natCard_inf H K
+  have h := card_setMul_mul_card_inf H K
   rw [hinf, Subgroup.card_bot, mul_one, ← hmul] at h
   simpa using h
 
@@ -97,7 +98,7 @@ theorem card_A0_mul_card_sup :
 
 theorem inf_A0_sup : A0 ⊓ (E3 ⊔ (P0 ⊔ E1) : Subgroup E) = ⊥ := by
   have := hd.normal_A0
-  have h := natCard_mul_mul_natCard_inf A0 (E3 ⊔ (P0 ⊔ E1))
+  have h := card_setMul_mul_card_inf A0 (E3 ⊔ (P0 ⊔ E1))
   rw [← Subgroup.normal_mul A0 (E3 ⊔ (P0 ⊔ E1)), hd.sup_A0_sup, Subgroup.coe_top,
     Nat.card_univ, ← hd.card_A0_mul_card_sup] at h
   have hpos : 0 < Nat.card A0 * Nat.card (E3 ⊔ (P0 ⊔ E1) : Subgroup E) :=

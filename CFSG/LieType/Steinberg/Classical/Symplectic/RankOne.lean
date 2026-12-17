@@ -99,14 +99,6 @@ theorem blockHom_lower (hpq : p ≠ q) (c : F) :
 
 end Block
 
-theorem coe_sl2Upper (c : F) :
-    ((sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      !![1, c; 0, 1] := rfl
-
-theorem coe_sl2Lower (c : F) :
-    ((sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      !![1, 0; c, 1] := rfl
-
 theorem mem_closure_sl2 (A : Matrix.SpecialLinearGroup (Fin 2) F) :
     A ∈ Subgroup.closure (Set.range (sl2Upper (k := F)) ∪ Set.range sl2Lower) := by
   set S := Subgroup.closure (Set.range (sl2Upper (k := F)) ∪ Set.range sl2Lower)
@@ -123,8 +115,8 @@ theorem mem_closure_sl2 (A : Matrix.SpecialLinearGroup (Fin 2) F) :
         sl2Upper ((B 1 1 - 1) / B 1 0) := by
       ext i j
       have h := hdet B
-      rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper,
-        coe_sl2Lower, coe_sl2Upper]
+      rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper',
+        HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower', HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper']
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp <;>
         first | ring1 | linear_combination h | linear_combination -h
     rw [hB]
@@ -137,7 +129,7 @@ theorem mem_closure_sl2 (A : Matrix.SpecialLinearGroup (Fin 2) F) :
       simp at this
     have hLA : ((sl2Lower 1 * A : Matrix.SpecialLinearGroup (Fin 2) F) :
         Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 := by
-      rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower]
+      rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
       simp [Matrix.mul_apply, Fin.sum_univ_two, hc, h00]
     have e : A = (sl2Lower 1)⁻¹ * (sl2Lower 1 * A) := by group
     rw [e]

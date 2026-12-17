@@ -136,23 +136,6 @@ public def smulIso (c : CentralizerSetup G) (g : G) :
     intro V W
     simpa using adj_smul_iff c g V W
 
-private lemma stabilizer_base_eq_normalizer (c : CentralizerSetup G) :
-    MulAction.stabilizer G (UConjugates.base c) =
-      Subgroup.normalizer (c.U : Set G) := by
-  ext g
-  constructor
-  · intro hg
-    rw [MulAction.mem_stabilizer_iff] at hg
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    have hg' : (g • UConjugates.base c : UConjugates c).1 = (UConjugates.base c).1 :=
-      congrArg Subtype.val hg
-    change Subgroup.map (MulAut.conj g) c.U = c.U
-    simpa [conjugateSubgroup, UConjugates.smul_def, UConjugates.base_val] using hg'
-  · intro hg
-    rw [MulAction.mem_stabilizer_iff]
-    apply Subtype.ext
-    exact Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-
 private lemma hhat_ne_top
     (_hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (d : FirstCaseCountData c) :
@@ -176,16 +159,16 @@ public theorem hhat_normalizer_U
     intro hbot
     have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
     have hfour : Nat.card (twoCoreOf c.Hhat) = 4 :=
-      (firstCase_klein_V_klein c hklein).card_four
+      (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
-  exact theorem26_normalizer_U_eq_Hhat hmin c hO2 (lemma_2_2 hmin c).2
+  exact branch_one_normalizer_U_eq_Hhat hmin c hO2 (lemma_2_2 hmin c).2
 
 /-- The stabilizer of the base conjugate `U` is `Ĥ`. -/
 public theorem stabilizer_base_eq_hhat
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c) :
     MulAction.stabilizer G (UConjugates.base c) = c.Hhat := by
-  rw [stabilizer_base_eq_normalizer, hhat_normalizer_U hmin c hfirst]
+  rw [UConjugates.stabilizer_eq_normalizer, hhat_normalizer_U hmin c hfirst]
 
 /-- The normal core of `Ĥ = N_G(U)` is trivial: a nontrivial normal core
 would be all of the simple group `G`, but it is contained in the proper
@@ -220,7 +203,7 @@ public theorem faithfulSMul (hmin : IsMinimalCounterexample G)
       rw [MulAction.mem_stabilizer_iff]
       exact hxfix
     have hxN : x ∈ Subgroup.normalizer (c.U : Set G) := by
-      rw [← stabilizer_base_eq_normalizer c]
+      rw [← UConjugates.stabilizer_eq_normalizer c]
       exact hxStab
     have hklein : IsKleinFour (pCore 2 c.Hhat) :=
       firstCase_twoCore_isKleinFour hmin c hfirst
@@ -228,11 +211,11 @@ public theorem faithfulSMul (hmin : IsMinimalCounterexample G)
       intro hbot
       have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
       have hfour : Nat.card (twoCoreOf c.Hhat) = 4 :=
-        (firstCase_klein_V_klein c hklein).card_four
+        (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
       omega
     have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
     have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-      theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+      branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
     simpa [hNorm] using hxN
   have hsimple : IsSimpleGroup G := minimalCounterexample_isSimple hmin
   have hker : φ.ker = ⊥ ∨ φ.ker = ⊤ :=

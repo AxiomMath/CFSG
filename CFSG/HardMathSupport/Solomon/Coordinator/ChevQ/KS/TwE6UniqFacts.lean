@@ -67,7 +67,7 @@ theorem frame_of_edge {L : Type} [Field L] {x y : Option (Fin Tag.E6.rank)}
       subst hc
       exact e6_frames x y hxy) v
   exact ⟨ψ, σ, hψ, fun a b hab =>
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl))
+    Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl))
       (hψ.isRoot a b hab), hσ⟩
 
 

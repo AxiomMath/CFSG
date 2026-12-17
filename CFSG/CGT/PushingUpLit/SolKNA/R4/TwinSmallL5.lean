@@ -86,7 +86,7 @@ end Sl5
 
 theorem twoBlockShape_l5 {F : Type} [Group F] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h5 : 5 ≤ p ^ f) (hm : LieModel F .PSL 5 p f) : TwoBlockShape F := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
   have h4 : 4 ≤ Nat.card K := by rw [hK]; omega
   let θ : SL(5, K) →* F := e.symm.toMonoidHom.comp

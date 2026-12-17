@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.GL52.SylowThree
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -51,7 +52,7 @@ theorem exists_frob73 {β : G52} (hβ : orderOf β = 3) :
   have hβp : IsPGroup 3 (Subgroup.zpowers β) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hβ, pow_one])
   obtain ⟨P, hP⟩ := hβp.exists_le_sylow
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow P₀ P
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj P₀ P
   have hβP : β ∈ (P : Subgroup G52) := hP (Subgroup.mem_zpowers β)
   rw [hc, hP₀] at hβP
   obtain ⟨x, hx, hxβ⟩ := hβP

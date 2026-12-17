@@ -4,6 +4,7 @@ public import CFSG.Open.StatedDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.GL3TwoOrder
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -278,8 +279,8 @@ lemma le_of_le_union (P A B : Subgroup (GL (Fin 3) (ZMod 2)))
     (h : ∀ g ∈ P, g ∈ A ∨ g ∈ B) : P ≤ A ∨ P ≤ B := by
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨a, ha, haA⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨b, hb, hbB⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+  obtain ⟨a, ha, haA⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+  obtain ⟨b, hb, hbB⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
   have haB : a ∈ B := (h a ha).resolve_left haA
   have hbA : b ∈ A := (h b hb).resolve_right hbB
   rcases h (a * b) (P.mul_mem ha hb) with hab | hab

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveAbstract
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexTower
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -56,7 +57,7 @@ theorem outPNiceP_of_idxG2 (p : ℕ) [OddPrime p]
       (GaloisField q.p q.exponent) hK
     have hq3 : 3 ≤ q.card :=
       (TauCeti.LieTypeIndex.inStandardRange_iff _).1 ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-    have hcard : q.card = 2 ^ q.exponent := card_eq_two_pow_of_p_eq_two hd'
+    have hcard : q.card = 2 ^ q.exponent := card_two_pow hd'
     have hm : 2 ≤ q.exponent := by
       by_contra hm
       have h1 : 2 ^ q.exponent ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -64,7 +65,7 @@ theorem outPNiceP_of_idxG2 (p : ℕ) [OddPrime p]
     have hL : CFSG.Blueprint.LieModel X .G2 0 2 q.exponent :=
       (CFSG.RankThree.PartOne.Sec66T.lieModel_untwisted_iff
         CFSG.RankThree.PartOne.Sec66T.untwistedTag_G2).mpr ⟨rfl,
-        CFSG.RankThree.PartOne.Sec66T.admissible_G2 hm, GaloisField q.p q.exponent, inferInstance,
+        CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hm, GaloisField q.p q.exponent, inferInstance,
         inferInstance, hK.trans hcard, ⟨e.trans b.symm⟩⟩
     rcases hL with ⟨ht, -⟩ | ⟨-, -, hch⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
     · simp [CFSG.Blueprint.classicalTags] at ht

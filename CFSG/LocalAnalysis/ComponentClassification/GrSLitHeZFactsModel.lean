@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGSGen
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -13,16 +14,14 @@ open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.Sporadic.SmallOddCore CFSG.Sporadic.
 section Layer
 
 
-theorem heK0_le_heP : heK0 ≤ heP := (gsFixedLayer_le_inf heP _).trans inf_le_left
-
 theorem card_center_heK0 : Nat.card (center ↥heK0) = 4 := by
   have h : heZ0 = HeLay.rho0.ker.map (centralizerIn heP (heGenPerm 0)).subtype := by
     apply le_antisymm
     · intro z hz
       have hz' := hz
-      rw [heZ0, LocalAnalysis.ComponentInitial.mem_map_center_iff] at hz'
+      rw [heZ0, Quasithin.SteinbergBQ.mem_map_center_subtype] at hz'
       obtain ⟨hzK, hzc⟩ := hz'
-      rcases eq_of_comm_heK0 (heK0_le_heP hzK) (fun k hk => (hzc k hk).symm) with
+      rcases eq_of_comm_heK0 (CFSG.ComponentClassification.GrSLit.HeGS.heK0_le hzK) (fun k hk => (hzc k hk).symm) with
         rfl | rfl | rfl | rfl
       · exact one_mem _
       · exact ⟨heGST0, heGST0_mem_ker, rfl⟩

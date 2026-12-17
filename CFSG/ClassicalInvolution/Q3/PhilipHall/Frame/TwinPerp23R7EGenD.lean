@@ -233,7 +233,7 @@ theorem p23EGenD_proved : P23EGenD n := by
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
   have hzg : IsUniqueInvolution (conjSub g (tightCore R)) (u * e) := by
-    have := TwinPerpV3.A6jB.isUniqueInvolution_conjSub hz g
+    have := IsUniqueInvolution.conj hz g
     rwa [hd.hgt] at this
   have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
     hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)

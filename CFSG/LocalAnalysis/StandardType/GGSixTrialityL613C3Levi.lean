@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613C3Sylow
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -173,7 +175,7 @@ theorem leviGL_mem_isometries (A : Matrix.SpecialLinearGroup (Fin 3) K) :
 
 theorem range_leviGL_le : (leviGL (K := K)).range ≤ matrixDerived (coordinateQuadPlus 4 K) := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have hperf : ⁅(leviGL (K := K)).range, (leviGL (K := K)).range⁆ = (leviGL (K := K)).range :=
     Subgroup.isPerfect_iff.mp (Group.IsPerfect.range _)
   have hiso : (leviGL (K := K)).range ≤ matrixIsometries (coordinateQuadPlus 4 K) := by
@@ -195,7 +197,7 @@ theorem act_leviOm (A : Matrix.SpecialLinearGroup (Fin 3) K) (v : Fin (2 * 4) �
 theorem commutator_range_leviOm :
     ⁅(leviOm (K := K)).range, (leviOm (K := K)).range⁆ = (leviOm (K := K)).range := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   exact Subgroup.isPerfect_iff.mp (Group.IsPerfect.range _)
 
 end Hom
@@ -234,7 +236,7 @@ theorem leviOm_scalar {ω : Kˣ} (hω3 : ω ^ 3 = 1) :
       zStd ω := by
   have hc : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
   have hc' : ((ω : K))⁻¹ ^ 3 = 1 := by rw [inv_pow, hc, inv_one]
-  refine om8_ext fun v => ?_
+  refine OrdPTriLayer.eq_of_act fun v => ?_
   rw [act_leviOm, zStd, act_dg]
   refine vec_ext (fun l => ?_) ?_ (fun l => ?_) ?_
   · rw [leviVec_ie_castSucc, coe_scalarSL, Matrix.smul_mulVec, Matrix.one_mulVec, twHom_ie,
@@ -253,7 +255,7 @@ theorem card_specialLinear_le :
       (Matrix.SpecialLinearGroup (Fin 3) K)).card_eq_card_quotient_mul_card_subgroup,
     Nat.card_congr (projectiveSpecialLinearGroupEquivStatedProj 3 K).toEquiv,
     Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 3)).toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, Fintype.card_fin, mul_comm]
+    natCard_rootsOfUnity_eq_gcd, Fintype.card_fin, mul_comm]
   exact Nat.mul_le_mul_right _ (Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_right _ _))
 
 omit [CharP K 2] in

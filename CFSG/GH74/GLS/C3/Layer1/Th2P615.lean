@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BkL114SE
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalK10Proof
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61Strong
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +50,7 @@ theorem mem_of_even_mem_sup_swap {F : Subgroup (Perm (Fin 7))} {t σ : Perm (Fin
     intro f hf q hq
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
     exact ((hdisj f hf).commute.zpow_right n).eq
-  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hσ
+  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hσ
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
   obtain ⟨x, y, hxy, rfl⟩ := ht
   have hsf : Equiv.Perm.sign f = 1 := Equiv.Perm.mem_alternatingGroup.1 (hF hf)

@@ -15,15 +15,6 @@ open scoped commutatorElement
 
 namespace Item22Res3Proof
 
-theorem le_normalizer_of_conj_mem {H : Type*} [Group H] {X S : Subgroup H}
-    (h : ∀ x ∈ X, ∀ y ∈ S, x * y * x⁻¹ ∈ S) : X ≤ Subgroup.normalizer (S : Set H) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h x hx y, fun hy => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hy
-  rwa [inv_inv, show x⁻¹ * (x * y * x⁻¹) * x = y by group] at this
-
 theorem commutator_eq_bot_of_isCyclic {G : Type*} [Group G] [Finite G] {C D : Subgroup G}
     [IsCyclic C] (hC : IsPGroup 2 C) (hD : IsPGroup 3 D)
     (hDC : D ≤ Subgroup.normalizer (C : Set G)) : ⁅C, D⁆ = ⊥ := by

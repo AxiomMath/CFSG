@@ -4,16 +4,14 @@ public import Certificates.Data.Kernel.J4Loc.Trio
 public import CFSG.Certificates.Kernel.J4Q.RepQT2B
 public import CFSG.Sporadic.J4.QTElem
 public import CFSG.Sporadic.J4.QTRankNative
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
 namespace CFSG.KS.J4Loc
 
 open CFSG.KC.J4Q CFSG.KC.J4Loc CFSG.KC.Loop CFSG.Sporadic.J4.QT
-
-theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
 
 theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   rw [andB_eq, Bool.and_eq_true] at h
@@ -155,28 +153,6 @@ theorem testBit_fld (c k r : ℕ) (hr : r < 11) :
   rw [fld_eq, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
   simp [hr, Nat.add_comm]
 
-theorem eq_of_pairwise_lt : ∀ {l l' : List ℕ}, l.Pairwise (· < ·) → l'.Pairwise (· < ·) →
-    (∀ x, x ∈ l ↔ x ∈ l') → l = l'
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => absurd ((h b).2 List.mem_cons_self) List.not_mem_nil
-  | a :: _, [], _, _, h => absurd ((h a).1 List.mem_cons_self) List.not_mem_nil
-  | a :: l, b :: l', h1, h2, h => by
-    rw [List.pairwise_cons] at h1 h2
-    have hab : a = b := by
-      rcases List.mem_cons.1 ((h a).1 List.mem_cons_self) with e | ha
-      · exact e
-      · rcases List.mem_cons.1 ((h b).2 List.mem_cons_self) with e | hb
-        · exact e.symm
-        · exact absurd (lt_trans (h2.1 a ha) (h1.1 b hb)) (lt_irrefl b)
-    subst hab
-    refine congrArg _ (eq_of_pairwise_lt h1.2 h2.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩)
-    · rcases List.mem_cons.1 ((h x).1 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd (e ▸ h1.1 x hx) (lt_irrefl x)
-      · exact e
-    · rcases List.mem_cons.1 ((h x).2 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd (e ▸ h2.1 x hx) (lt_irrefl x)
-      · exact e
-
 theorem code_inj {c c' : ℕ} (h : sortedC c = true) (h' : sortedC c' = true)
     (he : (octL c).toFinset = (octL c').toFinset) : c = c' := by
   have hl : octL c = octL c' := eq_of_pairwise_lt (octL_sorted h) (octL_sorted h')
@@ -232,7 +208,7 @@ theorem octOK_spec {LR : List (List ℕ)} {TK TR N I0 i : ℕ} (h : octOK LR TK 
         (octF TK i).image (actK (rowL LR l)) = octF TK (fld 12 (fld 96 TR i) l)) ∧
       treeOK TR N I0 i (fld 96 TR i) = true := by
   unfold octOK at h
-  rw [strictB_eq, strictB_eq, strictB_eq] at h
+  rw [KC.J4NPV.vj_strictB_eq, KC.J4NPV.vj_strictB_eq, KC.J4NPV.vj_strictB_eq] at h
   obtain ⟨hs, h⟩ := andB_true h
   obtain ⟨hn, h⟩ := andB_true h
   obtain ⟨hx, h⟩ := andB_true h
@@ -249,7 +225,7 @@ theorem octOK_spec {LR : List (List ℕ)} {TK TR N I0 i : ℕ} (h : octOK LR TK 
     · exact lt_of_blt hn
   · exact (mem_keyK _ _).1 (by rw [← bitB_eq]; exact allL_spec (allL_spec hx a ha) b hb)
   · have h1 := allR_spec hl l hl'
-    rw [strictB_eq] at h1
+    rw [KC.J4NPV.vj_strictB_eq] at h1
     obtain ⟨h1, h2⟩ := andB_true h1
     refine ⟨lt_of_blt h1, ?_⟩
     ext x
@@ -266,16 +242,16 @@ theorem treeOK_spec {TR N I0 i r : ℕ} (h : treeOK TR N I0 i r = true) :
         fld 12 (fld 96 TR (fld 12 r 6)) (fld 4 r 21) = i ∧
         fld 8 (fld 96 TR (fld 12 r 6)) 11 + 1 = fld 8 r 11) := by
   unfold treeOK at h
-  rw [strictB_eq] at h
+  rw [KC.J4NPV.vj_strictB_eq] at h
   cases hd : Nat.beq (fld 8 r 11) 0
   · rw [hd] at h
     change (strictB (fld 12 r 6) fun p => strictB (fld 4 r 21) fun l => andB (Nat.blt p N)
       (andB (Nat.blt l 6) (strictB (fld 96 TR p) fun rp => andB (Nat.beq (fld 12 rp l) i)
         (Nat.beq (Nat.succ (fld 8 rp 11)) (fld 8 r 11))))) = true at h
-    rw [strictB_eq, strictB_eq] at h
+    rw [KC.J4NPV.vj_strictB_eq, KC.J4NPV.vj_strictB_eq] at h
     obtain ⟨h1, h⟩ := andB_true h
     obtain ⟨h2, h⟩ := andB_true h
-    rw [strictB_eq] at h
+    rw [KC.J4NPV.vj_strictB_eq] at h
     obtain ⟨h3, h4⟩ := andB_true h
     refine ⟨fun h0 => by rw [h0] at hd; exact absurd hd (by decide), fun _ =>
       ⟨lt_of_blt h1, lt_of_blt h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S13K.KF133One
 import CFSG.RankThree.PartOne.HNB.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,6 +18,6 @@ theorem normalizes_L (h : Sec12Hyp G p A c L E) (hF : Sec12Facts G p A c L E) :
   intro x hx
   have hxc : x * c = c * x := (Subgroup.mem_centralizer_iff.mp (h.E_le hx) c h.c_mem).symm
   exact hF.twoB (Subgroup.mem_inf.2
-    ⟨HNB.mem_normalizer_zpowers_of_commute hxc, Subgroup.le_normalizer hx⟩)
+    ⟨normalizer_zpowers_of_commute hxc, Subgroup.le_normalizer hx⟩)
 
 end CFSG.RankThree.PartOne.K133

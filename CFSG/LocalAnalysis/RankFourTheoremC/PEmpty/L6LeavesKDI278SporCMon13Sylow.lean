@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.NonabelianCube
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PowerMap
 public import CFSG.RankThree.GroupTheory.SteinbergBKTwoStageAutomorphismKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,10 +17,6 @@ open scoped commutatorElement
 section Core
 
 variable {K : Type*} [Group K]
-
-theorem le_pCore_of_normal_isPGroup {p : ℕ} {N : Subgroup K} (hN : N.Normal) (hNp : IsPGroup p N) :
-    N ≤ CFSG.pCore p K :=
-  le_sSup (show N ∈ {L : Subgroup K | L.Normal ∧ IsPGroup p L} from ⟨hN, hNp⟩)
 
 def conjRestr (N : Subgroup K) [N.Normal] : K →* MulAut N where
   toFun k :=
@@ -81,7 +78,7 @@ theorem sylow_normal_of_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
   have hC₀ : Subgroup.centralizer (P₀ : Set K) ≤ P₀ :=
     CFSG.centralizer_pCore_le_pCore_of_pPrimeCore_eq_bot hsolv hcore
   have hmaxP : ∀ N : Subgroup K, N.Normal → IsPGroup p N → N ≤ P₀ :=
-    fun N hN hNp => le_pCore_of_normal_isPGroup hN hNp
+    fun N hN hNp => Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hN hNp
   have hZP : Subgroup.zpowers c ≤ P₀ := hmaxP _ hZn hZp
   have hP₀S : P₀ ≤ S := by
     have := hP₀n
@@ -247,11 +244,6 @@ theorem inf_eq_bot_of_not_dvd {p : ℕ} [hp : Fact p.Prime] {H T : Subgroup K}
   · exact Subgroup.eq_bot_of_card_eq _ h1
   · exact absurd (dvd_trans h1 hd) hH
 
-theorem card_subgroupOf_of_le' {R S : Subgroup K} (h : R ≤ S) :
-    Nat.card (R.subgroupOf S) = Nat.card R := by
-  rw [← Subgroup.card_map_of_injective S.subtype_injective, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.2 h]
-
 theorem balance_of_sylow_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
     {c : K} (hc : orderOf c = p) (hcz : c ∈ Subgroup.center K)
     {S : Subgroup K} (hSp : IsPGroup p S)
@@ -295,7 +287,7 @@ theorem balance_of_sylow_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
     have h := hSmax (R ⊔ S)
       (IsPGroup.to_sup_of_normal_right (CFSG.Open.IsElemAbelian.isPGroup hR) hSp) le_sup_right
     exact le_sup_left.trans h.le
-  have hRS' := hsub (R.subgroupOf S) (by rw [card_subgroupOf_of_le' hRS, hR2])
+  have hRS' := hsub (R.subgroupOf S) (by rw [natCard_subgroupOf hRS, hR2])
   obtain ⟨-, hRn', -, hcentR⟩ := hRS'
   have hRnorm : ∀ s ∈ S, ∀ r ∈ R, s * r * s⁻¹ ∈ R := by
     intro s hs r hr
@@ -442,7 +434,7 @@ theorem balance_of_sylow_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
         rwa [Subgroup.orderOf_mk] at this
       exact hY (dvd_trans h h1)
     have hcop : Nat.Coprime (orderOf y) (Nat.card (R.subgroupOf S)) := by
-      rw [card_subgroupOf_of_le' hRS, hR2]
+      rw [natCard_subgroupOf hRS, hR2]
       exact Nat.Coprime.pow_right 2 ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hord).symm
     have hφ := CFSG.SectionRank.Ccomm.coprime_automorphism_trivial_normal_factors
       (R.subgroupOf S) (CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Monster13.conjRestr S y)

@@ -75,7 +75,7 @@ theorem false_of_nontrivial_atom (hSB : FiveAction.ScalarBound) (hq2 : q ≠ 2)
     exact hYimg y (hX₁Y hy)
   have hV₁ne : imageSub (q := q) hLD hLX₁ ≠ ⊥ := by
     intro h
-    obtain ⟨x, hx, hxΦ⟩ := IsConcreteLE.exists_of_lt hd₁.irr.2.1
+    obtain ⟨x, hx, hxΦ⟩ := exists_mem_notMem_of_lt hd₁.irr.2.1
     have h1 : Additive.ofMul ((⟨x, hX₁D hx⟩ : ↥D) : ↥D ⧸ frattini ↥D) ∈
         imageSub (q := q) hLD hLX₁ := (mem_imageSub hLD hLX₁ _).mpr ⟨⟨x, hX₁D hx⟩, hx, rfl⟩
     rw [h] at h1

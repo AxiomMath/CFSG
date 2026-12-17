@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -23,16 +25,6 @@ theorem mem_of_apply_mem {B : Subgroup V} {σ : MulAut V} (hσB : ∀ b ∈ B, �
   have : y = x := σ.injective hyx
   rwa [← this]
 
-omit [Finite V] in
-theorem pow_apply_mem {B : Subgroup V} {σ : MulAut V} (hσB : ∀ b ∈ B, σ b ∈ B) (j : ℕ) :
-    ∀ b ∈ B, (σ ^ j) b ∈ B := by
-  induction j with
-  | zero => intro b hb; simpa using hb
-  | succ j ih =>
-    intro b hb
-    rw [pow_succ', MulAut.mul_apply]
-    exact hσB _ (ih b hb)
-
 theorem mul_inv_mem_of_index_three (hV : ∀ a b : V, a * b = b * a) (hVe : ∀ v : V, v ^ 3 = 1)
     {B C : Subgroup V} (hBC : B ≤ C) (hC : Nat.card C = 3 * Nat.card B)
     {σ : MulAut V} (hσ3 : ∃ k : ℕ, σ ^ 3 ^ k = 1) (hσB : ∀ b ∈ B, σ b ∈ B)
@@ -45,7 +37,7 @@ theorem mul_inv_mem_of_index_three (hV : ∀ a b : V, a * b = b * a) (hVe : ∀ 
   have hxo : orderOf x = 3 := orderOf_eq_prime (hVe x) hx1
   have hCeq : B ⊔ Subgroup.zpowers x = C := by
     apply Subgroup.eq_of_le_of_card_ge (sup_le hBC (Subgroup.zpowers_le.mpr hx))
-    rw [Step1919NarrowRank.card_sup_zpowers_of_orderOf B hxo hxB (fun z _ => hV z x), hC,
+    rw [Sec20.Res7.card_sup_zpowers B hxo hxB (fun z _ => hV z x), hC,
       mul_comm]
   have hBN : Subgroup.zpowers x ≤ Subgroup.normalizer (B : Set V) := fun g _ => by
     rw [Subgroup.mem_normalizer_iff]
@@ -77,7 +69,7 @@ theorem mul_inv_mem_of_index_three (hV : ∀ a b : V, a * b = b * a) (hVe : ∀ 
         rw [pow_two, MulAut.mul_apply, ← hbw, map_mul, map_pow, ← hbw, hsq]
       rw [e, show σ b * (b * b * x) * x⁻¹ = σ b * (b * b) by group]
       exact B.mul_mem (hσB b hb) (B.mul_mem hb hb)
-    have hσ2B : ∀ c ∈ B, (σ ^ 2) c ∈ B := pow_apply_mem hσB 2
+    have hσ2B : ∀ c ∈ B, (σ ^ 2) c ∈ B := mulAut_pow_apply_mem_of_stable hσB 2
     have hj : ∀ j : ℕ, ((σ ^ 2) ^ j) x * x⁻¹ ∈ B := by
       intro j
       induction j with
@@ -110,7 +102,7 @@ theorem card_sup_zpowers (hV : ∀ a b : V, a * b = b * a) (hVe : ∀ v : V, v ^
     {W : Subgroup V} {f : V} (hf : f ∉ W) :
     Nat.card (W ⊔ Subgroup.zpowers f : Subgroup V) = 3 * Nat.card W := by
   have hf1 : f ≠ 1 := fun h => hf (h ▸ W.one_mem)
-  rw [Step1919NarrowRank.card_sup_zpowers_of_orderOf W (orderOf_eq_prime (hVe f) hf1) hf
+  rw [Sec20.Res7.card_sup_zpowers W (orderOf_eq_prime (hVe f) hf1) hf
     (fun z _ => hV z f), mul_comm]
 
 theorem card_closure_le_of_flag (hV : ∀ a b : V, a * b = b * a) (hVe : ∀ v : V, v ^ 3 = 1)
@@ -264,7 +256,7 @@ theorem card_closure_le_of_compl (hV : ∀ a b : V, a * b = b * a) (hVe : ∀ v 
       rw [Subgroup.mem_normalizer_iff]
       intro h
       rw [hV g h, mul_inv_cancel_right]
-    have h1 := Sec6.card_sup_mul_card_inf hWN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hWN
     rw [inf_comm, hWF, Subgroup.card_bot, mul_one, hF9, hW3] at h1
     exact Subgroup.eq_of_le_of_card_ge le_top (by rw [h1, Subgroup.card_top, hV27])
   have hgen : ∀ τ₁ τ₂ : MulAut V, P τ₁ → P τ₂ → τ₁ f₁ = τ₂ f₁ → τ₁ f₂ = τ₂ f₂ → τ₁ = τ₂ := by
@@ -299,7 +291,7 @@ theorem eq_or_eq_top_of_invariant (hV : ∀ a b : V, a * b = b * a) (hVe : ∀ v
     rw [Subgroup.mem_normalizer_iff]
     intro h
     rw [hV g h, mul_inv_cancel_right]
-  have hcard := Sec6.card_sup_mul_card_inf hWFN
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hWFN
   have hsup : Nat.card (W ⊔ F : Subgroup V) ≤ 27 := by
     rw [← hV27, ← Subgroup.card_top (G := V)]
     exact Subgroup.card_le_of_le le_top

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
 public import CFSG.RankThree.PartOne.KFCL.L4Block
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34TCModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -26,7 +28,7 @@ theorem chiP_sq_of_nf_one {α : MulAut (projectiveSL 3 k)} {A : GL (Fin 3) k} {b
     ∀ u : projUpperTriangular 3 k, ∃ h : α u ∈ projUpperTriangular 3 k,
       chiP (⟨α u, h⟩ : projUpperTriangular 3 k) = chiP u ^ 2 := by
   have hσ : ∀ a, frobeniusEquiv k 2 a = a ^ 2 := fun a => frobeniusEquiv_apply k 2 a
-  rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases b with rfl | rfl
   · have hα : α = LinearFlag.conjAut 3 k A * fieldAut 3 k (frobeniusEquiv k 2) := by
       rw [hnf]
       simp [nf, val_one_two]
@@ -40,7 +42,7 @@ theorem chiP_sq_of_nf_one {α : MulAut (projectiveSL 3 k)} {A : GL (Fin 3) k} {b
           α (fieldAut 3 k (frobeniusEquiv k 2) u) := by
         rw [hα, MulAut.mul_apply, hff]
       rw [h1]
-      exact hαU _ (fieldAut_mem_projUnitriangular _ hu)
+      exact hαU _ (A6.Aut20.fieldAut_mem20 _ hu)
     obtain ⟨x, g, hg, hdec⟩ := exists_decomp hAU
     intro u
     have h1 : α u = (LinearFlag.conjAut 3 k (diagGL x) * MulAut.conj (proj 3 k g))
@@ -124,7 +126,7 @@ theorem exists_psi :
     simp only [SemidirectProduct.mul_left, SemidirectProduct.one_left] at h2
     rw [inversionAction_apply] at h2
     simp only [add_zero, ↓reduceIte] at h2
-    have h3 := units_pow_three hk (GeneralLinearGroup.det A)
+    have h3 := units_pow_three_of_card_four hk (GeneralLinearGroup.det A)
     calc GeneralLinearGroup.det A = GeneralLinearGroup.det A ^ 3 *
         (GeneralLinearGroup.det A * GeneralLinearGroup.det A)⁻¹ := by group
       _ = 1 := by rw [h3, h2, inv_one, one_mul]

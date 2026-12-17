@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.A1cA132Struct
 public import CFSG.Quasithin.Background.C1PackS15205E
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,8 +62,8 @@ theorem Ys_abelian_of_eigen' (h : S152Y.Data T Mc M)
     simp only [commutatorElement_def]; group
   have hy₁k₁ : y₁ * k₁ ∈ S152Y.Ys T Mc M := (S152Y.Ys T Mc M).mul_mem hy₁ hk₁.1
   have hstep : ⁅r * y₁ * r⁻¹, r * y₂ * r⁻¹⁆ = ⁅y₁, y₂⁻¹⁆ := by
-    rw [e₁', e₂', commutator_mul_central_right (hKc k₂ hk₂ _ hy₁k₁).symm,
-      commutator_mul_central_left (hKc k₁ hk₁ _ ((S152Y.Ys T Mc M).inv_mem hy₂)).symm]
+    rw [e₁', e₂', commutator_mul_right_of_commute (hKc k₂ hk₂ _ hy₁k₁).symm,
+      commutatorElement_mul_left_of_commute (hKc k₁ hk₁ _ ((S152Y.Ys T Mc M).inv_mem hy₂)).symm]
   have hinvc : ⁅y₁, y₂⁻¹⁆ = ⁅y₁, y₂⁆⁻¹ := by
     have e : ⁅y₁, y₂⁻¹⁆ = y₂⁻¹ * ⁅y₁, y₂⁆⁻¹ * y₂ := by
       simp only [commutatorElement_def]; group
@@ -74,7 +77,7 @@ theorem Ys_abelian_of_eigen' (h : S152Y.Data T Mc M)
     calc ⁅y₁, y₂⁆ * ⁅y₁, y₂⁆ = ⁅y₁, y₂⁆ * ⁅y₁, y₂⁆⁻¹ := by rw [← hcc]
       _ = 1 := mul_inv_cancel _
   have hc1 : ⁅y₁, y₂⁆ = 1 :=
-    eq_one_of_odd_of_two_power (S152Y.Data.Ys_inf_ker_odd h _ hcK) hc2
+    eq_one_of_odd_orderOf (S152Y.Data.Ys_inf_ker_odd h _ hcK) hc2
   have hcomm12 : Commute y₁ y₂ := commutatorElement_eq_one_iff_mul_comm.mp hc1
   have hdecomp : ∀ a ∈ S152Y.Ys T Mc M, ∃ k ∈ S152Y.Ys T Mc M ⊓ (S152Y.piStar h).ker,
       ∃ i j : ℕ, a = k * (y₁ ^ i * y₂ ^ j) := by
@@ -120,11 +123,11 @@ theorem Ctr5.Rbar_centralizes_Q (c : Ctr5 T Mc M M₁) {Q : Subgroup (MulAut (V1
   have hd := c.std.data
   have hRM : pCoreOf 2 (M₁ ⊓ M) ≤ M := (pCoreOf_le 2 _).trans inf_le_right
   have hR2 : IsPGroup 2 (autOn (pCoreOf 2 (M₁ ⊓ M)) (V154 T Mc M)) :=
-    isPGroup_autOn' (pCoreOf_isPGroup 2 _) (hRM.trans hd.hMV)
+    isPGroup_autOn (pCoreOf_isPGroup 2 _) (hRM.trans hd.hMV)
   intro ρ hρ q hq
   have hHN : autOn (M₁ ⊓ M) (V154 T Mc M) ≤
       Subgroup.normalizer (autOn (pCoreOf 2 (M₁ ⊓ M)) (V154 T Mc M) : Set (MulAut (V154 T Mc M))) :=
-    autOn_le_normalizer_autOn (inf_le_right.trans hd.hMV) (hRM.trans hd.hMV)
+    Setup.Lift.autOn_le_normalizer_autOn (inf_le_right.trans hd.hMV) (hRM.trans hd.hMV)
       (le_normalizer_pCoreOf 2 (M₁ ⊓ M))
   have hconj : q * ρ⁻¹ * q⁻¹ ∈ autOn (pCoreOf 2 (M₁ ⊓ M)) (V154 T Mc M) :=
     (Subgroup.mem_normalizer_iff.mp (hHN (hQ.le_Hb hq)) ρ⁻¹).mp (Subgroup.inv_mem _ hρ)
@@ -155,7 +158,7 @@ theorem Ctr5.not_case_ii (h113 : StageLemma14113) (hOm : Om4IsoStatement) (c : C
     rw [← hOY, ← hOO]
   have hRM : pCoreOf 2 (M₁ ⊓ M) ≤ M := (pCoreOf_le 2 _).trans inf_le_right
   have hR2 : IsPGroup 2 (autOn (pCoreOf 2 (M₁ ⊓ M)) (V154 T Mc M)) :=
-    isPGroup_autOn' (pCoreOf_isPGroup 2 _) (hRM.trans hd.hMV)
+    isPGroup_autOn (pCoreOf_isPGroup 2 _) (hRM.trans hd.hMV)
   obtain ⟨⟨ρ, hρR⟩, hρ1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (c.Rbar_ne_bot h113)
   have hρM : ρ ∈ mBar0 T Mc M := by
     rw [← hA]
@@ -251,7 +254,7 @@ theorem Ctr5.sylow_abelian (h113 : StageLemma14113) (hOm : Om4IsoStatement) (c :
       intro x hx
       have hmem : conjAct (V154 T Mc M) ⟨x, hd.hMV (hP.1 hx)⟩ ∈ mBar0 T Mc M := by
         rw [← hA]
-        exact mem_autOn_iff_exists.mpr ⟨x, hd.hMV (hP.1 hx), hP.1 hx, rfl⟩
+        exact FLc.mem_autOn_iff.mpr ⟨x, hd.hMV (hP.1 hx), hP.1 hx, rfl⟩
       refine mem_oTwoUpper_of_odd hmem ?_
       obtain ⟨k, hk⟩ := hP.2.1 ⟨x, hx⟩
       have hk' : x ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk

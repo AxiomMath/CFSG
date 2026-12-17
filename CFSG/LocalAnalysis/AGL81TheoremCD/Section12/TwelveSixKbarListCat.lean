@@ -157,7 +157,7 @@ theorem TwelveSixKbarHyp.kStar_catalogue (hcat : Catalogue24_12)
       obtain ⟨x, rfl⟩ := hz
       exact ⟨x, rfl⟩
     have hker : f'.ker ≤ center (modTwoCore (kSub p M H)) := by
-      rcases ComponentInitial.quasisimple_normal_subgroups hK.2.2.1 f'.normal_ker with h | h
+      rcases LocalCores.quasisimple_normal_subgroups hK.2.2.1 f'.normal_ker with h | h
       · exfalso
         apply hKs_ne
         rw [← hfrange, eq_bot_iff]

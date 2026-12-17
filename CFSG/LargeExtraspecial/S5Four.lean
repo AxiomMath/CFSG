@@ -122,7 +122,7 @@ theorem timmesfeld_5_4 (H : S4.Hyp4 S g) (hNo : S4.NoA2 S g) (C : S4.Cons311 S g
     refine four_group_odd_centralizer_generation F u t
       (orderOf_eq_prime (by rw [pow_two]; exact hA2 u hu) hu1)
       (orderOf_eq_prime (by rw [pow_two]; exact hA2 t ht) ht1)
-      (S4.Lbar_comm S H.conj_mem hu ht) hut hodd ?_
+      (Setting.Lbar_comm S H.conj_mem hu ht) hut hodd ?_
     rw [denominatorFourGroup_eq]
     exact sup_le (zpowers_le.mpr (hnormF u hu)) (zpowers_le.mpr (hnormF t ht))
   have hut1 : ∀ u ∈ S.Lbar g, ∀ t ∈ S.Lbar g, u ≠ t → u * t ≠ 1 := by

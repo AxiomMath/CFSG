@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUSplit
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -203,13 +205,6 @@ private theorem root_g_pow_four [CharP K 2] (hab : a ≠ b) (hac : a ≠ c) (hbc
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hsq, sq, root_g_mul h hab hac hbc]
   simp only [CharTwo.add_self_eq_zero, map_zero, zero_mul, root_g_zero]
 
-private theorem root_eq_one_of_pow_four [CharP K 2] {x : K} (hx : x ^ 4 = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h4 : (x + 1) ^ 4 = 0 := by
-    linear_combination hx + (2 * x ^ 3 + 3 * x ^ 2 + 2 * x + 1) * h2
-  have h1 : x + 1 = 0 := (pow_eq_zero_iff (by norm_num : (4 : ℕ) ≠ 0)).mp h4
-  linear_combination h1 - h2
-
 private noncomputable def root_G (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (t s : K) :
     GL (Fin 6) K where
   val := root_g h a b c t s
@@ -248,7 +243,7 @@ private theorem root_G_mem (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) {t s 
     rw [Matrix.mul_one, root_g_star, root_g_mul h hab hac hbc, CharTwo.add_self_eq_zero,
       show h.bar s + s + h.bar t * t = 0 by linear_combination hts + h.bar t * t * h2, root_g_zero]
   · show (root_g h a b c t s).det = 1
-    apply root_eq_one_of_pow_four
+    apply CFSG.eq_one_of_pow_four_eq_one
     rw [← det_pow, root_g_pow_four h hab hac hbc, det_one]
 
 private noncomputable def root_S (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) {t s : K}
@@ -504,22 +499,6 @@ theorem u6_root_props [Finite K] (h : UnitaryFieldData 2 n K) (hn : Odd n) (hn1 
     have h9 : 8 + 1 ≤ Nat.card T := le_trans (Nat.add_le_add_right h8 1) hcard
     omega
 
-private theorem blk_exists_omega (h : UnitaryFieldData 2 n K) : ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Finite K := h.finite
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3dvd : 3 ∣ Nat.card Kˣ := by
-    rw [Nat.card_units, h.card, pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num]
-    have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-    have hp : (4 : ℕ) ^ n ≡ 1 [MOD 3] := by simpa using h4.pow n
-    exact hp.symm.dvd'
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 h3dvd
-  refine ⟨(x : K), ?_, ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, ← hx, pow_orderOf_eq_one, Units.val_one]
-  · intro h1
-    have hx1 : x = 1 := Units.ext h1
-    rw [hx1, orderOf_one] at hx
-    norm_num at hx
-
 private theorem blk_norm_of_cube (h : UnitaryFieldData 2 n K) (hn : Odd n) {c : K} (hc : c ^ 3 = 1) :
     h.norm c = 1 := by
   obtain ⟨k, hk⟩ := Odd.nat_add_dvd_pow_add_pow 2 1 hn
@@ -592,14 +571,6 @@ private theorem blk_mem_fix (h : UnitaryFieldData 2 n K) {I₀ : Finset (Fin 6)}
   apply Subtype.ext
   show (X : GL (Fin 6) K) * (g : GL (Fin 6) K) * (X : GL (Fin 6) K)⁻¹ = (g : GL (Fin 6) K)
   rw [hXg, mul_inv_cancel_right]
-
-private theorem blk_grp {G : Type*} [Group G] {x y z : G} (hz : x * z = z * x)
-    (h : (x * y * x⁻¹)⁻¹ * y = z) : y * x = x * y * z := by
-  have e1 : y = x * y * x⁻¹ * z := inv_mul_eq_iff_eq_mul.1 h
-  calc y * x = (x * y * x⁻¹ * z) * x := by rw [← e1]
-    _ = x * y * (x⁻¹ * (z * x)) := by simp only [mul_assoc]
-    _ = x * y * (x⁻¹ * (x * z)) := by rw [hz]
-    _ = x * y * z := by rw [inv_mul_cancel_left]
 
 private theorem blk_commute_compInd (h : UnitaryFieldData 2 n K) {I₀ : Finset (Fin 6)} (hI3 : 3 ≤ I₀.card)
     {Y : primeFormUnitary h (idGram K 6)}
@@ -1031,7 +1002,7 @@ theorem u6MatConcl_of_diag [Finite K] (h : UnitaryFieldData 2 n K) (hn : Odd n) 
   have h6 : ¬(6 = 3 ∧ 2 ^ n = 2) := fun h' => by omega
   have hinjΔ : ∀ X ∈ Δ, c X = 1 → X = 1 := by
     intro X hX hcX
-    obtain ⟨u, -, hu⟩ := (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h
+    obtain ⟨u, -, hu⟩ := (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h
       (by norm_num) h6 X).1 hcX
     have hua : (u : K) = 1 := by
       have e := ha X hX
@@ -1260,7 +1231,7 @@ private theorem eig_conj_eq_one_of_scalar [Finite K] (h : UnitaryFieldData 2 n K
   have hq : ¬(6 = 3 ∧ 2 ^ n = 2) := fun h' => absurd h'.1 (by norm_num)
   rw [← map_pow] at hX3
   obtain ⟨l, hlN, hl⟩ :=
-    (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h (n := 6)
+    (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h (n := 6)
       (by norm_num) hq (X ^ 3)).1 hX3
   set M := ((X : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) with hM
   have hM3 : M ^ 3 = Matrix.scalar (Fin 6) (l : K) := by
@@ -1322,7 +1293,7 @@ private theorem eig_conj_eq_one_of_scalar [Finite K] (h : UnitaryFieldData 2 n K
     rw [Matrix.ext_iff_mulVec]
     intro v
     rw [hXv v, eig_scalar_mulVec]
-  apply (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h (n := 6)
+  apply (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h (n := 6)
     (by norm_num) hq X).2
   refine ⟨Units.mk0 μ hμ0, by rw [Units.val_mk0]; exact hμN, ?_⟩
   apply Units.ext
@@ -1352,7 +1323,7 @@ private theorem eig_not_three [Finite K] (h : UnitaryFieldData 2 n K) (hn : Odd 
     constructor
     · intro hX
       obtain ⟨s, -, hs⟩ :=
-        (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h (n := 6)
+        (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h (n := 6)
           (by norm_num) hq (X : primeFormUnitary h (idGram K 6))).1 hX
       have hres : eig_res Ah W hWAh X = algebraMap K (Module.End K W) (s : K) := by
         refine LinearMap.ext fun w => Subtype.ext ?_
@@ -1426,7 +1397,7 @@ private theorem eig_small [Finite K] (h : UnitaryFieldData 2 n K)
       have := congrArg Subtype.val hX
       rwa [MonoidHom.subgroupMap_apply_coe] at this
     obtain ⟨s, -, hs⟩ :=
-      (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h (n := 6)
+      (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h (n := 6)
         (by norm_num) hq (X : primeFormUnitary h (idGram K 6))).1 hcX
     refine Equiv.ext fun x => ?_
     rw [hg, Equiv.Perm.coe_one, id]
@@ -1478,21 +1449,6 @@ theorem u6_exists_common_eigenvector [Finite K] (h : UnitaryFieldData 2 n K) (hn
       simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one, zero_add]
       omega
 
-private theorem cj_two_pow_mod_three (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-private theorem cj_three_dvd (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  have := cj_two_pow_mod_three hn
-  omega
-
-private theorem cj_coprime_three (hn : Odd n) : Nat.Coprime 3 (2 ^ n - 1) := by
-  rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
-  have := cj_two_pow_mod_three hn
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  omega
-
 private theorem cj_pow_q_add_one [Finite K] (h : UnitaryFieldData 2 n K) (hn : Odd n) {μ : K}
     (hμ : μ ≠ 0) (h3 : (μ ^ 3) ^ (2 ^ n + 1) = 1) : μ ^ (2 ^ n + 1) = 1 := by
   have := Fintype.ofFinite K
@@ -1512,7 +1468,7 @@ private theorem cj_pow_q_add_one [Finite K] (h : UnitaryFieldData 2 n K) (hn : O
       ring
     rw [e]
     exact hq1
-  exact (pow_eq_one_iff_of_coprime (cj_coprime_three hn)).1 ⟨hν3, hνq⟩
+  exact (pow_eq_one_iff_of_coprime (coprime_three_two_pow_sub_one hn)).1 ⟨hν3, hνq⟩
 
 private theorem cj_exists_two_ne_zero (h : UnitaryFieldData 2 n K) {v : Fin 6 → K} (hv : v ≠ 0)
     (hiso : idForm h 6 v v = 0) : ∃ a b : Fin 6, a ≠ b ∧ v a ≠ 0 ∧ v b ≠ 0 := by
@@ -1547,11 +1503,11 @@ theorem u6MatConcl_of_twoGroup [Finite K] (h : UnitaryFieldData 2 n K) (hn : Odd
   have h6 : ¬(6 = 3 ∧ 2 ^ n = 2) := fun h' => absurd h'.1 (by norm_num)
   have hker : ∀ X : primeFormUnitary h (idGram K 6), c X = 1 →
       ∃ u : Kˣ, h.norm (u : K) = 1 ∧ (X : GL (Fin 6) K) = Matrix.GeneralLinearGroup.scalar (Fin 6) u :=
-    fun X hX => (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h
+    fun X hX => (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h
       (by norm_num) h6 X).1 hX
   have hscalar_c : ∀ (u : Kˣ) (hu : h.norm (u : K) = 1),
       c ⟨Matrix.GeneralLinearGroup.scalar (Fin 6) u, scalar_mem_primeFormUnitary_one h hu⟩ = 1 :=
-    fun u hu => (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h
+    fun u hu => (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h
       (by norm_num) h6 _).2 ⟨u, hu, rfl⟩
   have hsmul : ∀ (u : Kˣ) (v : Fin 6 → K), ((Matrix.GeneralLinearGroup.scalar (Fin 6) u :
       GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *ᵥ v = (u : K) • v := by
@@ -1700,7 +1656,7 @@ theorem u6MatConcl_of_twoGroup [Finite K] (h : UnitaryFieldData 2 n K) (hn : Odd
       rw [MonoidHom.range_comp, Subgroup.range_subtype]]
     exact Nat.card_congr (MonoidHom.ofInjective hinj1).toEquiv
   obtain ⟨P, hP⟩ := CFSG.RankThree.PartOne.KFU.exists_unitary_conj_diag h Nat.prime_three
-    (cj_three_dvd hn) Ah1 hcomm hpow
+    (three_dvd_two_pow_add_one hn) Ah1 hcomm hpow
   set Δ := Ah1.map (MulAut.conj P⁻¹).toMonoidHom with hΔdef
   have hΔmem : ∀ Y, Y ∈ Δ → ∃ X ∈ Ah1, Y = P⁻¹ * X * P := by
     rintro Y ⟨X, hX, rfl⟩

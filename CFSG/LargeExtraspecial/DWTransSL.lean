@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DWTransConj
 public import CFSG.LargeExtraspecial.DWTransAxis
 public import CFSG.LargeExtraspecial.DWTransGL
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -178,7 +179,7 @@ theorem card_Ubar_ge : 2 ^ (S.width - 1) ≤ Nat.card (Ubar S A h) := by
     have hle : (S.QG.subgroupOf C).map C.subtype ≤ zpowers (h * S.z * h⁻¹) := by
       rintro _ ⟨b, hb, rfl⟩
       replace hb : (b : G) ∈ S.QG := hb
-      rw [Setting.mem_zpowers_iff_of_mul_self hx2]
+      rw [SectionRank.mem_zpowers_iff_eq_or_of_sq hx2]
       exact hA.eq_of_mem_conjSub_of_mem_QG hM hxQ hxA b.2.1 hb
     calc Nat.card (S.QG.subgroupOf C) = Nat.card ((S.QG.subgroupOf C).map C.subtype) :=
           (card_map_of_injective C.subtype_injective).symm
@@ -343,7 +344,7 @@ theorem eq_zero_of_mem_axisCore {v : S.Qt} (hv : v ∈ axisCore S A) : v = 0 := 
   obtain ⟨e, he⟩ : ∃ e : S.clSub A, φ e = 1 := by
     by_contra! hne
     refine hA.axisForm_ne_zero hxQ hxA (LinearMap.ext fun w => ?_)
-    rcases zmod_two_eq_zero_or_one (φ w) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (φ w) with h0 | h1
     · exact h0
     · exact absurd h1 (hne w)
   have h2 := happ e e.2

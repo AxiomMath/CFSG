@@ -44,7 +44,7 @@ theorem nArr_mem {w : List ℕ}
 theorem exists_comm_eq_titsTInv :
     ∃ a ∈ titsD, ∃ b ∈ titsD, a * titsTInv = titsTInv * a ∧ b * titsTInv = titsTInv * b ∧
       ⁅a, b⁆ = titsTInv := by
-  have h := Certificates.certificate27014
+  have h := CertificateChecks.Batch27014.tits_sec_four_check_0
   unfold tCommCheck at h
   repeat rw [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hA, hB⟩, ha⟩, hb⟩, hab⟩ := h

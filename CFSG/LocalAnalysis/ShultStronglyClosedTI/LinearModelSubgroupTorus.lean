@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelSubgroupSylow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearOddCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -15,21 +16,6 @@ universe u v
 section Generic
 
 variable {G : Type v} [Group G]
-
-theorem centralizer_singleton_map_equiv (e : G ≃* G) (x : G) :
-    Subgroup.centralizer ({e x} : Set G) =
-      (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e h
 
 theorem conjugate_reflection_torus_normalizer (T : Subgroup G) [IsCyclic T] (w : G)
     (hw : w ∈ Subgroup.normalizer (T : Set G)) (hwsq : w * w = 1)
@@ -53,7 +39,7 @@ theorem conjugate_reflection_torus_normalizer (T : Subgroup G) [IsCyclic T] (w :
   obtain ⟨hC0, -⟩ := odd_element_centralizer_eq_reflection_torus T w (e.symm x) hw hwsq hinv
     hx0T hx0ne hx0odd (hnormalizer _ (Subgroup.zpowers_le_of_mem hx0T) hRne)
   refine ⟨?_, by rw [← map_mul, hwsq, map_one], ?_, ?_⟩
-  · have h := centralizer_singleton_map_equiv e (e.symm x)
+  · have h := centralizer_mulEquiv_apply e (e.symm x)
     rwa [e.apply_symm_apply, hC0] at h
   · intro y hy
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hy

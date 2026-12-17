@@ -20,7 +20,7 @@ theorem eq_one_of_dec {N M : Type*} [Group N] [Group M] (φ : N →* M) {x₀ x 
     have h2 := congrArg φ hj
     rwa [map_pow, map_mul, map_pow, h0, one_pow, one_mul, map_one] at h2
   have h3 : φ x ^ m = 1 := by rw [← map_pow, hm, map_one]
-  exact eq_one_of_pow_two_pow h1 h3 hodd
+  exact GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd h1 h3 hodd
 
 theorem eq_one_of_comm_P0 {N C : Type*} [Group N] [Group C] (φ : N →* SL3.S) (ψ : N →* C)
     {x₀ : N} (hx₀ : x₀ ^ 3 = 1) (ha1 : φ x₀ ≠ 1) {g : SL3.S} {Tₛ : Set N}
@@ -54,9 +54,9 @@ theorem eq_one_of_comm_P0 {N C : Type*} [Group N] [Group C] (φ : N →* SL3.S) 
     rw [e, conj_pow, h4]
     group
   · rw [pow_one] at hψj
-    exact hc1 (eq_one_of_pow_two_pow hψj hc3 (by decide))
+    exact hc1 (GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd hψj hc3 (by decide))
   · have h3 : (c ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hc3, one_pow]
-    have h2 := eq_one_of_pow_two_pow hψj h3 (by decide)
+    have h2 := GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd hψj h3 (by decide)
     apply hc1
     calc c = c ^ 3 * (c ^ 2)⁻¹ := by group
       _ = 1 := by rw [hc3, h2]; group
@@ -255,8 +255,8 @@ theorem L1_le_of_natSL32 (h139 : Stmt13_3_9) (h37 : A37ForSQTK)
       Subtype.ext ((hσcoe _).trans hf)
     rw [hφKdef, MonoidHom.comp_apply, hφapp, e]
     exact hy
-  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
-  have hsyl := S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hK) hTs
+  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
+  have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTs
   have hP2 : IsPGroup 2 ↥(((T ⊓ K).subgroupOf K).map φK) :=
     (hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hsyl.1).symm).map φK
   have hPodd : ¬ 2 ∣ (((T ⊓ K).subgroupOf K).map φK).index := fun hd =>

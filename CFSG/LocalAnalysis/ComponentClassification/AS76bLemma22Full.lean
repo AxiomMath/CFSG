@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22FullBender
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma37Core
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,7 +61,7 @@ theorem lemma22_bender {K R L : Subgroup G} (hKs : Group.IsSolvable ↥K) (hK : 
     rw [hS'] at ht
     obtain ⟨htR, -⟩ := mem_inf.mp ht
     rw [mem_subgroupOf] at htR
-    rw [centralizer_subgroupOf le_sup_left, mem_subgroupOf] at htC
+    rw [StandardSubgroupAPI.centralizer_subgroupOf le_sup_left, mem_subgroupOf] at htC
     have ht2' : orderOf (t : G) = 2 := by rwa [Subgroup.orderOf_coe]
     apply hAK
     intro a ha
@@ -94,7 +97,7 @@ theorem lemma22_bender_in {X K R L : Subgroup G} (hKX : K ≤ X) (hLX : L ≤ X)
     exact hNL ⟨hx, x.2⟩
   have hS : IsSylowOf 2 (R.subgroupOf X)
       (centralizer ((L.subgroupOf X : Subgroup X) : Set X)) := by
-    rw [centralizer_subgroupOf hLX, ← inf_subgroupOf_left (centralizer (L : Set G)) X]
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hLX, ← inf_subgroupOf_left (centralizer (L : Set G)) X]
     exact (isSylowOf_subgroupOf_iff hRX inf_le_left).mpr hRL
   rcases lemma22_bender (isSolvable_subgroupOf hKX hKs) (tightlyEmbedded_subgroupOf hKX hK)
       ((isSylowOf_subgroupOf_iff hRX hKX).mpr hR) ((isQuasisimple_subgroupOf_iff hLX).mpr hL)
@@ -102,8 +105,8 @@ theorem lemma22_bender_in {X K R L : Subgroup G} (hKX : K ≤ X) (hLX : L ≤ X)
   · exact Or.inl h
   · right
     have hcX : conj L (g : G) ≤ X := conj_le_of_mem hLX g.2
-    rw [conj_subgroupOf, centralizer_subgroupOf hLX] at hg1
-    rw [conj_subgroupOf, centralizer_subgroupOf hLX, ← subgroupOf_normalizer_eq hcX] at hg2
+    rw [conj_subgroupOf, StandardSubgroupAPI.centralizer_subgroupOf hLX] at hg1
+    rw [conj_subgroupOf, StandardSubgroupAPI.centralizer_subgroupOf hLX, ← subgroupOf_normalizer_eq hcX] at hg2
     rw [conj_subgroupOf] at hg3
     let e : ↥(L.subgroupOf X) ≃* ↥L := subgroupOfEquivOfLe hLX
     refine ⟨g, g.2, fun y hy => ?_, fun y hy => ?_, fun y hy => ?_, ?_, ?_⟩

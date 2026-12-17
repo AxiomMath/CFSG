@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnLocalDefs
 public import CFSG.LocalAnalysis.StandardType.GGStdSubExistAdmissible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -446,7 +447,7 @@ theorem ggDeltaAdm_of_delta {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L
     have hep : (e : G) ^ p = 1 := by
       have h1 := congrArg Subtype.val he
       rwa [Subgroup.coe_pow, Subgroup.coe_one] at h1
-    have hEab := isElemAbelian_sup hS.1.1 (isElemAbelian_zpowers hep) hcomm
+    have hEab := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hS.1.1 (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hep) hcomm
     have hle : B ≤ B ⊔ Subgroup.zpowers (e : G) := le_sup_left
     have hEN : B ⊔ Subgroup.zpowers (e : G) ≤ Subgroup.normalizer (T : Set G) :=
       sup_le hBT (Subgroup.zpowers_le.mpr (hLN e.2))
@@ -499,8 +500,8 @@ theorem ggDeltaAdm_of_delta {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L
           obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
           exact (Commute.zpow_right (show Commute e x from
             Subgroup.mem_centralizer_iff.mp hxC e (hEL he)) i).eq
-        have hEab := isElemAbelian_sup (isElemAbelian_map hE L.subtype)
-          (isElemAbelian_zpowers hx) hcomm
+        have hEab := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (isElemAbelian_map hE L.subtype)
+          (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hx) hcomm
         have hnorm : Subgroup.zpowers x ≤ Subgroup.normalizer (E' : Set G) := by
           intro c hc
           apply Subgroup.centralizer_le_normalizer

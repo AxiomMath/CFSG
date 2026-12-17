@@ -9,6 +9,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscE186CentB
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.CentQuotGen
 public import CFSG.ClassicalInvolution.Q3.TL3DichComm
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,7 +27,7 @@ theorem isPGroup_two_of_hypOmegaGen_solvable_threePrime
     (hO : classicalInvolutionOddCore Y = ⊥) (h3 : ¬ 3 ∣ Nat.card Y)
     {K : Subgroup Y} (hK : K ∈ Ω) : IsPGroup 2 K := by
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hK
-  have hsub := Q3.PhilipHall.QuaternionBridge.CentQ.isSubnormal_centralizer_gen hΩ hK hz
+  have hsub := Q3.PhilipHall.Frame.isSubnormal_of_hypOmegaGen hΩ hK hz
   have hC : centralizer (CFSG.pCore 2 Y : Set Y) ≤ CFSG.pCore 2 Y := by
     apply Q3.Twin.centralizer_pCore_le inferInstance
     intro N hN hNodd
@@ -79,7 +81,7 @@ theorem index_fixV_pair_le_eight_of_commutator_bounds
   rw [hkerCard] at hr
   have hd := Subgroup.card_ker_mul_card_range d
   have hfix : f.ker = CFSG.Quasithin.fixV (zpowers α ⊔ zpowers β) := by
-    rw [CFSG.Quasithin.FixVLat.fixV_sup_eq]
+    rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact (MonoidHom.ker_prod a b).trans (by
       rw [CFSG.Quasithin.ker_commHom, CFSG.Quasithin.ker_commHom])
   have hbound : Nat.card V ≤ Nat.card f.ker * 8 := by
@@ -245,9 +247,9 @@ theorem pair_eq_one_of_commutator_bounds_solvable_threePrime
     · exact Or.inl h1
     by_cases h2 : β = 1
     · exact Or.inr (Or.inl h2)
-    have hm := CFSG.Walter.W67.P56AbData.eq_of_ne_one_of_card_le_two hcard
-      (a := (⟨α, mem_sup_left (mem_zpowers α)⟩ : A))
-      (b := (⟨β, mem_sup_right (mem_zpowers β)⟩ : A))
+    have hm := eq_of_ne_one_of_card_le_two hcard
+      (a := (⟨α, Subgroup.mem_sup_left (mem_zpowers α)⟩ : A))
+      (b := (⟨β, Subgroup.mem_sup_right (mem_zpowers β)⟩ : A))
       (fun h => h1 (congrArg Subtype.val h)) (fun h => h2 (congrArg Subtype.val h))
     exact Or.inr (Or.inr (congrArg Subtype.val hm))
   have hzero : ∀ v : V, CFSG.Quasithin.commHom β (CFSG.Quasithin.commHom α v) = 1 := by
@@ -275,11 +277,11 @@ theorem pair_eq_one_of_commutator_bounds_solvable_threePrime
     rw [← CFSG.Quasithin.ker_commHom, Subgroup.index_ker]
     exact (Subgroup.card_le_of_le hβZ).trans hZ
   have haBot := eq_bot_of_index_fixV_le_two hV hsol hO2 h3
-    (zpowers_le.mpr hαH) ⟨fun a ha b hb => hAe.1 a (mem_sup_left ha) b (mem_sup_left hb),
-      fun a ha => hAe.2 a (mem_sup_left ha)⟩ hαidx
+    (zpowers_le.mpr hαH) ⟨fun a ha b hb => hAe.1 a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_left hb),
+      fun a ha => hAe.2 a (Subgroup.mem_sup_left ha)⟩ hαidx
   have hbBot := eq_bot_of_index_fixV_le_two hV hsol hO2 h3
-    (zpowers_le.mpr hβH) ⟨fun a ha b hb => hAe.1 a (mem_sup_right ha) b (mem_sup_right hb),
-      fun a ha => hAe.2 a (mem_sup_right ha)⟩ hβidx
+    (zpowers_le.mpr hβH) ⟨fun a ha b hb => hAe.1 a (Subgroup.mem_sup_right ha) b (Subgroup.mem_sup_right hb),
+      fun a ha => hAe.2 a (Subgroup.mem_sup_right ha)⟩ hβidx
   exact ⟨by have h := mem_zpowers α; rw [haBot, mem_bot] at h; exact h,
     by have h := mem_zpowers β; rw [hbBot, mem_bot] at h; exact h⟩
 
@@ -305,7 +307,7 @@ theorem le_centralizer_of_hypOmegaGen_of_mem_minimal_normal_two
   let H := ρ.range
   have hsol : Group.IsSolvable H := Group.isSolvable_of_surjective ρ.rangeRestrict_surjective
   have hker : ρ.ker = centralizer (E : Set Y) :=
-    CFSG.RankThreeEvenClassification.Helpers.conjugation_kernel_eq_centralizer E
+    ker_conjNormal E
   have hO2 : CFSG.Open.pCoreOf 2 H = ⊥ := by
     have hQ := CFSG.Glauberman.pCore_quotient_centralizer_eq_bot_of_minimalNormal_pSubgroup E hEne hE2
     have he : (Y ⧸ centralizer (E : Set Y)) ≃* H :=
@@ -455,7 +457,7 @@ theorem isPGroup_two_of_generated_conjClass_solvable_threePrime_of_involution_me
         have huc : ∀ x : X, u * x = x * u := fun x =>
           Subgroup.mem_centralizer_iff.mp (hCE (mem_top x)) u huE
         have hJC : IsSubnormal J (centralizer ({u} : Set X)) :=
-          Q3.PhilipHall.QuaternionBridge.CentQ.isSubnormal_centralizer_gen hΩ hJ hu
+          Q3.PhilipHall.Frame.isSubnormal_of_hypOmegaGen hΩ hJ hu
         have hCtop : centralizer ({u} : Set X) = ⊤ := by
           ext x
           simp only [mem_centralizer_singleton_iff, mem_top, iff_true]
@@ -536,7 +538,7 @@ theorem isPGroup_two_of_generated_conjClass_solvable_threePrime_of_involution_me
           rw [← hn, hcard]
           nlinarith
         have hX' : IsPGroup 2 (X ⧸ E) := ih _ hlt (X ⧸ E) rfl J' hΩ' hO' h3' hgen' (π u) hv hv2
-        exact CFSG.BenderSuzuki.External.hkt_isPGroup_of_normal_quotient E hE2 hX'
+        exact hkt_isPGroup_of_normal_quotient E hE2 hX'
   exact hstep _ Y rfl K hΩ hO h3 hgen z hz hz2
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

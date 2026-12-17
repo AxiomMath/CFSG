@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.FixedPointQuotientCard
 public import CFSG.LieType.OutStructureAGeneral
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,8 +14,8 @@ namespace CFSG.LieType.OutStructure
 theorem prime_dvd_pow_prime_mul_sub_one_iff {p q d : ℕ} (hp : p.Prime) (hq : 1 ≤ q) :
     p ∣ q ^ (p * d) - 1 ↔ p ∣ q ^ d - 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have h := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.dvd_pow_prime_sub_one_iff
-    (p := p) (q := q ^ d) (Nat.one_le_pow d q hq)
+  have h := dvd_pow_sub_one_iff
+    (p := p) (x := q ^ d) (Nat.one_le_pow d q hq)
   rwa [← pow_mul, mul_comm d p] at h
 
 theorem natCard_eq_natCard_semilinearFixedSubfield_pow {K : Type*} [Field K] [Finite K]
@@ -76,8 +77,8 @@ theorem pRank_projectiveSL_pow_prime {K K₀ : Type} [Field K] [Finite K]
     exact h.trans (dvd_pow_self (Nat.card K₀) hp.ne_zero)
   have hiff : p ∣ Nat.card K - 1 ↔ p ∣ Nat.card K₀ - 1 := by
     rw [hcard]
-    exact CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.dvd_pow_prime_sub_one_iff
-      (p := p) (q := Nat.card K₀) Nat.card_pos
+    exact dvd_pow_sub_one_iff
+      (p := p) (x := Nat.card K₀) Nat.card_pos
   have hdiv₀ : ¬ p ∣ Nat.gcd m (Nat.card K₀ - 1) := by
     intro h
     apply hdiv

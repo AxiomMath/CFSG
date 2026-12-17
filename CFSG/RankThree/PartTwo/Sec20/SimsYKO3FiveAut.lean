@@ -6,6 +6,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.Models.PGLSimple
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,59 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec20.SimsYKO3
 
 open CFSG
 open CFSG.Assembly.RankThreeEven (projSL)
-
-private theorem eq_one_of_isPGroup_range {K H : Type*} [Group K] [Finite K] [Group.IsPerfect K]
-    [Group H] (f : K →* H) {p : ℕ} [Fact p.Prime] (hf : IsPGroup p f.range) : f = 1 := by
-  by_contra hne
-  obtain ⟨k, hk⟩ : ∃ k, f k ≠ 1 := by
-    by_contra h
-    push Not at h
-    exact hne (MonoidHom.ext h)
-  have : Finite f.range := Finite.of_surjective f.rangeRestrict f.rangeRestrict_surjective
-  have : Nontrivial f.range :=
-    ⟨⟨⟨f k, k, rfl⟩, 1, fun h => hk (congrArg Subtype.val h)⟩⟩
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Group.IsNilpotent f.range := hf.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent f.range this
-
-private theorem ker_le_of_perfect {X : Type*} [Group X] [Group.IsPerfect X] {N : Subgroup X}
-    [N.Normal] (hN : Group.IsSolvable N) (hsimple : IsSimpleGroup (X ⧸ N)) {M : Type*} [Monoid M]
-    (ρ : X →* M) (hρ : ∃ x, ρ x ≠ 1) : ρ.ker ≤ N := by
-  by_contra hK
-  set K := ρ.ker with hKdef
-  have hmap : K.map (QuotientGroup.mk' N) = ⊤ := by
-    have : (K.map (QuotientGroup.mk' N)).Normal :=
-      Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective N)
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map (QuotientGroup.mk' N)) with h | h
-    · exfalso
-      apply hK
-      intro k hk
-      have : (QuotientGroup.mk' N k) ∈ K.map (QuotientGroup.mk' N) := ⟨k, hk, rfl⟩
-      rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-      exact this
-    · exact h
-  let g : N →* X ⧸ K := (QuotientGroup.mk' K).comp N.subtype
-  have hg : Function.Surjective g := by
-    intro q
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective K q
-    have hx : QuotientGroup.mk' N x ∈ K.map (QuotientGroup.mk' N) := by
-      rw [hmap]; exact Subgroup.mem_top _
-    obtain ⟨k, hk, hkx⟩ := hx
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkx
-    refine ⟨⟨k⁻¹ * x, hkx⟩, ?_⟩
-    change QuotientGroup.mk' K (k⁻¹ * x) = QuotientGroup.mk' K x
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    have : (k⁻¹ * x)⁻¹ * x = x⁻¹ * k * x⁻¹⁻¹ := by group
-    rw [this]
-    exact (inferInstance : K.Normal).conj_mem k hk x⁻¹
-  have : Group.IsSolvable N := hN
-  have hsolv : Group.IsSolvable (X ⧸ K) := Group.isSolvable_of_surjective hg
-  have hnt : Nontrivial (X ⧸ K) := by
-    obtain ⟨x, hx⟩ := hρ
-    refine ⟨⟨QuotientGroup.mk' K x, 1, fun h => hx ?_⟩⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, MonoidHom.mem_ker] at h
-    exact h
-  exact Group.IsPerfect.not_isSolvable (X ⧸ K) hsolv
 
 theorem card_projSL_two_four : Nat.card (projSL 2 (GaloisField 2 2)) = 60 := by
   rw [Nat.card_congr (CFSG.PGLModel.projSLEquivStatedProj 2 (GaloisField 2 2)).toEquiv,
@@ -121,19 +70,9 @@ theorem exists_pow_five_pow_eq_one {K : Type*} [Group K] [Finite K] {H : Type*} 
   · rw [← pow_mul, mul_comm, ← hm]
     exact pow_orderOf_eq_one k₀
 
-private theorem eq_one_of_forall_commute {K H : Type*} [Group K] [Group.IsPerfect K] [Group H]
-    (f : K →* H) (h : ∀ a b : K, f a * f b = f b * f a) : f = 1 := by
-  have hle : commutator K ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact h a b
-  rw [Group.IsPerfect.commutator_eq_top] at hle
-  exact MonoidHom.ext fun g => MonoidHom.mem_ker.mp (hle (Subgroup.mem_top g))
-
 theorem eq_one_of_isCyclic {K : Type*} [Group K] [Group.IsPerfect K] {E : Type*} [Group E]
     [IsCyclic E] (κ : K →* MulAut E) : κ = 1 := by
-  refine eq_one_of_forall_commute κ fun a b => ?_
+  refine eq_one_of_commute_image κ fun a b => ?_
   obtain ⟨m, hm⟩ := MonoidHom.map_cyclic (κ a).toMonoidHom
   obtain ⟨n, hn⟩ := MonoidHom.map_cyclic (κ b).toMonoidHom
   ext g
@@ -229,7 +168,7 @@ theorem eq_bot_or_eq_top_of_invariant {K : Type*} [Group K] [Group.IsPerfect K]
     have := congrArg (fun g : K →* MulAut (E ⧸ X) => (g k) (v : E ⧸ X)) h2
     exact QuotientGroup.eq.1 this.symm
   apply hκ
-  refine eq_one_of_forall_commute κ fun a b => MulEquiv.ext fun v => ?_
+  refine eq_one_of_commute_image κ fun a b => MulEquiv.ext fun v => ?_
   change κ a (κ b v) = κ b (κ a v)
   have e1 : κ a (κ b v) = κ a v * (v⁻¹ * κ b v) := by
     conv_lhs => rw [show κ b v = v * (v⁻¹ * κ b v) by group]
@@ -256,7 +195,7 @@ private theorem not_five_dvd_card_mulAut {P : Type*} [Group P] [Finite P] (hP : 
     omega
   have hexp : ∀ x : P ⧸ frattini P, x ^ 2 = 1 := fun x =>
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hel.exponent_dvd_p x
-  obtain ⟨e⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (fun a b => hel.toIsMulCommutative.is_comm.comm a b) hexp hn
   have h5 : ¬ 5 ∣ Nat.card (MulAut (P ⧸ frattini P)) := by
     rw [SectionRank.Ccomm.card_mulAut_eq_card_GL e, SectionRank.Ccomm.card_GL_zmod]
@@ -278,7 +217,7 @@ private theorem card_dvd_eight {K : Type*} [Group K] [Finite K] [Group.IsPerfect
     (hN₀n : ∀ k : K, ∀ n ∈ N₀, κ k * n * (κ k)⁻¹ ∈ N₀) : Nat.card N₀ ∣ 8 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have h480 : Nat.card (MulAut E) = 480 := by
-    obtain ⟨e⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hEc hE5 (n := 2)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hEc hE5 (n := 2)
       (by rw [hE25]; norm_num)
     rw [SectionRank.Ccomm.card_mulAut_eq_card_GL e, SectionRank.Ccomm.card_GL_zmod]
     decide

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGRed
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spor
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 

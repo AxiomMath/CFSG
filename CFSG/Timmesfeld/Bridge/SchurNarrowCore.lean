@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.SchurNarrowNorm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,29 +15,6 @@ variable {K : Type*} [Group K]
 theorem CentralIn.mul {S : Subgroup K} {a b : K} (ha : CentralIn S a) (hb : CentralIn S b) :
     CentralIn S (a * b) :=
   ⟨S.mul_mem ha.1 hb.1, fun q hq => (ha.2 q hq).mul_right (hb.2 q hq)⟩
-
-theorem mem_zpowers_iff_of_orderOf_eq_two {x w : K} (hx : orderOf x = 2) :
-    w ∈ Subgroup.zpowers x ↔ w = 1 ∨ w = x := by
-  have hxx : x ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, ← hx, pow_orderOf_eq_one]
-  constructor
-  · intro hw
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, hxx, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, hxx, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem commute_inv_mul_of_conj_eq {p s t : K} (h : s * t * s⁻¹ = p * t * p⁻¹) :
-    Commute (p⁻¹ * s) t := by
-  show p⁻¹ * s * t = t * (p⁻¹ * s)
-  calc p⁻¹ * s * t = p⁻¹ * (s * t * s⁻¹) * s := by group
-    _ = p⁻¹ * (p * t * p⁻¹) * s := by rw [h]
-    _ = t * (p⁻¹ * s) := by group
 
 theorem card_le_three_of_forall {X T : Type*} [Finite T] (f : T → X)
     (hf : Function.Injective f) (a b c : X) (h : ∀ t, f t = a ∨ f t = b ∨ f t = c) :
@@ -321,7 +300,7 @@ theorem exists_isConj_mul_of_borelData [Finite E] (hxZ : x ∈ Subgroup.center E
   have hH : ∀ z : E, orderOf z = 2 → z ∉ Subgroup.zpowers x → ¬ IsConj z (z * x) :=
     fun z h1 h2 h3 => hcon ⟨z, h1, h2, h3⟩
   have hZx : ∀ w, w ∈ Subgroup.zpowers x ↔ w = 1 ∨ w = x :=
-    fun w => mem_zpowers_iff_of_orderOf_eq_two hx2
+    fun w => Subgroup.mem_zpowers_iff_of_orderOf_eq_two hx2
   have hxx : x * x = 1 := by rw [← pow_two, ← hx2, pow_orderOf_eq_one]
   have hx1 : x ≠ 1 := by
     intro h
@@ -339,7 +318,7 @@ theorem exists_isConj_mul_of_borelData [Finite E] (hxZ : x ∈ Subgroup.center E
   have hzZ : z ∉ Subgroup.zpowers x := fun h => hz1 ((QuotientGroup.eq_one_iff z).mpr h)
   have hinf := inf_commutator_eq_bot_of_borelData hZc hxx (fun s hs => (hZx s).mp hs) hZS hBD
     hzS hzc hzZ
-  have hxS := mem_commutator_sylow_of_mem_commutator S hxZ (hZS (Subgroup.mem_zpowers x)) hxE
+  have hxS := mem_commutator_of_mem_center S hxZ (hZS (Subgroup.mem_zpowers x)) hxE
   have hxbot : x ∈ (⊥ : Subgroup E) := hinf ▸ ⟨Subgroup.mem_zpowers x, hxS⟩
   exact hx1 (Subgroup.mem_bot.mp hxbot)
 

@@ -24,7 +24,7 @@ theorem rootSpan_signedSimpleRoots_singleton {τ : Tag} {L : Type} [Field L] (i 
     ext α
     simp [signedSimpleRoots]
   rw [hset, rootSpan, iSup_insert, iSup_singleton, rootRankOneGroup,
-    CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (isRoot_single τ i)]
+    ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single τ i)]
 
 theorem exists_singleton_realization {K : Type} [Field K] [Finite K] [CharP K 2]
     (D : E6QPlusThreeFrame K) (F : ExcFrame .E6 K 3 D.frame.range)
@@ -63,7 +63,7 @@ theorem exists_singleton_realization {K : Type} [Field K] [Finite K] [CharP K 2]
     change -(permLattice CFSG.RankThree.E6.e6Rho (Pi.single i 1)) = -Pi.single i 1
     rw [permLattice_single, he6ρi]
   let Y := ggKGExcY F
-  have hY : Function.Injective Y := ggKGExcY_injective F
+  have hY : Function.Injective Y := ggKGEj_Y_injective F
   have hYC : ∀ x, Y x ∈ adjointGroup .E6 (AlgebraicClosure K) := by
     intro x
     rw [ggKGExcY_apply]
@@ -150,8 +150,8 @@ theorem rootSpan_signedSimpleRoots_pair {L : Type} [Field L] (i j : Fin Tag.E6.r
     tauto
   rw [hset, rootSpan, iSup_insert, iSup_insert, iSup_insert, iSup_singleton,
     rootRankOneGroup, rootRankOneGroup,
-    CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (isRoot_single .E6 i),
-    CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (isRoot_single .E6 j), sup_assoc]
+    ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single .E6 i),
+    ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single .E6 j), sup_assoc]
 
 theorem exists_pair_realization {K : Type} [Field K] [Finite K] [CharP K 2]
     (D : E6QPlusThreeFrame K) (F : ExcFrame .E6 K 3 D.frame.range)
@@ -190,7 +190,7 @@ theorem exists_pair_realization {K : Type} [Field K] [Finite K] [CharP K 2]
   obtain ⟨J, hJdef, hJmap, hQ, hJdvd, r, hrJ, hrY⟩ :=
     e6NonsplitPair_rationalRoot F hβ hγ horth hβγ hγβ hq
   let Y := ggKGExcY F
-  have hY : Function.Injective Y := ggKGExcY_injective F
+  have hY : Function.Injective Y := ggKGEj_Y_injective F
   have hYC : ∀ x, Y x ∈ adjointGroup .E6 (AlgebraicClosure K) := by
     intro x
     rw [ggKGExcY_apply]

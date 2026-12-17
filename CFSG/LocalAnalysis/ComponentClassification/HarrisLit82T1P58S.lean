@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
 
 public noncomputable section
 
@@ -319,6 +320,6 @@ theorem harris82Lemma58Spin7_of_51e (h51e : Harris82Lemma51e) : Harris82Lemma58S
     · intro h
       exact hzZ ((QuotientGroup.eq_one_iff z₂).mp h)
   exact h51e (K ⧸ Open.fusionZStar K) p hp hp2 hch (π z₂) hπ2 (L₂.map π) hJ hzJ r hr
-    (isCoverOf_of_mulEquiv e hcov)
+    (S74.isCoverOf_congr e hcov)
 
 end CFSG.ComponentClassification.HarrisLit.T1

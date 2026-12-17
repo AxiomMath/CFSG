@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel27.CentHomSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel27.LiftSpec
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.HN1408.TableIGlue
 
 public section
 
@@ -31,7 +33,7 @@ section Cert
 
 
 theorem pZ_sq : pZ ^ 2 = 1 := by
-  have h : elemZ * elemZ = 1 := mul_self_eq_one_of_orderOf_eq_two twoHSBasic_spec.2.1
+  have h : elemZ * elemZ = 1 := mul_self_of_orderOf_eq_two twoHSBasic_spec.2.1
   apply Subtype.ext
   rw [Subgroup.coe_pow, pow_two]
   exact h
@@ -62,7 +64,7 @@ theorem exists_noLift_pZ (hP : Nat.card ↥P1408 = 177408000) (hlift : liftOK = 
       ψ.ker = (wordSubgroupP nWords1).subgroupOf (centralizer ({pZ} : Set ↥P1408)) ∧
       NoLiftV4 pZ ψ := by
   obtain ⟨ψ, hsurj, hker, hact⟩ := exists_hom_centralizer_pZ hP
-  have h1 := tableI1OK_true
+  have h1 := KD.HN1408.tI1
   simp only [tableI1OK, Bool.and_eq_true] at h1
   obtain ⟨⟨⟨⟨⟨⟨⟨hblk, -⟩, hN⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h1
   have hg : gensOK = true := gensOK_of_blkDataOK hblk

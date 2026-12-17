@@ -70,32 +70,6 @@ end Lift
 
 section Pair
 
-theorem mem_closure_pair_cases {G : Type} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    ∀ g ∈ Subgroup.closure ({a, b} : Set G), g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hba : b * a = a * b := hab.symm
-  have e1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have e2 : b * (a * b) = a := by rw [← hba, ← mul_assoc, hb, one_mul]
-  have e3 : a * b * a = b := by rw [mul_assoc, hba, ← mul_assoc, ha, one_mul]
-  have e4 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have e5 : a * b * (a * b) = 1 := by rw [← mul_assoc, e3, hb]
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | hy
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul y z _ _ ihy ihz =>
-    rcases ihy with h | h | h | h <;> rcases ihz with h' | h' | h' | h' <;>
-      simp [h, h', ha, hb, hba, e1, e2, e3, e4, e5]
-  | inv y _ ihy =>
-    rcases ihy with h | h | h | h <;> simp [h, ha', hb', hba]
-
 end Pair
 
 end CFSG.ClassicalInvolution.Q3.Q3OT

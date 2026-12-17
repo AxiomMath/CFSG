@@ -68,12 +68,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.B216Quotient
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.C1GNA7
 import CFSG.Quasithin.Background.C1GNC124
 import CFSG.Quasithin.Background.C1PackSolvBasic
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E3OffenderB
@@ -89,7 +87,6 @@ import CFSG.Quasithin.EmptyFaithful.T1515Der2
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
 import CFSG.Quasithin.Vol2.Ch10SecA1011
-import CFSG.Quasithin.Vol2.Ch10SecB3GL4
 import CFSG.Quasithin.Vol2.Ch10SecB3SixZ
 import CFSG.Quasithin.Vol2.Ch10SecB6Lt
 import CFSG.Quasithin.Vol2.Ch10SecB6QS
@@ -136,6 +133,8 @@ import CFSG.Quasithin.Vol2.Ch11StatementsH
 import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -175,13 +174,6 @@ theorem s208k_twoCoatoms_map {Y : Type} [Group Y] (e : X ≃* Y) {V : Subgroup X
   rcases h _ hM' (map_le_iff_le_comap.mp hVM) with h0 | h0
   · exact Or.inl (by rw [← hMe, h0])
   · exact Or.inr (by rw [← hMe, h0])
-
-private theorem s208k_coe_smul_sylow (g : X) (U : Sylow 2 X) :
-    ((g • U : Sylow 2 X) : Subgroup X) = (U : Subgroup X).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    Subgroup.mem_map_equiv]
-  rfl
 
 variable [Finite X]
 
@@ -347,7 +339,7 @@ variable {X : Type} [Group X] [Finite X] {m : ℕ}
 
 theorem s208k_twoCoatoms_of_ch10 (hX : IsL3 X m ∨ IsSp4 X m ∨ IsG2 X m) (U : Sylow 2 X) :
     S208kTwoCoatoms (normalizer ((U : Subgroup X) : Set X)) := by
-  have hU := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow U
+  have hU := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow U
   obtain ⟨P, hP⟩ : ∃ P : Fin 2 → Subgroup X,
       CFSG.QuasithinUnique.Setup.X6.ResidualOvergroupsAt X U P := by
     rcases hX with h | h | h
@@ -369,7 +361,7 @@ private theorem s208k_twoCoatoms_of_isSL3 (hX : IsSL3 X m) (U : Sylow 2 X) :
   have : Finite (X ⧸ center X) := Finite.of_surjective _ hπ
   have hs := CFSG.Blueprint.LieModel.statedClassicalModel hX.2 (by decide)
   obtain ⟨P, hP⟩ := CFSG.Quasithin.Vol2.Ch10.SecB.Rank2.exists_residualOvergroupsAt hs.1.2.1
-    (Or.inl hs) (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow (U.mapSurjective hπ))
+    (Or.inl hs) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow (U.mapSurjective hπ))
   have h1 := s208k_twoCoatoms_of_residual hP
   rw [Sylow.coe_mapSurjective] at h1
   obtain ⟨P₀, P₁, h⟩ := s208k_twoCoatoms_mono (map_mono le_normalizer) h1

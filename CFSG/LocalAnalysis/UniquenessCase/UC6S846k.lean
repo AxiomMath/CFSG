@@ -59,7 +59,7 @@ theorem keyLemma3 (hgr : CFSG.Open.GriessAllModelsStatement) {M L : Subgroup G} 
   refine ⟨S, E, hSL, hSq, hSmax, hES, hEel, hEcard, ?_, Sb, Sb.isPGroup, Sb.not_dvd_index, hSmap⟩
   rcases hbr with rfl | htriv
   ·
-    exact Or.inl (le_pRank' hp (le_inf hBM (hB₁S.trans hNE)) hBel hBcard)
+    exact Or.inl (GLTheoremA.S11.y10xE_le_pRank hp (le_inf hBM (hB₁S.trans hNE)) hBel hBcard)
   ·
     have hB₁C : B₁ ≤ centralizer (E : Set G) := fun b hb =>
       Subgroup.centralizer_le hES (mem_centralizer_of_rhoL_eq_one hq hq2 hSL hSq
@@ -68,7 +68,7 @@ theorem keyLemma3 (hgr : CFSG.Open.GriessAllModelsStatement) {M L : Subgroup G} 
     have hj2 : 2 ≤ j := by
       rw [hj] at hB₁card
       exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hB₁card
-    exact Or.inr (hj2.trans (le_pRank' hp (le_inf (hB₁B.trans hBM) hB₁C) (hBel.mono hB₁B) hj))
+    exact Or.inr (hj2.trans (GLTheoremA.S11.y10xE_le_pRank hp (le_inf (hB₁B.trans hBM) hB₁C) (hBel.mono hB₁B) hj))
 
 theorem r846_of_rank_three (hgr : CFSG.Open.GriessAllModelsStatement) (D : Data G)
     (hSg : SigmaStd D) (h76 : UC22.F07.R76Sig D) (h614 : UC6.R6_14 D) : UC22.F08.R846 D := by
@@ -84,7 +84,7 @@ theorem r846_of_rank_three (hgr : CFSG.Open.GriessAllModelsStatement) (D : Data 
     rcases hrk with h3 | h2
     · exact UC6R77.rankThreeGamma_le_of_two_lt_pRank hpq h76p hEM hEel hEcard (by omega)
     · exact PartOne.Section7.rankThreeGamma_le_of_two_le_pRank_inf_centralizer hsp h76p hEM
-        hEel.isPGroup (le_pRank' hq le_rfl hEel hEcard) h2
+        hEel.isPGroup (GLTheoremA.S11.y10xE_le_pRank hq le_rfl hEel hEcard) h2
   exact ⟨S, E, hSL, hSp, hSmax, hES, hEel, hEcard, hG, Sb, hSbp, hSbidx, hSbmap⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6S846

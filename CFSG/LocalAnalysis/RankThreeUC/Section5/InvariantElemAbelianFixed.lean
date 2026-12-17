@@ -7,6 +7,10 @@ import CFSG.RankThree.Coprime.PrimeCubeTorsionExtension
 import all CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
 
 public section
 
@@ -314,16 +318,6 @@ theorem commutator_le {p : ℕ} {P T B : Subgroup G} {e : ℕ}
   convert this using 1
   group
 
-omit [Finite G] in
-theorem le_normalizer_of_forall_conj_mem {K W : Subgroup G}
-    (h : ∀ g ∈ K, ∀ w ∈ W, g * w * g⁻¹ ∈ W) : K ≤ Subgroup.normalizer (W : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h g hg w, fun hw => ?_⟩
-  have := h g⁻¹ (K.inv_mem hg) _ hw
-  simpa [mul_assoc] using this
-
 theorem exists_complement {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V}
     (hc : BinaryActionRankCounterexample G p P T B e ρ) {Z : Subgroup G} (hZn : Z.Normal)
@@ -368,7 +362,7 @@ theorem exists_complement {p : ℕ} {P T B : Subgroup G} {e : ℕ}
       rw [hk] at h
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hS.prime Nat.prime_two).1 (hS.prime.dvd_of_dvd_pow h))
     · exact (three_lt_pRank_and_prime_not_dvd_card_actor hc).2 ⟨hS.prime, h⟩
-  obtain ⟨W', hW'c, hW'inv⟩ := CFSG.RankThree.Coprime.exists_isCompl_invariant_subgroup_of_coprime
+  obtain ⟨W', hW'c, hW'inv⟩ := RankThreeTheoremC.exists_isCompl_invariant_subgroup
     hcop (P.subgroupOf Z) (fun a z hz => by
       rw [Subgroup.mem_subgroupOf, hsmul]
       exact hc.faithfulBinaryIrreducibleAction.normal.conj_mem _ hz _)
@@ -376,8 +370,8 @@ theorem exists_complement {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     rintro g hg _ ⟨w, hw, rfl⟩
     exact ⟨(⟨g, hg⟩ : ↥H) • w, hW'inv _ _ hw, hsmul _ _⟩
   refine ⟨W'.map Z.subtype, Subgroup.map_subtype_le _, ?_, ?_,
-    le_normalizer_of_forall_conj_mem fun g hg => hinv g (Subgroup.mem_sup_left hg),
-    le_normalizer_of_forall_conj_mem fun g hg => hinv g (Subgroup.mem_sup_right hg)⟩
+    le_normalizer_of_conj fun g hg => hinv g (Subgroup.mem_sup_left hg),
+    le_normalizer_of_conj fun g hg => hinv g (Subgroup.mem_sup_right hg)⟩
   · rw [eq_bot_iff]
     rintro x ⟨hxP, ⟨w, hw, rfl⟩⟩
     have : w ∈ P.subgroupOf Z ⊓ W' := ⟨Subgroup.mem_subgroupOf.2 hxP, hw⟩

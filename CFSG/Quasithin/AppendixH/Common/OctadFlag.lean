@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.AppendixH.Common.OctadAltHom
 public import CFSG.Quasithin.AppendixH.Common.OctadStd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,21 +11,6 @@ open scoped Pointwise
 namespace CFSG.ASVolI.AppH
 
 open CFSG.ASVolI.ChH CFSG.Monster.Code
-
-theorem exists_alt_two_trans {Q : Type*} [Fintype Q] [DecidableEq Q] (hQ : 4 ≤ Fintype.card Q)
-    {p q p' q' : Q} (hpq : p ≠ q) (hpq' : p' ≠ q') :
-    ∃ σ ∈ alternatingGroup Q, σ p = p' ∧ σ q = q' := by
-  have h2t : MulAction.IsMultiplyPretransitive (alternatingGroup Q) Q 2 := by
-    have : MulAction.IsMultiplyPretransitive (alternatingGroup Q) Q (Nat.card Q - 2) :=
-      alternatingGroup.isMultiplyPretransitive Q
-    have hsub : 2 ≤ Nat.card Q - 2 := by
-      rw [Nat.card_eq_fintype_card]
-      omega
-    exact MulAction.isMultiplyPretransitive_of_le (m := 2) (n := Nat.card Q - 2) hsub
-      (Nat.sub_le _ _)
-  obtain ⟨g, hgp, hgq⟩ := MulAction.is_two_pretransitive_iff.mp h2t hpq hpq'
-  exact ⟨g, g.2, by simpa only [MulAction.subgroup_smul_def, Equiv.Perm.smul_def] using hgp,
-    by simpa only [MulAction.subgroup_smul_def, Equiv.Perm.smul_def] using hgq⟩
 
 theorem exists_octStab_pair {p q p' q' : Fin 24}
     (hp : p ∈ octad0) (hq : q ∈ octad0) (hp' : p' ∈ octad0) (hq' : q' ∈ octad0)

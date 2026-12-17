@@ -14,12 +14,6 @@ section Embedded
 
 variable {X : Type*} [Group X]
 
-theorem isStronglyEmbeddedOrder_of_isStronglyEmbedded {M : Subgroup X}
-    (h : IsStronglyEmbedded M) : CFSG.BenderSuzuki.IsStronglyEmbeddedOrder M := by
-  refine ⟨h.1, h.2.1, fun g hg => ?_⟩
-  have := h.2.2 g⁻¹ (fun hginv => hg (M.inv_mem_iff.mp hginv))
-  simpa only [CFSG.conjugate, inv_inv] using this
-
 theorem isStronglyEmbedded_of_isStronglyEmbeddedOrder {M : Subgroup X}
     (h : CFSG.BenderSuzuki.IsStronglyEmbeddedOrder M) : IsStronglyEmbedded M := by
   refine ⟨h.1, h.2.1, fun g hg => ?_⟩
@@ -86,7 +80,7 @@ theorem S_SU_of_S_Thm182
     (h : S_Thm182) : S_SU := by
   intro G _ _ hs hnonab hK ⟨M, hMtop, S, h3, h2⟩
   have hrk : 2 ≤ Open.twoRank G :=
-    CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound G hnonab
+    Assembly.LowTwoRank.two_le_twoRank G hnonab
       (even_card_of_nonabelian_simple hnonab)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSrk : Open.pRank 2 (S : Subgroup G) = Open.twoRank G :=
@@ -98,7 +92,7 @@ theorem S_SU_of_S_Thm182
     have hΓM := h2 h2eq
     have hΓtop : Open.properTwoGenCoreGamma (S : Subgroup G) 1 ≠ ⊤ :=
       fun htop => hMtop (top_unique (htop ▸ hΓM))
-    exact Or.inr (CFSG.Milestones.bender_suzuki _ (isStronglyEmbeddedOrder_of_isStronglyEmbedded
+    exact Or.inr (BenderSuzuki.bender_suzuki _ (isStronglyEmbeddedOrder_of_isStronglyEmbedded
       (isStronglyEmbedded_gamma_one S (by omega) hΓtop)))
 
 end Gamma

@@ -62,7 +62,7 @@ theorem census423_of_l52 (hθ : K423ThetaCentSeven) {X : Type} [Group X] [Finite
   set ψ : SL(5, GaloisField 2 1) ≃* projSL 5 (GaloisField 2 1) := slEquivProjSL (by norm_num)
   obtain ⟨hP₀e, hP₀9⟩ := L52.isElemAbelian_P₀
   refine census423_of_thetaCent_sylow hZ (e.trans ψ.symm) L52.factorization_card_SL5
-    (hθ _ (Or.inl ⟨ψ⟩)) hP₀9 (comm_of_isElemAbelian hP₀e) hP₀e.2 ?_
+    (hθ _ (Or.inl ⟨ψ⟩)) hP₀9 (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hP₀e) hP₀e.2 ?_
   rw [← L52.closure_hyperCent_P₀]
   exact Subgroup.closure_mono (hyperCent_subset hP₀9)
 

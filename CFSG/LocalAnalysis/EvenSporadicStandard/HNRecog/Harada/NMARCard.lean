@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAR
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.ZStabCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,16 +12,6 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6}
   {R0 F : Subgroup G}
-
-private theorem zmod2_eq_one_of_ne_zero {c : ZMod 2} (h : c ≠ 0) : c = 1 := by
-  have hval : c.val ≠ 0 := fun hv => h ((ZMod.val_eq_zero c).1 hv)
-  have h1 : c.val = 1 := by have := ZMod.val_lt c; omega
-  exact (ZMod.val_eq_one (by norm_num : 1 < 2) c).1 h1
-
-private theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  by_cases h : c = 0
-  · exact Or.inl h
-  · exact Or.inr (zmod2_eq_one_of_ne_zero h)
 
 theorem actImage_Rgrp (h : Setting25 G t z z₁ ι zv R0 F) :
     actImage ι (Rgrp h) = EichU zv := by
@@ -55,7 +46,7 @@ theorem Rgrp_conj_t (h : Setting25 G t z z₁ ι zv R0 F) {x : G} (hx : x ∈ Rg
     exact hu.2 tv
   have heich : eichF zv u tv = tv + (bil tv u) • zv := by
     simp only [eichF, hbil, zero_smul, mul_zero, add_zero]
-  rcases zmod2_eq_zero_or_one (bil tv u) with hb | hb
+  rcases zmod2_cases (bil tv u) with hb | hb
   · left
     rw [key, heich, hb, zero_smul, add_zero, htv]
   · right

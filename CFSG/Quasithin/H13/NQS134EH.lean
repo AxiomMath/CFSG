@@ -60,7 +60,7 @@ theorem false_of_all_comm (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hYP : Y ≤ P := inf_le_left
   have hY2 : IsPGroup 2 Y := S.h13.sylow.1.to_le hPCT
   have hPY : P ≤ normalizer (Y : Set G) :=
-    le_normalizer_inf le_normalizer (hPU.trans (F7.normalizer_le_normalizer_centralizer U))
+    section13_le_normalizer_inf le_normalizer (hPU.trans (F7.normalizer_le_normalizer_centralizer U))
   obtain ⟨g, hgT, hgY⟩ := exists_conj_not_le S hA hTP hPM hYP hY2 hPY
   set D := conjSub g V with hDdef
   have hDC : ¬ D ≤ centralizer (U : Set G) := fun h =>
@@ -77,7 +77,7 @@ theorem false_of_all_comm (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     rw [mem_centralizer_iff]
     intro x hx
     exact (mem_centralizer_iff.1 (mem_inf.1 hx).2 u hu).symm
-  obtain ⟨d, hdD, hdC⟩ := IsConcreteLE.not_le_iff_exists.1 hDC
+  obtain ⟨d, hdD, hdC⟩ := not_le_iff_exists_mem_notMem.1 hDC
   have hex : ∃ u ∈ U, u * d * u⁻¹ * d⁻¹ ≠ 1 := by
     by_contra hcon
     push Not at hcon

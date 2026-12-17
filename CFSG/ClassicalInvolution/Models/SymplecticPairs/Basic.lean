@@ -568,3 +568,102 @@ theorem range_longBlock_eq_longRootGroup (h2 : (2 : K) ≠ 0) (k : Fin n) :
 end Standard
 
 end CFSG.ClassicalInvolution.Models.SymplecticPairs
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoClassical
+open Matrix
+open Subgroup
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
+open CFSG.LieType.Steinberg.Sp (blockMat)
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem mat_inv_eq_sp (g : StatedSp n K) :
+    mat n K g⁻¹ = -(gram K n * (mat n K g)ᵀ * gram K n) := by
+  have h1 : -(gram K n * (mat n K g)ᵀ * gram K n) * mat n K g = 1 := by
+    calc -(gram K n * (mat n K g)ᵀ * gram K n) * mat n K g =
+        -(gram K n * ((mat n K g)ᵀ * gram K n * mat n K g)) := by
+          simp only [Matrix.neg_mul, Matrix.mul_assoc]
+      _ = 1 := by rw [mat_transpose_mul_gram_mul, gram_mul_gram, neg_neg]
+  have h2 : mat n K g * mat n K g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
+  calc mat n K g⁻¹ = -(gram K n * (mat n K g)ᵀ * gram K n) * mat n K g * mat n K g⁻¹ := by
+        rw [h1, Matrix.one_mul]
+    _ = -(gram K n * (mat n K g)ᵀ * gram K n) := by rw [Matrix.mul_assoc, h2, Matrix.mul_one]
+
+end CFSG.ComponentClassification.RankTwoClassical
+
+namespace CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups commutatorElement
+variable {n : ℕ} {a : Fin n} {b : Fin n}
+
+public theorem parClosed_union_coords (a b : Fin n) : ParClosed (coords a ∪ coords b) := by
+  intro t ht
+  rcases ht with ht | ht
+  · exact Or.inl (parClosed_coords a t ht)
+  · exact Or.inr (parClosed_coords b t ht)
+
+end CFSG.ClassicalInvolution.Models.SymplecticPairs
+
+namespace CFSG.OddStandard.GH71.S55.C5
+open CFSG
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups
+
+public theorem coords_compl : (coords (0 : Fin 2) : Set (Fin 2 ⊕ Fin 2))ᶜ = coords 1 := by
+  ext a
+  rw [Set.mem_compl_iff, mem_coords, mem_coords]
+  rcases a with a | a <;> fin_cases a <;> simp
+
+end CFSG.OddStandard.GH71.S55.C5
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
+open CFSG
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem center_statedSp_eq_bot (s : ℕ) : Subgroup.center (StatedSp s K) = ⊥ := by
+  rw [CFSG.LieType.Universal.Symplectic.center_eq s K]
+  exact CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
+
+namespace CFSG.OddStandard.HigherRank.F3
+open Subgroup
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem longInv_mul_self (k : Fin n) : longInv K n k * longInv K n k = 1 := by
+  apply mat_injective
+  rw [map_mul, mat_longInv, Matrix.diagonal_mul_diagonal, map_one, ← Matrix.diagonal_one]
+  congr 1
+  funext a
+  split_ifs <;> simp
+
+end CFSG.OddStandard.HigherRank.F3
+
+namespace CFSG.ClassicalInvolution.NDB.Model
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem longInv_ne_one (h2 : (2 : F) ≠ 0) (k : Fin 2) : longInv F 2 k ≠ 1 := by
+  intro h
+  have h1 : longBlock F 2 k (-1) = longBlock F 2 k 1 := by
+    rw [map_one]
+    exact h
+  have h3 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0)
+    (longBlock_injective k h1)
+  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
+    Matrix.neg_apply, Matrix.one_apply_eq] at h3
+  exact h2 (by linear_combination -h3)
+
+end CFSG.ClassicalInvolution.NDB.Model

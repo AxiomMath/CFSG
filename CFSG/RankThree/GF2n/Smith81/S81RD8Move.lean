@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81RD8Span
 public import CFSG.RankThree.GF2n.Smith81.S81RD8Adapt
 public import CFSG.RankThree.GF2n.Smith81.S81RD8Map
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -52,7 +54,7 @@ theorem exists_comm_move {x y : GL (Fin 6) K} {a f b g : Fin 6 → K}
       · exact hgu
       · exact hgv
     show ((y : Matrix (Fin 6) (Fin 6) K) - 1).mulVec (Gm.mulVec (s i)) = 0
-    rw [hy, Matrix.sub_mulVec, one_add_vecMulVec_mulVec, Matrix.one_mulVec, add_sub_cancel_left,
+    rw [hy, Matrix.sub_mulVec, transv_mulVec, Matrix.one_mulVec, add_sub_cancel_left,
       hg0, zero_smul]
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube

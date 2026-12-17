@@ -4,6 +4,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovFix
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5Fus
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -14,11 +17,6 @@ open CFSG.ComponentClassification.CatFactsL4U4 CFSG.ComponentClassification.CatF
 open CFSG.ComponentClassification.GSThmB.Fus23
 
 variable {H : Type} [Group H] [Finite H] {h : Hyp52 H} (hKa : conjugate h.K h.a = h.K)
-
-theorem ordA_one_formula (m : ℕ) : Open.ordA 1 m = m * (m ^ 2 - 1) / Nat.gcd 2 (m - 1) := by
-  unfold Open.ordA
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton]
 
 theorem eq_five_or_seven_of_ordA_dvd {q c : ℕ} (hq : 5 ≤ q)
     (hc : c = 64 ∨ c = 168 ∨ c = 60 ∨ c = 72) (hd : Open.ordA 1 q ∣ c) : q = 5 ∨ q = 7 := by
@@ -45,18 +43,6 @@ theorem eq_five_or_seven_of_ordA_dvd {q c : ℕ} (hq : 5 ≤ q)
     norm_num at hle
     omega
 
-theorem eq_of_pow_eq_prime {p f q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : p ^ f = q) :
-    p = q ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at h
-    exact hq.one_lt.ne h
-  have hpq : p ∣ q := h ▸ dvd_pow_self p hf
-  have hpq' : p = q := ((Nat.prime_dvd_prime_iff_eq hp hq).mp hpq)
-  subst hpq'
-  refine ⟨rfl, ?_⟩
-  exact Nat.pow_right_injective hp.two_le (show p ^ f = p ^ 1 by rw [h, pow_one])
-
 include hKa in
 theorem card_oddBar_J_dvd_fixSub (hZJ : center (OddBar h.J) = ⊥) :
     Nat.card (OddBar h.J) ∣
@@ -71,36 +57,6 @@ theorem card_oddBar_J_dvd_fixSub (hZJ : center (OddBar h.J) = ⊥) :
   rw [← Nat.card_congr eM.toEquiv] at h1
   exact h1.trans (Subgroup.card_dvd_of_le hM₀.1)
 
-theorem card_centralizer_inf_S_of_isConj {x r : PSL3Four.R}
-    (hxr : IsConj x r) :
-    Nat.card ↥(centralizer {(x : Equiv.Perm (Fin 42))} ⊓ PSL3Four.S) =
-      Nat.card ↥(centralizer {(r : Equiv.Perm (Fin 42))} ⊓ PSL3Four.S) := by
-  obtain ⟨c, hc, hxc⟩ := PSL3Four.eq_conj_of_isConj hxr
-  have hmap : (centralizer {(r : Equiv.Perm (Fin 42))} ⊓ PSL3Four.S).map
-      (MulAut.conj c).toMonoidHom = centralizer {(x : Equiv.Perm (Fin 42))} ⊓ PSL3Four.S := by
-    ext g
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨g', ⟨hg'c, hg'S⟩, rfl⟩
-      refine ⟨?_, PSL3Four.conj_mem_S hc hg'S⟩
-      rw [hxc]
-      calc c * g' * c⁻¹ * (c * (r : Equiv.Perm (Fin 42)) * c⁻¹) = c * (g' * r) * c⁻¹ := by
-            group
-        _ = c * (r * g') * c⁻¹ := by rw [hg'c]
-        _ = c * (r : Equiv.Perm (Fin 42)) * c⁻¹ * (c * g' * c⁻¹) := by group
-    · rintro ⟨hgc, hgS⟩
-      refine ⟨c⁻¹ * g * c, ⟨?_, ?_⟩, by group⟩
-      · have hr : (r : Equiv.Perm (Fin 42)) = c⁻¹ * x * c := by rw [hxc]; group
-        rw [hr]
-        calc c⁻¹ * g * c * (c⁻¹ * (x : Equiv.Perm (Fin 42)) * c) = c⁻¹ * (g * x) * c := by
-              group
-          _ = c⁻¹ * (x * g) * c := by rw [hgc]
-          _ = c⁻¹ * (x : Equiv.Perm (Fin 42)) * c * (c⁻¹ * g * c) := by group
-      · have := PSL3Four.conj_mem_S (PSL3Four.R.inv_mem hc) hgS
-        rwa [inv_inv] at this
-  rw [← hmap, card_map_of_injective (MulAut.conj c).injective]
-
 theorem card_centralizer_inf_S {x : PSL3Four.R}
     (hx : orderOf x = 2) :
     Nat.card ↥(centralizer {(x : Equiv.Perm (Fin 42))} ⊓ PSL3Four.S) = 64 ∨
@@ -109,7 +65,7 @@ theorem card_centralizer_inf_S {x : PSL3Four.R}
       Nat.card ↥(centralizer {(x : Equiv.Perm (Fin 42))} ⊓ PSL3Four.S) = 72 := by
   obtain ⟨-, -, -, -, -, hcls, -, -, -, -, -, -, -, hC1, hC2, hC3, hC4, -⟩ :=
     PSL3Four.involution_enumeration
-  rcases (hcls x).mp hx with hc | hc | hc | hc <;> rw [card_centralizer_inf_S_of_isConj hc]
+  rcases (hcls x).mp hx with hc | hc | hc | hc <;> rw [GrSLit.card_centralizer_S_of_isConj hc]
   · exact Or.inl hC1
   · exact Or.inr (Or.inl hC2)
   · exact Or.inr (Or.inr (Or.inl hC3))
@@ -156,7 +112,7 @@ theorem psl2_five_or_seven_of_psl34
         Blueprint.LieModel (OddBar h.J) .PSL 2 p f)
     (hm : Blueprint.LieModel (ZStarBar h.K) .PSL 3 2 2) :
     Blueprint.LieModel (OddBar h.J) .PSL 2 5 1 ∨ Blueprint.LieModel (OddBar h.J) .PSL 2 7 1 := by
-  obtain ⟨eS⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hm
+  obtain ⟨eS⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hm
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.K
   obtain ⟨eL, -⟩ : ∃ f : LK h ≃* ↥PSL3Four.S, f = eZ.trans eS := ⟨_, rfl⟩
   obtain ⟨φ, hφ⟩ : ∃ g : MulAut (LK h),
@@ -195,12 +151,12 @@ theorem psl2_five_or_seven_of_psl34
   rcases hJ with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, hq, hmJ⟩
   · exfalso
     have h7 : Nat.card (OddBar h.J) = 2520 :=
-      (Nat.card_congr e7.toEquiv).trans card_alternatingGroup_seven
+      (Nat.card_congr e7.toEquiv).trans card_alt7
     rw [h7] at hdvd
     rcases hc with hc | hc | hc | hc <;> rw [hc] at hdvd <;> norm_num at hdvd
   · have hJc : Nat.card (OddBar h.J) = Open.ordA 1 (p ^ f) :=
       (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hmJ)).1 rfl
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hmJ)).1 rfl
     rw [hJc] at hdvd
     have h57 : p ^ f = 5 ∨ p ^ f = 7 := by
       rcases hc with hc | hc | hc | hc <;> rw [hc] at hdvd

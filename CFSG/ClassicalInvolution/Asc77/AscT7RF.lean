@@ -3,6 +3,8 @@ module
 import CFSG.ClassicalInvolution.Asc77.AscIHSectMA
 public import CFSG.ClassicalInvolution.Asc77.AscT7FA
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +25,7 @@ theorem Hyp21.sectionHull_u_ne_top (h : Hyp21 p f Ω K K' z u J t W) :
   intro htop
   have hcent : Subgroup.centralizer ((Subgroup.zpowers u : Subgroup G) : Set G) =
       Subgroup.centralizer ({u} : Set G) := by
-    rw [CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton']
+    rw [centralizer_zpowers']
   have hle : sectionHull Ω (Subgroup.zpowers u) ≤ Subgroup.centralizer ({u} : Set G) := by
     have := sectionHull_le_centralizer Ω (Subgroup.zpowers u)
     rwa [hcent] at this
@@ -40,7 +42,7 @@ theorem Hyp21.oddCore_rLayer_u_le (h : Hyp21 p f Ω K K' z u J t W) :
     oddCoreOf (rLayer Ω u) ≤ oddCoreOf (Subgroup.centralizer ({u} : Set G)) := by
   have h1 := oddCoreOf_sectionHull_le h.std.stand.hyp (Subgroup.zpowers u)
   rw [← rLayer_eq_sectionHull h.std.stand.odd h.std.stand.five h.std.stand.hyp h.hu2,
-    CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton'] at h1
+    centralizer_zpowers'] at h1
   exact h1
 
 theorem Hyp21.centralizer_u_le_of_disc (h : Hyp21 p f Ω K K' z u J t W)

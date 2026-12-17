@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem20Four
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Basic
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -95,15 +97,6 @@ theorem isElemAbelianMod_U (h : Hyp6116 G T M L V n) :
   fun u hu w hw => h.isElemAbelianMod h.isInHS_sup u (conjClosure_mono le_rfl le_sup_left hu) w
     (conjClosure_mono le_rfl le_sup_left hw)
 
-omit [Finite G] in
-theorem mem_normalizer_of_conjSub_eq {b : G} (e : conjSub b V = V) :
-    b ∈ Subgroup.normalizer (V : Set G) := by
-  have e' : conjSubgroup V b⁻¹ = V := by
-    show conjSub b⁻¹⁻¹ V = V
-    rw [inv_inv]; exact e
-  have := Subgroup.inv_mem _ (conjSubgroup_eq_iff_mem_normalizer.mp e')
-  rwa [inv_inv] at this
-
 theorem exists_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n)
     (hNV : Subgroup.normalizer (V : Set G) ≤ M) :
     ∃ x ∈ Subgroup.centralizer (ch6ZS T L V : Set G), ⁅V, conjSub x V⁆ ≠ ⊥ := by
@@ -123,8 +116,8 @@ theorem exists_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n)
   have hle : conjSub x V ≤ V :=
     calc conjSub x V ≤ V ⊔ conjSub x V := le_sup_right
       _ = V := heq.symm
-  exact mem_normalizer_of_conjSub_eq
-    (Subgroup.eq_of_le_of_card_ge hle (card_conjSub' x V).ge)
+  exact Quasithin.zl_mem_normalizer
+    (Subgroup.eq_of_le_of_card_ge hle (DSGen4.dsa6_card_conjSub x V).ge)
 
 theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : G}
     (hx : x ∈ Subgroup.centralizer (ch6ZS T L V : Set G)) (hne : ⁅V, conjSub x V⁆ ≠ ⊥) :
@@ -138,10 +131,10 @@ theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : 
   set W := conjSub x V with hW
   have hVab : IsElemAbelian 2 V := h.toHyp611.isElemAbelian
   have hWab : IsElemAbelian 2 W := hVab.map (MulAut.conj x).toMonoidHom
-  have hW16 : Nat.card W = 16 := (card_conjSub' x V).trans hV16
+  have hW16 : Nat.card W = 16 := (DSGen4.dsa6_card_conjSub x V).trans hV16
   have hUN : U ≤ Subgroup.normalizer (V : Set G) :=
     hUS.trans (inf_le_left.trans h.toHyp611.T_le_normalizer)
-  have hWU : W ≤ U := Hyp6116.conjSub_le_conjClosure hx
+  have hWU : W ≤ U := Vol2.Ch11.SecG.conjSub_le_conjClosure hx
   have hWS : W ≤ ch6S T L V := hWU.trans hUS
   have hWN : W ≤ Subgroup.normalizer (V : Set G) := hWU.trans hUN
   have hVU : V ≤ U := le_conjClosure V _
@@ -158,7 +151,7 @@ theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : 
     exact (hEM v (hVU hv) w (hWU hw)).1
   have hCWV : W ⊓ Subgroup.centralizer (V : Set G) ≤ V := by
     have hab : IsElemAbelian 2 (W ⊓ Subgroup.centralizer (V : Set G)) :=
-      ⟨⟨⟨fun a b => Subtype.ext (B2F.isElemAbelian_comm hWab a.2.1 b.2.1)⟩⟩,
+      ⟨⟨⟨fun a b => Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hWab a.2.1 b.2.1)⟩⟩,
         fun y hy => hWab.2 y hy.1⟩
     have hsup := IsElemAbelian.sup_of_commute hVab hab (fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp hb.2 a ha)
@@ -184,7 +177,7 @@ theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : 
     · intro y hy
       rw [← hCV0]
       exact ⟨hy.1, Subgroup.mem_centralizer_singleton_iff.mpr
-        (B2F.isElemAbelian_comm hWab hy.2 hw0W)⟩
+        (LocalAnalysis.RankThreeTheoremC.parity_comm hWab hy.2 hw0W)⟩
     · exact le_inf hZV hZW
   have hCW : W ⊓ Subgroup.centralizer (V : Set G) = Z := by
     apply le_antisymm
@@ -192,14 +185,14 @@ theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : 
       rw [← hVW]
       exact ⟨hCWV hy, hy.1⟩
     · exact le_inf hZW (fun z hz => Subgroup.mem_centralizer_iff.mpr fun y hy =>
-        B2F.isElemAbelian_comm hVab hy (hZV hz))
-  have hidx : V.relIndex (W ⊔ V) = V.relIndex W := relIndex_sup_eq_relIndex_of_le_normalizer hWN
+        LocalAnalysis.RankThreeTheoremC.parity_comm hVab hy (hZV hz))
+  have hidx : V.relIndex (W ⊔ V) = V.relIndex W := relIndex_sup_right_of_le_normalizer hWN
   have hrel : V.relIndex W = 4 := by
-    have h1 := card_mul_relIndex_of_le (inf_le_right : V ⊓ W ≤ W)
+    have h1 := card_mul_relIndex' (inf_le_right : V ⊓ W ≤ W)
     rw [Subgroup.inf_relIndex_right, hVW, hZ4, hW16] at h1
     omega
   have hsup64 : Nat.card ↥(W ⊔ V) = 64 := by
-    have h1 := card_mul_relIndex_of_le (le_sup_right : V ≤ W ⊔ V)
+    have h1 := card_mul_relIndex' (le_sup_right : V ≤ W ⊔ V)
     rw [hidx, hrel, hV16] at h1
     omega
   have hU64 : Nat.card U ≤ 64 := by
@@ -229,7 +222,7 @@ theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : 
       rw [Subgroup.commutator_comm] at this
       exact hcZ this
     have hcv : (w * v * w⁻¹ * v⁻¹) * v = v * (w * v * w⁻¹ * v⁻¹) :=
-      B2F.isElemAbelian_comm hVab (hZV hc) hv
+      LocalAnalysis.RankThreeTheoremC.parity_comm hVab (hZV hc) hv
     have hv2 : v * v = 1 := by rw [← pow_two]; exact hVab.2 v hv
     have hw2 : w * w = 1 := by rw [← pow_two]; exact hWab.2 w hw
     apply hvw
@@ -261,16 +254,16 @@ theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : 
   have horb : ∀ i ∈ Subgroup.centralizer (Z : Set G), conjSub i V = V ∨ conjSub i V = W := by
     intro i hi
     have hiU : conjSub i V ≤ V ⊔ W := by
-      rw [sup_comm, hUeq]; exact Hyp6116.conjSub_le_conjClosure hi
+      rw [sup_comm, hUeq]; exact Vol2.Ch11.SecG.conjSub_le_conjClosure hi
     rcases hleor _ hiU (hVab.map (MulAut.conj i).toMonoidHom) with hle | hle
-    · exact Or.inl (Subgroup.eq_of_le_of_card_ge hle (card_conjSub' i V).ge)
-    · exact Or.inr (Subgroup.eq_of_le_of_card_ge hle (by have := card_conjSub' i V; omega))
+    · exact Or.inl (Subgroup.eq_of_le_of_card_ge hle (DSGen4.dsa6_card_conjSub i V).ge)
+    · exact Or.inr (Subgroup.eq_of_le_of_card_ge hle (by have := DSGen4.dsa6_card_conjSub i V; omega))
   have hWV : W ≠ V := by
     intro e
     apply hne
     rw [e]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun a ha =>
-      Subgroup.mem_centralizer_iff.mpr fun b hb => B2F.isElemAbelian_comm hVab hb ha
+      Subgroup.mem_centralizer_iff.mpr fun b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hVab hb ha
   have hidx2 : ((Subgroup.normalizer (V : Set G) ⊓ Subgroup.centralizer (Z : Set G)).subgroupOf
       (Subgroup.centralizer (Z : Set G))).index = 2 := by
     rw [Subgroup.index_eq_two_iff]
@@ -280,18 +273,18 @@ theorem false_of_noncomm (hG : CFSG.GH74.Gen4 G) (h : Hyp6116 G T M L V n) {x : 
     have hbx : (b : G) * x ∈ Subgroup.centralizer (Z : Set G) := Subgroup.mul_mem _ hb hx
     have hmul : conjSub ((b : G) * x) V = conjSub (b : G) W := conjSub_mul _ _ _
     rcases horb b hb with hb1 | hb1
-    · have hbN : (b : G) ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_of_conjSub_eq hb1
+    · have hbN : (b : G) ∈ Subgroup.normalizer (V : Set G) := Quasithin.zl_mem_normalizer hb1
       refine Or.inr ⟨⟨hbN, hb⟩, fun hbxN => ?_⟩
       have h1 : conjSub (b : G) W = V := by
-        rw [← hmul]; exact conjSub_eq_of_mem_normalizer' hbxN.1
+        rw [← hmul]; exact Quasithin.zl_conjSub_eq hbxN.1
       have h2 := congrArg (conjSub (b : G)⁻¹) (h1.trans hb1.symm)
       rw [conjSub_conjSub_inv, conjSub_conjSub_inv] at h2
       exact hWV h2
     · have hbN : (b : G) ∉ Subgroup.normalizer (V : Set G) := fun hbn =>
-        hWV (hb1.symm.trans (conjSub_eq_of_mem_normalizer' hbn))
+        hWV (hb1.symm.trans (Quasithin.zl_conjSub_eq hbn))
       refine Or.inl ⟨⟨?_, hbx⟩, fun hbn => hbN hbn.1⟩
       rcases horb _ hbx with h3 | h3
-      · exact mem_normalizer_of_conjSub_eq h3
+      · exact Quasithin.zl_mem_normalizer h3
       · exfalso
         have h4 : conjSub (b : G) W = conjSub (b : G) V := by rw [← hmul, h3, hb1]
         have h5 := congrArg (conjSub (b : G)⁻¹) h4
@@ -324,7 +317,7 @@ theorem hno_F4 (h432 : Stmt4_3_2_F4) :
   have hG : CFSG.GH74.Gen4 G := CFSG.GH74.QTGen4.Finite4.gen4 (G := G)
   have hNV : Subgroup.normalizer (V : Set G) ≤ M :=
     le_of_isUniqueM_of_le_twoLocal (h.toHyp611.isUniqueM_F4 h432) h.toHyp611.sup_le_normalizer
-      ⟨V, h.toHyp611.ne_bot, B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian, rfl⟩
+      ⟨V, h.toHyp611.ne_bot, G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian, rfl⟩
   obtain ⟨x, hx, hne⟩ := exists_noncomm hG h hNV
   exact false_of_noncomm hG h hx hne
 

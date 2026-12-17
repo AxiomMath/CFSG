@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Cx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,8 +35,8 @@ theorem lemma12_4_7_of_F4
     intro t ht
     exact Subgroup.mem_centralizer_singleton_iff.1 (hTz ht)
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hf.sq w w.2)
-  have hcommGr := commV_autOn_eq_top hf.normalizes hf.commutator
-  have hS : IsPGroup 2 (autOn T V) := isPGroup_autOn hyp.sylow.1
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator
+  have hS : IsPGroup 2 (autOn T V) := autOn_isPGroup hyp.sylow.1
   have hSN : ∀ s ∈ autOn T V, ∀ h, h ∈ autOn L V ↔ s * h * s⁻¹ ∈ autOn L V := fun s hs =>
     Subgroup.mem_normalizer_iff.1 (autOn_le_normalizer_autOn_of_le hTL hs)
   rcases hq with h3' | hU
@@ -46,10 +47,10 @@ theorem lemma12_4_7_of_F4
         w ∉ Subgroup.centralizer (L : Set G) → ∃ l ∈ L, l * u * l⁻¹ = w := by
       intro u hu huL w hw hwL
       have hu' : (⟨u, hu⟩ : ↥V) ∉ fixV (autOn L V) := by
-        rw [fixV_autOn_eq hf.normalizes]
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
         exact huL
       have hw' : (⟨w, hw⟩ : ↥V) ∉ fixV (autOn L V) := by
-        rw [fixV_autOn_eq hf.normalizes]
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
         exact hwL
       obtain ⟨x, hx, hxu⟩ := exists_mem_apply_eq_of_l3 hW hV16 hnat hcommGr hu' hw'
       obtain ⟨l, hl, hle⟩ := exists_eq_conj_of_mem_autOn hf.normalizes hx
@@ -61,14 +62,14 @@ theorem lemma12_4_7_of_F4
       Vol2.Ch10.SecD.mem_of_normalizes D hcommGr (hSN s hs)
     obtain ⟨E₀, hE₀4, -, hE₀S⟩ := exists_card_four_of_l3 hV16 hnat hSX hS
     have hfixGr : Nat.card (fixV (autOn L V)) = 2 := by
-      rw [fixV_autOn_eq hf.normalizes, card_subgroupOf_eq_card_inf, hf.card_zV]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes, uc22p22w_card_subgroupOf, hf.card_zV]
     obtain ⟨e, heE, heZ⟩ : ∃ e ∈ E₀, e ∉ fixV (autOn L V) := by
       by_contra h
       push Not at h
       have := Subgroup.card_le_of_le (fun x hx => h x hx : E₀ ≤ fixV (autOn L V))
       omega
     have heL : (e : G) ∉ Subgroup.centralizer (L : Set G) := by
-      rw [fixV_autOn_eq hf.normalizes] at heZ
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes] at heZ
       exact heZ
     have hEV : E₀.map V.subtype ≤ V := Subgroup.map_subtype_le E₀
     have hE4 : Nat.card (E₀.map V.subtype) = 4 := by
@@ -78,9 +79,9 @@ theorem lemma12_4_7_of_F4
       have hs : conjAct V ⟨t, hf.T_le ht⟩ ∈ autOn T V :=
         Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 ht)
       refine ⟨_, hE₀S _ hs x hx, ?_⟩
-      exact A5Mod.conjAct_apply_coe V ⟨t, hf.T_le ht⟩ x
+      exact M22F.conjAct_apply_m22f V ⟨t, hf.T_le ht⟩ x
     have hTE : T ≤ Subgroup.normalizer ((E₀.map V.subtype : Subgroup G) : Set G) := fun t ht =>
-      B6.mem_normalizer_of_forall_mem (hkey t ht)
+      r5e_mem_normalizer_of_conj (hkey t ht)
         (fun x hx => by simpa using hkey t⁻¹ (T.inv_mem ht) x hx)
     have heE' : (e : G) ∈ E₀.map V.subtype := ⟨e, heE, rfl⟩
     obtain ⟨hR₁, hR₁T⟩ := h1246 G T L V hcx h3' _ hEV hE4 hTE _ heE' heL
@@ -93,13 +94,13 @@ theorem lemma12_4_7_of_F4
         group
       have hCz := centralizer_singleton_eq_conjugate hk
       have hTsyl : QuasithinUnique.IsSylowTwoOf T (Subgroup.centralizer ({z} : Set G)) :=
-        isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTz
+        isSylowTwoOf_of_isSylowTwo hyp.sylow hTz
       have h1 := hTsyl.card_eq
       have h2 := hR₁.card_eq
       have h3 : QuasithinUnique.twoPart (Subgroup.centralizer ({z} : Set G)) =
           QuasithinUnique.twoPart (Subgroup.centralizer ({(e : G)} : Set G)) := by
         unfold QuasithinUnique.twoPart
-        rw [hCz, card_conjugate_eq]
+        rw [hCz, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
       have h4 := Subgroup.relIndex_mul_card
         (T ⊓ Subgroup.centralizer ((E₀.map V.subtype : Subgroup G) : Set G)) T
       rw [inf_eq_left.2 (inf_le_left.trans (le_refl T)), hR₁T] at h4
@@ -124,7 +125,7 @@ theorem lemma12_4_7_of_F4
   ·
     obtain ⟨-, hnat⟩ := cx_g2_module_F4 h1222 hcx hf hU
     have hzV' : (⟨z, hf.mem_zV.1⟩ : ↥V) ∈ fixV (autOn L V) := by
-      rw [fixV_autOn_eq hf.normalizes]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
       exact hf.mem_zV.2
     have hz1' : (⟨z, hf.mem_zV.1⟩ : ↥V) ≠ 1 := fun h => hf.ne_one (congrArg Subtype.val h)
 
@@ -154,7 +155,7 @@ theorem lemma12_4_7_of_F4
       exists_fixed_of_g2Weyl hOrb hNorm hWeyl hz1' hzV' hu₁1 hu₁z hS hSN
     have huT : (u : G) ∈ Subgroup.centralizer (T : Set G) := by
       have h1 : u ∈ fixV (autOn T V) := fun s hs => hufix s hs
-      rw [fixV_autOn_eq hf.T_le] at h1
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.T_le] at h1
       exact h1
 
     have hrep : ∀ y ∈ V, y ≠ 1 → ∃ l ∈ L, ∃ x ∈ V, x ∈ Subgroup.centralizer (T : Set G) ∧
@@ -199,7 +200,7 @@ theorem lemma12_4_7_of_F4
     obtain ⟨l₃, hl₃, hle₃⟩ := exists_eq_conj_of_mem_autOn hf.normalizes ha
     have h1 : l₃ * x * l₃⁻¹ = n⁻¹ * x * n := by
       have h2 := hle₃ ⟨x, hxV⟩
-      rw [hax, A5Mod.conjAct_apply_coe, inv_inv] at h2
+      rw [hax, M22F.conjAct_apply_m22f, inv_inv] at h2
       exact h2.symm
     refine ⟨l₁⁻¹ * l₃⁻¹ * l₂, L.mul_mem (L.mul_mem (inv_mem hl₁) (inv_mem hl₃)) hl₂, ?_⟩
     calc (l₁⁻¹ * l₃⁻¹ * l₂)⁻¹ * v * (l₁⁻¹ * l₃⁻¹ * l₂) =

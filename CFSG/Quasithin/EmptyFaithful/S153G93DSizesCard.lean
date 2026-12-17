@@ -50,15 +50,11 @@ theorem card_eq_binaryNaturalSp4 {W : Type} [CommGroup W] {J : Subgroup (MulAut 
     rw [Fintype.card_sum, Fintype.card_fin]
   rw [card_eq_of_realizesVia hπ, card_nat_mod, hK, hι, ← pow_mul, mul_comm]
 
-theorem card_permMod (n : ℕ) : Nat.card (G6.PermMod n) = 2 ^ n := by
-  change Nat.card (Multiplicative (Fin n → ZMod 2)) = _
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 theorem card_coreMod_le (n : ℕ) : Nat.card ↥(G6.coreMod n) ≤ 2 ^ (n - 1) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have h := Nat.card_le_card_of_injective (Subtype.val : ↥(G6.coreMod 0) → G6.PermMod 0)
       Subtype.val_injective
-    rw [card_permMod] at h
+    rw [GH74.QTGen4.Ch7.card_permMod] at h
     exact h
   · let coordSum : G6.PermMod n →* Multiplicative (ZMod 2) :=
       { toFun := fun x => Multiplicative.ofAdd (∑ i, Multiplicative.toAdd x i)
@@ -76,7 +72,7 @@ theorem card_coreMod_le (n : ℕ) : Nat.card ↥(G6.coreMod n) ≤ 2 ^ (n - 1) :
       rw [Finset.sum_pi_single']
       simp only [Finset.mem_univ, ↓reduceIte, ofAdd_toAdd]
     have h := Subgroup.card_ker_mul_card_range coordSum
-    rw [MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, hker, card_permMod] at h
+    rw [MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, hker, GH74.QTGen4.Ch7.card_permMod] at h
     have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := Nat.card_zmod 2
     have h3 : 2 ^ n = 2 ^ (n - 1) * 2 := by
       rw [← pow_succ]

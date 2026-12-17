@@ -28,7 +28,7 @@ theorem inf_centralizer_eq_bot_of_gsUnbalancingTriple [IsSimpleGroup X]
   refine eq_bot_iff.mpr fun b hb => ?_
   obtain ⟨hbB, hbu⟩ := mem_inf.mp hb
   have hbu' : b ∈ conjugate B u := by
-    rw [mem_conjugate_iff, ← mem_centralizer_singleton_iff.mp hbu, mul_inv_cancel_right]
+    rw [SolAltLit.mem_conjugate_iff_conj, ← mem_centralizer_singleton_iff.mp hbu, mul_inv_cancel_right]
     exact hbB
   rw [← h1]
   exact mem_inf.mpr ⟨hbB, hbu'⟩

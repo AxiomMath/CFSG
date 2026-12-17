@@ -23,10 +23,10 @@ theorem commK_spec {lo len NC ND fw : Nat} {C D CW : Nat → Nat}
   unfold commK at h
   have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h (a - lo) (by omega)
   have e : Nat.add lo (a - lo) = a := by change lo + (a - lo) = a; omega
-  rw [CFSG.KC.BfsPin.strictB_app, e, CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h1
+  rw [CFSG.KS.Raw.strictB_eq, e, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h1
   have h2 := CFSG.KS.Raw.Orb.allN_iff.1 h1 b hb
-  rw [CFSG.KC.BfsPin.strictB_app] at h2
-  obtain ⟨h3, h4⟩ := CFSG.KC.L34KSnd.andB_iff.1 h2
+  rw [CFSG.KS.Raw.strictB_eq] at h2
+  obtain ⟨h3, h4⟩ := SortTree.andB_true_iff.1 h2
   exact ⟨Nat.blt_eq.mp h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem invWitK_spec {e a ND NQ : Nat} {D Q DW : Nat → Nat}
@@ -36,12 +36,12 @@ theorem invWitK_spec {e a ND NQ : Nat} {D Q DW : Nat → Nat}
   intro d hd hsq
   unfold invWitK at h
   have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h d hd
-  rw [CFSG.KC.BfsPin.strictB_app] at h1
-  rcases CFSG.KC.L34KSnd.orB_iff.1 h1 with h2 | h2
-  · rw [CFSG.KC.L34KSnd.notB_iff, hsq] at h2
+  rw [CFSG.KS.Raw.strictB_eq] at h1
+  rcases Sporadic.Co1.Module.Odd.orB73.1 h1 with h2 | h2
+  · rw [U45.notB45, hsq] at h2
     cases h2
-  rw [CFSG.KC.BfsPin.strictB_app] at h2
-  obtain ⟨h3, h4⟩ := CFSG.KC.L34KSnd.andB_iff.1 h2
+  rw [CFSG.KS.Raw.strictB_eq] at h2
+  obtain ⟨h3, h4⟩ := SortTree.andB_true_iff.1 h2
   exact ⟨Nat.blt_eq.mp h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem centMemK_spec {a ng NM : Nat} {G M CM : Nat → Nat}
@@ -51,10 +51,10 @@ theorem centMemK_spec {a ng NM : Nat} {G M CM : Nat → Nat}
   intro k hk
   unfold centMemK at h
   have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h k hk
-  rw [CFSG.KC.BfsPin.strictB_app] at h1
-  obtain ⟨h2, h3⟩ := CFSG.KC.L34KSnd.andB_iff.1 h1
-  rw [CFSG.KC.BfsPin.strictB_app] at h3
-  obtain ⟨h4, h5⟩ := CFSG.KC.L34KSnd.andB_iff.1 h3
+  rw [CFSG.KS.Raw.strictB_eq] at h1
+  obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h1
+  rw [CFSG.KS.Raw.strictB_eq] at h3
+  obtain ⟨h4, h5⟩ := SortTree.andB_true_iff.1 h3
   exact ⟨Nat.eq_of_beq_eq_true h2, Nat.blt_eq.mp h4, Nat.eq_of_beq_eq_true h5⟩
 
 theorem covSl_spec {N L K no : Nat} {T ON W : Nat → Nat} {OT : Nat → Nat → Nat} (hN : N = L * K)
@@ -73,17 +73,17 @@ theorem covSl_spec {N L K no : Nat} {T ON W : Nat → Nat} {OT : Nat → Nat →
     exact Nat.div_lt_of_lt_mul hk
   have h1 := h (k / L) hs'
   unfold CFSG.KC.L34Inv.covSl at h1
-  rw [CFSG.KC.BfsPin.strictB_app] at h1
+  rw [CFSG.KS.Raw.strictB_eq] at h1
   have h2 := CFSG.KS.Raw.Orb.allN_iff.1 h1 (k % L) (Nat.mod_lt _ hL)
   have e : Nat.add (Nat.mul L (k / L)) (k % L) = k := Nat.div_add_mod k L
-  rw [e, CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h2
-  rcases CFSG.KC.L34KSnd.orB_iff.1 h2 with h3 | h3
+  rw [e, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h2
+  rcases Sporadic.Co1.Module.Odd.orB73.1 h2 with h3 | h3
   · exact Or.inl (Nat.eq_of_beq_eq_true h3)
-  rcases CFSG.KC.L34KSnd.orB_iff.1 h3 with h4 | h4
-  · exact Or.inr (Or.inl (CFSG.KC.L34KSnd.notB_iff.1 h4))
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h4
-  obtain ⟨h5, h6⟩ := CFSG.KC.L34KSnd.andB_iff.1 h4
-  obtain ⟨h7, h8⟩ := CFSG.KC.L34KSnd.andB_iff.1 h6
+  rcases Sporadic.Co1.Module.Odd.orB73.1 h3 with h4 | h4
+  · exact Or.inr (Or.inl (U45.notB45.1 h4))
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h4
+  obtain ⟨h5, h6⟩ := SortTree.andB_true_iff.1 h4
+  obtain ⟨h7, h8⟩ := SortTree.andB_true_iff.1 h6
   exact Or.inr (Or.inr ⟨_, Nat.blt_eq.mp h5, _, Nat.blt_eq.mp h7, Nat.eq_of_beq_eq_true h8⟩)
 
 theorem permsK_spec {N : Nat} {T : Nat → Nat} (h : permsK n w N T = true) :
@@ -91,7 +91,7 @@ theorem permsK_spec {N : Nat} {T : Nat → Nat} (h : permsK n w N T = true) :
   intro i hi
   unfold permsK at h
   have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
-  rw [CFSG.KC.BfsPin.strictB_app] at h1
+  rw [CFSG.KS.Raw.strictB_eq] at h1
   exact h1
 
 end CFSG.KC.GrpWit

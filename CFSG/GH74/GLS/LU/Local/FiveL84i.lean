@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL84h
 public import CFSG.GH74.GLS.LU.Local.FiveL84b
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -159,13 +160,6 @@ theorem Cfg2.cube_aux (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁)
     have : u = z := by rw [← hgz]; exact hcomm
     exact c.hs.u_ne this
 
-theorem exists_natPow_of_mem_zpowers {a x : G} (hx : x ∈ zpowers a) : ∃ k : ℕ, x = a ^ k := by
-  classical
-  rw [mem_zpowers_iff_mem_range_orderOf] at hx
-  simp only [Finset.mem_image, Finset.mem_range] at hx
-  obtain ⟨k, -, rfl⟩ := hx
-  exact ⟨k, rfl⟩
-
 theorem exists_exp_of_hinv {L : Subgroup G} (hL : Nat.card ↥L = 5) {a : G} (ha : a ∈ L)
     (ha1 : a ≠ 1) (hH : HInv H L) {h : G} (hh : h ∈ H) : ∃ k : ℕ, h * a * h⁻¹ = a ^ k := by
   have hmem : h * a * h⁻¹ ∈ L := by
@@ -173,7 +167,7 @@ theorem exists_exp_of_hinv {L : Subgroup G} (hL : Nat.card ↥L = 5) {a : G} (ha
     rw [← this]
     exact mem_cjL_self ha
   rw [eq_zpowers_of_card_five hL ha ha1] at hmem
-  exact exists_natPow_of_mem_zpowers hmem
+  exact gens_exists_pow hmem
 
 theorem Cfg3.exists_wt_ne (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {a : G} (ha : a ∈ X₁)
     (ha1 : a ≠ 1) : ∃ h ∈ H, wt a h ≠ wt (t * a * t⁻¹) h := by

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.LinOddBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -85,13 +89,6 @@ theorem OddSetup.root_le_V (S : OddSetup M Q Z B V V') {A : Subgroup G} (hA : Is
     rw [← S.int]
     exact ⟨haV, h haA⟩
 
-omit [Finite G] in
-theorem Z_ne_bot (H : StrothHyp M Q Z) : Z ≠ ⊥ := by
-  intro h
-  have := H.q4
-  rw [h, Subgroup.card_bot] at this
-  omega
-
 theorem OddSetup.x_not_mem_QB (S : OddSetup M Q Z B V V') {X : Subgroup G} {x : G}
     (hs : Sit M Q Z X x) (hQX : Q ⊓ QB X = ⊥) {A : Subgroup G} (hA : IsZConjugate Z A) {a : G}
     (haA : a ∈ A) (haQ : a ∈ Q) (ha1 : a ≠ 1) : x ∉ QB A := by
@@ -129,7 +126,7 @@ theorem OddSetup.V_le_QB (S : OddSetup M Q Z B V V') (h4 : Lin212C4Prop M Q Z)
   have hne : QB A ⊓ QB (conjSubgroup g Z) ≠ ⊥ := by
     intro h
     have : Z ≤ ⊥ := h ▸ le_inf hZQA hZQW
-    exact Z_ne_bot S.hyp (le_bot_iff.mp this)
+    exact Stroth80.Z_ne_bot S.hyp (le_bot_iff.mp this)
   obtain ⟨gA, rfl⟩ := hA
   have h4' := c4_conj h4 S.hyp hW hvW hv1 hvN hvA hne
   have hz' : gA⁻¹ * a * gA ∈ Z := mem_conjSubgroup.mp haA
@@ -175,28 +172,6 @@ theorem OddSetup.V_le_conj (S : OddSetup M Q Z B V V') {gA : G}
       · right; exact mem_conjSubgroup.mpr h
   exact SubgroupClass.subset_union.mp hunion
 
-omit [Finite G] in
-theorem conjSubgroup_le_conjSubgroup_iff (g : G) {A C : Subgroup G} :
-    conjSubgroup g A ≤ conjSubgroup g C ↔ A ≤ C := by
-  constructor
-  · intro h a ha
-    have : g * a * g⁻¹ ∈ conjSubgroup g C :=
-      h (by rw [mem_conjSubgroup]; simpa [mul_assoc] using ha)
-    rw [mem_conjSubgroup] at this
-    simpa [mul_assoc] using this
-  · intro h
-    exact Subgroup.map_mono h
-
-omit [Finite G] in
-theorem conjSubgroup_inv_conj (g : G) (T : Subgroup G) :
-    conjSubgroup g⁻¹ (conjSubgroup g T) = T := by
-  rw [← conjSubgroup_mul]; simp [conjSubgroup_one]
-
-omit [Finite G] in
-theorem conjSubgroup_conj_inv (g : G) (T : Subgroup G) :
-    conjSubgroup g (conjSubgroup g⁻¹ T) = T := by
-  rw [← conjSubgroup_mul]; simp [conjSubgroup_one]
-
 theorem step5_core {W W' V : Subgroup G} (S' : OddSetup M Q Z B W W') {gA : G} {x : G}
     (hAne : conjSubgroup gA Z ≠ Z) (hZV : Z ≤ V) (hVW : conjSubgroup gA⁻¹ V ≤ W)
     (hx'L : gA⁻¹ * x * gA ∈ Lgen M (LB M Q B))
@@ -226,13 +201,13 @@ theorem step5_core {W W' V : Subgroup G} (S' : OddSetup M Q Z B W W') {gA : G} {
     intro h
     apply hAne
     have : conjSubgroup gA (conjSubgroup gA⁻¹ Z) = conjSubgroup gA Z := by rw [h]
-    rw [conjSubgroup_conj_inv] at this
+    rw [Tim77.sec414_conj_inv_conj] at this
     exact this.symm
   have hcomm : ∀ a ∈ Z', ∀ c ∈ Z, a * c = c * a := by
     intro a ha c hc
     exact S'.abV a (hZ'W ha) c (S'.ZV hc)
   have hcard1 : Nat.card ↥(Z' ⊔ Z) = Nat.card Z * Nat.card Z := by
-    rw [card_sup_of_comm_inf_bot hcomm (by rw [inf_comm]; exact hZZ'), hZ', card_conjSubgroup]
+    rw [card_sup_eq_mul hcomm (by rw [inf_comm]; exact hZZ'), hZ', Stroth80.natCard_conjSubgroup]
   have hcard2 : Nat.card ↥(⁅W, Subgroup.zpowers x'⁆ ⊔ Z) = Nat.card Z * Nat.card Z := by
     have : Nat.card ↥(⁅W, Subgroup.zpowers x'⁆ ⊔ Z) = Nat.card Z ^ (1 + 1) := hdim
     rw [this]; ring
@@ -246,8 +221,8 @@ theorem step5_core {W W' V : Subgroup G} (S' : OddSetup M Q Z B W W') {gA : G} {
     rw [← h1, hEq]
     exact le_trans (Subgroup.commutator_mono hVW le_rfl) le_sup_left
   have hA : Z' ⊔ Z = conjSubgroup gA⁻¹ (Z ⊔ conjSubgroup gA Z) := by
-    rw [conjSubgroup_sup, conjSubgroup_inv_conj]
-  rw [hA, conjSubgroup_le_conjSubgroup_iff] at hVx
+    rw [Tim77.conjSubgroup_sup_t77, Tim78.EndHelp.conj_inv_conj]
+  rw [hA, Tim78.EndHelp.conj_le_conj_iff] at hVx
   exact hVx
 
 theorem OddSetup.QB_inf_QB_eq_bot (S : OddSetup M Q Z B V V')
@@ -302,22 +277,22 @@ theorem OddSetup.QB_inf_QB_eq_bot (S : OddSetup M Q Z B V V')
   have hVx : ⁅V, Subgroup.zpowers x⁆ ≤ Z ⊔ conjSubgroup gA Z := by
     rcases hV with h | h
     · have hVW : conjSubgroup gA⁻¹ V ≤ V := by
-        have := (conjSubgroup_le_conjSubgroup_iff gA⁻¹).mpr h
-        rwa [conjSubgroup_inv_conj] at this
+        have := (Tim78.EndHelp.conj_le_conj_iff gA⁻¹).mpr h
+        rwa [Tim78.EndHelp.conj_inv_conj] at this
       exact step5_core S hAne S.ZV hVW hx'L hx2 hd1 hZ'in
     · have hVW : conjSubgroup gA⁻¹ V ≤ V' := by
-        have := (conjSubgroup_le_conjSubgroup_iff gA⁻¹).mpr h
-        rwa [conjSubgroup_inv_conj] at this
+        have := (Tim78.EndHelp.conj_le_conj_iff gA⁻¹).mpr h
+        rwa [Tim78.EndHelp.conj_inv_conj] at this
       exact step5_core S.symm hAne S.ZV hVW hx'L hx2 hd2 hZ'in
   have hxNV : x ∈ Subgroup.normalizer (V : Set G) := S.normV x hxL
-  have hVxV : ⁅V, Subgroup.zpowers x⁆ ≤ V := commutator_zpowers_le hxNV
+  have hVxV : ⁅V, Subgroup.zpowers x⁆ ≤ V := commutator_zpowers_le_self hxNV
   have hc1 : Nat.card ↥(⁅V, Subgroup.zpowers x⁆ ⊔ Z) =
       Nat.card Z ^ m * Nat.card Z := by
-    rw [card_sup_of_comm_inf_bot (fun a ha c hc => S.abV a (hVxV ha) c (S.ZV hc)) hVz, hVcard]
+    rw [card_sup_eq_mul (fun a ha c hc => S.abV a (hVxV ha) c (S.ZV hc)) hVz, hVcard]
   have hZA : Z ⊓ conjSubgroup gA Z = ⊥ := inf_conjSubgroup_eq_bot_of_isTI S.hyp.ti hAne
   have hc2 : Nat.card ↥(Z ⊔ conjSubgroup gA Z) = Nat.card Z * Nat.card Z := by
-    rw [card_sup_of_comm_inf_bot (fun a ha c hc => S.abV a (S.ZV ha) c (hAV hc)) hZA,
-      card_conjSubgroup]
+    rw [card_sup_eq_mul (fun a ha c hc => S.abV a (S.ZV ha) c (hAV hc)) hZA,
+      Stroth80.natCard_conjSubgroup]
   have hle : Nat.card ↥(⁅V, Subgroup.zpowers x⁆ ⊔ Z) ≤ Nat.card ↥(Z ⊔ conjSubgroup gA Z) :=
     Subgroup.card_le_of_le (sup_le hVx le_sup_left)
   rw [hc1, hc2] at hle

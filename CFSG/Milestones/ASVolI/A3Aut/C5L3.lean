@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.A3Aut.SBL3
 public import CFSG.Milestones.ASVolI.A2OddAut
 public import CFSG.Milestones.ASVolI.A3Aut.Fam
 public import CFSG.Milestones.ASVolI.A3Aut.Util
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -38,12 +39,6 @@ theorem burnsideAut_c5L3_map_fieldAut_U {m : ℕ} (σ : K ≃+* K) :
   · refine ⟨LinearFlag.fieldAut m K σ⁻¹ x, burnsideAut_c5L3_fieldAut_mem_U σ⁻¹ hx, ?_⟩
     change (LinearFlag.fieldAut m K σ * LinearFlag.fieldAut m K σ⁻¹) x = x
     rw [← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
-theorem burnsideAut_c5L3_isSylow [Finite K] [CharP K 2] :
-    CFSG.QuasithinUnique.IsSylowTwoOf (LinearFlag.projUnitriangular 3 K) ⊤ := by
-  obtain ⟨P, hP⟩ := LinearFlag.exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  rw [← hP]
-  exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
 
 theorem burnsideAut_c5_card_units_odd [Finite K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = 2 ^ n) : Odd (Nat.card Kˣ) := by
@@ -124,10 +119,10 @@ theorem burnsideAut_a315_L3 {G : Type} [Group G] {L T B : Subgroup G}
   have hLn : L.Normal := burnsideA315x_normal h
   have hLie : CFSG.Quasithin.A315.IsLieChar2 n ↥L := Or.inr (Or.inl hL)
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := id hL
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hUsyl := burnsideAut_c5L3_isSylow (K := K)
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow (e₀.trans (burnsideA26_statedToProjSL 3 K))
+  have hUsyl := Quasithin.Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU (K := K)
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq (e₀.trans (burnsideA26_statedToProjSL 3 K))
     (burnsideAut_isSylowTwoOf_subgroupOf h.sylow) hUsyl
   have hMZ := burnsideAut_c5_center_eq_bot h e
   have hK4 : 4 ≤ Nat.card K := by
@@ -159,7 +154,7 @@ theorem burnsideAut_a315_L3 {G : Type} [Group G] {L T B : Subgroup G}
     exact Subgroup.one_mem _
   ·
     rintro _ ⟨σ, rfl⟩
-    exact burnsideAut_mem_normalizer_map_conj' (burnsideAut_c5L3_map_fieldAut_U σ)
+    exact burnsideAut_mem_normalizer_map_conj (burnsideAut_c5L3_map_fieldAut_U σ)
   ·
     intro b hb
     exact burnsideAut_c5L3_odd_mem (burnsideAut_c5_odd_orderOf h e hb)

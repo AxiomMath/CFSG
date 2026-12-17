@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX4L1
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -37,7 +38,7 @@ omit [Finite K] in
 theorem diag_pow (a b : K) (N : ℕ) :
     (!![a, 0, 0, 0; 0, a, 0, 0; 0, 0, b, 0; 0, 0, 0, b] : Matrix (Fin 4) (Fin 4) K) ^ N =
       !![a ^ N, 0, 0, 0; 0, a ^ N, 0, 0; 0, 0, b ^ N, 0; 0, 0, 0, b ^ N] := by
-  rw [L4.diag4_eq, L4.diag4_eq, Matrix.diagonal_pow]
+  rw [diag4_eq, diag4_eq, Matrix.diagonal_pow]
   congr 1
   ext i
   fin_cases i <;> rfl

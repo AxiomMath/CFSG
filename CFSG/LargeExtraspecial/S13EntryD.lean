@@ -39,7 +39,7 @@ theorem Nbar_commute_of : ∀ x ∈ Nbar S g t, ∀ k ∈ P, k * x = x * k := by
     · exfalso
       have heq := Subgroup.eq_of_le_of_card_ge (inf_le_left : P ⊓ Nbar S g t ≤ P)
         (by rw [h, hK3])
-      apply cl_conj_z_ne_zero S X.haQ X.H.conj_ne
+      apply Setting.cl_conj_z_ne_zero S X.haQ X.H.conj_ne
       refine hfpf _ fun k hk => ?_
       have hk' : k ∈ P ⊓ Nbar S g t := by rw [heq]; exact hk
       exact (Subgroup.mem_inf.mp hk').2.2 _ (cl_a_mem_Vt X.ht)

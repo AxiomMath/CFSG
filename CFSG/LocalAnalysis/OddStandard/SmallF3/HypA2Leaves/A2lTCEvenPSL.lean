@@ -67,7 +67,7 @@ theorem field_tc (hO : LieOrderFormulasInput) {n : ℕ} (hn : 2 ≤ n) {K : Type
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     ((P.equivMapOfInjective Ψ'.toMonoidHom Ψ'.injective).trans E)
   exact EvenTCConc.of_model_ne hO hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)) (by decide)
+    (LieModel.of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)) (by decide)
 
 theorem graphField_tc (hO : LieOrderFormulasInput) {n : ℕ} (hn : 3 ≤ n) {K : Type}
     [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (A : GL (Fin n) K)
@@ -110,7 +110,7 @@ theorem graphField_tc (hO : LieOrderFormulasInput) {n : ℕ} (hn : 3 ≤ n) {K :
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     (((P.equivMapOfInjective Ψt.toMonoidHom Ψt.injective).trans E).trans eQ)
   refine EvenTCConc.of_model hO hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)) ?_
+    (LieModel.of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)) ?_
   rintro - h4 h1
   obtain ⟨m, hm⟩ := heven
   exact Or.inr (Or.inl ⟨rfl, h4, by omega⟩)
@@ -155,7 +155,7 @@ theorem graph_tc (hO : LieOrderFormulasInput) :
     have hch : IsCharacteristicP 2 (fixedSubgroup (conjAut n K C * dualAut n K)) := by
       rw [hβ]
       exact isCharacteristicP_fixed_dualAut hf hK (by obtain ⟨r, hr⟩ := hev; omega) hev
-    exact not_isPComponent_of_isCharacteristicP
+    exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP
       (LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv Ψ.symm hch) P hP
   obtain ⟨r, hr1, hnr, ⟨eSp⟩⟩ : ∃ r, 1 ≤ r ∧ (n = 2 * r ∨ n = 2 * r + 1) ∧
       Nonempty (matrixIsometryGroup (C : Matrix (Fin n) (Fin n) K) ≃* StatedSp r K) := by
@@ -195,7 +195,7 @@ theorem a2l_evenTCOuter_PSL (hO : LieOrderFormulasInput) : EvenTCOuter .PSL := b
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hβ2 : MulAut.congr e α ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one _
   have hβo : MulAut.congr e α ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have key : ∀ γ : MulAut (ProjectiveSpecialLinearGroup (Fin n) K), MulAut.congr e α = γ →
       (orderOf γ = 2 → γ ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) →

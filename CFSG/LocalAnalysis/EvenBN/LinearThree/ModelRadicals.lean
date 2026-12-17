@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77U
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenMatrix
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -34,16 +35,6 @@ structure Radicals (V V₁ V₂ : Subgroup G) (q : ℕ) : Prop where
   eq_of_card : ∀ E : Subgroup G, E ≤ V → IsElemAbelian 2 E → Nat.card E = q ^ 2 →
     E = V₁ ∨ E = V₂
   le_of_sq : ∀ x ∈ V, x ^ 2 = 1 → x ∈ V₁ ∨ x ∈ V₂
-
-theorem isElemAbelian_of_forall {E : Subgroup G} (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (h2 : ∀ x ∈ E, x ^ 2 = 1) : IsElemAbelian 2 E :=
-  ⟨⟨⟨fun x y => Subtype.ext (hc x x.2 y y.2)⟩⟩, h2⟩
-
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hE hx hy
-
-theorem IsElemAbelian.mono {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
 
 namespace Radicals
 
@@ -84,12 +75,6 @@ end Radicals
 section Map
 
 variable {H G : Type*} [Group H] [Group G] {φ : H →* G}
-
-theorem isElemAbelian_map (φ : H →* G) {E : Subgroup H} (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 (E.map φ) := CFSG.Open.IsElemAbelian.map hE _
-
-theorem isElemAbelian_comap (hφ : Function.Injective φ) {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.comap φ) := CFSG.Open.IsElemAbelian.comap hE hφ
 
 theorem map_inf_centralizer (hφ : Function.Injective φ) (V : Subgroup H) :
     (V ⊓ centralizer (V : Set H)).map φ =
@@ -135,7 +120,7 @@ theorem Radicals.map (hφ : Function.Injective φ) {V V₁ V₂ : Subgroup H} {q
   have hcardmap : ∀ W : Subgroup H, Nat.card (W.map φ) = Nat.card W := fun W =>
     Subgroup.card_map_of_injective hφ
   refine ⟨map_mono hR.le₁, map_mono hR.le₂, hnorm hR.le₁ hR.normal₁, hnorm hR.le₂ hR.normal₂,
-    isElemAbelian_map φ hR.elem₁, isElemAbelian_map φ hR.elem₂, by rw [hcardmap, hR.card₁],
+    KC.FixBoundK.isElemAbelian_map φ hR.elem₁, KC.FixBoundK.isElemAbelian_map φ hR.elem₂, by rw [hcardmap, hR.card₁],
     by rw [hcardmap, hR.card₂], by rw [hcardmap, hR.card], ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← Subgroup.map_inf _ _ φ hφ, ← map_inf_centralizer hφ, hR.inf_eq]
   · rw [← Subgroup.map_sup, hR.sup_eq]
@@ -145,7 +130,7 @@ theorem Radicals.map (hφ : Function.Injective φ) {V V₁ V₂ : Subgroup H} {q
     have hle : E.comap φ ≤ V := by
       rw [← comap_map_eq_self_of_injective hφ V]
       exact comap_mono hE
-    rcases hR.le_of_elem _ hle (isElemAbelian_comap hφ hEl) with h | h
+    rcases hR.le_of_elem _ hle (ASVolI.burnsideF429_isElemAbelian_comap hφ hEl) with h | h
     · exact Or.inl (map_mono h)
     · exact Or.inr (map_mono h)
   · intro E hE hEl hc
@@ -155,7 +140,7 @@ theorem Radicals.map (hφ : Function.Injective φ) {V V₁ V₂ : Subgroup H} {q
       exact comap_mono hE
     have hc' : Nat.card (E.comap φ) = q ^ 2 := by
       rw [← hcardmap, ← eq_map_comap_of_le hE, hc]
-    rcases hR.eq_of_card _ hle (isElemAbelian_comap hφ hEl) hc' with h | h
+    rcases hR.eq_of_card _ hle (ASVolI.burnsideF429_isElemAbelian_comap hφ hEl) hc' with h | h
     · exact Or.inl (by rw [h])
     · exact Or.inr (by rw [h])
   · rintro _ ⟨u, hu, rfl⟩ hu2
@@ -447,10 +432,6 @@ theorem map_mem_normalizer_projRad {G : Type*} [Group G] (i : Fin 2) (φ : G →
   have := key g⁻¹ x hx
   rwa [map_inv, inv_inv] at this
 
-theorem three_ne_zero_of_charTwo [CharP K 2] : (3 : K) ≠ 0 := by
-  rw [show (3 : K) = 2 + 1 by norm_num, CharTwo.two_eq_zero, zero_add]
-  exact one_ne_zero
-
 theorem exists_eq_torSL_zero_mul [Finite K] [CharP K 2] {g : SpecialLinearGroup (Fin 3) K}
     (h10 : (g : Matrix (Fin 3) (Fin 3) K) 1 0 = 0) (h20 : (g : Matrix (Fin 3) (Fin 3) K) 2 0 = 0) :
     ∃ (l : Kˣ) (a c : K) (B : SL2 K), g = torSL K 0 l * unipU K a 0 c * leviOne K B := by
@@ -513,7 +494,7 @@ theorem exists_eq_of_mem_normalizer_zero [Finite K] [CharP K 2] {x : projectiveS
     ∃ (w : Multiplicative (Fin 2 → K)) (l : Kˣ) (B : SL2 K),
       x = radCoord K 0 w * proj 3 K (torSL K 0 l) * leviProj K 0 B := by
   obtain ⟨g, rfl⟩ := proj_surjective 3 K x
-  obtain ⟨h10, h20⟩ := col_zero_of_mem_normalizer three_ne_zero_of_charTwo hx
+  obtain ⟨h10, h20⟩ := col_zero_of_mem_normalizer three_ne_zero_char_two hx
   obtain ⟨l, a, c, B, rfl⟩ := exists_eq_torSL_zero_mul h10 h20
   refine ⟨Multiplicative.ofAdd ![(l : K) ^ 3 * c, -((l : K) ^ 3 * a)], l, B, ?_⟩
   rw [torSL_zero_mul_unipU, radCoord_zero_apply, leviProj_zero_apply, map_mul, map_mul]
@@ -524,7 +505,7 @@ theorem exists_eq_of_mem_normalizer_one [Finite K] [CharP K 2] {x : projectiveSL
     ∃ (w : Multiplicative (Fin 2 → K)) (l : Kˣ) (B : SL2 K),
       x = radCoord K 1 w * proj 3 K (torSL K 1 l) * leviProj K 1 B := by
   obtain ⟨g, rfl⟩ := proj_surjective 3 K x
-  obtain ⟨h20, h21⟩ := row_two_of_mem_normalizer three_ne_zero_of_charTwo hx
+  obtain ⟨h20, h21⟩ := row_two_of_mem_normalizer three_ne_zero_char_two hx
   obtain ⟨l, b, c, B, rfl⟩ := exists_eq_torSL_one_mul h20 h21
   refine ⟨Multiplicative.ofAdd ![(l : K) ^ 3 * c, (l : K) ^ 3 * b], l, B, ?_⟩
   rw [torSL_one_mul_unipU, radCoord_one_apply, leviProj_one_apply, map_mul, map_mul]
@@ -815,3 +796,65 @@ end LeviData
 end LeviData
 
 end CFSG.LocalAnalysis.EvenBN.LinearThree
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.LinCase
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.LinearThree
+
+public theorem linrq_of_map {H G : Type*} [Group H] [Group G] {φ : H →* G} (hφ : Function.Injective φ)
+    {V V₁ V₂ : Subgroup H} {q : ℕ} (hR : Radicals (V.map φ) (V₁.map φ) (V₂.map φ) q) :
+    Radicals V V₁ V₂ q := by
+  have hcardmap : ∀ W : Subgroup H, Nat.card (W.map φ) = Nat.card W := fun W =>
+    Subgroup.card_map_of_injective hφ
+  have hle : ∀ {X Y : Subgroup H}, X.map φ ≤ Y.map φ → X ≤ Y := fun h =>
+    (Subgroup.map_le_map_iff_of_injective hφ).1 h
+  have hnorm : ∀ {W : Subgroup H}, W ≤ V → ((W.map φ).subgroupOf (V.map φ)).Normal →
+      (W.subgroupOf V).Normal := fun {W} hWV hW =>
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hWV).2 fun v hv =>
+      (mem_normalizer_map_iff hφ v W).1
+        ((Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_mono (f := φ) hWV)).1 hW
+          (Subgroup.mem_map_of_mem φ hv))
+  exact
+    { le₁ := hle hR.le₁
+      le₂ := hle hR.le₂
+      normal₁ := hnorm (hle hR.le₁) hR.normal₁
+      normal₂ := hnorm (hle hR.le₂) hR.normal₂
+      elem₁ := by
+        have h := ASVolI.burnsideF429_isElemAbelian_comap hφ hR.elem₁
+        rwa [Subgroup.comap_map_eq_self_of_injective hφ] at h
+      elem₂ := by
+        have h := ASVolI.burnsideF429_isElemAbelian_comap hφ hR.elem₂
+        rwa [Subgroup.comap_map_eq_self_of_injective hφ] at h
+      card₁ := (hcardmap V₁).symm.trans hR.card₁
+      card₂ := (hcardmap V₂).symm.trans hR.card₂
+      card := (hcardmap V).symm.trans hR.card
+      inf_eq := by
+        apply Subgroup.map_injective hφ
+        rw [map_inf_centralizer hφ V, ← hR.inf_eq, Subgroup.map_inf V₁ V₂ φ hφ]
+      sup_eq := by
+        apply Subgroup.map_injective hφ
+        rw [Subgroup.map_sup, hR.sup_eq]
+      card_center := by
+        rw [← hcardmap, map_inf_centralizer hφ V]
+        exact hR.card_center
+      le_of_elem := by
+        intro E hE hEl
+        rcases hR.le_of_elem (E.map φ) (Subgroup.map_mono hE) (KC.FixBoundK.isElemAbelian_map φ hEl) with h | h
+        · exact Or.inl (hle h)
+        · exact Or.inr (hle h)
+      eq_of_card := by
+        intro E hE hEl hc
+        rcases hR.eq_of_card (E.map φ) (Subgroup.map_mono hE) (KC.FixBoundK.isElemAbelian_map φ hEl)
+          ((hcardmap E).trans hc) with h | h
+        · exact Or.inl (Subgroup.map_injective hφ h)
+        · exact Or.inr (Subgroup.map_injective hφ h)
+      le_of_sq := by
+        intro x hx hx2
+        have hφx : φ x ^ 2 = 1 := by rw [← map_pow, hx2, map_one]
+        rcases hR.le_of_sq (φ x) (Subgroup.mem_map_of_mem φ hx) hφx with h | h
+        · exact Or.inl ((Subgroup.mem_map_iff_mem hφ).1 h)
+        · exact Or.inr ((Subgroup.mem_map_iff_mem hφ).1 h) }
+
+end CFSG.LocalAnalysis.EvenBN.U5.LinCase

@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14Defs
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLForm
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -16,31 +20,13 @@ open CFSG.ComponentClassification.OutcomeLocal CFSG.Open Module Submodule
 section
 variable {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
 
-theorem i28_14_N_inv_apply (g : LinearMap.GeneralLinearGroup (ZMod 2) U) (x : U) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U)
-      ((g : U →ₗ[ZMod 2] U) x) = x := by
-  change ((g⁻¹ * g : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) x = x
-  rw [inv_mul_cancel]
-  rfl
-
-theorem i28_14_N_apply_inv (g : LinearMap.GeneralLinearGroup (ZMod 2) U) (x : U) :
-    (g : U →ₗ[ZMod 2] U)
-      (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) x) = x := by
-  change ((g * g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) x = x
-  rw [mul_inv_cancel]
-  rfl
-
-theorem i28_14_N_apply_ne_zero (g : LinearMap.GeneralLinearGroup (ZMod 2) U) {a : U}
-    (ha : a ≠ 0) : (g : U →ₗ[ZMod 2] U) a ≠ 0 := fun h => ha (by
-  rw [← i28_14_N_inv_apply g a, h, map_zero])
-
 theorem i28_14_N_dual_comp_ne_zero (g : LinearMap.GeneralLinearGroup (ZMod 2) U)
     {φ : Dual (ZMod 2) U} (hφ : φ ≠ 0) :
     φ ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) ≠ 0 := by
   intro h
   refine hφ (LinearMap.ext fun v => ?_)
   have := LinearMap.congr_fun h ((g : U →ₗ[ZMod 2] U) v)
-  rwa [LinearMap.comp_apply, i28_14_N_inv_apply, LinearMap.zero_apply] at this
+  rwa [LinearMap.comp_apply, gl_inv_apply, LinearMap.zero_apply] at this
 
 theorem i28_14_N_conj (g : LinearMap.GeneralLinearGroup (ZMod 2) U) (φ : Dual (ZMod 2) U) (a : U)
     (h : φ a = 0) : ∃ h' : (φ ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) :
@@ -49,20 +35,9 @@ theorem i28_14_N_conj (g : LinearMap.GeneralLinearGroup (ZMod 2) U) (φ : Dual (
         U →ₗ[ZMod 2] U)) ((g : U →ₗ[ZMod 2] U) a) h' := by
   have h' : (φ ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U))
       ((g : U →ₗ[ZMod 2] U) a) = 0 := by
-    rw [LinearMap.comp_apply, i28_14_N_inv_apply]
+    rw [LinearMap.comp_apply, gl_inv_apply]
     exact h
   exact ⟨h', conj_tv g φ a h h'⟩
-
-theorem i28_14_N_alt_comm {f : LinearMap.BilinForm (ZMod 2) U} (halt : f.IsAlt) (x y : U) :
-    f x y = f y x := by
-  have h := halt (x + y)
-  have hx := halt x
-  have hy := halt y
-  simp only [map_add, LinearMap.add_apply, hx, hy, zero_add, add_zero] at h
-  generalize f x y = α at h ⊢
-  generalize f y x = β at h ⊢
-  revert α β
-  decide
 
 theorem i28_14_N_sp_tv_mem {f : LinearMap.BilinForm (ZMod 2) U} (hnd : f.Nondegenerate)
     (halt : f.IsAlt) {φ : Dual (ZMod 2) U} {a : U} (h : φ a = 0) (hφ : φ ≠ 0) (ha : a ≠ 0)
@@ -81,7 +56,7 @@ theorem i28_14_N_sp_tv_mem {f : LinearMap.BilinForm (ZMod 2) U} (hnd : f.Nondege
     revert α β γ δ
     decide
   have hc : f x₀ a = 1 := by
-    rcases zmod2_eq_zero_or_one (f x₀ a) with h0 | h1
+    rcases zmod2_cases (f x₀ a) with h0 | h1
     · exfalso
       refine ha (hnd.1 a fun y => ?_)
       rw [hy y, h0, mul_zero]
@@ -94,16 +69,16 @@ theorem i28_14_N_sp {f : LinearMap.BilinForm (ZMod 2) U} (hnd : f.Nondegenerate)
     g ∈ bilinIsometryGroup f := by
   have key : ∀ v : U, v ≠ 0 → ∀ w, f ((g : U →ₗ[ZMod 2] U) v) ((g : U →ₗ[ZMod 2] U) w) = f v w := by
     intro v hv w
-    have hcomm := i28_14_N_alt_comm halt
+    have hcomm := alt_comm halt
     have h0 : f v v = 0 := halt v
     have ht := hg _ (tv_mem_bilinIsometryGroup hcomm (a := v) h0)
     obtain ⟨h', he⟩ := i28_14_N_conj g (f v) v h0
     rw [he] at ht
     have hne : f v ≠ 0 := fun h => hv (hnd.1 v fun y => by rw [h]; rfl)
     have hφ := i28_14_N_sp_tv_mem hnd halt h' (i28_14_N_dual_comp_ne_zero g hne)
-      (i28_14_N_apply_ne_zero g hv) ht
+      (gl_apply_ne_zero g hv) ht
     have := LinearMap.congr_fun hφ ((g : U →ₗ[ZMod 2] U) w)
-    rw [LinearMap.comp_apply, i28_14_N_inv_apply] at this
+    rw [LinearMap.comp_apply, gl_inv_apply] at this
     exact this.symm
   intro v w
   by_cases hv : v = 0

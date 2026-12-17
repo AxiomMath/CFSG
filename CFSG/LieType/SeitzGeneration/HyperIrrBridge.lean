@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.HyperIrrGen
 public import CFSG.LieType.SeitzGeneration.HyperIrrNoncentral
 public import CFSG.LieType.SeitzGeneration.HyperIrrNormal
 public import CFSG.LieType.SeitzGeneration.HyperLeaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.LieType.SeitzGeneration
 open Matrix CFSG.Open
 
 variable {F : Type*} [Field F]
-
-theorem conjUnit_conjUnit_inv_self {m : ℕ} (P : GL (Fin m) F) (g : SpecialLinearGroup (Fin m) F) :
-    conjUnit P (conjUnit P⁻¹ g) = g := by
-  apply Subtype.ext
-  rw [conjUnit_coe, conjUnit_coe, inv_inv]
-  have h1 : (P : Matrix (Fin m) (Fin m) F) * ((P⁻¹ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) =
-      1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  calc (P : Matrix (Fin m) (Fin m) F) * (((P⁻¹ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) *
-        (g : Matrix (Fin m) (Fin m) F) * (P : Matrix (Fin m) (Fin m) F)) *
-        ((P⁻¹ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F)
-      = ((P : Matrix (Fin m) (Fin m) F) * ((P⁻¹ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F)) *
-        (g : Matrix (Fin m) (Fin m) F) *
-        ((P : Matrix (Fin m) (Fin m) F) * ((P⁻¹ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F)) := by
-        simp only [Matrix.mul_assoc]
-    _ = g := by rw [h1, Matrix.one_mul, Matrix.mul_one]
 
 theorem commute_conjUnit {m : ℕ} {M N : Matrix (Fin m) (Fin m) F} (P : GL (Fin m) F)
     (hMN : M * (P : Matrix (Fin m) (Fin m) F) = (P : Matrix (Fin m) (Fin m) F) * N)
@@ -195,6 +181,6 @@ theorem hyperGen_top_of_irreducible_nonabelian [Finite F] {p n : ℕ} (hp : p.Pr
       {k : ProjectiveSpecialLinearGroup (Fin (p * p)) F |
       k ∈ (⊤ : Subgroup _) ∧ ∃ F₀ : Subgroup (ProjectiveSpecialLinearGroup (Fin (p * p)) F),
         F₀ ≤ E ∧ F₀.relIndex E = p ∧ ∀ f ∈ F₀, f * k = k * f} := h1
-  rwa [conjUnit_conjUnit_inv_self] at h2
+  rwa [conjUnit_conjUnit_inv] at h2
 
 end CFSG.LieType.SeitzGeneration

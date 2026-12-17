@@ -43,9 +43,9 @@ theorem mem_zpowers_of_commute_su6Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     have e : (P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k K) A * P⁻¹⁻¹) ^ m =
         P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k K) A ^ m * P⁻¹⁻¹ := conj_pow
     rw [inv_inv] at e
-    rw [← F4Pilot.HSL_pow, ← hP, map_pow, e]
+    rw [← RankThree.PartOne.KEXC.HSL_pow_eq, ← hP, map_pow, e]
   have hlm1 : l ^ m ≠ 1 := fun h => hm (hρinj (by
-    have e1 : (HSL (1 : Kˣ) : SL2 K) = 1 := by rw [← pow_zero l, ← F4Pilot.HSL_pow, pow_zero]
+    have e1 : (HSL (1 : Kˣ) : SL2 K) = 1 := by rw [← pow_zero l, ← RankThree.PartOne.KEXC.HSL_pow_eq, pow_zero]
     rw [h, e1] at hPm
     have e2 : Matrix.SpecialLinearGroup.map (algebraMap k K) (A ^ m) = 1 := by
       calc _ = P * (P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k K) (A ^ m) * P) * P⁻¹ := by
@@ -106,7 +106,7 @@ theorem mem_zpowers_of_commute_su6Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     have hu := hB (uSL 1)
     have hv := hB (vSL 1)
     rw [E6GraphLevi.map_uSL, map_one] at hu
-    rw [E6GraphLevi.map_vSL, map_one] at hv
+    rw [HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, map_one] at hv
     exact rootChar_eq_one_of_commute (hR i) P hu hv
   have hs3 : s = thetaSL2 K P * rootDiagUnit TwistTag.E6.tag a * (thetaSL2 K P)⁻¹ :=
     (inv_mul_eq_iff_eq_mul.1 (eq_mul_inv_of_mul_eq ha)).trans
@@ -141,7 +141,7 @@ theorem mem_zpowers_of_commute_su6Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     exact h
   have ha3 : a 3 = 1 := by
     have h := hβ 3 (by decide)
-    rwa [show corootFrameRoot 3 = Pi.single 3 1 by decide, EPilot.rootChar_single_eq] at h
+    rwa [show corootFrameRoot 3 = Pi.single 3 1 by decide, RankThree.PartOne.KE.CTTorus.rootChar_single] at h
   obtain ⟨h0, h5⟩ := hy (j := 0) (j' := 5) (by decide) (by decide) rfl (by decide)
   obtain ⟨h2, h4⟩ := hy (j := 2) (j' := 4) (by decide) (by decide) rfl (by decide)
   have ha1 : ∀ j : Fin Tag.E6.rank, j ≠ 1 → a j = 1 := by

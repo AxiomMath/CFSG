@@ -132,7 +132,7 @@ theorem unitary_of_semilinearConj_swapGL2_eq [CharP L 2] (σ : L ≃+* L)
   have h10 := congrFun (congrFun h 1) 0
   have h11 := congrFun (congrFun h 1) 1
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.map_apply, RingEquiv.coe_toRingHom]
+    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.map_apply, RingHom.coe_coe]
     at h00 h01 h10 h11
   have hdet := B.2
   rw [Matrix.det_fin_two] at hdet

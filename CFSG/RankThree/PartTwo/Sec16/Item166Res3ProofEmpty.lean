@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.PartTwo.Sec16.Item169General
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec13.Item13Theta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -126,8 +129,8 @@ theorem commutator_mem_centralizer_L {A : Subgroup G} {c : G} {L : Subgroup G}
     rfl
   set D : Subgroup ↥L := (A ⊓ L).subgroupOf L with hD
   have hDab : CFSG.Assembly.IsElemAbelian 3 D :=
-    Proof1617.isElemAbelian_subgroupOf (Proof169.isElemAbelian_of_le h.isElemAbelian inf_le_left) L
-  have hD9 : Nat.card D = 9 := by rw [hD, Proof1617.card_subgroupOf_of_le inf_le_right, h9]
+    Open.IsElemAbelian.subgroupOf (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian inf_le_left) L
+  have hD9 : Nat.card D = 9 := by rw [hD, natCard_subgroupOf inf_le_right, h9]
   have hαD : ∀ d ∈ D, α d = d := by
     intro d hd
     apply Subtype.ext
@@ -200,7 +203,7 @@ theorem le_normalizer_inf_centralizer {A : Subgroup G} {c : G} {L : Subgroup G}
   have hXZ₁ : X ≤ Subgroup.normalizer (Z₁ : Set G) :=
     hcen X fun x hx t ht => Subgroup.mem_centralizer_iff.mp (hXZ hx) t ht.1
   have hCZ₁ : Y ⊓ Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (Z₁ : Set G) := by
-    refine le_normalizer_inf (inf_le_left.trans hYZ) (le_normalizer_centralizer_of_le_normalizer ?_)
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans hYZ) (le_normalizer_centralizer_of_le_normalizer ?_)
     exact inf_le_right.trans ((Subgroup.centralizer_le
       (Set.singleton_subset_iff.mpr h.mem_A)).trans hCN)
   have hYZ₁ : Y ≤ Subgroup.normalizer (Z₁ : Set G) := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Milestones.ASVolI.F442.Amal
 public import CFSG.Milestones.ASVolI.F431.RU5Out
 public import CFSG.Milestones.ASVolI.F431.AU5Syl
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Census.Criteria
 
 public section
 
@@ -124,21 +127,6 @@ theorem burnsideF42g_u5_det_of_conj {v : hypSU h 2 1} (hv : v ∈ Vsub h)
   obtain ⟨c, hcz⟩ := isConj_iff.mp (hc.trans h1)
   exact Un.noconj_Y (MulAut.conj c) (by rw [MulAut.conj_apply]; exact hcz)
 
-theorem burnsideF42g_conj_mem_centerOf {G : Type*} [Group G] {Q : Subgroup G} {x c : G}
-    (hx : x ∈ Subgroup.normalizer (Q : Set G)) (hc : c ∈ centerOf Q) :
-    x * c * x⁻¹ ∈ centerOf Q := by
-  obtain ⟨hcQ, hcC⟩ := Subgroup.mem_inf.mp hc
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hx c).mp hcQ, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro q hq
-  have hq' : x⁻¹ * q * x ∈ Q := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) q).mp hq
-    rwa [inv_inv] at this
-  have hcomm := Subgroup.mem_centralizer_iff.mp hcC _ hq'
-  calc q * (x * c * x⁻¹) = x * ((x⁻¹ * q * x) * c) * x⁻¹ := by group
-    _ = x * (c * (x⁻¹ * q * x)) * x⁻¹ := by rw [hcomm]
-    _ = x * c * x⁻¹ * q := by group
-
 theorem burnsideF42g_u5_u_inv {ω : K} (hω : ω * ω + ω + 1 = 0)
     (hU : IsHerm h !![1, ω + 1; ω, 1]) {x : hypPSU h 2 1}
     (hx : x ∈ Subgroup.centralizer ({Un.t5Y h} : Set (hypPSU h 2 1))) :
@@ -170,7 +158,7 @@ theorem burnsideF42g_u5_u_inv {ω : K} (hω : ω * ω + ω + 1 = 0)
   have hV : ∀ c ∈ Un.v5Y h, x * c * x⁻¹ ∈ Un.v5Y h := by
     intro c hc
     rw [Un.v5Y_eq_centerOf_pCoreOf] at hc ⊢
-    exact burnsideF42g_conj_mem_centerOf hnorm hc
+    exact F112R.St84.conj_mem_centerOf_tor hnorm hc
   set u := hypProj h 2 1 (vSU h _ hU) with hudef
   have huV : u ∈ Un.v5Y h := ⟨_, vSU_mem_Vsub hU, rfl⟩
   obtain ⟨v, hv, hvy⟩ := hV u huV
@@ -316,7 +304,7 @@ theorem burnsideF42g_A42_U5two (hyp : HypF_4_31 .U5 1 Gp M₁ M₂ β ε z) (_hL
   have ht5 : Un.t5Y h = hypProj h 2 1 (vSU h _ hJ) := rfl
   have hCθ : Subgroup.centralizer ({θ (Un.t5Y h)} : Set E) =
       (Subgroup.centralizer ({Un.t5Y h} : Set (hypPSU h 2 1))).map θ.toMonoidHom :=
-    burnsideF4gG2TwoInv_centralizer_map θ (Un.t5Y h)
+    centralizer_map θ (Un.t5Y h)
   have hCθmem : ∀ c : hypPSU h 2 1, θ c ∈ Subgroup.centralizer ({θ (Un.t5Y h)} : Set E) ↔
       c * Un.t5Y h = Un.t5Y h * c := by
     intro c
@@ -332,7 +320,7 @@ theorem burnsideF42g_A42_U5two (hyp : HypF_4_31 .U5 1 Gp M₁ M₂ β ε z) (_hL
     fun i j hij e => hij (by rw [e]; rfl)
   have hθconj : ∀ {Y : Matrix (Fin 2) (Fin 2) K} (hY : IsHerm h Y), Y ≠ 0 → Y.det = 0 →
       IsConj (θ (Un.z5Y h)) (θ (hypProj h 2 1 (vSU h Y hY))) := fun hY hY0 hd =>
-    (burnsideF4gG2TwoInv_isConj_map θ).mpr (burnsideF42g_u5_conj_z hY hY0 hd)
+    (burnsideF4gF4Inv_isConj_map θ).mpr (burnsideF42g_u5_conj_z hY hY0 hd)
   refine burnsideF42g_A42_of_lemmaU (z₀ := θ (Un.z5Y h)) (tb := θ (Un.t5Y h))
     (u := θ (hypProj h 2 1 (vSU h _ hU))) (v₁ := θ (Un.z5Y h))
     (v₂ := θ (hypProj h 2 1 (vSU h _ hE₂))) hyp hGp (by decide)
@@ -346,10 +334,10 @@ theorem burnsideF42g_A42_U5two (hyp : HypF_4_31 .U5 1 Gp M₁ M₂ β ε z) (_hL
     ((hCθmem _).mpr Un.L5.comm_zt) (by rw [← map_mul, Un.z5Y_sq, map_one]) (IsConj.refl _) ?_
     (hVC hE₂) (hVsq hE₂) (hθconj hE₂ (hne0 1 1 (by simp)) (by simp [Matrix.det_fin_two])) ?_ ?_
   ·
-    rw [hSeq', burnsideF4gG2TwoInv_ctr_map θ]
+    rw [hSeq', burnsideF4gSpInv_ctr_map θ]
     exact ⟨_, burnsideF4gG2TwoInv_mem_ctr.2 ⟨Un.z5Y_mem_U, fun k hk => Un.L5.z5Y_cent hk⟩, rfl⟩
   ·
-    rw [hle, hθ2, burnsideF4gG2TwoInv_pCoreOf_map θ]
+    rw [hle, hθ2, H13.K1262Two.pCoreOf_map_mulEquiv θ]
     refine ⟨_, ?_, rfl⟩
     have := Un.t5Y_mem_v5Y (h := h)
     rw [Un.v5Y_eq_centerOf_pCoreOf] at this
@@ -358,7 +346,7 @@ theorem burnsideF42g_A42_U5two (hyp : HypF_4_31 .U5 1 Gp M₁ M₂ β ε z) (_hL
     rw [hSeq]
     exact ⟨_, Un.t5Y_mem_U, rfl⟩
   ·
-    rw [burnsideF4gG2TwoInv_isConj_map θ]
+    rw [burnsideF4gF4Inv_isConj_map θ]
     intro hc
     obtain ⟨c, hc⟩ := isConj_iff.mp hc
     exact Un.noconj_Y (MulAut.conj c) (by rw [MulAut.conj_apply]; exact hc)

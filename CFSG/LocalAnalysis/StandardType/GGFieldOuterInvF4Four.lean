@@ -13,6 +13,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Torality.FamilyBruhat
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Subnormal
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidCriterion
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -177,7 +178,7 @@ private theorem ggPA44_pinnedX_expand_F4_long
   set ε := (pinnedData Tag.F4 α).2.2 with hε
   set W := pinnedWeyl Tag.F4 L α with hW
   set e : L := (ε : L) with he
-  have hεs : ε = 1 ∨ ε = -1 := pinnedData_sign Tag.F4 α
+  have hεs : ε = 1 ∨ ε = -1 := Chevalley.pinnedSign_eq Tag.F4 α
   have he0 : e ≠ 0 := by
     rcases hεs with h | h <;> simp [he, h]
   have hj' : j = 0 ∨ j = 1 := by rw [hj]; exact hj01
@@ -260,7 +261,7 @@ private theorem ggPA44_conj_map_pinnedX_expand_F4_long
     · refine (finrank_range_smul_le _ _).trans ?_
       refine (finrank_range_conj_le g' _).trans ?_
       exact hrk.2
-  · rw [map_mul, map_mul, map_inv, entrywise_pinnedX_units, ← hg']
+  · rw [map_mul, map_mul, map_inv, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, ← hg']
     rw [Units.val_mul, Units.val_mul, hAB, map_mul]
     simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, smul_smul, mul_one, hgg]
     congr 2 <;> congr 1 <;> ring
@@ -489,7 +490,7 @@ private theorem ggPA44_outer_false_of_component_fixed_by_twist_F4
     rw [← hs]
     exact Set.mem_image_of_mem _ hθ
   obtain ⟨w, hw, hwθ⟩ := outer_exists_smul_eq (isRootComponent_componentRoots i) hθ hθs
-    (outer_iterate_iform S s θ θ).symm
+    (HardMathSupport.Timmesfeld.LangTorus.iform_rho_iterate S s θ θ).symm
   obtain ⟨σ, zu, hσ, hnorm, hz⟩ := outer_exists_untwist_root S hT i hs0 hθ hw hwθ.symm
   have hσ' : ∀ c, σ c = c ^ (r ^ (f * s)) := fun c => by rw [hσ, hq, ← pow_mul]
   have hfs : 0 < f * s := Nat.mul_pos (by omega) hs0
@@ -518,7 +519,7 @@ private theorem ggPA44_outer_false_of_component_fixed_by_twist_F4
     refine (hnorm i _).1 ?_
     have h1 : rootSL2 Tag.F4 L θ A ∈ rootRankOneGroup Tag.F4 L θ := ⟨A, rfl⟩
     rw [(exceptional_Lang_root_rank_one_torus_transport Tag.F4 L hθr).1] at h1
-    exact sup_le (rootSubgroup_le_rootSpan hθ) (rootSubgroup_le_rootSpan hneg) h1
+    exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hθ) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hneg) h1
   let θ₀ : SL2 (fixSubfield σ) →* P.S 0 :=
     ((MulAut.conj zu).toMonoidHom.comp ((rootSL2 Tag.F4 L θ).comp
       (Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype))).codRestrict (P.S 0)
@@ -622,13 +623,6 @@ private theorem ggPA44_exists_longRoot_rootChar_one
     exact Finset.prod_congr rfl fun i _ => hfac i
   rw [hroot, hprod, hζS]
 
-private theorem ggPA44_frobeniusEquiv_pow_apply {K : Type} [Field K] [Finite K] [CharP K 2]
-    (n : ℕ) (c : K) : (frobeniusEquiv K 2 ^ n) c = c ^ 2 ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, pow_one]; rfl
-  | succ n ih =>
-    rw [pow_succ', RingAut.mul_apply, ih, frobeniusEquiv_def, ← pow_mul, ← pow_succ]
-
 private theorem ggPA44_normalForm_F4
     {f : ℕ} (hf : 1 ≤ f) (hfe : Even f) (K : Type) [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2 ^ f) (α : MulAut (adjointGroup Tag.F4 K)) (hα2 : α * α = 1)
@@ -636,56 +630,11 @@ private theorem ggPA44_normalForm_F4
     ∃ (e : ℕ) (σ : K ≃+* K) (g : adjointGroup Tag.F4 K), f = 2 * e ∧
       (∀ c, σ c = c ^ 2 ^ e) ∧ α = MulAut.conj g * entrywiseAdjointAut Tag.F4 σ := by
   obtain ⟨e, g, hfe, hαeq⟩ := ggFieldOuterNormalForm_F4 hf hfe hK α hα2 hout
-  refine ⟨e, frobeniusEquiv K 2 ^ e, g, hfe, fun c => ggPA44_frobeniusEquiv_pow_apply e c, ?_⟩
+  refine ⟨e, frobeniusEquiv K 2 ^ e, g, hfe, fun c => frobeniusEquiv_pow_apply e c, ?_⟩
   rw [hαeq]
   congr 1
   exact (CFSG.LieType.Chevalley.entrywiseAdjointAut_eq_finiteFrobeniusAut_pow
-    (fun c => ggPA44_frobeniusEquiv_pow_apply e c)).symm
-
-private theorem ggPA44_baseChange_normalForm
-    {τ : Tag} {K L : Type} [Field K] [Field L] [Algebra K L] [ExpChar L 2]
-    {e : ℕ} {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ e)
-    {g : adjointGroup τ K} {α : MulAut (adjointGroup τ K)}
-    (hαeq : α = MulAut.conj g * entrywiseAdjointAut τ σ) :
-    ∀ c : adjointGroup τ K,
-      baseChangeGL (algebraMap K L) ((α c : adjointGroup τ K) : ModGL τ K) =
-        baseChangeGL (algebraMap K L) (g : ModGL τ K) *
-        Units.map (entrywiseHom (iterateFrobenius L 2 e))
-          (baseChangeGL (algebraMap K L) (c : ModGL τ K)) *
-        (baseChangeGL (algebraMap K L) (g : ModGL τ K))⁻¹ := by
-  intro c
-  have hcomp : (algebraMap K L).comp σ.toRingHom =
-      (iterateFrobenius L 2 e).comp (algebraMap K L) := by
-    refine RingHom.ext fun x => ?_
-    rw [RingHom.comp_apply, RingHom.comp_apply]
-    change (algebraMap K L) (σ x) = (iterateFrobenius L 2 e) ((algebraMap K L) x)
-    rw [hσ, map_pow, iterateFrobenius_def]
-  have key : baseChangeGL (algebraMap K L)
-        (Units.map (entrywiseHom σ.toRingHom) (c : ModGL τ K)) =
-      Units.map (entrywiseHom (iterateFrobenius L 2 e))
-        (baseChangeGL (algebraMap K L) (c : ModGL τ K)) := by
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
-      CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
-      CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
-      CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
-  have h1 : ((α c : adjointGroup τ K) : ModGL τ K) =
-      (g : ModGL τ K) * Units.map (entrywiseHom σ.toRingHom) (c : ModGL τ K) *
-        (g : ModGL τ K)⁻¹ := by
-    rw [hαeq]
-    simp only [MulAut.mul_apply, MulAut.conj_apply, coe_entrywiseAdjointAut, Subgroup.coe_mul,
-      Subgroup.coe_inv]
-  rw [h1, map_mul, map_mul, map_inv, key]
-
-private theorem ggPA44_four_le_excDegCount
-    {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) (K : Type) [Field K] [Finite K] [CharP K 2]
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (E : Subgroup (adjointGroup τ K)) (hE : IsElemAbelian p E) (h4 : p ^ 4 ≤ Nat.card E) :
-    4 ≤ excDegCount τ (orderOf (Nat.card K : ZMod p)) := by
-  by_contra h
-  have h3 : excDegCount τ (orderOf (Nat.card K : ZMod p)) ≤ 3 := by omega
-  have hle := excPRankBound hτ K hp hp2 h3 E hE
-  have hlt : p ^ 3 < p ^ 4 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
-  exact not_lt_of_ge hle (lt_of_lt_of_le hlt h4)
+    (fun c => frobeniusEquiv_pow_apply e c)).symm
 
 private theorem ggPA44_assembly_general
     (K : Type) [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2 ^ 2) :
@@ -705,10 +654,10 @@ private theorem ggPA44_assembly_general
     exists_langSetup_conj (τ := Tag.F4) (Or.inr (Or.inr rfl)) K hK4 hp hp2 hFr hg0C hg0 b hbp
       (htor b hbE)
   have hdT : rootDiagUnit Tag.F4 a ∈ S.D.torus := (S.E_le hrootE).1
-  have hBC := ggPA44_baseChange_normalForm (K := K) (L := AlgebraicClosure K) (τ := Tag.F4)
+  have hBC := ggPA5_baseChange_normalForm (K := K) (L := AlgebraicClosure K) (τ := Tag.F4)
     hσ hαeq
   have hdeg : 4 ≤ excDegCount Tag.F4 (orderOf (Nat.card K : ZMod p)) :=
-    ggPA44_four_le_excDegCount (Or.inr (Or.inr rfl)) K hp hp2 E hE h4
+    ggPA1_four_le_excDegCount (Or.inr (Or.inr rfl)) K hp hp2 E hE h4
   have hd12 : orderOf (Nat.card K : ZMod p) = 1 ∨ orderOf (Nat.card K : ZMod p) = 2 := by
     rcases excDegCount_ge_four hdeg with ⟨-, hd, -⟩ | ⟨hE8, -, -⟩
     · exact hd
@@ -806,13 +755,9 @@ private theorem ggPA44_assembly_general
   exact ggPA44_outer_false_of_component_fixed_by_twist_of_E_F4 (S := S) (a := a) (i := i)
     (r := 2) (f := 2) (j := e) hrootE hlong Nat.prime_two hqouter he1 he2 z' hfix'
 
-private theorem ggPA44_assembly_F4_four :
+public theorem ggPA44_assembly_F4_four :
     GGFieldOuterInvModel (adjointGroup .F4 (GaloisField 2 2)) :=
   ggPA44_assembly_general (GaloisField 2 2)
     (GaloisField.card (p := 2) (n := 2) (by norm_num))
-
-theorem ggFieldOuterInvModel_F4_four :
-    GGFieldOuterInvModel (adjointGroup .F4 (GaloisField 2 2)) :=
-  ggPA44_assembly_F4_four
 
 end CFSG.StandardType

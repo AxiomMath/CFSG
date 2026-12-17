@@ -21,7 +21,7 @@ theorem exists_commuting_of_orthogonal_longest (hfund : Generic.IsFundTag t)
     (hδ : ModelFacts.IsLongestRoot (modelUniv t k p e Fact.out).D δ)
     (horth : form (modelUniv t k p e Fact.out).D.isFiniteType (toRat γ) (toRat δ) = 0) :
     ∃ R ∈ ModelFund p t k e, ∃ S ∈ ModelFund p t k e, Commutes R S := by
-  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k p e Fact.out (ih8_isFundTag_mf hfund) hadm
+  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k p e Fact.out (Asc77.isFundTag_modelFacts hfund) hadm
   have hc := commutes_fund_of_orthogonal_of_longest (modelUniv t k p e Fact.out).D hext hγ.1 hδ.1
     hγ.2 horth
   exact ⟨_, ⟨1, γ, Or.inl hγ, (conjSub_one _).symm⟩, _, ⟨1, δ, Or.inl hδ, (conjSub_one _).symm⟩, hc⟩
@@ -33,8 +33,8 @@ theorem exists_commuting_of_orth_nodes (hfund : Generic.IsFundTag t)
     ∃ R ∈ ModelFund p t k e, ∃ S ∈ ModelFund p t k e, Commutes R S := by
   refine exists_commuting_of_orthogonal_longest hfund hadm (γ := Pi.single i 1)
     (δ := Pi.single j 1)
-    (ModelFacts.isLongestRoot_single t k p e Fact.out (ih8_isFundTag_mf hfund) hadm i hi)
-    (ModelFacts.isLongestRoot_single t k p e Fact.out (ih8_isFundTag_mf hfund) hadm j hj) ?_
+    (ModelFacts.isLongestRoot_single t k p e Fact.out (Asc77.isFundTag_modelFacts hfund) hadm i hi)
+    (ModelFacts.isLongestRoot_single t k p e Fact.out (Asc77.isFundTag_modelFacts hfund) hadm j hj) ?_
   have := form_toRat_single_eq_zero (modelUniv t k p e Fact.out).D j (Pi.single i 1)
     (by rw [coroot_single, hji])
   exact this
@@ -45,7 +45,7 @@ theorem exists_commuting_of_double_bond (hfund : Generic.IsFundTag t)
     (hAji : (modelUniv t k p e Fact.out).D.cartan j i = -1)
     (hj : ModelFacts.IsLongNode t k j.val) :
     ∃ R ∈ ModelFund p t k e, ∃ S ∈ ModelFund p t k e, Commutes R S := by
-  have hjl := ModelFacts.isLongestRoot_single t k p e Fact.out (ih8_isFundTag_mf hfund) hadm j hj
+  have hjl := ModelFacts.isLongestRoot_single t k p e Fact.out (Asc77.isFundTag_modelFacts hfund) hadm j hj
   have hA := (modelUniv t k p e Fact.out).D.isFiniteType
   set w := ((coxeterMatrix hA).toCoxeterSystem.simple i) with hw
   have hδ : ModelFacts.IsLongestRoot (modelUniv t k p e Fact.out).D
@@ -56,7 +56,7 @@ theorem exists_commuting_of_double_bond (hfund : Generic.IsFundTag t)
   refine exists_commuting_of_orthogonal_longest hfund hadm hjl hδ ?_
   have hc0 : coroot (modelUniv t k p e Fact.out).D.cartan j
       (weylAction hA w (Pi.single j 1)) = 0 := by
-    rw [hδeq, map_add, map_nsmul, coroot_single, coroot_single, hAji, hA.apply_self]
+    rw [hδeq, map_add, map_nsmul, coroot_single, coroot_single, hAji, hA.isGeneralizedCartan.diag]
     norm_num
   have := form_toRat_single_eq_zero (modelUniv t k p e Fact.out).D j _ hc0
   rw [form_comm]
@@ -67,12 +67,6 @@ end Generic
 section Cases
 
 variable {p e : ℕ} [Fact p.Prime]
-
-theorem cartan_congr {Y X : LieUniversal} (h : Y = X) (i j : Fin Y.D.rank)
-    (i' j' : Fin X.D.rank) (hi : i.val = i'.val) (hj : j.val = j'.val) :
-    Y.D.cartan i j = X.D.cartan i' j' := by
-  subst h
-  rw [Fin.ext hi, Fin.ext hj]
 
 theorem exists_commuting_small_psl4 (hadm : StatedLieAdmissible .PSL 4 p e) :
     ∃ R ∈ ModelFund p .PSL 4 e, ∃ S ∈ ModelFund p .PSL 4 e, Commutes R S :=

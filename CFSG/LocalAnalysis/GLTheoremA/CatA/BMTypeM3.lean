@@ -3,6 +3,7 @@ module
 import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMNum
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeGen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeRows
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -47,7 +48,7 @@ theorem false_of_type3_gmat {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (hP : Typ
     {s : Gmat} (hs : orderOf s = 3) {J : Subgroup Gmat}
     (hJ : GLAPComponent 3 (Subgroup.centralizer ({s} : Set Gmat)) J)
     (hT : catalogIs (PSimple 3 J) P) : False := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   by_cases hinv : InvertedByTwoA s
   · have hE := CFSG.Milestones.cl_lit_monster_existence_griess_conway
     have : Finite MGriess := hE.1.1
@@ -90,7 +91,7 @@ theorem typeRow3_M {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (hP : TypeHyp3 P n
   obtain ⟨-, hs, hfin⟩ := CFSG.Monster.Generated.generated_rational_group_finite_simple
   obtain ⟨b⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   have hnc : ∃ a c : CFSG.Monster.Generated.Gmat, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by
       rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, CFSG.Open.monsterOrder]
       norm_num)
   exact @typeRow_of_model P .M CFSG.Monster.Generated.Gmat _ hfin hs

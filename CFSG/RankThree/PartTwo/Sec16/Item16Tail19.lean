@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 public import CFSG.RankThree.PartTwo.Sec16.Item169GeneralDefs
 public import CFSG.RankThree.PartTwo.Sec16.Item16Statements
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -145,14 +146,6 @@ theorem conjQuot_pow_three (K : Subgroup G) {c : G}
     calc c * (c * (c * (k : G) * c⁻¹) * c⁻¹) * c⁻¹ = (c * c * c) * k * (c * c * c)⁻¹ := by
           group
       _ = k := by rw [hc3']; group
-
-omit [Finite G] in
-theorem derivedSeries_eq_top_of_isPerfect {X : Type*} [Group X] [Group.IsPerfect X] (m : ℕ) :
-    Subgroup.derivedSeries X m = ⊤ := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem isPerfect_and_two_dvd_of_suzukiModel {H : Type} [Group H]
     {n : ℕ} (hSz : CFSG.Blueprint.SuzukiModel H 2 n) : Group.IsPerfect H ∧ 2 ∣ Nat.card H := by

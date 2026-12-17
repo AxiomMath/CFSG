@@ -79,7 +79,7 @@ private lemma a8nr_toLin_shift_coe :
 
 private lemma a8nr_det_shift :
     LinearMap.det (a8nr_toLin ggSL9ShiftCoord : A8NRV →ₗ[ZMod 7] A8NRV) = (2 : ZMod 7) := by
-  rw [a8nr_toLin_shift_coe, LinearMap.det_toLin', Matrix.det_fin_three]
+  rw [a8nr_toLin_shift_coe, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_fin_three]
   simp [a8nrShiftMat]
 
 private lemma a8nrPsi_twoUnit : a8nrPsi a8nrTwoUnit = ofAdd (2 : ZMod 3) := by decide

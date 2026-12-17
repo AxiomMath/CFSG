@@ -135,7 +135,7 @@ theorem pt_eq_of_smul {i j : Nat} (hi : i < 1540) (hj : j < 1540) {c : ZMod 11}
       u = toV 11 7 (decV 7 (r32 PT a)) → w = toV 11 7 (decV 7 (r32 PT b)) →
       (∀ x y : Fin 7, u x * w y = u y * w x) → False := by
     intro a b hab hb u w hu hw hm
-    have hc := (CFSG.Sporadic.Th.allIn_eq_true.1 (hsep a (by simp; omega))) b (by omega) (by simpa using hb)
+    have hc := (PK.mth_allIn_iff.1 (hsep a (by simp; omega))) b (by omega) (by simpa using hb)
     rw [getElem!_pos _ a (by simp; omega), getElem!_pos _ b (by simpa using hb),
       Array.getElem_ofFn, Array.getElem_ofFn] at hc
     obtain ⟨x, y, hxy⟩ := minor_ne hc

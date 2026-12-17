@@ -8,19 +8,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open scoped commutatorElement
 
-private theorem i314_prime_mul_card_le {G : Type} [Group G] [Finite G] {q : ℕ} (hq : q.Prime)
-    {B B' : Subgroup G} (hB' : CFSG.Open.IsElemAbelian q B') (hBB : B < B') :
-    q * Nat.card B ≤ Nat.card B' := by
-  have : Fact q.Prime := ⟨hq⟩
-  have hB : CFSG.Open.IsElemAbelian q B := hB'.mono hBB.le
-  obtain ⟨s, hs⟩ := IsPGroup.iff_card.mp hB.isPGroup
-  obtain ⟨t, ht⟩ := IsPGroup.iff_card.mp hB'.isPGroup
-  have hlt : Nat.card B < Nat.card B' := Subgroup.card_lt_of_lt hBB
-  rw [hs, ht] at hlt ⊢
-  have hst : s < t := (Nat.pow_lt_pow_iff_right hq.one_lt).1 hlt
-  calc q * q ^ s = q ^ (s + 1) := (pow_succ' q s).symm
-    _ ≤ q ^ t := Nat.pow_le_pow_right hq.pos hst
-
 private theorem i314_commutator_mul {G : Type} [Group G] {R D : Subgroup G}
     (hDc : ∀ d ∈ D, ∀ x ∈ R, d * x = x * d) (hDcomm : ∀ x ∈ R, ∀ y ∈ R, ⁅x, y⁆ ∈ D)
     (hDR : D ≤ R) {a x y : G} (ha : a ∈ R) (hx : x ∈ R) (hy : y ∈ R) :
@@ -99,9 +86,9 @@ private theorem i314_index_bound {G : Type} [Group G] [Finite G] {q : ℕ} (hq :
     · subst hBeq
       have hpos : 0 < Nat.card ↥D ^ (d + 1) := pow_pos Nat.card_pos _
       exact Nat.le_mul_of_pos_right _ hpos
-    · obtain ⟨a, haA, haB⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBA hBeq)
+    · obtain ⟨a, haA, haB⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hBA hBeq)
       have hBB' : B < B ⊔ Subgroup.zpowers a :=
-        IsConcreteLE.lt_iff_le_and_exists.2
+        lt_iff_le_and_exists_mem_notMem.2
           ⟨le_sup_left, a, Subgroup.mem_sup_right (Subgroup.mem_zpowers a), haB⟩
       have hB'A : B ⊔ Subgroup.zpowers a ≤ A := sup_le hBA (Subgroup.zpowers_le.2 haA)
       have hq' : q * Nat.card ↥B ≤ Nat.card ↥(B ⊔ Subgroup.zpowers a : Subgroup G) :=
@@ -154,9 +141,9 @@ theorem i314At_holds : I314At := by
     by_contra hyA
     have hyS : y ∈ A ⊔ Subgroup.zpowers y := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
     have hlt : A < A ⊔ Subgroup.zpowers y :=
-      IsConcreteLE.lt_iff_le_and_exists.2 ⟨le_sup_left, y, hyS, hyA⟩
+      lt_iff_le_and_exists_mem_notMem.2 ⟨le_sup_left, y, hyS, hyA⟩
     have hyab : CFSG.Open.IsElemAbelian q (Subgroup.zpowers y) :=
-      CFSG.Open.isElemAbelian_zpowers (hexp y hyR)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hexp y hyR)
     have hcomm : ∀ a ∈ A, ∀ b ∈ Subgroup.zpowers y, a * b = b * a := by
       intro a ha b hb
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb

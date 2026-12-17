@@ -32,22 +32,10 @@ theorem exists_unit_order_three {K : Type} [Field K] [Finite K] {n : ℕ} (hK : 
     rw [h, orderOf_one] at hζ; omega⟩
 
 
-theorem charP_two_of_card_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have hfin : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hp, hm⟩ := FiniteField.card K (ringChar K)
-  have h2 : ringChar K = 2 := by
-    have hdvd : ringChar K ∣ 2 ^ n := by
-      rw [← hK, Nat.card_eq_fintype_card, hm]
-      exact dvd_pow_self _ (PNat.ne_zero m)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  have := ringChar.charP K
-  rwa [h2] at this
-
 theorem threeRank2_of_realizes {W : Type*} [CommGroup W] {D : FFModel} (hD : D.Faithful)
     {L : Subgroup (MulAut W)} {U Z : Subgroup W} {π : D.Gam →* ↥L} (h : D.RealizesVia L U Z π)
     (hX : ThreeRank2 D.Gam) : ThreeRank2 ↥L :=
-  hX.of_injective π (injective_of_faithful_sec hD h)
+  hX.of_injective π (FFModel.RealizesVia.injective_of_faithful_on hD h)
 
 
 theorem pairOK_of_pair (hI : B58Inputs) {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
@@ -66,12 +54,12 @@ theorem pairOK_of_pair (hI : B58Inputs) {W : Type} [CommGroup W] {L : Subgroup (
   · obtain ⟨K, hK, hf, hc, π, hπ⟩ := hn
     exact absurd (threeRank2_of_realizes (FFModel.nat_faithful _) hπ threeRank2_statedSp) hno
   · obtain ⟨K, hK, hf, hc, π, hπ⟩ := hn
-    have := charP_two_of_card_pow hc
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
     exact absurd (threeRank2_of_realizes (zornQ_faithful _ le_rfl) hπ (hI.g2 K ‹_›)) hno
   · obtain ⟨K, hK, hf, hc, π, hπ⟩ := hn
     have hc' : Nat.card K = 2 ^ 1 := hc
-    have := charP_two_of_card_pow hc'
-    exact absurd (threeRank2_of_realizes (zornQ_faithful _ (commutator_le_self_aux _)) hπ
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc'
+    exact absurd (threeRank2_of_realizes (zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
       (hI.g2d K (by simpa using hc'))) hno
   · exact Or.inr (Or.inr h5)
   · obtain ⟨π, hπ⟩ := h6

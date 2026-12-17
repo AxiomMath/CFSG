@@ -9,6 +9,18 @@ public import CFSG.Quasithin.Vol2.Ch11SecB414N
 public import CFSG.Quasithin.Vol2.Ch11SecB414PA
 public import CFSG.Quasithin.Vol2.Ch11SecB414PC
 public import CFSG.Quasithin.Vol2.Ch11SecB414PD
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -206,13 +218,9 @@ theorem burnsideB4h_U_card : Nat.card burnsideB4h_U = 64 := by
   rw [← Nat.card_congr e]
   simp [Nat.card_eq_fintype_card]
 
-theorem burnsideB4h_GL_card : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_four, ZMod.card]
-
 theorem burnsideB4h_U_index : burnsideB4h_U.index = 315 := by
   have h := Subgroup.card_mul_index burnsideB4h_U
-  rw [burnsideB4h_U_card, burnsideB4h_GL_card] at h
+  rw [burnsideB4h_U_card, card_GL_four_two] at h
   omega
 
 theorem burnsideB4h_exists_conj_U {T₀ : Subgroup (GL (Fin 4) (ZMod 2))} (hp : IsPGroup 2 T₀)
@@ -246,11 +254,6 @@ open scoped Matrix
 section TwoElt
 
 variable {K : Type} [Field K]
-
-theorem burnsideB4h_neg_one_eq (hK : ∀ s : K, s = 0 ∨ s = 1) : (-1 : K) = 1 := by
-  rcases hK (-1) with h | h
-  · exact absurd (neg_eq_zero.1 h) one_ne_zero
-  · exact h
 
 theorem burnsideB4h_neg_self (hK : ∀ s : K, s = 0 ∨ s = 1) (b : Fin 4 → K) : -b = b := by
   funext i
@@ -355,17 +358,16 @@ theorem burnsideB4h_pl_ne_zero_iff : ∀ u v : Fin 4 → ZMod 2,
   unfold burnsideB4h_pl burnsideB4h_pr
   decide +kernel
 
-theorem burnsideB4h_ZMod2 : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by decide
-
 theorem burnsideB4h_wedgeAct_one {K : Type} [Field K] :
     wedgeAct (1 : Matrix (Fin 4) (Fin 4) K) = LinearMap.id := by
   unfold wedgeAct
-  rw [Matrix.toLin'_one, exteriorPower.map_id]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_one, exteriorPower.map_id]
 
 theorem burnsideB4h_wedgeAct_mul {K : Type} [Field K] (M N : Matrix (Fin 4) (Fin 4) K) :
     wedgeAct (M * N) = (wedgeAct M).comp (wedgeAct N) := by
   unfold wedgeAct
-  rw [Matrix.toLin'_mul, exteriorPower.map_comp]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply' M, Matrix.toLin'_apply' N, Matrix.mulVecLin_mul,
+    exteriorPower.map_comp]
 
 @[expose, instance_reducible] noncomputable def burnsideB4h_wact :
     MulAction (GL (Fin 4) (ZMod 2)) (wedgeSpace (ZMod 2)) where
@@ -384,14 +386,6 @@ theorem burnsideB4h_wedgeAct_mul {K : Type} [Field K] (M N : Matrix (Fin 4) (Fin
 
 @[expose] def burnsideB4h_Orb : Set (wedgeSpace (ZMod 2)) :=
   {w | ∃ g : GL (Fin 4) (ZMod 2), wedgeAct g.1 burnsideB4h_wx0 = w}
-
-theorem burnsideB4h_mulVec_ne_zero {K : Type} [Field K] (g : GL (Fin 4) K) {v : Fin 4 → K}
-    (hv : v ≠ 0) : g.1.mulVec v ≠ 0 := by
-  intro h
-  apply hv
-  have := congrArg (g⁻¹).1.mulVec h
-  rwa [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Matrix.one_mulVec, Matrix.mulVec_zero] at this
 
 theorem burnsideB4h_mulVec_inj {K : Type} [Field K] (g : GL (Fin 4) K) {u v : Fin 4 → K}
     (h : g.1.mulVec u = g.1.mulVec v) : u = v := by
@@ -422,7 +416,7 @@ theorem burnsideB4h_Orb_iff (w : wedgeSpace (ZMod 2)) :
       exact burnsideB4h_stdVec_ne (by decide : (0 : Fin 4) ≠ 1) (burnsideB4h_mulVec_inj g h)
     · exact (wedgeAct_wedge _ _ _).symm
   · rintro ⟨a, b, ha, hb, hab, rfl⟩
-    obtain ⟨g, h0, h1⟩ := burnsideB4h_exists_gl_pair burnsideB4h_ZMod2 ha hb hab
+    obtain ⟨g, h0, h1⟩ := burnsideB4h_exists_gl_pair zmod2_cases ha hb hab
     exact ⟨g, by rw [burnsideB4h_wx0, wedgeAct_wedge, h0, h1]⟩
 
 theorem burnsideB4h_coords_Orb_mem {w : wedgeSpace (ZMod 2)} (hw : w ∈ burnsideB4h_Orb) :
@@ -454,21 +448,17 @@ theorem burnsideB4h_Orb_card : Nat.card burnsideB4h_Orb = 35 := by
   rw [Nat.card_congr e]
   simp [burnsideB4h_Om_card]
 
-theorem burnsideB4h_card_orbit_mul_stab {G X : Type*} [Group G] [MulAction G X] (b : X) :
-    Nat.card (MulAction.orbit G b) * Nat.card (MulAction.stabilizer G b) = Nat.card G := by
-  rw [← Nat.card_prod, Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup G b)]
-
 section StabSection
 
 attribute [local instance] burnsideB4h_wact
 
 theorem burnsideB4h_stab_card :
     Nat.card (MulAction.stabilizer (GL (Fin 4) (ZMod 2)) burnsideB4h_wx0) = 576 := by
-  have h := burnsideB4h_card_orbit_mul_stab (G := GL (Fin 4) (ZMod 2)) burnsideB4h_wx0
+  have h := card_orbit_mul_card_stabilizer (G := GL (Fin 4) (ZMod 2)) burnsideB4h_wx0
   have horb : Nat.card (MulAction.orbit (GL (Fin 4) (ZMod 2)) burnsideB4h_wx0) = 35 := by
     rw [← burnsideB4h_Orb_card]
     rfl
-  rw [horb, burnsideB4h_GL_card] at h
+  rw [horb, card_GL_four_two] at h
   omega
 
 end StabSection
@@ -703,7 +693,7 @@ attribute [local instance] burnsideB4h_wact
 
 theorem burnsideB4h_O_card_ge {H₀ : Subgroup (GL (Fin 4) (ZMod 2))} (hH₀card : Nat.card H₀ = 1344) :
     7 ≤ Set.ncard {ω : wedgeSpace (ZMod 2) | ∃ h ∈ H₀, wedgeAct h.1 burnsideB4h_wx0 = ω} := by
-  have h := burnsideB4h_card_orbit_mul_stab (G := ↥H₀) (X := wedgeSpace (ZMod 2)) burnsideB4h_wx0
+  have h := card_orbit_mul_card_stabilizer (G := ↥H₀) (X := wedgeSpace (ZMod 2)) burnsideB4h_wx0
   rw [hH₀card] at h
   have horb : Nat.card (MulAction.orbit ↥H₀ burnsideB4h_wx0) =
       Set.ncard {ω : wedgeSpace (ZMod 2) | ∃ h ∈ H₀, wedgeAct h.1 burnsideB4h_wx0 = ω} := by
@@ -982,11 +972,6 @@ theorem burnsideB4h_wedge_zero_left (a : Fin 4 → ZMod 2) : wedge (0 : Fin 4 �
   have := wedge_smul_left (0 : ZMod 2) a a
   simpa using this
 
-theorem burnsideB4h_add_self (b : Fin 4 → ZMod 2) : b + b = 0 := by
-  funext i
-  have : ∀ x : ZMod 2, x + x = 0 := by decide
-  exact this _
-
 theorem burnsideB4h_neg_wedge (x : wedgeSpace (ZMod 2)) : -x = x := by
   have h2 : (2 : ZMod 2) • x = 0 := by
     have : (2 : ZMod 2) = 0 := by decide
@@ -1033,9 +1018,9 @@ theorem burnsideB4h_Phi_add {V : Type} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1)
     rwa [pow_two] at this
   by_cases hI : burnsideB4h_Indep3 a b c
   · obtain ⟨g, hg0, hg1, hg2⟩ :=
-      burnsideB4h_exists_gl_triple burnsideB4h_ZMod2 (burnsideB4h_indep3_perm a b c hI)
+      burnsideB4h_exists_gl_triple zmod2_cases (burnsideB4h_indep3_perm a b c hI)
     have hc : g.1.mulVec (stdVec 1 + stdVec 2) = c := by
-      rw [Matrix.mulVec_add, hg1, hg2, add_comm b c, add_assoc, burnsideB4h_add_self, add_zero]
+      rw [Matrix.mulVec_add, hg1, hg2, add_comm b c, add_assoc, A2_add_self, add_zero]
     have e1 : wedge a b = wedgeAct g.1 (wedge (stdVec 0 : Fin 4 → ZMod 2) (stdVec 2)) := by
       rw [wedgeAct_wedge, hg0, hg2]
     have e2 : wedge a c =
@@ -1052,12 +1037,12 @@ theorem burnsideB4h_Phi_add {V : Type} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1)
     · rw [h, burnsideB4h_wedge_zero_right, hφ0, mul_one, add_zero]
     · rw [← h, wedge_self, hφ0, one_mul, wedge_add_right, wedge_self, zero_add]
     · rw [← h, wedge_self, hφ0, mul_one, wedge_add_right, wedge_self, add_zero]
-    · rw [← h, burnsideB4h_add_self, burnsideB4h_wedge_zero_right, hφ0]
+    · rw [← h, A2_add_self, burnsideB4h_wedge_zero_right, hφ0]
       exact hsq _
     · rw [← h]
       have e : b + (a + b) = a := by
         calc b + (a + b) = a + (b + b) := by abel
-          _ = a := by rw [burnsideB4h_add_self, add_zero]
+          _ = a := by rw [A2_add_self, add_zero]
       rw [e, wedge_add_right, wedge_self, zero_add, hφ0]
       exact hsq _
 
@@ -1067,12 +1052,6 @@ section
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 open scoped Matrix
-
-theorem burnsideB4h_two_smul {V : Type} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1) :
-    ∀ x : Additive V, (2 : ℕ) • x = 0 := by
-  intro x
-  rw [← ofMul_toMul x, ← ofMul_pow, hV]
-  rfl
 
 theorem burnsideB4h_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     (ρ : GL (Fin 4) (ZMod 2) →* MulAut V) (v : V) (hv1 : v ≠ 1)
@@ -1101,7 +1080,7 @@ theorem burnsideB4h_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v 
         rw [hsymm (a + a') b, hsymm a b, hsymm a' b, ← hadd b a a']
         exact ofMul_mul _ _)
       (fun c a b => by
-        rcases burnsideB4h_ZMod2 c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp [burnsideB4h_wedge_zero_left, hφ0]
         · simp)
       (fun a b b' => by
@@ -1111,7 +1090,7 @@ theorem burnsideB4h_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v 
         rw [← hadd a b b']
         exact ofMul_mul _ _)
       (fun c a b => by
-        rcases burnsideB4h_ZMod2 c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp [burnsideB4h_wedge_zero_right, hφ0]
         · simp)
   have hB : ∀ x, B x x = 0 := fun x => by
@@ -1335,22 +1314,6 @@ open CFSG.Open
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 open scoped Matrix
 
-theorem burnsideB4h_StatedSL : StatedSL 4 (ZMod 2) = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  apply Subgroup.subset_closure
-  show (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).det = 1
-  have hu : IsUnit (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).det :=
-    (Matrix.isUnit_iff_isUnit_det _).1 g.isUnit
-  rcases burnsideB4h_ZMod2 (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).det with h | h
-  · rw [h] at hu
-    exact absurd hu not_isUnit_zero
-  · exact h
-
-theorem burnsideB4h_card_SL3 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
-
 theorem as_B_4_13 : B_4_13 := by
   intro V _ _ hV G π v H T hv1 hgen _hpar hx hHpar hE hT hTstab hTH hrk
   obtain ⟨x, hx1, hxstab⟩ := hx
@@ -1444,7 +1407,7 @@ theorem as_B_4_13 : B_4_13 := by
   obtain ⟨E, hEn, hEab, hE8, ⟨φE⟩⟩ := hE
   have hH1344 : Nat.card H = 1344 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup E
-    rw [Nat.card_congr φE.toEquiv, hE8, burnsideB4h_card_SL3] at h1
+    rw [Nat.card_congr φE.toEquiv, hE8, Quasithin.E9P2.FinL3.card_sl3] at h1
     omega
   obtain ⟨β', hβ'⟩ := burnsideB4h_layer1 hV G H T ρ' hρ'inj hρ'range v hv1 hgen (c⁻¹ • xa) hxc0
     hstab' hHpar.1 hH1344 hTU (fun t ht => (hTstab ht).2) hTH hrk
@@ -1545,19 +1508,19 @@ theorem burnsideB4h_img_pCoreOf {A : Subgroup (MulAut V)} (hA : A ≤ G) :
     burnsideB4h_img G α (pCoreOf 2 A) = pCoreOf 2 (burnsideB4h_img G α A) := by
   have h1 : pCoreOf 2 ((A.subgroupOf G).map G.subtype) =
       (pCoreOf 2 (A.subgroupOf G)).map G.subtype :=
-    CFSG.Quasithin.H13.Ch4.B414.M.pCoreOf_map_inj G.subtype G.subtype_injective _
+    burnsideB46_pCoreOf_map G.subtype G.subtype_injective _
   rw [Subgroup.map_subgroupOf_eq_of_le hA] at h1
   have h2 : (pCoreOf 2 A).subgroupOf G = pCoreOf 2 (A.subgroupOf G) := by
     rw [h1]
     exact Subgroup.comap_map_eq_self_of_injective G.subtype_injective _
   unfold burnsideB4h_img
   rw [h2]
-  exact (CFSG.Quasithin.H13.Ch4.B414.M.pCoreOf_map_inj α.toMonoidHom α.injective _).symm
+  exact (burnsideB46_pCoreOf_map α.toMonoidHom α.injective _).symm
 
 theorem burnsideB4h_img_maxParabolic {P : Subgroup (MulAut V)} (hP : IsMaxParabolic2 G P) :
     IsMaxParabolic2 (⊤ : Subgroup R) (burnsideB4h_img G α P) :=
   CFSG.QuasithinUnique.Vol2Native.A312L.isMaxParabolic2_top_map_equiv α
-    (CFSG.Quasithin.SzN2.isMaxParabolic2_top_of_map hP)
+    (H13.L3312.isMaxParabolic2_subgroupOf hP)
 
 end Transport
 
@@ -1569,19 +1532,6 @@ section Unique
 open CFSG.ASVolI.ChB
 
 variable {F : Type} [Field F]
-
-theorem burnsideB4h_unq_charP [Fintype F] (hF : Fintype.card F = 4) : CharP F 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
-    (k := 2) (by norm_num) (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
-
-theorem burnsideB4h_unq_two_eq_zero [Fintype F] (hF : Fintype.card F = 4) : (2 : F) = 0 := by
-  have := burnsideB4h_unq_charP hF
-  exact CharTwo.two_eq_zero
-
-theorem burnsideB4h_unq_pow_three [Fintype F] (hF : Fintype.card F = 4) (ν : Fˣ) : ν ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := Fˣ) (x := ν)
-  rw [Nat.card_units, Nat.card_eq_fintype_card, hF] at h
-  simpa using h
 
 theorem burnsideB4h_unq_exists_ne_one [Fintype F] (hF : Fintype.card F = 4) : ∃ ν : Fˣ, ν ≠ 1 := by
   by_contra h
@@ -1711,7 +1661,7 @@ theorem burnsideB4h_unq_core [Fintype F] (hF : Fintype.card F = 4) {k k' : ℕ} 
       (N : Matrix (Fin 3) (Fin 3) F) = twAdjMat k g M →
         (Θ N : Matrix (Fin 3) (Fin 3) F) = twAdjMat k' g (Θ M : Matrix (Fin 3) (Fin 3) F)) :
     k = k' := by
-  have h2 := burnsideB4h_unq_two_eq_zero hF
+  have h2 := two_eq_zero_of_card_eq_four hF
   let E : F → ↥(sl3Sub F) := fun c => ⟨Matrix.single 0 1 c, burnsideB4h_unq_single_mem c⟩
   have hE : ∀ c, ((E c : ↥(sl3Sub F)) : Matrix (Fin 3) (Fin 3) F) = Matrix.single 0 1 c :=
     fun c => rfl
@@ -1976,10 +1926,6 @@ theorem burnsideB4h_det_blkMat (B : Matrix (Fin 2) (Fin 2) F) :
 
 theorem burnsideB4h_embSL_apply (B : ↥(StatedSL 2 F)) :
     burnsideB4h_embSL B = Matrix.ProjGenLinGroup.mk (burnsideB4h_blkGL (B : GL (Fin 2) F)) := rfl
-
-theorem burnsideB4h_det_of_mem (B : ↥(StatedSL 2 F)) :
-    ((B : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL B.2
 
 theorem burnsideB4h_act_embSL [Fintype F] (hF : Fintype.card F = 4) (k : ℕ) (B : ↥(StatedSL 2 F))
     (M : Matrix (Fin 3) (Fin 3) F) :
@@ -2388,7 +2334,7 @@ theorem burnsideB4h_Psi_map (A A' : Matrix (Fin 2) (Fin 2) F) (m : (Fin 2 → F)
   induction m using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [burnsideB4h_Psi_apply, CFSG.ASVolI.ChB.tensAct, TensorProduct.map_tmul,
-      Matrix.toLin'_apply, burnsideB4h_PsiL_tmul]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, burnsideB4h_PsiL_tmul]
     rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.mulVec_transpose]
   | add m₁ m₂ h₁ h₂ =>
     rw [map_add, map_add, map_add, h₁, h₂, Matrix.mul_add, Matrix.add_mul]
@@ -2593,7 +2539,7 @@ end KeyLemmas
 theorem burnsideB4h_uni_classify [Fintype F] (hF : Fintype.card F = 4)
     {S : Submodule F (Matrix (Fin 2) (Fin 2) F)} (hS : burnsideB4h_ConjInv S) :
     S = ⊥ ∨ S = burnsideB4h_oneSpan ∨ S = burnsideB4h_sl2 ∨ S = ⊤ := by
-  have h2 := burnsideB4h_unq_two_eq_zero hF
+  have h2 := two_eq_zero_of_card_eq_four hF
   obtain ⟨ω, hω⟩ := burnsideB4h_uni_exists_omega hF
   by_cases hsc : ∀ N ∈ S, N 0 1 = 0 ∧ N 1 0 = 0 ∧ N 0 0 = N 1 1
   · have hscal : ∀ N ∈ S, N = N 0 0 • (1 : Matrix (Fin 2) (Fin 2) F) := by
@@ -2695,7 +2641,7 @@ theorem burnsideB4h_uni_tensorUniserial [Fintype F] (hF : Fintype.card F = 4) {K
     [Group K] (π₁ : K →* ↥(StatedSL 2 F)) (h₁ : Function.Surjective π₁) :
     CFSG.ASVolI.ChB.TensorUniserialTrivEnds π₁
       ((burnsideB4h_trInv (F := F)).toMonoidHom.comp π₁) := by
-  have h2 := burnsideB4h_unq_two_eq_zero hF
+  have h2 := two_eq_zero_of_card_eq_four hF
   have hconj : ∀ (k : K) (m : (Fin 2 → F) ⊗[F] (Fin 2 → F)),
       burnsideB4h_Psi (CFSG.ASVolI.ChB.tensActOf π₁
         ((burnsideB4h_trInv (F := F)).toMonoidHom.comp π₁) k m) =
@@ -2715,7 +2661,7 @@ theorem burnsideB4h_uni_tensorUniserial [Fintype F] (hF : Fintype.card F = 4) {K
       exact hdet
     obtain ⟨k, hk⟩ := h₁ ⟨g, hg⟩
     refine ⟨_, hA k m hm, ?_⟩
-    rw [LinearEquiv.coe_coe, hconj, hk]
+    rw [LinearEquiv.coe_toLinearMap, hconj, hk]
     rfl
   set Ψ := (burnsideB4h_Psi (F := F)) with hΨ
   set A₀ : Submodule F ((Fin 2 → F) ⊗[F] (Fin 2 → F)) :=
@@ -3078,7 +3024,7 @@ theorem burnsideB4h_comm_map {H : Type} [Group H] (ψ : H ≃* H) {Y L : Subgrou
     ∀ y ∈ Y.map ψ.toMonoidHom, ∀ l ∈ L.map ψ.toMonoidHom,
       y * l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 (L.map ψ.toMonoidHom) := by
   rintro _ ⟨y, hy, rfl⟩ _ ⟨l, hl, rfl⟩
-  rw [pCoreOf_map_inj ψ.toMonoidHom ψ.injective]
+  rw [burnsideB46_pCoreOf_map ψ.toMonoidHom ψ.injective]
   exact ⟨y * l * y⁻¹ * l⁻¹, h y hy l hl, by simp⟩
 
 theorem burnsideB4h_map_trans {H : Type} [Group H] (ψ₁ ψ₂ : H ≃* H) (L : Subgroup H) :
@@ -3619,7 +3565,7 @@ theorem burnsideB4h_cls_nat_bridge {V : Type} [CommGroup V] {F : Type} [Field F]
       apply Matrix.toLin'.injective
       apply LinearMap.ext
       intro v
-      simp [Matrix.toLin'_apply, hmv]
+      simp [Matrix.toLin'_apply', hmv]
     exact Subtype.ext (Units.ext hmat)
   let πE : ↥(StatedSL 2 F) ≃* ↥(CFSG.ASVolI.ChB.autSec H C₂ C₁) :=
     MulEquiv.ofBijective π' ⟨hπ'inj, hπ'⟩

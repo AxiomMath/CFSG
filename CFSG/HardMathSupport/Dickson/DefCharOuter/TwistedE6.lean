@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Desc
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Diag
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6OddField
 public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -12,41 +16,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter
 
 open CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
-
-private theorem congr_mem_inner_iff' {G H : Type*} [Group G] [Group H] (θ : G ≃* H)
-    (α : MulAut G) :
-    MulAut.congr θ α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner H ↔
-      α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner G := by
-  have key : ∀ x : G, MulAut.congr θ (MulAut.conj x) = MulAut.conj (θ x) := fun x => by
-    ext y
-    simp [MulAut.congr_apply, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy⟩
-    refine ⟨θ.symm y, ?_⟩
-    apply (MulAut.congr θ).injective
-    rw [key, MulEquiv.apply_symm_apply, hy]
-  · rintro ⟨x, rfl⟩
-    exact ⟨θ x, (key x).symm⟩
-
-private theorem pow_apply_eq_of_apply_eq {G : Type*} [Group G] {α : MulAut G} {x : G}
-    (h : α x = x) (n : ℕ) : (α ^ n) x = x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', MulAut.mul_apply, ih, h]
-
-private theorem perfectInLayer_of_fixSubgroup_eq {G : Type*} [Group G] {α γ : MulAut G}
-    (h : fixSubgroup α = fixSubgroup γ) (hα : PerfectInLayer α) : PerfectInLayer γ := by
-  intro P hP hPP
-  rw [← h] at hP ⊢
-  exact hα P hP hPP
-
-private theorem inv_mul_mul_eq_commutatorElement {G : Type*} [Group G] (x y : G) :
-    (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ := by
-  simp [commutatorElement_def, mul_assoc]
-
-private theorem coe_commutatorElement_subgroup {G : Type*} [Group G] (H : Subgroup G) (a b : H) :
-    ((⁅a, b⁆ : H) : G) = ⁅(a : G), (b : G)⁆ := by
-  simp [commutatorElement_def]
 
 section Main
 
@@ -68,7 +37,7 @@ theorem perfectInLayer_twistedE6_outer (q : TauCeti.PrimePower)
   have hK2f : Nat.card K = q.p ^ (2 * q.exponent) := by rw [hcard, ← pow_mul, mul_comm]
   have hβp : (MulAut.congr e' β) ^ q.p = 1 := by rw [← map_pow, hβ, map_one]
   have hout' : MulAut.congr e' β ∉ twistedE6Inn K σ := fun hin => by
-    obtain ⟨a, ha⟩ := (congr_mem_inner_iff' e' β).1 hin
+    obtain ⟨a, ha⟩ := (Sec6.I923.congr_mem_inner_iff_of_equiv e' β).1 hin
     exact hout a ha
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -, hcube, -⟩, -, -, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hp hf K hcard σ hσ
@@ -89,7 +58,7 @@ theorem perfectInLayer_twistedE6_outer (q : TauCeti.PrimePower)
   obtain ⟨fr, hfr, -⟩ := CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
     (by omega : 1 ≤ 2 * q.exponent) hK2f
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ q.p ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = q.p ^ (2 * d * q.p) := by rw [hK2f, mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ q.p ^ (d * q.p) := fun c => by rw [hσ, hdp]
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K) = (c : K) ^ q.p ^ d :=
@@ -126,7 +95,7 @@ theorem perfectInLayer_twistedE6_outer (q : TauCeti.PrimePower)
     rw [map_mul, map_mul]
     exact h
   have hq : CFSG.IsQuasisimple (J.subgroupOf (twistedE6RootGroup K σ)) :=
-    LieSemisimple.isQuasisimple_of_isSimpleGroup hJs hJn
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hJs hJn
   have hsol : Group.IsSolvable (↥(fixSubgroup δ) ⧸
       (J.subgroupOf (twistedE6RootGroup K σ)).subgroupOf (fixSubgroup δ)) := by
     refine Group.isSolvable_of_comm fun a b => ?_
@@ -134,7 +103,7 @@ theorem perfectInLayer_twistedE6_outer (q : TauCeti.PrimePower)
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
     rw [inv_mul_mul_eq_commutatorElement, Subgroup.mem_subgroupOf, ← hder',
-      coe_commutatorElement_subgroup]
+      coe_commutator]
     exact Subgroup.commutator_mem_commutator (y⁻¹).2 (x⁻¹).2
   have hδPIL : PerfectInLayer δ := LieSemisimple.perfectInLayer_of_normal_quasisimple hJΓ hq hsol
   have hrβ : PerfectInLayer ((MulAut.congr e' β) ^ r) := by
@@ -147,11 +116,11 @@ theorem perfectInLayer_twistedE6_outer (q : TauCeti.PrimePower)
     constructor
     · intro hx
       rw [← hrs]
-      exact pow_apply_eq_of_apply_eq hx s
+      exact Quasithin.F112Crit.autPow_apply_eq hx s
     · intro hx
-      exact pow_apply_eq_of_apply_eq hx r
+      exact Quasithin.F112Crit.autPow_apply_eq hx r
   exact LieSemisimple.perfectInLayer_of_congr e' β
-    (perfectInLayer_of_fixSubgroup_eq hfix hrβ)
+    (LieSemisimple.perfectInLayer_of_fix_eq hfix hrβ)
 
 end Main
 

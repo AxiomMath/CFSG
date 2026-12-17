@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Local.NormalPSubgroupPComplCoreTransfer
 import CFSG.FeitThompson.Foundations.FittingCharacteristicNilpotent
 import CFSG.FeitThompson.Foundations.NormalNilpotentInFitting
 import CFSG.FeitThompson.Foundations.NilpotentSylowNormalCharacteristic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -229,11 +230,11 @@ theorem pCoreIn_competing_le_centralizer_pComplCoreIn [IsSimpleGroup G]
       centralizer ((pComplCoreIn q H : Subgroup G) : Set G) :=
     le_centralizer_pComplCoreIn hqp ((pCoreIn_le q _).trans (mixedFitting_le H))
       (le_normalizer_pCoreIn q (le_normalizer_mixedFitting H)) (isPGroup_pCoreIn hqp _)
-  refine le_centralizer_of_le_centralizer ?_
+  refine le_centralizer_comm ?_
   refine pComplCoreIn_le_of_forall_pCoreIn_le (isNilpotent_mixedFittingCentralizer M E)
     fun r hr hrq => ?_
   by_cases hrπ : r ∈ (Nat.card ↥(mixedFitting M)).primeFactors
-  · refine le_trans ?_ (le_centralizer_of_le_centralizer hcent)
+  · refine le_trans ?_ (le_centralizer_comm hcent)
     rw [pComplCoreIn_eq]
     exact h.pCoreIn_le_map_pComplCore hna hodd hsolv hq hrπ (Ne.symm hrq) hH.1 hTH
   · rw [h.pCoreIn_mixedFittingCentralizer_eq_bot hr hrπ]

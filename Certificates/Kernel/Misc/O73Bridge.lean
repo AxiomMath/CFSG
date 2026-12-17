@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.O73
 public import CFSG.Certificates.Kernel.Misc.O73Sound
+import CFSG.Certificates.Kernel.Spor.PK.O73
 
 public section
 
@@ -31,7 +32,7 @@ theorem facts :
       (∀ x y : Fin 728, betaArr[x.val]! = betaArr[y.val]! → x = y) ∧
       ∀ i : Fin 8, ∀ x : Fin 728,
       (rTabs[i.val]!)[betaArr[x.val]!]! = betaArr[(y322Arrays[i.val]!)[x.val]!]!) := by
-  have h := o73_sound (VL := vecList) (nE := 46) mat relM lift relPAll
+  have h := KS.PK.o73_sound' (VL := vecList) (nE := 46) mat relM lift relPAll
     (by rw [Nat.eq_of_beq_eq_true nEW]) sp beta lenL lenB lenY nlB
   rw [← bR1, ← bE, ← bSP] at h
   have eL : liftArrs = parsePerms (CFSG.KC.Misc.O73.strOf cL) := by rw [← bL]; rfl

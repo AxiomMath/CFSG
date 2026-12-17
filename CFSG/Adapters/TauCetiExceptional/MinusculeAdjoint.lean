@@ -24,16 +24,11 @@ theorem adjMap_hVec (j : Fin τ.rank) :
     adjMap R S D (hVec τ R j) = ((S.epsZ j : ℤ) : R) • cartanOp R D j := by
   rw [hVec, adjMap, Finsupp.linearCombination_single, one_smul]
 
-theorem rootVec_eq_single {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    rootVec τ R α = Finsupp.single (Sum.inr ⟨α, hα⟩) 1 := by
-  classical
-  rw [rootVec, dite_eq_left hα]
-
 theorem adjMap_rootVec
     (α : Fin τ.rank → ℤ) :
     adjMap R S D (rootVec τ R α) = ((S.sRoot α : ℤ) : R) • D.rootOp R α := by
   by_cases hα : IsRoot τ α
-  · rw [rootVec_eq_single R hα, adjMap, Finsupp.linearCombination_single, one_smul]
+  · rw [LieType.Ree.rootVec_eq_single R hα, adjMap, Finsupp.linearCombination_single, one_smul]
   · classical
     rw [rootVec, dite_eq_right hα, map_zero, rootOp_eq_zero hα, smul_zero]
 
@@ -52,13 +47,13 @@ theorem xOp_hVec' (i j : Fin τ.rank) (c : R) :
 
 theorem xOp_rootVec_single' (i : Fin τ.rank) (c : R) :
     xOp τ R i c (rootVec τ R (Pi.single i 1)) = rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_eq_single R (IsRoot.basis i), xOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Ree.rootVec_eq_single R (IsRoot.basis i), xOp, Finsupp.linearCombination_single, one_smul]
   exact ite_eq_left rfl
 
 theorem xOp_rootVec_neg_single' (i : Fin τ.rank) (c : R) :
     xOp τ R i c (rootVec τ R (-Pi.single i 1)) =
       rootVec τ R (-Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_eq_single R (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
+  rw [LieType.Ree.rootVec_eq_single R (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
     one_smul]
   exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
 
@@ -68,7 +63,7 @@ theorem xOp_rootVec_of_ne' (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ} 
       ∑ k ∈ Finset.range (stringUp τ i α + 1),
         (((stringDown τ i α + k).choose k : R) * c ^ k) •
           rootVec τ R (α + (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_eq_single R hα, xOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Ree.rootVec_eq_single R hα, xOp, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₁).trans (ite_eq_right h₂)
 
 variable (hpd : (τ.cartan.map (Int.cast : ℤ → ℚ)).PosDef)
@@ -163,7 +158,7 @@ theorem rootUnit_conj_adjMap_single
     · rw [h0, he]
       push_cast
       ring
-  · rw [← rootVec_eq_single R hα, adjMap_rootVec]
+  · rw [← LieType.Ree.rootVec_eq_single R hα, adjMap_rootVec]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [xOp_rootVec_single', adjMap_rootVec, mul_smul_comm, smul_mul_assoc, sub_self,

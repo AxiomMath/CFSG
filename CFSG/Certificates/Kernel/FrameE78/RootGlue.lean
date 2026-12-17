@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.FrameE78.Glue
 public import Certificates.Data.Kernel.FrameE78RootK
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -57,13 +59,13 @@ theorem rtCnt_eq (n m RP Tm y : ℕ) : rtCnt n m RP Tm y =
   rw [cntN_eq]
   exact congrArg Finset.card (Finset.filter_congr fun a _ => by
     simp only [bAnd_eq, Bool.and_eq_true, bitB_eq]
-    exact and_congr Iff.rfl beqT)
+    exact and_congr Iff.rfl beq_eq_true)
 
 theorem rtPlane_sound {n m RP M x xn Tm y : ℕ} (h : rtPlane n m RP M x xn Tm y = true)
     (h13 : 13 ≤ rtCnt n m RP Tm y) :
     M.testBit y = true ∨ M.testBit (addV3 n y x) = true ∨ M.testBit (addV3 n y xn) = true := by
   unfold rtPlane at h
-  rw [bIf_eq, ite_eq_right (fun e => absurd (bltT.1 e) (Nat.not_lt.2 h13)), orB_eq, orB_eq, bitB_eq,
+  rw [bIf_eq, ite_eq_right (fun e => absurd (blt_eq_true.1 e) (Nat.not_lt.2 h13)), orB_eq, orB_eq, bitB_eq,
     bitB_eq, bitB_eq] at h
   simpa only [Bool.or_eq_true] using h
 
@@ -74,7 +76,7 @@ theorem rtRep_sound {n m RP V b Tm lo len : ℕ} (h : rtRep n m RP V b Tm lo len
   unfold rtRep at h
   have hc : orB (Nat.beq (cntN m (bitB Tm)) (nat_lit 21))
       (Nat.beq (cntN m (bitB Tm)) (nat_lit 36)) = true := by
-    rw [orB_eq, Bool.or_eq_true, beqT, beqT]
+    rw [orB_eq, Bool.or_eq_true, beq_eq_true, beq_eq_true]
     exact ht
   rw [strictB_eq, bIf_eq, ite_eq_left hc, strictB_eq, strictB_eq, strictB_eq] at h
   exact fun j hj => allN_iff.1 h j hj
@@ -156,40 +158,10 @@ theorem rf_neg_eig {c : Fin n → ZMod 3} (hc : Refl.bf C c c = 2) :
   simp only [Pi.sub_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul]
   ring
 
-private theorem ln_zero' (q : ℕ) : ln 0 q = 0 := by
-  rw [ln_eq, Nat.zero_div]
-
 private theorem dec_zero' (n : ℕ) : dec n 0 = 0 := by
   funext q
-  rw [dec_apply, ln_zero', Nat.cast_zero]
+  rw [dec_apply, ln_zero_val, Nat.cast_zero]
   rfl
-
-private theorem VOK_zero' (n : ℕ) : VOK n 0 :=
-  ⟨Nat.pow_pos (by decide : 0 < 4), fun q _ => by rw [ln_zero']; decide⟩
-
-private theorem rtNormV_lead {x : ℕ} (hn : n ≤ 8) (hx : VOK n x) (hx0 : x ≠ 0) :
-    VOK n (normV n x) ∧ lead n (normV n x) = 1 := by
-  rcases lead_spec n x with ⟨-, h0⟩ | ⟨q0, hq0, hl, hne, hbelow⟩
-  · exact absurd (VOK_ext hx (VOK_zero' n) fun q hq => by rw [h0 q hq, ln_zero']) hx0
-  · have hle := hx.2 q0 hq0
-    rw [normV_ite]
-    by_cases h2 : lead n x = 2
-    · rw [ite_eq_left h2]
-      refine ⟨VOK_negL hn hx, ?_⟩
-      have hneg : ∀ q < n, (ln (negL x) q = 0 ↔ ln x q = 0) := fun q hq => by
-        rw [ln_negL (by omega) (hx.2 q hq)]
-        have := hx.2 q hq
-        omega
-      rcases lead_spec n (negL x) with ⟨-, h0⟩ | ⟨q1, hq1, hl1, hne1, hbelow1⟩
-      · exact absurd ((hneg q0 hq0).1 (h0 q0 hq0)) hne
-      · rcases lt_trichotomy q1 q0 with h | rfl | h
-        · exact absurd ((hneg q1 hq1).2 (hbelow q1 h)) hne1
-        · rw [hl1, ln_negL (by omega) hle, ← hl, h2]
-        · exact absurd ((hneg q0 hq0).1 (hbelow1 q0 h)) hne
-    · rw [ite_eq_right h2]
-      refine ⟨hx, ?_⟩
-      rw [hl] at h2 ⊢
-      omega
 
 private theorem neg_eig {t : Matrix (Fin n) (Fin n) (ZMod 3)} {w : Fin n → ZMod 3}
     (h : t *ᵥ w = -w) : t *ᵥ (-w) = -(-w) := by
@@ -239,7 +211,7 @@ theorem rootP_rep {C m RP N V b Tm : ℕ} (hC : (Cm n C).IsSymm) (hn : n ≤ 8) 
     rw [hy0, zero_smul, add_zero, mulVec_zero, neg_zero]
   have hY := VOK_enc n y
   have hY0 : enc n y ≠ 0 := fun e => hy0 (by rw [← dec_enc n y, e, dec_zero'])
-  obtain ⟨hzv, hzl⟩ := rtNormV_lead hn hY hY0
+  obtain ⟨hzv, hzl⟩ := normV_lead hn hY hY0
   obtain ⟨p, hpN, hpz⟩ := ptsOK_complete hn hp hzv hzl
   have hz := (hs p hpN).1
   have hx' := (hs b hb).1

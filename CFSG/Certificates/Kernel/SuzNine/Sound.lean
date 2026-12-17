@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SuzNine.Orb
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.List.GetD
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -135,10 +136,6 @@ theorem belowK_eq (c k g v : ℕ) :
         rw [Bool.eq_false_iff]; intro h'; exact h (Nat.blt_eq.mp h')]
       simp [h]
 
-theorem getD_mem' {M : List ℕ} {r : ℕ} (hr : r < M.length) : M.getD r 0 ∈ M := by
-  rw [List.getD_eq_getElem _ _ hr]
-  exact List.getElem_mem hr
-
 theorem countP_lt_getD : ∀ {M : List ℕ}, M.Pairwise (· < ·) → ∀ r < M.length,
     M.countP (fun x => decide (x < M.getD r 0)) = r
   | [], _, r, hr => absurd hr (by simp)
@@ -151,7 +148,7 @@ theorem countP_lt_getD : ∀ {M : List ℕ}, M.Pairwise (· < ·) → ∀ r < M.
       simp
     | succ r =>
       have hr' : r < M.length := by simpa using hr
-      have ha : a < M.getD r 0 := hM.1 _ (getD_mem' hr')
+      have ha : a < M.getD r 0 := hM.1 _ (getD_mem hr')
       simp only [List.countP_cons, List.getD_cons_succ, countP_lt_getD hM.2 r hr', ha,
         decide_true, ite_true]
 
@@ -165,7 +162,7 @@ theorem setK_listKey {L M : List ℕ} {g : ℕ} {f : ℕ → ℕ} (hL : ∀ x �
   have hvi : ∀ i < L.length, v i = f (L.getD i 0) := fun i hi => by
     change fldK g (fldK (listKey L) i) = _
     rw [hfk]
-    exact hg _ (getD_mem' hi)
+    exact hg _ (getD_mem hi)
   have hlen : M.length = L.length := by rw [hMf.length_eq, List.length_map]
   have hmapv : L.map f = (List.range L.length).map v := by
     apply List.ext_getElem (by simp)
@@ -194,7 +191,7 @@ theorem setK_listKey {L M : List ℕ} {g : ℕ} {f : ℕ → ℕ} (hL : ∀ x �
   have hvinj : ∀ i < L.length, ∀ j < L.length, v i = v j → i = j := by
     intro i hi j hj e
     rw [hvi i hi, hvi j hj] at e
-    have := hf _ (getD_mem' hi) _ (getD_mem' hj) e
+    have := hf _ (getD_mem hi) _ (getD_mem hj) e
     rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at this
     exact (List.Nodup.getElem_inj_iff hLd).1 this
   have hpinj : ∀ i < L.length, ∀ j < L.length,
@@ -204,7 +201,7 @@ theorem setK_listKey {L M : List ℕ} {g : ℕ} {f : ℕ → ℕ} (hL : ∀ x �
     rw [← (hp i hi).2, ← (hp j hj).2, e]
   have hvb : ∀ i < L.length, v i < 2 ^ 11 := fun i hi => by
     rw [← (hp i hi).2]
-    exact hMb _ (getD_mem' (by rw [hlen]; exact (hp i hi).1))
+    exact hMb _ (getD_mem (by rw [hlen]; exact (hp i hi).1))
   obtain ⟨hF1, hF2⟩ := fldK_packP hvb hpinj
   rw [setK_eq]
   apply fldK_ext
@@ -214,7 +211,7 @@ theorem setK_listKey {L M : List ℕ} {g : ℕ} {f : ℕ → ℕ} (hL : ∀ x �
   · obtain ⟨i, hi, e⟩ : ∃ i < L.length, v i = M.getD t 0 := by
       have hm : M.getD t 0 ∈ (List.range L.length).map v := by
         rw [← hmapv, ← hMf.mem_iff]
-        exact getD_mem' (by omega)
+        exact getD_mem (by omega)
       obtain ⟨i, hi, e⟩ := List.mem_map.1 hm
       exact ⟨i, List.mem_range.1 hi, e⟩
     have hb : belowK L.length (listKey L) g (v i) = t := by rw [e]; exact hbelow t ht

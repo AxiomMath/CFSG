@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.T75H.Sylow
 public import CFSG.CGT.Timmesfeld75.Sec68Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,14 +14,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G}
-
-theorem inv_mul_mem_of_not_mem_of_relIndex {K L : Subgroup G} (hrel : L.relIndex K = 2) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (haL : a ∉ L) (hbL : b ∉ L) : a⁻¹ * b ∈ L := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K) hrel
-    (a := (⟨a, ha⟩ : K)⁻¹) (b := ⟨b, hb⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haL hbL)
-  exact Subgroup.mem_subgroupOf.1 key
 
 theorem eq_of_card_four {K L : Subgroup G} (hLK : L ≤ K) (hL : Nat.card L = 2)
     (hK : Nat.card K = 4) {a b : G} (hL' : ∀ t ∈ L, t = 1 ∨ t = a) (hb : b ∈ K) (hbL : b ∉ L) :
@@ -35,7 +30,7 @@ theorem eq_of_card_four {K L : Subgroup G} (hLK : L ≤ K) (hL : Nat.card L = 2)
   · rcases hL' t htL with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-  · have := inv_mul_mem_of_not_mem_of_relIndex hrel hb ht hbL htL
+  · have := inv_mul_mem_of_relIndex_eq_two hrel hb ht hbL htL
     rcases hL' _ this with h | h
     · right; right; left
       exact (inv_mul_eq_one.1 h).symm
@@ -79,15 +74,15 @@ theorem exists_d8Data [Finite G] (hc : Sec6Ctx T T₁ 2 1) :
     by_cases ht1 : t = 1
     · exact Or.inl ht1
     · exact Or.inr (eq_of_card_two (card_normIn_swap_two hc) ht hℓ ht1 hℓ1)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (hS3.cfg.normIn_lt hP.conj)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (hS3.cfg.normIn_lt hP.conj)
   have hcT₁ : ∃ x : G, T = conjSubgroup x T₁ := by
     obtain ⟨x, hx⟩ := hP.conj
     refine ⟨x⁻¹, ?_⟩
     rw [hx, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
-  obtain ⟨y, hy, hyL⟩ := IsConcreteLE.exists_of_lt (hS3.cfg.symm.normIn_lt hcT₁)
+  obtain ⟨y, hy, hyL⟩ := exists_mem_notMem_of_lt (hS3.cfg.symm.normIn_lt hcT₁)
   have hT₁4 : Nat.card T₁ = 4 := by
     obtain ⟨x, hx⟩ := hP.conj
-    rw [hx, card_conjSubgroup, hT4]
+    rw [hx, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hT4]
   exact ⟨ℓ, a, b, y, ⟨hS3, hℓ, hℓ1, ha, ha1, hb, hbL, hy, hyL, hL, hL₁,
     eq_of_card_four (normIn_le T T₁) (card_normIn_two hc) hT4 hL hb hbL,
     eq_of_card_four (normIn_le T₁ T) (card_normIn_swap_two hc) hT₁4 hL₁ hy hyL⟩⟩
@@ -106,13 +101,13 @@ theorem haT : a ∈ T := (mem_normIn.1 D.ha).1
 
 theorem haN : a ∈ Subgroup.normalizer (T₁ : Set G) := (mem_normIn.1 D.ha).2
 
-theorem ℓℓ : ℓ * ℓ = 1 := elemAbelian_mul_self D.sec3.cfg.wc₁.1 D.hℓT₁
+theorem ℓℓ : ℓ * ℓ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian D.sec3.cfg.wc₁.1 D.hℓT₁
 
-theorem aa : a * a = 1 := elemAbelian_mul_self D.sec3.cfg.wc.1 D.haT
+theorem aa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian D.sec3.cfg.wc.1 D.haT
 
-theorem bb : b * b = 1 := elemAbelian_mul_self D.sec3.cfg.wc.1 D.hb
+theorem bb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian D.sec3.cfg.wc.1 D.hb
 
-theorem yy : y * y = 1 := elemAbelian_mul_self D.sec3.cfg.wc₁.1 D.hy
+theorem yy : y * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian D.sec3.cfg.wc₁.1 D.hy
 
 theorem inv_ℓ : ℓ⁻¹ = ℓ := inv_eq_of_mul_eq_one_right D.ℓℓ
 
@@ -147,7 +142,7 @@ theorem invol_class {z : G} (hz : z ∈ sStar T T₁) (hzz : z * z = 1) (hzT : z
   obtain ⟨u, hu, t, ht, rfl⟩ := exists_mul_of_mem_sup_normIn hL₁N hz
   rcases D.hL₁ u hu with hu1 | hu1 <;> rw [hu1] at hzz hzT ⊢
   · exact absurd (by simpa using ht) hzT
-  · have htt : t * t = 1 := elemAbelian_mul_self D.sec3.cfg.wc.1 ht
+  · have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian D.sec3.cfg.wc.1 ht
     have h1 : ℓ * t = (ℓ * t)⁻¹ := eq_inv_of_mul_eq_one_left hzz
     have h2 : (ℓ * t)⁻¹ = t * ℓ := by
       rw [mul_inv_rev, inv_eq_of_mul_eq_one_right htt, D.inv_ℓ]

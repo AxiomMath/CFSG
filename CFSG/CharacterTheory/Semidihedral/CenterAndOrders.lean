@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Subgroups
 public import CFSG.CharacterTheory.Semidihedral.CoordinateLaws
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,7 +125,7 @@ theorem element_mem_center_iff (n : ℕ) (hn : 4 ≤ n)
       simpa only [pow_one, Nat.cast_one] using r_pow_eq_element n (by omega) 1
     rw [hrcoord] at hr
     rw [s_eq_element n (by omega)] at hs
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · refine ⟨rfl, (twist_fixed_iff n hn i).mp ?_⟩
       rw [element_reflection_mul, element_rotation_mul, add_zero,
         element_eq_iff] at hs
@@ -140,7 +141,7 @@ theorem element_mem_center_iff (n : ℕ) (hn : 4 ≤ n)
     obtain ⟨⟨j, f⟩, rfl⟩ := (coordinateEquiv n (by omega)).symm.surjective g
     change element n (by omega) j f * element n (by omega) i 0 =
       element n (by omega) i 0 * element n (by omega) j f
-    rcases exponent_cases f with rfl | rfl
+    rcases zmod2_cases f with rfl | rfl
     · rw [element_rotation_mul, element_rotation_mul, add_comm]
     · rw [element_reflection_mul, element_rotation_mul, add_zero, hfix, add_comm]
 
@@ -197,3 +198,25 @@ theorem rotation_involution_iff (n : ℕ) (hn : 3 ≤ n)
     exact ⟨Or.inr h, h.symm ▸ half_residue_ne_zero n hn⟩
 
 end CFSG.Semidihedral
+
+end
+
+namespace CFSG.QuasithinUnique
+
+public theorem i43_odd_normal_eq_bot {A : Type} [Group A] [Finite A] [IsSimpleGroup A]
+    (k : ℕ) (hk : 4 ≤ k) (S : Sylow 2 A) (f : CFSG.Open.SemidihedralGroup k ≃* S) :
+    ∀ K : Subgroup A, K.Normal → Odd (Nat.card K) → K = ⊥ := by
+  intro K hK hKodd
+  rcases hK.eq_bot_or_eq_top with h | h
+  · exact h
+  · exfalso
+    have hz : orderOf (f (CFSG.Semidihedral.z k)) = 2 := by
+      rw [MulEquiv.orderOf_eq]
+      exact CFSG.Semidihedral.orderOf_z k (by omega)
+    have h2 : 2 ∣ Nat.card A := by
+      rw [← hz, ← Subgroup.orderOf_coe]
+      exact orderOf_dvd_natCard _
+    rw [h, Subgroup.card_top] at hKodd
+    exact (Nat.not_even_iff_odd.mpr hKodd) (even_iff_two_dvd.mpr h2)
+
+end CFSG.QuasithinUnique

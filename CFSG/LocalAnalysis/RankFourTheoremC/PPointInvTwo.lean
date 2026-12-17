@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
 
 public section
 
@@ -119,28 +121,6 @@ theorem coprime_card_sup_of_le_normalizer {p : ℕ} {N T : Subgroup G}
   have h := normal_coprime_sup_coprime p T' N' hN'norm hT'cop hN'cop
   rwa [hT'N'top, Subgroup.card_top] at h
 
-theorem isSylowOf_two_of_invariantTwoMaximalWithin {p : ℕ} (hp : p.Prime) {U X Z : Subgroup G}
-    (hU : IsPGroup p U) (hUX : U ≤ normalizer (X : Set G)) (hX : p.Coprime (Nat.card X))
-    (hZ : invariantTwoMaximalWithin U X Z) : CFSG.ABGLocalTools.IsSylowOf 2 Z X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZX : Z ≤ X := hZ.1
-  set Z' : Subgroup X := Z.subgroupOf X with hZ'def
-  have hZ'2 : IsPGroup 2 Z' := hZ.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hZX).symm
-  obtain ⟨S, hS⟩ := coprime_maximal_invariant_prime_subgroup_is_sylow
-    (ambientSubgroupActionHom U X hUX) p hp hU hX 2 Nat.prime_two Z' hZ'2
-    ((ambient_subgroup_action_invariant_iff U X Z hUX hZX).mpr hZ.2.2.1) (by
-      intro larger hl hinvl hle
-      have hL := (ambient_subgroup_action_image_invariant_iff U X hUX larger).mp hinvl
-      have hLX : larger.map X.subtype ≤ X := Subgroup.map_subtype_le _
-      have hZL : Z ≤ larger.map X.subtype := by
-        have := Subgroup.map_mono (f := X.subtype) hle
-        rwa [hZ'def, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hZX] at this
-      have heq := hZ.2.2.2 _ hLX (hl.map X.subtype) hL hZL
-      apply Subgroup.map_injective X.subtype_injective
-      rw [heq, hZ'def, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hZX])
-  refine ⟨S, ?_⟩
-  rw [hS, hZ'def, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hZX]
-
 theorem isSylowOf_inf_of_invariantTwoMaximalWithin {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {U M N T : Subgroup G} (hU : IsPGroup p U) (hUM : U ≤ M) (hNM : N ≤ M)
     (hMN : M ≤ normalizer (N : Set G)) (hNp : p.Coprime (Nat.card N))
@@ -164,7 +144,7 @@ theorem isSylowOf_inf_of_invariantTwoMaximalWithin {p : ℕ} (hp : p.Prime) (hp2
     coprime_card_sup_of_le_normalizer (hT.1.trans hMN) hNp hT2
   have hTX : invariantTwoMaximalWithin U X T :=
     ⟨le_sup_right, hT.2.1, hT.2.2.1, fun larger hlX => hT.2.2.2 larger (hlX.trans hXM)⟩
-  exact (isSylowOf_two_of_invariantTwoMaximalWithin hp hU hUX hcopX hTX).inf_of_le_normalizer
+  exact (RankThreeTheoremC.isSylowOf_of_maximalInvariantTwoIn hp hU hUX hcopX hTX).inf_of_le_normalizer
     hNX hXN
 
 theorem exists_centralizer_conj_of_isSylowOf_two {p : ℕ} (hp : p.Prime) {U O Y Y' : Subgroup G}
@@ -227,10 +207,10 @@ theorem exists_invariant_isSylowOf_two_normalized {p : ℕ} (hp : p.Prime) (hp2 
     exact Nat.Coprime.pow_right _ ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
   have hcopX : p.Coprime (Nat.card X) := coprime_card_sup_of_le_normalizer hAO hOp hAcop
   obtain ⟨Z, hAZ, hZ⟩ := exists_invariantTwoMaximalWithin_containing U X A hAX hA2 hUA
-  have hZs := isSylowOf_two_of_invariantTwoMaximalWithin hp hU hUX hcopX hZ
+  have hZs := RankThreeTheoremC.isSylowOf_of_maximalInvariantTwoIn hp hU hUX hcopX hZ
   have hYs := hZs.inf_of_le_normalizer hOX hXO
-  refine ⟨Z ⊓ O, hYs, common_normalizer_le_normalizer_inf U Z O hZ.2.2.1 hUO, ?_⟩
-  exact common_normalizer_le_normalizer_inf A Z O
+  refine ⟨Z ⊓ O, hYs, SignalizerFunctor.Helpers.normalizer_inf_of_le U Z O hZ.2.2.1 hUO, ?_⟩
+  exact SignalizerFunctor.Helpers.normalizer_inf_of_le A Z O
     ((hAZ.trans (Subgroup.le_normalizer))) (hAO)
 
 end CFSG.LocalAnalysis.RankFourTheoremC

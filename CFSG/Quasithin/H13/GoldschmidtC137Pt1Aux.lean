@@ -23,7 +23,7 @@ theorem offender_F_ge {K : Subgroup (Gp 6)} (h : IsOffG 6 Mod.ut0 K) :
       Nat.card (fixV (K.map (Mod.act 6 Mod.ut0))) := by
   refine ⟨fun hK => h.2.1 (by rw [hK, Subgroup.map_bot]), ?_⟩
   have h1 := h.2.2.2 ⊥ bot_le
-  rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, card_V6] at h1
+  rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, card_V6] at h1
   omega
 
 theorem P_le_N_J (P : Subgroup G) : P ≤ normalizer (thompsonJ (pCoreOf 2 P) : Set G) :=

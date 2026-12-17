@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.A5W1617b
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.H13.A5W1617a
 public import CFSG.Quasithin.H13.A5Y1367b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -66,10 +69,10 @@ theorem not_le_centralizer_z_of_inYz {K : Subgroup G} (hK : S.InYz K)
     ¬ K ≤ Subgroup.centralizer ({S.z} : Set G) := by
   intro hKz
   obtain ⟨-, x, hx, hxz⟩ := S.inXz_autOn hK hT
-  obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 hx
+  obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
   apply hxz
   apply Subtype.ext
-  rw [InternalSec.coe_conjAct_apply]
+  rw [Ch4.G2Ru.conjAct_apply_coe]
   have hkz : k * S.z = S.z * k := Subgroup.mem_centralizer_singleton_iff.mp (hKz hk)
   show k * S.z * k⁻¹ = S.z
   rw [hkz]
@@ -130,7 +133,7 @@ theorem not_le_centralizer_conj (h1222 : Stmt12_2_2)
       exact ((Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp hx).symm k).eq)
     have h2 : IsPGroup 2 (Subgroup.zpowers a) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, pow_one]; exact orderOf_eq_prime ha2 ha1)
-    exact le_pCoreOf_of_normalizes hle hN h2 (Subgroup.mem_zpowers _)
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' hle hN h2 (Subgroup.mem_zpowers _)
   have hOne : O ≠ ⊥ := fun h => ha1 (by rw [h, Subgroup.mem_bot] at haO; exact haO)
   have hGachar : CharTwo Ga := by
     obtain ⟨S', hS'⟩ := exists_sylow_of_quasithinIsSylowTwo hT'syl
@@ -165,7 +168,7 @@ theorem not_le_centralizer_conj (h1222 : Stmt12_2_2)
       rw [← this]
       exact Nat.mul_le_mul_right _ hRidx
     omega
-  have hOT'' : O ≤ T'' := pCoreOf_two_le_of_isSylowTwoOf hT''
+  have hOT'' : O ≤ T'' := F53Push.pCoreOf_le_of_sylow hT''
   have hidx : (O ⊓ Subgroup.normalizer (K : Set G)).relIndex O ≤ 4 := by
     have hRN : O ⊓ R ≤ O ⊓ Subgroup.normalizer (K : Set G) :=
       inf_le_inf_left _ (inf_le_left.trans hTK)
@@ -204,7 +207,7 @@ theorem not_le_centralizer_conj (h1222 : Stmt12_2_2)
   have hKON : K ⊔ O ≤ Subgroup.normalizer (Y : Set G) := by
     refine sup_le ?_ (le_normalizer_conjClosure K O)
     intro k hk
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · have key : ∀ y ∈ Y, k * y * k⁻¹ ∈ Y := by
         intro y hy
         refine Subgroup.closure_induction (p := fun y _ => k * y * k⁻¹ ∈ Y) ?_ ?_ ?_ ?_ hy
@@ -264,12 +267,12 @@ theorem not_le_centralizer_conj (h1222 : Stmt12_2_2)
     rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
     exact this.symm
   have hXK : IsXClass K :=
-    ⟨ne_bot_of_mem_cComp hK, (C2Nine.oTwoUpper_eq_of_perfect hKp).symm,
+    ⟨ne_bot_of_mem_cComp hK, (oTwoUpper_eq_of_perfect' hKp).symm,
       A4.charTwo_of_subnormal (subnormal_of_mem_cComp hK) hKTvchar⟩
   have hVK := (a4_9 hXK (subnormal_of_mem_cComp hK)).mp hzK
   have hΩK' := (a4_9 hXK hsubKO).mpr hVK
   have hOKO : O ≤ pCoreOf 2 (K ⊔ O) :=
-    le_pCoreOf_of_normalizes le_sup_right (sup_le hKO Subgroup.le_normalizer) hO2
+    GroupTheory.le_pCoreOf_of_le_normalizer' le_sup_right (sup_le hKO Subgroup.le_normalizer) hO2
   have hKOGa : K ⊔ O ≤ Ga := sup_le hKa hOGa
   have hΩ : omegaOneCenterOf (pCoreOf 2 (K ⊔ O)) ≤ omegaOneCenterOf O := by
     refine Subgroup.closure_mono ?_
@@ -294,8 +297,8 @@ theorem not_le_centralizer_conj (h1222 : Stmt12_2_2)
   have hK₁p : ⁅K₁, K₁⁆ = K₁ := perfect_of_mem_cComp hK₁
   have hK₁char : CharTwo K₁ := A4.charTwo_of_subnormal (subnormal_of_mem_cComp hK₁) hGachar
   have hXK₁ : IsXClass K₁ :=
-    ⟨ne_bot_of_mem_cComp hK₁, (C2Nine.oTwoUpper_eq_of_perfect hK₁p).symm, hK₁char⟩
-  have hOT' : O ≤ T' := pCoreOf_two_le_of_isSylowTwoOf hsylGa
+    ⟨ne_bot_of_mem_cComp hK₁, (oTwoUpper_eq_of_perfect' hK₁p).symm, hK₁char⟩
+  have hOT' : O ≤ T' := F53Push.pCoreOf_le_of_sylow hsylGa
   have hK₁T'Ga : K₁ ⊔ T' ≤ Ga := sup_le hK₁Ga hT'Ga
   have hK₁f : quasithinIsFaithfulLocal T' K₁ := by
     refine ⟨⟨hT'syl.1, cComp_mem_of_le hK₁ le_sup_left hK₁T'Ga,
@@ -304,7 +307,7 @@ theorem not_le_centralizer_conj (h1222 : Stmt12_2_2)
       (quasithinGenFitting_eq_pCoreOf_iff K₁ 2).mpr hK₁char, ?_⟩
     · intro h0
       apply hOne
-      have := le_pCoreOf_of_normalizes (hOT'.trans le_sup_right) (hK₁T'Ga.trans hGaO) hO2
+      have := GroupTheory.le_pCoreOf_of_le_normalizer' (hOT'.trans le_sup_right) (hK₁T'Ga.trans hGaO) hO2
       rw [h0] at this
       exact le_bot_iff.mp this
     · rw [← VY_eq_quasithinV2]
@@ -312,7 +315,7 @@ theorem not_le_centralizer_conj (h1222 : Stmt12_2_2)
   set K₁' := K₁.map φ.symm.toMonoidHom with hK₁'
   have hK₁'f : quasithinIsFaithfulLocal T K₁' := by
     have := quasithinIsFaithfulLocal_map φ.symm hK₁f
-    rwa [hT', map_equiv_symm_map_equiv] at this
+    rwa [hT', SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
   have hQ₁ : QTH13 G T K₁' :=
     { S.h13 with faithful := hK₁'f, a5 := fun _ K hK => S.h13.a5 S.a5 K hK }
   obtain ⟨V₁, ⟨S₁⟩⟩ := exists_setting h132two h132fsu h132A5 hQ₁ (S.h13.a5 S.a5 K₁' hK₁'f)

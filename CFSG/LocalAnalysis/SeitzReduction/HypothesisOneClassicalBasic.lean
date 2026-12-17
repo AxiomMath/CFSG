@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneInnerBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,24 +24,13 @@ theorem apply_eq_self_of_mem_closure {C : Type*} [Group C] {β : MulAut C} {S : 
   | mul c d _ _ hc hd => rw [map_mul, hc, hd]
   | inv c _ hc => rw [map_inv, hc]
 
-theorem conj_mul_eq_mul_conj_of_apply_eq {C : Type*} [Group C] {x : MulAut C} {c : C}
-    (hc : x c = c) : MulAut.conj c * x = x * MulAut.conj c := by
-  have h := mul_conj_mul_inv_eq_conj x c
-  rw [hc, mul_inv_eq_iff_eq_mul] at h
-  exact h.symm
-
-theorem apply_eq_of_mul_conj_eq {C : Type*} [Group C]
-    (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {β : MulAut C} {c : C}
-    (hc : β * MulAut.conj c = MulAut.conj c * β) : β c = c :=
-  hinj (by rw [← mul_conj_mul_inv_eq_conj, hc, mul_inv_cancel_right])
-
 theorem InvolutionCriterion.noNormalZ4OrZ2xZ4 {C : Type*} [Group C]
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {x : MulAut C}
     (h : InvolutionCriterion x) {H : Subgroup (MulAut C)} (hH : inner C ≤ H) :
     NoNormalZ4OrZ2xZ4 ↥(H ⊓ centralizer ({x} : Set (MulAut C))) := by
   have hmem : ∀ c : C, x c = c →
       MulAut.conj c ∈ H ⊓ centralizer ({x} : Set (MulAut C)) := fun c hc =>
-    mem_inf.2 ⟨hH ⟨c, rfl⟩, mem_centralizer_singleton_iff.2 (conj_mul_eq_mul_conj_of_apply_eq hc)⟩
+    mem_inf.2 ⟨hH ⟨c, rfl⟩, mem_centralizer_singleton_iff.2 (mulAut_conj_commute_of_fixed hc)⟩
   refine noNormalZ4OrZ2xZ4_of_forall_commute
     (S := {y | ∃ c : C, x c = c ∧ Odd (orderOf c) ∧ (y : MulAut C) = MulAut.conj c}) ?_ ?_
   · rintro y ⟨c, -, hc, hy⟩
@@ -47,7 +39,7 @@ theorem InvolutionCriterion.noNormalZ4OrZ2xZ4 {C : Type*} [Group C]
   · intro β hβ hβ4
     have hβx : (β : MulAut C) * x = x * β := mem_centralizer_singleton_iff.1 (mem_inf.1 β.2).2
     have hfix : ∀ c : C, x c = c → Odd (orderOf c) → (β : MulAut C) c = c := fun c hxc hc =>
-      apply_eq_of_mul_conj_eq hinj
+      apply_eq_of_commute hinj
         (congrArg Subtype.val (hβ ⟨MulAut.conj c, hmem c hxc⟩ ⟨c, hxc, hc, rfl⟩))
     have hdvd : orderOf (β : MulAut C) ∣ 2 := orderOf_dvd_of_pow_eq_one (h β hβx hfix)
     rw [Subgroup.orderOf_coe, hβ4] at hdvd
@@ -57,7 +49,7 @@ theorem InvolutionCriterion.innerCentralizerCriterion {C : Type*} [Group C]
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {t : C}
     (h : InvolutionCriterion (MulAut.conj t)) : InnerCentralizerCriterion t := by
   refine innerCentralizerCriterion_of_fix hinj fun β hβt hβc => h β ?_ fun c hc hco => ?_
-  · have h1 := mul_conj_mul_inv_eq_conj β t
+  · have h1 := Fischer.mul_conj_mul_inv β t
     rw [hβt, mul_inv_eq_iff_eq_mul] at h1
     exact h1
   · refine hβc c ?_ hco
@@ -107,7 +99,7 @@ theorem involutionCriterion_of_le_zpowers {C : Type*} [Group C] {x : MulAut C} (
     (h : ∀ β : MulAut C, β * x = x * β → (∀ n ∈ N, β n = n) → β ∈ zpowers x) :
     InvolutionCriterion x :=
   involutionCriterion_of_fixes hN fun β hβx hβN => by
-    rcases eq_one_or_eq_of_mem_zpowers hx (h β hβx hβN) with rfl | rfl
+    rcases mem_zpowers_of_sq hx (h β hβx hβN) with rfl | rfl
     · exact one_pow 2
     · exact hx
 

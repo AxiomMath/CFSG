@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTFac
 public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSU
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -55,17 +56,6 @@ theorem isSimpleGroup_statedProj_statedSU_four {E : Type} [Field E] [Finite E] (
   exact CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU E 2 1 (hE.trans (by norm_num)) 4
     (by norm_num) (by norm_num)
 
-theorem gu4_center_eq_bot_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hq : CFSG.Open.IsQuasisimple X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have := hq.2
-    have hsub : Subsingleton (X ⧸ Subgroup.center X) := by
-      rw [h]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact not_subsingleton (X ⧸ Subgroup.center X) hsub
-
 theorem resGU_comp_four {E : Type} [Field E] [Finite E] (hE : Nat.card E = 4)
     {τ : E ≃+* E} (hτQ : ∀ x, τ x = x ^ 2) (hτ : ∀ x, τ (τ x) = x)
     {n : ℕ} (hn : n = 4) {G : Type} [Group G]
@@ -115,7 +105,7 @@ theorem resGU_comp_four {E : Type} [Field E] [Finite E] (hE : Nat.card E = 4)
   have hall := triv_comap φ hφinj (heldSU 4 E τ hτ) hφle
     (fun X hX => SUComponentsTrivial_holds 4 2 E τ hτ (hE.trans (by norm_num)) hτQ X hX)
   have hKtop : K.subgroupOf (Subgroup.comap φ (heldSU 4 E τ hτ)) = ⊤ :=
-    hall _ (isComponentOf_top_subgroupOf hcomp)
+    hall _ (RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hcomp)
   have hTK : Subgroup.comap φ (heldSU 4 E τ hτ) ≤ K := by
     intro t ht
     have h1 : (⟨t, ht⟩ : ↥(Subgroup.comap φ (heldSU 4 E τ hτ))) ∈
@@ -124,7 +114,7 @@ theorem resGU_comp_four {E : Type} [Field E] [Finite E] (hE : Nat.card E = 4)
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp h1
   have hKeq : K = Subgroup.comap φ (heldSU 4 E τ hτ) := le_antisymm hKT hTK
-  obtain ⟨eT⟩ := comap_equiv_of_injective_le_range φ hφinj (heldSU 4 E τ hτ) hφle
+  obtain ⟨eT⟩ := nonempty_comap_mulEquiv φ hφinj (heldSU 4 E τ hτ) hφle
   have hSUeq : heldSU 4 E τ hτ = StatedSU 4 2 E := hct_heldSU_eq_statedSU (a := 4) hτQ
   obtain ⟨eKS⟩ : Nonempty (↥K ≃* ↥(StatedSU 4 2 E)) :=
     ⟨(MulEquiv.subgroupCongr hKeq).trans (eT.trans (MulEquiv.subgroupCongr hSUeq))⟩

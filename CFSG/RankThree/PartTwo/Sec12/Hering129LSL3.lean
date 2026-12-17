@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS12ClassSL
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,21 +17,6 @@ open Matrix
 section SL3
 
 variable {π : Bool} {p f : ℕ} {K : Type} [Field K]
-
-theorem cube_root_cases {τ ζ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (hζ : ζ ^ 3 = 1) :
-    ζ = 1 ∨ ζ = τ ∨ ζ = τ ^ 2 := by
-  have hs : 1 + τ + τ ^ 2 = 0 := by
-    have h : (τ - 1) * (1 + τ + τ ^ 2) = 0 := by linear_combination hτ
-    rcases mul_eq_zero.mp h with h | h
-    · exact absurd (sub_eq_zero.mp h) hτ1
-    · exact h
-  have h : (ζ - 1) * ((ζ - τ) * (ζ - τ ^ 2)) = 0 := by
-    linear_combination hζ + (ζ - ζ ^ 2) * hs + (ζ - 1) * hτ
-  rcases mul_eq_zero.mp h with h | h
-  · exact Or.inl (sub_eq_zero.mp h)
-  rcases mul_eq_zero.mp h with h | h
-  · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
 
 
 theorem exists_conj_to_diagTau (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K}
@@ -108,7 +96,7 @@ theorem exists_conj_to_diagTau (hK : PiField π p f K) (hq : ModThree π (p ^ f)
         = (cycThree ^ i)⁻¹ * (g⁻¹ * (d : GL (Fin 3) K) * g) * cycThree ^ i := by group
       _ = diagTau hτ := by rw [hi]; group
   have hεζ : ζ = 1 ∨ ζ = ε ∨ ζ = ε ^ 2 := by
-    rcases cube_root_cases hτ hτ1 (ζ := (ζ : K)) (by
+    rcases eq_of_cube_eq_one hτ hτ1 (ν := (ζ : K)) (by
       rw [← Units.val_pow_eq_pow_val, hζ3, Units.val_one]) with h | h | h
     · exact Or.inl (Units.ext (by simpa using h))
     · exact Or.inr (Or.inl (Units.ext (by rw [hε, Units.val_mk0]; exact h)))
@@ -157,8 +145,8 @@ theorem exists_conj_of_isSLThreePiAt {Q : Type} [Group Q] {r : TauCeti.PrimePowe
     intro π K _ hK hq e
     obtain ⟨g, hg⟩ := exists_conj_of_pow_three_slPi hK hq (a := e a) (b := e b)
       (by rw [← map_pow, ha, map_one]) (by rw [← map_pow, hb, map_one])
-      (fun h => ha' (by simpa using mem_center_of_mulEquiv e.symm h))
-      (fun h => hb' (by simpa using mem_center_of_mulEquiv e.symm h))
+      (fun h => ha' (by simpa using mem_center_map e.symm h))
+      (fun h => hb' (by simpa using mem_center_map e.symm h))
     refine ⟨e.symm g, e.injective ?_⟩
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hg]
   have hc : r.card = r.p ^ r.exponent := TauCeti.PrimePower.card_def r

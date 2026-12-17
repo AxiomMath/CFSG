@@ -95,7 +95,7 @@ theorem RedConfig.le_normalizer_component (h : RedConfig p P z D) (hz : z ∈ CF
   refine le_normalizer_of_card_components_le hp (m := 2) hp3 ?_ P.isPGroup hK
   intro S hS
   have hzp : z ^ p = 1 := h.ord ▸ pow_orderOf_eq_one z
-  have hA : IsElemAbelian p (zpowers z) := isElemAbelian_zpowers hzp
+  have hA : IsElemAbelian p (zpowers z) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp
   have hAcard : Nat.card (zpowers z) = p ^ 1 := by rw [Nat.card_zpowers, h.ord, pow_one]
   have hAC : ∀ K ∈ S, zpowers z ≤ centralizer (K : Set X) := fun K hK =>
     zpowers_le.2 (mem_centralizer_component_of_mem_pCore hp h.core hz (hS K hK))

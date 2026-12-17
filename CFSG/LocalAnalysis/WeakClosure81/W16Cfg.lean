@@ -13,46 +13,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isSylowIn_restrict {p : ℕ} {P A B : Subgroup G} (hP : IsSylowIn p P B)
-    (hPA : P ≤ A) (hAB : A ≤ B) : IsSylowIn p P A := by
-  refine ⟨hPA, hP.isPGroup, fun hdvd => hP.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P A B hPA hAB]
-  exact hdvd.mul_right _
-
-omit [Finite G] in
-private theorem conj_inf_centralizer {V : Subgroup G} {m xr : G}
-    (hm : m ∈ Subgroup.normalizer (V : Set G)) :
-    V ⊓ centralizer ({m⁻¹ * xr * m} : Set G) =
-      conjSubgroup (V ⊓ centralizer ({xr} : Set G)) m := by
-  ext s
-  rw [Subgroup.mem_inf, mem_conjSubgroup_iff, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨hsV, hsC⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hm s).1 hsV, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    rw [ht]
-    have hcomm : (m⁻¹ * xr * m) * s = s * (m⁻¹ * xr * m) :=
-      hsC (m⁻¹ * xr * m) (Set.mem_singleton _)
-    calc xr * (m * s * m⁻¹) = m * ((m⁻¹ * xr * m) * s) * m⁻¹ := by group
-      _ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by rw [hcomm]
-      _ = (m * s * m⁻¹) * xr := by group
-  · rintro ⟨hsV, hsC⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hm s).2 hsV, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    rw [ht]
-    have hcomm : xr * (m * s * m⁻¹) = (m * s * m⁻¹) * xr :=
-      hsC xr (Set.mem_singleton _)
-    have key : m * ((m⁻¹ * xr * m) * s) * m⁻¹ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by
-      calc m * ((m⁻¹ * xr * m) * s) * m⁻¹ = xr * (m * s * m⁻¹) := by group
-        _ = (m * s * m⁻¹) * xr := hcomm
-        _ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel key)
-
 theorem exists_minimal_fam16Q {M V₀ U R : Subgroup G} (hne : ∃ H, Fam16Q M V₀ U R H) :
     ∃ H, Fam16Q M V₀ U R H ∧
       ∀ H' : Subgroup G, H' ≤ H → Fam16Q M V₀ U R H' → H' = H := by
@@ -77,7 +37,7 @@ theorem le_normalizer_cTilde_of_hyp15 {M V₀ V : Subgroup G} (h : Hyp15 M V₀ 
     intro m hm
     rw [h.h6.normalizer_eq]
     exact hm
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
     (cTilde_subgroupOf_normal h.h6.elemAbelian hMleV h.h6.le_normalizer₀)
 
 namespace Fam16Q
@@ -102,7 +62,7 @@ theorem le_centralizer (h : Cex16 M V₀ V U S) (hQ : Fam16Q M V₀ U R H) :
     conjClosure (U ⊔ V₀) H ≤ centralizer (U : Set G) := fun i hi => by
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  exact B2F.isElemAbelian_comm (hQ.isElemAbelian h)
+  exact RankThreeTheoremC.parity_comm (hQ.isElemAbelian h)
     (le_sup_left.trans (le_conjClosure (U ⊔ V₀) H) hu) hi
 
 end Fam16Q
@@ -116,7 +76,7 @@ theorem conjClosure_le_S (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V U S)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set I : Subgroup G := conjClosure (U ⊔ V₀) H with hI
   have hIe : IsElemAbelian 2 I := hQ.isElemAbelian h
-  have hIp : IsPGroup 2 I := B2F.isPGroup_of_isElemAbelian hIe
+  have hIp : IsPGroup 2 I := G92.isPGroup_two_of_elem hIe
   have hIC : I ≤ centralizer (U : Set G) := hQ.le_centralizer h
   have hSK : S ≤ centralizer (U : Set G) ⊓ normalizer (I : Set G) :=
     le_inf h.S_le_centralizer fun s hs => le_normalizer_conjClosure _ _ (hQ.1 (hSR hs))
@@ -168,7 +128,7 @@ theorem exists_B (h152 : Thm152 G) (h : Cex16 M V₀ V U S) {R : Subgroup G} {g 
   have hV₂2 : IsPGroup 2 V₂ := E3.isPGroup_conjSubgroup (hH.isPGroup.to_le hH.h6.le) g
   have hB₁2 : IsPGroup 2 B₁ := E3.isPGroup_conjSubgroup hV₂2 m₀
   obtain ⟨d, hdC, hdB₁R⟩ := E3.exists_le_conj_of_isSylowIn hR hB₁C hB₁2
-  have hdM : d ∈ M := cTilde_le_M M V₀ V hdC
+  have hdM : d ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hdC
   set m : G := m₀ * d⁻¹ with hmdef
   have hmM : m ∈ M := M.mul_mem hm₀M (M.inv_mem hdM)
   have hVnorm : m ∈ normalizer (V : Set G) := by
@@ -198,7 +158,7 @@ theorem exists_B (h152 : Thm152 G) (h : Cex16 M V₀ V U S) {R : Subgroup G} {g 
     apply hH.ne_bot
     rw [Subgroup.eq_bot_iff_card]
     have hc : Nat.card B = Nat.card V₀ := by
-      rw [hB_eq, hV₂def, E3.card_conjSubgroup, E3.card_conjSubgroup]
+      rw [hB_eq, hV₂def, S153E.card_conjSubgroup153, S153E.card_conjSubgroup153]
     rw [← hc, hb]
     exact Subgroup.card_bot
   obtain ⟨b₀, hb₀⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hBne
@@ -229,7 +189,7 @@ theorem exists_B (h152 : Thm152 G) (h : Cex16 M V₀ V U S) {R : Subgroup G} {g 
     have hmu : m * u₁ * m⁻¹ ∈ U ⊔ V₀ := mem_conjSubgroup_iff.1 (hUX hu₁U)
     have hd'C : d⁻¹ ∈ F11.CTilde M V₀ V := (F11.CTilde M V₀ V).inv_mem hdC
     have hw : d⁻¹ * u₁ * d * u₁⁻¹ ∈ V₀ := by
-      have h' := (FourteenTwo.mem_cTilde_iff_comm.1 hd'C).2.2 u₁ (h.le hu₁U)
+      have h' := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hd'C).2.2 u₁ (h.le hu₁U)
       simpa using h'
     have hw' : m₀ * (d⁻¹ * u₁ * d * u₁⁻¹) * m₀⁻¹ ∈ V₀ :=
       (Subgroup.mem_normalizer_iff.1 (hH.h6.le_normalizer₀ hm₀M) _).1 hw

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeGraphNormalU
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignTwist
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryTransportOdd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -105,7 +108,7 @@ theorem spThreeUOddNormalized_false_or_true
       ← MonoidHom.range_eq_map, hrange]
   have hker' : (Φ.comp E.toMonoidHom).ker ≤
       center (SU (unitaryInvolution K' 2 f) (2 * 2 + 1)) := fun x hx =>
-    mem_center_of_mulEquiv_mem_center E (hker hx)
+    mem_center_of_equiv E (hker hx)
   have hN1' : ∀ x : StatedSp 2 K, (Φ.comp E.toMonoidHom)
       (ctuEmbed 1 le_rfl (unitaryInvolution K' 2 f) ι hι (κ x)) =
         ((e.symm ((complSpEquiv k x : complSp K k) : StatedSp 3 K) : L) : G) := by
@@ -181,7 +184,7 @@ theorem not_sq_add_one_dvd_natCard_edgeCoreSp_of_uodd_std {f : ℕ} (hKc : Nat.c
     (hn : SpThreeUOddNormalized e t f k false) :
     ¬ (Nat.card K ^ 2 + 1) ∣ Nat.card (edgeCoreSp e k (k.succAbove 0)) := by
   obtain ⟨F, _, _, _, hF, ι, hι, Φ, hrange, hker, hN1, -⟩ := hn
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have hK4 : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have hle := modelToG_rootTorusSp_le_neighbourCore_three hK4 e (k := k) (a := 0) rfl
   rw [natCard_edgeCoreSp_eq e k _ hle]

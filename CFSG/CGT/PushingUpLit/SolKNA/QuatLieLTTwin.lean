@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieLT0
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem eq_of_involutions_of_equiv_sl2 {G : Type} [Group G] {R : Subgroup G}
       rw [← map_pow]
       have : (⟨s, hs⟩ : R) ^ 2 = 1 := Subtype.ext (by simpa [pow_two] using hs2)
       rw [this, map_one]
-    have hcen := sl2_center_of_sq_eq_one h2F hy2
+    have hcen := mem_center_of_sq_eq_one h2F hy2
     obtain ⟨a, ha, hay⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hcen
     rw [Fintype.card_fin, pow_two] at ha
     rcases mul_self_eq_one_iff.mp ha with rfl | rfl

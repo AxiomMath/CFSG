@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.OrderingMax
 import CFSG.GroupTheory.SubgroupCardMul
 import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4Cls
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,11 +47,6 @@ open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 @[expose] def KASp4IThree : Prop :=
   ∀ (F : Type) [Field F] [Finite F], Nat.card F = 3 → ∀ (a : F) (ha : a ≠ 0), KAAll (alphaI ha)
 
-theorem ka_congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) :
-    MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem kaAll_of_typeI {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2)
     (hI : ∀ (a : F) (ha : a ≠ 0), KAAll (alphaI ha)) (A : gsp 2 F) (d : Fˣ)
     (hAA : ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
@@ -80,7 +76,7 @@ theorem kaAll_of_typeI {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2)
     StatedProj (StatedSp 2 F)) (hI (d : F) hd0)
   have key : MulAut.congr (MulAut.conj (proj 2 F g) : StatedProj (StatedSp 2 F) ≃*
       StatedProj (StatedSp 2 F)) (alphaI hd0) = conjAut 2 F A := by
-    rw [ka_congr_eq_mul, hconj]
+    rw [congr_self_eq, hconj]
   rwa [key] at h'
 
 theorem kaAll_psp4 (h1 : KASp4U1) (hI : KASp4I) (hII : KASp4II) (hF : KASp4Field)
@@ -134,7 +130,7 @@ theorem kaAll_psp4 (h1 : KASp4U1) (hI : KASp4I) (hII : KASp4II) (hF : KASp4Field
         intro v hv hgv
         have h' := KAAll.of_mulEquiv (MulAut.conj g : StatedProj (StatedSp 2 F) ≃*
           StatedProj (StatedSp 2 F)) hv
-        rw [ka_congr_conj, ← hgv] at h'
+        rw [congr_conj', ← hgv] at h'
         have e1 : g * (g⁻¹ * u * g) * g⁻¹ = u := by group
         rwa [MulAut.conj_apply, e1] at h'
       rw [hαu]

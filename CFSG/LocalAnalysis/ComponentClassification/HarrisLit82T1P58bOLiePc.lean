@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eOrthPc
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bOLieComp
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -13,7 +14,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.Burgoyne.O CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.C
 open CFSG.ComponentClassification.HarrisLit.T1.P51e.Comp (comp_map_mulEquiv)
-open CFSG.ComponentClassification.HarrisLit.T1.P51e.Orth (even_of_skew' pc_comp_eq)
+open CFSG.ComponentClassification.HarrisLit.T1.P51e.Orth (pc_comp_eq)
 open scoped MatrixGroups commutatorElement
 
 variable {K : Type} [Field K] [Finite K]
@@ -44,7 +45,7 @@ theorem false_of_pc (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime) (hKc : Na
       _ = (-1 : K) • (Rm * Tm) := by rw [Matrix.mul_neg, neg_one_smul]
   have hS2 : Tm * Tm = (-1 : K) • 1 := by rw [neg_one_smul]; exact hT2
   have hc0 : (-1 : K) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-  obtain ⟨n, hn⟩ := even_of_skew' h2 hε
+  obtain ⟨n, hn⟩ := even_of_skew h2 hε
   obtain rfl : d = 2 * n := by omega
   obtain ⟨H₁, hgram₁, hAH₁⟩ := exists_pc_basis hK hR hc0 hS2 hε (fun _ => 1)
     (fun _ => one_ne_zero)

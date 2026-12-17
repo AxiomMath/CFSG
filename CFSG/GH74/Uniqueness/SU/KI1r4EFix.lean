@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.KI1r4EData
 public import CFSG.GH74.Uniqueness.SU.KI1r4ECount
 public import CFSG.GH74.Uniqueness.SU.KI1r4EY
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,12 +20,12 @@ theorem L85Data.false_of_fixed
     (d : L85Data T x y A R) {K : Subgroup H} (hK : IsComponent K)
     (hKy : ∀ k ∈ K, y * k * y⁻¹ ∈ K) : False := by
   classical
-  have hKL : K ≤ layer H := component_le_layer hK
+  have hKL : K ≤ layer H := OddStandard.AltStdSec.le_layer_of_isComponent hK
   obtain ⟨z₀, hz₀K, hz₀c, hz₀1, hz₀2⟩ := d.hKinv K hK
   have hz₀E : ∀ g ∈ layer H, z₀ * g = g * z₀ := center_of_component_central hK hz₀K hz₀c
   have hz₀A : z₀ ∈ A := d.hZEA z₀ (hKL hz₀K) hz₀E
   have hyN : y ∈ normalizer (K : Set H) :=
-    CFSG.GH74.Uniqueness.SU.K.R3.Pow.mem_normalizer_of_forall_mem K hKy
+    mem_normalizer_of_forall_mem K hKy
   have hKy' : ∀ k ∈ K, y⁻¹ * k * y ∈ K := by
     intro k hk
     have := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hyN) k

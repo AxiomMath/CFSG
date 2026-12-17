@@ -46,7 +46,7 @@ theorem exists_commuting_triple_of_threeOrth {t : CFSG.Assembly.LowTwoRank.State
       ∃ R₃ ∈ RouteD.ModelFund 3 t m 1, Commutes R₁ R₂ ∧ Commutes R₁ R₃ ∧ Commutes R₂ R₃ := by
   obtain ⟨γ, δ, ε, hγ, hδ, hε, h12, h13, h23⟩ := h
   obtain ⟨_, _, _, hext⟩ :=
-    ModelFacts.hasBruhatDatum t m 3 1 Fact.out (ih8_isFundTag_mf hfund) hadm
+    ModelFacts.hasBruhatDatum t m 3 1 Fact.out (Asc77.isFundTag_modelFacts hfund) hadm
   have hmem : ∀ {γ : Fin (modelUniv t m 3 1 Fact.out).D.rank → ℤ},
       ModelFacts.IsLongestRoot (modelUniv t m 3 1 Fact.out).D γ →
       ((modelUniv t m 3 1 Fact.out).D.rootGroup γ ⊔
@@ -78,7 +78,7 @@ theorem twoNbrs_of_threeOrth {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m : �
     (Q3W.not_commutes_self_modelFund3 hfund hadm hG2 hD4 hA)
   obtain ⟨R₀, hR₀, hLR⟩ := hfund' L hL
   exact ⟨L, hL, exists_two_nbrs_of_triple hR ψ
-    (ModelFacts.fundamentalSingleClass t m 3 1 Nat.prime_three (ih8_isFundTag_mf hfund) hadm hG2
+    (ModelFacts.fundamentalSingleClass t m 3 1 Nat.prime_three (Asc77.isFundTag_modelFacts hfund) hadm hG2
       hD4) hA hB hC hAB hAC hBC hL hR₀ hLR⟩
 
 theorem lieKindTwoNbrs_proved : LieKindTwoNbrs := by

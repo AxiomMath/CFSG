@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B1Solvable
 public import CFSG.Quasithin.Background.B2FactorizationOffender
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -29,11 +31,11 @@ theorem decomp (hW : ∀ w : W, w ^ 2 = 1) (hb : IsTransvectionBlocks J 𝓗)
   classical
   induction s using Finset.induction_on with
   | empty =>
-    simp [B1.fixV_bot]
+    simp [S146zU.UF0.fixV_bot]
   | insert a s ha ih =>
     have haH : a ∈ 𝓗 := hs (Finset.mem_insert_self a s)
     obtain ⟨ih1, ih2⟩ := ih ((Finset.subset_insert a s).trans hs)
-    rw [Finset.iSup_insert, Finset.iSup_insert, B1.fixV_sup]
+    rw [Finset.iSup_insert, Finset.iSup_insert, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     have hWs : (⨆ L ∈ s, commSub (⊤ : Subgroup W) L) ≤ fixV a := by
       refine iSup₂_le fun L hL u hu g hg => ?_
       have hLa : L ≠ a := fun h => ha (h ▸ hL)
@@ -69,20 +71,6 @@ end Decomp
 section Perm
 
 omit [CommGroup W] in
-theorem eq_one_or_eq_of_sq_eq_one {M : Type*} [Group M] {a x : M} (ha : a ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  obtain ⟨q, r, hr, hk⟩ : ∃ q r : ℤ, (r = 0 ∨ r = 1) ∧ k = 2 * q + r :=
-    ⟨k / 2, k % 2, by omega, by omega⟩
-  have h2 : a ^ (2 : ℤ) = 1 := by simpa [zpow_two, pow_two] using ha
-  rw [hk, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases hr with rfl | rfl
-  · left
-    simp
-  · right
-    simp
-
-omit [CommGroup W] in
 theorem not_commuting_involutions {M : Type*} [Group M] [Finite M] {L : Subgroup M}
     (hL : Nat.card L = 6) {a b : M} (ha : a ∈ L) (hb : b ∈ L) (ha2 : a ^ 2 = 1) (hb2 : b ^ 2 = 1)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) (hc : a * b = b * a) : False := by
@@ -96,10 +84,10 @@ theorem not_commuting_involutions {M : Type*} [Group M] [Finite M] {L : Subgroup
     exact orderOf_eq_prime hb2 hb1
   have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
-    rcases eq_one_or_eq_of_sq_eq_one ha2 hx.1 with h | h
+    rcases mem_zpowers_of_sq ha2 hx.1 with h | h
     · exact h
     · exfalso
-      rcases eq_one_or_eq_of_sq_eq_one hb2 hx.2 with h' | h'
+      rcases mem_zpowers_of_sq hb2 hx.2 with h' | h'
       · exact ha1 (h.symm.trans h')
       · exact hab (h.symm.trans h')
   have hcomm : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b, x * y = y * x := by
@@ -107,7 +95,7 @@ theorem not_commuting_involutions {M : Type*} [Group M] [Finite M] {L : Subgroup
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ((Commute.zpow_zpow (show Commute a b from hc) i j).eq)
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   rw [hinf, Subgroup.card_bot, h1, h2, mul_one] at hcard
   have hdvd := Subgroup.card_dvd_of_le hKL
   rw [hcard, hL] at hdvd
@@ -182,7 +170,7 @@ theorem exists_conjAut_eq (hV : ∀ w : W, w ^ 2 = 1)
       exact not_commuting_involutions (hb.card_eq L hL) ht.1 ht₀.1 (hsq t ht) (hsq t₀ ht₀)
         ht.2.1 ht₀.2.1 hne hcomm'
   have hle : B1.conjAut h L ≤ B₀ := by
-    rw [conjAut_eq_map, ← hb.closure_eq L hL, MonoidHom.map_closure, Subgroup.closure_le]
+    rw [B3.conjAut_eq_map_conj, ← hb.closure_eq L hL, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨t, ht, rfl⟩
     exact hgen t ht
   exact Subgroup.eq_of_le_of_card_ge hle (by

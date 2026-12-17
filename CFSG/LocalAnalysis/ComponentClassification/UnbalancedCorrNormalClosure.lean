@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerIsoCorrSylowGrowth
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalCorrespondence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,26 +19,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have h := mem_normalizer_sSup (S := {A, B}) (g := g) (by rintro N (rfl | rfl) <;> assumption)
-  rwa [sSup_pair] at h
-
-theorem conjugate_eq_self_of_le_centralizer {T : Subgroup G} {a : G}
-    (h : T ≤ centralizer ({a} : Set G)) : conjugate T a = T := by
-  ext y
-  rw [mem_conjugate_iff]
-  constructor
-  · intro hy
-    have h1 := mem_centralizer_singleton_iff.mp (h hy)
-    have h2 : a * y = a * (a * y * a⁻¹) := by
-      calc a * y = a * y * a⁻¹ * a := by group
-        _ = a * (a * y * a⁻¹) := h1
-    rwa [← mul_left_cancel h2] at hy
-  · intro hy
-    have h1 := mem_centralizer_singleton_iff.mp (h hy)
-    rwa [← h1, mul_inv_cancel_right]
-
 theorem conjugate_iSup_conjugate_le {E T : Subgroup G} {g : G}
     (hg : ∀ e ∈ E, ∃ e' ∈ E, conjugate T (e * g) = conjugate T e') :
     conjugate (⨆ e ∈ E, conjugate T e) g ≤ ⨆ e ∈ E, conjugate T e := by
@@ -41,19 +28,19 @@ theorem conjugate_iSup_conjugate_le {E T : Subgroup G} {g : G}
   refine iSup_le fun he => ?_
   obtain ⟨e', he', heq⟩ := hg e he
   show conjugate (conjugate T e) g ≤ _
-  rw [conjugate_conjugate, heq]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, heq]
   exact le_iSup₂_of_le e' he' le_rfl
 
 theorem mem_normalizer_iSup_conjugate {E T : Subgroup G} {g : G}
     (h₁ : ∀ e ∈ E, ∃ e' ∈ E, conjugate T (e * g) = conjugate T e')
     (h₂ : ∀ e ∈ E, ∃ e' ∈ E, conjugate T (e * g⁻¹) = conjugate T e') :
     g ∈ normalizer ((⨆ e ∈ E, conjugate T e : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   apply le_antisymm (conjugate_iSup_conjugate_le h₁)
   have h3 : conjugate (conjugate (⨆ e ∈ E, conjugate T e) g⁻¹) g ≤
       conjugate (⨆ e ∈ E, conjugate T e) g :=
     map_mono (conjugate_iSup_conjugate_le h₂)
-  rwa [conjugate_conjugate, inv_mul_cancel, conjugate_one] at h3
+  rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one'] at h3
 
 theorem mem_normalizer_iSup_conjugate_of_mem {E T : Subgroup G} {g : G} (hg : g ∈ E) :
     g ∈ normalizer ((⨆ e ∈ E, conjugate T e : Subgroup G) : Set G) :=
@@ -69,25 +56,9 @@ theorem mem_normalizer_iSup_conjugate_of_normalizer {E T : Subgroup G} {g : G}
     refine ⟨g⁻¹ * e * g, ?_, ?_⟩
     · have h1 := (mem_normalizer_iff.mp (inv_mem hgE) e).mp he
       rwa [inv_inv] at h1
-    · rw [show e * g = g * (g⁻¹ * e * g) by group, ← conjugate_conjugate,
+    · rw [show e * g = g * (g⁻¹ * e * g) by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
         conjugate_eq_of_mem_normalizer hgT]
   exact mem_normalizer_iSup_conjugate (key g hgE hgT) (key g⁻¹ (inv_mem hgE) (inv_mem hgT))
-
-theorem eq_bot_of_perfect_of_comm {P : Subgroup G} (hP : ⁅P, P⁆ = P)
-    (hc : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) : P = ⊥ := by
-  rw [← hP, commutator_eq_bot_iff_le_centralizer]
-  intro x hx
-  rw [mem_centralizer_iff]
-  intro y hy
-  exact hc y hy x hx
-
-theorem pLayer_two_isPerfect (X : Type*) [Group X] : ⁅pLayer X 2, pLayer X 2⁆ = pLayer X 2 := by
-  apply le_antisymm (commutator_le_self _)
-  apply sSup_le
-  intro M hM
-  have : Group.IsPerfect M := CatalogueBAlternating.pComponent_perfect hM
-  rw [← Subgroup.commutator_eq_self (H := M)]
-  exact commutator_mono (le_sSup hM) (le_sSup hM)
 
 variable [Finite G]
 
@@ -97,10 +68,10 @@ theorem le_of_commutator_map_eq {X : Type*} [Group X] [Finite X] {U R : Subgroup
     (h : ⁅U.map (QuotientGroup.mk' (pPrimeCore 2 X)), R.map (QuotientGroup.mk' (pPrimeCore 2 X))⁆ =
       U.map (QuotientGroup.mk' (pPrimeCore 2 X))) : U ≤ R := by
   obtain ⟨-, -, hUsub, -, -⟩ := id hU
-  have hW := eq_of_le_of_map_eq hU (commutator_le_left_of_le_normalizer hRU)
+  have hW := eq_of_le_of_map_eq hU (comm_le_of_le_normalizer hRU)
     (commutator_isSubnormal hUsub hRU) (by rw [map_commutator, h])
   rw [← hW, commutator_comm]
-  exact commutator_le_left_of_le_normalizer hUR
+  exact comm_le_of_le_normalizer hUR
 
 theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
     (h : UnbalancedGS.GSCorr a J b L) {E K T : Subgroup G}
@@ -121,7 +92,7 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
   have haa : a * a = 1 := by rw [← pow_two, ← hao, pow_orderOf_eq_one]
   have haH : a ∈ H := mem_centralizer_singleton_iff.mpr hab
   have hLaH : conjugate L a ≤ H := fun y hy => by
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := mul_mem (mul_mem (inv_mem haH) (hLb hy)) haH
     rwa [show a⁻¹ * (a * y * a⁻¹) * a = y by group] at h1
   have hKH : L ⊔ conjugate L a ≤ H := sup_le hLb hLaH
@@ -147,9 +118,9 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
       E ≤ normalizer (X : Set G) := by
     intro X hXH hX y hy
     obtain ⟨y', hy', rfl⟩ := mem_map.mp hy
-    exact mem_normalizer_of_subgroupOf hXH (hEN _ hX hy')
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hXH (hEN _ hX hy')
   have hENK : E ≤ normalizer ((L ⊔ conjugate L a : Subgroup G) : Set G) := fun y hy =>
-    mem_normalizer_sup (hENG L hLb hL hy) (hENG _ hLaH hL₂ hy)
+    mem_normalizer_sup' (hENG L hLb hL hy) (hENG _ hLaH hL₂ hy)
   have hL₁E : L.subgroupOf H ≤ pLayer ↥H 2 := le_sSup hL
   have hL₂E : (conjugate L a).subgroupOf H ≤ pLayer ↥H 2 := le_sSup hL₂
   have hKE : L ⊔ conjugate L a ≤ E := by
@@ -167,7 +138,7 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
   set S := ⨆ e ∈ E, conjugate T e with hSdef
   have hTS : T ≤ S := by
     have h1 : conjugate T 1 ≤ S := le_iSup₂_of_le (1 : G) (one_mem E) le_rfl
-    rwa [conjugate_one] at h1
+    rwa [LiteratureLocal.conjugate_one'] at h1
   have hSK : S ≤ L ⊔ conjugate L a := iSup₂_le fun e he => by
     rw [← conjugate_eq_of_mem_normalizer (hENK he)]
     exact map_mono hTK
@@ -176,7 +147,7 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
   have hHE : ∀ g ∈ H, g ∈ normalizer (E : Set G) := by
     intro g hg
     have : (pLayer ↥H 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic H (pLayer ↥H 2)
+    exact normalizer_le_normalizer_map_characteristic H (pLayer ↥H 2)
       (le_normalizer hg)
   have hSH : S ≤ H := hSK.trans hKH
   have hS₁L : S.subgroupOf H ≤ normalizer (L.subgroupOf H : Set H) := fun s hs =>
@@ -215,7 +186,7 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
       (L.subgroupOf H).map (QuotientGroup.mk' (pPrimeCore 2 H)) := by
     set π := QuotientGroup.mk' (pPrimeCore 2 H) with hπ
     have hle : ⁅(L.subgroupOf H).map π, (S.subgroupOf H).map π⁆ ≤ (L.subgroupOf H).map π :=
-      commutator_le_left_of_le_normalizer ((map_mono hS₁L).trans (le_normalizer_map π))
+      comm_le_of_le_normalizer ((map_mono hS₁L).trans (le_normalizer_map π))
     obtain ⟨Kc, hKc, -, hmapL, -⟩ := id hL
     have hAq : IsQuasisimple ↥((L.subgroupOf H).map π) := by
       rw [hmapL]
@@ -258,7 +229,7 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
         obtain ⟨l, hl, hlu⟩ := mem_map.mp hu
         refine ⟨⟨a, haH⟩ * l * ⟨a, haH⟩⁻¹, ?_, ?_⟩
         · show ((⟨a, haH⟩ * l * ⟨a, haH⟩⁻¹ : H) : G) ∈ conjugate L a
-          rw [mem_conjugate_iff]
+          rw [SolAltLit.mem_conjugate_iff_conj]
           have hl' : (l : G) ∈ L := hl
           rwa [show a * ((⟨a, haH⟩ * l * ⟨a, haH⟩⁻¹ : H) : G) * a⁻¹ = (l : G) by
             simp only [coe_mul, coe_inv]
@@ -295,7 +266,7 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
   have hLS : L ≤ S := fun y hy =>
     hLS₁ (show (⟨y, hLb hy⟩ : H) ∈ L.subgroupOf H from hy)
   have haT : a ∈ normalizer (T : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer (hTKa.trans inf_le_right))
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (StandardType.GGPumpup.conjugate_eq_of_le_centralizer (hTKa.trans inf_le_right))
   have haS : a ∈ normalizer (S : Set G) :=
     mem_normalizer_iSup_conjugate_of_normalizer (hHE a haH) haT
   have hLaS : conjugate L a ≤ S := by
@@ -308,8 +279,8 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
     obtain ⟨hgH, hgJ⟩ := mem_inf.mp hg
     have : (pLayer ↥(J ⊓ H) 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
     have hgT : g ∈ normalizer (T : Set G) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (J ⊓ H) (pLayer ↥(J ⊓ H) 2)
-        (normalizer_inf_mem hgJ (le_normalizer hgH))
+      normalizer_le_normalizer_map_characteristic (J ⊓ H) (pLayer ↥(J ⊓ H) 2)
+        (mem_normalizer_inf_of_mem hgJ (le_normalizer hgH))
     rw [← hSeq]
     exact mem_normalizer_iSup_conjugate_of_normalizer (hHE g hgH) hgT
   have hmaps : ∀ g ∈ H ⊓ normalizer (J : Set G), ∀ U ∈ ({L, conjugate L a} : Set (Subgroup G)),
@@ -325,7 +296,7 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
       · exact hL
       · exact hL₂
     have hUgH : conjugate U g ≤ H := fun y hy => by
-      rw [mem_conjugate_iff] at hy
+      rw [SolAltLit.mem_conjugate_iff_conj] at hy
       have h1 := mul_mem (mul_mem (inv_mem hgH) (hUH hy)) hgH
       rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h1
     have hUg : IsPComponent 2 ((conjugate U g).subgroupOf H) := by
@@ -354,6 +325,6 @@ theorem correspondence_normal_closure {a b : G} {J L : Subgroup G}
     have hg' : g⁻¹ ∈ H ⊓ normalizer (J : Set G) := inv_mem hg
     refine ⟨conjugate U g⁻¹, hmaps g⁻¹ hg' U hU, ?_⟩
     show conjugate (conjugate U g⁻¹) g = U
-    rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one']
 
 end CFSG.ComponentClassification.UnbalancedCorr

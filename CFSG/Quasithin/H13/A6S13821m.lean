@@ -26,7 +26,7 @@ theorem relIndex_eq_three_of_decomp {N : Subgroup G} {c : G} (hc : c ∈ N) (hc3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set P := (pCoreOf 2 N).subgroupOf N with hP
   have hPn : P.Normal := by
-    rw [hP, L32A.C.subgroupOf_pCoreOf_eq_pCore]
+    rw [hP, subgroupOf_pCoreOf_eq]
     exact CFSG.pCore_normal
   set q : ↥N ⧸ P := QuotientGroup.mk (⟨c, hc⟩ : ↥N) with hq
   have hq1 : q ≠ 1 := by

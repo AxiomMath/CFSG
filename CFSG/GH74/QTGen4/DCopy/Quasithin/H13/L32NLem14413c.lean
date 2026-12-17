@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32NLem14413c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneAbsInst
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -20,7 +22,7 @@ theorem fsuV2_le_commutator_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4
     (hV₂ : IsL32NPlane T V V₂) (hgP : g ∈ p128 T L V) (hgH : g ∉ l32nH T V)
     (hTX : T ≤ Subgroup.normalizer (X : Set G)) (hVX : Nat.card ↥⁅V₂, X⁆ = 8)
     (hVXE : ⁅V₂, X⁆ ≤ l32nE T V V₂ g) : V₂ ≤ ⁅V₂, X⁆ := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hs := h.setting1282One_F4 h13322 hV hV₂
   have S := L128P.setting128A_F4 h1222 h12213 hs

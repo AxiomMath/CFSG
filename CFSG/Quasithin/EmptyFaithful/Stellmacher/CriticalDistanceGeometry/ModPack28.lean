@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.FaithfulY
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.OffenderB10
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,17 +31,6 @@ open CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem isElemAbelian_quasithinOmegaOneCenter (T : Subgroup G) :
-    IsElemAbelian 2 (quasithinOmegaOneCenter T) := by
-  have hle : quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-    (Subgroup.closure_le _).mpr fun _ hx => hx.1
-  have hcomm : ∀ a ∈ quasithinOmegaOneCenter T, ∀ b ∈ quasithinOmegaOneCenter T,
-      a * b = b * a :=
-    fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hle hb).2 a (hle ha).1
-  refine ⟨isMulCommutative_subgroup_iff.mpr hcomm, fun x hx => ?_⟩
-  exact (mem_quasithinOmegaOneCenter_iff.mp hx).2.2
-
 theorem hss28ModAt_of_modPack28 (hmp : ModPack28) (hA : F53Amalgam H M S) : Hss28ModAt H M := by
   intro δ ν hν hvδ hle hJ hfaith
   have hvν : vtype ν = true := by
@@ -53,7 +43,7 @@ theorem hss28ModAt_of_modPack28 (hmp : ModPack28) (hA : F53Amalgam H M S) : Hss2
   have hQν : Qv ν ≤ stab δ ⊓ stab ν :=
     le_inf (Qv_le_stab_of_mem_nbrs hA hδν) (pCoreOf_le 2 _)
   have hQPδ : Qv δ ≤ stab δ ⊓ stab ν := Qv_le_inf hA hν
-  have hYabel : IsElemAbelian 2 Y := isElemAbelian_quasithinOmegaOneCenter _
+  have hYabel : IsElemAbelian 2 Y := Kleidman.F204.isElemAbelian_omegaOneCenter' _
   obtain ⟨A, hAmax, hAQ⟩ : ∃ A : Subgroup G, IsMaxElemAbelian (Qv ν) A ∧ ¬ A ≤ Qv δ := by
     by_contra hcon
     push Not at hcon

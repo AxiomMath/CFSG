@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote81L6.Bridge.Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,30 +26,26 @@ theorem hC_mul_hC : hC n * hC n = (ρ₀ n)⁻¹ * (ρ₁ n)⁻¹ * cz n := by
       PHat.mul_e, PHat.inv_x₁, PHat.inv_x₂, PHat.inv_x₃, PHat.inv_e, PHat.sw₁_zero, PHat.sw₁_one,
       PHat.sw₂_zero, PHat.sw₂_one, SD.mul_i,
       SD.mul_j, SD.inv_i, SD.inv_j, SD.one_i, SD.one_j, tw_zero, tw_one, θ, hf_eq_two_mul_qr,
-      SD.z, add_zero, PHat.one_add_one_zmod_two] <;> qr_close n hn
+      SD.z, add_zero, CFSG.one_add_one_zmod_two] <;> qr_close n hn
 
 theorem t_mul_hC : t n * hC n = hC n * t n := by
   ext <;> simp only [hC, κ₀, κ₁, b₁H, s, t, PHat.mul_x₁, PHat.mul_x₂, PHat.mul_x₃,
       PHat.mul_e, PHat.sw₁_zero, PHat.sw₁_one,
       PHat.sw₂_zero, PHat.sw₂_one, SD.mul_i,
       SD.mul_j, SD.one_i, SD.one_j, tw_zero, tw_one, θ, hf_eq_two_mul_qr,
-      SD.σ, add_zero, zero_add, PHat.one_add_one_zmod_two] <;> qr_close n hn
+      SD.σ, add_zero, zero_add, CFSG.one_add_one_zmod_two] <;> qr_close n hn
 
 theorem tC_mul_hC : tC n * hC n = (hC n)⁻¹ * b₀H n * b₁H n * tC n := by
   ext <;> simp only [hC, tC, κ₀, κ₁, b₀H, b₁H, s, PHat.mul_x₁, PHat.mul_x₂, PHat.mul_x₃,
       PHat.mul_e, PHat.inv_x₁, PHat.inv_x₂, PHat.inv_x₃, PHat.inv_e, PHat.sw₁_zero, PHat.sw₁_one,
       PHat.sw₂_zero, PHat.sw₂_one, SD.mul_i,
       SD.mul_j, SD.inv_i, SD.inv_j, SD.one_i, SD.one_j, tw_zero, tw_one, θ, hf_eq_two_mul_qr,
-      add_zero, zero_add, PHat.one_add_one_zmod_two] <;> qr_close n hn
+      add_zero, zero_add, CFSG.one_add_one_zmod_two] <;> qr_close n hn
 
 end Gen
 
 variable {n : ℕ} (hn : 3 ≤ n)
 include hn
-
-omit hn in
-theorem conj_mul_conj_inv {G : Type*} [Group G] (g x y : G) :
-    g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
 
 theorem w_conj_ρ₀T : sT n * tT n * ρ₀T n * (sT n * tT n)⁻¹ = ρ₀T n ^ (θ n).val := by
   rw [mul_inv_rev, show sT n * tT n * ρ₀T n * ((tT n)⁻¹ * (sT n)⁻¹) =

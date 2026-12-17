@@ -20,7 +20,13 @@ public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
-import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -262,17 +268,13 @@ end Omega
 
 section ASeven
 
-theorem card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem exists_conj_eq_eStd {E : Subgroup (alternatingGroup (Fin 7))} (hE : Nat.card E = 9) :
     ∃ ρ : alternatingGroup (Fin 7), E.map (MulAut.conj ρ).toMonoidHom = eStd := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hidx : ∀ {H : Subgroup (alternatingGroup (Fin 7))}, Nat.card H = 9 → ¬ 3 ∣ H.index := by
     intro H hH h3
     have := H.card_mul_index
-    rw [hH, card_alternating_seven] at this
+    rw [hH, card_alt7] at this
     omega
   have hP : IsPGroup 3 E := IsPGroup.of_card (n := 2) (by rw [hE]; norm_num)
   have hQ : IsPGroup 3 eStd := IsPGroup.of_card (n := 2) (by rw [card_eStd]; norm_num)
@@ -326,7 +328,7 @@ theorem exists_swap_of_conj {L B : Subgroup G}
       ((e (Sec4.thetaQuotMulAut L (L.normalizerMonoidHom ⟨t ^ 3, Subgroup.pow_mem _ htL 3⟩) y) :
           Equiv.Perm (Fin 7))) = τ * (e y : Equiv.Perm (Fin 7)) * τ⁻¹ := by
   set α := Sec4.thetaQuotMulAut L (L.normalizerMonoidHom ⟨t, htL⟩) with hαdef
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 7) (Or.inr le_rfl)
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 7) (Or.inr le_rfl)
     (e.symm.trans (α.trans e))
   have hσ' : ∀ y, ((e (α y) : alternatingGroup (Fin 7)) : Equiv.Perm (Fin 7)) =
       σ * (e y : Equiv.Perm (Fin 7)) * σ⁻¹ := by
@@ -414,7 +416,7 @@ theorem case_two_133 (h131 : Item131) (hspor : SporadicModels131) (hSLC : SLTwoC
   have hW48 : Nat.card (wStar A) ∣ 48 := by
     have h1 := Subgroup.card_subgroup_dvd_card φ.range
     rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv, Nat.card_prod,
-      card_multiplicative_zmod, Nat.card_perm, Nat.card_fin] at h1
+      f2_card_mult_zmod, Nat.card_perm, Nat.card_fin] at h1
     exact h1
   have hord : orderOf (⟨τ, hτW⟩ : wStar A) = 4 := by
     have h4' : (⟨τ, hτW⟩ : wStar A) ^ 4 = 1 := Subtype.ext h4

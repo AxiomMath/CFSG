@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SBadTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFour
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34OrbitParity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +95,7 @@ theorem false_of_bad_ne
         _ = 1 := mul_inv_cancel y₀))
   have hT₁ := gsUnbalancingTriple_of_not_le hSol hto hu2 htu hK₁u hK₁p hYD hK₁n
   have htK₁ : t ∉ coreActionKernel K₁ := fun h =>
-    (hUnit G u t K₁ hT₁ htype₁).2.2.1 (mem_sup_right h)
+    (hUnit G u t K₁ hT₁ htype₁).2.2.1 (Subgroup.mem_sup_right h)
   have hK₁b : K₁ ≤ centralizer ({b} : Set G) := le_centralizer_of_mem_zStarIn hK₁u hK₁p hO hbZ
   have hbK : b ∉ coreActionKernel L := by
     intro hbK
@@ -133,7 +136,7 @@ theorem false_of_bad_ne
             _ = u * (b * y) := by rw [e2]
             _ = u * b * y := by group
   have hbu' : b ∉ zpowers u := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers' hu2' h with h' | h'
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2' h with h' | h'
     · exact hb1 h'
     · exact hbu h'
   have hbcu : ∀ y ∈ zpowers u, b * y = y * b := fun y hy => by
@@ -145,8 +148,8 @@ theorem false_of_bad_ne
     hBel (by have h := hBc; rw [Nat.card_zpowers, hu2] at h; omega) ?_ ?_
   · intro a ha ha1
     obtain ⟨i, w, hw, rfl⟩ := mem_zpowers_sup hbcu ha
-    rcases eq_one_or_eq_of_mem_zpowers' hb2 (zpow_mem (mem_zpowers b) i) with h | h <;>
-      rcases eq_one_or_eq_of_mem_zpowers' hu2' hw with h' | h' <;> rw [h, h'] at ha1 ⊢
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb2 (zpow_mem (mem_zpowers b) i) with h | h <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2' hw with h' | h' <;> rw [h, h'] at ha1 ⊢
     · exact absurd (one_mul (1 : G)) ha1
     · rw [one_mul]
       exact HSFLit.L34Uniq.not_mem_coreActionKernel_of_unbalancing hS hU hheld hSol hGW hMax hL34

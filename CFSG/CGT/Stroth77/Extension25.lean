@@ -16,21 +16,11 @@ namespace CFSG.CGT.Stroth77
 theorem t101_k_pos (s : ℕ) (i : Fin 3) : 1 ≤ (StrothTypeIndex.t101 s).k i := by
   fin_cases i <;> simp [StrothTypeIndex.k, Type101.k]
 
-theorem type101_rho_apply_gens (s : ℕ) (i j l : ℤ) :
-    (StrothTypeIndex.t101 s).action.φρ (i • (𝔥 s 0) + j • (𝔥 s 1) + l • (𝔥 s 2)) =
-      (i - 2 * l) • (𝔥 s 0) + (-l) • (𝔥 s 1) + (j - l) • (𝔥 s 2) := by
-  have hc : (StrothTypeIndex.t101 s).action.φρ (𝔥 s 0) = (1 : ℤ) • (𝔥 s 0) := Type101.rho_c s
-  have ha : (StrothTypeIndex.t101 s).action.φρ (𝔥 s 1) = (1 : ℤ) • (𝔥 s 2) := Type101.rho_a s
-  have hb : (StrothTypeIndex.t101 s).action.φρ (𝔥 s 2) = (-2 : ℤ) • (𝔥 s 0) + (-1 : ℤ) • (𝔥 s 1) +
-      (-1 : ℤ) • (𝔥 s 2) := Type101.rho_b s
-  rw [map_add, map_add, map_zsmul, map_zsmul, map_zsmul, hc, ha, hb]
-  module
-
 theorem parityTorus_rho101 (s : ℕ) (y : Torus (StrothTypeIndex.t101 s).k) :
     parityTorus _ (t101_k_pos s) ((StrothTypeIndex.t101 s).action.φρ y) =
       rhoBar300 (parityTorus _ (t101_k_pos s) y) := by
   obtain ⟨i, j, l, rfl⟩ := torus_eq_zsmul_gens (StrothTypeIndex.t101 s).k y
-  rw [type101_rho_apply_gens, parityTorus_zsmul_gens, parityTorus_zsmul_gens]
+  rw [rho_gens_t101, parityTorus_zsmul_gens, parityTorus_zsmul_gens]
   have h2 : (2 : ZMod 2) = 0 := by decide
   funext t
   fin_cases t
@@ -66,7 +56,7 @@ theorem t101_fixed_rho_t_of_mem {S : Type*} [Group S] [Finite S] {B : Subgroup S
   apply D.ec_eq_zero_iff.mp
   obtain ⟨i, j, l, hy⟩ := torus_eq_zsmul_gens (StrothTypeIndex.t101 s).k (D.ec y)
   rw [hy] at hρ' ht' ⊢
-  rw [type101_rho_apply_gens] at hρ'
+  rw [rho_gens_t101] at hρ'
   obtain ⟨h0, h1, h2⟩ := zsmul_gens_dvd_of_eq hρ'
   change (2 : ℤ) ^ (s + 1) ∣ _ at h0
   change (2 : ℤ) ^ (s + 2) ∣ _ at h1

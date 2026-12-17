@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.Harada75Rank
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -284,9 +285,9 @@ theorem card_C (X : Subgroup S) (x₁ x₂ : S) {m : ℕ}
   · intro y hy
     obtain ⟨v, hvm, h | h⟩ := mem_commList.1 hy
     · have hv16 := ((hv v).1 hvm).1
-      rw [h]; exact xor_lt16 (mulVec_lt (c.Ax_mem_A0 x₁) v hv16) hv16
+      rw [h]; exact xor_lt_sixteen (mulVec_lt (c.Ax_mem_A0 x₁) v hv16) hv16
     · have hv16 := ((hv v).1 hvm).1
-      rw [h]; exact xor_lt16 (mulVec_lt (c.Ax_mem_A0 x₂) v hv16) hv16
+      rw [h]; exact xor_lt_sixteen (mulVec_lt (c.Ax_mem_A0 x₂) v hv16) hv16
   · intro w
     constructor
     · rintro ⟨j, ⟨n, hn, x, hx, hjn⟩, rfl⟩

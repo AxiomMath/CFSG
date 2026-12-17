@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34Three
 import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaPU
 import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,7 +18,7 @@ theorem exists_mem_normalizer_not_normalizer_of_isLinThreeFour {K : Type} [Group
     (hY : Nat.card Y = 3) :
     ∃ n ∈ Subgroup.normalizer (T : Set K), n ∉ Subgroup.normalizer (Y : Set K) := by
   obtain ⟨ε⟩ := KFactProofs.L34Local.nonempty_equiv_of_isLinThreeFour hK
-  have hk : Nat.card (GaloisField 2 2) = 4 := KFactProofs.UPrimeExcL34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   have hTc : Nat.card (T.map ε.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective ε.injective, hT]
   have hYc : Nat.card (Y.map ε.toMonoidHom) = 3 := by

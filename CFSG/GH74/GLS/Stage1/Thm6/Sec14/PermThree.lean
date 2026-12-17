@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,9 +18,7 @@ abbrev B3 : Type := Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)
 theorem B3_card : Nat.card B3 = 36 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_perm]; simp [Nat.factorial]
 
-theorem perm_exp : ∀ σ : Equiv.Perm (Fin 3), σ ^ 6 = 1 := by decide
-
-theorem B3_exp (b : B3) : b ^ 6 = 1 := Prod.ext (perm_exp b.1) (perm_exp b.2)
+theorem B3_exp (b : B3) : b ^ 6 = 1 := Prod.ext (perm_three_pow_six b.1) (perm_three_pow_six b.2)
 
 theorem B3_three_card : Nat.card {b : B3 // b ^ 3 = 1} = 9 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]; decide
@@ -38,8 +37,6 @@ theorem noncomm_aux (τ σ₀ σ₁ : Equiv.Perm (Fin 3)) (h1 : τ ≠ 1) (h2 : 
   generalize τ 0 = t
   revert t
   decide
-
-theorem fpf_aux : ∀ σ : Equiv.Perm (Fin 3), σ ≠ 1 → σ ^ 3 = 1 → ∀ i, σ i ≠ i := by decide
 
 theorem omega_aux : ((finRotate 3 : Equiv.Perm (Fin 3)), (finRotate 3 : Equiv.Perm (Fin 3))⁻¹) ^ 3
     = (1 : B3) ∧ (finRotate 3 : Equiv.Perm (Fin 3)) 2 = 0 ∧

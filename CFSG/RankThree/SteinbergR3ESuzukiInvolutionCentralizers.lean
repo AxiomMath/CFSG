@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
 public import CFSG.LieType.Ree.SuzukiSplitTorusCentralizers
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.Blueprint CFSG.LieType.Ree CFSG.ComponentClassification.OuterAutomorph
 open scoped LinearAlgebra.Projectivization Pointwise
 
 variable {a : ℕ} {K : Type} [Field K]
-
-theorem mem_smul_sylow_iff {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (g y : G) :
-    y ∈ (g • P : Sylow p G) ↔ g⁻¹ * y * g ∈ P := by
-  change y ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * y * g ∈ (P : Subgroup G)
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
 
 theorem card_suzukiU_eq [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Nat.card (suzukiU a K) = 2 ^ (Nat.card (suzukiGroup a K)).factorization 2 := by
@@ -33,9 +29,9 @@ theorem card_suzukiU_eq [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     have h : ∀ m : ℕ, 2 ∣ m → ¬ 2 ∣ m + 1 := by omega
     exact h _ (dvd_pow hq2 two_ne_zero)
   rw [Nat.factorization_mul (mul_ne_zero hq0 hq1) (by positivity), Nat.factorization_mul hq0 hq1,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd1,
+    add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd hodd1,
     Nat.factorization_eq_zero_of_not_dvd hodd2, add_zero, add_zero, hq, ← pow_mul,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     smul_eq_mul, mul_one, mul_comm]
 
 theorem eq_suzukiSElt_zero_of_sq_eq_one [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -117,7 +113,7 @@ theorem centralizer_eq_sylow [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let P := Sylow.ofCard (suzukiU a K) (card_suzukiU_eq hK)
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (suzukiGroup a K) P Q
-  rw [mem_smul_sylow_iff] at hzQ
+  rw [mem_sylow_smul_iff_inv_mul_mul_mem] at hzQ
   have hz2 : (g⁻¹ * z * g) ^ 2 = 1 := by
     rw [show g⁻¹ * z * g = (MulAut.conj g⁻¹) z by simp, ← map_pow,
       ← hz, pow_orderOf_eq_one, map_one]
@@ -131,7 +127,7 @@ theorem centralizer_eq_sylow [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
   have hC := centralizer_eq_suzukiU hK hzQ hz2 hz1
   ext y
   change y ∈ Subgroup.centralizer {z} ↔ y ∈ (g • P : Sylow 2 (suzukiGroup a K))
-  rw [mem_smul_sylow_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [mem_sylow_smul_iff_inv_mul_mul_mem, Subgroup.mem_centralizer_singleton_iff]
   change y * z = z * y ↔ g⁻¹ * y * g ∈ suzukiU a K
   rw [← hC, Subgroup.mem_centralizer_singleton_iff]
   constructor

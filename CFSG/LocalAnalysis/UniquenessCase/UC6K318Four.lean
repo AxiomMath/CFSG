@@ -75,10 +75,10 @@ theorem eq_bot_of_isPGroup {P Q : Subgroup (GL (Fin n) (ZMod q))}
     intro x hx
     rw [mem_bot]
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun w => ?_
     have hw : w ∈ W := hW ▸ Submodule.mem_top
-    rw [Matrix.toLin'_apply, hw x hx, Units.val_one, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, hw x hx, Units.val_one, Matrix.mulVecLin_one, LinearMap.id_apply]
 
 theorem fixed_eq_zero_of_central {P : Subgroup (GL (Fin n) (ZMod q))}
     (hirr : IsIrreducibleMatrixRep P.subtype) {c : GL (Fin n) (ZMod q)}
@@ -110,11 +110,11 @@ theorem fixed_eq_zero_of_central {P : Subgroup (GL (Fin n) (ZMod q))}
   · exfalso
     apply hc1
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun w => ?_
     have hw : w ∈ W := hW ▸ Submodule.mem_top
     have hw' : (c : Matrix (Fin n) (Fin n) (ZMod q)) *ᵥ w = w := hw
-    rw [Matrix.toLin'_apply, hw', Units.val_one, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, hw', Units.val_one, Matrix.mulVecLin_one, LinearMap.id_apply]
 
 theorem exists_central_commutator {T : Type*} [Group T] [Finite T] {s : ℕ} [Fact s.Prime]
     (hT : IsPGroup s T) (hnc : ¬ ∀ a b : T, a * b = b * a) :
@@ -126,7 +126,7 @@ theorem exists_central_commutator {T : Type*} [Group T] [Finite T] {s : ℕ} [Fa
     have hb : b ∈ center T := h ▸ mem_top b
     exact (mem_center_iff.1 hb a)
   have : Nontrivial (T ⧸ center T) := by
-    obtain ⟨g, -, hg⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hZ)
+    obtain ⟨g, -, hg⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 hZ)
     exact ⟨⟨(g : T ⧸ center T), 1, fun h1 => hg ((QuotientGroup.eq_one_iff g).1 h1)⟩⟩
   have hQ : IsPGroup s (T ⧸ center T) := hT.to_quotient (center T)
   have := hQ.center_nontrivial

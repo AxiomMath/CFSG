@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6D10A
 public import CFSG.ClassicalInvolution.Q3.Q3T6D9B
 import CFSG.ClassicalInvolution.Asc77.AscT3CLate10BEng
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.Q3.Q3T6DHexMain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -46,7 +49,7 @@ theorem Std20Three.late_W_exp_four (d : Std20Three K K' J S R R' W V z t) (h8 : 
         have hgW : g ∈ W := Subgroup.zpowers_le.mpr hh.hd'.u_memW hg
         exact d.late_hWc h hhW g hgW)
   rw [hWeq] at hw
-  obtain ⟨a, ha, b, hb, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hN hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hN hw
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   have hcomm : u ^ i * v ^ j = v ^ j * u ^ i := by
@@ -59,23 +62,6 @@ theorem Std20Three.late_W_exp_four (d : Std20Three K K' J S R R' W V z t) (h8 : 
       = (u ^ i * v ^ j) ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     _ = (u ^ i) ^ 4 * (v ^ j) ^ 4 := hc.mul_pow 4
     _ = 1 := by rw [hi, hj, one_mul]
-
-private theorem Std20Three.late_toG (d : Std20Three K K' J S R R' W V z t) :
-    Std20G K K' J S R R' W V z t :=
-  { toStd20F :=
-      { d with
-        hyp := d.late_hΩ
-        late_ne_inv := d.late_ne_inv
-        late_mnorm := mem_normalizer_of_mem_omegaStarNbr d.late_hΩ d.viol.star d.viol.hzJ
-        late_card2 := fun hU hK hR =>
-          Q3T6.Gen612.natCard_eq_two_mul_of_mem_USet d.late_hΩ hU hK hR }
-    late_hWc := d.late_hWc
-    late_t_mem_W := d.late_t_mem_W
-    late_z_mem_W := d.late_z_mem_W
-    late_hW := d.late_hW
-    late_JW := d.late_JW
-    late_exists_swap := d.late_exists_swap
-    late_swap_data := fun hu huK => d.late_swap_data hu huK }
 
 theorem Std20Three.late_swap_sq_data (d : Std20Three K K' J S R R' W V z t) {σ e : G}
     (hσ : σ ∈ (S : Subgroup G)) (hσK : conjSub σ K = K') (hσ2 : σ * σ ∈ W)

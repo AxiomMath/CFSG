@@ -51,10 +51,10 @@ theorem sec113_r_rel (hm : Sec11Model t L S z K1 K2 T Alt φ) {r : G}
     r * t * r⁻¹ = t * z ∧ r * z * r⁻¹ = z := by
   constructor
   · have h := hract (Pi.single 0 1)
-    rw [sec11_permVec_single, Equiv.swap_apply_left, ← hm.t_eq, ← hm.tz_eq] at h
+    rw [sec5c_permVec_single, Equiv.swap_apply_left, ← hm.t_eq, ← hm.tz_eq] at h
     exact h
   · have h := hract (Pi.single 0 1 + Pi.single 1 1)
-    rw [sec11_permVec_add, sec11_permVec_single, sec11_permVec_single, Equiv.swap_apply_left,
+    rw [sec5c_permVec_add, sec5c_permVec_single, sec5c_permVec_single, Equiv.swap_apply_left,
       Equiv.swap_apply_right] at h
     have e : φ (Pi.single (1 : Fin 6) 1 + Pi.single (0 : Fin 6) 1) = z := by
       rw [add_comm, ← sec113_z_eq hm]

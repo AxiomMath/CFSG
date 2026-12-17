@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherRoots
 import all CFSG.LieType.Universal.SymplecticRoots
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherInvariant
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -33,14 +35,14 @@ private theorem isLiftable_coxeterC (hsq : ∀ i, q i * q i = 1)
       · rw [CFSG.LieType.Universal.Symplectic.coxeterMatrix_of_succ_long r hadj hj]
         exact pow_four_eq_one (hsq j) (hlong i j hadj hj).1 (hlong i j hadj hj).2
     · rw [CFSG.LieType.Universal.Symplectic.coxeterMatrix_of_far r hij.ne hadj (by omega)]
-      exact pow_two_eq_one_of_commute (hsq i) (hsq j) (hfar i j (by omega))
+      exact sq_of_comm (hsq i) (hsq j) (hfar i j (by omega))
   intro i j
   rcases lt_trichotomy i j with h | rfl | h
   · exact key i j h
   · rw [CoxeterMatrix.diagonal, pow_one]
     exact hsq i
   · rw [CoxeterMatrix.symmetric]
-    exact pow_eq_one_comm (key j i h)
+    exact cox_symm (key j i h)
 
 theorem injective_of_coxeterC (hgen : Subgroup.closure (Set.range q) = ⊤)
     (hsq : ∀ i, q i * q i = 1)

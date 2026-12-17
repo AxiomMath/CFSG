@@ -4,15 +4,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89KModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89KRepFix
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs
-
-private theorem k91cf3_two_sub_eq_three {R : Type*} [Ring R] {x : R} (h : 1 + x + x ^ 2 = 0) :
-    2 - x - x ^ 2 = 3 := by
-  have h1 : (1 : R) + (x + x ^ 2) = 0 := by rwa [← add_assoc]
-  rw [sub_sub, eq_neg_of_add_eq_zero_right h1, sub_neg_eq_add, two_add_one_eq_three]
 
 private theorem k91cf3_not_dvd {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) : ¬ q ∣ 32400 := by
   intro hd
@@ -50,11 +46,6 @@ theorem exists_fixed_model3_of_char (hD : IdentD) (he3 : e3 ^ 5 = 1) {q : ℕ} (
     exact k91cf3_end_ne_zero hq hq7 key.symm
   exact exists_fixed_of_sum_pow_ne_zero (ρ e3) (by rw [← map_pow, he3, map_one]) hP
 
-private theorem k91cf6_two_sub_eq_three {R : Type*} [Ring R] {x : R} (h : 1 + x + x ^ 2 = 0) :
-    2 - x - x ^ 2 = 3 := by
-  have h1 : (1 : R) + (x + x ^ 2) = 0 := by rwa [← add_assoc]
-  rw [sub_sub, eq_neg_of_add_eq_zero_right h1, sub_neg_eq_add, two_add_one_eq_three]
-
 private theorem k91cf6_not_dvd {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) : ¬ q ∣ 64800 := by
   intro hd
   have hle : ∀ {m n : ℕ}, 0 < m → q ∣ m ^ n → q ≤ m := fun hm hmn =>
@@ -87,7 +78,7 @@ theorem exists_fixed_model6_of_char (hE : IdentE) (he6 : e6 ^ 5 = 1) {q : ℕ} (
     intro hP0
     have key := hTv (Module.End (ZMod q) V) ρ
     simp only [hP0, mul_zero, zero_mul, List.map_const', List.sum_replicate, smul_zero] at key
-    rw [k91cf6_two_sub_eq_three h] at key
+    rw [k91cf3_two_sub_eq_three h] at key
     exact k91cf6_end_ne_zero hq hq7 key.symm
   exact exists_fixed_of_sum_pow_ne_zero (ρ e6) (by rw [← map_pow, he6, map_one]) hP
 

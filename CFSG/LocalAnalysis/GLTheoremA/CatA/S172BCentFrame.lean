@@ -24,6 +24,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,11 +75,6 @@ theorem not_mem_zpowers_of_apply_ne {t g : G} {x : X} (ht3 : t ^ 3 = 1) (htx : t
       _ = (t * t ^ (2 : ℤ)) • x := (mul_smul _ _ _).symm
       _ = x := by rw [e, one_smul]
 
-theorem coe_mem_zpowers_of_mem {K : Subgroup G} {r d : ↥K} (h : r ∈ Subgroup.zpowers d) :
-    (r : G) ∈ Subgroup.zpowers (d : G) := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-  exact Subgroup.mem_zpowers_iff.2 ⟨k, by simp⟩
-
 end Generic
 
 section Torus
@@ -124,7 +122,7 @@ theorem exists_frame_of_card (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {n
     intro E' hE' hE'ab
     have h := hbound (E'.subgroupOf (orthDerived Q))
       ((CFSG.LocalAnalysis.GLTheoremA.Y10F.isElemAbelian_subgroupOf_iff hE').2 hE'ab)
-    rw [CFSG.LocalAnalysis.GLTheoremA.Y10F.card_subgroupOf hE'] at h
+    rw [toAConfig_aux_card hE'] at h
     rw [CFSG.LocalAnalysis.GLTheoremA.Y10F.card_map_subtype, hcard]
     exact h
   obtain ⟨l, hl, hEq, -⟩ := exists_frame_max hQ hEΩ hE hmax
@@ -252,7 +250,7 @@ private theorem torus_apply_planeSpan_cases_aux4 {p : V × V} (h : MinusPair Q p
   intro x hx hfix
   have hh := torus_apply_planeSpan_cases_aux3 h x hx
   have h1 : x + x + x = 0 := by simpa only [hfix] using hh
-  have h2 : x + x = 0 := vec_add_self x
+  have h2 : x + x = 0 := add_self_V x
   calc x = (x + x + x) - (x + x) := by abel
     _ = 0 := by rw [h1, h2, sub_zero]
 

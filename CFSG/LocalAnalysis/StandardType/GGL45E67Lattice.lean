@@ -466,7 +466,7 @@ private theorem rootChar_sum_smul {τ : Tag} {K : Type} [Field K] (a : Fin τ.ra
   induction s using Finset.induction_on with
   | empty => simp [rootChar_zero]
   | insert j s hj ih =>
-      rw [Finset.sum_insert hj, Finset.prod_insert hj, rootChar_add, rootChar_zsmul, ih]
+      rw [Finset.sum_insert hj, Finset.prod_insert hj, rootChar_add, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ih]
 
 private theorem pow_three_eq_one_of_mem_closure {τ : Tag} {K : Type} [Field K] {ι : Type}
     {a : ι → Fin τ.rank → Kˣ} (ha : ∀ i j, a i j ^ 3 = 1)
@@ -497,10 +497,10 @@ private theorem rootChar_smul_eq_of_mem_closure {τ : Tag} {K : Type} [Field K] 
       exact (Subgroup.mem_iInf.1 hw) i v
   | one => simp [rootChar]
   | mul x y hx hy ihx ihy =>
-      rw [CFSG.LieType.Chevalley.rootChar_mul_tuple,
-          CFSG.LieType.Chevalley.rootChar_mul_tuple, ihx, ihy]
+      rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul,
+          ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ihx, ihy]
   | inv x hx ih =>
-      rw [rootChar_inv_apply, rootChar_inv_apply, ih]
+      rw [C14Torus.rootChar_inv_left, C14Torus.rootChar_inv_left, ih]
 
 private theorem sum_smul_smul_single {τ : Tag} (v : WeylGroup τ)
     (x : Fin τ.rank → ℤ) :
@@ -544,14 +544,14 @@ private theorem eq_of_rootChar_eq_on_three_relation
       have ht_e : rootChar e (v • (Pi.single k 1 : Fin τ.rank → ℤ)) =
           ∏ a : Fin 3, (rootChar e (v • (Pi.single (s a) 1 : Fin τ.rank → ℤ))) ^ t a := by
         rw [hrelk, rootChar_add, rootChar_add, rootChar_sub, rootChar_sum_smul,
-          rootChar_zsmul, hwinv]
+          Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hwinv]
         have hd3 : rootChar e d ^ 3 = 1 :=
           CFSG.RankThree.Chevalley.rootChar_pow_eq_one hcube d
         simp [hd3]
       have ht_e' : rootChar e' (v • (Pi.single k 1 : Fin τ.rank → ℤ)) =
           ∏ a : Fin 3, (rootChar e' (v • (Pi.single (s a) 1 : Fin τ.rank → ℤ))) ^ t a := by
         rw [hrelk, rootChar_add, rootChar_add, rootChar_sub, rootChar_sum_smul,
-          rootChar_zsmul, hwinv']
+          Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hwinv']
         have hd3 : rootChar e' d ^ 3 = 1 :=
           CFSG.RankThree.Chevalley.rootChar_pow_eq_one hcube' d
         simp [hd3]
@@ -684,7 +684,7 @@ private theorem mem_familyKernel_of_eq_smul_sub_add_three
   have hwc : rootChar (a i) (w • c) = rootChar (a i) c := hi c
   have hd3 : rootChar (a i) d ^ 3 = 1 :=
     CFSG.RankThree.Chevalley.rootChar_pow_eq_one (ha i) d
-  rw [h, rootChar_add, rootChar_sub, ← natCast_zsmul, rootChar_zsmul, hwc]
+  rw [h, rootChar_add, rootChar_sub, ← natCast_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hwc]
   simp [hd3]
 
 private def Lat3RelE6 (v u : WeylGroup Tag.E6) (s : Fin 3 → Fin Tag.E6.rank)

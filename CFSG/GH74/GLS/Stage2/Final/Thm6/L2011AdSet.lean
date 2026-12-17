@@ -11,7 +11,7 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011.Ad
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm6 CFSG.GH74.GLS.Stage2.Final.Thm6.L20 CFSG.GH74.GLS.Bg
   CFSG.GH74.GLS.Stage2.Final.Thm4
-open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff bar_mem_conjugate_iff)
+open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff)
 open scoped commutatorElement
 
 structure PairG {G : Type} [Group G] (x : G) (K₁ K₂ : Subgroup G) (q : ℕ) : Prop where
@@ -33,9 +33,6 @@ structure PairG {G : Type} [Group G] (x : G) (K₁ K₂ : Subgroup G) (q : ℕ) 
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem mem_conjugate_iff' {K : Subgroup G} {g y : G} : y ∈ conjugate K g ↔ g * y * g⁻¹ ∈ K :=
-  bar_mem_conjugate_iff
 
 theorem isQuasisimple_conjugate {K : Subgroup G} (g : G) (h : IsQuasisimple ↥K) :
     IsQuasisimple ↥(conjugate K g) :=
@@ -72,25 +69,25 @@ theorem PairG.conj {x : G} {K₁ K₂ : Subgroup G} {q : ℕ} (h : PairG x K₁ 
     rw [this]; exact h.ord
   · intro y hy
     rw [hc]
-    exact h.le₁ (mem_conjugate_iff'.mp hy)
+    exact h.le₁ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy)
   · intro y hy
     rw [hc]
-    exact h.le₂ (mem_conjugate_iff'.mp hy)
+    exact h.le₂ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy)
   · intro a ha b hb
-    have h1 := mem_conjugate_iff'.mp ha
-    have h2 := mem_conjugate_iff'.mp hb
+    have h1 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha
+    have h2 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
     have := h.comm _ h1 _ h2
     calc a * b = g⁻¹ * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * b * g⁻¹) * (g * a * g⁻¹)) * g := by rw [this]
       _ = b * a := by group
-  · exact mem_conjugate_iff'.mpr (by rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]; exact h.mem₁)
-  · exact mem_conjugate_iff'.mpr (by rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]; exact h.mem₂)
+  · exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]; exact h.mem₁)
+  · exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]; exact h.mem₂)
   · intro c hc' a ha
     rw [hc] at hc'
     rw [← hsup] at ha ⊢
-    have h1 := mem_conjugate_iff'.mp ha
+    have h1 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha
     have h2 := h.norm _ hc' _ h1
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (c * a * c⁻¹) * g⁻¹ = (g * c * g⁻¹) * (g * a * g⁻¹) * (g * c * g⁻¹)⁻¹ := by group
     rw [e]
     exact h2
@@ -106,7 +103,7 @@ theorem PairG.conj {x : G} {K₁ K₂ : Subgroup G} {q : ℕ} (h : PairG x K₁ 
     intro m hm
     have hm' : (MulAut.conj g) m ∈ K₁ ⊔ K₂ := this ⟨m, hm, rfl⟩
     rw [hsup.symm]
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [MulAut.conj_apply] using hm'
 
 end Conj
@@ -175,7 +172,7 @@ theorem hasSL2Model_quot_of_bar' {K : Subgroup G} {L : Subgroup (CentralizerBar 
   have hodd : ∀ y ∈ (toBar z).ker, Odd (orderOf y) := by
     intro y hy
     rw [ker_toBar] at hy
-    exact odd_orderOf_of_mem_pPrimeCore hy
+    exact IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hy
   have h1 := IVK.Proofs2.Ivk93Adapt.hasSL2Model_quot_of_hom (toBar z) hodd
     (A := K.subgroupOf (Cen z)) (L := L) hbar hq h5 hL
   exact IVK.Proofs2.Ivk93Adapt.hasSL2Model_quot_of_equiv (Subgroup.subgroupOfEquivOfLe hKC) h1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -241,7 +242,7 @@ theorem mem_normalizer_zpowers [Finite G] (h : CaseC3 T Q P₁ e u y) {n : G}
     · rw [← h.partC.sq]
       exact Subgroup.mul_mem _ (Subgroup.mem_zpowers u)
         (Subgroup.mul_mem _ (Subgroup.mem_zpowers u) (Subgroup.mem_zpowers u))
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← conj_zpow]
   exact Subgroup.zpow_mem _ hmem k
@@ -293,7 +294,7 @@ theorem conj_swap [Finite G] (h : CaseC3 T Q P₁ e u y)
   have hPQ : P₁.map (MulAut.conj x).toMonoidHom = Q := by
     refine hP.resolve_left fun hP' => hx ?_
     have hxP : x ∈ Subgroup.normalizer (P₁ : Set G) :=
-      mem_normalizer_of_conj_mem fun p hp => hP' ▸ hmem hp
+      mem_normalizer_of_forall fun p hp => hP' ▸ hmem hp
     exact hmax x (h.mem_normalizer_zpowers hxT hxP) hxT hx2
   have hQP : Q.map (MulAut.conj x).toMonoidHom = P₁ := by
     refine hQ.resolve_right fun hQ' => ?_

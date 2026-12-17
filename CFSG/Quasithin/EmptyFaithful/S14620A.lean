@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F4
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,39 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.F7
 section Solvable
 
 variable {G : Type} [Group G]
-
-theorem isSolvable_sup_of_le_normalizer_of_isSolvable {N R : Subgroup G}
-    (hR : R ≤ Subgroup.normalizer (N : Set G)) (hN : Group.IsSolvable ↥N)
-    (hR' : Group.IsSolvable ↥R) : Group.IsSolvable ↥(N ⊔ R) := by
-  set V := N ⊔ R with hV
-  have hNV : N ≤ V := le_sup_left
-  have hRV : R ≤ V := le_sup_right
-  have hVN : V ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hR
-  have hnorm : (N.subgroupOf V).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNV).mpr hVN
-  set π := QuotientGroup.mk' (N.subgroupOf V) with hπ
-  set f : R →* V ⧸ N.subgroupOf V := π.comp (Subgroup.inclusion hRV) with hf
-  have hfs : Function.Surjective f := by
-    intro q
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hv : (v : G) ∈ ((R ⊔ N : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact v.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right R N hR] at hv
-    obtain ⟨t, ht, n, hn, htn⟩ := hv
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change π (Subgroup.inclusion hRV ⟨t, ht⟩) = π v
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    have h : ((Subgroup.inclusion hRV ⟨t, ht⟩)⁻¹ * v : V) = (t⁻¹ * v : G) := rfl
-    rw [h, ← htn, inv_mul_cancel_left]
-    exact hn
-  have hNVs : Group.IsSolvable ↥(N.subgroupOf V) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hNV).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hNV).injective
-  have hquot : Group.IsSolvable (V ⧸ N.subgroupOf V) := Group.isSolvable_of_surjective hfs
-  exact Group.isSolvable_of_ker_le_range (N.subgroupOf V).subtype π
-    (by rw [hπ, QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 end Solvable
 
@@ -92,7 +60,7 @@ theorem isSolvable_sup_of_isSylowTwoOf_of_normalizer {S X T : Subgroup G} (hS : 
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have := hT.isNilpotent
     infer_instance
-  exact isSolvable_sup_of_le_normalizer_of_isSolvable hTB hB hTs
+  exact plumb_isSolvable_sup_of_le_normalizer hTB hB hTs
 
 theorem input14620Borel : Input14620Borel := by
   intro G _ _ K T hsyl _ _ _ _

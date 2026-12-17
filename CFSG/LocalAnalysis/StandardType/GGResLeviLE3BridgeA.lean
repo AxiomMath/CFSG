@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResXDatumA
 public import CFSG.LocalAnalysis.StandardType.GGRCTypeADet
 public import CFSG.RankThree.PartOne.S12.Sec1511EILin
 public import TauCeti.Combinatorics.SimpleGraph.BranchComponents
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -23,166 +24,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem l05nBL_refl_conj {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
-    {φ : MulAut ↥Bs} (h : GGIsReflection p φ) (ψ : MulAut ↥Bs) :
-    GGIsReflection p (ψ * φ * ψ⁻¹) := by
-  refine ⟨by rw [conj_pow, h.1, mul_one, mul_inv_cancel], ?_⟩
-  rw [← h.2]
-  congr 1
-  refine Nat.card_congr (Equiv.subtypeEquiv (ψ⁻¹ : MulAut ↥Bs).toEquiv fun b => ?_)
-  show ψ (φ (ψ⁻¹ b)) = b ↔ φ (ψ⁻¹ b) = ψ⁻¹ b
-  constructor
-  · intro hb
-    have h1 := congrArg (ψ⁻¹ : MulAut ↥Bs) hb
-    rwa [MulAut.inv_apply_self] at h1
-  · intro hb
-    rw [hb, MulAut.apply_inv_self]
-
-theorem l05nBL_lin_conj {p : ℕ} [Fact p.Prime] {E : Type} [Group E] {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] (ι : Additive E ≃+ V) (u φ : MulAut E)
-    {g : Module.Dual (ZMod p) V} {z : V}
-    (hφ : ∀ v, ggLin (p := p) ι φ v = v - g v • z) (v : V) :
-    ggLin (p := p) ι (u * φ * u⁻¹) v =
-      v - g ((ggLin (p := p) ι u).symm v) • ggLin (p := p) ι u z := by
-  rw [map_mul, map_mul, map_inv]
-  show ggLin (p := p) ι u (ggLin (p := p) ι φ ((ggLin (p := p) ι u).symm v)) = _
-  rw [hφ, map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
-theorem l05nBL_closure_conj {E : Type} [Group E] (S : Subgroup E) (u : E) (hu : u ∈ S) :
-    Subgroup.map (MulAut.conj u).toMonoidHom S = S := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hu hy) (Subgroup.inv_mem _ hu)
-  · intro x hx
-    refine Subgroup.mem_map.mpr ⟨u⁻¹ * x * u, ?_, ?_⟩
-    · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hu) hx) hu
-    · show u * (u⁻¹ * x * u) * u⁻¹ = x
-      group
-
-theorem l05nBL_rankOne {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] {f f' : Module.Dual (ZMod p) V} {x x' : V}
-    (hf : f x = 2) (_hf' : f' x' = 2) (h : ∀ v, f v • x = f' v • x') :
-    ∃ c : (ZMod p)ˣ, x' = (c : ZMod p) • x ∧ f' = (↑(c⁻¹) : ZMod p) • f := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
-  have hx0 : x ≠ 0 := by
-    intro hx
-    rw [hx, map_zero] at hf
-    exact h2 hf.symm
-  have hfx : f' x ≠ 0 := by
-    intro h0
-    have h1 := h x
-    rw [hf, h0, zero_smul] at h1
-    exact hx0 ((smul_eq_zero.mp h1).resolve_left h2)
-  have hc0 : 2 * (f' x)⁻¹ ≠ 0 := mul_ne_zero h2 (inv_ne_zero hfx)
-  have hxc : x' = (2 * (f' x)⁻¹) • x := by
-    have h1 := h x
-    rw [hf] at h1
-    have h2' : (f' x)⁻¹ • ((2 : ZMod p) • x) = x' := by
-      calc (f' x)⁻¹ • ((2 : ZMod p) • x) = (f' x)⁻¹ • (f' x • x') :=
-            congrArg ((f' x)⁻¹ • ·) h1
-        _ = ((f' x)⁻¹ * f' x) • x' := smul_smul (f' x)⁻¹ (f' x) x'
-        _ = (1 : ZMod p) • x' := by rw [inv_mul_cancel₀ hfx]
-        _ = x' := one_smul _ _
-    calc x' = (f' x)⁻¹ • ((2 : ZMod p) • x) := h2'.symm
-      _ = ((f' x)⁻¹ * 2) • x := smul_smul (f' x)⁻¹ (2 : ZMod p) x
-      _ = (2 * (f' x)⁻¹) • x := by rw [mul_comm]
-  refine ⟨Units.mk0 (2 * (f' x)⁻¹) hc0, hxc, ?_⟩
-  apply LinearMap.ext
-  intro v
-  have h1' : f v • x = (f' v * (2 * (f' x)⁻¹)) • x := by
-    rw [h v, hxc]
-    exact smul_smul (f' v) (2 * (f' x)⁻¹) x
-  have hzero : (f v - f' v * (2 * (f' x)⁻¹)) • x = 0 := by
-    rw [sub_smul, h1', sub_self]
-  have hcoe : f v - f' v * (2 * (f' x)⁻¹) = 0 :=
-    (smul_eq_zero.mp hzero).resolve_right hx0
-  have hfv : f' v * (2 * (f' x)⁻¹) = f v := (sub_eq_zero.mp hcoe).symm
-  change f' v = (2 * (f' x)⁻¹)⁻¹ * f v
-  calc f' v = (f' v * (2 * (f' x)⁻¹)) * (2 * (f' x)⁻¹)⁻¹ := by
-        rw [mul_assoc, mul_inv_cancel₀ hc0, mul_one]
-    _ = f v * (2 * (f' x)⁻¹)⁻¹ := by rw [hfv]
-    _ = (2 * (f' x)⁻¹)⁻¹ * f v := by rw [mul_comm]
-
-theorem l05nBL_cartan_eq_zero_iff {Λ : Type} {M : CoxeterMatrix Λ} {C : Matrix Λ Λ ℤ}
-    (hC : GGIntCartan M C) {i j : Λ} (hij : i ≠ j) : C i j = 0 ↔ M.M i j = 2 := by
-  constructor
-  · intro h
-    rcases hC.2 i j hij with ⟨hm, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
-    · exact hm
-    · rw [h] at h1; exact absurd h1 (by norm_num)
-    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
-    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
-  · intro h
-    rcases hC.2 i j hij with ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
-    · exact h1
-    · exact absurd (hm.symm.trans h) (by norm_num)
-    · exact absurd (hm.symm.trans h) (by norm_num)
-    · exact absurd (hm.symm.trans h) (by norm_num)
-
-theorem l05nBL_weylFixed {ι : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M) :
-    GGIsWeylMatrixFixed M := h
-
-theorem l05nBL_nonempty {ι : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M) :
-    Nonempty ι := by
-  rcases h with ⟨n, e, hn, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-
-theorem l05nBL_graph_adj {Λ : Type} [Fintype Λ] {M : CoxeterMatrix Λ}
-    {C : Matrix Λ Λ ℤ} (hWM : GGIsWeylMatrix M) (hC : GGIntCartan M C) (i j : Λ) :
-    (TauCeti.diagramGraph C).Adj i j ↔ i ≠ j ∧ M.M i j ≠ 2 := by
-  have hFT : TauCeti.IsFiniteType C :=
-    isFiniteType_of_ggIsWeylMatrixFixed (l05nBL_weylFixed hWM) hC
-  rw [TauCeti.IsFiniteType.diagramGraph_adj_iff hFT]
-  constructor
-  · rintro ⟨hij, hCij⟩
-    exact ⟨hij, fun hM => hCij ((l05nBL_cartan_eq_zero_iff hC hij).2 hM)⟩
-  · rintro ⟨hij, hMij⟩
-    exact ⟨hij, fun h0 => hMij ((l05nBL_cartan_eq_zero_iff hC hij).1 h0)⟩
-
-theorem l05nBL_rtg_mono {α : Type} {r p : α → α → Prop} (h : ∀ a b, r a b → p a b)
-    {a b : α} (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (h _ _ hbc)
-
-theorem l05nBL_reindex_trans {ι κ ν : Type} (M : CoxeterMatrix ι) (e : ι ≃ κ)
-    (f : κ ≃ ν) : (M.reindex e).reindex f = M.reindex (e.trans f) := by
-  apply CoxeterMatrix.ext
-  funext x y
-  simp only [CoxeterMatrix.reindex_apply, Equiv.symm_trans_apply]
-
-theorem l05nBL_weyl_reindex {ι κ : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M)
-    (f : ι ≃ κ) : GGIsWeylMatrix (M.reindex f) := by
-  rcases h with ⟨n, e, hn, h | ⟨hn, h⟩ | ⟨hn, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
-  · exact Or.inl ⟨n, e.trans f, hn, Or.inl (by rw [h, l05nBL_reindex_trans])⟩
-  · exact Or.inl ⟨n, e.trans f, by omega, Or.inr (Or.inl ⟨hn, by rw [h, l05nBL_reindex_trans]⟩)⟩
-  · exact Or.inl ⟨n, e.trans f, by omega,
-      Or.inr (Or.inr ⟨hn, by rw [h, l05nBL_reindex_trans]⟩)⟩
-  · exact Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nBL_reindex_trans]⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nBL_reindex_trans]⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nBL_reindex_trans]⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f,
-      by rw [h, l05nBL_reindex_trans]⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans f,
-      by rw [h, l05nBL_reindex_trans]⟩))))
-
-theorem l05nBL_intCartan_reindex {Γ Δ : Type} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (h : GGIntCartan M C) (e : Δ ≃ Γ) :
-    GGIntCartan (M.reindex e.symm) (fun o o' => C (e o) (e o')) := by
-  constructor
-  · intro o
-    simpa using h.1 (e o)
-  · intro o o' hne
-    have hene : e o ≠ e o' := fun hh => hne (e.injective hh)
-    have hh := h.2 (e o) (e o') hene
-    simpa only [CoxeterMatrix.reindex_apply, Equiv.symm_symm] using hh
 
 @[expose] def l05nBL_sideSum {G : Type} [Group G] [Finite G] (k : ℕ) (p : ℕ) [Fact p.Prime]
     (Bs X J : Subgroup G) : Prop :=
@@ -226,8 +67,8 @@ theorem l05nBL_reindex {G : Type} [Group G] [Finite G] (k : ℕ) {p : ℕ} [Fact
   refine ⟨Λj, inferInstance, inferInstance, Λa, inferInstance, inferInstance,
     M.reindex e.symm, (fun o o' => C (e o) (e o')), MJ, V, inferInstance, inferInstance,
     ι, φ ∘ e, h ∘ e, α ∘ e, hcard1, hcard2, hk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact l05nBL_weyl_reindex hWM e.symm
-  · exact l05nBL_intCartan_reindex hC e
+  · exact l05nTn_weyl_reindex hWM e.symm
+  · exact l05nTA_intCartan_reindex hC e
   · exact hWMJ
   · intro j j'
     rw [CoxeterMatrix.reindex_apply, Equiv.symm_symm]
@@ -331,7 +172,7 @@ theorem ggResL_rank_core_add_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact
       rw [hgen]
       exact Subgroup.subset_closure ⟨i, rfl⟩
     have hfix : φ i ⟨x, hxBs⟩ = ⟨x, hxBs⟩ :=
-      ggResI_automizer_fix hxBs hxL (φ i) hmem
+      ggResII_automizer_fix hxBs hxL (φ i) hmem
     have hfixlin : ggLin (p := p) ι (φ i) v = v := by
       dsimp only [v]
       exact (ggLin_fix_iff (p := p) ι (φ i) ⟨x, hxBs⟩).mp hfix
@@ -371,7 +212,7 @@ theorem ggResK_rank_core_add_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact
       rw [hgen]
       exact Subgroup.subset_closure ⟨i, rfl⟩
     have hfix : φ i ⟨y, hyBs⟩ = ⟨y, hyBs⟩ :=
-      ggResI_automizer_fix hyBs hyK (φ i) hmem
+      ggResII_automizer_fix hyBs hyK (φ i) hmem
     have hfixlin : ggLin (p := p) ι (φ i) v = v := by
       dsimp only [v]
       exact (ggLin_fix_iff (p := p) ι (φ i) ⟨y, hyBs⟩).mp hfix
@@ -408,7 +249,7 @@ theorem ggResJ_rootKernel_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
       have hmem : φ i ∈ ggAutomizer J Bs := by
         rw [hgen]
         exact Subgroup.subset_closure ⟨i, rfl⟩
-      have hfix := ggResI_automizer_fix b.2.1 hJb (φ i) hmem
+      have hfix := ggResII_automizer_fix b.2.1 hJb (φ i) hmem
       exact ggResI_alpha_eq_zero_of_refl ι (hlin i) (hrefl i)
         ((ggLin_fix_iff (p := p) ι (φ i) ⟨b.1, b.2.1⟩).mp hfix)⟩
   let g : ↥F → ↥K := fun v =>

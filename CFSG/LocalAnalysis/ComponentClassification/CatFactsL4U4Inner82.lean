@@ -61,7 +61,7 @@ theorem cf82Inner_of_diagCase (hD : DiagCase) : CF82Inner := by
     rcases htype with hL | hU | hA
     · rcases hq4 with h1 | h3
       · exact (hDcall (Or.inl ⟨hL, h1⟩)).elim
-      obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+      obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
       let : Fintype F := Fintype.ofFinite F
       have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
       set e' : ↥L ≃* LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 4 F :=
@@ -73,7 +73,7 @@ theorem cf82Inner_of_diagCase (hD : DiagCase) : CF82Inner := by
     · rcases hq4 with h1 | h3
       swap
       · exact (hDcall (Or.inr ⟨hU, h3⟩)).elim
-      obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+      obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
       have hUF : LocalAnalysis.ComponentInitial.UnitaryFieldData p f K' :=
         ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
       exact fun u v => commutator_mem_range_conj_of_mulEquiv eU
@@ -115,13 +115,13 @@ theorem cf82Inner_of_diagCase (hD : DiagCase) : CF82Inner := by
   set eZ : ↥L ⧸ center ↥L ≃* ↥L :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot with heZ
   refine ⟨hαL, fun hL => ?_, fun hU => ?_⟩
-  · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
     let : Fintype F := Fintype.ofFinite F
     have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
     have := card_mod_four_of_inner_L4 hZ2 (hFq ▸ hq) (eZ.trans eL) hℓZ hℓ2 hs hs2
       (by rw [hFq]; exact hsq) hy's hyℓ
     rwa [hFq] at this
-  · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
     have hUF : LocalAnalysis.ComponentInitial.UnitaryFieldData p f K' :=
       ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
     exact card_mod_four_of_inner_U4 hUF hZ2 hp2 (eZ.trans eU) hℓZ hℓ2 hs hs2 hsq hy's hyℓ

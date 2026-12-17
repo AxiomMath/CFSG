@@ -13,8 +13,7 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.U
 open CFSG.ComponentClassification.Burgoyne.PSL (signMat compInd commute_signMat_iff)
-open CFSG.ComponentClassification.CatLeafProof.EndOddLin (two_ne_zero_of_unitary quatBlock_uBlock
-  quatBlock_prSLHom)
+open CFSG.ComponentClassification.CatLeafProof.EndOddLin (quatBlock_uBlock quatBlock_prSLHom)
 open scoped MatrixGroups commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (hu : UnitaryFieldData p f K) {n : ℕ}
@@ -36,7 +35,7 @@ variable [Finite K]
 
 theorem noL2At_uSign (hp2 : p ≠ 2) (hn1 : 1 ≤ n) {J : Finset (Fin n)} {a b : Fin n}
     (ha : a ∈ J) (hb : b ∉ J) : NoL2At (uConjAut hu hn1 (uSign hu J)) := by
-  have h2 := two_ne_zero_of_unitary hu hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   obtain ⟨F, _, _, hF, ⟨e₂⟩⟩ := C.exists_statedSU_two_equiv hu
   have hZ := scalars_subgroupOf_le_center (H := StatedSU n (p ^ f) K)
   have hle : ∀ {I : Finset (Fin n)}, (I = J ∨ I = Jᶜ) →
@@ -63,8 +62,8 @@ theorem noL2At_uSign (hp2 : p ≠ 2) (hn1 : 1 ≤ n) {J : Finset (Fin n)} {a b :
 
 theorem noL2At_uPairA (hp2 : p ≠ 2) {m : ℕ} (hm : 3 ≤ m) (hn1 : 1 ≤ m + m) {l : K}
     (hl : l ≠ 0) (hN : hu.norm l = -1) :
-    NoL2At (uConjAut hu hn1 (uPairA (m := m) hu (two_ne_zero_of_unitary hu hp2) hl hN)) := by
-  have h2 := two_ne_zero_of_unitary hu hp2
+    NoL2At (uConjAut hu hn1 (uPairA (m := m) hu (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2) hl hN)) := by
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   have hZ := scalars_subgroupOf_le_center (H := StatedSU (m + m) (p ^ f) K)
   set A := uPairA (m := m) hu h2 hl hN with hA
   set L₀ := (prSLHom (m := m) hu h2 hl hN).range with hL₀
@@ -134,7 +133,7 @@ theorem noL2At_uConjAut (hp2 : p ≠ 2) (hn : 6 ≤ n) {A : uU hu n}
   have := hu.finite
   have : Fact p.Prime := ⟨hu.prime⟩
   have := hu.charP
-  have h2 := two_ne_zero_of_unitary hu hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   have hn1 : 1 ≤ n := by omega
   set Am := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hAm
   have hU : (Am.map hu.bar)ᵀ * Am = 1 := (mem_uU hu).1 A.2

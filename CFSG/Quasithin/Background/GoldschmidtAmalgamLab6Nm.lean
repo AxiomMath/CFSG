@@ -42,15 +42,6 @@ theorem TwoNat.of_oneSide {A B : Subgroup D} {z c : D} {V V₂ : Subgroup D}
   moves_z := hz
   moves_c := hc
 
-theorem index_two_inv_mul_mem {H K : Subgroup D} (h2 : H.relIndex K = 2) {x y : D} (hx : x ∈ K)
-    (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) : x⁻¹ * y ∈ H := by
-  obtain ⟨a, haK, -, hall⟩ := Subgroup.relIndex_eq_two_iff_exists_notMem_and'.mp h2
-  have h1 : a * x ∈ H := (hall x hx).resolve_right hxH
-  have h2' : a * y ∈ H := (hall y hy).resolve_right hyH
-  have := H.mul_mem (H.inv_mem h1) h2'
-  have e : (a * x)⁻¹ * (a * y) = x⁻¹ * y := by group
-  rwa [e] at this
-
 section Vertex
 
 variable (A B : Subgroup D)

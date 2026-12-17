@@ -78,7 +78,7 @@ theorem gS_mem : ∀ g ∈ gS, ev g ∈ QS.originalSubgroup := by
 theorem not_mem_of_conj {g x : Equiv.Perm (Fin 26)}
     (hg : g ∈ QA.originalSubgroup) (hx : x ∉ QP.originalSubgroup) :
     g * x * g⁻¹ ∉ QP.originalSubgroup := fun h =>
-  hx ((conj_mem_iff l33_conj_mem hg x).1 (by rwa [MulAut.conj_apply]))
+  hx ((CFSG.Certificates.Kernel.PkCV.OutR.conj_mem_iff l33_conj_mem hg x).1 (by rwa [MulAut.conj_apply]))
 
 theorem l33_outCent3 :
     ∀ τ ∈ QA.originalSubgroup, τ ^ 2 = 1 → τ ∉ QP.originalSubgroup →

@@ -49,9 +49,9 @@ theorem val_mem_fsuUL_of_mem_commV (h37 : Vol2Native.A37ForSQTKCat)
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ haC) hwC
   have hb1 : b = 1 := by
     have htb : t * b * t⁻¹ ∈ fsuUL T L I ⊓ Subgroup.centralizer (L : Set G) := by
-      refine ⟨mem_conjugate_iff'.mp hb, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
+      refine ⟨ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
       have hl' : t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hl
       have hc := Subgroup.mem_centralizer_iff.mp hbC _ hl'
       calc l * (t * b * t⁻¹) = t * ((t⁻¹ * l * t) * b) * t⁻¹ := by group
@@ -100,7 +100,7 @@ theorem exists_mul_of_mem_fixV_thompsonJ (h37 : Vol2Native.A37ForSQTKCat)
 include D in
 theorem fsuVM_le_baum' (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h2 : Ch10.Case10_1_1Two T L I) : fsuVM T L I ≤ baum T :=
-  (fsuVM_le_thompsonJ h37 h38 h2 D).trans (B2F.thompsonJ_le_baum T)
+  (fsuVM_le_thompsonJ h37 h38 h2 D).trans (C5.thompsonJ_le_baum' T)
 
 theorem vOne_comm (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h2 : Ch10.Case10_1_1Two T L I) (ht : t ∈ T) (htn : t ∉ Subgroup.normalizer (L : Set G))

@@ -41,7 +41,7 @@ lemma coroot'_comp_of_root_perm (hsc : P.corootSpan ℤ = ⊤) {f : X ≃ₗ[ℤ
     rintro _ ⟨j, rfl⟩
     refine ⟨e.symm (P.reflectionPerm i (e j)), f.injective ?_⟩
     simp only [hf, Equiv.apply_symm_apply, P.root_reflectionPerm, Module.preReflection_apply,
-      map_sub, map_smul, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+      map_sub, map_smul, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       P.reflection_apply]
   have h₂ : P.coroot' (e.symm i) (P.root (e.symm i)) = 2 := by
     simp [P.root_coroot'_eq_pairing]
@@ -69,7 +69,7 @@ variable (P)
   root_weightMap := by ext; simp [hf]
   coroot_coweightMap := by
     funext i
-    simp only [Function.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply]
+    simp only [Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply]
     rw [LinearEquiv.symm_apply_eq]
     ext x
     simpa using LinearMap.congr_fun (coroot'_comp_of_root_perm hsc hf i) x

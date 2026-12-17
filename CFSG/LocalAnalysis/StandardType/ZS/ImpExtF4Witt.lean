@@ -24,7 +24,7 @@ theorem phiForm_polarBilin_apply (f : Module.Basis (Fin 4) (ZMod p) U) (x y : U)
   apply Finset.sum_congr rfl
   intro i hi
   rw [map_add]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   ring_nf
 
 theorem phiForm_polar_basis (f : Module.Basis (Fin 4) (ZMod p) U) (m : U)

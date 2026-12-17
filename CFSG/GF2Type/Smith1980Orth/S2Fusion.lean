@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -19,7 +20,7 @@ theorem odd_ncard_nonzero_singular {V : Type*} [AddCommGroup V] [Module (ZMod 2)
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have hc := S12DW.natCard_eq_four_pow hV
   have h2 := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q
-    (S12DW.polar_eq_zero_imp hQ) hc
+    (polar_eq_zero_imp hQ) hc
   have h0 := S12DW.ncard_eq_zero_eq Q
   have hsplit : {v : V | Q v = 0}.ncard = {v : V | v ≠ 0 ∧ Q v = 0}.ncard + 1 := by
     have e : {v : V | Q v = 0} = insert 0 {v : V | v ≠ 0 ∧ Q v = 0} := by
@@ -122,12 +123,12 @@ theorem singV_subset : D.singV ⊆ Vt S D.g D.t := orbit_subset_Vt D.good.ht D.g
 
 theorem zero_notMem_singV : (0 : S.Qt) ∉ D.singV := by
   rintro ⟨x, -, h0⟩
-  exact cl_conj_z_ne_zero S D.good.H.conj_mem D.good.H.conj_ne
+  exact Setting.cl_conj_z_ne_zero S D.good.H.conj_mem D.good.H.conj_ne
     ((LinearEquiv.map_eq_zero_iff _).mp h0.symm)
 
 theorem zero_notMem_orbitMbar : (0 : S.Qt) ∉ D.orbitMbar := by
   rintro ⟨x, -, h0⟩
-  exact cl_conj_z_ne_zero S D.good.H.conj_mem D.good.H.conj_ne
+  exact Setting.cl_conj_z_ne_zero S D.good.H.conj_mem D.good.H.conj_ne
     ((LinearEquiv.map_eq_zero_iff _).mp h0.symm)
 
 theorem exists_form_singV :
@@ -283,7 +284,7 @@ theorem exists_conj_eq_of_mem_M1 {h : G} (hQ : h * S.z * h⁻¹ ∈ S.QG)
   · have ht1 : (m' : G) * (D.g * S.z * D.g⁻¹) * (m' : G)⁻¹ ≠ 1 := by
       rw [show (m' : G) * (D.g * S.z * D.g⁻¹) * (m' : G)⁻¹
         = ((m' : G) * D.g) * S.z * ((m' : G) * D.g)⁻¹ from by group]
-      exact conj_z_ne_one S _
+      exact Setting.s12_conj_z_ne_one S _
     have htz : (m' : G) * (D.g * S.z * D.g⁻¹) * (m' : G)⁻¹ ≠ S.z := by
       rw [show (m' : G) * (D.g * S.z * D.g⁻¹) * (m' : G)⁻¹
         = ((m' : G) * D.g) * S.z * ((m' : G) * D.g)⁻¹ from by group]
@@ -325,7 +326,7 @@ theorem conj_mem_Q_iff {x : G} :
         conj_mem_QG' S κ.2 D.good.H.conj_mem
       have hbz : (κ : G) * D.g * S.z * ((κ : G) * D.g)⁻¹ ≠ S.z :=
         conj_ne_z' S κ.2 D.good.H.conj_ne
-      have hb1 : (κ : G) * D.g * S.z * ((κ : G) * D.g)⁻¹ ≠ 1 := conj_z_ne_one S _
+      have hb1 : (κ : G) * D.g * S.z * ((κ : G) * D.g)⁻¹ ≠ 1 := Setting.s12_conj_z_ne_one S _
       rcases (S.cl_eq_cl_iff hbQ hxQ).mp hyx.symm with h | h
       · exact isConj_iff.mpr ⟨(κ : G) * D.g, h.symm⟩
       · obtain ⟨u, -, hu⟩ := S.exists_conj_eq_mul_z hbQ hb1 hbz

@@ -86,43 +86,6 @@ theorem eig_eq_xc_aux {x : Fin 8 → ZMod 5}
   funext j
   fin_cases j <;> simp [xc, E5, e5Rows, Fin.sum_univ_four, f5, f7, f3, f6] <;> ring
 
-theorem sl2_eq_one_of_central_charTwo {F : Type} [Field F] [CharP F 2]
-    {X : Matrix.SpecialLinearGroup (Fin 2) F}
-    (h : ∀ Z : Matrix.SpecialLinearGroup (Fin 2) F, X * Z = Z * X) : X = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  obtain ⟨a, b, c, d, hX⟩ : ∃ a b c d : F, (X : Matrix (Fin 2) (Fin 2) F) = !![a, b; c, d] :=
-    ⟨_, _, _, _, Matrix.eta_fin_two _⟩
-  let U : Matrix.SpecialLinearGroup (Fin 2) F :=
-    ⟨!![1, 1; 0, 1], by rw [Matrix.det_fin_two_of]; ring⟩
-  let V : Matrix.SpecialLinearGroup (Fin 2) F :=
-    ⟨!![1, 0; 1, 1], by rw [Matrix.det_fin_two_of]; ring⟩
-  have hu : (X : Matrix (Fin 2) (Fin 2) F) * !![1, 1; 0, 1] =
-      !![1, 1; 0, 1] * (X : Matrix (Fin 2) (Fin 2) F) := congrArg Subtype.val (h U)
-  have hv : (X : Matrix (Fin 2) (Fin 2) F) * !![1, 0; 1, 1] =
-      !![1, 0; 1, 1] * (X : Matrix (Fin 2) (Fin 2) F) := congrArg Subtype.val (h V)
-  rw [hX] at hu hv
-  have hu00 : a = a + c := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hu 0) 0
-  have hu01 : a + b = b + d := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hu 0) 1
-  have hv00 : a + b = a := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hv 0) 0
-  have hdet : a * d - b * c = 1 := by
-    have := X.2
-    rw [hX, Matrix.det_fin_two_of] at this
-    exact this
-  have hc : c = 0 := by linear_combination -hu00
-  have hb : b = 0 := by linear_combination hv00
-  have had : d = a := by linear_combination -hu01
-  rw [hb, hc, had] at hdet
-  have ha : a = 1 := by
-    have : (a - 1) * (a - 1) = 0 := by linear_combination hdet + (1 - a) * h2
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
-  apply Subtype.ext
-  rw [hX, hb, hc, had, ha]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 @[expose] def pairZ (x : Fin 8 → ZMod 5) (v : Fin 8 → ℤ) : ZMod 5 :=
   ∑ i, x i * ((v i : ℤ) : ZMod 5)
 

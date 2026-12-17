@@ -3,6 +3,7 @@ module
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.LocalAnalysis.StandardType.GGSpFrameRefl
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -12,19 +13,9 @@ open Module
 
 variable {𝕜 : Type*} [Field 𝕜] {V : Type*} [AddCommGroup V] [Module 𝕜 V]
 
-private theorem mem_ker_sub_one_iff {u : Module.End 𝕜 V} {x : V} :
-    x ∈ LinearMap.ker (u - 1) ↔ u x = x := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
-
 private theorem mem_ker_add_one_iff {u : Module.End 𝕜 V} {x : V} :
     x ∈ LinearMap.ker (u + 1) ↔ u x = -x := by
   rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
-
-private theorem isCompl_ker_sub_one_ker_add_one (h2 : (2 : 𝕜) ≠ 0)
-    {s : Module.End 𝕜 V} (hs : s * s = 1) :
-    IsCompl (LinearMap.ker (s - 1)) (LinearMap.ker (s + 1)) := by
-  simpa [Module.End.eigenspace_def, sub_neg_eq_add] using
-    CFSG.StandardType.SpFrame.isCompl_eigenspace_one_neg_one (V := V) h2 hs
 
 private theorem commute_apply {s t : Module.End 𝕜 V} (h : s * t = t * s) (x : V) :
     s (t x) = t (s x) := by
@@ -64,7 +55,7 @@ private theorem mapsTo_add_one {P : Submodule 𝕜 V} {u : Module.End 𝕜 V}
 private theorem mul_sub_one_apply_of_mem_ker_sub_one {s t : Module.End 𝕜 V}
     (hst : s * t = t * s) {x : V} (hx : x ∈ LinearMap.ker (s - 1)) :
     (s * t - 1) x = (t - 1) x := by
-  have hx1 : s x = x := (mem_ker_sub_one_iff (u := s)).1 hx
+  have hx1 : s x = x := (mem_ker_sub_one_iff (f := s)).1 hx
   rw [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self, commute_apply hst x, hx1,
     LinearMap.sub_apply, one_apply_eq_self]
 
@@ -191,10 +182,10 @@ theorem finrank_add_two_mul_finrank_inf {𝕜 : Type*} [Field 𝕜] (h2 : (2 : �
   set B' : Submodule 𝕜 V := LinearMap.ker (t + 1) with hB'
   have hAA' : IsCompl A A' := by
     rw [hA, hA']
-    exact isCompl_ker_sub_one_ker_add_one h2 hs
+    exact isCompl_eigen h2 hs
   have hBB' : IsCompl B B' := by
     rw [hB, hB']
-    exact isCompl_ker_sub_one_ker_add_one h2 ht
+    exact isCompl_eigen h2 ht
   have htA : ∀ x ∈ A, t x ∈ A := by
     rw [hA]
     exact mapsTo_ker_sub_one_of_commute hst.symm

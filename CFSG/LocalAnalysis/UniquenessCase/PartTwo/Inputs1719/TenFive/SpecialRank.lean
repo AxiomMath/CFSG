@@ -8,6 +8,7 @@ import CFSG.Quasithin.Background.B1Coprime
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Hyperplanes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -18,30 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour
 open CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations (hyperplanes)
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) : Odd (Nat.card E) := by
-  have : Finite (MulAut W) := MulEquiv.finite_left
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p E := fun y => ⟨1, Subtype.ext (by simpa using hE.2 y y.2)⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := p)).mp hpg
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
-omit [Finite W] in
-private theorem hypPart_stable_of_mem_normalizer {E D : Subgroup (MulAut W)} {x : MulAut W}
-    (hnormE : x ∈ normalizer (E : Set (MulAut W)))
-    (hnormD : x ∈ normalizer (D : Set (MulAut W))) :
-    ∀ m ∈ hypPart E D, x m ∈ hypPart E D := by
-  intro m hm
-  refine ⟨?_, ?_⟩
-  · have hm' : m ∈ commV E := by
-      rw [commV_eq_commSub]
-      exact hm.1
-    have h := commV_apply_mem_of_mem_normalizer hnormE hm'
-    rw [commV_eq_commSub] at h
-    exact h
-  · exact fixV_apply_mem_of_mem_normalizer hnormD hm.2
 
 omit [Finite W] in
 private theorem stableUnder_hypPart_of_center {H : Subgroup (MulAut W)}
@@ -71,21 +48,7 @@ private theorem stableUnder_hypPart_of_center {H : Subgroup (MulAut W)}
       simpa [MulAut.conj_apply, hcentral y (hD hy)] using hy
     · intro z hz
       exact ⟨z, hz, by simp [MulAut.conj_apply, hcentral z (hD hz)]⟩
-  exact hypPart_stable_of_mem_normalizer hnormE hnormD m hm
-
-private theorem hypPart_decomposition (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) :
-    iSupIndep (fun D : hyperplanes p E => hypPart E D) ∧
-      (⨆ D : hyperplanes p E, hypPart E D) = commSub ⊤ E := by
-  have hodd := odd_card_of_isElemAbelian (W := W) hp hp2 hE
-  have hU : StableUnder E (commSub ⊤ E) := by
-    intro x hx u hu
-    exact mem_commSub_of_mem_normalizer (Subgroup.le_normalizer hx) hu
-  have hAU : commSub (commSub ⊤ E) E = commSub ⊤ E := by
-    have h := commV_eq_commSub_commV (P := E) (S := E) hW hodd le_rfl
-    rw [commV_eq_commSub] at h
-    exact h.symm
-  exact CFSG.LocalAnalysis.WeakClosure81.inf_fixV_hyperplane_decomposition hW hp hp2 E hE hU hAU
+  exact SevenFour.h74_hypPart_stable_of_mem_normalizer hnormE hnormD m hm
 
 omit [Finite W] in
 private theorem iSupIndep_commSub_of_le {p : ℕ} {E : Subgroup (MulAut W)} {x : MulAut W}
@@ -138,7 +101,7 @@ private theorem mul_ncard_hypSupp_le_of_commSub (hW : ∀ w : W, w ^ 2 = 1) {p :
   have hfin : s.Finite := (finite_hyperplanes p E).subset (fun D hD => hD.1)
   have hmem : ∀ D ∈ hfin.toFinset, D ∈ s := fun D hD => hfin.mem_toFinset.mp hD
   have hsub : ∀ D ∈ hfin.toFinset, D ∈ hyperplanes p E := fun D hD => (hmem D hD).1
-  obtain ⟨hdec, -⟩ := hypPart_decomposition hW hp hp2 hE
+  obtain ⟨hdec, -⟩ := SevenFour.h74_hypPart_decomposition hW hp hp2 hE
   have hNind := iSupIndep_commSub_of_le hdec hNle
   have hsum := rk_iSup_commSub_eq_sum hNind hfin.toFinset hsub
   have hle : (⨆ D ∈ hfin.toFinset,
@@ -159,8 +122,8 @@ private theorem mem_all_hypSupp_eq_one (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp
     (hp2 : p ≠ 2) {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) {z : MulAut W}
     (hzE : z ∈ E) (hz : ∀ D, D ∈ hypSupp p E → z ∈ D) : z = 1 := by
   classical
-  have hodd := odd_card_of_isElemAbelian (W := W) hp hp2 hE
-  obtain ⟨-, hsup⟩ := hypPart_decomposition hW hp hp2 hE
+  have hodd := SevenFour.h74_odd_card (W := W) hp hp2 hE
+  obtain ⟨-, hsup⟩ := SevenFour.h74_hypPart_decomposition hW hp hp2 hE
   have hfixU : commSub ⊤ E ≤ fixV (Subgroup.zpowers z) := by
     rw [← hsup]
     refine iSup_le fun D => ?_
@@ -299,7 +262,7 @@ private theorem sixteen_le_mul_ncard {p N k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     16 ≤ (p - 1) * p ^ (N - 1) * dParam p * k := by
   have hp1 : 1 ≤ p := hp.one_lt.le
   have h1 : 1 ≤ p ^ (N - 1) := Nat.one_le_pow _ _ (by omega)
-  rcases odd_prime_cases hp hp2 with h | h | h | h11
+  rcases prime_cases_B hp hp2 with h | h | h | h11
   · subst h
     have hk : 2 ≤ k := hk3 rfl
     have hN2 : 2 ≤ N := hN3 rfl
@@ -420,7 +383,7 @@ theorem sixteen_le_rk_commSub_of_isSpecialType (hW : ∀ w : W, w ^ 2 = 1) {p e 
       CFSG.LieType.SeitzGeneration.HyperBlocks.sup_zpowers_eq hp hD.1.1 hD.1.2 hxE hxD
     have hfix : fixV D ⊓ fixV (Subgroup.zpowers x) =
         fixV ((center ↥H).map H.subtype) := by
-      rw [← FixVLat.fixV_sup_eq, hsup]
+      rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf, hsup]
     have hbot : hypPart ((center ↥H).map H.subtype) D ⊓ fixV (Subgroup.zpowers x) = ⊥ := by
       unfold hypPart
       rw [inf_assoc, hfix]

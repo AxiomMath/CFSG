@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedData
 public import CFSG.LieType.Chevalley.WeylRootTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -14,12 +15,12 @@ variable (t : TwistTag) (K : Type) [Field K] (σ : K →+* K)
 theorem height_permLattice_pos_iff
     (α : Fin t.tag.rank → ℤ) :
     0 < height (permLattice t.perm α) ↔ 0 < height α := by
-  rw [height_permLattice]
+  rw [ToralSign.height_permLattice]
 
 theorem height_permLattice_neg_iff
     (α : Fin t.tag.rank → ℤ) :
     height (permLattice t.perm α) < 0 ↔ height α < 0 := by
-  rw [height_permLattice]
+  rw [ToralSign.height_permLattice]
 
 theorem image_permLattice_posRoots :
     permLattice t.perm '' {α | IsRoot t.tag α ∧ 0 < height α} =
@@ -27,10 +28,10 @@ theorem image_permLattice_posRoots :
   ext β
   constructor
   · rintro ⟨α, ⟨hα, hpos⟩, rfl⟩
-    exact ⟨hα.permLattice t.cartan_perm, by rwa [height_permLattice]⟩
+    exact ⟨hα.permLattice t.cartan_perm, by rwa [ToralSign.height_permLattice]⟩
   · rintro ⟨hβ, hpos⟩
     exact ⟨permLattice t.perm.symm β, ⟨hβ.permLattice (cartan_perm_symm t.cartan_perm),
-      by rwa [height_permLattice]⟩, permLattice_permLattice_symm _ _⟩
+      by rwa [ToralSign.height_permLattice]⟩, permLattice_permLattice_symm _ _⟩
 
 theorem image_permLattice_negRoots :
     permLattice t.perm '' {α | IsRoot t.tag α ∧ height α < 0} =
@@ -38,10 +39,10 @@ theorem image_permLattice_negRoots :
   ext β
   constructor
   · rintro ⟨α, ⟨hα, hneg⟩, rfl⟩
-    exact ⟨hα.permLattice t.cartan_perm, by rwa [height_permLattice]⟩
+    exact ⟨hα.permLattice t.cartan_perm, by rwa [ToralSign.height_permLattice]⟩
   · rintro ⟨hβ, hneg⟩
     exact ⟨permLattice t.perm.symm β, ⟨hβ.permLattice (cartan_perm_symm t.cartan_perm),
-      by rwa [height_permLattice]⟩, permLattice_permLattice_symm _ _⟩
+      by rwa [ToralSign.height_permLattice]⟩, permLattice_permLattice_symm _ _⟩
 
 theorem twistHom_canonicalRep
     (w : WeylGroup t.tag) :
@@ -53,13 +54,6 @@ theorem canonicalRep_mem_twistedFixedGroup
     {w : WeylGroup t.tag} (hw : weylTwist t w = w) :
     canonicalRep (coxeterSystem t.tag) K w ∈ twistedFixedGroup t K σ :=
   (coe_mem_twistedFixedGroup_iff t K σ (nrep t.tag K w)).2 (by rw [twistC_nrep, hw])
-
-theorem map_map_conj {G H : Type*} [Group G] [Group H] (f : G →* H) (g : G) (L : Subgroup G) :
-    (L.map (MulAut.conj g).toMonoidHom).map f = (L.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
 
 variable {σ} (hσ : Function.Surjective σ)
 include hσ
@@ -83,7 +77,7 @@ theorem map_twistHom_rootSubgroup
     (rootSubgroup t.tag K α).map (twistHom t K σ) =
       rootSubgroup t.tag K (permLattice t.perm α) := by
   obtain ⟨w, i, rfl⟩ := isRoot_iff_exists_smul_single.1 hα
-  rw [← (canonical_weyl_root_transport t.tag K).2.1 w _ (isRoot_single _ i), map_map_conj,
+  rw [← (canonical_weyl_root_transport t.tag K).2.1 w _ (isRoot_single _ i), map_map_conj_comm,
     map_twistHom_rootSubgroup_single t K hσ, twistHom_canonicalRep,
     (canonical_weyl_root_transport t.tag K).2.1 _ _ (isRoot_single _ _), ← permLattice_single,
     weylTwist_smul_permLattice]

@@ -4,6 +4,8 @@ public import Certificates.Kernel.Sporadic.OddCore.ON2125G
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Kernel.Sporadic.OddCore.ON2120F
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -26,20 +28,6 @@ open CertificateChecks.KernelSpor.ON2119 CertificateChecks.KernelSpor.ON2120
 @[expose] noncomputable def bF (e : LiftEntry) (j x : Nat) : Nat := P (e.words.getD j []) x
 
 @[expose] noncomputable def bFI (e : LiftEntry) (j x : Nat) : Nat := PI (e.words.getD j []) x
-
-theorem ne_of_not_beq {a b : Nat} (h : (!Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
-theorem bltT {i k : Nat} (h : i < k) : Nat.blt i k = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem bltF {i k : Nat} (h : ¬ i < k) : Nat.blt i k = false := by
-  cases hc : Nat.blt i k with
-  | false => rfl
-  | true => rw [Nat.blt_eq] at hc; exact absurd hc h
 
 @[expose] noncomputable def deltaF (e e' : LiftEntry) (nw cw vw : List Nat) (ε : Bool) (i x : Nat) :
     Nat :=
@@ -154,7 +142,7 @@ theorem good_delta {e e' : LiftEntry} (he : e.words.length = 3) (he' : e'.words.
     have e1 : deltaF e e' nw cw vw ε i = fun x => PI nw (bF e i (P nw x)) := by
       funext x
       unfold deltaF
-      rw [bltT h3]
+      rw [CFSG.blt_t h3]
     rw [e1, ← getElem!_pos _ i (by rw [lift_size he]; exact h3)]
     exact good_conjArr (good_PI nw).1 (good_P nw) (good_b he i (by rw [lift_size he]; exact h3))
   · rw [Array.getElem_append_right (by simp [lift_size he]; omega)]
@@ -167,7 +155,7 @@ theorem good_delta {e e' : LiftEntry} (he : e.words.length = 3) (he' : e'.words.
       have e1 : deltaF e e' nw cw vw false i = fun x => CT (P cw (bF e' (i - 3) (PI cw (CIT x)))) := by
         funext x
         unfold deltaF
-        rw [bltF h3]
+        rw [CFSG.blt_false h3]
       rw [e1]
       exact good_cConj (good_conjArr (good_P cw) (good_PI cw).1 hb)
     | true =>
@@ -176,7 +164,7 @@ theorem good_delta {e e' : LiftEntry} (he : e.words.length = 3) (he' : e'.words.
           (bF e' (i - 3) (wordF 3 (bFI e') vw.reverse (PI cw (CIT x)))))) := by
         funext x
         unfold deltaF
-        rw [bltF h3]
+        rw [CFSG.blt_false h3]
       rw [e1]
       exact good_cConj (good_conjArr (good_P cw) (good_PI cw).1
         (good_conjArr hbv hbvi.1 hb))
@@ -214,7 +202,7 @@ theorem exclOK_of {L : List LiftEntry} {W : NonextWords} {rel : List Nat} {x : E
       simp only [deltaImgs, Array.size_append, Array.size_map, lift_size he, lift_size he']
     rw [hsz] at hg
     rw [(hg.2.2 0 (by norm_num)).1]
-    have := ne_of_not_beq (hδ ε hε)
+    have := CFSG.ne_of_not_beq (hδ ε hε)
     simpa [bne] using this
 
 theorem innerOK_of {L : List LiftEntry} {y : InnerRec} (h : innerP L y = true) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeGLCore
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -124,8 +125,8 @@ theorem exists_perfect_centralizer_proj
     · have hc1 : (c : K) = 1 := by
         have : Subsingleton Kˣ := by
           refine ⟨fun u v => Units.ext ?_⟩
-          have hu := CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hK u
-          have hv := CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hK v
+          have hu := eq_zero_or_one_of_card_two hK u
+          have hv := eq_zero_or_one_of_card_two hK v
           rcases hu with hu | hu <;> rcases hv with hv | hv
           · rw [hu, hv]
           · exact absurd hu u.ne_zero

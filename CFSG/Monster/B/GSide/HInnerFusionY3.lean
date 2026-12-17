@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Monster.B.GSide.HInnerFusionY3Cert
 public import CFSG.Monster.B.GSide.HInnerFusionI3
 public import Certificates.Certificate45
 public import Certificates.Certificate46
@@ -39,26 +38,19 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -66,7 +58,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -75,22 +66,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3124
 public import Certificates.Certificate3125
@@ -118,22 +100,17 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -162,7 +139,7 @@ theorem y3Cert_parts :
     qmul gArr (sqCode 8) (qmul gArr (autApply gArr (liftImgsN 8).toArray 9) 9) = 7618823 ∧
     innerTy innerTab 7618823 = 3 ∧ qmul gArr 128 7618823 = qmul gArr 7618823 128 ∧
     innerTy innerTab (qmul gArr 128 7618823) = 3 := by
-  have h := y3CertOK_eq_true
+  have h := CertificateChecks.Batch3136.y3CertOK_eq_true
   simp only [y3CertOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   exact h
 
@@ -272,11 +249,11 @@ theorem witness_aSet :
   · have h := conj_mem_Qs (g := g⁻¹) (Jbar.op.inv_mem hg) (qS_mem 128)
     rwa [inv_inv] at h
   · exact conj_mem_jClass hg (mem_jClass_of_innerTy (by norm_num) h128)
-  · rw [← e7, conj_mul_conj', conj_mul_conj', qS_comm_of_code hyc]
-  · rw [← e7, conj_mul_conj', rank_conj_inv, qS_mul]
+  · rw [← e7, conj_mul_conj_inv, conj_mul_conj_inv, qS_comm_of_code hyc]
+  · rw [← e7, conj_mul_conj_inv, rank_conj_inv, qS_mul]
     exact rank_of_innerTy_three (qmul_lt _ _) hy33
-  · rw [conj_mul_conj', conj_mul_conj', hs₀c]
-  · rw [conj_mul_conj', hs₀2, e7]
+  · rw [conj_mul_conj_inv, conj_mul_conj_inv, hs₀c]
+  · rw [conj_mul_conj_inv, hs₀2, e7]
 
 theorem sq_of_mem_aSet
     {c : Sbp} (hc : c ∈ aSet) : ∃ s : Sbp, s * c = c * s ∧ s * s = qS 7 := by
@@ -291,8 +268,8 @@ theorem sq_of_mem_aSet
     rw [hc₂]
     group
   refine ⟨k₁ * k₂⁻¹ * s * (k₁ * k₂⁻¹)⁻¹, ?_, ?_⟩
-  · rw [hcc, conj_mul_conj', conj_mul_conj', hsc]
-  · rw [conj_mul_conj', hs2, hk7]
+  · rw [hcc, conj_mul_conj_inv, conj_mul_conj_inv, hsc]
+  · rw [conj_mul_conj_inv, hs2, hk7]
 
 theorem square_of_rank_pair_Q
     {y : Sbp} (hyQ : y ∈ Qs) (hy2 : y * y = 1)
@@ -305,8 +282,8 @@ theorem square_of_rank_pair_Q
     refine ⟨?_, conj_mem_jClass hg labelS_mem_jClass, ?_, ?_⟩
     · have h := conj_mem_Qs (g := g⁻¹) (Jbar.op.inv_mem hg) labelS_mem
       rwa [inv_inv] at h
-    · rw [← e7, conj_mul_conj', conj_mul_conj', hyc]
-    · rw [← e7, conj_mul_conj', rank_conj_inv, hrcy]
+    · rw [← e7, conj_mul_conj_inv, conj_mul_conj_inv, hyc]
+    · rw [← e7, conj_mul_conj_inv, rank_conj_inv, hrcy]
   obtain ⟨s, hsc, hs2⟩ := sq_of_mem_aSet hc'
   exact ⟨_, sqrt_conj rfl e7 hsc hs2⟩
 

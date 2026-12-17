@@ -25,7 +25,7 @@ theorem clause1
         IsHat ↥L ↥(alternatingGroup (Fin 6))) ∨
       (IsPSU 3 3 1 ↥L ∧ Module.finrank (ZMod 2) V = 6) := by
   have : Finite (GLV V) :=
-    CFSG.Quasithin.Background.Harris.OrdinaryProofs.finite_GLV_of_finite (V := V)
+    SzG11S.M12Vec.finite_glv (V := V)
   have hSQT : CFSG.IsStronglyQuasithin (↥L ⧸ Subgroup.center ↥L) := sqt_quotient_center hS hq
   obtain ⟨p, hp, hp2, hcases⟩ := odd_model_restriction hSQT hodd
   rcases hcases with ⟨f, hf, hm⟩ | hm | hm

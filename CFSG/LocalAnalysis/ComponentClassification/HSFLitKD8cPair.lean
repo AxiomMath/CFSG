@@ -15,13 +15,6 @@ open KD7 KD8ab
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
 
-theorem R8_conj_refl_z : ∀ b : ZMod 8, (b = 2 ∨ b = 6) → ∀ u : (ZMod 8)ˣ, (u = 1 ∨ u = -1) →
-    ∀ c e : ZMod 8, dbit8 e = 0 →
-      aff8 u (2 * c) * aff8 (-1) e * (aff8 u (2 * c))⁻¹ = z8 * aff8 (-1) e →
-      aff8 u (2 * c) = aff8 1 b ∨ aff8 u (2 * c) = (aff8 1 b)⁻¹ ∨
-        aff8 u (2 * c) = aff8 1 b * aff8 (-1) e ∨ aff8 u (2 * c) = (aff8 1 b)⁻¹ * aff8 (-1) e := by
-  decide
-
 theorem xx (S : KDBase A C) : S.x * S.x = S.z := (pow_two S.x).symm
 
 theorem mem_xB_of_conj_refl {r τ : X} (h : IsRefl S r) (hτ : τ ∈ S.TE)
@@ -44,7 +37,7 @@ theorem mem_xB_of_conj_refl {r τ : X} (h : IsRefl S r) (hτ : τ ∈ S.TE)
       ← L2K.ψX_mul (mul_mem hs.1 h.mem.1) (inv_mem hs.1), hsr, L2K.ψX_mul (z_mem_T S) h.mem.1,
       ψX_z S]
   have hxR := S.x_mem
-  have hxT := x_mem_T S
+  have hxT := KD46.x_mem_T S
   rcases R8_conj_refl_z b₀ hb₀ u hu c e' he' hc8 with h1 | h1 | h1 | h1 <;> rw [hψs] at h1
   · left
     rw [L2K.eq_of_ψX_eq hs hxR (h1.trans hx.symm), ← mul_assoc, inv_mul_cancel, one_mul]
@@ -79,7 +72,7 @@ variable (P : CPair S T₁)
 theorem zk_mem_B : S.z * P.V.ki ∈ S.B := mul_mem Frame.z_mem_B P.V.ki_mem_B
 
 theorem zk_comm {g : X} (hg : g ∈ S.TE) : S.z * P.V.ki * g = g * (S.z * P.V.ki) :=
-  central_of_mem_B S P.zk_mem_B hg
+  KD46.comm_B_TE S P.zk_mem_B hg
 
 theorem x_mul_yW : S.x * P.W.yi = S.z * P.V.yi := by rw [P.hyy, ← mul_assoc, xx S]
 
@@ -165,7 +158,7 @@ theorem tau_not_mem_xB : S.x⁻¹ * (P.V.D.w₁⁻¹ * P.W.D.v) ∉ S.B := by
     rw [hn] at h1
     have h2 : P.V.D.w₁ * (S.x * b) * (S.x * P.V.yi) * (P.V.D.w₁ * (S.x * b))⁻¹ =
         P.V.D.w₁ * (S.x * (b * (S.x * P.V.yi) * b⁻¹) * S.x⁻¹) * P.V.D.w₁⁻¹ := by group
-    rw [h2, central_of_mem_B S hb P.V.xyi_mem_TE, mul_inv_cancel_right, P.x_conj_xyi,
+    rw [h2, KD46.comm_B_TE S hb P.V.xyi_mem_TE, mul_inv_cancel_right, P.x_conj_xyi,
       show P.V.D.w₁ * (S.z * (S.x * P.V.yi)) * P.V.D.w₁⁻¹ = (P.V.D.w₁ * S.z * P.V.D.w₁⁻¹) *
         (P.V.D.w₁ * (S.x * P.V.yi) * P.V.D.w₁⁻¹) by group, P.V.w₁_conj_z] at h1
     calc P.V.D.w₁ * (S.x * P.V.yi) * P.V.D.w₁⁻¹ =
@@ -191,7 +184,7 @@ theorem tau_not_mem_xB : S.x⁻¹ * (P.V.D.w₁⁻¹ * P.W.D.v) ∉ S.B := by
           (S.x * b) := by rw [pow_two, hn, hb']; group
       _ = S.z * S.x * (P.V.ki * b' * S.x) * b := by rw [hw2, hw]; group
       _ = S.z * S.x * (S.x * (P.V.ki * b')) * b := by
-          rw [central_of_mem_B S (mul_mem P.V.ki_mem_B hb'B) (R_le_TE S S.x_mem)]
+          rw [KD46.comm_B_TE S (mul_mem P.V.ki_mem_B hb'B) (R_le_TE S S.x_mem)]
       _ = S.z * (S.x * S.x) * (P.V.ki * b') * b := by group
       _ = P.V.ki * (b' * b) := by rw [xx S, zz S, one_mul, mul_assoc]
   have hbb : b * b = 1 := by rw [← pow_two, sq_of_mem_B S hb]
@@ -225,7 +218,7 @@ theorem w₁_conj_xyi : P.V.D.w₁ * (S.x * P.V.yi) * P.V.D.w₁⁻¹ = S.x * P.
   have h2 : P.V.D.w₁ * (S.x * P.V.yi) * b * (S.x * P.V.yi) *
       (P.V.D.w₁ * (S.x * P.V.yi) * b)⁻¹ = P.V.D.w₁ * ((S.x * P.V.yi) *
         (b * (S.x * P.V.yi) * b⁻¹) * (S.x * P.V.yi)⁻¹) * P.V.D.w₁⁻¹ := by group
-  rwa [h2, central_of_mem_B S hb P.V.xyi_mem_TE, mul_inv_cancel_right,
+  rwa [h2, KD46.comm_B_TE S hb P.V.xyi_mem_TE, mul_inv_cancel_right,
     mul_inv_cancel_right] at h1
 
 theorem u_conj_w₁ : P.V.D.u * P.V.D.w₁ * P.V.D.u⁻¹ = P.V.D.w₁ * (S.z * P.V.ki) := by

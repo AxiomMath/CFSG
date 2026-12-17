@@ -26,11 +26,6 @@ theorem fsuL0_le_fsuM (T L : Subgroup G) : fsuL0 T L ≤ fsuM T L :=
 theorem le_fsuM (T L : Subgroup G) : T ≤ fsuM T L :=
   le_normalizer_conjClosure L T
 
-theorem fsuL0_le_sup (T L : Subgroup G) : fsuL0 T L ≤ L ⊔ T :=
-  conjClosure_le fun _ ht _ hl =>
-    (L ⊔ T).mul_mem ((L ⊔ T).mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hl))
-      ((L ⊔ T).inv_mem (Subgroup.mem_sup_right ht))
-
 theorem sup_le_fsuM (T L : Subgroup G) : L ⊔ T ≤ fsuM T L :=
   sup_le ((le_fsuL0 T L).trans (fsuL0_le_fsuM T L)) (le_fsuM T L)
 
@@ -53,16 +48,6 @@ theorem le_normalizer_of_normal_fsuM {T L : Subgroup G}
   (le_fsuM T L).trans ((Subgroup.normal_subgroupOf_iff_le_normalizer
     ((le_fsuL0 T L).trans (fsuL0_le_fsuM T L))).mp hn)
 
-theorem pCoreOf_ne_bot_of_faithful {T L : Subgroup G} (h : quasithinIsFaithfulLocal T L) :
-    pCoreOf 2 L ≠ ⊥ := by
-  intro h2
-  apply h.2.2.2
-  rw [quasithinV2, h2]
-  have hb : Subgroup.closure {z : G | z ∈ (⊥ : Subgroup G) ⊓
-      Subgroup.centralizer ((⊥ : Subgroup G) : Set G) ∧ z ^ 2 = 1} = ⊥ :=
-    le_bot_iff.mp ((Subgroup.closure_le _).mpr fun _ hz => hz.1.1)
-  rw [hb, Subgroup.commutator_bot_left]
-
 variable [Finite G]
 
 theorem mem_cComp_fsuL0 {T L : Subgroup G} (h : quasithinIsLocal T L) :
@@ -77,15 +62,10 @@ theorem pCoreOf_fsuM_ne_bot {T L : Subgroup G} (h : quasithinIsFaithfulLocal T L
     pCoreOf 2 (fsuM T L) ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro hM
-  apply pCoreOf_ne_bot_of_faithful h
+  apply Ch11.SecE.pCoreOf_ne_bot_of_faithful h
   have hle := A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp (mem_cComp_fsuM h.1))
   rw [hM] at hle
   exact le_bot_iff.mp hle
-
-theorem a38ForSQTKCat_proved
-    : Vol2Native.A38ForSQTKCat :=
-  Vol2Native.a38ForSQTKCat_of_facts CFSG.Quasithin.mult2Fact Vol2Native.a134SQTKFactCat
-    Vol2Native.a36CoreForSQTKCat_proved Vol2Native.a37ForSQTKCat_proved
 
 theorem ncard_and_a38Types (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠ b * a)

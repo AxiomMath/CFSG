@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abBSylowC
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abBTrData
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -43,10 +44,10 @@ theorem ι_mem_A {a : MB} (ha : MB.inQC a = true) :
   simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hg
   have hE0 : ∀ e : MB, MB.inE0 e = true →
       B.ι e ∈ S.Q0 S.y S.k B.G.D₁.w₁ B.G.D₁.w₂ ⊔ B.G.D₁.C₁ := fun e he =>
-    mem_sup_left (B.G.V₁.E0_le_Q0 (B.ι_mem_E0 he))
+    Subgroup.mem_sup_left (B.G.V₁.E0_le_Q0 (B.ι_mem_E0 he))
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [B.ι_w₂]; exact mem_sup_left B.G.V₁.w₂_mem_Q0
-  · rw [B.ι_w₁]; exact mem_sup_left B.G.V₁.w₁N_mem_Q0
+  · rw [B.ι_w₂]; exact Subgroup.mem_sup_left B.G.V₁.w₂_mem_Q0
+  · rw [B.ι_w₁]; exact Subgroup.mem_sup_left B.G.V₁.w₁N_mem_Q0
   · rw [map_mul, B.ι_t, B.ι_v]
     refine B.G.V₁.tvN_mem_Q0C1 ?_
     have := congrArg B.ι MB.w₂_conj_v
@@ -129,7 +130,7 @@ theorem card_Nm_centralizer {m : X} (hm : m ∈ D.T2) (hm2 : m * m = 1) {τ : MB
       apply B.ι_injective
       rw [← hact e (MB.inQ1_of_inQC e (MB.inQC_of_inE0 e he)), h1, ← map_inv,
         show e⁻¹ = e from inv_eq_of_mul_eq_one_right (MB.E0L_sq e ((MB.mem_E0L e).mp he))]
-    have h2 := KD8abC.card_le_of_orbit I horb
+    have h2 := card_le_of_orbit I horb
     calc 8 * (MB.commL D.p φ).length ≤ Nat.card (D.Nm m) := hge
       _ ≤ I.card * Nat.card (D.Nm m ⊓ centralizer ({m} : Set X) : Subgroup X) := h2
       _ ≤ _ := Nat.mul_le_mul_right _ hIcard

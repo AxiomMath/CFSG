@@ -61,8 +61,8 @@ public theorem normal_complement_even
   have hcomp : QM.IsComplement' DM :=
     isComplement'_of_disjoint_sup_eq_top_of_normal QM DM hdisjointM hsupM
   have hcard : Nat.card Q * Nat.card D = Nat.card M := by
-    simpa [QM, DM, natCard_subgroupOf_eq Q M hQle,
-      natCard_subgroupOf_eq D M hDle] using hcomp.card_mul_card
+    simpa [QM, DM, rankThree_card_subgroupOf_eq Q M hQle,
+      rankThree_card_subgroupOf_eq D M hDle] using hcomp.card_mul_card
   have hprodEven : Even (Nat.card Q * Nat.card D) :=
     hcard.symm ▸ hM.card_even
   exact (Nat.even_mul.mp hprodEven).resolve_right
@@ -83,7 +83,7 @@ public theorem hypothesisA1_of_normal_complement
   exact
     { two_transitive := h2trans
       point_stabilizer :=
-        ⟨QuotientGroup.mk 1, (baseCoset_stabilizer M).symm⟩
+        ⟨QuotientGroup.mk 1, (MulAction.stabilizer_quotient M).symm⟩
       involution_t := ht
       t_not_mem_H := htM
       D_eq := rfl

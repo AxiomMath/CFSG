@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Lift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.TransferComm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HLambda
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Data
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,34 +13,6 @@ namespace CFSG.EvenSporadicStandard.Induction
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard
   CFSG.EvenSporadicStandard.Solomon78 CFSG.EvenSporadicStandard.Induction.Closing
 open scoped commutatorElement
-
-theorem commutator_mul_of_commute {H : Type} [Group H] {ℓ ℓ' d d' : H} (h1 : Commute ℓ d)
-    (h2 : Commute ℓ d') (h3 : Commute ℓ' d) (h4 : Commute ℓ' d') :
-    ⁅ℓ * d, ℓ' * d'⁆ = ⁅ℓ, ℓ'⁆ * ⁅d, d'⁆ := by
-  set X : H := d * d' * d⁻¹ with hX
-  have hXℓ : Commute ℓ⁻¹ X := ((h1.inv_left.mul_right h2.inv_left).mul_right h1.inv_left.inv_right)
-  have hY : Commute ℓ'⁻¹ (X * d'⁻¹) :=
-    ((h3.inv_left.mul_right h4.inv_left).mul_right h3.inv_left.inv_right).mul_right
-      h4.inv_left.inv_right
-  have e1 : ℓ * d * (ℓ' * d') * (ℓ * d)⁻¹ * (ℓ' * d')⁻¹ =
-      ℓ * ℓ' * X * ℓ⁻¹ * (d'⁻¹ * ℓ'⁻¹) := by
-    rw [hX, mul_inv_rev, mul_inv_rev]
-    have : d * ℓ' = ℓ' * d := h3.eq.symm
-    calc ℓ * d * (ℓ' * d') * (d⁻¹ * ℓ⁻¹) * (d'⁻¹ * ℓ'⁻¹)
-        = ℓ * (d * ℓ') * d' * d⁻¹ * ℓ⁻¹ * (d'⁻¹ * ℓ'⁻¹) := by simp only [mul_assoc]
-      _ = ℓ * ℓ' * (d * d' * d⁻¹) * ℓ⁻¹ * (d'⁻¹ * ℓ'⁻¹) := by rw [this]; simp only [mul_assoc]
-  have e2 : ℓ * ℓ' * X * ℓ⁻¹ * (d'⁻¹ * ℓ'⁻¹) = ℓ * ℓ' * ℓ⁻¹ * (X * d'⁻¹) * ℓ'⁻¹ := by
-    calc ℓ * ℓ' * X * ℓ⁻¹ * (d'⁻¹ * ℓ'⁻¹) = ℓ * ℓ' * (X * ℓ⁻¹) * d'⁻¹ * ℓ'⁻¹ := by
-          simp only [mul_assoc]
-      _ = ℓ * ℓ' * (ℓ⁻¹ * X) * d'⁻¹ * ℓ'⁻¹ := by rw [hXℓ.eq]
-      _ = ℓ * ℓ' * ℓ⁻¹ * (X * d'⁻¹) * ℓ'⁻¹ := by simp only [mul_assoc]
-  have e3 : ℓ * ℓ' * ℓ⁻¹ * (X * d'⁻¹) * ℓ'⁻¹ = ℓ * ℓ' * ℓ⁻¹ * ℓ'⁻¹ * (X * d'⁻¹) := by
-    calc ℓ * ℓ' * ℓ⁻¹ * (X * d'⁻¹) * ℓ'⁻¹ = ℓ * ℓ' * ℓ⁻¹ * ((X * d'⁻¹) * ℓ'⁻¹) := by
-          simp only [mul_assoc]
-      _ = ℓ * ℓ' * ℓ⁻¹ * (ℓ'⁻¹ * (X * d'⁻¹)) := by rw [hY.eq]
-      _ = ℓ * ℓ' * ℓ⁻¹ * ℓ'⁻¹ * (X * d'⁻¹) := by simp only [mul_assoc]
-  simp only [commutatorElement_def]
-  rw [e1, e2, e3, hX]
 
 theorem le_of_perfect_of_le_sup_solvable {H : Type} [Group H] {L C J : Subgroup H}
     (hC : C ≤ centralizer (L : Set H)) (hCs : Group.IsSolvable ↥C)
@@ -183,7 +156,7 @@ theorem false_of_perfect_fixed {p : ℕ} (hout : OutTwo (↥L ⧸ center ↥L))
     refine Subgroup.commutator_le.2 fun a ha b hb => ?_
     exact comm_mem_sup (K₀ := centralizer (L : Set H)) S.perfect hout le_rfl
       (fun x hx y hy => ⟨fun _ => ⟨fun _ => hy, fun _ => hx⟩, fun _ => mul_mem hx hy⟩)
-      (fun g hg x hx => conj_mem_centralizer hg hx) (hJ₂N ha) (hJ₂N hb)
+      (fun g hg x hx => ThStd.normalizer_conj_mem_centralizer hg hx) (hJ₂N ha) (hJ₂N hb)
   have hCsolv : Group.IsSolvable ↥(centralizer (L : Set H)) := by
     obtain ⟨S₀, hS₀⟩ := S.cyclicSylow
     exact isSolvable_of_cyclic_sylow_two fun P => (MulEquiv.isCyclic (Sylow.equiv P S₀)).mpr hS₀

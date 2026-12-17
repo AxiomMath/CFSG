@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterTransfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Chain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,7 +37,7 @@ theorem row_not_standard_of_K (s : TauCeti.SporadicName) (k : ℕ) (hchain : Sol
   intro hL
   obtain ⟨L', K, t, u, hStd', hL', h, hK⟩ := hchain G L hStd hL
   have := h.simpleL
-  have hZ : center L' = ⊥ := center_eq_bot_of_simple_nonabelian h.nonabelianL
+  have hZ : center L' = ⊥ := center_eq_bot_of_nonabelian h.nonabelianL
   have hq : IsSporadic (L' ⧸ center L') s := by
     obtain ⟨e⟩ := hL'
     exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩

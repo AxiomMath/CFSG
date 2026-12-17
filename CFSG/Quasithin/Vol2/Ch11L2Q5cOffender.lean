@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts36K
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModCoord
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,7 +15,7 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped MatrixGroups Pointwise
 open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField (Gamma gammaToMulAut gammaToMulAut_inl
   even_SL2_full_automorphism_semilinear_model original_outer_elementary_card_and_rank linearKernel
-  mem_linearKernel_iff char_two_of_card)
+  mem_linearKernel_iff)
 
 theorem factL2Offender_holds : FactL2Offender := by
   intro U _ _ _ Hs Gm P e he4 hGm hP hPN hGP hO A hA
@@ -56,7 +59,7 @@ theorem factL2Offender_holds : FactL2Offender := by
       congr 1
       apply Subtype.ext
       exact Subgroup.mem_centralizer_iff.mp hc.2 g' g'.2
-    have h1 := H13.eq_one_of_mem_center hcent
+    have h1 := eq_one_of_mem_center_sl2 hcent
     have h2 : (⟨c, hcG⟩ : ↥Gm) = 1 := ι.injective (h1.trans (map_one ι).symm)
     exact congrArg Subtype.val h2
   have hC2 : IsPGroup 2 C := by
@@ -87,7 +90,7 @@ theorem factL2Offender_holds : FactL2Offender := by
     simpa using hCGm _ hcN hgN
   have hHsC : Hs ≤ Subgroup.normalizer (C : Set (MulAut U)) := by
     intro h hh
-    apply H13.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro c hc
     refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hh (Subgroup.mem_inf.mp hc).1) (inv_mem hh), ?_⟩
     rw [Subgroup.mem_centralizer_iff]

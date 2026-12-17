@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F4Reductions
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F4Native
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion
 open CFSG.ASVolI.ChF
-
-theorem burnsideF4n_facts46All
-    (h46 : F_4_6) : burnsideF4b_Facts46All :=
-  burnsideF4b_Facts46All_of_F46 h46 (burnsideF4b_parabolics_of_compat ChF.nativeChartCompatibility)
 
 theorem burnsideF4n_parabolics :
     burnsideF4b_Parabolics :=
@@ -33,11 +30,11 @@ theorem burnsideF4n_facts46_at
 
 theorem burnside_as_F_4_24_of
     (h45 : F_4_5) (h46 : F_4_6) (h48 : F_4_8) : F_4_24 :=
-  burnsideF4b_F424 (burnsideF4n_facts46All h46) (burnsideF4b_TransExt_of_F46 h46)
-    (burnsideF4b_IotaSmall_of (burnsideF4n_facts46All h46) h45) h48
+  burnsideF4b_F424 (burnsideF4k_facts46All h46) (burnsideF4b_TransExt_of_F46 h46)
+    (burnsideF4b_IotaSmall_of (burnsideF4k_facts46All h46) h45) h48
 
 theorem burnside_as_F_4_26_of
     (h46 : F_4_6) (h48 : F_4_8) : F_4_26 :=
-  burnsideF4b_F426 (burnsideF4n_facts46All h46) h48
+  burnsideF4b_F426 (burnsideF4k_facts46All h46) h48
 
 end CFSG.ASVolI

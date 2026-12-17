@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi24CheckInputs
+import CFSG.F3.ConjBFSW
+import CFSG.Shared.Mathlib.Algebra.Order.Group.Nat
 
 public section
 
@@ -22,9 +24,6 @@ theorem ap_set (t : Table) (p : ℕ) (x : UInt32) (k : ℕ) :
     · rw [Array.set!, getElem!_pos _ k (by simpa using hk'), getElem!_pos t k hk',
         Array.getElem_setIfInBounds_ne hk' (Ne.symm hk)]
     · rw [getElem!_neg _ k (by simpa using hk'), getElem!_neg t k hk']
-
-theorem size_set (t : Table) (p : ℕ) (x : UInt32) : (t.set! p x).size = t.size := by
-  simp [Array.set!]
 
 theorem ap_lt (t : Table) (k : ℕ) : ap t k < 2 ^ 32 := (t[k]!).toNat_lt
 
@@ -62,7 +61,7 @@ theorem tPT_succ (O : Enum) (tA tB : Table) (s : ℕ) :
 
 theorem tPT_size (O : Enum) (tA tB : Table) : ∀ s, (tPT O tA tB s).size = nPts
   | 0 => by simp [tPT]
-  | s + 1 => by rw [tPT_succ, tPStep, size_set, tPT_size O tA tB s]
+  | s + 1 => by rw [tPT_succ, tPStep, Fi23.Native.BfsSpec.size_set', tPT_size O tA tB s]
 
 theorem tPT_zero_entry (O : Enum) (tA tB : Table) : ∀ s, ap (tPT O tA tB s) 0 = 0
   | 0 => by
@@ -86,7 +85,7 @@ theorem tPOK_tPTable (O : Enum) (tA tB : Table)
   rw [tPTable_eq]
   change tPOK O tA tB (tPT O tA tB (nPts - 1)) = true
   unfold tPOK
-  rw [Bool.and_eq_true, beq_iff_eq, CFSG.Sporadic.Th.allIn_eq_true]
+  rw [Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff]
   refine ⟨tPT_zero_entry _ _ _ _, fun p hp1 hp => ?_⟩
   rw [beq_iff_eq]
   obtain ⟨s, rfl⟩ : ∃ s, p = s + 1 := ⟨p - 1, by omega⟩
@@ -100,49 +99,6 @@ theorem tPOK_tPTable (O : Enum) (tA tB : Table)
   rw [hfin (s + 1) (by omega), hfin _ (by omega), e, tPT_succ, tPStep, ap_set,
     ite_eq_left ⟨by omega, by rw [tPT_size]; omega⟩, show 1 + s = s + 1 by omega]
   split <;> exact UInt32.toNat_ofNat_of_lt' (ap_lt _ _)
-
-theorem invT_eq_foldl24 (n : ℕ) (P : Table) :
-    invT n P = (List.range' 0 n).foldl
-      (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0) := by
-  unfold invT
-  simp [Id.run]
-  rfl
-
-theorem invT_foldl_spec24 {n : ℕ} (P : Table) (hlt : ∀ i < n, (P[i]!).toNat < n)
-    (hinj : ∀ i < n, ∀ i' < n, (P[i]!).toNat = (P[i']!).toNat → i = i') :
-    ∀ m ≤ n, ((List.range' 0 m).foldl
-        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0)).size = n ∧
-      ∀ i < m, ((List.range' 0 m).foldl
-        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
-          (Array.replicate n 0))[(P[i]!).toNat]! = UInt32.ofNat i := by
-  intro m
-  induction m with
-  | zero => intro _; simp
-  | succ m ih =>
-    intro hm
-    obtain ⟨hs, hi⟩ := ih (by omega)
-    rw [List.range'_concat, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    simp only [zero_add, one_mul]
-    set r := (List.range' 0 m).foldl (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
-      (Array.replicate n 0) with hr
-    refine ⟨by rw [Array.size_setIfInBounds, hs], fun i hi' => ?_⟩
-    have hmn : m < n := by omega
-    have hPm := hlt m hmn
-    have hbound : (P[m]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
-      rw [Array.size_setIfInBounds, hs]; exact hPm
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi' with hlt' | heq
-    · have hne : (P[m]!).toNat ≠ (P[i]!).toNat := fun h' => by
-        have := hinj m hmn i (by omega) h'
-        omega
-      have hbi : (P[i]!).toNat < r.size := by rw [hs]; exact hlt i (by omega)
-      have hbi' : (P[i]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
-        rw [Array.size_setIfInBounds]; exact hbi
-      rw [getElem!_pos (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)) (P[i]!).toNat hbi',
-        Array.getElem_setIfInBounds_ne hbi hne, ← getElem!_pos r (P[i]!).toNat hbi]
-      exact hi i hlt'
-    · subst heq
-      rw [getElem!_pos (r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (P[i]!).toNat hbound,
-        Array.getElem_setIfInBounds_self]
 
 theorem rep_invT24 {G : Type*} [Group G] [MulAction G (Fin 306936)] {T : Table} {g : G}
     (hT : Rep 306936 T g) : Rep 306936 (invT 306936 T) g⁻¹ := by
@@ -161,10 +117,10 @@ theorem rep_invT24 {G : Type*} [Group G] [MulAction G (Fin 306936)] {T : Table} 
     have := congrArg (idx 306936 g⁻¹) h
     rwa [idx_inv_idx, idx_inv_idx] at this
   refine Rep.inv_of_invOK hT ?_
-  rw [invOK, CFSG.Sporadic.Th.allIn_eq_true]
+  rw [invOK, KS.PK.mth_allIn_iff]
   intro i _ hi
-  have h := (invT_foldl_spec24 T hlt hinj 306936 le_rfl).2 i hi
-  rw [← invT_eq_foldl24] at h
+  have h := (Bridge.Fi23.invT_foldl_spec T hlt hinj 306936 le_rfl).2 i hi
+  rw [← KC.Misc.RuBase.invT_eq_foldl] at h
   rw [beq_iff_eq]
   unfold ap
   rw [h, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (hi.trans (by norm_num))]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.T1531Stage2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 theorem Z_le_ZS153 (c : Ctx153 G T Mc M V₁ V₂ t) : quasithinOmegaOneCenter T ≤ ZS153 T M V₁ := by
   refine le_inf c.hyp.Z_le_VZ ?_
   have hZT : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-    (quasithinOmegaOneCenter_le_center T).trans inf_le_right
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_right
   exact hZT.trans (Subgroup.centralizer_le fun x hx => hx.1)
 
 theorem T_le_normalizer_ZS153 (c : Ctx153 G T Mc M V₁ V₂ t) :
@@ -23,7 +25,7 @@ theorem T_le_normalizer_ZS153 (c : Ctx153 G T Mc M V₁ V₂ t) :
   have hTV : T ≤ Subgroup.normalizer (VZ T M : Set G) := c.hyp.T_le.trans c.hyp.le_normalizer
   have hTS : T ≤ Subgroup.normalizer (Sgp153 T V₁ : Set G) :=
     c.hyp.T_le_normalizer_Sgp153 c.decomp
-  exact le_normalizer_inf hTV (hTS.trans (normalizer_le_normalizer_centralizer _))
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTV (hTS.trans (normalizer_le_centralizer_normalizer _))
 
 theorem commutator_T_ZS153 (c : Ctx153 G T Mc M V₁ V₂ t) {a : G} (ha : a ∈ ZS153 T M V₁) {x : G}
     (hx : x ∈ T) : a * x * a⁻¹ * x⁻¹ ∈ quasithinOmegaOneCenter T := by
@@ -33,7 +35,7 @@ theorem commutator_T_ZS153 (c : Ctx153 G T Mc M V₁ V₂ t) {a : G} (ha : a ∈
   have hxa : x * a * x⁻¹ ∈ ZS153 T M V₁ :=
     (Subgroup.mem_normalizer_iff.mp (T_le_normalizer_ZS153 c hx) a).mp ha
   have hZT : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-    (quasithinOmegaOneCenter_le_center T).trans inf_le_right
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_right
   have hZc : ∀ s ∈ T, ∀ z ∈ quasithinOmegaOneCenter T, s * z * s⁻¹ = z := fun s hs z hz => by
     have := Subgroup.mem_centralizer_iff.mp (hZT hz) s hs
     rw [this]
@@ -67,7 +69,7 @@ theorem commutator_T_ZS153 (c : Ctx153 G T Mc M V₁ V₂ t) {a : G} (ha : a ∈
 theorem exists_mul_of_isSylowTwoOf {X T : Subgroup G} (hT : IsSylowTwoOf T X) {b : G} (hb : b ∈ X) :
     ∃ t ∈ T, ∃ o ∈ oTwoUpper X, b = t * o := by
   have hsup : T ⊔ oTwoUpper X = X := by
-    rw [← F6.twoResidual_eq_oTwoUpper]
+    rw [← H13.twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hT
   have hN : T ≤ Subgroup.normalizer (oTwoUpper X : Set G) := hT.1.trans (le_normalizer_oTwoUpper X)
   have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right T (oTwoUpper X) hN

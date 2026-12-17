@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma33
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,35 +50,6 @@ theorem exists_three_squares {F : Type*} [Field F] [Finite F] [CharP F 3] (hF : 
 section Group
 
 variable {G : Type} [Group G]
-
-theorem mem_zpowers_of_pow_three {y z : G} (hy : y ^ 3 = 1) (hz : z ∈ zpowers y) :
-    z = 1 ∨ z = y ∨ z = y⁻¹ := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hz
-  have hy3 : y ^ (3 : ℤ) = 1 := by simpa using hy
-  have hm : y ^ m = y ^ (m % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv m 3, zpow_add, zpow_mul, hy3, one_zpow, mul_one]
-  rw [hm]
-  have hcases : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rcases hcases with h0 | h1 | h2
-  · left
-    rw [h0]
-    simp
-  · right
-    left
-    rw [h1]
-    simp
-  · right
-    right
-    rw [h2]
-    refine eq_inv_of_mul_eq_one_right ?_
-    calc y * y ^ (2 : ℤ) = y ^ 3 := by
-          simp only [zpow_two, pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = 1 := hy
-
-theorem map_conj_zpowers (y h : G) :
-    (zpowers y).map (MulAut.conj h).toMonoidHom = zpowers (h * y * h⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 end Group
 
@@ -222,7 +195,7 @@ theorem eq_zpowers_of_isConj_of_le (hF : 9 < Nat.card F) {x : G} (hx3 : x ^ 3 = 
       v = u ∨ (e = 0 ∧ v = -u) := by
     intro u v hv h
     have hmem : f v * x ^ e ∈ zpowers (f u * x ^ e) := h ▸ mem_zpowers _
-    rcases mem_zpowers_of_pow_three (hpow3 u) hmem with h1 | h2 | h3'
+    rcases eq_one_or_self_or_inv (hpow3 u) hmem with h1 | h2 | h3'
     · exact absurd h1 (hne1 v hv)
     · left
       exact hfinj (mul_right_cancel h2)
@@ -264,7 +237,7 @@ theorem eq_zpowers_of_isConj_of_le (hF : 9 < Nat.card F) {x : G} (hx3 : x ^ 3 = 
     obtain ⟨g, hgx, hgf⟩ := key a ha
     refine ⟨g * g₀, ?_⟩
     have h1 : zpowers (f (a ^ 2 * k) * x ^ e) = L.map (MulAut.conj g).toMonoidHom := by
-      rw [hLke, map_conj_zpowers]
+      rw [hLke, zpowers_map_conj]
       congr 1
       calc f (a ^ 2 * k) * x ^ e = (g * f k * g⁻¹) * (g * x * g⁻¹) ^ e := by rw [hgf, hgx]
         _ = g * (f k * x ^ e) * g⁻¹ := by rw [conj_pow]; group
@@ -288,7 +261,7 @@ theorem eq_zpowers_of_isConj_of_le (hF : 9 < Nat.card F) {x : G} (hx3 : x ^ 3 = 
   have hDel : IsElemAbelian 3 (zpowers (f (a₀ ^ 2 * k) * x ^ e) ⊔
       zpowers (f (a₁ ^ 2 * k) * x ^ e)) := by
     refine CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3
-      (isElemAbelian_zpowers (hpow3 _)) (isElemAbelian_zpowers (hpow3 _)) ?_
+      (GLTheoremA.idiag_elemAbelian_zpowers (hpow3 _)) (GLTheoremA.idiag_elemAbelian_zpowers (hpow3 _)) ?_
     rw [zpowers_le]
     refine mem_centralizer_iff.mpr fun b hb => ?_
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hb
@@ -308,7 +281,7 @@ theorem eq_zpowers_of_isConj_of_le (hF : 9 < Nat.card F) {x : G} (hx3 : x ^ 3 = 
   have hy2D : f (a₂ ^ 2 * k) * x ^ e ∈ zpowers (f (a₀ ^ 2 * k) * x ^ e) ⊔
       zpowers (f (a₁ ^ 2 * k) * x ^ e) := by
     rw [eq_inv_of_mul_eq_one_right hprod]
-    exact inv_mem (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)))
+    exact inv_mem (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)))
   refine hno _ hDW hDel hDcard ⟨{zpowers (f (a₀ ^ 2 * k) * x ^ e),
     zpowers (f (a₁ ^ 2 * k) * x ^ e), zpowers (f (a₂ ^ 2 * k) * x ^ e)},
     Finset.card_eq_three.mpr ⟨_, _, _, hne01, hne02, hne12, rfl⟩, ?_⟩

@@ -28,7 +28,7 @@ theorem s16h_e3_CycTwoSetFrame_exists
   set W : Subgroup (Vtil V₀ V hV) := wTil V₀ V hV L with hWdef
   set Lb : Subgroup (MulAut (Vtil V₀ V hV)) := lBar V₀ V hV L with hLbdef
   set Mb : Subgroup (MulAut (Vtil V₀ V hV)) := Mbar D.M V₀ V hV with hMbdef
-  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hWsq : ∀ w : W, w ^ 2 = 1 := fun w => Subtype.ext (hsq (w : Vtil V₀ V hV))
   have hLbcard : Nat.card ↥Lb = q := by rw [hLbdef]; exact hLp.2
   have : IsCyclic ↥Lb := hLp.1

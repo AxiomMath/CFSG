@@ -24,7 +24,7 @@ theorem core_psl2_25 {K : Type} [Field K] [Finite K]
     norm_num
   have hT8 : Nat.card (T : Subgroup (PSL2 K)) = 8 := by
     rw [Sylow.card_eq_multiplicity, hP, show (7800 : ℕ) = 2 ^ 3 * 975 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp

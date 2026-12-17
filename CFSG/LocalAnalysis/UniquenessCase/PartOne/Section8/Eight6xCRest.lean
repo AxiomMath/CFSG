@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Background.F1Models
 import CFSG.CGT.PushingUpLit.Transport
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,7 +70,7 @@ theorem not_ok69_of_nonabelian_order_27 {K : Type} [Group K] [Finite K] {R : Sub
   exact hanz (h3 (Subgroup.mem_map.mpr
     ⟨⟨a, ha⟩, (k1471r1_upperCentralSeries_two hcard).ge (Subgroup.mem_top _), rfl⟩))
 
-private theorem k1471r2_mem_secondCenter_iff {K : Type} [Group K] (S : Subgroup K) (s : K) :
+public theorem k1471r2_mem_secondCenter_iff {K : Type} [Group K] (S : Subgroup K) (s : K) :
     s ∈ secondCenterSubgroup S ↔ ∃ _ : s ∈ S, ∀ g ∈ S, ∀ h ∈ S,
       h * (s * g * s⁻¹ * g⁻¹) = (s * g * s⁻¹ * g⁻¹) * h := by
   unfold secondCenterSubgroup
@@ -339,43 +341,6 @@ private theorem k1471r3_lift {G : Type} [Group G] [Finite G] {L : Subgroup G} {x
   rw [← hc1, hcy2]
   rfl
 
-private theorem k1471r3_main_sec_iff {K : Type} [Group K] (T : Subgroup K) (s : K) :
-    s ∈ secondCenterSubgroup T ↔ ∃ _ : s ∈ T, ∀ g ∈ T, ∀ h ∈ T,
-      h * (s * g * s⁻¹ * g⁻¹) = (s * g * s⁻¹ * g⁻¹) * h := by
-  unfold secondCenterSubgroup
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine ⟨u.2, fun g hg h hh => ?_⟩
-    have h1 := Subgroup.mem_upperCentralSeries_succ_iff.1 hu ⟨g, hg⟩
-    rw [Subgroup.upperCentralSeries_one] at h1
-    simpa [commutatorElement_def] using congrArg Subtype.val (Subgroup.mem_center_iff.1 h1 ⟨h, hh⟩)
-  · rintro ⟨hs, h⟩
-    refine ⟨⟨s, hs⟩, Subgroup.mem_upperCentralSeries_succ_iff.2 fun y => ?_, rfl⟩
-    rw [Subgroup.upperCentralSeries_one]
-    exact Subgroup.mem_center_iff.2 fun g => Subtype.ext (h y y.2 g g.2)
-
-private theorem k1471r3_main_ctr_iff {K : Type} [Group K] (T : Subgroup K) (s : K) :
-    s ∈ (Subgroup.center ↥T).map T.subtype ↔ s ∈ T ∧ ∀ h ∈ T, h * s = s * h := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine ⟨u.2, fun h hh => ?_⟩
-    simpa using congrArg Subtype.val (Subgroup.mem_center_iff.1 hu ⟨h, hh⟩)
-  · rintro ⟨hs, h⟩
-    exact ⟨⟨s, hs⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext (h g g.2), rfl⟩
-
-private theorem k1471r3_main_step {G : Type} [Group G] {L : Subgroup G} {x : G} {l : ↥L}
-    (hinner : ∀ y ∈ L, (x * y * x⁻¹) * ((l : G) * y * (l : G)⁻¹)⁻¹ ∈ pCoreOf 2 L) (y : ↥L) :
-    ∃ y' : ↥L, (y' : G) = x * y * x⁻¹ ∧ (QuotientGroup.mk y' : Bar2 L) =
-      QuotientGroup.mk l * QuotientGroup.mk y * (QuotientGroup.mk l)⁻¹ := by
-  obtain ⟨o, ho, hoe⟩ := hinner y y.2
-  refine ⟨o * (l * y * l⁻¹), ?_, ?_⟩
-  · have h1 : (o : G) = x * y * x⁻¹ * ((l : G) * y * (l : G)⁻¹)⁻¹ := hoe
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, h1]
-    exact inv_mul_cancel_right _ _
-  · simp [(QuotientGroup.eq_one_iff o).2 ho]
-
 private theorem k1471r3_main_pow {G : Type} [Group G] {L : Subgroup G} {x : G} {l : ↥L}
     (hinner : ∀ y ∈ L, (x * y * x⁻¹) * ((l : G) * y * (l : G)⁻¹)⁻¹ ∈ pCoreOf 2 L) (k : ℕ)
     (y : ↥L) : ∃ y' : ↥L, (y' : G) = x ^ k * y * (x ^ k)⁻¹ ∧ (QuotientGroup.mk y' : Bar2 L) =
@@ -384,7 +349,7 @@ private theorem k1471r3_main_pow {G : Type} [Group G] {L : Subgroup G} {x : G} {
   | zero => exact ⟨y, by simp, by simp⟩
   | succ k ih =>
     obtain ⟨y₁, h1, h2⟩ := ih y
-    obtain ⟨y₂, h3, h4⟩ := k1471r3_main_step hinner y₁
+    obtain ⟨y₂, h3, h4⟩ := k1471r3_lift_conj hinner y₁
     refine ⟨y₂, ?_, ?_⟩
     · rw [h3, h1, pow_succ']
       simp [mul_assoc]
@@ -407,13 +372,6 @@ private theorem k1471r3_main_cube {G : Type} [Group G] {L : Subgroup G} {x : G} 
   rw [hZ] at hc
   exact hc
 
-private theorem k1471r3_main_zpowers {K : Type} [Group K] {a : K} (h : a ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers a) := by
-  rintro ⟨g, k, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 private theorem k1471r3_main_normalizer {K : Type} [Group K] {A : Subgroup K} {d : K}
     (hd : ∀ a ∈ A, a * d = d * a) : Subgroup.zpowers d ≤ normalizer (A : Set K) := by
   rw [Subgroup.le_normalizer_iff]
@@ -422,30 +380,21 @@ private theorem k1471r3_main_normalizer {K : Type} [Group K] {A : Subgroup K} {d
   rw [(hc.zpow_left i).mul_inv_cancel]
   exact hk
 
-private theorem k1471r3_main_mem_sup {K : Type} [Group K] {A : Subgroup K} {d : K}
-    (hd : ∀ a ∈ A, a * d = d * a) {g : K} (hg : g ∈ A ⊔ Subgroup.zpowers d) :
-    ∃ a ∈ A, ∃ i : ℤ, g = a * d ^ i := by
-  have hg' : g ∈ ((A ⊔ Subgroup.zpowers d : Subgroup K) : Set K) := hg
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A _ (k1471r3_main_normalizer hd)] at hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hg'
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  exact ⟨a, ha, i, rfl⟩
-
 private theorem k1471r3_main_central {K : Type} [Group K] {A : Subgroup K} {d : K}
     (hd : ∀ a ∈ A, a * d = d * a) {g : K} (hg : g ∈ A ⊔ Subgroup.zpowers d) :
     g * d = d * g := by
-  obtain ⟨a, ha, i, rfl⟩ := k1471r3_main_mem_sup hd hg
+  obtain ⟨a, ha, i, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hd hg
   have hc : Commute a d := hd a ha
   exact (hc.mul_left (Commute.self_zpow d i).symm).eq
 
 private theorem k1471r3_main_z2_lift {K : Type} [Group K] {A : Subgroup K} {d z : K}
     (hd : ∀ a ∈ A, a * d = d * a) (hz : z ∈ secondCenterSubgroup A) :
     z ∈ secondCenterSubgroup (A ⊔ Subgroup.zpowers d) := by
-  rw [k1471r3_main_sec_iff] at hz ⊢
+  rw [k1471r2_mem_secondCenter_iff] at hz ⊢
   obtain ⟨hzA, hz⟩ := hz
   refine ⟨Subgroup.mem_sup_left hzA, fun g hg h hh => ?_⟩
-  obtain ⟨a₁, ha₁, i, rfl⟩ := k1471r3_main_mem_sup hd hg
-  obtain ⟨a₂, ha₂, j, rfl⟩ := k1471r3_main_mem_sup hd hh
+  obtain ⟨a₁, ha₁, i, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hd hg
+  obtain ⟨a₂, ha₂, j, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hd hh
   have hzc : Commute z d := hd z hzA
   have hzd : Commute z (d ^ i) := hzc.zpow_right i
   have h1 : d ^ i * z⁻¹ * (d ^ i)⁻¹ = z⁻¹ := hzd.inv_left.symm.mul_inv_cancel
@@ -468,7 +417,7 @@ private theorem k1471r3_main_coreA {K : Type} [Group K] {A : Subgroup K} {a d x 
     (hd : ∀ y ∈ A, y * d = d * y) (hx : x = a * d) (hz : z ∈ secondCenterSubgroup A)
     (h2 : ∀ y ∈ secondCenterSubgroup (A ⊔ Subgroup.zpowers d), x * y = y * x) :
     a * z = z * a := by
-  obtain ⟨hzA, -⟩ := (k1471r3_main_sec_iff A z).1 hz
+  obtain ⟨hzA, -⟩ := (k1471r2_mem_secondCenter_iff A z).1 hz
   have h1 := h2 z (k1471r3_main_z2_lift hd hz)
   have h3 := hd z hzA
   rw [hx] at h1
@@ -486,7 +435,7 @@ private theorem k1471r3_main_coreB {K : Type} [Group K] {A : Subgroup K} {a d x 
     ∀ y ∈ A, y * a = a * y := by
   have haP := k1471r3_main_z2_lift hd ha
   have hdP : d ∈ secondCenterSubgroup (A ⊔ Subgroup.zpowers d) := by
-    rw [k1471r3_main_sec_iff]
+    rw [k1471r2_mem_secondCenter_iff]
     refine ⟨Subgroup.mem_sup_right (Subgroup.mem_zpowers d), fun g hg h hh => ?_⟩
     have : d * g * d⁻¹ * g⁻¹ = 1 := by
       rw [← k1471r3_main_central hd hg, mul_inv_cancel_right, mul_inv_cancel]
@@ -516,7 +465,7 @@ private theorem k1471r3_main_dict {G : Type} [Group G] {L : Subgroup G} {St : Su
     (hmap : St.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = S) {z : ↥L} (hz : z ∈ St)
     (h : (QuotientGroup.mk z : Bar2 L) ∈ secondCenterSubgroup S) :
     z ∈ secondCenterSubgroup St := by
-  rw [k1471r3_main_sec_iff] at h ⊢
+  rw [k1471r2_mem_secondCenter_iff] at h ⊢
   obtain ⟨-, h⟩ := h
   refine ⟨hz, fun g hg h' hh' => ?_⟩
   have hgS : (QuotientGroup.mk g : Bar2 L) ∈ S := by
@@ -532,7 +481,7 @@ private theorem k1471r3_main_dict {G : Type} [Group G] {L : Subgroup G} {St : Su
 private theorem k1471r3_main_map_sec {K K' : Type} [Group K] [Group K'] (f : K →* K')
     {T : Subgroup K} {z : K} (hz : z ∈ secondCenterSubgroup T) :
     f z ∈ secondCenterSubgroup (T.map f) := by
-  rw [k1471r3_main_sec_iff] at hz ⊢
+  rw [k1471r2_mem_secondCenter_iff] at hz ⊢
   obtain ⟨hzT, hz⟩ := hz
   refine ⟨Subgroup.mem_map_of_mem f hzT, ?_⟩
   rintro _ ⟨g, hg, rfl⟩ _ ⟨h, hh, rfl⟩
@@ -615,7 +564,7 @@ private theorem k1471r3_main_ok {G : Type} [Group G] [Finite G] {L M X : Subgrou
     (by rintro _ ⟨y, hy, rfl⟩; exact hact y hy)
   rw [← hπa']
   refine ⟨fun s hs => ?_, fun hs => ?_⟩
-  · obtain ⟨hsS, -⟩ := (k1471r3_main_sec_iff S s).1 hs
+  · obtain ⟨hsS, -⟩ := (k1471r2_mem_secondCenter_iff S s).1 hs
     obtain ⟨z, hz, rfl⟩ : s ∈ St.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := hmap.symm ▸ hsS
     have h1 := hA _ (k1471r3_main_map_sec L.subtype (k1471r3_main_dict hinj hmap hz hs))
     exact congrArg (fun u : ↥L => (QuotientGroup.mk u : Bar2 L)) (Subtype.ext h1)
@@ -647,7 +596,7 @@ theorem ok69_of_inner_action {G : Type} [Group G] [Finite G] {D : Data G}
   exact k1471r3_main_ok hLM hXM hX3 hx hx1 hx3
     (fun P₀ hP₀M hP₀3 hXP₀ => (h69 hsig 3 Nat.prime_three (by norm_num) E hEM hEel hEcard hEΓ 3 X
       Nat.prime_three hXM hX3 hEN hN P₀ hP₀M hP₀3 hXP₀).2) hinner
-    (hR.to_sup_of_normal_left' (k1471r3_main_zpowers hcube) (Subgroup.zpowers_le.2 haR))
+    (hR.to_sup_of_normal_left' (isPGroup_three_zpowers hcube) (Subgroup.zpowers_le.2 haR))
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
 
 theorem three_le_pRank_of_lieModel_char_three

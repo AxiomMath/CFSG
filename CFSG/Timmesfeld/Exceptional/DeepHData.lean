@@ -109,13 +109,9 @@ theorem walk_gZc : ∀ i, WalkA6 (tW (wZ' i) ++ tZ i ++ FreeGroup.invRev (tW (wZ
 theorem walk_gZ5 : ∀ i, WalkA6 ((List.replicate 5 (tY (farZ i) ++ tZ i)).flatten) := by
   decide +kernel
 
-theorem signedProd_invRev {m : ℕ} {K : Type*} [Group K] (x : Fin m → K)
-    (w : List (Fin m × Bool)) : signedProd x (FreeGroup.invRev w) = (signedProd x w)⁻¹ := by
-  rw [← lift_mk_eq_signedProd, ← lift_mk_eq_signedProd, ← FreeGroup.inv_mk, map_inv]
-
 theorem signedProd_zInv {K : Type*} [Group K] (y : Fin 4 → K) (k : ℕ) :
     signedProd y (zInv k) = (signedProd y zw)⁻¹ ^ k := by
-  rw [zInv, signedProd_replicate, signedProd_invRev]
+  rw [zInv, signedProd_replicate, KC.Misc.RuCover.signedProd_invRev]
 
 theorem signedProd_subst {K : Type*} [Group K] (y : Fin 4 → K) (x : Fin 3 → K)
     (ha : x 0 = signedProd y ua) (hb : x 1 = signedProd y ub) :
@@ -131,8 +127,8 @@ theorem signedProd_subst {K : Type*} [Group K] (y : Fin 4 → K) (x : Fin 3 → 
     obtain ⟨i, b⟩ := l
     have hi : i ≠ 2 := hw (i, b) List.mem_cons_self
     fin_cases i
-    · cases b <;> simp [ha, signedProd_invRev]
-    · cases b <;> simp [hb, signedProd_invRev]
+    · cases b <;> simp [ha, KC.Misc.RuCover.signedProd_invRev]
+    · cases b <;> simp [hb, KC.Misc.RuCover.signedProd_invRev]
     · exact absurd rfl hi
 
 theorem signedProd_eq_one_of_walk {K : Type*} [Group K] {y : Fin 4 → K}
@@ -158,7 +154,7 @@ theorem yPt_eq (p c : G) (x : Fin 2 → G) :
 theorem commute_of_signedProd {K : Type*} [Group K] {y : Fin 4 → K} (i : Fin 4)
     (h : signedProd y (zw ++ [(i, true)] ++ FreeGroup.invRev zw ++ [(i, false)]) = 1) :
     Commute (signedProd y zw) (y i) := by
-  simp only [signedProd_append, signedProd_invRev, signedProd_cons, signedProd_nil, mul_one,
+  simp only [signedProd_append, KC.Misc.RuCover.signedProd_invRev, signedProd_cons, signedProd_nil, mul_one,
     ite_true, Bool.false_eq_true, ite_false] at h
   have h' := mul_inv_eq_one.1 h
   rw [mul_inv_eq_iff_eq_mul] at h'

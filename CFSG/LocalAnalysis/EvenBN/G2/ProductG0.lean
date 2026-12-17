@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.ProductCommute
 public import CFSG.LocalAnalysis.EvenBN.G2.EndgameBase
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,18 +22,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_inv_map_conj_inv {g : G} (hg : g * g = 1) (A : Subgroup G) :
-    (Aᵍ[g])ᵍ[g] = A := by
-  have hcomp : (MulEquiv.toMonoidHom (MulAut.conj g⁻¹)).comp
-      (MulEquiv.toMonoidHom (MulAut.conj g⁻¹)) = MonoidHom.id G := by
-    ext x
-    have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-    have h1 : g * (g * x * g) * g = (g * g) * x * (g * g) := by group
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hgi, MonoidHom.id_apply]
-    rw [h1, hg]
-    simp
-  rw [Subgroup.map_map, hcomp, Subgroup.map_id]
-
 theorem map_subgroupOf_diagonalHom {A B : Subgroup G} {t : G}
     (hA : ⁅A, Aᵍ[t]⁆ = ⊥) (hB : ⁅B, Bᵍ[t]⁆ = ⊥) (hAB : A ≤ B) :
     (A.subgroupOf B).map (diagonalHom B t hB) = (diagonalHom A t hA).range := by
@@ -45,13 +35,7 @@ theorem map_subgroupOf_diagonalHom {A B : Subgroup G} {t : G}
 theorem range_diagonalHom_le_sup {A : Subgroup G} {t : G} (hA : ⁅A, Aᵍ[t]⁆ = ⊥) :
     (diagonalHom A t hA).range ≤ A ⊔ Aᵍ[t] := by
   rintro _ ⟨a, rfl⟩
-  exact mul_mem (mem_sup_left a.2) (mem_sup_right (Common.conj_mem_map_conj_inv t a.2))
-
-theorem isPerfect_of_injective {H K : Type*} [Group H] [Group K] (f : H →* K)
-    (hf : Function.Injective f) [Group.IsPerfect f.range] : Group.IsPerfect H := by
-  let e : H ≃* f.range := MulEquiv.ofBijective f.rangeRestrict
-    ⟨MonoidHom.rangeRestrict_injective_iff.2 hf, f.rangeRestrict_surjective⟩
-  exact Group.IsPerfect.ofSurjective (f := (e.symm : f.range →* H)) e.symm.surjective
+  exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right (Common.conj_mem_map_conj_inv t a.2))
 
 theorem map_conj_inv_le {K : Subgroup G} {g : G} (hg : g ∈ K) {A : Subgroup G} (hA : A ≤ K) :
     Aᵍ[g] ≤ K := by
@@ -134,7 +118,7 @@ theorem exists_mem_mul_mem_normalizer {S J : Subgroup G} {c : G} (hS : IsPGroup 
       (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
   have hidx : ∃ k : ℕ, (J.subgroupOf U).index ∣ 2 ^ k ∧ (J'.subgroupOf U).index ∣ 2 ^ k := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hS
-    have hcard := Common.card_sup_mul_card_inf_eq hJS
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hJS
     have hpos : 0 < Nat.card J := Nat.card_pos
     have e1 : (J.subgroupOf U).index * Nat.card J = Nat.card U := by
       rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJU).toEquiv]
@@ -268,7 +252,7 @@ theorem ncs_le_normalizer_yamadaP (hW : CFSG.Walter.WalterOrderForm) (h : Setup 
     (odd_card_J d) hJcomm hJS hcJ
   have hsR₈ : s ∈ yamadaR₈ d t := h.S_le_yamadaR₈ hW d hK hQ hs
   have hnP : s⁻¹ * c ∈ normalizer (yamadaP d t : Set G) :=
-    mem_normalizer_commutator (mul_mem (inv_mem (le_normalizer hsR₈)) hcR₈) hn
+    EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator (mul_mem (inv_mem (le_normalizer hsR₈)) hcR₈) hn
   have := mul_mem (h.S_le_normalizer_yamadaP hW d hK hQ hs) hnP
   rwa [mul_inv_cancel_left] at this
 
@@ -288,7 +272,7 @@ theorem sup_conj_eq_yamadaP_sup_L (hW : CFSG.Walter.WalterOrderForm) (h : Setup 
   obtain ⟨hL, -⟩ := X.range_and_isPerfect h hK
   have hPt : t ∈ normalizer (yamadaP d t : Set G) := (h.yamada_5_51 hW d hK₁ hQ).1.2.1
   have hPtt : (yamadaP d t)ᵍ[t] ≤ yamadaP d t := by
-    rw [hP, Subgroup.map_sup, ProductG0Aux.map_conj_inv_map_conj_inv htt, sup_comm]
+    rw [hP, Subgroup.map_sup, TrialityD4.ProductCase.map_conj_inv_map_conj_inv htt, sup_comm]
   apply le_antisymm
   · set K' : Subgroup G := yamadaP d t ⊔ L with hK'
     have hPK : yamadaP d t ≤ K' := le_sup_left
@@ -327,7 +311,7 @@ theorem normalizer_yamadaR_le (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L 
   have hPt : t ∈ normalizer (yamadaP d t : Set G) := (h.yamada_5_51 hW d hK₁ hQ).1.2.1
   have hLt : t ∈ normalizer (L : Set G) := Subgroup.centralizer_le_normalizer (L : Set G) h.htL
   have hPLt : t ∈ normalizer ((yamadaP d t ⊔ L : Subgroup G) : Set G) :=
-    Common.mem_normalizer_sup hPt hLt
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes hPt hLt
   have hD := hQ.doubling
   have hC₁C₇ : yamadaC₁ d t ≤ yamadaC₇ d t := by
     rw [← (h.yamada_5_19 d hK₁ hD).1.2.2]
@@ -341,7 +325,7 @@ theorem normalizer_yamadaR_le (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L 
     exact (sup_le (le_sup_left.trans le_normalizer)
       ((zpowers_le).2 hPLt)) hc'
   · intro c hc
-    exact Common.mem_normalizer_sup (h.ncs_le_normalizer_yamadaP hW d hK₁ hQ hc)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (h.ncs_le_normalizer_yamadaP hW d hK₁ hQ hc)
       (h.centralizer_le_normalizer hc.1)
 
 end DiagonalPair

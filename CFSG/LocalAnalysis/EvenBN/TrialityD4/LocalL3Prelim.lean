@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalD1Series
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.QTwoD1
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Three
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.TrialityD4
 
 open Subgroup CFSG.Open
 open scoped commutatorElement Pointwise
-
-theorem commutator_mem_of_mul_self_mem_of_normal_D4 {G : Type*} [Group G] {X N : Subgroup G}
-    (hN : X ≤ normalizer (N : Set G)) (hX : ∀ x ∈ X, x * x ∈ N) {a b : G} (ha : a ∈ X)
-    (hb : b ∈ X) : a * b * a⁻¹ * b⁻¹ ∈ N := by
-  have e : a * b * a⁻¹ * b⁻¹ = (a * b * (a * b)) * (b⁻¹ * (a * a)⁻¹ * b⁻¹⁻¹) * (b * b)⁻¹ := by
-    group
-  rw [e]
-  refine mul_mem (mul_mem (hX _ (mul_mem ha hb)) ?_) (inv_mem (hX b hb))
-  exact (mem_normalizer_iff.1 (hN (inv_mem hb)) _).1 (inv_mem (hX a ha))
 
 namespace TrialityD4Data
 
@@ -130,7 +122,7 @@ theorem yamadaL₂_inf_yamadaC₅ (h : Setup G L f t) (d : TrialityD4Data L (2 ^
     (sup_le (sup_le ((map_mono d.F_le_D).trans hDC₅) hYC₅) ((zpowers_le).2 htC₅)))
   obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.1 hx
   have htM₂ : t ∈ normalizer (yamadaM₂ d t : Set G) :=
-    mem_normalizer_sup (h.t_mem_normalizer_map_D1 d.M) (h.t_mem_normalizer_yamadaY₂_D1 d)
+    conj_sup_mem (h.t_mem_normalizer_map_D1 d.M) (h.t_mem_normalizer_yamadaY₂_D1 d)
   have key : ∀ z ∈ yamadaM₂ d t, z ∈ yamadaC₅ d t → z ∈ yamadaF₂ d t := by
     intro z hzM hzC
     have hz' : z ∈ ((d.M.map L.subtype ⊔ yamadaY₂ d t : Subgroup G) : Set G) := hzM
@@ -161,11 +153,11 @@ theorem yamadaL₂_inf_yamadaC₅ (h : Setup G L f t) (d : TrialityD4Data L (2 ^
       rwa [mul_inv_cancel_right] at this
   rw [hL₂, h.mem_sup_zpowers_iff_of_normalizer htM₂] at hxL
   rcases hxL with hxM | hxM
-  · exact mem_sup_left (key x hxM hxC)
+  · exact Subgroup.mem_sup_left (key x hxM hxC)
   · have h1 := key _ hxM (mul_mem htC₅ hxC)
     have e : x = t * (t * x) := by rw [← mul_assoc, h.t_mul_t, one_mul]
     rw [e]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left h1)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left h1)
 
 theorem v_mem_normalizer_yamadaY₂ {q : ℕ} (d : TrialityD4Data L q) :
     ((d.v : L) : G) ∈ normalizer (yamadaY₂ d t : Set G) := by

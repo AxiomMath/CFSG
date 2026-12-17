@@ -19,14 +19,14 @@ theorem mclEvalM_facts (hE : ∀ i : Fin 6, (E i).size = 42 ∧ RowsWF (E i))
     (hEi : ∀ i : Fin 6, (Ei i).size = 42 ∧ RowsWF (Ei i)) (w : List (Fin 6 × Bool)) :
     (mclEvalM E Ei w).size = 42 ∧ RowsWF (mclEvalM E Ei w) := by
   induction w with
-  | nil => exact ⟨idM_size 42, RowsWF.idM 42⟩
+  | nil => exact ⟨F3.Native.idM_size' 42, RowsWF.idM 42⟩
   | cons l w ih =>
     have hl : (if l.2 then E l.1.val else Ei l.1.val).size = 42 ∧
         RowsWF (if l.2 then E l.1.val else Ei l.1.val) := by
       split_ifs
       · exact hE l.1
       · exact hEi l.1
-    exact ⟨(mul_size 42 _ _).trans hl.1, RowsWF.mul _ 42 hl.2 ih.2⟩
+    exact ⟨(KS.ONOut.mul_size' 42 _ _).trans hl.1, RowsWF.mul _ 42 hl.2 ih.2⟩
 
 theorem toMat_mclEvalM (g : Fin 6 → GL (Fin 42) (ZMod 3))
     (hE : ∀ i : Fin 6, (E i).size = 42 ∧ RowsWF (E i))
@@ -116,7 +116,7 @@ theorem exists_hom_of_matCheckOf (E Ei : ℕ → Array V) (h : mclMatCheckOf E E
   · rw [hmk]
     have hZZ : (mul 42 (mclEvalM E Ei mclR0) (mclEvalM E Ei mclR0)).size = 42 ∧
         RowsWF (mul 42 (mclEvalM E Ei mclR0) (mclEvalM E Ei mclR0)) :=
-      ⟨(mul_size 42 _ _).trans hZw.1, RowsWF.mul _ 42 hZw.2 hZw.2⟩
+      ⟨(KS.ONOut.mul_size' 42 _ _).trans hZw.1, RowsWF.mul _ 42 hZw.2 hZw.2⟩
     apply Units.ext
     rw [pow_three, Units.val_mul, Units.val_mul, ← hval mclR0, ← toMat_mul hZw.1 hZw.2 hZw.2,
       ← toMat_mul hZw.1 hZw.2 hZZ.2, toMat_eq_of_eqM hZ3, toMat_idM, Units.val_one]

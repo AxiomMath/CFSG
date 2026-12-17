@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Lattice.SteinbergBIE6EvenComponents
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -13,17 +15,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem conj_mul_conj_eq_iff (m a b : G) :
-    m * a * m⁻¹ * (m * b * m⁻¹) = m * b * m⁻¹ * (m * a * m⁻¹) ↔ a * b = b * a := by
-  have e : ∀ x y : G, m * x * m⁻¹ * (m * y * m⁻¹) = m * (x * y) * m⁻¹ := fun x y => by group
-  rw [e, e]
-  constructor
-  · intro h
-    have := congrArg (fun z => m⁻¹ * z * m) h
-    simpa [mul_assoc] using this
-  · intro h
-    rw [h]
-
 theorem conj_center_iff {P : Subgroup G} (m : G) {x : G} (hx : x ∈ P) :
     (∀ y ∈ P, m * x * m⁻¹ * (m * y * m⁻¹) = m * y * m⁻¹ * (m * x * m⁻¹)) ↔
       (⟨x, hx⟩ : P) ∈ Subgroup.center P := by
@@ -31,9 +22,9 @@ theorem conj_center_iff {P : Subgroup G} (m : G) {x : G} (hx : x ∈ P) :
   constructor
   · intro hc y
     apply Subtype.ext
-    exact ((conj_mul_conj_eq_iff m _ _).1 (hc y y.2)).symm
+    exact ((HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff m _ _).1 (hc y y.2)).symm
   · intro hc y hy
-    exact (conj_mul_conj_eq_iff m _ _).2 (congrArg Subtype.val (hc ⟨y, hy⟩)).symm
+    exact (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff m _ _).2 (congrArg Subtype.val (hc ⟨y, hy⟩)).symm
 
 end Conj
 
@@ -47,7 +38,7 @@ theorem conj_toral {P Q : Subgroup (ModGL Tag.E6 Ω)}
     (hz : z ∈ Q) (hc : ∀ x ∈ P, m * (h₀ * z) * m⁻¹ * (m * x * m⁻¹) =
       m * x * m⁻¹ * (m * (h₀ * z) * m⁻¹)) :
     m * (h₀ * z) * m⁻¹ ∈ (fun g => m * g * m⁻¹) '' (torusGroup Tag.E6 Ω : Set (ModGL Tag.E6 Ω)) :=
-  ⟨h₀ * z, h h₀ hh z hz fun x hx => (conj_mul_conj_eq_iff m _ _).1 (hc x hx), rfl⟩
+  ⟨h₀ * z, h h₀ hh z hz fun x hx => (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff m _ _).1 (hc x hx), rfl⟩
 
 end Toral
 

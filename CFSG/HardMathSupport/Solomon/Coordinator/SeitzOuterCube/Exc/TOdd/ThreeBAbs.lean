@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.SL2Pair
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Lin
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -75,7 +77,7 @@ theorem threeB_glConjSL_eq_of_smul {D : GL (Fin 2) X} {μ : X} {M : SL(2, X)}
       = (((M * A * M⁻¹ : SL(2, X)) : Matrix (Fin 2) (Fin 2) X) * D) *
           ((D⁻¹ : GL (Fin 2) X) : Matrix (Fin 2) (Fin 2) X) := by rw [h1]
     _ = ((M * A * M⁻¹ : SL(2, X)) : Matrix (Fin 2) (Fin 2) X) := by
-        rw [Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
+        rw [Matrix.mul_assoc, mul_glInv, Matrix.mul_one]
 
 theorem threeB_exists_sl2_smul {D : GL (Fin 2) X} {c : X}
     (hc : ((D ^ 3 : GL (Fin 2) X) : Matrix (Fin 2) (Fin 2) X) = c • 1) :
@@ -83,7 +85,7 @@ theorem threeB_exists_sl2_smul {D : GL (Fin 2) X} {c : X}
       (D : Matrix (Fin 2) (Fin 2) X) = μ • (M : Matrix (Fin 2) (Fin 2) X) := by
   set d : X := (D : Matrix (Fin 2) (Fin 2) X).det with hd
   have hd0 : d ≠ 0 := by
-    have := congrArg Matrix.det (gl_mul_inv D)
+    have := congrArg Matrix.det (mul_glInv D)
     rw [Matrix.det_mul, Matrix.det_one] at this
     exact left_ne_zero_of_mul_eq_one this
   have hdc : d ^ 3 = c ^ 2 := by
@@ -112,17 +114,6 @@ end GL2
 section Act
 
 variable {G : Type*} [Group G] {X : Type} [Field X]
-
-theorem threeB_neg_one_mul_comm (A : SL(2, X)) : (-1 : SL(2, X)) * A = A * (-1 : SL(2, X)) :=
-  Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, Matrix.neg_mul,
-      Matrix.mul_neg, Matrix.one_mul, Matrix.mul_one])
-
-theorem threeB_neg_one_mul_self : (-1 : SL(2, X)) * (-1 : SL(2, X)) = 1 :=
-  Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_one, neg_neg])
 
 theorem threeB_conj_pow {ι : SL(2, X) →* G} {x : G} {N : GL (Fin 2) X}
     (hN : ∀ A, x * ι A * x⁻¹ = ι (glConjSL N A)) (n : ℕ) (A : SL(2, X)) :
@@ -173,11 +164,11 @@ theorem threeB_decomp (ι : SL(2, X) →* G) (hι : Function.Injective ι)
     rw [h3, one_mul] at hpow
     exact hpow
   · have hww : ι (-1 : SL(2, X)) * ι (-1 : SL(2, X)) = 1 := by
-      rw [← map_mul, threeB_neg_one_mul_self, map_one]
+      rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
     have hwt : Commute t₀ (ι (-1 : SL(2, X))) := ht₀c (-1)
     have hwM : Commute (ι M₀) (ι (-1 : SL(2, X))) := by
       show ι M₀ * ι (-1) = ι (-1) * ι M₀
-      rw [← map_mul, ← map_mul, ← threeB_neg_one_mul_comm]
+      rw [← map_mul, ← map_mul, ← neg_one_comm]
     have hM3' : ι M₀ ^ 3 = ι (-1 : SL(2, X)) := by rw [← map_pow, h]
     have hw3 : ι (-1 : SL(2, X)) ^ 3 = ι (-1 : SL(2, X)) := by
       rw [pow_succ, pow_two, hww, one_mul]
@@ -190,7 +181,7 @@ theorem threeB_decomp (ι : SL(2, X) →* G) (hι : Function.Injective ι)
     · intro A
       calc t₀ * ι (-1 : SL(2, X)) * ι A = t₀ * (ι (-1 : SL(2, X)) * ι A) := by rw [mul_assoc]
         _ = t₀ * (ι A * ι (-1 : SL(2, X))) := by
-            rw [← map_mul, ← map_mul, threeB_neg_one_mul_comm]
+            rw [← map_mul, ← map_mul, neg_one_comm]
         _ = ι A * (t₀ * ι (-1 : SL(2, X))) := by rw [← mul_assoc, ht₀c A, mul_assoc]
     · rw [hwt.mul_pow, ht03, hw3, hww]
     · rw [map_mul]
@@ -233,7 +224,7 @@ theorem threeB_central_of_decomp (ι : SL(2, X) →* G) (hι : Function.Injectiv
   have huu : u * u = 1 := by
     rcases threeB_sl2_central hUc with h | h
     · rw [← hU', h, ← map_mul, mul_one, map_one]
-    · rw [← hU', h, ← map_mul, threeB_neg_one_mul_self, map_one]
+    · rw [← hU', h, ← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hcu : Commute u t := by
     rw [← hU']
     exact (htc U).symm

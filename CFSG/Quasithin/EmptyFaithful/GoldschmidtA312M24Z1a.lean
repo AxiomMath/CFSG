@@ -78,12 +78,12 @@ theorem tab_y1s : tab 24 y1s = wordTab 24 gens1T y7w := by
   rw [tab_evalEltL _ _ (by simp [gens1, y7w, m24Sg_length]), gens1_tab]
 
 theorem y1_pow : y1 ^ 5 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_y1, tab_one_L]
   decide +kernel
 
 theorem y1s_pow : y1s ^ 7 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_y1s, tab_one_L]
   decide +kernel
 

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,7 +28,7 @@ theorem commutator_inf_eq_of_isElemAbelian {N L D : Subgroup G}
   classical
   have hLe : ⁅L, D⁆ ≤ ⁅N, D⁆ ⊓ L :=
     le_inf (Subgroup.commutator_mono hLN le_rfl)
-      (CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hDL)
+      (comm_le_of_le_normalizer hDL)
   have hKe : IsElemAbelian 2 L := hNe.mono hLN
   have hcop : Nat.Coprime (Nat.card D) (Nat.card L) := by
     obtain ⟨k, hk⟩ := (hKe.isPGroup (p := 2)).exists_card_eq
@@ -58,7 +61,7 @@ theorem commutator_inf_eq_of_isElemAbelian {N L D : Subgroup G}
       rw [hsupL, hinf, Subgroup.card_bot, mul_one] at this
       exact this
     · intro x hx y hy
-      exact hcommL x hx.1 y (CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hDL hy)
+      exact hcommL x hx.1 y (comm_le_of_le_normalizer hDL hy)
   have hcard_inf : Nat.card ↥(⁅N, D⁆ ⊓ L) *
       Nat.card ↥(L ⊓ Subgroup.centralizer (D : Set G)) ≤ Nat.card ↥L := by
     have hsup_le : (⁅N, D⁆ ⊓ L) ⊔ (L ⊓ Subgroup.centralizer (D : Set G)) ≤ L :=
@@ -125,7 +128,7 @@ theorem card_commutator_le_pow_of_chiefSeries {H X D : Subgroup G} {b : ℕ}
       have hinf : ⁅N, D⁆ ⊓ L = ⁅L, D⁆ :=
         commutator_inf_eq_of_isElemAbelian hLN hNe hDN hDL hDodd
       have hNDnorm : ⁅N, D⁆ ≤ Subgroup.normalizer (L : Set G) :=
-        (CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hDN).trans
+        (comm_le_of_le_normalizer hDN).trans
           ((hNX.trans hXH).trans
             (D14.le_normalizer_of_isNormalIn (H := H) (U := X) hstep.2.1))
       have hArel : (⁅N, D⁆ ⊓ L).relIndex ⁅N, D⁆ ≤
@@ -134,8 +137,8 @@ theorem card_commutator_le_pow_of_chiefSeries {H X D : Subgroup G} {b : ℕ}
           (H := ⁅N, D⁆) (K := L) hNDnorm).2]
         rw [show Nat.card (N ⧸ L.subgroupOf N) = L.relIndex N from rfl]
         exact Subgroup.relIndex_le_of_le_right
-          (sup_le (CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hDN) hLN)
-          (D15Proof.relIndex_ne_zero _ _)
+          (sup_le (comm_le_of_le_normalizer hDN) hLN)
+          (relIndex_ne_zero_of_finite' _ _)
       have hstep_le : (⁅N, D⁆ ⊓ L).relIndex ⁅N, D⁆ ≤ b :=
         hArel.trans (hb L N hstep hnc)
       have hfN : Nat.card ↥⁅N, D⁆ =

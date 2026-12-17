@@ -4,19 +4,14 @@ public import CFSG.Monster.B.TwoA.Fischer.CertFixed
 public meta import CFSG.Monster.B.TwoA.Fischer.CertFixed
 public meta import Certificates.Data.CFSGNative.MonsterB.BinaryRank
 public import CFSG.Monster.B.TwoA.Fischer.CertSieveInputs
-public import Certificates.Certificate3067
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
+public import Certificates.Kernel.MonsterB.Fischer3067
 
 public section
 
@@ -29,14 +24,11 @@ open CFSG.Monster.B.Fischer CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sp
   CFSG.Sporadic.SmallF2.Native CFSG.Monster.B.Binary CFSG.Monster.B.Binary.Native
 open scoped Matrix
 
-theorem tableCheck_eq_true : tableCheck = true :=
-  Certificates.certificate3067.1
-
 theorem tableEntry_spec {i j : ℕ} (hi : i < 78) (hj : j < 78) :
     bTable i j = if (jLabelArr (labelWord i))[basisPt j]! = basisPt j then 0
       else labelCoord (basisPt i) ^^^ labelCoord (basisPt j) ^^^
         labelCoord (jLabelArr (labelWord i))[basisPt j]! := by
-  have h := tableCheck_eq_true
+  have h := CertificateChecks.KernelMonB.F3067.tableCheck_true
   rw [tableCheck, Bool.and_eq_true] at h
   have hrow : tableRowOK i = true := List.all_eq_true.1 h.2 i (List.mem_range.2 hi)
   have hrow' : ((List.range 78).all fun j => tableEntryOK (jLabelArr (labelWord i)) i j) = true :=
@@ -97,22 +89,11 @@ theorem rank_adMat (m : ℕ) :
 @[expose] noncomputable def cliqueSpan : Submodule (ZMod 2) (Fin 78 → ZMod 2) :=
   Submodule.span (ZMod 2) (Set.range fun c : Fin 22 => toVecD 78 (labelCoord c))
 
-theorem radicalCheck_eq_true : radicalCheck = true :=
-  Certificates.certificate3067.2.1
-
-theorem rRank_check :
-    spanRankIs 78 (subOneRows transIdx) 67 = true :=
-  Certificates.certificate3067.2.2.1
-
-theorem rFree_check :
-    freeIs 78 (subOneRows transIdx) (List.range 11) = true :=
-  Certificates.certificate3067.2.2.2.1
-
 theorem radicalCheck_spec :
     (∀ c < 22, labelCoord c < 2 ^ 11) ∧ (∀ q < 11, basisPt q < 22) ∧
       (∀ k ∈ transIdx, ∀ m < 2048, vecMulN 78 (fColArr[k]!) m = m) ∧
       ∀ k ∈ transIdx, ∀ q < 11, fCol k q = 2 ^ q := by
-  have h := radicalCheck_eq_true
+  have h := CertificateChecks.KernelMonB.F3067.radicalCheck_true
   simp only [radicalCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
@@ -168,7 +149,7 @@ theorem radical_fixed_iff
     (∀ k, 2 ≤ k → k < 12 → fMat k *ᵥ v = v) ↔ v ∈ cliqueSpan := by
   constructor
   · intro hv
-    obtain ⟨hrs, T, hT, hfree⟩ := freeIs_spec rFree_check
+    obtain ⟨hrs, T, hT, hfree⟩ := freeIs_spec CertificateChecks.KernelMonB.F3067.rFree_true
     have hunit : ∀ p : Fin 78, (p : ℕ) < 11 → ∀ k ∈ transIdx, fMat k *ᵥ Pi.single p 1 =
         Pi.single p 1 := fun p hp k hk => by
       have hk' := mem_transIdx.1 hk
@@ -203,14 +184,7 @@ theorem radical_rank :
         exact ⟨⟨k - 2, by omega⟩, by simp only; omega⟩
       · rintro ⟨t, rfl⟩
         exact ⟨by omega, by omega⟩)]
-  exact finrank_listSpan rRank_check
-
-theorem orbitCheck_eq_true : orbitCheck = true :=
-  Certificates.certificate3067.2.2.2.2.1
-
-theorem orbit_card : ∀ t < 8,
-    ((Finset.range 2048).filter fun m => orbIdx m = t).card = orbLen t :=
-  Certificates.certificate3067.2.2.2.2.2.1
+  exact finrank_listSpan CertificateChecks.KernelMonB.F3067.rRank_true
 
 inductive FReach (u : Fin 78 → ZMod 2) : (Fin 78 → ZMod 2) → Prop
   | refl : FReach u u
@@ -228,7 +202,7 @@ theorem orbitEntry_spec {m : ℕ} (hm : m < 2048) :
         orbDist (orbPar m) + 1 = orbDist m ∧ orbGen m < 2 ∧
         vecMulN 78 (fColArr[orbGen m]!) (orbPar m) = m) ∧
       spanRankIs 78 (adCols m).toList (orbRank (orbIdx m)) = true := by
-  have h := orbitCheck_eq_true
+  have h := CertificateChecks.KernelMonB.F3067.orbitCheck_true
   rw [orbitCheck, Bool.and_eq_true, Bool.and_eq_true] at h
   have he : orbitEntryOK m = true := List.all_eq_true.1 h.1.1 m (List.mem_range.2 hm)
   rw [orbitEntryOK, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at he
@@ -245,7 +219,7 @@ theorem orbitEntry_spec {m : ℕ} (hm : m < 2048) :
 
 theorem orbitRep_spec {t : ℕ} (ht : t < 8) : orbIdx (orbRep t) = t ∧
     orbRep t < 2048 := by
-  have h := orbitCheck_eq_true
+  have h := CertificateChecks.KernelMonB.F3067.orbitCheck_true
   rw [orbitCheck, Bool.and_eq_true, Bool.and_eq_true] at h
   have := List.all_eq_true.1 h.1.2 t (List.mem_range.2 ht)
   rw [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at this
@@ -255,7 +229,7 @@ theorem orbitIdent_spec {m : ℕ} (hm : m < 2048) :
     (orbIdx m = 0 ↔ m = 0) ∧ (orbIdx m = 7 ↔ m = 949) ∧
       (orbIdx m = 1 ↔ ∃ c < 22, labelCoord c = m) ∧
       (orbIdx m = 6 ↔ ∃ c < 22, 949 ^^^ labelCoord c = m) := by
-  have h := orbitCheck_eq_true
+  have h := CertificateChecks.KernelMonB.F3067.orbitCheck_true
   rw [orbitCheck, Bool.and_eq_true, Bool.and_eq_true] at h
   have hm' := List.all_eq_true.1 h.2 m (List.mem_range.2 hm)
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hm'
@@ -351,7 +325,7 @@ theorem ncard_orbSet {t : ℕ} (ht : t < 8) : (orbSet t).ncard = orbLen
     t := by
   have hinj : Set.InjOn (toVecD 78) {m | m < 2048 ∧ orbIdx m = t} := fun m hm m' hm' e =>
     toVecD_lt_injective hm.1 hm'.1 e
-  rw [orbSet_eq_image, hinj.ncard_image, ← orbit_card t ht, ← Set.ncard_coe_finset]
+  rw [orbSet_eq_image, hinj.ncard_image, ← CertificateChecks.KernelMonB.F3067.orbit_card_true t ht, ← Set.ncard_coe_finset]
   congr 1
   ext m
   simp
@@ -407,9 +381,6 @@ theorem orbSet_six :
     exact ⟨_, hm, (orbitIdent_spec hm).2.2.2.2 ⟨c, c.2, rfl⟩,
       (toVecD_xor 78 949 (labelCoord c)).symm⟩
 
-theorem zeroSetCheck_eq_true : zeroSetCheck = true :=
-  Certificates.certificate3067.2.2.2.2.2.2
-
 theorem zeroSet_spec
     {u : ℕ} (h : zeroSetOK u = true) (y : Y) :
     tableBracket (toVecD 78 u) (toVecD 78 (labelCoord (ι y))) = 0 ↔ (ι y : ℕ) < 22 := by
@@ -423,7 +394,7 @@ theorem zeroSet_spec
 theorem zeroSet_clique
     (y : Y) :
     tableBracket (toVecD 78 949) (toVecD 78 (labelCoord (ι y))) = 0 ↔ (ι y : ℕ) < 22 := by
-  have h := zeroSetCheck_eq_true
+  have h := CertificateChecks.KernelMonB.F3067.zeroSetCheck_true
   rw [zeroSetCheck, Bool.and_eq_true] at h
   exact zeroSet_spec h.1 y
 
@@ -431,7 +402,7 @@ theorem zeroSet_clique_add
     {c : ℕ} (hc : c < 22) (y : Y) :
     tableBracket (toVecD 78 949 + toVecD 78 (labelCoord c)) (toVecD 78 (labelCoord (ι y))) = 0 ↔
       (ι y : ℕ) < 22 := by
-  have h := zeroSetCheck_eq_true
+  have h := CertificateChecks.KernelMonB.F3067.zeroSetCheck_true
   rw [zeroSetCheck, Bool.and_eq_true] at h
   rw [← toVecD_xor]
   exact zeroSet_spec (List.all_eq_true.1 h.2 c (List.mem_range.2 hc)) y

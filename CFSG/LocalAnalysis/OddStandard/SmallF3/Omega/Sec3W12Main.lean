@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L33F
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3W12Comm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3W12Dihedral
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Standard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,7 +90,7 @@ theorem nonCommute_of_componentAt (hP : Asc82PocketExists) (h34c : Asc82Lemma34c
   have hcompX : IsComponentIn X (Subgroup.centralizer ({g⁻¹ * y * g} : Set G)) :=
     h2 (g⁻¹ * y * g) hy''2 hy''C
   have hmapped := IsComponentIn.map_mulEquiv hcompX (MulAut.conj g)
-  rw [CFSG.centralizer_singleton_map (MulAut.conj g) (g⁻¹ * y * g)] at hmapped
+  rw [map_centralizer_singleton_eq (MulAut.conj g) (g⁻¹ * y * g)] at hmapped
   have hconjy : MulAut.conj g (g⁻¹ * y * g) = y := by
     rw [MulAut.conj_apply]
     group

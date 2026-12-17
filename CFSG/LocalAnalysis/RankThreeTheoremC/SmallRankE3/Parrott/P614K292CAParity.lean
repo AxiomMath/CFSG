@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292CATransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,29 +29,6 @@ variable {X : Type} [Group X]
     ext g
     simp [mul_assoc]
 
-theorem exists_le_normalizer_of_odd [Finite X] {T : Subgroup X} (hT : IsPGroup 2 T)
-    {S : Set (Subgroup X)} (hS : ∀ t ∈ T, ∀ E ∈ S, E.map (MulAut.conj t).toMonoidHom ∈ S)
-    (hodd : Odd (Nat.card ↥S)) : ∃ E ∈ S, T ≤ normalizer (E : Set X) := by
-  let : MulAction ↥T ↥S := conjAction T S hS
-  have : Finite (Subgroup X) :=
-    Finite.of_injective (fun H : Subgroup X => (H : Set X)) SetLike.coe_injective
-  have h2 : ¬ 2 ∣ Nat.card ↥S := fun h => (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h)
-  obtain ⟨⟨E, hE⟩, hfix⟩ := hT.nonempty_fixed_point_of_prime_not_dvd_card ↥S h2
-  refine ⟨E, hE, fun t ht => ?_⟩
-  have h1 : E.map (MulAut.conj t).toMonoidHom = E :=
-    congrArg Subtype.val ((MulAction.mem_fixedPoints).1 hfix ⟨t, ht⟩)
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← h1]
-    exact ⟨h, hh, rfl⟩
-  · intro hh
-    rw [← h1] at hh
-    obtain ⟨h', hh', he⟩ := hh
-    have he' : t * h' * t⁻¹ = t * h * t⁻¹ := he
-    rwa [← mul_left_cancel (mul_right_cancel he')]
-
 theorem map_conj_mem_candsX {L : Subgroup X} [L.Normal] {x t : X} (htx : t * x = x * t)
     {E : Subgroup X} (hE : E ∈ candsX L x) : E.map (MulAut.conj t).toMonoidHom ∈ candsX L x := by
   obtain ⟨hEL, hEa, hEc, hEZ, hEx⟩ := hE
@@ -58,7 +37,7 @@ theorem map_conj_mem_candsX {L : Subgroup X} [L.Normal] {x t : X} (htx : t * x =
     exact Subgroup.Normal.conj_mem (H := L) e (hEL he) t
   · rw [Subgroup.card_map_of_injective (MulAut.conj t).injective]
     exact hEc
-  · have hN := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.normal_map_center_subtype L
+  · have hN := map_center_normal L
     have h1 : t⁻¹ * z * t⁻¹⁻¹ ∈ (center ↥L).map L.subtype := hN.conj_mem z hz t⁻¹
     refine ⟨t⁻¹ * z * t⁻¹⁻¹, hEZ h1, ?_⟩
     change t * (t⁻¹ * z * t⁻¹⁻¹) * t⁻¹ = z

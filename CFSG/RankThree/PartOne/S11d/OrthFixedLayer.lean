@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11d.OrthCyclic
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarElementary
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -87,7 +89,7 @@ theorem KCOrthogonal.OddOrderIsometry.even_finrank_fixed (hx : OddOrderIsometry 
   refine LinearMap.BilinForm.IsAlt.even_finrank
     (B := polarBilin (Q.comp (fixedSpace x).subtype)) (fun a => ?_)
     hx.polarBilin_fixed_nondegenerate
-  rw [polarBilin_apply_apply, polar_self_eq_two_mul, h2, zero_mul]
+  rw [polarBilin_apply_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
 
 omit [Finite K] in
 theorem KCOrthogonal.OddOrderIsometry.four_le_finrank_fixed (hx : OddOrderIsometry Q p x)
@@ -239,3 +241,32 @@ theorem KCOrthogonal.OddOrderIsometry.fixes_of_commute (hx : OddOrderIsometry Q 
 end Commute
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open CFSG.Open
+open Matrix
+open CFSG.RankThree.PartOne.KCOrthogonal
+open CFSG.ClassicalGroups.Orthogonal
+
+public lemma ggJSo3_oddOrderIsometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+    [CharP K 2] (Φ : QuadraticForm K (ι → K))
+    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (b : GL ι K)
+    (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) :
+    OddOrderIsometry Φ (orderOf b) (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K b) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have h := hb
+    rw [statedOmega_eq_comap (Q := Φ) (Q₀ := ⇑Φ) rfl, Subgroup.mem_comap] at h
+    exact CFSG.RankThree.PartOne.KCOrthogonal.orthDerived_le_orthogonalGroup (Q := Φ) h
+  · show (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K b) ^ orderOf b = 1
+    rw [← MulEquiv.orderOf_eq (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K) b]
+    exact pow_orderOf_eq_one (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K b)
+  · intro h0
+    have h2 : 2 ∣ orderOf b := (CharP.cast_eq_zero_iff K 2 (orderOf b)).mp h0
+    exact hodd.not_two_dvd_nat h2
+  · intro v hv
+    exact hΦ.1 v hv
+
+end CFSG.StandardType.ClassicalBlocks

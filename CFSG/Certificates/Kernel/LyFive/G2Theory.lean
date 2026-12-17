@@ -45,12 +45,12 @@ theorem isAut_of_basis {g : M}
     refine LinearMap.ext_basis (Pi.basisFun (ZMod 5) (Fin 7)) (Pi.basisFun (ZMod 5) (Fin 7))
       fun i j => ?_
     simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, Pi.basisFun_apply,
-      Matrix.toLin'_apply]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     change g *ᵥ cr cc (Pi.single i 1) (Pi.single j 1) = cr cc _ _
     rw [cr_single, h i j]
   intro u v
   have := LinearMap.congr_fun₂ key u v
-  simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, Matrix.toLin'_apply] at this
+  simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   exact this
 
 theorem isAut_one : IsAut cc 1 := fun u v => by rw [one_mulVec, one_mulVec, one_mulVec]
@@ -90,7 +90,8 @@ theorem Lm_smul (c : ZMod 5) (u : V) : Lm cc (c • u) = c • Lm cc u := by
   rw [Lm, Lm, map_smul, map_smul]
 
 theorem mat_ext {X Y : M} (h : ∀ v, X *ᵥ v = Y *ᵥ v) : X = Y :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h])
+  Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h])
 
 theorem Lm_aut {g : (M)ˣ} (hg : g ∈ A cc) (u : V) :
     Lm cc ((g : M) *ᵥ u) = (g : M) * Lm cc u * ((g⁻¹ : (M)ˣ) : M) := by

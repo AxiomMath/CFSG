@@ -4,6 +4,7 @@ import Mathlib.Tactic.IrreducibleDef
 public import CFSG.Sporadic.J4.Group
 public import CFSG.Sporadic.Th.OrbitSpec
 public import CFSG.Sporadic.Th.TableSpec
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -43,7 +44,9 @@ theorem inv_smul_row (g : J) (w : Row) :
 
 theorem ofRow_inj {v w : Row} : ofRow v = ofRow w ↔ v = w := Iff.rfl
 
-noncomputable irreducible_def bs0 : BFSState := bfs (frTable rowsA) (frTable rowsB) rootV nPts
+@[irreducible] noncomputable def bs0 : BFSState := bfs (frTable rowsA) (frTable rowsB) rootV nPts
+
+alias bs0_def := bs0.eq_def
 
 @[expose] noncomputable def vecAt (i : ℕ) : Row := toRow (rdV2 bs0.keys i).toVec
 

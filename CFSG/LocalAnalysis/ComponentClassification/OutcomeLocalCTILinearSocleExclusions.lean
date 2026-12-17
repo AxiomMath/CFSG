@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleBasic
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSocleSelector
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -40,15 +44,15 @@ theorem linear_socle_inner_false (ha : orderOf a = 2)
   obtain ⟨t, ht, hct⟩ := exists_involution_eq_conjAut hn Aₘ h2 h1
   have hW : W.map ρ = inner (projectiveSL n K) := map_eq_range_conj φ hρW
   have hWle : inner (projectiveSL n K) ≤ ρ.range := hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ = inner (projectiveSL n K) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       (inner (projectiveSL n K) ⊓ centralizer {MulAut.conj t}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCWimg, hρa, hct] at this
-  have hconj := conj_injective_of_center_eq_bot hZ
-  exact UnbalancingLocal.ComponentFree.no_component_of_mulEquiv
+  have hconj := conj_injective_of_center_bot hZ
+  exact Sporadic.Co2Schreier.no_component_of_equiv
     (UnbalancingLocal.ComponentFree.centralizerRangeEquiv hconj t).symm
     (even_linear_involution_centralizers_component_free he (by omega) hK t ht) _
     ((isComponentOf_iff_isComponent_subgroupOf hL₁.1).mp hL₁)
@@ -92,12 +96,12 @@ theorem linear_socle_graph_field_false (ha : orderOf a = 2)
   have hρa' : ρ a = χ * β * χ⁻¹ := by rw [hρa, hH]
   have hW : W.map ρ = inner (projectiveSL n K) := map_eq_range_conj φ hρW
   have hWle : inner (projectiveSL n K) ≤ ρ.range := hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ = inner (projectiveSL n K) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       (inner (projectiveSL n K) ⊓ centralizer {ρ a}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCWimg] at this
   have hY : (inner (projectiveSL n K) ⊓ centralizer {ρ a}).map (MulAut.conj χ⁻¹).toMonoidHom =
       inner (projectiveSL n K) ⊓ centralizer {β} := by
@@ -169,7 +173,7 @@ theorem linear_socle_graph_field_false (ha : orderOf a = 2)
     have hLsimple : IsSimpleGroup L := eL.isSimpleGroup
     have hLnab : ∃ x y : L, x * y ≠ y * x := exists_ne_commute_of_isQuasisimple hLCW.2.2
     have eZ : L ⧸ center L ≃* L :=
-      (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hLnab)).trans
+      (QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab)).trans
         QuotientGroup.quotientBot
     have hX : StatedClassicalModel (L ⧸ center L) .PSU n 2 (e / 2) :=
       ⟨⟨Nat.prime_two, hg, hn, hnq⟩, K, inferInstance, inferInstance, hK2, ⟨eZ.trans eL⟩⟩

@@ -13,29 +13,6 @@ section Generic
 
 variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
 
-theorem f1_sup_f2 (c : α.Completion Y) : (f1 (c := c)).range ⊔ (f2 (c := c)).range = ⊤ := by
-  have h1 : (f1 (c := c)).range.map (c.φ1.range ⊔ c.φ2.range).subtype = c.φ1.range := by
-    ext y
-    constructor
-    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact ⟨a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨_, ⟨a, rfl⟩, rfl⟩
-  have h2 : (f2 (c := c)).range.map (c.φ1.range ⊔ c.φ2.range).subtype = c.φ2.range := by
-    ext y
-    constructor
-    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact ⟨a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨_, ⟨a, rfl⟩, rfl⟩
-  refine Subgroup.map_injective (f := (c.φ1.range ⊔ c.φ2.range).subtype)
-    (Subgroup.subtype_injective _) ?_
-  rw [Subgroup.map_sup, h1, h2, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem f1_eq_f2 (c : α.Completion Y) (x : α.G12) :
-    f1 (c := c) (α.α1 x) = f2 (c := c) (α.α2 x) :=
-  Subtype.ext ((c.comm1 x).trans (c.comm2 x).symm)
-
 @[expose] def mapEquivComp {Y' : Type} [Group Y'] (c : α.Completion Y) (e : Y ≃* Y') :
     α.Completion Y' where
   φ1 := e.toMonoidHom.comp c.φ1
@@ -125,7 +102,7 @@ theorem titsF48_equiv_small {Y₀ : Type} [Group Y₀] [Finite Y₀]
   have hall1 : ∀ p w, f (f1 (c := β) p • w) = f1 (c := titsSetting.ι) p • f w := by
     intro p w
     have := tits_rigid_pt h hc π (fun x z => by
-        rw [hπ, f1_eq_f2 β x, hE2, Equiv.apply_symm_apply, f1_eq_f2 titsSetting.ι x])
+        rw [hπ, ASVolI.burnsideF4n_f1_alpha1 β x, hE2, Equiv.apply_symm_apply, ASVolI.burnsideF4n_f1_alpha1 titsSetting.ι x])
       (fun p z hz => by
         have hw : Near 8 β (f.symm z) := (hNear _).1 (by rw [Equiv.apply_symm_apply]; exact hz)
         rw [hπ, hE1 p _ hw, Equiv.apply_symm_apply]) hX p (f w)
@@ -142,7 +119,7 @@ theorem titsF48_equiv_small {Y₀ : Type} [Group Y₀] [Finite Y₀]
   have hΨ2' : ∀ q, Ψ (f2 (c := β) q) = Tι (f2 (c := titsSetting.ι) q) := hΨ2
   have hrange : ∀ g : β.G0, Ψ g ∈ Tι.range := by
     have hh : Tι.range.comap Ψ = ⊤ := by
-      rw [eq_top_iff, ← f1_sup_f2 β]
+      rw [eq_top_iff, ← H13.F431.U42.f48_f1_sup_f2 β]
       refine sup_le ?_ ?_
       · rintro _ ⟨p, rfl⟩
         exact ⟨f1 p, (hΨ1 p).symm⟩
@@ -161,7 +138,7 @@ theorem titsF48_equiv_small {Y₀ : Type} [Group Y₀] [Finite Y₀]
     hTι (by rw [hθ, hΨ2'])
   have hsurj : Function.Surjective θ := by
     have hh : θ.range = ⊤ := by
-      rw [eq_top_iff, ← f1_sup_f2 titsSetting.ι]
+      rw [eq_top_iff, ← H13.F431.U42.f48_f1_sup_f2 titsSetting.ι]
       refine sup_le ?_ ?_
       · rintro _ ⟨p, rfl⟩
         exact ⟨f1 p, hθ1 p⟩

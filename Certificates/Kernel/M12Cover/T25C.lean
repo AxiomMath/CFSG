@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.M12Cover.T25Bind
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -12,12 +13,9 @@ namespace CertificateChecks.KernelM12T
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.M12Trans
 open CFSG.ComponentClassification.M12Cover CFSG.ComponentClassification.M12Cover.InternalSylow
 
-theorem all_range {n : Nat} {f : Nat → Bool} : (List.range n).all f = true ↔ ∀ i < n, f i = true := by
-  simp [List.all_eq_true, List.mem_range]
-
 theorem rCodeC : rCodeCheck = true := by
   unfold rCodeCheck
-  refine all_range.2 fun i hi => all_range.2 fun p hp => ?_
+  refine CFSG.tr_all_range.2 fun i hi => CFSG.tr_all_range.2 fun p hp => ?_
   rw [rCodeArr_get _ (by omega)]
   have e1 : (12 * i + p) / 12 = i := by omega
   have e2 : (12 * i + p) % 12 = p := by omega
@@ -35,7 +33,7 @@ theorem rCodeC : rCodeCheck = true := by
 
 theorem cosetC : cosetCheck = true := by
   rw [cosetCheck_eq, r0_eq, tpar_eq, tlet_eq, tact_eq, twit_eq]
-  exact all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) COB.all i hi
+  exact CFSG.tr_all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) COB.all i hi
 
 @[expose] noncomputable def fDC (i : Nat) : Bool :=
   (List.range 64).all fun h => decide (ppK i h < 64) && decide (ihK i h < 1485) &&
@@ -45,7 +43,7 @@ theorem cosetC : cosetCheck = true := by
 
 theorem decompC : decompCheck = true := by
   rw [decompCheck_eq, tp_eq, tih_eq, rc_eq]
-  exact all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) DCB.all i hi
+  exact CFSG.tr_all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) DCB.all i hi
 
 @[expose] noncomputable def fBE (i : Nat) : Bool :=
   decide (aiK i < 64) && decide (sgK i < 1485) &&
@@ -58,7 +56,7 @@ theorem betaC : betaCheck = true := by
   rw [betaCheck_eq, r0β_eq, taIdx_eq, tsig_eq, rc_eq]
   unfold betaCheckG
   rw [decide_eq_true nodup_sig, Bool.true_and]
-  exact all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) BEB.all i hi
+  exact CFSG.tr_all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) BEB.all i hi
 
 @[expose] noncomputable def fQU (i : Nat) : Bool :=
   (List.range 64).all fun h =>
@@ -68,7 +66,7 @@ theorem betaC : betaCheck = true := by
 
 theorem quotC : quotCheck = true := by
   rw [quotCheck_eq, taIdx_eq, tsig_eq, tp_eq, tih_eq]
-  exact all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) QUB.all i hi
+  exact CFSG.tr_all_range.2 fun i hi => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) QUB.all i hi
 
 @[expose] noncomputable def fLA (h : Nat) : Bool :=
   (LamSumG aiK ppK ihK h + muIdx h + muIdx (bIdx h)) % 2 == lamIdx h
@@ -77,7 +75,7 @@ theorem quotC : quotCheck = true := by
 
 theorem lamC : lambdaCheck = true := by
   rw [lambdaCheck_eq, taIdx_eq, tp_eq, tih_eq]
-  exact all_range.2 fun h hh => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) LAB.all h hh
+  exact CFSG.tr_all_range.2 fun h hh => CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) LAB.all h hh
 
 end CertificateChecks.KernelM12T
 

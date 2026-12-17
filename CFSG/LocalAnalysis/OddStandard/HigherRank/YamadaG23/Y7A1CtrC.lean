@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Q8b
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,28 +11,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {A V : Subgroup G} {a₁ b₁ a₂ b₂ z : G}
-
-private theorem y7a_exists_mul_of_mem_sup {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  let Q : Subgroup G :=
-    { carrier := {x : G | ∃ h ∈ H, ∃ k ∈ K, h * k = x}
-      mul_mem' := by
-        rintro x y ⟨h1, hh1, k1, hk1, rfl⟩ ⟨h2, hh2, k2, hk2, rfl⟩
-        exact ⟨h1 * h2, H.mul_mem hh1 hh2, k1 * k2, K.mul_mem hk1 hk2, by
-          calc (h1 * h2) * (k1 * k2) = h1 * (h2 * k1) * k2 := by group
-            _ = h1 * (k1 * h2) * k2 := by rw [hc h2 hh2 k1 hk1]
-            _ = (h1 * k1) * (h2 * k2) := by group⟩
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro x ⟨h, hh, k, hk, rfl⟩
-        exact ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, by
-          rw [mul_inv_rev, hc h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk)]⟩ }
-  have hHQ : H ≤ Q := fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩
-  have hKQ : K ≤ Q := fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩
-  have hxQ : x ∈ Q := mem_of_le_of_mem (sup_le hHQ hKQ) hx
-  change ∃ h ∈ H, ∃ k ∈ K, h * k = x at hxQ
-  exact hxQ
 
 private theorem y7a_commute_A_of_gens {x : G}
     (h1 : x * a₁ = a₁ * x) (h2 : x * b₁ = b₁ * x)
@@ -77,7 +56,7 @@ private theorem y7a_mem_W_of_comm (hrel : Y6ARel a₁ b₁ a₂ b₂ z) (hz : z 
       (huu b₁ (Subgroup.subset_closure (by simp)))
       ((y6q8_commUW hrel u hu a₂ (Subgroup.subset_closure (by simp))).eq)
       ((y6q8_commUW hrel u hu b₂ (Subgroup.subset_closure (by simp))).eq)
-  have huZ : u = 1 ∨ u = z := y6q8_cen hrel hz hAc u (y6q8_U_le_A hu) hucen
+  have huZ : u = 1 ∨ u = z := y6q8_cen_aux hrel hz hAc u (y6q8_U_le_A hu) hucen
   have hzW : z ∈ (closure {a₂, b₂} : Subgroup G) := by
     rw [← hrel.a2_sq]
     exact pow_mem (Subgroup.subset_closure (by simp)) 2
@@ -110,7 +89,7 @@ private theorem y7a_mem_U_of_comm (hrel : Y6ARel a₁ b₁ a₂ b₂ z) (hz : z 
       ((y6q8_commUW hrel b₁ (Subgroup.subset_closure (by simp)) w hw).symm.eq)
       (hww a₂ (Subgroup.subset_closure (by simp)))
       (hww b₂ (Subgroup.subset_closure (by simp)))
-  have hwZ : w = 1 ∨ w = z := y6q8_cen hrel hz hAc w (y6q8_W_le_A hw) hwcen
+  have hwZ : w = 1 ∨ w = z := y6q8_cen_aux hrel hz hAc w (y6q8_W_le_A hw) hwcen
   have hzU : z ∈ (closure {a₁, b₁} : Subgroup G) := by
     rw [← hrel.a1_sq]
     exact pow_mem (Subgroup.subset_closure (by simp)) 2
@@ -136,7 +115,7 @@ theorem y7a_cent_UV (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARel a
   intro x hx
   constructor
   · intro hcomm
-    obtain ⟨a, ha, v, hv, rfl⟩ := y7a_exists_mul_of_mem_sup hVc hx
+    obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup' hVc hx
     have haA : a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G) := by simpa only [hA] using ha
     have hau : ∀ u ∈ (closure {a₁, b₁} : Subgroup G), a * u = u * a := by
       intro u hu
@@ -152,8 +131,8 @@ theorem y7a_cent_UV (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARel a
     have haW : a ∈ (closure {a₂, b₂} : Subgroup G) := y7a_mem_W_of_comm hrel hz hAc haA hau
     exact Subgroup.mul_mem_sup haW hv
   · intro hxW y hy
-    obtain ⟨w, hw, v, hv, rfl⟩ := y7a_exists_mul_of_mem_sup hWV hxW
-    obtain ⟨u, hu, v', hv', rfl⟩ := y7a_exists_mul_of_mem_sup hUV hy
+    obtain ⟨w, hw, v, hv, rfl⟩ := exists_mul_of_mem_sup' hWV hxW
+    obtain ⟨u, hu, v', hv', rfl⟩ := exists_mul_of_mem_sup' hUV hy
     have hwu : Commute w u := (y6q8_commUW hrel u hu w hw).symm
     have hwv : Commute w v := (hVc w (hWA hw) v hv)
     have hwv' : Commute w v' := (hVc w (hWA hw) v' hv')
@@ -177,7 +156,7 @@ theorem y7a_cent_WV (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARel a
   intro x hx
   constructor
   · intro hcomm
-    obtain ⟨a, ha, v, hv, rfl⟩ := y7a_exists_mul_of_mem_sup hVc hx
+    obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup' hVc hx
     have haA : a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G) := by simpa only [hA] using ha
     have haw : ∀ w ∈ (closure {a₂, b₂} : Subgroup G), a * w = w * a := by
       intro w hw
@@ -193,8 +172,8 @@ theorem y7a_cent_WV (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARel a
     have haU : a ∈ (closure {a₁, b₁} : Subgroup G) := y7a_mem_U_of_comm hrel hz hAc haA haw
     exact Subgroup.mul_mem_sup haU hv
   · intro hxU y hy
-    obtain ⟨u, hu, v, hv, rfl⟩ := y7a_exists_mul_of_mem_sup hUV hxU
-    obtain ⟨w, hw, v', hv', rfl⟩ := y7a_exists_mul_of_mem_sup hWV hy
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup' hUV hxU
+    obtain ⟨w, hw, v', hv', rfl⟩ := exists_mul_of_mem_sup' hWV hy
     have huw : Commute u w := y6q8_commUW hrel u hu w hw
     have huv : Commute u v := (hVc u (hUA hu) v hv)
     have huv' : Commute u v' := (hVc u (hUA hu) v' hv')

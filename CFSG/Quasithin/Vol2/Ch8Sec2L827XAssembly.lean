@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L827XNontriv
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XInputs
 public import CFSG.Quasithin.Background.S1567Y
 public import CFSG.Quasithin.Vol2.Ch8Sec2D3Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,48 +18,6 @@ namespace CFSG.Quasithin.H13.L827X
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.E3 CFSG.Quasithin.H13
 open CFSG.LieType.BorelTits
 open scoped commutatorElement
-
-theorem mem_normalizer_sup_of {Γ : Type} [Group Γ] {A B : Subgroup Γ} {g : Γ}
-    (hA : g ∈ Subgroup.normalizer (A : Set Γ)) (hB : g ∈ Subgroup.normalizer (B : Set Γ)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  have hmapA : A.map (MulAut.conj g).toMonoidHom = A := by
-    ext x
-    rw [Subgroup.mem_map]
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      exact (hA a).mp ha
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-      · exact (hA (g⁻¹ * x * g)).mpr (by simpa [mul_assoc] using hx)
-      · simp [MulAut.conj_apply, mul_assoc]
-  have hmapB : B.map (MulAut.conj g).toMonoidHom = B := by
-    ext x
-    rw [Subgroup.mem_map]
-    constructor
-    · rintro ⟨b, hb, rfl⟩
-      exact (hB b).mp hb
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-      · exact (hB (g⁻¹ * x * g)).mpr (by simpa [mul_assoc] using hx)
-      · simp [MulAut.conj_apply, mul_assoc]
-  have hmap : (A ⊔ B).map (MulAut.conj g).toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, hmapA, hmapB]
-  intro h
-  constructor
-  · intro hh
-    have : g * h * g⁻¹ ∈ (A ⊔ B).map (MulAut.conj g).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hh
-    rwa [hmap] at this
-  · intro hh
-    have hm : (MulAut.conj g).toMonoidHom h ∈ (A ⊔ B).map (MulAut.conj g).toMonoidHom := by
-      rw [hmap]
-      simpa [MulAut.conj_apply, mul_assoc] using hh
-    obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp hm
-    have h1 : g * y * g⁻¹ = g * h * g⁻¹ := hyeq
-    have hyh : y = h := by simpa using h1
-    rw [← hyh]
-    exact hy
 
 theorem commutator_le_of_le_centralizer {Γ : Type} [Group Γ] {U Y : Subgroup Γ}
     (h : Y ≤ Subgroup.centralizer (U : Set Γ)) : ⁅U, Y⁆ ≤ U := by
@@ -89,7 +49,7 @@ theorem step827Xi_of (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal) (h825 : S
   have hTV : T ≤ Subgroup.normalizer (fsuV T I : Set G) := CFSG.Quasithin.le_normalizer_conjClosure I T
   have hVT : fsuV T I ≤ T :=
     fsuV_le_T hyp.fsu hV (by rw [hL0]; exact sup_le hLN hTV)
-  have hVp : IsPGroup 2 ↥(fsuV T I) := isPGroup_of_isElemAbelian_two hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV
   have hVe : ∀ x ∈ fsuV T I, x ^ 2 = 1 := fun x hx => hV.2 _ hx
   have hUV : U ≤ fsuV T I := inf_le_left
   have hUT : U ≤ T := hUV.trans hVT
@@ -110,7 +70,7 @@ theorem step827Xi_of (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal) (h825 : S
     sup_le ((oTwoUpper_mono hH'XT).trans (S1567.oTwoUpper_sup_le hXi.2.1 hT.1))
       (pCoreOf_le 2 X)
   have hTX₁ : T ≤ Subgroup.normalizer ((oTwoUpper H' ⊔ pCoreOf 2 X : Subgroup G) : Set G) :=
-    fun t ht => mem_normalizer_sup_of ((hTH'le.trans (le_normalizer_oTwoUpper H')) ht) (hTO ht)
+    fun t ht => mem_normalizer_sup_of_mem ((hTH'le.trans (le_normalizer_oTwoUpper H')) ht) (hTO ht)
   have hX₁lt : pCoreOf 2 X < oTwoUpper H' ⊔ pCoreOf 2 X := by
     refine lt_of_le_of_ne le_sup_right ?_
     intro heq
@@ -148,7 +108,7 @@ theorem step827Xi_of (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal) (h825 : S
   have hΛU : Λ ≤ Subgroup.normalizer (U : Set G) := sup_le (hconj_le U hKN hTU) hTU
   have hΛO : Λ ≤ Subgroup.normalizer (O : Set G) := sup_le (hconj_le O hKO hTO) hTO
   have hΛR : Λ ≤ Subgroup.normalizer ((O ⊔ U : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_sup_of (hΛO hg) (hΛU hg)
+    fun g hg => mem_normalizer_sup_of_mem (hΛO hg) (hΛU hg)
   have hXΛ : X ≤ Λ := hXK.trans hKΛ
   have hOΛ : O ≤ Λ := (pCoreOf_le 2 X).trans hXΛ
   have hUΛ : U ≤ Λ := hUT.trans le_sup_right
@@ -178,8 +138,8 @@ theorem step827Xi_of (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal) (h825 : S
       sup_le (hXC.trans (Subgroup.centralizer_le_normalizer _)) hTU
     exact hXT (hH'XT hg)
   have hRH' : O ⊔ U ≤ pCoreOf 2 H' := by
-    refine CFSG.Quasithin.RonanD33.le_pCoreOf_of_le_normalizer (sup_le (hOT.trans hTH'le) (hUT.trans hTH'le))
-      (fun g hg => mem_normalizer_sup_of (hH'O hg) (hH'U hg)) (hT.1.to_le hRT)
+    refine C1.le_pCoreOf_of_normalized (sup_le (hOT.trans hTH'le) (hUT.trans hTH'le))
+      (fun g hg => mem_normalizer_sup_of_mem (hH'O hg) (hH'U hg)) (hT.1.to_le hRT)
   have hVR : ¬ fsuV T I ≤ O ⊔ U := fun hle => hVH' (hle.trans hRH')
   have hcommV : ⁅W₁, Subgroup.zpowers v⁆ ≤ fsuV T I ⊓ (O ⊔ U) := by
     rw [Subgroup.commutator_le]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44G45OuterPhi
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44G45OuterPV
+import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44PairAux1
 
 public section
 
@@ -70,7 +71,7 @@ theorem outer_case (A : Subgroup (MulAut S4)) (hel : IsElemAbelian 2 A) (h8 : 8 
   have hAeq : (outerRep c).map (MulAut.conj h⁻¹ : MulAut (MulAut S4)).toMonoidHom = A := by
     rw [← hA, autConj, Subgroup.map_map, hcomp, Subgroup.map_id]
   exact ⟨(MulAut.conj h⁻¹ : MulAut (MulAut S4)) y,
-    hAeq ▸ (pairViolation_map (MulAut.conj h⁻¹ : MulAut (MulAut S4)) (outerRep c) y).mpr hy⟩
+    hAeq ▸ (w183finSp44Pair_pairViolation_map (MulAut.conj h⁻¹ : MulAut (MulAut S4)) (outerRep c) y).mpr hy⟩
 
 end CFSG.LocalAnalysis.WeakClosure81.Sp44
 

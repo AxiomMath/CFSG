@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,7 +30,7 @@ theorem Suzuki_opposite_Sylow_restriction {G Ω : Type*} [Group G] [Finite G] [M
   set π := sylowPointPerm hΩ htr hUξ hUn (U := U) with hπ
   have hξ : sylowPoint ξ U ξ = U := sylowPoint_self hΩ htr hUξ hUn
   have hη : ((sylowPoint ξ U (w • ξ) : Sylow p G) : Subgroup G) = V := by
-    rw [sylowPoint_eq hΩ htr hUξ hUn rfl, coe_smul_sylow']
+    rw [sylowPoint_eq hΩ htr hUξ hUn rfl, Glauberman.sylow_smul_subgroup_eq_map_conj]
   have hmemC : ∀ β : MulAut G, π β ξ = ξ → π β (w • ξ) = w • ξ →
       β ∈ pairAutSubgroup (U : Subgroup G) V := by
     intro β h1 h2

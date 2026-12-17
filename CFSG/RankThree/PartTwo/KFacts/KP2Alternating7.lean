@@ -781,24 +781,8 @@ theorem swap_zero_one_spec :
     sw 0 1 * cOne * (sw 0 1)⁻¹ = cOne⁻¹ ∧ sw 0 1 * cTwo * (sw 0 1)⁻¹ = cTwo := by
   decide +kernel
 
-theorem cycleType_of_orderOf_eq_three {σ : Perm (Fin 7)} (h : orderOf σ = 3) :
-    σ.cycleType = {3} ∨ σ.cycleType = {3, 3} := by
-  obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (h ▸ Nat.prime_three)
-  rw [h] at hn
-  have hsum : σ.cycleType.sum ≤ 7 := by
-    rw [Perm.sum_cycleType]
-    simpa using σ.support.card_le_univ
-  rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  rcases Nat.lt_or_ge n 1 with h1 | h1
-  · left
-    rw [hn, show n = 0 by omega]
-    rfl
-  · right
-    rw [hn, show n = 1 by omega]
-    rfl
-
 theorem cycleType_of_pow_three {σ : Perm (Fin 7)} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 3) 3 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 3) 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have ho : orderOf σ = 3 := orderOf_eq_prime h3 h1
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (ho ▸ Nat.prime_three)
@@ -808,8 +792,8 @@ theorem cycleType_of_pow_three {σ : Perm (Fin 7)} (h3 : σ ^ 3 = 1) (h1 : σ �
   rw [hn, ← hsum, Nat.mul_div_cancel _ (by norm_num)]
 
 theorem eNineF_support_card : ∀ i j : Fin 3, (i, j) ≠ (0, 0) →
-    ((eNineF i j).support.card = 3 ↔ (i = 0 ∨ j = 0)) ∧
-      ((eNineF i j).support.card = 6 ↔ (i ≠ 0 ∧ j ≠ 0)) := by
+    ((eNineF i j).supportFinset.card = 3 ↔ (i = 0 ∨ j = 0)) ∧
+      ((eNineF i j).supportFinset.card = 6 ↔ (i ≠ 0 ∧ j ≠ 0)) := by
   decide +kernel
 
 theorem eNineF_cycleType (i j : Fin 3) (hij : (i, j) ≠ (0, 0)) :
@@ -820,8 +804,8 @@ theorem eNineF_cycleType (i j : Fin 3) (hij : (i, j) ≠ (0, 0)) :
   rw [cycleType_of_pow_three (eNineF_pow_three i j) h1]
   obtain ⟨h3, h6⟩ := eNineF_support_card i j hij
   rw [← h3, ← h6]
-  have hle : (eNineF i j).support.card ≤ 7 := by simpa using (eNineF i j).support.card_le_univ
-  have hdvd : 3 ∣ (eNineF i j).support.card := by
+  have hle : (eNineF i j).supportFinset.card ≤ 7 := by simpa using (eNineF i j).supportFinset.card_le_univ
+  have hdvd : 3 ∣ (eNineF i j).supportFinset.card := by
     rw [← Perm.sum_cycleType, cycleType_of_pow_three (eNineF_pow_three i j) h1,
       Multiset.sum_replicate, smul_eq_mul]
     exact dvd_mul_left 3 _
@@ -847,7 +831,7 @@ theorem eNineF_cycleType (i j : Fin 3) (hij : (i, j) ≠ (0, 0)) :
 
 @[expose] def gSeven : Perm (Fin 7) := sw 1 2 * sw 2 4 * sw 3 6 * sw 5 6
 
-theorem seven_spec_aux : gSeven ^ 3 = 1 ∧ gSeven ≠ 1 ∧ gSeven.support.card = 6 ∧
+theorem seven_spec_aux : gSeven ^ 3 = 1 ∧ gSeven ≠ 1 ∧ gSeven.supportFinset.card = 6 ∧
     gSeven * zSeven * gSeven⁻¹ = zSeven ^ 2 ∧ zSeven ^ 7 = 1 ∧ zSeven ≠ 1 ∧
       Perm.sign zSeven = 1 := by
   decide +kernel
@@ -882,3 +866,78 @@ theorem exists_orderOf_seven_of_cycleType {x : Perm (Fin 7)} (hx : x.cycleType =
     group
 
 end CFSG.RankThree.PartTwo.KFacts.KP2
+
+end
+
+namespace CFSG.RankThree.PartTwo.KFacts.KP2
+
+public theorem eNine_conj_vTwoF :
+    ∀ (i j : Fin 3) (m : Fin 4), ∃ n : Fin 4,
+      eNineF i j * vTwoF m * (eNineF i j)⁻¹ = vTwoF n := by
+  decide +kernel
+
+end CFSG.RankThree.PartTwo.KFacts.KP2
+
+namespace CFSG.RankThree.PartTwo.KFacts.KP2
+
+public theorem cOne_conj_vTwoF : ∀ m : Fin 4, ∃ k : Fin 4,
+    cOne * vTwoF m * cOne⁻¹ = vTwoF k := by
+  decide +kernel
+
+end CFSG.RankThree.PartTwo.KFacts.KP2
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open Subgroup
+open Equiv
+open CFSG.RankThree.PartTwo.KFacts.KP2
+
+public theorem vOne_le_alternatingGroup : vOne ≤ alternatingGroup (Fin 7) :=
+  vOne_le_centOne.trans inf_le_right
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.RankThree.PartTwo.Sec14.Proof1413Res3
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Equiv
+open KFacts.KP2
+
+public theorem cOne_cTwo_ne_one : cOne ≠ 1 ∧ cTwo ≠ 1 := by decide
+
+end CFSG.RankThree.PartTwo.Sec14.Proof1413Res3
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open Equiv
+open CFSG.RankThree.PartTwo.KFacts.KP2
+
+public theorem a7m_isThreeCycle_cOne : cOne.IsThreeCycle := by
+  have h : cOne = swap 1 0 * swap 1 2 := by decide
+  rw [h]
+  exact Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open Subgroup
+open Equiv
+open CFSG.RankThree.PartTwo.KFacts.KP2
+
+public theorem eNine_le_normalizer_vTwo : eNine ≤ normalizer (vTwo : Set (Perm (Fin 7))) := by
+  rintro _ ⟨i, j, rfl⟩
+  refine Subgroup.mem_normalizer_fintype fun y hy => ?_
+  obtain ⟨m, rfl⟩ := hy
+  obtain ⟨n, hn⟩ := RankThree.PartTwo.KFacts.KP2.eNine_conj_vTwoF i j m
+  exact ⟨n, hn⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open Subgroup
+open Equiv
+open CFSG.RankThree.PartTwo.KFacts.KP2
+
+public theorem vTwo_le_alternatingGroup : vTwo ≤ alternatingGroup (Fin 7) :=
+  vTwo_le_centTwo.trans inf_le_right
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

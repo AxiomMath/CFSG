@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.F918Z8Def3
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.InternalSecReal
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +35,7 @@ theorem d321k_isFFModule_autSub_of_autSec_bot {X : Subgroup (MulAut Y)} {V : Sub
     (h : IsFFModule (autSec X V ⊥)) : IsFFModule (autSub X V) := by
   let ψ : Sec V ⊥ ≃* ↥V :=
     (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf V)).trans QuotientGroup.quotientBot
-  have h1 := B1Red.isFFModule_map_congr' ψ h
+  have h1 := SimsD1.TransMod.isFFModule_map_congr ψ h
   refine B1Red.isFFModule_mono ?_ h1
   rintro _ ⟨y, hy, rfl⟩
   obtain ⟨g, hgX, hU, rfl⟩ := B1Red.mem_autSec_iff.1 hy
@@ -63,7 +64,7 @@ theorem loc_rows_ff (hB42 : AsB42)
     ((∃ n, 2 ≤ n ∧ BinaryNaturalSL K ⊤ C 2 n) ∨ BinaryNaturalSL K ⊤ C 3 1 ∨
       AlternatingNatural K ⊤ C 5) := by
   have hb4 := hQ.b4Hyp hU hS
-  have hsv : ∀ v : Sec (⊤ : Subgroup U) C, v ^ 2 = 1 := sec_sq_eq_one hU ⊤ C
+  have hsv : ∀ v : Sec (⊤ : Subgroup U) C, v ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' hU ⊤ C
   have hKC : K ≤ stabSub C := hQ.stabKC
   have hf : K ⊓ centSec ⊤ C = ⊥ := hQ.faithful
   let e : ↥K ≃* ↥(autSec K ⊤ C) := B5.secEquiv K (InternalSec.le_stabSub_top K) hKC hf
@@ -141,7 +142,7 @@ theorem loc_sqtk (hA21 : AsA21SQTKSection) (h : LocCfg Γ Λ S V) :
   have hsimp : IsSimpleGroup ↥Λ := insp5a_sec_isSimpleGroup h.a38
   have hLq : CFSG.IsQuasisimple ↥Λ := h.std.hyp.quasi
   obtain ⟨hID, -, -⟩ := loc_irr_data h
-  have hLs : Λ ≤ stabSub V := le_stabSub_of_forall_mem hID
+  have hLs : Λ ≤ stabSub V := RonanD34.leStab_of_inv hID
   obtain ⟨e⟩ := CaseIISec.equiv hsimp hID (loc_nontriv h)
   have hq : CFSG.IsQuasisimple ↥(autSub Λ V) := CFSG.LocalCores.isQuasisimple_of_mulEquiv e hLq
   obtain ⟨S', _, _, hSQT, hK, φ, hφ⟩ := h.std.hyp.qsqtk
@@ -169,7 +170,7 @@ omit [Finite Y] in
 theorem d321k_stableMod_of_binaryNaturalSL_two {H : Subgroup (MulAut V)} {n : ℕ}
     (h : BinaryNaturalSL H ⊤ ⊥ 2 n) : F918X.StableMod H := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have : CharP K 2 := F918X.NatSL2.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact F918X.NatSL2.stableMod_of_bijective hπ
     ⟨hπ.injective_of_faithful (FFModel.nat_faithful _), hπ.1⟩
 

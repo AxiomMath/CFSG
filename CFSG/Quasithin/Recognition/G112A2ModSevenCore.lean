@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.G112A2ModSevenGF4
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.Omega4Plus
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -132,7 +134,7 @@ theorem g112A2Seven_klinear_false [Finite K] (hK : Nat.card K = 4)
     exact (smul_eq_zero.mp hμ).resolve_right hU0
   have hrκ : Module.finrank (ZMod 2) (LinearMap.range κ) = 2 := by
     rw [LinearMap.finrank_range_of_inj hκinj]
-    exact g112A2Seven_finrank_gf4 hK
+    exact finrank_zmod_two_eq_two hK
   have hle : LinearMap.range κ ≤ LinearMap.range T := by
     rintro _ ⟨μ, rfl⟩
     refine ⟨μ • X₁, ?_⟩
@@ -275,7 +277,7 @@ theorem g112A2Seven_core_false [Finite K] (hK : Nat.card K = 4)
       exact h4.symm
     have htK : ∀ (μ : K) (X : Matrix (Fin 2) (Fin 2) K), t (μ • X) = μ • t X := by
       intro μ X
-      rcases g112A2Seven_mem_cases hK hω μ with rfl | rfl | rfl | rfl
+      rcases sp44_cases hK hω μ with rfl | rfl | rfl | rfl
       · simp
       · simp
       · exact hωt X

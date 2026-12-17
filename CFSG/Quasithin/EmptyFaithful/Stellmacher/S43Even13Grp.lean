@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -74,15 +76,6 @@ theorem comm_mem_of_odd {X Z : Subgroup G} (hXZ : X ≤ Subgroup.normalizer (Z :
   have key := eq_one_of_conj_odd hm hgm' hck' hgc' hconj
   exact (QuotientGroup.eq_one_iff (N := Z.subgroupOf X) c').mp key
 
-theorem le_normalizer_of_conj {X N : Subgroup G} (h : ∀ g ∈ X, ∀ x ∈ N, g * x * g⁻¹ ∈ N) :
-    X ≤ Subgroup.normalizer (N : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (X.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem comm_oTwoRes_mem_of_central [Finite G] {X Q Z : Subgroup G} (hQ : IsPGroup 2 Q)
     (hQX : Q ≤ X) (hXQ : X ≤ Subgroup.normalizer (Q : Set G)) (hZQ : Z ≤ Q)
     (hXZ : X ≤ Subgroup.normalizer (Z : Set G))
@@ -110,7 +103,7 @@ theorem comm_oTwoRes_mem_of_central [Finite G] {X Q Z : Subgroup G} (hQ : IsPGro
     · exact Or.inl h
     · exact Or.inr (le_antisymm hKU (hUmin.2 ⟨hK, lt_of_le_of_ne hU'K (Ne.symm h)⟩ hKU))
   have hc := hcen U' U hstep hZU'
-  obtain ⟨C, hC, -, -⟩ := exists_centralizer_quotient hXZ (le_normalizer_of_conj hUn.2)
+  obtain ⟨C, hC, -, -⟩ := exists_centralizer_quotient hXZ (CFSG.le_normalizer_of_conj hUn.2)
   have hLC : oTwoRes X ≤ C := by
     refine (Subgroup.closure_le C).mpr ?_
     rintro g ⟨hgX, m, hm, hgm⟩
@@ -159,15 +152,6 @@ theorem sq_eq_one_of_comm {L Q Z : Subgroup G}
       _ = q * q * l := by rw [h2]
   rw [hbot] at hmem
   exact Subgroup.mem_bot.mp hmem
-
-theorem comm_of_sq_eq_one {Q : Subgroup G} (h : ∀ q ∈ Q, q * q = 1) :
-    ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := by
-  intro a ha b hb
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right (h _ (Q.mul_mem ha hb))).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
 
 theorem pCoreOf_eq_of_comm [Finite G] {X S Z : Subgroup G} (D : Dict5 X S Z)
     (hZQ : Z ≤ pCoreOf 2 X) (hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a)

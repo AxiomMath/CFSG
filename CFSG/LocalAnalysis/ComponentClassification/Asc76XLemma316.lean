@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma315
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -72,8 +73,8 @@ theorem lemma316 (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : Sec3Input
     push Not at hne
     exact hWZ hne
   have h4 : 4 ≤ Nat.card (⁅Z, zpowers w₁⁆ : Subgroup G) := by
-    obtain ⟨E, hER, hE, hE4⟩ := exists_fourGroup_le (hΩ.rank K hc.mem R hc.sylowR).1
-    have hEZ : E ≤ Z := fun e he => mem_sup_left (mem_omega1_of_sq (hER he) (hE.2 e he))
+    obtain ⟨E, hER, hE, hE4⟩ := AS76b.exists_elemAbelian_four (hΩ.rank K hc.mem R hc.sylowR).1
+    have hEZ : E ≤ Z := fun e he => Subgroup.mem_sup_left (mem_omega1_of_sq (hER he) (hE.2 e he))
     have hww : w₁ * w₁ = 1 := by rw [← sq]; exact (hWinv w₁ hw₁).2.1
     have hRw₁ := hRw w₁ hw₁ hw₁Z
     have hRT : ∀ e ∈ R, w₁ * e * w₁⁻¹ ∈ T := fun e he => by

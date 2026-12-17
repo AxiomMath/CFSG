@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralProduct
 public import CFSG.GH74.GLS.Bg.Local.Lemma1621
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -54,38 +57,10 @@ theorem quaternionEight_noncentral_order (q : QuaternionGroup 2)
 
 
 
-private theorem quaternion_mem_center_iff (q : QuaternionGroup 2) :
-    q ∈ Subgroup.center (QuaternionGroup 2) ↔
-      q = 1 ∨ q = QuaternionGroup.a 2 := by
-  rw [Subgroup.mem_center_iff]
-  exact (show ∀ q : QuaternionGroup 2,
-    (∀ h : QuaternionGroup 2, h * q = q * h) ↔
-      q = 1 ∨ q = QuaternionGroup.a 2 by decide) q
-
-private theorem card_center_quaternionGroup_two :
-    Nat.card (Subgroup.center (QuaternionGroup 2)) = 2 := by
-  have h : ∀ g : QuaternionGroup 2,
-      (∀ h, g * h = h * g) ↔ (g = 1 ∨ g = QuaternionGroup.a 2) := by decide
-  rw [Nat.card_eq_two_iff]
-  refine ⟨⟨1, one_mem _⟩, ⟨QuaternionGroup.a 2, ?_⟩, ?_, ?_⟩
-  · rw [Subgroup.mem_center_iff]
-    intro g
-    exact ((h (QuaternionGroup.a 2)).2 (Or.inr rfl) g).symm
-  · intro hh
-    have h2 : (1 : QuaternionGroup 2) ≠ QuaternionGroup.a 2 := by decide
-    exact h2 (congrArg Subtype.val hh)
-  · ext ⟨g, hg⟩
-    rw [Subgroup.mem_center_iff] at hg
-    have := (h g).1 (fun k => (hg k).symm)
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-    rcases this with rfl | rfl
-    · left; rfl
-    · right; rfl
-
 private theorem quaternion_a_two_mem_center :
     (QuaternionGroup.a 2 : QuaternionGroup 2) ∈
       Subgroup.center (QuaternionGroup 2) :=
-  (quaternion_mem_center_iff _).2 (Or.inr rfl)
+  (quaternionEight_mem_intrinsic_center _).2 (Or.inr rfl)
 
 private theorem mem_center_iff_map_mem_center
     {P : Type*} [Group P] {A : Subgroup P}
@@ -112,7 +87,7 @@ private theorem mem_inf_of_mem_center_quaternion
   classical
   have hZcard : Nat.card (Subgroup.center A) = 2 := by
     rw [Nat.card_congr (Subgroup.centerCongr eA).toEquiv]
-    exact card_center_quaternionGroup_two
+    exact quaternionEight_intrinsic_center_card
   have hle : (A ⊓ B).subgroupOf A ≤ Subgroup.center A := by
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx
@@ -127,20 +102,6 @@ private theorem mem_inf_of_mem_center_quaternion
     Subgroup.eq_of_le_of_card_ge hle (by rw [hZcard, hcard'])
   rw [← heq, Subgroup.mem_subgroupOf] at ha
   exact ha
-
-private theorem normal_left_of_commuting_centralProduct
-    {P : Type*} [Group P] {A B : Subgroup P}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hsup : A ⊔ B = ⊤) : A.Normal := by
-  rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hsup]
-  apply sup_le
-  · exact A.le_normalizer
-  · rw [Subgroup.le_normalizer_iff]
-    intro b hb a ha
-    have h : b * a * b⁻¹ = a := by
-      rw [← hcomm a ha b hb]
-      group
-    rwa [h]
 
 theorem center_eq_right_of_quaternion_centralProduct
     {P : Type*} [Group P] [Finite P] {A B : Subgroup P}
@@ -204,24 +165,15 @@ private theorem orderOf_eq_four_of_mem_quaternion_not_center
   have hqpair : eA aA ≠ 1 ∧ eA aA ≠ QuaternionGroup.a 2 := by
     constructor
     · intro h
-      exact hqnc ((quaternion_mem_center_iff _).2 (Or.inl h))
+      exact hqnc ((quaternionEight_mem_intrinsic_center _).2 (Or.inl h))
     · intro h
-      exact hqnc ((quaternion_mem_center_iff _).2 (Or.inr h))
+      exact hqnc ((quaternionEight_mem_intrinsic_center _).2 (Or.inr h))
   have hqord := quaternionEight_noncentral_order (eA aA) hqpair
   have horderA : orderOf aA = orderOf a := (Subgroup.orderOf_coe aA).symm
   have hmaporder : orderOf (eA aA) = orderOf aA :=
     orderOf_injective (eA : A →* QuaternionGroup 2) eA.injective aA
   rw [← horderA, ← hmaporder]
   exact hqord
-
-private theorem eq_of_orderOf_eq_two_of_isCyclic
-    {Z : Type*} [Group Z] [Finite Z] [IsCyclic Z]
-    {a b : Z} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have ha2 : a ^ 2 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
-  have hb2 : b ^ 2 = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-  have ha1 : a ≠ 1 := by intro h; rw [h, orderOf_one] at ha; norm_num at ha
-  have hb1 : b ≠ 1 := by intro h; rw [h, orderOf_one] at hb; norm_num at hb
-  exact CFSG.GH74.GLS.Bg.L1621.cyclic_invol_unique ha2 hb2 ha1 hb1
 
 private theorem mem_quaternion_of_orderOf_eq_four
     {P : Type*} [Group P] [Finite P] {A B : Subgroup P}
@@ -279,9 +231,9 @@ private theorem mem_quaternion_of_orderOf_eq_four
       eA (⟨a, ha⟩ : A) ≠ QuaternionGroup.a 2 := by
     constructor
     · intro h
-      exact hqnc ((quaternion_mem_center_iff _).2 (Or.inl h))
+      exact hqnc ((quaternionEight_mem_intrinsic_center _).2 (Or.inl h))
     · intro h
-      exact hqnc ((quaternion_mem_center_iff _).2 (Or.inr h))
+      exact hqnc ((quaternionEight_mem_intrinsic_center _).2 (Or.inr h))
   have hsqA : ((⟨a, ha⟩ : A) ^ 2) = zA := by
     apply eA.injective
     rw [map_pow, quaternionEight_noncentral_square (eA (⟨a, ha⟩ : A)) hqpair]
@@ -319,7 +271,7 @@ private theorem mem_quaternion_of_orderOf_eq_four
       exact hzP_order
     have hb2eq : b ^ 2 = zP :=
       congrArg Subtype.val
-        (@eq_of_orderOf_eq_two_of_isCyclic B _ _ hBcyc _ _ hb2ord hzord)
+        (@eq_of_orderOf_two_of_isCyclic B _ _ hBcyc _ _ hb2ord hzord)
     exact hx2ne (by rw [hx2eq, hb2eq, hzP_sq])
   have hbA : b ∈ A := by
     by_cases hb1 : b = 1
@@ -332,7 +284,7 @@ private theorem mem_quaternion_of_orderOf_eq_four
         exact hzP_order
       have hb_eq : b = zP :=
         congrArg Subtype.val
-          (@eq_of_orderOf_eq_two_of_isCyclic B _ _ hBcyc _ _ hbord hzord)
+          (@eq_of_orderOf_two_of_isCyclic B _ _ hBcyc _ _ hbord hzord)
       rw [hb_eq]
       exact zA.2
   exact A.mul_mem ha hbA
@@ -374,7 +326,7 @@ private theorem quaternion_eq_intrinsic_closure_of_centralProduct
         have hqcenter : r ∈ Subgroup.center (QuaternionGroup 2) := by
           have := (mem_center_iff_map_mem_center eA (eA.symm r)).mp hcA
           simpa using this
-        rcases (quaternion_mem_center_iff r).1 hqcenter with h | h
+        rcases (quaternionEight_mem_intrinsic_center r).1 hqcenter with h | h
         · exact hr.1 h
         · exact hr.2 h
       apply Subgroup.subset_closure
@@ -483,7 +435,7 @@ theorem central_involution_mem_quaternion_of_centralProduct
     exact hzP_order
   have hz_eq : z = zP :=
     congrArg Subtype.val
-      (@eq_of_orderOf_eq_two_of_isCyclic B _ _ hBcyc _ _ hzBord hzPordB)
+      (@eq_of_orderOf_two_of_isCyclic B _ _ hBcyc _ _ hzBord hzPordB)
   rw [hz_eq]
   exact zA.2
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXHardDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXA5
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXFam
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXModel
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -252,7 +253,7 @@ theorem t263SelWP_of_modelH {Q : ℕ → TauCeti.CFSGIndex → Prop}
       (S10.innDiagOn_mono hB₀.2.1 (Subgroup.zpowers_le.2 hb))
   obtain ⟨J, hJ | ⟨hp3, hJc, h60⟩⟩ := selComp_or_a5_of_modelSelH hp hp2 hSn hSq hSp hSc hF2
     (fun b hb => hBel.2 b (hB₀B hb))
-    (fun a ha b hb => isElemAbelian_commute hBel (hB₀B ha) (hB₀B hb)) hxB₀ hxC hB₀.2.1 hin
+    (fun a ha b hb => RankThreeUC.S15.tiPair_comm hBel (hB₀B ha) (hB₀B hb)) hxB₀ hxC hB₀.2.1 hin
     hT'2 hT'S (hB₀B.trans hBT') hxcomm e hTsel
   · exact Or.inr ⟨J, hJ⟩
   · subst hp3

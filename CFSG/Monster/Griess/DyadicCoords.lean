@@ -54,8 +54,6 @@ theorem BR_le_dyadicVecs : BR ≤ dyadicVecs :=
 private theorem smul_mem_BR {c : ℚ} (hc : c ∈ dyadic) {v : SpaceB} (hv : v ∈ BR) : c • v ∈ BR :=
   Submodule.smul_mem BR (⟨c, hc⟩ : dyadic) hv
 
-private theorem basisB_mem_BR (k : BIdx) : basisB k ∈ BR := Submodule.subset_span ⟨k, rfl⟩
-
 theorem symMat_eq_sum (A : symMat) : A = ∑ z, symEntry A z • basisA z := by
   conv_lhs => rw [← basisA.sum_repr A]
   rfl
@@ -74,7 +72,7 @@ theorem mem_BR_of_isDyadicVec {u : SpaceB} (hu : IsDyadicVec u) : u ∈ BR := by
       · simp [Prod.snd_sum]
     rw [h]
     refine Submodule.sum_mem _ fun z _ => smul_mem_BR ?_ (basisB_mem_BR _)
-    induction z using Sym2.ind with | h i j => rw [symEntry_mk]; exact hu.1 i j
+    induction z using Sym2.ind with | mk i j => rw [symEntry_mk]; exact hu.1 i j
   · have h : ((0, u.2.1, 0) : SpaceB) = ∑ c, u.2.1 c • basisB (Sum.inr (Sum.inl c)) := by
       simp only [basisB_inr_inl]
       ext

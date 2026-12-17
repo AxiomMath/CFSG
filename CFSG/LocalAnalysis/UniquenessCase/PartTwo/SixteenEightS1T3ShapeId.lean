@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKOmegaPlusSix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKOuterSix
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
 
 public section
 
@@ -15,41 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] {L : Subgroup (MulAut W)} {U Z : Subgroup W} {k : ℕ}
-
-private theorem s16t3_eq_of_two_pow_mul_odd {a b O O' : ℕ} (hO : Odd O) (hO' : Odd O')
-    (h : 2 ^ a * O = 2 ^ b * O') : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exfalso
-    have h' : 2 ^ a * O = 2 ^ a * (2 ^ (b - a) * O') := by
-      rw [h, ← mul_assoc, ← pow_add, Nat.add_sub_cancel' hab.le]
-    have hO2 := Nat.eq_of_mul_eq_mul_left (by positivity) h'
-    have hdvd : 2 ∣ O := hO2 ▸ Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
-    exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr hdvd)
-  · exact hab
-  · exfalso
-    have h' : 2 ^ b * O' = 2 ^ b * (2 ^ (a - b) * O) := by
-      rw [← h, ← mul_assoc, ← pow_add, Nat.add_sub_cancel' hab.le]
-    have hO2 := Nat.eq_of_mul_eq_mul_left (by positivity) h'
-    have hdvd : 2 ∣ O' := hO2 ▸ Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
-    exact (Nat.not_even_iff_odd.mpr hO') (even_iff_two_dvd.mpr hdvd)
-
-private theorem s16t3_odd_pow_sub_one {q k : ℕ} (hq : Even q) (hq1 : 1 ≤ q) (hk : 1 ≤ k) :
-    Odd (q ^ k - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ hq1) ((Nat.even_pow' (by omega)).mpr hq) odd_one
-
-private theorem s16t3_odd_prod_pow_sub_one {q : ℕ} (hq : Even q) (hq1 : 1 ≤ q)
-    (s : Finset ℕ) (e : ℕ → ℕ) (he : ∀ i ∈ s, 1 ≤ e i) :
-    Odd (∏ i ∈ s, (q ^ e i - 1)) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    exact (s16t3_odd_pow_sub_one hq hq1 (he a (Finset.mem_insert_self a s))).mul
-      (ih fun i hi => he i (Finset.mem_insert_of_mem hi))
-
-private theorem s16t3_odd_pow_add_one {q m : ℕ} (hq : Even q) (hm : 1 ≤ m) :
-    Odd (q ^ m + 1) :=
-  (hq.pow_of_ne_zero (by omega)).add_odd odd_one
 
 private theorem s16t3_card_statedSL_eq_two_pow_mul_odd
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (n : ℕ) :
@@ -86,7 +53,7 @@ private theorem s16t3_card_omegaPlus_eq_two_pow_mul_odd
     ∃ O : ℕ, Odd O ∧
       Nat.card (StatedProj (StatedOmega (StatedQuadPlus m K))) =
         2 ^ (m * (m - 1)) * O := by
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 1) (by simpa using hK)
   have hq1 : 1 ≤ Nat.card K := Nat.card_pos
   have hq : Even (Nat.card K) := by rw [hK]; norm_num
@@ -120,12 +87,12 @@ private theorem s16t3_card_omegaMinus_eq_two_pow_mul_odd
     ∃ O : ℕ, Odd O ∧
       Nat.card (StatedProj (StatedOmega (StatedQuadMinus m K b c))) =
         2 ^ (m * (m - 1)) * O := by
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 1) (by simpa using hK)
   have hq1 : 1 ≤ Nat.card K := Nat.card_pos
   have hq : Even (Nat.card K) := by rw [hK]; norm_num
   refine ⟨(Nat.card K ^ m + 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (Nat.card K ^ (2 * i) - 1),
-    (s16t3_odd_pow_add_one hq (by omega)).mul
+    (odd_pow_add_one_of_even hq (by omega)).mul
       (s16t3_odd_prod_pow_sub_one hq hq1 _ _ fun i hi => by
         simp only [Finset.mem_Icc] at hi; omega), ?_⟩
   have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedOmega_quadMinus (K := K) hm
@@ -179,7 +146,7 @@ private theorem s16t3_three_pow_four_not_dvd_card_omegaPlus_small
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {m : ℕ} (hm : m ≤ 2) :
     ¬ 3 ^ 4 ∣ Nat.card (StatedProj (StatedOmega (StatedQuadPlus m K))) := by
   intro h81
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 1) (by simpa using hK)
   rcases Nat.lt_or_ge m 2 with h2 | h2
   · have hle := s16t3_card_statedProj_le_pow (K := K) (ι := Fin m ⊕ Fin m)
@@ -212,7 +179,7 @@ private theorem s16t3_three_pow_four_not_dvd_card_omegaMinus_small
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hm : m ≤ 2) :
     ¬ 3 ^ 4 ∣ Nat.card (StatedProj (StatedOmega (StatedQuadMinus m K b c))) := by
   intro h81
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 1) (by simpa using hK)
   rcases Nat.lt_or_ge m 2 with h2 | h2
   · have hle := s16t3_card_statedProj_le_pow (K := K)
@@ -335,19 +302,6 @@ private theorem s16t3_mul_pred_eq_six {m : ℕ} (h : m * (m - 1) = 6) : m = 3 :=
     omega
   interval_cases m <;> omega
 
-private theorem s16t3_prime_dvd_factorial_div_two {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hn : p ≤ n) : p ∣ n.factorial / 2 := by
-  have hn2 : 2 ≤ n := hp.two_le.trans hn
-  have h2dvd : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  have hfact : n.factorial = 2 * (n.factorial / 2) := by
-    rw [mul_comm]
-    exact (Nat.div_mul_cancel h2dvd).symm
-  have hpdvd : p ∣ n.factorial := hp.dvd_factorial.mpr hn
-  rw [hfact] at hpdvd
-  rcases hp.dvd_mul.mp hpdvd with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h) hp2
-  · exact h
-
 private theorem s16t3_prime_le_of_dvd_factorial_div_two {p n : ℕ} (hp : p.Prime)
     (hn2 : 2 ≤ n) (h : p ∣ n.factorial / 2) : p ≤ n := by
   have h2dvd : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
@@ -382,7 +336,7 @@ private theorem s16t3_alt_card_ne {X : Type} [Group X] {n N : ℕ} (h : UC22.IsA
   · have hn31 : 31 ≤ n := by omega
     have h17dvd : 17 ∣ Nat.card X := by
       rw [s15k_six_alt_card h (by omega)]
-      exact s16t3_prime_dvd_factorial_div_two (by norm_num) (by norm_num)
+      exact prime_dvd_half_factorial (by norm_num) (by norm_num)
         (by omega : 17 ≤ n)
     exact h17 (hcard ▸ h17dvd)
 
@@ -391,7 +345,7 @@ private theorem s16t3_alt_card_ne_25920 {X : Type} [Group X] {n : ℕ}
   by_cases hn7 : 7 ≤ n
   · have h7dvd : 7 ∣ Nat.card X := by
       rw [s15k_six_alt_card h (by omega)]
-      exact s16t3_prime_dvd_factorial_div_two (by norm_num) (by norm_num) hn7
+      exact prime_dvd_half_factorial (by norm_num) (by norm_num) hn7
     rw [hcard] at h7dvd
     norm_num at h7dvd
   · have hn6 : n ≤ 6 := by omega
@@ -436,7 +390,7 @@ private theorem s16t3_shape_branch_sl_aux
       rw [← hcardL0]
       exact Nat.card_congr e'.toEquiv
     have hexp : n * (n - 1) / 2 = n' * (n' - 1) / 2 := by
-      apply s16t3_eq_of_two_pow_mul_odd hO0 hO1
+      apply eq_of_pow_mul_odd hO0 hO1
       rw [← hcard0, ← hcard1]
       exact hcards
     rcases hn with rfl | rfl
@@ -456,7 +410,7 @@ private theorem s16t3_shape_branch_sl_aux
       rw [← hcardL0]
       exact Nat.card_congr e'.toEquiv
     have hexp : n * (n - 1) / 2 = (n' / 2) ^ 2 := by
-      apply s16t3_eq_of_two_pow_mul_odd hO0 hO1
+      apply eq_of_pow_mul_odd hO0 hO1
       rw [← hcard0, ← hcard1]
       exact hcards
     rcases hn with rfl | rfl
@@ -478,7 +432,7 @@ private theorem s16t3_shape_branch_sl_aux
     · obtain ⟨O1, hO1, hcard1⟩ :=
         s16t3_card_omegaPlus_eq_two_pow_mul_odd (K := K') hK'2 hm4
       have hexp : n * (n - 1) / 2 = (n' / 2) * (n' / 2 - 1) := by
-        apply s16t3_eq_of_two_pow_mul_odd hO0 hO1
+        apply eq_of_pow_mul_odd hO0 hO1
         rw [← hcard0, ← hcard1]
         exact hcards
       rcases hn with rfl | rfl
@@ -514,7 +468,7 @@ private theorem s16t3_shape_branch_sl_aux
     · obtain ⟨O1, hO1, hcard1⟩ :=
         s16t3_card_omegaMinus_eq_two_pow_mul_odd (K := K') hK'2 hirr hm4
       have hexp : n * (n - 1) / 2 = (n' / 2) * (n' / 2 - 1) := by
-        apply s16t3_eq_of_two_pow_mul_odd hO0 hO1
+        apply eq_of_pow_mul_odd hO0 hO1
         rw [← hcard0, ← hcard1]
         exact hcards
       rcases hn with rfl | rfl
@@ -544,20 +498,6 @@ private theorem s16t3_shape_branch_sl_aux
     rw [hcards] at h31 h17
     exact (s16t3_alt_card_ne hAlt hcards h31 h17).elim
 
-private theorem s16t3_cardSL_six {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (StatedSL 6 K) = 20158709760 := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [CFSG.Open.StatedAPI.card_statedSL, Matrix.card_SL_field, Fin.prod_univ_six,
-    ← Nat.card_eq_fintype_card, hK]
-  rfl
-
-private theorem s16t3_cardSL_seven {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (StatedSL 7 K) = 163849992929280 := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [CFSG.Open.StatedAPI.card_statedSL, Matrix.card_SL_field, Fin.prod_univ_seven,
-    ← Nat.card_eq_fintype_card, hK]
-  rfl
-
 private theorem s16t3_shape_branch_omegaMinus_aux
     (hs : SumOfNatShape L U Z k) (_hL : IsOmegaMinus ↥L 6 1)
     (hcardL : Nat.card ↥L = 25920) :
@@ -574,7 +514,7 @@ private theorem s16t3_shape_branch_omegaMinus_aux
       rw [← hcardL]
       exact (Nat.card_congr e'.toEquiv).symm
     have hexp : n' * (n' - 1) / 2 = 6 := by
-      apply s16t3_eq_of_two_pow_mul_odd hO1 (by norm_num : Odd 405)
+      apply eq_of_pow_mul_odd hO1 (by norm_num : Odd 405)
       rw [← hcard1]
       norm_num
       exact hcards
@@ -594,7 +534,7 @@ private theorem s16t3_shape_branch_omegaMinus_aux
       rw [← hcardL]
       exact (Nat.card_congr e'.toEquiv).symm
     have hexp : (n' / 2) ^ 2 = 6 := by
-      apply s16t3_eq_of_two_pow_mul_odd hO1 (by norm_num : Odd 405)
+      apply eq_of_pow_mul_odd hO1 (by norm_num : Odd 405)
       rw [← hcard1]
       norm_num
       exact hcards
@@ -612,7 +552,7 @@ private theorem s16t3_shape_branch_omegaMinus_aux
     · obtain ⟨O1, hO1, hcard1⟩ :=
         s16t3_card_omegaPlus_eq_two_pow_mul_odd (K := K') hK'2 hm4
       have hexp : (n' / 2) * (n' / 2 - 1) = 6 := by
-        apply s16t3_eq_of_two_pow_mul_odd hO1 (by norm_num : Odd 405)
+        apply eq_of_pow_mul_odd hO1 (by norm_num : Odd 405)
         rw [← hcard1]
         norm_num
         exact hcards
@@ -647,7 +587,7 @@ private theorem s16t3_shape_branch_omegaMinus_aux
     · obtain ⟨O1, hO1, hcard1⟩ :=
         s16t3_card_omegaMinus_eq_two_pow_mul_odd (K := K') hK'2 hirr hm4
       have hexp : (n' / 2) * (n' / 2 - 1) = 6 := by
-        apply s16t3_eq_of_two_pow_mul_odd hO1 (by norm_num : Odd 405)
+        apply eq_of_pow_mul_odd hO1 (by norm_num : Odd 405)
         rw [← hcard1]
         norm_num
         exact hcards

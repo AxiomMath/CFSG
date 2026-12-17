@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheck
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -97,7 +99,7 @@ theorem factorization_card_mulAut : (Nat.card (MulAut SU52)).factorization 2 = 1
   have h10 : (Nat.card SU52).factorization 2 = 10 :=
     Nat.pow_right_injective le_rfl card_SU52.2
   have h0 : Nat.card SU52 ≠ 0 := by rw [card_SU52.1]; norm_num
-  rw [card_mulAut_SU52, Nat.factorization_mul h0 (by norm_num), Finsupp.add_apply, h10,
+  rw [card_mulAut_SU52, Nat.factorization_mul h0 (by norm_num), add_apply, h10,
     Nat.Prime.factorization_self Nat.prime_two]
 
 theorem exists_sylow_SfAut : ∃ P : Sylow 2 (MulAut SU52), (P : Subgroup (MulAut SU52)) = SfAut :=
@@ -149,7 +151,7 @@ theorem exists_conj_eq_fld_of_mem_SfAut {x : MulAut SU52}
 theorem exists_conj_eq_fld {x : MulAut SU52}
     (hxo : fieldFactor x ≠ 1) (hx2 : x * x = 1) :
     ∃ n : SU52, MulAut.conj n * x * (MulAut.conj n)⁻¹ = fld := by
-  have hz : IsPGroup 2 (zpowers x) := isPGroup_two_of_sq fun y hy => by
+  have hz : IsPGroup 2 (zpowers x) := isPGroup_of_mul_self fun y hy => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
     rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hx2, one_zpow]
   obtain ⟨n, hn⟩ := exists_conj_le_SfAut hz
@@ -220,12 +222,12 @@ theorem card_CS_fld : Nat.card (Ssub ⊓ CfldSub : Subgroup SU52) = 2 ^ 4 := by
     ZX₄sub_le_X₄sub
     (fun y₁ hy₁ y₂ hy₂ y₃ hy₃ y₄ hy₄ => by
       refine ⟨mul_mem (mul_mem (mul_mem ?_ ?_) ?_) ?_, ?_⟩
-      · exact mem_sup_left (mem_sup_left (mem_sup_left (ZX₁sub_le_X₁sub hy₁)))
+      · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (ZX₁sub_le_X₁sub hy₁)))
       · obtain ⟨a, -, hg⟩ := mem_x₂Sub.1 hy₂
-        exact mem_sup_left (mem_sup_left (mem_sup_right (mem_X₂sub.2 ⟨a, hg⟩)))
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₂sub.2 ⟨a, hg⟩)))
       · obtain ⟨a, -, hg⟩ := mem_x₃Sub.1 hy₃
-        exact mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a, hg⟩))
-      · exact mem_sup_right (ZX₄sub_le_X₄sub hy₄)
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a, hg⟩))
+      · exact Subgroup.mem_sup_right (ZX₄sub_le_X₄sub hy₄)
       · change fld (y₁ * y₂ * y₃ * y₄) = y₁ * y₂ * y₃ * y₄
         rw [map_mul, map_mul, map_mul, hfix₁ y₁ hy₁, hfix₂ y₂ hy₂, hfix₃ y₃ hy₃,
           hfix₄ y₄ hy₄])

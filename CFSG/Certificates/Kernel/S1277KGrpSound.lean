@@ -20,6 +20,9 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Data.List.GetD_3
 
 public section
 
@@ -27,30 +30,9 @@ namespace CFSG.KS.S1277Grp
 
 open CFSG.Quasithin.H13.S127.Mod Certificates.Data.S1277Struct
 
-theorem bitV_xor (u v i x : ℕ) : bitV (u ^^^ v) i x = bitV u i x ^^^ bitV v i x := by
-  unfold bitV
-  rw [Nat.testBit_xor]
-  cases u.testBit i <;> cases v.testBit i <;> simp
-
-theorem app_xor (B : B6) (u v : ℕ) : B.app (u ^^^ v) = B.app u ^^^ B.app v := by
-  simp only [B6.app, bitV_xor]
-  ac_rfl
-
-theorem app_zero (B : B6) : B.app 0 = 0 := by
-  simp [B6.app, bitV]
-
-theorem app_bitV (B : B6) (v i x : ℕ) : B.app (bitV v i x) = bitV v i (B.app x) := by
-  unfold bitV
-  cases v.testBit i <;> simp [app_zero]
-
-theorem comp_app (B C : B6) (v : ℕ) : (B.comp C).app v = B.app (C.app v) := by
-  rw [B6.app.eq_1 C v, app_xor, app_xor, app_xor, app_xor, app_xor, app_bitV, app_bitV, app_bitV,
-    app_bitV, app_bitV, app_bitV, B6.app.eq_1 (B.comp C) v]
-  rfl
-
 theorem comp_assoc (B C D : B6) : (B.comp C).comp D = B.comp (C.comp D) := by
   rw [B6.comp.eq_1 (B.comp C) D]
-  simp only [comp_app]
+  simp only [C7214.app_comp]
   rfl
 
 theorem bitV_lt (v i x : ℕ) (hx : x < 64) : bitV v i x < 2 ^ 6 := by
@@ -70,12 +52,8 @@ section Tab
 variable {G0 : List B6}
 
 theorem getD_mem {i : ℕ} (hi : i < G0.length) : G0.getD i B6.id ∈ G0 := by
-  rw [CFSG.KS.S1277Mod.getD_eq_get _ hi]
+  rw [KC.Mtx.getD_of_lt _ hi]
   exact List.getElem_mem hi
-
-theorem getD_idxOf {X : B6} (hX : X ∈ G0) : G0.getD (G0.idxOf X) B6.id = X := by
-  have h := List.idxOf_lt_length_iff.2 hX
-  rw [CFSG.KS.S1277Mod.getD_eq_get _ h, List.getElem_idxOf h]
 
 theorem appA_getD {n : ℕ} (hn : n < G0.length * 64) :
     (mkTab G0).appA.getD n 0 = (G0.getD (n / 64) B6.id).app (n % 64) := by
@@ -138,7 +116,7 @@ theorem div_mulN {x y : ℕ} (hx : x < G0.length * 64) (hy : y < G0.length * 64)
   set k := G0.idxOf ((G0.getD (x / 64) B6.id).comp (G0.getD (y / 64) B6.id)) with hkdef
   have hd : (k * 64 + t) / 64 = k := by omega
   have hm : (k * 64 + t) % 64 = t := by omega
-  rw [hd, hm, hkdef, getD_idxOf hX]
+  rw [hd, hm, hkdef, Quasithin.H13.I1277.getD_idxOf hX]
   exact ⟨rfl, rfl⟩
 
 theorem mulN_assoc {x y z : ℕ} (hx : x < G0.length * 64) (hy : y < G0.length * 64)
@@ -147,7 +125,7 @@ theorem mulN_assoc {x y z : ℕ} (hx : x < G0.length * 64) (hy : y < G0.length *
   have hxy := mulN_lt hval hcl hx hy
   have hyz := mulN_lt hval hcl hy hz
   rw [mulN_eq hxy hz, mulN_eq hx hyz, (div_mulN hval hcl hx hy).1, (div_mulN hval hcl hx hy).2,
-    (div_mulN hval hcl hy hz).1, (div_mulN hval hcl hy hz).2, comp_assoc, app_xor, comp_app,
+    (div_mulN hval hcl hy hz).1, (div_mulN hval hcl hy hz).2, comp_assoc, C7214.app_xor, C7214.app_comp,
     Nat.xor_assoc]
 
 end Tab

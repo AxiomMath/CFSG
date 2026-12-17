@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusData
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearDelta
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -259,7 +261,7 @@ private theorem o8mMT_col_H (hK : Nat.card K = 2) {h : spinGroup (quadMinus 4 K 
       (Fin 3 ⊕ Fin 3 ⊕ Fin 2) K) a (o8mMT_e i j) := by
   have hD := o8mMT_blockDiag_H hirrQ hh
   have hdiag : mat 4 h (o8mMT_e i j) (o8mMT_e i j) = 1 := by
-    rcases CFSG.SeitzReduction.LinearDelta.eq_zero_or_eq_one_of_card_two hK
+    rcases eq_zero_or_one_of_card_two hK
       (mat 4 h (o8mMT_e i j) (o8mMT_e i j)) with h0 | h1
     · exact absurd h0 (o8mMT_col_H_ne_zero hirrQ hh i j)
     · exact h1

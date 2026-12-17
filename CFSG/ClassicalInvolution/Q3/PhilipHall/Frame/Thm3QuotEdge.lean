@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent2Quot
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -18,17 +20,6 @@ open scoped commutatorElement
 section Map
 
 variable {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)} {X : Subgroup Y} [X.Normal]
-
-theorem mem_normalizer_of_normal (X : Subgroup Y) [X.Normal] (g : Y) :
-    g ∈ Subgroup.normalizer (X : Set Y) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top g
-
-theorem natCard_map_of_isPGroup (hX : Odd (Nat.card X)) {A : Subgroup Y} (hA : IsPGroup 2 A) :
-    Nat.card ↥(A.map (QuotientGroup.mk' X)) = Nat.card A := by
-  have hAX : A ⊓ X = ⊥ :=
-    AscQuot.inf_eq_bot_of_isPGroup_of_odd X hA le_rfl (odd_natCard_inf hX A)
-  exact (Nat.card_congr (AscQuot.quotRestrictEquiv hAX).toEquiv).symm
 
 theorem mem_RSet_map (hX : Odd (Nat.card X)) {R : Subgroup Y} (hR : R ∈ RSet Φ) :
     R.map (QuotientGroup.mk' X) ∈ RSet (quotFamily Φ X) := by
@@ -53,8 +44,8 @@ theorem mem_USet_map (hX : Odd (Nat.card X)) {U : Subgroup Y} (hU : U ∈ USet �
     have h2 := Subgroup.relIndex_mul_card (U.map (QuotientGroup.mk' X))
       (R.map (QuotientGroup.mk' X))
     rw [inf_eq_left.mpr (Subgroup.map_mono hUR)] at h2
-    have cU := natCard_map_of_isPGroup hX (hR2.to_le hUR)
-    have cR := natCard_map_of_isPGroup hX hR2
+    have cU := TwinPerp23.LemL.natCard_map_mk_of_isPGroup hX (hR2.to_le hUR)
+    have cR := TwinPerp23.LemL.natCard_map_mk_of_isPGroup hX hR2
     rw [cU, cR, ← h1] at h2
     have hU0 : 0 < Nat.card U := Nat.card_pos
     rw [Nat.eq_of_mul_eq_mul_right hU0 h2, hidx]
@@ -106,7 +97,7 @@ theorem omegaStarNbr_map_iff (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {L M
   constructor
   · intro h
     exact E187C.exists_conj_omegaStarNbr_of
-      (fun hJ hUb hUbJ => TwinADescent2.exists_lift_USet_gen hΦ' hX hJ hUb hUbJ)
+      (fun hJ hUb hUbJ => C25J.exists_lift_USet_gen hΦ' hX hJ hUb hUbJ)
       (fun hU => Sec6Gen.isPGroup_of_mem_USet hΦ hU)
       (fun hK hU2 hUN => TwinADescent2.exists_conj_normalizer_gen hΦ hX hK hU2 hUN) hM hL h
   · rintro ⟨n, hn, -, -, U, hU, hUL, hUN⟩
@@ -187,7 +178,7 @@ theorem not_omegaNbr_map_of_aSet (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) 
   have hU2 : IsPGroup 2 (Subgroup.zpowers z) :=
     isPGroup_zpowers_of_mul_self_eq_one hv.hzK.sq hv.hzK.ne_one
   have hzH : z ∈ Subgroup.normalizer (H : Set Y) :=
-    Sec6Gen.mem_normalizer_inf' (mem_normalizer_of_normal X z)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (C25I.mem_normalizer_of_normal X z)
       (Subgroup.le_normalizer hzJ')
   have hUJ : Subgroup.zpowers z ≤ Subgroup.normalizer (J : Set Y) :=
     Subgroup.zpowers_le.mpr hzJ

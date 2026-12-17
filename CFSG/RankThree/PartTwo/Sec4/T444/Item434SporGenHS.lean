@@ -1,9 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenArr
-public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenJ2HSMcLCheck
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
 public import CFSG.RankThree.Native.HSMcLSmall
+import Certificates.Kernel.Item434.HSFacts
+public import Certificates.Certificate8099
 
 public section
 
@@ -21,14 +22,14 @@ theorem hs_chain :
     rawChainOK 100 ((pushWords 100 hsSigArrs hsWords).extract 0 hsSigArrs.size)
       (pushWords 100 hsSigArrs hsWords) (hsBase.map Fin.val).toArray
       (wordsOf hsSigArrs.size hsWords) 4 = true := by
-  have h := hs_chain_check
+  have h := CertificateChecks.KernelItem434.hs_chain
   simp only [hsChainCheck, Bool.and_eq_true] at h
   exact h.1
 
 theorem hs_orbits :
     rawOrbitSizes 100 (pushWords 100 hsSigArrs hsWords) (hsBase.map Fin.val).toArray =
       [100, 77, 60, 12, 8] := by
-  have h := hs_chain_check
+  have h := CertificateChecks.KernelItem434.hs_chain
   simp only [hsChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
@@ -43,15 +44,9 @@ theorem hs_sifts :
         (hsBase.map Fin.val).toArray 0 hsE1 = true ∧
       siftA 100 (rawLevels 100 (pushWords 100 hsSigArrs hsWords) (hsBase.map Fin.val).toArray)
         (hsBase.map Fin.val).toArray 0 hsE2 = true := by
-  have h := hs_sift_check
+  have h := CertificateChecks.KernelItem434.hs_sift
   simp only [hsSiftCheck, hsLevels, hsGenS, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
-
-theorem rep_hs100A : Monster.B.Co2.Rep 100 (hs100Arr 0) hs100A :=
-  (rep_permOfArr hs_sifts.1).1
-
-theorem rep_hs100B : Monster.B.Co2.Rep 100 (hs100Arr 1) hs100B :=
-  (rep_permOfArr hs_sifts.2.1).1
 
 theorem closure_hsSig :
     Subgroup.closure (Set.range fun i : Fin hsSigArrs.size => permOfArr 100 hsSigArrs[(i : ℕ)]!) =
@@ -61,16 +56,16 @@ theorem closure_hsSig :
     rfl
   · intro g hg
     rcases hg with rfl | rfl
-    · exact ⟨_, rep_hs100A, hs_sifts.2.2.1⟩
-    · exact ⟨_, rep_hs100B, hs_sifts.2.2.2.1⟩
+    · exact ⟨_, CFSG.RankThree.Native.rep_hs100A, hs_sifts.2.2.1⟩
+    · exact ⟨_, CFSG.RankThree.Native.rep_hs100B, hs_sifts.2.2.2.1⟩
 
 theorem hs_e9 : e9Check 100 hsE1 hsE2 = true := by
-  have h := hs_elt_check
+  have h := CertificateChecks.KernelItem434.hs_elt
   simp only [hsEltCheck, Bool.and_eq_true] at h
   exact h.1
 
 theorem hs_sig : sigCheck 100 hsSigArrs hsOrds hsPExps hsE1 hsE2 = true := by
-  have h := hs_elt_check
+  have h := CertificateChecks.KernelItem434.hs_elt
   simp only [hsEltCheck, Bool.and_eq_true] at h
   exact h.2
 
@@ -122,7 +117,7 @@ theorem item434Spor_HS_9 :
     (Nat.card_congr (equivalence eH).toEquiv).symm
   refine Item434SporGen.item434SporAtCard_nine_of_kill9 (eH.symm.trans b₀) ?_
     (by rw [card_hs100P]; norm_num) Item434SporGen.kill9_hs
-  refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+  refine not_three_dvd_card_outer_of_le_two ?_
   rw [hout]
   exact CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two
 

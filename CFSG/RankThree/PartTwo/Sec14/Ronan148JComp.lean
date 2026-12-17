@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,18 +13,6 @@ open CFSG
 open scoped commutatorElement Pointwise
 
 variable {X : Type} [Group X]
-
-theorem conj_mem_centralizer_of_mem_normalizer {J : Subgroup X} {g c : X}
-    (hg : g ∈ Subgroup.normalizer (J : Set X)) (hc : c ∈ Subgroup.centralizer (J : Set X)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (J : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-  have h1 := Subgroup.mem_centralizer_iff.mp hc _ hx'
-  simp only [inv_inv] at h1
-  calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * x := by group
 
 theorem le_centralizer_of_forall_inv_mul_mem {A E J R : Subgroup X}
     (hRJ : R ≤ Subgroup.normalizer (J : Set X)) (hEJ : E ≤ Subgroup.normalizer (J : Set X))
@@ -35,7 +25,7 @@ theorem le_centralizer_of_forall_inv_mul_mem {A E J R : Subgroup X}
   obtain ⟨e, he, hc⟩ := hA a ha
   have hre : r * e = e * r := (Subgroup.mem_centralizer_iff.mp (hRE hr) e he).symm
   have hrc : r * (e⁻¹ * a) * r⁻¹ ∈ Subgroup.centralizer (J : Set X) :=
-    conj_mem_centralizer_of_mem_normalizer (hRJ hr) hc
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hRJ hr) hc
   have hmem : r * (e⁻¹ * a) * r⁻¹ * (e⁻¹ * a)⁻¹ ∈ Subgroup.centralizer (J : Set X) :=
     mul_mem hrc (inv_mem hc)
   have h1 : e * r * e⁻¹ = r := by rw [← hre]; group
@@ -43,7 +33,7 @@ theorem le_centralizer_of_forall_inv_mul_mem {A E J R : Subgroup X}
     calc ⁅r, a⁆ = (e * r * e⁻¹) * a * r⁻¹ * a⁻¹ := by rw [h1, commutatorElement_def]
       _ = e * (r * (e⁻¹ * a) * r⁻¹ * (e⁻¹ * a)⁻¹) * e⁻¹ := by group
   rw [heq]
-  exact conj_mem_centralizer_of_mem_normalizer (hEJ he) hmem
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hEJ he) hmem
 
 theorem le_of_forall_inv_mul_mem {A J R : Subgroup X}
     (hAJ : A ≤ Subgroup.normalizer (J : Set X)) (hRJ : R ≤ Subgroup.normalizer (J : Set X))
@@ -78,15 +68,6 @@ theorem sup_eq_or_sup_eq {A E C D : Subgroup X} (hEA : E ≤ A) (hEne : E ≠ A)
     · exact Or.inr hD
   · exact Or.inl hC
 
-theorem exists_inv_mul_mem_of_mem_sup {E C : Subgroup X} (hEC : E ≤ Subgroup.normalizer (C : Set X))
-    {a : X} (ha : a ∈ E ⊔ C) : ∃ e ∈ E, e⁻¹ * a ∈ C := by
-  have ha' : a ∈ ((E : Set X) * (C : Set X)) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right E C hEC]
-    exact ha
-  obtain ⟨e, he, c, hc, rfl⟩ := ha'
-  refine ⟨e, he, ?_⟩
-  simpa using hc
-
 theorem le_normalizer_of_mem_component [Finite X] {J R : Subgroup X} {j : X}
     (hJ : IsComponent J) (hjJ : j ∈ J) (hjZ : ∃ y ∈ J, j * y ≠ y * j) (hj3 : j ^ 3 = 1)
     (hR3 : Nat.Coprime 3 (Nat.card R)) (hjR : j ∈ Subgroup.normalizer (R : Set X)) :
@@ -103,7 +84,7 @@ theorem le_normalizer_of_mem_component [Finite X] {J R : Subgroup X} {j : X}
   have hS3 : Nat.Coprime 3 (Nat.card S) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hR3
   set J' := J.map (MulAut.conj r).toMonoidHom with hJ'def
-  have hJ' : IsComponent J' := Res2LBal.isComponent_conj hJ r
+  have hJ' : IsComponent J' := Sec4.dmr_conj_isComponent hJ r
   have hjJ' : j ∈ Subgroup.normalizer (J' : Set X) := by
     by_cases h : J' = J
     · rw [h]; exact hjN
@@ -133,7 +114,7 @@ theorem le_normalizer_of_mem_component [Finite X] {J R : Subgroup X} {j : X}
     have hbJ' : b ∈ Subgroup.normalizer (J' : Set X) := (Subgroup.zpowers_le.mpr hjJ') hb
     refine ⟨R.mul_mem (R.inv_mem hr) ((Subgroup.mem_normalizer_iff.mp hbR r).mp hr), ?_⟩
     have h1 : r⁻¹ * b * r ∈ Subgroup.normalizer (J : Set X) :=
-      Item148Res5.mem_normalizer_map_conj_iff.mp hbJ'
+      Quasithin.Vol2.Ch11.SecA.mem_normalizer_map_conj.mp hbJ'
     have h2 := (Subgroup.normalizer (J : Set X)).mul_mem h1
       ((Subgroup.normalizer (J : Set X)).inv_mem hbN)
     simpa [mul_assoc] using h2
@@ -143,7 +124,7 @@ theorem le_normalizer_of_mem_component [Finite X] {J R : Subgroup X} {j : X}
     (Item148Res5.map_conj_eq_map_conj_iff.mpr hyN).symm
   have hjy : j ∈ J' := by
     rw [← hJy]
-    have h := Res2LBal.conj_mem_map hjJ y
+    have h := conj_mem_conjMap hjJ y
     have hc : y * j * y⁻¹ = j := by
       rw [← hyj j (Subgroup.mem_zpowers j)]; group
     rwa [hc] at h
@@ -151,7 +132,7 @@ theorem le_normalizer_of_mem_component [Finite X] {J R : Subgroup X} {j : X}
   have hne : J ≠ J' := by
     intro h
     apply hrN
-    exact Item148Res5.map_conj_eq_iff.mp h.symm
+    exact dcm_map_conj_eq_iff.mp h.symm
   obtain ⟨x, hx, hjx⟩ := hjZ
   exact hjx (Subgroup.mem_centralizer_iff.mp
     (Res2LBal.mem_centralizer_of_mem_of_ne hJ hJ' hne hjy) x hx).symm

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.theorem_12_7_b
+import CFSG.Mathlib.GroupTheory.Frattini
 
 namespace CFSG
 end CFSG
@@ -194,7 +195,7 @@ public theorem CFSG.section12_CA_msigma_not_le_frattini_E2_pre
       hM hE hp hA hSylow
   have : Fact (IsPGroup p.val E₂) := ⟨hE₂p⟩
   have hZ₂top : Z₂ = ⊤ :=
-    lemma_1_7_a (R := E₂) (p := p.val) (H := Z₂) hZΦ_top
+    CFSG.frattini_nongenerating_of_isPGroup (R := E₂) (p := p.val) (H := Z₂) hZΦ_top
   have hC_le_Z : C ≤ Z := by
     intro c hc
     have hcE₂ : c ∈ E₂ := hCE₂ hc
@@ -228,7 +229,7 @@ public theorem CFSG.section12_coprime_card_E1_tau2_pre
   refine (p.property.coprime_iff_not_dvd).2 ?_
   intro hpdiv
   have hpdiv_sub : p.val ∣ Nat.card (E₁.subgroupOf E₁₂) := by
-    simpa [natCard_subgroupOf_eq _ _ hE1E12] using hpdiv
+    simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE1E12] using hpdiv
   have hpτ1 : p ∈ section12Tau1Primes M :=
     hHallE1.p_in_pi_of_p_dvd_card p hpdiv_sub
   have h1 : primeRank p.val M = 1 := hpτ1.2.2
@@ -325,8 +326,8 @@ public theorem CFSG.section12_CA_msigma_complement_in_E2_pre
     simpa [Φ] using isElementaryAbelian_quotient_frattini (R := E₂) (p := p.val)
   let : IsElementaryAbelian p.val (E₂ ⧸ Φ) := hVelem
   obtain ⟨Q, hBQ, hQinv⟩ :=
-    section12_exists_isCompl_isInvariant_of_elementaryAbelian_coprime_pre
-      (V := E₂ ⧸ Φ) (A := E₁) (p := p.val)
+    CFSG.exists_isCompl_isInvariant_of_elementaryAbelian_coprime
+      (G := E₂ ⧸ Φ) (A := E₁) (p := p.val)
       (section12_coprime_card_E1_tau2_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
@@ -347,7 +348,7 @@ public theorem CFSG.section12_CA_msigma_complement_in_E2_pre
       (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
       hM hE hp hA hSylow).1
   have hC₂card : Nat.card C₂ = p.val := by
-    simpa [C₂, C, natCard_subgroupOf_eq _ _ hCE₂] using hCcard
+    simpa [C₂, C, CFSG.rankThree_card_subgroupOf_eq _ _ hCE₂] using hCcard
   have hC₂_not_le_Φ : ¬ C₂ ≤ Φ := by
     simpa [C₂, C, Φ] using
       section12_CA_msigma_not_le_frattini_E2_pre
@@ -478,10 +479,10 @@ public theorem CFSG.section12_coprime_card_E1_E2_pre
   let r : Nat.Primes := ⟨q, hqprime⟩
   have hr1 : r ∈ section12Tau1Primes M :=
     hHallE1.p_in_pi_of_p_dvd_card r
-      (by simpa [natCard_subgroupOf_eq _ _ hE1E12, r] using hqE1)
+      (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE1E12, r] using hqE1)
   have hr2 : r ∈ section12Tau2Primes M :=
     hHallE2.p_in_pi_of_p_dvd_card r
-      (by simpa [natCard_subgroupOf_eq _ _ hE2E12, r] using hqE2)
+      (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE2E12, r] using hqE2)
   have h1 : primeRank r.val M = 1 := hr1.2.2
   have h2 : primeRank r.val M = 2 := hr2.2
   omega
@@ -500,10 +501,10 @@ public theorem CFSG.section12_coprime_card_E12_E3_pre
   let r : Nat.Primes := ⟨q, hqprime⟩
   have hr12 : r ∈ section12Tau1Primes M ∪ section12Tau2Primes M :=
     hHallE12.p_in_pi_of_p_dvd_card r
-      (by simpa [natCard_subgroupOf_eq _ _ hE12E, r] using hqE12)
+      (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE12E, r] using hqE12)
   have hr3 : r ∈ section12Tau3Primes M :=
     hHallE3.p_in_pi_of_p_dvd_card r
-      (by simpa [natCard_subgroupOf_eq _ _ hE3E, r] using hqE3)
+      (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE3E, r] using hqE3)
   rcases hr12 with hr1 | hr2
   · exact hr1.2.1 hr3.2.1
   · have h2 : primeRank r.val M = 2 := hr2.2

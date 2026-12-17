@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8Fuse
 import CFSG.StronglyEmbedded.UniqueCosetFixedEng
 import CFSG.ClassicalInvolution.Asc77.AscT8FourGen
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
 
 public section
 
@@ -173,14 +178,6 @@ theorem conjSub_ne_of_not_mem_H274 {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
         (g⁻¹ * (z * t) * g) := by group
     _ = x * (g⁻¹ * (z * t) * g) := by rw [hdx]
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_sq {x : G} (hx : x * x = 1) : IsPGroup 2 (Subgroup.zpowers x) := by
-  have h := isPGroup_closure_pair hx hx rfl
-  have e : Subgroup.closure ({x, x} : Set G) = Subgroup.zpowers x := by
-    rw [Subgroup.zpowers_eq_closure, Set.pair_eq_singleton]
-  rw [e] at h
-  exact h
-
 theorem exists_normalized_conj {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G}
     {z t : G} (hs : Std8 p f Ω K J S R T W z t) {S' : Sylow 2 G}
     (hS'a : IsSylow2In ((S' : Subgroup G) ⊓ Subgroup.centralizer ({z * t} : Set G))
@@ -197,7 +194,7 @@ theorem exists_normalized_conj {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgr
   have hd₀2 : (g⁻¹ * (z * t) * g) * (g⁻¹ * (z * t) * g) = 1 := by
     calc (g⁻¹ * (z * t) * g) * (g⁻¹ * (z * t) * g) = g⁻¹ * (z * t * (z * t)) * g := by group
       _ = 1 := by rw [ha2]; group
-  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S' hS'H hgH (isPGroup_zpowers_of_sq hd₀2)
+  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S' hS'H hgH (isPGroup_zpowers_of_mul_self hd₀2)
   obtain ⟨g₁, hg₁⟩ : ∃ g₁, g₁ = g * y⁻¹ := ⟨_, rfl⟩
   have hd₁ : g₁⁻¹ * (z * t) * g₁ = y * (g⁻¹ * (z * t) * g) * y⁻¹ := by rw [hg₁]; group
   have hd₁S : g₁⁻¹ * (z * t) * g₁ ∈ (S' : Subgroup G) := hd₁ ▸ hyS
@@ -266,18 +263,6 @@ theorem conj_eq_of_conjSub_eq {M X : Subgroup G} {x n : G} (hx : IsUniqueInvolut
     calc x = n⁻¹ * (n * x * n⁻¹) * n := by group
       _ = 1 := by rw [h]; group
   · exact h
-
-omit [Finite G] in
-theorem commute_mul_conj {d r : G} (hd : d * d = 1)
-    (hr : r * (d * r * d⁻¹) = (d * r * d⁻¹) * r) :
-    d * (r * (d * r * d⁻¹)) = (r * (d * r * d⁻¹)) * d := by
-  have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  rw [hdi] at hr ⊢
-  calc d * (r * (d * r * d)) = d * ((d * r * d) * r) := by rw [hr]
-    _ = (d * d) * r * (d * r) := by group
-    _ = r * (d * r) := by rw [hd, one_mul]
-    _ = r * (d * r * (d * d)) := by rw [hd, mul_one]
-    _ = (r * (d * r * d)) * d := by group
 
 theorem eight_le_card_RSet {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
     (hs : Std8 p f Ω K J S R T W z t) (hcomp : dComp Ω K = dstarComp Ω K) {S' : Sylow 2 G}
@@ -382,22 +367,6 @@ theorem eight_le_card_RSet {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup 
   have := Nat.card_le_card_of_injective F hinj
   omega
 
-omit [Finite G] in
-theorem mul_self_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) :
-    x * y * (x * y) = 1 := by
-  calc x * y * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [hxy]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy]; group
-
-omit [Finite G] in
-theorem mul_ne_one_of_ne {x y : G} (hx : x * x = 1) (hxy : x ≠ y) : x * y ≠ 1 := by
-  intro h
-  apply hxy
-  calc x = x * 1 := (mul_one x).symm
-    _ = x * (x * y) := by rw [h]
-    _ = y := by rw [← mul_assoc, hx, one_mul]
-
 @[expose] def IsFrameInv (Ω : Set (Subgroup G)) (X : Subgroup G) (x : G) : Prop :=
   ∃ M ∈ Ω, IsSylow2In X M ∧ IsUniqueInvolution M x
 
@@ -438,7 +407,7 @@ theorem IsFrameInv.ne {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z
   have hNM : N ∈ twinSet Ω M := ⟨hN, x, hxM, hxy ▸ hyN⟩
   have hNM' : N = M := noTwins_of_mem hs.stand.hyp.conjInvariant hs.stand.trans hs.noTwins hM N hNM
   rw [hNM'] at hYN
-  exact hXY (eq_of_commutes_isSylow2In hXM hYN hc).symm
+  exact hXY (eq_of_commutes_isSylow2InE hXM hYN hc).symm
 
 theorem exists_four_group {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
     (hs : Std8 p f Ω K J S R T W z t) (hcomp : dComp Ω K = dstarComp Ω K) {S' : Sylow 2 G}
@@ -465,15 +434,6 @@ theorem exists_four_group {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G
     (fun hX hx => IsFrameInv.mem hp hΩ hX hx)
     (fun hx hy hXY hc => IsFrameInv.ne hs hx hy hXY hc)
     hdS hcount
-
-omit [Finite G] in
-theorem mul_comm_mul {x w y : G} (h1 : x * y = y * x) (h2 : w * y = y * w) :
-    (x * w) * y = y * (x * w) := by
-  calc x * w * y = x * (w * y) := by group
-    _ = x * (y * w) := by rw [h2]
-    _ = (x * y) * w := by group
-    _ = (y * x) * w := by rw [h1]
-    _ = y * (x * w) := by group
 
 theorem mem_H274_of_min {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
     (hs : Std8 p f Ω K J S R T W z t) (hcomp : dComp Ω K = dstarComp Ω K)

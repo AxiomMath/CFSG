@@ -10,29 +10,19 @@ open CFSG CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_bot (g : G) : conjugate (⊥ : Subgroup G) g = ⊥ := by
-  ext y
-  simp only [mem_conjugate_iff, Subgroup.mem_bot]
-  constructor
-  · intro hy
-    have : y = g⁻¹ * (g * y * g⁻¹) * g := by group
-    rw [this, hy]; group
-  · intro hy
-    rw [hy]; group
-
 theorem conjugate_eq_bot_iff {Z : Subgroup G} {g : G} : conjugate Z g = ⊥ ↔ Z = ⊥ := by
   constructor
   · intro h
     have h2 := congrArg (fun W => conjugate W g⁻¹) h
-    simpa only [conjugate_inv_conjugate, conjugate_bot] using h2
+    simpa only [conjugate_inv_conjugate, ASVolI.burnsideJ4_conjugate_bot] using h2
   · intro h
-    rw [h, conjugate_bot]
+    rw [h, ASVolI.burnsideJ4_conjugate_bot]
 
 theorem conjugate_closure (X : Set G) (g : G) :
     conjugate (Subgroup.closure X) g = Subgroup.closure {x : G | g * x * g⁻¹ ∈ X} := by
   apply le_antisymm
   · intro x hx
-    have hx' : g * x * g⁻¹ ∈ Subgroup.closure X := mem_conjugate_iff.1 hx
+    have hx' : g * x * g⁻¹ ∈ Subgroup.closure X := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
     have key : ∀ y ∈ Subgroup.closure X, g⁻¹ * y * g ∈
         Subgroup.closure {x : G | g * x * g⁻¹ ∈ X} := by
       intro y hy
@@ -52,14 +42,14 @@ theorem conjugate_closure (X : Set G) (g : G) :
     rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
   · refine (Subgroup.closure_le _).2 ?_
     intro x hx
-    exact mem_conjugate_iff.2 (Subgroup.subset_closure hx)
+    exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 (Subgroup.subset_closure hx)
 
 theorem conjugate_conjugate_inf_ne_bot_iff (X Y : Subgroup G) (g x : G) :
     conjugate (conjugate X g) x ⊓ conjugate Y g ≠ ⊥ ↔ conjugate X (g * x * g⁻¹) ⊓ Y ≠ ⊥ := by
   have e : conjugate (conjugate X g) x ⊓ conjugate Y g =
       conjugate (conjugate X (g * x * g⁻¹) ⊓ Y) g := by
     ext y
-    simp only [Subgroup.mem_inf, mem_conjugate_iff]
+    simp only [Subgroup.mem_inf, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     rw [show g * x * g⁻¹ * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ = g * (x * y * x⁻¹) * g⁻¹ by group]
   rw [e, Ne, Ne, conjugate_eq_bot_iff]
 
@@ -72,12 +62,12 @@ theorem genSet_conjugate (A₁ A₂ : Subgroup G) (g : G) :
 
 theorem mem_uSet_conjugate_iff {A₁ A₂ : Subgroup G} {g x : G} :
     x ∈ uSet (conjugate A₁ g) (conjugate A₂ g) ↔ g * x * g⁻¹ ∈ uSet A₁ A₂ := by
-  simp only [uSet, Set.mem_union, SetLike.mem_coe, mem_conjugate_iff]
+  simp only [uSet, Set.mem_union, SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
 
 theorem mem_normalizer_conjugate_iff {X : Subgroup G} {g n : G} :
     n ∈ Subgroup.normalizer ((conjugate X g : Subgroup G) : Set G) ↔
       g * n * g⁻¹ ∈ Subgroup.normalizer (X : Set G) := by
-  simp only [Subgroup.mem_normalizer_iff, mem_conjugate_iff]
+  simp only [Subgroup.mem_normalizer_iff, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   constructor
   · intro h x'
     have := h (g⁻¹ * x' * g)
@@ -97,8 +87,8 @@ theorem pRank_conjugate_le (A : Subgroup G) (g : G) :
   obtain ⟨E, hEA, hE, hcard⟩ := CFSG.SectionRank.exists_pRank (p := 2) one_lt_two (conjugate A g)
   refine CFSG.SectionRank.le_pRank one_lt_two (E := conjugate E g⁻¹) ?_ ?_ ?_
   · intro x hx
-    have h1 := mem_conjugate_iff.1 hx
-    have h2 := mem_conjugate_iff.1 (hEA h1)
+    have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
+    have h2 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hEA h1)
     rwa [show g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x by group] at h2
   · exact CFSG.SectionRank.isElemAbelian_map hE _
   · rw [card_conjugate, hcard]
@@ -115,12 +105,12 @@ theorem Hyp.conj (h : Hyp S A₁ A₂ H) (g : G) :
   odd_index := by
     have : (conjugate S g).index = S.index := Subgroup.index_map_equiv S (MulAut.conj g⁻¹)
     rw [this]; exact h.odd_index
-  le₁ := conjugate_mono h.le₁ g
-  le₂ := conjugate_mono h.le₂ g
+  le₁ := LocalAnalysis.GorensteinLyons.conjugate_mono_wc h.le₁ g
+  le₂ := LocalAnalysis.GorensteinLyons.conjugate_mono_wc h.le₂ g
   comm := by
     intro a ha b hb
-    have ha' : g * a * g⁻¹ ∈ A₁ := mem_conjugate_iff.1 ha
-    have hb' : g * b * g⁻¹ ∈ A₂ := mem_conjugate_iff.1 hb
+    have ha' : g * a * g⁻¹ ∈ A₁ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 ha
+    have hb' : g * b * g⁻¹ ∈ A₂ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hb
     have hc := h.comm _ ha' _ hb'
     calc a * b = g⁻¹ * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * b * g⁻¹) * (g * a * g⁻¹)) * g := by rw [hc]
@@ -131,8 +121,8 @@ theorem Hyp.conj (h : Hyp S A₁ A₂ H) (g : G) :
   closed_H := by
     intro a ha k hk hS
     rw [mem_uSet_conjugate_iff] at ha ⊢
-    have hk' : g * k * g⁻¹ ∈ H := mem_conjugate_iff.1 hk
-    have hS' : g * (k⁻¹ * a * k) * g⁻¹ ∈ S := mem_conjugate_iff.1 hS
+    have hk' : g * k * g⁻¹ ∈ H := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hk
+    have hS' : g * (k⁻¹ * a * k) * g⁻¹ ∈ S := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hS
     have e : (g * k * g⁻¹)⁻¹ * (g * a * g⁻¹) * (g * k * g⁻¹) = g * (k⁻¹ * a * k) * g⁻¹ := by group
     have := h.closed_H _ ha _ hk' (by rw [e]; exact hS')
     rwa [e] at this
@@ -140,7 +130,7 @@ theorem Hyp.conj (h : Hyp S A₁ A₂ H) (g : G) :
     intro a ha y hy
     rw [mem_uSet_conjugate_iff] at ha ⊢
     obtain ⟨hyS, hyN⟩ := hy
-    have hS' : g * (y⁻¹ * a * y) * g⁻¹ ∈ S := mem_conjugate_iff.1 hyS
+    have hS' : g * (y⁻¹ * a * y) * g⁻¹ ∈ S := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyS
     have hN' := mem_normalizer_conjugate_iff.1 hyN
     have e : (g * y * g⁻¹)⁻¹ * (g * a * g⁻¹) * (g * y * g⁻¹) = g * (y⁻¹ * a * y) * g⁻¹ := by group
     have := h.closed₁ _ ha (g * y * g⁻¹) (by rw [e]; exact ⟨hS', hN'⟩)
@@ -149,7 +139,7 @@ theorem Hyp.conj (h : Hyp S A₁ A₂ H) (g : G) :
     intro a ha y hy
     rw [mem_uSet_conjugate_iff] at ha ⊢
     obtain ⟨hyS, hyN⟩ := hy
-    have hS' : g * (y⁻¹ * a * y) * g⁻¹ ∈ S := mem_conjugate_iff.1 hyS
+    have hS' : g * (y⁻¹ * a * y) * g⁻¹ ∈ S := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyS
     have hN' := mem_normalizer_conjugate_iff.1 hyN
     have e : (g * y * g⁻¹)⁻¹ * (g * a * g⁻¹) * (g * y * g⁻¹) = g * (y⁻¹ * a * y) * g⁻¹ := by group
     have := h.closed₂ _ ha (g * y * g⁻¹) (by rw [e]; exact ⟨hS', hN'⟩)

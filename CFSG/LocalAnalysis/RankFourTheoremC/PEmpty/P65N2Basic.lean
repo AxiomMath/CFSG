@@ -21,14 +21,6 @@ theorem eq_one_of_pow_eq_one {f p n : ℕ} [Fact f.Prime] (hp : p.Prime) (hpf : 
   exact orderOf_eq_one_iff.mp (by rw [hk, h2])
 
 omit [Finite K] in
-theorem isPGroup_zpowers_of_pow_eq_one {p n : ℕ} (hp : p.Prime) {t : K} (htn : t ^ (p ^ n) = 1) :
-    IsPGroup p (zpowers t) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd : orderOf t ∣ p ^ n := orderOf_dvd_of_pow_eq_one htn
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
-omit [Finite K] in
 theorem pow_eq_one_of_commute {t x : K} {m : ℕ} (htm : t ^ m = 1)
     (hty : t * (x⁻¹ * (t * x * t⁻¹)) = (x⁻¹ * (t * x * t⁻¹)) * t) :
     (x⁻¹ * (t * x * t⁻¹)) ^ m = 1 := by
@@ -157,7 +149,7 @@ theorem eq_of_trivial_on_quotient_pElt {f p n : ℕ} [Fact f.Prime] (hp : p.Prim
     rw [hk]
     intro h
     exact hpf ((Nat.prime_dvd_prime_iff_eq hp (Fact.out : f.Prime)).mp (hp.dvd_of_dvd_pow h))
-  have hzp : IsPGroup p (zpowers t) := isPGroup_zpowers_of_pow_eq_one hp htn
+  have hzp : IsPGroup p (zpowers t) := ClassicalInvolution.Q3.Q3T.isPGroup_zpowers_of_pow_eq_one hp htn
   have hex : ∀ x ∈ C, ∃ m ∈ M₀, t * (x * m) * t⁻¹ = x * m := by
     intro x hx
     have hS : zpowers t ≤ trivOnQuot C M₀ := zpowers_le.mpr ⟨htC, htriv⟩

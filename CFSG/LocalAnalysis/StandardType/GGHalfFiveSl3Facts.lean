@@ -15,16 +15,6 @@ open CFSG.LieType.Universal.SpecialLinear Matrix
 
 open scoped commutatorElement
 
-private theorem zeta5_mem_halfTorus : zeta5 ∈ halfTorus 5 := by
-  rw [zeta5]
-  exact mul_mem (mul_mem (Subgroup.subset_closure ⟨0, by decide, rfl⟩)
-    (Subgroup.subset_closure ⟨2, by decide, rfl⟩))
-    (Subgroup.subset_closure ⟨4, by decide, rfl⟩)
-
-private theorem omegaBlock_five_mem_halfTorus (k : Fin 5) (hk : k.val % 2 = 0) :
-    omegaBlock 5 k ∈ halfTorus 5 :=
-  Subgroup.subset_closure ⟨k, hk, rfl⟩
-
 private theorem commutator_centralizer_eq_sl3four :
     ⁅Subgroup.centralizer ({zeta5} : Set (SpecialLinearGroup (Fin 6) F2)),
       Subgroup.centralizer ({zeta5} : Set (SpecialLinearGroup (Fin 6) F2))⁆ = sl3four := by
@@ -53,7 +43,7 @@ private theorem commutator_centralizer_eq_sl3four :
 private theorem omegaBlock_five_mem_centralizer (k : Fin 5) (hk : k.val % 2 = 0) :
     omegaBlock 5 k ∈ Subgroup.centralizer ({zeta5} : Set (SpecialLinearGroup (Fin 6) F2)) :=
   Subgroup.mem_centralizer_singleton_iff.mpr
-    (halfTorus_comm (omegaBlock_five_mem_halfTorus k hk) zeta5_mem_halfTorus)
+    (halfTorus_comm (omegaBlock_five_mem k hk) zeta5_mem_halfTorus)
 
 theorem map_sl3four_of_fix {α : MulAut (SpecialLinearGroup (Fin 6) F2)} (hα : α zeta5 = zeta5) :
     sl3four.map α.toMonoidHom = sl3four := by

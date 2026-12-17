@@ -345,10 +345,6 @@ theorem exp_three_of_inverting_involution {G : Type*} [Group G] {P : Subgroup G}
   intro y hy
   simpa using congrArg Subtype.val (SmD6Grp.exp_three_of_inverting_aut hP hx3' hxc' σ hσσ hσx ⟨y, hy⟩)
 
-theorem card_center_eq_three_of_card_27 {Q : Type*} [Group Q] (hQ : Nat.card Q = 27)
-    (hnc : ∃ u v : Q, u * v ≠ v * u) : Nat.card (Subgroup.center Q) = 3 :=
-  SmD6Grp.card_center_eq_three hQ hnc
-
 theorem exp_three_of_dihedral_frame {G : Type*} [Group G] {P : Subgroup G}
     (hP : Nat.card P = 27) {x₀ x₁ a₀ a₁ : G} (hx₀ : x₀ ∈ P) (hx₁ : x₁ ∈ P)
     (hx₀3 : x₀ ^ 3 = 1) (hx₁3 : x₁ ^ 3 = 1) (hx₀1 : x₀ ≠ 1) (hne : x₁ ∉ Subgroup.zpowers x₀)

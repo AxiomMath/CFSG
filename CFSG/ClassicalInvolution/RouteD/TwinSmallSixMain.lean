@@ -119,10 +119,10 @@ theorem minus_fixed_of_nodes_six (c : TCtx p f .POmegaMinus 6 Ω K z)
   have hKJ : ∀ a (h : a < 6 - 1), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 6 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 6 - 1), 2 ≤ a →
       ∃ b, ∃ hb : b < 6 - 1, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin (6 - 1)) ⟨b, hb⟩ := by
     intro a h ha
@@ -184,11 +184,11 @@ theorem minus_fixed_of_nodes_six (c : TCtx p f .POmegaMinus 6 Ω K z)
   have hβJ : ∀ a (h : a < 6 - 1), 3 ≤ a → Commutes β (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h1]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hMβ : Commutes M β := by
     rw [← h1]
     exact nd.commK _
-  have hMβ' : Commutes β M := commutes_symm hMβ
+  have hMβ' : Commutes β M := Commutes.symm hMβ
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -229,7 +229,7 @@ theorem minus_fixed_of_nodes_six (c : TCtx p f .POmegaMinus 6 Ω K z)
     have h2' : nd.J ⟨4, by omega⟩ = nd.J ⟨1 + 2, by omega⟩ :=
       c.eq_of_locImg_eq (hmemz _ _ (by omega)) (hmemz _ _ (by omega))
         (by rw [(hRz 4 (by omega) (by omega)).2, (hRz (1 + 2) (by omega) (by omega)).2, h'])
-    exact nd.ne_J hΩ (fin_ne_of_val_ne (by simp)) h2'
+    exact nd.ne_J hΩ (Fin.ne_of_val_ne (by simp)) h2'
   obtain ⟨i₂, hi₂⟩ := cq.map_mem (Rz 2) hR2
   obtain ⟨i₃, hi₃⟩ := cq.map_mem (Rz 3) hR3
   obtain ⟨i₄, hi₄⟩ := cq.map_mem (Rz 4) hR4
@@ -246,14 +246,14 @@ theorem minus_fixed_of_nodes_six (c : TCtx p f .POmegaMinus 6 Ω K z)
       ((Rz 4).map (spinAction (QM p f 6))) := fun h => hadj24.2.1 ((cq.commutes_iff hR2).mp h)
   have hc34 : Commutes ((Rz 3).map (spinAction (QM p f 6)))
       ((Rz 4).map (spinAction (QM p f 6))) :=
-    commutes_map_of_commutes _ (hcommz 3 (by omega) 4 (by omega) (by omega) (by omega)
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp)) (by fr_idx)))
+    commutes_map_hom _ (hcommz 3 (by omega) 4 (by omega) (by omega) (by omega)
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp)) (by fr_idx)))
   have hM2 : Commutes (RzM.map (spinAction (QM p f 6))) ((Rz 2).map (spinAction (QM p f 6))) :=
-    commutes_map_of_commutes _ (hMcomm 2 (by omega) (by omega))
+    commutes_map_hom _ (hMcomm 2 (by omega) (by omega))
   have hM3 : Commutes (RzM.map (spinAction (QM p f 6))) ((Rz 3).map (spinAction (QM p f 6))) :=
-    commutes_map_of_commutes _ (hMcomm 3 (by omega) (by omega))
+    commutes_map_hom _ (hMcomm 3 (by omega) (by omega))
   have hM4 : Commutes (RzM.map (spinAction (QM p f 6))) ((Rz 4).map (spinAction (QM p f 6))) :=
-    commutes_map_of_commutes _ (hMcomm 4 (by omega) (by omega))
+    commutes_map_hom _ (hMcomm 4 (by omega) (by omega))
   have hMne3 : RzM.map (spinAction (QM p f 6)) ≠ (Rz 3).map (spinAction (QM p f 6)) := by
     intro e
     rw [e] at hM3
@@ -423,12 +423,12 @@ theorem PartnerPatternMinus.of_fixed_member_six (c : TCtx p f .POmegaMinus 6 Ω 
       rw [hyz] at this
       rw [this]
       exact ⟨j ⟨0, by omega⟩, mem_centralizingMembers_of_commutes (hjΩ _ (by simp))
-        c.hz.mem (commutes_symm (hjK _)), rfl⟩
+        c.hz.mem (Commutes.symm (hjK _)), rfl⟩
     have hK2 : Commutes K (nd.J ⟨2, by omega⟩) := by
       rw [← h0]
-      exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp)) (by fr_idx)
+      exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp)) (by fr_idx)
     have hJ2 : nd.J ⟨2, by omega⟩ ∈ centralizingMembers Ω {z} :=
-      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hK2)
+      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hK2)
     have heq : conjSub (y₀ : G) (j ⟨0, by omega⟩) = nd.J ⟨2, by omega⟩ :=
       c.eq_of_locImg_eq hmemy hJ2 (by rw [himg, hx2])
     rw [heq]

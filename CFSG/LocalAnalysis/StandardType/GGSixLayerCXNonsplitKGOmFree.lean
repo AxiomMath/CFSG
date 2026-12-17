@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClLift
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaFree
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_coreFamily_adjCent_dvd {A : GL ι K} (hAu : A ∈ unitaryOf hadj)
     apply Units.ext
     rw [Units.val_one]
     exact hfree.mul_left_inj.mp ((hMB M hM).2.trans (Matrix.one_mul _).symm)
-  obtain ⟨u, u', huu⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple (hF.2.2.1 ⟨b, hbπ, hSb⟩)
+  obtain ⟨u, u', huu⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hF.2.2.1 ⟨b, hbπ, hSb⟩)
   have hu : u = 1 := Subtype.ext (h1 u u.2)
   have hu' : u' = 1 := Subtype.ext (h1 u' u'.2)
   exact huu (by rw [hu, hu'])
@@ -79,7 +80,7 @@ theorem exists_coreFamily_orthFree_dvd (hQ : (polarBilin Q).Nondegenerate) {a : 
     exact Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hap)
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   have hAO : A ≤ TauCeti.QuadraticMap.orthogonalGroup Q := Subgroup.zpowers_le.mpr haO
   have hfreeA : ∀ w : W, (∀ g ∈ A, g w = w) → w = 0 :=
     fun w hw => hfree w (hw a (Subgroup.mem_zpowers a))

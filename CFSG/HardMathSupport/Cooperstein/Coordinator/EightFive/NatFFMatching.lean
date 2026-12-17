@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderShape
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem swap_mem_pairPres (ht2 : ∀ i, t (t i) = i) (j : Ω) : swap j (t j) ∈
   · exact Or.inl (swap_apply_of_ne_of_ne hij hit)
 
 theorem pairPres_le_matchingGroup (ht2 : ∀ i, t (t i) = i) : pairPres ht2 ≤ matchingGroup t := by
-  suffices h : ∀ (k : ℕ) (g : Perm Ω), g.support.card = k → g ∈ pairPres ht2 →
+  suffices h : ∀ (k : ℕ) (g : Perm Ω), g.supportFinset.card = k → g ∈ pairPres ht2 →
       g ∈ matchingGroup t from fun g hg => h _ g rfl hg
   intro k
   induction k using Nat.strong_induction_on with
@@ -71,7 +72,7 @@ theorem pairPres_le_matchingGroup (ht2 : ∀ i, t (t i) = i) : pairPres ht2 ≤ 
       push Not at h
       exact h1 (Perm.ext h)
     have hgi : g i = t i := (hg i).resolve_left hi
-    have hlt := card_support_swap_mul hi
+    have hlt := card_supportFinset_swap_mul hi
     rw [hgi] at hlt
     have hmem : swap i (t i) * g ∈ pairPres ht2 := mul_mem (swap_mem_pairPres ht2 i) hg
     have hrec := ih _ (hk ▸ hlt) _ rfl hmem
@@ -139,7 +140,7 @@ theorem card_FixP_eq (E : Subgroup (Perm Ω)) : Nat.card (FixP E) = 2 ^ Nat.card
   have hf : Function.Injective f := by
     intro c c' h
     funext ω
-    induction ω using Quotient.inductionOn' with
+    induction ω using Quotient.inductionOn with
     | h i => exact congrFun (congrArg Subtype.val h) i
   have := Nat.card_le_card_of_injective f hf
   rwa [Nat.card_fun, Nat.card_zmod] at this
@@ -155,7 +156,7 @@ theorem FixP_matchingGroup_le (ht : ∀ i, t i ≠ i) (ht2 : ∀ i, t (t i) = i)
   refine ⟨?_, fun g hg => Or.inl (hx g hg)⟩
   refine Finset.sum_ninvolution t (fun i => ?_) (fun i _ => ht i) (fun i => Finset.mem_univ _) ht2
   rw [apply_eq_of_mem_FixP_matchingGroup hx]
-  exact zmod2_add_self _
+  exact two_add_self _
 
 theorem FixUp_matchingGroup_le (h3 : 3 ≤ Nat.card Ω) (ht2 : ∀ i, t (t i) = i) :
     FixUp (matchingGroup t) ≤ FixP (matchingGroup t) := by

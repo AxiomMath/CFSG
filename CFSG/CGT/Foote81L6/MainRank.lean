@@ -2,6 +2,12 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.CGT.Foote81L6.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -12,16 +18,6 @@ open Subgroup
 section General
 
 variable {G : Type*} [Group G]
-
-theorem exists_conj_mem_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] (S : Sylow p G)
-    {P : Subgroup G} (hP : IsPGroup p P) : ∃ g : G, ∀ x ∈ P, g * x * g⁻¹ ∈ (S : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q S
-  refine ⟨g, fun x hx => ?_⟩
-  have : g * x * g⁻¹ ∈ ((g • Q : Sylow p G) : Subgroup G) := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-    exact ⟨x, hQ hx, rfl⟩
-  rwa [hg] at this
 
 theorem exists_ne_one_comm_of_le_normalizer {p : ℕ} [Fact p.Prime] {T N : Subgroup G}
     [Finite T] (hT : IsPGroup p T) (hNT : N ≤ T) (hnorm : T ≤ normalizer (N : Set G))
@@ -49,22 +45,11 @@ theorem exists_ne_one_comm_of_le_normalizer {p : ℕ} [Fact p.Prime] {T N : Subg
 
 theorem mul_self_eq_one_of_mem_sup {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
     (hH : ∀ x ∈ H, x * x = 1) (hK : ∀ y ∈ K, y * y = 1) {g : G} (hg : g ∈ H ⊔ K) : g * g = 1 := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 hg
+  obtain ⟨x, hx, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 hg
   calc x * y * (x * y) = x * (y * x) * y := by group
     _ = x * (x * y) * y := by rw [hc x hx y hy]
     _ = (x * x) * (y * y) := by group
     _ = 1 := by rw [hH x hx, hK y hy, one_mul]
-
-theorem mul_self_eq_one_of_mem_zpowers {a g : G} (ha : a * a = 1) (hg : g ∈ zpowers a) :
-    g * g = 1 := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
-  rw [← zpow_add, zpow_eq_zpow_emod' _ (show a ^ 2 = 1 by rw [sq]; exact ha)]
-  rw [show ((2 : ℕ) : ℤ) = 2 from rfl, Int.add_emod, ← two_mul, Int.mul_emod_right, zpow_zero]
-
-theorem card_zpowers_of_involution {a : G} (ha : a * a = 1) (ha1 : a ≠ 1) :
-    Nat.card (zpowers a) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [sq]; exact ha) ha1
 
 end General
 
@@ -88,7 +73,7 @@ theorem goldschmidt_hyp [Finite G] (hT : ∀ Q : Subgroup G, IsPGroup 2 Q → T 
   have hxzN : IsPGroup 2 (zpowers (⟨x, hxN⟩ : N)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, Subgroup.orderOf_mk, hx2, pow_one]
-  obtain ⟨c, hc⟩ := exists_conj_mem_of_isPGroup TN hxzN
+  obtain ⟨c, hc⟩ := exists_conj_le TN hxzN
   have hy := hc _ (mem_zpowers _)
   rw [Sylow.coe_subtype, mem_subgroupOf] at hy
   simp only [coe_mul, coe_inv] at hy
@@ -149,7 +134,7 @@ theorem inf_B_eq_bot_of_card_le_four {P : Subgroup G} (hPT : P ≤ T)
     intro u hu v hv
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hv
-    exact ((Commute.zpow_left (D.a_comm x (mem_sup_left hxA)).symm i).zpow_right j).eq
+    exact ((Commute.zpow_left (D.a_comm x (Subgroup.mem_sup_left hxA)).symm i).zpow_right j).eq
   have hU : zpowers D.a ⊔ zpowers x ≤ D.A := sup_le (zpowers_le.2 D.a_mem) (zpowers_le.2 hxA)
   have hcUb : ∀ u ∈ zpowers D.a ⊔ zpowers x, ∀ v ∈ zpowers D.b, u * v = v * u := by
     intro u hu v hv
@@ -160,9 +145,9 @@ theorem inf_B_eq_bot_of_card_le_four {P : Subgroup G} (hPT : P ≤ T)
   have hEelem : ∀ g ∈ (zpowers D.a ⊔ zpowers x) ⊔ zpowers D.b, g * g = 1 := by
     intro g hg
     refine mul_self_eq_one_of_mem_sup hcUb (fun u hu => ?_)
-      (fun v hv => mul_self_eq_one_of_mem_zpowers D.b_mul_b hv) hg
-    exact mul_self_eq_one_of_mem_sup hcax (fun v hv => mul_self_eq_one_of_mem_zpowers D.a_mul_a hv)
-      (fun v hv => mul_self_eq_one_of_mem_zpowers hxx hv) hu
+      (fun v hv => Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers D.b_mul_b hv) hg
+    exact mul_self_eq_one_of_mem_sup hcax (fun v hv => Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers D.a_mul_a hv)
+      (fun v hv => Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers hxx hv) hu
   have hinf1 : zpowers D.a ⊓ zpowers x = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -187,10 +172,10 @@ theorem inf_B_eq_bot_of_card_le_four {P : Subgroup G} (hPT : P ≤ T)
     have : g ∈ D.A ⊓ D.B := mem_inf.2 ⟨hU hgU, (zpowers_le.2 D.b_mem_B) hgb⟩
     rwa [D.A_inf_B] at this
   have hcard : Nat.card ↥((zpowers D.a ⊔ zpowers x) ⊔ zpowers D.b) = 8 := by
-    rw [card_sup_of_le_normalizer (le_normalizer_of_comm hcUb) hinf2,
-      card_sup_of_le_normalizer (le_normalizer_of_comm hcax) hinf1,
-      card_zpowers_of_involution D.a_mul_a D.a_ne_one, card_zpowers_of_involution hxx hx1,
-      card_zpowers_of_involution D.b_mul_b D.b_ne_one]
+    rw [inv_card_sup (le_normalizer_of_elementwise_commute hcUb) hinf2,
+      inv_card_sup (le_normalizer_of_elementwise_commute hcax) hinf1,
+      card_zpowers_of_sq D.a_mul_a D.a_ne_one, card_zpowers_of_sq hxx hx1,
+      card_zpowers_of_sq D.b_mul_b D.b_ne_one]
   have := hrank _ hEP hEelem
   omega
 
@@ -241,9 +226,9 @@ theorem eq_A_of_card_le_four {P : Subgroup G} (hPT : P ≤ T)
           (u * v) * (D.t * (u * v) * D.t⁻¹) * (D.t * D.t) := by
         group
       rw [e, D.t_mul_t, mul_one]
-      exact mul_mem (mul_mem (mem_sup_left hu) (mem_sup_right hv))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hv))
         ((mem_normalizer_iff.1 (D.T_le_normalizer_T₀ D.t_mem_T) _).1
-          (mul_mem (mem_sup_left hu) (mem_sup_right hv)))
+          (mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hv)))
     have hu' : D.t * u * D.t⁻¹ ∈ D.A := D.conj_t_A u hu
     have hv' : D.t * v * D.t⁻¹ ∈ D.B := D.conj_t_B v hv
     have hc : v * (D.t * u * D.t⁻¹) = (D.t * u * D.t⁻¹) * v := (D.A_comm_B _ hu' v hv).symm

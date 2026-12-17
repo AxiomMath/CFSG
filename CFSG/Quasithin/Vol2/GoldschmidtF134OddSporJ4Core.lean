@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporJ4Orbit
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporArith
 public import CFSG.Quasithin.Vol2.GoldschmidtF134J4Local
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
-public import Certificates.Certificate4068
 public import Certificates.Certificate4075
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
@@ -37,11 +36,9 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -59,7 +56,6 @@ public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -73,7 +69,6 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134J4EOrbit
 public import CFSG.Sporadic.J4.QT2LocCntMainBase
 public import CFSG.Sporadic.J4.QT2LocZProof
 public import CFSG.Sporadic.J4.QTOutChar
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -87,10 +82,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRAssembly
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -104,7 +97,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -113,7 +105,6 @@ public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9
 public import Certificates.Certificate96
 public import Certificates.Certificate97
@@ -152,7 +143,7 @@ theorem false_of_overgroup_J4
   have hP0card : Nat.card P0 = 2 ^ 21 := card_P0 hM hF
   have hP0K' : P0 ≤ Hj ⊓ K := le_inf hP0H hP0K
   have hdvd : 2 ^ 21 ∣ Nat.card ↥(Hj ⊓ K) := hP0card ▸ Subgroup.card_dvd_of_le hP0K'
-  have hHj : Nat.card Hj = 2 ^ 21 * 239085 := by rw [card_Hj hF]; norm_num
+  have hHj : Nat.card Hj = 2 ^ 21 * 239085 := by rw [J4Facts.cardHj hF]; norm_num
   obtain ⟨d, hd⟩ := hdvd
   have hdH : d ∣ 239085 := by
     have h1 : Nat.card ↥(Hj ⊓ K) ∣ Nat.card Hj := Subgroup.card_dvd_of_le inf_le_left

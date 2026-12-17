@@ -67,7 +67,7 @@ variable {W : Type} [CommGroup W] [Finite W]
 theorem isSolvable_statedSL_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     Group.IsSolvable ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) := by
   refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
-  rw [card_statedSL_two1527d, hK]
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
   have h23 : Nat.primeFactors (2 * (2 ^ 2 - 1)) = {2, 3} := by
     rw [show (2 * (2 ^ 2 - 1) : ℕ) = 2 * 3 by norm_num, Nat.primeFactors_mul (by norm_num)
       (by norm_num), Nat.Prime.primeFactors Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]

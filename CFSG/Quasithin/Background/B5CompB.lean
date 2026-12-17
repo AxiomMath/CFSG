@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.B1MoreElevenB
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreTwelveA
 public import CFSG.Quasithin.Background.B6Offenders
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -19,36 +23,6 @@ namespace B55
 section Aux
 
 variable {Ω : Type*} [Group Ω]
-
-theorem pow_eq_one_of_mem_iSup (n : ℕ) (𝓕 : Finset (Subgroup Ω))
-    (hn : ∀ H ∈ 𝓕, ∀ x ∈ H, x ^ n = 1)
-    (hc : ∀ H ∈ 𝓕, ∀ H' ∈ 𝓕, H ≠ H' → ∀ a ∈ H, ∀ b ∈ H', a * b = b * a) :
-    ∀ x ∈ ⨆ H ∈ 𝓕, H, x ^ n = 1 := by
-  classical
-  induction 𝓕 using Finset.induction_on with
-  | empty =>
-    intro x hx
-    have : (⨆ H ∈ (∅ : Finset (Subgroup Ω)), H) = ⊥ := by simp
-    rw [this, Subgroup.mem_bot] at hx
-    rw [hx, one_pow]
-  | insert H₀ 𝓕 hH₀ ih =>
-    intro x hx
-    rw [Finset.iSup_insert] at hx
-    have hn' : ∀ H ∈ 𝓕, ∀ x ∈ H, x ^ n = 1 := fun H hH => hn H (Finset.mem_insert_of_mem hH)
-    have hc' : ∀ H ∈ 𝓕, ∀ H' ∈ 𝓕, H ≠ H' → ∀ a ∈ H, ∀ b ∈ H', a * b = b * a :=
-      fun H hH H' hH' => hc H (Finset.mem_insert_of_mem hH) H' (Finset.mem_insert_of_mem hH')
-    have hK : (⨆ H ∈ 𝓕, H) ≤ Subgroup.centralizer (H₀ : Set Ω) := by
-      refine iSup₂_le fun H hH => ?_
-      intro b hb
-      rw [Subgroup.mem_centralizer_iff]
-      intro a ha
-      have hne : H₀ ≠ H := fun h => hH₀ (h ▸ hH)
-      exact hc H₀ (Finset.mem_insert_self _ _) H (Finset.mem_insert_of_mem hH) hne a ha b hb
-    have hnorm : (⨆ H ∈ 𝓕, H) ≤ Subgroup.normalizer (H₀ : Set Ω) :=
-      hK.trans (Subgroup.centralizer_le_normalizer _)
-    obtain ⟨h, hh, k, hk, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hnorm).1 hx
-    have hcomm : Commute h k := Subgroup.mem_centralizer_iff.1 (hK hk) h hh
-    rw [hcomm.mul_pow, hn H₀ (Finset.mem_insert_self _ _) h hh, ih hn' hc' k hk, one_mul]
 
 theorem odd_orderOf_of_isPGroup_odd {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {R : Subgroup Ω} (h : IsPGroup p R) {x : Ω} (hx : x ∈ R) : Odd (orderOf x) := by
@@ -112,7 +86,7 @@ theorem pCoreOf_le_centralizer (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut
     rw [hYdef, Subgroup.commutator_comm] at h
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
   have hAnY : ∀ a ∈ A, ∀ y ∈ Y, a * y * a⁻¹ ∈ Y := fun a ha y hy => conj_mem_commutator ha hy
-  have hAY : A ≤ Subgroup.normalizer (Y : Set (MulAut V)) := le_normalizer_of_conj hAnY
+  have hAY : A ≤ Subgroup.normalizer (Y : Set (MulAut V)) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hAnY
   have hcop : Nat.Coprime (Nat.card ↥A) (Nat.card ↥X) := by
     obtain ⟨a, ha⟩ := hA2.exists_card_eq
     obtain ⟨b, hb⟩ := hXp.exists_card_eq
@@ -126,7 +100,7 @@ theorem pCoreOf_le_centralizer (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut
   set G₀ := Y ⊔ A with hG₀def
   have hG₀n : ∀ x ∈ G₀, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y := by
     intro x hx y hy
-    obtain ⟨y', hy', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAY).1 hx
+    obtain ⟨y', hy', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAY).1 hx
     have e : y' * a * y * (y' * a)⁻¹ = y' * (a * y * a⁻¹) * y'⁻¹ := by group
     rw [e]
     exact Y.mul_mem (Y.mul_mem hy' (hAnY a ha y hy)) (Y.inv_mem hy')
@@ -185,7 +159,7 @@ theorem pCoreOf_le_centralizer (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut
   have hcG₀ : ⁅y, a⁆ ∈ G₀ := Subgroup.mem_sup_left hcY
   have hJ_c : resHom W (⟨⁅y, a⁆, hst hcG₀⟩ : stabSub W) ∈ ffJ (autSub G₀ W) := by
     have h1 : resHom W (⟨a, hst haG₀⟩ : stabSub W) ∈ ffJ (autSub G₀ W) :=
-      B6.le_ffJ hAoff (mem_autSub.2 ⟨⟨a, hst haG₀⟩, ha, rfl⟩)
+      B19.le_ffJ hAoff (mem_autSub.2 ⟨⟨a, hst haG₀⟩, ha, rfl⟩)
     have hysG : resHom W (⟨y, hst hyG₀⟩ : stabSub W) ∈ autSub G₀ W :=
       mem_autSub.2 ⟨⟨y, hst hyG₀⟩, hyG₀, rfl⟩
     have h2 := (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_ffJ (autSub G₀ W) hysG)
@@ -210,7 +184,7 @@ theorem pCoreOf_le_centralizer (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut
   have hc6one : ⁅y, a⁆ ^ 6 = 1 := by
     have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G₀
     obtain ⟨k, hk⟩ := hQ2 ⟨_, hc6Q⟩
-    exact B19Aux.eq_one_of_odd_orderOf_of_pow (hYodd _ hc6Y) (congrArg Subtype.val hk)
+    exact eq_one_of_odd_orderOf (hYodd _ hc6Y) (congrArg Subtype.val hk)
   obtain ⟨i, hi⟩ := hYp ⟨⁅y, a⁆, hcY⟩
   have hpi : ⁅y, a⁆ ^ p ^ i = 1 := congrArg Subtype.val hi
   have hnd : ¬ p ∣ 6 := by

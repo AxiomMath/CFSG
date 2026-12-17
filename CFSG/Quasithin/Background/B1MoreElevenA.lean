@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.Quasithin.Background.B1MoreNineC
 public import CFSG.Quasithin.Background.B1MoreSevenA
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -20,7 +21,7 @@ variable {Ω : Type*} [Group Ω]
 theorem sq_mem_of_mem_sup {L A : Subgroup Ω} (hn : A ≤ Subgroup.normalizer (L : Set Ω))
     (hA2 : ∀ a ∈ A, a ^ 2 = 1) : ∀ x ∈ L ⊔ A, x ^ 2 ∈ L := by
   intro x hx
-  obtain ⟨l, hl, a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hn).1 hx
+  obtain ⟨l, hl, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hn).1 hx
   have h : a * a = 1 := by rw [← pow_two]; exact hA2 a ha
   have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right h
   have e : (l * a) ^ 2 = l * (a * l * a⁻¹) := by
@@ -109,9 +110,9 @@ theorem odd_orderOf_of_nilpotent_normal [Finite Ω] {Y N : Subgroup Ω} (hNY : N
   have : (P : Subgroup ↥N).Characteristic := Sylow.characteristic_of_normal P hPn
   let N' : Subgroup Ω := (P : Subgroup ↥N).map N.subtype
   have hNG : N' ≤ Y := (Subgroup.map_subtype_le _).trans hNY
-  have hGnorm : Y ≤ Subgroup.normalizer (N : Set Ω) := le_normalizer_of_conj hn
+  have hGnorm : Y ≤ Subgroup.normalizer (N : Set Ω) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hn
   have hnormN : Y ≤ Subgroup.normalizer (N' : Set Ω) := fun g hg =>
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := N) _ (hGnorm hg)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (M := N) _ (hGnorm hg)
   have hpN : IsPGroup 2 ↥N' := P.isPGroup.map N.subtype
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNG hnormN hpN
   rw [hO2] at hle
@@ -119,34 +120,6 @@ theorem odd_orderOf_of_nilpotent_normal [Finite Ω] {Y N : Subgroup Ω} (hNY : N
   have hy0 : y = 1 := Subtype.ext (Subgroup.mem_bot.1 (hle hy1))
   rw [hy0, orderOf_one] at hy
   exact absurd hy (by norm_num)
-
-theorem perfect_le_oTwoUpper' [Finite Ω] {K X : Subgroup Ω} (hKX : K ≤ X)
-    (hK : Group.IsPerfect ↥K) : K ≤ oTwoUpper X := by
-  set M := oTwoUpper X with hM
-  have hMn : (M.subgroupOf K).Normal :=
-    ⟨fun n hn g => by
-      rw [Subgroup.mem_subgroupOf] at hn ⊢
-      exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper X (hKX g.2)) n).mp hn⟩
-  have hQ : IsPGroup 2 (↥K ⧸ M.subgroupOf K) := by
-    intro x
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper X (hKX y.2)
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-    exact hk
-  have hperf : Group.IsPerfect (↥K ⧸ M.subgroupOf K) :=
-    Group.IsPerfect.ofSurjective (G := K) (G' := ↥K ⧸ M.subgroupOf K)
-      (f := QuotientGroup.mk' (M.subgroupOf K)) (QuotientGroup.mk'_surjective _)
-  have hnil : Group.IsNilpotent (↥K ⧸ M.subgroupOf K) := hQ.isNilpotent
-  have hsub : Subsingleton (↥K ⧸ M.subgroupOf K) := by
-    by_contra h
-    have : Nontrivial (↥K ⧸ M.subgroupOf K) := not_subsingleton_iff_nontrivial.1 h
-    exact Group.IsPerfect.not_isNilpotent _ hnil
-  intro k hk
-  have h1 : (⟨k, hk⟩ : K) ∈ M.subgroupOf K := by
-    have := Subsingleton.elim (QuotientGroup.mk (⟨k, hk⟩ : K) : ↥K ⧸ M.subgroupOf K) 1
-    rwa [QuotientGroup.eq_one_iff] at this
-  exact h1
 
 theorem oTwoUpper_eq_of_perfect [Finite Ω] {L : Subgroup Ω} (hL : Group.IsPerfect ↥L) :
     oTwoUpper L = L :=
@@ -180,7 +153,7 @@ theorem allTwoChiefFactorsCentral_of_quasisimple [Finite Ω] {L : Subgroup Ω}
     (hL : CFSG.Open.IsQuasisimple ↥L) : AllTwoChiefFactorsCentral L := by
   rintro A B ⟨hBA, hAL, hAn, hBn, -, hA2⟩
   have hAnorm : (A.subgroupOf L).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAn
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hL (A.subgroupOf L)
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hL (A.subgroupOf L)
     with hc | htop
   · have : ⁅A, L⁆ = ⊥ := by
       rw [eq_bot_iff, Subgroup.commutator_le]

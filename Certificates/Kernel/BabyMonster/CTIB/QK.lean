@@ -5,6 +5,7 @@ public import Certificates.Kernel.BabyMonster.CTIB.CosetQStep
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQData
 public import Certificates.Data.CFSGNative.CTIB.Lift
 public import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.BabyMonster.CTIB.CosetQStep
 
 public section
 
@@ -12,8 +13,6 @@ namespace CertificateChecks.KernelBM.CTIB.QK
 
 open CFSG.KC.BM CFSG.KC.BM.CosetQ CFSG.Monster.B.CTIB.Native CertificateChecks.KernelBM.CTIB
   CertificateChecks.KernelBM.CTIB.CosetQ
-
-theorem lo_eq : LOq = loOf (gArr ()) := Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem symG : SymG (gArr ()) := by
   unfold SymG

@@ -24,7 +24,7 @@ theorem exists_component_not_le {N M : Subgroup G} (h : ¬ Em N ≤ M) :
   by_contra hcon
   push Not at hcon
   apply h
-  rw [Em_def, Subgroup.map_le_iff_le_comap]
+  rw [Final.Thm4.Em_eq, Subgroup.map_le_iff_le_comap]
   refine sSup_le fun K hK => ?_
   rw [← Subgroup.map_le_iff_le_comap]
   exact hcon K hK
@@ -48,9 +48,9 @@ theorem card_componentIndex_le_two (hY : SectionalTwoRankLE Y 4) :
     intro K
     have : IsSimpleGroup (K.1 ⧸ center K.1) := K.2.1.2.1
     have hnc : ∃ a b : K.1 ⧸ center K.1, a * b ≠ b * a := K.2.1.2.2
-    have hq := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hnc
+    have hq := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnc
     have hcen : center (K.1 ⧸ center K.1) = ⊥ :=
-      CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc
+      HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
     exact CFSG.LocalAnalysis.ComponentInitial.exists_four_group_of_two_le_pRank
       (CFSG.LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq
         (by rw [hcen, Subgroup.card_bot]; exact odd_one))

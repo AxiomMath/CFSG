@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -171,7 +172,7 @@ theorem toPermHom_gT : toPermHom gT = Equiv.swap 0 (finRotate 5 0) := toPerm_eq 
 theorem toPermHom_surjective : Function.Surjective toPermHom := by
   rw [← MonoidHom.range_eq_top, eq_top_iff,
     ← Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 5) (isCycle_finRotate (n := 3))
-      (support_finRotate (n := 3)) 0, Subgroup.closure_le]
+      (supportFinset_finRotate (n := 3)) 0, Subgroup.closure_le]
   intro x hx
   rcases hx with rfl | rfl
   · exact ⟨g5, toPermHom_g5⟩
@@ -196,15 +197,10 @@ open SmallOmegaFour in
     (Subgroup.equivMapOfInjective _ O4.subtype O4.subtype_injective).symm).trans
     ((MulEquiv.subgroupMap o4MulEquivPerm _).trans (MulEquiv.subgroupCongr h2))
 
-open SmallOmegaFour in
-theorem card_alternatingGroup_five : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem card_statedOmega_quadMinus_two :
     Nat.card ↥(StatedOmega (StatedQuadMinus 2 (ZMod 2) 1 1)) = 60 := by
   rw [Nat.card_congr statedOmega_quadMinus_two_mulEquiv_alt5.toEquiv]
-  exact card_alternatingGroup_five
+  exact card_alternatingGroup_fin_five
 
 theorem isSimpleGroup_statedOmega_quadMinus_two :
     IsSimpleGroup ↥(StatedOmega (StatedQuadMinus 2 (ZMod 2) 1 1)) :=
@@ -212,3 +208,27 @@ theorem isSimpleGroup_statedOmega_quadMinus_two :
   statedOmega_quadMinus_two_mulEquiv_alt5.isSimpleGroup
 
 end CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
+open scoped Matrix
+
+public theorem phi_inj_on_core :
+    ∀ x : Fin 5 → ZMod 2, (∑ i, x i = 0) →
+      (∑ i, x i • SmallOmegaFour.sing i = 0) → x = 0 := by
+  decide +kernel
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
+open scoped Matrix
+
+public theorem phi_surj_aux :
+    ∀ v : SmallOmegaFour.ι4 → ZMod 2, ∃ x : Fin 5 → ZMod 2,
+      (∑ i, x i = 0) ∧ (∑ i, x i • SmallOmegaFour.sing i = v) := by
+  decide +kernel
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

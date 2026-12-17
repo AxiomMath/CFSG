@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.S1277K7213
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -69,20 +71,9 @@ open CFSG.Quasithin.H13.S127.Mod CFSG.KC.S1277ML CFSG.KC.S1277Gm CFSG.KC.C7213
 @[expose] noncomputable def chk7213K (L : List ℕ) : Bool :=
   andB (ndK L 0) (andB (allL eltKK L) (strictB (setK L 0) colKK))
 
-theorem strictB_eqK (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem andB_eqK (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eqK (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eqK (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem mul_mod_two_eqK (x n : ℕ) : x * (n % 2) = if n % 2 = 1 then x else 0 := by
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
-
 theorem sVK_eq (c v : ℕ) : sVK c v = sV c v := by
   change v * (c % 2) ^^^ wV v * ((c >>> 1) % 2) = sV c v
-  rw [sV, mul_mod_two_eqK, mul_mod_two_eqK]
+  rw [sV, mul_mod_two_eq, mul_mod_two_eq]
 
 theorem appK_eq (A : Mc) (v : ℕ) : appK A v = A.app v := by
   simp only [appK, Mc.app, sVK_eq]
@@ -97,18 +88,13 @@ theorem pwK_eq : pwK = pw := by
   unfold pwK pw
   rw [mulFK_eq]
 
-theorem beq_false_ofK {a b : ℕ} (h : ¬a = b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem invCK_eq (c : ℕ) : invCK c = invC c := by
   unfold invCK invC
   by_cases h2 : c = 2
   · subst h2; rfl
   · by_cases h3 : c = 3
     · subst h3; rfl
-    · rw [beq_false_ofK h2, beq_false_ofK h3, ite_eq_right h2, ite_eq_right h3]
+    · rw [beq_f h2, beq_f h3, ite_eq_right h2, ite_eq_right h3]
 
 theorem pnK_eq (v : ℕ) : pnK v = pn v := by
   unfold pnK pn
@@ -123,17 +109,14 @@ theorem pnK_eq (v : ℕ) : pnK v = pn v := by
     by_cases h2 : (v >>> 2) &&& 3 = 0
     · have b2 : Nat.beq ((v >>> 2) &&& 3) 0 = true := Nat.beq_eq_true_eq _ _ ▸ h2
       rw [b2, ite_eq_right (fun h => h h2)]
-    · rw [beq_false_ofK h2, ite_eq_left h2]
-  · rw [beq_false_ofK h1, ite_eq_left h1]
-
-theorem beqBK (a b : ℕ) : Nat.beq a b = (a == b) := by
-  cases h : Nat.beq a b <;> cases h' : (a == b) <;> simp_all [Nat.beq_eq]
+    · rw [beq_f h2, ite_eq_left h2]
+  · rw [beq_f h1, ite_eq_left h1]
 
 theorem gmK_eq (q1 q2 q3 q4 q5 q6 : ℕ) : gmK q1 q2 q3 q4 q5 q6 =
     (([q1, q2, q3, q4, q5, q6].all fun q => oPts.contains q) &&
       decide [q1, q2, q3, q4, q5, q6].Nodup) := by
   unfold gmK memO neB oPts
-  simp only [andB_eqK, orB_eqK, notB_eqK, beqBK]
+  simp only [KS.C7213.andB_eq, KS.C7213.orB_eq, KS.C7213.notB_eq, nbeq_eq]
   rw [Bool.eq_iff_iff]
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne,
     List.all_cons, List.all_nil, List.contains_cons, List.contains_nil, decide_eq_true_eq,
@@ -143,13 +126,13 @@ theorem gmK_eq (q1 q2 q3 q4 q5 q6 : ℕ) : gmK q1 q2 q3 q4 q5 q6 =
 theorem inGmK_eq : inGmK = inGm := by
   funext A
   unfold inGmK inGm
-  simp only [strictB_eqK, pnK_eq, appK_eq, gmK_eq]
+  simp only [KS.C7213.strictB_eq, pnK_eq, appK_eq, gmK_eq]
   rfl
 
 theorem memSK_eq : memSK = memS := by
   funext s i
   unfold memSK memS
-  rw [andB_eqK]
+  rw [KS.C7213.andB_eq]
   have h1 : Nat.blt i 262144 = decide (i < 262144) := by
     cases h : Nat.blt i 262144
     · exact (decide_eq_false (fun h' => by

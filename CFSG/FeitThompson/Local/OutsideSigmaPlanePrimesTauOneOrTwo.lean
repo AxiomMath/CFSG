@@ -19,6 +19,9 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -41,7 +44,7 @@ theorem exists_isPGroup_le_not_dvd_relIndex [Finite G] {q : ℕ} (hq : q.Prime) 
   have hP : IsPGroup q ↥((S : Subgroup ↥E).map E.subtype) :=
     S.isPGroup.of_equiv ((S : Subgroup ↥E).equivMapOfInjective E.subtype E.subtype_injective)
   refine ⟨(S : Subgroup ↥E).map E.subtype, Subgroup.map_subtype_le _, hP, hP.exists_card_eq, ?_⟩
-  rw [Subgroup.relIndex, subgroupOf_map_subtype]
+  rw [Subgroup.relIndex, map_subtype_subgroupOf_eq]
   exact S.not_dvd_index
 
 theorem elementaryAbelianPRank_le_two_of_notMem_sigmaPrimes [Finite G] [IsSimpleGroup G]

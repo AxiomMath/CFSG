@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.CharacterTheory.Semidihedral.SemilinearOuterQuotient
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_YA_decomp (hQ : Nat.card Q = 2) (X : Subgroup (Q × C)) {s : Q ×
       by_cases hq : p.1 = 1
       · exact Subgroup.mem_sup_right ((hmemA p).mpr ⟨hp, hq⟩)
       · have hpy : p.1 = y.1 :=
-          CFSG.Semidihedral.SemilinearOuterQuotient.eq_of_nonone_of_card_two hQ hq hyq
+          eq_of_ne_one_of_card_two hQ hq hyq
         have h5 : y⁻¹ * p ∈ A₀ := by
           rw [hmemA]
           refine ⟨X.mul_mem (X.inv_mem hyX) hp, ?_⟩

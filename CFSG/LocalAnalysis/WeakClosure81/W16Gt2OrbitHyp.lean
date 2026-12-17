@@ -86,7 +86,7 @@ theorem fusionOddCoreOf_kSub_UAOf_orbit (_h : Assumption131 G Γ VA i)
   exact fusionOddCoreOf_eq_bot_of_charTwo charTwo_top_VG _
 
 omit [Finite V] in
-private theorem inr_mem_kSub_of_mem_kHatOf (h : Assumption131 G Γ VA i)
+public theorem inr_mem_kSub_of_mem_kHatOf (h : Assumption131 G Γ VA i)
     (hrank : ∀ A ∈ Γ, mRank A ≤ i) (htrans : ∀ A ∈ Γ, ∀ B ∈ Γ, ∃ g ∈ G, B = cj g A)
     {A₀ : Subgroup (LGL 2 V)} (hA₀ : A₀ ∈ Γ) {n : ↥G} (hn : (n : LGL 2 V) ∈ kHatOf Γ) :
     (SemidirectProduct.inr n : VG G) ∈

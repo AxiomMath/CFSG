@@ -123,9 +123,6 @@ theorem orderOf_rootInvM_mul_repRoot_three :
 
 theorem repRootL_four : repRootL 4 = -theta := by decide
 
-theorem neg_one_units_K : (-1 : Kˣ) = 1 := Units.ext (by rw [Units.val_neg, Units.val_one,
-  CharTwo.neg_eq])
-
 theorem orderOf_xUnit_mul_yUnit
     (i : Fin Tag.E6.rank) :
     orderOf (xUnit Tag.E6 K i 1 * yUnit Tag.E6 K i 1) = 3 := by
@@ -143,7 +140,7 @@ theorem orderOf_xUnit_mul_yUnit
     rw [Units.val_mul, Units.val_mul, coe_xUnit, coe_yUnit, coe_weylElt_eq_yOp_mul, hneg,
       Units.val_one]
   have h3 : n * n = 1 := by
-    rw [mul_eq_one_iff_eq_inv, weylElt_inv, neg_one_units_K]
+    rw [mul_eq_one_iff_eq_inv, weylElt_inv, CFSG.LieType.Chevalley.C2E6Std.neg_one_units_K]
   refine orderOf_eq_prime ?_ ?_
   · calc (x * y) ^ 3 = (x * y * x) * (y * x * y) := by
           simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -165,11 +162,11 @@ theorem orderOf_rootInvM_mul_repRoot_four :
   obtain ⟨v, i, hv⟩ := isRoot_iff_exists_smul_single.1 isRoot_theta
   set N := canonicalRep (coxeterSystem Tag.E6) K v
   have hx : N * xUnit Tag.E6 K i 1 * N⁻¹ = rootInvM := by
-    rw [← pinnedX_single, canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K v
+    rw [← pinnedX_single, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K v
       (isRoot_single _ _), hv]
     rfl
   have hy : N * yUnit Tag.E6 K i 1 * N⁻¹ = pinnedX Tag.E6 K (repRootL 4) 1 := by
-    rw [← pinnedX_neg_single, canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K v
+    rw [← pinnedX_neg_single, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K v
       (isRoot_neg_single _ _), smul_neg, hv, repRootL_four]
   have e : rootInvM * pinnedX Tag.E6 K (repRootL 4) 1 =
       MulAut.conj N (xUnit Tag.E6 K i 1 * yUnit Tag.E6 K i 1) := by

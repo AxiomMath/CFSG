@@ -78,3 +78,43 @@ theorem e6Isogeny_ne_one : ∃ g, e6Isogeny k g ≠ 1 :=
   isogeny_ne_one _ _ _ _ _ _ k _ _
 
 end CFSG.LieType.Steinberg.Isogeny
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Isogeny
+open CFSG.LieType.Steinberg.Adjoint
+variable {k : Type} [Field k]
+
+public theorem yPar_coe_eltUnit {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) (c : k) :
+    ((yPar (rootOperatorFamily .E6) e6AdjData_valid γ c : ↥(adjointGroup .E6 k)) :
+        ModGL .E6 k) =
+      (rootOperatorFamily .E6).eltUnit k ⟨γ, hγ⟩
+        ((relSignOr (rootOperatorFamily .E6) e6AdjData_valid γ : k) * c) := by
+  rw [yPar, xPar_of_isRoot hγ]
+  rfl
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.Isogeny
+open CFSG.LieType.Steinberg.Adjoint
+variable {k : Type} [Field k]
+
+public theorem e6Isogeny_xm_coe_eltUnit [Finite k] {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ)
+    (c : k) :
+    ((e6Isogeny k (e6Data_valid.xm k γ c) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
+      (rootOperatorFamily .E6).eltUnit k ⟨γ, hγ⟩
+        ((relSignOr (rootOperatorFamily .E6) e6AdjData_valid γ : k) * c) := by
+  rw [e6Isogeny_xm k hγ c]
+  exact yPar_coe_eltUnit hγ c
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree

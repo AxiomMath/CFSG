@@ -76,12 +76,12 @@ theorem suz_AxB_data
       _ = l (b u) := rfl
       _ = l u := by rw [hu b hb]
   set W : Subgroup Y := commSub F X with hWdef
-  have hFsA : A ≤ stabSub F := le_stabSub_of_forall_mem hFA
-  have hFsX : X ≤ stabSub F := le_stabSub_of_forall_mem hFX
-  have hFsΛ : Λ ≤ stabSub F := le_stabSub_of_forall_mem hFΛ
-  have hWA : A ≤ stabSub W := fun a ha => mem_stabSub_commSub (hFsA ha) (hAX ha)
+  have hFsA : A ≤ stabSub F := RonanD34.leStab_of_inv hFA
+  have hFsX : X ≤ stabSub F := RonanD34.leStab_of_inv hFX
+  have hFsΛ : Λ ≤ stabSub F := RonanD34.leStab_of_inv hFΛ
+  have hWA : A ≤ stabSub W := fun a ha => d321h_stab_commSub (hFsA ha) (hAX ha)
   have hWX : X ≤ stabSub W := fun x' hx' =>
-    mem_stabSub_commSub (hFsX hx') (Subgroup.le_normalizer hx')
+    d321h_stab_commSub (hFsX hx') (Subgroup.le_normalizer hx')
   have hΛnorm : ∀ l ∈ Λ, l ∈ Subgroup.normalizer (X : Set (MulAut Y)) := by
     intro l hl
     rw [Subgroup.mem_normalizer_iff]
@@ -103,7 +103,7 @@ theorem suz_AxB_data
           _ = l * y * l⁻¹ := by group
       rw [this, h2]; exact hy
   have hWΛ : ∀ l ∈ Λ, ∀ w ∈ W, l w ∈ W := fun l hl w hw =>
-    ((mem_stabSub_commSub (hFsΛ hl) (hΛnorm l hl)) w).2 hw
+    ((d321h_stab_commSub (hFsΛ hl) (hΛnorm l hl)) w).2 hw
   have hWF : W ≤ F := by
     rw [hWdef, commSub, Subgroup.closure_le]
     rintro _ ⟨x', hx', u, hu, rfl⟩

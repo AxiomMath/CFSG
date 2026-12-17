@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankInv
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtRoots
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -103,7 +105,7 @@ private theorem exists_root_mem_reflStab_full (hp : p ≠ 2) [Module.Finite (ZMo
   have ha0 : a ≠ 0 := fun h0 => haQ (by rw [h0]; exact map_zero Q)
   refine ⟨a, haE, haQ, ?_⟩
   exact DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hgr (hXiso g hgX)
-    (isRefl_reflect hp haQ) (isIsom_reflect Q a) ha0 hga (reflect_apply_self haQ)
+    (isRefl_reflect hp haQ) (isIsom_reflect Q a) ha0 hga (ComponentClassification.HarrisLit.Hin.reflect_self_eq haQ)
 
 omit [Module.Finite (ZMod p) U] in
 private theorem exists_root_mem_reflStab_class (hp : p ≠ 2) [Module.Finite (ZMod p) U]
@@ -124,7 +126,7 @@ private theorem exists_root_mem_reflStab_class (hp : p ≠ 2) [Module.Finite (ZM
   have haM : a ∈ HardMathSupport.Kantor79.movedSpace g := by
     rw [hga]
     exact HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg
-      (ZMod.prime_ne_zero p 2 hp) (reflect_apply_self haQ0)
+      (ZMod.prime_ne_zero p 2 hp) (ComponentClassification.HarrisLit.Hin.reflect_self_eq haQ0)
   have haE : a ∈ rootSpace X h := by
     have h := HardMathSupport.Kantor79.movedSpace_le_commutatorSpace hgH haM
     rwa [hVH] at h
@@ -217,7 +219,7 @@ private theorem le_sup_decomp (C : DecompCtx p Q H E P)
   · have haW : a ∉ W := by
       intro haW
       have h := haorth a haW
-      rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul] at h
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
       exact haQ ((mul_eq_zero.mp h).resolve_left C.h2)
     exact (Submodule.span_singleton_le_iff_mem a _).mpr
       (Submodule.mem_sup_right (Submodule.subset_span ⟨haP, haW⟩))
@@ -436,7 +438,7 @@ private theorem false_of_decomp (D : StabDecomp p Q H E W P)
         QuadraticMap.polar Q x x + QuadraticMap.polar Q y x := by
       rw [QuadraticMap.polar_add_left]
     rw [hsplit, (QuadraticMap.polar_comm Q y x).trans hxy, add_zero,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul] at h0
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h0
     exact hQx ((mul_eq_zero.mp h0).resolve_left h2)
 
 omit [Module.Finite (ZMod p) U] in
@@ -642,7 +644,7 @@ private theorem exceptional_class_three_five
     CFSG.LocalAnalysis.GLTheoremA.S172C.Rank.commute_reflect_of_polar_eq_zero D.hpol, ?_⟩
   intro hxy
   have h := congrArg (fun g : U ≃ₗ[ZMod p] U => g D.x₀) hxy
-  rw [reflect_apply_self (C.hQne _ D.hx₀P),
+  rw [ComponentClassification.HarrisLit.Hin.reflect_self_eq (C.hQne _ D.hx₀P),
     ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero
       ((QuadraticMap.polar_comm Q D.y₀ D.x₀).trans D.hpol)] at h
   have hzero : D.x₀ = 0 := eq_zero_of_eq_neg C.h2 h.symm
@@ -669,7 +671,7 @@ private theorem reflStab_setup (hp : p ≠ 2) [Module.Finite (ZMod p) U]
       (HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 hee)
   have hheq : h = ClassicalGroups.Orthogonal.reflect Q e :=
     DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hh' (ho.isIsom hh)
-      (isRefl_reflect hp hQe) (isIsom_reflect Q e) he0 hee (reflect_apply_self hQe)
+      (isRefl_reflect hp hQe) (isIsom_reflect Q e) he0 hee (ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe)
   have hker : LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1) =
       LinearMap.ker (QuadraticMap.polarBilin Q e) := by
     rw [hheq]
@@ -744,7 +746,7 @@ private theorem class_case (hp : p ≠ 2) [Module.Finite (ZMod p) U]
       exact false_class_char_ge_seven C D hp3 hp5 hc
 
 omit [Module.Finite (ZMod p) U] in
-private theorem irredOnSection_reflStab_or_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
+public theorem irredOnSection_reflStab_or_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {m : ℕ} (hs : SplitSupport X m)
     (hm : 3 ≤ m) (hm3 : p = 3 → 4 ≤ m) (ho : IsOrthOn p Q X)
     (h3 : p = 3 → X = Subgroup.closure {t | IsRefl p t ∧ IsIsom p Q t ∧
@@ -761,21 +763,6 @@ private theorem irredOnSection_reflStab_or_aux (hp : p ≠ 2) [Module.Finite (ZM
   rcases ho with hfull | ⟨c, hc, hclass⟩
   · exact Or.inl (full_case hp hQ S hm3 hXiso hfull)
   · exact class_case hp hQ S hm hm3 hXiso hc hclass h3
-
-omit [Module.Finite (ZMod p) U] in
-theorem irredOnSection_reflStab_or (hp : p ≠ 2) [Module.Finite (ZMod p) U]
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {m : ℕ} (hs : SplitSupport X m)
-    (hm : 3 ≤ m) (hm3 : p = 3 → 4 ≤ m) (ho : IsOrthOn p Q X)
-    (h3 : p = 3 → X = Subgroup.closure {t | IsRefl p t ∧ IsIsom p Q t ∧
-      HardMathSupport.Kantor79.movedSpace t ≤ HardMathSupport.Kantor79.commutatorSpace X})
-    (hh : h ∈ X) (hh' : IsRefl p h) :
-    IrredOnSection (reflStab p X h) ⊥
-        (HardMathSupport.Kantor79.commutatorSpace (reflStab p X h)) ∨
-      m = 3 ∧ p = 5 ∧ (∃ c : ZMod p, c ≠ 0 ∧ X = Subgroup.closure {t | t ∈ ClassRefl p Q c ∧
-          HardMathSupport.Kantor79.movedSpace t ≤ HardMathSupport.Kantor79.commutatorSpace X}) ∧
-        ∃ x ∈ reflStab p X h, ∃ y ∈ reflStab p X h, IsRefl p x ∧ IsRefl p y ∧
-          x * y = y * x ∧ x ≠ y := by
-  exact irredOnSection_reflStab_or_aux hp hQ hs hm hm3 ho h3 hh hh'
 
 end CFSG.StandardType.ZS
 

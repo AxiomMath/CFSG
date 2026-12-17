@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23AModPair
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23AModNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,15 +24,6 @@ private theorem c23a_mul_inv_mem_commSub (W : Subgroup V) (X : Subgroup (MulAut 
     {x : MulAut V} (hx : x ∈ X) {e : V} (he : e ∈ W) : x e * e⁻¹ ∈ commSub W X :=
   Subgroup.subset_closure ⟨x, hx, e, he, rfl⟩
 
-private theorem c23a_pow_mem {x : MulAut V} {E : Subgroup V} (hx : ∀ e ∈ E, x e ∈ E) (n : ℕ) :
-    ∀ e ∈ E, (x ^ n) e ∈ E := by
-  induction n with
-  | zero => intro e he; simpa using he
-  | succ n ih =>
-      intro e he
-      rw [pow_succ']
-      simpa [MulAut.mul_apply] using hx ((x ^ n) e) (ih e he)
-
 private theorem c23a_pow_apply_eq {x l : MulAut V} {E : Subgroup V}
     (hx : ∀ e ∈ E, x e ∈ E) (_hl : ∀ e ∈ E, l e ∈ E) (h : ∀ e ∈ E, x e = l e) (n : ℕ) :
     ∀ e ∈ E, (x ^ n) e = (l ^ n) e := by
@@ -42,7 +34,7 @@ private theorem c23a_pow_apply_eq {x l : MulAut V} {E : Subgroup V}
       rw [pow_succ', pow_succ']
       simp only [MulAut.mul_apply]
       rw [← ih e he]
-      exact h ((x ^ n) e) (c23a_pow_mem hx n e he)
+      exact h ((x ^ n) e) (pow_stable hx n e he)
 
 private theorem c23a_commSub_sup (W₁ W₂ : Subgroup V) (X : Subgroup (MulAut V)) :
     commSub (W₁ ⊔ W₂) X = commSub W₁ X ⊔ commSub W₂ X := by
@@ -132,7 +124,7 @@ private theorem c23a_three_le_rk_commSub_of_swap [Finite V] (hV : ∀ v : V, v ^
     obtain ⟨e, he⟩ := MonoidHom.mem_range.1 x.2
     rw [← he, hf]
     exact Subgroup.subset_closure ⟨t, Subgroup.mem_zpowers t, (e : V), Subgroup.mem_top _, rfl⟩
-  have hcardE : Nat.card ↥E = 2 ^ 3 * Nat.card ↥Z := c23a_block_card_eq hblk
+  have hcardE : Nat.card ↥E = 2 ^ 3 * Nat.card ↥Z := c23a_card_block hblk
   have : Nonempty ↥Z := ⟨⟨1, Z.one_mem⟩⟩
   have hZpos : 0 < Nat.card ↥Z := Nat.card_pos
   have hchain : 2 ^ 3 * Nat.card ↥Z ≤ Nat.card ↥Z *
@@ -175,7 +167,7 @@ theorem c23a_modPair_oneSided [Finite V] {Mb L₁ L₂ : Subgroup (MulAut V)}
       obtain ⟨n, rfl⟩ : ∃ n : ℕ, l₁ ^ n = x := by
         have hx' : x ∈ Submonoid.powers l₁ := (mem_powers_iff_mem_zpowers).2 hx
         exact (Submonoid.mem_powers_iff x l₁).1 hx'
-      exact E₁.mul_mem (c23a_pow_mem hlE₁ n w hw) (E₁.inv_mem hw)
+      exact E₁.mul_mem (pow_stable hlE₁ n w hw) (E₁.inv_mem hw)
     have hX₂_le : X₂ ≤ E₂ := by
       change commSub E₂ (Subgroup.zpowers l₂) ≤ E₂
       rw [commSub, Subgroup.closure_le]
@@ -183,7 +175,7 @@ theorem c23a_modPair_oneSided [Finite V] {Mb L₁ L₂ : Subgroup (MulAut V)}
       obtain ⟨n, rfl⟩ : ∃ n : ℕ, l₂ ^ n = x := by
         have hx' : x ∈ Submonoid.powers l₂ := (mem_powers_iff_mem_zpowers).2 hx
         exact (Submonoid.mem_powers_iff x l₂).1 hx'
-      exact E₂.mul_mem (c23a_pow_mem hlE₂ n w hw) (E₂.inv_mem hw)
+      exact E₂.mul_mem (pow_stable hlE₂ n w hw) (E₂.inv_mem hw)
     have hT : commSub ⊤ (Subgroup.zpowers t) = X₁ ⊔ X₂ := by
       rw [← h.sup, c23a_commSub_sup, c23a_commSub_zpowers_eq hE₁ hlE₁ hl₁e,
         c23a_commSub_zpowers_eq hE₂ hlE₂ hl₂e]

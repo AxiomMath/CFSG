@@ -140,7 +140,7 @@ theorem rckIIp_POmegaMinus_dualPair_one
   have hf1 : f = 1 :=
     (rckIIp_eq_three_one_of_alt_eight (h := f) hf π hπk hoddπ hA8π).2
   subst f
-  have hG := CFSG.StandardType.TableC.polarGram_isUnit_det _
+  have hG := polarGram_isUnit_det _
     (Spin.nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 2 1) (minusCoeffs_irr 2 1))
   obtain ⟨u, rfl⟩ := hsU
   exact hpair (formAdj_eq_self_of_blockDegree_lt_two_gf2 hG

@@ -3,7 +3,8 @@ module
 
 
 public import CFSG.Sporadic.ThSchreier.Perfect
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -101,7 +102,7 @@ theorem rhoM_one :
     rw [map_mul]
     rfl
   map_smul' c v := by
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul]
       show Multiplicative.toAdd (rhoM m 1) = 0
       rw [map_one]

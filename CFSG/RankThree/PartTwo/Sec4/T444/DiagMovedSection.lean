@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.DiagSetting
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCover
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -236,7 +237,7 @@ theorem ys03_section_of_item45 {G : Type} [Group G] [Finite G] {A M H : Subgroup
   obtain ⟨e⟩ := h.I_iso
   have hQsimple : IsSimpleGroup (↥(inSubgroup perfectResidual H) ⧸
       CFSG.pCore 2 (inSubgroup perfectResidual H)) :=
-    (MulEquiv.isSimpleGroup_congr e).mpr isSimpleGroup_projSL
+    (MulEquiv.isSimpleGroup_congr e).mpr Sec20.isSimpleGroup_projSL_three_galois_four
   have : Group.IsNilpotent ↥(CFSG.pCore 2 (inSubgroup perfectResidual H)) :=
     IsPGroup.isNilpotent (CFSG.pCore_isPGroup (p := 2) (G := ↥(inSubgroup perfectResidual H)))
   have hle : Ψ.ker ≤ CFSG.pCore 2 (inSubgroup perfectResidual H) :=

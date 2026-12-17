@@ -40,7 +40,7 @@ theorem mem_normalizer_sup_iff {V₁ : Subgroup G} {z z' : G} (hz : Subgroup.zpo
       exact hzV
   · intro hc
     have hle : Quasithin.conjSub g (V₁ ⊔ Subgroup.zpowers z') ≤ V₁ ⊔ Subgroup.zpowers z' := by
-      rw [Quasithin.conjSub_sup, L32A.conjSub_eq_self_iff.mpr hg]
+      rw [Quasithin.conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr hg]
       refine sup_le le_sup_left ?_
       have e : Quasithin.conjSub g (Subgroup.zpowers z') =
           Subgroup.zpowers (g * z' * g⁻¹) :=
@@ -54,7 +54,7 @@ theorem mem_normalizer_sup_iff {V₁ : Subgroup G} {z z' : G} (hz : Subgroup.zpo
       rw [show Nat.card ↥(Quasithin.conjSub g (V₁ ⊔ Subgroup.zpowers z')) =
           Nat.card ↥(V₁ ⊔ Subgroup.zpowers z') from
         Subgroup.card_map_of_injective (MulAut.conj g).injective])
-    exact L32A.conjSub_eq_self_iff.mp heq
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mp heq
 
 variable {T L V K : Subgroup G} {t₀ : G}
 

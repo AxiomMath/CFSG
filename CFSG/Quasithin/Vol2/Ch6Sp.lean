@@ -63,7 +63,7 @@ theorem le_normalizer_spCh6_sup (h : Hyp111R L K S) :
     L ⊔ S ⊔ borelOf K S ≤ Subgroup.normalizer ((L ⊔ spCh6 L K S ⊔ borelOf K S : Subgroup G) :
       Set G) := by
   have hSn : S ≤ Subgroup.normalizer ((L ⊔ spCh6 L K S ⊔ borelOf K S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_sup h.hyp.h1.normalizes (le_normalizer_spCh6 L K S))
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup h.hyp.h1.normalizes (le_normalizer_spCh6 L K S))
       ((le_sup_right : S ≤ bigB L K S).trans (F1.bigB_le_normalizer_borelOf h).2)
   exact sup_le (sup_le ((le_sup_left.trans le_sup_left).trans Subgroup.le_normalizer) hSn)
     (le_sup_right.trans Subgroup.le_normalizer)
@@ -102,7 +102,7 @@ theorem hyp111_spCh6 (h : Hyp111R L K S) (hS : IsSylowTwoOf S (bigB L K S)) :
   have ho2 : pCoreOf 2 (L ⊔ K ⊔ spCh6 L K S) = ⊥ := by
     set Y := L ⊔ K ⊔ spCh6 L K S with hY
     have hSY : S ≤ Subgroup.normalizer (Y : Set G) :=
-      F1.le_normalizer_sup (F1.le_normalizer_sup h.hyp.h1.normalizes h.hyp.h2.normalizes)
+      A1a.le_normalizer_sup (A1a.le_normalizer_sup h.hyp.h1.normalizes h.hyp.h2.normalizes)
         (le_normalizer_spCh6 L K S)
     have hle : pCoreOf 2 Y ≤ pCoreOf 2 (L ⊔ K ⊔ S) := by
       refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans

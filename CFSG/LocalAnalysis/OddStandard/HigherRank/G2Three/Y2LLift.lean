@@ -19,7 +19,7 @@ theorem y2l_claimA_codes {la lb : List ℕ}
         y2l_perturb y2l_alpha0 la ∧
       y2l_mul3 (y2l_mul3 (y2l_perturb y2l_one3 lk) y2l_beta0) (y2l_perturb y2l_one3 lk) =
         y2l_perturb y2l_beta0 lb := by
-  have h := (Certificates.certificate442314 : y2l_claimACheck () = true)
+  have h := (CertificateChecks.Batch442314.claimA_check : y2l_claimACheck () = true)
   simp only [y2l_claimACheck] at h
   have h1 := List.all_eq_true.mp h la hla
   simp only [h2, beq_self_eq_true, Bool.not_true, Bool.false_or] at h1

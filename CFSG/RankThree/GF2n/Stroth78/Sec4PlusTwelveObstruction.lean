@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth78.Sec4PlusEight
 
 import CFSG.RankThree.GF2n.Stroth78.Sec4PlusFixedSq
 import CFSG.RankThree.GF2n.Stroth78.Sec4ThreeLift
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG CFSG.Open CFSG.RankThree.GF2n.Tim79a CFSG.LargeExtraspecial.Timmesfeld
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G} {E F : Subgroup G}
-
-omit [Finite G] in
-theorem comm_of_commutator_eq_one {x a : G} (h : x * a * x⁻¹ * a⁻¹ = 1) : x * a = a * x := by
-  have h1 : x * a * x⁻¹ = a := by
-    calc x * a * x⁻¹ = (x * a * x⁻¹ * a⁻¹) * a := by group
-      _ = a := by rw [h, one_mul]
-  calc x * a = (x * a * x⁻¹) * x := by group
-    _ = a * x := by rw [h1]
 
 theorem mul_mem_zpowers_of_not_mem_zpowers (S : Setting z E F) (hZ4 : Nat.card ↥(ZQ z) = 4)
     {u v : ↥(ZQ z)} (hu : (u : G) ∉ Subgroup.zpowers z) (hv : (v : G) ∉ Subgroup.zpowers z) :
@@ -109,13 +102,13 @@ theorem inv_mul_mem_CHbar_of_not_mem (S : Setting z E F) {a : G} {w : ℕ} (h : 
     · rw [hφ x] at h1
       refine (mem_CHbar_iff S a _).mpr ⟨x.1, ?_, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_commutator_eq_one h1
+      exact OddStandard.Harada75.caseIa_comm_of_eq_one h1
     · have h2 : (φ (x * ⟨⟨q, hqH⟩, hqY⟩) : G) = 1 := by
         rw [map_mul, Subgroup.coe_mul, h1, hφq, hzz]
       rw [hφ] at h2
       refine (mem_CHbar_iff S a _).mpr ⟨(x * ⟨⟨q, hqH⟩, hqY⟩).1, ?_, ?_⟩
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact comm_of_commutator_eq_one h2
+        exact OddStandard.Harada75.caseIa_comm_of_eq_one h2
       · have hq1 : (QuotientGroup.mk (⟨q, hqH⟩ : ↥(H z)) : Hbar z) = 1 := by
           rw [QuotientGroup.eq_one_iff]
           exact Subgroup.mem_subgroupOf.mpr hq

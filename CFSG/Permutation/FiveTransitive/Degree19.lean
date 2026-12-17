@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree19CoprimeComplement
 public import CFSG.Permutation.FiveTransitive.Degree19StabilizerCases
 public import CFSG.Permutation.FiveTransitive.Degree19FourPointIncidence
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGF4N2MixedMarkedL
 public import CFSG.LocalAnalysis.StandardType.GGF4N2E6NativeDict
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRestGen
 import CFSG.RankThree.PartOne.KE.TitsFiveCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,8 +47,8 @@ theorem ggF4N2_mixed_dict_components_of_native {G : Type} [Group G]
   have hψu : ∀ v, ψ v = c * Ψ v * c⁻¹ := fun v => rfl
   obtain ⟨K₂, -, hK₂ψ, -, hK₂L, -⟩ := native_axis_component_of_order_five ψ hψ ht i' u' hu'
   obtain ⟨K₁, -, hK₁ψ, -, hK₁L, -⟩ := native_pair_component_of_order_five ψ hψ ht hij he u hu
-  have hCw := CFSG.RankThree.PartOne.KE.tits_centralizer_singleton_eq_of_zpowers_eq hw
-  have hCx := CFSG.RankThree.PartOne.KE.tits_centralizer_singleton_eq_of_zpowers_eq hx
+  have hCw := centralizer_eq_of_zpowers_eq hw
+  have hCx := centralizer_eq_of_zpowers_eq hx
   refine ⟨⟨K₂.map ψ, ?_, hK₂L⟩, ⟨K₁.map ψ, ?_, hK₁L⟩⟩
   · rw [← hrange, hCw, ← hψu]
     exact hK₂ψ

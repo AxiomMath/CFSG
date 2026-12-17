@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4G3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4L2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTU4B
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -61,8 +63,8 @@ theorem eq_of_mem_commutator_gen {G P : Type*} [Group G] [Group P] {π : G →* 
     obtain ⟨t, ht, hta⟩ := hc a ha
     obtain ⟨t', ht', htb⟩ := hc b hb
     show ψ ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, hta, htb, commutator_central_left ht,
-      commutator_central_right ht']
+    rw [map_commutatorElement, hta, htb, commutatorElement_central_mul_left ht,
+      comm_central_mul_right ht']
   exact fun s hs => hle hs
 
 @[expose] noncomputable def conjSU (x : semilinearSimilitudes h 2 0) :

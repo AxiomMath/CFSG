@@ -182,18 +182,6 @@ theorem ug83_Mem_diagonal (h : UnitaryFieldData ℓ f K) {n : ℕ} {X : Subgroup
   funext i
   exact ht i
 
-theorem ug83_exists_orderOf (h : UnitaryFieldData ℓ f K) : ∃ a : K, orderOf a = ℓ ^ f + 1 := by
-  have hfin := h.finite
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (Units.map h.normHom).ker)
-  have hord : orderOf g = ℓ ^ f + 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, h.card_ker_normUnits_and_surjective.1]
-  refine ⟨(((g : Kˣ)) : K), ?_⟩
-  rw [orderOf_units, Subgroup.orderOf_coe, hord]
-
-theorem ug83_norm_of_orderOf (h : UnitaryFieldData ℓ f K) {a : K} (ha : orderOf a = ℓ ^ f + 1) :
-    h.bar a * a = 1 := by
-  rw [h.bar_apply, ← pow_succ, ← ha, pow_orderOf_eq_one]
-
 theorem ug83_exists_norm_eq (h : UnitaryFieldData ℓ f K) {t : K} (ht : t ∈ h.fixedField) :
     ∃ d : K, h.bar d * d = t := by
   obtain ⟨d, hd⟩ := h.normHom_surjective ⟨t, ht⟩
@@ -205,7 +193,7 @@ theorem ug83_exists_rho (h : UnitaryFieldData ℓ f K) (hq : 4 ≤ ℓ ^ f) :
     ∃ ρ : K, h.bar ρ * ρ = 1 ∧ ρ ≠ 1 ∧ h.bar (ρ - 1) * (ρ - 1) ≠ 1 := by
   classical
   obtain ⟨σ, hσ⟩ := ug83_exists_orderOf h
-  have hσN := ug83_norm_of_orderOf h hσ
+  have hσN := ug82_norm_eq_one h hσ
   let P : Polynomial K :=
     Polynomial.X ^ 3 - Polynomial.C 2 * Polynomial.X ^ 2 + Polynomial.C 2 * Polynomial.X - 1
   have hP0 : P ≠ 0 := by
@@ -345,7 +333,7 @@ theorem ug83_plane (h : UnitaryFieldData ℓ f K) (h82 : TwoHomologiesSU2 h) (hq
       ug83_Mem X (unitaryHomology h (fun i => p₀ i * α + p₁ i * β) ρ)) :
     ∀ y ∈ unitarySU ℓ f K 2, ug83_embGL h (ug83_frame p₀ p₁) hF y ∈ X := by
   obtain ⟨σ, hσ⟩ := ug83_exists_orderOf h
-  have hσN := ug83_norm_of_orderOf h hσ
+  have hσN := ug82_norm_eq_one h hσ
   have hσ0 : σ ≠ 0 := by
     rintro rfl
     simp at hσN

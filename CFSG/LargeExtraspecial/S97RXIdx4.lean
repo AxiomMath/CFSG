@@ -40,10 +40,10 @@ theorem fixSub_Ebar_eq_Ut' (hE4 : Nat.card (S.Lbar k) = 4 * Nat.card (Ebar S k k
     rw [← P.inf_O2Sub_eq'] at hf
     exact hf.2
   have hE4' := finrank_fixSub_le_four_mul (S := S) (L := S.Lbar k) (E := Ebar S k k')
-    inf_le_left (fun x hx y hy => Lbar_comm S P.memQ hx hy)
+    inf_le_left (fun x hx y hy => Setting.Lbar_comm S P.memQ hx hy)
     (fun x hx => mul_self_of_mem_Lbar S P.memQ hx) hE4
   have hF4 := finrank_fixSub_le_four_mul (S := S) (L := S.Lbar k') (E := Ebar S k' k)
-    inf_le_left (fun x hx y hy => Lbar_comm S P.memQ' hx hy)
+    inf_le_left (fun x hx y hy => Setting.Lbar_comm S P.memQ' hx hy)
     (fun x hx => mul_self_of_mem_Lbar S P.memQ' hx) (P.card_Lbar_eq_four' hE4)
   rw [P.finrank_fixSub_Lbar] at hE4'
   rw [P.swap.finrank_fixSub_Lbar] at hF4

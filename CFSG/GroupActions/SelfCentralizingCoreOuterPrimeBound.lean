@@ -14,12 +14,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem mulAut_smul_subgroup_eq_map (β : MulAut G) (K : Subgroup G) :
-    β • K = K.map β.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
-
 theorem self_centralizing_local_core_Sylow_automorphism_outer_prime_bound [Finite G] {p q : ℕ}
     [hp : Fact p.Prime] [hq : Fact q.Prime] (hpq : p ≠ q) (S : Sylow q G) (V H : Subgroup G)
     (hVS : V ≤ S) (hSH : (S : Subgroup G) ≤ H) (hVq : IsPGroup q V)
@@ -44,7 +38,7 @@ theorem self_centralizing_local_core_Sylow_automorphism_outer_prime_bound [Finit
       exact this
     have hβ : (MulAut.conj g)⁻¹ * α ∈ D := by
       change (S : Subgroup G).map ((MulAut.conj g)⁻¹ * α).toMonoidHom = S
-      rw [← mulAut_smul_subgroup_eq_map, mul_smul, ← hgs, inv_smul_smul]
+      rw [← mulAut_smul_eq_map, mul_smul, ← hgs, inv_smul_smul]
     refine ⟨⟨_, hβ⟩, ?_⟩
     change (((MulAut.conj g)⁻¹ * α : MulAut G) : Outer G) = (α : Outer G)
     rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff (N := inner G)
@@ -128,7 +122,7 @@ theorem self_centralizing_local_core_Sylow_automorphism_outer_prime_bound [Finit
   apply pow_dvd_pow p
   have h1 := (Nat.factorization_le_iff_dvd (hne _) (hne _)).2 hOut p
   have h2 := (Nat.factorization_le_iff_dvd (hne _) (hne _)).2 hrange p
-  rw [← hD, Nat.factorization_mul (hne _) (hne _), Finsupp.add_apply,
+  rw [← hD, Nat.factorization_mul (hne _) (hne _), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hker, zero_add] at h1
   exact h1.trans h2
 

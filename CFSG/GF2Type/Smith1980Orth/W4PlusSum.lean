@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.W4PlusInv
 public import CFSG.LargeExtraspecial.FS77Orth
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -143,7 +145,7 @@ theorem isSum2_of_finrank_one (D : S2Data S M1) {y : S.Qt}
     (h1 : finrank (ZMod 2) (D.span2 y) = 1) (hw : ∃ w ∈ D.span2 y, D.QV w ≠ 0) :
     D.IsSum2 y := by
   obtain ⟨w, hwmem, hwQ⟩ := hw
-  have hw1 : D.QV w = 1 := OrthoF2.zmod2_eq_one_of_ne_zero hwQ
+  have hw1 : D.QV w = 1 := zmod_two_eq_one hwQ
   have hw0 : w ≠ 0 := by
     rintro rfl
     rw [map_zero] at hw1
@@ -168,7 +170,7 @@ theorem isSum2_of_finrank_one (D : S2Data S M1) {y : S.Qt}
     rw [hwσ, hσQ] at hw1
     exact zero_ne_one hw1
   have hsum : σ + (w + σ) = w := by
-    rw [add_comm (w : Vt S D.g D.t) σ, ← add_assoc, OrthoF2.vec_add_self, zero_add]
+    rw [add_comm (w : Vt S D.g D.t) σ, ← add_assoc, f2_add_self, zero_add]
   obtain ⟨⟨u, v⟩, rfl⟩ := D.coord.surjective y
   have h1' : finrank (ZMod 2) (Submodule.span (ZMod 2) {u, v}) = 1 := by
     rw [D.span2_coord] at h1
@@ -189,8 +191,8 @@ theorem isSum2_of_finrank_one (D : S2Data S M1) {y : S.Qt}
     exact Submodule.subset_span (by simp)
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hu_mem
   obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp hv_mem
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one a with rfl | rfl
-  · rcases OrthoF2.zmod2_eq_zero_or_eq_one b with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
+  · rcases A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     ·
       exfalso
       rw [zero_smul] at h1'
@@ -207,7 +209,7 @@ theorem isSum2_of_finrank_one (D : S2Data S M1) {y : S.Qt}
         simp only [Prod.mk_add_mk, zero_add]
         rw [hsum]
       rw [← map_add, hp]
-  · rcases OrthoF2.zmod2_eq_zero_or_eq_one b with rfl | rfl
+  · rcases A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     ·
       simp only [zero_smul, one_smul]
       refine ⟨D.coord (σ, 0),

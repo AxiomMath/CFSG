@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourRank1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourNative
 public import CFSG.Quasithin.Background.C1PackC129Set
 public import CFSG.Quasithin.Background.C2Six
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem isBorelOfBlockUsed_of_isChi0Block
   have hsub : IsSubnormal L X := IsBlock2.isSubnormal hL.1
   have hQM : pCoreOf 2 L ≤ M :=
     (A4.pCoreOf_le_of_subnormal 2 hsub).trans
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf hT).trans hTM)
+      ((pCoreOf_le_of_isSylowTwoOf hT).trans hTM)
   unfold IsBorelOfBlockUsed
   split_ifs with hc
   ·
@@ -44,21 +45,21 @@ theorem isBorelOfBlockUsed_of_isChi0Block
       have hmem : π ⟨x, hxL⟩ ∈ K := ⟨⟨x, hxL⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
       rw [hbot, Subgroup.mem_bot] at hmem
       have : (⟨x, hxL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp hmem
-      exact C2Six.mem_pCore_two_iff.mp this
+      exact H13.KGFFZ.mem_pCore_iff'.mp this
     · exfalso
       apply hLM
       intro y hy
       have hmem : π ⟨y, hy⟩ ∈ K := by rw [htop]; exact Subgroup.mem_top _
       obtain ⟨k, hk, hkπ⟩ := hmem
       have hq : (⟨y, hy⟩ : ↥L)⁻¹ * k ∈ CFSG.pCore 2 ↥L := QuotientGroup.eq.mp hkπ.symm
-      have hqM : y⁻¹ * (k : G) ∈ M := hQM (C2Six.mem_pCore_two_iff.mp hq)
+      have hqM : y⁻¹ * (k : G) ∈ M := hQM (H13.KGFFZ.mem_pCore_iff'.mp hq)
       have hkM : (k : G) ∈ M := (Subgroup.mem_subgroupOf.mp hk).2
       have h1 : y⁻¹ ∈ M := by
         have := M.mul_mem hqM (M.inv_mem hkM)
         simpa using this
       simpa using M.inv_mem h1
   ·
-    have h3 : ¬ IsAltType L 3 := fun h3 => hc (C2Six.natCard_pCore_quotient_of_isAltType_three h3)
+    have h3 : ¬ IsAltType L 3 := fun h3 => hc (H13.Sec77.card_quot_of_isAltType_three h3)
     have hmod : (∃ n : ℕ, 1 < n ∧ IsLin2Type L n) ∨ IsAltType L 5 := by
       rcases hL.2 with h | h3' | h5
       · exact Or.inl h
@@ -171,7 +172,7 @@ theorem asc129StatementUsed_of_join
   have hSQ : IsSQTKCat ↥H := ⟨isStronglyQuasithin_iff.mpr hsq.1, hsq.2⟩
   by_cases hT0 : T = ⊥
   ·
-    have hO : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    have hO : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hT
     rw [hT0, le_bot_iff] at hO
     refine ⟨0, Fin.elim0, Nat.zero_le _, fun i => i.elim0, fun h hh => ?_⟩
     have hmem : h ∈ H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) := by

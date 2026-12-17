@@ -14,9 +14,6 @@ open CFSG.KS.SporSch.M24 CFSG.KS.Raw CFSG.Sporadic.Co1Schreier.Native CFSG.Spora
   CFSG.Sporadic.Co1Block.Native CFSG.Sporadic.Co1.TwoBNative CFSG.Sporadic.Co1.InvNative
   CFSG.EvenSporadicStandard.TwoCo1.HypOne CertificateChecks.KernelSporSch.Co1Packed
 
-theorem aR_D1 : aR = unpack 24 24 (Cent2045.D1.M 0) := by
-  rw [aR_u, Nat.eq_of_beq_eq_true Cent2045.kb0]
-
 theorem validRows_aR : validRows aR = true := by
   rw [aR_u, ← unpackR_eq_unpack]
   exact CFSG.KC.Co1F2.validRows_unpackR _
@@ -31,7 +28,7 @@ theorem fourth_ok : (bfsTree ST.N ST.P ST.PAR ST.LAB).pts.all
   have h := MatL.allN_iff.1 kF i hi'
   rw [hs] at h
   simp only [bfsTree, Array.getElem_ofFn]
-  rw [mul_unpackW, mul_unpackW, aR_D1]
+  rw [mul_unpackW, mul_unpackW, Comm25170.aR_D1]
   exact h
 
 open Certificates in

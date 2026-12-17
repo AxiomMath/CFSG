@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePS
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.CentralizerLiftOfOddCenter
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Theorem26ComponentTransport
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -27,23 +29,6 @@ open scoped commutatorElement IsMulCommutative
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private lemma zpow_eq_one_or_self_of_sq_eq_one_outer
-    {H : Type u} [Group H] {t : H}
-    (ht : t * t = 1) (k : ℤ) : t ^ k = 1 ∨ t ^ k = t := by
-  by_cases ht1 : t = 1
-  · left
-    simp [ht1]
-  · have hord : orderOf t = 2 :=
-      (orderOf_eq_prime_iff (x := t)).2 ⟨by simpa [pow_two] using ht, ht1⟩
-    rw [← zpow_mod_orderOf, hord]
-    rcases Int.emod_two_eq_zero_or_one k with hk | hk
-    · left
-      change k % (2 : ℤ) = 0 at hk
-      simp [hk]
-    · right
-      change k % (2 : ℤ) = 1 at hk
-      simp [hk]
 
 /-- The canonical component map to `PGL₂(K)` obtained from the selected
 central quotient model. -/
@@ -228,7 +213,7 @@ public theorem secondCase_psl2_outer_involution_transport
   have hr2 : (r : G) * (r : G) = 1 := by
     simpa [pow_two] using hrI.2
   have hrN : (r : G) ∈ Subgroup.normalizer (d.E : Set G) :=
-    le_normalizer_of_isNormalIn d.E_normal r.2
+    le_normalizer_of_isNormalIn_local d.E_normal r.2
   have hrzpN : Subgroup.zpowers (r : G) ≤
       Subgroup.normalizer (d.E : Set G) := Subgroup.zpowers_le.mpr hrN
   have hZodd : Odd (Nat.card ((Subgroup.center d.E).map d.E.subtype)) := by
@@ -402,7 +387,7 @@ public theorem secondCase_psl2_outer_involution_transport
     have htE2 : tE * tE = 1 := by
       apply Subtype.ext
       exact htt
-    rcases zpow_eq_one_or_self_of_sq_eq_one_outer htE2 k with hk1 | hkt
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htE2 k with hk1 | hkt
     · have hx1 : x = 1 := by simpa [hk] using hk1
       simp [hx1]
     · have hxt : x = tE := by simpa [hk] using hkt

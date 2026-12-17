@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts5
 public import CFSG.Quasithin.Vol2.Ch11SecB23Two
 public import CFSG.Quasithin.Vol2.Ch11SecD551C
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Vol2.Ch11SecAVi
 
 public section
 
@@ -38,7 +40,7 @@ theorem conjV_comm_mem (h : Hyp11 G T L I n) {V₁ : Subgroup G} (hV₁ : IsVi T
   have hle := SecA.IsVi.le_fsuV hV₁
   have hA : L ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     inf_le_left.trans (SecA.L_le_normalizer_fsuV h)
-  rw [SecB.autOn_inf_stabW hle, ← SecB.autOn_perfectCore hA]
+  rw [SecB.autOn_inf_stabW hle, ← SecA.autOn_perfectCore hA]
   intro k hk
   obtain ⟨l, hl, hlV, rfl⟩ := SecA.mem_autOn_iff.mp hk
   rw [← SecA.conjV_inv, ← SecA.conjV_inv, ← SecA.conjV_mul, ← SecA.conjV_mul, ← SecA.conjV_mul]
@@ -78,9 +80,9 @@ theorem isTwo_of_mem_L (hT : Facts44) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
     (conjV_comm_mem h hV₁ hxV hxS)
   rw [SecD.conjV_pow] at ha
   have hxa : x ^ 2 ^ a ∈ L ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
-    ⟨L.pow_mem hxL _, SecD.mem_centralizer_of_conjV_eq_one _ ha⟩
+    ⟨L.pow_mem hxL _, SecF.O3CX.mem_centralizer_of_conjV_eq_one _ ha⟩
   rw [SecA.centralizer_eq_pCoreOf h1102 h] at hxa
-  obtain ⟨b, hb⟩ := exists_pow_two_pow_eq_one_of_mem
+  obtain ⟨b, hb⟩ := exists_pow_two_pow_eq_one
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hxa
   exact ⟨a + b, by rw [pow_add, pow_mul, hb]⟩
 
@@ -118,7 +120,7 @@ theorem mem_centralizer_of_odd (hT : Facts44) (h1102 : Stmt11_0_2) (h : Hyp11 G 
   have hnormL₁ : ∀ k ∈ perfectCore (autOn L (fsuV T I) ⊓ SecA.stabW (V₁.subgroupOf (fsuV T I))),
       SecA.conjV (fsuV T I) b hbV * k * (SecA.conjV (fsuV T I) b hbV)⁻¹ ∈
         perfectCore (autOn L (fsuV T I) ⊓ SecA.stabW (V₁.subgroupOf (fsuV T I))) := by
-    rw [SecB.autOn_inf_stabW hle, ← SecB.autOn_perfectCore hA]
+    rw [SecB.autOn_inf_stabW hle, ← SecA.autOn_perfectCore hA]
     intro k hk
     obtain ⟨l, hl, hlV, rfl⟩ := SecA.mem_autOn_iff.mp hk
     rw [← SecA.conjV_inv, ← SecA.conjV_mul, ← SecA.conjV_mul]
@@ -132,6 +134,6 @@ theorem mem_centralizer_of_odd (hT : Facts44) (h1102 : Stmt11_0_2) (h : Hyp11 G 
     rw [SecA.conjV_apply_coe]
     simp [hbm]
   have h1 := hconc _ hnormH hnormL₁ (conjV_comm_mem h hV₁ hbV hbS) ⟨m, hm, hmc, hβm⟩
-  exact SecD.mem_centralizer_of_conjV_eq_one hbV h1
+  exact SecF.O3CX.mem_centralizer_of_conjV_eq_one hbV h1
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

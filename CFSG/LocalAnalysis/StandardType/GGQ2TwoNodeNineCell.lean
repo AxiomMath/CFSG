@@ -83,7 +83,7 @@ theorem ggQ2_tn9_orbitStable (hK : GGReflClassOmegaInput) {G : Type} [Group G] [
   have hsA : ∀ i : Fin 8, s i ∈ A := fun i =>
     Subgroup.mem_map_of_mem (ggLin (p := 3) M.model) (GGQ2LDatum.simple_mem_top M (e i))
   have hxfix : ∀ i : Fin 8, α i M.xV = 0 := fun i => GGQ2LDatum.root_xV M (e i)
-  have hTF : TransvectionFree A := ggQ2P3P_transvectionFree M.model hNT
+  have hTF : TransvectionFree A := ggWAutP_transvectionFree M.model hNT
   have hStab : ∀ g ∈ A, g M.xV = M.xV → ∃ w ∈ Subgroup.closure (Set.range s),
       ∃ ε : ZMod 3, ∀ h ∈ Submodule.span (ZMod 3) (Set.range c), g h = ε • w h :=
     ggQ2_heartA_stab M (by norm_num) e hC hB hnorm

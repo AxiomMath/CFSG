@@ -21,7 +21,7 @@ theorem natRank_eq_rank (a : GL (Fin 6) K) :
   rw [natRank]
   have h : Matrix.toLin' ((a : Matrix (Fin 6) (Fin 6) K) - 1) =
       Matrix.toLin' (a : Matrix (Fin 6) (Fin 6) K) - 1 := by
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply' (1 : Matrix (Fin 6) (Fin 6) K), Matrix.mulVecLin_one]
     rfl
   rw [← h]
   exact (Matrix.rank_eq_finrank_range_toLin ((a : Matrix (Fin 6) (Fin 6) K) - 1)
@@ -123,11 +123,11 @@ theorem card_stable_subsets_le_two_mul_card_fixed (σ : Equiv.Perm (Fin 6))
   have htpos : 0 < t := by
     rw [ht]
     exact (Equiv.Perm.card_cycleType_pos (σ := σ)).2 hσ1
-  have hsum : σ.support.card = 2 * t := by
+  have hsum : σ.supportFinset.card = 2 * t := by
     rw [← Equiv.Perm.sum_cycleType, hcycle, Multiset.sum_replicate]
     simp [Nat.mul_comm]
   have ht3 : t ≤ 3 := by
-    have hle : σ.support.card ≤ 6 := by simpa using Finset.card_le_univ σ.support
+    have hle : σ.supportFinset.card ≤ 6 := by simpa using Finset.card_le_univ σ.supportFinset
     omega
   interval_cases t
   · have hnorm : (Equiv.swap (0 : Fin 6) 1).cycleType = Multiset.replicate 1 2 := by
@@ -262,7 +262,7 @@ theorem finrank_fixSubGen_closure_add_two_mul_natRank_le (K : Type) [Field K] [F
       Matrix.toLin' (permMat K σ) (Pi.basisFun K (Fin 6) i) =
         Pi.basisFun K (Fin 6) (σ i) := by
     intro i
-    rw [Pi.basisFun_apply, Matrix.toLin'_apply]
+    rw [Pi.basisFun_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     ext y
     simp [CFSG.QuasithinUnique.Setup.X7.permMat, Matrix.mulVec, dotProduct, Pi.single_apply,
       eq_comm]
@@ -281,10 +281,12 @@ theorem finrank_fixSubGen_closure_add_two_mul_natRank_le (K : Type) [Field K] [F
     { toFun := Matrix.toLin' P
       invFun := Matrix.toLin' Q
       left_inv := fun v => by
-        rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, hQP, Matrix.toLin'_one]
+        rw [← LinearMap.comp_apply, Matrix.toLin'_apply' Q, Matrix.toLin'_apply' P,
+          ← Matrix.mulVecLin_mul, hQP, Matrix.mulVecLin_one]
         rfl
       right_inv := fun v => by
-        rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, hPQ, Matrix.toLin'_one]
+        rw [← LinearMap.comp_apply, Matrix.toLin'_apply' P, Matrix.toLin'_apply' Q,
+          ← Matrix.mulVecLin_mul, hPQ, Matrix.mulVecLin_one]
         rfl
       map_add' := (Matrix.toLin' P).map_add
       map_smul' := (Matrix.toLin' P).map_smul }
@@ -306,7 +308,7 @@ theorem finrank_fixSubGen_closure_add_two_mul_natRank_le (K : Type) [Field K] [F
     rw [glExterior3Rep_apply, glNaturalRep_eq_toLin]
     change exteriorPower.map 3 (Matrix.toLin' z) =
       e3P.conj (exteriorPower.map 3 (Matrix.toLin' (permMat K σ)))
-    rw [hz_eq, Matrix.toLin'_mul, Matrix.toLin'_mul, exteriorPower.map_comp,
+    rw [hz_eq, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, exteriorPower.map_comp,
       exteriorPower.map_comp, LinearEquiv.conj_apply]
     rw [LinearMap.comp_assoc]
     rfl

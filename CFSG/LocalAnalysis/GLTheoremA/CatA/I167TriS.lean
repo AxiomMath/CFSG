@@ -7,8 +7,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144OutD4Two
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144OutTD4Two
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144Card
 import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcompIdx
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -71,21 +69,12 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate18000

@@ -1,18 +1,11 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl
-
-theorem two_pow_mul_odd_factorization {m : ℕ} (hm : Odd m) (n : ℕ) :
-    (2 ^ n * m).factorization 2 = n := by
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [Nat.factorization_mul (by positivity) hm0]
-  simp [Nat.Prime.factorization_pow Nat.prime_two]
-  exact Nat.factorization_eq_zero_of_not_dvd (by
-    rintro ⟨c, hc⟩; obtain ⟨k, hk⟩ := hm; omega)
 
 theorem exists_split_data (K : Type) [Field K] [Finite K] (hK : Nat.card K % 4 = 1) :
     ∃ (n : ℕ) (ζ : Kˣ), (Nat.card K - 1).factorization 2 = n ∧ 2 ≤ n ∧ ζ ^ (2 ^ n) = 1 ∧

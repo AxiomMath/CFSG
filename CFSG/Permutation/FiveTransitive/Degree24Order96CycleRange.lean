@@ -29,8 +29,8 @@ private theorem normalizer_cycleSupport_ker_le_centralizer_cycle_ker
   let C : Subgroup N :=
     R.normalizerMonoidHom.ker
   let g : Equiv.Perm X := (r : P)
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   let ψ :
       N →*
         Equiv.Perm (cycleSupportFinset g) :=
@@ -59,13 +59,13 @@ private theorem normalizer_cycleSupport_ker_le_centralizer_cycle_ker
   let qP : P := qN
   let qPerm : Equiv.Perm X := qP
   let qSupport :
-      Equiv.Perm g.support :=
+      Equiv.Perm g.supportFinset :=
     (FiveTransitive.NormalizerGoursat.centralizerSupportMap
       X P R r q).1
-  let e : g.support ↪ X :=
+  let e : g.supportFinset ↪ X :=
     Function.Embedding.subtype
-      (fun x : X => x ∈ g.support)
-  let b : Finset X := a.1.support.map e
+      (fun x : X => x ∈ g.supportFinset)
+  let b : Finset X := a.1.supportFinset.map e
   have hb : b ∈ cycleSupportFinset g := by
     simpa only [b, e, gSupport, g] using
       subtype_cycleFactor_support_mem_cycleSupportFinset
@@ -87,12 +87,12 @@ private theorem normalizer_cycleSupport_ker_le_centralizer_cycle_ker
       _ = b := by
         simpa only [ψ, qN, N, g, b₀] using hψApply
   have hqSupportVal
-      (x : g.support) :
+      (x : g.supportFinset) :
       (qSupport x).1 = qPerm x.1 := by
     rfl
   have hmapMem
-      (x : g.support) :
-      x ∈ a.1.support ↔ x.1 ∈ b := by
+      (x : g.supportFinset) :
+      x ∈ a.1.supportFinset ↔ x.1 ∈ b := by
     constructor
     · intro hx
       exact Finset.mem_map.mpr ⟨x, hx, rfl⟩
@@ -103,9 +103,9 @@ private theorem normalizer_cycleSupport_ker_le_centralizer_cycle_ker
         e.injective hyx
       simpa only [hyx'] using hy
   have hqInvariant
-      (x : g.support) :
-      qSupport x ∈ a.1.support ↔
-        x ∈ a.1.support := by
+      (x : g.supportFinset) :
+      qSupport x ∈ a.1.supportFinset ↔
+        x ∈ a.1.supportFinset := by
     rw [hmapMem, hmapMem, hqSupportVal]
     change qP • x.1 ∈ b ↔ x.1 ∈ b
     calc
@@ -115,8 +115,8 @@ private theorem normalizer_cycleSupport_ker_le_centralizer_cycle_ker
       _ ↔ x.1 ∈ b :=
         Finset.smul_mem_smul_finset_iff qP
   have hsupportFixed :
-      a.1.support.map qSupport.toEmbedding =
-        a.1.support := by
+      a.1.supportFinset.map qSupport.toEmbedding =
+        a.1.supportFinset := by
     ext y
     constructor
     · intro hy
@@ -134,9 +134,9 @@ private theorem normalizer_cycleSupport_ker_le_centralizer_cycle_ker
         exact hqInv
       · simp
   change
-    (qSupport * a.1 * qSupport⁻¹).support =
-      a.1.support
-  rw [Equiv.Perm.support_conj]
+    (qSupport * a.1 * qSupport⁻¹).supportFinset =
+      a.1.supportFinset
+  rw [Equiv.Perm.supportFinset_conj]
   exact hsupportFixed
 
 theorem centralizer_cycle_range_card_le_normalizer_cycleSupport_range_card

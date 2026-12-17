@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.SmithB45MatFrob
 public import CFSG.Quasithin.Background.SmithB45MatMain
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.FFC4Real
+import CFSG.Shared.Quasithin.Background.FFC4Real
 
 public section
 
@@ -14,28 +15,6 @@ namespace CFSG.Quasithin.B45Mat.M12
 open CFSG.CharacterTheory.SteinbergBY CFSG.Sporadic.Mathieu CFSG.Blueprint
   CFSG.Quasithin.H CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H13.A5.M12
   CFSG.Quasithin.Vol2.Ch10.SecA.C10P01 FieldFour Matrix Module
-
-theorem isIrreducible_of_finrank_eq_one {G k V : Type*} [Group G] [Field k] [AddCommGroup V]
-    [Module k V] (ρ : Representation k G V) (h : finrank k V = 1) : ρ.IsIrreducible := by
-  have hs : IsSimpleModule k V := isSimpleModule_iff_finrank_eq_one.2 h
-  have hnt : Nontrivial V := Module.nontrivial_of_finrank_eq_succ h
-  have hbt : (⊥ : Subrepresentation ρ) ≠ ⊤ := by
-    intro hbt
-    obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    have hvtop : v ∈ (⊤ : Subrepresentation ρ) := Submodule.mem_top
-    rw [← hbt] at hvtop
-    exact hv ((Submodule.mem_bot k).mp hvtop)
-  have : Nontrivial (Subrepresentation ρ) := ⟨⟨⊥, ⊤, hbt⟩⟩
-  refine ⟨fun U => ?_⟩
-  rcases IsSimpleOrder.eq_bot_or_eq_top U.toSubmodule with h0 | h0
-  · left
-    ext v
-    rw [h0]
-    rfl
-  · right
-    ext v
-    rw [h0]
-    rfl
 
 @[expose] def rep1 : G12 →* Matrix (Fin 1) (Fin 1) (ZMod 2) := 1
 
@@ -248,13 +227,6 @@ theorem finrank_autRepOf_le [Finite W] (hcard : Nat.card W ≤ 2 ^ 24) :
     exact hcard
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h3
 
-theorem mulAutMat_mulVec (n : ℕ) (f : MulAut (Multiplicative (Fin n → ZMod 2)))
-    (x : Fin n → ZMod 2) :
-    mulAutMat n f *ᵥ x = Multiplicative.toAdd (f (Multiplicative.ofAdd x)) := by
-  simp only [mulAutMat, MonoidHom.coe_mk, OneHom.coe_mk]
-  rw [LinearMap.toMatrix'_mulVec]
-  rfl
-
 theorem exists_map_congrHom_eq_range
     (θ : ↥L ≃* G12) (ρ : ↥(m24Fix dodecadE) →* MulAut W10)
     (e : F2Vec W hV ≃ₗ[ZMod 2] (Fin 10 → ZMod 2))
@@ -285,21 +257,6 @@ theorem exists_map_congrHom_eq_range
     rw [hφ, MulEquiv.symm_apply_apply]
 
 end Module
-
-theorem realizes_of_map_congrHom {V W : Type*} [CommGroup V] [CommGroup W] (φ : V ≃* W)
-    {L : Subgroup (MulAut V)} {H : Subgroup (MulAut W)} (hLH : L.map (congrHom φ) = H)
-    {D : FFModel} (h : D.Realizes H ⊤ ⊥) : D.Realizes L ⊤ ⊥ := by
-  obtain ⟨π, hπ⟩ := h
-  let e : ↥L ≃* ↥H := ((MulAut.congr φ).subgroupMap L).trans (MulEquiv.subgroupCongr hLH)
-  have he : ∀ (g : ↥L) (w : W), φ.symm.toMonoidHom ((e g : MulAut W) w) =
-      (g : MulAut V) (φ.symm.toMonoidHom w) := by
-    intro g w
-    change φ.symm (φ ((g : MulAut V) (φ.symm w))) = _
-    rw [MulEquiv.symm_apply_apply]
-    rfl
-  have h1 := CFSG.Quasithin.FFC.RealizesVia.transport φ.symm.toMonoidHom φ.symm.injective e he hπ
-  rw [Subgroup.map_top_of_surjective _ φ.symm.surjective, Subgroup.map_bot] at h1
-  exact ⟨_, h1⟩
 
 theorem m12Ten_rhoC12 : M12Ten (rhoC12 (m24Fix dodecadE) m24Fix_le_m24Pair).range ⊤ ⊥ :=
   ⟨dodecadE, dodecadE_mem_golayC, hammingNorm_dodecadE,

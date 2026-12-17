@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotPartner
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14PartnerModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -169,7 +170,7 @@ theorem spLinearEvenSecondClassQuot_of_partner (hsh : SpLinearSecondClassShapeQu
     (hInn : SpGraphCosetInnQuotInput .linearEven) (hCard : SpGraphCosetCardQuotInput .linearEven)
     (hTor : SpLongPieceQuotInput .linearEven) : SpLinearEvenSecondClassQuotInput := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot hglob g hg F _ _ hF ε H he
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   exact not_spPartnerShapeQuot_of_rowInputs hInn hCard hTor G L hset n f K hn hKc hf e t ht hKt
     hroot hglob htN g hg (hsh G L hset n f K hn hKc hf e t ht hKt hroot hglob htN _ F hF ε H he)
@@ -178,7 +179,7 @@ theorem spUnitaryEvenSecondClassQuot_of_partner (hsh : SpUnitarySecondClassShape
     (hInn : SpGraphCosetInnQuotInput .unitaryEven) (hCard : SpGraphCosetCardQuotInput .unitaryEven)
     (hTor : SpLongPieceQuotInput .unitaryEven) : SpUnitaryEvenSecondClassQuotInput := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot hglob g hg K' _ h ψ θ he
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   exact not_spPartnerShapeQuot_of_rowInputs hInn hCard hTor G L hset n f K hn hKc hf e t ht hKt
     hroot hglob htN g hg (hsh G L hset n f K hn hKc hf e t ht hKt hroot hglob htN _ K' h ψ θ he)

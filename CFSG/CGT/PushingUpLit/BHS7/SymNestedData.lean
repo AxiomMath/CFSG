@@ -63,7 +63,7 @@ theorem vec_one : X.vec 1 = 1 := by
 
 theorem vec_inv (v : ↥(coreMod (2 * m + 1))) : (X.vec v)⁻¹ = X.vec v := by
   have hvv : v * v = 1 := by
-    calc v * v = v * v⁻¹ := by rw [coreMod_inv_eq]
+    calc v * v = v * v⁻¹ := by rw [SmithC27.coreMod_inv_eq]
       _ = 1 := mul_inv_cancel v
   have h : X.vec v * X.vec v = 1 := by rw [← X.vec_mul, hvv, X.vec_one]
   exact inv_eq_of_mul_eq_one_right h

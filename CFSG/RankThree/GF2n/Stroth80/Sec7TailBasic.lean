@@ -31,7 +31,7 @@ omit [Finite G] in
 theorem card_Vt_of_plus {hc : Ctx M Q Z B} {t : G} {m : ℕ} (h : OmegaPlusNat hc t m) :
     Nat.card (Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := by
   obtain ⟨K, fK, finK, hK, hrep⟩ := h
-  have := card_V_of_naturalRep (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK hrep
+  have := card_V_of_naturalRep (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK hrep
   simpa [Fintype.card_sum, Fintype.card_fin, two_mul] using this
 
 omit [Finite G] in
@@ -39,7 +39,7 @@ theorem card_Vt_of_minus {hc : Ctx M Q Z B} {t : G} {m : ℕ} (hm : 1 ≤ m)
     (h : OmegaMinusNat hc t m) :
     Nat.card (Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := by
   obtain ⟨K, fK, finK, hK, b, c, -, hrep⟩ := h
-  have := card_V_of_naturalRep (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK hrep
+  have := card_V_of_naturalRep (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK hrep
   rw [this]
   congr 1
   simp only [Fintype.card_sum, Fintype.card_fin]

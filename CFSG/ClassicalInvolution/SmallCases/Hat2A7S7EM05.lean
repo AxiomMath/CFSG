@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7EM04
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7EThm2
 public import CFSG.ClassicalInvolution.Asc77.AscE186Close
 public import CFSG.ClassicalInvolution.Q3.Q3T7FUE5
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -32,7 +33,7 @@ theorem MinCex.eq_bot_of_odd (c : MinCex Ω K S R W H) (hcent : E186Cent2 Ω K H
   have hΩ : HM Ω := c.stand.hyp
   have hΩ' : HM (quotFamily Ω N) := oddQuotHyp G Ω hΩ N hN
   obtain ⟨Sb, Rb, Wb, hst⟩ := c.odd_quot_stand hΩ' hN
-  have h1 := hmin (G ⧸ N) (natCard_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
+  have h1 := hmin (G ⧸ N) (card_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
     Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst (c.odd_quot_trans hΩ' hN)
     (E186Cent2.quot_odd hΩ hΩ' hN c.stand.mem hcent)
   exact c.proper (eq_top_of_map_eq_top hNH h1)
@@ -45,7 +46,7 @@ theorem MinCex.eq_bot_of_central (c : MinCex Ω K S R W H) (hcent : E186Cent2 Ω
   have hc : CentQuot Ω N :=
     CentQuot.of_isPGroup c.stand.hyp hNc hN2 hmeet
   obtain ⟨Sb, Rb, Wb, hst⟩ := MinCex.cent_quot_stand c hc
-  have h1 := hmin (G ⧸ N) (natCard_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
+  have h1 := hmin (G ⧸ N) (card_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
     Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst (MinCex.cent_quot_trans c hc)
     (E186Cent2.quot_cent c.proper hN2 hc c.stand.mem hcent
       (fun M hM u hu hu4 g hg => MinCex.mem_of_conj_mem c h182 hM hu hu4 hg))

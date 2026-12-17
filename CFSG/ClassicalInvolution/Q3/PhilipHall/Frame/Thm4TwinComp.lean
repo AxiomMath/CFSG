@@ -48,7 +48,7 @@ theorem twinGroup_le_centralizer_of_isSubnormal (hd : Q8TwinDatum R S t)
     obtain ⟨-, z, hzK, hzJ⟩ := hJ
     have hz : z = t := hzK.eq huniq
     rw [hz] at hzJ
-    exact isUniqueInvolution_le_centralizer hzJ
+    exact le_centralizer_of_unique hzJ
   have hCN : C ≤ Subgroup.normalizer (T : Set Y) := by
     intro d hdC
     rw [Subgroup.mem_normalizer_iff]
@@ -64,7 +64,7 @@ theorem twinGroup_le_centralizer_of_isSubnormal (hd : Q8TwinDatum R S t)
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (by rw [Subgroup.commutator_comm]; exact hcomm)
   have hEA : A ≤ GorensteinWalter.componentLayerOf C :=
-    le_sSup (isComponentOf_of_open ⟨le_of_isSubnormal hAC, hAC, hA⟩)
+    le_sSup (isComponentOf_of_open ⟨IsSubnormal.le hAC, hAC, hA⟩)
   exact fun _ hr => Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hEA) (hTE hr)
 
 end ThreeSix
@@ -176,7 +176,7 @@ theorem TwinT4Hyp.not_mem_component_of_ne (h : TwinT4Hyp r G Δ) (hno : TL4.NoIn
     z ∉ M := by
   intro hzM
   have hzZ := TightA.mem_centerLayer_of_mem_center hL hzL fun y hy =>
-    comm_of_ne hL hM hLM hy hzM
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hM hLM hy hzM
   exact hno K hK z hz ⟨_, TightA.centerLayer_normal, TightA.centerLayer_isPGroup h.odd, hzZ⟩
 
 theorem TwinT4Hyp.le_centralizer_component_of_le (h : TwinT4Hyp r G Δ) {J : Subgroup G}
@@ -201,9 +201,9 @@ theorem TwinT4Hyp.commutes_of_not_mem_component (hA : Thm4TwinThmA r) (h : TwinT
   obtain ⟨L', hL', hL'n, htL'⟩ := h.exists_component hA hgen hno hJ ht
   have hne : L ≠ L' := fun e => htL (e ▸ htL')
   have hLt : L ≤ Subgroup.centralizer ({t} : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_ne hL hL' hne hx htL')
+    Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hL' hne hx htL')
   have hL'z : L' ≤ Subgroup.centralizer ({z} : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_ne hL' hL hne.symm hx hzL)
+    Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.GLTheoremA.commute_of_comp_ne hL' hL hne.symm hx hzL)
   have hJL := h.le_centralizer_component_of_le hJ ht hL hLn hLt
   have hKL' := h.le_centralizer_component_of_le hK hz hL' hL'n hL'z
   have hzt : z ≠ t := fun e => htL (e ▸ hzL)

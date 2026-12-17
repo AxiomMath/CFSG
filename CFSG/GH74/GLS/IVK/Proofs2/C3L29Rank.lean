@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.PglKStab
 public import CFSG.GH74.GLS.IVK.Proofs2.Perm4Facts
 public import CFSG.GH74.GLS.C3.Layer1.BkIv10
 public import CFSG.GH74.GLS.C3.Layer1.St1Thm4
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -174,7 +176,7 @@ theorem card_le_four_of_elementary_abelian (hF : L2Field F) (h9 : Nat.card F = 9
     omega
   ·
     exfalso
-    obtain ⟨f', hf'E, hf'X⟩ := IsConcreteLE.not_le_iff_exists.1 hEX
+    obtain ⟨f', hf'E, hf'X⟩ := not_le_iff_exists_mem_notMem.1 hEX
     obtain ⟨-, ⟨ρ⟩⟩ := exists_equiv_perm4_fixedSubgroup hF hfm e N (hsq f' hf'E) hf'X
     have hD4 : HasD4Centralizers K := fun u hu => (centralizer_dih_of_seven_nine hF hq e hu).1
     have hQ8 : ∀ u : K, orderOf u = 2 → Nonempty (↥(centralizer ({MulAut.conj u} : Set (MulAut K)) ⊓

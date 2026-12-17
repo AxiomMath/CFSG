@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralizerFusion
 public import CFSG.CharacterTheory.Wreathed.CyclicWeakClosure
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public noncomputable section
 
@@ -126,7 +127,7 @@ theorem centralizerFullCenter_card (n : ℕ) (hn : 2 ≤ n)
 theorem centralizerOddCore_card_odd [Finite G] (n : ℕ)
     (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
     Odd (Nat.card (centralizerOddCore n S e)) :=
-  weakClosure_oddCore_card (involutionCentralizer n S e)
+  ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (involutionCentralizer n S e)
 
 theorem centralizerOddCore_inf_sylow_eq_bot [Finite G]
     (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
@@ -220,7 +221,7 @@ theorem centralizerFullCenterImage_card [Finite G]
 theorem centralizerOddCoreQuotient_oddCore_eq_bot [Finite G]
     (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
     CFSG.oddCore (centralizerOddCoreQuotient n S e) = ⊥ :=
-  weakClosure_oddCore_quotient_eq_bot (involutionCentralizer n S e)
+  ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot (involutionCentralizer n S e)
 
 theorem center_isTwoGroup_of_oddCore_eq_bot
     (E : Type v) [Group E] [Finite E] (hcore : CFSG.oddCore E = ⊥) :
@@ -384,3 +385,20 @@ theorem wreathed_centralizer_full_center_odd_core [Finite G]
   full_center_quotient_odd_core := centralizerFullCenterQuotient_oddCore_eq_bot n hn S e
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.Wreathed.PrimewiseLayerFieldElimination
+open scoped Classical Pointwise
+variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
+
+omit [IsSimpleGroup G] in
+public theorem odd_orderOf_of_mem_oddCore (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
+    {r : involutionCentralizer n S e} (hr : r ∈ centralizerOddCore n S e) : Odd (orderOf r) := by
+  have h : orderOf r ∣ Nat.card (centralizerOddCore n S e) := by
+    rw [show orderOf r = orderOf (⟨r, hr⟩ : centralizerOddCore n S e) from
+      (Subgroup.orderOf_mk r hr).symm]
+    exact orderOf_dvd_natCard _
+  exact (centralizerOddCore_card_odd n S e).of_dvd_nat h
+
+end CFSG.Wreathed.PrimewiseLayerFieldElimination

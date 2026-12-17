@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19X
 public import CFSG.Quasithin.Vol2.Ch6S5Parab
 public import CFSG.Quasithin.Vol2.Ch6Sec1Residuals
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,23 +32,17 @@ theorem threePartTop_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* 
     refine ⟨e.symm b, ⟨j, ?_⟩, by simp⟩
     rw [← map_pow, hj, map_one]
 
-theorem threePartTop_perm5 : threePartTop (Equiv.Perm (Fin 5)) = alternatingGroup (Fin 5) := by
-  refine le_antisymm (threePartTop_le_alternating 5) ?_
-  rw [← Equiv.Perm.closure_three_cycles_eq_alternating]
-  refine Subgroup.closure_mono fun σ hσ => ⟨1, ?_⟩
-  rw [pow_one, ← hσ.orderOf, pow_orderOf_eq_one]
-
 theorem card_threePartTop_of_perm5 {A : Type*} [Group A] (e : A ≃* Equiv.Perm (Fin 5)) :
     Nat.card (threePartTop A) = 60 := by
   rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective,
-    threePartTop_map_mulEquiv, threePartTop_perm5, nat_card_alternatingGroup, Nat.card_fin]
+    threePartTop_map_mulEquiv, CFSG.Quasithin.H13.L619.threePartTop_five, nat_card_alternatingGroup, Nat.card_fin]
   rfl
 
 theorem threePartTop_simple_of_perm5 {A : Type*} [Group A] (e : A ≃* Equiv.Perm (Fin 5))
     {N : Subgroup A} (hN : N ≤ threePartTop A)
     (hn : threePartTop A ≤ Subgroup.normalizer (N : Set A)) : N = ⊥ ∨ N = threePartTop A := by
   have hmap := threePartTop_map_mulEquiv e
-  rw [threePartTop_perm5] at hmap
+  rw [CFSG.Quasithin.H13.L619.threePartTop_five] at hmap
   let e₁ : ↥(threePartTop A) ≃* ↥(alternatingGroup (Fin 5)) :=
     (e.subgroupMap (threePartTop A)).trans (MulEquiv.subgroupCongr hmap)
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
@@ -142,7 +142,7 @@ theorem false_of_s5_hStar {G : Type} [Group G] [Finite G] {S M L V : Subgroup G}
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (Subgroup.map_subtype_le _) ?_
         (hker.map _)
       intro g hg
-      refine mem_normalizer_of_forall_conj_mem_of_le fun u hu => ?_
+      refine od_mem_normalizer_of_conj_subset fun u hu => ?_
       obtain ⟨r, hr, rfl⟩ := hu
       exact ⟨⟨g, hg⟩ * r * ⟨g, hg⟩⁻¹, (MonoidHom.normal_ker ψ).conj_mem r hr ⟨g, hg⟩, rfl⟩
     exact F7.isSylowTwoOf_pCoreOf_le hSsyl (hle ⟨x, hx, rfl⟩)
@@ -211,11 +211,11 @@ theorem parabolic_of_s5 (h : Hyp6116 G T M L V n) (hT' : Hyp611 G T' M L V n)
     rw [Subsingleton.elim j 0]
   rw [hK0] at hK
   obtain ⟨eK⟩ := hK
-  have hcardK : Nat.card K = 120 := by rw [Nat.card_congr eK.toEquiv, L619.card_perm_five]
+  have hcardK : Nat.card K = 120 := by rw [Nat.card_congr eK.toEquiv, card_perm_five]
   have h3 : 3 ∣ Nat.card ↥K := by rw [hcardK]; norm_num
   have hZK : Subgroup.center ↥K = ⊥ := by
     have := Subgroup.map_center_eq eK
-    rw [L619.center_perm5, Subgroup.map_eq_bot_iff_of_injective _ eK.injective] at this
+    rw [center_perm_five, Subgroup.map_eq_bot_iff_of_injective _ eK.injective] at this
     exact this
   have hO2K : ∀ N : Subgroup ↥K, N.Normal → IsPGroup 2 N → N = ⊥ := by
     intro N hN hN2
@@ -283,13 +283,13 @@ theorem parabolic_of_s5 (h : Hyp6116 G T M L V n) (hT' : Hyp611 G T' M L V n)
   have hTS' : ∀ t ∈ T', t ∈ Subgroup.normalizer (S' : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hd.T'_le_I ht⟩
   have hTR : ∀ t ∈ T', t ∈ Subgroup.normalizer ((P ⊔ S' : Subgroup G) : Set G) := fun t ht =>
-    L619.mem_normalizer_sup
+    b5_mem_normalizer_sup
       (le_normalizer_conjClosure _ _ (Subgroup.mem_sup_right ht : t ∈ I ⊔ T'))
       (hTS' t ht)
   have hDR : ∀ d ∈ D', d ∈ Subgroup.normalizer ((P ⊔ S' : Subgroup G) : Set G) :=
     fun d hdD => by
       rw [← heq]
-      exact L619.mem_normalizer_sup (hDA hdD) (hd.D'_le_S' hdD)
+      exact b5_mem_normalizer_sup (hDA hdD) (hd.D'_le_S' hdD)
   have hβconj : ∀ (g : ↥NW) (hgR : (g : G) ∈ Subgroup.normalizer ((P ⊔ S' : Subgroup G) : Set G))
       (x : ↥(P ⊔ S')), ψ₁ (L619.conjIn hgR x) = β g * ψ₁ x * (β g)⁻¹ := by
     intro g hgR x
@@ -320,7 +320,7 @@ theorem parabolic_of_s5 (h : Hyp6116 G T M L V n) (hT' : Hyp611 G T' M L V n)
         rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
         exact (Subgroup.mem_normalizer_iff.mp hdR w).mp w.2
       have hRNn : P ⊔ S' ≤ Subgroup.normalizer (N : Set G) := by
-        refine L619.le_normalizer_of_forall_conj fun r hr v hv => ?_
+        refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun r hr v hv => ?_
         obtain ⟨_, ⟨w, hw, rfl⟩, rfl⟩ := hv
         have hr' : d⁻¹ * r * d ∈ P ⊔ S' := by
           have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hdR) r).mp hr
@@ -395,7 +395,7 @@ theorem parabolic_of_s5 (h : Hyp6116 G T M L V n) (hT' : Hyp611 G T' M L V n)
     have hkerH : IsPGroup 2 ψH.ker :=
       L619.isPGroup_ker_sup ψ hd.sylow.1 hT'P hψs hker ψH hcompH
     have hZ2 : IsPGroup 2 (ch6ZS T L V) :=
-      (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le h.toHyp611Nat.ZS_le
+      (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le h.toHyp611Nat.ZS_le
     have hT'syl : IsSylowTwoOf T' ⊤ :=
       ⟨le_top, hd.sylow.1, by
         rw [show (T'.subgroupOf ⊤).index = T'.index from Subgroup.relIndex_top_right T']

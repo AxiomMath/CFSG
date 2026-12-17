@@ -20,8 +20,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -84,9 +85,6 @@ theorem torus_rho_uA (s : primeFormUnitary h (idGram K 3))
     exact primeFormConjHom_eq_one_of_scalar h le_rfl u38_hne hscal
   exact u38_eq_one_of_pow_nine h9 hcop
 
-theorem u38_orderOf_conj {G : Type*} [Group G] (c r : G) : orderOf (c * r * c⁻¹) = orderOf r :=
-  orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective r
-
 theorem u38_comm_of_comm_pow {G : Type*} [Group G] {x r : G} (hx : x ^ 3 = 1) {k : ℕ}
     (hk : k = 1 ∨ k = 2) (hr : r * x ^ k = x ^ k * r) : r * x = x * r := by
   rcases hk with rfl | rfl
@@ -128,7 +126,7 @@ theorem rho_uR_conj :
   rw [← map_pow, ← map_mul, e, map_mul, map_mul, map_pow, mul_inv_cancel_right]
 
 theorem rho_uA_pow_three : ρ (uA h hω) ^ 3 = 1 := by
-  have h3 := u38_omega_pow_three hω
+  have h3 := omega_cube hω
   have h6 : ω ^ 6 = 1 := by rw [show (6 : ℕ) = 3 * 2 by norm_num, pow_mul, h3, one_pow]
   have hd : mA ω = Matrix.diagonal ![1, ω, ω ^ 2] := by
     ext i j
@@ -218,7 +216,7 @@ theorem torus_lineP (t : primeFormUnitary h (idGram K 3))
       _ = ρ (uF h hω) * ρ (uP h) * (ρ (uF h hω))⁻¹ *
           (ρ (uF h hω) * ρ t * (ρ (uF h hω))⁻¹) := by group
   have h2 : Nat.Coprime 3 (orderOf (ρ (uF h hω * t * (uF h hω)⁻¹))) := by
-    rw [map_mul, map_mul, map_inv, u38_orderOf_conj]
+    rw [map_mul, map_mul, map_inv, Monster.GMS.orderOf_conj_aux]
     exact hc
   have h3 := torus_rho_uA h hω _ h1 h2
   rw [map_mul, map_mul, map_inv] at h3
@@ -245,7 +243,7 @@ theorem torus_lineAP (t : primeFormUnitary h (idGram K 3))
           ((ρ (uQ h hω))⁻¹ * ρ t * ρ (uQ h hω)) := by group
   have h2 : Nat.Coprime 3 (orderOf (ρ ((uQ h hω)⁻¹ * t * uQ h hω))) := by
     rw [map_mul, map_mul, map_inv]
-    have := u38_orderOf_conj (ρ (uQ h hω))⁻¹ (ρ t)
+    have := Monster.GMS.orderOf_conj_aux (ρ (uQ h hω))⁻¹ (ρ t)
     rw [inv_inv] at this
     rw [this]
     exact hc
@@ -275,7 +273,7 @@ theorem torus_lineAP2 (t : primeFormUnitary h (idGram K 3))
           ((ρ (uR h hω))⁻¹ * ρ t * ρ (uR h hω)) := by group
   have h2 : Nat.Coprime 3 (orderOf (ρ ((uR h hω)⁻¹ * t * uR h hω))) := by
     rw [map_mul, map_mul, map_inv]
-    have := u38_orderOf_conj (ρ (uR h hω))⁻¹ (ρ t)
+    have := Monster.GMS.orderOf_conj_aux (ρ (uR h hω))⁻¹ (ρ t)
     rw [inv_inv] at this
     rw [this]
     exact hc

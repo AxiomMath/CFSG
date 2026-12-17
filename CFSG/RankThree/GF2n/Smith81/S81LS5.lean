@@ -36,7 +36,7 @@ private theorem s5_exists_comm_ne_one (hc : Ctx M Q Z B₀) :
     calc q * (g⁻¹ * w * g) = g⁻¹ * ((g * q * g⁻¹) * w) * g := by group
       _ = g⁻¹ * (w * (g * q * g⁻¹)) * g := by rw [h1]
       _ = g⁻¹ * w * g * q := by group
-  have hcard : Nat.card B₀ = Nat.card Z := by rw [hg]; exact card_conjSubgroup g Z
+  have hcard : Nat.card B₀ = Nat.card Z := by rw [hg]; exact Stroth80.natCard_conjSubgroup g Z
   exact hc.ne (Subgroup.eq_of_le_of_card_ge hZB hcard.le).symm
 
 theorem exists_conj_Z_le_sup (hctx : Ctx M Q Z B₀) {v : G} (hodd : Odd (orderOf v))

@@ -106,7 +106,7 @@ theorem eq_delta_of_item149 {A : Subgroup G} {LB : Subgroup G → Subgroup G}
       _ ≤ oPrimeResidualOf 3 (delta A LB X) :=
         oPrimeResidualOf_mono 3 (hY.2.2.1.le.trans (delta_mono hYX))
   have hNeq := eq_of_le_of_subgroupOf_normal (isPerfect_of_mem_thetaComponentsIn hX)
-    (isQuasisimple_theta_of_mem_thetaComponentsIn hX) hNX hNn hYN (isPerfect_of_mem_scriptY4 hY)
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hX) hNX hNn hYN (isPerfect_of_mem_scriptY4 hY)
     (ne_bot_of_mem_scriptY4 hY)
   exact le_antisymm (hNeq ▸ hNΔ) (delta_le X)
 

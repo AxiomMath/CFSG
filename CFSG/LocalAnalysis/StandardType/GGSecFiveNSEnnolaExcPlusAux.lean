@@ -12,7 +12,7 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Lie
 theorem ggNEE_torusAct_simple_single (τ : Tag) {p : ℕ} [NeZero p] (i j : Fin τ.rank) :
     TableBExc.torusAct τ p (simple τ i) (Pi.single j 1 : Fin τ.rank → ZMod p) =
       Pi.single j 1 - ((τ.cartan i j : ℤ) : ZMod p) • Pi.single i 1 := by
-  rw [ggExcPlus_torusAct_simple_eq, Finset.sum_eq_single j]
+  rw [ExcFrames.torusAct_simple, Finset.sum_eq_single j]
   · simp
   · intro b _ hbj; rw [Pi.single_eq_of_ne hbj, mul_zero]
   · intro hj; exact absurd (Finset.mem_univ j) hj
@@ -27,7 +27,7 @@ theorem ggNEE_torusAct_simple_single_self (τ : Tag) {p : ℕ} [NeZero p] (j : F
 theorem ggNEE_torusAct_simple_neg_single (τ : Tag) {p : ℕ} [NeZero p] (i j : Fin τ.rank) :
     TableBExc.torusAct τ p (simple τ i) (- Pi.single j 1 : Fin τ.rank → ZMod p) =
       - Pi.single j 1 + ((τ.cartan i j : ℤ) : ZMod p) • Pi.single i 1 := by
-  rw [ggExcPlus_torusAct_simple_eq]
+  rw [ExcFrames.torusAct_simple]
   have hsum : (∑ j', ((τ.cartan i j' : ℤ) : ZMod p) *
       (- Pi.single j 1 : Fin τ.rank → ZMod p) j') = - ((τ.cartan i j : ℤ) : ZMod p) := by
     rw [Finset.sum_eq_single j]

@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Stroth80.Sec119Lift
 import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoCenter
 import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoTauSetup
 import CFSG.ClassicalGroups.Unitary.ThreeEven
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,26 +19,14 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 variable [(Q.subgroupOf M).Normal]
 
-omit [Finite G] in
-private theorem commutatorElement_mul_left_eq (k₁ k₂ x : G) :
-    ⁅k₁ * k₂, x⁆ = k₁ * ⁅k₂, x⁆ * k₁⁻¹ * ⁅k₁, x⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-omit [Finite G] in
-private theorem commutatorElement_inv_left_eq (k x : G) :
-    ⁅k⁻¹, x⁆ = k⁻¹ * ⁅k, x⁆⁻¹ * k := by
-  simp only [commutatorElement_def]
-  group
-
 def Ctx.a2PlaneKernel (hc : Ctx M Q Z B) (a : G) : Subgroup ↥(Xbar M Q Z B) where
   carrier := {c | (c : Mbar M Q) ∈ fixA2Plane M Q Z a}
   mul_mem' := by
     rintro c d ⟨k₁, hk₁, hk₁a, hk₁x⟩ ⟨k₂, hk₂, hk₂a, hk₂x⟩
     refine ⟨k₁ * k₂, by rw [map_mul, hk₁, hk₂]; rfl, ?_, fun x hx => ?_⟩
-    · rw [Subgroup.coe_mul, commutatorElement_mul_left_eq]
+    · rw [Subgroup.coe_mul, commutatorElement_mul_left']
       exact Q.mul_mem ((hc.conj_mem_Q_of_mem_M (H0_le_M k₁.2)).1 _ hk₂a) hk₁a
-    · rw [Subgroup.coe_mul, commutatorElement_mul_left_eq]
+    · rw [Subgroup.coe_mul, commutatorElement_mul_left']
       have hz := hk₂x x hx
       have h1 : (k₁ : G) * ⁅(k₂ : G), x⁆ * (k₁ : G)⁻¹ = ⁅(k₂ : G), x⁆ := by
         rw [← Subgroup.mem_centralizer_iff.mp k₁.2.2 _ hz, mul_inv_cancel_right]
@@ -47,9 +36,9 @@ def Ctx.a2PlaneKernel (hc : Ctx M Q Z B) (a : G) : Subgroup ↥(Xbar M Q Z B) wh
   inv_mem' := by
     rintro c ⟨k, hk, hka, hkx⟩
     refine ⟨k⁻¹, by rw [map_inv, hk]; rfl, ?_, fun x hx => ?_⟩
-    · rw [Subgroup.coe_inv, commutatorElement_inv_left_eq]
+    · rw [Subgroup.coe_inv, comm_inv_left_eq]
       exact (hc.conj_mem_Q_of_mem_M (H0_le_M k.2)).2 _ (Q.inv_mem hka)
-    · rw [Subgroup.coe_inv, commutatorElement_inv_left_eq]
+    · rw [Subgroup.coe_inv, comm_inv_left_eq]
       have hz := hkx x hx
       have hcomm : Commute ⁅(k : G), x⁆ (k : G) := Subgroup.mem_centralizer_iff.mp k.2.2 _ hz
       rw [mul_assoc, hcomm.inv_left.eq, inv_mul_cancel_left]
@@ -65,7 +54,7 @@ theorem Ctx.commute_of_mem_a2PlaneKernel (hc : Ctx M Q Z B) {a : G} (haM : a ∈
     {t : ↥(Xbar M Q Z B)} (ht : (t : Mbar M Q) = QuotientGroup.mk (⟨a, haM⟩ : ↥M))
     {c : ↥(Xbar M Q Z B)} (hcK : c ∈ hc.a2PlaneKernel a) : t * c = c * t := by
   obtain ⟨k, hk, hka, -⟩ := hcK
-  have h1 := (mk_commute_iff ⟨(k : G), H0_le_M k.2⟩ ⟨a, haM⟩).mpr hka
+  have h1 := (caseA2_commute_iff ⟨(k : G), H0_le_M k.2⟩ ⟨a, haM⟩).mpr hka
   refine Subtype.ext ?_
   rw [Subgroup.coe_mul, Subgroup.coe_mul, ht, ← hk]
   exact h1.eq.symm
@@ -198,13 +187,6 @@ private theorem card_dvd_of_forall_mem_ker_eq_one {A B C : Type*} [Group A] [Gro
   obtain ⟨x, rfl⟩ := hπ l
   exact ⟨⟨x, hl⟩, rfl⟩
 
-private theorem card_generalLinearGroup_eq_card_GL_finrank (K W : Type) [Field K]
-    [AddCommGroup W] [Module K W] [Module.Finite K W] :
-    Nat.card (LinearMap.GeneralLinearGroup K W) =
-      Nat.card (GL (Fin (Module.finrank K W)) K) :=
-  Nat.card_congr (Units.mapEquiv
-    (LinearMap.toMatrixAlgEquiv (Module.finBasis K W)).toRingEquiv.toMulEquiv).toEquiv
-
 private theorem card_GL_fin_two_eq {K : Type} [Field K] [Finite K] {a : ℕ}
     (hK : Nat.card K = 2 ^ a) :
     Nat.card (GL (Fin 2) K) = 2 ^ a * (2 ^ a - 1) * (2 ^ (2 * a) - 1) := by
@@ -266,7 +248,7 @@ private theorem Ctx.card_dvd_of_inf_map_a2PlaneKernel_eq_bot (hc : Ctx M Q Z B) 
     have hmem : pr (g : ↥(Xbar M Q Z B)) ∈ L ⊓ (hc.a2PlaneKernel a).map pr :=
       Subgroup.mem_inf.mpr ⟨Subgroup.mem_comap.mp g.2, Subgroup.mem_map_of_mem pr hgK⟩
     rwa [hLN, Subgroup.mem_bot] at hmem
-  rwa [card_generalLinearGroup_eq_card_GL_finrank, hdim,
+  rwa [card_generalLinearGroup_eq_card_GL, hdim,
     card_GL_fin_two_eq (hD.card.trans ha')] at h1
 
 theorem Ctx.isA2PlaneKernel_mk (hc : Ctx M Q Z B) {a' : ℕ} (ha' : Nat.card Z = 2 ^ a') {a : G}

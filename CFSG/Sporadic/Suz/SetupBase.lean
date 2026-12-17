@@ -5,6 +5,7 @@ public import CFSG.Sporadic.McL.VecSpec
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
 public import Certificates.Data.CFSGNative.Suz.Certificate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ theorem matrixFacts_of (h : matrixChecks = true) : MatrixFacts := by
   unfold matrixChecks at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hAc, hBc⟩, hIc⟩, hABc⟩, hA2⟩, hB3⟩, hAB13⟩, hA1⟩, hB1⟩, hAB1⟩ := h
-  have hAB_size : (mul 64 matA matB).size = 64 := by rw [mul_size, matA_size]
+  have hAB_size : (mul 64 matA matB).size = 64 := by rw [KS.ONOut.mul_size', matA_size]
   have hABwf : RowsWF (mul 64 matA matB) := RowsWF.mul _ 64 rowsWF_matA rowsWF_matB
   have htAB : toMat 64 (mul 64 matA matB) = mA * mB := by
     rw [toMat_mul matA_size rowsWF_matA rowsWF_matB, toMat_matA, toMat_matB]
@@ -72,22 +73,18 @@ theorem matrixFacts_of (h : matrixChecks = true) : MatrixFacts := by
   · have := not_eqM_of_ne hAB_size hAB1 hABc hIc
     rwa [toMat_idM, htAB] at this
 
-private theorem zmod3_pow3_eq_one : ∀ x : ZMod 3, x ^ 3 = 1 → x = 1 := by decide
-
-private theorem zmod3_pow13_eq_one : ∀ x : ZMod 3, x ^ 13 = 1 → x = 1 := by decide
-
 section Facts
 
 variable (hM : MatrixFacts)
 include hM
 
 theorem det_mB : mB.det = 1 := by
-  apply zmod3_pow3_eq_one
+  apply cube_one
   rw [← Matrix.det_pow, hM.B_cube, Matrix.det_one]
 
 theorem det_mA : mA.det = 1 := by
   have h : (mA * mB).det = 1 := by
-    apply zmod3_pow13_eq_one
+    apply zmod3_pow_eq_one
     rw [← Matrix.det_pow, hM.AB_pow, Matrix.det_one]
   rwa [Matrix.det_mul, det_mB hM, mul_one] at h
 

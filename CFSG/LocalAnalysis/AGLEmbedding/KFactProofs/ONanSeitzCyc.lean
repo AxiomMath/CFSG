@@ -8,6 +8,8 @@ public import CFSG.LieType.SeitzGeneration.Defs
 public import CFSG.Sporadic.Bridge.Catalogue
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCycVacuous
 import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinThreeOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -34,7 +36,7 @@ theorem kFactSeitzCyc_of_inputsLow (hRank : KFactLieCharRank) (hOut : KFactLieCh
     · exfalso
       refine hfix (closure_fixed_eq_top_of_map_congr e E ?_)
       exact hS ⟨d, hv⟩ p hp hp2 hpc hex _ (isElemAbelian_map_congr e hE)
-        (by rw [card_map_congr, hEcard])
+        (by rw [LieType.SeitzGeneration.card_map_congr, hEcard])
         (CFSG.LieType.SeitzGeneration.RankLE2.of_mulEquiv e
           (CFSG.LieType.SeitzGeneration.RankLE2.of_pRank hp (hone.trans (by norm_num))))
     rcases hex with ⟨rfl, hcase⟩ | ⟨rfl, hcase⟩
@@ -64,7 +66,7 @@ section Main
 theorem kFactSeitzCyc_of_seitzLow (hS : CFSG.LieType.SeitzGeneration.KFactSeitzRankTwoLow) :
     KFactSeitzCyc :=
   kFactSeitzCyc_of_inputsLow kFactLieCharRank kFactLieCharOut
-    (not_dvd_card_outer_sporadic CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group) hS
+    (not_dvd_card_outer_sporadic RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group) hS
 
 theorem kFactSeitzCyc_of_seitz (hS : KFactSeitzRankTwo) : KFactSeitzCyc :=
   kFactSeitzCyc_of_seitzLow hS.low

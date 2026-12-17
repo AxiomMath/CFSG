@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoRuPGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -127,7 +128,7 @@ theorem noBig_of_good_two {VA VB : Subgroup Γ} {τ : Γ} {P : Γ → Prop} (hRT
     · exact Or.inl h
     · exact Or.inr h
     · exact (false_of_dc hRT hcard hτT hτR hRY hodd hs ht hg (hgood x hx).1 (hgood x hx).2).elim
-  rcases le_or_le_of_cover_two hc with h | h
+  rcases le_or_le_of_forall hc with h | h
   · exact absurd (h9.trans ((Subgroup.card_dvd_of_le h).trans hA)) (by decide)
   · exact absurd (h9.trans ((Subgroup.card_dvd_of_le h).trans hB)) (by decide)
 

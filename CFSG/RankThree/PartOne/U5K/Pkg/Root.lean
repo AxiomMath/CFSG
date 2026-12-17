@@ -101,8 +101,8 @@ theorem rootLattice_irreducible : ∀ B' : Subgroup G, B' ≤ rootLattice p E �
   have hbE : b ∈ E := rootLattice_le E (hle hbB)
   have hX : ∀ x ∈ reflectionGroup p E, ∀ m : E, (m : G) ∈ B' → ((x m : E) : G) ∈ B' := by
     intro x hx m hm
-    obtain ⟨w, hw, hwx⟩ := WeylIso.exists_lift (WeylIso.closure_le_weyl (E := E) hx)
-    rw [← hwx, coe_conjAut_apply hw]
+    obtain ⟨w, hw, hwx⟩ := Sec1322.exists_lift (WeylIso.closure_le_weyl (E := E) hx)
+    rw [← hwx, Equivariance.coe_conjAut hw]
     exact hinv w ⟨Subgroup.mem_top w, hw⟩ m hm
   obtain ⟨t, ht, htb⟩ : ∃ t ∈ reflectionSet p E, t ⟨b, hbE⟩ ≠ ⟨b, hbE⟩ := by
     by_contra hcon
@@ -118,7 +118,7 @@ theorem rootLattice_irreducible : ∀ B' : Subgroup G, B' ≤ rootLattice p E �
   refine le_antisymm hle (iSup₂_le fun s hs => ?_)
   obtain ⟨g, hg, hgts⟩ := WeylIso.exists_conj_eq_of_swaps (n := 4) M.ψ
     (fun t ht => M.swap_of_mem ht) ht hs
-  obtain ⟨w, hw, hwg⟩ := WeylIso.exists_lift (WeylIso.closure_le_weyl (E := E) hg)
+  obtain ⟨w, hw, hwg⟩ := Sec1322.exists_lift (WeylIso.closure_le_weyl (E := E) hg)
   rw [← hgts, ← hwg, Equivariance.autMovedInG_conj t hw]
   rintro _ ⟨y, hy, rfl⟩
   exact hinv w ⟨Subgroup.mem_top w, hw⟩ y (hmoved hy)

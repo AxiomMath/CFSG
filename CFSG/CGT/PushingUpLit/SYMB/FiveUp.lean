@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SYMB.FiveMem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -78,8 +80,8 @@ omit [Finite Γ] in
 theorem Up_elemAbelian (hV : V1Iso S V₁) {A : Subgroup Γ} (hA : IsElemAbelian 2 A)
     (P : Subgroup (Equiv.Perm (Fin 5))) : IsElemAbelian 2 (Up φ ψ V₁ A P) :=
   isElemAbelian_sup_of_commute
-    (isElemAbelian_of_le' (V₁_elemAbelian S hV) (Cfix_le P))
-    (isElemAbelian_of_le' hA inf_le_left)
+    (LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le (V₁_elemAbelian S hV) (Cfix_le P))
+    (LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le hA inf_le_left)
     fun _ hc _ hw => hV.comm_Cfix_preimG hc (Subgroup.mem_inf.1 hw).2
 
 omit [Finite Γ] in
@@ -87,7 +89,7 @@ theorem exists_mem_Up (hV : V1Iso S V₁) {A : Subgroup Γ} {P : Subgroup (Equiv
     {u : Γ} (hu : u ∈ Up φ ψ V₁ A P) :
     ∃ c ∈ Cfix ψ V₁ P, ∃ w ∈ A ⊓ preimG G φ P, u = c * w := by
   have hn : Cfix ψ V₁ P ≤ Subgroup.normalizer ((A ⊓ preimG G φ P : Subgroup Γ) : Set Γ) :=
-    le_normalizer_of_commute fun c hc d hd => hV.comm_Cfix_preimG hc (Subgroup.mem_inf.1 hd).2
+    shift_le_normalizer_of_comm fun c hc d hd => hV.comm_Cfix_preimG hc (Subgroup.mem_inf.1 hd).2
   have hu' : u ∈ ((Cfix ψ V₁ P ⊔ (A ⊓ preimG G φ P) : Subgroup Γ) : Set Γ) := hu
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hu'
   obtain ⟨c, hc, w, hw, rfl⟩ := hu'

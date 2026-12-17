@@ -74,7 +74,7 @@ theorem sz32_case2_G (hS : Setting G) (_hD1 : TheoremD1 G) (hU0 : FullCoreLocal 
   refine
     { core := primeComplementCore_quotient_eq_bot 5
       catalog := (CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper M hMtop).quotient _
-      rank := szh2_rank_quot (by norm_num) M hrank
+      rank := GL83P3U3RemarkAux.rank_quot (by norm_num) M hrank
       sylow := ?_
       pres := hpres
       facts := sz32_pgroup_struct hpres hgN hgswap

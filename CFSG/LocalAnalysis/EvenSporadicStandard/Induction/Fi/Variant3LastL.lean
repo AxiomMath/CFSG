@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.LastProof
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem noFiveAAboveL_of_diag (IsK IsL : GroupClass) (CL : Subgroup H → Subgro
     Subgroup.equivMapOfInjective K (MulAut.conj s₀).toMonoidHom (MulAut.conj s₀).injective
   have hIsK' : IsK (↥K' ⧸ CFSG.oddCore ↥K') := isK_quot_of_equiv hyp.isK_inv eK hIsK
   have hK'inL : InL K' := ⟨T₀, hT₀, hT₀2, hK'c⟩
-  have hK'like : KLike IsK K' := klike_of_isK_quot hK'q hIsK'
+  have hK'like : KLike IsK K' := Hyp.klike_of_quot hK'q hIsK'
   obtain ⟨t, ht2, htL⟩ := exists_involution_of_inL hmax.1
   have htt : t * t = 1 := by
     rw [← pow_two]

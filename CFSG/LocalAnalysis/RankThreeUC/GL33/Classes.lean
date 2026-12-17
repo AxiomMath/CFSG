@@ -1,9 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.RankThreeUC.GL33.Closure
 import Mathlib.Algebra.Field.ZMod
 public import CFSG.LocalAnalysis.RankThreeUC.GL33.Group
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -191,25 +191,20 @@ theorem toV_ne_zero {v : ℕ} (h0 : v ≠ 0) (h : v < 27) : toV v ≠ 0 := by
   intro e
   exact h0 (eq_of_toV_eq h (by norm_num) (by rw [e, toV_zero]))
 
-private theorem conj_mem_map {M : Subgroup G} {g x : G} (hx : x ∈ M) :
+public theorem conj_mem_map {M : Subgroup G} {g x : G} (hx : x ∈ M) :
     g * x * g⁻¹ ∈ M.map (MulAut.conj g).toMonoidHom :=
   ⟨x, hx, by simp⟩
 
-private theorem mem_map_conj {M : Subgroup G} {g y : G}
+public theorem mem_map_conj {M : Subgroup G} {g y : G}
     (hy : y ∈ M.map (MulAut.conj g).toMonoidHom) : g⁻¹ * y * g ∈ M := by
   obtain ⟨x, hx, rfl⟩ := hy
   simpa [mul_assoc] using hx
-
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] {H : Subgroup X} {n : X}
-    (h : ∀ k ∈ H, n * k * n⁻¹ ∈ H) : n ∈ normalizer (H : Set X) := by
-  have := mem_normalizer_of_conj (s := (H : Set X)) (n := n) (by rw [Subgroup.closure_eq]; exact h)
-  rwa [Subgroup.closure_eq] at this
 
 theorem conj_mem_normalizer {W M : Subgroup G} {g : G}
     (hN : Normalizes W (M.map (MulAut.conj g).toMonoidHom)) {w : G} (hw : w ∈ W) :
     g⁻¹ * w * g ∈ normalizer (M : Set G) := by
   have h1 : g⁻¹ * w⁻¹ * g ∈ normalizer (M : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro k hk
     have := mem_map_conj (hN w hw _ (conj_mem_map (g := g) hk))
     have e : g⁻¹ * w⁻¹ * g * k * (g⁻¹ * w⁻¹ * g)⁻¹ = g⁻¹ * (w⁻¹ * (g * k * g⁻¹) * w) * g := by

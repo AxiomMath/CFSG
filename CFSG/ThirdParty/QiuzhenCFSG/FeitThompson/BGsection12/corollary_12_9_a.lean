@@ -43,7 +43,7 @@ public theorem CFSG.section12_commutator_normal_of_normal_and_derived_le_central
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKN.1).1 hKN.2
   have hX_norm_K : X ≤ Subgroup.normalizer (K : Set G) := hXN.trans hN_norm_K
   have hKX_le_K : ⁅K, X⁆ ≤ K :=
-    section12_commutator_le_left_of_le_normalizer_pre (G := G) (K := K) (A := X) hX_norm_K
+    Quasithin.F112W.commutator_le_self_of_le_normalizer (Y := G) (V := K) (A := X) hX_norm_K
   have hKX_le_N : ⁅K, X⁆ ≤ N := hKX_le_K.trans hKN.1
   have hconj {n y : G} (hn : n ∈ N) (hy : y ∈ ⁅K, X⁆) :
       n * y * n⁻¹ ∈ ⁅K, X⁆ := by
@@ -183,7 +183,7 @@ public theorem CFSG.corollary_12_9_a
     exact hQE.trans hE_norm_A
   -- [A,Q] ≤ A (commutator of a subgroup with a normalizer lies in the subgroup)
   have hAQ_le_A : ⁅A, Q⁆ ≤ A :=
-    section12_commutator_le_left_of_le_normalizer_pre hQnormA
+    Quasithin.F112W.commutator_le_self_of_le_normalizer hQnormA
   -- Q is in the subgroup normalizer of A within M
   have hQsubnorm : Q ≤ subgroupNormalizerIn M (A : Set G) := by
     rw [subgroupNormalizerIn]
@@ -206,11 +206,11 @@ public theorem CFSG.corollary_12_9_a
   -- Hence primeRank p.val C ≤ 1
   have hpC_rank : primeRank p.val C ≤ 1 := by
     calc
-      primeRank p.val C ≤ groupRank C := section12_primeRank_le_groupRank (R := C) p.2
+      primeRank p.val C ≤ groupRank C := CFSG.primeRank_le_groupRank (R := C) p.2
       _ ≤ 1 := hC_groupRank
   -- A has generator rank ≥ 2 (since |A| = p² and A is elementary abelian)
   have hA_genRank : 2 ≤ generatorRank A :=
-    section12_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
+    CFSG.section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
       (p := p.val) hAcard
   -- generatorRank A ≤ primeRank p.val A
   -- Use the lemma with R := ↥A (the group A) and the subgroup ⊤

@@ -11,20 +11,6 @@ open CFSG Subgroup Equiv
 
 namespace KD7
 
-theorem aff8_sq_ne_one : ∀ c : ZMod 8, aff8 1 (2 * c) ^ 2 ≠ 1 → 2 * c = 2 ∨ 2 * c = 6 := by
-  decide
-
-theorem aff8_neg_sq : ∀ c : ZMod 8, aff8 (-1) (2 * c) ^ 2 = 1 := by decide
-
-theorem aff8_sq_z8 : ∀ b : ZMod 8, (b = 2 ∨ b = 6) → aff8 1 b ^ 2 = z8 := by decide
-
-theorem d8_refl : ∀ b e : ZMod 8, (b = 2 ∨ b = 6) → dbit8 e = 0 →
-    d8 * aff8 (-1) e * d8⁻¹ = aff8 1 b * aff8 (-1) e ∨
-      d8 * aff8 (-1) e * d8⁻¹ = (aff8 1 b)⁻¹ * aff8 (-1) e := by
-  decide
-
-theorem d8_inv : d8⁻¹ = d8 := by decide
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD}
 
@@ -52,32 +38,15 @@ theorem ψX_d_inv : L2K.ψX A C.d⁻¹ = d8 := by
 
 variable (S : KDBase A C)
 
-theorem x_mem_T : S.x ∈ A.T := S.x_mem.1
-
-theorem y_mem_T : S.y ∈ A.T := S.y_mem.1
-
 theorem z_mem_R : S.z ∈ A.R := pow_mem S.x_mem 2
 
 theorem z_mem_L : S.z ∈ L := (z_mem_R S).2
 
 theorem z_mem_T : S.z ∈ A.T := (z_mem_R S).1
 
-theorem x_pow_four : S.x ^ 4 = 1 := by rw [← S.orderOf_x]; exact pow_orderOf_eq_one _
-
-theorem z_sq : S.z ^ 2 = 1 := by
-  show (S.x ^ 2) ^ 2 = 1
-  rw [← pow_mul]
-  exact (x_pow_four S)
-
 theorem zz : S.z * S.z = 1 := by rw [← pow_two, z_sq]
 
 theorem z_inv : S.z⁻¹ = S.z := inv_eq_of_mul_eq_one_right (zz S)
-
-theorem z_ne_one : S.z ≠ 1 := by
-  intro h
-  have : orderOf S.x ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  rw [S.orderOf_x] at this
-  norm_num at this
 
 theorem x_ne_inv : S.x ≠ S.x⁻¹ := by
   intro h
@@ -109,7 +78,7 @@ theorem z_comm_T {g : X} (hg : g ∈ A.T) : g * S.z = S.z * g := by
   have hψ : L2K.ψX A (g * S.z * g⁻¹) = L2K.ψX A S.z := by
     rw [L2K.ψX_conj hg (z_mem_T S), (ψX_z S)]
     obtain ⟨u, b, hub⟩ := L2KD.ψX_mem_H8 (A := A) hg
-    rw [← hub, L2K.z8_comm_aff8', mul_inv_cancel_right]
+    rw [← hub, z8_comm_aff8, mul_inv_cancel_right]
   have := L2K.eq_of_ψX_eq hgz (z_mem_R S) hψ
   calc g * S.z = g * S.z * g⁻¹ * g := by group
     _ = S.z * g := by rw [this]
@@ -142,7 +111,7 @@ theorem IsRefl.ne_one {r : X} (h : IsRefl S r) : r ≠ 1 := by
 theorem IsRefl.ne_z {r : X} (h : IsRefl S r) : r ≠ S.z := by
   rintro rfl
   apply (x_ne_inv S)
-  rw [← h.inv, ← z_comm_T S (x_mem_T S), mul_inv_cancel_right]
+  rw [← h.inv, ← z_comm_T S (KD46.x_mem_T S), mul_inv_cancel_right]
 
 theorem IsRefl.ψX {r : X} (h : IsRefl S r) :
     ∃ e : ZMod 8, dbit8 e = 0 ∧ L2K.ψX A r = aff8 (-1) e := by
@@ -163,9 +132,9 @@ theorem conj_refl_of_ψ {g : X} (hg : g ∈ A.T) (hψ : L2K.ψX A g = d8) {r : X
   have h1 : L2K.ψX A (g * r * g⁻¹) = d8 * aff8 (-1) e * d8⁻¹ := by
     rw [L2K.ψX_conj hg h.mem.1, hψ, hr]
   have h2 : L2K.ψX A (S.x * r) = aff8 1 b * aff8 (-1) e := by
-    rw [L2K.ψX_mul (x_mem_T S) h.mem.1, hx, hr]
+    rw [L2K.ψX_mul (KD46.x_mem_T S) h.mem.1, hx, hr]
   have h3 : L2K.ψX A (S.x⁻¹ * r) = (aff8 1 b)⁻¹ * aff8 (-1) e := by
-    rw [L2K.ψX_mul (inv_mem (x_mem_T S)) h.mem.1, L2K.ψX_inv (x_mem_T S), hx, hr]
+    rw [L2K.ψX_mul (inv_mem (KD46.x_mem_T S)) h.mem.1, L2K.ψX_inv (KD46.x_mem_T S), hx, hr]
   rcases d8_refl b e hb he with h4 | h4
   · left
     exact L2K.eq_of_ψX_eq hgr (mul_mem S.x_mem h.mem) (by rw [h1, h2, h4])

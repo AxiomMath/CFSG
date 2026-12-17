@@ -17,13 +17,13 @@ variable {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
 private theorem s16t_l4_card_barSub_dvd {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     (hM : D.M ≤ stabTil V₀ V) {B : Subgroup G} (hB : B ≤ D.M) :
     Nat.card ↥(barSub V₀ V hV B) ∣ Nat.card ↥B := by
-  obtain ⟨φ, hφs, -⟩ := s16t_l4_exists_hom_barSub (hV := hV) hM hB
+  obtain ⟨φ, hφs, -⟩ := c8_exists_hom_barSub (hV := hV) hM hB
   exact Subgroup.card_dvd_of_surjective hφs
 
 theorem s16t_l4_isPGroup_of_barSub (hM : D.M ≤ stabTil V₀ V) {Y : Subgroup G}
     (hY : S16tL4Pack D V₀ V L hV Y) {B : Subgroup G} (hBY : B ≤ Y)
     (hB : IsPGroup 2 ↥(barSub V₀ V hV B)) : IsPGroup 2 ↥B := by
-  obtain ⟨φ, -, hφk⟩ := s16t_l4_exists_hom_barSub (hV := hV) hM (hBY.trans hY.le)
+  obtain ⟨φ, -, hφk⟩ := c8_exists_hom_barSub (hV := hV) hM (hBY.trans hY.le)
   have hk2 : IsPGroup 2 ↥φ.ker := by
     rw [hφk]
     refine IsPGroup.of_equiv (G := ↥(B ⊓ F11.CTilde D.M V₀ V)) ?_
@@ -68,7 +68,7 @@ theorem s16t_l4_alpha (hS : S16tL4Setting D V₀ V L hV) {Y : Subgroup G}
   intro A hA
   obtain ⟨hAM, h3, hXA⟩ := hA
   have hXY : Opp 3 (Y ⊓ centralizer ({w} : Set G)) ≤ Y :=
-    (close16_opp_le 3 _).trans inf_le_left
+    (F09.opp_le_self 3 _).trans inf_le_left
   have hcomm : ⁅A, Opp 3 (Y ⊓ centralizer ({w} : Set G))⁆ ≤ A ⊓ Y := by
     rw [Subgroup.commutator_le]
     intro a ha x hx

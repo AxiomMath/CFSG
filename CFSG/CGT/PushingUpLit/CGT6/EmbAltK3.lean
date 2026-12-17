@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
 public import CFSG.RankThree.PartOne.S8.Statements
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltPos
 import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,19 +21,6 @@ open scoped commutatorElement
 section Module
 
 variable {V : Type} [CommGroup V] {k : ℕ}
-
-private theorem commV_invariant_norm {K : Subgroup (MulAut V)} {c : MulAut V}
-    (hnorm : ∀ y ∈ K, c * y * c⁻¹ ∈ K) {w : V} (hw : w ∈ commV K) : c w ∈ commV K := by
-  induction hw using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨y, hy, v, rfl⟩ := hw
-    have h1 : c (y v * v⁻¹) = (c * y * c⁻¹) (c v) * (c v)⁻¹ := by
-      simp [MulAut.mul_apply]
-    rw [h1]
-    exact Subgroup.subset_closure ⟨c * y * c⁻¹, hnorm y hy, c v, rfl⟩
-  | one => simp
-  | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
-  | inv a _ ha => rw [map_inv]; exact inv_mem ha
 
 theorem fix_commV_of_commute_any (hk : Odd k) (hk5 : 5 ≤ k) {K : Subgroup (MulAut V)}
     (θ : K ≃* alternatingGroup (Fin k)) (h : IsNatSectionWith (altAct k) θ (commV K) ⊥)
@@ -47,7 +37,7 @@ theorem fix_commV_of_commute_any (hk : Odd k) (hk5 : 5 ≤ k) {K : Subgroup (Mul
       Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
     rw [h1, Subgroup.map_comap_eq_self_of_surjective θ.surjective]
   obtain ⟨w, hw1, hwN, hwfix, hw⟩ := exists_fixed_pair_of_natural hk hk5 θ h hNK p hN
-  have hwE : w ∈ commV K := commV_mono hNK hwN
+  have hwE : w ∈ commV K := GroupTheory.commV_mono_g7m hNK hwN
   have hznorm : ∀ y ∈ K, z * y * z⁻¹ ∈ K := fun y hy => by
     have : z * y * z⁻¹ = y := by rw [hc y hy]; group
     rw [this]
@@ -204,7 +194,7 @@ theorem EndCfg4.cfg_of (h : EndCfg4 G T Y)
     (Subgroup.subgroupOfEquivOfLe (conjClosure_le hYG)).symm.trans
       (MulEquiv.subgroupCongr hΛ.symm)
   have hq : CFSG.IsQuasisimple ↥(conjClosure Y G) :=
-    (EndQuot.isQuasisimple_iff_open _).mpr h.quasi
+    (LocalAnalysis.GLTheoremA.S11.y10xA_fnd_iff_open _).mpr h.quasi
   refine
     { le := fun x hx => Subgroup.subset_normalClosure hx
       qs := LocalCores.isQuasisimple_of_mulEquiv eΛ hq
@@ -219,7 +209,7 @@ theorem EndCfg4.cfg_of (h : EndCfg4 G T Y)
       T2 := h.adm.hT2.comap_subtype
       Tne := ?_
       Tmax := ?_ }
-  · rw [card_zc_eq, ← card_center_congr eΛ]
+  · rw [card_zc_eq, ← card_center_transfer eΛ]
     exact h.oddZ
   · apply Subgroup.map_injective G.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hYG]
@@ -256,32 +246,6 @@ theorem kProper_catalog_of_isKGroup (hB : TauCetiCatalogBridge) {Γ : Type} [Gro
     (hK : CFSG.IsKGroup Γ) : CFSG.Assembly.KProper CFSG.Blueprint.Catalog Γ :=
   CFSG.Assembly.kProper_of_kGroupAllSimple_of_catalogImp hB hK
 
-private theorem two_le_pRank_of_commuting {Γ : Type} [Group Γ] [Finite Γ] (H : Subgroup Γ)
-    {x y : Γ} (hx : x ∈ H) (hy : y ∈ H) (hx2 : orderOf x = 2) (hy2 : orderOf y = 2)
-    (hxy : x * y = y * x) (hne : x ≠ y) : 2 ≤ CFSG.Open.pRank 2 H := by
-  obtain ⟨E, hEle, hE, hEcard⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute
-      hx2 hy2 hxy hne
-  have hEH : E ≤ H := hEle.trans ((Subgroup.closure_le _).mpr (by
-    rintro _ (rfl | rfl)
-    · exact hx
-    · exact hy))
-  refine le_csSup ⟨Nat.card Γ, ?_⟩ ⟨E, hEH,
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 E).mp hE, ?_⟩
-  · rintro r ⟨B, -, -, hB⟩
-    calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num : 1 < 2)).le
-      _ = Nat.card B := hB.symm
-      _ ≤ Nat.card Γ := Subgroup.card_le_card_group B
-  · rw [hEcard]
-    norm_num
-
-private theorem center_eq_bot_of_equiv_alt {Γ : Type*} [Group Γ] {m : ℕ} (hm : 4 ≤ m)
-    (e : Γ ≃* alternatingGroup (Fin m)) : Subgroup.center Γ = ⊥ := by
-  have h1 : (Subgroup.center Γ).map e.toMonoidHom = Subgroup.center (alternatingGroup (Fin m)) :=
-    Subgroup.map_center_eq e
-  rw [alternatingGroup.center_eq_bot (by simpa using hm)] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
-
 private theorem even_card_equiv_alt {Γ : Type*} [Group Γ] {m : ℕ} (hm : 4 ≤ m)
     (e : Γ ≃* alternatingGroup (Fin m)) : Even (Nat.card Γ) := by
   have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr (by omega)
@@ -313,7 +277,7 @@ theorem alt2Rank1_of (hB : TauCetiCatalogBridge)
   have hstd := h.std_of_YAlt hm ⟨ε⟩
   have hYe : ↥(Y.subgroupOf G) ≃* alternatingGroup (Fin m) :=
     (Subgroup.subgroupOfEquivOfLe hYG).trans ε
-  have hcen := center_eq_bot_of_equiv_alt (by omega) hYe
+  have hcen := center_eq_bot_of_mulEquiv_alt (by omega) hYe
   have cfg := h.cfg_of hstd hcen (even_card_equiv_alt (by omega) hYe)
   have hnn : ¬ (Y.subgroupOf G).Normal := by
     intro hn
@@ -340,7 +304,7 @@ theorem alt2Rank1_of (hB : TauCetiCatalogBridge)
     exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hc) y.val hy)
   have hrank : 2 ≤ CFSG.Open.pRank 2
       (Subgroup.centralizer ((Y.subgroupOf G : Subgroup ↥G) : Set ↥G)) :=
-    two_le_pRank_of_commuting _ (hcentr a' haC) (hcentr b' hbC) ha'o hb'o hcomm' hab'
+    GH74.E2.Box.two_le_openPRank _ (hcentr a' haC) (hcentr b' hbC) ha'o hb'o hcomm' hab'
   have hhyp : RankTwoStandard.RankTwoHyp ↥G (Y.subgroupOf G) :=
     ⟨kProper_catalog_of_isKGroup hB h.kgroup, hstd, hnn, hrank⟩
   have hO : CFSG.Open.standardComponentOddCore ↥G = ⊥ := by

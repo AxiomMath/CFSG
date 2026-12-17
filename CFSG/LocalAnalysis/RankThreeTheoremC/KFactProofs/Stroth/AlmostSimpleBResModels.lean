@@ -10,6 +10,7 @@ public import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.TwistedA
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -88,25 +89,6 @@ section Models
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} [L.Normal]
 
 omit [Finite X] in
-theorem conjNormal_injective_of_centralizer_eq_bot'
-    (hC : Subgroup.centralizer (L : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal : X →* MulAut ↥L) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have : x ∈ Subgroup.centralizer (L : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have := congrArg Subtype.val (DFunLike.congr_fun hx ⟨l, hl⟩)
-    rw [MulAut.conjNormal_apply] at this
-    change x * l * x⁻¹ = l at this
-    calc l * x = x * l * x⁻¹ * x := by rw [this]
-      _ = x * l := by group
-  rw [hC] at this
-  exact this
-
-omit [Finite X] in
 theorem exists_mem_map_conj {P : Type} [Group P] (eL : ↥L ≃* P) (y : P) :
     ∃ l ∈ L, ((MulAut.congr eL).toMonoidHom.comp MulAut.conjNormal) l = MulAut.conj y := by
   refine ⟨((eL.symm y : ↥L) : X), (eL.symm y).2, ?_⟩
@@ -125,7 +107,7 @@ theorem eq_bot_of_linear_model {K : Type} [Field K] [Finite K] [CharP K 2] {ω :
   set ψ : X →* MulAut (projectiveSL 3 K) :=
     (MulAut.congr eL).toMonoidHom.comp MulAut.conjNormal with hψdef
   have hψ : Function.Injective ψ :=
-    (MulAut.congr eL).injective.comp (conjNormal_injective_of_centralizer_eq_bot' hC)
+    (MulAut.congr eL).injective.comp (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC)
   have hL : ∀ y : projectiveSL 3 K, ∃ l ∈ L, ψ l = MulAut.conj y := exists_mem_map_conj eL
   have hmem : ψ d ∈ linearAutGroup 3 K := linear_three_mem_linearAut hω hrk ψ hψ L hL hd3
   obtain ⟨A, hA⟩ := mem_linearAutGroup_iff.1 hmem
@@ -174,7 +156,7 @@ theorem eq_bot_of_unitary_model {f : ℕ} {K : Type} [Field K] (hU : UnitaryFiel
   set ψ : X →* MulAut (primeFormP hU (idC K)) :=
     (MulAut.congr eL).toMonoidHom.comp MulAut.conjNormal with hψdef
   have hψ : Function.Injective ψ :=
-    (MulAut.congr eL).injective.comp (conjNormal_injective_of_centralizer_eq_bot' hC)
+    (MulAut.congr eL).injective.comp (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC)
   have hL : ∀ y : primeFormP hU (idC K), ∃ l ∈ L, ψ l = MulAut.conj y := exists_mem_map_conj eL
   have hconj := conj_injective_of_centralizer_eq_bot' hC eL
   have hmem : ψ d ∈ primeFormD hU (idC K) :=
@@ -290,7 +272,7 @@ theorem exists_omega_of_pRank_unitary {X : Type} [Group X] [Finite X] {L : Subgr
     have hbot := statedScalars_subgroupOf_statedSU_eq_bot' hU (by omega)
     let e2 : StatedProj (StatedSU 3 (2 ^ f) K) ≃* StatedSU 3 (2 ^ f) K :=
       (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-    have hle := CFSG.RankThree.OddKernel.pRank_le_of_injective (p := 3) (by norm_num)
+    have hle := ComponentClassification.FooteLit.pRank_le_pRank_of_injective (p := 3) (by norm_num)
       (eS.trans e2).toMonoidHom (eS.trans e2).injective
     have h1 := CFSG.RankThree.PartTwo.Sec4.Res417Four.pRank_statedSU_three_le_one hU hq
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at hle

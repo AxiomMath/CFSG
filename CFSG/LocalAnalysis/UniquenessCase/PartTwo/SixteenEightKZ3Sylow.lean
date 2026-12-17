@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKZ3SylowCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKZ3SylowDiag
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -27,33 +28,11 @@ private theorem s16k_z3_le_cent {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   intro x hx
   exact s16k_z3_odd_cent (hH (hEH hx)) (s16k_z3_odd_orderOf hp hp2 hE1 hx)
 
-private theorem s16k_z3_prime_dvd_181440 {p : ℕ} (hp : p.Prime) (h : p ∣ 181440) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
-  have h237 : p ∣ 2 ^ 6 ∨ p ∣ 3 ^ 4 ∨ p ∣ 5 ∨ p ∣ 7 := by
-    have hf : 181440 = 2 ^ 6 * 3 ^ 4 * 5 * 7 := by norm_num
-    rw [hf] at h
-    rcases hp.dvd_mul.mp h with h | h
-    · rcases hp.dvd_mul.mp h with h | h
-      · rcases hp.dvd_mul.mp h with h | h
-        · exact Or.inl h
-        · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr (Or.inl h))
-    · exact Or.inr (Or.inr (Or.inr h))
-  have hpq {q : ℕ} (hq : q.Prime) (h : p ∣ q) : p = q := by
-    rcases (Nat.dvd_prime hq).mp h with h1 | h1
-    · exact absurd h1 hp.ne_one
-    · exact h1
-  rcases h237 with h | h | h | h
-  · exact Or.inl (hpq (by norm_num) (hp.dvd_of_dvd_pow h))
-  · exact Or.inr (Or.inl (hpq (by norm_num) (hp.dvd_of_dvd_pow h)))
-  · exact Or.inr (Or.inr (Or.inl (hpq (by norm_num) h)))
-  · exact Or.inr (Or.inr (Or.inr (hpq (by norm_num) h)))
-
 private theorem s16k_z3_sq_not_dvd_181440 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) : ¬ p ^ 2 ∣ 181440 := by
   intro h
   have hdvd : p ∣ 181440 := (dvd_pow_self p (by norm_num : (2 : ℕ) ≠ 0)).trans h
-  rcases s16k_z3_prime_dvd_181440 hp hdvd with rfl | rfl | rfl | rfl
+  rcases prime_dvd_alt_nine hp hdvd with rfl | rfl | rfl | rfl
   · exact hp2 rfl
   · exact hp3 rfl
   · norm_num at h

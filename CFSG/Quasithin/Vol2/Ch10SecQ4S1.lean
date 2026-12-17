@@ -59,11 +59,11 @@ theorem isA5Module_of_not_isSylowTwoOf {H : Subgroup G} {hel : IsElemAbelian 2 (
       obtain ⟨t, -, ht⟩ := hconj K hK K₀ hK₀
       rcases htype K₀ hK₀ with ⟨n, hn⟩ | h0
       · have h1 := SecA.card_of_isL2Natural hn
-        rw [← ht, SecA.card_conjAut, SecA.card_of_isA5Module h] at h1
+        rw [← ht, B1.card_conjAut, GE23.card_isA5Module h] at h1
         exact key n h1.symm
       · exact hK₀a h0
   obtain ⟨-, -, h3, -⟩ := h2 hL2
   apply hsyl
-  rwa [SecE.twoResidual_eq_oTwoUpper] at h3
+  rwa [H13.twoResidual_eq_oTwoUpper'] at h3
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10E4

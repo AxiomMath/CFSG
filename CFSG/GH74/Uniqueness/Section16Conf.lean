@@ -18,8 +18,8 @@ theorem conjugate_conj_eq_of_mem {t d : X} (hd : d ∈ M ⊓ conjugate M t) :
     Subgroup.le_normalizer (M.inv_mem (Subgroup.mem_inf.mp hd).1)
   have hdt : d ∈ normalizer (conjugate M t : Set X) :=
     Subgroup.le_normalizer (Subgroup.mem_inf.mp hd).2
-  rw [← conjugate_conjugate, ← conjugate_conjugate, conjugate_eq_iff_mem_normalizer.mpr hdM,
-    conjugate_eq_iff_mem_normalizer.mpr hdt]
+  rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hdM,
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hdt]
 
 theorem exists_conj_commute_of_odd {D : Subgroup X} {t u : X}
     (hodd : Odd (Nat.card {y : X // ∃ d ∈ D, y = d⁻¹ * t * d})) (hu : u ∈ D) (hu2 : u * u = 1) :
@@ -81,22 +81,14 @@ theorem ZDSetup.exists_sylow_central_ge (S : ZDSetup X Z M) {R : Subgroup X} (hR
     rwa [hh, map_subtype_sylow_subtype T hTM] at hmem
   have hz₁ : (h : X) * ((h : X)⁻¹ * z * h) * (h : X)⁻¹ = z := by group
   refine ⟨conjugate (T : Subgroup X) h, T.isPGroup.map _,
-    fun r hr => mem_conjugate_iff.mpr (hRT r hr), (h : X)⁻¹ * z * h, S.invariant.2 z hz h,
+    fun r hr => Bender.mem_conjugate_iff_mul_inv.mpr (hRT r hr), (h : X)⁻¹ * z * h, S.invariant.2 z hz h,
     M.mul_mem (M.mul_mem (M.inv_mem h.2) hzM) h.2, ?_, fun s hs => ?_⟩
-  · rw [mem_conjugate_iff, hz₁]
+  · rw [Bender.mem_conjugate_iff_mul_inv, hz₁]
     exact hzT
-  · have hs' := hcomm _ (mem_conjugate_iff.mp hs)
+  · have hs' := hcomm _ (Bender.mem_conjugate_iff_mul_inv.mp hs)
     calc s * ((h : X)⁻¹ * z * h) = (h : X)⁻¹ * (((h : X) * s * (h : X)⁻¹) * z) * h := by group
       _ = (h : X)⁻¹ * (z * ((h : X) * s * (h : X)⁻¹)) * h := by rw [hs']
       _ = ((h : X)⁻¹ * z * h) * s := by group
-
-omit [Finite X] in
-theorem exists_isSylowOf_ge_of_le {p : ℕ} [Fact p.Prime] {Q K : Subgroup X} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ P : Subgroup X, ABGLocalTools.IsSylowOf p P K ∧ Q ≤ P := by
-  have hQ' : IsPGroup p (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨T, hT⟩ := hQ'.exists_le_sylow
-  refine ⟨(T : Subgroup K).map K.subtype, ⟨T, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hQK hx⟩, hT (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
 theorem mem_of_isSylowOf_centralizer {u : X} (huM : u ∈ M) (hu2 : orderOf u = 2) {T : Subgroup X}
     (hT : ABGLocalTools.IsSylowOf 2 T (centralizer ({u} : Set X) ⊓ M)) : u ∈ T := by
@@ -136,7 +128,7 @@ theorem ZDSetup.exists_conf16 (S : ZDSetup X Z M) (c : Ctx16 Z M) : Nonempty (Co
   obtain ⟨P, hP⟩ := ABGLocalTools.exists_isSylowOf 2 (zHull Z (centralizer ({u} : Set X)) ⊓ M)
   have hPle : P ≤ centralizer ({u} : Set X) ⊓ M :=
     hP.le.trans (inf_le_inf_right M ((Subgroup.closure_le _).mpr Set.inter_subset_right))
-  obtain ⟨T₁, hT₁, hPT₁⟩ := exists_isSylowOf_ge_of_le hPle hP.isPGroup
+  obtain ⟨T₁, hT₁, hPT₁⟩ := stage2_exists_isSylowOf_ge hPle hP.isPGroup
   obtain ⟨V, hV, hT₁V, z₁, hz₁Z, hz₁M, hz₁V, hz₁c⟩ :=
     S.exists_sylow_central_ge (hT₁.le.trans inf_le_right) hT₁.isPGroup
   have huT₁ : u ∈ T₁ := mem_of_isSylowOf_centralizer huM hu2 hT₁

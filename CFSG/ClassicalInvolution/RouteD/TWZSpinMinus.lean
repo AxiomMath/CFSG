@@ -55,6 +55,7 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -199,13 +200,13 @@ theorem sqCount_minus4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       (minusCoeffs p e).2)) := isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr p e)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := 4) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := 4) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := 4) trivial
     hadm (by simp)
   have hcard : Nat.card (GaloisField p e) = p ^ e := GaloisField.card p e (by omega)
   have hq2 : 2 ≤ p ^ e := by omega
   show SqCountOn .POmegaMinus ⟨spinGroup (quadMinus 4 (GaloisField p e)
     (minusCoeffs p e).1 (minusCoeffs p e).2), Twisted.minusDatum 4 (minusCoeffs_irr p e)⟩ _
-  refine sqCountOn_of_spin hodd (five_le_card_galoisField hq)
+  refine sqCountOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadMinus_of_finite 4 _ (minusCoeffs_irr p e))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr p e))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr p e)) hdim

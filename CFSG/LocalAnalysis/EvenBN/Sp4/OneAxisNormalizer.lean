@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Sp4.OneAxisClassSlice
 public import CFSG.LocalAnalysis.EvenBN.Sp4.SliceSylowBootstrap
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisElementaryOvergroupBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -80,8 +82,8 @@ theorem exists_mul_inv_mem_centralizer [Finite G] [Finite K]
 theorem centralizer_inf_normalizer_le [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M) :
     𝐂 ⊓ normalizer (h.T₁ : Set G) ≤ normalizer (𝐐 : Set G) := by
   rintro c ⟨hcC, hcN⟩
-  refine mem_normalizer_of_conj_le fun q hq => ?_
-  have hcq : c * q * c⁻¹ ∈ h.T₁ := (mem_normalizer_iff.mp hcN q).mp (mem_sup_left hq)
+  refine mem_normalizer_of_forall fun q hq => ?_
+  have hcq : c * q * c⁻¹ ∈ h.T₁ := (mem_normalizer_iff.mp hcN q).mp (Subgroup.mem_sup_left hq)
   have hc : Commute c t := mem_centralizer_singleton_iff.mp hcC
   have hq' : Commute q t := mem_centralizer_singleton_iff.mp (h.heis.hyp.setup.Q_le_C hq)
   exact mem_Q_of_comm h.heis hcq ((hc.mul_left hq').mul_left hc.inv_left).eq
@@ -98,7 +100,7 @@ theorem sup_zpowers_eq [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M) :
   have hmM : m ∈ M := by
     rw [← h.M₁_inf_D₂]
     exact mem_inf.mpr ⟨hm, by simpa using mul_mem hx₂ (inv_mem hcD)⟩
-  exact mul_mem (mem_sup_left hmM) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hmM) (Subgroup.mem_sup_right hc)
 
 theorem inf_zpowers_sup_ZP (h : OneAxisData L K n φ TG t M) : M ⊓ (zpowers t ⊔ 𝐙) = 𝐙 := by
   refine le_antisymm (fun x hx => ?_) (le_inf h.ZP_le le_sup_right)
@@ -147,13 +149,13 @@ theorem mem_Q_of_inner [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M)
   have h0 : l⁻¹ * x ∈ centralizer (L : Set G) :=
     inv_mul_mem_centralizer φ _ (φ.symm a) (by rw [MulEquiv.apply_symm_apply]; exact ha.symm)
   have hc : l⁻¹ * x ∈ TG := hS.mem_T h0 (mul_mem (inv_mem (hS.L_le hlL)) hxC)
-  have hcW : l⁻¹ * x ∈ W := hTW (mem_sup_left (mem_sup_right hc))
+  have hcW : l⁻¹ * x ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_right hc))
   have hlW : l ∈ W := by simpa using mul_mem hxW (inv_mem hcW)
   obtain ⟨R, hR⟩ := exists_sylow_pull (G := G) φ
   have hWL : W ⊓ L = 𝐏 := eq_of_le_of_sylow_map ⟨R, hR⟩ hW.to_inf_left
     (le_inf (le_sup_left.trans (le_sup_left.trans hTW)) (pull_le φ _)) inf_le_right
   have hlP : l ∈ 𝐏 := hWL ▸ mem_inf.mpr ⟨hlW, hlL⟩
-  simpa using mul_mem (mem_sup_left hlP : l ∈ 𝐐) (mem_sup_right hc)
+  simpa using mul_mem (Subgroup.mem_sup_left hlP : l ∈ 𝐐) (Subgroup.mem_sup_right hc)
 
 theorem comm_mem_P [Finite G] [Finite K]
     (h : OneAxisData L K n φ TG t M) {W : Subgroup G} (hW : IsPGroup 2 W) (hTW : h.T₁ ≤ W)
@@ -189,7 +191,7 @@ theorem comm_mem_P [Finite G] [Finite K]
     obtain ⟨hzW, hzC⟩ := mem_inf.mp z.2
     have hzQ := h.mem_Q_of_inner hW hTW hzW hzC hq
     obtain ⟨p, hp, c, hc, hpc⟩ := hS.mem_Q.mp hzQ
-    have hcH : c ∈ W ⊓ 𝐂 := mem_inf.mpr ⟨hTW (mem_sup_left (mem_sup_right hc)), hS.T_le_C hc⟩
+    have hcH : c ∈ W ⊓ 𝐂 := mem_inf.mpr ⟨hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_right hc)), hS.T_le_C hc⟩
     have hzc : (QuotientGroup.mk z : (W ⊓ 𝐂 : Subgroup G) ⧸ (𝐏).subgroupOf (W ⊓ 𝐂)) =
         QuotientGroup.mk ⟨c, hcH⟩ := by
       rw [QuotientGroup.eq, mem_subgroupOf]

@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.Assembly.Defs
 public import CFSG.Walter.ReeOrder.JT.Section7A
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -78,13 +81,6 @@ theorem exists_orderOf_three_mem_normalizer_of_psl24 (e : L ≃* PSL(2, GaloisFi
 
 end PSL24
 
-theorem three_pow_odd_mod_five (n : ℕ) : 3 ^ (2 * n + 1) % 5 = 2 ∨ 3 ^ (2 * n + 1) % 5 = 3 := by
-  induction n with
-  | zero => norm_num
-  | succ n ih =>
-    rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by ring, pow_add, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
 namespace JTHyp
 
 variable {G : Type} [Group G] [Finite G] (h : JTHyp G) (hp3 : h.p = 3)
@@ -103,7 +99,7 @@ theorem exists_setup_card_normalizer
   have : Nontrivial V := Finite.one_lt_card_iff_nontrivial.mp (by rw [hV.card_four]; norm_num)
   obtain ⟨⟨v, hvV⟩, hv1⟩ := exists_ne (1 : V)
   have hv2 : orderOf v = 2 :=
-    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour' hV hvV)
+    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour hV hvV)
       (fun h0 => hv1 (Subtype.ext h0))
   obtain ⟨a, ha⟩ := h.exists_conj_eq_t hp hv2
   set V' := V.map (MulAut.conj a).toMonoidHom with hV'def
@@ -258,7 +254,7 @@ theorem eq_bot_of_isPGroup_three_of_le_normalizer
   obtain ⟨⟨P₂, hP₂⟩, -⟩ := h.lemma_7_2 hp3 hHprimes hW4'
   have hWH : W ≤ H := le_sup_left
   have hfacH : (Nat.card H).factorization 2 = a := by
-    rw [hHcard, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [hHcard, Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by
         intro h2
@@ -320,7 +316,7 @@ theorem exists_commute_of_mem_normalizer_kleinFour
   have : Nontrivial V := Finite.one_lt_card_iff_nontrivial.mp (by rw [hV.card_four]; norm_num)
   obtain ⟨⟨v, hvV⟩, hv1⟩ := exists_ne (1 : V)
   have hv2 : orderOf v = 2 :=
-    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour' hV hvV)
+    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour hV hvV)
       (fun h0 => hv1 (Subtype.ext h0))
   obtain ⟨a, ha⟩ := h.exists_conj_eq_t hp hv2
   set V' := V.map (MulAut.conj a).toMonoidHom with hV'def
@@ -349,9 +345,9 @@ theorem exists_commute_of_mem_normalizer_kleinFour
     omega
   have h3Q := c.toSetup.three_not_dvd_card_Q hp3
   have hfac : (Nat.card N).factorization 3 = 1 := by
-    rw [hNcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hNcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       show (24 : ℕ) = 3 * 8 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd h3Q]
   let P₁ : Sylow 3 N := Sylow.ofCard (Subgroup.zpowers (⟨y', hy'N⟩ : N)) (by
@@ -387,7 +383,7 @@ theorem map_normalizer_le {G : Type*} [Group G] [Finite G] {K : Subgroup G} (E :
     (Subgroup.normalizer (E : Set K)).map K.subtype ≤
       Subgroup.normalizer ((E.map K.subtype : Subgroup G) : Set G) := by
   rintro _ ⟨n, hn, rfl⟩
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨e, he, rfl⟩ := hx
   exact ⟨n * e * n⁻¹, (Subgroup.mem_normalizer_iff.mp hn e).mp he, rfl⟩
 
@@ -501,9 +497,9 @@ theorem lemma_7_6 :
   set φ : K →* K ⧸ L := QuotientGroup.mk' L with hφdef
   have hφeq : ∀ a b : K, φ a = φ b ↔ a⁻¹ * b ∈ L := fun a b => QuotientGroup.eq
   have hfacK : (Nat.card K).factorization 2 = 2 := by
-    rw [hKL, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hKL, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hL2]
   obtain ⟨T₀⟩ : Nonempty (Sylow 2 K) := inferInstance
@@ -544,7 +540,7 @@ theorem lemma_7_6 :
     rfl
   have hfacA : (Nat.card (K ⧸ L)).factorization 2 = 2 := by
     rw [hA60, show (60 : ℕ) = 2 ^ 2 * 15 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let TbS : Sylow 2 (K ⧸ L) := Sylow.ofCard Tb (by rw [hTbcard, hfacA]; norm_num)
@@ -568,7 +564,7 @@ theorem lemma_7_6 :
   have hXcard : Nat.card X = 4 * Nat.card L := by
     rw [hXdef, card_sup_eq_mul_of_disjoint hLN hdisj, hT₀card]
   have hfacX : (Nat.card X).factorization 2 = 2 := by
-    rw [hXcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hXcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hL2]
   obtain ⟨a, ha⟩ := QuotientGroup.mk'_surjective L yb
@@ -593,7 +589,7 @@ theorem lemma_7_6 :
     norm_num)
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq X P₂ P₁
   have hy₁N : (x : K) * a ∈ Subgroup.normalizer ((T₀ : Subgroup K) : Set K) := by
-    refine mem_normalizer_of_conj_mem fun τ hτ => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun τ hτ => ?_
     have hmem : (⟨a * τ * a⁻¹, haX τ hτ⟩ : X) ∈ (P₂ : Subgroup X) := by
       change _ ∈ ((T₀ : Subgroup K).map (MulAut.conj a).toMonoidHom).subgroupOf X
       rw [Subgroup.mem_subgroupOf]
@@ -666,7 +662,7 @@ theorem lemma_7_6 :
   have hZcard : Nat.card Z = 3 * Nat.card L := by
     rw [hZdef, card_sup_eq_mul_of_disjoint hyLN hdisjZ, Nat.card_zpowers, hyK3]
   have hfacZ : (Nat.card Z).factorization 3 = 1 := by
-    rw [hZcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hZcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd hL3]
   have hyZ : Subgroup.zpowers y ≤ Z := le_sup_left
   have ha₁Z : a₁ * y * a₁⁻¹ ∈ Z := by
@@ -731,7 +727,7 @@ theorem lemma_7_6 :
       rw [hφy] at this
       omega
     · rw [h1, ← inv_eq_of_mul_eq_one_right (show y * y ^ 2 = 1 by
-        rw [← pow_succ']; exact pow_three_eq_one_of_orderOf hyK3)]
+        rw [← pow_succ']; exact cube_eq_one_of_orderOf hyK3)]
   refine h.lemma_7_1_a hp3 (x := (y : G)) (u := u) hy3 hu2 hyu (g : G) ?_
   have := congrArg Subtype.val hgy'
   simpa using this

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootF1
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.Factorization
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,8 +15,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (exists_mem_inf_centralizer_mul_of_coprime
-  mem_normalizer_inf mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (exists_mem_inf_centralizer_mul_of_coprime)
 open scoped commutatorElement
 
 section Generic
@@ -35,14 +40,6 @@ theorem exists_conj_mul_inv_eq [Finite G] {X : Subgroup G} {i : G}
     exact Subtype.ext (by rw [← mul_left_cancel_iff (a := (z₂ : G)⁻¹), this, inv_mul_cancel])
   obtain ⟨z', hz'⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨z, hz⟩
   exact ⟨z', z'.2, congrArg Subtype.val hz'⟩
-
-theorem mem_centralizer_sup_of_mem {J₁ J₂ : Subgroup G} {a : G}
-    (h₁ : a ∈ centralizer (J₁ : Set G)) (h₂ : a ∈ centralizer (J₂ : Set G)) :
-    a ∈ centralizer ((J₁ ⊔ J₂ : Subgroup G) : Set G) := by
-  have key : J₁ ⊔ J₂ ≤ centralizer ({a} : Set G) := sup_le
-    (fun j hj => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 h₁ j hj))
-    (fun j hj => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 h₂ j hj))
-  exact mem_centralizer_iff.2 fun j hj => mem_centralizer_singleton_iff.1 (key hj)
 
 end Generic
 
@@ -96,7 +93,7 @@ theorem miyamotoXGL_mem_centralizer_I2pow_iff [CharP K 2] {b c d : K} :
     have hne : (u : K) ^ 2 * (u : K) ^ 2 ≠ 1 := by
       rw [← pow_add]
       exact hu4
-    exact eq_zero_of_mul_eq_self hne e.2.2.1
+    exact Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hne e.2.2.1
   · rintro rfl
     refine mem_centralizer_iff.2 fun g hg => ?_
     obtain ⟨a, rfl⟩ := hg
@@ -308,7 +305,7 @@ theorem IG_le_normalizer_A1 (_hS : Setting h L η t Q T) :
 
 theorem IG_le_normalizer_B1 (hS : Setting h L η t Q T) :
     miyamotoIG h L η ≤ normalizer (miyamotoB1 h L η t : Set G) := fun _ hx =>
-  mem_normalizer_sup (mem_normalizer_zpowers_of_comm (mem_centralizer_singleton_iff.1
+  BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (Quasithin.F6.mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1
     (hS.IG_le_C hx))) (hS.IG_le_normalizer_A1 hx)
 
 theorem IG_le_normalizer_F1 (hS : Setting h L η t Q T) :
@@ -356,7 +353,7 @@ theorem exists_F1_centralizer_crossed_eq (hS : Setting h L η t Q T) {J : Subgro
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have := hS.isPGroup_F1.isNilpotent
     infer_instance
-  have hcop := coprime_of_odd_of_isPGroup (hS.odd_card_of_le_IG hJ) hS.isPGroup_F1
+  have hcop := coprime_card_of_odd (hS.odd_card_of_le_IG hJ) hS.isPGroup_F1
   obtain ⟨c, hc, n, hn, rfl⟩ := exists_mem_inf_centralizer_mul_of_coprime hS.A1_le_F1 hFA hJF
     hJA hsolv hcop he fun s hs => by
       have hst : s * t = t * s := mem_centralizer_singleton_iff.1 (hS.IG_le_C (hJ hs))
@@ -399,9 +396,9 @@ theorem gomi_F1 (hS : Setting h L η t Q T) {J₀ J₁ J₂ : Subgroup G}
     obtain ⟨u, hu, hu0, hu1, v, hv, hv0, hv2, huv⟩ :=
       hdec _ hδ (hS.crossed_mem_centralizer h₀ heJ)
     obtain ⟨x₀, hx₀, hx₀J, hx₀u⟩ := hS.exists_F1_centralizer_crossed_eq (sup_le h₀ h₁) hu
-      (mem_centralizer_sup_of_mem hu0 hu1)
+      (FeitThompson.mem_centralizer_sup hu0 hu1)
     obtain ⟨y₀, hy₀, hy₀J, hy₀v⟩ := hS.exists_F1_centralizer_crossed_eq (sup_le h₀ h₂) hv
-      (mem_centralizer_sup_of_mem hv0 hv2)
+      (FeitThompson.mem_centralizer_sup hv0 hv2)
     have hx₀0 := centralizer_le (SetLike.coe_subset_coe.2 (le_sup_left : J₀ ≤ J₀ ⊔ J₁)) hx₀J
     have hx₀1 := centralizer_le (SetLike.coe_subset_coe.2 (le_sup_right : J₁ ≤ J₀ ⊔ J₁)) hx₀J
     have hy₀0 := centralizer_le (SetLike.coe_subset_coe.2 (le_sup_left : J₀ ≤ J₀ ⊔ J₂)) hy₀J
@@ -432,15 +429,11 @@ theorem gomi_F1 (hS : Setting h L η t Q T) {J₀ J₁ J₂ : Subgroup G}
   have hcomm := gomi_commute_conj (p := 2) (A := A) (J₁ := J₁) (J₂ := J₂)
     (hS.isPGroup_F1.to_le inf_le_left)
     (fun hd => Nat.not_even_iff_odd.2 (hS.odd_card_of_le_IG hJIG) (even_iff_two_dvd.2 hd))
-    (fun j hj => mem_normalizer_inf (hS.IG_le_normalizer_F1 (hJIG hj))
+    (fun j hj => mem_normalizer_inf_of_mem (hS.IG_le_normalizer_F1 (hJIG hj))
       (hS.IG_le_normalizer_centralizer h₀ (hJIG hj)))
     (hS.le_normalizer_of_le_IG h₁ h₂) (hS.le_normalizer_of_le_IG h₂ h₁)
     (fun a ha => hprod a ha.1 ha.2) hinf
   exact ⟨hcomm, hprod⟩
-
-omit [Finite G] in
-theorem mem_centralizer_bot (x : G) : x ∈ centralizer ((⊥ : Subgroup G) : Set G) :=
-  mem_centralizer_iff.2 fun g hg => by rw [mem_bot.1 hg, one_mul, mul_one]
 
 theorem tori_le_IG (_hS : Setting h L η t Q T) :
     miyamotoPull h L η (miyamotoI2pow h) ≤ miyamotoIG h L η ∧
@@ -607,7 +600,7 @@ theorem E_le_centralizer_I2pow (hS : Setting h L η t Q T) :
     infer_instance
   intro e he
   obtain ⟨c, hc, n, hn, rfl⟩ := exists_mem_inf_centralizer_mul_of_coprime hS.ZP_le_E hEZ hJE hJZ
-    hsolv (coprime_of_odd_of_isPGroup (hS.odd_card_of_le_IG hJI) hE2) he fun j hj => by
+    hsolv (coprime_card_of_odd (hS.odd_card_of_le_IG hJI) hE2) he fun j hj => by
       have hjt : j * t = t * j := mem_centralizer_singleton_iff.1 (hS.IG_le_C (hJI hj))
       have hjeE : j * e * j⁻¹ ∈ miyamotoEG h L η Q := (mem_normalizer_iff.1 (hJE hj) e).1 he
       refine (hS.crossed_eq_one_iff_E (mul_mem (inv_mem he) hjeE)).1 ?_
@@ -720,7 +713,7 @@ theorem exists_I1_conj_ZP (_hS : Setting h L η t Q T) {z w : G} (hz : z ∈ miy
     rw [show k = 1 from Subtype.ext (by rw [hkd, e, miyamotoXGL_zero, coe_one]), map_one, coe_one])
   obtain ⟨s, hs, e⟩ := exists_I1_conj_Z h hd hd' hd0 hd'0
   have hDI : miyamotoIHom h (s, s) ∈ miyamotoI1 h := (mem_miyamotoI1 h).2 ⟨s, hs, rfl⟩
-  have hDS : miyamotoIHom h (s, s) ∈ gramSU h (miyamotoJ4 K) := miyamotoI1_le_SU h hDI
+  have hDS : miyamotoIHom h (s, s) ∈ gramSU h (miyamotoJ4 K) := miyamotoI1_le_gramSU h hDI
   set D : gramSU h (miyamotoJ4 K) := ⟨_, hDS⟩
   refine ⟨((η.symm D⁻¹ : L) : G), (symm_mem_miyamotoPull_iff h L η).2 (inv_mem hDI), ?_⟩
   have e' : D⁻¹⁻¹⁻¹ * g * D⁻¹⁻¹ = k := Subtype.ext (by
@@ -788,7 +781,7 @@ theorem A1_le_of_conj_ZP (hS : Setting h L η t Q T) {W : Subgroup G}
     have := (mem_normalizer_iff.1 hN z₁).1 hz₁Z
     rw [e'] at this
     exact (symm_mem_miyamotoPull_iff h L η).1 this
-  obtain ⟨ω, hω⟩ := exists_add_bar_eq_one h
+  obtain ⟨ω, hω⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
   have hz₁W : z₁ ∈ W := by
     have hprod := mul_mem (mul_mem (mul_mem (hpt 0) (hpt ω)) (hpt 1)) (hpt (ω + 1))
     rw [← coe_mul, ← coe_mul, ← coe_mul, ← map_mul, ← map_mul, ← map_mul] at hprod

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingConsequences
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -225,18 +226,6 @@ theorem involution_point_unique_containment_action {H : Subgroup G} {z : G}
         rightConjugateElem z g = t}) * Nat.card (Subgroup.centralizer ({z} : Set G)) := by
           rw [mul_assoc, hsmall]
 
-theorem order_strong_embedding_of_native {Y : Type*} [Group Y] [Finite Y]
-    {M : Subgroup Y} (hM : IsStronglyEmbedded M) : fusionStronglyEmbedded M := by
-  refine ⟨hM.ne_top, hM.card_even, ?_⟩
-  intro g hg
-  let I : Subgroup Y := M ⊓ M.map (MulAut.conj g⁻¹).toMonoidHom
-  apply Nat.not_even_iff_odd.mp
-  intro heven
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := I) 2 (even_iff_two_dvd.mp heven)
-  have hxorder : orderOf (x : Y) = 2 := (Subgroup.orderOf_coe x).trans hx
-  have hxI := orderOf_eq_prime_iff.mp hxorder
-  have hxconj : (x : Y) ∈ rightConjugate M g := x.property.2
-  exact hg (hM.mem_of_involution_mem_rightConjugate x.property.1 hxconj ⟨hxI.2, hxI.1⟩)
 theorem local_datum_subgroup_inheritance {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) (A : Subgroup G)
     (hzA : z ∈ A) (hescapeA : ¬ A ≤ H) :
@@ -316,3 +305,17 @@ theorem local_datum_subgroup_inheritance {H : Subgroup G} {z : G}
     exact order_strong_embedding_of_native hnative
 
 end CFSG.ShultStronglyClosedTI
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndex
+open CFSG.ShultStronglyClosedTI
+universe u
+variable {G : Type u} [Group G]
+
+public theorem original_coset_degree_eq_index (H : Subgroup G) :
+    Nat.card (pointRightCosetSpace H) = H.index := by
+  rw [Subgroup.index_eq_card]
+  exact Nat.card_congr (QuotientGroup.quotientRightRelEquivQuotientLeftRel H)
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndex

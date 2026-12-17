@@ -115,13 +115,13 @@ theorem e7_core [CharP K 2] {g g' : V K ≃ₗ[K] V K} (hg : g ∈ EAut K) (hg' 
   · have hb' : opp i7 = b := opp_eq hopp
     rw [← hb']
     exact h1
-  · have hgr : IsRoot .E7 (rt k) := isRoot_rt k
+  · have hgr : IsRoot .E7 (rt k) := aux_clq_isRoot_rt k
     have hbeq : opp (shift (rt k) i7) = b := by
       apply opp_eq
       rw [wt_shift hgr hk1]
       exact hk2
     rw [← hbeq]
-    exact h2 (rt k) hgr hk1 (rt k') (isRoot_rt k') hk1' (by rw [hbeq]; exact hk2')
+    exact h2 (rt k) hgr hk1 (rt k') (aux_clq_isRoot_rt k') hk1' (by rw [hbeq]; exact hk2')
 
 theorem e7MinuscLine [CharP K 2] : MinuscLine (EAut K) (w0 : V K) (rootRad7 K) :=
   minuscLine_of_core fun _ hg _ hg' _ _ _ hα hβ hγ h => e7_core hg hg' hα hβ hγ h

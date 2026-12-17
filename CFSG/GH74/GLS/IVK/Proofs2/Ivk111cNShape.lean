@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk111cNDig
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,11 +13,6 @@ namespace Mix11cN
 section Arith
 
 theorem four_mul_le_two_pow {t : ℕ} (ht : 4 ≤ t) : 4 * t ≤ 2 ^ t := by
-  induction t, ht using Nat.le_induction with
-  | base => norm_num
-  | succ t ht ih => rw [pow_succ]; omega
-
-theorem two_mul_le_two_pow {t : ℕ} (ht : 1 ≤ t) : 2 * t ≤ 2 ^ t := by
   induction t, ht using Nat.le_induction with
   | base => norm_num
   | succ t ht ih => rw [pow_succ]; omega

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardRouting
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionTypeCatalog
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,11 +28,6 @@ theorem quasisimple_quotient_catalog (G : Type) [Group G] (hK : Assembly.KProper
     e.symm.isSimpleGroup ⟨e a, e b, ?_⟩)
   rwa [← map_mul, ← map_mul, ne_eq, e.injective.eq_iff]
 
-theorem isSporadic_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {s : TauCeti.SporadicName} (h : NativeSporadic.IsSporadic Y s) :
-    NativeSporadic.IsSporadic X s :=
-  Nonempty.map (e.trans ·) h
-
 theorem ct_rank_two_standard_recognition_of_children (h1 : RankTwoAlternatingStandard)
     (h2 : RankTwoBenderStandard) (h3 : RankTwoOddLieStandard) (h4 : RankTwoL3EvenStandard)
     (h5 : RankTwoExceptionalEvenStandard) (h6 : RankTwoClassicalEvenStandard)
@@ -42,7 +39,7 @@ theorem ct_rank_two_standard_recognition_of_children (h1 : RankTwoAlternatingSta
       (NativeSporadic.IsSporadic G .J2 ∨ NativeSporadic.IsSporadic G .Suz ∨
         NativeSporadic.IsSporadic G .He ∨ NativeSporadic.IsSporadic G .Ru ∨
         NativeSporadic.IsSporadic G .Co1) := by
-  have hZ := StandardRecognition.center_eq_bot_of_isSimpleGroup hnonab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have heven : Even (Nat.card (Subgroup.centralizer (L : Set G))) := hL.2.1
   have hLtop : L ≠ ⊤ := by
     intro htop

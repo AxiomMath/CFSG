@@ -135,7 +135,7 @@ theorem eq_one_of_linear_ZM {k : ℕ} (hk : S.width = k + 2) {u : S.O} (hu : u �
   have hJY : ∀ y ∈ Y, J y ∈ Y := by
     have hle : Y ≤ Y.comap J.toLinearMap := by
       refine AS35ZM.orthSum_le (fun w hw => ?_) fun i hi => ?_
-      · exact AS35ZM.le_orthSum_W _ _ _ (AS35ZM.J_mem_commSpace hgJ hw)
+      · exact AS35ZM.le_orthSum_W _ _ _ (AS35QIx.zeta_mem_commSpace hgJ hw)
       · intro x hx
         rw [hVs' i hi] at hx
         obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hx

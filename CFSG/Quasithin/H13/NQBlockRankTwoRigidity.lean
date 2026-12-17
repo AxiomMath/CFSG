@@ -241,7 +241,7 @@ theorem nq_normal_rank_two_prime_torsion_rigidity (_hp2 : p ≠ 2) (hH : CFSG.pR
         exact (Nat.eq_of_mul_eq_mul_left (by positivity) h1).symm
       have hZnorm : normalizer (((center R).map R.subtype : Subgroup H) : Set H) = ⊤ := by
         rw [eq_top_iff, ← normalizer_eq_top (H := R)]
-        exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (center R)
+        exact Holt.General.NoRelevant.normalizer_le_normalizer_map (center R)
       refine hline ((center R).map R.subtype) (by rw [hΦbot]; exact bot_le) hZP
         (hRnorm _ hZnorm) ?_
       rw [hΦbot, card_bot, mul_one, card_map_of_injective R.subtype_injective, hRZ]

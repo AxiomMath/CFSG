@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.MonsterB.FischerLabChk
 public import CFSG.Certificates.Kernel.MonsterB.FischerWordSound
 public import CFSG.Certificates.Kernel.MonsterB.FischerPackSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -58,7 +59,7 @@ theorem jWordArr_get : ∀ w : List Nat, (∀ j ∈ w, j < 13) → ∀ y < 3510,
   | j :: w, hw, y, hy => by
     have hw' : ∀ k ∈ w, k < 13 := fun k hk => hw k (List.mem_cons_of_mem j hk)
     simp only [jWordArr, wordL_cons]
-    rw [compA_get hy, jWordArr_get w hw' y hy,
+    rw [KernelSpor.OddCore.compA_get hy, jWordArr_get w hw' y hy,
       cand_get (hw j List.mem_cons_self) (wordL_lt invPair w hw' y hy)]
 
 theorem invCand_word {w : List Nat} (hw : ∀ j ∈ w, j < 13) {x : Nat} (hx : x < 3510) :
@@ -74,7 +75,7 @@ theorem jLabelArr_get {w : List Nat} (hw : ∀ j ∈ w, j < 13) {x : Nat} (hx : 
   have hs := invWordL_lt invPair w hw x hx
   have hc := (invPair_apply 12 (by omega) _ hs).1
   unfold jLabelArr
-  rw [compA_get hx, invCand_word hw hx, compA_get hs, ← indCandidate_twelve,
+  rw [KernelSpor.OddCore.compA_get hx, invCand_word hw hx, KernelSpor.OddCore.compA_get hs, ← indCandidate_twelve,
     cand_get (by omega) hs, jWordArr_get w hw _ hc]
   rfl
 

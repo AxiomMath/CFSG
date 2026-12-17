@@ -57,7 +57,7 @@ theorem pairSylow_bad_sylow_large_invariant_maximal
       3 ≤ Nat.card (pointFixedSet H P) ∧ IsMaximalTwoPointPrime H p P := by
   have hnot : ¬ (⊤ : Subgroup G) ≤ H := fun htop =>
     h.local_datum.proper (top_le_iff.mp htop)
-  obtain ⟨x, _, hxH⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, _, hxH⟩ := not_le_iff_exists_mem_notMem.mp hnot
   let beta := rightCosetMk H x
   have hbeta : beta ≠ rightCosetMk H 1 := by
     intro heq

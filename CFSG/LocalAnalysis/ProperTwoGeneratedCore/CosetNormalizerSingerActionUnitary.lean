@@ -53,7 +53,7 @@ theorem unitaryCenterHom_injective (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) :
     Function.Injective (unitaryCenterHom J hJ) := fun b c h => by
   have h1 := congrArg (fun z : hermitianUnipotentCoord J => z.1.2)
-    (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ h)
+    (BenderSuzuki.Converse.hUPSU_injective J hJ h)
   exact Multiplicative.toAdd.injective (Subtype.ext h1)
 
 theorem involutionSubgroup_unitaryRoot (J : HermitianForm 3 K)
@@ -87,7 +87,7 @@ theorem unitaryRoot_le_rootScalarSubgroup (J : HermitianForm 3 K)
       (hermitianUnipotentPSU J hJ w)⁻¹ =
     hermitianUnipotentPSU J hJ (unitaryCenterCoord J ((1 : (unitaryCoverFixedField J)ˣ) * b))
   rw [Units.val_one, one_mul, ← map_mul,
-    ← coord_mul_comm_of_fst_eq_zero J (z := unitaryCenterCoord J b) rfl w, map_mul,
+    ← UnitaryRootAutomorphism.mul_comm_of_fst_eq_zero J (z := unitaryCenterCoord J b) rfl w, map_mul,
     mul_inv_cancel_right]
 
 theorem hermitianTorusPSU_conj_unitaryCenterHom (J : HermitianForm 3 K)

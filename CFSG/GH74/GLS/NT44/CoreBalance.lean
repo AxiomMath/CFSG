@@ -40,7 +40,7 @@ theorem isKBal_one_of_le_core_centralizers
     rw [CFSG.GH74.GLS.C3.Layer1.Back.card_eq_two_pow_pRank hDel]
     exact Nat.pow_le_pow_right (by norm_num) hDrk
   by_contra hnle
-  obtain ⟨c, hc, hcn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨c, hc, hcn⟩ := not_le_iff_exists_mem_notMem.mp hnle
   set Y : Subgroup G := AG D ⊓ H
   have hY : ∀ d ∈ D, d ≠ 1 →
       Y ≤ pPrimeCoreOf 2 (Subgroup.centralizer ({d} : Set G)) := by

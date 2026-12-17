@@ -2,6 +2,14 @@ module
 
 public import CFSG.Foundations.Basic
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -17,25 +25,6 @@ variable {K : Type*} [Group K]
 @[expose] def cartan (P : Subgroup K) (t : K) : Subgroup K := borel P ⊓ conjugate (borel P) t
 
 @[expose] def rootCenter (P : Subgroup K) : Subgroup K := P ⊓ centralizer (P : Set K)
-
-theorem mem_conjugate_iff_mul_inv {A : Subgroup K} {g x : K} :
-    x ∈ conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  simp only [conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [mul_assoc] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-theorem inv_eq_of_mul_self {t : K} (ht : t * t = 1) : t⁻¹ = t :=
-  inv_eq_of_mul_eq_one_right ht
-
-theorem exists_sq_eq_of_odd_orderOf {a : K} (ha : Odd (orderOf a)) :
-    ∃ k : ℕ, a ^ k * a ^ k = a := by
-  obtain ⟨m, hm⟩ := ha
-  refine ⟨m + 1, ?_⟩
-  rw [← pow_add, show m + 1 + (m + 1) = orderOf a + 1 by omega, pow_succ, pow_orderOf_eq_one,
-    one_mul]
 
 structure BenderCore (q i e : ℕ) (P : Subgroup K) (t : K) : Prop where
   sq_eq_one : t * t = 1
@@ -60,7 +49,7 @@ theorem le_borel (P : Subgroup K) : P ≤ borel P :=
 theorem BenderCore.bruhat [Finite K] (h : BenderCore q i e P t) {g : K} (hg : g ∉ borel P) :
     ∃ p ∈ P, ∃ m ∈ borel P, g = p * t * m := by
   classical
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   let F : Option P → K ⧸ borel P := fun o =>
     o.elim (QuotientGroup.mk 1) (fun p => QuotientGroup.mk ((p : K) * t))
   have hinj : Function.Injective F := by
@@ -114,13 +103,6 @@ section Transport
 
 variable {K' : Type*} [Group K']
 
-theorem map_conjugate (φ : K ≃* K') (A : Subgroup K) (g : K) :
-    (conjugate A g).map φ.toMonoidHom = conjugate (A.map φ.toMonoidHom) (φ g) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, mem_conjugate_iff_mul_inv, mem_conjugate_iff_mul_inv,
-    Subgroup.mem_map_equiv]
-  simp
-
 theorem borel_map (φ : K ≃* K') (P : Subgroup K) :
     borel (P.map φ.toMonoidHom) = (borel P).map φ.toMonoidHom :=
   (Subgroup.map_equiv_normalizer_eq P φ).symm
@@ -128,7 +110,7 @@ theorem borel_map (φ : K ≃* K') (P : Subgroup K) :
 theorem cartan_map (φ : K ≃* K') (P : Subgroup K) (t : K) :
     cartan (P.map φ.toMonoidHom) (φ t) = (cartan P t).map φ.toMonoidHom := by
   unfold cartan
-  rw [borel_map, ← map_conjugate, Subgroup.map_inf _ _ _ φ.injective]
+  rw [borel_map, ← ComponentClassification.Sol76.map_conjugate_mulEquiv, Subgroup.map_inf _ _ _ φ.injective]
 
 theorem rootCenter_map (φ : K ≃* K') (P : Subgroup K) :
     rootCenter (P.map φ.toMonoidHom) = (rootCenter P).map φ.toMonoidHom := by
@@ -164,7 +146,7 @@ theorem IsStronglyEmbedded.map {M : Subgroup K} (hM : IsStronglyEmbedded M) (φ 
     have h1 := hM.2.2 (φ.symm g) hpre
     have h2 : (M ⊓ conjugate M (φ.symm g)).map φ.toMonoidHom =
         M.map φ.toMonoidHom ⊓ conjugate (M.map φ.toMonoidHom) g := by
-      rw [Subgroup.map_inf _ _ _ φ.injective, map_conjugate, MulEquiv.apply_symm_apply]
+      rw [Subgroup.map_inf _ _ _ φ.injective, ComponentClassification.Sol76.map_conjugate_mulEquiv, MulEquiv.apply_symm_apply]
     rw [← h2, Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective]
     exact h1
 
@@ -238,7 +220,7 @@ theorem BenderCore.odd_card_cartan [Finite K] (h : BenderCore q i e P t) :
 theorem BenderCore.exists_conj_eq [Finite K] (h : BenderCore q i e P t) {t' : K}
     (ht' : t' * t' = 1) (hmem : t' ∉ borel P) : ∃ m ∈ borel P, t' = m⁻¹ * t * m := by
   classical
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   obtain ⟨p, hp, m, hm, rfl⟩ := h.bruhat hmem
   have ha : m * p ∈ borel P := (borel P).mul_mem hm (le_borel P hp)
   have htm : t * (m * p) * t = (m * p)⁻¹ := by
@@ -251,7 +233,7 @@ theorem BenderCore.exists_conj_eq [Finite K] (h : BenderCore q i e P t) {t' : K}
     exact (borel P).inv_mem ha
   have hodd : Odd (orderOf (m * p)) :=
     Odd.of_dvd_nat h.odd_card_cartan (Subgroup.orderOf_dvd_natCard (cartan P t) hac)
-  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd_orderOf hodd
+  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hodd
   set b := (m * p) ^ k with hbdef
   have htb : t * b * t = b⁻¹ := by
     have h1 : (t * (m * p) * t⁻¹) ^ k = t * (m * p) ^ k * t⁻¹ := conj_pow
@@ -290,7 +272,7 @@ theorem cartan_le_borel (P : Subgroup K) (t : K) : cartan P t ≤ borel P := inf
 
 theorem BenderCore.cartan_mul_mul (h : BenderCore q i e P t) {x : K} (hx : x ∈ cartan P t) :
     t * x * t ∈ cartan P t := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
   rw [mem_conjugate_iff_mul_inv, hti] at hx2
   refine Subgroup.mem_inf.mpr ⟨hx2, ?_⟩
@@ -307,19 +289,9 @@ theorem BenderCore.cartan_comm (h : BenderCore q i e P t) {x y : K} (hx : x ∈ 
   have := (IsMulCommutative.is_comm (M := ↥(cartan P t))).comm ⟨x, hx⟩ ⟨y, hy⟩
   exact congrArg Subtype.val this
 
-theorem eq_one_or_eq_of_mem_zpowers {t g : K} (ht : t * t = 1) (hg : g ∈ Subgroup.zpowers t) :
-    g = 1 ∨ g = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have hsq : t ^ 2 = 1 := by rw [sq]; exact ht
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ← sq, hsq, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_one, zpow_two, ht, one_zpow, one_mul]
-
 theorem BenderCore.mem_commutator_cartan_iff [Finite K] (h : BenderCore q i e P t) {x : K} :
     x ∈ ⁅cartan P t, Subgroup.zpowers t⁆ ↔ x ∈ cartan P t ∧ t * x * t = x⁻¹ := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have key : ∀ a b : K, t * (a * b) * t = (t * a * t) * (t * b * t) := fun a b => by
     calc t * (a * b) * t = t * a * (t * t) * b * t := by rw [h.sq_eq_one]; group
       _ = (t * a * t) * (t * b * t) := by group
@@ -332,7 +304,7 @@ theorem BenderCore.mem_commutator_cartan_iff [Finite K] (h : BenderCore q i e P 
     refine Subgroup.closure_induction (p := fun x _ => x ∈ cartan P t ∧ t * x * t = x⁻¹)
       ?_ ?_ ?_ ?_ hx
     · rintro x ⟨d, hd, g, hg, rfl⟩
-      rcases eq_one_or_eq_of_mem_zpowers h.sq_eq_one hg with hg1 | hg1
+      rcases mem_zpowers_involution h.sq_eq_one hg with hg1 | hg1
       · rw [hg1, commutatorElement_one_right]
         exact ⟨(cartan P t).one_mem, by simp [h.sq_eq_one]⟩
       · rw [hg1]
@@ -356,7 +328,7 @@ theorem BenderCore.mem_commutator_cartan_iff [Finite K] (h : BenderCore q i e P 
   · rintro ⟨hx1, hx2⟩
     have hodd : Odd (orderOf x) :=
       Odd.of_dvd_nat h.odd_card_cartan (Subgroup.orderOf_dvd_natCard (cartan P t) hx1)
-    obtain ⟨k, hk⟩ := exists_sq_eq_of_odd_orderOf hodd
+    obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hodd
     set y := x ^ k with hy
     have hyD : y ∈ cartan P t := (cartan P t).pow_mem hx1 k
     have hty : t * y * t = y⁻¹ := by
@@ -375,77 +347,6 @@ end Cartan
 
 section Helpers
 
-theorem le_normalizer_of_commute {A B : Subgroup K} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ normalizer (A : Set K) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have h1 := hc a ha b hb
-    have : b * a * b⁻¹ = a := by rw [← h1]; group
-    rw [this]
-    exact ha
-  · intro ha'
-    have h1 := hc _ ha' b⁻¹ (B.inv_mem hb)
-    have : a = b * a * b⁻¹ := by
-      calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-        _ = (b * a * b⁻¹) * b⁻¹ * b := by rw [← h1]
-        _ = b * a * b⁻¹ := by group
-    rw [this]
-    exact ha'
-
-theorem card_sup_eq_mul_of_le_normalizer [Finite K] {A B : Subgroup K}
-    (hB : B ≤ normalizer (A : Set K)) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  let f : A × B → ↥(A ⊔ B) := fun p => ⟨(p.1 : K) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨⟨a1, ha1⟩, ⟨b1, hb1⟩⟩ ⟨⟨a2, ha2⟩, ⟨b2, hb2⟩⟩ heq
-      have h1 : a1 * b1 = a2 * b2 := congrArg Subtype.val heq
-      have h2 : a2⁻¹ * a1 = b2 * b1⁻¹ := by
-        calc a2⁻¹ * a1 = a2⁻¹ * (a1 * b1) * b1⁻¹ := by group
-          _ = a2⁻¹ * (a2 * b2) * b1⁻¹ := by rw [h1]
-          _ = b2 * b1⁻¹ := by group
-      have h3 : a2⁻¹ * a1 ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem ha2) ha1, h2 ▸ B.mul_mem hb2 (B.inv_mem hb1)⟩
-      rw [hd, Subgroup.mem_bot] at h3
-      have ha : a2 = a1 := inv_mul_eq_one.mp h3
-      subst ha
-      have hb : b1 = b2 := mul_left_cancel h1
-      subst hb
-      rfl
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set K) * (B : Set K) := by rw [← hset]; exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
-theorem card_sup_eq_mul_of_commute [Finite K] {A B : Subgroup K}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B :=
-  card_sup_eq_mul_of_le_normalizer (le_normalizer_of_commute hc) hd
-
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup K}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : K} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left A B (le_normalizer_of_commute hc)
-  have hx' : x ∈ (A : Set K) * (B : Set K) := by rw [← hset]; exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem eq_of_card_eq_of_cyclic [Finite K] {D A B : Subgroup K} (hD : IsCyclic D) (hA : A ≤ D)
-    (hB : B ≤ D) (hcard : Nat.card A = Nat.card B) : A = B := by
-  have h1 : A.subgroupOf D = B.subgroupOf D := by
-    apply IsCyclic.subgroup_eq_iff_card_eq.mpr
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv]
-    exact hcard
-  have h2 := Subgroup.subgroupOf_inj.mp h1
-  rwa [inf_eq_left.mpr hA, inf_eq_left.mpr hB] at h2
-
 end Helpers
 
 section CartanDecomposition
@@ -455,7 +356,7 @@ section CartanDecomposition
 
 theorem BenderCore.mem_fixCartan_iff (h : BenderCore q i e P t) {x : K} :
     x ∈ fixCartan P t ↔ x ∈ cartan P t ∧ t * x * t = x := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   unfold fixCartan
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   apply and_congr_right
@@ -509,7 +410,7 @@ theorem BenderCore.inf_commutator_fixCartan [Finite K] (h : BenderCore q i e P t
 theorem BenderCore.cartan_le_sup [Finite K] (h : BenderCore q i e P t) :
     cartan P t ≤ ⁅cartan P t, Subgroup.zpowers t⁆ ⊔ fixCartan P t := by
   intro x hx
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have hφ : t * x * t ∈ cartan P t := h.cartan_mul_mul hx
   have hcomm := h.cartan_comm hx hφ
   have hy : x * (t * x * t) ∈ fixCartan P t := by
@@ -539,7 +440,7 @@ theorem BenderCore.cartan_le_sup [Finite K] (h : BenderCore q i e P t) :
       _ = x ^ 2 := (sq x).symm
   have hodd : Odd (orderOf x) :=
     Odd.of_dvd_nat h.odd_card_cartan (Subgroup.orderOf_dvd_natCard (cartan P t) hx)
-  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd_orderOf hodd
+  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hodd
   have hyzc : Commute (x * (t * x * t)) ⁅x, t⁆ := h.cartan_comm ((cartan P t).mul_mem hx hφ) hzD
   have hxk : x = ⁅x, t⁆ ^ k * (x * (t * x * t)) ^ k := by
     calc x = x ^ k * x ^ k := hk.symm
@@ -559,7 +460,7 @@ theorem BenderCore.card_fixCartan [Finite K] (h : BenderCore q i e P t) :
     Nat.card (fixCartan P t) = e := by
   have hc : ∀ a ∈ ⁅cartan P t, Subgroup.zpowers t⁆, ∀ b ∈ fixCartan P t, a * b = b * a :=
     fun a ha b hb => h.cartan_comm (h.commutator_cartan_le ha) (fixCartan_le_cartan P t hb)
-  have h1 := card_sup_eq_mul_of_commute hc h.inf_commutator_fixCartan
+  have h1 := reduce_card_sup hc h.inf_commutator_fixCartan
   rw [← h.cartan_eq_sup, h.card_cartan, h.card_commutator_cartan] at h1
   have hpos : 0 < q - 1 := by
     rw [← h.card_commutator_cartan]
@@ -625,7 +526,7 @@ theorem BenderCore.mem_borel_of_conj [Finite K] (h : BenderCore q i e P t) {z g 
 
 theorem BenderCore.exists_conj_t [Finite K] (h : BenderCore q i e P t) {z : K}
     (hz : z ∈ rootCenter P) (hz1 : z ≠ 1) : ∃ g : K, z = g⁻¹ * t * g := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have hz2 : z * z = 1 := h.center_sq z hz
   have hzP : z ∈ borel P := le_borel P (rootCenter_le P hz)
   have hkk : t * (t * z * t) * t = z := by
@@ -768,7 +669,7 @@ theorem BenderCore.card_cartan_inf_centralizer [Finite K] (h : BenderCore q i e 
 theorem BenderCore.cartan_inf_centralizer_eq [Finite K] (h : BenderCore q i e P t) {z : K}
     (hz : z ∈ rootCenter P) (hz1 : z ≠ 1) :
     cartan P t ⊓ centralizer ({z} : Set K) = fixCartan P t :=
-  eq_of_card_eq_of_cyclic h.isCyclic inf_le_left (fixCartan_le_cartan P t)
+  eq_of_le_of_isCyclic h.isCyclic inf_le_left (fixCartan_le_cartan P t)
     (by rw [h.card_cartan_inf_centralizer hz hz1, h.card_fixCartan])
 
 end Regular
@@ -784,7 +685,7 @@ theorem BenderCore.existsUnique_commutator_conj [Finite K] (h : BenderCore q i e
     ∃! d, d ∈ ⁅cartan P t, Subgroup.zpowers t⁆ ∧ z' = d⁻¹ * z * d := by
   obtain ⟨d, hd, hzd⟩ := h.exists_cartan_conj hz hz1 hz' hz1'
   have hsup : d ∈ ⁅cartan P t, Subgroup.zpowers t⁆ ⊔ fixCartan P t := h.cartan_eq_sup ▸ hd
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute h.comm_commutator_fixCartan hsup
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm_commutator_fixCartan hsup
   refine ⟨a, ⟨ha, ?_⟩, fun a2 ha2 => ?_⟩
   · have haD := h.commutator_cartan_le ha
     have haB : a⁻¹ ∈ borel P := cartan_le_borel P t ((cartan P t).inv_mem haD)
@@ -908,7 +809,7 @@ theorem BenderCore.card_centralizer [Finite K] (h : BenderCore q i e P t) {z : K
   have hd : P ⊓ fixCartan P t = ⊥ := by
     rw [eq_bot_iff, ← h.inf_eq]
     exact inf_le_inf_left _ (fixCartan_le_cartan P t)
-  rw [card_sup_eq_mul_of_le_normalizer ((fixCartan_le_cartan P t).trans (cartan_le_borel P t)) hd,
+  rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot ((fixCartan_le_cartan P t).trans (cartan_le_borel P t)) hd,
     h.card_eq, h.card_fixCartan]
 
 end Centralizer
@@ -952,12 +853,6 @@ end Consequences
 
 section Generation
 
-theorem conjugate_conjugate (A : Subgroup K) (g h : K) :
-    conjugate (conjugate A g) h = conjugate A (g * h) := by
-  ext x
-  rw [mem_conjugate_iff_mul_inv, mem_conjugate_iff_mul_inv, mem_conjugate_iff_mul_inv]
-  simp [mul_assoc]
-
 theorem conjugate_borel (P : Subgroup K) (g : K) :
     conjugate (borel P) g = borel (conjugate P g) :=
   Subgroup.map_equiv_normalizer_eq P (MulAut.conj g⁻¹)
@@ -977,7 +872,7 @@ theorem BenderCore.ne_bot [Finite K] (h : BenderCore q i e P t) : P ≠ ⊥ := b
 
 theorem BenderCore.normal_sup_conjugate [Finite K] (h : BenderCore q i e P t) :
     (P ⊔ conjugate P t).Normal := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   set H0 := P ⊔ conjugate P t with hH0
   have hD : cartan P t ≤ normalizer (H0 : Set K) := by
     have : cartan P t ≤ normalizer (P : Set K) ⊓ normalizer ((conjugate P t : Subgroup K) : Set K) := by
@@ -1043,7 +938,7 @@ theorem BenderCore.sup_zpowers_eq_top [Finite K] [IsSimpleGroup K] (h : BenderCo
   have hPp : conjugate P p = P := conjugate_eq_of_mem_borel (le_borel P hp)
   have hPm : conjugate P m = P := conjugate_eq_of_mem_borel hm
   have h1 : conjugate P x = conjugate (conjugate P t) m := by
-    rw [hxeq, ← conjugate_conjugate, ← conjugate_conjugate, hPp]
+    rw [hxeq, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hPp]
   have h2 : P ⊔ conjugate P x = ⊤ := by
     rw [h1]
     calc P ⊔ conjugate (conjugate P t) m
@@ -1077,7 +972,7 @@ section Orders
 
 theorem BenderCore.card_borel [Finite K] (h : BenderCore q i e P t) :
     Nat.card (borel P) = q ^ i * ((q - 1) * e) := by
-  rw [← h.sup_eq, card_sup_eq_mul_of_le_normalizer (cartan_le_borel P t) h.inf_eq, h.card_eq,
+  rw [← h.sup_eq, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (cartan_le_borel P t) h.inf_eq, h.card_eq,
     h.card_cartan]
 
 theorem BenderCore.card_group [Finite K] (h : BenderCore q i e P t) :
@@ -1089,11 +984,6 @@ theorem BenderCore.card_group [Finite K] (h : BenderCore q i e P t) :
 end Orders
 
 section Lemma32Extras
-
-theorem isCyclic_of_le_isCyclic {D A : Subgroup K} (hD : IsCyclic D) (hA : A ≤ D) :
-    IsCyclic A := by
-  have : IsCyclic (A.subgroupOf D) := inferInstance
-  exact (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hA)).mp this
 
 theorem BenderCore.isCyclic_commutator [Finite K] (h : BenderCore q i e P t) :
     IsCyclic ↥⁅cartan P t, Subgroup.zpowers t⁆ :=
@@ -1268,11 +1158,6 @@ theorem BenderCore.isSolvable_borel [Finite K] {Q : Sylow 2 K}
   have hsolq : Group.IsSolvable (↥(borel P) ⧸ P.subgroupOf (borel P)) := inferInstance
   exact Group.isSolvable_of_subgroup_quotient (P.subgroupOf (borel P))
 
-theorem isSolvable_of_le_isSolvable {A B : Subgroup K} (hAB : A ≤ B) [Group.IsSolvable B] :
-    Group.IsSolvable A :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAB)
-    (Subgroup.inclusion_injective hAB)
-
 end Solvable
 
 section Transitivity
@@ -1312,7 +1197,7 @@ section BruhatUnique
 theorem BenderCore.eq_of_bruhat_eq [Finite K] (h : BenderCore q i e P t) {p p' m m' : K}
     (hp : p ∈ P) (hp' : p' ∈ P) (hm : m ∈ borel P) (hm' : m' ∈ borel P)
     (heq : p * t * m = p' * t * m') : p = p' := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have h1 : (p * t)⁻¹ * (p' * t) ∈ borel P := by
     have : (p * t)⁻¹ * (p' * t) = m * m'⁻¹ := by
       have e1 : p' * t = p * t * m * m'⁻¹ := by
@@ -1433,3 +1318,52 @@ theorem BenderCore.sylow_eq_of_ne_bot [Finite K] {q i e : ℕ} {Q : Sylow 2 K} {
 end StronglyEmbeddedLemmas
 
 end CFSG.GH74.Uniqueness.Bender
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem kpack_commutator_mem_of_mem_sup {A C : Subgroup G}
+    (hAC : A ≤ Subgroup.normalizer (C : Set G))
+    (hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) {x y : G} (hx : x ∈ A ⊔ C)
+    (hy : y ∈ A ⊔ C) : x * y * x⁻¹ * y⁻¹ ∈ C := by
+  obtain ⟨a, ha, c, hc, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hAC).mp hx
+  obtain ⟨a', ha', c', hc', rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hAC).mp hy
+  have hkey : (a * c) * (a' * c') * (a * c)⁻¹ * (a' * c')⁻¹ =
+      (a * c * a⁻¹) * ((a * a') * c' * (a * a')⁻¹) *
+        ((a * a') * c⁻¹ * (a * a')⁻¹) *
+        ((a * a' * a⁻¹) * c'⁻¹ * (a * a' * a⁻¹)⁻¹) * (a * a' * a⁻¹ * a'⁻¹) := by
+    group
+  rw [hkey]
+  have h1 : a * c * a⁻¹ ∈ C := ksm_sig_mem hAC ha hc
+  have h2 : (a * a') * c' * (a * a')⁻¹ ∈ C :=
+    ksm_sig_mem hAC (A.mul_mem ha ha') hc'
+  have h3 : (a * a') * c⁻¹ * (a * a')⁻¹ ∈ C :=
+    ksm_sig_mem hAC (A.mul_mem ha ha') (C.inv_mem hc)
+  have h4 : (a * a' * a⁻¹) * c'⁻¹ * (a * a' * a⁻¹)⁻¹ ∈ C :=
+    ksm_sig_mem hAC (A.mul_mem (A.mul_mem ha ha') (A.inv_mem ha)) (C.inv_mem hc')
+  have h5 : a * a' * a⁻¹ * a'⁻¹ = 1 := by rw [hAcomm a ha a' ha']; group
+  rw [h5, mul_one]
+  exact C.mul_mem (C.mul_mem (C.mul_mem h1 h2) h3) h4
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem kpack_sq_mem_of_mem_sup {A C : Subgroup G}
+    (hAC : A ≤ Subgroup.normalizer (C : Set G)) (hA2 : ∀ a ∈ A, a * a = 1) {x : G}
+    (hx : x ∈ A ⊔ C) : x * x ∈ C := by
+  obtain ⟨a, ha, c, hc, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hAC).mp hx
+  have h1 : (a * c) * (a * c) = (a * c * a⁻¹) * (a * a) * c := by group
+  rw [h1, hA2 a ha, mul_one]
+  exact C.mul_mem (ksm_sig_mem hAC ha hc) hc
+
+end CFSG.LocalAnalysis.WeakClosure81

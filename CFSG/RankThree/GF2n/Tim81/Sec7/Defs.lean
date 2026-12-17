@@ -79,7 +79,7 @@ theorem Hyp.sigmaAt_eq (h : Hyp M V) : sigmaAt V = sigmaSet M V := by
 
 theorem Hyp.mem_sigmaAt_conjSubgroup_iff (h : Hyp M V) (a : G) {U : Subgroup G} :
     U ∈ sigmaAt (conjSubgroup a V) ↔ conjSubgroup a⁻¹ U ∈ sigmaSet M V := by
-  rw [sigmaAt, normalizer_conjSubgroup a V, h.normalizer_eq]
+  rw [sigmaAt, Stroth80.normalizer_conj_aux a V, h.normalizer_eq]
   exact mem_sigmaSet_conjSubgroup_iff a
 
 omit [Finite G] in

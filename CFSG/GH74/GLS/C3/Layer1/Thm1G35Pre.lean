@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1L3A7
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.GLS.C3.Layer1.Th2T1RelLeaves
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Aux
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem Pre35.hPker (E : Pre35 x y K T V W f z) :
     exact hφ
   have h3 := E.hcen h2
   have h4 : (⟨p, hpK⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
-  have h5 : p ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
+  have h5 : p ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
   have h6 := Back.Setup91.inf_pPrimeCoreOf_eq_bot K E.hPK.isPGroup
   have h7 : p ∈ (T ⊓ K) ⊓ pPrimeCoreOf 2 K := ⟨hpP, h5⟩
   rw [h6, Subgroup.mem_bot] at h7
@@ -101,11 +102,11 @@ theorem Pre35.card_P (E : Pre35 x y K T V W f z) : Nat.card ↥(T ⊓ K) = 8 := 
   have hodd : Odd (Nat.card (pPrimeCore 2 ↥K)) :=
     Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hcard : Nat.card (kBar K) = 2520 := Thm1L34.card_kBar_of_alt7 E.e7
-  rw [hK, hcard, Thm1L3A7.factorization_two_mul_odd hodd (by norm_num)] at h1
+  rw [hK, hcard, factorization_two_mul_of_odd_D4 hodd (by norm_num)] at h1
   rw [h1]
   have : (2520 : ℕ).factorization 2 = 3 := by
     have h2520 : (2520 : ℕ) = 2 ^ 3 * 315 := by norm_num
-    rw [h2520, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h2520, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [this]
@@ -152,7 +153,7 @@ theorem Pre35.P_inf_X (E : Pre35 x y K T V W f z) :
   have hwC : w ∈ centralizer ({x} : Set G) := E.hTC hwP.1
   have hxC : x ∈ centralizer ({x} : Set G) := mem_centralizer_singleton_iff.2 rfl
   have hfC := E.hfC
-  rcases klein_cases E.hx2 E.hf2 E.cfg.hxf hwX with h | h | h | h
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2 E.cfg.hxf hwX with h | h | h | h
   · exact h
   · exfalso
     subst h

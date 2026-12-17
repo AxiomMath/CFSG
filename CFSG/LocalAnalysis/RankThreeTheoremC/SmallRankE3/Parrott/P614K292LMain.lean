@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292LFrame
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -15,20 +16,6 @@ open scoped Pointwise
 namespace P614K292L
 
 variable {K : Type} [Field K] {p f : ℕ}
-
-theorem mulVec_ne_zero (a : GL (Fin 3) K) {u : Fin 3 → K} (hu : u ≠ 0) :
-    (a : Matrix (Fin 3) (Fin 3) K) *ᵥ u ≠ 0 := by
-  intro h
-  apply hu
-  have h' := congrArg (((a⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ ·) h
-  rwa [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec,
-    Matrix.mulVec_zero] at h'
-
-theorem scalar_mulVec (c : Kˣ) (u : Fin 3 → K) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      u = (c : K) • u := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
-    Matrix.smul_mulVec, Matrix.one_mulVec]
 
 theorem exists_commute_mulVec_eq {y : GL (Fin 3) K} {ℓ : K} (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ)
     (hy : (y : Matrix (Fin 3) (Fin 3) K) ^ 3 = ℓ • 1) {v w : Fin 3 → K} (hv : v ≠ 0)
@@ -79,7 +66,7 @@ theorem exists_mem_conj_smul_threeFrame_eq (hK : PiField true p f K)
         rw [mul_assoc l y, hzy, ← mul_assoc, hg'y, ← mul_assoc]
       exact mul_right_cancel h1
     refine ⟨l, Subgroup.mem_inf.mpr ⟨hl, Subgroup.mem_centralizer_singleton_iff.mpr hly⟩, ?_⟩
-    rw [conj_smul_threeFrame hly, ← hg'w, Units.val_mul, ← Matrix.mulVec_mulVec, scalar_mulVec,
+    rw [conj_smul_threeFrame hly, ← hg'w, Units.val_mul, ← Matrix.mulVec_mulVec, GH74.Uniqueness.Bender.Frame.scalar_mulVec,
       Matrix.mulVec_smul, threeFrame_smul _ _ c.ne_zero]
   have hyw : ∀ u : Fin 3 → K, (y : Matrix (Fin 3) (Fin 3) K) *ᵥ
       (((y⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ u) = u := fun u => by

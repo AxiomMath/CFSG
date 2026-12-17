@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Local.FittingMonoNormal
 import CFSG.FeitThompson.Local.MinimalPrimeCentralizerCounterexample
 import CFSG.FeitThompson.Local.MetacyclicCoprimeActionAbelian
 import CFSG.FeitThompson.Local.AbelianSylowNormalPrimeCentralizerFitting
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

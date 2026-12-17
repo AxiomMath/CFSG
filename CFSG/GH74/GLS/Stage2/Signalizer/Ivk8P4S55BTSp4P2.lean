@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -125,7 +126,7 @@ theorem false_of_point (h2 : (2 : F) ≠ 0) {I : Subgroup (StatedSp 2 F)}
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply]
     rw [h1] at hmid2
-    rcases eq_one_or_neg_one_of_sq h2 hmid2.symm (det_midB hfix (hsp x)) with h | h
+    rcases eq_one_or_neg_of_sq h2 hmid2.symm (det_midB hfix (hsp x)) with h | h
     · refine absurd ?_ hns
       have : x = 1 := Subtype.ext (Units.ext (by
         rw [Subgroup.coe_one, Units.val_one]

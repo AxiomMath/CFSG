@@ -61,7 +61,7 @@ theorem card_autIn_le_of_config {X : Type} [Group X] [Finite X] {D : Subgroup X}
     change d ^ k = g * d * g⁻¹ at hk
     refine ⟨k, Subtype.ext ?_⟩
     simp only [SubgroupClass.coe_zpow]
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hk
   let f : autIn (⊤ : Subgroup X) D → D × Subgroup.zpowers d' :=
     fun σ => ((σ : MulAut D) c', ⟨(σ : MulAut D) d', key σ σ.2⟩)
@@ -102,7 +102,7 @@ theorem automizer_m24
     Nonempty (Automizer B ≃* DihedralGroup 6) ∨ Nonempty (Automizer B ≃* GL23) := by
   obtain ⟨e⟩ := hL
   obtain ⟨-, -, h₃⟩ := ex27_transport M24.X_cube M24.Y_cube M24.Z_X M24.Z_Y M24.Z_ne
-    M24.factorization_card (e : L ≃* NativeSporadic.M24)
+    Sec21.Hering214.factorization_three_card_m24 (e : L ≃* NativeSporadic.M24)
   obtain ⟨i, ⟨f⟩⟩ := h₃ B hB
   rcases M24.automizer_B i with h | h
   · obtain ⟨q⟩ := h
@@ -114,9 +114,9 @@ theorem automizer_he {L : Type}
     [Group L] (hL : NativeSporadic.IsSporadic L .He) {B : Subgroup L} (hB : Nat.card B = 9) :
     Nonempty (Automizer B ≃* DihedralGroup 6) ∨ Nonempty (Automizer B ≃* GL23) := by
   obtain ⟨e⟩ := hL
-  obtain ⟨-, -, h₃⟩ := ex27_transport (He.facts.x_cube (specP 7 50) He.he_check)
-    (He.facts.y_cube (specP 7 50) He.he_check) (He.facts.z_x (specP 7 50) He.he_check)
-    (He.facts.z_y (specP 7 50) He.he_check) (He.facts.z_ne (specP 7 50) He.he_check)
+  obtain ⟨-, -, h₃⟩ := ex27_transport (He.facts.x_cube (specP 7 50) Certificates.certificate8001)
+    (He.facts.y_cube (specP 7 50) Certificates.certificate8001) (He.facts.z_x (specP 7 50) Certificates.certificate8001)
+    (He.facts.z_y (specP 7 50) Certificates.certificate8001) (He.facts.z_ne (specP 7 50) Certificates.certificate8001)
     He.factorization_card (e : L ≃* NativeSporadic.He)
   obtain ⟨i, ⟨f⟩⟩ := h₃ B hB
   rcases He.automizer_B i with h | h

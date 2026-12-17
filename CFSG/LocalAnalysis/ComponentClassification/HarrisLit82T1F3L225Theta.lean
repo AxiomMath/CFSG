@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L225Core
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public noncomputable section
 
@@ -10,19 +11,6 @@ open CFSG Subgroup
 open scoped commutatorElement Pointwise
 
 namespace F3L225
-
-theorem le_pPrimeCore_of_isSubnormal_of_odd {X : Type} [Group X] [Finite X] {S : Subgroup X}
-    (hS : S.IsSubnormal) (hodd : Odd (Nat.card S)) : S ≤ pPrimeCore 2 X := by
-  have key := F3L221.map_pPrimeCore_eq_inf hS
-  have htop : pPrimeCore 2 ↥S = ⊤ := by
-    apply top_unique
-    unfold pPrimeCore
-    apply le_sSup
-    refine ⟨inferInstance, ?_⟩
-    rw [Subgroup.card_top]
-    exact Nat.coprime_two_left.mpr hodd
-  rw [htop, ← MonoidHom.range_eq_map, range_subtype] at key
-  exact inf_eq_left.mp key.symm
 
 variable {Q : Type} [Group Q] [Finite Q]
 
@@ -235,7 +223,7 @@ theorem commute_of_three {L M : Subgroup Q} {t : Q} (hLs : L.IsSubnormal)
       · rintro ⟨-, h⟩
         exact Subtype.ext h
     rw [hCHeq, GroupTheory.isSubnormal_subgroupOf_subgroupOf_iff inf_le_left]
-    exact F3L226.isSubnormal_subgroupOf_mono inf_le_right
+    exact isSubnormal_subgroupOf_mono inf_le_right
       (show (M.subgroupOf (centralizer {t})).IsSubnormal from hM.2.1)
   have hMCH : M.subgroupOf H ≤ CH := by
     intro m hm
@@ -243,7 +231,7 @@ theorem commute_of_three {L M : Subgroup Q} {t : Q} (hLs : L.IsSubnormal)
     apply Subtype.ext
     exact mem_centralizer_singleton_iff.mp (hM.1 hm)
   have hMPs : ((M.subgroupOf H).subgroupOf P).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hMCH hCHP hMHs hCHn.isSubnormal
+    fj_isSubnormal_subgroupOf_trans hMCH hCHP hMHs hCHn.isSubnormal
   set Mt := (M.subgroupOf H).map π with hMt
   have hMtC : Mt ≤ centralizer ({tt} : Set (↥H ⧸ C)) := by
     rintro _ ⟨m, hm, rfl⟩
@@ -305,7 +293,7 @@ theorem commute_of_three {L M : Subgroup Q} {t : Q} (hLs : L.IsSubnormal)
       rw [← hmx, ← map_pow, hsC]
     rw [hx1, orderOf_one] at hx
     exact absurd hx (by norm_num)
-  have hMtO := le_pPrimeCore_of_isSubnormal_of_odd hMts hMtodd
+  have hMtO := GH74.Generic.S1.Exo.nb_le_pPrimeCore_of_odd hMts hMtodd
   intro y hy ⟨n, hyn⟩ l hl
   have hyH : y ∈ H := hMH hy
   set w : ↥(centralizer ({tt} : Set (↥H ⧸ C))) := ⟨π ⟨y, hyH⟩, hMtC ⟨⟨y, hyH⟩, hy, rfl⟩⟩ with hw

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XFinal
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,38 +19,6 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylo
 section Abstract
 
 variable {E : Type} [Group E]
-
-theorem eq_of_card_two {Q : Subgroup E} (hQ2 : Nat.card Q = 2) {x y : E} (hx : x ∈ Q)
-    (hy : y ∈ Q) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  by_contra hxy
-  have hsub : ({1, x, y} : Set E) ⊆ Q := by
-    intro z hz
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-    rcases hz with rfl | rfl | rfl
-    · exact one_mem Q
-    · exact hx
-    · exact hy
-  have h1 : (1 : E) ∉ ({x, y} : Set E) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨hx1.symm, hy1.symm⟩
-  have h3 : ({1, x, y} : Set E).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem h1, Set.ncard_pair hxy]
-  have h7 : (Q : Set E).ncard = 2 := hQ2
-  have h6 := Set.ncard_le_ncard hsub (Set.finite_of_ncard_ne_zero (by rw [h7]; norm_num))
-  omega
-
-theorem le_center_of_card_two {Q : Subgroup E} [hQ : Q.Normal] (hQ2 : Nat.card Q = 2) :
-    Q ≤ center E := by
-  intro q hq
-  rw [mem_center_iff]
-  intro g
-  by_cases hq1 : q = 1
-  · rw [hq1, one_mul, mul_one]
-  · have h1 : g * q * g⁻¹ ∈ Q := hQ.conj_mem q hq g
-    have h2 : g * q * g⁻¹ ≠ 1 := fun h => hq1 (conj_eq_one_iff.mp h)
-    have h3 := eq_of_card_two hQ2 h1 hq h2 hq1
-    calc g * q = g * q * g⁻¹ * g := by group
-      _ = q * g := by rw [h3]
 
 theorem openPCore_normal (p : ℕ) : (CFSG.Open.pCore p E).Normal :=
   ⟨fun x hx g => by
@@ -80,13 +51,13 @@ theorem eq_bot_of_normal_odd_quotient {Q : Subgroup E} [Q.Normal] (hQc : Q ≤ c
     rw [h1]
     exact one_mem N
   have hcard : Nat.card N * 2 = Nat.card N' := by
-    have h := card_map_mul_card_inf_ker (QuotientGroup.mk' Q) N'
+    have h := card_map_mul_card_ker_inf (QuotientGroup.mk' Q) N'
     rwa [map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective Q), QuotientGroup.ker_mk',
       inf_eq_left.mpr hQN', hQ2] at h
   have hQcard : Nat.card (Q.subgroupOf N') = 2 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hQN').toEquiv, hQ2]
   have hP₀ : Nat.card (Q.subgroupOf N') = 2 ^ (Nat.card N').factorization 2 := by
-    rw [hQcard, ← hcard, Nat.factorization_mul hNodd.pos.ne' two_ne_zero, Finsupp.add_apply,
+    rw [hQcard, ← hcard, Nat.factorization_mul hNodd.pos.ne' two_ne_zero, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hNodd.not_two_dvd_nat, zero_add,
       Nat.Prime.factorization_self Nat.prime_two, pow_one]
   set PS := Sylow.ofCard (Q.subgroupOf N') hP₀ with hPS
@@ -134,7 +105,7 @@ theorem false_of_card_pCore_eq_two {Sb Tb : Subgroup E} (hSb : IsSylowOf 2 Sb �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := CFSG.Open.pCore 2 E with hQdef
   have hQn : Q.Normal := openPCore_normal 2
-  have hQc : Q ≤ center E := le_center_of_card_two hQ2
+  have hQc : Q ≤ center E := normal_card_two_le_center hQ2
   set ψ := QuotientGroup.mk' Q with hψdef
   have hψker : ∀ x, ψ x = 1 ↔ x ∈ Q := fun x => QuotientGroup.eq_one_iff x
   obtain ⟨t, htT, htQ⟩ : ∃ t ∈ Tb, t ∉ Q := by
@@ -143,7 +114,7 @@ theorem false_of_card_pCore_eq_two {Sb Tb : Subgroup E} (hSb : IsSylowOf 2 Sb �
     have h1 := card_le_of_le (show Tb ≤ Q from h)
     omega
   have hcardTψ : Nat.card (Tb.map ψ) = 2 := by
-    have h := card_map_mul_card_inf_ker ψ Tb
+    have h := card_map_mul_card_ker_inf ψ Tb
     rw [show ψ.ker = Q from QuotientGroup.ker_mk' Q, inf_eq_left.mpr hQT, hQ2, hT4] at h
     omega
   have hsame : ∀ x ∈ Tb, x ∉ Q → ψ x = ψ t := fun x hx hxQ =>
@@ -152,7 +123,7 @@ theorem false_of_card_pCore_eq_two {Sb Tb : Subgroup E} (hSb : IsSylowOf 2 Sb �
   have hconj : ∀ x g : E, x ∉ Q → g⁻¹ * x * g ∉ Q := fun x g hx h => hx (by
     have h1 := hQn.conj_mem _ h g
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1)
-  obtain ⟨SbS, hSbS⟩ := exists_sylow_eq_of_isSylowOf_top hSb
+  obtain ⟨SbS, hSbS⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hSb
   set St := SbS.mapSurjective (QuotientGroup.mk'_surjective Q) with hStdef
   have hSt : (St : Subgroup (E ⧸ Q)) = Sb.map ψ := by
     rw [hStdef, Sylow.coe_mapSurjective, hSbS]
@@ -233,7 +204,7 @@ theorem caseA (hgold : GoldschmidtTheoremA) {S T : Subgroup G} (hS : IsSylowOf 2
       Nonempty (↥(normalClosure (T : Set G)) ⧸
         CFSG.Assembly.oddCore ↥(normalClosure (T : Set G)) ≃* PSU3 2 2) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨P₀, hP₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have hTP₀ : T ≤ (P₀ : Subgroup G) := by rw [hP₀]; exact hTS
   obtain ⟨hGa, hGb, hGc⟩ := hgold G P₀ T hTP₀ hTel.1 (by rw [hP₀]; exact hsc)
   set M := normalClosure (T : Set G) with hMdef
@@ -311,10 +282,10 @@ theorem caseA (hgold : GoldschmidtTheoremA) {S T : Subgroup G} (hS : IsSylowOf 2
       (MulEquiv.isSimpleGroup_congr Subgroup.topEquiv).mp (isSimpleGroup_component hLE hZE hK)
     have hgst : CFSG.Open.goldschmidtSimpleType (BarGroup M) := by
       have hZK := center_component_eq_bot hLE hZE hK
-      exact goldschmidtSimpleType_of_mulEquiv (Subgroup.topEquiv.symm.trans
+      exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv (Subgroup.topEquiv.symm.trans
         (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZK.symm)))
         (hCE ⊤ hK)
-    obtain ⟨SbS, hSbS⟩ := exists_sylow_eq_of_isSylowOf_top hSb
+    obtain ⟨SbS, hSbS⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hSb
     have hΩab : IsMulCommutative (CFSG.Goldschmidt.Omega1 (SbS : Subgroup (BarGroup M))) := by
       rw [hSbS]
       exact hab

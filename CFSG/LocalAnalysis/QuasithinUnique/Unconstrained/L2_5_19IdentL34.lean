@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentOrd
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabL34
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,24 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint CFSG.Quasithin
 open CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four.Native
 open CFSG.ComponentClassification.OuterAutomorphisms
 open scoped commutatorElement
-
-open scoped commutatorElement in
-theorem commutatorElement_mul_central {H : Type*} [Group H] {k₁ k₂ z₁ z₂ : H}
-    (h₁ : z₁ ∈ Subgroup.center H) (h₂ : z₂ ∈ Subgroup.center H) :
-    ⁅k₁ * z₁, k₂ * z₂⁆ = ⁅k₁, k₂⁆ := by
-  have c₁ : ∀ g : H, g * z₁ = z₁ * g := Subgroup.mem_center_iff.mp h₁
-  have c₂ : ∀ g : H, g * z₂ = z₂ * g := Subgroup.mem_center_iff.mp h₂
-  have s1 : z₁ * k₂ = k₂ * z₁ := (c₁ k₂).symm
-  have s2 : z₁ * z₂ * z₁⁻¹ = z₂ := by rw [c₂ z₁]; group
-  have s3 : z₂ * k₁⁻¹ * z₂⁻¹ = k₁⁻¹ := by rw [← c₂ k₁⁻¹]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc k₁ * z₁ * (k₂ * z₂) * (k₁ * z₁)⁻¹ * (k₂ * z₂)⁻¹
-      = k₁ * (z₁ * k₂) * z₂ * z₁⁻¹ * k₁⁻¹ * z₂⁻¹ * k₂⁻¹ := by group
-    _ = k₁ * (k₂ * z₁) * z₂ * z₁⁻¹ * k₁⁻¹ * z₂⁻¹ * k₂⁻¹ := by rw [s1]
-    _ = k₁ * k₂ * (z₁ * z₂ * z₁⁻¹) * k₁⁻¹ * z₂⁻¹ * k₂⁻¹ := by group
-    _ = k₁ * k₂ * z₂ * k₁⁻¹ * z₂⁻¹ * k₂⁻¹ := by rw [s2]
-    _ = k₁ * k₂ * (z₂ * k₁⁻¹ * z₂⁻¹) * k₂⁻¹ := by group
-    _ = k₁ * k₂ * k₁⁻¹ * k₂⁻¹ := by rw [s3]
 
 section L34
 
@@ -70,7 +56,7 @@ theorem IdentSetting.l34_core
   have hord : orderOf τ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hτ2) hτ1
   let ρ : ↥K →* ↥S := (Tab.quotProj e0).comp (Subgroup.inclusion hKX)
   obtain ⟨hKsimple, a, b, hab⟩ := isKType_simple hs.ktype
-  have hKcenter : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_nonab ⟨a, b, hab⟩
+  have hKcenter : Subgroup.center ↥K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨a, b, hab⟩
   have hρinj : Function.Injective ρ := by
     rw [injective_iff_map_eq_one]
     intro k hk
@@ -168,8 +154,8 @@ theorem IdentSetting.l34_core
     set C := X ⊓ Subgroup.centralizer ({t} : Set G) with hCdef
     set Rr := CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf C with hRdef
     have hKR : K ≤ Rr := le_perfectResidualOf hs.perfect_K hKXt
-    have hRC : Rr ≤ C := perfectResidualOf_le C
-    have hRperf : ⁅Rr, Rr⁆ = Rr := perfectResidualOf_perfect C
+    have hRC : Rr ≤ C := OddStandard.Seitz77.prOf_le C
+    have hRperf : ⁅Rr, Rr⁆ = Rr := OddStandard.Seitz77.prOf_perfect C
     have hCKZ : ∀ x : ↥X, (x : G) ∈ C →
         ∃ k : ↥K, ∃ z ∈ Subgroup.center ↥X, x = Subgroup.inclusion hKX k * z := by
       intro x hx
@@ -205,7 +191,7 @@ theorem IdentSetting.l34_core
         have h3 : ⁅(⟨a, haC.1⟩ : ↥X), ⟨b, hbC.1⟩⁆ =
             ⁅Subgroup.inclusion hKX k₁, Subgroup.inclusion hKX k₂⁆ := by
           rw [h₁, h₂]
-          exact commutatorElement_mul_central hz₁ hz₂
+          exact commutatorElement_mul_center hz₁ hz₂
         have h4 := congrArg (Subtype.val : ↥X → G) h3
         have h5 : ⁅a, b⁆ = ⁅(k₁ : G), (k₂ : G)⁆ := by
           simpa [commutatorElement_def] using h4
@@ -222,7 +208,7 @@ theorem tabIdentFor_l3Four
   have hc : Subgroup.center ↥X = ⊥ := hs.center_eq_bot_of_simple hsimple
   have hmodel' :
       CFSG.Assembly.LowTwoRank.StatedClassicalModel (↥X ⧸ Subgroup.center ↥X) .PSL 3 2 2 :=
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    StatedAPI.statedClassicalModel_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm hmodel
   obtain ⟨hL32, hout, hK⟩ := hs.l34_core hmodel'
   refine ⟨?_, hK, fun hbig => ?_, fun _ => Or.inl ⟨hL32, hmodel', hout⟩, fun hA6 => ?_⟩
@@ -242,7 +228,7 @@ theorem tabIdentFor_coverL34
   obtain ⟨-, hZc, hmodel⟩ := hX
   have hmodel' :
       CFSG.Assembly.LowTwoRank.StatedClassicalModel (↥X ⧸ Subgroup.center ↥X) .PSL 3 2 2 :=
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    StatedAPI.statedClassicalModel_of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq hZc).symm hmodel
   obtain ⟨hL32, hout, hK⟩ := hs.l34_core hmodel'
   refine ⟨?_, hK, fun hbig => ?_, fun _ => Or.inl ⟨hL32, hmodel', hout⟩, fun hA6 => ?_⟩

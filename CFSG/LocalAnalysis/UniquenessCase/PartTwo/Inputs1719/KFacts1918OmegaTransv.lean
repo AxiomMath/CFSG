@@ -30,7 +30,7 @@ private theorem exists_transvection_data {W : Type*} [AddCommGroup W] [Module (Z
   have hφf : ∀ x, φ x = f x • u := by
     intro x
     have h1 : e (f x) = ⟨φ x, hrange x⟩ := by
-      rw [hf, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      rw [hf, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       rfl
     have h2 := congrArg Subtype.val h1
     rw [he, LinearEquiv.toSpanNonzeroSingleton_apply] at h2
@@ -83,7 +83,8 @@ theorem isTransvection_of_rank_sub_one_eq_one {g : GL ι (ZMod 2)} (hg : g * g =
       _ = 0 := by rw [h2, h2]; exact sub_self 0
   have hrankφ : Module.finrank (ZMod 2) (LinearMap.range φ) = 1 := by
     rw [show φ = ((g : Matrix ι ι (ZMod 2)) - 1).mulVecLin from rfl]
-    simpa only [Matrix.rank] using hr
+    rw [Matrix.finrank_range_mulVecLin]
+    simpa only [← Matrix.cRank_toNat_eq_rank] using hr
   obtain ⟨v, f, hv, hf, hfv, hgx⟩ :=
     @exists_transvection_data (ι → ZMod 2) _
       (@Pi.module ι (fun _ => ZMod 2) (ZMod 2) _ _ (fun _ => Semiring.toModule)) T φ hφg hφφ

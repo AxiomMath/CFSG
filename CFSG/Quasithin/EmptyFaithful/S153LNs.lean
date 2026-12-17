@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153LSolv
 public import CFSG.Quasithin.EmptyFaithful.S153LNsf3
 public import CFSG.Quasithin.EmptyFaithful.S153LComp
 public import CFSG.Quasithin.EmptyFaithful.S153LList3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,20 +29,6 @@ theorem comp_map_conj_eq {J : Subgroup Ω} {y : Ω} (hy : ∀ x, x ∈ J ↔ y *
   · intro hx
     refine ⟨y⁻¹ * x * y, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
     exact (hy _).mpr (by simpa [mul_assoc] using hx)
-
-theorem comp_mem_normalizer_of_map_eq {K : Subgroup Ω} {y : Ω}
-    (h : K.map (MulAut.conj y).toMonoidHom = K) : y ∈ Subgroup.normalizer (K : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    have : y * k * y⁻¹ ∈ K.map (MulAut.conj y).toMonoidHom := ⟨k, hk, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hk
-    rw [← h] at hk
-    obtain ⟨k', hk', e⟩ := hk
-    have : k' = k := (MulAut.conj y).injective (by simpa using e)
-    rwa [← this]
 
 theorem comp_map_conj_three {K : Subgroup Ω} {y : Ω} (hy3 : y ^ 3 = 1) :
     ((K.map (MulAut.conj y).toMonoidHom).map (MulAut.conj y).toMonoidHom).map
@@ -73,7 +60,7 @@ theorem comp_normalizes_of_two {J N₁ N₂ K : Subgroup Ω} {y : Ω}
   have hK₁ : K.map c ∈ cComp J := comp_conj_mem_cComp hy hK
   have hK₂ : (K.map c).map c ∈ cComp J := comp_conj_mem_cComp hy hK₁
   by_cases h1 : K.map c = K
-  · exact comp_mem_normalizer_of_map_eq h1
+  · exact mem_normalizer_of_map_conj_eq_self h1
   · exfalso
     have h2 : (K.map c).map c ≠ K.map c := fun h =>
       h1 (Subgroup.map_injective (MulAut.conj y).injective h)
@@ -102,7 +89,7 @@ theorem comp_not_isSolvable_of_quasisimple {J N : Subgroup (MulAut V)} (hNJ : N 
   have hNs : Group.IsSolvable ↥N :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hNJ)
       (Subgroup.inclusion_injective hNJ)
-  have hnt : Nontrivial ↥N := (Subgroup.nontrivial_iff_ne_bot N).mpr (SBc3.ne_bot_of_isQuasisimple hq)
+  have hnt : Nontrivial ↥N := (Subgroup.nontrivial_iff_ne_bot N).mpr (S152V.ne_bot_of_quasisimple hq)
   have hperf : Group.IsPerfect ↥N := hq.1
   have := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥N
   rw [Group.IsPerfect.commutator_eq_top] at this
@@ -144,7 +131,7 @@ theorem ns_main (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
         simpa [mul_assoc] using h1
       have hoffJ : IsFFStarOffender Js (B1.conjAut h Bs) :=
         ⟨hle, hoff.2.1, hoff.2.2.1, hoff.2.2.2⟩
-      exact B6.le_ffJ hoffJ (B1.mem_conjAut.mpr (by simpa [mul_assoc] using hb))
+      exact B19.le_ffJ hoffJ (B1.mem_conjAut.mpr (by simpa [mul_assoc] using hb))
     rwa [← hJgen] at hle
   have hB53 : B53Hyp Js :=
     ⟨hO2J, hffJ, ↥Js, inferInstance, inferInstance, ⊥, inferInstance, hSQ,
@@ -194,8 +181,8 @@ theorem ns_main (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
       exact K.mul_mem hk this
     have hnorm : (⁅K, Ys⁆.subgroupOf K).Normal :=
       (Subgroup.normal_subgroupOf_iff hle).2 fun h k hh hk =>
-        (Subgroup.mem_normalizer_iff.mp (A3.le_normalizer_commutator_left K Ys hk) h).mp hh
-    rcases A3.eq_top_or_le_center_of_subnormal hq.1 hnorm.isSubnormal with htop | hcen
+        (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left K Ys hk) h).mp hh
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq.1 hnorm.isSubnormal with htop | hcen
     · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.1 htop)
     · exfalso
       have hcommz : ∀ z ∈ ⁅K, Ys⁆, ∀ k ∈ K, k * z = z * k := fun z hz k hk => by

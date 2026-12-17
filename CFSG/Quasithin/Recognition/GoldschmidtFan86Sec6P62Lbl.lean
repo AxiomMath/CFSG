@@ -71,3 +71,15 @@ theorem labZ_z (F : FanTree Γ G) {α : V} (hα : valence Γ α = 5) {z : G}
 end P62
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.AsmL
+open SimpleGraph
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V} (F : FanTree Γ G) (L : ZLab Γ G)
+
+omit F in
+public theorem cinv_lab {α : V} (hα : valence Γ α = 5) : L.z α ∈ Cinv G α :=
+  P62.cinv_iff.2 (L.isCentral α hα)
+
+end CFSG.Quasithin.Fan86.AsmL

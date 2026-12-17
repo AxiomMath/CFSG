@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagCartan
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticEndNode
 public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -69,15 +70,6 @@ namespace TableBF4
 
 variable {p r : ℕ} {R R' : Type} [Group R] [Group R']
 
-theorem ggTorusLift_of_mulEquiv (e : R ≃* R') (h : GGTorusLift p r R') : GGTorusLift p r R := by
-  intro L' _ _ ψ hψ hker hperf
-  have hk : (e.toMonoidHom.comp ψ).ker = ψ.ker := by
-    ext l
-    simp [MonoidHom.mem_ker]
-  obtain ⟨U, E, hU, hU2, hEU, hE, hEc, hEk⟩ :=
-    h L' (e.toMonoidHom.comp ψ) (e.surjective.comp hψ) (by rw [hk]; exact hker) hperf
-  exact ⟨U, E, hU, hU2, hEU, hE, hEc, by rwa [hk] at hEk⟩
-
 theorem ggEndNodeElt_of_mulEquiv (e : R ≃* R') (h : GGEndNodeElt p r R') :
     GGEndNodeElt p r R := by
   intro A hA hr h3
@@ -87,7 +79,7 @@ theorem ggEndNodeElt_of_mulEquiv (e : R ≃* R') (h : GGEndNodeElt p r R') :
     h (A.map e.toMonoidHom) (TableB.isElemAbelian_map hA _) (hcard ▸ hr) (hcard ▸ h3)
   have hC : Subgroup.centralizer ({e.toMonoidHom t} : Set R') =
       (Subgroup.centralizer ({t} : Set R)).map e.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton e t).symm
+    (map_centralizer_singleton_eq e t).symm
   have hL : LargeEvenLayer (Subgroup.centralizer ({e.toMonoidHom t} : Set R')) =
       (LargeEvenLayer (Subgroup.centralizer ({t} : Set R))).map e.toMonoidHom := by
     rw [hC, largeEvenLayer_map_of_injective _ e.injective]

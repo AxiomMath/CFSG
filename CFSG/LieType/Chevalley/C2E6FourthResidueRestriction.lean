@@ -154,7 +154,7 @@ theorem rhoMinus_injective :
   intro l hl
   have h : (psiL l : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = LinearMap.id :=
     linearMap_ext_embed fun v => by
-      rw [LinearEquiv.coe_coe, ← embed_rhoMinus, hl]
+      rw [LinearEquiv.coe_toLinearMap, ← embed_rhoMinus, hl]
       rfl
   have h1 : psiL l = 1 := LinearEquiv.toLinearMap_injective h
   have h2 : (⟨l, stdLevi_fourthJ_le_groupD l.2⟩ : groupD) = 1 :=
@@ -251,3 +251,15 @@ theorem map_tailFlag_rhoMinus_of_mem
   map_tailFlag_rhoMinus (psiD_mem_borel hl _) hk1 hk
 
 end CFSG.LieType.Chevalley.C2E6Std.FourthResidue
+
+end
+
+namespace CFSG.Monster.B.TwoA.Amalgam
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Std
+
+public theorem _root_.CFSG.Monster.B.TwoA.Amalgam.fourthJ_eq_setOf : FourthResidue.fourthJ = {j : Fin 4 | j ≠ 3} := by
+  ext j
+  fin_cases j <;> simp [FourthResidue.fourthJ]
+
+end CFSG.Monster.B.TwoA.Amalgam

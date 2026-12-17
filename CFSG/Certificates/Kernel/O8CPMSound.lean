@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.O8SoundDefs
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.SiftEq
 import CFSG.Certificates.Kernel.F2WordSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -57,22 +58,11 @@ open CFSG.KC.Enum (pidn permOK pg pcomp)
 
 open CFSG.Monster.B.Co2 PA
 
-private theorem prep_unique' {n w P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : Orb.PRep n w P g)
-    (hh : Orb.PRep n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
 private theorem range_of_prep {n w P : ℕ} {g : Equiv.Perm (Fin n)} (h : Orb.PRep n w P g) :
     CFSG.KC.Enum.allN n (fun i => Nat.blt (pg w (mask w) P i) n) = true :=
   Orb.allN_iff.2 fun i hi => by
     rw [Nat.blt_eq, h ⟨i, hi⟩]
     exact (g ⟨i, hi⟩).2
-
-private theorem perm_head {n w kS kO nb BP : ℕ} {PS PSI : ℕ → ℕ} {D : List (List Int)}
-    (hh : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    CFSG.KC.Enum.allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold headK at hh
-  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hh
-  exact hh.2.2.2.2.1
 
 private theorem perm_facts {n w P : ℕ} (h : permOK n w (mask w) (n * w) P P = true) :
     ∃ s : Equiv.Perm (Fin n), Rep n (unpack n w P) s ∧ s⁻¹ = s ∧ P >>> (n * w) = 0 ∧
@@ -91,18 +81,18 @@ private theorem conj_unpack {n w SG X : ℕ} {s : Equiv.Perm (Fin n)} (h32 : n <
     (hR : Rep n (unpack n w SG) s) (hs : s⁻¹ = s) (hshr : SG >>> (n * w) = 0) :
     conjA n (unpack n w SG) (unpack n w X) = unpack n w (pc n w (pc n w SG X) SG) := by
   have hSG : ∀ i < n, pg w (mask w) SG i < n := fun i hi => by
-    rw [← Orb.unpack_get hi]
+    rw [← SporSch.unpack_getT hi]
     exact hR.lt hi
   have hRi : Rep n (invCand n (unpack n w SG)) s := by
     have := rep_invCand hR
     rwa [hs] at this
-  apply arr_ext (by simp [conjA, compA]) (unpack_size _ _ _)
+  apply KLC.E8.arr_ext8 (by simp [conjA, compA]) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
   intro i hi
   have h1 : (invCand n (unpack n w SG))[i]! = pg w (mask w) SG i := by
-    rw [hRi.apply hi, ← hR.apply hi, Orb.unpack_get hi]
+    rw [hRi.apply hi, ← hR.apply hi, SporSch.unpack_getT hi]
   unfold conjA
-  rw [compA_get hi, h1, compA_get (hSG i hi), Orb.unpack_get (hSG i hi), unpack_get' hshr,
-    Orb.unpack_get hi, pg_conj h32 hSG hi]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, h1, CertificateChecks.KernelSpor.OddCore.compA_get (hSG i hi), SporSch.unpack_getT (hSG i hi), unpack_get' hshr,
+    SporSch.unpack_getT hi, pg_conj h32 hSG hi]
 
 private theorem range_conj {n w SG X : ℕ} (h32 : n < 2 ^ 32) (hn0 : 0 < n)
     (hSG : ∀ i < n, pg w (mask w) SG i < n) (hshr : SG >>> (n * w) = 0) :
@@ -111,10 +101,10 @@ private theorem range_conj {n w SG X : ℕ} (h32 : n < 2 ^ 32) (hn0 : 0 < n)
     rw [Nat.blt_eq, pg_conj h32 hSG hi]
     by_cases hm : pg w (mask w) X (pg w (mask w) SG i) < n
     · exact hSG _ hm
-    · rw [pg_high hshr (by omega)]
+    · rw [SporSch.pg_hi hshr (by omega)]
       exact hn0
 
-private theorem popc_mod (x : ℕ) : ∀ m,
+public theorem popc_mod (x : ℕ) : ∀ m,
     popc m x % 2 = (CFSG.EvenSmallLie.UnitarySix.YamadaPar.xorFold m fun j => x.testBit j).toNat
   | 0 => rfl
   | m + 1 => by
@@ -126,10 +116,10 @@ private theorem popc_mod (x : ℕ) : ∀ m,
     cases CFSG.EvenSmallLie.UnitarySix.YamadaPar.xorFold m (fun j => x.testBit j) <;>
       cases x.testBit m <;> rfl
 
-private theorem toNat_testBit0 (b : Bool) : b.toNat.testBit 0 = b := by
+public theorem toNat_testBit0 (b : Bool) : b.toNat.testBit 0 = b := by
   cases b <;> rfl
 
-private theorem bvecK_eq (RP y : ℕ) : bmulVec 6 6 (decR RP) y = bvecK RP y ∧ bvecK RP y < 64 := by
+public theorem bvecK_eq (RP y : ℕ) : bmulVec 6 6 (decR RP) y = bvecK RP y ∧ bvecK RP y < 64 := by
   have hf : ∀ i < 6, par6 (Nat.land (frow RP i) y) < 2 ^ 1 := fun i _ =>
     Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
   have he : bvecK RP y = orN 6 fun i => par6 (Nat.land (frow RP i) y) <<< (1 * i) := by
@@ -174,12 +164,12 @@ theorem sig_sound {n w : Nat} {σ R : Array ℕ} {ψ uA : ℕ → Array ℕ} {US
   have hperm := perm_head hh
   have h32 : n < 2 ^ 32 := by omega
   unfold sigOK at h
-  simp only [ctAndB_eq, Bool.and_eq_true, ctAllN_iff] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, FixBoundK.Pair.fbkP_allN] at h
   obtain ⟨hpS, -, hconj, hu⟩ := h
   subst hσ hR
   obtain ⟨s, hR, hs, hshr, -⟩ := perm_facts hpS
   have hSG : ∀ i < n, pg w (mask w) SG i < n := fun i hi => by
-    rw [← Orb.unpack_get hi]
+    rw [← SporSch.unpack_getT hi]
     exact hR.lt hi
   have hψ' : ∀ y < 64, ψ y = unpack n w (PSI y) := fun y hy => unpack_of_toList (hψ y hy)
   unfold sigCheckG
@@ -214,8 +204,8 @@ theorem coset_sound {g8 g9 : Array ℕ} {AS OS : Array (Array ℕ)} {AB OB : Arr
   have hn : (360 : ℕ) < 16777216 := by decide
   have hw : (360 : ℕ) + 1 < 2 ^ 9 := by decide
   unfold cosetOK at h
-  simp only [ctAndB_eq, ctOrB_eq, ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    ctAllN_iff] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+    FixBoundK.Pair.fbkP_allN] at h
   obtain ⟨hw1, hw2, hw3, hw4, hw5, hw6, hw7, hw8, hw9⟩ := h
   subst h8 h9
   have hr := rep_permOfArr (Orb.isInvA_unpack
@@ -229,24 +219,24 @@ theorem coset_sound {g8 g9 : Array ℕ} {AS OS : Array (Array ℕ)} {AB OB : Arr
     rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5) with
       rfl | rfl | rfl | rfl | rfl | rfl
     · have hs : (idA 360).size = 360 := Array.size_ofFn
-      exact arr_eq_of_rep hs (unpack_size _ _ _) rep_idA (Orb.rep_unpack (Orb.prep_pidn hn hw))
+      exact Monster.B.Mathieu.eq_of_rep_of_size hs (SporSch.RuOrbKS.unpack_sizeR _ _ _) rep_idA (Orb.rep_unpack (Orb.prep_pidn hn hw))
     · rfl
     · rfl
     · have hs : (compA 360 (unpack 360 9 G8) (unpack 360 9 G9)).size = 360 := Array.size_ofFn
       have e : wK G8 G9 3 = pcomp 360 9 (mask 9) G8 G9 := rfl
       rw [e]
-      exact arr_eq_of_rep hs (unpack_size _ _ _) (rep_compA hr.1 ht.1)
+      exact Monster.B.Mathieu.eq_of_rep_of_size hs (SporSch.RuOrbKS.unpack_sizeR _ _ _) (rep_compA hr.1 ht.1)
         (Orb.rep_unpack (Orb.prep_pcomp h32 hP8 hP9))
     · have hs : (compA 360 (unpack 360 9 G8) (unpack 360 9 G8)).size = 360 := Array.size_ofFn
       have e : wK G8 G9 4 = pcomp 360 9 (mask 9) G8 G8 := rfl
       rw [e]
-      exact arr_eq_of_rep hs (unpack_size _ _ _) (rep_compA hr.1 hr.1)
+      exact Monster.B.Mathieu.eq_of_rep_of_size hs (SporSch.RuOrbKS.unpack_sizeR _ _ _) (rep_compA hr.1 hr.1)
         (Orb.rep_unpack (Orb.prep_pcomp h32 hP8 hP8))
     · have hs : (compA 360 (compA 360 (unpack 360 9 G8) (unpack 360 9 G8))
           (unpack 360 9 G9)).size = 360 := Array.size_ofFn
       have e : wK G8 G9 5 = pcomp 360 9 (mask 9) (pcomp 360 9 (mask 9) G8 G8) G9 := rfl
       rw [e]
-      exact arr_eq_of_rep hs (unpack_size _ _ _)
+      exact Monster.B.Mathieu.eq_of_rep_of_size hs (SporSch.RuOrbKS.unpack_sizeR _ _ _)
         (rep_compA (rep_compA hr.1 hr.1) ht.1)
         (Orb.rep_unpack (Orb.prep_pcomp h32 (Orb.prep_pcomp h32 hP8 hP8) hP9))
   have hg : ∀ j < 6, ∃ g : Equiv.Perm (Fin 360),
@@ -263,7 +253,7 @@ theorem coset_sound {g8 g9 : Array ℕ} {AS OS : Array (Array ℕ)} {AB OB : Arr
     intro A B X Y a b hA hX hB hY hs
     have hP := Orb.prep_pcomp h32 hX hY
     have e : compA 360 A B = unpack 360 9 (pc 360 9 X Y) :=
-      arr_eq_of_rep (by simp [compA]) (unpack_size _ _ _) (rep_compA hA hB) (Orb.rep_unpack hP)
+      Monster.B.Mathieu.eq_of_rep_of_size (by simp [compA]) (SporSch.RuOrbKS.unpack_sizeR _ _ _) (rep_compA hA hB) (Orb.rep_unpack hP)
     unfold memG
     rw [e]
     exact (siftK_eq hbO hpO hlO rfl (PF.pcomp_shr _ _ h32 (by decide)) (range_of_prep hP)).trans hs
@@ -307,19 +297,19 @@ theorem coset_sound {g8 g9 : Array ℕ} {AS OS : Array (Array ℕ)} {AB OB : Arr
     intro j hj
     have h1 := hw5 j hj
     rw [Nat.ble_eq] at h1
-    rw [hW (j + 2) (by omega), Orb.unpack_get (by decide)]
+    rw [hW (j + 2) (by omega), SporSch.unpack_getT (by decide)]
     exact decide_eq_true h1
   · rw [allLt_iff]
     intro p hp
     have h1 := hw6 p hp
     rw [Orb.bIf_eq, Orb.blt_dec, Orb.blt_dec] at h1
-    rw [Orb.unpack_get hp]
+    rw [SporSch.unpack_getT hp]
     by_cases ha : pg 9 (mask 9) G9 p < 120 <;> by_cases hb : p < 120 <;> simp [ha, hb] at h1 ⊢
   · refine (eqA_iff (rep_compA hR9 hR9) rep_idA).2 ?_
     have hP := Orb.prep_pcomp h32 hPG9 hPG9
     have e : pcomp 360 9 (mask 9) G9 G9 = pidn 360 9 := Nat.eq_of_beq_eq_true hw7
     rw [e] at hP
-    exact prep_unique' hP (Orb.prep_pidn hn hw)
+    exact Suz27216.suzPrep_eq hP (Orb.prep_pidn hn hw)
   · unfold OmegaEight.conjArr
     refine (eqA_iff (rep_compA (rep_compA hR2 hR3) (rep_invCand hR2)) hR9).2 ?_
     have hP := Orb.prep_pcomp h32 (Orb.prep_pcomp h32 hP2 hP3) hPI2
@@ -327,14 +317,14 @@ theorem coset_sound {g8 g9 : Array ℕ} {AS OS : Array (Array ℕ)} {AB OB : Arr
         (wIK I8 I9 2) = G9 :=
       Nat.eq_of_beq_eq_true hw8
     rw [e] at hP
-    exact prep_unique' hP hPG9
+    exact Suz27216.suzPrep_eq hP hPG9
   · unfold OmegaEight.conjArr
     refine (eqA_iff (rep_compA (rep_compA hR4 hR5) (rep_invCand hR4)) hR9).2 ?_
     have hP := Orb.prep_pcomp h32 (Orb.prep_pcomp h32 hP4 hP5) hPI4
     have e : pcomp 360 9 (mask 9) (pcomp 360 9 (mask 9) (wK G8 G9 4) (wK G8 G9 5))
         (wIK I8 I9 4) = G9 := Nat.eq_of_beq_eq_true hw9
     rw [e] at hP
-    exact prep_unique' hP hPG9
+    exact Suz27216.suzPrep_eq hP hPG9
 
 theorem minus_sound {g : Array ℕ} {LS : Array (Array ℕ)} {LB : Array ℕ} {G kS kO BP : Nat}
     {PS PSI LR TR TRI : Nat → Nat} {D : List (List Int)}
@@ -344,7 +334,7 @@ theorem minus_sound {g : Array ℕ} {LS : Array (Array ℕ)} {LB : Array ℕ} {G
   obtain ⟨hb, hh, hl⟩ := hL
   obtain ⟨s, hR, hs, hshr, -⟩ := perm_facts hp
   unfold minusOK at h
-  simp only [ctAndB_eq, ctNotB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, ctNotB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
   subst hg
   unfold minusCheckG memG
   simp only [Bool.and_eq_true, Bool.not_eq_true']

@@ -28,7 +28,7 @@ theorem mem_of_mem_sup_of_pow_two_pow_eq_one {L₀ W : Subgroup G} (hWodd : Odd 
           _ = w * h * w⁻¹ := by group
       rw [h2]
       exact hh
-  obtain ⟨l, hl, w, hw, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer hWN hx
+  obtain ⟨l, hl, w, hw, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hWN hx
   have hlw : Commute l w := mem_centralizer_iff.mp (hWC hw) l hl
   rw [hlw.mul_pow, mul_eq_one_iff_eq_inv] at hxk
   have hw1 : w ^ 2 ^ k = 1 := by

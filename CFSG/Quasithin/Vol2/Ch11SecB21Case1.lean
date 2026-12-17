@@ -53,7 +53,7 @@ theorem nParam_le_nPrime_of_le_normalizer (h338 : ASInputs.AS_E_3_38_perH) (h331
     isPGroup_inf_centralizer_of_hall hB hHU hBU
   have hPn : H ⊓ M ≤ Subgroup.normalizer
       ((H ⊓ M ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hHU)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hHU)
   exact h338 G T U M H hU hU1 hyp.fsu.simple hyp.fsu.nonabelian h322 hyp.fsu.qtke huniq hH hn
     heq (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hPn hP2)
 

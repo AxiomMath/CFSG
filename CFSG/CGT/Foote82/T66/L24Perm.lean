@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Foote82.T66.Perm310
 import CFSG.CGT.Foote82.T66.MC2Perm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,10 +37,6 @@ theorem pa_ev (σ : Perm (Fin N)) (k : Fin N) : pa σ (ev k) = ev (σ k) := by
     apply h
     rw [← h']
     simp
-
-theorem add_self (x : Fin N → ZMod 2) : x + x = 0 := by
-  funext m
-  exact (show ∀ c : ZMod 2, c + c = 0 by decide) _
 
 theorem sub_eq_add (x y : Fin N → ZMod 2) : x - y = x + y := by
   funext m
@@ -270,13 +268,13 @@ theorem Ew_le_of_invariant {S : Finset (Fin N)} (hS : 4 ≤ S.card)
   have hiall : ∀ a ∈ S, ev i + ev a ∈ X := by
     intro a ha
     by_cases hai : a = i
-    · rw [hai, add_self]
+    · rw [hai, inv_add_self_fin]
       exact X.zero_mem
     exact hmove hiS hxS ha (Ne.symm hxi) (Ne.symm hai) hix_mem
   have hall : ∀ a ∈ S, ∀ b ∈ S, ev a + ev b ∈ X := by
     intro a ha b hb
     by_cases hab : a = b
-    · rw [hab, add_self]
+    · rw [hab, inv_add_self_fin]
       exact X.zero_mem
     by_cases hai : a = i
     · rw [hai]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.SLCore
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenAlt
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -30,12 +32,12 @@ theorem two_sixteen_sl_gen {F : Type} [Field F] [Finite F] [CharP F 2]
   classical
   have hEst : E ≤ stabSub W := by
     rw [← hWE]
-    exact Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
+    exact Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hAst : A ≤ stabSub W := by
     rw [← hWE]
-    exact hAN.trans (normalizer_commV_le_stabSub E)
+    exact hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hEq : CFSG.Open.IsQuasisimple ↥E :=
-    isQuasisimple_of_mulEquiv' θ.symm (isQuasisimple_special_linear_two h4)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv θ.symm (isQuasisimple_special_linear_two h4)
   have hperf : ⁅E, E⁆ = E := by
     have htop : (⊤ : Subgroup ↥E).map E.subtype = E := by
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -95,7 +97,7 @@ theorem two_sixteen_sl_gen {F : Type} [Field F] [Finite F] [CharP F 2]
         refine Subgroup.map_injective W.subtype_injective ?_
         rw [← commSub_eq_map_commV hEst, hcomm, htopW] }
   have hAN' : autSub A W ≤ Subgroup.normalizer ((autSub E W : Subgroup (MulAut ↥W)) :
-      Set (MulAut ↥W)) := autSub_le_normalizer hAN
+      Set (MulAut ↥W)) := LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer hAN
   have hel' : IsElemAbelian2 (autSub A W) := isElemAbelian2_autSub hAoff.2.2.1
   have hcardA : Nat.card (autSub A W) = (cenIn A W).relIndex A := card_autSub_eq_relIndex hAst
   have hcardF : Nat.card (fixV (autSub A W)) = Nat.card ↥(fixV A ⊓ W) := by

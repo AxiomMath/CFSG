@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.GraphFixedOddComponents
 public import CFSG.LieType.Chevalley.CoordinateFieldFixedOddComponents
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Glue
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1Comp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem burgCoreFor_of_normal_quasisimple {T : Type} [Group T]
     (hJn : ∀ g ∈ fixedSubgroup α, ∀ j ∈ J, g * j * g⁻¹ ∈ J) (hJq : IsQuasisimple J)
     (hfix : ∀ β : MulAut T, Odd (orderOf β) → (∀ x ∈ J, β x = x) → β = 1) :
     BurgCoreFor α := by
-  have hinj := conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hodd1 : ∀ n : T, Odd (orderOf n) → (∀ j ∈ J, n * j = j * n) → n = 1 := by
     intro n hn hc
     apply hinj

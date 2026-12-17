@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.Alternating
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.SylowNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,24 +14,6 @@ open CFSG.Open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s168e3_isElemAbelian_comap_of_injective {X Y : Type*} [Group X] [Group Y]
-    {p : ℕ} {E : Subgroup Y} (hE : IsElemAbelian p E) (f : X →* Y)
-    (hf : Function.Injective f) : IsElemAbelian p (E.comap f) := by
-  have : IsMulCommutative E := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    change (a : X) * (b : X) = (b : X) * (a : X)
-    refine hf ?_
-    rw [map_mul, map_mul]
-    exact congrArg Subtype.val (mul_comm' (⟨f a, a.2⟩ : E) ⟨f b, b.2⟩)
-  · refine hf ?_
-    rw [map_pow, hE.2 (f x) hx, map_one]
-
-private theorem s168e3_mulAut_conj_smul_eq_map {A : Type*} [Group A] (a : A)
-    (H : Subgroup A) : (MulAut.conj a) • H = H.map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
 
 theorem s168e3_four_le_pRank_of_alt_cover {M Y Z : Subgroup G} {n : ℕ} (hn9 : 9 ≤ n)
     (hYM : Y ≤ M) (hYN : (Y.subgroupOf M).Normal) (_hZY : Z ≤ Y)
@@ -114,7 +97,7 @@ theorem s168e3_four_le_pRank_of_alt_cover {M Y Z : Subgroup G} {n : ℕ} (hn9 : 
     Sylow.coe_mapSurjective (f := φ) (hf := hφ) PY
   have hconjR : (R₀ : Subgroup (alternatingGroup (Fin n))).map
       (MulAut.conj a).toMonoidHom = (SY : Subgroup (alternatingGroup (Fin n))) := by
-    rw [← s168e3_mulAut_conj_smul_eq_map a (R₀ : Subgroup (alternatingGroup (Fin n)))]
+    rw [← conj_smul_eq_map a (R₀ : Subgroup (alternatingGroup (Fin n)))]
     rw [← Sylow.coe_subgroup_smul (g := a) (P := R₀), ha]
   let E₁ : Subgroup (alternatingGroup (Fin n)) :=
     E₀.map (MulAut.conj a).toMonoidHom
@@ -166,7 +149,7 @@ theorem s168e3_four_le_pRank_of_alt_cover {M Y Z : Subgroup G} {n : ℕ} (hn9 : 
   let EP : Subgroup ↥PY := E₁.comap g
   have hEP_map : EP.map g = E₁ := Subgroup.map_comap_eq_self hE₁_range
   have hEP_ea : IsElemAbelian 3 EP :=
-    s168e3_isElemAbelian_comap_of_injective hE₁ea g hg_inj
+    s16e_core_isElemAbelian_comap hE₁ea g hg_inj
   have hEP_card : Nat.card EP = 3 ^ 3 := by
     have h := Subgroup.card_map_of_injective (K := EP) (f := g) hg_inj
     rw [hEP_map, hE₁card] at h

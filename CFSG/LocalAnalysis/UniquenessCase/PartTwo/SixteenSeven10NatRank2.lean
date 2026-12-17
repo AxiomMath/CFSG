@@ -40,18 +40,12 @@ open CFSG.Quasithin.G6
 
 variable {V : Type} [CommGroup V]
 
-private theorem allOnes_sq_two (n : ℕ) : allOnes n ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [allOnes, toAdd_pow, toAdd_ofAdd, toAdd_one, Pi.smul_apply, Pi.zero_apply]
-  decide
-
 private theorem card_altKer_dvd_two (n : ℕ) :
     Nat.card ↥(Subgroup.zpowers (allOnes n) ⊓ coreMod n) ∣ 2 :=
   calc Nat.card ↥(Subgroup.zpowers (allOnes n) ⊓ coreMod n)
       ∣ Nat.card ↥(Subgroup.zpowers (allOnes n)) := Subgroup.card_dvd_of_le inf_le_left
     _ = orderOf (allOnes n) := Nat.card_zpowers _
-    _ ∣ 2 := orderOf_dvd_of_pow_eq_one (allOnes_sq_two n)
+    _ ∣ 2 := orderOf_dvd_of_pow_eq_one (allOnes_sq n)
 
 theorem s16c1610_le_rk_alternatingNatural {H : Subgroup (MulAut V)} {U : Subgroup V} {n : ℕ}
     (hn : 2 ≤ n) (h : AlternatingNatural H U ⊥ n) : n - 2 ≤ rk ↥U := by

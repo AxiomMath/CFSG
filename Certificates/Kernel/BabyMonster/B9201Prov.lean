@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.BabyMonster.B9201Run
 public import Certificates.Kernel.BabyMonster.Chain2
-public import CFSG.Certificates.Kernel.BabyMonster.B9201.All
 public import CFSG.Certificates.Kernel.BabyMonster.B9201.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.B9201.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.B9201.Check2
@@ -36,15 +35,7 @@ abbrev PW (A B C : List ℕ) : Prop := wfMat C = true ∧ stripMat A * stripMat 
 
 theorem prodW {A B C : List ℕ} (hA : wfMat A = true) (hB : wfMat B = true)
     (h : AllStrips [B] A C) : PW A B C :=
-  ⟨wfMat_of_allStrips hA h, stripMat_mul1 hA hB h⟩
-
-theorem rel11 {A B C D : List ℕ} (hA : wfMat A = true) (hB : wfMat B = true)
-    (hC : wfMat C = true) (hD : wfMat D = true) (h : AllStrips2 [B] [D] A C) :
-    stripMat A * stripMat B = stripMat C * stripMat D := by
-  have e := stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D]) (by simpa using hB)
-    (by simpa using hD) hA hC h
-  rwa [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, List.map_cons, List.map_nil,
-    List.foldl_cons, List.foldl_nil] at e
+  ⟨wfMat_of_allStrips hA h, E35.mulA hA hB h⟩
 
 theorem rel2one {A B C : List ℕ} (hA : wfMat A = true) (hB : wfMat B = true)
     (hC : wfMat C = true) (h : AllStrips [B, C] A idStrips) :
@@ -144,75 +135,75 @@ theorem pK : PW B9201.Gp B9201.h B9201.K :=
   prodW B9201.wf_Gp pH.1 (by bm_strips CFSG.KC.BM.B9201.c_K 69)
 
 theorem t1sq : stripMat BProg.t1 * stripMat BProg.t1 = 1 :=
-  stripMat_mul1_one wt1 wt1 (by bm_strips CFSG.KC.BM.B9201.t1sq 69)
+  E35.oneA wt1 wt1 (by bm_strips CFSG.KC.BM.B9201.t1sq 69)
 theorem braid12 : stripMat B9201.r2 * stripMat B9201.r2 * stripMat B9201.r2 = 1 :=
   rel2one pR2.1 pR2.1 pR2.1 (by bm_strips CFSG.KC.BM.B9201.braid12 69)
 theorem com3 : stripMat BProg.t1 * stripMat BProg.t3 = stripMat BProg.t3 * stripMat BProg.t1 :=
-  rel11 wt1 wt3 wt3 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_3 69)
+  Fi23Mem.conj1 wt1 wt3 wt3 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_3 69)
 theorem com4 : stripMat BProg.t1 * stripMat BProg.t4 = stripMat BProg.t4 * stripMat BProg.t1 :=
-  rel11 wt1 wt4 wt4 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_4 69)
+  Fi23Mem.conj1 wt1 wt4 wt4 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_4 69)
 theorem com5 : stripMat BProg.t1 * stripMat BProg.t5 = stripMat BProg.t5 * stripMat BProg.t1 :=
-  rel11 wt1 wt5 wt5 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_5 69)
+  Fi23Mem.conj1 wt1 wt5 wt5 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_5 69)
 theorem com6 : stripMat BProg.t1 * stripMat BProg.t6 = stripMat BProg.t6 * stripMat BProg.t1 :=
-  rel11 wt1 wt6 wt6 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_6 69)
+  Fi23Mem.conj1 wt1 wt6 wt6 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_6 69)
 theorem com7 : stripMat BProg.t1 * stripMat BProg.t7 = stripMat BProg.t7 * stripMat BProg.t1 :=
-  rel11 wt1 wt7 wt7 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_7 69)
+  Fi23Mem.conj1 wt1 wt7 wt7 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_7 69)
 theorem com8 : stripMat BProg.t1 * stripMat BProg.t8 = stripMat BProg.t8 * stripMat BProg.t1 :=
-  rel11 wt1 wt8 wt8 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_8 69)
+  Fi23Mem.conj1 wt1 wt8 wt8 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_8 69)
 theorem com9 : stripMat BProg.t1 * stripMat BProg.t9 = stripMat BProg.t9 * stripMat BProg.t1 :=
-  rel11 wt1 wt9 wt9 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_9 69)
+  Fi23Mem.conj1 wt1 wt9 wt9 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_9 69)
 theorem com10 : stripMat BProg.t1 * stripMat BProg.t10 = stripMat BProg.t10 * stripMat BProg.t1 :=
-  rel11 wt1 wt10 wt10 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_10 69)
+  Fi23Mem.conj1 wt1 wt10 wt10 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_10 69)
 theorem com11 : stripMat BProg.t1 * stripMat BProg.t11 = stripMat BProg.t11 * stripMat BProg.t1 :=
-  rel11 wt1 wt11 wt11 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_11 69)
+  Fi23Mem.conj1 wt1 wt11 wt11 wt1 (by bm_strips2 CFSG.KC.BM.B9201.com1_11 69)
 theorem tr1 : stripMat B9201.r8 * stripMat BProg.t1 = stripMat BProg.t2 * stripMat B9201.r8 :=
-  rel11 pR8.1 wt1 wt2 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr1 69)
+  Fi23Mem.conj1 pR8.1 wt1 wt2 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr1 69)
 theorem tr2 : stripMat B9201.r8 * stripMat BProg.t2 = stripMat BProg.t3 * stripMat B9201.r8 :=
-  rel11 pR8.1 wt2 wt3 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr2 69)
+  Fi23Mem.conj1 pR8.1 wt2 wt3 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr2 69)
 theorem tr3 : stripMat B9201.r8 * stripMat BProg.t3 = stripMat BProg.t4 * stripMat B9201.r8 :=
-  rel11 pR8.1 wt3 wt4 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr3 69)
+  Fi23Mem.conj1 pR8.1 wt3 wt4 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr3 69)
 theorem tr4 : stripMat B9201.r8 * stripMat BProg.t4 = stripMat BProg.t5 * stripMat B9201.r8 :=
-  rel11 pR8.1 wt4 wt5 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr4 69)
+  Fi23Mem.conj1 pR8.1 wt4 wt5 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr4 69)
 theorem tr5 : stripMat B9201.r8 * stripMat BProg.t5 = stripMat BProg.t6 * stripMat B9201.r8 :=
-  rel11 pR8.1 wt5 wt6 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr5 69)
+  Fi23Mem.conj1 pR8.1 wt5 wt6 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr5 69)
 theorem tr6 : stripMat B9201.r8 * stripMat BProg.t6 = stripMat BProg.t7 * stripMat B9201.r8 :=
-  rel11 pR8.1 wt6 wt7 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr6 69)
+  Fi23Mem.conj1 pR8.1 wt6 wt7 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr6 69)
 theorem tr7 : stripMat B9201.r8 * stripMat BProg.t7 = stripMat BProg.t8 * stripMat B9201.r8 :=
-  rel11 pR8.1 wt7 wt8 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr7 69)
+  Fi23Mem.conj1 pR8.1 wt7 wt8 pR8.1 (by bm_strips2 CFSG.KC.BM.B9201.tr7 69)
 theorem trq1 : stripMat B9201.rq * stripMat BProg.t1 = stripMat BProg.t2 * stripMat B9201.rq :=
-  rel11 pRQ.1 wt1 wt2 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq1 69)
+  Fi23Mem.conj1 pRQ.1 wt1 wt2 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq1 69)
 theorem trq2 : stripMat B9201.rq * stripMat BProg.t2 = stripMat BProg.t3 * stripMat B9201.rq :=
-  rel11 pRQ.1 wt2 wt3 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq2 69)
+  Fi23Mem.conj1 pRQ.1 wt2 wt3 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq2 69)
 theorem trq3 : stripMat B9201.rq * stripMat BProg.t3 = stripMat BProg.t4 * stripMat B9201.rq :=
-  rel11 pRQ.1 wt3 wt4 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq3 69)
+  Fi23Mem.conj1 pRQ.1 wt3 wt4 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq3 69)
 theorem trq4 : stripMat B9201.rq * stripMat BProg.t4 = stripMat BProg.t5 * stripMat B9201.rq :=
-  rel11 pRQ.1 wt4 wt5 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq4 69)
+  Fi23Mem.conj1 pRQ.1 wt4 wt5 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq4 69)
 theorem trq5 : stripMat B9201.rq * stripMat BProg.t5 = stripMat BProg.t9 * stripMat B9201.rq :=
-  rel11 pRQ.1 wt5 wt9 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq5 69)
+  Fi23Mem.conj1 pRQ.1 wt5 wt9 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq5 69)
 theorem trq6 : stripMat B9201.rq * stripMat BProg.t9 = stripMat BProg.t10 * stripMat B9201.rq :=
-  rel11 pRQ.1 wt9 wt10 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq6 69)
+  Fi23Mem.conj1 pRQ.1 wt9 wt10 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq6 69)
 theorem trq7 : stripMat B9201.rq * stripMat BProg.t10 = stripMat BProg.t11 * stripMat B9201.rq :=
-  rel11 pRQ.1 wt10 wt11 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq7 69)
+  Fi23Mem.conj1 pRQ.1 wt10 wt11 pRQ.1 (by bm_strips2 CFSG.KC.BM.B9201.trq7 69)
 theorem cross69 : stripMat BProg.t6 * stripMat BProg.t9 = stripMat BProg.t9 * stripMat BProg.t6 :=
-  rel11 wt6 wt9 wt9 wt6 (by bm_strips2 CFSG.KC.BM.B9201.cross_6_9 69)
+  Fi23Mem.conj1 wt6 wt9 wt9 wt6 (by bm_strips2 CFSG.KC.BM.B9201.cross_6_9 69)
 theorem cross6v : stripMat BProg.t6 * stripMat B9201.v = stripMat B9201.v * stripMat BProg.t6 :=
-  rel11 wt6 pV.1 pV.1 wt6 (by bm_strips2 CFSG.KC.BM.B9201.cross_6_v 69)
+  Fi23Mem.conj1 wt6 pV.1 pV.1 wt6 (by bm_strips2 CFSG.KC.BM.B9201.cross_6_v 69)
 theorem crossu9 : stripMat B9201.u * stripMat BProg.t9 = stripMat BProg.t9 * stripMat B9201.u :=
-  rel11 pU.1 wt9 wt9 pU.1 (by bm_strips2 CFSG.KC.BM.B9201.cross_u_9 69)
+  Fi23Mem.conj1 pU.1 wt9 wt9 pU.1 (by bm_strips2 CFSG.KC.BM.B9201.cross_u_9 69)
 theorem crossuv : stripMat B9201.u * stripMat B9201.v = stripMat B9201.v * stripMat B9201.u :=
-  rel11 pU.1 pV.1 pV.1 pU.1 (by bm_strips2 CFSG.KC.BM.B9201.cross_u_v 69)
+  Fi23Mem.conj1 pU.1 pV.1 pV.1 pU.1 (by bm_strips2 CFSG.KC.BM.B9201.cross_u_v 69)
 theorem spider : stripMat B9201.xx5 * stripMat B9201.xx5 = 1 :=
-  stripMat_mul1_one pXX5.1 pXX5.1 (by bm_strips CFSG.KC.BM.B9201.spider 69)
+  E35.oneA pXX5.1 pXX5.1 (by bm_strips CFSG.KC.BM.B9201.spider 69)
 theorem extra1 : stripMat B9201.yy8 * stripMat B9201.y = 1 :=
-  stripMat_mul1_one pYY8.1 pY.1 (by bm_strips CFSG.KC.BM.B9201.extra1 69)
+  E35.oneA pYY8.1 pY.1 (by bm_strips CFSG.KC.BM.B9201.extra1 69)
 theorem extra2 : stripMat B9201.zz8 * stripMat B9201.z = 1 :=
-  stripMat_mul1_one pZZ8.1 pZ.1 (by bm_strips CFSG.KC.BM.B9201.extra2 69)
+  E35.oneA pZZ8.1 pZ.1 (by bm_strips CFSG.KC.BM.B9201.extra2 69)
 theorem conjA : stripMat Seeds.A1 * stripMat B9201.K = stripMat B9201.K * stripMat B9201.ap :=
-  rel11 Seeds.wf_A1 pK.1 pK.1 pAP.1 (by bm_strips2 CFSG.KC.BM.B9201.conjA 69)
+  Fi23Mem.conj1 Seeds.wf_A1 pK.1 pK.1 pAP.1 (by bm_strips2 CFSG.KC.BM.B9201.conjA 69)
 theorem conjB : stripMat Seeds.A2 * stripMat B9201.Gp = stripMat B9201.Gp * stripMat B9201.r2 :=
-  rel11 Seeds.wf_A2 B9201.wf_Gp B9201.wf_Gp pR2.1 (by bm_strips2 CFSG.KC.BM.B9201.conjB 69)
+  Fi23Mem.conj1 Seeds.wf_A2 B9201.wf_Gp B9201.wf_Gp pR2.1 (by bm_strips2 CFSG.KC.BM.B9201.conjB 69)
 theorem conjI : stripMat B9201.Gp * stripMat B9201.Gip = 1 :=
-  stripMat_mul1_one B9201.wf_Gp B9201.wf_Gip (by bm_strips CFSG.KC.BM.B9201.conjI 69)
+  E35.oneA B9201.wf_Gp B9201.wf_Gip (by bm_strips CFSG.KC.BM.B9201.conjI 69)
 
 theorem lp8 (t : ℕ → MM) (i₀ i₁ i₂ i₃ i₄ i₅ i₆ i₇ : ℕ) :
     B9201.lp t [i₀, i₁, i₂, i₃, i₄, i₅, i₆, i₇] =

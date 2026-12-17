@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.MinParSolvable
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenSetting
 import CFSG.Quasithin.EmptyFaithful.ModHSolv
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.FeitThompson.OddOrderTheorem_12
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -21,7 +24,7 @@ theorem not_two_dvd_relIndex_inf_pCoreOf {K S M : Subgroup G} (hmin : MinParabol
   have hAK : A ≤ K := hAJ.trans hmin.kerIn_le_H
   have hAQ : A ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     hAK.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
-  have h1 := B6.relIndex_sup_eq_of_le_normalizer hAQ
+  have h1 := relIndex_sup_of_le_normalizer_ctl hAQ
   have h2 : (A ⊓ pCoreOf 2 K).relIndex A = (pCoreOf 2 K).relIndex A :=
     Subgroup.inf_relIndex_left A (pCoreOf 2 K)
   have h3 : (pCoreOf 2 K).relIndex (A ⊔ pCoreOf 2 K) ∣ (pCoreOf 2 K).relIndex (kerIn M K) := by
@@ -65,12 +68,12 @@ theorem isSylowTwoOf_R₁_sup {K S M V T : Subgroup G} {hV : IsElemAbelian 2 V}
     {C : Subgroup (MulAut (IntMod V hV))} (hC3 : Nat.card C = 3) {Y : Subgroup G}
     (hYK : Y ≤ K) (hYC : autI hV Y = C) (hRY : R₁ K T ≤ Subgroup.normalizer (Y : Set G)) :
     IsSylowTwoOf (R₁ K T) (Y ⊔ R₁ K T) := by
-  have hQS : pCoreOf 2 K ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQS : pCoreOf 2 K ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hRS : R₁ K T ≤ S := sup_le hQS hbS
   have hR2 : IsPGroup 2 ↥(R₁ K T) := hmin.isSylow.2.1.to_le hRS
   have hYN : Y ≤ Subgroup.normalizer (V : Set G) := hYK.trans hred.2.1
   have hQC : pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) :=
-    MinParabolic.pCoreOf_le_centralizer hred
+    A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   refine ⟨le_sup_right, hR2, ?_⟩
   have h1 : (R₁ K T ⊓ Y).relIndex Y = (R₁ K T).relIndex (R₁ K T ⊔ Y) :=
     B6.relIndex_inf_eq_relIndex_sup hRY
@@ -105,7 +108,7 @@ theorem not_le_normalizer_R₁_sup {K S M V T : Subgroup G} (hmin : MinParabolic
     (hJ : ¬ thompsonJ S ≤ Subgroup.centralizer (V : Set G)) {Y : Subgroup G}
     (hgen : Y ⊔ S = K) : ¬ Y ⊔ R₁ K T ≤ Subgroup.normalizer (R₁ K T : Set G) := by
   intro h
-  have hQS : pCoreOf 2 K ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQS : pCoreOf 2 K ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hRS : R₁ K T ≤ S := sup_le hQS hbS
   have hRT : R₁ K T ≤ T := hRS.trans hST
   have hbR : baum T = baum (R₁ K T) := baum_eq_of_le (baum_le_R₁ K T) hRT
@@ -123,9 +126,9 @@ theorem not_le_normalizer_R₁_sup {K S M V T : Subgroup G} (hmin : MinParabolic
       (hmin.isSylow.2.1.to_le hbS)
   apply hJ
   have hbS' : baum T = baum S := baum_eq_of_le hbS hST
-  refine (B6.thompsonJ_le_baum S).trans ?_
+  refine (C5.thompsonJ_le_baum' S).trans ?_
   rw [← hbS']
-  exact hbK.trans (MinParabolic.pCoreOf_le_centralizer hred)
+  exact hbK.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
 
 theorem not_le_centralizer_sup_pGroup {K V R Y : Subgroup G} {hV : IsElemAbelian 2 V}
     (hKN : K ≤ Subgroup.normalizer (V : Set G)) (hRK : R ≤ K) (hR2 : IsPGroup 2 ↥R)
@@ -168,7 +171,7 @@ theorem isUniqueMaxOver_R₁_sup {K S M V T : Subgroup G} {hV : IsElemAbelian 2 
     IsUniqueMaxOver (Y ⊔ R₁ K T) (R₁ K T)
       ((Y ⊓ Subgroup.centralizer (V : Set G)) ⊔ R₁ K T) := by
   have hKN : K ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hQS : pCoreOf 2 K ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQS : pCoreOf 2 K ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hRS : R₁ K T ≤ S := sup_le hQS hbS
   have hRK : R₁ K T ≤ K := hRS.trans hmin.isSylow.1
   have hR2 : IsPGroup 2 ↥(R₁ K T) := hmin.isSylow.2.1.to_le hRS
@@ -253,7 +256,7 @@ theorem exists_solvable_minParabolic_sym {K S M V T : Subgroup G} (hV : IsElemAb
   have hHV : ¬ K ≤ Subgroup.centralizer (V : Set G) := fun h =>
     hJ ((B6.thompsonJ_le S).trans (hmin.isSylow.1.trans h))
   have hCK := hmin.inf_centralizer_le_kerIn hred hHV
-  have hQS : pCoreOf 2 K ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQS : pCoreOf 2 K ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hRS : R₁ K T ≤ S := sup_le hQS hbS
   have hR2 : IsPGroup 2 ↥(R₁ K T) := hmin.isSylow.2.1.to_le hRS
   have hgen' := hgen Y' hY'K hY'C

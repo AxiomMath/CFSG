@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 import CFSG.RankThree.PartOne.KLC.Transport
 public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLie
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -58,11 +60,11 @@ theorem rf4_five_component_level
   classical
   have : Finite (ReeTag.F4.reeGamma K 2) := Subtype.finite
   have hsimp : IsSimpleGroup (ReeTag.F4.reeGamma K 2) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 (b := 2) (by norm_num) hK
+    StandardType.gff_isSimpleGroup_reeGamma (b := 2) (by norm_num) hK
   have hΓ := (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion
     2 K hK).1
   have hnc : ∃ a b : ReeTag.F4.reeGamma K 2, a * b ≠ b * a := by
-    apply rf4_nonab_of_not_prime
+    apply exists_noncomm_of_simple_not_prime
     intro hp
     have h2 : 2 ∣ Nat.card (ReeTag.F4.reeGamma K 2) := by
       rw [hΓ]
@@ -95,7 +97,7 @@ theorem rf4_five_component_level
     hPIL I hI.1 (glaPComponent_perfect hI)
   obtain ⟨hcomp, hnot⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer hI hle
-  rw [CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj x] at hcomp hnot hI
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x] at hcomp hnot hI
   set C : Subgroup (ReeTag.F4.reeGamma K 2) :=
     Subgroup.centralizer ({x} : Set (ReeTag.F4.reeGamma K 2)) with hCdef
   obtain ⟨N, hN, hT⟩ := largeRee_typed (a := 2) (by norm_num) hK (by norm_num : Nat.Prime 5)
@@ -115,7 +117,7 @@ theorem rf4_five_component_level
         refine ⟨g⁻¹ * y * g, C.mul_mem (C.mul_mem (C.inv_mem hg) hy) hg, ?_⟩
         show g * (g⁻¹ * y * g) * g⁻¹ = y
         group
-    have h1 := CFSG.RankThree.PartOne.KLC.isComponentOf_map_mulEquiv' (MulAut.conj g)
+    have h1 := RankThree.PartOne.isComponentOf_map_mulEquiv (MulAut.conj g)
       (isComponentOf_rankThree_of_open hcomp)
     rw [hC] at h1
     have h2 : I.map (MulAut.conj g).toMonoidHom = I := (hN _ h1).trans hIN.symm
@@ -167,7 +169,7 @@ theorem rf4_downLe_five_typed (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4
     DownLe 5 2 (ReeTag.F4.reeGamma K 2) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hsimp : IsSimpleGroup (ReeTag.F4.reeGamma K 2) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 (b := 2) (by norm_num) hK
+    StandardType.gff_isSimpleGroup_reeGamma (b := 2) (by norm_num) hK
   have : Finite (ReeTag.F4.reeGamma K 2) := Subtype.finite
   have hΓ := (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion
     2 K hK).1
@@ -175,7 +177,7 @@ theorem rf4_downLe_five_typed (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4
     rw [hΓ]
     norm_num
   have hnc : ∃ a b : ReeTag.F4.reeGamma K 2, a * b ≠ b * a := by
-    apply rf4_nonab_of_not_prime
+    apply exists_noncomm_of_simple_not_prime
     intro hp
     have h2 : 2 ∣ Nat.card (ReeTag.F4.reeGamma K 2) := by
       rw [hΓ]
@@ -194,7 +196,7 @@ theorem rf4_downLe_five_typed (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4
     · exact rf4_five_component_level hK hv e x (orderOf_eq_prime hx5 hx1) I hI
     · rw [show MulAut.conj g * ReeTag.F4.reeGammaFieldAut K 2 σ * (MulAut.conj g)⁻¹ =
           MulAut.congr (MulAut.conj g : ReeTag.F4.reeGamma K 2 ≃* ReeTag.F4.reeGamma K 2)
-            (ReeTag.F4.reeGammaFieldAut K 2 σ) from (rf4_congr_self _ _).symm] at hI
+            (ReeTag.F4.reeGammaFieldAut K 2 σ) from (congr_self_eq _ _).symm] at hI
       exact rf4_claim_congr (by norm_num : Nat.Prime 5)
         (MulAut.conj g : ReeTag.F4.reeGamma K 2 ≃* ReeTag.F4.reeGamma K 2) _
         (rf4_claim_field hK (by norm_num : Nat.Prime 5) (by norm_num) (by norm_num) (Or.inr rfl)

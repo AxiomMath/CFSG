@@ -35,13 +35,4 @@ theorem hasSL2ProductOfIndexTwoCh6_map {X Y : Type} [Group X] [Group Y] (e : X �
   rw [this]
   exact hidx
 
-theorem sylow_of_sylowTop {G : Type} [Group G] [Finite G] {S : Subgroup G}
-    (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) : ∃ P : Sylow 2 G, (P : Subgroup G) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := (CFSG.ABGLocalTools.isSylowOf_iff).1 hS
-  have hidx : ¬ 2 ∣ S.index := by
-    have := h.2.2
-    rwa [Subgroup.relIndex_top_right] at this
-  exact ⟨h.2.1.toSylow hidx, IsPGroup.toSylow_coe _ _⟩
-
 end CFSG.GH74.GLS.Stage2.Final

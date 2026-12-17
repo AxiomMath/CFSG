@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixLocal
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,11 +44,11 @@ theorem oddCore_eq_bot_of_le_of_centralizer {G G₁ N : Subgroup X} (hNG₁ : N 
   set O₁ := (CFSG.oddCore G₁).map G₁.subtype with hO₁
   have hO₁odd : Odd (Nat.card O₁) := by
     rw [hO₁, Subgroup.card_map_of_injective G₁.subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hO₁G₁ : O₁ ≤ G₁ := Subgroup.map_subtype_le _
   have hO₁N : G₁ ≤ Subgroup.normalizer (O₁ : Set X) := fun x hx => by
     have : (CFSG.oddCore G₁).Characteristic := OddCore.characteristic _
-    exact mem_normalizer_map_of_characteristic _ (Subgroup.le_normalizer hx)
+    exact mem_normalizer_map_subtype_of_characteristic _ (Subgroup.le_normalizer hx)
   have hcent : O₁ ≤ Subgroup.centralizer (N : Set X) := by
     intro o ho
     rw [Subgroup.mem_centralizer_iff]
@@ -70,19 +74,12 @@ theorem oddCore_eq_bot_of_le_of_centralizer {G G₁ N : Subgroup X} (hNG₁ : N 
   exact (Subgroup.map_eq_bot_iff_of_injective _ G₁.subtype_injective).mp hbot
 
 omit [Finite X] in
-theorem conj_mem_sup {A B : Subgroup X} {x : X} (hA : ∀ a ∈ A, x * a * x⁻¹ ∈ A ⊔ B)
-    (hB : ∀ b ∈ B, x * b * x⁻¹ ∈ A ⊔ B) : ∀ y ∈ A ⊔ B, x * y * x⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-  exact fun y hy => hle hy
-
-omit [Finite X] in
 theorem le_normalizer_sup_of_commutator_le {G K U : Subgroup X}
     (hK : G ≤ Subgroup.normalizer (K : Set X)) (hGU : ⁅G, U⁆ ≤ K) :
     G ≤ Subgroup.normalizer ((K ⊔ U : Subgroup X) : Set X) := by
   have hconj : ∀ x ∈ G, ∀ y ∈ K ⊔ U, x * y * x⁻¹ ∈ K ⊔ U := by
     intro x hx
-    apply conj_mem_sup
+    apply conj_mem_sup_of
     · intro k hk
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hK hx) k).mp hk)
     · intro u hu
@@ -91,7 +88,7 @@ theorem le_normalizer_sup_of_commutator_le {G K U : Subgroup X}
       rw [this]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right hu)
   intro x hx
-  exact mem_normalizer_of_conj_le (hconj x hx) (by simpa using hconj x⁻¹ (G.inv_mem hx))
+  exact keyRR_mem_normalizer_of (hconj x hx) (by simpa using hconj x⁻¹ (G.inv_mem hx))
 
 namespace Conf46
 
@@ -132,7 +129,7 @@ theorem normal_sup_omegaOne (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) {K :
   intro t ht
   have hconj : ∀ s ∈ T, ∀ y ∈ K ⊔ omegaOne T, s * y * s⁻¹ ∈ K ⊔ omegaOne T := by
     intro s hs
-    apply conj_mem_sup
+    apply conj_mem_sup_of
     · intro k hk
       exact Subgroup.mem_sup_left (hKn.conj_mem k hk s)
     · intro u hu
@@ -141,7 +138,7 @@ theorem normal_sup_omegaOne (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) {K :
         rw [show s * u = u * s from h, mul_inv_cancel_right]
       rw [this]
       exact Subgroup.mem_sup_right hu
-  exact mem_normalizer_of_conj_le (hconj t ht) (by simpa using hconj t⁻¹ (T.inv_mem ht))
+  exact keyRR_mem_normalizer_of (hconj t ht) (by simpa using hconj t⁻¹ (T.inv_mem ht))
 
 theorem le_normalizer_of_normal_sup (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
     {G₁ : Subgroup X} (hZG₁ : omegaOne ((T ⊔ rightConjugate T g) ⊓ G) ≤ G₁)
@@ -164,11 +161,11 @@ theorem le_normalizer_of_normal_sup (c : Conf46 G T S Q H g) (htop : G ⊔ T = �
   have hLx : rightConjugate L x = L := (rightConjugate_eq_self_iff L x).mpr
     (by rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x)
   have hVx : rightConjugate V x ≤ S ⊓ L := by
-    apply le_of_isSylowOf_of_le_normalizer hSL (isPGroup_rightConjugate hV2 x)
+    apply FourEight.le_of_isSylowOf_of_normal hSL (isPGroup_rightConjugate hV2 x)
     · have h1 := rightConjugate_le_rightConjugate hVL x
       rwa [hLx] at h1
     · intro y hy
-      rw [← rightConjugate_normalizer]
+      rw [← AS81.rightConjugate_normalizer]
       have h1 := rightConjugate_le_rightConjugate hV x
       rw [hLx] at h1
       exact h1 hy
@@ -282,11 +279,11 @@ theorem caseOne_central (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CF
       have hLx : rightConjugate (G₂ ⊔ U) x = G₂ ⊔ U := (rightConjugate_eq_self_iff _ x).mpr
         (by rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x)
       have hUx : rightConjugate U x ≤ S ⊓ (G₂ ⊔ U) := by
-        apply le_of_isSylowOf_of_le_normalizer hSL (isPGroup_rightConjugate hU2 x)
+        apply FourEight.le_of_isSylowOf_of_normal hSL (isPGroup_rightConjugate hU2 x)
         · have h1 := rightConjugate_le_rightConjugate (le_sup_right : U ≤ G₂ ⊔ U) x
           rwa [hLx] at h1
         · intro w hw
-          rw [← rightConjugate_normalizer]
+          rw [← AS81.rightConjugate_normalizer]
           have h1 := rightConjugate_le_rightConjugate hUN x
           rw [hLx] at h1
           exact h1 hw
@@ -324,7 +321,7 @@ theorem caseOne_odd (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.o
   by_contra hne
   have hCP : G ⊓ Subgroup.centralizer (P : Set X) ≤ P :=
     inf_centralizer_le_of_odd hPn hGn le_rfl hO hP2 hodd
-  obtain ⟨E, hET, hE4, hEel⟩ := exists_four_le c.pRank_lt
+  obtain ⟨E, hET, hE4, hEel⟩ := Asc76.L26.exists_four_le c.pRank_lt
   set π := QuotientGroup.mk' P with hπ
   have hkerπ : π.ker = P := QuotientGroup.ker_mk' P
   have hPGe : ∀ e : X, P ≤ G ⊓ (Subgroup.centralizer {π e}).comap π := fun e x hx => by
@@ -449,7 +446,7 @@ theorem caseOne (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.oddCo
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 G)
   have hPN : ∀ x : X, x ∈ Subgroup.normalizer (P : Set X) := fun x => by
     rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x
-  have hPS : P ≤ S := le_of_isSylowOf_of_le_normalizer c.sylowFrame.sylow hP2
+  have hPS : P ≤ S := FourEight.le_of_isSylowOf_of_normal c.sylowFrame.sylow hP2
     (hPG.trans le_sup_left) (fun x _ => hPN x)
   have hZP : Z₁ ≤ P := hZD.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (hDS.trans inf_le_right) hDN (c.isPGroup_S.to_le (hDS.trans inf_le_left)))

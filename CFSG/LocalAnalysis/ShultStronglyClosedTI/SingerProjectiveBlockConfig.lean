@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SingerProjectiveGeometry
 public import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public noncomputable section
 
@@ -277,7 +278,7 @@ omit [Field k] in
 theorem card_ne_three [Field k] [Finite k] [CharP k 2] : Nat.card k ≠ 3 := by
   intro h
   have : Fintype k := Fintype.ofFinite k
-  have h0 := FiniteField.cast_card_eq_zero k
+  have h0 := Nat.cast_card_eq_zero k
   rw [Fintype.card_eq_nat_card, h] at h0
   have := (CharP.cast_eq_zero_iff k 2 3).mp h0
   omega

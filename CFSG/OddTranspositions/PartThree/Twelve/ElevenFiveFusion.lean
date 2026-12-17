@@ -5,6 +5,7 @@ import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveOverlap
 import CFSG.Mathlib.Algebra.IsSquareMul
 public import CFSG.OddTranspositions.PartThree.Eleven.Five.FiveFormAux
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -431,10 +432,10 @@ theorem hypLineGroup_localIso_five {D : Set G} {D' : Set G'} {k : ℕ} (hk : 4 �
       (Subgroup.closure (commSet D u))).map cu.toMulEquiv) =
       (Subgroup.closure (fiveReflectionsFixing k ε π z)).subgroupOf
         (fiveReflectionGroup k ε π) := by
-    rw [Subgroup.closure_subgroupOf (H := Subgroup.closure (commSet D u))
+    rw [closure_subgroupOf (H := Subgroup.closure (commSet D u))
       (S := commSet D u ∩ commSet D s) (fun x hx => Subgroup.subset_closure hx.1),
       MonoidHom.map_closure,
-      Subgroup.closure_subgroupOf (H := fiveReflectionGroup k ε π)
+      closure_subgroupOf (H := fiveReflectionGroup k ε π)
         (S := fiveReflectionsFixing k ε π z)
         (fiveReflectionsFixing_subset_fiveReflectionGroup ε π z),
       himgR]
@@ -463,10 +464,10 @@ theorem hypLineGroup_localIso_five {D : Set G} {D' : Set G'} {k : ℕ} (hk : 4 �
       (Subgroup.closure (commSet D' u'))).map cu'.toMulEquiv) =
       (Subgroup.closure (fiveReflectionsFixing k ε π z')).subgroupOf
         (fiveReflectionGroup k ε π) := by
-    rw [Subgroup.closure_subgroupOf (H := Subgroup.closure (commSet D' u'))
+    rw [closure_subgroupOf (H := Subgroup.closure (commSet D' u'))
       (S := commSet D' u' ∩ commSet D' (ψ.app s)) (fun x hx => Subgroup.subset_closure hx.1),
       MonoidHom.map_closure,
-      Subgroup.closure_subgroupOf (H := fiveReflectionGroup k ε π)
+      closure_subgroupOf (H := fiveReflectionGroup k ε π)
         (S := fiveReflectionsFixing k ε π z')
         (fiveReflectionsFixing_subset_fiveReflectionGroup ε π z'),
       himgR']

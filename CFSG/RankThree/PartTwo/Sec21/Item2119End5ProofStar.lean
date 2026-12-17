@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End4Proof2125Star
 import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -32,11 +35,6 @@ open Item2119EndProof Item2119End3Proof Item2119End4Proof
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_map {p : ℕ} {H H' : Type*} [Group H] [Group H'] {S : Subgroup H}
-    (hS : IsElemAbelian p S) (φ : H →* H') : IsElemAbelian p (S.map φ) :=
-  CFSG.SectionRank.isElemAbelian_map hS _
-
 theorem map_conj_mem_fourGroupsMinus {E U : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (E : Set G)) (hU : U ∈ fourGroupsMinus E) :
     U.map (MulAut.conj g).toMonoidHom ∈ fourGroupsMinus E := by
@@ -44,7 +42,7 @@ theorem map_conj_mem_fourGroupsMinus {E U : Subgroup G} {g : G}
   obtain ⟨hEN, hab, hcard⟩ := mem_fourGroups_iff.mp hU4
   have hEg : E.map (MulAut.conj g).toMonoidHom = E :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-  refine ⟨mem_fourGroups_iff.mpr ⟨?_, isElemAbelian_map hab _, ?_⟩, ?_⟩
+  refine ⟨mem_fourGroups_iff.mpr ⟨?_, LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.isElemAbelian_map hab _, ?_⟩, ?_⟩
   · calc E = E.map (MulAut.conj g).toMonoidHom := hEg.symm
       _ ≤ (Subgroup.normalizer (U : Set G)).map (MulAut.conj g).toMonoidHom := Subgroup.map_mono hEN
       _ ≤ Subgroup.normalizer ((U.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) :=
@@ -189,7 +187,7 @@ theorem centralizer_union_le_normalizer {U₁ Y : Subgroup G} {e : G}
     have h1 := map_mem_thetaComponentsAt (MulAut.conj g) hY
     rwa [MulAut.conj_apply, hge] at h1
   by_cases hYY : Y.map (MulAut.conj g).toMonoidHom = Y
-  · exact mem_normalizer_of_map_conj_eq hYY
+  · exact mem_normalizer_of_map_conj_eq_self hYY
   · exfalso
     apply h
     have h1 := le_thetaQuotCentralizer_of_ne hY hY' (Ne.symm hYY)
@@ -223,7 +221,7 @@ theorem inSubgroup_pCore_le {U₁ Y : Subgroup G} {e : G} (hY : Y ∈ thetaCompo
   have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
     (le_inf hN (hHU.trans Subgroup.le_normalizer)).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hHP : H ≤ Subgroup.normalizer (P : Set G) :=
-    hHK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hHK.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 K))
   set Q : Subgroup H := P.subgroupOf H with hQ
   have hQ2 : IsPGroup 2 Q := hP2.comap_subtype
@@ -283,7 +281,7 @@ theorem exists_fourGroupsMinus_conj (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     exact not_mem_sup_swap (hcomm c hcA d hdA) (hcomm c hcA a haA) (h3 c hcA) hd3 (h3 a haA) hc1
       hdc haCD
   have hB9 : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers c : Subgroup G) = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers (hcomm a haA c hcA) (h3 a haA) (h3 c hcA) ha1 hca
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm a haA c hcA) (h3 a haA) (h3 c hcA) ha1 hca
   have hBA : Subgroup.zpowers a ⊔ Subgroup.zpowers c ≤ A :=
     sup_le (Subgroup.zpowers_le.mpr haA) (Subgroup.zpowers_le.mpr hcA)
   obtain ⟨m, hm, b, hbB, hebd⟩ :=
@@ -308,7 +306,7 @@ theorem exists_fourGroupsMinus_conj (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have hb1 : b ≠ 1 := fun h => hbc (h ▸ Subgroup.one_mem _)
     have hcb : c ∉ Subgroup.zpowers b := not_mem_zpowers_symm (h3 b hbA) hc1 hbc
     have hbc9 : Nat.card (Subgroup.zpowers b ⊔ Subgroup.zpowers c : Subgroup G) = 9 :=
-      Item21LateProof.card_zpowers_sup_zpowers (hcomm b hbA c hcA) (h3 b hbA) (h3 c hcA) hb1 hcb
+      HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm b hbA c hcA) (h3 b hbA) (h3 c hcA) hb1 hcb
     have hle : Subgroup.zpowers b ⊔ Subgroup.zpowers c ≤ Subgroup.zpowers a ⊔ Subgroup.zpowers c :=
       sup_le (Subgroup.zpowers_le.mpr hbB) le_sup_right
     have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hB9, hbc9])
@@ -316,13 +314,13 @@ theorem exists_fourGroupsMinus_conj (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
       rw [heq]
       exact Subgroup.mem_sup_left (Subgroup.mem_zpowers a)
     have hwa : w * a * w⁻¹ = a := conj_eq_of_mem_sup hwb hwc haB
-    have hdc9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
+    have hdc9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
     have haDC : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
       rw [sup_comm]
       exact haCD
     obtain ⟨y, hyA, hy⟩ := hwmove
     exact hy (conj_eq_of_fix_basis hcomm h3 h27 hcA hdA haA hdc9 haDC hwa hwd hwc y hyA)
-  obtain ⟨k, hk, hkd⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hwA b hbA)
+  obtain ⟨k, hk, hkd⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hwA b hbA)
   have hk0 : k ≠ 0 := by
     rintro rfl
     apply hwb
@@ -399,7 +397,7 @@ theorem item2125StarV_of_local (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have h27 : Nat.card A = 27 := by rw [hcfg.card]; norm_num
   have hEA : E ≤ A := hpair.mem_E.2
   have hEeq : E = A := Subgroup.eq_of_le_of_card_ge hEA (by rw [h27, hpair.mem_E.1.2.1])
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hpair.mem_E.1.1
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hpair.mem_E.1.1
   have hcA : c ∈ A := hpair.mem_E.2 hpairs.1.1
   have hc1 : c ≠ 1 := hpairs.2.1
   have he := hgen.mem_e
@@ -421,7 +419,7 @@ theorem item2125StarV_of_local (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have hcL : c ∉ L := (Item21Late2Proof.frame_of h45 h66 hcfg).1
   have hcd : c ∉ Subgroup.zpowers d := fun h => hcL ((Subgroup.zpowers_le.mpr hdL) h)
   have hdc : d ∉ Subgroup.zpowers c :=
-    Item2119End4Proof.not_mem_zpowers_symm (h3 c hcA) hd1 hcd
+    not_mem_zpowers_symm (h3 c hcA) hd1 hcd
   have hdCE : d ∉ Subgroup.zpowers c ⊔ Subgroup.zpowers e :=
     Item2119End4Proof.not_mem_sup_swap (hcomm c hcA d hdA) (hcomm c hcA e he) (h3 c hcA) hd3 he3
       hc1 hdc hgen.not_mem_cd
@@ -429,7 +427,7 @@ theorem item2125StarV_of_local (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     (show d ∈ A ⊓ Sec11.sec11K L e by rw [hgen.inf_I]; exact Subgroup.mem_zpowers d).2
   have hdY : d ∈ Y := hgen.le_I hdI
   have hU₁Y : U₁ ≤ Y := hU₁I.trans hgen.le_I
-  have hU₁L : U₁ ≤ L := hU₁I.trans ((Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left)
+  have hU₁L : U₁ ≤ L := hU₁I.trans ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left)
   have hcU₁ : c ∈ Subgroup.centralizer (U₁ : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
@@ -438,7 +436,7 @@ theorem item2125StarV_of_local (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     intro hdU
     have hB9 := Sec6.card_inf_centralizer_of_mem_fourGroupsMinus
       (Late.isE27_of_mem_partTwoE hpair.mem_E.1) hU₁
-    have hce9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA e he) (h3 c hcA) he3 hc1
+    have hce9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA e he) (h3 c hcA) he3 hc1
       hec
     have hle : Subgroup.zpowers c ⊔ Subgroup.zpowers e ≤ E ⊓ Subgroup.centralizer (U₁ : Set G) :=
       sup_le (Subgroup.zpowers_le.mpr ⟨hEeq ▸ hcA, hcU₁⟩)
@@ -472,7 +470,7 @@ theorem item2125Star_of_starV (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have h27 : Nat.card A = 27 := by rw [hcfg.card]; norm_num
   have hEA : E ≤ A := hpair.mem_E.2
   have hEeq : E = A := Subgroup.eq_of_le_of_card_ge hEA (by rw [h27, hpair.mem_E.1.2.1])
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hpair.mem_E.1.1
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hpair.mem_E.1.1
   have hcommE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     hcomm x (hEA hx) y (hEA hy)
   have he := hgen.mem_e

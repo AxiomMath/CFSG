@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 public import CFSG.CGT.T75N.A9Weak
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -61,13 +64,6 @@ theorem card_mulAut_elementary {N : Type} [Group N] [Finite N] (hc : ∀ a b : N
   obtain ⟨φ⟩ := nonempty_mulEquiv_of_elementary (p := 2) hc
     (fun a => by rw [pow_two]; exact h2 a) he
   exact ⟨e, he, by rw [card_mulAut_eq_card_GL φ, card_GL_zmod]⟩
-
-theorem card_alt7 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-theorem prod_gl_four : ∏ i : Fin 4, (2 ^ 4 - 2 ^ (i : ℕ)) = 20160 := by
-  simp [Fin.prod_univ_succ]
 
 theorem not_dvd_prod_gl {e : ℕ} (he : e ≤ 3) : ¬ 2520 ∣ ∏ i : Fin e, (2 ^ e - 2 ^ (i : ℕ)) := by
   interval_cases e <;> simp [Fin.prod_univ_succ]

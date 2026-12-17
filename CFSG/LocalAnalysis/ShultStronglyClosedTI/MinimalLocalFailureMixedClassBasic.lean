@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFixedPointModelHull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,9 +16,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionSubgroupSylow
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 
 variable {G : Type*} [Group G]
-
-theorem mem_pointClass_iff_isConj {z t : G} : t ∈ involutionPointClass z ↔ IsConj z t := by
-  rw [pointClass_eq_conjAct_orbit, ConjAct.mem_orbit_conjAct, isConj_comm]
 
 theorem two_transitive_of_conj {N : Subgroup G} {Δ : Set G} {u : G}
     (hpres : ∀ n ∈ N, ∀ x ∈ Δ, n * x * n⁻¹ ∈ Δ)
@@ -62,11 +61,6 @@ theorem conj_mem_of_mem_normalizer {Δ : Set G} {c : G} (hc : c ∈ Subgroup.nor
     {x : G} (hx : x ∈ Δ) : c * x * c⁻¹ ∈ Δ :=
   (Subgroup.mem_set_normalizer_iff.mp hc x).mp hx
 
-theorem card_subgroupOf_eq (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup G) := by
-  rw [← Subgroup.inf_subgroupOf_right]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-
 theorem card_rightCosetSpace (H : Subgroup G) : Nat.card (rightCosetSpace H) = H.index := by
   rw [Subgroup.index_eq_card]
   exact Nat.card_congr (QuotientGroup.quotientRightRelEquivQuotientLeftRel H)
@@ -76,7 +70,7 @@ theorem card_base_orbit_mul (H Y : Subgroup G) :
         ∃ y ∈ Y, rightCosetTranslate H (rightCosetMk H 1) y = omega} *
       Nat.card (H ⊓ Y : Subgroup G) = Nat.card Y := by
   obtain ⟨ι, hinj, hrange, -, -⟩ := FixedPointModel.orbit_coset_embedding H Y
-  rw [← hrange, Nat.card_range_of_injective hinj, ← card_subgroupOf_eq, mul_comm,
+  rw [← hrange, Nat.card_range_of_injective hinj, ← Monster.B.TwoA.Fischer.natCard_subgroupOf, mul_comm,
     ← Subgroup.index_eq_card]
   exact Subgroup.card_mul_index _
 
@@ -86,7 +80,7 @@ theorem card_centralizer_mul_card_conjugacyWithin {H : Subgroup G} {z : G}
       Nat.card H := by
   rw [conjugacyWithin_card_eq_centralizer_index,
     ← Subgroup.card_mul_index ((Subgroup.centralizer ({z} : Set G)).subgroupOf H),
-    card_subgroupOf_eq, inf_eq_left.mpr hle]
+    Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hle]
 
 theorem eq_one_of_fixes_all (hsimple : IsSimpleGroup G) {H : Subgroup G} (hH : H ≠ ⊤) {u : G}
     (hall : ∀ omega : rightCosetSpace H, rightCosetTranslate H omega u = omega) : u = 1 := by
@@ -142,7 +136,7 @@ theorem coset_eq_conjugacyWithin {Q : Subgroup G} (hQ : CFSG.Open.IsElemAbelian 
   have hE0 : 0 < Nat.card E := Nat.card_pos
   have hindex : ((Subgroup.centralizer ({u} : Set G)).subgroupOf Q).index = Nat.card E := by
     have hmul := Subgroup.card_mul_index ((Subgroup.centralizer ({u} : Set G)).subgroupOf Q)
-    rw [card_subgroupOf_eq, inf_comm, hsq, sq] at hmul
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_comm, hsq, sq] at hmul
     exact Nat.eq_of_mul_eq_mul_left hE0 hmul
   have hcard : Nat.card ((fun e => u * e) '' (E : Set G)) = Nat.card (conjugacyWithin Q u) := by
     rw [Nat.card_image_of_injective (mul_right_injective u),

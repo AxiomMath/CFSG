@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.D4RC.GeoBorel
 public import CFSG.Timmesfeld.ARS.CaseHFlag
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -159,7 +160,7 @@ theorem rcg_lfpf_gen [CharP K 2] [Finite K] (hσ : ∀ c, σ (σ (σ c)) = c)
   have hzo : orderOf (k * y * k⁻¹) = p := by
     rw [← hy]
     exact orderOf_injective (MulAut.conj k).toMonoidHom (MulAut.conj k).injective y
-  exact rcg_no_order_borel hσ (m := Nat.card K - 1) rcg_units_pow_card hp hp2
+  exact rcg_no_order_borel hσ (m := Nat.card K - 1) GroupTheory.WeirSylow.units_pow_card_sub_one hp hp2
     (by rw [hK]; exact (Nat.Prime.coprime_iff_not_dvd hp).2 hpq) hzb hzo
 
 theorem rcg_lfpf [CharP K 2] [Finite K] (hσ : ∀ c, σ (σ (σ c)) = c) [Finite (twistedGroup σ)]

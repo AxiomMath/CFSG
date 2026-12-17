@@ -26,50 +26,45 @@ local notation "cn" => canonK 1782 11 (mask 11) (1782 * 11)
 local notation "ie" => invEqK 1782 11 (mask 11) (1782 * 11)
 local notation "Idn" => pidn 1782 11
 
-theorem and_parts {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  simpa [Bool.and_eq_true] using h
-
-theorem hb : baseK = true := kBase
-
 theorem cnX : cn XT = true := by
-  have h := hb
+  have h := CertificateChecks.KernelSpor.SuzRTK.kBase
   unfold baseK at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1.1.1.1.1.1.1
 
 theorem cnXI : cn XTI = true := by
-  have h := hb
+  have h := CertificateChecks.KernelSpor.SuzRTK.kBase
   unfold baseK at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1.1.1.1.1.1.2
 
 theorem cnY : cn YT = true := by
-  have h := hb
+  have h := CertificateChecks.KernelSpor.SuzRTK.kBase
   unfold baseK at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1.1.1.1.1.2
 
 theorem cnYI : cn YTI = true := by
-  have h := hb
+  have h := CertificateChecks.KernelSpor.SuzRTK.kBase
   unfold baseK at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1.1.1.1.2
 
 theorem ieX : ie XT XTI = true := by
-  have h := hb
+  have h := CertificateChecks.KernelSpor.SuzRTK.kBase
   unfold baseK at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1.1.1.2
 
 theorem ieY : ie YT YTI = true := by
-  have h := hb
+  have h := CertificateChecks.KernelSpor.SuzRTK.kBase
   unfold baseK at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1.1.2
 
 theorem msX : msift XT = true ∧ msift YT = true ∧ msift (SuzRKG 0) = true ∧
     msift (SuzRKG 1) = true := by
-  have h := hb
+  have h := CertificateChecks.KernelSpor.SuzRTK.kBase
   unfold baseK at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -92,13 +87,9 @@ theorem pXI : P (invCand 1782 xTwArr) XTI ∧ isInvA 1782 xTwArr (invCand 1782 x
 theorem pYI : P (invCand 1782 yTwArr) YTI ∧ isInvA 1782 yTwArr (invCand 1782 yTwArr) = true :=
   SuzMGF.p_invR pY ieY cnYI
 
-theorem pRho : P rhoArr RHO := SuzTwCF.pRho
-
 theorem pRhoI : P (invCand 1782 rhoArr) RHOI := L2G.pRhoI
 
 theorem pT1 : P t1A T1P := SuzTwCF.pT1
-
-theorem pW0 : P w0Arr W0 := SuzTwCF.pW0
 
 theorem hvA : ∀ i < 2835, aVt i = true := L2G.hvA L2G.vtxOK
 
@@ -106,7 +97,7 @@ theorem hvW : ∀ j < 162, tVt j = true := L2G.hvW L2G.vtxOK
 
 theorem pAP : P aPrimeArr AP := by
   unfold aPrimeArr
-  rw [L2G.p1_eq]
+  rw [CertificateChecks.KernelSpor.SuzWF.p1_eq]
   exact L2G.pA hvA (by norm_num)
 
 theorem pV : P vRootArr VR := L2G.pW hvW (by norm_num)
@@ -120,9 +111,9 @@ theorem pKB : P kGenBArr (SuzRKG 1) := ⟨SuzRKF.kGenB_eq, SuzRKZF.canG (by norm
 theorem conj_P {g a : Array Nat} {G GI A : Nat} (hg : P g G) (hgi : P (invCand 1782 g) GI)
     (ha : P a A) : P (conjA g a) (pc G (pc A GI)) := p_comp hg (p_comp ha hgi)
 
-theorem pV1 : P vRoot1A V1 := conj_P pRho pRhoI pV
+theorem pV1 : P vRoot1A V1 := conj_P CertificateChecks.KernelSpor.L2G.pRho pRhoI pV
 
-theorem pV1' : P vRoot1A' V1' := conj_P pRho pRhoI pV'
+theorem pV1' : P vRoot1A' V1' := conj_P CertificateChecks.KernelSpor.L2G.pRho pRhoI pV'
 
 theorem permOK_of {g : Array Nat} {G GI : Nat} (hg : g = unpack 1782 11 G) (h : ie G GI = true) :
     CFSG.Sporadic.SuzRecog.ModelGroupsCheck.permOK g = true := by
@@ -130,17 +121,12 @@ theorem permOK_of {g : Array Nat} {G GI : Nat} (hg : g = unpack 1782 11 G) (h : 
   rw [hg, (invEqK_sound h).1]
   exact (invEqK_sound h).2
 
-theorem powA_P {t : Array Nat} {T : Nat} (ht : P t T) :
-    ∀ k, P (powA 1782 t k) (SuzMGF.powK T k)
-  | 0 => pidn_P
-  | k + 1 => p_comp ht (powA_P ht k)
-
 theorem permsOK_true : permsOK = true := by
   unfold permsOK
   have hA := (L2G.aVt_parts (hvA 342 (by norm_num))).2.2.2
   have hV := (L2G.tVt_parts (hvW 135 (by norm_num))).2.2.2.2.2.1
   have hV' := (L2G.tVt_parts (hvW 55 (by norm_num))).2.2.2.2.2.1
-  rw [permOK_of pRho.1 (allN_spec SuzTwCF.gInv 2 (by norm_num)), permOK_of pAP.1 hA,
+  rw [permOK_of CertificateChecks.KernelSpor.L2G.pRho.1 (allN_spec SuzTwCF.gInv 2 (by norm_num)), permOK_of pAP.1 hA,
     permOK_of pV.1 hV, permOK_of pV'.1 hV', permOK_of pX.1 ieX, permOK_of pY.1 ieY]
   rfl
 
@@ -148,13 +134,13 @@ theorem membersOK_true : membersOK = true := by
   have hm := SuzMGF.kMem
   simp only [Bool.and_eq_true] at hm
   unfold membersOK
-  rw [inM_eq pRho.1 pRho.2, inM_eq pX.1 pX.2, inM_eq pY.1 pY.2, msX.1, msX.2.1]
+  rw [inM_eq CertificateChecks.KernelSpor.L2G.pRho.1 CertificateChecks.KernelSpor.L2G.pRho.2, inM_eq pX.1 pX.2, inM_eq pY.1 pY.2, msX.1, msX.2.1]
   simp only [Bool.and_true]
   exact hm.1.1.1.1.1.1
 
 theorem commOK_true : CFSG.Sporadic.SuzRecog.RootTwistCheck.commOK = true := by
   unfold CFSG.Sporadic.SuzRecog.RootTwistCheck.commOK
-  rw [commA_P pRho pT1, commA_P pRho pAP, commA_P pX pT1, commA_P pX pAP, commA_P pY pT1,
+  rw [commA_P CertificateChecks.KernelSpor.L2G.pRho pT1, commA_P CertificateChecks.KernelSpor.L2G.pRho pAP, commA_P pX pT1, commA_P pX pAP, commA_P pY pT1,
     commA_P pY pAP]
   exact kComm
 
@@ -170,7 +156,7 @@ theorem normV_P {v v₁ g : Array Nat} {V V₁ G GI : Nat} (hv : P v V) (hv₁ :
 
 theorem normOK_true : normOK = true := by
   unfold normOK
-  rw [normV_P pV pV1 pRho pRhoI, normV_P pV pV1 pX pXI.1, normV_P pV' pV1' pRho pRhoI,
+  rw [normV_P pV pV1 CertificateChecks.KernelSpor.L2G.pRho pRhoI, normV_P pV pV1 pX pXI.1, normV_P pV' pV1' CertificateChecks.KernelSpor.L2G.pRho pRhoI,
     normV_P pV' pV1' pY pYI.1]
   exact kNorm
 
@@ -179,21 +165,21 @@ theorem sqOK_true : sqOK = true := by
   unfold sqK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  have hR2 := powA_P pRho 2
+  have hR2 := SuzMGF.p_pow CertificateChecks.KernelSpor.L2G.pRho 2
   have hR2I : P (invCand 1782 (powA 1782 rhoArr 2)) (SuzMGF.powK RHOI 2) := by
-    refine ⟨?_, (powA_P pRhoI 2).2⟩
+    refine ⟨?_, (SuzMGF.p_pow pRhoI 2).2⟩
     rw [hR2.1]
     exact (invEqK_sound h4).1
   unfold sqOK
-  rw [eqA_P (powA_P pRho 3) pidn_P, eqA_P (powA_P (p_comp pX pY) 2) pidn_P,
-    eqA_P (powA_P (p_comp pX (conj_P pRho pRhoI pY)) 2) pidn_P,
-    eqA_P (powA_P (p_comp pX (conj_P hR2 hR2I pY)) 2) pidn_P, h1, h2, h3, h5]
+  rw [eqA_P (SuzMGF.p_pow CertificateChecks.KernelSpor.L2G.pRho 3) pidn_P, eqA_P (SuzMGF.p_pow (p_comp pX pY) 2) pidn_P,
+    eqA_P (SuzMGF.p_pow (p_comp pX (conj_P CertificateChecks.KernelSpor.L2G.pRho pRhoI pY)) 2) pidn_P,
+    eqA_P (SuzMGF.p_pow (p_comp pX (conj_P hR2 hR2I pY)) 2) pidn_P, h1, h2, h3, h5]
   rfl
 
 theorem evenOK_true : evenOK = true := by
   unfold evenOK
-  rw [commA_P (p_comp pX pRhoI) pV, commA_P (p_comp pX pRhoI) pV1, commA_P (p_comp pY pRho) pV',
-    commA_P (p_comp pY pRho) pV1']
+  rw [commA_P (p_comp pX pRhoI) pV, commA_P (p_comp pX pRhoI) pV1, commA_P (p_comp pY CertificateChecks.KernelSpor.L2G.pRho) pV',
+    commA_P (p_comp pY CertificateChecks.KernelSpor.L2G.pRho) pV1']
   exact kEven
 
 theorem kGenOK_true : kGenOK = true := by
@@ -202,7 +188,7 @@ theorem kGenOK_true : kGenOK = true := by
   unfold kGenOK
   rw [permOK_of pKA.1 SuzRKC.iA, permOK_of pKB.1 SuzRKC.iB, inM_eq pKA.1 pKA.2,
     inM_eq pKB.1 pKB.2, msX.2.2.1, msX.2.2.2, commA_P pKA pT1, commA_P pKB pT1,
-    commA_P pKA pRho, commA_P pKB pRho]
+    commA_P pKA CertificateChecks.KernelSpor.L2G.pRho, commA_P pKB CertificateChecks.KernelSpor.L2G.pRho]
   simpa using h
 
 theorem classSearch_eq : rhoClassSearch = keyBfsG (fun g => fp (conjA g rhoArr))
@@ -258,7 +244,7 @@ theorem crec :
           unpack 1782 11 (SuzRCT i)) ∧
       (∀ i < 960, cn (SuzRCT i) = true) :=
   cenumK_sound (k := 2) (cnt := 960) (cap := 960) (gens := cGens) (root := idA 1782)
-    (rho := rhoArr) (fun _ hs => cGens_eq hs) SuzRKF.idA_eq pRho.1 kCHd cSlices le_rfl
+    (rho := rhoArr) (fun _ hs => cGens_eq hs) SuzRKF.idA_eq CertificateChecks.KernelSpor.L2G.pRho.1 kCHd cSlices le_rfl
 
 theorem cTr_eq : cTr = Array.ofFn (n := 960) fun i => unpack 1782 11 (SuzRCT i.val) := by
   unfold cTr

@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec19.Hyp1921Inner
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921NotLeM
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921Structure
 public import CFSG.RankThree.PartTwo.Late.GammaZero
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,13 +84,13 @@ theorem Hyp1921.omegaOneThree_eq
         exact A.mul_mem (A.inv_mem (Subgroup.zpowers_le.mpr hcmem.1 hu)) (hBA hzB)
       have hv1 : v = 1 := by
         by_contra hv1
-        have hzq := Sec18.Item186Proof.zpowers_eq_of_mem' hqo hv hv1
+        have hzq := zpowers_eq_of_mem hqo hv hv1
         have hqv : q ∈ Subgroup.zpowers v := by rw [hzq]; exact Subgroup.mem_zpowers q
         exact hqA ((Subgroup.zpowers_le.mpr hvA) hqv)
       have huv' : u = b₀ := by simpa [hv1] using huv
       have hu1 : u = 1 := by
         by_contra hu1
-        have hzc := Sec18.Item186Proof.zpowers_eq_of_mem' hc3o hu hu1
+        have hzc := zpowers_eq_of_mem hc3o hu hu1
         have hcu : c ∈ Subgroup.zpowers u := by rw [hzc]; exact Subgroup.mem_zpowers c
         exact hcL ((Subgroup.zpowers_le.mpr (huv' ▸ hzB.2)) hcu)
       exact hz1 (huv' ▸ hu1)

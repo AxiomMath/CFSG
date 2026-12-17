@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.PolarityData
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.RankOne
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.Fold
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.SimpleCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

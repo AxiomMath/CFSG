@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Irr
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -89,11 +90,6 @@ theorem eq_one_or_eq_neg_one_of_proj_commute {V : Type*} [AddCommGroup V] [Modul
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Fintype K]
 
-theorem commutator_le_self' {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 omit [Fintype K] in
 theorem isometry_of_mem_statedOmega (Q : QuadraticForm K (ι → K)) {A : GL ι K}
     (hA : A ∈ StatedOmega ⇑Q) (v : ι → K) : Q ((A : Matrix ι ι K) *ᵥ v) = Q v := by
@@ -109,12 +105,12 @@ theorem isometry_of_mem_statedOmega (Q : QuadraticForm K (ι → K)) {A : GL ι 
           Matrix.one_mulVec] }
   have hle : Subgroup.closure {A : GL ι K | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v} ≤ I :=
     (Subgroup.closure_le I).2 fun A hA => hA
-  exact hle (commutator_le_self' _ hA) v
+  exact hle (Subgroup.commutator_le_self _ hA) v
 
 @[expose] noncomputable def glEnd : GL ι K →* Module.End K (ι → K) where
   toFun A := Matrix.toLin' (A : Matrix ι ι K)
-  map_one' := by rw [Units.val_one, Matrix.toLin'_one]; rfl
-  map_mul' A B := by rw [Units.val_mul, Matrix.toLin'_mul]; rfl
+  map_one' := by rw [Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]; rfl
+  map_mul' A B := by rw [Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
 
 omit [Fintype K] in
 theorem glEnd_apply (A : GL ι K) (v : ι → K) : glEnd A v = (A : Matrix ι ι K) *ᵥ v := rfl

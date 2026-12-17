@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.ExceptionalESchreier
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public noncomputable section
 

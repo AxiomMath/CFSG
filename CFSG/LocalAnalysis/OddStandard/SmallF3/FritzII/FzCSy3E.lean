@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzCSy3E0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,41 +13,17 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] {x₁ x₂ : G}
 
-private lemma fzc_sy3_pow4 {x : G} (h : orderOf x = 4) : x ^ 4 = 1 := by
-  rw [← h]; exact pow_orderOf_eq_one x
-
 private lemma fzc_sy3_sq_inv (x : G) : x ^ 2 * (x⁻¹ * x⁻¹) = 1 := by group
-
-private lemma fzc_sy3_conj_mul (g a b : G) :
-    g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) :=
-  (conj_mul (a := a) (b := g) (c := b)).symm
-
-private lemma fzc_sy3_conj_pow (g a : G) (n : ℕ) :
-    g * a ^ n * g⁻¹ = (g * a * g⁻¹) ^ n :=
-  (conj_pow (a := g) (b := a) (i := n)).symm
 
 private lemma fzc_sy3_conj_mono (g : G) (a b : ℕ) :
     g * (x₁ ^ a * x₂ ^ b) * g⁻¹
       = (g * x₁ * g⁻¹) ^ a * (g * x₂ * g⁻¹) ^ b := by
-  rw [fzc_sy3_conj_mul, fzc_sy3_conj_pow, fzc_sy3_conj_pow]
+  rw [conj_mul_eq_mul_conj, conj_pow_eq_nat, conj_pow_eq_nat]
 
 private lemma fzc_sy3_conj_inv_mono (g : G) (a b : ℕ) :
     g⁻¹ * (x₁ ^ a * x₂ ^ b) * g
       = (g⁻¹ * x₁ * g) ^ a * (g⁻¹ * x₂ * g) ^ b := by
   simpa using fzc_sy3_conj_mono (x₁ := x₁) (x₂ := x₂) (g := g⁻¹) a b
-
-private lemma fzc_sy3_mono_mul (hc : Commute x₁ x₂) (a b c d : ℕ) :
-    (x₁ ^ a * x₂ ^ b) * (x₁ ^ c * x₂ ^ d) = x₁ ^ (a + c) * x₂ ^ (b + d) := by
-  have h2 : x₂ ^ b * x₁ ^ c = x₁ ^ c * x₂ ^ b := (hc.pow_pow c b).eq.symm
-  calc (x₁ ^ a * x₂ ^ b) * (x₁ ^ c * x₂ ^ d)
-      = x₁ ^ a * (x₂ ^ b * x₁ ^ c) * x₂ ^ d := by group
-    _ = x₁ ^ a * (x₁ ^ c * x₂ ^ b) * x₂ ^ d := by rw [h2]
-    _ = (x₁ ^ a * x₁ ^ c) * (x₂ ^ b * x₂ ^ d) := by group
-    _ = x₁ ^ (a + c) * x₂ ^ (b + d) := by rw [pow_add, pow_add]
-
-private lemma fzc_sy3_mono_pow (hc : Commute x₁ x₂) (a b n : ℕ) :
-    (x₁ ^ a * x₂ ^ b) ^ n = x₁ ^ (a * n) * x₂ ^ (b * n) := by
-  rw [(hc.pow_pow a b).mul_pow n, ← pow_mul, ← pow_mul]
 
 private lemma fzc_sy3_mono_inv (hc : Commute x₁ x₂) (hx₁ : x₁ ^ 4 = 1) (hx₂ : x₂ ^ 4 = 1)
     (a b : ℕ) : (x₁ ^ a * x₂ ^ b)⁻¹ = x₁ ^ (3 * a) * x₂ ^ (3 * b) := by
@@ -55,7 +34,7 @@ private lemma fzc_sy3_mono_inv (hc : Commute x₁ x₂) (hx₁ : x₁ ^ 4 = 1) (
   rw [mul_inv_rev, p₁, p₂, (hc.pow_pow (3 * a) (3 * b)).eq.symm]
 
 private lemma fzc_sy3_sq (hc : Commute x₁ x₂) : (x₁ * x₂) ^ 2 = x₁ ^ 2 * x₂ ^ 2 := by
-  simpa using fzc_sy3_mono_pow (x₁ := x₁) (x₂ := x₂) hc 1 1 2
+  simpa using fzrAux_pow_prod (x₁ := x₁) (x₂ := x₂) hc 1 1 2
 
 private lemma fzc_sy3_s_conj_mono (s : G) (hs₁ : s * x₁ * s⁻¹ = x₂)
     (hs₂ : s * x₂ * s⁻¹ = x₁) (a b : ℕ) :
@@ -73,14 +52,14 @@ private lemma fzc_sy3_shift_prod (c : G) (hc : Commute x₁ x₂) (hc₁ : c⁻�
   have h1 : c⁻¹ * (x₁ ^ i * x₂ ^ j) * c = x₂ ^ i * x₁ ^ j :=
     fzc_sy3_c_conj_mono c hc₁ hc₂ i j
   have hcomm : x₂ ^ i * x₁ ^ j = x₁ ^ j * x₂ ^ i := (hc.pow_pow j i).eq.symm
-  rw [h1, hcomm, fzc_sy3_mono_mul hc j i i j, Nat.add_comm j i]
+  rw [h1, hcomm, fzrAux_combine hc j i i j, Nat.add_comm j i]
 
 private lemma fzc_sy3_shift_w1 (hc : Commute x₁ x₂) (k : ℕ) :
     x₂ ^ 2 * (x₁ * x₂) ^ k = x₁ ^ k * x₂ ^ (k + 2) := by
   have hp : (x₁ * x₂) ^ k = x₁ ^ k * x₂ ^ k := by
-    simpa using fzc_sy3_mono_pow (x₁ := x₁) (x₂ := x₂) hc 1 1 k
+    simpa using fzrAux_pow_prod (x₁ := x₁) (x₂ := x₂) hc 1 1 k
   rw [hp]
-  have hm := fzc_sy3_mono_mul (x₁ := x₁) (x₂ := x₂) hc 0 2 k k
+  have hm := fzrAux_combine (a := x₁) (b := x₂) hc 0 2 k k
   simpa [Nat.add_comm] using hm
 
 private lemma fzc_sy3_shift_w (c : G) (hc : Commute x₁ x₂) (hx₁ : x₁ ^ 4 = 1)
@@ -92,15 +71,15 @@ private lemma fzc_sy3_shift_w (c : G) (hc : Commute x₁ x₂) (hx₁ : x₁ ^ 4
       = x₁ ^ (3 * (i + j)) * x₂ ^ (3 * (i + j)) := by
     rw [hprod, fzc_sy3_mono_inv hc hx₁ hx₂]
   rw [hinv, fzc_sy3_shift_w1 hc]
-  have hm := fzc_sy3_mono_mul (x₁ := x₁) (x₂ := x₂) hc k (k + 2) (3 * (i + j)) (3 * (i + j))
+  have hm := fzrAux_combine (a := x₁) (b := x₂) hc k (k + 2) (3 * (i + j)) (3 * (i + j))
   rw [hm]
 
 theorem fzc_sy3_shift {c : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf x₁ = 4)
     (h₂ : orderOf x₂ = 4) (hinf : zpowers x₁ ⊓ zpowers x₂ = ⊥) (hc₁ : c⁻¹ * x₁ * c = x₂)
     (hc₂ : c⁻¹ * x₂ * c = x₁) {A : Subgroup G} (hAE : A ≤ baseGrp x₁ x₂) (k : ℕ) :
     ∃ e ∈ A, ∀ a ∈ A, a ^ 2 ≠ x₂ ^ 2 * (x₁ * x₂) ^ k * (c⁻¹ * e * c * e)⁻¹ := by
-  have hx₁ : x₁ ^ 4 = 1 := fzc_sy3_pow4 h₁
-  have hx₂ : x₂ ^ 4 = 1 := fzc_sy3_pow4 h₂
+  have hx₁ : x₁ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₁
+  have hx₂ : x₂ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₂
   have hcom : Commute x₁ x₂ := hc
   rcases Nat.mod_two_eq_zero_or_one k with hk | hk
   ·
@@ -110,7 +89,7 @@ theorem fzc_sy3_shift {c : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf x
       refine ⟨x₁ ^ i * x₂ ^ j, he₀, ?_⟩
       intro a ha haeq
       obtain ⟨i', j', hi', hj', rfl⟩ := fzc_sy3_coord hc h₁ h₂ (hAE ha)
-      rw [fzc_sy3_mono_pow hcom i' j' 2, fzc_sy3_shift_w c hcom hx₁ hx₂ hc₁ hc₂ i j k] at haeq
+      rw [fzrAux_pow_prod hcom i' j' 2, fzc_sy3_shift_w c hcom hx₁ hx₂ hc₁ hc₂ i j k] at haeq
       have hcong := (fzc_sy3_coord_eq h₁ h₂ hinf).mp haeq
       omega
     · refine ⟨1, A.one_mem, ?_⟩
@@ -121,7 +100,7 @@ theorem fzc_sy3_shift {c : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf x
         · exact h
         · exact absurd ⟨x₁ ^ i' * x₂ ^ j', ha, i', j', hi', hj', rfl, h⟩ hcase
       have hone : c⁻¹ * (1 : G) * c * 1 = 1 := by group
-      rw [hone, inv_one, mul_one, fzc_sy3_mono_pow hcom i' j' 2,
+      rw [hone, inv_one, mul_one, fzrAux_pow_prod hcom i' j' 2,
         fzc_sy3_shift_w1 hcom] at haeq
       have hcong := (fzc_sy3_coord_eq h₁ h₂ hinf).mp haeq
       omega
@@ -130,7 +109,7 @@ theorem fzc_sy3_shift {c : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf x
     intro a ha haeq
     obtain ⟨i', j', hi', hj', rfl⟩ := fzc_sy3_coord hc h₁ h₂ (hAE ha)
     have hone : c⁻¹ * (1 : G) * c * 1 = 1 := by group
-    rw [hone, inv_one, mul_one, fzc_sy3_mono_pow hcom i' j' 2,
+    rw [hone, inv_one, mul_one, fzrAux_pow_prod hcom i' j' 2,
       fzc_sy3_shift_w1 hcom] at haeq
     have hcong := (fzc_sy3_coord_eq h₁ h₂ hinf).mp haeq
     omega
@@ -144,14 +123,14 @@ private lemma fzc_sy3_image1 (hc : Commute x₁ x₂) {g : G} {a b : ℕ}
     (h : g * x₁ * g⁻¹ * x₁⁻¹ = x₁ ^ (2 * a) * x₂ ^ (2 * b)) :
     g * x₁ * g⁻¹ = x₁ ^ (2 * a + 1) * x₂ ^ (2 * b) := by
   rw [fzc_sy3_conj_eq_mul g x₁ _ h]
-  have hm := fzc_sy3_mono_mul (x₁ := x₁) (x₂ := x₂) hc (2 * a) (2 * b) 1 0
+  have hm := fzrAux_combine (a := x₁) (b := x₂) hc (2 * a) (2 * b) 1 0
   simpa using hm
 
 private lemma fzc_sy3_image2 (hc : Commute x₁ x₂) {g : G} {a b : ℕ}
     (h : g * x₂ * g⁻¹ * x₂⁻¹ = x₁ ^ (2 * a) * x₂ ^ (2 * b)) :
     g * x₂ * g⁻¹ = x₁ ^ (2 * a) * x₂ ^ (2 * b + 1) := by
   rw [fzc_sy3_conj_eq_mul g x₂ _ h]
-  have hm := fzc_sy3_mono_mul (x₁ := x₁) (x₂ := x₂) hc (2 * a) (2 * b) 0 1
+  have hm := fzrAux_combine (a := x₁) (b := x₂) hc (2 * a) (2 * b) 0 1
   simpa using hm
 
 theorem fzc_sy3_ax {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf x₁ = 4)
@@ -162,8 +141,8 @@ theorem fzc_sy3_ax {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
     (he : e ∈ baseGrp x₁ x₂) (he2 : e ^ 2 = (x₁ * x₂) ^ 2) (hge : g * e * g⁻¹ = e⁻¹) :
     (g * x₁ * g⁻¹ = x₁ ^ 3 ∧ g * x₂ * g⁻¹ = x₂ ^ 3) ∨
       (g * x₁ * g⁻¹ = x₁ * x₂ ^ 2 ∧ g * x₂ * g⁻¹ = x₁ ^ 2 * x₂) := by
-  have hx₁ : x₁ ^ 4 = 1 := fzc_sy3_pow4 h₁
-  have hx₂ : x₂ ^ 4 = 1 := fzc_sy3_pow4 h₂
+  have hx₁ : x₁ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₁
+  have hx₂ : x₂ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₂
   have hcom : Commute x₁ x₂ := hc
   obtain ⟨a, b, ha, hb, hM1⟩ := (fzc_sy3_mem_fourGrp hc h₁ h₂).mp hg₁
   obtain ⟨a', b', ha', hb', hM2⟩ := (fzc_sy3_mem_fourGrp hc h₁ h₂).mp hg₂
@@ -184,7 +163,7 @@ theorem fzc_sy3_ax {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
     exact hx2
   obtain ⟨i, j, hi, hj, rfl⟩ := fzc_sy3_coord hc h₁ h₂ he
   have hij : x₁ ^ (i * 2) * x₂ ^ (j * 2) = x₁ ^ 2 * x₂ ^ 2 := by
-    have hp := fzc_sy3_mono_pow (x₁ := x₁) (x₂ := x₂) hcom i j 2
+    have hp := fzrAux_pow_prod (x₁ := x₁) (x₂ := x₂) hcom i j 2
     rw [hp, fzc_sy3_sq hcom] at he2
     exact he2
   have hodd : i % 2 = 1 ∧ j % 2 = 1 := by
@@ -194,8 +173,8 @@ theorem fzc_sy3_ax {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
     rw [hge, fzc_sy3_mono_inv hcom hx₁ hx₂]
   have hL : g * (x₁ ^ i * x₂ ^ j) * g⁻¹
       = x₁ ^ ((2 * a + 1) * i + 2 * b * j) * x₂ ^ (2 * b * i + (2 * a + 1) * j) := by
-    rw [fzc_sy3_conj_mono, hx1, hx2', fzc_sy3_mono_pow hcom, fzc_sy3_mono_pow hcom,
-      fzc_sy3_mono_mul hcom]
+    rw [fzc_sy3_conj_mono, hx1, hx2', fzrAux_pow_prod hcom, fzrAux_pow_prod hcom,
+      fzrAux_combine hcom]
   have hge' : x₁ ^ ((2 * a + 1) * i + 2 * b * j) * x₂ ^ (2 * b * i + (2 * a + 1) * j)
       = x₁ ^ (3 * i) * x₂ ^ (3 * j) := by
     rw [← hL, hge'']
@@ -215,8 +194,8 @@ theorem fzc_sy3_e2 {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
       (g * x₁ * g⁻¹ = x₁ * x₂ ^ 2 ∧ g * x₂ * g⁻¹ = x₁ ^ 2 * x₂))
     (he : e ∈ baseGrp x₁ x₂) (hfix : g * (s * e * s⁻¹) * g⁻¹ = e) :
     e ^ 2 * (g * e * g⁻¹ * e⁻¹) = 1 := by
-  have hx₁ : x₁ ^ 4 = 1 := fzc_sy3_pow4 h₁
-  have hx₂ : x₂ ^ 4 = 1 := fzc_sy3_pow4 h₂
+  have hx₁ : x₁ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₁
+  have hx₂ : x₂ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₂
   have hcom : Commute x₁ x₂ := hc
   obtain ⟨i, j, hi, hj, rfl⟩ := fzc_sy3_coord hc h₁ h₂ he
   have hse : s * (x₁ ^ i * x₂ ^ j) * s⁻¹ = x₂ ^ i * x₁ ^ j :=
@@ -235,19 +214,19 @@ theorem fzc_sy3_e2 {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
     have hg1' : g * x₁ * g⁻¹ = x₁ ^ 1 * x₂ ^ 2 := by simpa using hg1
     have hg2' : g * x₂ * g⁻¹ = x₁ ^ 2 * x₂ ^ 1 := by simpa using hg2
     have hge : g * (x₁ ^ i * x₂ ^ j) * g⁻¹ = x₁ ^ (i + 2 * j) * x₂ ^ (2 * i + j) := by
-      rw [fzc_sy3_conj_mono, hg1', hg2', fzc_sy3_mono_pow hcom, fzc_sy3_mono_pow hcom,
-        fzc_sy3_mono_mul hcom]
+      rw [fzc_sy3_conj_mono, hg1', hg2', fzrAux_pow_prod hcom, fzrAux_pow_prod hcom,
+        fzrAux_combine hcom]
       simp
     have hge2 : g * (x₁ ^ j * x₂ ^ i) * g⁻¹ = x₁ ^ (j + 2 * i) * x₂ ^ (2 * j + i) := by
-      rw [fzc_sy3_conj_mono, hg1', hg2', fzc_sy3_mono_pow hcom, fzc_sy3_mono_pow hcom,
-        fzc_sy3_mono_mul hcom]
+      rw [fzc_sy3_conj_mono, hg1', hg2', fzrAux_pow_prod hcom, fzrAux_pow_prod hcom,
+        fzrAux_combine hcom]
       simp
     have hfix' : x₁ ^ (j + 2 * i) * x₂ ^ (2 * j + i) = x₁ ^ i * x₂ ^ j := by
       rw [← hge2, hfix]
     have hc2 := (fzc_sy3_coord_eq h₁ h₂ hinf).mp hfix'
     have hij4 : (i + j) % 4 = 0 := by omega
-    rw [fzc_sy3_mono_pow hcom, hge, fzc_sy3_mono_inv hcom hx₁ hx₂]
-    rw [fzc_sy3_mono_mul hcom, fzc_sy3_mono_mul hcom]
+    rw [fzrAux_pow_prod hcom, hge, fzc_sy3_mono_inv hcom hx₁ hx₂]
+    rw [fzrAux_combine hcom, fzrAux_combine hcom]
     rw [show (1 : G) = x₁ ^ 0 * x₂ ^ 0 by simp, fzc_sy3_coord_eq h₁ h₂ hinf]
     constructor <;> omega
 
@@ -258,8 +237,8 @@ theorem fzc_sy3_e0 {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
       (g * x₁ * g⁻¹ = x₁ * x₂ ^ 2 ∧ g * x₂ * g⁻¹ = x₁ ^ 2 * x₂))
     (he : e ∈ baseGrp x₁ x₂) (hz : g * e * g⁻¹ * e⁻¹ = (x₁ * x₂) ^ 2)
     (hse : s * e * s⁻¹ = e⁻¹) : e = x₁ * x₂ ^ 3 ∨ e = x₁ ^ 3 * x₂ := by
-  have hx₁ : x₁ ^ 4 = 1 := fzc_sy3_pow4 h₁
-  have hx₂ : x₂ ^ 4 = 1 := fzc_sy3_pow4 h₂
+  have hx₁ : x₁ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₁
+  have hx₂ : x₂ ^ 4 = 1 := pow_four_eq_one_of_orderOf_four h₂
   have hcom : Commute x₁ x₂ := hc
   have hsq : (x₁ * x₂) ^ 2 = x₁ ^ 2 * x₂ ^ 2 := fzc_sy3_sq hcom
   obtain ⟨i, j, hi, hj, rfl⟩ := fzc_sy3_coord hc h₁ h₂ he
@@ -277,7 +256,7 @@ theorem fzc_sy3_e0 {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
     have hge : g * (x₁ ^ i * x₂ ^ j) * g⁻¹ = x₁ ^ (3 * i) * x₂ ^ (3 * j) := by
       rw [fzc_sy3_conj_mono, hg1, hg2, ← pow_mul, ← pow_mul]
     have hz' : x₁ ^ (3 * i + 3 * i) * x₂ ^ (3 * j + 3 * j) = x₁ ^ 2 * x₂ ^ 2 := by
-      rw [← hsq, ← hz, hge, fzc_sy3_mono_inv hcom hx₁ hx₂, fzc_sy3_mono_mul hcom]
+      rw [← hsq, ← hz, hge, fzc_sy3_mono_inv hcom hx₁ hx₂, fzrAux_combine hcom]
     have hc2 := (fzc_sy3_coord_eq h₁ h₂ hinf).mp hz'
     have hres : (i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1) := by omega
     rcases hres with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -287,11 +266,11 @@ theorem fzc_sy3_e0 {g s e : G} (hc : x₁ * x₂ = x₂ * x₁) (h₁ : orderOf 
     have hg1' : g * x₁ * g⁻¹ = x₁ ^ 1 * x₂ ^ 2 := by simpa using hg1
     have hg2' : g * x₂ * g⁻¹ = x₁ ^ 2 * x₂ ^ 1 := by simpa using hg2
     have hge : g * (x₁ ^ i * x₂ ^ j) * g⁻¹ = x₁ ^ (i + 2 * j) * x₂ ^ (2 * i + j) := by
-      rw [fzc_sy3_conj_mono, hg1', hg2', fzc_sy3_mono_pow hcom, fzc_sy3_mono_pow hcom,
-        fzc_sy3_mono_mul hcom]
+      rw [fzc_sy3_conj_mono, hg1', hg2', fzrAux_pow_prod hcom, fzrAux_pow_prod hcom,
+        fzrAux_combine hcom]
       simp
     have hz' : x₁ ^ ((i + 2 * j) + 3 * i) * x₂ ^ ((2 * i + j) + 3 * j) = x₁ ^ 2 * x₂ ^ 2 := by
-      rw [← hsq, ← hz, hge, fzc_sy3_mono_inv hcom hx₁ hx₂, fzc_sy3_mono_mul hcom]
+      rw [← hsq, ← hz, hge, fzc_sy3_mono_inv hcom hx₁ hx₂, fzrAux_combine hcom]
     have hc2 := (fzc_sy3_coord_eq h₁ h₂ hinf).mp hz'
     have hres : (i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1) := by omega
     rcases hres with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

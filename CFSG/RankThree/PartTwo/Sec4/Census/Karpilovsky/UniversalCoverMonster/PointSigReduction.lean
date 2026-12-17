@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSigTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -41,7 +44,7 @@ theorem not_bar_le_core {W Q : Subgroup Γ} (hW : W ≤ L ⊔ R) (hQW : Q ≤ W)
     have h1 := eq_one_of_pow_three_of_not_dvd hO3 hgO this
     exact d.eq_one_of_rho_one ⟨g, hgLR⟩ h1 h3
   have hWM : W ≤ Subgroup.normalizer (M : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun w hw g hg => ?_
+    refine W_le_normalizer_of fun w hw g hg => ?_
     obtain ⟨hgW, hgLR, hgO⟩ := (hmem g).mp hg
     have hwLR : w ∈ L ⊔ R := hW hw
     have hconjLR : w * g * w⁻¹ ∈ L ⊔ R := mul_mem (mul_mem hwLR hgLR) (inv_mem hwLR)

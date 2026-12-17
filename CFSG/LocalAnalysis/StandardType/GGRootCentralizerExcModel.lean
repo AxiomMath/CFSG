@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerSUBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinberg
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,23 +27,6 @@ theorem CentTwoGen.of_conj {z g : C} (h : CentTwoGen (g * z * g⁻¹)) : CentTwo
   have h' := h.conj g⁻¹
   rwa [show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group] at h'
 
-theorem centralizer_map_mulEquiv {C' : Type*} [Group C'] (α : C ≃* C') (z : C) :
-    Subgroup.centralizer ({α z} : Set C') =
-      (Subgroup.centralizer ({z} : Set C)).map α.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨α.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    apply α.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-  · rintro ⟨w, hw, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hw
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hw.map α.toMonoidHom
-
 theorem CentTwoGen.map {C' : Type*} [Group C'] {z : C} (h : CentTwoGen z) (α : C ≃* C') :
     CentTwoGen (α z) := by
   rw [CentTwoGen, centralizer_map_mulEquiv]
@@ -58,13 +43,6 @@ end General
 section Model
 
 variable {U C G : Type*} [Group U] [Group C] [Group G]
-
-theorem mem_range_of_mul_mem_centralizer {ψ : U →* G}
-    (hC : Subgroup.centralizer (ψ.range : Set G) = ⊥) {y g : G} (hg : g ∈ ψ.range)
-    (hyg : y * g ∈ Subgroup.centralizer (ψ.range : Set G)) : y ∈ ψ.range := by
-  rw [hC, Subgroup.mem_bot] at hyg
-  rw [eq_inv_of_mul_eq_one_left hyg]
-  exact ψ.range.inv_mem hg
 
 theorem inf_centralizer_le_of_model {ψ : U →* G} {π : U →* C} (hπ : Function.Surjective π)
     (hker : π.ker = ψ.ker) {w : U} (hw : CentTwoGen (π w)) :
@@ -94,16 +72,6 @@ end Model
 
 section Param
 
-theorem mulAut_mul_conj_mul_inv_eq {M : Type*} [Group M] (φ : MulAut M) (g : M) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.apply_inv_self]
-
-theorem normal_range_mulAutConj {M : Type*} [Group M] :
-    (MulAut.conj : M →* MulAut M).range.Normal :=
-  ⟨fun _ ⟨g, hg⟩ φ => ⟨φ g, by rw [← hg, mulAut_mul_conj_mul_inv_eq]⟩⟩
-
 variable {G : Type*} [Group G] {H : Subgroup G}
 
 theorem mem_of_normalizerMonoidHom_mem_range (hC : Subgroup.centralizer (H : Set G) = ⊥)
@@ -132,7 +100,7 @@ theorem exists_mem_zpowers_mul_of_param (hC : Subgroup.centralizer (H : Set G) =
       H.normalizerMonoidHom ⟨y, hYN hy⟩ * (D a)⁻¹ ∈ (MulAut.conj : H →* MulAut H).range) :
     ∃ y₀ ∈ Y, ∀ y ∈ Y, ∃ k : ℕ, y * (y₀ ^ k)⁻¹ ∈ H := by
   set I := (MulAut.conj : H →* MulAut H).range with hI
-  have hIn : I.Normal := normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   set π := QuotientGroup.mk' I with hπ
   set κ := H.normalizerMonoidHom with hκ
   have hpar : ∀ y (hy : y ∈ Y), ∃ a, π (κ ⟨y, hYN hy⟩) = π (D a) := by

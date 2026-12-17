@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item22Equivariance
 public import CFSG.RankThree.PartTwo.KFacts.KS21U34
 import CFSG.Monster.Existence.StdOdd.Coprime
 import CFSG.RankThree.PartTwo.Sec15.HypR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -33,12 +34,12 @@ theorem image_conj_fixedInG {A : Subgroup G} (hA : IsMulCommutative A) (φ : Mul
 
 theorem map_conj_kZero {A : Subgroup G} (hA : IsMulCommutative A) (φ : MulAut A) {a : G}
     (ha : a ∈ A) : (kZero A φ).map (MulAut.conj a).toMonoidHom = kZero A φ := by
-  rw [kZero, map_oPrimeResidualOf, map_inSubgroup_layer, map_centralizer_mulEquiv,
+  rw [kZero, map_oPrimeResidualOf, map_inSubgroup_layer, ggKGLe_map_centralizer,
     image_conj_fixedInG hA φ ha]
 
 theorem le_normalizer_kZero {A : Subgroup G} (hA : IsMulCommutative A) (φ : MulAut A) :
     A ≤ Subgroup.normalizer (kZero A φ : Set G) := fun _ ha =>
-  mem_normalizer_of_map_conj_eq (map_conj_kZero hA φ ha)
+  mem_normalizer_of_map_conj_eq_self (map_conj_kZero hA φ ha)
 
 theorem card_inf_kZero_eq_three [Finite G] {A : Subgroup G}
     (hA : CFSG.Assembly.IsElemAbelian 3 A)
@@ -64,7 +65,7 @@ theorem card_inf_kZero_eq_three [Finite G] {A : Subgroup G}
   have hkK0 : k ∈ kZero A φ := (Subgroup.mem_inf.mp hkmem).1
   have hkC : k ∈ Subgroup.centralizer (A : Set G) := (Subgroup.mem_inf.mp hkmem).2
   have hkA : k ∈ A := by
-    have hB := CFSG.RankThree.PartTwo.Sec15.isElemAbelian_sup_zpowers hA
+    have hB := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA
       (by rw [← hk']; exact pow_orderOf_eq_one _)
       (fun e he => (Subgroup.mem_centralizer_iff.mp hkC e he))
     have hAB := hmax _ hB le_sup_left
@@ -104,14 +105,14 @@ theorem kOfWellDefined_of_maximal [Finite G] {A : Subgroup G}
   obtain ⟨K', ⟨hK', hTK'⟩, huniq⟩ := U34.existsUnique_psl24_of_card_three hU _ hT
   have hmodel_map : ∀ L : Subgroup K0, StatedClassicalModel L .PSL 2 2 2 →
       StatedClassicalModel (L.map K0.subtype) .PSL 2 2 2 := fun L hL =>
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
       (L.equivMapOfInjective K0.subtype K0.subtype_injective) hL
   refine ⟨K'.map K0.subtype, ⟨Subgroup.map_subtype_le K', hmodel_map K' hK', ?_⟩, ?_⟩
   · intro x hx
     exact ⟨⟨x, (Subgroup.mem_inf.mp hx).2⟩, hTK' (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   · rintro K ⟨hKK0, hK, hAK⟩
     have hKsub : StatedClassicalModel (K.subgroupOf K0) .PSL 2 2 2 :=
-      CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+      Open.StatedAPI.statedClassicalModel_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hKK0).symm hK
     have hTK : (A ⊓ K0).subgroupOf K0 ≤ K.subgroupOf K0 := fun x hx =>
       Subgroup.mem_subgroupOf.mpr (hAK (Subgroup.mem_subgroupOf.mp hx))

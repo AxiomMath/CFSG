@@ -66,7 +66,7 @@ theorem isPGroup_map_oTwoThreeIn (hO2L : pCoreOf 2 L ≤ pCoreOf 2 N) (ψ : ↥N
     rw [map_pow]
     exact congrArg Subtype.val hk
   have hwL : ((w ^ 3 ^ k : ↥L) : G) ∈ pCoreOf 2 L :=
-    (CFSG.mem_openPCoreOf_iff _).mpr ((QuotientGroup.eq_one_iff _).mp hk')
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr ((QuotientGroup.eq_one_iff _).mp hk')
   have hyN : ((y ^ 3 ^ k : ↥N) : G) ∈ pCoreOf 2 N := by
     have he : ((y ^ 3 ^ k : ↥N) : G) = ((w ^ 3 ^ k : ↥L) : G) := by
       simp only [Subgroup.coe_pow, Subgroup.coe_subtype] at hwy ⊢

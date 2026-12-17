@@ -15,22 +15,6 @@ namespace S3Boot154
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_pPrimeCoreOf_le {J M : Subgroup G} (hJM : J ≤ M) :
-    J ⊓ pPrimeCoreOf 2 M ≤ pPrimeCoreOf 2 J := by
-  set N : Subgroup ↥J := (pPrimeCoreOf 2 M).subgroupOf J with hN
-  have hNn : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
-    exact CFSG.ComponentClassification.UnbalancedLayer.conj_mem_map_pPrimeCore (hJM g.2) hn
-  have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) :=
-    Nat.coprime_two_left.mp (coprime_card_pPrimeCoreOf _)
-  have hcop : Nat.Coprime 2 (Nat.card ↥N) := by
-    refine Nat.coprime_two_left.mpr (Odd.of_dvd_nat hodd ?_)
-    exact Subgroup.card_comap_dvd_of_injective (pPrimeCoreOf 2 M) J.subtype J.subtype_injective
-  have hle : N ≤ pPrimeCore 2 ↥J := CFSG.le_pPrimeCore_of_normal_coprime hNn hcop
-  intro y hy
-  exact ⟨⟨y, hy.1⟩, hle (Subgroup.mem_subgroupOf.mpr hy.2), rfl⟩
-
 theorem exists_obs_element {x : G} {K A B M : Subgroup G} (h : Boot15B G x K A B M) {a : G}
     {D J : Subgroup G} (hobs : Obs32 A a D J) :
     ∃ w ∈ pPrimeCoreOf 2 M, w ∈ centralizer ({a} : Set G) ∧ w ∈ normalizer (J : Set G) ∧
@@ -50,7 +34,7 @@ theorem exists_obs_element {x : G} {K A B M : Subgroup G} (h : Boot15B G x K A B
     obtain ⟨d, hd, hd1⟩ := hD1
     exact ⟨d, hDA hd, hd1⟩
   rcases hobs.unbal with ⟨hr2, hnle⟩ | ⟨hr1, c, hc, b, hbA, hcb⟩
-  · obtain ⟨c, hc, hcn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  · obtain ⟨c, hc, hcn⟩ := not_le_iff_exists_mem_notMem.mp hnle
     refine ⟨c, ?_, hc.2, Obs32.AG_inf_le_normalizer hobs hc, hcn⟩
     have hD2 : IsE 2 A D := ⟨hDA, hobs.D_le.2.1, by omega⟩
     have h1 : thetaHalf 1 D ≤ thetaHalfPrime A :=
@@ -97,7 +81,7 @@ theorem not_le_of_obs_element {M J : Subgroup G} {w : G} (hwM : w ∈ pPrimeCore
     exact (pPrimeCoreOf 2 M).mul_mem
       (CFSG.ComponentClassification.UnbalancedLayer.conj_mem_map_pPrimeCore (hJM hk) hwM)
       ((pPrimeCoreOf 2 M).inv_mem hwM)
-  exact inf_pPrimeCoreOf_le hJM ⟨h1, h2⟩
+  exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hJM ⟨h1, h2⟩
 
 end S3Boot154
 

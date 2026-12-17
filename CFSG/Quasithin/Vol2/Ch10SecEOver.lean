@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecE21A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,29 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_sup_of_le {A B C : Subgroup G} (hA : C ≤ Subgroup.normalizer (A : Set G))
-    (hB : C ≤ Subgroup.normalizer (B : Set G)) :
-    C ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ C, (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ A ⊔ B := by
-    intro g hg
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (hA hg) a).mp ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (hB hg) b).mp hb
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact key g hg ⟨h, hh, rfl⟩
-  · intro hh
-    have h1 := key g⁻¹ (C.inv_mem hg) ⟨_, hh, rfl⟩
-    have e : (MulAut.conj g⁻¹).toMonoidHom (g * h * g⁻¹) = h := by
-      simp [mul_assoc]
-    rwa [e] at h1
 
 variable [Finite G] {T L I : Subgroup G}
 
@@ -49,7 +27,7 @@ theorem isSylowTwoOf_sup_of_T0_le (hyp : Hyp10 G T L I) {R : Subgroup G}
   have hT : IsSylowTwoOf T (fsuL0 T L ⊔ T) :=
     ⟨le_sup_right, hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le hyp.fsu.sylow le_sup_right⟩
   have hnorm : fsuL0 T L ⊔ T ≤ Subgroup.normalizer ((fsuL0 T L ⊔ R : Subgroup G) : Set G) :=
-    sup_le (le_sup_left.trans Subgroup.le_normalizer) (le_normalizer_sup_of_le hTN hTR)
+    sup_le (le_sup_left.trans Subgroup.le_normalizer) (le_normalizer_sup_of hTN hTR)
   have h := B6.isSylowTwoOf_inf_normal hT (sup_le_sup_left hRT _) hnorm
   have heq : T ⊓ (fsuL0 T L ⊔ R) = R := by
     refine le_antisymm (fun x hx => ?_) (le_inf hRT le_sup_right)
@@ -77,26 +55,6 @@ theorem normalizer_le_fsuM_of_T0_le
     (exists_isUniqueMaxOver_L0T h37 h38 hshape hyp h12) hR hRT hTR
     (isSylowTwoOf_sup_of_T0_le hyp h0 hRT hTR)
 
-theorem le_normalizer_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
-    (hyp : Hyp10 G T L I) : T ≤ Subgroup.normalizer (Ch10.T1 T L : Set G) := by
-  have hn : ((Ch10.T1 T L).subgroupOf T).Normal :=
-    Subgroup.normal_of_index_eq_two (SecA.index_T1 h37 h38 hyp)
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 := hn.conj_mem ⟨y, hy.1⟩ (Subgroup.mem_subgroupOf.mpr hy) ⟨x, hx⟩
-    exact Subgroup.mem_subgroupOf.mp h1
-  · intro hy
-    have hyT : y ∈ T := by
-      have h1 := T.mul_mem (T.mul_mem (T.inv_mem hx) hy.1) hx
-      simpa [mul_assoc] using h1
-    have h1 := hn.conj_mem ⟨x * y * x⁻¹, hy.1⟩ (Subgroup.mem_subgroupOf.mpr hy)
-      ⟨x⁻¹, T.inv_mem hx⟩
-    have h2 := Subgroup.mem_subgroupOf.mp h1
-    simpa [mul_assoc] using h2
-
 theorem normalizer_T1_le
     (h311 : Theorem311Stmt) (h331 : Stmt3_3_1)
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
@@ -104,6 +62,6 @@ theorem normalizer_T1_le
     (h12 : (∃ n, Ch10.Case10_1_1One T L I n) ∨ Ch10.Case10_1_1Two T L I) :
     Subgroup.normalizer (Ch10.T1 T L : Set G) ≤ fsuM T L :=
   normalizer_le_fsuM_of_T0_le h311 h331 h37 h38 hshape hyp h12
-    (SecA.T0_le_T1 hyp.fsu.maximal.1) inf_le_left (le_normalizer_T1 h37 h38 hyp)
+    (SecA.T0_le_T1 hyp.fsu.maximal.1) inf_le_left (SecB.T1_normal h37 h38 hyp)
 
 end CFSG.Quasithin.Vol2.Ch10.SecE

@@ -82,12 +82,6 @@ theorem gramForm_trv_smul_single_left (t : K) (i : Fin (m + 2)) (v : Fin (m + 2)
       h.bar t * v (trvPerm m i) := by
   rw [map_smulₛₗ, LinearMap.smul_apply, gramForm_trv_single_left, smul_eq_mul]
 
-theorem exists_add_bar_eq {a : K} (ha : h.bar a = a) : ∃ c : K, c + h.bar c = a := by
-  obtain ⟨c, hc⟩ := h.traceLin_surjective ⟨a, ha⟩
-  refine ⟨c, ?_⟩
-  have := congrArg Subtype.val hc
-  simpa [UnitaryFieldData.trace] using this
-
 theorem bar_bar_mul_self (t : K) : h.bar (h.bar t * t) = h.bar t * t := by
   rw [map_mul, h.bar_bar, mul_comm]
 
@@ -164,7 +158,7 @@ theorem trv_pointwise (hm : 1 ≤ m) (A : GL (Fin (m + 2)) K)
     have h3 := congrFun (hAinj _ h2) 0
     simp at h3
   have hex : ∀ t : K, ∃ c : K, c + h.bar c = -(h.bar t * t) := fun t =>
-    exists_add_bar_eq h (by rw [map_neg, bar_bar_mul_self h t])
+    KCUnitaryHerm.exists_add_bar_eq h (by rw [map_neg, bar_bar_mul_self h t])
   have hS3 : ∀ i : Fin (m + 2), i ≠ 0 → i ≠ Fin.last (m + 1) → ∀ t c : K,
       c + h.bar c = -(h.bar t * t) →
       Φ (t • (Pi.single i 1 : Fin (m + 2) → K)) =

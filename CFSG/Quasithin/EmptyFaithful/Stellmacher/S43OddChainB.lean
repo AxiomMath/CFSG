@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddChainA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseF2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -39,7 +41,7 @@ theorem exists_chiefChain (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
     · exact (hstep i h).2.1
     · rw [show i = r by omega, hr]
       exact hWn
-  exact ⟨r, W, h0, hr, fun i hi => Sit43.le_normalizer_of_conj_mem (hnorm i hi).2,
+  exact ⟨r, W, h0, hr, fun i hi => CFSG.le_normalizer_of_conj (hnorm i hi).2,
     fun i hi => (hnorm i hi).1, F.chain_mono hstep, hstep⟩
 
 theorem atMostOne_of_transvec (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)

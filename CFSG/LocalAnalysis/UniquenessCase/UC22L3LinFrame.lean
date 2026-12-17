@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3Frame
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3LinFieldsC
+public import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -13,26 +14,12 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem two_ne_zero_of_charP {p : ℕ} [hp : Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) :
-    (2 : F) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).1
-    ((CharP.cast_eq_zero_iff F p 2).1 h'))
-
-theorem three_ne_zero_of_charP {p : ℕ} [hp : Fact p.Prime] [CharP F p] (hp3 : p ≠ 3) :
-    (3 : F) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : F) = 0 := by exact_mod_cast h
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_three).1
-    ((CharP.cast_eq_zero_iff F p 3).1 h'))
-
 @[expose] noncomputable def linFrame [Finite F] {p : ℕ} [hp : Fact p.Prime] [CharP F p]
     (hp5 : 5 ≤ p) (hcard : Nat.card F = p)
     (hY : CFSG.Open.StatedClassicalModel (projectiveSL 3 F) .PSL 3 p 1) :
     L3Frame (MulAut (projectiveSL 3 F)) p F :=
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have h3 : (3 : F) ≠ 0 := three_ne_zero_of_charP (by omega)
   have h4 : 4 ≤ Nat.card F := by omega
   have hσ : ∀ σ : F ≃+* F, σ = 1 := ringEquiv_eq_one_of_card_prime hcard

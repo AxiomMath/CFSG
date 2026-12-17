@@ -213,7 +213,7 @@ theorem l4_good429_proj {K : Type} [Field K] [Finite K] (G : Subgroup (GL (Fin 4
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_center_iff.mp (hZ hg) A).symm
   refine Good429.map_of_central (projRestrict G) (projRestrict_surjective G) hZ h2 hC ?_
   apply Good429.of_map G.subtype G.subtype_injective
-  rw [map_centralizer_singleton G.subtype G.subtype_injective A, Subgroup.range_subtype]
+  rw [k329o3f_centralizer_map G.subtype G.subtype_injective A, Subgroup.range_subtype]
   exact hgood A hA3 hA1
 
 end Proj

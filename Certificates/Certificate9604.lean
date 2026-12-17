@@ -22,7 +22,7 @@ open CFSG.SectionRank.Native CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.AlphaHNRa
 theorem certificate9604 : rlCheck (opsP 5 133) HNSeed1 HNSeed2 hnrlNregs hnrlProg hnrlSpec
     hnrlTabs = true := by
   have h := KernelAM.hnRank_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨vA, vB⟩, h⟩ := h
   have hA : (opsP 5 133).decode NativeSporadic.HNSeed1 =

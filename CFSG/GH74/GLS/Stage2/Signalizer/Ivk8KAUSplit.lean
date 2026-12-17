@@ -11,8 +11,7 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.ComponentClassification.Burgoyne.U CFSG.ComponentClassification.Burgoyne.Proj
   CFSG.ClassicalGroups.UnitaryFlag CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-open CFSG.ComponentClassification.Burgoyne.PSL (commutator_eq_self_of_isQuasisimple
-  signMat_mul_self)
+open CFSG.ComponentClassification.Burgoyne.PSL (signMat_mul_self)
 open scoped commutatorElement
 
 section Comp
@@ -41,16 +40,6 @@ variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 section Fix
 
 include h in
-theorem kaUS_two_ne_zero (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := h.prime.two_le
-  exact hp2 (by omega)
-
-include h in
 theorem ka_u_block_fix [Finite K] (hp2 : p ≠ 2) (hn : 3 ≤ n) {J : Finset (Fin n)}
     (hJ : J.Nonempty) (hJc : J ≠ Finset.univ) (h5 : J.card = 2 ∨ J.card + 2 = n → 5 ≤ p ^ f) :
     ∀ r : ℕ, r.Prime → r ≠ 2 →
@@ -68,7 +57,7 @@ theorem ka_u_block_fix [Finite K] (hp2 : p ≠ 2) (hn : 3 ≤ n) {J : Finset (Fi
     (uConjAut h hn1).comp (kaUTor h J)
   have hle : P' ≤ T.range := by
     intro e he
-    have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hr hr2 hP' he
+    have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hr hr2 hP' he
     obtain ⟨E, τ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn hq e
     have hτm : τ ^ orderOf (uConjAut h hn1 E * uFieldAut h hn1 τ) = 1 :=
       fieldAut_pow_eq_one h hn hq (pow_orderOf_eq_one _)
@@ -97,7 +86,7 @@ theorem ka_u_block_fix [Finite K] (hp2 : p ≠ 2) (hn : 3 ≤ n) {J : Finset (Fi
             ((E : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
       intro I hI h2I g hg
       have hQ := kaUS_block_quasisimple h hp2 J h5 hI h2I
-      have e1 := uSemilinear_eq_of_fix h hn1 (commutator_eq_self_of_isQuasisimple hQ)
+      have e1 := uSemilinear_eq_of_fix h hn1 (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ)
         (fun g' hg' => hfixE g' (hblock_le I hI hg')) hg
       rw [map_one_ringEquiv] at e1
       have hDiD : (((E : GL (Fin n) K)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
@@ -142,7 +131,7 @@ theorem kaUSplit_thm : KAUSplit := by
     rw [e] at hqodd
     exact absurd hqodd (by decide)
   have hnq : (n, p ^ f) ≠ (3, 2) := fun e => hq ⟨congrArg Prod.fst e, congrArg Prod.snd e⟩
-  have h2 : (2 : K) ≠ 0 := kaUS_two_ne_zero h hp2
+  have h2 : (2 : K) ≠ 0 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set S : Subgroup (StatedSU n (p ^ f) K) := uBlock p f K J ⊔ uBlock p f K Jᶜ with hS
   have hSfix : S ≤ MonoidHom.eqLocus (uLift h (uSign h J) 1)
       (MonoidHom.id (StatedSU n (p ^ f) K)) :=
@@ -176,7 +165,7 @@ theorem kaUSplit_thm : KAUSplit := by
     · rw [commutatorElement_def]
       exact S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)
     · refine hsup.trans (iSup_le fun i => ?_)
-      calc Fq i = ⁅Fq i, Fq i⁆ := (commutator_eq_self_of_isQuasisimple (hq' i)).symm
+      calc Fq i = ⁅Fq i, Fq i⁆ := (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hq' i)).symm
         _ ≤ ⁅S, S⁆ := Subgroup.commutator_mono (hle i) (hle i)
   have hAA : ((uSign h J : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       ((uSign h J : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = ((1 : K) ^ 2) • 1 := by

@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.FrobSum
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.OrthFrame
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -13,11 +17,6 @@ section
 variable {K V : Type*} [Field K] [CharP K 2] [Finite K] [AddCommGroup V] [Module K V]
 
 omit [Finite K] in
-theorem char_two_cancel {a b : K} (h : a + b = 0) : a = b := by
-  have := eq_neg_of_add_eq_zero_left h
-  rwa [CharTwo.neg_eq] at this
-
-omit [Finite K] in
 theorem exists_fixed_decomp (σ : K ≃+* K) (hσ : ∀ x, σ x = x ^ 2)
     (T : V →ₛₗ[(σ : K →+* K)] V) (hTT : ∀ v, T (T v) = v) {ω : K} (hω : ω ^ 2 + ω = 1)
     (S : Submodule K V) (hS : ∀ v ∈ S, T v ∈ S) {v : V} (hv : v ∈ S) :
@@ -25,7 +24,7 @@ theorem exists_fixed_decomp (σ : K ≃+* K) (hσ : ∀ x, σ x = x ^ 2)
   have hω' : ω ^ 2 - ω = 1 := by rw [CharTwo.sub_eq_add]; exact hω
   have hTs : ∀ (c : K) v, T (c • v) = c ^ 2 • T v := fun c v => by
     rw [map_smulₛₗ, RingHom.coe_coe, hσ]
-  have h2 : ∀ v : V, v + v = 0 := add_self_eq_zero_module K
+  have h2 : ∀ v : V, v + v = 0 := add_self_eq_zero_of_charTwo K
   have hw : T (v + T v) = v + T v := by rw [map_add, hTT, add_comm]
   refine ⟨v + ω • (v + T v), S.add_mem hv (S.smul_mem _ (S.add_mem hv (hS v hv))), v + T v,
     S.add_mem hv (hS v hv), ?_, hw, ?_⟩

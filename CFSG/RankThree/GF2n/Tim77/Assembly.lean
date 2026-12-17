@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Tim77.Cor2One
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import CFSG.CGT.Timmesfeld75.WeaklyClosed
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_sChoice (h31 : Tim77Sec31Statement) (h : Sec3Ctx A Abar S₀ B) {
   by_cases hx : ∃ x ∈ Section3.Abar0 A Abar, x ≠ 1 ∧ (orderOf (x * b) = 2 ∨ orderOf (x * b) = 4)
   · exact ⟨b, hb, hb1, Or.inl ⟨hx, rfl⟩⟩
   · push Not at hx
-    obtain ⟨x, hxA, hx1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot h.abar0_ne_bot
+    obtain ⟨x, hxA, hx1⟩ := exists_ne_one_of_ne_bot h.abar0_ne_bot
     have hno := hx x hxA hx1
     obtain ⟨s, hsc, hsS, hsC, hsne, hsc2, hso⟩ :=
       h31 G A Abar S₀ B h x hxA hx1 b hb hb1 hno.1 hno.2
@@ -133,7 +134,7 @@ theorem section3_q_eq_of_ctx {G : Type} [Group G] [Finite G]
   obtain ⟨⟨g, hg⟩, -, -⟩ := h.nota.choice
   obtain ⟨⟨g', hg'⟩, -, -⟩ := h'.nota.choice
   have hA : Nat.card Abar = Nat.card Abar' := by
-    rw [hg, hg', card_conjSubgroup, card_conjSubgroup]
+    rw [hg, hg', Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup]
   have hle : Section3.Abar0 A Abar ≤ Abar := by
     unfold Section3.Abar0 normalizerIn; exact inf_le_left
   have hle' : Section3.Abar0 A Abar' ≤ Abar' := by

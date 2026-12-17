@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.ChengHeldAutK
 public import CFSG.Certificates.Kernel.ChengHeldPropsAutSound
 public import CFSG.Certificates.Kernel.ChengHeldSec2Twin
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.OddStandard.ChengHeld.Model
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.ChengHeldS2
 
 variable {M : RegModel} {n : ℕ} {m : ℕ → ℕ → ℕ} {inv g : ℕ → ℕ}
-
-theorem foldl_or_testBit (l : List ℕ) (b z : ℕ) :
-    (l.foldl (fun b y => b ||| (1 <<< y)) b).testBit z = (b.testBit z || l.contains z) := by
-  have h := testBit_foldl_or l id b z
-  simp only [id_eq] at h
-  rw [Bool.eq_iff_iff, h, Bool.or_eq_true, List.contains_iff_mem]
-  constructor
-  · rintro (h | ⟨y, hy, rfl⟩)
-    · exact Or.inl h
-    · exact Or.inr hy
-  · rintro (h | h)
-    · exact Or.inl h
-    · exact Or.inr ⟨z, h, rfl⟩
 
 theorem foldl_set_get' (l : List ℕ) (B : Array Bool) {z : ℕ} (hz : z < B.size) :
     (l.foldl (fun b y => b.set! y true) B)[z]! = (B[z]! || l.contains z) := by

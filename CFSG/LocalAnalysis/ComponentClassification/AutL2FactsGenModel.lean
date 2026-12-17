@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupInner
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -57,7 +60,7 @@ theorem centralizer_tor_neg_one_le_fourFixSup (hodd : IsOddPrimePower (Nat.card 
     (hz : SemidirectProduct.inl (tor F (-1)) ∈ E) {s : PSL2 F}
     (hs : incl F s * SemidirectProduct.inl (tor F (-1)) =
       SemidirectProduct.inl (tor F (-1)) * incl F s) : s ∈ fourFixSup E := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 : (2 : F) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     commute_of_forall_sq E hE2 ha hb
   have hnmE : ∀ x ∈ E, ∃ a ε, x = nm F a ε x.right := fun x hx =>

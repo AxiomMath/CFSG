@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQCoreA6EOneConcrete
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.Quasithin.SteinbergCCLocalSylowAction
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,24 +18,11 @@ section Transport
 
 variable {B G : Type*} [Group B] [Group G] {φ : B →* G}
 
-theorem pCoreOf_map_of_injective (hφ : Function.Injective φ) (K : Subgroup B) :
-    pCoreOf 2 (K.map φ) = (pCoreOf 2 K).map φ := by
-  unfold CFSG.Open.pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (K.equivMapOfInjective φ hφ),
-    Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem isSylowIn_of_map (hφ : Function.Injective φ) {p : ℕ} {P Q : Subgroup B}
     (h : IsSylowIn p (P.map φ) (Q.map φ)) : IsSylowIn p P Q := by
   refine ⟨(map_le_map_iff_of_injective hφ).mp h.1,
     h.2.1.of_equiv (P.equivMapOfInjective φ hφ).symm, ?_⟩
   rw [← relIndex_map_map_of_injective P Q hφ]
-  exact h.2.2
-
-theorem isSylowIn_map (hφ : Function.Injective φ) {p : ℕ} {P Q : Subgroup B}
-    (h : IsSylowIn p P Q) : IsSylowIn p (P.map φ) (Q.map φ) := by
-  refine ⟨map_mono h.1, h.2.1.of_equiv (P.equivMapOfInjective φ hφ), ?_⟩
-  rw [relIndex_map_map_of_injective P Q hφ]
   exact h.2.2
 
 theorem E1TypeOne.comap (hφ : Function.Injective φ) {T A : Subgroup B} {K' : Subgroup G}
@@ -93,32 +82,6 @@ theorem weakClosure_map (hφ : Function.Injective φ) (T : Subgroup B) (Ω : Set
     rw [← map_le_iff_le_comap]
     exact le_iSup₂_of_le (A.map φ) ⟨A, hA, rfl⟩ (le_iSup_of_le (map_mono hAT) le_rfl)
 
-theorem map_normalizer_of_injective (hφ : Function.Injective φ) (W : Subgroup B) :
-    (normalizer (W : Set B)).map φ = φ.range ⊓ normalizer ((W.map φ : Subgroup G) : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine mem_inf.mpr ⟨⟨x, rfl⟩, mem_normalizer_iff.mpr fun z => ?_⟩
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨x * w * x⁻¹, (mem_normalizer_iff.mp hx w).mp hw, by simp⟩
-    · rintro ⟨w, hw, hwz⟩
-      have : z = φ (x⁻¹ * w * x) := by
-        rw [map_mul, map_mul, map_inv, hwz]
-        group
-      rw [this]
-      refine mem_map_of_mem φ ?_
-      have h1 := (mem_normalizer_iff.mp (inv_mem hx) w).mp hw
-      rwa [inv_inv] at h1
-  · intro hy
-    obtain ⟨⟨x, rfl⟩, hxN⟩ := mem_inf.mp hy
-    refine mem_map_of_mem φ (mem_normalizer_iff.mpr fun w => ?_)
-    rw [← mem_map_iff_mem hφ (K := W), ← mem_map_iff_mem hφ (K := W), map_mul, map_mul, map_inv]
-    exact mem_normalizer_iff.mp hxN (φ w)
-
-theorem isElemAbelian_map_of {B G : Type*} [Group B] [Group G] (f : B →* G) {A : Subgroup B}
-    (h : IsElemAbelian 2 A) : IsElemAbelian 2 (A.map f) := CFSG.Open.IsElemAbelian.map h _
-
 theorem conjSub_map {B G : Type*} [Group B] [Group G] (f : B →* G) (b : B) (A : Subgroup B) :
     A1b.conjSub (f b) (A.map f) = (A1b.conjSub b A).map f := by
   unfold A1b.conjSub
@@ -126,15 +89,6 @@ theorem conjSub_map {B G : Type*} [Group B] [Group G] (f : B →* G) (b : B) (A 
   congr 1
   ext y
   simp [MulAut.conj_apply]
-
-theorem map_conj_eq_of_mem {G : Type*} [Group G] {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    X.map (MulAut.conj x).toMonoidHom = X := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    exact X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx)
-  · intro y hy
-    refine ⟨x⁻¹ * y * x, X.mul_mem (X.mul_mem (X.inv_mem hx) hy) hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
 
 end Transport
 
@@ -218,7 +172,7 @@ theorem stmtA6AutEOneWitnessesAll :
   have hφ' : Function.Injective φ' := (MulAut.conj x).injective.comp hφ
   have hφ'T : T.map φ' = S := by rw [← hx, Subgroup.map_map]
   have hφ'X : φ'.range = φ.range := by
-    rw [hφ'def, MonoidHom.range_comp, map_conj_eq_of_mem hxX]
+    rw [hφ'def, MonoidHom.range_comp, map_conj_self_of_mem hxX]
   set Ω' : Set (Subgroup P10) := (fun A => A.map φ') '' Ω with hΩ'def
   have hΩ' : E1.IsInvColl φ.range Ω' := by
     refine ⟨?_, ?_, ?_⟩
@@ -226,7 +180,7 @@ theorem stmtA6AutEOneWitnessesAll :
       rw [← hφ'X]
       exact map_le_range φ' A
     · rintro _ ⟨A, hA, rfl⟩
-      exact isElemAbelian_map_of φ' (hΩ.isElemAbelian A hA)
+      exact KC.FixBoundK.isElemAbelian_map φ' (hΩ.isElemAbelian A hA)
     · rintro _ ⟨A, hA, rfl⟩ h hh
       rw [← hφ'X] at hh
       obtain ⟨b, rfl⟩ := hh

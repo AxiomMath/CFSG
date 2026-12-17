@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Rows
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSpor
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUSporadic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,9 +23,9 @@ theorem pPrimeCore_fixedPoints_eq_bot_of_mulAut {S : Type} [Group S] [Finite S] 
     (h : ∀ i : MulAut S, orderOf i = 2 → CFSG.oddCore (centralizer ({i} : Set (MulAut S))) = ⊥)
     {σ : MulAut S} (hσ : orderOf σ = 2) : pPrimeCore 2 ↥(fixedPoints σ) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hκ := CatLeaf.mulAut_conj_injective_of_simple hna
+  have hκ := conj_injective_of_simple hna
   set C := centralizer ({σ} : Set (MulAut S)) with hCdef
-  have hZ : center S = ⊥ := CatLeaf.center_eq_bot_of_simple hna
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hmem : ∀ s : S, MulAut.conj s ∈ C ↔ σ s = s := fun s =>
     Hin.conj_mem_centralizer_iff hZ σ s
   let φ : ↥(fixedPoints σ) →* C :=
@@ -40,29 +47,15 @@ theorem pPrimeCore_fixedPoints_eq_bot_of_mulAut {S : Type} [Group S] [Finite S] 
   have hcore := CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2
     ((OuterAutomorphisms.inner S).subgroupOf C) hN.isSubnormal
   have hC2 : pPrimeCore 2 C = ⊥ := by
-    rw [← Sporadic.HeldB.oddCore_eq_pPrimeCore_two']
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact h σ hσ
   rw [hC2, bot_subgroupOf] at hcore
   let e : ↥(fixedPoints σ) ≃* ↥((OuterAutomorphisms.inner S).subgroupOf C) :=
     (MonoidHom.ofInjective hφ).trans (MulEquiv.subgroupCongr hrange)
-  rw [← Sporadic.HeldB.oddCore_eq_pPrimeCore_two']
-  apply Sporadic.HeldB.oddCore_eq_bot_of_mulEquiv e
-  rw [Sporadic.HeldB.oddCore_eq_pPrimeCore_two']
+  rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
+  apply EvenSporadicStandard.Induction.oddCore_eq_bot_of_equiv e
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact hcore
-
-theorem mulAut_oddCore_eq_bot {s : TauCeti.SporadicName}
-    (hs : CatalogueU.SporadicOddCoreFree s) {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.Carrier s) (i : MulAut S)
-    (hi : orderOf i = 2) : CFSG.oddCore (centralizer ({i} : Set (MulAut S))) = ⊥ := by
-  have hF := CatLeaf.generalizedFitting_mulAut_eq_range hna
-  have hκ := CatLeaf.mulAut_conj_injective_of_simple hna
-  let eI : CFSG.generalizedFitting (MulAut S) ≃* S :=
-    (MulEquiv.subgroupCongr hF).trans (MonoidHom.ofInjective hκ).symm
-  have : IsSimpleGroup (CFSG.generalizedFitting (MulAut S)) := eI.isSimpleGroup
-  have hnc : ∃ a b : CFSG.generalizedFitting (MulAut S), a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := hna
-    exact ⟨eI.symm x, eI.symm y, fun h => hxy (eI.symm.injective (by rw [map_mul, map_mul, h]))⟩
-  exact hs (MulAut S) inferInstance hnc ⟨eI.trans e⟩ i hi
 
 namespace Config
 
@@ -79,9 +72,9 @@ theorem exists_small (h : Config G p m τ K) (hO : pPrimeCore 2 ↥(fixedPoints 
     ∃ B : Subgroup ↥(fixedPoints (quotAut τ)), IsComponent B ∧ SmallCentralQuotient ↥B := by
   obtain ⟨hB, hL⟩ := h.isComponent_bar hO
   refine ⟨_, hB, Or.inl ⟨p, m, h.prime, h.ne_two, h.one_le, by have := h.seven_le; omega, ?_⟩⟩
-  have hs := isSimpleGroup_of_lieModel_psl2 hL
-  have hZ := CatLeaf.center_eq_bot_of_simple (nonabelian_of_lieModel_psl2 hL)
-  exact GSThmB.OddQuot.lieModel_of_equiv
+  have hs := LieModel.isSimpleGroup_psl_two hL
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (nonabelian_of_lieModel_psl2 hL)
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hL
 
 end Config
@@ -106,11 +99,11 @@ theorem rowFor_spor_of_comps {s : TauCeti.SporadicName}
   exfalso
   have hsimp := h.simple_bar
   obtain ⟨B, hB, hsB⟩ := h.exists_small (h.pPrimeCore_bar_eq_bot hodd e)
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian_bar
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar
   by_cases hinn : quotAut τ ∈ innAut (G ⧸ center G)
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (Hin.conj_injective_of_center hZ) t, ht]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ht]
       exact h.orderOf_bar
     have heq : fixedPoints (quotAut τ) = centralizer ({t} : Set (G ⧸ center G)) := by
       rw [Hin.centralizer_eq_fixedPoints_conj, ht]

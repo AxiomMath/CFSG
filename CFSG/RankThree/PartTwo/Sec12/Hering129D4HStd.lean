@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HDefs
 public import CFSG.RankThree.PartTwo.Sec12.Hering129LSL3
 public import CFSG.RankThree.PartTwo.Sec12.Item122
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_conj_std_of_R {c y : C0 σ} {R : Subgroup (C0 σ)}
   have hcen : c' ∈ Subgroup.center ↥R :=
     Subgroup.mem_center_iff.2 fun r => Subtype.ext (hRc r r.2)
   have hZcard : Nat.card (Subgroup.center ↥R) = 3 :=
-    card_center_eq_three_of_isSLThreePi ⟨_, hR⟩
+    Sec13.card_center_of_isSLThreePi ⟨_, hR⟩
   have hord : orderOf c' = 3 := orderOf_eq_prime hc'3 hc'1
   have hZ : Subgroup.zpowers c' = Subgroup.center ↥R :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hcen)

@@ -12,32 +12,6 @@ namespace KD8ab
 
 open KD7
 
-theorem aff8_comm_k8 : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, dbit8 b = 1 →
-    aff8 u b * k8 * (aff8 u b)⁻¹ * k8⁻¹ ≠ 1 := by decide
-
-theorem aff8_comm_refl_even : ∀ u : (ZMod 8)ˣ, ∀ c e : ZMod 8, dbit8 e = 0 →
-    aff8 u c * aff8 (-1) e = aff8 (-1) e * aff8 u c → dbit8 c = 0 := by decide
-
-theorem R8_comm_refl_one : ∀ c e : ZMod 8, dbit8 e = 0 →
-    aff8 1 (2 * c) * aff8 (-1) e = aff8 (-1) e * aff8 1 (2 * c) →
-      aff8 1 (2 * c) = 1 ∨ aff8 1 (2 * c) = z8 := by decide
-
-theorem R8_comm_refl_neg : ∀ c e : ZMod 8, dbit8 e = 0 →
-    aff8 (-1) (2 * c) * aff8 (-1) e = aff8 (-1) e * aff8 (-1) (2 * c) →
-      aff8 (-1) (2 * c) = aff8 (-1) e ∨ aff8 (-1) (2 * c) = z8 * aff8 (-1) e := by decide
-
-theorem R8_comm_refl {u : (ZMod 8)ˣ} {c e : ZMod 8} (hu : u = 1 ∨ u = -1) (he : dbit8 e = 0)
-    (h : aff8 u (2 * c) * aff8 (-1) e = aff8 (-1) e * aff8 u (2 * c)) :
-    aff8 u (2 * c) = 1 ∨ aff8 u (2 * c) = z8 ∨ aff8 u (2 * c) = aff8 (-1) e ∨
-      aff8 u (2 * c) = z8 * aff8 (-1) e := by
-  rcases hu with rfl | rfl
-  · rcases R8_comm_refl_one c e he h with h1 | h1
-    · exact Or.inl h1
-    · exact Or.inr (Or.inl h1)
-  · rcases R8_comm_refl_neg c e he h with h1 | h1
-    · exact Or.inr (Or.inr (Or.inl h1))
-    · exact Or.inr (Or.inr (Or.inr h1))
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} (S : KDBase A C)
 
@@ -80,10 +54,10 @@ theorem B_comm_B {b c : X} (hb : b ∈ S.B) (hc : c ∈ S.B) : b * c = c * b := 
 
 theorem elemAbelianTwo_B : ElemAbelianTwo S.B := by
   have hzt : ElemAbelianTwo (zpowers S.z ⊔ zpowers t : Subgroup X) :=
-    Sec7.elemAbelianTwo_sup (elemAbelianTwo_z S) (L2K.t_sq (A := A))
+    HSDihedral.elem_sup_zpowers (elemAbelianTwo_z S) (L2K.t_sq (A := A))
       fun _ ha => comm_zpowers_z S A.t_mem_T ha
   rw [B_eq]
-  refine Sec7.elemAbelianTwo_sup hzt C.k_sq fun a ha => ?_
+  refine HSDihedral.elem_sup_zpowers hzt C.k_sq fun a ha => ?_
   have hle : (zpowers S.z ⊔ zpowers t : Subgroup X) ≤ centralizer ({S.k} : Set X) := by
     refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_) <;> rw [mem_centralizer_singleton_iff]
     · exact (z_comm_T S C.k_mem).symm
@@ -127,19 +101,14 @@ theorem TE_eq : S.TE = A.R ⊔ S.B := by
   apply le_antisymm
   · intro g hg
     obtain ⟨r, hr, a, e, -, -, rfl⟩ := exists_eq_of_mem_TE S hg
-    exact mul_mem (mul_mem (mem_sup_left hr) (pow_mem (mem_sup_right Frame.t_mem_B) a))
-      (pow_mem (mem_sup_right Frame.k_mem_B) e)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hr) (pow_mem (Subgroup.mem_sup_right Frame.t_mem_B) a))
+      (pow_mem (Subgroup.mem_sup_right Frame.k_mem_B) e)
   · refine sup_le (fun r hr => (mem_TE_iff S).mpr ⟨hr.1, fun b hb => B_comm_R S hb hr⟩)
       (fun b hb => (mem_TE_iff S).mpr ⟨B_le_T S hb, fun c hc => B_comm_B S hc hb⟩)
 
 theorem R_le_TE : A.R ≤ S.TE := by rw [TE_eq]; exact le_sup_left
 
 theorem B_le_TE : S.B ≤ S.TE := by rw [TE_eq]; exact le_sup_right
-
-theorem TE_le_T : S.TE ≤ A.T := inf_le_left
-
-theorem central_of_mem_B {b g : X} (hb : b ∈ S.B) (hg : g ∈ S.TE) : b * g = g * b :=
-  ((mem_TE_iff S).mp hg).2 b hb
 
 theorem commutator_TE {g h : X} (hg : g ∈ S.TE) (hh : h ∈ S.TE) :
     g * h * g⁻¹ * h⁻¹ = 1 ∨ g * h * g⁻¹ * h⁻¹ = S.z := by
@@ -230,7 +199,7 @@ theorem mem_T_of_mem_T₁ {T₁ : Subgroup X} (h4 : S.Sec4 T₁) {g : X} (hg : g
   rw [hn, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at hcard
   have heq : A.T = H := Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hcard, hn])
   rw [heq]
-  exact mem_sup_right (mem_zpowers g)
+  exact Subgroup.mem_sup_right (mem_zpowers g)
 
 theorem mem_TE_of_mem_T₁ {T₁ : Subgroup X} (h4 : S.Sec4 T₁) {g : X} (hg : g ∈ T₁)
     (hgt : g * t = t * g) (hgk : g * S.k = S.k * g) : g ∈ S.TE :=
@@ -256,3 +225,18 @@ variable {S} in
 end KD8ab
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+open CFSG
+open Subgroup
+open KD7
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem B_le_E (r : X) : S.B ≤ S.E r := by
+  rw [B_eq]
+  exact sup_le (sup_le (zpowers_le.mpr (Frame.z_mem_E r)) (zpowers_le.mpr (Frame.t_mem_E r)))
+    (zpowers_le.mpr (Frame.k_mem_E r))
+
+end CFSG.ComponentClassification.HSFLit.KD8ab

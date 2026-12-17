@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.LocDblMatrix
 public import CFSG.Quasithin.H13.NQBlockCcommNilpotent
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -9,37 +10,6 @@ namespace CFSG.Quasithin.H13.NQBlock
 
 open Subgroup
 open scoped commutatorElement
-
-theorem pCore_map_le_of_isSubnormal {G : Type*} [Group G] {p : ℕ} {X : Subgroup G}
-    (hX : X.IsSubnormal) : (CFSG.pCore p X).map X.subtype ≤ CFSG.pCore p G := by
-  have key : ∀ {X Y : Subgroup G}, X ≤ Y → Y ≤ normalizer (X : Set G) →
-      (CFSG.pCore p X).map X.subtype ≤ (CFSG.pCore p Y).map Y.subtype := by
-    intro X Y hXY hYN
-    have hLY : (CFSG.pCore p X).map X.subtype ≤ Y := (map_subtype_le _).trans hXY
-    have hle : ((CFSG.pCore p X).map X.subtype).subgroupOf Y ≤ CFSG.pCore p Y := by
-      apply le_sSup
-      refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
-      · rw [mem_subgroupOf] at hl ⊢
-        have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-          (CFSG.pCore p X) (hYN y.2)
-        simpa using (mem_normalizer_iff.mp h1 _).mp hl
-      · exact ((CFSG.pCore_isPGroup).map X.subtype).of_equiv (subgroupOfEquivOfLe hLY).symm
-    calc (CFSG.pCore p X).map X.subtype
-        = (((CFSG.pCore p X).map X.subtype).subgroupOf Y).map Y.subtype :=
-          (map_subgroupOf_eq_of_le hLY).symm
-      _ ≤ (CFSG.pCore p Y).map Y.subtype := map_mono hle
-  induction hX with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => ?_⟩, (CFSG.pCore_isPGroup).map _⟩
-    have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (CFSG.pCore p (⊤ : Subgroup G))
-      (show g ∈ normalizer ((⊤ : Subgroup G) : Set G) by
-        rw [normalizer_eq_top_iff.mpr inferInstance]
-        exact mem_top g)
-    exact (mem_normalizer_iff.mp h1 l).mp hl
-  | step X Y hXY hY hN ih =>
-    exact (key hXY ((normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
 
 theorem sylow_fitting_map_eq_pCore {L : Type*} [Group L] [Finite L] {r : ℕ} [Fact r.Prime]
     (S : Sylow r (CFSG.fittingSubgroup L)) :
@@ -54,7 +24,7 @@ theorem sylow_fitting_map_eq_pCore {L : Type*} [Group L] [Finite L] {r : ℕ} [F
   apply le_antisymm
   · apply le_sSup
     refine ⟨⟨fun x hx g => ?_⟩, S.isPGroup.map _⟩
-    have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (S : Subgroup (CFSG.fittingSubgroup L))
       (show g ∈ normalizer ((CFSG.fittingSubgroup L : Subgroup L) : Set L) by
         rw [normalizer_eq_top_iff.mpr inferInstance]
@@ -96,7 +66,7 @@ theorem odd_Fitting_cores {G : Type*} [Group G] [Finite G] (hSQT : CFSG.IsStrong
     CFSG.Quasithin.H13.LocDbl.Ccomm_structure_nonquasisimple_Fitting hLc hq
   set F := CFSG.fittingSubgroup L with hFdef
   have hO2L : CFSG.pCore 2 L = ⊥ := by
-    have h1 := pCore_map_le_of_isSubnormal (p := 2) hL.2.2.1
+    have h1 := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hL.2.2.1
     rwa [hO2, le_bot_iff, map_eq_bot_iff_of_injective _ L.subtype_injective] at h1
   have hodd : Odd (Nat.card F) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

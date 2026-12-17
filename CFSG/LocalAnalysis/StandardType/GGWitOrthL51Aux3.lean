@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthL51Aux2
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -29,12 +30,6 @@ theorem owL5_Q_neg {K : Type*} [Field K] {U : Type} [AddCommGroup U] [Module K U
 theorem owL5_two {K : Type*} [Field K] [CharP K 3] : (2 : K) = -1 := by
   have := owL5_neg_two (K := K)
   rw [show (2 : K) = -(-2) by ring, this]
-
-theorem owL5_two_ne_zero {K : Type*} [Field K] [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h2
-  have h3 : (3 : K) = 0 := CharP.cast_eq_zero K 3
-  rw [show (3 : K) = 2 + 1 by norm_num, h2, zero_add] at h3
-  exact one_ne_zero h3
 
 theorem owL5_two_smul {K : Type*} [Field K] [CharP K 3] {U : Type} [AddCommGroup U]
     [Module K U] (v : U) : (2 : K) • v = -v := by rw [owL5_two, neg_smul, one_smul]
@@ -114,7 +109,7 @@ theorem owL5_not_commute {K : Type*} [Field K] [CharP K 3] {U : Type}
     rw [two_smul]
     nth_rewrite 2 [h1']
     exact add_neg_cancel u'
-  exact (smul_ne_zero owL5_two_ne_zero hu0) h2u
+  exact (smul_ne_zero two_ne_zero_of_charP_three hu0) h2u
 
 theorem owL5_form_a {K : Type*} [Field K] [CharP K 3] {U : Type}
     [AddCommGroup U] [Module K U] (Q : QuadraticForm K U) {a u u' : U}
@@ -197,7 +192,7 @@ theorem owL5_linearIndependent {K : Type*} [Field K] [CharP K 3] {U : Type}
     simp only [map_add, map_smul, LinearMap.flip_apply,
       smul_eq_mul, gaa, hau, hau', mul_zero, add_zero] at h
     have h2 : (2 * Q a) * g 0 = 0 := by simpa [mul_comm] using h
-    exact (mul_eq_zero.mp h2).resolve_left (mul_ne_zero (owL5_two_ne_zero) ha)
+    exact (mul_eq_zero.mp h2).resolve_left (mul_ne_zero (two_ne_zero_of_charP_three) ha)
   have hz : g 2 = 0 := by
     by_contra hz
     apply hspan

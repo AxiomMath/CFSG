@@ -6,6 +6,7 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import Mathlib.GroupTheory.Commutator.Basic
 import TauCeti.GroupTheory.OrderOfElement.PPart
 import TauCeti.GroupTheory.SpecificGroups.Cyclic.CoprimePart
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG.Assembly CFSG.Open
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 section CoprimeSplitAux
-
-private lemma hdRo7CopSplitAux_mem_centralizer_of_conj_action {G : Type} [Group G]
-    {X : Subgroup G} {b x : G}
-    (_hxX : x ∈ X) (h : ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) :
-    x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  calc y * (x⁻¹ * b) = x⁻¹ * (x * y * x⁻¹) * b := by group
-    _ = x⁻¹ * (b * y * b⁻¹) * b := by rw [← h y hy]
-    _ = (x⁻¹ * b) * y := by group
 
 private lemma hdRo7CopSplitAux_conj_action_of_decomp {G : Type} [Group G]
     {X : Subgroup G} {b t d : G}
@@ -42,7 +33,7 @@ private lemma hdRo7CopSplitAux_g_pow_mem_centralizer {G : Type} [Group G] {p : �
     (hact : ∀ y ∈ X, b * y * b⁻¹ = g * y * g⁻¹) :
     g ^ p ∈ Subgroup.centralizer (X : Set G) := by
   have hcC : g⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-    hdRo7CopSplitAux_mem_centralizer_of_conj_action hgX hact
+    mem_centralizer_of_conj_action hgX hact
   have hcomm_gc : Commute g (g⁻¹ * b) := Subgroup.mem_centralizer_iff.mp hcC g hgX
   have hcp : (g⁻¹ * b) ^ p ∈ Subgroup.centralizer (X : Set G) :=
     (Subgroup.centralizer (X : Set G)).pow_mem hcC p
@@ -191,7 +182,7 @@ theorem ggBstar_split_of_inner_coprime {G : Type} [Group G] [Finite G] {p : ℕ}
   let z := TauCeti.pFreePart p g
   have hbp1 : b ^ p = 1 := hBs.2.1.2 b hb
   have hcC : g⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-    hdRo7CopSplitAux_mem_centralizer_of_conj_action hgX hgact
+    mem_centralizer_of_conj_action hgX hgact
   have hgpc : g ^ p ∈ Subgroup.centralizer (X : Set G) :=
     hdRo7CopSplitAux_g_pow_mem_centralizer hgX hbp1 hgact
   have hgne : orderOf g ≠ 0 := ne_of_gt (orderOf_pos g)
@@ -217,7 +208,7 @@ theorem ggBstar_split_of_inner_coprime {G : Type} [Group G] [Finite G] {p : ℕ}
     let z' := TauCeti.pFreePart p g'
     have hb'p1 : b' ^ p = 1 := hBs.2.1.2 b' hb'
     have hc'C : g'⁻¹ * b' ∈ Subgroup.centralizer (X : Set G) :=
-      hdRo7CopSplitAux_mem_centralizer_of_conj_action hg'X hg'act
+      mem_centralizer_of_conj_action hg'X hg'act
     have hg'pc : g' ^ p ∈ Subgroup.centralizer (X : Set G) :=
       hdRo7CopSplitAux_g_pow_mem_centralizer hg'X hb'p1 hg'act
     have hg'ne : orderOf g' ≠ 0 := ne_of_gt (orderOf_pos g')

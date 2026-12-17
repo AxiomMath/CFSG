@@ -43,12 +43,6 @@ variable {K}
 
 abbrev a0 : Fin e7Data.d := ⟨0, by decide⟩
 
-theorem hm_apply_single (i : Fin (Tag.rank .E7)) (c : Kˣ) (a : Fin e7Data.d) :
-    (((e7Data_valid.hm K i c : ↥(EGrp K)) : (Module.End K (V K))ˣ) : Module.End K (V K))
-        (Finsupp.single a 1) = ((c ^ e7Data.wt a i : Kˣ) : K) • Finsupp.single a 1 := by
-  change e7Data_valid.endo K (e7Data_valid.hm K i c) (Finsupp.single a 1) = _
-  rw [e7Data_valid.endo_hm, e7Data.hDiag_single]
-
 set_option maxRecDepth 20000 in
 theorem d7Hom_apply_w0 (c : Kˣ) :
     ((d7Hom K c : ↥(EAut K)) : V K ≃ₗ[K] V K) (w0 : V K) = (c : K) • (w0 : V K) := by

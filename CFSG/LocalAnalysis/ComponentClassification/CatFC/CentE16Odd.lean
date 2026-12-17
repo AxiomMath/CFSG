@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentE16OddPSL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentE16OddPSU
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.XFiveLemma
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,54 +21,18 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.EvenSporadicStandard.HSStd CFSG.EvenSporadicStandard.HSStd.Zassenhaus
 open scoped commutatorElement
 
-theorem e16_isQuasisimple_of_simple_nonab {J : Type*} [Group J] (hs : IsSimpleGroup J)
-    (hn : ∃ a b : J, a * b ≠ b * a) : CFSG.IsQuasisimple J := by
-  have hc : center J = ⊥ := by
-    rcases (inferInstance : (center J).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  let e : J ⧸ center J ≃* J :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup, ?_⟩
-  · refine Group.isPerfect_def.mpr ?_
-    rcases (inferInstance : (commutator J).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      have hmem : ⁅a, b⁆ ∈ commutator J := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hab hmem
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hn
-    refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-    have := congrArg e h
-    simpa using this
-
-theorem e16_card_quotient_center {J : Type*} [Group J] (hs : IsSimpleGroup J)
-    (hn : ∃ a b : J, a * b ≠ b * a) : Nat.card (J ⧸ center J) = Nat.card J := by
-  have hc : center J = ⊥ := by
-    rcases (inferInstance : (center J).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hc).trans
-    QuotientGroup.quotientBot).toEquiv
-
 theorem e16_exists_component {K : Type} [Group K] [Finite K] (D : CatE16Data K) :
     ∃ C : Subgroup ↥(fixedSubgroup D.τ), IsComponent C ∧ Nat.card C = 60 ∧
       Nat.card (C ⧸ center C) = 60 := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := a5_isSimpleGroup
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := isSimpleGroup_alt5
   have hsimple : IsSimpleGroup ↥(autCentralizer D.τ) := D.e.isSimpleGroup
   have hnonab : ∃ a b : ↥(autCentralizer D.τ), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := a5_nonabelian
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨D.e.symm a, D.e.symm b, fun h => hab ?_⟩
     have := congrArg D.e h
     simpa using this
   have hq : CFSG.IsQuasisimple ↥(autCentralizer D.τ) :=
-    e16_isQuasisimple_of_simple_nonab hsimple hnonab
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsimple hnonab
   have hsub : ((autCentralizer D.τ).subgroupOf (autCentralizer D.τ)).IsSubnormal := by
     rw [Subgroup.subgroupOf_self]
     exact Subgroup.Normal.isSubnormal inferInstance
@@ -76,7 +44,7 @@ theorem e16_exists_component {K : Type} [Group K] [Finite K] (D : CatE16Data K) 
     refine ⟨eC.symm a, eC.symm b, fun h => hab ?_⟩
     have := congrArg eC h
     simpa using this
-  exact ⟨C, hC, hC60, (e16_card_quotient_center ‹_› hCna).trans hC60⟩
+  exact ⟨C, hC, hC60, (card_quotient_center_eq ‹_› hCna).trans hC60⟩
 
 theorem e16_odd_prime_eq_five (hGLS : GLS3OddLieAutComponentsInput) (hO : LieOrderFormulasInput)
     {K : Type} [Group K] [Finite K] (D : CatE16Data K) {t : StatedLieTag} {n p f : ℕ}

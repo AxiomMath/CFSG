@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec101TypeI
 public import CFSG.RankThree.GF2n.Stroth80.Sec101TypeII
 public import CFSG.RankThree.GF2n.Stroth80.Sec101Stmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec7EndGold
+import CFSG.Goldschmidt.Steps.Red2Basic
 
 public section
 
@@ -78,9 +79,9 @@ theorem stroth101End_of (h34 : Stroth34Statement) (h44 : Stroth44Statement)
   have hZ : Subgroup.center ↥(layer (Mbar M Q)) = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp
       hcs.center_layer_eq_bot
-  have hsimple : IsSimpleGroup ↥(layer (Mbar M Q)) := isSimpleGroup_of_center_eq_bot hLc hZ
+  have hsimple : IsSimpleGroup ↥(layer (Mbar M Q)) := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hLc hZ
   have hL : goldschmidtSimpleType ↥(layer (Mbar M Q)) :=
-    endg_goldschmidtSimpleType_congr
+    ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
       (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)) hgK
   obtain ⟨hout, -⟩ := endg_gold_facts hL
   rcases bender_or_sylow_le_eight hL with hB | h8

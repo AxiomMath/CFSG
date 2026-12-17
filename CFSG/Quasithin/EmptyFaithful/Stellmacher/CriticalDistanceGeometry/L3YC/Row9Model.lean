@@ -40,7 +40,7 @@ theorem row9_model_SL {Y : Type} [Group Y] [Finite Y] (h : IsSLEps3 true 7 Y) :
   refine row9_of_data (X := ↥(StatedSL 3 K)) (e.symm.toMonoidHom.comp (MonoidHom.id _))
     (centralExp3_id.comp_equiv e.symm) (m := 2) (k := 5) (o := 175959) (HX_SL hK) ?_ (by decide)
     (by norm_num)
-  rw [Nat.card_congr e.toEquiv, card_statedSL_three', hK]
+  rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]
   norm_num
 
 theorem row9_model_PSL {Y : Type} [Group Y] [Finite Y] (h : IsPSLEps3 true 7 1 Y) :
@@ -55,7 +55,7 @@ theorem row9_model_PSL {Y : Type} [Group Y] [Finite Y] (h : IsPSLEps3 true 7 1 Y
   refine row9_of_data (X := ↥(StatedSL 3 K))
     (e.symm.toMonoidHom.comp (QuotientGroup.mk' ((StatedScalars (Fin 3) K).subgroupOf
       (StatedSL 3 K))))
-    ((centralExp3_proj (StatedSL 3 K) (fun x hx => det_of_mem_statedSL hx)).comp_equiv e.symm)
+    ((centralExp3_proj (StatedSL 3 K) (fun x hx => QuasithinUnique.Lin2.OddRank.det_eq_one_of_mem_sl hx)).comp_equiv e.symm)
     (m := 2) (k := 5) (o := 58653) (HX_SL hK7) ?_ (by decide) (by norm_num)
   have hc := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 3)
     (by norm_num)

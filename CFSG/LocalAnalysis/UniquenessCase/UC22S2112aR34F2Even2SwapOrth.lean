@@ -11,15 +11,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22FunCountTwo
 import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcModel
 import CFSG.ClassicalInvolution.Asc77.AscR10E23
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
@@ -46,8 +41,8 @@ public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -212,17 +207,17 @@ private theorem uc22s2112r34_swaporth_ne_bot_of_frame
   have hconjF : (R (0, false)).map (MulAut.conj x).toMonoidHom = R (0, true) := by
     refine eq_modelFund_of_map_eq hp2 hfund hadm π hπker
       (conjSub_mem_fundamentalSubgroups (hR (0, false)).1 x) (hR (0, true)).1 ?_
-    rw [CFSG.ClassicalInvolution.ModelFacts.map_conj_map, hR0F, hx, hR0T]
+    rw [k330c_map_conj_map, hR0F, hx, hR0T]
   have hconjT : (R (0, true)).map (MulAut.conj x).toMonoidHom = R (0, false) := by
     refine eq_modelFund_of_map_eq hp2 hfund hadm π hπker
       (conjSub_mem_fundamentalSubgroups (hR (0, true)).1 x) (hR (0, false)).1 ?_
-    rw [CFSG.ClassicalInvolution.ModelFacts.map_conj_map, hR0T, hx', hR0F]
+    rw [k330c_map_conj_map, hR0T, hx', hR0F]
   have hLgF : (L (0, false)).map (MulAut.conj (φ x)).toMonoidHom = L (0, true) := by
     dsimp only [L]
-    rw [← CFSG.ClassicalInvolution.ModelFacts.map_conj_map (θ := φ) (x := x), hconjF]
+    rw [← k330c_map_conj_map (θ := φ) (x := x), hconjF]
   have hLgT : (L (0, true)).map (MulAut.conj (φ x)).toMonoidHom = L (0, false) := by
     dsimp only [L]
-    rw [← CFSG.ClassicalInvolution.ModelFacts.map_conj_map (θ := φ) (x := x), hconjT]
+    rw [← k330c_map_conj_map (θ := φ) (x := x), hconjT]
   have hstab : φ x ∈ conjSetStab (Set.range L) := by
     apply mem_conjSetStab_of_paired_conjugation L (Equiv.refl (Fin 1)) (φ x)
     intro i

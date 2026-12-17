@@ -10,10 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open CFSG.Open
 
-theorem two_mul_card_isPSL_two {X : Type} [Group X] {p : ℕ} (hp2 : p ≠ 2)
-    (h : IsPSL 2 p 1 X) : 2 * Nat.card X = p * (p ^ 2 - 1) :=
-  CFSG.Quasithin.Vol2.Ch11.SecA.C11P9B.two_mul_card_of_isPSL2 hp2 h
-
 section Quot
 
 variable {K Y : Type} [Group K] [Group Y] [Finite Y] [IsSimpleGroup Y] [Group.IsPerfect K]
@@ -57,7 +53,7 @@ theorem out_psl2 {X : Type} [Group X] [Finite X] (g : K →* X) (hg : Function.S
     {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : IsPSL 2 p 1 X) : A312Out Y := by
   have : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 2 p 1 h).2
   exact a312Out_of_simple hY hN hQ ψ hψ g hg
-    (Or.inr (Or.inr (Or.inr (Or.inl ⟨p, hp, by omega, two_mul_card_isPSL_two (by omega) h⟩))))
+    (Or.inr (Or.inr (Or.inr (Or.inl ⟨p, hp, by omega, SecA.C11P9B.two_mul_card_of_isPSL2 (by omega) h⟩))))
 
 theorem out_psl22 {X : Type} [Group X] [Finite X] (g : K →* X) (hg : Function.Surjective g)
     {n : ℕ} (h : IsPSL 2 2 n X) : A312Out Y := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.Algebra.Group.Pi.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -84,25 +85,16 @@ theorem diagHom_conj_mem {T : Subgroup Kˣ} (σ : Equiv.Perm (Fin 3)) {d : Fin 3
   rw [permGL_mul_diagHom, mul_assoc, mul_inv_cancel, mul_one]
   exact diagHom_mem_diagTorus fun i => hd _
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] (A N : Subgroup G)
-    (h : ∀ a ∈ A, ∀ x ∈ N, a * x * a⁻¹ ∈ N) : A ≤ Subgroup.normalizer (N : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h a ha x hx, fun hx => ?_⟩
-  have := h a⁻¹ (A.inv_mem ha) _ hx
-  simpa [mul_assoc] using this
-
 theorem permGL_range_le_normalizer (T : Subgroup Kˣ) :
     (permGL K).range ≤ Subgroup.normalizer (diagTorus T : Set (GL (Fin 3) K)) := by
-  refine le_normalizer_of_conj_mem _ _ ?_
+  refine le_normalizer_of_forward _ _ ?_
   rintro _ ⟨σ, rfl⟩ x hx
   obtain ⟨d, hd, rfl⟩ := mem_diagTorus.1 hx
   exact diagHom_conj_mem σ hd
 
 theorem diagTorus_le_normalizer (T H : Subgroup Kˣ) :
     diagTorus (K := K) T ≤ Subgroup.normalizer (diagTorus H : Set (GL (Fin 3) K)) := by
-  refine le_normalizer_of_conj_mem _ _ ?_
+  refine le_normalizer_of_forward _ _ ?_
   intro a ha x hx
   obtain ⟨d, -, rfl⟩ := mem_diagTorus.1 ha
   obtain ⟨e, he, rfl⟩ := mem_diagTorus.1 hx

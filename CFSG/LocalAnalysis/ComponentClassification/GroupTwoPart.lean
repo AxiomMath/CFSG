@@ -11,7 +11,7 @@ namespace CFSG.ComponentClassification.GroupTwoPart
 theorem mul {first second : ℕ} (hfirst : first ≠ 0) (hsecond : second ≠ 0) :
     value (first * second) = value first * value second := by
   unfold value
-  rw [Nat.factorization_mul hfirst hsecond, Finsupp.add_apply, pow_add]
+  rw [Nat.factorization_mul hfirst hsecond, add_apply, pow_add]
 
 theorem mono {first second : ℕ} (hfirst : first ≠ 0) (hsecond : second ≠ 0) (hdivides : first ∣ second) :
     value first ≤ value second := by

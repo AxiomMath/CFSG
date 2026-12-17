@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS1
 public import CFSG.Quasithin.Background.F918Z4c1Sz
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 public import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -119,21 +121,6 @@ theorem dvd_card_star_of_case2 {M H T K : Subgroup G} {p : ℕ} [hp : Fact p.Pri
     rw [← hg]
     exact orderOf_dvd_of_pow_eq_one hj
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp (hp.out.dvd_of_dvd_pow h2))
-
-theorem two_pow_odd_mod_three (j : ℕ) : 2 ^ (2 * j + 1) % 3 = 2 := by
-  induction j with
-  | zero => norm_num
-  | succ j ih =>
-    rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by ring, pow_add, Nat.mul_mod, ih]
-    norm_num
-
-theorem two_pow_odd_mod_five {k : ℕ} (hk : Odd k) : 2 ^ k % 5 = 2 ∨ 2 ^ k % 5 = 3 := by
-  obtain ⟨j, rfl⟩ := hk
-  induction j with
-  | zero => norm_num
-  | succ j ih =>
-    rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by ring, pow_add, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem sq_cube_mod_five {x : ℕ} (hx : x % 5 = 2 ∨ x % 5 = 3) :
     x ^ 2 % 5 = 4 ∧ (x ^ 3 % 5 = 3 ∨ x ^ 3 % 5 = 2) := by

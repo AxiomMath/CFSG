@@ -29,18 +29,9 @@ theorem layerIn_le {X : Type*} [Group X] (C : Subgroup X) : layerIn C ≤ C := b
   obtain ⟨x, -, rfl⟩ := hy
   exact x.2
 
-theorem pLayer_two_commutator_eq (Y : Type*) [Group Y] :
-    ⁅pLayer Y 2, pLayer Y 2⁆ = pLayer Y 2 := by
-  apply le_antisymm (Subgroup.commutator_le_self _)
-  apply sSup_le
-  intro M hM
-  have : Group.IsPerfect M := CatalogueBAlternating.pComponent_perfect hM
-  rw [← Subgroup.commutator_eq_self (H := M)]
-  exact Subgroup.commutator_mono (le_sSup hM) (le_sSup hM)
-
 theorem layerIn_perfect {X : Type*} [Group X] (C : Subgroup X) :
     ⁅layerIn C, layerIn C⁆ = layerIn C := by
-  rw [layerIn, ← Subgroup.map_commutator, pLayer_two_commutator_eq]
+  rw [layerIn, ← Subgroup.map_commutator, UnbalancedCorr.pLayer_two_isPerfect]
 
 theorem conj_mem_layerIn {X : Type*} [Group X] [Finite X] (C : Subgroup X) {g : X} (hg : g ∈ C)
     {k : X} (hk : k ∈ layerIn C) : g * k * g⁻¹ ∈ layerIn C := by
@@ -50,24 +41,6 @@ theorem conj_mem_layerIn {X : Type*} [Group X] [Finite X] (C : Subgroup X) {g : 
   rw [layerIn, Subgroup.mem_map] at hk ⊢
   obtain ⟨k', hk', rfl⟩ := hk
   exact ⟨⟨g, hg⟩ * k' * ⟨g, hg⟩⁻¹, hn.conj_mem k' hk' _, rfl⟩
-
-theorem pLayer_map_mulEquiv {H K : Type*} [Group H] [Group K] [Finite H] [Finite K] (p : ℕ)
-    (hp : p.Prime) (ψ : H ≃* K) : (pLayer H p).map ψ.toMonoidHom = pLayer K p := by
-  have hT := LocalAnalysis.ComponentInitial.p_component_isomorphism_transport p hp ψ
-  have hT' := LocalAnalysis.ComponentInitial.p_component_isomorphism_transport p hp ψ.symm
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun L hL => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup ((hT.1 L).1 hL)
-  · refine sSup_le fun L hL => ?_
-    have h1 : (L.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = L := by
-      rw [Subgroup.map_map]
-      convert L.map_id
-      ext x
-      simp
-    rw [← h1]
-    exact Subgroup.map_mono (le_sSup ((hT'.1 L).1 hL))
 
 theorem map_layerIn_eq {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y] {ρ : X →* Y}
     (hρ : Function.Injective ρ) {H : Subgroup X} {K : Subgroup Y} (hHK : H.map ρ = K) :

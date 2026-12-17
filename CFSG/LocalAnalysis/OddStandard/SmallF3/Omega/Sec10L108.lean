@@ -50,7 +50,7 @@ theorem asc82Lemma108_of (h106 : Asc82Lemma106) (hb : Asc82Basic10) (hO5 : Asc82
   obtain ⟨P', hP'⟩ := exists_isSylow2Of (L ⊓ centralizer ({x} : Set G))
   have hxP' : x ∈ ⁅P', P'⁆ := hN7 G L hpsp x hxL hx2 P' hP'
   obtain ⟨S', hS', hP'S'⟩ :=
-    exists_isSylow2Of_ge hP'.2.1 (hP'.1.trans inf_le_right)
+    sec68_exists_sylow_ge hP'.2.1 (hP'.1.trans inf_le_right)
   have hxS' : x ∈ ⁅S', S'⁆ := Subgroup.commutator_mono hP'S' hP'S' hxP'
   have hconjSyl : IsSylow2Of (CFSG.conjugate S g) (centralizer ({x} : Set G)) := by
     have h := hsyl.conjugate g
@@ -66,7 +66,7 @@ theorem asc82Lemma108_of (h106 : Asc82Lemma106) (hb : Asc82Basic10) (hO5 : Asc82
   have hφiff : ∀ y : G, y ∈ S' ↔ φ y ∈ S := by
     intro y
     have h1 : y ∈ S' ↔ a⁻¹ * y * a ∈ CFSG.conjugate S g := hiff y
-    rw [h1, mem_conjugate_iff']
+    rw [h1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     constructor
     · intro h
       rwa [← hφapply y] at h

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148WGroup
 import CFSG.RankThree.PartTwo.Sec14.Ronan148WCard
 import CFSG.RankThree.PartTwo.Sec14.Ronan148JInner
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.M24ThreeLocal
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_inv_mem_normalizer_of_m24 {M : Type} [Group M] [Finite M] {Aq Jq 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ : Subgroup.center ↥Jq = ⊥ := by
     have h := Subgroup.map_center_eq e
-    rw [CFSG.Sporadic.Schreier.m24_center_eq_bot'] at h
+    rw [Sec21.Item21Early2Proof.center_nativeM24_eq_bot] at h
     exact Subgroup.map_injective (f := (e : ↥Jq →* NativeSporadic.M24)) e.injective
       (by rw [h, Subgroup.map_bot])
   have hJZ : Jq ⊓ Subgroup.centralizer (Jq : Set M) = ⊥ := by
@@ -60,7 +62,7 @@ theorem exists_inv_mem_normalizer_of_m24 {M : Type} [Group M] [Finite M] {Aq Jq 
     have hmem : x ∈ Jq ⊓ Subgroup.centralizer (Jq : Set M) := ⟨hx.2.2, hxC⟩
     rw [hJZ] at hmem
     exact hmem
-  have hcardE := card_mul_card_le_of_inf_eq_bot hwE (Subgroup.zpowers_le.mpr hwA) inf_le_left
+  have hcardE := Sec15.Sylow155T51.card_mul_card_le_of_inf_eq_bot hwE (Subgroup.zpowers_le.mpr hwA) inf_le_left
   rw [hwo, hAcard] at hcardE
   have hE9 : Nat.card (Aq ⊓ Jq : Subgroup M) ≤ 9 := by omega
   obtain ⟨j, hjE, hEeq⟩ := exists_eq_sup_zpowers_of_card_le_nine hdE hd1

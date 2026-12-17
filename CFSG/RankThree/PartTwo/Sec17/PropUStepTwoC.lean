@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.PropUStepTwoB
 public import CFSG.RankThree.OddKernel.FixedPlaneKernel
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -9,19 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec17.PropU
 
 open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec17 CFSG.GH74.GLS
 open scoped commutatorElement
-
-theorem pu_conj_mem {G : Type} [Group G] {Q₁ : Subgroup G} {D₀ : Subgroup Q₁}
-    (hchar : D₀.Characteristic) {x : G} (hx : x ∈ Subgroup.normalizer (Q₁ : Set G))
-    {h : G} (hh : h ∈ D₀.map Q₁.subtype) : x * h * x⁻¹ ∈ D₀.map Q₁.subtype := by
-  obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.1 hh
-  have hc := Subgroup.characteristic_iff_comap_eq.1 hchar (Q₁.normalizerMonoidHom ⟨x, hx⟩)
-  have hd' : d ∈ D₀.comap (Q₁.normalizerMonoidHom ⟨x, hx⟩ : ↥Q₁ ≃* ↥Q₁).toMonoidHom := by
-    rw [hc]
-    exact hd
-  have hαd : Q₁.normalizerMonoidHom ⟨x, hx⟩ d ∈ D₀ := Subgroup.mem_comap.1 hd'
-  have hfin : Q₁.subtype (Q₁.normalizerMonoidHom ⟨x, hx⟩ d) ∈ D₀.map Q₁.subtype :=
-    Subgroup.mem_map_of_mem Q₁.subtype hαd
-  exact hfin
 
 theorem critical_data {G : Type} [Group G] [Finite G] {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2)
     {Q₁ X : Subgroup G} (hQ₁ : IsPGroup q Q₁) (hXQ : X ≤ Subgroup.normalizer (Q₁ : Set G)) :
@@ -211,7 +202,7 @@ theorem rank_bound {G : Type} [Group G] [Finite G] {q : ℕ} (hq : q.Prime) (_hq
     intro d hd
     rw [mem_fixedSubgroupOf] at hd ⊢
     rw [map_pow]
-    have h := zpow_apply_eq_self_of_apply_eq_self hd (m : ℤ)
+    have h := zpow_apply_eq_self hd (m : ℤ)
     rw [zpow_natCast] at h
     exact h
   have hle : (fixedSubgroupOf ((D.normalizerMonoidHom.comp (Subgroup.inclusion hXD)) (x ^ m))).map
@@ -262,16 +253,12 @@ theorem pfCoreInj (hFT : J2NotSectionOfGLFourTwo)
       obtain ⟨y, hy, s, hs, hne⟩ := hc
       exact false_of_order_seven_acts hq2 hD ρ hρ S hS hrank hy (fun h => hne (h s hs))
 
-theorem pu_zpow_pow_comm {G : Type*} [Group G] (g : G) (k : ℤ) (N : ℕ) :
-    (g ^ k) ^ N = (g ^ N) ^ k := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
-
 theorem pu_isPGroup_zpowers_of_pow {p : ℕ} {G : Type*} [Group G] (g : G) (n : ℕ)
     (hg : g ^ (p ^ n) = 1) : IsPGroup p (Subgroup.zpowers g) := by
   intro h
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h.2
   refine ⟨n, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hk, pu_zpow_pow_comm, hg, one_zpow]
+  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hk, zpow_pow_comm', hg, one_zpow]
 
 theorem pfCore (hFT : J2NotSectionOfGLFourTwo)
     (hCover : J2CoverHasElemAbelianEight) {q : ℕ} [Fact q.Prime] (hq5 : 5 ≤ q) {D X : Type}

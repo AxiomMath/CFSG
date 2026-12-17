@@ -6,22 +6,13 @@ public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 open Polynomial Module
 
 public section
 
 namespace CFSG.LinearAlgebra.F2Quadratic
-
-theorem irreducible_quad : Irreducible (X ^ 2 + X + 1 : (ZMod 2)[X]) := by
-  have hdeg : (X ^ 2 + X + 1 : (ZMod 2)[X]).natDegree = 2 := by compute_degree!
-  apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
-  intro x hx
-  rw [IsRoot.def] at hx
-  simp only [eval_add, eval_pow, eval_X, eval_one] at hx
-  revert hx
-  revert x
-  decide
 
 abbrev GF4 : Type := AdjoinRoot (X ^ 2 + X + 1 : (ZMod 2)[X])
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32A726d
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -16,64 +19,6 @@ theorem mem_of_pow_three_pow_mem_726 {Q : Subgroup G} {g : G} (hcop : ¬ 3 ∣ o
   have h : Nat.Coprime (3 ^ k) (orderOf g) :=
     Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hcop)
   exact (Subgroup.zpowers_le.mpr hk) (A4.mem_zpowers_pow_of_coprime h)
-
-omit [Finite G] in
-theorem mem_normalizer_conjClosure_726 {Z M : Subgroup G} {g : G}
-    (hgZ : g ∈ Subgroup.normalizer (Z : Set G)) (hgM : g ∈ Subgroup.normalizer (M : Set G)) :
-    g ∈ Subgroup.normalizer (conjClosure Z M : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (Z : Set G) →
-      g ∈ Subgroup.normalizer (M : Set G) → ∀ y ∈ conjClosure Z M,
-        g * y * g⁻¹ ∈ conjClosure Z M := by
-    intro g hgZ hgM y hy
-    have hle : conjClosure Z M ≤ (conjClosure Z M).comap (MulAut.conj g).toMonoidHom := by
-      refine conjClosure_le fun h hh z hz => ?_
-      rw [Subgroup.mem_comap]
-      show g * (h * z * h⁻¹) * g⁻¹ ∈ conjClosure Z M
-      have h1 : g * h * g⁻¹ ∈ M := (Subgroup.mem_normalizer_iff.mp hgM h).mp hh
-      have h2 : g * z * g⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp hgZ z).mp hz
-      have h3 := mem_conjClosure h1 h2
-      rwa [show g * h * g⁻¹ * (g * z * g⁻¹) * (g * h * g⁻¹)⁻¹ = g * (h * z * h⁻¹) * g⁻¹ by
-        group] at h3
-    exact hle hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key g hgZ hgM y, fun hy => ?_⟩
-  have h := key g⁻¹ (inv_mem hgZ) (inv_mem hgM) _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at h
-
-open scoped Pointwise in
-theorem exists_conj_of_isSylowOf_726 {p : ℕ} [Fact p.Prime] {S S' I : Subgroup G}
-    (hS : IsSylowOf p S I) (hS' : IsSylowOf p S' I) :
-    ∃ i ∈ I, ∀ x : G, x ∈ S' ↔ i⁻¹ * x * i ∈ S := by
-  obtain ⟨Q, rfl⟩ := hS
-  obtain ⟨Q', rfl⟩ := hS'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥I) Q Q'
-  have hg' : MulAut.conj g • (Q : Subgroup I) = (Q' : Subgroup I) := by
-    rw [← Sylow.coe_subgroup_smul (g := g), hg]
-  refine ⟨g, g.2, fun x => ?_⟩
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← hg', Subgroup.mem_smul_pointwise_iff_exists] at hy
-    obtain ⟨s, hs, rfl⟩ := hy
-    refine Subgroup.mem_map.mpr ⟨s, hs, ?_⟩
-    simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_subtype, Subgroup.coe_mul,
-      Subgroup.coe_inv]
-    group
-  · intro hx
-    obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.mp hx
-    have hs' : (s : G) = (g : G)⁻¹ * x * g := hsx
-    have hx : x = (g : G) * (s : G) * (g : G)⁻¹ := by
-      rw [hs']
-      group
-    have hxI : x ∈ I := by
-      rw [hx]
-      exact I.mul_mem (I.mul_mem g.2 s.2) (I.inv_mem g.2)
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxI⟩, ?_, rfl⟩
-    rw [← hg', Subgroup.mem_smul_pointwise_iff_exists]
-    refine ⟨s, hs, Subtype.ext ?_⟩
-    simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
-    exact hx.symm
 
 theorem le_sup_normalizer_of_isSylowOf_726 {p : ℕ} [Fact p.Prime] {I G0 S : Subgroup G}
     (hIG0 : I ≤ G0) (hG0I : G0 ≤ Subgroup.normalizer (I : Set G)) (hS : IsSylowOf p S I) :
@@ -130,7 +75,7 @@ theorem normalizer_x_le_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
   intro g hg
   apply normalizer_l1_le_726 hc
   rw [hl1eq]
-  exact mem_normalizer_conjClosure_726 hg.2 (le_normalizer_pCoreOf 2 G0 hg.1)
+  exact mem_normalizer_conjClosure_ch62 hg.2 (le_normalizer_pCoreOf 2 G0 hg.1)
 
 theorem le_pCoreOf_of_pow_three_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
     (hdV : d ∉ fsuV1 T V) (hd2 : d * d = 1) {t : G} (htT : t ∈ T) (htd : t * d ≠ d * t)
@@ -182,7 +127,7 @@ theorem le_pCoreOf_of_pow_three_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d �
     have hG0eq : N0 ⊔ I = G0 := le_antisymm (sup_le inf_le_left hIG0) (by rwa [sup_comm])
     have hidx : I.relIndex G0 = I.relIndex N0 := by
       rw [← hG0eq]
-      exact A4.relIndex_sup_eq_of_le_normalizer' (inf_le_left.trans hG0I)
+      exact relIndex_sup_of_le_normalizer_ctl (inf_le_left.trans hG0I)
     have hcard : Nat.card G0 = I.relIndex G0 * Nat.card I := by
       have h := Subgroup.relIndex_mul_card I G0
       rw [inf_eq_left.mpr hIG0] at h
@@ -220,7 +165,7 @@ theorem le_pCoreOf_of_pow_three_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d �
         rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf] at hker
         have hnx : (n : G) * x = x * n :=
           ((Subgroup.mem_centralizer_iff.mp hker) x hxWI).symm
-        have hnH : (n : G) ∈ H := hNx ⟨n.2.1, centralizer_le_normalizer_zpowers_726 x
+        have hnH : (n : G) ∈ H := hNx ⟨n.2.1, ggCentralizer_le_normalizer_zpowers x
           (Subgroup.mem_centralizer_singleton_iff.mpr hnx)⟩
         have hqH : q ∣ Nat.card H := by
           have h2 := orderOf_dvd_natCard (⟨n, hnH⟩ : ↥H)
@@ -244,7 +189,7 @@ theorem le_pCoreOf_of_pow_three_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d �
   obtain ⟨W', -, -, hW'G0, -, hxc⟩ := iLemma_726 hr hYG0 hX.y_pgroup hX.e₁_le hX.e₂_le
     hX.e₁_elem hX.e₂_elem hX.e₁_card hX.e₂_card hX.x_order hX.inf_le le_rfl
     (hYG0.trans Subgroup.le_normalizer) h3G0
-  have hSH : W' ⊓ G0 ≤ H := fun w hw => hNx ⟨hw.2, centralizer_le_normalizer_zpowers_726 x
+  have hSH : W' ⊓ G0 ≤ H := fun w hw => hNx ⟨hw.2, ggCentralizer_le_normalizer_zpowers x
     (Subgroup.mem_centralizer_singleton_iff.mpr (hxc w hw.1).symm)⟩
   have hTdH : T ⊓ Subgroup.centralizer ({d} : Set G) ≤ H := inf_le_left.trans (t_le_h_726 hc)
   set M := (W' ⊓ G0) ⊔ (T ⊓ Subgroup.centralizer ({d} : Set G)) with hM

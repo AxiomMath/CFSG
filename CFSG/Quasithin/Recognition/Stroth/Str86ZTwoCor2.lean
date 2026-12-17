@@ -24,7 +24,7 @@ private theorem q1_commutes_z1 {L1 L2 S : Subgroup G} :
   intro q hq
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
-  have hz' : z ∈ centerOf (Q1 L1 L2 S) := A4.omegaOneCenterOf_le_centerOf (Q1 L1 L2 S) hz
+  have hz' : z ∈ centerOf (Q1 L1 L2 S) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q1 L1 L2 S) hz
   have hzc : z ∈ Subgroup.centralizer (Q1 L1 L2 S : Set G) := (Subgroup.mem_inf.mp hz').2
   exact ((Subgroup.mem_centralizer_iff.mp hzc) q hq).symm
 
@@ -34,8 +34,8 @@ private theorem y_commutative {L1 L2 S : Subgroup G} :
   intro a ha b hb
   have haZ : a ∈ Z2 L1 L2 S := (Subgroup.mem_inf.mp ha).1
   have hbZ : b ∈ Z2 L1 L2 S := (Subgroup.mem_inf.mp hb).1
-  have hbQ : b ∈ Q2 L1 L2 S := (omegaOneCenterOf_le (Q2 L1 L2 S)) hbZ
-  have haz : a ∈ centerOf (Q2 L1 L2 S) := A4.omegaOneCenterOf_le_centerOf (Q2 L1 L2 S) haZ
+  have hbQ : b ∈ Q2 L1 L2 S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)) hbZ
+  have haz : a ∈ centerOf (Q2 L1 L2 S) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q2 L1 L2 S) haZ
   have hac : a ∈ Subgroup.centralizer (Q2 L1 L2 S : Set G) := (Subgroup.mem_inf.mp haz).2
   exact ((Subgroup.mem_centralizer_iff.mp hac) b hbQ).symm
 
@@ -217,7 +217,7 @@ private theorem str86_Z1_le_X1_derived_of_bridge
     (hbridge : Str86YCommBridge L1 L2 S) :
     Z1 L1 L2 S ≤ ⁅u3X1 L1 L2 S, u3X1 L1 L2 S⁆ := by
   have hR : Hyp111R L1 L2 S := Hyp111R.of_hyp111 rankOneListedFacts hF.1
-  obtain ⟨g, hgL1, hgborel⟩ := _root_.IsConcreteLE.exists_of_lt (F1.lt_borelOf hR)
+  obtain ⟨g, hgL1, hgborel⟩ := _root_.exists_mem_notMem_of_lt (F1.lt_borelOf hR)
   have hgB : g ∉ bigB L1 L2 S := by
     intro h
     apply hgborel

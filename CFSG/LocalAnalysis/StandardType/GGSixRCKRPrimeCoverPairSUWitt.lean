@@ -27,6 +27,7 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Shared.LieType.Universal.Unitary.Basic
 
 public section
 
@@ -36,18 +37,6 @@ open Matrix CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LieType.Universal.Unitary
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped MatrixGroups
-
-private lemma antidiag_mul_self_aux {K : Type} [Field K] (n : ℕ) :
-    (antidiag n : Matrix (Fin n) (Fin n) K) * antidiag n = 1 := by
-  ext a b
-  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev a)]
-  · simp only [antidiag, of_apply, ↓reduceIte, one_mul, Fin.rev_rev, Matrix.one_apply]
-    by_cases h : b = a
-    · simp [h]
-    · simp [h, Ne.symm h]
-  · intro c _ hc
-    simp [antidiag, hc]
-  · simp
 
 private lemma antidiag_mul_single_mul_antidiag {K : Type} [Field K] {n : ℕ} (a b : Fin n) (t : K) :
     (antidiag n : Matrix (Fin n) (Fin n) K) * single a b t * antidiag n =

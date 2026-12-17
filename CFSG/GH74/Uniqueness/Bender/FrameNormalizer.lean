@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.FrameTorus
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

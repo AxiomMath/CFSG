@@ -30,20 +30,6 @@ theorem isTwoLocal_ne_top (hS : Situation G p P M) {H : Subgroup G} (hH : IsTwoL
     obtain ⟨a, b, hab⟩ := hS.nonab
     exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr hsolv a b)
 
-omit [Finite G] in
-theorem mem_normalizer_sup {A B' : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B' : Set G)) : g ∈ normalizer ((A ⊔ B' : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ normalizer (A : Set G) → g ∈ normalizer (B' : Set G) →
-      ∀ h ∈ A ⊔ B', g * h * g⁻¹ ∈ A ⊔ B' := by
-    intro g hgA hgB h hh
-    have : A ⊔ B' ≤ (A ⊔ B').comap (MulAut.conj g).toMonoidHom :=
-      sup_le (fun h hh => Subgroup.mem_sup_left ((mem_normalizer_iff.mp hgA h).mp hh))
-        (fun h hh => Subgroup.mem_sup_right ((mem_normalizer_iff.mp hgB h).mp hh))
-    exact this hh
-  refine mem_normalizer_iff.mpr fun h => ⟨key g hA hB h, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hA) (inv_mem hB) _ hh
-  simpa [mul_assoc] using this
-
 theorem not_dvd_card_sup (hp : p.Prime) (hp2 : p ≠ 2) {H O S : Subgroup G} (hOH : O ≤ H)
     (hSH : S ≤ H) (hHO : H ≤ normalizer (O : Set G)) (hO : Nat.Coprime p (Nat.card O))
     (hS2 : IsPGroup 2 S) : ¬ p ∣ Nat.card (O ⊔ S : Subgroup G) := by
@@ -70,7 +56,7 @@ theorem pCoreOf_le_pCoreOf {H N : Subgroup G} (hNH : N ≤ H) (hQN : pCoreOf 2 H
   have hQ2 : IsPGroup 2 ((pCoreOf 2 H).subgroupOf N) :=
     (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 H).comap_subtype
   have h1 := Subgroup.map_mono (f := N.subtype)
-    (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hQn hQ2)
+    (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hQn hQ2)
   rwa [Subgroup.map_subgroupOf_eq_of_le hQN] at h1
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

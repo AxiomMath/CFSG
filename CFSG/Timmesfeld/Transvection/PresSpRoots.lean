@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.Classical.Symplectic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -182,11 +183,6 @@ variable {K : Type} [Field K]
 @[expose] def coef (K : Type) [Field K] (u v : Fin n → ℤ) (p : ℕ × ℕ) : K :=
   if p = (1, 1) ∧ (u + v) ⬝ᵥ (u + v) ≠ 2 then 0 else 1
 
-theorem intCast_eq_one_of_natAbs [CharP K 2] {z : ℤ} (h : z.natAbs = 1) : (z : K) = 1 := by
-  rcases Int.natAbs_eq_iff.1 h with rfl | rfl
-  · simp
-  · simp [CharTwo.neg_eq]
-
 theorem pos1_snd_of_long {t : RootSubgroupIndex n} (h : stdVec t ⬝ᵥ stdVec t = 4) :
     (pos1 t).2 = Sum.swap (pos1 t).1 := by
   cases t with
@@ -218,18 +214,6 @@ theorem even_commC_one_one {α β : Fin n → ℤ} (hα : α ∈ roots (isFinite
     pos1_snd_of_long (by rw [ht]; exact h4), Matrix.sub_apply, Ez_mul_Ez_apply_swap r s]
   exact ⟨(Sp.Ez r * Sp.Ez s) (pos1 t).1 (Sum.swap (pos1 t).1), by ring⟩
 
-theorem natAbs_commC_two_one {α β : Fin n → ℤ} (hα : α ∈ roots (isFiniteType_cartanC n) ∅)
-    (hβ : β ∈ roots (isFiniteType_cartanC n) ∅) (hαβ : α + β ≠ 0)
-    (hr : 2 • α + β ∈ roots (isFiniteType_cartanC n) ∅) : (Sp.commC α β (2, 1)).natAbs = 1 := by
-  obtain ⟨r, hr'⟩ := exists_stdVec_of_mem_roots hα
-  obtain ⟨s, hs⟩ := exists_stdVec_of_mem_roots hβ
-  obtain ⟨t, ht⟩ := exists_stdVec_of_mem_roots hr
-  rw [Sp.commC_two_one hαβ, Sp.Exz_eq hr', Sp.Exz_eq hs, Sp.entryAt_eq _ ht, Matrix.neg_apply,
-    Int.natAbs_neg]
-  refine Sp.coeff21_spec (ht.trans (by rw [toStd_add', toStd_nsmul', hr', hs])) ?_
-  rw [hr', hs]
-  exact Sp.toStd_add_ne_zero hαβ
-
 theorem cast_commC [CharP K 2] {α β : Fin n → ℤ} (hα : α ∈ roots (isFiniteType_cartanC n) ∅)
     (hβ : β ∈ roots (isFiniteType_cartanC n) ∅) (hαβ : α + β ≠ 0) {p : ℕ × ℕ}
     (hp : p ∈ expPairs (Sp.Φ n K) α β) :
@@ -250,7 +234,7 @@ theorem cast_commC [CharP K 2] {α β : Fin n → ℤ} (hα : α ∈ roots (isFi
       rw [hm, Int.cast_add, CharTwo.add_self_eq_zero]
   · rw [coef, ite_eq_right (fun h => absurd h.1 (by decide))]
     simp only [one_smul] at hpr
-    exact intCast_eq_one_of_natAbs (natAbs_commC_two_one hα hβ hαβ hpr)
+    exact intCast_eq_one_of_natAbs (LieEmbed.natAbs_commC_two_one hα hβ hαβ hpr)
   · rw [coef, ite_eq_right (fun h => absurd h.1 (by decide))]
     simp only [one_smul] at hpr
     exact intCast_eq_one_of_natAbs (Sp.natAbs_commC_one_two hα hβ hαβ hpr)

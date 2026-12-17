@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.KappaW
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,9 +19,6 @@ namespace KappaY
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem inv_conj_of_conj {a b c : G} (h : a * b * a⁻¹ = c) : a⁻¹ * c * a = b := by
-  rw [← h]; group
 
 theorem comm_of_conj_eq {g g' a : G} (h : g * a * g⁻¹ = g' * a * g'⁻¹) :
     a * (g'⁻¹ * g) = g'⁻¹ * g * a := by
@@ -40,16 +40,6 @@ theorem sq_mul_comm {j w c : G} (hc : c = w * j * w⁻¹ * j⁻¹) (hjc : j * c 
     _ = (j * c) * j * (w * w) := by group
     _ = (c * j) * j * (w * w) := by rw [hjc]
     _ = c * (j * j) * (w * w) := by group
-
-theorem zpowers_cases {a x : G} (ha : a * a = 1) (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    simp [zpow_ofNat, sq, ha]
-  · right
-    rw [zpow_add, zpow_mul]
-    simp [zpow_ofNat, sq, ha]
 
 theorem conj_g {x y u u' : G} (hu : y⁻¹ * u * y = u') (hx : x * u' = u' * x) :
     y * x * y⁻¹ * u * (y * x * y⁻¹)⁻¹ = u := by
@@ -336,7 +326,7 @@ theorem main (F E : Subgroup G) (t v7 v8 v9 v10 v11 z x y j : G)
   have h1v : v10 * v11 = v11 * v10 := hFc v10 h10F v11 h11F
   obtain ⟨u₀, hu₀, hcu⟩ : ∃ u₀ : G, (u₀ = 1 ∨ u₀ = z) ∧
       x * j * x⁻¹ * j⁻¹ = u₀ * (v10 * v11) := by
-    refine ⟨x * j * x⁻¹ * j⁻¹ * (v11 * v10), zpowers_cases hz2 hc, ?_⟩
+    refine ⟨x * j * x⁻¹ * j⁻¹ * (v11 * v10), mem_zpowers_involution hz2 hc, ?_⟩
     have h4 : v11 * v10 * (v10 * v11) = 1 := by
       calc v11 * v10 * (v10 * v11) = v11 * (v10 * v10) * v11 := by group
         _ = 1 := by rw [h102, mul_one, h112]
@@ -407,7 +397,7 @@ theorem kapJ_conj {x5 x6 x7 x8 x9 x10 x11 x12 : G} (s10 : x10 * x10 = 1) (_s11 :
   have hW11 := comm2 x11 m115.symm m116.symm
   have hW12 := comm2 x12 z5.symm z6.symm
   refine ⟨?_, ?_, hW8, hW10, hW11, hW12, ?_⟩
-  · apply KappaT.conj_eq_of_mul_eq'
+  · apply conj_eq_of_mul_eq
     calc x5 * x6 * x7 = x5 * (x6 * x7) := by group
       _ = x5 * (x7 * x6) := by rw [m67]
       _ = (x5 * x7) * x6 := by group
@@ -417,7 +407,7 @@ theorem kapJ_conj {x5 x6 x7 x8 x9 x10 x11 x12 : G} (s10 : x10 * x10 = 1) (_s11 :
       _ = x7 * ((x5 * x6) * x11) := by group
       _ = x7 * (x11 * (x5 * x6)) := by rw [hW11]
       _ = (x7 * x11) * (x5 * x6) := by group
-  · apply KappaT.conj_eq_of_mul_eq'
+  · apply conj_eq_of_mul_eq
     calc x5 * x6 * x9 = x5 * (x6 * x9) := by group
       _ = x5 * (x9 * x6 * x12) := by rw [c69]
       _ = (x5 * x9) * x6 * x12 := by group
@@ -616,13 +606,13 @@ theorem Hyp.kappaY_y9 (h49 : d.Thm49Statement) (hd : d.Hyp) {x : G} (hxV : x ∈
   obtain ⟨hyNt, -, -, -, -, -, -⟩ := hd.s56_Y_facts
   have hyN : d.s56Y ∈ d.N := (mem_inf.1 hyNt).1
   have hf'F : d.s56Y⁻¹ * d.pv 9 * d.s56Y ∈ d.F := by
-    have := hd.s56_N_conj_F h49 (inv_mem hyN) (N.node09K_pv9_mem_F d)
+    have := hd.s56_N_conj_F h49 (inv_mem hyN) (N.KappaA.pv9_mem_F d)
     simpa [mul_assoc] using this
   refine hd.kappaY_Fx_of_not_mem hxV hx7 hf'F fun hf'E => ?_
   have hf'U : d.s56Y⁻¹ * d.pv 9 * d.s56Y ∉ d.s56U10 := fun h => N.node09K_pv9_not_mem_U10 d (by
     have := hd.s56_N_conj_U10 h49 hyN h
     simpa [mul_assoc] using this)
-  have h9 : d.pv 9 ∈ d.E ⊓ d.F := mem_inf.2 ⟨N.node09K_pv9_mem_E d, N.node09K_pv9_mem_F d⟩
+  have h9 : d.pv 9 ∈ d.E ⊓ d.F := mem_inf.2 ⟨N.node09K_pv9_mem_E d, N.KappaA.pv9_mem_F d⟩
   have hU := hd.s56_mul_mem_U10_of_not_mem h9 (mem_inf.2 ⟨hf'E, hf'F⟩)
     (N.node09K_pv9_not_mem_U10 d) hf'U
   apply s56_Y_comm_not_mem hf'F hf'U
@@ -672,7 +662,7 @@ theorem Hyp.kappaY (h49 : d.Thm49Statement) (hd : d.Hyp) {x : G} (hxV : x ∈ d.
     (fun a ha => hd.s56_E_sq ha) (fun a ha b hb => hd.s56_E_comm ha hb) (s56_pv8_mem_E d)
     (N.node09K_pv9_mem_E d) hd.s56_pv10_mem_E (s56_pv11_mem_E d) hd.s56_z_mem_E
     (fun a ha => s56_V_comm_E hxV ha) (fun a ha => hd.s56_F_sq ha)
-    (fun a ha b hb => hd.s56_F_comm ha hb) hd.s56_pv7_mem_F (N.node09K_pv9_mem_F d)
+    (fun a ha b hb => hd.s56_F_comm ha hb) hd.s56_pv7_mem_F (N.KappaA.pv9_mem_F d)
     (s56_pv10_mem_F d) hF11 hd.s56_z_mem_F
     (fun S h7 h9 h10 h11 hz => F_le_of_pv_mem (fun i hi => by
       rcases hi with rfl | rfl | rfl | rfl | rfl

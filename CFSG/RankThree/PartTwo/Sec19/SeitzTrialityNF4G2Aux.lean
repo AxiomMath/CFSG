@@ -349,7 +349,7 @@ theorem bridge_WSL_eq {F : Type} [Field F] :
       CFSG.LieType.Steinberg.sl2Upper (1 : F) * CFSG.LieType.Steinberg.sl2Lower (-1 : F) *
         CFSG.LieType.Steinberg.sl2Upper (1 : F) := by
   refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_WSL, CFSG.LieType.Steinberg.coe_sl2Upper, CFSG.LieType.Steinberg.coe_sl2Lower,
+    simp [coe_WSL, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem bridge_g2WeylRep_inv (K : Type) [Field K] (h2 : (2 : K) = 0) :
@@ -385,11 +385,6 @@ theorem bridge_slShort_WSL (σ' : X →+* X) (hσ : ∀ c, σ' (σ' (σ' c)) = c
     CFSG.LieType.Steinberg.TwistedD4.nHat_val, CFSG.LieType.Steinberg.TwistedD4.nHatE_one_eq]
   simp only [h1, h2]
 
-theorem bridge_map_WSL {k F : Type} [Field k] [Field F] (f : k →+* F) :
-    Matrix.SpecialLinearGroup.map f (WSL : Matrix.SpecialLinearGroup (Fin 2) k) = WSL := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_WSL, Matrix.SpecialLinearGroup.map_apply_coe]
-
 theorem bridge_incl_weylInv (P : D4Par n X σ) (hK : ringChar X = 2) :
     KFacts.trialityG2Incl σ hK (g2WeylRep (fixSubfield σ))⁻¹ =
       (eC P).symm (CFSG.RankThree.PartOne.SEITZ7.Wg σ.toRingHom) := by
@@ -398,7 +393,7 @@ theorem bridge_incl_weylInv (P : D4Par n X σ) (hK : ringChar X = 2) :
   have hl := DFunLike.congr_fun (bridge_long_hom σ P hK) WSL
   have hs := DFunLike.congr_fun (g2RootSL2_short_hom_eq σ P hK) WSL
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hl hs
-  rw [hl, hs, bridge_map_WSL]
+  rw [hl, hs, LieType.Chevalley.map_WSL]
   have e1 := bridge_slLong_WSL σ.toRingHom P.sigma_cube_hom
   have e2 := bridge_slShort_WSL σ.toRingHom P.sigma_cube_hom
   show (eC P).symm (CFSG.LieType.Steinberg.TwistedD4.slLong σ.toRingHom P.sigma_cube_hom WSL) *
@@ -443,22 +438,12 @@ theorem g2RootSL2_long_conj_lower_incl (P : D4Par n X σ) (hK : ringChar X = 2)
   DFunLike.congr_fun (g2RootSL2_long_conj_hom_eq_bridge σ P hK)
     (CFSG.LieType.Steinberg.sl2Lower c)
 
-theorem g2RootSL2_long_conj_hom_eq (P : D4Par n X σ) (hK : ringChar X = 2) :
-    (KFacts.trialityG2Incl σ hK).comp
-      ((MulAut.conj (g2WeylRep (fixSubfield σ))⁻¹).toMonoidHom.comp
-        (g2RootSL2 g2l (fixSubfield σ))) = etaB P := by
-  refine MonoidHom.eq_of_eqOn_dense
-    (CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := fixSubfield σ)) ?_
-  rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-  · exact g2RootSL2_long_conj_upper_incl σ P hK c
-  · exact g2RootSL2_long_conj_lower_incl σ P hK c
-
 theorem g2RootSL2_long_conj_le_B (P : D4Par n X σ) (hK : ringChar X = 2)
     (x : Matrix.SpecialLinearGroup (Fin 2) (fixSubfield σ)) :
     KFacts.trialityG2Incl σ hK
       (MulAut.conj (g2WeylRep (fixSubfield σ))⁻¹ (g2RootSL2 g2l (fixSubfield σ) x)) ∈ Bsub σ := by
   rw [Bsub_eq_range_etaB P]
-  exact MonoidHom.mem_range.2 ⟨x, (DFunLike.congr_fun (g2RootSL2_long_conj_hom_eq σ P hK) x).symm⟩
+  exact MonoidHom.mem_range.2 ⟨x, (DFunLike.congr_fun (g2RootSL2_long_conj_hom_eq_bridge σ P hK) x).symm⟩
 
 end Aux
 

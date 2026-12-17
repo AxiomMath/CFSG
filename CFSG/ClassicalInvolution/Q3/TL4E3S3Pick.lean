@@ -25,10 +25,10 @@ theorem E3.quotFamily_conjClass {H : Type} [Group H] (K N : Subgroup H) [N.Norma
   ext A
   constructor
   · rintro ⟨_, ⟨g, rfl⟩, rfl⟩
-    exact ⟨QuotientGroup.mk' N g, (E3.map_conjSub _ g K).symm⟩
+    exact ⟨QuotientGroup.mk' N g, (RouteD.map_conjSub_eq _ g K).symm⟩
   · rintro ⟨b, rfl⟩
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N b
-    exact ⟨conjSub g K, ⟨g, rfl⟩, E3.map_conjSub _ g K⟩
+    exact ⟨conjSub g K, ⟨g, rfl⟩, RouteD.map_conjSub_eq _ g K⟩
 
 section Cit3
 
@@ -64,7 +64,7 @@ theorem E3Frame.secH_le_nbrGen (hF : E3Frame n R S t J u) :
   · rw [tightCore_subgroupOf hKC]
     exact Subgroup.subgroupOf_mono C (le_iSup₂ (f := fun N (_ : N ∈ {N | TC.nbrAdj
       (CoreAssembly.conjClass (tightCore R)) J N}) => N) (tightCore R) ⟨hJΩ, hK₀J⟩)
-  · exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+  · exact Quasithin.A3.subnormal_of_normal le_top inferInstance
 
 end Cit3
 
@@ -112,7 +112,7 @@ theorem tightE3S3Pick_proved {n : ℕ} : TightE3S3Pick n := by
   have huC : u ∈ centralizerModOdd ⊤ R :=
     ⟨Subgroup.mem_top u, huN, mem_normalizer_oddCore_of_mem_normalizer huN, hcomm⟩
   obtain ⟨S', hS'⟩ := hd.exists_sylow_le_centralizer
-    (Balance.isPGroup_zpowers_of_mul_self_eq_one hu2) (Subgroup.zpowers_le.mpr huC)
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hu2) (Subgroup.zpowers_le.mpr huC)
   have hS'u : (S' : Subgroup R).map R.subtype ≤ C :=
     hS'.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers u)))
   obtain ⟨S₁, hd₁, -⟩ := (hd.ofSylow S').restrict hS'u
@@ -132,7 +132,7 @@ theorem tightE3S3Pick_proved {n : ℕ} : TightE3S3Pick n := by
     exact hP.hyp
   obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective N b
   have hL'map : (conjSub h K').map (QuotientGroup.mk' N) = conjSub a⁻¹ B := by
-    rw [E3.map_conjSub, hK'map]
+    rw [RouteD.map_conjSub_eq, hK'map]
     exact hb
   obtain ⟨m, hmN, hm⟩ := C25J.exists_conj_omegaStarNbr_gen hΩ'G hΩq hNodd (K := K')
     (J := conjSub h K') (CoreAssembly.mem_conjClass_self _) ⟨h, rfl⟩
@@ -150,11 +150,11 @@ theorem tightE3S3Pick_proved {n : ℕ} : TightE3S3Pick n := by
     rintro _ ⟨g, rfl⟩
     refine ⟨φ g, ?_⟩
     show conjSub (φ g) (tightCore R) = (conjSub g K').map φ
-    rw [E3.map_conjSub, hK'φ]
+    rw [RouteD.map_conjSub_eq, hK'φ]
   have hstarY := E3.mem_omegaStarNbr_map φ hφ hΩmap hL''
   rw [hK'φ] at hstarY
   have hLeq : (conjSub (m⁻¹ * h) K').map φ = conjSub (φ (m⁻¹ * h)) (tightCore R) := by
-    rw [E3.map_conjSub, hK'φ]
+    rw [RouteD.map_conjSub_eq, hK'φ]
   have hmemX : φ (m⁻¹ * h) ∈ nbrGen (TC.nbrAdj Ω) J :=
     Subgroup.mem_subgroupOf.mp (hF.secH_le_nbrGen (m⁻¹ * h).2)
   refine ⟨_, ⟨φ (m⁻¹ * h), hmemX, hLeq.symm⟩, hstarY, ?_⟩
@@ -173,10 +173,10 @@ theorem tightE3S3Pick_proved {n : ℕ} : TightE3S3Pick n := by
     have hxN : φ x ∈ Subgroup.normalizer (tightCore R : Set Y) := hPN (Subgroup.mem_comap.mp hx)
     rw [mem_normalizer_iff_conjSub_eq] at hxN ⊢
     apply Subgroup.map_injective hφ
-    rw [E3.map_conjSub, hK'φ, hxN]
+    rw [RouteD.map_conjSub_eq, hK'φ, hxN]
   have hLbar : (conjSub (m⁻¹ * h) K').map (QuotientGroup.mk' N) = conjSub a⁻¹ B := by
     have hm1 : QuotientGroup.mk' N m = 1 := (QuotientGroup.eq_one_iff m).mpr hmN
-    rw [E3.map_conjSub, map_mul, map_inv, hm1, inv_one, one_mul, ← E3.map_conjSub]
+    rw [RouteD.map_conjSub_eq, map_mul, map_inv, hm1, inv_one, one_mul, ← RouteD.map_conjSub_eq]
     exact hL'map
   have hnbr : conjSub a⁻¹ B ∈ omegaNbr (E3.secΩ R u) (tightCore (secR R u)) := by
     refine ⟨hB'.1, hB'.2.1, P'.map (QuotientGroup.mk' N), ?_, ?_, ?_⟩

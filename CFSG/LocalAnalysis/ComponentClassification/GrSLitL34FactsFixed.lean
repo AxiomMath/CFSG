@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,28 +65,6 @@ theorem epsHom_apply (q : E →* X) (hcen : q.ker ≤ center E) (β : E ≃* E) 
     (hβq : ∀ e, q (β e) = r * q e * r⁻¹) (Q : Subgroup X) (hQ : ∀ t ∈ Q, r * t = t * r)
     (p : Q.comap q) : (epsHom q hcen β r hβq Q hQ p : E) = (p : E)⁻¹ * β p := by
   simp [epsHom]
-
-theorem card_comap_eq [Finite E] (q : E →* X) (Q : Subgroup X) (hQq : Q ≤ q.range) :
-    Nat.card (Q.comap q) = Nat.card Q * Nat.card q.ker := by
-  set f : Q.comap q →* Q := (q.comp (Q.comap q).subtype).codRestrict Q (fun p => p.2) with hf
-  have hfs : Function.Surjective f := by
-    intro t
-    obtain ⟨e, he⟩ := hQq t.2
-    exact ⟨⟨e, by rw [mem_comap, he]; exact t.2⟩, Subtype.ext he⟩
-  have h3 := Subgroup.card_ker_mul_card_range f
-  rw [MonoidHom.range_eq_top.mpr hfs, Subgroup.card_top] at h3
-  have hk : Nat.card f.ker = Nat.card q.ker := by
-    refine Nat.card_congr
-      { toFun := fun p => ⟨p.1.1, by
-          have h := p.2
-          rw [MonoidHom.mem_ker] at h ⊢
-          exact congrArg Subtype.val h⟩
-        invFun := fun z => ⟨⟨z.1, by rw [mem_comap, MonoidHom.mem_ker.mp z.2]; exact Q.one_mem⟩,
-          by rw [MonoidHom.mem_ker]; exact Subtype.ext (MonoidHom.mem_ker.mp z.2)⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [hk] at h3
-  rw [← h3, mul_comm]
 
 theorem card_fixed_eq [Finite E] (q : E →* X) (hcen : q.ker ≤ center E) (β : E ≃* E) (r : X)
     (hβq : ∀ e, q (β e) = r * q e * r⁻¹) (hinv : ∀ z ∈ q.ker, β z = z⁻¹) (Q : Subgroup X)

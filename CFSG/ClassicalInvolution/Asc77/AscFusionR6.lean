@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR5
 public import CFSG.ClassicalInvolution.Asc77.AscL62Aut
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +26,7 @@ theorem centSylow_member (hp : p ≠ 2) (hq : 5 ≤ p ^ f) {K R V : Subgroup G} 
   have hαN : (classicalInvolutionOddCore ↥K).map (α : ↥K →* ↥K) =
       classicalInvolutionOddCore ↥K :=
     CFSG.ComponentClassification.OddCore.equiv_invariant (α : ↥K ≃* ↥K)
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, orderOf v = 2 ^ n := AscL62.orderOf_eq_two_pow_of_isPGroup hV2 hv
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, orderOf v = 2 ^ n := orderOf_eq_two_pow_of_isPGroup hV2 hv
   have hαn : α ^ 2 ^ n = 1 := by
     rw [hα, ← map_pow]
     have : (⟨v, hvN⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ 2 ^ n = 1 := by
@@ -89,7 +90,7 @@ theorem exists_kappa (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G} {z�
   have hvK' : conjSub v⁻¹ K ≠ K := fun h =>
     hvK (by
       have := (Subgroup.normalizer (K : Set G)).inv_mem
-        (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+        (ih8_mem_normalizer_of_conjSub_eq h)
       simpa using this)
   obtain ⟨R, hR2, hvR, -, hRK, -, hcomm, hinv⟩ :=
     exists_twin_sylow hp2 hq h₀ hK hKz hv2 hvz hvK' hn

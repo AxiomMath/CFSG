@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -63,21 +65,6 @@ theorem bit_inv (a : W) : bit a⁻¹ = bit a := by
   unfold bit
   simp [inv_eq_one]
 
-theorem eq_of_ne_one_of_card_two {Zw : Subgroup W} (hZ2 : Nat.card Zw = 2) {a b : W} (ha : a ∈ Zw)
-    (hb : b ∈ Zw) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : Zw)).mp hZ2
-  have ha' : (⟨a, ha⟩ : Zw) = y := huniq _ (fun h => ha1 (congrArg Subtype.val h))
-  have hb' : (⟨b, hb⟩ : Zw) = y := huniq _ (fun h => hb1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (ha'.trans hb'.symm)
-
-theorem mul_self_eq_one_of_card_two {Zw : Subgroup W} (hZ2 : Nat.card Zw = 2) {a : W}
-    (ha : a ∈ Zw) : a * a = 1 := by
-  by_cases ha1 : a = 1
-  · subst ha1; simp
-  by_contra hne
-  have h2 := eq_of_ne_one_of_card_two hZ2 (Zw.mul_mem ha ha) ha hne ha1
-  exact ha1 (mul_eq_left.mp h2)
-
 theorem comm_of_card_two {Zw : Subgroup W} (hZ2 : Nat.card Zw = 2) {z : W} (hz : z ∈ Zw) (w : W)
     (hw : w * z * w⁻¹ ∈ Zw) : w * z = z * w := by
   by_cases hz1 : z = 1
@@ -87,7 +74,7 @@ theorem comm_of_card_two {Zw : Subgroup W} (hZ2 : Nat.card Zw = 2) {z : W} (hz :
     apply hz1
     have : z = w⁻¹ * (w * z * w⁻¹) * w := by group
     rw [this, h]; group
-  have := eq_of_ne_one_of_card_two hZ2 hw hz hne hz1
+  have := LieType.Multipliers.L34Upper.eq_of_card_two hZ2 hw hz hne hz1
   calc w * z = (w * z * w⁻¹) * w := by group
     _ = z * w := by rw [this]
 
@@ -98,7 +85,7 @@ theorem bit_mul {Zw : Subgroup W} (hZ2 : Nat.card Zw = 2) {a b : W} (ha : a ∈ 
   · subst ha1; simp [bit_one]
   by_cases hb1 : b = 1
   · subst hb1; simp [bit_one]
-  have hab : a = b := eq_of_ne_one_of_card_two hZ2 ha hb ha1 hb1
+  have hab : a = b := LieType.Multipliers.L34Upper.eq_of_card_two hZ2 ha hb ha1 hb1
   subst hab
   rw [mul_self_eq_one_of_card_two hZ2 ha, bit_one]
   have h1 : bit a = 1 := by
@@ -137,14 +124,11 @@ theorem sqb_mul (hZ2 : Nat.card Zw = 2) (hcomm : ∀ x y : W, ⁅x, y⁆ ∈ Zw)
     (hsq y), bit_mul hZ2 (Zw.inv_mem (hcomm x y)) (hsq x), bit_inv]
   ring
 
-theorem comm_mul_left (x1 x2 w : W) : ⁅x1 * x2, w⁆ = x1 * ⁅x2, w⁆ * x1⁻¹ * ⁅x1, w⁆ := by
-  simp only [commutatorElement_def]; group
-
 theorem cb_mul_left (hZ2 : Nat.card Zw = 2) (hcomm : ∀ x y : W, ⁅x, y⁆ ∈ Zw)
     (hcent : ∀ z ∈ Zw, ∀ w : W, z * w = w * z) (x1 x2 w : W) :
     cb (x1 * x2) w = cb x1 w + cb x2 w := by
   unfold cb
-  rw [comm_mul_left]
+  rw [commutatorElement_mul_left_eq_conj_mul]
   have h : x1 * ⁅x2, w⁆ * x1⁻¹ = ⁅x2, w⁆ := by
     rw [mul_inv_eq_iff_eq_mul]
     exact (hcent _ (hcomm x2 w) x1).symm

@@ -28,7 +28,7 @@ theorem index_center_map_eq_of_ker_le_center {H Q : Type*} [Group H] [Group Q] (
     rw [mem_center_iff]
     intro y
     exact Subtype.ext ((mem_center_iff.1 hx') y)
-  rw [← CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel (f.subgroupMap S)
+  rw [← comap_center_eq_center (f.subgroupMap S)
     (f.subgroupMap_surjective S) hker,
     Subgroup.index_comap_of_surjective _ (f.subgroupMap_surjective S)]
 
@@ -53,7 +53,7 @@ theorem map_quotEquiv_perfectCore_centralizer (χ : M ⧸ center M ≃* N ⧸ ce
         χ.toMonoidHom =
       (perfectCore (centralizer (B : Set N))).map (QuotientGroup.mk' (center N)) := by
   rw [map_perfectCore_centralizer_mk, map_perfectCore_centralizer_mk,
-    CFSG.Quasithin.map_perfectCore, map_centralizer_mulEquiv, h]
+    CFSG.Quasithin.map_perfectCore, map_centralizer_tri, h]
 
 theorem index_center_perfectCore_centralizer_eq (χ : M ⧸ center M ≃* N ⧸ center N)
     {A : Subgroup M} {B : Subgroup N}

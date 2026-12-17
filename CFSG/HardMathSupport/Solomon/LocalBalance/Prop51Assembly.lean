@@ -16,6 +16,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop51Proof
 public import CFSG.HardMathSupport.Solomon.Coordinator.L54Ext
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3GJMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3GLMain
+import CFSG.Shared.FeitThompson.OddOrderTheorem_6
 
 public section
 
@@ -76,7 +77,7 @@ theorem prop51_of_inputs {i183 : CFSG.HardMathSupport.Solomon.UniquenessMaximal.
     (hON : UniquenessMaximal.InputONGroup) : Prop51 := by
   have h52one : Lemma52One := lemma52One_of_input input19_2_4'
   have h31 : Lemma31 := lemma31_of_input27_1K i271
-  have hFT := inputFeitThompson'
+  have hFT := UniquenessMaximal.inputFT
   have h24 := I2.lemma24
   have h33 : Lemma33 := lemma33_of_inputs i116 i183
   have h52 : Lemma52 := lemma52_of_input input19_2_4'
@@ -100,7 +101,7 @@ theorem prop51_of_inputs {i183 : CFSG.HardMathSupport.Solomon.UniquenessMaximal.
   have h511 : Lemma511 := Lemma511Ns.lemma511_of_inputs h53 h56 h58 h510 I.l511a I.l511b I.l511c I.l511d
     (gapJStructure_of_lift (lemma510iiLift_of_inputs h31 h59 input19_1_2_lemma54_holds)) (gapK h510)
     (Lemma511L34Ns.gapL34_of_inputs h31 h59 CFSG.HardMathSupport.Solomon.Coordinator.input19_1_2_lemma54_holds I.l511g3a I.l511g3b)
-  have h512 : Lemma512 := lemma512_of_inputs_no38 h510 I.l512a I.l512b I.l512c I.l512d
+  have h512 : Lemma512 := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.lemma512_aux_no38 h510 I.l512a I.l512b I.l512c I.l512d
   have h513 : Lemma513 := lemma513_of_inputs h53 h54 h55 h56 h510 h510ii h512 I.l513
   exact prop51_of_lemmas h52 h53 h54 h56 h510 h511 h513
 

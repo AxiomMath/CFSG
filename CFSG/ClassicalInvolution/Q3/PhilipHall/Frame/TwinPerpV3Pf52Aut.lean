@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
 public import Mathlib.RingTheory.Coprime.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3
 namespace Pf52Aut
 
 variable {Y : Type} [Group Y]
-
-theorem conj_zpow_fix {m x : Y} (hfix : m * x * m⁻¹ = x) (i : ℤ) :
-    m * x ^ i * m⁻¹ = x ^ i := by
-  rw [← conj_zpow, hfix]
 
 theorem conj_inv_zpow_fix {m x : Y} (hfix : m * x * m⁻¹ = x) (i : ℤ) :
     m⁻¹ * x ^ i * m = x ^ i := by

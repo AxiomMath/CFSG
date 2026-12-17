@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Linear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -25,14 +27,14 @@ theorem commute_tv_apply (φ : Dual (ZMod 2) M) (a : M) (h : φ a = 0) (hφ : φ
   have hza0 : (z : M →ₗ[ZMod 2] M) a ≠ 0 := by
     intro h0
     apply ha
-    have := i285_inv_apply_apply z a
+    have := gl_inv_apply z a
     rw [h0, map_zero] at this
     exact this.symm
   obtain ⟨v₀, hv₀⟩ := exists_apply_eq_one hφ
   have h1 := key v₀
   rw [hv₀, one_smul] at h1
   have hφz : φ ((z : M →ₗ[ZMod 2] M) v₀) = 1 := by
-    rcases zmod2_eq_zero_or_one (φ ((z : M →ₗ[ZMod 2] M) v₀)) with h0 | h0
+    rcases zmod2_cases (φ ((z : M →ₗ[ZMod 2] M) v₀)) with h0 | h0
     · rw [h0, zero_smul] at h1
       exact absurd h1 hza0
     · exact h0

@@ -11,8 +11,8 @@ open Equiv Equiv.Perm
 set_option maxRecDepth 100000 in
 set_option synthInstance.maxSize 100000 in
 set_option synthInstance.maxHeartbeats 0 in
-theorem altFive_conj_pair : ∀ σ τ : Perm (Fin 5), σ.support.card = 3 → τ.support.card = 3 →
-    (σ.support ∩ τ.support).card = 1 →
+theorem altFive_conj_pair : ∀ σ τ : Perm (Fin 5), σ.supportFinset.card = 3 → τ.supportFinset.card = 3 →
+    (σ.supportFinset ∩ τ.supportFinset).card = 1 →
     ∃ π : Perm (Fin 5), π * σ * π⁻¹ = altFiveUPerm ∧ π * τ * π⁻¹ = altFiveVPerm := by
   decide +kernel
 
@@ -36,14 +36,14 @@ theorem altFive_perm_le_closure :
   intro g hg
   exact key ⟨g, hg⟩ (by rw [altFive_closure_pair_eq_top]; exact Subgroup.mem_top _)
 
-theorem closure_pair_threeCycles_eq_alt5 (σ τ : Perm (Fin 5)) (hσ : σ.support.card = 3)
-    (hτ : τ.support.card = 3) (hst : (σ.support ∩ τ.support).card = 1) :
+theorem closure_pair_threeCycles_eq_alt5 (σ τ : Perm (Fin 5)) (hσ : σ.supportFinset.card = 3)
+    (hτ : τ.supportFinset.card = 3) (hst : (σ.supportFinset ∩ τ.supportFinset).card = 1) :
     Subgroup.closure ({σ, τ} : Set (Perm (Fin 5))) = alternatingGroup (Fin 5) := by
   obtain ⟨π, hπσ, hπτ⟩ := altFive_conj_pair σ τ hσ hτ hst
   have hσA : σ ∈ alternatingGroup (Fin 5) :=
-    IsThreeCycle.mem_alternatingGroup (card_support_eq_three_iff.mp hσ)
+    IsThreeCycle.mem_alternatingGroup (card_supportFinset_eq_three_iff.mp hσ)
   have hτA : τ ∈ alternatingGroup (Fin 5) :=
-    IsThreeCycle.mem_alternatingGroup (card_support_eq_three_iff.mp hτ)
+    IsThreeCycle.mem_alternatingGroup (card_supportFinset_eq_three_iff.mp hτ)
   have hφ : ∀ y ∈ Subgroup.closure ({altFiveUPerm, altFiveVPerm} : Set (Perm (Fin 5))),
       π⁻¹ * y * π ∈ Subgroup.closure ({σ, τ} : Set (Perm (Fin 5))) := by
     intro y hy

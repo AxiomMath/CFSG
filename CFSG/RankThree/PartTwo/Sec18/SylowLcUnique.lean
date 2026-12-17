@@ -8,6 +8,10 @@ import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofCb
 import CFSG.RankThree.PartTwo.Sec18.Item18ResProofTools
 import CFSG.RankThree.PartTwo.Sec18.SylowFusion
+import CFSG.RankThree.PartOne.KF.F128Cyclic
+import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -59,26 +63,6 @@ theorem le_normalizer_of_mem_thetaComponents {K₁ K₂ : Subgroup X}
     _ hyN
   rwa [hπ, perfectResidual_comap_map_of_mem_thetaComponents Nat.prime_three h₁] at h
 
-theorem exists_isSylowOf_le_normalizer {p : ℕ} [Fact p.Prime] {K B : Subgroup X}
-    (hBK : B ≤ Subgroup.normalizer (K : Set X)) (hB : IsPGroup p B) :
-    ∃ Q, CFSG.ABGLocalTools.IsSylowOf p Q K ∧ B ≤ Subgroup.normalizer (Q : Set X) := by
-  set Y := K ⊔ B with hY
-  have hKY : K ≤ Y := le_sup_left
-  have hBY : B ≤ Y := le_sup_right
-  have hYK : Y ≤ Subgroup.normalizer (K : Set X) := sup_le Subgroup.le_normalizer hBK
-  have : (K.subgroupOf Y).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKY).mpr hYK
-  obtain ⟨S, hBS⟩ := (hB.comap_subtype (K := Y)).exists_le_sylow
-  set S' := (S : Subgroup Y).map Y.subtype with hS'
-  have hBS' : B ≤ S' := fun b hb => ⟨⟨b, hBY hb⟩, hBS (Subgroup.mem_subgroupOf.mpr hb), rfl⟩
-  refine ⟨S' ⊓ K, ?_, fun b hb => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer (hBS' hb), hBK hb⟩⟩
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨inf_le_right, (S.isPGroup.map Y.subtype).to_le inf_le_left, ?_⟩
-  have hSS : S'.subgroupOf Y = S := Subgroup.comap_map_eq_self_of_injective Y.subtype_injective _
-  rw [Subgroup.inf_relIndex_right, ← Subgroup.relIndex_subgroupOf hKY, hSS]
-  exact fun hdvd => S.not_dvd_index
-    (hdvd.trans (CFSG.QuasiDihedralFusion.relIndex_dvd_index_of_normal_right _ _))
-
 omit [Finite X] in
 theorem le_pCoreOf_of_isSolvable {K N : Subgroup X} (hNK : N ≤ K)
     (hKN : K ≤ Subgroup.normalizer (N : Set X)) (hsol : Group.IsSolvable N)
@@ -96,7 +80,7 @@ theorem le_pCoreOf_of_isSolvable {K N : Subgroup X} (hNK : N ≤ K)
     have h1 : π ⟨n, hNK hn⟩ ∈ (N.subgroupOf K).map π :=
       Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hn)
     rw [hbot, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_iff_mem_pCoreOf] at h1
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
     exact h1
   · exfalso
     have : Group.IsPerfect K := Subgroup.isPerfect_iff.mpr hKp
@@ -183,7 +167,7 @@ theorem le_normalizer_lc (hH : Sec18H G A M H c) :
     refine sup_le (fun y hy => ?_) (fun y hy => ?_)
     · show a * y * a⁻¹ ∈ L ⊓ C ⊔ R
       exact Subgroup.mem_sup_left ⟨(Subgroup.mem_normalizer_iff.mp
-        (le_normalizer_inSubgroup_perfectResidual H (hAH ha)) y).mp hy.1,
+        (Sec6.le_normalizer_residual H (hAH ha)) y).mp hy.1,
         (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer haC) y).mp hy.2⟩
     · show a * y * a⁻¹ ∈ L ⊓ C ⊔ R
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp
@@ -233,7 +217,7 @@ theorem mem_zpowers_of_mem_inf (h1812 : Item181_2) (h184 : Item184_1) (h182 : It
   set Lc := lc H c with hLcdef
   have hbLc : b ∈ Lc := hBlc hb
   obtain ⟨e⟩ := SylowFusion.nonempty_quotient_lc h184 hH
-  have := Item18ResProof.isSimpleGroup_projSL_three_four
+  have := Sec20.isSimpleGroup_projSL_three_galois_four
   have : Nontrivial (Lc ⧸ CFSG.pCore 2 Lc) := e.toEquiv.nontrivial
   have : IsSimpleGroup (Lc ⧸ CFSG.pCore 2 Lc) :=
     IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective
@@ -281,13 +265,13 @@ theorem mem_zpowers_of_mem_inf (h1812 : Item181_2) (h184 : Item184_1) (h182 : It
     intro g
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 Lc) g
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 Lc) (⟨b, hbLc⟩ * y * ⟨b, hbLc⟩⁻¹ * y⁻¹) = 1 := by
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       exact hcomm y y.2
     simp only [map_mul, map_inv] at h1
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
     exact h1.symm
   rw [SylowFusion.center_quotient_lc_eq_bot h184 hH, Subgroup.mem_bot, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hbZ
+    QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hbZ
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Lc ⟨b, hbZ⟩
   have hb3 : b ^ 3 = 1 := hA.1.2 b hb.1
   have hb2 : b ^ 2 ^ k = 1 := by
@@ -337,7 +321,7 @@ theorem eq_lc_of_mem_thetaComponentsAt (h1812 : Item181_2) (h184 : Item184_1)
     hB'Lc.trans (le_normalizer_of_mem_thetaComponents hK' hLc' hne')
   have hA3 : IsPGroup 3 A := fun x => ⟨1, Subtype.ext (by simpa using hA.1.2 _ x.2)⟩
   have hB'3 : IsPGroup 3 B' := (hA3.to_le inf_le_left).comap_subtype
-  obtain ⟨Q, hQ, hBQ⟩ := exists_isSylowOf_le_normalizer hB'K hB'3
+  obtain ⟨Q, hQ, hBQ⟩ := Sec21.Item2110Res3Proof.exists_invariant_sylowOf hB'K hB'3
   have hΘ := solvable_prime_complement_core_characterization (H := C) Nat.prime_three
   have hQΘ : Q ⊓ aschbacherSolvableCore 3 C = ⊥ := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hQ.isPGroup

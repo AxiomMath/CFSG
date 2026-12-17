@@ -5,7 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4MLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4HeisIndex
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.MDichotomy
 public import CFSG.Monster.Existence.Defs
-public import CFSG.Sporadic.B
+public import CFSG.Monster.B.Final.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,11 +18,7 @@ open CFSG.Quasithin CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit Subgroup Ari
 because `CFSG.Blueprint.NativeSporadic.B` has no free variables; the proof is
 `CFSG.Sporadic.B.fam_b_simplicity`. -/
 instance W4RowM4MTwoB_isSimpleGroupB : IsSimpleGroup CFSG.Blueprint.NativeSporadic.B :=
-  CFSG.Sporadic.B.fam_b_simplicity
-
-private theorem m4_orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (x := (2 : ZMod 3)) (p := 2) (by decide) (by decide)
+  CFSG.Monster.B.isSimpleGroup_B
 
 set_option exponentiation.threshold 648 in
 theorem two_pow_four_le_index_of_twoB {W : Type} [CommGroup W] [Finite W]
@@ -166,7 +163,7 @@ theorem two_pow_four_le_index_of_twoB {W : Type} [CommGroup W] [Finite W]
   have hbound : 2 ^ (3 ^ 4 * orderOf (2 : ZMod 3)) ≤
       Nat.card (CFSG.QuasithinUnique.Setup.X1.imgT (Φ z')) :=
     two_pow_le_card_imgT_of_heisCfg (p := 3) (n := 4) hW (by norm_num) hHeis''
-  have hord : orderOf (2 : ZMod 3) = 2 := m4_orderOf_two_zmod_three
+  have hord : orderOf (2 : ZMod 3) = 2 := orderOf_two_zmod_three
   have hbound' : 2 ^ 162 ≤ Nat.card (CFSG.QuasithinUnique.Setup.X1.imgT (Φ z')) := by
     have hexp : 3 ^ 4 * 2 = 162 := by norm_num
     simpa only [hord, hexp] using hbound

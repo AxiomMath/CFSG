@@ -17,7 +17,7 @@ variable {Γ : Type u} [Group Γ] {R Y : Subgroup Γ}
 theorem inf_le_sol (hR : Group.IsSolvable R) (hY : Y ≤ nrm R) : Y ⊓ R ≤ sol Y := by
   have hn : (qres R Y hY).ker.Normal := inferInstance
   have hs := isSolvable_ker_qres hR hY
-  have h := Nonsolvable.le_solvableRadical hn hs
+  have h := Timmesfeld.Bridge.le_solvableRadical' hn hs
   have h2 := Subgroup.map_mono (f := Y.subtype) h
   rw [ker_qres, Subgroup.subgroupOf_map_subtype] at h2
   rwa [inf_comm]
@@ -137,7 +137,7 @@ theorem bijOn_ltilde (hR : Group.IsSolvable R) (hY : Y ≤ nrm R) :
     exact bijOn_mcal hR hY
 
 omit [Finite Γ] in
-private theorem mem_khat_iff {X : Subgroup Γ} {x : Γ} :
+public theorem mem_khat_iff {X : Subgroup Γ} {x : Γ} :
     x ∈ khat X ↔ x ∈ X ∧ ∀ M ∈ ltilde X, x ∈ Subgroup.normalizer (M : Set Γ) := by
   simp [khat, Subgroup.mem_inf, Subgroup.mem_iInf]
 

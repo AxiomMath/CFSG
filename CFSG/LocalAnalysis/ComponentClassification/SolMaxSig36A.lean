@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,38 +11,11 @@ open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
 
-theorem exists_conj_of_odd_mul {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hodd : Odd (orderOf (a * b))) : ∃ k : ℕ, (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := by
-  obtain ⟨k, hk⟩ := hodd
-  refine ⟨k, ?_⟩
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h0 : a * (a * b) ^ k * a⁻¹ = ((a * b)⁻¹) ^ k := by
-    rw [← conj_pow]
-    congr 1
-    rw [mul_inv_rev, hainv, hbinv]
-    calc a * (a * b) * a = (a * a) * b * a := by group
-      _ = b * a := by rw [ha, one_mul]
-  have h1 : a * ((a * b) ^ k)⁻¹ * a⁻¹ = (a * b) ^ k := by
-    calc a * ((a * b) ^ k)⁻¹ * a⁻¹ = (a * (a * b) ^ k * a⁻¹)⁻¹ := by group
-      _ = (((a * b)⁻¹) ^ k)⁻¹ := by rw [h0]
-      _ = (a * b) ^ k := by rw [inv_pow, inv_inv]
-  have h2 : (a * b) ^ (2 * k) = (a * b)⁻¹ := by
-    have h3 : (a * b) ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one _
-    rw [pow_succ] at h3
-    exact eq_inv_of_mul_eq_one_left h3
-  calc (a * b) ^ k * a * ((a * b) ^ k)⁻¹ =
-      (a * b) ^ k * (a * ((a * b) ^ k)⁻¹ * a⁻¹) * a := by group
-    _ = (a * b) ^ k * (a * b) ^ k * a := by rw [h1]
-    _ = (a * b) ^ (2 * k) * a := by rw [two_mul, pow_add]
-    _ = (a * b)⁻¹ * a := by rw [h2]
-    _ = b := by rw [mul_inv_rev, hainv, hbinv, mul_assoc, ha, mul_one]
-
 theorem cycleType_eq_replicate_of_four {m : ℕ} {σ : Perm (Fin m)} (hσ : σ * σ = 1)
-    (h4 : σ.support.card = 4) : σ.cycleType = Multiset.replicate 2 2 := by
+    (h4 : σ.supportFinset.card = 4) : σ.cycleType = Multiset.replicate 2 2 := by
   have hne : σ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at h4
+    rw [Perm.supportFinset_one, Finset.card_empty] at h4
     omega
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hσ) hne
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)
@@ -51,13 +25,13 @@ theorem cycleType_eq_replicate_of_four {m : ℕ} {σ : Perm (Fin m)} (hσ : σ *
   rw [hk, show k + 1 = 2 by omega]
 
 theorem mem_alternatingGroup_of_four {m : ℕ} {σ : Perm (Fin m)} (hσ : σ * σ = 1)
-    (h4 : σ.support.card = 4) : σ ∈ alternatingGroup (Fin m) := by
+    (h4 : σ.supportFinset.card = 4) : σ ∈ alternatingGroup (Fin m) := by
   rw [Perm.mem_alternatingGroup, Perm.sign_of_cycleType, cycleType_eq_replicate_of_four hσ h4,
     Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul]
   decide
 
 theorem exists_alt_conj_of_four {m : ℕ} (hm : 6 ≤ m) {σ σ' : Perm (Fin m)} (hσ : σ * σ = 1)
-    (hσ' : σ' * σ' = 1) (h4 : σ.support.card = 4) (h4' : σ'.support.card = 4) :
+    (hσ' : σ' * σ' = 1) (h4 : σ.supportFinset.card = 4) (h4' : σ'.supportFinset.card = 4) :
     ∃ π : alternatingGroup (Fin m), (π : Perm (Fin m)) * σ * (π : Perm (Fin m))⁻¹ = σ' := by
   have hc : IsConj σ σ' := by
     rw [Perm.isConj_iff_cycleType_eq, cycleType_eq_replicate_of_four hσ h4,
@@ -98,9 +72,9 @@ theorem centralizer_le_of_conj_t (h33 : Sol78.BalanceLemmaInput) (h35 : Signaliz
         (normalizer (Sol78.signalizerCompletion E E : Set X)).subtype)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)} (hρ : IsPermAction θ ρ)
-    (htM : t ∈ normalizer (M : Set X)) (ht4 : (ρ ⟨t, htM⟩).support.card = 4) {x : X}
+    (htM : t ∈ normalizer (M : Set X)) (ht4 : (ρ ⟨t, htM⟩).supportFinset.card = 4) {x : X}
     (hxH : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, hHM hxH⟩).support.card = 4) :
+    (hx4 : (ρ ⟨x, hHM hxH⟩).supportFinset.card = 4) :
     centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
   classical
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
@@ -145,7 +119,7 @@ theorem centralizer_le_of_conj_t (h33 : Sol78.BalanceLemmaInput) (h35 : Signaliz
     have h1 := orderOf_dvd_natCard (⟨t' * x, hO⟩ : ↥((pPrimeCore 2 ↥H).map H.subtype))
     rw [Subgroup.orderOf_mk] at h1
     exact hOodd.of_dvd_nat h1
-  obtain ⟨k, hk⟩ := exists_conj_of_odd_mul ht'2 hx2 hodd
+  obtain ⟨k, hk⟩ := conj_of_odd ht'2 hx2 hodd
   have hcH : (t' * x) ^ k * (h₀ : X) ∈ H := mul_mem (pow_mem (mul_mem ht'H hxH) k) hh₀H
   have hxc : ((t' * x) ^ k * (h₀ : X)) * t * ((t' * x) ^ k * (h₀ : X))⁻¹ = x := by
     calc ((t' * x) ^ k * (h₀ : X)) * t * ((t' * x) ^ k * (h₀ : X))⁻¹ =

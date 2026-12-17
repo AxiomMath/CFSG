@@ -101,7 +101,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate27032 : Certificates.U52Yamada.checkIdent () = true := by
-  exact CertificateChecks.Batch27032.checkIdent_true
-
 end Certificates

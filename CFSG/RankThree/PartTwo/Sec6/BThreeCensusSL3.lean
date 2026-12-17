@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.QuasisimplePSolvable
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
 import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 
@@ -32,7 +35,7 @@ theorem eq_of_mul_inv_mem_center {X : Type*} [Group X] {Y : Subgroup X}
           _ = φ a * (a : X)⁻¹ * (φ b * (b : X)⁻¹) := by
               rw [mul_assoc (φ b * (b : X)⁻¹), ha] }
   intro y hy
-  have h1 := map_eq_one_of_isPerfect hYp ζ ⟨y, hy⟩
+  have h1 := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dpso_monoidHom_eq_one_of_isPerfect hYp ζ ⟨y, hy⟩
   have h2 : φ y * y⁻¹ = 1 := congrArg Subtype.val h1
   exact mul_inv_eq_one.mp h2
 
@@ -113,22 +116,6 @@ theorem cycThree_not_mem_scalars : cycThree k ∉ scalars 3 k := by
   have h := congrFun (congrFun hc 0) 2
   simp [cycThree, cycThreeMat, Matrix.scalar_apply] at h
 
-theorem pow_three_eq_one_of_mem_scalars {z : SpecialLinearGroup (Fin 3) k}
-    (hz : z ∈ scalars 3 k) : z ^ 3 = 1 := by
-  obtain ⟨c, hc, hz⟩ := hz
-  have h : (z : Matrix (Fin 3) (Fin 3) k) ^ 3 = 1 := by
-    rw [hz, ← map_pow, ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
-  exact Subtype.ext h
-
-theorem eq_one_of_pow_three_of_not_three_dvd {G : Type*} [Group G] {V : Subgroup G}
-    (h3 : ¬ 3 ∣ Nat.card V) {v : G} (hv : v ∈ V) (hv3 : v ^ 3 = 1) : v = 1 := by
-  have h1 : orderOf (⟨v, hv⟩ : V) ∣ 3 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hv3))
-  have h2 : orderOf (⟨v, hv⟩ : V) ∣ Nat.card V := orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-  · exact congrArg Subtype.val (orderOf_eq_one_iff.mp h)
-  · exact absurd (h ▸ h2) h3
-
 theorem eq_bot_of_le_of_isSubnormal_sl3 {V V₁ : Subgroup (SpecialLinearGroup (Fin 3) k)}
     (h3 : ¬ 3 ∣ Nat.card V) (hVV₁ : V ≤ V₁) (hV₁ : V₁ ≤ V ⊔ scalars 3 k)
     (hsn : V₁.IsSubnormal) : V = ⊥ := by
@@ -142,7 +129,7 @@ theorem eq_bot_of_le_of_isSubnormal_sl3 {V V₁ : Subgroup (SpecialLinearGroup (
       rw [h] at this
       exact this
     rw [proj_eq_one_iff] at hv1
-    exact eq_one_of_pow_three_of_not_three_dvd h3 hv (pow_three_eq_one_of_mem_scalars hv1)
+    exact eq_one_of_pow_three_eq_one_of_mem h3 hv (GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hv1)
   · exfalso
     have ht : proj 3 k (cycThree k) ∈ V₁.map (proj 3 k) := h ▸ Subgroup.mem_top _
     obtain ⟨v₁, hv₁, hv₁t⟩ := ht
@@ -157,8 +144,8 @@ theorem eq_bot_of_le_of_isSubnormal_sl3 {V V₁ : Subgroup (SpecialLinearGroup (
     have hcomm : Commute (cycThree k) z :=
       ((scalars_le_center 3 k hzs).comm (cycThree k)).symm
     have hv3 : v ^ 3 = 1 := by
-      rw [hvz, hcomm.mul_pow, cycThree_pow_three, pow_three_eq_one_of_mem_scalars hzs, one_mul]
-    have hv1 := eq_one_of_pow_three_of_not_three_dvd h3 hv hv3
+      rw [hvz, hcomm.mul_pow, cycThree_pow_three, GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hzs, one_mul]
+    have hv1 := eq_one_of_pow_three_eq_one_of_mem h3 hv hv3
     apply cycThree_not_mem_scalars (k := k)
     have : cycThree k = z⁻¹ := by
       rw [eq_inv_iff_mul_eq_one, ← hvz, hv1]
@@ -278,7 +265,7 @@ theorem coprime_card_scalars {m : ℕ} (hm : ¬ 3 ∣ m) : Nat.Coprime (Nat.card
     rw [IsPGroup.iff_orderOf]
     intro z
     have h1 : orderOf z ∣ 3 := orderOf_dvd_of_pow_eq_one (Subtype.ext (by
-      simpa using pow_three_eq_one_of_mem_scalars z.2))
+      simpa using GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three z.2))
     rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
     · exact ⟨0, by rw [h, pow_zero]⟩
     · exact ⟨1, by rw [h, pow_one]⟩
@@ -361,7 +348,7 @@ theorem isSolvable_of_projective_cube_scalar_centralizer_and_complement
         have hm : ρ (x : G) ∈ Z := ⟨x, x.2, rfl⟩
         rwa [hZeq, Subgroup.mem_bot] at hm
       exact Subtype.ext ((Subgroup.mem_center_iff.mp (hker hx)) (y : G)).symm
-    exact hY (eq_bot_of_isPerfect_of_isSolvable
+    exact hY (Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable
       inferInstance hYs)
 
 theorem threePrimeB3_projectiveSL_three_all (h3 : (3 : K) ≠ 0) :
@@ -539,38 +526,6 @@ theorem threePrimeB3_projectiveSL_three_all (h3 : (3 : K) ≠ 0) :
     exact (Subgroup.map_eq_bot_iff_of_injective Y
       (τ⁻¹ : MulAut (projectiveSL 3 K)).injective).mp hY₀bot
 
-omit [Finite K] in
-theorem slFieldAut_eq_map (σ : K ≃+* K) (A : SpecialLinearGroup (Fin 3) K) :
-    CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 3) K σ A =
-      SpecialLinearGroup.map σ.toRingHom A := by
-  ext i j
-  rfl
-
-omit [Finite K] in
-theorem eq_of_descendAut_eq {e₁ e₂ : MulAut (SpecialLinearGroup (Fin 3) K)}
-    (h : descendAut 3 K e₁ = descendAut 3 K e₂) : e₁ = e₂ := by
-  have hperf : Group.IsPerfect (⊤ : Subgroup (SpecialLinearGroup (Fin 3) K)) := by
-    have := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 3) le_rfl
-    exact Group.IsPerfect.ofSurjective
-      (f := (Subgroup.topEquiv (G := SpecialLinearGroup (Fin 3) K)).symm.toMonoidHom)
-      (MulEquiv.surjective _)
-  have hfix := eq_of_mul_inv_mem_center hperf (e₂⁻¹ * e₁ : MulAut _).toMonoidHom fun y _ => by
-    have h1 := congrArg (fun φ : MulAut (projectiveSL 3 K) => φ (proj 3 K y)) h
-    simp only [descendAut_proj] at h1
-    have h2 : e₂ ((e₂⁻¹ * e₁) y) = e₁ y := e₂.apply_symm_apply _
-    have hw : proj 3 K ((e₂⁻¹ * e₁) y) = proj 3 K y := by
-      apply (descendAut 3 K e₂).injective
-      rw [descendAut_proj, descendAut_proj, h2, h1]
-    rw [← scalars_eq_center, ← ker_proj, MonoidHom.mem_ker, map_mul, map_inv]
-    change proj 3 K ((e₂⁻¹ * e₁) y) * (proj 3 K y)⁻¹ = 1
-    rw [hw, mul_inv_cancel]
-  ext y
-  have := hfix y (Subgroup.mem_top y)
-  change e₂⁻¹ (e₁ y) = y at this
-  have h2 := congrArg e₂ this
-  rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply] at h2
-  rw [h2]
-
 theorem threePrimeB3_slThree (h3 : (3 : K) ≠ 0) :
     ThreePrimeB3 (SpecialLinearGroup (Fin 3) K) := by
   intro β hβ C Y R hC hYC hsn hYp hY3 hRY hRn hRs _
@@ -581,7 +536,7 @@ theorem threePrimeB3_slThree (h3 : (3 : K) ≠ 0) :
   · rw [linearAutGroup, ← MonoidHom.coe_range, Subgroup.closure_eq] at hD
     obtain ⟨A, hA⟩ := hD
     have hβA : β = slConjugation 3 K A :=
-      eq_of_descendAut_eq (by rw [← hβ', ← hA]; rfl)
+      KFacts.eq_of_descendAut_eq (by rw [← hβ', ← hA]; rfl)
     obtain ⟨-, d, hd⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (by norm_num) (A ^ 3) 1
       (by rw [map_one, mul_one, map_pow, hA, hβ'3])
     have hA3 : (A : Matrix (Fin 3) (Fin 3) K) ^ 3 = (d : K) • 1 := by
@@ -639,7 +594,7 @@ theorem threePrimeB3_slThree (h3 : (3 : K) ≠ 0) :
     set φ := CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 3) K σ
       with hφ
     have hβH : β = τ * φ * τ⁻¹ :=
-      eq_of_descendAut_eq (by rw [← hβ', hβ'H, map_mul, map_mul, map_inv]; rfl)
+      KFacts.eq_of_descendAut_eq (by rw [← hβ', hβ'H, map_mul, map_mul, map_inv]; rfl)
     set C₀ : Subgroup (SpecialLinearGroup (Fin 3) K) := φ.toMonoidHom.eqLocus (MonoidHom.id _)
       with hC₀
     set Y₀ : Subgroup (SpecialLinearGroup (Fin 3) K) := Y.map (τ⁻¹ : MulAut _).toMonoidHom
@@ -711,12 +666,6 @@ theorem threePrimeB3_slThree (h3 : (3 : K) ≠ 0) :
     have hY₀bot : Y₀ = ⊥ := by rw [← hVmap, hVbot, Subgroup.map_bot]
     exact (Subgroup.map_eq_bot_iff_of_injective Y
       (τ⁻¹ : MulAut (SpecialLinearGroup (Fin 3) K)).injective).mp hY₀bot
-
-theorem three_ne_zero_of_charP {F : Type} [Field F] {p : ℕ} [hp : Fact p.Prime] [CharP F p]
-    (hp3 : p ≠ 3) : (3 : F) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 3 := (CharP.cast_eq_zero_iff F p 3).mp (by exact_mod_cast h)
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_three).mp hdvd)
 
 open CFSG.Assembly.RankThreeEven (projSL) in
 theorem threePrimeB3_projSL_three_galoisField (p e : ℕ)

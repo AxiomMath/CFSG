@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3
 public import CFSG.Quasithin.Background.A3Structure36BCases
 public import CFSG.Quasithin.Background.A3Structure36BCommon
@@ -32,7 +31,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1More13A
@@ -40,7 +38,6 @@ public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.Background.D2Conj
@@ -65,8 +62,19 @@ public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -78,12 +86,6 @@ section Gaschutz
 
 variable {Γ : Type*} [Group Γ] {W V : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem burnsideB49_odd_nsmul {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {k : ℕ}
-    (hk : Odd k) (x : M) : k • x = x := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [add_nsmul, mul_nsmul, one_nsmul, two_nsmul, CFSG.GroupTheory.GLnTwoSplitting.two_add_self,
-    nsmul_zero, zero_add]
 
 theorem burnsideB49_gaschutz_section (ρW : Γ →* (W ≃ₗ[ZMod 2] W)) (ρV : Γ →* (V ≃ₗ[ZMod 2] V))
     (S : Subgroup Γ) (hodd : Odd S.index)
@@ -132,7 +134,7 @@ theorem burnsideB49_gaschutz_section (ρW : Γ →* (W ≃ₗ[ZMod 2] W)) (ρV :
       | H g => exact hq1 g y
     rw [Finset.sum_congr rfl (fun x _ => h1 x), Finset.sum_const, Finset.card_univ,
       ← Nat.card_eq_fintype_card]
-    exact burnsideB49_odd_nsmul hodd y
+    exact odd_nsmul_eq_self hodd y
   · rw [LinearMap.sum_apply, LinearMap.sum_apply, map_sum]
     rw [Finset.sum_congr rfl (fun x _ => hΨh g x y)]
     exact Fintype.sum_equiv (MulAction.toPerm g⁻¹) _ _ (fun x => rfl)
@@ -177,7 +179,7 @@ theorem burnsideB49_fixed_of_odd_index {X : Type*} [AddCommGroup X] [Module (ZMo
     have h1 : ∑ x : Γ ⧸ S, δ' (h • x) = ∑ x : Γ ⧸ S, δ' x :=
       Fintype.sum_equiv (MulAction.toPerm h) _ _ (fun x => rfl)
     rw [h1]
-    have h2 : Nat.card (Γ ⧸ S) • δ h = δ h := burnsideB49_odd_nsmul hodd (δ h)
+    have h2 : Nat.card (Γ ⧸ S) • δ h = δ h := odd_nsmul_eq_self hodd (δ h)
     rw [h2]
   refine ⟨x₁ + u, ?_, fun γ => ?_⟩
   · have : x₁ + u + x₁ = u := by
@@ -229,7 +231,7 @@ theorem burnsideB49_tv_mul_self {φ : Module.Dual (ZMod 2) W} {w : W} (h : φ w 
 
 theorem burnsideB49_tv_inv {φ : Module.Dual (ZMod 2) W} {w : W} (h : φ w = 0) :
     (burnsideB49_tv φ w h)⁻¹ = burnsideB49_tv φ w h :=
-  transvection_inv h
+  GF2Type.Smith1979.Case2.Sp.transvection_inv h
 
 @[expose] def burnsideB49_stab (φ : Module.Dual (ZMod 2) W) : Subgroup (W ≃ₗ[ZMod 2] W) where
   carrier := {g | ∀ x, φ (g x) = φ x}
@@ -298,7 +300,7 @@ theorem burnsideB49_stab_index_odd [FiniteDimensional (ZMod 2) W] {φ : Module.D
       ext x
       rw [hsmul]
       have := congrArg (fun f : Module.Dual (ZMod 2) W => f (g.symm x)) hg
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at this
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at this
       exact this.symm
   rw [← hstab, MulAction.index_stabilizer, horbit]
   have hne : ({0}ᶜ : Set (Module.Dual (ZMod 2) W)) = {ψ | ψ ≠ 0} := by
@@ -318,19 +320,6 @@ theorem burnsideB49_stab_index_odd [FiniteDimensional (ZMod 2) W] {φ : Module.D
   have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
   exact ⟨2 ^ j - 1, by omega⟩
 
-theorem burnsideB49_mem_span_pair {a b x : W} :
-    x ∈ Submodule.span (ZMod 2) {a, b} ↔ x = 0 ∨ x = a ∨ x = b ∨ x = a + b := by
-  rw [Submodule.mem_span_pair]
-  constructor
-  · rintro ⟨c, d, rfl⟩
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one d with rfl | rfl <;> simp
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact ⟨0, 0, by simp⟩
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-    · exact ⟨1, 1, by simp⟩
-
 theorem burnsideB49_exists_stab_single [FiniteDimensional (ZMod 2) W] {φ : Module.Dual (ZMod 2) W}
     {a b : W} (ha : a ≠ 0) (hb : b ≠ 0) (haφ : φ a = 0) (hbφ : φ b = 0) :
     ∃ g ∈ burnsideB49_stab φ, g a = b := by
@@ -339,7 +328,7 @@ theorem burnsideB49_exists_stab_single [FiniteDimensional (ZMod 2) W] {φ : Modu
   have hnot : a ∉ Submodule.span (ZMod 2) {a + b} := by
     rw [Submodule.mem_span_singleton]
     rintro ⟨c, hc⟩
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul] at hc
       exact ha hc.symm
     · rw [one_smul] at hc
@@ -374,7 +363,7 @@ theorem burnsideB49_exists_stab_pair [FiniteDimensional (ZMod 2) W] {φ : Module
   by_cases hcb₂ : c = b₂
   · exact ⟨σ, hσ, hσa, hcb₂⟩
   have hnot : c ∉ Submodule.span (ZMod 2) {b₁, c + b₂} := by
-    rw [burnsideB49_mem_span_pair]
+    rw [mem_span_pair_iff]
     rintro (h | h | h | h)
     · exact hc0 h
     · exact hcb h
@@ -563,7 +552,7 @@ theorem burnsideB49_section_of_kfix
     rw [ha y hy, ha y' hy', ha (y + y') (by rw [map_add, hy, hy', add_zero])]
     exact this
   have hasmul : ∀ (c : ZMod 2) y, φ y = 0 → a (c • y) = c • a y := fun c y hy => by
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · simp [ha0]
     · simp
   have haq : ∀ y, φ y = 0 → q (a y) = y := fun y hy => by
@@ -701,7 +690,7 @@ theorem burnsideB49_map_ker {φ : Module.Dual (ZMod 2) W} {k : W ≃ₗ[ZMod 2] 
     (hk : ∀ x, φ (k x) = φ x) :
     (LinearMap.ker φ).map (k : W →ₗ[ZMod 2] W) = LinearMap.ker φ := by
   ext y
-  simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨z, hz, rfl⟩
     rw [hk, hz]
@@ -1043,7 +1032,7 @@ theorem burnsideB49_kfix_dual [FiniteDimensional (ZMod 2) W] [Finite V]
     ext ψ y
     rw [burnsideB49_KresDual_apply, hk]
     have hsymm : (LinearEquiv.transvection hd'x).symm = LinearEquiv.transvection hd'x := by
-      have := transvection_inv hd'x
+      have := GF2Type.Smith1979.Case2.Sp.transvection_inv hd'x
       exact this
     have e1 : (LinearEquiv.transvection hd'x) y = y + d' y • x := transvection_apply hd'x y
     have e2 : (LinearEquiv.transvection h ψ) = ψ + f' ψ • d' := transvection_apply h ψ
@@ -1144,7 +1133,7 @@ theorem burnsideB49_exists_one {φ : Module.Dual (ZMod 2) W} (hφ : φ ≠ 0) : 
   obtain ⟨x, hx⟩ : ∃ x, φ x ≠ 0 := by
     by_contra! h
     exact hφ (LinearMap.ext h)
-  exact ⟨x, zmod_two_eq_one_of_ne_zero hx⟩
+  exact ⟨x, zmod_two_eq_one hx⟩
 
 theorem burnsideB49_core_nat [FiniteDimensional (ZMod 2) W]
     (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZMod 2] V)) (q : V →ₗ[ZMod 2] W)
@@ -1330,12 +1319,6 @@ theorem burnsideB49_coords
     have := (hβk u).1 hu
     exact Subtype.ext (Subgroup.mem_bot.1 this)
   exact ⟨β', ⟨hinj, hβs⟩, fun γ u hu => hβe γ u hu⟩
-
-theorem burnsideB49_eq_one_of_mulVec {γ : Matrix (Fin n) (Fin n) K}
-    (h : ∀ x : Fin n → K, γ.mulVec x = x) : γ = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using this
 
 theorem burnsideB49_eq_one_of_act
     (hreal : (FFModel.nat (StatedSL n K)).RealizesVia G U ⊥ π) (γ : ↥(StatedSL n K))
@@ -1619,7 +1602,7 @@ theorem burnsideB49_iota_bijective (hK : Nat.card K = 2)
   have hfr := burnsideB49_finrank_W hV hK hreal hquot
   have hcardGL : Nat.card (burnsideB49_W hV U ≃ₗ[ZMod 2] burnsideB49_W hV U) =
       Nat.card (GL (Fin n) (ZMod 2)) :=
-    CFSG.GroupTheory.GLnTwoSplitting.card_linearEquiv_eq hfr
+    card_linearEquiv hfr
   have hcardG : Nat.card ↥G = Nat.card (GL (Fin n) (ZMod 2)) := by
     rw [← burnsideB49_card_GL_eq hK n]
     have hbij : Function.Bijective π := ⟨burnsideB49_pi_injective hreal, hreal.1⟩
@@ -1682,7 +1665,7 @@ theorem burnsideB49_transvection_data (E : Subgroup (W ≃ₗ[ZMod 2] W)) (hE4 :
   obtain ⟨w, hw0, hw⟩ := hrank e he he1
   have hex : ∀ x, e x + x = φ x • w := by
     intro x
-    rcases zmod_two_eq_zero_or_one (φ x) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ x) with h | h
     · have h0 : e₀ x = x := by
         have h' : e₀ x + x = 0 := by
           have := hφf x
@@ -1705,7 +1688,7 @@ theorem burnsideB49_transvection_data (E : Subgroup (W ≃ₗ[ZMod 2] W)) (hE4 :
       exact h1 ((two_add_eq_iff.1 h').trans (zero_add x))
   have hφw : φ w = 0 := by
     by_contra hne
-    have h1 : φ w = 1 := zmod_two_eq_one_of_ne_zero hne
+    have h1 : φ w = 1 := zmod_two_eq_one hne
     have h2 := hex w
     rw [h1, one_smul] at h2
     have h3 : e w = 0 := by
@@ -2115,17 +2098,13 @@ theorem burnsideB49_Pfix [FiniteDimensional (ZMod 2) W]
     abel
   · exact burnsideB49_quad_form ρ hφ hφ' hQ w w₀ h hw₀ y
 
-theorem burnsideB49_card_GL_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_two]
-
 theorem burnsideB49_card_K_two [FiniteDimensional (ZMod 2) W] {φ : Module.Dual (ZMod 2) W}
     {w₀ : W} (hw₀ : φ w₀ = 1) (hdim : Module.finrank (ZMod 2) ↥(LinearMap.ker φ) = 2) :
     Nat.card ↥(burnsideB49_K φ w₀) = 6 := by
   have hbij : Function.Bijective (burnsideB49_Kres φ w₀) :=
     ⟨burnsideB49_Kres_injective φ hw₀, burnsideB49_Kres_surjective φ hw₀⟩
   rw [Nat.card_congr (MulEquiv.ofBijective _ hbij).toEquiv]
-  rw [card_linearEquiv_eq hdim, burnsideB49_card_GL_two]
+  rw [card_linearEquiv hdim, natCard_GL_two]
 
 theorem burnsideB49_exists_form_vec {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
     [FiniteDimensional (ZMod 2) E] (h2 : 2 ≤ Module.finrank (ZMod 2) E) :
@@ -2371,7 +2350,6 @@ theorem burnsideB49_toSL_surjective (b : E ≃ₗ[ZMod 2] (Fin 3 → ZMod 2)) :
   rw [this]
   change b (b.symm ((Matrix.SpecialLinearGroup.toLin' γ) (b (b.symm x)))) = _
   rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, Matrix.SpecialLinearGroup.toLin'_apply]
-  exact Matrix.toLin'_apply _ _
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -2900,14 +2878,6 @@ section AddGaschutz
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-theorem burnsideB49_odd_nsmul_add {M : Type*} [AddCommGroup M] (hM : ∀ x : M, x + x = 0) {k : ℕ}
-    (hk : Odd k) (x : M) : k • x = x := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [add_nsmul, mul_nsmul, one_nsmul, two_nsmul, hM x, nsmul_zero, zero_add]
-
-
-theorem burnsideB49_end_mul_apply {M : Type*} [AddCommGroup M] (f g : AddMonoid.End M) (x : M) :
-    (f * g) x = f (g x) := rfl
 
 theorem burnsideB49_end_one_apply {M : Type*} [AddCommGroup M] (x : M) :
     (1 : AddMonoid.End M) x = x := rfl
@@ -2930,7 +2900,7 @@ theorem burnsideB49_gaschutz_add (hV : ∀ x : V, x + x = 0)
   have hΨapp : ∀ g y, Ψ g y = ρV g (Φ (ρW g⁻¹ y)) := fun g y => rfl
   have key : ∀ s ∈ S, ∀ z, ρV s (Φ (ρW s⁻¹ z)) = Φ z := by
     intro s hs z
-    rw [← hΦS s hs, ← burnsideB49_end_mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← hΦS s hs, ← heis_end_mul_apply, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hΨS : ∀ g, ∀ s ∈ S, Ψ (g * s) = Ψ g := by
     intro g s hs
@@ -2951,14 +2921,14 @@ theorem burnsideB49_gaschutz_add (hV : ∀ x : V, x + x = 0)
     | H g =>
       rw [MulAction.Quotient.smul_mk, smul_eq_mul, hΨ', hΨ', hΨapp, hΨapp]
       have e1 : ∀ a, ρV h (ρV (h⁻¹ * g) a) = ρV g a := fun a => by
-        rw [← burnsideB49_end_mul_apply, ← map_mul, mul_inv_cancel_left]
+        rw [← heis_end_mul_apply, ← map_mul, mul_inv_cancel_left]
       have e2 : ρW (h⁻¹ * g)⁻¹ y = ρW g⁻¹ (ρW h y) := by
         rw [mul_inv_rev, inv_inv, map_mul]
         rfl
       rw [e1, e2]
   have hq1 : ∀ g y, q (Ψ g y) = y := by
     intro g y
-    rw [hΨapp, hq, hΦ, ← burnsideB49_end_mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [hΨapp, hq, hΦ, ← heis_end_mul_apply, ← map_mul, mul_inv_cancel, map_one]
     rfl
   refine ⟨∑ x : Γ ⧸ S, Ψ' x, fun y => ?_, fun g y => ?_⟩
   · rw [_root_.AddMonoidHom.finsetSum_apply, map_sum]
@@ -2967,7 +2937,7 @@ theorem burnsideB49_gaschutz_add (hV : ∀ x : V, x + x = 0)
       | H g => exact hq1 g y
     rw [Finset.sum_congr rfl (fun x _ => h1 x), Finset.sum_const, Finset.card_univ,
       ← Nat.card_eq_fintype_card]
-    exact burnsideB49_odd_nsmul_add (fun x : W => by
+    exact nsmul_odd_eq (fun x : W => by
       have := hV (Φ x)
       have h2 := congrArg q this
       rw [map_add, map_zero, hΦ] at h2
@@ -2987,7 +2957,7 @@ theorem burnsideB49_fixed_add {X : Type*} [AddCommGroup X] (hX : ∀ x : X, x + 
   let δ : Γ → X := fun γ => ρ γ x₁ + x₁
   have hδS : ∀ g, ∀ s ∈ S, δ (g * s) = δ g := by
     intro g s hs
-    simp only [δ, map_mul, burnsideB49_end_mul_apply, hS s hs]
+    simp only [δ, map_mul, CFSG.heis_end_mul_apply, hS s hs]
   let δ' : Γ ⧸ S → X := Quotient.lift δ (fun a b hab => by
     have hab' := QuotientGroup.leftRel_apply.mp hab
     have := hδS a (a⁻¹ * b) hab'
@@ -2999,7 +2969,7 @@ theorem burnsideB49_fixed_add {X : Type*} [AddCommGroup X] (hX : ∀ x : X, x + 
     induction x using QuotientGroup.induction_on with
     | H g =>
       rw [MulAction.Quotient.smul_mk, smul_eq_mul, hδ', hδ']
-      simp only [δ, map_mul, burnsideB49_end_mul_apply, map_add]
+      simp only [δ, map_mul, CFSG.heis_end_mul_apply, map_add]
       calc ρ h (ρ g x₁) + ρ h x₁ = ρ h (ρ g x₁) + ρ h x₁ + (x₁ + x₁) := by rw [hX, add_zero]
         _ = _ := by abel
   set u : X := ∑ x : Γ ⧸ S, δ' x with hu
@@ -3013,7 +2983,7 @@ theorem burnsideB49_fixed_add {X : Type*} [AddCommGroup X] (hX : ∀ x : X, x + 
     have h1 : ∑ x : Γ ⧸ S, δ' (h • x) = ∑ x : Γ ⧸ S, δ' x :=
       Fintype.sum_equiv (MulAction.toPerm h) _ _ (fun x => rfl)
     rw [h1]
-    have h2 : Nat.card (Γ ⧸ S) • δ h = δ h := burnsideB49_odd_nsmul_add hX hodd (δ h)
+    have h2 : Nat.card (Γ ⧸ S) • δ h = δ h := nsmul_odd_eq hX hodd (δ h)
     rw [h2]
   refine ⟨x₁ + u, ?_, fun γ => ?_⟩
   · have : x₁ + u + x₁ = u := by
@@ -3155,28 +3125,6 @@ variable {F : Type*} [Field F]
     Matrix.SpecialLinearGroup (Fin 2) F :=
   ⟨!![a, b; c, d], by simp [Matrix.det_fin_two, h]⟩
 
-theorem burnsideB49_sl2_transitive (v : Fin 2 → F) (hv : v ≠ 0) :
-    ∃ M : Matrix.SpecialLinearGroup (Fin 2) F,
-      (M : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      apply hv
-      funext i
-      fin_cases i
-      · exact h0
-      · exact h1
-    refine ⟨burnsideB49_sl2 0 (-(v 1)⁻¹) (v 1) 0 (by field_simp; ring), ?_⟩
-    funext i
-    fin_cases i
-    · simp [burnsideB49_sl2, Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-    · simp [burnsideB49_sl2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨burnsideB49_sl2 (v 0) 0 (v 1) (v 0)⁻¹ (by field_simp; ring), ?_⟩
-    funext i
-    fin_cases i
-    · simp [burnsideB49_sl2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    · simp [burnsideB49_sl2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 @[expose] def burnsideB49_shear (a : F) : Matrix.SpecialLinearGroup (Fin 2) F :=
   burnsideB49_sl2 1 a 0 1 (by ring)
 
@@ -3204,15 +3152,6 @@ theorem burnsideB49_shear_injective : Function.Injective (burnsideB49_shear (F :
   map_one' := burnsideB49_shear_zero
   map_mul' _a _b := burnsideB49_shear_add _ _
 
-theorem burnsideB49_card_sl2 {F : Type} [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [← StatedAPI.card_statedSL, StatedAPI.card_statedSL_two]
-
-theorem burnsideB49_card_sl3 {F : Type} [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) =
-      Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) := by
-  rw [← StatedAPI.card_statedSL, StatedAPI.card_statedSL_three]
-
 theorem burnsideB49_odd_index_shear {F : Type} [Field F] [Finite F] (hF : Even (Nat.card F)) :
     Odd (burnsideB49_shearHom (F := F)).range.index := by
   have hinj : Function.Injective (burnsideB49_shearHom (F := F)) := fun a b h =>
@@ -3222,7 +3161,7 @@ theorem burnsideB49_odd_index_shear {F : Type} [Field F] [Finite F] (hF : Even (
     exact Nat.card_congr Multiplicative.toAdd
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have h1 := Subgroup.index_mul_card (burnsideB49_shearHom (F := F)).range
-  rw [hcard, burnsideB49_card_sl2] at h1
+  rw [hcard, card_specialLinearGroup_two] at h1
   have h2 : (burnsideB49_shearHom (F := F)).range.index = Nat.card F ^ 2 - 1 :=
     Nat.eq_of_mul_eq_mul_left (show 0 < Nat.card F by omega) (by rw [mul_comm]; exact h1)
   rw [h2]
@@ -3320,7 +3259,7 @@ theorem burnsideB49_odd_index_S1 {F : Type} [Field F] [Finite F] (hF : Even (Nat
     Odd (burnsideB49_S1 (F := F)).index := by
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have h1 := Subgroup.index_mul_card (burnsideB49_S1 (F := F))
-  rw [burnsideB49_card_S1, burnsideB49_card_sl2, burnsideB49_card_sl3] at h1
+  rw [burnsideB49_card_S1, card_specialLinearGroup_two, card_SL_three] at h1
   have hpos : 0 < Nat.card F ^ 3 * (Nat.card F ^ 2 - 1) := by
     apply Nat.mul_pos (by positivity)
     have : 4 ≤ Nat.card F ^ 2 := by nlinarith
@@ -3690,7 +3629,7 @@ theorem burnsideB49_c3_match_nat [CharP F 2] (D : burnsideB49_Core3 F A)
     by_cases hw : w = 0
     · subst hw
       simp [hydef, burnsideB49_nu_zero, burnsideB49_c3_beta_zero, burnsideB49_ysub]
-    · obtain ⟨M, hM⟩ := burnsideB49_sl2_transitive w hw
+    · obtain ⟨M, hM⟩ := exists_sl_column w hw
       have := hy M ![1, 0]
       rw [hM] at this
       change y w = (M : Matrix (Fin 2) (Fin 2) F).mulVec (y ![1, 0]) at this
@@ -3806,7 +3745,7 @@ theorem burnsideB49_c3_match_dual [CharP F 2] (D : burnsideB49_Core3 F A)
   have hne : ∀ w : Fin 2 → F, w ≠ 0 →
       burnsideB49_nu D z₁ z c w = burnsideB49_nu D z₁ z c ![1, 0] := by
     intro w hw
-    obtain ⟨M, hM⟩ := burnsideB49_sl2_transitive w hw
+    obtain ⟨M, hM⟩ := exists_sl_column w hw
     rw [← hM]
     exact hconst M ![1, 0]
   have h01 : burnsideB49_nu D z₁ z c ![1, 0] = 0 := by
@@ -3844,31 +3783,7 @@ section Core3Main
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-theorem burnsideB49_exists_add_section {G H : Type*} [AddCommGroup G] [AddCommGroup H]
-    (hG : ∀ x : G, x + x = 0) (f : G →+ H) (hf : Function.Surjective f) :
-    ∃ s : H →+ G, ∀ x, f (s x) = x := by
-  let : Module (ZMod 2) G := AddCommGroup.zmodModule (n := 2) (fun x => by
-    rw [two_nsmul]; exact hG x)
-  have hH : ∀ x : H, 2 • x = 0 := fun x => by
-    obtain ⟨g, rfl⟩ := hf x
-    rw [← map_nsmul, two_nsmul, hG g, map_zero]
-  let : Module (ZMod 2) H := AddCommGroup.zmodModule (n := 2) hH
-  have hrange : LinearMap.range (AddMonoidHom.toZModLinearMap 2 f) = ⊤ := by
-    rw [LinearMap.range_eq_top]
-    exact hf
-  obtain ⟨g, hg⟩ := LinearMap.exists_rightInverse_of_surjective
-    (AddMonoidHom.toZModLinearMap 2 f) hrange
-  refine ⟨(g : H →ₗ[ZMod 2] G).toAddMonoidHom, fun x => ?_⟩
-  have := congrArg (fun T : H →ₗ[ZMod 2] H => T x) hg
-  exact this
-
 variable {F : Type} [Field F] {A : Type} [AddCommGroup A]
-
-theorem burnsideB49_even_card [Finite F] [CharP F 2] : Even (Nat.card F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact (Nat.even_pow.2 ⟨even_two, n.pos.ne'⟩)
 
 theorem burnsideB49_c3_match [CharP F 2] (D : burnsideB49_Core3 F A) (hQ : burnsideB49_QuadHyp D)
     (hA : ∀ a : A, a + a = 0)
@@ -3946,7 +3861,7 @@ theorem burnsideB49_core3 [Finite F] [CharP F 2] (D : burnsideB49_Core3 F A)
       simp [burnsideB49_vec3]
     refine ⟨⟨z + u, fun M => by rw [map_add, hzK, huK], fun w => ?_⟩, hq2⟩
     rw [hmatch w, hq2]
-  obtain ⟨s, hs⟩ := burnsideB49_exists_add_section (fun x : ZD => Subtype.ext (hA x)) ε hε
+  obtain ⟨s, hs⟩ := exists_addSection (fun x : ZD => Subtype.ext (hA x)) ε hε
   let Λhom : F →+ A := ZD.subtype.comp s
   have hΛ2 : ∀ c, (D.q (Λhom c)) 2 = c := fun c => hs c
   have hΛK : ∀ c (M : Matrix.SpecialLinearGroup (Fin 2) F), D.ρ (burnsideB49_kap M) (Λhom c) = Λhom c :=
@@ -4004,7 +3919,7 @@ theorem burnsideB49_core3 [Finite F] [CharP F 2] (D : burnsideB49_Core3 F A)
     rw [burnsideB49_matEnd_apply, Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec,
       hΦtau, hΦkap, burnsideB49_rho_mul_apply]
   obtain ⟨Φ', hΦ'q, hΦ'⟩ := burnsideB49_gaschutz_add hA burnsideB49_matEnd D.ρ burnsideB49_S1
-    (burnsideB49_odd_index_S1 burnsideB49_even_card) D.q D.hq Φ hΦq hΦS
+    (burnsideB49_odd_index_S1 involCard_even) D.q D.hq Φ hΦq hΦS
   exact ⟨Φ', hΦ'q, fun s x => hΦ' s x⟩
 
 end Core3Final
@@ -4048,13 +3963,6 @@ variable {V : Type} [CommGroup V]
 
 theorem burnsideB49_addEnd_apply (g : MulAut V) (v : V) :
     burnsideB49_addEnd g (Additive.ofMul v) = Additive.ofMul (g v) := rfl
-
-theorem burnsideB49_additive_exp2 (hV : ∀ v : V, v ^ 2 = 1) (a : Additive V) : a + a = 0 := by
-  have := hV (Additive.toMul a)
-  rw [sq] at this
-  apply Additive.toMul.injective
-  rw [toMul_add, this]
-  rfl
 
 end Trans3
 
@@ -4169,11 +4077,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {F : Type} [Field F] {A : Type} [AddCommGroup A]
 
-theorem burnsideB49_mulVec_mulVec_sl (g h : Matrix.SpecialLinearGroup (Fin 3) F) (x : Fin 3 → F) :
-    (g : Matrix (Fin 3) (Fin 3) F).mulVec ((h : Matrix (Fin 3) (Fin 3) F).mulVec x) =
-      ((g * h : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec x := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
 theorem burnsideB49_mulVec_one_sl (x : Fin 3 → F) :
     ((1 : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec x = x := by
   simp
@@ -4183,7 +4086,7 @@ theorem burnsideB49_mulVec_inj (g : Matrix.SpecialLinearGroup (Fin 3) F) {x y : 
     x = y := by
   have := congrArg (fun z => ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) F) :
     Matrix (Fin 3) (Fin 3) F).mulVec z) h
-  simp only [burnsideB49_mulVec_mulVec_sl, inv_mul_cancel, burnsideB49_mulVec_one_sl] at this
+  simp only [mulVec_mulVec_SL, inv_mul_cancel, burnsideB49_mulVec_one_sl] at this
   exact this
 
 @[expose] def burnsideB49_Core3.conj (D : burnsideB49_Core3 F A)
@@ -4192,16 +4095,16 @@ theorem burnsideB49_mulVec_inj (g : Matrix.SpecialLinearGroup (Fin 3) F) {x y : 
   q := (burnsideB49_matEnd g).comp D.q
   hq := fun s a => by
     change (g : Matrix (Fin 3) (Fin 3) F).mulVec (D.q (D.ρ (g⁻¹ * s * g⁻¹⁻¹) a)) = _
-    rw [D.hq, burnsideB49_mulVec_mulVec_sl, inv_inv]
+    rw [D.hq, mulVec_mulVec_SL, inv_inv]
     change _ = (s : Matrix (Fin 3) (Fin 3) F).mulVec ((g : Matrix (Fin 3) (Fin 3) F).mulVec (D.q a))
-    rw [burnsideB49_mulVec_mulVec_sl]
+    rw [mulVec_mulVec_SL]
     have e : g * (g⁻¹ * s * g) = s * g := by group
     rw [e]
   hqs := fun y => by
     obtain ⟨a, ha⟩ := D.hqs ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) F).1.mulVec y)
     refine ⟨a, ?_⟩
     change (g : Matrix (Fin 3) (Fin 3) F).mulVec (D.q a) = y
-    rw [ha, burnsideB49_mulVec_mulVec_sl, mul_inv_cancel, burnsideB49_mulVec_one_sl]
+    rw [ha, mulVec_mulVec_SL, mul_inv_cancel, burnsideB49_mulVec_one_sl]
   τ := D.τ
   β := fun a => ((D.τ g : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec (D.β a)
   hβ_add := fun u u' hu hu' => by
@@ -4231,7 +4134,7 @@ theorem burnsideB49_mulVec_inj (g : Matrix.SpecialLinearGroup (Fin 3) F) {x y : 
     refine ⟨u, ?_, ?_⟩
     · change (g : Matrix (Fin 3) (Fin 3) F).mulVec (D.q u) = 0
       rw [hu, Matrix.mulVec_zero]
-    · rw [hβu, burnsideB49_mulVec_mulVec_sl, mul_inv_cancel, burnsideB49_mulVec_one_sl]
+    · rw [hβu, mulVec_mulVec_SL, mul_inv_cancel, burnsideB49_mulVec_one_sl]
   hβ := fun s u hu => by
     have hu1 : D.q u = 0 := by
       apply burnsideB49_mulVec_inj g
@@ -4239,8 +4142,8 @@ theorem burnsideB49_mulVec_inj (g : Matrix.SpecialLinearGroup (Fin 3) F) {x y : 
       rw [hu, Matrix.mulVec_zero]
     change ((D.τ g : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec
       (D.β (D.ρ (g⁻¹ * s * g⁻¹⁻¹) u)) = _
-    rw [D.hβ _ _ hu1, burnsideB49_mulVec_mulVec_sl, inv_inv]
-    rw [burnsideB49_mulVec_mulVec_sl]
+    rw [D.hβ _ _ hu1, mulVec_mulVec_SL, inv_inv]
+    rw [mulVec_mulVec_SL]
     rw [map_mul, map_mul, map_inv]
     have e : D.τ g * ((D.τ g)⁻¹ * D.τ s * D.τ g) = D.τ s * D.τ g := by group
     rw [e]
@@ -4260,9 +4163,9 @@ theorem burnsideB49_core3_conj [Finite F] [CharP F 2] (D : burnsideB49_Core3 F A
   · have h := he' (g * s * g⁻¹) ((g : Matrix (Fin 3) (Fin 3) F).mulVec x)
     change Φ' ((g : Matrix (Fin 3) (Fin 3) F).mulVec ((s : Matrix (Fin 3) (Fin 3) F).mulVec x)) =
       D.ρ s (Φ' ((g : Matrix (Fin 3) (Fin 3) F).mulVec x))
-    rw [burnsideB49_mulVec_mulVec_sl]
+    rw [mulVec_mulVec_SL]
     have e1 : g * s = (g * s * g⁻¹) * g := by group
-    rw [e1, ← burnsideB49_mulVec_mulVec_sl]
+    rw [e1, ← mulVec_mulVec_SL]
     rw [h]
     change D.ρ (g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹) _ = _
     congr 2
@@ -4619,7 +4522,7 @@ theorem burnsideB49_coord3_dual
       exact this
     have hu2 : Multiplicative.toAdd (β₀ u') = ((γ⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K).mulVec (Multiplicative.toAdd (β₀ u)) := by
-      rw [hu1, toAdd_ofAdd, burnsideB49_mulVec_mulVec_sl, inv_mul_cancel, burnsideB49_mulVec_one_sl]
+      rw [hu1, toAdd_ofAdd, mulVec_mulVec_SL, inv_mul_cancel, burnsideB49_mulVec_one_sl]
     have hbI' : Multiplicative.toAdd (bI u') = Multiplicative.toAdd (β₀ u') := rfl
     have hbI'' : Multiplicative.toAdd (bI u) = Multiplicative.toAdd (β₀ u) := rfl
     rw [hbI', hbI'', hu2]
@@ -5084,10 +4987,10 @@ theorem burnsideB49_normalize (Et : Subgroup (Matrix.SpecialLinearGroup (Fin 3) 
   intro y
   set z := ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).mulVec y with hz
   have hgz : (g : Matrix (Fin 3) (Fin 3) K).mulVec z = y := by
-    rw [hz, burnsideB49_mulVec_mulVec_sl, mul_inv_cancel, burnsideB49_mulVec_one_sl]
+    rw [hz, mulVec_mulVec_SL, mul_inv_cancel, burnsideB49_mulVec_one_sl]
   have h1 : ((g * s * g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).mulVec y =
       (g : Matrix (Fin 3) (Fin 3) K).mulVec ((s : Matrix (Fin 3) (Fin 3) K).mulVec z) := by
-    rw [burnsideB49_mulVec_mulVec_sl, burnsideB49_mulVec_mulVec_sl, mul_assoc]
+    rw [mulVec_mulVec_SL, mulVec_mulVec_SL, mul_assoc]
   rw [h1, hu s hs z, Matrix.mulVec_add, hgz, Matrix.mulVec_smul, burnsideB49_tau_mulVec]
   have hy2 : r₀ ⬝ᵥ z = y 2 := by rw [← hrow, hgz]
   rw [hy2]
@@ -5305,7 +5208,7 @@ theorem burnsideB49_rootConj_of_line (S : Set (Matrix.SpecialLinearGroup (Fin 3)
       obtain ⟨c, hc⟩ := hl s hs
       rw [hc, hw0]
       simp
-    · obtain ⟨M, hMw⟩ := burnsideB49_sl2_transitive w₀ hw0
+    · obtain ⟨M, hMw⟩ := exists_sl_column w₀ hw0
       exact ⟨M, fun s hs => by rw [hMw]; exact hl s hs⟩
   refine ⟨g⁻¹ * burnsideB49_kap M, 0, 2, by decide, fun s hs => ?_⟩
   obtain ⟨c, hc⟩ := hM s hs
@@ -5499,20 +5402,6 @@ theorem burnsideB49_det2_dtw (d : F) (a b : Fin 2 → F) :
 theorem burnsideB49_det2_self (a : Fin 2 → F) : burnsideB49_det2 a a = 0 := by
   simp only [burnsideB49_det2]
   ring
-
-theorem burnsideB49_sl2_trans2 (v₁ v₂ : Fin 2 → F) (h₁ : v₁ ≠ 0) (h₂ : v₂ ≠ 0) :
-    ∃ M : Matrix.SpecialLinearGroup (Fin 2) F, (M : Matrix (Fin 2) (Fin 2) F).mulVec v₁ = v₂ := by
-  obtain ⟨Ma, hMa⟩ := burnsideB49_sl2_transitive v₂ h₂
-  obtain ⟨Mb, hMb⟩ := burnsideB49_sl2_transitive v₁ h₁
-  refine ⟨Ma * Mb⁻¹, ?_⟩
-  rw [← hMb]
-  have : (Mb⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) * Mb = 1 := inv_mul_cancel Mb
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec]
-  have h3 : ((Mb⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec
-      ((Mb : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0]) = ![1, 0] := by
-    rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, this]
-    simp
-  rw [h3, hMa]
 
 variable {A : Type} [AddCommGroup A]
 
@@ -5874,13 +5763,6 @@ section Three3
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-
-theorem burnsideB49_charP_two {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f)
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := g + 1) (by rw [← Nat.card_eq_fintype_card]; exact hK)
 
 variable {V : Type} [CommGroup V] [Finite V] {G : Subgroup (MulAut V)} {U : Subgroup V}
   {K : Type} [Field K] [Finite K] {π : ↥(StatedSL 3 K) →* ↥G}
@@ -6365,7 +6247,7 @@ theorem burnsideB49_part1_three_two (hV : ∀ v : V, v ^ 2 = 1) (hK : Nat.card K
     (hE2 : ∀ E' : Subgroup (MulAut V), CFSG.ASVolI.ChB.IsTransvFourGrpFixedAxis G U 2 E' →
       ¬ CFSG.ASVolI.ChB.InRootGroup G π E' → CFSG.Quasithin.IsQuadratic E') :
     CFSG.ASVolI.ChB.SplitsOver G U := by
-  have := burnsideB49_charP_two (K := K) (f := 2) (by omega) hK
+  have := burnsideB49_charP_two (K := K) (n := 2) (by omega) hK
   obtain ⟨C⟩ := burnsideB49_coord3_exists hreal hquot
   have hind : ∀ x y : Fin 2 → K, burnsideB49_det2 x y ≠ 0 → burnsideB49_Rel C.toCore3 x y :=
     fun x y hΔ => burnsideB49_Ep_Rel C x y

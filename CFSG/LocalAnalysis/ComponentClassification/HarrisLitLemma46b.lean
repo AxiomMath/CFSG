@@ -33,9 +33,9 @@ theorem exists_lift_of_isPGroup {H : Type*} [Group H] [Finite H] {A : Subgroup H
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set π := QuotientGroup.mk' (pPrimeCore 2 H)
   have hAP : A ≤ R.comap π := map_le_iff_le_comap.mp hAR
-  obtain ⟨U, hU, hAU⟩ := exists_isSylowOf_ge hA hAP
+  obtain ⟨U, hU, hAU⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hA hAP
   refine ⟨U, hU.isPGroup, hAU, ?_⟩
-  have h1 := isSylowOf_map π hU
+  have h1 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map π hU
   rw [map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)] at h1
   exact (h1.eq_of_le h1.le le_rfl hR).symm
 
@@ -261,7 +261,7 @@ theorem lemma46b (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2CentralizerI
     rintro _ (rfl | rfl)
     · exact hσ.tBar_mem_centralizer_K i j
     · exact betaBar_mem_centralizer_K β
-  obtain ⟨R₀, hR₀, hUR⟩ := exists_isSylowOf_ge hU2 hUK
+  obtain ⟨R₀, hR₀, hUR⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hU2 hUK
   obtain ⟨e₁⟩ := nonempty_mulEquiv_of_isSylowOf hR₀ hR
   rcases (hσ.shape_of_le_centralizer_K hFC hKC i j R₀ hR₀.isPGroup hR₀.le
       (hUR (subset_closure (Set.mem_insert _ _)))

@@ -22,7 +22,6 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.QuaternionStructure
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -54,7 +53,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -143,7 +141,7 @@ theorem uc22s217u3a_normalizer_le (D : Data G) (hCen : UCK.U3Center) {K₀ K₁ 
   have hxc : Nat.card (zpowers x) = r := by rw [Nat.card_zpowers, hxr]
   obtain ⟨hα₀r, hα₀⟩ := uc22s217u3a_inner hX₀ hn hr hr2 hr3 hx₀ hxr
   have hZ3 : ∀ z ∈ center (Bar2 K₀), z ^ 3 = 1 := fun z hz =>
-    UCK.pow_three_eq_one_of_mem_center (hCen (Bar2 K₀) n hX₀) hz
+    ggL45E67_center_pow_three (hCen (Bar2 K₀) n hX₀) hz
   obtain ⟨A, hAK, hAc, hAr⟩ :=
     uc22s217u3b_exists_partner hr (by omega) hZ3 hX₀K hX₀c hx₀ hxr hα₀r hα₀
   obtain ⟨hEel, hEc⟩ := uc22s217u3b_sup_elemAbelian hr hxr hxK hAK hAc hAr
@@ -153,7 +151,7 @@ theorem uc22s217u3a_normalizer_le (D : Data G) (hCen : UCK.U3Center) {K₀ K₁ 
   obtain ⟨Q, hQK, hQc, hQq⟩ :=
     uc22s217u3b_exists_cent_sup hK₀ hK₁ hne hr hr2 hq hq2 hx₁ hzo hz hAK hEel.isPGroup
   have h6 : 0 < CFSG.Open.pRank q (D.M ⊓ centralizer ((zpowers x ⊔ A : Subgroup G) : Set G)) :=
-    lt_of_lt_of_le Nat.zero_lt_one (le_pRank' (k := 1) hq (le_inf (hQK.trans hK₁.1.le) hQc)
+    lt_of_lt_of_le Nat.zero_lt_one (GLTheoremA.S11.y10xE_le_pRank (k := 1) hq (le_inf (hQK.trans hK₁.1.le) hQc)
       (UC6S898.isElemAbelian_of_card_prime hq hQq) (by rw [hQq, pow_one]))
   have hEN : zpowers x ⊔ A ≤ normalizer (K₀ : Set G) ⊓ normalizer (K₁ : Set G) :=
     sup_le (Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨hx₀, hx₁⟩))
@@ -172,7 +170,7 @@ theorem uc22s217u3a_normalizer_le (D : Data G) (hCen : UCK.U3Center) {K₀ K₁ 
     have hyN := Subgroup.mem_inf.1 (hEN hyE)
     obtain ⟨W, hWle, hWel, hWc⟩ := uc22s217u3a_rank hCen hK₀ hK₁ hne hn hX₀ hX₁ hr hr5 hrq hq
       hq3 hqn (hEM hyE) hyr hyN.1 hyN.2
-    have h2 := le_pRank' hq (hWle.trans (inf_le_inf_left _ (centralizer_le_normalizer _))) hWel hWc
+    have h2 := GLTheoremA.S11.y10xE_le_pRank hq (hWle.trans (inf_le_inf_left _ (centralizer_le_normalizer _))) hWel hWc
     omega
   have hΓ := h76 r hr _ hEM hEel hEc h6 h7
   exact (UC6S898.normalizer_le_gamma le_sup_left hr (UC6S898.isElemAbelian_of_card_prime hr hxc)
@@ -201,13 +199,13 @@ theorem uc22s217u3a_false_of_four_dvd (D : Data G) (Ch : Choice2011 G) (h5 : S21
   have hLM : L ≤ D.M := hL.1.le
   have hnN' : ¬ D.M ≤ normalizer (L : Set G) := fun h =>
     hnN ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).2 h)
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnN'
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnN'
   let f : MulAut G := MulAut.conj m
   have hMf : D.M.map f.toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hL' : L.map f.toMonoidHom ∈ calC D.M := calC_map D.M f hMf hL
   have hne : L ≠ L.map f.toMonoidHom := fun he =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 he.symm)
+    hmN (sz32b_mem_normalizer_iff_map.2 he.symm)
   have hX' : IsSU3 (Bar2 (L.map f.toMonoidHom)) n :=
     uc22p20p_isSU3_of_mulEquiv
       (bar2Equiv (Subgroup.equivMapOfInjective L f.toMonoidHom f.injective)) hX
@@ -270,7 +268,7 @@ theorem uc22s217u3a_false_of_not_isPowTwo (D : Data G) (Ch : Choice2011 G) (h5 :
     refine uc22p2214_centralizesBar_conjClosure (hMX hbM) fun K hK k hk => ?_
     have hKC := uc22p2214_calC_of_mem_conjSetOf hL hK
     have h1 : (b : G) * k * (b : G)⁻¹ * k⁻¹ ∈ pCoreOf 2 D.M :=
-      uc22p22r_pCoreOf_le_of_isSubnormal hKC.1 ((hcb K hK).2 k hk)
+      Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hKC.1 ((hcb K hK).2 k hk)
     have hkX : k ∈ conjClosure D.M L := uc22s217u3a_le_conjClosure hK hk
     have h2 : (b : G) * k * (b : G)⁻¹ * k⁻¹ ∈ conjClosure D.M L :=
       (conjClosure D.M L).mul_mem ((mem_normalizer_iff.1 (hMX hbM) k).1 hkX)

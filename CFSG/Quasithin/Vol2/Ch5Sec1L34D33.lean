@@ -7,6 +7,12 @@ public import CFSG.Quasithin.Vol2.Ch11L2Q5cL34
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523F
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SzOff
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.F918P6
 
 public section
 
@@ -19,75 +25,6 @@ open scoped IsMulCommutative Pointwise commutatorElement
 section Dictionary
 
 variable {G : Type} [Group G] {A : Subgroup G}
-
-theorem mem_irrPlusOn_of_isIrrPlusIn [IsMulCommutative ↥A] {X T I : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (A : Set G)) (hT : T ≤ Subgroup.normalizer (A : Set G))
-    (hI : IsIrrPlusIn X A T I) :
-    I.subgroupOf A ∈ IrrPlusOn (onA A X) ⊤ (onA A T) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hI
-  have hbase : I.subgroupOf A ∈ IrrPlus (onA A X) ⊤ :=
-    (isIrrPlusBase_iff hX h1).1 ⟨h1, h2, h3, h4, h5, h6⟩
-  refine ⟨hbase, ?_⟩
-  have hI'map : (I.subgroupOf A).map A.subtype = I := Subgroup.map_subgroupOf_eq_of_le h1
-  have hC : (modFix (onA A X) ⊤).map A.subtype = A ⊓ Subgroup.centralizer (X : Set G) := by
-    rw [map_modFix hX, map_subtype_top]
-  have hW : (⨆ y ∈ onA A T, y • I.subgroupOf A).map A.subtype = conjClosure I T := by
-    rw [map_biSup_smul hT, hI'map]
-  have hirrI := (isIrr_tilde hbase).1
-  refine ⟨hirrI, tilde_mono ?_, fun L' hL'W hL'irr hL'iso => ?_⟩
-  · have := le_biSup_smul (V := ↥A) (onA A T) (I.subgroupOf A) (onA A T).one_mem
-    rwa [one_smul] at this
-  · set π := QuotientGroup.mk' (modFix (V := ↥A) (onA A X) ⊤) with hπ
-    have hL'eq : tilde (onA A X) ⊤ (L'.comap π) = L' :=
-      Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) L'
-    have hfix : modFix (V := ↥A) (onA A X) ⊤ ≤ L'.comap π := fun v hv => by
-      rw [Subgroup.mem_comap, hπ, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff v).mpr hv]
-      exact L'.one_mem
-    have hJinv : IsModInv (onA A X) (L'.comap π) := fun a v hv => by
-      rw [Subgroup.mem_comap] at hv ⊢
-      exact hL'irr.1 a _ hv
-    have hCJ : A ⊓ Subgroup.centralizer (X : Set G) ≤ (L'.comap π).map A.subtype := by
-      rw [← hC]
-      exact Subgroup.map_mono hfix
-    have hJW : (L'.comap π).map A.subtype ≤ conjClosure I T ⊔
-        A ⊓ Subgroup.centralizer (X : Set G) := by
-      have h1' : L'.comap π ≤ (⨆ y ∈ onA A T, y • I.subgroupOf A) ⊔ modFix (onA A X) ⊤ := by
-        rw [← comap_tilde]
-        exact Subgroup.comap_mono hL'W
-      have h2' := Subgroup.map_mono (f := A.subtype) h1'
-      rwa [Subgroup.map_sup, hW, hC] at h2'
-    have hXJ : X ≤ Subgroup.normalizer (((L'.comap π).map A.subtype : Subgroup G) : Set G) :=
-      (isModInv_iff hX _).1 hJinv
-    have hKinv : IsModInv (onA A X) (I.subgroupOf A ⊔ modFix (onA A X) ⊤) :=
-      XMod.IsInv.sup hbase.2.1 (XMod.isInv_fixed ⊤)
-    have hti : XMod.Iso ↥(onA A X) (tilde (onA A X) ⊤ (L'.comap π))
-        (tilde (onA A X) ⊤ (I.subgroupOf A ⊔ modFix (onA A X) ⊤)) := by
-      rw [hL'eq, tilde_sup_modFix]
-      exact hL'iso
-    have hiso₂ := isXSectionIso₂_of_iso_tilde hX hti
-    have hJA : (L'.comap π).map A.subtype ≤ A := Subgroup.map_subtype_le _
-    have hJC : (L'.comap π).map A.subtype ⊓ Subgroup.centralizer (X : Set G) =
-        A ⊓ Subgroup.centralizer (X : Set G) :=
-      le_antisymm (inf_le_inf_right _ hJA) (le_inf hCJ inf_le_right)
-    have hKmap : (I.subgroupOf A ⊔ modFix (onA A X) ⊤).map A.subtype =
-        I ⊔ A ⊓ Subgroup.centralizer (X : Set G) := by
-      rw [Subgroup.map_sup, hI'map, hC]
-    have hKC : (I ⊔ A ⊓ Subgroup.centralizer (X : Set G)) ⊓ Subgroup.centralizer (X : Set G) =
-        A ⊓ Subgroup.centralizer (X : Set G) :=
-      le_antisymm (inf_le_inf_right _ (sup_le h1 inf_le_left)) (le_inf le_sup_right inf_le_right)
-    rw [hJC, hKmap, hKC] at hiso₂
-    have hle := h7 _ hCJ hJW hXJ hiso₂
-    rw [← hKmap, Subgroup.map_le_map_iff_of_injective A.subtype_injective] at hle
-    have hle' := tilde_mono (X := onA A X) (W := ⊤) hle
-    rwa [hL'eq, tilde_sup_modFix] at hle'
-
-theorem actCompat_autOn_onA [IsMulCommutative ↥A] (X : Subgroup G) :
-    ActCompat (MonoidHom.id ↥A) (autOn X A) (onA A X) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨g, hg, rfl⟩
-    exact ⟨g, hg, fun p => rfl⟩
-  · intro a ha
-    exact ⟨conjAct A a, ⟨a, ha, rfl⟩, fun p => rfl⟩
 
 theorem biSup_smul_eq_of_actCompat {G₁ G₂ P : Type*} [Group G₁] [Group G₂] [CommGroup P]
     [MulDistribMulAction G₁ P] [MulDistribMulAction G₂ P] {X₁ : Subgroup G₁} {X₂ : Subgroup G₂}
@@ -152,39 +89,13 @@ theorem card_sp_four_ne {x : ℕ} (hx : 2 ≤ x) :
 theorem card_l_two_ne {n e r : ℕ} (hn : 1 ≤ n) (hr : Odd r)
     (hne : 2 ^ e * ((2 ^ e) ^ 2 - 1) ≠ 2 ^ e * r) : 2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 2 ^ e * r := by
   intro h
-  have := eq_of_two_pow_mul_odd (odd_pow_sub_one hn two_pos) hr h
+  have := eq_of_pow_mul_odd (odd_pow_sub_one hn two_pos) hr h
   subst this
   exact hne h
 
 end Arith
 
 section Groups
-
-theorem isQuasisimple_of_isSimpleGroup_of_noncomm {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  obtain ⟨a, b, hab⟩ := hnc
-  have := hs
-  have hcomm : commutator X = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      have hc : ⁅a, b⁆ ∈ commutator X :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hab hc
-    · exact h
-  have hcen : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      have ha : a ∈ Subgroup.center X := h ▸ Subgroup.mem_top a
-      exact hab (Subgroup.mem_center_iff.mp ha b).symm
-  have e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-  refine ⟨Group.isPerfect_def.mpr hcomm, MulEquiv.isSimpleGroup e, e.symm a, e.symm b,
-    fun h => ?_⟩
-  apply hab
-  have := congrArg e h
-  simpa using this
 
 theorem card_of_isPSL_two {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
     Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
@@ -197,7 +108,7 @@ theorem isQuasisimple_of_isPSL {X : Type} [Group X] {d n : ℕ} (h : IsPSL d 2 n
     (hne : Nat.card X ≠ 0) (hp : ¬ (Nat.card X).Prime) : CFSG.IsQuasisimple X := by
   have hs : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X d 2 n h).2
   have : Finite X := Nat.finite_of_card_ne_zero hne
-  refine isQuasisimple_of_isSimpleGroup_of_noncomm hs ?_
+  refine S126T2.isQuasisimple_of_simple_nc hs ?_
   by_contra hc
   push Not at hc
   let _ : CommGroup X := { ‹Group X› with mul_comm := fun a b => hc a b }
@@ -220,29 +131,6 @@ theorem card_eq_or_eq_one_of_isSimpleGroup {X Y : Type*} [Group X] [Group Y] [Is
     have hy : y ∈ π.ker := h ▸ Subgroup.mem_top y
     rw [MonoidHom.mem_ker] at hx hy
     rw [hx, hy]
-
-theorem card_alternatingGroup_fin_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem card_alternatingGroup_fin_seven : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem card_statedSL_four_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 4 K) = 20160 :=
-  CFSG.Open.StatedAPI.card_statedSL_four_of_card_eq_two hK
-
-theorem card_statedSL_five_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 5 K) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_of_card_eq_two hK
-
-theorem card_statedSp_two {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSp 2 K) =
-      Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp,
-    show Finset.Icc 1 2 = {1, 2} from rfl, Finset.prod_pair (by norm_num)]
-  norm_num
 
 theorem isPSL_of_statedSL_two {X : Type} [Group X] {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2) (e : ↥(StatedSL d K) ≃* X) : IsPSL d 2 1 X := by
@@ -343,7 +231,7 @@ theorem not_d310Two_of_isPSL_two {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 
   ·
     obtain ⟨φ⟩ := nonempty_mulEquiv_of_realizes_nat hR
     have h1 := Nat.card_congr φ.toEquiv
-    rw [card_statedSp_two, hK] at h1
+    rw [SmithC27.card_statedSp_two', hK] at h1
     rcases Nat.eq_zero_or_pos m with rfl | hm
     · norm_num at h1
       omega
@@ -356,25 +244,25 @@ theorem not_d310Two_of_isPSL_two {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 
     change ↥(alternatingGroup (Fin 6)) →* ↥L at π
     have := alternatingGroup.isSimpleGroup (α := Fin 6) (by norm_num)
     rcases card_eq_or_eq_one_of_isSimpleGroup π hπ.1 with h | h
-    · rw [card_alternatingGroup_fin_six, hcard] at h
+    · rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcard] at h
       exact card_l_two_ne (e := 3) (r := 45) hn ⟨22, rfl⟩ (by norm_num) (h.trans (by norm_num))
     · omega
   ·
     obtain ⟨φ⟩ := nonempty_mulEquiv_of_realizes_nat hR
     have h1 := Nat.card_congr φ.toEquiv
-    rw [card_statedSL_four_of_card_two (by rw [hK, pow_one]), hcard] at h1
+    rw [C124.card_statedSL_four_two (by rw [hK, pow_one]), hcard] at h1
     exact card_l_two_ne (e := 6) (r := 315) hn ⟨157, rfl⟩ (by norm_num) (h1.trans (by norm_num))
   ·
     obtain ⟨φ⟩ := nonempty_mulEquiv_of_realizes_nat hR
     have h1 := Nat.card_congr φ.toEquiv
-    rw [card_statedSL_five_of_card_two (by rw [hK, pow_one]), hcard] at h1
+    rw [C124.card_statedSL_five_two (by rw [hK, pow_one]), hcard] at h1
     exact card_l_two_ne (e := 10) (r := 9765) hn ⟨4882, rfl⟩ (by norm_num)
       (h1.trans (by norm_num))
   ·
     change ↥(alternatingGroup (Fin 7)) →* ↥L at π
     have := alternatingGroup.isSimpleGroup (α := Fin 7) (by norm_num)
     rcases card_eq_or_eq_one_of_isSimpleGroup π hπ.1 with h | h
-    · rw [card_alternatingGroup_fin_seven, hcard] at h
+    · rw [card_alt7, hcard] at h
       exact card_l_two_ne (e := 3) (r := 315) hn ⟨157, rfl⟩ (by norm_num) (h.trans (by norm_num))
     · omega
 
@@ -393,25 +281,25 @@ theorem not_d310Two_of_isPSL_three_four {X : Type} [Group X] (hX : IsPSL 3 2 2 X
     · norm_num at h1
     obtain ⟨r, hr, hre⟩ := exists_odd_card_sl_three hm
     have hm2 : 6 = m * 3 :=
-      CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (r := 315) ⟨157, rfl⟩ hr
+      eq_of_pow_mul_odd (r := 315) ⟨157, rfl⟩ hr
         ((show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num).symm.trans (h1.trans hre))
     obtain rfl : m = 2 := by omega
     norm_num at h1
   ·
     obtain ⟨φ⟩ := nonempty_mulEquiv_of_realizes_nat hR
     have h1 := Nat.card_congr φ.toEquiv
-    rw [card_statedSp_two, hK, hcard] at h1
+    rw [SmithC27.card_statedSp_two', hK, hcard] at h1
     rcases Nat.eq_zero_or_pos m with rfl | hm
     · norm_num at h1
     obtain ⟨r, hr, hre⟩ := exists_odd_card_sp_four hm
     have hm2 : 6 = m * 4 :=
-      CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (r := 315) ⟨157, rfl⟩ hr
+      eq_of_pow_mul_odd (r := 315) ⟨157, rfl⟩ hr
         ((show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num).symm.trans (h1.trans hre))
     omega
   ·
     change ↥(alternatingGroup (Fin 6)) →* ↥L at π
     have h1 := Nat.card_le_card_of_surjective π hπ.1
-    rw [card_alternatingGroup_fin_six, hcard] at h1
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcard] at h1
     omega
   ·
     obtain ⟨φ⟩ := nonempty_mulEquiv_of_realizes_nat hR
@@ -420,12 +308,12 @@ theorem not_d310Two_of_isPSL_three_four {X : Type} [Group X] (hX : IsPSL 3 2 2 X
   ·
     obtain ⟨φ⟩ := nonempty_mulEquiv_of_realizes_nat hR
     have h1 := Nat.card_congr φ.toEquiv
-    rw [card_statedSL_five_of_card_two (by rw [hK, pow_one]), hcard] at h1
+    rw [C124.card_statedSL_five_two (by rw [hK, pow_one]), hcard] at h1
     omega
   ·
     change ↥(alternatingGroup (Fin 7)) →* ↥L at π
     have h1 := Nat.card_le_card_of_surjective π hπ.1
-    rw [card_alternatingGroup_fin_seven, hcard] at h1
+    rw [card_alt7, hcard] at h1
     omega
 
 end Exclusions
@@ -433,17 +321,6 @@ end Exclusions
 section Bridge
 
 variable {Γ : Type} [Group Γ]
-
-theorem autOn_sup_eq {A X Y : Subgroup Γ} (hX : X ≤ Subgroup.normalizer (A : Set Γ))
-    (hY : Y ≤ Subgroup.normalizer (A : Set Γ)) : autOn (X ⊔ Y) A = autOn X A ⊔ autOn Y A := by
-  have h1 : (X ⊔ Y).subgroupOf (Subgroup.normalizer (A : Set Γ)) =
-      X.subgroupOf (Subgroup.normalizer (A : Set Γ)) ⊔
-        Y.subgroupOf (Subgroup.normalizer (A : Set Γ)) := by
-    apply Subgroup.map_injective (Subgroup.normalizer (A : Set Γ)).subtype_injective
-    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le (sup_le hX hY),
-      Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
-  unfold autOn
-  rw [h1, Subgroup.map_sup]
 
 theorem map_subgroupOf_conjAct_eq_autOn {A X H : Subgroup Γ} (hXH : X ≤ H)
     (hH : H ≤ Subgroup.normalizer (A : Set Γ)) :
@@ -472,7 +349,7 @@ theorem d3Std_of_internal {M K T I : Subgroup Γ} (hM : SQTKGroup ↥M) (hT : Is
   have hKW : K ≤ Subgroup.normalizer (W : Set Γ) :=
     CFSG.Quasithin.le_normalizer_conjClosure_of_le hI.2.2.1 hTK
   have hMW : M ≤ Subgroup.normalizer (W : Set Γ) := hMKT ▸ sup_le hKW hTW
-  have hsup : autOn K W ⊔ autOn T W = autOn M W := by rw [hMKT, autOn_sup_eq hKW hTW]
+  have hsup : autOn K W ⊔ autOn T W = autOn M W := by rw [hMKT, S127.Mod.autOn_sup hKW hTW]
   have hexpW : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hexp w w.2)
   have hTbL : autOn T W ≤ Subgroup.normalizer (autOn K W : Set (MulAut ↥W)) :=
     autOn_le_normalizer_autOn_of_normalizes hTK
@@ -495,20 +372,20 @@ theorem d3Std_of_internal {M K T I : Subgroup Γ} (hM : SQTKGroup ↥M) (hT : Is
       hx) (le_conjClosure _ _)).symm
   have hbiSup : (⨆ y ∈ autOn T W, y • I.subgroupOf W) =
       ⨆ y ∈ onA W T, y • I.subgroupOf W :=
-    biSup_smul_eq_of_actCompat (actCompat_autOn_onA T) _
+    biSup_smul_eq_of_actCompat (T325.actCompat_autOn_onA T) _
   have hirrT : I.subgroupOf W ∈ IrrPlusOn (autOn K W) (orbSup (autOn T W) (I.subgroupOf W))
       (autOn T W) := by
     rw [orbSup_eq_biSup_smul]
-    refine (actCompat_autOn_onA K).mem_irrPlusOn_of_map Function.injective_id
-      (actCompat_autOn_onA T) hTbL (H13.le_normalizer_subgroupOf hTK) (Wq := ⊤)
+    refine (T325.actCompat_autOn_onA K).mem_irrPlusOn_of_map Function.injective_id
+      (T325.actCompat_autOn_onA T) hTbL (le_normalizer_subgroupOf hTK) (Wq := ⊤)
       (fun _ _ _ _ => trivial) ?_
     rw [Subgroup.map_id]
-    exact mem_irrPlusOn_of_isIrrPlusIn hKW hTW hI
+    exact T325.mem_irrPlusOn_of_isIrrPlusIn hKW hTW hI
   have htop : orbSup (autOn T W) (I.subgroupOf W) = ⊤ := by
     rw [orbSup_eq_biSup_smul, hbiSup]
     apply Subgroup.map_injective W.subtype_injective
     rw [map_biSup_smul hTW, Subgroup.map_subgroupOf_eq_of_le (le_conjClosure I T),
-      map_subtype_top]
+      CFSG.map_top_subtype]
   have hgen : (⨆ m ∈ autOn M W, (I.subgroupOf W).map m.toMonoidHom) = ⊤ := by
     rw [eq_top_iff, ← htop]
     exact iSup₂_le fun τ hτ => le_iSup₂_of_le τ (hTbM hτ) le_rfl

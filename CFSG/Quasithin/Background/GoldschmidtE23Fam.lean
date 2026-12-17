@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_iSup_of_indep [DecidableEq ι] (s : Finset ι) (A : ι → Subgroup
               ⨆ (_ : j ≠ a), A j) i (Finset.mem_insert_of_mem hi)
               (le_iSup_of_le (fun h => ha (h ▸ hi)) le_rfl)
         _ = ⊥ := hind a (Finset.mem_insert_self a s)
-    have := B2F.card_sup_mul_card_inf_of_commute hcomA
+    have := card_sup_mul_card_inf_of_comm hcomA
     rw [hinf, Subgroup.card_bot, mul_one] at this
     exact this
 
@@ -99,18 +100,6 @@ theorem isSylowTwoOf_iSup [DecidableEq ι] (s : Finset ι) (A B : ι → Subgrou
     intro h
     obtain ⟨i, hi, h2⟩ := (Prime.dvd_finsetProd_iff Nat.prime_two.prime _).1 h
     exact (hsyl i hi).2.2 h2
-
-theorem eq_of_isSylowTwoOf_le {Y P W : Subgroup G} (hP : IsSylowTwoOf P Y) (hPW : P ≤ W)
-    (hWY : W ≤ Y) (hW : IsPGroup 2 W) : W = P := by
-  have hs := B6.isSylowTwoOf_mono hP hPW hWY
-  obtain ⟨n, hn⟩ := hW.index (P.subgroupOf W)
-  have hn0 : n = 0 := by
-    by_contra hne
-    exact hs.2.2 (by rw [hn]; exact dvd_pow_self 2 hne)
-  have h1 : P.relIndex W = 1 := by
-    show (P.subgroupOf W).index = 1
-    rw [hn, hn0, pow_zero]
-  exact le_antisymm (Subgroup.relIndex_eq_one.1 h1) hPW
 
 omit [Finite G] in
 theorem exists_conj_gen [DecidableEq (Subgroup G)] (s : Finset (Subgroup G))

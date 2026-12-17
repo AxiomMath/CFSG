@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutAbSigma3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutSpecial
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,11 +20,6 @@ private theorem sq_eq_one_quot (hS : FpfSpecial T) (v : T ⧸ center T) : v * v 
     exact hS.sq_mem g
 
 omit [Finite T] in
-private theorem aut_apply_self (hx : x * x = 1) (g : T) : x (x g) = g := by
-  have h := congrArg (fun f : MulAut T => f g) hx
-  simpa [MulAut.mul_apply] using h
-
-omit [Finite T] in
 private theorem aut_rho_apply (hx : x * x = 1) (hxρ : x * ρ * x⁻¹ = ρ⁻¹) (g : T) :
     x (ρ g) = ρ⁻¹ (x g) := by
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
@@ -34,18 +30,11 @@ private theorem aut_rho_apply (hx : x * x = 1) (hxρ : x * ρ * x⁻¹ = ρ⁻¹
   have h3 := congrArg (fun f : MulAut T => f g) h
   simpa [MulAut.mul_apply] using h3
 
-omit [Finite T] in
-private theorem rho_inv_apply (hρ : ρ ^ 3 = 1) (g : T) : ρ⁻¹ g = ρ (ρ g) := by
-  have h : ρ * ρ ^ 2 = 1 := by rw [← pow_succ', hρ]
-  have hinv : ρ⁻¹ = ρ ^ 2 := inv_eq_of_mul_eq_one_right h
-  have h2 := congrArg (fun f : MulAut T => f g) hinv
-  simpa [pow_two, MulAut.mul_apply] using h2
-
 theorem card_center_inf_fix (hS : FpfSpecial T) (hρ : ρ ^ 3 = 1)
     (hfpf : ∀ g : T, ρ g = g → g = 1) (hx : x * x = 1) (hxρ : x * ρ * x⁻¹ = ρ⁻¹) :
     Nat.card ↥(center T ⊓ fixSub x) = 2 := by
   have h := card_eq_sq_fix (N := center T) (fun n hn => hS.sq_center n hn)
-    (fun n hn => rho_mem_center ρ hn) (fun n hn => rho_mem_center x hn) hρ hfpf hx hxρ
+    (fun n hn => CFSG.aut_mem_center ρ hn) (fun n hn => CFSG.aut_mem_center x hn) hρ hfpf hx hxρ
   rw [hS.card_center] at h
   have h1 : Nat.card ↥(center T ⊓ fixSub x) ^ 2 = (2 : ℕ) ^ 2 := by
     rw [← h]; norm_num
@@ -89,7 +78,7 @@ theorem exists_lift_fix (hS : FpfSpecial T) (hρ : ρ ^ 3 = 1)
     simp only [z]
     group
   have hxz_eq : x z = (x g)⁻¹ * g := by
-    simp only [z, map_mul, map_inv, aut_apply_self hx g]
+    simp only [z, map_mul, map_inv, aut_apply_apply hx g]
   have hzxz : z * x z = 1 := by
     rw [hxz_eq]
     simp only [z]
@@ -119,6 +108,6 @@ theorem exists_lift_fix (hS : FpfSpecial T) (hρ : ρ ^ 3 = 1)
   · rw [QuotientGroup.eq]
     have h : (g * ρ z)⁻¹ * g = (ρ z)⁻¹ := by group
     rw [h]
-    exact inv_mem (rho_mem_center ρ hz)
+    exact inv_mem (CFSG.aut_mem_center ρ hz)
 
 end CFSG.OddStandard.SmallF3.HarrisU33.Outside

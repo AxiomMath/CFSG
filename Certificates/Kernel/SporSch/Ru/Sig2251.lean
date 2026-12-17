@@ -35,8 +35,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch CFSG.KC.VecK
 theorem sigK : hexPackK 3 4060 4060 0 4060 12 SIG chars = true := by quickRfl
 theorem pSig : pk SIG SIGI = true := by quickRfl
 theorem sigLt : allN 4060 (fun i => Nat.blt (pg 12 (mask 12) SIG i) 4060) = true := by quickRfl
-theorem a0Lt : allN 4060 (fun i => Nat.blt (pg 12 (mask 12) A0 i) 4060) = true := by quickRfl
-theorem a1Lt : allN 4060 (fun i => Nat.blt (pg 12 (mask 12) A1 i) 4060) = true := by quickRfl
 theorem eqA0 : allN 4060 (fun i => Nat.beq (pg 12 (mask 12) SIG (pg 12 (mask 12) A0 i))
     (lk AT 32 (pg 12 (mask 12) SIG i))) = true := by quickRfl
 theorem eqA1 : allN 4060 (fun i => Nat.beq (pg 12 (mask 12) SIG (pg 12 (mask 12) A1 i))

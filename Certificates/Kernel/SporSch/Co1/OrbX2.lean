@@ -27,7 +27,7 @@ theorem colsB_eq : CFSG.Sporadic.Co1.Native.co1Data.colsB = transposeRows 24 (un
 theorem enum2 : Native.enumOK CFSG.Sporadic.Co1.Native.co1Data.colsA
     CFSG.Sporadic.Co1.Native.co1Data.colsB 2 98280 (Native.fullOrb 2) = true := by
   rw [colsA_eq, colsB_eq, full2]
-  exact (vorbK_sound F2.hr (by decide) (by decide) (by decide) F2.hc0 F2.hcN F2.hb F2.hp).1
+  exact (CFSG.KS.SporSch.VOrb.vorbK_sound_proved F2.hr (by decide) (by decide) (by decide) F2.hc0 F2.hcN F2.hb F2.hp).1
 
 noncomputable abbrev XS : Set Vec24 := kOrbit GA (toVecD 24 2)
 

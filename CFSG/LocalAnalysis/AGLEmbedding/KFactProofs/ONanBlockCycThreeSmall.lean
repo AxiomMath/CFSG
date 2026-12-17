@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedMain
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -32,7 +34,7 @@ theorem aut3Le_alternatingGroup_five : Aut3Le (alternatingGroup (Fin 5)) := by
 theorem aut3Le_of_model_psl_three_two {Y : Type} [Group Y] [Finite Y]
     (h : StatedClassicalModel Y .PSL 3 2 1) : Aut3Le Y := by
   refine aut3Le_of_outPInner (outPInner_psl_two h Nat.prime_three (by norm_num)) ?_
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_equiv_projectiveSL h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL h
   have hdvd : Nat.card Y ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) := by
     rw [Nat.card_congr e.toEquiv]
     exact Subgroup.index_dvd_card (scalars 3 K)
@@ -147,16 +149,6 @@ variable {K : Type} [Field K]
     rw [← SetLike.mem_coe, coe_statedSU hK, Set.mem_ofPred_eq]
     exact ⟨h1, h2⟩⟩
 
-theorem ext_statedSU {a b : StatedSU 3 3 K}
-    (h : ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = ((b : GL (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K)) : a = b :=
-  Subtype.ext (Units.ext h)
-
-theorem coe_statedSU_mul (a b : StatedSU 3 3 K) :
-    (((a * b : StatedSU 3 3 K) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * ((b : GL (Fin 3) K) :
-        Matrix (Fin 3) (Fin 3) K) := rfl
-
 theorem coe_statedSU_pow (a : StatedSU 3 3 K) (n : ℕ) :
     (((a ^ n : StatedSU 3 3 K) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ^ n := by
@@ -220,13 +212,13 @@ theorem hasE9_or_aut3Le_of_small {Y : Type} [Group Y] [Finite Y] (hS : IsSmallTw
   · rcases hd with ⟨q, hq7, hd1⟩ | ⟨q, hq3, hd1⟩
     ·
       obtain rfl : idx = .A 1 q := hd1
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hpe : q.p = 7 ∧ q.exponent = 1 := by
         have h7 : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq7
         exact (Nat.Prime.pow_eq_iff (by norm_num)).1 h7
       rw [hpe.1, hpe.2] at h
       exact Or.inr (aut3Le_of_model_psl_three_two
-        (CFSG.QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven
+        (Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven
           h))
     ·
       obtain rfl : idx = .twistedA 2 q := hd1

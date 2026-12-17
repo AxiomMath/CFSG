@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.C1
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Cnt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,9 +14,8 @@ open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
 open CFSG.Quasithin.H13.Ch4.C135 (QC cnj coe_cnj slNat slNat_surjective dualHom dualHom_dualHom
-  coe_dualHom moduleAct_true_eq le_normalizer_centerOf le_normalizer_bot semi_eq_one lin_dual
-  lin_of_dual tri_offender fixAll)
-open CFSG.Quasithin.H13.Ch4 (matrix_eq_of_mulVec_eq)
+  coe_dualHom moduleAct_true_eq le_normalizer_centerOf semi_eq_one lin_dual lin_of_dual tri_offender
+  fixAll)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G]
@@ -85,7 +86,7 @@ theorem burnsideC135_offender [Finite F] [CharP F 2] {L U W Q A : Subgroup G}
       hAL x (hsq x) hlin
     obtain ⟨P', hP₀', hP₂⟩ := lin_dual q0 q2 hAU hAb hAQ hAW ρ hρ hLU hLQ hnat₀
       hnat₂ hAL x (hsq x) hlin
-    have hPP : P' = P := Subtype.ext (matrix_eq_of_mulVec_eq fun v => by rw [← hP₀', hP₀])
+    have hPP : P' = P := Subtype.ext (matrix_eq_of_mulVec fun v => by rw [← hP₀', hP₀])
     exact ⟨P, hP₀, hP₁, fun v => by rw [hP₂, hPP]⟩
 
 end Offender

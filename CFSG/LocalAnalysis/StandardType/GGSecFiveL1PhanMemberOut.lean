@@ -9,11 +9,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -39,10 +39,10 @@ theorem ggSecFive_outSolvable_of_member
     rcases hX with rfl | ⟨y, hy⟩
     · obtain ⟨-, -, hx1, hcomp, -⟩ := hcfg.1.1.1.2.2.2.2.2.2.1
       intro htop
-      exact ggStepTwo_centralizer_ne_top hnonab hx1 (top_le_iff.mp (htop ▸ hcomp.1))
+      exact centralizer_ne_top hnonab hx1 (top_le_iff.mp (htop ▸ hcomp.1))
     · obtain ⟨-, -, hy1, hXC, -⟩ := hy.1
       intro htop
-      exact ggStepTwo_centralizer_ne_top hnonab hy1 (top_le_iff.mp (htop ▸ hXC))
+      exact centralizer_ne_top hnonab hy1 (top_le_iff.mp (htop ▸ hXC))
   obtain ⟨hperf0, lab, -, hraw⟩ := hmark
   obtain ⟨R, _, I, F, hs, ⟨a, b, hab⟩, θ, -⟩ := largeEvenRawDatum_exists hraw
   have : Group.IsPerfect ↥X := Group.IsPerfect.mk hperf0

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.RankTwoUniq.K1Cor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.L34Exp3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K278Cent
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -118,7 +119,7 @@ theorem card_le_two_of_l34 (hO : KFactL34Outer) (hI : KFactL34Inner) {R : Sylow 
     calc s * z = s * z * s⁻¹ * z⁻¹ * (z * s) := by group
       _ = z * s := by rw [h3, one_mul]
   have hcomm := commute_of_transvection h.elem hA9 hzA hz1 (hRN (hBR hbB))
-    (commute_of_isMulCommutative hB.1 hbB hzB) (hB.2 b hbB) hbnc hS hSN hSz (hBS hbB)
+    (szb_comm_of_isMulComm hB.1 hbB hzB) (hB.2 b hbB) hbnc hS hSN hSz (hBS hbB)
   have hE : Nat.card ((A.subgroupOf K).map ψ.toMonoidHom) = 9 := by
     rw [card_map_of_injective ψ.injective,
       Nat.card_congr (subgroupOfEquivOfLe hAK).toEquiv, hA9]

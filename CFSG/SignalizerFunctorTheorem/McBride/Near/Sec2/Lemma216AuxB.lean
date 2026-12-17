@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma216AuxA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,33 +19,6 @@ variable {Γ : Type*} [Group Γ] {p : ℕ} {A G S : Subgroup Γ}
 theorem s1_le_s0 : s1 G S ≤ s0 G S := Subgroup.map_subtype_le _
 
 theorem s2_le_s0 : s2 G S ≤ s0 G S := inf_le_left
-
-theorem commutator_mem_of_mem_sup {X Y₁ Y₂ : Subgroup Γ} {x : Γ}
-    (hY₁ : Y₁ ≤ Subgroup.normalizer (X : Set Γ)) (hY₂ : Y₂ ≤ Subgroup.normalizer (X : Set Γ))
-    (h₁ : ∀ y ∈ Y₁, ⁅x, y⁆ ∈ X) (h₂ : ∀ y ∈ Y₂, ⁅x, y⁆ ∈ X) :
-    ∀ y ∈ Y₁ ⊔ Y₂, ⁅x, y⁆ ∈ X := by
-  let T : Subgroup Γ :=
-    { carrier := {y | y ∈ Subgroup.normalizer (X : Set Γ) ∧ ⁅x, y⁆ ∈ X}
-      one_mem' := ⟨one_mem _, by simp [commutatorElement_def]⟩
-      mul_mem' := by
-        rintro a b ⟨haN, ha⟩ ⟨hbN, hb⟩
-        refine ⟨mul_mem haN hbN, ?_⟩
-        have e : ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e]
-        exact mul_mem ha ((Subgroup.mem_normalizer_iff.mp haN _).mp hb)
-      inv_mem' := by
-        rintro a ⟨haN, ha⟩
-        refine ⟨inv_mem haN, ?_⟩
-        have e : ⁅x, a⁻¹⁆ = a⁻¹ * ⁅x, a⁆⁻¹ * a := by
-          simp only [commutatorElement_def]
-          group
-        rw [e]
-        have := (Subgroup.mem_normalizer_iff.mp (inv_mem haN) _).mp (inv_mem ha)
-        simpa using this }
-  have hle : Y₁ ⊔ Y₂ ≤ T := sup_le (fun y hy => ⟨hY₁ hy, h₁ y hy⟩) (fun y hy => ⟨hY₂ hy, h₂ y hy⟩)
-  exact fun y hy => (hle hy).2
 
 namespace Hyp
 
@@ -76,7 +50,7 @@ theorem mem_s2_of_mem_sectionCentralizer
       ⟨hgN, fun y hy => hgc y (sup_le_sup_right d2_le_d0 _ hy)⟩⟩
   have hgJ : ∀ J ∈ lcal (kOf G), g ∈ Subgroup.normalizer (J : Set Γ) := fun J hJ =>
     normalizer_of_mem_khat H.sol_eq (H.W_le_khat hgW) J (by rw [← H.lcal_kOf]; exact hJ)
-  have hgK : g ∈ Subgroup.normalizer (kOf G : Set Γ) := Nonsolv.le_normalizer_kOf G hgG
+  have hgK : g ∈ Subgroup.normalizer (kOf G : Set Γ) := Thm41Aux.le_normalizer_kOf G hgG
   have hgS1 : g ∈ Subgroup.normalizer (fProd A (kOf G) : Set Γ) := by
     rw [← H.s1_eq]
     exact hgN
@@ -87,7 +61,7 @@ theorem mem_s2_of_mem_sectionCentralizer
       g ∈ Subgroup.normalizer (CFSG.fittingSubgroupOf (kJ A J) : Set Γ) := by
     intro J hJ
     rw [← hK.fProd_inf hJ]
-    exact mem_normalizer_inf hgS1 (hgJ J hJ)
+    exact i183_mem_normalizer_inf hgS1 (hgJ J hJ)
   have hloc : ∀ J ∈ lcal (kOf G), ∀ y ∈ kJ A J, ⁅g, y⁆ ∈ CFSG.fittingSubgroupOf (kJ A J) := by
     intro J hJ
     refine fun y hy => hK.commutator_mem_fitting_kJ hJ (hgF J hJ) (fun c hc => ?_) hy

@@ -51,7 +51,7 @@ theorem Counter.swap_facts {r : G} (hrW : r ∈ Hyp1281Two.wOfU T M) (hrV : r �
     (W := UT T M) (q := q) (tilde_mul_self h) hq4 hq1 hq2 hq3
   have hrange : c.actK.range = orthogonalGroupOf q := c.actK_range.trans hq6
   have hT' : IsSylowTwoOf ((T.subgroupOf (mcOf T)).map c.actK) (orthogonalGroupOf q) := by
-    have := isSylowTwoOf_map_range' (sylow_G1_of_hyp h) c.actK
+    have := A38c7.isSylowTwoOf_map_hom_range (sylow_G1_of_hyp h) c.actK
     rwa [hrange] at this
   obtain ⟨z, a, hzZ, hz1, ha, haV, haZ, hzz, haa, hza, hga, hgza, hcases⟩ :=
     exists_three_cycle h hg

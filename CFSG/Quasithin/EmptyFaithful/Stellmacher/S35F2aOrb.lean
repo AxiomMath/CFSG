@@ -21,10 +21,10 @@ theorem suborbit_cj (g : Perm (Fin 5)) (D E : Subgroup (Perm (Fin 5))) :
   constructor
   · rintro ⟨d', hd', rfl⟩
     refine ⟨cj (g⁻¹ * d' * g) E, ⟨_, mem_cj.mp hd', rfl⟩, ?_⟩
-    rw [← cj_mul, ← cj_mul]; congr 1; group
+    rw [← B5.cj_mul, ← B5.cj_mul]; congr 1; group
   · rintro ⟨_, ⟨d, hd, rfl⟩, rfl⟩
     refine ⟨g * d * g⁻¹, mem_cj_conj.mpr hd, ?_⟩
-    rw [← cj_mul, ← cj_mul]; congr 1; group
+    rw [← B5.cj_mul, ← B5.cj_mul]; congr 1; group
 
 theorem suborbitSize_cj (g : Perm (Fin 5)) (D E : Subgroup (Perm (Fin 5))) :
     suborbitSize (cj g D) (cj g E) = suborbitSize D E := by

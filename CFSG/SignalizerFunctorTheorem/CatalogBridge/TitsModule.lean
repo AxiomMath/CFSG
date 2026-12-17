@@ -33,7 +33,7 @@ theorem posCoord_toEnd
   have hcol : colVec K (pack L) c = bitVec K (L.getD c 0) :=
     (toEnd_posVec (pack L) (Finset.mem_range.1 hc)).symm.trans
       (toEnd_pack_posVec K L (Finset.mem_range.1 hc))
-  rw [map_smul, smul_eq_mul, hcol, posCoord_bitVec hr]
+  rw [map_smul, smul_eq_mul, hcol, KC.F4Rank.posCoord_bitVec hr]
 
 omit [CharP K ReeTag.F4.prime] in
 theorem bitK_decide_mul_sum {r : ℕ} (hr : r < 52) (f : ℕ → K) :
@@ -168,7 +168,7 @@ theorem vec_ext
   have h' := h p hp
   unfold posCoord at h'
   rw [dite_eq_left hp] at h'
-  simpa using h'
+  exact h'
 
 end Linear
 
@@ -282,11 +282,11 @@ theorem scalar_of_commutes
     have h0 := (Finsupp.mem_supported' K _).1 hmem _ hnot
     unfold posCoord
     rw [dite_eq_left (by rw [dim_F4]; norm_num)]
-    simpa using h0
+    exact h0
   have hscal_u : eE (bitVec K (2 ^ 48)) =
       posCoord ReeTag.F4.tag K 48 (eE (bitVec K (2 ^ 48))) • bitVec K (2 ^ 48) := by
     refine vec_ext fun p hp => ?_
-    rw [map_smul, smul_eq_mul, posCoord_bitVec hp]
+    rw [map_smul, smul_eq_mul, KC.F4Rank.posCoord_bitVec hp]
     by_cases h48 : p = 48
     · subst h48
       rw [Nat.testBit_two_pow_self, bitK_true, mul_one]

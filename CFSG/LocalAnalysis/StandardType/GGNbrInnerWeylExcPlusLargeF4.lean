@@ -9,14 +9,14 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcF4TwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfSylow
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLine
 public import CFSG.RankThree.PartOne.KLCE.CharTwoRep
-public import CFSG.RankThree.PartOne.KD4T.Certs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-  CFSG.LieType.SeitzGeneration CFSG.RankThree.PartOne.KLCE CFSG.RankThree.PartOne.KD4T
+  CFSG.LieType.SeitzGeneration CFSG.RankThree.PartOne.KLCE
 
 namespace ExcPlusLargeF4
 
@@ -44,7 +44,7 @@ theorem exists_conj_rho_F4 {K : Type} [Field K] [CharP K 2] (i : Fin 4) :
   · apply Subtype.ext
     have h := wordRep_conj_rootSL2 (τ := .F4) (L := K) (TableBF4Two.isRoot_orthRoot i)
       (moveTableF4 i).2 A
-    rw [CFSG.LieType.Chevalley.wordProd_smul, hroot] at h
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hroot] at h
     simpa [TableBF4Two.coe_rho] using h
 
 end Main
@@ -64,7 +64,7 @@ theorem ggTorusNoLine_F4Plus_largePrime {K : Type} [Field K] [Finite K] [CharP K
     have h4 : p ≠ 4 := fun h => by subst h; exact absurd hp (by norm_num)
     omega
   have := TableBF4.finite_recipeGroup (K := K)
-  have he := ExcFramesHalf.orderOf_eq_two_of_dvd_add_one hp hp2 hpq
+  have he := orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpq
   set e := TableBF4.recipeEquiv K with he_def
   have hT : SylowTorus (TableBF4.RecipeGroup K) p 4 :=
     (OrdPInnerExc.sylowTorus_F4_two K hp hp3 he).of_mulEquiv e.symm
@@ -85,3 +85,28 @@ end Main
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KLCE
+
+public theorem exists_conj_rho_F4_move
+    {K : Type} [Field K] [CharP K 2] (i : Fin 4) :
+    ∃ g : adjointGroup .F4 K, ∀ A : SL2 K,
+      g * TableBF4Two.rho K i A * g⁻¹ =
+        TableBF4Two.rho K (ExcPlusLargeF4.moveTableF4 i).1 A := by
+  obtain ⟨hne, hroot⟩ := ExcPlusLargeF4.moveTableF4_spec i
+  refine ⟨⟨wordRep .F4 K (ExcPlusLargeF4.moveTableF4 i).2, ?_⟩, fun A => ?_⟩
+  · refine Subgroup.list_prod_mem _ fun x hx => ?_
+    obtain ⟨k, -, rfl⟩ := List.mem_map.1 hx
+    exact weylElt_mem_adjointGroup k 1
+  · apply Subtype.ext
+    have h := wordRep_conj_rootSL2 (τ := .F4) (L := K)
+      (TableBF4Two.isRoot_orthRoot i) (ExcPlusLargeF4.moveTableF4 i).2 A
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hroot] at h
+    simpa [TableBF4Two.coe_rho] using h
+
+end CFSG.StandardType

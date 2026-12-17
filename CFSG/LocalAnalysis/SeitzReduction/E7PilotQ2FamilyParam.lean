@@ -239,7 +239,7 @@ theorem TwoFieldParam.exists_twistAt_single_of_map_eq {N N' : E7Neighbour} {E E'
   let ψ : ∀ M : E7Neighbour, j ∈ M.nodes →
       Matrix.SpecialLinearGroup (Fin 2) K →* M.levi K := fun M hjM =>
     (R.codRestrict (adjointGroup .E7 K) fun A =>
-      EPilot.rootSpan_le_adjointGroup' _ (hRmem M hjM A)).codRestrict (M.levi K) fun A =>
+      HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ (hRmem M hjM A)).codRestrict (M.levi K) fun A =>
         mem_subgroupOf.2 (hRmem M hjM A)
   have hψ : ∀ M hjM A, (((ψ M hjM A : M.levi K) : adjointGroup .E7 K) : ModGL .E7 K) = R A :=
     fun _ _ _ => rfl

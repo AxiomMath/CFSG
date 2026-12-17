@@ -35,7 +35,7 @@ theorem catalogIs_isU4of_three {T : Type} [Group T] (e : T ≃* X₀) :
 
 @[expose] def Q1 : Subgroup (Equiv.Perm (Fin 1782)) := coord_qVec.Q
 
-private theorem Q1_le_suzM : Q1 ≤ suzM :=
+public theorem Q1_le_suzM : Q1 ≤ suzM :=
   fun _ hg => (invE_le_centM (by norm_num) (Q_le_invE hg)).2
 
 private theorem B1_le_invE : B1 ≤ invE 1 := by
@@ -50,7 +50,7 @@ private theorem B1_le_suzM : B1 ≤ suzM :=
 theorem row_hR : IsExtraSpec2 (Q1.subgroupOf suzM) ∧
     Nat.card (Q1.subgroupOf suzM) = 2 ^ Row.suz.rexp := by
   have e : ↥(Q1.subgroupOf suzM) ≃* ↥Q1 := Subgroup.subgroupOfEquivOfLe Q1_le_suzM
-  obtain ⟨h2, hc, hf, hz⟩ := CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv e.symm
+  obtain ⟨h2, hc, hf, hz⟩ := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm
     coord_qVec.isExtraspecialPGroup_Q.1
   refine ⟨⟨h2, hc.trans hf.symm, hf, hz⟩, ?_⟩
   rw [Nat.card_congr e.toEquiv]
@@ -94,7 +94,7 @@ private theorem nonempty_centD_equiv_aSub (x : ↥suzM) (hx : (x : Equiv.Perm (F
     Nonempty (↥(Subgroup.centralizer ({x} : Set ↥suzM)) ≃* ↥aSub) := by
   have hφx : MulAut.conj (⟨hP, hP_mem⟩ : ↥suzM) ⟨fuseXA, fuseXA_mem⟩ = x :=
     Subtype.ext (by rw [hx, dP_eq]; rfl)
-  have hmapx := map_centralizer_singleton (MulAut.conj (⟨hP, hP_mem⟩ : ↥suzM))
+  have hmapx := lmap_centralizer (MulAut.conj (⟨hP, hP_mem⟩ : ↥suzM))
     (⟨fuseXA, fuseXA_mem⟩ : ↥suzM)
   rw [hφx] at hmapx
   have hmapA : (Subgroup.centralizer ({(⟨fuseXA, fuseXA_mem⟩ : ↥suzM)} : Set ↥suzM)).map
@@ -118,7 +118,7 @@ theorem centD_facts (x : ↥suzM) (hx : (x : Equiv.Perm (Fin 1782)) = dP) :
   have hz1 : (⟨fuseXA, aX_mem⟩ : ↥aSub) ≠ 1 := fun h => fuseXA_ne_one (congrArg Subtype.val h)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hord : orderOf (⟨fuseXA, aX_mem⟩ : ↥aSub) = 3 := orderOf_eq_prime hz3 hz1
-  refine ⟨CFSG.HardMathSupport.Timmesfeld.Proving.isQuasisimple_of_mulEquiv' e.symm hq, ?_,
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq, ?_,
     ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans eT⟩, ?_⟩
   · rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hcen, Nat.card_zpowers, hord]
   · rw [Nat.card_congr e.toEquiv, card_aSub]
@@ -149,7 +149,7 @@ private theorem centD_layer (x : ↥suzM) (hx : (x : Equiv.Perm (Fin 1782)) = dP
     simpa using h4
   have hcore :=
     glaPPrimeCore_eq_bot_of_normal_quasisimple Nat.prime_three le_rfl hCn hq hp3 hcent
-  exact ⟨hcore, glaPLayer_eq_of_unique_glaPComponent
+  exact ⟨hcore, HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq
     (glaPComponent_of_normal_quasisimple le_rfl hCn hq hcore) fun J hJ =>
       eq_of_glaPComponent_of_normal_quasisimple Nat.prime_three le_rfl hCn hq hcore hcent hJ⟩
 

@@ -28,7 +28,7 @@ variable {G : Type} [Group G] {L : Subgroup G} {V : Type} [AddCommGroup V]
 
 theorem conjClass_subset_radSub : conjClass (radN φ e z) z ⊆ (radSub φ z e : Set G) := by
   rintro _ ⟨n, hn, rfl⟩
-  exact conj_mem_radSub φ hn (mem_sup_right (mem_zpowers z))
+  exact conj_mem_radSub φ hn (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem exists_lab_of_mem {y : G} (hy : y ∈ conjClass (radN φ e z) z) :
     ∃ x ∈ labSet φ he hzC hz (conjClass (radN φ e z) z),

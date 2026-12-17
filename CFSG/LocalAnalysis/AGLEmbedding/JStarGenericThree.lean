@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarGenericFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamiliesAux
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseGeneric
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +40,7 @@ theorem JStarHypOf.center_quotient_action {Y : Type} [Group Y] [Finite Y] {p B :
     (PerfectAutomorphisms.centerQuotientHom K).comp MulAut.conjNormal
   have hρK : ∀ k : K, ρ k = MulAut.conj (QuotientGroup.mk' (Subgroup.center K) k) := by
     intro k
-    rw [← OuterAutomorphisms.centerQuotient_conj]
+    rw [← PerfectAutomorphisms.centerQuotientHom_conj]
     refine congrArg (PerfectAutomorphisms.centerQuotientHom K) ?_
     ext x
     simp [MulAut.conjNormal_apply, MulAut.conj_apply]
@@ -94,25 +96,6 @@ theorem le_of_isPerfect_of_isSolvable_quotient {Y : Type*} [Group Y] {J N : Subg
   exact (QuotientGroup.eq_one_iff j).mp h2
 
 open CFSG.ComponentClassification.OuterAutomorphisms in
-theorem isSolvable_outer_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Group.IsSolvable (Outer B)) : Group.IsSolvable (Outer A) := by
-  have hmap : (inner A).map (MulAut.congr e : MulAut A ≃* MulAut B).toMonoidHom = inner B := by
-    ext β
-    constructor
-    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-      refine ⟨e a, ?_⟩
-      ext b
-      simp [MulAut.congr, MulAut.conj_apply]
-    · rintro ⟨b, rfl⟩
-      refine ⟨MulAut.conj (e.symm b), ⟨e.symm b, rfl⟩, ?_⟩
-      ext x
-      simp [MulAut.congr, MulAut.conj_apply]
-  have : (inner A).Normal := inner_normal A
-  have : (inner B).Normal := inner_normal B
-  let f : Outer A ≃* Outer B := QuotientGroup.congr (inner A) (inner B) (MulAut.congr e) hmap
-  exact Group.isSolvable_of_isSolvable_injective (f := f.toMonoidHom) f.injective
-
-open CFSG.ComponentClassification.OuterAutomorphisms in
 theorem jStarOfIII (hP1L : KFactP1ThreeLie) (hP1A : KFactP1ThreeAlt)
     (hP1S : KFactP1ThreeSpor) : StmtJStarOfIII := by
   intro Y _ _ p B _ Rb Y₀ Jt Xt L _ _ φ hT hE h K hK huniq hnc hcent
@@ -149,7 +132,7 @@ theorem jStarOfIII (hP1L : KFactP1ThreeLie) (hP1A : KFactP1ThreeAlt)
       obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center K) x
       exact ⟨k, k.2, hρK k⟩
   have hZK : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
-    CFSG.ComponentClassification.BMCase.center_eq_bot_of_isSimpleGroup hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hcardInn :
       Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner (K ⧸ Subgroup.center K)) =
         Nat.card (K ⧸ Subgroup.center K) := by

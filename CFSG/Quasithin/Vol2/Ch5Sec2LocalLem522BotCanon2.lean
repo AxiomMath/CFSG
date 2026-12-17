@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotU4
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalCanon2Common
 public import CFSG.Quasithin.Recognition.AS14216QO2D4
 public import CFSG.Quasithin.Recognition.AS14216QO2J2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,7 +22,7 @@ theorem borelOf_eq_of_perm_three {Y S : Subgroup G} (hS : IsSylowTwoOf S Y)
     (hY : Nonempty (oTwoQuot ↥Y ≃* Equiv.Perm (Fin 3))) : borelOf Y S = S := by
   obtain ⟨e⟩ := hY
   have hcard : Nat.card (OTwoQuot Y) = 2 ^ 1 * 3 := by
-    rw [Nat.card_congr e.toEquiv, card_perm_fin_three]
+    rw [Nat.card_congr e.toEquiv, card_perm_three]
     norm_num
   have h := inf_normalizer_eq_of_card_quot hS le_rfl (by norm_num) (by decide) hcard
   unfold borelOf
@@ -49,11 +50,11 @@ theorem false_of_autJ2_entryC {L₂ Y S : Subgroup G} (hSY : IsSylowTwoOf S Y)
     norm_num
   have hS2 : IsPGroup 2 ↥S := hSY.2.1
   have hSyl' : IsSylowTwoOf S (L₂ ⊔ S) :=
-    C124.L2.isSylowTwoOf_sup_of_normalizing hSL hS2 hSyl
+    S151S4.sylow_sup_of_normalizes hSL hS2 hSyl
   obtain ⟨e⟩ := h5
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (pCoreOf_isPGroup 2 (L₂ ⊔ S))
   have hX : Nat.card ↥(L₂ ⊔ S) = 2 ^ (3 + a) * 15 := by
-    rw [card_eq_card_oTwoQuot_mul_card_pCoreOf, Nat.card_congr e.toEquiv, card_perm_fin_five, ha,
+    rw [card_eq_card_oTwoQuot_mul_card_pCoreOf, Nat.card_congr e.toEquiv, card_perm_five, ha,
       pow_add]
     ring
   have h1 := card_sylow_eq_pow hSyl'.1 hSyl' (by decide) hX

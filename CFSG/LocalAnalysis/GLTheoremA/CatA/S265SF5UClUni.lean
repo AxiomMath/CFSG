@@ -15,7 +15,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -61,7 +60,7 @@ theorem false_of_classicalModel_psu {G : Type} [Group G] [Finite G] {n f : ℕ}
     (hJc : Nat.card J = ordTwistedA 4 (2 ^ e)) : False := by
   have hadm := hG.1
   obtain ⟨-, -, hn3, hne⟩ := hadm
-  obtain ⟨K, _, hU, -, ⟨θ⟩⟩ := CanonU3.exists_primeFormP_mulEquiv_of_statedModel_uni hG
+  obtain ⟨K, _, hU, -, ⟨θ⟩⟩ := HardMathSupport.Curtis.Coordinator.SeitzTower.exists_primeFormP_mulEquiv_of_statedModel hG
   obtain ⟨A, c, -, hA, hβeq⟩ := exists_primeFormConjHom_pow_scalar_of_mem_innAutDerived hU
     (isPrimeFormGram_idGram (n := n)) hn3 (fun h => hne (by rw [h.1, h.2])) (p := 5)
     ((mem_innAutDerived_congr θ).2 hβ) (by rw [← map_pow, hβ5, map_one])
@@ -71,7 +70,7 @@ theorem false_of_classicalModel_psu {G : Type} [Group G] [Finite G] {n f : ℕ}
   let eJ := J.equivMapOfInjective (θ : G →* primeFormP hU (idGram K n)) θ.injective
   refine false_of_component_primeForm_five hU A hA hβA
     (T := J.map (θ : G →* primeFormP hU (idGram K n))) ?_ ?_ h5 h25 ?_
-  · rw [← hβeq, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr θ β]
+  · rw [← hβeq, GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k θ β]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map θ hJ
   · rw [← Subgroup.map_center_eq eJ, hZ, Subgroup.map_bot]
   · rw [← hJc]

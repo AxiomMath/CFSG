@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec15.ThmDA10Core
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneLie
 import CFSG.GH74.Orders.LieType
 import CFSG.Sporadic.SchreierLemmas.OrderThree
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -28,7 +30,7 @@ theorem isElemAbelian_Ebar : CFSG.Open.IsElemAbelian 3 Ebar :=
 private theorem exists_conj_mem_Ebar_of_cycleType_three {x : alternatingGroup (Fin 10)}
     (hcyc : (x : Perm (Fin 10)).cycleType = {3}) :
     ∃ g : alternatingGroup (Fin 10), g * x * g⁻¹ ∈ Ebar := by
-  have hsupp : (x : Perm (Fin 10)).support.card + 2 ≤ Fintype.card (Fin 10) := by
+  have hsupp : (x : Perm (Fin 10)).supportFinset.card + 2 ≤ Fintype.card (Fin 10) := by
     rw [Fintype.card_fin, ← Equiv.Perm.sum_cycleType, hcyc]
     decide
   have hconj : IsConj (x : Perm (Fin 10)) (ec : Perm (Fin 10)) :=
@@ -39,7 +41,7 @@ private theorem exists_conj_mem_Ebar_of_cycleType_three {x : alternatingGroup (F
 private theorem exists_conj_mem_Ebar_of_cycleType_three_three {x : alternatingGroup (Fin 10)}
     (hcyc : (x : Perm (Fin 10)).cycleType = {3, 3}) :
     ∃ g : alternatingGroup (Fin 10), g * x * g⁻¹ ∈ Ebar := by
-  have hsupp : (x : Perm (Fin 10)).support.card + 2 ≤ Fintype.card (Fin 10) := by
+  have hsupp : (x : Perm (Fin 10)).supportFinset.card + 2 ≤ Fintype.card (Fin 10) := by
     rw [Fintype.card_fin, ← Equiv.Perm.sum_cycleType, hcyc]
     decide
   have hconj : IsConj (x : Perm (Fin 10))
@@ -99,12 +101,6 @@ theorem exists_conj_mem_Ebar_of_orderOf_eq_three {x : alternatingGroup (Fin 10)}
   · exact exists_conj_mem_Ebar_of_cycleType_three (by simpa using hcyc)
   · exact exists_conj_mem_Ebar_of_cycleType_three_three (by simpa using hcyc)
   · exact exists_conj_mem_Ebar_of_cycleType_three_three_three (by simpa using hcyc)
-
-private theorem factorization_alternatingGroup_fin_ten :
-    (Nat.card (alternatingGroup (Fin 10))).factorization 3 = 4 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin,
-    show (10 : ℕ).factorial / 2 = 3 ^ 4 * 22400 by norm_num]
-  exact CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.factorization_three_pow_mul 4 (by norm_num)
 
 private noncomputable def sylowPstA10 : Sylow 3 (alternatingGroup (Fin 10)) :=
   Sylow.ofCard Pst (by rw [card_Pst, factorization_alternatingGroup_fin_ten]; norm_num)
@@ -219,7 +215,7 @@ private theorem factorization_card_of_quotient_eq_four
     (hZ3 : ¬ 3 ∣ Nat.card Z) (e : X ⧸ Z ≃* alternatingGroup (Fin 10)) :
     (Nat.card X).factorization 3 = 4 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Z,
-    Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+    Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hZ3, add_zero, Nat.card_congr e.toEquiv]
   exact factorization_alternatingGroup_fin_ten
 
@@ -453,7 +449,7 @@ theorem nonempty_a10Frame (c : Ctx82E3 D)
     obtain ⟨e⟩ := hA
     have h1 : Nat.card (c.Lbar ⧸ Subgroup.center c.Lbar) = 1814400 := by
       rw [Nat.card_congr e.toEquiv,
-        CFSG.RankThree.PartTwo.Sec15.ThmD.card_alternatingGroup_fin_ten]
+        card_alt_ten]
     have h2 : Nat.card (c.Lbar ⧸ Subgroup.center c.Lbar) = 9828 := by
       rw [CFSG.GH74.card_of_lieModel_PSL (by norm_num) hLie]
       norm_num [CFSG.Open.ordA]

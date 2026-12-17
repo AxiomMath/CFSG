@@ -24,7 +24,7 @@ theorem thetaF4_eq : thetaF4 = thetaF4' := by
   have hX0 : X = 0 := by
     by_contra hne
     have hpos := iform_self_pos hne
-    rw [iform_eq_sum_single X X] at hpos
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
     simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
     exact lt_irrefl _ hpos
   exact sub_eq_zero.1 hX0

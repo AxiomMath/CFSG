@@ -30,10 +30,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -72,13 +70,13 @@ public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import Certificates.Certificate2195
 public import Certificates.Certificate3157
-public import Certificates.Certificate3164
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -199,7 +197,7 @@ theorem pow_six_eq_one_of_forall_inv_mul_mem {P : Type*} [Group P]
         (Subgroup.zpowers_le.mpr hm)
         (by rw [hM3, Nat.card_zpowers, orderOf_eq_prime (h3 m) hm1])
       have hφm : φ m ∈ Subgroup.zpowers m := hzM ▸ hφM m hm
-      obtain ⟨k, hk, hφk⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers (h3 m) hφm
+      obtain ⟨k, hk, hφk⟩ := exists_pow_lt_three_of_mem_zpowers (h3 m) hφm
       interval_cases k
       · exfalso
         apply hm1
@@ -256,7 +254,7 @@ theorem conj_mul_inv_mem_of_index_three {F M : Subgroup G} (hFe : IsElemAbelian 
   rw [hset] at hx'
   obtain ⟨m, hm, w, hw, hmw⟩ := hx'
   have hmw : m * w = a * f * a⁻¹ := hmw
-  obtain ⟨j, hj, rfl⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hf3 hw
+  obtain ⟨j, hj, rfl⟩ := exists_pow_lt_three_of_mem_zpowers hf3 hw
   have haM' : ∀ n ∈ M, a⁻¹ * n * a = n := fun n hn => by
     calc a⁻¹ * n * a = a⁻¹ * (a * n * a⁻¹) * a := by rw [haM n hn]
       _ = n := by group

@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Claim1Assembly
 import Mathlib.Tactic.Group
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -16,14 +17,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem zpow_eq_one_or_self {u : G} (hu : u * u = 1) (k : ℤ) : u ^ k = 1 ∨ u ^ k = u := by
-  have h2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 theorem mem_zpowers_sup_zpowers {z₁ z₂ : G} (hz₁ : z₁ * z₁ = 1) (hz₂ : z₂ * z₂ = 1)
     (hc : z₁ * z₂ = z₂ * z₁) {w : G} (hw : w ∈ Subgroup.zpowers z₁ ⊔ Subgroup.zpowers z₂) :
     w = 1 ∨ w = z₁ ∨ w = z₂ ∨ w = z₁ * z₂ := by
@@ -32,10 +25,10 @@ theorem mem_zpowers_sup_zpowers {z₁ z₂ : G} (hz₁ : z₁ * z₁ = 1) (hz₂
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (((show Commute z₁ z₂ from hc).zpow_zpow i j).eq)
-  obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc').mp hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc').mp hw
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rcases zpow_eq_one_or_self hz₁ i with h1 | h1 <;> rcases zpow_eq_one_or_self hz₂ j with h2 | h2 <;>
+  rcases zpow_eq_one_or_eq hz₁ i with h1 | h1 <;> rcases zpow_eq_one_or_eq hz₂ j with h2 | h2 <;>
     simp [h1, h2]
 
 end Generic

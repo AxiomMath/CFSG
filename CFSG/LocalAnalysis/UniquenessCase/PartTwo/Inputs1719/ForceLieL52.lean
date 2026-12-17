@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214Lin2
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofExcInner
 public import CFSG.RankThree.PartOne.SEITZ7.D4CentN
 public import CFSG.GH74.Generic.Context
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -95,7 +98,7 @@ theorem l52_sylow_three {X : Type} [Group X] [Finite X] (hX : LieModel X .PSL 5 
     (fun P => by rw [CFSG.GroupTheory.GL52.syl3_card_sylow P]; norm_num)
   let S' : Sylow 3 CFSG.GroupTheory.GL52.G52 :=
     S.mapSurjective (f := φ.toMonoidHom) φ.surjective
-  obtain ⟨c, hc⟩ := CFSG.GroupTheory.GL52.exists_eq_map_conj_sylow R₀ S'
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj R₀ S'
   set ψ : X ≃* CFSG.GroupTheory.GL52.G52 := φ.trans (MulAut.conj c⁻¹) with hψ
   have hSψ : (S : Subgroup X).map ψ.toMonoidHom = CFSG.GroupTheory.GL52.syl3R := by
     have h1 : (S : Subgroup X).map ψ.toMonoidHom =
@@ -189,7 +192,7 @@ theorem false_of_frattini_five {X : Type} [Group X] [Finite X]
   have h1111040 : Y.index ∣ 1111040 :=
     index_dvd_of_sylow_le (p := 3) (k := 2) (by rw [hX]; norm_num) (by norm_num) S hSY
   have hmod : Y.index ≡ 1 [MOD 3] :=
-    CFSG.RankThree.PartOne.SEITZ7.index_modEq_one_of_normalizer_le S hNY
+    index_modEq_one_of_normalizer_le S hNY
   have h1085 : Y.index ∣ 1085 := Nat.dvd_gcd h9765 h1111040
   obtain ⟨k, hk⟩ := h5i
   rw [hk] at h1085 hmod
@@ -213,13 +216,13 @@ theorem false_of_cover_L52
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian X hq⟩
   have hZ : center X = ⊥ :=
     CFSG.OddStandard.SmallF3.HypA2Leaves.a2l_center_eq_bot_psl52 hq' (LieModel.of_mulEquiv e hL)
-  obtain ⟨f⟩ := CFSG.GH74.Generic.nonempty_mulEquiv_of_center_eq_bot hZ e.symm
+  obtain ⟨f⟩ := equiv_of_centre_bot hZ e.symm
   have hX : LieModel X .PSL 5 2 1 := LieModel.of_mulEquiv f.symm hL
   obtain ⟨K, _, _, hK, ⟨g⟩⟩ :=
-    CFSG.RankThree.PartTwo.Sec21.Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one
+    Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one
       (hX.statedClassicalModel_of_ne_zero (by norm_num))
   have hinn : ∀ τ : MulAut X, τ ^ 3 = 1 → τ ∈ (MulAut.conj : X →* MulAut X).range :=
-    CFSG.RankThree.PartTwo.Sec21.Item211Lie2Proof.mem_range_conj_of_mulEquiv g
+    mem_range_conj_of_mulEquiv g
       fun β hβ => by
         obtain ⟨y, hy⟩ :=
           CFSG.RankThree.PartTwo.Sec21.Hering214.inner_of_pow_three_eq_one hK (by norm_num) hβ

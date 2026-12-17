@@ -49,7 +49,7 @@ theorem DeltaTowerAt.of_primeFormP {ℓ f : ℕ} {K : Type} [Field K] (hU : Unit
   obtain ⟨-, -, hcard, -⟩ := unitary_full_diagonal_outer_order hU hN hq
   refine DeltaTowerAt.of_card_not_dvd hp (primeFormD hU ((1 : GL (Fin N) K) :
     Matrix (Fin N) (Fin N) K))
-    (fun γ α _ => OuterDerived.commutator_mem_primeFormD hU hN hq γ α) ?_
+    (fun γ α _ => GH74.Generic.BProg.B2.T4.T4OutCore.commutator_mem_primeFormD' hU hN hq γ α) ?_
   rw [hcard]
   exact hd
 

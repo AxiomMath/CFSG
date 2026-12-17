@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeOmMinusFrame
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -160,7 +162,7 @@ theorem exists_twoLocal_of_frame (hQ : (polarBilin Q).Nondegenerate)
   let s : V ≃ₗ[ZMod 2] V := eichler Q u v
   have hss : s * s = 1 := by
     dsimp only [s]
-    rw [eichler_mul huv huv, vec_add_self, eichler_zero_right]
+    rw [eichler_mul huv huv, add_self_V, eichler_zero_right]
   have hsa0 : s (a 0) = a 1 := by
     dsimp only [s]
     rw [eichler_apply huQ huv]
@@ -173,7 +175,7 @@ theorem exists_twoLocal_of_frame (hQ : (polarBilin Q).Nondegenerate)
     simp only [h1, h2, hvQ, zero_mul, add_zero, zero_smul, one_smul]
     rw [sub_eq_add_neg, ZModModule.neg_eq_self]
     dsimp only [u]
-    linear_combination (norm := module) (vec_add_self (a 0))
+    linear_combination (norm := module) (add_self_V (a 0))
   have ha01 : a 0 ≠ a 1 := by
     intro h
     have h1 : polar Q (a 0) (b 1) = 1 := by rw [h, (hp 1).ab]

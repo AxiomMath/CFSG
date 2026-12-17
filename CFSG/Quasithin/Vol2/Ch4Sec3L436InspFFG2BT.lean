@@ -34,8 +34,6 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -77,7 +75,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
@@ -86,8 +83,7 @@ public import CFSG.SignalizerFunctorTheorem.NonLocalExc.Unipotent
 public import CFSG.Sporadic.Schreier.TitsOther
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -96,35 +92,6 @@ namespace CFSG.Quasithin.H13.Ch4
 namespace FFG2
 
 open CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-theorem card_sup_dvd_of_le_normalizer {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) ∣ Nat.card A * Nat.card B := by
-  have hA : A ≤ A ⊔ B := le_sup_left
-  have hn : (A.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hA).mpr (sup_le Subgroup.le_normalizer hB)
-  let ψ : ↥B →* ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B) :=
-    (QuotientGroup.mk' _).comp (Subgroup.inclusion le_sup_right)
-  have hψ : Function.Surjective ψ := by
-    intro z
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
-    have hx : (x : G) ∈ ((B ⊔ A : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact x.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right B A hB] at hx
-    obtain ⟨b, hb, a, ha, hba⟩ := hx
-    refine ⟨⟨b, hb⟩, ?_⟩
-    rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have h : (((Subgroup.inclusion le_sup_right ⟨b, hb⟩)⁻¹ * x : ↥(A ⊔ B)) : G) = a := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, ← hba]
-      simp
-    rw [h]
-    exact ha
-  have h1 : Nat.card ↥(A.subgroupOf (A ⊔ B)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (A ⊔ B)), h1,
-    mul_comm (Nat.card A)]
-  exact mul_dvd_mul_right (Subgroup.card_dvd_of_surjective hψ) _
 
 theorem dvd_of_dvd_card_parabolic
     {K : Type} [Field K] [Finite K] [CharP K 2] {m p : ℕ} (hK : Nat.card K = 2 ^ m)
@@ -137,7 +104,7 @@ theorem dvd_of_dvd_card_parabolic
   have hMN : parabolicLevi Tag.G2 K {i} ≤
       Subgroup.normalizer (parabolicRadical Tag.G2 K {i} : Set (ModGL Tag.G2 K)) :=
     hMP.trans (parabolicSubgroup_le_normalizer_parabolicRadical {i})
-  have hPdvd := card_sup_dvd_of_le_normalizer hMN
+  have hPdvd := uc22p22j_card_sup_dvd hMN
   rw [hsup] at hPdvd
   obtain ⟨ρ, hρ, hrange⟩ :=
     CFSG.QuasithinUnique.Vol2Native.A312L.exists_rankOne_injective (K := K) (τ := Tag.G2) i
@@ -187,7 +154,7 @@ theorem dvd_of_dvd_card_parabolic
     · rw [Set.mem_singleton_iff] at hα
       subst hα
       exact isRoot_neg_single Tag.G2 i
-  have hMdvd := card_sup_dvd_of_le_normalizer hHnorm
+  have hMdvd := uc22p22j_card_sup_dvd hHnorm
   rw [← hMeq] at hMdvd
   have hL : Nat.card ρ.range = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hρ).toEquiv,
@@ -231,7 +198,7 @@ theorem inspFFG2_holds :
   obtain ⟨S₀⟩ : Nonempty (Sylow 2 ↥K) := inferInstance
   obtain ⟨Y, -, -, hYN, -, -, -, -, hYcard, -⟩ :=
     CFSG.Quasithin.H13.KG22.torusOut_of_isPSL2 (by omega) hK
-      (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S₀)
+      (L32A.C.SkPf.isSylowTwoOf_sylow S₀)
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥Y) p (hYcard ▸ hpn)
   let R : Subgroup ↥(CFSG.Open.quasithinG2 F) := (S₀ : Subgroup ↥K).map K.subtype
   have hR2 : IsPGroup 2 ↥R := S₀.isPGroup.map K.subtype
@@ -248,7 +215,7 @@ theorem inspFFG2_holds :
   obtain ⟨M, hMc, hPM⟩ := (eq_top_or_exists_le_coatom P).resolve_left hPtop
   obtain ⟨K', _, _, _, φ, hK'card, -, hres, -⟩ :=
     CFSG.QuasithinUnique.Setup.X6.even_rank_two_residual_G2 hCE
-      (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S)
+      (L32A.C.SkPf.isSylowTwoOf_sylow S)
   obtain ⟨-, -, hmax, -⟩ := hres
   have hSM : (S : Subgroup ↥(CFSG.Open.quasithinG2 F)) ≤ M :=
     Subgroup.le_normalizer.trans (hSP.trans hPM)

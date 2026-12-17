@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CParityCore
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CParityOrth
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelFamily
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointAction (Points)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit
   (stated_pointFamily_fixed)
-
-private theorem two_pow_mod_three {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, hm⟩ := hn
-  rw [hm, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 private theorem card_points_eq {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) : Nat.card (Points Q) = Nat.card (singularLinesIn Q ⊤) :=
@@ -77,7 +73,7 @@ theorem parityCoreOmMinus_holds : ParityCoreOmMinus := by
     have hpts : Nat.card (Points (quadMinus n K b c)) = (2 ^ (n - 1) - 1) * (2 ^ n + 1) := by
       rw [card_points_eq, ← h4, h3]
       exact h2.symm
-    have ha := two_pow_mod_three (Nat.Even.sub_odd (by omega) hn odd_one)
+    have ha := two_pow_mod_three_odd (Nat.Even.sub_odd (by omega) hn odd_one)
     have hb : 2 ^ n = 2 * 2 ^ (n - 1) := by
       rw [← pow_succ']
       congr 1

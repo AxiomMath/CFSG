@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatT3Perm
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -22,7 +23,7 @@ theorem three_m22
   by_contra hnot
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc22 : Subgroup.center ↥NativeSporadic.M22 = ⊥ := m22_center_eq_bot'
+  have hc22 : Subgroup.center ↥NativeSporadic.M22 = ⊥ := J4.center_M22
   have : IsSimpleGroup ↥NativeSporadic.M22 := CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
   have : Finite ↥NativeSporadic.M22 := CFSG.Sporadic.Mathieu.fam_m22_simplicity.1
   obtain ⟨⟨ψ⟩, hperf⟩ : Nonempty (↥Q ⧸ Subgroup.center ↥Q ≃* ↥NativeSporadic.M22) ∧

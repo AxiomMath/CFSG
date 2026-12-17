@@ -7,6 +7,16 @@ public import CFSG.Quasithin.Background.C1PackClassG
 public import CFSG.Quasithin.Background.C118NoOuter
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.Quasithin.Vol2.Ch3xC58NSGamma
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -17,14 +27,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C5
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSolvable_of_alt3 {K : Subgroup G} (h : IsAltType K 3) : Group.IsSolvable ↥K := by
-  obtain ⟨α, -, hker, -⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥K) := (CFSG.pCore_isPGroup (p := 2)).isNilpotent
-  have : Group.IsSolvable ↥(alternatingGroup (Fin 3)) := Group.isSolvable_of_comm (by decide)
-  exact Group.isSolvable_of_ker_le_range (CFSG.pCore 2 ↥K).subtype α
-    (by rw [hker, Subgroup.range_subtype])
 
 theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubnormal)
     {T H R M₀ N : Subgroup G} (hTsylH : IsSylowTwoOf T H) (hchar : CharTwo H)
@@ -40,11 +42,11 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
   have hminH : MinParabolic H T N := ⟨hTsylH, hTn, hN⟩
   have hTR : T ≤ normalizer (R : Set G) := hTM₀.trans hM₀R
   have hncH : NoCharNormal R H := fun C hCR hC1 hCchar hHC =>
-    hNC C hCR hC1 hHC (hM₀R.trans (normalizer_le_normalizer_of_characteristic hCR hCchar))
+    hNC C hCR hC1 hHC (hM₀R.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCR hCchar))
   have hR2 : IsPGroup 2 R := hT2.to_le hRT
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]; exact sup_twoResidual_eq hTsylH
+    rw [sup_comm, ← H13.twoResidual_eq_oTwoUpper_bridge]; exact sup_twoResidual_eq hTsylH
   obtain ⟨P, hPKR, hRP, hPN, hRsylP, hRnP, hPmax, -, -, hncP⟩ :=
     minimal_parabolic_subgroup_over_normal_Sylow_part (p := 2) hTsylH hminH.maximal.1 hminH.le
       (fun Y hTY hYH => hminH.le_of_lt hTY hYH) hKH (le_normalizer_oTwoUpper H) hKT
@@ -54,7 +56,7 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
   have hKRn : H ≤ normalizer ((oTwoUpper H ⊔ R : Subgroup G) : Set G) := by
     calc H = oTwoUpper H ⊔ T := hKT.symm
       _ ≤ _ := sup_le (le_sup_left.trans Subgroup.le_normalizer)
-        (fun t ht => C1.mem_normalizer_sup (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
+        (fun t ht => mem_normalizer_sup' (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
   have hcharKR : CharTwo (oTwoUpper H ⊔ R) :=
     A4.charTwo_of_normal (sup_le hKH (hRT.trans hTH)) hKRn hchar
   have hcharP : CharTwo P := C1GN.charTwo_of_le hcharKR hRsyl hRP.le hPKR
@@ -63,7 +65,7 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
   rcases h126 G C₁ C₂ hC P R (C1GN.IsSQTKTC.mono hPH hSQ) hminP.isSylow hcharP
       (minParabolic_iff.mp hminP).1 with h1 | h2 | ⟨r, K, hr, hK, -, hres, hperm, htrans⟩
   · exfalso
-    refine hncP (C₁ R) (h1Z.trans (C1GN.omegaOneCenterOf_le_self R)) h1ne h1char ?_
+    refine hncP (C₁ R) (h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le R)) h1ne h1char ?_
     have hPC : P ≤ centralizer (C₁ R : Set G) :=
       Subgroup.le_centralizer_iff.mpr (h1.trans inf_le_right)
     exact hPC.trans (Subgroup.centralizer_le_normalizer _)
@@ -111,7 +113,7 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
     by_contra hne
     have hlt : X ⊔ T < H := lt_of_le_of_ne (sup_le hXH hTH) hne
     exact hLN ((hLX.trans le_sup_left).trans (hminH.le_of_lt le_sup_right hlt))
-  have hgen : oTwoUpper H ≤ X := oTwoUpper_le_of_le_sup hXT.ge hT2 hTX
+  have hgen : oTwoUpper H ≤ X := SBd2.oTwoUpper_le_of_le_sup_two hXT.ge hT2 hTX
   have hindex : (T ⊓ normalizer (L : Set G)).relIndex T ≤ 2 := by
     by_contra hlt
     push Not at hlt
@@ -173,13 +175,13 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
     · exact Or.inl h
     · exfalso
       apply hnsolv
-      have hLs : Group.IsSolvable ↥L := isSolvable_of_alt3 h3'
+      have hLs : Group.IsSolvable ↥L := H13.A5.isSolvable_of_isAltType_three h3'
       have hXs : Group.IsSolvable ↥X := by
         by_cases hTL : T ≤ normalizer (L : Set G)
         · have hXL : X ≤ L := iSup₂_le fun g hg => by
             rw [conjSubgroup_eq_iff_mem_normalizer.mpr (hTL hg)]
           exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hXL)
-        · obtain ⟨t, htT, htL⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+        · obtain ⟨t, htT, htL⟩ := not_le_iff_exists_mem_notMem.mp hTL
           have hidx2 : (T ⊓ normalizer (L : Set G)).relIndex T = 2 := by
             have h1 : (T ⊓ normalizer (L : Set G)).relIndex T ≠ 1 := fun h =>
               htL (((Subgroup.relIndex_eq_one.mp h).trans inf_le_right) htT)
@@ -204,7 +206,7 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
               rw [e, ← conjSubgroup_conjSubgroup, conjSubgroup_eq_iff_mem_normalizer.mpr hgt]
               exact le_sup_right
           have hLtN : conjSubgroup L t ≤ normalizer (L : Set G) :=
-            le_normalizer_of_commute fun a ha b hb => (hcommt b hb a ha).symm
+            shift_le_normalizer_of_comm fun a ha b hb => (hcommt b hb a ha).symm
           have hLts : Group.IsSolvable ↥(conjSubgroup L t) := by
             have e : conjSubgroup L t = L.map (MulAut.conj t⁻¹).toMonoidHom := by
               ext y
@@ -214,12 +216,12 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
             exact Group.isSolvable_of_isSolvable_injective
               (f := ((L.equivMapOfInjective _ (MulAut.conj t⁻¹).injective).symm.toMonoidHom))
               (MulEquiv.injective _)
-          have hsup := CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hLtN hLs hLts
+          have hsup := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hLtN hLs hLts
           exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hXLt)
       have hTs : Group.IsSolvable ↥T := by
         have := hT2.isNilpotent
         infer_instance
-      have hXTs := CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hTX hXs hTs
+      have hXTs := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTX hXs hTs
       rw [hXT] at hXTs
       exact hXTs
     · exact Or.inr h5
@@ -227,7 +229,7 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
     intro q hq k hk
     have hqN : q ∈ normalizer (L : Set G) :=
       (normal_subgroupOf_iff_le_normalizer le_sup_left).mp
-        (C1Pack.isBlock2_normal_sup_pCore hB).2 (mem_sup_right hq)
+        (C1Pack.isBlock2_normal_sup_pCore hB).2 (Subgroup.mem_sup_right hq)
     have hy : ∀ l ∈ L, q * l * q⁻¹ * l⁻¹ ∈ blockQ L := by
       intro l hl
       rw [C1Pack.blockQ_eq_inf_pCoreOf hB]
@@ -242,13 +244,13 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
     have e : k * q * k⁻¹ * q⁻¹ = (q * k * q⁻¹ * k⁻¹)⁻¹ := by group
     rw [e]; exact inv_mem h1
   set U := ⨆ (g : G) (_ : g ∈ T), conjSubgroup (blockU L) g with hU
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Campbell.blockQ_le_self L)
   have hUconj : ∀ g : G, conjSubgroup (blockU L) g ≤ conjSubgroup L g := fun g =>
     conjSubgroup_mono hUL g
   have hXU : X ≤ normalizer (U : Set G) := by
     refine iSup₂_le fun g' hg' => ?_
     intro x hx
-    refine mem_normalizer_iSup fun g => mem_normalizer_iSup fun hg => ?_
+    refine mem_normalizer_iSup_of_forall fun g => mem_normalizer_iSup_of_forall fun hg => ?_
     by_cases heq : conjSubgroup L g' = conjSubgroup L g
     · rw [heq] at hx
       have h1 := conjSubgroup_mono (C1.le_normalizer_blockU L) g
@@ -263,15 +265,15 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
   have hCH : T ⊓ centralizer (U : Set G) ≤ pCoreOf 2 H := by
     set Y := H ⊓ centralizer (U : Set G) with hY
     have hYn : H ≤ normalizer (Y : Set G) := fun h hh =>
-      mem_normalizer_inf (Subgroup.le_normalizer hh) (mem_normalizer_centralizer (hHU hh))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer hh) (mem_normalizer_centralizer_of_mem (hHU hh))
     rcases hminH.le_kerIn_or_twoResidual_le inf_le_left hYn with hYJ | hKY
     · have hJS := hminH.isSylowTwoOf_pCoreOf_kerIn
-      refine le_of_isPGroup_of_normal hJS ?_ ((inf_le_inf_right _ hTH).trans hYJ)
+      refine E2.le_of_normal_sylow' hJS ?_ ((inf_le_inf_right _ hTH).trans hYJ)
         (hT2.to_le inf_le_left)
       exact hminH.kerIn_le_H.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
     · exfalso
       have hLK : L ≤ twoResidual H := by
-        rw [F6.twoResidual_eq_oTwoUpper, C1Pack.isShort2_eq_oTwoUpper hshort]
+        rw [H13.twoResidual_eq_oTwoUpper_bridge, C1Pack.isShort2_eq_oTwoUpper hshort]
         exact oTwoUpper_mono hLH
       have hUU : blockU L ≤ U := le_iSup₂_of_le (1 : G) (one_mem T) (by rw [conjSubgroup_one])
       have hLC : L ≤ centralizer (blockU L : Set G) :=
@@ -290,8 +292,8 @@ theorem exists_blockConfigNS (h126 : TheoremC126) (hMPB : MinParabolicBlockSubno
     have hBP : IsBlock2 P L := hblkP.1
     have h1 : blockQ L ≤ pCoreOf 2 P := by
       rw [C1Pack.blockQ_eq_inf_pCoreOf hBP]; exact inf_le_right
-    exact (C1.blockU_le_blockQ hshort).trans
-      (h1.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hminP.isSylow))
+    exact (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans
+      (h1.trans (pCoreOf_le_of_isSylowTwoOf hminP.isSylow))
   · exact RankOneRecog.isSylowTwoOf_inf_of_subnormal hTsylH hLH hB.2.2
   · intro g hg
     by_cases heq : conjSubgroup L g = L

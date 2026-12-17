@@ -36,3 +36,15 @@ structure CaseAData (D : Type) [Group D] (t : D) where
     ∀ y : X, orderOf y = 3 → ¬ 7 ∣ Nat.card ↥(centralizer ({y} : Set X))
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+open Subgroup
+variable {D : Type} [Group D] [Finite D] {t : D} {K : Subgroup D}
+
+public theorem DShape.orderOf_t (h : DShape D t K) : orderOf t = 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact orderOf_eq_prime (by rw [pow_two]; exact h.t_sq) h.t_ne
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA

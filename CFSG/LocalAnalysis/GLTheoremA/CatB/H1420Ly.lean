@@ -17,7 +17,6 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.LieComp3
 import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
 import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDown
 import CFSG.Sporadic.Bridge.Catalogue
-import CFSG.Sporadic.McL
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1415b
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeALocalBase
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeL1Orb
@@ -28,6 +27,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ZMathHS5
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Main
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
 public import Certificates.Data.U62Rank.Check
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -41,7 +42,7 @@ theorem i1420LyA_holds : I1420LyA := by
   have hOrd := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
   have hb := CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hD : ∀ q : ℕ, KDChevDownQ 3 q := fun q =>
     kdChevDownQ_three_of_lieComp lieComp_holds q
   have hF : ∀ m : ℕ, m.factorial / 2 ≠ sporOrd .McL := fun m =>

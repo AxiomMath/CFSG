@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14Ctx
 public import CFSG.Quasithin.EmptyFaithful.SBd7Case3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +33,7 @@ theorem RestHyp.centralizer_S (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : St
     fun s hs => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨r.S_le_YL hs, r.S_le_D ht'T hs⟩
   have hXN : Sgp153 T V₁ ≤ Subgroup.normalizer (X : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs,
-      S153F.mem_normalizer_centralizer_of_mem_normalizer (hSYLD hs)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (hSYLD hs)⟩
   by_contra hw1
   have hwX : w ∈ X := by
     refine ⟨hwS, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -152,11 +154,11 @@ theorem RestHyp.V₁_eq_center (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : S
     simpa [mul_assoc] using h3
   have hQ'2 : IsPGroup 2 ↥(B6.conjSub t'⁻¹ (Sgp153 T V₁ ⊓ L)) := by
     obtain ⟨n, hn⟩ := hQ2.exists_card_eq
-    exact IsPGroup.of_card (n := n) (by rw [card_conjSub', hn])
+    exact IsPGroup.of_card (n := n) (by rw [H13.F431.U42Aut.conjSub_card, hn])
   have hQ'Q : B6.conjSub t'⁻¹ (Sgp153 T V₁ ⊓ L) ≤ Sgp153 T V₁ ⊓ L :=
     r.le_Q_of_two (hQ'le.trans r.YL_le_B) hQ'2
   have hQ'eq : B6.conjSub t'⁻¹ (Sgp153 T V₁ ⊓ L) = Sgp153 T V₁ ⊓ L :=
-    Subgroup.eq_of_le_of_card_ge hQ'Q (by rw [card_conjSub'])
+    Subgroup.eq_of_le_of_card_ge hQ'Q (by rw [H13.F431.U42Aut.conjSub_card])
   have hQt : ∀ q ∈ Sgp153 T V₁ ⊓ L, t' * q * t'⁻¹ ∈ Sgp153 T V₁ ⊓ L := by
     intro q hq
     have : q ∈ B6.conjSub t'⁻¹ (Sgp153 T V₁ ⊓ L) := by rw [hQ'eq]; exact hq
@@ -197,7 +199,7 @@ theorem RestHyp.V₁_eq_center (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : S
     have hz'mem := hA z' hz'Q hcomm
     have hcomm2 : ∀ a ∈ V₂, ∀ b ∈ centerOf L, a * b = b * a := fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp hb.2 a ((r.V₂_le_Q ha).2)
-    obtain ⟨v, hv, w, hw, hvw⟩ := mem_sup_of_commute' hcomm2 hz'mem
+    obtain ⟨v, hv, w, hw, hvw⟩ := exists_mul_of_mem_sup_of_comm hcomm2 hz'mem
     have hwQ : w ∈ Sgp153 T V₁ ⊓ L := hZQ hw
     have hwv : w = v⁻¹ * z' := by rw [hvw]; group
     have hw1 : w = 1 := by

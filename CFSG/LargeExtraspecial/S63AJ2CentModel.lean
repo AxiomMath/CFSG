@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.S8CBFCrit
 public import CFSG.Sporadic.SmallOddCore.J2Local
 public import CFSG.GH74.Generic.S45.LSporWit
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelCentralizers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Sporadic.OddCore.PerfWit5148
 
 public section
 
@@ -100,7 +102,7 @@ theorem centConcl_j2_t₂ :
     simpa using h
   have hperf : ⁅genOf 315 j2C2Gens, genOf 315 j2C2Gens⁆ = genOf 315 j2C2Gens :=
     (GH74.Generic.S45.perfWitOK_spec (by norm_num)
-      (GH74.Generic.S45.perfWit_of_all GH74.Generic.S45.perfWit_j2_2A _ hmem rfl)).1
+      (GH74.Generic.S45.perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.j2 _ hmem rfl)).1
   have hfour := fourClassesAtLeast_j2P htP ht2
   have htC : tp 315 (j2CentTbl 31) ∈ j2P ⊓ centralizer ({tp 315 (j2CentTbl 31)} : Set _) :=
     mem_inf.mpr ⟨htP, mem_centralizer_singleton_iff.mpr rfl⟩
@@ -114,12 +116,12 @@ theorem centConcl_j2P {τ : Equiv.Perm (Fin 315)} (hτP : τ ∈ j2P) (hτ : ord
     CentConcl (j2P ⊓ centralizer ({τ} : Set (Equiv.Perm (Fin 315)))) τ := by
   obtain ⟨-, -, -, hrows, hcover, -, -, -⟩ :=
     ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (j2P_le_j2R hτP) hτ
+  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hτP) hτ
   have htrP : tp 315 r.rep ∈ j2P := by
     have := j2P.mul_mem (j2P.mul_mem (j2P.inv_mem hg) hτP) hg
     rwa [show g⁻¹ * (g * tp 315 r.rep * g⁻¹) * g = tp 315 r.rep by group] at this
   have hrows' := hrows
-  rw [S8.inf_centralizer_conj_eq_map j2P hg]
+  rw [inf_centralizer_conj_eq j2P hg]
   simp only [j2Rows, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl
   · have := (hrows' _ List.mem_cons_self).2.2.1

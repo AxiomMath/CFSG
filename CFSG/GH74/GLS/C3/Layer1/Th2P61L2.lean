@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61Obs
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalL2Local
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,7 +49,7 @@ theorem pPrimeCoreOf_outer_involution_eq_bot
     apply hH
     obtain ⟨k, rfl⟩ := hz
     refine ⟨a k, ?_⟩
-    exact (CFSG.GH74.GLS.Prop27.mul_conj_mul_inv a k).symm
+    exact (Fischer.mul_conj_mul_inv a k).symm
   have h0 := pPrimeCoreOf_fieldInvolution_eq_bot hF e (Th2.cj a⁻¹ H) hH' σ hσ2
   have hkey : H ⊓ centralizer ({y} : Set (MulAut K)) =
       Th2.cj a (Th2.cj a⁻¹ H ⊓ centralizer ({fieldAutHom e σ} : Set (MulAut K))) := by
@@ -106,7 +109,7 @@ theorem centralizer_four_comm
     (hUD : U ≤ innDiagSub e) (h4 : IsFourSubgroup U) {x y : MulAut K}
     (hx : ∀ u ∈ U, x * u = u * x) (hy : ∀ u ∈ U, y * u = u * y) : x * y = y * x := by
   have hcyc : IsCyclic (F ≃+* F) :=
-    ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    fieldAut_isCyclic F
   set C : Subgroup (MulAut K) := centralizer (U : Set (MulAut K)) with hC
   let θ : ↥C →* (F ≃+* F) := (fieldProj e).comp C.subtype
   have hker : θ.ker ≤ center ↥C := by

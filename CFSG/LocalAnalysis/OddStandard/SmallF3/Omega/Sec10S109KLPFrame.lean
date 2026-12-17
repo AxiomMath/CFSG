@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPOut
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -110,7 +111,7 @@ theorem kl_swap_pair (h : KLTwo L' B φ φ') :
     intro i j hij
     have e : φ (klF i) = φ (klF j) := by rw [hπ i, hπ j, hij]
     exact kl_F_injective (hc.inj _ _ (kl_isEven_F i) (kl_isEven_F j) e)
-  obtain ⟨σ, hσ, hσ0, hσ1⟩ := kl_alt_two_trans (π 0) (π 1) (π 2) (π 3)
+  obtain ⟨σ, hσ, hσ0, hσ1⟩ := alt_two_transitive (π 0) (π 1) (π 2) (π 3)
     (hπinj.ne (by decide)) (hπinj.ne (by decide))
   obtain ⟨n, hn, hnact⟩ := h.perm'.2.2.2.2 σ hσ
   refine ⟨n, hn, ?_, ?_⟩

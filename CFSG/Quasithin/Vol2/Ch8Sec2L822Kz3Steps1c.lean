@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Steps1b
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem kzMemPCoreOfMemPCoreOf_kz3 {G : Type} [Group G] {Gz L : Subgroup G} (hLG
   let ι : ↥L →* ↥Gz := Subgroup.inclusion hLG
   have hxG : (x : G) ∈ Gz := hLG x.2
   have hPx : (⟨(x : G), hxG⟩ : ↥Gz) ∈ CFSG.pCore 2 ↥Gz :=
-    (CFSG.Quasithin.P134.mem_pCoreOf_iff hxG).mp hx
+    (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff hxG).mp hx
   have hnorm : ((CFSG.pCore 2 ↥Gz).comap ι).Normal := inferInstance
   have hp2 : IsPGroup 2 ↥((CFSG.pCore 2 ↥Gz).comap ι) := by
     intro y
@@ -42,19 +43,6 @@ theorem kzMemPCoreOfMemPCoreOf_kz3 {G : Type} [Group G] {Gz L : Subgroup G} (hLG
   have hle : (CFSG.pCore 2 ↥Gz).comap ι ≤ CFSG.pCore 2 ↥L := le_sSup ⟨hnorm, hp2⟩
   apply hle
   exact hPx
-
-theorem kzIsPGroupPCoreOf_kz3 {G : Type} [Group G] (H : Subgroup G) :
-    IsPGroup 2 ↥(CFSG.Open.pCoreOf 2 H) := by
-  rintro ⟨y, hy⟩
-  have hy' : y ∈ (CFSG.pCore 2 ↥H).map H.subtype := hy
-  obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy'
-  obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥H)) ⟨z, hz⟩
-  refine ⟨n, ?_⟩
-  apply Subtype.ext
-  have h1 : z ^ 2 ^ n = 1 := by
-    have := congrArg Subtype.val hn
-    simpa using this
-  simpa [Subgroup.coe_pow] using congrArg (fun w : ↥H => (w : G)) h1
 
 theorem kzMemModO2Image_kz3 {G : Type} [Group G] {Gz Y : Subgroup G}
     {a : ↥Gz ⧸ CFSG.pCore 2 ↥Gz} :
@@ -157,7 +145,7 @@ theorem kzKey_kz3 {G : Type} [Group G] [Finite G] {Gz L K0 P : Subgroup G}
   have hkerφ : ∀ l : ↥L, φ l = 1 ↔ (l : G) ∈ CFSG.Open.pCoreOf 2 Gz := by
     intro l
     have hl : Subgroup.inclusion hLG l ∈ CFSG.pCore 2 ↥Gz ↔ (l : G) ∈ CFSG.Open.pCoreOf 2 Gz := by
-      rw [CFSG.Quasithin.P134.mem_pCoreOf_iff (hLG l.2)]
+      rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff (hLG l.2)]
       rfl
     rw [← hl, ← QuotientGroup.eq_one_iff]
     rfl
@@ -168,7 +156,7 @@ theorem kzKey_kz3 {G : Type} [Group G] [Finite G] {Gz L K0 P : Subgroup G}
       have := congrArg (fun w : ↥L => (w : G)) (hSexp s hs)
       simpa using this
     have hval : ((s : ↥L) : G) = 1 :=
-      kzEqOnePowThreeMem_kz3 (kzIsPGroupPCoreOf_kz3 Gz) hs3 hG
+      kzEqOnePowThreeMem_kz3 (I1277.pcore_isPGroup Gz) hs3 hG
     exact Subtype.ext hval
   have hφinf : S ⊓ φ.ker = ⊥ := by
     rw [eq_bot_iff]
@@ -176,7 +164,7 @@ theorem kzKey_kz3 {G : Type} [Group G] [Finite G] {Gz L K0 P : Subgroup G}
     rw [Subgroup.mem_bot]
     exact hφS s hs hker
   set Ebar : Subgroup (↥Gz ⧸ CFSG.pCore 2 ↥Gz) := S.map φ with hEbar
-  have hEcard : Nat.card Ebar = Nat.card S := Ch1Sec3.card_map_of_inf_ker_eq_bot hφinf
+  have hEcard : Nat.card Ebar = Nat.card S := card_map_of_inf_ker hφinf
   have hEbarcomm : ∀ a ∈ Ebar, ∀ b ∈ Ebar, a * b = b * a := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
     rw [← map_mul, ← map_mul, hSabel s hs t ht]
@@ -215,7 +203,7 @@ theorem kzKey_kz3 {G : Type} [Group G] [Finite G] {Gz L K0 P : Subgroup G}
     obtain ⟨k, hk, hkG, rfl⟩ := kzMemModO2Image_kz3.mp hb
     have hcG : p * k * p⁻¹ * k⁻¹ ∈ Gz :=
       Gz.mul_mem (Gz.mul_mem (Gz.mul_mem hpG hkG) (Gz.inv_mem hpG)) (Gz.inv_mem hkG)
-    have hN0 := (CFSG.Quasithin.P134.mem_pCoreOf_iff hcG).mp (hcomm p hp k hk)
+    have hN0 := (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff hcG).mp (hcomm p hp k hk)
     have heq : (⟨p, hpG⟩ : ↥Gz) * ⟨k, hkG⟩ * ⟨p, hpG⟩⁻¹ * ⟨k, hkG⟩⁻¹ = ⟨p * k * p⁻¹ * k⁻¹, hcG⟩ :=
       Subtype.ext (by simp)
     exact kzMkCommOfComm_kz3 (by rw [heq]; exact hN0)
@@ -247,7 +235,7 @@ theorem kzKey_kz3 {G : Type} [Group G] [Finite G] {Gz L K0 P : Subgroup G}
     have h2 := kzCardCenterLeThree_kz3 hLq
     omega
   ·
-    obtain ⟨e, he, hePbar⟩ := IsConcreteLE.not_le_iff_exists.mp hA
+    obtain ⟨e, he, hePbar⟩ := not_le_iff_exists_mem_notMem.mp hA
     set Sset : Set (↥Gz ⧸ CFSG.pCore 2 ↥Gz) :=
       (↑(CFSG.Quasithin.modO2Image Gz P) : Set _) ∪ ↑Ebar with hSset
     have hsc : ∀ u ∈ Sset, ∀ v ∈ Sset, u * v = v * u := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
 public import CFSG.Quasithin.Background.Harris.L2.Numerics
 public import CFSG.Timmesfeld.Bridge.RootStructR2HigmanIrr
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

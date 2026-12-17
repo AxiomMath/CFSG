@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BridgeField
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassX
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +104,7 @@ theorem l4nfField_proved (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) 
       rwa [hY] at this
     exact w7_ne_one hII h41 hT hw hs hLB hcfg.ch.t_mem ht2 hSP
   have hwo2 : orderOf w₇ = 2 := hwo.resolve_left hw71
-  have hw2 : w₇ * w₇ = 1 := mul_self_eq_one_of_orderOf_eq_two hwo2
+  have hw2 : w₇ * w₇ = 1 := mul_self_of_orderOf_eq_two hwo2
   have hwC : w₇ ∈ Cz z := hSC hwS
   have hwN₁ : w₇ ∈ normalizer (K₁ : Set G) := by
     have : w₇ ∈ CFSG.GH74.GLS.Stage1.Thm3.Sec5.S1 S K₁ := by
@@ -163,7 +165,7 @@ theorem l4nfField_proved (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) 
     have htY : t ∈ Ysub t w₇ := by
       unfold Ysub
       exact Subgroup.mem_sup_left (mem_zpowers t)
-    rcases eq_one_or_eq_of_mem_zpowers_sq ht2 ha with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 ha with h | h
     · rw [h, mul_one] at hpa
       have hmem2 : w₇ ∈ Pz S z ⊓ Ysub t w₇ := ⟨hpa ▸ hp, hwY⟩
       rw [hPY, Subgroup.mem_bot] at hmem2
@@ -181,7 +183,7 @@ theorem l4nfField_proved (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) 
       have hK : K₂ = K₁ := by
         rw [← hint.1]
         ext y
-        rw [mem_conjugate_iff, ← hwt]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ← hwt]
         exact (Subgroup.mem_normalizer_iff.1 hwN₁ y).symm
       exact hs.ne hK.symm
   have hcoset : ∀ y ∈ S, y * y = 1 → y ≠ 1 → (∃ r ∈ RC S z, y = r * w₇) → IsConj z y := by

@@ -68,7 +68,7 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem commAdj_symm (Ω : Set (Subgroup G)) {u v : ↥Ω} (h : commAdj Ω u v) : commAdj Ω v u :=
-  commutes_symm h
+  Commutes.symm h
 
 section Basic
 
@@ -83,7 +83,7 @@ theorem mem_centralizingMembers_iff {N : Subgroup G} {w : G} (hw : IsClassicalMe
   constructor
   · intro hLw
     rcases commutes_or_eq_of_involution (Gaps.fundNoncentral p) hΩ hex hP1 D hNw hLw hw with h | h
-    · exact Or.inr (commutes_symm h)
+    · exact Or.inr (Commutes.symm h)
     · exact Or.inl h
   · rintro (rfl | h)
     · exact hNw
@@ -124,7 +124,7 @@ theorem closedNbhd_whole (hp2 : p ≠ 2) (hf : 0 < f) {N : Subgroup G} {w : G}
       exact hL
   · intro hL
     rcases commutes_or_eq_of_whole hΩ hex hP1 D hTw hL hi with h | h
-    · exact Or.inr (commutes_symm h)
+    · exact Or.inr (Commutes.symm h)
     · exact Or.inl (Subtype.ext h)
 
 include hΩ hex in

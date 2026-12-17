@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der72a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -153,7 +157,7 @@ theorem lemma9_2b (h19 : B_signalizer_19_9) (h118 : IG_11_8) (hC : Ctx9 G z k S 
   have hzN : z ∈ N := hXN hzX
   have hzP : z ∈ normalizer ((Op p M : Subgroup G) : Set G) := le_normalizer_Op' p M hC.z_mem
   have hzPN : z ∈ normalizer ((Op p M ⊓ N : Subgroup G) : Set G) :=
-    Thm1.mem_normalizer_inf hzP (Subgroup.le_normalizer hzN)
+    mem_normalizer_inf_of hzP (Subgroup.le_normalizer hzN)
   set Y₁ : Subgroup G := ⁅Op p M ⊓ N, zpowers z⁆ with hY₁def
   have hYY₁ : Y ≤ Y₁ := by
     conv_lhs => rw [← hYc]
@@ -163,7 +167,7 @@ theorem lemma9_2b (h19 : B_signalizer_19_9) (h118 : IG_11_8) (hC : Ctx9 G z k S 
     rw [hYY₁]
     exact bot_le
   have hY₁le : Y₁ ≤ Op p M ⊓ N :=
-    commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzPN)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzPN)
   have hY₁p : IsPGroup p ↥Y₁ := hC.P_pgroup.to_le (hY₁le.trans inf_le_left)
   have hY₁c : ⁅Y₁, zpowers z⁆ = Y₁ :=
     commutator_zpowers_idem hC.orderOf_z hp hC.odd (hC.P_pgroup.to_le inf_le_left) hzPN
@@ -172,9 +176,9 @@ theorem lemma9_2b (h19 : B_signalizer_19_9) (h118 : IG_11_8) (hC : Ctx9 G z k S 
     intro c hcN hcz
     have hcM : c ∈ M := hC.cen_le hcz
     have hcPN : c ∈ normalizer ((Op p M ⊓ N : Subgroup G) : Set G) :=
-      Thm1.mem_normalizer_inf (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcN)
-    exact mem_normalizer_commutator hcPN
-      (mem_normalizer_zpowers_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hcz))
+      mem_normalizer_inf_of (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcN)
+    exact mem_normalizer_commutator_of_mem hcPN
+      (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_singleton_iff.mp hcz))
   have hcent := (signalizer_sub h19 hC.orderOf_z hsig).1
   refine le_trans hYY₁ ?_
   rw [Subgroup.le_centralizer_iff]

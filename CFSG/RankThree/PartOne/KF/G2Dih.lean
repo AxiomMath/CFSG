@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.D8Module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import Mathlib.Algebra.Order.Ring.Star
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -375,12 +376,6 @@ theorem g2Dih_irreducible (hp : p.Prime) (h5 : 5 ≤ p) (hζ : ∃ ζ : Kˣ, IsP
   rw [g2ι_decomp v]
   exact B.mul_mem (hall.1 _) (hall.2 _)
 
-theorem mulAut_pow_apply_of_apply_eq {W : Type*} [Group W] (τ : MulAut W) {x : W} (h : τ x = x)
-    (k : ℕ) : (τ ^ k) x = x := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
 theorem mulAut_dihedral_six_eq_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (τ : MulAut (DihedralGroup 6)) (hτ : τ ^ p = 1) : τ = 1 := by
   have hp2 : ¬ 2 ∣ p := fun h => by
@@ -415,7 +410,7 @@ theorem mulAut_dihedral_six_eq_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
         decide
       have hsq : (τ ^ 2) (DihedralGroup.r 1) = DihedralGroup.r 1 := by
         rw [pow_two, MulAut.mul_apply, h, h5']
-      have hfix := mulAut_pow_apply_of_apply_eq (τ ^ 2) hsq m
+      have hfix := szh2_pow_apply_eq (τ ^ 2) hsq m
       have hτ' := hτ
       rw [hm, pow_succ', pow_mul] at hτ'
       have h1 := congrArg (fun σ : MulAut (DihedralGroup 6) => σ (DihedralGroup.r 1)) hτ'

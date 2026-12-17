@@ -1,31 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.TransvectionCenterCard
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open Matrix
-
-private theorem exists_ne_zero_dotProduct_eq_zero_pair {m : ℕ} {F : Type} [Field F]
-    (hm : 3 ≤ m) (a a' : Fin m → F) :
-    ∃ f : Fin m → F, f ≠ 0 ∧ f ⬝ᵥ a = 0 ∧ f ⬝ᵥ a' = 0 := by
-  let L : (Fin m → F) →ₗ[F] (Fin 2 → F) :=
-    { toFun := fun f => ![f ⬝ᵥ a, f ⬝ᵥ a']
-      map_add' := fun f g => by
-        ext i; fin_cases i <;> simp [add_dotProduct]
-      map_smul' := fun c f => by
-        ext i; fin_cases i <;> simp [smul_dotProduct] }
-  have hlt : Module.finrank F (Fin 2 → F) < Module.finrank F (Fin m → F) := by
-    simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-    omega
-  have hker : LinearMap.ker L ≠ ⊥ := L.ker_ne_bot_of_finrank_lt hlt
-  obtain ⟨f, hf, hf0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
-  have h := LinearMap.mem_ker.mp hf
-  refine ⟨f, hf0, ?_, ?_⟩
-  · simpa [L] using congrFun h 0
-  · simpa [L] using congrFun h 1
 
 private theorem mk_transvectionCenterSL_ne_one {m : ℕ} {F : Type} [Field F] {a f : Fin m → F}
     (ha : a ≠ 0) (hf : f ≠ 0) (hfa : f ⬝ᵥ a = 0) :

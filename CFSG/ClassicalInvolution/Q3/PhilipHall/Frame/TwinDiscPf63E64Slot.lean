@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf58Shapes
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf62E4Inj
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf60SlotGen
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -73,40 +74,6 @@ theorem aeIdentOn_toHom {n : ℕ} {𝒜 : Set (Finset (Fin n))} {H : Subgroup (A
     · rintro ⟨x, hx, rfl⟩
       exact ⟨ε x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
 
-theorem exists_induced_aut' {G : Type} [Group G] (f : X →* G) (hf : Function.Surjective f)
-    (hNc : f.ker ≤ Subgroup.center X) (hZ : Subgroup.center G = ⊥) (α : MulAut X) :
-    ∃ β : MulAut G, ∀ x : X, β (f x) = f (α x) := by
-  have hle : f.ker.map α.toMonoidHom ≤ f.ker := by
-    rintro _ ⟨n, hn, rfl⟩
-    have hcen : α n ∈ Subgroup.center X := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have h1 := Subgroup.mem_center_iff.mp (hNc hn) (α.symm g)
-      calc g * α n = α (α.symm g * n) := by simp
-        _ = α (n * α.symm g) := by rw [h1]
-        _ = α n * g := by simp
-    have hc2 : f (α n) ∈ Subgroup.center G := by
-      rw [Subgroup.mem_center_iff]
-      intro g'
-      obtain ⟨g, rfl⟩ := hf g'
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hcen g]
-    rw [hZ, Subgroup.mem_bot] at hc2
-    exact hc2
-  have heq : f.ker.map α.toMonoidHom = f.ker :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective α.injective])
-  have heq' : f.ker.map (α : X →* X) = f.ker := heq
-  let e := QuotientGroup.quotientKerEquivOfSurjective f hf
-  refine ⟨e.symm.trans ((QuotientGroup.congr f.ker f.ker α heq').trans e), fun x => ?_⟩
-  have h1 : e.symm (f x) = (x : X ⧸ f.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  have h2 := QuotientGroup.congr_mk f.ker f.ker α heq' x
-  calc (e.symm.trans ((QuotientGroup.congr f.ker f.ker α heq').trans e)) (f x)
-      = e (QuotientGroup.congr f.ker f.ker α heq' (e.symm (f x))) := rfl
-    _ = e (QuotientGroup.congr f.ker f.ker α heq' (x : X ⧸ f.ker)) := by rw [h1]
-    _ = e (((α x : X)) : X ⧸ f.ker) := by rw [h2]
-    _ = f (α x) := rfl
-
 end Gen
 
 theorem sqTriOn_of_e64 (hmodel : E64AutModel) {X : Type} [Group X] [Finite X]
@@ -129,10 +96,10 @@ theorem sqTriOn_of_e64 (hmodel : E64AutModel) {X : Type} [Group X] [Finite X]
       exact ⟨α, h, b, hl⟩)
   have h8 : ∀ L ∈ Φ, Nat.card ↥L = 8 := by
     intro L hL
-    obtain ⟨e⟩ := hS.q8 L hL L (TL4.Vtx.isSylow2In_self (h2 L hL))
+    obtain ⟨e⟩ := hS.q8 L hL L (Sec13.e15b_isSylow2In_self (h2 L hL))
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hN2 : IsPGroup 2 f.ker :=
-    (TL4.Vtx.isPGroup_center_of_oddFree hS.oddFree).to_le hker
+    (Generic.isPGroup_center_of_corefree hS.oddFree).to_le hker
   have hz : ∀ K ∈ Φ, ∀ α ∈ e64Sets, ∀ (h : α.card = 4) (b : Bool), K.map f = memBar α h b →
       ∀ z : X, IsUniqueInvolution K z → f z = zBar α h := by
     intro K hK α hα h b hl z hzK
@@ -157,7 +124,7 @@ theorem sqTriOn_of_e64 (hmodel : E64AutModel) {X : Type} [Group X] [Finite X]
     hker (by
       rw [MonoidHom.mem_ker] at hx ⊢
       exact congrArg Subtype.val hx)
-  obtain ⟨θ, hθ⟩ := exists_induced_aut' f₀ hf₀s hf₀c hmodel.1 α
+  obtain ⟨θ, hθ⟩ := exists_induced_aut_free f₀ hf₀s hf₀c hmodel.1 α
   obtain ⟨hBΦ, hBA, -⟩ := hB
   obtain ⟨α₁, hα₁, h₁, b₁, hlA⟩ := hlab A hA
   obtain ⟨α₂, hα₂, h₂, b₂, hlB⟩ := hlab B hBΦ

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGReflClosedFaith
 public import CFSG.LocalAnalysis.StandardType.GGReflConjSimpleOfClosed
 import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
 import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -25,7 +26,7 @@ private theorem rwm_indep {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix 
     [Fact p.Prime] (hdet : ¬ (p : ℤ) ∣ C.det) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (h : Λ → V) (α : Λ → Module.Dual (ZMod p) V) (hP : ∀ i j, α i (h j) = (C i j : ZMod p)) :
     LinearIndependent (ZMod p) h := by
-  refine linearIndependent_of_det_ne_zero h α ?_
+  refine alg_linearIndependent_of_det_ne_zero h α ?_
   have hmap : (Matrix.of fun i j => α i (h j)) = C.map fun x : ℤ => (x : ZMod p) := by
     ext i j
     simp [hP]
@@ -71,7 +72,9 @@ theorem ggReflClosed_of_weylMatrix {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : 
   · subst hD
     apply key
     rw [rwm_det e (ggIntCartan_D n) (ggAtMostOneMultipleEdge_D n) hC,
-      CartanMatrix.D_det (by omega)]
+      show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     exact rwm_nd hp (c := 4) (by norm_num) (by norm_num) (by norm_num)
   · subst hE
     by_cases hp3 : p = 3

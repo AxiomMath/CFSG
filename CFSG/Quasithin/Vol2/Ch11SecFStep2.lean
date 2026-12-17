@@ -10,7 +10,7 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecF
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 open CFSG.QuasithinUnique.C5 (conjSubgroup_mono conjSubgroup_normalizer conjSubgroup_le_iff
-  conjSubgroup_inf conjSubgroup_commutator conjSubgroup_centralizer)
+  conjSubgroup_inf conjSubgroup_centralizer)
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ V₂ V₃ : Subgroup G}
 
@@ -45,14 +45,14 @@ theorem commutator_V₃_conj_eq_bot (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 
     rwa [conjSubgroup_inf, hlV, hV₂l, conjSubgroup_conjSubgroup] at h1
   have hcomm₁ : ⁅fsuV T I, conjSubgroup (fsuV T I) (g * l⁻¹)⁆ = V₂ := by
     have h1 := congrArg (fun A => conjSubgroup A l⁻¹) hcomm
-    rwa [conjSubgroup_commutator, hlV, hV₂l, conjSubgroup_conjSubgroup] at h1
+    rwa [E3.conjSubgroup_commutator, hlV, hV₂l, conjSubgroup_conjSubgroup] at h1
   set g₁ := g * l⁻¹ with hg₁def
   have hg₁i : g₁⁻¹ ∈ Subgroup.normalizer (V₁ : Set G) := Subgroup.inv_mem _ hg₁
   have hne₁ : ⁅V₃, conjSubgroup (fsuV T I) g₁⁻¹⁆ ≠ ⊥ := by
     intro hbot
     have hle := hF.z G T L I n V₁ V₃ hset hk hV₁ hV₃ _ (conj_fsuV_le_ROf h hV₁ hQ hg₁i) hbot
     have h2 := conjSubgroup_mono hle g₁
-    rw [conjSubgroup_commutator, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one,
+    rw [E3.conjSubgroup_commutator, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one,
       conjSubgroup_eq_iff_mem_normalizer.mpr hg₁, Subgroup.commutator_comm, hcomm₁] at h2
     exact not_V₂_le_V₁ hset.cV hn hV₁ hV₂ h2
   obtain ⟨l', hl', hinf', -⟩ :=
@@ -78,7 +78,7 @@ theorem commutator_V₃_conj_eq_bot (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 
   have hVL₂ : ⁅fsuV T I, LOf L V₂⁆ = fsuV T I := hF.vL2 G T L I n V₂ hset hk hV₂
   have hP : ⁅conjSubgroup (fsuV T I) g₁, LOf L V₂⁆ = conjSubgroup (fsuV T I) g₁ := by
     have h1 := congrArg (fun A => conjSubgroup A (l' * g₁)) hVL₂
-    rwa [conjSubgroup_commutator, hL₂g, hVg₂] at h1
+    rwa [E3.conjSubgroup_commutator, hL₂g, hVg₂] at h1
   have hL₂N : LOf L V₂ ≤ Subgroup.normalizer (conjSubgroup (fsuV T I) g₁ : Set G) := by
     have h1 : LOf L V₂ ≤ Subgroup.normalizer (fsuV T I : Set G) :=
       ((perfectCore_le _).trans inf_le_left).trans hLV

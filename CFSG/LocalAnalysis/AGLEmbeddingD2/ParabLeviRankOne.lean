@@ -12,7 +12,6 @@ import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.CosetTableShort
 import CFSG.Certificates.Kernel.LocalCompTits.Span
-import CFSG.ClassicalGroups
 import CFSG.GroupTheory.SteinbergCBFTCores
 import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
 import CFSG.Holt.Centralizer
@@ -21,16 +20,10 @@ import CFSG.LieType.SteinbergBRTwoRankBound
 import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightSep
@@ -62,7 +55,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionComponent
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 import CFSG.Milestones.AT_alternating_automorphism_permutation
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.Quasithin.Background.B1MoreEleven
@@ -85,8 +77,14 @@ import CFSG.StronglyEmbedded.BenderNormalSeries
 import Certificates.Certificate2326
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -97,11 +95,6 @@ open CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.RootSystem CFSG
 
 variable {K Y : Type*} [Group K] [Finite K] [Group Y] [Finite Y] {D : UniversalRootDatum K}
   {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y} {e : ℕ}
-
-omit [Finite K] [Finite Y] in
-private theorem leviM_singleton_eq_rankOne (i : Fin D.rank) :
-    leviM D {i} = rankOne D.rootGroup i := by
-  simp [leviM]
 
 omit [Finite K] [Finite Y] in
 private theorem BorelQuotient.ker_le_borel (h : BorelQuotient D n H π e) :
@@ -156,7 +149,7 @@ private theorem map_inf_map_leviM_singleton_dich (h : BorelQuotient D n H π e) 
     {C : Subgroup Y} (hBC : (borel D H).map π ⊓ (leviM D {i}).map π ≤ C)
     (hCL : C ≤ (leviM D {i}).map π) :
     C = (borel D H).map π ⊓ (leviM D {i}).map π ∨ C = (leviM D {i}).map π := by
-  rw [leviM_singleton_eq_rankOne] at hBC hCL ⊢
+  rw [AGLEmbeddingD2.SquareGeneric.leviM_singleton] at hBC hCL ⊢
   set A : Subgroup K := C.comap π ⊓ rankOne D.rootGroup i with hA
   have hAL : A ≤ rankOne D.rootGroup i := inf_le_right
   have hBA : borel D H ⊓ rankOne D.rootGroup i ≤ A := by
@@ -193,7 +186,7 @@ theorem BorelQuotient.map_borel_inf_map_leviM_singleton_covBy (h : BorelQuotient
     have hnot : ¬ (leviM D {i}).map π ≤ (borel D H).map π := by
       intro hle
       have hLnot : ¬ leviM D {i} ≤ borel D H := by
-        rw [leviM_singleton_eq_rankOne]
+        rw [AGLEmbeddingD2.SquareGeneric.leviM_singleton]
         exact not_rankOne_le_borel h.ct h.extras i
       apply hLnot
       intro g hgL
@@ -240,7 +233,7 @@ private theorem borel_inf_leviM_le_torus_sup_single (h : BorelQuotient D n H π 
   intro g hg
   have hgB : g ∈ borel D H := hg.1
   have hgL : g ∈ rankOne D.rootGroup i := by
-    rw [← leviM_singleton_eq_rankOne]; exact hg.2
+    rw [← AGLEmbeddingD2.SquareGeneric.leviM_singleton]; exact hg.2
   have hα : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
     (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
   rcases h.extras.rankOne_bruhat i g hgL with
@@ -274,7 +267,7 @@ private theorem two_mem_map_unipJ' (h : BorelQuotient D n H π e) (J : Set (Fin 
     {a : Y} (ha : a ∈ (parJ D H J).map π) {k : ℕ} (hk : a ^ 2 ^ k = 1) :
     a ∈ (unipJ D J).map π := by
   rw [parJ_eq_sup, Subgroup.map_sup] at ha
-  refine mem_of_pow_two_pow_eq_one_of_mem_sup (M := e) ?_ h.odd ?_ ha hk
+  refine mem_of_two_pow (M := e) ?_ h.odd ?_ ha hk
   · exact (Subgroup.map_mono (torus_le_normalizer_unipJ h.ct J)).trans
       (Subgroup.le_normalizer_map π)
   · rintro _ ⟨t, ht, rfl⟩
@@ -309,7 +302,7 @@ private theorem mem_map_rootGroup_of_mem_inf_borel (h : BorelQuotient D n H π e
     simpa [unipJ] using h1
   obtain ⟨u, hu, hua⟩ := Subgroup.mem_map.mp haU
   obtain ⟨l, hl, hla⟩ := Subgroup.mem_map.mp haL
-  rw [leviM_singleton_eq_rankOne] at hl
+  rw [AGLEmbeddingD2.SquareGeneric.leviM_singleton] at hl
   have hz : u * l⁻¹ ∈ π.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hua, hla, mul_inv_cancel]
   rcases h.extras.rankOne_bruhat i l hl with
@@ -388,23 +381,6 @@ private theorem map_single_inf_map_neg_eq_bot (h : BorelQuotient D n H π e) (i 
     rwa [Subgroup.mem_bot] at this
   rw [Subgroup.mem_bot, ← hxa, hx1, map_one]
 
-private theorem mem_normalizer_of_subgroupOf {G : Type*} [Group G] {A C : Subgroup G}
-    (hAC : A ≤ C) {y : C}
-    (hy : y ∈ Subgroup.normalizer ((A.subgroupOf C : Subgroup C) : Set C)) :
-    (y : G) ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact (Subgroup.mem_normalizer_iff.mp hy ⟨x, hAC hx⟩).mp
-      (show (⟨x, hAC hx⟩ : C) ∈ A.subgroupOf C from hx)
-  · intro hx
-    have hxC : x ∈ C := by
-      have e : x = (y : G)⁻¹ * ((y : G) * x * (y : G)⁻¹) * y := by group
-      rw [e]
-      exact C.mul_mem (C.mul_mem (C.inv_mem y.2) (hAC hx)) y.2
-    exact (Subgroup.mem_normalizer_iff.mp hy ⟨x, hxC⟩).mpr hx
-
 private theorem lt_inf_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {R Q : Subgroup G} (hQ : IsPGroup p Q) (hRQ : R ≤ Q) (hne : R ≠ Q) :
     R < Q ⊓ Subgroup.normalizer (R : Set G) := by
@@ -414,7 +390,7 @@ private theorem lt_inf_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ} [Fa
     intro x hx
     have : (⟨x, hx⟩ : Q) ∈ R.subgroupOf Q := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt (hnc (R.subgroupOf Q) hlt)
+  obtain ⟨x, hxN, hxR⟩ := exists_mem_notMem_of_lt (hnc (R.subgroupOf Q) hlt)
   refine lt_iff_le_and_ne.mpr ⟨le_inf hRQ Subgroup.le_normalizer, fun h => ?_⟩
   have hx' : (x : G) ∈ R := by
     have : (x : G) ∈ Q ⊓ Subgroup.normalizer (R : Set G) :=
@@ -496,13 +472,13 @@ private theorem isPGroup_of_not_le (h : BorelQuotient D n H π e) (i : Fin D.ran
     (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
   have hXb_le := map_neg_le_sup_of_not_le h i hL' hq_le hqN hnot
   have hXa_le : (D.rootGroup (Pi.single i 1)).map π ≤ L' := by
-    rw [hL', leviM_singleton_eq_rankOne]; exact Subgroup.map_mono le_sup_left
+    rw [hL', AGLEmbeddingD2.SquareGeneric.leviM_singleton]; exact Subgroup.map_mono le_sup_left
   have hXa_2 : IsPGroup 2 ((D.rootGroup (Pi.single i 1)).map π) := (h.pGroup _ hα).map π
   have hQX2 : IsPGroup 2 (q ⊔ (D.rootGroup (Pi.single i 1)).map π : Subgroup Y) :=
     IsPGroup.to_sup_of_normal_left' hq_2 hXa_2 (hXa_le.trans hqN)
   have hgoal : L' = (D.rootGroup (Pi.single i 1)).map π ⊔
       (D.rootGroup (-Pi.single i 1)).map π := by
-    rw [hL', leviM_singleton_eq_rankOne]
+    rw [hL', AGLEmbeddingD2.SquareGeneric.leviM_singleton]
     change (D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).map π = _
     rw [Subgroup.map_sup]
   rw [hgoal]
@@ -526,7 +502,7 @@ private theorem bi_eq_map_single_of_isPGroup (h : BorelQuotient D n H π e) (i :
       rwa [hcoe, hk] at h1
     exact mem_map_rootGroup_of_mem_inf_borel h i ha.1 ha.2 hk'
   · have hXa_le : (D.rootGroup (Pi.single i 1)).map π ≤ L' := by
-      rw [hL', leviM_singleton_eq_rankOne]
+      rw [hL', AGLEmbeddingD2.SquareGeneric.leviM_singleton]
       exact Subgroup.map_mono le_sup_left
     exact le_inf (Subgroup.map_mono (rootGroup_le_borel hα (ht_single_pos i)))
       (hXa_le.trans (le_of_eq hL'))
@@ -564,12 +540,12 @@ private theorem false_of_le_normalizer_map_single (h : BorelQuotient D n H π e)
       (π (n i * y * (n i)⁻¹))).1 (Subgroup.mem_map_of_mem π hx)
     simpa using hmem
   have hXa_le' : (D.rootGroup (Pi.single i 1)).map π ≤ L' := by
-    rw [hL', leviM_singleton_eq_rankOne]; exact Subgroup.map_mono le_sup_left
+    rw [hL', AGLEmbeddingD2.SquareGeneric.leviM_singleton]; exact Subgroup.map_mono le_sup_left
   have hL'Xa : L' = (D.rootGroup (Pi.single i 1)).map π := by
     refine le_antisymm ?_ hXa_le'
     have hgoal : L' = (D.rootGroup (Pi.single i 1)).map π ⊔
         (D.rootGroup (-Pi.single i 1)).map π := by
-      rw [hL', leviM_singleton_eq_rankOne]
+      rw [hL', AGLEmbeddingD2.SquareGeneric.leviM_singleton]
       change (D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).map π = _
       rw [Subgroup.map_sup]
     rw [hgoal]
@@ -611,7 +587,7 @@ private theorem self_normalizing_false (h : BorelQuotient D n H π e) (i : Fin D
   have hBi_eq_Xa := bi_eq_map_single_of_isPGroup h i hL' hL'2
   have hN_eq_Bi := normalizer_inf_eq_bi_of_isPGroup h i hL' hL'2 hq_le hnot
   have hXa_le : (D.rootGroup (Pi.single i 1)).map π ≤ L' := by
-    rw [hL', leviM_singleton_eq_rankOne]; exact Subgroup.map_mono le_sup_left
+    rw [hL', AGLEmbeddingD2.SquareGeneric.leviM_singleton]; exact Subgroup.map_mono le_sup_left
   have hne : (D.rootGroup (Pi.single i 1)).map π ≠ L' := by
     intro heq
     exact hnot (by rw [hBi_eq_Xa, heq]; exact hq_le)

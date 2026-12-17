@@ -14,7 +14,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQuad
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSect1
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraComponents
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
-public import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -38,23 +43,6 @@ theorem map_rankTwoX_of_surjective {Q' : Type} [Group Q'] (f : Q →* Q')
     (hf : Function.Surjective f) (M : Subgroup Q) : (rankTwoX M).map f = rankTwoX (M.map f) := by
   simp only [rankTwoX, Subgroup.map_normalClosure _ f hf, Subgroup.coe_map]
 
-theorem le_centralizer_rankTwoX_of_le {M N : Subgroup Q} [N.Normal]
-    (h : N ≤ centralizer (M : Set Q)) : N ≤ centralizer (rankTwoX M : Set Q) := by
-  rw [le_centralizer_iff] at h ⊢
-  exact normalClosure_le_normal h
-
-theorem commutator_rankTwoX_of_commutator {M : Subgroup Q} (hM : commutator M = ⊤) :
-    commutator (rankTwoX M) = ⊤ := by
-  have : Group.IsPerfect ↥M := (Group.isPerfect_def).2 hM
-  have hle : M ≤ rankTwoX M := le_normalClosure
-  have hN : (rankTwoX M).Normal := normalClosure_normal
-  have hder : M ≤ ⁅rankTwoX M, rankTwoX M⁆ := by
-    calc M = ⁅M, M⁆ := Subgroup.commutator_eq_self.symm
-      _ ≤ ⁅rankTwoX M, rankTwoX M⁆ := Subgroup.commutator_mono hle hle
-  have heq : ⁅rankTwoX M, rankTwoX M⁆ = rankTwoX M :=
-    le_antisymm (Subgroup.commutator_le_self _) (normalClosure_le_normal hder)
-  exact (Group.isPerfect_def).1 (Subgroup.isPerfect_iff.mpr heq)
-
 variable [Finite Q]
 
 theorem nonempty_rankTwoX_equiv_of_map {M : Subgroup Q} (hM : RankTwoHyp Q M) {m : ℕ}
@@ -65,9 +53,9 @@ theorem nonempty_rankTwoX_equiv_of_map {M : Subgroup Q} (hM : RankTwoHyp Q M) {m
   set π := QuotientGroup.mk' O with hπdef
   set X := rankTwoX M with hXdef
   have hOM : O ≤ centralizer (M : Set Q) := oddCore_le_of_rankTwoHyp hM
-  have hOX : O ≤ centralizer (X : Set Q) := le_centralizer_rankTwoX_of_le hOM
+  have hOX : O ≤ centralizer (X : Set Q) := RankTwoL3Four.le_centralizer_rankTwoX hOM
   have : Group.IsPerfect ↥X :=
-    (Group.isPerfect_def).2 (commutator_rankTwoX_of_commutator hM.standard.1.1)
+    (Group.isPerfect_def).2 (RankTwoL3Four.commutator_rankTwoX_eq_top hM.standard.1.1)
   have hmap : X.map π = rankTwoX (M.map π) :=
     map_rankTwoX_of_surjective π (QuotientGroup.mk'_surjective O) M
   set η : ↥X →* alternatingGroup (Fin (m + 2)) :=
@@ -97,7 +85,7 @@ theorem nonempty_rankTwoX_equiv_of_map {M : Subgroup Q} (hM : RankTwoHyp Q M) {m
     intro y
     exact Subtype.ext (mem_centralizer_iff.mp (hOX ((hmemker x).mp hx)) y y.2)
   have hodd : Odd (Nat.card η.ker) := by
-    refine (RankTwoSporadic.odd_card_standardComponentOddCore (G := Q)).of_dvd_nat ?_
+    refine (GMS78.odd_card_standardComponentOddCore' (H := Q)).of_dvd_nat ?_
     let φ : ↥η.ker →* ↥O :=
       { toFun := fun x => ⟨(x : ↥X), (hmemker _).mp x.2⟩
         map_one' := rfl
@@ -145,7 +133,7 @@ theorem LE_le_DW : np.LE ≤ np.DW hn := by
 theorem le_normalizer_DW :
     centralizer (zpowers (np.wE hn) : Set G) ≤ normalizer (np.DW hn : Set G) := by
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨d, hd, rfl⟩
   have hN : (rankTwoX (np.LE.subgroupOf (centralizer (zpowers (np.wE hn) : Set G)))).Normal :=
     normalClosure_normal

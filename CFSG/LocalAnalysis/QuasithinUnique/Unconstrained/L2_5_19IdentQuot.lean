@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentOrd
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -14,22 +17,6 @@ open scoped commutatorElement
 section Generic
 
 variable {H Q : Type*} [Group H] [Group Q]
-
-theorem commutator_mul_central {k y z : H} (hz : z ∈ Subgroup.center H) :
-    ⁅k * z, y⁆ = ⁅k, y⁆ := by
-  have h1 : z * y * z⁻¹ = y := by
-    have := Subgroup.mem_center_iff.mp hz y
-    rw [← this]
-    group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc k * z * y * (k * z)⁻¹ * y⁻¹ = k * (z * y * z⁻¹) * k⁻¹ * y⁻¹ := by group
-    _ = k * y * k⁻¹ * y⁻¹ := by rw [h1]
-
-theorem commutator_mul_central' {k y z : H} (hz : z ∈ Subgroup.center H) :
-    ⁅k, y * z⁆ = ⁅k, y⁆ := by
-  have h1 : ⁅k, y * z⁆ = (⁅y * z, k⁆)⁻¹ := (commutatorElement_inv (y * z) k).symm
-  have h2 : ⁅k, y⁆ = (⁅y, k⁆)⁻¹ := (commutatorElement_inv y k).symm
-  rw [h1, h2, commutator_mul_central hz]
 
 theorem le_of_perfect_of_comm_map (π : H →* Q) (hker : π.ker ≤ Subgroup.center H)
     {C K R : Subgroup H} (hRC : R ≤ C) (hR : ⁅R, R⁆ = R) (h : ⁅C.map π, C.map π⁆ ≤ K.map π) :
@@ -50,7 +37,7 @@ theorem le_of_perfect_of_comm_map (π : H →* Q) (hker : π.ker ≤ Subgroup.ce
     intro a ha b hb
     obtain ⟨k, hk, z, hz, rfl⟩ := hRK a ha
     obtain ⟨k', hk', z', hz', rfl⟩ := hRK b hb
-    rw [commutator_mul_central hz, commutator_mul_central' hz']
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz']
     rw [commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk hk') (K.inv_mem hk)) (K.inv_mem hk')
   rw [hR] at hcomm
@@ -72,8 +59,8 @@ theorem IdentSetting.eq_perfectResidual_of_map (hs : IdentSetting X K t) {Q : Ty
   set C := X ⊓ Subgroup.centralizer ({t} : Set G) with hC
   set R := CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf C with hRdef
   have hKR : K ≤ R := le_perfectResidualOf hs.perfect_K hs.comp.1
-  have hRC : R ≤ C := perfectResidualOf_le C
-  have hRperf : ⁅R, R⁆ = R := perfectResidualOf_perfect C
+  have hRC : R ≤ C := OddStandard.Seitz77.prOf_le C
+  have hRperf : ⁅R, R⁆ = R := OddStandard.Seitz77.prOf_perfect C
   have hRX : R ≤ X := hRC.trans inf_le_left
   have hRx : ⁅R.subgroupOf X, R.subgroupOf X⁆ = R.subgroupOf X := by
     apply Subgroup.map_injective X.subtype_injective

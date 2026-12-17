@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGRawAutRestTwE6
 public import CFSG.LocalAnalysis.StandardType.GGCoverRkTwE6Frame
 public import CFSG.LocalAnalysis.StandardType.GGCoverRkTwE6Count
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherTwE6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,11 +39,6 @@ private theorem conjSub_injective {G : Type*} [Group G] (g : G) :
     Function.Injective (conjSub g) :=
   Subgroup.map_injective (by simpa using (MulAut.conj g).injective)
 
-private theorem conj_conj_mul {G : Type*} [Group G] (a : MulAut G) (r : G) :
-    a * MulAut.conj r * a⁻¹ = MulAut.conj (a r) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
 @[instance_reducible] private instance conjSubAction (G : Type*) [Group G] : MulAction G (Subgroup G) where
   smul := conjSub
   one_smul := conjSub_one
@@ -50,44 +47,7 @@ private theorem conj_conj_mul {G : Type*} [Group G] (a : MulAut G) (r : G) :
 private theorem innerAut_normal (R : Type) [Group R] : (InnerAut R).Normal := by
   refine ⟨fun x hx g => ?_⟩
   obtain ⟨r, rfl⟩ := hx
-  exact ⟨g r, (conj_conj_mul g r).symm⟩
-
-private theorem isMulCommutative_map_conjSub {G H : Type*} [Group G] [Group H]
-    {A : Subgroup G} (hA : IsMulCommutative A) (f : G →* H) :
-    IsMulCommutative (A.map f) := by
-  let g : A →* A.map f :=
-    { toFun := fun a => ⟨f a.1, Subgroup.mem_map.mpr ⟨a.1, a.2, rfl⟩⟩
-      map_one' := by ext; simp
-      map_mul' := by intro x y; ext; simp [map_mul] }
-  have hg : Function.Surjective g := by
-    rintro ⟨y, hy⟩
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hy
-    exact ⟨⟨a, ha⟩, rfl⟩
-  have : IsMulCommutative A := hA
-  exact hg.isMulCommutative
-
-private theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {A : Subgroup G} (hA : IsElemAbelian p A) (f : G →* H) :
-    IsElemAbelian p (A.map f) := by
-  refine ⟨isMulCommutative_map_conjSub hA.1 f, ?_⟩
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  rw [← map_pow, hA.2 y hy, map_one]
-
-private theorem eq_or_eq_of_relIndex_prime {G : Type*} [Group G] {A B C : Subgroup G}
-    (hAB : A ≤ B) (hBC : B ≤ C) (hp : (A.relIndex C).Prime) : B = A ∨ B = C := by
-  have hmul : A.relIndex B * B.relIndex C = A.relIndex C :=
-    Subgroup.relIndex_mul_relIndex A B C hAB hBC
-  have h1 : A.relIndex B = 1 ∨ B.relIndex C = 1 := by
-    have hprime : Nat.Prime (A.relIndex B * B.relIndex C) := hmul ▸ hp
-    rcases Nat.prime_mul_iff.mp hprime with ⟨_, hb⟩ | ⟨_, ha⟩
-    · exact Or.inr hb
-    · exact Or.inl ha
-  rcases h1 with h1 | h1
-  · left
-    exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hAB
-  · right
-    exact le_antisymm hBC (Subgroup.relIndex_eq_one.mp h1)
+  exact ⟨g r, (Fischer.mul_conj_mul_inv g r).symm⟩
 
 private theorem conjSub_eq_self_of_le_centralizer {G : Type*} [Group G] {x : G}
     {V A' : Subgroup G} (hx : ∀ v ∈ V, x * v = v * x) (hA' : A' ≤ V) :
@@ -106,21 +66,6 @@ private theorem conjSub_eq_self_of_le_centralizer {G : Type*} [Group G] {x : G}
     have hxa : x * a * x⁻¹ = a := by rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
     show (MulAut.conj x) a = a
     rw [MulAut.conj_apply, hxa]
-
-private theorem conj_injective_of_center_bot {G : Type} [Group G]
-    (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  apply le_antisymm _ bot_le
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [← h]
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg (fun f : MulAut G => f g) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc g * x = x * g * x⁻¹ * x := by rw [h1]
-    _ = x * g := by group
 
 private theorem card_diag_range {R : Type} [Group R] {D : E6ThreeModel.FrameData R}
     (hD : D.Good) : Nat.card D.diag.range = 3 ^ 6 := by
@@ -180,7 +125,7 @@ private theorem exists_conj_normalized_aux {R : Type} [Group R] [Finite R]
       _ = D.H := Subgroup.normal_iff_map_conj_eq.mp hHnormI a
   have hBe : IsElemAbelian 3 B := by
     rw [hBdef, conjSub]
-    exact isElemAbelian_map hAe (MulAut.conj a).toMonoidHom
+    exact CGT.Timmesfeld75.isElemAbelian_map_of_hom hAe (MulAut.conj a).toMonoidHom
   have hBcard : Nat.card B = 3 ^ 6 := by rw [hBAcard]; exact hr
   obtain ⟨γ, hγH, hγ⟩ := classify6 hD hAH hAe hr
   obtain ⟨γ', hγ'H, hγ'⟩ := classify6 hD hBH hBe hBcard
@@ -214,7 +159,7 @@ private theorem exists_conj_normalized_aux {R : Type} [Group R] [Finite R]
     rintro ⟨r₀, hr₀⟩
     apply hxNotInn
     refine ⟨γ r₀, ?_⟩
-    calc MulAut.conj (γ r₀) = γ * MulAut.conj r₀ * γ⁻¹ := (conj_conj_mul γ r₀).symm
+    calc MulAut.conj (γ r₀) = γ * MulAut.conj r₀ * γ⁻¹ := (Fischer.mul_conj_mul_inv γ r₀).symm
       _ = γ * (γ⁻¹ * x * γ) * γ⁻¹ := by rw [hr₀]
       _ = x := by group
   set K : Subgroup (MulAut R) :=
@@ -267,7 +212,7 @@ private theorem exists_conj_normalized_aux {R : Type} [Group R] [Finite R]
     rw [show conjSub (MulAut.conj ι₀) A = conjSub a A from by rw [hι₀]; exact hyA.symm,
       ← conjSub_mul]
     have hkey : a * MulAut.conj r = MulAut.conj (a r) * a := by
-      rw [← conj_conj_mul]; group
+      rw [← Fischer.mul_conj_mul_inv]; group
     rw [hkey]
   have hZfin : (MulAction.orbit (InnerAut R) A).Finite := by
     change (Set.range (fun k : InnerAut R => conjSub (k : MulAut R) A)).Finite
@@ -391,7 +336,7 @@ theorem exists_conj_normalized_twE6
       Nat.card (TwE6Delta.RecipeR K n) := by
     have hinj : Function.Injective
         (MulAut.conj : TwE6Delta.RecipeR K n →* MulAut (TwE6Delta.RecipeR K n)) :=
-      conj_injective_of_center_bot hGood.center
+      conj_inj_of_center_bot hGood.center
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   have hHindex : ((InnerAut (TwE6Delta.RecipeR K n)).subgroupOf D.H).index = 3 := by
     have hcardSub : Nat.card ((InnerAut (TwE6Delta.RecipeR K n)).subgroupOf D.H) =

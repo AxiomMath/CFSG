@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.QuasisimpleTwoNonabBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -31,42 +36,12 @@ theorem mem_sup_of_normalizes {X Y : Subgroup G} (hY : ∀ y ∈ Y, ∀ x ∈ X,
       (fun y hy => ⟨1, X.one_mem, y, hy, (one_mul y).symm⟩)
   exact hle hg
 
-theorem eq_one_of_odd_orderOf_of_pow_two {g : G} (hodd : Odd (orderOf g)) {k : ℕ}
-    (hk : g ^ 2 ^ k = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (2 ^ k) (orderOf g) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 dvd_rfl)
-
-theorem orderOf_two_pow_of_mem {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hx : x ∈ Q) :
-    ∃ j : ℕ, orderOf x = 2 ^ j := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk')
-  exact ⟨j, hj⟩
-
 theorem normal_subgroupOf_of_le_normalizer {X L : Subgroup G}
     (h : L ≤ Subgroup.normalizer (X : Set G)) : (X.subgroupOf L).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
   have hg := Subgroup.mem_normalizer_iff.mp (h g.2) (n : G)
   simpa using hg.1 hn
-
-theorem commutatorElement_mul_central_left {r y z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅r * z, y⁆ = ⁅r, y⁆ := by
-  have hzy : z * y = y * z := (Subgroup.mem_center_iff.1 hz y).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  have e1 : r * z * y * (r * z)⁻¹ * y⁻¹ = r * (z * y) * z⁻¹ * r⁻¹ * y⁻¹ := by group
-  rw [e1, hzy]
-  group
-
-theorem commutatorElement_mul_central_right {r y z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅r, y * z⁆ = ⁅r, y⁆ := by
-  have hzr : r⁻¹ * z = z * r⁻¹ := Subgroup.mem_center_iff.1 hz r⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  have e1 : r * (y * z) * r⁻¹ * (y * z)⁻¹ = r * y * (z * r⁻¹) * z⁻¹ * y⁻¹ := by group
-  rw [e1, ← hzr]
-  group
 
 theorem commute_of_isSimpleGroup_of_isPGroup_two {Y : Type*} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (hY : IsPGroup 2 Y) (a b : Y) : a * b = b * a := by
@@ -117,7 +92,7 @@ theorem normal_le_center_or_eq_top_of_isQuasisimpleTwoNonab {E : Type*} [Group E
       intro g₁ _ g₂ _
       obtain ⟨r₁, hr₁, z₁, hz₁, rfl⟩ := hdec g₁
       obtain ⟨r₂, hr₂, z₂, hz₂, rfl⟩ := hdec g₂
-      rw [commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂,
+      rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂,
         commutatorElement_def]
       exact R.mul_mem (R.mul_mem (R.mul_mem hr₁ hr₂) (R.inv_mem hr₁)) (R.inv_mem hr₂)
     rw [hperf] at hc
@@ -131,7 +106,7 @@ theorem eq_bot_of_normal_isPGroup_two_of_isQuasisimpleTwoNonab {E : Type*} [Grou
     intro r hr
     obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
     have hk' : r ^ 2 ^ k = 1 := congrArg Subtype.val hk
-    exact Subgroup.mem_bot.2 (eq_one_of_odd_orderOf_of_pow_two (h.2.2.2.1 r (hle hr)) hk')
+    exact Subgroup.mem_bot.2 (eq_one_of_odd_orderOf (h.2.2.2.1 r (hle hr)) hk')
   · exfalso
     obtain ⟨hperf, hs, -, -, Q, hQ, a, ha, b, hb, hab⟩ := h
     have := hs
@@ -229,28 +204,7 @@ theorem isQuasisimpleTwoNonab_of_central_odd_image {E F : Type*} [Group E] [Fini
     rw [← hj]
     exact pow_orderOf_eq_one _
   rw [← commutatorElement_eq_one_iff_mul_comm]
-  exact eq_one_of_odd_orderOf_of_pow_two hz.2 hpow
-
-theorem twoResidual_mono_aux [Finite G] {X Y : Subgroup G} (h : X ≤ Y) :
-    twoResidual X ≤ twoResidual Y := by
-  refine le_trans (twoResidual_le_of_isTwoQuotient (H := X) (N := twoResidual Y ⊓ X) inf_le_right
-    ?_ ?_) inf_le_left
-  · intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    have h1 : x * n * x⁻¹ ∈ twoResidual Y ↔ n ∈ twoResidual Y :=
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_twoResidual Y (h hx)) n).symm
-    have h2 : x * n * x⁻¹ ∈ X ↔ n ∈ X := by
-      constructor
-      · intro hn
-        have := X.mul_mem (X.mul_mem (X.inv_mem hx) hn) hx
-        simpa [mul_assoc] using this
-      · intro hn
-        exact X.mul_mem (X.mul_mem hx hn) (X.inv_mem hx)
-    simp only [Subgroup.mem_inf, h1, h2]
-  · intro y hy
-    obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient Y y (h hy)
-    exact ⟨k, Subgroup.mem_inf.2 ⟨hk, X.pow_mem hy _⟩⟩
+  exact eq_one_of_odd_orderOf hz.2 hpow
 
 theorem map_twoResidual_le_aux [Finite G] {G' : Type*} [Group G'] (φ : G →* G') (X : Subgroup G) :
     (twoResidual X).map φ ≤ twoResidual (X.map φ) := by

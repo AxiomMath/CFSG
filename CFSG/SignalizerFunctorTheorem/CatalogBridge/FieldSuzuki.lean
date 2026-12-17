@@ -34,7 +34,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Assembly.QuasithinDefs
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
@@ -82,12 +81,6 @@ theorem suzukiSElt_zero_one_involution
   · rw [← suzukiSElt_zero_zero hK, suzukiSElt_inj] at h
     exact one_ne_zero h.2
 
-theorem orderOf_suzukiSElt_zero_one
-    [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    orderOf (suzukiSElt a K 0 1) = 2 := by
-  obtain ⟨-, h2, h1⟩ := suzukiSElt_zero_one_involution (a := a) hK
-  exact orderOf_eq_prime h2 h1
-
 theorem exists_eq_conj_mul_szFieldAut (ha : 1 ≤ a) [Finite K]
     (hK : Nat.card K = 2 ^ (2 * a + 1)) (g : MulAut (suzukiGroup a K)) :
     ∃ (x : suzukiGroup a K) (τ : RingAut K), g = MulAut.conj x * szFieldAut a K τ := by
@@ -106,7 +99,7 @@ theorem centralizer_signalizerFixedSubgroup_szFieldAut_eq_bot
   set C := signalizerFixedSubgroup (szFieldAut a K σ)
   have hzC : suzukiSElt a K 0 1 ∈ C :=
     suzukiSElt_mem_signalizerFixedSubgroup (map_zero σ) (map_one σ)
-  obtain ⟨P₀, -, hP₀, -⟩ := hinv _ (orderOf_suzukiSElt_zero_one hK)
+  obtain ⟨P₀, -, hP₀, -⟩ := hinv _ (Quasithin.H.Sz.orderOf_suzukiSElt_zero_one hK)
   have hDP : Subgroup.centralizer (C : Set (suzukiGroup a K)) ≤
       (P₀ : Subgroup (suzukiGroup a K)) := by
     intro d hd

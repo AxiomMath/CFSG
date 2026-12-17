@@ -66,7 +66,7 @@ theorem ggTwE6Three_weylLift
   let V : Set (Fin Tag.E6.rank → ZMod 3) := {x | Multiplicative.ofAdd x ∈ Fm.κ.range}
   have hκV : ∀ x, Multiplicative.ofAdd x ∈ Fm.κ.range ↔ x ∈ V := fun _ => Iff.rfl
   have hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)) :=
-    coordSet_eq_univ_or_hypE6_twE6Three Fm.hκrange
+    TwE6ThreeRootGen.coordSet_eq_univ_or_hypE6 Fm.hκrange
   have htmul : ∀ x x', Fm.t (x + x') = Fm.t x * Fm.t x' :=
     t_add_twE6Three (algebraMap K (AlgebraicClosure K)) Fm.hζ Fm.htF
   obtain ⟨r, hrJ, hr⟩ :=

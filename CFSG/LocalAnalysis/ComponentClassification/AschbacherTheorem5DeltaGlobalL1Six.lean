@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalL1Cent
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalL1
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalL1Bar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem le_of_bar_centralizes (hC : Counterexample G D r Abar) {a : Fin r}
   obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU1
   have hu1' : u ≠ 1 := fun h => hu1 (Subtype.ext h)
   intro s hs
-  refine centralizer_le_of_mem_zStar_conj hC d.g (hUZ hu) (twoElt_of_mem hU2 hu) hu1'
+  refine centralizer_le_of_mem_zStar_conj hC d.g (hUZ hu) (Quasithin.St84.Setup.exists_pow_two_of_mem hU2 hu) hu1'
     (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
   have h1 := hcent _ (toBar_mem_bar D (h := ⟨u, hUH hu⟩) hu) _
     (toBar_mem_bar D (h := ⟨s, hSH hs⟩) hs)
@@ -44,7 +45,7 @@ theorem le_of_bar_centralizes (hC : Counterexample G D r Abar) {a : Fin r}
         (EndHyp.U_le_normalizer_S hu)) s⁻¹).mp (d.S.inv_mem hs)
       simpa [mul_assoc] using this
     exact d.S.mul_mem h4 hs
-  have h5 : u⁻¹ * s⁻¹ * u * s = 1 := eq_one_of_mem_core h2 (twoElt_of_mem d.sylowS.isPGroup h3)
+  have h5 : u⁻¹ * s⁻¹ * u * s = 1 := eq_one_of_mem_core h2 (Quasithin.St84.Setup.exists_pow_two_of_mem d.sylowS.isPGroup h3)
   calc s * u = s * u * (u⁻¹ * s⁻¹ * u * s) := by rw [h5, mul_one]
     _ = u * s := by group
 
@@ -181,10 +182,10 @@ theorem lemma613L1_holds : Lemma613L1 := by
     intro h
     apply hPnot
     have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate h d.g
-    rwa [rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate] at h1
+    rwa [Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel'] at h1
   refine false_of_wcl_zStar hin hloc hC d'' hT''ab hW''ab hcard'' hUZ'' hSH'' fun c hc hle => ?_
   obtain ⟨hz, hconj, hiff⟩ := swap_conj_mem d d'' hU'' hS'' hc
-  rw [hconj, hV'', hU'', ← rightConjugate_sup, sup_comm]
+  rw [hconj, hV'', hU'', ← AS81.rightConjugate_sup, sup_comm]
   exact AschbacherTheorem3.rightConjugate_le_rightConjugate (hwclL _ hz (hiff.mp hle)) _
 
 end DeltaGlobal

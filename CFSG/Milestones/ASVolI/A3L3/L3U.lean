@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3L3.L3Facts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -157,15 +160,6 @@ theorem burnsideA315y_l3_arithU {p R : ℕ} (hp : 2 ≤ p)
   · exact sub_eq_zero.mp h8
   · exact absurd h8 hne
 
-theorem burnsideA315y_not_dvd_pow_sub_one {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) :
-    ¬ p ∣ p ^ k - 1 := by
-  intro h
-  have h1 : p ∣ p ^ k := dvd_pow_self p (by omega)
-  have h2 : 1 ≤ p ^ k := Nat.one_le_pow _ _ hp.pos
-  have h3 : p ∣ p ^ k - (p ^ k - 1) := Nat.dvd_sub h1 h
-  rw [Nat.sub_sub_self h2] at h3
-  exact hp.one_lt.ne' (Nat.eq_one_of_dvd_one h3)
-
 theorem burnsideA315y_l3_cartanU {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) :
     ∃ U : Subgroup (MulAut PSL(3, F)),
       CFSG.Quasithin.A315.IsSylowOf p U (MulAut.conj : PSL(3, F) →* MulAut PSL(3, F)).range ∧
@@ -176,7 +170,7 @@ theorem burnsideA315y_l3_cartanU {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) 
   have hp2 := hp.two_le
   set U₁ := burnsideA315y_U1 M.Γ with hU₁
   have hcardU : Nat.card ↥(U₁.map M.c) = p ^ 3 := by
-    rw [burnsideA315y_card_map_of_ker M.c U₁ (fun g hg h1 => burnsideA315y_l3_U1_ker hg h1),
+    rw [card_map_injOn M.c U₁ (fun g hg h1 => burnsideA315y_l3_U1_ker hg h1),
       burnsideA315y_l3_card_U1, hF]
   refine ⟨U₁.map M.c, ⟨?_, ?_, ?_⟩, ?_⟩
   · rw [← burnsideA315y_l3Model_L (x := x) (y := y) (hxy := hxy) (two_ne := two_ne)]
@@ -185,7 +179,7 @@ theorem burnsideA315y_l3_cartanU {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) 
   · rw [← burnsideA315y_l3Model_L (x := x) (y := y) (hxy := hxy) (two_ne := two_ne)]
     intro hdvd
     have h1 : (U₁.map M.c).relIndex (M.Γ₁.map M.c) ∣ U₁.relIndex M.Γ₁ :=
-      burnsideA315y_relIndex_map_dvd M.c burnsideA315y_l3_U1_le
+      k32_relIndex_map_dvd M.c burnsideA315y_l3_U1_le
     have h2 : U₁.relIndex M.Γ₁ * Nat.card ↥U₁ = Nat.card ↥M.Γ₁ := by
       have := Subgroup.relIndex_mul_card U₁ M.Γ₁
       rwa [inf_eq_left.mpr burnsideA315y_l3_U1_le] at this

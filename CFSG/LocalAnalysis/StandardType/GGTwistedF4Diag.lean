@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTwistedF4DiagCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOther
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangReeF4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -76,7 +78,7 @@ theorem twF4H_isRoot_eq_reeGamma (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 
   have h2 : ReeTag.F4.reeGamma K a = reeFixedGroup Tag.F4 K reeF4Perm
       (fun i => if i ∈ reeF4Long then 2 ^ a else 2 ^ (a + 1)) :=
     ReeTag.reeGamma_eq_reeFixedGroup
-  have h3 := RecipeExcLang.commutator_self_eq_of_commutator_eq_top
+  have h3 := commutator_self_eq_of_commutator_eq_top
     (ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) ha hK)
   have h4 : ⁅reeFixedGroup Tag.F4 K reeF4Perm
       (fun i => if i ∈ reeF4Long then 2 ^ a else 2 ^ (a + 1)), reeFixedGroup Tag.F4 K reeF4Perm

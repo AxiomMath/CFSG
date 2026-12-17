@@ -14,18 +14,13 @@ section Generic
 
 variable {W : Type*} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-theorem fixV_zpowers_conj151b (g a : MulAut W) :
-    fixV (Subgroup.zpowers (g * a * g⁻¹)) = (fixV (Subgroup.zpowers a)).map g.toMonoidHom :=
-  CFSG.Quasithin.fixV_zpowers_conj g a
-
 theorem rkIdx_fixV_conj151b (g a : MulAut W) :
     rkIdx (fixV (Subgroup.zpowers (g * a * g⁻¹))) = rkIdx (fixV (Subgroup.zpowers a)) := by
   have h1 := rk_add_rkIdx (fixV (Subgroup.zpowers (g * a * g⁻¹)))
   have h2 := rk_add_rkIdx (fixV (Subgroup.zpowers a))
   have h3 : rk (fixV (Subgroup.zpowers (g * a * g⁻¹))) = rk (fixV (Subgroup.zpowers a)) := by
     unfold rk
-    rw [fixV_zpowers_conj151b]
+    rw [fixV_zpowers_conj]
     rw [Subgroup.card_map_of_injective g.injective]
   omega
 
@@ -585,7 +580,7 @@ theorem W₁_le_fixV_of_prime (hp : p = 3 ∨ p = 5) (hW : ∀ w : W, w ^ 2 = 1)
     intro hle
     apply S.s₁_ne_one hp
     have h2 : S.W₂ ≤ fixV (Subgroup.zpowers S.s₁) := fun w hw =>
-      mem_fixV_zpowers_iff.mpr (s12 _ S.s₁_mem w hw)
+      mem_fixV_zpowers_iff_apply.mpr (s12 _ S.s₁_mem w hw)
     have : ⊤ ≤ fixV (Subgroup.zpowers S.s₁) := by rw [← S.wsup]; exact sup_le hle h2
     exact eq_one_of_fixV_eq_top (top_le_iff.mp this)
   · intro _

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,155 +18,6 @@ section Lift
 open CFSG.LieType.Steinberg TableBU
 
 variable {H R L : Type} [Group H] [Group R] [Group L] [Finite H] [Finite L]
-
-theorem exists_lift_elemAbelian (q : H →* R)
-    (hsplit : ∀ (E : Type) [Group E] [Finite E] (π : E →* H), Function.Surjective π →
-      π.ker ≤ Subgroup.center E → Nat.Coprime 2 (Nat.card π.ker) →
-        ∃ s : H →* E, ∀ h, π (s h) = h)
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E₀ : Subgroup H} (hE₀ : IsElemAbelian p E₀)
-    (hE₀q : E₀ ⊓ q.ker = ⊥) (ψ : L →* R) (hψ : Function.Surjective ψ)
-    (hker : ψ.ker ≤ Subgroup.center L) :
-    ∃ E : Subgroup L, IsElemAbelian p E ∧ Nat.card E = Nat.card E₀ ∧ E ⊓ ψ.ker = ⊥ := by
-  classical
-  have := Fact.mk hp
-  set N := twoPartOf ψ.ker hker (Nat.card L) with hNdef
-  have hNk : N ≤ ψ.ker := twoPartOf_le _ hker _
-  set π : L →* L ⧸ N := QuotientGroup.mk' N with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective N
-  have hkerπ : π.ker = N := QuotientGroup.ker_mk' N
-  set ψb : L ⧸ N →* R := QuotientGroup.lift N ψ hNk with hψb
-  have hψbπ : ∀ l, ψb (π l) = ψ l := fun l => QuotientGroup.lift_mk N hNk l
-  have hψbs : Function.Surjective ψb := by
-    intro r
-    obtain ⟨l, rfl⟩ := hψ r
-    exact ⟨π l, hψbπ l⟩
-  have hψbc : ψb.ker ≤ Subgroup.center (L ⧸ N) := by
-    intro y hy
-    obtain ⟨z, rfl⟩ := hπs y
-    have hz : z ∈ ψ.ker := by
-      rw [MonoidHom.mem_ker, ← hψbπ]
-      exact hy
-    rw [Subgroup.mem_center_iff]
-    intro w
-    obtain ⟨v, rfl⟩ := hπs w
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp (hker hz) v]
-  have hψbodd : ∀ y ∈ ψb.ker, y ^ 2 = 1 → y = 1 := fun y hy hy2 =>
-    sq_eq_one_ker_lift hker y hy hy2
-  set Pb := pullback q ψb with hPb
-  have hfst := pullbackFst_surjective (β := q) hψbs
-  have hfstc := ker_pullbackFst_le_center (β := q) hψbc
-  have hcop : Nat.Coprime 2 (Nat.card (pullbackFst q ψb).ker) := by
-    refine coprime_two_card_of_sq fun y hy2 => ?_
-    obtain ⟨h1, h2⟩ := snd_mem_ker_of_mem_ker_pullbackFst y.2
-    have h3 : (((y : Pb) : H × (L ⧸ N)).2) ^ 2 = 1 := by
-      have := congrArg (fun z : (pullbackFst q ψb).ker => ((z : Pb) : H × (L ⧸ N)).2) hy2
-      simpa using this
-    have h4 := hψbodd _ h2 h3
-    exact Subtype.ext (Subtype.ext (Prod.ext h1 h4))
-  obtain ⟨σ, hσ⟩ := hsplit Pb (pullbackFst q ψb) hfst hfstc hcop
-  set α : H →* L ⧸ N := ((MonoidHom.snd H (L ⧸ N)).comp Pb.subtype).comp σ with hαdef
-  have hα : ∀ h, ψb (α h) = q h := by
-    intro h
-    have hmem := mem_pullback.1 (σ h).2
-    have h1 : ((σ h : Pb) : H × (L ⧸ N)).1 = h := hσ h
-    change ψb ((σ h : Pb) : H × (L ⧸ N)).2 = q h
-    rw [← hmem, h1]
-  set E' := E₀.map α with hE'
-  have hinj : Function.Injective (α.comp E₀.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro a ha
-    have h1 : q (a : H) = 1 := by
-      rw [← hα, show α (a : H) = 1 from ha, map_one]
-    have h2 : (a : H) ∈ E₀ ⊓ q.ker := ⟨a.2, h1⟩
-    rw [hE₀q, Subgroup.mem_bot] at h2
-    exact Subtype.ext h2
-  have hE'card : Nat.card E' = Nat.card E₀ := by
-    have h1 : (α.comp E₀.subtype).range = E' := by
-      rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    rw [← h1]
-    exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
-  have hE'ab : IsElemAbelian p E' := isElemAbelian_map hE₀ α
-  set H' := E'.comap π with hH'
-  have hNH' : N ≤ H' := by
-    intro n hn
-    have hn' : n ∈ π.ker := by
-      rw [hkerπ]
-      exact hn
-    show π n ∈ E'
-    rw [show π n = 1 from hn']
-    exact E'.one_mem
-  set f' : H' →* L ⧸ N := π.comp H'.subtype with hf'
-  have hkerf' : f'.ker = N.subgroupOf H' := by
-    ext h
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    show π h = 1 ↔ (h : L) ∈ N
-    rw [← MonoidHom.mem_ker, hkerπ]
-  have hrangef' : f'.range = E' := by
-    ext y
-    rw [MonoidHom.mem_range]
-    constructor
-    · rintro ⟨h, rfl⟩
-      exact h.2
-    · intro hy
-      obtain ⟨l, rfl⟩ := hπs y
-      exact ⟨⟨l, hy⟩, rfl⟩
-  have hindex : (N.subgroupOf H').index = Nat.card E₀ := by
-    rw [← hkerf', Subgroup.index_ker, hrangef', hE'card]
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (isPGroup_twoPartOf ψ.ker hker (Nat.card L))
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE₀)
-  have hcardN' : Nat.card (N.subgroupOf H') = 2 ^ a := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH').toEquiv]
-    exact ha
-  have h2p : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).mpr fun h => hp2 h.symm
-  have hcop' : Nat.Coprime (Nat.card (N.subgroupOf H')) (N.subgroupOf H').index := by
-    rw [hcardN', hindex, hm]
-    exact Nat.Coprime.pow a m h2p
-  obtain ⟨C, hC⟩ := Subgroup.exists_right_complement'_of_coprime hcop'
-  have hCcard : Nat.card C = Nat.card E₀ := by
-    have h1 := hC.card_mul_card
-    have h2 := Subgroup.card_mul_index (N.subgroupOf H')
-    rw [← hindex]
-    exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans h2.symm)
-  set E : Subgroup L := C.map H'.subtype with hEdef
-  have hEN : ∀ e ∈ E, π e = 1 → e = 1 := by
-    rintro _ ⟨c, hc, rfl⟩ hce
-    have hcN : c ∈ N.subgroupOf H' := by
-      rw [← hkerf']
-      exact hce
-    have hc1 : c ∈ N.subgroupOf H' ⊓ C := ⟨hcN, hc⟩
-    rw [hC.disjoint.eq_bot, Subgroup.mem_bot] at hc1
-    rw [hc1]
-    rfl
-  have hEE' : ∀ e ∈ E, π e ∈ E' := by
-    rintro _ ⟨c, -, rfl⟩
-    exact c.2
-  have hEab : IsElemAbelian p E := by
-    refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun e he => ?_⟩
-    · have hc : (x : L) * y * (x : L)⁻¹ * (y : L)⁻¹ = 1 := by
-        refine hEN _ (E.mul_mem (E.mul_mem (E.mul_mem x.2 y.2) (E.inv_mem x.2)) (E.inv_mem y.2)) ?_
-        have hxy := IsElemAbelian.comm hE'ab (hEE' _ x.2) (hEE' _ y.2)
-        rw [map_mul, map_mul, map_mul, map_inv, map_inv, hxy]
-        group
-      show (x : L) * y = y * x
-      calc (x : L) * y = (x : L) * y * (x : L)⁻¹ * (y : L)⁻¹ * (y * x) := by group
-        _ = y * x := by rw [hc, one_mul]
-    · refine hEN _ (E.pow_mem he p) ?_
-      rw [map_pow]
-      exact hE'ab.2 _ (hEE' e he)
-  have hEcard : Nat.card E = Nat.card E₀ := by
-    rw [hEdef, Subgroup.card_map_of_injective H'.subtype_injective, hCcard]
-  have hEker : E ⊓ ψ.ker = ⊥ := by
-    rw [eq_bot_iff]
-    rintro e ⟨heE, heK⟩
-    obtain ⟨s, hs, hse⟩ := hEE' e heE
-    have hqs : q s = 1 := by
-      rw [← hα, hse, hψbπ]
-      exact heK
-    have hs1 : s ∈ E₀ ⊓ q.ker := ⟨hs, hqs⟩
-    rw [hE₀q, Subgroup.mem_bot] at hs1
-    rw [hs1, map_one] at hse
-    exact (Subgroup.mem_bot).mpr (hEN e heE hse.symm)
-  exact ⟨E, hEab, hEcard, hEker⟩
 
 end Lift
 
@@ -294,7 +147,7 @@ theorem exists_elemAbelian_cover
     · exact CFSG.LieType.Steinberg.CentralExt.SUOdd.statedSU_odd_exists_section_of_central
         (F := K) (p := 2) (f := n) hK hn hd he hdq hπ hcen
   obtain ⟨E₀, hE₀, hcard, hE₀q⟩ := exists_torus_sub_two (d := d) hK hn (by omega) hp hpq
-  obtain ⟨E, hE, hEc, hEk⟩ := exists_lift_elemAbelian
+  obtain ⟨E, hE, hEc, hEk⟩ := exists_lift_of_section_noU
     (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n))) hsplit hp hp2 hE₀ hE₀q ψ hψ hker
   exact ⟨E, hE, hEc.trans hcard, hEk⟩
 
@@ -366,7 +219,7 @@ theorem admissible_alpha
     omega
   · exfalso
     have hZ := TableBUE.center_proj_eq_bot hK hd hdq
-    have hkc := TableBUR.ker_eq_center_of_surjective hψ hker hZ
+    have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ
     rw [← hkc] at hpZ
     obtain ⟨E, hE, hEc⟩ := exists_elemAbelian_cover_succ hK hn hd hdq hp hpq ψ hψ hker hpZ
     have h1 : p ^ (d - 1) = p * p ^ (d - 2) := by

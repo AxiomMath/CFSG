@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ7.D4AB
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,15 +63,6 @@ theorem dgm_mul_u2_mul_dgm_inv (s : L) (hs : s ≠ 0) (a : L) :
 
 end Matrices
 
-theorem conj_inv_eq {G : Type*} [Group G] {g x y : G} (h : g * x * g⁻¹ = y) :
-    g⁻¹ * y * g = x := by
-  rw [← h]
-  group
-
-theorem conj_mul_eq {G : Type*} [Group G] (g a b : G) :
-    g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by
-  group
-
 variable {K : Type} [Field K] [CharP K 2]
 
 section Weyl
@@ -100,19 +92,19 @@ theorem nB_xB (c : K) : nB K * xB c * (nB K)⁻¹ = xd 8 c :=
 theorem nB_xA (c : K) : nB K * xA σ c * (nB K)⁻¹ = xAB σ c := by
   obtain ⟨h0, h1, h3, -⟩ := reflect_two_check
   unfold xA xAB
-  rw [conj_mul_eq, conj_mul_eq, nB_xd (by norm_num) h0, nB_xd (by norm_num) h1,
+  rw [aux_conj_mul, aux_conj_mul, nB_xd (by norm_num) h0, nB_xd (by norm_num) h1,
     nB_xd (by norm_num) h3]
 
 theorem nB_xAB (c : K) : nB K * xAB σ c * (nB K)⁻¹ = xA σ c := by
   obtain ⟨-, -, -, h5, h7, h9, -⟩ := reflect_two_check
   unfold xA xAB
-  rw [conj_mul_eq, conj_mul_eq, nB_xd (by norm_num) h5, nB_xd (by norm_num) h7,
+  rw [aux_conj_mul, aux_conj_mul, nB_xd (by norm_num) h5, nB_xd (by norm_num) h7,
     nB_xd (by norm_num) h9]
 
 theorem nB_xAAB (c : K) : nB K * xAAB σ c * (nB K)⁻¹ = xAAB σ c := by
   obtain ⟨-, -, -, -, -, -, h12, h15, h13, -⟩ := reflect_two_check
   unfold xAAB
-  rw [conj_mul_eq, conj_mul_eq, nB_xd (by norm_num) h12, nB_xd (by norm_num) h15,
+  rw [aux_conj_mul, aux_conj_mul, nB_xd (by norm_num) h12, nB_xd (by norm_num) h15,
     nB_xd (by norm_num) h13]
 
 theorem nB_xN (c : K) : nB K * xN c * (nB K)⁻¹ = xH c := by
@@ -131,23 +123,17 @@ variable {σ : K →+* K}
 
 local notation "SL2F" => Matrix.SpecialLinearGroup (Fin 2) (fixedField σ)
 
-theorem sl2Upper_eq_u2' {k : Type} [Field k] (c : k) : sl2Upper c = u2 c :=
-  Subtype.ext (by rw [u2_coe]; rfl)
-
-theorem sl2Lower_eq_l2' {k : Type} [Field k] (c : k) : sl2Lower c = l2 c :=
-  Subtype.ext (by rw [l2_coe]; rfl)
-
 variable (σ) in
 @[expose] noncomputable def rhoB : SL2F →* adjointGroup d4 K := slLongE σ
 
 omit [CharP K 2] in
 theorem rhoB_u2 (c : fixedField σ) : rhoB σ (u2 c) = xB (c : K) := by
-  rw [rhoB, ← sl2Upper_eq_u2', slLongE_upper]
+  rw [rhoB, ← SEITZ6.sl2Upper_eq_u2, slLongE_upper]
   simp only [xB, xd, d4Root_dict.1]
 
 omit [CharP K 2] in
 theorem rhoB_l2 (c : fixedField σ) : rhoB σ (l2 c) = xd 8 (c : K) := by
-  rw [rhoB, ← sl2Lower_eq_l2', slLongE_lower]
+  rw [rhoB, ← SEITZ6.sl2Lower_eq_l2, slLongE_lower]
   simp only [xd, d4Root_dict.2.1]
 
 @[expose] noncomputable def dv (a b : fixedField σ) : adjointGroup d4 K :=
@@ -187,11 +173,11 @@ theorem dv_zero : dv (0 : fixedField σ) 0 = 1 := by simp [dv, xH, xN, xd_zero]
 
 theorem nB_dv (a b : fixedField σ) : nB K * dv a b * (nB K)⁻¹ = dv b a := by
   unfold dv
-  rw [conj_mul_eq, nB_xH, nB_xN]
+  rw [aux_conj_mul, nB_xH, nB_xN]
   exact (commute_xH_xN _ _).symm.eq
 
 theorem nB_inv_dv (a b : fixedField σ) : (nB K)⁻¹ * dv a b * nB K = dv b a :=
-  conj_inv_eq (nB_dv b a)
+  inv_conj_of_conj (nB_dv b a)
 
 theorem xB_conj_dv (c a b : fixedField σ) :
     xB (c : K) * dv a b * (xB (c : K))⁻¹ = dv (a + c * b) b := by

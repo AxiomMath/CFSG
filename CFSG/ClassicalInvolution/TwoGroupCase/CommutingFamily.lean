@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.TightEmbedding
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,10 +15,6 @@ open scoped Pointwise
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem mem_normalizer_of_commute {X : Subgroup G} {z : G} (h : ∀ x ∈ X, z * x = x * z) :
-    z ∈ Subgroup.normalizer (X : Set G) :=
-  Subgroup.centralizer_le_normalizer _ (fun x hx => (h x hx).symm)
 
 theorem exists_pow_four_eq_one_pow_two_ne_one {P : Subgroup G} (hP : IsPGroup 2 P) {y : G}
     (hy : y ∈ P) (hy2 : y * y ≠ 1) : ∃ x ∈ P, x ^ 4 = 1 ∧ x ^ 2 ≠ 1 := by
@@ -210,7 +209,7 @@ theorem star (h : TightFamily S Δ) {Γ : Set (Subgroup G)} (hΓΔ : Γ ⊆ Δ)
   have hzT : z ∈ Subgroup.normalizer (T : Set G) := by
     refine h.normalizer_le T hT (Subgroup.zpowers x) (Subgroup.zpowers_le.mpr hxT)
       (Subgroup.zpowers_eq_bot.not.mpr hx1) z hzS ?_
-    refine mem_normalizer_of_commute fun v hv => ?_
+    refine mem_normalizer_of_commutes fun v hv => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     exact (Commute.zpow_right (show Commute z x from hxz.symm) k).eq
   have hcom : ∀ y ∈ T, ∀ w ∈ famSup Γ, (z * y * z⁻¹ * y⁻¹) * w = w * (z * y * z⁻¹ * y⁻¹) := by
@@ -238,7 +237,7 @@ theorem star (h : TightFamily S Δ) {Γ : Set (Subgroup G)} (hΓΔ : Γ ⊆ Δ)
     have hQN : Q ≤ Subgroup.normalizer (T : Set G) := fun q hq => by
       refine h.normalizer_le T hT (Subgroup.zpowers (z * y * z⁻¹ * y⁻¹))
         (Subgroup.zpowers_le.mpr hcT) (Subgroup.zpowers_eq_bot.not.mpr hy1) q (hQS hq) ?_
-      refine mem_normalizer_of_commute fun v hv => ?_
+      refine mem_normalizer_of_commutes fun v hv => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
       have hc : Commute (z * y * z⁻¹ * y⁻¹) q := hcom y hyT q (le_famSup hQ hq)
       exact (hc.zpow_left k).symm.eq
@@ -252,7 +251,7 @@ theorem star (h : TightFamily S Δ) {Γ : Set (Subgroup G)} (hΓΔ : Γ ⊆ Δ)
     have hTN : T ≤ Subgroup.normalizer (Q : Set G) := fun y hy => by
       refine h.normalizer_le Q hQΔ (Subgroup.zpowers z) (Subgroup.zpowers_le.mpr hzQ)
         (Subgroup.zpowers_eq_bot.not.mpr hz1) y (hTS hy) ?_
-      refine mem_normalizer_of_commute fun v hv => ?_
+      refine mem_normalizer_of_commutes fun v hv => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
       exact (Commute.zpow_left (show Commute z y from hzT' y hy) k).symm.eq
     have hne : Q ≠ T := fun e => hTΓ (e ▸ hQ)
@@ -333,7 +332,7 @@ theorem stepA (h : TightFamily S Δ) {Γ : Set (Subgroup G)} (hΓΔ : Γ ⊆ Δ)
     have hwNt : w ∈ Subgroup.normalizer (T : Set G) := by
       refine h.normalizer_le T hT (Subgroup.zpowers t) (Subgroup.zpowers_le.mpr htT)
         (Subgroup.zpowers_eq_bot.not.mpr ht1) w hwS ?_
-      refine mem_normalizer_of_commute fun v hv => ?_
+      refine mem_normalizer_of_commutes fun v hv => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
       exact (Commute.zpow_right (show Commute w t from hwt') k).eq
     have hcW : x * w * x⁻¹ * w⁻¹ ∈ famSup Γ :=
@@ -425,7 +424,7 @@ theorem commute_of_ne (h : TightFamily S Δ) {A B : Subgroup G} (hA : A ∈ Δ) 
     exact hB
   have hMS' : M = S := by
     by_contra hne'
-    obtain ⟨s, hsS, hsN, hsnot⟩ := exists_mem_normalizer_not_mem h.two hMS hne'
+    obtain ⟨s, hsS, hsN, hsnot⟩ := AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem h.two hMS hne'
     refine hsnot ⟨hsS, mem_normalizer_famSup fun A hA => ?_⟩
     by_contra hnot
     refine stepA h hΓΔ hΓ hmax (h.conj_mem A (hΓΔ hA) s hsS) hnot ?_

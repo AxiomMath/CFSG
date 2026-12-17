@@ -12,12 +12,6 @@ namespace CFSG.GH74.GLS.Stage4.Hex
 
 variable {G : Type} [Group G] {root : ℤ → Subgroup G} {F : Type} [Field F]
 
-theorem inv_eq_of_add {f : F → G} (h : ∀ c d, f (c + d) = f c * f d) (c : F) : (f c)⁻¹ = f (-c) := by
-  have h0 : f 0 = 1 := map_zero_of_add' h
-  have := h c (-c)
-  rw [add_neg_cancel, h0] at this
-  exact inv_eq_of_mul_eq_one_right this.symm
-
 @[expose] def g2ψ (D : HexData root F) (e : F) (Λ : F → G) : Fin 6 → F → G
   | 0 => D.p1
   | 1 => fun d => D.p2 (-e * d)

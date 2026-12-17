@@ -87,7 +87,7 @@ theorem IsMinFam16.card_hatS_img (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
     rw [eq_bot_iff]
     rintro x ⟨hxN, hxS⟩
     have hxpc : (x : LGL 2 D.W) ∈ pCoreOf 2 (hatK D V) :=
-      (CFSG.mem_openPCoreOf_iff x).2 hxN
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hxN
     have hxV : (x : LGL 2 D.W) ∈ D.img V := hxS
     have hxbot : (x : LGL 2 D.W) ∈ (⊥ : Subgroup (LGL 2 D.W)) := by
       rw [← hVpCore_bot]
@@ -174,7 +174,7 @@ theorem IsMinFam16.sevenElevenAlt_img (hTim : TimmesfeldTIRootInput)
     have h1 : ψ k ∈ CFSG.pCore 2 ↥(hatK D V) ↔
         projG (D.img H) (k : VG (D.img H)) ∈ pCoreOf 2 (hatK D V) := by
       rw [← hψ_eq k]
-      exact (CFSG.mem_openPCoreOf_iff (ψ k)).symm
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (ψ k)).symm
     have h2 : projG (D.img H) (k : VG (D.img H)) ∈ pCoreOf 2 (hatK D V) ↔
         (k : VG (D.img H)) ∈ pCoreOf 2 K₁ := by
       rw [show hatK D V = kHatOf (hatGamma D V) from (kHatOf_hatGamma_eq D V hVH).symm]

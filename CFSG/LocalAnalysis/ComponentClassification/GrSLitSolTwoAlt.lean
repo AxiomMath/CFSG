@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bInputsLit
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrders
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCoverMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -84,7 +85,7 @@ theorem solomonTwoSubgroupAltInput_of_inputs (hSig : GSThmB.SolomonSignalizerInp
     rcases hM with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · exact ⟨9, ⟨4, by norm_num⟩, le_rfl, ⟨e⟩⟩
     · have hZ : center (↥M ⧸ pPrimeCore 2 ↥M) = ⊥ :=
-        GSThmB.center_eq_bot_of_mulEquiv e.symm (alternatingGroup.center_eq_bot (by simp))
+        center_eq_bot_congr e.symm (alternatingGroup.center_eq_bot (by simp))
       exact ⟨11, ⟨5, by norm_num⟩, by norm_num, ⟨(QuotientGroup.quotientMulEquivOfEq
         (GSThmB.fusionZStar_eq_of_center_eq_bot hZ)).trans e⟩⟩
   have hMq : IsQuasisimple (↥M ⧸ pPrimeCore 2 ↥M) :=
@@ -130,10 +131,10 @@ theorem solomonTwoSubgroupAltInput_of_inputs (hSig : GSThmB.SolomonSignalizerInp
     by_contra hnone
     apply hMne
     refine eq_bot_iff.mpr ((SolMax.le_sSup_moved_twoComponents hMLa
-      (UnbalancedCorr.commutator_eq_of_isPComponent hMC hMpc)).trans (sSup_le fun T hT => ?_))
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMC hMpc)).trans (sSup_le fun T hT => ?_))
     exact (hnone ⟨T, hT⟩).elim
   obtain ⟨k, hk, hmk, ⟨eT⟩⟩ := halta T hT (by rwa [hMa, hML])
-  rw [SolMax.centralizer_zpowers_eq' a] at hT
+  rw [centralizer_zpowers' a] at hT
   have hZT := hSig X hna hK hz hU a k T ha hk (by omega) hT.1 hT.2 ⟨eT⟩
   exact hSA X hna hK hz hU ⟨a, T, k, ha, hk, by omega, hT.1, hT.2,
     ⟨(QuotientGroup.quotientMulEquivOfEq hZT.symm).trans eT⟩⟩

@@ -13,8 +13,8 @@ open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary CFSG.Classical
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.Assembly.Dichotomy (involutionOddCore)
 open CFSG.ClassicalInvolution.Balance (deltaCore)
-open CFSG.ClassicalInvolution.Balance.StrongBalance.Linear (coordSet mem_coordSet exists_third
-  mapGL coe_mapGL coe_mapGL_inv exists_pair_same exists_pair_of_card_four decide_eq_of_ne)
+open CFSG.ClassicalInvolution.Balance.StrongBalance.Linear (coordSet mem_coordSet mapGL coe_mapGL
+  coe_mapGL_inv exists_pair_same exists_pair_of_card_four decide_eq_of_ne)
 open CFSG.ClassicalInvolution.RouteD.Gaps (diagGL exists_diagGL_of_offdiag_zero coe_diagGL
   coe_diagGL_inv)
 open CFSG.ClassicalInvolution.Models (signOf suMat suMat_mul suMat_one suMat_inv_mul_suMat)
@@ -125,7 +125,7 @@ theorem act_diagonal_su (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 
         (u i : K) * ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) i j * ((u j)⁻¹ : Kˣ) := by
   have h2 : (2 : K) ≠ 0 := CFSG.LieType.BorelTits.two_ne_zero_of_charP_ne_two p hp2
   have hsub : CFSG.Open.IsSubnormal Ψ.range ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hdc : ∀ b, 2 ≤ (coordSet σ b).card → ∀ s ∈ coordBlockSU K p f (coordSet σ b),
       d * Ψ s = Ψ s * d := by
     intro b hb s hs

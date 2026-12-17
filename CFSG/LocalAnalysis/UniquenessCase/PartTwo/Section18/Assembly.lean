@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFiftee
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenEighteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSpLift
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -191,7 +196,7 @@ theorem eighteen_membership_b (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : 
     lt_of_lt_of_le (by exact_mod_cast (by omega : 2 * S17.nOf L - 1 + mSub V₀ <
       4 * S17.nOf L + 1)) hr
   have hrV : rMV D.M V ≤ (mSub V : ℕ∞) := by
-    have hMne : D.M ≠ ⊤ := uc22p20a_M_ne_top D
+    have hMne : D.M ≠ ⊤ := UC22.uc22br4_M_ne_top D
     have hCbot : ¬ Subgroup.centralizer ((⊥ : Subgroup G) : Set G) ≤ D.M := by
       rw [show Subgroup.centralizer ((⊥ : Subgroup G) : Set G) = ⊤ by simp]
       exact fun hle => hMne (top_le_iff.mp hle)
@@ -286,7 +291,7 @@ theorem exists_noncyclic_of_isSp4 {W : Type} [CommGroup W] [Finite W] {Y : Subgr
     uc22p2214_two_le_pRank_of_surj (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))
       (QuotientGroup.mk'_surjective _) hp hp2 h2
   obtain ⟨E, hEY, hEab, hcard⟩ := CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp Y
-  refine ⟨E, hEY, IsPGroup.of_card hcard, uc22p22n_not_isCyclic_of_card hp hEab ?_⟩
+  refine ⟨E, hEY, IsPGroup.of_card hcard, s16k_not_isCyclic_of_elemAbelian hp hEab ?_⟩
   rw [hcard]
   exact Nat.pow_le_pow_right hp.pos h2'
 
@@ -334,7 +339,7 @@ theorem commSub_singular_of_le_normalizer (D : Data G) {V₀ V : Subgroup G} {p 
     exact this
   have hpp : p.Prime := h.p_prime
   have hp2 : p ≠ 2 := h.p_ne_two
-  have hpd : p ∣ (2 ^ n) ^ 2 - 1 := P2214R.dvd_sq_sub_one (P2214R.dvd_of_cong hcong)
+  have hpd : p ∣ (2 ^ n) ^ 2 - 1 := dvd_sq_sub_one_of_dvd_add_one (dvd_of_cong hcong)
   obtain ⟨E, hEY, hEp, hEc⟩ := exists_noncyclic_of_isSp4 hSp hpp hp2 hpd
   have hEpt : E ≤ ptCent (Mbar D.M V₀ V hV) (mkTil V₀ V hV x) := by
     intro e he
@@ -396,7 +401,7 @@ theorem rk_lt_four_mul (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
         (barSub_subgroupOf_mbar_normal h.hyp125.isElemAbelian h.X_le_M
           (TwelveTwentyThree.le_normalizer_conjClosure D.M L)))
   have hel := hAQ.2.2.1
-  have hidx := k_Omega6Minus_outIndex _ f (by omega) hO hNat _ hAbN hel
+  have hidx := CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.k1_of_irr _ f (by omega) hO hNat _ hAbN hel
   have hrkA : 2 * f ≤ rk ↥(barSub V₀ V h.hyp125.isElemAbelian A) := by
     have h1 := E3.le_mQuot_bot_of_mem_aSet hAQ
     rw [E3.mQuot_bot_eq_rk, hnf] at h1
@@ -446,7 +451,7 @@ theorem not_le_normalizer_of_mem (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L
         (barSub_subgroupOf_mbar_normal h.hyp125.isElemAbelian h.X_le_M
           (TwelveTwentyThree.le_normalizer_conjClosure D.M L)))
   have hel := hAQ.2.2.1
-  have hidx := k_Omega6Minus_outIndex _ f (by omega) hO hNat _ hAbN hel
+  have hidx := CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.k1_of_irr _ f (by omega) hO hNat _ hAbN hel
   have hrkA : 2 * f ≤ rk ↥(barSub V₀ V h.hyp125.isElemAbelian A) := by
     have h1 := E3.le_mQuot_bot_of_mem_aSet hAQ
     rw [E3.mQuot_bot_eq_rk, hnf] at h1

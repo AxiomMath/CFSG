@@ -2,10 +2,11 @@ module
 
 public import CFSG.Sporadic.Schreier.LyLocalAut
 public import CFSG.Sporadic.Schreier.LyR3EData
-public import CFSG.Sporadic.Schreier.LyR3ECertificate
 public import CFSG.Sporadic.Schreier.LyR3EPerm
 public import CFSG.Sporadic.Schreier.LyCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import Certificates.Kernel.SporSch.Ly.R3E2187
+public meta import CFSG.Sporadic.Schreier.LyCheckR3E
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem r3e_parts :
     (r3eP18 cM (idM 111) gM == idM 111) = true ∧ diffMod5 (r3eP18 cM matA gM) (idM 111) = true ∧
     diffMod5 (r3eP18 cM fM gM) (idM 111) = true ∧
     (r3eP18 cM (mulM 5 111 matA fM) gM == idM 111) = true := by
-  have h := ly_r3e_certificate
+  have h := CertificateChecks.KernelSporSch.LyR3E.facts
   unfold r3eCertificate r3eWithStar r3eWithGens r3eChecks at h
   dsimp only at h
   rw [← csArr_def, show sylowGens csArr = syGenArr from rfl,
@@ -401,12 +402,6 @@ theorem centralizer_r3eD0_eq_closure :
     rintro _ (rfl | rfl)
     · exact lyz_mem_centralizer_r3eD0
     · exact lyf_mem_centralizer_r3eD0
-
-private theorem lyz_ne_one : lyz lySeed ≠ 1 := by
-  obtain ⟨-, -, -, hord, -⟩ := centralizer_double_cover
-  intro h
-  rw [h, orderOf_one] at hord
-  exact absurd hord (by norm_num)
 
 
 theorem involution_intersection_centralizer_and_filters :

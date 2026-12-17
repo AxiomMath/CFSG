@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153EN8D
 public import CFSG.Quasithin.EmptyFaithful.S153E59T
 public import CFSG.Quasithin.EmptyFaithful.S153EN8C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +51,7 @@ theorem P_le_Ni (c : Chain15354 cx N₁ N₂ g s) (N : Subgroup (MulAut ↥(VZ T
   have heC := P_le_centralizer c he
   have heN : e ∈ Subgroup.normalizer (VZ T M : Set G) := Subgroup.centralizer_le_normalizer (VZ T M : Set G) heC
   refine S153E.mem_preAut153.2 ⟨S153E55.P_le_YU hI he, heN, ?_⟩
-  have : conjAct (VZ T M) ⟨e, heN⟩ = 1 := (S153E59.conjAct_eq_one_iff _ _).2 heC
+  have : conjAct (VZ T M) ⟨e, heN⟩ = 1 := (H13.U3.GC137.conjAct_eq_one_iff_gc _ _).2 heC
   rw [this]
   exact N.one_mem
 
@@ -80,7 +81,7 @@ theorem mem_Y (hd3 : d ^ 3 = 1) : d ∈ Y153 Mc M := by
   have hYbar : autI hV (Y153 Mc M) = oTwoUpper (autI hV M) := cx.c.hyp.autOn_Y153 h113
   have hbY : barM cx hdM ∈ autI hV (Y153 Mc M) := by
     rw [hYbar]
-    exact Subgroup.subset_closure ⟨barM_mem_autI hdM, odd_orderOf_of_cube (barM_cube hdM hd3)⟩
+    exact Subgroup.subset_closure ⟨barM_mem_autI hdM, odd_orderOf_of_pow_three (barM_cube hdM hd3)⟩
   obtain ⟨y', hy'Y, hy'⟩ := (mem_autI hV).1 hbY
   have hy'M : (y' : G) ∈ M := Y153_le Mc M hy'Y
   have hbe : barM cx hdM = barM cx hy'M := hy'.symm

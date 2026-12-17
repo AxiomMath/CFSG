@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C126Split
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.Quasithin.Background.C126Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem case_split {H V : Subgroup G} (hV : IsElemAbelian 2 V) (T : Subgroup G)
         subst hnn
         exact hn
       · exact absurd ((card_of_isL2Natural hn₀).symm.trans
-          ((hcardeq L hL).symm.trans (card_of_isA5Module hA))) (two_pow_mul_ne_120 n₀)
+          ((hcardeq L hL).symm.trans (GE23.card_isA5Module hA))) (two_pow_mul_ne_120 n₀)
     by_cases hn2 : 2 ≤ n₀
     · exact Or.inr (Or.inl ⟨hKJ, I, hfam', fun L hL => ⟨n₀, hn2, hall L hL⟩⟩)
     · left
@@ -51,7 +52,7 @@ theorem case_split {H V : Subgroup G} (hV : IsElemAbelian 2 V) (T : Subgroup G)
       intro L hL
       rcases htype L hL with ⟨n, hn⟩ | hA
       · exact absurd ((card_of_isL2Natural hn).symm.trans
-          ((hcardeq L hL).trans (card_of_isA5Module hA₀))) (two_pow_mul_ne_120 n)
+          ((hcardeq L hL).trans (GE23.card_isA5Module hA₀))) (two_pow_mul_ne_120 n)
       · exact hA
     exact Or.inr (Or.inr ⟨hKJ, I, hfam', hall⟩)
 

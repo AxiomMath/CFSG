@@ -148,7 +148,7 @@ theorem mem_SUM_conjDiag_iff (σ : K ≃+* K) {ζ : K} (hζ : ζ ≠ 0) (hσζ :
   have he := eDiag_ne_zero hζ
   have hkey := key_identity σ.toRingHom hσζ
   rw [mem_SUM_iff, tauSL_eq_iff, coe_conjDiag]
-  simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at hkey ⊢
+  simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at hkey ⊢
   generalize eDiag K ζ = e at *
   have hσe : ∀ i, σ (e i) ≠ 0 := fun i => by simpa using he i
   set hm : Matrix (Fin 6) (Fin 6) K := (h : Matrix (Fin 6) (Fin 6) K) with hhm

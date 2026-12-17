@@ -18,7 +18,7 @@ variable {G : Type*} [Group G]
 theorem map_conj_eq_of_le_centralizer {K S : Subgroup G} (hK : K ≤ Subgroup.centralizer (S : Set G))
     {g : G} (hg : g ∈ S) : K.map (MulAut.conj g).toMonoidHom = K := by
   ext x
-  rw [mem_map_conj]
+  rw [mem_map_conj_iff']
   have hc : ∀ y ∈ K, g * y = y * g := fun y hy => Subgroup.mem_centralizer_iff.mp (hK hy) g hg
   constructor
   · intro hx
@@ -141,7 +141,7 @@ theorem not_zm_le_qv {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : ¬ ZM 𝔛 α
 theorem critR_le_uloc {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : critR 𝔛 α α' ≤ Uloc h.le L α := by
   rw [critR, commutator_zm_eq_uloc h c.full hs.1.1 (zm_le_stab_of_star h hs)]
   exact Subgroup.le_normalizer_iff_commutator_le_left.mp ((zm_le_stab_of_star h hs).trans
-    (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α))
+    (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α))
 
 theorem not_critR0_le_zm {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : ¬ critR0 𝔛 α α' ≤ ZM 𝔛 α := by
   intro hle
@@ -155,7 +155,7 @@ theorem not_critR0_le_zm {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : ¬ critR0
 theorem le_relIndex_critR0 {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') :
     Fintype.card F ≤ (ZM 𝔛 α).relIndex (critR0 𝔛 α α') := by
   have hα := hs.1.1
-  obtain ⟨x, hxZ, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp (c.not_zm_le_qv hs)
+  obtain ⟨x, hxZ, hxQ⟩ := not_le_iff_exists_mem_notMem.mp (c.not_zm_le_qv hs)
   have hxs : x ∈ stab 𝔛 α := zm_le_stab_of_star h hs hxZ
   have hVn := stab_le_normalizer_vv h α
   have hab : ⁅Vv 𝔛 α, Vv 𝔛 α⁆ = ⊥ := vv_comm_eq_bot h (by have := c.b6; omega) hα
@@ -207,7 +207,7 @@ theorem critR0_inf_zm {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') :
         (qv_le_qv _ h.hyp20 hs.1.1 hβ)))))
   symm
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  have hmul := relIndex_mul_card_inf (ZM 𝔛 α) (critR0 𝔛 α α')
+  have hmul := Subgroup.relIndex_mul_card (ZM 𝔛 α) (critR0 𝔛 α α')
   rw [c.card_critR0 hs, inf_comm] at hmul
   rw [c.card_critR hs]
   have hq := c.le_relIndex_critR0 hs
@@ -260,7 +260,7 @@ theorem six_lt_critDist : 6 < critDist 𝔛 := by
   have hζH : ¬ IsMVtx 𝔛 (geo 𝔛 α' α 3) := by rw [← isMVtx_iff_of_adj _ hγζ]; exact hγM
   have hηM : IsMVtx 𝔛 (geo 𝔛 α' α 4) := by have := isMVtx_iff_of_adj _ hζη; tauto
   obtain ⟨g, hg, hgε⟩ := exists_mem_stab_smul _ hεγ.symm hγζ
-  have hδ₀M : IsMVtx 𝔛 (g • α') := (isMVtx_smul _ g α').mpr hα'M
+  have hδ₀M : IsMVtx 𝔛 (g • α') := (PU.isMVtx_smul _ g α').mpr hα'M
   have hδ₀ζ : 𝔄 (geo 𝔛 α' α 3) (g • α') := by
     have := (adj_smul _ g _ _).mpr hα'ε.symm
     rwa [hgε] at this

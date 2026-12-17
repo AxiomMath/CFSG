@@ -6,42 +6,15 @@ public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import CFSG.LocalAnalysis.EvenBN.Common.SL2CentralTwoSplit
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
 namespace CFSG.GroupTheory
 
 open Subgroup
-
-private theorem center_specialLinearGroup_eq_bot_ql2 {K : Type*} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Subgroup.mem_bot]
-  obtain ⟨r, hr2, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr2' : r ^ 2 = 1 := by simpa using hr2
-  have hr1 : r = 1 := by
-    have hsq : (r - 1) ^ 2 = 0 := by
-      have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-      calc (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
-        _ = 1 - 2 * r + 1 := by rw [hr2']
-        _ = 0 := by linear_combination (1 - r) * h2
-    have h0 : r - 1 = 0 := sq_eq_zero_iff.mp hsq
-    exact sub_eq_zero.mp h0
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  ext i j
-  simp [Matrix.scalar_apply]
-
-private theorem not_sq_dvd_sixty_ql2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ^ 2 ∣ 60 := by
-  intro hd
-  have hle : p ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) hd
-  have hp8 : p < 8 := by
-    by_contra h
-    have : 8 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left (not_lt.mp h) 2
-    omega
-  interval_cases p <;> revert hp hp2 hd <;> norm_num
 
 private noncomputable def specialLinearGroupMulEquivOfRingEquiv_ql2
     {R S : Type*} [Field R] [Field S] (f : R ≃+* S) :
@@ -85,7 +58,7 @@ private theorem center_eq_bot_of_card_quotient_sixty_ql2 {L : Type*} [Group L] [
       refine CFSG.RankThree.PartTwo.KFacts.KS14.sylow_comm_of_not_sq_dvd
         (Z := Subgroup.center L) le_rfl ?_ P
       rw [hcard]
-      exact not_sq_dvd_sixty_ql2 hp hq2
+      exact not_sq_dvd_sixty hp hq2
     have hz1 : z = 1 := by
       have hmem : z ∈ Subgroup.zpowers z := Subgroup.mem_zpowers z
       rwa [hZ', Subgroup.mem_bot] at hmem
@@ -113,7 +86,7 @@ theorem nonempty_mulEquiv_specialLinearGroup_of_isPerfect {L : Type*} [Group L] 
     rw [← hcard] at hle
     omega
   have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-    center_specialLinearGroup_eq_bot_ql2
+    ShultStronglyClosedTI.linearCover_sl_center_eq_bot
   let psl : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃*
       Matrix.SpecialLinearGroup (Fin 2) K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot

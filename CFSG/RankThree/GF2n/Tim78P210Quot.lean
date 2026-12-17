@@ -9,7 +9,6 @@ public import CFSG.CGT.Timmesfeld75.Sec25
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CGT.Timmesfeld75.Targets
 public import CFSG.CGT.Timmesfeld75.ZStarSmall
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -29,7 +28,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_18_b
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
@@ -51,6 +49,10 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -118,7 +120,7 @@ theorem comm_F {a b : G} (ha : a ∈ nrm B₀ B₁) (hb : b ∈ nrm B₁ B₀) :
 
 theorem exists_mul_of_mem_Q {x : G} (hx : x ∈ nrm B₀ B₁ ⊔ nrm B₁ B₀) :
     ∃ a ∈ nrm B₀ B₁, ∃ b ∈ nrm B₁ B₀, x = a * b :=
-  exists_mul_of_mem_sup (le_normalizer_of_comm fun _ hb _ ha => (D.comm_F ha hb).symm) hx
+  exists_mul_of_sup (shift_le_normalizer_of_comm fun _ hb _ ha => (D.comm_F ha hb).symm) hx
 
 theorem comm_Q {x y : G} (hx : x ∈ nrm B₀ B₁ ⊔ nrm B₁ B₀) (hy : y ∈ nrm B₀ B₁ ⊔ nrm B₁ B₀) :
     x * y = y * x := by
@@ -322,8 +324,8 @@ theorem eq_of_commute_mod {Q F F' B B' : Subgroup G} (hQc : ∀ x ∈ Q, ∀ y �
       _ = c * (w * x * w⁻¹) * c⁻¹ * v := by rw [e]
       _ = (w * x * w⁻¹) * v := by rw [hcy, mul_inv_cancel_right]
   have hwNF : w ∈ Subgroup.normalizer (F : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
-    refine Subgroup.eq_of_le_of_card_ge ?_ (card_conjSubgroup w F).ge
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+    refine Subgroup.eq_of_le_of_card_ge ?_ (Stroth80.natCard_conjSubgroup w F).ge
     intro y hy
     rw [mem_conjSubgroup] at hy
     have := hwF _ hy
@@ -451,7 +453,7 @@ theorem eq_of_commute_mod_side {B A B' A' : Subgroup G} (hs : IsSide B₀ B₁ A
   obtain ⟨k, hk⟩ := D.side_conj hs u
   obtain ⟨k', hk'⟩ := D.side_conj hs' h
   rw [hk, hk'] at hne ⊢
-  exact conjSubgroup_eq_of_inf_ne_bot D.setup.ti hne
+  exact Tim77.conjSubgroup_eq_of_inf_ne_bot D.setup.ti hne
 
 theorem side_A_eq {B A B' A' : Subgroup G} (hs : IsSide B₀ B₁ A₀ A₁ B A)
     (hs' : IsSide B₀ B₁ A₀ A₁ B' A') {u h : G}

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S36Ext2
 public import CFSG.Quasithin.MS93.S36Conj
 public import CFSG.Quasithin.MS93.S36Ext1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,34 +19,10 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem card_sup_le_of_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right A B hAB
-  calc Nat.card ↥(A ⊔ B) = Nat.card ((A : Set G) * (B : Set G)) := by rw [← h]; rfl
-    _ ≤ Nat.card (A : Set G) * Nat.card (B : Set G) := Set.natCard_mul_le
-    _ = Nat.card ↥A * Nat.card ↥B := rfl
-
-theorem card_map_conj (K : Subgroup G) (g : G) :
-    Nat.card ↥(K.map (MulAut.conj g).toMonoidHom) = Nat.card ↥K :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem mem_map_conj {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    simpa [mul_assoc] using hk
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [mul_assoc]⟩
-
 section Main
 
 variable [Finite G] {M T L : Subgroup G} (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
   {a : ↥L →* ↥(StatedSL 3 F)} (N : NatSec L (Uq M T L) ⊥ a false)
-
-omit [Fintype F] in
-include h in
-theorem Uq_le_Vq : Uq M T L ≤ Vq M L := Subgroup.commutator_mono h.Z0q_le_pCoreOf le_rfl
 
 omit [Finite G] [Fintype F] in
 include N in
@@ -67,7 +46,7 @@ theorem exists_t0 [CharP F 2] (ha : Function.Surjective a) {ψ : MulAut ↥T}
   set R := ⁅Z0q M T, tImage ψ (Z0q M T)⁆ with hRdef
   set q := Fintype.card F with hqdef
   have hq2 : 2 ≤ q := Fintype.one_lt_card
-  have hZT : Z0q M T ≤ T := Z0q_le_T h
+  have hZT : Z0q M T ≤ T := PUHyp.Z0q_le_T h
   have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans hZT
   have hTU := T_le_normalizer_Uq h
   have hUc := N.card_eq
@@ -88,7 +67,7 @@ theorem exists_t0 [CharP F 2] (ha : Function.Surjective a) {ψ : MulAut ↥T}
       rw [hRUψ, eq_bot_iff, Subgroup.commutator_le]
       intro z hz u hu
       rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (commute_of_mem_pCoreOf_Xq (hall u hu) (h.Z0q_le_Xq hz)).symm
+      exact (S33.pCoreOf_comm_xq (hall u hu) (h.Z0q_le_Xq hz)).symm
     have : Nat.card ↥R = 1 := by rw [hbot]; exact Subgroup.card_bot
     omega
   have hu'T : u' ∈ T := tImage_le ψ _ hu'U
@@ -138,7 +117,7 @@ theorem exists_t0 [CharP F 2] (ha : Function.Surjective a) {ψ : MulAut ↥T}
     rw [this]
     exact L.mul_mem l₁.2 hxL
   have hxU : ∀ u ∈ Uq M T L, x * u = u * x := fun u hu =>
-    commute_of_mem_pCoreOf_Xq hxQ (h.Uq_le_Xq hu)
+    S33.pCoreOf_comm_xq hxQ (h.Uq_le_Xq hu)
   have ht₀u : ∀ u ∈ Uq M T L, t₀ * u * t₀⁻¹ = u' * u * u'⁻¹ := by
     intro u hu
     calc t₀ * u * t₀⁻¹ = u' * (x⁻¹ * u * x) * u'⁻¹ := by rw [ht₀]; group
@@ -203,7 +182,7 @@ theorem conj_comm_mem_U {R : Subgroup G} {t₀ : G}
     (m * t₀ * m⁻¹) * y * (m * t₀ * m⁻¹)⁻¹ * y⁻¹ ∈ R.map (MulAut.conj m).toMonoidHom := by
   have hy' : m⁻¹ * y * m⁻¹⁻¹ ∈ Uq M T L :=
     conj_mem_of_normalizer (le_normalizer_Uq h.le_normalizer (h.L_le (L.inv_mem hm))) hy
-  rw [mem_map_conj]
+  rw [mem_conj_map]
   have := ht₀R _ hy'
   simpa [mul_assoc] using this
 
@@ -239,10 +218,10 @@ theorem conj_comm_mem_V {H : Subgroup G} (hHM : H ≤ M) {t₀ : G}
     have : m * x * m⁻¹ = ((m * t₀ * m⁻¹) * v * (m * t₀ * m⁻¹)⁻¹ * v⁻¹) * (m * u * m⁻¹)⁻¹ := by
       rw [hsv]; group
     rw [this]
-    exact (Vq M L).mul_mem hsV ((Vq M L).inv_mem (Uq_le_Vq h hmu))
+    exact (Vq M L).mul_mem hsV ((Vq M L).inv_mem (PUHyp.Uq_le_Vq h hmu))
   rw [hsv]
   refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨?_, hmxV⟩) (Subgroup.mem_sup_right hmu)
-  exact mem_map_conj.mpr (by simpa [mul_assoc] using hx)
+  exact mem_conj_map.mpr (by simpa [mul_assoc] using hx)
 
 include h N in
 theorem not_le_sup_of_gen (ha : Function.Surjective a) {s₀ s₁ s₂ : ↥L}
@@ -308,7 +287,7 @@ theorem not_le_sup_of_gen (ha : Function.Surjective a) {s₀ s₁ s₂ : ↥L}
         rw [uq_comm h x (hAU hx) y hyU, mul_inv_cancel_right]
       rw [← this]
       exact hy
-  have hc := (Subgroup.card_le_of_le hUE).trans (card_sup_le_of_le_normalizer hAB)
+  have hc := (Subgroup.card_le_of_le hUE).trans (card_sup_le_mul_of_le_normalizer_count33 hAB)
   have hUc := N.card_eq
   rw [Nat.card_eq_fintype_card (α := F)] at hUc
   rw [hUc] at hc
@@ -329,8 +308,8 @@ theorem comm_mem_conj {R H : Subgroup G} (hHQR : ⁅H, pCoreOf 2 M⁆ ≤ R) {m 
   have hVn := le_normalizer_Vq (M := M) h.le_normalizer
   have hy' : m⁻¹ * y * m⁻¹⁻¹ ∈ Vq M L :=
     (Subgroup.mem_normalizer_iff.mp (hVn (M.inv_mem (h.L_le hm))) y).mp hy
-  have hx' : m⁻¹ * x * m ∈ H := mem_map_conj.mp hx
-  rw [mem_map_conj]
+  have hx' : m⁻¹ * x * m ∈ H := mem_conj_map.mp hx
+  rw [mem_conj_map]
   have := hHQR (Subgroup.commutator_mem_commutator hx' (Vq_le_pCoreOf h.L_le hy'))
   rw [show m⁻¹ * ⁅x, y⁆ * m = ⁅m⁻¹ * x * m, m⁻¹ * y * m⁻¹⁻¹⁆ by
     simp only [commutatorElement_def]; group]
@@ -354,7 +333,7 @@ theorem elem_and_card [CharP F 2] (ha : Function.Surjective a)
       Nat.card ↥(Vq M L) ≤ Fintype.card F ^ 3 * Nat.card ↥(Uq M T L) := by
   set q := Fintype.card F with hqdef
   have hq2 : 2 ≤ q := Fintype.one_lt_card
-  have hHM : H ≤ M := hHQ.trans (pCoreOf_le' M)
+  have hHM : H ≤ M := hHQ.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hUn := le_normalizer_Uq (T := T) h.le_normalizer
   have hVn := le_normalizer_Vq (M := M) h.le_normalizer
   set t₀' : ↥L := ⟨t₀, ht₀L⟩ with ht₀'
@@ -408,7 +387,7 @@ theorem elem_and_card [CharP F 2] (ha : Function.Surjective a)
     rintro m _ ⟨r, hr, rfl⟩
     exact conj_mem_of_normalizer (hUn (h.L_le m.2)) (hRU hr)
   have hPc : ∀ m : ↥L, Nat.card ↥(R.map (MulAut.conj (m : G)).toMonoidHom) = q := fun m => by
-    rw [card_map_conj, hRc]
+    rw [card_map_mulAutConj, hRc]
   have hPF : ∀ m : ↥L, IsFClosed N (R.map (MulAut.conj (m : G)).toMonoidHom) :=
     fun m => hRF.conj hRU m
   have hP1 : ∀ m : ↥L, R.map (MulAut.conj (m : G)).toMonoidHom ≠ ⊥ := fun m hbot => by
@@ -458,7 +437,7 @@ theorem elem_and_card [CharP F 2] (ha : Function.Surjective a)
   obtain ⟨E₁, hE₁⟩ : ∃ E, E = H.map (MulAut.conj (m₁ : G)).toMonoidHom ⊓ Vq M L := ⟨_, rfl⟩
   obtain ⟨E₂, hE₂⟩ : ∃ E, E = H.map (MulAut.conj (m₂ : G)).toMonoidHom ⊓ Vq M L := ⟨_, rfl⟩
   obtain ⟨N₃, hN₃⟩ : ∃ N₃, N₃ = Uq M T L ⊔ E₀ ⊔ E₁ ⊔ E₂ := ⟨_, rfl⟩
-  have hUV := Uq_le_Vq h
+  have hUV := PUHyp.Uq_le_Vq h
   have hE₀V : E₀ ≤ Vq M L := hE₀ ▸ inf_le_right
   have hE₁V : E₁ ≤ Vq M L := hE₁ ▸ inf_le_right
   have hE₂V : E₂ ≤ Vq M L := hE₂ ▸ inf_le_right
@@ -510,7 +489,7 @@ theorem elem_and_card [CharP F 2] (ha : Function.Surjective a)
     rw [hK]
     intro v hv
     have hoQ : (o : G) ∈ pCoreOf 2 M := pCoreOf_le_pCoreOf_of_le_normalizer h.L_le
-      h.le_normalizer (mem_pCoreOf_of_mem_pCore_two ho)
+      h.le_normalizer (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho)
     have h1 := hcommVQ v hv _ hoQ
     have h2 : (o : G) * v * (o : G)⁻¹ * v⁻¹ = ⁅v, (o : G)⁆⁻¹ := by
       rw [commutatorElement_def]; group
@@ -529,17 +508,17 @@ theorem elem_and_card [CharP F 2] (ha : Function.Surjective a)
     rw [h1]
     exact N₃.mul_mem (hUN₃ (hcommVQ v hv _ (hVQ' hnV))) hn
   have hVeq : Vq M L = ⁅Vq M L, L⁆ :=
-    commutator_eq_commutator_commutator (pCoreOf_le' M) h.L_le (le_normalizer_pCoreOf M)
+    commutator_eq_commutator_commutator (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le (AGLEmbeddingD2.le_normalizer_twoCore M)
       h.le_normalizer h.perfect
   have hVN₃ : Vq M L ≤ N₃ := hVeq ▸ hVL
   have hUc : ∀ u ∈ Uq M T L, ∀ v ∈ Vq M L, u * v = v * u := fun u hu v hv =>
-    (commute_of_mem_pCoreOf_Xq (hVQ' hv) (h.Uq_le_Xq hu)).symm
+    (S33.pCoreOf_comm_xq (hVQ' hv) (h.Uq_le_Xq hu)).symm
   have hEab : ∀ (m : ↥L) (E : Subgroup G), E = H.map (MulAut.conj (m : G)).toMonoidHom ⊓ Vq M L →
       ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
     intro m E hE x hx y hy
     rw [hE] at hx hy
-    have hx' := mem_map_conj.mp hx.1
-    have hy' := mem_map_conj.mp hy.1
+    have hx' := mem_conj_map.mp hx.1
+    have hy' := mem_conj_map.mp hy.1
     have := hHab _ hx' _ hy'
     calc x * y = (m : G) * (((m : G)⁻¹ * x * m) * ((m : G)⁻¹ * y * m)) * (m : G)⁻¹ := by group
       _ = (m : G) * (((m : G)⁻¹ * y * m) * ((m : G)⁻¹ * x * m)) * (m : G)⁻¹ := by rw [this]
@@ -548,7 +527,7 @@ theorem elem_and_card [CharP F 2] (ha : Function.Surjective a)
       ∀ x ∈ E, x ^ 2 = 1 := by
     intro m E hE x hx
     rw [hE] at hx
-    have hx' := hH2 _ (mem_map_conj.mp hx.1)
+    have hx' := hH2 _ (mem_conj_map.mp hx.1)
     calc x ^ 2 = (m : G) * ((m : G)⁻¹ * x * m) ^ 2 * (m : G)⁻¹ := by rw [sq, sq]; group
       _ = 1 := by rw [hx']; group
   have hcross : ∀ (m m' : ↥L) (E E' : Subgroup G),
@@ -614,7 +593,7 @@ theorem elem_and_card [CharP F 2] (ha : Function.Surjective a)
       Nat.card ↥E ≤ q * Nat.card ↥(E ⊓ Uq M T L) := by
     intro m E hE
     have h1 : Nat.card ↥E ≤ q * q := by
-      rw [← hHc, ← card_map_conj H (m : G), hE]
+      rw [← hHc, ← card_map_mulAutConj H (m : G), hE]
       exact Subgroup.card_le_of_le inf_le_left
     have h2 : q ≤ Nat.card ↥(E ⊓ Uq M T L) := by
       rw [← hPc m]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnSub
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -97,7 +98,7 @@ theorem d4Minus_nf_aux {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
             (MulAut.conj y₁)⁻¹ := by
         rw [map_mul]
         group
-      rw [e1, hyn, conj_twist_eq]
+      rw [e1, hyn, conj_twist]
     by_cases hb1 : b = 1
     · left
       refine ⟨y₁ * y, ?_⟩

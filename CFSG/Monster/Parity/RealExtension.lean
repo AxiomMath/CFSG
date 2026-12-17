@@ -123,10 +123,10 @@ theorem symEntryR_mk (A : Jordan.symMat (Fin 24)) (i j : Fin 24) :
   toFun := symEntryR
   map_add' A B := by
     funext z
-    induction z using Sym2.ind with | h i j => simp [symEntryR_mk]
+    induction z using Sym2.ind with | mk i j => simp [symEntryR_mk]
   map_smul' c A := by
     funext z
-    induction z using Sym2.ind with | h i j => simp [symEntryR_mk]
+    induction z using Sym2.ind with | mk i j => simp [symEntryR_mk]
   invFun f := ⟨Matrix.of fun i j => f s(i, j), by
       rw [Jordan.mem_symMat]
       ext i j
@@ -137,7 +137,7 @@ theorem symEntryR_mk (A : Jordan.symMat (Fin 24)) (i j : Fin 24) :
     simp only [of_apply, symEntryR_mk]
   right_inv f := by
     funext z
-    induction z using Sym2.ind with | h i j => simp only [symEntryR_mk, of_apply]
+    induction z using Sym2.ind with | mk i j => simp only [symEntryR_mk, of_apply]
 
 @[expose] def basisAR : Basis PairIdx ℝ (Jordan.symMat (Fin 24)) := Basis.ofEquivFun symCoordR
 

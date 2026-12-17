@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Inner
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Cent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -93,7 +94,7 @@ theorem exists_quaternion_pair {Y : Subgroup G} (hY : IsSLTwoOver 3 ↥Y) {c : G
     ∃ a ∈ Y, ∃ b ∈ Y, a * a = c ∧ b * b = c ∧ a * b = c * (b * a) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hY
   have h3 : (3 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [hF] at h
     exact_mod_cast h
   obtain ⟨A, B, hAA, hBB, hAB⟩ := sl2_three_quaternion h3
@@ -249,9 +250,9 @@ theorem exists_elemTwo_eight {X₁ X₂ : Subgroup G} (hc : X₁ ≤ centralizer
   refine ⟨(zpowers c ⊔ zpowers u) ⊔ zpowers v, ?_,
     Lemma47.isElemTwo_sup_zpowers hE₂ hcv hvv, ?_⟩
   · refine sup_le (sup_le ?_ ?_) ?_ <;> rw [zpowers_le]
-    · exact mem_sup_left hcm.1
-    · exact mul_mem (mem_sup_left ha₁) (mem_sup_right ha₂)
-    · exact mul_mem (mem_sup_left hb₁) (mem_sup_right hb₂)
+    · exact Subgroup.mem_sup_left hcm.1
+    · exact mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ha₂)
+    · exact mul_mem (Subgroup.mem_sup_left hb₁) (Subgroup.mem_sup_right hb₂)
   · rw [Lemma47.card_sup_zpowers hcv hv2 hv1, hE₂c, Nat.card_zpowers, hc2]
 
 theorem exists_elemTwo_thirtyTwo_of {tb bb : G} (hbbZ : bb ∈ center G) (hbb2 : orderOf bb = 2)

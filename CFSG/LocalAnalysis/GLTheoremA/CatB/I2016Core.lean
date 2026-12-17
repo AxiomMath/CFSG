@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,7 +12,7 @@ open Subgroup
 theorem le_map_pPrimeCore (p : ℕ) [Fact p.Prime] {X Y : Type} [Group X] [Group Y] [Finite X]
     [Finite Y] (e : X ≃* Y) : (CFSG.pPrimeCore p X).map e.toMonoidHom ≤ CFSG.pPrimeCore p Y := by
   have : (CFSG.pPrimeCore p X).Normal := Subgroup.sSup_normal _ fun _ hN => hN.1
-  apply CFSG.le_pPrimeCore_of_normal_coprime
+  apply ComponentInitial.le_pPrimeCore
   · exact (inferInstance : (CFSG.pPrimeCore p X).Normal).map e.toMonoidHom e.surjective
   · rw [Subgroup.card_map_of_injective e.injective]
     exact CFSG.pPrimeCore_coprime_card
@@ -154,31 +155,6 @@ theorem map_normal_sylow_eq {Q : Type} [Group Q] [Finite Q] (P : Subgroup Q) (R 
 
 end Sylow2
 
-theorem exists_fixed_of_pow_three {X : Type} [Finite X] (f : Equiv.Perm X) (hf : f ^ 3 = 1)
-    (hc : Nat.Coprime 3 (Nat.card X)) : ∃ x, f x = x := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf f ∣ 3 := orderOf_dvd_of_pow_eq_one hf
-  have hT3p : IsPGroup 3 (Subgroup.zpowers f) := by
-    rw [IsPGroup.iff_card]
-    rcases (Nat.dvd_prime Nat.prime_three).1 hord with h | h
-    · exact ⟨0, by rw [Nat.card_zpowers, h]; norm_num⟩
-    · exact ⟨1, by rw [Nat.card_zpowers, h]; norm_num⟩
-  have hmod := IsPGroup.card_modEq_card_fixedPoints hT3p X
-  have hne : (MulAction.fixedPoints (Subgroup.zpowers f) X).Nonempty := by
-    by_contra hne
-    rw [Set.not_nonempty_iff_eq_empty] at hne
-    have h0 : Nat.card (MulAction.fixedPoints (Subgroup.zpowers f) X) = 0 := by
-      rw [hne]
-      simp
-    rw [h0] at hmod
-    have h3 : 3 ∣ Nat.card X := (Nat.modEq_zero_iff_dvd).1 hmod
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hc h3
-  obtain ⟨x, hx⟩ := hne
-  refine ⟨x, ?_⟩
-  have := hx ⟨f, Subgroup.mem_zpowers f⟩
-  simpa using this
-
 theorem exists_two_sup_eq_top {M : Type} [Group M] [Finite M] (N : Subgroup M) [N.Normal] {k : ℕ}
     (hk : Nat.card (M ⧸ N) = 2 ^ k) : ∃ W : Subgroup M, IsPGroup 2 W ∧ W ⊔ N = ⊤ := by
   classical
@@ -247,7 +223,7 @@ theorem exists_fixed_in_fiber (J : Subgroup G) (y : G) (hy : y ∈ Subgroup.norm
   have hc : Nat.Coprime 3 (Nat.card S) := by
     rw [hcard]
     exact CFSG.pPrimeCore_coprime_card
-  obtain ⟨x, hx⟩ := exists_fixed_of_pow_three Fe hFe3 hc
+  obtain ⟨x, hx⟩ := exists_fixed_of_perm_pow_three Fe hFe3 hc
   have hx' : conjJ J y hy x.1 = x.1 := by
     have := congrArg Subtype.val hx
     simpa [Fe, Equiv.ofBijective_apply, F] using this

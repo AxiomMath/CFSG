@@ -5,6 +5,10 @@ public import CFSG.CGT.Foote82.T66.BranchASmallMcLPerfect
 public import CFSG.CGT.Foote82.T66.BranchASmallModels
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.TypeScriptLOrth
 public import CFSG.HardMathSupport.RichardWeiss.Proving.PLType.SymCent
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -44,11 +48,11 @@ theorem card_L_of_type
       Nat.card ↥L = 197406720 := by
   rcases htype with h | h | h
   · obtain ⟨e⟩ := mulEquiv_of_alt6 h hc.faithful
-    exact Or.inl ⟨h, (Nat.card_congr e.toEquiv).trans card_alt_six⟩
+    exact Or.inl ⟨h, (Nat.card_congr e.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six⟩
   · obtain ⟨e⟩ := mulEquiv_of_omegaMinus h hc.faithful
-    exact Or.inr (Or.inl ((Nat.card_congr e.toEquiv).trans card_omegaMinusTwo_two))
+    exact Or.inr (Or.inl ((Nat.card_congr e.toEquiv).trans MC2.card_omegaMinusTwo_two))
   · obtain ⟨e⟩ := mulEquiv_of_omegaMinus h hc.faithful
-    exact Or.inr (Or.inr ((Nat.card_congr e.toEquiv).trans card_omegaMinusTwo_three))
+    exact Or.inr (Or.inr ((Nat.card_congr e.toEquiv).trans MC2.card_omegaMinusTwo_three))
 
 omit [Finite V] hc in
 theorem card_mapGL_L : Nat.card ↥(mapGL L) = Nat.card ↥L :=
@@ -104,7 +108,7 @@ theorem false_of_shape
         · have hm3 : m = 3 := by
             obtain ⟨φ, -⟩ := hm
             have := LinearEquiv.finrank_eq φ
-            rw [CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.finrank_plus] at this
+            rw [finrank_sp] at this
             omega
           subst hm3
           exact hc.conf.std.extremal.not_concl
@@ -138,7 +142,7 @@ theorem false_of_shape
     obtain ⟨hK, hcardK⟩ := isComponentOf_transfer hcomp Φ
     obtain ⟨hm7, hKeq⟩ := eq_alt_of_isComponentOf_perm hK
     rw [hKeq, hcardL] at hcardK
-    have h2L := two_mul_card_alt (m - 2) (by omega)
+    have h2L := LocalAnalysis.GLTheoremB.Prop95Iv.two_mul_card_alt (m - 2) (by omega)
     rw [hcardK] at h2L
     rcases hcardT with ⟨hA6, h'⟩ | h' | h'
     ·
@@ -147,7 +151,7 @@ theorem false_of_shape
         rw [h'] at h2L
         exact (Nat.factorial_inj (by omega)).1 (h2L.symm.trans rfl)
       have hcardE : 2 * Nat.card ↥(mapGL (layerIn G)) = Nat.factorial 8 := by
-        rw [hE, Nat.card_congr Ψ.toEquiv, two_mul_card_alt m (by omega)]
+        rw [hE, Nat.card_congr Ψ.toEquiv, LocalAnalysis.GLTheoremB.Prop95Iv.two_mul_card_alt m (by omega)]
         congr 1
         omega
       have hmodel : ∃ m', IsAltModel (mapGL (layerIn G)) m' ∧ 5 ≤ m' := by
@@ -158,7 +162,7 @@ theorem false_of_shape
       obtain ⟨m', hm', hm'5⟩ := hmodel
       have hm'8 : m' = 8 := by
         obtain ⟨-, θ, -⟩ := hm'
-        have h1 := two_mul_card_alt m' (by omega)
+        have h1 := LocalAnalysis.GLTheoremB.Prop95Iv.two_mul_card_alt m' (by omega)
         rw [← Nat.card_congr θ.toEquiv, hcardE] at h1
         exact ((Nat.factorial_inj (by norm_num)).1 h1).symm
       subst hm'8

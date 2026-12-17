@@ -153,7 +153,7 @@ theorem two_mul_card_lt_index_fixV_psu3
       _ < 2 ^ (2 * f) := hlt
       _ ≤ (fixV (Subgroup.zpowers (a : MulAut V))).index := h1
       _ ≤ (fixV A).index := h2
-  · rcases IsConcreteLE.not_le_iff_exists.mp hAL with ⟨a, haA, haL⟩
+  · rcases not_le_iff_exists_mem_notMem.mp hAL with ⟨a, haA, haL⟩
     have houta : normalizerAct L ⟨a, hAN haA⟩ ∉
         (MulAut.conj : (L ⧸ Subgroup.center L) →* MulAut (L ⧸ Subgroup.center L)).range :=
       fun hin => haL (mem_of_normalizerAct_inner_of_mem hLX hXL hC (hAX haA) (hAN haA) hin)

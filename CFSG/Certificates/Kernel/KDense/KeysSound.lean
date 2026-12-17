@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.KDense.SortSound
 public import CFSG.Certificates.Kernel.KDense.SepSpread
 public import CFSG.Certificates.Kernel.Trace6091.TwinEq
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -213,9 +218,6 @@ theorem popc24_eq (a : ℕ) : popc24 a = Rep4371.Native.popcN 24 a := by
   norm_num
   omega
 
-theorem blt_dec (a b : ℕ) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.2 (by simp [Nat.blt_eq])
-
 theorem brec_dec (P : Prop) [Decidable P] (x y : ℕ) :
     (Bool.rec (motive := fun _ => ℕ) x y (decide P) : ℕ) = if P then y else x := by
   by_cases h : P <;> simp [h]
@@ -224,8 +226,6 @@ theorem andB_dec (P Q : Prop) [Decidable P] [Decidable Q] :
     andB (decide P) (decide Q) = decide (P ∧ Q) := by
   by_cases h : P <;> by_cases h' : Q <;> simp [andB, h, h']
 
-theorem land_mod (x n : ℕ) : Nat.land x (2 ^ n - 1) = x % 2 ^ n := Nat.and_two_pow_sub_one_eq_mod x n
-
 theorem keyAtPos_lo (TH OCT DU1 : ℕ) {p : ℕ} (hp : p < 65536) : keyAtPos TH OCT DU1 p =
     if p % 32 < 24 then keyRec (oddCodeT (2 * (p / 32)) (p % 32))
       (f12 TH (oddCodeT (2 * (p / 32)) (p % 32)) ^^^ f12 DU1 (p % 32)) else 0 := by
@@ -233,19 +233,14 @@ theorem keyAtPos_lo (TH OCT DU1 : ℕ) {p : ℕ} (hp : p < 65536) : keyAtPos TH 
   have e1 : Nat.blt p (nat_lit 65536) = true := by simpa using hp
   rw [e1]
   dsimp only
-  rw [blt_dec, brec_dec]
-  have l : Nat.land p (nat_lit 31) = p % 32 := land_mod p 5
+  rw [blt_eq_decide, brec_dec]
+  have l : Nat.land p (nat_lit 31) = p % 32 := ps_land p 5
   have s : Nat.shiftLeft (Nat.shiftRight p (nat_lit 5)) (nat_lit 1) = 2 * (p / 32) := by
     rw [nshl, nshr, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
     norm_num
     omega
   rw [l, s]
   rfl
-
-theorem sh_div (x n : ℕ) : Nat.shiftRight x n = x / 2 ^ n := Nat.shiftRight_eq_div_pow x n
-
-theorem shl_one (x : ℕ) : Nat.shiftLeft (nat_lit 1) x = 2 ^ x := by
-  rw [nshl, Nat.shiftLeft_eq, Nat.one_mul]
 
 theorem shl1 (x : ℕ) : Nat.shiftLeft x (nat_lit 1) = 2 * x := by
   rw [nshl, Nat.shiftLeft_eq]
@@ -261,17 +256,17 @@ theorem keyAtPos_mid (TH OCT DU1 : ℕ) {p : ℕ} (hp1 : 65536 ≤ p) (hp2 : p <
             (2 * ((p - 65536) % 64) + parT 6 ((p - 65536) % 64)))) := by
   unfold keyAtPos
   have e1 : Nat.blt p (nat_lit 65536) = false := by
-    rw [blt_dec]
+    rw [blt_eq_decide]
     exact decide_eq_false (Nat.not_lt.2 hp1)
   have e2 : Nat.blt p (nat_lit 114112) = true := by simpa using hp2
   rw [e1, e2]
   dsimp only
-  have l : ∀ x, Nat.land x (nat_lit 63) = x % 64 := fun x => land_mod x 6
+  have l : ∀ x, Nat.land x (nat_lit 63) = x % 64 := fun x => ps_land x 6
   have s : ∀ x, Nat.shiftRight x (nat_lit 6) = x / 64 := fun x => sh_div x 6
   simp only [nsub, l, s, shl1, nadd]
   rfl
 
-theorem land31 (x : ℕ) : Nat.land x (nat_lit 31) = x % 32 := land_mod x 5
+theorem land31 (x : ℕ) : Nat.land x (nat_lit 31) = x % 32 := ps_land x 5
 
 theorem shr5 (x : ℕ) : Nat.shiftRight x (nat_lit 5) = x / 32 := sh_div x 5
 
@@ -283,17 +278,17 @@ theorem keyAtPos_hi (TH OCT DU1 : ℕ) {p pp : ℕ} (hp : 114112 ≤ p) (hpp : p
       if pp < 2048 ∧ pp / 32 % 32 < pp % 32 ∧ pp % 32 < 24
       then keyRec (pp / 1024 % 2 * 63) (dualT (2 ^ (pp / 32 % 32) ||| 2 ^ (pp % 32))) else 0 := by
   have e1 : Nat.blt p (nat_lit 65536) = false := by
-    rw [blt_dec]
+    rw [blt_eq_decide]
     have h' : 65536 ≤ p := by omega
     exact decide_eq_false (Nat.not_lt.2 h')
   have e2 : Nat.blt p (nat_lit 114112) = false := by
-    rw [blt_dec]
+    rw [blt_eq_decide]
     exact decide_eq_false (Nat.not_lt.2 hp)
   have hq : Nat.sub p (nat_lit 114688) = pp := hpp
   unfold keyAtPos
   rw [hq, e1, e2]
   dsimp only
-  simp only [land31, shr5, shl_one, bit10, blt_dec, andB_dec, brec_dec]
+  simp only [land31, shr5, bmS_shl, bit10, blt_eq_decide, andB_dec, brec_dec]
   rfl
 
 theorem wordN_eq (a : ℕ) : Rep4371.Native.wordN a = Model.wordN a := rfl
@@ -446,12 +441,6 @@ theorem f12_th {TH : ℕ} (h1 : thOK TH = true) {a : ℕ} (ha : a < 4096) :
     (recAll_left (P := fun a => Nat.beq (f12 TH a) (thetaT a)) N h1 a ha')
   rw [this, thetaT_eq, thetaN_eq]
 
-theorem thetaTab_at {a : ℕ} (ha : a < 4096) :
-    (Native.thetaTab ())[a]! = Rep4371.Native.thetaN a := by
-  unfold Native.thetaTab
-  rw [getElem!_pos _ _ (by simpa using ha)]
-  simp
-
 set_option maxRecDepth 100000 in
 theorem octTab_size {OCT : ℕ} (h : octOK OCT = true) : (Native.octTab ()).size = 759 := by
   unfold octOK at h
@@ -528,7 +517,7 @@ theorem keyRange_sound (TH OCT DU1 : ℕ) : ∀ d K lo, keyRange TH OCT DU1 d K 
     have hp : 2 ^ (d + 1) = 2 * 2 ^ d := by rw [pow_succ, Nat.mul_comm]
     rcases Nat.lt_or_ge i (2 ^ d) with hi' | hi'
     · have := keyRange_sound TH OCT DU1 d _ lo hA i hi' b hb
-      rw [nland, Nat.testBit_and, SortAux.testBit_ones, decide_eq_true (by omega),
+      rw [nland, Nat.testBit_and, InitAux.testBit_ones', decide_eq_true (by omega),
         Bool.and_true] at this
       exact this
     · have := keyRange_sound TH OCT DU1 d _ _ hB (i - 2 ^ d) (by omega) b hb
@@ -541,7 +530,7 @@ theorem keyRange_sound (TH OCT DU1 : ℕ) : ∀ d K lo, keyRange TH OCT DU1 d K 
 theorem testBit_keySlice (KT i k : ℕ) (hk : k < 524288) :
     (keySlice KT i).testBit k = KT.testBit (524288 * i + k) := by
   unfold keySlice
-  rw [nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, SortAux.testBit_ones,
+  rw [nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones',
     decide_eq_true hk, Bool.and_true]
   have e : Nat.mul i (nat_lit 524288) = 524288 * i := Nat.mul_comm _ _
   rw [e]
@@ -756,20 +745,18 @@ namespace KeysAux
 open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop CFSG.KC.Benes CFSG.KC.KDense.InitAux
   CFSG.KC.KDense.SortAux
 
-theorem SX_val : SX = 131072 := rfl
-
 theorem plane_fold {R : ℕ → ℕ} {f : ℕ → ℕ → Bool}
     (hR : ∀ c q, (R c).testBit q = (decide (q < SX) && f c q)) {c : ℕ} (hc : c < 12) {p : ℕ}
     (hp : p < SX) :
     (plane SX c (Nat.rec (motive := fun _ => ℕ) 0
       (fun b acc => Nat.lor acc (Nat.shiftLeft (R b) (Nat.mul b SX))) 12)).testBit p = f c p := by
   unfold plane
-  simp only [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones,
+  simp only [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones',
     decide_eq_true hp, Bool.and_true]
   rw [Bool.eq_iff_iff, testBit_foldOr (fun b => Nat.shiftLeft (R b) (b * SX))]
   simp only [Nat.zero_testBit, Bool.false_eq_true, false_or, testBit_shl, hR,
     Bool.and_eq_true, decide_eq_true_eq]
-  rw [SX_val] at hp ⊢
+  rw [KStep.TauAux.SX_v] at hp ⊢
   constructor
   · rintro ⟨j, hj, hk, hlt, hf⟩
     obtain rfl : j = c := by omega
@@ -789,7 +776,7 @@ theorem keyPlane_bit {F : Fix} {KT : ℕ} (h5 : keyPlanesOK F KT = true) {b p : 
     dsimp only
     rw [hA']
     exact plane_fold (R := fun c => rawPlane KT 32 SX 17 0 c) (f := fun c q => KT.testBit (32 * q + c))
-      (fun c q => testBit_rawPlane (by decide) SX_pow q) h hp
+      (fun c q => testBit_rawPlane (by decide) KStep.PermAux.SX_eq q) h hp
   · have e : Nat.blt b (nat_lit 12) = false := by
       cases hc : Nat.blt b (nat_lit 12)
       · rfl
@@ -800,16 +787,10 @@ theorem keyPlane_bit {F : Fix} {KT : ℕ} (h5 : keyPlanesOK F KT = true) {b p : 
     rw [hD']
     have := plane_fold (R := fun c => rawPlane KT 32 SX 17 0 (Nat.add c 12))
       (f := fun c q => KT.testBit (32 * q + (c + 12)))
-      (fun c q => testBit_rawPlane (by decide) SX_pow q) (c := Nat.sub b 12)
+      (fun c q => testBit_rawPlane (by decide) KStep.PermAux.SX_eq q) (c := Nat.sub b 12)
       (by simp only [nsub]; omega) hp
     refine this.trans ?_
     rw [nsub, Nat.sub_add_cancel h]
-
-theorem testBit_keyRecAt (KT p i : ℕ) (hi : i < 32) :
-    (keyRecAt KT p).testBit i = KT.testBit (32 * p + i) := by
-  unfold keyRecAt
-  rw [Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and, Nat.testBit_div_two_pow,
-    Nat.add_comm]
 
 @[expose] noncomputable def kStep (F : Fix) (NK : ℕ) : ℕ → ℕ × ℕ → ℕ × ℕ :=
   fun j ih => Prod.rec (motive := fun _ => Nat × Nat) (fun lt eq =>
@@ -863,10 +844,10 @@ theorem kStep_bits {F : Fix} {KT NK : ℕ} (h5 : keyPlanesOK F KT = true) (hN : 
         (keyRecAt KT (benesPerm 17 NK t)).testBit (23 - j) := by
     intro t ht
     have hπ : benesPerm 17 NK t < SX := by
-      rw [SX_pow] at ht ⊢
+      rw [KStep.PermAux.SX_eq] at ht ⊢
       exact benesPerm_lt hv ht
     rw [testBit_netP1 hN _ ht, keyPlane_bit h5 (by simp only [nsub]; omega) hπ,
-      testBit_keyRecAt _ _ _ (by omega)]
+      CFSG.KC.KDense.KeysOKAux.testBit_keyRecAt' _ _ _ (by omega)]
     rfl
   unfold kStep
   dsimp only
@@ -875,8 +856,8 @@ theorem kStep_bits {F : Fix} {KT NK : ℕ} (h5 : keyPlanesOK F KT = true) (hN : 
   have h0 := hbit r (by omega)
   have h1 := hbit (1 + r) (by omega)
   have hr' : r < Nat.sub SX 1 := hr
-  simp only [nlor, nland, nxor, nshr, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor,
-    Nat.testBit_shiftRight, testBit_ones, decide_eq_true (by omega : r < SX), decide_eq_true hr',
+  simp only [nlor, nland, CFSG.raw_xor, nshr, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor,
+    Nat.testBit_shiftRight, InitAux.testBit_ones', decide_eq_true (by omega : r < SX), decide_eq_true hr',
     Bool.and_true, h0, h1]
   unfold kD
   rw [Nat.add_comm r 1]
@@ -889,14 +870,20 @@ theorem kStep_bits {F : Fix} {KT NK : ℕ} (h5 : keyPlanesOK F KT = true) (hN : 
 end KeysAux
 
 open KeysAux SortAux CFSG.KC.Benes InitAux CFSG.KC.MonsterConv.Perm in
+set_option shiftLeft.threshold 131072 in
+set_option maxRecDepth 100000 in
 theorem keysDistinct_sound (F : Fix) (KT NK : Nat) (h5 : keyPlanesOK F KT = true)
     (h6 : keysDistinctOK F NK = true) :
     ∀ p < 98280, ∀ q < 98280,
       keyRecAt KT (xposK p) % 2 ^ 24 = keyRecAt KT (xposK q) % 2 ^ 24 → p = q := by
   intro p hp q hq hpq
   rw [keysDistinctOK_eq'] at h6
-  obtain ⟨hN, h6'⟩ := Benes.andB_true h6
-  obtain ⟨hV, hL⟩ := Benes.andB_true h6'
+  have key : ∀ a b c : Bool, andB a (andB b c) = true →
+      a = true ∧ b = true ∧ c = true := by
+    intro a b c h
+    obtain ⟨h1, h2⟩ := Benes.andB_true h
+    exact ⟨h1, Benes.andB_true h2⟩
+  obtain ⟨hN, hV, hL⟩ := key _ _ _ h6
   have hV' := Nat.eq_of_beq_eq_true hV
   have hL' := Nat.eq_of_beq_eq_true hL
   have hlex := lex_inv (M := SX - 1) (B := 2) (N := 24) (kD KT NK)
@@ -904,16 +891,16 @@ theorem keysDistinct_sound (F : Fix) (KT NK : Nat) (h5 : keyPlanesOK F KT = true
     (fun r hr => by
       refine ⟨Nat.zero_testBit r, ?_⟩
       change (ones SX).testBit r = true
-      rw [testBit_ones, decide_eq_true (by omega)])
+      rw [InitAux.testBit_ones', decide_eq_true (by omega)])
     (fun j hj r hr => by
       rw [kST_succ]
       exact kStep_bits h5 hN hj _ hr) 24 le_rfl
   have hinc : ∀ r, r + 1 < 98280 → lexV (kD KT NK) 2 24 r < lexV (kD KT NK) 2 24 (r + 1) := by
     intro r hr
-    have h1 := (hlex r (by rw [SX_val]; omega)).1
+    have h1 := (hlex r (by rw [KStep.TauAux.SX_v]; omega)).1
     have h2 : (Nat.land (kST F NK 24).1 (ones 98279)).testBit r = (ones 98279).testBit r := by
       rw [hL']
-    rw [nland, Nat.testBit_and, testBit_ones, decide_eq_true (by omega : r < 98279),
+    rw [nland, Nat.testBit_and, InitAux.testBit_ones', decide_eq_true (by omega : r < 98279),
       Bool.and_true, h1] at h2
     exact of_decide_eq_true h2
   obtain ⟨hp1, hp2⟩ := validX_perm hN hV' hp
@@ -952,3 +939,12 @@ theorem keys_sound (F : Fix) (KT TH OCT DU1 NK : Nat) (h1 : thOK TH = true) (h2 
 end CFSG.KC.KDense
 
 end
+
+namespace CFSG.KC.Rep4371X
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.Monster.B
+
+public theorem coeffN_lt (w : Nat) : Model.coeffN w < 4096 := KeysOKAux.packN_lt' _ 12
+
+end CFSG.KC.Rep4371X

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCt0
 public import CFSG.GH74.GLS.SP.Local.SPLCtY1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -123,7 +125,7 @@ theorem ctd_swap_of_invol (hs : SPLSetup D.toSPLNot0) {x : G} (hxz : x * D.z = D
       exact z_ne_one' D hs (isConj_one_right.mp hxc.symm)
     have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
     exact hs.syl.t_nconj (hxc.trans (hs.syl.inv_K hxK hxo hxne).symm)
-  · exact ⟨fun a ha => LUComps.mem_of_map e1 ha, fun a ha => LUComps.mem_of_map e2 ha⟩
+  · exact ⟨fun a ha => mem_of_map e1 ha, fun a ha => mem_of_map e2 ha⟩
 
 theorem ctd_conj_le_K (hs : SPLSetup D.toSPLNot0) {c : G} (hc : c * D.z * c⁻¹ = D.t * D.z) :
     ∀ i ∈ D.Ict, c⁻¹ * i * c ∈ D.K₁ ⊔ D.K₂ := by
@@ -163,7 +165,7 @@ theorem ctd_conj_le_K (hs : SPLSetup D.toSPLNot0) {c : G} (hc : c * D.z * c⁻¹
   have hCt : centralizer ({D.t * D.z} : Set G) =
       Stage1.Thm3.Sec4.cmap c (centralizer ({D.z} : Set G)) := by
     rw [← hc]
-    exact (CFSG.GH74.GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj D.z c).symm
+    exact (map_centralizer_singleton_conj D.z c).symm
   have hpl : pLayerOf 2 (centralizer ({D.t * D.z} : Set G)) =
       Stage1.Thm3.Sec4.cmap c (D.K₁ ⊔ D.K₂) := by
     rw [hCt, Stage1.Thm3.Sec4.pLayerOf_cmap c, hs.comps.pLayerOf_eq]

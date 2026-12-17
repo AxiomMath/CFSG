@@ -13,7 +13,7 @@ public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import Certificates.Data.CFSGNative.Co1.CoTwoNorton
 public import CFSG.Monster.GMS.Leech.Linear
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
+import Certificates.Kernel.Co1M.C10068
 
 public section
 
@@ -26,27 +26,6 @@ open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1.OddNative CFSG.Sporadic.Co1.CoTwoNative Matrix
 
 @[expose] def repRows (l : ℕ) : Array ℕ := if l = 0 then r1Rows else r2Rows
-
-theorem nortonCheck_ok : nortonCheck 22 genRows nortonCert = true :=
-  Certificates.certificate10068.1
-
-theorem repCheck_ok :
-    repCheck (transposeRows 24 qRows) (transposeRows 24 f0Rows) r1Rows r2Rows
-    wRows mt1 mt2 2 359217 = true :=
-  Certificates.certificate10068.2.1
-
-theorem y₀_inPts :
-    Pairs.inPts (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280
-    359217 = true :=
-  Certificates.certificate10068.2.2
-
-theorem toVecD_one_shiftLeft (d : ℕ) (i : Fin d) : toVecD d (1 <<< (i : ℕ)) = Pi.single i 1 := by
-  funext j
-  rw [toVecD_apply, Nat.one_shiftLeft, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : j = i
-  · subst h; simp
-  · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e.symm)
-    simp [h, h']
 
 theorem rowsMatrix_addRowsD (d : ℕ) (X Y : Array ℕ) :
     rowsMatrix d (addRowsD d X Y) = rowsMatrix d X + rowsMatrix d Y := by
@@ -104,7 +83,7 @@ theorem rowsMatrix_diagRowsD (d : ℕ) {ℓ : ℕ} (hℓ : ℓ < d) :
     subst hi'
     simp [toVecD_zero, Matrix.diagonal_apply]
   · have hi' : i ≠ ⟨ℓ, hℓ⟩ := fun h => hi (congrArg Fin.val h)
-    simp only [hi, ↓reduceIte, toVecD_one_shiftLeft, Matrix.diagonal_apply, hi']
+    simp only [hi, ↓reduceIte, Monster.B.TwoA.Fischer.Cert.toVecD_one_shiftLeft, Matrix.diagonal_apply, hi']
     by_cases hij : i = j
     · subst hij; simp
     · simp [hij, Ne.symm hij]
@@ -158,7 +137,7 @@ theorem nortonCheck_sound {d : ℕ} {G : ℕ → Array ℕ} {C : NortonCert}
     rwa [rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_polyRowsD,
       rowsMatrix_diagRowsD d hl] at this
   have hvv : toVecD d C.v = rowsMatrix d C.P *ᵥ Pi.single (⟨C.ell, hl⟩ : Fin d) 1 := by
-    rw [hv, toVecD_act_col, ← toVecD_one_shiftLeft d ⟨C.ell, hl⟩]
+    rw [hv, toVecD_act_col, ← Monster.B.TwoA.Fischer.Cert.toVecD_one_shiftLeft d ⟨C.ell, hl⟩]
   have hww : toVecD d C.w = rowsMatrix d C.Q (⟨C.ell, hl⟩ : Fin d) := by
     rw [hw]
     rfl
@@ -189,7 +168,7 @@ structure RepParts : Prop where
   q₀_sum : q0N (transposeRows 24 qRows) (2 ^^^ 359217) = true
 
 theorem repCheck_parts : RepParts := by
-  have h := repCheck_ok
+  have h := CertificateChecks.KernelCo1M.c10068_rep
   unfold repCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h
@@ -198,7 +177,7 @@ theorem repCheck_parts : RepParts := by
 theorem y₀_mem :
     toVecD 24 359217 ∈ CFSG.Monster.GMS.co1Orbit 0 := by
   rw [Pairs.co1Orbit_zero]
-  exact (Pairs.inO_iff 359217 (by norm_num)).1 y₀_inPts
+  exact (Pairs.inO_iff 359217 (by norm_num)).1 CertificateChecks.KernelCo1M.c10068_y₀
 
 theorem v₂_add_y₀_mem :
     v₂ + toVecD 24 359217 ∈ CFSG.Monster.GMS.co1Orbit 1 := by
@@ -259,7 +238,7 @@ theorem repMat_wEmbed (l : ℕ) (a : Fin 22 → ZMod 2) :
 theorem norton_irred
     (U : Submodule (ZMod 2) (Fin 22 → ZMod 2))
     (hU : IsInv (fun l => rowsMatrix 22 (genRows l)) U) : U = ⊥ ∨ U = ⊤ :=
-  nortonCheck_sound nortonCheck_ok U hU
+  nortonCheck_sound CertificateChecks.KernelCo1M.c10068_norton U hU
 
 @[expose] noncomputable def perpMap : (Fin 24 → ZMod 2) →ₗ[ZMod 2] (Fin 2 → ZMod 2) where
   toFun y i := bil₀ y (![v₂, toVecD 24 359217] i)

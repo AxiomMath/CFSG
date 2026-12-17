@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate810302
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Model
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzA
 public import CFSG.Certificates.Kernel.Misc.ArrBind
@@ -11,6 +10,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 public import CFSG.Sporadic.Co1Block.TwoBTri
 public import CFSG.Sporadic.FischerOddCore.PairComp
 public import Certificates.Kernel.Sporadic.SuzH.Proof
+public import Certificates.Kernel.Sporadic.SuzI301K.Check
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public noncomputable section
 
@@ -26,54 +29,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.SuzOddCore
 open CFSG.RankThree.Native (validA rep_of_validA rep_inv_of_validA permOfArr_eq_of_rep commA
   commA_iff commutatorA rep_commutatorA)
 open scoped commutatorElement
-
-private theorem invCand_eq_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-private theorem rep_invCand_gen {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl]
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
-
-private theorem rep_of_eqA_left {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (hu : Rep n u g)
-    (h : eqA n t u = true) : Rep n t g := fun x => by
-  have := allLt_spec h x.2
-  rw [beq_iff_eq] at this
-  rw [this]
-  exact hu x
 
 private theorem comm1782_iff {t u : Array ℕ} {G H : Equiv.Perm (Fin 1782)} (ht : Rep 1782 t G)
     (hu : Rep 1782 u H) : comm1782 t u = true ↔ Commute G H :=
@@ -196,7 +151,7 @@ section Facts
 
 
 private theorem suzFacts : SuzFacts := by
-  have h := Certificates.certificate810302
+  have h := CertificateChecks.KernelSpor.SuzI301K.suzCheck_true
   simp only [suzCheck, Bool.and_eq_true, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33, h34, h35, h36, h37, h38,
@@ -223,8 +178,6 @@ private theorem rep_B3 : Rep 1782 (sB3 ()) PB₃ := rep_of_validA suzFacts.valid
 
 private theorem rep_M : Rep 1782 (sM ()) PM := rep_of_validA suzFacts.validM
 
-private theorem rep_XA : Rep 1782 (xAArr (levels ())) fuseXA := rep_of_validA suzFacts.validXA
-
 private theorem rep_Tau : Rep 1782 (sTau ()) (suzV * PM) := by
   rw [sTau]
   exact rep_compA CFSG.Sporadic.SuzOddCore.rep_v rep_M
@@ -235,38 +188,8 @@ theorem dP_eq : PD = PH * fuseXA * PH⁻¹ := by
   have h : Rep 1782 (conj1782 (sH ()) (invCand 1782 (sH ())) (xAArr (levels ())))
       (PH * fuseXA * PH⁻¹) := by
     rw [mul_assoc]
-    exact rep_compA rep_H (rep_compA rep_XA rep_Hi)
+    exact rep_compA rep_H (rep_compA HardMathSupport.Dickson.I271.rep_fuseXA rep_Hi)
   exact eq_of_eqA rep_D h suzFacts.conjD
-
-private theorem fuseXA_mem_suzM : fuseXA ∈ suzM := by
-  have F := caseA_facts
-  have rA : Rep 1782 (aStrong ())[0]! (permOfArr 1782 (aStrong ())[0]!) := rep_of_validA F.vala
-  have rB : Rep 1782 (aStrong ())[1]! (permOfArr 1782 (aStrong ())[1]!) := rep_of_validA F.valb
-  have rX : Rep 1782 (aStrong ())[2]! fuseXA := rep_of_eqA_left rep_XA F.eqx
-  have hchain := F.chain
-  have hsu := F.siftu
-  have hsv := F.siftv
-  rw [← aBs_map] at hchain hsu hsv
-  have hk : 3 ≤ (aStrong ()).size := by rw [F.size]; norm_num
-  have hU := CFSG.RankThree.PartOne.mem_closure_three_of_siftG (by norm_num) hk aBs_nodup rA rB
-    rX hchain (rep_of_validA F.valu) hsu
-  have hV := CFSG.RankThree.PartOne.mem_closure_three_of_siftG (by norm_num) hk aBs_nodup rA rB
-    rX hchain (rep_of_validA F.valv) hsv
-  have hc : ⁅permOfArr 1782 (rebuild (levels ()) vTuple),
-      permOfArr 1782 (rebuild (levels ()) uTuple)⁆ = fuseXA :=
-    eq_of_eqA (rep_commutatorA F.valv F.valu) rep_XA F.comm
-  have hle : Subgroup.closure ({permOfArr 1782 (aStrong ())[0]!, permOfArr 1782 (aStrong ())[1]!} :
-      Set (Equiv.Perm (Fin 1782))) ≤ suzM := by
-    rw [Subgroup.closure_le]
-    intro g hg
-    rcases hg with h | h
-    · rw [h]
-      exact mem_suzM_of_inP rA F.ina
-    · rw [Set.mem_singleton_iff.1 h]
-      exact mem_suzM_of_inP rB F.inb
-  rw [← hc]
-  exact hle (commutator_mem_closure_pair ((commA_iff rA rep_XA).1 F.comma)
-    ((commA_iff rB rep_XA).1 F.commb) hV hU)
 
 private theorem mem_invE {t : Array ℕ} {G : Equiv.Perm (Fin 1782)} (ht : Rep 1782 t G)
     (hG : G ∈ suzM) (hc : comm1782 tTab t = true) : G ∈ invE 1 := by
@@ -278,7 +201,7 @@ theorem gens_mem : PD ∈ invE 1 ∧ PB₂ ∈ invE 1 ∧ PB₃ ∈ invE 1 ∧ P
   have F := suzFacts
   have hD : PD ∈ suzM := by
     rw [dP_eq]
-    exact suzM.mul_mem (suzM.mul_mem hP_mem fuseXA_mem_suzM) (suzM.inv_mem hP_mem)
+    exact suzM.mul_mem (suzM.mul_mem hP_mem HardMathSupport.Dickson.I271.fuseXA_mem) (suzM.inv_mem hP_mem)
   exact ⟨mem_invE rep_D hD F.tD, mem_invE rep_B2 (mem_suzM_of_inP rep_B2 F.inPB2) F.tB2,
     mem_invE rep_B3 (mem_suzM_of_inP rep_B3 F.inPB3) F.tB3, mem_suzM_of_inP rep_M F.inPM⟩
 
@@ -296,7 +219,7 @@ theorem pow_facts : PD ^ 3 = 1 ∧ PB₂ ^ 3 = 1 ∧ PB₃ ^ 3 = 1 := by
 
 private theorem indep_spec (t : ℕ) (ht : t < 27) :
     t = 0 ∨ PD ^ (t % 3) * (PB₂ ^ (t / 3 % 3) * PB₃ ^ (t / 9)) ≠ 1 := by
-  have h := allBelow_eq_true.1 suzFacts.indep t ht
+  have h := KS.BfsReplay.allBelow_iff.1 suzFacts.indep t ht
   have hr := rep_compA (CFSG.Monster.B.Mathieu.rep_powArr rep_D (t % 3))
     (rep_compA (CFSG.Monster.B.Mathieu.rep_powArr rep_B2 (t / 3 % 3))
       (CFSG.Monster.B.Mathieu.rep_powArr rep_B3 (t / 9)))
@@ -334,7 +257,7 @@ private theorem conj_qGen {c : Array ℕ} {C : Equiv.Perm (Fin 1782)} (hc : Rep 
       suzInv 1 ^ (qIdx c (invCand 1782 c) i % 2) := by
   have h1 : Rep 1782 (conj1782 c (invCand 1782 c) (qArr i)) (C * qGen i * C⁻¹) := by
     rw [mul_assoc]
-    exact rep_compA hc (rep_compA (rep_qArr hi) (rep_invCand_gen hc))
+    exact rep_compA hc (rep_compA (rep_qArr hi) (KS.Raw.rep_invCand hc))
   have h2 : Rep 1782 qElts[qIdx c (invCand 1782 c) i]! (qVec (qIdx c (invCand 1782 c) i / 2) *
       suzInv 1 ^ (qIdx c (invCand 1782 c) i % 2)) := by
     rw [qElts_get h]
@@ -356,7 +279,7 @@ private theorem conj_foldl {C : Equiv.Perm (Fin 1782)} {w : ℕ → ℕ} (hw : �
     by_cases hv : v.testBit i = true
     · rw [ite_eq_left hv, ite_eq_left hv]
       refine conj_foldl hw hC v l hl' (g * qGen i) (s ^^^ w i) ((gammaBit s (w i) + a + b i) % 2)
-        (xor_lt hs (hw i hi)) ?_
+        (Certificates.Kernel.RouteCK.xor_lt64 hs (hw i hi)) ?_
       rw [show C * (g * qGen i) * C⁻¹ = C * g * C⁻¹ * (C * qGen i * C⁻¹) by group, h, hC i hi,
         coord_qVec.mul_mul hs (hw i hi)]
     · rw [ite_eq_right hv, ite_eq_right hv]
@@ -366,7 +289,7 @@ private theorem mat64_get (c : Array ℕ) {v : ℕ} (hv : v < 64) :
     (mat64 c)[v]! = (List.range 6).foldl
       (fun r i => if v.testBit i then r ^^^ qIdx c (invCand 1782 c) i / 2 else r) 0 := by
   simp only [mat64]
-  rw [getElem!_ofFn' _ hv]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hv]
   refine List.foldl_ext _ _ _ fun r i hi => ?_
   have hi6 : i < 6 := List.mem_range.1 hi
   rw [getElem!_pos _ i (by simpa using hi6), Array.getElem_map, Array.getElem_range]
@@ -377,7 +300,7 @@ private theorem conj_qVec_of_coordsOK {c : Array ℕ} {C : Equiv.Perm (Fin 1782)
       C * qVec v * C⁻¹ = qVec (mat64 c)[v]! * suzInv 1 ^ a := by
   have hlt : ∀ i < 6, qIdx c (invCand 1782 c) i < 128 := by
     intro i hi
-    have := allBelow_eq_true.1 hok i hi
+    have := KS.BfsReplay.allBelow_iff.1 hok i hi
     simpa using this
   intro v hv
   obtain ⟨hlt64, a, ha⟩ := conj_foldl (C := C) (w := fun i => qIdx c (invCand 1782 c) i / 2)
@@ -477,7 +400,7 @@ private theorem invTest_spec {HL : Array (Array ℕ)} {Y : ℕ → Equiv.Perm (F
     · rfl
     · exact absurd ((hG.beq_iff TabRep.idTab).1 h2) hG1
   simp only [invTest, e1, e2, Bool.not_true, Bool.false_or] at h
-  obtain ⟨k, hk, hc⟩ := anyBelow_eq_true.1 h
+  obtain ⟨k, hk, hc⟩ := KS.MaxD2.anyBelow_iff.1 h
   refine ⟨k, hk, fun hcomm => ?_⟩
   have hYk := hY k hk
   have hinv : (Y k)⁻¹ = Y k * Y k := inv_eq_of_mul_eq_one_right (hY3 k hk)
@@ -514,7 +437,7 @@ private theorem tabRep_hl {k : ℕ} (hk : k < hlTabs.size) : TabRep hlTabs[k]! (
 
 private theorem hl_cube {k : ℕ} (hk : k < hlTabs.size) : hlY k * (hlY k * hlY k) = 1 :=
   (((tabRep_hl hk).comp ((tabRep_hl hk).comp (tabRep_hl hk))).beq_iff TabRep.idTab).1
-    (allBelow_eq_true.1 suzFacts.hlCube k hk)
+    (KS.BfsReplay.allBelow_iff.1 suzFacts.hlCube k hk)
 
 private theorem hlY_zero : hlY 0 = permOfArr 64 (mat64 (sD ())) * permOfArr 64 (mat64 (sB2 ())) *
     permOfArr 64 (mat64 (sB3 ())) ^ 2 := by
@@ -534,7 +457,7 @@ theorem six4_facts :
   intro g hg hgg hg1
   obtain ⟨k, hk, hrep⟩ := oEnumerates.exists_pos hg
   obtain ⟨k', hk', hc⟩ := invTest_spec (fun _ hk => tabRep_hl hk) (fun _ hk => hl_cube hk) hrep
-    (allBelow_eq_true.1 suzFacts.invO k hk) hgg hg1
+    (KS.BfsReplay.allBelow_iff.1 suzFacts.invO k hk) hgg hg1
   rw [hlTabs_size] at hk'
   interval_cases k'
   · refine ⟨hlY 0, ?_, hc⟩
@@ -572,7 +495,7 @@ theorem omega_cent_facts : ∀ g ∈ Subgroup.closure (Set.range fun j : Fin 10 
     permOfArr 64 matTabs[(j : ℕ)]!), Commute g (permOfArr 64 (mat64 (sD ()))) → g ^ 12 = 1 := by
   intro g hg hc
   obtain ⟨k, hk, hrep⟩ := omEnumerates.exists_pos hg
-  have h := allBelow_eq_true.1 suzFacts.centOm k hk
+  have h := KS.BfsReplay.allBelow_iff.1 suzFacts.centOm k hk
   have hD := tabRep_mat64 suzFacts.validMD
   have hcomm : comm64 matEnum.tabs[k]! (mat64 (sD ())) = true :=
     ((hrep.comp hD).beq_iff (hD.comp hrep)).2 hc.eq
@@ -585,7 +508,7 @@ theorem r0_facts :
       (gammaBit v w + gammaBit w v) % 2 = 1 := by
   refine ⟨fun v hv a ha => ?_, fun v hv hv0 hfix => ?_⟩
   · have hj : 2 * v + a < 128 := by omega
-    have h := allBelow_eq_true.1 suzFacts.r0 _ hj
+    have h := KS.BfsReplay.allBelow_iff.1 suzFacts.r0 _ hj
     have e1 : (2 * v + a) / 2 = v := by omega
     have e2 : (2 * v + a) % 2 = a := by omega
     rw [e1] at h
@@ -593,8 +516,8 @@ theorem r0_facts :
       rw [qElts_get hj, e1, e2]
       exact rep_compA (rep_qProds hv) (rep_tPow ha)
     rw [← comm1782_iff rep_D hr, beq_iff_eq.1 h, beq_iff_eq]
-  · have h := allBelow_eq_true.1 suzFacts.nondeg v hv
-    simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, anyBelow_eq_true,
+  · have h := KS.BfsReplay.allBelow_iff.1 suzFacts.nondeg v hv
+    simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, KS.MaxD2.anyBelow_iff,
       Bool.and_eq_true] at h
     rcases h with (h | h) | ⟨w, hw, h1, h2⟩
     · exact absurd h hv0

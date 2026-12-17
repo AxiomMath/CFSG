@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveLevi
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexBlockOK
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -121,7 +123,7 @@ theorem blockOK_gl_slP {p : ℕ} [OddPrime p] (m : ℕ) (hm : 2 ≤ m) :
     refine ⟨p, hpS, fun s _ => ?_⟩
     have hg : g = GeneralLinearGroup.scalar (Fin m) μ * p := by
       rw [hp, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
-    have hc' := scalar_mul_comm μ (p * s * p⁻¹)
+    have hc' := RankThree.UnitaryDescent.scalar_mul_comm μ (p * s * p⁻¹)
     calc g * s * g⁻¹ = GeneralLinearGroup.scalar (Fin m) μ * (p * s * p⁻¹) *
           (GeneralLinearGroup.scalar (Fin m) μ)⁻¹ := by rw [hg]; group
       _ = p * s * p⁻¹ := by rw [hc']; group

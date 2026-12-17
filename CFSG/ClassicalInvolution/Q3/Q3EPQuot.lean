@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAEDict
 import CFSG.ClassicalInvolution.Q3.Q3TY10
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,12 +91,6 @@ theorem modelIndist (h : CentralQuot3 π 𝓕 𝓕' Z') {R R' : Subgroup KY} (hR
 
 end CentralQuot3
 
-theorem exists_lin_of_map3 [Finite KY] (hC : ¬ 3 ∣ Nat.card (Subgroup.center KY)) (ψ : KY →* X)
-    (hker : ψ.ker ≤ Subgroup.center KY) {R₁ R₂ : Subgroup KY} (hR₁ : Pow3 R₁) (hR₂ : Pow3 R₂)
-    (h : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W (R₁.map ψ) (R₂.map ψ)) :
-    ∃ W, LinearBlockStandardPair (GaloisField 3 1) W R₁ R₂ :=
-  CFSG.ClassicalInvolution.Q3.Q3TY.exists_lin_of_map3' hC ψ hker hR₁ hR₂ h
-
 namespace CentralQuot3
 
 theorem orthGeom (h : CentralQuot3 π 𝓕 𝓕' Z') (hG : OrthGeom Z' 𝓕' (GaloisField 3 1))
@@ -135,23 +130,15 @@ theorem orthFacts [Finite KY] (hC : ¬ 3 ∣ Nat.card (Subgroup.center KY))
     (h : CentralQuot3 π 𝓕 𝓕' Z') (hG : OrthGeom Z' 𝓕' (GaloisField 3 1)) :
     OrthFacts 𝓕 (GaloisField 3 1) :=
   { toOrthGeom := h.orthGeom hG fun R₁ h₁ R₂ h₂ hl =>
-      exists_lin_of_map3 hC π h.ker_le (h.pow3 R₁ h₁) (h.pow3 R₂ h₂) hl
+      Q3TC.exists_lin_of_map_pow3 hC π h.ker_le (h.pow3 R₁ h₁) (h.pow3 R₂ h₂) hl
     lift := fun ψ hψ R₁ h₁ R₂ h₂ hl =>
-      exists_lin_of_map3 hC ψ hψ (h.pow3 R₁ h₁) (h.pow3 R₂ h₂) hl }
+      Q3TC.exists_lin_of_map_pow3 hC ψ hψ (h.pow3 R₁ h₁) (h.pow3 R₂ h₂) hl }
 
 end CentralQuot3
 
 end Quot
 
 section Plus
-
-theorem not_three_dvd_card_center {G : Type} [Group G] [Finite G]
-    (h : ∀ w ∈ Subgroup.center G, ¬ 3 ∣ orderOf w) : ¬ 3 ∣ Nat.card (Subgroup.center G) := by
-  intro h3
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center G) 3 h3
-  apply h (x : G) x.2
-  rw [Subgroup.orderOf_coe, hx]
 
 theorem centralQuot3_plus6 :
     CentralQuot3 (spinAction (quadPlus 6 (GaloisField 3 1)))
@@ -190,7 +177,7 @@ theorem centralQuot3_plus6 :
       pow3 := hpow
       inj := fun R hR r hr h1 => hcentral R hR r hr (hker h1)
       map_mem := fun R hR => map_mem_fundSet hm3 hsc hR
-      surj := fun L hL => exists_map_eq hm3 odd_gf3 hL }
+      surj := fun L hL => exists_map_eq hm3 Quasithin.Ch3E213M.OLB.odd_card_gf3 hL }
 
 theorem orthFacts3_plusDatum6 :
     OrthFacts (fundamentalSubgroups .POmegaPlus (plusDatum 6 (GaloisField 3 1) (by norm_num)))
@@ -205,7 +192,7 @@ theorem orthFacts3_plusDatum6 :
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1) := by
     rw [finrank_plus]
     omega
-  have hG := orthGeom_model (K' := GaloisField 3 (2 * 1)) hK hK' odd_gf3
+  have hG := orthGeom_model (K' := GaloisField 3 (2 * 1)) hK hK' Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadPlus 6 (GaloisField 3 1)) hdim
   have : Finite (spinGroup (quadPlus 6 (GaloisField 3 1))) :=
     ModelFacts.finite_spinGroup_of_ker _ coe_ker_spinMatrix_quadPlus

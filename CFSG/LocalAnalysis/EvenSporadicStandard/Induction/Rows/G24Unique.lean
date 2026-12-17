@@ -20,13 +20,6 @@ theorem untwisted_of_lieModel_g24 {X : Type} [Group X] (h : LieModel X .G2 0 2 2
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)
 
-theorem nonempty_ringEquiv_F4' {K : Type} [Field K] (hK : Nat.card K = 4) :
-    Nonempty (K ≃+* CFSG.Fischer.F4) := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [Fintype.card_eq_nat_card, hK,
-    CFSG.Fischer.F4.card])⟩
-
 theorem lieModel_g24_equiv {A B : Type} [Group A] [Group B] (hA : LieModel A .G2 0 2 2)
     (hB : LieModel B .G2 0 2 2) : Nonempty (A ≃* B) := by
   obtain ⟨K, _, _, hK, ⟨eA⟩⟩ := CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup .G2

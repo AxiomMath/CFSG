@@ -85,7 +85,7 @@ theorem isNaturalSL3Module_of_cV (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
       · intro ha
         have := congrArg (fun x : ↥(autOn L (fsuV T I)) => (x : MulAut ↥(fsuV T I))) ha
         simp only [hc, Subgroup.coe_one] at this
-        exact ⟨a.2, mem_centralizer_of_conjV_eq_one _ this⟩
+        exact ⟨a.2, SecF.O3CX.mem_centralizer_of_conjV_eq_one _ this⟩
       · rintro ⟨-, haC⟩
         apply Subtype.ext
         rw [hc]
@@ -93,7 +93,7 @@ theorem isNaturalSL3Module_of_cV (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
         rw [SecA.conjV_apply_coe]
         simp only [Subgroup.coe_one, MulAut.one_apply]
         rw [(Subgroup.mem_centralizer_iff.mp haC v v.2).symm, mul_inv_cancel_right]
-    rw [h2, SecA.centralizer_eq_pCoreOf h1102 h, pCoreOf_eq_inf_pCoreOf_sup h.normal]
+    rw [h2, SecA.centralizer_eq_pCoreOf h1102 h, L128Four.pCoreOf_eq_inf_pCoreOf_sup h.normal]
     exact ⟨fun hx => hx.2, fun hx => ⟨a.2, hx⟩⟩
   have hβi : Function.Injective β := by
     rw [injective_iff_map_eq_one]

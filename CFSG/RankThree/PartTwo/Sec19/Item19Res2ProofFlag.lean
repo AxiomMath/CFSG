@@ -4,6 +4,8 @@ public import CFSG.RankThree.Classical.SemilinearFixedBasis
 public import CFSG.GH74.GLS.IVK.L2.Fixed
 public import CFSG.RankThree.PartTwo.Sec19.Statements
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -82,16 +84,6 @@ section Flag
 
 variable {F : Type} [Field F] {n : ℕ}
 
-theorem apply_three {σ : F ≃+* F} (hσ : orderOf σ = 3) (x : F) : σ (σ (σ x)) = x := by
-  have h := congrArg (fun τ : F ≃+* F => τ x) (pow_orderOf_eq_one σ)
-  rw [hσ] at h
-  simpa [pow_succ] using h
-
-theorem map_mulVec_comp (σ : F ≃+* F) (A : Matrix (Fin n) (Fin n) F) (v : Fin n → F) :
-    A.map σ *ᵥ (⇑σ ∘ v) = ⇑σ ∘ (A *ᵥ v) := by
-  funext i
-  exact (RingHom.map_mulVec (σ : F →+* F) A v i).symm
-
 theorem exists_fixed_mem_not_le [Finite F] {σ : F ≃+* F} (hσ : orderOf σ = 3)
     {W W' : Submodule F (Fin n → F)} (hW : ∀ v ∈ W, ⇑σ ∘ v ∈ W) (hle : ¬ W ≤ W') :
     ∃ v ∈ W, v ∉ W' ∧ ⇑σ ∘ v = v := by
@@ -101,13 +93,13 @@ theorem exists_fixed_mem_not_le [Finite F] {σ : F ≃+* F} (hσ : orderOf σ = 
   let a : W ≃+ W :=
     { toFun := fun w => ⟨⇑σ ∘ (w : Fin n → F), hW _ w.2⟩
       invFun := fun w => ⟨⇑σ ∘ ⇑σ ∘ (w : Fin n → F), hW _ (hW _ w.2)⟩
-      left_inv := fun w => Subtype.ext (funext fun i => apply_three hσ _)
-      right_inv := fun w => Subtype.ext (funext fun i => apply_three hσ _)
+      left_inv := fun w => Subtype.ext (funext fun i => ringAut_apply_three hσ _)
+      right_inv := fun w => Subtype.ext (funext fun i => ringAut_apply_three hσ _)
       map_add' := fun w w' => Subtype.ext (funext fun i => by simp) }
   have ha : ∀ (c : F) (v : W), a (c • v) = σ c • a v := fun c v =>
     Subtype.ext (funext fun i => by simp [a])
   have hah : ∀ v : W, (⇑a)^[3] v = v := fun v =>
-    Subtype.ext (funext fun i => by simp [a, apply_three hσ])
+    Subtype.ext (funext fun i => by simp [a, ringAut_apply_three hσ])
   obtain ⟨-, -, -, -, b, hb, -⟩ := CFSG.RankThree.Classical.semilinear_fixed_basis hℓ e.pos
     (by rw [Nat.card_eq_fintype_card, hcard]) σ hσ (V := W) rfl a ha hah
   by_contra hcon
@@ -371,7 +363,7 @@ theorem exists_fixed_conj_le_of_parabolic [Finite F] [CharP F 2] {σ : F ≃+* F
     obtain ⟨hi1, hin, -⟩ := hi
     exact ⟨hi1, hin⟩
   have hIne : I.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hI
     apply hP₀top
     rw [hQ, hI, flagStabilizer_empty]

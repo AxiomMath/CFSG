@@ -67,24 +67,6 @@ public structure Proposition102Conclusion
       subgroupCentralizerIn (fittingSubgroupOf (peterfalviV D t))
         d.choice.P = ⊥
 
-private theorem proposition102_mem_normalizer_of_rightConjugate_eq_of_involution
-    {X : Type u} [Group X] {E : Subgroup X} {t : X}
-    (ht : IsInvolution t) (hEt : rightConjugate E t = E) :
-    t ∈ Subgroup.normalizer (E : Set X) := by
-  have hforward {x : X} (hx : x ∈ E) :
-      rightConjugateElem x t ∈ E := by
-    have hx' := rightConjugateElem_mem_rightConjugate (g := t) hx
-    simpa [hEt] using hx'
-  rw [Subgroup.mem_normalizer_iff'']
-  intro x
-  constructor
-  · exact hforward
-  · intro hxt
-    have hback := hforward hxt
-    change rightConjugateElem (rightConjugateElem x t) t ∈ E at hback
-    rw [← rightConjugateElem_involutive_of_isInvolution ht x]
-    exact hback
-
 public theorem proposition_10_2
     {X : Type u} [Group X] [Finite X]
     {M W : Subgroup X} {t : X}
@@ -123,7 +105,7 @@ public theorem proposition_10_2
   have hDnorm : t ∈ Subgroup.normalizer (D : Set X) := by
     simpa [D] using inf_rightConjugate_mem_normalizer_of_isInvolution M ht
   have hEnorm : t ∈ Subgroup.normalizer (E : Set X) := by
-    apply proposition102_mem_normalizer_of_rightConjugate_eq_of_involution ht
+    apply mem_normalizer_of_rightConjugate_eq_self ht
     simpa [D, E] using h96.rightConjugate_eq
   have hED : E ≤ D := inf_le_right
   have hA : Proposition102PartAConclusion M W D E _V t d := by
@@ -148,9 +130,9 @@ public theorem proposition_10_2
     simpa [H, hA.derived_eq_H] using hxH0
   have hHnorm : t ∈ Subgroup.normalizer (H : Set X) := by
     simpa [H] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         E (derivedSubgroup E))
-        (proposition102_mem_normalizer_of_rightConjugate_eq_of_involution
+        (mem_normalizer_of_rightConjugate_eq_self
           ht (by simpa [E, D] using h96.rightConjugate_eq))
   have hSupport : ∀ q : Nat.Primes,
       q.val ∣ Nat.card H ↔

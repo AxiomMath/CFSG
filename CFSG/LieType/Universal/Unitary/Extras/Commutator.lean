@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Unitary.Extras.RankOneLast
 import all CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -266,7 +267,7 @@ theorem exists_peel (htr : ∀ x, σ x = x → ∃ c, c + σ c = x) (φ : (Fin (
       exact heisenbergMatrix_apply_ki hik hk _ _
   by_cases ha : Fin.rev a₀ = a₀
   ·
-    have hb : b₀ ≠ Fin.rev b₀ := fun hb => hab₀ (middle_unique ha hb.symm)
+    have hb : b₀ ≠ Fin.rev b₀ := fun hb => hab₀ (eq_of_rev_eq ha hb.symm)
     have hik : Fin.rev b₀ ≠ a₀ := fun h => hab₀ (show b₀ = a₀ by rw [← Fin.rev_rev b₀, h, ha]).symm
     refine hheis (rev_ne_rev_rev hb) hik ha ?_ (fun a b h => ?_) ?_
     · rw [weight_rev', weight_eq_zero_of_rev_eq ha, zero_sub]
@@ -482,3 +483,20 @@ theorem commutator_mem (htr : ∀ x, σ x = x → ∃ c, c + σ c = x) {γ δ : 
   mem_iSup_of_hasWt_cone hσ htr hind (hasWt_commutator hσ hx hy)
 
 end CFSG.LieType.Universal.Unitary.SUExtras
+
+end
+
+namespace CFSG.LieType.Universal.Unitary
+open CFSG.LieType.Universal.Unitary.SUExtras
+variable {F : Type} [Field F]
+
+public theorem longRootHom_injective {σ : F ≃+* F} {n : ℕ} {i : Fin n}
+    (hi : i ≠ Fin.rev i) : Function.Injective (longRootHom σ hi) := by
+  intro c d h
+  have hm := congrArg (fun x : SU σ n => ((x : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) h
+  rw [coe_longRootHom, coe_longRootHom] at hm
+  have h1 : (c.toAdd : traceZero σ) = d.toAdd := by
+    simpa [longRootMatrix_apply hi] using congrFun (congrFun hm i) (Fin.rev i)
+  exact congrArg Multiplicative.ofAdd h1
+
+end CFSG.LieType.Universal.Unitary

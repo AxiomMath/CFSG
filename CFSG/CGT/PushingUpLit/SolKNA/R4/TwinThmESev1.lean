@@ -91,11 +91,6 @@ theorem MinCex.hC_of_conj (c : MinCex r Ω K S R W H) {z g : G}
   E187C.hC_of_conj_of (fun hM => mem_dstarComp_of_twin_gen c.stand.hyp c.stand.mem hM)
     (fun hMS hu hu4 hx => c.mem_of_conj_mem_dstar hMS hu hu4 hx) hz hzH hg
 
-theorem inf_S_eq_of_mem_RSet' (hΩ : HypOmegaGen Ω) {S : Sylow 2 G}
-    {M R' : Subgroup G} (hM : M ∈ Ω) (hR' : R' ∈ RSet Ω) (hR'M : R' ≤ M)
-    (hR'S : R' ≤ (S : Subgroup G)) : M ⊓ (S : Subgroup G) = R' :=
-  TwinThmE.inf_S_eq_of_mem_RSet hΩ hM hR' hR'M hR'S
-
 
 theorem MinCex.conjSub_mem_omegaNbr (c : MinCex r Ω K S R W H) {z t : G}
     (hz : IsUniqueInvolution K z) (htS : t ∈ (S : Subgroup G)) (hnc : ¬ t * z = z * t) :

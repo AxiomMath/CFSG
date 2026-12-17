@@ -19,8 +19,8 @@ theorem card_mul_card_inf_centralizer (h : HypF91 T V L V₁ Vp H)
     (hY : Y ≤ conjClosure Vp H) :
     Nat.card X * Nat.card ↥(Y ⊓ Subgroup.centralizer (X : Set G)) =
       Nat.card Y * Nat.card ↥(X ⊓ Subgroup.centralizer (Y : Set G)) := by
-  have hV₁ : IsElemAbelian 2 V₁ := F7.isElemAbelian_mono h.elemAbelian h.V₁_le_V
-  have hYe : IsElemAbelian 2 Y := F7.isElemAbelian_mono hU hY
+  have hV₁ : IsElemAbelian 2 V₁ := RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V
+  have hYe : IsElemAbelian 2 Y := RankThree.PartTwo.Sec5.isElemAbelian_of_le hU hY
   let _ : CommGroup ↥Y := commGroupOfElemAbelian hYe
   let _ : CommGroup ↥V₁ := commGroupOfElemAbelian hV₁
   have hB : ∀ u : ↥Y, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hYe.2 u u.2)
@@ -69,7 +69,7 @@ theorem exists_mem_of_forall_comm (h : HypF91 T V L V₁ Vp H)
     (f : ↥(conjClosure Vp H) →* ↥V₁)
     (hf : ∀ u : ↥(conjClosure Vp H), (∀ x ∈ X, x * (u : G) = (u : G) * x) → f u = 1) :
     ∃ x ∈ X, ∀ u : ↥(conjClosure Vp H), (f u : G) = x * u * x⁻¹ * u⁻¹ := by
-  have hV₁ : IsElemAbelian 2 V₁ := F7.isElemAbelian_mono h.elemAbelian h.V₁_le_V
+  have hV₁ : IsElemAbelian 2 V₁ := RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V
   let _ : CommGroup ↥(conjClosure Vp H) := commGroupOfElemAbelian hU
   let _ : CommGroup ↥V₁ := commGroupOfElemAbelian hV₁
   have hB : ∀ u : ↥(conjClosure Vp H), u ^ 2 = 1 := fun u => Subtype.ext (by
@@ -138,7 +138,7 @@ theorem comm_comm_eq (h : HypF91 T V L V₁ Vp H) {x k u : G} (hx : x ∈ pCoreO
 
 theorem comm_mem_pCoreOf_oTwoUpper {H : Subgroup G} {x k : G} (hx : x ∈ pCoreOf 2 H)
     (hk : k ∈ oTwoUpper H) : x * k * x⁻¹ * k⁻¹ ∈ pCoreOf 2 (oTwoUpper H) := by
-  rw [pCoreOf_eq_inf_pCoreOf (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
+  rw [S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
   have hxH : x ∈ H := pCoreOf_le 2 _ hx
   have hkH : k ∈ H := oTwoUpper_le _ hk
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -150,10 +150,6 @@ theorem comm_mem_pCoreOf_oTwoUpper {H : Subgroup G} {x k : G} (hx : x ∈ pCoreO
     have e : x * k * x⁻¹ * k⁻¹ = x * (k * x⁻¹ * k⁻¹) := by group
     rw [e]
     exact mul_mem hx h1
-
-theorem pCoreOf_oTwoUpper_le (H : Subgroup G) : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H := by
-  rw [pCoreOf_eq_inf_pCoreOf (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
-  exact inf_le_right
 
 end Pairing
 
@@ -179,8 +175,8 @@ theorem inf_centralizer_qh (h13314 : A6.Stmt13_3_14) :
       (Subgroup.mem_centralizer_iff.mp (pCoreOf_le 2 _ hq) v hv).symm
   have hN : hz T V ≤ Subgroup.normalizer
       ((fsuU T V ⊓ Subgroup.centralizer (pCoreOf 2 (hz T V) : Set G) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_of_forall_conj
-      (R := fsuU T V ⊓ Subgroup.centralizer (pCoreOf 2 (hz T V) : Set G))
+    fun g hg => GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm
+      (L := fsuU T V ⊓ Subgroup.centralizer (pCoreOf 2 (hz T V) : Set G))
       (fun k hk x hx => Subgroup.mem_inf.mpr ⟨
       (Subgroup.mem_normalizer_iff.mp (hUN hk) x).mp hx.1,
       Subgroup.mem_centralizer_iff.mpr fun q hq => by
@@ -259,7 +255,7 @@ theorem card_fsuU : Nat.card (fsuU T V) = 128 := by
 theorem relIndex_pc (h13314 : A6.Stmt13_3_14) :
     (pCoreOf 2 (oTwoUpper (hz T V)) ⊓ Subgroup.centralizer (fsuU T V : Set G)).relIndex
       (pCoreOf 2 (oTwoUpper (hz T V))) = 64 := by
-  have key := card_mul_card_inf_centralizer hF.toHypF91 hF.F911_3 (pCoreOf_oTwoUpper_le (hz T V))
+  have key := card_mul_card_inf_centralizer hF.toHypF91 hF.F911_3 (FixR.pCoreOf_oTwoUpper_le (hz T V))
     (le_refl (conjClosure V (hz T V)))
   rw [← E.fsuU_eq, E.inf_centralizer_p hF h13314, E.card_v1, E.card_fsuU hF] at key
   have h4 := Subgroup.relIndex_mul_card
@@ -275,7 +271,7 @@ theorem relIndex_pc (h13314 : A6.Stmt13_3_14) :
 theorem qh_eq (h13314 : A6.Stmt13_3_14) :
     pCoreOf 2 (hz T V) = pCoreOf 2 (oTwoUpper (hz T V)) ⊔
       (pCoreOf 2 (hz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G)) := by
-  have hPQ := pCoreOf_oTwoUpper_le (hz T V)
+  have hPQ := FixR.pCoreOf_oTwoUpper_le (hz T V)
   have hCP := E.inf_centralizer_p hF h13314
   have hUe : fsuU T V = conjClosure V (hz T V) := E.fsuU_eq
   refine le_antisymm (fun x hx => ?_) (sup_le hPQ inf_le_left)
@@ -316,7 +312,7 @@ theorem qh_eq (h13314 : A6.Stmt13_3_14) :
 theorem inf_pq_eq : pCoreOf 2 (oTwoUpper (hz T V)) ⊓ pCoreOf 2 (L ⊔ T) =
     pCoreOf 2 (oTwoUpper (hz T V)) ⊓ Subgroup.centralizer (V : Set G) := by
   have hPT : pCoreOf 2 (oTwoUpper (hz T V)) ≤ T :=
-    (pCoreOf_oTwoUpper_le (hz T V)).trans (pCoreOf_le_of_le E.S.hyp E.t_le_hz)
+    (FixR.pCoreOf_oTwoUpper_le (hz T V)).trans (pCoreOf_le_of_le E.S.hyp E.t_le_hz)
   rw [← hF.cT]
   apply le_antisymm
   · exact le_inf inf_le_left (inf_le_right.trans inf_le_right)
@@ -341,7 +337,7 @@ theorem relIndex_pq (h13314 : A6.Stmt13_3_14) :
     · refine le_inf inf_le_left fun v hv => Subgroup.mem_centralizer_iff.mpr fun p hp => ?_
       exact (Subgroup.mem_centralizer_iff.mp (hPH hp) v hv).symm
   have key := card_mul_card_inf_centralizer hF.toHypF91 hF.F911_3
-    (pCoreOf_oTwoUpper_le (hz T V)) hVU
+    (FixR.pCoreOf_oTwoUpper_le (hz T V)) hVU
   rw [hVP, E.card_v1, hV8, ← E.inf_pq_eq hF] at key
   have h4 := Subgroup.relIndex_mul_card
     (pCoreOf 2 (oTwoUpper (hz T V)) ⊓ pCoreOf 2 (L ⊔ T)) (pCoreOf 2 (oTwoUpper (hz T V)))
@@ -357,7 +353,7 @@ theorem pq_eq (h13314 : A6.Stmt13_3_14) :
         (pCoreOf 2 (oTwoUpper (hz T V)) ⊓ Subgroup.centralizer (fsuU T V : Set G)) := by
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   obtain ⟨-, -, hLTV, -⟩ := hMod G T L V E.S.hyp.hyp E.S.hyp.fsu
-  have hPQ := pCoreOf_oTwoUpper_le (hz T V)
+  have hPQ := FixR.pCoreOf_oTwoUpper_le (hz T V)
   have hCP := E.inf_centralizer_p hF h13314
   have hUe : fsuU T V = conjClosure V (hz T V) := E.fsuU_eq
   have hVU : V ≤ fsuU T V := by

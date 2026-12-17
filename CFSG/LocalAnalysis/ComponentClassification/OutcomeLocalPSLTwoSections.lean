@@ -9,11 +9,6 @@ namespace CFSG.ComponentClassification.OutcomeLocal
 
 open CFSG.Assembly.LowTwoRank
 
-theorem card_le_two_of_isCyclic_of_sq_eq_one {Z : Type*} [Group Z] [IsCyclic Z]
-    (h : ∀ z : Z, z ^ 2 = 1) : Nat.card Z ≤ 2 := by
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd two_pos (Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr h)
-
 theorem card_le_four_of_sylow_two_cyclic {G H Q : Type*} [Group G] [Group H] [Group Q]
     [Finite G] [IsElementaryAbelian 2 Q]
     (hS : ∀ P : Sylow 2 G, ∃ C : Subgroup G, C ≤ P ∧ IsCyclic C ∧ C.relIndex P ≤ 2)
@@ -48,7 +43,7 @@ theorem card_le_four_of_sylow_two_cyclic {G H Q : Type*} [Group G] [Group H] [Gr
   have hCQcyc : IsCyclic CQ :=
     isCyclic_of_surjective (ψ.subgroupMap CU) (ψ.subgroupMap_surjective CU)
   have hCQcard : Nat.card CQ ≤ 2 := by
-    refine card_le_two_of_isCyclic_of_sq_eq_one fun z => Subtype.ext ?_
+    refine Walter.Transitivity.card_le_two_of_isCyclic fun z => Subtype.ext ?_
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 Q) z
   have hψU : Function.Surjective (ψ.comp (U : Subgroup H).subtype) := by

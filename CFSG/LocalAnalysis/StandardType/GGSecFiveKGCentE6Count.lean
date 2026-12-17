@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -19,13 +20,6 @@ namespace KGCentE6
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.PartOne.KE8F
-
-theorem prod_zpow_sum_E6 {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι) (ζ : G)
-    (z : ι → ℤ) : ∏ i ∈ s, ζ ^ z i = ζ ^ ∑ i ∈ s, z i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
 
 theorem sum_mul_eq_zero_of_mem_E6 {k : Type*} [Field k] {m n : ℕ} {V : Submodule k (Fin m → k)}
     (B : Module.Basis (Fin n) k V) {e : Fin m → k}
@@ -93,7 +87,7 @@ theorem false_of_ncard_le_of_fix_wRho_E6 {K : Type} [Field K] [Finite K] {p : �
     · have hdot := hE e he _ (Submodule.subset_span ⟨β, hβ, rfl⟩)
       have hrc : rootChar (φ e) β = ζ ^ ∑ i, ((e i).val : ℤ) * β i := by
         simp only [rootChar, φ]
-        rw [← prod_zpow_sum_E6]
+        rw [← prod_zpow_eq_zpow_finsetSum]
         refine Finset.prod_congr rfl fun i _ => ?_
         rw [← zpow_natCast, ← zpow_mul]
       rw [hrc, ← orderOf_dvd_iff_zpow_eq_one, hζ, ← ZMod.intCast_zmod_eq_zero_iff_dvd]

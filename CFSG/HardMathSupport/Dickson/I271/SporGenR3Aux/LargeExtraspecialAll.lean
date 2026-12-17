@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.MathTwE6.ExtraspecialComponentsApply
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,20 +19,6 @@ open CFSG.Open CFSG.HardMathSupport.MathTwE6
 variable {G : Type*} [Group G]
 
 section Normalizer
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
-
-theorem mem_normalizer_sup [Finite G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← map_conj_eq_iff_mem_normalizer] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 end Normalizer
 
@@ -56,8 +46,8 @@ theorem index_normalizer_le [Finite G] {X Γ J : Subgroup G}
     simp only [f] at hij
     have h1 : J.map (MulAut.conj (((rep (e i) : Γ) : G)⁻¹ * ((rep (e j) : Γ) : G))).toMonoidHom
         = J := by
-      rw [← map_conj_map_conj J ((rep (e j) : Γ) : G) ((rep (e i) : Γ) : G)⁻¹, ← hij,
-        map_conj_map_conj, inv_mul_cancel, map_conj_one]
+      rw [← Subgroup.map_conj_map_conj J ((rep (e j) : Γ) : G) ((rep (e i) : Γ) : G)⁻¹, ← hij,
+        Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
     have h2 := (map_conj_eq_iff_mem_normalizer J _).1 h1
     have h3 : (rep (e i))⁻¹ * rep (e j) ∈ H :=
       Subgroup.mem_subgroupOf.2 (by simpa using h2)
@@ -134,17 +124,6 @@ theorem not_comm_quotient_center (hJ : CFSG.Open.IsQuasisimple J) :
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
   exact hx (by rw [hone y]; rfl)
 
-theorem eq_two_pow_mul_three_pow {n : ℕ} (hn : n ≠ 0)
-    (h : ∀ r : ℕ, r.Prime → r ∣ n → r = 2 ∨ r = 3) :
-    n = 2 ^ n.factorization 2 * 3 ^ n.factorization 3 := by
-  have hsub : n.factorization.support ⊆ {2, 3} := by
-    intro r hr
-    rw [Nat.support_factorization] at hr
-    have := h r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
-    simpa using this
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
-  rw [Finsupp.prod_of_support_subset _ hsub _ (by simp), Finset.prod_pair (by norm_num)]
-
 theorem exists_prime_ge_five_dvd_index_center [Finite G] (hJ : CFSG.Open.IsQuasisimple J) :
     ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ (Subgroup.center J).index := by
   by_contra hno
@@ -161,7 +140,7 @@ theorem exists_prime_ge_five_dvd_index_center [Finite G] (hJ : CFSG.Open.IsQuasi
       norm_num at hr
     have h5 : 5 ≤ r := by omega
     exact hno' r hr h5 hrd
-  have hform := eq_two_pow_mul_three_pow hne hpr
+  have hform := s16t3_eq_two_pow_mul_three_pow hne hpr
   let : Fintype (J ⧸ Subgroup.center J) := Fintype.ofFinite _
   have hsolv : Group.IsSolvable (J ⧸ Subgroup.center J) := by
     refine CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
@@ -293,7 +272,7 @@ theorem not_dvd_card_of_perfect_le_centralizer [Finite G] {p : ℕ} (hp : p.Prim
       refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
       rw [hB, Subgroup.zpowers_le]
       exact hwx
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hBA
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBA
     have hAc : Nat.card A = p := by rw [hA, Nat.card_zpowers, hxo]
     have hBc : Nat.card B = p := by rw [hB, Nat.card_zpowers, hw]
     have hdvd : Nat.card ↥(A ⊔ B) ∣ p ^ 2 :=

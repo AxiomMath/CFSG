@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S8.A9Lemma
 public import CFSG.LocalAnalysis.GLTheoremA.S8.HNAlt12
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5BTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -136,124 +141,10 @@ section Generic
 variable {Y : Type} [Group Y] [Finite Y]
 
 
-theorem mem_normalizer_of_conj_le {Q : Type*} [Group Q] [Finite Q] {T : Subgroup Q} {g : Q}
-    (h : ∀ x ∈ T, g * x * g⁻¹ ∈ T) : g ∈ Subgroup.normalizer (T : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-
-
-omit [Finite Y] in
-theorem card_sup_of_inf_bot {H T : Subgroup Y} (hN : H ≤ Subgroup.normalizer (T : Set Y))
-    (hb : H ⊓ T = ⊥) : Nat.card ↥(H ⊔ T) = Nat.card H * Nat.card T := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right H T hN
-  let f : H × T → ↥(H ⊔ T) := fun p => ⟨p.1 * p.2, by
-    have : (p.1 : Y) * p.2 ∈ ((H ⊔ T : Subgroup Y) : Set Y) := by
-      rw [hset]; exact Set.mul_mem_mul p.1.2 p.2.2
-    exact this⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨h1, t1⟩ ⟨h2, t2⟩ heq
-      have e : (h1 : Y) * t1 = h2 * t2 := congrArg Subtype.val heq
-      have hm : (h2 : Y)⁻¹ * h1 = t2 * (t1 : Y)⁻¹ := by
-        calc (h2 : Y)⁻¹ * h1 = (h2 : Y)⁻¹ * (h1 * t1) * (t1 : Y)⁻¹ := by group
-          _ = (h2 : Y)⁻¹ * (h2 * t2) * (t1 : Y)⁻¹ := by rw [e]
-          _ = t2 * (t1 : Y)⁻¹ := by group
-      have hmem : (h2 : Y)⁻¹ * h1 ∈ H ⊓ T :=
-        ⟨H.mul_mem (H.inv_mem h2.2) h1.2, hm ▸ T.mul_mem t2.2 (T.inv_mem t1.2)⟩
-      rw [hb, Subgroup.mem_bot] at hmem
-      have hh : (h1 : Y) = h2 := by
-        have := mul_inv_cancel_left (h2 : Y) h1
-        rw [hmem, mul_one] at this
-        exact this.symm
-      have ht : (t1 : Y) = t2 := by rw [hh] at e; exact mul_left_cancel e
-      rw [Subtype.ext hh, Subtype.ext ht]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (H : Set Y) * (T : Set Y) := by rw [← hset]; exact hx
-      obtain ⟨a, ha, b, hb', rfl⟩ := hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb'⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
-
-omit [Finite Y] in
-theorem le_of_simple {S K : Subgroup Y} (hS : IsSimpleGroup S)
-    (hKn : ∀ g ∈ S, ∀ k ∈ K, g * k * g⁻¹ ∈ K) {x : Y} (hxS : x ∈ S) (hxK : x ∈ K) (hx1 : x ≠ 1) :
-    S ≤ K := by
-  have hN : (K.subgroupOf S).Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hKn g g.2 n hn⟩
-  have := hS
-  have := hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.subgroupOf S) with h | h
-  · exfalso
-    have : (⟨x, hxS⟩ : S) ∈ K.subgroupOf S := Subgroup.mem_subgroupOf.2 hxK
-    rw [h, Subgroup.mem_bot] at this
-    exact hx1 (congrArg Subtype.val this)
-  · intro s hs
-    have : (⟨s, hs⟩ : S) ∈ K.subgroupOf S := by rw [h]; trivial
-    exact Subgroup.mem_subgroupOf.1 this
-
-omit [Finite Y] in
-theorem centralizer_conj (g x : Y) :
-    Subgroup.centralizer ({g * x * g⁻¹} : Set Y) =
-      (Subgroup.centralizer ({x} : Set Y)).map (MulAut.conj g).toMonoidHom := by
-  ext c
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    refine ⟨g⁻¹ * c * g, ?_, by simp [MulAut.conj_apply]; group⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    have hgx : g * (g⁻¹ * c * g * x) * g⁻¹ = g * (x * (g⁻¹ * c * g)) * g⁻¹ := by
-      calc g * (g⁻¹ * c * g * x) * g⁻¹ = c * (g * x * g⁻¹) := by group
-        _ = (g * x * g⁻¹) * c := h
-        _ = g * (x * (g⁻¹ * c * g)) * g⁻¹ := by group
-    calc (g⁻¹ * c * g) * x = g⁻¹ * (g * (g⁻¹ * c * g * x) * g⁻¹) * g := by group
-      _ = g⁻¹ * (g * (x * (g⁻¹ * c * g)) * g⁻¹) * g := by rw [hgx]
-      _ = x * (g⁻¹ * c * g) := by group
-  · rintro ⟨u, hu, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hu
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * u * g⁻¹ * (g * x * g⁻¹) = g * (u * x) * g⁻¹ := by group
-      _ = g * (x * u) * g⁻¹ := by rw [hu]
-      _ = g * x * g⁻¹ * (g * u * g⁻¹) := by group
 
 
 
 
-omit [Finite Y] in
-theorem conj_mem_centralizer {T : Subgroup Y} {g k : Y} (hg : g ∈ Subgroup.normalizer (T : Set Y))
-    (hk : k ∈ Subgroup.centralizer (T : Set Y)) :
-    g * k * g⁻¹ ∈ Subgroup.centralizer (T : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro r hr
-  have hr' : g⁻¹ * r * g⁻¹⁻¹ ∈ T :=
-    (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) r).1 hr
-  have h := hk _ hr'
-  calc r * (g * k * g⁻¹) = g * ((g⁻¹ * r * g⁻¹⁻¹) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * r * g⁻¹⁻¹)) * g⁻¹ := by rw [h]
-    _ = g * k * g⁻¹ * r := by group
-
-omit [Finite Y] in
-theorem commutator_eq_self_of_simple {H : Subgroup Y} (hS : IsSimpleGroup H)
-    (hnab : ∃ a b : H, a * b ≠ b * a) : ⁅H, H⁆ = H := by
-  have hle : ⁅H, H⁆ ≤ H := Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-  refine le_antisymm hle ?_
-  obtain ⟨a, b, hab⟩ := hnab
-  have hx1 : ⁅(a : Y), (b : Y)⁆ ≠ 1 := by
-    intro h
-    apply hab
-    apply Subtype.ext
-    simpa [commutatorElement_eq_one_iff_mul_comm] using h
-  refine le_of_simple hS (fun g hg k hk => ?_) (H.mul_mem (H.mul_mem (H.mul_mem a.2 b.2)
-    (H.inv_mem a.2)) (H.inv_mem b.2)) (Subgroup.commutator_mem_commutator a.2 b.2) hx1
-  have hkH : k ∈ H := hle hk
-  have : g * k * g⁻¹ = ⁅g, k⁆ * k := by rw [commutatorElement_def]; group
-  rw [this]
-  exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator hg hkH) hk
 
 omit [Finite Y] in
 theorem eq_one_of_two_elem {d z l : Y} {L' : Subgroup Y} (hd3 : d ^ 3 = 1)
@@ -353,7 +244,7 @@ theorem i2014_core (hc : A9.A9Fact) {s₁ s₃ : Y} {L : Subgroup Y}
       norm_num at hHc
     have hle := le_of_simple hIs (K := I ⊓ Subgroup.centralizer (R : Set Y))
       (fun g hg k hk => ⟨I.mul_mem (I.mul_mem hg hk.1) (I.inv_mem hg),
-        conj_mem_centralizer (hIR hg) hk.2⟩) (hHI hxH) ⟨hHI hxH, hH hxH⟩ hx1
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hIR hg) hk.2⟩) (hHI hxH) ⟨hHI hxH, hH hxH⟩ hx1
     exact hle.trans inf_le_right
   rw [Subgroup.le_centralizer_iff, hgen]
   refine iSup₂_le fun d hd1 => ?_
@@ -370,7 +261,7 @@ theorem i2014_core (hc : A9.A9Fact) {s₁ s₃ : Y} {L : Subgroup Y}
   have hT2 : IsPGroup 2 T := hR.to_le inf_le_left
   have hHT : H ≤ Subgroup.normalizer (T : Set Y) := by
     intro h hh
-    refine mem_normalizer_of_conj_le fun x hx => ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall fun x hx => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1 (hIR (hHI hh)) x).1 hx.1
     · show h * x * h⁻¹ ∈ Subgroup.centralizer ({dd} : Set Y)
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -399,7 +290,7 @@ theorem i2014_core (hc : A9.A9Fact) {s₁ s₃ : Y} {L : Subgroup Y}
     set L' : Subgroup Y := L.map c with hL'
     have hcs : c s₁ = dd := by rw [← hg]; rfl
     have hCd : Subgroup.centralizer ({dd} : Set Y) = Subgroup.zpowers dd ⊔ L' := by
-      rw [← hg, centralizer_conj, hC1, Subgroup.map_sup, MonoidHom.map_zpowers]
+      rw [← hg, centralizer_conj_eq, hC1, Subgroup.map_sup, MonoidHom.map_zpowers]
       rfl
     have hinf' : Subgroup.zpowers dd ⊓ L' = ⊥ := by
       rw [← hcs, ← MonoidHom.map_zpowers, ← Subgroup.map_inf _ _ _ hcinj, hinf, Subgroup.map_bot]
@@ -407,14 +298,14 @@ theorem i2014_core (hc : A9.A9Fact) {s₁ s₃ : Y} {L : Subgroup Y}
       rintro _ ⟨l, hl, rfl⟩
       rw [← hcs, ← map_mul, ← map_mul, hLs l hl]
     have hcomd : ⁅Subgroup.centralizer ({dd} : Set Y), Subgroup.centralizer ({dd} : Set Y)⁆ = L' := by
-      rw [← hg, centralizer_conj, ← Subgroup.map_commutator, hcom]
+      rw [← hg, centralizer_conj_eq, ← Subgroup.map_commutator, hcom]
     have hnab : ∃ a b : H, a * b ≠ b * a :=
-      CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hHc]; norm_num)
+      RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hHc]; norm_num)
     have hHL' : H ≤ L' := by
-      rw [← commutator_eq_self_of_simple hHs hnab, ← hcomd]
+      rw [← perfect_of_simple_sub hHs hnab, ← hcomd]
       exact Subgroup.commutator_mono hHCd hHCd
     have hdN : Subgroup.zpowers dd ≤ Subgroup.normalizer (L' : Set Y) :=
-      Subgroup.zpowers_le.2 (mem_normalizer_of_conj_le fun l hl => by
+      Subgroup.zpowers_le.2 (mem_normalizer_of_forall fun l hl => by
         rw [← hLd l hl, mul_inv_cancel_right]; exact hl)
     have hset := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hdN
     have hTL' : T ≤ L' := by
@@ -445,7 +336,7 @@ theorem i2014_core (hc : A9.A9Fact) {s₁ s₃ : Y} {L : Subgroup Y}
         rw [Subgroup.orderOf_coe, ← orderOf_injective ψ' hψ'i, hf₉, hf5]
       have hT'p : IsPGroup 2 T' := (hT2.comap_of_injective ψ' hψ'i).map _
       have hfN : (f₉ : Perm (Fin 9)) ∈ Subgroup.normalizer (T' : Set (Perm (Fin 9))) := by
-        refine mem_normalizer_of_conj_le fun x hx => ?_
+        refine mem_normalizer_of_forall fun x hx => ?_
         obtain ⟨u, hu, rfl⟩ := hx
         refine ⟨f₉ * u * f₉⁻¹, ?_, by simp⟩
         show ψ' (f₉ * u * f₉⁻¹) ∈ T
@@ -464,14 +355,14 @@ theorem i2014_core (hc : A9.A9Fact) {s₁ s₃ : Y} {L : Subgroup Y}
       norm_num at hx5
     have hle := le_of_simple hHs (K := H ⊓ Subgroup.centralizer (T : Set Y))
       (fun g hg k hk => ⟨H.mul_mem (H.mul_mem hg hk.1) (H.inv_mem hg),
-        conj_mem_centralizer (hHT hg) hk.2⟩) x.2
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHT hg) hk.2⟩) x.2
       ⟨x.2, Subgroup.mem_centralizer_iff.2 fun t ht =>
         (h5 x x.2 (by rw [← Subgroup.orderOf_coe] at hx5; exact hx5) t ht).symm⟩ hx1
     exact hTH (Subgroup.le_centralizer_iff.1 (hle.trans inf_le_right))
   ·
     obtain ⟨g, hg⟩ := isConj_iff.1 h3B
     have hCd : Nat.card (Subgroup.centralizer ({dd} : Set Y)) = 29160 := by
-      rw [← hg, centralizer_conj, Subgroup.card_map_of_injective (MulAut.conj g).injective, hc3]
+      rw [← hg, centralizer_conj_eq, Subgroup.card_map_of_injective (MulAut.conj g).injective, hc3]
     have hHT0 : H ⊓ T = ⊥ := by
       by_contra hne
       obtain ⟨⟨x, hx⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
@@ -484,7 +375,7 @@ theorem i2014_core (hc : A9.A9Fact) {s₁ s₃ : Y} {L : Subgroup Y}
       have : 3 ∣ 2 ^ k := (by norm_num : (3 : ℕ) ∣ 60).trans hdvd
       have := (Nat.prime_dvd_prime_iff_eq hp3 Nat.prime_two).1 (hp3.dvd_of_dvd_pow this)
       omega
-    have hcard := card_sup_of_inf_bot hHT hHT0
+    have hcard := card_sup_mul hHT hHT0
     have hle : H ⊔ T ≤ Subgroup.centralizer ({dd} : Set Y) := sup_le hHCd inf_le_right
     have hdvd := Subgroup.card_dvd_of_le hle
     rw [hcard, hCd, hHc, hk] at hdvd

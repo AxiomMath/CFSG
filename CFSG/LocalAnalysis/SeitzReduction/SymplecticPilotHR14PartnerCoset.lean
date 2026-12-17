@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LULinear
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Partner
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -17,20 +20,15 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem congr_conj_eq_conj_apply (φ : X ≃* Y) (y : X) :
-    MulAut.congr φ (MulAut.conj y) = MulAut.conj (φ y) := by
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem cosetInnConjInput_of_congr (φ : X ≃* Y) {θ : MulAut X}
     (h : CosetInnConjInput (MulAut.congr φ θ)) : CosetInnConjInput θ := by
   intro y hy2 ⟨β, hβ⟩
   have e1 : MulAut.conj (φ y) * MulAut.congr φ θ = MulAut.congr φ (MulAut.conj y * θ) := by
-    rw [map_mul, congr_conj_eq_conj_apply]
+    rw [map_mul, congr_conj_eq]
   obtain ⟨z, hz⟩ := h (φ y) (by rw [e1, ← map_mul, hy2, map_one])
     ⟨MulAut.congr φ β, by rw [e1, ← map_mul, ← map_mul, hβ]⟩
   refine ⟨φ.symm z, (MulAut.congr φ).injective ?_⟩
-  rw [← e1, hz, map_mul, map_mul, map_inv, congr_conj_eq_conj_apply, MulEquiv.apply_symm_apply]
+  rw [← e1, hz, map_mul, map_mul, map_inv, congr_conj_eq, MulEquiv.apply_symm_apply]
 
 theorem cosetInnConjInput_congr (φ : X ≃* Y) {θ : MulAut X} (h : CosetInnConjInput θ) :
     CosetInnConjInput (MulAut.congr φ θ) := by
@@ -64,17 +62,17 @@ theorem cosetInnConjInput_blockSwapJ [CharP F 2] {f m r : ℕ} (hf : 1 ≤ f)
   rcases hC' with ⟨hC'1, -⟩ | ⟨r', hr', hC'J, -⟩
   · exfalso
     have h1 : conjAut m F A * dualAut m F = MulAut.congr β (conjAut m F C * dualAut m F) := by
-      rw [LinearPilot.mulAut_congr_eq_mul, hβ]
+      rw [mulAut_congr_eq, hβ]
       group
     have h2 : conjAut m F A * dualAut m F =
         MulAut.congr (conjAut m F H) (conjAut m F C' * dualAut m F) := by
-      rw [LinearPilot.mulAut_congr_eq_mul, hconj]
+      rw [mulAut_congr_eq, hconj]
     have hfixA : LieModel (fixedSubgroup (conjAut m F A * dualAut m F)) .PSp n' 2 f' := by
       rw [h1]
-      exact LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv β _) hfix
+      exact LieModel.of_mulEquiv (fixedSubgroupCongrEquiv β _) hfix
     rw [h2] at hfixA
     have hfixC' : LieModel (fixedSubgroup (conjAut m F C' * dualAut m F)) .PSp n' 2 f' :=
-      LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv (conjAut m F H) _).symm
+      LieModel.of_mulEquiv (fixedSubgroupCongrEquiv (conjAut m F H) _).symm
         hfixA
     exact not_lieModel_PSp_fixedSubgroup_dualAut_one hf hF hm ⟨r, by omega⟩ hC'1 hfixC'
   · obtain rfl : r' = r := by omega
@@ -94,7 +92,7 @@ theorem cosetInnConjInput_blockSwapJ [CharP F 2] {f m r : ℕ} (hf : 1 ≤ f)
             (H : Matrix (Fin m) (Fin m) F).det * (C' : Matrix (Fin m) (Fin m) F).det *
               (H : Matrix (Fin m) (Fin m) F).det := by ring
           _ = (C' : Matrix (Fin m) (Fin m) F).det := h1.symm
-      exact eq_one_of_mul_self_eq_one_of_charTwo h2
+      exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h2
     set Hs : SpecialLinearGroup (Fin m) F := ⟨H, hdet⟩ with hHs
     have hHs' : SpecialLinearGroup.toGL Hs = H := Units.ext rfl
     refine ⟨proj m F Hs, ?_⟩

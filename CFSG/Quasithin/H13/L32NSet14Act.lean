@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NSet14
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneL1
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,13 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique Subgroup
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem card_sl2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem sl2_pow_six : ∀ s : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), s ^ 6 = 1 := by
-  decide
 
 theorem sl2_cube_mul : ∀ s t : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), s ^ 3 = 1 →
     t ^ 3 = 1 → (s * t) ^ 3 = 1 := by
@@ -292,7 +287,7 @@ theorem Lp3 : (pCoreOf 2 (L₁Of L (fsuV1 T V))).relIndex (L₁Of L (fsuV1 T V))
         rw [pow_one, hφ_apply]
         exact S.cube_eq_one ψ y.2)⟩
     obtain ⟨k, hk⟩ := hp3.exists_card_eq
-    have hdvd : Nat.card φ.range ∣ 6 := card_sl2 ▸ Subgroup.card_subgroup_dvd_card φ.range
+    have hdvd : Nat.card φ.range ∣ 6 := FFC.card_sl2_two ▸ Subgroup.card_subgroup_dvd_card φ.range
     obtain ⟨z, a, b, hz, hz1, ha, haV, hb, hbV⟩ := S.exists_basis
     obtain ⟨x, hxL, -, hxa, -⟩ := S.exists_x hz hz1 ha haV hb hbV
     have hφx : φ ⟨x, hxL⟩ ≠ 1 := by
@@ -406,7 +401,7 @@ theorem index2_le : (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)).relIndex T ≤ 2 :=
         show φ t ^ 2 ^ k = 1
         rw [← map_pow, hk, map_one])⟩
     obtain ⟨j, hj⟩ := hp2.exists_card_eq
-    have hdvd : Nat.card φ.range ∣ 6 := card_sl2 ▸ Subgroup.card_subgroup_dvd_card φ.range
+    have hdvd : Nat.card φ.range ∣ 6 := FFC.card_sl2_two ▸ Subgroup.card_subgroup_dvd_card φ.range
     rw [hj] at hdvd ⊢
     have hj2 : j < 2 := by
       by_contra h

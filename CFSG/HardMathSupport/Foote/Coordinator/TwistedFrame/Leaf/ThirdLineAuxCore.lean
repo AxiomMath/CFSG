@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Defs
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -17,24 +18,6 @@ set_option linter.unusedSectionVars false
 section Arith
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem phi6_of_orderOf {x : ZMod p} (h : orderOf x = 6) : x ^ 2 - x + 1 = 0 := by
-  have h6 : x ^ 6 = 1 := h ▸ pow_orderOf_eq_one x
-  have hne : ∀ k : ℕ, ¬ 6 ∣ k → x ^ k ≠ 1 := fun k hk hx =>
-    hk (h ▸ orderOf_dvd_of_pow_eq_one hx)
-  have h1 : x - 1 ≠ 0 := fun hx => hne 1 (by norm_num) (by rw [pow_one]; exact sub_eq_zero.1 hx)
-  have h2 : x + 1 ≠ 0 := fun hx => hne 2 (by norm_num) (by linear_combination (x - 1) * hx)
-  have h3 : x ^ 2 + x + 1 ≠ 0 := fun hx => hne 3 (by norm_num) (by
-    linear_combination (x - 1) * hx)
-  have hprod : (x - 1) * (x + 1) * (x ^ 2 + x + 1) * (x ^ 2 - x + 1) = 0 := by
-    linear_combination h6
-  rcases mul_eq_zero.1 hprod with ha | ha
-  · rcases mul_eq_zero.1 ha with hb | hb
-    · rcases mul_eq_zero.1 hb with hc | hc
-      · exact absurd hc h1
-      · exact absurd hc h2
-    · exact absurd hb h3
-  · exact ha
 
 theorem phi10_of_orderOf {x : ZMod p} (h : orderOf x = 10) :
     (-x) ^ 4 + (-x) ^ 3 + (-x) ^ 2 + (-x) + 1 = 0 := by
@@ -90,36 +73,6 @@ theorem card_rootFinset_E8 : (rootFinset .E8).card = 240 := by
   rw [card_rootFinset]
   rfl
 
-theorem exists_ne_one_ker {A : Type*} [Group A] [Finite A] {L : Type*} [Field L]
-    {p : ℕ} (hp : p.Prime) (hA : Nat.card A = p ^ 2) (χ : A →* Lˣ) (hχ : ∀ a, χ a ^ p = 1) :
-    ∃ a : A, a ≠ 1 ∧ χ a = 1 := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective χ := (injective_iff_map_eq_one χ).2 fun a ha => by
-    by_contra hne
-    exact hcon a hne ha
-  have hle : Nat.card A ≤ Nat.card (rootsOfUnity p L) :=
-    Nat.card_le_card_of_injective (fun a => (⟨χ a, (mem_rootsOfUnity p (χ a)).2 (hχ a)⟩ :
-      rootsOfUnity p L)) fun a b hab => hinj (congrArg Subtype.val hab)
-  have h2 := card_rootsOfUnity L p
-  have hp2 := hp.two_le
-  rw [hA] at hle
-  nlinarith
-
-theorem not_isSolvable_of_quasisimple {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  obtain ⟨hperf, -, a, b, hab⟩ := h
-  have : Nontrivial G := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have hs : ∀ u v : G ⧸ Subgroup.center G, u = v := fun u v => by
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective v
-      rw [Subsingleton.elim x y]
-    exact hab (hs _ _)
-  exact Group.IsPerfect.not_isSolvable G
-
 theorem not_isSolvable_of_embedding {D G : Type*} [Group D] [Group G] (ψ : D →* G)
     (_hψ : Function.Injective ψ) {P : Subgroup G} (hP : CFSG.IsQuasisimple ↥P)
     (hle : P ≤ ψ.range) : ¬ Group.IsSolvable D := by
@@ -128,7 +81,7 @@ theorem not_isSolvable_of_embedding {D G : Type*} [Group D] [Group G] (ψ : D �
     Group.isSolvable_of_surjective (f := ψ.rangeRestrict) ψ.rangeRestrict_surjective
   have hP' : Group.IsSolvable ↥P :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
-  exact not_isSolvable_of_quasisimple hP hP'
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hP hP'
 
 theorem twThirdLine_of_kernel {τ : Tag} {K : Type} [Field K] [Finite K] {L : Type} [Field L]
     [Algebra K L] (Φ : ModGL τ L →* ModGL τ L) (n g0 : ModGL τ L) {p : ℕ} (hp : p.Prime)
@@ -186,7 +139,7 @@ theorem twThirdLine_of_kernel {τ : Tag} {K : Type} [Field K] [Finite K] {L : Ty
   let χ : (Fin τ.rank → ℤ) → (E →* Lˣ) := fun α =>
     { toFun := fun x => rootChar (β x) α
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α
-      map_mul' := fun x y => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun x y => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hχ : ∀ α (x : E), χ α x = rootChar (β x) α := fun _ _ => rfl
   have hχp : ∀ α (x : E), χ α x ^ p = 1 := fun α x => CTTorus.rootChar_pow_eq_one (hβp x) α
   have hker : ∀ α, ∃ x : E, x ≠ 1 ∧ χ α x = 1 := fun α =>
@@ -251,11 +204,6 @@ theorem twThirdLine_of_kernel {τ : Tag} {K : Type} [Field K] [Finite K] {L : Ty
   · obtain ⟨k, hk⟩ := h
     exact ⟨k, Subtype.ext (by simpa using hk)⟩
   · exact hperx e c (β x) he hh hb ⟨α, hαr, hxα⟩
-
-theorem commutator_le_self' {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem exists_char_pow (K : Type) [Field K] [Finite K] :
     ∃ (ℓ f : ℕ) (_ : Fact ℓ.Prime) (_ : CharP K ℓ), 1 ≤ f ∧ Nat.card K = ℓ ^ f := by

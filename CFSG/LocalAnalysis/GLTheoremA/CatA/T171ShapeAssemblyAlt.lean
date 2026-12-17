@@ -11,6 +11,9 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import CFSG.Shared.LocalAnalysis.StandardType.Marking
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs_2
 
 public section
 
@@ -50,17 +53,17 @@ theorem alt_transfer_of_setup {G : Type} [Group G] [Finite G] {p : ℕ} {L J A :
     (e : PSimple p L ≃* alternatingGroup (Fin n)) :
     ∃ (xd : alternatingGroup (Fin n)) (Jstar : Subgroup (PSimple p L)),
       MulAut.conj xd = MulAut.congr e (chevAut p L ⟨d,
-        S171.normalizer_of_innerDiagMarking h.idiag h.d_mem⟩) ∧
+        S11.le_normalizer_of_innerDiag h.idiag h.d_mem⟩) ∧
       xd ^ p = 1 ∧
       GLAPComponent p (Subgroup.centralizer ({xd} : Set (alternatingGroup (Fin n))))
         (Jstar.map (e : PSimple p L →* alternatingGroup (Fin n))) ∧
       Jstar.map (e : PSimple p L →* alternatingGroup (Fin n)) = altFix (xd : Equiv.Perm (Fin n)) ∧
-      5 ≤ n - (xd : Equiv.Perm (Fin n)).support.card ∧
+      5 ≤ n - (xd : Equiv.Perm (Fin n)).supportFinset.card ∧
       GLAPComponent p (fixSubgroup (chevAut p L ⟨d,
-        S171.normalizer_of_innerDiagMarking h.idiag h.d_mem⟩)) Jstar ∧
+        S11.le_normalizer_of_innerDiag h.idiag h.d_mem⟩)) Jstar ∧
       Jstar = chevTransfer p L J := by
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking h.idiag h.d_mem
+    S11.le_normalizer_of_innerDiag h.idiag h.d_mem
   have hp := h.prime
   have hp2 := h.odd
   have hdp : d ^ p = 1 := h.elem.2 d h.d_mem
@@ -77,7 +80,7 @@ theorem alt_transfer_of_setup {G : Type} [Group G] [Finite G] {p : ℕ} {L J A :
     have hZ : Subgroup.center (alternatingGroup (Fin n)) = ⊥ := by
       rcases hn with rfl | rfl | rfl <;>
         exact alternatingGroup.center_eq_bot (by norm_num)
-    exact CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ
+    exact conj_injective_of_center_bot hZ
       (by rw [h1, map_one])
   set Jstar : Subgroup (PSimple p L) := chevTransfer p L J with hJstar_def
   have hdP : IsPGroup p (Subgroup.zpowers d) := by
@@ -101,7 +104,7 @@ theorem alt_transfer_of_setup {G : Type} [Group G] [Finite G] {p : ℕ} {L J A :
       (e : PSimple p L →* alternatingGroup (Fin n)) ?_ hJstar
     rw [hker_e, inf_bot_eq]
     simp
-  rw [← CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e
+  rw [← GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e
     (chevAut p L ⟨d, hdN⟩)] at hEmap
   rw [show (MulAut.congr e) (chevAut p L ⟨d, hdN⟩) = MulAut.conj xd from hxd.symm,
     CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hEmap
@@ -117,7 +120,7 @@ theorem ambiguousAltFalse : AmbiguousAltFalse := by
     alt_transfer_of_setup hf168 hSetup e
   have hp := hSetup.prime
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hSetup.idiag hSetup.d_mem
+    S11.le_normalizer_of_innerDiag hSetup.idiag hSetup.d_mem
   have hdp : d ^ p = 1 := hSetup.elem.2 d hSetup.d_mem
   have hdP : IsPGroup p (Subgroup.zpowers d) := by
     intro x
@@ -127,7 +130,7 @@ theorem ambiguousAltFalse : AmbiguousAltFalse := by
     have hx : ((x : G) ^ p) = 1 := by
       rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hdp, one_zpow]
     simpa using hx
-  obtain ⟨s, hs⟩ : ∃ s : ℕ, s = (xd : Equiv.Perm (Fin n)).support.card := ⟨_, rfl⟩
+  obtain ⟨s, hs⟩ : ∃ s : ℕ, s = (xd : Equiv.Perm (Fin n)).supportFinset.card := ⟨_, rfl⟩
   let f : ℕ := n - s
   have h5' : 5 ≤ n - s := by simpa [hs] using h5
   have hfn : f ≤ n := by dsimp [f]; exact Nat.sub_le n s
@@ -137,7 +140,7 @@ theorem ambiguousAltFalse : AmbiguousAltFalse := by
     rcases hf168 with h | h | h <;> omega
   have hff : f = 5 ∨ f = 6 ∨ f = 7 ∨ f = 8 := hff'
   obtain ⟨eAlt⟩ := nonempty_altFix_equiv (xd : Equiv.Perm (Fin n)) (m := f)
-    (by show n - (xd : Equiv.Perm (Fin n)).support.card = n - s; rw [← hs])
+    (by show n - (xd : Equiv.Perm (Fin n)).supportFinset.card = n - s; rw [← hs])
   have hEeq' : Jstar.map (e : PSimple p L →* alternatingGroup (Fin n)) =
       altFix (xd : Equiv.Perm (Fin n)) := hEeq
   let eJE : ↥Jstar ≃* ↥(altFix (xd : Equiv.Perm (Fin n))) :=
@@ -153,7 +156,7 @@ theorem ambiguousAltFalse : AmbiguousAltFalse := by
     (isQuasisimple_pQuot_of_glaPComponent hp hJstar).2
   have : Nontrivial (PSimple p Jstar) := inferInstance
   obtain ⟨a0, b0, hab⟩ :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.F618Comp.exists_ne_comm_alternatingGroup
+    alternatingGroup_nonabelian
       (by omega : 4 ≤ f)
   have hpair : ∃ a b : ↥Jstar, a * b ≠ b * a := by
     refine ⟨eA.symm a0, eA.symm b0, fun h => hab ?_⟩

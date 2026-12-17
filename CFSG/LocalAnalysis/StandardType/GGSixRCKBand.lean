@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreM6Defs
 public import CFSG.LocalAnalysis.StandardType.GGLatRootBridge
 public import CFSG.LocalAnalysis.StandardType.GGFinModelRootCompatDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -26,13 +27,6 @@ open CFSG.StandardType.ExcFramesHalf (IsToralSubgroup)
     (t = .E6 → Even f → 3 ^ 5 ≤ Nat.card A) ∧
     (t = .twistedE6 → 9 ∣ 2 ^ f + 1 → 3 ^ 5 ≤ Nat.card A) ∧
     (t = .twistedE6 → Odd f → ¬ A ≤ ⁅ggFixGp t f, ggFixGp t f⁆ → 3 ^ 5 ≤ Nat.card A)
-
-private theorem three_dvd_two_pow_add_one {f : ℕ} (hf : Odd f) : 3 ∣ 2 ^ f + 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h4 : 4 ^ k % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by rw [pow_succ, pow_mul]; norm_num; ring
-  rw [h2]
-  omega
 
 private theorem not_pow_four_le {p m : ℕ} (hp : 1 < p) (hm : m ≤ 3) {n : ℕ} (h4 : p ^ 4 ≤ n)
     (hn : n ≤ p ^ m) : False := by

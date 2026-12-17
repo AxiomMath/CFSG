@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SpFourEightRank
 import CFSG.Permutation.FiveTransitive.SimpleIndexBound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3InvolveCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -30,7 +33,7 @@ theorem JStarElimDataOf.exists_inner_onto {L₀ T : Type} [Group L₀] [Finite L
   have h2 : (ψ₀.ker.map φ) = ⊤ := by
     rw [eq_top_iff, ← hTn n, ← Subgroup.map_derivedSeries_eq hφ n]
     exact Subgroup.map_mono h1
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   let χ : ψ₀.ker →* CFSG.ComponentClassification.OuterAutomorphisms.inner L₀ :=
     (J.subtype.comp ψ₀.ker.subtype).codRestrict (CFSG.ComponentClassification.OuterAutomorphisms.inner L₀) fun x =>
       (QuotientGroup.eq_one_iff (N := CFSG.ComponentClassification.OuterAutomorphisms.inner L₀) _).mp (MonoidHom.mem_ker.mp x.2)
@@ -111,12 +114,12 @@ theorem exists_orderOf_nine_sylow {T : Type} [Group T] [Finite T]
   let r : alternatingGroup (Fin (3 * 3)) := ⟨finRotate (3 * 3), hmem⟩
   have hr : orderOf r = 9 := by
     rw [Subgroup.orderOf_mk, (isCycle_finRotate_of_le (by norm_num)).orderOf,
-      support_finRotate_of_le (by norm_num), Finset.card_univ, Fintype.card_fin]
+      supportFinset_finRotate_of_le (by norm_num), Finset.card_univ, Fintype.card_fin]
   set g₀ : T := e.symm r with hg₀def
   have hg₀ : orderOf g₀ = 9 := by rw [hg₀def, MulEquiv.orderOf_eq]; exact hr
   have hpg : IsPGroup 3 (Subgroup.zpowers g₀) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hg₀]; norm_num)
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow U hpg
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow U hpg
   refine ⟨c * g₀ * c⁻¹, hc ⟨g₀, Subgroup.mem_zpowers g₀, by simp⟩, ?_⟩
   have := MulEquiv.orderOf_eq (MulAut.conj c) g₀
   rw [MulAut.conj_apply] at this
@@ -161,7 +164,7 @@ theorem not_jStarElimDataOf_of_elemAbelian_sylow {Y L₀ T : Type} [Group Y] [Gr
   have hE'card : Nat.card (E.map φ.toMonoidHom) = 3 ^ 4 := by
     rw [Subgroup.card_map_of_injective φ.injective, hEc]
   obtain ⟨S, hES⟩ := (IsPGroup.of_card hE'card).exists_le_sylow
-  have hScard : Nat.card (S : Subgroup L₀) = 3 ^ 4 := card_sylow_eq_pow_of_card_eq hN hm S
+  have hScard : Nat.card (S : Subgroup L₀) = 3 ^ 4 := sylow_card_of hN hm S
   have hES' : E.map φ.toMonoidHom = S :=
     Subgroup.eq_of_le_of_card_ge hES (by rw [hScard, hE'card])
   set g' : L₀ := ι ⟨g, hgU⟩ with hg'def
@@ -169,7 +172,7 @@ theorem not_jStarElimDataOf_of_elemAbelian_sylow {Y L₀ T : Type} [Group Y] [Gr
     rw [hg'def, orderOf_injective ι hι, Subgroup.orderOf_mk, hg9]
   have hpg : IsPGroup 3 (Subgroup.zpowers g') :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hg'9]; norm_num)
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow S hpg
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow S hpg
   have hmem : c * g' * c⁻¹ ∈ (S : Subgroup L₀) := hc ⟨g', Subgroup.mem_zpowers g', by simp⟩
   rw [← hES'] at hmem
   have h3 : (c * g' * c⁻¹) ^ 3 = 1 := hE'abel.2 _ hmem

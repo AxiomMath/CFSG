@@ -122,18 +122,6 @@ end Field
 
 section ClassData
 
-private theorem isRoot_highRoot_sub {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : β ∈ Deg1 τ) :
-    IsRoot τ (highRoot τ - β) := by
-  have hθ := isRoot_highRoot τ
-  have hcp : corootPair (highRoot τ) β = 1 := by
-    have h := corootPair_mul hθ β
-    rw [iform_highRoot_apply, iform_highRoot_apply, (CoordAux.mem_Deg1.1 hβ).2,
-      CoordAux.highRoot_degree] at h
-    have hne : cθ τ * 2 ≠ 0 := mul_ne_zero (cθ_ne_zero τ) two_ne_zero
-    exact mul_right_cancel₀ hne (h.trans (by ring))
-  have h := IsRoot.neg (IsRoot.smul (CoordAux.mem_Deg1.1 hβ).1 (rootReflection (highRoot τ)))
-  rwa [rootReflection_smul hθ, hcp, one_smul, neg_sub] at h
-
 private theorem ne_highRoot_sub_of_odd {τ : Tag} (i : Fin τ.rank) (hi : highRoot τ i % 2 = 1)
     (β : Fin τ.rank → ℤ) : β ≠ highRoot τ - β := by
   intro h

@@ -141,7 +141,7 @@ theorem inv_of_K (hng : gs.size = ng) (hg : ∀ l < ng, gs[l]! = unpackR 24 (G l
     (DkG P PAR LAB N).inv[i]! = INV i ∧ INV i < N ∧
       mulR (unpackR 24 (P i)) (unpackR 24 (P (INV i))) = oneR := by
   have hk := MatL.allN_iff.1 hi i hiN
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hk
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at hk
   obtain ⟨h1, h2, h3⟩ := hk
   refine ⟨?_, h1, ?_⟩
   · have hsz : (DkG P PAR LAB N).inv.size = N := by simp [DkG, ElG]
@@ -185,7 +185,7 @@ theorem ok_of_K (hng : gs.size = ng) (hg : ∀ l < ng, gs[l]! = unpackR 24 (G l)
         exact ⟨⟨h1, h2⟩, rfl⟩
     · refine allLt_iff.2 fun k hk => ?_
       have h1 := MatL.allN_iff.1 (MatL.allN_iff.1 hc i hi) k hk
-      simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h1
+      simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h1
       obtain ⟨hw, hpw⟩ := h1
       rw [step_eq hg _ hk, ← Nat.eq_of_beq_eq_true hpw, idx_of_K hng hg h hw, elG_get hw]
       simp [hw]

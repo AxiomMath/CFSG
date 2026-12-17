@@ -18,16 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem closureL_fix_x {g : Mat6} (hg : g ∈ closureL) :
-    g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  induction hg using Submonoid.closure_induction with
-  | mem g hg =>
-    obtain ⟨i, rfl⟩ := hg
-    revert i
-    decide +kernel
-  | one => rw [Matrix.one_mulVec]
-  | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
-
 omit [Finite G] in
 private theorem transfer {Bs L : Subgroup G} {x : G}
     (hBsN : Bs ≤ Subgroup.normalizer (L : Set G))
@@ -204,7 +194,7 @@ theorem ggE6Dep_automizer_closureL {B Bs : Subgroup G} {x : G} {L D J : Subgroup
       refine ⟨ggConjAut Bs hnN,
         ggConjAut_mem_ggAutomizer (H := L) (g := n) (w i).2 hnN, ?_⟩
       refine transfer hBsN hBsL hLx hxBs ι hι5 hιL Φ hιΦ (w i).2 hnN
-        (gensL_apply_five j) (closureL_fix_x (Submonoid.subset_closure ⟨j, rfl⟩)) ?_
+        (gensL_five j) (closureL_fix_x (Submonoid.subset_closure ⟨j, rfl⟩)) ?_
       intro h hhL
       have hv : (ι (Additive.ofMul h)) 5 = 0 := (hιL h).mp hhL
       obtain ⟨b, hb1, hb2⟩ := hcl8 i ((ggGamma L hBsN).rangeRestrict h)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2M23G0
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23Local
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23Setting
 import CFSG.Quasithin.Vol2.Ch5Sec2M23Gamma
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_involutions_m23_of_F4
     intro s hs
     have hsN : s ∈ Subgroup.normalizer (X : Set G) := by
       rw [← hXeq]
-      exact mem_normalizer_zpowers_of_conj_eq_inv hs
+      exact stepA_mem_normalizer hs
     exact Subgroup.mem_inf.mpr ⟨hNM hsN, hsN⟩
   have hxN : x ∈ N := hXMN hxX
   have hs1N := hmemN _ (hconj s1 hs1b)

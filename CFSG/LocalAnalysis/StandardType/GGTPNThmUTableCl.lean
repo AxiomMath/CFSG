@@ -32,7 +32,7 @@ private theorem ggTUClAsm_halfSplit_twA {p k n : ℕ} {c : Prop}
   · exact absurd h.1 (by simp)
   · exact absurd h.1 (by simp)
 
-private theorem ggTUClAsm_some_eq {T T' : GGKacTypeCl} {tw tw' : Bool} {m m' : ℕ}
+public theorem ggTUClAsm_some_eq {T T' : GGKacTypeCl} {tw tw' : Bool} {m m' : ℕ}
     (h : some (T', tw', m') = some (T, tw, m)) : T' = T ∧ tw' = tw ∧ m' = m := by
   simpa using h
 

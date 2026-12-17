@@ -16,12 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem isSection_of_injective {Y D B : Type*} [Group Y] [Group D] [Group B] (g : D →* B)
-    (hg : Function.Injective g) (h : IsSection Y D) : IsSection Y B := by
-  obtain ⟨U, φ, hφ⟩ := h
-  exact ⟨U.map g, φ.comp (U.equivMapOfInjective g hg).symm.toMonoidHom,
-    hφ.comp (U.equivMapOfInjective g hg).symm.surjective⟩
-
 theorem simple_le_of_odd {Y : Type*} [Group Y] [Finite Y] (T D : Subgroup Y) [IsSimpleGroup ↥T]
     (hns : ¬ Group.IsSolvable ↥T) (hD : ∀ t ∈ T, Odd (orderOf t) → t ∈ D) : T ≤ D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.ComponentSection
 public import CFSG.RankThree.PartTwo.KFacts.KS14Sz
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiComponent
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -10,25 +11,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.AGL81
 
 open Subgroup CFSG.Quasithin CFSG.QuasithinUnique.Setup
 open scoped commutatorElement
-
-theorem isCatalogGroup_centerQuotient {X : Type*} [Group X]
-    (hX : CFSG.Open.IsKGroup X) {K : Subgroup X} (hK : CFSG.IsQuasisimple ↥K) :
-    CFSG.Open.IsCatalogGroup (↥K ⧸ Subgroup.center ↥K) := by
-  have heq : ((Subgroup.center ↥K).map K.subtype).subgroupOf K = Subgroup.center ↥K :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-  have hle : (Subgroup.center ↥K).map K.subtype ≤ K := Subgroup.map_subtype_le _
-  have hnorm : (((Subgroup.center ↥K).map K.subtype).subgroupOf K).Normal := by
-    rw [heq]; infer_instance
-  let e0 : ↥K ⧸ ((Subgroup.center ↥K).map K.subtype).subgroupOf K ≃* ↥K ⧸ Subgroup.center ↥K :=
-    QuotientGroup.quotientMulEquivOfEq heq
-  have hsimple : IsSimpleGroup (↥K ⧸ ((Subgroup.center ↥K).map K.subtype).subgroupOf K) :=
-    haveI := hK.2.1
-    e0.isSimpleGroup
-  have hnab : ∃ a b : ↥K ⧸ ((Subgroup.center ↥K).map K.subtype).subgroupOf K, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hK.2.2
-    exact ⟨e0.symm a, e0.symm b, fun h => hab (by simpa using congrArg e0 h)⟩
-  obtain ⟨i, ⟨e⟩⟩ := hX K ((Subgroup.center ↥K).map K.subtype) hle hsimple hnab
-  exact ⟨i, ⟨e0.symm.trans e⟩⟩
 
 theorem commutator_eq_bot_of_isComponent_of_not_three_dvd
     (X : Type) [Group X] [Finite X] (W : Type) [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
@@ -45,7 +27,7 @@ theorem commutator_eq_bot_of_isComponent_of_not_three_dvd
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hKq.2.1
   have hnab : ∃ a b : ↥K ⧸ Subgroup.center ↥K, a * b ≠ b * a := hKq.2.2
   have hcat : CFSG.Open.IsCatalogGroup (↥K ⧸ Subgroup.center ↥K) :=
-    isCatalogGroup_centerQuotient hK hKq
+    FF531.isCatalogGroup_centerQuotient' hK hKq
   have h3 : ¬ 3 ∣ Nat.card (↥K ⧸ Subgroup.center ↥K) := fun h3 =>
     hK3 (h3.trans (Subgroup.card_quotient_dvd_card _))
   obtain ⟨f', -, a, ha, K₀, _, _, hf', hK₀, ⟨β⟩⟩ :=
@@ -112,7 +94,7 @@ theorem commute_of_isFFStarOffender_of_isComponent
   have hAmap : A'.map X.subtype = A := by
     rw [hA', Subgroup.subgroupOf_map_subtype]; exact inf_eq_left.mpr hAX
   have hAel' : CFSG.IsElementaryAbelian 2 ↥A' := by
-    refine Layer.Actor.isElementaryAbelian_two_of (fun a ha b hb => ?_) (fun a ha => ?_)
+    refine Vol2.Ch11.SecC.O8S.isElementaryAbelian_of (fun a ha b hb => ?_) (fun a ha => ?_)
     · exact Subtype.ext (hAel.1 _ ha _ hb)
     · exact Subtype.ext (hAel.2 _ ha)
   have hbest : CFSG.RankThree.FFModules.IsBestOffender (binRep θ X) A' := by

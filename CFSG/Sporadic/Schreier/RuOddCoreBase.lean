@@ -7,7 +7,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.Sporadic.Schreier.RuCheckBasicInputs
 public import CFSG.Sporadic.Schreier.RuCheckCentersInputs
-public meta import CFSG.Sporadic.Schreier.RuCheckSylow
 public import CFSG.Sporadic.Schreier.RuCheckChainsInputs
 public import CFSG.Sporadic.Schreier.RuCheckInvInputs
 public meta import CFSG.Sporadic.Schreier.RuTreeEltA

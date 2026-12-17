@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Common
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -40,52 +43,14 @@ section Elementary
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_inf' {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) : A ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.1 (hH hg) h,
-    Subgroup.mem_normalizer_iff.1 (hK hg) h]
-
-theorem le_normalizer_sup' {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) : A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff_gLBConj_eq]
-  unfold GLBConj
-  rw [Subgroup.map_sup]
-  have h1 := mem_normalizer_iff_gLBConj_eq.1 (hH hg)
-  have h2 := mem_normalizer_iff_gLBConj_eq.1 (hK hg)
-  unfold GLBConj at h1 h2
-  rw [h1, h2]
-
-theorem le_normalizer_commutator' {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff_gLBConj_eq]
-  unfold GLBConj
-  rw [Subgroup.map_commutator]
-  have h1 := mem_normalizer_iff_gLBConj_eq.1 (hH hg)
-  have h2 := mem_normalizer_iff_gLBConj_eq.1 (hK hg)
-  unfold GLBConj at h1 h2
-  rw [h1, h2]
-
-theorem le_normalizer_of_le_centralizer {A H : Subgroup G}
-    (h : A ≤ Subgroup.centralizer (H : Set G)) : A ≤ Subgroup.normalizer (H : Set G) :=
-  h.trans (Subgroup.centralizer_le_normalizer _)
-
-theorem glaPLayer_le [Finite G] (p : ℕ) (H : Subgroup G) : GLAPLayer p H ≤ H :=
-  sSup_le fun _ hJ => hJ.1
-
 theorem isElemAbelian_sup {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A) (hB : IsElemAbelian p B)
     (hAB : A ≤ Subgroup.centralizer (B : Set G)) : IsElemAbelian p (A ⊔ B) := by
   have hcomm : ∀ x ∈ (A : Set G) ∪ B, ∀ y ∈ (A : Set G) ∪ B, x * y = y * x := by
     rintro x (hx | hx) y (hy | hy)
-    · exact isElemAbelian_commute hA hx hy
+    · exact RankThreeUC.S15.tiPair_comm hA hx hy
     · exact (Subgroup.mem_centralizer_iff.1 (hAB hx) y hy).symm
     · exact Subgroup.mem_centralizer_iff.1 (hAB hy) x hx
-    · exact isElemAbelian_commute hB hx hy
+    · exact RankThreeUC.S15.tiPair_comm hB hx hy
   have hsup : A ⊔ B = Subgroup.closure ((A : Set G) ∪ B) := by
     rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
   have hc : ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
@@ -168,7 +133,7 @@ theorem cfg_Bs_le_centralizer_D (c : SporCfg G p x L row) :
   intro b hb
   rw [Subgroup.mem_centralizer_iff]
   intro d hd
-  exact isElemAbelian_commute c.hBs.1 (c.hD.1 hd) hb
+  exact RankThreeUC.S15.tiPair_comm c.hBs.1 (c.hD.1 hd) hb
 
 theorem cfg_Bs_le_cx_of_mem (c : SporCfg G p x L row) {a : G} (ha : a ∈ c.Bs) : c.Bs ≤ cx a :=
   isElemAbelian_le_centralizer c.hBs.1 ha
@@ -179,13 +144,13 @@ theorem centralizer_le_cx_of_mem {D : Subgroup G} {a : G} (ha : a ∈ D) :
   Subgroup.centralizer_le (Set.singleton_subset_iff.2 ha)
 
 theorem cfg_I_le (c : SporCfg G p x L row) :
-    cfgI p L c.D ≤ L ⊓ Subgroup.centralizer (c.D : Set G) := glaPLayer_le p _
+    cfgI p L c.D ≤ L ⊓ Subgroup.centralizer (c.D : Set G) := MovingAround.Lemma138.glaPLayer_le_self p _
 
 theorem cfg_I_le_centralizer (c : SporCfg G p x L row) :
     cfgI p L c.D ≤ Subgroup.centralizer (c.D : Set G) := (cfg_I_le c).trans inf_le_right
 
 theorem cfg_K_le (c : SporCfg G p x L row) :
-    cfgK p x L c.D c.R ≤ cfgI p L c.D ⊓ cfgN x c.R := glaPLayer_le p _
+    cfgK p x L c.D c.R ≤ cfgI p L c.D ⊓ cfgN x c.R := MovingAround.Lemma138.glaPLayer_le_self p _
 
 theorem cfg_K_le_centralizer (c : SporCfg G p x L row) :
     cfgK p x L c.D c.R ≤ Subgroup.centralizer (c.D : Set G) :=
@@ -247,11 +212,11 @@ theorem le_sup_zpowers (hp : p.Prime) {D : Subgroup G} (hD : IsElemAbelian p D)
   have hAD : Subgroup.zpowers a ≤ D := (Subgroup.zpowers_le).2 ha
   have hYD : Subgroup.zpowers y ≤ D := (Subgroup.zpowers_le).2 hy
   have hYA : Subgroup.zpowers y ≤ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-    apply le_normalizer_of_le_centralizer
+    apply le_normalizer_of_le_centralizer_ch615
     intro g hg
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
-    exact isElemAbelian_commute hD (hAD hh) (hYD hg)
+    exact RankThreeUC.S15.tiPair_comm hD (hAD hh) (hYD hg)
   have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers y = ⊥ := by
     have hdvd : Nat.card (Subgroup.zpowers a ⊓ Subgroup.zpowers y : Subgroup G) ∣ p := by
       rw [← hoy, ← Nat.card_zpowers]
@@ -266,7 +231,7 @@ theorem le_sup_zpowers (hp : p.Prime) {D : Subgroup G} (hD : IsElemAbelian p D)
         rw [heq]; exact Subgroup.mem_zpowers y
       exact hya hmem.1
   have hsup : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) = p ^ 2 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hYA
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hYA
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoa, hoy] at h
     rw [h, sq]
   have heq := Subgroup.eq_of_le_of_card_ge (sup_le hAD hYD) (by rw [hsup, hcard])
@@ -297,24 +262,6 @@ theorem zpowers_le_normalizer_of_le_cx {H : Subgroup G} {a : G} (hH : H ≤ cx a
   intro h hh
   exact Subgroup.mem_centralizer_singleton_iff.1 (hH hh)
 
-theorem coprime_card_of_two (hp : p.Prime) (hp2 : p ≠ 2) {V : Subgroup G} (hV : IsPGroup 2 V) :
-    Nat.Coprime p (Nat.card V) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hV.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
-
-theorem two_dvd_card_of_two {V : Subgroup G} (hV : IsPGroup 2 V) (hV1 : V ≠ ⊥) :
-    2 ∣ Nat.card V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hV.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hk
-    exact hV1 (Subgroup.eq_bot_of_card_eq V hk)
-  rw [hk]
-  exact dvd_pow_self 2 hk0
-
 end TwoGen
 
 section Lemma88
@@ -329,12 +276,12 @@ theorem rank_ID (hp : p.Prime) (c : SporCfg G p x L row) (hrank : 1 ≤ row.rank
   have hED : E ≤ Subgroup.centralizer (c.D : Set G) := hEI.trans (cfg_I_le_centralizer c)
   refine ⟨E ⊔ c.D, sup_le_sup_right hEI _, isElemAbelian_sup hE c.hD.2.1 hED, ?_⟩
   have hDE : c.D ≤ Subgroup.normalizer (E : Set G) := by
-    apply le_normalizer_of_le_centralizer
+    apply le_normalizer_of_le_centralizer_ch615
     intro d hd
     rw [Subgroup.mem_centralizer_iff]
     intro e he
     exact (Subgroup.mem_centralizer_iff.1 (hED he) d hd).symm
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hDE
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDE
   have h2 : E ⊓ c.D ≤ E ⊓ centerOf (cfgI p L c.D) := by
     intro e he
     refine ⟨he.1, mem_centerOf_iff.2 ⟨hEI he.1, fun i hi => ?_⟩⟩

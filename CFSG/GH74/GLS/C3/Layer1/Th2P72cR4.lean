@@ -91,16 +91,16 @@ theorem ivk_10_6_A7 {H B : Subgroup (Perm (Fin 7))} (hH : alternatingGroup (Fin 
     have : B₁ = ⊥ := (Subgroup.eq_bot_iff_forall B₁).2 hno
     rw [this, Subgroup.card_bot] at hcard
     omega
-  have hu₁supp : u₁.support.card = 4 := by
+  have hu₁supp : u₁.supportFinset.card = 4 := by
     rw [← Equiv.Perm.sum_cycleType, hct u₁ hu₁B₁ hu₁1]
     rfl
-  set Fx : Finset (Fin 7) := u₁.supportᶜ with hFx
+  set Fx : Finset (Fin 7) := u₁.supportFinsetᶜ with hFx
   have hFxcard : Fx.card = 3 := by
     rw [hFx, Finset.card_compl, hu₁supp]
     simp
   have hmemFx : ∀ x, x ∈ Fx ↔ u₁ x = x := by
     intro x
-    simp [hFx, Equiv.Perm.mem_support]
+    simp [hFx, Equiv.Perm.mem_supportFinset_iff]
   have hgFx : g ∈ Fx := (hmemFx g).2 (hgfix u₁ hu₁B₁)
   obtain ⟨e, f, hef, hFxeq⟩ := Finset.card_eq_two.1
     (show (Fx.erase g).card = 2 by rw [Finset.card_erase_of_mem hgFx, hFxcard])
@@ -270,7 +270,7 @@ theorem ivk_10_6_A7 {H B : Subgroup (Perm (Fin 7))} (hH : alternatingGroup (Fin 
       rw [h1, Nat.card_zpowers, hc3.orderOf]
       norm_num
     have hsub : N ≤ pPrimeCore 2 ↥C := le_sSup ⟨hNnorm, hNcop⟩
-    rw [C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff]
+    rw [Bg.Iii2.mem_pPrimeCoreOf_iff]
     exact ⟨hcC, hsub (Subgroup.mem_subgroupOf.2 (Subgroup.mem_zpowers c))⟩
 
 end CFSG.GH74.GLS.IVK

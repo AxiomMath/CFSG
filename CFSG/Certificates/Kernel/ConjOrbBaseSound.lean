@@ -19,7 +19,7 @@ theorem baseClos_spec {n w ng N nb BP r i : Nat} {G GI T E D : Nat → Nat}
       pg w (mask w) (T (fget (E i) k 20)) (pg w (mask w) BP s) =
         pg w (mask w) (G k) (pg w (mask w) (T i) (pg w (mask w) (GI k) (pg w (mask w) BP s))) := by
   unfold CFSG.KC.ConjOrb.baseClos at h
-  rw [CFSG.KC.ConjOrb.strictB_eq, CFSG.KC.ConjOrb.strictB_eq, bAnd_iff] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun hir => ?_, fun k hk => ?_⟩
   · have hb : Nat.beq i r = false := by
@@ -28,13 +28,13 @@ theorem baseClos_spec {n w ng N nb BP r i : Nat} {G GI T E D : Nat → Nat}
       · exact absurd (Nat.eq_of_beq_eq_true e) hir
     rw [hb] at h1
     change strictB (D i) _ = true at h1
-    rw [CFSG.KC.ConjOrb.strictB_eq] at h1
+    rw [CFSG.KS.Raw.strictB_eq] at h1
     exact Nat.eq_of_beq_eq_true h1
   · have h3 := allN_spec h2 k hk
-    rw [CFSG.KC.ConjOrb.strictB_eq, bAnd_iff] at h3
+    rw [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h3
     refine ⟨Nat.blt_eq.mp h3.1, fun s hs => ?_⟩
     have h4 := allN_spec h3.2 s hs
-    rw [CFSG.KC.ConjOrb.strictB_eq] at h4
+    rw [CFSG.KS.Raw.strictB_eq] at h4
     exact Nat.eq_of_beq_eq_true h4
 
 theorem closPt_of_base {n w : Nat} (hn : n < 2 ^ 32) {kS kO nb BP NS CH : ℕ}
@@ -55,7 +55,7 @@ theorem closPt_of_base {n w : Nat} (hn : n < 2 ^ 32) {kS kO nb BP NS CH : ℕ}
     (hbc : ∀ i < N, CFSG.KC.ConjOrb.baseClos n w ng N nb BP G GI T E D r i = true) :
     ∀ i < N, CFSG.KC.ConjOrb.closPt n w ng N G GI T E i = true := by
   obtain ⟨-, hG0⟩ := CFSG.KC.ConjOrb.headK_spec hh0
-  have hGI : ∀ k < ng, PRep n w (GI k) (g k)⁻¹ := fun k hk => prep_inv (hg k hk) (hG0 k hk).2.2
+  have hGI : ∀ k < ng, PRep n w (GI k) (g k)⁻¹ := fun k hk => SporSch.MOC.prep_inv_of_permOK (hg k hk) (hG0 k hk).2.2
   have hQd : ∀ d, ∀ i < N, CFSG.KC.ConjOrb.tDep (D i) = d →
       canonK n w (mask w) (n * w) (T i) = true ∧ ∃ c ∈ Gen n S kO, PRep n w (T i) c := by
     intro d
@@ -103,9 +103,9 @@ theorem closPt_of_base {n w : Nat} (hn : n < 2 ^ 32) {kS kO nb BP NS CH : ℕ}
     refine CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp0 hq0 fun x hx => ?_
     rw [hconj ⟨x, hx⟩, hc' ⟨x, hx⟩, heq]
   unfold CFSG.KC.ConjOrb.closPt
-  rw [CFSG.KC.ConjOrb.strictB_eq, CFSG.KC.ConjOrb.strictB_eq, bAnd_iff]
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, bAnd_iff]
   refine ⟨hci, allN_iff.2 fun k hk => ?_⟩
-  rw [CFSG.KC.ConjOrb.strictB_eq, bAnd_iff]
+  rw [CFSG.KS.Raw.strictB_eq, bAnd_iff]
   obtain ⟨hj, he⟩ := hedge k hk
   exact ⟨Nat.blt_eq.mpr hj, by rw [he]; exact Nat.beq_refl _⟩
 

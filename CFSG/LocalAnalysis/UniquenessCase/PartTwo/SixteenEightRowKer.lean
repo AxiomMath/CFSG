@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightRowCtx
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -85,7 +86,7 @@ theorem s16g_dvd_card_cTilde (D : Data G) (hS : S16gStd D) {V₀ V L : Subgroup 
   have hr := r38m3_pRank_le_add hV hP hprime
   have hone : 1 ≤ CFSG.Open.pRank p (F11.CTilde D.M V₀ V) := by omega
   have hk : 1 ≤ CFSG.pRank p (F11.CTilde D.M V₀ V) := by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hone
   obtain ⟨E, hE, -, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := p) (M := F11.CTilde D.M V₀ V) (k := 1) hprime hk

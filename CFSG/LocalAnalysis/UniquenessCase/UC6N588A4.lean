@@ -85,7 +85,7 @@ theorem concl_of_sup_ne_top (ih : IHBelow (Nat.card G)) (h : Hyp G p S Z)
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
       have hZgJ' : CFSG.conjugate Z g⁻¹ ≤ J.map (MulAut.conj g).toMonoidHom := by
         intro x hx
-        rw [mem_conjugate_iff, inv_inv] at hx
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at hx
         refine ⟨g⁻¹ * x * g, hZleJ hx, ?_⟩
         change g * (g⁻¹ * x * g) * g⁻¹ = x
         group

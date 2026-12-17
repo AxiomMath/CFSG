@@ -32,7 +32,7 @@ theorem r1_odd4
           E2.star M H K ⊓ Subgroup.centralizer (zStar H T M K : Set (E2.StarQuot M H)) ∧
         8 < E2.autCard (E2.star M H T) (E2.star M H K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian hyp.elem)
+  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hyp.elem)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
     (hv ▸ Subgroup.relIndex_dvd_card (V ⊓ pCoreOf 2 H) V)
   have hj0 : j ≠ 0 := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBNorm3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -52,7 +54,7 @@ theorem card_piSub_V0
     rw [oP, closure_le]
     exact fun x hx => hx.1
   have hPN : centralizer (zW W : Set X) ≤ normalizer (oP W : Set X) :=
-    le_normalizer_of_conj_mem (conj_mem_oP_of fun y hy x hx => mul_mem (mul_mem hy hx) (inv_mem hy))
+    le_normalizer_of_forall_conj (conj_mem_oP_of fun y hy x hx => mul_mem (mul_mem hy hx) (inv_mem hy))
   have h2 : IsSylowOf 2 (W ⊓ oP W) (oP W) := h1.inf_of_le_normalizer hOP hPN
   have hOM := hOP.trans hPM
   have h3 : IsSylowOf 2 ((W ⊓ oP W).subgroupOf
@@ -61,7 +63,7 @@ theorem card_piSub_V0
     rw [← isSylowOf_map_subtype_iff, subgroupOf_map_subtype, subgroupOf_map_subtype,
       inf_of_le_left (inf_le_right.trans hOM), inf_of_le_left hOM]
     exact h2
-  have h4 := HarrisLit.isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2
+  have h4 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2
     ↥(centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X)))) h3
   have h5 := isSylowOf_piSub π h4 (hJ.barOf_oP_le hβZ)
   have hS'2 : IsPGroup 2 (piSub π (barOf (centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j}) W ⊓
@@ -114,7 +116,7 @@ theorem commutator_cW_le
       v * ⟨c, hcM⟩ from Subtype.ext h1.symm]
   · rintro _ ⟨v, hv, rfl⟩
     have h1 : w'⁻¹ * v * w' ∈ W ⊓ oP W := by
-      have := conj_mem_inf' conj_mem_W conj_mem_oP w'⁻¹ (inv_mem (le_normalizer_self hw'))
+      have := conj_mem_inf' conj_mem_W conj_mem_oP w'⁻¹ (inv_mem (Subgroup.le_normalizer hw'))
         (v : X) hv
       rwa [inv_inv] at this
     refine ⟨⟨w', hwM⟩⁻¹ * v * ⟨w', hwM⟩, h1, ?_⟩
@@ -130,7 +132,7 @@ theorem normalizer_W_le
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hβZ, -⟩ := Standing.Setup42.center_W hKC hs.setup hs.sylow_V hs.le_V hs.beta hW hUW
   have hWM : W ≤ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) := hW.le
-  have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   have hβW : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ W := (mem_inf.mp hβZ).1
   have hK := hJ.commutator_cW_le hKC hW hUW
   have hβ2 := orderOf_eq_prime hs.betaBar_sq hs.betaBar_ne_one
@@ -151,7 +153,7 @@ theorem normalizer_W_le
         zpowers (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) := by
       rw [← hs.pCore_inf_centralizer_tBar]
       exact ⟨hxQ, hxt⟩
-    rcases eq_one_or_eq_of_mem_zpowers hβ2 hx' with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hβ2 hx' with h | h
     · left
       exact mk_injOn hWM hW.isPGroup hxW (one_mem W) (by rw [h]; rfl)
     · right
@@ -162,7 +164,7 @@ theorem normalizer_W_le
       intro h
       apply hQ
       rw [← hs.pCore_inf_centralizer_tBar, inf_of_le_left h]
-    obtain ⟨q, hq, hqt⟩ := IsConcreteLE.not_le_iff_exists.mp hQt
+    obtain ⟨q, hq, hqt⟩ := not_le_iff_exists_mem_notMem.mp hQt
     have hqW := le_of_isSylowOf_top (isSylowOf_barOf hW) pCore_isPGroup hq
     obtain ⟨x, hxW, rfl⟩ := hqW
     have hxC : (x : X) ∈ cW W := by

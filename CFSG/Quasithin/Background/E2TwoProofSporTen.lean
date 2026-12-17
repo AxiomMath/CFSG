@@ -11,6 +11,7 @@ public import CFSG.Quasithin.Background.E2TwoProofSporM12
 public import CFSG.Quasithin.Background.E2TwoProofSporM23
 public import CFSG.Quasithin.Background.E2TwoProofSporJ1
 public import CFSG.Quasithin.Background.E2TwoProofSporJ2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem e22StatementNoN_of_cited
   e22StatementNoN_of_inputs
     ⟨e22AltFam, e22BenderFam, e22L3Sp4Fam, e22Char2ExcFam, e22LnTwoFam, e22OddL2Fam, h80,
       e22SporTenFam, h86⟩
-    CFSG.QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved C129Native.a38ForSQTKCat_proved
+    CFSG.QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved H13.A7.a38ForSQTKCat_holds
     a23SQTKListFact asA21SQTKSection
 
 end E2P

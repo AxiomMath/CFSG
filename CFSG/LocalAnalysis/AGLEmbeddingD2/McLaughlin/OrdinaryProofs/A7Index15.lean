@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,7 +21,7 @@ theorem isCycle_of_orderOf_seven (τ : Perm (Fin 7)) (hτ : orderOf τ = 7) : τ
   apply Equiv.Perm.isCycle_of_prime_order
   · rw [hτ]; norm_num
   · rw [hτ]
-    have := Finset.card_le_univ τ.support
+    have := Finset.card_le_univ τ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
 
@@ -28,7 +29,7 @@ theorem isConj_finRotate_seven {τ : Perm (Fin 7)} (hτ : orderOf τ = 7) :
     IsConj τ (finRotate 7) := by
   have hc : (finRotate 7).IsCycle := isCycle_of_orderOf_seven _ orderOf_finRotate_seven
   have ht : τ.IsCycle := isCycle_of_orderOf_seven τ hτ
-  have hsupp : τ.support.card = (finRotate 7).support.card := by
+  have hsupp : τ.supportFinset.card = (finRotate 7).supportFinset.card := by
     rw [← ht.orderOf, ← hc.orderOf, hτ, orderOf_finRotate_seven]
   exact ht.isConj hc hsupp
 
@@ -80,10 +81,6 @@ theorem comm_of_normalizes_of_pow_five {G : Type*} [Group G] (c y : G) (m : ℤ)
   rw [hcm, mul_inv_eq_iff_eq_mul] at h
   exact h
 
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 theorem alternating_seven_no_subgroup_card_280 (H : Subgroup (alternatingGroup (Fin 7))) :
     Nat.card H ≠ 280 := by
   intro hH
@@ -94,7 +91,7 @@ theorem alternating_seven_no_subgroup_card_280 (H : Subgroup (alternatingGroup (
   obtain ⟨τ, hτ⟩ := exists_prime_orderOf_dvd_card' 7 hcard7
   have hfac : (Nat.card H).factorization 7 = 1 := by
     rw [hH, show (280 : ℕ) = 7 * 40 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let P : Sylow 7 H := Sylow.ofCard (Subgroup.zpowers τ)
@@ -159,7 +156,7 @@ theorem alternating_seven_no_subgroup_card_280 (H : Subgroup (alternatingGroup (
 theorem a7_three_dvd_card_of_index_le_fifteen (H : Subgroup (alternatingGroup (Fin 7)))
     (h15 : H.index ≤ 15) : 3 ∣ Nat.card H := by
   have hmul : Nat.card H * H.index = 2520 := by
-    rw [H.card_mul_index, card_alternatingGroup_seven]
+    rw [H.card_mul_index, card_alt7]
   by_contra h3
   have hcop : Nat.Coprime 9 (Nat.card H) := by
     have h3' : Nat.Coprime 3 (Nat.card H) :=

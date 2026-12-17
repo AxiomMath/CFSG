@@ -39,7 +39,7 @@ theorem ggNoTransvectionSCrJ_adjoint_F4_two {K : Type} [Field K] [Finite K] [Cha
       (Set.range (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K))) := by
   classical
   have hcp : GGCenterPrime 3 (adjointGroup .F4 K) :=
-    TableBExcTwoTv.ggCenterPrime_of_mulEquiv_tv (TableBF4.recipeEquiv K).symm
+    ggCenterPrime_of_mulEquiv (TableBF4.recipeEquiv K).symm
       (ExcSplitL.ggCenterPrime_recipe_F4 Nat.prime_three (by norm_num))
   refine ggNoTransvectionSCrJ_of_frameTorus subset_rfl
     (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .F4) (K := K)) hcp

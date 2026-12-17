@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.SporSch.J4S.NCharChecks
 public import CFSG.Certificates.Kernel.SporSch.J4SNCharSound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -30,9 +31,6 @@ theorem mem4 {c : Nat} (h : c ∈ [0, 118, 448, 502]) : ∃ a < 4, k4 a = c := b
 
 theorem k4_mem {a : Nat} (ha : a < 4) : k4 a ∈ [0, 118, 448, 502] ∧ k4 a < 1024 := by
   interval_cases a <;> exact ⟨by decide, by decide⟩
-
-theorem xor_lt {a b : Nat} (ha : a < 4) (hb : b < 4) : Nat.xor a b < 4 := by
-  interval_cases a <;> interval_cases b <;> decide
 
 theorem facts : (uClasses.length = 25 ∧ uWitness.length = 25 ∧
       (∀ c < 25, classForestOK uClasses[c]! = true ∧ classWitOK uClasses[c]! uWitness[c]! = true) ∧
@@ -108,8 +106,8 @@ theorem facts : (uClasses.length = 25 ∧ uWitness.length = 25 ∧
   · intro c hc c' hc'
     obtain ⟨a, ha, rfl⟩ := mem4 hc
     obtain ⟨b, hb, rfl⟩ := mem4 hc'
-    refine ⟨k4 (Nat.xor a b), (k4_mem (xor_lt ha hb)).1, ?_⟩
-    rw [hE _ (k4_mem ha).2, hE _ (k4_mem hb).2, hE _ (k4_mem (xor_lt ha hb)).2]
+    refine ⟨k4 (Nat.xor a b), (k4_mem (CFSG.xor_lt4 ha hb)).1, ?_⟩
+    rw [hE _ (k4_mem ha).2, hE _ (k4_mem hb).2, hE _ (k4_mem (CFSG.xor_lt4 ha hb)).2]
     exact comp_sound (allN_spec (allN_spec prod a ha) b hb)
   · intro c hc
     have hc4 : c ∈ [0, 118, 448, 502] := by
@@ -119,7 +117,7 @@ theorem facts : (uClasses.length = 25 ∧ uWitness.length = 25 ∧
     have e0 : k4 (Nat.xor a a) = 0 := by
       rw [show Nat.xor a a = 0 from Nat.xor_self a]
       rfl
-    rw [hE _ (k4_mem ha).2, ← e0, hE _ (k4_mem (xor_lt ha ha)).2]
+    rw [hE _ (k4_mem ha).2, ← e0, hE _ (k4_mem (CFSG.xor_lt4 ha ha)).2]
     exact comp_sound (allN_spec (allN_spec prod a ha) a ha)
   · obtain ⟨_, h⟩ := (bAnd_iff _ _).1 (cjp i hi)
     obtain ⟨_, h⟩ := (bAnd_iff _ _).1 h

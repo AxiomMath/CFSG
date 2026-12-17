@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutStructure
 public import CFSG.LocalAnalysis.StandardType.GGHypSixTypeA
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionLinear
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -150,15 +151,6 @@ theorem inndiag_normal [Finite K] (hn : 3 ≤ n) :
   rw [← linearAutGroup_eq_range]
   exact linearAutGroup_normal_of_three_le hn
 
-theorem odd_card_units [Finite K] [CharP K 2] : Odd (Nat.card Kˣ) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨k, -, hk⟩ := FiniteField.card K 2
-  rw [Nat.card_units, Nat.card_eq_fintype_card, hk]
-  obtain ⟨j, hj⟩ : ∃ j, (k : ℕ) = j + 1 := ⟨(k : ℕ) - 1, by have := k.pos; omega⟩
-  rw [hj, pow_succ]
-  have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  exact ⟨2 ^ j - 1, by omega⟩
-
 theorem odd_relIndex_inn_inndiag [Finite K] [CharP K 2] :
     Odd ((MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range.relIndex
       (inndiag : Subgroup (MulAut (projectiveSL n K)))) := by
@@ -183,7 +175,7 @@ theorem odd_relIndex_inn_inndiag [Finite K] [CharP K 2] :
   rw [Subgroup.relIndex, hInn]
   refine Odd.of_dvd_nat ?_ (Subgroup.index_map_dvd _ (MonoidHom.rangeRestrict_surjective _))
   rw [SpecialLinearGroup.range_toGL_eq_ker_det, Subgroup.index_ker]
-  exact Odd.of_dvd_nat odd_card_units (Subgroup.card_subgroup_dvd_card _)
+  exact Odd.of_dvd_nat CGT.PushingUpLit.A78Sp4.odd_card_units (Subgroup.card_subgroup_dvd_card _)
 
 variable [CharP K 2]
 

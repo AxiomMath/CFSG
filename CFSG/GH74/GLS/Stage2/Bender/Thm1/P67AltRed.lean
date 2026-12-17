@@ -5,6 +5,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,22 +20,8 @@ section QuotAut
 
 variable {J : Type} [Group J]
 
-theorem map_center_eq (α : MulAut J) : (center J).map α.toMonoidHom = center J := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := Subgroup.mem_center_iff.1 hx (α.symm g)
-    apply α.symm.injective
-    simpa using h1
-  · intro hy
-    refine ⟨α.symm y, Subgroup.mem_center_iff.2 fun g => ?_, by simp⟩
-    apply α.injective
-    simpa using (Subgroup.mem_center_iff.1 hy (α g))
-
 @[expose] noncomputable def quotAut : MulAut J →* MulAut (J ⧸ center J) where
-  toFun α := QuotientGroup.congr (center J) (center J) α (map_center_eq α)
+  toFun α := QuotientGroup.congr (center J) (center J) α (map_center_aut α)
   map_one' := by
     ext x
     induction x using QuotientGroup.induction_on
@@ -44,26 +33,6 @@ theorem map_center_eq (α : MulAut J) : (center J).map α.toMonoidHom = center J
 
 theorem quotAut_mk (α : MulAut J) (x : J) :
     quotAut α (x : J ⧸ center J) = ((α x : J) : J ⧸ center J) := rfl
-
-theorem eq_one_of_forall_mem_center (hJ : Group.IsPerfect J) (α : MulAut J)
-    (h : ∀ x : J, x⁻¹ * α x ∈ center J) : α = 1 := by
-  have hfix : ∀ x y : J, α ⁅x, y⁆ = ⁅x, y⁆ := by
-    intro x y
-    have hx : α x = x * (x⁻¹ * α x) := by group
-    have hy : α y = y * (y⁻¹ * α y) := by group
-    rw [map_commutatorElement, hx, hy]
-    exact CFSG.SectionRank.commutatorElement_mul_mem_center x y (h x) (h y) ▸ rfl
-  have hle : ⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ ≤ α.toMonoidHom.eqLocus (MonoidHom.id J) := by
-    rw [Subgroup.commutator_le]
-    intro x _ y _
-    exact hfix x y
-  have htop : ⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ = ⊤ := by
-    have := hJ.commutator_eq_top
-    rwa [_root_.commutator_def] at this
-  rw [htop] at hle
-  ext x
-  have : x ∈ α.toMonoidHom.eqLocus (MonoidHom.id J) := hle (Subgroup.mem_top x)
-  exact this
 
 end QuotAut
 
@@ -275,7 +244,7 @@ theorem cf67_alt {N : Type} [Group N] (J : Subgroup N) (hJ : IsComponent J)
     have hρy : ρ y = y * (y⁻¹ * ρ y) := by group
     have hρc : ρ ⁅x, y⁆ = ⁅x, y⁆ := by
       rw [map_commutatorElement, hρx, hρy]
-      exact CFSG.SectionRank.commutatorElement_mul_mem_center x y hdx hdy
+      exact comm_mul_central x y hdx hdy
     have hcv : ((⁅x, y⁆ : ↥J) : N) ∈ centralizer ({(v₀ : N)} : Set N) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 := Subgroup.normalizerMonoidHom_apply_apply_coe J v₀ ⁅x, y⁆

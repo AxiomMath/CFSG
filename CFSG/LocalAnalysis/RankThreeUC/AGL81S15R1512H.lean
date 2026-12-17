@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankNT1
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512C
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512E
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512F
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -117,7 +118,7 @@ theorem exists_other_of_isUFour_gen (hK4a : K517_4a) (hK518 : K518) (hKSMU4 : KS
     exact ⟨hQ2, le_refl 3⟩
   have hdv : p ∣ indexQ d.1 ^ 2 - 1 := by
     rw [hd]
-    exact dvd_sq_sub_one_of_dvd_add_one_s15 hdvd
+    exact dvd_sq_sub_one_of_dvd_add_one hdvd
   obtain ⟨hp1, hp2'⟩ := hK4a ↥M (T.subgroupOf M) T₁ T₂ ctx.gn (S15CtxGen.good ctx) Ls hLs d
     hdr ⟨eLsq⟩ p hpP hdv
   have hinv := gnImg_le_normalizer_of_dvd_gnA (IsGNPair.le_normalizer₁ ctx.pair) hpP hp2
@@ -238,7 +239,7 @@ theorem false_of_other_component_isUFour_gen (hT : LieOddRankTable) (hKSMU4 : KS
     have h := Subgroup.card_map_dvd LI (toStar (T.subgroupOf M))
     rw [hLI.2] at h
     exact h3I.trans h
-  have h1LI : 1 ≤ CFSG.Open.pRank 3 LI := one_le_pRank_of_dvd _ Nat.prime_three h3LI
+  have h1LI : 1 ≤ CFSG.Open.pRank 3 LI := UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd _ Nat.prime_three h3LI
   have hneL : L ≠ LI := by
     intro h
     apply hne

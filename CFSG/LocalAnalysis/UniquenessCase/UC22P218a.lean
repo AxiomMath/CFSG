@@ -2,13 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_inner rhoL_fix_iff normalizer_le_normalizer_pCoreOf)
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_inner rhoL_fix_iff)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -67,7 +68,7 @@ theorem conj_mem_of_rhoL_eq {L T : Subgroup G} (hO : pCoreOf 2 L ≤ T) {s t x :
     rw [this, map_mul, map_inv, hst, inv_mul_cancel]
   have hfix : s⁻¹ * t * x⁻¹ * (s⁻¹ * t)⁻¹ * x⁻¹⁻¹ ∈ pCoreOf 2 L :=
     (rhoL_fix_iff L ⟨s⁻¹ * t, hcN⟩ ⟨x⁻¹, inv_mem hxL⟩).1 (by simp [hc1])
-  have hxO : x ∈ normalizer (pCoreOf 2 L : Set G) := normalizer_le_normalizer_pCoreOf L (le_normalizer hxL)
+  have hxO : x ∈ normalizer (pCoreOf 2 L : Set G) := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L (le_normalizer hxL)
   have h1 : x * (s⁻¹ * t * x⁻¹ * (s⁻¹ * t)⁻¹ * x⁻¹⁻¹) * x⁻¹ ∈ pCoreOf 2 L :=
     (mem_normalizer_iff.1 hxO _).1 hfix
   have h2 : x * s * x⁻¹ ∈ T ⊓ L := (mem_normalizer_iff.1 hxN s).1 hsT
@@ -87,7 +88,7 @@ theorem inf_normalizer_le_normalizer_of_inner {L T : Subgroup G} (hT : IsPGroup 
     obtain ⟨Q, hQ⟩ := hS
     have h : (CFSG.pCore 2 ↥L).map L.subtype ≤ T ⊓ L := by
       rw [← hQ]
-      exact map_mono (CFSG.fitting_pCore_le_sylow Q)
+      exact map_mono (BenderSuzuki.External.hkt_pCore_le_sylow Q)
     exact h.trans inf_le_left
   have key : ∀ x ∈ L ⊓ normalizer ((T ⊓ L : Subgroup G) : Set G), ∀ t ∈ T, x * t * x⁻¹ ∈ T := by
     intro x hx t ht

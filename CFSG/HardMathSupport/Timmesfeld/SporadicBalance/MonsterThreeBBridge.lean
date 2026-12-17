@@ -122,3 +122,33 @@ theorem toD_comp (B : Mat) (D D' : AD) :
   rw [ofFn_get!]
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
+
+end
+
+namespace CertificateChecks.Batch136200
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
+
+public theorem adEq_of_toD {D D' : _root_.Timmesfeld.M3B.AD} (h : toD D = toD D') :
+    _root_.Timmesfeld.M3B.adEq D D' = true := by
+  unfold _root_.Timmesfeld.M3B.adEq _root_.Timmesfeld.M3B.eeq
+  simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
+  have h1 := congrArg Prod.fst h
+  have h2 := congrArg Prod.snd h
+  refine ⟨fun i _ => ⟨fun j _ => ?_, ?_⟩, toZ_injective h2⟩
+  · have hi := congrArg Prod.fst (congrFun h1 i)
+    exact toZ_injective (congrFun hi j)
+  · have hi := congrArg Prod.snd (congrFun h1 i)
+    exact toZ_injective hi
+
+end CertificateChecks.Batch136200
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
+set_option linter.unusedSectionVars false
+variable {n : ℕ}
+
+public theorem betaC_zero_left (B : Fin n → Fin n → ZMod 3) (w : Fin n → ZMod 3) :
+    betaC n B 0 w = 0 := by
+  simp [betaC]
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF

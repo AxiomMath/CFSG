@@ -9,6 +9,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2TwMa
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryTwMain
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2InterfaceTw
 public import CFSG.ClassicalInvolution.Asc77.AscR10E18
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -110,7 +112,7 @@ theorem a2UnitaryImageTw_three (hadm : StatedLieAdmissible .twistedE6 0 p e) (hp
   have hB23' : (B23 (GaloisField p (2 * e)) p e).map α =
       ((stdRankOne (twistedE6Datum p e) (proj thetaE6)).map (MulAut.conj g).toMonoidHom).map
         (LeviE6.phiE6 p e) := by
-    rw [map_conj_map_of_hom, hg, ← hB12, ← map_conj_swapElt_B12 (GaloisField p (2 * e)) p e,
+    rw [map_map_conj_comm, hg, ← hB12, ← map_conj_swapElt_B12 (GaloisField p (2 * e)) p e,
       Subgroup.map_map, Subgroup.map_map]
     congr 1
     ext x
@@ -276,9 +278,9 @@ theorem a2BranchLeft_twistedE6_aux_three (hadm : StatedLieAdmissible .twistedE6 
   rcases a2_normalized_TwE6_three hadm hU hp2 hq3 hR₂'l hr₁ hc₂'R hor₁ ho₂' hcomm' hn' with
     ⟨W, hW⟩ | ⟨W, hW⟩
   · left
-    have h := linearBlockStandardPair_map_conj hW g
+    have h := StandardType.ggLinearBlockPair_map_conj hW g
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩
@@ -286,7 +288,7 @@ theorem a2BranchLeft_twistedE6_aux_three (hadm : StatedLieAdmissible .twistedE6 
     have h := CFSG.ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩

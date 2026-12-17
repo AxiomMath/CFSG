@@ -362,7 +362,7 @@ theorem kgFieldRestriction_orthogonalSelfDualBlock_of_semilinear
         (StatedSU m (Nat.card K ^ d) (AdjoinRoot a)) := by
       rw [← hC'eq]
       exact hC'.2.2
-    exact CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSU hq
+    exact l02qu4_two_le_of_isQuasisimple_statedSU hq
   by_cases hm : m = 2
   · subst m
     have hℓ : ℓ = 2 := CharP.eq (AdjoinRoot a) hU.charP ‹CharP (AdjoinRoot a) 2›
@@ -401,7 +401,7 @@ theorem kgFieldRestriction_orthogonalSelfDualBlock_of_semilinear
         simpa only [Nat.card_eq_fintype_card] using hQ2
       have hSU : C' = StatedSU 3 2 (AdjoinRoot a) := by
         simpa only [Nat.card_eq_fintype_card, hQ2'] using hC'eq
-      exact CFSG.StandardType.ResU3Three.not_isSolvable_of_isQuasisimple
+      exact Line63.H5.isQuasisimple_not_isSolvable
         (hSU ▸ hC'.2.2) (CFSG.StandardType.isSolvable_statedSU_three_two hE4)
 
     exact CFSG.StandardType.kgFieldRestriction_of_oneMarking_congr eC fC fSU

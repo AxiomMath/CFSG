@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.ChainLemmas
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Cover
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,17 +13,6 @@ open Subgroup Relation CFSG.EvenSporadicStandard.Solomon78
 open scoped Pointwise commutatorElement
 
 variable {H : Type} [Group H]
-
-theorem commutator_mul_commute {G : Type*} [Group G] {g₁ g₂ z₁ z₂ : G}
-    (h2 : Commute z₁ g₂) (h3 : Commute z₂ g₁) (h5 : Commute z₁ z₂) :
-    (g₁ * z₁) * (g₂ * z₂) * (g₁ * z₁)⁻¹ * (g₂ * z₂)⁻¹ = g₁ * g₂ * g₁⁻¹ * g₂⁻¹ := by
-  calc (g₁ * z₁) * (g₂ * z₂) * (g₁ * z₁)⁻¹ * (g₂ * z₂)⁻¹
-      = g₁ * (z₁ * g₂) * z₂ * z₁⁻¹ * g₁⁻¹ * z₂⁻¹ * g₂⁻¹ := by group
-    _ = g₁ * (g₂ * z₁) * z₂ * z₁⁻¹ * g₁⁻¹ * z₂⁻¹ * g₂⁻¹ := by rw [h2.eq]
-    _ = g₁ * g₂ * (z₁ * z₂ * z₁⁻¹) * g₁⁻¹ * z₂⁻¹ * g₂⁻¹ := by group
-    _ = g₁ * g₂ * z₂ * g₁⁻¹ * z₂⁻¹ * g₂⁻¹ := by rw [h5.eq]; group
-    _ = g₁ * g₂ * (z₂ * g₁⁻¹ * z₂⁻¹) * g₂⁻¹ := by group
-    _ = g₁ * g₂ * g₁⁻¹ * g₂⁻¹ := by rw [h3.inv_right.eq]; group
 
 variable {A P : Subgroup H} {s : H}
 
@@ -140,7 +131,7 @@ theorem exists_diag_cover_of_link5a [Finite H] (hAq : CFSG.IsQuasisimple ↥A)
   have hπ₀k : π₀.ker ≤ center ↥A := fun a ha => hker a (by
     have : (π₀ a : ↥δ.range) = 1 := ha
     exact congrArg Subtype.val this)
-  have hDq : CFSG.IsQuasisimple ↥δ.range := isQuasisimple_of_cover hAq π₀ hπ₀s hπ₀k
+  have hDq : CFSG.IsQuasisimple ↥δ.range := LocalCores.isQuasisimple_of_surjective hAq π₀ hπ₀s hπ₀k
   obtain ⟨e₁⟩ := cqEquiv_of_cover π₀ hπ₀s hπ₀k
   obtain ⟨e₂⟩ := hiso
   have hPDeq : P = δ.range :=

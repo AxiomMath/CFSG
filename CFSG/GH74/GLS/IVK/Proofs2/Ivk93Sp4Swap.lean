@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ModelJ
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Classify
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.IVK.Statements.Sec4
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -24,7 +28,7 @@ theorem psp4_two_comp_bound {J : Type} [Group J] [Finite J] {F : Type} [Field F]
   set ψ : J ≃* StatedProj (StatedSp 2 F) := φ.trans (MulAut.conj g⁻¹) with hψ
   have hψx : ψ x = g⁻¹ * φ x * g := by simp [hψ]
   have hC : (centralizer ({x} : Set J)).map ψ.toMonoidHom = centralizer ({ψ x} : Set _) :=
-    map_centralizer_singleton_equiv' ψ x
+    map_centralizer_singleton_eq ψ x
   have key : ∀ X : Subgroup J, IsPCompIn 2 (centralizer ({x} : Set J)) X →
       X.map ψ.toMonoidHom ≤ centralizer ({ψ x} : Set _) ∧
       IsPComponent 2 ((X.map ψ.toMonoidHom).subgroupOf (centralizer ({ψ x} : Set _))) := by
@@ -55,12 +59,12 @@ theorem psp4_two_comp_bound {J : Type} [Group J] [Finite J] {F : Type} [Field F]
 theorem isPCompIn_two_of_le_Ez {J : Type} [Group J] [Finite J] {x : J} {E : Subgroup J}
     (hE : E ≤ IVK.Ez x) (hn : IVK.Ez x ≤ normalizer (E : Set J)) (hq : IsQuasisimple ↥E) :
     IsPCompIn 2 (centralizer ({x} : Set J)) E := by
-  have hEC : E ≤ centralizer ({x} : Set J) := hE.trans (Ivk93Adapt.jm_Ez_le_centralizer x)
-  refine ⟨hEC, LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent ⟨?_, ?_⟩⟩
+  have hEC : E ≤ centralizer ({x} : Set J) := hE.trans (Lifted.Ez_le_centralizer x)
+  refine ⟨hEC, E2.isPComponent_two_of_component ⟨?_, ?_⟩⟩
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEC).symm hq
   · have hN1 : ((IVK.Ez x).subgroupOf (centralizer ({x} : Set J))).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer (Ivk93Adapt.jm_Ez_le_centralizer x)).mpr
-        (Ivk93Adapt.jm_centralizer_le_normalizer_Ez x)
+      (Subgroup.normal_subgroupOf_iff_le_normalizer (Lifted.Ez_le_centralizer x)).mpr
+        (Lifted.centralizer_le_normalizer_Ez x)
     have hle : E.subgroupOf (centralizer ({x} : Set J)) ≤
         (IVK.Ez x).subgroupOf (centralizer ({x} : Set J)) := fun g hg => hE hg
     refine Subgroup.IsSubnormal.step _ _ hle hN1.isSubnormal ?_
@@ -105,8 +109,8 @@ theorem psp4_swap {J : Type} [Group J] [Finite J] {q q₁ q₂ : ℕ} (hq : Odd 
   have hne : E₁ ≠ E₂ := by
     intro heq
     have h1 : Nat.card ↥(E₁ ⊓ E₂) = Nat.card ↥E₁ := by rw [← heq, inf_idem]
-    rw [hE₁E₂, Nat.card_zpowers, h.ord, card_of_hasSL2Model hsl] at h1
-    have := sl2_card_mono h5
+    rw [hE₁E₂, Nat.card_zpowers, h.ord, Ivk93Adapt.card_eq_of_hasSL2Model hsl] at h1
+    have := mul_sq_sub_one_mono h5
     norm_num at this
     omega
   obtain ⟨F, hF, hFin, hFq, ⟨φ⟩⟩ := hK

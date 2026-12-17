@@ -47,7 +47,7 @@ theorem le_oTwoPrime_of_isL2Quot_of_two_le {A E : Subgroup G} [Finite ↥A] {n :
     have e : (↥A ⧸ D.subgroupOf A) ≃* oTwoQuot ↥A :=
       QuotientGroup.quotientMulEquivOfEq hqe
     exact e.isSimpleGroup_congr.mpr
-      (CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hn hq)
+      (Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hn hq)
   have hcard : Nat.card (↥A ⧸ D.subgroupOf A) = 2 ^ n * (4 ^ n - 1) := by
     have e : (↥A ⧸ D.subgroupOf A) ≃* (↥A ⧸ CFSG.pCore 2 ↥A) :=
       QuotientGroup.quotientMulEquivOfEq hqe

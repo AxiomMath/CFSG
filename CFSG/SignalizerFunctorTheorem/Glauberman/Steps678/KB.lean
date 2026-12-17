@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Solvable
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.SettingAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem primeComplement_spec (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 
       signalizerCommonFixed p 1 A θ ≤ Subgroup.normalizer (primeComplement p q A θ : Set G) := by
   have hq' := prime_of_two_or_three hq
   have hcomplete := h.locallyComplete.2 q (mem_spectrum h hq)
-  have hctrl := signalizer_prime_completion_control p 1 h.prime A h.elementary (large_two h) θ
+  have hctrl := signalizer_prime_completion_control p 1 h.prime A h.elementary (Setting.large_two h) θ
     h.conditions (signalizerSpectrum p 1 A θ \ {q}) hcomplete.1
   refine ⟨⟨hctrl.1, hcomplete.2⟩, ?_, hctrl.2.2.1⟩
   apply (prime_supported_complement_singleton_iff_coprime q hq' _).mp
@@ -57,14 +59,14 @@ theorem hyperplaneMeetJoin_le_core (h : Setting p A θ) {q : ℕ} {B : Subgroup 
 theorem core_le_primeComplement (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
     {B : Subgroup G} : signalizerHyperplaneCore p 1 q A B θ ≤ primeComplement p q A θ :=
   (signalizer_hyperplane_core_properties p 1 q h.prime (prime_of_two_or_three hq) A B
-    h.elementary (large_two h) θ h.conditions h.locallyComplete (mem_spectrum h hq)).1
+    h.elementary (Setting.large_two h) θ h.conditions h.locallyComplete (mem_spectrum h hq)).1
 
 theorem hyperplaneCommonFixed_le_normalizer_core (h : Setting p A θ) {q : ℕ}
     (hq : q = 2 ∨ q = 3) {B : Subgroup G} :
     signalizerHyperplaneCommonFixed p 1 A B θ ≤
       Subgroup.normalizer (signalizerHyperplaneCore p 1 q A B θ : Set G) :=
   (signalizer_hyperplane_core_properties p 1 q h.prime (prime_of_two_or_three hq) A B
-    h.elementary (large_two h) θ h.conditions h.locallyComplete (mem_spectrum h hq)).2.2
+    h.elementary (Setting.large_two h) θ h.conditions h.locallyComplete (mem_spectrum h hq)).2.2
 
 theorem hyperplaneMeetJoin_le_primeComplement (h : Setting p A θ) {q : ℕ}
     (hq : q = 2 ∨ q = 3) : hyperplaneMeetJoin p q A θ ≤ primeComplement p q A θ := by
@@ -102,7 +104,7 @@ theorem le_hyperplaneMeetJoin (h : Setting p A θ) {q : ℕ} {H : Subgroup G}
     (hcore : ∀ S ∈ signalizerFunctorEk p 1 A, H ⊓ θ S ≤ primeCoreIn ({q}ᶜ : Set ℕ) (θ S)) :
     H ≤ hyperplaneMeetJoin p q A θ := by
   have hgen := generation_hyperplanes h.prime h.elementary (large_sq h) hH.1.1
-    (coprime_card h hH.1)
+    (Setting.coprime_card h hH.1)
   refine le_trans (le_of_eq hgen.symm) ?_
   refine iSup₂_le fun B hB => ?_
   refine le_trans ?_ (le_iSup₂ (f := fun B (_ : B ∈ Coprime.hyperplanes p A) =>
@@ -116,8 +118,8 @@ theorem hyperplaneMeetJoin_inf_le (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨
     {H : Subgroup G} (hH : solvableSignalizerCompatible p 1 A θ H) :
     hyperplaneMeetJoin p q A θ ⊓ H ≤ primeCoreIn ({q}ᶜ : Set ℕ) H := by
   have hq' := prime_of_two_or_three hq
-  refine le_primeCoreIn_of_commutators h.prime hq' (actor_ne h hq) h.elementary (large_sq h)
-    hH.1.1 hH.2 (coprime_card h hH.1) inf_le_right
+  refine le_primeCoreIn_of_commutators h.prime hq' (Setting.p_ne h hq) h.elementary (large_sq h)
+    hH.1.1 hH.2 (Setting.coprime_card h hH.1) inf_le_right
     ((coprime_hyperplaneMeetJoin h hq).of_dvd_right (Subgroup.card_dvd_of_le inf_le_left)) ?_
   intro B hB
   have hfix := signalizer_compatible_hyperplane_fixed_le p 1 A B H θ hH.1
@@ -154,7 +156,7 @@ theorem primeCoreIn_thetaCentralizer_le (h : Setting p A θ) {q : ℕ} (hq : q =
   have hPL : P ≤ θ S := hPCA.trans (commonFixed_le_value hS)
   have hLPcomp : signalizerCompatible p 1 A θ (θ S ⊓ Subgroup.centralizer (P : Set G)) :=
     signalizer_compatible_of_le p 1 A θ hLcomp.1 inf_le_left
-      (normalizer_inf_of_le A _ _ hLcomp.1.1 (le_normalizer_centralizer hPcomp.1.1))
+      (normalizer_inf_of_le A _ _ hLcomp.1.1 (le_normalizer_centralizer_of hPcomp.1.1))
   have hLP_le_D : θ S ⊓ Subgroup.centralizer (P : Set G) ≤ thetaCentralizer p A θ P :=
     le_thetaCentralizer h hP0 hPcomp hLPcomp inf_le_right
   have hLPN : θ S ⊓ Subgroup.centralizer (P : Set G) ≤ Subgroup.normalizer
@@ -169,7 +171,7 @@ theorem primeCoreIn_thetaCentralizer_le (h : Setting p A θ) {q : ℕ} (hq : q =
     normalizer_inf_of_le _ _ _ hLPN (inf_le_left.trans Subgroup.le_normalizer)
   have hXcop : Nat.Coprime q (Nat.card
       (primeCoreIn ({q}ᶜ : Set ℕ) (thetaCentralizer p A θ P) ⊓ θ S : Subgroup G)) :=
-    (coprime_primeCoreIn hq' _).of_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
+    (Quadratic.lift_primeCoreIn_cop hq' _).of_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
   exact (le_primeCoreIn_compl hq' hX_le hXnorm hXcop).trans
     (primeCoreIn_inf_centralizer_le hq' (isSolvable_of_compat hLcomp) hPL hP)
 
@@ -188,11 +190,11 @@ theorem thetaCentralizer_le_normalizer (h : Setting p A θ) {q : ℕ} (hq : q = 
     rw [hbot, Subgroup.card_bot] at hF2
     have : 1 < q ^ 2 := Nat.one_lt_pow two_ne_zero hq'.one_lt
     omega
-  have hFcomp := compat_of_le_commonFixed hq' (elementary_abelian_isPGroup q F hF) hFCA
+  have hFcomp := compat_of_le_commonFixed hq' (RankThreeCoreUniqueness.Helpers.elementary_isPGroup q F hF) hFCA
   have hSF : ∀ S ∈ signalizerFunctorEk q 1 F, S ≤ F ∧ S ≠ ⊥ ∧ IsPGroup q S ∧
       S ≤ signalizerCommonFixed p 1 A θ := by
     intro S hS
-    have hSq : IsPGroup q S := elementary_abelian_isPGroup q S
+    have hSq : IsPGroup q S := RankThreeCoreUniqueness.Helpers.elementary_isPGroup q S
       (elementary_abelian_of_le q hF hS.1)
     refine ⟨hS.1, ?_, hSq, hS.1.trans hFCA⟩
     intro hbot
@@ -210,7 +212,7 @@ theorem thetaCentralizer_le_normalizer (h : Setting p A θ) {q : ℕ} (hq : q = 
           (hyperplaneMeetJoin p q A θ ⊓ Subgroup.centralizer (S : Set G)) :=
         signalizer_compatible_of_le p 1 A θ (compat_hyperplaneMeetJoin h hq).1 inf_le_left
           (normalizer_inf_of_le A _ _ (actor_le_normalizer_hyperplaneMeetJoin h q)
-            (le_normalizer_centralizer hScomp.1.1))
+            (le_normalizer_centralizer_of hScomp.1.1))
       have h1 : hyperplaneMeetJoin p q A θ ⊓ Subgroup.centralizer (S : Set G) ≤
           thetaCentralizer p A θ S := le_thetaCentralizer h hS0 hScomp hKC inf_le_right
       have h2 := hyperplaneMeetJoin_inf_le h hq (compat_thetaCentralizer h hS0 hScomp)

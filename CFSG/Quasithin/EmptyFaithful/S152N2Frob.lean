@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152FinSmall
 public import CFSG.Quasithin.EmptyFaithful.S152N2Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -67,33 +68,6 @@ theorem frob_equiv {X Y : Type} [Group X] [Group Y] (hX : IsFrob20 X) (hY : IsFr
     simp
   exact ⟨e.symm.trans ((SemidirectProduct.congr fn fg hcompat).trans e')⟩
 
-theorem exists_normal_sylow_five {X : Type} [Group X] [Finite X] (hcard : Nat.card X = 20) :
-    ∃ N : Subgroup X, N.Normal ∧ Nat.card N = 5 := by
-  have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h5 : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 5 X) := inferInstance
-  have hPcard : Nat.card (P : Subgroup X) = 5 := by
-    rw [P.card_eq_multiplicity, hcard]
-    have : (20 : ℕ).factorization 5 = 1 := S152Fin.factorization_twenty_five
-    rw [this]
-    norm_num
-  have hidx : (P : Subgroup X).index = 4 := by
-    have := (P : Subgroup X).card_mul_index
-    rw [hPcard, hcard] at this
-    omega
-  have hn5 : Nat.card (Sylow 5 X) = 1 := by
-    have h1 := card_sylow_modEq_one 5 X
-    have h2 := P.card_dvd_index
-    rw [hidx] at h2
-    have hle : Nat.card (Sylow 5 X) ≤ 4 := Nat.le_of_dvd (by norm_num) h2
-    have hpos : 0 < Nat.card (Sylow 5 X) := Nat.card_pos
-    unfold Nat.ModEq at h1
-    interval_cases h : Nat.card (Sylow 5 X) <;> simp_all
-  have hsub : Subsingleton (Sylow 5 X) := by
-    have : Nat.card (Sylow 5 X) ≤ 1 := hn5.le
-    exact (Finite.card_le_one_iff_subsingleton).mp (by simpa [Nat.card_eq_fintype_card] using this)
-  exact ⟨P, Sylow.normal_of_subsingleton P, hPcard⟩
-
 theorem isFrob20_of_selfCentralizing {X : Type} [Group X] [Finite X] (hcard : Nat.card X = 20)
     {N : Subgroup X} [N.Normal] (hN : Nat.card N = 5)
     (hc : ∀ x : X, (∀ n ∈ N, x * n = n * x) → x ∈ N) : IsFrob20 X := by
@@ -115,7 +89,7 @@ theorem isFrob20_of_selfCentralizing {X : Type} [Group X] [Finite X] (hcard : Na
 theorem isFrob20_of_pCore {X : Type} [Group X] [Finite X] (hcard : Nat.card X = 20)
     (hO : CFSG.Open.pCore 2 X = ⊥) : IsFrob20 X := by
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨N, hNn, hN⟩ := exists_normal_sylow_five hcard
+  obtain ⟨N, hNn, hN⟩ := exists_normal_five hcard
   have hidx : N.index = 4 := by
     have := N.card_mul_index
     rw [hN, hcard] at this
@@ -170,7 +144,7 @@ theorem frobenius20IsSz2 : Frobenius20IsSz2 := by
   intro X _ _ hcard hN
   obtain ⟨N, hNn, hN5, hc⟩ := hN
   have hX : IsFrob20 X := isFrob20_of_selfCentralizing hcard hN5 hc
-  have hSz : Nat.card ↥(CFSG.Open.Sz 0) = 20 := card_sz_zero_eq_twenty
+  have hSz : Nat.card ↥(CFSG.Open.Sz 0) = 20 := CFSG.Quasithin.card_sz_zero
   have hfin : Finite ↥(CFSG.Open.Sz 0) := Nat.finite_of_card_ne_zero (by rw [hSz]; norm_num)
   have hS : IsFrob20 ↥(CFSG.Open.Sz 0) := isFrob20_of_pCore hSz pCore_two_sz_zero_eq_bot
   exact frob_equiv hX hS

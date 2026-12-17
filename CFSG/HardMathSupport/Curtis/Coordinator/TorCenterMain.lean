@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.AscEightFourAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.HardMathSupport.Curtis.Coordinator.BlockGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoToralCenterDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -26,14 +29,6 @@ theorem nine_dvd_two_pow_sub_one {e : ℕ} (he : Even e) (h3 : 3 ∣ e) : 9 ∣ 
   have := Nat.sub_dvd_pow_sub_pow 64 1 m
   rw [one_pow] at this
   exact (show 9 ∣ 64 - 1 by norm_num).trans this
-
-theorem three_dvd_two_pow_sub_one {e : ℕ} (he : Even e) : 3 ∣ 2 ^ e - 1 := by
-  obtain ⟨k, rfl⟩ := he
-  have h : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [h]
-  have := Nat.sub_dvd_pow_sub_pow 4 1 k
-  rw [one_pow] at this
-  exact (show 3 ∣ 4 - 1 by norm_num).trans this
 
 variable {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
 
@@ -76,7 +71,7 @@ theorem toral_setup (hZ : KFactFixCensusCenter)
   have hodd := odd_card_center_barM_of_isWeakSBlock hL
   have h3 : 3 ∣ Nat.card (Subgroup.center ↥(barM M L)) := by
     set z : ↥(barM M L) := ⟨ζ, hζL⟩ with hz
-    have hzc : z ∈ Subgroup.center ↥(barM M L) := (mem_center_iff_mem_centralizer z).mpr hζC
+    have hzc : z ∈ Subgroup.center ↥(barM M L) := (mem_center_subtype_iff z).mpr hζC
     have hz3 : z ^ 3 = 1 := Subtype.ext (by simpa [hz] using hζ3)
     have hz1 : z ≠ 1 := fun h => hζ1 (by simpa [hz] using congrArg Subtype.val h)
     have hord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
@@ -100,7 +95,7 @@ theorem field_facts {e : ℕ} (he : Even e) (he2 : 2 ≤ e) :
   have hk : Nat.card (GaloisField 2 e) = 2 ^ e := GaloisField.card 2 e (by omega)
   refine ⟨hk, ?_⟩
   obtain ⟨ω, hω⟩ := exists_primitiveRoot_of_dvd (K := GaloisField 2 e) (d := 3)
-    (by rw [hk]; exact three_dvd_two_pow_sub_one he)
+    (by rw [hk]; exact three_dvd_two_pow_sub_one_of_even he)
   exact ⟨ω, hω.ne_one (by norm_num), hω.pow_eq_one⟩
 
 theorem blockPL_le_normalizer (hA : Asc81bHyp M S) :

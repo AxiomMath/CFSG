@@ -35,37 +35,6 @@ section Component
 
 variable {τ : Tag} {K : Type} [Field K] [Finite K]
 
-theorem isQuasisimple_componentRootSpan_of_five (hK : ringChar K ≠ 2) (h5 : 5 ≤ Nat.card K)
-    (χ : Multiplicative (Fin τ.rank → ℤ) →* ℤˣ) (i : KernelComponent χ) :
-    CFSG.IsQuasisimple (componentRootSpan K χ i) := by
-  induction i using Quotient.inductionOn with
-  | h a =>
-  obtain ⟨α, hα⟩ := a
-  have hΨ := isRootComponent_componentRoots (χ := χ) ⟦⟨α, hα⟩⟧
-  have hαΨ : α ∈ componentRoots χ ⟦⟨α, hα⟩⟧ := ⟨hα, rfl⟩
-  by_cases h2 : 2 < (componentRoots χ ⟦⟨α, hα⟩⟧).ncard
-  · exact (odd_sign_root_component_quasisimple τ K χ _).2.2 hK h2
-  · have hsub : ({α, -α} : Set (Fin τ.rank → ℤ)) ⊆ componentRoots χ ⟦⟨α, hα⟩⟧ :=
-      Set.insert_subset hαΨ (Set.singleton_subset_iff.2 (hΨ.neg_mem α hαΨ))
-    have hfin : (componentRoots χ ⟦⟨α, hα⟩⟧).Finite :=
-      (finite_setOf_isRoot τ).subset fun β hβ => hΨ.isRoot β hβ
-    have hne : α ≠ -α := fun h => (hΨ.isRoot α hαΨ).ne_zero (funext fun j => by
-      have := congrFun h j
-      simp only [Pi.neg_apply] at this
-      simp only [Pi.zero_apply]
-      omega)
-    have hcard : ({α, -α} : Set (Fin τ.rank → ℤ)).ncard = 2 := Set.ncard_pair hne
-    have heq : componentRoots χ ⟦⟨α, hα⟩⟧ = {α, -α} :=
-      (Set.eq_of_subset_of_ncard_le hsub (by rw [hcard]; omega) hfin).symm
-    have hS : componentRootSpan K χ ⟦⟨α, hα⟩⟧ = rootSubgroup τ K α ⊔ rootSubgroup τ K (-α) := by
-      change rootSpan τ K (componentRoots χ ⟦⟨α, hα⟩⟧) = _
-      rw [heq, OddToralFixed.rootSpan_pair]
-    obtain ⟨-, -, -, hfinK⟩ := odd_arbitrary_root_pair_SL2_p_components τ K hK
-      (hΨ.isRoot α hαΨ)
-    obtain ⟨-, h5'⟩ := @hfinK inferInstance
-    rw [hS]
-    exact (h5' h5).1
-
 theorem exists_isComponentOf_rankOne_fixedGroup (hK : ringChar K ≠ 2) (h5 : 5 ≤ Nat.card K)
     (a : Fin τ.rank → Kˣ) (ha : ∀ i, a i = 1 ∨ a i = -1) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) (hχ : rootChar a γ = 1) :
@@ -116,9 +85,9 @@ theorem exists_isComponentOf_rankOne_fixedGroup (hK : ringChar K ≠ 2) (h5 : 5 
     have := h x k hx' hk
     rw [hker] at this
     exact this
-  refine ⟨hle1.trans hle2, isSubnormal_trans (isSubnormal_of_normal_subgroupOf hle1 hn1)
-    (isSubnormal_of_normal_subgroupOf hle2 hn2), ?_⟩
-  have hq : CFSG.IsQuasisimple ↥SΨ := isQuasisimple_componentRootSpan_of_five hK h5 χ i
+  refine ⟨hle1.trans hle2, IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hle1 hn1)
+    (Quasithin.A3.subnormal_of_normal hle2 hn2), ?_⟩
+  have hq : CFSG.IsQuasisimple ↥SΨ := ModelFacts.isQuasisimple_componentRootSpan_of_five_le hK h5 χ i
   exact (AssemblyBPredicates.isQuasisimple_iff_native _).mpr
     ((isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hSΨadj)).2 hq)
 
@@ -146,16 +115,6 @@ theorem rootDiagAut_xPar (a : Fin τ.rank → Kˣ) {γ : Fin τ.rank → ℤ} (h
   congr 1
   ring
 
-theorem rootChar_single_eq (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar a (Pi.single i 1) = a i := by
-  have := rootChar_nsmul_single a i 1
-  rwa [one_smul, pow_one] at this
-
-theorem rootChar_neg_eq_inv (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  refine eq_inv_of_mul_eq_one_right ?_
-  rw [← rootChar_add, add_neg_cancel, rootChar_zero]
-
 theorem shortRootModelFact_adjoint {p e : ℕ} [Fact p.Prime] (τ : Tag) (hp2 : p ≠ 2)
     (h5 : 5 ≤ p ^ e) :
     ShortRootModelFact (CFSG.LieType.Steinberg.Adjoint.adjDatum (rootOperatorFamily τ)
@@ -169,10 +128,10 @@ theorem shortRootModelFact_adjoint {p e : ℕ} [Fact p.Prime] (τ : Tag) (hp2 : 
     exact hp2
   intro b hb
   refine ⟨rootDiagAut τ (GaloisField p e) b, fun i c => ?_, fun i c => ?_, fun i hbi => ?_⟩
-  · rw [rootDiagAut_xPar b (isRoot_single τ i) c, rootChar_single_eq]
-  · rw [rootDiagAut_xPar b (isRoot_neg_single τ i) c, rootChar_neg_eq_inv, rootChar_single_eq]
+  · rw [rootDiagAut_xPar b (isRoot_single τ i) c, RankThree.PartOne.KE.CTTorus.rootChar_single]
+  · rw [rootDiagAut_xPar b (isRoot_neg_single τ i) c, G2D4Models.rootChar_neg_inv, RankThree.PartOne.KE.CTTorus.rootChar_single]
   · have hγ : rootChar b (Pi.single i 1 : Fin τ.rank → ℤ) = 1 := by
-      rw [rootChar_single_eq]
+      rw [RankThree.PartOne.KE.CTTorus.rootChar_single]
       exact hbi
     obtain ⟨Q₀, hQ₀, hQ⟩ := exists_isComponentOf_rankOne_fixedGroup (τ := τ)
       (K := GaloisField p e) hK (by rw [hcard]; exact h5) b hb (isRoot_single τ i) hγ

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.U3S1348S
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigRank
 public import CFSG.Quasithin.H13.U3S1348G
 public import CFSG.Quasithin.H13.U3S1348Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,19 +16,12 @@ open CFSG.Quasithin.H13.A6 CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-theorem pCoreOf_le_pCoreOf_of_le_of_le {H Y : Subgroup G} (hOY : pCoreOf 2 H ≤ Y)
-    (hYH : Y ≤ H) : pCoreOf 2 H ≤ pCoreOf 2 Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hOY ?_
-    (pCoreOf_isPGroup 2 H)
-  exact (normal_subgroupOf_iff_le_normalizer hOY).2 (hYH.trans (le_normalizer_pCoreOf 2 H))
-
 theorem s134_isHStar_IT {H I M : Subgroup G} (hTsyl : IsSylowTwoOf T H) (hIH : I ≤ H)
     (hO2H : pCoreOf 2 H ≠ ⊥) (hTM : T ≤ M) (hIM : ¬ I ≤ M) (h3 : T.relIndex (I ⊔ T) = 3) :
     IsHStar T M (I ⊔ T) := by
-  have hOT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hOT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hO : pCoreOf 2 (I ⊔ T) ≠ ⊥ := fun h => hO2H (le_bot_iff.1 (h ▸
-    pCoreOf_le_pCoreOf_of_le_of_le (hOT.trans le_sup_right) (sup_le hIH hTsyl.1)))
+    GroupTheory.GomiThm45Counterexample.pCoreOf_le_pCoreOf_g45r (hOT.trans le_sup_right) (sup_le hIH hTsyl.1)))
   refine ⟨⟨le_sup_right, hO⟩, fun h => hIM (le_sup_left.trans h), fun Y hY hYIT hYM => ?_⟩
   rcases eq_or_eq_of_relIndex_three h3 hY.1 hYIT with h | h
   · exact absurd (h ▸ hTM) hYM
@@ -98,7 +93,7 @@ theorem stmt13_4_8_of (hC137 : C137StatementFiveZ)
     hZ
   have hzV : S.zV ∈ quasithinOmegaOneCenter T ⊓ centralizer (L : Set G) ⊓ (VH ⊔ zpowers z) := by
     refine ⟨⟨mem_quasithinOmegaOneCenter_iff.2 ⟨S.V_le_T S.zV_mem_V, ?_, S.zV_sq⟩,
-      (S.mem_ZV_iff.2 (Or.inr rfl)).2⟩, mem_sup_left (hZ (S.mem_ZV_iff.2 (Or.inr rfl)))⟩
+      (S.mem_ZV_iff.2 (Or.inr rfl)).2⟩, Subgroup.mem_sup_left (hZ (S.mem_ZV_iff.2 (Or.inr rfl)))⟩
     refine mem_centralizer_iff.2 fun t ht => ?_
     have h1 := S.conj_zV ⟨t, S.frame.T_le ht⟩
     calc t * S.zV = (t * S.zV * t⁻¹) * t := by group
@@ -163,7 +158,7 @@ theorem stmt13_4_8_of (hC137 : C137StatementFiveZ)
     rw [hHMeq] at hiM
     have e : h = i * (i⁻¹ * h) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mem_sup_right hi))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hi))
       ((sup_le (le_sup_left.trans le_sup_left) le_sup_right : L₁ ⊔ T ≤ L₁ ⊔ I ⊔ T) hiM)
   obtain ⟨τ, hτJ, hτK, hτ1, -⟩ := s134_exists_tau S P hHz hsolv hred hcR hJ B hcard hK𝓘
   obtain ⟨hCq, hCO⟩ := s134_quot_C S he hHz hred hcR hJ B.hb hK hIK hHK hτJ hτK hτ1 hTH9
@@ -172,7 +167,7 @@ theorem stmt13_4_8_of (hC137 : C137StatementFiveZ)
   have hCH : C ≤ H := inf_le_left
   have hHU := s134_le_normalizer_U hred.2.2.1 hHN hHK
   have hHC : H ≤ normalizer (C : Set G) := fun h hh =>
-    mem_normalizer_inf_of (le_normalizer hh) (mem_normalizer_centralizer_of_mem (hHU hh))
+    mem_normalizer_inf_of (le_normalizer hh) (mem_normalizer_centralizer_of_mem_normalizer (hHU hh))
   have hHq : quasithinO2QuotientIso H (Perm (Fin 3) × Perm (Fin 3)) := by
     refine quasithinO2QuotientIso_prod hIH hCH hHI hHC (fun h hh => ?_) ?_ hIq hCq ?_ hCO
     · obtain ⟨i, hi, hiC⟩ := s134_exists_I_mul hred.2.2.1 B.hb hK hIK hHN hHK hh
@@ -180,14 +175,14 @@ theorem stmt13_4_8_of (hC137 : C137StatementFiveZ)
     · intro x hx
       exact hs1.2 (mem_inf.2 ⟨hx.1,
         s134_I_inf_CU_le hred.2.2.1 B.hb hK hIK hIN (mem_inf.2 ⟨hx.1, hx.2.2⟩)⟩)
-    · exact le_antisymm (le_inf (pCoreOf_le 2 I) (pCoreOf_le_pCoreOf hIH hHI))
+    · exact le_antisymm (le_inf (pCoreOf_le 2 I) (S1549D.pCoreOf_le_pCoreOf_of_normalizes hIH hHI))
         (inf_pCoreOf_le_pCoreOf_of_le hIH)
   have hTI : T ≤ normalizer (I : Set G) := hTH.trans hHI
   have hsylIT : IsSylowTwoOf T (I ⊔ T) := A5.isSylowTwoOf_of_le S.h13.sylow le_sup_right
   have hIT3 : T.relIndex (I ⊔ T) = 3 := (quot_S3_sup hTI hsylIT hIq).2
   have hstar : IsHStar T M (I ⊔ T) := s134_isHStar_IT hTsyl hIH hO2H S.T_le_NL hIM hIT3
   have hL1T3 : T.relIndex (L₁ ⊔ T) = 3 := by
-    rw [relIndex_sup_eq (s134_T_le_normalizer_L1 S), s134_relIndex_L1T S he]
+    rw [burnsideF429_relIndex_sup (s134_T_le_normalizer_L1 S), s134_relIndex_L1T S he]
   have hL1TM : L₁ ⊔ T ≤ M := hHMeq ▸ inf_le_right
   refine ⟨(quasithinO2QuotientIso_iff L _).2 he, hIq, hIcard, hHeq, hHq, hstar,
     fun X hXs hXH => ?_⟩

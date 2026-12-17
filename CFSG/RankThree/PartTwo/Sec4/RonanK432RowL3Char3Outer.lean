@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432OuterTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL3Tools
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearFlagElation
 
 public section
 
@@ -15,18 +17,12 @@ open Matrix
 open scoped MatrixGroups
 open CFSG.Assembly.RankThreeEven (projSL)
 
-theorem nat_card_galoisField_three_three : Nat.card (GaloisField 3 3) = 27 :=
-  (GaloisField.card 3 3 (by norm_num)).trans (by norm_num)
-
 section Char3
 
 variable {K : Type} [Field K] [CharP K 3]
 
-theorem scalars_three_eq_bot_char_three : scalars 3 K = ⊥ := by
-  rw [scalars_eq_center, center_SL_three_eq_bot K]
-
 theorem proj_three_injective_char_three : Function.Injective (proj 3 K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_three_eq_bot_char_three]
+  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, HardMathSupport.Meierfrankenfeld.LieOdd.scalars_eq_bot_of_charP_three]
 
 omit [CharP K 3] in
 theorem isInnerAut_of_mem_linearAutGroup_char_three [Finite K] (hcop : (Nat.card Kˣ).Coprime 3)
@@ -107,9 +103,9 @@ end Char3
 
 theorem outerRow_SL_three_gf_twentyseven : OuterRow SL(3, GaloisField 3 3) := by
   refine outerRow_of_fixed_card_dvd (center_SL_three_eq_bot (GaloisField 3 3)) fun α hα hout => ?_
-  obtain ⟨H, hH, hcard⟩ := exists_fix_card_char_three nat_card_galoisField_three_three hα hout
+  obtain ⟨H, hH, hcard⟩ := exists_fix_card_char_three card_galoisField_three_three hα hout
   refine ⟨H, 5616, hH, ⟨1, by rw [hcard, mul_one]⟩, ?_⟩
-  rw [card_sl_three_eq, nat_card_galoisField_three_three]
+  rw [card_sl_three_eq, card_galoisField_three_three]
   norm_num
 
 theorem outerRow_projSL_three_gf_twentyseven : OuterRow (projSL 3 (GaloisField 3 3)) :=

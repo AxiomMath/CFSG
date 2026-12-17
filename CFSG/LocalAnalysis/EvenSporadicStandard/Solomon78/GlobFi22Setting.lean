@@ -32,7 +32,7 @@ theorem fi22_quasisimple_center
   have hq : CFSG.Open.IsQuasisimple ↥fi22OuterM :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
       CFSG.RankThree.Native.Fi22U.fi22OuterM_isQuasisimple
-  refine ⟨CFSG.Fischer.Classification.Recognition.R3.isQuasisimple_of_mulEquiv ε.symm hq, ?_⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv ε.symm hq, ?_⟩
   have hc : (center ↥(K.subgroupOf L)).map ε.toMonoidHom = center ↥fi22OuterM :=
     Subgroup.map_center_eq ε
   rw [← CFSG.RankThree.Native.Fi22U.card_center_fi22OuterM, ← hc,

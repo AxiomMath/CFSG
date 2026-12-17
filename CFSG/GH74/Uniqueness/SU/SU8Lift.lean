@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU8LocA
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -190,7 +192,7 @@ theorem LiftHyp.out (h : LiftHyp O L A n i e) : LiftOut O L A n := by
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h2
       exact h2.symm
     have h1 := hloc.eq_one_of_mem_centralizer hxK hxc
-    exact eq_one_of_mem_odd h.odd ((QuotientGroup.eq_one_iff x).mp h1) (k := 1)
+    exact eq_one_of_mem_odd h.odd ((QuotientGroup.eq_one_iff x).mp h1) (a := 1)
       (by simpa [pow_one, sq] using h.exp x (Subgroup.mem_inf.mp hx0).1)
   · intro g hg c hcA hc
     have hd : g * c * g⁻¹ ∈ A := hconj g hg c hcA
@@ -200,7 +202,7 @@ theorem LiftHyp.out (h : LiftHyp O L A n i e) : LiftOut O L A n := by
       rw [this, ← commutatorElement_inv]
       exact O.inv_mem h1
     have h3 : (g * c * g⁻¹) * c⁻¹ = 1 := by
-      refine eq_one_of_mem_odd h.odd h2 (k := 1) ?_
+      refine eq_one_of_mem_odd h.odd h2 (a := 1) ?_
       have hm : (g * c * g⁻¹) * c⁻¹ ∈ A := A.mul_mem hd (A.inv_mem hcA)
       simpa [pow_one, sq] using h.exp _ hm
     exact mul_inv_eq_one.mp h3

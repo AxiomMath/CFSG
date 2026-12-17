@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,27 +17,6 @@ open CFSG.Open
         ∃ g : K, A.map (MulAut.conj g).toMonoidHom ≤ (P : Subgroup K) ∧
           A.map (MulAut.conj g).toMonoidHom ≠ A
 
-private theorem relIndex_eq_relIndex_sup {G : Type} [Group G] [Finite G] (S N : Subgroup G)
-    [N.Normal] : S.relIndex N = S.relIndex (S ⊔ N) := by
-  have h1 : N.relIndex (S ⊔ N) = N.relIndex S := Subgroup.relIndex_sup_right S N
-  have h2 := Subgroup.relIndex_mul_card S N
-  have h3 := Subgroup.relIndex_mul_card S (S ⊔ N)
-  have h4 := Subgroup.relIndex_mul_card N (S ⊔ N)
-  have h5 := Subgroup.relIndex_mul_card N S
-  rw [inf_eq_left.mpr le_sup_left] at h3
-  rw [inf_eq_left.mpr le_sup_right, h1] at h4
-  rw [inf_comm N S] at h5
-  have hs : 0 < Nat.card S := Nat.card_pos
-  have hd : 0 < Nat.card ↥(S ⊓ N) := Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hs hd)
-  calc S.relIndex N * (Nat.card S * Nat.card ↥(S ⊓ N))
-      = Nat.card N * Nat.card S := by rw [← h2]; ring
-    _ = (N.relIndex S * Nat.card ↥(S ⊓ N)) * Nat.card N := by rw [h5]; ring
-    _ = (N.relIndex S * Nat.card N) * Nat.card ↥(S ⊓ N) := by ring
-    _ = Nat.card ↥(S ⊔ N) * Nat.card ↥(S ⊓ N) := by rw [h4]
-    _ = (S.relIndex (S ⊔ N) * Nat.card S) * Nat.card ↥(S ⊓ N) := by rw [h3]
-    _ = S.relIndex (S ⊔ N) * (Nat.card S * Nat.card ↥(S ⊓ N)) := by ring
-
 theorem kFactWeakClosure_of_inner (hIA : KFactInnerAction) (hWC : KFactWeakClosureInner) :
     KFactWeakClosure := by
   intro p hp hp2 X _ _ K hKn hs hnab hcat hC hpK Q hKQ hQab hrank A hAQ hA
@@ -44,7 +24,7 @@ theorem kFactWeakClosure_of_inner (hIA : KFactInnerAction) (hWC : KFactWeakClosu
   have : Fact p.Prime := ⟨hp⟩
   have hidx : ¬ p ∣ ((Q : Subgroup X).subgroupOf K).index := by
     have e : ((Q : Subgroup X).subgroupOf K).index = (Q : Subgroup X).index := by
-      rw [← Subgroup.relIndex, relIndex_eq_relIndex_sup, sup_comm, hKQ,
+      rw [← Subgroup.relIndex, relIndex_eq_relIndex_sup_of_normal, sup_comm, hKQ,
         Subgroup.relIndex_top_right]
     rw [e]
     exact Q.not_dvd_index

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22A
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -207,7 +208,7 @@ theorem data_of_card_eq_prime (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hV2 : ∀ x ∈ V, x ^ 2 = 1 := fun x hx => by simpa using congrArg Subtype.val (hV2' ⟨x, hx⟩)
   have hmin := Lem7.minParabolic h331 hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hOH : pCoreOf 2 H ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hHO : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
@@ -251,7 +252,7 @@ theorem data_of_card_eq_prime (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
         exact hconjUV g hg w hw
       · rintro _ ⟨w, ⟨hwU, hwV⟩, rfl⟩
         have hw' : h * w * h⁻¹ ∈ U ⊓ V :=
-          ⟨hconj hhU w hwU, Lem21Post.mem_conjugate_iff.mp hwV⟩
+          ⟨hconj hhU w hwU, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hwV⟩
         have e : (MulAut.conj g).toMonoidHom w = (g * h⁻¹) * (h * w * h⁻¹) * (g * h⁻¹)⁻¹ := by
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           group
@@ -259,7 +260,7 @@ theorem data_of_card_eq_prime (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
         exact hconjUV _ (H.mul_mem hg (H.inv_mem hhH)) _ hw'
     exact hmap ⟨y, hy, rfl⟩
   have hHU : H ≤ Subgroup.normalizer (U : Set G) := fun g hg =>
-    Sec121Swap.mem_normalizer_of_conj_mem fun y hy => hconjU g hg y hy
+    mem_normalizer_of_forall_conj_mem fun y hy => hconjU g hg y hy
   have hUH : U ≤ H := hUO.trans hOH
   have hUn : (U.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hUH).mpr hHU
   have hOh : ∀ q ∈ pCoreOf 2 H, h * q * h⁻¹ * q⁻¹ ∈ U := by
@@ -289,7 +290,7 @@ theorem data_of_card_eq_prime (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (U.inv_mem (hOh q hq)))
         (Subgroup.mem_sup_left hhP)
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hmap : (P ⊔ U).map (MulAut.conj q).toMonoidHom ≤ P ⊔ U := by
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
@@ -314,7 +315,7 @@ theorem data_of_card_eq_prime (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have hbq' : b * q = x ^ 2 ^ k := hbq
     obtain ⟨m, hm⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) ⟨q, hq⟩
     have hm' : q ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-    obtain ⟨b', hb', hpow⟩ := A4.exists_pow_mul_eq hb (hON hq) (2 ^ m)
+    obtain ⟨b', hb', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hb (hON hq) (2 ^ m)
     refine ⟨k + m, ?_⟩
     rw [pow_add, pow_mul, ← hbq', hpow, hm', mul_one]
     exact hb'
@@ -348,7 +349,7 @@ theorem data_of_card_eq_prime (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hUNV : U ≤ Subgroup.normalizer (V : Set G) := (hUO.trans hQT).trans hTV
   refine ⟨hvV, hvU, ?_, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, Or.inl hcard⟩
   · rw [hPz]
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow, hvh]
     exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers h)) k

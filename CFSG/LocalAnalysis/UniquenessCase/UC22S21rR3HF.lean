@@ -116,7 +116,7 @@ theorem uc22r3e_false_of_trivial_on_one {D : Data G}
     have hmem : π ⟨y, hKM hyK⟩ ^ 3 ∈ (barImage D.M Y ⊔ barImage D.M K) ⊓
         centralizer ((barImage D.M Y ⊔ barImage D.M K : Subgroup (Bar2 D.M)) :
           Set (Bar2 D.M)) := by
-      refine Subgroup.mem_inf.2 ⟨mem_sup_right (pow_mem hyb 3), ?_⟩
+      refine Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right (pow_mem hyb 3), ?_⟩
       rw [eq_inv_of_mul_eq_one_left hy3]
       exact inv_mem (pow_mem hzX 3)
     rw [hcen, mem_bot] at hmem

@@ -22,7 +22,7 @@ private lemma autGL_symm_comp_toLin_zt (e : U ≃ₗ[ZMod p] (Fin 3 → ZMod p))
         (e.symm : (Fin 3 → ZMod p) →ₗ[ZMod p] U) := by
   apply LinearMap.ext
   intro v
-  simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [autGL_mulVec]
   exact LinearEquiv.symm_apply_apply e (g (e.symm v))
 

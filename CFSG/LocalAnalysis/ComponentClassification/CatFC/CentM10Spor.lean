@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2A6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,13 +26,13 @@ theorem spor_inner_false {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (D : Subgroup ↥(centralizer ({z} : Set S))) [D.Normal]
     (hD : Nonempty (↥D ≃* alternatingGroup (Fin 6))) : False := by
   have hI : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna
+    conj_injective_of_simple hna
   have hσ : orderOf (MulAut.conj z : MulAut S) = 2 :=
     (orderOf_injective (MulAut.conj : S →* MulAut S) hI z).trans hz
   have hσr : (MulAut.conj z : MulAut S) ∈ (MulAut.conj : S →* MulAut S).range :=
     MonoidHom.mem_range.mpr ⟨z, rfl⟩
   have hfix : fixedSubgroup (MulAut.conj z : MulAut S) = centralizer ({z} : Set S) :=
-    CFSG.SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf z
+    AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
   obtain ⟨eD⟩ := hD
   obtain ⟨D', hDn', ⟨eD'⟩⟩ :=
     exists_normal_alt6_map (MulEquiv.subgroupCongr hfix).symm D eD

@@ -49,7 +49,7 @@ theorem not_isA10Type_of_properFixedComponent_oddLie
   rcases hGLS S τ n p f hp hp2 hadm hm σ hσ2 L hcomp with ⟨τ', n', f', hadm', hm'⟩ |
       ⟨-, -, -, h8⟩
   · exact OddStandard.AltStdSec.lieModel_card_ne_alt10 hO hadm' hm' hcard
-  · have h504 := card_of_lieModel_psl_two_eight hO h8
+  · have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hle : Nat.card (L ⧸ center L) ≤ 504 := by
       rw [← h504]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)

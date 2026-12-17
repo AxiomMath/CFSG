@@ -54,7 +54,7 @@ theorem ggMaxRankOtherRow_of_tbjR
         IsComponentOf J (X ⊓ Subgroup.centralizer ({z} : Set G))) →
       ∃ eJ : (CoxeterMatrix.A 8).Group ≃* ↥(ggAutomizer J Bs), GGMaxRankSideChain p Bs X J eJ := by
     intro X hinn hJX hrowX hDX hw
-    obtain ⟨eJ, heJ⟩ := ggMaxRankJReflection_side_of_core hLab hCore hH.1.2.1 hinn hJX hrowX hDX hw
+    obtain ⟨eJ, heJ⟩ := pjb_ggMaxRankJReflection_side hLab hCore hH.1.2.1 hinn hJX hrowX hDX hw
     exact ⟨eJ, ggMaxRank_sideChain hp3 hp2 hBs hDX (hnt X) eJ heJ (ggAutomizer_mono Bs hJX)⟩
   have hnoSeven : ∀ {X : Subgroup G}, ¬ GGResRowAt ggRowSeven p J X := by
     intro X h

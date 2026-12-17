@@ -17,26 +17,6 @@ theorem conjugate_inv_eq_map (Y : Subgroup G) (c : G) :
   rw [inv_inv]
 
 
-theorem exists_conj_le_sylow [Finite G] {p : ℕ} [Fact p.Prime] (K : Subgroup G) (S : Sylow p G)
-    (hSK : (S : Subgroup G) ≤ K) (W : Subgroup G) (hWK : W ≤ K) (hW : IsPGroup p W) :
-    ∃ c ∈ K, W.map (MulAut.conj c).toMonoidHom ≤ S := by
-  let S' : Sylow p K := S.subtype hSK
-  have hW' : IsPGroup p (W.subgroupOf K) :=
-    hW.of_equiv (Subgroup.subgroupOfEquivOfLe hWK).symm
-  obtain ⟨P, hP⟩ := hW'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P S'
-  refine ⟨(g : G), g.property, ?_⟩
-  rintro _ ⟨w, hw, rfl⟩
-  have hwP : (⟨w, hWK hw⟩ : K) ∈ (P : Subgroup K) := hP hw
-  have hmem : MulAut.conj g (⟨w, hWK hw⟩ : K) ∈ ((g • P : Sylow p K) : Subgroup K) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hwP
-  rw [hg] at hmem
-  have hmem' : MulAut.conj g (⟨w, hWK hw⟩ : K) ∈ (S : Subgroup G).subgroupOf K := by
-    rw [← Sylow.coe_subtype S hSK]
-    exact hmem
-  exact hmem'
-
 section Unique
 
 variable [Finite G] {S A₁ A₂ H : Subgroup G}

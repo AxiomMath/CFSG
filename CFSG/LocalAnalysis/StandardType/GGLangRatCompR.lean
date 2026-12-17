@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLangRatComp
 public import CFSG.LocalAnalysis.StandardType.GGLangCoroot
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleOrbit
 import CFSG.LieType.Chevalley.GraphFixedOrbitParametrization
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -16,23 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 private abbrev langRatR_rel {τ : Tag} {M : Type*} [CommGroup M]
     (χ : Multiplicative (Fin τ.rank → ℤ) →* M) (x y : kernelRoots χ) : Prop :=
   (x : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (y : Fin τ.rank → ℤ)) ≠ 0
-
-private theorem langRatR_eqvGen_map {α β : Type*} {R : α → α → Prop} {R' : β → β → Prop}
-    (f : α → β) (hf : ∀ x y, R x y → R' (f x) (f y)) {x y : α}
-    (h : Relation.EqvGen R x y) : Relation.EqvGen R' (f x) (f y) := by
-  induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (hf x y h)
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
-
-private theorem langRatR_class_eq_of_mem {τ : Tag} {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {i j : KernelComponent χ}
-    {α : Fin τ.rank → ℤ} (hi : α ∈ componentRoots χ i) (hj : α ∈ componentRoots χ j) :
-    i = j := by
-  obtain ⟨hi1, hi2⟩ := hi
-  obtain ⟨hj1, hj2⟩ := hj
-  rw [← hi2, ← hj2]
 
 private noncomputable def langRatR_compMap {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
     {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
@@ -132,7 +116,7 @@ theorem exists_orbit_of_kills
     have hmap : Relation.EqvGen (langRatR_rel (rootCharHom b))
         (langRatR_compMap i hsub ⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩ ⟨α, hα.1⟩)
         (langRatR_compMap i hsub ⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩ γ₀) :=
-      langRatR_eqvGen_map (fun x => langRatR_compMap i hsub ⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩ x)
+      eqvGen_map' (fun x => langRatR_compMap i hsub ⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩ x)
         hf hexp
     rw [langRatR_compMap_of_mem i hsub ⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩ hα,
       langRatR_compMap_of_mem i hsub ⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩ hγ₀Ψ] at hmap
@@ -174,7 +158,7 @@ theorem exists_orbit_of_kills
     have hmem2 : (γ₀ : Fin τ.rank → ℤ) ∈ componentRoots (rootCharHom b) j' := by
       rw [hj']; exact hγ_in
     have hjj' : j' = ⟦⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩⟧ :=
-      langRatR_class_eq_of_mem hmem2 ⟨hγ₀b, rfl⟩
+      LieType.Chevalley.eq_of_mem_componentRoots hmem2 ⟨hγ₀b, rfl⟩
     have hfix_b : (S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ
         (componentRoots (rootCharHom a) i)] '' componentRoots (rootCharHom b)
         ⟦⟨(γ₀ : Fin τ.rank → ℤ), hγ₀b⟩⟧ =

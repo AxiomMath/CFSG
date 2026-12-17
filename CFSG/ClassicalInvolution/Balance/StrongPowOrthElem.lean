@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallOrth.OrthSmall
 public import CFSG.Assembly.Subnormal
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -268,10 +269,6 @@ end Small
 
 section Layer
 
-theorem isQuasisimple_of_mulEquiv_open {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
 @[expose] def LayerGenOn (Q : QuadraticForm F V) (S : Submodule F V) : Prop :=
   ∃ 𝓗 : Set (Subgroup (V ≃ₗ[F] V)),
     (∀ H ∈ 𝓗, H ≤ elemOn Q S ∧ CFSG.Open.IsQuasisimple ↥H ∧
@@ -307,7 +304,7 @@ theorem layerGenOn_of_generatedBy [FiniteDimensional F V]
     refine ⟨?_, ?_, ?_⟩
     · rintro _ ⟨y, -, rfl⟩
       exact (e.symm y).2
-    · exact isQuasisimple_of_mulEquiv_open
+    · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         ((Subgroup.subgroupOfEquivOfLe hle).symm.trans
           (Subgroup.equivMapOfInjective _ ι hιinj)) hq
     · rintro g hg _ ⟨y, hy, rfl⟩

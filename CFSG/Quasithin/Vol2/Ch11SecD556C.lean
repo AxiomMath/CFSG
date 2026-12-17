@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecD556B
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,7 +17,7 @@ omit [Finite G] in
 theorem two_eq_zero_of_card {F : Type} [Field F] [Finite F] (hn : n ≠ 0)
     (hF : Nat.card F = 2 ^ n) : (2 : F) = 0 := by
   have : Fintype F := Fintype.ofFinite F
-  have hc : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+  have hc : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   rw [← Nat.card_eq_fintype_card, hF] at hc
   push_cast at hc
   exact (pow_eq_zero_iff hn).mp hc
@@ -47,7 +49,7 @@ theorem mem_pCoreOf_lOf (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Subgr
     induction q using QuotientGroup.induction_on with
     | H l =>
       have h1 : (⟨s, hsL⟩ * l * (⟨s, hsL⟩ : ↥L₁)⁻¹ * l⁻¹ : ↥L₁) ∈ CFSG.pCore 2 ↥L₁ := by
-        rw [← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+        rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
         exact hsc.2.2 l l.2
       have h2 := (QuotientGroup.eq_one_iff _).mpr h1
       simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h2
@@ -63,7 +65,7 @@ theorem mem_pCoreOf_lOf (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Subgr
       simpa [map_mul] using h2
     rw [center_SL2_eq_bot h2F, Subgroup.mem_bot] at hez
     exact e.injective (hez.trans e.map_one.symm)
-  rw [QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf] at hz
+  rw [QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hz
   exact hz
 
 theorem stmt11_5_6_two (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Subgroup G}
@@ -145,7 +147,7 @@ theorem stmt11_5_6_two (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Subgro
       rwa [inv_mul_cancel_left] at this
     have hxjO := mem_pCoreOf_lOf h1110 h hV₁ (L₁.zpow_mem x₀.2 j) hxjsc
     have hxj1 : (x₀ : G) ^ j = 1 := by
-      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁) hxjO
       have h3' : ((x₀ : G) ^ j) ^ 3 = 1 := by
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hxord,
@@ -155,12 +157,12 @@ theorem stmt11_5_6_two (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Subgro
         (orderOf_dvd_of_pow_eq_one h3')
       exact orderOf_eq_one_iff.mp this
     simp only [hxj1, mul_one] at hyord
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hQ2 hq
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hQ2 hq
     have h32 := orderOf_dvd_of_pow_eq_one hk
     rw [hyord] at h32
     have := Nat.prime_three.dvd_of_dvd_pow h32
     omega
-  have hF3 := isElemAbelian_sup_zpowers hA'ab (by rw [← hyord]; exact pow_orderOf_eq_one y) hyA
+  have hF3 := LocalAnalysis.GLTheoremB.MovingAround.Lemma1210.join_zpowers_isElemAbelian_gen hA'ab (by rw [← hyord]; exact pow_orderOf_eq_one y) hyA
   have hcard := card_sup_zpowers_of_not_mem hyord hyA hyA'
   rw [hA'card, ← pow_succ] at hcard
   have hle : A' ⊔ Subgroup.zpowers y ≤ Subgroup.normalizer (V₁ : Set G) :=

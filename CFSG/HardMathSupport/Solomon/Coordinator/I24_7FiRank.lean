@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,19 +52,6 @@ section Basic
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem fi_comm_of_elemAbelian {E : Subgroup G} (hE : IsElemAbelian 3 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-omit [Finite G] in
-theorem fi_elemAbelian_of_le {E K : Subgroup G} (hE : IsElemAbelian 3 E) (hK : K ≤ E) :
-    IsElemAbelian 3 K := CFSG.Open.IsElemAbelian.mono hE hK
-
-omit [Finite G] in
-theorem fi_elemAbelian_sup {S T : Subgroup G} (hS : IsElemAbelian 3 S) (hT : IsElemAbelian 3 T)
-    (hST : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) : IsElemAbelian 3 (S ⊔ T) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute hS hT hST
-
 theorem fi_exists_card_27 {E0 : Subgroup G} (hE : IsElemAbelian 3 E0) (h27 : 3 ^ 3 ∣ Nat.card E0) :
     ∃ E : Subgroup G, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -99,23 +87,6 @@ theorem fi_exists_card_27 {E0 : Subgroup G} (hE : IsElemAbelian 3 E0) (h27 : 3 ^
 theorem fiHom_index_le {Z : Subgroup G} (f : G →* ↥Z) (hZ : Nat.card Z ≤ 3) : f.ker.index ≤ 3 := by
   rw [Subgroup.index_ker]
   exact (Subgroup.card_le_card_group _).trans hZ
-
-omit [Finite G] in
-theorem fi_elemAbelian_zpowers {x : G} (hx : x ^ 3 = 1) : IsElemAbelian 3 (Subgroup.zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers hx
-
-theorem fi_three_mul_le (hG : IsPGroup 3 G) {H H' : Subgroup G} (hle : H ≤ H') (hne : H ≠ H') :
-    3 * Nat.card H ≤ Nat.card H' := by
-  obtain ⟨a, ha⟩ := (hG.to_subgroup H).exists_card_eq
-  obtain ⟨b, hb⟩ := (hG.to_subgroup H').exists_card_eq
-  have hd : Nat.card H ∣ Nat.card H' := Subgroup.card_dvd_of_le hle
-  rw [ha, hb] at hd
-  have hab : a ≤ b := (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 hd
-  have hne' : a ≠ b := by
-    rintro rfl
-    exact hne (Subgroup.eq_of_le_of_card_ge hle (by rw [ha, hb]))
-  rw [ha, hb, ← pow_succ']
-  exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
 end Basic
 
@@ -228,7 +199,7 @@ theorem i247fi_exists_elemAbelian_card_27 [Finite G] (hG : IsPGroup 3 G) {Z : Su
       have h' : x1 * x2 * x1⁻¹ * x2⁻¹ = 1 := congrArg Subtype.val h
       exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h')
     have hAe : IsElemAbelian 3 A := by
-      refine fi_elemAbelian_sup (fi_elemAbelian_zpowers hx1c) hZe (fun s hs t ht => hcen s t ht)
+      refine fi_elemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx1c) hZe (fun s hs t ht => hcen s t ht)
     have hAx2 : ∀ a ∈ A, a * x2 = x2 * a := by
       have : A ≤ Subgroup.centralizer ({x2} : Set G) := by
         refine sup_le (fun a ha => ?_) (fun a ha => ?_)
@@ -238,7 +209,7 @@ theorem i247fi_exists_elemAbelian_card_27 [Finite G] (hG : IsPGroup 3 G) {Z : Su
         · exact Subgroup.mem_centralizer_singleton_iff.2 (hcen x2 a ha).symm
       exact fun a ha => Subgroup.mem_centralizer_singleton_iff.1 (this ha)
     have hE0e : IsElemAbelian 3 (A ⊔ Subgroup.zpowers x2) := by
-      refine fi_elemAbelian_sup hAe (fi_elemAbelian_zpowers hx2c) (fun s hs t ht => ?_)
+      refine fi_elemAbelian_sup hAe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx2c) (fun s hs t ht => ?_)
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
       exact ((Commute.zpow_right (hAx2 s hs : Commute s x2) i)).eq
     have h9 : 3 * Nat.card Z ≤ Nat.card A := by

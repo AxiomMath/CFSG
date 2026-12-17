@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR8D
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,9 +20,9 @@ theorem m13_comm_R (h : L41GPh10 t L S x₁ x₂ lam rho) {a b : G} (ha : a ∈ 
   exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥(l41R t x₁ x₂ rho)) ⟨b, hb⟩)
 
 theorem m13_t_mem_N (h : L41GPh3 t L S x₁ x₂ lam rho) : t ∈ l41N t x₁ x₂ :=
-  pCoreOf_two_le _ (n4_t_mem_O h)
+  LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (n4_t_mem_O h)
 
-theorem m13_t_inv (h : Hyp G t L) : t⁻¹ = t := inv_eq_of_mul_eq_one_right (t_mul_self h)
+theorem m13_t_inv (h : Hyp G t L) : t⁻¹ = t := inv_eq_of_mul_eq_one_right (S4B.p12a_hyp_t_sq h)
 
 theorem m13_t_conj_R (h : L41GPh8 t L S x₁ x₂ lam rho) {r : G} (hr : r ∈ l41R t x₁ x₂ rho) :
     t * r * t⁻¹ ∈ l41R t x₁ x₂ rho :=
@@ -205,12 +206,12 @@ theorem m13_mem_F (h : L41GPh8 t L S x₁ x₂ lam rho) {f : G} (hf : f ∈ l41F
   have hzN : zpowers t ≤ normalizer ((l41R t x₁ x₂ rho : Subgroup G) : Set G) := by
     intro p hp
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
-    exact mem_normalizer_of_conj_mem fun r hr =>
+    exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun r hr =>
       hNR.2 _ (Subgroup.zpow_mem _ htN j) r hr
   have hf' : f ∈ ((l41R t x₁ x₂ rho ⊔ zpowers t : Subgroup G) : Set G) := hf
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hzN] at hf'
   obtain ⟨r, hr, p, hp, rfl⟩ := Set.mem_mul.mp hf'
-  rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
   · left
     rw [h1, mul_one]
     exact hr

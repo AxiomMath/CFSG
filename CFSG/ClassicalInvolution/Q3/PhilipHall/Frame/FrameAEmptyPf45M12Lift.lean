@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Cfg
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf42U3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,14 +19,6 @@ open scoped commutatorElement
 section Lift
 
 variable {T : Type} [Group T] [Finite T] {X : Subgroup T}
-
-theorem mk_ne_one_of_mul_self {x : T} (hx : x ∈ X) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
-    ((⟨x, hx⟩ : ↥X) : SecQuot X) ≠ 1 := by
-  intro h
-  apply hx1
-  have h1 : (⟨x, hx⟩ : ↥X) ∈ classicalInvolutionOddCore ↥X := (QuotientGroup.eq_one_iff _).mp h
-  have h2 : (⟨x, hx⟩ : ↥X) * ⟨x, hx⟩ = 1 := Subtype.ext hx2
-  exact congrArg Subtype.val (eq_one_of_mem_classicalInvolutionOddCore_of_mul_self h1 h2)
 
 theorem orderOf_mk_eq_four {k : T} (hk : k ∈ X) (hk4 : orderOf k = 4) :
     orderOf ((⟨k, hk⟩ : ↥X) : SecQuot X) = 4 := by
@@ -101,7 +94,7 @@ theorem exists_conj_of_mk_conj {u v : T} (hu : u ∈ X) (hv : v ∈ X) (hu2 : u 
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, hyv, ← QuotientGroup.mk_mul, hv'2]
     rfl
   obtain ⟨k, hk⟩ := exists_pow_conj_eq_of_odd_orderOf hy2 hv'2
-    (odd_orderOf_of_mem_classicalInvolutionOddCore hc)
+    (odd_orderOf_of_mem_oddCore_fin hc)
   generalize (y * v') ^ k = p at hk
   have key : (p * x) * u' * (p * x)⁻¹ = v' := by
     rw [← hk, hy]
@@ -109,25 +102,6 @@ theorem exists_conj_of_mk_conj {u v : T} (hu : u ∈ X) (hv : v ∈ X) (hu2 : u 
   refine ⟨((p * x : ↥X) : T), (p * x).2, ?_⟩
   have := congrArg Subtype.val key
   simpa using this
-
-private theorem isPGroup_zpowers_of_mul_self {x : T} (hx : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
-private theorem mem_normalizer_oddCoreOf {g : T} (hg : g ∈ Subgroup.normalizer (X : Set T)) :
-    g ∈ Subgroup.normalizer (oddCoreOf X : Set T) :=
-  mem_normalizer_iff_conjSub_eq.mpr (Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer hg)
-
-private theorem mem_normalizer_inf {H K : Subgroup T} {g : T}
-    (hH : g ∈ Subgroup.normalizer (H : Set T)) (hK : g ∈ Subgroup.normalizer (K : Set T)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup T) : Set T) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp hH h) (Subgroup.mem_normalizer_iff.mp hK h)
 
 private theorem commutator_conj_mem {N : Subgroup T} {g c m : T}
     (hg : g ∈ Subgroup.normalizer (N : Set T)) (hc : c ∈ Subgroup.normalizer (N : Set T))
@@ -149,7 +123,7 @@ private theorem exists_conj_commute_inv_mul {N : Subgroup T} (hN : Odd (Nat.card
     ∃ m ∈ N, (m * c * m⁻¹) * (m * c * m⁻¹) = 1 ∧ g * (m * c * m⁻¹) = (m * c * m⁻¹) * g ∧
       (m * c * m⁻¹)⁻¹ * c ∈ N := by
   obtain ⟨m, hm, hcomm⟩ := exists_conj_commute_of_commutator_mem_odd hN
-    (isPGroup_zpowers_of_mul_self hg2) (isPGroup_zpowers_of_mul_self hc2) hgN hcN h
+    (isPGroup_two_zpowers_of_sq hg2) (isPGroup_two_zpowers_of_sq hc2) hgN hcN h
   refine ⟨m, hm, ?_, hcomm, ?_⟩
   · have e : (m * c * m⁻¹) * (m * c * m⁻¹) = m * (c * c) * m⁻¹ := by group
     rw [e, hc2, mul_one, mul_inv_cancel]
@@ -169,8 +143,8 @@ theorem exists_lift_commuting_pair {t a₀ b₀ : T} (ht2 : t * t = 1)
   have hO : Odd (Nat.card (oddCoreOf X)) := oddCoreOf_odd_natCard X
   have hOX : oddCoreOf X ≤ X := oddCoreOf_le_self X
   have hXO : ∀ {x : T}, x ∈ X → x ∈ Subgroup.normalizer (oddCoreOf X : Set T) := fun hx =>
-    mem_normalizer_oddCoreOf (Subgroup.le_normalizer hx)
-  have htO : t ∈ Subgroup.normalizer (oddCoreOf X : Set T) := mem_normalizer_oddCoreOf htN
+    Disconnected.AschTight.mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer hx)
+  have htO : t ∈ Subgroup.normalizer (oddCoreOf X : Set T) := Disconnected.AschTight.mem_normalizer_oddCoreOf_of_mem_normalizer htN
   have hconjX : ∀ {m x : T}, m ∈ oddCoreOf X → x ∈ X → m * x * m⁻¹ ∈ X := fun hm hx =>
     X.mul_mem (X.mul_mem (hOX hm) hx) (X.inv_mem (hOX hm))
   obtain ⟨n, hn, ha2, hta', haa₀⟩ := exists_conj_commute_inv_mul hO ht2 ha₀2 htO (hXO ha₀) hta
@@ -199,8 +173,8 @@ theorem exists_lift_commuting_pair {t a₀ b₀ : T} (ht2 : t * t = 1)
   have htb₁' : t * b₁ * t⁻¹ * b₁⁻¹ ∈ oddCoreOf X ⊓ Subgroup.centralizer ({a} : Set T) :=
     Subgroup.mem_inf.mpr ⟨htb₁, mul_mem (mul_mem (mul_mem htC hb₁C) (inv_mem htC)) (inv_mem hb₁C)⟩
   obtain ⟨n₂, hn₂, hb2, htb', hbb₁⟩ := exists_conj_commute_inv_mul hNodd ht2 hb₁2
-    (mem_normalizer_inf htO (Subgroup.le_normalizer htC))
-    (mem_normalizer_inf (hXO hb₁X) (Subgroup.le_normalizer hb₁C)) htb₁'
+    (mem_normalizer_inf_C htO (Subgroup.le_normalizer htC))
+    (mem_normalizer_inf_C (hXO hb₁X) (Subgroup.le_normalizer hb₁C)) htb₁'
   obtain ⟨hn₂O, hn₂C⟩ := Subgroup.mem_inf.mp hn₂
   refine ⟨a, n₂ * b₁ * n₂⁻¹, haX, hconjX hn₂O hb₁X, haa₀, ?_, ha2, hb2, ?_, hta', htb'⟩
   · have e : (n₂ * b₁ * n₂⁻¹)⁻¹ * b₀ = ((n₂ * b₁ * n₂⁻¹)⁻¹ * b₁) * (b₁⁻¹ * b₀) := by group

@@ -38,7 +38,7 @@ theorem lieModel_parameters_of_row_III
   have hm' : LieModel (↥J ⧸ Subgroup.center ↥J) (markTag lab) (markRank lab) 2 1 := by
     unfold MarkedModel at hm
     rwa [hchar, hdeg] at hm
-  have hadm := CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hmodel
+  have hadm := LieModel.admissible hmodel
   rcases hshape with ⟨ht, h3⟩ | ⟨ht, h4⟩
   · rw [ht] at hm'
     obtain ⟨ht', hn', hf'⟩ := CFSG.SeitzReduction.SymplecticPilot.sp2mEvenTypeDet
@@ -167,7 +167,7 @@ theorem exists_labels_dvd_of_innerDiag_component
       (ggIsComponentOf_ggFixSub_normalizerMonoidHom hdN hJ)
   have hJL : J ≤ L := hJ.1.trans inf_le_left
   have hhas : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
       (Subgroup.map_center_eq _)) hhasJ
   refine ⟨lab, labJ, hlab, hlabJ, hhas, hdvd, hperf, lab, hlab, ?_⟩
   refine largeEvenRawDatum_mono ?_ hraw

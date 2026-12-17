@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Schreier.Co3SecondImageCheckInputs
 meta import CFSG.Sporadic.Schreier.Co3SecondImageCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.SporSch.AnyN
+import Certificates.Kernel.SporSch.Co3.Cert2152
 
 public section
 
@@ -59,13 +60,6 @@ theorem ofFn_get {α : Type} [Inhabited α] {c : Nat} {f : Fin c → α} (i : Na
     (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
-theorem isInv_of {n w P : Nat} {a : Array Nat} (ha : a = unpack n w P)
-    (h : permOK n w (mask w) (n * w) P (pinvS n w (mask w) P) = true) :
-    isInvA n a (invCand n a) = true := by
-  obtain ⟨h1, h2⟩ := invEqK_sound (r := pinvS n w (mask w) P) h
-  rw [ha, h1]
-  exact h2
-
 theorem facts : co3D0ImgRec.1.size = 192 ∧ eqA 12 co3D0ImgRec.1[0]! (idA 12) = true ∧
     (∀ i < 192, 1 ≤ i → co3D0ImgRec.2.1[i]! < i ∧ co3D0ImgRec.2.2[i]! < 5 ∧
       eqA 12 co3D0ImgRec.1[i]!
@@ -97,8 +91,8 @@ theorem facts : co3D0ImgRec.1.size = 192 ∧ eqA 12 co3D0ImgRec.1[0]! (idA 12) =
     refine ⟨by omega, by omega, ?_⟩
     rw [hE (PF i) (by omega), kd_eq (LF i) (by omega), compEqK_sound hc]
     exact eqK_sound (Nat.beq_refl _)
-  · exact isInv_of (hE i hi) (allN_spec perm_E i hi)
-  · exact isInv_of (kd_eq k hk) (allN_spec perm_K k hk)
+  · exact Co3Cert.isInv_of (hE i hi) (allN_spec perm_E i hi)
+  · exact Co3Cert.isInv_of (kd_eq k hk) (allN_spec perm_K k hk)
   · obtain ⟨j, hj, hc⟩ := anyN_spec (allN_spec (allN_spec clos_K k hk) i hi)
     refine ⟨j, hj, ?_⟩
     rw [hE i hi, hE j hj, kd_eq k hk, compEqK_sound hc]

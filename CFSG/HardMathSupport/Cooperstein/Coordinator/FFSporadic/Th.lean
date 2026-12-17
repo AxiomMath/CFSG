@@ -6,6 +6,9 @@ public import CFSG.Sporadic.ThSchreier.NodeFullAutomorphism
 public import CFSG.Sporadic.Bridge.ThSurj
 public import Certificates.Certificate129003
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,20 +19,20 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3
 
 theorem card_le_eight_of_card_support {F : Subgroup (Equiv.Perm (Fin 9))}
     (hcomm : ∀ σ ∈ F, ∀ τ ∈ F, σ * τ = τ * σ)
-    (hsupp : ∀ σ ∈ F, σ ≠ 1 → σ.support.card = 8) : Nat.card F ≤ 8 := by
+    (hsupp : ∀ σ ∈ F, σ ≠ 1 → σ.supportFinset.card = 8) : Nat.card F ≤ 8 := by
   by_cases hF : F = ⊥
   · rw [hF, Subgroup.card_bot]
     norm_num
   obtain ⟨⟨σ₀, hσ₀F⟩, hσ₀⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hF
   have hσ₀1 : σ₀ ≠ 1 := fun h => hσ₀ (Subtype.ext h)
-  have hcard : (Finset.univ \ σ₀.support).card = 1 := by
+  have hcard : (Finset.univ \ σ₀.supportFinset).card = 1 := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin,
       hsupp σ₀ hσ₀F hσ₀1]
   obtain ⟨p, hp⟩ := Finset.card_eq_one.1 hcard
   have hfix : ∀ i, σ₀ i = i ↔ i = p := by
     intro i
-    have : i ∈ Finset.univ \ σ₀.support ↔ σ₀ i = i := by
-      simp [Equiv.Perm.mem_support]
+    have : i ∈ Finset.univ \ σ₀.supportFinset ↔ σ₀ i = i := by
+      simp [Equiv.Perm.mem_supportFinset_iff]
     rw [← this, hp, Finset.mem_singleton]
   have hFp : ∀ τ ∈ F, τ p = p := by
     intro τ hτ
@@ -45,9 +48,9 @@ theorem card_le_eight_of_card_support {F : Subgroup (Equiv.Perm (Fin 9))}
     intro τ hτ hτq
     by_contra hτ1
     have h8 := hsupp τ hτ hτ1
-    have hsub : τ.support ⊆ (Finset.univ.erase p).erase q := by
+    have hsub : τ.supportFinset ⊆ (Finset.univ.erase p).erase q := by
       intro i hi
-      rw [Equiv.Perm.mem_support] at hi
+      rw [Equiv.Perm.mem_supportFinset_iff] at hi
       simp only [Finset.mem_erase, Finset.mem_univ, and_true]
       exact ⟨fun h => hi (by rw [h]; exact hτq), fun h => hi (by rw [h]; exact hFp τ hτ)⟩
     have h7 := Finset.card_le_card hsub
@@ -69,15 +72,6 @@ theorem card_le_eight_of_card_support {F : Subgroup (Equiv.Perm (Fin 9))}
       Fintype.card_subtype_eq]
   exact (Nat.card_le_card_of_injective f hf).trans h8.le
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {z w : G} (hz : z * z = 1)
-    (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz]
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero z)
-  · exact Or.inr (zpow_one z)
-
 @[expose] noncomputable def thPermHom :
     ↥M →* Equiv.Perm (Fin 9) :=
   (alternatingGroup (Fin 9)).subtype.comp
@@ -95,11 +89,11 @@ theorem thPermHom_eq_one_iff
     ← map_eq_one_iff _ kappa.injective]
   exact ⟨fun h => Subtype.ext h, fun h => by rw [h]; rfl⟩
 
-theorem card_support_aPerm : aPerm.support.card = 8 := by decide
+theorem card_support_aPerm : aPerm.supportFinset.card = 8 := by decide
 
 theorem card_support_thPermHom
     {m : ↥M}
-    (hm2 : (m : J) * m = 1) (hmQ : (m : J) ∉ Q) : (thPermHom m).support.card = 8 := by
+    (hm2 : (m : J) * m = 1) (hmQ : (m : J) ∉ Q) : (thPermHom m).supportFinset.card = 8 := by
   have hm1 : (m : J) ≠ 1 := fun h => hmQ (h ▸ Q.one_mem)
   have hord : orderOf (m : J) = 2 := orderOf_eq_prime (by rw [sq]; exact hm2) hm1
   obtain ⟨g, hgM, hg⟩ := max3_involution_representatives (m : J) m.2 hord
@@ -119,7 +113,7 @@ theorem card_support_thPermHom
     have e : thPermHom m = (thPermHom ⟨g, hgM⟩)⁻¹ * aPerm * ((thPermHom ⟨g, hgM⟩)⁻¹)⁻¹ := by
       rw [← hxp, ← hx, map_mul, map_mul, map_inv]
       group
-    rw [e, Equiv.Perm.card_support_conj, card_support_aPerm]
+    rw [e, Equiv.Perm.card_supportFinset_conj, card_support_aPerm]
 
 theorem card_le_of_le_M
     {E : Subgroup J} (hEM : E ≤ M)
@@ -139,12 +133,12 @@ theorem card_le_of_le_M
     · intro x hx y hy
       have h := AltQuot.comm_mem_zpowers hx hy
       rw [commutatorElement_def] at h
-      exact eq_one_or_eq_of_mem_zpowers z_mul_self h
+      exact mem_zpowers_involution z_mul_self h
     · intro w hw hcent
       have hc : (⟨w, hw⟩ : ↥Q) ∈ Subgroup.center Q :=
         Subgroup.mem_center_iff.2 fun g => Subtype.ext (hcent g g.2)
       rw [center_Q, Subgroup.mem_subgroupOf] at hc
-      exact eq_one_or_eq_of_mem_zpowers z_mul_self hc
+      exact mem_zpowers_involution z_mul_self hc
   have hrange : Nat.card ψ.range ≤ 8 := by
     refine card_le_eight_of_card_support ?_ ?_
     · rintro _ ⟨e, rfl⟩ _ ⟨e', rfl⟩
@@ -293,7 +287,7 @@ theorem sporadicExclusion_Th :
   exact QuasithinUnique.Setup.X1.exclusion_of_autInner hW hq.1 hirr hE hEne hEel e th_autInner
     (r := 8) (ρ := 9) (by norm_num) th_elemAbelian_le
     (QuasithinUnique.Setup.X1.rank_of_dihedral hW hirr e (ρ := 9) (p := 19) (by norm_num)
-      (by rw [QuasithinUnique.Setup.X1.orderOf_two_zmod_19]; norm_num) th_dihedral)
+      (by rw [orderOf_two_zmod_nineteen]; norm_num) th_dihedral)
 
 theorem noIrrFFOffender_Th :
     NoIrrFFOffender (TauCeti.CFSGIndex.sporadic .Th).Group :=

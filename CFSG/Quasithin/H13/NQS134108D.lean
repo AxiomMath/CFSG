@@ -50,7 +50,7 @@ theorem eight_ii (S : A6.Setting134 G T L V) (h1345 : Stmt13_4_5) {H₂ : Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT2 : IsPGroup 2 T := S.h13.sylow.1
   have hT1 : T ≠ ⊥ := fun h => S.irr.2.1 (le_bot_iff.1 (h ▸ S.V_le_T))
-  have hJ1 : thompsonJ T ≠ ⊥ := S1414.thompsonJ_ne_bot hT2 hT1
+  have hJ1 : thompsonJ T ≠ ⊥ := thompsonJ_ne_bot' hT2 hT1
   have hJT : thompsonJ T ≤ T := iSup₂_le fun _ hA => hA.1
   have hJ2 : IsPGroup 2 ↥(thompsonJ T) := hT2.to_le hJT
   have hTH0 : T ≤ H₂ ⊔ (U3.l2Of S ⊔ T) := le_sup_right.trans le_sup_right

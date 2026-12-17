@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorsionBCDClass
 import CFSG.LocalAnalysis.StandardType.GGTorsionE67Linear
 import CFSG.LocalAnalysis.StandardType.GGTorsionPSpComp
 import CFSG.LocalAnalysis.StandardType.GGTorsionPOmegaComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,15 +16,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 section TorsionE67BCD
-
-private theorem e67bcd_center_eq_bot {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center R := by rw [h]; exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
 
 theorem ggTorsionKnownOverTagsE67_typeBC :
     GGTorsionKnownOverTags (fun lab => lab.tag = .B ∨ lab.tag = .C)
@@ -44,7 +36,7 @@ theorem ggTorsionKnownOverTagsE67_typeBC :
     have hδp' : ggInducedAut θ δ ^ p = 1 := by rw [← map_pow, hδp, map_one]
     have hJ' := ggTorsion_isComponentOf_image θ hcomp
     obtain ⟨e₂⟩ := ggTorsion_centerQuot_image_equiv θ hcomp.2.2.1
-    have hZ := e67bcd_center_eq_bot hs hna
+    have hZ := center_eq_bot_of_simple' hs hna
     have key := ggTorsion_psp_components (by omega) hn hK hZ hp hp2 hδp' hI hJ'
     refine ggTorsion_not_markingE67_of_classical ?_ hJ
     rcases key with ⟨t', n', f', hL⟩ | h360
@@ -91,7 +83,7 @@ theorem ggTorsionKnownOverTagsE67_typeD :
     have hJ' := ggTorsion_isComponentOf_image θ hcomp
     obtain ⟨e₂⟩ := ggTorsion_centerQuot_image_equiv θ hcomp.2.2.1
     obtain ⟨t', n', f', hL⟩ := ggTorsion_pomega_components (Or.inl rfl) hM'
-      (e67bcd_center_eq_bot hs hna) hp hp2 hδp' hI hJ'
+      (center_eq_bot_of_simple' hs hna) hp hp2 hδp' hI hJ'
     exact ggTorsion_not_markingE67_of_classical
       (Or.inl ⟨t', n', f', CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e₂.symm hL⟩) hJ
 
@@ -150,7 +142,7 @@ theorem ggTorsionKnownOverTagsE67_typeTwD :
       have hJ' := ggTorsion_isComponentOf_image θ hcomp
       obtain ⟨e₂⟩ := ggTorsion_centerQuot_image_equiv θ hcomp.2.2.1
       obtain ⟨t', n', f', hL⟩ := ggTorsion_pomega_components (Or.inr rfl) hM'
-        (e67bcd_center_eq_bot hs hna) hp hp2 hδp' hI hJ'
+        (center_eq_bot_of_simple' hs hna) hp hp2 hδp' hI hJ'
       exact ggTorsion_not_markingE67_of_classical
         (Or.inl ⟨t', n', f', CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e₂.symm hL⟩) hJ
 

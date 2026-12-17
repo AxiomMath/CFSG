@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -11,14 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private lemma commutatorElement_mul_left_of_central {z a b : G} (hza : Commute z a)
-    (hzb : Commute z b) : ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, hzb.commutator_eq, mul_one]
-  have h2 : Commute z ⁅a, b⁆ := by
-    rw [commutatorElement_def]
-    exact ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  exact h2.mul_inv_cancel
 
 private lemma commutatorElement_mul_right_of_central {a b z : G} (haz : Commute a z) :
     ⁅a, b * z⁆ = ⁅a, b⁆ := by
@@ -109,7 +102,7 @@ theorem l34g_perfect_le_of_central {E J J' : Subgroup G} (hJE : J ≤ E) (hJ'E :
   have ha'q : Commute a' q := (hqcomm a' (hJ'E ha')).symm
   have key : ⁅a, b⁆ = ⁅a', b'⁆ := by
     rw [← hpa, ← hqb, hqb'.eq]
-    rw [commutatorElement_mul_left_of_central hpa' (hpb'.mul_right hpq)]
+    rw [comm_mul_left hpa' (hpb'.mul_right hpq)]
     exact commutatorElement_mul_right_of_central ha'q
   rw [key]
   exact hcomm_le (Subgroup.commutator_mem_commutator ha' hb')

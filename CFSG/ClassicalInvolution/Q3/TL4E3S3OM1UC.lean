@@ -1,7 +1,9 @@
 module
 
-public import Certificates.Certificate55122
 public import CFSG.ClassicalInvolution.Generic.SL2Anticommute
+import Certificates.Kernel.PermCent.U43QuatFinal
+public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1U0
+public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43ModelBase
 
 public section
 
@@ -36,10 +38,10 @@ end Tests
 
 theorem cfg_classify {g : Equiv.Perm (Fin 820)} (hg : g ∈ P) {k : ℕ} (hk : k < 8)
     (hcfg : CfgCore (g * tP k)) : ∃ c ∈ gamP, g * tP k = c * d2P * c⁻¹ :=
-  Certificates.certificate55122.1 g hg k hk hcfg
+  CertificateChecks.KernelPermCent.U43Quat.facts55122.1 g hg k hk hcfg
 
 theorem card_inf_centralizer_d2 :
     Nat.card ↥(P ⊓ Subgroup.centralizer ({d2P} : Set (Equiv.Perm (Fin 820)))) = 6048 :=
-  Certificates.certificate55122.2
+  CertificateChecks.KernelPermCent.U43Quat.facts55122.2
 
 end CFSG.ClassicalInvolution.Q3.TL4.E3S3O.U4M

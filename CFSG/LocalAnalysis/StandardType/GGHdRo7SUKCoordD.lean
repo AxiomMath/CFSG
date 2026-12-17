@@ -64,17 +64,6 @@ theorem hdRo7SUKCoordAux_mem_map_pow {G H : Type} [Group G] [Group H] {p : ℕ}
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
   rw [← map_pow, hE x hx, map_one]
 
-theorem hdRo7SUKCoordAux_isElemAbelian_map {G H : Type} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} (f : G →* H) (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.Open.IsElemAbelian p (E.map f) := by
-  refine ⟨?_, ?_⟩
-  · rw [isMulCommutative_iff]
-    intro a b
-    apply Subtype.ext
-    exact hdRo7SUKCoordAux_mem_map_comm f hE.1 a.2 b.2
-  · intro a ha
-    exact hdRo7SUKCoordAux_mem_map_pow (p := p) f hE.2 ha
-
 theorem hdRo7SUKCoordAux_inf_center_eq_bot
     {G : Type} [Group G] [Finite G]
     {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}

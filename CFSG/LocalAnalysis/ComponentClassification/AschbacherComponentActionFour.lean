@@ -11,9 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem rightComponent_one (L : Subgroup G) : rightComponent L 1 = L := by
-  simp only [rightComponent, inv_one, UniversalOrbitBlock.conjugate_one]
-
 theorem commuting_involution_cancel (u v : G) (hu : u * u = 1)
     (hcommute : Commute u v) : (u * v) * u = v := by
   calc

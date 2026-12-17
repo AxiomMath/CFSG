@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MOLB2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822A
 public import CFSG.Quasithin.Background.E2TwoProofY
 public import CFSG.Quasithin.Vol2.E2SevenKGAS
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -23,7 +24,7 @@ theorem false_of_normal_l33
       ({(ι (Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num)) : X)} : Set X) ≤
       Subgroup.normalizer (V : Set X)) : False := by
   set z₀ := Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num) with hz₀
-  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) Ch3E213M.OLB.two_ne_zero_gf3
+  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) two_ne_zero_gf3
     (by norm_num : 2 ≤ 3)
   have hz₀2 : z₀ * z₀ = 1 := by
     have h1 := pow_orderOf_eq_one z₀
@@ -115,13 +116,13 @@ theorem false_of_normal_l33
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, cA₁]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination Ch3E213M.OLB.three_eq_zero_gf3
+    linear_combination three_eq_zero_three
   have hA₂3 : A₂ * A₂ * A₂ = 1 := by
     apply Subtype.ext
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, cA₂]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination Ch3E213M.OLB.three_eq_zero_gf3
+    linear_combination three_eq_zero_three
   exact Ch3E213M.OLB.false_of_fix ι hC htK ht2 htz cA₁ cA₂ (hyA _ hA₁3) (hyA _ hA₂3)
 
 theorem res822L33_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -170,7 +171,7 @@ theorem res822L33_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     have h := CFSG.LieType.Steinberg.card_center_specialLinearGroup_dvd (n := 3) (by norm_num)
       (GaloisField 3 1)
     have h3 : Nat.gcd 3 (Nat.card (GaloisField 3 1) - 1) = 1 := by
-      rw [Ch3E213M.OLB.card_gf3]
+      rw [Q3.Q3Z.natCard_galoisField_three]
       norm_num
     rw [h3] at h
     exact Nat.dvd_one.mp h
@@ -212,7 +213,7 @@ theorem res822L33_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   set ι : SL(3, GaloisField 3 1) ≃* K := (MulAut.conj g).trans ι₀ with hι
   have hιz : ι z₀ = ι₀ (g * z₀ * g⁻¹) := rfl
   set z : E2.StarQuot M H := (ι z₀ : E2.StarQuot M H) with hzdef
-  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) Ch3E213M.OLB.two_ne_zero_gf3
+  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) two_ne_zero_gf3
     (by norm_num : 2 ≤ 3)
   have hz₀2 : z₀ * z₀ = 1 := by
     have h1 := pow_orderOf_eq_one z₀

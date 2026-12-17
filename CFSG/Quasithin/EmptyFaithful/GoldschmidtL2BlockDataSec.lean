@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -66,14 +68,14 @@ theorem secHyp {A : Subgroup G} (hA : IsMaxElemAbelian T A)
   · refine lt_of_le_of_ne (fun v hv => ?_) ?_
     · exact (inf_le_left : blockZ L ≤ blockU L) hv
     · intro h
-      obtain ⟨u, huU, huZ⟩ := IsConcreteLE.exists_of_lt hshort.2.2.2.2.1
+      obtain ⟨u, huU, huZ⟩ := exists_mem_notMem_of_lt hshort.2.2.2.2.1
       have hmem : IntMod.mk hV ⟨u, D.uV huU⟩ ∈ intSub hV (blockU L) := huU
       rw [← h] at hmem
       exact huZ hmem
   · intro J hZJ hJU hJinv
     have hZV : blockZ L ≤ VZ T X := (inf_le_left : blockZ L ≤ blockU L).trans D.uV
     have hnorm : L ≤ Subgroup.normalizer (ambSub J : Set G) := by
-      refine le_normalizer_of_forall_conj fun l hl w hw => ?_
+      refine le_normalizer_of_conj fun l hl w hw => ?_
       obtain ⟨v, hv, rfl⟩ := hw
       exact ⟨convI hV ⟨l, hLN hl⟩ v, hJinv _ (convI_mem_autI hV hl (hLN hl)) v hv,
         convI_apply_val hV _ v⟩

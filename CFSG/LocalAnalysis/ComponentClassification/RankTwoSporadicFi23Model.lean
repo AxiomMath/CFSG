@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi23Test
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
 public import CFSG.Sporadic.Fi23.InvCover
 public import CFSG.Sporadic.FischerOddCore.Fi23Aut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -96,21 +97,9 @@ theorem fi23P_center_eq_bot : center ↥fi23P = ⊥ := by
   rw [h hg, map_one]
   exact one_mem _
 
-theorem forall_inner_of_mulEquiv {K H : Type*} [Group K] [Group H] (e : K ≃* H)
-    (h : ∀ α : MulAut H, ∃ g : H, α = MulAut.conj g) :
-    ∀ α : MulAut K, ∃ g : K, α = MulAut.conj g := by
-  intro α
-  obtain ⟨g, hg⟩ := h ((e.symm.trans α).trans e)
-  refine ⟨e.symm g, MulEquiv.ext fun x => ?_⟩
-  have h1 := congrArg (fun β : MulAut H => β (e x)) hg
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem fi23P_allInner :
     ∀ α : MulAut ↥fi23P, ∃ g : ↥fi23P, α = MulAut.conj g :=
-  @forall_inner_of_mulEquiv ↥fi23P Blueprint.NativeSporadic.Fi23 _ Units.instGroup
+  @allInner_of_mulEquiv ↥fi23P Blueprint.NativeSporadic.Fi23 _ Units.instGroup
     fi23PermEquiv.symm CFSG.Sporadic.FischerOddCore.CTUC_Fi23_Schreier.2.1
 
 theorem fi23AutModel :

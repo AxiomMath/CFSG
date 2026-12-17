@@ -166,7 +166,7 @@ theorem barImage_le_centralizer_of_not_isCyclic {D : Data G} {Ch : Choice2011 G}
   refine CFSG.LocalAnalysis.UniquenessCase.UCK.le_centralizer_of_semiregular
     (q := q) (P := Dbar) (T := barImage D.M X) (A := barImage D.M c.B0)
     hq2 hDq hD1 hXbar2 ?_ hAc hAP hTA (hn3 h1930 c) ?_
-  · exact CFSG.GroupTheory.map_subgroupOf_le_normalizer (uc22p21cPi D.M) hB0norm
+  · exact Quasithin.J4L4.map_le_normalizer_map (uc22p21cPi D.M) hB0norm
   · intro r hr hrdvd
     exact Ctx23L.exists_barImage_orderOf_eq c (by have := hn3 h1930 c; omega) hr hrdvd
 

@@ -45,6 +45,6 @@ theorem ivk_SR_abelian_of_II4 (h44 : II4_44) (h2A7 : II4_2A7) :
   have hQ : a * b * a⁻¹ * b⁻¹ * k₀⁻¹ ∈ S ⊓ cSec K := hk
   have : a * b * a⁻¹ * b⁻¹ = (a * b * a⁻¹ * b⁻¹ * k₀⁻¹) * k₀ := by group
   rw [this]
-  exact mul_mem (mem_sup_right hQ) (mem_sup_left hk₀)
+  exact mul_mem (Subgroup.mem_sup_right hQ) (Subgroup.mem_sup_left hk₀)
 
 end CFSG.GH74.GLS.IVK.Lifted

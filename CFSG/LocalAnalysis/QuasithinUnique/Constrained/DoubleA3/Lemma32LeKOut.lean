@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableAu
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32K
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma36Cent
 public import CFSG.Sporadic.He.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,22 +19,6 @@ open scoped MatrixGroups
 section Numeric
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem conj_injective_of_center_eq_bot' (h : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro k hk
-  rw [MonoidHom.mem_ker] at hk
-  have hc : k ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro a
-    have h1 := congrArg (fun f : MulAut K => f a) hk
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc a * k = (k * a * k⁻¹) * k := by rw [h1]
-      _ = k * a := by group
-  rw [h] at hc
-  exact hc
 
 theorem mem_innAut_of_card (hZ : Subgroup.center K = ⊥)
     (hcard : Nat.card (MulAut K) ≤ 2 * Nat.card K ∨ Nat.card (MulAut K) = 4 * Nat.card K)
@@ -50,7 +36,7 @@ theorem mem_innAut_of_card (hZ : Subgroup.center K = ⊥)
   have hcard2 : Nat.card (MulAut K) = Nat.card (MulAut K ⧸ innAut K) * Nat.card (innAut K) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   have hinn : Nat.card (innAut K) = Nat.card K :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_eq_bot' hZ)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).toEquiv).symm
   have h3 : 3 * Nat.card K ∣ Nat.card (MulAut K) := by
     rw [hcard2, hinn]
     exact Nat.mul_dvd_mul_right hdvd _
@@ -125,7 +111,7 @@ theorem kInEight_card_aut
     left
     rw [h1, h2, card_mulAut_alt (by norm_num) (by norm_num)]
   · right
-    rw [card_mulAut_alt6 e, Nat.card_congr e.toEquiv, card_alt6']
+    rw [card_mulAut_alt6 e, Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   · obtain ⟨h1, h2⟩ := hcongr e
     left
     rw [h1, h2, card_mulAut_alt (by norm_num) (by norm_num)]

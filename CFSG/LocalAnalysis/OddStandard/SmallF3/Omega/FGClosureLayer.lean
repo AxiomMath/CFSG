@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFKindDefs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MShapes
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -49,7 +52,7 @@ theorem fg_shape_psl2 (E : Type) [Group E] (h : LieModel E .PSL 2 3 2) :
   obtain ⟨hfin, -⟩ := ff_fin_simple_psl2 h
   have := hfin
   have hq := ff_isQuasisimple_of_simple hs hnc
-  have hquot := ff_lieModel_quot_oddCore h hs (by rw [ff_card_model_psl2 h]; norm_num)
+  have hquot := ff_lieModel_quot_oddCore h hs (by rw [ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine h]; norm_num)
   exact ⟨hs, hnc, Or.inr ⟨hq, Or.inl hquot⟩⟩
 
 theorem fg_shape_psp (E : Type) [Group E] (h : LieModel E .PSp 2 3 1) :
@@ -58,7 +61,7 @@ theorem fg_shape_psp (E : Type) [Group E] (h : LieModel E .PSp 2 3 1) :
   obtain ⟨hfin, -⟩ := ff_fin_simple_psp h
   have := hfin
   have hq := ff_isQuasisimple_of_simple hs hnc
-  have hquot := ff_lieModel_quot_oddCore h hs (by rw [ff_card_model_psp h]; norm_num)
+  have hquot := ff_lieModel_quot_oddCore h hs (by rw [card_lieModel_PSp_2_3 h]; norm_num)
   exact ⟨hs, hnc, Or.inl ⟨hq, Or.inl (Or.inl hquot)⟩⟩
 
 theorem fg_shape_psl3 (E : Type) [Group E] (h : LieModel E .PSL 3 3 1) :
@@ -72,11 +75,11 @@ theorem fg_shape_psl3 (E : Type) [Group E] (h : LieModel E .PSL 3 3 1) :
 
 theorem fg_shape_psu3 (E : Type) [Group E] (h : LieModel E .PSU 3 3 1) :
     IsSimpleGroup E ∧ (∃ a b : E, a * b ≠ b * a) ∧ IsFStarGroup E := by
-  obtain ⟨hs, hnc⟩ := ff_simple_of_lieModel_psu3 h
+  obtain ⟨hs, hnc⟩ := ClassicalInvolution.Q3.PhilipHall.Frame.u33_isSimpleGroup h
   obtain ⟨hfin, -⟩ := ff_fin_simple_psu3 h
   have := hfin
   have hq := ff_isQuasisimple_of_simple hs hnc
-  have hquot := ff_lieModel_quot_oddCore h hs (by rw [ff_card_model_psu3 h]; norm_num)
+  have hquot := ff_lieModel_quot_oddCore h hs (by rw [LieModel.card_psu_three_three h]; norm_num)
   exact ⟨hs, hnc, Or.inr ⟨hq, Or.inr (Or.inr (Or.inr hquot))⟩⟩
 
 end CFSG.OddStandard.SmallF3.Omega

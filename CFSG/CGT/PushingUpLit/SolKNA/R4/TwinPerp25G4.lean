@@ -97,7 +97,7 @@ theorem central_of_inO2 {K : Subgroup X} {t : X} (hS : Q8Sec X K t) (hEC : OddEC
   classical
   have h2 := hEC.two_power_of_mem_normal hS.oddFree hPn hP2 htP
   set Ω := CoreAssembly.conjClass K with hΩdef
-  have hKcomm : ∀ k ∈ K, k * t = t * k := fun k hk => TC.Thin.isUniqueInvolution_comm hS.uniq hk
+  have hKcomm : ∀ k ∈ K, k * t = t * k := fun k hk => Sec13.comm_uniqueInvolution hS.uniq hk
   have hK2 : IsPGroup 2 K := (isPGroup_centralizer_of_two_power h2).to_le (fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hKcomm k hk))
   have hKΩ : K ∈ Ω := CoreAssembly.mem_conjClass_self K

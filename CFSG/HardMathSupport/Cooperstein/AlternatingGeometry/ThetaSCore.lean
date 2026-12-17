@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.SylowEqS
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

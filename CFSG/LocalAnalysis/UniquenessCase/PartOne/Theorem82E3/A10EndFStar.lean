@@ -34,13 +34,13 @@ theorem le_centralizer_of_pCoreOf_eq_bot {p : ℕ} [Fact p.Prime] {H X V W : Sub
       (Subgroup.mem_normalizer_iff.1 (hHX (hWH hw)) x).1 hx
     simpa [commutatorElement_def] using X.mul_mem hwx (X.inv_mem hx)
   have hNX : X ≤ Subgroup.normalizer ((V ⊓ X : Subgroup G) : Set G) :=
-    CFSG.Walter.Transitivity.le_normalizer_inf hXV Subgroup.le_normalizer
+    SteinbergBV.ConstantRank.le_normalizer_inf hXV Subgroup.le_normalizer
   have hVXn : ((V ⊓ X).subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr hNX
   have hVXp : IsPGroup p ↥(V ⊓ X) :=
     IsPGroup.to_le (p := p) (K := V) (H := V ⊓ X) hV inf_le_left
   have hcore : V ⊓ X ≤ CFSG.Open.pCoreOf p X :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf p (V ⊓ X) X
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf p (V ⊓ X) X
       inf_le_right hVXn hVXp
   have hcoreH : CFSG.Open.pCoreOf p X ≤ CFSG.Open.pCoreOf p H :=
     CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer p hXH hHX
@@ -72,18 +72,18 @@ theorem eq_bot_of_le_centralizer_pCoreOf {H W : Subgroup G} (hW : IsPGroup 2 W) 
     Subgroup.le_centralizer_iff.mpr hFC
   have hWF : W ≤ CFSG.GorensteinWalter.generalizedFittingSubgroupOf H := by
     intro w hw
-    exact CFSG.Walter.inf_centralizer_generalizedFitting_le H ⟨hWH hw, hWC hw⟩
+    exact Walter.Bender35.inf_centralizer_le_generalizedFitting H ⟨hWH hw, hWC hw⟩
   have hWn : (W.subgroupOf (CFSG.GorensteinWalter.generalizedFittingSubgroupOf H)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWF).mpr fun f hf =>
       Subgroup.centralizer_le_normalizer (W : Set G) (hFC hf)
   have hcore : W ≤ CFSG.Open.pCoreOf 2
       (CFSG.GorensteinWalter.generalizedFittingSubgroupOf H) :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 W _ hWF hWn hW
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 W _ hWF hWn hW
   have hle : CFSG.Open.pCoreOf 2 (CFSG.GorensteinWalter.generalizedFittingSubgroupOf H) ≤
       CFSG.Open.pCoreOf 2 H :=
     CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer 2
       (CFSG.GorensteinWalter.generalizedFittingSubgroupOf_le H)
-      (CFSG.GorensteinWalter.le_normalizer_of_isNormalIn
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local
         (CFSG.GorensteinWalter.generalizedFittingSubgroupOf_isNormalIn H))
   rw [hO] at hle
   exact le_bot_iff.mp (hcore.trans hle)

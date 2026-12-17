@@ -28,7 +28,7 @@ theorem NoPSL2Odd.of_central {C K : Type} [Group C] [Group K] [Finite C] (hq : I
   intro p f hp h5 hodd hC
   obtain ⟨e⟩ := center_quotient_equiv_of_surjective hq φ hφ hker
   exact h p f hp h5 (odd_card_center_of_surjective hq φ hφ hker hodd)
-    (LieType.CurtisTits.lieModel_of_mulEquiv e hC)
+    (LieModel.of_mulEquiv e hC)
 
 theorem noPSL2Odd_of_simple_model (hO : LieOrderFormulasInput) {L Y : Type} [Group L] [Group Y]
     [IsSimpleGroup Y] (hnab : ∃ a b : Y, a * b ≠ b * a) (E : L ≃* Y) {t : StatedLieTag}
@@ -43,7 +43,7 @@ theorem noPSL2Odd_of_simple_model (hO : LieOrderFormulasInput) {L Y : Type} [Gro
   let eY : Y ⧸ center Y ≃* Y :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact noPSL2Odd_of_lieModel hO hr2 ht hA1 hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eY.symm hY)
+    (LieModel.of_mulEquiv eY.symm hY)
 
 theorem noPSL2Odd_of_component_equiv {X Y : Type} [Group X] [Group Y] (Φ : X ≃* Y)
     (h : ∀ M : Subgroup Y, IsComponent M → NoPSL2Odd M) {L : Subgroup X} (hL : IsComponent L) :

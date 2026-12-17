@@ -54,7 +54,7 @@ theorem commV_autI_U_eq_perp (cx : Ctx15350 T Mc M V₁ V₂ t) (h1 : ¬ VZ T M 
   have hcard16 : Nat.card (IntMod (VZ T M) cx.c.hyp.elemAbelian) = 16 := cx.c.hyp.card_VZ
   have hr : s₁ * s₂ ∈ autI cx.c.hyp.elemAbelian (UH153 T M V₁ Mc) := mul_mem_autI_U cx h1 hS hF
   have hNS := not_autI_U_le_sup cx hS hV₁ hUS
-  obtain ⟨x, hxU, hxN⟩ := IsConcreteLE.not_le_iff_exists.mp hNS
+  obtain ⟨x, hxU, hxN⟩ := not_le_iff_exists_mem_notMem.mp hNS
   have hxT : x ∈ autI cx.c.hyp.elemAbelian T := autI_U_le_T cx hxU
   have hxx : x * x = 1 := autI_U_sq cx hxU
   have hrr : (s₁ * s₂) * (s₁ * s₂) = 1 := autI_U_sq cx hr
@@ -88,7 +88,7 @@ theorem commV_autI_U_eq_perp (cx : Ctx15350 T Mc M V₁ V₂ t) (h1 : ¬ VZ T M 
         rw [← heq]
         exact ha
       have hxS : x ∉ autI cx.c.hyp.elemAbelian T ⊓ (L₁ ⊔ L₂) := fun h => hxN h.2
-      have h2 : x a = a := mem_fixV_zpowers_iff.mp hax
+      have h2 : x a = a := mem_fixV_zpowers_iff_apply.mp hax
       rcases coset_of_relIndex_two (hS.relIndex_S hT) hy hxT hxS with h | h
       · exact haS y h
       · have h3 : (y * x⁻¹) a = a := haS _ h

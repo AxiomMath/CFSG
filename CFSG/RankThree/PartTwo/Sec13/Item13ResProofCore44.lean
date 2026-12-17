@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -17,7 +21,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.ResProof
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSL)
-open CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree (isoLThreePi_of_mulEquiv)
 open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X]
@@ -68,7 +71,7 @@ theorem reduce44_core (h44 : Sec4.Item4_4)
       1 < Nat.card (alternatingGroup (Fin n)) ∧
         (Nat.card (alternatingGroup (Fin n)) = 60 ∨ Nat.card (alternatingGroup (Fin n)) = 360) := by
     intro n hn5 hn6
-    rw [KFacts.KS14.card_alternatingGroup_fin (by omega)]
+    rw [card_altGroup (by omega)]
     interval_cases n <;> decide
   have hA5 := hA 5 le_rfl (by norm_num)
   have hA6 := hA 6 (by norm_num) le_rfl
@@ -98,7 +101,7 @@ theorem reduce44_core (h44 : Sec4.Item4_4)
     exfalso
     obtain ⟨e4⟩ := he4
     have hc : Nat.card (projSL 3 (GaloisField 3 1)) = 5616 := by
-      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, Sec4.Census.card_SL3_three]
+      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, card_specialLinearGroup_fin_three_zmod_three]
     exact false_of_surjective_of_not_dvd hθs (e4.toMonoidHom.comp (QuotientGroup.mk' _))
       (e4.surjective.comp (QuotientGroup.mk'_surjective _)) (by omega)
       (by rw [hc]; exact hcard 5616 (by simp))
@@ -131,12 +134,12 @@ theorem three_le_pRank_of_types (hK : KS135TwoRank) [Group.IsPerfect X]
     (QuotientGroup.quotientMulEquivOfEq hZ).trans
       (QuotientGroup.quotientQuotientEquivQuotient _ _ hOK)
   have hZ2 : IsPGroup 2 (Subgroup.center (X ⧸ CFSG.oddCore X)) :=
-    Sec4.Census.isPGroup_two_center_of_oddCore_eq_bot
-      (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot X)
+    QuasithinUnique.isPGroup_two_center_of_oddCore_eq_bot
+      (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot X)
   have hrank : CFSG.Open.pRank 2 (⊤ : Subgroup (X ⧸ CFSG.oddCore X)) =
       CFSG.Open.pRank 2 (⊤ : Subgroup X) :=
     CFSG.SectionRank.pRank_quotient_eq (CFSG.oddCore X) (fun h2 =>
-      (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore X))
+      (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X))
         (even_iff_two_dvd.mpr h2))
   rw [← hrank]
   refine hK (X ⧸ CFSG.oddCore X) hO hZ2 ?_
@@ -147,6 +150,6 @@ theorem three_le_pRank_of_types (hK : KS135TwoRank) [Group.IsPerfect X]
     exact Or.inr (Or.inl ⟨e.trans φ⟩)
   · obtain ⟨φ⟩ := hM22
     exact Or.inr (Or.inr (Or.inl ⟨e.trans φ⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨f, hf, isoLThreePi_of_mulEquiv e hL⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨f, hf, Sec14.isoLThreePi_of_mulEquiv148 e hL⟩))
 
 end CFSG.RankThree.PartTwo.Sec13.ResProof

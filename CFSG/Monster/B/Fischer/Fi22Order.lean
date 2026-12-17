@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Fischer.Fi22Faithful
 public import CFSG.Monster.B.Fischer.Fi22OrderCheck
 public import CFSG.Certificates.NativeValidSchreier
+import Certificates.Kernel.Sporadic.Fi22.G3147
 
 public section
 
@@ -121,8 +122,6 @@ theorem orderOf_of_check {n p : ℕ} [Fact p.Prime] {t : Array ℕ} {g : Equiv.P
   rw [← Bool.not_eq_true, eqA_iff ht rep_idA] at h1
   exact h1 hg
 
-instance fact_prime_two : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 instance fact_prime_eleven : Fact (Nat.Prime 11) := ⟨by norm_num⟩
 
 instance fact_prime_thirteen : Fact (Nat.Prime 13) := ⟨by norm_num⟩
@@ -133,15 +132,15 @@ theorem rep_fi22Gen01 :
 
 theorem orderOf_a0 :
     orderOf (fi22GenPerm 0) = 2 :=
-  orderOf_of_check (rep_fi22Gen (by norm_num)) fi22Orders_check.1 fi22Orders_check.2.1
+  orderOf_of_check (rep_fi22Gen (by norm_num)) CertificateChecks.KernelSpor.Fi22G.orders.1 CertificateChecks.KernelSpor.Fi22G.orders.2.1
 
 theorem orderOf_a1 :
     orderOf (fi22GenPerm 1) = 13 :=
-  orderOf_of_check (rep_fi22Gen (by norm_num)) fi22Orders_check.2.2.1 fi22Orders_check.2.2.2.1
+  orderOf_of_check (rep_fi22Gen (by norm_num)) CertificateChecks.KernelSpor.Fi22G.orders.2.2.1 CertificateChecks.KernelSpor.Fi22G.orders.2.2.2.1
 
 theorem orderOf_a0a1 :
     orderOf (fi22GenPerm 0 * fi22GenPerm 1) = 11 :=
-  orderOf_of_check rep_fi22Gen01 fi22Orders_check.2.2.2.2.1 fi22Orders_check.2.2.2.2.2
+  orderOf_of_check rep_fi22Gen01 CertificateChecks.KernelSpor.Fi22G.orders.2.2.2.2.1 CertificateChecks.KernelSpor.Fi22G.orders.2.2.2.2.2
 
 theorem fi22C0_mul_C1 :
     fi22C0 * fi22C1 = fi22GenPerm 1 := by

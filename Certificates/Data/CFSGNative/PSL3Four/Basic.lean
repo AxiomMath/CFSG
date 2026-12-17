@@ -209,3 +209,70 @@ deriving Inhabited
           (commTab n T[W[a]!.2.2.1]! T[W[a]!.2.2.2]! inv[W[a]!.2.2.1]! inv[W[a]!.2.2.2]!)
 
 end CFSG.PSL3Four.Native
+
+end
+
+namespace CFSG.KS.MaxD2
+open CFSG.PSL3Four.Native
+
+public theorem anyBelow_iff {m : Nat} {f : Nat → Bool} : anyBelow m f = true ↔ ∃ i < m, f i = true := by
+  unfold anyBelow
+  rw [List.any_eq_true]
+  simp
+
+end CFSG.KS.MaxD2
+
+namespace CFSG.KS.BfsReplay
+open CFSG.PSL3Four.Native
+
+public theorem allBelow_iff {m : Nat} {f : Nat → Bool} : allBelow m f = true ↔ ∀ i < m, f i = true := by
+  unfold allBelow
+  rw [List.all_eq_true]
+  simp
+
+end CFSG.KS.BfsReplay
+
+namespace CFSG.KS.MaxD2
+open CFSG.PSL3Four.Native
+
+public theorem countBelow_tabs (T : Array Tab) (p : Tab → Bool) :
+    countBelow T.size (fun k => p T[k]!) = (T.toList.filter p).length := by
+  have h : (List.range T.size).map (fun k => T[k]!) = T.toList := by
+    apply List.ext_getElem
+    · simp
+    · intro i h1 h2
+      simp only [List.getElem_map, List.getElem_range]
+      rw [getElem!_pos T i (by simpa using h1)]
+      simp
+  rw [← h, List.filter_map, List.length_map]
+  rfl
+
+end CFSG.KS.MaxD2
+
+namespace CFSG.KD.LQT.TA
+open CFSG.PSL3Four.Native
+set_option maxRecDepth 400000
+
+public theorem anyBelow_of {m : Nat} {f : Nat → Bool} {i : Nat} (hi : i < m) (h : f i = true) :
+    anyBelow m f = true := by
+  unfold anyBelow
+  rw [List.any_eq_true]
+  exact ⟨i, List.mem_range.2 hi, h⟩
+
+end CFSG.KD.LQT.TA
+
+namespace CFSG.KD.LQT.TA
+open CFSG.PSL3Four.Native
+set_option maxRecDepth 400000
+
+public theorem anyBelow_mem {A : Array Tab} {f : Tab → Bool} {x : Tab} (hx : x ∈ A.toList)
+    (h : f x = true) : anyBelow A.size (fun j => f A[j]!) = true := by
+  obtain ⟨j, hj, e⟩ := List.getElem_of_mem hx
+  have hj' : j < A.size := by simpa using hj
+  refine anyBelow_of hj' ?_
+  rw [getElem!_pos A j hj']
+  simp only [Array.getElem_toList] at e
+  rw [e]
+  exact h
+
+end CFSG.KD.LQT.TA

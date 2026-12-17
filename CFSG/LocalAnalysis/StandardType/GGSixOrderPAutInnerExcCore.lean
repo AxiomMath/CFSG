@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitGroup
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,15 +21,6 @@ namespace OrdPInnerExc
 section Basic
 
 variable {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-
-theorem isElemAbelian_map (φ : X →* Y) {E : Subgroup X} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map φ) := CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem isElemAbelian_zpowers {x : X} (hx : x ^ p = 1) : IsElemAbelian p (Subgroup.zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers hx
-
-theorem commute_of_isElemAbelian {E : Subgroup X} (hE : IsElemAbelian p E) {a b : X} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
 
 end Basic
 
@@ -56,19 +48,6 @@ theorem exists_preimage_pow_eq_one (hp : p.Prime) (hcop : Nat.Coprime (Nat.card 
   · rw [map_pow, pow_eq_pow_mod _ hyp, hm, pow_one]
   · rw [← pow_mul, show k * m * p = p * k * m by ring, pow_mul, pow_mul, hpk, one_pow]
 
-theorem pow_conj_eq_of_central {x y c : U} (hc : c ∈ Subgroup.center U)
-    (h : x * y * x⁻¹ = c * y) (n : ℕ) : x ^ n * y * (x ^ n)⁻¹ = c ^ n * y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hcx : x * c ^ n = c ^ n * x := Subgroup.mem_center_iff.mp
-      (Subgroup.pow_mem _ hc n) x
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by
-          rw [pow_succ']; group
-      _ = x * c ^ n * y * x⁻¹ := by rw [ih]; group
-      _ = c ^ n * (x * y * x⁻¹) := by rw [hcx]; group
-      _ = c ^ (n + 1) * y := by rw [h, pow_succ]; group
-
 theorem commute_of_lift (hkc : ψ.ker ≤ Subgroup.center U) (hcop : Nat.Coprime (Nat.card ψ.ker) p)
     {x y : U} (hxp : x ^ p = 1) (hxy : ψ x * ψ y = ψ y * ψ x) : x * y = y * x := by
   set c := x * y * x⁻¹ * y⁻¹ with hc
@@ -77,7 +56,7 @@ theorem commute_of_lift (hkc : ψ.ker ≤ Subgroup.center U) (hcop : Nat.Coprime
     group
   have hcent := hkc hcker
   have h1 : x * y * x⁻¹ = c * y := by rw [hc]; group
-  have h2 := pow_conj_eq_of_central hcent h1 p
+  have h2 := conj_pow_eq_of_central hcent h1 p
   rw [hxp, one_mul, inv_one, mul_one] at h2
   have hcp : c ^ p = 1 := by
     have h3 := congrArg (· * y⁻¹) h2
@@ -110,7 +89,7 @@ theorem exists_elemAbelian_lift_mem (hp : p.Prime) (hkc : ψ.ker ≤ Subgroup.ce
   set A := Subgroup.closure S with hA
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
     have hc := Subgroup.isMulCommutative_closure (k := S) fun x hx y hy _ =>
-      commute_of_lift hkc hcop (hSp x hx) (commute_of_isElemAbelian hB (hSB x hx) (hSB y hy))
+      commute_of_lift hkc hcop (hSp x hx) (Open.IsElemAbelian.comm hB (hSB x hx) (hSB y hy))
     exact fun x hx y hy => congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hAp : ∀ x ∈ A, x ^ p = 1 := by
     intro x hx
@@ -161,7 +140,7 @@ theorem ggOrdPToralMax_of_surjective (hp : p.Prime) (hψ : Function.Surjective �
   obtain ⟨A, hAel, huA, hEA⟩ := exists_elemAbelian_lift_mem hp hkc hcop hEel
     (fun x _ => MonoidHom.mem_range.mpr (hψ x)) hu huE
   exact ⟨A, hAel, huA, fun A' hA' => ((card_le_card_map hcop hA').trans
-    (hmax _ (isElemAbelian_map ψ hA'))).trans hEA⟩
+    (hmax _ (ExcFrames.isElemAbelian_map_frame ψ hA'))).trans hEA⟩
 
 end Kernel
 
@@ -197,10 +176,10 @@ theorem exists_conj_of_toralMax (hS : GGSixFusionSetting p Bs G₀ Δ t n f ψ)
   have hEM : E.map ψ ≤ Subgroup.normalizer (G₀ : Set G) := by
     rintro _ ⟨e, -, rfl⟩
     exact Subgroup.le_normalizer (hrange ▸ ⟨e, rfl⟩)
-  refine OrdPNS.exists_conj_mem_centralizer_of_card hS hEM (isElemAbelian_map ψ hEel)
+  refine OrdPNS.exists_conj_mem_centralizer_of_card hS hEM (ExcFrames.isElemAbelian_map_frame ψ hEel)
     ((hAc.trans (hmax A hAel)).trans (card_le_card_map hcop hEel)) ?_
   rintro _ ⟨e, he, rfl⟩
-  rw [← map_mul, ← map_mul, commute_of_isElemAbelian hEel huE he]
+  rw [← map_mul, ← map_mul, Open.IsElemAbelian.comm hEel huE he]
 
 end Reduction
 
@@ -214,9 +193,9 @@ theorem ggOrdPToralMax_of_conj_le {C : Type} [Group C] [Finite C] {V : Subgroup 
       ∃ g : C, A.map (MulAut.conj g).toMonoidHom ≤ V) :
     GGOrdPToralMax C p := by
   intro u hu
-  obtain ⟨g, hg⟩ := hconj _ (isElemAbelian_zpowers hu)
+  obtain ⟨g, hg⟩ := hconj _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu)
   have hgu : g * u * g⁻¹ ∈ V := hg ⟨u, Subgroup.mem_zpowers u, rfl⟩
-  refine ⟨V.map (MulAut.conj g⁻¹).toMonoidHom, isElemAbelian_map _ hV, ⟨_, hgu, ?_⟩, ?_⟩
+  refine ⟨V.map (MulAut.conj g⁻¹).toMonoidHom, ExcFrames.isElemAbelian_map_frame _ hV, ⟨_, hgu, ?_⟩, ?_⟩
   · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     group
   · intro A hA
@@ -230,11 +209,11 @@ theorem ggOrdPToralMax_of_mulEquiv {U C : Type} [Group U] [Group C] (e : U ≃* 
     (h : GGOrdPToralMax C p) : GGOrdPToralMax U p := by
   intro u hu
   obtain ⟨E, hEel, huE, hmax⟩ := h (e u) (by rw [← map_pow, hu, map_one])
-  refine ⟨E.map e.symm.toMonoidHom, isElemAbelian_map _ hEel, ⟨e u, huE, by simp⟩, ?_⟩
+  refine ⟨E.map e.symm.toMonoidHom, ExcFrames.isElemAbelian_map_frame _ hEel, ⟨e u, huE, by simp⟩, ?_⟩
   intro A hA
   rw [Subgroup.card_map_of_injective e.symm.injective,
     ← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
-  exact hmax _ (isElemAbelian_map _ hA)
+  exact hmax _ (ExcFrames.isElemAbelian_map_frame _ hA)
 
 end Toral
 

@@ -72,7 +72,7 @@ theorem ggTBJTorusNoncommAt_of_twE6Bad {G : Type} [Group G] [Finite G] {p : ℕ}
       ((ggInnerDiagOnLab_of_twE6Bad hLb).mono fun _ _ h => h) hN
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGLabQFour 3 lab ∧ GGTwE6BadLabel 3 lab)
-    (fun _ _ hs => nbrC_labelAll_guard (ggTBJTwE6Bad_labelAll hs))
+    (fun _ _ hs => tm_labelAll_guard (ggTBJTwE6Bad_labelAll hs))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, hNC⟩ := largeEvenRawDatum_exists hraw
   have hBsI : ∀ (b : G) (hb : b ∈ Bs), ggLAut L θ ⟨b, hBsN hb⟩ ∈ I :=

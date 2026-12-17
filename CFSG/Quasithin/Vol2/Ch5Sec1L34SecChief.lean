@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SecQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -175,21 +176,6 @@ theorem irred_of_eta [Finite G] {L X Y W : Subgroup G} {y : G} (hLL : oTwoUpper 
     rw [← hfW, h.fixMod_eq_sup hy3 hBY hYW hWX hXA (hLX hyL) (hLW hyL), hfix]
     exact sup_le hYW le_rfl
 
-omit h in
-theorem le_normalizer_of_forall {L H : Subgroup G} (hc : ∀ g ∈ L, ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    L ≤ Subgroup.normalizer (H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hc g hg x hx, fun hx => ?_⟩
-  have := hc g⁻¹ (L.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-omit h in
-theorem commutator_one_right' (x : G) : ⁅x, (1 : G)⁆ = 1 := by
-  rw [commutatorElement_def]
-  group
-
 theorem desc_bound [Finite G] {U O L X : Subgroup G} (hBX : B ≤ X) (hXA : X ≤ A)
     (hUX : U ≤ Subgroup.normalizer (X : Set G)) (hUB : U ≤ Subgroup.normalizer (B : Set G))
     (hOU : O ≤ U) (hO : ∀ o ∈ O, ∀ x ∈ A, o * x * o⁻¹ * x⁻¹ ∈ B)
@@ -218,11 +204,11 @@ theorem desc_bound [Finite G] {U O L X : Subgroup G} (hBX : B ≤ X) (hXA : X �
     exact hall
   set S := h.imSub hBX hXA hUX hUB hx₀ with hS
   have hX₂S : X₂ ≤ S := fun w hw => ⟨h2 hw, 1, U.one_mem, by
-    rw [commutator_one_right']
+    rw [commutatorElement_one_right]
     exact cg_one_iff.mpr hw⟩
   have hSX₁ : S ≤ X₁ := fun w hw => hw.1
   have hLS : L ≤ Subgroup.normalizer (S : Set G) := by
-    refine le_normalizer_of_forall fun g hg w hw => ?_
+    refine le_normalizer_of_forall_conj fun g hg w hw => ?_
     obtain ⟨hwX₁, u, hu, hwu⟩ := hw
     have hgX₁ : g ∈ Subgroup.normalizer (X₁ : Set G) :=
       mem_normalizer_nxt (hLX hg) (hLU hg) (hLB hg)
@@ -266,12 +252,12 @@ theorem desc_bound [Finite G] {U O L X : Subgroup G} (hBX : B ≤ X) (hXA : X �
           rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
           exact ⟨U.mul_mem ha hb, mem_of_cg
             ((h.cg_commutator_mul hBX hXA hUX hUB hx₀ ha hb).mono hX₂N₄) (N₄.mul_mem ha' hb')⟩
-        one_mem' := ⟨U.one_mem, by rw [commutator_one_right']; exact N₄.one_mem⟩
+        one_mem' := ⟨U.one_mem, by rw [commutatorElement_one_right]; exact N₄.one_mem⟩
         inv_mem' := by
           rintro a ⟨ha, ha'⟩
           refine ⟨U.inv_mem ha, ?_⟩
           have hm := h.cg_commutator_mul hBX hXA hUX hUB hx₀ ha (U.inv_mem ha)
-          rw [mul_inv_cancel, commutator_one_right', Cg, inv_one, one_mul] at hm
+          rw [mul_inv_cancel, commutatorElement_one_right, Cg, inv_one, one_mul] at hm
           have := N₄.mul_mem (N₄.inv_mem ha') (hX₂N₄ hm)
           rwa [inv_mul_cancel_left] at this }
     have hle : Subgroup.closure {u₁, u₂, u₃, u₄} ⊔ O ≤ T := by
@@ -400,7 +386,7 @@ theorem asc_bound [Finite G] {U O L : Subgroup G}
     have := M.mul_mem (hBM ((hMZ hm).2.2 u hu)) hm
     rwa [show u * m * u⁻¹ * m⁻¹ * m = u * m * u⁻¹ by group] at this
   have hLM : L ≤ Subgroup.normalizer (M : Set G) := by
-    refine le_normalizer_of_forall fun g hg m hm => ?_
+    refine le_normalizer_of_forall_conj fun g hg m hm => ?_
     have := M.mul_mem (hBM (hLZ g hg m (hMZ hm))) hm
     rwa [show g * m * g⁻¹ * m⁻¹ * m = g * m * g⁻¹ by group] at this
   have hTx : ∀ x ∈ A, ∀ S : Set G, S ⊆ U →
@@ -416,7 +402,7 @@ theorem asc_bound [Finite G] {U O L : Subgroup G}
             group
           rw [e]
           exact M.mul_mem ha' (hUM a ha _ hb')
-        one_mem' := ⟨U.one_mem, by rw [commutator_one_right']; exact M.one_mem⟩
+        one_mem' := ⟨U.one_mem, by rw [commutatorElement_one_right]; exact M.one_mem⟩
         inv_mem' := by
           rintro a ⟨ha, ha'⟩
           refine ⟨U.inv_mem ha, ?_⟩
@@ -433,7 +419,7 @@ theorem asc_bound [Finite G] {U O L : Subgroup G}
   have hZY : Z ≤ Y := fun z hz =>
     ⟨hZA hz, fun u hu => hBM (conj_mem_iff_commutator_mem.mp (hz.2.2 u hu))⟩
   have hLY : L ≤ Subgroup.normalizer (Y : Set G) := by
-    refine le_normalizer_of_forall fun g hg x hx => ?_
+    refine le_normalizer_of_forall_conj fun g hg x hx => ?_
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hLA hg) x).mp hx.1, fun u hu => ?_⟩
     have hu' : g⁻¹ * u * g⁻¹⁻¹ ∈ U :=
       (Subgroup.mem_normalizer_iff.mp (hLU (L.inv_mem hg)) u).mp hu

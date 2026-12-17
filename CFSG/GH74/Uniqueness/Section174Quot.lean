@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section173Basic
 public import CFSG.GH74.Uniqueness.Section174Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +59,7 @@ theorem BenderSub.exists_conj_of_mem_borel
     rw [hmx]
     simp [hg']
   have hzM := hB.center_le S _ hz
-  rw [mem_conjugate_iff, inv_inv]
+  rw [Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have h1 := M.mul_mem hmM hzM
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left] at h1
   exact h1
@@ -80,7 +82,7 @@ theorem BenderSub.false_of_pair
         have h1 := A.mul_mem h (hsA _ h)
         rwa [hsi, show x * s * (s * (x * s) * s) = x * (s * s) * x * (s * s) by group, hs2,
           mul_one, mul_one] at h1
-      exact Bender.mem_of_mul_self_mem_of_odd hodd hxx
+      exact mem_of_mul_self_mem hodd hxx
   have hZo : ∀ z ∈ center ↥F, Odd (orderOf z) := fun z hz =>
     Odd.of_dvd_nat hZodd (Subgroup.orderOf_dvd_natCard _ hz)
   have hZA : ∀ z ∈ center ↥F, (z : X) ∈ A := by
@@ -162,7 +164,7 @@ theorem BenderSub.false_of_pair
         have h3 : w = w⁻¹ := hw1.symm.trans hw2
         calc w * w = w * w⁻¹ := by rw [← h3]
           _ = 1 := mul_inv_cancel w
-      have hw0 : w = 1 := Sec172.eq_one_of_sq hww (hZo w hw)
+      have hw0 : w = 1 := eq_one_of_mul_self_of_odd_orderOf hww (hZo w hw)
       calc x * s₁ = (x * s₁ * x⁻¹ * s₁⁻¹) * s₁ * x := by group
         _ = s₁ * x := by rw [← hwdef, hw0, one_mul]
     · intro h

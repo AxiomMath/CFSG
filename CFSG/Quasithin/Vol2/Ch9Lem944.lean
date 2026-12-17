@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec4Forms
 public import CFSG.Quasithin.Vol2.Ch9Sec4Sing
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -318,11 +319,11 @@ theorem card_conj_inf_centralizer_le (hr : (3 : ℕ∞) < rParam (fsuV T I)) (h2
     Nat.card ↥(conjSubgroup (fsuV T I) g ⊓ Subgroup.centralizer (fsuV T I : Set G)) ≤ 16 := by
   set A := conjSubgroup (fsuV T I) g with hA
   have hA2 : IsPGroup 2 ↥A := isPGroup_conjSubgroup S.isPGroup_fsuV g
-  have hAcard : Nat.card ↥A = 256 := by rw [hA, card_conjSubgroup, hc.card_fsuV h2]
+  have hAcard : Nat.card ↥A = 256 := by rw [hA, S153E.card_conjSubgroup153, hc.card_fsuV h2]
   have hnc : ⁅fsuV T I, A⁆ ≠ ⊥ := by
     intro h
     apply hAC
-    exact le_centralizer_iff_comm.mpr (commutator_eq_bot_iff_le_centralizer'.mp h)
+    exact Subgroup.le_centralizer_iff.mpr (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
   have hVN : ¬ fsuV T I ≤ Subgroup.normalizer (A : Set G) :=
     e3_11 S.hV (not_isFFModule_of_hyp702A S.hyp S.hV S.hNM)
       (hgT.trans S.T_le_normalizer_V) hnc
@@ -345,10 +346,10 @@ theorem conj_le_centralizer (hr : (3 : ℕ∞) < rParam (fsuV T I)) (h3108 : Stm
   by_contra hAC
   set A := conjSubgroup (fsuV T I) g with hA
   have hK4 : Fintype.card K = 4 := by rw [hc.card, h2]; norm_num
-  have hAcard : Nat.card ↥A = 256 := by rw [hA, card_conjSubgroup, hc.card_fsuV h2]
+  have hAcard : Nat.card ↥A = 256 := by rw [hA, S153E.card_conjSubgroup153, hc.card_fsuV h2]
   have h16 := hc.card_conj_inf_centralizer_le hr h2 hgT hAC
   have h128 : 128 ≤ Nat.card ↥(conjSubgroup (fsuV T I) g) := by
-    rw [card_conjSubgroup, hc.card_fsuV h2]; norm_num
+    rw [S153E.card_conjSubgroup153, hc.card_fsuV h2]; norm_num
   obtain ⟨t, ht, P, hP, htP⟩ := hc.exists_swap hr h3108 h2 le_rfl hgT h128 hAC
   have hVg := isElemAbelian_conjSubgroup S.hV g
   have hsq : ∀ a ∈ A, a ^ 2 = 1 := fun a ha => hVg.2 a ha

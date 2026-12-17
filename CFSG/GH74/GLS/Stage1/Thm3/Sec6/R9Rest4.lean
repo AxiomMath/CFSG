@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Rest3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -98,7 +104,7 @@ theorem A_norm_u' : ∀ a ∈ (P ⊓ centralizer ({u₁} : Set G)) ⊔ zpowers (
           group
       _ = v⁻¹ * (x * a₀ * x⁻¹) ^ k' := by rw [h1, hk']
   rw [this]
-  exact mul_mem (mem_sup_left (inv_mem hv)) (mem_sup_right (Subgroup.mem_zpowers_iff.2 ⟨k', rfl⟩))
+  exact mul_mem (Subgroup.mem_sup_left (inv_mem hv)) (Subgroup.mem_sup_right (Subgroup.mem_zpowers_iff.2 ⟨k', rfl⟩))
 
 theorem u'_normalizes_A : zpowers (p₀ * q₀) ≤
     normalizer (((P ⊓ centralizer ({u₁} : Set G)) ⊔ zpowers (x * a₀ * x⁻¹) : Subgroup G) : Set G) := by
@@ -117,12 +123,12 @@ theorem W_eq : S ⊓ centralizer (U : Set G) =
   have hinf : ((P ⊓ centralizer ({u₁} : Set G)) ⊔ zpowers (x * a₀ * x⁻¹)) ⊓ zpowers (p₀ * q₀) = ⊥ := by
     rw [eq_bot_iff]
     intro a ha
-    rcases (mem_zpowers_of_sq d.u'_sq').1 ha.2 with h | h
+    rcases (mem_zpowers_iff_of_mul_self d.u'_sq').1 ha.2 with h | h
     · rw [h]; exact one_mem _
     · exact absurd (h ▸ ha.1) d.u'_notin_A
   have hcardu : Nat.card ↥(zpowers (p₀ * q₀)) = 2 := by
     rw [Nat.card_zpowers]
-    refine orderOf_two_of_sq_one d.u'_sq' ?_
+    refine OddStandard.Solomon75.sca_orderOf_two d.u'_sq' ?_
     intro h
     have := d.u'_notin_A
     apply this
@@ -142,8 +148,8 @@ theorem W_cases {w : G} (hw : w ∈ S ⊓ centralizer (U : Set G)) :
     w ∈ (P ⊓ centralizer ({u₁} : Set G)) ⊔ zpowers (x * a₀ * x⁻¹) ∨
       w * (p₀ * q₀)⁻¹ ∈ (P ⊓ centralizer ({u₁} : Set G)) ⊔ zpowers (x * a₀ * x⁻¹) := by
   rw [d.W_eq, sup_comm] at hw
-  obtain ⟨t, ht, a, ha, rfl⟩ := mem_sup_of_le_normalizer d.u'_normalizes_A hw
-  rcases (mem_zpowers_of_sq d.u'_sq').1 ht with h1 | h1
+  obtain ⟨t, ht, a, ha, rfl⟩ := mem_sup_of_normalizer d.u'_normalizes_A hw
+  rcases (mem_zpowers_iff_of_mul_self d.u'_sq').1 ht with h1 | h1
   · left; rw [h1, one_mul]; exact ha
   · right; rw [h1]; exact d.A_norm_u' a ha
 
@@ -184,7 +190,7 @@ theorem u'_inv_g : (p₀ * q₀) * (x * a₀ * x⁻¹) * (p₀ * q₀)⁻¹ = (x
     have h6 : a₀ * a₀ = 1 := by
       calc a₀ * a₀ = a₀ * a₀⁻¹ := by rw [← h5]
         _ = 1 := mul_inv_cancel a₀
-    rcases (mem_zpowers_of_sq h6).1 (d.gen u₁ c.u₁_mem_V₁) with h7 | h7
+    rcases (mem_zpowers_iff_of_mul_self h6).1 (d.gen u₁ c.u₁_mem_V₁) with h7 | h7
     · exact c.u₁_ne.1 h7
     · apply c.hz1
       rw [← c.u₁_sq, h7]; exact h6
@@ -210,7 +216,7 @@ theorem g_pow_half : ∃ M : ℕ, M + M = Nat.card ↥(P ⊓ centralizer ({u₁}
   have hVgen := V₁_eq_zpowers d.a_mem d.gen
   have hN2 : 2 ∣ Nat.card ↥(P ⊓ centralizer ({u₁} : Set G)) := by
     have h1 := Subgroup.card_dvd_of_le (zpowers_le.2 c.z_mem_V₁)
-    rwa [Nat.card_zpowers, orderOf_two_of_sq_one c.hz2 c.hz1] at h1
+    rwa [Nat.card_zpowers, OddStandard.Solomon75.sca_orderOf_two c.hz2 c.hz1] at h1
   obtain ⟨M, hM⟩ := hN2
   have hNpos : 0 < Nat.card ↥(P ⊓ centralizer ({u₁} : Set G)) := Nat.card_pos
   have hM0 : M ≠ 0 := by omega
@@ -224,7 +230,7 @@ theorem g_pow_half : ∃ M : ℕ, M + M = Nat.card ↥(P ⊓ centralizer ({u₁}
     rw [← pow_add, show M + M = Nat.card ↥(P ⊓ centralizer ({u₁} : Set G)) by omega]; exact haN
   have haM1 : a₀ ^ M ≠ 1 := pow_ne_one_of_lt_orderOf hM0 (by omega)
   have htz : a₀ ^ M = z :=
-    B.cyclic_invol_unique c.V₁_cyc (Subgroup.pow_mem _ d.a_mem M) c.z_mem_V₁ haM2 c.hz2 haM1 c.hz1
+    cyc_inv_unique c.V₁_cyc (Subgroup.pow_mem _ d.a_mem M) c.z_mem_V₁ haM2 c.hz2 haM1 c.hz1
   refine ⟨M, by omega, ?_⟩
   rw [conj_pow, htz]
 
@@ -241,7 +247,7 @@ theorem y_mem_S : (x * a₀ * x⁻¹) * (p₀ * q₀) ∈ S :=
 
 theorem y_not_R : (x * a₀ * x⁻¹) * (p₀ * q₀) ∉ P ⊔ Q := by
   intro hy
-  have hu : p₀ * q₀ ∈ P ⊔ Q := mul_mem (mem_sup_left d.p_mem) (mem_sup_right d.q_mem)
+  have hu : p₀ * q₀ ∈ P ⊔ Q := mul_mem (Subgroup.mem_sup_left d.p_mem) (Subgroup.mem_sup_right d.q_mem)
   apply c.g_not_R d.a_mem d.gen
   have := (P ⊔ Q).mul_mem hy ((P ⊔ Q).inv_mem hu)
   have e : (x * a₀ * x⁻¹) * (p₀ * q₀) * (p₀ * q₀)⁻¹ = x * a₀ * x⁻¹ := by group
@@ -362,7 +368,7 @@ theorem exists_y_sd
     (h1024 : Bg.B_maximalClass_of_small_centralizer) (hshape : Bg.B_two_maximalClass_shape) :
     ∃ y ∈ S, y * y = 1 ∧ y ∉ P ⊔ Q ∧ ∃ n, IVK.IsSemidihedralTwoGroup ↥(Q ⊔ zpowers y) n := by
   obtain ⟨y, hyS, hy2, hyR, hcent⟩ := c.exists_y
-  have hyQ : y ∉ Q := fun h => hyR (mem_sup_right h)
+  have hyQ : y ∉ Q := fun h => hyR (Subgroup.mem_sup_right h)
   have hyn : ∀ q ∈ Q, y * q * y⁻¹ ∈ Q := fun q hq => c.cfg.Q_norm y hyS q hq
   obtain ⟨m, hm⟩ := sd_of_centralizer c.quatQ.choose_spec c.cfg.z_Q c.hz2 c.hz1 hy2 hyQ hyn hcent
     h1024 hshape

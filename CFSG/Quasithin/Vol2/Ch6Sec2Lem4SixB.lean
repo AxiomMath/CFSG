@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4SixA
 public import CFSG.Quasithin.Vol2.Ch1Inputs
 public import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.Quasithin.Vol2.Ch1Prop121
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -66,12 +68,6 @@ theorem center_three_of_a36Conclusion624 {Q : Type} [Group Q] [Finite Q] {L : Su
     have h := hprimes 3 Nat.prime_three (h3Z.trans hZF)
     omega
 
-theorem commutator_eq_top_of_perfect624 {X : Type*} [Group X] {K : Subgroup X}
-    (hKp : ⁅K, K⁆ = K) : commutator ↥K = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    hKp]
-
 theorem exists_noncentral_three_of_cComp624 {G : Type} [Group G] [Finite G] (h36 : A36ForSQTK)
     (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
     {H J : Subgroup G} (hH : pCoreOf 2 H ≠ ⊥) (hJ : J ∈ cComp H) (h3 : 3 ∣ Nat.card J) :
@@ -92,7 +88,7 @@ theorem exists_noncentral_three_of_cComp624 {G : Type} [Group G] [Finite G] (h36
   have hJbc : Jb ∈ cComp (⊤ : Subgroup (↥H ⧸ P)) := map_mem_cComp_top φ hφs hker hJ₁c
   have hSQ := sqtkHyp_quotient_of_pCoreOf_ne_bot hK hs hnab hH
   have h36' := (h36 _ hSQ Jb hJbc).1
-  have hperf : commutator ↥Jb = ⊤ := commutator_eq_top_of_perfect624 (perfect_of_mem_cComp hJbc)
+  have hperf : commutator ↥Jb = ⊤ := Ch4.E443.F4411.commutator_eq_top_of_perfect (perfect_of_mem_cComp hJbc)
   have hP2 : IsPGroup 2 P := CFSG.pCore_isPGroup
   have h3b : 3 ∣ Nat.card Jb := by
     have hmul := Subgroup.card_ker_mul_card_range (φ.comp J₁.subtype)

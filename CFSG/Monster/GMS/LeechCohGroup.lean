@@ -2,19 +2,13 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.Monster.GMS.LeechCoh
 
 variable {G : Type*} [Group G]
-
-private theorem card_le_of_forall_mem (P : Subgroup G) (T : Finset G) (h : ∀ g ∈ P, g ∈ T) :
-    Nat.card P ≤ T.card := by
-  classical
-  calc Nat.card P = (P : Set G).ncard := (Nat.card_coe_set_eq _).symm
-    _ ≤ (T : Set G).ncard := Set.ncard_le_ncard (fun g hg => by simpa using h g hg) T.finite_toSet
-    _ = T.card := Set.ncard_coe_finset T
 
 theorem card_le_eight (P : Subgroup G) (h4 : ∀ g ∈ P, g * g * (g * g) = 1)
     (hu : ∀ s ∈ P, ∀ s' ∈ P, orderOf s = 2 → orderOf s' = 2 → s = s') :

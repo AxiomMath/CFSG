@@ -201,7 +201,7 @@ theorem comm_le_of_relIndex_lt_two_pow {L E N : Subgroup G} [Finite ↥L] {n : �
       intro p hp
       ext q
       obtain ⟨e, rfl⟩ := QuotientGroup.mk_surjective q
-      have hpO : (p : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff (H := L) p).mpr hp
+      have hpO : (p : G) ∈ pCoreOf 2 L := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (H := L) p).mpr hp
       have hcomm : ⁅(e : G), (p : G)⁆ ∈ N :=
         hcore (Subgroup.commutator_mem_commutator e.2 hpO)
       have hcomm' : ⁅(p : G), (e : G)⁆ ∈ N := by

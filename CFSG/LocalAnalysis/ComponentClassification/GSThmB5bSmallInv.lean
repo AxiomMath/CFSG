@@ -85,7 +85,7 @@ theorem alternating_involutions_conj {n : ℕ} (hn : n ≤ 7) (s t : alternating
 theorem lieModel_psl_two_involutions_conj {Y : Type} [Group Y] {p f : ℕ} (hp2 : p ≠ 2)
     (hL : Blueprint.LieModel Y .PSL 2 p f) (s t : Y) (hs : orderOf s = 2) (ht : orderOf t = 2) :
     ∃ g : Y, g⁻¹ * s * g = t := by
-  obtain ⟨⟨hp, hf, -⟩, F, _, _, hF, ⟨e⟩⟩ := GSLit.statedClassicalModel_of_lieModel_psl_two hL
+  obtain ⟨⟨hp, hf, -⟩, F, _, _, hF, ⟨e⟩⟩ := FooteLit.statedClassicalModel_of_lieModel_psl_two hL
   set e' : Y ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
     e.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm with he'
   have hodd : GorensteinWalter.IsOddPrimePower (Nat.card F) :=

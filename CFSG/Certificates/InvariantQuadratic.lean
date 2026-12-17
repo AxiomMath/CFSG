@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.PolarScalar
 public import Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public noncomputable section
 
@@ -64,7 +65,7 @@ theorem generated_pullback_mapsTo {ι : Type*} (A : ι → LinearMap.GeneralLine
   inv_mem' {g} hg u w := by
     have h := hg (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) u)
       (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) w)
-    rw [gl_apply_inv_apply, gl_apply_inv_apply] at h
+    rw [gl_apply_inv_apply', gl_apply_inv_apply'] at h
     exact h.symm
 
 @[expose] def glDetOne : Subgroup (LinearMap.GeneralLinearGroup K V) :=

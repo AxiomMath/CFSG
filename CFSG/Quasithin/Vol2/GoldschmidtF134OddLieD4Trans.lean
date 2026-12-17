@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.F134LieD4
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieD4Cont
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieD4Elem
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieS5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem coe_mem_graphFixedRootBorel_of_mem_normalizer {X : Type} [Group X] {K : 
     rw [← he, ← Subgroup.map_equiv_normalizer_eq]
     exact ⟨b, hb, rfl⟩
   rw [← graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent σ.surjective]
-  exact Subgroup.mem_inf.2 ⟨(e b).2, mem_normalizer_of_mem_normalizer_subgroupOf
+  exact Subgroup.mem_inf.2 ⟨(e b).2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf
     (graphFixedPosUnipotent_le_graphFixedRootGroup TwistTag.D4 K σ.toRingHom) h1⟩
 
 theorem commutator_mem_of_mem_normalizer {X : Type} [Group X] [Finite X] {n : ℕ}

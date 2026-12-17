@@ -9,8 +9,6 @@ namespace CFSG.KC.Fi22Twist
 
 open CFSG.KC.Enum
 
-theorem strictB_eqB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem allBlk_spec0 {f : Nat → Bool} {len : Nat} (h : allBlk 0 f len = true) :
     ∀ l < len, f l = true := by
   intro l hl
@@ -21,7 +19,7 @@ theorem allBlk_spec0 {f : Nat → Bool} {len : Nat} (h : allBlk 0 f len = true) 
 theorem bf_root {BF S : Nat → Nat} (h : bfK BF S 0 = true) :
     fld(BF 0, 0, 4095) = 3 ∧ fld(BF 0, 12, 4095) = 6 := by
   unfold bfK at h
-  rw [strictB_eqB] at h
+  rw [C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
@@ -38,7 +36,7 @@ theorem bf_sound {BF S : Nat → Nat} {n : Nat} (h : ∀ k < n, bfK BF S k = tru
     · exact ⟨fun x => x, h0 _ fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
     have hc := h k hk
     unfold bfK at hc
-    rw [strictB_eqB] at hc
+    rw [C690.gcSB] at hc
     obtain ⟨k', hk'⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
     have hb : Nat.beq k 0 = false := by
       rw [hk']
@@ -47,7 +45,7 @@ theorem bf_sound {BF S : Nat → Nat} {n : Nat} (h : ∀ k < n, bfK BF S k = tru
     change Bool.rec (motive := fun _ => Bool) false _ _ = true at hc
     obtain ⟨h1, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
     obtain ⟨h2, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
-    rw [strictB_eqB, strictB_eqB] at hc
+    rw [C690.gcSB, C690.gcSB] at hc
     obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
     have hpar : fld(BF k, 108, 4095) < k := Nat.le_of_ble_eq_true h1
     have hj : Nat.shiftRight (BF k) 120 < 19 := Nat.le_of_ble_eq_true h2

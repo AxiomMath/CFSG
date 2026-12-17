@@ -69,8 +69,6 @@ theorem lenK_eq {α : Type} : ∀ l : List α, lenK l = l.length
 theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
 
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem neN_eq (a b : Nat) : neN a b = !Nat.beq a b := by
   unfold neN notB
   cases Nat.beq a b <;> rfl

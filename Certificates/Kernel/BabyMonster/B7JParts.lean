@@ -1,7 +1,6 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenJParts
-public import CFSG.Certificates.Kernel.BabyMonster.B7J.All
 public import Certificates.Kernel.BabyMonster.B7EParts
 public import Certificates.Kernel.BabyMonster.SevenLocal
 public import CFSG.Certificates.CosetTableShort
@@ -42,13 +41,6 @@ theorem pow3_of {f f2 X : M} (h2 : f * f = f2) (h : f2 * f = X) : f ^ 3 = X := b
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 end Monoid
-
-theorem wordProd_rep {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool)) :
-    ∀ k : ℕ, wordProd x (List.replicate k w).flatten = wordProd x w ^ k
-  | 0 => by simp [wordProd]
-  | k + 1 => by
-    rw [List.replicate_succ, List.flatten_cons, pow_succ', ← wordProd_rep x w k]
-    simp [wordProd, List.map_append, List.prod_append]
 
 theorem rels_eq : L34.rels.map (List.map fun l => ((l.1 : ℕ), l.2)) =
     [(List.replicate 2 [(0, true)]).flatten, (List.replicate 5 [(1, true)]).flatten,
@@ -138,7 +130,7 @@ theorem parts_of {M : Type*} [Monoid M] (f : NativeSporadic.B →* M) (hf : Func
   · intro w hw'
     rw [rels_eq] at hw'
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hw'
-    rcases hw' with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rw [wordProd_rep]
+    rcases hw' with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rw [B.wordProd_flatten_replicate]
     · have hb : wordProd (img2 u (y ^ 3)) [(0, true)] = u := by simp [wordProd, img2]
       rw [hb, sq, hu2]
       exact Subgroup.one_mem _
@@ -213,17 +205,17 @@ theorem b7JParts : B7JParts a0B7 eB7 yB7 uB7 vB7 := by
     (p3 B7J.b Seven.wf_y4 Seven.wf_e3 Seven.wf_y4 SevenElem.wf_e2
       (by bm_strips4 CFSG.KC.BM.B7J.c_b 69))
     (p1 B7J.u B7J.wf_b B7J.wf_b (by bm_strips4 CFSG.KC.BM.B7J.c_u 69))
-    (p1one B7J.wf_u B7J.wf_u (by bm_strips4 CFSG.KC.BM.B7J.inv_u 69))
+    (E35.oneA B7J.wf_u B7J.wf_u (by bm_strips4 CFSG.KC.BM.B7J.inv_u 69))
     (p1 B7J.c1 B7J.wf_u Seven.wf_y3 (by bm_strips4 CFSG.KC.BM.B7J.c_c1 69))
     (p1 B7J.c2 B7J.wf_c1 B7J.wf_c1 (by bm_strips4 CFSG.KC.BM.B7J.c_c2 69))
     (p1 B7J.c4 B7J.wf_c2 B7J.wf_c2 (by bm_strips4 CFSG.KC.BM.B7J.c_c4 69))
     (p2 Seven.al B7J.wf_c4 B7J.wf_c2 B7J.wf_c1 (by bm_strips4 CFSG.KC.BM.B7J.rel_c 69))
     (p3 B7J.d B7J.wf_u Seven.wf_y3 B7J.wf_u Seven.wf_y2 (by bm_strips4 CFSG.KC.BM.B7J.c_d 69))
     (p1 B7J.d2 B7J.wf_d B7J.wf_d (by bm_strips4 CFSG.KC.BM.B7J.c_d2 69))
-    (p1one B7J.wf_d2 B7J.wf_d2 (by bm_strips4 CFSG.KC.BM.B7J.rel_d 69))
+    (E35.oneA B7J.wf_d2 B7J.wf_d2 (by bm_strips4 CFSG.KC.BM.B7J.rel_d 69))
     (p3 B7J.f B7J.wf_u Seven.wf_y B7J.wf_u Seven.wf_y4 (by bm_strips4 CFSG.KC.BM.B7J.c_f 69))
     (p1 B7J.f2 B7J.wf_f B7J.wf_f (by bm_strips4 CFSG.KC.BM.B7J.c_f2 69))
-    (p1one B7J.wf_f2 B7J.wf_f (by bm_strips4 CFSG.KC.BM.B7J.rel_f 69))
+    (E35.oneA B7J.wf_f2 B7J.wf_f (by bm_strips4 CFSG.KC.BM.B7J.rel_f 69))
     (p1 B7J.g B7J.wf_u Seven.wf_y (by bm_strips4 CFSG.KC.BM.B7J.c_g 69))
     (p1 B7J.g2 B7J.wf_g B7J.wf_g (by bm_strips4 CFSG.KC.BM.B7J.c_g2 69))
     (p1 B7J.g4 B7J.wf_g2 B7J.wf_g2 (by bm_strips4 CFSG.KC.BM.B7J.c_g4 69))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3ChainVRank3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_lift_centralizer_of_normalizes {E : Subgroup G} (hE2 : ∀ e ∈ 
     exact this
   have key := map_inf_centralizer_eq (oddQuotMk a) hker (E.subgroupOf C)
     ((centLayer Ω a).subgroupOf C)
-    (isPGroup_two_of_sq_eq_one fun x hx => Subtype.ext (hE2 _ (Subgroup.mem_subgroupOf.mp hx)))
+    (isPGroup_two_of_sq fun x hx => Subtype.ext (hE2 _ (Subgroup.mem_subgroupOf.mp hx)))
     hnorm
   have hqmem : q ∈ ((centLayer Ω a).subgroupOf C).map (oddQuotMk a) ⊓
       Subgroup.centralizer ((E.subgroupOf C).map (oddQuotMk a) : Set (OddQuot a)) := by
@@ -68,7 +69,7 @@ theorem mem_normalizer_exactLayer (hΩ : ConjInvariant Ω) {n : G}
     n ∈ Subgroup.normalizer ((exactLayer Ω z : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff_conjSub_eq]
   have h := exactLayer_conj hΩ n z
-  rw [conj_eq_of_mem_centralizer_singleton hn] at h
+  rw [t_conj_of_mem_C hn] at h
   exact h.symm
 
 theorem ChainCtx.mem_modOdd_of_commutes' (C : ChainCtx p f Ω z) {B : Subgroup G}

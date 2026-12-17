@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Lin
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -62,12 +65,6 @@ section G2
 
 variable {K : Type} [Field K]
 
-theorem rootChar_single_g2 (a : Fin Tag.G2.rank → Kˣ) (i : Fin Tag.G2.rank) :
-    rootChar a (Pi.single i 1 : Fin Tag.G2.rank → ℤ) = a i := by
-  have := rootChar_nsmul_single a i 1
-  rw [one_smul, pow_one] at this
-  exact this
-
 theorem toralCentralizer_sup_eq_adjointGroup_g2 :
     toralCentralizer Tag.G2 K ![-1, 1] ⊔ toralCentralizer Tag.G2 K ![1, -1] =
       adjointGroup Tag.G2 K := by
@@ -92,7 +89,7 @@ theorem weylTuple_signs (w : WeylGroup Tag.G2) {b : Fin Tag.G2.rank → Kˣ}
     weylTuple w b i = 1 ∨ weylTuple w b i = -1 := by
   have hbsq : ∀ j, b j ^ 2 = 1 := fun j => by
     rcases hb j with h | h <;> simp [h]
-  exact unit_eq_one_or_neg_one_of_sq_eq_one (weylTuple_sq_eq_one hbsq w i)
+  exact pgl_units_eq_one_or_neg_one (weylTuple_sq_eq_one hbsq w i)
 
 theorem vec_g2i0 {M : Type*} (x y : M) : (![x, y] : Fin Tag.G2.rank → M) g2i0 = x := rfl
 
@@ -199,27 +196,6 @@ theorem centralizer_sup_eq_top_of_signs {c₁ c₂ : ↥(adjointGroup Tag.G2 F)}
     map_centralizer_g2_eq_toralCentralizer h₂, toralCentralizer_sup_eq_adjointGroup_g2,
     Subgroup.map_top, Subgroup.range_subtype]
 
-theorem conjSub_centralizer_singleton_g2d4 {G : Type*} [Group G] (g c : G) :
-    (Subgroup.centralizer ({c} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * c * g⁻¹} : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show g * x * g⁻¹ * (g * c * g⁻¹) = g * c * g⁻¹ * (g * x * g⁻¹)
-    calc g * x * g⁻¹ * (g * c * g⁻¹) = g * (x * c) * g⁻¹ := by group
-      _ = g * (c * x) * g⁻¹ := by rw [hx]
-      _ = g * c * g⁻¹ * (g * x * g⁻¹) := by group
-  · intro hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    refine ⟨g⁻¹ * y * g, ?_, by show g * (g⁻¹ * y * g) * g⁻¹ = y; group⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    have h2 : g⁻¹ * (y * (g * c * g⁻¹)) * g = g⁻¹ * ((g * c * g⁻¹) * y) * g := by rw [hy]
-    calc g⁻¹ * y * g * c = g⁻¹ * (y * (g * c * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * c * g⁻¹) * y) * g := h2
-      _ = c * (g⁻¹ * y * g) := by group
-
 @[expose] def ToralPair (z z' : ↥(adjointGroup Tag.G2 F)) : Prop :=
   ∃ (g : ↥(adjointGroup Tag.G2 F)) (a b : Fin Tag.G2.rank → Fˣ),
     (∀ i, a i = 1 ∨ a i = -1) ∧ (∀ i, b i = 1 ∨ b i = -1) ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧
@@ -249,8 +225,8 @@ theorem centralizer_sup_eq_top_of_toralPair (hneg : (-1 : Fˣ) ≠ 1)
     exact canonicalRep_conj_rootDiagUnit w b
   have key := centralizer_sup_eq_top_of_signs hMz hMz'
   have := congrArg (Subgroup.map (MulAut.conj M⁻¹).toMonoidHom) key
-  rw [Subgroup.map_sup, conjSub_centralizer_singleton_g2d4,
-    conjSub_centralizer_singleton_g2d4,
+  rw [Subgroup.map_sup, map_conj_cen,
+    map_conj_cen,
     Subgroup.map_top_of_surjective _ (MulAut.conj M⁻¹).surjective] at this
   have e1 : M⁻¹ * (M * z * M⁻¹) * M⁻¹⁻¹ = z := by group
   have e2 : M⁻¹ * (M * z' * M⁻¹) * M⁻¹⁻¹ = z' := by group
@@ -268,7 +244,7 @@ theorem neg_one_ne_one_of_galoisField_odd (hp2 : p ≠ 2) (he : e ≠ 0) :
     rw [GaloisField.card p e he]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
   have hK2 : ringChar (GaloisField p e) ≠ 2 :=
-    CFSG.ClassicalInvolution.Balance.Bootstrap.ringChar_ne_two_of_odd_nat_card hodd
+    ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   intro h
   exact Ring.neg_one_ne_one_of_char_ne_two hK2 (by simpa using congrArg Units.val h)
 

@@ -21,7 +21,7 @@ theorem mem_rconj_iff_of_natData (D : NatData3 n L K V V₁) (a : ↥L) (w : ↥
       D.θ a • Multiplicative.toAdd (D.ψ w) = c • vE (GaloisField 2 n) 0 := by
   rw [mem_rconj]
   have h1 := D.line (conjAct V ⟨a, D.hnorm a.2⟩ w)
-  rw [conjAct_coe_apply, D.equiv a w, natAct3_apply, toAdd_ofAdd] at h1
+  rw [AutOn.coe_conjAct_apply, D.equiv a w, natAct3_apply, toAdd_ofAdd] at h1
   exact h1
 
 theorem wS_smul_vE {F : Type*} [Field F] [CharP F 2] {i j : Fin 3} (hij : i ≠ j) (c : F)

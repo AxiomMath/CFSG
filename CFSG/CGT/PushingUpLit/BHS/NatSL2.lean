@@ -14,6 +14,13 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -82,7 +89,7 @@ theorem stabVec_e₁ : stabVec (![1, 0] : Fin 2 → F) = upperUnipotent F := by
     rw [det_fin_two, h0, h1, mul_zero, sub_zero, one_mul] at hdet
     refine ⟨(g : Matrix (Fin 2) (Fin 2) F) 0 1, ?_⟩
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_upperElt, h0, h1, hdet]
+    fin_cases i <;> fin_cases j <;> simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, h0, h1, hdet]
   · rintro ⟨t, rfl⟩
     rw [smul_def', upperElt_mulVec]
     ext i
@@ -100,11 +107,6 @@ theorem mem_stabVec_iff_exists (h g : SpecialLinearGroup (Fin 2) F) :
     exact ⟨t, by rw [← ht]; group⟩
   · rintro ⟨t, rfl⟩
     exact ⟨t, by group⟩
-
-theorem e₁_ne_zero : (![1, 0] : Fin 2 → F) ≠ 0 := by
-  intro h
-  have := congrFun h 0
-  simp at this
 
 theorem card_stabVec {w : Fin 2 → F} (hw : w ≠ 0) : Nat.card (stabVec w) = Nat.card F := by
   obtain ⟨h, rfl⟩ := exists_smul_e₁ hw
@@ -180,20 +182,6 @@ theorem stabVec_inf_eq_bot {w w' : Fin 2 → F} (hw : w ≠ 0) (hw' : w' ≠ 0)
   rw [ht, upperElt_zero]
   group
 
-theorem eq_upper_mul_lower_mul_upper (M : SpecialLinearGroup (Fin 2) F)
-    (hc : (M : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0) :
-    M = upperElt F (((M : Matrix (Fin 2) (Fin 2) F) 0 0 - 1) /
-        (M : Matrix (Fin 2) (Fin 2) F) 1 0) *
-      lowerElt F ((M : Matrix (Fin 2) (Fin 2) F) 1 0) *
-      upperElt F (((M : Matrix (Fin 2) (Fin 2) F) 1 1 - 1) /
-        (M : Matrix (Fin 2) (Fin 2) F) 1 0) := by
-  have hdet := M.2
-  rw [det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_upperElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] <;>
-    field_simp <;> first | ring1 | linear_combination hdet | linear_combination -hdet
-
 @[expose] def mkSL (a b c d : F) (h : a * d - b * c = 1) : SpecialLinearGroup (Fin 2) F :=
   ⟨!![a, b; c, d], by simp [det_fin_two, h]⟩
 
@@ -217,7 +205,7 @@ theorem upperUnipotent_sup_stabVec_eq_top {z : Fin 2 → F} (hz : z 1 ≠ 0) :
         fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two] <;> ring
       · rw [coe_mkSL, ht]
         simp
-    have hdec := eq_upper_mul_lower_mul_upper g (hg10 ▸ hs)
+    have hdec := Timmesfeld.Transvection.SL2.eq_upperElt_mul_lowerElt_mul_upperElt g (hg10 ▸ hs)
     rw [hg10] at hdec
     obtain ⟨x, y, hxy⟩ : ∃ x y : F, g = upperElt F x * lowerElt F s * upperElt F y :=
       ⟨_, _, hdec⟩
@@ -329,7 +317,7 @@ theorem exists_eq_diagElt_mul_upperElt {g : SpecialLinearGroup (Fin 2) F}
     ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_diagElt, coe_upperElt, Matrix.mul_apply,
+    simp [Matrix.SpecialLinearGroup.coe_mul, coe_diagElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, Matrix.mul_apply,
       Fin.sum_univ_two, hg10, hd]
   field_simp
 
@@ -345,13 +333,6 @@ theorem eq_zero_of_diagElt_smul {c : Fˣ} (hc : c ≠ 1) {z : Fin 2 → F}
     simpa [sub_eq_zero, hc'] using h2
   · have h2 : (((c⁻¹ : Fˣ) : F) - 1) * z 1 = 0 := by linear_combination h1
     simpa [sub_eq_zero, hc] using h2
-
-theorem diagElt_injective : Function.Injective (diagElt : Fˣ → SpecialLinearGroup (Fin 2) F) := by
-  intro c d h
-  apply Units.ext
-  have := congrArg (fun g : SpecialLinearGroup (Fin 2) F =>
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simpa [coe_diagElt] using this
 
 @[expose] def diagHom : Fˣ →* SpecialLinearGroup (Fin 2) F :=
   MonoidHom.mk' diagElt fun a b => (diagElt_mul_diagElt a b).symm
@@ -408,21 +389,6 @@ theorem card_sl2_arith (Q : ℕ) (hQ : 2 ≤ Q) :
   rw [pow_zero, pow_one, e1, e2, e3]
   exact Nat.div_eq_of_eq_mul_left (by omega) (by ring)
 
-theorem card_comap_of_surjective {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (hf : Function.Surjective f) (K : Subgroup H) :
-    Nat.card (K.comap f) = Nat.card f.ker * Nat.card K := by
-  have h1 := Subgroup.card_mul_index (K.comap f)
-  have h2 := Subgroup.card_mul_index K
-  have h3 := Subgroup.card_ker_mul_card_of_surjective hf
-  rw [Subgroup.index_comap_of_surjective K hf] at h1
-  have : Finite H := Finite.of_surjective f hf
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc Nat.card (K.comap f) * K.index = Nat.card G := h1
-    _ = Nat.card f.ker * Nat.card H := h3.symm
-    _ = Nat.card f.ker * (Nat.card K * K.index) := by rw [h2]
-    _ = _ := by ring
-
 theorem sylow_conj_aux {L S S' : Subgroup (MulAut V)} (hS : IsSylowOf 2 S L)
     (hS' : IsSylowOf 2 S' L) : ∃ x ∈ L, S' = conjSub x S := by
   obtain ⟨k, hk, hle⟩ := Glauberman.exists_conj_le_of_isSylowOf hS hS'.2.1 hS'.1
@@ -432,7 +398,7 @@ theorem sylow_conj_aux {L S S' : Subgroup (MulAut V)} (hS : IsSylowOf 2 S L)
   have hk' : conjSub k S' = S := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     show Nat.card S ≤ Nat.card (S'.map (MulAut.conj k).toMonoidHom)
-    rw [Glauberman.card_map_conj k S', hcard]
+    rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj k S', hcard]
   refine ⟨k⁻¹, L.inv_mem hk, ?_⟩
   rw [← hk', ← conjSub_mul, inv_mul_cancel, conjSub_one]
 
@@ -479,7 +445,7 @@ theorem commV_zpowers_eq_range (s : MulAut V) :
 
 theorem ker_commMap (s : MulAut V) : (commMap s).ker = fixV (Subgroup.zpowers s) := by
   ext v
-  rw [MonoidHom.mem_ker, Glauberman.mem_fixV_zpowers]
+  rw [MonoidHom.mem_ker, Quasithin.mem_fixV_zpowers_iff_apply]
   show s v * v⁻¹ = 1 ↔ s v = v
   exact mul_inv_eq_one
 
@@ -833,7 +799,7 @@ theorem fixV_stab_inf_sup (hG : SylowGood L) {w w' : Fin 2 → F} (hw : w ≠ 0)
       rw [div_eq_inv_mul, mul_smul, ← h3, smul_smul, inv_mul_cancel₀ h0, one_smul]
     rw [← D.vec_eq_zero_iff, hc', hc'0, zero_smul]
   refine ⟨hinf, ?_⟩
-  have hcard := card_sup_mul_card_inf' (X := fixV (D.stab w)) (Y := fixV (D.stab w'))
+  have hcard := card_sup_mul_card_inf_of_forall_commute (H := fixV (D.stab w)) (K := fixV (D.stab w'))
     (fun x _ y _ => mul_comm x y)
   rw [hinf, D.card_fixV_stab hG hw, D.card_fixV_stab hG hw'] at hcard
   have hpos : 0 < Nat.card (fixV L) := Nat.card_pos
@@ -942,10 +908,6 @@ theorem sylow_isElemAbelian2 (h : IsSLNatSection L ⊤ (fixV L) n) (hn : 1 ≤ n
   obtain ⟨w, hw, rfl⟩ := D.exists_stab_of_sylow hS
   exact D.isElemAbelian2_stab hw
 
-theorem sylow_conj {S S' : Subgroup (MulAut V)} (hS : IsSylowOf 2 S L) (hS' : IsSylowOf 2 S' L) :
-    ∃ x ∈ L, S' = conjSub x S :=
-  NatSL2.sylow_conj_aux hS hS'
-
 theorem sylow_inf_eq_bot (h : IsSLNatSection L ⊤ (fixV L) n) (hn : 1 ≤ n)
     {S S' : Subgroup (MulAut V)} (hS : IsSylowOf 2 S L) (hS' : IsSylowOf 2 S' L) (hne : S ≠ S') :
     S ⊓ S' = ⊥ := by
@@ -990,7 +952,7 @@ theorem sylowGood_of_exists (S₀ : Subgroup (MulAut V)) (hS₀ : IsSylowOf 2 S�
     rw [CFSG.Quasithin.B19.commV_map_conj, Glauberman.fixV_map_conj]
     exact Subgroup.map_mono hq
   · unfold conjSub
-    rw [Glauberman.card_map_conj, Glauberman.fixV_map_conj,
+    rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, Glauberman.fixV_map_conj,
       Subgroup.card_map_of_injective x.injective]
     exact hc
 
@@ -1027,7 +989,7 @@ theorem exists_sylow_mem_fixV (h : IsSLNatSection L ⊤ (fixV L) n) (hn : 1 ≤ 
     (v : V) : ∃ S : Subgroup (MulAut V), IsSylowOf 2 S L ∧ v ∈ fixV S := by
   obtain ⟨D⟩ := h.nonempty_natData hn
   by_cases h0 : D.vec v = 0
-  · exact ⟨D.stab ![1, 0], D.isSylow_stab NatSL2.e₁_ne_zero,
+  · exact ⟨D.stab ![1, 0], D.isSylow_stab e₁_ne_zero,
       fixV_anti (D.stab_le _) ((D.vec_eq_zero_iff v).1 h0)⟩
   · refine ⟨D.stab (D.vec v), D.isSylow_stab h0, ?_⟩
     rw [D.fixV_stab hG h0, NatSL2.NatData.mem_Vw]
@@ -1044,7 +1006,7 @@ theorem center_eq_bot (h : IsSLNatSection L ⊤ (fixV L) n) (hn : 1 ≤ n) {x : 
     apply D.injective_ι
     rw [map_mul, map_mul]
     exact hc _ (D.ι_mem y)
-  rw [CFSG.Timmesfeld.RankOne.center_SL2_eq_bot] at hg
+  rw [center_sl_eq_bot] at hg
   rw [Subgroup.mem_bot.1 hg, map_one]
 
 end IsSLNatSection

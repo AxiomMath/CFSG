@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.M3a
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.GenPi
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,14 +14,6 @@ universe u
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 
 namespace T614
-
-theorem nonempty_mulEquiv_of_subsingleton {M N : Type*} [Group M] [Group N] [Subsingleton M]
-    [Subsingleton N] : Nonempty (M ≃* N) :=
-  ⟨{ toFun := fun _ => 1
-     invFun := fun _ => 1
-     left_inv := fun _ => Subsingleton.elim _ _
-     right_inv := fun _ => Subsingleton.elim _ _
-     map_mul' := fun _ _ => (mul_one 1).symm }⟩
 
 end T614
 
@@ -62,7 +56,7 @@ theorem nonempty_pi_mulEquiv_thetaTilde
   have hBC : ∀ c ∈ B, (Subgroup.centralizer (E : Set G)).map (MulAut.conj c).toMonoidHom =
       Subgroup.centralizer (E : Set G) := by
     intro c hc
-    refine L69.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer ?_)
+    refine map_conjHom_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer ?_)
     exact Subgroup.mem_centralizer_iff.mpr fun e he => (h.comm_of_mem_A (S.mem.1 he) (hB.1 hc))
   have hmapinf : ∀ c ∈ B, ∀ L : Subgroup G,
       (L ⊓ Subgroup.centralizer (E : Set G)).map (MulAut.conj c).toMonoidHom =
@@ -79,12 +73,12 @@ theorem nonempty_pi_mulEquiv_thetaTilde
     have haEB : a ∈ E ⊔ B := (S.sup_eq h hB hEB).symm ▸ haA
     have hcomm : ∀ e ∈ E, ∀ β ∈ B, Commute e β := fun e he β hβ =>
       h.comm_of_mem_A (S.mem.1 he) (hB.1 hβ)
-    obtain ⟨e, he, β, hβ, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp haEB
+    obtain ⟨e, he, β, hβ, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp haEB
     refine ⟨β, hβ, ?_⟩
     have hLβ : L.map (MulAut.conj β).toMonoidHom ∈ lcal (θ b) :=
       map_conj_mem_lcal hL (hAN (hB.1 hβ))
-    rw [← T517.map_conj_map_conj]
-    exact L69.map_conj_eq_self_iff.mpr (hEN _ hLβ he)
+    rw [← Subgroup.map_conj_map_conj]
+    exact map_conjHom_eq_iff_mem_normalizer.mpr (hEN _ hLβ he)
   have htrans : ∀ J ∈ SX, ∀ K ∈ SX, ∃ c ∈ B, K = J.map (MulAut.conj c).toMonoidHom := by
     rintro _ ⟨L, hL, rfl⟩ _ ⟨L', hL', rfl⟩
     obtain ⟨c, hc, rfl⟩ := htransL L hL L' hL'
@@ -93,13 +87,13 @@ theorem nonempty_pi_mulEquiv_thetaTilde
     rintro _ ⟨L, hL, rfl⟩ c ⟨hcB, hcN⟩
     by_cases hLc : L.map (MulAut.conj c).toMonoidHom = L
     · have h1 : c ∈ A ⊓ Subgroup.normalizer (L : Set G) :=
-        ⟨hB.1 hcB, L69.map_conj_eq_self_iff.mp hLc⟩
+        ⟨hB.1 hcB, map_conjHom_eq_iff_mem_normalizer.mp hLc⟩
       rw [hNL L hL] at h1
       have h2 : c ∈ B ⊓ (Subgroup.zpowers b ⊔ E) := ⟨hcB, h1⟩
       rw [h.inf_sup_eq_of_le S.mem.1 hB.1 hEB (Subgroup.zpowers_le.mpr hb)] at h2
       have hLc' : L ⊓ Subgroup.centralizer (E : Set G) ≤
           Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-        rw [centralizer_zpowers_eq_singleton]
+        rw [centralizer_zpowers_om]
         exact inf_le_left.trans ((lcal_le hL).trans (h.isFunctor.le_centralizer b hbA hb1))
       exact Subgroup.le_centralizer_iff.mp hLc' h2
     · have hLc2 : L.map (MulAut.conj c).toMonoidHom ∈ lcal (θ b) :=
@@ -110,7 +104,7 @@ theorem nonempty_pi_mulEquiv_thetaTilde
         rw [← disjoint_iff]
         exact hdis.mono_right (le_sSup hmemd)
       have hJ : L ⊓ Subgroup.centralizer (E : Set G) = ⊥ := by
-        have h1 := L69.map_conj_eq_self_iff.mpr hcN
+        have h1 := map_conjHom_eq_iff_mem_normalizer.mpr hcN
         rw [hmapinf c hcB L] at h1
         refine eq_bot_iff.mpr ?_
         intro x hx
@@ -135,7 +129,7 @@ theorem nonempty_pi_mulEquiv_thetaTilde
   · have hZ0 : thetaOf (thetaTilde θ E) B = ⊥ := le_bot_iff.mp (hX0 ▸ thetaOf_le_apply hb hb1)
     have h1 : Subsingleton ↥(thetaTilde θ E b) := by rw [hX0]; infer_instance
     have h2 : Subsingleton ↥(thetaOf (thetaTilde θ E) B) := by rw [hZ0]; infer_instance
-    exact T614.nonempty_mulEquiv_of_subsingleton
+    exact nonempty_mulEquiv_of_subsingleton
   · have hne : ∀ L ∈ lcal (θ b), L ⊓ Subgroup.centralizer (E : Set G) ≠ ⊥ := by
       by_contra hcon
       push Not at hcon

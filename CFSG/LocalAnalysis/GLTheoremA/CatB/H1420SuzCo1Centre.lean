@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeB
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Co1B.C17330
 
 public section
 
@@ -21,7 +24,7 @@ theorem suzCo1_threeB_data {x : GL24} (hx : MRep (rootRows3B ()) x) :
       CFSG.Open.IsQuasisimple ↥J ∧ 3 ∣ Nat.card ↥J ∧ IsPGroup 3 ↥(Subgroup.center ↥J) ∧
       (∀ c ∈ Subgroup.centralizer ({x} : Set GL24) ⊓ GA, (∀ l ∈ J, l * c = c * l) → c ^ 3 = 1) ∧
       Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* X₀) ∧ Nat.card ↥(Subgroup.center ↥J) = 9 := by
-  have h := (Certificates.certificate17330 : threeBCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17330.c17330 : threeBCheck () = true)
   simp only [threeBCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc, List.all_eq_true] at h
   obtain ⟨hD, hwx, hw1, hxr, hx1, hx3, hz3, hxa, hxb, hza, hzb, hxz, hwab, hwba, hab, hZok, hZsz,
@@ -280,7 +283,7 @@ theorem suzCo1_threeB_data {x : GL24} (hx : MRep (rootRows3B ()) x) :
     have hcZ : c ∈ Subgroup.centralizer (J : Set GL24) ⊓ GA :=
       ⟨Subgroup.mem_centralizer_iff.2 hcl, (Subgroup.mem_inf.1 hc).2⟩
     rw [← hZseq] at hcZ
-    exact pow_three_of_mem_closure_pair hx3' hz3' cxz hcZ
+    exact B_pow_three_gen hx3' hz3' cxz hcZ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact ⟨J, hJC, conj_mem_of_card_le_two_mul hJC hCcard, hq, by rw [cardJ]; norm_num,
     IsPGroup.of_card (n := 2) (by rw [hcard3]; norm_num), hcentJ, ⟨eT⟩, hcard3⟩

@@ -12,7 +12,6 @@ open CFSG.RankThree.E6 (charVal charVal_single)
 open CFSG.RankThree.PartOne.KE (rootKernel dualWeylStabilizer avgColumn intLift dualVector
   charVal_avgColumn_eq_zero_iff rootReflection_mem_dualWeylStabilizer card_subgroup_ne_zero
   inner_ofLattice_dualVector charVal_avgColumn_smul weylAct_dualVector_eq closure_rootReflection_le)
-open CFSG.RankThree.PartOne.KF4 (inner_root_eq_zero_iff_of_dominant)
 
 variable {τ : Tag}
 
@@ -73,10 +72,10 @@ theorem exists_smul_rootKernel_eq_parabolicRoots_of_card {p : ℕ} [Fact p.Prime
       refine ⟨IsRoot.smul hα.1 u, fun i hi => ?_⟩
       have h0 : inner ℝ (ofLattice (u • α)) Y = 0 := by
         rw [hinner, (hkey α hα.1).2 hα, Int.cast_zero]
-      exact (inner_root_eq_zero_iff_of_dominant hY (IsRoot.smul hα.1 u)).1 h0 i hi
+      exact (LieType.Chevalley.inner_eq_zero_iff_coord_eq_zero hY (IsRoot.smul hα.1 u)).1 h0 i hi
     · rintro ⟨hβ, hsupp⟩
       have h0 : inner ℝ (ofLattice β) Y = 0 :=
-        (inner_root_eq_zero_iff_of_dominant hY hβ).2 fun i hi => hsupp i hi
+        (LieType.Chevalley.inner_eq_zero_iff_coord_eq_zero hY hβ).2 fun i hi => hsupp i hi
       refine ⟨u⁻¹ • β, ?_, smul_inv_smul u β⟩
       have hα : IsRoot τ (u⁻¹ • β) := IsRoot.smul hβ u⁻¹
       refine (hkey _ hα).1 ?_

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem factorization_eq_of_index (hι : Function.Injective ι) (hidx : ¬ 3 ∣
   have h2 : Nat.card ι.range = Nat.card X := Nat.card_congr (MonoidHom.ofInjective hι).toEquiv.symm
   have hne : ι.range.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hX : Nat.card X ≠ 0 := Nat.card_pos.ne'
-  rw [← h1, h2, Nat.factorization_mul hne hX, Finsupp.add_apply,
+  rw [← h1, h2, Nat.factorization_mul hne hX, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hidx, zero_add]
 
 @[expose] noncomputable def sylowMap (hι : Function.Injective ι) (hidx : ¬ 3 ∣ ι.range.index)
@@ -192,9 +193,9 @@ theorem data421_of_embedding (hp : p.Prime) (hp5 : 5 ≤ p) (hpF : p ∣ Nat.car
     exact ⟨two_le_pRank_of_rankTwoAt hR', hS'.not_isPSolvable⟩
   refine ⟨?_, ?_⟩
   · intro D hD
-    obtain ⟨x, hx, rfl⟩ := exists_zpowers_of_card_three hD
+    obtain ⟨x, hx, rfl⟩ := RankFourTheoremC.PEmpty.L617P.exists_zpowers_eq hD
     obtain ⟨t, hty⟩ := exists_type_sp hSP hconj hx
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     by_cases hc : t ≠ 2 ∨ ¬ 3 ∣ Nat.card F - 1
     · left
       obtain ⟨h1, h2⟩ := hcaseA hty hc
@@ -216,7 +217,7 @@ theorem data421_of_embedding (hp : p.Prime) (hp5 : 5 ≤ p) (hpF : p ∣ Nat.car
           (isCyclic_center_sylow_of_embedding hι hidx (isCyclic_center_sylow hN (spIEquiv F)))
           (three_le_pRank_sylow_of_embedding hι hidx (three_le_pRank_sylow hN (spIEquiv F)))
           (SylowAt.conj hn h1)
-      · have hpS := K421SpSLProof.sl2_dvd_card_of_dvd_succ hpF
+      · have hpS := GH74.GLS.IVK.GHInv.dvd_card_sl2_of_dvd_succ hpF
         have h1 : RankOneAt p x :=
           RankOneAt.conj hn (rankOneAt_map ι hι (K421SpProof.rankOneAt_rep2 hpS))
         have h2 := h1.one_le_pRank
@@ -226,7 +227,7 @@ theorem data421_of_embedding (hp : p.Prime) (hp5 : 5 ≤ p) (hpF : p ∣ Nat.car
     have hc3 : c ^ 3 = 1 := hE.2 c hcE
     have hcord : orderOf c = 3 := orderOf_eq_prime hc3 hc1
     refine ⟨Subgroup.zpowers c, (Subgroup.zpowers_le).2 hcE, by rw [Nat.card_zpowers, hcord], ?_⟩
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     obtain ⟨h1, h2⟩ := hcaseA hty (Or.inl ht2)
     exact ⟨by omega, h2⟩
 

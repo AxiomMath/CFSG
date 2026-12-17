@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigFixA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,11 +19,11 @@ private abbrev s16c11_big_fix_B_9 : Subgroup (Equiv.Perm (Fin 9)) :=
   Subgroup.closure ({s16c11_big_fix_c1_9, s16c11_big_fix_c2_9} : Set (Equiv.Perm (Fin 9)))
 
 private lemma s16c11_big_fix_isThreeCycle_c1_9 : s16c11_big_fix_c1_9.IsThreeCycle := by
-  rw [s16c11_big_fix_c1_9, ← card_support_eq_three_iff]
+  rw [s16c11_big_fix_c1_9, ← card_supportFinset_eq_three_iff]
   decide
 
 private lemma s16c11_big_fix_isThreeCycle_c2_9 : s16c11_big_fix_c2_9.IsThreeCycle := by
-  rw [s16c11_big_fix_c2_9, ← card_support_eq_three_iff]
+  rw [s16c11_big_fix_c2_9, ← card_supportFinset_eq_three_iff]
   decide
 
 private def s16c11_big_fix_vec_9 (p : Fin 4 → ZMod 2) : Fin 9 → ZMod 2 :=
@@ -226,11 +227,11 @@ private abbrev s16c11_big_fix_B_10 : Subgroup (Equiv.Perm (Fin 10)) :=
   Subgroup.closure ({s16c11_big_fix_c1_10, s16c11_big_fix_c2_10} : Set (Equiv.Perm (Fin 10)))
 
 private lemma s16c11_big_fix_isThreeCycle_c1_10 : s16c11_big_fix_c1_10.IsThreeCycle := by
-  rw [s16c11_big_fix_c1_10, ← card_support_eq_three_iff]
+  rw [s16c11_big_fix_c1_10, ← card_supportFinset_eq_three_iff]
   decide
 
 private lemma s16c11_big_fix_isThreeCycle_c2_10 : s16c11_big_fix_c2_10.IsThreeCycle := by
-  rw [s16c11_big_fix_c2_10, ← card_support_eq_three_iff]
+  rw [s16c11_big_fix_c2_10, ← card_supportFinset_eq_three_iff]
   decide
 
 private def s16c11_big_fix_vec_10 (p : Fin 4 → ZMod 2) : Fin 10 → ZMod 2 :=
@@ -417,7 +418,7 @@ private lemma s16c11_big_fix_cls_10_surjective : Function.Surjective s16c11_big_
   have hx'0 : x' 0 = 0 := by
     simp only [x']; rw [CharTwo.add_self_eq_zero]
   have hcls : s16c11BigCls 10 x' hx'sum = s16c11BigCls 10 x hx := by
-    rcases s16c11_big_fix_zmod_two_eq_zero_or_one (x 0) with hc | hc
+    rcases zmod2_cases (x 0) with hc | hc
     · have hxx : x' = x := by funext i; simp only [x', hc, add_zero]
       simp only [hxx]
     · have hxx : x' = fun i => x i + 1 := by funext i; simp only [x', hc]

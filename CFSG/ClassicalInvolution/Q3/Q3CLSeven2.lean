@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3CLKey
 public import CFSG.ClassicalInvolution.Q3.Q3CLSeven1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -216,9 +217,7 @@ theorem thompsonCube_of_key (hP : PartIHypG Ω) (hkey : Sec7.KeyOn Ω) : CubeOn 
           hkey' R hR T hT J hJ hRJ hTJ') (hP.aEmpty K hK) hK hJ hKJ hR hT hRK hTJ hnbr hr ht hrW
           htW)
 
-theorem thompsonKey (hP : PartIHypG Ω) : Sec7.KeyOn Ω := Sec7.l7_1Key hP
-
-theorem thompsonCube (hP : PartIHypG Ω) : CubeOn Ω := thompsonCube_of_key hP (thompsonKey hP)
+theorem thompsonCube (hP : PartIHypG Ω) : CubeOn Ω := thompsonCube_of_key hP (Sec7.l7_1Key hP)
 
 namespace Thompson
 
@@ -264,7 +263,7 @@ theorem eq_of_piG_eq (h62 : Sec6Gen.L6_2Gen) (hΩ : HypOmegaGen Ω)
   by_cases hnbr : J ∈ omegaNbr Ω K
   · obtain ⟨-, -, hcyc, h4, -⟩ := inf_W_of_mem_D hΩ hW hT hJ hTJ
     obtain ⟨hTW, -, -, -, -⟩ := inf_W_of_mem_D hΩ hW hT hJ hTJ
-    obtain ⟨v, hvU, hv2⟩ := exists_sq_ne_one hcyc (by omega)
+    obtain ⟨v, hvU, hv2⟩ := skel_exists_sq_ne hcyc (by omega)
     have hvJW : v ∈ J ⊓ W := hTW ▸ hvU
     have h1 : t * v * t⁻¹ = v⁻¹ := conj_eq_inv_of_mem_inf_W hΩ hW hJ hT hTJ ht htW hvJW
     have h2 : t * v * t⁻¹ = r * v * r⁻¹ := conj_eq_of_piG_eq hΩ hW hrN htN h hvJW.2
@@ -357,7 +356,7 @@ open CFSG.ClassicalInvolution.Asc77.T8
   CFSG.StronglyEmbedded.UniqueCoset
 
 theorem ctxOf (hP : PartIHypG Ω) (hW : W ∈ WSet Ω) : Thompson.Ctx Ω W :=
-  ⟨hP.hyp, hW, thompsonKey hP W hW, hP.aEmpty⟩
+  ⟨hP.hyp, hW, Sec7.l7_1Key hP W hW, hP.aEmpty⟩
 
 @[expose] noncomputable def mkRep (hP : PartIHypG Ω) (hW : W ∈ WSet Ω) {K R : Subgroup G}
     (hK : K ∈ Ω) (hR : R ∈ DSet Ω W) (hRK : IsSylow2In R K) : Rep Ω W :=
@@ -368,3 +367,19 @@ end T8
 
 
 end CFSG.ClassicalInvolution.Q3.Q3CL
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77.Thompson
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem repElt_omegaStar (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K) :
+    σ.K ∈ omegaStarNbr Ω ρ.K :=
+  (Q3CL.Thompson.mem_omegaStarNbr_of_inf_W c.hΩ c.hW ρ.hK σ.hK hne ρ.hR σ.hR ρ.hRK σ.hRK).1
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.SPEBasics
 import CFSG.GH74.GLS.SP.GenOrder
 import TauCeti.Algebra.Group.Subgroup.Pointwise
 import TauCeti.GroupTheory.SemidirectProduct
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -43,7 +44,7 @@ theorem good_m11Row {N K Q S : Subgroup X} (hQN : Q ≤ N)
   refine ⟨SEFive.pPrimeCore_eq_bot_of_centralizer_le hQN hQ3 hnorm hCQ, ?_⟩
   have hQS : Q ⊓ S = ⊥ := le_bot_iff.1 ((le_inf inf_le_right (inf_le_left.trans hQC)).trans hSC.le)
   have hcard : Nat.card ↥(N ⊓ ⊤) = 2 ^ 4 * 3 ^ 2 := by
-    rw [hNK, ← hsup, CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot hSn hQS, hQ9, hS16]
+    rw [hNK, ← hsup, inv_card_sup hSn hQS, hQ9, hS16]
     norm_num
   refine centralizerHasPElementOutside_of_pow_eq_one Nat.prime_three 4 2 fun y hy => ?_
   have h := pow_index_mul_card_eq_one (K := ⊤) hy

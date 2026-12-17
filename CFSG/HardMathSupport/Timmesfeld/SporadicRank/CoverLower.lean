@@ -26,18 +26,6 @@ theorem succ_le_pRank_of_moduleSpec {K X : Type} [Group K] [Finite K] [Group X] 
   rw [hk] at hcard
   exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hcard
 
-theorem center_quotient_center_eq_bot {L : Type} [Group L] (hq : CFSG.Open.IsQuasisimple L) :
-    Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := by
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-  have : Group.IsPerfect L := ⟨hq.1⟩
-  rcases (Subgroup.center (L ⧸ Subgroup.center L)).normal_of_characteristic.eq_bot_or_eq_top
-    with h | h
-  · exact h
-  · exfalso
-    have hc : IsMulCommutative (L ⧸ Subgroup.center L) := ⟨⟨fun a b =>
-      (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _)) a⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative (L ⧸ Subgroup.center L) hc
-
 @[expose] def centralTwoTorsion (L : Type) [Group L] : Subgroup L where
   carrier := {x | x ∈ Subgroup.center L ∧ x ^ 2 = 1}
   mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, by
@@ -73,7 +61,7 @@ theorem lower_of_cover {L : Type} [Group L] [Finite L] (hq : CFSG.Open.IsQuasisi
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
     exact ⟨QuotientGroup.mk l, hπmk l⟩
   have hXc : Subgroup.center X = ⊥ := by
-    have h0 := center_quotient_center_eq_bot hq
+    have h0 := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
     rw [eq_bot_iff]
     intro x hx
     have : e.symm x ∈ Subgroup.center (L ⧸ Subgroup.center L) := by

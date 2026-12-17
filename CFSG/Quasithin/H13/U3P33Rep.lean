@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32NSet14Idx
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -228,7 +231,7 @@ theorem relIndex_eq_three [Finite G] {W W₁ Y : Subgroup G} (hW : IsElemAbelian
         exact cube_eq_one hY ψ y.2 _)⟩
     obtain ⟨k, hk⟩ := hp3.exists_card_eq
     have hdvd : Nat.card φ.range ∣ 6 :=
-      L32NSet14.card_sl2 ▸ Subgroup.card_subgroup_dvd_card φ.range
+      FFC.card_sl2_two ▸ Subgroup.card_subgroup_dvd_card φ.range
     have hφc : φ ⟨c, hcY⟩ ≠ 1 := by
       rw [hφ_apply, Ne, hψ]
       exact hcn
@@ -275,7 +278,7 @@ theorem pCoreOf_sup_le_trivSub [Finite G] {W W₁ Y T : Subgroup G} (hW : IsElem
   intro q hq
   have hq' : c * q * c⁻¹ ∈ pCoreOf 2 (oTwoRes Y ⊔ T) :=
     (mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-      (mem_sup_left hcY)) q).mp hq
+      (Subgroup.mem_sup_left hcY)) q).mp hq
   have hqq := h2el _ (mul_mem hq hq')
   have e : (⟨q * (c * q * c⁻¹), hHX (CFSG.LieType.BorelTits.pCoreOf_le 2 _
       (mul_mem hq hq'))⟩ : ↥(nX W W₁)) = ⟨q, hHX (CFSG.LieType.BorelTits.pCoreOf_le 2 _ hq)⟩ *
@@ -311,7 +314,7 @@ theorem relIndex_le_two [Finite G] {W W₁ Y T : Subgroup G} (hW : IsElemAbelian
         rw [← map_pow, hk, map_one])⟩
     obtain ⟨j, hj⟩ := hp2.exists_card_eq
     have hdvd : Nat.card φ.range ∣ 6 :=
-      L32NSet14.card_sl2 ▸ Subgroup.card_subgroup_dvd_card φ.range
+      FFC.card_sl2_two ▸ Subgroup.card_subgroup_dvd_card φ.range
     rw [hj] at hdvd ⊢
     have hj2 : j < 2 := by
       by_contra h

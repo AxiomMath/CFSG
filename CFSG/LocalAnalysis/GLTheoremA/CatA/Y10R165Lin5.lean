@@ -24,16 +24,6 @@ namespace LinEngine
 
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 
-theorem det_glue [FiniteDimensional F V] {U W : Submodule F V} (hc : IsCompl U W)
-    (a : U ≃ₗ[F] U) (b : W ≃ₗ[F] W) :
-    LinearEquiv.det (glue hc a b) = LinearEquiv.det a * LinearEquiv.det b := by
-  have : Module.Free F U := Module.Free.of_divisionRing F U
-  have : Module.Free F W := Module.Free.of_divisionRing F W
-  rw [glue, ← LinearEquiv.trans_assoc, LinearEquiv.det_conj]
-  apply Units.ext
-  rw [Units.val_mul, LinearEquiv.coe_det, LinearEquiv.coe_det, LinearEquiv.coe_det,
-    LinearEquiv.coe_prodCongr, LinearMap.det_prodMap]
-
 theorem glue_eq_of_maps [FiniteDimensional F V] {U W : Submodule F V} (hc : IsCompl U W)
     (g : V ≃ₗ[F] V) (hU1 : ∀ u ∈ U, g u ∈ U) (hU2 : ∀ u ∈ U, g.symm u ∈ U)
     (hW1 : ∀ w ∈ W, g w ∈ W) (hW2 : ∀ w ∈ W, g.symm w ∈ W) :

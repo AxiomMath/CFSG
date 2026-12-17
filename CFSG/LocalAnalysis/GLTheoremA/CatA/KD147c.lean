@@ -57,20 +57,9 @@ theorem kd147c_layer_ne_bot {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣ Nat.
   rw [hcard] at h3
   omega
 
-theorem kd147c_g2_of_catalog {T : Type} [Group T] (h : catalogIs T (onLie isG2Big)) :
-    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid),
-      2 < q.card ∧ ¬ 3 ∣ q.card ∧
-        Nonempty (T ≃* TauCeti.ValidLieTypeIndex.Group ⟨.G2 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex h
-  cases d with
-  | G2 q =>
-    obtain ⟨h1, h2⟩ := hP
-    exact ⟨q, hv, h1, h2, ⟨e⟩⟩
-  | _ => exact hP.elim
-
 theorem kd147_clause_c (S : Type) [Group S] [Finite S] (hS : catalogIs S (onLie isG2Big)) :
     ∀ z : S, orderOf z = 3 → GLAPLayer 3 (Subgroup.centralizer ({z} : Set S)) ≠ ⊥ := by
-  obtain ⟨q, hv, h2q, hq3, ⟨eS⟩⟩ := kd147c_g2_of_catalog hS
+  obtain ⟨q, hv, h2q, hq3, ⟨eS⟩⟩ := kd91_g2_of_catalog hS
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hK : Nat.card (GaloisField q.p q.exponent) = q.card := by
     rw [GaloisField.card _ _ q.exponent_pos.ne', TauCeti.PrimePower.card_def]

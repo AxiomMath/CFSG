@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtShultStatements
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,14 +39,6 @@ theorem isSylowTwoOf_inf_normal {G : Type*} [Group G] [Finite G] {T L : Subgroup
   change ¬ 2 ∣ (T ⊓ L).relIndex L
   rwa [h5]
 
-theorem eq_one_of_mem_odd {X : Type*} [Group X] {Z : Subgroup X} (hZ : Odd (Nat.card Z)) {x : X}
-    (hx : x ∈ Z) (hx2 : ∃ k : ℕ, x ^ 2 ^ k = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hx2
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card Z := Subgroup.orderOf_dvd_natCard Z hx
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card Z) := (Nat.coprime_two_left.mpr hZ).pow_left k
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem card_eq_of_omegaOne {X : Type} [Group X] [Finite X] {Z : Subgroup X} [Z.Normal]
     (hZ : Odd (Nat.card Z)) {P : Sylow 2 X} {W : Subgroup X} (hWP : W ≤ (P : Subgroup X))
     (hWel : IsElemAbelian 2 W) (hΩ : ∀ x ∈ (P : Subgroup X), x ^ 2 = 1 → x ∈ W) {q : ℕ}
@@ -73,7 +66,7 @@ theorem card_eq_of_omegaOne {X : Type} [Group X] [Finite X] {Z : Subgroup X} [Z.
         have hpk : p ^ 2 ^ k = 1 := by
           have := congrArg (fun z : ↥(P : Subgroup X) => (z : X)) hk
           simpa using this
-        exact eq_one_of_mem_odd hZ hmem ⟨k, by rw [← pow_mul, mul_comm, pow_mul, hpk, one_pow]⟩
+        exact eq_one_of_two_pow_of_odd_card hZ hmem ⟨k, by rw [← pow_mul, mul_comm, pow_mul, hpk, one_pow]⟩
       exact ⟨p, hΩ p hpP hp2, rfl⟩
     · rintro y ⟨w, hw, rfl⟩
       refine Subgroup.subset_closure ⟨?_, ?_⟩
@@ -84,7 +77,7 @@ theorem card_eq_of_omegaOne {X : Type} [Group X] [Finite X] {Z : Subgroup X} [Z.
     rw [injective_iff_map_eq_one]
     intro w hw
     have hwZ : (w : X) ∈ Z := (QuotientGroup.eq_one_iff _).1 hw
-    exact Subtype.ext (eq_one_of_mem_odd hZ hwZ ⟨1, by simpa using hWel.2 w w.2⟩)
+    exact Subtype.ext (eq_one_of_two_pow_of_odd_card hZ hwZ ⟨1, by simpa using hWel.2 w w.2⟩)
   have hcard : Nat.card W = Nat.card (W.map π) := by
     have := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
     rwa [MonoidHom.domRestrict_range] at this

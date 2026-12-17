@@ -116,7 +116,7 @@ theorem spPairedBlock_false {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
   have hcompC'_top : CFSG.Assembly.IsComponentOf C' ⊤ := ⟨le_top, hsubC'_top, hq'⟩
   have hC'leSL : C' ≤ StatedSL r K := by
     have hcomm : ⁅C', C'⁆ = C' :=
-      CFSG.LieType.SemisimpleCentralizers.Held.commutator_eq_self_of_isComponentOf_top
+      AGLEmbedding.commutator_eq_self_of_component
         ((CFSG.Assembly.isComponentOf_iff_open).mp hcompC'_top)
     rw [← hcomm, Subgroup.commutator_le]
     intro a _ b _

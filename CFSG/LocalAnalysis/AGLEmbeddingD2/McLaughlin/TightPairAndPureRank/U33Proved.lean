@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallThreeOrders
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimUnitaryLie
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -11,25 +12,10 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
-theorem primePower_card_three {q : TauCeti.PrimePower} (hq : q.card = 3) :
-    q.p = 3 ∧ q.exponent = 1 := by
-  have hdvd : q.p ∣ 3 := by
-    rw [← hq, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p (Nat.ne_of_gt q.exponent_pos)
-  have h3 : q.p = 3 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hdvd with h | h
-    · exact absurd h q.prime_p.ne_one
-    · exact h
-  have hpow : q.p ^ q.exponent = 3 := by
-    rw [← TauCeti.PrimePower.card_def]
-    exact hq
-  rw [h3] at hpow
-  exact ⟨h3, ((by norm_num : Nat.Prime 3).pow_eq_iff.mp hpow).2⟩
-
 theorem isSmallUnitary_three_of_isUThreeThree {X : Type} [Group X] (h : IsUThreeThree X) :
     IsSmallUnitary 3 X := by
   obtain ⟨d, ⟨q, hq3, hd⟩, he⟩ := h
-  obtain ⟨hp, hn⟩ := primePower_card_three hq3
+  obtain ⟨hp, hn⟩ := primePower_eq_three hq3
   exact ⟨d, ⟨q, hp, hn, hd⟩, he⟩
 
 theorem autThreePowInner_of_card_mulAut {X : Type} [Group X] [Finite X]
@@ -93,7 +79,7 @@ theorem lieModel_of_isUThreeThree {X : Type} [Group X] (h : IsUThreeThree X) :
   obtain ⟨⟨i, hv⟩, ⟨q, hq3, hd⟩, ⟨e⟩⟩ := h
   have hd' : i = .twistedA 2 q := hd
   subst hd'
-  obtain ⟨hp, hn⟩ := primePower_card_three hq3
+  obtain ⟨hp, hn⟩ := primePower_eq_three hq3
   have hmod := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hn] at hmod
   exact Or.inl ⟨by decide, hmod⟩

@@ -272,3 +272,12 @@ end Inst
 end A7Base
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit
+
+public theorem sig_decomp : ∀ σ₁ ∈ three, ∀ σ₂ ∈ three, σ₁ = σ₂ ∨
+    ∃ i : Fin 3, ∃ j : Fin 2, comp (pw3 dCols i) (pw xCols j) = sigCols σ₁ σ₂ := by decide
+
+end CFSG.ComponentClassification.HSFLit

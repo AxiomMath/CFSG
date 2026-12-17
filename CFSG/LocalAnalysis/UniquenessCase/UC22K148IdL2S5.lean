@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyDel
 import CFSG.Quasithin.Background.G119Group2
 import CFSG.Permutation.FiveTransitive.AlternatingOddFullImage
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -165,7 +167,7 @@ theorem secNatS5_of_perm {L B : Subgroup G} {Ω : Type} [Fintype Ω] [DecidableE
     intro h hh
     rw [MonoidHom.mem_ker] at hh
     rw [Subgroup.mem_bot]
-    rcases CFSG.Quasithin.G11.g119_mem_or_mul_mem_of_sup_zpowers ha2 hnorm h.2 with hL | hL
+    rcases g119_mem_or_mul_mem_of_sup_zpowers ha2 hnorm h.2 with hL | hL
     · exact Subtype.ext (hΦLi _ hL hh)
     · exfalso
       have h1 := hΦL _ hL

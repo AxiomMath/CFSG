@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.GenXWreath
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.InputSecond
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LocalSettingOf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.StandardQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -26,19 +29,7 @@ theorem hom_apply_eq_one_of_forall {X : Type} [Group X] {z : X}
     rcases Int.units_eq_one_or u with rfl | rfl
     · exact ⟨1, map_one ψ⟩
     · exact ⟨z, (Int.units_eq_one_or (ψ z)).resolve_left hψ⟩
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top, card_units_int]
-
-theorem fusionZStar_eq_bot_of {Y : Type} [Group Y] (hO : fusionOddCore Y = ⊥)
-    (hZ : ∀ y : Y, (∀ g : Y, g * y = y * g) → y = 1) : fusionZStar Y = ⊥ := by
-  refine eq_bot_iff.2 fun y hy => ?_
-  rw [mem_bot]
-  refine hZ y fun g => ?_
-  have h1 : QuotientGroup.mk' (fusionOddCore Y) y ∈ center (Y ⧸ fusionOddCore Y) := hy
-  rw [mem_center_iff] at h1
-  have h2 := h1 (QuotientGroup.mk' (fusionOddCore Y) g)
-  rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-    QuotientGroup.eq, hO, mem_bot, inv_mul_eq_one] at h2
-  exact h2
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top, lyCardUnitsInt]
 
 theorem isSimpleGroup_and_not_comm_of_M24
     {Y : Type} [Group Y] (hY : IsSporadic Y .M24) :
@@ -75,8 +66,8 @@ theorem section_of_secondHalf
   have hCX : centralizer ({z} : Set X) = K ⊔ zpowers z := by
     refine le_antisymm (fun x hx => ?_) (sup_le (fun k hk => ?_) ?_)
     · obtain ⟨k, hk, rfl | rfl⟩ := hC x (mem_centralizer_singleton_iff.1 hx)
-      · exact mem_sup_left hk
-      · exact mul_mem (mem_sup_left hk) (mem_sup_right (mem_zpowers z))
+      · exact Subgroup.mem_sup_left hk
+      · exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (mem_zpowers z))
     · exact mem_centralizer_singleton_iff.2 (hKz k hk)
     · exact zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)
   obtain ⟨hKs, hKnab⟩ := isSimpleGroup_and_not_comm_of_M24 hK
@@ -84,7 +75,7 @@ theorem section_of_secondHalf
     standardQuotient_of_centralizer_eq hz2 hKs hKnab hCX hzK
   set O := fusionOddCore X with hOdef
   set π := QuotientGroup.mk' O with hπ
-  have hOodd : Odd (Nat.card O) := odd_natCard_fusionOddCore X
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hinvO : ∀ w ∈ O, w * w = 1 → w = 1 := by
     intro w hw hww
     by_contra hw1
@@ -117,7 +108,7 @@ theorem section_of_secondHalf
   have hdisjY : Disjoint (K.map π) (zpowers (π z)) := by
     rw [disjoint_def]
     intro x hxK hxz
-    rcases eq_one_or_eq_of_mul_self hπzz hxz with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hπzz hxz with h | h
     · exact h
     · exfalso
       apply hπz1
@@ -144,7 +135,7 @@ theorem section_of_secondHalf
           _ = a * g * b := by group
       exact mul_right_cancel h3
     rw [ha1, one_mul] at hy ⊢
-    rcases eq_one_or_eq_of_mul_self hπzz hb with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hπzz hb with h | h
     · exact h
     · exfalso
       obtain ⟨x, hx1, hx2⟩ := hnc

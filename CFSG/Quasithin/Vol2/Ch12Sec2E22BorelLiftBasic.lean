@@ -5,6 +5,11 @@ public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,20 +22,10 @@ namespace E2.BorelLift
 
 variable {Γ : Type} [Group Γ]
 
-theorem card_sup_mul_card_inf {A B : Subgroup Γ} (hAB : A ≤ Subgroup.normalizer (B : Set Γ)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 : B.relIndex (A ⊔ B) = B.relIndex A := A4.relIndex_sup_eq_of_le_normalizer' hAB
-  have h2 : B.relIndex (A ⊔ B) * Nat.card ↥(B ⊓ (A ⊔ B)) = Nat.card ↥(A ⊔ B) :=
-    Subgroup.relIndex_mul_card _ _
-  have h3 : B.relIndex A * Nat.card ↥(B ⊓ A) = Nat.card A := Subgroup.relIndex_mul_card _ _
-  rw [inf_eq_left.mpr (le_sup_right : B ≤ A ⊔ B)] at h2
-  rw [← h2, h1, inf_comm A B, ← h3]
-  ring
-
 theorem le_of_odd {N X C : Subgroup Γ} (hNX : N ≤ X) (hXN : X ≤ Subgroup.normalizer (N : Set Γ))
     {k : ℕ} (hk : N.relIndex X = 2 ^ k) (hCX : C ≤ X) (hC : Odd (Nat.card C)) : C ≤ N := by
   have hCN : C ≤ Subgroup.normalizer (N : Set Γ) := hCX.trans hXN
-  have h1 : N.relIndex (C ⊔ N) = N.relIndex C := A4.relIndex_sup_eq_of_le_normalizer' hCN
+  have h1 : N.relIndex (C ⊔ N) = N.relIndex C := relIndex_sup_of_le_normalizer_ctl hCN
   have h2 : N.relIndex (C ⊔ N) ∣ 2 ^ k := by
     rw [← hk]
     exact dvd_of_mul_right_eq _ (Subgroup.relIndex_mul_relIndex _ _ _ le_sup_right (sup_le hCX hNX))
@@ -49,14 +44,6 @@ theorem le_of_odd {N X C : Subgroup Γ} (hNX : N ≤ X) (hXN : X ≤ Subgroup.no
 
 variable [Finite Γ]
 
-theorem inf_eq_bot_of_odd {A N : Subgroup Γ} (hA : Odd (Nat.card A)) (hN : IsPGroup 2 N) :
-    A ⊓ N = ⊥ := by
-  have hcop : Nat.Coprime (Nat.card A) (Nat.card N) := by
-    obtain ⟨k, hk⟩ := hN.exists_card_eq
-    rw [hk]
-    exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hA)
-  exact disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard hcop)
-
 theorem exists_conj_of_card_eq {N A A' : Subgroup Γ} (hN : IsPGroup 2 N) (hA : Odd (Nat.card A))
     (hAN : A ≤ Subgroup.normalizer (N : Set Γ)) (hA'le : A' ≤ A ⊔ N)
     (hcard : Nat.card A' = Nat.card A) :
@@ -67,12 +54,12 @@ theorem exists_conj_of_card_eq {N A A' : Subgroup Γ} (hN : IsPGroup 2 N) (hA : 
   set N' : Subgroup F := N.subgroupOf F with hN'
   have hN'n : N'.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hFN
   have hA'odd : Odd (Nat.card A') := hcard ▸ hA
-  have hAN0 : A ⊓ N = ⊥ := inf_eq_bot_of_odd hA hN
-  have hA'N0 : A' ⊓ N = ⊥ := inf_eq_bot_of_odd hA'odd hN
+  have hAN0 : A ⊓ N = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hA hN
+  have hA'N0 : A' ⊓ N = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hA'odd hN
   have hcN' : Nat.card N' = Nat.card N :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
   have hcF : Nat.card F = Nat.card A * Nat.card N := by
-    have h := card_sup_mul_card_inf hAN
+    have h := nfCard_sup_mul_card_inf hAN
     rw [hAN0, Subgroup.card_bot, mul_one] at h
     exact h
   have hNpos : 0 < Nat.card N := Nat.card_pos
@@ -163,34 +150,6 @@ theorem exists_complement {R X : Subgroup Γ} (hRX : R ≤ X)
     rw [this]
     exact Subgroup.one_mem _
 
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  refine ⟨2 ^ m - 1, ?_⟩
-  have : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  rw [pow_succ]
-  omega
-
-omit [Finite Γ] in
-theorem mem_normalizer_subgroupOf_iff {S K : Subgroup Γ} (hSK : S ≤ K) (k : ↥K) :
-    k ∈ Subgroup.normalizer ((S.subgroupOf K : Subgroup ↥K) : Set ↥K) ↔
-      (k : Γ) ∈ Subgroup.normalizer (S : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    constructor
-    · intro hy
-      have h1 := (h ⟨y, hSK hy⟩).mp hy
-      exact h1
-    · intro hy
-      have hyK : y ∈ K := by
-        have h2 : (k : Γ) * y * (k : Γ)⁻¹ ∈ K := hSK hy
-        have h3 : y = (k : Γ)⁻¹ * ((k : Γ) * y * (k : Γ)⁻¹) * (k : Γ) := by group
-        rw [h3]
-        exact K.mul_mem (K.mul_mem (K.inv_mem k.2) h2) k.2
-      exact (h ⟨y, hyK⟩).mpr hy
-  · intro h x
-    exact h x
-
 theorem torus_of_cover (hTor : E2.E22TorusCover) {K : Subgroup Γ} {X' : Type} [Group X']
     (ρ : ↥K →* X') (hρ : Function.Surjective ρ) (hO : CFSG.pCore 2 ↥K ≤ ρ.ker)
     (hZ : ∀ k ∈ ρ.ker, ∀ x : ↥K, k * x * k⁻¹ * x⁻¹ ∈ CFSG.pCore 2 ↥K)
@@ -271,7 +230,7 @@ theorem torus_of_cover (hTor : E2.E22TorusCover) {K : Subgroup Γ} {X' : Type} [
   have hnorm : ∀ k : ↥K, π k ∈ Subgroup.normalizer (Sh : Set (↥K ⧸ O)) ↔
       (k : Γ) ∈ Subgroup.normalizer (S : Set Γ) := by
     intro k
-    rw [← mem_normalizer_subgroupOf_iff hS.1, ← hS', ← hcomap,
+    rw [← CFSG.mem_normalizer_subgroupOf_iff' hS.1, ← hS', ← hcomap,
       ← Subgroup.comap_normalizer_eq_of_surjective Sh hπs]
     rfl
   obtain ⟨hcomm, Yh, wh, hYN, hYc, hYcard, hwN, hwY⟩ :=
@@ -305,7 +264,7 @@ theorem torus_of_cover (hTor : E2.E22TorusCover) {K : Subgroup Γ} {X' : Type} [
       rwa [hπk] at h2
     have hodd : Odd (O.relIndex Yt) := by
       rw [hidx, hYcard]
-      exact odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     obtain ⟨Y0, hY0Yt, hY0card, hY0O⟩ := exists_complement hOYt hYtO hO2 hodd
     have hinj : Function.Injective (π.comp Y0.subtype) := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

@@ -73,7 +73,7 @@ theorem ord3_N_mul_P :
 theorem ord3_sq_on_U {u : V5} (hu : u ∈ LinearMap.range (toLin' ((τ : M5) - 1))) :
     (τ : M5) *ᵥ ((τ : M5) *ᵥ u) = (τ : M5) *ᵥ u + u := by
   obtain ⟨v, rfl⟩ := hu
-  rw [toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hPN : ((τ : M5) * (τ : M5) + (τ : M5) + 1) * ((τ : M5) - 1) = 0 := by
     have hc : Commute ((τ : M5) * (τ : M5) + (τ : M5) + 1) ((τ : M5) - 1) := by
       apply Commute.sub_right _ (Commute.one_right _)
@@ -101,7 +101,7 @@ theorem ord3_U_invariant {u : V5} (hu : u ∈ LinearMap.range (toLin' ((τ : M5)
     (τ : M5) *ᵥ u ∈ LinearMap.range (toLin' ((τ : M5) - 1)) := by
   obtain ⟨v, rfl⟩ := hu
   refine ⟨(τ : M5) *ᵥ v, ?_⟩
-  rw [toLin'_apply, toLin'_apply, mulVec_mulVec, mulVec_mulVec, sub_mul, mul_sub, one_mul,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, mulVec_mulVec, sub_mul, mul_sub, one_mul,
     mul_one]
 
 theorem ord3_pair_indep {u : V5} (hu : u ∈ LinearMap.range (toLin' ((τ : M5) - 1)))
@@ -175,12 +175,12 @@ theorem ord3_snoc_pair_invariant {n : ℕ} {v : Fin n → V5}
   have hτuW : (τ : M5) *ᵥ u ∈ W := by
     rw [hW, Fin.range_snoc]
     exact Submodule.subset_span (Set.mem_insert _ _)
-  let τL := toLin' (τ : M5)
+  let τL := (τ : M5).mulVecLin
   have hgen : Set.range (Fin.snoc (Fin.snoc v u) ((τ : M5) *ᵥ u) : Fin (n + 2) → V5) ⊆
       W.comap τL := by
     rw [Fin.range_snoc, Fin.range_snoc]
     rintro x hx
-    rw [SetLike.mem_coe, Submodule.mem_comap, toLin'_apply]
+    rw [SetLike.mem_coe, Submodule.mem_comap, Matrix.mulVecLin_apply]
     rcases hx with rfl | rfl | ⟨i, rfl⟩
     · rw [ord3_sq_on_U hτ hu]
       exact add_mem hτuW huW
@@ -188,7 +188,7 @@ theorem ord3_snoc_pair_invariant {n : ℕ} {v : Fin n → V5}
     · exact hvW (hS _ (Submodule.subset_span ⟨i, rfl⟩))
   intro s hs
   have := (Submodule.span_le.2 hgen) hs
-  rwa [Submodule.mem_comap, toLin'_apply] at this
+  rwa [Submodule.mem_comap, Matrix.mulVecLin_apply] at this
 
 omit hτ in
 theorem ord3_mem_U (u : V5) (hu : u ∈ LinearMap.range (toLin' ((τ : M5) - 1))) :
@@ -203,9 +203,7 @@ theorem ord3_conj_two {u : V5} (hu : u ∈ LinearMap.range (toLin' ((τ : M5) - 
   have hcl : LinearIndependent (ZMod 2) c :=
     bs.linearIndependent.map' (LinearMap.ker (toLin' ((τ : M5) - 1))).subtype
       (Submodule.ker_subtype _)
-  have hcK : ∀ i, ((τ : M5) - 1) *ᵥ c i = 0 := fun i => by
-    have := (bs i).2
-    rwa [LinearMap.mem_ker, toLin'_apply] at this
+  have hcK : ∀ i, ((τ : M5) - 1) *ᵥ c i = 0 := fun i => LinearMap.mem_ker.mp (bs i).2
   have hcfix : ∀ i, (τ : M5) *ᵥ c i = c i := fun i => by
     have := hcK i
     rwa [sub_mulVec, one_mulVec, sub_eq_zero] at this
@@ -247,9 +245,7 @@ theorem ord3_conj_four {u₁ u₂ : V5} (hu₁ : u₁ ∈ LinearMap.range (toLin
     intro h
     apply bs.ne_zero 0
     exact Subtype.ext h
-  have hcK : ((τ : M5) - 1) *ᵥ c = 0 := by
-    have := (bs 0).2
-    rwa [LinearMap.mem_ker, toLin'_apply] at this
+  have hcK : ((τ : M5) - 1) *ᵥ c = 0 := LinearMap.mem_ker.mp (bs 0).2
   have hcfix : (τ : M5) *ᵥ c = c := by
     have := hcK
     rwa [sub_mulVec, one_mulVec, sub_eq_zero] at this
@@ -335,7 +331,7 @@ theorem ord3_classify {τ : G52} (hτ : orderOf τ = 3) :
   have hlt2 : Submodule.span (ZMod 2) (Set.range v2) < U := by
     refine lt_of_le_of_ne hv2U fun h => h2 ?_
     rw [← h, hf2]
-  obtain ⟨u₂, hu₂, hu₂S⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨u₂, hu₂, hu₂S⟩ := exists_mem_notMem_of_lt hlt2
   set v4 : Fin (2 + 2) → V5 := Fin.snoc (Fin.snoc v2 u₂) ((τ : M5) *ᵥ u₂) with hv4
   have hl4 : LinearIndependent (ZMod 2) v4 := ord3_snoc_pair hτ hl2 hS2 hu₂ hu₂S
   have hS4 := ord3_snoc_pair_invariant hτ hS2 hu₂
@@ -360,7 +356,7 @@ theorem ord3_classify {τ : G52} (hτ : orderOf τ = 3) :
   have hlt4 : Submodule.span (ZMod 2) (Set.range v4) < U := by
     refine lt_of_le_of_ne hv4U fun h => h4 ?_
     rw [← h, hf4]
-  obtain ⟨u₃, hu₃, hu₃S⟩ := IsConcreteLE.exists_of_lt hlt4
+  obtain ⟨u₃, hu₃, hu₃S⟩ := exists_mem_notMem_of_lt hlt4
   have hl6 := ord3_snoc_pair hτ hl4 hS4 hu₃ hu₃S
   have := hl6.fintype_card_le_finrank
   rw [Fintype.card_fin, inv_finrank_V5] at this

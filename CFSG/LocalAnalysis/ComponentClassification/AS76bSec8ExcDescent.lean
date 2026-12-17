@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcLineSplit
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcResCent
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcEleven
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseB
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 
 public section
 
@@ -41,7 +44,7 @@ theorem eq_lift2_of_inf_ne_bot (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08
     have htAg : t ∈ rightConjugate A g := by
       have hmem : t ∈ sec3V R T ⊓ A := by
         obtain ⟨xT, hxT, -⟩ := Lemma36.exists_conj_eq hc.sylowR hc.sylowT
-        exact mem_inf.2 ⟨le_sec3V_of ⟨xT, hxT⟩ (mem_sup_right ht), htA⟩
+        exact mem_inf.2 ⟨le_sec3V_of ⟨xT, hxT⟩ (Subgroup.mem_sup_right ht), htA⟩
       rw [h1] at hmem
       exact (mem_inf.1 hmem).2
     have : t ∈ T ⊓ rightConjugate A g := mem_inf.2 ⟨ht, htAg⟩
@@ -57,7 +60,7 @@ theorem exists_splitData_of_lineSplit (hZA : Odd (Nat.card (center A))) {Z : Sub
       (fun s => ∃ (hsA : s ∈ A) (y : C), ψ ⟨s, le_normalizer hsA⟩ = MulAut.conj y ∧ P y)
       F κ₁ κ₂ := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hc₁ : ∀ x y, Commute (ι₁ x) (ι₁ y) := fun x y => by
     rw [Commute, SemiconjBy, ← hs.map_add₁, ← hs.map_add₁, add_comm]
   have hc₂ : ∀ x y, Commute (ι₂ x) (ι₂ y) := fun x y => by
@@ -73,7 +76,7 @@ theorem exists_splitData_of_lineSplit (hZA : Odd (Nat.card (center A))) {Z : Sub
     fun y hy => exists_sq_eq_one_of_sq' hψ hZ y (by rw [sq]; exact hy)
   choose κ₁ hκ₁A hκ₁2 hκ₁ψ using fun d => hlift (ι₁ d) (hs.mul_self₁ d)
   choose κ₂ hκ₂A hκ₂2 hκ₂ψ using fun d => hlift (ι₂ d) (hs.mul_self₂ d)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hprod2 : ∀ {a b : G} (ha : a ∈ A) (hb : b ∈ A), a ^ 2 = 1 → b ^ 2 = 1 →
       ∀ {y z : C}, ψ ⟨a, le_normalizer ha⟩ = MulAut.conj y →
         ψ ⟨b, le_normalizer hb⟩ = MulAut.conj z → y * z = z * y →
@@ -243,7 +246,7 @@ theorem false_of_splitData (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemm
       intro a h
       rw [← rightConjugate_mul] at h
       have h' := (RankTwoClassical.rightConjugate_le_rightConjugate_iff (x := g)).mpr h
-      rwa [RankTwoClassical.rightConjugate_inv_rightConjugate] at h'
+      rwa [Asc76.L28.rightConjugate_inv_cancel'] at h'
     rcases main_of_reps hZC hψ h4 h32 h34 (hc.derived hcen₁ hne₁) hZA hcover hJ hact with
       ⟨h1, -⟩ | ⟨-, h2, -⟩
     · rcases main_of_reps hZC hψ h4 h32 h34 (hc.derived hcen₂ hne₂) hZA hcover hJ hact with
@@ -343,7 +346,7 @@ theorem false_of_splitData (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemm
     mem_centralizer_iff.2 fun r hr =>
       (mem_centralizer_iff.1 (hc.sylowR.le hr) u (hTaA hu)).symm
   have hR₁C : rightConjugate R g⁻¹ ≤ centralizer ((R'' ⊔ T'' : Subgroup G) : Set G) := by
-    refine AS76b.le_centralizer_sup ?_ ?_
+    refine ClassicalInvolution.Q3.TL4.le_centralizer_sup ?_ ?_
     · rw [hR'', centralizer_rightConjugate]
       exact map_mono (le_centralizer_iff.1 hc.le_centralizer)
     · rw [hT'', ← rightConjugate_mul, centralizer_rightConjugate]
@@ -364,7 +367,7 @@ theorem false_of_splitData (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemm
     have h1 := map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hQC
     change rightConjugate (rightConjugate R'' x) g ≤
       rightConjugate (centralizer (rightConjugate R g⁻¹ : Set G)) g at h1
-    rwa [← centralizer_rightConjugate, RankTwoClassical.rightConjugate_inv_rightConjugate] at h1
+    rwa [← centralizer_rightConjugate, Asc76.L28.rightConjugate_inv_cancel'] at h1
   have hne₃ : rightConjugate R y₃ ≠ R := by
     intro h
     rw [h] at hsQ₃

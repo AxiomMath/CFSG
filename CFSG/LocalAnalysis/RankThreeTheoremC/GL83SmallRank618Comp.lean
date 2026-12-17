@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank618Defs
 import CFSG.Adapters.GeneralizedFitting
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public section
 
@@ -12,11 +17,11 @@ open CFSG.Open Subgroup
 
 variable {Y : Type} [Group Y] [Finite Y] {B Z Y₀ : Subgroup Y}
 
-private theorem comp618_comm (d : Data618 B Z Y₀) {x y : Y} (hx : x ∈ B) (hy : y ∈ B) :
+public theorem comp618_comm (d : Data618 B Z Y₀) {x y : Y} (hx : x ∈ B) (hy : y ∈ B) :
     x * y = y * x :=
   congrArg Subtype.val (d.elem.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
-private theorem comp618_isPGroup_B (d : Data618 B Z Y₀) : IsPGroup 3 B :=
+public theorem comp618_isPGroup_B (d : Data618 B Z Y₀) : IsPGroup 3 B :=
   IsPGroup.of_card (n := 2) (by rw [d.card_B]; norm_num)
 
 private theorem comp618_pPrimeCore_eq_bot (d : Data618 B Z Y₀) : CFSG.pPrimeCore 3 Y = ⊥ :=
@@ -50,48 +55,6 @@ theorem exists_isComponentOf_top (d : Data618 B Z Y₀) :
     infer_instance
   exact d.proper (top_le_iff.mp
     ((normalizer_eq_top_iff.mpr hBn).symm.le.trans (d.fix_Z.trans d.cover)))
-
-omit [Finite Y] in
-private theorem comp618_conj_mem_map_of_characteristic {X : Subgroup Y} {D : Subgroup X}
-    [hD : D.Characteristic] {g : Y} (hg : g ∈ normalizer (X : Set Y)) {x : Y}
-    (hx : x ∈ D.map X.subtype) : g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-private theorem comp618_map_pPrimeCore_le {p : ℕ} [Fact p.Prime] {X : Subgroup Y}
-    (hX : X.IsSubnormal) : (CFSG.pPrimeCore p X).map X.subtype ≤ CFSG.pPrimeCore p Y := by
-  have key : ∀ {X W : Subgroup Y}, X ≤ W → W ≤ normalizer (X : Set Y) →
-      (CFSG.pPrimeCore p X).map X.subtype ≤ (CFSG.pPrimeCore p W).map W.subtype := by
-    intro X W hXW hWN
-    have hLW : (CFSG.pPrimeCore p X).map X.subtype ≤ W :=
-      (Subgroup.map_subtype_le _).trans hXW
-    have hle : ((CFSG.pPrimeCore p X).map X.subtype).subgroupOf W ≤ CFSG.pPrimeCore p W := by
-      apply le_sSup
-      refine ⟨⟨fun l hl w => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using comp618_conj_mem_map_of_characteristic (hWN w.2) hl
-      · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLW).toEquiv,
-          Subgroup.card_map_of_injective X.subtype_injective]
-        exact CFSG.pPrimeCore_coprime_card
-    calc (CFSG.pPrimeCore p X).map X.subtype
-        = (((CFSG.pPrimeCore p X).map X.subtype).subgroupOf W).map W.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLW).symm
-      _ ≤ (CFSG.pPrimeCore p W).map W.subtype := Subgroup.map_mono hle
-  induction hX with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => comp618_conj_mem_map_of_characteristic ?_ hl⟩, ?_⟩
-    · rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-      exact Subgroup.mem_top g
-    · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-      exact CFSG.pPrimeCore_coprime_card
-  | step X W hXW _ hN ih =>
-    exact (key hXW ((Subgroup.normal_subgroupOf_iff_le_normalizer hXW).mp hN)).trans ih
 
 private theorem comp618_pPrimeCore_eq_bot_of_isSubnormal (d : Data618 B Z Y₀) {X : Subgroup Y}
     (hX : X.IsSubnormal) : CFSG.pPrimeCore 3 X = ⊥ := by
@@ -155,19 +118,6 @@ private theorem comp618_center_eq_bot (d : Data618 B Z Y₀) {L : Subgroup Y}
   exact Subgroup.mem_bot.mpr
     (comp618_eq_one_of_mem_center hperf S hSc hz (hZp.le_sylow_of_normal S hz))
 
-private theorem comp618_isKGroup_subgroup {X : Type} [Group X] (hX : CFSG.IsKGroup X)
-    (K : Subgroup X) : CFSG.IsKGroup K :=
-  hX.subgroup K
-
-private theorem comp618_exists_ne_comm {G : Type} [Group G] [Nontrivial G]
-    (hperf : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have : IsMulCommutative G := ⟨⟨h⟩⟩
-  have h1 := Group.Abelianization.commutator_le_ker (MonoidHom.id G)
-  rw [hperf, MonoidHom.ker_id, top_le_iff] at h1
-  exact bot_ne_top h1
-
 private theorem comp618_isSimpleGroup (d : Data618 B Z Y₀) {L : Subgroup Y}
     (hL : IsComponentOf L ⊤) : IsSimpleGroup L := by
   have hsn : L.IsSubnormal := (CFSG.Adapters.isSubnormal_top_iff L).mp hL.2.1
@@ -175,29 +125,6 @@ private theorem comp618_isSimpleGroup (d : Data618 B Z Y₀) {L : Subgroup Y}
   have : IsSimpleGroup (L ⧸ center L) := hL.2.2.2
   exact (QuotientGroup.quotientBot.symm.trans
     (QuotientGroup.quotientMulEquivOfEq hc.symm)).isSimpleGroup
-
-omit [Finite Y] in
-private theorem comp618_mem_normalizer_of_subgroupOf {L K : Subgroup Y} (hKL : K ≤ L) {k : L}
-    (hk : k ∈ normalizer (K.subgroupOf L : Set L)) : (k : Y) ∈ normalizer (K : Set Y) := by
-  rw [mem_normalizer_iff] at hk ⊢
-  intro y
-  constructor
-  · intro hy
-    exact (hk ⟨y, hKL hy⟩).mp hy
-  · intro hy
-    have hyL : y ∈ L := by
-      have h1 : (k : Y) * y * (k : Y)⁻¹ ∈ L := hKL hy
-      have h2 : y = (k : Y)⁻¹ * ((k : Y) * y * (k : Y)⁻¹) * (k : Y) := by group
-      rw [h2]
-      exact L.mul_mem (L.mul_mem (L.inv_mem k.2) h1) k.2
-    exact (hk ⟨y, hyL⟩).mpr hy
-
-omit [Finite Y] in
-private theorem comp618_mem_normalizer_subgroupOf {L K : Subgroup Y} {k : L}
-    (hk : (k : Y) ∈ normalizer (K : Set Y)) : k ∈ normalizer (K.subgroupOf L : Set L) := by
-  rw [mem_normalizer_iff] at hk ⊢
-  intro y
-  exact hk y
 
 private theorem comp618_card_inf (hKF1 : KFactSylowNormalizerIrreducible) (d : Data618 B Z Y₀)
     {L : Subgroup Y} (hL : IsComponentOf L ⊤) (hsimple : IsSimpleGroup L)
@@ -225,8 +152,8 @@ private theorem comp618_card_inf (hKF1 : KFactSylowNormalizerIrreducible) (d : D
       have h := Subgroup.eq_of_le_of_card_ge (inf_le_right : L ⊓ B ≤ B)
         (by rw [hcard, d.card_B]; norm_num)
       exact inf_eq_right.mp h
-    refine hKF1 L (comp618_isKGroup_subgroup d.kgroup L) hsimple
-      (comp618_exists_ne_comm hL.2.2.1) (B.subgroupOf L) ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
+    refine hKF1 L (IsKGroup.subgroup d.kgroup L) hsimple
+      (simpleFactors_exists_noncomm hL.2.2.1) (B.subgroupOf L) ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
       ?_ ?_ (Z.subgroupOf L) (fun x hx => d.le_B hx) ?_ ?_
     · exact Subtype.ext (Subtype.ext
         (comp618_comm d (x := ((a : L) : Y)) (y := ((b : L) : Y)) a.2 b.2))
@@ -237,8 +164,8 @@ private theorem comp618_card_inf (hKF1 : KFactSylowNormalizerIrreducible) (d : D
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (d.le_B.trans hBL)).toEquiv]
       exact d.card_Z
     · intro k hk
-      exact comp618_mem_normalizer_subgroupOf
-        (d.fix_Z (comp618_mem_normalizer_of_subgroupOf hBL hk))
+      exact uc22pwex_mem_normalizer_subgroupOf
+        (d.fix_Z (OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hBL hk))
 
 theorem component_simple_card (hKF1 : KFactSylowNormalizerIrreducible) (d : Data618 B Z Y₀)
     {L : Subgroup Y} (hL : CFSG.Open.IsComponentOf L ⊤) :
@@ -251,14 +178,6 @@ theorem component_simple_card (hKF1 : KFactSylowNormalizerIrreducible) (d : Data
   obtain ⟨-, -, hidx⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hsyl
   exact ⟨hsimple, comp618_card_inf hKF1 d hL hsimple hidx, hidx⟩
 
-omit [Finite Y] in
-private theorem comp618_eq_one_of_commute {L : Subgroup Y} (hc : center L = ⊥) {x : Y}
-    (hxL : x ∈ L) (hx : ∀ g ∈ L, g * x = x * g) : x = 1 := by
-  have hxc : (⟨x, hxL⟩ : L) ∈ center L :=
-    Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hx g g.2)
-  rw [hc] at hxc
-  exact congrArg Subtype.val (Subgroup.mem_bot.mp hxc)
-
 private theorem comp618_le_normalizer (d : Data618 B Z Y₀) {L : Subgroup Y}
     (hL : IsComponentOf L ⊤) (hc : center L = ⊥)
     (hcard : Nat.card (L ⊓ B : Subgroup Y) = 3) : B ≤ normalizer (L : Set Y) := by
@@ -269,8 +188,8 @@ private theorem comp618_le_normalizer (d : Data618 B Z Y₀) {L : Subgroup Y}
   have hGW : CFSG.GorensteinWalter.IsComponentOf L ⊤ :=
     (CFSG.Adapters.isComponentOf_top_iff L).mp hL
   have hGW' : CFSG.GorensteinWalter.IsComponentOf (L.conjBy b) ⊤ :=
-    ⟨le_top, (CFSG.GorensteinWalter.fstar_isSubnormal_conjugateSubgroup L b hsn).subgroupOf,
-      CFSG.GorensteinWalter.fstar_isQuasisimple_conjugateSubgroup L b hGW.2.2⟩
+    ⟨le_top, (GorensteinWalter.isSubnormal_conjugateSubgroup L b hsn).subgroupOf,
+      GorensteinWalter.isQuasisimple_conjugateSubgroup L b hGW.2.2⟩
   have hcomm : ⁅L, L.conjBy b⁆ = ⊥ :=
     CFSG.GorensteinWalter.component_commute_of_ne hGW hGW' (fun h => hne h.symm)
   have hcent : L ≤ centralizer (L.conjBy b : Set Y) :=
@@ -283,7 +202,7 @@ private theorem comp618_le_normalizer (d : Data618 B Z Y₀) {L : Subgroup Y}
   have hbot : L ⊓ B = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    exact Subgroup.mem_bot.mpr (comp618_eq_one_of_commute hc hx.1
+    exact Subgroup.mem_bot.mpr (eq_one_of_center_eq_bot hc hx.1
       fun g hg => (Subgroup.mem_centralizer_iff.mp (hcent hg) x (hle hx)).symm)
   rw [hbot, Subgroup.card_bot] at hcard
   omega
@@ -406,11 +325,11 @@ theorem component_split (hKF1 : KFactSylowNormalizerIrreducible)
   have hdisj : (L ⊓ B) ⊓ (B ⊓ centralizer (L : Set Y)) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    exact Subgroup.mem_bot.mpr (comp618_eq_one_of_commute hc hx.1.1
+    exact Subgroup.mem_bot.mpr (eq_one_of_center_eq_bot hc hx.1.1
       fun g hg => Subgroup.mem_centralizer_iff.mp hx.2.2 g hg)
   obtain ⟨hCcard, hsup⟩ := comp618_split_count d inf_le_right inf_le_left hcard hdisj
-    (comp618_card_centralizer hKF2 d hsimple (comp618_isKGroup_subgroup d.kgroup L)
-      (comp618_exists_ne_comm hL.2.2.1) hc hcard hidx hBN)
+    (comp618_card_centralizer hKF2 d hsimple (IsKGroup.subgroup d.kgroup L)
+      (simpleFactors_exists_noncomm hL.2.2.1) hc hcard hidx hBN)
   exact ⟨hCcard, hdisj, hsup⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

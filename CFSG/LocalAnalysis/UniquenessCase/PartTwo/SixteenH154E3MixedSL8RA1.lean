@@ -59,11 +59,11 @@ theorem s16h_sl28_seven_z_TI
   have hZnorm : D.M ≤
       normalizer ((wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
     rw [← hZeq]
-    exact s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV
+    exact s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV
   refine s15_FiveTen_isTI_of_uniqueMax D hZab hZnorm ?_
   intro w hw hw1
   obtain ⟨E, hEM, hEp, hEnc, hEcent⟩ :=
     s16h_sl28_seven_z_noncyclic D h hs2 hrow hcomp hthin h7 hxM hxn hZ0 w hw hw1
-  exact s16c34_uniqueMax_of_noncyclic D S.h61 h7 hEp hEnc (le_inf hEM hEcent) inf_le_left
+  exact c23_uniqueMax_of_noncyclic D S.h61 h7 hEp hEnc (le_inf hEM hEcent) inf_le_left
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

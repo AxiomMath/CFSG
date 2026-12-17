@@ -100,7 +100,7 @@ theorem primeCore_l2 {U : Type} [Group U] [Finite U] {m : ℕ} (h : LieModel U .
   have hcard : Nat.card U = 2 ^ m * (4 ^ m - 1) := by
     have hord : Nat.card U = ordA 1 (2 ^ m) :=
       (CFSG.Timmesfeld.card_statedClassicalModel_two (h.statedClassicalModel (by decide))).1 rfl
-    rw [hord, CFSG.RankThree.PartOne.KFU.ordA_one_two_pow hm,
+    rw [hord, Quasithin.Vol2.Ch11.SecB.ordA_one_two_pow_eq hm,
       show (2 ^ m) ^ 2 = 4 ^ m by
         rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul]
         congr 1

@@ -184,3 +184,21 @@ theorem ThCyc.thV_surj (hsq : ∀ d ∈ D, d ^ 2 ∈ A) :
 end
 
 end CFSG.EvenSporadicStandard.ThStd
+
+end
+
+namespace CFSG.EvenSporadicStandard.ThStd
+open Subgroup
+open SylowEnd
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {R : Subgroup G} {t : G} {S : Subgroup G} {A : Subgroup G} {B : Subgroup G} {Aa : Subgroup G} {D : Subgroup G} {z : G} {b : G}
+
+public theorem _root_.CFSG.EvenSporadicStandard.ThStd.ThCyc.thV_inv (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)
+    (hD : DHyp A Aa t D) {v : G} (hv : v ∈ omega1 D hD.comm) : thV t v⁻¹ = (thV t v)⁻¹ := by
+  have hv' : v⁻¹ ∈ omega1 D hD.comm := (omega1 D hD.comm).inv_mem hv
+  have h := H.thV_mul W W2 hD hv' hv
+  have h1 : thV t (v⁻¹ * v) = 1 := by simp [thV]
+  rw [h1] at h
+  have h2 : thV t v⁻¹ * thV t v * (thV t v)⁻¹ = (thV t v)⁻¹ := by rw [h.symm, one_mul]
+  rwa [mul_assoc, mul_inv_cancel, mul_one] at h2
+
+end CFSG.EvenSporadicStandard.ThStd

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -133,10 +135,10 @@ theorem two_layer_fixed_component_orbit_location {t : H} (ht : orderOf t = 2) {T
   have hMt := isPComponent_conjugate hM t
   have hKmap : (M ⊔ conjugate M t).map (QuotientGroup.mk' (pPrimeCore 2 H)) =
       Mb ⊔ conjugate Mb (QuotientGroup.mk' (pPrimeCore 2 H) t) := by
-    rw [Subgroup.map_sup, map_conjugate, hMb']
+    rw [Subgroup.map_sup, Quasithin.H13.NQRigid.map_conjugate_hom, hMb']
   have hRK : pPrimeCore 2 H ≤ normalizer ((M ⊔ conjugate M t : Subgroup H) : Set H) := by
     intro n hn
-    have h := mem_normalizer_sSup (S := {M, conjugate M t}) (g := n) (by
+    have h := mem_normalizer_sSup_of_forall (S := {M, conjugate M t}) (n := n) (by
       intro N hN
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hN
       rcases hN with hN | hN <;> rw [hN]

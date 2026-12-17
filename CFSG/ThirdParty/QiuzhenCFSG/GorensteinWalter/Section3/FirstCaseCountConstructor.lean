@@ -150,27 +150,6 @@ public theorem firstCase_klein_restriction_seven_data
     hmin c hfirst hklein hyJ hXne hXle hXodd hXinv hC_even hN_even).1
   exact ⟨by omega, hXcard, hn4, hcard.2⟩
 
-/-- The high-fibre vanishing theorem in the exact form consumed by the
-finite-support reduction. -/
-public theorem firstCase_klein_high_fiber_vanish_of_n_eq_four
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G)
-    (hfirst : FirstCase c)
-    (hklein : IsKleinFour (pCore 2 c.Hhat))
-    (h7 : ∀ (n : ℕ) (y : G) (X : Subgroup G),
-      4 ≤ n → y ∈ firstCaseJ c n → X ≠ ⊥ → X ≤ c.Hhat →
-      Nat.Coprime 2 (Nat.card X) →
-      (∀ x : G, x ∈ X → x ∈ invertedElements c.Hhat y) →
-      Even (Nat.card (Subgroup.centralizer (X : Set G))) →
-      Even (Nat.card ((Subgroup.normalizer (X : Set G) ⊓ c.Hhat : Subgroup G))) →
-      Nat.card c.U = Nat.card X ∧ Nat.card X = 3 ∧ n = 4 ∧
-        (let D := c.Hhat ⊓ conjugateSubgroup c.Hhat y
-         let N := D ⊓ (twoCoreOf c.Hhat ⊔ c.U)
-         (N.subgroupOf D).index = 6)) :
-    ∀ n : ℕ, 5 ≤ n → cosetInvolution_b c.Hhat n = 0 := by
-  exact firstCase_klein_high_fiber_vanish_of_restrictionSeven hmin c hfirst hklein h7
-
 /-! ## Product bookkeeping for the fixed centralizer -/
 
 public theorem firstCase_H_product_equiv
@@ -195,7 +174,7 @@ public theorem firstCase_H_product_equiv
         y hy (⟨h, hh⟩ : c.H)
   have hSleH : (c.S : Subgroup G) ≤ c.H := centralizerSetup_S_le_H c
   have hSnormU : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
-    hSleH.trans (le_normalizer_of_isNormalIn hUnorm)
+    hSleH.trans (le_normalizer_of_isNormalIn_local hUnorm)
   have hUcop : Nat.Coprime 2 (Nat.card c.U) := by
     change Nat.Coprime 2 (Nat.card (oddCoreOf c.H))
     rw [show Nat.card (oddCoreOf c.H) = Nat.card (pPrimeCore 2 c.H) by
@@ -237,22 +216,6 @@ public theorem firstCase_H_product_equiv
     exact ⟨⟨⟨s, hs⟩, ⟨u, hu⟩⟩, Subtype.ext hsu⟩
   exact ⟨Equiv.ofBijective f ⟨hf_inj, hf_surj⟩⟩
 
-/-- In the Klein-four branch, `|H| = |S| * |U| = 8 * |U|`. -/
-public theorem firstCase_klein_H_card
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G)
-    (hfirst : FirstCase c)
-    (hklein : IsKleinFour (pCore 2 c.Hhat)) :
-    Nat.card c.H = 8 * Nat.card c.U := by
-  classical
-  obtain ⟨e⟩ := firstCase_H_product_equiv hmin c
-  have hS8 := firstCase_klein_S_card hmin c hfirst hklein
-  calc
-    Nat.card c.H = Nat.card (c.S × c.U) := Nat.card_congr e.symm
-    _ = Nat.card (c.S : Subgroup G) * Nat.card c.U := Nat.card_prod _ _
-    _ = 8 * Nat.card c.U := by rw [hS8]
-
 /-- Assemble a concrete `FirstCaseCountData` from the equations package,
 restrictions (5)--(7), and the four remaining arithmetic/group facts.  This
 is the constructor boundary: the caller still has to supply identity (8),
@@ -289,7 +252,7 @@ public theorem firstCase_klein_count_data_of_count_package
     firstCase_klein_b4_ne_zero_of_equations (Nat.card K) b0 b1 b2 b4
       h8 h4 hKge2
   have hHcard : Nat.card c.H = 8 * Nat.card K := by
-    have hh := firstCase_klein_H_card hmin c hfirst hklein
+    have hh := firstCase_H_card_eq_eight_mul_U hmin c hfirst hklein
     rw [hUcard] at hh
     simpa [hKcard] using hh
   have h7 : ∀ (n : ℕ) (y : G) (X : Subgroup G),

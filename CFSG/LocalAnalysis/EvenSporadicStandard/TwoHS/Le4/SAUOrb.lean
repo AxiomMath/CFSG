@@ -263,13 +263,13 @@ theorem exists_fixed_conj (h : Sect8Hyp C f n S₀) (hQ : Q0Facts) (hU : UFactsQ
     have hσ7 : σ ^ 7 ^ 1 = 1 := by
       rw [pow_one]
       exact permOf_pow_eq_one O hO hv hv7
-    have hmod := Equiv.Perm.card_compl_support_modEq hσ7
-    have hfix : ∀ u : O, u ∈ σ.supportᶜ ↔ v₀ * (u : G) = (u : G) * v₀ := by
+    have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ7
+    have hfix : ∀ u : O, u ∈ σ.supportFinsetᶜ ↔ v₀ * (u : G) = (u : G) * v₀ := by
       intro u
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not, hσ]
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, hσ]
       exact permOf_fixed_iff O hO hv u
-    have hle : σ.supportᶜ.card ≤ 2 := by
-      by_cases hne : σ.supportᶜ.Nonempty
+    have hle : σ.supportFinsetᶜ.card ≤ 2 := by
+      by_cases hne : σ.supportFinsetᶜ.Nonempty
       · obtain ⟨u₀, hu₀⟩ := hne
         have hf2Ω : f ^ 2 ∈ OmegaE C := by
           refine ⟨pow_mem h.f_mem 2, ?_⟩

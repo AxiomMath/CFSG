@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Co2Smith.Valid
 public import CFSG.Sporadic.Co2Smith.Chain
 public import Certificates.Certificate16011
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co2SmithS.Smith
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -15,16 +18,12 @@ attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
 @[expose] noncomputable def frE
     (i : ℕ) : K := mWord Native.frameWords[i]!
 
-theorem frameWords_letters :
-    ∀ i < 10, ∀ k ∈ Native.frameWords[i]!, k = 2 ∨ k = 3 :=
-  Certificates.certificate16011
-
 theorem frameWords_size : Native.frameWords.size = 10 := rfl
 
 theorem frameWords_lt
     {i : ℕ} (hi : i < 10) : ∀ k ∈ Native.frameWords[i]!, k < 4 := by
   intro k hk
-  rcases frameWords_letters i hi k hk with rfl | rfl <;> norm_num
+  rcases Certificates.certificate16011 i hi k hk with rfl | rfl <;> norm_num
 
 theorem fRows_get {i : ℕ} (hi : i < 10) :
     (Native.fRows seedRowsArr)[i]! = Native.mRows seedRowsArr Native.frameWords[i]! :=
@@ -37,7 +36,7 @@ theorem frE_val
 
 theorem frE_mem_S0
     {i : ℕ} (hi : i < 10) : frE i ∈ S0 :=
-  mWord_mem_S0 _ (frameWords_letters i hi)
+  mWord_mem_S0 _ (Certificates.certificate16011 i hi)
 
 theorem validM_fRows
     {i : ℕ} (hi : i < 10) :
@@ -79,7 +78,7 @@ theorem frame_spec :
                           Native.mRows seedRowsArr [2] ∧
                         Native.wRows (Native.fRows seedRowsArr) Native.genBWord =
                           Native.mRows seedRowsArr [3] := by
-  have h := frame_check
+  have h := CertificateChecks.KernelCo2SmithS.frame_ok
   simp only [Native.frameOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, and_assoc] at h
   exact h

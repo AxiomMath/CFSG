@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFi22AltSection
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GuestThree
 public import CFSG.RankThree.PartOne.KP.SporadicRankFi22
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -16,7 +17,7 @@ theorem factorization_five_fi22 : (64561751654400 : ℕ).factorization 5 = 2 := 
   have hm : (2582470066176 : ℕ) ≠ 0 := by norm_num
   have hnd : ¬ 5 ∣ 2582470066176 := by norm_num
   rw [show (64561751654400 : ℕ) = 5 ^ 2 * 2582470066176 by norm_num,
-    Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm, Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm, add_apply,
     Nat.Prime.factorization_pow h5.out, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
 
@@ -32,7 +33,7 @@ theorem kFactFi22GuestThree :
     have h1 : Nat.card (Outer L) = Nat.card (Outer CFSG.Blueprint.NativeSporadic.Fi22) :=
       CFSG.RankThree.PartOne.card_outer_eq_of_mulEquiv e
     have hout : Nat.card (Outer L) = 2 :=
-      h1.trans CFSG.RankThree.PartOne.card_outer_fi22_carrier
+      h1.trans ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22
     rw [hout]
     norm_num
   · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩

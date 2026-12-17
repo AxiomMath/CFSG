@@ -42,13 +42,13 @@ theorem inSubgroup_pCore_inf_cenOf_barY (hE : EpsIn M V h) {P : Subgroup G}
     inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans hE.normalizer_barY.le)
   have hRS : barY h (rOf M h) ≤
       Subgroup.normalizer ((X₀ ⊓ cenOf (barY h V) : Subgroup (YBar h)) : Set (YBar h)) :=
-    fun r hr => mem_normalizer_inf ((Subgroup.normalizer_eq_top X₀).ge (Subgroup.mem_top r))
+    fun r hr => ABGLocalTools.mem_normalizer_inf ((Subgroup.normalizer_eq_top X₀).ge (Subgroup.mem_top r))
       (mem_normalizer_centralizer (hE.normalizer_barY.ge hr))
   have hT : barY h V ∈ barRoots h V := ⟨1, (conjSubgroup_one _).symm⟩
   apply le_antisymm
   · rw [← hP]
     exact le_inSubgroup_pCore (hQS.trans hSR)
-      (fun r hr => mem_normalizer_map_subtype_of_characteristic (hRS hr)
+      (fun r hr => Monster.Existence.StdOdd.mem_normalizer_map_characteristic (hRS hr)
         (pCore 2 ↥(X₀ ⊓ cenOf (barY h V)))) hQ2
   · have hA := hSU.le_pCore_sup_cenOf hm hT (isPGroup_barY h hP2) (barY_le_centralizer h hPc)
       fun x hx => hRP' (hE.normalizer_barY.le (Subgroup.mem_inf.1 hx).2)
@@ -87,7 +87,7 @@ theorem barY_y0Of (hE : EpsIn M V h) :
     have hle : barY h V ≤ Subgroup.normalClosure (barY h V : Set (YBar h)) :=
       fun _ hu => Subgroup.subset_normalClosure hu
     exact (conjSubgroup_mono hle).trans
-      (conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer_eq_top
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer_eq_top
         (Subgroup.normalClosure (barY h V : Set (YBar h)))).ge (Subgroup.mem_top _))).le
   · have := normal_barY h (cenOf_le_normalizer_y0Of V (Subgroup.zpowers h))
     exact Subgroup.normalClosure_le_normal (barY_mono h (le_y0Of V _))
@@ -100,11 +100,11 @@ theorem conj_eq_of_barY_conj_eq (hE : EpsIn M V h) {x y : G} (hx : x ∈ yOf h) 
   have hN : (QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h)) ⟨y, hy⟩)⁻¹ *
       QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h)) ⟨x, hx⟩ ∈
       Subgroup.normalizer (barY h V : Set (YBar h)) := by
-    rw [← conjSubgroup_eq_self_iff, conjSubgroup_mul, hxy, ← conjSubgroup_mul, inv_mul_cancel,
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, hxy, ← conjSubgroup_mul, inv_mul_cancel,
       conjSubgroup_one]
   rw [← map_inv, ← map_mul, hE.normalizer_barY] at hN
   have hV : conjSubgroup (y⁻¹ * x) V = V :=
-    conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer (hE.mem_rOf_of_bar_mem hyx hN).1)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer (hE.mem_rOf_of_bar_mem hyx hN).1)
   calc conjSubgroup x V = conjSubgroup y (conjSubgroup (y⁻¹ * x) V) := by
         rw [← conjSubgroup_mul, mul_inv_cancel_left]
     _ = conjSubgroup y V := by rw [hV]
@@ -128,7 +128,7 @@ theorem pCore_y0Of_eq_bot (hE : EpsIn M V h) (ho2 : pCore 2 (YBar h) = ⊥) :
     (inSubgroup_pCore_two _).2.1.trans hE.y0Of_le_yOf
   have hYQ : yOf h ≤ Subgroup.normalizer
       (inSubgroup (pCore 2) (y0Of V (Subgroup.zpowers h)) : Set G) := fun y hy =>
-    mem_normalizer_map_subtype_of_characteristic (cenOf_le_normalizer_y0Of V _ hy)
+    Monster.Existence.StdOdd.mem_normalizer_map_characteristic (cenOf_le_normalizer_y0Of V _ hy)
       (pCore 2 ↥(y0Of V (Subgroup.zpowers h)))
   have := normal_barY h hYQ
   have hle : barY h (inSubgroup (pCore 2) (y0Of V (Subgroup.zpowers h))) ≤ pCore 2 (YBar h) :=

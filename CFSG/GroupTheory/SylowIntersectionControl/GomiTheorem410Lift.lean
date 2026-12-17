@@ -6,6 +6,7 @@ import CFSG.GroupTheory.SubnormalSupNormal
 import CFSG.CGT.PushingUpLit.SubnormalTwoGroup
 import CFSG.RankThree.S4Free.StellmacherW
 public import CFSG.GroupTheory.SylowIntersectionControl.CharPair
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,13 +17,13 @@ open scoped Pointwise
 
 variable {Ω : Type} [Group Ω]
 
-private theorem omegaOneCenterIn_eq_omegaOneCenterOf_l410 {K : Type} [Group K] (X : Subgroup K) :
+public theorem omegaOneCenterIn_eq_omegaOneCenterOf_l410 {K : Type} [Group K] (X : Subgroup K) :
     omegaOneCenterIn X = omegaOneCenterOf X := by
   unfold omegaOneCenterIn omegaOneCenterOf centerOf
   rw [CFSG.center_map_subtype_eq_inf_centralizer X]
   rfl
 
-private theorem map_omegaOneCenterIn_l410 {K L : Type} [Group K] [Group L] (f : K →* L)
+public theorem map_omegaOneCenterIn_l410 {K L : Type} [Group K] [Group L] (f : K →* L)
     (hf : Function.Injective f) (T : Subgroup K) :
     (omegaOneCenterIn T).map f = omegaOneCenterIn (T.map f) := by
   rw [omegaOneCenterIn_eq_omegaOneCenterOf_l410,

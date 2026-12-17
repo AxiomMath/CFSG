@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec7Three
 public import CFSG.CGT.Timmesfeld75.Sec78Stmt
 public import CFSG.CGT.Timmesfeld75.Lemma26
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +21,7 @@ theorem Sec6Ctx.isRootInvolutionSet (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (
   have hTab := hc.hy.pair.wc.1
   refine ⟨fun d hd => ?_, fun d hd e he => ?_, fun d hd e he h4 => h66 G T T₁ n m hc d hd e he h4⟩
   · obtain ⟨g, t, ht, ht1, rfl⟩ := hd
-    rw [orderOf_inv_mul_mul_eq]
+    rw [orderOf_conj_inv]
     exact orderOf_eq_prime (hTab.2 t ht) ht1
   · obtain ⟨h4 | hodd | ⟨k, hk, hk2⟩, -⟩ := hc.sec73 h1 h62 h63 h66 hA8 hnat hd he
     · exact Or.inr (Or.inl h4)
@@ -67,7 +68,7 @@ theorem listGroup_of_root (h26 : Lemma26Input) [Finite G] [IsSimpleGroup G]
     · exact Or.inr (Or.inl ⟨m', hm', hmodel⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨s, hs, hs3, hmodel⟩))
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨6, le_refl _, by norm_num, e⟩)))
-  have hc : Subgroup.center G = ⊥ := center_eq_bot_of_simple_nonabelian G hna
+  have hc : Subgroup.center G = ⊥ := RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian G hna
   exact ListGroup.of_mulEquiv
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)).symm hlist
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zYOutPSL
 public import CFSG.Quasithin.EmptyFaithful.S146zYOutJ1
 public import CFSG.Quasithin.Vol2.F134Suzuki
+import CFSG.Shared.Walter.J1Props.Aut
 
 public section
 
@@ -22,7 +23,7 @@ theorem outAbelian_a38 :
       (outer_comm_of_statedPSL2 Nat.prime_two hn) ha hb
   · exact CFSG.Quasithin.F134.commutator_mem_of_suzukiModel hn ha hb
   · obtain ⟨e⟩ := hJ
-    exact CFSG.Quasithin.F134.commutator_mem_sup_centralizer L (outer_comm_of_carrierJ1 e) ha hb
+    exact CFSG.Quasithin.F134.commutator_mem_sup_centralizer L (H13.NQCore.outer_comm_of_j1 e) ha hb
   · exact CFSG.Quasithin.F134.commutator_mem_sup_centralizer L
       (outer_comm_of_statedPSL2 hp hpsl) ha hb
 

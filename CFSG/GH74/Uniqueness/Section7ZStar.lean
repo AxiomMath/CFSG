@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section6Basic
 public import CFSG.GH74.Uniqueness.Theorem1Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -147,7 +148,7 @@ theorem ZDSetup.isZStarIn_centralizer_sup_aux
       (centralizer K ⊔ zpowers z)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNHs]
     intro g hg
-    exact mem_normalizer_inf (le_normalizer_zHull hZ _ hg) (hHsN hg)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_zHull hZ _ hg) (hHsN hg)
   refine ⟨hzHs, zHull Z (centralizer K ⊔ zpowers z) ⊓ centralizer K, hNHs, hNnormal, hNodd, ?_⟩
   intro g hg
   obtain ⟨c, hc, hgz⟩ := hconj g hg

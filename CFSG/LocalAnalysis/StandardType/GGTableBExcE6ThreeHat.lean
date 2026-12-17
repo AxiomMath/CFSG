@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldNormalizeTorus
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRootSL2Levi
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAlignCores
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
 
 public section
 
@@ -279,7 +280,7 @@ theorem eq_one_of_hatAut_eq_one {x : hatGroup τ K} (hxm : (x : ModGL τ K) ∈ 
   have hb : ∀ i, (c * a) i = 1 := by
     intro i
     have e1 := hcomm _ (pinnedX_mem_adjointGroup (K := K) (Pi.single i 1) 1)
-    rw [hna, rootDiagUnit_conj_pinnedX (c * a) (isRoot_single τ i), TableBExc.rootChar_single,
+    rw [hna, rootDiagUnit_conj_pinnedX (c * a) (isRoot_single τ i), RankThree.PartOne.KE.CTTorus.rootChar_single,
       mul_one] at e1
     exact Units.ext (pinnedX_injective τ K _ e1)
   apply Subtype.ext

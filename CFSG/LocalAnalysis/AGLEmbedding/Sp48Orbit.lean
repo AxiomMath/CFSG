@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Gen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -116,7 +117,7 @@ theorem D1PhaseThree.relIndex_centralizer_dvd {p : ℕ} {P : Sylow p G} {M H R L
     hI.trans (Subgroup.map_mono (Subgroup.comap_mono inf_le_right))
   have hIN : I ≤ Subgroup.normalizer (Lbk : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     (hIE.trans (barM_blockClosure_le_layer inf_le_right hL.toIsTwoPrimeComponent)).trans
-      (layer_le_normalizer_component hLbkc)
+      (ClassicalInvolution.layer_le_normalizer_of_isComponentOf hLbkc)
   have hJN : blockParabolic M (pCoreOf 2 H) (L.map (MulAut.conj k).toMonoidHom) ≤
       Subgroup.normalizer (Lbk : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     (blockParabolic_le_barM' _ _ _).trans Subgroup.le_normalizer
@@ -145,7 +146,7 @@ theorem card_sup_of_le_centralizer_component {Y : Type*} [Group Y] [Finite Y]
     (hO : CFSG.pCore 3 Y = ⊥) {C B B₂ : Subgroup Y} (hC : IsComponentOf C ⊤) (hB₂C : B₂ ≤ C)
     (hB₂3 : IsPGroup 3 B₂) (hBC : B ≤ Subgroup.centralizer (C : Set Y)) :
     Nat.card (B ⊔ B₂ : Subgroup Y) = Nat.card B * Nat.card B₂ := by
-  refine card_sup_of_commute (hBC.trans (Subgroup.centralizer_le hB₂C)) ?_
+  refine card_sup_centralProd (hBC.trans (Subgroup.centralizer_le hB₂C)) ?_
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]

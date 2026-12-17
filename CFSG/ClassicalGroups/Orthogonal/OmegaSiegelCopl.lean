@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelSetting
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -25,52 +29,6 @@ private theorem cpl_triple_coeff {a b c : N} (h : LinearIndependent K' ![a, b, c
     simpa [Fin.sum_univ_three] using h0)
   exact ⟨by simpa using this 0, by simpa using this 1, by simpa using this 2⟩
 
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem cpl_pair_01 {a b c : N} (h : LinearIndependent K' ![a, b, c]) :
-    LinearIndependent K' ![a, b] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have := cpl_triple_coeff h (s := s) (t := t) (u := 0) (by simpa using hst)
-  exact ⟨this.1, this.2.1⟩
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem cpl_pair_02 {a b c : N} (h : LinearIndependent K' ![a, b, c]) :
-    LinearIndependent K' ![a, c] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have := cpl_triple_coeff h (s := s) (t := 0) (u := t) (by simpa using hst)
-  exact ⟨this.1, this.2.2⟩
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem cpl_pair_12 {a b c : N} (h : LinearIndependent K' ![a, b, c]) :
-    LinearIndependent K' ![b, c] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have := cpl_triple_coeff h (s := 0) (t := s) (u := t) (by simpa using hst)
-  exact ⟨this.2.1, this.2.2⟩
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem cpl_pair_smul {u v : N} (h : LinearIndependent K' ![u, v]) {μ : K'}
-    (hμ : μ ≠ 0) : LinearIndependent K' ![u, μ • v] := by
-  rw [LinearIndependent.pair_iff] at h ⊢
-  intro s t hst
-  have h' := h s (t * μ) (by rw [mul_smul]; exact hst)
-  exact ⟨h'.1, (mul_eq_zero.mp h'.2).resolve_right hμ⟩
-
-omit [Finite K] [FiniteDimensional K V] [CharP K 2] in
-private theorem cpl_ne_one (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0)
-    {s : V ≃ₗ[K] V} (hs : IsLongRootElement Qf s) : s ≠ 1 :=
-  fun h => not_isLongRootElement_one hnd (h ▸ hs)
-
-private theorem cpl_natCard_ne_zero {α : Type*} [Zero α] [Finite α] :
-    Nat.card {x : α // x ≠ 0} + 1 = Nat.card α := by
-  classical
-  have := Fintype.ofFinite α
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
-    Fintype.card_subtype_eq]
-  have : 0 < Fintype.card α := Fintype.card_pos
-  omega
-
 omit [Finite K'] [FiniteDimensional K' N] [CharP K 2] [FiniteDimensional K V] [Finite K] in
 private theorem OmegaSetting.cpl_sub_mem_of_rhoE_eq (hs : OmegaSetting QN Qf ρ)
     {a u w b : N} (ha : QN a = 0) (hu : QN u = 0) (hw : QN w = 0) (hau : polar QN a u = 0)
@@ -80,7 +38,7 @@ private theorem OmegaSetting.cpl_sub_mem_of_rhoE_eq (hs : OmegaSetting QN Qf ρ)
   have h' : eichler QN a u = eichler QN a w := congrArg Subtype.val (hs.inj h)
   obtain ⟨x, hx1, -⟩ := exists_polar_pair hndN hli 1 0
   have h1 := DFunLike.congr_fun h' x
-  rw [eichler_apply_of_singular ha hu hau, eichler_apply_of_singular ha hw haw, hx1,
+  rw [RankThree.GF2n.Smith81.eichler_apply_charTwo ha hu hau, RankThree.GF2n.Smith81.eichler_apply_charTwo ha hw haw, hx1,
     one_smul, one_smul] at h1
   exact ⟨polar QN x w - polar QN x u, by rw [sub_smul]; linear_combination (norm := module) h1⟩
 
@@ -105,62 +63,6 @@ private theorem cpl_card_le_of_movedSpace_eq (hnd : ∀ x : V, (∀ y, polar Qf 
   have h1 := Nat.card_le_card_of_injective _ hinj
   have h2 := cpl_natCard_ne_zero (α := K)
   omega
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem cpl_pair_of_polar {u v z : N} (hu : u ≠ 0) (huz : polar QN u z = 0)
-    (hvz : polar QN v z ≠ 0) : LinearIndependent K' ![u, v] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have h1 : t * polar QN v z = 0 := by
-    have h := congrArg (fun x => polar QN x z) hst
-    simpa [polar_add_left, polar_smul_left_eq, huz] using h
-  have ht : t = 0 := (mul_eq_zero.mp h1).resolve_right hvz
-  subst ht
-  rw [zero_smul, add_zero] at hst
-  exact ⟨(smul_eq_zero.mp hst).resolve_right hu, rfl⟩
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem cpl_triple_of_polar {a d u z : N} (hli : LinearIndependent K' ![a, d])
-    (haz : polar QN a z = 0) (hdz : polar QN d z = 0) (huz : polar QN u z ≠ 0) :
-    LinearIndependent K' ![a, d, u] := by
-  rw [Fintype.linearIndependent_iff]
-  intro g hg
-  simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hg
-  have h2 : g 2 * polar QN u z = 0 := by
-    have h := congrArg (fun x => polar QN x z) hg
-    simpa [polar_add_left, polar_smul_left_eq, haz, hdz] using h
-  have hg2 : g 2 = 0 := (mul_eq_zero.mp h2).resolve_right huz
-  rw [hg2, zero_smul, add_zero] at hg
-  obtain ⟨h0, h1⟩ := LinearIndependent.pair_iff.mp hli (g 0) (g 1) hg
-  intro i
-  fin_cases i
-  · exact h0
-  · exact h1
-  · exact hg2
-
-omit [Finite K'] [FiniteDimensional K' N] in
-private theorem cpl_qf_zero_span_triple {a d u : N} (ha : QN a = 0) (hd : QN d = 0)
-    (hu : QN u = 0) (had : polar QN a d = 0) (hau : polar QN a u = 0) (hdu : polar QN d u = 0) :
-    ∀ w ∈ Submodule.span K' ({a, d, u} : Set N), QN w = 0 := by
-  have hda : polar QN d a = 0 := by rw [polar_comm]; exact had
-  have hua : polar QN u a = 0 := by rw [polar_comm]; exact hau
-  have hud : polar QN u d = 0 := by rw [polar_comm]; exact hdu
-  intro w hw
-  refine map_eq_zero_of_mem_span (S := {a, d, u}) ?_ ?_ hw
-  · intro x hx
-    rcases hx with rfl | rfl | rfl <;> assumption
-  · intro x hx y hy
-    rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
-      first | assumption | exact SiegelRT1.polar_self_eq_zero _
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem cpl_finrank_span_triple {a d u : N} (h : LinearIndependent K' ![a, d, u]) :
-    finrank K' (Submodule.span K' ({a, d, u} : Set N)) = 3 := by
-  have h3 := finrank_span_eq_card h
-  rw [show Set.range ![a, d, u] = ({a, d, u} : Set N) by
-    ext x; simp [eq_comm]; tauto] at h3
-  simpa using h3
 
 omit [Finite K'] [FiniteDimensional K' N] [CharP K 2] [Finite K] [FiniteDimensional K V] in
 private theorem cpl_rhoE_mem (hnd : ∀ x : N, (∀ y, polar QN x y = 0) → x = 0) {u w : N}
@@ -227,8 +129,8 @@ theorem OmegaSetting.not_forall_movedSpace_rhoE_eq (hs : OmegaSetting QN Qf ρ) 
     · simp only [x, Sum.elim_inr, polar_smul_right_eq, hab', mul_zero]
   have hxli : ∀ i, LinearIndependent K' ![a, x i] := by
     rintro (μ | μ)
-    · exact cpl_pair_smul (cpl_pair_01 hli) μ.2
-    · exact cpl_pair_smul (cpl_pair_02 hli) μ.2
+    · exact cpl_pair_smul (pair_li hli) μ.2
+    · exact cpl_pair_smul (linearIndependent_pair_of_triple₀₂ hli) μ.2
   have hxS : ∀ i, IsLongRootElement Qf (rhoE ρ a (x i)) := fun i =>
     hs.isLongRootElement_rhoE ha (hxQ i) (hxB i) (hxli i)
   have hxA : ∀ i, movedSpace (rhoE ρ a (x i)) = A := by
@@ -244,7 +146,7 @@ theorem OmegaSetting.not_forall_movedSpace_rhoE_eq (hs : OmegaSetting QN Qf ρ) 
   have hinj : Function.Injective fun i => rhoE ρ a (x i) := by
     intro i j hij
     obtain ⟨κ, hκ⟩ := hs.cpl_sub_mem_of_rhoE_eq ha (hxQ i) (hxQ j) (hxB i) (hxB j)
-      (cpl_pair_01 hli) hij
+      (pair_li hli) hij
     rcases i with ⟨μ, hμ⟩ | ⟨μ, hμ⟩ <;> rcases j with ⟨ν, hν⟩ | ⟨ν, hν⟩ <;>
       simp only [x, Sum.elim_inl, Sum.elim_inr] at hκ
     · have := cpl_triple_coeff hli (s := -κ) (t := μ - ν) (u := 0)
@@ -277,16 +179,16 @@ theorem OmegaSetting.movedSpace_rhoE_ne (hs : OmegaSetting QN Qf ρ) {a b b' : N
   have hfin : ∀ {u : N}, QN u = 0 → polar QN a u = 0 → LinearIndependent K' ![a, u] →
       finrank K (movedSpace (rhoE ρ a u)) = 2 := fun hu hau hl =>
     (hs.isLongRootElement_rhoE ha hu hau hl).finrank_movedSpace hs.nd
-  have hb2 := hfin hb hab (cpl_pair_01 hli)
-  have hb2' := hfin hb' hab' (cpl_pair_02 hli)
+  have hb2 := hfin hb hab (pair_li hli)
+  have hb2' := hfin hb' hab' (linearIndependent_pair_of_triple₀₂ hli)
   refine hs.not_forall_movedSpace_rhoE_eq ha hb hb' hab hab' hli (movedSpace (rhoE ρ a b))
     fun μ hμ => ⟨?_, ?_⟩
   · refine Submodule.eq_of_le_of_finrank_eq (hax μ) ?_
     rw [hb2, hfin (by rw [map_smul_eq_sq, hb, mul_zero])
-      (by rw [polar_smul_right_eq, hab, mul_zero]) (cpl_pair_smul (cpl_pair_01 hli) hμ)]
+      (by rw [polar_smul_right_eq, hab, mul_zero]) (cpl_pair_smul (pair_li hli) hμ)]
   · refine Submodule.eq_of_le_of_finrank_eq ((hax' μ).trans heq.symm.le) ?_
     rw [hb2, hfin (by rw [map_smul_eq_sq, hb', mul_zero])
-      (by rw [polar_smul_right_eq, hab', mul_zero]) (cpl_pair_smul (cpl_pair_02 hli) hμ)]
+      (by rw [polar_smul_right_eq, hab', mul_zero]) (cpl_pair_smul (linearIndependent_pair_of_triple₀₂ hli) hμ)]
 
 theorem OmegaSetting.movedSpace_rhoE_le_sup_of_copl (hs : OmegaSetting QN Qf ρ) {a b c : N}
     (ha : QN a = 0) (hb : QN b = 0) (hc : QN c = 0) (hab : polar QN a b = 0)
@@ -296,13 +198,13 @@ theorem OmegaSetting.movedSpace_rhoE_le_sup_of_copl (hs : OmegaSetting QN Qf ρ)
     movedSpace (rhoE ρ b c) ≤ movedSpace (rhoE ρ a b) ⊔ movedSpace (rhoE ρ a c) := by
   have hndN : ∀ x : N, (∀ y, polar QN x y = 0) → x = 0 := fun x hx => hs.ndN.1 x fun y => hx y
   have hE := hs.isSiegelFamily_map (π := Submodule.span K' ({a, b, c} : Set N))
-    (cpl_qf_zero_span_triple ha hb hc hab hac hbc) (cpl_finrank_span_triple hli)
+    (cpl_qf_zero_span_triple ha hb hc hab hac hbc) (finrank_span_triple hli)
   have ha₁ : a ∈ Submodule.span K' ({a, b, c} : Set N) := Submodule.subset_span (by simp)
   have hb₁ : b ∈ Submodule.span K' ({a, b, c} : Set N) := Submodule.subset_span (by simp)
   have hc₁ : c ∈ Submodule.span K' ({a, b, c} : Set N) := Submodule.subset_span (by simp)
-  have hl_ab := cpl_pair_01 hli
-  have hl_ac := cpl_pair_02 hli
-  have hl_bc := cpl_pair_12 hli
+  have hl_ab := pair_li hli
+  have hl_ac := linearIndependent_pair_of_triple₀₂ hli
+  have hl_bc := linearIndependent_tail_pair hli
   have hm_ab := cpl_rhoE_mem (ρ := ρ) hndN ha hb hab hl_ab ha₁ hb₁
   have hm_ac := cpl_rhoE_mem (ρ := ρ) hndN ha hc hac hl_ac ha₁ hc₁
   have hm_bc := cpl_rhoE_mem (ρ := ρ) hndN hb hc hbc hl_bc hb₁ hc₁
@@ -386,7 +288,7 @@ theorem OmegaSetting.exists_copl (hs : OmegaSetting QN Qf ρ) {a d : N} (ha : QN
     exact cpl_triple_of_polar hli (hza j) (hzd j) (hzz i j hj.symm)
   have hE : ∀ i, IsSiegelFamily Qf (planeImage ρ (Submodule.span K' {a, d, z i})) := fun i =>
     hs.isSiegelFamily_map (π := Submodule.span K' ({a, d, z i} : Set N))
-      (cpl_qf_zero_span_triple ha hd (hz i) had (hza i) (hzd i)) (cpl_finrank_span_triple (hli3 i))
+      (cpl_qf_zero_span_triple ha hd (hz i) had (hza i) (hzd i)) (finrank_span_triple (hli3 i))
   let P : ι → Submodule K V := fun i => axisInf (planeImage ρ (Submodule.span K' {a, d, z i}))
   have hP1 : ∀ i, finrank K (P i) = 1 := fun i =>
     (hE i).finrank_axisInf_of_conc hs.nd (((hE i).conc_or_copl hs.nd).resolve_right (hno' i))

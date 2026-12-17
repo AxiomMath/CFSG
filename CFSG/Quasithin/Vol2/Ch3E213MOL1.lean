@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOS4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_outer_inv (hinj : Function.Injective (MulAut.conj : K →* MulAut
     have : V₀ ⊓ innAut K = V₀ := inf_eq_left.mpr hle
     rw [this] at hcard
     omega
-  obtain ⟨v, hv, hvI⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨v, hv, hvI⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hv1 : v ≠ 1 := fun h => hvI (h ▸ (innAut K).one_mem)
   have hv2 : orderOf v = 2 := orderOf_eq_prime (by rw [pow_two]; exact hsq v hv) hv1
   refine ⟨v, hv, hv2, hvI, fun x hx => hQz ?_⟩
@@ -79,7 +80,7 @@ theorem exists_outer_inv (hinj : Function.Injective (MulAut.conj : K →* MulAut
     have h3 := (pCoreOf 2 M₀).mul_mem hvP h2
     simpa only [mul_assoc] using h3
   have h4 : v * MulAut.conj x * v⁻¹ * (MulAut.conj x)⁻¹ = MulAut.conj (v x * x⁻¹) := by
-    rw [OS.mul_conj_mul_inv, map_mul, map_inv]
+    rw [mul_conj_mul_inv, map_mul, map_inv]
   rw [h4] at h1
   exact h1
 

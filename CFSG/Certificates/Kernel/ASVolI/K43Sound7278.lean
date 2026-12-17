@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.ASVolI.K43K7278
 public import CFSG.Certificates.Kernel.ASVolI.K43Sound
 public import CFSG.Certificates.Kernel.HMathieu.TabSound
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Data.ASVolIK43
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -24,22 +29,6 @@ theorem k78pairs_flatMap {α : Type} (f g : α → ℕ) : ∀ l : List α,
     rw [List.flatMap_cons, List.map_cons, ← k78pairs_flatMap f g l]
     rfl
 
-theorem k78_all_congr {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
-theorem k78_any_congr {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.any f = l.any g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
 theorem k78_range_filter_map (l : List ℕ) (f : ℕ → Bool) :
     ((List.range l.length).filter fun p => f (l.getD p 0)).map (fun p => l.getD p 0) =
       l.filter f := by
@@ -51,24 +40,11 @@ theorem k78_range_filter_map (l : List ℕ) (f : ℕ → Bool) :
       simp [List.range_succ_eq_map, hx, List.filter_map, Function.comp_def,
         List.map_map, ih]
 
-theorem k78_getD_mem {E : List ℕ} {p : ℕ} (hp : p < E.length) : E.getD p 0 ∈ E := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hp, Option.getD_some]
-  exact List.getElem_mem hp
-
 theorem k78_idx_contains {E : List ℕ} {f : ℕ → Bool} {p : ℕ} (hp : p < E.length) :
     ((List.range E.length).filter fun q => f (E.getD q 0)).contains p = f (E.getD p 0) := by
   apply Bool.eq_iff_iff.2
   rw [List.contains_iff_mem, List.mem_filter, List.mem_range]
   exact ⟨fun h => h.2, fun h => ⟨hp, h⟩⟩
-
-theorem k78_arrMul (p : ℕ) {q : ℕ} (hq : vpK q = true) :
-    arrMul (unpk p) (unpk q) = unpk (pc24 p q) := by
-  apply Array.ext (by simp [arrMul, size_unpk])
-  intro i h1 h2
-  have hi : i < 24 := by simpa [size_unpk] using h2
-  rw [← getElem!_pos (unpk (pc24 p q)) i h2, unpk_get _ hi, pg_pc24 p q hi]
-  simp only [arrMul, Array.getElem_ofFn]
-  rw [unpk_get q hi, unpk_get p ((vpK_spec hq).2 i hi)]
 
 theorem k78_idArr : idArr = unpk k78id := by
   apply Array.ext (by simp [idArr, size_unpk])
@@ -78,12 +54,6 @@ theorem k78_idArr : idArr = unpk k78id := by
   simp [idArr]
 
 theorem k78_vid : vpK k78id = true := vpK_id
-
-theorem k78_beq {x y : ℕ} (hx : vpK x = true) (hy : vpK y = true) :
-    (unpk x == unpk y) = (x == y) := by
-  apply Bool.eq_iff_iff.2
-  rw [beq_iff_eq, beq_iff_eq]
-  exact ⟨unpk_inj hx hy, fun h => h ▸ rfl⟩
 
 theorem k78_contains {L : List ℕ} (hL : ∀ e ∈ L, vpK e = true) {x : ℕ} (hx : vpK x = true) :
     (L.map unpk).contains (unpk x) = L.contains x := by
@@ -133,11 +103,6 @@ theorem k78_actM_zero : ∀ (cs : List ℕ), (∀ c ∈ cs, c = 0) → ∀ m, ac
       k78_actM_zero cs (fun d hd => h d (List.mem_cons_of_mem c hd))]
     split <;> simp
 
-theorem k78_xor_eq_zero {x y : ℕ} : x ^^^ y = 0 ↔ x = y := by
-  refine ⟨fun h => ?_, fun h => by rw [h, Nat.xor_self]⟩
-  have := congrArg (· ^^^ y) h
-  simpa [Nat.xor_assoc, Nat.xor_self] using this
-
 theorem k78_xl_sub {f : ℕ → ℕ} (hf : XorLin f) : XorLin fun m => f m ^^^ m := fun a b => by
   change f (a ^^^ b) ^^^ (a ^^^ b) = (f a ^^^ a) ^^^ (f b ^^^ b)
   rw [hf a b]
@@ -159,7 +124,7 @@ theorem k78_quad_iff {fa fb : ℕ → ℕ} (ha : XorLin fa) (hb : XorLin fb) :
   have hF : XorLin fun m => fa (fb m ^^^ m) ^^^ (fb m ^^^ m) :=
     (k78_xl_sub ha).comp (k78_xl_sub hb)
   have key := k78_basis hF
-  simp only [k78_xor_eq_zero] at key
+  simp only [Nat.xor_eq_zero_iff] at key
   apply Bool.eq_iff_iff.2
   simp only [k78quad, List.all_eq_true, List.mem_range, beq_iff_eq]
   exact key
@@ -191,26 +156,20 @@ theorem k78_inD_span {vz vb : List ℕ} (hs : k78span vz vb = true) (e : ℕ) :
   simp only [k78inD, List.all_eq_true, beq_iff_eq]
   exact ⟨fun h m hm => h m (hs.1 m hm), fun h m hm => k78_fix_combos (k78_xl_act e) h m (hs.2 m hm)⟩
 
-theorem k78_octPts_lt : ∀ i ∈ octPts, i < 24 := by decide
-
 theorem k78_fixOct (e : ℕ) : fixesOct (unpk e) = k78fixOct e := by
   unfold fixesOct k78fixOct
-  exact k78_all_congr fun i hi => by rw [unpk_get e (k78_octPts_lt i hi)]
+  exact all_eq_of fun i hi => by rw [unpk_get e (k78_octPts_lt i hi)]
 
 variable {E : List ℕ}
 
 theorem k78_n (H : Packed T24s2 E) : T24s2.n = E.length := n_eq H
-
-theorem k78_tArr (H : Packed T24s2 E) {p : ℕ} (hp : p < E.length) :
-    tArr p = unpk (E.getD p 0) :=
-  elems_get H hp
 
 theorem k78_kIdx (H : Packed T24s2 E) :
     kIdx () = (List.range E.length).filter fun p => k78fixOct (E.getD p 0) := by
   unfold kIdx
   rw [k78_n H]
   refine List.filter_congr fun p hp => ?_
-  rw [k78_tArr H (List.mem_range.1 hp), k78_fixOct]
+  rw [tArr_eq H (List.mem_range.1 hp), k78_fixOct]
 
 theorem k78_dzIdx (H : Packed T24s2 E) :
     dzIdx () = (List.range E.length).filter fun p => k78inD (vzMasks ()) (E.getD p 0) := by
@@ -218,7 +177,7 @@ theorem k78_dzIdx (H : Packed T24s2 E) :
   dsimp only
   rw [k78_n H]
   refine List.filter_congr fun p hp => ?_
-  rw [k78_tArr H (List.mem_range.1 hp), k78_act]
+  rw [tArr_eq H (List.mem_range.1 hp), k78_act]
   rfl
 
 theorem k78_idx_map (H : Packed T24s2 E) (f : ℕ → Bool) :
@@ -226,7 +185,7 @@ theorem k78_idx_map (H : Packed T24s2 E) (f : ℕ → Bool) :
   rw [← k78_range_filter_map E f, List.map_map]
   refine List.map_congr_left fun p hp => ?_
   rw [List.mem_filter, List.mem_range] at hp
-  exact k78_tArr H hp.1
+  exact tArr_eq H hp.1
 
 theorem k78_vpF (H : Packed T24s2 E) {f : ℕ → Bool} {e : ℕ} (he : e ∈ E.filter f) :
     vpK e = true :=
@@ -253,19 +212,19 @@ theorem sylOK_of_K (H : Packed T24s2 E) (h : sylK E = true) : sylOK () = true :=
   refine ⟨fun c hcm => ⟨by rw [inAutOK_eq_inAutK]; exact (hc c hcm).1.1.1,
     (hc c hcm).1.1.2⟩, fun p hp => ?_⟩
   have hp' := List.mem_range.1 hp
-  have hm := k78_getD_mem hp'
+  have hm := getD_mem hp'
   have he := hE _ hm
-  rw [k78_tArr H hp']
+  rw [tArr_eq H hp']
   generalize E.getD p 0 = e at he hm ⊢
   have hev := H.vp e hm
   simp only [k78pairs_flatMap, List.all_map, Function.comp_def] at he
   have hA : (sylConj.all fun c => T24s2.elems.contains (arrMul (arrMul (invArr c) (unpk e)) c)) =
       sylConj.all fun c => (k78tree E).mem (pc24 (pc24 (k78pk (invArr c)) e) (k78pk c)) :=
-    k78_all_congr fun c hcm => by
+    all_eq_of fun c hcm => by
       obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hc' c hcm
       have e1 : arrMul (arrMul (unpk (k78pk (invArr c))) (unpk e)) (unpk (k78pk c)) =
           unpk (pc24 (pc24 (k78pk (invArr c)) e) (k78pk c)) := by
-        rw [k78_arrMul _ hev, k78_arrMul _ h2]
+        rw [arrMul_unpk _ hev, arrMul_unpk _ h2]
       rw [h3, h1] at e1
       rw [e1, k78_elems_contains H (vpK_pc24 (vpK_pc24 h4 hev) h2)]
   have hB : (((E.filter k78fixOct).map unpk).any fun k =>
@@ -273,8 +232,8 @@ theorem sylOK_of_K (H : Packed T24s2 E) (h : sylK E = true) : sylOK () = true :=
       (E.filter k78fixOct).any fun k => (E.filter (k78inD (vzMasks ()))).any fun d =>
         pc24 k d == e := by
     simp only [List.any_map, Function.comp_def]
-    refine k78_any_congr fun k hk => k78_any_congr fun d hd => ?_
-    rw [k78_arrMul _ (k78_vpF H hd), k78_beq (vpK_pc24 (k78_vpF H hk) (k78_vpF H hd)) hev]
+    refine KTabPack.any_congr_mem fun k hk => KTabPack.any_congr_mem fun d hd => ?_
+    rw [arrMul_unpk _ (k78_vpF H hd), unpk_beq (vpK_pc24 (k78_vpF H hk) (k78_vpF H hd)) hev]
   rw [hA, hB]
   exact he
 
@@ -297,9 +256,9 @@ theorem classOK_of_K (H : Packed T24s2 E) (h : classK E = true) : classOK () = t
           (fun e => (e != k78id && e != k78z0) && k78inD (vzMasks ()) e) (E.getD p 0) :=
       List.filter_congr fun p hp => by
         have hp' := List.mem_range.1 hp
-        have hv := H.vp _ (k78_getD_mem hp')
-        rw [k78_tArr H hp', k78_idArr, ← hz'.1]
-        simp only [bne, k78_beq hv k78_vid, k78_beq hv hz'.2]
+        have hv := H.vp _ (getD_mem hp')
+        rw [tArr_eq H hp', k78_idArr, ← hz'.1]
+        simp only [bne, unpk_beq hv k78_vid, unpk_beq hv hz'.2]
     rw [e1, k78_idx_map H (fun e => (e != k78id && e != k78z0) && k78inD (vzMasks ()) e),
       List.filter_filter]
   have hl := congrArg List.length hxs
@@ -308,13 +267,13 @@ theorem classOK_of_K (H : Packed T24s2 E) (h : classK E = true) : classOK () = t
   refine ⟨⟨⟨by rw [hl]; exact hlen, fun p hp => ?_⟩, fun xg hxg => (hw xg hxg).1⟩, fun p hp => ?_⟩
   · rw [k78_n H] at hp
     have hp' := List.mem_range.1 hp
-    have hm := k78_getD_mem hp'
-    rw [k78_tArr H hp', k78_idx_contains hp']
+    have hm := getD_mem hp'
+    rw [tArr_eq H hp', k78_idx_contains hp']
     have he := hE _ hm
     generalize E.getD p 0 = e at he hm ⊢
     have hv := H.vp e hm
-    rw [k78_quadPair, k78_z0c, k78_act, k78_arrMul _ hv, k78_idArr, ← hz'.1]
-    simp only [bne, k78_beq (vpK_pc24 hv hv) k78_vid, k78_beq hv k78_vid, k78_beq hv hz'.2] at he ⊢
+    rw [k78_quadPair, k78_z0c, k78_act, arrMul_unpk _ hv, k78_idArr, ← hz'.1]
+    simp only [bne, unpk_beq (vpK_pc24 hv hv) k78_vid, unpk_beq hv k78_vid, unpk_beq hv hz'.2] at he ⊢
     exact he
   · have hmem : tArr p ∈ (((E.filter (k78inD (vzMasks ()))).filter
         fun e => e != k78id && e != k78z0).map unpk) := by
@@ -360,7 +319,7 @@ theorem k78_modOKx {D : List ℕ} (hD : ∀ d ∈ D, vpK d = true) {e : ℕ} (he
   unfold modxK at h
   simp only [k78fL_eq, PF.strictB_eqP, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
-  have haxz : arrMul (unpk e) z0Arr = unpk (pc24 e k78z0) := by rw [← hz, k78_arrMul _ hzv]
+  have haxz : arrMul (unpk e) z0Arr = unpk (pc24 e k78z0) := by rw [← hz, arrMul_unpk _ hzv]
   have hfour : [idArr, unpk e, z0Arr, unpk (pc24 e k78z0)] =
       [k78id, e, k78z0, pc24 e k78z0].map unpk := by
     rw [k78_idArr, ← hz]
@@ -380,10 +339,10 @@ theorem k78_modOKx {D : List ℕ} (hD : ∀ d ∈ D, vpK d = true) {e : ℕ} (he
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, k78_indep6 ?_⟩, k78_indep6 ?_⟩
   · simp only [List.all_map, Function.comp_def]
-    rw [k78_all_congr fun x hx => k78_contains hv4 (hvS x hx)]
+    rw [all_eq_of fun x hx => k78_contains hv4 (hvS x hx)]
     exact h1
   · simp only [List.all_map, Function.comp_def]
-    rw [k78_all_congr fun x hx => k78_contains hvS (hv4 x hx)]
+    rw [all_eq_of fun x hx => k78_contains hvS (hv4 x hx)]
     exact h2
   · rw [k78_colsE, k78_z0c]
     rw [List.filter_filter] at h3
@@ -415,7 +374,7 @@ theorem modOK_of_K (H : Packed T24s2 E) (h : modK E = true) : modOK () = true :=
   · obtain ⟨e, he, rfl⟩ := List.mem_map.1 hax
     have hev := k78_vpF H he
     have h4 := h3 e he
-    rw [k78_idArr, ← hz'.1, k78_beq hev k78_vid, k78_beq hev hz'.2]
+    rw [k78_idArr, ← hz'.1, unpk_beq hev k78_vid, unpk_beq hev hz'.2]
     simp only [Bool.or_eq_true] at h4 ⊢
     rcases h4 with (h4 | h4) | h4
     · exact Or.inl (Or.inl h4)

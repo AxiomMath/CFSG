@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTorus
 import CFSG.HardMathSupport.Timmesfeld.RootAut.Linear
+import CFSG.LieType.Chevalley.E6RootInvolutionNoInverted
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -26,14 +29,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {τ : Tag} {d : ℕ}
 
-theorem iform_eq_sum_single_left (x y : Fin τ.rank → ℤ) :
-    iform x y = ∑ i, x i * iform (Pi.single i 1 : Fin τ.rank → ℤ) y := by
-  have hx : x = ∑ i, x i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hx]
-  rw [CFSG.HardMathSupport.Timmesfeld.RootAut.iform_sum_smul_left]
-
 @[expose] def FrameParseval (F : OrthFrame τ d) : Prop :=
   ∀ k l : Fin τ.rank, ∑ j, iform (Pi.single k 1 : Fin τ.rank → ℤ) (F.root j) *
     iform (F.root j) (Pi.single l 1 : Fin τ.rank → ℤ) =
@@ -50,14 +45,14 @@ theorem FrameParseval.sum_eq {F : OrthFrame τ d} (hF : FrameParseval F) (γ : F
       = ∑ j, ∑ k, γ k * (iform (Pi.single k 1 : Fin τ.rank → ℤ) (F.root j) *
           iform (F.root j) (Pi.single l 1)) := by
         refine Finset.sum_congr rfl fun j _ => ?_
-        rw [iform_eq_sum_single_left γ (F.root j), Finset.sum_mul]
+        rw [iform_eq_sum_single_basis γ (F.root j), Finset.sum_mul]
         exact Finset.sum_congr rfl fun k _ => by ring
     _ = ∑ k, γ k * ∑ j, iform (Pi.single k 1 : Fin τ.rank → ℤ) (F.root j) *
           iform (F.root j) (Pi.single l 1) := by
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun k _ => by rw [Finset.mul_sum]
     _ = 2 * iform γ (Pi.single l 1) := by
-        rw [iform_eq_sum_single_left γ (Pi.single l 1), Finset.mul_sum]
+        rw [iform_eq_sum_single_basis γ (Pi.single l 1), Finset.mul_sum]
         refine Finset.sum_congr rfl fun k _ => ?_
         rw [hF k l]
         ring
@@ -75,10 +70,6 @@ theorem iform_frameLift (F : OrthFrame τ d) (v : Fin (d + 1) → ZMod 3) (δ : 
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [ZMod.natCast_zmod_val, frameDual, iform_comm (F.root j) δ]
 
-theorem zmod3_neg_two_mul (c : ZMod 3) : -(2 * c) = c := by
-  revert c
-  decide
-
 theorem iform_frameLift_neg_dual {F : OrthFrame τ d} (hF : FrameParseval F) (γ : Fin τ.rank → ℤ)
     (l : Fin τ.rank) :
     (iform (frameLift F (-frameDual F γ)) (Pi.single l 1) : ZMod 3) =
@@ -91,7 +82,7 @@ theorem iform_frameLift_neg_dual {F : OrthFrame τ d} (hF : FrameParseval F) (γ
     intro j
     simp only [Pi.neg_apply, frameDual, iform_comm (Pi.single l 1) (F.root j), neg_mul]
   rw [Finset.sum_congr rfl fun j _ => h4 j, Finset.sum_neg_distrib, h]
-  exact zmod3_neg_two_mul _
+  exact ggQ2xT_neg_two_mul _
 
 end CFSG.StandardType.SmallExc
 

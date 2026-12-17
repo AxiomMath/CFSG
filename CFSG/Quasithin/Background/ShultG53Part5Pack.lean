@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.ShultG53TotPack
 public import CFSG.Quasithin.Background.ShultG53IdentPack
 public import CFSG.Quasithin.Background.ShultG53Layers
+import CFSG.Init.Prelude
 
 public section
 
@@ -231,10 +232,6 @@ theorem T5_1_prop : ∀ i : Fin 2, Perm.sign (T5_1 i) = 1 ∧
     (!lineK lineA c || orbK fB0 fB1 fB2 t) && (!Nat.beq (hK c 5) 5 || fixK fB0 t)
 
 theorem check_p5 : allK (fun q => p5K (lo6 (pR q)) (tR q)) evenTot = true := by decide +kernel
-
-theorem imp_of_or {a b : Bool} (h : (!a || b) = true) (ha : a = true) : b = true := by
-  rw [ha] at h
-  exact h
 
 theorem p5K_parts {c t : ℕ} (h : p5K c t = true) :
     (lineK lineB t = true → orbK fA0 fA1 fA2 c = true) ∧

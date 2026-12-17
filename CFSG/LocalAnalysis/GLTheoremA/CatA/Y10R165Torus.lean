@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Vac
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerExcOne
 import all CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerExcOne
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -74,7 +75,7 @@ theorem exists_orderOf_sl2_of_card_add_one [Finite F] {p : ℕ} (hp : p.Prime) (
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_right hpd _) _
   have : Fact p.Prime := ⟨hp⟩
   refine exists_prime_orderOf_dvd_card' (G := SL(2, F)) p ?_
-  rw [CFSG.LieType.SeitzGeneration.natCard_sl2_field]
+  rw [card_SL_two_D4]
   exact hdvd'
 
 private theorem closure_range_le_centralizer {k : ℕ} {ψ : Fin k → (SL(2, F) →* G)}
@@ -95,7 +96,7 @@ theorem exists_elemAbelian_of_commuting_sl2 [Finite F] [Finite G] {p : ℕ} (hp 
   induction k with
   | zero =>
     intro φ _ _
-    refine ⟨⊥, ?_, isElemAbelian_bot p, ?_⟩
+    refine ⟨⊥, ?_, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
     · rw [show (Set.range fun i : Fin 0 => φ i h) = ∅ by simp]
       simp
     · simp
@@ -111,7 +112,7 @@ theorem exists_elemAbelian_of_commuting_sl2 [Finite F] [Finite G] {p : ℕ} (hp 
       rw [hx, orderOf_injective (φ 0) (hφ 0), hh]
     have hUcard : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hxord]
     have hUel : IsElemAbelian p (Subgroup.zpowers x) :=
-      isElemAbelian_zpowers (by rw [← hxord]; exact pow_orderOf_eq_one x)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hxord]; exact pow_orderOf_eq_one x)
     have hgen_comm : ∀ y ∈ E, y * x = x * y := by
       have hle : E ≤ Subgroup.centralizer ({x} : Set G) := by
         rw [hE]

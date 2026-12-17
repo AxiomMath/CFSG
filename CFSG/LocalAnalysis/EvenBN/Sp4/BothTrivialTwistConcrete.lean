@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistSwap
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistFinal
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistBar
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommRootStandardTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -78,13 +79,6 @@ theorem axisTorus_mem_centralizer (i : Axis) {j : G} (hj : j ∈ 𝐉[i]) :
 set_option quotPrecheck false in
 local notation "𝐍" => preBar 𝐗[Axis.one]
   (normalClosure (𝐊[Axis.one] : Set (BarM 𝐗[Axis.one])))
-
-theorem three_dvd_two_pow_two_mul (n : ℕ) : 3 ∣ 2 ^ (2 * n) - 1 := by
-  have h1 : 4 ^ n ≡ 1 ^ n [MOD 3] := Nat.ModEq.pow n (by decide)
-  rw [one_pow] at h1
-  have h4 : (2 : ℕ) ^ 2 = 4 := by norm_num
-  rw [pow_mul, h4]
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp h1.symm
 
 theorem S_eq_aux (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     ∀ s ∈ 𝐒, ∃ a ∈ 𝐗[Axis.one], ∃ b ∈ 𝐗[Axis.two], s = a * b := by
@@ -201,7 +195,7 @@ theorem false_of_swap (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], �
       hk := hk₂'
       hm := by omega
       hm3 := by omega
-      hm2 := three_dvd_two_pow_two_mul n
+      hm2 := three_dvd_two_pow_two_mul_sub_one n
       X₁_le := X_le_S Axis.one
       X₂_le := X_le_S Axis.two
       S_eq := S_eq_aux h hbt

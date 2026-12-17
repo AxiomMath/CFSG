@@ -184,7 +184,7 @@ theorem rootGroup_lin_core (π : SL(n, F) →* K) (hπ : Function.Surjective π)
     exact Subgroup.one_mem _
   obtain ⟨g, hg⟩ := imgA_conj ρ hT 1
   rw [hbot] at hg
-  exact imgA_ne_bot ρ hρ hT hf (conjSubgroup_eq_bot_iff.1 hg.symm)
+  exact imgA_ne_bot ρ hρ hT hf (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 hg.symm)
 
 end Core
 

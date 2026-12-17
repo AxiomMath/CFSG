@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc17Out5V
 public import CFSG.Quasithin.EmptyFaithful.S153QPB2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -24,7 +26,7 @@ theorem mem_innerSub_of_autOn_conj {L V : Subgroup G}
   set S := autOn L V with hSdef
   set κ : MulAut ↥V := conjAct V ⟨k, hkV⟩ with hκ
   obtain ⟨g, hgS, hg⟩ := hS
-  obtain ⟨x₀, hx₀N, hx₀L, hx₀⟩ := mem_autOn_iff.mp hgS
+  obtain ⟨x₀, hx₀N, hx₀L, hx₀⟩ := FLc.mem_autOn_iff.mp hgS
   set c : G := x₀⁻¹ * k with hc
   have hcN : c ∈ Subgroup.normalizer (L : Set G) :=
     mul_mem (inv_mem (Subgroup.le_normalizer hx₀L)) hk
@@ -54,7 +56,7 @@ theorem mem_innerSub_of_autOn_conj {L V : Subgroup G}
       rw [e]
       exact mul_mem hx h1
     · refine Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
-      have hcm := hcomm (conjAct V ⟨x, hxN⟩) (mem_autOn_iff.mpr ⟨x, hxN, hx, rfl⟩)
+      have hcm := hcomm (conjAct V ⟨x, hxN⟩) (FLc.mem_autOn_iff.mpr ⟨x, hxN, hx, rfl⟩)
       have hw : conjAct V ⟨⁅x, c⁆, hwN⟩ = 1 := by
         have e : (⟨⁅x, c⁆, hwN⟩ : ↥(Subgroup.normalizer (V : Set G))) =
             ⟨x, hxN⟩ * ⟨c, hcV⟩ * ⟨x, hxN⟩⁻¹ * ⟨c, hcV⟩⁻¹ := by
@@ -63,7 +65,7 @@ theorem mem_innerSub_of_autOn_conj {L V : Subgroup G}
         rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, ← hcm]
         group
       have h1 := congrArg (fun a : MulAut ↥V => ((a ⟨v, hv⟩ : ↥V) : G)) hw
-      simp only [conjAct_coe, MulAut.one_apply] at h1
+      simp only [SimsF5.tr_conjAct_apply, MulAut.one_apply] at h1
       calc v * ⁅x, c⁆ = (⁅x, c⁆ * v * ⁅x, c⁆⁻¹) * ⁅x, c⁆ := by rw [h1]
         _ = ⁅x, c⁆ * v := by group
   have hker : (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).ker = CFSG.pCore 2 ↥L :=
@@ -81,7 +83,7 @@ theorem mem_innerSub_of_autOn_conj {L V : Subgroup G}
     have h1 : ψ (QuotientGroup.mk x) = QuotientGroup.mk (Subgroup.normalizerMonoidHom L ⟨c, hcN⟩ x) :=
       hψ x
     rw [h1, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
-    obtain ⟨hmem, hcen⟩ := mem_oTwoZIn_iff.mp (hxc x x.2)
+    obtain ⟨hmem, hcen⟩ := H13.Sec1211Nq.mem_oTwoZIn.mp (hxc x x.2)
     convert hcen using 2
     apply Subtype.ext
     exact hcoe x
@@ -107,8 +109,8 @@ theorem conjAct_mem_autOn_of_conj {V W : Subgroup G} {b w : G}
     conjAct V ⟨b, hb⟩ * conjAct V ⟨w, hw⟩ * (conjAct V ⟨b, hb⟩)⁻¹ ∈ autOn W V := by
   have hbwV : b * w * b⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
     mul_mem (mul_mem hb hw) (inv_mem hb)
-  rw [conjAct_conj hb hw hbwV]
-  exact mem_autOn_iff.mpr ⟨_, hbwV, hbw, rfl⟩
+  rw [FLc.conjAct_conj hb hw hbwV]
+  exact FLc.mem_autOn_iff.mpr ⟨_, hbwV, hbw, rfl⟩
 
 theorem conjAct_comm {V : Subgroup G} {k b : G} (hk : k ∈ Subgroup.normalizer (V : Set G))
     (hb : b ∈ Subgroup.normalizer (V : Set G)) :
@@ -152,12 +154,12 @@ theorem mem_innerSub_of_autOn_sl3 {L V B W : Subgroup G} {k : G} {F : Type} [Fie
       (hyV : y ∈ Subgroup.normalizer (V : Set G)), ∀ s ∈ S,
       conjAct V ⟨y, hyV⟩ * s * (conjAct V ⟨y, hyV⟩)⁻¹ ∈ S := by
     intro y hyN hyV s hs
-    obtain ⟨x, hx, hxL, rfl⟩ := mem_autOn_iff.mp hs
+    obtain ⟨x, hx, hxL, rfl⟩ := FLc.mem_autOn_iff.mp hs
     have hyx : y * x * y⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hyN x).mp hxL
     have hyxN : y * x * y⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
       mul_mem (mul_mem hyV hx) (inv_mem hyV)
-    rw [conjAct_conj hyV hx hyxN]
-    exact mem_autOn_iff.mpr ⟨_, hyxN, hyx, rfl⟩
+    rw [FLc.conjAct_conj hyV hx hyxN]
+    exact FLc.mem_autOn_iff.mpr ⟨_, hyxN, hyx, rfl⟩
   have hκS : κ ∈ Subgroup.normalizer (S : Set (MulAut ↥V)) := by
     rw [Subgroup.mem_normalizer_iff]
     intro s
@@ -194,7 +196,7 @@ theorem mem_innerSub_of_autOn_sl3 {L V B W : Subgroup G} {k : G} {F : Type} [Fie
     intro y
     obtain ⟨s, hs, hy⟩ := Subgroup.mem_map.mp y.2
     have hs' : (s : MulAut ↥V) ∈ autOn W V := hs
-    obtain ⟨w, hwV, hwW, hws⟩ := mem_autOn_iff.mp hs'
+    obtain ⟨w, hwV, hwW, hws⟩ := FLc.mem_autOn_iff.mp hs'
     obtain ⟨m, hm⟩ := hW ⟨w, hwW⟩
     refine ⟨m, ?_⟩
     apply Subtype.ext
@@ -219,8 +221,8 @@ theorem mem_innerSub_of_autOn_sl3 {L V B W : Subgroup G} {k : G} {F : Type} [Fie
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hx
     have hs' : (s : MulAut ↥V) ∈ autOn B V := hs
     have ht' : (t : MulAut ↥V) ∈ autOn W V := ht
-    obtain ⟨b, hbV, hbB, hbs⟩ := mem_autOn_iff.mp hs'
-    obtain ⟨w, hwV, hwW, hwt⟩ := mem_autOn_iff.mp ht'
+    obtain ⟨b, hbV, hbB, hbs⟩ := FLc.mem_autOn_iff.mp hs'
+    obtain ⟨w, hwV, hwW, hwt⟩ := FLc.mem_autOn_iff.mp ht'
     refine ⟨s * t * s⁻¹, ?_, by simp⟩
     show ((s * t * s⁻¹ : ↥S) : MulAut ↥V) ∈ autOn W V
     have : ((s * t * s⁻¹ : ↥S) : MulAut ↥V) = (s : MulAut ↥V) * (t : MulAut ↥V) * (s : MulAut ↥V)⁻¹ := rfl
@@ -230,7 +232,7 @@ theorem mem_innerSub_of_autOn_sl3 {L V B W : Subgroup G} {k : G} {F : Type} [Fie
     intro p hp
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hp
     have hs' : (s : MulAut ↥V) ∈ autOn B V := hs
-    obtain ⟨b, hbV, hbB, hbs⟩ := mem_autOn_iff.mp hs'
+    obtain ⟨b, hbV, hbB, hbs⟩ := FLc.mem_autOn_iff.mp hs'
     refine ⟨φ s * s⁻¹, ?_, ?_⟩
     · show (((φ s * s⁻¹ : ↥S)) : MulAut ↥V) ∈ autOn W V
       have h1 : ((φ s * s⁻¹ : ↥S) : MulAut ↥V) =
@@ -240,7 +242,7 @@ theorem mem_innerSub_of_autOn_sl3 {L V B W : Subgroup G} {k : G} {F : Type} [Fie
       rw [h1, ← hbs]
       obtain ⟨hc, hcc⟩ := conjAct_comm hkV hbV
       rw [hκ, hcc]
-      refine mem_autOn_iff.mpr ⟨_, hc, ?_, rfl⟩
+      refine FLc.mem_autOn_iff.mpr ⟨_, hc, ?_, rfl⟩
       have : ⁅k, b⁆ = (⁅b, k⁆)⁻¹ := (commutatorElement_inv b k).symm
       rw [this]
       exact inv_mem (hcomm b hbB)

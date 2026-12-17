@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24PSpClass
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24PSp5
 public import CFSG.Adapters.RankTwoModelTransports
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,32 +15,13 @@ open CFSG.ComponentClassification.CatFactsSp4 CFSG.Open Subgroup
 private abbrev invClassSet {G : Type*} [Group G] (x : G) : Set G :=
   {c : G | c ∈ centralizer ({x} : Set G) ∧ c ^ 2 = 1 ∧ c ≠ 1 ∧ IsConj x c}
 
-private theorem map_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    (centralizer ({x} : Set G)).map e.toMonoidHom = centralizer ({e x} : Set H) := by
-  ext z
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg (⇑e) h
-    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h'
-  · intro h
-    apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h
-
-private theorem card_centralizer_conj {G : Type*} [Group G] (g x : G) :
-    Nat.card (centralizer ({g * x * g⁻¹} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  have h := map_centralizer_equiv (MulAut.conj g) x
-  rw [MulAut.conj_apply] at h
-  rw [← h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 private theorem mem_invClassSet_map_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (x : G) (d : H) : d ∈ invClassSet (e x) ↔ e.symm d ∈ invClassSet x := by
   simp only [invClassSet, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨hdC, hd2, hd1, hdconj⟩
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [← map_centralizer_equiv e x] at hdC
+    · rw [← map_centralizer_singleton_eq e x] at hdC
       exact (Subgroup.mem_map_equiv).mp hdC
     · have h := congrArg (⇑e.symm) hd2
       simpa only [map_pow, map_one] using h
@@ -48,7 +31,7 @@ private theorem mem_invClassSet_map_iff {G H : Type*} [Group G] [Group H] (e : G
       exact MonoidHom.map_isConj (e.symm : H →* G) hdconj
   · rintro ⟨hdC, hd2, hd1, hdconj⟩
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [← map_centralizer_equiv e x]
+    · rw [← map_centralizer_singleton_eq e x]
       exact (Subgroup.mem_map_equiv).mpr hdC
     · have h := congrArg (⇑e) hd2
       simpa only [map_pow, map_one, MulEquiv.apply_symm_apply] using h
@@ -100,18 +83,18 @@ private theorem exists_conj_u2_and_card_K {K : Type} [Field K] [Finite K]
   have horder : orderOf x = 2 := orderOf_eq_prime hx hx1
   obtain ⟨g, hg | hg⟩ := exists_conj_of_orderOf_eq_two hodd horder
   · have hCu1 : Nat.card (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))) = 480 := by
-      have h := (card_centralizer_conj (g⁻¹) x).trans hC
+      have h := (natCard_centralizer_conj (g⁻¹) x).trans hC
       rwa [show g⁻¹ * x * (g⁻¹)⁻¹ = u1 K by simpa [inv_inv] using hg] at h
     exact absurd hCu1 (card_centralizer_u1_ne hodd)
   · have hCu2 : Nat.card (centralizer ({u2 K} : Set (StatedProj (StatedSp 2 K)))) = 480 := by
-      have h := (card_centralizer_conj (g⁻¹) x).trans hC
+      have h := (natCard_centralizer_conj (g⁻¹) x).trans hC
       rwa [show g⁻¹ * x * (g⁻¹)⁻¹ = u2 K by simpa [inv_inv] using hg] at h
     have hfx : (MulAut.conj (g⁻¹)) x = u2 K := by
       rw [MulAut.conj_apply]
       simpa [inv_inv] using hg
     have hNC : M.map (MulAut.conj (g⁻¹)).toMonoidHom ≤
         centralizer ({u2 K} : Set (StatedProj (StatedSp 2 K))) := by
-      rw [← hfx, ← map_centralizer_equiv (MulAut.conj (g⁻¹)) x]
+      rw [← hfx, ← map_centralizer_singleton_eq (MulAut.conj (g⁻¹)) x]
       exact Subgroup.map_mono hMC
     have hNp : ⁅M.map (MulAut.conj (g⁻¹)).toMonoidHom,
         M.map (MulAut.conj (g⁻¹)).toMonoidHom⁆ = M.map (MulAut.conj (g⁻¹)).toMonoidHom := by
@@ -135,12 +118,12 @@ private theorem psp_count_of_field {K : Type} [Field K] [Finite K] (hodd : Odd (
     intro h
     exact hx1 (ψ.injective (by rw [h, map_one]))
   have hCy : Nat.card (centralizer ({(ψ x)} : Set (StatedProj (StatedSp 2 (ZMod 5))))) = 480 := by
-    rw [← map_centralizer_equiv ψ x]
+    rw [← map_centralizer_singleton_eq ψ x]
     exact (Nat.card_congr ((centralizer ({x} : Set (StatedProj (StatedSp 2 K)))).equivMapOfInjective
       ψ.toMonoidHom ψ.injective).toEquiv).symm.trans hC
   have hM5C : M.map ψ.toMonoidHom ≤
       centralizer ({(ψ x)} : Set (StatedProj (StatedSp 2 (ZMod 5)))) := by
-    rw [← map_centralizer_equiv ψ x]
+    rw [← map_centralizer_singleton_eq ψ x]
     exact Subgroup.map_mono hMC
   have hM5p : ⁅M.map ψ.toMonoidHom, M.map ψ.toMonoidHom⁆ = M.map ψ.toMonoidHom := by
     rw [← Subgroup.map_commutator M M ψ.toMonoidHom, hMp]
@@ -179,10 +162,10 @@ theorem psp_conj_count {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Prime
     intro h
     exact hx1 (e.injective (by rw [h, map_one]))
   have hC' : Nat.card (centralizer ({(e x)} : Set (StatedProj (StatedSp 2 K)))) = 480 := by
-    rw [← map_centralizer_equiv e x, Subgroup.card_map_of_injective e.injective, hC]
+    rw [← map_centralizer_singleton_eq e x, Subgroup.card_map_of_injective e.injective, hC]
   have hM'C : M.map e.toMonoidHom ≤
       centralizer ({(e x)} : Set (StatedProj (StatedSp 2 K))) := by
-    rw [← map_centralizer_equiv e x]
+    rw [← map_centralizer_singleton_eq e x]
     exact Subgroup.map_mono hMC
   have hM'p : ⁅M.map e.toMonoidHom, M.map e.toMonoidHom⁆ = M.map e.toMonoidHom := by
     rw [← Subgroup.map_commutator M M e.toMonoidHom, hMp]

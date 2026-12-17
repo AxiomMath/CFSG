@@ -32,6 +32,11 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Statements.NonabelianAmbientPlaneStatements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -46,26 +51,6 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem subgroupOf_map_subtype_self {M : Subgroup G} (N : Subgroup ↥M) :
-    (N.map M.subtype).subgroupOf M = N :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-
-omit [Finite G] in
-theorem subgroupOf_le_centralizer_subgroupOf {A B M : Subgroup G}
-    (h : A ≤ centralizer (B : Set G)) :
-    A.subgroupOf M ≤ centralizer ((B.subgroupOf M : Subgroup ↥M) : Set ↥M) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  exact Subtype.ext ((Subgroup.mem_centralizer_iff.1 (h hx)) (g : G) hg)
-
-omit [Finite G] in
-theorem le_centralizer_sup {A B C : Subgroup G} (hA : C ≤ centralizer (A : Set G))
-    (hB : C ≤ centralizer (B : Set G)) : C ≤ centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← le_centralizer_iff]
-  exact sup_le (le_centralizer_iff.1 hA) (le_centralizer_iff.1 hB)
-
 theorem index_subgroupOf_fittingPiPart_compl (π : Set ℕ) (X : Type*) [Group X] [Finite X] :
     ((fittingPiPart πᶜ X).subgroupOf (fittingRaw X)).index = Nat.card ↥(fittingPiPart π X) := by
   have hdp : IsInternalDirectProduct (fittingRaw X) (fittingPiPart π X) (fittingPiPart πᶜ X) :=
@@ -74,7 +59,7 @@ theorem index_subgroupOf_fittingPiPart_compl (π : Set ℕ) (X : Type*) [Group X
   have h2 : Nat.card ↥((fittingPiPart πᶜ X).subgroupOf (fittingRaw X)) *
       ((fittingPiPart πᶜ X).subgroupOf (fittingRaw X)).index = Nat.card ↥(fittingRaw X) :=
     Subgroup.card_mul_index _
-  rw [natCard_subgroupOf_of_le fittingPiPart_le_fittingRaw, hdp.card_eq_mul, mul_comm] at h2
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le fittingPiPart_le_fittingRaw, hdp.card_eq_mul, mul_comm] at h2
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h2
 
 theorem le_fittingPiPart_of_le_fittingRaw {X : Type*} [Group X] [Finite X] {π : Set ℕ}
@@ -91,7 +76,7 @@ theorem le_fittingPiPart_of_le_fittingRaw {X : Type*} [Group X] [Finite X] {π :
       (isPiSubgroup_iff_isPiNumber.1 (isPiSubgroup_fittingPiPart πᶜ X))
       Nat.card_pos.ne' Nat.card_pos.ne'
   have h1 : K.subgroupOf (fittingRaw X) ≤ (fittingPiPart π X).subgroupOf (fittingRaw X) :=
-    le_of_coprime_natCard_index (by rwa [natCard_subgroupOf_of_le hKF])
+    le_of_coprime_natCard_index (by rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKF])
   have h2 := Subgroup.map_mono (f := (fittingRaw X).subtype) h1
   rwa [Subgroup.map_subgroupOf_eq_of_le hKF,
     Subgroup.map_subgroupOf_eq_of_le fittingPiPart_le_fittingRaw] at h2
@@ -147,7 +132,7 @@ theorem le_normalizer_outsideSigmaFittingCore (M : Subgroup G) :
 theorem outsideSigmaFittingCore_le_centralizer_sigmaCore (M : Subgroup G) :
     outsideSigmaFittingCore M ≤ centralizer ((sigmaCore M : Subgroup G) : Set G) := by
   have hnorm : ((outsideSigmaFittingCore M).subgroupOf M).Normal :=
-    normal_subgroupOf_of_le_normalizer (outsideSigmaFittingCore_le M)
+    resX_normal (outsideSigmaFittingCore_le M)
       (le_normalizer_outsideSigmaFittingCore M)
   refine le_centralizer_of_coprime_of_normal_subgroupOf (sigmaCore_le M)
     (outsideSigmaFittingCore_le M) inferInstance hnorm ?_
@@ -191,7 +176,7 @@ theorem sigmaFittingPart_le (M : Subgroup G) : sigmaFittingPart M ≤ M := by
 
 theorem sigmaFittingPart_le_sigmaCore (M : Subgroup G) : sigmaFittingPart M ≤ sigmaCore M := by
   refine le_sigmaCore (sigmaFittingPart_le M) ?_ ?_
-  · rw [sigmaFittingPart_eq_map, subgroupOf_map_subtype_self]
+  · rw [sigmaFittingPart_eq_map, map_subtype_subgroupOf_eq]
     have := characteristic_subgroupOf_fittingPiPart (sigmaPrimes M) ↥M
     infer_instance
   · rw [isPiSubgroup_iff_isPiNumber, sigmaFittingPart_eq_map,
@@ -217,7 +202,7 @@ theorem le_map_fittingRaw_of_le_centralizer {M Y : Subgroup G} [Group.IsSolvable
   have h1 : Y.subgroupOf M ≤ centralizer
       ((((fittingRaw ↥M).map M.subtype).subgroupOf M : Subgroup ↥M) : Set ↥M) :=
     subgroupOf_le_centralizer_subgroupOf hY
-  rw [subgroupOf_map_subtype_self] at h1
+  rw [map_subtype_subgroupOf_eq] at h1
   have h2 : Y.subgroupOf M ≤ fittingRaw ↥M := le_fittingRaw_of_le_centralizer_fittingRaw h1
   have h3 := Subgroup.map_mono (f := M.subtype) h2
   rwa [Subgroup.map_subgroupOf_eq_of_le hYM] at h3
@@ -227,9 +212,9 @@ theorem le_outsideSigmaFittingCore {M Y : Subgroup G} (hYM : Y ≤ M)
     (hYpi : IsPiSubgroup (sigmaPrimes M)ᶜ Y) : Y ≤ outsideSigmaFittingCore M := by
   have h1 : Y.subgroupOf M ≤ fittingRaw ↥M := by
     have h := Subgroup.comap_mono (f := M.subtype) hYF
-    rwa [← Subgroup.subgroupOf, ← Subgroup.subgroupOf, subgroupOf_map_subtype_self] at h
+    rwa [← Subgroup.subgroupOf, ← Subgroup.subgroupOf, map_subtype_subgroupOf_eq] at h
   have hpi : IsPiSubgroup (sigmaPrimes M)ᶜ (Y.subgroupOf M) := by
-    rw [isPiSubgroup_iff_isPiNumber, natCard_subgroupOf_of_le hYM]
+    rw [isPiSubgroup_iff_isPiNumber, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hYM]
     exact isPiSubgroup_iff_isPiNumber.1 hYpi
   have h2 := le_fittingPiPart_of_le_fittingRaw h1 hpi
   have h3 := Subgroup.map_mono (f := M.subtype) h2
@@ -254,7 +239,7 @@ theorem FTS_outside_sigma_derived_centralizer_cyclic
     hYS.trans (Subgroup.centralizer_le (by exact_mod_cast sigmaFittingPart_le_sigmaCore M))
   have hYF : Y ≤ centralizer (((fittingRaw ↥M).map M.subtype : Subgroup G) : Set G) := by
     rw [← sigmaFittingPart_sup_outsideSigmaFittingCore M]
-    exact le_centralizer_sup hYFs hYZ
+    exact le_centralizer_sup' hYFs hYZ
   have hYK : Y ≤ K := by rw [hYdef]; exact le_trans inf_le_left inf_le_left
   have hYM : Y ≤ M := hYM'.trans (Subgroup.commutator_le_self M)
   have hYFit : Y ≤ (fittingRaw ↥M).map M.subtype := le_map_fittingRaw_of_le_centralizer hYM hYF

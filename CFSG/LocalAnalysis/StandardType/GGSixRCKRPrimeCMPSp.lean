@@ -58,7 +58,7 @@ theorem rckClassicalModelID_PSp {X : Type} [Group X] [Finite X] {n f : ℕ} (hf 
     rw [commutatorElement_def]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ h₁ h₂)
       (Subgroup.inv_mem _ h₁)) (Subgroup.inv_mem _ h₂)
-  have hperf : ⁅J', J'⁆ = J' := LayerFacts.ggCommutator_eq_of_isQuasisimple
+  have hperf : ⁅J', J'⁆ = J' := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J').1 hJ'comp.2.2)
   rcases rckBlockModel_PSp hf hsSp hsodd hε hJ'comp with
     ⟨t, m, g, κ, ht, hg, hκ⟩ | ⟨hF2, ⟨Φ⟩⟩ | ⟨m, Q, E, _, _, _, hm, -, Φ, -⟩

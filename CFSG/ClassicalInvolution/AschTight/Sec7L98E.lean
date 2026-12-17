@@ -2,6 +2,11 @@ module
 
 public import Mathlib
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -11,16 +16,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_odd_of_pow_two_pow {o : G} (ho : Odd (orderOf o)) {N : ℕ} (hN : o ^ 2 ^ N = 1) :
-    o = 1 := by
-  have h1 : orderOf o ∣ 2 ^ N := orderOf_dvd_of_pow_eq_one hN
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact orderOf_eq_one_iff.mp hk
-  · rw [hk, pow_succ] at ho
-    exact absurd ho (Nat.not_odd_iff_even.mpr ⟨2 ^ k, by ring⟩)
 
 namespace Cfg98
 
@@ -34,7 +29,7 @@ theorem P_eq [Finite G] {u v : G} {T : Subgroup G}
     P = ((K ⊓ (S : Subgroup G)) ⊔ (K' ⊓ (S : Subgroup G))) ⊔ Subgroup.zpowers v := by
   have hRR' : IsSylow2In ((K ⊓ (S : Subgroup G)) ⊔ (K' ⊓ (S : Subgroup G))) (K ⊔ K') :=
     isSylow2In_sup_of_sylow c.K'_le c.sylow_R c.sylow_R'
-      (fun g hg => mem_normalizer_inf (c.K'_le hg.1) (Subgroup.le_normalizer hg.2))
+      (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.K'_le hg.1) (Subgroup.le_normalizer hg.2))
       (fun g hg => ⟨hg.2, hg.1.2⟩)
   have hSN : (S : Subgroup G) ⊓ (K ⊔ K') = (K ⊓ (S : Subgroup G)) ⊔ (K' ⊓ (S : Subgroup G)) :=
     hRR'.eq_of_le (S.isPGroup.to_le inf_le_left) inf_le_right
@@ -47,9 +42,9 @@ theorem P_eq [Finite G] {u v : G} {T : Subgroup G}
     rw [hv]; exact c.V_le_N_K'
   have hP2 := isSylow2In_sup_of_sylow (N := K ⊔ K') (C := J ⊓ Subgroup.centralizer ({z} : Set G))
     (inf_le_right.trans c.cent_le_normalizer_sup) hRR' t.he3
-    (fun g hg => mem_normalizer_sup_of
-      (mem_normalizer_inf (hvNK hg) (Subgroup.le_normalizer (hvS hg)))
-      (mem_normalizer_inf (hvNK' hg) (Subgroup.le_normalizer (hvS hg))))
+    (fun g hg => mem_normalizer_sup_of_mem
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hvNK hg) (Subgroup.le_normalizer (hvS hg)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hvNK' hg) (Subgroup.le_normalizer (hvS hg))))
     (by rw [← hSN]; exact inf_le_inf_right _ hvS)
   exact hP2.eq_of_le c.hP.2.1 c.hP.1 (c.le_P hP2.1
     (sup_le (sup_le inf_le_right inf_le_right) hvS))
@@ -90,7 +85,7 @@ theorem D_dichotomy [Finite G] {u v : G} {T : Subgroup G}
           (K ⊓ Subgroup.normalizer (J : Set G))) : Subgroup G) : Set G) := fun w hw =>
       mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (t.UV_le_X hw))
     have hd' := t.hXeq ▸ hdX
-    obtain ⟨o, ho, w', hw', hdo⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hON hd'
+    obtain ⟨o, ho, w', hw', hdo⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hON hd'
     have hoodd : Odd (orderOf o) := by
       have h1 : orderOf o ∣ Nat.card ↥(oddCoreOf ((J ⊓ Subgroup.normalizer (K : Set G)) ⊔
           (K ⊓ Subgroup.normalizer (J : Set G)))) := by
@@ -107,7 +102,7 @@ theorem D_dichotomy [Finite G] {u v : G} {T : Subgroup G}
     have ho1 : o ^ 2 ^ (a + b) = 1 := by
       rw [hoe, hcomm.mul_pow, pow_add, pow_mul, hda, one_pow, one_mul, mul_comm (2 ^ a) (2 ^ b),
         pow_mul, inv_pow, hwb, inv_one, one_pow]
-    have ho' := eq_one_of_odd_of_pow_two_pow hoodd ho1
+    have ho' := Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hoodd ho1
     rw [hdo, ho', one_mul]
     exact hw'
   · exact h
@@ -182,7 +177,7 @@ theorem X_le_N_UV [Finite G] {u v : G} {T : Subgroup G}
     (by
       have := hsq (v * u) (by rw [← huv]; exact huvsq)
       rwa [show x * (v * u) * x⁻¹ = (x * v * x⁻¹) * (x * u * x⁻¹) by group] at this)
-  rw [conjSub_sup_eq, AscL62.conjSub_zpowers_eq, AscL62.conjSub_zpowers_eq]
+  rw [conjSub_sup_eq, ExactLayer.conjSub_zpowers, ExactLayer.conjSub_zpowers]
   exact sup_le (Subgroup.zpowers_le.mpr h1) (Subgroup.zpowers_le.mpr h2)
 
 end Cfg98

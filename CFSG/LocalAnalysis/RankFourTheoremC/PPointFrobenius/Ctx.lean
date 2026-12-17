@@ -71,11 +71,6 @@ theorem layerOf_eq (x : G) :
   unfold layerOf
   rw [zpowers_eq_closure, Subgroup.centralizer_closure]
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq (x : G) :
-    centralizer ((zpowers x : Subgroup G) : Set G) = centralizer ({x} : Set G) := by
-  rw [zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem fr_P_le_centralizer (hl : FrobLocal p P M x) :
     (P : Subgroup G) ≤ centralizer ({x} : Set G) := by
   intro g hg

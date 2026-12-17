@@ -10,6 +10,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.theorem_1_18
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 namespace CFSG
 end CFSG
@@ -191,51 +199,10 @@ public theorem exists_minimalCounterexample
     exact (Nat.not_le_of_lt hlt) hle'
 
 -- (1) element case split
-private lemma dihedralGroup_cases {n : ℕ} (x : DihedralGroup n) :
-    (∃ i : ZMod n, x = DihedralGroup.r i) ∨ ∃ i : ZMod n, x = DihedralGroup.sr i := by
-  cases hx : DihedralGroup.equivSum x with
-  | inl i =>
-      left
-      refine ⟨i, ?_⟩
-      have h1 : x = (DihedralGroup.equivSum.symm) (DihedralGroup.equivSum x) :=
-        (DihedralGroup.equivSum.symm_apply_apply x).symm
-      rw [hx] at h1
-      simpa [DihedralGroup.equivSum] using h1
-  | inr i =>
-      right
-      refine ⟨i, ?_⟩
-      have h1 : x = (DihedralGroup.equivSum.symm) (DihedralGroup.equivSum x) :=
-        (DihedralGroup.equivSum.symm_apply_apply x).symm
-      rw [hx] at h1
-      simpa [DihedralGroup.equivSum] using h1
 
 -- (2) rotations lie in the rotation subgroup
-private lemma r_mem_zpowers_r_one {n : ℕ} [NeZero n] (i : ZMod n) :
-    DihedralGroup.r i ∈ Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup n) := by
-  refine ⟨i.val, ?_⟩
-  change (DihedralGroup.r 1 : DihedralGroup n) ^ i.val = DihedralGroup.r i
-  rw [DihedralGroup.r_one_pow]
-  congr 1
-  exact ZMod.natCast_zmod_val i
 
 -- (3) reflections are not rotations
-private lemma sr_not_mem_zpowers_r_one {n : ℕ} (i : ZMod n) :
-    DihedralGroup.sr i ∉ Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup n) := by
-  intro h
-  rcases (Subgroup.mem_zpowers_iff).mp h with ⟨k, hk⟩
-  have hsr : DihedralGroup.sr i = DihedralGroup.r (k : ZMod n) := by
-    rw [← hk, DihedralGroup.r_one_zpow]
-  have h1 : DihedralGroup.sr i * (DihedralGroup.r (k : ZMod n))⁻¹ = 1 := by
-    rw [hsr, mul_inv_cancel]
-  have h2 : DihedralGroup.sr i * (DihedralGroup.r (k : ZMod n))⁻¹ = DihedralGroup.sr (i - (k : ZMod n)) := by
-    rw [DihedralGroup.inv_r, DihedralGroup.sr_mul_r]
-    congr 1
-    rw [sub_eq_add_neg]
-  have h3 : DihedralGroup.sr (i - (k : ZMod n)) = 1 := by rw [← h2, h1]
-  have hord : orderOf (DihedralGroup.sr (i - (k : ZMod n))) = 2 := DihedralGroup.orderOf_sr (i - (k : ZMod n))
-  have hone : orderOf (1 : DihedralGroup n) = 1 := orderOf_one
-  have : 2 = 1 := by rw [← hord, h3, hone]
-  norm_num at this
 
 -- (4) decomposition: H = (H ⊓ R) ∪ sr i₀ · (H ⊓ R)
 private lemma mem_decomp {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m)))
@@ -268,36 +235,9 @@ private lemma mem_decomp {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m)))
       exact Subgroup.mul_mem H hsi hy.1
 
 -- (5) generator of H ⊓ R
-private lemma generator_of_inf {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m))) :
-    ∃ a : DihedralGroup (2 ^ m), a ∈ H ∧
-      Subgroup.zpowers a = H ⊓ Subgroup.zpowers (DihedralGroup.r 1) := by
-  let R : Subgroup (DihedralGroup (2 ^ m)) := Subgroup.zpowers (DihedralGroup.r 1)
-  have hcyc : IsCyclic (↥(H ⊓ R)) := Subgroup.isCyclic_of_le inf_le_right
-  rcases hcyc.exists_generator with ⟨g, hg⟩
-  have hgtop : Subgroup.zpowers g = ⊤ := by
-    ext x
-    exact ⟨fun _ => trivial, fun _ => hg x⟩
-  let a : DihedralGroup (2 ^ m) := (g : DihedralGroup (2 ^ m))
-  refine ⟨a, ?_, ?_⟩
-  · change (g : DihedralGroup (2 ^ m)) ∈ H
-    exact g.2.1
-  · have hmap : (Subgroup.zpowers g).map (H ⊓ R).subtype = Subgroup.zpowers a := by
-      simp [a]
-    have htop : (⊤ : Subgroup (↥(H ⊓ R))).map (H ⊓ R).subtype = H ⊓ R := by
-      ext x
-      constructor
-      · intro hx
-        rcases (Subgroup.mem_map).mp hx with ⟨y, hy, hyx⟩
-        exact hyx ▸ y.2
-      · intro hx
-        exact (Subgroup.mem_map).mpr ⟨⟨x, hx⟩, trivial, rfl⟩
-    calc
-      Subgroup.zpowers a = (Subgroup.zpowers g).map (H ⊓ R).subtype := hmap.symm
-      _ = (⊤ : Subgroup (↥(H ⊓ R))).map (H ⊓ R).subtype := by rw [hgtop]
-      _ = H ⊓ R := htop
 
 -- (6) elements of a size-1 intersection are trivial
-private lemma mem_eq_one_of_card_one {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m)))
+public lemma mem_eq_one_of_card_one {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m)))
     (hcard1 : Nat.card (↥(H ⊓ Subgroup.zpowers (DihedralGroup.r 1))) = 1)
     {z : DihedralGroup (2 ^ m)} (hz : z ∈ H ⊓ Subgroup.zpowers (DihedralGroup.r 1)) : z = 1 := by
   let : NeZero (2 ^ m) := ⟨pow_ne_zero m (by norm_num : 2 ≠ 0)⟩
@@ -312,7 +252,7 @@ private lemma mem_eq_one_of_card_one {m : ℕ} (H : Subgroup (DihedralGroup (2 ^
   exact congrArg Subtype.val heq
 
 -- (7) the classification
-private lemma isCyclic_or_dihedral_of_subgroup_dihedral_two_group {m : ℕ} (_hm : 1 ≤ m)
+public lemma isCyclic_or_dihedral_of_subgroup_dihedral_two_group {m : ℕ} (_hm : 1 ≤ m)
     (H : Subgroup (DihedralGroup (2 ^ m))) :
     IsCyclic H ∨ ∃ k : ℕ, 1 ≤ k ∧ Nonempty (H ≃* DihedralGroup (2 ^ k)) := by
   let : NeZero (2 ^ m) := ⟨pow_ne_zero m (by norm_num : 2 ≠ 0)⟩
@@ -429,11 +369,6 @@ private lemma isCyclic_or_dihedral_of_subgroup_dihedral_two_group {m : ℕ} (_hm
 /-! Public interface for the dihedral-subgroup classification used by the
     Gorenstein--Walter Proposition-9 translation. -/
 
-public theorem subgroups_dihedral_twoGroup_cyclic_or_dihedral {m : ℕ} (hm : 1 ≤ m)
-    (H : Subgroup (DihedralGroup (2 ^ m))) :
-    IsCyclic H ∨ ∃ k : ℕ, 1 ≤ k ∧ Nonempty (H ≃* DihedralGroup (2 ^ k)) := by
-  exact isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm H
-
 -- IsCyclic transport under a MulEquiv
 private lemma isCyclic_of_mulEquiv {G : Type u} {H : Type v} [Group G] [Group H]
     (e : G ≃* H) (h : IsCyclic H) : IsCyclic G := by
@@ -475,26 +410,6 @@ private lemma sylow_cyclic_or_dihedral {G : Type u} [Group G] [Finite G]
     exact ⟨(eSM.trans eS').trans (eS''.trans eS''k.some)⟩
 
 -- the proper-subgroups clause of the minimal counterexample
-private theorem properSubgroups_areDGroups_test
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (M : Subgroup G) (hM : M ≠ ⊤) :
-    IsDGroup M := by
-  have hIH := hmin.2.2
-  have hcardM : Nat.card (↥M) < Nat.card G := by
-    have hcard : Nat.card (↥M) * M.index = Nat.card G := Subgroup.card_mul_index M
-    have hind1 : M.index ≠ 1 := (Subgroup.index_eq_one.not.mpr hM)
-    have hindpos : 1 ≤ M.index := by
-      rw [Subgroup.index_eq_card]
-      exact Nat.card_pos
-    have hind : 2 ≤ M.index := by omega
-    have hposM : 1 ≤ Nat.card (↥M) := Nat.card_pos
-    rw [← hcard]
-    nlinarith
-  have hSylowM : HasCyclicOrDihedralSylowTwo (↥M) := by
-    intro S
-    exact sylow_cyclic_or_dihedral hmin.1 M S
-  exact hIH (↥M) hcardM hSylowM
 
 public theorem properSubgroups_areDGroups
     {G : Type u} [Group G] [Finite G]
@@ -518,7 +433,7 @@ public theorem properSubgroups_areDGroups
   exact hIH (↥M) hcardM hSylowM
 
 -- D_{2^m} is generated by r 1 and sr 1
-private lemma dihedral_two_group_generated {m : ℕ} :
+public lemma dihedral_two_group_generated {m : ℕ} :
     Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m)) ⊔
       Subgroup.zpowers (DihedralGroup.sr 1 : DihedralGroup (2 ^ m)) = ⊤ := by
   let : NeZero (2 ^ m) := ⟨pow_ne_zero m (by norm_num : 2 ≠ 0)⟩
@@ -670,61 +585,6 @@ public theorem hasCyclicOrDihedralSylowTwo_quotient {G : Type u} [Group G] [Fini
       rw [hjpow] at hdih
       exact hdih
 
-/-- The preimage of a subgroup of the quotient has cardinality the product. -/
-private lemma card_comap_quotient {G : Type u} [Group G] [Finite G]
-    (N : Subgroup G) [N.Normal] (H : Subgroup (G ⧸ N)) :
-    Nat.card (H.comap (QuotientGroup.mk' N)) = Nat.card H * Nat.card N := by
-  let mk := QuotientGroup.mk' N
-  let P : Subgroup G := H.comap mk
-  have hNP : N ≤ P := by
-    intro x hx
-    apply (Subgroup.mem_comap).mpr
-    have hx1 : mk x = 1 :=
-      (MonoidHom.mem_ker (f := mk)).mp ((QuotientGroup.ker_mk' (N := N)).symm ▸ hx)
-    simp [mk, hx1]
-  have : (N.subgroupOf P).Normal := by
-    -- N ⊴ G ⟹ N ≤ N_G(N) ⟹ N.subgroupOf P ⊴ P
-    exact Subgroup.normal_subgroupOf_of_le_normalizer (H := P) (N := N)
-      (Subgroup.le_normalizer_of_normal (H := N) (K := P))
-  have h1 : Nat.card (↥P) = Nat.card (↥P ⧸ (N.subgroupOf P)) * Nat.card (N.subgroupOf P) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (s := N.subgroupOf P)
-  have hker : MonoidHom.ker (mk.comp P.subtype) = N.subgroupOf P := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    change mk (x : G) = 1 ↔ x.1 ∈ N
-    rw [← MonoidHom.mem_ker (f := mk)]
-    change x.1 ∈ MonoidHom.ker (QuotientGroup.mk' N) ↔ x.1 ∈ N
-    rw [QuotientGroup.ker_mk']
-  have hmap : P.map mk = H := by
-    have h1' : (H.comap mk).map mk = mk.range ⊓ H := Subgroup.map_comap_eq mk H
-    have htop : mk.range = ⊤ := MonoidHom.range_eq_top_of_surjective mk (QuotientGroup.mk'_surjective N)
-    simpa [P, mk, htop] using h1'
-  have h2 : Nat.card (↥P ⧸ (N.subgroupOf P)) = Nat.card (P.map mk) := by
-    rw [← hker]
-    simpa [MonoidHom.range_comp, Subgroup.subtype_range] using
-      (Nat.card_congr (QuotientGroup.quotientKerEquivRange (mk.comp P.subtype)).toEquiv)
-  have h3 : Nat.card (N.subgroupOf P) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNP).toEquiv
-  calc
-    Nat.card (H.comap mk) = Nat.card (↥P) := rfl
-    _ = Nat.card (↥P ⧸ (N.subgroupOf P)) * Nat.card (N.subgroupOf P) := h1
-    _ = Nat.card (P.map mk) * Nat.card N := by rw [h2, h3]
-    _ = Nat.card H * Nat.card N := by rw [hmap]
-
-/-- The odd core of the quotient by the odd core is trivial
-(`O_{2'}(G/O(G)) = 1`).  General form: if `N ⊴ G` contains the odd core and
-has odd order, then `O_{2'}(G/N) = 1`. -/
-private lemma card_quotient_lt_card_of_ne_bot {G : Type u} [Group G] [Finite G]
-    (N : Subgroup G) [N.Normal] (hN : N ≠ ⊥) : Nat.card (G ⧸ N) < Nat.card G := by
-  have hcard : Nat.card G = Nat.card (G ⧸ N) * Nat.card N :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (s := N)
-  have hNcard : 2 ≤ Nat.card N := by
-    have h1 : 1 < Nat.card (↥N) := (Subgroup.one_lt_card_iff_ne_bot (H := N)).2 hN
-    exact Nat.succ_le_of_lt h1
-  have hqpos : 0 < Nat.card (G ⧸ N) := Nat.card_pos
-  rw [hcard]
-  nlinarith
-
 private lemma pPrimeCore_quotient_eq_bot_of_eq_core {G : Type u} [Group G] [Finite G]
     (N : Subgroup G) [N.Normal]
     (hN : pPrimeCore 2 G ≤ N) (hNodd : Nat.Coprime 2 (Nat.card N)) :
@@ -736,7 +596,7 @@ private lemma pPrimeCore_quotient_eq_bot_of_eq_core {G : Type u} [Group G] [Fini
   have hPnorm : P.Normal := hHnorm.comap mk
   have hPodd : Nat.Coprime 2 (Nat.card P) := by
     rw [show Nat.card P = Nat.card H * Nat.card N by
-      simpa [P, mk] using card_comap_quotient N H]
+      simpa [P, mk] using card_comap_mk N H]
     exact Nat.Coprime.mul_right hHcop hNodd
   have hPcore : P ≤ pPrimeCore 2 G := le_sSup ⟨hPnorm, hPodd⟩
   have hPN : P ≤ N := hPcore.trans hN
@@ -798,7 +658,7 @@ public lemma pPrimeCore_two_eq_bot_of_minimalCounterexample {G : Type u} [Group 
     pPrimeCore 2 G = ⊥ := by
   by_contra hne
   have hcard : Nat.card (G ⧸ pPrimeCore 2 G) < Nat.card G :=
-    card_quotient_lt_card_of_ne_bot (pPrimeCore 2 G) hne
+    normal_quotient_card_strict (pPrimeCore 2 G) hne
   have hSylowQ : HasCyclicOrDihedralSylowTwo (G ⧸ pPrimeCore 2 G) :=
     hasCyclicOrDihedralSylowTwo_quotient hmin.1 (pPrimeCore 2 G)
   have hDQ : IsDGroup (G ⧸ pPrimeCore 2 G) := hmin.2.2 (G ⧸ pPrimeCore 2 G) hcard hSylowQ
@@ -972,7 +832,7 @@ private lemma a7b_mem : a7b ∈ alternatingGroup (Fin 7) := by
   norm_num
 
 /-- The alternating group on seven letters is not commutative. -/
-private lemma a7_not_comm : ¬ IsMulCommutative (alternatingGroup (Fin 7)) := by
+public lemma a7_not_comm : ¬ IsMulCommutative (alternatingGroup (Fin 7)) := by
   intro h
   have h1 : (⟨a7a, a7a_mem⟩ : alternatingGroup (Fin 7)) * ⟨a7b, a7b_mem⟩ =
       ⟨a7b, a7b_mem⟩ * ⟨a7a, a7a_mem⟩ := h.is_comm.comm _ _
@@ -981,23 +841,6 @@ private lemma a7_not_comm : ¬ IsMulCommutative (alternatingGroup (Fin 7)) := by
   exact h2 (by
     apply_fun (fun x : alternatingGroup (Fin 7) => (x : Equiv.Perm (Fin 7))) at h1
     simpa [Subgroup.coe_mul] using h1)
-
-/-- `A₇` has trivial center: the center is a normal subgroup of the simple
-group `A₇`, so it is `⊥` or `⊤`; the latter would make `A₇` commutative. -/
-private lemma center_eq_bot_alternatingGroupSeven :
-    Subgroup.center (alternatingGroup (Fin 7)) = ⊥ := by
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-    alternatingGroup.isSimpleGroup (by norm_num)
-  rcases ((hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 7))))) with hbot | htop
-  · exact hbot
-  · exfalso
-    have hcomm : IsMulCommutative (alternatingGroup (Fin 7)) := by
-      refine ⟨⟨fun x y => ?_⟩⟩
-      have hx : (x : alternatingGroup (Fin 7)) ∈ Subgroup.center (alternatingGroup (Fin 7)) := by
-        rw [htop]
-        trivial
-      exact (Subgroup.mem_center_iff.mp hx y).symm
-    exact a7_not_comm hcomm
 
 /-- Proposition 9 of Gorenstein--Walter, used at the start of Bender's
 Section 2: a minimal counterexample is simple. -/
@@ -1080,16 +923,12 @@ private lemma d8_is_dihedral4 : Nonempty (d8 ≃* DihedralGroup 4) := by
     rw [hord] at e
     exact ⟨e⟩
 
-private lemma card_alternatingGroupSeven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
-  decide
-
 private lemma card_d8 : Nat.card d8 = 8 := by
   rw [Nat.card_congr (d8_is_dihedral4.some.toEquiv), DihedralGroup.nat_card]
 
 public def sylowD8 : Sylow 2 (alternatingGroup (Fin 7)) := by
   refine Sylow.ofCard d8 ?_
-  rw [card_d8, card_alternatingGroupSeven]
+  rw [card_d8, card_alt7]
   rw [show (2520 : ℕ).factorization 2 = 3 by
     rw [show 2520 = 2 ^ 3 * 315 by norm_num]
     rw [Nat.factorization_mul (by norm_num) (by norm_num)]
@@ -1109,22 +948,6 @@ public lemma d8rho_mem_sylowD8 :
       (Subgroup.mem_zpowers (⟨d8rho, d8rho_mem⟩ : alternatingGroup (Fin 7)))
 
 -- center transport under a group iso
-public lemma center_eq_bot_of_mulEquiv {G : Type u} {H : Type v} [Group G] [Group H]
-    (e : G ≃* H) (hZ : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  apply le_bot_iff.mp
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hx' : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    rcases (e.surjective y) with ⟨z, hz⟩
-    rw [← hz]
-    simpa [map_mul] using congrArg e ((Subgroup.mem_center_iff.mp hx) z)
-  have hx'' : e x = 1 := Subgroup.mem_bot.mp (by rwa [hZ] at hx')
-  calc
-    x = e.symm (e x) := (e.symm_apply_apply x).symm
-    _ = e.symm 1 := by rw [hx'']
-    _ = 1 := map_one e.symm
 
 -- hZ for the A₇ branch: H ≅ A₇ (minimal normal with the A₇ quotient and
 -- trivial odd core) has trivial center
@@ -1139,7 +962,7 @@ public lemma center_eq_bot_of_A7_quotient
   have eHA : ↥H ≃* alternatingGroup (Fin 7) := by
     exact ((QuotientGroup.quotientMulEquivOfEq (G := ↥H) hOH).trans
       (QuotientGroup.quotientBot (G := ↥H))).symm.trans e7.some
-  exact center_eq_bot_of_mulEquiv eHA center_eq_bot_alternatingGroupSeven
+  exact center_eq_bot_of_mulEquiv eHA center_alt7
 
 public lemma hasDihedralSylowTwo_of_mulEquiv {G : Type u} {H : Type v} [Group G] [Group H]
     [Finite G] [Finite H] (e : G ≃* H) (hH : HasDihedralSylowTwo H) :
@@ -1180,7 +1003,7 @@ public lemma quotient_center_embed_aut
   group
   simp
 
-private lemma hasCyclicOrDihedral_of_hasDihedral {G : Type u} [Group G]
+public lemma hasCyclicOrDihedral_of_hasDihedral {G : Type u} [Group G]
     (h : HasDihedralSylowTwo G) : HasCyclicOrDihedralSylowTwo G := by
   intro S
   rcases (h S) with ⟨m, hm1, hd⟩
@@ -1375,3 +1198,290 @@ public lemma isDGroup_of_mulEquiv
 
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus
+
+public theorem not_sixteen_dvd_card_alt {p : ℕ} (hp : p = 5 ∨ p = 7) :
+    ¬ 16 ∣ Nat.card (alternatingGroup (Fin p)) := by
+  rcases hp with rfl | rfl
+  · rw [card_alternatingGroup_fin_five]; norm_num
+  · rw [card_alt7]; norm_num
+
+end CFSG.HardMathSupport.Curtis.NaturalModuleCensus
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- The cyclic subgroup generated by an involution consists only of the
+identity and that involution. -/
+public theorem _root_.CFSG.GorensteinWalter.eq_one_or_eq_of_mem_zpowers_involution_zassenhaus
+    {G : Type u} [Group G] [Finite G]
+    {a x : G} (ha : IsInvolution a)
+    (hx : x ∈ Subgroup.zpowers a) :
+    x = 1 ∨ x = a := by
+  let Z : Subgroup G := Subgroup.zpowers a
+  have haOrder : orderOf a = 2 :=
+    orderOf_eq_prime ha.2 ha.1
+  have hZcard : Nat.card Z = 2 := by
+    simp [Z, Nat.card_zpowers, haOrder]
+  have haZ : a ∈ Z := Subgroup.mem_zpowers a
+  have haZne : (⟨a, haZ⟩ : Z) ≠ 1 := by
+    intro heq
+    exact ha.1 (congrArg Subtype.val heq)
+  have hZeq : ∀ z : Z, z = 1 ∨ z = ⟨a, haZ⟩ := by
+    intro z
+    by_cases hz : z = 1
+    · exact Or.inl hz
+    · rcases (Nat.card_eq_two_iff' (1 : Z)).mp hZcard with
+        ⟨z0, _hz0ne, hz0uniq⟩
+      exact Or.inr
+        ((hz0uniq z hz).trans (hz0uniq ⟨a, haZ⟩ haZne).symm)
+  rcases hZeq ⟨x, hx⟩ with hx1 | hxa
+  · exact Or.inl (congrArg Subtype.val hx1)
+  · exact Or.inr (congrArg Subtype.val hxa)
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.RankThree.PartTwo.Sec14.L3PGLU27
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.ug82_card_map_eq_of_ker_eq {G H₁ H₂ : Type*} [Group G] [Group H₁] [Group H₂]
+    (φ₁ : G →* H₁) (φ₂ : G →* H₂) (hk : φ₁.ker = φ₂.ker) (Y : Subgroup G) :
+    Nat.card (Y.map φ₁) = Nat.card (Y.map φ₂) := by
+  rw [card_map_eq_card_quotient_ker φ₁, card_map_eq_card_quotient_ker φ₂, ← MonoidHom.comap_ker,
+    ← MonoidHom.comap_ker, hk]
+
+end CFSG.RankThree.PartTwo.Sec14.L3PGLU27
+
+namespace CFSG.GH74.Generic.BProg.B3.S3KG
+open CFSG.GorensteinWalter
+variable {F : Type} [Field F] [Finite F]
+
+public theorem _root_.CFSG.ComponentClassification.AutL2Facts.isOddPrimePower_of_ringChar (hF : ringChar F ≠ 2) : IsOddPrimePower (Nat.card F) := by
+  have : Fintype F := Fintype.ofFinite F
+  obtain ⟨n, hp, hcard⟩ := FiniteField.card F (ringChar F)
+  exact ⟨ringChar F, n, hp, hp.odd_of_ne_two hF, n.pos, by rw [Nat.card_eq_fintype_card, hcard]⟩
+
+end CFSG.GH74.Generic.BProg.B3.S3KG
+
+namespace CFSG.ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD
+open scoped Pointwise commutatorElement
+open CFSG.GorensteinWalter (IsOddPrimePower)
+
+public theorem three_le_of_isOddPrimePower {q : ℕ} (hq : IsOddPrimePower q) : 3 ≤ q := by
+  obtain ⟨p, f, hp, hpodd, hf, rfl⟩ := hq
+  have hp3 : 3 ≤ p := by
+    have := hp.two_le
+    obtain ⟨c, rfl⟩ := hpodd
+    omega
+  exact hp3.trans (Nat.le_self_pow (by omega) p)
+
+end CFSG.ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD
+
+namespace CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+universe u
+open CFSG.GorensteinWalter
+
+public theorem oddPrimePower_of_odd_card (K : Type u) [Field K] [Finite K]
+    (hodd : Odd (Nat.card K)) : IsOddPrimePower (Nat.card K) := by
+  let : Fintype K := Fintype.ofFinite K
+  obtain ⟨p, _hpchar, f, hp, hcard⟩ := FiniteField.card' K
+  have hcard' : Nat.card K = p ^ (f : ℕ) := by
+    rwa [Nat.card_eq_fintype_card]
+  have hpodd : Odd p := by
+    apply (Nat.odd_pow_iff f.ne_zero).mp
+    rwa [← hcard']
+  exact ⟨p, f, hp, hpodd, f.pos, hcard'⟩
+
+end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+namespace CFSG.Quasithin.E2.E22N.E111L
+open CFSG.GorensteinWalter
+variable {p : ℕ} [Fact p.Prime]
+
+public theorem isOddPrimePower_zmod (hp2 : p ≠ 2) : IsOddPrimePower (Nat.card (ZMod p)) :=
+  ⟨p, 1, Fact.out, (Fact.out : p.Prime).odd_of_ne_two hp2, le_rfl, by simp⟩
+
+end CFSG.Quasithin.E2.E22N.E111L
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P85
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec18.isOddPrimePower189 {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
+    CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F) := by
+  have := Fintype.ofFinite F
+  obtain ⟨p, _, n, hp, hcard⟩ := FiniteField.card' F
+  have hq : Nat.card F = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
+  refine ⟨p, n, hp, ?_, n.pos, hq⟩
+  by_contra hpo
+  have h2 : p = 2 := by
+    rcases hp.eq_two_or_odd' with h2 | h2
+    · exact h2
+    · exact absurd h2 hpo
+  have hq2 : Even (Nat.card F) := by
+    rw [hq, h2]
+    exact (Nat.even_pow.mpr ⟨even_two, n.pos.ne'⟩)
+  exact (Nat.not_even_iff_odd.mpr h) hq2
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P85
+
+namespace CFSG.GH72
+open scoped MatrixGroups
+open CFSG.GorensteinWalter (PSL2 PGL2 IsOddPrimePower HasDihedralSylowTwo)
+
+end CFSG.GH72
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem isInvolution_conj
+    {G : Type u} [Group G] {s x : G} (hx : IsInvolution x) :
+    IsInvolution (s * x * s⁻¹) := by
+  refine ⟨?_, ?_⟩
+  · intro h
+    apply hx.1
+    calc
+      x = s⁻¹ * (s * x * s⁻¹) * s := by group
+      _ = 1 := by simp [h]
+  · calc
+      (s * x * s⁻¹) ^ 2 = (s * x * s⁻¹) * (s * x * s⁻¹) := by rw [pow_two]
+      _ = s * (x * x) * s⁻¹ := by group
+      _ = s * 1 * s⁻¹ := by
+        rw [show x * x = 1 from (by simpa [pow_two] using hx.2)]
+      _ = 1 := by
+        group
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- An involution does not lie in an odd-order subgroup. -/
+public theorem involution_not_mem_of_odd_card
+    {G : Type u} [Group G] [Finite G]
+    (H : Subgroup G) (hHodd : Odd (Nat.card H)) {t : G}
+    (ht : IsInvolution t) : t ∉ H := by
+  intro htH
+  have hdvd : orderOf t ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H htH
+  have hord2 : orderOf t = 2 := orderOf_eq_prime ht.2 ht.1
+  exact hHodd.not_two_dvd_nat (by simpa [hord2] using hdvd)
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.EvenSporadicStandard.TwoHS
+open Subgroup
+variable {C : Type*} [Group C] [Finite C]
+
+end CFSG.EvenSporadicStandard.TwoHS
+
+namespace CFSG.EvenSporadicStandard.M24Std.DRes
+
+public theorem alt6_commutator_sub :
+    ⁅alternatingGroup (Fin 6), alternatingGroup (Fin 6)⁆ = alternatingGroup (Fin 6) := by
+  have h : ⁅(⊤ : Subgroup (alternatingGroup (Fin 6))), ⊤⁆ = ⊤ := commutator_alt_six
+  have h2 := congrArg (Subgroup.map (alternatingGroup (Fin 6)).subtype) h
+  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h2
+  exact h2
+
+end CFSG.EvenSporadicStandard.M24Std.DRes
+
+namespace CFSG.RankThree.PartOne.Extract
+open Subgroup
+open CFSG
+variable {H : Type*} [Group H]
+
+public theorem _root_.CFSG.Timmesfeld.Bridge.pCore_two_quotient_pCore_eq_bot [Finite H] : pCore 2 (H ⧸ pCore 2 H) = ⊥ := by
+  set J := pCore 2 H with hJ
+  set O := pCore 2 (H ⧸ J) with hO
+  set π := QuotientGroup.mk' J with hπ
+  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective J
+  have hK : IsPGroup 2 (O.comap π) := by
+    obtain ⟨a, ha⟩ := (pCore_isPGroup : IsPGroup 2 J).exists_card_eq
+    obtain ⟨c, hc⟩ := (pCore_isPGroup : IsPGroup 2 O).exists_card_eq
+    exact IsPGroup.of_card (n := a + c) (by rw [HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk, ha, hc, pow_add])
+  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
+  have hKJ : O.comap π ≤ J := le_sSup ⟨hKn, hK⟩
+  rw [eq_bot_iff]
+  calc O = (O.comap π).map π := (map_comap_eq_self_of_surjective hπs O).symm
+    _ ≤ J.map π := map_mono hKJ
+    _ = ⊥ := QuotientGroup.map_mk'_self J
+
+end CFSG.RankThree.PartOne.Extract
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.I21L
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+
+public theorem pglP_finite (F : Type) [Field F] [Finite F] : Finite (PGL2 F) :=
+  Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
+
+end CFSG.LocalAnalysis.EvenBN.Tits.I21L
+
+namespace CFSG
+
+public theorem center_eq_bot_six {K : Type*} [Group K] (e₀ : K ≃* alternatingGroup (Fin 6)) :
+    Subgroup.center K = ⊥ := by
+  rw [eq_bot_iff]
+  intro z hz
+  have hcenter : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
+    alternatingGroup.center_eq_bot (by simp)
+  have hmem : e₀ z ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
+    rw [Subgroup.mem_center_iff]
+    intro y
+    have h1 := Subgroup.mem_center_iff.mp hz (e₀.symm y)
+    have h2 := congrArg e₀ h1
+    simpa using h2
+  rw [hcenter, Subgroup.mem_bot] at hmem
+  rw [Subgroup.mem_bot]
+  exact e₀.injective (hmem.trans (map_one e₀).symm)
+
+end CFSG
+
+namespace CFSG.ABGLocalTools
+open CFSG.GorensteinWalter (PSL2 PGL2 IsOddPrimePower)
+variable {F : Type*} [Field F]
+
+public theorem isOddPrimePower_card [Finite F] (hodd : Odd (Nat.card F)) :
+    IsOddPrimePower (Nat.card F) := by
+  classical
+  have : Fintype F := Fintype.ofFinite F
+  obtain ⟨r, hr, n, hrp, hn⟩ := FiniteField.card' (K := F)
+  rw [← Nat.card_eq_fintype_card] at hn
+  refine ⟨r, n, hrp, ?_, n.pos, hn⟩
+  rcases hrp.eq_two_or_odd' with h | h
+  · exfalso
+    rw [hn, h] at hodd
+    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, n.ne_zero⟩)
+  · exact h
+
+end CFSG.ABGLocalTools
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public lemma _root_.CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2.odd_card_of_isOddPrimePower {K : Type u} [Field K] [Finite K]
+    (hodd : IsOddPrimePower (Nat.card K)) : Odd (Nat.card K) := by
+  rcases hodd with ⟨p, n, hp, hpOdd, hn, hcard⟩
+  rw [hcard]
+  exact hpOdd.pow
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GH74.GLS.C3.Layer1.Thm1
+
+public theorem isOddPrimePower_of_odd (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
+    GorensteinWalter.IsOddPrimePower (Nat.card F) := by
+  have := Fintype.ofFinite F
+  obtain ⟨p, hp⟩ := CharP.exists F
+  have := hp
+  obtain ⟨n, hpp, hn⟩ := FiniteField.card F p
+  refine ⟨p, n, hpp, ?_, n.pos, ?_⟩
+  · by_contra hp2
+    rw [Nat.not_odd_iff_even] at hp2
+    have : Even (Nat.card F) := by
+      rw [Nat.card_eq_fintype_card, hn]
+      exact Nat.even_pow.2 ⟨hp2, PNat.ne_zero n⟩
+    exact (Nat.not_even_iff_odd.2 hodd) this
+  · rw [Nat.card_eq_fintype_card, hn]
+
+end CFSG.GH74.GLS.C3.Layer1.Thm1

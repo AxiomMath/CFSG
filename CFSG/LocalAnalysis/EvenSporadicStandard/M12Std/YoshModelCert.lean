@@ -24,7 +24,7 @@ theorem modelFacts_parts :
     (∀ k, k < 2 → l7Check 1 k = true ∧ l8Check 1 k = true) ∧
     sylowHomCheckAll = true := by
   have h : modelFactsCheck = true := by
-    have h0 := yoshQ_check
+    have h0 := Certificates.certificate450002
     simp only [yoshQCheck, Bool.and_eq_true] at h0
     exact h0.2
   unfold modelFactsCheck fusionCheck at h

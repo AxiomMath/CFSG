@@ -11,22 +11,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.RankThree.PartOne.KE8F CFSG.StandardType.TableBExc.E6Three
   CFSG.SeitzReduction CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem kGL_wordProd_smul_E6 (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    (coxeterSystem Tag.E6).wordProd ω • v = List.foldr (fun i x => reflect Tag.E6 i x) v ω := by
-  induction ω generalizing v with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul]; rfl
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
-    rfl
-
-private theorem kGL_wordProd_inv_smul_E6 (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    ((coxeterSystem Tag.E6).wordProd ω)⁻¹ • v = List.foldl (fun x i => reflect Tag.E6 i x) v ω := by
-  induction ω generalizing v with
-  | nil => rw [CoxeterSystem.wordProd_nil, inv_one, one_smul]; rfl
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_inv_rev, simple_inv, mul_smul, ih, simple_smul]
-    rfl
-
 private def kGLE6PerpTable : List ((Fin Tag.E6.rank → ℤ) × List (Fin Tag.E6.rank)) :=
   [(![-1,0,-1,-1,-1,-1], [5,4,3,2,0]),
    (![-1,0,-1,-1,-1,0], [4,5,4,3,2,0]),
@@ -102,7 +86,7 @@ private theorem kGL_image_wordProd_D4std :
       have hpre : ((coxeterSystem Tag.E6).wordProd kGLE6D4Word)⁻¹ • γ = δ := by
         rw [← hwδ, inv_smul_smul]
       have hfold : List.foldl (fun x i => reflect Tag.E6 i x) γ kGLE6D4Word = δ := by
-        rw [← hpre, kGL_wordProd_inv_smul_E6]
+        rw [← hpre, HardMathSupport.Timmesfeld.CrossChar.wordProd_inv_smul_E6]
       refine ⟨?_, ?_⟩
       · exact hwδ ▸ IsRoot.smul hδ.1 _
       · rw [← hiff, hfold]
@@ -112,7 +96,7 @@ private theorem kGL_image_wordProd_D4std :
       · exact IsRoot.smul hγroot _
       · have hfold : List.foldl (fun x i => reflect Tag.E6 i x) γ kGLE6D4Word =
             ((coxeterSystem Tag.E6).wordProd kGLE6D4Word)⁻¹ • γ := by
-          rw [kGL_wordProd_inv_smul_E6]
+          rw [HardMathSupport.Timmesfeld.CrossChar.wordProd_inv_smul_E6]
         rw [← hfold]
         exact hiff.mpr hZ
       · rw [smul_inv_smul]
@@ -189,7 +173,7 @@ private theorem kGL_zmodPowHom_ofAdd_eq_one_iff {K : Type} [Field K] {ζ : Kˣ}
     rw [h]
     simp
 
-private theorem kGL_sum_mul_kgExpVec (γ β : Fin Tag.E6.rank → ℤ) :
+public theorem kGL_sum_mul_kgExpVec (γ β : Fin Tag.E6.rank → ℤ) :
     (∑ i, ((γ i : ℤ) : ZMod 3) * kgExpVec β i) = ((iform γ β : ℤ) : ZMod 3) := by
   rw [iform_E6_eq]
   have h : (∑ i, ((γ i : ℤ) : ZMod 3) * kgExpVec β i) =
@@ -272,20 +256,6 @@ theorem famKernel_kgExpVec_pair {K : Type} [Field K] {ζ : Kˣ} (hζo : orderOf 
     · exact (rootChar_zetaVec_kgExpVec_eq_one_iff hζo hζ β γ).mpr
         ((iform_zmod_three_eq_zero_iff hγ hβ).mpr h2)
 
-private theorem kGL_image_smul_setOf_iform (w : WeylGroup Tag.E6) (v : Fin Tag.E6.rank → ℤ)
-    (P : ℤ → Prop) :
-    (fun γ => w • γ) '' {γ | IsRoot Tag.E6 γ ∧ P (iform γ v)} =
-      {γ | IsRoot Tag.E6 γ ∧ P (iform γ (w • v))} := by
-  ext γ
-  constructor
-  · rintro ⟨δ, ⟨hδ, hP⟩, rfl⟩
-    exact ⟨IsRoot.smul hδ w, by rwa [iform_smul]⟩
-  · rintro ⟨hγ, hP⟩
-    refine ⟨w⁻¹ • γ, ⟨IsRoot.smul hγ w⁻¹, ?_⟩, smul_inv_smul w γ⟩
-    have e : iform (w⁻¹ • γ) v = iform γ (w • v) := by
-      rw [← iform_smul w, smul_inv_smul]
-    rwa [e]
-
 private theorem kGL_image_smul_setOf_iform₂ (w : WeylGroup Tag.E6)
     (u v : Fin Tag.E6.rank → ℤ) (R : ℤ → ℤ → Prop) :
     (fun γ => w • γ) '' {γ | IsRoot Tag.E6 γ ∧ R (iform γ u) (iform γ v)} =
@@ -325,10 +295,10 @@ theorem exists_weyl_smul_orthPair {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoo
     rw [← hw₁, iform_smul, iform_comm β α, hαβ]
   obtain ⟨ω, -, hω1, hω2⟩ := kGL_exists_perpWord (mem_rootFinset.mpr hβ₁root) hβ₁perp
   have hA : ((coxeterSystem Tag.E6).wordProd ω * w₁) • α = highRoot Tag.E6 := by
-    rw [mul_smul, hw₁, kGL_wordProd_smul_E6, hω1]
+    rw [mul_smul, hw₁, LieType.SeitzGeneration.ExcWideThree.rf_wordProd_smul_eq_foldr, hω1]
   have hB : ((coxeterSystem Tag.E6).wordProd ω * w₁) • β =
       (Pi.single 5 1 : Fin Tag.E6.rank → ℤ) := by
-    rw [mul_smul, kGL_wordProd_smul_E6, hω2]
+    rw [mul_smul, LieType.SeitzGeneration.ExcWideThree.rf_wordProd_smul_eq_foldr, hω2]
   refine ⟨((coxeterSystem Tag.E6).wordProd ω * w₁)⁻¹, ?_, ?_⟩
   · rw [← hA, inv_smul_smul]
   · rw [← hB, inv_smul_smul]
@@ -354,7 +324,7 @@ theorem exists_weyl_smul_a5 {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 
         (EPilot.mem_perpRoots_iff_iform (τ := Tag.E6) (Or.inl rfl)).mpr
           ⟨hγ, by rwa [iform_comm]⟩
       exact h.2
-  rw [hset, kGL_image_smul_setOf_iform (w := w⁻¹) (v := highRoot Tag.E6)
+  rw [hset, E6Pilot.image_smul_setOf_iform (w := w⁻¹) (v := highRoot Tag.E6)
     (P := fun n => n = 0), ← hw, inv_smul_smul]
 
 theorem exists_weyl_smul_d4 {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)

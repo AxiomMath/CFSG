@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU7Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,9 +30,6 @@ namespace Bar
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {U M V : Subgroup G} {x z : G}
 
-theorem odd_pPrimeCore (M : Subgroup G) : Odd (Nat.card (pPrimeCore 2 ↥M)) :=
-  Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥M))
-
 omit [Finite G] in
 theorem isPGroup_subgroupOf {T : Subgroup G} (hT : IsPGroup 2 T) (M : Subgroup G) :
     IsPGroup 2 ↥(T.subgroupOf M) := hT.comap_subtype
@@ -40,7 +41,7 @@ theorem eq_of_proj_eq {T : Subgroup G} (hT : IsPGroup 2 T) (hTM : T ≤ M) {a b 
   have h2 : (⟨a, hTM ha⟩ : ↥M)⁻¹ * ⟨b, hTM hb⟩ ∈ T.subgroupOf M :=
     (T.subgroupOf M).mul_mem ((T.subgroupOf M).inv_mem ha) hb
   have h3 : (⟨a, hTM ha⟩ : ↥M)⁻¹ * ⟨b, hTM hb⟩ ∈ T.subgroupOf M ⊓ pPrimeCore 2 ↥M := ⟨h2, h1⟩
-  rw [Gen.inf_eq_bot_of_isPGroup (isPGroup_subgroupOf hT M) (odd_pPrimeCore M),
+  rw [Quasithin.RonanF13.inf_eq_bot_of_odd (isPGroup_subgroupOf hT M) (odd_pPrimeCore M),
     Subgroup.mem_bot] at h3
   have h4 : (⟨a, hTM ha⟩ : ↥M) = ⟨b, hTM hb⟩ := inv_mul_eq_one.1 h3
   exact congrArg Subtype.val h4
@@ -60,7 +61,7 @@ theorem normalizer_lift {T : Subgroup G} (hT : IsPGroup 2 T) (hTM : T ≤ M) {g 
     intro t ht
     have htP : (⟨t, hTM ht⟩ : ↥M) ∈ T.subgroupOf M := ht
     exact (mem_normalizer_iff.1 hn _).1 htP
-  exact ⟨n, n.2, Gen.mem_normalizer_of_conj_le hconjT, hnn⟩
+  exact ⟨n, n.2, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hconjT, hnn⟩
 
 theorem exists_fpf (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
     (hcl : Concl189 S U M x hconf.x_mem) :
@@ -77,7 +78,7 @@ theorem exists_fpf (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
     rw [Subgroup.orderOf_coe, ha₀, MulEquiv.orderOf_eq e.symm σ, hσ]
   have hmem : (a₀ : Mbar M) ∈ normalizer
       ((barImage M (Tsub S U) : Subgroup (Mbar M)) : Set (Mbar M)) := by
-    have h1 : (a₀ : Mbar M) ∈ barImage M (Tsub S U) ⊔ Hh := mem_sup_right (hH₀Hh a₀.2)
+    have h1 : (a₀ : Mbar M) ∈ barImage M (Tsub S U) ⊔ Hh := Subgroup.mem_sup_right (hH₀Hh a₀.2)
     rw [← hN] at h1
     exact h1
   obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (a₀ : Mbar M)
@@ -103,7 +104,7 @@ theorem exists_fpf (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
   have h1 := hfpf (a₀ : Mbar M) a₀.2 hord _ hpbar hbar
   have h2 : (⟨p, hpM⟩ : ↥M) ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 h1
   have h3 : (⟨p, hpM⟩ : ↥M) ∈ (Tsub S U).subgroupOf M ⊓ pPrimeCore 2 ↥M := ⟨hpP, h2⟩
-  rw [Gen.inf_eq_bot_of_isPGroup (isPGroup_subgroupOf hTp M) (odd_pPrimeCore M),
+  rw [Quasithin.RonanF13.inf_eq_bot_of_odd (isPGroup_subgroupOf hTp M) (odd_pPrimeCore M),
     Subgroup.mem_bot] at h3
   exact hp1 (congrArg Subtype.val h3)
 

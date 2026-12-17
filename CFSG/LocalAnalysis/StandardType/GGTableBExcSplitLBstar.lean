@@ -7,6 +7,8 @@ public import CFSG.LieType.Chevalley.ToralCentralizerBruhat
 public import CFSG.LieType.Chevalley.CoordinateFieldFixedSubgroup
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -21,22 +23,6 @@ section Borel
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootChar_mulSingle (j : Fin τ.rank) (ζ : Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (Pi.mulSingle j ζ) v = ζ ^ v j := by
-  classical
-  rw [rootChar, Finset.prod_eq_single j]
-  · rw [Pi.mulSingle_eq_same]
-  · intro i _ hij
-    rw [Pi.mulSingle_eq_of_ne hij, one_zpow]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
-theorem rootDiagUnit_pow' {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit τ b ^ n = rootDiagUnit τ (b ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-
 theorem eq_one_of_mem_rootCharStabilizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {ζ : Kˣ}
     (hζo : orderOf ζ = p) {w : WeylGroup τ}
     (hw : ∀ j, w ∈ rootCharStabilizer (Pi.mulSingle j ζ)) : w = 1 := by
@@ -46,7 +32,7 @@ theorem eq_one_of_mem_rootCharStabilizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
       TableBExc.redMod τ p (TableBExc.liftMod τ p x) := by
     funext j
     have h1 := hw j (TableBExc.liftMod τ p x)
-    rw [rootChar_mulSingle, rootChar_mulSingle] at h1
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv] at h1
     have h2 := zpow_eq_zpow_iff_modEq.mp h1
     rw [hζo] at h2
     exact (ZMod.intCast_eq_intCast_iff _ _ _).mpr h2
@@ -139,9 +125,9 @@ theorem ggBstarElt_adjoint_of_nf {τ : Tag} {K : Type} [Field K] [Finite K] [Cha
       (v : ModGL τ K) = rootDiagUnit τ (Pi.mulSingle j ζ) := by
     intro j
     have hH := hfull (Pi.mulSingle j ζ)
-    refine ⟨⟨_, CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hH⟩,
+    refine ⟨⟨_, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hH⟩,
       ExcFrames.mem_torusPow_iff_coe.mpr ⟨hH, ?_⟩, rfl⟩
-    rw [rootDiagUnit_pow', ← Pi.mulSingle_pow, hζ, Pi.mulSingle_one, rootDiagUnit_one]
+    rw [LieType.Chevalley.rootDiagUnit_pow, ← Pi.mulSingle_pow, hζ, Pi.mulSingle_one, rootDiagUnit_one]
   obtain ⟨h₀, hh₀, u₀, hu₀, hau⟩ := exists_eq_mul_of_commute_mulSingle hp2 hζo a.2 fun j => by
     obtain ⟨v, hv, hveq⟩ := hdV j
     have h1 := haV v hv

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldP
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePrimeCentralizerSylow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeFlip
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePrimeCentralizerNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -83,7 +84,7 @@ theorem field_prime_core
     exact pow_orderOf_eq_one y
   obtain ⟨ty, htyX, htycomm, htyfiber, htyβ⟩ :=
     exists_centralizing_flip h.local_datum.distinguished_order ht hfiber hyB hyp hH1
-  have htyH : ty ∉ H := rightPairFlipFiber_not_mem hbeta htyfiber
+  have htyH : ty ∉ H := ProperTwoGeneratedCore.HighRankPair.not_mem_of_mem_rightPairFlipFiber hbeta htyfiber
   obtain ⟨hsimple, hnonab⟩ := minimalLocalFailure_nonabelian_simple h
   have hy1 : y ≠ 1 := by
     intro h1
@@ -97,9 +98,9 @@ theorem field_prime_core
     intro a ha b hb
     obtain ⟨x, hx, -⟩ := hX₀reg a ha b hb
     exact ⟨x, x.2, hx⟩
-  obtain ⟨r, hrE, hr1⟩ := exists_mem_ne_one_of_one_lt_card (E := E) (by rw [hEcard]; omega)
+  obtain ⟨r, hrE, hr1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := E) (by rw [hEcard]; omega)
   obtain ⟨h2tr, hprimes⟩ := centralizer_normal_two_hull h.local_datum h.central_sylow
-    (isPGroup_two_of_isElemAbelian hQ) hQclass hYH hX₀H htrans hrE hr1
+    (Quasithin.G92.isPGroup_two_of_elem hQ) hQclass hYH hX₀H htrans hrE hr1
   obtain ⟨hαΔ, hβΔ, hΔfix⟩ := centralizer_baseOrbit_basic hyH htyfiber htycomm
   have hpE : p ∣ Nat.card E - 1 := by
     rw [hEcard]

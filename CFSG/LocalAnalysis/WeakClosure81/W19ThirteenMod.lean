@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19VGJR
 public import CFSG.LocalAnalysis.WeakClosure81.NineDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -115,7 +116,7 @@ theorem thirteen_four_mod
         (le_sup_left.trans Subgroup.le_normalizer)
     · intro z hz
       obtain ⟨g, hg, rfl⟩ := mem_aHat.mp hz
-      apply E1.mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro y hy
       have hle : JR G ⊔ aHat G X ≤ (JR G ⊔ aHat G X).comap
           (MulAut.conj (SemidirectProduct.inr g : VG G)).toMonoidHom := by

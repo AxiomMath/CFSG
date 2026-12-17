@@ -10,24 +10,6 @@ open CFSG CFSG.RankThree.Asc83Table
 
 variable {X : Type} [Group X] [Finite X] {D : Subgroup X} {c d : X} {J : Subgroup X}
 
-theorem c_not_mem_zpowers_of_config (h : InnerConfig424 X D c d J) :
-    c ∉ Subgroup.zpowers d := by
-  intro hc
-  apply h.d_not_mem
-  have hDe := h.maximal.prop
-  have hc3 : c ^ 3 = 1 := hDe.2 c h.c_mem
-  have hd3 : d ^ 3 = 1 := hDe.2 d h.d_mem
-  have hd1 : d ≠ 1 := by
-    rintro rfl
-    exact h.c_ne_one (by simpa using hc)
-  have hle : Subgroup.zpowers c ≤ Subgroup.zpowers d := (Subgroup.zpowers_le).mpr hc
-  have hcard : Nat.card (Subgroup.zpowers d) ≤ Nat.card (Subgroup.zpowers c) := by
-    rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hc3 h.c_ne_one,
-      orderOf_eq_prime hd3 hd1]
-  have heq := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [heq]
-  exact Subgroup.mem_zpowers d
-
 theorem nonempty_autIn_dihedral_of_elements (h : InnerConfig424 X D c d J) {n₁ n₂ g : X}
     (h₁c : n₁ * c * n₁⁻¹ = c⁻¹) (h₁d : n₁ * d * n₁⁻¹ = d)
     (h₂c : n₂ * c * n₂⁻¹ = c) (h₂d : n₂ * d * n₂⁻¹ = d⁻¹)

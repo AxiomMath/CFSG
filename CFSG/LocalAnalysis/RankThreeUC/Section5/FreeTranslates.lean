@@ -4,6 +4,7 @@ public import Mathlib.Data.Set.Card
 import Mathlib.Algebra.Group.Submonoid.BigOperators
 import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -82,14 +83,6 @@ theorem prod_translates_fixed (B : Subgroup H) [Fintype B] (x : M) (b' : B) :
   rfl
 
 end Equivariant
-
-theorem card_subtype_ne_one (B : Type*) [Group B] [Finite B] :
-    Nat.card {b : B // b ≠ 1} = Nat.card B - 1 := by
-  classical
-  have := Fintype.ofFinite B
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  convert Fintype.card_subtype_compl (fun b : B => b = 1) using 2
-  simp
 
 section Counting
 
@@ -191,7 +184,7 @@ theorem exists_good_translate [Finite Δ] [Finite B] (hc : RegularConfig φ S B 
     rwa [hsD D₁, hsD D₂] at this
   have hle := Nat.card_le_card_of_injective f hinj
   have hcard : Nat.card ({b : B // b ≠ 1} × Γ × Γ) = (Nat.card B - 1) * Γ.ncard ^ 2 := by
-    rw [Nat.card_prod, Nat.card_prod, Nat.card_coe_set_eq, card_subtype_ne_one, pow_two]
+    rw [Nat.card_prod, Nat.card_prod, Nat.card_coe_set_eq, card_punctured, pow_two]
   omega
 
 end Counting

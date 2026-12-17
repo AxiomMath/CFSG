@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35ZMLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,7 +29,7 @@ theorem semilinear_dichotomy :
       commSpace_apply_mem (Submodule.mem_inf.1 hc).2⟩
   have hBJ : ∀ c ∈ B, J c ∈ B := fun c hc => Submodule.mem_inf.2
     ⟨commSpace_mem_of_commute (fun v => (hyJ v).symm) (Submodule.mem_inf.1 hc).1,
-      J_mem_commSpace hgJ (Submodule.mem_inf.1 hc).2⟩
+      AS35QIx.zeta_mem_commSpace hgJ (Submodule.mem_inf.1 hc).2⟩
   have hBσ : ∀ c ∈ B, σ c ∈ B := fun c hc => Submodule.mem_inf.2
     ⟨commSpace_mem_of_commute hσy (Submodule.mem_inf.1 hc).1,
       commSpace_mem_of_commute hσg (Submodule.mem_inf.1 hc).2⟩
@@ -39,7 +41,7 @@ theorem semilinear_dichotomy :
       refine Submodule.mem_inf.2 ⟨?_, ?_⟩
       · have hgw := commSpace_mem_of_commute (fun v => (hyg v).symm) hw
         exact Submodule.add_mem _ (commSpace_mem_of_commute (fun v => (hyg v).symm) hgw) hgw
-      · rw [← sub_eq_add_V]
+      · rw [← e_sub]
         exact sub_mem_commSpace g _
     exact g.injective (eq_of_add_eq_zero_V (hB0 _ h1))
   · right

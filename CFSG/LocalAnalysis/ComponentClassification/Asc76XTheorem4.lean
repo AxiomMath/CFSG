@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma316
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFacts
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XGoldschmidt
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -44,7 +45,7 @@ theorem MinCounter.false (hM : MinCounter Ω) (hI : Sec3Inputs) (hesc : Goldschm
   obtain ⟨T₀, hT₀⟩ := Sec3Setting.exists_sylow J₀
   have hT₀' := isSylowOf_iff_card.mp hT₀
   have hJ₀X : J₀ ≤ sSup (perp Ω K) := le_sSup (hΩ.mem_perp_of_le_normalizer hJ₀'.1 hJ₀'.2.2)
-  obtain ⟨P, hP, hT₀P⟩ := exists_isSylowOf_le (hT₀'.1.trans hJ₀X) (IsPGroup.of_card hT₀'.2)
+  obtain ⟨P, hP, hT₀P⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (hT₀'.1.trans hJ₀X) (IsPGroup.of_card hT₀'.2)
   obtain ⟨x, hx, hPx⟩ := exists_conj_of_isSylowOf hgood hP
   have hTS : rightConjugate T₀ x⁻¹ ≤ S := by
     intro y hy
@@ -56,7 +57,7 @@ theorem MinCounter.false (hM : MinCounter Ω) (hI : Sec3Inputs) (hesc : Goldschm
     exact h1.1
   have hc : Config Ω K (rightConjugate J₀ x⁻¹) R (rightConjugate T₀ x⁻¹) S :=
     ⟨hK, adj_rightConjugate_of_mem_normalizer hΩ.conj_mem hJ₀' (inv_mem (hXN hx)), hR,
-      isSylowOf_rightConjugate hT₀ x⁻¹, hS, hRS, hTS, hgood⟩
+      RankTwoSporadic.J2End.isSylowOf_conj hT₀ x⁻¹, hS, hRS, hTS, hgood⟩
   have h314 := hM.lemma314 hI.h22 hI.hB hI.h26 hI.h28 hK
   have hAn := hfin G Ω K _ R _ S hM hK hΩK (hM.lemma313 hI.h22 hI.hB hI.h26) h314.1 h314.2.1
     h314.2.2 hc.adjKJ hR hc.sylowT hS hRS hTS (fun L hL P hP hPS => hc.sylow_eq hM hI hL hP hPS)

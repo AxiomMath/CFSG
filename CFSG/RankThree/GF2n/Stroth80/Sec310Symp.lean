@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec3Stmt
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
 public import CFSG.RankThree.GF2n.Stroth80.Sec310MatRep
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.ClassicalGroups.Symplectic
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-theorem toGL_mulVec_equivFun {K : Type} [Field K] {W : Type} [AddCommGroup W] [Module K W]
-    {ι : Type} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι K W) (f : W ≃ₗ[K] W) (w : W) :
-    (b.toGL f : Matrix ι ι K) *ᵥ b.equivFun w = b.equivFun (f w) := by
-  have h1 : (Matrix.GeneralLinearGroup.toLin' b (b.toGL f)).toLinearEquiv w = f w := by
-    rw [Module.Basis.toLin'_toGL]
-    rfl
-  rw [Matrix.GeneralLinearGroup.toLin'_apply] at h1
-  apply b.equivFun.symm.injective
-  rw [LinearEquiv.symm_apply_apply, Module.Basis.equivFun_symm_apply, ← h1,
-    Fintype.linearCombination_apply]
-  rfl
 
 theorem exists_matrixRep_of_basis {K : Type} [Field K] {W : Type} [AddCommGroup W] [Module K W]
     {ι : Type} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι K W) {R : Type} [Group R]

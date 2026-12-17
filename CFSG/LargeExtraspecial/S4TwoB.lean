@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.S3bConj
 public import CFSG.LargeExtraspecial.S4Span
 public import CFSG.LargeExtraspecial.S4Weak
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -33,7 +35,7 @@ theorem le_normalizer_of_isPGroup_of_weaklyClosed {L P : Subgroup X} (hLP : L �
     have : (⟨y, hy⟩ : P) ∈ N := h ▸ mem_top _
     exact mem_subgroupOf.mp this
   obtain ⟨y, hyN, hyn⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent N hNlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent N hNlt)
   apply hyn
   have hLN : ∀ u (hu : u ∈ L), (⟨u, hLP hu⟩ : P) ∈ N := fun u hu =>
     mem_subgroupOf.mpr (le_normalizer hu)
@@ -41,7 +43,7 @@ theorem le_normalizer_of_isPGroup_of_weaklyClosed {L P : Subgroup X} (hLP : L �
     rintro _ ⟨u, hu, rfl⟩
     have := (mem_normalizer_iff.mp hyN _).mp (hLN u hu)
     exact mem_subgroupOf.mp this
-  exact mem_subgroupOf.mpr (mem_normalizer_of_map_conj_eq (hwc y hmap))
+  exact mem_subgroupOf.mpr (mem_normalizer_of_map_conj_eq' (hwc y hmap))
 
 theorem exists_mem_conj_eq_of_weaklyClosed {L K : Subgroup X} [K.Normal] (hLK : L ≤ K)
     (hL : IsPGroup 2 L)
@@ -87,13 +89,13 @@ theorem isReducible_of_le_centralizer (H : Hyp4 S g) {Z : Subgroup S.O} (hZ1 : Z
       intro l hl
       rw [← coe_mul_apply, ← hZL z hz l hl, coe_mul_apply, haL l hl]
     rw [H.fixSub_eq] at hmem
-    rcases CFSG.LargeExtraspecial.OrthoF2.mem_span_singleton_iff.mp hmem with h0 | h1
+    rcases mem_span_singleton_iff.mp hmem with h0 | h1
     · exact absurd ((LinearEquiv.map_eq_zero_iff _).mp h0)
-        (cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
+        (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
     · exact h1
   refine ⟨fixSub S Z, fun h => ?_, fun h => ?_, fun m v hv => ?_⟩
   · rw [h] at ha
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((Submodule.mem_bot _).mp ha)
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((Submodule.mem_bot _).mp ha)
   · obtain ⟨⟨z, hz⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hZ1
     apply hz1
     apply Subtype.ext
@@ -132,8 +134,8 @@ theorem isReducible_of_polar_eq_zero (H : Hyp4 S g)
       _ = 0 := h _
   refine ⟨W, fun hW => ?_, fun hW => ?_, fun m w hw => ?_⟩
   · rw [hW] at hvW
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((Submodule.mem_bot _).mp hvW)
-  · apply cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((Submodule.mem_bot _).mp hvW)
+  · apply Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
     refine S.q_nondegenerate.1 v fun y => isotropic_span hP v hvW y ?_
     change y ∈ W
     rw [hW]

@@ -160,7 +160,7 @@ theorem centralize_of_upper [Fintype F] (hF : Fintype.card F = 4) {k : ↥K} {a 
     (hk : α k = upperHom (Multiplicative.ofAdd (a, b, c))) {v : G} (hv : v ∈ V) :
     (k : G) * v = v * k := by
   have : CharP F 2 :=
-    FFC.charP_two_of_card_pow (n := 2) (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   obtain ⟨k₁, hk₁⟩ := s.surjα (upperHom (Multiplicative.ofAdd (a + b, 0, 0)))
   obtain ⟨k₂, hk₂⟩ := s.surjα (upperHom (Multiplicative.ofAdd (0, 0, c + b)))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Background.OrderingMax
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,35 +11,6 @@ namespace CFSG.Quasithin.S14110
 open CFSG.Open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem omegaOneCenter_le_self (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T := by
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  exact fun w hw => hw.1.1
-
-theorem centralizer_singleton_le_mc {T Mc : Subgroup G} (h : quasithinQTFE14Cat G T Mc) {z : G}
-    (hz : z ∈ quasithinOmegaOneCenter T) (hz1 : z ≠ 1) :
-    Subgroup.centralizer ({z} : Set G) ≤ Mc := by
-  have hzT : z ∈ T := omegaOneCenter_le_self T hz
-  set P : Subgroup G := Subgroup.zpowers z with hP
-  have hPp : IsPGroup 2 P := h.sylow.1.to_le (Subgroup.zpowers_le.mpr hzT)
-  have hP1 : P ≠ ⊥ := by
-    intro hb
-    exact hz1 ((Subgroup.zpowers_eq_bot).mp hb)
-  have hCN : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (P : Set G) := by
-    have : Subgroup.centralizer ({z} : Set G) = Subgroup.centralizer (P : Set G) := by
-      rw [hP, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [this]
-    exact Subgroup.centralizer_le_normalizer _
-  obtain ⟨M'', hM'', hNM''⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (P : Set G)) ⟨P, hP1, hPp, rfl⟩
-  have hCZ : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤ M'' := by
-    refine le_trans ?_ (hCN.trans hNM'')
-    exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hz)
-  have hM''eq : M'' = Mc := h.mc_unique M'' hM'' hCZ
-  rw [← hM''eq]
-  exact hCN.trans hNM''
 
 theorem exists_mem_omegaOneCenter_of_normalized {T U : Subgroup G} (hT : IsPGroup 2 T)
     (hUT : U ≤ T) (hU : U ≠ ⊥) (hn : T ≤ Subgroup.normalizer (U : Set G)) :
@@ -84,20 +56,6 @@ theorem exists_mem_omegaOneCenter_of_normalized {T U : Subgroup G} (hT : IsPGrou
   intro y hy
   exact (Commute.pow_right (show Commute y (w : G) from hwc y hy) _).eq
 
-omit [Finite G] in
-theorem conj_mem_centralizer {M X₀ : Subgroup G} (hn : M ≤ Subgroup.normalizer (X₀ : Set G))
-    {m k : G} (hm : m ∈ M) (hk : k ∈ Subgroup.centralizer (X₀ : Set G)) :
-    m * k * m⁻¹ ∈ Subgroup.centralizer (X₀ : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' : m⁻¹ * x * m ∈ X₀ := by
-    have := (Subgroup.mem_normalizer_iff.1 (hn (M.inv_mem hm)) x).1 hx
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.1 hk _ hx'
-  calc x * (m * k * m⁻¹) = m * ((m⁻¹ * x * m) * k) * m⁻¹ := by group
-    _ = m * (k * (m⁻¹ * x * m)) * m⁻¹ := by rw [h1]
-    _ = m * k * m⁻¹ * x := by group
-
 theorem eq_mc_of_centralizer_ne_bot {T Mc M X₀ U : Subgroup G} (h : quasithinQTFE14Cat G T Mc)
     (hM : InM T M) (hX₀M : X₀ ≤ M) (hX₀n : M ≤ Subgroup.normalizer (X₀ : Set G))
     (hcen : ∀ z ∈ X₀, (∀ y ∈ X₀, z * y = y * z) → z = 1)
@@ -127,7 +85,7 @@ theorem eq_mc_of_centralizer_ne_bot {T Mc M X₀ U : Subgroup G} (h : quasithinQ
     have key : ∀ s ∈ T, ∀ g ∈ T ⊓ Subgroup.centralizer (X₀ : Set G),
         s * g * s⁻¹ ∈ T ⊓ Subgroup.centralizer (X₀ : Set G) := fun s hs g hg =>
       Subgroup.mem_inf.2 ⟨T.mul_mem (T.mul_mem hs hg.1) (T.inv_mem hs),
-        conj_mem_centralizer hX₀n (hTM hs) hg.2⟩
+        conj_mem_centralizer_of_le hX₀n (hTM hs) hg.2⟩
     constructor
     · exact key t ht g
     · intro hg
@@ -196,7 +154,7 @@ theorem centralizer_eq_bot_of_centralizer_inf_eq_bot {T Mc M X₀ : Subgroup G}
       have : q * k * q⁻¹ * k⁻¹ = q * (k * q⁻¹ * k⁻¹) := by group
       rw [this]; exact Subgroup.mul_mem _ hq h1
     have h3 : q * k * q⁻¹ * k⁻¹ ∈ Subgroup.centralizer (X₀ : Set G) :=
-      Subgroup.mul_mem _ (conj_mem_centralizer hX₀n hqM hk.2) (inv_mem hk.2)
+      Subgroup.mul_mem _ (conj_mem_centralizer_of_le hX₀n hqM hk.2) (inv_mem hk.2)
     have h4 : q * k * q⁻¹ * k⁻¹ ∈ T ⊓ Subgroup.centralizer (X₀ : Set G) := ⟨hQT h2, h3⟩
     rw [hCT, Subgroup.mem_bot] at h4
     calc q * k = (q * k * q⁻¹ * k⁻¹) * k * q := by group

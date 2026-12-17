@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenCover
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Claim1Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -19,26 +21,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 @[expose] def Claim6Spec (H M S : Subgroup G) : Prop :=
   ∀ {α β α' : Geo H M}, Ctx H M S α β α' → ∀ {μ : Geo H M}, μ ∈ nbrs α' → Vn β ≤ Qv μ →
     stab α' ⊓ stab μ ≤ Subgroup.normalizer ((⁅Vn β, Vn α'⁆ ⊔ Zv α' : Subgroup G) : Set G)
-
-omit [Finite G] in
-theorem mem_normalizer_sup' {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ x : G, x ∈ Subgroup.normalizer (A : Set G) → x ∈ Subgroup.normalizer (B : Set G) →
-      ∀ h ∈ A ⊔ B, x * h * x⁻¹ ∈ A ⊔ B := by
-    intro x hxA hxB h hh
-    have hle : (A ⊔ B).map (MulAut.conj x).toMonoidHom ≤ A ⊔ B := by
-      rw [Subgroup.map_sup]
-      refine sup_le_sup ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hxA a).mp ha
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hxB a).mp ha
-    exact hle ⟨h, hh, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key g hA hB h, fun hh => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hh
-  simpa [mul_assoc] using this
 
 namespace Ctx
 
@@ -68,7 +50,7 @@ theorem Vn_alpha'_le_centralizer_δ (P : CritPath α β α') :
 theorem isElemAbelian_RV (P : CritPath α β α') :
     IsElemAbelian 2 (⁅Vn β, Vn α'⁆ ⊔ Vn P.δ) := by
   have hR : IsElemAbelian 2 ⁅Vn β, Vn α'⁆ :=
-    isElemAbelian_mono (isElemAbelian_Vn C.hA C.hb3 β) C.R_le_Vn_beta
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_Vn C.hA C.hb3 β) C.R_le_Vn_beta
   have hV := isElemAbelian_Vn C.hA C.hb3 P.δ
   have e : ⁅Vn β, Vn α'⁆ ⊔ Vn P.δ = ⨆ i : Bool, cond i ⁅Vn β, Vn α'⁆ (Vn P.δ) := by
     rw [iSup_bool_eq]; rfl
@@ -79,10 +61,10 @@ theorem isElemAbelian_RV (P : CritPath α β α') :
       y hy).symm
   intro i j x hx y hy
   cases i <;> cases j
-  · exact isElemAbelian_comm hV hx hy
+  · exact StandardType.a8nr_comm_of_mem hV hx hy
   · exact (hc y hy x hx).symm
   · exact hc x hx y hy
-  · exact isElemAbelian_comm hR hx hy
+  · exact StandardType.a8nr_comm_of_mem hR hx hy
 
 theorem Vn_beta_le_Qv_P_γ (P : CritPath α β α') : Vn β ≤ Qv P.γ :=
   C.Vn_le_Qv_of_dist C.vtype_beta (C.dist_beta_P_γ P).le
@@ -100,8 +82,8 @@ theorem stab_le_normalizer_RV (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim
   rw [← C.cover_eq h4 hH8 P hW]
   have hWδ : Wnn β ≤ stab P.δ := C.Wnn_le_stab_of_dist C.vtype_beta (C.dist_beta_P_δ P).le
   have hγ : P.γ ∈ nbrs P.δ := P.δ_adj (by omega)
-  have hQγ : Qv P.γ ≤ stab P.δ := Qv_le_stab_of_mem_nbrs C.hA (mem_nbrs_comm hγ)
-  refine sup_le (fun w hw => mem_normalizer_sup' ?_ (stab_le_normalizer_Vn _ (hWδ hw)))
+  have hQγ : Qv P.γ ≤ stab P.δ := Qv_le_stab_of_mem_nbrs C.hA (S42B1.nbrs_symm hγ)
+  refine sup_le (fun w hw => mem_normalizer_sup_of_mem ?_ (stab_le_normalizer_Vn _ (hWδ hw)))
     (fun q hq => ?_)
   · refine Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.mem_centralizer_iff]
@@ -112,9 +94,9 @@ theorem stab_le_normalizer_RV (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim
     have hα' : α' ∈ nbrs P.γ := P.γ_adj (by omega)
     have hqα : q ∈ stab α' ⊓ stab P.γ :=
       ⟨Qv_le_stab_of_mem_nbrs C.hA hα' hq, pCoreOf_le 2 _ hq⟩
-    have h1 := h6 C (mem_nbrs_comm hα') (C.Vn_beta_le_Qv_P_γ P) hqα
+    have h1 := h6 C (S42B1.nbrs_symm hα') (C.Vn_beta_le_Qv_P_γ P) hqα
     have h2 := stab_le_normalizer_Vn _ (hQγ hq)
-    have h3 := mem_normalizer_sup' h1 h2
+    have h3 := mem_normalizer_sup_of_mem h1 h2
     have e : ⁅Vn β, Vn α'⁆ ⊔ Zv α' ⊔ Vn P.δ = ⁅Vn β, Vn α'⁆ ⊔ Vn P.δ := by
       rw [sup_assoc, sup_eq_right.mpr (C.Zv_alpha'_le_Vn_P_δ P)]
     rwa [e] at h3
@@ -126,7 +108,7 @@ theorem isSec_RV (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6Spec H M S)
   normN := C.stab_le_normalizer_RV h4 hH8 h6 P hW
   normL := stab_le_normalizer_Vn _
   comm := fun x hx y hy => by
-    rw [isElemAbelian_comm (C.isElemAbelian_RV P) hx hy, mul_inv_cancel_right, mul_inv_cancel]
+    rw [StandardType.a8nr_comm_of_mem (C.isElemAbelian_RV P) hx hy, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   sq := fun x hx => by
     rw [isElemAbelian_pow_eq_one (C.isElemAbelian_RV P) hx]

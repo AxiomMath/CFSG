@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14Ctx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -134,10 +135,10 @@ theorem exists_model_elements_swap (hS : OfourStruct X L₁ L₂ tb) (hT : IsSyl
   · rw [Nat.card_zpowers, hord]
   · intro u hu
     have h1 : τb u ∈ (commV L₁).map τb.toMonoidHom := ⟨u, hu, rfl⟩
-    rwa [commV_map_conjAut, hF.conj₁] at h1
+    rwa [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hF.conj₁] at h1
   · intro u hu
     have h1 : τb u ∈ (commV L₂).map τb.toMonoidHom := ⟨u, hu, rfl⟩
-    rwa [commV_map_conjAut, hF.conj₂] at h1
+    rwa [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hF.conj₂] at h1
 
 end Model
 
@@ -221,7 +222,7 @@ theorem RestHyp.exists_fusion_elements_t0 (r : RestHyp T Mc M V₁ V₂ Yp I L t
       have hxN : x ∈ Subgroup.normalizer (VZ T M : Set G) := hMN (hYpM (hXY hx))
       have hcN : (n⁻¹ * n')⁻¹ ∈ Subgroup.centralizer (VZ T M : Set G) := Subgroup.inv_mem _ hgV
       have h1 : x * (n⁻¹ * n')⁻¹ * x⁻¹ ∈ Subgroup.centralizer (VZ T M : Set G) := by
-        have := S153F.mem_normalizer_centralizer_of_mem_normalizer hxN
+        have := mem_normalizer_centralizer_of_mem_normalizer hxN
         exact (Subgroup.mem_normalizer_iff.mp this _).mp hcN
       have h2 : (n⁻¹ * n') * x * (n⁻¹ * n')⁻¹ ∈ X :=
         (Subgroup.mem_normalizer_iff.mp hgNX x).mp hx

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.Quasithin.H13.KG1468
 open CFSG.Open CFSG.Quasithin
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
 
 theorem card_oTwoUpper_of_A5 {H : Subgroup X}
     (hA5 : Nonempty (↥(oTwoUpper H) ⧸ CFSG.pCore 2 ↥(oTwoUpper H) ≃* alternatingGroup (Fin 5))) :
@@ -25,7 +22,7 @@ theorem card_oTwoUpper_of_A5 {H : Subgroup X}
     exact CFSG.LieType.BorelTits.pCore_isPGroup 2
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hR
   have hc := (CFSG.pCore 2 ↥(oTwoUpper H)).card_eq_card_quotient_mul_card_subgroup
-  rw [Nat.card_congr e.toEquiv, card_alt5, ha] at hc
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five, ha] at hc
   refine ⟨a, hc, ?_⟩
   have h1 : Nat.card (pCoreOf 2 (oTwoUpper H)) = Nat.card (Open.pCore 2 ↥(oTwoUpper H)) :=
     Subgroup.card_map_of_injective (oTwoUpper H).subtype_injective
@@ -75,32 +72,6 @@ theorem card_inf_mul_relIndex (A C : Subgroup X) :
   have h := Subgroup.card_mul_index ((A ⊓ C).subgroupOf A)
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h
 
-theorem exists_mem_center_of_normal {R A : Subgroup X} (hR : IsPGroup 2 R) (hAR : A ≤ R)
-    (hAN : R ≤ Subgroup.normalizer (A : Set X)) (hA : A ≠ ⊥) :
-    ∃ c ∈ A, c ≠ 1 ∧ ∀ r ∈ R, r * c = c * r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent R := hR.isNilpotent
-  let A' : Subgroup R := A.subgroupOf R
-  have hA'n : A'.Normal := ⟨fun a ha g => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (hAN g.2) a).mp ha⟩
-  have hA'ne : A' ≠ ⊥ := by
-    intro h
-    apply hA
-    rw [eq_bot_iff]
-    intro a ha
-    have : (⟨a, hAR ha⟩ : R) ∈ A' := ha
-    rw [h, Subgroup.mem_bot] at this
-    rw [Subgroup.mem_bot]
-    exact congrArg Subtype.val this
-  obtain ⟨⟨⟨c, hcR⟩, hc⟩, hc1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp (Group.IsNilpotent.inf_center_ne_bot_of_normal hA'ne)
-  have hcA : (⟨c, hcR⟩ : R) ∈ A' := (Subgroup.mem_inf.mp hc).1
-  have hcZ : (⟨c, hcR⟩ : R) ∈ Subgroup.center R := (Subgroup.mem_inf.mp hc).2
-  refine ⟨c, hcA, fun h => hc1 (Subtype.ext (Subtype.ext h)), fun r hr => ?_⟩
-  have := Subgroup.mem_center_iff.mp hcZ ⟨r, hr⟩
-  exact (congrArg Subtype.val this)
-
 theorem not_bigA_of_card_le {K₀ : Subgroup X} (hR : Nat.card (pCoreOf 2 K₀) ≤ 32) :
     ¬ ∃ A : Subgroup X, A ≤ pCoreOf 2 K₀ ∧ (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧
       K₀ ≤ Subgroup.normalizer (A : Set X) ∧
@@ -114,7 +85,7 @@ theorem not_bigA_of_card_le {K₀ : Subgroup X} (hR : Nat.card (pCoreOf 2 K₀) 
   · subst hA1
     rw [Subgroup.relIndex_bot_right] at h16
     omega
-  obtain ⟨c, hcA, hc1, hcZ⟩ := exists_mem_center_of_normal hR2 hAR (hRK.trans hAN) hA1
+  obtain ⟨c, hcA, hc1, hcZ⟩ := L32A.exists_ne_one_mem_center hR2 hAR (hRK.trans hAN) hA1
   have hcC : c ∈ A ⊓ Subgroup.centralizer (pCoreOf 2 K₀ : Set X) :=
     Subgroup.mem_inf.mpr ⟨hcA, Subgroup.mem_centralizer_iff.mpr hcZ⟩
   have h2C : 2 ≤ Nat.card ↥(A ⊓ Subgroup.centralizer (pCoreOf 2 K₀ : Set X)) := by
@@ -151,17 +122,6 @@ theorem le_normalizer_oTwoUpper (H : Subgroup X) :
   · intro hy
     have := key h⁻¹ (H.inv_mem hh) _ hy
     simpa [mul_assoc] using this
-
-theorem pCoreOf_oTwoUpper_le (H : Subgroup X) :
-    pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (Open.pCore 2 ↥(oTwoUpper H)).Characteristic :=
-    CFSG.LieType.BorelTits.pCore_characteristic 2
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (CFSG.Quasithin.oTwoUpper_le H))
-    ((le_normalizer_oTwoUpper H).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
 
 theorem not_A5_of_card {H : Subgroup X}
     (h : ¬ 5 ∣ Nat.card H ∨ 9 ∣ Nat.card H ∨ 7 ∣ Nat.card H ∨ 11 ∣ Nat.card H) :

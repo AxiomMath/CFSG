@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6InnerCompModel
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6UniqAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 open scoped commutatorElement
 
 namespace TwE6InnerAbs
-
-theorem ker_subgroupMap_le_center {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
-    (hker : π.ker ≤ Subgroup.center K) (J : Subgroup K) :
-    (π.subgroupMap J).ker ≤ Subgroup.center ↥J := fun b hb => by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hbk : (b : K) ∈ π.ker := by
-    have := congrArg Subtype.val hb
-    exact this
-  exact Subtype.ext (Subgroup.mem_center_iff.1 (hker hbk) (g : K))
 
 theorem isLieQuot_of_central_epi {H H' : Type*} [Group H] [Group H'] (hH : commutator H = ⊤)
     (ψ : H →* H') (hψ : Function.Surjective ψ) (hk : ψ.ker ≤ Subgroup.center H)
@@ -107,7 +98,7 @@ theorem bal209TwoInnerCompType_of_model (hM : TwE6InnerCompModel) : Bal209TwoInn
     rw [h1 3 y, hα3]
     rfl
   have hβ1 : β ≠ 1 := fun h =>
-    hα1 (TwE6UniqAbs.alpha_eq_one_of_beta_eq_one π hker α β hαβ hKq.1 h)
+    hα1 (KSF4SU3.alpha_eq_one_of_beta_eq_one π hker α β hαβ hKq.1 h)
   have hβk : β = MulAut.conj (π k') := by
     refine MulEquiv.ext fun q => ?_
     obtain ⟨y, rfl⟩ := hπs q
@@ -156,10 +147,10 @@ theorem bal209TwoInnerCompType_of_model (hM : TwE6InnerCompModel) : Bal209TwoInn
     have hmap : GLAPComponent 3 (fixSubgroup (MulAut.conj s))
         (((J.subgroupOf K).map π).map e.toMonoidHom) := by
       have h1 := glaPComponent_map Nat.prime_three e.toMonoidHom (coprime_ker_mulEquiv e _) hJ₂
-      rwa [← fixSubgroup_congr e β, hcongr] at h1
+      rwa [← LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr e β, hcongr] at h1
     have hfin := hM K' hcard4 σ hσ2 s hs3 hs1 _ hmap
     have h1 : IsLieQuot ↥((J.subgroupOf K).map π) TwE6TwoInnerCompIndex :=
-      Bal209F4Aux.isLieQuot_mulEquiv
+      Dickson.Bal207.Glue.isLieQuot_congr
         (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).symm hfin
     have hperf : Group.IsPerfect ↥(J.subgroupOf K) :=
       Subgroup.isPerfect_iff.2 (glaPComponent_perfect hJ₁)
@@ -167,7 +158,7 @@ theorem bal209TwoInnerCompType_of_model (hM : TwE6InnerCompModel) : Bal209TwoInn
       isLieQuot_of_central_epi hperf.commutator_eq_top (π.subgroupMap (J.subgroupOf K))
         (MonoidHom.subgroupMap_surjective π _) (ker_subgroupMap_le_center π hker _) h1
     have hJK : J ≤ K := hJ.1.trans inf_le_left
-    exact Bal209F4Aux.isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hJK) h2
+    exact Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJK) h2
   | _ => exact absurd hd (by simp [Bal209TwoIndex])
 
 end Main

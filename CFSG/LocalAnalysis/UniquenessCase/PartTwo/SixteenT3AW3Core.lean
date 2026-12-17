@@ -46,7 +46,7 @@ theorem s16t_w3_mem_sup (h : S16tW3Hyp Y X) {S : Subgroup (MulAut T)}
     rw [Subgroup.mem_normalizer_iff]
     intro p
     refine ⟨hconjP g hgX hg p, fun hp => ?_⟩
-    have h1 := hconjP g⁻¹ (X.inv_mem hgX) (fun i => s16t_w3_map_inv (hg i)) _ hp
+    have h1 := hconjP g⁻¹ (X.inv_mem hgX) (fun i => map_symm_eq (hg i)) _ hp
     rwa [show g⁻¹ * (g * p * g⁻¹) * g⁻¹⁻¹ = p by group] at h1
   let e : ι ≃ Fin 3 := Fintype.equivFinOfCardEq h.card_index
   have hτ3 : ρ ⟨f, hfX⟩ ^ 3 = 1 := by

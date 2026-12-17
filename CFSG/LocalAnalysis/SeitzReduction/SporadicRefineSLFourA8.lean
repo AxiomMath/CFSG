@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspL42Core
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSLFourBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,12 +18,6 @@ set_option maxRecDepth 100000 in
 theorem p0_centralizer_check : ∀ a ∈ p0L, pm a a ≠ pone →
     (p0L.filter (fun b => pm a b == pm b a)).length ≤ 16 := by
   decide +kernel
-
-theorem card_subtype_mem_le_length (l : List ℕ) : Nat.card {a // a ∈ l} ≤ l.length := by
-  classical
-  have e : {a // a ∈ l} ≃ ↥l.toFinset := Equiv.subtypeEquivRight fun a => by simp
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
-  exact List.toFinset_card_le l
 
 theorem card_le_sixteen_of_le_P0 {x : Perm (Fin 8)} (hx : x ∈ P0) (hx2 : x * x ≠ 1)
     {W : Subgroup (Perm (Fin 8))} (hW : W ≤ P0) (hWx : ∀ w ∈ W, w * x = x * w) :
@@ -44,12 +40,8 @@ theorem card_le_sixteen_of_le_P0 {x : Perm (Fin 8)} (hx : x ∈ P0) (hx2 : x * x
     intro a b hab
     exact Subtype.ext (pn_inj (congrArg Subtype.val hab))
   calc Nat.card W ≤ Nat.card {b // b ∈ l} := Nat.card_le_card_of_injective f hf
-    _ ≤ l.length := card_subtype_mem_le_length l
+    _ ≤ l.length := natCard_mem_le l
     _ ≤ 16 := hlen
-
-theorem card_alternatingGroup_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
 
 theorem card_P0_subgroupOf : Nat.card (P0.subgroupOf (alternatingGroup (Fin 8))) = 64 := by
   rw [Nat.card_congr (subgroupOfEquivOfLe P0_le_A8).toEquiv, card_P0]
@@ -58,10 +50,10 @@ theorem card_P0_eq_factorization :
     Nat.card (P0.subgroupOf (alternatingGroup (Fin 8))) =
       2 ^ (Nat.card (alternatingGroup (Fin 8))).factorization 2 := by
   have h6 : (2 ^ 6 * 315 : ℕ).factorization 2 = 6 := by
-    rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-  rw [card_P0_subgroupOf, card_alternatingGroup_eight,
+  rw [card_P0_subgroupOf, card_alt8,
     show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, h6]
   norm_num
 

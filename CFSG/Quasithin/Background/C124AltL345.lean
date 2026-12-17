@@ -19,14 +19,6 @@ theorem card_alt_five_six_seven {m : ℕ} (hm : m = 5 ∨ m = 6 ∨ m = 7) :
   · right; left; decide
   · right; right; decide
 
-theorem card_statedSL_four_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (StatedSL 4 K) = 20160 :=
-  CFSG.Open.StatedAPI.card_statedSL_four_of_card_eq_two hK
-
-theorem card_statedSL_five_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (StatedSL 5 K) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_of_card_eq_two hK
-
 theorem not_isL345Type_of_alt {Γ : Type} [Group Γ] [Finite Γ] {m : ℕ}
     (hm : m = 5 ∨ m = 6 ∨ m = 7) {z : ℕ} (hz : Odd z)
     (hcard : Nat.card Γ = Nat.card (alternatingGroup (Fin m)) * z) : ¬ IsL345Type Γ := by

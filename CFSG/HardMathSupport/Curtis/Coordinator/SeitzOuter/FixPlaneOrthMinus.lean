@@ -94,7 +94,7 @@ theorem fixPlaneGen_minus_rational
       simp [d0, q0, TauCeti.ValidLieTypeIndex.characteristic,
         TauCeti.ValidLieTypeIndex.fieldExponent]
     have hF0fin : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField d0) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     obtain ⟨b0, c0, hirr0, ⟨eD⟩⟩ :=
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         n q0 hv

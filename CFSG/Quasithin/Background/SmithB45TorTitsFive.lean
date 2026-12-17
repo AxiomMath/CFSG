@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45TorTits
 public import CFSG.GroupTheory.ElemAbelianPlaneAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,8 +54,8 @@ theorem two_pow_twenty_le_index_fixV {V : Type*} [CommGroup V] [Finite V]
     (r := σ (c⁻¹ * g * c)) ⟨_, hc, rfl⟩ (fun h1 => hne (hσ (h1.trans (map_one σ).symm)))
   have hconj : σ (c⁻¹ * g * c) = (σ c)⁻¹ * σ g * ((σ c)⁻¹)⁻¹ := by
     rw [inv_inv, map_mul, map_mul, map_inv]
-  rw [hconj, CFSG.QuasithinUnique.Setup.X5.index_fixV_conj,
-    CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_five] at h
+  rw [hconj, FixVLat.index_fixV_zpowers_conj,
+    orderOf_two_zmod_five] at h
   simpa using h
 
 end CFSG.Quasithin.B45Tor

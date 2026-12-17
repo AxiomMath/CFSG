@@ -49,7 +49,7 @@ theorem normalizer_le_of_two_le_pRank_inf_centralizer {p r : ℕ} [Fact p.Prime]
     have hXea : CFSG.Open.IsElemAbelian r X := CFSG.GroupTheory.isElemAbelian_of_card_prime hXcard
     have hXrank : 1 ≤ CFSG.Open.pRank r X :=
       CFSG.SectionRank.le_pRank hr.one_lt le_rfl hXea (by rw [hXcard, pow_one])
-    exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := r) (k := 1)
+    exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := r) (k := 1)
       hXE hXrank).trans hΓ
   intro Y hYB hYne
   have hYr : IsPGroup r Y := hB.to_le hYB
@@ -86,8 +86,8 @@ theorem rankThreeGamma_le_of_two_le_pRank_inf_centralizer {p r : ℕ} [Fact p.Pr
     (hF : 2 ≤ CFSG.Open.pRank p (M ⊓ Subgroup.centralizer (B : Set G))) :
     CFSG.Open.rankThreeGamma 1 r B ≤ M := by
   have hr := (Fact.out : r.Prime)
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall (p := r) (k := 1)
-    (P := B) (M := M) ?_
+  refine UniqueFourCatalog.glbCore_le_of (p := r) (k := 1)
+    (P := B) (X := M) ?_
   intro Q hQB hQrank
   have hQne : Q ≠ ⊥ := by
     intro hQbot

@@ -272,11 +272,6 @@ theorem eq_scalar_of_commute_sign_rot (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n)
   · rw [hij, hdiag j ⟨0, by omega⟩]
   · exact hoff i j hij
 
-theorem commutator_eq_self_of_isQuasisimple {G : Type*} [Group G] {H : Subgroup G}
-    (hH : IsQuasisimple H) : ⁅H, H⁆ = H := by
-  rw [← Subgroup.map_subtype_commutator, hH.1.commutator_eq_top, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
 theorem map_signSL (τ : K ≃+* K) (J : Finset (Fin n)) (hJ : Even J.card) :
     SpecialLinearGroup.map τ.toRingHom (signSL K J hJ) = signSL K J hJ := by
   apply Subtype.ext
@@ -375,7 +370,7 @@ theorem graphField_oddCoreIn_eq_bot [Finite K] {p e : ℕ} [Fact p.Prime] [CharP
     fun g hg => commute_oddCoreIn_of_fixed hinj hB (gfLift σ) (fieldAut_mul_dualAut_proj σ)
       (fun g hg => (gfLift_eq_iff hσσ g).2 hg) (fun _ hh _ hg => conj_mem_unitarySL hσσ hh hg)
       hq hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple (isQuasisimple_unitarySL hp2 hKe hn)
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (isQuasisimple_unitarySL hp2 hKe hn)
   have hex : ∀ g ∈ unitarySL n σ, (D : Matrix (Fin n) (Fin n) K) *
       ((SpecialLinearGroup.map τ.toRingHom g : SpecialLinearGroup (Fin n) K) :
         Matrix (Fin n) (Fin n) K) * ((D⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = g := by

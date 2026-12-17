@@ -6,6 +6,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.theorem_1_18
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinGrp
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Central3BInnerQHallHigman
 import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalPComponentCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,7 +18,7 @@ theorem coprime_card_of_perfect [Group.IsPerfect X] (h : CFSG.HasNormalPCompleme
     Nat.Coprime p (Nat.card X) := by
   obtain ⟨N, hN, hc, hq⟩ := h
   have := hN
-  rw [CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect N hq,
+  rw [eq_top_of_perfect_pgroup_quotient N hq,
     Subgroup.card_top] at hc
   exact hc
 

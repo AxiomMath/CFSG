@@ -7,11 +7,10 @@ public meta import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentTree
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.Co3Schreier.Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentModelInputs
-public import Certificates.Certificate3093
-public import Certificates.Certificate3089
-public import Certificates.Certificate2151
 public import Certificates.Certificate2152
-public import Certificates.Certificate2154
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import Certificates.Kernel.LocalComp.Co3IdentData
+import Certificates.Kernel.LocalComp.Co3IdentModel
 
 public section
 
@@ -27,7 +26,7 @@ theorem rep_letArr (l : Fin 7 × Bool) :
   cases b
   · rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from rfl, map_inv,
       FreeGroup.lift_apply_of]
-    exact rep_inv_of_isInvA (rep_gp hi) (gen_check.1 i hi)
+    exact rep_inv_of_isInvA (rep_gp hi) (CertificateChecks.KernelLC.Co3Id.facts.1 i hi)
   · rw [show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl, FreeGroup.lift_apply_of]
     exact rep_gp hi
 
@@ -37,7 +36,7 @@ theorem rep_wordArr : ∀ w : List (Fin 7 × Bool),
     rw [show (FreeGroup.mk ([] : List (Fin 7 × Bool))) = 1 from rfl, map_one]
     exact rep_idA
   | l :: w => by
-    rw [wordArr, show l :: w = [l] ++ w from rfl, lift_mk_append]
+    rw [wordArr, show l :: w = [l] ++ w from rfl, lift_append]
     exact rep_compA (rep_letArr l) (rep_wordArr w)
 
 theorem rep_posArr (l : List (Fin 7)) : Rep 276 (posArr l)
@@ -127,15 +126,6 @@ theorem rep_gArrs :
 
 @[expose] def hIdx (t : Array ℕ) : ℕ := hPos[hKey t]! - 1
 
-theorem model_enum_check :
-    treeTabOK 276 gArrs hPar hLab hList 4608 = true ∧ keysOK [0, 1] hList 4608 = true ∧
-    (∀ i < 7, isInvA 276 mGenArrs[i]! (invCand 276 mGenArrs[i]!) = true) ∧
-    conjTabOK 276 mGenArrs (mGenArrs.map (invCand 276)) cBFS.2.1 cBFS.2.2 cBFS.1 (genArr 0)
-      630 = true ∧
-    keysOK [0, 1, 2, 3] cBFS.1 630 = true ∧
-    (∀ k < 6, commutesA 276 (posArr (edgeFirst k)) (genArr 0) = true) :=
-  Certificates.certificate3093
-
 theorem mWord_edgeFirst_mem
     (k : ℕ) :
     mWord (edgeFirst k) ∈ edgeGroup
@@ -145,7 +135,7 @@ theorem mWord_edgeFirst_mem
     apply Subtype.ext
     rw [coe_mul, coe_mul, coe_ma]
     exact eq_of_eqA (rep_compA (rep_mWord (edgeFirst_letters k)) rep_g0)
-      (rep_compA rep_g0 (rep_mWord (edgeFirst_letters k))) (model_enum_check.2.2.2.2.2 k hk)
+      (rep_compA rep_g0 (rep_mWord (edgeFirst_letters k))) (CertificateChecks.KernelLC.Co3Id.facts3093.2.2.2.2.2 k hk)
   · rw [edgeFirst, List.getD_eq_default _ _ (by simpa [edgePairs] using hk)]
     exact edgeGroup.one_mem
 
@@ -196,13 +186,13 @@ theorem rep_eltH
     (hj : j < 4608) : Rep 276 hList[j]!
     (perm (eltH j)) := by
   rw [perm_eltH]
-  exact rep_treeTab model_enum_check.1 rep_gArrs j hj
+  exact rep_treeTab CertificateChecks.KernelLC.Co3Id.facts3093.1 rep_gArrs j hj
 
 theorem eltH_injOn
     {i j : ℕ}
     (hi : i < 4608) (hj : j < 4608)
     (h : eltH i = eltH j) : i = j :=
-  eq_of_rep_of_keysOK (by decide) model_enum_check.2.1 hi hj (rep_eltH hi)
+  eq_of_rep_of_keysOK (by decide) CertificateChecks.KernelLC.Co3Id.facts3093.2.1 hi hj (rep_eltH hi)
     (h ▸ rep_eltH hj)
 
 theorem le_card_edgeGroup :
@@ -251,14 +241,12 @@ theorem rep_conjTab {n : ℕ} {G Gi : Array (Array ℕ)} {par lab : Array ℕ}
       convert hr using 1
       group
 
-theorem mGenArrs_size : mGenArrs.size = 7 := by simp [mGenArrs, co3MArrs_size]
-
 theorem rep_mG_inv {k : ℕ}
     (hk : k < 7) :
     Rep 276 (mGenArrs.map (invCand 276))[k]! ((mG k : co3M) : Equiv.Perm (Fin 276))⁻¹ := by
-  rw [getElem!_pos _ k (by rw [Array.size_map, mGenArrs_size]; exact hk), Array.getElem_map,
-    ← getElem!_pos mGenArrs k (by rw [mGenArrs_size]; exact hk)]
-  exact rep_inv_of_isInvA (rep_mG hk) (model_enum_check.2.2.1 k hk)
+  rw [getElem!_pos _ k (by rw [Array.size_map, CertificateChecks.KernelLC.Co3Id.msize]; exact hk), Array.getElem_map,
+    ← getElem!_pos mGenArrs k (by rw [CertificateChecks.KernelLC.Co3Id.msize]; exact hk)]
+  exact rep_inv_of_isInvA (rep_mG hk) (CertificateChecks.KernelLC.Co3Id.facts3093.2.2.1 k hk)
 
 @[expose] noncomputable def conjM (j : ℕ) : co3M := treeEval cBFS.2.1 cBFS.2.2 mG j
 
@@ -269,9 +257,9 @@ theorem coe_conjM (j : ℕ) : ((conjM j : co3M) : Equiv.Perm (Fin 276)) =
 theorem rep_conjM
     {j : ℕ} (hj : j < 630) :
     Rep 276 cBFS.1[j]! (((conjM j)⁻¹ * ma * conjM j : co3M) : Equiv.Perm (Fin 276)) := by
-  have h := rep_conjTab model_enum_check.2.2.2.1 (x := fun k => ((mG k : co3M) : _))
-    (fun i hi => rep_mG (by rwa [mGenArrs_size] at hi))
-    (fun i hi => rep_mG_inv (by rwa [mGenArrs_size] at hi)) rep_g0 j hj
+  have h := rep_conjTab CertificateChecks.KernelLC.Co3Id.facts3093.2.2.2.1 (x := fun k => ((mG k : co3M) : _))
+    (fun i hi => rep_mG (by rwa [CertificateChecks.KernelLC.Co3Id.msize] at hi))
+    (fun i hi => rep_mG_inv (by rwa [CertificateChecks.KernelLC.Co3Id.msize] at hi)) rep_g0 j hj
   have e : (((conjM j)⁻¹ * ma * conjM j : co3M) : Equiv.Perm (Fin 276)) =
       (treeEval cBFS.2.1 cBFS.2.2 (fun k => ((mG k : co3M) : Equiv.Perm (Fin 276))) j)⁻¹ *
         gp 0 * treeEval cBFS.2.1 cBFS.2.2 (fun k => ((mG k : co3M) : Equiv.Perm (Fin 276))) j := by
@@ -286,7 +274,7 @@ theorem le_card_classA :
   have hinj : Function.Injective f := by
     intro i j h
     have h' := congrArg (fun x : classA => ((x : co3M) : Equiv.Perm (Fin 276))) h
-    exact Fin.ext (eq_of_rep_of_keysOK (by decide) model_enum_check.2.2.2.2.1 i.2 j.2
+    exact Fin.ext (eq_of_rep_of_keysOK (by decide) CertificateChecks.KernelLC.Co3Id.facts3093.2.2.2.2.1 i.2 j.2
       (rep_conjM i.2) (h' ▸ rep_conjM j.2))
   simpa using Nat.card_le_card_of_injective f hinj
 

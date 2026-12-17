@@ -68,7 +68,7 @@ theorem goodZ_of_kIDExcluded (k : Sec7Core4 G) (h5 : 5 ≤ k.p) (hno : KIDExclud
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   have hKQ : CFSG.Open.IsKGroup (↥H ⧸ K₀) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH K₀
+    Open.IsKGroup.quotient hKH K₀
   have hO : CFSG.pPrimeCore k.p (↥H ⧸ K₀) = ⊥ := CFSG.pPrimeCore_quotient_eq_bot hp
   have hrank : 2 ≤ CFSG.Open.pRank k.p (⊤ : Subgroup (↥H ⧸ K₀)) :=
     k.two_le_pRank_quotient_pPrimeCore hH

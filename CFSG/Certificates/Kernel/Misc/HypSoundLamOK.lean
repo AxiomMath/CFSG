@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.HypSoundLine
 public import Certificates.Data.Kernel.Misc.Hyp
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -24,7 +26,7 @@ private theorem hypLamOK_facts {UP PP : Nat} {PB LB : Nat → Nat} {PL : Nat →
   unfold lamOKK at h
   simp only [letB_eq, andB_eq, allL_lqt_iff, allN_lqt_iff, impB_eq, notB_eq,
     Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', Bool.not_eq_false', Nat.beq_eq,
-    Nat.blt_eq, lenN_misc_eq, nat_beq_eq_false_iff] at h
+    Nat.blt_eq, lenN_misc_eq, beq_false_iff] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, h2, h3, ?_⟩
   intro y hy hy0
@@ -68,7 +70,7 @@ private theorem hypLamOK_exists_testBit_land {a b : Nat} (h : Nat.land a b ≠ 0
 private theorem hypLamOK_allIn_not_or {T S : Nat}
     (h : Nat.land T (Nat.xor S (Nat.sub (Nat.shiftLeft 1 693) 1)) = 0) :
     allIn 0 693 (fun z => !(fl T)[z]! || (fl S)[z]!) = true := by
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   intro z _ hz
   cases hb : (fl T)[z]!
   · simp
@@ -152,11 +154,11 @@ theorem lamOKG_of {UL selL : List Nat} {UP PP : Nat} {PB LB : Nat → Nat} {PL :
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · simp [List.size_toArray, hlen]
-  · rw [allIn_iff']
+  · rw [KS.PK.mth_allIn_iff]
     intro i _ hi
     have hiL : i < selL.length := by omega
     have hseli : selL.toArray[i]! = selL[i]'hiL := by
-      rw [list_toArray_getElem!]
+      rw [arr_get]
       exact (List.getElem_eq_getD (h := hiL) 0).symm
     obtain ⟨hlt, hne, hbit⟩ := hsel (selL[i]'hiL) (List.getElem_mem hiL)
     rw [hseli]
@@ -166,7 +168,7 @@ theorem lamOKG_of {UL selL : List Nat} {UP PP : Nat} {PB LB : Nat → Nat} {PL :
     · simpa [bne_iff_ne] using hne
     · rw [fl_get (PB 0) hlt, ← bitK_eq_testBit]; exact hbit
   · simp
-  · rw [allIn_iff']
+  · rw [KS.PK.mth_allIn_iff]
     intro j _ hj
     have hflj : (Array.ofFn (n := 1024) fun i : Fin 1024 => fl (LB i))[j]! = fl (LB j) := by
       rw [getElem!_pos _ _ (by rw [Array.size_ofFn]; simpa using hj), Array.getElem_ofFn]
@@ -176,7 +178,7 @@ theorem lamOKG_of {UL selL : List Nat} {UP PP : Nat} {PB LB : Nat → Nat} {PL :
     · rw [fl_get (LB j) (by norm_num), ← bitK_eq_testBit]
       exact (hLB j hj).1
     · exact hypLamOK_allIn_not_or (hLB j hj).2
-    · rw [allIn_iff']
+    · rw [KS.PK.mth_allIn_iff]
       intro y _ hy
       by_cases hpy : (fl (PB 0))[y]! = false
       · simp [hpy]

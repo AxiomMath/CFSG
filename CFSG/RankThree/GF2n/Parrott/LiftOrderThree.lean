@@ -4,7 +4,7 @@ public import CFSG.RankThree.GF2n.Parrott.LocalData
 public import CFSG.GroupTheory.CentralizerQuotientCard
 public import CFSG.RankThree.GF2n.Parrott.PSp43Model
 public import Certificates.Certificate946005
-public import Certificates.Certificate2012
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -141,26 +141,6 @@ theorem orderOf_lift3 (x : QA45.originalSubgroup) (hx : orderOf x = 3) :
   · exact hz0ord
   · rw [orderOf_inv, hz0ord]
 
-theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nat.card (Subgroup.centralizer ({a} : Set A)) =
-      Nat.card (Subgroup.centralizer ({(e a)} : Set B)) := by
-  apply Nat.card_congr
-  refine Equiv.subtypeEquiv e.toEquiv ?_
-  intro x
-  change x ∈ Subgroup.centralizer ({a} : Set A) ↔
-    e x ∈ Subgroup.centralizer ({(e a)} : Set B)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc e x * e a = e (x * a) := by rw [map_mul]
-      _ = e (a * x) := by rw [h]
-      _ = e a * e x := by rw [map_mul]
-  · intro h
-    apply e.injective
-    calc e (x * a) = e x * e a := by rw [map_mul]
-      _ = e a * e x := h
-      _ = e (a * x) := by rw [map_mul]
-
 omit [Finite G] in
 theorem ker_qH : (qH D).ker = (J z).subgroupOf (H z) := by
   ext x
@@ -187,7 +167,7 @@ theorem card_centralizer_quotient_eq (a : ↥(H z)) :
   have hq : quotientEquivQA45 D (a : ↥(H z) ⧸ (J z).subgroupOf (H z)) = qH D a :=
     quotientEquivQA45_coe D a
   rw [← hq]
-  exact card_centralizer_mulEquiv (quotientEquivQA45 D)
+  exact card_centralizer_congr (quotientEquivQA45 D)
     (a : ↥(H z) ⧸ (J z).subgroupOf (H z))
 
 theorem card_centralizer_QA45_eq_filter (a : Equiv.Perm (Fin 45))
@@ -211,17 +191,17 @@ theorem orderOf_sigma1_subtype :
     orderOf (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup) = 3 := by
   apply orderOf_eq_prime
   · apply Subtype.ext
-    simpa using sigma1_cube
+    simpa using CertificateChecks.Parrott946.Alg.sigma1_cube
   · intro h
-    exact sigma1_ne_one (by simpa using congrArg Subtype.val h)
+    exact CertificateChecks.Parrott946.Alg.sigma1_ne_one (by simpa using congrArg Subtype.val h)
 
 theorem orderOf_sigma2_subtype :
     orderOf (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) = 3 := by
   apply orderOf_eq_prime
   · apply Subtype.ext
-    simpa using sigma2_cube
+    simpa using CertificateChecks.Parrott946.Alg.sigma2_cube
   · intro h
-    exact sigma2_ne_one (by simpa using congrArg Subtype.val h)
+    exact CertificateChecks.Parrott946.Alg.sigma2_ne_one (by simpa using congrArg Subtype.val h)
 
 noncomputable def sigma1H3 : ↥(H z) :=
   lift3 D ⟨sigma1, sigma1_mem_A⟩ orderOf_sigma1_subtype

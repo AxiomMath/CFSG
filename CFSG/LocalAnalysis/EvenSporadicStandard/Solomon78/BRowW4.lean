@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowAbstract
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowComponent
 public import CFSG.Monster.GMS.BabyCover
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,29 +21,11 @@ open Subgroup CFSG.Monster.GMS CFSG.Blueprint.NativeSporadic
   ∀ X : B, BabyInv 3 X → ∃ F : Subgroup B, F ≤ centralizer ({X} : Set B) ∧ IsSimpleGroup F ∧
     Nat.card F = 3311126603366400
 
-theorem exists_noncomm_of_isSimpleGroup {F : Type*} [Group F] [Finite F] [IsSimpleGroup F]
-    (h : ¬ (Nat.card F).Prime) : ∃ x y : F, x * y ≠ y * x := by
-  by_contra hcon
-  have hcomm : ∀ x y : F, x * y = y * x := fun x y => by
-    by_contra hxy
-    exact hcon ⟨x, y, hxy⟩
-  let _ : CommGroup F := { ‹Group F› with mul_comm := hcomm }
-  exact h (IsSimpleGroup.prime_card (α := F))
-
-theorem commute_of_mul_self_eq_one_aux {Y : Type*} [Group Y] {r s : Y} (hr : r * r = 1)
-    (hs : s * s = 1) (h : r * s * (r * s) = 1) : r * s = s * r := by
-  have h1 : r * s = (r * s)⁻¹ := eq_inv_of_mul_eq_one_left h
-  rw [h1, mul_inv_rev, inv_eq_of_mul_eq_one_right hr, inv_eq_of_mul_eq_one_right hs]
-
-theorem commute_of_conj_eq_aux {Y : Type*} [Group Y] {g a : Y} (h : g * a * g⁻¹ = a) :
-    g * a = a * g :=
-  mul_inv_eq_iff_eq_mul.1 h
-
 theorem baby_mul_self_eq_one {x : B} (h : orderOf x = 2) : x * x = 1 :=
-  mul_self_eq_one_of_orderOf_eq_two' (Y := B) h
+  mul_self_eq_one_of_orderOf_eq_two (G := B) h
 
 theorem baby_ne_one {x : B} (h : orderOf x = 2) : x ≠ 1 :=
-  ne_one_of_orderOf_eq_two (G := B) h
+  OddStandard.Solomon75.sca_ne_one (X := B) h
 
 theorem centerInvAt_babyInv_three (hT3 : BabyTableIII) (hT4 : BabyTableIV)
     (hF1 : BabyW1Commute) (hF : BabyF4Subgroup) {a : B} (ha : BabyInv 3 a) : CenterInvAt a := by
@@ -52,12 +41,12 @@ theorem centerInvAt_babyInv_three (hT3 : BabyTableIII) (hT4 : BabyTableIV)
   have hr2 : r * r = 1 := baby_mul_self_eq_one hr.1
   have hs2 : s * s = 1 := baby_mul_self_eq_one hs.1
   have hrsrs : r * s * (r * s) = 1 := baby_mul_self_eq_one hrs3.1
-  have hcomm : r * s = s * r := commute_of_mul_self_eq_one_aux (Y := B) hr2 hs2 hrsrs
+  have hcomm : r * s = s * r := comm_of_sq_eq_one (M := B) hr2 hs2 hrsrs
   have hrs_ne : r ≠ s := fun h => baby_ne_one hrs3.1 (by rw [← h]; exact hr2)
   obtain ⟨F, hFle, hFs, hFcard⟩ := hF (r * s) hrs3
   have hFnab : ∃ x y : F, x * y ≠ y * x := by
     have := hFs
-    refine exists_noncomm_of_isSimpleGroup (F := F) ?_
+    refine RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := F) ?_
     rw [hFcard]
     norm_num
   have hcardC : Nat.card (centralizer ({r * s} : Set B)) = 8 * Nat.card F := by
@@ -107,7 +96,7 @@ theorem centerInvAt_babyInv_three (hT3 : BabyTableIII) (hT4 : BabyTableIV)
           _ = (g * s * g⁻¹) * (g * (c * s * c⁻¹) * g⁻¹) := by group
           _ = s * r := by rw [e1, hgt]
           _ = r * s := hcomm.symm
-      exact commute_of_conj_eq_aux (Y := B) hconjrs
+      exact commute_of_conj_eq (G := B) hconjrs
     · calc g * c * r * (g * c)⁻¹ = g * (c * r * c⁻¹) * g⁻¹ := by group
         _ = g * s * g⁻¹ := by rw [hc]
         _ = s := e1

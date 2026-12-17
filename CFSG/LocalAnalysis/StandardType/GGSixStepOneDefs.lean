@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceSix
 public import CFSG.LocalAnalysis.StandardType.GGSixCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,10 +22,6 @@ variable {G : Type} [Group G] [Finite G]
   ⨆ (a : G) (_ : a ∈ LargeEvenLayer (ggG0 p B x L D J ⊓ Subgroup.centralizer {d})),
     J.map (MulAut.conj a).toMonoidHom
 
-omit [Finite G] in
-theorem largeEvenLayer_le (H : Subgroup G) : LargeEvenLayer H ≤ H :=
-  sSup_le fun _ hK => hK.1
-
 theorem le_ggKd (p : ℕ) (B : Subgroup G) (x : G) (L D J : Subgroup G) (d : G) :
     J ≤ ggKd p B x L D J d := by
   refine le_trans ?_ (le_iSup₂ (f := fun (a : G)
@@ -38,7 +35,7 @@ theorem ggKd_le {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgroup G} {d : G}
     ggKd p B x L D J d ≤ ggG0 p B x L D J ⊓ Subgroup.centralizer {d} := by
   refine iSup₂_le fun a ha => ?_
   rintro _ ⟨j, hj, rfl⟩
-  have ha' := largeEvenLayer_le _ ha
+  have ha' := ggLayer_le _ ha
   have hj' := hJ hj
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ ha' hj') (Subgroup.inv_mem _ ha')
@@ -174,7 +171,7 @@ theorem not_dvd_card_centralizer_ggG0_of_stdSub (hp : p.Prime) (hS : LargeEvenSS
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.mp (hS.2.2.2.1.1 hl)
-  exact not_dvd_card_of_isCyclic_of_mem_normalizer hox hxc (mem_normalizer_centralizer hxn)
+  exact not_dvd_card_of_isCyclic_of_mem_normalizer hox hxc (mem_normalizer_centralizer_of_mem hxn)
     (Subgroup.centralizer_le (fun l hl => (le_sup_left : L ≤ ggG0 p B x L D J) hl)) hxCL
     hS.2.2.2.2
 
@@ -292,7 +289,7 @@ theorem centralizer_eq_bot_of_signalizers {p : ℕ} {G₀ D J : Subgroup G} (hch
   have hcen : ∀ c ∈ Subgroup.centralizer (J : Set G), c ∈ Nn := fun c hc =>
     Subgroup.centralizer_le_normalizer (T' : Set G) (Subgroup.centralizer_le hT'J hc)
   have hDQ : D ≤ Subgroup.normalizer (Q : Set G) := fun d hd =>
-    mem_normalizer_pCoreOf (hcen d (hDJ hd))
+    ggMem_normalizer_pCoreOf (hcen d (hDJ hd))
   have hcop : Nat.Coprime p (Nat.card Q) := by
     rw [hk]
     exact Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
@@ -310,13 +307,13 @@ theorem centralizer_eq_bot_of_signalizers {p : ℕ} {G₀ D J : Subgroup G} (hch
     intro q hq
     have hw1 : q * c * q⁻¹ * c⁻¹ ∈ Q := by
       have h1 : c * q⁻¹ * c⁻¹ ∈ Q :=
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_pCoreOf (hXN hc)) q⁻¹).mp
+        (Subgroup.mem_normalizer_iff.mp (ggMem_normalizer_pCoreOf (hXN hc)) q⁻¹).mp
           (Q.inv_mem hq)
       have := Q.mul_mem hq h1
       simpa [mul_assoc] using this
     have hw2 : q * c * q⁻¹ * c⁻¹ ∈ X := by
       have h1 : q * c * q⁻¹ ∈ X :=
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (hQM hq)) c).mp hc
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem (hQM hq)) c).mp hc
       exact X.mul_mem h1 (X.inv_mem hc)
     have hw : q * c * q⁻¹ * c⁻¹ = 1 := by
       have := Subgroup.mem_inf.mpr ⟨hw1, hw2⟩
@@ -332,3 +329,45 @@ theorem centralizer_eq_bot_of_signalizers {p : ℕ} {G₀ D J : Subgroup G} (hch
 end LemmaNineFour
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.Assembly.LowTwoRank
+
+public theorem pow_four_le_card_of_ctx {G : Type} [Group G] [Finite G] {U : Type} [Group U]
+    {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {Δ : UniversalRootDatum U}
+    {t : StatedLieTag} {n f : ℕ} {ψ : U →* G}
+    (hctx : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) : p ^ 4 ≤ Nat.card B := by
+  have hB : Nat.card B = p ^ LargeEvenTwoLocalRank p G := hctx.sstar.1.2.1
+  have h4 : 4 ≤ LargeEvenTwoLocalRank p G := hctx.beta.2.2.2
+  rw [hB]
+  exact Nat.pow_le_pow_right hctx.prime.pos h4
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.SevOm
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.RootSystem
+open CFSG.Assembly.LowTwoRank
+
+public theorem _root_.CFSG.StandardType.GGSixCtxV2.pow_four_le_card_bstar {G : Type} [Group G] [Finite G] {U : Type} [Group U] {p : ℕ}
+    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {Δ : UniversalRootDatum U}
+    {t : StatedLieTag} {n f : ℕ} {ψ : U →* G} (hctx : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) :
+    p ^ 4 ≤ Nat.card Bs := by
+  have hBcard : Nat.card B = p ^ LargeEvenTwoLocalRank p G := hctx.sstar.1.2.1
+  have hBBs : Nat.card B ≤ Nat.card Bs := Subgroup.card_le_of_le hctx.bstar.1
+  calc p ^ 4 ≤ p ^ LargeEvenTwoLocalRank p G :=
+        Nat.pow_le_pow_right hctx.prime.pos hctx.beta.2.2.2
+    _ = Nat.card B := hBcard.symm
+    _ ≤ Nat.card Bs := hBBs
+
+end CFSG.StandardType.SevOm

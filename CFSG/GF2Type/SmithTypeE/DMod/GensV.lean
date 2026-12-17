@@ -4,7 +4,6 @@ public import CFSG.GF2Type.SmithTypeE.DMod.Act
 public import CFSG.GF2Type.SmithTypeE.DMod.Clifford
 public import Certificates.Data.Kernel.SmithD6.WtCheck
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Semi
 public import CFSG.Quasithin.Vol2.Ch5ModulesNat
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QLine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -14,18 +18,6 @@ open scoped IsMulCommutative MatrixGroups Matrix Pointwise commutatorElement
 open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL diagSL coe_diagSL)
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_normalizer {K : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (K : Set G)) :
-    t ∈ Subgroup.normalizer ((Subgroup.normalizer (K : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ ht hx) (Subgroup.inv_mem _ ht)
-  · intro hx
-    have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ ht) hx) ht
-    simpa [mul_assoc] using this
 
 @[expose] noncomputable def avgOn {N D : Subgroup G} [IsMulCommutative ↥N] [Fintype ↥D]
     (hD : D ≤ Subgroup.normalizer (N : Set G)) : ↥N →* ↥N where
@@ -45,7 +37,7 @@ theorem avgOn_of_mem_centralizer {N D : Subgroup G} [IsMulCommutative ↥N] [Fin
     avgOn hD x = x := by
   have hfix : ∀ δ : ↥D, conjAct N ⟨δ, hD δ.2⟩ x = x := fun δ => by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     show (δ : G) * x * (δ : G)⁻¹ = x
     rw [Subgroup.mem_centralizer_iff.mp hx δ δ.2, mul_inv_cancel_right]
   rw [avgOn_apply]
@@ -65,41 +57,6 @@ theorem avgOn_conj {N D : Subgroup G} [IsMulCommutative ↥N] [Fintype ↥D]
     rfl
   simp only [e]
   exact Equiv.prod_comp (Equiv.mulRight δ₁) (fun δ => conjAct N ⟨(δ : G), hD δ.2⟩ x)
-
-theorem exists_ne_zero_ne_one_of_two_lt_card {F : Type*} [Field F] [Finite F]
-    (hF : 2 < Nat.card F) :
-    ∃ c : F, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  have := Fintype.ofFinite F
-  by_contra hall
-  push Not at hall
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hall x hx]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 := Finset.card_le_two (a := (0 : F)) (b := 1)
-  omega
-
-theorem eq_one_of_mem_of_odd [Finite G] {D T : Subgroup G} (hD : Odd (Nat.card D))
-    (hT : IsPGroup 2 T) {x : G} (hxD : x ∈ D) (hxT : x ∈ T) : x = 1 := by
-  have hT' : Nat.card ↥(D ⊓ T) = 1 := by
-    have h1 : Nat.card ↥(D ⊓ T) ∣ Nat.card D := Subgroup.card_dvd_of_le inf_le_left
-    have h2 : IsPGroup 2 ↥(D ⊓ T) := hT.to_le inf_le_right
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := h2.exists_card_eq
-    rw [hk] at h1 ⊢
-    cases k with
-    | zero => rfl
-    | succ k =>
-      exfalso
-      have h3 : 2 ∣ Nat.card D := (dvd_pow_self 2 (Nat.succ_ne_zero k)).trans h1
-      exact (Nat.not_even_iff_odd.mpr hD) (even_iff_two_dvd.mpr h3)
-  have := Subgroup.eq_bot_of_card_eq _ hT'
-  have hx : x ∈ D ⊓ T := ⟨hxD, hxT⟩
-  rw [this, Subgroup.mem_bot] at hx
-  exact hx
 
 theorem Semi516.mem_centralizer_of_linear_line {F : Type} [Field F] [CharP F 2] {W : Subgroup G}
     (e : ↥W ≃* Multiplicative (Fin 1 → F)) {t : G} (ht : t ∈ Subgroup.normalizer (W : Set G))
@@ -137,7 +94,7 @@ theorem Semi516.mem_centralizer_of_linear_line {F : Type} [Field F] [CharP F 2] 
     have h2 := congrFun h1 0
     simp only [Pi.smul_apply, smul_eq_mul, mul_one] at h2
     exact h2.symm
-  have hc1 : c = 1 := Semi516.eq_one_of_pow_two_pow_eq_one hck
+  have hc1 : c = 1 := sk_eq_one_of_pow_two_pow hck
   rw [← Semi516.act_eq_one_iff e ht]
   refine Equiv.ext fun x => ?_
   rw [Equiv.Perm.one_apply]
@@ -152,12 +109,12 @@ variable {L N S : Subgroup G} {F : Type} [Field F] {ψ : ↥(autOn L N) ≃* SL(
 theorem not_le_centralizer (_hc : QCoord L N S F ψ Y) :
     ¬ L ≤ Subgroup.centralizer (N : Set G) := by
   intro hL
-  obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp (ψ.symm (unipSL 1)).2
+  obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm (unipSL 1)).2
   have h1 : ψ.symm (unipSL 1) = 1 := by
     apply Subtype.ext
     rw [← hg]
     ext w
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     show (g : G) * w * (g : G)⁻¹ = w
     rw [← Subgroup.mem_centralizer_iff.mp (hL hgL) w w.2, mul_inv_cancel_right]
   have h2 : unipSL (1 : F) = 1 := by
@@ -210,7 +167,7 @@ theorem T_le_normalizer_inf : T ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) 
 theorem T_le_normalizer_borel :
     T ≤ Subgroup.normalizer ((borelL T L : Subgroup G) : Set G) := fun _ ht =>
   Subgroup.inf_normalizer_le_normalizer_inf ⟨h.setting.le_normalizer ht,
-    mem_normalizer_normalizer (h.T_le_normalizer_inf ht)⟩
+    mem_normalizer_normalizer_of (h.T_le_normalizer_inf ht)⟩
 
 theorem borel_le_normalizer_P : borelL T L ≤ Subgroup.normalizer (h.P : Set G) := fun _ hb =>
   Subgroup.inf_normalizer_le_normalizer_inf ⟨h.L_le (Subgroup.mem_inf.mp hb).1,
@@ -226,10 +183,10 @@ theorem W_le_P : h.W ≤ h.P :=
 theorem W_le_N : h.W ≤ N := h.W_le_P.trans inf_le_left
 
 theorem T_le_normalizer_W : T ≤ Subgroup.normalizer (h.W : Set G) :=
-  le_normalizer_commutator_of h.T_le_normalizer_P h.T_le_normalizer_borel
+  A5.le_normalizer_commutator h.T_le_normalizer_P h.T_le_normalizer_borel
 
 theorem borel_le_normalizer_W : borelL T L ≤ Subgroup.normalizer (h.W : Set G) :=
-  le_normalizer_commutator_of h.borel_le_normalizer_P Subgroup.le_normalizer
+  A5.le_normalizer_commutator h.borel_le_normalizer_P Subgroup.le_normalizer
 
 theorem D_le_L : D ≤ L := h.setting.hall.1.trans inf_le_left
 
@@ -291,7 +248,7 @@ theorem eq_one_of_mem_centralizer [Finite G] {w : G} (hw : w ∈ h.W)
     refine ⟨⟨p, hpN⟩ * (conjAct N ⟨δ, hDN hδ⟩ ⟨p, hpN⟩)⁻¹, ?_, ?_⟩
     · rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_inv, avgOn_conj hDN ⟨δ, hδ⟩,
         mul_inv_cancel]
-    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe]
+    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, Ch4.G2Ru.conjAct_apply_coe]
       have e1 : p * (δ * s) * p⁻¹ * (δ * s)⁻¹ = p * δ * (s * p⁻¹) * s⁻¹ * δ⁻¹ := by group
       rw [commutatorElement_def, e1, hsp']
       group
@@ -326,7 +283,7 @@ theorem exists_mem_W [Finite G] [CharP F 2] (y : F) :
     rw [h.card]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h.two_le
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_two_lt_card hF2
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one hF2
   obtain ⟨δ, hδ, hδc⟩ := h.coord.exists_mem_D h.inf_centralizer_le h.setting.sylow
     h.setting.hall hc0
   have h1c : 1 + c ≠ 0 := fun h0 => hc1 (by
@@ -430,7 +387,7 @@ theorem act_eq_smul [Finite G] [CharP F 2] {b : G} (hb : b ∈ borelL T L) (x : 
         (Subgroup.inclusion h.W_le_N w) := by
     apply Subtype.ext
     rw [autHom_apply_coe]
-    exact conjAct_apply_coe _ _
+    exact Ch4.G2Ru.conjAct_apply_coe _ _
   have hl := h.coord.toAdd_Y_line hbL hbS (Subgroup.inclusion h.W_le_N w)
     (h.snd_eq_zero _ (h.W_le_P w.2).2)
   rw [toAdd_coord1, hconj, hl]
@@ -480,7 +437,7 @@ theorem hyp [Finite G] [CharP F 2] : Semi516.Hyp h.coord1 T (borelL T L) D where
         autOn (T ⊓ L) N := (h.coord.sylow _).mpr ⟨_, hu⟩
     have hδT : δ ∈ T := mem_of_conjAct_mem_autOn h.inf_centralizer_le
       ⟨δ, h.coord.le_normalizer hδL⟩ (Subgroup.mem_sup_left hδL) hmem
-    exact eq_one_of_mem_of_odd h.setting.hall.2.1 h.setting.isPGroup hδD hδT
+    exact ggEq_one_of_mem_odd_of_mem_two h.setting.hall.2.1 h.setting.isPGroup hδD hδT
 
 theorem le_four [Finite G] [CharP F 2] (hW : IsElemAbelian 2 h.W)
     (hq : qhatInt (T ⊔ D) h.W hW ≤ 2) : n ≤ 4 := by

@@ -20,7 +20,9 @@ private theorem v4HN_ch_all : ∀ i < cs.length, CFSG.KC.OpsLayK.chunkV lay (cs.
   interval_cases i
   exacts [ch0, ch1, ch2, ch3]
 
+set_option maxRecDepth 100000 in
 open CFSG.RankThree.PartTwo.Census CFSG.SectionRank.Native in
+set_option shiftLeft.threshold 131072 in
 theorem certificate8091 : V4Data.check (opsP 5 133) hnV4 = true :=
   CFSG.KC.OpsV4.v4Check_of_chunksP (S := fun i => SL.getD i []) lay_ok rfl rfl decA decB
     ((rfl : hnV4.base.seedA = CFSG.Blueprint.NativeSporadic.HNSeed1).trans LA_eq)

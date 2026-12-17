@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263GSz
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263GLift
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -105,7 +108,7 @@ theorem t263CaseIx_sz : T263CaseIx t263GSz := by
     have hαord : orderOf (MulAut.congr eS β) = p := by
       rw [MulEquiv.orderOf_eq (MulAut.congr eS) β, hβord]
     have hαinn : MulAut.congr eS β ∉ (MulAut.conj : CFSG.Blueprint.suzukiGroup a K →* _).range :=
-      fun h => hβinn ((FQ.congr_mem_range_conj eS β).1 h)
+      fun h => hβinn ((congr_mem_range_conj_iff eS β).1 h)
     obtain ⟨σ, h, b', k, hkF, hkfin, hσp, hbp', hkcard, hconj, ⟨eH⟩⟩ :=
       CFSG.RankThree.PartOne.KE.suzukiPrimeFieldCosetDescent a ha K hK p hp hp2 _ hαord hαinn
     have e₁ : ↥(FP.fixSub β) ≃* CFSG.Blueprint.suzukiGroup b' k :=
@@ -130,7 +133,7 @@ theorem t263CaseIx_sz : T263CaseIx t263GSz := by
         rw [Nat.card_congr e₁.toEquiv]
         exact CFSG.LieType.Ree.suzuki_order hkcard
       have hDn : ∃ x y : ↥(FP.fixSub β), x * y ≠ y * x := by
-        refine AGLEmbedding.nonabelian_of_simple_of_sq_dvd (q := 2) Nat.prime_two ?_
+        refine nonabelian_of_simple_of_sq_dvd (q := 2) Nat.prime_two ?_
         rw [hcardD]
         refine Dvd.dvd.mul_right (Dvd.dvd.mul_right ?_ _) _
         exact pow_dvd_pow_of_dvd (dvd_pow_self 2 (by omega)) 2

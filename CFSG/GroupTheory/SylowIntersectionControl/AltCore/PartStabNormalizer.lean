@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.PartStab
 import Mathlib.Algebra.Pointwise.Stabilizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -27,15 +28,6 @@ private theorem natCard_eq_card_cls (s : Setoid (Fin n)) (x : Fin n) :
   rw [← Nat.card_eq_finsetCard]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun y => mem_cls.symm)
 
-private theorem swap_rel {a a' : Fin n} (h : s.r a a') (x : Fin n) : s.r (swap a a' x) x := by
-  by_cases hxa : x = a
-  · subst hxa
-    simpa using s.iseqv.symm h
-  by_cases hxa' : x = a'
-  · subst hxa'
-    simpa using h
-  rw [swap_apply_of_ne_of_ne hxa hxa']
-
 private theorem mem_partStab_of_rel {g : Perm (Fin n)} (h : ∀ x, s.r (g x) x) :
     g ∈ partStab s :=
   mem_partStab_iff.2 fun x y =>
@@ -46,7 +38,7 @@ private theorem swap_mul_swap_mem {a a' l l' : Fin n} (haa : a ≠ a') (hll : l 
     (h1 : s.r a a') (h2 : s.r l l') : swap a a' * swap l l' ∈ yPlus s := by
   refine ⟨mem_partStab_of_rel fun x => ?_, ?_⟩
   · rw [Perm.mul_apply]
-    exact s.iseqv.trans (swap_rel h1 _) (swap_rel h2 x)
+    exact s.iseqv.trans (rel_swap h1 _) (rel_swap h2 x)
   · simp [mem_alternatingGroup, sign_swap haa, sign_swap hll]
 
 private theorem inv_rel {g h : Perm (Fin n)} (hg : g ∈ normalizer (yPlus s : Set (Perm (Fin n))))
@@ -123,15 +115,9 @@ private theorem cls_eq_of_rel {x y : Fin n} (h : s.r x y) : cls s x = cls s y :=
   simp only [mem_cls]
   exact ⟨fun hz => s.iseqv.trans (s.iseqv.symm h) hz, fun hz => s.iseqv.trans h hz⟩
 
-private theorem exists_notMem_of_card_lt {E : Finset (Fin n)} (h : E.card < n) :
-    ∃ l, l ∉ E := by
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := E) (t := Finset.univ)
-    (by simpa using h)
-  exact ⟨l, hl⟩
-
 private theorem exists_out {x y : Fin n} (h : (cls s x).card + (cls s y).card < n) :
     ∃ l, ¬ s.r x l ∧ ¬ s.r y l := by
-  obtain ⟨l, hl⟩ := exists_notMem_of_card_lt (E := cls s x ∪ cls s y)
+  obtain ⟨l, hl⟩ := exists_not_mem (s := cls s x ∪ cls s y)
     (lt_of_le_of_lt (Finset.card_union_le _ _) h)
   exact ⟨l, fun h' => hl (Finset.mem_union_left _ (mem_cls.2 h')),
     fun h' => hl (Finset.mem_union_right _ (mem_cls.2 h'))⟩
@@ -139,7 +125,7 @@ private theorem exists_out {x y : Fin n} (h : (cls s x).card + (cls s y).card < 
 private theorem exists_out3 {x y z : Fin n}
     (h : (cls s x).card + (cls s y).card + (cls s z).card < n) :
     ∃ l, ¬ s.r x l ∧ ¬ s.r y l ∧ ¬ s.r z l := by
-  obtain ⟨l, hl⟩ := exists_notMem_of_card_lt (E := cls s x ∪ cls s y ∪ cls s z)
+  obtain ⟨l, hl⟩ := exists_not_mem (s := cls s x ∪ cls s y ∪ cls s z)
     (lt_of_le_of_lt ((Finset.card_union_le _ _).trans
       (Nat.add_le_add_right (Finset.card_union_le _ _) _)) h)
   simp only [Finset.mem_union, mem_cls, not_or] at hl

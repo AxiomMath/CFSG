@@ -17,24 +17,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16t_a_ieor_of_card {p n : ℕ} [hp : Fact p.Prime] {W : Type} [Group W] [Finite W]
-    (hcomm : ∀ a b : W, a * b = b * a) (hpow : ∀ a : W, a ^ p = 1)
-    (hcard : Nat.card W = p ^ n) : IsElemAbelianOfRank p n W := by
-  let _ : CommGroup W := { (inferInstance : Group W) with mul_comm := hcomm }
-  let _ : Module (ZMod p) (Additive W) := AddCommGroup.zmodModule (n := p) fun x => by
-    rw [← ofMul_toMul x, ← ofMul_pow, hpow, ofMul_one]
-  have hF : Module.Finite (ZMod p) (Additive W) := Module.Finite.of_finite
-  have hFr : Module.Free (ZMod p) (Additive W) := Module.Free.of_divisionRing _ _
-  have h := @Module.natCard_eq_pow_finrank (ZMod p) (Additive W) _ _ _ hF
-  have hfin : Module.finrank (ZMod p) (Additive W) =
-      Module.finrank (ZMod p) (Fin n → ZMod p) := by
-    rw [Nat.card_zmod] at h
-    rw [Module.finrank_fin_fun]
-    exact Nat.pow_right_injective hp.out.two_le (h.symm.trans hcard)
-  exact ⟨AddEquiv.toMultiplicativeRight
-    (@LinearEquiv.ofFinrankEq (ZMod p) (Additive W) (Fin n → ZMod p) _ _ _ hFr _ _ _ _ hF _
-      hfin).toAddEquiv⟩
-
 theorem s16t_a_case168_4_two_three_small (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     (h127 : R127 D) {V L : Subgroup G} {hV : IsElemAbelian 2 V} (hc : Counterex16 D ⊥ V L hV)
     (hL : IsElemAbelianOfRank 3 2 ↥(lBar ⊥ V hV L))
@@ -48,7 +30,7 @@ theorem s16t_a_case168_4_two_three_small (D : Data G) (hx : DataExt D) (h61 : UC
   let := hι
   have hLM : lBar ⊥ V hV L ≤ Mbar D.M ⊥ V hV := barSub_mono ⊥ V hV hc.setting.hyp151.le
   have hLcard : Nat.card ↥(lBar ⊥ V hV L) = 9 := by
-    rw [s16c167_card_isElemAbelianOfRank hL]
+    rw [s1614e3_card_ieor hL]
     norm_num
   have hNp : IsPGroup 3 ↥(pCoreOf 3 (Mbar D.M ⊥ V hV)) :=
     (CFSG.pCore_isPGroup (p := 3) (G := ↥(Mbar D.M ⊥ V hV))).map (Mbar D.M ⊥ V hV).subtype
@@ -83,10 +65,10 @@ theorem s16t_a_case168_4_two_three_small (D : Data G) (hx : DataExt D) (h61 : UC
   have hY : ∀ i, Y i ≠ ⊥ := by
     intro i h0
     have h1 := hrk i
-    rw [h0, rk_bot, s16c1610_dParam_three] at h1
+    rw [h0, rk_bot, s16n9b_dParam_three] at h1
     omega
   obtain ⟨a, haΛ, hao, n, hn1, han, hBn⟩ := s16t_a_exists_fixed_of_norm
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) (by rw [hcard]) hinj hind hY hL
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) (by rw [hcard]) hinj hind hY hL
     (s16c13bcA_wBar_isPGroup D hV) (fun f hf i => hperm f (hLM hf) i)
     (fun b hb i => hperm b (s16c13bcA_wBar_le_mbar D hV hb) i) hBΛ hmove
   exact s16t_a_insp_of_fixing_lift D hx h61 h127 h125 h3σ hsmall hn1 (mem_fixV.2 hBn)
@@ -144,7 +126,7 @@ theorem s16t_a_case168_4_two_three_norm (D : Data G) (hx : DataExt D) (h61 : UC6
     omega
   obtain ⟨k, hk⟩ := hΛel.isPGroup.exists_card_eq
   have hk_le : k ≤ CFSG.Open.pRank 3 (Mbar D.M ⊥ V hV) :=
-    UC6S846.le_pRank' (by norm_num) hΛM hΛel hk
+    GLTheoremA.S11.y10xE_le_pRank (by norm_num) hΛM hΛel hk
   have hk2 : k ≤ 2 := by
     by_contra hcon
     exact hrank (le_trans (by omega) hk_le)
@@ -160,7 +142,7 @@ theorem s16t_a_case168_4_two_three_norm (D : Data G) (hx : DataExt D) (h61 : UC6
     s16t_a_ieor_of_card (fun a b => hΛel.1.is_comm.comm a b)
       (fun a => Subtype.ext (by simpa using hΛel.2 a a.2)) (by rw [hΛ9]; norm_num)
   obtain ⟨a, haΛ, hao, n, hn1, han, hBn⟩ := s16t_a_exists_fixed_of_norm
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) hcard hinj hind hY hΛ (s16c13bcA_wBar_isPGroup D hV)
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) hcard hinj hind hY hΛ (s16c13bcA_wBar_isPGroup D hV)
     (fun f hf i => hperm f (hΛM hf) i)
     (fun b hb i => hperm b (s16c13bcA_wBar_le_mbar D hV hb) i) hnorm hmove
   have hnfix : n ∈ fixV (barSub ⊥ V hV (E3.wClos V D.k D.T)) := mem_fixV.2 hBn

@@ -33,7 +33,7 @@ theorem bound [Finite G] (h : Sec11cCnt G z R T C D Q1 Q2 a x) {Y : Subgroup G}
     · exact Or.inl hle
     · exact Or.inr (by norm_num at hcard; omega)
   ·
-    obtain ⟨y, hyV, hyTD⟩ := IsConcreteLE.not_le_iff_exists.mp hVTD
+    obtain ⟨y, hyV, hyTD⟩ := not_le_iff_exists_mem_notMem.mp hVTD
     have hRne : R ≠ T ⊔ D := by
       intro heq
       exact hyTD (heq ▸ hVR hyV)

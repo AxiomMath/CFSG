@@ -153,7 +153,7 @@ theorem no_invariant_form
     obtain ⟨x, hx⟩ := hφ (CFSG.Timmesfeld.RankOne.upperElt F a)
     have hv : (CFSG.Timmesfeld.RankOne.upperElt F a : Matrix (Fin 2) (Fin 2) F) *ᵥ ![0, 1] =
         ![a, 1] := by
-      rw [CFSG.Timmesfeld.ARS.NaturalModule.coe_upperElt]
+      rw [Timmesfeld.ARS.CaseH.val_upperElt]
       ext i
       fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
     have h1 : x • θ ![0, 1] = θ ![a, 1] := by rw [← hθ, hx, hv]
@@ -172,7 +172,7 @@ theorem no_invariant_form
     obtain ⟨x, hx⟩ := hφ (CFSG.Timmesfeld.RankOne.lowerElt F a)
     have hv : (CFSG.Timmesfeld.RankOne.lowerElt F a : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0] =
         ![1, a] := by
-      rw [CFSG.Timmesfeld.ARS.NaturalModule.coe_lowerElt]
+      rw [Timmesfeld.ARS.CaseH.val_lowerElt]
       ext i
       fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
     have h1 : x • θ ![1, 0] = θ ![1, a] := by rw [← hθ, hx, hv]

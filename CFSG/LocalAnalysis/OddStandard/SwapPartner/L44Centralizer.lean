@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,11 +10,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-private theorem mulAut_mul_conj_mul_inv {P : Type*} [Group P] (θ : MulAut P) (x : P) :
-    θ * MulAut.conj x * θ⁻¹ = MulAut.conj (θ x) := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_assoc]
 
 private noncomputable def conjLift {P : Type*} [Group P] {Y : Type*} [Group Y]
     (Ψ : Y →* MulAut P) (hΨ : Function.Injective Ψ)
@@ -74,7 +71,7 @@ theorem four_mul_card_fixedSubgroup_le {P : Type*} [Group P] [Finite P] {Y : Typ
     apply hΨ
     calc Ψ (d * sx x * d⁻¹) = Ψ d * MulAut.conj x * (Ψ d)⁻¹ := by
           rw [map_mul, map_mul, map_inv, hsc x]
-      _ = MulAut.conj ((Ψ d) x) := mulAut_mul_conj_mul_inv (Ψ d) x
+      _ = MulAut.conj ((Ψ d) x) := Fischer.mul_conj_mul_inv (Ψ d) x
       _ = MulAut.conj x := by rw [hfix]
       _ = Ψ (sx x) := (hsc x).symm
   let F : fixedSubgroup (Ψ d) × Fin 4 → Subgroup.centralizer ({d} : Set Y) :=
@@ -174,7 +171,7 @@ theorem exists_fixed_orderOf_of_commute {P : Type*} [Group P] {Y : Type*} [Group
   have hfix : Ψ d w = w := by
     apply hconj_inj
     calc MulAut.conj (Ψ d w) = Ψ d * MulAut.conj w * (Ψ d)⁻¹ :=
-          (mulAut_mul_conj_mul_inv (Ψ d) w).symm
+          (Fischer.mul_conj_mul_inv (Ψ d) w).symm
       _ = (MulAut.conj w * Ψ d) * (Ψ d)⁻¹ := by rw [hcomm]
       _ = MulAut.conj w := by group
   exact ⟨w, hworder, hfix⟩

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongKGOutExcB
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongKGOutSmall
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongNoncycE3Rank
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSL
+import CFSG.Models.Blueprint
 
 public section
 
@@ -21,12 +22,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3 (KGThreeRankBig KGNoncycCe
   KGNoncycCentL34 KGConcl)
 
 set_option linter.unusedSectionVars false
-
-theorem statedClassical_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : CFSG.Models.LieModel G t n p f) : StatedClassicalModel G t n p f := by
-  rcases h with ⟨-, h | ⟨h0, -⟩⟩
-  · exact h
-  · exact absurd h0 hn
 
 @[expose] def L34Data (K : Type) [Group K] : Prop :=
   ∃ (n k : ℕ) (F : Type) (_ : Field F) (_ : Finite F), (n = 3 ∨ n = 4) ∧ Nat.card F = 4 ^ k ∧
@@ -79,7 +74,7 @@ theorem chev2_dispatch {K : Type} [Group K] [Finite K] (hchev : IsChevSimple 2 K
         have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA n q, hv⟩ = q.exponent :=
           LieTypeIndex.fieldExponent_twistedA n q
         have hmodel : StatedClassicalModel K .PSU (n + 1) q.p q.exponent := by
-          have := statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedA n q hv e)
+          have := Models.LieModel.statedClassicalModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedA n q hv e)
           rwa [hc, hf] at this
         rw [hp2] at hmodel
         right
@@ -89,7 +84,7 @@ theorem chev2_dispatch {K : Type} [Group K] [Finite K] (hchev : IsChevSimple 2 K
         right
         rcases CFSG.Models.lieModel_B n q hv e with hm | hm
         · have hmodel : StatedClassicalModel K .PSp n q.p q.exponent :=
-            statedClassical_of_lieModel (by omega) hm
+            Models.LieModel.statedClassicalModel_of_ne_zero (by omega) hm
           rw [hp2] at hmodel
           exact outTwoCyclic_PSp (by omega) hmodel
         · exfalso
@@ -111,7 +106,7 @@ theorem chev2_dispatch {K : Type} [Group K] [Finite K] (hchev : IsChevSimple 2 K
           have hn4 : n = 4 := by omega
           subst hn4
           have hmodel : StatedClassicalModel K .POmegaMinus 4 q.p q.exponent :=
-            statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedD 4 q hv e)
+            Models.LieModel.statedClassicalModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedD 4 q hv e)
           rw [hp2] at hmodel
           exact outTwoCyclic_POmegaMinus (le_refl 4) hmodel
       | E6 q => exact absurd trivial hnb

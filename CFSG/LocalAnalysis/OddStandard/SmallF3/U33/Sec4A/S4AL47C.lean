@@ -45,13 +45,6 @@ private theorem fourGrp_le_m12Grp (x₁ x₂ lam tau : G) :
     fourGrp x₁ x₂ ≤ m12Grp x₁ x₂ lam tau :=
   le_trans (fourGrp_le_baseGrp x₁ x₂) (baseGrp_le_m12Grp x₁ x₂ lam tau)
 
-private theorem zpowers_t_commute_S (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
-    (hp : p ∈ zpowers t) {g : G} (hg : g ∈ S) : p * g = g * p := by
-  have hc : Commute t g := (mem_invCent_iff.mp (h.le_invCent hg)).symm
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  rw [← hk]
-  exact hc.zpow_left k
-
 private theorem baseGrp_le_centralizer_x₁_sq (h : Ctx t L S x₁ x₂ lam rho tau) :
     baseGrp x₁ x₂ ≤ centralizer ({x₁ ^ 2} : Set G) := by
   have : IsMulCommutative ↥(baseGrp x₁ x₂) := h.wreath.baseGrp_eq.1
@@ -203,7 +196,7 @@ theorem lemma4_7c_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t = zp
     · refine ⟨t * w, Y.mul_mem htY hwY, htwM, ?_⟩
       intro htwe
       apply hwE
-      have hw_eq : w = t * (t * w) := by rw [← mul_assoc, t_mul_self h.hyp, one_mul]
+      have hw_eq : w = t * (t * w) := by rw [← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
       rw [hw_eq]
       exact E.mul_mem (Subgroup.subset_closure (by simp)) htwe
   have hw'C : w' ∈ centralizer ({x₁ ^ 2} : Set G) := by

@@ -40,7 +40,7 @@ theorem eq_oTwoUpper_sup_sylow [Finite G] (T : Sylow 2 G) {H : Subgroup G}
   rw [hK, mem_subgroupOf] at h1
   have h2 : h = (t : G) * ((t⁻¹ * ⟨h, hh⟩ : H) : G) := by simp
   rw [h2]
-  exact mul_mem (mem_sup_right htT) (mem_sup_left h1)
+  exact mul_mem (Subgroup.mem_sup_right htT) (Subgroup.mem_sup_left h1)
 
 theorem le_of_alternating_seven_central_quotient [Finite G] (T : Sylow 2 G) {Y M : Subgroup G}
     (hTY : (T : Subgroup G) ≤ normalizer (Y : Set G))

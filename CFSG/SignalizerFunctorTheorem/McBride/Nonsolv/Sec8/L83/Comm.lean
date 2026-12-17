@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.GroupBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,11 +50,6 @@ theorem commutator_sup_le {M Z : Subgroup G} (hZM : Z ≤ Subgroup.normalizer (M
   rw [e2]
   exact mul_mem (mul_mem (mul_mem hm₁ h1) h2) (inv_mem hm₂)
 
-theorem commutator_self_le (N : Subgroup G) : ⁅N, N⁆ ≤ N :=
-  Subgroup.commutator_le.mpr fun g₁ hg₁ g₂ hg₂ => by
-    simp only [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hg₁ hg₂) (inv_mem hg₁)) (inv_mem hg₂)
-
 variable {Ω : Set (Subgroup G)} {V Z : Subgroup G}
 
 theorem sup_vK_le_centralizer
@@ -87,12 +83,12 @@ theorem commutator_normalized
   have hle : ⁅L ⊔ Z, L ⊔ Z⁆ ≤ L ⊔ vK Ω V L :=
     (Subgroup.commutator_mono (sup_le_sup_right le_sup_left Z)
       (sup_le_sup_right le_sup_left Z)).trans (commutator_sup_le hZN hZc)
-  refine ⟨commutator_self_le _, sup_le ?_ (sSup_le fun K hK => ?_)⟩
-  · exact fun g hg => mem_normalizer_commutator
+  refine ⟨Subgroup.commutator_le_self _, sup_le ?_ (sSup_le fun K hK => ?_)⟩
+  · exact fun g hg => mem_normalizer_commutator_self
       (Subgroup.le_normalizer ((le_sup_right : Z ≤ L ⊔ Z) hg))
   · by_cases hKL : K = L
     · subst hKL
-      exact fun g hg => mem_normalizer_commutator
+      exact fun g hg => mem_normalizer_commutator_self
         (Subgroup.le_normalizer ((le_sup_left : K ≤ K ⊔ Z) hg))
     · have hKW : K ≤ Subgroup.centralizer ((L ⊔ vK Ω V L : Subgroup G) : Set G) := by
         rw [CFSG.SignalizerFunctorTheorem.centralizer_sup]

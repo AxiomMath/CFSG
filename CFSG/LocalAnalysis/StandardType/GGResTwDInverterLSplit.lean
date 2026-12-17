@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineSmall
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanks
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwDThree
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem GGResHyp.orthTorus_L_of_tbTor
     hH.exists_unitary_J_block_of_K hRig hLB hPJ hr hr5 hpq hpd hhasK hΛK hcard hyU
   have hp7 : p ≠ 7 := by
     rintro rfl
-    exact UnitaryCenter.not_seven_dvd_two_pow_add_one f hpq
+    exact not_seven_dvd_two_pow_add_one f hpq
   have hSstar : LargeEvenSStar p B x L := hH.1.1.2.2.2.2.2.2.1
   have hBst : GGBstar p B Bs := hH.1.2.1
   have hBcard : Nat.card B = p ^ LargeEvenTwoLocalRank p G := hSstar.1.2.1

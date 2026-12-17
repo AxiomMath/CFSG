@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off6
 public import CFSG.Quasithin.Background.PushS3Main
 public import CFSG.Quasithin.Background.A1a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,7 +59,7 @@ theorem Sig3.centralizer_le_Q (h : Sig3 H S) (hx : orderOf x = 3)
 
 theorem Hyp3.charTwo_top (h : Hyp3 H S x) : CFSG.QuasithinUnique.CharTwo (⊤ : Subgroup H) := by
   unfold CFSG.QuasithinUnique.CharTwo
-  rw [CFSG.Quasithin.pCoreOf_top]
+  rw [F6.GoldAmL.pCoreOf_top_eq]
   intro c hc
   exact h.sig.centralizer_le_Q h.ord h.nc hc.2
 
@@ -86,7 +87,7 @@ theorem Sig3.not_normal_S (h : Sig3 H S) : ¬ S.Normal := by
 theorem Hyp3.card_oddOrder (h : Hyp3 H S x) :
     Nat.card ↥(CFSG.QuasithinUnique.Setup.oddOrderSubgroup (⊤ : Subgroup H)) = 12 := by
   obtain ⟨-, a, haJ, haS, -, n, hn, hne⟩ := h.offender
-  have hx3 := mul_mul_eq_one_of_orderOf h.ord
+  have hx3 := mul_self_mul_self_eq_one h.ord
   have hNn := h.sig.nQ_normal h.ord
   refine CFSG.Quasithin.F6.PushS3.card_oddOrderSubgroup_eq_twelve_of_campbell ⊤ S (nQ H x) x a
     le_top h.sig.two ?_ ?_ le_top h.isKleinFour_nQ ?_ (Subgroup.mem_top x) h.ord

@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCentExt
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 import CFSG.LocalAnalysis.StandardType.GGCentInnerDiagOmegaQuasisimple
 import CFSG.RankThree.PartOne.KF.ClsOmega
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
 
 public section
 
@@ -30,7 +31,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
       funext i
       rfl
     rw [h]
-    simpa using otc_otau_zero (otc_zeta K) m 1
+    simpa using OrthBlocks.otau_zero (otc_zeta K) m 1
   map_mul' f g := by
     apply Subtype.ext
     have h : (fun i => ((f * g) i).toAdd) =
@@ -38,7 +39,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
       funext i
       rfl
     rw [h]
-    simpa using otc_otau_mul (otc_zeta K) m 1
+    simpa using OrthBlocks.otau_add (otc_zeta K) m 1
       (fun i => (f i).toAdd) (fun i => (g i).toAdd)
 
 theorem ggCommonJOmPlusTwo_tau_injective (hK : Nat.card K = 2) (m : ℕ) :
@@ -52,7 +53,7 @@ theorem ggCommonJOmPlusTwo_tau_injective (hK : Nat.card K = 2) (m : ℕ) :
       (x : GL (Fin (m + 1) ⊕ Fin (m + 1)) K)) h
     simpa [ggCommonJOmPlusTwo_tau, otau] using h2
   have h3 := SpBlocks.tau_injective (otc_zeta_injective K) (m + 1) h1
-  have h4 := liftV_injective m 1 h3
+  have h4 := OrthPlacement.oef_liftV_injective m 1 h3
   funext i
   exact Multiplicative.toAdd.injective (congrFun h4 i)
 
@@ -113,7 +114,7 @@ theorem ggCommonJOmPlusTwo_signed (hK : Nat.card K = 2) (m : ℕ) :
 theorem ggCommonJOmPlusTwo_equiv (_hK : Nat.card K = 2) {m : ℕ} (hme : Even m) :
     Nonempty (↥(omegaQ (K := K) m 1) ≃*
       LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K (m + 1)))) := by
-  obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadPlus (K := K) m (1 : Fin 2) hme
+  obtain ⟨e⟩ := OrthBlocks.isometry_even (K := K) m (1 : Fin 2) hme
   have hsub : omegaQ (K := K) m 1 = CFSG.Open.StatedOmega ⇑(planeQForm K m 1) := by
     unfold omegaQ
     rw [← coe_planeQForm]

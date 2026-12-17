@@ -65,7 +65,7 @@ theorem WongHyp.exists_sylow_le_of_outer_outer [Finite G] (h : WongHyp t i₁.ra
     decide
   have hcent_Q8 : Subgroup.centralizer (Q8 : Set SL5) = zpowers (-1 : SL5) := by
     ext x
-    rw [Subgroup.mem_centralizer_iff, mem_zpowers_of_orderOf_eq_two hneg_ord]
+    rw [Subgroup.mem_centralizer_iff, ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two hneg_ord]
     constructor
     · intro hx
       have h1 : hM * x = x * hM := hx hM ((mem_Q8 hM).mpr (Or.inr (Or.inr (Or.inl rfl))))
@@ -332,9 +332,9 @@ theorem WongHyp.exists_sylow_le_of_outer_outer [Finite G] (h : WongHyp t i₁.ra
         · exact (commute_b_of h2b).symm.eq
       have ha_zp : a ∈ zpowers (-1 : SL5) := by rw [← hcent_Q8]; exact ha_cen
       have hb_zp : b ∈ zpowers (-1 : SL5) := by rw [← hcent_Q8]; exact hb_cen
-      rw [mem_zpowers_of_orderOf_eq_two ht, ← hab]
-      rcases (mem_zpowers_of_orderOf_eq_two hneg_ord).mp ha_zp with rfl | rfl <;>
-        rcases (mem_zpowers_of_orderOf_eq_two hneg_ord).mp hb_zp with rfl | rfl
+      rw [ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two ht, ← hab]
+      rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two hneg_ord).mp ha_zp with rfl | rfl <;>
+        rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two hneg_ord).mp hb_zp with rfl | rfl
       · left; rw [map_one, map_one, mul_one]
       · right; rw [map_one, one_mul, ← ht2]
       · right; rw [map_one, mul_one, ← ht1]
@@ -343,7 +343,7 @@ theorem WongHyp.exists_sylow_le_of_outer_outer [Finite G] (h : WongHyp t i₁.ra
       rw [Subgroup.mem_center_iff]
       intro y
       have hx' : (x : G) ∈ zpowers t := Subgroup.mem_subgroupOf.mp hx
-      rcases (mem_zpowers_of_orderOf_eq_two ht).mp hx' with hx1 | hx1
+      rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two ht).mp hx' with hx1 | hx1
       · refine Subtype.ext ?_
         change (y : G) * (x : G) = (x : G) * (y : G)
         rw [hx1, mul_one, one_mul]
@@ -363,7 +363,7 @@ theorem WongHyp.exists_sylow_le_of_outer_outer [Finite G] (h : WongHyp t i₁.ra
       have hmem : (x : G) ∈ Q ∨ ∃ q ∈ Q, (x : G) = q * n := by
         rw [hUprod, Set.mem_mul] at hxU
         obtain ⟨q, hq, m, hm, hqm⟩ := hxU
-        rcases (mem_zpowers_of_orderOf_eq_two hn_ord).mp hm with rfl | rfl
+        rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two hn_ord).mp hm with rfl | rfl
         · rw [mul_one] at hqm
           exact Or.inl (hqm ▸ hq)
         · exact Or.inr ⟨q, hq, hqm.symm⟩
@@ -396,7 +396,7 @@ theorem WongHyp.exists_sylow_le_of_outer_outer [Finite G] (h : WongHyp t i₁.ra
       rw [Subgroup.mem_center_iff]
       intro y
       have hx' : (x : G) ∈ zpowers t := Subgroup.mem_subgroupOf.mp hx
-      rcases (mem_zpowers_of_orderOf_eq_two ht).mp hx' with hx1 | hx1
+      rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two ht).mp hx' with hx1 | hx1
       · refine Subtype.ext ?_
         change (y : G) * (x : G) = (x : G) * (y : G)
         rw [hx1, mul_one, one_mul]
@@ -410,7 +410,7 @@ theorem WongHyp.exists_sylow_le_of_outer_outer [Finite G] (h : WongHyp t i₁.ra
       rw [eq_bot_iff]
       intro x hx
       rw [Subgroup.mem_inf] at hx
-      rcases (mem_zpowers_of_orderOf_eq_two hn_ord).mp hx.1 with rfl | rfl
+      rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two hn_ord).mp hx.1 with rfl | rfl
       · exact Subgroup.mem_bot.mpr rfl
       · exact absurd hx.2 hn_not_Q
     change Nat.card ↥(Q ⊔ Subgroup.zpowers n) = 64

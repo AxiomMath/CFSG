@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -93,7 +94,7 @@ theorem a312For_of_bender_central_quotient {Y : Type} [Group Y] [Finite Y]
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   obtain ⟨P⟩ := (Sylow.nonempty : Nonempty (Sylow 2 Y))
   refine A312For.of_solvable_overgroups hq (P : Subgroup Y)
-    (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P) fun M hPM hMtop => ?_
+    (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P) fun M hPM hMtop => ?_
   let Q : Sylow 2 (Y ⧸ Z) := P.mapSurjective (QuotientGroup.mk'_surjective Z)
   have hQM : (Q : Subgroup (Y ⧸ Z)) ≤ M.map (QuotientGroup.mk' Z) := by
     rw [Sylow.coe_mapSurjective]
@@ -162,7 +163,7 @@ theorem sl3evenMinus : FamSl3evenMinus := by
     have : Group.IsSolvable (↥(StSU 3 (2 ^ 1) K) ⧸ Z) :=
       Group.isSolvable_of_isSolvable_injective (f := ψ.toMonoidHom) ψ.injective
     have : Group.IsSolvable ↥(StSU 3 (2 ^ 1) K) := isSolvable_of_central_quotient Z hZc
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq' this
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq' this
   · exact a312For_of_bender_central_quotient hq' Z hZc
       (Or.inr (Or.inl ⟨e, he2, ⟨glaSU3EquivNative e he2 hcard⟩⟩))
 

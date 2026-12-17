@@ -1,26 +1,14 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34SpFacts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.RankThree.GF2n.Tim79a
 
 open scoped commutatorElement
-
-theorem commutator_mul_right_pairing {G : Type*} [Group G] (b r r' : G) :
-    ⁅b, r * r'⁆ = ⁅b, r⁆ * (r * ⁅b, r'⁆ * r⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutator_mul_left_pairing {G : Type*} [Group G] (b b' r : G) :
-    ⁅b * b', r⁆ = b * ⁅b', r⁆ * b⁻¹ * ⁅b, r⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_self_of_mul_eq {G : Type*} [Group G] {a r : G} (h : a * r = r * a) :
-    r * a * r⁻¹ = a := by
-  rw [← h, mul_inv_cancel_right]
 
 theorem card_le_of_commutator_pairing {G : Type*} [Group G] [Finite G]
     (A B Px K₀ : Subgroup G) (m : ℕ)
@@ -66,13 +54,13 @@ theorem card_le_of_commutator_pairing {G : Type*} [Group G] [Finite G]
       (f * g) x = f x * g x := fun _ _ _ => rfl
   have hmulR : ∀ b ∈ B, ∀ r ∈ Px, ∀ r' ∈ Px, ⁅b, r * r'⁆ = ⁅b, r⁆ * ⁅b, r'⁆ := by
     intro b hb r hr r' hr'
-    rw [commutator_mul_right_pairing,
+    rw [commutatorElement_mul_right',
       conj_eq_self_of_mul_eq (hAcent _ (hcomm b hb r' hr') r (Subgroup.mem_sup_right hr))]
   have hmulB : ∀ b ∈ B, ∀ b' ∈ B, ∀ r ∈ Px, ⁅b * b', r⁆ = ⁅b, r⁆ * ⁅b', r⁆ := by
     intro b hb b' hb' r hr
     have ha : ⁅b', r⁆ ∈ A := hcomm b' hb' r hr
     have hc : ⁅b, r⁆ ∈ A := hcomm b hb r hr
-    rw [commutator_mul_left_pairing,
+    rw [commutatorElement_mul_left_eq_conj_mul,
       conj_eq_self_of_mul_eq (hAcent _ ha b (Subgroup.mem_sup_left hb))]
     exact hAcomm _ ha _ hc
   have hΦex : ∀ b : ↥B, ∃ Φ : (↥Px ⧸ K₀.subgroupOf Px) →* ↥A,

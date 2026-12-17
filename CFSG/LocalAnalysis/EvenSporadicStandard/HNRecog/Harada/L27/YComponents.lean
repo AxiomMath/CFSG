@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RadicalFreeLayer
 public import CFSG.LargeExtraspecial.S12TriG2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -23,7 +24,7 @@ theorem component_equiv_a5 {Y : Type} [Group Y] [Finite Y] (hfree : SolvableRadi
     {C : Subgroup Y} (hC : IsComponentOf C ⊤) (hcard : Nat.card C = 60) :
     Nonempty (C ≃* alternatingGroup (Fin 5)) := by
   have : IsSimpleGroup C := component_isSimpleGroup hfree hC
-  exact CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
 
 theorem component_commute_of_ne {Y : Type*} [Group Y] [Finite Y] {A B : Subgroup Y}
     (hA : IsComponentOf A ⊤) (hB : IsComponentOf B ⊤) (hne : A ≠ B) :

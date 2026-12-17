@@ -35,18 +35,14 @@ public import CFSG.RankThree.PartOne.SPOR.OuterB
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -214,8 +210,8 @@ theorem e7NatA5_holds : E7NatA5 := by
       ext x
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
         map_inv]
-    rw [hcomp, ← Subgroup.map_map, hb2, hA, ← hnmu, map_conj_map_conj,
-      show n * a * n⁻¹ * n = n * a by group, ← map_conj_map_conj, hmu, hn0]
+    rw [hcomp, ← Subgroup.map_map, hb2, hA, ← hnmu, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
+      show n * a * n⁻¹ * n = n * a by group, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hmu, hn0]
   have hle : ∀ {X : Subgroup (ModGL .E7 (ZMod 2))} {k : Fin 5},
       (blk k).map (a5Frame (ZMod 2)) = X.map (MulAut.conj n).toMonoidHom → X ≤ H →
         blk k ≤ (H.map (MulAut.conj n).toMonoidHom).comap (a5Frame (ZMod 2)) := by

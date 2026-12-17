@@ -36,7 +36,7 @@ section Certs
 theorem sylowData_e7ASY [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
     Exc.SylowData (e7FramePt K oddDerivE7YFrame) (e7FrameLine K oddDerivE7YFrame) :=
   sylowData_of_e7SylowCheck h4 oddDerivE7YFrame_facts.1 oddDerivE7YFrame_facts.2.1
-    oddDerivE7YFrame_facts.2.2 e7SylowCheck_y
+    oddDerivE7YFrame_facts.2.2 CertificateChecks.Batch15093.check_y
 
 theorem e7FrameElt_conj_e7WordY_syl [CharP K 2] (d : K) :
     e7WeylRep K ((coxeterSystem .E7).wordProd e7WordY) * e7FrameElt K oddDerivE7YFrame d *

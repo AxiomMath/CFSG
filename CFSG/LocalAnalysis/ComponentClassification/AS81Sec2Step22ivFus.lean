@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2F0Plane
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_le_of_isElemAbelian_le_sup_centralizer (h11 : Step11) (hF : Frame G
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   set K := centralizer (A : Set G) with hK
-  have hD2 := isPGroup_two_of_isElemAbelian hD
+  have hD2 := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD
   have hKN : K ≤ normalizer (A : Set G) := Subgroup.centralizer_le_normalizer _
   have hDNK : D ≤ normalizer (K : Set G) := by
     rw [hNK]
@@ -52,7 +53,7 @@ theorem card_le_of_le_centralizer_conj {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) (x
     (hDC : D ≤ centralizer ({x * r * x⁻¹} : Set G)) : Nat.card D ≤ 64 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   set D' := rightConjugate D x with hD'

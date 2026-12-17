@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -43,7 +44,7 @@ theorem ggCenterPrime_three_twE6 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   intro L' _ _ ψ hψ hker hperf hdvd
   have hnt := StdSubRestU.noTorsion_ker_of_section hq hsplit Nat.prime_three (by norm_num) hnp hψ
     hker hperf
-  have hkc := TableBUR.ker_eq_center_of_surjective hψ hker (center_recipeR_eq_bot hn hK)
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker (center_recipeR_eq_bot hn hK)
   have := Fact.mk Nat.prime_three
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 3 hdvd
   have hzk : (z : L') ∈ ψ.ker := by

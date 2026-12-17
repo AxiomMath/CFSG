@@ -139,3 +139,67 @@ theorem coe_ker_spinMatrix_quadMinus [Finite K] (hirr : ∀ s : K, s ^ 2 + b * s
 end Sets
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.SeitzReduction.OmegaPilot
+open Matrix
+open CFSG.LieType.Universal.Spin
+set_option linter.unusedSectionVars false
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem spinMatrix_quadPlus_four_injective : Function.Injective (spinMatrix (quadPlus 4 F)) :=
+  (MonoidHom.ker_eq_bot_iff _).1 (ker_spinMatrix_quadPlus_eq_bot CharTwo.two_eq_zero)
+
+end CFSG.SeitzReduction.OmegaPilot
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmsdm_spinAction_injective_of (f : ℕ) {Vstd : Type} [AddCommGroup Vstd]
+    [Module (GaloisField 2 f) Vstd] [FiniteDimensional (GaloisField 2 f) Vstd]
+    (Qstd : QuadraticForm (GaloisField 2 f) Vstd)
+    (_hnd_std : (QuadraticMap.polarBilin Qstd).Nondegenerate)
+    [Algebra.IsCentral (GaloisField 2 f) (CliffordAlgebra Qstd)] :
+    Function.Injective (Spin.spinAction Qstd) := by
+  rw [← MonoidHom.ker_eq_bot_iff]
+  exact Spin.ker_spinAction_eq_bot_of_isCentral Qstd (CharP.cast_eq_zero (GaloisField 2 f) 2)
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+open Matrix
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.omPlusMonoSpinMatrix_injective {n : ℕ} : Function.Injective (spinMatrix (quadPlus n F)) := by
+  intro x y h
+  have hk := ker_spinMatrix_quadPlus_eq_bot (n := n) (K := F) CharTwo.two_eq_zero
+  have : x⁻¹ * y ∈ (spinMatrix (quadPlus n F)).ker := by
+    rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
+  rw [hk, Subgroup.mem_bot] at this
+  exact inv_mul_eq_one.mp this
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma sAOp_spinMatrix_injective (F : Type) [Field F] [CharP F 2] (n : ℕ) :
+    Function.Injective (Spin.spinMatrix (Spin.quadPlus n F)) := by
+  rw [← MonoidHom.ker_eq_bot_iff]
+  exact Spin.ker_spinMatrix_quadPlus_eq_bot (CharP.cast_eq_zero F 2)
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.AGLEmbeddingD2.SquareSpinPlus
+open CFSG.LieType.Universal.Spin
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.StandardType.RootCentOmega.spinAction_quadPlus_injective [CharP F 2] : Function.Injective (spinAction (quadPlus n F)) := by
+  rw [← MonoidHom.ker_eq_bot_iff, ← ker_spinMatrix]
+  exact ker_spinMatrix_quadPlus_eq_bot CharTwo.two_eq_zero
+
+end CFSG.AGLEmbeddingD2.SquareSpinPlus

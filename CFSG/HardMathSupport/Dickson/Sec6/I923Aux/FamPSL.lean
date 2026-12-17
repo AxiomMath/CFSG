@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.LieArith
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.PSLnFieldAut
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviModel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,7 +60,7 @@ theorem noL2Layer_fieldAut_psl (hO : LieOrderFormulasInput) {n : ℕ} (hn3 : 3 �
       ⟨hadm, ↥k, inferInstance, inferInstance, hkcard,
         ⟨eD.trans (statedProjEquiv n ↥k).symm⟩⟩
   exact not_typeL2_of_lieModel hO hadm hmodel (by decide) (by simp; omega)
-    (center_eq_bot_of_simple hnab) hr hT
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr hT
 
 theorem famOK_psl (hO : LieOrderFormulasInput) {n : ℕ} (hn3 : 3 ≤ n) {K : Type} [Field K]
     [Finite K] (hcop : Nat.Coprime 3 (Nat.gcd n (Nat.card K - 1))) {p f : ℕ} (hp : p.Prime)

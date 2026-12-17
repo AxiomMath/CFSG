@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergCBSevenPoints
 public import CFSG.Quasithin.SteinbergCBAlternatingFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -47,26 +48,20 @@ theorem sevenP_fix_six {p : Perm (Fin 7)} (hp : p ∈ sevenP) : p 6 = 6 := by
   exact (mem_sevenB.1 (Subgroup.mem_inf.1 hp).2).1
 
 theorem card_support_of_orderOf_eq_five {g : Perm (Fin 7)} (hg : orderOf g = 5) :
-    g.support.card = 5 := by
+    g.supportFinset.card = 5 := by
   obtain ⟨n, hn⟩ := cycleType_prime_order (hg ▸ (by norm_num : Nat.Prime 5))
   rw [hg] at hn
   have hsum := sum_cycleType g
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hle : g.support.card ≤ 7 := (Finset.card_le_univ _).trans (Fintype.card_fin 7).le
+  have hle : g.supportFinset.card ≤ 7 := (Finset.card_le_univ _).trans (Fintype.card_fin 7).le
   omega
-
-theorem nat_card_mulAut_alternating_five : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_congr (Equiv.ofBijective (conjPerm 5)
-    ⟨conjPerm_injective (by norm_num), conjPerm_surjective (Or.inl rfl)⟩), Nat.card_perm,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem A7_Sylow_normalized_A5_fixes_two_coordinates {A : Subgroup (Perm (Fin 7))}
     (hA7 : A ≤ alternatingGroup (Fin 7)) (hA5 : Nonempty (A ≃* alternatingGroup (Fin 5)))
     (hP : sevenP ≤ normalizer (A : Set (Perm (Fin 7)))) : A = sevenAltFixTwo := by
   classical
   obtain ⟨e⟩ := hA5
-  have hcardA : Nat.card A = 60 := by rw [Nat.card_congr e.toEquiv, nat_card_alternating_five]
+  have hcardA : Nat.card A = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup A := e.isSimpleGroup
   have hidx : ∀ H : Subgroup A, H ≠ ⊤ → 5 ≤ H.index := by
@@ -233,19 +228,19 @@ theorem A7_Sylow_normalized_A5_fixes_two_coordinates {A : Subgroup (Perm (Fin 7)
         rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk] at hg5
         exact hg5
       have hsupp := card_support_of_orderOf_eq_five hord
-      have hsub : g.support ⊆ Finset.univ \ {x, 6} := by
+      have hsub : g.supportFinset ⊆ Finset.univ \ {x, 6} := by
         intro z hz
-        rw [mem_support] at hz
+        rw [mem_supportFinset_iff] at hz
         simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
           true_and, not_or]
         exact ⟨fun h => hz (h ▸ hgx'), fun h => hz (h ▸ h6 g hgA)⟩
       have hcard5 : (Finset.univ \ {x, 6} : Finset (Fin 7)).card = 5 := by
         rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin,
           Finset.card_pair hx6]
-      have heq : g.support = Finset.univ \ {x, 6} :=
+      have heq : g.supportFinset = Finset.univ \ {x, 6} :=
         Finset.eq_of_subset_of_card_le hsub (by rw [hsupp, hcard5])
       refine ⟨g, hgA, hgx', fun z hzx hz6 => ?_⟩
-      rw [← mem_support, heq]
+      rw [← mem_supportFinset_iff, heq]
       simp [hzx, hz6]
     have hcent : ∀ c ∈ sevenP, (∀ a ∈ A, c * a = a * c) → c = 1 := by
       intro c hc hca
@@ -280,7 +275,7 @@ theorem A7_Sylow_normalized_A5_fixes_two_coordinates {A : Subgroup (Perm (Fin 7)
         _ = a * c := by rw [h3]
     have hdvd := Subgroup.card_dvd_of_injective φ hφinj
     rw [nat_card_sevenP, Nat.card_congr (MulAut.congr ((subgroupOfEquivOfLe
-      (le_normalizer (H := A))).trans e)).toEquiv, nat_card_mulAut_alternating_five] at hdvd
+      (le_normalizer (H := A))).trans e)).toEquiv, StandardType.LieKnownR2.ExcPos.exph_fin_card_mulAut_alt_five] at hdvd
     norm_num at hdvd
 
 end CFSG.Quasithin.SteinbergCB

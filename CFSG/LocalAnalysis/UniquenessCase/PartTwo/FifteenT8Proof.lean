@@ -150,33 +150,6 @@ private theorem psiBarT8_ceilt (M V : Subgroup G) (hV : IsElemAbelian 2 V)
         exact h2
     · exact Subtype.ext (by simpa [psiBarT8] using hm)
 
-private theorem subgroupOf_commutator_self {X : Type*} [Group X] (H : Subgroup X) :
-    (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-private theorem openPRank_map_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) (p : ℕ) (H : Subgroup X) :
-    CFSG.Open.pRank p (H.map e.toMonoidHom) = CFSG.Open.pRank p H := by
-  have h1 := CFSG.pRank_congr_of_mulEquiv
-    (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective) p
-  simp only [CFSG.SectionRank.pRank_coe_eq_openPRank] at h1
-  exact h1.symm
-
-private theorem openPRank_subgroupOf_eq {X : Type*} [Group X] [Finite X] {p : ℕ}
-    {H K : Subgroup X} (h : H ≤ K) :
-    CFSG.Open.pRank p (H.subgroupOf K) = CFSG.Open.pRank p H := by
-  have h1 := CFSG.pRank_congr_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h) p
-  simp only [CFSG.SectionRank.pRank_coe_eq_openPRank] at h1
-  exact h1
-
 theorem s15_T8_bridge (D : Data G) {V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hMV : D.M ≤ normalizer (V : Set G)) [((F11.CTilde D.M ⊥ V).subgroupOf D.M).Normal]
     {N : Subgroup (MulAut (Vtil ⊥ V hV))} (hN : N ≤ Mbar D.M ⊥ V hV)
@@ -231,7 +204,7 @@ theorem s15_T8_bridge (D : Data G) {V : Subgroup G} (hV : IsElemAbelian 2 V)
   have hcommmap : ((⁅Mbar D.M ⊥ V hV, Mbar D.M ⊥ V hV⁆).subgroupOf
         (Mbar D.M ⊥ V hV)).map Φ.symm.toMonoidHom =
       ⁅(⊤ : Subgroup (F11.MBar11 D.M ⊥ V)), ⊤⁆ := by
-    rw [subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
+    rw [s16e_core_subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
       MonoidHom.range_eq_top.mpr Φ.symm.surjective]
   have hXc : Xbar ≤ ⁅(⊤ : Subgroup (F11.MBar11 D.M ⊥ V)), ⊤⁆ := by
     rw [hXbar]

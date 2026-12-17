@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Normalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,36 +13,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 open CFSG.Quasithin CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Setup.Family
 
 section Product
-
-private theorem card_sup_mul_card_inf_of_normal' {G : Type*} [Group G] (A L : Subgroup G)
-    [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) =
-      Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-private theorem card_sup_mul_card_inf_aux {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 end Product
 
@@ -176,7 +149,7 @@ theorem card_le_mul_card_inf_of_outer (hW : ∀ w : W, w * w = 1) {L E : Subgrou
       Nat.card B ≤ k * Nat.card ↥(B ⊓ (MulAut.conj : S →* MulAut S).range)) :
     Nat.card E ≤ k * Nat.card ↥(E ⊓ L) := by
   classical
-  have hfinW : Finite (MulAut W) := B42Disp.finite_mulAut
+  have hfinW : Finite (MulAut W) := finite_mulAut_z
   have : Finite ↥L := inferInstance
   have : Finite (CQ L) := inferInstance
   have : Finite S := Finite.of_equiv _ e.toEquiv
@@ -243,9 +216,9 @@ theorem card_sup_le_of_outer (hW : ∀ w : W, w * w = 1) {L E : Subgroup (MulAut
       (∀ x ∈ B, x * x = 1) →
       Nat.card B ≤ k * Nat.card ↥(B ⊓ (MulAut.conj : S →* MulAut S).range)) :
     Nat.card ↥(L ⊔ E) ≤ k * Nat.card L := by
-  have hfinW : Finite (MulAut W) := B42Disp.finite_mulAut
+  have hfinW : Finite (MulAut W) := finite_mulAut_z
   have hEk := card_le_mul_card_inf_of_outer hW hperf hirr hE hEel e hOut
-  have hprod := card_sup_mul_card_inf_aux hE
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hE
   rw [inf_comm] at hEk
   have hpos : 0 < Nat.card ↥(L ⊓ E) := Nat.card_pos
   refine Nat.le_of_mul_le_mul_right ?_ hpos
@@ -263,7 +236,7 @@ theorem exclusion_of_card_lt_of_outer (hW : ∀ w : W, w * w = 1) {L E : Subgrou
       Nat.card B ≤ k * Nat.card ↥(B ⊓ (MulAut.conj : S →* MulAut S).range))
     (hlt : k * (Nat.card (Subgroup.center ↥L) * Nat.card S) < Nat.card W) :
     Nat.card E * Nat.card (fixV E) < Nat.card W := by
-  have hfinW : Finite (MulAut W) := B42Disp.finite_mulAut
+  have hfinW : Finite (MulAut W) := finite_mulAut_z
   have hperf : Group.IsPerfect ↥L := hL.1
   have hsup := card_sup_le_of_outer hW hperf hirr hE hEel e hOut
   have hLc : Nat.card ↥L = Nat.card (Subgroup.center ↥L) * Nat.card S := by

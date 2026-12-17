@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHermTools
 public import CFSG.RankThree.PartOne.KC.UnitaryOrthonormalEigenbasis
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryTransvectionGeneration
 public import CFSG.LocalAnalysis.StandardType.GGKD2Leaf6D3CubicBlock
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem unitaryPrimaryBlock_holds : UnitaryPrimaryBlockContract := by
       exact κ.ne_zero hcd.symm
     exact hnc (Units.mk0 c hc0)
       (Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hcd]))
-  have hirr := CFSG.StandardType.TableBU63.irreducible_X_pow_three_sub_C hc
+  have hirr := CFSG.irreducible_X_pow_three_sub_C hc
   have hx3 : (x : Module.End K (Fin d → K)) ^ 3 = algebraMap K _ (κ : K) := by
     refine LinearMap.ext fun v => ?_
     rw [hx, ltrd3j4_toLinU_pow_apply, ← Units.val_pow_eq_pow_val, hM3,

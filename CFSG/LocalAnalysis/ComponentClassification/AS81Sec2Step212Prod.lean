@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2P
 public import CFSG.LocalAnalysis.ComponentClassification.AS81NXKernelCover
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step41
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -19,27 +28,6 @@ namespace Sec2
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem sec2K_le_normalizer (E : Subgroup G) :
-    sec2K E ≤ normalizer (sec2P E : Set G) :=
-  (closure_le _).mpr fun _ hx => hx.1
-
-theorem natCard_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
-omit [Finite G] in
-theorem exists_mul_of_mem_E {A R E : Subgroup G} (hRA : R ≤ centralizer (A : Set G))
-    (hRE : R ≤ E) (hEAR : E ≤ A ⊔ R) {e : G} (he : e ∈ E) :
-    ∃ a ∈ E ⊓ A, ∃ r ∈ R, e = a * r := by
-  have he' : e ∈ ((A ⊔ R : Subgroup G) : Set G) := hEAR he
-  rw [coe_mul_of_right_le_normalizer_left A R
-    (hRA.trans (Subgroup.centralizer_le_normalizer _))] at he'
-  obtain ⟨a, ha, r, hr, rfl⟩ := he'
-  refine ⟨a, ⟨?_, ha⟩, r, hr, rfl⟩
-  have := E.mul_mem he (E.inv_mem (hRE hr))
-  rwa [mul_inv_cancel_right] at this
-
 theorem sec2P_le_centralizer_oddCoreIn {E : Subgroup G} (hPK : sec2P E ≤ sec2K E) :
     sec2P E ≤ centralizer (AS76b.oddCoreIn (sec2K E) : Set G) := by
   have hKP : sec2K E ≤ normalizer (sec2P E : Set G) := sec2K_le_normalizer E
@@ -48,7 +36,7 @@ theorem sec2P_le_centralizer_oddCoreIn {E : Subgroup G} (hPK : sec2P E ≤ sec2K
   rw [mem_centralizer_iff]
   intro o ho
   have h1 : o * p * o⁻¹ * p⁻¹ ∈ sec2P E := by
-    have := (mem_normalizer_iff.mp (hKP (AS76b.oddCoreIn_le _ ho)) p).mp hp
+    have := (mem_normalizer_iff.mp (hKP (Asc76X.oddCoreIn_le _ ho)) p).mp hp
     exact (sec2P E).mul_mem this ((sec2P E).inv_mem hp)
   have h2 : o * p * o⁻¹ * p⁻¹ ∈ AS76b.oddCoreIn (sec2K E) := by
     have := (mem_normalizer_iff.mp (hKO (hPK hp)) o⁻¹).mp (inv_mem ho)
@@ -56,7 +44,7 @@ theorem sec2P_le_centralizer_oddCoreIn {E : Subgroup G} (hPK : sec2P E ≤ sec2K
     rw [e]
     exact mul_mem ho this
   have h3 : o * p * o⁻¹ * p⁻¹ ∈ sec2P E ⊓ AS76b.oddCoreIn (sec2K E) := ⟨h1, h2⟩
-  rw [NXKernel.inf_eq_bot_of_two_odd (isPGroup_sec2P E) (AS76b.odd_card_oddCoreIn _),
+  rw [inf_eq_bot_of_isPGroup_two (isPGroup_sec2P E) (AS76b.odd_card_oddCoreIn _),
     mem_bot] at h3
   calc o * p = o * p * o⁻¹ * p⁻¹ * (p * o) := by group
     _ = p * o := by rw [h3, one_mul]
@@ -74,8 +62,8 @@ theorem map_subgroupOf_eq_bot {K N : Subgroup G} (hNK : N ≤ K)
     apply hN
     have h1 : Nat.card ((N.subgroupOf K).map φ) ∣ Nat.card N := by
       refine (Subgroup.card_map_dvd _ _).trans ?_
-      rw [NXKernel.card_subgroupOf, inf_eq_left.mpr hNK]
-    rwa [h, Subgroup.card_top, natCard_alternatingGroup_six] at h1
+      rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hNK]
+    rwa [h, Subgroup.card_top, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
 
 theorem sup_oddCoreIn_le_ker {A E : Subgroup G}
     (hPOK : sec2P E ⊔ AS76b.oddCoreIn (sec2K E) ≤ sec2K E)
@@ -84,7 +72,7 @@ theorem sup_oddCoreIn_le_ker {A E : Subgroup G}
     sec2P E ⊔ AS76b.oddCoreIn (sec2K E) ≤
       sec2K E ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G) := by
   have hPK : sec2P E ≤ sec2K E := le_sup_left.trans hPOK
-  have hOK := AS76b.oddCoreIn_le (sec2K E)
+  have hOK := Asc76X.oddCoreIn_le (sec2K E)
   have hP1 := map_subgroupOf_eq_bot hPK (sec2K_le_normalizer E) hφs (fun h => by
     obtain ⟨m, hm⟩ := (isPGroup_sec2P E).exists_card_eq
     rw [hm] at h
@@ -95,7 +83,7 @@ theorem sup_oddCoreIn_le_ker {A E : Subgroup G}
       (by decide))
   intro x hx
   obtain ⟨p, hp, o, ho, hxpo, -⟩ :=
-    NXKernel.exists_mul_of_mem_sup (sec2P_le_centralizer_oddCoreIn hPK) hx
+    mem_sup_iff_of_le_centralizer (sec2P_le_centralizer_oddCoreIn hPK) hx
   have e : (⟨x, hPOK hx⟩ : ↥(sec2K E)) = ⟨p, hPK hp⟩ * ⟨o, hOK ho⟩ := Subtype.ext hxpo
   have hφp : φ ⟨p, hPK hp⟩ = 1 := by
     have h1 : φ ⟨p, hPK hp⟩ ∈ ((sec2P E).subgroupOf (sec2K E)).map φ := ⟨⟨p, hPK hp⟩, hp, rfl⟩
@@ -119,7 +107,7 @@ theorem relIndex_sup_oddCoreIn {A E : Subgroup G}
   have hC360 : (sec2K E ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G)).relIndex (sec2K E) =
       360 := by
     rw [Subgroup.relIndex, ← hφker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hφs,
-      Subgroup.card_top, natCard_alternatingGroup_six]
+      Subgroup.card_top, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have h1 := Subgroup.relIndex_mul_relIndex _ _ (sec2K E) (sup_oddCoreIn_le_ker hPOK hφs hφker)
     inf_le_left
   rw [hidx, hC360] at h1
@@ -144,10 +132,10 @@ theorem step212Prod_of'
   have hKP : K ≤ normalizer (P : Set G) := sec2K_le_normalizer E
   have hP2 : IsPGroup 2 P := isPGroup_sec2P E
   have hPK : P ≤ K := le_sup_left.trans hPOK
-  have hOK : O ≤ K := AS76b.oddCoreIn_le K
+  have hOK : O ≤ K := Asc76X.oddCoreIn_le K
   have hOodd : Odd (Nat.card O) := AS76b.odd_card_oddCoreIn K
   have hKO : K ≤ normalizer (O : Set G) := AS76b.le_normalizer_oddCoreIn K
-  have hKPO : K ≤ normalizer ((P ⊔ O : Subgroup G) : Set G) := NXKernel.le_normalizer_sup hKP hKO
+  have hKPO : K ≤ normalizer ((P ⊔ O : Subgroup G) : Set G) := H13.Ch4.CentK.le_normalizer_sup_centKU5 hKP hKO
   have hPO : P ≤ centralizer (O : Set G) := sec2P_le_centralizer_oddCoreIn hPK
   have hE2 : IsPGroup 2 E := IsPGroup.of_card (n := 6) (by rw [hF.cardE]; norm_num)
   have hEP : E ≤ P := le_sec2P hE2 le_normalizer le_rfl
@@ -163,7 +151,7 @@ theorem step212Prod_of'
     obtain ⟨hconj, -, -, -⟩ := step17a_of_frame h4 h34 hE16 hF hS.type X₀ hX₀ hX₀ne
     have h1 := hconj 1 (one_mem _)
     rw [rightConjugate_one] at h1
-    exact hOX₀.trans (h1.le.trans (AS76b.oddCoreIn_le _))
+    exact hOX₀.trans (h1.le.trans (Asc76X.oddCoreIn_le _))
   have hAO : A ≤ centralizer (O : Set G) := Subgroup.le_centralizer_iff.mp hOA
   have hRO : R ≤ centralizer (O : Set G) := hRP.trans hPO
   have hFO : F ≤ centralizer (O : Set G) := hF.F_le.trans (sup_le hAO hRO)
@@ -187,7 +175,7 @@ theorem step212Prod_of'
       have h1 := (h21 G A R g E F hS).1
       intro f hf
       rw [← h1]
-      exact ⟨mem_sup_right hf, hFE hf⟩
+      exact ⟨Subgroup.mem_sup_right hf, hFE hf⟩
     exact hF.ne (Subgroup.eq_of_le_of_card_ge hFE' (by rw [hF.cardE, hF.cardF])).symm
   obtain ⟨f₀, hf₀F, hf₀V⟩ := Set.not_subset.mp hFV
   set C := K ⊓ centralizer (V : Set G) with hCdef
@@ -211,11 +199,11 @@ theorem step212Prod_of'
   have hNFK : NF ≤ K := map_subtype_le _
   have hNFn : K ≤ normalizer (NF : Set G) := by
     have : N'.Normal := inferInstance
-    exact ABGTheoremB.le_normalizer_map_subtype _ _
+    exact le_normalizer_map_subtype' _ _
   have hNFO : NF ≤ centralizer (O : Set G) := by
     have hCO : ((centralizer (O : Set G)).subgroupOf K).Normal := ⟨fun x hx k => by
       rw [mem_subgroupOf] at hx ⊢
-      exact NXKernel.conj_mem_centralizer_of_mem_normalizer (hKO k.2) hx⟩
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKO k.2) hx⟩
     have hle : N' ≤ (centralizer (O : Set G)).subgroupOf K :=
       normalClosure_le_normal fun x hx => hFO (mem_subgroupOf.mp hx)
     rintro _ ⟨x, hx, rfl⟩
@@ -238,7 +226,7 @@ theorem step212Prod_of'
       rw [MonoidHom.mem_ker, map_mul, map_inv, hnk, inv_mul_cancel]
     have h2 : (k : G) = (n : G) * (((n⁻¹ * ⟨k, hk⟩ : ↥K)) : G) := by simp
     rw [h2]
-    exact mul_mem (mem_sup_left ⟨n, hn, rfl⟩) (mem_sup_right ((hφker' _).mp h1))
+    exact mul_mem (Subgroup.mem_sup_left ⟨n, hn, rfl⟩) (Subgroup.mem_sup_right ((hφker' _).mp h1))
   have hNFPO : NF ⊔ (P ⊔ O) = K := by
     refine le_antisymm (sup_le hNFK hPOK) ?_
     calc K = ⁅K, K⁆ ⊔ (P ⊔ O) := hperf.symm
@@ -249,13 +237,13 @@ theorem step212Prod_of'
           intro a ha b hb
           rw [commutatorElement_def]
           exact hcent a (hCK ha) b hb
-        have h1 := NXKernel.commutator_sup_le (K := C) (C := NF) (fun c hc => hNFn (hCK hc))
+        have h1 := H13.commutator_sup_sup_le (H := C) (N := NF) (fun c hc => hNFn (hCK hc))
         rw [sup_comm C NF, hNFC] at h1
         exact h1.trans (sup_le (hCC.trans le_sup_right) le_sup_left)
   set J := NF ⊔ P with hJ
   have hJK : J ≤ K := sup_le hNFK hPK
   have hJO : J ≤ centralizer (O : Set G) := sup_le hNFO hPO
-  have hKJ : K ≤ normalizer (J : Set G) := NXKernel.le_normalizer_sup hNFn hKP
+  have hKJ : K ≤ normalizer (J : Set G) := H13.Ch4.CentK.le_normalizer_sup_centKU5 hNFn hKP
   have hJPO : J ⊔ (P ⊔ O) = K := by
     rw [hJ, sup_assoc, ← sup_assoc P P O, sup_idem, hNFPO]
   set I₀ := perfectCore J with hI₀
@@ -305,7 +293,7 @@ theorem step212Prod_of
       AS76b.oddCoreIn (sec2K E) ≤ centralizer (I : Set G) := by
   obtain ⟨⟨T₀, hT₀, hT₀s⟩, h212b⟩ := h212 G A R g E F hS
   refine step212Prod_of' h4 h34 hE16 h21 h211 hS fun f hf => ?_
-  exact ((h212b T₀ hT₀ hT₀s).2.1 (mem_sup_right (mem_sup_left hf))).2
+  exact ((h212b T₀ hT₀ hT₀s).2.1 (Subgroup.mem_sup_right (Subgroup.mem_sup_left hf))).2
 
 end Sec2
 

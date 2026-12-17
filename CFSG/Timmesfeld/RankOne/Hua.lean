@@ -54,7 +54,7 @@ theorem conj_mem_weylSet {g n : X} (hg : g ∈ pairStabilizer A B) (hn : n ∈ w
     calc n = g⁻¹ * (g * n * g⁻¹) * g := by group
       _ = 1 := by rw [h1]; group
   · rw [map_conj_mul]
-    exact conj_mem_map_conj g hx
+    exact LargeExtraspecial.DW.Sm77.conj_mem_map_conj g hx
   · rw [map_conj_mul, map_conj_mul]
     rcases hg with ⟨hA, hB⟩ | ⟨hA, hB⟩
     · have hA' : A.map (MulAut.conj g⁻¹).toMonoidHom = A := (map_conj_eq_iff.1 hA).symm

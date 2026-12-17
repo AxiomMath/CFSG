@@ -4,6 +4,7 @@ import TauCeti.RepresentationTheory.CharacterTable.Solvable
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentPrim
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentType
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -107,23 +108,6 @@ theorem primaryMultiplicity_eq_of_frame (hQ : (QuadraticMap.polarBilin Q).Nondeg
   rw [hfin, hdeg] at hfr
   exact (Nat.mul_left_cancel (by norm_num : 0 < 2) hfr).symm
 
-private theorem four_le_of_isQuasisimple_specialBlock_aux1 {F : Type} [Field F] [Finite F] [CharP F 2]
-    {h : F[X]} (hdeg : h.natDegree = 2) [Fact (Irreducible h)] {d ℓ f : ℕ}
-    (hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData ℓ (f * d) (AdjoinRoot h))
-    (hcard : Nat.card F = ℓ ^ f) : d = 1 := by
-  have : Module.Finite F (AdjoinRoot h) :=
-    (AdjoinRoot.powerBasis (Fact.out : Irreducible h).ne_zero).finite
-  have hE : Nat.card (AdjoinRoot h) = (Nat.card F) ^ 2 := by
-    rw [Module.natCard_eq_pow_finrank (K := F),
-      (AdjoinRoot.powerBasis (Fact.out : Irreducible h).ne_zero).finrank,
-      AdjoinRoot.powerBasis_dim, hdeg]
-  have hpow : ℓ ^ (2 * (f * d)) = ℓ ^ (2 * f) := by
-    rw [← hU.card, hE, hcard, ← pow_mul, Nat.mul_comm f 2]
-  have h2 : 2 * (f * d) = 2 * f := Nat.pow_right_injective hU.prime.two_le hpow
-  have h3 : f * d = f := Nat.eq_of_mul_eq_mul_left (by norm_num) h2
-  have hf : 0 < f := by have := hU.one_le; omega
-  exact Nat.eq_of_mul_eq_mul_left hf (by simpa using h3)
-
 private theorem four_le_of_isQuasisimple_specialBlock_aux2 {G : Type} [Group G] [Finite G]
     (hcard : Nat.card G = 216) (hperf : commutator G = ⊤) : False := by
   have : Nontrivial G := Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
@@ -146,7 +130,7 @@ private theorem four_le_of_isQuasisimple_specialBlock_aux3 (hp : p.Prime) (hp2 :
   obtain ⟨d₀, ℓ, f, hU, B, hd0, hcardF, hBs, hBl, hrange⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.orth2_exists_unitary_model hx
       (hp.odd_of_ne_two hp2) hh hh1 hself
-  have hd0' : d₀ = 1 := four_le_of_isQuasisimple_specialBlock_aux1 hdeg hU hcardF
+  have hd0' : d₀ = 1 := S172C.Cent.catalogIs_pSimple_specialBlock_aux1 hdeg hU hcardF
   have hq2 : ℓ ^ (f * d₀) = 2 := by
     rw [hd0', Nat.mul_one, ← hcardF, hcard2]
   have hcardSU : Nat.card ↥(CFSG.LocalAnalysis.ComponentInitial.sesqSpecialUnitaryGroup B) = 216 := by
@@ -178,7 +162,7 @@ theorem four_le_of_isQuasisimple_specialBlock (hQ : (QuadraticMap.polarBilin Q).
   have hmult : primaryMultiplicity (d : V ≃ₗ[F] V).toLinearMap h = 3 := by
     rw [primaryMultiplicity_eq_of_frame hQ hdim hn hp hp2 hpq hF hd hh hh1 hU, hn3]
   have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
-  obtain ⟨f₀, hf₀1, hf₀⟩ := exists_natCard_eq_two_pow F
+  obtain ⟨f₀, hf₀1, hf₀⟩ := spHomTriv_card F
   have hf₀2 : f₀ = 1 := by
     by_contra hf
     have h2le : 2 ≤ f₀ := by omega

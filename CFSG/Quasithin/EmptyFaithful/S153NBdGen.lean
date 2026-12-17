@@ -22,17 +22,6 @@ theorem normal_comap_of_normal_subgroupOf_range (φ : H →* B) {N : Subgroup B}
   rw [map_mul, map_mul, map_inv]
   exact h2
 
-theorem isSylowTwoOf_subgroupOf {S X C : Subgroup G} (h : IsSylowTwoOf S X) (hXC : X ≤ C) :
-    IsSylowTwoOf (S.subgroupOf C) (X.subgroupOf C) := by
-  have hSC : S ≤ C := h.1.trans hXC
-  refine ⟨fun x hx => h.1 hx, h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSC).symm, fun hd => ?_⟩
-  apply h.2.2
-  have e : (S.subgroupOf C).relIndex (X.subgroupOf C) = S.relIndex X :=
-    Subgroup.relIndex_subgroupOf hXC
-  have hd' : 2 ∣ (S.subgroupOf C).relIndex (X.subgroupOf C) := hd
-  rw [e] at hd'
-  exact hd'
-
 end General
 
 section Transfer

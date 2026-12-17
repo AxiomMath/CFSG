@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.TwistHolds
 public import CFSG.LieType.Chevalley.RootConj
 public import CFSG.LieType.Steinberg.Adjoint.CommAll
 public import CFSG.LieType.Steinberg.BruhatTwistBasic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -325,21 +326,13 @@ theorem nHatE_zero_eq :
         xPar (rootOperatorFamily d4) ((1 : ℤ) • Pi.single (nd 2) 1) 1 :=
   weylElement_eq (nd 2)
 
-theorem mul3_mul_mul3' {G : Type*} [Group G] {a b c a' b' c' : G} (h1 : Commute b a')
-    (h2 : Commute c a') (h3 : Commute c b') :
-    a * b * c * (a' * b' * c') = a * a' * (b * b') * (c * c') := by
-  calc a * b * c * (a' * b' * c') = a * b * (c * a') * b' * c' := by group
-    _ = a * (b * a') * c * b' * c' := by rw [h2.eq]; group
-    _ = a * a' * b * (c * b') * c' := by rw [h1.eq]; group
-    _ = a * a' * (b * b') * (c * c') := by rw [h3.eq]; group
-
 theorem mul_rearrange_three {G : Type*} [Group G] {a b a' b' a'' b'' : G}
     (h1 : Commute b a') (h2 : Commute a a') (h3 : Commute a b') (h4 : Commute b a'')
     (h5 : Commute b' a'') (h6 : Commute a a'') (h7 : Commute a' a'') (h8 : Commute a b'')
     (h9 : Commute a' b'') :
     a * b * a * (a' * b' * a') * (a'' * b'' * a'') =
       a * a' * a'' * (b * b' * b'') * (a * a' * a'') := by
-  rw [mul3_mul_mul3' h1 h2 h3, mul3_mul_mul3' (h4.mul_left h5) (h6.mul_left h7)
+  rw [prod_three_mul h1 h2 h3, prod_three_mul (h4.mul_left h5) (h6.mul_left h7)
     (h8.mul_left h9)]
 
 theorem nHatE_one_eq :
@@ -454,3 +447,48 @@ theorem hShortHom_apply
   (hHatE σ i).subgroupOf (twistedGroup σ)
 
 end CFSG.LieType.Steinberg.TwistedD4
+
+end
+
+namespace CFSG.LieType.Steinberg.TwistedD4
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LieType.HighestRoot.iform_self_d4
+    {ε : Fin d4.rank → ℤ} (hε : IsRoot d4 ε) : iform ε ε = 2 := by
+  obtain ⟨k, hk⟩ := iform_self_of_isRoot hε
+  rw [hk, symmetrizer_d4, mul_one]
+
+end CFSG.LieType.Steinberg.TwistedD4
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.LieType.Steinberg.TwistedD4
+variable {K : Type} [Field K]
+
+public theorem un_coe_xPar_neg_single (j : Fin d4.rank) (c : K) :
+    ((xPar (rootOperatorFamily d4) (-Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
+      yUnit d4 K j c := by
+  rw [xPar_neg_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_neg_simple]
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.LieType.Steinberg.TwistedD4
+variable {K : Type} [Field K]
+
+public theorem un_coe_xPar_single (j : Fin d4.rank) (c : K) :
+    ((xPar (rootOperatorFamily d4) (Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
+      xUnit d4 K j c := by
+  rw [xPar_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_simple]
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1

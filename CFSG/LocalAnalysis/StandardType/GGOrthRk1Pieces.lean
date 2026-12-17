@@ -14,10 +14,6 @@ namespace OrthTorus
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
 
-private lemma tbjOmPieces_toAdd_piMul (f : Fin r → Multiplicative (ZMod p)) (l : Fin r) :
-    toAdd (piMul r p f) l = toAdd (f l) := by
-  rw [piMul_apply, toAdd_ofAdd]
-
 private lemma tbjOmPieces_mem_reflFixedCoord_single {i j k : Fin r} (hki : k ≠ i) (hkj : k ≠ j) :
     Pi.mulSingle k (ofAdd 1) ∈ reflFixedCoord p r i j := by
   change Pi.mulSingle k (ofAdd 1) ∈ MonoidHom.ker
@@ -34,7 +30,7 @@ theorem TBJOmData.rk1Block [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmData Q p A 
 omit [Finite K] [FiniteDimensional K V] in
 theorem TBJOmData.tau_theta (Δ : TBJOmData Q p A r) (f : Fin r → Multiplicative (ZMod p))
     (k : Fin r) (d : Δ.D) : Δ.τ f (Δ.θ k d) = Δ.θ k ((Δ.c ^ (toAdd (f k)).val) d) := by
-  rw [Δ.τ_eq, Δ.θ_act, tbjOmPieces_toAdd_piMul]
+  rw [Δ.τ_eq, Δ.θ_act, FrameRoute.FS81.toAdd_piMul_apply]
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem TBJOmData.iSupIndep_U (Δ : TBJOmData Q p A r) : iSupIndep Δ.F.U := by
@@ -68,6 +64,7 @@ theorem TBJOmData.iSup_U_eq_top (Δ : TBJOmData Q p A r)
     refine (Δ.F.fix s v).mpr fun j hj u hu => ?_
     have huv : φ v ⟨u, Submodule.mem_iSup_of_mem j hu⟩ = 0 := by
       rw [hv0, LinearMap.zero_apply]
+    rw [QuadraticMap.polar_comm]
     simpa [φ] using huv
   have hle : finrank K V ≤ finrank K W := by
     have h := LinearMap.finrank_le_finrank_of_injective (f := φ) hφinj
@@ -156,14 +153,14 @@ theorem TBJOmData.centralizer_mapsTo [Fact p.Prime] (Δ : TBJOmData Q p A r)
     have htriv : ∀ l, ¬ (Δ.F.U l ≤ Δ.F.U k) → toAdd (piMul r p f) l = 0 := by
       intro l hl
       have hlk : l ≠ k := by rintro rfl; exact hl le_rfl
-      rw [tbjOmPieces_toAdd_piMul]
+      rw [FrameRoute.FS81.toAdd_piMul_apply]
       simp only [f]
       rw [Pi.mulSingle_eq_of_ne hlk, toAdd_one]
     have hsub := tbjOmPieces_tau_sub_mem Δ hfix f htriv
     have hsurj : ∀ u ∈ Δ.F.U k, ∃ u' : V, Δ.τ f u' - u' = u := by
       intro u hu
       obtain ⟨u', -, heq⟩ := tbjOmPieces_tau_surj Δ f k (by
-        rw [tbjOmPieces_toAdd_piMul]
+        rw [FrameRoute.FS81.toAdd_piMul_apply]
         simp only [f]
         rw [Pi.mulSingle_eq_same, toAdd_ofAdd]
         exact one_ne_zero) u hu
@@ -186,17 +183,17 @@ theorem TBJOmData.centralizer_mapsTo [Fact p.Prime] (Δ : TBJOmData Q p A r)
       intro l hl
       have hli : l ≠ i := by rintro rfl; exact hl le_sup_left
       have hlj : l ≠ j := by rintro rfl; exact hl le_sup_right
-      rw [tbjOmPieces_toAdd_piMul]
+      rw [FrameRoute.FS81.toAdd_piMul_apply]
       show toAdd (if l = i ∨ l = j then ofAdd (1 : ZMod p) else 1) = 0
       rw [ite_eq_right (by rintro (h | h); exacts [hli h, hlj h]), toAdd_one]
     have hsub := tbjOmPieces_tau_sub_mem Δ hfix f htriv
     have hsi : toAdd (piMul r p f) i ≠ 0 := by
-      rw [tbjOmPieces_toAdd_piMul]
+      rw [FrameRoute.FS81.toAdd_piMul_apply]
       show toAdd (if i = i ∨ i = j then ofAdd (1 : ZMod p) else 1) ≠ 0
       rw [ite_eq_left (Or.inl rfl), toAdd_ofAdd]
       exact one_ne_zero
     have hsj : toAdd (piMul r p f) j ≠ 0 := by
-      rw [tbjOmPieces_toAdd_piMul]
+      rw [FrameRoute.FS81.toAdd_piMul_apply]
       show toAdd (if j = i ∨ j = j then ofAdd (1 : ZMod p) else 1) ≠ 0
       rw [ite_eq_left (Or.inr rfl), toAdd_ofAdd]
       exact one_ne_zero

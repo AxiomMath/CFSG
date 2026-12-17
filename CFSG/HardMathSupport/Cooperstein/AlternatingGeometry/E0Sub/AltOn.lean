@@ -13,8 +13,8 @@ theorem range_ofSubtype_eq_fixingSubgroup {N : ℕ} (Ω₁ : Finset (Fin N)) :
       fixingSubgroup (Perm (Fin N)) ((Ω₁ : Set (Fin N))ᶜ) := by
   ext g
   rw [Perm.mem_range_ofSubtype_iff, mem_fixingSubgroup_compl_iff_movedBy_subset]
-  refine ⟨fun h x hx => h (mem_support.2 hx), fun h x hx => h ?_⟩
-  simpa using mem_support.1 hx
+  refine ⟨fun h x hx => h (mem_supportFinset_iff.2 hx), fun h x hx => h ?_⟩
+  simpa using mem_supportFinset_iff.1 hx
 
 theorem map_ofSubtype_alternatingGroup_eq_altOn {N : ℕ} (Ω₁ : Finset (Fin N)) :
     (alternatingGroup ↥Ω₁).map (Perm.ofSubtype : Perm ↥Ω₁ →* Perm (Fin N)) = altOn Ω₁ := by

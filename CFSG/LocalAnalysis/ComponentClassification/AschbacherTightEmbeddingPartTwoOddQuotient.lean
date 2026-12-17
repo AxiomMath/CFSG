@@ -14,16 +14,6 @@ open CFSG.ShultStronglyClosedTI
 
 variable {G K : Type*} [Group G] [Finite G] [Group K] [Finite K]
 
-omit [Finite G] [Finite K] in
-theorem right_conjugate_map (f : G →* K) (Q : Subgroup G) (g : G) :
-    (rightConjugate Q g).map f = rightConjugate (Q.map f) (f g) := by
-  unfold rightConjugate
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  change f (g⁻¹ * x * (g⁻¹)⁻¹) = (f g)⁻¹ * f x * ((f g)⁻¹)⁻¹
-  simp only [map_mul, map_inv]
-
 omit [Finite K] in
 theorem involution_mem_Q_of_odd_kernel_image (f : G →* K)
     (hkerodd : Odd (Nat.card f.ker)) (Q : Subgroup G)

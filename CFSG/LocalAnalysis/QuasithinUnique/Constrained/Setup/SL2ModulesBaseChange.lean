@@ -67,7 +67,7 @@ theorem natCard_common_ker_map {m : ℕ} {κ : Type*} (Y : κ → Matrix (Fin m)
       right_inv := fun z => by
         funext j i
         show ε.repr (∑ j', z j' i • ε j') j = z j i
-        rw [map_sum, Finsupp.finsetSum_apply]
+        rw [map_sum, sum_apply]
         simp [Module.Basis.repr_self, Finsupp.single_apply] }
   have key : ∀ (x : Fin m → E) (Y : Matrix (Fin m) (Fin m) D) (k : Fin m) (j : Fin (Module.finrank D E)),
       ε.repr (((Y.map ι).mulVec x) k) j = (Y.mulVec (coord x j)) k := by

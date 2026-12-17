@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.WeakClosure81.InCalEOneMembers
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
 import CFSG.Quasithin.EmptyFaithful.T1531In68b
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -145,7 +146,7 @@ private theorem genEi_sup_eq_top_of_five {Q Y : Type} [Group Q] [Finite Q] [Grou
     map_tA_le_centralizer hmapT hA'map (hτ A')
   have hτP : tA T A' ≤ Subgroup.normalizer (P : Set Q) := by
     intro t ht
-    apply CFSG.LocalAnalysis.WeakClosure81.NFA6.mem_normalizer_of_map hι'
+    apply mem_normalizer_of_map_inj hι'
     rw [hPmap]
     exact hcen (hmapTA (Subgroup.mem_map_of_mem ι' ht))
   have ha : ∃ a ∈ A', ¬ P ≤ Subgroup.centralizer ({a} : Set Q) := by

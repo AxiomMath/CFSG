@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinRecog
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinGL
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinGraph
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -42,13 +43,9 @@ theorem A5Shape.of_mulEquiv {n f : ℕ} {G H : Type} [Group G] [Group H] (e : G 
           rw [this, Subgroup.map_id]
       _ = L.map e.toMonoidHom := by rw [h2]
 
-private theorem nat_card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 private theorem factorization_sixty : (60 : ℕ).factorization 5 = 1 := by
   have h : (60 : ℕ) = 5 * 12 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply]
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply]
   have h5 : (5 : ℕ).factorization 5 = 1 := by
     rw [Nat.Prime.factorization_self (by norm_num)]
   have h12 : (12 : ℕ).factorization 5 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
@@ -69,7 +66,7 @@ theorem eq_psl_two_one_of_a5 {Y : Type} [Group Y] {t : StatedLieTag} {m e : ℕ}
   obtain ⟨eY⟩ := hY
   have hcard : Nat.card Y = 60 := by
     rw [Nat.card_congr eY.toEquiv]
-    exact nat_card_alt_five
+    exact card_alternatingGroup_fin_five
   have hm0 : m ≠ 0 := by
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     · exact fun h0 => by have := hadm.2.2.1; omega

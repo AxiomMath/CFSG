@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8Act
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3SmNineZ
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -86,7 +87,7 @@ theorem perfectCore_eq_subgroupOf [Finite K] (h : QCtx p K M H)
         intro a ha b hb
         obtain ⟨x₁, hx₁, g₁, hg₁, rfl⟩ := exists_mul_central h hsolv ha
         obtain ⟨x₂, hx₂, g₂, hg₂, rfl⟩ := exists_mul_central h hsolv hb
-        rw [commutatorElement_mul_mul_of_central hg₁ hg₂]
+        rw [commutator_mul_central hg₁ hg₂]
         simp only [commutatorElement_def]
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx₁ hx₂)
           (Subgroup.inv_mem _ hx₁)) (Subgroup.inv_mem _ hx₂)

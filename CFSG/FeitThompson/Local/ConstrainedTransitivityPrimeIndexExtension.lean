@@ -10,6 +10,9 @@ import CFSG.FeitThompson.Local.InvariantHallSubgroupsConjugate
 import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.OddOrder.SemidirectReassociation
+import CFSG.Shared.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -21,13 +24,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem natCard_mul_relIndex {X L : Subgroup G} (h : X ≤ L) :
-    Nat.card X * X.relIndex L = Nat.card L := by
-  have h2 := Subgroup.card_mul_index (X.subgroupOf L)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h2
-  simpa [Subgroup.relIndex] using h2
 
 theorem maximalNormalizedPSubgroups_subset_of_normal_of_relIndex_prime [IsSimpleGroup G]
     (hG : ¬ IsMulCommutative G) (hsolv : ∀ H : Subgroup G, H ≠ ⊤ → Group.IsSolvable H)
@@ -89,7 +85,7 @@ theorem exists_mem_constrainedCentralizerCore_conj_smul_eq [IsSimpleGroup G]
   have hrel : ∀ X : Subgroup G, X ≤ L → Nat.card X = Nat.card P →
       X.relIndex L = Nat.card (constrainedCentralizerCore A) := by
     intro X hXL hXcard
-    have h := natCard_mul_relIndex hXL
+    have h := ComponentClassification.AutL2Facts.card_mul_relIndex hXL
     rw [hXcard, hcardL, mul_comm (Nat.card (constrainedCentralizerCore A))] at h
     exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
   set V : Subgroup G := normalizer (Q₂ : Set G) ⊓ L with hVdef
@@ -109,7 +105,7 @@ theorem exists_mem_constrainedCentralizerCore_conj_smul_eq [IsSimpleGroup G]
   have hPQ₂ : P ≤ normalizer (Q₂ : Set G) := le_normalizer_of_mem hQ₂
   have hPV : P ≤ V := le_inf hPQ₂ hPL
   have hP'Q₂ : (MulAut.conj k⁻¹ • P : Subgroup G) ≤ normalizer (Q₂ : Set G) := by
-    rw [← hkeq, normalizer_pointwise_smul]
+    rw [← hkeq, normalizer_smul]
     exact Subgroup.pointwise_smul_le_pointwise_smul_iff.2 (le_normalizer_of_mem hQ₁)
   have hP'L : (MulAut.conj k⁻¹ • P : Subgroup G) ≤ L :=
     Subgroup.conj_smul_le_of_le hPL ⟨k⁻¹, hKL ((constrainedCentralizerCore A).inv_mem hk)⟩
@@ -120,7 +116,7 @@ theorem exists_mem_constrainedCentralizerCore_conj_smul_eq [IsSimpleGroup G]
   have hvP : (MulAut.conj (v : G) • P : Subgroup G) = MulAut.conj k⁻¹ • P :=
     conj_smul_eq_of_subgroupOf hPV hP'V hv
   have hkv : k * (v : G) ∈ normalizer (P : Set G) := by
-    rw [← conj_smul_eq_self_iff_mem_normalizer, map_mul, mul_smul, hvP, ← mul_smul, ← map_mul,
+    rw [← conj_smul_eq_iff_mem_normalizer, map_mul, mul_smul, hvP, ← mul_smul, ← map_mul,
       mul_inv_cancel, map_one, one_smul]
   have hvmul : (v : G) ∈ (constrainedCentralizerCore A : Set G) * (P : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ P hPK]
@@ -157,7 +153,7 @@ theorem exists_mem_constrainedCentralizerCore_conj_smul_eq [IsSimpleGroup G]
   refine ⟨k * l, ?_, ?_⟩
   · rw [constrainedCentralizerCore_eq_inf_centralizer hAbot hAtop hcon hAP hP, Subgroup.mem_inf]
     exact ⟨hcK, hcC⟩
-  · rw [mul_inv_rev, map_mul, mul_smul, hkeq, conj_smul_eq_self_iff_mem_normalizer]
+  · rw [mul_inv_rev, map_mul, mul_smul, hkeq, conj_smul_eq_iff_mem_normalizer]
     exact (normalizer (Q₂ : Set G)).inv_mem hlQ
 
 theorem isConstrainedTransitive_of_normal_of_relIndex_prime

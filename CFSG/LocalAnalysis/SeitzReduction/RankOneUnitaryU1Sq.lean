@@ -75,12 +75,12 @@ theorem sq_mem_of_mem_u3U₁_of_card_sylow (h : U3Start G L f t T)
         have := mul_mem hwr (inv_mem hr)
         rwa [mul_inv_cancel_right] at this⟩
       rwa [hR.inf] at h1
-  have hψR₂ : ∀ a ∈ R₂, ψ a = 0 := fun a ha => (hψ0 a (mem_sup_right ha)).mpr ha
+  have hψR₂ : ∀ a ∈ R₂, ψ a = 0 := fun a ha => (hψ0 a (Subgroup.mem_sup_right ha)).mpr ha
   have hψconj : ∀ v ∈ U, ∀ a ∈ H, ψ (v * a * v⁻¹) = ψ a := by
     intro v hv a ha
     have h1 := htriv v hv a ha
     have e : v * a * v⁻¹ = a * (a⁻¹ * (v * a * v⁻¹)) := by group
-    rw [e, hψadd _ ha _ (mem_sup_right h1), hψR₂ _ h1, add_zero]
+    rw [e, hψadd _ ha _ (Subgroup.mem_sup_right h1), hψR₂ _ h1, add_zero]
   have hψd : ∀ a ∈ H, ψ (d * a * d⁻¹) = μ * ψ a := by
     intro a ha
     obtain ⟨w, hw, r, hr, rfl⟩ := hR.mem_sup_iff.mp ha
@@ -169,8 +169,8 @@ theorem sq_mem_of_mem_u3U₁_of_card_sylow (h : U3Start G L f t T)
     have e : (z * z') ^ 2 = z ^ 2 * (z⁻¹ * z' * z⁻¹⁻¹ * z'⁻¹) * z' ^ 2 := by
       rw [sq, sq, sq]; group
     simp only [hsqm]
-    rw [e, hψadd _ (mul_mem (hU₁sq z hz) (mem_sup_right hc')) _ (hU₁sq z' hz'),
-      hψadd _ (hU₁sq z hz) _ (mem_sup_right hc'), hψR₂ _ hc', add_zero]
+    rw [e, hψadd _ (mul_mem (hU₁sq z hz) (Subgroup.mem_sup_right hc')) _ (hU₁sq z' hz'),
+      hψadd _ (hU₁sq z hz) _ (Subgroup.mem_sup_right hc'), hψR₂ _ hc', add_zero]
   have hsq0 : ∀ z ∈ U₁, l z = 0 → sqm z = 0 := fun z hz hlz =>
     (hψ0 _ (hU₁sq z hz)).mpr (hHsq z (hlker z hz hlz))
   obtain ⟨S, hSadd, hSl⟩ := exists_additive_of_descends hladd hlsurj hsqadd hsq0
@@ -248,7 +248,7 @@ theorem sq_mem_of_mem_u3U₁_of_card_sylow (h : U3Start G L f t T)
       obtain ⟨z, hz, rfl⟩ := hlsurj a
       refine ⟨z, hz, (z ^ 2)⁻¹ * w, ?_, by group⟩
       have hzH := hU₁sq z hz
-      have hwH : w ∈ H := mem_sup_left hw
+      have hwH : w ∈ H := Subgroup.mem_sup_left hw
       refine (hψ0 _ (mul_mem (inv_mem hzH) hwH)).mp ?_
       have h1 : ψ ((z ^ 2)⁻¹ * z ^ 2) = ψ (z ^ 2)⁻¹ + ψ (z ^ 2) :=
         hψadd _ (inv_mem hzH) _ hzH

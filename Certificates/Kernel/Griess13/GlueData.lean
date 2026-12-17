@@ -7,6 +7,8 @@ public import Certificates.Kernel.Griess13.Data
 public meta import Certificates.Kernel.Griess13.GlueGen
 public meta import Certificates.Kernel.Sporadic.RawGen
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -81,33 +83,9 @@ theorem el_len : GD.E.length = 1728 := by decide +kernel
   (List.range 576).all fun a => fmask.testBit a ||
     (foldP Ps (cert a).1 0 == ((1 <<< a) ^^^ (cert a).2) && ((cert a).2 ||| fmask) == fmask)
 
-theorem testBit_eq_shiftBeq (μ k : Nat) :
-    Nat.testBit μ k = Nat.beq (Nat.land (Nat.shiftRight μ k) 1) 1 := by
-  change _ = Nat.beq ((μ >>> k) &&& 1) 1
-  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rcases Nat.mod_two_eq_zero_or_one (μ / 2 ^ k) with h | h <;> rw [h] <;> rfl
-
-theorem natRec_all (c : Nat → Bool) (n : Nat)
-    (h : Nat.rec (motive := fun _ => Bool) true
-      (fun s ih => Bool.rec (motive := fun _ => Bool) false ih (c s)) n = true) :
-    ∀ s < n, c s = true := by
-  induction n with
-  | zero => intro s hs; omega
-  | succ n ih =>
-    change Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
-      (fun s ih => Bool.rec (motive := fun _ => Bool) false ih (c s)) n) (c n) = true at h
-    cases hc : c n
-    · rw [hc] at h
-      exact absurd h Bool.false_ne_true
-    · rw [hc] at h
-      intro s hs
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hs with hs | rfl
-      · exact ih h s hs
-      · exact hc
-
 theorem blkCheck_sound {P e0 e1 e2 e3 : Nat} (h : blkCheck P e0 e1 e2 e3 = true) :
     ∀ s < 16, extP P s = comb4 e0 e1 e2 e3 s := fun s hs =>
-  Nat.eq_of_beq_eq_true (natRec_all (fun s => Nat.beq (extP P s) (comb4 e0 e1 e2 e3 s)) 16 h s hs)
+  Nat.eq_of_beq_eq_true (CFSG.recAnd (fun s => Nat.beq (extP P s) (comb4 e0 e1 e2 e3 s)) 16 h s hs)
 
 theorem rec_xor (acc e : Nat) (b : Bool) :
     Bool.rec (motive := fun _ => Nat) acc (acc ^^^ e) b = acc ^^^ selB b e := by
@@ -117,7 +95,7 @@ theorem rec_xor (acc e : Nat) (b : Bool) :
 
 theorem testBit_low4 (μ k t : Nat) (ht : t < 4) :
     Nat.beq (Nat.land (Nat.shiftRight ((μ >>> k) &&& 15) t) 1) 1 = μ.testBit (k + t) := by
-  rw [← testBit_eq_shiftBeq, Nat.testBit_and, Nat.testBit_shiftRight]
+  rw [← CFSG.testBit_eq_beq, Nat.testBit_and, Nat.testBit_shiftRight]
   have : (15 : Nat).testBit t = true := by
     rcases t with _ | _ | _ | _ | t
     all_goals first | rfl | omega
@@ -245,7 +223,7 @@ theorem eqMaskK_eq (X i j : Nat) (hi : i < 24) (hj : j < 24) : eqMaskK X i j = e
   apply Nat.eq_of_testBit_eq
   intro a
   change _ = ((colB X j <<< (24 * i)) ^^^ (rowS X i <<< j)).testBit a
-  simp only [eqMaskK, colB, rowS, ← testBit_eq_shiftBeq, testBit_ofBitsR, testBit_spr24,
+  simp only [eqMaskK, colB, rowS, ← CFSG.testBit_eq_beq, testBit_ofBitsR, testBit_spr24,
     Nat.testBit_xor, Nat.testBit_shiftLeft]
   obtain ⟨q, s, hs, rfl⟩ : ∃ q s, s < 24 ∧ a = 24 * q + s :=
     ⟨a / 24, a % 24, Nat.mod_lt _ (by omega), (Nat.div_add_mod a 24).symm⟩

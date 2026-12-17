@@ -31,7 +31,7 @@ theorem q13a_exists_om (hq : Q13Ctx t L S x₁ x₂ lam rho tau) :
       CO_eq := c13_CO_eq hq.c11 hmem hsq hnot hto }
 
 theorem q13a_t_mul_self (h : Q13Om t L S x₁ x₂ lam rho tau om) : t * t = 1 :=
-  S4A.t_mul_self h.c11.hyp
+  p12a_hyp_t_sq h.c11.hyp
 
 theorem q13a_tau_mul_self (h : Q13Om t L S x₁ x₂ lam rho tau om) : tau * tau = 1 := by
   simpa [pow_two] using h.c11.l44.1
@@ -119,7 +119,7 @@ theorem q13a_om_not_mem_R (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     ⟨homR, (Subgroup.mem_inf.mp h.om_mem).2⟩
   rwa [h.c11.CR_rho] at hmem
 
-private lemma q13a_om_t (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+public lemma q13a_om_t (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     om * t = t * tau * om := by
   have hom_inv : om⁻¹ = om := inv_eq_of_mul_eq_one_right h.om_sq
   have h1 : om * t * om = t * tau := by simpa [hom_inv] using h.t_om
@@ -130,7 +130,7 @@ private def D8mem (t tau om x : G) : Prop :=
   x = 1 ∨ x = tau ∨ x = t ∨ x = t * tau ∨ x = om ∨ x = om * tau ∨ x = t * om ∨
     x = t * om * tau
 
-private lemma q13a_D8_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) {g : G}
+public lemma q13a_D8_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) {g : G}
     (hg : g ∈ closure {t, om}) :
     g = 1 ∨ g = tau ∨ g = t ∨ g = t * tau ∨ g = om ∨ g = om * tau ∨ g = t * om ∨
       g = t * om * tau := by
@@ -207,7 +207,7 @@ private lemma q13a_D8_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) {g : G}
     · rw [ht_inv]; exact htQ y ih
     · rw [hom_inv]; exact homQ y ih
 
-private lemma q13a_tom_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+public lemma q13a_tom_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     (t * om) * (t * om) = tau := by
   have ht2 : t * t = 1 := q13a_t_mul_self h
   calc (t * om) * (t * om) = t * (om * t) * om := by group
@@ -238,7 +238,7 @@ theorem q13a_lam_om (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   have homrho : om * rho = rho * om :=
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp h.om_mem).2
   have huO : u ∈ ctxO t tau x₁ x₂ :=
-    (p0_normal_O t tau x₁ x₂).2 lam hlamM om homO
+    (L34.O_normal_M t tau x₁ x₂).2 lam hlamM om homO
   have hcomm_urho : u * rho = rho * u := by
     have hlam_rho : lam * rho * lam⁻¹ = rho⁻¹ := h.c11.lam_rho
     have h1 : lam⁻¹ * rho * lam = rho⁻¹ := by
@@ -305,10 +305,85 @@ theorem q13a_lam_om (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     rw [h1] at hu2
     exact htau_ne_one (by rw [← hsq]; exact hu2)
 
-theorem q13a_D8_cases (h : Q13Om t L S x₁ x₂ lam rho tau om) {g : G}
-    (hg : g ∈ closure {t, om}) :
-    g = 1 ∨ g = tau ∨ g = t ∨ g = t * tau ∨ g = om ∨ g = om * tau ∨ g = t * om ∨
-      g = t * om * tau :=
-  q13a_D8_aux h hg
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public theorem q13d_t_conj_om (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+    t * om * t⁻¹ = om * tau := by
+  have hominv : om⁻¹ = om := inv_eq_of_mul_eq_one_right h.om_sq
+  have h1 : om * t * om = t * tau := by
+    have := h.t_om
+    rwa [hominv] at this
+  have h2 : t * om = om * t * tau := by
+    calc t * om = (om * om) * t * om := by rw [h.om_sq, one_mul]
+      _ = om * (om * t * om) := by group
+      _ = om * (t * tau) := by rw [h1]
+      _ = om * t * tau := by group
+  have ht2 : t * t = 1 := q13a_t_mul_self h
+  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
+  rw [htinv]
+  calc t * om * t = (om * t * tau) * t := by rw [h2]
+    _ = om * (t * tau * t) := by group
+    _ = om * ((tau * t) * t) := by rw [(q13a_t_comm h).2.2]
+    _ = om * (tau * (t * t)) := by rw [mul_assoc]
+    _ = om * tau := by rw [ht2, mul_one]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public theorem q13a_tlam_sq_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+    (t * lam) * (t * lam) = 1 := by
+  have htl : t * lam = lam * t := (q13a_t_comm h).1
+  calc (t * lam) * (t * lam) = t * (lam * t) * lam := by group
+    _ = t * (t * lam) * lam := by rw [← htl]
+    _ = (t * t) * (lam * lam) := by group
+    _ = 1 := by rw [q13a_t_mul_self h, q13a_lam_mul_self h, one_mul]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public lemma e0a_y_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) : x₁ ^ 2 * x₁ ^ 2 = 1 := by
+  have h4 : x₁ ^ 4 = 1 := by
+    have := pow_orderOf_eq_one x₁
+    rwa [h.c11.wreath.ord_x₁] at this
+  rw [← pow_add, show (2 : ℕ) + 2 = 4 from rfl, h4]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public lemma e0a_y_z_comm (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+    x₁ ^ 2 * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * x₁ ^ 2 :=
+  CFSG.Open.IsElemAbelian.comm (WreathRel.fourGrp_eq_omega h.c11.wreath).2.1
+    (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public theorem q13e_x_mem_M (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+    x₁ ∈ ctxM t tau x₁ x₂ ∧ x₂ ∈ ctxM t tau x₁ x₂ := by
+  obtain ⟨-, -, hx₁, hx₂, -, -⟩ := p0_gens_mem_M h.c11.toCtx10.toCtx4
+  exact ⟨hx₁, hx₂⟩
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

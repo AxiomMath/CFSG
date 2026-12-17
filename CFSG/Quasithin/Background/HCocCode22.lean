@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HCocBase
 public import CFSG.Quasithin.Background.HZCode22B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -105,7 +106,7 @@ theorem actsBy_cRhoB : ActsBy cRhoB c22B := by
 theorem imgC_le_closure :
     imgC mog22 ≤ Subgroup.closure {cRhoA, cRhoB} := by
   rw [← range_rhoC10_eq_imgC, MonoidHom.range_eq_map,
-    ← CFSG.Sporadic.Mathieu.closure_pair_eq_top mog22_eq_closure mogA_mem22 mogB_mem22,
+    ← closure_pair_top mog22_eq_closure mogA_mem22 mogB_mem22,
     MonoidHom.map_closure, Set.image_pair]
   rfl
 

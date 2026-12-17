@@ -18,13 +18,6 @@ theorem card_le_two_of_isElemAbelian_of_isCyclic {E : Subgroup Q} (hE : IsElemAb
   exact Nat.le_of_dvd (by norm_num) (Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
     Subtype.ext (hE.2 g g.2))
 
-theorem isCyclic_map_of_isCyclic (f : K →* Q) {P : Subgroup K} (hP : IsCyclic P) :
-    IsCyclic (P.map f) :=
-  isCyclic_of_surjective (f.subgroupMap P) (f.subgroupMap_surjective P)
-
-theorem isPGroup_of_isElemAbelian {E : Subgroup Q} (hE : IsElemAbelian 2 E) : IsPGroup 2 E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
 variable [Finite Q]
 
 theorem pRank_inf_conjBy_le_one_of_cyclic (π : K →* Q) (hπ : Function.Surjective π)
@@ -40,7 +33,7 @@ theorem pRank_inf_conjBy_le_one_of_cyclic (π : K →* Q) (hπ : Function.Surjec
   obtain ⟨h, rfl⟩ := hπ g
   have hB : (B.map π).comap π = B := Subgroup.comap_map_eq_self hker
   have hhB : h⁻¹ ∉ B := fun hh => hg (Subgroup.mem_map_of_mem π (B.inv_mem_iff.mp hh))
-  have hP : IsPGroup 2 (E.comap π) := (isPGroup_of_isElemAbelian hE).comap_of_ker_isPGroup π hker2
+  have hP : IsPGroup 2 (E.comap π) := (Quasithin.G92.isPGroup_two_of_elem hE).comap_of_ker_isPGroup π hker2
   have hPc : IsCyclic (E.comap π) := by
     refine hcyc h⁻¹ hhB (E.comap π) hP fun p hp => ⟨?_, ?_⟩
     · rw [← hB]
@@ -49,7 +42,7 @@ theorem pRank_inf_conjBy_le_one_of_cyclic (π : K →* Q) (hπ : Function.Surjec
       rw [← hB, inv_inv, Subgroup.mem_comap, map_mul, map_mul, map_inv, ← hyp]
       simpa [MulAut.conj_apply, mul_assoc] using hy
   have hEc : IsCyclic E := by
-    have h := isCyclic_map_of_isCyclic π hPc
+    have h := Quasithin.H13.KG22.isCyclic_map π hPc
     rwa [Subgroup.map_comap_eq_self_of_surjective hπ] at h
   have h2 := card_le_two_of_isElemAbelian_of_isCyclic hE hEc
   rw [hEcard] at h2

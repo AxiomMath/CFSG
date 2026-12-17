@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2Lat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -99,7 +101,7 @@ theorem le_normalizer_iff {K U : Subgroup G} (hK : K ≤ stab δ) (hZU : Cb δ �
     K ≤ Subgroup.normalizer (U : Set G) ↔ IsInvSub orth (c.bar K) (c.img U) := by
   rw [← c.forall_conj_mem_iff hK hZU hUV]
   exact ⟨fun h k hk u hu => (Subgroup.mem_normalizer_iff.mp (h hk) u).mp hu,
-    le_normalizer_of_forall'⟩
+    CFSG.le_normalizer_of_conj⟩
 
 omit [Finite G] in
 theorem bar_stab : c.bar (stab δ) = ⊤ := by
@@ -158,8 +160,8 @@ theorem preθ_le_stab (D : Subgroup (Perm (Fin 5))) : c.preθ D ≤ stab δ := b
 
 theorem Qv_le_preθ (hS : Sit H M S) (hδ : vtype δ = false) (D : Subgroup (Perm (Fin 5))) :
     Qv δ ≤ c.preθ D := fun q hq => by
-  refine (c.mem_preθ_iff ⟨q, Qv_le_stab' δ hq⟩).mpr ?_
-  rw [(c.ker_iff hS hδ ⟨q, Qv_le_stab' δ hq⟩).mpr hq]
+  refine (c.mem_preθ_iff ⟨q, S29.S29Step5.Qv_le_stab_self δ hq⟩).mpr ?_
+  rw [(c.ker_iff hS hδ ⟨q, S29.S29Step5.Qv_le_stab_self δ hq⟩).mpr hq]
   exact D.one_mem
 
 omit [Finite G] in
@@ -201,3 +203,23 @@ end S35.Ch2
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Ch2.Chart2
+open CFSG.Quasithin.F53Mod
+open scoped commutatorElement
+open F53
+open S34 (Cb)
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {δ : Geo H M} (c : Chart2 δ)
+
+omit [Finite G] in
+public theorem img_sup_Cb {U : Subgroup G} (hUV : U ≤ Vn δ) : c.img (U ⊔ Cb δ) = c.img U := by
+  apply le_antisymm
+  · have h : U ⊔ Cb δ ≤ c.pre (c.img U) :=
+      sup_le ((c.le_pre_iff hUV).mpr le_rfl) (c.Cb_le_pre _)
+    calc c.img (U ⊔ Cb δ) ≤ c.img (c.pre (c.img U)) := c.img_mono h
+      _ = c.img U := c.img_pre _
+  · exact c.img_mono le_sup_left
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Ch2.Chart2

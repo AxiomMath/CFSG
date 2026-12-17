@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.S7Proof.CubeDD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

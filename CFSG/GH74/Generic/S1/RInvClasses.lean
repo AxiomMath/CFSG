@@ -18,7 +18,7 @@ variable {F : Type*} [Field F]
 theorem rinv_toLin_involutive {ι : Type*} [Fintype ι] [DecidableEq ι] (T : Matrix ι ι F)
     (ht : T * T = 1) : ∀ v, Matrix.toLin' T (Matrix.toLin' T v) = v := fun v => by
   have : Matrix.toLin' T (Matrix.toLin' T v) = (T * T).mulVec v := by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
   rw [this, ht, Matrix.one_mulVec]
 
 theorem rinv_dim_two_or_four (h2 : (2 : F) ≠ 0) (t : Matrix (Fin 5) (Fin 5) F)
@@ -56,7 +56,7 @@ theorem rinv_dim_two_or_four (h2 : (2 : F) ≠ 0) (t : Matrix (Fin 5) (Fin 5) F)
     have hv : v ∈ LinearMap.ker (f - LinearMap.id) := by rw [htop]; trivial
     have : f v - v = 0 := by simpa using hv
     show f v = (Matrix.toLin' (1 : Matrix (Fin 5) (Fin 5) F)) v
-    rw [Matrix.toLin'_apply (1 : Matrix (Fin 5) (Fin 5) F), Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply (1 : Matrix (Fin 5) (Fin 5) F), Matrix.one_mulVec]
     exact sub_eq_zero.1 this
   · exact Or.inl h2'
   · exact Or.inr h4'
@@ -165,9 +165,9 @@ theorem rinv_exists_det_one (h2 : (2 : F) ≠ 0) (T : Matrix (Fin 5) (Fin 5) F) 
   rw [ha] at ha24
   obtain ⟨B, hB1, hB2⟩ := exists_basis_involution' h2 (Matrix.toLin' T) hf a b ha hb
   have hB1' : ∀ i, T *ᵥ B (Sum.inl i) = -B (Sum.inl i) := fun i => by
-    simpa [Matrix.toLin'_apply] using hB1 i
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hB1 i
   have hB2' : ∀ j, T *ᵥ B (Sum.inr j) = B (Sum.inr j) := fun j => by
-    simpa [Matrix.toLin'_apply] using hB2 j
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hB2 j
   have hTP := rinvMat_mul_eq hab B T hB1' hB2'
   have hu := rinvMat_isUnit hab B
   have hd0 : (rinvMat hab B).det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det _).1 hu).ne_zero
@@ -237,10 +237,10 @@ theorem rinv_orthonormal_basis {n : ℕ} (h : UnitaryFieldData p f F) (h2 : (2 :
   have hc : IsCompl (LinearMap.ker (Matrix.toLin' T + LinearMap.id))
       (LinearMap.ker (Matrix.toLin' T - LinearMap.id)) := involution_isCompl h2 _ hf
   have hWm : ∀ v, v ∈ LinearMap.ker (Matrix.toLin' T + LinearMap.id) ↔ T *ᵥ v = -v := fun v => by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply, LinearMap.id_apply]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply]
     exact eq_neg_iff_add_eq_zero.symm
   have hWp : ∀ v, v ∈ LinearMap.ker (Matrix.toLin' T - LinearMap.id) ↔ T *ᵥ v = v := fun v => by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply]
     exact sub_eq_zero
   set B := gramForm h (1 : Matrix (Fin n) (Fin n) F) with hBdef
   have hB : B.IsSymm := gramForm_isSymm h (by simp)
@@ -286,10 +286,10 @@ theorem rinv_orthonormal_basis {n : ℕ} (h : UnitaryFieldData p f F) (h2 : (2 :
   set Bs := (em'.prod ep').map (Submodule.prodEquivOfIsCompl _ _ hc) with hBs
   have e1 : ∀ i, Bs (Sum.inl i) = (em' i : Fin n → F) := fun i => by
     rw [hBs, Basis.map_apply, Submodule.coe_prodEquivOfIsCompl']
-    simp
+    rw [Basis.prod_apply_inl_fst, Basis.prod_apply_inl_snd, Submodule.coe_zero, add_zero]
   have e2 : ∀ j, Bs (Sum.inr j) = (ep' j : Fin n → F) := fun j => by
     rw [hBs, Basis.map_apply, Submodule.coe_prodEquivOfIsCompl']
-    simp
+    rw [Basis.prod_apply_inr_fst, Basis.prod_apply_inr_snd, Submodule.coe_zero, zero_add]
   refine ⟨Bs, fun i => ?_, fun j => ?_, ?_⟩
   · rw [e1]
     exact (hWm _).1 (em' i).2
@@ -300,7 +300,8 @@ theorem rinv_orthonormal_basis {n : ℕ} (h : UnitaryFieldData p f F) (h2 : (2 :
     · rw [e1, e1]
       have := hem ((finCongr ha).symm i) ((finCongr ha).symm j)
       simp only [LinearMap.domRestrict₁₂_apply] at this
-      simpa [em', Basis.reindex_apply] using this
+      rw [Basis.reindex_apply, Basis.reindex_apply]
+      simpa only [(finCongr ha).symm.injective.eq_iff, Sum.inl.injEq] using this
     · rw [e1, e2, horthm _ (em' i).2 _ (ep' j).2]
       simp
     · rw [e2, e1, horthp _ (ep' i).2 _ (em' j).2]
@@ -308,7 +309,8 @@ theorem rinv_orthonormal_basis {n : ℕ} (h : UnitaryFieldData p f F) (h2 : (2 :
     · rw [e2, e2]
       have := hep ((finCongr hb).symm i) ((finCongr hb).symm j)
       simp only [LinearMap.domRestrict₁₂_apply] at this
-      simpa [ep', Basis.reindex_apply] using this
+      rw [Basis.reindex_apply, Basis.reindex_apply]
+      simpa only [(finCongr hb).symm.injective.eq_iff, Sum.inr.injEq] using this
 
 theorem rinvMat_unitary {n a b : ℕ} (h : UnitaryFieldData p f F) (hab : a + b = n)
     (B : Basis (Fin a ⊕ Fin b) F (Fin n → F))
@@ -389,7 +391,7 @@ theorem invClasses_uni {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card 
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact hq.pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have key : ∀ P : Matrix (Fin 5) (Fin 5) F, P.det = 1 → (P.map h.bar)ᵀ * P = 1 →
       ∃ Pm : ↥(StatedSU 5 (p ^ f) F), (((Pm : GL (Fin 5) F)) : Matrix (Fin 5) (Fin 5) F) = P :=
     fun P hdet hP => ⟨⟨Matrix.GeneralLinearGroup.mkOfDetNeZero P (by rw [hdet]; exact one_ne_zero),

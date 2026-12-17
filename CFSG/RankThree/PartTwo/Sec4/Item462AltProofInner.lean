@@ -58,7 +58,7 @@ theorem exists_normalizer_lift_theta {A : Subgroup G} (hA : IsPGroup 3 A) {n : G
     rw [hPh, card_comap_mk_theta, hcardĒ, hk]
   have hfac : (Nat.card Ph).factorization 3 = k := by
     rw [hcardPh, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      add_apply, Nat.factorization_eq_zero_of_not_dvd
         three_not_dvd_card_aschbacherSolvableCore]
     simp [hp.factorization_pow]
   have hcardS₂ : Nat.card S₂ = 3 ^ k := by

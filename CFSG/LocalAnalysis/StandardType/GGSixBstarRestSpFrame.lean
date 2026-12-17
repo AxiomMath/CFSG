@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -25,11 +26,11 @@ variable {n : ℕ} {F : Type} [Field F]
 
 theorem coe_equiv_diagonal (t : Fin n → Fˣ) :
     ((equivStatedSp n F (TauCeti.GLSymplecticFin.diagonal t) : StatedSp n F) :
-      GL (Fin n ⊕ Fin n) F) = TauCeti.diagGL (TableBSymp.pairedUnits t) := by
+      GL (Fin n ⊕ Fin n) F) = Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t) := by
   apply Units.ext
   have h := SpExtras.mat_equiv_diagonal (F := F) t
   rw [SpExtras.mat_apply] at h
-  rw [h, TauCeti.diagGL_coe]
+  rw [h, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext x
   rcases x with i | i <;> rfl
@@ -82,7 +83,7 @@ theorem spFrame_core {G : Type} [Group G] [Finite G] {n f p : ℕ} (hf : 1 ≤ f
   obtain ⟨ζ, hζ⟩ := TableBSymp.exists_orderOf_eq_of_dvd (K := GaloisField 2 f) (p := p)
     (by rw [GaloisField.card 2 f (by omega)]; exact hp)
   obtain ⟨P, hPSp, u, hu⟩ := TableBSymp.exists_symplectic_weight_basis_GL
-    (TableBSymp.natCast_ne_zero_of_charTwo hpp hp2) hζ hESp hEel
+    (natCast_ne_zero_of_odd hpp hp2) hζ hESp hEel
   have hPSp' : P ∈ StatedSp n (GaloisField 2 f) := hPSp
   refine ⟨⟨P, hPSp'⟩, fun b hb => ?_⟩
   obtain ⟨â, rfl⟩ := hmem b hb
@@ -95,9 +96,9 @@ theorem spFrame_core {G : Type} [Group G] [Finite G] {n f p : ℕ} (hf : 1 ≤ f
   simp only [RestSp.frameDiag, Subgroup.coe_mul, Subgroup.coe_inv, RestSp.coe_equiv_diagonal]
   calc ((â : StatedSp n (GaloisField 2 f)) : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) =
       (â : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) * P * P⁻¹ := by group
-    _ = P * TauCeti.diagGL (TableBSymp.pairedUnits fun i => u i ⟨_, hâE⟩) * P⁻¹ := by
+    _ = P * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun i => u i ⟨_, hâE⟩) * P⁻¹ := by
         rw [show ((â : StatedSp n (GaloisField 2 f)) : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) *
-          P = P * TauCeti.diagGL (TableBSymp.pairedUnits fun i => u i ⟨_, hâE⟩) from h1]
+          P = P * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun i => u i ⟨_, hâE⟩) from h1]
 
 end Core
 

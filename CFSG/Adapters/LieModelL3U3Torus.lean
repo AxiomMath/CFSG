@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Timmesfeld.FieldBonus.Classify
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossLinearThree
 import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 

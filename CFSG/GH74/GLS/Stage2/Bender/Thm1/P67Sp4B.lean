@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Sp4Pl
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Sp4Lift
 public import CFSG.GH74.GLS.Stage2.OddAut.CoprimeFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -42,7 +44,7 @@ theorem plane_step [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 
   have hv1 : MulAut.conj (proj 2 K x) ≠ 1 := by
     intro h
     exact proj_ne_one_of_pow hrodd hx hx1
-      ((mulAut_conj_injective_of_center_bot hcen) (by rw [h, map_one]))
+      ((conj_injective_of_center_bot hcen) (by rw [h, map_one]))
   have hzx : ∀ z' ∈ Z, z' (proj 2 K x) = proj 2 K x := fun z' hz' =>
     fix_of_commute_conj hcen (h2.2.2.2.2.2.2.2.2 _ hxV z' hz')
   have hodd : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
@@ -109,7 +111,7 @@ theorem caseB [Finite K] {p n : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2)
   have hrK0 : (r : K) ≠ 0 := fun h =>
     hrp ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) hr).mp
       ((CharP.cast_eq_zero_iff K p r).mp h)).symm
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set V0 : Subgroup (StatedProj (StatedSp 2 K)) :=
     V.comap (MulAut.conj : StatedProj (StatedSp 2 K) →* MulAut (StatedProj (StatedSp 2 K))) with hV0
   have hV0mem : ∀ g, g ∈ V0 ↔ MulAut.conj g ∈ V := fun g => Iff.rfl
@@ -242,7 +244,7 @@ theorem caseB [Finite K] {p n : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2)
   have hAA : mx (A : GL _ K) * mx (A : GL _ K) =
       ((multiplier 2 K A : Kˣ) : K) • (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
     by_contra hne'
-    obtain ⟨v, hv⟩ := OddAut.exists_mulVec_ne_zero (sub_ne_zero.mpr hne')
+    obtain ⟨v, hv⟩ := ggA6cs_exists_mulVec_ne_zero (sub_ne_zero.mpr hne')
     apply hv
     have hvtop : v ∈ P ⊔ Q := by rw [hQ, sup_orth_eq_top hPo]; exact Submodule.mem_top
     obtain ⟨p', hp', q', hq', rfl⟩ := Submodule.mem_sup.mp hvtop

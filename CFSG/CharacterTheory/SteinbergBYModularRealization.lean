@@ -7,6 +7,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.RingTheory.TensorProduct.Free
 public import Mathlib.Algebra.CharP.Two
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -42,13 +43,6 @@ section Irreducible
 
 variable {k G V W : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V] [AddCommGroup W]
   [Module k W]
-
-theorem isIrreducible_of_equiv {ρ : Representation k G V} {σ : Representation k G W}
-    (φ : ρ.Equiv σ) (h : ρ.IsIrreducible) : σ.IsIrreducible := by
-  rw [Representation.irreducible_iff_isSimpleModule_asModule] at h ⊢
-  let f := Representation.IntertwiningMap.equivLinearMapAsModule σ ρ φ.symm.toIntertwiningMap
-  have hf : Function.Bijective f := φ.symm.bijective
-  exact IsSimpleModule.congr (LinearEquiv.ofBijective f hf)
 
 theorem isEmpty_equiv_of_finrank_ne {ρ : Representation k G V} {σ : Representation k G W}
     (h : finrank k V ≠ finrank k W) : IsEmpty (ρ.Equiv σ) :=
@@ -235,7 +229,7 @@ variable {F K G : Type*} [Field F] [Field K] [Group G] {n m : ℕ}
 theorem trace_matrixBaseChange (φ : F →+* K) (M : G →* Matrix (Fin n) (Fin n) F) (g : G) :
     LinearMap.trace K (Fin n → K) (matrixBaseChange φ M g) = φ (Matrix.trace (M g)) := by
   change LinearMap.trace K (Fin n → K) (Matrix.toLin' ((M g).map φ)) = _
-  rw [Matrix.trace_toLin'_eq, AddMonoidHom.map_trace]
+  rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, AddMonoidHom.map_trace]
 
 @[expose] noncomputable def repMatrix (ρ : Representation F G (Fin n → F)) :
     G →* Matrix (Fin n) (Fin n) F :=
@@ -258,7 +252,7 @@ theorem toMatrix'_mul_map_eq (φ : F →+* K) (M : G →* Matrix (Fin n) (Fin n)
   have h2 := congrArg LinearMap.toMatrix' h
   change LinearMap.toMatrix' (f.toLinearMap ∘ₗ Matrix.toLin' ((M g).map φ)) =
     LinearMap.toMatrix' (Matrix.toLin' ((N g).map φ) ∘ₗ f.toLinearMap) at h2
-  simp only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin'] at h2
+  simp only [LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h2
   exact h2
 
 @[expose] noncomputable def intertwiningMapOfMatrix (φ : F →+* K)
@@ -270,7 +264,7 @@ theorem toMatrix'_mul_map_eq (φ : F →+* K) (M : G →* Matrix (Fin n) (Fin n)
     apply LinearMap.toMatrix'.injective
     change LinearMap.toMatrix' (Matrix.toLin' (T.map φ) ∘ₗ Matrix.toLin' ((M g).map φ)) =
       LinearMap.toMatrix' (Matrix.toLin' ((N g).map φ) ∘ₗ Matrix.toLin' (T.map φ))
-    simp only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin']
+    simp only [LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     rw [← Matrix.map_mul, ← Matrix.map_mul, hT]
 
 theorem intertwiningMapOfMatrix_ne_zero (φ : F →+* K)
@@ -282,7 +276,7 @@ theorem intertwiningMapOfMatrix_ne_zero (φ : F →+* K)
   have h1 := congrArg (fun f : (matrixBaseChange φ M).IntertwiningMap (matrixBaseChange φ N) =>
     LinearMap.toMatrix' f.toLinearMap) h
   change LinearMap.toMatrix' (Matrix.toLin' (T.map φ)) = LinearMap.toMatrix' 0 at h1
-  rw [LinearMap.toMatrix'_toLin', map_zero] at h1
+  rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, map_zero] at h1
   ext i j
   have h2 := congrFun (congrFun h1 i) j
   rw [Matrix.map_apply, Matrix.zero_apply] at h2
@@ -303,7 +297,7 @@ theorem exists_ne_zero_mul_eq_mul_of_map {ι κ : Type*} [Fintype ι] [Fintype �
     have h1 : t * φ a = a • t := by
       rw [Algebra.smul_def, mul_comm]
       rfl
-    rw [h1, map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+    rw [h1, map_smul, _root_.smul_apply, smul_eq_mul, mul_comm]
   have hcoord' : ∀ (t : K) (a : F) (idx : Module.Basis.ofVectorSpaceIndex F K),
       b.repr (φ a * t) idx = a * b.repr t idx := by
     intro t a idx
@@ -316,7 +310,7 @@ theorem exists_ne_zero_mul_eq_mul_of_map {ι κ : Type*} [Fintype ι] [Fintype �
     by_contra hcon
     push Not at hcon
     exact hxy (b.repr.injective (Finsupp.ext fun i => by rw [hcon i, map_zero,
-      Finsupp.zero_apply]))
+      zero_apply]))
   refine ⟨Matrix.of fun x y => b.repr (T x y) idx, fun h => hidx ?_, fun g => ?_⟩
   · have := congrFun (congrFun h x) y
     simpa using this
@@ -324,7 +318,7 @@ theorem exists_ne_zero_mul_eq_mul_of_map {ι κ : Type*} [Fintype ι] [Fintype �
     have h1 := congrFun (congrFun (hT g) u) v
     rw [Matrix.mul_apply, Matrix.mul_apply] at h1
     have h2 := congrArg (fun t => b.repr t idx) h1
-    simp only [map_sum, Finsupp.finsetSum_apply, Matrix.map_apply, hcoord, hcoord'] at h2
+    simp only [map_sum, sum_apply, Matrix.map_apply, hcoord, hcoord'] at h2
     rw [Matrix.mul_apply, Matrix.mul_apply]
     simpa only [Matrix.of_apply] using h2
 

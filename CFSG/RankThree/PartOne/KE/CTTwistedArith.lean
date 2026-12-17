@@ -2,18 +2,13 @@ module
 
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
 namespace CFSG.RankThree.PartOne.KE.CTTw
 
 open CFSG.RankThree.PartOne.KE.CTE6
-
-theorem cast_pow_sub_one {q : ℕ} (hq : 1 ≤ q) (d : ℕ) :
-    ((q ^ d - 1 : ℕ) : ℤ) = (q : ℤ) ^ d - 1 := by
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
-  push_cast
-  ring
 
 theorem not_dvd_pow_sub_one {p q m d : ℕ} (hord : orderOf (q : ZMod p) = m) (hmd : ¬ m ∣ d) :
     ¬ (p : ℤ) ∣ (q : ℤ) ^ d - 1 :=

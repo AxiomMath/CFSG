@@ -37,7 +37,7 @@ theorem sig_eq_three_of_mbar_card_two_pow_mul_three_pow
       · exact hq3 ((Nat.prime_dvd_prime_iff_eq hqprime Nat.prime_three).1
           (hqprime.dvd_of_dvd_pow hq3pow))
     have hzero : CFSG.Open.pRank q (⊤ : Subgroup ↥(Mbar D.M V₀ V hV)) = 0 :=
-      CFSG.pRank_eq_zero_of_not_dvd_card hqprime hnotdvd
+      GLTheoremA.rk2_pRank_eq_zero_of_not_dvd hqprime hnotdvd
     have hEq : CFSG.Open.pRank q (Mbar D.M V₀ V hV) =
         CFSG.Open.pRank q (⊤ : Subgroup ↥(Mbar D.M V₀ V hV)) :=
       CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := q) (Mbar D.M V₀ V hV)

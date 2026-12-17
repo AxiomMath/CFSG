@@ -38,7 +38,7 @@ theorem not_le_normalizer (h : Hyp28 H T M V) : ¬ H ≤ Subgroup.normalizer (V 
   apply h.not_le_pCoreOf
   exact CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 V H h.le_H
     ((Subgroup.normal_subgroupOf_iff_le_normalizer h.le_H).2 hHV)
-    (B6.isPGroup_of_isElemAbelian h.elem)
+    (G92.isPGroup_two_of_elem h.elem)
 
 theorem inf_normalizer_le (h : Hyp28 H T M V) : H ⊓ Subgroup.normalizer (V : Set G) ≤ M :=
   h.minParabolic.le_of_lt (le_inf h.minParabolic.isSylow.1 h.normal_T)

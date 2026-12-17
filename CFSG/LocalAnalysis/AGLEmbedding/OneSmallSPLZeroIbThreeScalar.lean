@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.OddCoreScalar
 import CFSG.LocalAnalysis.AGLEmbedding.OddCorePieces
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,7 +101,7 @@ theorem stmtOddCoreRankScalarGen [Finite Y] {s p : ℕ} (hs : s.Prime) (hs2 : s 
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hcl hmem).2 (z : Sg) z.2)
   have hαm : ∀ x : A, (α ^ m) x = x ^ lam := fun x =>
     Subtype.ext (by
-      rw [coe_normalizerMonoidHom_pow_apply htA, hscal x x.2]
+      rw [normalizerMonoidHom_pow_apply_coe htA, hscal x x.2]
       rfl)
   obtain ⟨E, hEcomm, hEcard⟩ := exists_isMulCommutative_pow_four_le_card_of_scalar hsp
     (fun x => Subtype.ext (hA.2 x x.2)) hm hD hc ψ hψ hατ hαm hlam

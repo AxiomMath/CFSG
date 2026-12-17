@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTWDNatCheck1
 public import CFSG.LocalAnalysis.StandardType.GGTWDRes
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.StandardType
 open Certificates.TwoDepSmallN Certificates.DepASmall Certificates.TwoDepSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nD4_nat_eq_of_cast {p : ℕ} {x y : ℕ} (hx : x < p) (hy : y < p)
-    (h : (x : ZMod p) = (y : ZMod p)) : x = y := by
-  have hv := congrArg ZMod.val h
-  rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at hv
 
 private lemma l05nD4_target_neg_one {p : ℕ} (hp : 1 ≤ p) {N : ℕ} (c' c : Fin (N - 1)) :
     (((if c'.val = c.val then (p - 1) % p else 0 : ℕ)) : ZMod p) =
@@ -25,9 +21,6 @@ private lemma l05nD4_target_neg_one {p : ℕ} (hp : 1 ≤ p) {N : ℕ} (c' c : F
     simpa using l05nND_cast_neg p 1 hp
   · have hne : c'.val ≠ c.val := fun hh => h (Fin.ext hh)
     rw [ite_eq_right h, ite_eq_right hne, Nat.cast_zero]
-
-private lemma l05nD4_X_length (N : ℕ) : (ggDepANX N).length = N := by
-  simp [ggDepANX]
 
 private lemma l05nD4_toZ_X (p N : ℕ) : ggDepANToZ p N (ggDepANX N) = ggDepAx p N := by
   funext j
@@ -74,17 +67,6 @@ private lemma l05nD4_res_extract {p N : ℕ} (posn c : ℕ) (swits rwits : List 
     exact ⟨⟨beq_iff_eq.mpr hd3, beq_iff_eq.mpr hd4⟩, bne_iff_ne.mpr hz2⟩
   rw [ite_eq_left hc2] at e4
   exact List.any_eq_true.mp e4
-
-private lemma l05nD4_pat1_wit {N : ℕ} {pos : GGTWPos} {c0 : ℕ} {m n : ℤ}
-    (h : GGTWPat1 N pos c0 m n) :
-    ∃ mi ni : ℕ, (mi = 1 ∨ mi = 2) ∧ (ni = 1 ∨ ni = 2) ∧
-      m = -(mi : ℤ) ∧ n = -(ni : ℤ) := by
-  obtain ⟨hm, hn⟩ := ggTWPat1_mn h
-  rcases hm with rfl | rfl <;> rcases hn with rfl | rfl
-  · exact ⟨1, 1, Or.inl rfl, Or.inl rfl, rfl, rfl⟩
-  · exact ⟨1, 2, Or.inl rfl, Or.inr rfl, rfl, rfl⟩
-  · exact ⟨2, 1, Or.inr rfl, Or.inl rfl, rfl, rfl⟩
-  · exact ⟨2, 2, Or.inr rfl, Or.inr rfl, rfl, rfl⟩
 
 private lemma l05nD4_check_one {p N : ℕ} (d : GGTWDData) (h : ggTWDCheck p N d = true)
     (posn c0 mi ni : ℕ) (hpat : ggTWNPat1B N posn c0 mi ni = true)
@@ -204,21 +186,21 @@ theorem ggTWDRes_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ N)
   obtain ⟨la2, hla2_mem, hla2_eq, hla2_len⟩ :=
     ggTWDSolA_complete (p := p) (N := N) pos (fun _ => 0) αa2 hvA2
   have hd1 : ggDepANDot p la1 lh1 = 2 % p := by
-    refine l05nD4_nat_eq_of_cast (p := p) (x := ggDepANDot p la1 lh1) (y := 2 % p) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la1 lh1) (j' := 2 % p) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · rw [ggDepANDot_cast (p := p) (N := N) la1 lh1 hla1_len hlh1_len, hla1_eq, hlh1_eq,
           ZMod.natCast_mod]
       exact hpair.2.2.2.1
   have hd3 : ggDepANDot p la2 lh2 = 2 % p := by
-    refine l05nD4_nat_eq_of_cast (p := p) (x := ggDepANDot p la2 lh2) (y := 2 % p) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la2 lh2) (j' := 2 % p) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · rw [ggDepANDot_cast (p := p) (N := N) la2 lh2 hla2_len hlh2_len, hla2_eq, hlh2_eq,
           ZMod.natCast_mod]
       exact hpair.2.2.2.2
   have hd2 : ggDepANDot p la1 lh2 = (p - 1) % p := by
-    refine l05nD4_nat_eq_of_cast (p := p) (x := ggDepANDot p la1 lh2) (y := (p - 1) % p) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la1 lh2) (j' := (p - 1) % p) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · have hneg : (((p - 1) % p : ℕ) : ZMod p) = (-1 : ZMod p) := by
@@ -227,7 +209,7 @@ theorem ggTWDRes_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ N)
           hneg, hpair.2.1]
       simp
   have hd4 : ggDepANDot p la2 lh1 = (p - 1) % p := by
-    refine l05nD4_nat_eq_of_cast (p := p) (x := ggDepANDot p la2 lh1) (y := (p - 1) % p) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la2 lh1) (j' := (p - 1) % p) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · have hneg : (((p - 1) % p : ℕ) : ZMod p) = (-1 : ZMod p) := by
@@ -236,15 +218,15 @@ theorem ggTWDRes_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ N)
           hneg, hpair.2.2.1]
       simp
   have hz1 : ggDepANDot p la1 (ggDepANX N) = 0 := by
-    refine l05nD4_nat_eq_of_cast (p := p) (x := ggDepANDot p la1 (ggDepANX N)) (y := 0) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la1 (ggDepANX N)) (j' := 0) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact (Fact.out : p.Prime).pos
-    · rw [ggDepANDot_cast (p := p) (N := N) la1 (ggDepANX N) hla1_len (l05nD4_X_length N),
+    · rw [ggDepANDot_cast (p := p) (N := N) la1 (ggDepANX N) hla1_len (l05nDB_X_length N),
           hla1_eq, l05nD4_toZ_X, hx1, Nat.cast_zero]
   have hz2 : ggDepANDot p la2 (ggDepANX N) ≠ 0 := by
     intro h0
     apply hx2
-    have hcast := ggDepANDot_cast (p := p) (N := N) la2 (ggDepANX N) hla2_len (l05nD4_X_length N)
+    have hcast := ggDepANDot_cast (p := p) (N := N) la2 (ggDepANX N) hla2_len (l05nDB_X_length N)
     rw [h0, Nat.cast_zero, hla2_eq, l05nD4_toZ_X] at hcast
     exact hcast.symm
   obtain ⟨w, hwmem, hwtest⟩ :=
@@ -294,7 +276,7 @@ theorem ggTWDCheck_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ 
     (h : ggTWDCheck p N d = true) : GGTWDCertCells p N := by
   constructor
   · intro pos c0 m n hpat ha αa hpair hdot hx
-    obtain ⟨mi, ni, hmi, hni, hm, hn⟩ := l05nD4_pat1_wit hpat
+    obtain ⟨mi, ni, hmi, hni, hm, hn⟩ := l05nLC_pat1_wit hpat
     have hpatB : ggTWNPat1B N (ggTWPosNat pos) c0.val mi ni = true :=
       (ggTWNPat1B_iff pos c0.val mi ni hmi hni).mpr (by rw [← hm, ← hn]; exact hpat)
     have hpm : ggTWPosNat pos ∈ [0, 1] := by cases pos <;> simp [ggTWPosNat]

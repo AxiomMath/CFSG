@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCH
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem exists_conj_mem_of_card_eq_of_le [Finite X] {H Sc : Subgroup X} (hSH : S
   have hS₁ : Nat.card (Sc.subgroupOf H) = 2 ^ (Nat.card H).factorization 2 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hSH).toEquiv, hScard]
   have hZ : IsPGroup 2 (zpowers (⟨x, hxH⟩ : H)) :=
-    isPGroup_zpowers_of_mul_self (Subtype.ext hx2)
+    isPGroup_two_zpowers_of_mul_self (Subtype.ext hx2)
   obtain ⟨T, hT⟩ := hZ.exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq H T (Sylow.ofCard _ hS₁)
   refine ⟨h, h.2, ?_⟩
@@ -40,7 +41,7 @@ theorem exists_conj_mem_of_card_eq_of_le [Finite X] {H Sc : Subgroup X} (hSH : S
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -60,9 +61,9 @@ theorem exists_conj_mem_of_card_eq_of_le [Finite X] {H Sc : Subgroup X} (hSH : S
     ∀ s ∈ S, s ∉ Q → ∀ g : X, g⁻¹ * t * g = s →
       g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) → s * s = 1 →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card → False
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card → False
 
 theorem signalizerNineFusionCountReducedInput_of_central (h33 : Sol78.BalanceLemmaInput)
     (h35 : SignalizerLemma35) (hT13 : Sol76T13.SolomonThm13Simple)
@@ -88,7 +89,7 @@ theorem signalizerNineFusionCountReducedInput_of_central (h33 : Sol78.BalanceLem
       _ = g * s * g⁻¹ * (g * t * g⁻¹) := by group
   have ht₁H : t₁ ∈ H := hCa (mem_centralizer_singleton_iff.mpr ht₁a)
   have ht₁N : t₁ ∈ normalizer (M : Set X) := hHN ht₁H
-  have h6 : 6 ≤ (ρ ⟨t₁, ht₁N⟩).support.card := hd4 t htQ hts ht1 ht₁N
+  have h6 : 6 ≤ (ρ ⟨t₁, ht₁N⟩).supportFinset.card := hd4 t htQ hts ht1 ht₁N
   have ht₁2 : t₁ * t₁ = 1 := by
     rw [ht₁def]
     calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
@@ -113,12 +114,12 @@ theorem signalizerNineFusionCountReducedInput_of_central (h33 : Sol78.BalanceLem
         (⟨h, hhN⟩ : ↥(normalizer (M : Set X))) * ⟨t₁, ht₁N⟩ * (⟨h, hhN⟩)⁻¹ :=
       Subtype.ext rfl
     rw [h1, map_mul, map_mul, map_inv]
-  have h6' : 6 ≤ (ρ ⟨s', hs'N⟩).support.card := by
-    rw [hkey, Perm.card_support_conj]
+  have h6' : 6 ≤ (ρ ⟨s', hs'N⟩).supportFinset.card := by
+    rw [hkey, Perm.card_supportFinset_conj]
     exact h6
   have hρs'1 : ρ ⟨s', hs'N⟩ ≠ 1 := by
     intro h1
-    rw [h1, Perm.support_one, Finset.card_empty] at h6'
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at h6'
     omega
   have hs'Q : s' ∉ Q := by
     intro h1
@@ -129,7 +130,7 @@ theorem signalizerNineFusionCountReducedInput_of_central (h33 : Sol78.BalanceLem
     rw [h1, map_one]
   have hd4' : ∀ y ∈ Q, y * s' = s' * y → y ≠ 1 →
       ∀ hy : g' * y * g'⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g' * y * g'⁻¹, hy⟩).support.card := fun y hy hys hy1 hyN =>
+        6 ≤ (ρ ⟨g' * y * g'⁻¹, hy⟩).supportFinset.card := fun y hy hys hy1 hyN =>
     S₀.six_le_card_support_of_commute h33 h35 hT13 hML hSch hMH hMpc hJM hHN hsup θ hρ hQK hQ2
       hQcard htQ hQS hSH hS2 hCQ hh hs'Q htQ hgs' hs'2 hy hys hy1 hyN
   exact hFC X t J e E D S₀ hW M hMH hMpc hJM hHN hsup θ ρ hρ hNoA9 Q Sc hQK hQ2 hQcard htQ hQS

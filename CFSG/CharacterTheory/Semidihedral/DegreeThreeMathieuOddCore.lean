@@ -18,8 +18,8 @@ theorem oddCore_map_centralizerEquiv {G X : Type} [Group G] [Group X] (e : G ≃
     (CFSG.oddCore (Subgroup.centralizer ({t} : Set G))).map
         (originalCentralizerEquiv e t).toMonoidHom =
       CFSG.oddCore (Subgroup.centralizer ({e t} : Set X)) := by
-  rw [CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore,
-    CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two,
+    ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact CFSG.pPrimeCore_map_iso 2 _
 
 theorem oddCore_le_center_of_equiv {A B : Type} [Group A] [Group B] (θ : A ≃* B)
@@ -132,7 +132,7 @@ theorem mathieu_model_centralizer_oddCore
     {G : Type} [Group G]
     (hmodel : Nonempty (G ≃* StatedM11)) (t : G) (ht : orderOf t = 2) :
     CFSG.oddCore (Subgroup.centralizer ({t} : Set G)) = ⊥ := by
-  rw [CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact (ProperSubgroupRegularity.stated_m11_involution_centralizer_card_and_core G hmodel t
     ht).2
 

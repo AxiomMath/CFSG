@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH3Main
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -50,7 +51,7 @@ theorem statedClassicalModel_of_index_two (hF : U42Facts) {A : Type} [Group A]
   have hA' : IsU42Two A := ⟨U, hUgrp, hU, ⟨e⟩⟩
   let : Group U := hUgrp
   have hcardU : Nat.card U = 25920 :=
-    CFSG.EvenSporadicStandard.M24Std.card_of_statedClassicalModel_psu_four_two hU
+    Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hU
   obtain ⟨-, hUsimple⟩ := CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity U 4 2 1 hU
   have hcenter : Subgroup.center U = ⊥ := by
     rcases hUsimple.eq_bot_or_eq_top_of_normal (Subgroup.center U) with h | h

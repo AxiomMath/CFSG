@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -250,7 +254,7 @@ theorem mem_map_of_rep (p : X →* Perm (Fin 6))
   have huV : u ∈ V := Subgroup.subset_closure (Set.mem_insert u _)
   have hvV : v ∈ V := Subgroup.subset_closure (Set.mem_insert_of_mem u (Set.mem_singleton v))
   have hxV : x ∈ Subgroup.normalizer (V : Set X) := by
-    refine mem_normalizer_of_conj_mem fun g hg => ?_
+    refine mem_normalizer_of_forall fun g hg => ?_
     rcases hVmem g hg with h | h | h | h <;> rw [h]
     · rw [mul_one, mul_inv_cancel]; exact V.one_mem
     · rw [← hv]; exact hvV
@@ -321,10 +325,10 @@ theorem eq_top_of_forall_commutator_le_tripleCover {X : Type*} [Group X] [Finite
   have hcardT : Nat.card (T.map p) = 360 := by
     have h1 : Nat.card M = Nat.card (T.map p) :=
       Subgroup.card_map_of_injective (MulAut.conj σ).injective
-    rw [← h1, hMeq, card_alternatingGroup_six]
+    rw [← h1, hMeq, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hTA : T.map p = alternatingGroup (Fin 6) := by
     refine Subgroup.eq_of_le_of_card_ge (fun _ ⟨t, _, ht⟩ => ht ▸ hpA t) ?_
-    rw [hcardT, card_alternatingGroup_six]
+    rw [hcardT, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hdecomp : ∀ g : X, ∃ q ∈ T, q⁻¹ * g ∈ Z := fun g => by
     have : p g ∈ T.map p := hTA ▸ hpA g
     obtain ⟨q, hq, hqg⟩ := this
@@ -336,7 +340,7 @@ theorem eq_top_of_forall_commutator_le_tripleCover {X : Type*} [Group X] [Finite
     obtain ⟨q', hq', hq'z⟩ := hdecomp h
     have hg : g = q * (q⁻¹ * g) := by group
     have hh : h = q' * (q'⁻¹ * h) := by group
-    rw [hg, hh, commutatorElement_mul_central hqz hq'z]
+    rw [hg, hh, commutatorElement_mul_center hqz hq'z]
     exact T.mul_mem (T.mul_mem (T.mul_mem hq hq') (T.inv_mem hq)) (T.inv_mem hq')
   exact top_le_iff.mp (hXp.commutator_eq_top ▸ hcomm)
 

@@ -7,6 +7,7 @@ import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.Walter.AStar.Basic
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -16,10 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.PreuniquenessRankFour.Helpers
 open CFSG.RankThreeCoreUniqueness.Helpers
 
 open scoped commutatorElement
-
-private theorem pRank_le_one_of_isCyclic_subgroup {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) {C : Subgroup X} (hC : IsCyclic C) : Open.pRank p C ≤ 1 :=
-  CFSG.SectionRank.pRank_le_one_of_isCyclic hp hC
 
 namespace ReducedNongeneration
 
@@ -48,7 +45,7 @@ theorem isSolvable_inf_of_not_mem (h : ReducedNongeneration p X R X₀)
   obtain ⟨T, hT⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R hKn.isSubnormal
   have hAut : 3 ≤ Open.pRank p (⊤ : Subgroup (MulAut K)) := by
     have hineq := pRank_le_pRank_inf_centralizer_add_pRank_map_conjNormal hp K (R : Subgroup X)
-    have h1 := pRank_le_one_of_isCyclic_subgroup hp hcycC
+    have h1 := SectionRank.pRank_le_one_of_isCyclic hp hcycC
     have h2 := pRank_mono p hp
       (le_top : (R : Subgroup X).map (MulAut.conjNormal (H := K)) ≤ ⊤)
     omega

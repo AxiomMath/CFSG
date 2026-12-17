@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Quot
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Xi
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -47,18 +52,18 @@ theorem diag_action (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G
   have hVN : s.M₁ ≤ Subgroup.normalizer (V : Set G) := le_normalizer_conjClosure _ _
   have hX₁V : s.X₁ ≤ Subgroup.normalizer (V : Set G) := (s.X₁_le_X.trans s.le_X).trans hVN
   have hX₂V : s.X₂ ≤ Subgroup.normalizer (V : Set G) := (s.X₂_le_X.trans s.le_X).trans hVN
-  have hV₁V : V₁ ≤ V := commutator_le_of_le_normalizer hX₁V
+  have hV₁V : V₁ ≤ V := comm_le_of_le_normalizer hX₁V
   have hV₁2 : ∀ v ∈ V₁, v * v = 1 := fun v hv => by rw [← sq]; exact hV.2 v (hV₁V hv)
   have hXV₁ : s.X ≤ Subgroup.normalizer (V₁ : Set G) := fun x hx =>
-    A4.mem_normalizer_commutator (hVN (s.le_X hx)) (s.X_le_normalizer_X₁ hx)
+    mem_normalizer_commutator' (hVN (s.le_X hx)) (s.X_le_normalizer_X₁ hx)
   have hXV₂ : s.X ≤ Subgroup.normalizer (V₂ : Set G) := fun x hx =>
-    A4.mem_normalizer_commutator (hVN (s.le_X hx)) (s.X_le_normalizer_X₂ hx)
-  have haS : a ∈ baum T := L15420.thompsonJ_le_baum T haJ
+    mem_normalizer_commutator' (hVN (s.le_X hx)) (s.X_le_normalizer_X₂ hx)
+  have haS : a ∈ baum T := C5.thompsonJ_le_baum' T haJ
   have haM : a ∈ s.M₁ := s.inM₁.2 haS.1
   have haX₁ : a ∈ Subgroup.normalizer (s.X₁ : Set G) := hS₁ haS
   have haX₂ : a ∈ Subgroup.normalizer (s.X₂ : Set G) := hS₂ haS
   have haN₁ : a ∈ Subgroup.normalizer (V₁ : Set G) :=
-    A4.mem_normalizer_commutator (hVN haM) haX₁
+    mem_normalizer_commutator' (hVN haM) haX₁
   have hNC : pCoreOf 2 s.X ≤ Subgroup.centralizer (V : Set G) :=
     s.pCoreOf_X_le_centralizer hyp h12
   have hQ₁ : pCoreOf 2 s.X₁ ≤ pCoreOf 2 s.X := s.pCoreOf_le_pCoreOf_X s.X₁_le_X s.X_le_normalizer_X₁
@@ -125,7 +130,7 @@ theorem diag_action (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G
       intro w
       obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective w
       obtain ⟨q, hq, m, hm, hwe⟩ :=
-        (Ch1Sec3.mem_sup_iff_of_le_normalizer hzQ).1 (hX₁le w.2)
+        (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzQ).1 (hX₁le w.2)
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
       refine ⟨k, ?_⟩
       have h1 : (⟨q, (CFSG.LieType.BorelTits.pCoreOf_le 2 s.X₁) hq⟩ : s.X₁) * ⟨x₀, hx₀X⟩ ^ k =
@@ -159,7 +164,7 @@ theorem diag_action (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G
           exact L15420.mk_eq_one_iff.mp h2
         have hcV := hNC (hQ₁ hc)
         have hcard₂ := L15420.card_inf_centralizer_eq_two hc₁
-          (L15420.isPGroup_zpowers_of_mul_self ha2) haN₁ haC₁
+          (isPGroup_two_zpowers_of_mul_self ha2) haN₁ haC₁
         obtain ⟨f, hf, hf1⟩ := (Subgroup.bot_or_exists_ne_one
           (V₁ ⊓ Subgroup.centralizer ({a} : Set G))).resolve_left (by
             intro h
@@ -188,7 +193,7 @@ theorem diag_action (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G
           rw [Subgroup.mem_centralizer_singleton_iff]
           calc x₀ * f * x₀⁻¹ * a = a * (x₀ * f * x₀⁻¹) * a⁻¹ * a := by rw [hfix]
             _ = a * (x₀ * f * x₀⁻¹) := by group
-        have he := L15420.eq_of_card_eq_two hcard₂ ⟨hx₀f, hx₀fC⟩ hf hx₀f1 hf1
+        have he := LieType.Multipliers.L34Upper.eq_of_card_two hcard₂ ⟨hx₀f, hx₀fC⟩ hf hx₀f1 hf1
         have hcomm : x₀ * f = f * x₀ := by
           calc x₀ * f = x₀ * f * x₀⁻¹ * x₀ := by group
             _ = f * x₀ := by rw [he]
@@ -223,8 +228,8 @@ theorem exists_inverting (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15
   obtain ⟨hX, -, -, -, -, -, -, -, -, -, -, hS₁, hS₂, -⟩ := s.dataX
   obtain ⟨a, haJ, ha2, haC₂, haC₁⟩ := s.exists_diag hyp
   obtain ⟨hinv₁, hcen₂⟩ := s.diag_action hyp h12 haJ ha2 haC₂ haC₁
-  have haTI : a ∈ T ⊓ I₀ := c.lt.le (s.baum_le_T₀ (L15420.thompsonJ_le_baum T haJ))
-  have haS : a ∈ baum T := L15420.thompsonJ_le_baum T haJ
+  have haTI : a ∈ T ⊓ I₀ := c.lt.le (s.baum_le_T₀ (C5.thompsonJ_le_baum' T haJ))
+  have haS : a ∈ baum T := C5.thompsonJ_le_baum' T haJ
   have haX₁ : a ∈ Subgroup.normalizer (s.X₁ : Set G) := hS₁ haS
   have haX₂ : a ∈ Subgroup.normalizer (s.X₂ : Set G) := hS₂ haS
   obtain ⟨u, huTI, hu₁, hu₂⟩ := c.exists_swap' hyp h12
@@ -309,7 +314,7 @@ theorem exists_inverting (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15
       ((s.X₁_le_X.trans s.le_X).trans hVN) hO₁ hi₁ hc₁ ⟨h2, hC⟩)
   refine ⟨g, hgTI, fun x hx => ?_⟩
   have hx' : x ∈ s.X₁ ⊔ s.X₂ := hX ▸ hx
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer
+  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
     (s.X₂_le_X.trans s.X_le_normalizer_X₁)).1 hx'
   set n₁ := g * x₁ * g⁻¹ * x₁ with hn₁
   set n₂ := g * x₂ * g⁻¹ * x₂ with hn₂

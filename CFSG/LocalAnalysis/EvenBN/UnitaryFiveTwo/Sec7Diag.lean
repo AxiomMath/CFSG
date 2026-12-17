@@ -128,17 +128,17 @@ theorem Data.IsUnitaryFactor.commutator_eq {K₀ : Subgroup G} (hK : d.IsUnitary
       rw [hb, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hxy
       exact hxy
     · exact ⟨ht⟩
-  exact (Common.isPerfect_subgroup_iff_commutator_eq K₀).mp hperf
+  exact (isPerfect_iff_commutator_eq K₀).mp hperf
 
 theorem Data.IsUnitaryFactor.mul_conj_mem_L (h : d.Hyp) (hKU : d.KUnitary) {K₀ : Subgroup G}
     (hK : d.IsUnitaryFactor K₀) {k : G} (hk : k ∈ K₀) : k * (d.t * k * d.t⁻¹) ∈ d.L := by
   have hy : d.t * k * d.t⁻¹ ∈ K₀.map (MulAut.conj d.t).toMonoidHom := ⟨k, hk, rfl⟩
   have hkK : k ∈ d.K := by
     rw [hK.K_eq]
-    exact mem_sup_left hk
+    exact Subgroup.mem_sup_left hk
   have hyK : d.t * k * d.t⁻¹ ∈ d.K := by
     rw [hK.K_eq]
-    exact mem_sup_right hy
+    exact Subgroup.mem_sup_right hy
   have hcomm := Swap.comm_of_commutator_eq_bot hK.comm hk hk
   have hH : k * (d.t * k * d.t⁻¹) ∈ d.H := by
     show k * (d.t * k * d.t⁻¹) ∈ centralizer ({d.t} : Set G)

@@ -149,7 +149,7 @@ theorem centModOdd_of_comm_oddCore {A : Subgroup X} {r s : X}
     have hle : U ⊓ oddCoreOf (centralizer ({r} : Set X)) ≤ oddCoreOf U := by
       refine le_oddCoreOf_of_normalized inf_le_left ?_ ?_
       · intro a ha
-        exact mem_normalizer_inf (Subgroup.le_normalizer ha)
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ha)
           (le_normalizer_oddCoreOf _ ha.2)
       · exact Odd.of_dvd_nat (odd_card_oddCoreOf _) (Subgroup.card_dvd_of_le inf_le_right)
     rw [hOU] at hle

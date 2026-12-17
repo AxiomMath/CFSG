@@ -112,7 +112,7 @@ theorem secA_le_secR₁ (hP : MaxPair T T₁) (hS : Sec3Global T) (hI : Sec3IsoG
     rw [hsec3.cfg.inf, Subgroup.mem_bot] at hm1
     exact Subtype.ext (inv_mul_eq_one.1 hm1).symm
   have hcard : Nat.card (secA T T₁) ≤ Nat.card (conjSubgroup x₀ (secA T T₁)) := by
-    rw [card_conjSubgroup]
+    rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   have hbij := hinj.bijective_of_nat_card_le hcard
   intro u hu
   obtain ⟨w, hw⟩ := hbij.2 ⟨u, hu⟩

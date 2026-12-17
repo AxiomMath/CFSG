@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcPlacementDefs
 import CFSG.GroupTheory.InnerCentralizerProjection
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,44 +11,6 @@ namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
 
 open CFSG CFSG.Assembly CFSG.StandardType CFSG.Blueprint.Chevalley
 open CFSG.Open (IsElemAbelian)
-
-private theorem subsingleton_units_of_field_card_two {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Subsingleton Kˣ := by
-  have h : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  exact (Nat.card_eq_one_iff_unique.mp h).1
-
-private theorem chevIDImage_subset_inn_of_field_two {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
-    {K : Type} [Field K] [Subsingleton Kˣ] (H : Subgroup (LargeEvenChevGL A K)) :
-    LargeEvenChevIDImage A K H ⊆
-      (MulAut.conj : LargeEvenCenterQuot H →* MulAut (LargeEvenCenterQuot H)).range := by
-  have hH : ∀ a : Fin r → Kˣ,
-      (∀ h ∈ H, TableB.diagHom A K a * h * (TableB.diagHom A K a)⁻¹ ∈ H) →
-        TableB.diagHom A K a ∈ H := fun a _ => by
-    rw [Subsingleton.elim a 1, map_one]
-    exact H.one_mem
-  intro φ hφ
-  have hle : Subgroup.closure (LargeEvenInnSet _ ∪ LargeEvenChevDiagImage A K H) ≤
-      (MulAut.conj : LargeEvenCenterQuot H →* MulAut (LargeEvenCenterQuot H)).range := by
-    rw [Subgroup.closure_le]
-    refine Set.union_subset ?_ ?_
-    · rintro _ ⟨x, rfl⟩
-      exact ⟨x, rfl⟩
-    · intro ψ hψ
-      obtain ⟨a, ha⟩ := TableB.exists_isDiagOf hψ
-      rw [TableB.isDiagOf_eq_conj ha (hH a ha.1)]
-      exact ⟨_, rfl⟩
-  exact hle hφ
-
-private theorem mem_of_pow_three_mem_of_centralizer {G : Type} [Group G] [Finite G]
-    {H : Subgroup G} {x : G} (hx : x ∈ Subgroup.centralizer (H : Set G)) (hx3 : x ^ 3 ∈ H)
-    (hC : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G))) : x ∈ H := by
-  have hdvd : orderOf x ∣ Nat.card ↥(Subgroup.centralizer (H : Set G)) :=
-    Subgroup.orderOf_dvd_natCard _ hx
-  have hcop : Nat.Coprime 3 (orderOf x) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 => hC (h3.trans hdvd)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (n := 3) (x := x) hcop
-  rw [← hm]
-  exact H.pow_mem hx3 m
 
 private theorem centralizer_mem_of_conj_mod_center {G : Type} [Group G] {H : Subgroup G}
     {R : Type} [Group R] (π : ↥H →* R) (hkerπ : π.ker = Subgroup.center ↥H)
@@ -202,7 +166,7 @@ theorem excUntwCover_F4_holds :
   let : Finite K := hKfinite
   have hK2 : Nat.card K = 2 := by simpa using hKcard
   obtain ⟨-, -, θ, -, hEN', hact'⟩ := hQ'
-  let : Subsingleton Kˣ := subsingleton_units_of_field_card_two hK2
+  let : Subsingleton Kˣ := subsingleton_units_of_natCard_eq_two hK2
   let e : LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanF4 K false) ≃* adjointGroup .F4 K :=
     (Classical.choice (centerQuot_chevGroup_equiv K .F4)).trans
       ((QuotientGroup.quotientMulEquivOfEq
@@ -224,7 +188,7 @@ theorem excUntwCover_E6_holds :
   let : Finite K := hKfinite
   have hK2 : Nat.card K = 2 := by simpa using hKcard
   obtain ⟨-, -, θ, -, hEN', hact'⟩ := hQ'
-  let : Subsingleton Kˣ := subsingleton_units_of_field_card_two hK2
+  let : Subsingleton Kˣ := subsingleton_units_of_natCard_eq_two hK2
   let e : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) K false) ≃* adjointGroup .E6 K :=
     (Classical.choice (centerQuot_chevGroup_equiv K .E6)).trans
       ((QuotientGroup.quotientMulEquivOfEq
@@ -246,7 +210,7 @@ theorem excUntwCover_E7_holds :
   let : Finite K := hKfinite
   have hK2 : Nat.card K = 2 := by simpa using hKcard
   obtain ⟨-, -, θ, -, hEN', hact'⟩ := hQ'
-  let : Subsingleton Kˣ := subsingleton_units_of_field_card_two hK2
+  let : Subsingleton Kˣ := subsingleton_units_of_natCard_eq_two hK2
   let e : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 7) K false) ≃* adjointGroup .E7 K :=
     (Classical.choice (centerQuot_chevGroup_equiv K .E7)).trans
       ((QuotientGroup.quotientMulEquivOfEq
@@ -268,7 +232,7 @@ theorem excUntwCover_E8_holds :
   let : Finite K := hKfinite
   have hK2 : Nat.card K = 2 := by simpa using hKcard
   obtain ⟨-, -, θ, -, hEN', hact'⟩ := hQ'
-  let : Subsingleton Kˣ := subsingleton_units_of_field_card_two hK2
+  let : Subsingleton Kˣ := subsingleton_units_of_natCard_eq_two hK2
   let e : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 8) K false) ≃* adjointGroup .E8 K :=
     (Classical.choice (centerQuot_chevGroup_equiv K .E8)).trans
       ((QuotientGroup.quotientMulEquivOfEq

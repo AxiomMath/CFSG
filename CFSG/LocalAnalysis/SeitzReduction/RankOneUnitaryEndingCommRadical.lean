@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -117,7 +119,7 @@ theorem exists_central_product_of_radical [Finite G] {U R Z J : Subgroup G} {t :
     calc Nat.card J₁ = Nat.card (J₁.map (MulAut.conj t).toMonoidHom) :=
           (Subgroup.card_map_of_injective (MulAut.conj t).injective).symm
       _ ≤ Nat.card J₂ := Subgroup.card_le_of_le hJ₁J₂
-  have hprod := CFSG.LocalAnalysis.ComponentInitial.card_sup_mul_card_inf_of_commute hcomm
+  have hprod := card_sup_mul_card_inf_of_forall_commute hcomm
   rw [hinf] at hprod
   have hsupU : J₁ ⊔ J₂ ≤ U := sup_le hJ₁U hJ₂U
   have hRpos : 0 < Nat.card R := Nat.card_pos

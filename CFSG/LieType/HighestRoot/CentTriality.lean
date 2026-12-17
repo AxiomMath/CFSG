@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,17 +38,6 @@ theorem td4Incl_injective
 theorem td4Incl_apply
     (σ : K →+* K) (x : twistedGroup σ) :
     td4Incl σ x = ((x : adjointGroup d4 K) : ModGL d4 K) := rfl
-
-theorem mem_normalizer_of_map_injective' {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {L : Subgroup G} {g : G}
-    (h : f g ∈ Subgroup.normalizer ((L.map f : Subgroup H) : Set H)) :
-    g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro y
-  have := h (f y)
-  rw [Subgroup.mem_map_iff_mem hf, show f g * f y * (f g)⁻¹ = f (g * y * g⁻¹) by simp,
-    Subgroup.mem_map_iff_mem hf] at this
-  exact this
 
 theorem map_td4Incl_twistedRootGroup
     (σ : K →+* K) {β : Fin (Tag.rank .G2) → ℤ}

@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K36Rank
 import CFSG.LocalAnalysis.UniquenessCase.UC6K36Comp
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Cent
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -52,27 +54,6 @@ theorem le_normalizer_lam36 (M : Subgroup G) : M ≤ normalizer (lam36 M : Set G
   simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
   group
 
-omit [Finite G] in
-theorem mem_normalizer_sSup {S : Set (Subgroup G)} {x : G}
-    (hx : ∀ K ∈ S, x ∈ normalizer (K : Set G)) : x ∈ normalizer ((sSup S : Subgroup G) : Set G) := by
-  have key : ∀ y : G, (∀ K ∈ S, y ∈ normalizer (K : Set G)) →
-      (sSup S).map (MulAut.conj y).toMonoidHom ≤ sSup S := by
-    intro y hy
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    have e1 : K.map (MulAut.conj y).toMonoidHom = K := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hy K hK)
-    rw [e1]
-    exact le_sSup hK
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.2 (le_antisymm (key x hx) ?_)
-  have h2 := key x⁻¹ (fun K hK => (normalizer (K : Set G)).inv_mem (hx K hK))
-  intro z hz
-  have hz' : (MulAut.conj x⁻¹).toMonoidHom z ∈ (sSup S).map (MulAut.conj x⁻¹).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hz
-  refine ⟨_, h2 hz', ?_⟩
-  simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
-  group
-
 namespace Hyp36
 
 variable {M E : Subgroup G} {p : ℕ} (h : Hyp36 G M p E)
@@ -118,7 +99,7 @@ theorem le_of_component_of_not_normalizes {K : Subgroup G} (hK : CFSG.IsComponen
       CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj (e ^ i)) hK
     have hne' : K ≠ Ki := by
       intro heq
-      have hi : e ^ i ∈ normalizer (K : Set G) := mem_normalizer_of_map_conj_eq heq.symm
+      have hi : e ^ i ∈ normalizer (K : Set G) := mem_normalizer_of_map_conj_eq' heq.symm
       have hcop : Nat.Coprime i (orderOf e) := by
         rw [hord]
         exact ((Nat.Prime.coprime_iff_not_dvd h.prime).2 (Nat.not_dvd_of_pos_of_lt hi0 hip)).symm
@@ -172,15 +153,6 @@ theorem pRank_le_twoLocalPrimeRank {q : ℕ} (hq : q.Prime) {H : Subgroup G} (hH
   rintro _ ⟨K, -, rfl⟩
   exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K
 
-omit [Finite G] in
-theorem map_conj_map_conj (K : Subgroup G) (a b : G) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 namespace Hyp36
 
 variable {M E : Subgroup G} {p : ℕ} (h : Hyp36 G M p E)
@@ -206,10 +178,10 @@ theorem normalizes_of_rank (hp3 : p = 3) (he : twoLocalPrimeRank 3 G ≤ 3) {K :
     exact M.mul_mem (M.mul_mem hm (hX hx)) (M.inv_mem hm)
   have hK1M : K1 ≤ M := hMmap e heM K hKM
   have hK2M : K2 ≤ M := hMmap (e * e) (M.mul_mem heM heM) K hKM
-  have hne01 : K ≠ K1 := fun heq => heN (mem_normalizer_of_map_conj_eq heq.symm)
+  have hne01 : K ≠ K1 := fun heq => heN (mem_normalizer_of_map_conj_eq' heq.symm)
   have hne02 : K ≠ K2 := by
     intro heq
-    have h2 : e * e ∈ normalizer (K : Set G) := mem_normalizer_of_map_conj_eq heq.symm
+    have h2 : e * e ∈ normalizer (K : Set G) := mem_normalizer_of_map_conj_eq' heq.symm
     apply heN
     have : e = (e * e) * (e * e) := by
       have h3 : e * e * e = 1 := by rw [← pow_three']; exact he3
@@ -221,7 +193,7 @@ theorem normalizes_of_rank (hp3 : p = 3) (he : twoLocalPrimeRank 3 G ≤ 3) {K :
     intro heq
     apply hne01
     have h3 := congrArg (fun X : Subgroup G => X.map (MulAut.conj e⁻¹).toMonoidHom) heq
-    simp only [hK1, hK2, map_conj_map_conj] at h3
+    simp only [hK1, hK2, UC22.uc22p22d_map_conj_map_conj] at h3
     have e1 : e⁻¹ * e = 1 := inv_mul_cancel e
     rw [e1] at h3
     have e2 : e⁻¹ * (e * e) = e := by group
@@ -294,10 +266,10 @@ theorem normalizer_lam36_eq_top (hE : ∀ (g : G) (K : Subgroup G), K ∈ comps3
         (lam36 M).map (MulAut.conj g⁻¹).toMonoidHom := Subgroup.mem_normalizer_iff_map_conj_eq.1 hnorm
     have e2 : ((((lam36 M).map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj e).toMonoidHom).map
         (MulAut.conj g).toMonoidHom) = (lam36 M).map (MulAut.conj (g * e * g⁻¹)).toMonoidHom := by
-      rw [map_conj_map_conj, map_conj_map_conj]
+      rw [UC22.uc22p22d_map_conj_map_conj, UC22.uc22p22d_map_conj_map_conj]
     have e3 : (((lam36 M).map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom) =
         lam36 M := by
-      rw [map_conj_map_conj, mul_inv_cancel]
+      rw [UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel]
       ext x
       simp
     have goal : (lam36 M).map (MulAut.conj (g * e * g⁻¹)).toMonoidHom = lam36 M := by

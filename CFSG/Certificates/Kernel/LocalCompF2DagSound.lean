@@ -75,9 +75,6 @@ theorem rowsOfPayload_unpack {cs : List Char} {d M : Nat} (h : m1Bind cs d M = t
   rw [unpackF_eq]
   exact CFSG.KC.Co1F2.bind_sound h
 
-theorem strictN_eqD (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem getB_eq (T : List Nat) {L : Nat} (hT : T.length = L) (k : Nat) :
     getB 24 T L k = T.getD k (idF 24) := by
   unfold getB
@@ -116,7 +113,7 @@ theorem word_go (E EI : List Nat) (hl : EI.length = E.length) : ∀ (w : List In
   | [], _ => rfl
   | j :: w, acc => by
     rw [List.foldl_cons, letter_unpack E EI hl j, mul_unpack, word_go E EI hl w]
-    exact congrArg (unpackF 24) (strictN_eqD _ _).symm
+    exact congrArg (unpackF 24) (CFSG.KC.F2W.strictN_eq _ _).symm
 
 theorem word_unpack (E EI : List Nat) (hl : EI.length = E.length) (w : List Int) :
     word (E.map (unpackF 24)) (EI.map (unpackF 24)) w = unpackF 24 (wordK 24 E EI E.length w) := by
@@ -124,20 +121,17 @@ theorem word_unpack (E EI : List Nat) (hl : EI.length = E.length) (w : List Int)
   rw [one_unpack]
   exact word_go E EI hl w (idF 24)
 
-private theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 private theorem allN_true' (f : Nat → Bool) :
     ∀ n, allN n f = true → ∀ i < n, f i = true
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := andB_true' (show andB (f n) (allN n f) = true from h)
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB (show andB (f n) (allN n f) = true from h)
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact allN_true' f n h2 i hi
     · exact h1
 
 set_option exponentiation.threshold 600 in
-private theorem canonF_lt {X : Nat} (h : canonF 24 X = true) : X < 2 ^ 576 := by
+public theorem canonF_lt {X : Nat} (h : canonF 24 X = true) : X < 2 ^ 576 := by
   unfold canonF pw2 at h
   rw [Nat.blt_eq] at h
   exact h
@@ -213,7 +207,7 @@ private theorem steps_fold {nb : Nat} {E EI : List Nat} (hl : EI.length = E.leng
     rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)]
   | w :: ws, s, hlen, h => by
     rw [stepsK_cons] at h
-    obtain ⟨h1, h2⟩ := andB_true' h
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
     simp only [List.length_cons] at hlen
     have hk : nb + s < E.length := by omega
     rw [List.foldl_cons, step_unpack hl hc hk (Nat.eq_of_beq_eq_true h1)]
@@ -238,14 +232,14 @@ theorem dagK_sound {nb : Nat} {ws : List (List Int)} {E EI : List Nat}
     dag ((E.take nb).map (unpackF 24)) ws =
       (E.map (unpackF 24), EI.map (unpackF 24), true) := by
   unfold dagK at h
-  obtain ⟨hE, h⟩ := andB_true' h
-  obtain ⟨hEI, h⟩ := andB_true' h
-  obtain ⟨hall, hsteps⟩ := andB_true' h
+  obtain ⟨hE, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨hEI, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨hall, hsteps⟩ := Co1LeafP.lp_andB h
   have hE' : E.length = nb + ws.length := Nat.eq_of_beq_eq_true hE
   have hEI' : EI.length = nb + ws.length := Nat.eq_of_beq_eq_true hEI
   have hc : Canon E EI := fun k hk => by
-    obtain ⟨h1, h2⟩ := andB_true' (allN_true' _ _ hall k hk)
-    obtain ⟨h2, h3⟩ := andB_true' h2
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB (allN_true' _ _ hall k hk)
+    obtain ⟨h2, h3⟩ := Co1LeafP.lp_andB h2
     exact ⟨canonF_lt h1, canonF_lt h2, h3⟩
   have hl : EI.length = E.length := by omega
   obtain ⟨hmap, hall'⟩ := init_dag hl hc nb (by omega)

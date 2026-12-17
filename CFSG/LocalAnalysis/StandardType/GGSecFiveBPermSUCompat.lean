@@ -55,7 +55,7 @@ theorem GGSecFiveRouteCfg.le_sup_of_bCoordinateBlock {G : Type} [Group G] [Finit
       eta hAJ hn'.2
       (le_sup_of_le_right (le_iSup₂ (f := fun K (_ : K ∈ 𝒦) => ggAutomizer K Bs) K' hn'.1)))
     (fun _ _ _ _ hn' hn₀ => hn'.2.mem_closure_pair hn₀.2)
-    (fun _ _ hn' => GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 hn'.2) (y := y) ⟨hK, hy⟩
+    (fun _ _ hn' => ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 hn'.2) (y := y) ⟨hK, hy⟩
   simpa only [Finset.iSup_singleton] using hle
 
 theorem GGSecFiveRouteCfg.ggG0_eq_sup_of_selected_bCoordinateBlock {G : Type} [Group G]

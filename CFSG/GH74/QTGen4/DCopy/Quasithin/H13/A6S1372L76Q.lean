@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S1372L76Q
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76K
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76N
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76P2
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -205,7 +206,7 @@ theorem hat_of_four_F4 (h1337 : Stmt13_3_7_F4)
           · intro h1
             apply hxy
             have h2 := congrArg (· + C.cv2g_F4 hgL) h1
-            simp only [zero_add, add_assoc, A6L76Q.add_self_vec, add_zero] at h2
+            simp only [zero_add, add_assoc, A2_add_self, add_zero] at h2
             exact h2
         exact hne0 _ z hz0 h0
       · exact A6L76Q.in3v_mulVec _ h0
@@ -312,7 +313,7 @@ theorem tilde_eq_of_four_F4
     autSec (autOn H (conjClosure S.V3 H)) ⊤ ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) =
       autSec (autOn K (conjClosure S.V3 H)) ⊤ ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : Sec (⊤ : Subgroup ↥(conjClosure S.V3 H))
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) => mul_comm a b) C.sq_tildeU_F4
     (C.card_tildeU_four_F4 hfix)

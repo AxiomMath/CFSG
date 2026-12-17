@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4M2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4G3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,34 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
-
-omit [Finite G] in
-private theorem le_normalizer_of_conj {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) : A ≤ normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨fun hb => h a ha b hb, fun hb => ?_⟩
-  have h' := h a⁻¹ (A.inv_mem ha) (a * b * a⁻¹) hb
-  rwa [show a⁻¹ * (a * b * a⁻¹) * (a⁻¹)⁻¹ = b by group] at h'
-
-omit [Finite G] in
-private theorem card_sup_mul_card_inf_of_normalizes {A C : Subgroup G}
-    (hC : C ≤ normalizer (A : Set G)) :
-    Nat.card (C ⊔ A : Subgroup G) * Nat.card (A ⊓ C : Subgroup G) =
-      Nat.card A * Nat.card C := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hC
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hC
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient C A hC
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf C)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (C ⊔ A))
-  have h3 : Nat.card (A.subgroupOf (C ⊔ A)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h4 : Nat.card (A.subgroupOf C) = Nat.card (A ⊓ C : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  have h5 := Nat.card_congr e.toEquiv
-  rw [h2, h3, ← h5, ← h4, mul_comm (Nat.card _) (Nat.card A), mul_assoc, ← h1]
 
 omit [Finite G] in
 private theorem isCyclic_quotient_of_le_sup {V N : Subgroup G} [(N.subgroupOf V).Normal]
@@ -114,7 +87,7 @@ theorem y4_card_S2 (c : Ctx4 s e) : Nat.card ↥(y4S2 s) = 256 := by
   have hSM : s.fr.S ≤ normalizer (M2 s : Set G) :=
     le_normalizer_of_conj fun x hx m hm =>
       y54_M2_inv c.toF33 x (f3_T_le_N c.toF33 (s3_S_le_T s hx)) m hm
-  have h := card_sup_mul_card_inf_of_normalizes (A := M2 s) (C := s.fr.S) hSM
+  have h := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (A := M2 s) (C := s.fr.S) hSM
   rw [show (s.fr.S ⊔ M2 s : Subgroup G) = y4S2 s by rw [sup_comm]; rfl,
     y4_M2_inf_S c, y4_card_M2 c, y54_card_S c.toF33, y54_card_B c.toF33] at h
   omega

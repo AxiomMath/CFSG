@@ -12,33 +12,6 @@ open scoped symmDiff
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-private theorem card_closure_finset_le (hV : ∀ v : V, v ^ 2 = 1) (s : Finset V) :
-    Nat.card (Subgroup.closure (s : Set V)) ≤ 2 ^ s.card := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.coe_empty, Subgroup.closure_empty, Subgroup.card_bot, Finset.card_empty]
-    norm_num
-  | insert a s ha ih =>
-    have hcoe : ((insert a s : Finset V) : Set V) = ({a} : Set V) ∪ (s : Set V) := by
-      ext x
-      simp
-    rw [hcoe, Finset.card_insert_of_notMem ha, Subgroup.closure_union]
-    have hcard_a : Nat.card (Subgroup.closure ({a} : Set V)) ≤ 2 := by
-      rw [← Subgroup.zpowers_eq_closure, Nat.card_zpowers]
-      exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_iff_pow_eq_one.mpr (hV a))
-    have hpos : 0 < Nat.card ↥(Subgroup.closure ({a} : Set V) ⊓
-        Subgroup.closure (s : Set V)) := Nat.card_pos
-    calc Nat.card ↥(Subgroup.closure ({a} : Set V) ⊔ Subgroup.closure (s : Set V))
-        ≤ Nat.card ↥(Subgroup.closure ({a} : Set V) ⊔ Subgroup.closure (s : Set V)) *
-            Nat.card ↥(Subgroup.closure ({a} : Set V) ⊓ Subgroup.closure (s : Set V)) :=
-          Nat.le_mul_of_pos_right _ hpos
-      _ = Nat.card ↥(Subgroup.closure ({a} : Set V)) *
-            Nat.card ↥(Subgroup.closure (s : Set V)) :=
-          card_sup_mul_card_inf _ _
-      _ ≤ 2 * 2 ^ s.card := Nat.mul_le_mul hcard_a ih
-      _ = 2 ^ (s.card + 1) := by rw [pow_succ]; ring
-
 theorem le_rkIdx_of_independent_commutators (hV : ∀ v : V, v ^ 2 = 1) (t : MulAut V) {k : ℕ}
     (v : Fin k → V)
     (h : ∀ S : Finset (Fin k), S.Nonempty → ∏ s ∈ S, (t (v s) * (v s)⁻¹) ≠ 1) :
@@ -113,8 +86,8 @@ theorem five_le_rkIdx_of_inverts (_hV : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card 
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hclaim : ∀ w : V, w ∈ C → l w ∈ C → w = 1 := by
     intro w hw hlw
-    have hw' : t w = w := mem_fixV_zpowers_iff.mp hw
-    have hlw' : t (l w) = l w := mem_fixV_zpowers_iff.mp hlw
+    have hw' : t w = w := mem_fixV_zpowers_iff_apply.mp hw
+    have hlw' : t (l w) = l w := mem_fixV_zpowers_iff_apply.mp hlw
     have h1 : (t * l * t⁻¹) w = l⁻¹ w := by rw [htl]
     rw [MulAut.mul_apply, MulAut.mul_apply, htinv, hw', hlw'] at h1
     have hll : (l * l) w = w := by
@@ -191,9 +164,5 @@ theorem rkIdx_zpowers_le_rk_fixV_of_isQuadratic (_hV : ∀ v : V, v ^ 2 = 1)
         rkIdx_fixV_zpowers a
     _ ≤ rk (commV A) := rk_mono hmono
     _ ≤ rk ↥(fixV A) := rk_mono hA
-
-theorem card_eq_two_pow_rk (hV : ∀ v : V, v ^ 2 = 1) (H : Subgroup V) :
-    Nat.card H = 2 ^ rk ↥H :=
-  card_eq_two_pow hV H
 
 end CFSG.Quasithin.AppendixH.H11

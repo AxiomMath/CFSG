@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,24 +11,10 @@ namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 
-theorem card_le_mul_card_ker' {H C : Type*} [Group H] [Group C] [Finite H] [IsCyclic C]
-    {p : ℕ} (hp : p.Prime) (hexp : ∀ h : H, h ^ p = 1) (α : H →* C) :
-    Nat.card H ≤ p * Nat.card α.ker := by
-  have hexpα : Monoid.exponent α.range ∣ p := by
-    refine Monoid.exponent_dvd_of_forall_pow_eq_one fun y => ?_
-    obtain ⟨x, rfl⟩ := α.rangeRestrict_surjective y
-    rw [← map_pow, hexp x, map_one]
-  rw [IsCyclic.exponent_eq_card] at hexpα
-  have hsplit : Nat.card H = Nat.card α.range * Nat.card α.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivRange α).toEquiv]
-  rw [hsplit]
-  exact Nat.mul_le_mul_right _ (Nat.le_of_dvd hp.pos hexpα)
-
 instance innerAut_normal (K : Type*) [Group K] : (innerAut K).Normal := by
   refine ⟨fun x hx g => ?_⟩
   obtain ⟨k, rfl⟩ := hx
-  exact ⟨g k, by rw [← mul_conj_mul_inv]⟩
+  exact ⟨g k, by rw [← Fischer.mul_conj_mul_inv]⟩
 
 theorem exists_plane_of_hom_cyclic {M : Type*} [Group M] {p : ℕ} (hp : p.Prime) (I : Subgroup M)
     {D : Subgroup M} (hD : IsElemAbelian p D) (hcard : Nat.card D = p ^ 3)
@@ -35,7 +24,7 @@ theorem exists_plane_of_hom_cyclic {M : Type*} [Group M] {p : ℕ} (hp : p.Prime
   have : Fact p.Prime := ⟨hp⟩
   have hDfin : Finite D :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero 3 hp.ne_zero)
-  have hle := card_le_mul_card_ker' hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
+  have hle := card_le_mul_card_ker hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
   have hker : p ^ 2 ≤ Nat.card α.ker := by
     by_contra hlt
     push Not at hlt

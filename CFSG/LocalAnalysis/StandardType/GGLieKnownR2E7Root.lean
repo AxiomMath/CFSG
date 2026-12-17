@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ExcInner
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ItemThree
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2CoverNC
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,13 +26,13 @@ private theorem l10se7_noCentral_root
     exact h
   have hadj := ExcNC.rootNoCentral_adj_simplyLaced .E7 (Or.inr (Or.inl rfl)) K
     (β := β) (mem_adjDatum_roots.2 hβ')
-  have h := ggRootNoCentralAt_top_map_mulEquiv
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv
     (CFSG.SeitzReduction.E8Pilot.e7MinEquivAdjoint K).symm hadj
   have hmap : ((adjDatum (rootOperatorFamily .E7) K).rootGroup β).map
       (CFSG.SeitzReduction.E8Pilot.e7MinEquivAdjoint K).symm.toMonoidHom =
         (e7Datum K).rootGroup β := by
     rw [← map_e7MinEquivAdjoint_rootGroup hβ']
-    exact GGRootNorm.map_symm_map _ _
+    exact map_symm_map_mulEquiv _ _
   rwa [hmap] at h
 
 private theorem l10se7_inner_root
@@ -42,7 +43,7 @@ private theorem l10se7_inner_root
     have h := hβ
     rw [MinData.Valid.minDatum_roots] at h
     exact h
-  have hadj := ExcInner.ggRootNormInner_adj_E78 .E7 (Or.inl rfl) hf (β := β)
+  have hadj := ExcInner.l10sx78_inner_root .E7 (Or.inl rfl) hf (β := β)
     (mem_adjDatum_roots.2 hβ')
   have h := ggRootNormInner_map_mulEquiv
     (CFSG.SeitzReduction.E8Pilot.e7MinEquivAdjoint (GaloisField 2 f)).symm hadj
@@ -50,7 +51,7 @@ private theorem l10se7_inner_root
       (CFSG.SeitzReduction.E8Pilot.e7MinEquivAdjoint (GaloisField 2 f)).symm.toMonoidHom =
         (e7Datum (GaloisField 2 f)).rootGroup β := by
     rw [← map_e7MinEquivAdjoint_rootGroup hβ']
-    exact GGRootNorm.map_symm_map _ _
+    exact map_symm_map_mulEquiv _ _
   rwa [hmap] at h
 
 theorem ggRootNormInner_e7
@@ -134,7 +135,7 @@ theorem ggRootNoCentral_e7
   have hmap : ((ggU .E7 n f).D.rootGroup β).map (MulAut.conj u).toMonoidHom =
       ggRootSub (ggU .E7 n f).D (MonoidHom.id (ggU .E7 n f).K) β u := by
     simp only [ggRootSub, Subgroup.map_id]
-  have h := ggRootNoCentralAt_top_map_mulEquiv (MulAut.conj u) hNC
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv (MulAut.conj u) hNC
   rwa [hmap] at h
 
 theorem ggRootNoCentralAt_ggU_e7

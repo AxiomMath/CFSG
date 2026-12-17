@@ -48,7 +48,7 @@ private theorem mQuot_bot_autI_eq_rk {E A₀ : Subgroup G} (hE : IsElemAbelian 2
     have h := card_autI_mul_card_inf hE hAN
     rw [hdisj, Subgroup.card_bot, mul_one] at h
     exact h
-  rw [CFSG.Quasithin.H.mQuot_bot_eq_rk]
+  rw [E3.mQuot_bot_eq_rk]
   unfold rk
   rw [hcard]
 
@@ -133,7 +133,7 @@ theorem le_aBar_of_case_b {H E A₀ : Subgroup G} (hE : IsElemAbelian 2 E)
   exact E3.le_aParam_of_mem_aSet (by
     rw [Nat.pos_iff_ne_zero]
     exact fun h => hbot ((rk_eq_zero_iff_of_isPGroup
-      (B2F.isPGroup_of_isElemAbelian hA₀)).mp h)) hmem'
+      (G92.isPGroup_two_of_elem hA₀)).mp h)) hmem'
 
 theorem le_aBar_W23_1 (c : Ctx23L D Ch) {A₀ : Subgroup G}
     (hE : IsElemAbelian 2 (W23_1 c)) (hA₀ : IsElemAbelian 2 A₀)
@@ -152,7 +152,7 @@ theorem le_aBar_W23_1 (c : Ctx23L D Ch) {A₀ : Subgroup G}
 theorem exists_relIndex_eq_two_of_one_le_rk {V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hrk : 1 ≤ rk ↥V) :
     ∃ A : Subgroup G, A ≤ V ∧ A.relIndex V = 2 := by
-  have hP : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hP : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hcardV : Nat.card V = 2 ^ rk ↥V := card_eq_two_pow_of_isPGroup hP
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 2 (G := ↥V)
     (n := rk ↥V - 1) (by rw [hcardV]; exact pow_dvd_pow 2 (Nat.sub_le _ _))
@@ -183,7 +183,7 @@ theorem wClos_one_ne_bot (_c : Ctx23L D Ch) (h2 : 2 ≤ rk ↥D.U) :
     have hrel := Subgroup.relIndex_mul_card (H := A) (K := D.U)
     rw [inf_eq_left.mpr hAU', hArel'] at hrel
     have hcardU : Nat.card D.U = 2 ^ rk ↥D.U :=
-      card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian
+      card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem
         (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2)
     rw [hcardU] at hrel
     have h4 : 4 ≤ 2 ^ rk ↥D.U := by
@@ -228,11 +228,11 @@ theorem normalizer_center_wClos_one_mem_hSet (c : Ctx23L D Ch)
   have hL0ZW : c.L0 ≤ Subgroup.normalizer (ZW : Set G) := by
     rw [hZW]
     exact (le_inf hL0W (hL0W.trans
-      (normalizer_le_normalizer_centralizer W))).trans
+      (normalizer_le_centralizer_normalizer W))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
   refine ⟨?_, fun h => Ctx23L.L0_not_le_M c (hL0ZW.trans h), ?_⟩
   · intro t ht
-    exact uc22p22ta_mem_normalizer_center (E3.normalizer_le_normalizer_wClos
+    exact mem_normalizer_center (E3.normalizer_le_normalizer_wClos
       (V := D.U) (i := 1) D.T (Subgroup.le_normalizer ht))
   · exact D.standing.charTwo _ ⟨ZW, hZWne, hW2.to_le inf_le_left, rfl⟩
 

@@ -31,7 +31,7 @@ theorem case_d321 (h316 : Theorem316Statement) (hA37 : Vol2Native.A37ForSQTKCat)
     with hVM
   obtain ⟨s, hs, hsn⟩ := c.exists_t
   have htS : conjAct VM ⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩ ∈ autOn T VM :=
-    Setup.mem_autOn_iff.2 ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
   have htn := c.not_mem_normalizer hA37 hs hsn
   have hMp := c.autOn_L₀_eq hA37 hA38 hs hsn
   obtain ⟨_, hq⟩ := qhat_VM h316 c

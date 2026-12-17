@@ -17,6 +17,7 @@ import Certificates.Kernel.EvenSporDS81.AXExt5
 import Certificates.Kernel.EvenSporDS81.AXExt6
 import Certificates.Kernel.EvenSporDS81.AXExt7
 import Certificates.Kernel.EvenSporDS81.AXFix
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -39,7 +40,7 @@ private theorem ax_tab : tabAllL (tabK (axMs.toList.map keyA)) axMs.size = true 
     | 2, _ => exact ax_tab2
     | 3, _ => exact ax_tab3
   unfold tabAllL at hs ⊢
-  exact all_of_slices _ 64 4 _ hlen hs
+  exact CFSG.all_of_slices _ 64 4 _ hlen hs
 
 set_option maxRecDepth 100000 in
 private theorem ax_rest : axRestL axMs.toList axFam (tabK (axMs.toList.map keyA)) = true := by
@@ -59,7 +60,7 @@ private theorem ax_rest : axRestL axMs.toList axFam (tabK (axMs.toList.map keyA)
       | 6, _ => exact ax_ext6
       | 7, _ => exact ax_ext7
     unfold extOKG at hs ⊢
-    exact all_of_slices _ 90 8 _ hlen hs
+    exact CFSG.all_of_slices _ 90 8 _ hlen hs
   have hH := ax_head
   unfold axHeadL at hH
   unfold extOKG at hE
@@ -79,7 +80,5 @@ end CertificateChecks.Batch25295
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate25295 : CFSG.EvenSporadicStandard.TwoFi22.DS81.axCertificate = true := CertificateChecks.Batch25295.ax_certificate_0
 
 end Certificates

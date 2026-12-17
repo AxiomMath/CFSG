@@ -13,10 +13,9 @@ open CFSG.Open hiding StatedLieTag StatedLieAdmissible StatedSU
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.RouteD
   CFSG.ClassicalInvolution.Models CFSG.ClassicalInvolution.Phan CFSG.Assembly.LowTwoRank
   CFSG.LieType.Universal CFSG.LieType.BorelTits CFSG.ClassicalInvolution.Q3.Q3W
-open CFSG.ClassicalInvolution.RouteD.NonClassical
-  (TE6Layer te6Inv Linked NCEdge mem_centralizingMembers_pair centralizingMembers_mul_iff
-    le_centralizer_pair_mul_iff le_centralizer_of_commutes suMat_entry_zero_of_commutes
-    range_blockEmb_zero_eq_LcU)
+open CFSG.ClassicalInvolution.RouteD.NonClassical (TE6Layer te6Inv Linked NCEdge
+  mem_centralizingMembers_pair centralizingMembers_mul_iff le_centralizer_pair_mul_iff
+  suMat_entry_zero_of_commutes range_blockEmb_zero_eq_LcU)
 open scoped MatrixGroups commutatorElement
 
 
@@ -54,15 +53,15 @@ theorem UNodes3.mem_centralizingMembers_mul3 (c : UCtx3 m Ω K z) (nd : UNodes3 
   refine ⟨(nd.mem a ha).1, ?_⟩
   refine (le_centralizer_pair_mul_iff (nd.mem a ha).2).mpr ?_
   rcases h with rfl | h2
-  · exact isSubnormal_le (nd.isCl 0 h0).subnormal
-  · exact le_centralizer_of_commutes (Gaps.commutes_symm (nd.far 0 h0 a ha (by omega)))
+  · exact Open.IsSubnormal.le (nd.isCl 0 h0).subnormal
+  · exact Q3W.le_centralizer_of_commutes3 (Commutes.symm (nd.far 0 h0 a ha (by omega)))
       (nd.isCl 0 h0).mem
 
 omit [Finite G] in
 theorem UNodes3.K_mem_centralizingMembers_mul3 (c : UCtx3 m Ω K z) (nd : UNodes3 c)
     (hm : 0 < m) : K ∈ centralizingMembers Ω {z * nd.w 0} :=
-  ⟨c.hK, (le_centralizer_pair_mul_iff (isSubnormal_le c.hz.subnormal)).mpr
-    (le_centralizer_of_commutes (nd.commK 0 hm) (nd.isCl 0 hm).mem)⟩
+  ⟨c.hK, (le_centralizer_pair_mul_iff (Open.IsSubnormal.le c.hz.subnormal)).mpr
+    (Q3W.le_centralizer_of_commutes3 (nd.commK 0 hm) (nd.isCl 0 hm).mem)⟩
 
 end Nodes
 
@@ -75,10 +74,10 @@ theorem exists_visible_equiv3 (c : UCtx3 5 Ω K z) (nd : UNodes3 c) :
       (∀ N N', Commutes N.1 N'.1 ↔ TE6Layer.rel (φ N) (φ N')) ∧
         ∀ h : K ∈ centralizingMembers Ω {z * nd.w 0, z}, φ ⟨K, h⟩ = none := by
   classical
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, isSubnormal_le c.hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, Open.IsSubnormal.le c.hz.subnormal⟩
   have hKvis : K ∈ centralizingMembers Ω {z * nd.w 0, z} := by
     rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
-    exact ⟨hKz, le_centralizer_of_commutes (nd.commK 0 (by norm_num))
+    exact ⟨hKz, Q3W.le_centralizer_of_commutes3 (nd.commK 0 (by norm_num))
       (nd.isCl 0 (by norm_num)).mem⟩
   have hpow : ∀ ρ ∈ longRootSetU (K := GaloisField 3 2) (p := 3) (f := 1) c.hn, Pow3 ρ := by
     rintro ρ ⟨i, hi⟩
@@ -127,7 +126,7 @@ theorem exists_visible_equiv3 (c : UCtx3 5 Ω K z) (nd : UNodes3 c) :
     · exact iff_false_intro (not_commutes_self3 c.hz)
     · exact iff_true_intro (commutes_K_of_neU3 c.hm c.hΩ c.hex c.hK c.hz c.hP1 c.hO3 c.d
         (hLz ρ') (hLK ρ'))
-    · exact iff_true_intro (Gaps.commutes_symm (commutes_K_of_neU3 c.hm c.hΩ c.hex c.hK c.hz
+    · exact iff_true_intro (Commutes.symm (commutes_K_of_neU3 c.hm c.hΩ c.hex c.hK c.hz
         c.hP1 c.hO3 c.d (hLz ρ) (hLK ρ)))
     · obtain ⟨i, hi⟩ := ρ.2.1
       exact c.commutes_iff_root (hLz ρ) (hLz ρ') hi (hLimg ρ) (hLimg ρ')
@@ -258,7 +257,7 @@ theorem linked_of_visible3 (c : UCtx3 5 Ω K z) (nd : UNodes3 c) {β : Subgroup 
   obtain ⟨hRz, hRw⟩ := mem_centralizingMembers_pair.mp (centralizingMembers_mul_iff.mp hR)
   have hstep : ∀ a (ha : a < 5), 2 ≤ a → Linked Ω (z * nd.w 0) K (nd.j a) →
       ¬ Commutes R (nd.j a) → Linked Ω (z * nd.w 0) K R := fun a ha h2a hKa hnc =>
-    hKa.trans (Linked.single ⟨hj a ha (Or.inr h2a), hRx, fun hc => hnc (Gaps.commutes_symm hc)⟩)
+    hKa.trans (Linked.single ⟨hj a ha (Or.inr h2a), hRx, fun hc => hnc (Commutes.symm hc)⟩)
   by_cases hRK : R = K
   · subst hRK
     exact Relation.ReflTransGen.refl
@@ -268,7 +267,7 @@ theorem linked_of_visible3 (c : UCtx3 5 Ω K z) (nd : UNodes3 c) {β : Subgroup 
   have hρle : ∀ a (ha : a < 5), Commutes R (nd.j a) →
       ρ ≤ Subgroup.centralizer ({zEltU (GaloisField 3 2) 3 1 (nodePair 5 a ha)} : Set _) :=
     fun a ha hc => (UNodes3.le_centralizer_iff_root3 c nd ha hRz hpow hRρ).mp
-      (le_centralizer_of_commutes hc (nd.isCl a ha).mem)
+      (Q3W.le_centralizer_of_commutes3 hc (nd.isCl a ha).mem)
   by_cases h2 : Commutes R (nd.j 2)
   · by_cases h3 : Commutes R (nd.j 3)
     · by_cases h4 : Commutes R (nd.j 4)

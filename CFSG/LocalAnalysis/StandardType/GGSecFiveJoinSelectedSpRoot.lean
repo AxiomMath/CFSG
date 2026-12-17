@@ -26,13 +26,7 @@ theorem ggRankOneModel_symplectic {n : ℕ} (hn : 2 ≤ n) :
   exact ⟨CFSG.LieType.Steinberg.Sp.x n F, CFSG.LieType.Steinberg.Sp.commC, O,
     CFSG.LieType.Steinberg.Sp.chevalleyExtras hn O _
       (CFSG.LieType.Steinberg.Sp.commutatorFormula O),
-    fun h hh i => PsiDiag.Symp.ggTorus_conj_x _ (single_mem_roots i) h hh⟩
-
-private theorem allEven_stdVec_positiveLong {n : ℕ} (i : Fin n) :
-    GGRootSp.AllEven (stdVec (.positiveLong i)) := by
-  intro a
-  simp only [stdVec, Pi.smul_apply, Pi.single_apply]
-  split_ifs <;> simp
+    fun h hh i => PsiDiag.Symp.ggTorus_conj_x _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) h hh⟩
 
 private theorem allEven_of_maxHeight {n : ℕ} (hn : 2 ≤ n)
     {γ₀ : Fin (Symplectic.rootDatum n F).rank → ℤ} (hγ₀ : γ₀ ∈ (Symplectic.rootDatum n F).roots)
@@ -50,7 +44,7 @@ private theorem allEven_of_maxHeight {n : ℕ} (hn : 2 ≤ n)
   rw [← hr₀] at hγ2
   have h4 : 4 * (n : ℤ) - 4 < lv n (stdVec r₀) := by omega
   rw [GGRootSp.stdVec_eq_of_lv_lt hn r₀ h4]
-  exact allEven_stdVec_positiveLong _
+  exact LieKnownR2.Geo.allEven_stdVec_positiveLong _
 
 theorem exists_eq_weylAction_long {n : ℕ} (hn : 2 ≤ n)
     {β : Fin (Symplectic.rootDatum n F).rank → ℤ} (hl : GGLongRoot (Symplectic.rootDatum n F) β) :
@@ -72,15 +66,6 @@ theorem exists_eq_weylAction_long {n : ℕ} (hn : 2 ≤ n)
   rw [weylAction_mul_apply, hkeq]
   rfl
 
-private theorem map_conj_mul {K : Type*} [Group K] (H : Subgroup K) (a b : K) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
 private theorem map_conj_map {K K' : Type*} [Group K] [Group K'] (ι : K' →* K) (H : Subgroup K')
     (g : K') : (H.map (MulAut.conj g).toMonoidHom).map ι =
       (H.map ι).map (MulAut.conj (ι g)).toMonoidHom := by
@@ -100,10 +85,10 @@ theorem exists_conj_rootGroup_long {n : ℕ} (hn : 2 ≤ n)
   have hact := CFSG.LieType.Steinberg.actsAs_nrep (D := Symplectic.rootDatum n F)
     (Symplectic.isCTGroupDatum n F) w
   refine ⟨CFSG.LieType.Steinberg.nrep (D := Symplectic.rootDatum n F)
-    (Symplectic.isCTGroupDatum n F) w, hact _ (single_mem_roots _), ?_⟩
+    (Symplectic.isCTGroupDatum n F) w, hact _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem _), ?_⟩
   have hneg : -(Pi.single (⟨n - 1, by omega⟩ : Fin n) 1 : Fin n → ℤ) ∈
       (Symplectic.rootDatum n F).roots :=
-    CFSG.LieType.Steinberg.OfCartan.neg_mem_roots _ (single_mem_roots _)
+    CFSG.LieType.Steinberg.OfCartan.neg_mem_roots _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem _)
   exact (hact _ hneg).trans (congrArg _ (map_neg _ _))
 
 theorem exists_conj_rankOne_eq_map_rankOne [CharP F 2] {n r : ℕ} (hn : 2 ≤ n) (hr : 2 ≤ r)
@@ -146,7 +131,7 @@ theorem exists_conj_rankOne_eq_map_rankOne [CharP F 2] {n r : ℕ} (hn : 2 ≤ n
       ((Symplectic.rootDatum n F).rootGroup γ).map (MulAut.conj ((ι g')⁻¹ * (u₁ * g))).toMonoidHom =
         ((Symplectic.rootDatum r F).rootGroup γ').map ι := by
     intro γ γ' δ δ' h₁ h₂ h₃
-    rw [map_conj_mul, map_conj_mul, h₁, h₂, ← h₃, map_conj_map, ← map_conj_mul, inv_mul_cancel,
+    rw [map_conj_mul_eq, map_conj_mul_eq, h₁, h₂, ← h₃, map_conj_map, ← map_conj_mul_eq, inv_mul_cancel,
       map_one]
     exact Subgroup.map_id _
   simp only [CFSG.LieType.CurtisTits.rankOne, Subgroup.map_sup]

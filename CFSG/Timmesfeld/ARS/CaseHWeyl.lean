@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseHAlign
 public import CFSG.Timmesfeld.ARS.CaseHEmbed
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,7 +18,7 @@ namespace CaseH
 theorem mElt_eq {E : Type*} [Field E] [CharP E 2] (c : E) (hc : c ≠ 0) :
     mElt c hc = diagElt (Units.mk0 c hc) * weylElt E := by
   apply Subtype.ext
-  rw [val_mElt, val_mul, coe_diagElt, coe_weylElt]
+  rw [val_mElt, coe_sl_mul, coe_diagElt, coe_weylElt]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 

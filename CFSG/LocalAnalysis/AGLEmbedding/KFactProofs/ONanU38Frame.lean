@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Rank
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -172,11 +175,11 @@ theorem false_of_commuting_outer {h a : GL (Fin 3) GF64} (hh : h ∈ GU) (ha : a
   have haE : (a : GL (Fin 3) GF64 ⧸ StatedScalars (Fin 3) GF64) ∈ E₂ :=
     (hmemE _).2 ⟨(Multiplicative.ofAdd 1, 1), by
       rw [pair3Hom_apply]
-      simp [val_one3]⟩
+      simp [CFSG.val_one3]⟩
   have hhE : (h : GL (Fin 3) GF64 ⧸ StatedScalars (Fin 3) GF64) ∈ E₂ :=
     (hmemE _).2 ⟨(1, Multiplicative.ofAdd 1), by
       rw [pair3Hom_apply]
-      simp [val_one3]⟩
+      simp [CFSG.val_one3]⟩
   have hcommE : ∀ x ∈ E₂, ∀ y ∈ E₂, x * y = y * x := by
     intro x hx y hy
     obtain ⟨t, rfl⟩ := (hmemE x).1 hx
@@ -210,7 +213,7 @@ theorem false_of_commuting_outer {h a : GL (Fin 3) GF64} (hh : h ∈ GU) (ha : a
     have hdet : ((h : GL (Fin 3) GF64) : Matrix (Fin 3) (Fin 3) GF64).det = (c : GF64) ^ 3 := by
       have h1 : h = a ^ k * Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
         rw [hc]; group
-      rw [h1, Units.val_mul, Matrix.det_mul, det_scalar_three]
+      rw [h1, Units.val_mul, Matrix.det_mul, det_scalar_val]
       have hak : ((a ^ k : GL (Fin 3) GF64) : Matrix (Fin 3) (Fin 3) GF64).det = 1 := by
         have : (a ^ k : GL (Fin 3) GF64) ∈ SU := SU.zpow_mem ha k
         exact (mem_SU_iff'.1 this).1

@@ -7,6 +7,11 @@ import CFSG.ClassicalInvolution.Orders.Symplectic
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -22,8 +27,8 @@ open Matrix
 theorem ordTwistedA_two_eq {q : ℕ} (hq : 1 ≤ q) :
     ordTwistedA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) / Nat.gcd 3 (q + 1) := by
   rw [ordTwistedA, show Finset.Icc 2 (2 + 1) = {2, 3} by rfl, Finset.prod_pair (by norm_num),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq even_two,
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd (by decide)]
+    toNat_even hq even_two,
+    toNat_odd (by decide)]
 
 theorem padicValNat_ordTwistedA_two {m : ℕ} (hm : 1 ≤ m) :
     padicValNat 2 (ordTwistedA 2 (2 ^ m)) = 3 * m := by
@@ -73,26 +78,18 @@ theorem padicValNat_card_and_card_cube_lt {X : Type*} [Group X] {m : ℕ} (hm : 
         Nat.pow_lt_pow_left (ordTwistedA_two_lt hm) (by norm_num)
     _ = 2 ^ (8 * (3 * m)) := by rw [← pow_mul]; ring_nf
 
-theorem odd_card_and_three_le_of_ringChar_ne_two {K : Type*} [Field K] [Finite K]
-    (hK : ringChar K ≠ 2) : Odd (Nat.card K) ∧ 3 ≤ Nat.card K := by
-  have := Fintype.ofFinite K
-  have h1 := FiniteField.odd_card_of_char_ne_two hK
-  have h2 : 1 < Nat.card K := Finite.one_lt_card
-  rw [Nat.card_eq_fintype_card] at h2 ⊢
-  exact ⟨Nat.odd_iff.mpr h1, by omega⟩
-
 theorem card_psl_mul_gcd {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n) :
     Nat.card (ProjectiveSpecialLinearGroup (Fin n) K) * Nat.gcd (Nat.card K - 1) n =
       Nat.card K ^ (n * (n - 1) / 2) * ∏ j ∈ Finset.Icc 2 n, (Nat.card K ^ j - 1) := by
   rw [← LinearFlag.card_SL_eq hn,
     (Subgroup.center (SpecialLinearGroup (Fin n) K)).card_eq_card_quotient_mul_card_subgroup,
     Nat.card_congr (SpecialLinearGroup.center_equiv_rootsOfUnity' (⟨0, hn⟩ : Fin n)).toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, Fintype.card_fin]
+    natCard_rootsOfUnity_eq_gcd, Fintype.card_fin]
 
 theorem card_psl_two_mul_two {K : Type} [Field K] [Finite K] (hK : ringChar K ≠ 2) :
     Nat.card (CFSG.GorensteinWalter.PSL2 K) * 2 = Nat.card K * (Nat.card K ^ 2 - 1) := by
   have h := card_psl_mul_gcd (K := K) (n := 2) (by norm_num)
-  obtain ⟨k, hk⟩ := (odd_card_and_three_le_of_ringChar_ne_two hK).1
+  obtain ⟨k, hk⟩ := (odd_card_and_three_le hK).1
   rw [Nat.gcd_eq_right (show 2 ∣ Nat.card K - 1 from ⟨k, by omega⟩),
     show Finset.Icc 2 2 = {2} by rfl, Finset.prod_singleton] at h
   simpa using h
@@ -108,7 +105,7 @@ theorem card_unitaryPSU_three_mul_gcd {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) :
     Nat.card (unitaryPSU h 3) * Nat.gcd 3 (p ^ f + 1) =
       (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
-  rw [← card_unitarySU_three h, ← card_unitaryScalars h (by norm_num),
+  rw [← GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h, ← card_unitaryScalars h (by norm_num),
     (unitaryScalars h 3).card_eq_card_quotient_mul_card_subgroup]
 
 theorem odd_pow_and_one_lt_of_unitaryFieldData {p f : ℕ} {K : Type} [Field K]
@@ -132,7 +129,7 @@ theorem not_oddCharStdModel_of_mulEquiv_projSU {X : Type} [Group X] {m : ℕ} (h
     rw [← Nat.card_congr e'.toEquiv] at hY
     have := hY (by omega)
     omega
-  obtain ⟨hq, hq3⟩ := odd_card_and_three_le_of_ringChar_ne_two hK2
+  obtain ⟨hq, hq3⟩ := odd_card_and_three_le hK2
   rcases hX with hY | ⟨n, hn, hY⟩ | ⟨n, hn, hY⟩ | ⟨r, hr, hY⟩ | hY | ⟨p, f, h, hY | hY⟩
   · exact key hY (two_pow_le_of_mul_two_eq_psl_two hq (by omega) (card_psl_two_mul_two hK2))
   · exact key hY fun _ => two_pow_le_of_mul_eq_slOrd hq hq3 hn
@@ -171,7 +168,7 @@ theorem not_oddCharStdModel_of_mulEquiv_projSU {X : Type} [Group X] {m : ℕ} (h
       (Nat.gcd_dvd_left _ _))
   · obtain ⟨hpq, hp1⟩ := odd_pow_and_one_lt_of_unitaryFieldData h hK2
     exact key hY (two_pow_le_of_mul_eq_su3 hpq hp1
-      (by rw [mul_one]; exact card_unitarySU_three h) (one_dvd _))
+      (by rw [mul_one]; exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h) (one_dvd _))
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 

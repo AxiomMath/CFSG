@@ -86,13 +86,6 @@ theorem f4data_of_isU3 {G : Type}
     centralKData_of_subline hSyl hL2K hcardZ hZK hN
   exact ⟨hcardZ, hCKD, Or.inl hinv⟩
 
-theorem exists_sylow_eq_of_isSylowIn_top {M : Type} [Group M] [Finite M] {S : Subgroup M}
-    (hS : IsSylowIn 2 S (⊤ : Subgroup M)) : ∃ P : Sylow 2 M, (P : Subgroup M) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hS.isPGroup.toSylow ?_, IsPGroup.toSylow_coe _ _⟩
-  have := hS.not_dvd_relIndex
-  rwa [Subgroup.relIndex_top_right] at this
-
 theorem choiceOfKOn_shapeU3 :
     ChoiceOfKOn ShapeU3 :=
   choiceOfKOn_of_top ShapeU3 fun Y _ _ L hL =>

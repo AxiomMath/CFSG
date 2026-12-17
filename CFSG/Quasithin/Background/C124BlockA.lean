@@ -15,18 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem noTwoQuot_of_perfect {L : Subgroup G} (h : ⁅L, L⁆ = L) :
-    ∀ (N : Subgroup ↥L) [N.Normal], IsPGroup 2 (↥L ⧸ N) → N = ⊤ := by
-  intro N _ hp
-  have : Group.IsPerfect ↥L := isPerfect_of_comm_eq h
-  by_contra hN
-  have hnt : Nontrivial (↥L ⧸ N) := QuotientGroup.nontrivial_iff.mpr hN
-  have hq : Group.IsPerfect (↥L ⧸ N) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : Group.IsNilpotent (↥L ⧸ N) := hp.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent (↥L ⧸ N) hn
-
 @[expose] def cqSub (X Q U : Subgroup G) (hQ : X ≤ Subgroup.normalizer (Q : Set G))
     (hU : X ≤ Subgroup.normalizer (U : Set G)) : Subgroup G where
   carrier := {x | x ∈ X ∧ ∀ q ∈ Q, ⁅q, x⁆ ∈ U}

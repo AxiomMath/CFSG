@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -20,13 +21,13 @@ structure Ctx (H T V L : Subgroup G) : Prop where
 
 theorem Ctx.V_le_T {H T V L : Subgroup G} (h : Ctx H T V L) : V ≤ T :=
   (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 h.red.1 h.red.2.1
-    (B2F.isPGroup_of_isElemAbelian h.red.2.2.1)).trans (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow)
+    (G92.isPGroup_two_of_elem h.red.2.2.1)).trans (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow)
 
 theorem Ctx.commutator_V_eq_blockU {H T V L : Subgroup G} (h : Ctx H T V L) :
     ⁅V, L⁆ = blockU L := by
   have hVH : V ≤ H := h.red.1
   have hVN : H ≤ Subgroup.normalizer (V : Set G) := h.red.2.1
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.red.2.2.1
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.red.2.2.1
   have hVn : (V.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hVH).mpr hVN
   have hLH : L ≤ H := h.chi.1.2.1
@@ -57,31 +58,5 @@ theorem Ctx.blockU_le_V {H T V L : Subgroup G} (h : Ctx H T V L) : blockU L ≤ 
     simp only [commutatorElement_def]; group
   rw [this]
   exact V.mul_mem hv h1
-
-theorem mem_omegaOneCenter_of_centralizes {T V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hVT : V ≤ T) {u : G} (hu : u ∈ V) (hJu : ∀ j ∈ thompsonJ T, j * u = u * j) :
-    u ∈ omegaOneCenterOf (thompsonJ T) := by
-  rw [← (omegaOne_centralizer_thompsonJ T).1]
-  refine Subgroup.subset_closure ⟨⟨hVT hu, Subgroup.mem_centralizer_iff.mpr ?_⟩, hV.2 u hu⟩
-  intro j hj
-  exact hJu j hj
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_eq {L : Subgroup G} {b : G}
-    (h : L.map (MulAut.conj b).toMonoidHom = L) : b ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h2 : b * y * b⁻¹ = b * x * b⁻¹ := by simpa [MulAut.conj_apply] using hyx
-      simpa using h2
-    rw [← this]
-    exact hy
 
 end CFSG.Quasithin.C116Two

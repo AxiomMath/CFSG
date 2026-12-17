@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIIASix
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFactsGlue
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,9 +33,9 @@ theorem TwoRestG23Config.isAGLQ_centBase (hk : D1CaseTwoKFacts3 G) (h1014 : TwoR
     cfg.normalizer_le
   have hRP : R ≤ (P : Subgroup G) := h.toD1Escape.le_P
   have hnorm : (L.subgroupOf M).Normal :=
-    TwoRest3A6.normal_of_threeASix h kFactBlockThreeASix_holds hcyc hzM hz3 hCz hin hrk cfg.b0
+    TwoRest3A6.normal_of_threeASix h CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp hcyc hzM hz3 hCz hin hrk cfg.b0
       hRM cfg.block cfg.center cfg.quot
-      (TwoRest3A6.index_centralizer_barM_le_three h kFactBlockThreeASix_holds
+      (TwoRest3A6.index_centralizer_barM_le_three h CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp
         hk.eightFive hk.eightSix hk.nineThree hk.noXBlock hcyc hzM hz3 hCz hin hrk cfg.block
         cfg.center cfg.quot cfg.centV cfg.notShort hRP)
   have hMN : M ≤ Subgroup.normalizer (L : Set G) :=
@@ -65,7 +66,7 @@ theorem TwoRestG23Config.isAGLQ_centBase (hk : D1CaseTwoKFacts3 G) (h1014 : TwoR
   obtain ⟨E, hER, hE, hEcard⟩ := CFSG.GH74.Uniqueness.SU.SU1.exists_isElemAbelian_of_le_pRank
     Nat.prime_three h.toD1Escape.three_le_pRank
   have hrelE : B.relIndex E ≤ 3 := (Subgroup.relIndex_le_of_le_right hER
-    (CFSG.GH74.Uniqueness.SU.SU1.relIndex_ne_zero_of_finite B R)).trans hidx
+    (relIndex_ne_zero_of_finite' B R)).trans hidx
   have hmul := Subgroup.relIndex_mul_card (H := B) (K := E)
   rw [hEcard] at hmul
   obtain ⟨j, hj, hcj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
@@ -74,7 +75,7 @@ theorem TwoRestG23Config.isAGLQ_centBase (hk : D1CaseTwoKFacts3 G) (h1014 : TwoR
     by_contra hlt
     interval_cases j <;> rw [hcj] at hmul <;> omega
   obtain ⟨F, hFBE, hF, hFcard⟩ := CFSG.GH74.Uniqueness.SU.SU1.exists_subgroup_card
-    Nat.prime_three (CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.mono inf_le_right hE) hj2 hcj
+    Nat.prime_three (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_right hE) hj2 hcj
   have hFP : F ≤ (P : Subgroup G) := (hFBE.trans inf_le_left).trans (hBR.trans hRP)
   have hEC : E ≤ F ⊔ ((P : Subgroup G) ⊓ Subgroup.centralizer (F : Set G)) := fun x hx =>
     Subgroup.mem_sup_right ⟨hRP (hER hx), Subgroup.mem_centralizer_iff.mpr fun f hf => by

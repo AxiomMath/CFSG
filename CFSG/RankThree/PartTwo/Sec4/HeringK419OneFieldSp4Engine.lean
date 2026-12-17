@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldSL2
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldBlock
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldDiag
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -14,14 +15,6 @@ open scoped _root_.Classical
 section Symplectic
 
 variable {n : ℕ} {F : Type} [Field F] [CharP F 2]
-
-theorem jMat_mul_self : (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-    fromBlocks 0 1 (-1) 0 = 1 := by
-  have hneg : (-1 : Matrix (Fin n) (Fin n) F) = 1 := by
-    ext i j
-    simp [Matrix.neg_apply, Matrix.one_apply, CharTwo.neg_eq]
-  rw [hneg, fromBlocks_multiply]
-  simp [fromBlocks_one]
 
 theorem statedSp_det_eq_one {g : GL (Fin n ⊕ Fin n) F} (hg : g ∈ StatedSp n F) :
     (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).det = 1 := by

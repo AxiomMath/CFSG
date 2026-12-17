@@ -69,7 +69,7 @@ theorem reduce_of_not_mem (h131a : Item131a) (h44 : Sec4.Item4_4)
   obtain ⟨htype, hZbar, D, hDL, hDe, hD9⟩ := types_of_not_mem h131a hspor hD hcL
   obtain ⟨E, hE3, hE9⟩ := exists_exponent_three_card_nine_of_le hDL hDe hD9
   have hsimp : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) :=
-    isSimpleGroup_of_isQuasisimple_center_eq_bot hbar hZbar
+    Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hbar hZbar
   have hL4 := sectionFourHyp_of_sec13Data hD
   have hcard : ∀ m : ℕ, m = 60 ∨ m = 120 ∨ m = 360 ∨ m = 5616 →
       ¬ Nat.card (L ⧸ aschbacherSolvableCore 3 L) ∣ m := by
@@ -81,7 +81,7 @@ theorem reduce_of_not_mem (h131a : Item131a) (h44 : Sec4.Item4_4)
       intro m hm
       rcases hm with rfl | rfl | rfl | rfl <;> decide
     · obtain ⟨φ⟩ := hM22
-      rw [Nat.card_congr φ.toEquiv, Sec4.Census.card_m22_eq]
+      rw [Nat.card_congr φ.toEquiv, CFSG.Sporadic.Mathieu.card_M22]
       exact not_dvd_of_lt_card (by norm_num)
     · obtain ⟨φ⟩ := hM12
       rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeM12]

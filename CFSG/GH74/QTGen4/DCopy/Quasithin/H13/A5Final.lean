@@ -46,3 +46,15 @@ theorem stmt13_6_1_of_ext_F4
     hF431
 
 end CFSG.Quasithin.H13.A5
+
+end
+
+namespace CFSG.Quasithin.H13.U3
+
+public theorem three_fsu_of_1332_F4 (h : Stmt13_3_2_F4) : Stmt13_3_2_three_fsu_F4 := by
+  intro G _ _ T L hH K hK
+  refine ⟨(h G T L hH K hK).2.2.1.1, fun V hV => ?_⟩
+  obtain ⟨h1, h2, h3, -⟩ := (h G T L hH K hK).2.2.1.2 V hV
+  exact ⟨h1, h2, h3⟩
+
+end CFSG.Quasithin.H13.U3

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoSyl
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoTrans
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7Eseven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,25 +27,7 @@ theorem s16c7_isSylowOf_barSub {p : ℕ} [Fact p.Prime] (V₀ V : Subgroup G)
     rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff (stabTil V₀ V),
       Subgroup.map_subgroupOf_eq_of_le hP, Subgroup.map_subgroupOf_eq_of_le hK]
     exact h
-  exact s16c7_isSylowOf_map h1 (actTil V₀ V hV)
-
-omit [Finite G] in
-theorem s16c7_eq_map_conj {A B : Subgroup G} {a : G} (h : ∀ x : G, x ∈ B ↔ a⁻¹ * x * a ∈ A) :
-    B = A.map (MulAut.conj a).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨a⁻¹ * x * a, (h x).1 hx, ?_⟩
-    show a * (a⁻¹ * x * a) * a⁻¹ = x
-    group
-  · rintro ⟨y, hy, rfl⟩
-    rw [h]
-    have : a⁻¹ * (MulAut.conj a).toMonoidHom y * a = y := by
-      show a⁻¹ * (a * y * a⁻¹) * a = y
-      group
-    rw [this]
-    exact hy
+  exact RankThreeUC.S15.kSecLift_isSylowOf_map h1 (actTil V₀ V hV)
 
 theorem s16c7_exists_lift_sylow {p : ℕ} [Fact p.Prime] (V₀ V : Subgroup G)
     (hV : IsElemAbelian 2 V) {K : Subgroup G} (hK : K ≤ stabTil V₀ V)
@@ -56,7 +40,7 @@ theorem s16c7_exists_lift_sylow {p : ℕ} [Fact p.Prime] (V₀ V : Subgroup G)
   obtain ⟨l, hlK, rfl⟩ := (mem_barSub V₀ V hV K a).1 ha
   refine ⟨X₁.map (MulAut.conj (l : G)).toMonoidHom, s16c7_isSylowOf_conj hX₁ hlK, ?_⟩
   rw [s16c7_barSub_map_conj V₀ V hV l.2 X₁]
-  exact (s16c7_eq_map_conj hconj).symm
+  exact (eq_map_conj_of_forall hconj).symm
 
 end SylowBar
 
@@ -74,11 +58,11 @@ theorem s16c7_card_eq_inf_centralizer_mul (V : Subgroup G) (hV : IsElemAbelian 2
     constructor
     · rintro ⟨hgE, hgs, h1⟩
       exact ⟨hgE,
-        (s16c7_actTil_eq_one_iff_mem_centralizer V hV ⟨g, hgs⟩).1 (Subgroup.mem_bot.1 h1)⟩
+        (TwelveTwentyThree.actTil_bot_eq_one_iff V hV ⟨g, hgs⟩).1 (Subgroup.mem_bot.1 h1)⟩
     · rintro ⟨hgE, hgc⟩
       have hgs : g ∈ stabTil ⊥ V := hE hgE
       exact ⟨hgE, hgs, Subgroup.mem_bot.2
-        ((s16c7_actTil_eq_one_iff_mem_centralizer V hV ⟨g, hgs⟩).2 hgc)⟩
+        ((TwelveTwentyThree.actTil_bot_eq_one_iff V hV ⟨g, hgs⟩).2 hgc)⟩
   rw [hpre, Subgroup.card_bot, mul_one] at h
   exact h
 
@@ -89,7 +73,7 @@ theorem s16c7_isPGroup_two_inf_centralizer (V : Subgroup G) (hV : IsElemAbelian 
     (h₁ : Nat.card K₁ = 2 ^ a * 168) (h₂ : Nat.card K₂ = 2 ^ b * 168) :
     IsPGroup 2 ↥((K₁ ⊔ K₂) ⊓ centralizer (V : Set G)) := by
   have e1 := s16c7_card_eq_inf_centralizer_mul V hV hs
-  have e2 := s16c7_card_sup_mul_card_inf h₁₂
+  have e2 := card_sup_mul_card_inf_of_normalizes h₁₂
   rw [hA] at e1
   rw [h₁, h₂] at e2
   have h3 : Nat.card ↥((K₁ ⊔ K₂) ⊓ centralizer (V : Set G)) * Nat.card ↥(K₁ ⊓ K₂) =

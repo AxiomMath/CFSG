@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.M591S
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.S15
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +25,7 @@ theorem card_V_inf_H_le_two (h67 : R6_7 Dat) :
     · exact fun y hy => ⟨hy.2, CFSG.LieType.BorelTits.pCoreOf_le 2 m.M hy.1⟩
     · intro g hg
       exact Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨le_normalizer_pCoreOf 2 m.M hg.2, Subgroup.le_normalizer hg.1⟩
+        ⟨LieType.BorelTits.le_normalizer_pCoreOf 2 m.M hg.2, Subgroup.le_normalizer hg.1⟩
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 m.M).to_le inf_le_left
   exact (Subgroup.card_le_of_le hle).trans (m.six15 h67).1
 
@@ -50,7 +52,7 @@ theorem conj_eq_of_mem_V_inf_H (h67 : R6_7 Dat) {g s : G} (hgM : g ∈ m.M)
     g * s * g⁻¹ = s := by
   have hgN : g ∈ normalizer ((m.V ⊓ centralizer (m.Z : Set G) : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_pCoreOf 2 m.M hgM, mem_normalizer_centralizer_uc6 hgZ⟩
+      ⟨LieType.BorelTits.le_normalizer_pCoreOf 2 m.M hgM, mem_normalizer_centralizer_of_mem_normalizer hgZ⟩
   have h1 : g * s * g⁻¹ ∈ m.V ⊓ centralizer (m.Z : Set G) := (mem_normalizer_iff.1 hgN s).1 hs
   have h2 : g * s * g⁻¹ ≠ 1 := by
     intro h
@@ -123,7 +125,7 @@ theorem vtrivial_of_inverts' (hr3 : m.r = 3) (h63 : R6_3 Dat)
   have hsW : (s : G) ∈ m.V ⊓ centralizer (m.Z : Set G) := s.2
   have hs1' : (s : G) ≠ 1 := fun h => hs1 (Subtype.ext h)
   have ht₂Z : t₂ ∈ normalizer (m.Z : Set G) :=
-    mem_normalizer_of_forward_uc6 fun w hw => by rw [ht₂ w hw]; exact m.Z.inv_mem hw
+    mem_normalizer_of_forall fun w hw => by rw [ht₂ w hw]; exact m.Z.inv_mem hw
   have ht₂L : t₂ ∈ normalizer (m.L : Set G) := m.normalizer_Z_le_normalizer_L ht₂Z
   have ht₂M : t₂ ∈ m.M := m.K_le_M ht₂K
   have hsN : (s : G) ∈ normalizer (m.L : Set G) := m.H_le_normalizer_L hsW.2

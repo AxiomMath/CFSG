@@ -6,6 +6,7 @@ public import CFSG.LieType.CurtisTits.Reduction
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
 import CFSG.LieType.Universal.SpecialLinearRoots.SignedPerm
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -185,19 +186,11 @@ theorem roots_eq : roots (isFiniteType_A m) ∅ =
     obtain ⟨w, k, hw⟩ := exists_weylAction_single m hij
     exact Or.inl ⟨w, k, toStd_injective m (h.trans hw.symm)⟩
 
-private theorem eq_of_single_sub_single {ι : Type*} [DecidableEq ι] {i j i' j' : ι} (hij : i ≠ j)
-    (h : (Pi.single i 1 - Pi.single j 1 : ι → ℤ) = Pi.single i' 1 - Pi.single j' 1) :
-    i = i' ∧ j = j' := by
-  have h₁ := congrFun h i
-  have h₂ := congrFun h j
-  simp only [Pi.sub_apply, Pi.single_apply] at h₁ h₂
-  grind
-
 theorem rootGroup_eq {i j : Fin (m + 1)} (hij : i ≠ j) {γ : Fin m → ℤ}
     (hγ : toStd m γ = Pi.single i 1 - Pi.single j 1) : rootGroup m F γ = rootSubgroup m F hij := by
   refine le_antisymm (iSup_le fun i' => iSup_le fun j' => iSup_le fun hij' => iSup_le fun h => ?_)
     (le_iSup_of_le i <| le_iSup_of_le j <| le_iSup_of_le hij <| le_iSup_of_le hγ le_rfl)
-  obtain ⟨rfl, rfl⟩ := eq_of_single_sub_single hij (hγ.symm.trans h)
+  obtain ⟨rfl, rfl⟩ := single_sub_single_inj hij (hγ.symm.trans h)
   exact le_rfl
 
 variable {m} in
@@ -380,7 +373,7 @@ private theorem weylRep_sq_mem (k : Fin m) : weylRep m F k ^ 2 ∈ torus m F k :
   rw [h]
   exact diag2nUnit_mem_torus m F k _ rfl rfl _
 
-private theorem torus_le_diagonalTorus (k : Fin m) :
+public theorem torus_le_diagonalTorus (k : Fin m) :
     torus m F k ≤ SpecialLinearGroup.diagonalTorus F (m + 1) := by
   rw [torus, Subgroup.closure_le]
   rintro h ⟨t, ht⟩
@@ -456,3 +449,20 @@ theorem isCTGroupDatum :
   iSup_eq_top := iSup_rootGroup_eq_top m F
 
 end CFSG.LieType.Universal.SpecialLinear
+
+end
+
+namespace CFSG.RankThree.CentralLift.LinearRoots
+open Matrix
+open CFSG.LieType.Universal.SpecialLinear
+open scoped commutatorElement
+open CFSG.LieType.RootSystem (coxeterMatrix weylAction weylAction_simple weylAction_injective)
+variable {m : ℕ}
+
+public theorem coxeter_A_far {i j : Fin m} (hij : i ≠ j)
+    (h : ¬(i.val + 1 = j.val ∨ j.val + 1 = i.val)) :
+    coxeterMatrix (isFiniteType_A m) i j = 2 := by
+  have h' : ¬(j.val + 1 = i.val ∨ i.val + 1 = j.val) := fun h'' => h h''.symm
+  simp [CartanMatrix.A, hij, Ne.symm hij, h, h']
+
+end CFSG.RankThree.CentralLift.LinearRoots

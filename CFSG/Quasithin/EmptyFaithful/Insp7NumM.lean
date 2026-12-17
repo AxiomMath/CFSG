@@ -22,7 +22,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -78,19 +77,6 @@ theorem numFactAt_of_not_nine_dvd_aut {F : ∀ (L : Type) [Group L], Prop}
   refine h4.trans (h1.trans ?_)
   rw [← h2]
   exact h3
-
-theorem card_mulAut_dvd_mul_outer (L : Type) [Group L] [Finite L] :
-    Nat.card (MulAut L) ∣ Nat.card L * Nat.card (Outer L) := by
-  have h1 := Subgroup.card_mul_index (Inn L)
-  have h2 : Nat.card (Inn L) = Nat.card (L ⧸ Subgroup.center L) := by
-    unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
-    rw [← ker_conj_eq_center]
-    exact (Nat.card_congr
-      (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv).symm
-  have h3 : (Inn L).index = Nat.card (Outer L) := rfl
-  have h4 : Nat.card (L ⧸ Subgroup.center L) ∣ Nat.card L := Subgroup.card_quotient_dvd_card _
-  rw [← h1, h2, h3]
-  exact Nat.mul_dvd_mul_right h4 _
 
 theorem numFactAt_a6 : NumFactAt (fun L _ => Nonempty (L ≃* alternatingGroup (Fin 6))) :=
   numFactAt_of_not_dvd_aut (fun _ _ _ _ ⟨e⟩ => by

@@ -21,7 +21,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
 open CFSG.HardMathSupport.Solomon.LocalBalance
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData (coordinatePlusWitnessEquiv)
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
@@ -31,7 +30,7 @@ theorem center_pQuot_eq_bot_of_d4 (hGA : CFSG.Open.GriessAllModelsStatement) {G 
     (e : PSimple 3 J ≃* (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group) :
     Subgroup.center (PQuot 3 J) = ⊥ := by
   have hZ3 : IsPGroup 3 (Subgroup.center (PQuot 3 J)) :=
-    I2611.isPGroup_center_pQuot' Nat.prime_three J
+    l227_isPGroup_center_pQuot Nat.prime_three J
   have hm := CFSG.Models.lieModel_D 4 q hv e
   have hodd : ¬ Even (q.p ^ q.exponent) := by
     rw [Nat.even_pow]
@@ -63,11 +62,11 @@ theorem center_pSimple_eq_bot_of_qs {G : Type} [Group G] {J : Subgroup G}
 
 theorem isElemAbelian_actImage {G : Type} [Group G] {B J : Subgroup G} (hB : IsElemAbelian 3 B)
     (_hBJ : B ≤ Subgroup.normalizer (J : Set G)) : IsElemAbelian 3 (actImage 3 J B) := by
-  refine isElemAbelian_of_forall ?_ ?_
+  refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (isElemAbelian_commute hB (Subgroup.mem_subgroupOf.1 hx)
+    exact Subtype.ext (RankThreeUC.S15.tiPair_comm hB (Subgroup.mem_subgroupOf.1 hx)
       (Subgroup.mem_subgroupOf.1 hy))
   · rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow]
@@ -83,7 +82,7 @@ theorem rankData_transport (hR : D4TrialityRankData) {S : Type} [Group S] {K : T
         (∀ s ∈ F, s * z = z * s) ∧ (∀ a ∈ X₁, a z = z) ∧ (∀ a ∈ X₁, ∀ s ∈ F, a s = s) ∧
         Nat.card X < Nat.card F * Nat.card X₁ := by
   set ψ : MulAut S ≃* MulAut (D4Model K) := MulAut.congr e with hψ
-  have hX' : IsElemAbelian 3 (X.map ψ.toMonoidHom) := isElemAbelian_map_equiv ψ hX
+  have hX' : IsElemAbelian 3 (X.map ψ.toMonoidHom) := T123CB.isElemAbelian_map ψ hX
   have hXE' : ¬ X.map ψ.toMonoidHom ≤ D4Img K := fun h => hXE fun a ha => h ⟨a, ha, rfl⟩
   obtain ⟨X₁', F', z', hX₁X, hX₁I, hF, hz2, hz1, hFz, hX₁z, hX₁F, hlt⟩ :=
     hR K r f hr hr2 hr3 hK _ hX' hXE'
@@ -113,7 +112,7 @@ theorem rankData_transport (hR : D4TrialityRankData) {S : Type} [Group S] {K : T
     rw [hX₁I, Subgroup.mem_bot] at h1
     rw [Subgroup.mem_bot]
     exact ψ.injective (h1.trans (map_one ψ).symm)
-  · have := isElemAbelian_map_equiv e.symm hF
+  · have := T123CB.isElemAbelian_map e.symm hF
     exact this
   · have : e (e.symm z' ^ 2) = 1 := by rw [map_pow, MulEquiv.apply_symm_apply, hz2]
     exact e.injective (this.trans (map_one e).symm)

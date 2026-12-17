@@ -146,12 +146,6 @@ theorem exists_smul_of_proj_eq (A : GL (Fin 3) F4) (g y : SpecialLinearGroup (Fi
   rw [hy, hX, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ u.ne_zero, one_smul,
     Matrix.mul_assoc _ _ (A : Matrix (Fin 3) (Fin 3) F4), hAinv, Matrix.mul_one]
 
-theorem det_ne_zero_GL (A : GL (Fin 3) F4) : (A : Matrix (Fin 3) (Fin 3) F4).det ≠ 0 := by
-  intro h
-  have h1 := congrArg Matrix.det A.mul_inv
-  rw [Matrix.det_mul, h, zero_mul, Matrix.det_one] at h1
-  exact zero_ne_one h1
-
 theorem not_fix_dual (A : GL (Fin 3) F4)
     (ht : (conjAut 3 F4 A * dualAut 3 F4) (proj 3 F4 tSL) = proj 3 F4 tSL)
     (hp : (conjAut 3 F4 A * dualAut 3 F4) (proj 3 F4 pSL) = proj 3 F4 pSL) : False := by
@@ -159,7 +153,7 @@ theorem not_fix_dual (A : GL (Fin 3) F4)
   rw [MulAut.mul_apply, dualAut_proj, conjAut_proj, pSL_inv, transpose_transpose_pSL] at hp
   obtain ⟨c, hc, h1⟩ := exists_smul_of_proj_eq A _ _ ht
   obtain ⟨d, -, h2⟩ := exists_smul_of_proj_eq A _ _ hp
-  exact det_ne_zero_GL A (det_eq_zero_of_tp _ c d hc h1 h2)
+  exact Sporadic.ONOddCore.det_GL_ne_zero A (det_eq_zero_of_tp _ c d hc h1 h2)
 
 theorem not_fix_field (A : GL (Fin 3) F4)
     (ht : (conjAut 3 F4 A * fieldAut 3 F4 frob) (proj 3 F4 tSL) = proj 3 F4 tSL)
@@ -168,6 +162,6 @@ theorem not_fix_field (A : GL (Fin 3) F4)
   rw [MulAut.mul_apply, fieldAut_proj, conjAut_proj, map_frob_pSL] at hp
   obtain ⟨c, hc, h1⟩ := exists_smul_of_proj_eq A _ _ ht
   obtain ⟨d, -, h2⟩ := exists_smul_of_proj_eq A _ _ hp
-  exact det_ne_zero_GL A (det_eq_zero_of_tp _ c d hc h1 h2)
+  exact Sporadic.ONOddCore.det_GL_ne_zero A (det_eq_zero_of_tp _ c d hc h1 h2)
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance

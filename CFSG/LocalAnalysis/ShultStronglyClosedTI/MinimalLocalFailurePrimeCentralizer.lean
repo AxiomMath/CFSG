@@ -40,7 +40,7 @@ theorem proper_pair_two_transitive {G : Type u} [Group G] [Finite G]
     exact hz.1
   obtain ⟨-, -, htwo⟩ :=
     CFSG.ProperTwoGeneratedCore.local_involution_point_normal_two_hull_sylow_fixed_points
-      h.local_datum S₂ hzS hzcenter hQH hQnormal (isPGroup_two_of_isElemAbelian hQ) hzQ
+      h.local_datum S₂ hzS hzcenter hQH hQnormal (Quasithin.G92.isPGroup_two_of_elem hQ) hzQ
   have hm1 : 1 < Nat.card (conjugacyWithin H z) := by
     rw [← hXm, hXQ]
     omega
@@ -83,7 +83,7 @@ theorem minimalLocalFailure_prime_centralizer_sylow_fixed_points
     exact ⟨hS, hfix⟩
   · obtain ⟨hQ, -, -, -, -, -, -, -, -, hXm, hXQ, -⟩ :=
       proper_pair_torus_setup h hcomm hsmallerR1 hbeta ht hproper
-    obtain ⟨e, he⟩ := (isPGroup_two_of_isElemAbelian hQ).exists_card_eq
+    obtain ⟨e, he⟩ := (Quasithin.G92.isPGroup_two_of_elem hQ).exists_card_eq
     have hpq : p ∣ 2 ^ e - 1 := by
       rw [← he, ← hXQ, hXm]
       exact hpm

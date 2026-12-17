@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Basic
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem nontrivial_of_type315
   rcases htype with ⟨n, hn, -, ⟨e⟩⟩ | ⟨hc, -⟩ | ⟨e⟩
   · obtain ⟨ι⟩ := KFacts.nonempty_sl2_mulEquiv_projSL (F := GaloisField 2 n)
       (GaloisField.card 2 n (by omega))
-    have := KFacts.nontrivial_sl2 (GaloisField 2 n)
+    have := nontrivial_sl2 (GaloisField 2 n)
     have hP : Nontrivial ↥(projSL 2 (GaloisField 2 n)) := ι.injective.nontrivial
     have := e.symm.injective.subsingleton
     exact not_nontrivial _ hP

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S218NE
 import CFSG.LocalAnalysis.UniquenessCase.UC22Sec7Three
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -25,7 +26,7 @@ theorem uc22s218n_isSp4_bar2 (hGA : GriessAllModelsStatement) {M L : Subgroup G}
   have hq : CFSG.Open.IsQuasisimple (Bar2 L) := hL.2.2
   obtain ⟨e₀⟩ := uc22p21k_barInf_equiv_of_calC hL
   have hM₀ : IsSp4 (Bar2 L ⧸ center (Bar2 L)) n := CFSG.Blueprint.LieModel.of_mulEquiv e₀ hX
-  have h := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA
+  have h := Quasithin.RonanF918.card_center_dvd_table_of_model hGA
     (CFSG.Quasithin.A3.isQuasisimple_iff_open.2 hq)
     (CFSG.Blueprint.LieModel.statedClassicalModel hM₀ (by decide))
   have hn : 1 ≤ n := hX.admissible.2.1

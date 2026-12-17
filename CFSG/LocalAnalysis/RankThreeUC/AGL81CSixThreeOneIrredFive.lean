@@ -17,6 +17,7 @@ import CFSG.LieType.SteinbergBRTwoRankBound
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.RankThree.PartOne.S12.BaseNodes
 import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_smul_transpose_mul_of_normalizes_omegaGL {p : ℕ} [Fact p.Prime]
   obtain ⟨l, hl⟩ := CFSG.Quasithin.A38c15.omega_commutant_scalar hp2 hMt hMd hirr
     (S := M⁻¹ * ((g : Matrix (Fin 3) (Fin 3) (ZMod p))ᵀ * M *
       (g : Matrix (Fin 3) (Fin 3) (ZMod p))))
-    (fun h hh => CFSG.Quasithin.A38c15.commute_inv_mul_forms hMd
+    (fun h hh => commute_inv_mul_forms hMd
       (hΩ₀ h hh) (hinv h hh))
   have hu : IsUnit M.det := isUnit_iff_ne_zero.mpr hMd
   refine ⟨l, ?_⟩

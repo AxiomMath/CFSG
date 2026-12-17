@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.RestZFKit
 public import CFSG.GH74.GLS.Stage4.RestZA
 public import CFSG.GH74.GLS.Stage4.LocalRankOne
 public import CFSG.GH74.GLS.Stage4.T2SL2A
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,7 +24,7 @@ theorem kit_of_phi {H : Subgroup G} {r u z : G} {Ya Yb : Subgroup G}
       u * k * u⁻¹ = W * k ∧ u * W * u⁻¹ = z * W := by
   obtain ⟨F, hF, hFin, hc, φ, hφ, hU, hL, hD, g₀, hg₀, hW⟩ := hP
   have hodd' : Odd (Nat.card F) := by rw [hc]; exact hodd
-  have h2 : (2 : F) ≠ 0 := ZA.two_ne_zero_of_card_odd hodd'
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd'
   have hUm : ∀ c, φ (sl2U c) ∈ Ya := fun c => (hU _).2 ⟨c, rfl⟩
   have hLm : ∀ c, φ (sl2L c) ∈ Yb := fun c => (hL _).2 ⟨c, rfl⟩
   have hU' : ∀ c, ∃ d, u * φ (sl2U c) * u⁻¹ = φ (sl2U d) := fun c => by
@@ -39,7 +40,7 @@ theorem kit_of_phi {H : Subgroup G} {r u z : G} {Ya Yb : Subgroup G}
     exact one_ne_zero (sl2U_injective this)
   obtain ⟨hk, hWu⟩ := sl2_u_kit h2 φ hφ hHcomm hD huH huu hU' hL' (hnc _ (hUm 1) hU1)
   have hWmem : φ (sl2W F) ∈ Ya ⊔ Yb := by
-    rw [sl2W_eq_ULU, map_mul, map_mul]
+    rw [SP.Local.sl2W_eq_prod, map_mul, map_mul]
     exact mul_mem (mul_mem (Subgroup.mem_sup_left (hUm _)) (Subgroup.mem_sup_right (hLm _)))
       (Subgroup.mem_sup_left (hUm _))
   have hkmem : φ (sl2L 1 * sl2U (-(2⁻¹ : F))) ∈ Ya ⊔ Yb := by

@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HyperplaneOrbit
 public import CFSG.RankThree.PartOne.KP.CentralCoverThree
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -155,68 +159,6 @@ variable {W : Type} [CommGroup W] [Finite W]
 local instance : Finite (MulAut W) :=
   Finite.of_injective (fun σ : MulAut W => (σ : W → W)) DFunLike.coe_injective
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {T D : Subgroup G}
-    (h : ∀ t ∈ T, ∀ x ∈ D, t * x * t⁻¹ ∈ D) : T ≤ Subgroup.normalizer (D : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h t ht x hx, fun hx => ?_⟩
-  have := h t⁻¹ (T.inv_mem ht) _ hx
-  simpa [mul_assoc] using this
-
-theorem conj_mem_of_le_normalizer {G : Type*} [Group G] {T D : Subgroup G}
-    (h : T ≤ Subgroup.normalizer (D : Set G)) {t : G} (ht : t ∈ T) {x : G} (hx : x ∈ D) :
-    t * x * t⁻¹ ∈ D :=
-  (Subgroup.mem_set_normalizer_iff.1 (h ht) x).1 hx
-
-private theorem card_sup_mul_card_inf_of_normal' {G : Type*} [Group G] (A L : Subgroup G)
-    [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) =
-      Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-theorem card_sup_mul_card_inf_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  refine card_sup_mul_card_inf_of_le_normalizer fun b hb => ?_
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  have hc : ∀ a ∈ A, b * a * b⁻¹ = a := fun a ha => by
-    rw [← h a ha b hb]; group
-  have hinv : ∀ a ∈ A, b⁻¹ * a * b = a := fun a ha => by
-    have hba : b * a = a * b := (h a ha b hb).symm
-    calc b⁻¹ * a * b = b⁻¹ * (a * b) := by group
-      _ = a := by rw [← hba]; group
-  refine ⟨fun hx => by rw [hc x hx]; exact hx, fun hx => ?_⟩
-  have hx' : x = b⁻¹ * (b * x * b⁻¹) * b := by group
-  rw [hx', hinv _ hx]
-  exact hx
-
 theorem map_conj_le_of_conj_mem {G : Type*} [Group G] {X : Subgroup G} {t : G}
     (hX : ∀ x ∈ X, t * x * t⁻¹ ∈ X) : X.map (MulAut.conj t).toMonoidHom ≤ X := by
   rintro _ ⟨y, hy, rfl⟩
@@ -278,13 +220,13 @@ theorem exists_mem_invariant_hyperplanes_of_cover {p : ℕ} [Fact p.Prime]
       rw [inf_eq_left.2 hD₃U, hD₃card] at h
       exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h.trans (hcardD D₂ h2U h2p).symm)
     have hD₃T : T ≤ Subgroup.normalizer (((D₁ ⊓ D₂) ⊔ Z : Subgroup (MulAut W)) : Set (MulAut W)) := by
-      refine le_normalizer_of_conj_mem fun t ht x hx => ?_
+      refine le_normalizer_of_forall_conj fun t ht x hx => ?_
       have hmap : ((D₁ ⊓ D₂) ⊔ Z).map (MulAut.conj t).toMonoidHom ≤ (D₁ ⊓ D₂) ⊔ Z := by
         rw [Subgroup.map_sup]
         refine sup_le_sup (map_conj_le_of_conj_mem fun y hy => ⟨?_, ?_⟩)
           (map_conj_le_of_conj_mem fun z hz => hTZ t ht z hz)
-        · exact conj_mem_of_le_normalizer h1T ht hy.1
-        · exact conj_mem_of_le_normalizer h2T ht hy.2
+        · exact mt113_conj_mem h1T ht hy.1
+        · exact mt113_conj_mem h2T ht hy.2
       exact hmap ⟨x, hx, by simp [MulAut.conj_apply]⟩
     exact hnoZ _ hD₃U hD₃p hD₃T le_sup_right
   by_cases hex : ∃ D : Subgroup (MulAut W), D ≤ U ∧ D.relIndex U = p ∧
@@ -377,7 +319,7 @@ theorem false_of_center_le {p : ℕ} [Fact p.Prime] {Y : Type*} [Group Y] [Finit
     obtain ⟨z, rfl⟩ := hφ b
     show cc (φ y * φ y') (φ z) = cc (φ y) (φ z) * cc (φ y') (φ z)
     rw [← map_mul, ← hcc, ← hcc, ← hcc]
-    exact commutator_mul_left_of_central (hZc (hcomm y' z))
+    exact commutatorElement_mul_left_of_mem_center (hZc (hcomm y' z))
   have hmul_right : ∀ a b b', ccZ a (b * b') = ccZ a b * ccZ a b' := by
     intro a b b'
     apply Subtype.ext
@@ -386,7 +328,7 @@ theorem false_of_center_le {p : ℕ} [Fact p.Prime] {Y : Type*} [Group Y] [Finit
     obtain ⟨z', rfl⟩ := hφ b'
     show cc (φ y) (φ z * φ z') = cc (φ y) (φ z) * cc (φ y) (φ z')
     rw [← map_mul, ← hcc, ← hcc, ← hcc]
-    exact commutator_mul_right_of_central (hZc (hcomm y z'))
+    exact commutatorElement_mul_right_of_mem_center (hZc (hcomm y z'))
   have hself : ∀ a, ccZ a a = 1 := by
     intro a
     apply Subtype.ext

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613KGConj
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -19,38 +21,14 @@ section Omega
 
 variable [CharP K 2] {ω : K}
 
-omit [CharP K 2] in
-theorem omega_cube (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
-theorem omega_ne_one (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  intro h
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [h] at hω
-  have h1 : (1 : K) = 0 := by linear_combination hω - h2
-  exact one_ne_zero h1
-
-theorem omega_sq_ne_one (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 2 ≠ 1 := by
-  intro h
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h0 : ω = 0 := by linear_combination hω - h - h2
-  rw [h0] at h
-  norm_num at h
-
 theorem omega_mul_self_ne_one (hω : ω ^ 2 + ω + 1 = 0) : ω * ω ≠ 1 := by
   rw [← pow_two]
   exact omega_sq_ne_one hω
 
 theorem omega_sq_mul_sq_ne_one (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 2 * ω ^ 2 ≠ 1 := by
   intro h
-  apply omega_ne_one hω
+  apply CFSG.omega_ne_one hω
   linear_combination h - ω * omega_cube hω
-
-omit [CharP K 2] in
-theorem omega_ne_zero (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  intro h
-  rw [h] at hω
-  norm_num at hω
 
 omit [CharP K 2] in
 theorem omega_inv (hω : ω ^ 2 + ω + 1 = 0) : ω⁻¹ = ω ^ 2 :=
@@ -185,10 +163,6 @@ variable [CharP K 2] {z : Om8 K} {ω : K}
   (∀ i, act z (u i) = ω • u i) ∧ (∀ i, act z (w i) = ω ^ 2 • w i) ∧
     ∀ i j, polar (coordinateQuadPlus 4 K) (u i) (w j) = if i = j then 1 else 0
 
-omit [CharP K 2] in
-theorem omega_sq_cube (hω : ω ^ 2 + ω + 1 = 0) : (ω ^ 2) ^ 3 = 1 := by
-  rw [← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, omega_cube hω, one_pow]
-
 theorem exists_eframe_ext [Finite K] (hz3 : z ^ 3 = 1) (hd : omFixDim z = 2)
     (hω : ω ^ 2 + ω + 1 = 0) {k : ℕ} (hk : k < 3) {u w : Fin k → Fin (2 * 4) → K}
     (hf : IsEFrame z ω u w) :
@@ -252,7 +226,7 @@ theorem exists_eframe_ext [Finite K] (hz3 : z ^ 3 = 1) (hd : omFixDim z = 2)
     rw [eq_eproj_add (z := z) hω x, polar_add_right, polar_add_right, hBx, polar_add_right,
       polar_sum_smul_right, key _ _ (hAe y) (hBe x) (hAw y) (hBu x),
       polar_eq_zero_of_eigen (hAe y) (act_eproj hz3 (one_pow 3) x)
-        (by rw [mul_one]; exact omega_ne_one hω),
+        (by rw [mul_one]; exact CFSG.omega_ne_one hω),
       polar_eq_zero_of_eigen (hAe y) (act_eproj hz3 h3 x) (omega_mul_self_ne_one hω)]
     simp only [hAw y, mul_zero, Finset.sum_const_zero, add_zero]
   have hB0 : ∀ y, B y = 0 := by
@@ -352,7 +326,7 @@ theorem fixed_of_orth_eframe [Finite K] (hz3 : z ^ 3 = 1) (hd : omFixDim z = 2)
     (hxw : ∀ i, polar (coordinateQuadPlus 4 K) x (w i) = 0) : act z x = x := by
   have ht := hf.isHypTriple hω
   obtain ⟨hu, hw, -⟩ := hf
-  have hω1 : ω - 1 ≠ 0 := sub_ne_zero.mpr (omega_ne_one hω)
+  have hω1 : ω - 1 ≠ 0 := sub_ne_zero.mpr (CFSG.omega_ne_one hω)
   have hω2 : ω ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr (omega_sq_ne_one hω)
   have hrange : ∀ {a : Fin (2 * 4) → K} {l : K}, act z a = l • a → l - 1 ≠ 0 →
       a ∈ LinearMap.range (omRep z - 1) := by
@@ -395,7 +369,7 @@ theorem fixed_of_orth_eframe [Finite K] (hz3 : z ^ 3 = 1) (hd : omFixDim z = 2)
           (by rw [one_mul]; exact omega_sq_ne_one hω)
       · rw [Fin.append_right]
         exact polar_eq_zero_of_eigen (l := 1) (by rw [one_smul]; exact hcfix) (hu b)
-          (by rw [one_mul]; exact omega_ne_one hω)
+          (by rw [one_mul]; exact CFSG.omega_ne_one hω)
     have hxj : polar (coordinateQuadPlus 4 K) x (Fin.append w u j) = 0 := by
       refine Fin.addCases (fun b => ?_) (fun b => ?_) j
       · rw [Fin.append_left]

@@ -25,7 +25,7 @@ theorem obl11_1_2StarSymRole'_of (hNot : FactL34NotL42) (hL3 : FactList3Table) (
   obtain ⟨K', ⟨hK', hKK'⟩, -⟩ := CFSG.Quasithin.lemma_1_2_4_existsUnique h.hyp.fsu.qtke
     h.hyp.fsu.simple h.hyp.fsu.nonabelian h37 h39 hH hS hKH hB
   obtain ⟨e₁⟩ := modO2Image_quotEquiv hKH
-  have hD := l34Data_of (isPSL_of_mulEquiv e₁.symm h.psl)
+  have hD := l34Data_of (H.ZTrans.isPSL_of_mulEquiv' e₁.symm h.psl)
   rcases CFSG.Quasithin.lemma_1_2_4_list h.hyp.fsu.qtke h.hyp.fsu.simple h.hyp.fsu.nonabelian
       h312 hH hS hKH hB hK' hKK' with heq | hc | hnq
   · obtain rfl : K = K' := eq_of_modO2Image_eq hS (le_of_mem_cComp hK') hKK'

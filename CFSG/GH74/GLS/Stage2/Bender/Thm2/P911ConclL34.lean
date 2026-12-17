@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Cross
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt43E
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -101,7 +102,7 @@ theorem false_of_lie_top {A : Type} [Group A] [Finite A] [IsSimpleGroup A] [Grou
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hcenH : Subgroup.center ↥(ncl X) = ⊥ := center_eq_bot
   obtain ⟨K, _, _, hK, ⟨e'⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have hcardH : Nat.card ↥(ncl X) = 20160 := (Nat.card_congr e.toEquiv).trans hcard
   have hmul := (Subgroup.center ↥(ncl X)).card_eq_card_quotient_mul_card_subgroup
   have hc1 : Nat.card ↥(Subgroup.center ↥(ncl X)) = 1 := by
@@ -182,7 +183,7 @@ theorem false_of_concl43E_L34 {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
   have : IsSimpleGroup (Sec J₁ (pCore p ↥J₁)) := e.isSimpleGroup
   have hcard : Nat.card (Sec J₁ (pCore p ↥J₁)) = 20160 := by
     obtain ⟨K, _, _, hK, ⟨e'⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+      LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
     rw [Nat.card_congr e.toEquiv, Nat.card_congr e'.toEquiv, Odd87.card_projectiveSL_three, hK]
     norm_num [Odd87.psl3Order]
   have hX : xBar p J₁ W₁ ≠ ⊥ := by

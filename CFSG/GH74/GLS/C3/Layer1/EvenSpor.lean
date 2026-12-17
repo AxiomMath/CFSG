@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.EvenCore
 public import CFSG.GH74.GLS.C3.Layer1.EvenSporTransfer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.GH74.GLS.C3.Layer1.EvenSetup
 
 public section
 
@@ -79,18 +81,6 @@ section Small
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem no_normal_index_two (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) :
-    ∀ M : Subgroup G, M.Normal → M.index ≠ 2 := by
-  intro M hM hidx
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M with rfl | rfl
-  · have hcard : Nat.card G = 2 := by simpa [Subgroup.index_bot] using hidx
-    obtain ⟨a, b, hab⟩ := hnab
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic G := isCyclic_of_prime_card hcard
-    exact hab ((IsCyclic.commGroup (α := G)).mul_comm a b)
-  · simp at hidx
-
-omit [Finite G] in
 theorem mem_normalizer_of_standard {K : Subgroup G} (hK : IsStandardSubgroup K) {a c h : G}
     (ha2 : orderOf a = 2) (haC : a ∈ centralizer (K : Set G)) (hcC : c ∈ centralizer (K : Set G))
     (hach : a = h⁻¹ * c * h) : h ∈ normalizer (K : Set G) := by
@@ -106,19 +96,6 @@ theorem mem_normalizer_of_standard {K : Subgroup G} (hK : IsStandardSubgroup K) 
     have := Subgroup.orderOf_dvd_natCard _ haI
     rwa [ha2] at this
   exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hdvd)
-
-theorem x_mem_Q {x : G} {K T Q : Subgroup G} (hs : EvenSel x K T Q) : x ∈ Q := by
-  rw [hs.hQ]
-  refine ⟨?_, ?_⟩
-  · exact C3.Layer1.Back.mem_of_isSylowOf_of_central hs.sylowT
-      (mem_centralizer_singleton_iff.2 rfl)
-      (fun _ hs' => mem_centralizer_singleton_iff.1 hs') hs.terminal.1
-  · refine ⟨mem_centralizer_singleton_iff.2 rfl, ?_⟩
-    refine C3.Layer1.Back.mem_centralizerSection_of_centralizes ?_ (by
-      intro k hk
-      exact (TwoThin.pPrimeCoreOf_le K) hk)
-    intro k hk
-    exact (mem_centralizer_singleton_iff.1 (hs.K_le_C hk)).symm
 
 end Small
 
@@ -187,7 +164,7 @@ theorem false_of_J2 (hJ2 : B_spor_J2_table)
     (hMH : normalizer (K : Set G) ≤ H) (hCxH : centralizer ({x} : Set G) ≤ H) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e5⟩ := hK5
-  have hxQ : x ∈ Q := x_mem_Q hs
+  have hxQ : x ∈ Q := EvenSel.x_mem_Q hs
   have hx2 : orderOf x = 2 := hs.terminal.1
   have hQC : Q ≤ centralizer (K : Set G) := hs.sylowQ.le
   have hCK : centralizer (K : Set G) ≤ H := (Subgroup.centralizer_le_normalizer _).trans hMH
@@ -212,7 +189,7 @@ theorem false_of_J2 (hJ2 : B_spor_J2_table)
       have hcard : Nat.card ↥(T.subgroupOf (centralizer ({x} : Set G))) = 2 ^ 4 := by
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTC).toEquiv]
         exact hTcard
-      exact CFSG.LieType.SteinbergBR.le_pRank_of_card Nat.one_lt_two _ hE hcard
+      exact RankThree.PartOne.le_pRank_of_elementaryAbelian Nat.one_lt_two _ hE hcard
     ·
       rintro ⟨-, S, hxS, hSc⟩
       have hSC : (S : Subgroup G) ≤ H := fun s hs' =>
@@ -237,7 +214,7 @@ theorem b_even_N_spor_of_tables (hJ2 : B_spor_J2_table) (hout : B_spor_outer_inv
     (hfus : B_spor_fusion) : B_even_N_spor := by
   intro G _ _ hG hE hV x K T Q N H hs hstd hgam hMN hN hKH hsoc hK5 hcase
   have hMleN : normalizer (K : Set G) ≤ N := hMN.le
-  have hxQ : x ∈ Q := x_mem_Q hs
+  have hxQ : x ∈ Q := EvenSel.x_mem_Q hs
   have hx2 : orderOf x = 2 := hs.terminal.1
   have hQC : Q ≤ centralizer (K : Set G) := hs.sylowQ.le
   have hCxM : centralizer ({x} : Set G) ≤ normalizer (K : Set G) :=

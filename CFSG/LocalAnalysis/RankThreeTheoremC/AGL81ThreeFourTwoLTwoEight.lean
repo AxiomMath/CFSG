@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NearPSL2
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAssembly
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -26,7 +30,7 @@ theorem threeFourTwoNoneAt_of_sylow_le_isSolvable {p : ℕ} {X : Type*} [Group X
   intro Y _ _ K Y₀ E R hp _ hKn e _ _ _ _ _ _ _ hRY₀ hKY₀
   have := hKn
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have he : Function.Surjective e.toMonoidHom := e.surjective
   refine exists_solvable_centralizer_of_isSolvable (hsol (T.mapSurjective he) _ ?_ ?_)
   · rw [Sylow.coe_mapSurjective]
@@ -59,7 +63,7 @@ theorem card_lTwoEight (hq2 : q.p = 2) (hq3 : q.exponent = 3) (hd : d.1 = .A 1 q
   obtain ⟨e⟩ := nonempty_mulEquiv_lTwoEight hq2 hq3 hd
   rw [Nat.card_congr e.toEquiv,
     show PSL2GF 2 3 = Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3) from rfl,
-    CFSG.Walter.psl2_even_card (f := 3) (by norm_num)]
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)]
   norm_num
 
 theorem lTwoEight_catalog_facts (hq2 : q.p = 2) (hq3 : q.exponent = 3) (hd : d.1 = .A 1 q) :
@@ -72,7 +76,7 @@ theorem lTwoEight_catalog_facts (hq2 : q.p = 2) (hq3 : q.exponent = 3) (hd : d.1
   change x = _ at hd
   subst hd
   have hS := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
-  have := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hS
+  have := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hS
   refine ⟨inferInstance, ?_,
     CFSG.ComponentClassification.CatalogueSchreierAssembly.classical_model_outer_solvable hS⟩
   have hT := (psl2GF_sylow 2 3 (by norm_num) (default : Sylow 2 (PSL2GF 2 3))).2
@@ -82,7 +86,7 @@ theorem lTwoEight_catalog_facts (hq2 : q.p = 2) (hq3 : q.exponent = 3) (hd : d.1
 
 theorem lTwoEight_isSolvable_of_ne_top (hq2 : q.p = 2) (hq3 : q.exponent = 3) (hd : d.1 = .A 1 q)
     (H : Subgroup (TauCeti.CFSGIndex.lie d).Group) (hH : H ≠ ⊤) : Group.IsSolvable H := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   obtain ⟨e⟩ := nonempty_mulEquiv_lTwoEight hq2 hq3 hd
   have hH' : H.map e.toMonoidHom ≠ ⊤ := fun htop => hH (by
     rw [← comap_map_eq_self_of_injective (f := e.toMonoidHom) e.injective H, htop, comap_top])

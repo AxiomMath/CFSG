@@ -47,7 +47,7 @@ theorem exists_central_Vstar (cx : Ctx15350 T Mc M V₁ V₂ t) (h1 : ¬ VZ T M 
         (tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) ≤
       Subgroup.normalizer (autOn (tildeOf (quasithinOmegaOneCenter T) (VZ T M))
         (tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) : Set _) :=
-    autOn_le_normalizer_autOn (HypF91.tilde_le_normalizer (hBH := cx.hF.T_le_H))
+    Setup.Lift.autOn_le_normalizer_autOn (HypF91.tilde_le_normalizer (hBH := cx.hF.T_le_H))
       (HypF91.tilde_le_normalizer (hBH := cx.hF.V_le_H)) (tildeT_le_normalizer_tildeV cx)
   obtain ⟨z, hz, hz1, hzc⟩ := exists_ne_one_mem_center_of_normalized hT2 hVT hV1 hn
   exact ⟨z, hz, hz1, hzc⟩
@@ -63,7 +63,7 @@ theorem card_tildeU_eq_four (i52 : Input15352) (cx : Ctx15350 T Mc M V₁ V₂ t
   have haH : a ∈ HStar153 T M V₁ Mc :=
     A4.autOn_mono (secImg_mono cx.hF.V_le_H) haV
   have ha2 : a ^ 2 = 1 := by
-    obtain ⟨s, hsV, rfl⟩ := mem_autOn_iff.1 haV
+    obtain ⟨s, hsV, rfl⟩ := AutOn.mem_autOn_iff.1 haV
     obtain ⟨x, hxV, hx⟩ := mem_secImg.1 hsV
     rw [← map_pow]
     have hs2 : s ^ 2 = 1 := by

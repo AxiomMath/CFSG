@@ -5,6 +5,8 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.ClassicalInvolution.Q3.AE.Wreath
 import CFSG.ClassicalInvolution.Q3.AE.Models
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -127,41 +129,6 @@ theorem mem_of_central_of_perm_quotient {Γ : Type*} [Group Γ] (N : Subgroup Γ
   rw [center_perm_fin_six_eq_bot, Subgroup.mem_bot] at this
   exact hker (MonoidHom.mem_ker.mpr this)
 
-theorem eq_one_of_commute_alternating (c : Perm (Fin 6))
-    (hc : ∀ a ∈ alternatingGroup (Fin 6), c * a = a * c) : c = 1 := by
-  by_cases hs : Perm.sign c = 1
-  · have hcA : c ∈ alternatingGroup (Fin 6) := Perm.mem_alternatingGroup.mpr hs
-    have : (⟨c, hcA⟩ : alternatingGroup (Fin 6)) ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-      rw [Subgroup.mem_center_iff]
-      intro a
-      exact Subtype.ext (hc a a.2).symm
-    rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at this
-    exact congrArg Subtype.val this
-  · exfalso
-    have hs' : Perm.sign c = -1 := by
-      rcases Int.units_eq_one_or (Perm.sign c) with h | h
-      · exact absurd h hs
-      · exact h
-    have hcen : c ∈ Subgroup.center (Perm (Fin 6)) := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      by_cases hg : Perm.sign g = 1
-      · exact (hc g (Perm.mem_alternatingGroup.mpr hg)).symm
-      · have hg' : Perm.sign g = -1 := by
-          rcases Int.units_eq_one_or (Perm.sign g) with h | h
-          · exact absurd h hg
-          · exact h
-        have hgc : g * c ∈ alternatingGroup (Fin 6) := by
-          rw [Perm.mem_alternatingGroup, map_mul, hg', hs']; decide
-        have := hc (g * c) hgc
-        have h2 : c * g * c = g * c * c := by
-          calc c * g * c = c * (g * c) := by group
-            _ = (g * c) * c := this
-        exact (mul_right_cancel h2).symm
-    rw [center_perm_fin_six_eq_bot, Subgroup.mem_bot] at hcen
-    rw [hcen] at hs'
-    simp at hs'
-
 theorem hom_eq_one_of_perfect_quotient {N Q A : Type*} [Group N] [Group Q] [CommGroup A]
     (q : N →* Q) (hq : Function.Surjective q) (hQ : Group.IsPerfect Q) (s : N →* A)
     (hs : q.ker ≤ s.ker) : s = 1 := by
@@ -212,7 +179,7 @@ theorem normal_le_alternating_eq {T : Subgroup (Perm (Fin 6))} (hT : T ≤ alter
 theorem wr_sq_eq_one_of_perm_eq_one {a : Wr 6} (h : a.perm = 1) : a * a = 1 := by
   refine Wr.ext (funext fun i => ?_) ?_
   · rw [mul_vec, h]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · rw [mul_perm, h, mul_one]; rfl
 
 theorem exists_three_cycle_alt : ∃ g ∈ alternatingGroup (Fin 6), g * g ≠ 1 := by
@@ -322,7 +289,7 @@ theorem sign_perm_eq_neg_one {N Γ : Type*} [Group N] [Group Γ] (ι : N →* Γ
             rw [← this]; rfl
         _ = ρ (τ * ι x₀) * θ y := by group
     exact h4.symm
-  have hone := eq_one_of_commute_alternating _ hcomm
+  have hone := centralizer_alt_six _ hcomm
   have hsgn : Perm.sign (ρ (τ * ι x₀)) = -1 := by
     have := hθA x₀
     have h' : Perm.sign (ρ (ι x₀)) = 1 := Perm.mem_alternatingGroup.mp this

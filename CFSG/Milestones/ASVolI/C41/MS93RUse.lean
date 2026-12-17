@@ -5,6 +5,9 @@ public import CFSG.Milestones.ASVolI.C41.MS93RLin
 public import CFSG.Milestones.ASVolI.C41.Grp
 public import CFSG.Milestones.ASVolI.C41.Main
 public import CFSG.Milestones.ASVolI.C4Kernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,12 +58,12 @@ theorem burnsideMS93R_clause_core
   have hQP : Q ≤ P := hQKP.trans inf_le_right
   have hG₀Q : G₀ ≤ Subgroup.normalizer (Q : Set G) := by
     rw [hQdef]
-    exact burnsideC41b_le_normalizer_commutator hG₀P hG₀K
+    exact le_normalizer_commutator_of hG₀P hG₀K
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) := hKG₀.trans hG₀Q
   have hPCQ : P ≤ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) :=
-    (hPG₀.trans hG₀Q).trans (burnsideC41b_normalizer_le_normalizer_centralizer Q)
+    (hPG₀.trans hG₀Q).trans (normalizer_le_normalizer_CE Q)
   have hKCQ : K ≤ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) :=
-    hKQ.trans (burnsideC41b_normalizer_le_normalizer_centralizer Q)
+    hKQ.trans (normalizer_le_normalizer_CE Q)
   obtain ⟨W, hWle, αW, βW, hnat, hFline, -⟩ := hline
   have hnat₀ := hnat
   obtain ⟨hKW, hαs, hαk, hβs, hβk, hβe⟩ := hnat
@@ -96,7 +99,7 @@ theorem burnsideMS93R_clause_core
     mem_centralizer_of_mem_omegaOneCenterOf (hWOm hw) hp
   have hWQ : W ≤ Q := by
     rw [hQdef]
-    exact hWle.trans (Subgroup.commutator_mono (omegaOneCenterOf_le P) le_rfl)
+    exact hWle.trans (Subgroup.commutator_mono (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le P) le_rfl)
   have hCW : G₀ ⊓ Subgroup.centralizer (W : Set G) ≤ P :=
     burnsideC41b_inf_centralizer_le hnat₀ hRK hRW hR2
   let e : ↥W ≃* Multiplicative (Fin 3 → F) := MulEquiv.ofBijective βW ⟨hβinj, hβs⟩
@@ -178,7 +181,7 @@ theorem burnsideMS93R_clause_core
     refine hWle.trans ?_
     rw [Subgroup.commutator_le]
     intro a ha k hk
-    refine hcoc a (omegaOneCenterOf_le P ha) ?_ k hk
+    refine hcoc a (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le P ha) ?_ k hk
     rw [Subgroup.mem_centralizer_iff]
     intro q hq
     exact mem_centralizer_of_mem_omegaOneCenterOf ha (hQP hq)
@@ -191,9 +194,9 @@ theorem burnsideMS93R_clause_core
   have hNchar : (N.subgroupOf R).Characteristic :=
     burnsideC41b_characteristic_commutator_center hTR hTchar
   have hRT : R ≤ Subgroup.normalizer (T : Set G) :=
-    burnsideC41b_le_normalizer_of_characteristic hTR hTchar
+    le_normalizer_of_pair_char hTR hTchar
   have hRN : R ≤ Subgroup.normalizer (N : Set G) :=
-    burnsideC41b_le_normalizer_commutator (hRT.trans (normalizer_le_normalizer_centerOf T))
+    le_normalizer_commutator_of (hRT.trans (normalizer_le_normalizer_centerOf T))
       Subgroup.le_normalizer
   have hKgen : ∀ k ∈ K, ∀ z ∈ CFSG.Quasithin.centerOf T, ∀ r ∈ R,
       k * ⁅z, r⁆ * k⁻¹ = ⁅z, r⁆ := by

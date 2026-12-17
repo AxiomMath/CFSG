@@ -368,7 +368,7 @@ theorem a_trivial_off (hx1 : ∀ i, F.x i ≠ 1)
       exact no_dvd_three (by rw [hdimR, h3, gFun_three]; omega)
     · rw [h5]
       exact no_dvd_five (by rw [hdimR, h5, gFun_five]; omega)
-  · obtain ⟨i', hi'⟩ := Finset.nonempty_iff_ne_empty.2 hJ
+  · obtain ⟨i', hi'⟩ := Finset.ne_empty_iff_nonempty.1 hJ
     obtain ⟨hJi, -, hpi, hpi'⟩ := partner_pair F hx1 hdim hP hi'
     have hii' : i' ≠ i := ((mem_JW F).1 hi').1
     have hji' : j ≠ i' := by
@@ -451,7 +451,7 @@ theorem blockData (hx1 : ∀ i, F.x i ≠ 1)
     · left
       simp [Bf, hJ]
     · right
-      obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.2 hJ
+      obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.1 hJ
       obtain ⟨hJi, -, hpi, hpj⟩ := partner_pair F hx1 hdim hP hj
       have hji : j ≠ i := ((mem_JW F).1 hj).1
       have hB : Bf F i = {i, j} := by simp [Bf, hJi]

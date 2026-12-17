@@ -49,10 +49,10 @@ theorem qd_of_famCtx_gen [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω
   have hQ2 : (pCoreOf 2 (L2 ⊔ S)).relIndex S = 2 := relIndex_pCoreOf_T hyp hS
   have hZW : ∀ g ∈ L2 ⊔ S, conjSub g Zs ≤ vBeta K1 L2 S Zs := fun g hg =>
     calc conjSub g Zs ≤ conjSub g (conjClosure Zs L2) := conjSub_mono g (le_conjClosure Zs L2)
-      _ = conjClosure Zs L2 := F7.conjSub_eq_of_mem_normalizer (hyp.normalizes hg)
+      _ = conjClosure Zs L2 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes hg)
       _ ≤ vBeta K1 L2 S Zs := le_conjClosure (conjClosure Zs L2) (K1 ⊔ S)
   have hSM : S ≤ Subgroup.normalizer ((C.kerM ⊓ S : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf (le_sup_right.trans C.sup_le_normalizer_kerM) Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_right.trans C.sup_le_normalizer_kerM) Subgroup.le_normalizer
   have hWM : vBeta K1 L2 S Zs ≤ C.kerM ⊓ S := le_inf C.vBeta_le_kerM C.vBeta_le_S
   have hMW : ⁅C.kerM ⊓ S, vBeta K1 L2 S Zs⁆ ≤ Zs :=
     (Subgroup.commutator_mono inf_le_left le_rfl).trans C.commutator_kerM_vBeta_le
@@ -73,13 +73,13 @@ theorem qd_of_famCtx_gen [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω
   have hgZ : g ∉ Subgroup.normalizer (Zs : Set G) :=
     Vert.not_mem_normalizer_of_not_mem hSP hS3 hSZN hZP hgP hgS
   have hZZ : Zs ⊓ conjSub g Zs = ⊥ :=
-    Vert.inf_eq_bot_of_card_two C.h.card_Z ((Vert.card_conjSub g Zs).trans C.h.card_Z)
-      (fun h => hgZ (Vert.mem_normalizer_of_conjSub_eq h))
+    Vert.inf_eq_bot_of_card_two C.h.card_Z ((Loc442Q.card_conjSub_eq g Zs).trans C.h.card_Z)
+      (fun h => hgZ (SBc13.mem_normalizer_of_conjSub_eq_self h))
   have hz1 : C.cm i₀ j₀ ≠ 1 := C.cm_ne_one hij
   have hVle : Zs ⊔ conjSub g Zs ≤ conjClosure Zs L2 := by
     refine sup_le (le_conjClosure Zs L2) ?_
     calc conjSub g Zs ≤ conjSub g (conjClosure Zs L2) := conjSub_mono g (le_conjClosure Zs L2)
-      _ = conjClosure Zs L2 := F7.conjSub_eq_of_mem_normalizer (hyp.normalizes hgP)
+      _ = conjClosure Zs L2 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes hgP)
   have h4 : Nat.card ↥(Zs ⊔ conjSub g Zs) = 4 := by
     have hne : Zs ⊔ conjSub g Zs ≠ Zs := by
       intro h
@@ -143,10 +143,10 @@ theorem qd_of_famCtx_gen [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω
     have h2 : s ∈ Subgroup.normalizer
         ((Subgroup.centralizer (vBeta K1 L2 S Zs : Set G) : Subgroup G) : Set G) := by
       have hW : conjSub s (vBeta K1 L2 S Zs) = vBeta K1 L2 S Zs :=
-        F7.conjSub_eq_of_mem_normalizer (S_le_normalizer_vBeta K1 L2 S Zs hs)
-      apply Vert.mem_normalizer_of_conjSub_eq
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (S_le_normalizer_vBeta K1 L2 S Zs hs)
+      apply SBc13.mem_normalizer_of_conjSub_eq_self
       rw [← conjSub_centralizer, hW]
-    exact F7.mem_normalizer_inf h1 h2
+    exact ABGLocalTools.mem_normalizer_inf h1 h2
   · intro m hm
     obtain ⟨w, hw, hwc⟩ := exists_inner_of_kerM C hodd hij l₀ hl₀ hall hcen hm.1
     exact ⟨w, hw, w⁻¹ * m,

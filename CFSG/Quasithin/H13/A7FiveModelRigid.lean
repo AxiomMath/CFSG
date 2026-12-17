@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A7FiveModelSolvable
 public import CFSG.Timmesfeld.Final.Simple
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -65,12 +66,12 @@ theorem five_model_Sylow_normalized_perfect_subgroup_eq_top
   · obtain ⟨e⟩ := he
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact hsimple e.isSimpleGroup
-  · exact hsimple (CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL)
+  · exact hsimple (Evidence.isSimpleGroup_of_lieModel hL)
   · obtain ⟨e⟩ := he
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact hsimple e.isSimpleGroup
   · exact eq_top_of_normal_sup_isPGroup S.isPGroup hBS
-  · exact hsimple (CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU)
+  · exact hsimple (Evidence.isSimpleGroup_of_lieModel hU)
 
 theorem local_chain_eq_of_QT13Five
     {G : Type} [Group G] [Finite G] (T : Sylow 2 G)

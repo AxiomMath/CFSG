@@ -22,16 +22,6 @@ structure RankOneRels (G : Type*) [Group G] (k : Type*) [Field k] where
   conj_x : ∀ t : k, t ≠ 0 → ∀ a,
     x t * y (-t⁻¹) * x t * x a * (x t * y (-t⁻¹) * x t)⁻¹ = y (-(t ^ 2)⁻¹ * a)
 
-theorem coe_sl2Upper {k : Type*} [Field k] (c : k) :
-    ((sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
-      !![1, c; 0, 1] :=
-  rfl
-
-theorem coe_sl2Lower {k : Type*} [Field k] (c : k) :
-    ((sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
-      !![1, 0; c, 1] :=
-  rfl
-
 namespace RankOneRels
 
 variable {G : Type*} [Group G] {k : Type*} [Field k] (R : RankOneRels G k)
@@ -533,7 +523,7 @@ theorem eq_one_of_mem_bruhat (hφ : Function.Injective φ)
       (M : Matrix (Fin 2) (Fin 2) k) 0 1) e
     have e00 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) k =>
       (M : Matrix (Fin 2) (Fin 2) k) 0 0) e
-    simp [coe_sl2Upper, coe_sl2Lower, mul_inv_cancel₀ ht, inv_mul_cancel₀ ht] at e01 e00
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, mul_inv_cancel₀ ht, inv_mul_cancel₀ ht] at e01 e00
     rw [e00.resolve_right ht, e01, R.x_zero, R.h_one, mul_one]
   · exfalso
     have e : sl2Upper a * (sl2Upper 1 * sl2Lower (-1⁻¹) * sl2Upper 1) * sl2Upper b *
@@ -545,7 +535,7 @@ theorem eq_one_of_mem_bruhat (hφ : Function.Injective φ)
       rw [map_mul, map_mul, map_mul, h1]
     have e11 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) k =>
       (M : Matrix (Fin 2) (Fin 2) k) 1 1) e
-    simp [coe_sl2Upper, coe_sl2Lower, mul_inv_cancel₀ ht, inv_mul_cancel₀ ht] at e11
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, mul_inv_cancel₀ ht, inv_mul_cancel₀ ht] at e11
     exact ht e11
 
 theorem eq_one_of_map_eq_one [Finite k] (hφ : Function.Injective φ)
@@ -564,3 +554,93 @@ end Kernel
 end RankOneRels
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+open CFSG.LieType.Steinberg
+set_option linter.unusedSectionVars false
+
+public theorem sl2Lower_add' {F : Type*} [Field F] (a b : F) :
+    sl2Lower (a + b) = sl2Lower a * sl2Lower b := by
+  ext i j
+  rw [Matrix.SpecialLinearGroup.coe_mul, Dickson.Sec6.I923.TriD4A2.sl2L_coe, Dickson.Sec6.I923.TriD4A2.sl2L_coe, Dickson.Sec6.I923.TriD4A2.sl2L_coe]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+open CFSG.LieType.Steinberg
+set_option linter.unusedSectionVars false
+
+public theorem sl2Upper_add' {F : Type*} [Field F] (a b : F) :
+    sl2Upper (a + b) = sl2Upper a * sl2Upper b := by
+  ext i j
+  rw [Matrix.SpecialLinearGroup.coe_mul, Dickson.Sec6.I923.TriD4A2.sl2U_coe, Dickson.Sec6.I923.TriD4A2.sl2U_coe, Dickson.Sec6.I923.TriD4A2.sl2U_coe]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.LieType.Steinberg
+variable {K : Type} [Field K]
+
+public theorem a2sl_map_lower (k : Subfield K) (c : k) :
+    Matrix.SpecialLinearGroup.map k.subtype (sl2Lower c) = sl2Lower (c : K) :=
+  Subtype.ext (by
+    ext p q
+    fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe])
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.LieType.Steinberg
+variable {K : Type} [Field K]
+
+public theorem a2sl_map_upper (k : Subfield K) (c : k) :
+    Matrix.SpecialLinearGroup.map k.subtype (sl2Upper c) = sl2Upper (c : K) :=
+  Subtype.ext (by
+    ext p q
+    fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe])
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+namespace CFSG.SeitzReduction.E8Pilot
+open Matrix
+open CFSG.LieType.Steinberg
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.ClassicalInvolution.Balance.steinberg_sl2Upper_add (a b : K) : sl2Upper (a + b) = sl2Upper a * sl2Upper b := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
+end CFSG.SeitzReduction.E8Pilot
+
+namespace CFSG.Timmesfeld.ARS.CaseOANSL
+open scoped commutatorElement
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open Matrix
+
+public theorem _root_.CFSG.SeitzReduction.SymplecticPilot.usa_map_sl2Upper {F F' : Type} [Field F] [Field F'] (f : F →+* F') (c : F) :
+    SpecialLinearGroup.map f (sl2Upper c) = sl2Upper (f c) := by
+  ext i j
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.Timmesfeld.ARS.CaseOANSL
+
+namespace CFSG.Timmesfeld.ARS.CaseOANSL
+open scoped commutatorElement
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open Matrix
+
+public theorem _root_.CFSG.SeitzReduction.SymplecticPilot.usa_map_sl2Lower {F F' : Type} [Field F] [Field F'] (f : F →+* F') (c : F) :
+    SpecialLinearGroup.map f (sl2Lower c) = sl2Lower (f c) := by
+  ext i j
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.Timmesfeld.ARS.CaseOANSL

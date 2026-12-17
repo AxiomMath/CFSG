@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModCfgSL
 public import CFSG.GroupTheory.GLnTwoSplitting.FirstCohomology
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -33,7 +34,7 @@ private theorem contraHom_apply {n : ℕ} (g : SpecialLinearGroup (Fin n) (ZMod 
 private theorem toLin'_apply' {n : ℕ} (g : SpecialLinearGroup (Fin n) (ZMod 2))
     (x : Fin n → ZMod 2) :
     SpecialLinearGroup.toLin' g x = (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x := by
-  rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+  rw [SpecialLinearGroup.toLin'_apply]
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
@@ -141,7 +142,7 @@ theorem IsPointMaps.exists_coboundary {Q : QuadraticForm (ZMod 2) V}
     refine ⟨l, LinearEquiv.ext fun x => ?_⟩
     simp only [ρ₂, MonoidHom.comp_apply, hl, contraHom_apply, contra_tv hv,
       LinearEquiv.transvection.apply]
-    rw [CFSG.GroupTheory.GLnTwoSplitting.two_sub, dotProduct_comm]
+    rw [e_sub, dotProduct_comm]
     simp
   have h4 : 4 ≤ finrank (ZMod 2) (Fin 4 → ZMod 2) := by rw [Module.finrank_fin_fun]
   obtain ⟨w₁, hw₁⟩ := CFSG.GroupTheory.GLnTwoSplitting.exists_eq_of_isCocycle h4 ρ₁ hρ₁ δ₁

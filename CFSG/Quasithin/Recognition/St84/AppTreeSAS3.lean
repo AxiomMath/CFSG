@@ -4,21 +4,13 @@ public import CFSG.Quasithin.Recognition.St84.AppTreeSA
 public import CFSG.Quasithin.Recognition.St84.AppTreeL2
 
 import CFSG.Quasithin.Background.F1VertexCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.St84
 
 open CFSG.Open
-
-theorem pCoreOf_map_injective {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Injective f) (X : Subgroup G) :
-    pCoreOf 2 (X.map f) = (pCoreOf 2 X).map f := by
-  have h := CFSG.Quasithin.Fan86.Univ.pCoreOf_range (f.comp X.subtype)
-    (hf.comp X.subtype_injective)
-  rw [MonoidHom.range_comp, Subgroup.range_subtype] at h
-  rw [h, ← Subgroup.map_map]
-  rfl
 
 theorem pCoreOf_subgroupOf_sup_pCoreOf {G : Type*} [Group G] {M K : Subgroup G}
     (hMK : M ≤ K) (hnorm : K ≤ Subgroup.normalizer (M : Set G)) :
@@ -27,7 +19,7 @@ theorem pCoreOf_subgroupOf_sup_pCoreOf {G : Type*} [Group G] {M K : Subgroup G}
     pCoreOf_sup_pCoreOf hMK hnorm
   have h1 : (pCoreOf 2 ((M ⊔ pCoreOf 2 K).subgroupOf K)).map K.subtype =
       pCoreOf 2 K := by
-    rw [pCoreOf_subgroupOf_map (K := M ⊔ pCoreOf 2 K) (E := K)
+    rw [StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf (K := M ⊔ pCoreOf 2 K) (E := K)
       (sup_le hMK (CFSG.LieType.BorelTits.pCoreOf_le 2 K)), hsup]
   have h2 : ((pCoreOf 2 K).subgroupOf K).map K.subtype = pCoreOf 2 K :=
     Subgroup.map_subgroupOf_eq_of_le (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
@@ -189,7 +181,7 @@ theorem f112sa_pCoreOf_LQ {L1 L2 S : Subgroup H}
       ((L1 ⊔ pCoreOf 2 (f112P1 L1 L2 S)).subgroupOf (f112P1 L1 L2 S)) =
       (pCoreOf 2 (f112P1 L1 L2 S)).subgroupOf (f112P1 L1 L2 S) :=
     pCoreOf_subgroupOf_sup_pCoreOf le_sup_left hP1L1
-  have htra := pCoreOf_map_injective (f := (f112Gold L1 L2 S).ofA)
+  have htra := ASVolI.burnsideB46_pCoreOf_map (f := (f112Gold L1 L2 S).ofA)
     (f112Gold L1 L2 S).ofA_injective
     ((L1 ⊔ pCoreOf 2 (f112P1 L1 L2 S)).subgroupOf (f112P1 L1 L2 S))
   change pCoreOf 2 (Subgroup.map (f112Gold L1 L2 S).ofA
@@ -242,6 +234,6 @@ theorem f112saQ1_relIndex_LQ {L1 L2 S : Subgroup H}
     rw [← CFSG.openPCoreOf_subgroupOf 2 (f112saLQ L1 L2 S), f112sa_pCoreOf_LQ hF]
   rw [Subgroup.relIndex, hpc, Subgroup.index_eq_card]
   obtain ⟨e⟩ := f112saLQ_quot_perm3 hF h1
-  exact (Nat.card_congr e.toEquiv).trans CFSG.Quasithin.F112W.perm3_card
+  exact (Nat.card_congr e.toEquiv).trans card_perm_three
 
 end CFSG.Quasithin.F112R.St84

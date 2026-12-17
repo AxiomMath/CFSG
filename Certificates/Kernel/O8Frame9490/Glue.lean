@@ -4,6 +4,7 @@ public import Certificates.Kernel.O8Frame9490.Checks
 public import Certificates.Kernel.OmegaEight.Bridge3002
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.U62PairMat
+import CFSG.Shared.Open.LocalVocabulary_8
 
 public section
 
@@ -14,50 +15,23 @@ namespace CertificateChecks.KernelO8F
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CertificateChecks.KernelO8
 open CFSG.KC.O8F CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame
 open CFSG.EvenSmallLie.OmegaEightMinus CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
-open CFSG.KC.Misc.PairCount (unpack_get)
-
-theorem allLt_true {n : Nat} {p : Nat → Bool} :
-    CFSG.Monster.B.Co2.Native.allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold CFSG.Monster.B.Co2.Native.allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  exact ⟨fun h i hi => h ⟨i, hi⟩ (List.mem_finRange _), fun h i _ => h i i.2⟩
-
-theorem band {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem eqA_refl136 (t : Array Nat) : eqA 136 t t = true := by
-  rw [eqA, allLt_true]
-  intro i _
-  simp
-
-theorem fget_lt8 (X i : Nat) : CFSG.KLie.CT.fget X i 8 < 2 ^ 8 := by
-  rw [CFSG.KC.U62P.Snd.fget_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos 8)
-
-theorem fget_pg8 (X i : Nat) : CFSG.KLie.CT.fget X i 8 = pg 8 255 X i :=
-  CFSG.KC.O8.PA.fget_eq_pg X i 8
 
 theorem arrEqK_sound {n w : Nat} {t : Array Nat} {P : Nat} (h : arrEqK n w t P = true) :
     t = unpack n w P := by
   unfold arrEqK at h
-  obtain ⟨h1, h2⟩ := band h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have hs : t.size = n := Nat.eq_of_beq_eq_true h1
   apply Array.ext
   · simp [unpack, hs]
   · intro i hi1 hi2
     have hi : i < n := hs ▸ hi1
-    have e := Nat.eq_of_beq_eq_true ((CFSG.KC.O8.PA.ctAllN_iff).1 h2 i hi)
-    rw [← getElem!_pos t i hi1, ← getElem!_pos (unpack n w P) i hi2, unpack_get hi, ← e]
+    have e := Nat.eq_of_beq_eq_true ((CFSG.KC.FixBoundK.Pair.fbkP_allN).1 h2 i hi)
+    rw [← getElem!_pos t i hi1, ← getElem!_pos (unpack n w P) i hi2, SporSch.unpack_getT hi, ← e]
     simp [Array.getD, hi1, getElem!_pos]
 
 theorem fnK_eq {f : Nat → Nat} (h : fnLtK NSM f = true) :
     (Array.ofFn (n := 136) fun j => nsIdx[f nsArr[j.val]!]!) = unpack 136 8 (fnK NSM NIM f) := by
-  have hb := (CFSG.KC.O8.PA.ctAllN_iff).1 h
+  have hb := (CFSG.KC.FixBoundK.Pair.fbkP_allN).1 h
   unfold unpack
   congr 1
   funext i
@@ -66,7 +40,7 @@ theorem fnK_eq {f : Nat → Nat} (h : fnLtK NSM f = true) :
     have := hb i.val hi
     rwa [Nat.blt_eq, fget_pg8] at this
   have hc : ∀ k, nsMap NSM NIM f k < 2 ^ 8 := fun k => fget_lt8 _ _
-  rw [← CFSG.KC.O8.PA.fget_eq_pg, fnK, CFSG.KC.U62P.Snd.fget_orN hc, ite_eq_left hi]
+  rw [← LeviPf.fget_pg, fnK, CFSG.KC.U62P.Snd.fget_orN hc, ite_eq_left hi]
   unfold nsMap
   rw [fget_pg8, fget_pg8, ns_bindM i.val hi, ni_bindM _ hl]
 
@@ -76,14 +50,14 @@ theorem getElem!_ofFn136 {f : Fin 136 → Nat} {k : Nat} (hk : k < 136) :
   simp
 
 theorem cn_lt {x : Nat} (h : cnM x = true) {p : Nat} (hp : p < 136) : (unpack 136 8 x)[p]! < 136 := by
-  rw [unpack_get hp]
+  rw [SporSch.unpack_getT hp]
   exact Nat.blt_eq.mp (allN_spec (range_of_canonK h) p hp)
 
 theorem okK_iff {x : Nat} (h : okK x = true) :
     cnM x = true ∧ pmM x = true ∧ cnM (pinvM x) = true := by
   unfold okK at h
-  obtain ⟨h1, h2⟩ := band h
-  exact ⟨h1, band h2⟩
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  exact ⟨h1, SporSch.Pf.band_t h2⟩
 
 theorem conjA_cjM {g x : Nat} (hg : okK g = true) (hx : cnM x = true) :
     conjA (unpack 136 8 g) (unpack 136 8 x) = unpack 136 8 (cjM g x) := by
@@ -104,7 +78,7 @@ theorem kBind' : (∀ j < 3, betaArrs[j]! = unpack 136 8 (J.S j)) ∧
 theorem gen_ok {x : Nat} (hx : x ∈ [BK 0, BK 1, BK 2, CK, TauK, SK]) :
     okK x = true ∧ siftOm x = true := by
   have := List.all_eq_true.1 kGen x hx
-  exact band this
+  exact SporSch.Pf.band_t this
 
 theorem beta_eq {i : Nat} (hi : i < 3) : betaArrs[i]! = unpack 136 8 (BK i) := kBind'.1 i hi
 
@@ -138,8 +112,6 @@ theorem ng_eq {g : Nat} (hg : g < 3) : nGens[g]! = unpack 136 8 (NGK g) ∧ okK 
     exact ⟨kBind'.2.2.1, (gen_ok (by simp)).1⟩
   · rw [e2]
     exact ⟨kBind'.2.2.2, (gen_ok (by simp)).1⟩
-
-theorem idA_eq : idA 136 = unpack 136 8 pidM := idA_eqM
 
 theorem cn_id : cnM pidM = true := kPidM'.1
 
@@ -189,7 +161,7 @@ theorem suppA_eq (x : Nat) : suppA (unpack 136 8 x) = suppK x := by
   unfold suppA suppK
   refine List.countP_congr fun i hi => ?_
   rw [List.mem_range] at hi
-  rw [unpack_get hi, at8]
+  rw [SporSch.unpack_getT hi, at8]
   have hm : pg 8 (mask 8) x i = pg 8 255 x i := rfl
   rw [hm]
   cases e : Nat.beq (pg 8 255 x i) i
@@ -215,7 +187,7 @@ theorem six_eq {k : Nat} (hk : k < 6) :
 
 theorem mem_k : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.memCheck = true := by
   unfold CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.memCheck
-  simp only [Bool.and_eq_true, allLt_true, Bool.or_eq_true, beq_iff_eq]
+  simp only [Bool.and_eq_true, CFSG.Monster.B.Co2.allLt_iff, Bool.or_eq_true, beq_iff_eq]
   have b0 := okK_iff (bk_ok (i := 0) (by norm_num))
   have b1 := okK_iff (bk_ok (i := 1) (by norm_num))
   have b2 := okK_iff (bk_ok (i := 2) (by norm_num))
@@ -246,10 +218,10 @@ theorem mem_k : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.mem
     rw [c_eq, beta_eq (i := 1) (by norm_num), beta_eq (i := 2) (by norm_num), conjA_cjM ho b1.1,
       eqA_pcM (cn_cj ho b1.1) b2.1]
     exact kRel1
-  · have h := band (allN_spec kSix k hk)
+  · have h := SporSch.Pf.band_t (allN_spec kSix k hk)
     rw [(six_eq hk).1, suppA_eq]
     exact Nat.eq_of_beq_eq_true h.1
-  · have h := band (allN_spec kSix k hk)
+  · have h := SporSch.Pf.band_t (allN_spec kSix k hk)
     have h2 := allN_spec h.2 l hl
     rw [(six_eq hk).1, (six_eq hl).1, eqA_pcM (six_eq hk).2 (six_eq hl).2]
     simp only [Bool.or_eq_true] at h2 ⊢

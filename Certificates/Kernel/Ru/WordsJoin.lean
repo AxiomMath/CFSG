@@ -25,9 +25,6 @@ open CFSG.KC CFSG.KC.LceS
     (wRel INV INV8 (wWord w) (wLen w) (wWord (RT r)) (wLen (RT r)))
     (Nat.beq (wKind w) (nat_lit 2))
 
-theorem andB_eq_true (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
 theorem wordsOK_aux (WT RT ST : Nat → Nat) (INV INV8 m : Nat) : ∀ k, k ≤ m → ∀ H,
     (Nat.rec (motive := fun _ => Nat → Bool) (fun _ => true)
       (fun k ih H => andB
@@ -36,7 +33,7 @@ theorem wordsOK_aux (WT RT ST : Nat → Nat) (INV INV8 m : Nat) : ∀ k, k ≤ m
       ∀ i < k, went RT ST INV INV8 (WT (m - k + i)) (H / 2 ^ (16 * i) % 65536) = true
   | 0, _, _ => ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | k + 1, hk, H => by
-    refine Iff.trans (andB_eq_true _ _) ?_
+    refine Iff.trans (Co1D.andB_iff _ _) ?_
     have hl : Nat.land H 65535 = H / 2 ^ (16 * 0) % 65536 := by
       rw [Nat.mul_zero, Nat.pow_zero, Nat.div_one]
       exact Nat.and_two_pow_sub_one_eq_mod H 16

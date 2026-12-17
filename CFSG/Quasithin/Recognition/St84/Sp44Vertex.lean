@@ -9,7 +9,6 @@ public import Certificates.Certificate320030
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifySylow
@@ -66,7 +65,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -80,11 +78,11 @@ public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -110,10 +108,6 @@ noncomputable local instance : DecidableEq F₄ := Classical.decEq F₄
 
 theorem card_galoisField_two_two : Nat.card F₄ = 2 ^ 2 :=
   GaloisField.card (p := 2) (n := 2) (by norm_num)
-
-theorem card_units_galoisField : Nat.card F₄ˣ = 3 := by
-  have h : Nat.card F₄ = 4 := by rw [card_galoisField_two_two]; norm_num
-  rw [Nat.card_units, h]
 
 theorem card_inf_centralizer [Finite G] {L P S Q' : Subgroup G} (h : Sp44Side L P S Q') {τ : G}
     (hdec : ∀ x ∈ L, ∃ q ∈ pCoreOf 2 L,
@@ -206,10 +200,10 @@ theorem zpowers_dElt_inf_centralizer
   obtain ⟨a, ha, M, hM⟩ := hS2.C_decomp z hzC
   have hM' : a * sElt M = z := by rw [← sHom₂_apply]; exact hM.symm
   have h1 : a * (dElt (1 : F₄ˣ) * sElt M) = (1 : antiSp F₄) * (dElt l * sElt 1) := by
-    rw [show sElt (1 : SL₂ F₄) = 1 from map_one (sHom₂ F₄), dElt_one, mul_one, one_mul,
+    rw [show sElt (1 : SL₂ F₄) = 1 from map_one (sHom₂ F₄), RankThree.PartOne.KCRootAxis.dElt_one, mul_one, one_mul,
       one_mul, hM', hl']
   obtain ⟨-, hl1, -⟩ := hS2.N_unique a ha 1 (radA2 F₄).one_mem 1 l M 1 h1
-  rw [Subgroup.mem_bot, ← hl', ← hl1, dElt_one]
+  rw [Subgroup.mem_bot, ← hl', ← hl1, RankThree.PartOne.KCRootAxis.dElt_one]
 
 theorem Sp44Side.exists_vertexIso [Finite G]
     {L P S Q' : Subgroup G} (h : Sp44Side L P S Q') :
@@ -251,7 +245,7 @@ theorem Sp44Side.exists_vertexIso [Finite G]
     rw [hαker] at h1
     have h3 : ((Subgroup.inclusion hKL x * (Subgroup.inclusion hKL y)⁻¹ : ↥L) : G) ∈
         pCoreOf 2 L :=
-      (CFSG.GH74.QTGen4.DSGen4.Lin2C.mem_pCore_iff_pCoreOf _).mp h1
+      (szN4_mem_pCore_iff _).mp h1
     have h4 : (x : G) * (y : G)⁻¹ ∈ pCoreOf 2 L := by simpa using h3
     have h5 : (x : G) * (y : G)⁻¹ ∈ K := K.mul_mem x.2 (K.inv_mem y.2)
     have h6 : (x : G) * (y : G)⁻¹ = 1 := by
@@ -268,7 +262,7 @@ theorem Sp44Side.exists_vertexIso [Finite G]
     have hqL : q ∈ L := (CFSG.LieType.BorelTits.pCoreOf_le 2 L) hqQ
     have hqker : α₀ ⟨q, hqL⟩ = 1 := by
       rw [← MonoidHom.mem_ker, hαker]
-      exact (CFSG.GH74.QTGen4.DSGen4.Lin2C.mem_pCore_iff_pCoreOf ⟨q, hqL⟩).mpr hqQ
+      exact (szN4_mem_pCore_iff ⟨q, hqL⟩).mpr hqQ
     have hlqk : l = ⟨q, hqL⟩ * ⟨k, hKL hkK⟩ := Subtype.ext (by simpa using hqk.symm)
     calc α₀ ⟨k, hKL hkK⟩ = α₀ (⟨q, hqL⟩ * ⟨k, hKL hkK⟩) := by rw [map_mul, hqker, one_mul]
       _ = α₀ l := by rw [hlqk]
@@ -572,7 +566,7 @@ theorem Sp44Side.exists_vertexIso [Finite G]
       rw [← map_pow (dHom₂ F₄), hν3, map_one]
     have h1 : dElt (K := F₄) ν ≠ 1 := by
       refine fun h => hν1 (dHom₂_injective ?_)
-      rw [dHom₂_apply, h, dHom₂_apply, dElt_one]
+      rw [dHom₂_apply, h, dHom₂_apply, RankThree.PartOne.KCRootAxis.dElt_one]
     exact orderOf_eq_prime h3 h1
   have hg₁ : ∀ x : ↥(Subgroup.zpowers τ),
       x ∈ Subgroup.zpowers (⟨τ, Subgroup.mem_zpowers τ⟩ : ↥(Subgroup.zpowers τ)) := by

@@ -24,14 +24,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -40,13 +32,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -56,15 +43,14 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -78,8 +64,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch.M24 CFSG.KC.Co1B CFSG.KC.C
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance CFSG.HardMathSupport.Timmesfeld.Proving
   CFSG.KC.Co1ClosP CFSG.KC.Co1LeafP CFSG.KC.Co1FiveL CFSG.KC.Co1BBound
 open Matrix
-open CertificateChecks.KernelCo1SevenK (valid_mul eq_one_of_rep hgg_pk comm_of_K
-  validRows_U)
+open CertificateChecks.KernelCo1SevenK (valid_mul eq_one_of_rep hgg_pk comm_of_K)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F (μG μG_apply μG_injective Cen mem_Cen)
 open CertificateChecks.KernelCo1B.Bound17591 (XB memK_of_mem mem_of_memK)
 
@@ -171,14 +156,14 @@ theorem equi_colA {AT BT : List ℕ} {a b : ℕ} {g1 g2 : ↥GA} (hB : btK AT a 
   obtain ⟨hc1, hc2⟩ := mem_Cen.1 hc
   unfold btK at hB
   obtain ⟨hlen, hall⟩ := andB_true hB
-  rw [lenL_eq] at hlen
+  rw [CFSG.KC.Co1Sub.lenL_eq_length] at hlen
   have hlen' : BT.length = 25 := Nat.eq_of_beq_eq_true hlen
   refine ⟨fun x _ => colA_lt c x, fun x y _ _ => ?_, fun s hs x _ => ?_, fun x hx => ?_⟩
   · apply toVecD_injective (colA_lt _ _) (Nat.xor_lt_two_pow (colA_lt _ _) (colA_lt _ _))
     rw [toVecD_xor, toVecD_colA, toVecD_colA, toVecD_colA, toVecD_xor, Matrix.mulVec_add]
   · rw [hlen'] at hs
     have hs' : BT.getD s 0 = trK 24 (betaK AT a b s) := by
-      have := Nat.eq_of_beq_eq_true (CFSG.KC.Co1BSpin.allN_true' hall s hs)
+      have := Nat.eq_of_beq_eq_true (CFSG.KC.Co1F2.ctAllN_spec hall s hs)
       rwa [getL_eq, ← List.getD_eq_getElem?_getD] at this
     rw [hs']
     have hβ := rep_betaK h1 h2 s
@@ -207,7 +192,7 @@ theorem card_le_of_leaf {AT BT : List ℕ} {a b : ℕ} {g1 g2 : ↥GA} {Es : Lis
     (h2 : MRep (U (CFSG.KC.Co1F2.getL 0 AT b)) (g2 : GL24)) :
     Nat.card (Cen g1 g2) ≤ N := by
   classical
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   have : Fintype ↥(Cen g1 g2) := Fintype.ofFinite _
   rw [Nat.card_eq_fintype_card]
   refine CFSG.KC.Co1LeafQ.card_le_of_leafQK hL (fun c : ↥(Cen g1 g2) => colA c)
@@ -230,7 +215,7 @@ theorem cen_tree2 {g1 g2 : ↥GA} {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB
     (hle : Nat.card (Cen g1 g2) ≤ N) :
     Nat.card (Cen g1 g2) = N ∧ ∃ f : ℕ → ↥GA, (∀ i < N, MRep (U (P i)) (f i : GL24) ∧
       f i ∈ Cen g1 g2) ∧ ∀ c ∈ Cen g1 g2, ∃ i < N, c = f i := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨-, hok⟩ := gtBFS_of_bfsK hT hcap
   have hsz : (bfsTree N P PAR LAB).pts.size = N := by simp [bfsTree]
   obtain ⟨f, hf, -, heq⟩ := prodTree_closure_eq μG μG_injective hok gg (hgg_pk hrep)
@@ -277,7 +262,7 @@ theorem tgtPK_of_rep {x : Nat} {w : ↥GA} (hw : MRep (U x) (w : GL24)) (h1 : w 
     exact h1 (Subtype.ext (by simpa using hw.eq MRep.one))
   · have hv : CFSG.Sporadic.Co1.InvNative.validRows (es.foldl pow (U x)) = true := by
       rw [← unpack_powLK]
-      exact validRows_U _
+      exact SporSch.M24.co1Bfs_validRows_unpack _
     refine eq_one_of_rep hv (rep_foldl_pow hw es) ?_
     rw [← Subgroup.coe_pow, he, Subgroup.coe_one]
 
@@ -287,7 +272,7 @@ theorem bot_tree5 {g1 g2 : ↥GA} {N m : ℕ} {es : List ℕ}
     (hall : ∀ c ∈ Cen g1 g2, ∃ i < N, c = f i)
     (hcard : Nat.card (Cen g1 g2) = 5 ^ 3 * es.prod) (hcl : closPK P N es 5 m R C W = true) :
     GLAPPrimeCoreOf 5 (Cen g1 g2) = ⊥ := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   refine gLAPPrimeCoreOf_eq_bot_of_closureM Nat.prime_five m ?_
   intro w hw hwp hw5
   have hqN : orderOf w ∣ 5 ^ 3 * es.prod := by
@@ -323,7 +308,7 @@ theorem bot_tree5 {g1 g2 : ↥GA} {N m : ℕ} {es : List ℕ}
     have hv : CFSG.Sporadic.Co1.InvNative.validRows
         (witYP (U (P r)) (U (P a)) (U (P ai)) (U (P b)) (U (P bi)) m) = true := by
       simp only [witYP, mul_unpackW, ← unpack_powWK]
-      exact validRows_U _
+      exact SporSch.M24.co1Bfs_validRows_unpack _
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     have hord : orderOf (f r * (f a * f r * (f a)⁻¹) * (f b * f r * (f b)⁻¹) ^ m) = 5 := by
       refine orderOf_eq_prime ?_ ?_

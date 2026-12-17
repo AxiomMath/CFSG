@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.ElemAbCol
 public import CFSG.Certificates.Kernel.Census.E16Proof
 public import CFSG.Certificates.Kernel.Census.RestrictSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -62,7 +64,7 @@ theorem card_le_of_colOK {n w K : Nat} {gs : Array Nat} {ps : List Nat} {c : Arr
     refine ⟨c.pts[i]!, ?_, ?_⟩
     · rw [getElem!_pos c.pts i hi']
       exact Array.getElem_mem_toList hi'
-    · have e : (c.toMain n w).pts[i]! = unpackP n w c.pts[i]! := map_get _ _ hi'
+    · have e : (c.toMain n w).pts[i]! = unpackP n w c.pts[i]! := arr_map_get! _ _ hi'
       rw [← e]
       exact hr
   have hcan : ∀ p ∈ c.pts.toList, canon1 n w p = true := List.all_eq_true.1 hc
@@ -146,7 +148,7 @@ theorem card_le_of_res {n m N : ℕ} {X : Set (Equiv.Perm (Fin n))} {Y : Set (Eq
     obtain ⟨g, hg, hgσ⟩ := hY σ hσ
     exact ⟨⟨g, subset_closure hg⟩, Restrict.resHom_eq hO hgσ⟩
   have hinj : Function.Injective f :=
-    injective_of_card_le_range f (hcard.trans (card_le_of_le hle))
+    injective_of_card_le f (hcard.trans (card_le_of_le hle))
   have hR : Nat.card (closure X) = Nat.card f.range :=
     Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
   have heq : closure Y = f.range := eq_of_le_of_card_ge hle (hR ▸ hcard)

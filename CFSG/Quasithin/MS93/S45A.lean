@@ -5,6 +5,8 @@ public import CFSG.Quasithin.MS93.S45SL3
 import CFSG.Quasithin.MS93.ML3AutBridge
 import CFSG.Quasithin.MS93.S4A431C
 import CFSG.Quasithin.MS93.S4AFMain
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -104,7 +106,7 @@ theorem exists_isSum_vhat {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ)
   have : CharP F 2 := c.charP
   have : CharP F' 2 := by
     obtain ⟨n, hn⟩ := c.via.1
-    exact charP_two_of_card_eq_two_pow (hq'.trans hn)
+    exact SBc17.charP_two_of_card_eq_pow (hq'.trans hn)
   refine isSumOfNaturalModulesVia_of_surj hψs hs' ?_ hnat'
   intro a ha
   have ha' : a ∈ (toSL3 ψ).ker := by
@@ -365,7 +367,7 @@ theorem bloc_le_qv (hp : IsGoodPath _ p N) {x : ℕ} (hx : Even x) (h10 : 10 ≤
     have hYV : Y ⊓ Vv (puAmalgam h.le) (p x) = Y := inf_eq_left.mpr inf_le_left
     rw [hYV] at h2
     rw [← hYC] at h1
-    have : Finite ↥(stab (puAmalgam h.le) (p x)) := S4A.finite_stab h hM0
+    have : Finite ↥(stab (puAmalgam h.le) (p x)) := S310.finite_stab_of_isMVtx h hM0
     have : Finite ↥Y := Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_left.trans hVs))
     have hpos : 0 < Nat.card ↥Y := Nat.card_pos
     have : Y.relIndex (Vv (puAmalgam h.le) (p x)) = Nat.card ↥E := by
@@ -460,7 +462,7 @@ theorem bloc_le_qv (hp : IsGoodPath _ p N) {x : ℕ} (hx : Even x) (h10 : 10 ≤
       fun t => Nn.exists_coord_eq (t • y₀)
     choose v hvV hvc using hv
     rw [Subgroup.relIndex, Subgroup.index, ← Nat.card_eq_fintype_card]
-    have : Finite ↥(stab (puAmalgam h.le) (p x)) := S4A.finite_stab h hM0
+    have : Finite ↥(stab (puAmalgam h.le) (p x)) := S310.finite_stab_of_isMVtx h hM0
     have : Finite ↥(Vv (puAmalgam h.le) (p x)) :=
       Finite.of_injective _ (Subgroup.inclusion_injective hVs)
     have : Finite (↥(Vv (puAmalgam h.le) (p x)) ⧸ C.subgroupOf (Vv (puAmalgam h.le) (p x))) :=
@@ -484,7 +486,7 @@ theorem bloc_le_qv (hp : IsGoodPath _ p N) {x : ℕ} (hx : Even x) (h10 : 10 ≤
   have hmul := Subgroup.relIndex_mul_relIndex Y C (Vv (puAmalgam h.le) (p x)) hYC' hCV
   have hq0 := Fintype.card_pos (α := F)
   have hCpos : 0 < C.relIndex (Vv (puAmalgam h.le) (p x)) := by omega
-  have : Finite ↥(stab (puAmalgam h.le) (p x)) := S4A.finite_stab h hM0
+  have : Finite ↥(stab (puAmalgam h.le) (p x)) := S310.finite_stab_of_isMVtx h hM0
   have : Finite ↥C := Finite.of_injective _ (Subgroup.inclusion_injective (hCV.trans hVs))
   have hYC1 : Y.relIndex C = 1 := by
     have hYCpos : Y.relIndex C ≠ 0 := Subgroup.index_ne_zero_of_finite

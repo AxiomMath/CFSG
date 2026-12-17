@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupScalarSquareLinear
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -171,7 +173,7 @@ theorem isQuasisimple_specialLinear_gauss (hF : Nat.card F = 3) {k : ℕ} (hk : 
     exact CFSG.ClassicalInvolution.isQuasisimple_specialLinearGroup_two
       (by rw [card_gaussField_eq_nine hF]; norm_num)
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-    exact CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m (GaussField F) (by omega))
 
 theorem oddCoreIn_centralizer_eq_bot_of_gaussOmega (hF : Nat.card F = 3) {m : ℕ} (hm : 2 ≤ m)
@@ -301,7 +303,7 @@ theorem det_basisConj {n : ℕ} {J : Type} [Fintype J] [DecidableEq J]
     (b : Module.Basis J F (Fin n → F)) (M : Matrix (Fin n) (Fin n) F) :
     (basisConj b M).det = M.det := by
   have h1 : basisConj b M = LinearMap.toMatrix b b (Matrix.toLin' M) := rfl
-  rw [h1, LinearMap.det_toMatrix, LinearMap.det_toLin']
+  rw [h1, LinearMap.det_toMatrix, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 @[expose] noncomputable def specialLinearBasisEquiv {n : ℕ} {J : Type} [Fintype J]
     [DecidableEq J] (b : Module.Basis J F (Fin n → F)) :
@@ -330,17 +332,12 @@ section Final
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem not_isSquare_neg_one_of_card_eq_three (hF : Nat.card F = 3) : ¬ IsSquare (-1 : F) := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card, hF]
-  omega
-
 theorem oddCoreIn_centralizer_eq_bot_of_sq_eq_neg_one (hF : Nat.card F = 3) {n : ℕ} (hn : 3 ≤ n)
     (g : SL(n, F)) (hg2 : (g : Matrix (Fin n) (Fin n) F) * g = -1) :
     oddCoreIn (Subgroup.centralizer
       ({(QuotientGroup.mk g : SL(n, F) ⧸ Subgroup.center SL(n, F))} :
         Set (SL(n, F) ⧸ Subgroup.center SL(n, F)))) = ⊥ := by
-  have hns := not_isSquare_neg_one_of_card_eq_three hF
+  have hns := not_isSquare_neg_one_of_card_three hF
   have : Fact (¬ IsSquare (-1 : F)) := ⟨hns⟩
   have hnpos : 0 < n := by omega
   have : Nonempty (Fin n) := ⟨⟨0, hnpos⟩⟩

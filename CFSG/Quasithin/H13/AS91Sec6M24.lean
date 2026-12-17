@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec5ResFacts
 public import Certificates.Certificate89022
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,11 +14,6 @@ open scoped Pointwise
 namespace CFSG.Quasithin.H13.AS91.M24G
 
 open CFSG.ASVolI.ChH CFSG.Quasithin.H.Mathieu CFSG.Monster.Code
-
-theorem duad_eY_mem_coreMod {T : Finset (Fin 24)} (hT : Even T.card) :
-    eY T ∈ G6.coreMod 24 := by
-  rw [mem_coreMod_iff, sum_toAdd_eY]
-  exact (ZMod.natCast_eq_zero_iff_even).2 hT
 
 theorem duad_eY_symmDiff (S T : Finset (Fin 24)) : eY (symmDiff S T) = eY S * eY T := by
   apply Multiplicative.toAdd.injective
@@ -31,17 +30,17 @@ theorem duad_setClass_mul (S T : Finset (Fin 24)) :
 theorem duad_setClass_eq_iff {S T : Finset (Fin 24)} (hS : Even S.card) (hT : Even T.card) :
     setClass S = setClass T ↔ eY S * eY T ∈ golayC := by
   have hmem : eY S * eY T ∈ G6.coreMod 24 :=
-    (G6.coreMod 24).mul_mem (duad_eY_mem_coreMod hS) (duad_eY_mem_coreMod hT)
+    (G6.coreMod 24).mul_mem (eY_mem_coreMod hS) (eY_mem_coreMod hT)
   rw [← cocodeCoords.ker_iff _ hmem, map_mul]
   constructor
   · intro h
     change setClass S * setClass T = 1
     rw [h]
-    exact W11_mul_self _
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _
   · intro h
     have h1 : setClass S = (setClass T)⁻¹ := eq_inv_of_mul_eq_one_left h
     rw [h1]
-    exact inv_eq_of_mul_eq_one_right (W11_mul_self _)
+    exact inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _)
 
 theorem duad_eq_of_setClass_eq {S T : Finset (Fin 24)} (hS : Even S.card) (hT : Even T.card)
     (hlt : S.card + T.card < 8) (h : setClass S = setClass T) : S = T :=
@@ -50,11 +49,7 @@ theorem duad_eq_of_setClass_eq {S T : Finset (Fin 24)} (hS : Even S.card) (hT : 
 theorem duad_setClass_eq_one_iff {S : Finset (Fin 24)} (hS : Even S.card) (h8 : S.card < 8) :
     setClass S = 1 ↔ S = ∅ := by
   rw [← eY_mem_golayC_iff S h8]
-  exact cocodeCoords.ker_iff _ (duad_eY_mem_coreMod hS)
-
-theorem duad_sextet_nonempty {U : Finset (Finset (Fin 24))} (hU : IsSextet U) : U.Nonempty := by
-  rw [← Finset.card_pos, hU.1]
-  norm_num
+  exact cocodeCoords.ker_iff _ (eY_mem_coreMod hS)
 
 @[expose] def IsDuadClass (w : W11) : Prop := ∃ D : Finset (Fin 24), D.card = 2 ∧ setClass D = w
 
@@ -73,7 +68,7 @@ theorem setClass_injOn_duads {D D' : Finset (Fin 24)} (hD : D.card = 2) (hD' : D
 theorem not_isSextClass_of_isDuadClass {w : W11} (hw : IsDuadClass w) : ¬ IsSextClass w := by
   rintro ⟨U, hU, rfl⟩
   obtain ⟨D, hD, hDw⟩ := hw
-  obtain ⟨T, hT⟩ := duad_sextet_nonempty hU
+  obtain ⟨T, hT⟩ := sextet_nonempty hU
   rw [sextClass_eq hU hT] at hDw
   have hT4 := hU.2.1 T hT
   have hDT := duad_eq_of_setClass_eq (by rw [hD]; decide) (by rw [hT4]; decide) (by omega) hDw
@@ -83,8 +78,6 @@ theorem not_isSextClass_of_isDuadClass {w : W11} (hw : IsDuadClass w) : ¬ IsSex
 section Cover
 
 
-theorem duadCheck_true : Native.duadCheck () = true := Certificates.certificate89022
-
 theorem duadCheck_parts : Native.duadCoverCheck () = true ∧ Native.duadPairOrbitCheck () = true ∧
     Native.duadGrpCheck Native.duadP1Gens 128 = true ∧
     Native.duadEaCheck Native.duadP1Gens 128 = true ∧
@@ -92,7 +85,7 @@ theorem duadCheck_parts : Native.duadCoverCheck () = true ∧ Native.duadPairOrb
     Native.duadEaCheck Native.duadP2Gens 128 = true ∧
     Native.duadGrpCheck Native.duadQ3Gens 9 = true ∧ Native.duadS2Check () = true ∧
     Native.duadSatCheck () = true := by
-  have h := duadCheck_true
+  have h := Certificates.certificate89022
   simp only [Native.duadCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
@@ -224,8 +217,8 @@ theorem duad_transitive {D D' : Finset (Fin 24)} (hD : D.card = 2) (hD' : D'.car
     ∃ σ ∈ M24g, σ • D = D' := by
   obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.1 hD
   obtain ⟨a', b', hab', rfl⟩ := Finset.card_eq_two.1 hD'
-  obtain ⟨p, hp, hp0, hp1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
-  obtain ⟨q, hq, hq0, hq1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a' b' hab'
+  obtain ⟨p, hp, hp0, hp1⟩ := Monster.Schur.autPerm_maps_two' a b hab
+  obtain ⟨q, hq, hq0, hq1⟩ := Monster.Schur.autPerm_maps_two' a' b' hab'
   refine ⟨q * p⁻¹, M24g.mul_mem hq (M24g.inv_mem hp), ?_⟩
   rw [Finset.smul_finset_insert, Finset.smul_finset_singleton]
   have h1 : (q * p⁻¹) • a = a' := by
@@ -353,7 +346,7 @@ theorem card_le_four_of_forall_isDuadClass (V : Subgroup W11)
     apply hv2v1
     have h1 : setClass D2 = (setClass D1)⁻¹ := eq_inv_of_mul_eq_one_right h
     rw [h1]
-    exact inv_eq_of_mul_eq_one_right (W11_mul_self _)
+    exact inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _)
   obtain ⟨D12, hD12, hD12e⟩ := hV _ (V.mul_mem hv1 hv2) hu1
   have hi12 : (D1 ∩ D2).card = 1 :=
     card_inter_of_isDuadClass_mul hD1 hD2 hne12 ⟨D12, hD12, hD12e⟩
@@ -361,12 +354,12 @@ theorem card_le_four_of_forall_isDuadClass (V : Subgroup W11)
     (hV _ (V.mul_mem hv1 hv3) (fun h => hv3v1 (by
       have h1 : setClass D3 = (setClass D1)⁻¹ := eq_inv_of_mul_eq_one_right h
       rw [h1]
-      exact inv_eq_of_mul_eq_one_right (W11_mul_self _))))
+      exact inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _))))
   have hi23 : (D2 ∩ D3).card = 1 := card_inter_of_isDuadClass_mul hD2 hD3 hne23
     (hV _ (V.mul_mem hv2 hv3) (fun h => hv3v2 (by
       have h1 : setClass D3 = (setClass D2)⁻¹ := eq_inv_of_mul_eq_one_right h
       rw [h1]
-      exact inv_eq_of_mul_eq_one_right (W11_mul_self _))))
+      exact inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _))))
   have hD12e' : setClass D12 = setClass (symmDiff D1 D2) := by rw [hD12e, duad_setClass_mul]
   have hsd : symmDiff D1 D2 = D12 := by
     refine (duad_eq_of_setClass_eq (S := D12) (T := symmDiff D1 D2) (by rw [hD12]; decide)
@@ -380,7 +373,7 @@ theorem card_le_four_of_forall_isDuadClass (V : Subgroup W11)
     intro h
     apply hv3u
     have h1 : setClass D3 = (setClass D12)⁻¹ := eq_inv_of_mul_eq_one_right h
-    rw [h1, inv_eq_of_mul_eq_one_right (W11_mul_self _), hD12e]
+    rw [h1, inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _), hD12e]
   have hne123 : D12 ≠ D3 := fun h => hv3u (by rw [← hD12e, h])
   have hi123 : (D12 ∩ D3).card = 1 :=
     card_inter_of_isDuadClass_mul hD12 hD3 hne123 (hV _ (V.mul_mem hu12 hv3) hu3)
@@ -586,9 +579,6 @@ theorem size_duadComp (a b : Array ℕ) : (Native.duadComp a b).size = 24 := by
 theorem size_duadId : (Native.duadId ()).size = 24 := by
   simp [Native.duadId]
 
-theorem duad_repT_unique {a : Array ℕ} {σ τ : S24} (h1 : RepT a σ) (h2 : RepT a τ) : σ = τ :=
-  Equiv.ext fun i => Fin.ext ((h1 i).symm.trans (h2 i))
-
 theorem duad_arr_eq_of_repT {a b : Array ℕ} (ha : a.size = 24) (hb : b.size = 24) {σ : S24}
     (h1 : RepT a σ) (h2 : RepT b σ) : a = b := by
   apply Array.ext (ha.trans hb.symm)
@@ -623,8 +613,8 @@ theorem duad_exists_repT_of_tree (hm : gens.length = m)
       refine ⟨gp ⟨r.2.2[j]!, hgm⟩ * σ,
         Subgroup.mul_mem _ (Subgroup.subset_closure ⟨_, rfl⟩) hσ, ?_⟩
       rw [← hstp]
-      have e := getD_map_of_lt (fun g t => Native.duadComp g t) gens #[] id
-        (j := r.2.2[j]!) (by simpa using hgen)
+      have e := getD_mapT (fun g t => Native.duadComp g t) gens #[] id
+        (i := r.2.2[j]!) (by simpa using hgen)
       rw [e]
       exact repT_duadComp (hrep ⟨r.2.2[j]!, hgm⟩) hσr
 
@@ -708,7 +698,7 @@ theorem duadGrp_closure (hm : gens.length = m) (hrep : ∀ j : Fin m, RepT (gens
     have h1 : RepT (Native.duadComp (duadGrpL gens n)[i]! (duadGrpL gens n)[k]!) (x * τ) :=
       repT_duadComp hx hτ
     rw [he, hit] at h1
-    have h2 : x * τ = 1 := duad_repT_unique h1 repT_duadId
+    have h2 : x * τ = 1 := kz_repT_unique h1 repT_duadId
     have h3 : τ = x⁻¹ := eq_inv_of_mul_eq_one_right h2
     rw [← h3]
     exact hτ
@@ -730,7 +720,7 @@ theorem duadGrp_card (hm : gens.length = m) (hrep : ∀ j : Fin m, RepT (gens.ge
       have e2 := (hcl τ.1 τ.2).choose_spec.2
       have : (hcl σ.1 σ.2).choose = (hcl τ.1 τ.2).choose := congrArg Fin.val hστ
       rw [this] at e1
-      exact Subtype.ext (duad_repT_unique e1 e2)
+      exact Subtype.ext (kz_repT_unique e1 e2)
     simpa using Nat.card_le_card_of_injective idx hinj
   · let el : Fin n → Subgroup.closure (Set.range gp) := fun i =>
       ⟨(hreal i.1 i.2).choose, (hreal i.1 i.2).choose_spec.1⟩
@@ -748,21 +738,6 @@ theorem duadGrp_card (hm : gens.length = m) (hrep : ∀ j : Fin m, RepT (gens.ge
           (duadGrpL gens n).toList[j.1]'(by simpa using hj) := by simpa using h3
       exact Fin.ext ((hnd.getElem_inj_iff).1 h4)
     simpa using Nat.card_le_card_of_injective el hinj
-
-theorem duad_isPGroup_two_of_sq {H : Type*} [Group H] {K : Subgroup H} (hK : ∀ a ∈ K, a * a = 1) :
-    IsPGroup 2 K := by
-  intro a
-  exact ⟨1, Subtype.ext (by simpa [pow_two] using hK a a.2)⟩
-
-theorem duad_mul_comm_of_sq {H : Type*} [Group H] {K : Subgroup H} (h : ∀ x ∈ K, x * x = 1)
-    {x y : H}
-    (hx : x ∈ K) (hy : y ∈ K) : x * y = y * x := by
-  have hxy := h (x * y) (K.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (h x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (h y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
 
 theorem mem_duadInvs {L : Array (Array ℕ)} {n i : ℕ} :
     i ∈ Native.duadInvs L n ↔ i < n ∧ Native.duadComp L[i]! L[i]! = Native.duadId () := by
@@ -802,7 +777,7 @@ theorem duadGrp_ea (hm : gens.length = m) (hrep : ∀ j : Fin m, RepT (gens.getD
       have e1 := hrp x
       have e2 := hrp y
       rw [hxy] at e1
-      exact Subtype.ext (duad_repT_unique e1 e2)
+      exact Subtype.ext (kz_repT_unique e1 e2)
     have hinv : ∀ x : K, idx x ∈ Native.duadInvs (duadGrpL gens n) n := by
       intro x
       rw [mem_duadInvs]
@@ -815,7 +790,7 @@ theorem duadGrp_ea (hm : gens.length = m) (hrep : ∀ j : Fin m, RepT (gens.getD
       intro x y
       have h1 := repT_duadComp (hrp x) (hrp y)
       have h2 := repT_duadComp (hrp y) (hrp x)
-      rw [duad_mul_comm_of_sq hK2 y.2 x.2] at h2
+      rw [comm_of_sq hK2 y.2 x.2] at h2
       exact duad_arr_eq_of_repT (size_duadComp _ _) (size_duadComp _ _) h1 h2
     have hJ : (Finset.univ.image idx).card = Nat.card K := by
       rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Nat.card_eq_fintype_card]
@@ -841,7 +816,7 @@ theorem duadGrp_ea (hm : gens.length = m) (hrep : ∀ j : Fin m, RepT (gens.getD
     have h4 := List.toFinset_card_le (Native.duadBad (duadGrpL gens n) n)
     omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (G := K)).1 (duad_isPGroup_two_of_sq (K := K) hK2)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (G := K)).1 (isPGroup_of_mul_self (A := K) hK2)
   rw [hk] at h32 ⊢
   have hk5 : k < 5 := by
     by_contra hk5
@@ -866,7 +841,7 @@ theorem duad_card_le_sixteen_of_sylow {G : Type*} [Group G] [Finite G] {m : ℕ}
     exact hm.not_two_dvd_nat
   let T : Sylow 2 G := hS0p.toSylow hnd
   have hT : (T : Subgroup G) = S0 := IsPGroup.toSylow_coe hS0p hnd
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (duad_isPGroup_two_of_sq hA)
+  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (isPGroup_of_mul_self hA)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G T Q
   have hmem : ∀ x ∈ A, g⁻¹ * x * g ∈ S0 := by
     intro x hx
@@ -1032,7 +1007,7 @@ theorem duad_rho_inv_rho {σ : S24} (hσ : σ ∈ M24g) (w : W11) :
   rw [← MulAut.mul_apply, ← map_mul, h1, map_one, MulAut.one_apply]
 
 theorem duad_W11_mul_mul_self (a b : W11) : a * b * b = a := by
-  rw [mul_assoc, W11_mul_self, mul_one]
+  rw [mul_assoc, EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self, mul_one]
 
 theorem duad_rho_t0 {σ : S24} (hσ : σ ∈ M24g) (hs : σ • ({0, 1} : Finset (Fin 24)) = {0, 1}) :
     rho11 AutPerm le_rfl ⟨σ, hσ⟩ (setClass {0, 1}) = setClass {0, 1} := by
@@ -1184,7 +1159,7 @@ theorem duad_orbit_c0_ge : 770 ≤ (MulAction.orbit ↥Ppair duadC0).ncard := by
     (steps := Native.duadPpGens.map fun g m => Native.toddAct g m)
     (by simp [Native.duadPpGens]) duadPairOf
     (fun j a _ => by
-      rw [getD_map_of_lt _ Native.duadPpGens #[] id j.2]
+      rw [getD_mapT _ Native.duadPpGens #[] id j.2]
       exact duadPairOf_step j a) hr
   set c := r.1.toList with hc
   have hcnd : c.Nodup := List.Nodup.of_map _ hnd

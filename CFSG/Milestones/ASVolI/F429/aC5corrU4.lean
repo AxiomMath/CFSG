@@ -4,6 +4,10 @@ public import CFSG.Milestones.ASVolI.F429.aR5
 public import CFSG.Milestones.ASVolI.F429.Corr
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicCentralizer
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +58,7 @@ theorem burnsideF429a_inf_sup_inf_eq {Gp M₁ M₂ : Subgroup E} [Gp.Normal] (hg
   have hgY : g ∈ X ⊔ (M₁ ⊓ M₂) := by
     rw [htop]
     exact Subgroup.mem_top g
-  obtain ⟨x, hx, b, hb, rfl⟩ := burnsideF429a_exists_mul_eq_of_mem_sup hXn hgY
+  obtain ⟨x, hx, b, hb, rfl⟩ := sixK_mem_sup_factor hXn hgY
   have hbG : b ∈ Gp := by
     have := Gp.mul_mem (Gp.inv_mem (hXG hx)) hg
     simpa using this
@@ -79,7 +83,7 @@ theorem burnsideF429a_relIndex_sup_zpowers [Finite E] {Q : Subgroup E} {t : E}
     · rw [Nat.cast_ofNat, h0, zpow_zero]
     · rw [Nat.cast_ofNat, h1, zpow_one] at hxQ
       exact absurd hxQ htQ
-  have h1 := burnsideF429a_relIndex_sup hZN
+  have h1 := burnsideF429_relIndex_sup hZN
   rw [hQZ, Subgroup.relIndex_bot_left] at h1
   have hc1 := Subgroup.relIndex_mul_card Q (Q ⊔ Z)
   rw [inf_eq_left.2 le_sup_left] at hc1
@@ -247,7 +251,7 @@ theorem burnsideF429a_U4_pCoreOf_oPPrime_eq : pCoreOf 2 (oPPrime 2 (parP h)) = r
       burnsideF429a_sl2_eq_one_of_two h2F _ N₁ N₂ rfl rfl hA hk₁ hk₂
     exact CFSG.Quasithin.H13.U4V.mem_radQ_of_rhoF_eq_one h hX
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQL ?_ (radQ_isPGroup h)
-    exact (burnsideF429a_oPPrime_le _).trans (parP_le_normalizer_radQ h)
+    exact (burnsideF4d_oPPrime_le _).trans (parP_le_normalizer_radQ h)
 
 theorem burnsideF429a_U4_fieldAut_frobElt (τ : K ≃+* K) (g : hypSU h 2 0) :
     fieldAut h τ (frobElt h g) = frobElt h (fieldAut h τ g) := by
@@ -364,17 +368,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.Quasithin.H13.U4Par
   CFSG.ASVolI.ChF CFSG.ASVolI.ChF.ClassicalRoots
 
-theorem burnsideF429a_matrix_frob {K ι : Type} [Field K] [Fintype ι] [DecidableEq ι]
-    (σ : K →+* K) (Bm Bi : Matrix (Fin 4) (Fin 4) K) (hBiBm : Bi * Bm = 1)
-    (P : Matrix (Fin 4) ι K) (Q : Matrix ι (Fin 4) K) (hPs : P.map σ = P) (hQs : Q.map σ = Q)
-    (g : Matrix ι ι K) :
-    Bm * (Bi * (Bm * P * g * (Q * Bi)) * Bm).map σ * Bi = Bm * P * g.map σ * (Q * Bi) := by
-  have e1 : Bi * (Bm * P * g * (Q * Bi)) * Bm = P * g * Q := by
-    rw [show Bi * (Bm * P * g * (Q * Bi)) * Bm = (Bi * Bm) * P * g * Q * (Bi * Bm) by
-      simp only [Matrix.mul_assoc], hBiBm, Matrix.one_mul, Matrix.mul_one]
-  rw [e1, Matrix.map_mul, Matrix.map_mul, hPs, hQs]
-  simp only [Matrix.mul_assoc]
-
 variable {f : ℕ} {H : Type} [Group H] (mk : Marking .U4 2 f H)
 
 theorem burnsideF429a_U4_T_frob (sigma : mk.field →+* mk.field)
@@ -453,7 +446,7 @@ theorem burnsideF429a_U4_T_frob (sigma : mk.field →+* mk.field)
         (mk.basis : Matrix (Fin 4) (Fin 4) mk.field)).map sigma) *
       ((mk.basis⁻¹ : GL (Coord .U4) mk.field) : Matrix (Fin 4) (Fin 4) mk.field) = _
   rw [hT, hT']
-  exact burnsideF429a_matrix_frob sigma _ _ hBiBm _ _ hPs hQs _
+  exact burnsideF4m_matrix_frob sigma _ _ hBiBm _ _ hPs hQs _
 
 theorem burnsideF429a_U4_payload_eq {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : HypF_4_4g .U4 2 f Gp M₁ M₂) :
@@ -581,8 +574,8 @@ theorem burnsideF429a_U4_graph_elt {E : Type} [Group E] [Finite E] {Gp M₁ M₂
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Φ.injective
   have hφx : ∀ x, φ x = ((Φ x : ↥Gp) : E) := fun x => rfl
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (parP h ⊓ parP2 h).map Φ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF429_inf_eq_map Φ hB
+    rw [inf_subgroupOf', hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF4m_inf_eq_map Φ hB
   obtain ⟨t, htT, htG, ht2⟩ := burnsideF429a_exists_two_elt_not_mem hsplit hT hev
   have htM : t ∈ M₁ ⊓ M₂ := hT.1 htT
   obtain ⟨g, hg, τ, hgτ⟩ := burnsideF429a_U4_nf h Φ hP₁ hP₂ htM
@@ -655,7 +648,7 @@ theorem burnsideF429a_U4_graph_elt {E : Type} [Group E] [Finite E] {Gp M₁ M₂
     rw [← pow_two]
     simpa using hy2
   obtain ⟨p, hp, hle⟩ := F7.isSylowTwoOf_exists_conj_le hT
-    ((Subgroup.zpowers_le (H := M₁ ⊓ M₂)).mpr hyM) (isPGroup_zpowers_of_pow hy2)
+    ((Subgroup.zpowers_le (H := M₁ ⊓ M₂)).mpr hyM) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hy2)
   have hy'T : p⁻¹ * y * p ∈ T := mem_conjSub.1 (hle (Subgroup.mem_zpowers y))
   have hy'G : p⁻¹ * y * p ∉ Gp := by
     intro h'
@@ -706,7 +699,7 @@ theorem burnsideF429a_U4_corr_O2 {E : Type} [Group E] [Finite E] {Gp M₁ M₂ :
   set φ : hypSU h 2 0 →* E := Gp.subtype.comp Φ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Φ.injective
   have hφx : ∀ x, φ x = ((Φ x : ↥Gp) : E) := fun x => rfl
-  have hG₁ : Gp ⊓ M₁ = (parP h).map φ := burnsideF429_inf_eq_map Φ hP₁
+  have hG₁ : Gp ⊓ M₁ = (parP h).map φ := burnsideF4m_inf_eq_map Φ hP₁
   have hL : oPPrime 2 (Gp ⊓ M₁) = (oPPrime 2 (parP h)).map φ := by
     rw [hG₁, burnsideF4gU4Inv_oPPrime_map hφ]
   have hSG : ChF.IsSylowOf 2 (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) Gp :=
@@ -729,7 +722,7 @@ theorem burnsideF429a_U4_corr_O2 {E : Type} [Group E] [Finite E] {Gp M₁ M₂ :
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (inf_le_inf_left _ inf_le_left)
   have hSyl : ChF.IsSylowOf 2 S (Gp ⊓ M₁) := burnsideF429_isSylowOf_of_le hSG hSGM inf_le_left
   have hSL : S ≤ L := burnsideF429a_sbar_le_oPPrime hSGM
-  have hLP : L ≤ Gp ⊓ M₁ := burnsideF429a_oPPrime_le _
+  have hLP : L ≤ Gp ⊓ M₁ := burnsideF4d_oPPrime_le _
   have hSylL : ChF.IsSylowOf 2 S L := burnsideF429_isSylowOf_of_le hSyl hSL hLP
   have hTP : T ≤ Subgroup.normalizer ((Gp ⊓ M₁ : Subgroup E) : Set E) := by
     intro s hs
@@ -747,14 +740,14 @@ theorem burnsideF429a_U4_corr_O2 {E : Type} [Group E] [Finite E] {Gp M₁ M₂ :
       · have := M₁.mul_mem (M₁.mul_mem (M₁.inv_mem hsM) hxM) hsM
         simpa [mul_assoc] using this
   have hTL : T ≤ Subgroup.normalizer ((L : Subgroup E) : Set E) :=
-    burnsideF429a_le_normalizer_oPPrime hTP
+    burnsideF429_le_normalizer_oPPrime hTP
   have hLT : L ⊓ T = S := by
     refine le_antisymm (fun x hx => ?_) (le_inf hSL hST)
     rw [← hTinf]
     exact ⟨hx.2, (hLP hx.1).1⟩
   have hTsyl : ChF.IsSylowOf 2 T (L ⊔ T) := by
     refine ⟨le_sup_right, hT.2.1, ?_⟩
-    rw [burnsideF429a_relIndex_sup hTL, hLT]
+    rw [burnsideF429_relIndex_sup hTL, hLT]
     exact hSylL.2.2
   set R := pCoreOf 2 (L ⊔ T) with hRdef
   have hRT : R ≤ T := F7.isSylowTwoOf_pCoreOf_le hTsyl
@@ -799,7 +792,7 @@ theorem burnsideF429a_U4_corr_O2 {E : Type} [Group E] [Finite E] {Gp M₁ M₂ :
     rw [hL]
     rintro _ ⟨l, hl, rfl⟩
     exact Subgroup.le_normalizer_map φ (Subgroup.map_mono (parP_le_normalizer_radQ h)
-      ⟨l, burnsideF429a_oPPrime_le _ hl, rfl⟩)
+      ⟨l, burnsideF4d_oPPrime_le _ hl, rfl⟩)
   have hQ2 : IsPGroup 2 Q := (radQ_isPGroup h).map φ
   have hZ : ∀ x ∈ L, (∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ Q) → x ∈ Q := by
     intro x hx hxc
@@ -810,7 +803,7 @@ theorem burnsideF429a_U4_corr_O2 {E : Type} [Group E] [Finite E] {Gp M₁ M₂ :
     rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul] at h1
     exact (Subgroup.mem_map_iff_mem hφ).mp h1
   have hPn : parP h ≤ Subgroup.normalizer ((oPPrime 2 (parP h) : Subgroup _) : Set _) :=
-    burnsideF429a_le_normalizer_oPPrime Subgroup.le_normalizer
+    burnsideF429_le_normalizer_oPPrime Subgroup.le_normalizer
   have htc : ∀ l ∈ L, t * l * t⁻¹ * l⁻¹ ∈ Q := by
     intro l hl
     rw [hL] at hl

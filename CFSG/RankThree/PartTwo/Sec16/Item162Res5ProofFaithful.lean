@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item162Res5ProofPerm
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofA7
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -167,8 +168,8 @@ theorem le_of_faithful {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A
     normalizer_zpowers_le_normalizer_L h (three_dvd_card_of_mem_lA h h.zpowers_mem_omegaA
       h.mem_lA)
   have hSL : Sc ≤ Subgroup.normalizer (L : Set G) := hScH.trans hHL
-  have hLH : L ≤ H := hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
-  have hNC := Res162d.normalizer_le_normalizer_centralizer' L
+  have hLH : L ≤ H := hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
+  have hNC := normalizer_le_normalizer_CE L
   set R := C ⊓ (Sc ⊔ L) with hR
   have hR2 : IsPGroup 2 R := by
     intro r
@@ -188,15 +189,15 @@ theorem le_of_faithful {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A
     rw [hZ, Subgroup.mem_bot] at h2
     exact ⟨k, Subtype.ext (by simpa using h2)⟩
   have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
-    (le_inf (hD.le_normalizer.trans hNC) (le_normalizer_sup hAS hD.le_normalizer)).trans
+    (le_inf (hD.le_normalizer.trans hNC) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAS hD.le_normalizer)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hSR : Sc ≤ Subgroup.normalizer (R : Set G) :=
-    (le_inf (hSL.trans hNC) (le_normalizer_sup Subgroup.le_normalizer hSL)).trans
+    (le_inf (hSL.trans hNC) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 Subgroup.le_normalizer hSL)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   set T := Sc ⊔ R with hT
   have hT2 : IsPGroup 2 T := IsPGroup.to_sup_of_normal_right' hSc2 hR2 hSR
   have hTH : T ≤ H := sup_le hScH (inf_le_right.trans (sup_le hScH hLH))
-  have hAT : A ≤ Subgroup.normalizer (T : Set G) := le_normalizer_sup hAS hAR
+  have hAT : A ≤ Subgroup.normalizer (T : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAS hAR
   have hT3 : ¬ 3 ∣ Nat.card T := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hT2
     rw [hn]

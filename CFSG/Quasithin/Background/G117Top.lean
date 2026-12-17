@@ -38,10 +38,10 @@ theorem isPermCoreModule_of_restrictRange_top {n : ℕ} {G₀ : Subgroup (Equiv.
     obtain ⟨u, hu⟩ := hsurj ((Submodule.topEquiv (R := ZMod 2) (M := V)).symm v)
     exact ⟨u, by simp [hu]⟩
   · intro u
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff, hker]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff, hker]
   · intro γ u u' hu
     have := hequ (restrictRangeTop K γ) u u' (by simpa using hu)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [this]
     rfl
 
@@ -72,7 +72,7 @@ theorem isG2NaturalModule_of_restrictRange_top {F : Type} [Field F] [Algebra (ZM
     obtain ⟨x, hx, hπ⟩ := h1 ((Submodule.topEquiv (R := ZMod 2) (M := V)).symm v)
     exact ⟨x, hx, by simp [hπ]⟩
   · intro x hx
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff]
     exact h2 x hx
   · intro k x hx
     have := h3 (restrictRangeTop K k) x hx

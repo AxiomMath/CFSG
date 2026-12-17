@@ -40,9 +40,9 @@ theorem iso_of_swap_mod [Finite G] (h : ModData t B₀ ψ) (hF : CFSG.fittingSub
     (hlayer : layer G = L₁ ⊔ L₂) : Nonempty (↥L₁ ≃* ↥B₀) := by
   subst hL₂
   have hsimple : IsSimpleGroup ↥L₁ := component_isSimple hF hL₁
-  have hL₂c : IsComponent (L₁.map (MulAut.conj t).toMonoidHom) := isComponent_conj hL₁ t
+  have hL₂c : IsComponent (L₁.map (MulAut.conj t).toMonoidHom) := CGT.PushingUpLit.CGT6.isComponent_map_conj hL₁ t
   have hcom : ∀ a ∈ L₁, ∀ b ∈ L₁.map (MulAut.conj t).toMonoidHom, a * b = b * a :=
-    component_commute hL₁ hL₂c hne
+    ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hL₁ hL₂c hne
   have hdisj : L₁ ⊓ L₁.map (MulAut.conj t).toMonoidHom = ⊥ :=
     component_inf_eq_bot hF hL₁ hL₂c hne
   have hrange : (diagHom t hcom rfl).range =
@@ -136,7 +136,7 @@ theorem dichotomy_mod [Finite G] (h : ModData t B₀ ψ) (hF : CFSG.fittingSubgr
   obtain ⟨L₁, hL₁⟩ := exists_component hF ⟨t, h.t_ne⟩
   obtain ⟨L₂, hL₂def⟩ : ∃ L₂ : Subgroup G, L₂ = L₁.map (MulAut.conj t).toMonoidHom :=
     ⟨_, rfl⟩
-  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact isComponent_conj hL₁ t
+  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL₁ t
   have hR : Rest G L₁ L₂ = ⊥ := by rw [hL₂def]; exact rest_eq_bot_mod h hF hL₁
   have hE : layer G = L₁ ⊔ L₂ := by rw [layer_eq_sup_rest hL₁ hL₂, hR, sup_bot_eq]
   by_cases hsw : L₂ = L₁
@@ -149,7 +149,7 @@ theorem dichotomy_mod [Finite G] (h : ModData t B₀ ψ) (hF : CFSG.fittingSubgr
     exact ⟨L₁, hFix, h.le_imgOf_of_fixedData hFix⟩
   · right
     have hne : L₁ ≠ L₂ := fun h1 => hsw h1.symm
-    exact ⟨L₁, L₂, ⟨hL₁, hL₂def, hne, hE, component_commute hL₁ hL₂ hne,
+    exact ⟨L₁, L₂, ⟨hL₁, hL₂def, hne, hE, ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hL₁ hL₂ hne,
       component_inf_eq_bot hF hL₁ hL₂ hne, iso_of_swap_mod h hF hL₁ hL₂def hne hE⟩⟩
 
 end CFSG.EvenSporadicStandard.M24Std.KForm.Mod

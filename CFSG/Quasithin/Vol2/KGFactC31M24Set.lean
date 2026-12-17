@@ -96,7 +96,7 @@ theorem card_map (H : Subgroup G₀) : Nat.card (H.map f) = Nat.card H :=
   Subgroup.card_map_of_injective hf.inj
 
 theorem card_A [Finite A] : Nat.card A = 244823040 := by
-  rw [← Nat.card_congr hf.equiv.toEquiv, CFSG.Sporadic.Schreier.m24_card]
+  rw [← Nat.card_congr hf.equiv.toEquiv, CFSG.Sporadic.Mathieu.card_M24]
 
 theorem isSimpleGroup : IsSimpleGroup A := by
   have : IsSimpleGroup NativeSporadic.M24 := CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2

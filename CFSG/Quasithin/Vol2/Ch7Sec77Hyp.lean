@@ -12,17 +12,6 @@ open CFSG.Open CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.H.S77
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-omit [Finite G] in
-theorem oTwoUpper_oTwoUpper (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun _ hx =>
-    mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2)
-
-theorem eq_one_of_pow_three_of_pow_two_pow {Ω : Type*} [Monoid Ω] {y : Ω} {n : ℕ}
-    (h3 : y ^ 3 = 1) (h2 : y ^ 2 ^ n = 1) : y = 1 := by
-  have h : y ^ Nat.gcd 3 (2 ^ n) = 1 := pow_gcd_eq_one.mpr ⟨h3, h2⟩
-  rwa [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right n (by norm_num : Nat.Coprime 3 2)),
-    pow_one] at h
-
 namespace Setup
 
 variable (S : Setup T L I)
@@ -51,7 +40,7 @@ theorem LT_le_normalizer_Q : L ⊔ T ≤ Subgroup.normalizer
 theorem normalizer_le_of_le {C : Subgroup G} (hC2 : IsPGroup 2 C) (hC1 : C ≠ ⊥)
     (hLT : L ⊔ T ≤ Subgroup.normalizer (C : Set G)) :
     Subgroup.normalizer (C : Set G) ≤ fsuM T L := by
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (C : Set G))
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C : Set G))
     ⟨C, hC1, hC2, rfl⟩
   have hEq : M' = fsuM T L := S.uniq.2 M' ⟨hM', hLT.trans hle⟩
   exact hEq ▸ hle
@@ -61,7 +50,7 @@ theorem cgsIn_Q_le (H : Subgroup G) :
   refine iSup_le fun C => iSup_le fun hCQ => iSup_le fun hC1 => iSup_le fun hchar => ?_
   have hCN : Subgroup.normalizer ((T ⊓ Subgroup.centralizer (fsuV T I : Set G) : Subgroup G) :
       Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h := normalizer_le_normalizer_map_of_characteristic
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf (T ⊓ Subgroup.centralizer (fsuV T I : Set G)))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCQ] at h
   have hN : Subgroup.normalizer (C : Set G) ≤ fsuM T L :=
@@ -157,7 +146,7 @@ theorem isSylowTwoOf_Q : IsSylowTwoOf (T ⊓ Subgroup.centralizer (fsuV T I : Se
     have hkeq : (⟨_, hkX⟩ : ↥X) = ⟨θ, hθX⟩ * ⟨x, hxX⟩ * (⟨θ, hθX⟩ : ↥X)⁻¹ * (⟨x, hxX⟩ : ↥X)⁻¹ :=
       rfl
     have hχk : χ ⟨_, hkX⟩ = 1 := by
-      refine eq_one_of_pow_three_of_pow_two_pow (n := n) ?_ ?_
+      refine ComponentClassification.AS81.Sec2.eq_one_of_pow_three_of_pow_two_pow (m := n) ?_ ?_
       · rw [hkeq, map_mul, map_mul, map_mul, map_inv, map_inv]
         exact gl2_comm_pow_three _ _
       · rw [← map_pow, hkn, map_one]
@@ -173,7 +162,7 @@ theorem isSylowTwoOf_Q : IsSylowTwoOf (T ⊓ Subgroup.centralizer (fsuV T I : Se
       have := congrArg Subtype.val hm
       simpa using this)
     have hχx : χ ⟨x, hxX⟩ = 1 :=
-      eq_one_of_pow_three_of_pow_two_pow hχx3 (by rw [← map_pow, hxm, map_one])
+      ComponentClassification.AS81.Sec2.eq_one_of_pow_three_of_pow_two_pow hχx3 (by rw [← map_pow, hxm, map_one])
     have hb : blk (φ ⟨x, hxX⟩ : SL32) = 1 := by
       have h1 : (χ ⟨x, hxX⟩ : Matrix (Fin 2) (Fin 2) (ZMod 2)) = 1 := by rw [hχx]; rfl
       rwa [hχ, MonoidHom.comp_apply, coe_blkHom] at h1
@@ -195,7 +184,7 @@ theorem hypC23 : HypC23 H (T ⊓ Subgroup.centralizer (fsuV T I : Set G)) (fsuM 
   have hL₀n : ((oTwoUpper (L ⊓ Subgroup.centralizer (Vp : Set G))).subgroupOf
       (fsuM T L ⊓ H)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hL₀MH).2 C.le_normalizer_L0
-  obtain ⟨hsyl, hrad⟩ := c1_2_four (oTwoUpper_oTwoUpper _).symm hL₀MH hL₀n C.isSylowTwoOf_Q
+  obtain ⟨hsyl, hrad⟩ := c1_2_four (S15221.oTwoUpper_idem_eq _).symm hL₀MH hL₀n C.isSylowTwoOf_Q
     S.Q_ne_bot
   have hNQ : Subgroup.normalizer (Q : Set G) ≤ fsuM T L :=
     S.normalizer_le_of_le S.isPGroup_Q S.Q_ne_bot S.LT_le_normalizer_Q

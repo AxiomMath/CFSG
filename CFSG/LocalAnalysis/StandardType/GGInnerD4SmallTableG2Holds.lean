@@ -81,6 +81,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87Res2Proof418
 public import CFSG.RankThree.PartTwo.Sec8.Item87Res2ProofCent
 public import CFSG.RankThree.PartTwo.Sec8.Item87Res2ProofField
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairSetup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LieType.Universal.Unitary.Model
 
 public section
 
@@ -89,79 +92,18 @@ namespace CFSG.StandardType.GGInnerD4SmallParts
 open CFSG CFSG.Assembly CFSG.StandardType CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.RankThree.PartTwo.Sec12
 
-private theorem ltrsm6_ggAutFixedSubgroup_conj {X : Type*} [Group X] (s : X) :
-    ggAutFixedSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set X) := by
-  ext g
-  rw [mem_ggAutFixedSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact eq_comm
-
-private theorem ltrsm6_map_centralizer_singleton {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (s : A) :
-    (Subgroup.centralizer ({s} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e s} : Set B) := by
-  ext b
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
-    show e.toMonoidHom a * e.toMonoidHom s = e.toMonoidHom s * e.toMonoidHom a
-    simpa only [map_mul] using congrArg e.toMonoidHom ha
-  · intro hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hb ⊢
-    have h := congrArg e.symm hb
-    simp only [map_mul, MulEquiv.symm_apply_apply] at h
-    exact h
-
-private theorem ltrsm6_ringChar_eq_two {K : Type} [Field K] [Finite K] {N : ℕ}
-    (hK : Nat.card K = 2 ^ N) : ringChar K = 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hp, hm⟩ := FiniteField.card K (ringChar K)
-  rw [← Nat.card_eq_fintype_card, hK] at hm
-  have hd : ringChar K ∣ 2 ^ N := by
-    rw [hm]
-    exact dvd_pow_self _ (by have := m.pos; omega)
-  exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
-
-private theorem ltrsm6_two_pow_mod_three (N : ℕ) :
-    (2 ^ N) % 3 = if Even N then 1 else 2 := by
-  induction N with
-  | zero => norm_num
-  | succ n ih =>
-    rcases Nat.even_or_odd n with hn | hn
-    · have h1 : (2 ^ n) % 3 = 1 := by rw [ih, ite_eq_left hn]
-      have h2 : ¬ Even (n + 1) := by
-        rw [Nat.even_iff] at hn ⊢; omega
-      rw [ite_eq_right h2, pow_succ, Nat.mul_mod, h1]
-    · have hne : ¬ Even n := by
-        rw [Nat.even_iff]
-        rw [Nat.odd_iff] at hn
-        omega
-      have h1 : (2 ^ n) % 3 = 2 := by rw [ih, ite_eq_right hne]
-      have h2 : Even (n + 1) := by
-        rw [Nat.even_iff]
-        rw [Nat.odd_iff] at hn
-        omega
-      rw [ite_eq_left h2, pow_succ, Nat.mul_mod, h1]
-
-private theorem ltrsm6_center_statedSL (d : ℕ) (K : Type) [Field K] :
-    Subgroup.center (CFSG.Open.StatedSL d K) =
-      (CFSG.Open.StatedScalars (Fin d) K).subgroupOf (CFSG.Open.StatedSL d K) :=
-  CFSG.Quasithin.H13.A5.center_statedSL_eq_statedScalars d K
-
 private theorem ltrsm6_quot_center_statedSL {X : Type} [Group X] {d : ℕ} {K : Type} [Field K]
     (e : X ≃* CFSG.Open.StatedSL d K) :
     Nonempty (X ⧸ Subgroup.center X ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSL d K)) :=
   ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
-    (QuotientGroup.quotientMulEquivOfEq (ltrsm6_center_statedSL d K))⟩
+    (QuotientGroup.quotientMulEquivOfEq (Quasithin.H13.A5.center_statedSL_eq_statedScalars d K))⟩
 
 private theorem ltrsm6_quot_center_statedSU3 {X : Type} [Group X] {K : Type} [Field K]
     [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) (e : X ≃* CFSG.Open.StatedSU 3 q K) :
     Nonempty (X ⧸ Subgroup.center X ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 q K)) :=
   ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
     (QuotientGroup.quotientMulEquivOfEq
-      (CFSG.HardMathSupport.Solomon.Proving.center_statedSU_three_eq_scalars hK))⟩
+      (ASVolI.burnsideTA12_center_statedSU_eq hK))⟩
 
 private theorem ltrsm6_ggHasLabel_typeA_proj {X : Type} [Group X] {r N : ℕ} {K : Type} [Field K]
     [Finite K] (hr : 1 ≤ r) (hN : 2 ≤ N) (hK : Nat.card K = 2 ^ N)
@@ -220,7 +162,7 @@ private theorem ltrsm6_ggHasLabel_quot_map {X Y : Type} [Group X] [Group Y] (e :
       (Subgroup.equivMapOfInjective L e.toMonoidHom e.injective)
       (Subgroup.map_center_eq _)⟩
   obtain ⟨e'⟩ := hcongr
-  exact ggHasLabel_of_mulEquiv e'.symm h
+  exact ggTP_hasLabel_of_mulEquiv e'.symm h
 
 private theorem ltrsm6_adjoint_short
     {K : Type} [Field K] [Finite K] {N : ℕ}
@@ -232,7 +174,7 @@ private theorem ltrsm6_adjoint_short
     ∃ out : LargeEvenLabel, LargeEvenInLambda2 out ∧
       (out = ⟨.A, 1, N⟩ ∨ out = S2MathAs51600Small.A2Label N) ∧
       GGHasLabel out (↥L ⧸ Subgroup.center ↥L) := by
-  have hK3 : ringChar K ≠ 3 := by rw [ltrsm6_ringChar_eq_two hK]; decide
+  have hK3 : ringChar K ≠ 3 := by rw [exc_ringChar_two hK]; decide
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
@@ -291,7 +233,7 @@ private theorem ltrsm6_adjoint_long
     ∃ out : LargeEvenLabel, LargeEvenInLambda2 out ∧
       (out = ⟨.A, 1, N⟩ ∨ out = S2MathAs51600Small.A2Label N) ∧
       GGHasLabel out (↥L ⧸ Subgroup.center ↥L) := by
-  have hK3 : ringChar K ≠ 3 := by rw [ltrsm6_ringChar_eq_two hK]; decide
+  have hK3 : ringChar K ≠ 3 := by rw [exc_ringChar_two hK]; decide
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
@@ -361,7 +303,7 @@ private theorem ltrsm6_adjoint_component
       exact hs1 ((MulAut.conj c).injective h')
     have hLz : IsComponentOf (L.map (MulAut.conj c).toMonoidHom)
         (Subgroup.centralizer ({c * s * c⁻¹} : Set (adjointGroup .G2 K))) := by
-      rw [← MulAut.conj_apply c s, ← ltrsm6_map_centralizer_singleton (MulAut.conj c) s]
+      rw [← MulAut.conj_apply c s, ← map_centralizer_singleton_eq (MulAut.conj c) s]
       exact CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective
         hL (MulAut.conj c).toMonoidHom (MulAut.conj c).injective
     obtain ⟨out, hout, hdisj, hhas⟩ := ltrsm6_adjoint_short hK hN hc hz3 hz1 hLz
@@ -377,7 +319,7 @@ private theorem ltrsm6_adjoint_component
       exact hs1 ((MulAut.conj c).injective h')
     have hLz : IsComponentOf (L.map (MulAut.conj c).toMonoidHom)
         (Subgroup.centralizer ({c * s * c⁻¹} : Set (adjointGroup .G2 K))) := by
-      rw [← MulAut.conj_apply c s, ← ltrsm6_map_centralizer_singleton (MulAut.conj c) s]
+      rw [← MulAut.conj_apply c s, ← map_centralizer_singleton_eq (MulAut.conj c) s]
       exact CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective
         hL (MulAut.conj c).toMonoidHom (MulAut.conj c).injective
     obtain ⟨out, hout, hdisj, hhas⟩ := ltrsm6_adjoint_long hK hN hc hz3 hz1 hLz
@@ -442,12 +384,12 @@ private theorem ltrsm6_markedModel_component
     rw [h1, map_one] at hr
     exact hτ1 hr.symm
   have hfix : ggAutFixedSubgroup τ = Subgroup.centralizer ({r} : Set R) := by
-    rw [← hr, ltrsm6_ggAutFixedSubgroup_conj r]
+    rw [← hr, D4Inner.four_ggAutFixed_conj r]
   have hLcomp' : IsComponentOf L (Subgroup.centralizer ({r} : Set R)) := by
     rwa [← hfix]
   have hLmap : IsComponentOf (L.map e.toMonoidHom)
       (Subgroup.centralizer ({e r} : Set (adjointGroup .G2 K))) := by
-    rw [← ltrsm6_map_centralizer_singleton e r]
+    rw [← map_centralizer_singleton_eq e r]
     exact CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective
       hLcomp' e.toMonoidHom e.injective
   have hes3 : (e r) ^ 3 = 1 := by rw [← map_pow, hr3, map_one]

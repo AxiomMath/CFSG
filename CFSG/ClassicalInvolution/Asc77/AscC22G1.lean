@@ -20,7 +20,7 @@ theorem comm_sq (c : Ctx p f Ω W) (ρ σ : Rep Ω W) {z t g : G}
     σ.r * g * σ.r⁻¹ * g⁻¹ ∈ σ.K ⊓ W ∧
       (σ.r * g * σ.r⁻¹ * g⁻¹) * (σ.r * g * σ.r⁻¹ * g⁻¹) = t := by
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy => c.comm_W x hx y hy
-  have hgsq : g * g = z := sq_eq_involution_of_orderOf_four hz hg.1 hg4
+  have hgsq : g * g = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hg.1 hg4
   have hgW : g ∈ W := hg.2
   have hz2 : z * z = 1 := hz.sq
   have hxW : σ.r * g * σ.r⁻¹ ∈ W :=

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3Irr
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairRes3Cent
 import CFSG.LocalAnalysis.AGLEmbedding.LemmaBGlue
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,14 +63,14 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.commutative_barM_of_le_sup
   have hRB : Rb ≤ Bb := barM_mono fun r hr => by
     rw [h.normalizer_twoCore_H]
     exact h.le_H hr
-  have hRp : IsPGroup 3 Rb := isPGroup_barM h.isPGroup_R
+  have hRp : IsPGroup 3 Rb := HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of h.isPGroup_R
   have hR3 : ∀ x ∈ Rb, IsPGroup 3 (Subgroup.zpowers x) := fun x hx =>
     hRp.to_le (Subgroup.zpowers_le.mpr hx)
   have hRN : Rb ≤ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun x hx =>
     h.mem_normalizer_weakSBlock_of_isPGroup hH hthree hL (hR3 x hx)
   have hLC : ∀ l ∈ Lb, ∀ c ∈ Cb, l * c = c * l := fun l hl c hc =>
     (Subgroup.mem_centralizer_iff.mp hc l hl)
-  have hNC := normalizer_le_normalizer_centralizer_res3 Lb
+  have hNC := normalizer_le_centralizer_normalizer Lb
   have hRCn : Rb ≤ Subgroup.normalizer (Cb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun r hr =>
     hNC (hRN hr)
   have hLCn : Lb ≤ Subgroup.normalizer (Cb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun l hl =>
@@ -86,7 +88,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.commutative_barM_of_le_sup
       obtain ⟨r, hr, c, hc, rfl⟩ := hd'
       obtain ⟨k, hk⟩ := hRp ⟨r, hr⟩
       have hk' : r ^ 3 ^ k = 1 := congrArg Subtype.val hk
-      obtain ⟨c', hc', hpow⟩ := pow_mem_mul_of_mem_normalizer (hRCn hr) hc (3 ^ k)
+      obtain ⟨c', hc', hpow⟩ := pow_mul_mem_of_mem_normalizer (hRCn hr) hc (3 ^ k)
       exact ⟨k, D.pow_mem hd _, by rw [hpow, hk', one_mul]; exact hc'⟩
     · intro T hTD hT3 a ha b hb
       exact congrArg Subtype.val
@@ -106,7 +108,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.commutative_barM_of_le_sup
       obtain ⟨r, hr, l, hl, rfl⟩ := he'
       obtain ⟨k, hk⟩ := hRp ⟨r, hr⟩
       have hk' : r ^ 3 ^ k = 1 := congrArg Subtype.val hk
-      obtain ⟨l', hl', hpow⟩ := pow_mem_mul_of_mem_normalizer (hRN hr) hl (3 ^ k)
+      obtain ⟨l', hl', hpow⟩ := pow_mul_mem_of_mem_normalizer (hRN hr) hl (3 ^ k)
       exact ⟨k, E.pow_mem he _, by rw [hpow, hk', one_mul]; exact hl'⟩
     · intro T hTE hT3
       have hTC : T ≤ Cb := hTE.trans inf_le_left
@@ -162,7 +164,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.commutative_barM_of_one_weakSBlock
       T ≤ barM M (Subgroup.normalizer (pCoreOf 2 H : Set G) ⊓ L) → IsPGroup 3 T →
         IsElemAbelian 3 T) :
     ∀ x ∈ barM M R, ∀ x' ∈ barM M R, x * x' = x' * x := by
-  have hRp : IsPGroup 3 (barM M R) := isPGroup_barM h.isPGroup_R
+  have hRp : IsPGroup 3 (barM M R) := HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of h.isPGroup_R
   exact h.commutative_barM_of_le_sup h84 h86 hD2 hH hthree hL hk1
     (fun x hx => ho x (h.mem_normalizer_weakSBlock_of_isPGroup hH hthree hL
       (hRp.to_le (Subgroup.zpowers_le.mpr hx))) (hRp.to_le (Subgroup.zpowers_le.mpr hx))) hy hP

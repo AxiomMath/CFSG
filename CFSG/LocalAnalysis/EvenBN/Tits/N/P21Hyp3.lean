@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Frob
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,21 +17,10 @@ section Elementary
 
 variable {Y : Type*} [Group Y]
 
-theorem p21_centralizer_le_normalizer_zpowers (t : Y) :
-    centralizer ({t} : Set Y) ≤ normalizer ((zpowers t : Subgroup Y) : Set Y) := by
-  have h : centralizer ({t} : Set Y) = centralizer ((zpowers t : Subgroup Y) : Set Y) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [h]
-  exact Subgroup.centralizer_le_normalizer _
-
-theorem p21_closure_pair (a b : Y) : closure ({a, b} : Set Y) = zpowers a ⊔ zpowers b := by
-  rw [← Set.singleton_union, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
-
 theorem p21_closure_three (t u x : Y) :
     closure ({t, u, x} : Set Y) = zpowers t ⊔ (zpowers x ⊔ zpowers u) := by
   rw [← Set.singleton_union, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    p21_closure_pair, sup_comm (zpowers u)]
+    closure_pair_eq, sup_comm (zpowers u)]
 
 end Elementary
 
@@ -42,12 +35,12 @@ theorem p21_secTwoHyp {t u x : Y} (htt : t * t = 1) (ht1 : t ≠ 1) (hF : P5.IsF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hu_c : u ∈ centralizer ({t} : Set Y) := by
     rw [hcent]
-    exact mem_sup_right (mem_sup_right (mem_zpowers u))
+    exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers u))
   have hcom : t * u = u * t := (mem_centralizer_singleton_iff.1 hu_c).symm
   have ht2 : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
   have hdisj' : Disjoint (zpowers t) (zpowers u) := hdisj.mono_right le_sup_right
-  have hR : secTwoR t u = zpowers t ⊔ zpowers u := p21_closure_pair t u
-  have hcn := p21_centralizer_le_normalizer_zpowers t
+  have hR : secTwoR t u = zpowers t ⊔ zpowers u := closure_pair_eq t u
+  have hcn := ggSix_centralizer_le_normalizer_zpowers t
   have hRcard : Nat.card (secTwoR t u) = 8 := by
     rw [hR, CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _
       (((zpowers_le).2 hu_c).trans hcn) hdisj', Nat.card_zpowers, Nat.card_zpowers, ht2,
@@ -65,7 +58,7 @@ theorem p21_secTwoHyp {t u x : Y} (htt : t * t = 1) (ht1 : t ≠ 1) (hF : P5.IsF
     have h1 : t ∈ zpowers t := mem_zpowers t
     have h2 : t ∈ zpowers x ⊔ zpowers u := by
       rw [← h]
-      exact mem_sup_right (Subgroup.pow_mem _ (mem_zpowers u) 2)
+      exact Subgroup.mem_sup_right (Subgroup.pow_mem _ (mem_zpowers u) 2)
     exact ht1 (Subgroup.disjoint_def.1 hdisj h1 h2)
   refine ⟨ht2, hF.orderOf_y, hcom, hsq, ?_, ?_, ?_⟩
   · rw [hR, hcent]

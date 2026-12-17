@@ -5,7 +5,6 @@ public import CFSG.Quasithin.Recognition.RuRank3T1CertInputs
 public import CFSG.Quasithin.Recognition.RuRank3RuAut
 public import CFSG.Sporadic.Schreier.TitsIso
 public import CFSG.Sporadic.Schreier.TitsPrim
-public import Certificates.Certificate7088
 import Certificates.Kernel.RuT1.Data
 import Certificates.Data.Kernel.TitsOver.Check
 import Certificates.Kernel.Sporadic.Tits.Words2264
@@ -19,15 +18,11 @@ import Certificates.Kernel.TitsOver.TitsBase
 import CFSG.LocalAnalysis.StandardType.TitsGeneratorsBase
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Certificate2247
-public import Certificates.Certificate2249
-public import Certificates.Certificate2253
 public import Certificates.Certificate2264
-public import Certificates.Certificate7045
-public import Certificates.Certificate7046
-public import Certificates.Certificate7047
 public import Certificates.Certificate7050
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
+import Certificates.Kernel.TitsOver.Five.Over7088
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -161,7 +156,7 @@ theorem titsA_sylow_five_overgroup
     have htop : (⊤ : Subgroup titsD).map titsD.subtype = titsD := by
       rw [Subgroup.map_top titsD.subtype, Subgroup.range_subtype]
     exact (Subgroup.map_subtype_inj (H := titsD)).mp (heq.trans htop.symm)
-  obtain ⟨d, hdD, hd⟩ := Certificates.certificate7088 K₁ (Subgroup.map_subtype_le _)
+  obtain ⟨d, hdD, hd⟩ := CertificateChecks.KernelTitsOver.Over7088.c7088 K₁ (Subgroup.map_subtype_le _)
     (hc₁ ▸ t1_dvd_card_comap h25) (hc₁ ▸ hK₀card) htop₁
   have hdA : d ∈ titsA := titsD_le_titsA hdD
   have hmemK₁ : ∀ y : Equiv.Perm (Fin 1755), y ∈ K₁ ↔ d⁻¹ * y * d ∈ titsK0 := by

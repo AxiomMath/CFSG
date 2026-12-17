@@ -8,6 +8,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Ref
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Normalizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Normalizer
 
 public section
 
@@ -25,7 +27,7 @@ open scoped commutatorElement
 
 @[expose] noncomputable def uc22s2112r34q35_signs (ι : Type) [Fintype ι] [DecidableEq ι]
     (K : Type) [Field K] : Subgroup (GL ι K) :=
-  (TauCeti.diagGL.comp (MonoidHom.compLeft (Units.map (Int.castRingHom K).toMonoidHom) ι)).range
+  (Matrix.GeneralLinearGroup.diagonal.comp (MonoidHom.compLeft (Units.map (Int.castRingHom K).toMonoidHom) ι)).range
 
 @[expose] def uc22s2112r34q35_W (κ : Type) [DecidableEq κ] (k₀ k₁ : κ) :
     Subgroup (Perm (Fin 4 ⊕ κ)) :=
@@ -37,7 +39,7 @@ open scoped commutatorElement
 
 @[expose] noncomputable def uc22s2112r34q35_z1 (κ : Type) [Fintype κ] [DecidableEq κ]
     (K : Type) [Field K] : GL (Fin 4 ⊕ κ) K :=
-  TauCeti.diagGL (Sum.elim (fun _ => -1) (fun _ => 1))
+  Matrix.GeneralLinearGroup.diagonal (Sum.elim (fun _ => -1) (fun _ => 1))
 
 @[expose] def uc22s2112r34q35_permTest (κ : Type) [DecidableEq κ] (k₀ k₁ : κ) :
     Fin 3 → Perm (Fin 4 ⊕ κ) :=
@@ -95,13 +97,13 @@ private theorem uc22s2112r34q35_diagGL_mem_isometry {M K : Type} [Fintype M]
     [DecidableEq M] [Field K] (c : M → K) (Q : (M → K) → K)
     (hQ : ∀ v, Q v = ∑ l, c l * v l ^ 2) (d : M → Kˣ)
     (hd : ∀ l, ((d l : K)) ^ 2 = 1) :
-    TauCeti.diagGL d ∈ CFSG.PGLModel.orthogonalGroup Q := by
+    Matrix.GeneralLinearGroup.diagonal d ∈ CFSG.PGLModel.orthogonalGroup Q := by
   rw [CFSG.PGLModel.mem_orthogonalGroup_iff]
   intro v
   rw [hQ, hQ]
-  have hmul : ((TauCeti.diagGL d : GL M K) : Matrix M M K) *ᵥ v =
+  have hmul : ((Matrix.GeneralLinearGroup.diagonal d : GL M K) : Matrix M M K) *ᵥ v =
       fun l => (d l : K) * v l := by
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     funext i
     rw [Matrix.mulVec_diagonal]
   rw [hmul]
@@ -163,9 +165,9 @@ private theorem uc22s2112r34q35_card_signs {ι K : Type} [Fintype ι] [Decidable
     [Field K] (h2 : (2 : K) ≠ 0) :
     Nat.card (uc22s2112r34q35_signs ι K) = 2 ^ Fintype.card ι := by
   let φ : (ι → ℤˣ) →* GL ι K :=
-    TauCeti.diagGL.comp (MonoidHom.compLeft (Units.map (Int.castRingHom K).toMonoidHom) ι)
+    Matrix.GeneralLinearGroup.diagonal.comp (MonoidHom.compLeft (Units.map (Int.castRingHom K).toMonoidHom) ι)
   have hφ : Function.Injective φ :=
-    TauCeti.diagGL_injective.comp fun ε ε' h => by
+    Matrix.GeneralLinearGroup.diagonal_injective.comp fun ε ε' h => by
       funext i
       exact uc22s2112r34q35_units_map_int_cast_injective h2 (congrFun h i)
   have hcard : Nat.card (uc22s2112r34q35_signs ι K) = Nat.card (ι → ℤˣ) := by
@@ -231,14 +233,6 @@ theorem uc22s2112r34q35_statedOmega_le {ι : Type} [Fintype ι] [DecidableEq ι]
     CFSG.MatrixModel.isometryCore Q
   exact Subgroup.commutator_le_self _
 
-theorem uc22s2112r34q35_det_eq_one_of_mem_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] {Q : (ι → K) → K} {g : GL ι K} (hg : g ∈ StatedOmega Q) :
-    (g : Matrix ι ι K).det = 1 := by
-  have hg' : g ∈ commutator (GL ι K) :=
-    (Subgroup.commutator_mono (le_top : CFSG.MatrixModel.isometryCore Q ≤ ⊤) le_top) hg
-  have hdet := Group.Abelianization.commutator_le_ker Matrix.GeneralLinearGroup.det hg'
-  simpa using congrArg Units.val (MonoidHom.mem_ker.mp hdet)
-
 private theorem uc22s2112r34q35_Q7_smul {K : Type} [Field K] (e : K) (c : K)
     (v : Fin 4 ⊕ Fin 3 → K) :
     uc22s2112r34q35_Q7 e (c • v) = c ^ 2 * uc22s2112r34q35_Q7 e v := by
@@ -277,8 +271,8 @@ private theorem uc22s2112r34q35_Q8_single {K : Type} [Field K] (e : K) :
 
 private theorem uc22s2112r34q35_signs_apply {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (ε : ι → ℤˣ) :
-    (TauCeti.diagGL.comp (MonoidHom.compLeft (Units.map (Int.castRingHom K).toMonoidHom) ι)) ε =
-      TauCeti.diagGL (fun l => Units.map (Int.castRingHom K).toMonoidHom (ε l)) := by
+    (Matrix.GeneralLinearGroup.diagonal.comp (MonoidHom.compLeft (Units.map (Int.castRingHom K).toMonoidHom) ι)) ε =
+      Matrix.GeneralLinearGroup.diagonal (fun l => Units.map (Int.castRingHom K).toMonoidHom (ε l)) := by
   rw [MonoidHom.comp_apply]
   rfl
 
@@ -347,7 +341,7 @@ private theorem uc22s2112r34q35_disjoint_signs_W_map {κ : Type} [Fintype κ]
     have hi' : π i ≠ i := by simpa using hi
     have h1 := uc22s2112r34q35_permutationGL_apply_self (K := K) π i
     rw [← hε, uc22s2112r34q35_signs_apply] at h1
-    rw [TauCeti.diagGL_coe] at h1
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply] at h1
     rw [Matrix.diagonal_apply_ne _ hi'] at h1
     exact absurd h1.symm one_ne_zero
   rw [hπ, map_one]
@@ -466,7 +460,7 @@ theorem uc22s2112r34q35_exists_sylow_T7 {K : Type} [Field K] [Finite K] (h2 : (2
   have hΩnormal : (Ω.subgroupOf O).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hΩle).mpr
       (Subgroup.normalizer_commutator_ge_left (H₁ := O) (H₂ := O))
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal S₀
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal S₀
     (Ω.subgroupOf O)
   let e' : Ω.subgroupOf O ≃* Ω := Subgroup.subgroupOfEquivOfLe hΩle
   have hsurj : Function.Surjective e'.toMonoidHom := fun y => ⟨e'.symm y, e'.apply_symm_apply y⟩
@@ -502,7 +496,7 @@ theorem uc22s2112r34q35_exists_sylow_T8 {K : Type} [Field K] [Finite K] (h2 : (2
   have hΩnormal : (Ω.subgroupOf O).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hΩle).mpr
       (Subgroup.normalizer_commutator_ge_left (H₁ := O) (H₂ := O))
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal S₀
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal S₀
     (Ω.subgroupOf O)
   let e' : Ω.subgroupOf O ≃* Ω := Subgroup.subgroupOfEquivOfLe hΩle
   have hsurj : Function.Surjective e'.toMonoidHom := fun y => ⟨e'.symm y, e'.apply_symm_apply y⟩
@@ -570,71 +564,17 @@ theorem uc22s2112r34q35_isPGroup_scalars_Q8 {K : Type} [Field K] (e : K) :
       Matrix.GeneralLinearGroup.scalar (Fin 4 ⊕ Fin 4) c := hc.symm
   rw [hgl, ← map_pow, hc2, map_one]
 
-private theorem uc22s2112r34q35_negCoordGL_singleton_mul_self {ι K : Type*} [Fintype ι]
-    [DecidableEq ι] [Field K] (r : ι) :
-    negCoordGL (K := K) {r} * negCoordGL (K := K) {r} = 1 := by
-  simp only [negCoordGL]
-  rw [← map_mul, ← map_one (TauCeti.diagGL (k := K) (ι := ι))]
-  refine congrArg (TauCeti.diagGL (k := K) (ι := ι)) ?_
-  funext i
-  simp only [Pi.mul_apply, Pi.one_apply]
-  split_ifs <;> simp
-
-private theorem uc22s2112r34q35_negCoordGL_singleton_mul_singleton {ι K : Type*}
-    [Fintype ι] [DecidableEq ι] [Field K] {r s : ι} (hrs : r ≠ s) :
-    negCoordGL (K := K) {r} * negCoordGL (K := K) {s} = negCoordGL (K := K) {r, s} := by
-  simp only [negCoordGL]
-  rw [← map_mul]
-  refine congrArg (TauCeti.diagGL (k := K) (ι := ι)) ?_
-  funext i
-  by_cases hir : i = r
-  · subst hir
-    simp [hrs]
-  by_cases his : i = s
-  · subst his
-    simp [hir]
-  · simp [hir, his]
-
-private theorem uc22s2112r34q35_swap_conj_negCoordGL_singleton {ι K : Type*}
-    [Fintype ι] [DecidableEq ι] [Field K] {r s : ι} (hrs : r ≠ s) :
-    TauCeti.permutationGL (k := K) (Equiv.swap r s) * negCoordGL (K := K) {r} *
-        (TauCeti.permutationGL (k := K) (Equiv.swap r s))⁻¹ =
-      negCoordGL (K := K) {s} := by
-  have hswap : (Equiv.swap r s).symm = Equiv.swap r s := by
-    simp
-  have hfamily : (fun i => (if (Equiv.swap r s).symm i ∈ ({r} : Finset ι) then
-        (-1 : Kˣ) else 1)) =
-      fun i => if i ∈ ({s} : Finset ι) then (-1 : Kˣ) else 1 := by
-    funext i
-    rw [hswap]
-    by_cases hir : i = r
-    · subst hir
-      simp [hrs, hrs.symm]
-    by_cases his : i = s
-    · subst his
-      simp
-    · simp [Equiv.swap_apply_of_ne_of_ne hir his, hir, his]
-  simp only [negCoordGL]
-  rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix
-    (g := TauCeti.permutationGL (k := K) (Equiv.swap r s))
-    (π := (Equiv.swap r s)⁻¹) (TauCeti.permutationGL_coe _),
-    mul_inv_cancel_right]
-  change TauCeti.diagGL (fun i => (if (Equiv.swap r s).symm i ∈ ({r} : Finset ι) then
-      (-1 : Kˣ) else 1)) =
-    TauCeti.diagGL (fun i => if i ∈ ({s} : Finset ι) then (-1 : Kˣ) else 1)
-  rw [hfamily]
-
 private theorem uc22s2112r34q35_negCoordGL_pair_eq_commutator {ι K : Type*} [Fintype ι]
     [DecidableEq ι] [Field K] {r s : ι} (hrs : r ≠ s) :
     negCoordGL (K := K) {r, s} =
       ⁅negCoordGL (K := K) {r}, TauCeti.permutationGL (k := K) (Equiv.swap r s)⁆ := by
   have hDinv : (negCoordGL (K := K) {r})⁻¹ = negCoordGL (K := K) {r} :=
-    inv_eq_of_mul_eq_one_right (uc22s2112r34q35_negCoordGL_singleton_mul_self r)
+    inv_eq_of_mul_eq_one_right (ClassicalGroups.Orthogonal.negCoordGL_singleton_mul_self r)
   have hconj : TauCeti.permutationGL (k := K) (Equiv.swap r s) *
       (negCoordGL (K := K) {r})⁻¹ * (TauCeti.permutationGL (k := K) (Equiv.swap r s))⁻¹ =
         negCoordGL (K := K) {s} := by
     rw [hDinv]
-    exact uc22s2112r34q35_swap_conj_negCoordGL_singleton hrs
+    exact ClassicalGroups.Orthogonal.swap_conj_negCoordGL_singleton hrs
   rw [commutatorElement_def]
   symm
   calc
@@ -646,7 +586,7 @@ private theorem uc22s2112r34q35_negCoordGL_pair_eq_commutator {ι K : Type*} [Fi
             (TauCeti.permutationGL (k := K) (Equiv.swap r s))⁻¹) := by group
     _ = negCoordGL (K := K) {r} * negCoordGL (K := K) {s} := by rw [hconj]
     _ = negCoordGL (K := K) {r, s} :=
-      uc22s2112r34q35_negCoordGL_singleton_mul_singleton hrs
+      ClassicalGroups.Orthogonal.negCoordGL_singleton_mul_singleton hrs
 
 private theorem uc22s2112r34q35_coef7_swap {K : Type} [Field K] (e : K)
     {i j : Fin 4 ⊕ Fin 3} (hi : i ≠ Sum.inr 2) (hj : j ≠ Sum.inr 2)
@@ -861,7 +801,7 @@ theorem uc22s2112r34q35_z1_mem_T7 {K : Type} [Field K] (e : K) :
   have hz : uc22s2112r34q35_z1 (Fin 3) K =
       negCoordGL (K := K) ({Sum.inl 0, Sum.inl 1} : Finset (Fin 4 ⊕ Fin 3)) *
         negCoordGL (K := K) ({Sum.inl 2, Sum.inl 3} : Finset (Fin 4 ⊕ Fin 3)) := by
-    simp only [uc22s2112r34q35_z1, negCoordGL, ← TauCeti.diagGL.map_mul]
+    simp only [uc22s2112r34q35_z1, negCoordGL, ← Matrix.GeneralLinearGroup.diagonal.map_mul]
     congr 1
     funext l
     rcases l with i | j
@@ -877,7 +817,7 @@ theorem uc22s2112r34q35_z1_mem_T8 {K : Type} [Field K] (e : K) :
   have hz : uc22s2112r34q35_z1 (Fin 4) K =
       negCoordGL (K := K) ({Sum.inl 0, Sum.inl 1} : Finset (Fin 4 ⊕ Fin 4)) *
         negCoordGL (K := K) ({Sum.inl 2, Sum.inl 3} : Finset (Fin 4 ⊕ Fin 4)) := by
-    simp only [uc22s2112r34q35_z1, negCoordGL, ← TauCeti.diagGL.map_mul]
+    simp only [uc22s2112r34q35_z1, negCoordGL, ← Matrix.GeneralLinearGroup.diagonal.map_mul]
     congr 1
     funext l
     rcases l with i | j
@@ -889,9 +829,9 @@ theorem uc22s2112r34q35_z1_mem_T8 {K : Type} [Field K] (e : K) :
 
 private theorem uc22s2112r34q35_diagGL_commute_z1 {κ : Type} [Fintype κ] [DecidableEq κ]
     {K : Type} [Field K] (d : Fin 4 ⊕ κ → Kˣ) :
-    TauCeti.diagGL d * uc22s2112r34q35_z1 κ K =
-      uc22s2112r34q35_z1 κ K * TauCeti.diagGL d := by
-  rw [uc22s2112r34q35_z1, ← TauCeti.diagGL.map_mul, ← TauCeti.diagGL.map_mul]
+    Matrix.GeneralLinearGroup.diagonal d * uc22s2112r34q35_z1 κ K =
+      uc22s2112r34q35_z1 κ K * Matrix.GeneralLinearGroup.diagonal d := by
+  rw [uc22s2112r34q35_z1, ← Matrix.GeneralLinearGroup.diagonal.map_mul, ← Matrix.GeneralLinearGroup.diagonal.map_mul]
   congr 1
   funext l
   rw [Pi.mul_apply, Pi.mul_apply, mul_comm]

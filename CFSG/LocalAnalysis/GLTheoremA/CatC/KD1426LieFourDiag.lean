@@ -37,7 +37,8 @@ theorem exists_invariant_subspace_of_cube_one (hK : PiField π p f K) (hq : ModT
     let W : Submodule K (Fin 3 → K) := f.eigenspace (τ ^ (k i : ℕ))
     have hbi : b i ∈ W := by
       rw [Module.End.mem_eigenspace_iff]
-      rw [show f (b i) = (g : Matrix (Fin 3) (Fin 3) K) *ᵥ b i from Matrix.toLin'_apply _ _]
+      rw [show f (b i) = (g : Matrix (Fin 3) (Fin 3) K) *ᵥ b i from
+        Matrix.mulVecLin_apply (g : Matrix (Fin 3) (Fin 3) K) (b i)]
       exact hk i
     refine ⟨W, ?_, ?_, ?_⟩
     · intro hbot
@@ -53,13 +54,15 @@ theorem exists_invariant_subspace_of_cube_one (hK : PiField π p f K) (hq : ModT
         rwa [Module.End.mem_eigenspace_iff] at hv
       have h2 : Matrix.toLin' ((τ ^ (k i : ℕ)) • (1 : Matrix (Fin 3) (Fin 3) K)) =
           (τ ^ (k i : ℕ)) • LinearMap.id := by
-        rw [LinearEquiv.map_smul, Matrix.toLin'_one]
+        rw [LinearEquiv.map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
       exact Matrix.toLin'.injective (hf.trans h2.symm)
     · intro v hv
       have hmap : f v ∈ W :=
         (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem f).mp
           (Module.End.eigenspace_mem_invtSubmodule f (τ ^ (k i : ℕ))) v hv
-      rwa [show f v = (g : Matrix (Fin 3) (Fin 3) K) *ᵥ v from Matrix.toLin'_apply _ _] at hmap
+      rwa [show f v = (g : Matrix (Fin 3) (Fin 3) K) *ᵥ v from
+        Matrix.mulVecLin_apply (g : Matrix (Fin 3) (Fin 3) K) v] at hmap
+
 
 theorem exists_conj_diagTau (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K}
     (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {B : Subgroup (GL (Fin 3) K)}

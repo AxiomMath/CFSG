@@ -7,7 +7,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Mathieu
 public import CFSG.Sporadic.Schreier.PairHSFaithful
 public import CFSG.Sporadic.Schreier.PairJ2Faithful
 public import Certificates.Certificate13513
-public import Certificates.Certificate13514
+import Certificates.Kernel.B3S3.HSFacts
+import Certificates.Kernel.B3S3.M24Facts
+public import Certificates.Data.B3Spor3.HS
+public meta import Certificates.Data.B3Spor3.HS
 
 public section
 
@@ -48,7 +51,7 @@ theorem sporL3DownInner_M23 (hbr : SporadicBridges) :
 
 theorem sporL3DownInner_M24 (hbr : SporadicBridges) :
     SporL3DownInner .M24 :=
-  sporL3DownInner_of_check m24S3Data Certificates.certificate13512 rep_m24A rep_m24B
+  sporL3DownInner_of_check m24S3Data CertificateChecks.KernelB3S3.M24.m24_ok rep_m24A rep_m24B
     NativeSporadic.M24 rfl (hbr .M24)
     (noL3Eq_of_ord (N := 244823040) rfl (by norm_num) (by decide +kernel)) (by decide +kernel)
 
@@ -65,7 +68,7 @@ theorem sporL3DownInner_J2
 theorem sporL3DownInner_HS
     (hbr : SporadicBridges) :
     SporL3DownInner .HS := by
-  have h := Certificates.certificate13514
+  have h := CertificateChecks.KernelB3S3.HS.hs_ok
   obtain ⟨hvA, hvB⟩ := check_valid h
   exact sporL3DownInner_of_check hsS3Data h (CFSG.RankThree.Native.rep_of_validA hvA)
     (CFSG.RankThree.Native.rep_of_validA hvB) CFSG.Sporadic.Schreier.hsP rfl

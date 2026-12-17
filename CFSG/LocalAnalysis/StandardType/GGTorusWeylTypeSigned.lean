@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGStdPosC24Signed
 import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterB
 import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
 import CFSG.LocalAnalysis.StandardType.GGNbrTableBExcInduced
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Shared.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 
 public section
 
@@ -13,45 +15,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB
 open CFSG.StandardType.SpCoord CFSG.StandardType.SpJoin
 open Multiplicative
-
-private lemma ggWTSgn_toPerm_sgnAut {p k : ℕ} (i : Fin k) :
-    MulAut.toPerm (Fin k → Multiplicative (ZMod p)) (sgnAut i) = coordInv k p i := by
-  ext v; rfl
-
-private lemma ggWTSgn_toPerm_permAut {p k : ℕ} (σ : Equiv.Perm (Fin k)) :
-    MulAut.toPerm (Fin k → Multiplicative (ZMod p)) (permAut σ) = coordPerm k p σ := by
-  ext v; rfl
-
-private lemma ggWTSgn_toPerm_injective {p k : ℕ} :
-    Function.Injective (MulAut.toPerm (Fin k → Multiplicative (ZMod p))) := by
-  intro a b h
-  exact MulEquiv.ext fun v =>
-    congrArg (fun e : Equiv.Perm (Fin k → Multiplicative (ZMod p)) => e v) h
-
-private lemma ggWTSgn_fin_ne_succ {k : ℕ} {i : Fin k} (hi : i.val + 1 < k) :
-    i ≠ ⟨i.val + 1, hi⟩ := by
-  intro hh
-  have h2 : i.val = i.val + 1 := by
-    have := congrArg Fin.val hh
-    simp at this
-  omega
-
-private lemma ggWTSgn_isRefl_sgnAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ}
-    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
-    (Θ : (Fin k → Multiplicative (ZMod p)) ≃* ↥A) (i : Fin k) :
-    GGIsReflection p (MulAut.congr Θ (sgnAut i)) :=
-  ⟨by rw [← map_pow, sgnAut_sq, map_one],
-    (ggIsPseudoReflection_congr Θ (pow_sub_one_eq_one_of_sq hp hp2 (sgnAut_sq i))
-      (card_fix_sgnAut hp hp2 i)).2⟩
-
-private lemma ggWTSgn_isRefl_permAut_swap {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ}
-    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
-    (Θ : (Fin k → Multiplicative (ZMod p)) ≃* ↥A) {a b : Fin k} (hab : a ≠ b) :
-    GGIsReflection p (MulAut.congr Θ (permAut (Equiv.swap a b))) :=
-  ⟨by rw [← map_pow, permAut_swap_sq, map_one],
-    (ggIsPseudoReflection_congr Θ
-      (pow_sub_one_eq_one_of_sq hp hp2 (permAut_swap_sq a b))
-      (card_fix_permAut_swap hp hp2 hab)).2⟩
 
 theorem ggTorusWeylTypeW_of_signedEltSC {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (hp : p.Prime) (hp2 : p ≠ 2) (hZ : Subgroup.center R = ⊥)
@@ -103,21 +66,21 @@ theorem ggTorusWeylTypeW_of_signedEltSC {p r : ℕ} {R : Type} [Group R] {I : Se
     · refine (Subgroup.closure_le _).mpr ?_
       rintro x ⟨α, hα, rfl⟩
       rcases hα with ⟨i, rfl⟩ | ⟨⟨⟨a, b⟩, hab⟩, rfl⟩
-      · rw [ggWTSgn_toPerm_sgnAut]; exact coordInv_mem_spSignedGroup i
-      · rw [ggWTSgn_toPerm_permAut]; exact coordPerm_mem_spSignedGroup (Equiv.swap a b)
+      · rw [TypeBDatum.tbB_toPerm_sgnAut]; exact coordInv_mem_spSignedGroup i
+      · rw [TypeBDatum.tbB_toPerm_permAut]; exact coordPerm_mem_spSignedGroup (Equiv.swap a b)
     · rw [spSignedGroup]
       refine (Subgroup.closure_le _).mpr ?_
       rintro x ⟨i, rfl⟩
       by_cases hi : i.val + 1 < k
       · rw [spReflPerm_of_lt k p i hi]
         refine Subgroup.subset_closure ⟨permAut (Equiv.swap i ⟨i.val + 1, hi⟩), ?_, ?_⟩
-        · exact Or.inr ⟨⟨(i, ⟨i.val + 1, hi⟩), ggWTSgn_fin_ne_succ hi⟩, rfl⟩
-        · rw [ggWTSgn_toPerm_permAut]
+        · exact Or.inr ⟨⟨(i, ⟨i.val + 1, hi⟩), LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.succ_ne hi⟩, rfl⟩
+        · rw [TypeBDatum.tbB_toPerm_permAut]
       · rw [spReflPerm_of_not_lt k p i hi]
         refine Subgroup.subset_closure ⟨sgnAut i, Or.inl ⟨i, rfl⟩, ?_⟩
-        rw [ggWTSgn_toPerm_sgnAut]
+        rw [TypeBDatum.tbB_toPerm_sgnAut]
   let isoHSp : H ≃* ↥(spSignedGroup k p) :=
-    (Subgroup.equivMapOfInjective H (MulAut.toPerm V) ggWTSgn_toPerm_injective).trans
+    (Subgroup.equivMapOfInjective H (MulAut.toPerm V) tbB_toPerm_injective).trans
       (MulEquiv.subgroupCongr hmapPerm)
   let isoHAut : H ≃* Aut :=
     (Subgroup.equivMapOfInjective H Φ.toMonoidHom Φ.injective).trans
@@ -125,7 +88,7 @@ theorem ggTorusWeylTypeW_of_signedEltSC {p r : ℕ} {R : Type} [Group R] {I : Se
   have isoHSp_apply : ∀ h : H, (↑(isoHSp h) : Equiv.Perm V) = MulAut.toPerm V ↑h := by
     intro h
     change (↑((Subgroup.equivMapOfInjective H (MulAut.toPerm V)
-        ggWTSgn_toPerm_injective).trans (MulEquiv.subgroupCongr hmapPerm) h) : Equiv.Perm V) =
+        tbB_toPerm_injective).trans (MulEquiv.subgroupCongr hmapPerm) h) : Equiv.Perm V) =
       MulAut.toPerm V ↑h
     rw [MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply]
     rfl
@@ -143,16 +106,16 @@ theorem ggTorusWeylTypeW_of_signedEltSC {p r : ℕ} {R : Type} [Group R] {I : Se
     intro i
     by_cases hi : i.val + 1 < k
     · rw [show g i = permAut (Equiv.swap i ⟨i.val + 1, hi⟩) from by
-        simp only [g, dite_eq_left hi], ggWTSgn_toPerm_permAut, spReflPerm_of_lt k p i hi]
+        simp only [g, dite_eq_left hi], TypeBDatum.tbB_toPerm_permAut, spReflPerm_of_lt k p i hi]
     · rw [show g i = sgnAut i from by simp only [g, dite_eq_right hi],
-        ggWTSgn_toPerm_sgnAut, spReflPerm_of_not_lt k p i hi]
+        TypeBDatum.tbB_toPerm_sgnAut, spReflPerm_of_not_lt k p i hi]
   have hg_mem : ∀ i, g i ∈ H := by
     intro i
     rw [hH]
     refine Subgroup.subset_closure ?_
     by_cases hi : i.val + 1 < k
     · refine Or.inr ⟨⟨(i, ⟨i.val + 1, hi⟩), ?_⟩, ?_⟩
-      · exact ggWTSgn_fin_ne_succ hi
+      · exact LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.succ_ne hi
       · show permAut (Equiv.swap i ⟨i.val + 1, hi⟩) = g i
         simp only [g, dite_eq_left hi]
     · refine Or.inl ⟨i, ?_⟩
@@ -195,12 +158,12 @@ theorem ggTorusWeylTypeW_of_signedEltSC {p r : ℕ} {R : Type} [Group R] {I : Se
         simp only [g, dite_eq_left hi]]
       obtain ⟨n, hn, hnα⟩ := hP (Equiv.swap i ⟨i.val + 1, hi⟩)
       refine ⟨n, hn, hW n hn, hnα.symm, ?_⟩
-      exact ggWTSgn_isRefl_permAut_swap hp hp2 Θ
-        (ggWTSgn_fin_ne_succ hi)
+      exact ggWTSBC_isRefl_permAut_swap hp hp2 Θ
+        (LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.succ_ne hi)
     · rw [show g i = sgnAut i from by simp only [g, dite_eq_right hi]]
       obtain ⟨n, hn, hnα⟩ := hS i
       refine ⟨n, hn, hW n hn, hnα.symm, ?_⟩
-      exact ggWTSgn_isRefl_sgnAut hp hp2 Θ i
+      exact ggWTSBC_isRefl_sgnAut hp hp2 Θ i
 
 end CFSG.StandardType
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataModMap
 public import Certificates.Certificate25141
 public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.J4.QT2LocProofBase
+import Certificates.Kernel.J4Q.C4002
 
 public section
 
@@ -23,7 +24,7 @@ theorem eta_mem_hOrbit_of_word (hF : J4Facts) {W : List ℤ}
 
 theorem chkTriple_spec :
     (∀ c ∈ tMasks, c < 2048) ∧ 23 ∉ tMasks := by
-  have h := Certificates.certificate25141
+  have h := CertificateChecks.Batch25141.chkTriple_true
   unfold chkTriple at h
   obtain ⟨h1, h2⟩ := Bool.and_eq_true_iff.1 h
   refine ⟨fun c hc => ?_, fun hc => ?_⟩
@@ -38,7 +39,7 @@ theorem not_mem_hOrbit_eta_one :
   have hM := hF.mat
   intro h
   obtain ⟨k, hk, hkx⟩ := (mem_hOrbit_top hF).1 h
-  have h1 : eta uJ 11 1 ∈ tSet := ⟨1, one_mem_tMasks, rfl⟩
+  have h1 : eta uJ 11 1 ∈ tSet := ⟨1, CertificateChecks.KernelJ4Q.one_mem, rfl⟩
   have h2 : k * eta uJ 11 1 * k⁻¹ ∈ tSet := (tSet_conj hM k hk).1 _ h1
   rw [hkx] at h2
   obtain ⟨c, hc, hce⟩ := h2

@@ -5,10 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81A8Lift
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S7d
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3Gen
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Sec8
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
-public import Certificates.Certificate2019
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.GH74.Statements
@@ -20,6 +16,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4d
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Statement
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5L34
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.Census.CatFacts.C2014
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -62,7 +63,7 @@ theorem card_Jbar (H₁ : h.L81Hyp)
     (hA8 : Nonempty (h.K ⧸ pPrimeCore 2 h.K ≃* alternatingGroup (Fin 8))) :
     Nat.card (h.J ⧸ pPrimeCore 2 h.J) = 360 := by
   obtain ⟨e⟩ := nonempty_J_equiv H₁ hA8
-  rw [Nat.card_congr e.toEquiv, CatFactsSp4.card_alternatingGroup_six]
+  rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem exists_model (H₁ : h.L81Hyp) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     (hA8 : Nonempty (h.K ⧸ pPrimeCore 2 h.K ≃* alternatingGroup (Fin 8))) :
@@ -94,7 +95,7 @@ theorem exists_model (H₁ : h.L81Hyp) (hCF1 : CFSec8Simple) (hCF2 : CFSec8Inner
   have hsA : (M.Φ α : P8) ∈ elemsT QS8 := by
     rw [mem_elemsT QS8 QS8_ok, ← hA]
     exact (M.Φ α).2
-  obtain ⟨k, hk, hks⟩ := exists_conj_of_admCheck QA8_ok adm_ok hsA hs2 hsP hx5
+  obtain ⟨k, hk, hks⟩ := exists_conj_of_admCheck QA8_ok CertificateChecks.KernelCatFacts.adm2014 hsA hs2 hsP hx5
     (mem_centralizer_singleton_iff.1 hx.2)
   have hkA : k ∈ M.A := hA ▸ admConj_mem k hk
   obtain ⟨M', hP', hA', hΦ'⟩ := exists_model_eq M α (σ₀ := s8) hkA (by rw [← hks]; group)
@@ -172,7 +173,7 @@ theorem psi_tau_ne_one (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {d 
   have hτM : d.tau ∈ h.M3 := d.tau_mem.2
   have hτ2 : (⟨d.tau, hτM⟩ : ↥h.M3) * ⟨d.tau, hτM⟩ = 1 := Subtype.ext d.tau_sq
   have h4 := Eight.injOn_of_isPGroup (not_two_dvd_card_ker_rhoHat (H₁ := H₁) (M := M) hCF1 hCF2)
-    (isPGroup_zpowers_of_mul_self hτ2) (mem_zpowers _) (one_mem _)
+    (isPGroup_two_zpowers_of_mul_self hτ2) (mem_zpowers _) (one_mem _)
     (show rhoHat H₁ M ⟨d.tau, hτM⟩ = rhoHat H₁ M 1 by rw [map_one, rhoHat_eq_psi]; exact h3)
   apply d.tau_not_mem_P hCF1 hCF2 F
   rw [show d.tau = 1 from congrArg Subtype.val h4]
@@ -200,7 +201,7 @@ theorem card_D (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {d : H₁.D
   have hQ12 : IsPGroup 2 Q1 :=
     (h.toHyp52.sec8_isPGroup_Q.to_le inf_le_left : IsPGroup 2 ↥(h.Q ⊓ h.M3)).comap_subtype
   have hcQ : Nat.card (Q1.map (rhoHat H₁ M)) = 4 * Nat.card h.D := by
-    rw [Eight.card_map_of_isPGroup hker hQ12, hQ1, Six.card_subgroupOf_eq,
+    rw [Eight.card_map_of_isPGroup hker hQ12, hQ1, natCard_subgroupOf_eq_inf,
       inf_eq_left.mpr inf_le_right, F.card_Q1]
   have hle : Q1.map (rhoHat H₁ M) ≤ QS8.originalSubgroup ⊓ centralizer ({s8} : Set P8) := by
     rintro _ ⟨q, hq, rfl⟩

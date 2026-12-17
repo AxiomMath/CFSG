@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Aut
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Determinant.Basic_2
 
 public section
 
@@ -177,7 +178,7 @@ theorem exists_conj_eq_of_det_eq_zero {Y Y' : Matrix (Fin 2) (Fin 2) K} (hY : Is
     ∃ A : Matrix (Fin 2) (Fin 2) K, IsUnit A.det ∧ A * Y * (A.map h.bar)ᵀ = Y' := by
   obtain ⟨w, hw0, rfl⟩ := exists_vecMulVec_of_det_eq_zero h hY hY0 hdet
   obtain ⟨w', hw'0, rfl⟩ := exists_vecMulVec_of_det_eq_zero h hY' hY'0 hdet'
-  obtain ⟨A, hA, hAw⟩ := exists_sl2_smul hw0 hw'0
+  obtain ⟨A, hA, hAw⟩ := RankThree.GF2n.Smith81.exists_det_one_mulVec_eq hw0 hw'0
   refine ⟨A, by rw [hA]; exact isUnit_one, ?_⟩
   rw [mul_vecMulVec, vecMulVec_mul, hAw]
   congr 1

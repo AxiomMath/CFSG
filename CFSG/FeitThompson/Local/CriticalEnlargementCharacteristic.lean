@@ -6,6 +6,9 @@ import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import CFSG.FeitThompson.Local.FrattiniCommutingProductPrimePower
 import CFSG.FeitThompson.Local.NormalSubgroupCentralPrimeTorsion
 import CFSG.FeitThompson.OddOrder.CommutingSubgroupsJoinProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -45,15 +48,11 @@ theorem exists_natCard_subgroup_eq_pow (hp : p.Prime) (hP : Nat.card P = p ^ n)
   have : Finite P := Nat.finite_of_card_ne_zero (by rw [hP]; exact pow_ne_zero _ hp.pos.ne')
   exact ((IsPGroup.of_card hP).to_subgroup H).exists_card_eq
 
-theorem map_subtype_le_map_subtype_iff {H : Subgroup P} {A B : Subgroup ↥H} :
-    A.map H.subtype ≤ B.map H.subtype ↔ A ≤ B :=
-  Subgroup.map_le_map_iff_of_injective H.subtype_injective
-
 theorem le_map_center_subtype_sup_of_commute {A B W : Subgroup P}
     (hcomm : ∀ u ∈ A, ∀ v ∈ B, Commute u v) (hWA : W ≤ A)
     (hWc : W ≤ centralizer (A : Set P)) :
     W ≤ (center ↥(A ⊔ B)).map (A ⊔ B).subtype := by
-  rw [map_center_subtype_eq_inf_centralizer]
+  rw [center_map_subtype_eq_inf_centralizer]
   intro z hz
   refine Subgroup.mem_inf.2
     ⟨Subgroup.mem_sup_left (hWA hz), Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
@@ -99,7 +98,7 @@ theorem map_center_le_centralPTorsionCentralizer
     (center ↥K).map K.subtype ≤ centralPTorsionCentralizer p K := by
   intro z hz
   have hzK : z ∈ K ⊓ centralizer (K : Set P) := by
-    rwa [← map_center_subtype_eq_inf_centralizer]
+    rwa [← center_map_subtype_eq_inf_centralizer]
   refine (mem_centralPTorsionCentralizer p K).2 ⟨hzK.2, fun y => ?_, Subgroup.pow_mem _ hz _⟩
   rw [← commutatorElement_inv]
   exact Subgroup.inv_mem _ (hPK (Subgroup.commutator_mem_commutator (mem_top y) hzK.1))
@@ -122,7 +121,7 @@ theorem exists_mem_centralPTorsionCentralizer_notMem_map_center
   have hfin : Finite P := Nat.finite_of_card_ne_zero (by rw [hP]; exact pow_ne_zero _ hp.pos.ne')
   set Z := (center ↥K).map K.subtype with hZ
   set C := centralizer (K : Set P) with hC
-  obtain ⟨c, hcC, hcZ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨c, hcC, hcZ⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hD : C.map (mk' Z) ≠ ⊥ := by
     intro h
     have hmem : (mk' Z) c ∈ C.map (mk' Z) := ⟨c, hcC, rfl⟩
@@ -173,14 +172,14 @@ theorem map_center_le_map_center_criticalEnlargement :
       ≤ (center ↥(criticalEnlargement p K)).map (criticalEnlargement p K).subtype := by
   refine le_map_center_subtype_sup_of_commute
     (commute_of_mem_of_mem_centralPTorsionCentralizer p K) ?_ ?_
-  · rw [map_center_subtype_eq_inf_centralizer]; exact inf_le_left
-  · rw [map_center_subtype_eq_inf_centralizer]; exact inf_le_right
+  · rw [center_map_subtype_eq_inf_centralizer]; exact inf_le_left
+  · rw [center_map_subtype_eq_inf_centralizer]; exact inf_le_right
 
 theorem lt_criticalEnlargement (hp : p.Prime) (hP : Nat.card P = p ^ n)
     (hlt : (center ↥K).map K.subtype < centralizer (K : Set P)) : K < criticalEnlargement p K := by
   obtain ⟨x, hxX, hxZ⟩ := exists_mem_centralPTorsionCentralizer_notMem_map_center p K hp hP hlt
   have hxK : x ∉ K := fun hxK => hxZ (by
-    rw [map_center_subtype_eq_inf_centralizer]
+    rw [center_map_subtype_eq_inf_centralizer]
     exact Subgroup.mem_inf.2 ⟨hxK, centralPTorsionCentralizer_le_centralizer p K hxX⟩)
   refine lt_of_le_of_ne (le_criticalEnlargement p K) fun h => hxK ?_
   rw [h]
@@ -191,7 +190,7 @@ theorem frattini_criticalEnlargement_le_center (hp : p.Prime) (hP : Nat.card P =
     frattini ↥(criticalEnlargement p K) ≤ center ↥(criticalEnlargement p K) := by
   obtain ⟨a, ha⟩ := exists_natCard_subgroup_eq_pow hp hP K
   obtain ⟨b, hb⟩ := exists_natCard_subgroup_eq_pow hp hP (centralPTorsionCentralizer p K)
-  rw [← map_subtype_le_map_subtype_iff, criticalEnlargement,
+  rw [← Subgroup.map_subtype_le_map_subtype, criticalEnlargement,
     map_subtype_frattini_sup hp ha hb (commute_of_mem_of_mem_centralPTorsionCentralizer p K)]
   exact sup_le
     ((Subgroup.map_mono hΦ).trans (map_center_le_map_center_criticalEnlargement p K))

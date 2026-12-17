@@ -89,13 +89,6 @@ theorem coordinateD_three_solvable (K : Type u) [Field K] [Finite K]
     rw [Nat.card_eq_fintype_card, Fintype.card_option, ← Nat.card_eq_fintype_card, hcard])
   infer_instance
 
-theorem no_pComponent_of_solvable {G : Type*} [Group G] [Group.IsSolvable G]
-    (p : ℕ) (L : Subgroup G) : ¬ CFSG.IsPComponent p L := by
-  intro hL
-  let : Group.IsPerfect L := CatalogueBAlternating.pComponent_perfect hL
-  let : Nontrivial L := CatalogueBAlternating.pComponent_nontrivial hL
-  exact Group.IsPerfect.not_isSolvable L inferInstance
-
 end
 
 end CFSG.ComponentClassification.CatalogueBLinearTwoInvolution

@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import Mathlib.GroupTheory.Commutator.Basic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,19 +31,6 @@ theorem card_PSU : Nat.card (unitaryPSU hU 3) = 5515776 := by
   rw [card_SU, card_scalars] at h
   have h2 : Nat.card (unitaryPSU hU 3) * 3 = 16547328 := h.symm
   omega
-
-theorem commutator_mul_center {G : Type*} [Group G] {a b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h1 : z * b = b * z := (Subgroup.mem_center_iff.1 hz b).symm
-  have h2 : z * b * z⁻¹ = b := by rw [h1]; group
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * z * b * (z⁻¹ * a⁻¹) * b⁻¹ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h2]
-
-theorem commutator_mul_center_mul_center {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutator_mul_center hz, ← commutatorElement_inv, commutator_mul_center hw,
-    commutatorElement_inv]
 
 section Cover
 
@@ -123,7 +111,7 @@ theorem exists_equiv_su {K : Type} [Group K] [Finite K] (hperf : Group.IsPerfect
       intro a _ b _
       obtain ⟨g₁, z₁, hz₁, rfl⟩ := hdecomp a
       obtain ⟨g₂, z₂, hz₂, rfl⟩ := hdecomp b
-      rw [commutator_mul_center_mul_center hz₁ hz₂, ← map_commutatorElement]
+      rw [commutatorElement_mul_center hz₁ hz₂, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     have htop : f.range = ⊤ := top_le_iff.1 (by
       rw [← hperf.commutator_eq_top]

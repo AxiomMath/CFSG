@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TCCp
 public import CFSG.ClassicalInvolution.Q3.Q3EXDef
 public import CFSG.ClassicalInvolution.Q3.Q3NGStar
 public import CFSG.ClassicalInvolution.Q3.Q3WAAllA1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,7 +16,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
   CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Q3.Q3W
   CFSG.ClassicalInvolution.RouteD.Exotic CFSG.ClassicalInvolution.Generic.CoreAssembly
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
-open CFSG.ClassicalInvolution.RouteD.NonClassical (le_centralizer_of_commutes)
 
 
 theorem modelTwinClass_of_layer_family3 {G : Type} [Group G] [Finite G] {ι : Type}
@@ -31,7 +31,7 @@ theorem modelTwinClass_of_layer_family3 {G : Type} [Group G] [Finite G] {ι : Ty
       (N = T k ∨ Commutes N (T k)) ↔ (N = T l ∨ Commutes N (T l))) :
     ModelTwinClass 3 t n 1 a := by
   have hsc : FundamentalSingleClass t (modelUniv t n 3 1 Nat.prime_three).D :=
-    ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three (modelFacts_isFundTag hft) hadm
+    ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three (Asc77.isFundTag_modelFacts hft) hadm
       hG2 hD4
   have hpc : PowCop3 (D.kind j) := hk ▸ powCop3_model hft hadm hG2 hD4
   have hsc' : ∀ R ∈ (D.kind j).fund, ∀ R' ∈ (D.kind j).fund, ∃ g, R' = conjSub g R := by
@@ -97,10 +97,10 @@ theorem exists_d4_component_of_twin_product3 (hTw : MFTwin3) (h3 : OddThreeFreeI
     obtain ⟨g, hg⟩ := hL
     exact ⟨g, hg.symm⟩
   have hz := hR.cls
-  have hcen := center_eq_bot hnab
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, isSubnormal_le hz.subnormal⟩
+  have hcen := center_eq_bot_of_nonabelian hnab
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, Open.IsSubnormal.le hz.subnormal⟩
   have hK₂w : K₂ ∈ centralizingMembers (conjClass3 K) {w} :=
-    ⟨hK₂.1, isSubnormal_le hw.subnormal⟩
+    ⟨hK₂.1, Open.IsSubnormal.le hw.subnormal⟩
   have cpz : ∀ {L : Subgroup G}, L ∈ centralizingMembers (conjClass3 K) {z} →
       Commutes K L ∨ L = K := fun hL => cp_at_member3 h3 hnab hR hKΩ hz hL
   have cpw : ∀ {L : Subgroup G}, L ∈ centralizingMembers (conjClass3 K) {w} →
@@ -120,13 +120,13 @@ theorem exists_d4_component_of_twin_product3 (hTw : MFTwin3) (h3 : OddThreeFreeI
   have hcent_x : ∀ {N : Subgroup G}, N ∈ conjClass3 K → N ≤ Subgroup.centralizer ({z} : Set G) →
       N ≤ Subgroup.centralizer ({w} : Set G) →
         N ∈ centralizingMembers (conjClass3 K) {z * w} :=
-    fun hN h1 h2 => ⟨hN, fun n hn => mem_centralizer_mul (h1 hn) (h2 hn)⟩
+    fun hN h1 h2 => ⟨hN, fun n hn => CFSG.ClassicalInvolution.RouteD.mem_centralizer_mul (h1 hn) (h2 hn)⟩
   have hKx : K ∈ centralizingMembers (conjClass3 K) {z * w} :=
-    hcent_x hKΩ (isSubnormal_le hz.subnormal) (le_centralizer_of_commutes hKK₂ hw.mem)
+    hcent_x hKΩ (Open.IsSubnormal.le hz.subnormal) (Q3W.le_centralizer_of_commutes3 hKK₂ hw.mem)
   have hK₂x : K₂ ∈ centralizingMembers (conjClass3 K) {z * w} :=
-    hcent_x hK₂.1 hK₂.2 (isSubnormal_le hw.subnormal)
+    hcent_x hK₂.1 hK₂.2 (Open.IsSubnormal.le hw.subnormal)
   have hT₁x : T₁ ∈ centralizingMembers (conjClass3 K) {z * w} :=
-    hcent_x hT₁.1 hT₁.2 (le_centralizer_of_commutes (hT₁comm K₂ hK₂ hK₂T) hw.mem)
+    hcent_x hT₁.1 hT₁.2 (Q3W.le_centralizer_of_commutes3 (hT₁comm K₂ hK₂ hK₂T) hw.mem)
   have hCzw : ∀ {N : Subgroup G}, N ∈ centralizingMembers (conjClass3 K) {z * w} →
       (N ≤ Subgroup.centralizer ({z} : Set G) ↔ N ≤ Subgroup.centralizer ({w} : Set G)) := by
     intro N hN
@@ -137,8 +137,8 @@ theorem exists_d4_component_of_twin_product3 (hTw : MFTwin3) (h3 : OddThreeFreeI
     intro N hN
     constructor
     · rintro (rfl | h)
-      · exact isSubnormal_le hz.subnormal
-      · exact le_centralizer_of_commutes h hz.mem
+      · exact Open.IsSubnormal.le hz.subnormal
+      · exact Q3W.le_centralizer_of_commutes3 h hz.mem
     · intro h
       rcases cpz ⟨hN.1, h⟩ with h' | h'
       · exact Or.inr (Commutes.symm h')
@@ -148,8 +148,8 @@ theorem exists_d4_component_of_twin_product3 (hTw : MFTwin3) (h3 : OddThreeFreeI
     intro N hN
     constructor
     · rintro (rfl | h)
-      · exact isSubnormal_le hw.subnormal
-      · exact le_centralizer_of_commutes h hw.mem
+      · exact Open.IsSubnormal.le hw.subnormal
+      · exact Q3W.le_centralizer_of_commutes3 h hw.mem
     · intro h
       rcases cpw ⟨hN.1, h⟩ with h' | h'
       · exact Or.inr (Commutes.symm h')
@@ -161,7 +161,7 @@ theorem exists_d4_component_of_twin_product3 (hTw : MFTwin3) (h3 : OddThreeFreeI
     · rintro (rfl | h)
       · exact hT₁.2
       · have hmem : N ∈ centralizingMembers (conjClass3 K) {t₁} :=
-          ⟨hN.1, le_centralizer_of_commutes h ht₁.mem⟩
+          ⟨hN.1, Q3W.le_centralizer_of_commutes3 h ht₁.mem⟩
         rw [hΩt] at hmem
         exact hmem.2
     · intro h
@@ -174,19 +174,19 @@ theorem exists_d4_component_of_twin_product3 (hTw : MFTwin3) (h3 : OddThreeFreeI
     rcases (hPK hN₀x).mpr h with h' | h'
     · exact hN₀K h'
     · exact hN₀nc (Commutes.symm h')
-  obtain ⟨i₀, hKi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K, hKx, rfl⟩)
-  obtain ⟨j₀, hN₀j⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N₀, hN₀x, rfl⟩)
+  obtain ⟨i₀, hKi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K, hKx, rfl⟩)
+  obtain ⟨j₀, hN₀j⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N₀, hN₀x, rfl⟩)
   have hij : i₀ = j₀ :=
     eq_of_not_commutes3 hΩ hex hP1x hO3x D ⟨hKx, hKi⟩ ⟨hN₀x, hN₀j⟩ hN₀nc
   subst hij
-  obtain ⟨b, hKb⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₂, hK₂x, rfl⟩)
+  obtain ⟨b, hKb⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₂, hK₂x, rfl⟩)
   have hb : b = i₀ := by
     by_contra hb
     have hc : Commutes N₀ K₂ :=
       commutes_of_ne_comp3 hΩ hex hP1x hO3x D (Ne.symm hb) ⟨hN₀x, hN₀j⟩ ⟨hK₂x, hKb⟩
-    exact hN₀z ((hCzw hN₀x).mpr (le_centralizer_of_commutes hc hw.mem))
+    exact hN₀z ((hCzw hN₀x).mpr (Q3W.le_centralizer_of_commutes3 hc hw.mem))
   subst hb
-  obtain ⟨c, hTc⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨T₁, hT₁x, rfl⟩)
+  obtain ⟨c, hTc⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨T₁, hT₁x, rfl⟩)
   have hc : c = b := by
     by_contra hc
     have hcm : Commutes N₀ T₁ :=
@@ -245,12 +245,12 @@ theorem exists_d4_component_of_twin_product3 (hTw : MFTwin3) (h3 : OddThreeFreeI
   have hmtc : ModelTwinClass 3 t n 1 3 :=
     modelTwinClass_of_layer_family3 hΩ hex hP1x hO3x D hk hft hadm hexc.1 hexc.2 ![K, K₂, T₁] hTx
       hTj hinj hcomm fun N hN k l => (hTk N hN k).trans (hTk N hN l).symm
-  rcases hTw t n 3 hft hexc.1 hexc.2 hadm (not_psl_two_of_admissible3 hadm) (by norm_num) hmtc
+  rcases hTw t n 3 hft hexc.1 hexc.2 hadm (CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm) (by norm_num) hmtc
     with h | ⟨rfl, rfl, -⟩
   · exact absurd (Asc77.ShapeTable.le_two h) (by norm_num)
   refine ⟨ι, hι, D, c, hk, hKK₂, hKc, hK₂c, hT₁c, ?_⟩
   intro N hN hNK hnc
-  obtain ⟨j', hj'⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
+  obtain ⟨j', hj'⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
   have hcj : c = j' := eq_of_not_commutes3 hΩ hex hP1x hO3x D hKc ⟨hN, hj'⟩ hnc
   subst hcj
   exact ⟨hN, hj'⟩

@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public noncomputable section
 
@@ -191,7 +193,7 @@ theorem EndB.unitary_witnesses {G H : Type*} [Group G] [Finite G] [Group H]
       omega
     have hcU := (mem_inf.mp hcB).1
     obtain ⟨e, he, q, hq, hceq⟩ :=
-      M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute hEQc (mem_inf.mp hcB).2
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hEQc (mem_inf.mp hcB).2
     by_cases heg : e ∈ centralizer {g}
     ·
       exfalso
@@ -212,11 +214,11 @@ theorem EndB.unitary_witnesses {G H : Type*} [Group G] [Finite G] [Group H]
         have hUQ2 : IsPGroup 2 ↥(U ⊔ Q) := IsPGroup.to_sup_of_normal_right hU2 hQ2
         refine hUQ2.to_le (sup_le (inf_le_left.trans le_sup_left) (zpowers_le.mpr ?_))
         rw [show e = c * q⁻¹ by rw [hceq]; group]
-        exact mul_mem (mem_sup_left hcU) (mem_sup_right (inv_mem hq))
+        exact mul_mem (Subgroup.mem_sup_left hcU) (Subgroup.mem_sup_right (inv_mem hq))
       have hcard := hmax _ hle h2grp
       have heq : U ⊓ E = U ⊓ E ⊔ zpowers e :=
         Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [h8]; exact hcard)
-      exact heA (heq ▸ mem_sup_right (mem_zpowers e))
+      exact heA (heq ▸ Subgroup.mem_sup_right (mem_zpowers e))
     · left
       have hρc : ρ c = ρ e := by rw [hceq, map_mul, hρQ q hq, mul_one]
       have hpow : ∀ k : ℕ, ρ e = ρ a ^ k → False := fun k hk => by

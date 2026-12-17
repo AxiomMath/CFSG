@@ -19,12 +19,6 @@ theorem sec1011_w0_even : IsEvenVec sec1011_w0 :=
 theorem sec1011_w0_weight : vecWeight sec1011_w0 = 2 :=
   sec1011_wfour_add_weight (by decide)
 
-private theorem sec1011p_u_even (v : Fin 6 → ZMod 2) :
-    IsEvenVec (∑ i : Fin 5, v i.succ • sec1011_wfour i) := by
-  revert v
-  unfold IsEvenVec sec1011_wfour
-  decide +kernel
-
 private theorem sec1011p_f4 (x : Fin 5 → ZMod 2) (hx : IsEvenVec x) :
     ∃ v : Fin 6 → ZMod 2, IsEvenVec v ∧ (∑ i : Fin 5, v i.succ • sec1011_wfour i) = x := by
   revert x
@@ -54,7 +48,7 @@ theorem sec1011_phi6_mem_B (h : Sec1011Core B t K φ) {u : Fin 6 → ZMod 2} (hu
   have hu' : (∑ i, u i) = 0 := hu
   unfold sec1011_phi6
   rw [hu', ZMod.val_zero, pow_zero, one_mul]
-  exact h.mem (sec1011p_u_even u)
+  exact h.mem (sec1011a_u_even u)
 
 omit [Finite A] in
 theorem sec1011_phi6_even_surj (h : Sec1011Core B t K φ) {b : A} (hb : b ∈ B) :

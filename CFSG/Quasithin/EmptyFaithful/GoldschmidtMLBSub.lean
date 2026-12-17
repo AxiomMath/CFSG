@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParDef
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLBComap
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLBLevel
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -92,11 +93,11 @@ theorem LieLevel.of_subtype {S : Subgroup G} (hSL : S ≤ L) {Pt : Fin 2 → Sub
     have h1 : (Pt 0).map L.subtype ⊓ (Pt 1).map L.subtype = (Pt 0 ⊓ Pt 1).map L.subtype :=
       (Subgroup.map_inf_eq (Pt 0) (Pt 1) L.subtype hinj).symm
     rw [h1]
-    exact isSolvable_map L.subtype h.solv01
+    exact ggK1A_isSolvable_map L.subtype h.solv01
   ·
     have hS' : S.subgroupOf L ≤ A.subgroupOf L := Subgroup.comap_mono hSA
     have hns' : ¬ Group.IsSolvable ↥(A.subgroupOf L) := fun hs =>
-      hns (by rw [← hsub A hAL]; exact isSolvable_map L.subtype hs)
+      hns (by rw [← hsub A hAL]; exact ggK1A_isSolvable_map L.subtype hs)
     obtain ⟨j, hjk, hj⟩ := h.nonsolv (A.subgroupOf L) hS' le_top (hne A hAL hA) hns'
     refine ⟨j, fun k => ?_, ?_⟩
     · rw [hle A _ hAL]

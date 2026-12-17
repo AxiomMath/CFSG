@@ -71,3 +71,30 @@ theorem mul_unpackW (A B : Nat) :
 end CFSG.KC.F2W
 
 end
+
+namespace CFSG.KC.LocalComp.Cub
+open CFSG.KC.M1F2
+open CFSG.KLie.CT
+open CFSG.KC.Co1F2
+open CFSG.KC.F2W
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+
+public theorem _root_.CFSG.KC.SurjSeed.unpackR_idF_gen (d : Nat) : unpackR d (idF d) = idRows d := by
+  unfold unpackR idRows
+  congr 1
+  funext i
+  rw [← rowF_eq]
+  have hf : ∀ j < d, pw2 j < 2 ^ d := fun j hj => by
+    rw [show pw2 j = 2 ^ j from Nat.one_shiftLeft j]
+    exact Nat.pow_lt_pow_right (by omega) hj
+  exact rowF_orN d (f := pw2) hf i.isLt
+
+end CFSG.KC.LocalComp.Cub
+
+namespace CFSG.KC.U20
+open CFSG.KLie.CT
+
+public theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
+
+end CFSG.KC.U20

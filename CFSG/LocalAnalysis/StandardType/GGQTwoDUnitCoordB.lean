@@ -48,10 +48,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {m : ℕ}
 
-lemma qtwoDB19_sign_decide {x : ZMod 3} (hx : x = 1 ∨ x = -1) :
-    (if decide (x = -1) then (-1 : ZMod 3) else 1) = x := by
-  rcases hx with h | h <;> rw [h] <;> decide
-
 lemma qtwoDB19_inv_basis {P : DVec m ≃ₗ[ZMod 3] DVec m}
     {π : Equiv.Perm (Fin m)} {t : Fin m → ZMod 3} (ht : ∀ i, t i = 1 ∨ t i = -1)
     (hP : ∀ i, P (dBasis m i) = t i • dBasis m (π i)) (i : Fin m) :
@@ -116,13 +112,13 @@ theorem qtwoDB19_conj_dTau {P : DVec m ≃ₗ[ZMod 3] DVec m}
   · rw [hia] at *
     rw [dTau_apply_left m sgn hab, map_smul, map_smul, hP b, dTau_apply_left m _ hpia]
     simp only [smul_smul]
-    rw [qtwoDB19_sign_decide hcase]
+    rw [p9uRMD_if_decide_neg_one hcase]
     ring
   · by_cases hib : i = b
     · rw [hib] at *
       rw [dTau_apply_right m sgn hab, map_smul, map_smul, hP a, dTau_apply_right m _ hpia]
       simp only [smul_smul]
-      rw [qtwoDB19_sign_decide hcase]
+      rw [p9uRMD_if_decide_neg_one hcase]
       rw [show t b * ((if sgn then (-1 : ZMod 3) else 1) * t a) =
           (t a * (if sgn then (-1 : ZMod 3) else 1)) * t b by ring_nf]
     · rw [dTau_apply_of_ne m sgn hia hib, map_smul, hP i, smul_smul,
@@ -134,23 +130,6 @@ section Helpers
 
 variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {Bs L : Subgroup G} {x : G}
 
-lemma qtwoDB19_dPerm_eval (σ : Equiv.Perm (Fin m)) (v : DVec m) (i : Fin m) :
-    dPerm m σ v i = v (σ.symm i) := by
-  have hlin : (LinearMap.proj i).comp (dPerm m σ : DVec m →ₗ[ZMod 3] DVec m) =
-      LinearMap.proj (σ.symm i) := by
-    refine (dBasis m).ext fun k => ?_
-    change (dPerm m σ (dBasis m k)) i = (dBasis m k) (σ.symm i)
-    rw [dPerm_apply]
-    simp only [dBasis, Pi.basisFun_apply]
-    by_cases h : σ k = i
-    · rw [h, show σ.symm i = k from by rw [← h, Equiv.symm_apply_apply],
-        Pi.single_eq_same, Pi.single_eq_same]
-    · rw [Pi.single_eq_of_ne (show i ≠ σ k from fun hh => h hh.symm),
-        Pi.single_eq_of_ne (show σ.symm i ≠ k from fun hh => h (by
-          rw [← hh, Equiv.apply_symm_apply]))]
-  have := congrArg (fun f : DVec m →ₗ[ZMod 3] ZMod 3 => f v) hlin
-  simpa [LinearMap.comp_apply, LinearMap.proj_apply] using this
-
 lemma qtwoDB19_ggPermSU_mulVec (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     (((ggPermSU (K := F0) (f := 1) σ⁻¹ : Su F0 2 1 m) : GL (Fin m) F0) :
       Matrix (Fin m) (Fin m) F0) *ᵥ Pi.single i 1 = Pi.single (σ i) 1 := by
@@ -159,16 +138,6 @@ lemma qtwoDB19_ggPermSU_mulVec (σ : Equiv.Perm (Fin m)) (i : Fin m) :
   funext j
   simp only [Function.comp_apply, Pi.single_apply]
   exact if_congr (Equiv.symm_apply_eq σ) rfl rfl
-
-omit [Finite F0] [CharP F0 2] in
-lemma qtwoDB19_diag_const_comm (lam : F0ˣ) (u : GL (Fin m) F0) :
-    qTwoChartTwoThree_diag (fun _ : Fin m => lam) * u =
-      u * qTwoChartTwoThree_diag (fun _ : Fin m => lam) := by
-  apply Units.ext
-  simp only [Units.val_mul, qTwoChartTwoThree_diag]
-  ext i j
-  simp only [Matrix.diagonal_mul, Matrix.mul_diagonal]
-  ring
 
 omit [Finite G] in
 lemma qtwoDB19_induces_scalar_iff {ψ : Su F0 2 1 m →* G} {b : G} {c : Fin m → F0ˣ}
@@ -190,7 +159,7 @@ lemma qtwoDB19_induces_scalar_iff {ψ : Su F0 2 1 m →* G} {b : G} {c : Fin m �
           (qTwoChartTwoThree_diag c * (u : GL (Fin m) F0) *
             (qTwoChartTwoThree_diag c)⁻¹) *
           (qTwoChartTwoThree_diag (fun _ : Fin m => lam))⁻¹ by group]
-    rw [qtwoDB19_diag_const_comm lam]
+    rw [qTwoChartTwoThree_diag_const_comm lam]
     group
   · intro h u
     obtain ⟨u', hu'mat, hu'ψ⟩ := h u
@@ -203,7 +172,7 @@ lemma qtwoDB19_induces_scalar_iff {ψ : Su F0 2 1 m →* G} {b : G} {c : Fin m �
           (qTwoChartTwoThree_diag c * (u : GL (Fin m) F0) *
             (qTwoChartTwoThree_diag c)⁻¹) *
           (qTwoChartTwoThree_diag (fun _ : Fin m => lam))⁻¹ by group]
-    rw [qtwoDB19_diag_const_comm lam]
+    rw [qTwoChartTwoThree_diag_const_comm lam]
     group
 
 lemma qtwoDB19_pow_val_add {F0 : Type} [Field F0] [Finite F0] [CharP F0 2]

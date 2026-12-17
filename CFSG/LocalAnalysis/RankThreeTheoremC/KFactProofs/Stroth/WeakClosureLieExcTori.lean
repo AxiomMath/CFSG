@@ -32,7 +32,7 @@ theorem exists_unit_orderOf_card_add_one_alg (K L : Type) [Field K] [Finite K] [
     ∃ ζ : Lˣ, orderOf ζ = Nat.card K + 1 ∧ ζ ^ (Nat.card K + 1) = 1 := by
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero (((Nat.card K + 1 : ℕ)) : L) := ⟨by
     rw [Nat.cast_add, hK0, zero_add, Nat.cast_one]

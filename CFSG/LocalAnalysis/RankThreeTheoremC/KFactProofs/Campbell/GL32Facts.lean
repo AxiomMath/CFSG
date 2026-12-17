@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Basic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.FieldTheory.Finite.Basic.Gl32ExistsDetOne
 
 public section
 
@@ -25,13 +26,6 @@ theorem statedSL_eq_top_of_card_two {F : Type} [Field F] [Fintype F] (h : Fintyp
   refine Subgroup.subset_closure ?_
   have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
   simpa [Units.ext_iff] using h1
-
-theorem statedSL_zmod_two_eq_top : StatedSL 3 (ZMod 2) = ⊤ :=
-  statedSL_eq_top_of_card_two (F := ZMod 2) (by simp)
-
-theorem gl32_exists_det_one : ∀ v w : Fin 3 → ZMod 2, v ≠ 0 → w ≠ 0 →
-    ∃ M : Matrix (Fin 3) (Fin 3) (ZMod 2), M.det = 1 ∧ M.mulVec v = w := by
-  decide +kernel
 
 theorem gl32_fixed_vec : ∀ u : Fin 3 → ZMod 2,
     (∀ M : Matrix (Fin 3) (Fin 3) (ZMod 2), M.det = 1 → M.mulVec ![1, 0, 0] = ![1, 0, 0] →

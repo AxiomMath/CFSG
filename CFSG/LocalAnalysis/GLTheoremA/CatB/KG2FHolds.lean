@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HG2InnLabel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T266G2Holds
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.Catalog.Realization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem g2FieldLayerS_holds : G2FieldLayerS := by
   have : Nontrivial T := by
     rw [← Finite.one_lt_card_iff_nontrivial, hTcard]
     norm_num
-  have h := FP.canon_marking_and_labelAll_simple'
+  have h := I2015.largeEvenMarking_and_all
     (P' := fun lab R _ I F => (¬ (lab.tag = .triD4 ∧ (3 : ℕ) = 3) → FR.SubfieldBody 3 lab R I F) ∧
       RawInnBody 3 R I F)
     (fun lab hlab => by
@@ -222,7 +223,7 @@ theorem g2FieldLayerS_holds : G2FieldLayerS := by
       have : IsSimpleGroup ↥D := hDs
       have : IsSimpleGroup ↥DS := eD.isSimpleGroup
       have hsn : CFSG.Open.IsSubnormal J₁ DS := by
-        have := GL83.PiGen.isSubnormal_inf_right hJ₁sn DS
+        have := Open.IsSubnormal.inf hJ₁sn DS
         rwa [inf_eq_left.2 hJ₁D, inf_eq_right.2 hDSC] at this
       have hJ₁DS : J₁ = DS := (GL83.PiGen.eq_bot_or_eq_of_isSubnormal hsn rfl).resolve_left hJ₁ne
       let ψD : ↥DS →* T := ψ.comp (MulEquiv.subgroupCongr hJ₁DS).symm.toMonoidHom
@@ -281,7 +282,7 @@ theorem g2FieldLayerS_holds : G2FieldLayerS := by
       have hβi : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner S := by
         intro hin
         apply hnotI
-        obtain ⟨s, hs⟩ := (FQ.congr_mem_range_conj θ' β).2 hin
+        obtain ⟨s, hs⟩ := (congr_mem_range_conj_iff θ' β).2 hin
         rw [← hcongr, ← hs]
         exact hconj s
       obtain ⟨t, r, n⟩ := lab

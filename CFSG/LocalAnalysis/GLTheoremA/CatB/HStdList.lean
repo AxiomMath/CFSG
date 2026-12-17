@@ -31,7 +31,7 @@ theorem stdCovListAt_holds : StdCovListAt := by
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have : Group.IsPerfect ↥L := ⟨hL.1⟩
   set β := CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥L with hβ
-  have hE' : IsElemAbelian 3 (E.map β) := isElemAbelian_map β hE
+  have hE' : IsElemAbelian 3 (E.map β) := S9.l94t_isElemAbelian_map β hE
   have hE'3 : 3 ^ 3 ≤ Nat.card (E.map β) := by
     rw [Subgroup.card_map_of_injective
       (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective ↥L)]

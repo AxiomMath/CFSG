@@ -5,12 +5,13 @@ public import CFSG.LargeExtraspecial.S8DimA
 public import CFSG.LargeExtraspecial.S8FusE
 public import CFSG.LargeExtraspecial.S8Rad
 public import CFSG.LargeExtraspecial.S8Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -232,7 +233,7 @@ theorem false_of_comm_mem_zpowers (D : Std H C ht ht1 hVQ) (hm3 : 3 ≤ D.m)
       (commSpace_t_eq H C ht ht1 hVQ).1]
   have hne := ne_conj_mul_of_fix H C ht ht1 hVQ hτV hdimτ (by omega)
   refine false_of_comm_Nbar D hfus hxM hxτ hτV hτN fun n hn => ?_
-  rcases eq_one_or_eq_of_mem_zpowers htt (hcomm n hn) with h | h
+  rcases mem_zpowers_involution htt (hcomm n hn) with h | h
   · calc n * τ = (n * τ * n⁻¹ * τ⁻¹) * (τ * n) := by group
       _ = τ * n := by rw [h, one_mul]
   · exfalso

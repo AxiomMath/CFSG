@@ -4,6 +4,8 @@ public import CFSG.ClassicalGroups.Symplectic.OrthogonalFiveModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentation
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Odd
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLCore
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -233,9 +235,9 @@ theorem conjAut_range_eq_top_of_prime_card [Finite K]
   intro α
   obtain ⟨A, σ, hα⟩ :=
     CFSG.RankThree.PartTwo.KFacts.psp4_odd_automorphism_normal_form
-      (CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd) α
+      (char_ne_two_of_odd_card hodd) α
   have hσ : σ = 1 :=
-    CFSG.ComponentClassification.Burgoyne.PSL.ringEquiv_eq_one_of_prime_card hp σ
+    ringEquiv_eq_one_of_prime_card hp σ
   refine ⟨A, ?_⟩
   rw [hα, hσ, map_one, mul_one]
 

@@ -24,7 +24,7 @@ variable {D : Data G} {V₀ V H : Subgroup G} {i j : ℕ}
 theorem w183b2ed_eOmegaZ_le_conj_M (x : Ctx188 D V₀ V H i j) {g : G}
     (hg : Gam183 V H (eOmegaZ H D.T) i g) : eOmegaZ H D.T ≤ conjSubgroup D.M g := by
   have hbot := x.inf_ne_bot_of_gam183 hg
-  obtain ⟨w, hw, hwbot⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hbot)
+  obtain ⟨w, hw, hwbot⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hbot)
   have hw1 : w ≠ 1 := fun h1 => hwbot (Subgroup.mem_bot.mpr h1)
   have hwCent : eOmegaZ H D.T ≤ Subgroup.centralizer ({w} : Set G) :=
     (Subgroup.le_centralizer_iff_isMulCommutative.mpr x.hyp.isElemAbelian_eOmegaZ.1).trans

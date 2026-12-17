@@ -88,9 +88,9 @@ theorem twisted_fourierTransform_integral (basis : FiniteIrreducibleCharacterBas
     refine Finset.sum_congr rfl fun θ _ => ?_
     ring
   have hcommute := coefficientBlock_section_mask_commute localBasis ideal 2 ℓ
-    {c : C | Odd (orderOf c)} oddOrderElements_primeSectionUnion
+    {c : C | Odd (orderOf c)} Semidihedral.Principal.DefectFourOdd.odd_primeSectionUnion
   have hmem := coefficientBlock_section_mask_mem localBasis ideal 2 ℓ
-    {c : C | Odd (orderOf c)} oddOrderElements_primeSectionUnion
+    {c : C | Odd (orderOf c)} Semidihedral.Principal.DefectFourOdd.odd_primeSectionUnion
   have hmaskΔ : characterFunctionMask {c : C | Odd (orderOf c)} Δ =
       characterFunctionMask {c : C | Odd (orderOf c)} F := by
     funext c
@@ -112,7 +112,7 @@ theorem twisted_fourierTransform_integral (basis : FiniteIrreducibleCharacterBas
   have hPN : ∀ c : C, characterSubsetProjection localBasis β Δ c =
       ∑ θ ∈ β, (N θ : ℂ) * (localBasis.representation θ).character c := by
     intro c
-    rw [CFSG.RankTwoShapes.characterSubsetProjection_apply']
+    rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
     refine Finset.sum_congr rfl fun θ _ => ?_
     rw [hΔdef, characterPairing_distinct_expansion_coefficient localBasis.representation
       localBasis.irreducible localBasis.distinct (fun θ => (N θ : ℂ)) θ]

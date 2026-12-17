@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.HL3NineComm
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT2Sec
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.LinearAlgebra.HermitianDiagonalization
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -20,7 +21,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 private theorem tw_hM_diagonal (hK : Nat.card K = (2 ^ 1) ^ 2) {u : Kˣ} {d : Fin 3 → K} :
     tw 1 (LinearFieldFour.hM (u : K)) (Matrix.diagonal d) = Matrix.diagonal d := by
   have h3u : (u : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, LinearThreeFourOuter.units_pow_three hK u, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, units_pow_three_of_card_four hK u, Units.val_one]
   have hbu : H.SU3.bar 1 (u : K) = (u : K) * u := by
     rw [H.SU3.bar_apply, pow_one, pow_two]
   have hbu2 : H.SU3.bar 1 ((u : K) * u) = (u : K) := by
@@ -77,7 +78,7 @@ private theorem exists_order_three_fix_hermitian_of_congr
     fin_cases i <;> fin_cases j <;> simp [H.SU3.conjM, hd]
   let h : Matrix.SpecialLinearGroup (Fin 3) K := hSL u
   have hpair : (u, (1 : Kˣ)) ^ 3 = 1 := by
-    ext <;> simp [LinearThreeFourOuter.units_pow_three hK u]
+    ext <;> simp [units_pow_three_of_card_four hK u]
   have hh3 : h ^ 3 = 1 := by
     change (hSL u) ^ 3 = 1
     rw [hSL, ← map_pow, hpair, map_one]

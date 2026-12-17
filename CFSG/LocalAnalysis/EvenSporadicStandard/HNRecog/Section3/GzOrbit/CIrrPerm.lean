@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,13 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem perm5_normal_CIrrPerm (M : Subgroup (Equiv.Perm (Fin 5))) [M.Normal] :
-    M = ⊥ ∨ alternatingGroup (Fin 5) ≤ M := by
-  by_cases h : M = ⊥
-  · exact Or.inl h
-  · exact Or.inr (Equiv.Perm.alternatingGroup_le_of_normal (by simp)
-      ((Subgroup.nontrivial_iff_ne_bot M).2 h))
 
 private def threeCycleCIrrPerm : Equiv.Perm (Fin 5) :=
   Equiv.swap 0 1 * Equiv.swap 1 2
@@ -71,7 +65,7 @@ theorem exists_mulEquiv_inf_commutator_of_perm5 (H : Subgroup A5WrTwo)
       (MonoidHom.ofInjective A5WrTwo.baseEmb_injective).symm.injective.comp hf'_inj
     have hker1 : alternatingGroup (Fin 5) ≤
         ((MonoidHom.fst (alternatingGroup (Fin 5)) (alternatingGroup (Fin 5))).comp g).ker := by
-      rcases perm5_normal_CIrrPerm
+      rcases burnsideI22P46_perm5_normal
         ((MonoidHom.fst (alternatingGroup (Fin 5))
           (alternatingGroup (Fin 5))).comp g).ker with h | h
       · exfalso
@@ -88,7 +82,7 @@ theorem exists_mulEquiv_inf_commutator_of_perm5 (H : Subgroup A5WrTwo)
       · exact h
     have hker2 : alternatingGroup (Fin 5) ≤
         ((MonoidHom.snd (alternatingGroup (Fin 5)) (alternatingGroup (Fin 5))).comp g).ker := by
-      rcases perm5_normal_CIrrPerm
+      rcases burnsideI22P46_perm5_normal
         ((MonoidHom.snd (alternatingGroup (Fin 5))
           (alternatingGroup (Fin 5))).comp g).ker with h | h
       · exfalso

@@ -50,10 +50,10 @@ theorem qhatStar_acts_of_eq_F4 (h316 : Theorem316Statement) (h6 : Vol2.Ch11.TmpL
   have haN := qhatStar_le_normalizer_of_qhatOf_le_one hD.hyp.exp hq1 hA hK ha
   have hU : u ∈ commV (autOn L (conjClosure (conjClosure V₀ T)
       (Subgroup.normalizer (conjClosure L T : Set G)))) := by
-    rw [Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM]
+    rw [commV_autOn_eq1527d c.L_le_NVM]
     exact Subgroup.mem_subgroupOf.2 hu
   have h1 := B15P4.map_commV_mem haN u hU
-  rw [Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM] at h1
+  rw [commV_autOn_eq1527d c.L_le_NVM] at h1
   exact Subgroup.mem_subgroupOf.1 h1
 
 end Ctx

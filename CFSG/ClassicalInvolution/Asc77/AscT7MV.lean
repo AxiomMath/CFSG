@@ -93,7 +93,7 @@ theorem isQuasisimple_su4 (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
     (f := f) hK (by norm_num : 3 ≤ 4)
     (CFSG.ClassicalInvolution.Models.Transfer.pair_ne_three_two_of_five_le hq)).1
   have h' : CFSG.IsQuasisimple (Su K p f 4) :=
-    isQuasisimple_of_equiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK 4)).symm h
+    LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK 4)).symm h
   exact ⟨Group.isPerfect_def.mp h'.1, h'.2.1⟩
 
 theorem centre_trivial_PU (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :

@@ -132,9 +132,6 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-theorem L_le_normalizer (h : Hyp1271 G T L V) : L ≤ Subgroup.normalizer (V : Set G) :=
-  h.hyp.irrPlus.2.2.1
-
 theorem T_le_normalizer (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     T ≤ Subgroup.normalizer (V : Set G) :=
   (card_eq_of_1222 h1222 h).2.2
@@ -152,11 +149,11 @@ theorem card_V (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) : Nat.card ↥V = 2 ^ 
 theorem exists_orbit18 (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     ∃ t : ↥V, Nat.card (Orbit.orbitIn (autOn L V) t) = 18 := by
   obtain ⟨-, -, t, ht, -, h18, -⟩ := orbits_of_1222 h1222 h
-  exact ⟨⟨t, ht⟩, by rw [card_orbitIn_autOn (L_le_normalizer h)]; exact h18⟩
+  exact ⟨⟨t, ht⟩, by rw [card_orbitIn_autOn (L5.le_normalizer_V h)]; exact h18⟩
 
 theorem exists_identL_G (h1222 : Stmt12_2_2)
     (h : Hyp1271 G T L V) : ∃ C : Coding ↥V, IdentL C (autOn L V) := by
-  obtain ⟨hperf, hZ, he⟩ := autOn_hat h.hatA6 (L_le_normalizer h)
+  obtain ⟨hperf, hZ, he⟩ := autOn_hat h.hatA6 (L5.le_normalizer_V h)
   obtain ⟨t, ht⟩ := exists_orbit18 h1222 h
   exact exists_identL (sq_eq_one_V h) (card_V h1222 h) _ hperf hZ he ht
 
@@ -183,8 +180,8 @@ theorem odd_index_inf (h : Hyp1271 G T L V) :
     have hf : Function.Bijective f := by
       constructor
       · intro a b
-        induction a using Quotient.inductionOn' with | _ a => ?_
-        induction b using Quotient.inductionOn' with | _ b => ?_
+        induction a using Quotient.inductionOn with | _ a => ?_
+        induction b using Quotient.inductionOn with | _ b => ?_
         intro hab
         have h1 : (⟨(a : G), le_sup_left (a := L) a.2⟩ : ↥K)⁻¹ *
             ⟨(b : G), le_sup_left (a := L) b.2⟩ ∈ T.subgroupOf K :=
@@ -194,7 +191,7 @@ theorem odd_index_inf (h : Hyp1271 G T L V) :
         exact Subgroup.mem_subgroupOf.mpr ⟨Subgroup.mem_subgroupOf.mp h1,
           L.mul_mem (L.inv_mem a.2) b.2⟩
       · intro q
-        induction q using Quotient.inductionOn' with | _ x => ?_
+        induction q using Quotient.inductionOn with | _ x => ?_
         obtain ⟨l, hl, t, ht, hx⟩ := hprod x x.2
         refine ⟨Quotient.mk'' ⟨l, hl⟩, ?_⟩
         show Quotient.mk'' (⟨l, le_sup_left (a := L) hl⟩ : ↥K) = Quotient.mk'' x
@@ -215,7 +212,7 @@ theorem odd_index_inf (h : Hyp1271 G T L V) :
 omit [IsMulCommutative ↥V] in
 theorem card_autOn_inf (h : Hyp1271 G T L V) : Nat.card (autOn (T ⊓ L) V) = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hLV := L_le_normalizer h
+  have hLV := L5.le_normalizer_V h
   have h1080 := card_autOn_L h.hatA6 hLV
   set f := autOnSurj hLV with hf
   have hmap : ((T ⊓ L).subgroupOf L).map f = (autOn (T ⊓ L) V).subgroupOf (autOn L V) := by
@@ -262,7 +259,7 @@ theorem card_autOn_inf (h : Hyp1271 G T L V) : Nat.card (autOn (T ⊓ L) V) = 8 
 theorem exists_std (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     ∃ C : Coding ↥V, Std C T L := by
   obtain ⟨C, hC⟩ := exists_identL_G h1222 h
-  exact hC.exists_sylow (card_autOn_L h.hatA6 (L_le_normalizer h)) (A4.autOn_mono inf_le_right)
+  exact hC.exists_sylow (card_autOn_L h.hatA6 (L5.le_normalizer_V h)) (A4.autOn_mono inf_le_right)
     (card_autOn_inf h)
 
 end Setting

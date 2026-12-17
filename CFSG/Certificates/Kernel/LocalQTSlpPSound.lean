@@ -110,27 +110,11 @@ private theorem RR.inv {n : ℕ} {x : PArr} {g : Equiv.Perm (Fin n)} (hx : RR n 
     RR n (pInv x) g⁻¹ :=
   ⟨hx.1.inv, hx.2.2, hx.2.1⟩
 
-private theorem unpack_size' (n w P : ℕ) : (unpack n w P).size = n := by
-  simp [unpack]
-
 private theorem rr_unpack {n w : ℕ} {P Q : ℕ} (h : permOK n w (mask w) (n * w) P Q = true) :
     ∃ g : Equiv.Perm (Fin n), RR n (unpack n w P, unpack n w Q) g ∧ RP n w P g ∧
       RP n w Q g⁻¹ := by
   obtain ⟨g, h1, h2, h3⟩ := of_permOK h
-  exact ⟨g, ⟨h1, unpack_size' n w P, unpack_size' n w Q⟩, h2, h3⟩
-
-private theorem arr_eq {n : ℕ} {a b : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (ha : CFSG.Monster.B.Co2.Rep n a g) (hb : CFSG.Monster.B.Co2.Rep n b g) (sa : a.size = n) (sb : b.size = n) : a = b := by
-  apply Array.ext
-  · omega
-  · intro i h1 h2
-    have hi : i < n := by omega
-    have := (ha.apply hi).trans (hb.apply hi).symm
-    rwa [getElem!_pos a i h1, getElem!_pos b i h2] at this
-
-private theorem rp_unique {n w : ℕ} {P : ℕ} {g h : Equiv.Perm (Fin n)} (h1 : RP n w P g)
-    (h2 : RP n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((h1 x).symm.trans (h2 x))
+  exact ⟨g, ⟨h1, SporSch.RuOrbKS.unpack_sizeR n w P, SporSch.RuOrbKS.unpack_sizeR n w Q⟩, h2, h3⟩
 
 open scoped Classical in
 private noncomputable def permOfP (n w P : ℕ) : Equiv.Perm (Fin n) :=
@@ -143,7 +127,7 @@ private theorem permOfP_spec {n w P : ℕ} (h : ∃ g, RP n w P g) : RP n w P (p
 
 private theorem permOfP_eq {n w P : ℕ} {g : Equiv.Perm (Fin n)} (h : RP n w P g) :
     permOfP n w P = g :=
-  rp_unique (permOfP_spec ⟨g, h⟩) h
+  TCP.rp_unique (permOfP_spec ⟨g, h⟩) h
 
 private def rp {n : ℕ} (perm : ℕ → Equiv.Perm (Fin n)) : ℤ → Equiv.Perm (Fin n)
   | Int.ofNat 0 => 1
@@ -312,7 +296,7 @@ private theorem inSP_spec (X XI : ℕ → ℕ) : ∀ (IN INI : List ℕ) (j : �
         fun j' => inSP IN INI' X XI j')) = true at h
       obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
       obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
-      rw [sB] at h4
+      rw [CFSG.KS.PF.strictB_eqP] at h4
       obtain ⟨hl, hk⟩ := inSP_spec X XI IN INI' (Nat.succ j) h4
       refine ⟨by simp [hl], fun k hk' => ?_⟩
       cases k with
@@ -331,7 +315,7 @@ private theorem wfSP_spec : ∀ (D : List (ℤ × ℤ)) (j : ℕ), wfSP j D = tr
       at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
-    rw [sB] at h4
+    rw [CFSG.KS.PF.strictB_eqP] at h4
     cases pre with
     | nil =>
       simp at hD
@@ -361,7 +345,7 @@ private theorem nodes_all {n w gi K L : ℕ} {D : List (ℤ × ℤ)} {X XI : ℕ
     omega
   have h := hn _ hs
   unfold nodesSP at h
-  rw [sB] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have h2 := allBlk_spec h ((j - gi) % L) (Nat.mod_lt _ hL)
   have e : Nat.add (Nat.add gi (Nat.mul ((j - gi) / L) L)) ((j - gi) % L) = j := by
     have := Nat.div_add_mod (j - gi) L
@@ -774,14 +758,6 @@ private theorem pl_sound {n gi : ℕ} {perm : ℕ → Equiv.Perm (Fin n)} {D : L
     rw [pRun_cons]
     exact ih st' _ hI' hfut
 
-private theorem lenTc_eq (L : List ℕ) : lenTc L = L.length := by
-  induction L with
-  | nil => rfl
-  | cons x L ih =>
-    change Nat.succ (lenTc L) = _
-    rw [ih]
-    rfl
-
 private theorem inputs_sound {n w : ℕ} {G GI : List ℕ} {X XI : ℕ → ℕ} {j0 : ℕ}
     (hg : gensTc n w G GI = true) (hin : inSP G GI X XI j0 = true) :
     (unpackP n w G GI).length = G.length ∧
@@ -952,7 +928,7 @@ private theorem run_core {n w gi : ℕ} {X XI : ℕ → ℕ} {D : List (ℤ × �
     rw [hI2.cnt, ← hlenD] at hrlt
     obtain ⟨hX1, -⟩ := hgood _ hrlt
     rw [← hk2]
-    exact arr_eq hrel.1.1 (CFSG.KS.Raw.Orb.rep_unpack hX1) hrel.2.1 (unpack_size' n w _)
+    exact arr_eq hrel.1.1 (CFSG.KS.Raw.Orb.rep_unpack hX1) hrel.2.1 (SporSch.RuOrbKS.unpack_sizeR n w _)
 theorem mcSP_sound {n w gi K L : Nat} {G GI TS TIS : List Nat} {ws : List (List Int)}
     {prog : List (Int × Int)} {targets : List Nat} {X XI : Nat → Nat} {D : List (Int × Int)}
     (hgi : Nat.add (lenTc G) (lenTc TS) = gi)

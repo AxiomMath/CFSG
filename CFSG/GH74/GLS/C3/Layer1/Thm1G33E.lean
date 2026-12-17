@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P33f
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Idx
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Vi
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -161,7 +163,7 @@ theorem Env33.comm_PD (E : Env33 x y K T V W f z) (hnz : ¬ IsConj z f) (hfus : 
         have : w ∈ (T ⊓ K) ⊓ secD K f V := ⟨hw.1.1, hw.2⟩
         rw [E.hPD] at this
         exact this
-      exact commute_of_inf_eq_bot (V := V) (show (T ⊓ K) ⊓ layerI K f ≤ V from fun p hp => E.hPV hp.1) E.hDV E.hP1n E.hDn hP₁D u
+      exact P34.commute_of_inf_bot (W := V) (show (T ⊓ K) ⊓ layerI K f ≤ V from fun p hp => E.hPV hp.1) E.hDV E.hP1n E.hDn hP₁D u
         ⟨hu, huI⟩ d hd
     · have hu1 : u ≠ 1 := fun h => huI (h ▸ (layerI K f).one_mem)
       have hu2 : orderOf u = 2 := orderOf_eq_prime (by rw [sq]; exact huu) hu1
@@ -280,7 +282,7 @@ theorem Env33.key_e (E : Env33 x y K T V W f z) (hnz : ¬ IsConj z f) (hfus : Fu
           calc v⁻¹ * f * v = v⁻¹ * (f * v) := by group
             _ = v⁻¹ * (v * f) := by rw [E.hVf v hv]
             _ = f := by group)
-        rcases klein_cases E.hx2 E.hf2' E.cfg.hxf hmem with h | h | h | h
+        rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2' E.cfg.hxf hmem with h | h | h | h
         · exact absurd h hne2
         · exact absurd h hne1
         · exact absurd h hne3
@@ -341,7 +343,7 @@ theorem Env33.key_e (E : Env33 x y K T V W f z) (hnz : ¬ IsConj z f) (hfus : Fu
         rw [E.hPD, Subgroup.mem_bot] at this
         exact E.hf1 this
       have hd'D : d' ∈ zpowers x ⊔ zpowers f := E.hDeq4 hD4 ▸ hd'
-      rcases klein_cases E.hx2 E.hf2' E.cfg.hxf hd'D with h1 | h1 | h1 | h1
+      rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2' E.cfg.hxf hd'D with h1 | h1 | h1 | h1
       · rw [hvu, h1, mul_one]; exact hp'
       · exact (hbad (Or.inl h1)).elim
       · exact absurd h1 hd'f
@@ -349,7 +351,7 @@ theorem Env33.key_e (E : Env33 x y K T V W f z) (hnz : ¬ IsConj z f) (hfus : Fu
     ·
       have hd'Z : d' ∈ zCenter (secD K f V) := ⟨hd', fun h hh => (hd'c h hh).symm⟩
       rw [E.hZD hD8] at hd'Z
-      rcases mem_zpowers_of_mul_self E.hf2' hd'Z with h1 | h1
+      rcases mem_zpowers_involution E.hf2' hd'Z with h1 | h1
       · rw [hvu, h1, mul_one]; exact hp'
       · exact absurd h1 hd'f
   obtain ⟨n, -, hn⟩ := E.hdih

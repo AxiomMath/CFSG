@@ -18,12 +18,6 @@ set_option linter.unusedSectionVars false
 
 namespace CoordsAux
 
-theorem wordProd_smul_foldr {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 @[expose] def wordOf : (c : TwClass) → List (Fin c.tag.rank)
   | .f4Six => TwClass.wordF4
   | .e6Six => TwClass.wordE6
@@ -35,25 +29,11 @@ theorem w_eq_wordProd (c : TwClass) : c.w = (coxeterSystem c.tag).wordProd (word
 
 theorem w_smul_eq_foldr (c : TwClass) (v : Fin c.tag.rank → ℤ) :
     c.w • v = (wordOf c).foldr (reflect c.tag) v := by
-  rw [w_eq_wordProd, wordProd_smul_foldr]
+  rw [w_eq_wordProd, Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem w_smul_highRoot (c : TwClass) : c.w • highRoot c.tag = highRoot c.tag := by
   rw [w_smul_eq_foldr]
   cases c <;> decide +kernel
-
-theorem iθ_not_mem_J₂ (c : TwClass) : (iθ c.tag).val ∉ c.J₂ := by
-  cases c <;> decide
-
-private theorem iform_highRoot_eq_zero (c : TwClass) {α : Fin c.tag.rank → ℤ} (hα : α ∈ c.S₂) :
-    iform (highRoot c.tag) α = 0 := by
-  rw [iform_highRoot_apply, hα.2 _ (iθ_not_mem_J₂ c), mul_zero]
-
-theorem highRoot_mem_S₁ (c : TwClass) : highRoot c.tag ∈ c.S₁ :=
-  ⟨isRoot_highRoot _, fun _ hα => iform_highRoot_eq_zero c hα⟩
-
-theorem neg_highRoot_mem_S₁ (c : TwClass) : -highRoot c.tag ∈ c.S₁ :=
-  ⟨isRoot_neg_highRoot _, fun _ hα => by
-    rw [iform_neg_left, iform_highRoot_eq_zero c hα, neg_zero]⟩
 
 theorem highRoot_sub_mem (τ : Tag) :
     ∀ β ∈ rootFinset τ, β (iθ τ) = 1 → highRoot τ - β ∈ rootFinset τ := by
@@ -68,7 +48,7 @@ theorem partner_mem (c : TwClass) {β : Fin c.tag.rank → ℤ} (hβ : β ∈ De
   refine ⟨CoordAux.mem_Deg1.2 ⟨hr, ?_⟩, hr, fun α hα => ?_⟩
   · simp only [Pi.sub_apply, hβ2, CoordAux.highRoot_degree]
     norm_num
-  · rw [sub_eq_add_neg, iform_add_left, iform_neg_left, iform_highRoot_eq_zero c hα, hS.2 α hα]
+  · rw [sub_eq_add_neg, iform_add_left, Timmesfeld.CrossChar.iform_neg_fst, TwBasicAux.iform_highRoot_eq_zero c hα, hS.2 α hα]
     simp
 
 @[expose] def LeviCheck1 (τ : Tag) (J₁ : Finset ℕ) (word : List (Fin τ.rank)) : Prop :=
@@ -149,7 +129,7 @@ theorem exists_levi_data (c : TwClass) : ∃ (J : Set (Fin c.tag.rank)) (v : Wey
   obtain ⟨J₁, word, h1, h2, h3⟩ := key
   refine ⟨{i | i.val ∈ J₁}, (coxeterSystem c.tag).wordProd word, ?_, ?_⟩
   · intro β hβ
-    rw [wordProd_smul_foldr]
+    rw [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact h1 β (mem_rootFinset.2 hβ.1.1) (fun i hi => hβ.1.2 i hi) hβ.2.2
   · classical
     set v : WeylGroup c.tag := (coxeterSystem c.tag).wordProd word with hv
@@ -163,7 +143,7 @@ theorem exists_levi_data (c : TwClass) : ∃ (J : Set (Fin c.tag.rank)) (v : Wey
         obtain ⟨γ, hγ, rfl⟩ := Finset.mem_image.1 hα
         obtain ⟨hγr, hγJ⟩ := Finset.mem_filter.1 hγ
         obtain ⟨hmem, horth⟩ := h2 γ hγr hγJ
-        rw [hv, wordProd_smul_foldr]
+        rw [hv, Cooperstein.Coordinator.CurtisExc.wordProd_smul']
         exact Finset.mem_filter.2 ⟨hmem, horth⟩
       · rw [Finset.card_image_of_injective _ (MulAction.injective v)]
         exact h3.ge
@@ -176,7 +156,7 @@ theorem exists_levi_data (c : TwClass) : ∃ (J : Set (Fin c.tag.rank)) (v : Wey
       exact ⟨γ, ⟨mem_rootFinset.1 hγr, hγJ⟩, hγα⟩
     · rintro ⟨γ, ⟨hγ, hγJ⟩, rfl⟩
       obtain ⟨hmem, horth⟩ := h2 γ (mem_rootFinset.2 hγ) hγJ
-      rw [hv, wordProd_smul_foldr]
+      rw [hv, Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       exact ⟨mem_rootFinset.1 hmem, fun β hβ => horth β (mem_rootFinset.2 hβ.1) hβ.2⟩
 
 @[expose] def S₂Stable (τ : Tag) (J₂ : Finset ℕ) (word : List (Fin τ.rank)) : Prop :=

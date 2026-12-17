@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeQuotientNormalizers
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralizerSylow
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public noncomputable section
 

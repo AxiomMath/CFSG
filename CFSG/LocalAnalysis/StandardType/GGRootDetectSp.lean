@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.LieType.Universal.SymplecticExtras.Matrices
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoGeneration
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -18,23 +19,10 @@ namespace RootDetectSp
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem E_map (σ : K ≃+* K) (ρ : RootSubgroupIndex r) :
-    (Symplectic.SpExtras.E K ρ).map σ = Symplectic.SpExtras.E K ρ := by
-  cases ρ <;>
-    simp only [Symplectic.SpExtras.E, Matrix.map_sub _ (map_sub σ), Matrix.map_add _ (map_add σ),
-      Matrix.map_single, map_one]
-
 theorem coe_elt (ρ : RootSubgroupIndex r) (t : K) :
     (((Symplectic.SpExtras.elt ρ t : StatedSp r K) : GL (Fin r ⊕ Fin r) K) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) = 1 + t • Symplectic.SpExtras.E K ρ :=
   Symplectic.SpExtras.mat_elt ρ t
-
-theorem fieldSp_elt (σ : K ≃+* K) (ρ : RootSubgroupIndex r) (t : K) :
-    fieldSp r K σ (Symplectic.SpExtras.elt ρ t) = Symplectic.SpExtras.elt ρ (σ t) := by
-  apply Symplectic.SpExtras.mat_injective
-  rw [Symplectic.SpExtras.mat_apply, Symplectic.SpExtras.mat_apply, coe_fieldSp, coe_elt, coe_elt,
-    Matrix.map_add _ (map_add σ), Matrix.map_one _ (map_zero σ) (map_one σ),
-    Matrix.map_smul' _ _ _ (map_mul σ), E_map]
 
 theorem E_ne_zero (ρ : RootSubgroupIndex r) : Symplectic.SpExtras.E K ρ ≠ 0 := by
   intro h0
@@ -83,7 +71,7 @@ theorem field_eq_one_sp {ρ : RootSubgroupIndex r} {A : gsp r K} {σ : K ≃+* K
       StatedSp r K) : GL (Fin r ⊕ Fin r) K) =
       ((W * Symplectic.SpExtras.elt ρ t * W⁻¹ : StatedSp r K) : GL (Fin r ⊕ Fin r) K) :=
     congrArg Subtype.val (h t)
-  rw [coe_conjSp, map_mul, map_mul, map_inv, fieldSp_elt] at e
+  rw [coe_conjSp, map_mul, map_mul, map_inv, spFieldSp_elt] at e
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e
   have e' : ((Symplectic.SpExtras.elt ρ t : StatedSp r K) : GL (Fin r ⊕ Fin r) K) * N =
       N * ((Symplectic.SpExtras.elt ρ (σ t) : StatedSp r K) : GL (Fin r ⊕ Fin r) K) := by

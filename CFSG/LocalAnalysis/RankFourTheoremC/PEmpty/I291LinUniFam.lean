@@ -14,7 +14,7 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 open CFSG.LocalAnalysis.RankFourTheoremC (odFamily_linear odFamily_unitary_of_inputs
   l212in_projectiveSLEquivStated card_scalars_eq_gcd exists_cover_linear exists_cover_unitary
-  exists_char_pow_card card_scalars_statedSU)
+  card_scalars_statedSU)
 open CFSG.LocalAnalysis.RankFourTheoremC.I294OD (torus_commuting torus_normalized
   exists_monomial_matrices)
 

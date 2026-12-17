@@ -27,7 +27,7 @@ theorem false_of_ctx_s3_rank1 {x a : G} {K A D J : Subgroup G} (h306 : Prop306aB
   have hsqE : ∀ e ∈ E, e * e = 1 := fun e he => by
     have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) e he
     rwa [sq] at this
-  have hEc : ∀ a ∈ E, ∀ c ∈ E, a * c = c * a := S3Rk1Four.comm_of_isElementaryAbelian hEel
+  have hEc : ∀ a ∈ E, ∀ c ∈ E, a * c = c * a := C3.Layer1.Thm1.comm_of_isElementaryAbelian' hEel
   obtain ⟨y, hyE, hy1⟩ : ∃ y ∈ E, y ≠ 1 := by
     have hEne : E ≠ ⊥ := by
       intro h

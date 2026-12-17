@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,20 +18,6 @@ section General
 
 variable {K : Type*} [Group K]
 
-theorem card_centralizer_singleton_mulEquiv {H : Type*} [Group H] (f : K ≃* H) (x : K) :
-    Nat.card (Subgroup.centralizer ({f x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set K)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv f.symm.toEquiv fun y => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    commute_iff_eq, commute_iff_eq]
-  constructor
-  · intro h
-    have := congrArg f.symm h
-    simpa using this
-  · intro h
-    have := congrArg f h
-    simpa using this
-
 theorem false_of_mulEquiv_alternatingGroup_seven_of_card_centralizer
     (e : K ≃* alternatingGroup (Fin 7)) {u : K} (hu : u ^ 2 = 1) (hu1 : u ≠ 1)
     (hcu : Nat.card (Subgroup.centralizer ({u} : Set K)) = 8) : False := by
@@ -40,7 +28,7 @@ theorem false_of_mulEquiv_alternatingGroup_seven_of_card_centralizer
   have h24 : Nat.card (Subgroup.centralizer ({u} : Set K)) = 24 := by
     rw [← CFSG.GorensteinWalter.a7t_centralizer_card, ← hg]
     change _ = Nat.card (Subgroup.centralizer {(MulAut.conj g) (e u)})
-    rw [card_centralizer_singleton_mulEquiv, card_centralizer_singleton_mulEquiv]
+    rw [card_centralizer_map_equiv, card_centralizer_map_equiv]
   omega
 
 end General
@@ -134,7 +122,7 @@ theorem core_of_embedding_eight (hF : IsOddPrimePower (Nat.card F)) {ι : K →*
     rw [Nat.card_congr eC.toEquiv, DihedralGroup.nat_card]
   have hcent : κ.range ⊓ Subgroup.centralizer ({κ t} : Set K) =
       (⊤ ⊓ Subgroup.centralizer ({t} : Set (PSL2 F))).map κ := by
-    rw [CFSG.ABGDGroups.map_inf_centralizer_of_injective κ hκinj ⊤ t,
+    rw [map_inf_centralizer_singleton κ hκinj ⊤ t,
       ← MonoidHom.range_eq_map]
   have hcardC : Nat.card (κ.range ⊓ Subgroup.centralizer ({κ t} : Set K) : Subgroup K) =
       2 * m := by

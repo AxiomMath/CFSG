@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedCells
 public import CFSG.LieType.Chevalley.SL2OppositeRootScalar
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Root
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public section
 
@@ -34,12 +35,6 @@ theorem frobGL_mem_rootSpan {S : Set (Fin τ.rank → ℤ)} {g : ModGL τ L}
 theorem frobGL_mem_torusGroup {g : ModGL τ L} (hg : g ∈ torusGroup τ L) :
     frobGL σ g ∈ torusGroup τ L :=
   entrywise_mem_torusGroup hg
-
-theorem sq_eq_one_fixed {ε : L} (h : ε * ε = 1) : σ ε = ε := by
-  have : (ε - 1) * (ε + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 this with h1 | h1
-  · rw [sub_eq_zero.1 h1, map_one]
-  · rw [eq_neg_of_add_eq_zero_left h1, map_neg, map_one]
 
 theorem rootWeylOne_eq {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
     ∃ a b : L, σ a = a ∧ σ b = b ∧
@@ -594,5 +589,92 @@ theorem commutator_mem_commutator_CQ (hs : ∃ s : Lˣ, s ^ 2 ≠ 1)
   exact Subgroup.commutator_mem_commutator hx hx'
 
 end Fixed
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+end
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open scoped commutatorElement
+
+public theorem famRangeSpan_unionRootSpan_singleton_eq
+    {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M]
+    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
+    unionRootSpan L χ ({i} : Set (KernelComponent χ)) = rootSpan τ L (componentRoots χ i) := by
+  unfold unionRootSpan
+  rw [unionRoots_singleton]
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open scoped commutatorElement
+
+public theorem famRangeSpan_CQ_le_rootSpan
+    {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M]
+    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (σ : L ≃+* L) (i : KernelComponent χ) :
+    CQ σ i ≤ rootSpan τ L (componentRoots χ i) := by
+  unfold CQ
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨γ, hγ, c, hc, rfl⟩
+  rw [unionRoots_singleton] at hγ
+  exact pinnedX_mem_rootSpan hγ c
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open scoped commutatorElement
+
+public theorem famRangeSpan_frobGL_eq_self_of_mem_CQ
+    {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M]
+    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (σ : L ≃+* L) (i : KernelComponent χ)
+    {x : ModGL τ L} (hx : x ∈ CQ σ i) : frobGL σ x = x := by
+  have : CQ σ i ≤ (frobGL σ).eqLocus (MonoidHom.id _) := by
+    unfold CQ
+    refine (Subgroup.closure_le _).2 ?_
+    rintro _ ⟨γ, hγ, c, hc, rfl⟩
+    show frobGL σ (pinnedX τ L γ c) = pinnedX τ L γ c
+    rw [frobGL_pinnedX, hc]
+  exact this hx
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L]
+
+public theorem frobGL_rootSL2 (σ : L ≃+* L) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (A : SL2 L) :
+    frobGL σ (rootSL2 τ L β A) =
+      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom A) := by
+  obtain ⟨η, hη, hv⟩ := exists_rootSL2_vSL_eq (K := L) hβ
+  have hση : σ η = η := sq_eq_one_fixed σ hη
+  have h := MonoidHom.eq_of_eqOn_dense (sl2_closure_upper_lower (K := L))
+    (f := (frobGL σ).comp (rootSL2 τ L β))
+    (g := (rootSL2 τ L β).comp (Matrix.SpecialLinearGroup.map σ.toRingHom)) ?_
+  · exact DFunLike.congr_fun h A
+  rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
+  · change frobGL σ (rootSL2 τ L β (uSL c)) =
+      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom (uSL c))
+    rw [map_uSL, rootSL2_uSL_eq, rootSL2_uSL_eq, frobGL_pinnedX, map_zsmul]
+    rfl
+  · change frobGL σ (rootSL2 τ L β (vSL c)) =
+      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom (vSL c))
+    rw [map_vSL, hv, hv, frobGL_pinnedX, map_mul, hση]
+    rfl
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus

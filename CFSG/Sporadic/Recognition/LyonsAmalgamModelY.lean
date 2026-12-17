@@ -105,7 +105,7 @@ theorem yCheck_tables : tablesOK = true := (yCheck_parts h).1
 theorem sigma_mul_self : sigma0 * sigma0 = 1 := by
   have ht := yCheck_tables h
   have hs := rep_sigma ht
-  exact (tblEq_iff_eq (Rep.compT hs hs) (Rep.idT deg_lt)).1 (tablesOK_sq ht)
+  exact (KS.Tbl.tblEq_iff_eq (Rep.compT hs hs) (Rep.idT deg_lt)).1 (tablesOK_sq ht)
 
 theorem sigma_inv : sigma0⁻¹ = sigma0 := inv_eq_of_mul_eq_one_right (sigma_mul_self h)
 
@@ -164,7 +164,7 @@ theorem sigma_conj_ug {i : ℕ} (hi : i < 4) :
     exact List.getElem_mem _
   have hw := fun l hl => words_range₄ h _ (List.mem_append_left _ hmem) l hl
   have h1 := rep_conjT (rep_sigma ht) (rep_sigma_inv h) (rep_u ht hi)
-  exact (tblEq_iff_eq h1 (rep_wordT_u h hw)).1 (herel.2 i hi)
+  exact (KS.Tbl.tblEq_iff_eq h1 (rep_wordT_u h hw)).1 (herel.2 i hi)
 
 theorem ug_mem {i : ℕ} (hi : i < 4) : ug i ∈ Y0 := by
   have hsz := (tablesOK_sizes (yCheck_tables h)).1
@@ -233,10 +233,10 @@ theorem Y0_eq_ab : Y0 = genOf deg abTabs.toList := by
     exact List.getElem_mem _
   have hr := fun w hw => words_range₂ h w (List.mem_append_left _ (List.mem_append_left _ hw))
   have hu1 : ug 1 = wordG abLetG genWords[0]! :=
-    (tblEq_iff_eq (rep_u ht (i := 1) (by norm_num))
+    (KS.Tbl.tblEq_iff_eq (rep_u ht (i := 1) (by norm_num))
       (rep_wordT_ab h (hr _ (hmem 0 (by norm_num))))).1 hg1
   have hu2 : ug 2 = wordG abLetG genWords[1]! :=
-    (tblEq_iff_eq (rep_u ht (i := 2) (by norm_num))
+    (KS.Tbl.tblEq_iff_eq (rep_u ht (i := 2) (by norm_num))
       (rep_wordT_ab h (hr _ (hmem 1 (by norm_num))))).1 hg2
   apply le_antisymm
   · refine (Subgroup.closure_le _).2 ?_
@@ -290,7 +290,7 @@ theorem rep_txyTab {j : ℕ} (hj : j < 5) : Rep deg txyTabs[j]! (txyG j) := by
     l hl
 
 theorem tp_txyTab {j : ℕ} (hj : j < 5) : tp deg txyTabs[j]! = txyG j :=
-  rep_unique (rep_tp (tablesOK_perm (yCheck_tables h) _ (txyTabs_mem h hj)).1) (rep_txyTab h hj)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (tablesOK_perm (yCheck_tables h) _ (txyTabs_mem h hj)).1) (rep_txyTab h hj)
 
 theorem txyInvTabs_get {j : ℕ} (hj : j < 5) : txyInvTabs[j]! = invT deg txyTabs[j]! := by
   have hsz := (tablesOK_sizes (yCheck_tables h)).2
@@ -355,7 +355,7 @@ theorem sigma_conj_txyG {j : ℕ} (hj : j < 5) :
     rw [getElem!_pos sigmaTxyWords j (by omega)]
     exact List.getElem_mem _
   have h1 := rep_conjT (rep_sigma ht) (rep_sigma_inv h) (rep_txyTab h hj)
-  exact (tblEq_iff_eq h1 (rep_wordT_txy h fun l hl => words_range₅ h _ hmem l hl)).1 (hs.2 j hj)
+  exact (KS.Tbl.tblEq_iff_eq h1 (rep_wordT_txy h fun l hl => words_range₅ h _ hmem l hl)).1 (hs.2 j hj)
 
 theorem sigma_conj_Txy0 : ∀ t ∈ Txy0, sigma0 * t * sigma0⁻¹ ∈ Txy0 := by
   intro t ht

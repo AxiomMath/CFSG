@@ -85,7 +85,7 @@ theorem centralizer_le_normalizer_conj (h1222 : Stmt12_2_2) {g : G} {B : Subgrou
   have hB' : conjSub g⁻¹ B ≤ V := by
     rw [conjSub_le_iff, inv_inv]
     exact hB
-  have hc : ¬ Nat.card (conjSub g⁻¹ B) ≤ 4 := by rw [card_conjSub']; omega
+  have hc : ¬ Nat.card (conjSub g⁻¹ B) ≤ 4 := by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]; omega
   have h : centralizer (conjSub g⁻¹ B : Set G) ≤ normalizer (L : Set G) := by
     by_contra h'
     exact hc (card_le_four S hz hzL huniq h1222 hB' h')
@@ -252,7 +252,7 @@ theorem false_of_R1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {g : G} {A : Subgrou
         ((g * v * g⁻¹) * (g * x * g⁻¹)⁻¹ * (g * v * g⁻¹)⁻¹) := by group
     rw [e]
     exact (inf_le_left : U ≤ V) (mul_mem hu (hAU _ ha _ (inv_mem hu)))
-  have hX16 : Nat.card X = 16 := by rw [hXdef, card_conjSub', hU16]
+  have hX16 : Nat.card X = 16 := by rw [hXdef, GH74.QTGen4.DSGen4.dsa6_card_conjSub, hU16]
   have hXC8 : 8 ≤ Nat.card ↥(X ⊓ centralizer (V : Set G)) := by
     by_cases hex : ∃ (x₀ : G) (hx₀ : x₀ ∈ X), S.frame.ρ ⟨x₀, hXN hx₀⟩ ≠ 1
     · obtain ⟨x₀, hx₀, hx₀1⟩ := hex
@@ -267,7 +267,7 @@ theorem false_of_R1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {g : G} {A : Subgrou
   have hconj : conjSub g (X ⊓ centralizer (V : Set G)) = U ⊓ centralizer (A : Set G) := by
     rw [conjSub_inf, hXdef, conjSub_inv_conjSub, hAdef, conjSub_centralizer]
   have hUC8 : 8 ≤ Nat.card ↥(U ⊓ centralizer (A : Set G)) := by
-    rw [← hconj, card_conjSub']
+    rw [← hconj, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
     exact hXC8
   have hfixA : ∀ (v : G) (hv : v ∈ V), v ∈ centralizer (A : Set G) → ∀ (a : G) (ha : a ∈ A),
       G6.permAct 6 (S.frame.ρ ⟨a, hAN ha⟩) (S.frame.ψ ⟨v, hv⟩ : P6) = S.frame.ψ ⟨v, hv⟩ := by
@@ -398,7 +398,7 @@ theorem normalizes_of_le_T (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {g : G}
         apply Subtype.ext
         rw [hψmul _ _ v₁.2 v₂.2]
         show (S.frame.ψ ⟨v, hv⟩ : P6) = (S.frame.ψ v₁ : P6) * (S.frame.ψ v₂ : P6)
-        rw [hv₁, hv₂, ← mul_assoc, P6_mul_self, one_mul]
+        rw [hv₁, hv₂, ← mul_assoc, A6.sq_W4, one_mul]
       exact congrArg Subtype.val (S.frame.ψ.injective h1)
     rw [hv12]
     refine mul_mem (hfixN' _ h01 (by decide) _ v₁.2 ?_) (hfixN' _ h23 (by decide) _ v₂.2 ?_)

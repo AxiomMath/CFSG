@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.Q1327Z.Refl
 public import CFSG.RankThree.PartOne.Q1327T.MFinal
 import CFSG.RankThree.PartOne.KF.R9Final
 import CFSG.RankThree.PartOne.S12.Sec127
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -58,7 +61,7 @@ theorem false_of_neg_one (H : Hyp G p A c L E f r R s s' zs)
   have hc2 : c ^ 2 = 1 := by
     rw [sq]
     exact mul_eq_one_iff_eq_inv.2 h2
-  exact h.c_ne_one (eq_one_of_sq_eq_one_of_pow_eq_one hp hp2 hc2
+  exact h.c_ne_one (eq_one_of_pow_two_of_pow_prime hp hp2 hc2
     (Sec12Three.pow_eq_one_of_mem_A h h.c_mem))
 
 theorem kf1327M_of_refl
@@ -97,7 +100,7 @@ theorem kf1327M_of_refl
     ⟨s, kZero p E s, f, hsT, H.hs.1, hKle, hKθ, H.hKs.2.2.2.1, H.hKs.2.1, H.hf2, H.hpf⟩
   have h7 : p ≠ 7 := by
     rintro rfl
-    exact seven_not_dvd_two_pow_add_one f H.hpf
+    exact not_seven_dvd_two_pow_add_one f H.hpf
   have hzs : zs ∈ torusImage E Jc := zs_mem_torusImage hGA H hJ hφ hcon
   have hcmov : c ∈ autMovedInG E zs := by
     rw [H.hmov]
@@ -114,7 +117,7 @@ theorem kf1327M_of_refl
     have hζ := C.exists_unit_root
     have hp2 : p ≠ 2 := by have := C.h5; omega
     have S := C.toSymCtx
-    have hφ1 : φ = 1 := eq_one_of_neg_mem (S.weylEquiv C.hp hp2 hζ) perm_four_center hφ hcon
+    have hφ1 : φ = 1 := eq_one_of_neg_mem (S.weylEquiv C.hp hp2 hζ) center_perm_four hφ hcon
     exact false_of_neg_one H (fun x => by rw [← hφ1]; exact hcon x)
   · exact hreflFalse (Or.inl h10)
   ·

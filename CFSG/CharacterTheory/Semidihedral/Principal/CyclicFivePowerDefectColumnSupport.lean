@@ -452,11 +452,6 @@ section Mackey
 variable {G : Type u} [Group G] [Fintype G] {W J : Subgroup G}
   (hsup : W ⊔ J = Subgroup.centralizer (W : Set G)) (hdisj : W ⊓ J = ⊥)
 
-omit [Fintype G] in
-theorem orderOf_conj (c x : G) : orderOf (c⁻¹ * x * c) = orderOf x := by
-  have h := (MulAut.conj c⁻¹).orderOf_eq x
-  rwa [MulAut.conj_apply, inv_inv] at h
-
 include hsup hdisj in
 theorem induced_apply_generator (a : ℕ) (hWcard : Nat.card W = 5 ^ a)
     (hindex : (Subgroup.centralizer (W : Set G)).relIndex (Subgroup.normalizer (W : Set G)) = 2)

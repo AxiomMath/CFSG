@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelG
+import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,16 +12,12 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 open CFSG.StandardType CFSG.Open CFSG.Assembly SpCoord
 
-theorem hdRo7CLCoordAux_card_fin_fun (p k : ℕ) :
-    Nat.card (Fin k → Multiplicative (ZMod p)) = p ^ k := by
-  rw [Nat.card_fun, Nat.card_fin, Nat.card_congr (Multiplicative.toAdd), Nat.card_zmod]
-
 theorem hdRo7CLCoordAux_k_eq_of_card {E : Type} [Group E] [Finite E]
     (p k r : ℕ) (hp2 : 2 ≤ p)
     (τT : (Fin k → Multiplicative (ZMod p)) →* E) (hbij : Function.Bijective τT)
     (hr : Nat.card E = p ^ r) : k = r := by
   have h1 : p ^ k = p ^ r := by
-    rw [← hdRo7CLCoordAux_card_fin_fun p k, ← hr]
+    rw [← FrameBs.card_zmodFrame p k, ← hr]
     exact Nat.card_congr (MulEquiv.ofBijective τT hbij).toEquiv
   exact Nat.pow_right_injective hp2 h1
 

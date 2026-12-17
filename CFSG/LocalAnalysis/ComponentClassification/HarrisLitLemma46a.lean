@@ -58,12 +58,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -76,6 +73,7 @@ public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -84,17 +82,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem centralizer_zpowers_eq {G : Type*} [Group G] (g : G) :
-    centralizer ((zpowers g : Subgroup G) : Set G) = centralizer {g} := by
-  ext y
-  rw [mem_centralizer_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hy
-    exact (hy g (mem_zpowers g)).symm
-  · intro hy x hx
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-    exact (Commute.zpow_left (show Commute g y from hy.symm) n).eq
 
 omit [Finite X] in
 theorem map_subtype_centralizer {t β : X} (ht : t ∈ centralizer ({β} : Set X)) :
@@ -128,7 +115,7 @@ theorem layerIn_eq_of_normal {G : Type*} [Group G] [Finite G] {Y C : Subgroup G}
     have hJY : J.map C.subtype ≤ Y := (map_mono (le_sSup hJ)).trans hle
     have hL : IsPComponent 2 ((J.map C.subtype).subgroupOf C) := by
       rwa [subgroupOf, comap_map_eq_self_of_injective C.subtype_injective]
-    have hLY := UnbalancedCorr.isPComponent_subgroupOf_of_le hJY hYC hL
+    have hLY := GSThmB.B5a.isPComponent_subgroupOf_of_le hJY hYC hL
     have hxY : (x : G) ∈ Y := hJY ⟨x, hx, rfl⟩
     have hmem : (⟨x, hxY⟩ : ↥Y) ∈ (J.map C.subtype).subgroupOf Y := ⟨x, hx, rfl⟩
     exact ⟨⟨(x : G), hxY⟩,
@@ -200,8 +187,8 @@ theorem layerIn_centralizer_tBar (hFC : AutPSL2FieldCentralizerInput)
   have hC : (centralizer ({t'} : Set ↥M)).map π = centralizer ({π t'} : Set (↥M ⧸ _)) := by
     have h1 := GSThmB.OddQuot.map_inf_centralizer π ht2 (Y := ⊤) (fun _ _ => mem_normalizer_iff.mpr
       fun _ => by simp) (GSThmB.OddQuot.not_two_dvd_card_ker_domRestrict π hker ⊤)
-    rw [top_inf_eq, centralizer_zpowers_eq, map_top_of_surjective π hπs, top_inf_eq,
-      MonoidHom.map_zpowers, centralizer_zpowers_eq] at h1
+    rw [top_inf_eq, centralizer_zpowers_om, map_top_of_surjective π hπs, top_inf_eq,
+      MonoidHom.map_zpowers, centralizer_zpowers_om] at h1
     exact h1
   change GSThmB.layerIn (centralizer ({π t'} : Set (↥M ⧸ pPrimeCore 2 ↥M))) =
     ((centralizerResidual L β).subgroupOf M).map π
@@ -243,9 +230,9 @@ theorem layerIn_layer_centralizer_tBar [IsSimpleGroup X] (hnonab : ∃ a b : X, 
   set β := w ^ (orderOf w / 2) * t ^ i * z ^ j with hβ
   have ha1 := hσ.layerIn_centralizer_tBar hFC hKC i j
   have hKM : SectionRank.IsKGroupCat ↥(centralizer ({β} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top hK (hσ.centralizer_beta_ne_top hnonab i j)
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK (hσ.centralizer_beta_ne_top hnonab i j)
   have hKMbar : SectionRank.IsKGroupCat (MBar β) :=
-    GSThmB.OddQuot.isKGroupCat_of_surjective hKM _ (QuotientGroup.mk'_surjective _)
+    SectionRank.IsKGroupCat.of_surjective hKM _ (QuotientGroup.mk'_surjective _)
   have hSchM := GSThmB.schreierSections_of_isKGroupCat hSch hKMbar
   have ht2 : ∃ n : ℕ, hσ.tBar i j ^ 2 ^ n = 1 := by
     refine ⟨1, ?_⟩
@@ -277,3 +264,19 @@ theorem layerIn_layer_centralizer_tBar [IsSimpleGroup X] (hnonab : ∃ a b : X, 
 end Standing.Setup42
 
 end CFSG.ComponentClassification.HarrisLit
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.Setting46e
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+public theorem pPrimeCore_MBar_eq_bot (β : X) : pPrimeCore 2 (MBar β) = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h := (prime_complement_kernel_core_preimage
+    (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({β} : Set X))))
+    (QuotientGroup.mk'_surjective _) GSThmB.OddQuot.not_two_dvd_card_ker).2
+  rw [← h, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
+
+end CFSG.ComponentClassification.HarrisLit.Setting46e

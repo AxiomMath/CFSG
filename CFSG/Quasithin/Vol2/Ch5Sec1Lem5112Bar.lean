@@ -47,7 +47,7 @@ theorem le_normalizer_hat {S X K Kh : Subgroup G} (hhat : IsHatComp X K Kh) (hSX
       (Subgroup.mem_normalizer_iff.mp (hSK (S.inv_mem ht)) x).mp hx
     refine ⟨t⁻¹ * x * t, hhat.2.1 (by simpa using hx'), ?_⟩
     simp [MulAut.conj_apply, mul_assoc]
-  exact A38.map_conj_eq_iff.mp (hhat.2.2 _ hKt hKKt)
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hhat.2.2 _ hKt hKKt)
 
 namespace EmbLoc
 
@@ -58,7 +58,7 @@ theorem S_le_normalizer_hat : S ≤ Subgroup.normalizer (Kh : Set G) :=
   le_normalizer_hat l.hat l.S_le_X l.normalizes
 
 theorem conjClosure_hat : conjClosure Kh S = Kh :=
-  Emb512.conjClosure_hat_eq l.S_le_normalizer_hat
+  SBc2.conjClosure_eq_of_normalizes l.S_le_normalizer_hat
 
 theorem bar_ne : modO2Image X K ≠ modO2Image X Kh := by
   intro h
@@ -106,7 +106,7 @@ theorem T_le_normalizer_hat_of_eq (heq : K₁ = oTwoUpper H) :
   le_normalizer_hat e.hat e.T_le_X (e.T_le_normalizer₁ heq)
 
 theorem conjClosure_hat_eq_of_eq (heq : K₁ = oTwoUpper H) : conjClosure Kh₁ T = Kh₁ :=
-  conjClosure_hat_eq (e.T_le_normalizer_hat_of_eq heq)
+  SBc2.conjClosure_eq_of_normalizes (e.T_le_normalizer_hat_of_eq heq)
 
 theorem lt_hat_of_eq (heq : K₁ = oTwoUpper H) : K₁ < Kh₁ := by
   have h := e.lt

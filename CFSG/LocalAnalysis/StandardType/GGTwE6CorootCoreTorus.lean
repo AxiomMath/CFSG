@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviCentralizerBas
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24EightRoot
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR6Y
+import CFSG.Mathlib.Algebra.CharP.Lemmas
 
 public section
 
@@ -36,10 +37,6 @@ theorem frame_weyl_check : ∀ γ ∈ rootFinset .E6, ∀ j : Fin Tag.E6.rank, �
 section Char
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem zpow_ne_one_of_abs_le_two {x : Kˣ} (hx : x ≠ 1) {d : ℤ} (h0 : d ≠ 0) (h2 : |d| ≤ 2) :
-    x ^ d ≠ 1 :=
-  fun h => h0 (EPilot.eq_zero_of_zpow_eq_one_of_charTwo hx h2 h)
 
 theorem zpow_ne_one_of_mem {x : Kˣ} (hx : x ≠ 1) {d : ℤ}
     (hd : d ∈ ({1, -1, 2, -2, 4, -4} : Finset ℤ)) : x ^ d ≠ 1 := by

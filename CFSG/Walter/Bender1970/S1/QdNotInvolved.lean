@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Definitions
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PStability
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,10 +13,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Walter
 
 open Glauberman
-
-private theorem isPGroup_zpowers_of_pow_four {H : Type*} [Group H] {x : H} (hx : x ^ 4 = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card_dvd_pow (n := 2) (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hx)
 
 private theorem mul_comm_of_hasAbelianSylow_two {H : Type*} [Group H]
     (hH : BenderSuzuki.HasAbelianSylow 2 H) {x y : H} (hx : x ^ 4 = 1) (hy : y ^ 4 = 1)
@@ -64,12 +61,6 @@ private theorem qdI_mul_qdJ {p : ℕ} {a b : ZMod p} (hab : a ^ 2 + b ^ 2 = -1) 
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem neg_one_ne_one_qdSL {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : -(1 : qdSL p) ≠ 1 := by
-  have : Fact (2 < p) := ⟨(Fact.out : p.Prime).two_le.lt_of_ne' hp2⟩
-  intro h
-  exact ZMod.neg_one_ne_one <| by
-    simpa using congrArg (fun A : qdSL p => (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0) h
-
 private theorem qdSL_not_injective {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {H : Type*} [Group H]
     (hH : BenderSuzuki.HasAbelianSylow 2 H) (φ : qdSL p →* H) : ¬ Function.Injective φ := by
   intro hφ
@@ -84,7 +75,7 @@ private theorem qdSL_not_injective {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {H :
     mul_comm_of_hasAbelianSylow_two hH (by rw [← map_pow, hI4, map_one])
       (by rw [← map_pow, hJ4, map_one]) (by rw [← map_pow, ← map_mul, ← map_mul, hJI])
   rw [← map_mul, ← map_mul] at hcomm
-  apply neg_one_ne_one_qdSL hp2
+  apply GorensteinWalter.neg_one_ne_one_qdSL hp2
   apply mul_left_cancel (a := qdJ hab * qdI p)
   rw [mul_neg_one, mul_one, ← qdI_mul_qdJ]
   exact hφ hcomm

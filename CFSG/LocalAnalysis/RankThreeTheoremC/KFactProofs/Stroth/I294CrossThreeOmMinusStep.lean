@@ -11,18 +11,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.SeitzGeneration
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem exists_mem_map_ne_zero {S : Submodule K V} (hS : PolarNondegOn Q S) {m : V} (hm : m ∈ S)
-    (hm0 : m ≠ 0) : ∃ n ∈ S, Q n ≠ 0 := by
-  obtain ⟨y, hyS, hy⟩ := hS.exists_polar_ne_zero hm hm0
-  by_cases h : Q m = 0
-  · by_cases h' : Q y = 0
-    · refine ⟨m + y, S.add_mem hm hyS, fun h'' => hy ?_⟩
-      have := QuadraticMap.map_add Q m y
-      rw [h'', h, h'] at this
-      simpa using this.symm
-    · exact ⟨y, hyS, h'⟩
-  · exact ⟨m, hm, h⟩
-
 theorem exists_rotPair_of_polarNondegOn [Finite K] [FiniteDimensional K V] {S : Submodule K V}
     (hS : PolarNondegOn Q S) (hdim : 3 ≤ Module.finrank K S) :
     ∃ (c : K) (u v : V), IsRotPair Q c u v ∧ u ∈ S ∧ v ∈ S := by

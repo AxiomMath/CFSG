@@ -240,7 +240,7 @@ theorem Phi_rho {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) {g : K ≃+
     rw [twist_tr, A.Phi_rho_adj S R hne hadj t y]
   exact ((hP h).1 ((hHmem h).1 (sl_le_of_adjacent_transvections H hH h hh))).2 x
 
-private theorem cbC_surj {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) :
+public theorem cbC_surj {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) :
     Function.Surjective (A.Phi v₀) := by
   have hspan := A.span_vI S.hV S.h0 S.hv₀ S.hv0 S.hξ S.hξ1
   refine LinearMap.range_eq_top.1 ?_
@@ -258,10 +258,6 @@ theorem Phi_injective {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) :
   exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (hC.trans S.hV.symm)).2
     (cbC_surj A S)
 
-theorem Phi_surjective {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) :
-    Function.Surjective (A.Phi v₀) := by
-  exact cbC_surj A S
-
 theorem core_cube_iso [Finite K] {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) :
     ∃ (σ : K ≃+* K) (Φ : Cube K ≃ₗ[K] V),
       (∀ h : GL (Fin 6) K, (h : Matrix (Fin 6) (Fin 6) K).det = 1 → ∀ x : Cube K,
@@ -269,7 +265,7 @@ theorem core_cube_iso [Finite K] {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v�
       Φ (p0 K) = A.vI v₀ ({0, 2, 4} : Finset (Fin 6)) := by
   obtain ⟨g, -, hX, hY⟩ := rank_one_normalized A S
   have R : A.RankOneRel v₀ g := ⟨hX, hY⟩
-  refine ⟨g.symm, LinearEquiv.ofBijective (A.Phi v₀) ⟨Phi_injective A S, Phi_surjective A S⟩,
+  refine ⟨g.symm, LinearEquiv.ofBijective (A.Phi v₀) ⟨Phi_injective A S, cbC_surj A S⟩,
     ?_, ?_⟩
   · intro h hh x
     exact Phi_rho A S R h hh x

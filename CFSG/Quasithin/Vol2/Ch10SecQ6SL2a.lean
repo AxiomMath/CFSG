@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -79,11 +80,6 @@ theorem conj_ut_of {M : SpecialLinearGroup (Fin 2) K}
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hM] <;>
     first | ring1 | linear_combination hdet
 
-theorem card_sl2 [Finite K] :
-    Nat.card (SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num)]
-  norm_num
-
 theorem isPGroup_uSub [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) : IsPGroup 2 (uSub K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact IsPGroup.of_card (n := n) (by rw [card_uSub, hK])
@@ -91,7 +87,7 @@ theorem isPGroup_uSub [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) : IsPGroup 
 theorem not_two_dvd_index_uSub [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 1 ≤ n) :
     ¬ 2 ∣ (uSub K).index := by
   have h := (uSub K).card_mul_index
-  rw [card_uSub, card_sl2] at h
+  rw [card_uSub, card_specialLinearGroup_two] at h
   have hidx : (uSub K).index = Nat.card K ^ 2 - 1 := Nat.eq_of_mul_eq_mul_left Nat.card_pos h
   rw [hidx, hK]
   have h2 : 2 ∣ (2 ^ n) ^ 2 := dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)

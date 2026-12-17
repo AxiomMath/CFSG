@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXDrSign
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcInner
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -183,8 +184,8 @@ theorem false_of_exc_inner [Finite K] (hK : ringChar K ≠ 2) {d : ℕ} (hd0 : 0
     apply hs1
     exact (MulAut.congr (oTransport Str 1 hStr)).injective (by rw [h1, map_one])
   have hJ : J.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
-  have hJc : Jᶜ.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h =>
+    Finset.ne_empty_iff_nonempty.1 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
+  have hJc : Jᶜ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h =>
     hne (oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
   have hNF : ∀ I : Finset (Fin d), (I = J ∨ I = Jᶜ) → 3 ≤ I.card → BlockNF w I := by
     rintro I (rfl | rfl) h3
@@ -211,7 +212,7 @@ theorem false_of_exc_inner [Finite K] (hK : ringChar K ≠ 2) {d : ℕ} (hd0 : 0
     refine eq_of_forall_dotProduct_mulVec h2 ?_ hR fun v => ?_
     · rw [transpose_mul, transpose_mul, transpose_transpose, diagonal_transpose,
         Matrix.mul_assoc]
-    · rw [dotProduct_transpose_mul_mul, ← coe_diagGL hw, ← oQ_apply, ← oQ_apply, hStr,
+    · rw [quad_congr, ← coe_diagGL hw, ← oQ_apply, ← oQ_apply, hStr,
         Units.val_one, one_mul]
   have hDS : diagonal w * Sm' = Simᵀ * Rm := by
     rw [← hG, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, hSS, transpose_one,

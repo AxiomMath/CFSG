@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwoBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwoInputs
 import CFSG.Goldschmidt.Steps.Rank2List
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -145,7 +147,7 @@ theorem conj_mem_of_normal {K : Subgroup Y} {z : Y} (hz : IsUniqueInvolution K z
   have hc : (⟨c, hcH⟩ : ↥H) ∈ Subgroup.centralizer ({⟨z, hzH⟩} : Set ↥H) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext hcz)
   have hkz : k * z = z * k :=
-    Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isUniqueInvolution hz hk)
+    Subgroup.mem_centralizer_singleton_iff.mp (Frame.le_centralizer_of_unique hz hk)
   have hk' : (⟨k, hKH hk⟩ : ↥H) ∈ Subgroup.centralizer ({⟨z, hzH⟩} : Set ↥H) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext hkz)
   have hmem : (⟨⟨k, hKH hk⟩, hk'⟩ : ↥(Subgroup.centralizer ({⟨z, hzH⟩} : Set ↥H))) ∈
@@ -168,7 +170,7 @@ theorem inf_le_of_dihedral {K : Subgroup Y} {z : ↥L} (hz : IsUniqueInvolution 
   by_contra hxC
   have hxz : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.centralizer ({z} : Set ↥L) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext
-      (Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isUniqueInvolution hz hxK)))
+      (Subgroup.mem_centralizer_singleton_iff.mp (Frame.le_centralizer_of_unique hz hxK)))
   have h2 : x * x = 1 := congrArg Subtype.val (hC _ hxz hxC)
   rcases hz.unique x hxK h2 with h | h
   · subst h
@@ -177,24 +179,6 @@ theorem inf_le_of_dihedral {K : Subgroup Y} {z : ↥L} (hz : IsUniqueInvolution 
     have : (⟨x, hxL⟩ : ↥L) = z := Subtype.ext h
     rw [this]
     exact hzC
-
-theorem eq_top_or_le_center_of_isQuasisimple {Q : Type} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) {N : Subgroup Q} (hN : N.Normal) :
-    N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
 
 theorem le_or_commutator_eq_bot {E A : Subgroup Y} (hE : CFSG.Open.IsQuasisimple ↥E)
     (hAE : A ≤ Subgroup.normalizer (E : Set Y)) (hEA : E ≤ Subgroup.normalizer (A : Set Y)) :
@@ -215,7 +199,7 @@ theorem le_or_commutator_eq_bot {E A : Subgroup Y} (hE : CFSG.Open.IsQuasisimple
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     refine ⟨?_, E.mul_mem (E.mul_mem g.2 hx.2) (E.inv_mem g.2)⟩
     exact (Subgroup.mem_normalizer_iff.mp (hEA g.2) _).mp hx.1
-  rcases eq_top_or_le_center_of_isQuasisimple hE hn with htop | hcen
+  rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k891a94contra_normal_dichotomy hE hn with htop | hcen
   · left
     intro e he
     have : (⟨e, he⟩ : ↥E) ∈ (A ⊓ E).subgroupOf E := htop ▸ Subgroup.mem_top _
@@ -320,14 +304,14 @@ theorem inf_le_of_component (hLn : L.Normal) {z : ↥L} {K : Subgroup Y}
   have hEY : E.map L.subtype = ⁅L ⊓ Cz, L ⊓ Cz⁆ := by
     rw [hEdef, Subgroup.map_commutator, hCY]
   have hqY : CFSG.Open.IsQuasisimple ↥(E.map L.subtype) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (E.equivMapOfInjective L.subtype L.subtype_injective).symm hq
   have hevY : Even (Nat.card ↥(E.map L.subtype)) := by
     rw [Subgroup.card_map_of_injective L.subtype_injective]
     exact hev
   have hKE : K ≤ Subgroup.normalizer ((E.map L.subtype : Subgroup Y) : Set Y) := by
     intro k hk
-    have hkz : k ∈ Cz := le_centralizer_of_isUniqueInvolution hz hk
+    have hkz : k ∈ Cz := Frame.le_centralizer_of_unique hz hk
     have hkL : conjSub k L = L := mem_normalizer_iff_conjSub_eq.mp
       (by rw [Subgroup.normalizer_eq_top_iff.mpr hLn]; trivial)
     have hkC : conjSub k (L ⊓ Cz) = L ⊓ Cz := by
@@ -366,7 +350,7 @@ theorem inf_le_of_component (hLn : L.Normal) {z : ↥L} {K : Subgroup Y}
   rintro x ⟨hxK, hxL⟩
   refine ⟨⟨x, hxL⟩, ⟨?_, ?_⟩, rfl⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext
-      (Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isUniqueInvolution hz hxK)))
+      (Subgroup.mem_centralizer_singleton_iff.mp (Frame.le_centralizer_of_unique hz hxK)))
   · refine Subgroup.mem_centralizer_iff.mpr fun e he => ?_
     have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm hxK
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp h1 (e : Y) ⟨e, he, rfl⟩)
@@ -382,9 +366,9 @@ theorem e3aShape_cases (hF : FStarSimple Y) {H : Subgroup Y} (hLH : genFittingFS
     (((genFittingFStar Y).subgroupOf H).index ≤ 2 ∨
         ((genFittingFStar Y).subgroupOf H).index ∣ 6) ∧ IsE3aGroup ↥(genFittingFStar Y) := by
   have : IsSimpleGroup ↥(genFittingFStar Y) := hF.1
-  have hFH := genFittingFStar_eq_of_le (genFittingFStar_normal Y) hF.2
+  have hFH := genFittingFStar_eq_of_le (Quasithin.G11.SzG11S.B5b.fstar_normal Y) hF.2
     (centralizer_eq_bot_of_fStarSimple hF) hLH
-  obtain ⟨eF⟩ := nonempty_fStarQuot_equiv (genFittingFStar_normal Y) hF.2
+  obtain ⟨eF⟩ := nonempty_fStarQuot_equiv (Quasithin.G11.SzG11S.B5b.fstar_normal Y) hF.2
     (centralizer_eq_bot_of_fStarSimple hF) hLH
   rcases h with ⟨p, f, hp, hp2, ⟨hfe, hl2, hidx⟩ | ⟨hl3, h3, hidx⟩⟩
   · rw [hFH] at hidx
@@ -419,7 +403,7 @@ section E3a
 theorem e3aOneClass_of_inputs (hL2 : L2CentDihedral) (hL3 : L3CentComponent) : E3aOneClass := by
   intro Y _ _ _ _ hF Φ hΦ K₁ hK₁ K₂ hK₂ z₁ z₂ hz₁ hz₂ ⟨hzH₁, hsh₁, hn₁⟩ ⟨hzH₂, hsh₂, hn₂⟩
   have : IsSimpleGroup ↥(genFittingFStar Y) := hF.1
-  have hLn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hLn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC := centralizer_eq_bot_of_fStarSimple hF
   have hne : ∀ {K : Subgroup Y} {z : Y}, IsUniqueInvolution K z → K ≠ ⊥ := fun hz h =>
     hz.ne_one (Subgroup.mem_bot.mp (h ▸ hz.mem))
@@ -519,10 +503,6 @@ section Coinc
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem eq_of_mul_self_sl23 : ∀ a b : SL(2, ZMod 3), a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 →
-    a = b := by
-  decide
-
 theorem false_of_le_isCyclic {Λ C : Subgroup X} (e : ↥Λ ≃* SL(2, ZMod 3)) (hC : IsCyclic ↥C)
     (hΛC : Λ ≤ C) : False := by
   apply Q3.sl2Three_not_comm
@@ -550,7 +530,7 @@ theorem not_isE3aGroup_of_classical (hL2 : L2CentDihedral) (hL3 : L3CentComponen
       rwa [hΛ.orderOf_eq_two, pow_two] at this
     have hx1 : x ≠ 1 := fun h => hxC (h ▸ C.one_mem)
     have hz1 : z ≠ 1 := hΛ.ne_one
-    have h := eq_of_mul_self_sl23 (e ⟨x, hx⟩) (e ⟨z, hΛ.mem⟩)
+    have h := sl23_sq_unique (e ⟨x, hx⟩) (e ⟨z, hΛ.mem⟩)
       (by rw [← map_mul, ← map_one e]; congr 1; exact Subtype.ext hx2)
       (by rw [← map_mul, ← map_one e]; congr 1; exact Subtype.ext hz2)
       (fun h => hx1 (congrArg Subtype.val (e.injective (h.trans (map_one e).symm))))

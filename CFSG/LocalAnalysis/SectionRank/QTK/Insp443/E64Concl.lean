@@ -15,6 +15,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31E8
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.Vol2.KGFactC31J4Gen
 public import CFSG.Quasithin.Vol2.KGFactC31NatSec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,18 +27,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Blueprint CFSG.Qu
 open CFSG.Quasithin.KGC31
 open CFSG.Assembly.LowTwoRank (StatedSL)
 open scoped IsMulCommutative Matrix
-
-theorem eElt_append {Γ : Type*} [Group Γ] {m k : ℕ} (v : Fin m → Γ) (w : Fin k → Γ)
-    (c : Fin m → ZMod 2) (d : Fin k → ZMod 2) :
-    eElt (Fin.append v w) (Fin.append c d) = eElt v c * eElt w d := by
-  unfold eElt
-  have h : (fun i => Fin.append v w i ^ (Fin.append c d i).val) =
-      Fin.append (fun i => v i ^ (c i).val) (fun i => w i ^ (d i).val) := by
-    funext i
-    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-    · rw [Fin.append_left, Fin.append_left, Fin.append_left]
-    · rw [Fin.append_right, Fin.append_right, Fin.append_right]
-  rw [h, List.ofFn_fin_append, List.prod_append]
 
 theorem eElt_mul_comm {M : Type*} [CommGroup M] {n : ℕ} (x y : Fin n → M) (c : Fin n → ZMod 2) :
     eElt (fun i => x i * y i) c = eElt x c * eElt y c := by
@@ -215,18 +205,18 @@ theorem KConfig.conclK_of_e64 [Finite G] {L V MK : Subgroup G} (h : KConfig G L 
   let α := E16.eNHom ha₀ hL0
   have hθ : ∀ l : ↥L, α l = 1 ↔ (l : G) ∈ Subgroup.centralizer (eSub ha₀ : Set G) :=
     fun l => E16.eNHom_eq_one_iff ha₀ hL0 l
-  have : Group.IsPerfect ↥L := ⟨commutator_eq_top_of_perfect h.perfect⟩
+  have : Group.IsPerfect ↥L := ⟨commutator_top_of_perfect h.perfect⟩
   have : IsSimpleGroup ↥(StatedSL 3 (ZMod 2)) := E8.isSimpleGroup_statedSL3
   have hsurj : Function.Surjective α := by
     rw [← MonoidHom.range_eq_top]
     rcases CFSG.Quasithin.J4Fam.eq_bot_or_top_of_isPerfect
-        (fun H hH => CFSG.Quasithin.J4Fam.solvable_of_ne_top_card168 E8.card_statedSL3 hH)
+        (fun H hH => CFSG.Quasithin.J4Fam.solvable_of_ne_top_card168 StatedAPI.card_statedSL_three_zmod_two hH)
         (Group.IsPerfect.range α) with hb | ht
     · exfalso
       have hLC : L ≤ Subgroup.centralizer (eSub ha₀ : Set G) := fun l hl => (hθ ⟨l, hl⟩).mp (by
         have : α ⟨l, hl⟩ ∈ α.range := ⟨_, rfl⟩
         rwa [hb, Subgroup.mem_bot] at this)
-      have hLbot : L = ⊥ := eq_bot_of_perfect_of_isPGroup h.perfect
+      have hLbot : L = ⊥ := eq_bot_of_perfect_two h.perfect
         (hV2.to_le fun l hl => hC0 ⟨hLC hl, hL1 hl⟩)
       apply h.ne_bot
       rw [eq_bot_iff]
@@ -279,7 +269,7 @@ theorem KConfig.conclK_of_e64 [Finite G] {L V MK : Subgroup G} (h : KConfig G L 
   have hFFL : IsFFModule (autOn L (eSub hw)) :=
     FFn.isFFModule_autOn_of_sum (n := 2) (k := 2) (by decide) (by norm_num) le_rfl hsum
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub hw : Set G)) (eSub hw)) :=
-    isFFModule_of_le (autOn_mono' h.le_normalizer) hFFL
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left h.le_normalizer) hFFL
   have hc0 : IsMulCommutative ↥(eSub ha₀) :=
     IsMulCommutative.of_setLike_mul_comm fun x hx y hy => eSub_comm ha₀ x y hx hy
   have hc1 : IsMulCommutative ↥(eSub ha₁) :=

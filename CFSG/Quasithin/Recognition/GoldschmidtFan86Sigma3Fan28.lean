@@ -28,8 +28,8 @@ theorem card_eq_three_mul {H : Type*} [Group H] [Finite H] {S : Subgroup H} (hS 
     simp [Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
   have h3 : (Nat.card H).factorization 2 = m + 1 := by
-    rw [hQ, hm, Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply, h6,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
+    rw [hQ, hm, Nat.factorization_mul (by norm_num) (by positivity), add_apply, h6,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two]
     simp [add_comm]
   rw [h2, h3, hQ, hm]
   ring

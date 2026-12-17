@@ -19,8 +19,8 @@ theorem permLattice_mem_nonInversionSet {w : WeylGroup t.tag} (hw : w ∈ relWey
     {α : Fin t.tag.rank → ℤ} (hα : α ∈ nonInversionSet w) :
     permLattice t.perm α ∈ nonInversionSet w := by
   obtain ⟨hr, hp, hq⟩ := hα
-  refine ⟨hr.permLattice t.cartan_perm, by rwa [height_permLattice], ?_⟩
-  rw [(mem_relWeylTwist_iff_smul t).1 hw α, height_permLattice]
+  refine ⟨hr.permLattice t.cartan_perm, by rwa [ToralSign.height_permLattice], ?_⟩
+  rw [(mem_relWeylTwist_iff_smul t).1 hw α, ToralSign.height_permLattice]
   exact hq
 
 theorem heckeDeg_graphFixedPosUnipotent [Finite K] (hσ : Function.Surjective σ)

@@ -86,11 +86,11 @@ theorem weaklyClosedIn_Z0_S'
   have hg' : CFSG.conjugate Z (g : G) ≤ S.map G₀.subtype := by
     rw [← hmapZ]
     change CFSG.conjugate ((Z0 c P J).map G₀.subtype) (G₀.subtype g) ≤ _
-    rw [← CFSG.map_conjugate]
+    rw [← Quasithin.H13.NQRigid.map_conjugate_hom]
     exact Subgroup.map_mono hg
   have hEq : CFSG.conjugate Z (g : G) = Z := hwcR (g : G) hg'
   apply Subgroup.map_injective G₀.subtype_injective
-  rw [CFSG.map_conjugate, hmapZ]
+  rw [Quasithin.H13.NQRigid.map_conjugate_hom, hmapZ]
   exact hEq
 
 theorem exists_sylow_setup'
@@ -124,7 +124,7 @@ theorem exists_sylow_setup'
     have h2 : CFSG.Open.pRank 3 ((S : Subgroup ↥(G0 c P J)).map (G0 c P J).subtype) ≤
         CFSG.Open.pRank 3 (⊤ : Subgroup G) :=
       CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt le_top
-    exact h1.trans (h2.trans (pRank_three_G_le_three c hON hP hNZ))
+    exact h1.trans (h2.trans (rank_three_le c hON hP hNZ))
   refine ⟨(S : Subgroup ↥(G0 c P J)), hS, hpS, hZ0S, ?_,
     pRank_Xbar_le_three c hON hP hNZ⟩
   exact weaklyClosedIn_Z0_S' c hON h7 hP hNZ haL ha3 haZ hJ h3

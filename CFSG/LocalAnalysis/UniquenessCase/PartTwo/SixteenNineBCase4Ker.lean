@@ -37,27 +37,6 @@ theorem s16n9b_case4_data {T : Type} [CommGroup T] [Finite T] {X : Subgroup (Mul
     obtain ⟨g, hg, hgπ⟩ := hsym π
     exact ⟨g, hg, fun i => hgπ i⟩
 
-private theorem s16n9b_case4_ker_card_elemAbelianOfRank {X : Type} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
-    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem s16n9b_case4_ker_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private theorem s16n9b_case4_ker_rank_comm_pow {p n : ℕ} {P : Type} [Group P]
-    (h : IsElemAbelianOfRank p n P) :
-    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
 private noncomputable def s16n9b_case4_ker_permFun {T : Type} [CommGroup T]
     {X : Subgroup (MulAut T)} {ι : Type} {Y : ι → Subgroup T}
     (hperm : ∀ g ∈ X, ∀ i, ∃ j, (Y i).map g.toMonoidHom = Y j) (g : ↥X) (i : ι) : ι :=
@@ -155,13 +134,13 @@ theorem s16n9b_case4_kernel {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T,
   let ρ : ↥X →* Equiv.Perm ι := s16n9b_case4_ker_rho hinj hperm
   have hρsurj : Function.Surjective ρ :=
     s16n9b_case4_ker_rho_surjective hinj hperm hsurj
-  have hAcard : Nat.card ↥A = p ^ r := s16n9b_case4_ker_card_elemAbelianOfRank hA
+  have hAcard : Nat.card ↥A = p ^ r := s16t_a_card_elemAbelianOfRank hA
   have hAne : A ≠ ⊥ := by
     rw [← Subgroup.one_lt_card_iff_ne_bot, hAcard]
-    exact one_lt_pow' hpp.one_lt (by omega)
+    exact one_lt_pow hpp.one_lt (by omega)
   have hAX : A ≤ X := hAP.trans (Subgroup.map_subtype_le _)
   have hAel : IsElemAbelian p A := by
-    have hcp := s16n9b_case4_ker_rank_comm_pow hA
+    have hcp := s16t_a_rank_comm_pow hA
     refine ⟨isMulCommutative_iff.2 hcp.1, fun x hx => ?_⟩
     simpa using congrArg Subtype.val (hcp.2 ⟨x, hx⟩)
   have hpCoreP : IsPGroup p ↥(pCoreOf p X) :=
@@ -248,7 +227,7 @@ theorem s16n9b_case4_kernel {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T,
       · subst hp3
         have hrk2 : ∀ i, rk ↥(Y i) = 2 := by
           intro i
-          rw [hrk i, s16n9b_case4_ker_dParam_three]
+          rw [hrk i, s16n9b_dParam_three]
         exact s16n9b_case4_perm_E hT hι3 hind hinj hsup hrk2 hEel hE3
           (fun g hg i => hperm g (hEX hg) i)
       · subst hp7

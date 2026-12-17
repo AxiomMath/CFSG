@@ -20,7 +20,7 @@ theorem spIsQuasisimpleYcode_holds : SpIsQuasisimpleYcode := by
   obtain ⟨R, _, -, -, hsimple, hna, θ, -⟩ :=
     largeEvenRawDatum_exists ((largeEvenRawDatum_legacy lab _).mpr hraw)
   have : IsSimpleGroup R := hsimple
-  exact ⟨⟨hperf⟩, θ.isSimpleGroup, nonabelian_of_mulEquiv θ.symm hna⟩
+  exact ⟨⟨hperf⟩, θ.isSimpleGroup, exists_noncomm_of_mulEquiv' θ.symm hna⟩
 
 theorem not_isComponentOf_commutator_bot {G : Type} [Group G] (X : Subgroup G) :
     ¬ CFSG.Assembly.IsComponentOf X ⁅(⊥ : Subgroup G), ⊥⁆ :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolMCalc
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,19 +14,6 @@ theorem aux_GrOmega_dvd_of_zpow_eq_one {G : Type*} [Group G] (x : G) (hx3 : x ^ 
   have h := orderOf_dvd_iff_zpow_eq_one.mpr hn
   rw [hord] at h
   exact_mod_cast h
-
-theorem aux_GrOmega_pow_three_mul {G : Type*} [Group G] (x : G) (n : ℤ) :
-    x ^ (3 * n) = (x ^ 3) ^ n := by
-  rw [zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
-
-theorem aux_GrOmega_zpow_mod {G : Type*} [Group G] (x : G) (hx3 : x ^ 3 = 1) (n : ℤ) :
-    x ^ n = x ^ (n % 3) := by
-  have hx3' : x ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    exact hx3
-  have hn : n = n % 3 + 3 * (n / 3) := by omega
-  conv_lhs => rw [hn]
-  rw [zpow_add, zpow_mul, hx3', one_zpow, mul_one]
 
 theorem aux_GrOmega_dvd_of_mem {G : Type*} [Group G] (d f : G) (hf3 : f ^ 3 = 1)
     (hfd : f ∉ Subgroup.zpowers d) (m : ℤ) (hm : f ^ m ∈ Subgroup.zpowers d) :

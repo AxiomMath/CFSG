@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneExist
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,7 +29,7 @@ theorem card_autOn_sylow_F4 (h1222 : Stmt12_2_2_F4) [CFSG.GH74.QTGen4.Finite4 G]
     rw [card_eq_of_binaryNaturalSL hnat hn, tri_eq]
     exact dvd_mul_right _ _
   have hLT : 2 ^ Flag.tri n ∣ Nat.card (autOn (L ⊔ T) V) :=
-    hL.trans (Subgroup.card_dvd_of_le (autOn_mono le_sup_left))
+    hL.trans (Subgroup.card_dvd_of_le (SBc17.autOn_mono_left le_sup_left))
   have hodd : ¬ 2 ∣ (autOn T V).relIndex (autOn (L ⊔ T) V) := by
     intro h2
     apply h.hyp.sylow.2
@@ -37,7 +40,7 @@ theorem card_autOn_sylow_F4 (h1222 : Stmt12_2_2_F4) [CFSG.GH74.QTGen4.Finite4 G]
     rw [Subgroup.relIndex_subgroupOf (sup_le hLV hTV)] at e1
     exact h2.trans (e1.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))
   have hmul := Subgroup.relIndex_mul_card (autOn T V) (autOn (L ⊔ T) V)
-  rw [inf_eq_left.2 (autOn_mono le_sup_right)] at hmul
+  rw [inf_eq_left.2 (SBc17.autOn_mono_left le_sup_right)] at hmul
   have hcop : Nat.Coprime (2 ^ Flag.tri n) ((autOn T V).relIndex (autOn (L ⊔ T) V)) :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd)
   have hdvd : 2 ^ Flag.tri n ∣ Nat.card (autOn T V) := by
@@ -95,7 +98,7 @@ theorem exist1282g_F4 (h1222 : Stmt12_2_2_F4) : Exist1282g_F4 := by
   have ha : a₁ ∉ (ZMod 2) ∙ a₂ := by
     intro hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       apply hv₁1
       have := congrArg (fun x : Additive ↥V => ((Additive.toMul x : ↥V) : G)) hc
@@ -108,7 +111,7 @@ theorem exist1282g_F4 (h1222 : Stmt12_2_2_F4) : Exist1282g_F4 := by
       exact hv₁
   obtain ⟨f, hf1, hf2⟩ := Submodule.exists_le_ker_of_notMem ha
   have hfa₂ : f a₂ = 0 := LinearMap.mem_ker.1 (hf2 (Submodule.mem_span_singleton_self a₂))
-  have hfa₁ : f a₁ = 1 := Flag.zmod_two_eq_one hf1
+  have hfa₁ : f a₁ = 1 := zmod_two_eq_one hf1
   let τ0 : Additive ↥V →ₗ[ZMod 2] Additive ↥V := LinearMap.id + f.smulRight a₂
   have hτ0 : ∀ x, τ0 x = x + f x • a₂ := fun x => rfl
   have hinv : Function.Involutive τ0 := by
@@ -132,7 +135,7 @@ theorem exist1282g_F4 (h1222 : Stmt12_2_2_F4) : Exist1282g_F4 := by
     have e : α x = x * Additive.toMul (f (Additive.ofMul x) • a₂) := by
       show Additive.toMul (τ0 (Additive.ofMul x)) = _
       rw [hτ0, toMul_add, toMul_ofMul]
-    rcases zmod_two_cases (f (Additive.ofMul x)) with h0 | h1
+    rcases zmod2_cases (f (Additive.ofMul x)) with h0 | h1
     · left
       rw [e, h0, zero_smul, toMul_zero, mul_one]
     · right

@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.RootAnalysisBasic
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerPCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +63,7 @@ include hY₁ in
 theorem card_centralizer_invJ₁ :
     Nat.card (Subgroup.centralizer ({invJ₁ φ} : Set G)) =
       Nat.card (Subgroup.centralizer ({J} : Set G)) := by
-  rw [← hY₁, show Y⁻¹ * J * Y = Y⁻¹ * J * Y⁻¹⁻¹ by rw [inv_inv], card_centralizer_conj]
+  rw [← hY₁, show Y⁻¹ * J * Y = Y⁻¹ * J * Y⁻¹⁻¹ by rw [inv_inv], nat_card_centralizer_conj]
 
 omit [Finite F] in
 include hY₁ hY₂ in
@@ -67,7 +71,7 @@ theorem card_centralizer_invJ₂ :
     Nat.card (Subgroup.centralizer ({invJ₂ φ} : Set G)) =
       Nat.card (Subgroup.centralizer ({J} : Set G)) := by
   rw [← hY₂, show Y⁻¹ * invJ₁ φ * Y = Y⁻¹ * invJ₁ φ * Y⁻¹⁻¹ by rw [inv_inv],
-    card_centralizer_conj, card_centralizer_invJ₁ φ hY₁]
+    nat_card_centralizer_conj, card_centralizer_invJ₁ φ hY₁]
 
 omit [Finite F] in
 include hY₁ hY₂ in
@@ -93,15 +97,15 @@ theorem card_centralizer_eq_of_commute_D {z : G} (hz1 : z ≠ 1) (hzp : z ^ ring
         _ = 1 := by rw [h]; group
     have h3 : (g * z * g⁻¹) ^ ringChar F = 1 := by
       rw [conj_pow, hzp, mul_one, mul_inv_cancel]
-    rw [← card_centralizer_conj g z, card_centralizer_eq_rootUp_one φ hZ h2 hg.symm h1 h3]
+    rw [← nat_card_centralizer_conj g z, card_centralizer_eq_rootUp_one φ hZ h2 hg.symm h1 h3]
   rcases hz with h | h | h
   · exact key 1 (by simpa using h.symm)
   · apply key Y
-    have := commute_conj Y h
+    have := conj_mul_conj_comm Y h
     rw [conj_eq_of_inv_conj_eq hY₁] at this
     exact this.symm
   · apply key (Y ^ 2)
-    have := commute_conj (Y ^ 2) h
+    have := conj_mul_conj_comm (Y ^ 2) h
     rw [conj_Y_sq_invJ₂ φ hY₁ hY₂] at this
     exact this.symm
 
@@ -318,7 +322,7 @@ theorem cube_dvd_of_commuting_root_pair [Finite G] (B₁ B₂ : Subgroup G)
   have hp : (ringChar F).Prime := CharP.char_is_prime F _
   have : Fact (ringChar F).Prime := ⟨hp⟩
   obtain ⟨f, hf, hq⟩ := exists_card_eq_ringChar_pow F
-  have hJJ : J * J = 1 := J_mul_self hJ
+  have hJJ : J * J = 1 := mul_self_of_orderOf_eq_two hJ
   have hJ1 : J ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hJ
@@ -449,7 +453,7 @@ theorem cube_dvd_of_commuting_root_pair [Finite G] (B₁ B₂ : Subgroup G)
     obtain ⟨h, -, hhs⟩ := exists_conj_invJ₁ φ hZ hZodd h2 hJ hsJ hs2 hs1 hsJne
     have hCs : Nat.card (Subgroup.centralizer ({J * J'} : Set G)) =
         Nat.card (Subgroup.centralizer ({J} : Set G)) := by
-      rw [← hhs, card_centralizer_conj, card_centralizer_invJ₁ φ hY₁]
+      rw [← hhs, nat_card_centralizer_conj, card_centralizer_invJ₁ φ hY₁]
     have hMs : M ≤ Subgroup.centralizer {J * J'} := by
       intro m hm
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -480,15 +484,6 @@ variable (hcent : ∀ Q : G, Q ≠ 1 → Q ^ ringChar F = 1 →
         Nat.card F ^ 3 * (Nat.card F - 1) ∧
       ((∀ g : G, g * Q * g⁻¹ ∉ rootX₁ φ) →
         Nat.card (Subgroup.centralizer ({Q} : Set G)) ∣ Nat.card F ^ 3))
-
-omit [Finite F] in
-include h2 in
-theorem ringChar_ne_two : ringChar F ≠ 2 := by
-  intro h
-  apply h2
-  have := ringChar.Nat.cast_ringChar (R := F)
-  rw [h] at this
-  exact_mod_cast this
 
 include hZ hZodd h2 hJ hcard hcent in
 theorem false_of_pcore_comm [Finite G] [IsSimpleGroup G] (N : Subgroup G)
@@ -623,7 +618,7 @@ theorem false_of_pcore_comm [Finite G] [IsSimpleGroup G] (N : Subgroup G)
         exact orderOf_dvd_of_pow_eq_one hk'
       have h2p : 2 = ringChar F :=
         (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp (Nat.prime_two.dvd_of_dvd_pow hdvd)
-      exact ringChar_ne_two h2 h2p.symm
+      exact LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2 h2p.symm
   exact false_of_sylow_count hq2 hn hn1 (by rw [mul_comm]; exact hmul)
 
 end Seven

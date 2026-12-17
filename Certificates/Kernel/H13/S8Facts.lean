@@ -5,6 +5,7 @@ import Certificates.Kernel.H13.S8A
 public import Certificates.Kernel.H13.S8Stab
 public import Certificates.Kernel.H13.ElemsS8
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem s8_stabIB_true : stabIB = true := by
     funext p
     simp only [Function.comp_def, stabY, mv8_toR]
   rw [hf]
-  apply CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 2016 20 (by rw [s8L_length])
+  apply CFSG.all_of_keyChunks _ _ 2016 20 (by rw [s8L_length])
   intro j hj
   have h : stabChunk j = true := by
     interval_cases j

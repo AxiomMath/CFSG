@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27A
 public import CFSG.Quasithin.Vol2.Ch4Sec4L448
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -59,27 +61,6 @@ theorem two_le_pRank_of_le_ker {K : Subgroup G} {S : Type} [Group S] [Finite S]
   refine T425C27.two_le_pRank_of_surjective h hhs (by norm_num) ?_
   rwa [← CFSG.SectionRank.pRank_eq_open_pRank_top]
 
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (z : G) :
-    Subgroup.centralizer ({z} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  intro x hx
-  have hxz : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp hx
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact ((hxz.zpow_right n).eq).symm
-
-omit [Finite G] in
-theorem zpowers_ne_bot {z : G} (hz : z ≠ 1) : Subgroup.zpowers z ≠ ⊥ := fun h => hz (by
-  have : z ∈ Subgroup.zpowers z := Subgroup.mem_zpowers z
-  rwa [h, Subgroup.mem_bot] at this)
-
-omit [Finite G] in
-theorem isPGroup_zpowers {z : G} (hz : z ≠ 1) (hz2 : z ^ 2 = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers z) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, orderOf_eq_prime hz2 hz, pow_one])
-
 theorem coprime_six (hqtke : quasithinIsQTKECat G) {K KZ B : Subgroup G} {z : G}
     (hE : 2 ≤ CFSG.Open.pRank 3 KZ) (hKZK : KZ ≤ K)
     (hKZz : KZ ≤ Subgroup.centralizer ({z} : Set G))
@@ -107,12 +88,12 @@ theorem coprime_six (hqtke : quasithinIsQTKECat G) {K KZ B : Subgroup G} {z : G}
     Subgroup.mem_centralizer_iff.mp (hBK b.2) e (hKZK (hEKZ he))
   obtain ⟨hE', hcard⟩ := exists_elemAbelian_sup_zpowers hEab hb' hcomm hbE
   set P := Subgroup.zpowers z with hP
-  have hCN := centralizer_le_normalizer_zpowers z
+  have hCN := ggCentralizer_le_normalizer_zpowers z
   have hloc : IsTwoLocal (Subgroup.normalizer (P : Set G)) :=
-    ⟨P, zpowers_ne_bot hz, isPGroup_zpowers hz hz2, rfl⟩
+    ⟨P, LocalAnalysis.UniquenessCase.PartOne.Section8.ne_bot_zpowers hz, isPGroup_zpowers hz hz2, rfl⟩
   have hle : E ⊔ Subgroup.zpowers (b : G) ≤ Subgroup.normalizer (P : Set G) :=
     sup_le ((hEKZ.trans hKZz).trans hCN) (Subgroup.zpowers_le.mpr (hCN (hBz b.2)))
-  have h3' := le_pRank Nat.prime_three hle hE' (k := 3) (by rw [hcard, hEcard]; norm_num)
+  have h3' := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hle hE' (k := 3) (by rw [hcard, hEcard]; norm_num)
   have h2 := pRank_le_two_of_isTwoLocal hqtke Nat.prime_three (by norm_num) hloc
   omega
 

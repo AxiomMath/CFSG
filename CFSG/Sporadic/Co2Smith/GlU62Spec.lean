@@ -1,7 +1,9 @@
 module
 
-public import CFSG.Sporadic.Co2Smith.GlU62Check
 public import CFSG.Sporadic.Co2Smith.GlDataF0
+import Certificates.Kernel.Co2Smith.Letters
+import Certificates.Kernel.Co2Smith.U62
+public import CFSG.Sporadic.Co2Smith.GlU62Inputs
 
 public section
 
@@ -16,7 +18,7 @@ attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
 theorem u62_parts :
     Native.u62QOK = true ∧ Native.u62CommOK = true ∧ Native.u62L1OK = true ∧
       Native.u62OrbOK = true ∧ Native.u62C1OK = true := by
-  have h := u62_check
+  have h := CertificateChecks.KernelCo2Smith.u62_ok
   rw [Native.u62OK, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -48,8 +50,8 @@ theorem hE_eq_u62QNFK
     change mWord Native.hWords[(i : ℕ)]! = mWord Native.glLetterWords[(i : ℕ) + 1]!
     rw [glLetterWords_hWords i i.isLt]
   rw [e]
-  refine eq_of_val_rows (glElt_val (by omega)) (u62QNFK_val _) ?_
-  rw [← hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem (by rw [glRows_size]; omega),
+  refine eq_of_rows (glElt_val (by omega)) (u62QNFK_val _) ?_
+  rw [← hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem (by rw [CertificateChecks.KernelCo2Smith.glRows_size]; omega),
     Option.getD_some]
   exact getElem!_pos _ _ _
 

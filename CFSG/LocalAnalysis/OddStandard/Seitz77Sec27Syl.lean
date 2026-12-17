@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.OddStandard.Seitz77WBridgeSylow
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,60 +17,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_zpowers_of_sq_one {W : Subgroup G} {t : G} (ht2 : t * t = 1)
-    (htW : ∀ w ∈ W, t * w * t⁻¹ ∈ W) {x : G} :
-    x ∈ W ⊔ zpowers t ↔ x ∈ W ∨ ∃ w ∈ W, x = w * t := by
-  have ht1 : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  let K : Subgroup G :=
-    { carrier := {x | x ∈ W ∨ ∃ w ∈ W, x = w * t}
-      one_mem' := Or.inl W.one_mem
-      mul_mem' := by
-        rintro a b (ha | ⟨u, hu, rfl⟩) (hb | ⟨v, hv, rfl⟩)
-        · exact Or.inl (W.mul_mem ha hb)
-        · exact Or.inr ⟨a * v, W.mul_mem ha hv, by rw [mul_assoc]⟩
-        · refine Or.inr ⟨u * (t * b * t⁻¹), W.mul_mem hu (htW b hb), ?_⟩
-          group
-        · refine Or.inl ?_
-          have h : u * t * (v * t) = u * (t * v * t⁻¹) := by
-            calc u * t * (v * t) = u * (t * v * t⁻¹) * (t * t) := by group
-              _ = u * (t * v * t⁻¹) := by rw [ht2, mul_one]
-          rw [h]
-          exact W.mul_mem hu (htW v hv)
-      inv_mem' := by
-        rintro a (ha | ⟨u, hu, rfl⟩)
-        · exact Or.inl (W.inv_mem ha)
-        · refine Or.inr ⟨t * u⁻¹ * t⁻¹, htW _ (W.inv_mem hu), ?_⟩
-          calc (u * t)⁻¹ = t⁻¹ * u⁻¹ := mul_inv_rev _ _
-            _ = t * u⁻¹ := by rw [ht1]
-            _ = t * u⁻¹ * t⁻¹ * t := by group }
-  constructor
-  · intro hx
-    have hle : W ⊔ zpowers t ≤ K :=
-      sup_le (fun w hw => Or.inl hw)
-        ((zpowers_le).mpr (Or.inr ⟨1, W.one_mem, (one_mul t).symm⟩))
-    exact hle hx
-  · rintro (hx | ⟨w, hw, rfl⟩)
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left hw) (mem_sup_right (mem_zpowers t))
-
-theorem exists_mem_normalizer_sdiff [Finite G] {Y Z : Subgroup G} (hZ : IsPGroup 2 Z)
-    (hYZ : Y ≤ Z) (hne : Y ≠ Z) : ∃ g ∈ Z, g ∈ normalizer (Y : Set G) ∧ g ∉ Y := by
-  have hI : Y.subgroupOf Z < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hne (le_antisymm hYZ fun x hx => ?_)
-    have hx' : (⟨x, hx⟩ : Z) ∈ Y.subgroupOf Z := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  have : Group.IsNilpotent Z := hZ.isNilpotent
-  have hnc : NormalizerCondition Z := Group.normalizerCondition_of_isNilpotent (G := Z)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ hI)
-  have hgN : (x : G) ∈ normalizer (Y : Set G) := by
-    have hxsub : x ∈ (normalizer (Y : Set G)).subgroupOf Z := by
-      rw [subgroupOf_normalizer_eq hYZ]
-      exact hxN
-    exact mem_subgroupOf.mp hxsub
-  exact ⟨x, x.2, hgN, fun hx => hxnot (mem_subgroupOf.mpr hx)⟩
 
 end Generic
 
@@ -84,7 +32,7 @@ include S
 theorem two_elt_mem_E {x : G} (hx : x ∈ centralizer ((R ⊔ zpowers t : Subgroup G) : Set G))
     (h2 : ∃ n : ℕ, orderOf x = 2 ^ n) : x ∈ R ⊔ zpowers t := by
   rw [← S.O_sup] at hx
-  obtain ⟨o, ho, e, he, rfl⟩ := mem_sup_of_forall_comm (fun o ho _ he => S.O_comm ho he) hx
+  obtain ⟨o, ho, e, he, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun o ho _ he => S.O_comm ho he) hx
   have hoe : e * o = o * e := (S.O_comm ho he).symm
   have he2 : ∃ n : ℕ, orderOf e = 2 ^ n := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.mp S.isPGroup_E ⟨e, he⟩
@@ -100,11 +48,11 @@ theorem O_le_centralizer_A (F : ActionFacts A R) : O ≤ centralizer (A : Set G)
   intro o ho
   have hoE : o ∈ centralizer ((R ⊔ zpowers t : Subgroup G) : Set G) := S.O_le_centralizer ho
   have hot : o * t = t * o :=
-    (mem_centralizer_iff.mp hoE t (mem_sup_right (mem_zpowers t))).symm
+    (mem_centralizer_iff.mp hoE t (Subgroup.mem_sup_right (mem_zpowers t))).symm
   have hoN : o ∈ normalizer (A : Set G) :=
     S.cent_t (mem_centralizer_singleton_iff.mpr hot)
   have hoR : ∀ w ∈ R, o * w = w * o := fun w hw =>
-    (mem_centralizer_iff.mp hoE w (mem_sup_left hw)).symm
+    (mem_centralizer_iff.mp hoE w (Subgroup.mem_sup_left hw)).symm
   obtain ⟨r, hr, k, hk, rfl⟩ := mem_sup_centralizer S.W_le_A (F.cent o hoN hoR)
   have hrk : Commute r k := mem_centralizer_iff.mp hk r (S.W_le_A hr)
   have hodd := S.odd_orderOf_of_mem_O ho
@@ -144,8 +92,8 @@ theorem inf_centralizer_A_le_O : A ⊓ centralizer (A : Set G) ≤ O := by
     rw [mem_centralizer_iff]
     intro e he
     have hEA : (R ⊔ zpowers t : Subgroup G) ≤ centralizer (A : Set G) ⊔ A := by
-      refine sup_le (fun r hr => mem_sup_right (S.W_le_A hr)) (zpowers_le.mpr ?_)
-      exact mem_sup_left S.t_cent
+      refine sup_le (fun r hr => Subgroup.mem_sup_right (S.W_le_A hr)) (zpowers_le.mpr ?_)
+      exact Subgroup.mem_sup_left S.t_cent
     have hcomm : ∀ x ∈ (R ⊔ zpowers t : Subgroup G), x * z = z * x := by
       intro x hx
       have hx' : x ∈ centralizer ({z} : Set G) := by
@@ -159,7 +107,7 @@ theorem inf_centralizer_A_le_O : A ⊓ centralizer (A : Set G) ≤ O := by
       exact mem_centralizer_singleton_iff.mp hx'
     exact hcomm e he
   rw [← S.O_sup] at hzE
-  obtain ⟨o, ho, e, he, rfl⟩ := mem_sup_of_forall_comm (fun o ho _ he => S.O_comm ho he) hzE
+  obtain ⟨o, ho, e, he, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun o ho _ he => S.O_comm ho he) hzE
   have hoe : o * e = e * o := S.O_comm ho he
   have hodd : Odd (orderOf (o * e)) :=
     S.odd_inf.of_dvd_nat (Subgroup.orderOf_dvd_natCard (A ⊓ centralizer (A : Set G)) hz)
@@ -198,7 +146,7 @@ variable {Sy Wt : Subgroup G}
 include S hSy hWt
 
 theorem t_conj_mem_inf_Wt {w : G} (hw : w ∈ Sy ⊓ Wt) : t * w * t⁻¹ ∈ Sy ⊓ Wt := by
-  have htSy : t ∈ Sy := S.E_le_sylow hSy (mem_sup_right (mem_zpowers t))
+  have htSy : t ∈ Sy := S.E_le_sylow hSy (Subgroup.mem_sup_right (mem_zpowers t))
   have h := (normal_inf_Wt hSy hWt).conj_mem ⟨w, (mem_inf.mp hw).1⟩ (mem_subgroupOf.mpr hw)
     ⟨t, htSy⟩
   exact mem_subgroupOf.mp h
@@ -284,8 +232,8 @@ theorem eq_of_elemAbelian_card {B : Subgroup G} (hB : B ≤ (Sy ⊓ Wt) ⊔ zpow
     have hle : (Sy ⊓ Wt) ⊓ B ≤ R := by
       intro x hx
       obtain ⟨hxW, hxB⟩ := mem_inf.mp hx
-      have hc1 : x * (w₁ * t) = (w₁ * t) * x := L34.comm_of_isElemAbelian hBe hxB hbB
-      have hc2 : x * w₁ = w₁ * x := L34.comm_of_isElemAbelian hWab hxW hw₁
+      have hc1 : x * (w₁ * t) = (w₁ * t) * x := LocalAnalysis.RankThreeTheoremC.parity_comm hBe hxB hbB
+      have hc2 : x * w₁ = w₁ * x := LocalAnalysis.RankThreeTheoremC.parity_comm hWab hxW hw₁
       have hc3 : x * t = t * x := by
         have : w₁ * (x * t) = w₁ * (t * x) := by
           calc w₁ * (x * t) = (w₁ * x) * t := by rw [mul_assoc]
@@ -323,13 +271,13 @@ theorem isSylowOf_Y_centralizer :
     ⟨⟨y, hYC hy⟩, hQ (mem_subgroupOf.mpr hy), rfl⟩
   have hZY : Z = (Sy ⊓ Wt) ⊔ zpowers t := by
     by_contra hne
-    obtain ⟨g, hgZ, hgN, hgY⟩ := exists_mem_normalizer_sdiff hZsyl.isPGroup hYZ (Ne.symm hne)
+    obtain ⟨g, hgZ, hgN, hgY⟩ := exists_mem_normalizer_sub hZsyl.isPGroup hYZ (Ne.symm hne)
     have hgC : g ∈ centralizer (R : Set G) := hZsyl.le hgZ
     have hB : Subgroup.map (MulAut.conj g).toMonoidHom (Sy ⊓ Wt) = Sy ⊓ Wt := by
       apply S.eq_of_elemAbelian_card hSy hWt
       · rintro _ ⟨w, hw, rfl⟩
-        exact (mem_normalizer_iff.mp hgN w).mp (mem_sup_left hw)
-      · exact L34.isElemAbelian_map _ hWab
+        exact (mem_normalizer_iff.mp hgN w).mp (Subgroup.mem_sup_left hw)
+      · exact KC.FixBoundK.isElemAbelian_map _ hWab
       · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, S.card_inf_Wt hSy hWt]
     have hgW : ∀ w ∈ Sy ⊓ Wt, g * w * g⁻¹ ∈ Sy ⊓ Wt := fun w hw => by
       rw [← hB]
@@ -342,7 +290,7 @@ theorem isSylowOf_Y_centralizer :
       rw [this]
       exact hw'
     have ht'Y : g * t * g⁻¹ ∈ (Sy ⊓ Wt) ⊔ zpowers t :=
-      (mem_normalizer_iff.mp hgN t).mp (mem_sup_right (mem_zpowers t))
+      (mem_normalizer_iff.mp hgN t).mp (Subgroup.mem_sup_right (mem_zpowers t))
     have ht'sq : (g * t * g⁻¹) * (g * t * g⁻¹) = 1 := by
       calc (g * t * g⁻¹) * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
         _ = 1 := by rw [S.t_sq]; group
@@ -374,7 +322,7 @@ theorem isSylowOf_Y_centralizer :
         · rw [mem_centralizer_singleton_iff]
           have h1 : r * g = g * r := mem_centralizer_iff.mp hgC r hr
           have h2 : r * w₀⁻¹ = w₀⁻¹ * r :=
-            L34.comm_of_isElemAbelian hWab (hRW hr) ((Sy ⊓ Wt).inv_mem hw₀)
+            LocalAnalysis.RankThreeTheoremC.parity_comm hWab (hRW hr) ((Sy ⊓ Wt).inv_mem hw₀)
           calc r * (w₀⁻¹ * g) = (r * w₀⁻¹) * g := by rw [mul_assoc]
             _ = (w₀⁻¹ * r) * g := by rw [h2]
             _ = w₀⁻¹ * (r * g) := by rw [mul_assoc]
@@ -388,7 +336,7 @@ theorem isSylowOf_Y_centralizer :
             _ = (w₀⁻¹ * g) * t := by group
       intro e he
       exact mem_centralizer_singleton_iff.mp (hle he)
-    have hg'Z : w₀⁻¹ * g ∈ Z := Z.mul_mem (Z.inv_mem (hYZ (mem_sup_left hw₀))) hgZ
+    have hg'Z : w₀⁻¹ * g ∈ Z := Z.mul_mem (Z.inv_mem (hYZ (Subgroup.mem_sup_left hw₀))) hgZ
     have hg'2 : ∃ n : ℕ, orderOf (w₀⁻¹ * g) = 2 ^ n := by
       obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.mp hZsyl.isPGroup ⟨w₀⁻¹ * g, hg'Z⟩
       exact ⟨n, by rwa [Subgroup.orderOf_mk] at hn⟩
@@ -398,7 +346,7 @@ theorem isSylowOf_Y_centralizer :
     apply hgY
     have : g = w₀ * (w₀⁻¹ * g) := by group
     rw [this]
-    exact ((Sy ⊓ Wt) ⊔ zpowers t).mul_mem (mem_sup_left hw₀) (hEY hg'E)
+    exact ((Sy ⊓ Wt) ⊔ zpowers t).mul_mem (Subgroup.mem_sup_left hw₀) (hEY hg'E)
   rw [hZY] at hZsyl
   exact hZsyl
 
@@ -412,7 +360,7 @@ theorem isSylowOf_centralizer_W :
   have hRW : R ≤ Sy ⊓ Wt := S.W_le_inf_Wt hSy hWt
   have hW2 : IsPGroup 2 ↥(Sy ⊓ Wt) := hSy.isPGroup.to_inf_left
   have hWK : Sy ⊓ Wt ≤ centralizer ((Sy ⊓ Wt : Subgroup G) : Set G) := fun w hw =>
-    mem_centralizer_iff.mpr fun x hx => L34.comm_of_isElemAbelian hWab hx hw
+    mem_centralizer_iff.mpr fun x hx => LocalAnalysis.RankThreeTheoremC.parity_comm hWab hx hw
   have hKC : centralizer ((Sy ⊓ Wt : Subgroup G) : Set G) ≤ centralizer (R : Set G) :=
     Subgroup.centralizer_le hRW
   obtain ⟨Q, hQ⟩ := (hW2.comap_subtype : IsPGroup 2
@@ -440,7 +388,7 @@ theorem isSylowOf_centralizer_W :
     · rintro _ ⟨w, hw, rfl⟩
       have := hZ'Y w (hWZ' hw)
       simpa using this
-    · exact L34.isElemAbelian_map _ hWab
+    · exact KC.FixBoundK.isElemAbelian_map _ hWab
     · rw [Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective, S.card_inf_Wt hSy hWt]
   have hconj1 : ∀ w ∈ Sy ⊓ Wt, c⁻¹ * w * c ∈ Sy ⊓ Wt := fun w hw => by
     have : c⁻¹ * w * c ∈ Subgroup.map (MulAut.conj c⁻¹).toMonoidHom (Sy ⊓ Wt) :=
@@ -473,7 +421,7 @@ theorem isSylowOf_centralizer_W :
             _ = (c⁻¹ * z * c) * (c⁻¹ * (c * y * c⁻¹) * c) := by group
             _ = (w * t) * y := by rw [h3, hzw]
         have h5 : y * t = t * y := by
-          have hwy : y * w = w * y := L34.comm_of_isElemAbelian hWab hy hw
+          have hwy : y * w = w * y := LocalAnalysis.RankThreeTheoremC.parity_comm hWab hy hw
           have : w * (y * t) = w * (t * y) := by
             calc w * (y * t) = (w * y) * t := by rw [mul_assoc]
               _ = (y * w) * t := by rw [hwy]

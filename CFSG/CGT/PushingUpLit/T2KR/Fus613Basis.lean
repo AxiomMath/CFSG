@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Cfg
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Act
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -30,7 +33,7 @@ theorem exists_basis {H : MData G L M n} {T' : Subgroup G} {x r b : G} (c : Cfg 
   have hn := c.n_eq
   have hF : Fintype.card (Fq n) = 4 := by
     rw [H.hcard, hn]; norm_num
-  have h2 : (2 : Fq n) = 0 := two_eq_zero
+  have h2 : (2 : Fq n) = 0 := RankThree.GF2n.Smith81.seg_two
   have h3 : ∀ x : Fin 2 → Fq n, (2 : Fq n) • x = 0 := fun x => by rw [h2, zero_smul]
   have hrM : r ∈ M := H.le c.r_L
   set b' : ↥M := ⟨b, c.b_M⟩ with hb'

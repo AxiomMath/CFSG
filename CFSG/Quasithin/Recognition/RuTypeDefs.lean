@@ -155,3 +155,77 @@ structure RuTwo (L : Subgroup G) (T : Sylow 2 G) : Prop where
     Nonempty (G ≃* CFSG.Blueprint.NativeSporadic.Ru)
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_stAct_eq_iff (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
+    (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
+    stAct g A = A ↔
+      (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A = A * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
+  have h1 : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
+      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
+        1 := by
+    rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel]
+    rfl
+  have h2 : ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
+      Matrix (Fin 3) (Fin 3) (ZMod 2)) * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1 := by
+    rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]
+    rfl
+  unfold stAct
+  constructor
+  · intro h
+    calc (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A
+        = ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A *
+            ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
+              Matrix (Fin 3) (Fin 3) (ZMod 2))) * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
+          rw [Matrix.mul_assoc _ _ (g : Matrix (Fin 3) (Fin 3) (ZMod 2)), h2, Matrix.mul_one]
+      _ = A * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by rw [h]
+  · intro h
+    calc (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A *
+          ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2))
+        = A * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
+          ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
+            Matrix (Fin 3) (Fin 3) (ZMod 2)) := by rw [h]
+      _ = A := by rw [Matrix.mul_assoc, h1, Matrix.mul_one]
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_stAct_mul (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
+    (A B : Matrix (Fin 3) (Fin 3) (ZMod 2)) : stAct g (A * B) = stAct g A * stAct g B := by
+  have h : ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
+      (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1 := by
+    rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
+  unfold stAct
+  calc (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * (A * B) *
+        ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2))
+      = (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A * (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) * B *
+        ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
+        rw [Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    _ = (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A *
+          (((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
+            (g : Matrix (Fin 3) (Fin 3) (ZMod 2))) * B *
+        ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
+        rw [h]
+    _ = _ := by simp only [Matrix.mul_assoc]
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_stAct_one (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
+    stAct g (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1 := by
+  unfold stAct
+  rw [Matrix.mul_one, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
+    Matrix.SpecialLinearGroup.coe_one]
+
+end CFSG.ASVolI

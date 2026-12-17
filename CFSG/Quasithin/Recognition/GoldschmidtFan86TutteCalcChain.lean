@@ -108,7 +108,7 @@ theorem shift_mem (h : IsTutteSys s r l ξ Hs) {c j : ℕ} (hcj : c + j ≤ s) {
     rw [Hs_eq_closure h (by omega : c ≤ s), Subgroup.closure_le]
     rintro g ⟨k, hk1, hkc, rfl⟩
     have e := tx_shift r l 0 k j
-    rw [tx_zero, inv_one, one_mul] at e
+    rw [Xvii.tx_zero, inv_one, one_mul] at e
     show r ^ (-(j : ℤ)) * tx r l k * (r ^ (-(j : ℤ)))⁻¹ ∈ Hs (c + j)
     simp only [zpow_neg, inv_inv, zero_add] at e ⊢
     rw [e]

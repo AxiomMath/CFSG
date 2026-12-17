@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SylowConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,29 +10,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.InnerCert
 
 open Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier CFSG.Blueprint
   CFSG.Blueprint.NativeSporadic
-
-theorem innerCentralizer_map_equiv {M N : Type*} [Group M] [Group N] (σ : M ≃* N)
-    (T : Subgroup M) (z : M) (h : centralizer (T : Set M) = zpowers z) :
-    centralizer ((T.map σ.toMonoidHom : Subgroup N) : Set N) = zpowers (σ z) := by
-  ext x
-  obtain ⟨y, rfl⟩ := σ.surjective x
-  rw [mem_centralizer_iff]
-  have h1 : (∀ h' ∈ (T.map σ.toMonoidHom : Subgroup N), h' * σ y = σ y * h') ↔
-      y ∈ centralizer (T : Set M) := by
-    rw [mem_centralizer_iff]
-    constructor
-    · intro hh t ht
-      have := hh (σ t) ⟨t, ht, rfl⟩
-      exact σ.injective (by simpa using this)
-    · rintro hh _ ⟨t, ht, rfl⟩
-      simpa using congrArg σ (hh t ht)
-  have h2 : σ y ∈ zpowers (σ z) ↔ y ∈ zpowers z := by
-    rw [mem_zpowers_iff, mem_zpowers_iff]
-    refine exists_congr fun k => ?_
-    rw [← map_zpow]
-    exact σ.injective.eq_iff
-  rw [h2, ← h]
-  exact h1
 
 section Sylow
 
@@ -45,7 +23,7 @@ theorem exists_std_sylow : ∃ S₀ : Subgroup ↥hsP, IsPGroup 2 S₀ ∧ ¬ 2 
   have hT0P : hsT0 ≤ hsP := hT0C1.trans inf_le_left
   have hT0Hcard : Nat.card (hsT0.subgroupOf hsP) = 2 ^ (Nat.card ↥hsP).factorization 2 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hT0P).toEquiv, hcard, card_hsP,
-      show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num, factorization_two_pow_mul (by norm_num)]
+      show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num, factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   let T : Sylow 2 ↥hsP := Sylow.ofCard (hsT0.subgroupOf hsP) hT0Hcard
   have hTe : (T : Subgroup ↥hsP) = hsT0.subgroupOf hsP := Sylow.coe_ofCard _ _

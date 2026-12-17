@@ -27,7 +27,7 @@ theorem uPlaneToralAt_E6_three
   have hcen : Nat.card (Subgroup.center (e6Data_valid.minGroup K)) = 1 := by
     obtain ⟨hc, -⟩ := CFSG.LieType.Steinberg.CentralExt.MinusculeClosed.card_center_e6 K
     rw [hc, hK]
-    have h1 := CFSG.StandardType.TableCRes.tc_two_pow_mod_three f
+    have h1 := tc_two_pow_mod_three f
     have h2 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
     rw [ite_eq_right (by omega)] at h1
     have : ¬ 3 ∣ 2 ^ f - 1 := by omega

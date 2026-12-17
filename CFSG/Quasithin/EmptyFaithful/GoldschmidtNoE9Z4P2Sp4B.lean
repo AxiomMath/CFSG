@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Sp4A
 public import CFSG.Quasithin.EmptyFaithful.S146zQArith
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualSp
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19USp4Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -116,9 +119,9 @@ theorem E9Local.sp4_eq_two (h : E9Local L Th Hh Eh R) {n : ℕ} (hn : 2 ≤ n)
   obtain ⟨hNs, hNcard⟩ := h.sp4_normalizer_data ⟨n, hF⟩ ψ₀
   set N : Subgroup X := Subgroup.normalizer ((Th ⊓ L : Subgroup X) : Set X) ⊓ L with hN
   have hHN : Hh ≤ Subgroup.normalizer (N : Set X) := fun x hx =>
-    E9P2.Loc.mem_normalizer_inf (Subgroup.le_normalizer (hHU x hx))
-      (E9P2.Loc.mem_normalizer_of_normal h.normal_L x)
-  have hsolv : Group.IsSolvable ↥(Hh ⊔ N) := E9P2.Loc.isSolvable_sup hHN h.solv_H hNs
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hHU x hx))
+      (normalizer_of_normal h.normal_L x)
+  have hsolv : Group.IsSolvable ↥(Hh ⊔ N) := isSolvable_sup_of_normalizes hHN h.solv_H hNs
   refine m_eq_two_of_prime_dvd hn fun r hr' hrd => ?_
   have hrN : r ∣ Nat.card N := by
     rw [hNcard, hF]

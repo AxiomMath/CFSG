@@ -5,6 +5,11 @@ public import CFSG.Sporadic.SuzOddCore.InvGraphBound
 public import CFSG.RankThree.Native.PrimeLines
 public import CFSG.Monster.B.Mathieu.SylowSound
 public import CFSG.Sporadic.SuzOddCore.Restrict
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Sporadic.OddCore.S8147E
+import Certificates.Kernel.Sporadic.OddCore.S8147R
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -14,12 +19,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.Monster.B.Fischer CFSG.Sporadic.SuzOddCore
 open CFSG.Monster.B.Mathieu (powArr rep_powArr)
 
-theorem suzFive_getElem!_map {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α)
-    {i : ℕ} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
-
-
-theorem suzFiveKeys_lt : ∀ p ∈ suzFiveKeys, p < 1782 := by decide
 
 theorem suzFive_mem_M {g : Array ℕ} {G : Equiv.Perm (Fin 1782)} (hG : Rep 1782 g G)
     (h : suzFiveInM g = true) : G ∈ suzM :=
@@ -44,17 +43,10 @@ theorem suzFive_comm_closure {G : Type*} [Group G] {S : Set G}
   intro y hy
   exact (Subgroup.mem_centralizer_iff.1 (h2 hx) y hy).symm
 
-theorem suzFive_mem_centralizer_closure {G : Type*} [Group G] {S : Set G} {g : G}
-    (h : ∀ s ∈ S, s * g = g * s) : g ∈ Subgroup.centralizer (Subgroup.closure S : Set G) := by
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer {g} :=
-    (Subgroup.closure_le _).2 fun s hs => Subgroup.mem_centralizer_singleton_iff.2 (h s hs)
-  exact Subgroup.mem_centralizer_iff.2 fun d hd =>
-    Subgroup.mem_centralizer_singleton_iff.1 (hle hd)
-
 theorem suzFive_enum_inj {gs : Array (Array ℕ)} {c : ArrCert}
     (hc : enumOK 1782 gs suzFiveKeys c = true) {i j : ℕ} (hi : i < c.pts.size)
     (hj : j < c.pts.size) (h : permOfArr 1782 c.pts[i]! = permOfArr 1782 c.pts[j]!) : i = j := by
-  obtain ⟨hmem, hcard, -⟩ := enumOK_spec suzFiveKeys_lt hc
+  obtain ⟨hmem, hcard, -⟩ := enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt hc
   set H := Subgroup.closure (permsA 1782 gs)
   let φ : Fin c.pts.size → H := fun k => ⟨permOfArr 1782 c.pts[k.val]!, (hmem _).2 ⟨k, k.2, rfl⟩⟩
   have hsurj : Function.Surjective φ := by
@@ -85,7 +77,7 @@ structure SuzFiveQFacts : Prop where
     suzFiveQCert.pts.toList.any (eqA 1782 suzFiveLines[j]!)) = true
 
 theorem suzFive_Q_facts : SuzFiveQFacts := by
-  have h := suzFive_Q_check
+  have h := CertificateChecks.KernelSpor.S8147.qCheck
   simp only [suzFiveQCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
@@ -110,7 +102,7 @@ theorem suzFiveQ_spec :
     (∀ x, x ∈ suzFiveQ ↔ ∃ k < suzFiveQCert.pts.size, permOfArr 1782 suzFiveQCert.pts[k]! = x) ∧
     Nat.card suzFiveQ = 25 ∧ ∀ k < suzFiveQCert.pts.size,
       validA 1782 suzFiveQCert.pts[k]! = true := by
-  obtain ⟨h1, h2, h3⟩ := enumOK_spec suzFiveKeys_lt suzFive_Q_facts.enum
+  obtain ⟨h1, h2, h3⟩ := enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt suzFive_Q_facts.enum
   exact ⟨h1, h2.trans suzFive_Q_facts.size, h3⟩
 
 theorem suzFiveQ_elem {x : Equiv.Perm (Fin 1782)} (hx : x ∈ suzFiveQ) :
@@ -145,7 +137,7 @@ theorem suzFiveQ_comm : ∀ g ∈ suzFiveQ, ∀ h ∈ suzFiveQ, g * h = h * g :=
   · rfl
 
 theorem suzFiveLine_mem_Q (j : Fin 6) : suzFiveLine j ∈ suzFiveQ :=
-  enumOK_mem_of_any suzFiveKeys_lt suzFive_Q_facts.enum (rep_suzFiveLine j)
+  enumOK_mem_of_any CertificateChecks.KernelSpor.S8147.keys_lt suzFive_Q_facts.enum (rep_suzFiveLine j)
     (suzFiveLine_facts j).2.2.2
 
 theorem suzFiveLine_ne_one (j : Fin 6) : suzFiveLine j ≠ 1 := fun h => by
@@ -174,12 +166,6 @@ theorem exponent_suzFiveQ : Monoid.exponent suzFiveQ = 5 := by
       (hs.elim (⟨suzFiveLine 0, suzFiveLine_mem_Q 0⟩ : suzFiveQ) 1)
     exact suzFiveLine_ne_one 0 this
   · exact h
-
-theorem factorization_card_suzM_five : (Nat.card suzM).factorization 5 = 2 := by
-  rw [suzM_card_chain, show (448345497600 : ℕ) = 5 ^ 2 * 17933819904 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem suzFiveQ_sylow : ∃ S : Sylow 5 suzM, (S : Subgroup suzM) = suzFiveQ.subgroupOf suzM := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -366,10 +352,10 @@ theorem suzFiveC_le {i : ℕ} (hi : i < 6) :
     suzFive_mem_T (rep_suzFiveCGen hi hk) hT⟩
 
 theorem card_suzFiveC {i : ℕ} (hi : i < 6) : Nat.card (suzFiveC ⟨i, hi⟩) = suzFiveCentOrders[i]! :=
-  (enumOK_spec suzFiveKeys_lt (suzFiveC_check_spec hi).1).2.1.trans (suzFiveC_check_spec hi).2.1
+  (enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt (suzFiveC_check_spec hi).1).2.1.trans (suzFiveC_check_spec hi).2.1
 
 theorem suzFiveLine_mem_C {i : ℕ} (hi : i < 6) : suzFiveLine ⟨i, hi⟩ ∈ suzFiveC ⟨i, hi⟩ :=
-  enumOK_mem_of_any suzFiveKeys_lt (suzFiveC_check_spec hi).1 (rep_suzFiveLine ⟨i, hi⟩)
+  enumOK_mem_of_any CertificateChecks.KernelSpor.S8147.keys_lt (suzFiveC_check_spec hi).1 (rep_suzFiveLine ⟨i, hi⟩)
     (suzFiveC_check_spec hi).2.2.2.2
 
 theorem suzFive_steps_prod {i : ℕ} (hi : i < 6) :
@@ -418,7 +404,7 @@ theorem suzFive_pair_facts {i : ℕ} (hi : i < 6) {l : ℕ} (hl : l < suzFiveDer
   have h' := allLt_spec h hl
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
   obtain ⟨⟨h1, h2⟩, h3⟩ := h'
-  exact ⟨h1, h2, enumOK_mem_of_any suzFiveKeys_lt (suzFiveC_check_spec hi).1 (rep_of_validA h2) h3⟩
+  exact ⟨h1, h2, enumOK_mem_of_any CertificateChecks.KernelSpor.S8147.keys_lt (suzFiveC_check_spec hi).1 (rep_of_validA h2) h3⟩
 
 theorem suzFiveD_eq_closure {i : ℕ} (hi : i < 6) {dsz cnt : ℕ} {xa : Array ℕ}
     (hD : suzFiveDCheck (suzFiveCArrs i) (suzFiveCCert i) (suzFiveDArrs i) (suzFiveDCert i) dsz
@@ -435,15 +421,15 @@ theorem suzFiveD_eq_closure {i : ℕ} (hi : i < 6) {dsz cnt : ℕ} {xa : Array �
     show permOfArr 1782 (suzFiveDArrs i)[k]! ∈ _
     rw [show (suzFiveDArrs i)[k]! = commutatorA 1782
         (suzFiveCArrs i)[(suzFiveDerivedPairs[i]!)[k]!.1]!
-        (suzFiveBfs i)[(suzFiveDerivedPairs[i]!)[k]!.2]! from suzFive_getElem!_map _ _ hk',
+        (suzFiveBfs i)[(suzFiveDerivedPairs[i]!)[k]!.2]! from getElem!_map_of_lt _ _ hk',
       permOfArr_eq_of_rep (rep_commutatorA hg hv)]
     exact Subgroup.commutator_mem_commutator (Subgroup.subset_closure (mem_permsA hj)) hmem
   · rintro _ ⟨k, hk, rfl⟩ _ ⟨l, hl, rfl⟩
-    exact enumOK_mem_of_any suzFiveKeys_lt hDe
+    exact enumOK_mem_of_any CertificateChecks.KernelSpor.S8147.keys_lt hDe
       (rep_conjA (enumOK_gens_valid (suzFiveC_check_spec hi).1 hk)
         (rep_of_validA (enumOK_gens_valid hDe hl))) (hnorm k hk l hl)
   · rintro _ ⟨k, hk, rfl⟩ _ ⟨l, hl, rfl⟩
-    exact enumOK_mem_of_any suzFiveKeys_lt hDe
+    exact enumOK_mem_of_any CertificateChecks.KernelSpor.S8147.keys_lt hDe
       (rep_commutatorA (enumOK_gens_valid (suzFiveC_check_spec hi).1 hk)
         (enumOK_gens_valid (suzFiveC_check_spec hi).1 hl)) (hcomm k hk l hl)
 
@@ -483,7 +469,7 @@ theorem isSimpleGroup_of_orbit {ds : Array (Array ℕ)} {L : List ℕ} {m dsz : 
     | inv x hx ihx => exact Subgroup.inv_mem _ ihx
   have htab : ∀ l < ds.size, Rep m (ds.map (restrictArr L))[l]! (ρ (gen l)) := by
     intro l hl
-    rw [suzFive_getElem!_map _ _ hl]
+    rw [getElem!_map_of_lt _ _ hl]
     have := hL.tabRep_restrHom H hH (gen l) (t := ds[l]!) (by rw [hgen l hl]; exact hrep l hl)
     exact fun i => this.apply i
   have hrange : ρ.range = Subgroup.closure (permsA m (ds.map (restrictArr L))) := by
@@ -538,7 +524,7 @@ theorem suzFiveD_facts {i : ℕ} (hi : i < 6) {dsz cnt m : ℕ}
       Rep 1782 (suzFiveDArrs i)[l]! (permOfArr 1782 (suzFiveDArrs i)[l]!) :=
     fun l hl => rep_of_validA (enumOK_gens_valid hDe hl)
   have hcard : Nat.card (Subgroup.closure (permsA 1782 (suzFiveDArrs i))) = dsz := by
-    rw [(enumOK_spec suzFiveKeys_lt hDe).2.1, hsize]
+    rw [(enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt hDe).2.1, hsize]
   have ho := suzFive_orbit_check i hi
   rw [hm, hdo] at ho
   simp only [suzFiveOrbitCheck, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true,
@@ -574,7 +560,7 @@ theorem mem_cent_suzFiveD_iff {i : ℕ} (hi : i < 6) {dsz cnt : ℕ}
       (allLt (suzFiveDArrs i).size fun l =>
         commA 1782 (suzFiveCCert i).pts[k]! (suzFiveDArrs i)[l]!) = true := by
   obtain ⟨hDe, -⟩ := suzFiveDCheck_spec hD
-  have hval := (enumOK_spec suzFiveKeys_lt (suzFiveC_check_spec hi).1).2.2 k hk
+  have hval := (enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt (suzFiveC_check_spec hi).1).2.2 k hk
   rw [suzFiveD_eq_closure hi hD, CFSG.Monster.B.Co2.allLt_iff]
   constructor
   · intro hc l hl
@@ -596,7 +582,7 @@ theorem card_cent_suzFiveD {i : ℕ} (hi : i < 6) {dsz cnt : ℕ}
       suzFiveC ⟨i, hi⟩ : Subgroup (Equiv.Perm (Fin 1782))) = cnt := by
   obtain ⟨-, -, -, -, -, -, -, hcnt, -⟩ := suzFiveDCheck_spec hD
   have hC := (suzFiveC_check_spec hi).1
-  obtain ⟨hmem, -, -⟩ := enumOK_spec suzFiveKeys_lt hC
+  obtain ⟨hmem, -, -⟩ := enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt hC
   set S := (Finset.range (suzFiveCCert i).pts.size).filter fun k =>
     (allLt (suzFiveDArrs i).size fun l =>
       commA 1782 (suzFiveCCert i).pts[k]! (suzFiveDArrs i)[l]!) = true
@@ -629,7 +615,7 @@ theorem cent_suzFiveD_eq {i : ℕ} (hi : i < 6) {dsz : ℕ}
       Subgroup.zpowers (suzFiveLine ⟨i, hi⟩) := by
   obtain ⟨-, -, -, -, -, -, -, -, hpow⟩ := suzFiveDCheck_spec hD
   have hC := (suzFiveC_check_spec hi).1
-  obtain ⟨hmem, -, hval⟩ := enumOK_spec suzFiveKeys_lt hC
+  obtain ⟨hmem, -, hval⟩ := enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt hC
   apply le_antisymm
   · intro g hg
     obtain ⟨hgc, hgC⟩ := Subgroup.mem_inf.1 hg
@@ -666,17 +652,17 @@ theorem R3E_Suz_full_five_centralizer_structures :
       Nat.card (suzFiveC i) = 600 ∧ Nat.card (suzFiveD i) = 60 ∧
       Nat.card (Subgroup.centralizer (suzFiveD i : Set (Equiv.Perm (Fin 1782))) ⊓ suzFiveC i :
         Subgroup (Equiv.Perm (Fin 1782))) = 10) := by
-  have F0 := suzFiveD_facts (i := 0) (by norm_num) suzFive_D_check_0 (by decide) (by decide)
+  have F0 := suzFiveD_facts (i := 0) (by norm_num) CertificateChecks.KernelSpor.S8147.dOK0 (by decide) (by decide)
     (suzFive_points 0) (by decide) (by decide)
-  have F1 := suzFiveD_facts (i := 1) (by norm_num) suzFive_D_check_1 (by decide) (by decide)
+  have F1 := suzFiveD_facts (i := 1) (by norm_num) CertificateChecks.KernelSpor.S8147.dOK1 (by decide) (by decide)
     (suzFive_points 1) (by decide) (by decide)
-  have F2 := suzFiveD_facts (i := 2) (by norm_num) suzFive_D_check_2 (by decide) (by decide)
+  have F2 := suzFiveD_facts (i := 2) (by norm_num) CertificateChecks.KernelSpor.S8147.dOK2 (by decide) (by decide)
     (suzFive_points 2) (by decide) (by decide)
-  have F3 := suzFiveD_facts (i := 3) (by norm_num) suzFive_D_check_3 (by decide) (by decide)
+  have F3 := suzFiveD_facts (i := 3) (by norm_num) CertificateChecks.KernelSpor.S8147.dOK3 (by decide) (by decide)
     (suzFive_points 3) (by decide) (by decide)
-  have F4 := suzFiveD_facts (i := 4) (by norm_num) suzFive_D_check_4 (by decide) (by decide)
+  have F4 := suzFiveD_facts (i := 4) (by norm_num) CertificateChecks.KernelSpor.S8147.dOK4 (by decide) (by decide)
     (suzFive_points 4) (by decide) (by decide)
-  have F5 := suzFiveD_facts (i := 5) (by norm_num) suzFive_D_check_5 (by decide) (by decide)
+  have F5 := suzFiveD_facts (i := 5) (by norm_num) CertificateChecks.KernelSpor.S8147.dOK5 (by decide) (by decide)
     (suzFive_points 5) (by decide) (by decide)
   refine ⟨⟨suzFiveQ_le_M, suzFiveQ_comm, exponent_suzFiveQ, suzFiveQ_spec.2.1, suzFiveQ_sylow⟩,
     suzFiveQ_lines, fun i => ?_, fun i hi => ?_, fun i hi => ?_⟩
@@ -691,17 +677,31 @@ theorem R3E_Suz_full_five_centralizer_structures :
   · obtain ⟨v, hv⟩ := i
     simp only at hi
     rcases hi with rfl | rfl | rfl
-    · exact ⟨card_suzFiveC hv, F0.1, cent_suzFiveD_eq hv suzFive_D_check_0,
+    · exact ⟨card_suzFiveC hv, F0.1, cent_suzFiveD_eq hv CertificateChecks.KernelSpor.S8147.dOK0,
         by rw [Nat.card_zpowers, orderOf_suzFiveLine]⟩
-    · exact ⟨card_suzFiveC hv, F3.1, cent_suzFiveD_eq hv suzFive_D_check_3,
+    · exact ⟨card_suzFiveC hv, F3.1, cent_suzFiveD_eq hv CertificateChecks.KernelSpor.S8147.dOK3,
         by rw [Nat.card_zpowers, orderOf_suzFiveLine]⟩
-    · exact ⟨card_suzFiveC hv, F4.1, cent_suzFiveD_eq hv suzFive_D_check_4,
+    · exact ⟨card_suzFiveC hv, F4.1, cent_suzFiveD_eq hv CertificateChecks.KernelSpor.S8147.dOK4,
         by rw [Nat.card_zpowers, orderOf_suzFiveLine]⟩
   · obtain ⟨v, hv⟩ := i
     simp only at hi
     rcases hi with rfl | rfl | rfl
-    · exact ⟨card_suzFiveC hv, F1.1, card_cent_suzFiveD hv suzFive_D_check_1⟩
-    · exact ⟨card_suzFiveC hv, F2.1, card_cent_suzFiveD hv suzFive_D_check_2⟩
-    · exact ⟨card_suzFiveC hv, F5.1, card_cent_suzFiveD hv suzFive_D_check_5⟩
+    · exact ⟨card_suzFiveC hv, F1.1, card_cent_suzFiveD hv CertificateChecks.KernelSpor.S8147.dOK1⟩
+    · exact ⟨card_suzFiveC hv, F2.1, card_cent_suzFiveD hv CertificateChecks.KernelSpor.S8147.dOK2⟩
+    · exact ⟨card_suzFiveC hv, F5.1, card_cent_suzFiveD hv CertificateChecks.KernelSpor.S8147.dOK5⟩
 
 end CFSG.RankThree.Native
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.Native
+open CFSG.Monster.B.Fischer
+
+public theorem exists_rep_of_mem_C {i : Fin 6} {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzFiveC i) :
+    ∃ k < (suzFiveCCert i).pts.size, Rep 1782 (suzFiveCCert i).pts[k]! s :=
+  enumOK_exists_rep CertificateChecks.KernelSpor.S8147.keys_lt (suzFiveC_check_spec i.2).1 hs
+
+end CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy

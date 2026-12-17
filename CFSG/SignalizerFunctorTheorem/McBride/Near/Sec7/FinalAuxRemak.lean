@@ -55,7 +55,7 @@ private theorem exists_conj_of_not_mem [Finite H] [K.Normal]
 private theorem le_of_normal_not_le [Finite H] [K.Normal]
     (hfpf : ∀ v ∈ V, v ≠ 1 → ∀ k ∈ K, v * k = k * v → k = 1) (hsup : K ⊔ V = ⊤)
     {M : Subgroup H} [M.Normal] (hM : ¬ M ≤ K) : K ≤ M := by
-  obtain ⟨m, hmM, hmK⟩ := IsConcreteLE.not_le_iff_exists.mp hM
+  obtain ⟨m, hmM, hmK⟩ := not_le_iff_exists_mem_notMem.mp hM
   obtain ⟨n, hn, v, hv, hv1, rfl⟩ := exists_conj_of_not_mem hfpf hsup hmK
   have hvM : v ∈ M := by
     have := (inferInstance : M.Normal).conj_mem _ hmM n

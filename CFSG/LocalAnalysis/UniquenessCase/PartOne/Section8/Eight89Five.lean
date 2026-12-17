@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xKPorts887
 import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
 import CFSG.LocalAnalysis.UniquenessCase.UC6R869T3
 import CFSG.GroupTheory.PRankMapOfKerPrimeNotDvd
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6C636a
 
 public section
 
@@ -19,27 +20,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (R71 R72 Sec7Hyp ImageModK QuotK7 PPrimeCoreIn)
 open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
-
-theorem r889_pRank_subgroupOf_eq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {K D : Subgroup G} (h : K ≤ D) :
-    CFSG.Open.pRank p (K.subgroupOf D) = CFSG.Open.pRank p K := by
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (K.subgroupOf D),
-    CFSG.SectionRank.pRank_eq_pRank_top_subgroup K]
-  exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv
-    (Fact.out : p.Prime).one_lt (Subgroup.subgroupOfEquivOfLe h)
-
-theorem r889_imageModK_opp_normal {G : Type} [Group G] [Finite G] {p : ℕ} {H : Subgroup G} :
-    (ImageModK p H (Opp p H)).Normal := by
-  have hOppH : ((Opp p H).subgroupOf H).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have hg : (g : G) ∈ Subgroup.normalizer (Opp p H : Set G) :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6.mem_normalizer_Opp_uc6
-        (Subgroup.le_normalizer g.2) p
-    exact (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have h := hOppH.map (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H))
-    (QuotientGroup.mk'_surjective _)
-  simpa [ImageModK] using h
 
 theorem r889_alt6_section_of_le {G : Type} [Group G] [Finite G] {M K H : Subgroup G} {p : ℕ}
     (hKM : K ≤ M) (hKH : K ≤ H) (hA6 : IsA6Z3 (Bar2 K))
@@ -129,10 +109,10 @@ theorem s889_five_of_facts {G : Type} [Group G] [Finite G] (D : Data G) (hSg : S
         (QuotientGroup.mk'_surjective _) Nat.prime_five
         (by rw [QuotientGroup.ker_mk']; exact hnot5K) ((H ⊓ D.M).subgroupOf H)
     have h2 : CFSG.Open.pRank 5 ((H ⊓ D.M).subgroupOf H) = CFSG.Open.pRank 5 (H ⊓ D.M) :=
-      r889_pRank_subgroupOf_eq inf_le_left
+      pRank_subgroupOf_eq_aux inf_le_left
     omega
   refine hAlt6 (QuotK7 5 H) (ImageModK 5 H (Opp 5 H)) (ImageModK 5 H (H ⊓ D.M))
-    r889_imageModK_opp_normal hFstar ?_ hNstrong hrk'
+    r887_imageModK_opp_normal hFstar ?_ hNstrong hrk'
     (r889_alt6_section_of_le hKM hKH (hFacts L P ω hω).alt6 hK)
   rcases hlist with h | h | ⟨h3, -⟩ | ⟨-, h | h | h | h⟩ | ⟨h11, -⟩
   · exact Or.inl h

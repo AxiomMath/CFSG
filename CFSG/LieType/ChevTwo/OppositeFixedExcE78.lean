@@ -5,6 +5,9 @@ public import CFSG.LieType.ChevTwo.OppositeFixedExcBase
 public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalGroup
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalKempf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -179,7 +182,7 @@ theorem exists_conj_into_levi [Finite K] [CharP K 2] [Finite (ModGL τ K)] (J : 
     rintro _ ⟨q, hq, rfl⟩
     exact hQP hq
   have hPparN : Ppar ≤ Subgroup.normalizer (Qrad : Set (GamL τ K)) := by
-    refine le_normalizer_of_conj_mem fun s hs y hy => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun s hs y hy => ?_
     obtain ⟨q, hq, rfl⟩ := hy
     rw [conj_inl]
     refine ⟨conjAct τ K s q, ?_, rfl⟩
@@ -351,21 +354,6 @@ theorem autCentralizer_inf_radG_eq_bot [Finite K] [CharP K 2]
   rw [parabolicSubgroup_inf_oppRadical] at h0
   exact hv1 (Subgroup.mem_bot.1 h0)
 
-theorem mem_normalizer_map_subtype {G : Type*} [Group G] {K' : Subgroup G} {Q : Subgroup K'}
-    {x : K'} (hx : x ∈ Subgroup.normalizer (Q : Set K')) :
-    (x : G) ∈ Subgroup.normalizer ((Q.map K'.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨x * q * x⁻¹, (hx q).1 hq, rfl⟩
-  · rintro ⟨q', hq', hq'e⟩
-    refine ⟨x⁻¹ * q' * x, (hx _).2 (by rw [show x * (x⁻¹ * q' * x) * x⁻¹ = q' by group]; exact hq'), ?_⟩
-    have h1 : (q' : G) = (x : G) * h * (x : G)⁻¹ := hq'e
-    change ((x⁻¹ * q' * x : K') : G) = h
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, h1]
-    group
-
 theorem oppositeFixed_adjointGroup_of_normalForm [Finite K] [CharP K 2]
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hNF : UniqueNormalForm τ K) :
     OppositeFixed ↥(adjointGroup τ K) := by
@@ -389,7 +377,7 @@ theorem oppositeFixed_adjointGroup_of_normalForm [Finite K] [CharP K 2]
     simp only [radG, Subgroup.mem_subgroupOf]
     exact Subgroup.mem_normalizer_iff.1 hx' _
   have hN : ∀ x ∈ Subgroup.normalizer (Q : Set ↥(adjointGroup τ K)), (⟨g, hg⟩ : ↥(adjointGroup τ K))⁻¹ * x * ⟨g, hg⟩ ∈ parG τ K J :=
-    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype hx))
+    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
   have hQ : ∀ q ∈ Q, (⟨g, hg⟩ : ↥(adjointGroup τ K))⁻¹ * q * ⟨g, hg⟩ ∈ radG τ K J :=
     fun q hq => Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)
   obtain ⟨hQ', hNQ⟩ := std_position (⟨g, hg⟩ : ↥(adjointGroup τ K)) hcore hQJ2 hPJ hN hQ
@@ -431,11 +419,6 @@ theorem oppositeFixed_adjointGroup_of_normalForm [Finite K] [CharP K 2]
       exact Subgroup.mem_map_of_mem _ hzQ
   rw [key] at hz1
   exact Subgroup.mem_bot.2 ((MulEquiv.map_eq_one_iff γ).1 (Subgroup.mem_bot.1 hz1))
-
-theorem charP_two_of_card_two_pow {f : ℕ} [Finite K] (h : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem oppositeFixed_adjointGroup_E78 [Finite K] {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) (hτ : τ = Tag.E7 ∨ τ = Tag.E8) :

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Row
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Three
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +32,7 @@ theorem fieldPart_eq_one_of_fix_short
   have hodd : Odd (Nat.card K) := by
     rw [hD.card]
     exact hD.odd.pow
-  have hK2 : ringChar K ≠ 2 := CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hodd
+  have hK2 : ringChar K ≠ 2 := Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK2
   let ι : twistedGroup σ.toRingHom ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
     (MonoidHom.ofInjective (twistedIncl_injective σ.toRingHom)).trans
@@ -129,7 +130,7 @@ theorem trialityInnerCoreInput_holds
   have hx : orderOf g = 2 := orderOf_eq_prime hg2 hg1
   obtain ⟨c, ψ, -, hψ, hcomp⟩ := HarrisLit.L33.SR.E1.triality_slB_component hp hp2 hf hK σ hσ hσ3 hx
   have hα2 : orderOf (MulAut.conj g) = 2 := by
-    rw [orderOf_injective _ (conj_injective hZ) g]
+    rw [orderOf_injective _ (conj_inj_of_center_bot hZ) g]
     exact hx
   have hO := (burgOddCoreRow_triality hp hp2 hf hK σ hσ burgE1D4OrderThreeInput_holds
     (MulAut.conj g) hα2).1

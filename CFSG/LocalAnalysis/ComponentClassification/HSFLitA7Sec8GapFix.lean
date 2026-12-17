@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapNH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -28,13 +31,6 @@ theorem vec_cases : ∀ y : Fin 3 → ZMod 2, y 2 = 1 →
 theorem four_nsmul (v : Fin 3 → ZMod 2) : (4 : ℕ) • v = 0 := by
   funext i
   simp only [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-  generalize v i = a
-  revert a
-  decide
-
-theorem neg_vec (v : Fin 3 → ZMod 2) : -v = v := by
-  funext i
-  simp only [Pi.neg_apply]
   generalize v i = a
   revert a
   decide
@@ -164,28 +160,13 @@ theorem orbit (Rl : (Fin 3 → ZMod 2) → Prop)
     subst hpc
     rcases hshape _ (hAff M _ hMp _ hp) with h | h | ⟨-, h⟩
     · have := eq_neg_of_add_eq_zero_left h
-      rwa [neg_vec] at this
+      rwa [neg_vec3] at this
     · exfalso
       have h2 : M *ᵥ ![0, 0, 1] = M *ᵥ 0 := by
         rw [Matrix.mulVec_zero]
         exact add_right_cancel (h.trans (zero_add _).symm)
       exact absurd (hinj M _ hMp h2) (by decide)
     · exact absurd h hr
-
-theorem mem_normalizer_of_map {X : Type} [Group X] {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx; rw [← h]; exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨x', hx', hxx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hxx
-    have : x' = x := by
-      have := congrArg (fun y => g⁻¹ * y * g) hxx
-      simpa [mul_assoc] using this
-    rwa [← this]
 
 end GapFix
 
@@ -232,7 +213,7 @@ theorem conj_t_mem_Lt (n : A.NA) : (n : X) * S.t * (n : X)⁻¹ ∈ A.Lt := by
   have hc : S.t⁻¹ * ((n : X) * S.t * (n : X)⁻¹) ∈ centralizer (A.AA : Set X) :=
     (A.mat_eq_one_iff ((⟨S.t, A.t_mem_NA⟩ : A.NA)⁻¹ * (n * ⟨S.t, A.t_mem_NA⟩ * n⁻¹))).mp (by
       rw [A.mat_mul, A.mat_t_inv, A.mat_conj_t, neg_one_mul, neg_neg])
-  have := mul_mem (mem_sup_right (mem_zpowers S.t) : S.t ∈ A.Lt) (mem_sup_left hc : _ ∈ A.Lt)
+  have := mul_mem (Subgroup.mem_sup_right (mem_zpowers S.t) : S.t ∈ A.Lt) (Subgroup.mem_sup_left hc : _ ∈ A.Lt)
   rwa [mul_inv_cancel_left] at this
 
 @[expose] def Rl (x : Fin 3 → ZMod 2) : Prop :=
@@ -306,7 +287,7 @@ theorem kF_fixed_of_redV {n : A.NA} {a : Fin 3 → ZMod 4}
   have hmN : b * n ∈ A.NA := mul_mem (A.AA_le_NA (A.Φ_mem s)) n.2
   have hmap := A.map_E₁ ⟨b * n, hmN⟩ (a := 1) (by rw [mul_one]; exact hmt)
   rw [← A.E₁_eq_E0t] at hmap
-  have hk := F.kF_fixed (b * n) ⟨GapFix.mem_normalizer_of_map hmap,
+  have hk := F.kF_fixed (b * n) ⟨mem_normalizer_of_map_conj_eq_self hmap,
     mem_centralizer_singleton_iff.mpr (by
       calc b * n * S.t = (b * n) * S.t * (b * n)⁻¹ * (b * n) := by group
         _ = S.t * (b * n) := by rw [hmt])⟩
@@ -341,7 +322,7 @@ theorem kF_conj_iff (n : A.NA) :
 theorem conj_mem_Lt {n : X} (hn : n ∈ A.NA) {g : X} (hg : g ∈ A.Lt) : n * g * n⁻¹ ∈ A.Lt := by
   have hle : A.Lt ≤ A.Lt.comap (MulAut.conj n).toMonoidHom := by
     refine sup_le (fun c hc => ?_) (zpowers_le.mpr ?_)
-    · exact mem_sup_left (A.conj_mem_C hn hc)
+    · exact Subgroup.mem_sup_left (A.conj_mem_C hn hc)
     · exact A.conj_t_mem_Lt ⟨n, hn⟩
   exact hle hg
 
@@ -381,7 +362,7 @@ variable {A : BData S F T₁} (Y : A.Syl)
 theorem max_of_normal {K : Subgroup X} (hKN : K ≤ A.NA)
     (hK : ∀ n ∈ A.NA, ∀ g ∈ K, n * g * n⁻¹ ∈ K) {R : Subgroup X} (hR : IsPGroup 2 R)
     (hle : Y.P ⊓ K ≤ R) (hRK : R ≤ K) : R = Y.P ⊓ K := by
-  obtain ⟨g, hg, hgR⟩ := GapNH.exists_conj_le_of_max Y.le_NA (hRK.trans hKN) Y.isPGroup hR
+  obtain ⟨g, hg, hgR⟩ := exists_conj_le_of_max Y.le_NA (hRK.trans hKN) Y.isPGroup hR
     Y.maximal
   have hmap : R.map (MulAut.conj g⁻¹).toMonoidHom ≤ Y.P ⊓ K := by
     rintro _ ⟨x, hx, rfl⟩
@@ -405,9 +386,9 @@ theorem exists_conj_normal {K : Subgroup X} (hKN : K ≤ A.NA)
     (card_map_of_injective (MulAut.conj n).injective)
   exact ⟨c, hc, fun x hx => (hcQ _).mp ⟨x, hx, by simp⟩⟩
 
-theorem Q_le_Lt : Y.Q ≤ A.Lt := fun _ hq => mem_sup_left (mem_inf.mp hq).2
+theorem Q_le_Lt : Y.Q ≤ A.Lt := fun _ hq => Subgroup.mem_sup_left (mem_inf.mp hq).2
 
-theorem t_mem_P_Lt : S.t ∈ Y.P ⊓ A.Lt := mem_inf.mpr ⟨Y.t_mem, mem_sup_right (mem_zpowers _)⟩
+theorem t_mem_P_Lt : S.t ∈ Y.P ⊓ A.Lt := mem_inf.mpr ⟨Y.t_mem, Subgroup.mem_sup_right (mem_zpowers _)⟩
 
 theorem conj_t_of_sq (hnc : ¬ SubConj F.E₁ F.E₂) {q : X} (hq : q ∈ Y.Q) (hq2 : q ^ 2 ∈ A.AA) :
     ∃ v, q * S.t * q⁻¹ = S.t * A.Φ v := by

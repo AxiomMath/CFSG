@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S3bTen
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -94,7 +96,7 @@ theorem lemma_3_11_transvections (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 �
     push Not at h
     apply ha0
     refine (Module.forall_dual_apply_eq_zero_iff (ZMod 2) a').mp fun ψ => ?_
-    exact (zmod2_eq_zero_or_eq_one _).resolve_right (h ψ)
+    exact (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right (h ψ)
   have hcoef : ∀ s ∈ S.Lbar g, ∀ w ∈ W,
       (s : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w + ψ ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) • a' := by
     intro s hs w hw
@@ -110,7 +112,7 @@ theorem lemma_3_11_transvections (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 �
     W.subtype, by
       rw [hK, LinearMap.mem_ker, Module.Dual.eval_apply]
       simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
-        LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+        LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       rw [S.mem_fixLbar.mp (S.cl_mem_fixLbar_self haQ) _ s.2, sub_self, map_zero]⟩
   have hF : ∀ (s : S.Lbar g) (w : W), (F s : Module.Dual (ZMod 2) W) w =
       ψ (((s : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) := fun _ _ => rfl

@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6G2
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Triality
 public import CFSG.RankThree.PartTwo.Sec4.Statements417
 public import CFSG.RankThree.PartTwo.Sec4.Statements430
+import CFSG.Shared.Sporadic.He.Simple
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -47,32 +49,6 @@ private theorem exists_GL_pow_six_ne_one : ∃ g : GL (Fin 2) (ZMod 3), g ^ 6 �
   simp only [Units.val_pow_eq_pow_val, Units.val_one] at this
   revert this
   decide
-
-private theorem center_eq_bot_of_equiv {X Y : Type*} [Group X] [Group Y]
-    (h : Subgroup.center Y = ⊥) (e : X ≃* Y) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hez : e z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hz x]
-  rw [h, Subgroup.mem_bot] at hez
-  exact Subgroup.mem_bot.mpr (e.injective (by rw [hez, map_one]))
-
-private theorem center_M24_eq_bot :
-    Subgroup.center NativeSporadic.M24 = ⊥ := by
-  have : IsSimpleGroup NativeSporadic.M24 := CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
-  refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
-  rw [CFSG.Sporadic.Mathieu.card_M24]
-  norm_num
-
-private theorem center_He_eq_bot :
-    Subgroup.center NativeSporadic.He = ⊥ := by
-  have : IsSimpleGroup NativeSporadic.He := CFSG.Sporadic.He.isSimpleGroup_He
-  refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
-  rw [CFSG.Sporadic.He.card_He]
-  norm_num
 
 omit [Finite G] in
 private theorem not_mem_of_center_eq_bot {L : Subgroup G} {a : G}
@@ -206,7 +182,7 @@ theorem item4_30_of
     · exact Or.inr (Or.inl hM12)
     · exact (hsix e _ quaternion_pow_six_ne_one).elim
     · exact (hsix e _ semidihedral_pow_six_ne_one).elim
-    · have hcen : Subgroup.center ↥L = ⊥ := center_eq_bot_of_equiv center_M24_eq_bot eM
+    · have hcen : Subgroup.center ↥L = ⊥ := center_eq_bot_of_equiv Sec21.Item21Early2Proof.center_nativeM24_eq_bot eM
       rcases hMe with he | he
       · obtain ⟨e⟩ := he
         exact (hdih hcen e).elim

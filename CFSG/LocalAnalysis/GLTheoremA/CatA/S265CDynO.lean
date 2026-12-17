@@ -287,12 +287,12 @@ theorem false_of_target_of_not_isELabel {S : Type} [Group S] [Finite S] {labL : 
     omega
   | B2der =>
     obtain ⟨-, rfl, rfl⟩ := hlam
-    have h360 := card_of_B2der (CanonSubcomp.markedModel_of_hasLabel hS)
+    have h360 := StandardType.TableCRes.tcDict_card_B2der (CanonSubcomp.markedModel_of_hasLabel hS)
     rw [Nat.card_congr (CanonInn.quotCenterEquivOfBot hcen).toEquiv] at h360
     exact hsmall (Or.inl h360)
   | G2der =>
     obtain ⟨-, rfl, rfl⟩ := hlam
-    have h6048 := card_of_G2der (CanonSubcomp.markedModel_of_hasLabel hS)
+    have h6048 := StandardType.TableCRes.tcDict_card_G2der (CanonSubcomp.markedModel_of_hasLabel hS)
     rw [Nat.card_congr (CanonInn.quotCenterEquivOfBot hcen).toEquiv] at h6048
     exact hsmall (Or.inr (Or.inl h6048))
   | twF4der =>

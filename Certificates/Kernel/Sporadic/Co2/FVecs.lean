@@ -10,7 +10,6 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.InvariantMerge
 public import CFSG.Certificates.SpanningLinearAction
-public import CFSG.Sporadic.Co2Cert.FaithfulCheckBase
 
 public section
 

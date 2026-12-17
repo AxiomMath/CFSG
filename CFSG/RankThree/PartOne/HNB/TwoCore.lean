@@ -5,6 +5,9 @@ import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,15 +25,15 @@ abbrev Nt : Subgroup G := Subgroup.normalizer ((Subgroup.zpowers d.t : Subgroup 
 @[expose] def Q : Subgroup G := inSubgroup (pCore 2) d.Nt
 
 theorem A0_le_Nt : d.A0 ≤ d.Nt := fun _ ha =>
-  mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp
+  normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp
     (d.A0_le_centralizer_t ha))
 
 theorem Y_le_Nt : d.Y ≤ d.Nt := fun _ ha =>
-  mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp
+  normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp
     (d.Y_le_centralizer_t ha))
 
 theorem Nt_le_normalizer_Q : d.Nt ≤ Subgroup.normalizer (d.Q : Set G) :=
-  SteinbergBM.le_normalizer_inSubgroup_pCore 2 d.Nt
+  LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 d.Nt
 
 theorem A0_le_normalizer_Q : d.A0 ≤ Subgroup.normalizer (d.Q : Set G) :=
   d.A0_le_Nt.trans d.Nt_le_normalizer_Q
@@ -136,13 +139,13 @@ theorem U_isPGroup : IsPGroup 2 a.U := a.Q_isPGroup.to_le inf_le_left
 
 theorem le_normalizer_U {H : Subgroup G} (hHN : H ≤ a.Nt)
     (hHb : ∀ h ∈ H, h * a.b = a.b * h) : H ≤ Subgroup.normalizer (a.U : Set G) :=
-  le_normalizer_inf_of_le_normalizer (hHN.trans a.Nt_le_normalizer_Q) fun h hh =>
+  le_normalizer_inf_of_le (hHN.trans a.Nt_le_normalizer_Q) fun h hh =>
     mem_normalizer_centralizer_of_commute (hHb h hh)
 
 theorem le_normalizer_R {H : Subgroup G} (hHN : H ≤ a.Nt) (hHb : ∀ h ∈ H, h * a.b = a.b * h)
     (hHc : ∀ h ∈ H, h * a.c = a.c * h) : H ≤ Subgroup.normalizer (a.R : Set G) :=
-  GorensteinWalter.le_normalizer_commutator_of_le_normalizer H a.U (Subgroup.zpowers a.c)
-    (a.le_normalizer_U hHN hHb) fun h hh => mem_normalizer_zpowers_of_commute (hHc h hh)
+  normalizes_commutator_pair H a.U (Subgroup.zpowers a.c)
+    (a.le_normalizer_U hHN hHb) fun h hh => normalizer_zpowers_of_commute (hHc h hh)
 
 theorem A0_le_normalizer_U : a.A0 ≤ Subgroup.normalizer (a.U : Set G) :=
   a.le_normalizer_U a.A0_le_Nt fun _ hg => a.commute_b_of_mem_A0 hg

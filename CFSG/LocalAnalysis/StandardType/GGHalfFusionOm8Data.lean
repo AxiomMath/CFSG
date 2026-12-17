@@ -10,7 +10,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -19,8 +18,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1914E
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -335,7 +334,7 @@ private theorem n0_conj_s2_eq_ti {t : Om8} (h : matO t = mat8 tpiL) : n0 * s2 * 
 
 theorem card_T0 : Nat.card ↥T0 = 9 := by
   show Nat.card ↥(Subgroup.zpowers s1 ⊔ Subgroup.zpowers s2) = 9
-  exact CFSG.HardMathSupport.Lang.E27Lie.card_zpowers_sup_zpowers_of_order_three
+  exact card_zpowers_sup_zpowers_of_order_three
     s1_mul_s2_comm s1_cube s1_ne_one_Om8 s2_cube s2_notMem_zpowers_s1
 
 theorem n0_fusion {t : Om8}

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Generic.StepLayer
 public import CFSG.ClassicalInvolution.Generic.StepQuasisimple
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.Member
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -36,7 +37,7 @@ theorem isComponentOf_map_oddQuotient (hq : 4 ≤ p ^ f) {K : Subgroup Y} {z : Y
   have hO : classicalInvolutionOddCore (Y ⧸ N) = ⊥ := OddCore.quotient_corefree Y
   have hK' := hK.map_oddQuotient
   have hsub' : IsSubnormal (K.map π) ⊤ := by
-    have := Components.chain_map π hKsub
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map π hKsub
     rwa [Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective N)] at this
   have hKO : classicalInvolutionOddCore (K.map π) = ⊥ :=
     OddCore.subnormal_corefree hO (K.map π) hsub'
@@ -46,12 +47,12 @@ theorem isComponentOf_map_oddQuotient (hq : 4 ≤ p ^ f) {K : Subgroup Y} {z : Y
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by rw [GaloisField.card p f hf]; exact hq
   obtain ⟨e⟩ := hK'.nonempty_equiv
   have hqs : CFSG.Open.IsQuasisimple (↥(K.map π) ⧸ classicalInvolutionOddCore (K.map π)) :=
-    Components.quasisimple_of_equiv e (isQuasisimple_specialLinearGroup_two h4)
+    Open.IsQuasisimple.of_mulEquiv e (isQuasisimple_specialLinearGroup_two h4)
   have equiv : ↥(K.map π) ≃* (↥(K.map π) ⧸ classicalInvolutionOddCore (K.map π)) :=
     MulEquiv.ofBijective (QuotientGroup.mk' (classicalInvolutionOddCore (K.map π)))
       ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [QuotientGroup.ker_mk', hKO]),
         QuotientGroup.mk'_surjective _⟩
-  exact ⟨le_top, hsub', Components.quasisimple_of_equiv equiv hqs⟩
+  exact ⟨le_top, hsub', Open.IsQuasisimple.of_mulEquiv equiv hqs⟩
 
 theorem dichotomy_oddQuotient (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {Λ : Set (Subgroup Y)}
     (hΛ : InClass p f Λ) {K L : Subgroup Y} {z zL : Y} (hK : IsClassicalMember p f K z)
@@ -93,7 +94,7 @@ theorem dichotomy_oddQuotient (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {Λ : Set (Subg
         rw [hL.orderOf_eq_two, pow_two] at this
         exact this
       rw [← map_mul, h2, map_one]
-    rcases hφ.eq_one_or_eq_of_sq (odd_natCard_galoisField hp2 hq) hz hx hsq with h1 | h1
+    rcases hφ.eq_one_or_eq_of_sq (odd_card_galoisField hp2 hq) hz hx hsq with h1 | h1
     · exfalso
       have h2 : orderOf (π zL) = 2 := orderOf_mk_oddCore_eq_two (X := Y) hL.orderOf_eq_two
       rw [h1] at h2

@@ -4,7 +4,6 @@ public import CFSG.Quasithin.H13.L32AC49b
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.LieType.Ree.SuzukiSimple
@@ -31,7 +30,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
@@ -45,7 +43,6 @@ public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F420Orders
@@ -97,12 +94,17 @@ public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -273,7 +275,7 @@ theorem not_isPSL_three_two (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
   have hKn := le_normalizer_of_setting h37 h38 S hK (h32 _ T L V H S K hK)
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hL3 := relIndex_l1 h1222 h1332 h1334 S.hyp
   obtain ⟨π, hπ, hker, hD⟩ := exists_pi_sl3 hP hKH hKn hTsylH
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
@@ -302,7 +304,7 @@ theorem not_isPSL_three_two (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     exact hy'
   have hZ : Subgroup.center (cStar K) = ⊥ := by
     obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-    have hc := card_center_eq_of_mulEquiv φ
+    have hc := card_center_congr φ
     rw [sl3_center_eq_bot, Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc
   obtain ⟨ψ, hψ, hψker⟩ := quotIso_of_range π hπ hker hKH hKn hHN MulAut.conj sl3_conj_injective

@@ -4,6 +4,9 @@ public import Certificates.Kernel.SmithD6Adj.Checks
 public import Certificates.Kernel.SmithD6Wt.Math
 public import Certificates.Kernel.SmithD6Stab.Glue
 public import CFSG.Certificates.Kernel.SmithD6AdjSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -23,7 +26,7 @@ theorem d6a_mf7Any_iff (n : Nat) (p : Nat → Bool) :
     unfold mf7Any
     simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
       Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
-    simp only [d6s_forIn_flag, pure_bind]
+    simp only [CFSG.wt7_forIn_flag, pure_bind]
     by_cases hA : (List.range' 0 n).any p = true
     · simp [hA]; rfl
     · simp [hA]; rfl
@@ -37,7 +40,7 @@ theorem adj_all : ∀ x ∈ J.wt64C.flatten, adjOK x = true := by
   obtain ⟨l, hl, hx⟩ := List.mem_flatten.1 hx
   obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hl
   have h := adjChunks_ok c (by rw [wt64C_length] at hc; exact hc)
-  rw [d6AdjOK, nthC_eq, getD_eq hc] at h
+  rw [d6AdjOK, nthC_eq, CFSG.KC.U6Three.getD_lt hc] at h
   exact adjGo_sound _ h x hx
 
 theorem memB_of_mem {t : Nat} (h : t ∈ J.wtC.flatten) : wtTree.memB t = true := by
@@ -63,14 +66,6 @@ theorem mem_of_memB64 {y : Nat} (h : wt64Tree.memB y = true) :
     exact Option.some.inj h2
   rw [← e, hx]
 
-theorem d6a_tvCols_lt (k : ℕ) {c : ℕ} (hc : c < 32) : (tvCols k)[c]! < 2 ^ 32 := by
-  unfold tvCols
-  simp only
-  rw [getElem!_pos _ c (by simp [hc])]
-  simp only [Array.getElem_ofFn]
-  exact Nat.xor_lt_two_pow (Nat.and_lt_two_pow _ (by norm_num))
-    (Nat.pow_lt_pow_right (by norm_num) hc)
-
 theorem d6a_applyCols_lt {cols : Array ℕ} (hsz : cols.size = 32)
     (h : ∀ c < 32, cols[c]! < 2 ^ 32) (y : ℕ) : applyCols cols y < 2 ^ 32 := by
   unfold applyCols
@@ -88,8 +83,6 @@ theorem d6a_applyCols_lt {cols : Array ℕ} (hsz : cols.size = 32)
       · exact Nat.xor_lt_two_pow (ih (by omega)) (h n (by omega))
       · exact ih (by omega)
   exact key 32 le_rfl
-
-theorem lt_of_mem {t : Nat} (h : t ∈ J.wtC.flatten) : t < 2 ^ 32 := wt64_eq_map.2 t h
 
 theorem ne_zero_of_mem {t : Nat} (h : t ∈ J.wtC.flatten) : t ≠ 0 := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h
@@ -208,7 +201,7 @@ theorem mf7ChkTvAdj0_of_pinned (hK : lineKeys.toList = J.lineKeysC.flatten) :
   have hv : mf7Ap (tvCols 0) (wt i) = t := by
     rw [mf7Ap_eq]
     have hsz : (tvCols 0).size = 32 := by simp [tvCols]
-    refine eq_of_exL (d6a_applyCols_lt hsz (fun c hc => d6a_tvCols_lt 0 hc) _) (lt_of_mem ht) ?_
+    refine eq_of_exL (d6a_applyCols_lt hsz (fun c hc => CFSG.KD.SmithD6.tvCols_lt 0 hc) _) (lt_of_mem ht) ?_
     rw [decode32_applyCols hsz, exL_colsLin_tvCols, hp0, ← decode64_exC t, hte,
       decode64_liftT (gensT_ok 0 (by decide)) (exC_lt_two_pow _), decode64_exC]
     rfl

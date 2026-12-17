@@ -1,6 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneSplitting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -9,47 +18,6 @@ namespace CFSG.ProperTwoGeneratedCore.ExceptionalEight
 open scoped Pointwise
 
 variable {Y : Type*} [Group Y]
-
-theorem ncard_subgroup_conj_mul_card_inf_centralizer (H : Subgroup Y) [Finite H] (g : Y) :
-    {y | ∃ h ∈ H, h * g * h⁻¹ = y}.ncard *
-        Nat.card (H ⊓ Subgroup.centralizer {g} : Subgroup Y) = Nat.card H := by
-  let _ : MulAction H Y :=
-    MulAction.compHom Y ((ConjAct.toConjAct : Y ≃* ConjAct Y).toMonoidHom.comp H.subtype)
-  have hsmul : ∀ (h : H) (y : Y), h • y = (h : Y) * y * (h : Y)⁻¹ := fun h y =>
-    ConjAct.toConjAct_smul (h : Y) y
-  have horb : MulAction.orbit H g = {y | ∃ h ∈ H, h * g * h⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨h, rfl⟩
-      exact ⟨h, h.2, (hsmul h g).symm⟩
-    · rintro ⟨h, hh, rfl⟩
-      exact ⟨⟨h, hh⟩, hsmul _ g⟩
-  have hstab : MulAction.stabilizer H g = (Subgroup.centralizer {g}).subgroupOf H := by
-    ext h
-    rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
-  have hcard := (MulAction.stabilizer H g).index_mul_card
-  rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at hcard
-  exact hcard
-
-theorem le_normalizer_of_commute {H K : Subgroup Y}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) : K ≤ Subgroup.normalizer (H : Set Y) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    rw [← hcomm z hz k hk, mul_inv_cancel_right]
-    exact hz
-  · intro hz
-    have h1 := hcomm _ hz k hk
-    have heq : z = k * z * k⁻¹ := by
-      calc z = k⁻¹ * (k * z * k⁻¹ * k) := by group
-        _ = k⁻¹ * (k * (k * z * k⁻¹)) := by rw [h1]
-        _ = k * z * k⁻¹ := by group
-    rw [heq]
-    exact hz
 
 section IndependentFacts
 
@@ -98,7 +66,7 @@ theorem exists_outside_plane [Finite Y] (hU8 : Nat.card U = 8)
     apply Subtype.ext
     rw [MulAut.mul_apply, ha, ha, MulAut.one_apply]
     calc x * (x * (z : Y) * x⁻¹) * x⁻¹ = (x * x) * z * (x * x)⁻¹ := by group
-      _ = z := by rw [mul_comm_of_mem hx2 z.2, mul_inv_cancel_right]
+      _ = z := by rw [LargeExtraspecial.DW.MaxEA.comm_of_mem hx2 z.2, mul_inv_cancel_right]
   obtain ⟨e, he, hae0, hae1, hae2⟩ := exists_transvection_basis hU8 ha1 ha2
   have hfix : ∀ z : U, a z = z ↔ (z : Y) ∈ Subgroup.centralizer {x} := by
     intro z
@@ -128,7 +96,7 @@ theorem exists_outside_plane [Finite Y] (hU8 : Nat.card U = 8)
       have hfixy : a ⟨y, hy.1⟩ = ⟨y, hy.1⟩ := (hBmem ⟨y, hy.1⟩).mp hy
       rw [← hz, map_mul, map_mul, map_pow, map_pow, map_pow, hae0, hae1, hae2] at hfixy
       have hβ : β = 0 := by
-        rcases zmod_two_cases β with hβ | hβ
+        rcases zmod2_cases β with hβ | hβ
         · exact hβ
         · exfalso
           rw [hβ, zmod_two_val_one, pow_one, pow_one] at hfixy
@@ -151,18 +119,18 @@ theorem exists_outside_plane [Finite Y] (hU8 : Nat.card U = 8)
     have _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine orderOf_eq_prime ?_ (hval hz)
     rw [pow_two]
-    exact mul_self_eq_one_of_mem z.2
+    exact QuasithinUnique.Setup.X7Sec.sq_of_mem z.2
   have hzU : ∀ i, Subgroup.zpowers (e i : Y) ≤ U := fun i => by
     rw [Subgroup.zpowers_le]; exact (e i).2
   have hcardB : Nat.card (U ⊓ Subgroup.centralizer {x} : Subgroup Y) = 4 := by
-    rw [hB, card_sup_of_le_normalizer_of_inf_eq_bot]
+    rw [hB, natCard_sup_of_disjoint]
     · rw [Nat.card_zpowers, Nat.card_zpowers, horder _ he0, horder _ he2]
-    · exact le_normalizer_of_commute fun h hh k hk => mul_comm_of_mem (hzU 0 hh) (hzU 2 hk)
+    · exact le_normalizer_of_elementwise_commute fun h hh k hk => LargeExtraspecial.DW.MaxEA.comm_of_mem (hzU 0 hh) (hzU 2 hk)
     · rw [eq_bot_iff]
       rintro y ⟨hy0, hy2⟩
-      rcases mem_zpowers_of_orderOf_eq_two (horder _ he0) hy0 with rfl | rfl
+      rcases involution_zpowers_elements (horder _ he0) hy0 with rfl | rfl
       · exact Subgroup.one_mem _
-      · rcases mem_zpowers_of_orderOf_eq_two (horder _ he2) hy2 with h1 | h1
+      · rcases involution_zpowers_elements (horder _ he2) hy2 with h1 | h1
         · exact absurd h1 (hval he0)
         · exact absurd h1.symm (hval he20)
   exact ⟨e 0, e 2, e 1,
@@ -216,7 +184,7 @@ theorem outside_involution_centralizer [Finite Y] (hU8 : Nat.card U = 8)
     simp only [Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_union, SetLike.mem_coe, not_or]
     constructor
     · rintro ⟨n, hn, rfl⟩
-      refine ⟨PlaneHyp.conj_mem_centralizer hn hxC, fun hzD => hxD ?_, fun hzU => hxU ?_⟩
+      refine ⟨conj_mem_centralizer_of_mem_normalizer hn hxC, fun hzD => hxD ?_, fun hzU => hxU ?_⟩
       · have := h.conj_mem_planeD hl (Subgroup.inv_mem _ hn) hzD
         rwa [show n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x by group] at this
       · have := PlaneHyp.conj_mem_U (U := U) (y := n⁻¹) hzU
@@ -236,7 +204,7 @@ theorem outside_involution_centralizer [Finite Y] (hU8 : Nat.card U = 8)
           · intro e; exact hτz1 (congrArg Subtype.val e).symm
       obtain ⟨n, hn, hnα⟩ := h.exists_normalizer_of_mulAut α
       set w := n * x * n⁻¹ with hw
-      have hwC : w ∈ C := PlaneHyp.conj_mem_centralizer hn hxC
+      have hwC : w ∈ C := conj_mem_centralizer_of_mem_normalizer hn hxC
       have hwD : w ∉ D := by
         intro hwD
         apply hxD
@@ -307,7 +275,7 @@ theorem outside_involution_centralizer [Finite Y] (hU8 : Nat.card U = 8)
     refine ⟨hconjB g hgx b, fun hb => ?_⟩
     have := hconjB g⁻¹ hgx' _ hb
     rwa [show g⁻¹ * (g * b * g⁻¹) * g⁻¹⁻¹ = b by group] at this
-  have horb := ncard_subgroup_conj_mul_card_inf_centralizer N x
+  have horb := ncard_uClass_mul_card N x
   rw [hclass, hncard, h.card_N, inf_eq_right.mpr hCxN] at horb
   have hcard16 : Nat.card (Subgroup.centralizer {x}) = 16 := by omega
   refine ⟨hcard16, ?_, ?_⟩

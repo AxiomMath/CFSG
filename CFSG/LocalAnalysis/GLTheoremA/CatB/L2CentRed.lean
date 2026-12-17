@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,26 +23,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem l2c_conj_mem_cent {x g h : G} (hg : g ∈ Subgroup.centralizer ({x} : Set G))
-    (hh : h ∈ Subgroup.centralizer ({x} : Set G)) :
-    g * h * g⁻¹ ∈ Subgroup.centralizer ({x} : Set G) := by
-  have hg' : x * g = g * x := Subgroup.mem_centralizer_iff.1 hg x (Set.mem_singleton x)
-  have hh' : x * h = h * x := Subgroup.mem_centralizer_iff.1 hh x (Set.mem_singleton x)
-  have h3 : g⁻¹ * x = x * g⁻¹ := by
-    calc g⁻¹ * x = g⁻¹ * (x * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * x) * g⁻¹ := by rw [hg']
-      _ = x * g⁻¹ := by group
-  refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
-  rw [Set.mem_singleton_iff.1 hy]
-  calc x * (g * h * g⁻¹) = (x * g) * h * g⁻¹ := by group
-    _ = (g * x) * h * g⁻¹ := by rw [hg']
-    _ = g * (x * h) * g⁻¹ := by group
-    _ = g * (h * x) * g⁻¹ := by rw [hh']
-    _ = g * h * (x * g⁻¹) := by group
-    _ = g * h * (g⁻¹ * x) := by rw [h3]
-    _ = g * h * g⁻¹ * x := by group
 
 omit [Finite G] in
 theorem l2c_conj_O {W : Subgroup G} {w o : G} (hw : w ∈ Subgroup.normalizer (W : Set G))
@@ -156,29 +139,6 @@ theorem l2c_fam_mem {Y W : Subgroup G} {𝒞 : Set (Subgroup G)} {V : Subgroup G
   have hEq : M = L := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.glaPComponent_eq_of_le hp hMW' hLWc hML
   exact hEq ▸ hM
 
-omit [Finite G] in
-theorem l2c_isPGroup_zpowers {x : G} (hx3 : x ^ 3 = 1) : IsPGroup 3 ↥(Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; norm_num)
-
-omit [Finite G] in
-theorem l2c_zpowers_cases {x e : G} (hx3 : x ^ 3 = 1) (he : e ∈ Subgroup.zpowers x) :
-    e = 1 ∨ e = x ∨ e = x * x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-  have h3 : x ^ (3 : ℤ) = 1 := by simpa using hx3
-  have hk : x ^ k = x ^ (k % 3) := by
-    have hkk : k = k % 3 + 3 * (k / 3) := by omega
-    conv_lhs => rw [hkk]
-    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  rw [hk]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero x)
-  · exact Or.inr (Or.inl (zpow_one x))
-  · exact Or.inr (Or.inr (zpow_two x))
-
 theorem l2c_orbit (Y W : Subgroup G) (𝒞 : Set (Subgroup G)) (x : G)
     (h𝒞 : ∀ M ∈ 𝒞, GLAPComponent 3 Y M) (hW : W = ⨆ M ∈ 𝒞, M)
     (hxN : x ∈ Subgroup.normalizer (W : Set G)) (hx3 : x ^ 3 = 1)
@@ -211,7 +171,7 @@ theorem l2c_orbit (Y W : Subgroup G) (𝒞 : Set (Subgroup G)) (x : G)
   have hKlay : K ≤ GLAPLayer 3 (W ⊔ Subgroup.zpowers x) := hKW.trans hWlay
   have hKsup : K ≤ ⨆ L ∈ i183Family 3 (W ⊔ Subgroup.zpowers x) K, L :=
     i183_le_iSup_family hp hKV hKlay
-  have hEp : IsPGroup 3 ↥(Subgroup.zpowers x) := l2c_isPGroup_zpowers hx3
+  have hEp : IsPGroup 3 ↥(Subgroup.zpowers x) := isPGroup_three_zpowers hx3
   have hCz : Subgroup.centralizer (Subgroup.zpowers x : Set G) =
       Subgroup.centralizer ({x} : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
@@ -298,7 +258,7 @@ theorem l2c_diag {V L K : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (hxV : x ∈ V)
   have eB : (PQuot 3 K ⧸ GLAPPrimeCore 3 (PQuot 3 K)) ≃* PQuot 3 K :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
   have hB : CFSG.Open.IsQuasisimple (PQuot 3 K ⧸ GLAPPrimeCore 3 (PQuot 3 K)) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eB.symm hKq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eB.symm hKq
   obtain ⟨φ⟩ := nonempty_pSimple_equiv_of_surjective hp f hf hA hB
   exact ⟨(QuotientGroup.congr _ _ eB (Subgroup.map_center_eq eB)).symm.trans φ.symm⟩
 

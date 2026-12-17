@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item185InnerChev2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,25 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan1422S
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSp)
 open CFSG.Assembly.LowTwoRank (StatedProj StatedSp)
-
-theorem kf1422_mem_mul_of_sup {G : Type*} [Group G] {A C : Subgroup G}
-    (hAC : ∀ c ∈ C, ∀ a ∈ A, c * a * c⁻¹ ∈ A) {g : G} (hg : g ∈ A ⊔ C) :
-    ∃ a ∈ A, ∃ c ∈ C, g = a * c := by
-  let T : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ c ∈ C, g = a * c}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, c, hc, rfl⟩ ⟨a', ha', c', hc', rfl⟩
-        exact ⟨a * (c * a' * c⁻¹), A.mul_mem ha (hAC c hc a' ha'), c * c',
-          C.mul_mem hc hc', by group⟩
-      one_mem' := ⟨1, A.one_mem, 1, C.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, c, hc, rfl⟩
-        exact ⟨c⁻¹ * a⁻¹ * c⁻¹⁻¹, hAC c⁻¹ (C.inv_mem hc) a⁻¹ (A.inv_mem ha), c⁻¹,
-          C.inv_mem hc, by group⟩ }
-  have hAT : A ≤ T := fun a ha => ⟨a, ha, 1, C.one_mem, by group⟩
-  have hCT : C ≤ T := fun c hc => ⟨1, A.one_mem, c, hc, by group⟩
-  obtain ⟨a, ha, c, hc, h⟩ := sup_le hAT hCT hg
-  exact ⟨a, ha, c, hc, h⟩
 
 theorem kf1422_conj_mem_inf {Y : Type} [Group Y] {J P : Subgroup Y} (hJ : J.Normal) {g n : Y}
     (hg : g ∈ P) (hn : n ∈ P ⊓ J) : g * n * g⁻¹ ∈ P ⊓ J :=
@@ -139,7 +121,7 @@ theorem kf1422_covering {Y : Type} [Group Y] [Finite Y] {J E : Subgroup Y}
   have hyH : y ∈ (E ⊓ J) ⊔ Subgroup.zpowers x := by
     rw [hH]
     exact hy
-  obtain ⟨b, hb, c, hc, rfl⟩ := kf1422_mem_mul_of_sup hnorm hyH
+  obtain ⟨b, hb, c, hc, rfl⟩ := mem_sup_eq_mul hnorm hyH
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
   have hx1 : x ≠ 1 := fun h => hxJ (by rw [h]; exact J.one_mem)
   have hord : orderOf x = 3 := orderOf_eq_prime (hEe x hx) hx1
@@ -244,7 +226,7 @@ theorem sylow_facts_of_homocyclic {Y : Type} [Group Y] [Finite Y] {J E P : Subgr
     have hxNE : x ∈ (P ⊓ J) ⊔ E := by
       rw [hPNE]
       exact hx
-    obtain ⟨n, hn, f, hf, rfl⟩ := kf1422_mem_mul_of_sup hnorm hxNE
+    obtain ⟨n, hn, f, hf, rfl⟩ := mem_sup_eq_mul hnorm hxNE
     obtain ⟨a, ha⟩ : ∃ a, f * n * f⁻¹ * n⁻¹ = a := ⟨_, rfl⟩
     have haB : a ∈ E ⊓ J := ha ▸ kf1422_conj_div_mem hJ hEc hEe hEP hNc hN9 hNΩ hf hn
     have haE : a ∈ E := (Subgroup.mem_inf.1 haB).1

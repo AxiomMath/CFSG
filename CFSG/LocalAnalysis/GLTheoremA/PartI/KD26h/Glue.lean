@@ -52,7 +52,7 @@ theorem glaPLayer_ne_bot_of_block {K : Type} [Group K] [Finite K] {p : ℕ} (hp 
   intro hbot
   have hle : L₁ ≤ GLAPLayer p C := le_sSup hL₁
   rw [hbot, le_bot_iff] at hle
-  have hnt : Nontrivial ↥(barX p C L) := isQuasisimple_nontrivial hqo
+  have hnt : Nontrivial ↥(barX p C L) := ComponentClassification.Quasisimple.nontrivial hqo
   have hne : barX p C L ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot _).1 hnt
   apply hne
   rw [← hbar, hle]

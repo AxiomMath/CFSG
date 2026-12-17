@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponentsAux
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRankForm
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -36,7 +37,7 @@ theorem three_le_pRank_of_isElemAbelian_sq_of_mem_centralizer {p : ℕ} (hp : p.
   have htp : t ^ p = 1 := ht ▸ pow_orderOf_eq_one t
   have hEt : E ≤ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup X) : Set X) :=
     Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr htC)
-  have hJ := elementary_abelian_sup_of_commuting p hE (isElemAbelian_zpowers htp) hEt
+  have hJ := elementary_abelian_sup_of_commuting p hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one htp) hEt
   have hJH : E ⊔ Subgroup.zpowers t ≤ H := sup_le hEH (Subgroup.zpowers_le.mpr htH)
   by_contra hlt
   have heq := elementary_subgroup_eq_of_rank_bound p hp hJ le_sup_left 2 hcard
@@ -55,7 +56,7 @@ theorem exists_mem_sylow_inf_component {p : ℕ} (hp : p.Prime) (hodd : p ≠ 2)
     ∃ t ∈ (R : Subgroup X) ⊓ L, orderOf t = p ∧ t ∉ Subgroup.centralizer (L : Set X) := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨P, hP⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨t, htP, ht, htZ⟩ := exists_mem_sylow_orderOf_eq_not_mem_center hp hodd hL.2.2
     (prime_dvd_card_center_quotient_of_isComponentOf hp hcore hL) P
@@ -63,11 +64,6 @@ theorem exists_mem_sylow_inf_component {p : ℕ} (hp : p.Prime) (hodd : p ≠ 2)
   rw [Subgroup.mem_center_iff]
   intro l
   exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hc) l l.property)
-
-omit [Finite X] in
-theorem le_layer_of_isComponentOf {L : Subgroup X} (hL : IsComponentOf L ⊤) :
-    L ≤ CFSG.layer X :=
-  le_sSup ((CFSG.isComponent_iff_open L).mpr hL)
 
 end Component
 
@@ -224,3 +220,20 @@ theorem isCyclic_pCore_of_component (h : ReducedNongeneration p X R X₀) {L : S
 end ReducedNongeneration
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.P22y
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement
+
+public theorem layer_eq_rankThreeLayer_top (X : Type) [Group X] :
+    CFSG.layer X = rankThreeLayer (⊤ : Subgroup X) := by
+  rw [CFSG.layer.eq_sSup]
+  unfold rankThreeLayer
+  congr 1
+  ext L
+  exact CFSG.isComponent_iff_open L
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.P22y

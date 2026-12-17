@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47eOmega
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +17,7 @@ theorem sylow_G2 {K : Type} [Group K] [Finite K] {p n : ℕ} (hp : p.Prime)
     OmegaGen p (P : Subgroup K) ∧ Nat.card (P : Subgroup K) = (p ^ n) ^ 6 := by
   obtain ⟨F, hFfield, hFfin, hFcard, ⟨e⟩⟩ := hmodel
   have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP F p := charP_of_natCard_eq_pow hp hFcard
+  have hchar : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hFcard
   have hZ : Subgroup.center ↥(adjointGroup .G2 F) = ⊥ := center_adjointGroup_eq_bot
   let θ : K ≃* ↥(adjointGroup .G2 F) :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
@@ -45,6 +47,6 @@ theorem sylow_G2 {K : Type} [Group K] [Finite K] {p n : ℕ} (hp : p.Prime)
     rw [← omegaGen_map_iff (adjointGroup .G2 F).subtype (adjointGroup .G2 F).subtype_injective,
       Subgroup.map_subgroupOf_eq_of_le hUC]
     exact omegaGen_posUnipotent
-  · rw [hP, Subgroup.card_map_of_injective hinj, card_subgroupOf_of_le hUC, hcardU, hFcard]
+  · rw [hP, Subgroup.card_map_of_injective hinj, natCard_subgroupOf_eq_natCard_of_le hUC, hcardU, hFcard]
 
 end CFSG.GH74.GLS.IVK.Proofs2.Ivk47

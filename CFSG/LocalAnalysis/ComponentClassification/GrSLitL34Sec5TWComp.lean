@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5TWGen
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Single
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,22 +80,22 @@ theorem conjugate_eq_of_le {M K J : Subgroup G} (hKM : K ≤ M)
   have hc := GrS5.commutator_le_inf_oddIn hKM hKgM hK
     (UnbalancedCorr.isPComponent_conjugate_subgroupOf hgM hK) fun h => hne h.symm
   have hJKg : J ≤ conjugate K g := fun y hy => by
-    rw [UnbalancedLayer.mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     exact hJK ((mem_normalizer_iff.mp hgJ y).mp hy)
   have hJO : J ≤ oddIn K := by
     rw [← hJ]
     exact (commutator_mono hJK hJKg).trans (hc.trans inf_le_left)
-  exact hJo (Odd.of_dvd_nat (odd_card_map_pPrimeCore K) (card_dvd_of_le hJO))
+  exact hJo (Odd.of_dvd_nat (UnbalancedGS.odd_card_map_pPrimeCore_two K) (card_dvd_of_le hJO))
 
 theorem mem_coreActionKernel_of_sup_eq {M K J : Subgroup G} (hKM : K ≤ M)
     (hK : IsPComponent 2 (K.subgroupOf M)) (hJM : J ≤ M) (hJ : ⁅J, J⁆ = J)
     (hJo : ¬ Odd (Nat.card J)) (hsup : J ⊔ oddIn M = K ⊔ oddIn M) {a : G} (haM : a ∈ M)
     (hJa : J ≤ centralizer ({a} : Set G)) : a ∈ coreActionKernel K := by
   have hJK := GrS4.le_of_sup_oddIn_eq hJM hKM hK hJ hsup
-  have haJ : a ∈ normalizer (J : Set G) := L34Facts.mem_normalizer_of_commute fun x hx =>
+  have haJ : a ∈ normalizer (J : Set G) := modelB_mem_normalizer_of_comm fun x hx =>
     (mem_centralizer_singleton_iff.mp (hJa hx)).symm
   have hKa := conjugate_eq_of_le hKM hK hJK hJ hJo haM haJ
-  have haN : a ∈ normalizer (K : Set G) := UnbalancedLayer.mem_normalizer_of_conjugate_eq hKa
+  have haN : a ∈ normalizer (K : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
   refine mem_coreActionKernel.mpr ⟨haN, fun k hk => ?_⟩
   have hset : ((K : Subgroup G) : Set G) = (J : Set G) * (oddIn K : Set G) := by
     conv_lhs => rw [GrS4.eq_sup_oddIn_of_sup_eq hJK hKM hsup]
@@ -126,7 +127,7 @@ theorem exists_involution_inf_centralizer {P E S : Subgroup G} (hS2 : IsPGroup 2
     apply hP
     rw [eq_bot_iff]
     intro y hy
-    have h1 : (⟨y, mem_sup_left hy⟩ : P') ∈ P.subgroupOf P' := hy
+    have h1 : (⟨y, Subgroup.mem_sup_left hy⟩ : P') ∈ P.subgroupOf P' := hy
     rw [h, mem_bot] at h1
     rw [mem_bot]
     exact congrArg Subtype.val h1
@@ -136,7 +137,7 @@ theorem exists_involution_inf_centralizer {P E S : Subgroup G} (hS2 : IsPGroup 2
   set C := P ⊓ centralizer (E : Set G) with hC
   have hwC : ((w : P') : G) ∈ C := by
     refine mem_inf.mpr ⟨hwP, mem_centralizer_iff.mpr fun e he => ?_⟩
-    have := mem_center_iff.mp hwZ ⟨e, mem_sup_right he⟩
+    have := mem_center_iff.mp hwZ ⟨e, Subgroup.mem_sup_right he⟩
     exact congrArg Subtype.val this
   have hC2 : IsPGroup 2 C := hS2.to_le (inf_le_left.trans hPS)
   have hCnt : Nontrivial C := by
@@ -163,43 +164,16 @@ theorem eq_one_of_commute_of_conjugate_ne {M K T : Subgroup G} (hKM : K ≤ M)
     (hne : conjugate K f ≠ K) {e : G} (heT : e ∈ T) (heK : e ∈ K) (hef : e * f = f * e) :
     e = 1 := by
   have heKf : e ∈ conjugate K f := by
-    rw [UnbalancedLayer.mem_conjugate_iff, ← hef, mul_inv_cancel_right]
+    rw [SolAltLit.mem_conjugate_iff_conj, ← hef, mul_inv_cancel_right]
     exact heK
   have heC := conjugate_le_coreActionKernel hKM hK hfM hne heKf
   have := mem_inf.mpr ⟨heT, mem_zStarIn_of_mem_coreActionKernel heK heC⟩
   rwa [hZ, mem_bot] at this
 
-theorem isSylowTwoIn_of_le_sup_oddIn {S N M : Subgroup G} (hS : IsSylowTwoIn S N) (hNM : N ≤ M)
-    (hMO : M ≤ oddIn M ⊔ N) : IsSylowTwoIn S M := by
-  have hSN : S ≤ N := hS.1
-  refine GrS4.isSylowTwoIn_of_not_dvd (hSN.trans hNM) (GrS4.isPGroup_of_isSylowTwoIn hS) ?_
-  rw [← relIndex_mul_relIndex S N M hSN hNM]
-  have h1 := GrS4.not_two_dvd_relIndex_of_isSylowTwoIn hS
-  have hO : Odd (Nat.card (oddIn M)) := odd_card_map_pPrimeCore M
-  have hMeq : M = N ⊔ oddIn M :=
-    le_antisymm (hMO.trans (by rw [sup_comm])) (sup_le hNM (map_subtype_le _))
-  have e1 := relIndex_mul_card (H := N) (K := M)
-  rw [inf_eq_left.mpr hNM] at e1
-  have e2 := GrS4.card_sup_mul_inf_eq_mul_of_normalizes
-    (hNM.trans (GrS4.self_le_normalizer_oddIn M))
-  rw [← hMeq, ← e1] at e2
-  have hNpos : 0 < Nat.card N := Nat.card_pos
-  have e3 : N.relIndex M * Nat.card ↥(N ⊓ oddIn M) = Nat.card (oddIn M) := by
-    apply Nat.eq_of_mul_eq_mul_left hNpos
-    calc Nat.card N * (N.relIndex M * Nat.card ↥(N ⊓ oddIn M))
-        = N.relIndex M * Nat.card N * Nat.card ↥(N ⊓ oddIn M) := by ring
-      _ = Nat.card N * Nat.card (oddIn M) := e2
-  have h2 : ¬ 2 ∣ N.relIndex M := fun h =>
-    (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr (h.trans (Dvd.intro _ e3)))
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h with h' | h'
-  · exact h1 h'
-  · exact h2 h'
-
 theorem inf_zStarIn_eq_bot_of_le {J K S T : Subgroup G} (hJK : J ≤ K) (hKJ : K = J ⊔ oddIn K)
     (hSJ : IsSylowTwoIn (S ⊓ J) J) (hST : S ≤ T) (hTK : IsSylowTwoIn (T ⊓ K) K)
     (hZ : S ⊓ zStarIn J = ⊥) : T ⊓ zStarIn K = ⊥ := by
-  have hSK : IsSylowTwoIn (S ⊓ J) K := isSylowTwoIn_of_le_sup_oddIn hSJ hJK (by
+  have hSK : IsSylowTwoIn (S ⊓ J) K := GrS4.isSylowTwoIn_of_le_oddIn_sup hSJ hJK (by
     conv_lhs => rw [hKJ]
     rw [sup_comm])
   have heq : T ⊓ K = S ⊓ J :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.LayerMFix
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.LayerM
 section General
 
 variable {G : Type*} [Group G]
-
-theorem commutator_mul_central {c d x y : G} (hcx : Commute c x) (hcy : Commute c y)
-    (hdx : Commute d x) (hdy : Commute d y) (hcd : Commute c d) : ⁅c * x, d * y⁆ = ⁅x, y⁆ := by
-  have e1 : ⁅c * x, d * y⁆ = c * (x * d * y * x⁻¹) * c⁻¹ * (y⁻¹ * d⁻¹) := by
-    simp only [commutatorElement_def]; group
-  have hw : Commute c (x * d * y * x⁻¹) :=
-    ((hcx.mul_right hcd).mul_right hcy).mul_right hcx.inv_right
-  have e2 : c * (x * d * y * x⁻¹) * c⁻¹ = x * d * y * x⁻¹ := by
-    rw [hw.eq]; group
-  rw [e1, e2]
-  have hw' : Commute d (y * x⁻¹ * y⁻¹) := (hdy.mul_right hdx.inv_right).mul_right hdy.inv_right
-  have e3 : x * d * y * x⁻¹ * (y⁻¹ * d⁻¹) = x * (d * (y * x⁻¹ * y⁻¹) * d⁻¹) := by group
-  rw [e3, hw'.eq]
-  simp only [commutatorElement_def]; group
 
 theorem conj_eq_of_perfect_central {K : Subgroup G} (hK : ⁅K, K⁆ = K) {δ : G}
     (h : ∀ x ∈ K, ∃ c ∈ K, (∀ y ∈ K, c * y = y * c) ∧ δ * x * δ⁻¹ = c * x) :
@@ -44,7 +31,7 @@ theorem conj_eq_of_perfect_central {K : Subgroup G} (hK : ⁅K, K⁆ = K) {δ : 
       have e : g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
         simp only [commutatorElement_def]; group
       rw [e, hcx, hdy]
-    rw [commutator_mul_central (hcc x hx) (hcc y hy) (hdd x hx) (hdd y hy) (hcc d hdK)] at key
+    rw [commutatorElement_mul_mul_of_commute (hcc x hx) (hcc y hy) (hdd x hx) (hdd y hy) (hcc d hdK)] at key
     calc g * ⁅x, y⁆ = g * ⁅x, y⁆ * g⁻¹ * g := by group
       _ = ⁅x, y⁆ * g := by rw [key]
   intro x hx
@@ -452,7 +439,7 @@ theorem kh_le_J_aux (d : ASData Kh Eh n π Vv V₄) {J : Subgroup (MulAut V)}
     have h3 : Commute (z₂ : MulAut V) x := center_coe_comm hz₂ hx
     have h4 : Commute (z₂ : MulAut V) y := center_coe_comm hz₂ hy
     have h5' : Commute (z₁ : MulAut V) (z₂ : MulAut V) := center_coe_comm hz₁ z₂.2
-    exact (commutator_mul_central h1 h2 h3 h4 h5').symm
+    exact (commutatorElement_mul_mul_of_commute h1 h2 h3 h4 h5').symm
   have hxJ : (z₁ : MulAut V) * x ∈ J := by rw [center_coe_comm hz₁ hx]; exact hxz₁
   have hyJ : (z₂ : MulAut V) * y ∈ J := by rw [center_coe_comm hz₂ hy]; exact hyz₂
   rw [e, commutatorElement_def]

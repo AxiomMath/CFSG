@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.FieldTheory.ChevalleyWarning
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.FixedBasis
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -102,10 +103,6 @@ theorem exists_comb_singular [Finite K] [CharP K 2] (σ : K ≃+* K) (Q : Quadra
 theorem polar_semilinear {σ : K ≃+* K} {Q : QuadraticForm K V} (T : V →ₛₗ[(σ : K →+* K)] V)
     (hTQ : ∀ v, Q (T v) = σ (Q v)) (x y : V) : polar Q (T x) (T y) = σ (polar Q x y) := by
   rw [polar, polar, ← map_add, hTQ, hTQ, hTQ, map_sub, map_sub]
-
-theorem polar_self_char_two [CharP K 2] (Q : QuadraticForm K V) (x : V) : polar Q x x = 0 := by
-  rw [polar_self]
-  simp [CharTwo.two_eq_zero]
 
 theorem polar_sum_smul_left {ι : Type*} [Fintype ι] (Q : QuadraticForm K V) (c : ι → K) (x : ι → V)
     (y : V) : polar Q (∑ i, c i • x i) y = ∑ i, c i * polar Q (x i) y := by

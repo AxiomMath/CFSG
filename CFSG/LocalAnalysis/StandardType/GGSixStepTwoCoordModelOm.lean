@@ -105,7 +105,7 @@ theorem coordModel_of_model (hcoord : GGOmCoordInput) {G : Type} [Group G] [Fini
     have hJ := hctx.j_isComponentOf_inf
     rw [← hG₀] at hJ
     exact StepTwoToral.contrary_of_coordShape hDB hctx.card_d le_rfl
-      (CoordSpNs.neg_one_mem_galSigns _ _) (CoordSpNs.neg_one_ne_one hp2) hrp
+      (CoordSpNs.neg_one_mem_galSigns _ _) (ZS.neg_one_ne_one_units hp2) hrp
       (hshape D J hctx.d_le_bstar hJ hctx.card_bstar_inf_centralizer_le)
   ·
     obtain ⟨hb, hb1, hcomp', hcard⟩ := hpair
@@ -120,7 +120,7 @@ theorem ggStepTwoCoordModelOn_POmegaPlus_of_coord (hcoord : GGOmCoordInput) :
     GGStepTwoCoordModelOn .POmegaPlus := by
   intro G _ _ p B Bs x L D J n f
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hctx s1 _
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨-, hker⟩ := hctx.2.2.2.2.1

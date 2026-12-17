@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixFrameAux2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -234,7 +235,7 @@ theorem e6QTwoSixGamma3 (hK : Nat.card K = 4) {Bs L : Subgroup G} {x : G}
             (e6QTwoSixFrameAction (le_rfl : N ≤ N) θ ⟨g, hgN⟩))
             ((e6QTwoSixFrameAction (le_rfl : N ≤ N) θ ⟨g, hgN⟩).symm x) := by rw [hcomm]
         _ = (e6QTwoSixFrameAction hNL θ b) x := by simp
-    exact CFSG.StandardType.mulAut_conj_injective
+    exact conj_injective_of_center_bot
       (TableBUE.center_proj_eq_bot (by rw [hK]; norm_num) (by norm_num : 3 ≤ 6)
         (by norm_num : (6, 2 ^ 1) ≠ (3, 2))) hconj_eq
   let c := frameChange hK Q hQ
@@ -328,7 +329,7 @@ theorem e6QTwoSixGamma3 (hK : Nat.card K = 4) {Bs L : Subgroup G} {x : G}
     rw [← hcr]
     change ((MulAut.congr c) γ) (c ((e6QTwoFrameTorusHom hK Q hQ) σ)) =
       c ((e6QTwoFrameTorusHom hK Q hQ) σ)
-    rw [e6QTwoMulAutCongrApply c γ ((e6QTwoFrameTorusHom hK Q hQ) σ), hγr]
+    rw [CFSG.mulAut_congr_apply_apply c γ ((e6QTwoFrameTorusHom hK Q hQ) σ), hγr]
   have h3 := USixTwo.pow_three_eq_one_of_forall_fix_torU hK ((MulAut.congr c) γ) hfix_torU
   have hmap_pow : ((MulAut.congr c) γ) ^ 3 = (MulAut.congr c) (γ ^ 3) :=
     (map_pow (MulAut.congr c).toMonoidHom γ 3).symm

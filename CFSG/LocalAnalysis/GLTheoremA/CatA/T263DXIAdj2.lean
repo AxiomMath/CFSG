@@ -33,7 +33,7 @@ theorem adjCompTrivTwo_of (hA : CFSG.LocalAnalysis.GLTheoremA.T171Sh.ExcAdjCompI
   have hβ1 : MulAut.conj r ≠ 1 := conj_ne_one_of_center_eq_bot hZ hr1
   have hJcomp : IsComponentOf J (CFSG.LocalAnalysis.GLTheoremA.I142.centFix
       (Subgroup.zpowers (MulAut.conj r))) := by
-    rw [CFSG.LocalAnalysis.GLTheoremA.I142C.centFix_zpowers', hfix]
+    rw [I142.centFix_zpowers, hfix]
     exact hJ
   have hJchev : IsChevSimple 2 (↥J ⧸ Subgroup.center ↥J) :=
     CFSG.LocalAnalysis.GLTheoremA.I142M.Three.chevCompTypes_holds _ hs hnc hchev p hp hp2

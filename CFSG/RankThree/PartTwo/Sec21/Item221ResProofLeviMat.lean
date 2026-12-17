@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS222SL3Tools
 public import CFSG.RankThree.PartOne.KF.R9Perm
 import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -10,8 +13,7 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item221ResProof.LeviMat
 
 open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4 Matrix
 open CFSG.RankThree.PartOne.KFU (permGL coe_permGL permGL_conj_diagU diagU diagU_val)
-open CFSG.RankThree.PartTwo.Sec21.SL3Lines (scalar_mul_comm det_conj inf_centralizer_conj
-  diagUnits_eq_diagU diagUnits_one_one_one eq_one_of_mul_self_eq_one)
+open CFSG.RankThree.PartTwo.Sec21.SL3Lines (inf_centralizer_conj diagUnits_eq_diagU)
 
 variable {K : Type} [Field K]
 
@@ -88,7 +90,7 @@ theorem mem_levi0_of_mul_self [CharP K 2] (hPi : PiField true 2 n K) {e : Kˣ} (
   have hBB : B * B = 1 := blockHom_injective (by rw [map_mul, hxx, map_one])
   have hdet : ((GeneralLinearGroup.det B : Kˣ) : K) * (GeneralLinearGroup.det B : Kˣ) = 1 := by
     rw [← Units.val_mul, ← map_mul, hBB, map_one, Units.val_one]
-  have hd1 := eq_one_of_mul_self_eq_one hdet
+  have hd1 := Census.eq_one_of_mul_self_eq_one hdet
   refine ⟨⟨(B : Matrix (Fin 2) (Fin 2) K), ?_⟩, ?_⟩
   · rw [← GeneralLinearGroup.val_det_apply]
     exact hd1
@@ -147,9 +149,9 @@ theorem exists_conj_diagE {y g : GL (Fin 3) K} {l s t : Kˣ}
         fin_cases i <;> simp
   refine ⟨σ, l * l'', e, he, ?_⟩
   rw [hyg, hw, map_mul]
-  have h1 := scalar_mul_comm l (permGL σ)
-  have h2 := scalar_mul_comm l (diagE e)
-  have h3 := scalar_mul_comm l (permGL σ)⁻¹
+  have h1 := km4_scalar_comm l (permGL σ)
+  have h2 := km4_scalar_comm l (diagE e)
+  have h3 := km4_scalar_comm l (permGL σ)⁻¹
   calc g * (GeneralLinearGroup.scalar (Fin 3) l * (permGL σ *
         (GeneralLinearGroup.scalar (Fin 3) l'' * diagE e) * (permGL σ)⁻¹)) * g⁻¹ =
       g * (GeneralLinearGroup.scalar (Fin 3) l * permGL σ) *
@@ -190,7 +192,7 @@ theorem exists_mem_slPi_map_levi0 [CharP K 2] (q : ℕ) (g : GL (Fin 3) K)
   · rw [mem_slPi_true]
     have h1 : g * permGL σ₁ * (g * permGL σ₂)⁻¹ = g * (permGL σ₁ * (permGL σ₂)⁻¹) * g⁻¹ := by
       group
-    rw [h1, SL3Lines.det_conj, Units.val_mul, det_mul, det_permGL, one_mul,
+    rw [h1, det_conj_eq, Units.val_mul, det_mul, det_permGL, one_mul,
       Matrix.coe_units_inv, det_nonsing_inv, det_permGL, Ring.inverse_one]
   · rw [Subgroup.map_map]
     congr 1
@@ -203,11 +205,11 @@ theorem commute_of_scalar {y g : GL (Fin 3) K} {l : Kˣ}
   have hyg : y = g * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 1 1) * g⁻¹ := by
     rw [← hy]
     group
-  rw [diagUnits_one_one_one, mul_one] at hyg
+  rw [Sec12.KS128Move.diagUnits_one, mul_one] at hyg
   have hgS : g * GeneralLinearGroup.scalar (Fin 3) l * g⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) l := by
-    rw [← scalar_mul_comm, mul_assoc, mul_inv_cancel, mul_one]
-  rw [hyg, hgS, scalar_mul_comm]
+    rw [← km4_scalar_comm, mul_assoc, mul_inv_cancel, mul_one]
+  rw [hyg, hgS, km4_scalar_comm]
 
 theorem commute_of_distinct {q : ℕ} {y g : GL (Fin 3) K} {l s t : Kˣ}
     (hy : g⁻¹ * y * g = GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t)
@@ -280,19 +282,19 @@ theorem eq_one_of_distinct_of_mul_self [CharP K 2] {q : ℕ} {y g : GL (Fin 3) K
   have hxm := congrArg (fun z : GL (Fin 3) K => (z : Matrix (Fin 3) (Fin 3) K)) hM₀M₀
   simp only [Units.val_mul, Units.val_one] at hxm
   have hd0 : (M₀ : Matrix (Fin 3) (Fin 3) K) 0 0 = 1 := by
-    apply eq_one_of_mul_self_eq_one
+    apply Census.eq_one_of_mul_self_eq_one
     have e := congrFun (congrFun hxm 0) 0
     rw [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply_eq, hz 0 1 (by decide),
       hz 0 2 (by decide)] at e
     simpa using e
   have hd1 : (M₀ : Matrix (Fin 3) (Fin 3) K) 1 1 = 1 := by
-    apply eq_one_of_mul_self_eq_one
+    apply Census.eq_one_of_mul_self_eq_one
     have e := congrFun (congrFun hxm 1) 1
     rw [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply_eq, hz 1 0 (by decide),
       hz 1 2 (by decide)] at e
     simpa using e
   have hd2 : (M₀ : Matrix (Fin 3) (Fin 3) K) 2 2 = 1 := by
-    apply eq_one_of_mul_self_eq_one
+    apply Census.eq_one_of_mul_self_eq_one
     have e := congrFun (congrFun hxm 2) 2
     rw [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply_eq, hz 2 0 (by decide),
       hz 2 1 (by decide)] at e

@@ -16,9 +16,6 @@ section SL2
 
 variable {F : Type} [Field F]
 
-theorem t9_sl2U_inv (c : F) : (sl2U c)⁻¹ = sl2U (-c) := by
-  rw [inv_eq_iff_mul_eq_one, ← sl2U_add, add_neg_cancel, sl2U_zero]
-
 theorem t9_sl2L_inv (c : F) : (sl2L c)⁻¹ = sl2L (-c) := by
   rw [inv_eq_iff_mul_eq_one, ← sl2L_add, add_neg_cancel, sl2L_zero]
 
@@ -29,7 +26,7 @@ theorem t9_alpha_eq (α : MulAut (SL2 F)) (hU : ∀ c : F, α (sl2U c) = sl2U (-
     · intro x hx
       obtain ⟨c, rfl⟩ := mem_uSub.1 hx
       show α (sl2U c) = slConj (dNeg F) (sl2U c)
-      rw [hU, slConj_dNeg_uSub _ (sl2U_mem_uSub c), t9_sl2U_inv]
+      rw [hU, slConj_dNeg_uSub _ (sl2U_mem_uSub c), SL2.sl2U_inv]
     · intro x hx
       obtain ⟨c, rfl⟩ := mem_lSub.1 hx
       show α (sl2L c) = slConj (dNeg F) (sl2L c)
@@ -220,7 +217,7 @@ theorem t9_syl₂ [Finite G] {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) {B
       intro c
       apply hinj
       have hmem : φ (sl2U c) ∈ N.X₂ := by rw [hX]; exact Subgroup.mem_map_of_mem φ (sl2U_mem_uSub c)
-      rw [hα, h.sec5.loc.u_inv_X₂ _ hmem, ← map_inv, t9_sl2U_inv]
+      rw [hα, h.sec5.loc.u_inv_X₂ _ hmem, ← map_inv, SL2.sl2U_inv]
     have hL : ∀ c : F, α (sl2L c) = sl2L (-c) := by
       intro c
       apply hinj

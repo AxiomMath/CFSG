@@ -160,7 +160,7 @@ noncomputable def PE (l : ℕ) : List J := (nth [] PW l).map (WE l)
 
 theorem PE_length {l : ℕ} (hl : l < 7) : (PE l).length = nth 0 NP l := by
   have h := CFSG.KS.allN_spec plen_ok l hl
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
   rw [← Nat.eq_of_beq_eq_true h.1, PE, PL, List.length_map, List.length_map]
 
 noncomputable def PJ (l : ℕ) : Subgroup J := Subgroup.closure {g | g ∈ PE l}
@@ -188,7 +188,7 @@ theorem TL_ne {l r : ℕ} (hl : l < 7) (hr : r < NR l) {j j' : ℕ} (hj : j < (T
     rw [nth_eq, nth_eq, List.getD_eq_getElem _ _ ha, List.getD_eq_getElem _ _ hb]
     have hlt := List.pairwise_iff_getElem.1 hs a b ha hb hab
     refine ne_sound ?_
-    rw [bAnd_eq, bAnd_eq, (hc _ (List.getElem_mem ha)).1, (hc _ (List.getElem_mem hb)).1]
+    rw [CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, (hc _ (List.getElem_mem ha)).1, (hc _ (List.getElem_mem hb)).1]
     simp only [Bool.true_and, Bool.not_eq_true']
     exact Bool.eq_false_iff.2 fun h => Nat.ne_of_lt hlt (Nat.eq_of_beq_eq_true h)
   rcases Nat.lt_or_gt_of_ne hne with h | h

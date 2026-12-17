@@ -39,10 +39,6 @@ private theorem rootB_add_imp_rootC :
 
 private theorem rootB_add_rootC : rootB + rootC = rootD := by decide
 
-private theorem height_neg_vec {τ : Tag} (v : Fin τ.rank → ℤ) : height (-v) = -height v := by
-  unfold height
-  simp [Finset.sum_neg_distrib]
-
 private theorem rootsGe2NeC_comb {α β : Fin TwistTag.D4.tag.rank → ℤ} (hα : α ∈ rootsGe2)
     (hβ : β ∈ rootsGe2) {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hr : IsRoot TwistTag.D4.tag (a • α + b • β)) : a • α + b • β ∈ rootsGe2NeC := by
@@ -122,7 +118,7 @@ private theorem card_heightSeries_two :
         rw [card_rootSpan (K := K) (S := rootsGe2NeC) (fun _ h => ⟨h.1, h.2.1⟩) rootsGe2NeC_closed]
 
 omit [Finite K] in
-private theorem pinnedX_mem_heightSeries {γ : Fin TwistTag.D4.tag.rank → ℤ}
+public theorem pinnedX_mem_heightSeries {γ : Fin TwistTag.D4.tag.rank → ℤ}
     (hγ : IsRoot TwistTag.D4.tag γ) (h2 : 2 ≤ height γ) (c : K) :
     pinnedX TwistTag.D4.tag K γ c ∈ heightSeries TwistTag.D4.tag K 2 :=
   pinnedX_mem_rootSpan (S := rootsGe2) ⟨hγ, by linarith, h2⟩ c
@@ -265,12 +261,12 @@ theorem coordC_pinnedX {γ : Fin TwistTag.D4.tag.rank → ℤ} (hγ : IsRoot Twi
     coordC (pinnedX TwistTag.D4.tag K γ c) = if γ = rootC then c else 0 :=
   (exists_coordC (K := K)).choose_spec.2 γ hγ h2 c
 
-private theorem coordC_one : coordC (1 : ModGL TwistTag.D4.tag K) = 0 := by
+public theorem coordC_one : coordC (1 : ModGL TwistTag.D4.tag K) = 0 := by
   have h := coordC_mul (K := K) (x := 1) (y := 1) (one_mem _) (one_mem _)
   rw [mul_one] at h
   linear_combination -h
 
-private theorem coordC_inv {x : ModGL TwistTag.D4.tag K}
+public theorem coordC_inv {x : ModGL TwistTag.D4.tag K}
     (hx : x ∈ heightSeries TwistTag.D4.tag K 2) : coordC x⁻¹ = -coordC x := by
   have h := coordC_mul (K := K) hx (inv_mem hx)
   rw [mul_inv_cancel, coordC_one] at h
@@ -341,26 +337,12 @@ theorem coordC_entrywise (σ : K →+* K) {x : ModGL TwistTag.D4.tag K}
   rw [coordC_pinnedX hβ h2 (σ c), coordC_pinnedX hβ h2 c]
   split_ifs <;> simp
 
-private theorem permLattice_injective_vec {τ : Tag} (π : Equiv.Perm (Fin τ.rank)) :
-    Function.Injective (permLattice π) := by
-  intro v w h
-  funext j
-  have := congrFun h (π j)
-  simpa [permLattice] using this
-
-private theorem height_permLattice_eq {τ : Tag} (π : Equiv.Perm (Fin τ.rank))
-    (v : Fin τ.rank → ℤ) : height (permLattice π v) = height v := by
-  unfold height permLattice
-  exact Equiv.sum_comp π.symm v
-
-private theorem permLattice_rootC : permLattice TwistTag.D4.perm rootC = rootC := by decide
-
 private theorem perm_ne_rootC_of_ne {β : Fin TwistTag.D4.tag.rank → ℤ} (h : β ≠ rootC) :
     permLattice TwistTag.D4.perm β ≠ rootC := by
   intro he
   apply h
-  apply permLattice_injective_vec TwistTag.D4.perm
-  rw [he, permLattice_rootC]
+  apply ToralSign.permLattice_injective TwistTag.D4.perm
+  rw [he, cov_rootC_fixed]
 
 private theorem coordC_twist_semilinear {f : ℕ} (_hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     [CharP K 3] (_hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (_hσ : ∀ c, σ c = c ^ (3 ^ f))
@@ -371,7 +353,7 @@ private theorem coordC_twist_semilinear {f : ℕ} (_hf : 1 ≤ f) {K : Type} [Fi
   intro β hβ h2 c
   by_cases hC : β = rootC
   · subst hC
-    have hfix := twistHom_pinnedX_of_fixedRoot σ isRoot_rootC permLattice_rootC c
+    have hfix := twistHom_pinnedX_of_fixedRoot σ isRoot_rootC cov_rootC_fixed c
     rw [hfix]
     refine ⟨pinnedX_mem_heightSeries isRoot_rootC (by decide) (σ c), ?_⟩
     rw [coordC_pinnedX isRoot_rootC (by decide) (σ c), coordC_pinnedX isRoot_rootC (by decide) c]
@@ -388,7 +370,7 @@ private theorem coordC_twist_semilinear {f : ℕ} (_hf : 1 ≤ f) {K : Type} [Fi
     have hρβ : IsRoot TwistTag.D4.tag (permLattice TwistTag.D4.perm β) :=
       IsRoot.permLattice (TwistTag.cartan_perm TwistTag.D4) hβ
     have h2' : 2 ≤ height (permLattice TwistTag.D4.perm β) := by
-      rw [height_permLattice_eq]; exact h2
+      rw [ToralSign.height_permLattice]; exact h2
     rw [hF]
     refine ⟨pinnedX_mem_heightSeries hρβ h2' _, ?_⟩
     rw [coordC_pinnedX hρβ h2' _, ite_eq_right (perm_ne_rootC_of_ne hC), coordC_pinnedX hβ h2 c,
@@ -429,7 +411,7 @@ theorem coordC_conj_rootB (s : K) {x : ModGL TwistTag.D4.tag K}
     have hne' : rootB ≠ -β := by
       intro h
       have h1 := congrArg height h
-      rw [height_rootB, height_neg_vec] at h1
+      rw [height_rootB, LieType.Chevalley.height_neg] at h1
       linarith
     have hcomm : ⁅pinnedX TwistTag.D4.tag K rootB s, pinnedX TwistTag.D4.tag K β c⁆ ∈
         rootSpan TwistTag.D4.tag K rootsGe2NeC := by

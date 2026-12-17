@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35ESixTen
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +87,7 @@ theorem two_le_twoRank (hS : S.SixFourConcl) {t : G} (ht : t ∈ S.DSet) :
   have hz2 : orderOf (⟨S.z, S.z_mem_zGen⟩ : S.zGen) = 2 := by
     rw [Subgroup.orderOf_mk, S.orderOf_z]
   have ht2 : orderOf (⟨t, htL⟩ : S.zGen) = 2 := by
-    rw [Subgroup.orderOf_mk, ← hh, orderOf_conj_eq h S.z, S.orderOf_z]
+    rw [Subgroup.orderOf_mk, ← hh, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq h S.z, S.orderOf_z]
   have hcomm : (⟨S.z, S.z_mem_zGen⟩ : S.zGen) * ⟨t, htL⟩ = ⟨t, htL⟩ * ⟨S.z, S.z_mem_zGen⟩ :=
     Subtype.ext (S.mem_M_iff.mp htM).symm
   have hne : (⟨S.z, S.z_mem_zGen⟩ : S.zGen) ≠ ⟨t, htL⟩ := fun h1 =>

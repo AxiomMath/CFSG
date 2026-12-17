@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.FixVLattice
 public import CFSG.Quasithin.Background.Asc81cPfTen8
 public import CFSG.Quasithin.Background.Asc81cPfTen6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -61,9 +64,6 @@ theorem commSub_sup (X Y : Subgroup (MulAut W)) :
   rw [iSup_bool_eq, iSup_bool_eq] at h
   exact h
 
-theorem fixV_sup (X Y : Subgroup (MulAut W)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq X Y
-
 theorem map_conj_eq_of_commutes {X : Subgroup (MulAut W)} {g : MulAut W}
     (h : ∀ x ∈ X, g * x = x * g) : X.map (MulAut.conj g).toMonoidHom = X := by
   ext y
@@ -83,21 +83,8 @@ theorem map_conj_injective (g : MulAut W) :
 
 variable [Finite W]
 
-theorem card_sup_le (A B : Subgroup W) : Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have h := card_sup_mul_card_inf A B
-  have hpos : 0 < Nat.card ↥(A ⊓ B) := Nat.card_pos
-  rw [← h]
-  exact Nat.le_mul_of_pos_right _ hpos
-
-omit [Finite W] in
-theorem card_sup_of_inf_eq_bot {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have h1 := card_sup_mul_card_inf A B
-  rw [h, Subgroup.card_bot, mul_one] at h1
-  exact h1
-
 theorem finite_subgroups : Finite (Subgroup (MulAut W)) := by
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   exact Finite.of_injective (SetLike.coe : Subgroup (MulAut W) → Set (MulAut W))
     SetLike.coe_injective
 
@@ -167,10 +154,10 @@ theorem TransSetting.not_commutes (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     symm
     refine Subgroup.eq_of_le_of_card_ge (sup_le (commSub_mono le_rfl (hh Z hZ).1)
       (commSub_mono le_rfl (hh Z' hZ').1)) ?_
-    rw [card_sup_of_inf_eq_bot hZZ', hq Z hZ, hq Z' hZ']
+    rw [card_sup_of_inf hZZ', hq Z hZ, hq Z' hZ']
     exact hGle
   have hGq : Nat.card (commSub (⊤ : Subgroup W) G) = q * q := by
-    rw [hGeq, card_sup_of_inf_eq_bot hZZ', hq Z hZ, hq Z' hZ']
+    rw [hGeq, card_sup_of_inf hZZ', hq Z hZ, hq Z' hZ']
   have huniq : ∀ J ∈ Ω, ∀ J₁ ∈ Ω, ∀ J₂ ∈ Ω, J₁ ≠ J → J₂ ≠ J → Commutes J J₁ → Commutes J J₂ →
       J₁ = J₂ := by
     intro J hJ J₁ hJ₁ J₂ hJ₂ h1 h2 hc1 hc2
@@ -186,13 +173,13 @@ theorem TransSetting.not_commutes (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
           (commSub_le_fixV_of_commute hW (hh J hJ) (hh J₂ hJ₂) (Ne.symm h2) hc2)
           (commSub_le_fixV_of_commute hW (hh J₁ hJ₁) (hh J₂ hJ₂) h12 hc12)
         have h3 : w ∈ fixV J₂ ⊓ commSub ⊤ J₂ := ⟨hfix hw1, hw2⟩
-        rwa [fixV_inf_commSub_eq_bot' hW (hh J₂ hJ₂).2.2.2.1] at h3
+        rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW (hh J₂ hJ₂).2.2.2.1] at h3
       have hle : (commSub (⊤ : Subgroup W) J ⊔ commSub ⊤ J₁) ⊔ commSub ⊤ J₂ ≤
           commSub (⊤ : Subgroup W) G :=
         sup_le (sup_le (commSub_mono le_rfl (hh J hJ).1) (commSub_mono le_rfl (hh J₁ hJ₁).1))
           (commSub_mono le_rfl (hh J₂ hJ₂).1)
       have h3 := Subgroup.card_le_of_le hle
-      rw [card_sup_of_inf_eq_bot hB, card_sup_of_inf_eq_bot hA, hq J hJ, hq J₁ hJ₁, hq J₂ hJ₂,
+      rw [card_sup_of_inf hB, card_sup_of_inf hA, hq J hJ, hq J₁ hJ₁, hq J₂ hJ₂,
         hGq] at h3
       have h4 : q * q * 4 ≤ q * q * q := Nat.mul_le_mul_left _ hq4
       nlinarith
@@ -275,10 +262,10 @@ theorem TransSetting.not_commutes (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     have hS : ∀ J ∈ hΩfin.toFinset, (S J).card = q - 1 := by
       intro J hJ
       simp only [S]
-      rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one,
+      rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one',
         hq J (hΩfin.mem_toFinset.1 hJ)]
     rw [Finset.sum_congr rfl hS, Finset.sum_const, smul_eq_mul, Set.toFinset_card,
-      ← Nat.card_eq_fintype_card, card_diff_one, hGq] at h1
+      ← Nat.card_eq_fintype_card, card_diff_one', hGq] at h1
     rwa [← Set.ncard_eq_toFinset_card Ω hΩfin] at h1
   have hcardZ : Nat.card Z = q - 1 := by
     have := card_commSub (hh Z hZ)
@@ -321,7 +308,7 @@ theorem TransSetting.not_commutes (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     have h1 : J₀.map (MulAut.conj (x : MulAut W)).toMonoidHom =
         J₀.map (MulAut.conj (x' : MulAut W)).toMonoidHom := congrArg Subtype.val hxx
     have h2 : J₀.map (MulAut.conj ((x' : MulAut W)⁻¹ * x)).toMonoidHom = J₀ := by
-      rw [← map_conj_map_conj, h1, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+      rw [← map_conj_map_conj, h1, map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
     have h3 := hsemi J₀ hJ₀ hJ₀Z hJ₀Z' _ (Z.mul_mem (Z.inv_mem x'.2) x.2) h2
     apply Subtype.ext
     rw [inv_mul_eq_one] at h3
@@ -362,13 +349,13 @@ theorem TransSetting.not_commutes (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     · exact h8
     · rw [h8] at hodd
       exact absurd hodd (by decide)
-  rw [orderOf_eq_one_iff.1 h7, map_conj_one] at hx₀J'
+  rw [orderOf_eq_one_iff.1 h7, map_conj_one_mulAut] at hx₀J'
   exact hJ₁J₀ hx₀J'.symm
 
 theorem TransSetting.fixV_inf_eq (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting G Ω)
     (hX₀ : X₀ ∈ Ω) (hY₀ : Y₀ ∈ Ω) (hnc : ¬ Commutes X₀ Y₀) {Z Z' : Subgroup (MulAut W)}
     (hZ : Z ∈ Ω) (hZ' : Z' ∈ Ω) (hne : Z ≠ Z') : fixV Z ⊓ fixV Z' = fixV G := by
-  rw [← fixV_sup, (hT.dich Z hZ Z' hZ').resolve_left
+  rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf, (hT.dich Z hZ Z' hZ').resolve_left
     (hT.not_commutes hW hX₀ hY₀ hnc Z hZ Z' hZ' hne)]
 
 theorem TransSetting.exists_third (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting G Ω)
@@ -388,7 +375,7 @@ theorem TransSetting.exists_third (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
       map_conj_eq_of_commutes fun z hz => mul_comm_of_isCyclic hcyc (Y₀.inv_mem hy) hz
     apply hXY
     have h5 := congrArg (fun X : Subgroup (MulAut W) => X.map (MulAut.conj y⁻¹).toMonoidHom) h3
-    simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one, h4] at h5
+    simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut, h4] at h5
     exact h5
   have hnc' : ∃ x ∈ X₀, ∃ y ∈ Y₀, x * y ≠ y * x := by
     by_contra h0

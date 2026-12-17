@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7L4
 public import CFSG.ClassicalInvolution.Asc77.AscT7L6B
 public import CFSG.ClassicalInvolution.Asc77.AscT7L8
 public import CFSG.ClassicalInvolution.Asc77.AscT7K10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,7 +31,7 @@ theorem inf_centralizer_le_gamma2 (hs : Hyp23Setting p f Ω K K' z)
     Y ⊓ Subgroup.centralizer ({s} : Set G) ≤
       gamma2 (Subgroup.closure ({u * e, u, z} : Set G)) (Subgroup.centralizer ({u} : Set G)) := by
   have hB := T7K.B_isElemAbelian hs hd
-  have hcomm := T7A.commutes_closure (T7K.comm_gen hs hd)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (T7K.comm_gen hs hd)
   obtain ⟨-, huB, -⟩ := T7K.generators_mem_B z u e
   have hs2 : s * s = 1 := by
     have := hB.2 s hsB
@@ -44,7 +47,7 @@ theorem inf_centralizer_le_gamma2 (hs : Hyp23Setting p f Ω K K' z)
   rintro y ⟨hyY, hys⟩
   have hyu : u * y = y * u := (Subgroup.mem_centralizer_singleton_iff.mp (hY hyY)).symm
   have hys' : s * y = y * s := (Subgroup.mem_centralizer_singleton_iff.mp hys).symm
-  exact T7K.le_gamma2 hAB hA ⟨hY hyY, T7B.mem_centralizer_closure_pair hyu hys'⟩
+  exact T7K.le_gamma2 hAB hA ⟨hY hyY, mem_centralizer_closure_pair hyu hys'⟩
 
 theorem oddCore_layer_le_gamma2 (hs : Hyp23Setting p f Ω K K' z)
     (hd : Hyp23bData Ω K K' W z u e g) :
@@ -59,7 +62,7 @@ theorem oddCore_layer_le_gamma2 (hs : Hyp23Setting p f Ω K K' z)
     exact Subgroup.mem_centralizer_singleton_iff.mpr (T7K.comm_gen hs hd x hx u (by simp))
   have hBN : ∀ b ∈ Subgroup.closure ({u * e, u, z} : Set G),
       b ∈ Subgroup.normalizer (oddCoreOf (exactLayer Ω u) : Set G) := fun b hb =>
-    mem_normalizer_oddCoreOf (mem_normalizer_iff_conjSub_eq.mpr
+    mem_normalizer_oddCore_of_mem_normalizer (mem_normalizer_iff_conjSub_eq.mpr
       (conjSub_exactLayer hΩ.conjInvariant (hBu hb)))
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 2
     Nat.prime_two (Subgroup.closure ({u * e, u, z} : Set G)) (oddCoreOf (exactLayer Ω u)) hB

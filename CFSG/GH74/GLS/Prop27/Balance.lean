@@ -8,6 +8,12 @@ public import CFSG.Assembly.BalancedOddCoreCompletion
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,23 +21,6 @@ namespace CFSG.GH74.GLS.Prop27
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.E2 CFSG.Blueprint Subgroup
   Assembly.LowTwoRank CFSG.Assembly.Dichotomy
-
-theorem conj_mem_involutionOddCore' {Y : Type} [Group Y] {v a h : Y}
-    (ha : a ∈ centralizer ({v} : Set Y)) (hh : h ∈ involutionOddCore v) :
-    a * h * a⁻¹ ∈ involutionOddCore v := by
-  obtain ⟨h₀, hh₀, rfl⟩ := hh
-  exact ⟨⟨a, ha⟩ * h₀ * ⟨a, ha⟩⁻¹,
-    (CFSG.Assembly.oddCore_normal _).conj_mem h₀ hh₀ ⟨a, ha⟩, rfl⟩
-
-theorem involutionOddCore_le_centralizer {Y : Type} [Group Y] (v : Y) :
-    involutionOddCore v ≤ centralizer ({v} : Set Y) :=
-  Subgroup.map_subtype_le _
-
-theorem involutionOddCore_eq_bot_iff' {Y : Type} [Group Y] (v : Y) :
-    involutionOddCore v = ⊥ ↔ pPrimeCore 2 ↥(centralizer ({v} : Set Y)) = ⊥ := by
-  unfold involutionOddCore
-  rw [Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _),
-    CFSG.Assembly.Dichotomy.oddCore_eq_pPrimeCore]
 
 theorem le_involutionOddCore_of_normalized {Y : Type} [Group Y] [Finite Y] {v : Y}
     {W : Subgroup Y} (hWC : W ≤ centralizer ({v} : Set Y))
@@ -102,7 +91,7 @@ theorem involutionOddCore_inf_le_of_oddCoreFree {G : Type} [Group G] [Finite G] 
     rintro _ ⟨d, hd, rfl⟩
     have hd1 : (d : G) ∈ involutionOddCore a := hDa (Subgroup.mem_subgroupOf.mp hd)
     have hdc : (d : G) ∈ centralizer ({a} : Set G) :=
-      involutionOddCore_le_centralizer a hd1
+      ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' a hd1
     have hda : (d : G) * a = a * d :=
       (Subgroup.mem_centralizer_singleton_iff.mp hdc).eq
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
@@ -178,19 +167,6 @@ theorem conj_mem_involutionOddCore_of_central {Y : Type} [Group Y] {v g z : Y}
   rw [MulAut.conj_apply, hg, involutionOddCore_mul_central hz] at h
   rw [← h]
   exact ⟨r, hr, rfl⟩
-
-theorem mul_conj_mul_inv {S : Type*} [Group S] (φ : MulAut S) (s : S) :
-    φ * MulAut.conj s * φ⁻¹ = MulAut.conj (φ s) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem even_card_of_quasisimple {K : Type*} [Group K] [Finite K] (hK : IsQuasisimple K) :
-    Even (Nat.card K) := by
-  obtain ⟨-, hs, hnab⟩ := hK
-  have heven := (CFSG.ComponentClassification.SimpleEvenOrder.nonabelian_simple_even hnab).1
-  obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (center K)
-  rw [hk]
-  exact heven.mul_right k
 
 section Action
 
@@ -270,30 +246,6 @@ theorem actQuot_coe (k : ↥K) :
     simp only [actQuot_mk, MulAut.conj_apply]
     rfl
 
-theorem center_quotient_eq_bot {Q : Type*} [Group Q] (hq : IsQuasisimple Q) :
-    center (Q ⧸ center Q) = ⊥ := by
-  obtain ⟨-, hs, a, b, hab⟩ := hq
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (Q ⧸ center Q)) with h | h
-  · exact h
-  · exfalso
-    apply hab
-    have ha : a ∈ center (Q ⧸ center Q) := h ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
-
-theorem conj_injective_of_center_bot {S : Type*} [Group S] (h : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro s t hst
-  have h1 : MulAut.conj (t⁻¹ * s) = 1 := by rw [map_mul, map_inv, hst, inv_mul_cancel]
-  have hc : t⁻¹ * s ∈ center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut S => φ g) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * (t⁻¹ * s) = ((t⁻¹ * s) * g * (t⁻¹ * s)⁻¹) * (t⁻¹ * s) := by rw [this]
-      _ = (t⁻¹ * s) * g := by group
-  rw [h, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
 theorem eq_one_of_isPGroup_two_of_odd {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P)
     (hodd : Odd (Nat.card P)) (x : P) : x = 1 := by
   obtain ⟨n, hn⟩ := hP.exists_card_eq
@@ -371,11 +323,11 @@ theorem actQuot_eq_one_of_locBal (hq : IsQuasisimple ↥K)
   classical
   obtain ⟨R, hR⟩ : ∃ R : Subgroup Y, R = involutionOddCore v := ⟨_, rfl⟩
   obtain ⟨C, hC⟩ : ∃ C : Subgroup Y, C = centralizer ({v} : Set Y) := ⟨_, rfl⟩
-  have hRC : R ≤ C := by rw [hR, hC]; exact involutionOddCore_le_centralizer v
+  have hRC : R ≤ C := by rw [hR, hC]; exact ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' v
   have hRn : ∀ c ∈ C, ∀ r ∈ R, c * r * c⁻¹ ∈ R := by
     rw [hR, hC]; exact fun c hc r hr => conj_mem_involutionOddCore' hc hr
   have hRodd : Odd (Nat.card R) := by rw [hR]; exact odd_card_involutionOddCore v
-  have hSZ : center (↥K ⧸ center ↥K) = ⊥ := center_quotient_eq_bot hq
+  have hSZ : center (↥K ⧸ center ↥K) = ⊥ := LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple hq
   obtain ⟨X₁, hX₁⟩ : ∃ X₁ : Subgroup (MulAut (↥K ⧸ center ↥K)),
       X₁ = (K ⊔ C).map (actQuot K) := ⟨_, rfl⟩
   obtain ⟨Inn, hInn⟩ : ∃ Inn : Subgroup (MulAut (↥K ⧸ center ↥K)),
@@ -389,7 +341,7 @@ theorem actQuot_eq_one_of_locBal (hq : IsQuasisimple ↥K)
     rw [hInn]
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨s, rfl⟩ := hn
-    exact ⟨g s, (mul_conj_mul_inv g s).symm ▸ rfl⟩
+    exact ⟨g s, (Fischer.mul_conj_mul_inv g s).symm ▸ rfl⟩
   have hNn : (Inn.subgroupOf X₁).Normal := Subgroup.normal_subgroupOf
   have hiso : Nonempty (↥(Inn.subgroupOf X₁) ≃* (↥K ⧸ center ↥K)) := by
     refine ⟨(Subgroup.subgroupOfEquivOfLe hInnX).trans ?_⟩
@@ -409,7 +361,7 @@ theorem actQuot_eq_one_of_locBal (hq : IsQuasisimple ↥K)
     have h2 : (MulAut.conj s) * (φ : MulAut (↥K ⧸ center ↥K)) =
         (φ : MulAut (↥K ⧸ center ↥K)) * MulAut.conj s := congrArg Subtype.val h1
     have h3 : MulAut.conj ((φ : MulAut (↥K ⧸ center ↥K)) s) = MulAut.conj s := by
-      rw [← mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← Fischer.mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
     have h4 := conj_injective_of_center_bot hSZ h3
     simpa using h4
   have hX₁mem : ∀ φ : MulAut (↥K ⧸ center ↥K), φ ∈ X₁ → φ ∈ (K ⊔ C).map (actQuot K) :=
@@ -521,7 +473,7 @@ theorem involutionOddCore_le_centralizer_pCore {v : Y} (hv : orderOf v = 2) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨R, hR⟩ : ∃ R : Subgroup Y, R = involutionOddCore v := ⟨_, rfl⟩
   rw [← hR]
-  have hRC : R ≤ centralizer ({v} : Set Y) := hR ▸ involutionOddCore_le_centralizer v
+  have hRC : R ≤ centralizer ({v} : Set Y) := hR ▸ ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' v
   have hRn : ∀ c ∈ centralizer ({v} : Set Y), ∀ r ∈ R, c * r * c⁻¹ ∈ R :=
     fun c hc r hr => hR ▸ conj_mem_involutionOddCore' hc (hR ▸ hr)
   have hRodd : Odd (Nat.card R) := hR ▸ odd_card_involutionOddCore v
@@ -573,19 +525,6 @@ section Final
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem eq_of_ne_one_of_card_le_two {A : Type*} [Group A] [Finite A] (h : Nat.card A ≤ 2)
-    {a b : A} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have := Fintype.ofFinite A
-  have h3 : ({1, a, b} : Finset A).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hab
-    · simp [ha.symm, hb.symm]
-  have h4 := Finset.card_le_univ ({1, a, b} : Finset A)
-  rw [h3, ← Nat.card_eq_fintype_card] at h4
-  omega
-
 theorem center_component_central {K : Subgroup Y} [K.Normal] (hcard : Nat.card (center ↥K) ≤ 2) :
     ∀ z ∈ (center ↥K).map K.subtype, ∀ y : Y, y * z = z * y := by
   rintro _ ⟨z₀, hz₀, rfl⟩ y
@@ -636,18 +575,6 @@ theorem component_centralized (K : Subgroup Y) [K.Normal] (hq : IsQuasisimple �
   · exact component_centralized_of_actQuot_eq_one K hq hZ2 hρ
   · intro r hr k hk
     exact mul_comm_of_actQuot_eq_one K hq.1 (actQuot_eq_one_of_locBal K hq hZY hLB hv hρ r hr) k hk
-
-omit [Finite Y] in
-theorem eq_one_of_pow_two_pow {y : Y} (hodd : Odd (orderOf y)) {n : ℕ} (h : y ^ (2 ^ n) = 1) :
-    y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hj0 : j = 0 := by
-    by_contra hne
-    have : 2 ∣ orderOf y := hj ▸ dvd_pow_self 2 hne
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr this)
-  rw [hj0] at hj
-  exact orderOf_eq_one_iff.mp hj
 
 theorem involutionOddCore_eq_bot_of_components (hO : pPrimeCore 2 Y = ⊥)
     (hcomp : ∀ K₁ K₂ : Subgroup Y, IsComponent K₁ → IsComponent K₂ → K₁ = K₂)
@@ -733,7 +660,7 @@ theorem involutionOddCore_eq_bot_of_components (hO : pPrimeCore 2 Y = ⊥)
       rw [pow_add, mul_comm (2 ^ a) (2 ^ b), pow_mul, hb', one_pow]
     have hk1 : k ^ (2 ^ (a + b)) = 1 := by rw [pow_add, pow_mul, ha', one_pow]
     have hfin : (q * k) ^ (2 ^ (a + b)) = 1 := by rw [hcomm.mul_pow, hq1, hk1, mul_one]
-    exact eq_one_of_pow_two_pow hrodd hfin
+    exact Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hrodd hfin
   · have hlayer : layer Y = ⊥ := by
       have : {K : Subgroup Y | IsComponent K} = ∅ :=
         Set.eq_empty_iff_forall_notMem.mpr fun K hK => hex ⟨K, hK⟩
@@ -751,7 +678,7 @@ theorem involutionOddCore_eq_bot_of_components (hO : pPrimeCore 2 Y = ⊥)
     have hb' : r ^ (2 ^ b) = 1 := by
       have := congrArg (fun w : ↥(pCore 2 Y) => (w : Y)) hb
       simpa using this
-    exact eq_one_of_pow_two_pow hrodd hb'
+    exact Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hrodd hb'
 
 end Components
 

@@ -6,6 +6,12 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3CZCore
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,25 +33,25 @@ theorem mem_normalizer_of_odd {Q : Type} [Group Q] (h37 : A37Statement Q) {A A' 
   set c : Subgroup Q → Subgroup Q := fun X => X.map (MulAut.conj d).toMonoidHom with hc
   have hinj : ∀ X Y : Subgroup Q, c X = c Y → X = Y := fun X Y h =>
     Subgroup.map_injective (MulAut.conj d).injective h
-  have hsup : c (A ⊔ A') = A ⊔ A' := A38.map_conj_eq_iff.mpr hd
+  have hsup : c (A ⊔ A') = A ⊔ A' := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hd
   have hcases : ∀ X : Subgroup Q, X ∈ cComp (⊤ : Subgroup Q) → X ≤ A ⊔ A' → c X = A ∨ c X = A' :=
     by
     intro X hX hXle
-    refine C2A3Orbits.eq_or_eq_of_le_sup h37 hA hA' (C2A3Orbits.conj_mem_cComp_top hX d) ?_
+    refine C2A3Orbits.eq_or_eq_of_le_sup h37 hA hA' (C22Pf.map_conj_mem_cComp hX d) ?_
     rw [← hsup]
     exact Subgroup.map_mono hXle
   have hcA := hcases A hA le_sup_left
   have hcA' := hcases A' hA' le_sup_right
   have hdA : d ∈ Subgroup.normalizer (A : Set Q) := by
     rcases hcA with h | h
-    · exact A38.map_conj_eq_iff.mp h
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h
     · exfalso
       have h2 : c A' = A := by
         rcases hcA' with h' | h'
         · exact h'
         · exact absurd (hinj _ _ (h.trans h'.symm)) hne
       have hdd : d * d ∈ Subgroup.normalizer (A : Set Q) := by
-        refine A38.map_conj_eq_iff.mp ?_
+        refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
         have e : (MulAut.conj (d * d)).toMonoidHom =
             (MulAut.conj d).toMonoidHom.comp (MulAut.conj d).toMonoidHom := by
           ext x
@@ -59,19 +65,13 @@ theorem mem_normalizer_of_odd {Q : Type} [Group Q] (h37 : A37Statement Q) {A A' 
         refine (Subgroup.zpowers_le.mpr ?_) hz
         rw [pow_two]
         exact hdd
-      have h3 : c A = A := A38.map_conj_eq_iff.mpr hdA
+      have h3 : c A = A := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hdA
       exact hne (h3.symm.trans h)
   refine ⟨hdA, ?_⟩
-  have h1 : c A = A := A38.map_conj_eq_iff.mpr hdA
+  have h1 : c A = A := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hdA
   rcases hcA' with h' | h'
   · exact absurd (hinj _ _ (h1.trans h'.symm)) hne
-  · exact A38.map_conj_eq_iff.mp h'
-
-theorem mem_normalizer_sup {Q : Type*} [Group Q] {d : Q} {X₁ X₂ : Subgroup Q}
-    (h1 : d ∈ Subgroup.normalizer (X₁ : Set Q)) (h2 : d ∈ Subgroup.normalizer (X₂ : Set Q)) :
-    d ∈ Subgroup.normalizer ((X₁ ⊔ X₂ : Subgroup Q) : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 h2 ⊢
-  rw [Subgroup.map_sup, h1, h2]
+  · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h'
 
 section Image
 
@@ -98,20 +98,6 @@ theorem img_le_normalizer {X Y : Subgroup G}
   refine ⟨key x hx z, fun hz => ?_⟩
   have := key x⁻¹ (X.inv_mem hx) _ hz
   simpa [mul_assoc] using this
-
-theorem img_mono {Y Z : Subgroup G} (h : Y ≤ Z) : modO2Image H₀ Y ≤ modO2Image H₀ Z :=
-  fun _ ⟨x, hx, hxe⟩ => ⟨x, h hx, hxe⟩
-
-theorem img_sup {A B : Subgroup G} (hA : A ≤ H₀) (hB : B ≤ H₀) :
-    modO2Image H₀ (A ⊔ B) = modO2Image H₀ A ⊔ modO2Image H₀ B := by
-  unfold modO2Image
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-
-theorem relIndex_map_le {Γ Γ' : Type*} [Group Γ] [Group Γ'] [Finite Γ] (f : Γ →* Γ')
-    (A B : Subgroup Γ) : (A.map f).relIndex (B.map f) ≤ A.relIndex B := by
-  rw [← Subgroup.relIndex_comap]
-  exact Subgroup.relIndex_le_of_le_left (Subgroup.le_comap_map f A)
-    (Subgroup.index_ne_zero_of_finite (H := A.subgroupOf B))
 
 end Image
 
@@ -174,13 +160,13 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
     have h1 : K.map (MulAut.conj t).toMonoidHom ∈ cComp H₀ := map_conj_mem_cComp hK htH
     have h2 : modO2Image H₀ (K.map (MulAut.conj t).toMonoidHom) = modO2Image H₀ K := by
       refine (modO2Image_conj (H := H₀) (L := K) ⟨t, htH⟩).trans ?_
-      refine A38.map_conj_eq_iff.mpr ?_
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ?_
       rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
       exact Subgroup.mem_top _
-    exact A38.map_conj_eq_iff.mp (modO2Image_injOn H₀ h1 hK h2)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn H₀ h1 hK h2)
   set Ab' := Ab.map (MulAut.conj tb).toMonoidHom with hAb'
-  have hAb'c : Ab' ∈ cComp (⊤ : Subgroup _) := C2A3Orbits.conj_mem_cComp_top hAbc tb
-  have hne : Ab ≠ Ab' := fun h1 => htbn (A38.map_conj_eq_iff.mp h1.symm)
+  have hAb'c : Ab' ∈ cComp (⊤ : Subgroup _) := C22Pf.map_conj_mem_cComp hAbc tb
+  have hne : Ab ≠ Ab' := fun h1 => htbn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1.symm)
   have hcomm' : ∀ a ∈ Ab, ∀ b ∈ Ab', a * b = b * a := by
     intro a ha b hb
     have h1 : Ab ≤ Subgroup.centralizer (Ab' : Set _) :=
@@ -188,7 +174,7 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
     exact (Subgroup.mem_centralizer_iff.mp (h1 ha) b hb).symm
   have htA : ∀ a, a ∈ Ab ↔ tb * a * tb⁻¹ ∈ Ab' := by
     intro a
-    rw [hAb', A38.mem_map_conj]
+    rw [hAb', burnsideJ27_mem_map_conj]
     simp [mul_assoc]
   have hn1 : 1 ≤ n := hmod.1.2.1
   have hn2 : 2 ≤ n := by
@@ -208,7 +194,7 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
   have hBA := borelL2_of_l2Facts hL2
   have hBA' := borelL2_of_l2Facts hL2'
   have hAN : Ab ≤ Subgroup.normalizer ((Ab ⊔ Ab' : Subgroup _) : Set _) := fun a ha =>
-    mem_normalizer_sup (Subgroup.le_normalizer ha) (Subgroup.centralizer_le_normalizer _
+    i183_mem_normalizer_sup (Subgroup.le_normalizer ha) (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun b hb => (hcomm' a ha b hb).symm))
   have hTbAT : IsSylowTwoOf Tb (Ab ⊔ Tb) := ⟨le_sup_right, hTb.2.1, fun h2 => hTb.2.2
     (h2.trans (by
@@ -218,9 +204,9 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
   have hS0 : IsSylowTwoOf (Tb ⊓ (Ab ⊔ Ab')) (Ab ⊔ Ab') :=
     A4.isSylowTwoOf_inf_normal hTbAT (by rw [hsupT]; exact le_sup_left) (sup_le hAN hTbN)
   have hAAN : Ab ⊔ Ab' ≤ Subgroup.normalizer (Ab : Set _) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_of_comm hcomm')
+    sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm')
   have hAAN' : Ab ⊔ Ab' ≤ Subgroup.normalizer (Ab' : Set _) :=
-    sup_le (le_normalizer_of_comm (fun a ha b hb => (hcomm' b hb a ha).symm))
+    sup_le (le_normalizer_of_elementwise_commute (fun a ha b hb => (hcomm' b hb a ha).symm))
       Subgroup.le_normalizer
   have hS : IsSylowTwoOf (Tb ⊓ Ab) Ab := by
     have h1 := A4.isSylowTwoOf_inf_normal hS0 le_sup_left hAAN
@@ -251,7 +237,7 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
       exact mem_conjClosure (show t₀ ∈ T from ht₀T) hk
   have hKKH₀ : K ⊔ K' ≤ H₀ := sup_le (le_of_mem_cComp hK) (le_of_mem_cComp hK'c)
   have hKKb : modO2Image H₀ (K ⊔ K') = Ab ⊔ Ab' := by
-    rw [img_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
+    rw [L32A.R727.modO2Image_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
   set Ub := modO2Image H₀ (pCoreOf 2 H) with hUb
   set Yb := modO2Image H₀ (oTwoUpper H) with hYb
   set Pb := modO2Image H₀ P3 with hPb
@@ -262,7 +248,7 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
     hYH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
   have hTY : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
     hTH.trans (le_normalizer_oTwoUpper H)
-  have hUbT : Ub ≤ Tb := img_mono hOHT
+  have hUbT : Ub ≤ Tb := L32A.modO2Image_mono hOHT
   have hU8 : Ub.relIndex Tb ≤ 8 := by
     have h1 := relIndex_map_le π ((pCoreOf 2 H).subgroupOf H₀) (T.subgroupOf H₀)
     rw [Subgroup.relIndex_subgroupOf hTH₀] at h1
@@ -281,8 +267,8 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
     exact Nat.le_of_dvd (by norm_num) h4
   have hYbA : Yb ≤ Ab ⊔ Ab' := by
     rw [← hKKb]
-    exact img_mono (hYK.trans hKK.le)
-  have hPbY : Pb ≤ Yb := img_mono hP3.1
+    exact L32A.modO2Image_mono (hYK.trans hKK.le)
+  have hPbY : Pb ≤ Yb := L32A.modO2Image_mono hP3.1
   have hPb3 : IsPGroup 3 Pb :=
     (hP3.2.1.comap_of_injective H₀.subtype H₀.subtype_injective).map _
   have hPb9 : Nat.card Pb = 9 := by
@@ -345,7 +331,7 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
     have hWT : Tb ⊓ Ab ⊔ Tb ⊓ Ab' ≤ Tb := sup_le inf_le_left inf_le_left
     have h1 : π ⟨g, hgH⟩ ∈ Yb ⊔ Tb := sup_le_sup_left hWT Yb hgR
     obtain ⟨_, ⟨y, hy, rfl⟩, _, ⟨τ, hτ, rfl⟩, hyτ⟩ :=
-      (B19Aux.mem_sup_iff_of_le_normalizer hTYb).mp h1
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTYb).mp h1
     have h2 : π ((y * τ)⁻¹ * ⟨g, hgH⟩) = 1 := by
       rw [map_mul, map_inv, map_mul, hyτ, inv_mul_cancel]
     have h3 := hker _ h2
@@ -358,7 +344,7 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
     refine le_antisymm ?_ ?_
     · rw [oTwoUpper, Subgroup.closure_le]
       rintro x ⟨hx, ho⟩
-      exact CZCore.mem_of_odd hTY hT2 (hRYT hx) ho
+      exact Vol2.Ch10.SecD.mem_of_odd_of_mem_sup hTY hT2 (hRYT hx) ho
     · have h1 : oTwoUpper H = oTwoUpper (oTwoUpper H) := hXi.1
       rw [h1]
       exact oTwoUpper_mono hYR

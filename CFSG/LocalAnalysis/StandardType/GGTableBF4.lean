@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBF4EndNode
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplectic
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

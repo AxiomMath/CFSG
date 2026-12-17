@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81E5Tr
 public import CFSG.RankThree.GF2n.Smith81.S81WGeomE7
 public import CFSG.RankThree.GF2n.Smith81.S81WIrrE7
 public import CFSG.RankThree.GF2n.Smith81.S81TLineGen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -141,7 +142,7 @@ theorem smith24E5Form_holds : Smith24E5FormStatement := by
   have hctx : Ctx M Q Z B := hc.ctx
   have : CharP K 2 := by
     obtain ⟨m, -, hZm, -⟩ := hctx.hyp.cp
-    exact charP_two_of_natCard_pow_two (hg.card.trans hZm)
+    exact HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hg.card.trans hZm)
   let B' : V K →ₗ[K] V K →ₗ[K] K :=
     M₀.B.compl₁₂ (ψ.symm : V K →ₗ[K] M₀.E) (ψ.symm : V K →ₗ[K] M₀.E)
   have hB' : ∀ u v, B' u v = M₀.B (ψ.symm u) (ψ.symm v) := fun u v => rfl

@@ -37,7 +37,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate27031 : Certificates.U52Yamada.check39 () = true := by
-  exact CertificateChecks.Batch27031.check39_true
-
 end Certificates

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3E
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -34,7 +37,7 @@ theorem E_le {X : Subgroup G} (hX : ∀ n ∈ d.N₂, ∀ w ∈ d.W, n * w * n�
   (closure_le _).2 fun _ ⟨n, hn, w, hw, hx⟩ => hx ▸ hX n hn w hw
 
 theorem N₂_le_normalizer_E (d : Data G h) : d.N₂ ≤ normalizer (d.E : Set G) := fun g hg =>
-  mem_normalizer_of_conj_le fun x hx => by
+  mem_normalizer_of_forall fun x hx => by
     have hle : d.E ≤ d.E.comap (MulAut.conj g).toMonoidHom := E_le fun n hn w hw => by
       change g * (n * w * n⁻¹) * g⁻¹ ∈ d.E
       rw [show g * (n * w * n⁻¹) * g⁻¹ = (g * n) * w * (g * n)⁻¹ by group]
@@ -68,10 +71,10 @@ theorem Hyp.F_I₄_le_C₀ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : 
       c * x * c⁻¹ ∈ d.B₄ := by
     intro c hc x hx
     have hcv : ∀ v ∈ d.V, c * v * c⁻¹ = v := fun v hv => by
-      rw [← mem_centralizer_iff.1 (hVc (mem_sup_left hc.1)) v hv, mul_inv_cancel_right]
+      rw [← mem_centralizer_iff.1 (hVc (Subgroup.mem_sup_left hc.1)) v hv, mul_inv_cancel_right]
     have hca : ∀ a ∈ d.A₂, c * a * c⁻¹ ∈ d.B₄ := fun a ha => by
       rw [show c * a * c⁻¹ = (c * a * c⁻¹ * a⁻¹) * a by group]
-      exact mul_mem (hd.V_le_B₄ (hcomm hc (mem_sup_right (d.A₂_le_P ha)))) (hd.A₂_le_B₄ ha)
+      exact mul_mem (hd.V_le_B₄ (hcomm hc (Subgroup.mem_sup_right (d.A₂_le_P ha)))) (hd.A₂_le_B₄ ha)
     have hct : c * d.t * c⁻¹ ∈ d.B₄ := by
       have hc' : c⁻¹ ∈ d.F ⊓ centralizer (d.I₄ : Set G) := inv_mem hc
       have h1 := hd.cr_F_I₄_mem hc'
@@ -108,7 +111,7 @@ theorem Hyp.E_le_C₀ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp
 
 theorem Hyp.E_le_centralizer_V (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     d.E ≤ centralizer (d.V : Set G) := E_le fun _ hn w hw =>
-  (mem_normalizer_iff.1 (Prelim.normalizer_le_normalizer_centralizer d.V
+  (mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer d.V
     (hd.normalizer_B₄_le_normalizer_V hGMS (hd.N₂_le_normalizer_B₄ hn))) w).1
     (hd.W_le_centralizer_V hGMS hw)
 
@@ -181,7 +184,7 @@ theorem Hyp.exists_E_cr (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.H
             _ = v₀ * (c⁻¹ * w)⁻¹ := by group
         rw [e1]
         exact mul_mem hv₀ (inv_mem hp) }
-  have hXV : d.V ≤ X := fun v hv => ⟨mem_sup_left hv, 1, one_mem _, by simpa [hd.t_mul_t] using hv⟩
+  have hXV : d.V ≤ X := fun v hv => ⟨Subgroup.mem_sup_left hv, 1, one_mem _, by simpa [hd.t_mul_t] using hv⟩
   have hXC₄ : d.P ⊓ centralizer (d.I₄ : Set G) ≤ X := by
     intro a ha
     have haA : a ∈ d.A₂ :=
@@ -190,8 +193,8 @@ theorem Hyp.exists_E_cr (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.H
     obtain ⟨c, hc, hca⟩ := hd.exists_F_I₄_cr_eq hGMS ha
     have hcW : c ∈ d.W := by
       rw [hd.W_eq hGMS]
-      exact mem_sup_right hc
-    refine ⟨mem_sup_right haA, c, d.W_le_E hcW, ?_⟩
+      exact Subgroup.mem_sup_right hc
+    refine ⟨Subgroup.mem_sup_right haA, c, d.W_le_E hcW, ?_⟩
     rw [hca, inv_mul_cancel]
     exact one_mem _
   have hXZ₂ : d.Z₂p ≤ X := by
@@ -256,8 +259,8 @@ theorem Hyp.normalizer_B₄_le_normalizer_E (hGMS : GMSK.GMSUnitarySharpKRankOne
     (hd : d.Hyp) : normalizer (d.B₄ : Set G) ≤ normalizer (d.E : Set G) := by
   intro n hn
   rw [hd.E_eq hGMS]
-  exact Common.mem_normalizer_inf (hd.normalizer_B₄_le_normalizer_C₀ hGMS hn)
-    (Prelim.normalizer_le_normalizer_centralizer d.V (hd.normalizer_B₄_le_normalizer_V hGMS hn))
+  exact mem_normalizer_inf_of_mem (hd.normalizer_B₄_le_normalizer_C₀ hGMS hn)
+    (normalizer_le_centralizer_normalizer d.V (hd.normalizer_B₄_le_normalizer_V hGMS hn))
 
 theorem Hyp.exists_E_mul_of_mem_normalizer (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) {g : G} (hg : g ∈ normalizer (d.B₄ : Set G)) :
@@ -301,7 +304,7 @@ theorem Hyp.E_inf_B₂ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hy
   · exact ha
   · exfalso
     apply hd.t_not_mem_VA hGMS
-    have := mul_mem hxVA (inv_mem (mem_sup_right ha : a ∈ d.V ⊔ d.A₂))
+    have := mul_mem hxVA (inv_mem (Subgroup.mem_sup_right ha : a ∈ d.V ⊔ d.A₂))
     rwa [mul_inv_cancel_right] at this
 
 end Data

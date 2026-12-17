@@ -45,18 +45,6 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly CFSG.RankThree.Classical2
 
-private theorem orthShapeR_congr_conj {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) (g : X) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private theorem orthShapeR_congr_symm_congr {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) (σ : MulAut X) :
-    MulAut.congr e.symm (MulAut.congr e σ) = σ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 private theorem orthShapeR_fixed_map_congr {X Y : Type} [Group X] [Group Y]
     (e : X ≃* Y) (σ : MulAut X) :
     (ggAutFixedSubgroup σ).map e.toMonoidHom = ggAutFixedSubgroup (MulAut.congr e σ) := by
@@ -84,7 +72,7 @@ private theorem orthShapeR_mem_innSet_map {X Y : Type} [Group X] [Group Y]
   obtain ⟨g, hg⟩ := h
   refine ⟨e g, ?_⟩
   rw [← hg]
-  exact (orthShapeR_congr_conj e g).symm
+  exact (congr_conj' e g).symm
 
 private theorem orthShapeR_rdatum_map {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     {Ā : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X} (hR : RDatum Ā δ J) :
@@ -96,13 +84,13 @@ private theorem orthShapeR_rdatum_map {X Y : Type} [Group X] [Group Y] (e : X �
     refine hR.ne_one ((MulAut.congr e).injective ?_)
     rw [h, map_one]
   comp := by
-    have h := isComponentOf_map_mulEquiv e hR.comp
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv e hR.comp
     rwa [orthShapeR_fixed_map_congr e δ] at h
   uniq := by
     intro Q hQ
-    have hQ' := isComponentOf_map_mulEquiv e.symm hQ
+    have hQ' := SporadicShape.gk1_isComponentOf_map_mulEquiv e.symm hQ
     rw [orthShapeR_fixed_map_congr e.symm (MulAut.congr e δ),
-      orthShapeR_congr_symm_congr e δ] at hQ'
+      mulAut_congr_symm_congr e δ] at hQ'
     have huniq := hR.uniq (Q.map e.symm.toMonoidHom) hQ'
     have hmap : (Q.map e.symm.toMonoidHom).map e.toMonoidHom = Q := by
       have hcomp : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id Y := by

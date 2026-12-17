@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN1c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22EndN1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,7 +36,7 @@ theorem commV_rep_eq_F4 : commV (Subgroup.zpowers (rep T L V a)) =
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨x, hx, v, rfl⟩
-    rcases mem_zpowers_involution ha2 hx with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha2 hx with rfl | rfl
     · simp
     · rcases hform v with h1 | h1
       · rw [h1, mul_inv_cancel]; exact Subgroup.one_mem _

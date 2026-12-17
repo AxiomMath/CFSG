@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.CentreFact.Pair
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,13 +57,13 @@ theorem not_three_dvd_card_center_of_alt_nine (he : CFSG.Open.evenRank G ≤ 2) 
   let D₂ : alternatingGroup (Fin 9) := ⟨alt9d₂, s₂⟩
   have hXZ : Commute X Z := Subtype.ext rxy
   have hXi : X ≠ 1 := fun h => rx1 (congrArg Subtype.val h)
-  have hXs : X ∈ zpowers X ⊔ zpowers Z := mem_sup_left (mem_zpowers X)
-  have hZs : Z ∈ zpowers X ⊔ zpowers Z := mem_sup_right (mem_zpowers Z)
+  have hXs : X ∈ zpowers X ⊔ zpowers Z := Subgroup.mem_sup_left (mem_zpowers X)
+  have hZs : Z ∈ zpowers X ⊔ zpowers Z := Subgroup.mem_sup_right (mem_zpowers Z)
   refine not_dvd_card_center_of_pair_equiv he e Nat.prime_three (by norm_num)
     (R := zpowers X ⊔ zpowers Z) ?_
-    (IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_sq (Subtype.ext rx2))
-      (isPGroup_zpowers_of_sq (Subtype.ext ry2))
-      (zpowers_le.2 (mem_normalizer_zpowers hXZ.symm)))
+    (IsPGroup.to_sup_of_normal_left' (GroupTheory.isPGroup_zpowers_of_sq_eq_one (Subtype.ext rx2))
+      (GroupTheory.isPGroup_zpowers_of_sq_eq_one (Subtype.ext ry2))
+      (zpowers_le.2 (zElement_mem_normalizer_zpowers_of_commute hXZ.symm)))
     (a := A) (b := B) (d₁ := D₁) (d₂ := D₂) ?_ ?_ ?_ ?_ ?_ ?_ ?_ (k := 0) (l := 1) ?_
     (by norm_num) ?_
   · intro h

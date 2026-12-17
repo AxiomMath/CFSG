@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecAT1TorusMain
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5One
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Fix
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_mem_centralizer_T1_of_case_one
   obtain ⟨_, -, -, ha, -⟩ := hyp.three
   have hUt := (ha t ht htn).2.2
   have hL0U : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
+    A5.le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
   set Y := fsuUL T L I ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) with hYdef
   have hYV : Y ≤ fsuVM T L I := inf_le_left.trans (fsuUL_le_fsuVM T L I)
   have hT0Y : T0 T L ≤ Subgroup.centralizer (Y : Set G) := by
@@ -90,7 +92,7 @@ theorem exists_mem_centralizer_T1_of_case_one
         hhN) hvU hvC (hS hvS) hhv)
   have hKT : K ≤ T := hKY.trans (hYV.trans (fsuVM_le_T hyp))
   have hT1U : T1 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (fun r hr => fsuM_le_normalizer_fsuVM T L I
+    A5.le_normalizer_commutator (fun r hr => fsuM_le_normalizer_fsuVM T L I
       (le_fsuM T L (Subgroup.mem_inf.mp hr).1)) (fun r hr => (Subgroup.mem_inf.mp hr).2)
   have hT1Y : T1 T L ≤ Subgroup.normalizer (Y : Set G) := fun r hr =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hT1U hr, le_normalizer_centralizer le_rfl
@@ -100,12 +102,12 @@ theorem exists_mem_centralizer_T1_of_case_one
     inf_le_left.trans (le_normalizer_B0 T L)
   have hP : IsPGroup 2 ↥(K ⊔ T1 T L) := hyp.fsu.sylow.1.to_le (sup_le hKT inf_le_left)
   have hPK : K ⊔ T1 T L ≤ Subgroup.normalizer (K : Set G) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_commutator hT1Y hT1B0)
+    sup_le Subgroup.le_normalizer (A5.le_normalizer_commutator hT1Y hT1B0)
   obtain ⟨k, hkK, hk1, hkC⟩ := exists_ne_one_mem_centralizer hP le_sup_left hPK hK
   refine ⟨k, (hKY hkK).1, fun hkC0 => hk1 ?_,
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right) hkC⟩
   have hYab : IsMulCommutative ↥Y :=
-    ⟨⟨fun a b => Subtype.ext (comm_of_mem_fsuVM hyp (hYV a.2) (hYV b.2))⟩⟩
+    ⟨⟨fun a b => Subtype.ext (SecC.fsuVM_comm hyp (hYV a.2) (hYV b.2))⟩⟩
   have h1' := commutator_inf_centralizer_eq_bot (W := Y) (D := D)
     (fun y hy => (isElemAbelian_fsuVM hyp).2 y (hYV hy)) hD.2.1 hDY
   have h2 : k ∈ ⁅Y, D⁆ ⊓ Subgroup.centralizer (D : Set G) :=
@@ -118,7 +120,7 @@ theorem exists_mem_centralizer_T1_of_fsuCVM_eq_bot (hyp : Ch10.Hyp10 G T L I)
     (hC0 : fsuCVM T L I = ⊥) :
     ∃ x ∈ fsuUL T L I, x ∉ fsuCVM T L I ∧ x ∈ Subgroup.centralizer (T1 T L : Set G) := by
   have hT1U : T1 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (fun r hr => fsuM_le_normalizer_fsuVM T L I
+    A5.le_normalizer_commutator (fun r hr => fsuM_le_normalizer_fsuVM T L I
       (le_fsuM T L (Subgroup.mem_inf.mp hr).1)) (fun r hr => (Subgroup.mem_inf.mp hr).2)
   have hP : IsPGroup 2 ↥(fsuUL T L I ⊔ T1 T L) := hyp.fsu.sylow.1.to_le
     (sup_le ((fsuUL_le_fsuVM T L I).trans (fsuVM_le_T hyp)) inf_le_left)

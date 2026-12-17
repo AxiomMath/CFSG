@@ -32,7 +32,7 @@ theorem weakPhan_recognition_marked_of_four_le (K : Type) [Field K] [Finite K] (
         intro h
         have : n + 1 = 3 := (Prod.mk.inj h).1
         omega)).1
-    exact isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK (n + 1))).symm h
+    exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK (n + 1))).symm h
   have hnontriv : ∃ k, ψ k ≠ 1 := by
     obtain ⟨i⟩ : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
     by_contra hall

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf45M12Cfg
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf51EndGame
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -113,7 +114,7 @@ theorem prod_unique (cfg : M12Cfg K z J zJ H S)
     ∃! c : T ⧸ sigmaNorm K, (z * (h⁻¹ * z * h)) • c = c := by
   obtain ⟨haM, -⟩ := cfg.prod_basic hne hc
   obtain ⟨l, hl, hla⟩ := cfg.prod_conj hm1 hU hne hc
-  refine fixesUnique_of_only_base haM fun x hx => ?_
+  refine existsUnique_fixed haM fun x hx => ?_
   have h1 : (l * x)⁻¹ * z * (l * x) ∈ sigmaNorm K := by
     have e : (l * x)⁻¹ * z * (l * x) = x⁻¹ * (l⁻¹ * z * l) * x := by group
     rw [e, hla]

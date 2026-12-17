@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U3S1348J
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.Quasithin.Vol2.Ch11SecD556G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -84,7 +86,7 @@ theorem s134_card_blocks_eq_one_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgr
     (mem_normalizer_iff.mp (hH₁n hh) j).mp (hRH₁ (hJR hj))
   have hO₁O : O₁ ≤ pCoreOf 2 H := by
     have hO₁H : O₁ ≤ H := (pCoreOf_le 2 Lp).trans hL1H
-    exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hO₁H
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hO₁H
       ((normal_subgroupOf_iff_le_normalizer hO₁H).2 hOn) (pCoreOf_isPGroup 2 Lp)
   have hCH : H ⊓ centralizer (VH : Set G) ≤ H := inf_le_left
   have hL1C : Lp ≤ centralizer (VH : Set G) :=
@@ -96,17 +98,17 @@ theorem s134_card_blocks_eq_one_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgr
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hπ
   have hπ1 : ∀ (x : G) (hx : x ∈ H), x ∈ pCoreOf 2 H → π ⟨x, hx⟩ = 1 := by
     intro x hx hxO
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, AppC.mem_pCore_iff_mem_blockQ]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ModA5.mem_pCore_iff_mem_blockQ']
     exact hxO
   have hπ1' : ∀ (x : G) (hx : x ∈ H), π ⟨x, hx⟩ = 1 → x ∈ pCoreOf 2 H := by
     intro x hx h
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      AppC.mem_pCore_iff_mem_blockQ] at h
+      ModA5.mem_pCore_iff_mem_blockQ'] at h
     exact h
   have hker : CFSG.pCore 2 ↥H ≤ (convHom hred.2.2.1 H hHN).ker := by
     intro x hx
     rw [MonoidHom.mem_ker, convHom_apply, convI_eq_one_iff]
-    exact pCoreOf_le_centralizer_of_reduced' hred ((AppC.mem_pCore_iff_mem_blockQ x).1 hx)
+    exact pCoreOf_le_centralizer_of_reduced hred ((ModA5.mem_pCore_iff_mem_blockQ' x).1 hx)
   set ψ := QuotientGroup.lift (CFSG.pCore 2 ↥H) (convHom hred.2.2.1 H hHN) hker with hψ
   have hψπ : ∀ (x : G) (hx : x ∈ H), ψ (π ⟨x, hx⟩) = convI hred.2.2.1 ⟨x, hHN hx⟩ := fun x hx => rfl
   set w := π ⟨ℓ, hℓH⟩ with hw
@@ -179,7 +181,7 @@ theorem s134_card_blocks_eq_one_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgr
         _ = w ^ 2 := by rw [h1, one_mul, hw2]
   have hCn : H ≤ normalizer ((H ⊓ centralizer (VH : Set G) : Subgroup G) : Set G) :=
     fun h hh => mem_normalizer_inf_of (le_normalizer hh)
-      (mem_normalizer_centralizer_of_mem (hHN hh))
+      (mem_normalizer_centralizer_of_mem_normalizer (hHN hh))
   have hRH : r1Of T L V ≤ H := (r1Of_le_T T L V).trans hTH
   have hsylC : IsSylowTwoOf (pCoreOf 2 H) ((H ⊓ centralizer (VH : Set G)) ⊓ H₁) := by
     have h := A4.isSylowTwoOf_inf_normal hR₁
@@ -202,7 +204,7 @@ theorem s134_card_blocks_eq_one_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgr
     have hyO : y ∈ pCoreOf 2 H :=
       Unc25G2.mem_of_isSylowTwoOf_of_normalizes hsylC
         (fun g hg => le_normalizer_pCoreOf 2 H hg.1.1) ⟨⟨hyH, hyC⟩, hyH₁⟩ ⟨k, hyk⟩
-    have hzL : z' ∈ Lp := hL1eq.ge (mem_oTwoRes_of_odd (mem_inf.2 ⟨hzH, hzC⟩) hm hzm)
+    have hzL : z' ∈ Lp := hL1eq.ge (A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hzH, hzC⟩) hm hzm)
     obtain ⟨j, hj⟩ := hL1bar z' hzL
     refine ⟨j, ?_⟩
     have e : (⟨x, hx⟩ : ↥H) = ⟨y, hyH⟩ * ⟨z', hL1H hzL⟩ := Subtype.ext hxyz

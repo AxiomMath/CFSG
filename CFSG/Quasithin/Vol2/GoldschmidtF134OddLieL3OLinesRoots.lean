@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OLift
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OTorusDef
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -15,19 +17,8 @@ section Roots
 
 variable {K : Type} [Field K] [Finite K] {p : ℕ} [hp : Fact p.Prime]
 
-theorem exists_orderOf_eq (hpq : p ∣ Nat.card K - 1) : ∃ ζ : Kˣ, orderOf ζ = p := by
-  apply exists_prime_orderOf_dvd_card' p
-  rwa [Nat.card_units]
-
-theorem card_rootsOfUnity_eq (hpq : p ∣ Nat.card K - 1) :
-    Nat.card (rootsOfUnity p K) = p := by
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq hpq
-  have : NeZero p := ⟨hp.out.ne_zero⟩
-  have : IsPrimitiveRoot ζ p := hζ ▸ IsPrimitiveRoot.orderOf ζ
-  exact this.card_rootsOfUnity'
-
 theorem exists_ne_one (hpq : p ∣ Nat.card K - 1) : ∃ ζ : Kˣ, ζ ^ p = 1 ∧ ζ ≠ 1 := by
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq hpq
+  obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd hpq
   refine ⟨ζ, hζ ▸ pow_orderOf_eq_one ζ, ?_⟩
   rintro rfl
   rw [orderOf_one] at hζ
@@ -62,13 +53,6 @@ theorem mem_torusP {y : projectiveSL 3 K} :
   · rintro ⟨a, b, ha, hb, rfl⟩
     exact ⟨_, ⟨a, b, ha, hb, rfl⟩, rfl⟩
 
-theorem diagHom_injective : Function.Injective (diagHom : Kˣ × Kˣ →* SL(3, K)) := by
-  intro x y h
-  have h1 := congrArg (fun g : SL(3, K) => ((g : Matrix (Fin 3) (Fin 3) K) 0 0)) h
-  have h2 := congrArg (fun g : SL(3, K) => ((g : Matrix (Fin 3) (Fin 3) K) 1 1)) h
-  simp [diagMat] at h1 h2
-  exact Prod.ext (Units.ext h1) (Units.ext h2)
-
 end Torus
 
 section Lift
@@ -83,7 +67,7 @@ theorem commute_of_proj_commute (hp3 : p ≠ 3) {g d : SL(3, K)} (hd : d ^ p = 1
     rw [h]
     group
   have hzs : z ∈ scalars 3 K := proj_eq_one_iff.1 hz1
-  have hz3 : z ^ 3 = 1 := pow_three_eq_one_of_mem_scalars hzs
+  have hz3 : z ^ 3 = 1 := GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hzs
   have hzc : Commute z d :=
     (Subgroup.mem_center_iff.1 (scalars_le_center 3 K hzs) d).symm
   have hzd : z * d = g * d * g⁻¹ := by
@@ -104,7 +88,7 @@ theorem proj_commute_iff (hp3 : p ≠ 3) {g d : SL(3, K)} (hd : d ^ p = 1) :
 theorem eq_one_of_proj_diagHom_eq_one (hp3 : p ≠ 3) {a b : Kˣ} (ha : a ^ p = 1) (hb : b ^ p = 1)
     (h : proj 3 K (diagHom (a, b)) = 1) : a = 1 ∧ b = 1 := by
   have h3 : (diagHom (a, b) : SL(3, K)) ^ 3 = 1 :=
-    pow_three_eq_one_of_mem_scalars (proj_eq_one_iff.1 h)
+    GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three (proj_eq_one_iff.1 h)
   rw [← map_pow, ← map_one diagHom] at h3
   have h4 := diagHom_injective h3
   simp only [Prod.pow_def, Prod.mk_eq_one] at h4

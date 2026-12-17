@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -44,8 +45,6 @@ private theorem cls_dts_core : ∀ B ∈ blocks3, ∀ a b c d : Fin 8, ClsIn4 B 
     ∃ i : Fin 6, swap a b * swap c d = clOf B i := by
   unfold ClsIn4
   decide +kernel
-
-private theorem cls_card_blocks3 : ∀ B ∈ blocks3, B.card = 4 := by decide +kernel
 
 private theorem cls_zero_mem : ∀ B ∈ blocks3, (0 : Fin 8) ∈ B := by decide +kernel
 
@@ -209,7 +208,7 @@ theorem rk_regE8 {B : Finset (Fin 8)} (hB : B ∈ blocks3) {A : Subgroup P8} (hA
         obtain ⟨a, ⟨haA, ha0⟩, -⟩ := hreg 0 j
         exact ⟨⟨a, haA, hmem a haA (ha0 ▸ hj)⟩, Subtype.ext ha0⟩
     rw [Nat.card_eq_of_bijective f hf, Nat.card_eq_fintype_card, Fintype.card_coe]
-    exact cls_card_blocks3 B hB
+    exact A38c5.Fm.blk_card_blocks3 B hB
   exact cls_rk_of_card (n := 2) (by rw [hcard]; norm_num) (by rw [hV]; norm_num)
 
 private theorem cls_dts_conj (γ : P8) {S : Finset (Fin 8)} {c : P8} (hc : c ∈ dts S) :
@@ -270,12 +269,6 @@ private theorem cls_mem_Vsub_conj (γ : P8) (S : Finset (Fin 8)) (h : P8) :
         _ = c * (γ * h * γ⁻¹) := by group
     · have := h2 (γ⁻¹ x)
       simpa [cls_mem_map] using this
-
-private theorem cls_Vsub_compl (B : Finset (Fin 8)) : Vsub Bᶜ = Vsub B := by
-  ext g
-  rw [mem_Vsub, mem_Vsub, compl_compl, Set.union_comm]
-  refine and_congr Iff.rfl (forall_congr' fun x => ?_)
-  simp only [Finset.mem_compl, not_iff_not]
 
 private theorem cls_mem_cjP {γ g : P8} {X : Subgroup P8} : g ∈ cjP γ X ↔ γ⁻¹ * g * γ ∈ X := by
   constructor
@@ -393,7 +386,7 @@ theorem rk_cjP_DL {B : Finset (Fin 8)} (hB : B ∈ blocks3) (γ : P8)
     rw [cls_mem_map, hB'mem, perm_apply_inv]
   have hcardB' : B'.card = 4 := by
     rw [hB', Finset.card_map]
-    exact cls_card_blocks3 B hB
+    exact A38c5.Fm.blk_card_blocks3 B hB
   have hPS : ∀ σ ∈ clsXfin, ClsPS σ B' := by
     intro σ hσ
     have hσX : σ ∈ X := (cls_mem_X σ).2 hσ
@@ -413,7 +406,7 @@ theorem rk_cjP_DL {B : Finset (Fin 8)} (hB : B ∈ blocks3) (γ : P8)
     rcases cls_classify B' hcardB' (hPS _ cls_three_mem.1) (hPS _ cls_three_mem.2.1)
         (hPS _ cls_three_mem.2.2) with h | h
     · exact ⟨B', h, rfl⟩
-    · exact ⟨B'ᶜ, h, (cls_Vsub_compl B').symm⟩
+    · exact ⟨B'ᶜ, h, (vsub_compl B').symm⟩
   have hinj : Function.Injective (MulAut.conj γ).toMonoidHom := fun a b hab =>
     (MulAut.conj γ).injective hab
   have hcard1 : Nat.card ↥(cjP γ X) = 8 := by

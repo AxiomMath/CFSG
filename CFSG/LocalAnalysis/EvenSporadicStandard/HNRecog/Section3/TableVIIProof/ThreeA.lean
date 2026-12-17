@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVIIProof.Orders
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -15,17 +16,13 @@ theorem tableVII_orb3A_subset (h : IsF5Type a z) : orb3A a a ⊆ oddSet a a := b
   obtain ⟨hca, h3, t, ht⟩ := hc
   have haa : a * a = 1 := by
     rw [← pow_two]
-    exact tableVII_sq_of_isConj_a h (IsConj.refl a)
+    exact lines_sq_eq_one h (IsConj.refl a)
   refine ⟨hca, ?_, by rw [h3]; exact ⟨1, rfl⟩, t, ht.1.1, ?_⟩
   · intro he
     rw [he, haa, orderOf_one] at h3
     exact absurd h3 (by decide)
   · exact mem_Gxy.2 ⟨tableVII_mem_Gx_of_orb2A h (IsConj.refl a) ht.1,
       tableVII_mem_Gx_of_orb2A h hca ht.2⟩
-
-private theorem tableVII_threeA_isConj_conj {x y : G} (g : G) (hy : IsConj x y) :
-    IsConj x (g * y * g⁻¹) :=
-  hy.trans (isConj_iff.2 ⟨g, rfl⟩)
 
 theorem tableVII_mem_orb3A_of_tSet (h : IsF5Type a z) (hT5 : TableVFacts a z)
     (hS7 : S7Facts a z) (hT6 : TableVIFacts a z) {c t : G} (ht : t ∈ orb2B a z a)
@@ -44,9 +41,9 @@ theorem tableVII_mem_orb3A_of_tSet (h : IsF5Type a z) (hT5 : TableVFacts a z)
   have hc' : c ∈ tBase a z t ∧ orderOf (a * c) = 3 := hc
   obtain ⟨⟨hca, hctz, hcne⟩, hc3⟩ := hc'
   have hgc : g * c * g⁻¹ ∈ tSet a z t₀ 2 := by
-    refine ⟨⟨tableVII_threeA_isConj_conj g hca, ?_, ?_⟩, ?_⟩
+    refine ⟨⟨isConj_conj_conj g hca, ?_, ?_⟩, ?_⟩
     · rw [← hgt, show g * t * g⁻¹ * (g * c * g⁻¹) = g * (t * c) * g⁻¹ by group]
-      exact tableVII_threeA_isConj_conj g hctz
+      exact isConj_conj_conj g hctz
     · intro he
       apply hcne
       have he' : g * c * g⁻¹ = g * a * g⁻¹ := by rw [he, hga]

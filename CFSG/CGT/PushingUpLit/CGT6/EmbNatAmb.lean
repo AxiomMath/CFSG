@@ -49,7 +49,7 @@ theorem isNatBy_of_isNatSectionBy {V X : Subgroup Γ} [V.Normal] (hV : IsElemAbe
     have hp : (p : ↥V) ∈ BHS6.commOn hV X := p.2
     unfold BHS6.commOn at hp ⊢
     let _ : CommGroup ↥V := commGroupOfElemAbelian hV
-    exact G6.apply_mem_commV (fun y hy => by
+    exact Quasithin.commV_apply_mem_of_normalizes (fun y hy => by
       have : (ρ x).1 * y * ((ρ x).1)⁻¹ ∈ autOn X V := by
         exact (autOn X V).mul_mem ((autOn X V).mul_mem h1 hy) ((autOn X V).inv_mem h1)
       exact this) hp

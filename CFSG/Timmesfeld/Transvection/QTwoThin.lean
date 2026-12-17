@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.Transvection.QTwoSetup
 public import CFSG.Fischer.Classification.Symplectic.OrthoGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,15 +15,6 @@ open CFSG.Open CFSG.Fischer.Classification Matrix Equiv
 section Perm
 
 variable {α : Type*} [DecidableEq α]
-
-theorem swap_mul_swap_ne {a b d : α} (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d) :
-    swap a b * swap a d ≠ swap a d * swap a b := by
-  intro h
-  have := congrArg (fun σ : Perm α => σ a) h
-  simp only [Perm.mul_apply, swap_apply_left] at this
-  rw [swap_apply_of_ne_of_ne (Ne.symm had) (Ne.symm hbd),
-    swap_apply_of_ne_of_ne (Ne.symm hab) hbd] at this
-  exact hbd this.symm
 
 theorem disjoint_of_swap_commute {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d)
     (hne : swap a b ≠ swap c d) (hc : swap a b * swap c d = swap c d * swap a b) :
@@ -40,10 +34,6 @@ theorem disjoint_of_swap_commute {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d)
   · rintro rfl
     rw [swap_comm a, swap_comm c] at hne hc
     exact key (Ne.symm hab) (Ne.symm hcd) hne hc
-
-theorem swap_commute_of_ne {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b :=
-  (Perm.Disjoint.commute (Perm.disjoint_swap_swap (by simp_all))).eq
 
 end Perm
 
@@ -136,10 +126,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {Q : QuadraticForm (ZMod 2) (ι → ZMod 2)}
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x; decide
-
-omit [Fintype ι] [DecidableEq ι] in
 theorem polar_self_zmod_two (x : ι → ZMod 2) : QuadraticMap.polar Q x x = 0 := by
   rw [QuadraticMap.polar_self, two_nsmul, ← two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul]
 
@@ -149,38 +135,15 @@ theorem map_add_polar (u v : ι → ZMod 2) :
   rw [QuadraticMap.polar]
   ring
 
-omit [Fintype ι] [DecidableEq ι] in
-theorem add_self_zmod_two (u : ι → ZMod 2) : u + u = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem eq_of_add_eq_zero_zmod_two {u v : ι → ZMod 2} (h : u + v = 0) : u = v := by
-  have := congrArg (· + v) h
-  simp only [add_assoc, add_self_zmod_two, add_zero, zero_add] at this
-  exact this
-
-theorem tv_mulVec {v : ι → ZMod 2} (hv : Q v = 1) (x : ι → ZMod 2) :
-    (orthTransvectionGL Q v : Matrix ι ι (ZMod 2)) *ᵥ x = x + QuadraticMap.polar Q x v • v :=
-  orthTransvectionGL_mulVec hv x
-
-theorem tv_mem {v : ι → ZMod 2} (hv : Q v = 1) :
-    orthTransvectionGL Q v ∈ fischerTransvections (QuadraticMap.polar Q) (fun v => Q v = 1) :=
-  orthTransvectionGL_mem_fischerTransvections hv
-
-theorem eq_tv_of_mem {g : GL ι (ZMod 2)}
-    (hg : g ∈ fischerTransvections (QuadraticMap.polar Q) (fun v => Q v = 1)) :
-    ∃ v, Q v = 1 ∧ g = orthTransvectionGL Q v :=
-  eq_orthTransvectionGL_of_mem_fischerTransvections hg
-
 theorem tv_mem_group {v : ι → ZMod 2} (hv : Q v = 1) :
     orthTransvectionGL Q v ∈ (fischerMatrixGroup fun A => ∀ x, Q (A *ᵥ x) = Q x) :=
-  fischerTransvections_polar_subset (tv_mem hv)
+  fischerTransvections_polar_subset (Fischer.Classification.orthTransvectionGL_mem_fischerTransvections_aux hv)
 
 theorem tv_mul_mulVec {a b : ι → ZMod 2} (ha : Q a = 1) (hb : Q b = 1) (x : ι → ZMod 2) :
     ((orthTransvectionGL Q a * orthTransvectionGL Q b : GL ι (ZMod 2)) : Matrix ι ι (ZMod 2)) *ᵥ
       x = x + QuadraticMap.polar Q x b • b + QuadraticMap.polar Q x a • a +
         (QuadraticMap.polar Q x b * QuadraticMap.polar Q b a) • a := by
-  rw [Units.val_mul, ← Matrix.mulVec_mulVec, tv_mulVec hb, tv_mulVec ha,
+  rw [Units.val_mul, ← Matrix.mulVec_mulVec, Fischer.Classification.orthTransvectionGL_mulVec_aux hb, Fischer.Classification.orthTransvectionGL_mulVec_aux ha,
     QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left, smul_eq_mul, add_smul, mul_smul]
   abel
 
@@ -190,7 +153,7 @@ theorem exists_polar_eq_one (hnd : ∀ x, (∀ y, QuadraticMap.polar Q x y = 0) 
   apply ha0
   refine hnd a fun y => ?_
   rw [QuadraticMap.polar_comm]
-  exact (zmod_two_eq_zero_or_one _).resolve_right (hx y)
+  exact (zmod2_cases _).resolve_right (hx y)
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem ne_zero_of_eq_one {a : ι → ZMod 2} (ha : Q a = 1) : a ≠ 0 := by
@@ -204,7 +167,7 @@ theorem tv_commute_iff (hnd : ∀ x, (∀ y, QuadraticMap.polar Q x y = 0) → x
         orthTransvectionGL Q b * orthTransvectionGL Q a ↔ QuadraticMap.polar Q a b = 0 := by
   constructor
   · intro h
-    rcases zmod_two_eq_zero_or_one (QuadraticMap.polar Q a b) with h0 | h1
+    rcases zmod2_cases (QuadraticMap.polar Q a b) with h0 | h1
     · exact h0
     exfalso
     obtain ⟨x, hx⟩ := exists_polar_eq_one hnd (ne_zero_of_eq_one hb)
@@ -216,15 +179,15 @@ theorem tv_commute_iff (hnd : ∀ x, (∀ y, QuadraticMap.polar Q x y = 0) → x
       have h2 := congrArg (· + (x + b + QuadraticMap.polar Q x a • a)) hx'
       have e1 : x + b + QuadraticMap.polar Q x a • a + a + (x + b + QuadraticMap.polar Q x a • a) =
           a := by
-        rw [add_comm _ a, add_assoc a, add_self_zmod_two, add_zero]
+        rw [add_comm _ a, add_assoc a, add_self_pi, add_zero]
       have e2 : x + QuadraticMap.polar Q x a • a + b + QuadraticMap.polar Q x a • b +
           (x + b + QuadraticMap.polar Q x a • a) = QuadraticMap.polar Q x a • b := by
         have : x + QuadraticMap.polar Q x a • a + b + QuadraticMap.polar Q x a • b =
             QuadraticMap.polar Q x a • b + (x + b + QuadraticMap.polar Q x a • a) := by abel
-        rw [this, add_assoc, add_self_zmod_two, add_zero]
+        rw [this, add_assoc, add_self_pi, add_zero]
       rw [e1, e2] at h2
       exact h2
-    rcases zmod_two_eq_zero_or_one (QuadraticMap.polar Q x a) with h0 | h0
+    rcases zmod2_cases (QuadraticMap.polar Q x a) with h0 | h0
     · rw [h0, zero_smul] at key
       exact ne_zero_of_eq_one ha key
     · rw [h0, one_smul] at key
@@ -241,8 +204,8 @@ theorem eq_of_tv_eq (hnd : ∀ x, (∀ y, QuadraticMap.polar Q x y = 0) → x = 
     (h : orthTransvectionGL Q a = orthTransvectionGL Q b) : a = b := by
   obtain ⟨x, hx⟩ := exists_polar_eq_one hnd (ne_zero_of_eq_one ha)
   have hx' := congrArg (fun g : GL ι (ZMod 2) => (g : Matrix ι ι (ZMod 2)) *ᵥ x) h
-  simp only [tv_mulVec ha, tv_mulVec hb, hx, one_smul, add_right_inj] at hx'
-  rcases zmod_two_eq_zero_or_one (QuadraticMap.polar Q x b) with h0 | h1
+  simp only [Fischer.Classification.orthTransvectionGL_mulVec_aux ha, Fischer.Classification.orthTransvectionGL_mulVec_aux hb, hx, one_smul, add_right_inj] at hx'
+  rcases zmod2_cases (QuadraticMap.polar Q x b) with h0 | h1
   · rw [h0, zero_smul] at hx'
     exact absurd hx' (ne_zero_of_eq_one ha)
   · rwa [h1, one_smul] at hx'
@@ -256,9 +219,9 @@ theorem false_of_orthogonal (hQ : QHyp H D)
   obtain ⟨φ, hφ⟩ := hmod
   obtain ⟨e, he, f, hf, hef, hc⟩ := hQ.rank
   obtain ⟨g, hg, hge, hgf, hall⟩ := hQ.thick e he f hf hef hc
-  obtain ⟨u, hu, heu⟩ := eq_tv_of_mem ((hφ e).1 he)
-  obtain ⟨v, hv, hfv⟩ := eq_tv_of_mem ((hφ f).1 hf)
-  obtain ⟨w, hw, hgw⟩ := eq_tv_of_mem ((hφ g).1 hg)
+  obtain ⟨u, hu, heu⟩ := Fischer.Classification.eq_orthTransvectionGL_of_mem_aux ((hφ e).1 he)
+  obtain ⟨v, hv, hfv⟩ := Fischer.Classification.eq_orthTransvectionGL_of_mem_aux ((hφ f).1 hf)
+  obtain ⟨w, hw, hgw⟩ := Fischer.Classification.eq_orthTransvectionGL_of_mem_aux ((hφ g).1 hg)
   have hcomm : ∀ {x y : H}, x * y = y * x →
       (φ x : GL ι (ZMod 2)) * φ y = (φ y : GL ι (ZMod 2)) * φ x := fun h => by
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, h]
@@ -286,21 +249,21 @@ theorem false_of_orthogonal (hQ : QHyp H D)
     rw [Fin.sum_univ_three] at hc'
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons] at hc'
-    rcases zmod_two_eq_zero_or_one (c 0) with h0 | h0 <;>
-      rcases zmod_two_eq_zero_or_one (c 1) with h1 | h1 <;>
-      rcases zmod_two_eq_zero_or_one (c 2) with h2 | h2 <;>
+    rcases zmod2_cases (c 0) with h0 | h0 <;>
+      rcases zmod2_cases (c 1) with h1 | h1 <;>
+      rcases zmod2_cases (c 2) with h2 | h2 <;>
       simp only [h0, h1, h2, zero_smul, one_smul, zero_add, add_zero] at hc'
     · fin_cases i <;> assumption
     · exact absurd hc' (ne_zero_of_eq_one hw)
     · exact absurd hc' (ne_zero_of_eq_one hv)
-    · exact absurd (eq_of_add_eq_zero_zmod_two hc') hw_ne_v.symm
+    · exact absurd (LargeExtraspecial.S12InspSp.eq_of_add_eq_zero_vec hc') hw_ne_v.symm
     · exact absurd hc' (ne_zero_of_eq_one hu)
-    · exact absurd (eq_of_add_eq_zero_zmod_two hc') hw_ne_u.symm
-    · exact absurd (eq_of_add_eq_zero_zmod_two hc') hu_ne_v
+    · exact absurd (LargeExtraspecial.S12InspSp.eq_of_add_eq_zero_vec hc') hw_ne_u.symm
+    · exact absurd (LargeExtraspecial.S12InspSp.eq_of_add_eq_zero_vec hc') hu_ne_v
     · exfalso
       apply hw_ne_uv
       have := congrArg (· + w) hc'
-      simp only [zero_add, add_assoc, add_self_zmod_two, add_zero] at this
+      simp only [zero_add, add_assoc, add_self_pi, add_zero] at this
       exact this.symm
   have hsymm : ∀ x y, QuadraticMap.polarBilin Q x y = QuadraticMap.polarBilin Q y x :=
     fun x y => QuadraticMap.polar_comm _ _ _
@@ -312,7 +275,7 @@ theorem false_of_orthogonal (hQ : QHyp H D)
   have huw : QuadraticMap.polar Q u w = 0 := by rw [QuadraticMap.polar_comm]; exact hwu
   obtain ⟨x, hx, hxu, hxv, hxw⟩ : ∃ x, Q x = 1 ∧ QuadraticMap.polar Q x u = 0 ∧
       QuadraticMap.polar Q x v = 0 ∧ QuadraticMap.polar Q x w = 1 := by
-    rcases zmod_two_eq_zero_or_one (Q y) with h0 | h1
+    rcases zmod2_cases (Q y) with h0 | h1
     · refine ⟨y + u, ?_, ?_, ?_, ?_⟩
       · rw [map_add_polar, h0, hu, hyu]; rfl
       · rw [QuadraticMap.polar_add_left, hyu, polar_self_zmod_two, add_zero]
@@ -322,7 +285,7 @@ theorem false_of_orthogonal (hQ : QHyp H D)
   set d := φ.symm ⟨orthTransvectionGL Q x, tv_mem_group hx⟩ with hd
   have hφd : (φ d : GL ι (ZMod 2)) = orthTransvectionGL Q x := by
     rw [hd, MulEquiv.apply_symm_apply]
-  have hdD : d ∈ D := (hφ d).2 (hφd ▸ tv_mem hx)
+  have hdD : d ∈ D := (hφ d).2 (hφd ▸ Fischer.Classification.orthTransvectionGL_mem_fischerTransvections_aux hx)
   have hcomm' : ∀ {z : H}, (φ d : GL ι (ZMod 2)) * φ z = (φ z : GL ι (ZMod 2)) * φ d →
       d * z = z * d := fun h => φ.injective (Subtype.ext (by
         rw [map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul, h]))

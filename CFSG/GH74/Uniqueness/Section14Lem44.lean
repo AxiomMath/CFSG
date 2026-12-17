@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section14Lem43
 public import CFSG.GH74.Uniqueness.Section14Tools
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem cent_K_M (S : ZDSetup X Z M) (h12 : Sec12Results Z M) (h : LData c n 2) 
   have hβ' : conjugate β g ∈ omegaFix M ({x} : Set X) := by
     refine ⟨conjugate_mem_omega hβΩ g, fun y hy => ?_⟩
     rw [Set.mem_singleton_iff] at hy
-    rw [hy, conjugate_conjugate, hgx', ← conjugate_conjugate, hxβ]
+    rw [hy, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hgx', ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hxβ]
   rw [hΩ] at hβ'
   rcases hβ' with h1 | h1
   · exfalso
@@ -55,7 +56,7 @@ theorem cent_K_M (S : ZDSetup X Z M) (h12 : Sec12Results Z M) (h : LData c n 2) 
     have hgM' : conjugate M g⁻¹ = M :=
       (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr (M.inv_mem hgM)
     calc β = conjugate (conjugate β g) g⁻¹ := by
-          rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
       _ = M := by rw [h1, hgM']
   · exact mem_inf.mpr ⟨hgM, (S.prodDisc.conjugate_eq_iff_mem hβΩ).mp h1⟩
 
@@ -75,7 +76,7 @@ theorem conj_D (S : ZDSetup X Z M) (h12 : Sec12Results Z M) (h : LData c n 2) :
   have hβM : β ≠ M := by
     intro heq
     exact c.htM ((S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M) (u := c.t)).mp heq)
-  have hcD : conjugate c.D g = conjugate M g ⊓ conjugate β g := conjugate_inf M β g
+  have hcD : conjugate c.D g = conjugate M g ⊓ conjugate β g := LocalAnalysis.GorensteinLyons.conjugate_inf_wc M β g
   rw [hcD] at hg ⊢
   have hxa : x ∈ conjugate M g := (mem_inf.mp (hg hx)).1
   have hxb : x ∈ conjugate β g := (mem_inf.mp (hg hx)).2
@@ -88,7 +89,7 @@ theorem conj_D (S : ZDSetup X Z M) (h12 : Sec12Results Z M) (h : LData c n 2) :
   have hb := hfix _ (conjugate_mem_omega hβΩ g) hxb
   rw [hΩ] at ha hb
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-  have hne : conjugate M g ≠ conjugate β g := fun heq => hβM (conjugate_injective g heq).symm
+  have hne : conjugate M g ≠ conjugate β g := fun heq => hβM (OddStandard.SmallF3.Omega.s888_conjugate_injective g heq).symm
   rcases ha with ha | ha <;> rcases hb with hb | hb
   · exact absurd (ha.trans hb.symm) hne
   · rw [ha, hb]
@@ -125,7 +126,7 @@ theorem C0_le_M (S : ZDSetup X Z M) : centralizer (zHull Z M : Set X) ≤ M := b
       ((mem_centralizer_iff.mp hg) z (subset_closure ⟨hz, hzM⟩)).symm)
 
 theorem K_inf_P (h : LData c n 2) {x : X} (hxK : x ∈ kGrp M c.t) (hxP : x ∈ pGrp c Q) : x = 1 :=
-  Bender.eq_one_of_isPGroup_two_of_odd isPGroup_P (odd_card_K h) hxP hxK
+  eq_one_of_mem_of_mem_odd isPGroup_P (odd_card_K h) hxP hxK
 
 theorem D_inf_C0 (S : ZDSetup X Z M) (h : LData c n 2)
     (hQ : (M ⊓ c.L).subgroupOf c.L = normalizer ((Q : Subgroup c.L) : Set c.L)) :
@@ -296,7 +297,7 @@ theorem card_C0_dvd
       2 ^ (3 * n) * (2 ^ (2 * n) - 2 ^ n + 1) * Nat.card (centralizer (c.L : Set X)) := by
   have hDN : c.D ≤ normalizer (centralizer (zHull Z M : Set X) : Set X) :=
     (inf_le_left : c.D ≤ M).trans (M_le_normalizer_C0 h)
-  have hprod := card_sup_mul_card_inf' hDN
+  have hprod := Walter.W67.Sec52.card_sup_mul_card_inf hDN
   rw [inf_comm, D_inf_C0 S h hQ] at hprod
   have hsupM : c.D ⊔ centralizer (zHull Z M : Set X) ≤ M := sup_le inf_le_left (C0_le_M S)
   have hdvdM : Nat.card ↥(c.D ⊔ centralizer (zHull Z M : Set X)) ∣ Nat.card M :=
@@ -349,7 +350,7 @@ theorem lemma144a
     have h3 : ¬ r ∣ 2 ^ (3 * n) := fun h1 =>
       hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h1))
     rw [Nat.factorization_mul (by positivity) Nat.card_pos.ne',
-      Nat.factorization_mul (by positivity) hA0, Finsupp.add_apply, Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) hA0, add_apply, add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3, Nat.factorization_eq_zero_of_not_dvd hrD,
       zero_add, add_zero]
   have hRA : Nat.card R ∣ A := by

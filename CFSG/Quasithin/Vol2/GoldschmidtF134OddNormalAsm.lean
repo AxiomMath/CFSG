@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporDef
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddAsmOut
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddMain
 public import CFSG.Quasithin.H13.NQCoreP134Normal
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -18,7 +19,7 @@ theorem facts134OddNormal_of_cases
   have hp2 : p ≠ 2 := by omega
   have hq : CFSG.IsQuasisimple ↥L := hcfg.component.1
   have hLc : L ∈ cComp (⊤ : Subgroup A) := mem_cComp_top_of_isComponent hcfg.component
-  have hZ := card_center_of_a36Common' hq (h36 A hcfg.hyp L hLc).2.1
+  have hZ := SBc13.card_center_of_quasisimple hq (h36 A hcfg.hyp L hLc).2.1
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hq.2.1
   have hlist := hC A ⟨hcfg.hyp.sqt, hcfg.hyp.kgroup⟩ L (Subgroup.center ↥L) hq.2.2
   rcases hlist with ⟨n, h5, h8, ⟨e⟩⟩ | ⟨r, hr, hr2, h⟩ | ⟨⟨f, h⟩ | h⟩ | ⟨n, hn, h⟩ | ⟨s, hs, ⟨e⟩⟩

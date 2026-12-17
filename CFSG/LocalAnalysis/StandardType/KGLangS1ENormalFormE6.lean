@@ -19,12 +19,10 @@ import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.N143.Weyl613Defs
 import CFSG.RankThree.PartOne.N143X.KF64WSimple
 import CFSG.RankThree.PartOne.S11d.OutExceptional
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 

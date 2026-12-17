@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSkeleton
 public import CFSG.LocalAnalysis.StandardType.GGSixFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -78,11 +82,11 @@ theorem ggHoltAt_of_strongFusion {G : Type} [Group G] [Finite G] {G₀ M : Subgr
   have hprime : (orderOf r).Prime := hr ▸ Nat.prime_two
   obtain ⟨-, hfus'⟩ := (ggControlsStrongFusion_zpowers_iff hprime).mp hfus
   obtain ⟨T, hrT, hTc⟩ := hT
-  obtain ⟨T', hT'⟩ := exists_sylow_two_map_eq_of_odd_relIndex hle hodd T
+  obtain ⟨T', hT'⟩ := exists_sylow_map_eq_of_odd_relIndex hle hodd T
   refine ⟨hne, r, hr, fun q => ?_, T', by rw [hT']; exact hrT, by rw [hT']; exact hTc⟩
   induction q using QuotientGroup.induction_on with
   | H g =>
-    rw [smul_mk_eq_iff, mk_eq_mk_one_iff]
+    rw [smul_mk_eq_iff, mk_eq_base_iff]
     exact ⟨hfus' g, fun hg => M.mul_mem (M.mul_mem (M.inv_mem hg) (hle hrG₀)) hg⟩
 
 theorem ggSix_holt_of_stepThree {G : Type} [Group G] [Finite G] {p : ℕ} {B : Subgroup G}
@@ -179,7 +183,7 @@ theorem GGSixStepOne.exists_sylow {G : Type} [Group G] [Finite G] {p : ℕ}
       (ggM p B x L D J).subtype : Subgroup G) : Set G) ≤ ggM p B x L D J := by
     intro n hn
     apply hNM
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     refine huniq _ ?_ (isElemAbelian_map_hom hBsEl _)
       (Subgroup.card_map_of_injective (MulAut.conj n).injective)
     rintro _ ⟨a, ha, rfl⟩

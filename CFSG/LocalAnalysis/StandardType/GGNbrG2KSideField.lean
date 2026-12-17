@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrG2ThreeOffStd
 public import CFSG.LocalAnalysis.StandardType.GGNbrG2KSideA2Cent
 public import CFSG.LocalAnalysis.StandardType.GGNbrG2KSideA2Act
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,16 +16,6 @@ open CFSG.RankThree.Chevalley (torusTorsion torusTorsion_le_torusGroup
   rootDiagUnit_mem_torusTorsion_iff)
 
 namespace G2KAuxField
-
-lemma torusTorsion_three_diag
-    {K : Type} [Field K]
-    {z : ModGL Tag.G2 K} (hz : z ∈ torusTorsion K 3) :
-    ∃ c : Fin Tag.G2.rank → Kˣ, z = rootDiagUnit Tag.G2 c ∧ c ^ 3 = 1 := by
-  have hH : z ∈ torusGroup Tag.G2 K := torusTorsion_le_torusGroup 3 hz
-  obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hH
-  refine ⟨c, hc, ?_⟩
-  rw [hc] at hz
-  exact (rootDiagUnit_mem_torusTorsion_iff 3 c).1 hz
 
 lemma torusTorsion_commute
     {K : Type} [Field K]
@@ -79,7 +70,7 @@ theorem ggNbrG2K_field_part
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
   have hconj_inj : Function.Injective (MulAut.conj : Γ →* MulAut Γ) :=
-    mulAut_conj_injective (center_adjointGroup_eq_bot (τ := Tag.G2) (K := F))
+    conj_injective_of_center_bot (center_adjointGroup_eq_bot (τ := Tag.G2) (K := F))
   obtain ⟨σ, x, _hσ, H⟩ := ggNbrG2Off_stdForm hF h6 A hA h27
   obtain ⟨z₁, j₁, hz₁T, _hz₁fix, h₁⟩ := H (MulAut.conj s) hsA
   have h₁' : MulAut.conj (x * s * x⁻¹) = MulAut.conj z₁ * (g2FieldHom F σ) ^ j₁ := by
@@ -116,7 +107,7 @@ theorem ggNbrG2K_field_part
   let C₁ : Subgroup Γ := Subgroup.centralizer ({s} : Set Γ)
   let C₂ : Subgroup Γ := Subgroup.centralizer ({x * s * x⁻¹} : Set Γ)
   have hmap : C₁.map (MulAut.conj x).toMonoidHom = C₂ :=
-    CFSG.RankThree.PartTwo.Sec4.E27.map_centralizer_conj x s
+    map_conj_cen x s
   have hC₂ : C₂ = ι.range := by
     show Subgroup.centralizer ({x * s * x⁻¹} : Set Γ) = ι.range
     rw [hs']

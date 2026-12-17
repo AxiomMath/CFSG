@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S41Module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S41Index
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,34 +22,6 @@ open CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute' {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
-omit [Finite G] in
-theorem omegaOneCenter_le_inf_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_le {K : Subgroup G} {g : G}
-    (h1 : ∀ w ∈ K, g * w * g⁻¹ ∈ K) (h2 : ∀ w ∈ K, g⁻¹ * w * g⁻¹⁻¹ ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h1 w, fun hw => ?_⟩
-  have := h2 _ hw
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem conj_mem_sup {A B : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A ⊔ B)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ A ⊔ B) : ∀ w ∈ A ⊔ B, g * w * g⁻¹ ∈ A ⊔ B := by
-  intro w hw
-  have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => by simpa using hA a ha) (fun b hb => by simpa using hB b hb)
-  simpa using h hw
-
 theorem omegaOneCenter_inf_not_le (hA : F53Amalgam H M S) {δ δ' μ : Geo H M}
     (hμ : μ ∈ nbrs δ) (hle : stab δ ≤ (stab δ ⊓ stab μ) ⊔ Zv δ')
     (hn : ¬ Zv δ ≤ Qv δ') : ¬ quasithinOmegaOneCenter (stab δ ⊓ stab μ) ≤ Qv δ' := by
@@ -60,7 +34,7 @@ theorem omegaOneCenter_inf_not_le (hA : F53Amalgam H M S) {δ δ' μ : Geo H M}
       rw [Subgroup.mem_centralizer_iff]
       intro e he
       exact ((Subgroup.mem_centralizer_iff.mp
-        (omegaOneCenter_le_inf_centralizer _ he).2) t ht).symm
+        (SzF53B2.B2Base.zb_le_S _ he).2) t ht).symm
     · intro y hy
       rw [Subgroup.mem_centralizer_iff]
       intro e he
@@ -85,14 +59,14 @@ theorem stab_le_normalizer_sup (hA : F53Amalgam H M S) {δ δ' μ : Geo H M}
   · intro t ht
     have hμ' : ∀ g ∈ stab μ, ∀ b ∈ Zv μ, g * b * g⁻¹ ∈ Zv δ ⊔ Zv μ := fun g hg b hb =>
       Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hnμ hg) b).mp hb)
-    exact mem_normalizer_of_conj_le
-      (conj_mem_sup (hδ t ht.1) (hμ' t ht.2))
-      (conj_mem_sup (hδ t⁻¹ (Subgroup.inv_mem _ ht.1))
+    exact keyRR_mem_normalizer_of
+      (conj_mem_sup_of (hδ t ht.1) (hμ' t ht.2))
+      (conj_mem_sup_of (hδ t⁻¹ (Subgroup.inv_mem _ ht.1))
         (hμ' t⁻¹ (Subgroup.inv_mem _ ht.2)))
   · intro y hy
-    exact mem_normalizer_of_conj_le
-      (conj_mem_sup (hδ y (hZ'δ hy)) (fun b hb => hcomm b hb y hy))
-      (conj_mem_sup (hδ y⁻¹ (hZ'δ (Subgroup.inv_mem _ hy)))
+    exact keyRR_mem_normalizer_of
+      (conj_mem_sup_of (hδ y (hZ'δ hy)) (fun b hb => hcomm b hb y hy))
+      (conj_mem_sup_of (hδ y⁻¹ (hZ'δ (Subgroup.inv_mem _ hy)))
         (fun b hb => hcomm b hb y⁻¹ (Subgroup.inv_mem _ hy)))
 
 theorem conj_mem_of_le_sup (hA : F53Amalgam H M S) {δ δ' μ : Geo H M}
@@ -276,7 +250,7 @@ theorem Pair41.step (hA : F53Amalgam H M S) {δ δ' : Geo H M} (P : Pair41 δ δ
   have hcomm : ∀ a ∈ Zv δ, ∀ b ∈ Zv μ, a * b = b * a := fun a ha b hb =>
     ((Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA δ ha).2) b
       (P.Zv_nbr_le_Qv hμ hb)).symm
-  have hE := isElemAbelian_sup_of_commute' (isElemAbelian_Zv hA δ) (isElemAbelian_Zv hA μ) hcomm
+  have hE := S151S8.isElemAbelian_sup_of_comm (isElemAbelian_Zv hA δ) (isElemAbelian_Zv hA μ) hcomm
   have hE4 := relIndex_le_four_of_elemAbelian (quot_stab_five hA P.vδ') (sup_le hZδ hZμ) hE
   have hD := omegaOneCenter_inf_not_le hA hμ hle P.nle
   have hAC : ¬ Zv δ ⊓ Zv μ ≤ Qv δ' := fun h =>
@@ -293,7 +267,7 @@ theorem hss41At_of (hA : F53Amalgam H M S) (h27 : Hss27S5At H M) (h15 : Hss15) :
   intro α β hαβ hα hαb hβb
   obtain ⟨α', hc⟩ := exists_critData hA hαb hαβ
   by_cases hz : ⁅Zv α, Zv α'⁆ = ⊥
-  · exact Zv_central_of_comm_eq_bot hA hc hz
+  · exact zvCentral_of_comm hA hc hz
   have heven := hss113_d hA hc hz hβb
   have hb1 := bMin_pos hA
   have hb2 : 2 ≤ bMin H M := by obtain ⟨k, hk⟩ := heven; omega

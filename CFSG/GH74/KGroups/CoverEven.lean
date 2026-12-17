@@ -8,6 +8,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
 public import CFSG.GH74.Generic.Certificates
 import CFSG.GH74.Bender.Suzuki
+import CFSG.Shared.Open.Catalog
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -47,12 +49,12 @@ theorem noTwoCover_even (S : Type) [Group S]
     · obtain ⟨e1⟩ := equiv_psl2_of_lieModel_even (f := 3) (by norm_num) h
       refine ⟨CFSG.BenderSuzuki.IsBenderGroup.isPSL2 3 (by norm_num) e1, Or.inl ?_⟩
       rw [Nat.card_congr e1.toEquiv, CFSG.Theory.Comparator.PSL2Model,
-        CFSG.Walter.psl2_even_card (f := 3) (by norm_num)]
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)]
       norm_num
     · obtain ⟨e1⟩ := equiv_psl2_of_lieModel_even (f := 4) (by norm_num) h
       refine ⟨CFSG.BenderSuzuki.IsBenderGroup.isPSL2 4 (by norm_num) e1, Or.inr (Or.inl ?_)⟩
       rw [Nat.card_congr e1.toEquiv, CFSG.Theory.Comparator.PSL2Model,
-        CFSG.Walter.psl2_even_card (f := 4) (by norm_num)]
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 4) (by norm_num)]
       norm_num
     · obtain ⟨e1⟩ := equiv_psu3_of_lieModel_even (f := 2) (by norm_num) h
       have hmodel : CFSG.Theory.Comparator.PSU3Model 2 = CFSG.Open.PSU3 2 2 := by
@@ -73,12 +75,12 @@ theorem noTwoCover_even (S : Type) [Group S]
     ⟨⟨e1⟩⟩ | ⟨⟨e1⟩⟩
   · have h1 : Nat.card S = Nat.card (CFSG.Theory.Comparator.PSL2Model 2) :=
       Nat.card_congr (eS.symm.trans e1).toEquiv
-    rw [CFSG.Theory.Comparator.PSL2Model, CFSG.Walter.psl2_even_card (f := 2) (by norm_num)] at h1
+    rw [CFSG.Theory.Comparator.PSL2Model, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 2) (by norm_num)] at h1
     norm_num at h1
     omega
   · have h1 : Nat.card S = Nat.card ↥(CFSG.Theory.Comparator.SzModel 1) :=
       Nat.card_congr (eS.symm.trans e1).toEquiv
-    rw [CFSG.GH74.Bender.szModel_eq_sz,
+    rw [Models.benderSzModel_eq_sz,
       CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_sz] at h1
     norm_num at h1
     omega

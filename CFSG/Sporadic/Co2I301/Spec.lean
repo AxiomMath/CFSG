@@ -44,9 +44,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Co2Cert CFSG.Spo
 @[expose] def wordVal {M : Type*} [Monoid M] (g : List M) (w : List ℕ) : M :=
   (w.map fun i => g.getD i 1).prod
 
-instance smallCheck_fact : Fact (smallCheck () = true) :=
-  ⟨Certificates.certificate810301.1⟩
-
 section Facts
 
 
@@ -119,3 +116,20 @@ theorem pow512_ne_one : ∀ i j : ℕ, 0 < i → i < 3 → j < 2 → (dP ^ i * l
 end Facts
 
 end CFSG.Sporadic.Co2I301
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H301B.Co2Nrm
+open CFSG.Sporadic.Co2I301
+open CFSG.Sporadic.Co2Schreier hiding dP
+
+public theorem wordVal_mem_of {M : Type*} [Group M] (H : Subgroup M) {g : List M}
+    (hg : ∀ x ∈ g, x ∈ H) (w : List ℕ) : wordVal g w ∈ H := by
+  refine H.list_prod_mem fun x hx => ?_
+  obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
+  rw [List.getD_eq_getElem?_getD]
+  cases h : g[i]? with
+  | none => exact H.one_mem
+  | some y => exact hg y (List.mem_of_getElem? h)
+
+end CFSG.LocalAnalysis.GLTheoremA.H301B.Co2Nrm

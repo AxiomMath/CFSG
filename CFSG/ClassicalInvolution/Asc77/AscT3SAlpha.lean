@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3SConf
 public import CFSG.ClassicalInvolution.Asc77.AscT7AAlphaTwin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,18 +18,6 @@ open scoped commutatorElement
 section Cent
 
 variable {G : Type} [Group G]
-
-theorem mem_centralizer_closure_pair {x y c : G} (hx : x * c = c * x) (hy : y * c = c * y) :
-    c ∈ Subgroup.centralizer ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro e he
-  have hle : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.centralizer ({c} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro v hv
-    rcases hv with rfl | rfl
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr hx
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr hy
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle he)
 
 end Cent
 
@@ -131,7 +120,7 @@ theorem member_le {L : Subgroup G} (hL : L ∈ CoreAssembly.conjClass K)
     mem_centralizer_closure_pair hz hfix'
   have h1 := h.cent_le d (h.isElemAbelian2_za d) (h.za_le_B d) hc
   have hKO : oddCoreOf L ≤ oddCoreOf (Subgroup.centralizer ({z} : Set G)) :=
-    Balance.oddCoreIn_le_of_isSubnormal (T7A.isSubnormal_centralizer d.hyp hL hzL)
+    Balance.oddCoreIn_le_of_isSubnormal (AscE184Sect.isSubnormal_member d.hyp hL hzL)
   have h2 := h.oddCore_Cz_le d (hKO hoO)
   have h3 := Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ h2)
   rwa [mul_inv_cancel_right] at h3

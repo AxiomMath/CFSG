@@ -23,7 +23,7 @@ theorem elementary_two_frobenius_complement_card
   apply (Nat.card_eq_two_iff' (1 : R)).mpr
   refine ⟨t, ht, ?_⟩
   intro r hr
-  exact CFSG.BenderSuzuki.External.frobenius_complement_involutions_eq
+  exact BenderSuzuki.External.xi1115_frobenius_complement_involutions_eq
     K R hFrob r t (hinvolution r hr) (hinvolution t ht)
 
 theorem frobenius_kernel_inverted_by_involution

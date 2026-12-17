@@ -15,8 +15,6 @@ open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th.Native CFSG.Sporadic.Small
 open CFSG.Sporadic.Schreier.Native
 open CFSG.Sporadic.SmallOddCore.Native
 
-theorem cPc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) := CFSG.KC.BfsPin.canonK_pcomp hp hq
-
 theorem comp_eq {p q : Nat} (hp : Cn p) (hq : Cn q) :
     compT 11200 (tabT (unpack 11200 14 p)) (tabT (unpack 11200 14 q)) =
       tabT (unpack 11200 14 (pc p q)) := compT_unpack hp hq
@@ -92,30 +90,13 @@ theorem fixCnt_unpack {n w p : Nat} (hp : canonK n w (mask w) (n * w) p = true) 
   apply List.filter_congr
   intro i _
   have hl := unpack_lt (i := i.val) hp
-  rw [Function.comp_apply, ap_tabT _ hl, CFSG.KS.Raw.Orb.unpack_get i.isLt, Bool.eq_iff_iff,
+  rw [Function.comp_apply, ap_tabT _ hl, SporSch.unpack_getT i.isLt, Bool.eq_iff_iff,
     beq_iff_eq, Nat.beq_eq]
-
-theorem lettersOK_getD {Ls : List (List Nat)} (h : Ls.all lettersOK = true) (j : Nat) :
-    lettersOK (Ls.getD j []) = true := by
-  rw [List.getD_eq_getElem?_getD]
-  cases hj : Ls[j]? with
-  | none => rfl
-  | some w => exact List.all_eq_true.1 h w (List.mem_of_getElem? hj)
 
 theorem lettersOK_reverse {wd : List Nat} (h : lettersOK wd = true) : lettersOK wd.reverse = true := by
   unfold lettersOK at h ⊢
   rw [List.all_reverse]
   exact h
-
-theorem sigWords_letters : sigWords.all lettersOK = true := by decide
-
-theorem lettersOK_sigWord (wd : List Nat) : lettersOK (sigWord wd) = true := by
-  unfold sigWord lettersOK
-  rw [List.all_eq_true]
-  intro l hl
-  simp only [List.mem_flatten, List.mem_map] at hl
-  obtain ⟨_, ⟨a, _, rfl⟩, hl⟩ := hl
-  exact List.all_eq_true.1 (lettersOK_getD sigWords_letters (a - 1)) l hl
 
 theorem word_inv {wd : List Nat} (h : lettersOK wd = true)
     (hi : invEqK 11200 14 (mask 14) (11200 * 14) (WK wd) (WKI wd) = true) :

@@ -37,8 +37,8 @@ theorem Sec3.exists_mem_conj_eq_of_le (hS : Sec3 T T₁) (hI : Sec3Iso T T₁) (
   obtain ⟨z, hz, hT₂z⟩ := hS₂.conj
   have hzX : z ∈ T ⊔ T₁ := (sup_le le_sup_left hle) hz
   have hwc : IsWC T := hS.cfg.wc
-  have hT2 : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hwc.1
-  have hM2 : IsPGroup 2 (cfgM T T₁) := isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM
+  have hT2 : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hwc.1
+  have hM2 : IsPGroup 2 (cfgM T T₁) := Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM
   have hXN : T ⊔ T₁ ≤ Subgroup.normalizer (cfgM T T₁ : Set G) := hS.cfg.le_normalizer_cfgM
   have e₁ : conjSubgroup (QuotientGroup.mk (⟨x₀, hx₀⟩ : ↥(T ⊔ T₁)) :
       ↥(T ⊔ T₁) ⧸ (cfgM T T₁).subgroupOf (T ⊔ T₁))
@@ -91,7 +91,7 @@ theorem Sec3.exists_mem_conj_eq_of_le (hS : Sec3 T T₁) (hI : Sec3Iso T T₁) (
   have hT'le : conjSubgroup t T₁ ≤ T ⊔ T₁ :=
     conjSubgroup_le_of_le_of_mem le_sup_right (Subgroup.mem_sup_left htT)
   have hT'2 : IsPGroup 2 (conjSubgroup t T₁) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hS.cfg.wc₁.1 _)
+    Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hS.cfg.wc₁.1 _)
   have hP' : IsPGroup 2 ↥(conjSubgroup t T₁ ⊔ cfgM T T₁) :=
     hT'2.to_sup_of_normal_right' hM2 (fun u hu => hXN (hT'le hu))
   refine ⟨t, htT, ?_⟩

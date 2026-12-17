@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Subgroup CFSG.Assembly CFSG.Assembly.ComponentType
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_le_normalizer_centralizer (L : Subgroup G) :
-    normalizer (L : Set G) ≤ normalizer (centralizer (L : Set G) : Set G) := fun g hg => by
-  have hL := conjSub_eq_of_mem_normalizer hg
-  refine mem_normalizer_of_conjSub_le ?_ ?_
-  · rw [conjSub_centralizer, hL]
-  · have hL' := conjSub_eq_of_mem_normalizer (inv_mem hg)
-    rw [conjSub_centralizer, hL']
 
 theorem involution_component_standard_criterion [Finite G] {L : Subgroup G}
     (hq : CFSG.Assembly.IsQuasisimple L) (heven : Even (Nat.card (centralizer (L : Set G))))
@@ -52,7 +45,7 @@ theorem involution_component_standard_criterion [Finite G] {L : Subgroup G}
           _ = L := conjSub_inv_conjSub g L
       · exact absurd h (hLg g)
     have hNL : normalizer (L : Set G) ≤ normalizer (C : Set G) :=
-      normalizer_le_normalizer_centralizer L
+      normalizer_le_centralizer_normalizer L
     refine ⟨hq, heven, fun g hg => ?_, le_antisymm (fun g hg => ?_) hNL, hLg⟩
     · rw [← Nat.not_even_iff_odd]
       exact fun he => hg (hNL (key g he))

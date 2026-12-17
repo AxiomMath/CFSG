@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Inputs
 import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.Goldschmidt.Steps.Sec87d
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -88,44 +89,6 @@ theorem stmt5_3_4_of (h533 : Stmt5_3_3) (h431 : F431Rank2) : Stmt5_3_4 := by
 
 section Lemma533
 
-theorem conj_mem_centerOf {P : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (P : Set G)) (hx : x ∈ centerOf P) :
-    g * x * g⁻¹ ∈ centerOf P := by
-  obtain ⟨hxP, hxc⟩ := Subgroup.mem_inf.mp hx
-  rw [Subgroup.mem_normalizer_iff] at hg
-  refine Subgroup.mem_inf.mpr ⟨(hg x).mp hxP, ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hxc ⊢
-  intro h hh
-  have hh' : g⁻¹ * h * g ∈ P := (hg (g⁻¹ * h * g)).mpr (by simpa [mul_assoc] using hh)
-  have hc := hxc _ hh'
-  calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [hc]
-    _ = g * x * g⁻¹ * h := by group
-
-theorem normalizer_le_normalizer_centerOf (P : Subgroup G) :
-    Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (centerOf P : Set G) :=
-  Subgroup.le_set_normalizer_iff.mpr fun _ hg _ hx => conj_mem_centerOf hg hx
-
-theorem centerOf_ne_bot [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    centerOf P ≠ ⊥ := by
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-  have hc := hP.center_nontrivial
-  obtain ⟨z, hz⟩ := exists_ne (1 : Subgroup.center P)
-  intro h0
-  have hzP : ((z : P) : G) ∈ centerOf P := by
-    refine Subgroup.mem_inf.mpr ⟨(z : P).2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨g, hg⟩)
-  rw [h0, Subgroup.mem_bot] at hzP
-  exact hz (Subtype.ext (Subtype.ext hzP))
-
-theorem le_of_isUniqueM_of_isTwoLocal [Finite G] {X M N : Subgroup G} (hU : IsUniqueM X M)
-    (hN : IsTwoLocal N) (hXN : X ≤ N) : N ≤ M := by
-  obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge hN
-  have h1 : M' = M := hU.2 M' ⟨hM', hXN.trans hNM'⟩
-  exact h1 ▸ hNM'
-
 theorem normalizer_centerOf_pCoreOf_eq [Finite G] {X M : Subgroup G} (hU : IsUniqueM X M) :
     Subgroup.normalizer (centerOf (pCoreOf 2 M) : Set G) = M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -134,8 +97,8 @@ theorem normalizer_centerOf_pCoreOf_eq [Finite G] {X M : Subgroup G} (hU : IsUni
   have hMN : M ≤ Subgroup.normalizer (centerOf (pCoreOf 2 M) : Set G) :=
     (Subgroup.le_normalizer.trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 M)).trans
-        (normalizer_le_normalizer_centerOf _)
-  refine le_antisymm (le_of_isUniqueM_of_isTwoLocal hU ⟨_, centerOf_ne_bot hO2 hO,
+        (normalizer_le_normalizer_centerOf_self _)
+  refine le_antisymm (Ch4.isUniqueM_le_of_isTwoLocal hU ⟨_, YS.centerOf_ne_bot_of_pGroup hO2 hO,
     hO2.to_le inf_le_left, rfl⟩ (hU.1.2.trans hMN)) hMN
 
 theorem centralizer_le_of_transitive [Finite G] {T L M C : Subgroup G}
@@ -155,7 +118,7 @@ theorem centralizer_le_of_transitive [Finite G] {T L M C : Subgroup G}
       simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
       rw [← hg, conj_pow, hzsq, mul_one, mul_inv_cancel]
   have hZn : T ≤ Subgroup.normalizer (centerOf L : Set G) :=
-    hTL.trans (normalizer_le_normalizer_centerOf L)
+    hTL.trans (normalizer_le_normalizer_centerOf_self L)
   have hZT : centerOf L ≤ T :=
     (isSylowTwoOf_of_isSylowTwo hT (le_sup_right : T ≤ centerOf L ⊔ T)).le_of_normalizes
       le_sup_left (sup_le Subgroup.le_normalizer hZn) hZ2
@@ -164,7 +127,7 @@ theorem centralizer_le_of_transitive [Finite G] {T L M C : Subgroup G}
     rw [h0, Subgroup.mem_bot] at this
     exact hz1 this
   obtain ⟨z₀, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (CFSG.Goldschmidt.Sec8.inf_center_ne_bot' hT.1 hZT hZn hZne)
+    (inf_center_ne_bot' hT.1 hZT hZn hZne)
   obtain ⟨hz₀L, hz₀T⟩ := Subgroup.mem_inf.mp z₀.2
   have hz₀ne : (z₀ : G) ≠ 1 := fun h => hz₀1 (Subtype.ext h)
   have hLT : L ⊔ T ≤ Subgroup.centralizer ({(z₀ : G)} : Set G) := by

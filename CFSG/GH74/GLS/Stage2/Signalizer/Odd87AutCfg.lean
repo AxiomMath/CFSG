@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Cell
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -26,11 +27,11 @@ section Reduction
 variable {A : Type} [Group A] [Finite A]
 
 noncomputable def layerHom (A : Type) [Group A] [Finite A] : A →* MulAut ↥(layer A) :=
-  haveI : (layer A).Normal := layer_normal
+  haveI : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   MulAut.conjNormal
 
 theorem layerHom_apply (a : A) (x : ↥(layer A)) : ((layerHom A a x : ↥(layer A)) : A) = a * x * a⁻¹ := by
-  have : (layer A).Normal := layer_normal
+  have : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   exact MulAut.conjNormal_apply a x
 
 theorem layerHom_eq_layerAut (a : A) : layerHom A a = layerAut a := by
@@ -61,7 +62,7 @@ theorem autCfg_of_cellData {zb : A} {p : ℕ} {X : Subgroup A} (h : CellData zb 
     (hZ : center ↥(layer A) = ⊥) :
     AutCfg ↥(layer A) (layerAut zb) p (X.map (layerHom A)) := by
   classical
-  have hKn : (layer A).Normal := layer_normal
+  have hKn : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hαφ : layerAut zb = layerHom A zb := (layerHom_eq_layerAut zb).symm
   have hnc : ∃ k ∈ layer A, ∃ x ∈ X, ⁅k, x⁆ ≠ 1 := by
     by_contra hcon

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordInnerTor
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMPrimeCBase
 import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverLift
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -58,7 +59,7 @@ theorem qTwoLMDivCoordInner_tcl_ind {B Bs L : Subgroup G} {x : G} (hG : GGThmIHy
       rw [show (n : G) * x * (n : G)⁻¹ = x by rw [hxcomm]; group]
     rw [heq1, heq2, hconjG f]
     exact Subgroup.mul_mem _ (hτ.mem (permAutV σ f)) (Subgroup.pow_mem _ (hBs.1 hxB) k)
-  exact ⟨n, ggNSPosPF3C_mem_normalizer_of_conj_mem hconj_mem, hconjG⟩
+  exact ⟨n, CFSG.mem_normalizer_of_forall_conj_mem hconj_mem, hconjG⟩
 
 end CFSG.StandardType.QTwo
 

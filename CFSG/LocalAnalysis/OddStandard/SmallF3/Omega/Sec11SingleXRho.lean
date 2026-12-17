@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11SingleXCtx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11SingleXClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,24 +15,15 @@ namespace S11sCtx
 variable {G : Type} [Group G] [Finite G] {t z : G} {K1 K2 T R : Subgroup G}
   {ρ : ↥R →* MulAut ↥(K1 ⊔ K2)} {a x : G} (c : S11sCtx t z K1 K2 T R ρ a x)
 
-omit [Finite G] in
-private theorem s11s_zpowers_involution_eq {u y : G} (hu : u * u = 1)
-    (hy : y ∈ Subgroup.zpowers u) : y = 1 ∨ y = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left; rw [hm, zpow_mul, hu2, one_zpow]
-  · right; rw [hm, zpow_add_one, zpow_mul, hu2, one_zpow, one_mul]
-
 include c
 
 omit [Finite G] in
 theorem z_K1 : z ∈ K1 := by
-  exact twoCoreIn_le_self K1 c.q8.z_mem1
+  exact twoCoreIn_le K1 c.q8.z_mem1
 
 omit [Finite G] in
 theorem z_K2 : z ∈ K2 := by
-  exact twoCoreIn_le_self K2 c.q8.z_mem2
+  exact twoCoreIn_le K2 c.q8.z_mem2
 
 omit [Finite G] in
 theorem Q1_le_Q : twoCoreIn K1 ≤ secQ K1 K2 := by
@@ -94,8 +86,8 @@ theorem rho_keep {Ki : Subgroup G} (hKi : Ki ≤ K1 ⊔ K2) (y : ↥R)
   have hmem : ((ρ y κ : ↥(K1 ⊔ K2)) : G) ∈ Ki ⊔ oddCoreIn (secK0 t z) := by
     rw [hrho]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ((oddCoreIn (secK0 t z)).inv_mem hn')) hyk
-  obtain ⟨a', ha', n'', hn'', haen⟩ := exists_mul_of_mem_sup_of_commute
-    (H := Ki) (K := oddCoreIn (secK0 t z))
+  obtain ⟨a', ha', n'', hn'', haen⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
+    (B := Ki) (C := oddCoreIn (secK0 t z))
     (fun a ha b hb => c.set.split.comm' hb (hKi ha)) hmem
   have hnK : n'' ∈ K1 ⊔ K2 := by
     have h1 : n'' = a'⁻¹ * ((ρ y κ : ↥(K1 ⊔ K2)) : G) := by rw [haen]; group
@@ -115,8 +107,8 @@ theorem rho_outer {Ki : Subgroup G} (hKi : Ki ≤ K1 ⊔ K2) (y : ↥R)
   apply hy.2
   have hk0Ki : (k0 : G) ∈ Ki := hk0
   refine ⟨(k0 : G), Subgroup.mem_sup_left hk0Ki, fun g hg => ?_⟩
-  obtain ⟨κ0, hκ0, n, hn, hge⟩ := exists_mul_of_mem_sup_of_commute
-    (H := Ki) (K := oddCoreIn (secK0 t z))
+  obtain ⟨κ0, hκ0, n, hn, hge⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
+    (B := Ki) (C := oddCoreIn (secK0 t z))
     (fun a ha b hb => c.set.split.comm' hb (hKi ha)) hg
   let κ : ↥(K1 ⊔ K2) := ⟨κ0, hKi hκ0⟩
   obtain ⟨k1, hk1, n0, hn0, hk1e⟩ := c.rho.lift κ
@@ -228,7 +220,7 @@ theorem embB_neg_one : ((c.pair.embB (-1) : ↥(K1 ⊔ K2)) : G) = z := by
 omit [Finite G] in
 theorem sq_eq_z1 {g : G} (hg : g ∈ twoCoreIn K1) (hgz : g ∉ zpowers z) : g * g = z := by
   have hmem : g * g ∈ zpowers z := (c.q8.elem1 g hg g hg).2
-  rcases s11s_zpowers_involution_eq c.q8.z_sq hmem with h | h
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self c.q8.z_sq hmem with h | h
   · exact absurd (c.q8.invol1 g hg h) hgz
   · exact h
 

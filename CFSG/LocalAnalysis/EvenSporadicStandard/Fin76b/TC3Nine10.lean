@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3GlueC
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6D8
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_orderOf_sixteen_of_shape {G : Type*} [Group G] {S : Subgroup G}
 theorem orderOf_mk_of_orderOf_sixteen {K : Type*} [Group K] [Finite K] {s : K}
     (hs : orderOf s = 16) : orderOf (QuotientGroup.mk s : K ⧸ fusionOddCore K) = 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hO : Odd (Nat.card (fusionOddCore K)) := odd_natCard_fusionOddCore K
+  have hO : Odd (Nat.card (fusionOddCore K)) := CGT.Timmesfeld75.odd_card_fusionOddCore K
   have h16 : s ^ 16 = 1 := by rw [← hs]; exact pow_orderOf_eq_one s
   refine orderOf_eq_prime_pow (p := 2) (n := 3) ?_ ?_
   · intro h
@@ -88,7 +89,7 @@ theorem orderOf_mk_of_orderOf_sixteen {K : Type*} [Group K] [Finite K] {s : K}
 theorem dihedral_of_odd_quotient {X : Type*} [Group X] [Finite X]
     (e : X ⧸ fusionOddCore X ≃* alternatingGroup (Fin 6)) {P : Subgroup X} (hP2 : IsPGroup 2 P)
     (hP8 : Nat.card ↥P = 8) : Nonempty (↥P ≃* DihedralGroup 4) := by
-  have hO : Odd (Nat.card (fusionOddCore X)) := odd_natCard_fusionOddCore X
+  have hO : Odd (Nat.card (fusionOddCore X)) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   let ρ : ↥P →* alternatingGroup (Fin 6) :=
     e.toMonoidHom.comp ((QuotientGroup.mk' (fusionOddCore X)).comp P.subtype)
   have hρ : Function.Injective ρ := by
@@ -123,7 +124,7 @@ theorem exists_dihedral_image {G : Type} [Group G] [Finite G] {L E : Subgroup G}
   set K : Subgroup G := centralizer ({β} : Set G) with hK
   set DG : Subgroup G := E ⊓ K with hDG
   set DK : Subgroup ↥K := DG.subgroupOf K with hDK
-  have hO : Odd (Nat.card (fusionOddCore ↥K)) := odd_natCard_fusionOddCore _
+  have hO : Odd (Nat.card (fusionOddCore ↥K)) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hDG2 : IsPGroup 2 DG := hE2.to_le inf_le_left
   let ρ : ↥DK →* ↥K ⧸ fusionOddCore ↥K := (QuotientGroup.mk' (fusionOddCore ↥K)).comp DK.subtype
   have hρ : Function.Injective ρ := by
@@ -159,7 +160,7 @@ theorem exists_dihedral_image {G : Type} [Group G] [Finite G] {L E : Subgroup G}
   let e : ↥DK ≃* ↥(DK.map (QuotientGroup.mk' (fusionOddCore ↥K))) :=
     (MonoidHom.ofInjective hρ).trans (MulEquiv.subgroupCongr (by
       ext x
-      simp [ρ, MonoidHom.mem_range, Subgroup.mem_map]))
+      simp [ρ, Subgroup.mem_map]))
   refine ⟨DK.map (QuotientGroup.mk' (fusionOddCore ↥K)), ⟨e.symm.trans hdih.some⟩, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   exact ⟨y, mem_subgroupOf.1 hy |>.1, rfl⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMDefs
 import CFSG.Assembly.GL83StatedBridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
+import CFSG.Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.GLTheoremA.T173
 open scoped commutatorElement MatrixGroups
-
-private theorem hasEnoughRootsOfUnity_of_dvd_card_sub_one {F : Type} [Field F] [Finite F]
-    {n : ℕ} [NeZero n] (hn : n ∣ Nat.card F - 1) : HasEnoughRootsOfUnity F n := by
-  set N := Nat.card F - 1 with hN
-  have hNu : Nat.card Fˣ = N := Nat.card_units F
-  have hNpos : 0 < N := by
-    have h1 : 1 < Nat.card F := Finite.one_lt_card
-    omega
-  have : NeZero N := ⟨by omega⟩
-  have htop : rootsOfUnity N F = ⊤ := by
-    ext x
-    simp only [mem_rootsOfUnity, Subgroup.mem_top, iff_true]
-    rw [← hNu]
-    exact pow_card_eq_one'
-  have hNcard : N ≤ Nat.card (rootsOfUnity N F) := by
-    rw [htop, Subgroup.card_top, hNu]
-  have : HasEnoughRootsOfUnity F N := HasEnoughRootsOfUnity.of_card_le hNcard
-  exact HasEnoughRootsOfUnity.of_dvd F hn
 
 private noncomputable def linDiagHom (p d : ℕ) (F : Type) [Field F] :
     (Fin d → rootsOfUnity p F) →* GL (Fin d) F where
@@ -319,25 +302,6 @@ private theorem card_linConst_range {p d : ℕ} {F : Type} [Field F] [Finite F]
     Subgroup.card_map_of_injective (linConstHom_injective p d F hpd hd),
     Subgroup.card_top, hμ]
 
-private theorem isElemAbelian_map {p : ℕ} {G H : Type} [Group G] [Group H]
-    (f : G →* H) {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨a', ha', hfa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨b', hb', hfb⟩ := Subgroup.mem_map.mp b.2
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hfa, ← hfb, ← map_mul, ← map_mul,
-      hE.comm ha' hb']
-  · intro x hx
-    obtain ⟨a', ha', hfa⟩ := Subgroup.mem_map.mp hx
-    rw [← hfa, ← map_pow, hE.2 a' ha', map_one]
-
-private theorem isElemAbelian_top_fun (p d : ℕ) (F : Type) [Field F] :
-    IsElemAbelian p (⊤ : Subgroup (Fin d → rootsOfUnity p F)) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (funext fun i => mul_comm _ _)⟩⟩, ?_⟩
-  · intro x hx
-    funext i
-    exact Subtype.ext (x i).2
-
 private theorem isElemAbelian_top_ker (p d : ℕ) (F : Type) [Field F] :
     IsElemAbelian p (⊤ : Subgroup ↥(linProdHom p d F).ker) := by
   have h := IsElemAbelian.comap (p := p) (isElemAbelian_top_fun p d F)
@@ -473,9 +437,9 @@ theorem lin_rank_bmax {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D 
     Subgroup.card_map_of_injective (f := S.subtype) Subtype.coe_injective
   have hEel : IsElemAbelian p E := by
     have h1 : IsElemAbelian p ((⊤ : Subgroup D).map Ψ) :=
-      isElemAbelian_map Ψ (isElemAbelian_top_ker p d F)
+      StandardType.ggK1Sa_isElemAbelian_map Ψ (isElemAbelian_top_ker p d F)
     simpa [E, MonoidHom.range_eq_map] using h1
-  have hEΩ_el : IsElemAbelian p EΩ := isElemAbelian_map S.subtype hEel
+  have hEΩ_el : IsElemAbelian p EΩ := StandardType.ggK1Sa_isElemAbelian_map S.subtype hEel
   let X : Subgroup Ω := Subgroup.zpowers x ⊔ EΩ
   let Y : Subgroup Ω := Subgroup.zpowers x ⊓ EΩ
   have hker_le : Nat.card Ψ.ker ≤ p := by

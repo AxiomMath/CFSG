@@ -129,7 +129,7 @@ theorem exists_conj_memAt (w : Wr k) (α : Finset (Fin k)) (h : α.card = 4) (b 
   have hβc : (α.map w.perm.toEmbedding).card = 4 := by rw [Finset.card_map]; exact h
   have e1 : conjSub w (memAt α h b) = conjSub (ofVec w.vec) (memAt (α.map w.perm.toEmbedding) hβc b₁) := by
     rw [← hb₁]
-    conv_lhs => rw [← ofVec_mul_ofPerm w]
+    conv_lhs => rw [← TL4.Mdl117.ofVec_mul_ofPerm w]
     rw [conjSub_mul]
     rfl
   rw [e1]
@@ -153,14 +153,6 @@ theorem exists_conj_memAt (w : Wr k) (α : Finset (Fin k)) (h : α.card = 4) (b 
     · show (kQ.map (embed (emb _ hβc))).map (MulAut.conj (ofVec w.vec)).toMonoidHom = _
       rw [hK, h1]
       rfl
-
-theorem map_conj_map {H H' : Type*} [Group H] [Group H'] (φ : H →* H') (g : H) (S : Subgroup H) :
-    conjSub (φ g) (S.map φ) = (conjSub g S).map φ := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 open Classical in
 @[expose] noncomputable def transLab (c : Fin k ↪ Fin m) (μ : Subgroup (AEQ k)) :
@@ -231,11 +223,11 @@ theorem transport_conj (hk : 5 ≤ k) {c : Fin k ↪ Fin m} (hc : StrictMono c)
   have hδw : (δ.map w.perm.toEmbedding).card = 4 := by rw [Finset.card_map]; exact hδ
   have hL : conjSub (mkQ k w) (memBar δ hδ e) = memBar (δ.map w.perm.toEmbedding) hδw e' := by
     unfold memBar
-    rw [map_conj_map, he']
+    rw [Generic.conjSub_map, he']
   have hR : conjSub (mkQ m (embW c w)) (memBar (δ.map c) hδ' e) =
       memBar ((δ.map w.perm.toEmbedding).map c) (by rw [Finset.card_map]; exact hδw) e' := by
     unfold memBar
-    rw [map_conj_map, ← memAt_map_embW hc δ hδ hδ' e, map_conj_map, he',
+    rw [Generic.conjSub_map, ← memAt_map_embW hc δ hδ hδ' e, Generic.conjSub_map, he',
       memAt_map_embW hc _ hδw]
   rw [hL, transLab_memBar hk, transLab_memBar hk, hR]
 
@@ -445,7 +437,7 @@ private theorem permAct_memBar_of_fix {ρ : Equiv.Perm (Fin m)} (α : Finset (Fi
   have e : conjSub (ofPerm ρ) (memAt α h b) = memAt α h b :=
     conjSub_ofPerm_memAt_of_local α h 1 hσ b b (fun k hk => by simpa [ofPerm_one] using hk)
   unfold permAct memBar
-  rw [map_conj_map, e]
+  rw [Generic.conjSub_map, e]
 
 private theorem swap_conj_kList : ∀ i j : Fin 4, i ≠ j →
     ∀ k ∈ kList, ofPerm (Equiv.swap i j) * k * (ofPerm (Equiv.swap i j))⁻¹ ∈ kStarList := by
@@ -485,7 +477,7 @@ private theorem permAct_swap_memBar (α : Finset (Fin m)) (h : α.card = 4) {x y
   have e : conjSub (ofPerm (Equiv.swap x y)) (memAt α h b) = memAt α h (!b) :=
     conjSub_ofPerm_memAt_of_local α h (Equiv.swap i j) hσ b (!b) hc
   unfold permAct memBar
-  rw [map_conj_map, e]
+  rw [Generic.conjSub_map, e]
 
 private theorem permAct_memBar_congr {σ τ : Equiv.Perm (Fin m)} (α : Finset (Fin m))
     (h : α.card = 4) (hστ : ∀ x ∈ α, σ x = τ x) (b : Bool) :

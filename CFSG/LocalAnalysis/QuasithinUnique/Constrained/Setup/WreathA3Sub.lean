@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlockCentrality
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,7 +66,7 @@ omit [Finite G] in
 theorem X_norm_NR : X ≤ normalizer ((N ⊔ R : Subgroup G) : Set G) := by
   rw [← h.X_eq]
   refine sup_le (fun n hn => Subgroup.le_normalizer (N_le_NR hn)) fun t ht => ?_
-  exact C1.mem_normalizer_sup (h.T_norm_N ht) (h.T_norm_R ht)
+  exact mem_normalizer_sup' (h.T_norm_N ht) (h.T_norm_R ht)
 
 omit [Finite G] in
 theorem Q_le_R : blockQ (N ⊔ R) ≤ R := h.R_sylow.pCoreOf_le
@@ -134,7 +135,7 @@ theorem conj_facts {t : G} (ht : t ∈ T) :
   have hb := (short_order_three_is_alternating_four (h.conj_short t) (h.conj_ord3 t)).1
   refine ⟨hc.trans hb.symm, hb ▸ hU, ?_⟩
   rw [Subgroup.le_normalizer_iff_commutator_le_right, hc]
-  exact C1.blockU_le_blockQ (h.conj_short t) |>.trans (C1.blockQ_le _)
+  exact Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ (h.conj_short t) |>.trans (Campbell.blockQ_le_self _)
 
 theorem block_centrality :
     N = conjJoin T L ∧ ⁅blockQ (N ⊔ R), N⁆ ≠ ⊥ ∧ IsElemAbelian 2 (⁅blockQ (N ⊔ R), N⁆ : Subgroup G) ∧
@@ -189,7 +190,7 @@ theorem cube_mem_blockQ {L : Subgroup G} (h3 : Nat.card (↥L ⧸ CFSG.pCore 2 �
     (hl : l ∈ L) : l ^ 3 ∈ blockQ L := by
   have := pow_card_eq_one' (G := ↥L ⧸ CFSG.pCore 2 ↥L) (x := QuotientGroup.mk ⟨l, hl⟩)
   rw [h3, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at this
-  rw [blockQ_eq_map]
+  rw [HardMathSupport.Curtis.Proving.blockQ_eq_map]
   exact ⟨⟨l, hl⟩ ^ 3, this, by simp⟩
 
 end Hyp

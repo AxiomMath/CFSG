@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.M24S.NSDefs
 public import CFSG.Holt.H78.Defs
 import CFSG.Holt.H78.Bridge
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -57,57 +59,6 @@ private theorem not_two_pow_succ_dvd_card [Finite G] {C D P : Subgroup G} {n : �
   rw [hK, hcard, pow_succ] at hle
   have hpos : 0 < 2 ^ n := by positivity
   omega
-
-private theorem card_mod_four_of_sign_eq_one {Ψ : Type*} [Fintype Ψ] [DecidableEq Ψ]
-    {σ : Equiv.Perm Ψ} (hσ2 : σ ^ 2 = 1) {ψ₀ : Ψ} (hfix : ∀ ψ, σ ψ = ψ ↔ ψ = ψ₀)
-    (hsign : Equiv.Perm.sign σ = 1) : Fintype.card Ψ % 4 = 1 := by
-  have hsupp : σ.support = Finset.univ.erase ψ₀ := by
-    ext ψ
-    simp [Equiv.Perm.mem_support, hfix]
-  have hcard : σ.support.card = Fintype.card Ψ - 1 := by
-    rw [hsupp, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
-  have hct := Equiv.Perm.cycleType_of_pow_prime_eq_one (p := 2) hσ2
-  have hsum := Equiv.Perm.sum_cycleType σ
-  rw [hct, Multiset.sum_replicate, smul_eq_mul, hcard] at hsum
-  have hs := Equiv.Perm.sign_of_cycleType σ
-  rw [hsign, hct, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hs
-  have hev := (neg_one_pow_eq_one_iff_even (by decide)).mp hs.symm
-  have hpos : 1 ≤ Fintype.card Ψ := Fintype.card_pos_iff.mpr ⟨ψ₀⟩
-  obtain ⟨k, hk⟩ := hev
-  omega
-
-private theorem false_of_factorial {n N : ℕ} (hn4 : n % 4 = 1) (hn7 : 7 ≤ n)
-    (hN : N = n.factorial / 2) (h10 : 2 ^ 10 ∣ N) (h11 : ¬ 2 ^ 11 ∣ N) : False := by
-  by_cases h16 : 16 ≤ n
-  · apply h11
-    obtain ⟨k, hk⟩ := (show 2 ^ 12 ∣ Nat.factorial 16 by decide).trans
-      (Nat.factorial_dvd_factorial h16)
-    rw [hN, hk, show 2 ^ 12 * k = 2 * (2 ^ 11 * k) by ring,
-      Nat.mul_div_cancel_left _ (by norm_num)]
-    exact Dvd.intro k rfl
-  · have hlt : n < 16 := by omega
-    subst hN
-    interval_cases n <;> first | omega | (revert h10; decide)
-
-private theorem card_center_le_two {S : Subgroup G} {z : G}
-    (hZ : ∀ x ∈ S, ((∀ y ∈ S, x * y = y * x) ↔ (x = 1 ∨ x = z))) :
-    Nat.card (Subgroup.center S) ≤ 2 := by
-  classical
-  have hmem : ∀ c : Subgroup.center S, ((c : S) : G) = 1 ∨ ((c : S) : G) = z := fun c =>
-    (hZ _ (c : S).2).mp fun y hy => by
-      have := Subgroup.mem_center_iff.mp c.2 ⟨y, hy⟩
-      exact (congrArg Subtype.val this).symm
-  let f : Subgroup.center S → Bool := fun c => decide (((c : S) : G) = 1)
-  have hf : Function.Injective f := by
-    intro a b hab
-    have hab' : ((a : S) : G) = 1 ↔ ((b : S) : G) = 1 := by simpa [f] using hab
-    apply Subtype.ext
-    apply Subtype.ext
-    by_cases ha1 : ((a : S) : G) = 1
-    · rw [ha1, hab'.mp ha1]
-    · rw [(hmem a).resolve_left ha1, (hmem b).resolve_left fun h => ha1 (hab'.mpr h)]
-  calc Nat.card (Subgroup.center S) ≤ Nat.card Bool := Nat.card_le_card_of_injective f hf
-    _ = 2 := by simp
 
 end Elementary
 
@@ -178,7 +129,7 @@ theorem false_of_isHoltTriple {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     have h4' : 4 ≤ Nat.card (Subgroup.center (S : Subgroup G)) := by
       rw [hcen]
       exact h4
-    have h2 := card_center_le_two hZ
+    have h2 := A8S.card_center_le_two hZ
     omega
 
 theorem hasComplement_of_hyp_of_ns5 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]

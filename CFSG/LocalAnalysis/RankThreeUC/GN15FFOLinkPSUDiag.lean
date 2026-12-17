@@ -3,22 +3,18 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisField
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-open CFSG.RankThree.PartOne.OutStructure (ringAut_comm)
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.LinkPSUAux
 
 section Diag
 
 variable {p f : ℕ} {K : Type} [Field K]
-
-theorem det_scalar_eq {d : ℕ} (c : Kˣ) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin d) c) = c ^ d := by
-  rw [Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin]
 
 theorem det_glAut {d : ℕ} (ψ : K ≃+* K) (A : GL (Fin d) K) :
     Matrix.GeneralLinearGroup.det (glAut ψ A) =
@@ -97,7 +93,7 @@ theorem exists_unitary_exponent (h : UnitaryFieldData p f K) {d : ℕ} (hd : 3 �
     Units.ext (by rw [Units.coe_map, Units.val_pow_eq_pow_val]; exact hk (δ : K))
   have hdet1 : δ ^ (u + 1) = c ^ d := by
     have e1 := congrArg Matrix.GeneralLinearGroup.det hBc
-    rw [det_scalar_eq] at e1
+    rw [HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl] at e1
     rw [← e1, pow_succ]
     simp only [hB, Subgroup.coe_mul, Subgroup.coe_inv, coe_primeFormFieldU, map_mul, map_inv,
       det_glAut]
@@ -110,7 +106,7 @@ theorem exists_unitary_exponent (h : UnitaryFieldData p f K) {d : ℕ} (hd : 3 �
     Units.ext (by rw [Matrix.GeneralLinearGroup.val_det_apply]; exact s.2.2)
   have hdet2 : δ ^ r = c' ^ d := by
     have e1 := congrArg Matrix.GeneralLinearGroup.det hc'e
-    rw [det_scalar_eq] at e1
+    rw [HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl] at e1
     rw [← e1]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, map_mul, map_inv, map_pow,
       hdets, inv_one, mul_one]
@@ -122,7 +118,7 @@ theorem exists_unitary_exponent (h : UnitaryFieldData p f K) {d : ℕ} (hd : 3 �
       scalar_mem_primeFormUnitary_one h hc''
     set A' : U := Ay * (⟨_, hcU⟩ : U)⁻¹ with hA'
     have hdetA' : Matrix.GeneralLinearGroup.det (A' : GL (Fin d) K) = 1 := by
-      simp only [hA', Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, det_scalar_eq, hcd]
+      simp only [hA', Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl, hcd]
       rw [← hδdef, mul_inv_cancel]
     have hA'S : (A' : GL (Fin d) K) ∈ CFSG.ClassicalGroups.UnitaryFlag.gramSU h ((1 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) :=
       ⟨A'.2, by

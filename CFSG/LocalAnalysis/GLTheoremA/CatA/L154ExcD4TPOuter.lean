@@ -48,7 +48,7 @@ theorem l154d4tp_lay_of_graphFixed {G : Type} [Group G] {P : Subgroup G} {K : Ty
     rcases he with rfl | rfl
     · exact Or.inl fun c => by rw [hσ, pow_one]
     · exact Or.inr hσ)
-  have hc := CFSG.Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) hlie
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hlie
   have hcard : Nat.card ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) =
       CFSG.Open.ordTrialityD4 (2 ^ f) := CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hc
   obtain ⟨r, hr, hrr⟩ := (CFSG.Timmesfeld.Orders.profile_ordTrialityD4 hf).two

@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.BrauerLinearThree.LocalCounting
 public import CFSG.CharacterTheory.Wreathed.DegreeThreeModelFullCenterProjective
 public import CFSG.CharacterTheory.Semidihedral.Local.OddKernelLocalParameterSupport
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowSemidihedral
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -80,7 +83,7 @@ theorem disjoint_imageSLC_of_normal_odd (hq3 : 3 ≤ Nat.card F)
     (hKodd : Odd (Nat.card K)) : Disjoint K (imageSLC φ) := by
   set f := (centralizerHom φ).comp (entrywiseSL (RingHom.id F)) with hf_def
   have hf := centralizerHom_comp_entrywiseSL_injective φ hZ hZodd h2
-  have hFodd : Odd (Nat.card F) := odd_card_F h2
+  have hFodd : Odd (Nat.card F) := odd_card_of_two_ne_zero h2
   have hcomap : K.comap f = ⊥ :=
     normal_odd_specialLinear_eq_bot F hFodd hq3 _ (hK.comap f)
       (hKodd.of_dvd_nat (K.card_comap_dvd_of_injective f hf))
@@ -398,7 +401,7 @@ theorem layer_hypotheses (hq : Nat.card F % 4 = 3) (p f : ℕ) (hp : p.Prime) (h
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h
@@ -430,10 +433,10 @@ theorem layer_hypotheses (hq : Nat.card F % 4 = 3) (p f : ℕ) (hp : p.Prime) (h
   refine ⟨hsJ, hnabJ, hcenJ, ?_, ?_⟩
   · intro U
     have : Group.IsPerfect LJ :=
-      CFSG.Semidihedral.CoreFreeDihedral.isPerfect_of_simple_nonabelian hnabJ
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnabJ
     have heven : Even (Nat.card LJ) := by
       rw [← Nat.card_congr eL.toEquiv, hcardL, ← hF]
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       obtain ⟨k, hk⟩ := hqodd
       rw [hk]
       refine ⟨k * (2 * k + 1) * (k + 1), ?_⟩
@@ -461,7 +464,7 @@ theorem factorization_two_card (hq : Nat.card F % 4 = 3)
   have hC := card_centralizer_J φ
   set m := (Nat.card F + 1).factorization 2
   set c := Nat.card (Subgroup.centralizer ({J} : Set G))
-  have hqodd : Odd (Nat.card F) := odd_card_F h2
+  have hqodd : Odd (Nat.card F) := odd_card_of_two_ne_zero h2
   have hodd2 : Odd (Nat.card F ^ 2 * (Nat.card F ^ 2 + Nat.card F + 1)) :=
     hqodd.pow.mul ((hqodd.pow.add_odd hqodd).add_one)
   have hl : (Nat.card Z).factorization 2 = 0 :=
@@ -479,10 +482,10 @@ theorem factorization_two_card (hq : Nat.card F % 4 = 3)
     have h1 : (c * Nat.card Z).factorization 2 = (2 ^ (m + 2) * w).factorization 2 := by
       rw [hC, hqw]
     rw [Nat.factorization_mul hc0 hl0, Nat.factorization_mul (by positivity) hw.pos.ne',
-      Finsupp.add_apply, Finsupp.add_apply, hl, hw2, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, add_apply, hl, hw2, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same] at h1
     omega
-  rw [hG, Nat.factorization_mul hc0 hodd2.pos.ne', Finsupp.add_apply, hcv, hodd2']
+  rw [hG, Nat.factorization_mul hc0 hodd2.pos.ne', add_apply, hcv, hodd2']
 
 include φ hZ hZodd h2 hJ in
 theorem exists_semidihedral_sylow_presentation [Finite G] (hq : Nat.card F % 4 = 3)

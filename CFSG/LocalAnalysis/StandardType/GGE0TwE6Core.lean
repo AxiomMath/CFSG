@@ -15,35 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem fixedSubgroup_conj_eq_centralizer {R : Type} [Group R] (x : R) :
-    CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set R) := by
-  change CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-    Subgroup.centralizer ({x} : Set R)
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
-private theorem isComponentOf_of_map_map {H G : Type*} [Group H] [Group G]
-    (f : H →* G) (hf : Function.Injective f) (L K : Subgroup H)
-    (h : IsComponentOf (L.map f) (K.map f)) : IsComponentOf L K := by
-  obtain ⟨hle, hsub, hq⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨k, hk, hfk⟩ := Subgroup.mem_map.mp (hle (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
-    rwa [hf hfk] at hk
-  · have h' := hsub.comap f
-    rwa [Subgroup.comap_map_eq_self_of_injective hf L,
-      Subgroup.comap_map_eq_self_of_injective hf K] at h'
-  · exact (CFSG.Assembly.IsQuasisimple.congr (L.equivMapOfInjective f hf)).2 hq
-
 theorem ggE0Model_twistedE6
     {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
@@ -102,7 +73,7 @@ theorem ggE0Model_twistedE6
   have hfix : CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup β =
       Subgroup.centralizer ({s} : Set C) := by
     rw [← hs]
-    exact fixedSubgroup_conj_eq_centralizer s
+    exact OddStandard.AltStdSec.lookup_fixedSubgroup_conj s
   have hcent : (MulAut.conj : C →* MulAut C).range ⊓ Subgroup.centralizer {β} =
       (Subgroup.centralizer {s}).map (MulAut.conj : C →* MulAut C) := by
     rw [← hs]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixInnerAux
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -149,7 +151,7 @@ theorem exists_pow_omega (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 =
     rw [show (ωu : K) = ω from rfl] at h1
     rw [h1] at hω
     have h3 : (3 : K) = 0 := by linear_combination hω
-    have h2 : (2 : K) = 0 := USixTwo.two_eq_zero hK
+    have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
     have h1' : (1 : K) = 0 := by linear_combination h3 - h2
     exact one_ne_zero h1'
   have hord : orderOf ωu = 3 := orderOf_eq_prime hω3 hωne
@@ -185,16 +187,16 @@ theorem pi_delta (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
       Equiv.Perm.permMatrix K σ⁻¹ := by
     rw [show (P : GL (Fin 6) K) = TauCeti.permutationGL σ from coe_permGLSU hK σ,
       TauCeti.permutationGL_coe]
-  have hPdiag : ∀ d : Fin 6 → Kˣ, (P : GL (Fin 6) K) * TauCeti.diagGL d =
-      TauCeti.diagGL (fun i => d (σ.symm i)) * (P : GL (Fin 6) K) :=
+  have hPdiag : ∀ d : Fin 6 → Kˣ, (P : GL (Fin 6) K) * Matrix.GeneralLinearGroup.diagonal d =
+      Matrix.GeneralLinearGroup.diagonal (fun i => d (σ.symm i)) * (P : GL (Fin 6) K) :=
     fun d => TauCeti.mul_diagGL_of_coe_eq_permMatrix (P : GL (Fin 6) K) σ⁻¹ hPcoe d
-  have hdiagU_gl : ∀ d : Fin 6 → Kˣ, (KFU.diagU d : GL (Fin 6) K) = TauCeti.diagGL d := by
-    intro d; apply Units.ext; rw [KFU.diagU_val, TauCeti.diagGL_coe]
+  have hdiagU_gl : ∀ d : Fin 6 → Kˣ, (KFU.diagU d : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal d := by
+    intro d; apply Units.ext; rw [KFU.diagU_val, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   have hzmat : A⁻¹ * ((P : GL (Fin 6) K) * A * (P : GL (Fin 6) K)⁻¹) =
       KFU.diagU (fun i => (a i)⁻¹ * a (σ.symm i)) := by
     have hAinv : A⁻¹ = KFU.diagU (a⁻¹) := by
       rw [← hAeq, hdiagU_gl a, hdiagU_gl (a⁻¹)]
-      exact (map_inv TauCeti.diagGL a).symm
+      exact (map_inv Matrix.GeneralLinearGroup.diagonal a).symm
     have h1 : (P : GL (Fin 6) K) * A * (P : GL (Fin 6) K)⁻¹ =
         KFU.diagU (fun i => a (σ.symm i)) := by
       rw [← hAeq, hdiagU_gl a, hPdiag]
@@ -304,8 +306,8 @@ theorem pi_delta (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
       rw [mem_largeEvenGUSet_iff hK]
       have hbar : ⇑(USixTwo.fieldDataFour hK).bar = fun y : K => y ^ 2 :=
         funext (USixTwo.fieldDataFour_bar hK)
-      rw [show (KFU.diagU d : GL (Fin 6) K) = TauCeti.diagGL d from hdiagU_gl d,
-        TauCeti.diagGL_coe]
+      rw [show (KFU.diagU d : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal d from hdiagU_gl d,
+        Matrix.GeneralLinearGroup.coe_diagonal_apply]
       exact diagonal_map_transpose_mul_eq_one (fun i => (d i : K))
         (fun i => congrArg (fun u : Kˣ => (u : K)) (USixTwo.cube_unit_eq_one hK (d i)))
     have hmem4 : A⁻¹ * (h3 : GL (Fin 6) K) * A ∈ LargeEvenSUGroup (Fin 6) K (2 ^ 1) := by
@@ -351,7 +353,7 @@ theorem pi_delta (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     have hK' : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
     exact CFSG.StandardType.TableBUE.center_proj_eq_bot hK' (by norm_num) (by norm_num)
   have hδz : piOf (K := K) θ (deltaElem hNL n b) = M ⟨KFU.diagU cvec, hzSU⟩ := by
-    apply conj_injective_of_center_eq_bot hcenter
+    apply LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hcenter
     rw [hconj1, hconj2]
   obtain ⟨k, hk⟩ := exists_pow_omega hK hω (c := cvec 0)
     (by simpa using hcube 0)
@@ -413,9 +415,9 @@ theorem pi_delta (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
       rw [show σ.symm 5 = (5 : Fin 6) from by decide]
       group
   have h3A : ((threeASU hω : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) : GL (Fin 6) K) =
-      TauCeti.diagGL vecU := by
+      Matrix.GeneralLinearGroup.diagonal vecU := by
     apply Units.ext
-    rw [coe_threeASU, TauCeti.diagGL_coe]
+    rw [coe_threeASU, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [threeAMatrix, vecU, ωu, Matrix.diagonal_apply_eq, Matrix.diagonal_apply_ne]

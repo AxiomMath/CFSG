@@ -13,15 +13,8 @@ public import CFSG.RankThree.CentralLift.ClassicalCenterTrivial
 public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
@@ -39,6 +32,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNo
 public import Certificates.Certificate119
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -72,7 +70,7 @@ theorem isLocallyBalancedAbs_projOrth (hQ : (QuadraticMap.polarBilin Q).Nondegen
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  have hinj := conj_injective_of_center_eq_bot_orth hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   obtain ⟨P, hPD, hPI, hPc⟩ := K133C.exists_inner_plane hp hO
     ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p D).2 hD) hcard
   set E₁ : Subgroup (ProjOrthDerived Q) :=
@@ -132,7 +130,7 @@ theorem crossCharFamAt_B_orth : CrossCharFamAt .B regimeBOrth := by
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.B r q, hv⟩ r q (Or.inl rfl)
   have hring : ringChar F = q.p :=
@@ -165,7 +163,7 @@ theorem crossCharFamAt_B_orth : CrossCharFamAt .B regimeBOrth := by
             rw [Units.val_one, one_mul]
             exact (coordinateOddIsometry r F).symm.map_app v)) hCLm
   have hO : OutStructure.OutPChain p (ProjOrthDerived (quadOdd r F)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaOdd_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaOdd_all hp hp2
       (statedClassicalModel_typeB_odd r q hv hq2 hr e.symm)).toChain
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_projOrth hQ hT hp hp3 hpl hCL hO)

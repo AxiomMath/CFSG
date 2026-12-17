@@ -9,36 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.SFM5
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 
-theorem isSubnormal_bot_or_eq {Y : Type} [Group Y] {A K : Subgroup Y} (h : IsSubnormal A K) :
-    IsSimpleGroup ↥K → A = ⊥ ∨ A = K := by
-  induction h with
-  | refl H => intro _; exact Or.inr rfl
-  | @step H M K' hHM hn hMK ih =>
-    intro hK'
-    rcases ih hK' with hM | hM
-    · exact Or.inl (le_bot_iff.1 (hM ▸ hHM))
-    · subst hM
-      have := hK'
-      rcases Subgroup.Normal.eq_bot_or_eq_top (H.subgroupOf M) with h1 | h1
-      · left
-        ext x
-        constructor
-        · intro hx
-          have hx' : (⟨x, hHM hx⟩ : ↥M) ∈ H.subgroupOf M := Subgroup.mem_subgroupOf.2 hx
-          rw [h1, Subgroup.mem_bot] at hx'
-          exact Subgroup.mem_bot.2 (congrArg Subtype.val hx')
-        · intro hx
-          rw [Subgroup.mem_bot] at hx
-          rw [hx]
-          exact H.one_mem
-      · right
-        exact le_antisymm hHM (Subgroup.subgroupOf_eq_top.1 h1)
-
-theorem nontrivial_of_isQuasisimple {G : Type} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    Nontrivial G := by
-  have : IsSimpleGroup (G ⧸ Subgroup.center G) := h.2
-  exact Function.Surjective.nontrivial (QuotientGroup.mk_surjective (s := Subgroup.center G))
-
 theorem nontrivial_of_quotient {G : Type} [Group G] (N : Subgroup G) [Nontrivial (G ⧸ N)] :
     Nontrivial G :=
   Function.Surjective.nontrivial (QuotientGroup.mk_surjective (s := N))
@@ -58,18 +28,6 @@ theorem card_psl2_ne_360 {F : Type} [Field F] [Finite F] (hF : 10 ≤ Nat.card F
   have hq2 : 99 ≤ Nat.card F ^ 2 - 1 := by omega
   have hbig : 10 * 99 ≤ Nat.card F * (Nat.card F ^ 2 - 1) := Nat.mul_le_mul hF hq2
   linarith
-
-theorem not_comp_of_solvable {Y : Type} [Group Y] [Finite Y] {X A : Subgroup Y}
-    (hX : Group.IsSolvable ↥X) (hA : CFSG.Open.GLAPComponent 3 X A) : False := by
-  have hp : Nat.Prime 3 := Nat.prime_three
-  have hAX : A ≤ X := hA.1
-  have : Group.IsSolvable ↥A :=
-    Group.isSolvable_of_surjective (f := (Subgroup.subgroupOfEquivOfLe hAX).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hAX).surjective
-  have hQ := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hA
-  have := nontrivial_of_isQuasisimple hQ
-  have hlt : commutator (PQuot 3 A) < ⊤ := Group.IsSolvable.commutator_lt_top_of_nontrivial (PQuot 3 A)
-  exact absurd hQ.1 (ne_of_lt hlt)
 
 theorem card_of_isA6 (i : TauCeti.CFSGIndex) (hi : CFSG.LocalAnalysis.GLTheoremA.S8.isA6 i) :
     Nat.card i.Group = 360 := by
@@ -138,31 +96,6 @@ theorem catalogIs_three18 {S : Type} [Group S] [Finite S]
       · exact (show False from hi).elim
     | _ => exact (show False from hi).elim
 
-theorem isPGroup_center_of_glaPPrimeCore_eq_bot {Y : Type} [Group Y] [Finite Y]
-    (hO : CFSG.Open.GLAPPrimeCore 3 Y = ⊥) : IsPGroup 3 ↥(Subgroup.center Y) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [IsPGroup.iff_card]
-  refine ⟨(Nat.card ↥(Subgroup.center Y)).primeFactorsList.length, ?_⟩
-  refine Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' ?_
-  intro d hd hdvd
-  by_contra hd3
-  have : Fact d.Prime := ⟨hd⟩
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' d hdvd
-  have hwc : (w : Y) ∈ Subgroup.center Y := w.2
-  have hN : Subgroup.zpowers (w : Y) ≤ Subgroup.center Y := Subgroup.zpowers_le.2 hwc
-  have hNn : (Subgroup.zpowers (w : Y)).Normal := Subgroup.normal_of_le_center hN
-  have hcop : Nat.Coprime 3 (Nat.card (Subgroup.zpowers (w : Y))) := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hw]
-    exact (Nat.coprime_primes Nat.prime_three hd).2 (Ne.symm hd3)
-  have hmem : Subgroup.zpowers (w : Y) ∈ {K : Subgroup Y | K.Normal ∧ Nat.Coprime 3 (Nat.card K)} :=
-    ⟨hNn, hcop⟩
-  have hle : Subgroup.zpowers (w : Y) ≤ CFSG.Open.GLAPPrimeCore 3 Y := le_sSup hmem
-  rw [hO] at hle
-  have hw1 : (w : Y) = 1 := Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers _))
-  have hd1 : d = 1 := by
-    rw [← hw, ← Subgroup.orderOf_coe, hw1, orderOf_one]
-  exact hd.one_lt.ne' hd1
-
 theorem not_comp_A6_of_simple {Y : Type} [Group Y] [Finite Y] {X A : Subgroup Y} {F₀ : Type}
     [Field F₀] [Finite F₀] {k : ℕ} (hk : 3 ≤ k) (hF₀ : Nat.card F₀ = 3 ^ k)
     (e : ↥X ≃* StatedProj (StatedSL 2 F₀)) (hA : CFSG.Open.GLAPComponent 3 X A) :
@@ -205,7 +138,7 @@ theorem not_comp_A6_of_simple {Y : Type} [Group Y] [Finite Y] {X A : Subgroup Y}
   rcases isSubnormal_bot_or_eq hA.2.1 hX with hbot | htop
   · exfalso
     rw [hbot] at hQ0
-    have := nontrivial_of_isQuasisimple hQ0
+    have := UniquenessCase.PartTwo.s16h_nontrivial_of_isQuasisimple hQ0
     exact not_nontrivial_bot (nontrivial_of_quotient (CFSG.Open.GLAPPrimeCore 3 ↥(⊥ : Subgroup Y)))
   · rw [htop] at hQ0 hcat
     have eQ : PQuot 3 X ≃* ↥X :=

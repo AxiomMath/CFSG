@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.SU.SU4P189
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem prop189_rank3 (hKI1 : K.KI1r3) (hKI2 : K.KI2) : Prop189Rank3Stmt := by
   have hx2 : x * x = 1 := by rw [← pow_two]; exact hc.hx ▸ pow_orderOf_eq_one x
   have hGH : SU0.GHGroup (Mbar M) :=
     SU0.GHGroup.of_kgh_quotient h.kgh h.maximal.1 (pPrimeCore 2 ↥M)
-  have hO : pPrimeCore 2 (Mbar M) = ⊥ := GLS.pPrimeCore_quotient_eq_bot (↥M)
+  have hO : pPrimeCore 2 (Mbar M) = ⊥ := pPrimeCore_quotient_pPrimeCore (↥M)
   obtain ⟨T, hT⟩ := exists_sylow_barImage M hSyl
   have hrank : Open.twoRank (Mbar M) = 3 :=
     (pRank_sylow_eq_twoRank_hbar S hSM).symm.trans hrank3
@@ -52,7 +53,7 @@ theorem prop189_rank3 (hKI1 : K.KI1r3) (hKI2 : K.KI2) : Prop189Rank3Stmt := by
     rw [this, map_one]
   obtain ⟨K', hK1, hK2, hK3, hK4, hK5⟩ := hc.K_ex
   have hV4 : IsFour M V := hc.iso.isFour
-  have hVgen : V = zpowers x ⊔ zpowers z := by rw [hc.gen, closure_pair_eq]
+  have hVgen : V = zpowers x ⊔ zpowers z := by rw [hc.gen, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
   have hrk2 : Open.pRank 2 (centralizer ({xb} : Set (Mbar M))) = 2 :=
     pRank_centralizer_xbar M hxM hx2 hc.syl_c hV4 hVgen hK1 hK3 hK4 hK5
   obtain ⟨p, f, hp, hp2, hL, hPGL⟩ :=

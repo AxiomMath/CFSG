@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMonomial
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherDescents
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherInvariant
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,7 +31,7 @@ theorem IsMonomial.inv {g : SpecialLinearGroup (Fin n) K} {w : Equiv.Perm (Fin n
   obtain ⟨c, hc⟩ := h
   refine ⟨fun k => (c (w⁻¹ k))⁻¹, fun k => ?_⟩
   have h1 := hc (w⁻¹ k)
-  rw [perm_apply_inv] at h1
+  rw [evenb_apply_inv_self] at h1
   have hinv : ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       (g : Matrix (Fin n) (Fin n) K) = 1 := by
     rw [← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one]
@@ -80,7 +81,7 @@ theorem IsMonomial.exists_diagonal {M M' : SpecialLinearGroup (Fin n) K}
 
 theorem transvection_mem_upperTriangular {a b : Fin n} (h : a < b) (t : K) :
     SpecialLinearGroup.transvection h.ne t ∈ upperTriangular n K :=
-  unitriangular_le_upperTriangular n K (transvection_mem_unitriangular h t)
+  unitriangular_le_upperTriangular n K (QuasithinUnique.K1.transvection_mem_unitriangular h t)
 
 theorem adjSwap_inv (i : ℕ) : (adjSwap n i)⁻¹ = adjSwap n i :=
   inv_eq_of_mul_eq_one_right (adjSwap_mul_self i)
@@ -105,8 +106,8 @@ theorem reduced_word_extraction (A : Subgroup (SpecialLinearGroup (Fin n) K)) :
       set a := w⁻¹ y
       set b := w⁻¹ x
       have hab : a < b := hdesc
-      have hwa : w a = y := perm_apply_inv w y
-      have hwb : w b = x := perm_apply_inv w x
+      have hwa : w a = y := evenb_apply_inv_self w y
+      have hwb : w b = x := evenb_apply_inv_self w x
       have hlow : SpecialLinearGroup.transvection (i := y) (j := x) hxy.ne' 1 ∈ A := by
         have h1 := hwB _ (transvection_mem_upperTriangular hab ((c b : K) * (c a : K)⁻¹))
         rw [monomial_conj_transvection (M := signedPermutation n K w) hc hab.ne] at h1

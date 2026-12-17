@@ -201,7 +201,7 @@ theorem e7Emb_hVec (k : Fin Tag.E7.rank) :
 theorem e7Emb_rootVec (β : Fin Tag.E7.rank → ℤ) :
     e7Emb τ K (rootVec Tag.E7 K β) = rootVec τ K (e7Lat τ β) := by
   by_cases hβ : IsRoot Tag.E7 β
-  · rw [rootVec_eq_single_of_isRoot hβ, rootVec_eq_single_of_isRoot (isRoot_e7Lat_iff.2 hβ),
+  · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_e7Lat_iff.2 hβ),
       e7Emb_single]
     rfl
   · rw [rootVec, dite_eq_right hβ, rootVec, dite_eq_right (mt isRoot_e7Lat_iff.1 hβ), map_zero]

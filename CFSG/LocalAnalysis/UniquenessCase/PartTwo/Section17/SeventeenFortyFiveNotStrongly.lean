@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.CartanProductRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.CartanRankBridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveComponents
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -22,10 +23,10 @@ theorem s17_45_center_bar2_eq_bot {D : Data G} {L : Subgroup G} {n : ℕ}
   have hq : CFSG.Open.IsQuasisimple (Bar2 L) := hL.2.2
   rcases hshape with hL2 | hSz
   · have : IsSimpleGroup (Bar2 L) := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
-    exact uc22p21k_center_eq_bot hq
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
   · have : IsSimpleGroup (Bar2 L) :=
       CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hSz
-    exact uc22p21k_center_eq_bot hq
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
 
 theorem s17_45_borelChevOver {D : Data G} {L : Subgroup G} {n : ℕ} (hL : L ∈ calC D.M)
     (hshape : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n)
@@ -118,7 +119,7 @@ theorem s17_45_exists_not_strongly {D : Data G}
   ·
     have hn2 : 2 ≤ n := by
       rcases hshape with hL2 | hSz
-      · exact s13_two_le_of_isL2 hL2
+      · exact UC22.two_le_of_isL2 hL2
       · have h3 := CFSG.LocalAnalysis.EvenBN.GMSK.three_le_of_lieModel_twistedB2 hSz
         omega
     obtain ⟨r, hr, hrdvd⟩ := s13_exists_prime_dvd (show 1 < n by omega)

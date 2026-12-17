@@ -40,12 +40,12 @@ theorem exists_basis_eigenvectors_of_pow_three {F : Type} [Field F] {n : ℕ} {�
     ∃ (b : Module.Basis (Fin n) F (Fin n → F)) (a : Fin n → ZMod 3),
       ∀ i, x *ᵥ b i = (ω ^ (a i).val) • b i := by
   have hpow : Matrix.toLin' x ^ 3 = 1 := by
-    rw [← Matrix.toLin'_pow, hx, Matrix.toLin'_one, Module.End.one_eq_id]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hx, Matrix.mulVecLin_one, Module.End.one_eq_id]
   have hcubeId : ∀ w : Fin n → F, Matrix.toLin' x (Matrix.toLin' x (Matrix.toLin' x w)) = w := by
     intro w
     have hx' : x * (x * x) = 1 := by rw [← pow_three, hx]
     have hx'' : x * x * x = 1 := by rw [← pow_three', hx]
-    simp only [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hx', Matrix.one_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hx', Matrix.one_mulVec]
   obtain ⟨b, μ, hb⟩ := CFSG.RankThree.PartOne.exists_basis_common_eigenvectors_of_pow_eq_one
     (isPrimitiveRoot_three_of_sq_add_add_one hω h3) (fun _ : Unit => Matrix.toLin' x)
     (fun _ _ => Commute.refl _) (fun _ => hpow)
@@ -64,9 +64,9 @@ theorem exists_basis_eigenvectors_of_pow_three {F : Type} [Field F] {n : ℕ} {�
   choose a ha using fun j => exists_zmod_three_pow_eq hω (hcube j)
   let e : Fin (Module.finrank F (Fin n → F)) ≃ Fin n := finCongr (Module.finrank_fin_fun F)
   refine ⟨b.reindex e, fun i => a (e.symm i), fun i => ?_⟩
-  have hj : Matrix.toLin' x (b (e.symm i)) = μ () (e.symm i) • b (e.symm i) :=
+  have hj : x *ᵥ b (e.symm i) = μ () (e.symm i) • b (e.symm i) :=
     hb () (e.symm i)
-  rw [Module.Basis.reindex_apply, ← Matrix.toLin'_apply, hj, ← ha (e.symm i)]
+  rw [Module.Basis.reindex_apply, hj, ← ha (e.symm i)]
 
 theorem exists_diagonal_of_pow_three {F : Type} [Field F] {n : ℕ} {ω : F}
     (hω : ω ^ 2 + ω + 1 = 0) (h3 : (3 : F) ≠ 0) {x : Matrix (Fin n) (Fin n) F}

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenEightTorus
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenEightTwoA
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenEightTwoB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_le_isSylowIn_inf_centralizer_eq_NOf (h : Hyp64 n M V₀ V g) {Y :
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, hy₀, pow_one]
   obtain ⟨Q, hQ, hZQ⟩ := exists_isSylowIn_ge p (le_sup_left : Z ≤ Z ⊔ F11.CTilde M V₀ V) hZp
   have hZM : Z ≤ LOf V g ⊓ M := fun z hz => ⟨(hY.1.1 (hZY hz)).1.1, (hY.1.1 (hZY hz)).1.2⟩
-  have hsupM : Z ⊔ F11.CTilde M V₀ V ≤ M := sup_le (hZM.trans inf_le_right) (cTilde_le_M _ _ _)
+  have hsupM : Z ⊔ F11.CTilde M V₀ V ≤ M := sup_le (hZM.trans inf_le_right) (UniquenessCase.PartTwo.c8_cTilde_le _ _ _)
   have hQM : Q ≤ M := hQ.le.trans hsupM
   refine ⟨Z, Q, hZY, hZQ, hQ, ?_⟩
   exact inf_centralizer_eq_of_isPGroup hp2 h.elemAbelian h.le
@@ -81,10 +82,10 @@ theorem exists_isSylowIn_preBarSub_le_normalizer (h : Hyp64 n M V₀ V g) (hgen 
     obtain ⟨c, hc, hcx⟩ := hfr x hx
     refine ⟨c, hc, X.mul_mem (X.inv_mem (hCX hc)) hx, ?_⟩
     have hcxM : c⁻¹ * x ∈ M := hXM' (X.mul_mem (X.inv_mem (hCX hc)) hx)
-    have := mem_normalizer_inf_centralizer_of_mem_normalizer
+    have := mem_N_CLE
       (h.normalizer_eq.symm.le hcxM) hcx
     rwa [hCVQ] at this
-  have hsupM : Z ⊔ C ≤ M := sup_le hZM (cTilde_le_M _ _ _)
+  have hsupM : Z ⊔ C ≤ M := sup_le hZM (UniquenessCase.PartTwo.c8_cTilde_le _ _ _)
   have hCn : (C.subgroupOf (Z ⊔ C)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_right).2 (hsupM.trans hMC)
   have hS := hQ.inf_normal le_sup_right hCn

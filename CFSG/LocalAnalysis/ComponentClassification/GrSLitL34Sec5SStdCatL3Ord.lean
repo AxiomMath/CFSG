@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdOrder
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsPFBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,10 +38,10 @@ theorem isComponent_and_lieModel_of_simple_psl_three {X : Type} [Group X] [Finit
     (hL : LieModel P .PSL 3 2 n) : IsComponent P ∧ LieModel (P ⧸ center P) .PSL 3 2 n := by
   have h4 : 4 ∣ Nat.card P := (show (4 : ℕ) ∣ 2 ^ (3 * n) from
     (Nat.pow_dvd_pow 2 (by omega : 2 ≤ 3 * n))).trans (pow_dvd_card_of_lieModel_psl_three hn hL)
-  have hna : ∃ a b : P, a * b ≠ b * a := L34PF.nonabelian_of_simple_of_four_dvd h4
-  have hZ : center P = ⊥ := CatLeaf.center_eq_bot_of_simple hna
-  exact ⟨⟨L34PF.isQuasisimple_of_simple hna, hP.choose_spec.2.1⟩,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+  have hna : ∃ a b : P, a * b ≠ b * a := exists_ne_comm_of_simple h4
+  have hZ : center P = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  exact ⟨⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna, hP.choose_spec.2.1⟩,
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hL⟩
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

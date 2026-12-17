@@ -22,7 +22,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossOmega
 import CFSG.LargeExtraspecial.DWFldLinear
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -41,16 +40,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.LargeExtraspecial.Types
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
@@ -63,10 +54,14 @@ import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Timmesfeld.Outcome
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.Foundations.Catalog
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -323,7 +318,7 @@ theorem pRank_chev_D (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group
   have : Fintype K' := Fintype.ofFinite K'
   have hKc : Fintype.card K' = 2 ^ Q.exponent := by
     rw [Fintype.card_eq_nat_card, hcard, hQ]
-  have : CharP K' 2 := CFSG.LargeExtraspecial.DW.charP_two_of_card_eq (f := Q.exponent)
+  have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := Q.exponent)
     (by rw [hcard, hQ])
   have hpK : ¬ r ∣ Fintype.card K' := by
     rw [hKc]
@@ -416,7 +411,7 @@ theorem pRank_chev_twistedD (hG : CFSG.Open.GriessAllModelsStatement) {K : Type}
   have : Fintype K' := Fintype.ofFinite K'
   have hKc : Fintype.card K' = 2 ^ Q.exponent := by
     rw [Fintype.card_eq_nat_card, hcard, hQ]
-  have : CharP K' 2 := CFSG.LargeExtraspecial.DW.charP_two_of_card_eq (f := Q.exponent)
+  have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := Q.exponent)
     (by rw [hcard, hQ])
   have hpK : ¬ r ∣ Fintype.card K' := by
     rw [hKc]

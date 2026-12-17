@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section4F
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,7 +129,7 @@ theorem mem_centralizer_Q_of_coprime
   ·
     have hyT : y ∈ Subgroup.normalizer (s.T : Set G) := h1 ▸ hy
     have h3 : y ^ 3 ∈ Subgroup.centralizer (s.T : Set G) := by
-      have := centralizer_subgroupOf_normalizer_normal s.T
+      have := centralizer_normal_normalizer s.T
       have h2 := Subgroup.pow_index_mem ((Subgroup.centralizer (s.T : Set G)).subgroupOf
         (Subgroup.normalizer (s.T : Set G))) (⟨y, hyT⟩ : Subgroup.normalizer (s.T : Set G))
       rw [← Subgroup.relIndex, s.relIndex_centralizer_T_normalizer_T hp,

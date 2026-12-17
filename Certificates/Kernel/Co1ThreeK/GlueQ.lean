@@ -16,49 +16,14 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance Timmesfeld.Co1Leaf
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T (lG wG eltG aGA SplitData qG Qg root
   mem_expVecs_iff)
 
-theorem expVecs_nodupK (p : ℕ) : ∀ r, (expVecs p r).Nodup
-  | 0 => List.nodup_singleton _
-  | r + 1 => by
-    rw [expVecs, List.nodup_flatMap]
-    refine ⟨fun e _ => List.Nodup.map (fun k k' h => by simpa using h) List.nodup_range, ?_⟩
-    refine (expVecs_nodupK p r).imp fun {a b} hne x hx hx' => hne ?_
-    obtain ⟨k, -, rfl⟩ := List.mem_map.1 hx
-    obtain ⟨k', -, h⟩ := List.mem_map.1 hx'
-    exact (List.append_inj' h rfl).1.symm
-
-theorem six_of_length {l : List ℕ} (h : l.length = 6) :
-    ∃ x0 x1 x2 x3 x4 x5, l = [x0, x1, x2, x3, x4, x5] := by
-  rcases l with _ | ⟨x0, _ | ⟨x1, _ | ⟨x2, _ | ⟨x3, _ | ⟨x4, _ | ⟨x5, _ | ⟨x6, l⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp only [List.length_cons, List.length_nil] at h <;>
-    first | omega | exact ⟨_, _, _, _, _, _, rfl⟩
-
 theorem aGA_eq_aK : aGA = [aK 0 (by norm_num), aK 1 (by norm_num), aK 2 (by norm_num),
     aK 3 (by norm_num), aK 4 (by norm_num), aK 5 (by norm_num)] := rfl
-
-theorem eltG_six (g0 g1 g2 g3 g4 g5 : ↥GA) (x0 x1 x2 x3 x4 x5 : ℕ) :
-    eltG [g0, g1, g2, g3, g4, g5] [x0, x1, x2, x3, x4, x5] =
-      g0 ^ x0 * g1 ^ x1 * g2 ^ x2 * g3 ^ x3 * g4 ^ x4 * g5 ^ x5 := by
-  simp only [eltG, List.zip_cons_cons, List.zip_nil_right, List.foldl_cons, List.foldl_nil,
-    one_mul]
 
 theorem epM_six {M : Type*} [Monoid M] (f : ℕ → M) (v : ℕ) :
     epM f 3 [0, 1, 2, 3, 4, 5] v 1 = f 0 ^ (v % 3) * f 1 ^ (v / 3 % 3) * f 2 ^ (v / 3 / 3 % 3) *
       f 3 ^ (v / 3 / 3 / 3 % 3) * f 4 ^ (v / 3 / 3 / 3 / 3 % 3) *
         f 5 ^ (v / 3 / 3 / 3 / 3 / 3 % 3) := by
   simp only [epM, one_mul]
-
-theorem coe_eltG_six (x0 x1 x2 x3 x4 x5 : ℕ) :
-    (eltG aGA [x0, x1, x2, x3, x4, x5] : GL24) =
-      a 0 ^ x0 * a 1 ^ x1 * a 2 ^ x2 * a 3 ^ x3 * a 4 ^ x4 * a 5 ^ x5 := by
-  rw [aGA_eq_aK, eltG_six]
-  simp only [Subgroup.coe_mul, Subgroup.coe_pow]
-  rfl
-
-theorem eProd_six (b : Fin 6 → ZMod 3) :
-    eProd b = a 0 ^ (b 0).val * a 1 ^ (b 1).val * a 2 ^ (b 2).val * a 3 ^ (b 3).val *
-      a 4 ^ (b 4).val * a 5 ^ (b 5).val := by
-  simp only [eProd, List.finRange_succ, List.finRange_zero, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_assoc]
-  rfl
 
 section Split
 
@@ -68,15 +33,15 @@ theorem eltG_six_inj {x0 x1 x2 x3 x4 x5 y0 y1 y2 y3 y4 y5 : ℕ} (hx0 : x0 < 3) 
     (h : eltG aGA [x0, x1, x2, x3, x4, x5] = eltG aGA [y0, y1, y2, y3, y4, y5]) :
     [x0, x1, x2, x3, x4, x5] = [y0, y1, y2, y3, y4, y5] := by
   have e := congrArg Subtype.val h
-  rw [coe_eltG_six, coe_eltG_six] at e
+  rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.coe_eltG_aGA, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.coe_eltG_aGA] at e
   have ex : eProd ![(x0 : ZMod 3), x1, x2, x3, x4, x5] =
       a 0 ^ x0 * a 1 ^ x1 * a 2 ^ x2 * a 3 ^ x3 * a 4 ^ x4 * a 5 ^ x5 := by
-    rw [eProd_six]
+    rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.eProd_eq_six]
     simp only [Matrix.cons_val, ZMod.val_natCast, Nat.mod_eq_of_lt hx0, Nat.mod_eq_of_lt hx1,
       Nat.mod_eq_of_lt hx2, Nat.mod_eq_of_lt hx3, Nat.mod_eq_of_lt hx4, Nat.mod_eq_of_lt hx5]
   have ey : eProd ![(y0 : ZMod 3), y1, y2, y3, y4, y5] =
       a 0 ^ y0 * a 1 ^ y1 * a 2 ^ y2 * a 3 ^ y3 * a 4 ^ y4 * a 5 ^ y5 := by
-    rw [eProd_six]
+    rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.eProd_eq_six]
     simp only [Matrix.cons_val, ZMod.val_natCast, Nat.mod_eq_of_lt hy0, Nat.mod_eq_of_lt hy1,
       Nat.mod_eq_of_lt hy2, Nat.mod_eq_of_lt hy3, Nat.mod_eq_of_lt hy4, Nat.mod_eq_of_lt hy5]
   have hb := @eHom_injective (Multiplicative.ofAdd ![(x0 : ZMod 3), x1, x2, x3, x4, x5])
@@ -121,7 +86,7 @@ theorem eSplitK : SplitData (Co1T.Native.aGens ()) aGA where
   nodup := by
     have hlen : (Co1T.Native.aGens ()).length = 6 := by simp [Co1T.Native.aGens]
     rw [hlen]
-    refine List.Nodup.map_on (fun x hx y hy hxy => ?_) (expVecs_nodupK 3 6)
+    refine List.Nodup.map_on (fun x hx y hy hxy => ?_) (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.nodup_expVecs 3 6)
     have e : eltG aGA x = eltG aGA y := by
       have h1 := Co1T.mrep_eltR Co1T.aGens_rep x
       have h2 := Co1T.mrep_eltR Co1T.aGens_rep y
@@ -129,8 +94,8 @@ theorem eSplitK : SplitData (Co1T.Native.aGens ()) aGA where
       exact Subtype.ext (h1.eq h2)
     obtain ⟨hlx, hx3⟩ := mem_expVecs_iff.1 hx
     obtain ⟨hly, hy3⟩ := mem_expVecs_iff.1 hy
-    obtain ⟨x0, x1, x2, x3, x4, x5, rfl⟩ := six_of_length hlx
-    obtain ⟨y0, y1, y2, y3, y4, y5, rfl⟩ := six_of_length hly
+    obtain ⟨x0, x1, x2, x3, x4, x5, rfl⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.exists_six_of_length hlx
+    obtain ⟨y0, y1, y2, y3, y4, y5, rfl⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.exists_six_of_length hly
     exact eltG_six_inj (hx3 _ (by simp)) (hx3 _ (by simp)) (hx3 _ (by simp)) (hx3 _ (by simp))
       (hx3 _ (by simp)) (hx3 _ (by simp)) (hy3 _ (by simp)) (hy3 _ (by simp)) (hy3 _ (by simp))
       (hy3 _ (by simp)) (hy3 _ (by simp)) (hy3 _ (by simp)) e
@@ -144,7 +109,7 @@ end Split
 section Codes
 
 theorem eQ_eltG (v : ℕ) : eQ nodeK v = eltG aGA (digK v) := by
-  rw [eQ, epM_six, aGA_eq_aK, digK, eltG_six, nodeK_a (i := 0) (by norm_num),
+  rw [eQ, epM_six, aGA_eq_aK, digK, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.eltG_six_mul, nodeK_a (i := 0) (by norm_num),
     nodeK_a (i := 1) (by norm_num), nodeK_a (i := 2) (by norm_num),
     nodeK_a (i := 3) (by norm_num), nodeK_a (i := 4) (by norm_num),
     nodeK_a (i := 5) (by norm_num)]
@@ -193,10 +158,6 @@ theorem Qg_eq : Qg = Subgroup.closure ({nodeK 0, nodeK 1, nodeK 2, nodeK 3, node
   ext x
   simp
 
-theorem card_QgK : Nat.card Qg = 3 ^ 9 := by
-  rw [Qg_eq]
-  exact card_closure qHypK eQ_injK
-
 theorem fusion_rootK {t : ↥GA} (ht : t ∈ Qg) (hto : orderOf t = 3) :
     t ∈ eSplitK.T ∨ ∃ j, (j = 0 ∨ j = 1 ∨ j = 2) ∧ ∃ g : ↥GA, t = g * root j * g⁻¹ := by
   rw [Qg_eq] at ht
@@ -213,11 +174,11 @@ theorem fusion_rootK {t : ↥GA} (ht : t ∈ Qg) (hto : orderOf t = 3) :
     simp only [Bool.and_eq_true] at hRP
     have hlen : FM.RP.length = 42 := by
       have h1 : lenL FM.RP = 42 := Nat.eq_of_beq_eq_true hRP.1.1
-      rwa [CFSG.KC.Co1Cl.lenL_eq] at h1
+      rwa [CFSG.KC.Co1Sub.lenL_eq_length] at h1
     obtain ⟨i, hi, hri⟩ := List.getElem_of_mem hr
     have hi42 : i < 42 := hlen ▸ hi
     have hget : getL 0 FM.RP i = r := by
-      rw [CFSG.KC.Co1Cl.getL_eq, List.getD_eq_getElem _ _ hi]
+      rw [CFSG.Sporadic.Co1.Module.Odd.getL73, List.getD_eq_getElem _ _ hi]
       exact hri
     subst hget
     obtain ⟨hj, -, hlet, he⟩ := rep_root qHypK hi42

@@ -5,6 +5,7 @@ import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.Goldschmidt.Steps.Sec82Tools
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,7 +32,7 @@ theorem omega1_le {W : Subgroup Y} {hW : ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' 
 omit [Finite Y] in
 theorem isElemAbelian_omega1 {W : Subgroup Y} {hW : ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' * w} :
     IsElemAbelian p (omega1 p W hW) :=
-  (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).2
+  (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).2
     ⟨fun _a ha b hb => hW _a ha.1 b hb.1, fun _a ha => ha.2⟩
 
 theorem comm_comp (h : SplitCfg p P x) (C : ComponentIndex Y) :
@@ -101,7 +102,7 @@ theorem omegaComp_central (h : SplitCfg p P x) (C : ComponentIndex Y) {n q : Y}
 theorem Vsub_le : Vsub p P ≤ P ⊓ layer Y := fun _ ha => ha.1
 
 theorem isElemAbelian_Vsub : IsElemAbelian p (Vsub p P) :=
-  (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).2
+  (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).2
     ⟨fun _a ha _b hb => hb.2.2 _a (layer_inf_le_compKer ha.1), fun _a ha => ha.2.1⟩
 
 theorem conj_mem_Vsub {g v : Y} (hg : g ∈ P) (hv : v ∈ Vsub p P) : g * v * g⁻¹ ∈ Vsub p P := by
@@ -193,15 +194,15 @@ theorem W_eq_bot (h : SplitCfg p P x) {W : Subgroup Y} (hWQ : W ≤ compKer P)
   have hE : IsElemAbelian p (V ⊔ W1) := hVe.sup_of_commute hW1e hVW1
   have hEP : V ⊔ W1 ≤ P := sup_le (hVA.trans inf_le_left) (omega1_le.trans hWP)
   have hxE : x ∈ normalizer ((V ⊔ W1 : Subgroup Y) : Set Y) := by
-    refine CFSG.Goldschmidt.Sec82.mem_normalizer_of_conj_mem fun e he => ?_
+    refine mem_normalizer_of_forall fun e he => ?_
     have hle : V ⊔ W1 ≤ (V ⊔ W1).comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun v hv => ?_) (fun w hw => ?_)
-      · exact mem_sup_left (hVx v hv)
-      · exact mem_sup_right (hW1x w hw)
+      · exact Subgroup.mem_sup_left (hVx v hv)
+      · exact Subgroup.mem_sup_right (hW1x w hw)
     exact hle he
   have hbound := h.rank_le _ hEP hE hxE
   have hinj : Function.Injective (fun vw : ↥V × ↥W1 =>
-      (⟨(vw.1 : Y) * vw.2, mul_mem (mem_sup_left vw.1.2) (mem_sup_right vw.2.2)⟩ : ↥(V ⊔ W1))) := by
+      (⟨(vw.1 : Y) * vw.2, mul_mem (Subgroup.mem_sup_left vw.1.2) (Subgroup.mem_sup_right vw.2.2)⟩ : ↥(V ⊔ W1))) := by
     rintro ⟨v, w⟩ ⟨v', w'⟩ hvw
     have h1 : (v : Y) * w = v' * w' := congrArg Subtype.val hvw
     have h2 : (v' : Y)⁻¹ * v = w' * (w : Y)⁻¹ := by

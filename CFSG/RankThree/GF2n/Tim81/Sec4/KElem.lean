@@ -42,9 +42,9 @@ theorem conjSubgroup_ne_self (h : RootHyp M V) {h₀ : G}
   intro hV
   have hhM : h₀ ∈ M := by
     rw [← h.toHyp.normalizer_eq]
-    exact conjSubgroup_eq_self_iff.mp hV
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hV
   have hPh : conjSubgroup h₀ (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hhM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hhM)
   apply hnM
   rw [hH, hPh, sup_idem]
   exact h.toHyp.Pc_le_M
@@ -64,7 +64,7 @@ theorem conjSubgroup_inf_Pc_eq_bot (h : RootHyp M V) {h₀ : G}
     apply hne
     have h := congrArg (conjSubgroup h₀) hbot
     rw [conjSubgroup_inf, conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] at h
-    rw [h, conjSubgroup_eq_bot_iff.mpr rfl]
+    rw [h, LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mpr rfl]
   have hV := conj_eq_of_inf_conj_Pc_ne_bot h (g := h₀⁻¹) hne'
   apply conjSubgroup_ne_self h hH hnM
   have h1 : conjSubgroup h₀ (conjSubgroup h₀⁻¹ V) = conjSubgroup h₀ V := by rw [hV]
@@ -312,19 +312,19 @@ private theorem frattini_kOf_eq_bot (h : RootHyp M V) (hPH : Pc M V ≤ H) {h₀
     exact kPart_le_V h
   have hPhi_normal : H ≤ Subgroup.normalizer (inSubgroup frattini (kOf V H) : Set G) :=
     fun g hg => mem_normalizer_inSubgroup_frattini (le_normalizer_kOf V H hg)
-  obtain ⟨x, hxH, hxM⟩ := IsConcreteLE.not_le_iff_exists.mp hnM
+  obtain ⟨x, hxH, hxM⟩ := not_le_iff_exists_mem_notMem.mp hnM
   have hTI : V ⊓ conjSubgroup x V = ⊥ := by
     rcases h.toHyp.ti x with hbot | heq
     · exact hbot
     · exfalso
       have hne : V ⊓ conjSubgroup x V ≠ ⊥ := by rw [heq]; exact h.toHyp.ne_bot
       have hxN : x ∈ Subgroup.normalizer (V : Set G) :=
-        conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI h.toHyp.ti hne)
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI h.toHyp.ti hne)
       exact hxM (h.toHyp.normalizer_eq ▸ hxN)
   have hPhi_le_conj : inSubgroup frattini (kOf V H) ≤ conjSubgroup x V := by
     have hxN : x ∈ Subgroup.normalizer (inSubgroup frattini (kOf V H) : Set G) := hPhi_normal hxH
     have heq : conjSubgroup x (inSubgroup frattini (kOf V H)) = inSubgroup frattini (kOf V H) :=
-      conjSubgroup_eq_self_iff.mpr hxN
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hxN
     calc inSubgroup frattini (kOf V H)
         = conjSubgroup x (inSubgroup frattini (kOf V H)) := heq.symm
       _ ≤ conjSubgroup x V := Subgroup.map_mono hPhi_le_V

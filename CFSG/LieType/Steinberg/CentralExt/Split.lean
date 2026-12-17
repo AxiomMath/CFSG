@@ -251,3 +251,18 @@ theorem existsUnique_section_of_sl2 (hk : ringChar k ≠ 2)
 end OddCharacteristic
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open scoped commutatorElement
+variable {Y : Type*} [Group Y]
+
+public theorem i253_isElementaryAbelian {A : Subgroup Y} (hA : IsElemAbelian 3 A) :
+    CFSG.IsElementaryAbelian 3 ↥A where
+  is_comm := hA.1.is_comm
+  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
+    Subtype.ext (by simpa using hA.2 x x.2)
+
+end CFSG.HardMathSupport.Solomon.Coordinator

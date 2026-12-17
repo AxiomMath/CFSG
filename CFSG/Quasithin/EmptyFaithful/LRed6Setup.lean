@@ -15,9 +15,6 @@ open scoped commutatorElement
 namespace LRed6
 
 
-theorem isPerfect_statedSL_three_two : Group.IsPerfect ↥(CFSG.Open.StatedSL 3 (ZMod 2)) :=
-  CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le (by norm_num) (ZMod 2)
-
 section Index
 
 variable {D X : Type*} [Group D] [Finite D] [Group X] (ρ : D →* X)
@@ -71,7 +68,7 @@ theorem inspectB51Rem153_of_b56
   have hJle : thompsonJ G₀ ≤ G₀ := B6.thompsonJ_le G₀
   have hJN : thompsonJ G₀ ≤ Subgroup.normalizer (V0_153 T Mc M E s : Set G) := hJle.trans hIN
   have hB53 : B53Hyp (autI hV0 (thompsonJ G₀)) :=
-    b53Hyp_autI_thompsonJ hV0 hIN hVI Qb hQ hD (sqtkGroup_of_le hSQ hJle)
+    b53Hyp_autI_thompsonJ hV0 hIN hVI Qb hQ hD (InternalSec.sqtkGroup_mono hSQ hJle)
   have hmapN : (barQ G₀ Qb (thompsonJ G₀)).map ρ = autI hV0 (thompsonJ G₀) :=
     map_rhoOf_barQ hV0 hIN Qb hQ hJle
   have hXI : XE153 E ≤ G₀ := (le_sup_left : XE153 E ≤ G2_153 T E).trans le_sup_right
@@ -183,7 +180,7 @@ theorem inspectB51Rem153_of_b56
     rw [h1, ← hmapTop]
     exact card_map_sylow ρ hρ hS2 hSodd
   set Rg : Subgroup G := T ⊓ Subgroup.centralizer (VZ T M : Set G) with hRg
-  have hRgTE : Rg ≤ TE153 T E := R_le_TE L
+  have hRgTE : Rg ≤ TE153 T E := C1Pack153.R_le_TE L
   have hRΓ : autI hV0 Rg ≤ Γ := autI_mono hV0 (hRgTE.trans hTEG)
   have hRW : ∀ r ∈ autI hV0 Rg, ∀ w ∈ W, r w = w := by
     intro r hr w hw

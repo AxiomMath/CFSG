@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Lemma105
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma312
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 namespace CFSG
 end CFSG
@@ -24,20 +26,6 @@ open scoped Pointwise IsMulCommutative commutatorElement
 
 universe u v
 
-/-- If an involution centralizes an odd normal subgroup, then centralizing
-its image modulo that subgroup already means centralizing the involution
-itself. -/
-public theorem lemma115_centralizer_comap_quotient_eq
-    {G : Type u} [Group G] [Finite G]
-    (K : Subgroup G) [K.Normal] (hKodd : Odd (Nat.card K))
-    {u0 : G} (hu : IsInvolution u0)
-    (hKcent : K ≤ Subgroup.centralizer ({u0} : Set G)) :
-    (Subgroup.centralizer
-        ({QuotientGroup.mk' K u0} : Set (G ⧸ K))).comap
-      (QuotientGroup.mk' K) =
-        Subgroup.centralizer ({u0} : Set G) :=
-  centralizer_comap_quotient_eq_of_odd_kernel K hKodd hu hKcent
-
 /-- The affine factorization in the odd-kernel quotient lifts without an
 extra centralizer error term. -/
 public theorem lemma115_quotient_factorization_lift
@@ -57,7 +45,7 @@ public theorem lemma115_quotient_factorization_lift
   have hCcomap : Cbar.comap q =
       Subgroup.centralizer ({u0} : Set G) := by
     simpa [q, Cbar] using
-      lemma115_centralizer_comap_quotient_eq K hKodd hu hKcent
+      centralizer_comap_quotient_eq_of_odd_kernel K hKodd hu hKcent
   calc
     Qbar.comap q ⊔ Subgroup.centralizer ({u0} : Set G) =
         Qbar.comap q ⊔ Cbar.comap q := by rw [hCcomap]
@@ -68,18 +56,6 @@ public theorem lemma115_quotient_factorization_lift
         simpa [Cbar, q] using hfactor
       rw [htop]
       simp
-
-/-- Cardinality of the full preimage of a quotient subgroup. -/
-public theorem lemma115_card_quotient_subgroup_comap
-    {G : Type u} [Group G] [Finite G]
-    (K : Subgroup G) [K.Normal] (Qbar : Subgroup (G ⧸ K)) :
-    Nat.card (Qbar.comap (QuotientGroup.mk' K)) =
-      Nat.card K * Nat.card Qbar := by
-  change Nat.card ((Qbar.comap (QuotientGroup.mk' K) : Set G)) =
-    Nat.card K * Nat.card Qbar
-  rw [Nat.card_coe_set_eq]
-  simpa [Subgroup.mem_comap] using
-    (QuotientGroup.card_preimage_mk K (Qbar : Set (G ⧸ K)))
 
 /-- A quotient subgroup of odd order over an odd kernel has an
 involution-invariant Sylow subgroup at every odd prime. -/
@@ -100,7 +76,7 @@ public theorem lemma115_exists_invariant_sylow_in_quotient_preimage
     hQbarNormal.comap (QuotientGroup.mk' K)
   have hHodd : Odd (Nat.card H) := by
     rw [show Nat.card H = Nat.card K * Nat.card Qbar by
-      simpa [H] using lemma115_card_quotient_subgroup_comap K Qbar]
+      simpa [H] using card_comap_mk_eq_mul K Qbar]
     exact hKodd.mul hQbarOdd
   have huNormH : u0 ∈ Subgroup.normalizer (H : Set G) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hHnormal]

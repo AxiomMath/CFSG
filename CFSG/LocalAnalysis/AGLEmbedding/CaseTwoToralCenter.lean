@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieLambdaAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoThreeA6Rest
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem barM_inf_le_normalizer :
     barM M (H ⊓ M) ≤ Subgroup.normalizer (barM M (pCoreOf 2 H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
   rintro _ ⟨m, hm, rfl⟩
   have hmHM : (m : G) ∈ H ⊓ M := Subgroup.mem_subgroupOf.mp hm
-  exact mem_normalizer_barM m.2 (localGroup_le_normalizer_pCoreOf 2 H hmHM.1)
+  exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM m.2 (localGroup_le_normalizer_pCoreOf 2 H hmHM.1)
 
 theorem coprime_of_perf
     (hperf : ∀ Y : Subgroup G, Y ≤ H ⊓ M → ⁅Y, Y⁆ = Y → Nat.Coprime 3 (Nat.card Y)) :
@@ -65,7 +66,7 @@ theorem D1CaseTwoData.center_vorcf (hβ : KFactBeta) (hS : KFactSeitzCyc)
   have hzN : ∀ L' : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L' →
       QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨(z : G), hzM⟩ ∈
         Subgroup.normalizer (barM M L' : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun L' hL' =>
-    mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hzpg hz3
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hzpg hz3
       hCz hL')
   have hKeq := h.toD1Escape.inf_eq_inf_normalizer_twoCore
   have hPLB : blockPL M (pCoreOf 2 H) L ≤ barM M (H ⊓ M) := by

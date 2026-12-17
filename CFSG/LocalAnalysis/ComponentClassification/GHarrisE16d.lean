@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisE16c
 public import CFSG.Goldschmidt.Steps.GoldType
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -213,7 +214,7 @@ theorem exists_normalized (hB : CaseB D) :
     hk₀' (h ▸ ⟨k₀, hk₀, rfl⟩)
   have hZ1 : ∀ z ∈ D.Z, z ∈ K₁ → z = 1 := fun z hz hzK => by
     refine hB.eq_one_of_mem h₁ (gComp_conj h₁ t₀) hne₀.symm hzK ?_
-    rw [mem_conj_iff, mul_assoc, D.Z_comm hz ht₀, inv_mul_cancel_left]
+    rw [mem_conj_map, mul_assoc, D.Z_comm hz ht₀, inv_mul_cancel_left]
     exact hzK
   have hno : ∀ s ∈ (D.T : Subgroup X), s ∉ D.E → ¬ ∀ k ∈ K₁, s * k * s⁻¹ ∈ K₁ := by
     intro s hs hsE hsK
@@ -251,7 +252,7 @@ theorem exists_normalized (hB : CaseB D) :
     hno _ (mul_mem (inv_mem hs₂) hs₁) hs₂₁E fun k hk => by
       have h0 : D.toX ⟨0, 1, 0⟩ * k * (D.toX ⟨0, 1, 0⟩)⁻¹ ∈
           K₁.map (MulAut.conj (D.toX ⟨0, 1, 0⟩)).toMonoidHom := ⟨k, hk, rfl⟩
-      rw [h, mem_conj_iff] at h0
+      rw [h, mem_conj_map] at h0
       rw [show (D.toX ⟨0, ⟨0, 1⟩, 0⟩)⁻¹ * D.toX ⟨0, 1, 0⟩ * k *
           ((D.toX ⟨0, ⟨0, 1⟩, 0⟩)⁻¹ * D.toX ⟨0, 1, 0⟩)⁻¹ =
         (D.toX ⟨0, ⟨0, 1⟩, 0⟩)⁻¹ * (D.toX ⟨0, 1, 0⟩ * k * (D.toX ⟨0, 1, 0⟩)⁻¹) *

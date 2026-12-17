@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Literature.FSmithInvolution
 public import CFSG.RankThree.Literature.FSmithTransfer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,7 +40,7 @@ theorem forall_not_transvection_iff (hq : (polarBilin q).Nondegenerate)
     refine le_antisymm (fun g hg => ?_) hΩ
     by_contra hgΩ
     obtain ⟨v₀, hv₀⟩ := exists_map_ne_zero hq
-    have hv₀1 : q v₀ = 1 := zmod2_eq_one_of_ne_zero hv₀
+    have hv₀1 : q v₀ = 1 := zmod_two_eq_one hv₀
     let r : TauCeti.QuadraticMap.orthogonalGroup q :=
       ⟨reflect q v₀, reflect_mem_orthogonalGroup q v₀⟩
     have hrnot : r ∉ (omegaGroup q hq).subgroupOf (TauCeti.QuadraticMap.orthogonalGroup q) :=
@@ -53,7 +56,7 @@ theorem forall_not_transvection_iff (hq : (polarBilin q).Nondegenerate)
     obtain ⟨m, hm⟩ := hrange
     refine hno m v₀ hv₀1 fun u => ?_
     rw [hm]
-    exact reflect_apply_of_map_eq_one hv₀1 u
+    exact LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv₀1 u
   · intro heq m v hv hr
     have hm : ρ m ∈ (omegaGroup q hq).subgroupOf (TauCeti.QuadraticMap.orthogonalGroup q) :=
       heq ▸ (⟨m, rfl⟩ : ρ m ∈ ρ.range)

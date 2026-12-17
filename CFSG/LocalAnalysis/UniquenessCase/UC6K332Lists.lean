@@ -156,11 +156,11 @@ theorem row332_of_rows
     (hK33c : UCK.K33) (hR : K332Rows) : Row332 := by
   intro L _ _ hq hPL
   obtain ⟨hK, hr3, hZ3⟩ := hPL
-  have hqo := isQuasisimple_open hq
+  have hqo := LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq
   have hcat := isCatalogGroup_quot hK hq
   have hS : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2.1
   have hnaS := hq.2.2
-  have hnaL := nonabelian_of_isQuasisimple hq
+  have hnaL := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hq
   rcases (show CFSG.Open.pRank 3 (⊤ : Subgroup L) ≤ 1 ∨ CFSG.Open.pRank 3 (⊤ : Subgroup L) = 2 ∨
       CFSG.Open.pRank 3 (⊤ : Subgroup L) = 3 by omega) with h1 | h2 | h3
   · exact goodRow_of_pRank_le_one hS hnaS hcat (pRank_quot_le_one h1)

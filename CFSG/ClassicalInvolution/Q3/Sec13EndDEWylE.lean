@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,11 +52,7 @@ omit [Finite G] in
 theorem dewA_le_pCore {Ω : Set (Subgroup G)} (S : TwinShift Ω) (b : Lab2) :
     dewA S b ≤ pCore 2 G := fun _ hq => hq.1
 
-private theorem dewe_add_self : ∀ c : Lab2, c + c = 0 := by decide
-
-private theorem dewe_zmod_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem dewe_smul_inj : ∀ b : Lab2, b ≠ 0 → ∀ c c' : ZMod 2, c • b = c' • b → c = c' := by
+public theorem dewe_smul_inj : ∀ b : Lab2, b ≠ 0 → ∀ c c' : ZMod 2, c • b = c' • b → c = c' := by
   decide
 
 private theorem dewe_add_mem {b p q : Lab2} (hp : p = 0 ∨ p = b) (hq : q = 0 ∨ q = b) :
@@ -63,7 +61,7 @@ private theorem dewe_add_mem {b p q : Lab2} (hp : p = 0 ∨ p = b) (hq : q = 0 �
   · left; simp
   · right; simp
   · right; simp
-  · left; exact dewe_add_self _
+  · left; exact dd_lab2_add_self _
 
 private theorem dewe_ifadd {b : Lab2} (hb : b ≠ 0) {p q : Lab2} (hp : p = 0 ∨ p = b)
     (hq : q = 0 ∨ q = b) :
@@ -74,7 +72,7 @@ private theorem dewe_ifadd {b : Lab2} (hb : b ≠ 0) {p q : Lab2} (hp : p = 0 �
   · simp
   · simp [hb]
   · simp [hb]
-  · simp [hb, dewe_add_self b, h11]
+  · simp [hb, dd_lab2_add_self b, h11]
 
 section Shifts
 
@@ -91,13 +89,8 @@ private theorem dewe_shift_invol {m : Lab2} {K : Subgroup G} {u : G} (hK : K ∈
   rwa [show z = u from hz.eq hu] at hzJ
 
 omit [Finite G] in
-private theorem dewe_ne_shift {b : Lab2} (hb : b ≠ 0) {K : Subgroup G} (hK : K ∈ Ω) :
+public theorem dewe_ne_shift {b : Lab2} (hb : b ≠ 0) {K : Subgroup G} (hK : K ∈ Ω) :
     K ≠ S.shift b K := fun heq => hb (S.shift_free b K hK heq.symm)
-
-omit [Finite G] in
-private theorem dewe_twins {b : Lab2} (hb : b ≠ 0) {K : Subgroup G} {u : G} (hK : K ∈ Ω)
-    (hu : IsUniqueInvolution K u) : DewTwins Ω K (S.shift b K) u :=
-  ⟨hK, dewe_shift_mem S hK, hu, dewe_shift_invol S hK hu, dewe_ne_shift S hb hK⟩
 
 omit [Finite G] in
 private theorem dewe_twins' {b b' : Lab2} (hbb : b ≠ b') {K : Subgroup G} {u : G} (hK : K ∈ Ω)
@@ -112,21 +105,16 @@ section Q8
 variable {K : Subgroup G} {x i j : G}
 
 omit [Finite G] in
-private theorem dewe_q8_central (hx : IsUniqueInvolution K x) {k : G} (hk : k ∈ K) :
-    x * k = k * x :=
-  (mul_inv_eq_iff_eq_mul.mp (conj_of_mem_mem hx hk (Or.inr rfl))).symm
-
-omit [Finite G] in
 private theorem dewe_q8_inv (hQ : Q8Data K x i j) {a : G} (ha : a ∈ K)
     (ha' : a ∉ Subgroup.zpowers x) : a⁻¹ = a * x := by
   apply inv_eq_of_mul_eq_one_right
-  rw [← mul_assoc, det_tw_q8_sq hQ ha ha', hQ.inv.sq]
+  rw [← mul_assoc, e8f_sq_of_q8 hQ ha ha', hQ.inv.sq]
 
 omit [Finite G] in
 private theorem dewe_q8_comm (hQ : Q8Data K x i j) {a b : G} (ha : a ∈ K) (hb : b ∈ K)
     (ha' : a ∉ Subgroup.zpowers x) (hb' : b ∉ Subgroup.zpowers x) (hnc : a * b ≠ b * a) :
     a * b * a⁻¹ * b⁻¹ = x := by
-  have hbx := dewe_q8_central hQ.inv hb
+  have hbx := IsUniqueInvolution.commute_of_mem hQ.inv hb
   have hc : a * b * a⁻¹ * b⁻¹ = (a * b) * (a * b) := by
     rw [dewe_q8_inv hQ ha ha', dewe_q8_inv hQ hb hb']
     calc a * b * (a * x) * (b * x) = a * b * a * (x * b) * x := by group
@@ -136,21 +124,21 @@ private theorem dewe_q8_comm (hQ : Q8Data K x i j) {a b : G} (ha : a ∈ K) (hb 
   have hab : a * b ∉ Subgroup.zpowers x := by
     intro hmem
     have hsq : (a * b) * (a * b) = 1 := by
-      rcases det_tw_eq_one_or_of_mem_zpowers hQ.inv.sq hQ.inv.ne_one hmem with h1 | h1
+      rcases stepA_mem_zpowers_cases hQ.inv.sq hQ.inv.ne_one hmem with h1 | h1
       · rw [h1, one_mul]
       · rw [h1, hQ.inv.sq]
     have h2 : a * b * a⁻¹ * b⁻¹ = 1 := hc.trans hsq
     have h3 : a * b * a⁻¹ = b := mul_inv_eq_one.mp h2
     exact hnc (mul_inv_eq_iff_eq_mul.mp h3)
   rw [hc]
-  exact det_tw_q8_sq hQ (K.mul_mem ha hb) hab
+  exact e8f_sq_of_q8 hQ (K.mul_mem ha hb) hab
 
 omit [Finite G] in
 private theorem dewe_q8_dichotomy (hQ : Q8Data K x i j) {k₁ k₂ : G} (hk₁ : k₁ ∈ K)
     (hk₂ : k₂ ∈ K) (h₁ : k₁ ∉ Subgroup.zpowers x) (h₂ : k₂ ∉ Subgroup.zpowers x)
     (hc : k₁ * k₂ = k₂ * k₁) : k₂ = k₁ ∨ k₂ = x * k₁ := by
-  have hs1 : k₁ * k₁ = x := det_tw_q8_sq hQ hk₁ h₁
-  have hs2 : k₂ * k₂ = x := det_tw_q8_sq hQ hk₂ h₂
+  have hs1 : k₁ * k₁ = x := e8f_sq_of_q8 hQ hk₁ h₁
+  have hs2 : k₂ * k₂ = x := e8f_sq_of_q8 hQ hk₂ h₂
   have hsq : (k₁ * k₂) * (k₁ * k₂) = 1 := by
     calc (k₁ * k₂) * (k₁ * k₂) = k₁ * (k₂ * k₁) * k₂ := by group
       _ = k₁ * (k₁ * k₂) * k₂ := by rw [hc]
@@ -159,7 +147,7 @@ private theorem dewe_q8_dichotomy (hQ : Q8Data K x i j) {k₁ k₂ : G} (hk₁ :
       _ = 1 := hQ.inv.sq
   rcases hQ.inv.unique (k₁ * k₂) (K.mul_mem hk₁ hk₂) hsq with h0 | h0
   · right
-    rw [eq_inv_of_mul_eq_one_right h0, dewe_q8_inv hQ hk₁ h₁, dewe_q8_central hQ.inv hk₁]
+    rw [eq_inv_of_mul_eq_one_right h0, dewe_q8_inv hQ hk₁ h₁, IsUniqueInvolution.commute_of_mem hQ.inv hk₁]
   · left
     have e1 : k₂ = k₁⁻¹ * x := by rw [← h0, ← mul_assoc, inv_mul_cancel, one_mul]
     rw [dewe_q8_inv hQ hk₁ h₁, mul_assoc, hQ.inv.sq, mul_one] at e1
@@ -209,14 +197,14 @@ private theorem dewe_coord_add {M : Type*} [AddCommMonoid M] {F : G → M} (_hF1
 omit [Finite G] in
 private theorem dewe_pow_zero_or {M : Type*} [AddCommMonoid M] {F : G → M} (hF1 : F 1 = 0)
     (k : G) (c : ZMod 2) : F (k ^ c.val) = 0 ∨ F (k ^ c.val) = F k := by
-  rcases dewe_zmod_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · left; simp [hF1]
   · right; rw [show (1 : ZMod 2).val = 1 from rfl, pow_one]
 
 omit [Finite G] in
 private theorem dewe_pow_zmod {F : G → ZMod 2} (hF1 : F 1 = 0) (k : G) (c : ZMod 2) :
     F (k ^ c.val) = c * F k := by
-  rcases dewe_zmod_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · simp [hF1]
   · rw [show (1 : ZMod 2).val = 1 from rfl, pow_one, one_mul]
 
@@ -353,7 +341,7 @@ private theorem dewe_W_card {b : Lab2} (hb : b ≠ 0) : Nat.card (dewe_W b) = 8 
     intro v i
     show Multiplicative.toAdd (Multiplicative.ofAdd (fun i => v i • b)) i = 0 ∨
       Multiplicative.toAdd (Multiplicative.ofAdd (fun i => v i • b)) i = b
-    rcases dewe_zmod_cases (v i) with c | c <;> simp [c]
+    rcases zmod2_cases (v i) with c | c <;> simp [c]
   have hbij : Function.Bijective (fun v : Fin 3 → ZMod 2 =>
       (⟨Multiplicative.ofAdd (fun i => v i • b), hmem v⟩ : dewe_W b)) := by
     constructor
@@ -384,7 +372,7 @@ private theorem dewe_elation_eq {Ω : Set (Subgroup G)} {x k₁ k₂ : G} {φ₁
   · have e1 := h1 y hy
     have e2 := h2 y hy
     rw [hconj y hy, e1] at e2
-    rcases dewe_zmod_cases (φ₁ y) with c1 | c1 <;> rcases dewe_zmod_cases (φ₂ y) with c2 | c2 <;>
+    rcases zmod2_cases (φ₁ y) with c1 | c1 <;> rcases zmod2_cases (φ₂ y) with c2 | c2 <;>
       simp [c1, c2, hx1] at e2 ⊢
   · obtain ⟨-, o1, -⟩ := hφ₁
     obtain ⟨-, o2, -⟩ := hφ₂
@@ -471,7 +459,7 @@ private theorem dewe_not_mem_zpowers {x k : G} (hxD : x ∈ zGroup Ω) (hx1 : x 
 
 private theorem dewe_mem_delta (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K : Subgroup G}
     {u : G} (hK : K ∈ Ω) (hu : IsUniqueInvolution K u) : u ∈ dewDelta K (S.shift b K) :=
-  h.zpowers_le_dewDelta (dewe_twins S hb hK hu) (Subgroup.mem_zpowers u)
+  h.zpowers_le_dewDelta (dd_twins S hb hK hu) (Subgroup.mem_zpowers u)
 
 omit h [Finite G] in
 theorem dewA_normal (S : TwinShift Ω) (b : Lab2) : (dewA S b).Normal := by
@@ -557,7 +545,7 @@ theorem exists_eq_mul_dewDelta (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {a :
   refine ⟨a * q⁻¹, (h.lam_eq_zero_iff S hdQ).mp (fun x => ?_), q, hq, by group⟩
   rw [h.lam_mul S haQ ((pCore 2 G).inv_mem hqQ) x, h.lam_inv S hqQ x, hqlam x,
     h.lam_eq_smul_dewFun S hb ha x]
-  exact dewe_add_self _
+  exact dd_lab2_add_self _
 
 theorem dewA_eq_closure (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
     dewA S b = Subgroup.closure {x | ∃ K ∈ Ω, x ∈ dewDelta K (S.shift b K)} := by
@@ -581,7 +569,7 @@ theorem dewA_eq_closure (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
     obtain ⟨f, -, -, hfl⟩ := (h.lam_dewDelta_range S hb hK hz).1 x hx
     refine (h.mem_dewA_iff S b (dewDelta_le_pCore K (S.shift b K) hx)).mpr (fun y => ?_)
     rw [hfl y]
-    rcases dewe_zmod_cases (f y) with c | c <;> simp [c]
+    rcases zmod2_cases (f y) with c | c <;> simp [c]
 
 theorem dewA_mul_self (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {a : G} (ha : a ∈ dewA S b) :
     a * a = 1 := by
@@ -595,7 +583,7 @@ theorem dewA_mul_self (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {a : G} (ha :
     _ = d * (d * δ) * δ := by rw [← hdδ]
     _ = (d * d) * (δ * δ) := by group
     _ = 1 := by
-      rw [h.zGroup_mul_self d hd, h.dewDelta_mul_self (dewe_twins S hb hK.1 hK.2) hδ, mul_one]
+      rw [h.zGroup_mul_self d hd, h.dewDelta_mul_self (dd_twins S hb hK.1 hK.2) hδ, mul_one]
 
 theorem dewA_comm (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {a a' : G} (ha : a ∈ dewA S b)
     (ha' : a' ∈ dewA S b) : a * a' = a' * a := by
@@ -604,7 +592,7 @@ theorem dewA_comm (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {a a' : G} (ha : 
   obtain ⟨K, hK⟩ := h.exists_mem_dew1V hu hu1
   obtain ⟨d, hd, δ, hδ, rfl⟩ := h.exists_eq_mul_dewDelta S hb ha hK.1 hK.2 hfu
   obtain ⟨d', hd', δ', hδ', rfl⟩ := h.exists_eq_mul_dewDelta S hb ha' hK.1 hK.2 hgu
-  have hδδ : δ * δ' = δ' * δ := h.dewDelta_comm (dewe_twins S hb hK.1 hK.2) hδ hδ'
+  have hδδ : δ * δ' = δ' * δ := h.dewDelta_comm (dd_twins S hb hK.1 hK.2) hδ hδ'
   exact h.dewe_prod_comm hd hd' (dewDelta_le_pCore K (S.shift b K) hδ)
     (dewDelta_le_pCore K (S.shift b K) hδ') hδδ
 
@@ -631,9 +619,9 @@ private theorem dewe_key {b b' : Lab2} (S : TwinShift Ω) (hb : b ≠ 0) (hb' : 
   obtain ⟨d₁, hd₁, δ₁, hδ₁, rfl⟩ := h.exists_eq_mul_dewDelta S hb ha hK hKx hfx
   obtain ⟨d₂, hd₂, δ₂, hδ₂, rfl⟩ := h.exists_eq_mul_dewDelta S hb' ha' hK hKx hgx
   obtain ⟨k₁, hk₁, j₁, hj₁, rfl, hδ₁Q⟩ :=
-    (h.mem_dewDelta_iff (dewe_twins S hb hK hKx)).mp hδ₁
+    (h.mem_dewDelta_iff (dd_twins S hb hK hKx)).mp hδ₁
   obtain ⟨k₂, hk₂, j₂, hj₂, rfl, hδ₂Q⟩ :=
-    (h.mem_dewDelta_iff (dewe_twins S hb' hK hKx)).mp hδ₂
+    (h.mem_dewDelta_iff (dd_twins S hb' hK hKx)).mp hδ₂
   obtain ⟨φ₁, hφ₁, -, hel₁⟩ := h.exists_isElationOf hK hKx hk₁
   obtain ⟨φ₂, hφ₂, -, hel₂⟩ := h.exists_isElationOf hK hKx hk₂
   have hd₁Q : d₁ ∈ pCore 2 G := h.zGroup_le_pCore hd₁
@@ -657,8 +645,8 @@ private theorem dewe_key {b b' : Lab2} (S : TwinShift Ω) (hb : b ≠ 0) (hb' : 
     exact hel₁
   · rw [← hφ₂eq]
     exact hel₂
-  · have hc12 := dewe_comm_twins (h.commutes_of_dewTwins (dewe_twins S hb hK hKx))
-      (h.commutes_of_dewTwins (dewe_twins S hb' hK hKx))
+  · have hc12 := dewe_comm_twins (h.commutes_of_dewTwins (dd_twins S hb hK hKx))
+      (h.commutes_of_dewTwins (dd_twins S hb' hK hKx))
       (h.commutes_of_dewTwins (dewe_twins' S hbb hK hKx)) hk₁ hk₂ hj₁ hj₂
     rw [h.dewe_central_reduce hd₁ hd₂ hδ₁Q hδ₂Q, hc12]
 

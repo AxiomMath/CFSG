@@ -29,10 +29,6 @@ theorem uadj_mul {n : ℕ} (M N : Matrix (Fin n) (Fin n) K) :
 theorem uadj_one {n : ℕ} : uadj h (1 : Matrix (Fin n) (Fin n) K) = 1 := by
   simp [uadj]
 
-theorem map_bar_bar {n : ℕ} (M : Matrix (Fin n) (Fin n) K) : (M.map h.bar).map h.bar = M := by
-  ext i j
-  simp [h.bar_bar]
-
 theorem map_bar_uadj {n : ℕ} (M : Matrix (Fin n) (Fin n) K) :
     (uadj h M).map h.bar = Mᵀ := by
   rw [uadj, Matrix.transpose_map, map_bar_bar]

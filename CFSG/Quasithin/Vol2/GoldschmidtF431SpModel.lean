@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431SpData
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpAxis
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelSp4
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -147,7 +148,7 @@ theorem fus_radA2 {x : antiSp F} (hx : x ∈ radA2 F) (hx1 : x ≠ 1) :
     rw [sElt_mul_aElt, mul_inv_cancel_right]
   have hsq : ∀ c : F, c ≠ 0 → ∃ (l : Fˣ), (l : F) ^ 2 * c = 1 := by
     intro c hc
-    obtain ⟨r, hr⟩ := exists_sq_eq c⁻¹
+    obtain ⟨r, hr⟩ := exists_sq_K c⁻¹
     have hr0 : r ≠ 0 := by
       rintro rfl
       exact inv_ne_zero hc (by rw [← hr]; ring)
@@ -227,20 +228,13 @@ theorem two_lt_card (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) : 2 < Nat.card F :=
     _ = 2 ^ 2 := by norm_num
     _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
-theorem rootCoord_injective' (i : Axis) : Function.Injective (rootCoord F i) := by
-  cases i
-  · intro a b h
-    exact (uElt_inj h).2.1
-  · intro a b h
-    exact (uElt_inj h).2.2.1
-
 theorem rootCoord_zero (i : Axis) : rootCoord F i 0 = 1 := by
-  cases i <;> exact uElt_zero_eq_one
+  cases i <;> exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 theorem centerOf_antiUnipotent :
     centerOf (antiUnipotent F) = antiUnipotentCenter F := by
   ext g
-  rw [mem_centerOf_iff, mem_antiUnipotentCenter_iff_central]
+  rw [A1c.mem_centerOf_iff, mem_antiUnipotentCenter_iff_central]
   constructor
   · rintro ⟨h1, h2⟩
     exact ⟨h1, fun h hh => (h2 h hh).symm⟩
@@ -376,7 +370,7 @@ theorem rootU_inf (x : antiSp F) (h0 : x ∈ rootU F (axisOf 0)) (h1 : x ∈ roo
   obtain ⟨c, hc⟩ := h1
   have hb : b = 0 := (uElt_inj hc).2.1
   rw [hb]
-  exact uElt_zero_eq_one
+  exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 theorem O2_antiSp (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) (P : Subgroup (antiSp F))
     (hPn : P.Normal) (hPp : IsPGroup 2 P) : P = ⊥ := by
@@ -443,7 +437,7 @@ theorem spDData_antiSp (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
     refine ⟨rootCoord F (axisOf j) 1, ?_, fun h => ?_⟩
     · rw [spZc_eq hn hF j]
       exact (hS_axis hn hF j).coord_mem 1
-    · exact one_ne_zero (rootCoord_injective' (axisOf j) (h.trans (rootCoord_zero (axisOf j)).symm))
+    · exact one_ne_zero (RonanE611.Sp4X.rootCoord_injective (axisOf j) (h.trans (rootCoord_zero (axisOf j)).symm))
   Z_trans j := by
     intro x hx y hy hx1 hy1
     rw [spZc_eq hn hF j] at hx hy
@@ -456,7 +450,7 @@ theorem spDData_antiSp (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
   i_mem k := mem_centerOf_of_mem_Z₀ (iRep_mem_Z₀ k)
   i_ne k := by
     intro h
-    rw [← uElt_zero_eq_one] at h
+    rw [← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h
     fin_cases k
     · have h' : uElt (0 : F) 1 0 0 = uElt 0 0 0 0 := h
       exact one_ne_zero (uElt_inj h').2.1
@@ -483,11 +477,11 @@ theorem spDData_antiSp (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
       exact one_ne_zero (uElt_inj h).2.1
   cent0 := by
     have := axis_pCoreOf_centralizer_singleton (hS_axis hn hF 0)
-      (rootCoord_injective' (axisOf 0)) (centralizer_i0_le (F := F))
+      (RonanE611.Sp4X.rootCoord_injective (axisOf 0)) (centralizer_i0_le (F := F))
     exact this
   cent1 := by
     have := axis_pCoreOf_centralizer_singleton (hS_axis hn hF 1)
-      (rootCoord_injective' (axisOf 1)) (centralizer_i1_le (F := F))
+      (RonanE611.Sp4X.rootCoord_injective (axisOf 1)) (centralizer_i1_le (F := F))
     exact this
   cent2 := (centralizer_i2_le (F := F)).trans (borel_antiSp (F := F) hn hF).inf_norm.le
   fus := by

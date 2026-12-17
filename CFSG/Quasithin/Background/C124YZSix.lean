@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.C124YZClass
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 set_option linter.unusedSectionVars false
 
@@ -91,7 +94,7 @@ theorem isSwap_of_index_le_two {m : ℕ} (hm : 5 ≤ m) {b : Perm (Fin m)} (hb1 
     constructor
     · intro h x hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-      rcases zpow_eq_one_or_self' hbb k with h1 | h1
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hbb k with h1 | h1
       · rw [h1, map_one]
         rfl
       · rw [h1]
@@ -102,7 +105,7 @@ theorem isSwap_of_index_le_two {m : ℕ} (hm : 5 ≤ m) {b : Perm (Fin m)} (hb1 
     refine Subgroup.closure_le _ |>.2 ?_
     rintro _ ⟨x, hx, v, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rcases zpow_eq_one_or_self' haa k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq haa k with h1 | h1
     · rw [h1]
       exact ⟨1, by simp⟩
     · rw [h1]
@@ -114,7 +117,7 @@ theorem isSwap_of_index_le_two {m : ℕ} (hm : 5 ≤ m) {b : Perm (Fin m)} (hb1 
     refine le_antisymm ((Subgroup.card_le_of_le hcomm_le).trans hrange) ?_
     obtain ⟨q, hq⟩ := hmove
     have hmem : a q * q⁻¹ ∈ commV (Subgroup.zpowers a) :=
-      G6.mem_commV_of_mem (Subgroup.mem_zpowers a) q
+      AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers a) q
     have hne : commV (Subgroup.zpowers a) ≠ ⊥ := fun h => by
       rw [h, Subgroup.mem_bot, mul_inv_eq_one] at hmem
       exact hq hmem
@@ -202,13 +205,13 @@ section SixFacts
     by_cases hne : H = ⊥
     · exact ⟨0, fun d hd => by rw [hne, Subgroup.mem_bot] at hd; rw [hd]; rfl⟩
     · obtain ⟨x, y, hxy, hsw, hall⟩ := exists_swap_of_card_le_two hH hne hcard
-      obtain ⟨c, hcx, hcy, -, -⟩ := exists_not_mem_four (by norm_num : 5 ≤ 6) x y x y
+      obtain ⟨c, hcx, hcy, -, -⟩ := exists_ne_four (by norm_num : 5 ≤ 6) x y x y
       exact ⟨c, (fixed_iff_of_swap hxy hsw hall).2 ⟨hcx, hcy⟩⟩
   trichotomy H hH hp hne hcard x hx := by
     obtain ⟨u, v, huv, hsw, hall⟩ := exists_swap_of_card_le_two hH hne hcard
     left
-    obtain ⟨f₁, h1u, h1v, h1x, -⟩ := exists_not_mem_four (by norm_num : 5 ≤ 6) u v x x
-    obtain ⟨f₂, h2u, h2v, h2x, h2f⟩ := exists_not_mem_four (by norm_num : 5 ≤ 6) u v x f₁
+    obtain ⟨f₁, h1u, h1v, h1x, -⟩ := exists_ne_four (by norm_num : 5 ≤ 6) u v x x
+    obtain ⟨f₂, h2u, h2v, h2x, h2f⟩ := exists_ne_four (by norm_num : 5 ≤ 6) u v x f₁
     exact ⟨f₁, f₂, h1x, h2x, fun h => h2f h.symm,
       (fixed_iff_of_swap huv hsw hall).2 ⟨h1u, h1v⟩,
       (fixed_iff_of_swap huv hsw hall).2 ⟨h2u, h2v⟩⟩

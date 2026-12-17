@@ -1,9 +1,12 @@
 module
 
-public import Certificates.Certificate1027001
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 
 import CFSG.GroupTheory.CardLeOfSylowConj
+import Certificates.Kernel.LocalComp.Sp6J.Facts
+import Certificates.Kernel.LocalComp.Sp6Root.Facts
+public import CFSG.LocalAnalysis.EvenSmallLie.Sp6RootClassInputs
+public meta import CFSG.LocalAnalysis.EvenSmallLie.Sp6RootClassInputs
 
 public section
 
@@ -12,19 +15,6 @@ namespace CFSG.EvenSmallLie.Sp6
 open CFSG.Certificates CFSG.Certificates.Native
 open CFSG.Sporadic.Th CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Th.Native
 open CFSG.ComponentClassification.M12Cover
-
-theorem sp6_sylow_check : sp6SylowCheck () = true :=
-  Certificates.certificate1027001.1
-
-theorem sp6_count_check : sp6K1Count () ≤ 7 :=
-  Certificates.certificate1027001.2.1
-
-theorem sp6_class_check : sp6K2Check () = true :=
-  Certificates.certificate1027001.2.2
-
-theorem rep_of_tblEq_symm {n : ℕ} {S T : Table} {g : Equiv.Perm (Fin n)} (hS : Rep n S g)
-    (h : tblEq n S T = true) : Rep n T g :=
-  fun i hi => ((tblEq_iff.1 h) i hi).symm.trans (hS i hi)
 
 theorem sp6Q_originalSubgroup_eq_closure : sp6Q.originalSubgroup =
     Subgroup.closure {g | g ∈ sp6Gens} := by
@@ -35,7 +25,7 @@ theorem sp6_class1_order_ne_four
     (h₂ : c₂ ∈ sp6Q.originalSubgroup) :
     orderOf ((c₁ * sp6Rep1 * c₁⁻¹) * (c₂ * sp6Rep1 * c₂⁻¹)) ≠ 4 := by
   have hn : (36 : ℕ) < 2 ^ 32 := by norm_num
-  have h := sp6_class_check
+  have h := CertificateChecks.KernelLC.Sp6Root.k2
   unfold sp6K2Check at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.mem_range] at h
   obtain ⟨⟨⟨⟨hA, hB⟩, hC⟩, -⟩, -⟩ := h
@@ -98,7 +88,7 @@ theorem sp6_class3_order :
     orderOf (sp6Rep3 * (evalCodes sp6Gens sp6Wit3 * sp6Rep3 * (evalCodes sp6Gens sp6Wit3)⁻¹)) =
       5 := by
   have hn : (36 : ℕ) < 2 ^ 32 := by norm_num
-  have h := sp6_class_check
+  have h := CertificateChecks.KernelLC.Sp6Root.k2
   unfold sp6K2Check at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨-, hD⟩, -⟩ := h
@@ -111,7 +101,7 @@ theorem sp6_class4_order :
     orderOf (sp6Rep4 * (evalCodes sp6Gens sp6Wit4 * sp6Rep4 * (evalCodes sp6Gens sp6Wit4)⁻¹)) =
       6 := by
   have hn : (36 : ℕ) < 2 ^ 32 := by norm_num
-  have h := sp6_class_check
+  have h := CertificateChecks.KernelLC.Sp6Root.k2
   unfold sp6K2Check at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨-, hE⟩ := h
@@ -217,7 +207,7 @@ theorem exists_mulEquiv_sp6
     omega
 
 theorem sp6CentQ2_valid : ValidSchreier sp6CentQ2 := by
-  have h := sp6_cent_check₂
+  have h := CertificateChecks.KernelLC.Sp6J.cent2
   simp only [centCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.1.1.1.1
 
@@ -233,7 +223,7 @@ theorem mem_sp6SylowPerms_iff {q : Equiv.Perm (Fin 36)} :
 theorem commT_conjT_iff {T : Table} {g q : Equiv.Perm (Fin 36)} (hT : Rep 36 T g) :
     commT 36 T (conjT 36 (toTable q) (toTable q⁻¹) T) = true ↔
       g * (q * g * q⁻¹) = (q * g * q⁻¹) * g :=
-  commT_iff hT (rep_conjT (rep_toTable (by norm_num) q) (rep_toTable (by norm_num) q⁻¹) hT)
+  OddStandard.commT_iff hT (rep_conjT (rep_toTable (by norm_num) q) (rep_toTable (by norm_num) q⁻¹) hT)
 
 theorem sp6K1Test_iff {T : Table} {g : Equiv.Perm (Fin 36)} (hT : Rep 36 T g) :
     sp6K1Test (sp6SylowTabs ()) T = true ↔ orderOf g = 2 ∧
@@ -246,7 +236,7 @@ theorem sp6_Y_ncard_le :
       ∀ q ∈ sp6SylowPerms (), u * (q * u * q⁻¹) = (q * u * q⁻¹) * u}.ncard ≤ 7 := by
   classical
   have hn : (36 : ℕ) < 2 ^ 32 := by norm_num
-  have hcount := sp6_count_check
+  have hcount := CertificateChecks.KernelLC.Sp6Root.k1
   set P : Equiv.Perm (Fin 36) → Prop := fun u => orderOf u = 2 ∧
     ∀ q ∈ sp6SylowPerms (), u * (q * u * q⁻¹) = (q * u * q⁻¹) * u with hP
   have hfP : ∀ (T : Table) (g : Equiv.Perm (Fin 36)), Rep 36 T g →
@@ -287,13 +277,13 @@ theorem sp6Sylow_facts :
     orderOf (sp6SylowP1 ()) = 3 ∧ orderOf (sp6SylowP2 ()) = 3 ∧
       sp6SylowP1 () * sp6SylowP2 () = sp6SylowP2 () * sp6SylowP1 () := by
   have hn : (36 : ℕ) < 2 ^ 32 := by norm_num
-  have h := sp6_sylow_check
+  have h := CertificateChecks.KernelLC.Sp6Root.sylow
   unfold sp6SylowCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨(ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 h1,
     (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 h2,
-    (commT_iff (rep_toTable hn _) (rep_toTable hn _)).1 h3⟩
+    (OddStandard.commT_iff (rep_toTable hn _) (rep_toTable hn _)).1 h3⟩
 
 theorem sp6_A_card_le
     (P : Sylow 3 ↥sp6CentQ2.originalSubgroup) (A : Subgroup ↥sp6CentQ2.originalSubgroup)

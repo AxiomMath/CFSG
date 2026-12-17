@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W172Local
 public import CFSG.LocalAnalysis.WeakClosure81.W172ModD
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -17,18 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace MinCex172
 
 variable {D : Data G} {V₀ V H : Subgroup G}
-
-omit [Finite G] in
-private theorem w172_d3_commutator_mul {e₁ a z : G} (hz : z * e₁ = e₁ * z) :
-    ⁅e₁, a * z⁆ = ⁅e₁, a⁆ := by
-  have hz' : z * e₁⁻¹ = e₁⁻¹ * z := by
-    have h := congrArg (fun y => e₁⁻¹ * y * e₁⁻¹) hz
-    simp only [mul_assoc, inv_mul_cancel_left] at h
-    simpa [mul_assoc] using h.symm
-  calc ⁅e₁, a * z⁆ = e₁ * a * (z * e₁⁻¹) * z⁻¹ * a⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = e₁ * a * (e₁⁻¹ * z) * z⁻¹ * a⁻¹ := by rw [hz']
-    _ = ⁅e₁, a⁆ := by rw [commutatorElement_def]; group
 
 theorem w172_mem_conj_of_img_normalizer (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G}
     (hg : Gam183 V H (eOmegaZ H D.T) 1 g)
@@ -73,7 +62,7 @@ theorem w172_mem_conj_of_img_normalizer (h162 : W3Thm162Gt2 G) (c : MinCex172 D 
       calc h * ⁅e, a⁆ * h⁻¹ = ⁅h * e * h⁻¹, h * a * h⁻¹⁆ := by
             rw [commutatorElement_def, commutatorElement_def]; group
         _ = ⁅h * e * h⁻¹, (a' : G) * z⁆ := by rw [hhah]
-        _ = ⁅h * e * h⁻¹, (a' : G)⁆ := w172_d3_commutator_mul hzcomm
+        _ = ⁅h * e * h⁻¹, (a' : G)⁆ := s151t_comm_mul_of_central hzcomm
     rw [hcommconj]
     exact hcomm (Subgroup.commutator_mem_commutator he₁ ha'A)
   have hleInter : ⁅eOmegaZ H D.T, vInH V H g⁆ ≤ (eOmegaZ H D.T ⊓ conjSubgroup V₀ g) ⊓

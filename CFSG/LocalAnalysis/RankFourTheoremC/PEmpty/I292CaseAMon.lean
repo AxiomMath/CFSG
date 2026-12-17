@@ -93,7 +93,7 @@ theorem rotGL_mem_normalizer_torusQ (Q : Subgroup Kˣ) :
 
 theorem rotGL_pow_p (hp : 2 ≤ p) : rotGL p K ^ p = 1 := by
   have h1 : orderOf (finRotate p) = p := by
-    rw [(isCycle_finRotate_of_le hp).orderOf, support_finRotate_of_le hp, Finset.card_univ,
+    rw [(isCycle_finRotate_of_le hp).orderOf, supportFinset_finRotate_of_le hp, Finset.card_univ,
       Fintype.card_fin]
   have h2 : (finRotate p) ^ p = 1 := by
     have := pow_orderOf_eq_one (finRotate p)
@@ -147,7 +147,7 @@ theorem factorization_card_GL {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type
       have : 1 < Q ^ (p - i) := Nat.one_lt_pow (by omega) hQ1
       omega
     rw [hfac, Nat.factorization_mul hQi hQj]
-    simp only [Finsupp.coe_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     have h0 : (Q ^ (i : ℕ)).factorization p = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h => hpQ (hp.dvd_of_dvd_pow h))
     have hn0 : p - (i : ℕ) ≠ 0 := by omega
@@ -163,7 +163,7 @@ theorem factorization_card_GL {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type
       · rw [ite_eq_right hi]
         exact multiplicity_eq_zero_of_not_dvd (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))
     rw [h0, h1, h2, zero_add]
-  rw [hcard, Nat.factorization_prod hne, _root_.Finsupp.coe_finsetSum, Finset.sum_apply]
+  rw [hcard, Nat.factorization_prod hne, FunLike.coe_sum, Finset.sum_apply]
   simp only [hterm]
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
     Fin.sum_univ_eq_sum_range (fun j => if j = 0 then 1 else 0) p]
@@ -239,7 +239,7 @@ theorem not_dvd_index_monoQ [Fact p.Prime] (hp2 : p ≠ 2) (Q : Sylow p Kˣ)
   have hfac := factorization_card_GL (K := K) hp hp2 hpK
   have hidx0 : M.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
   have hpos : 0 < M.index.factorization p := Nat.Prime.factorization_pos_of_dvd hp hidx0 hdvd
-  rw [← hcard, hm, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hidx0, Finsupp.add_apply,
+  rw [← hcard, hm, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hidx0, add_apply,
     Nat.Prime.factorization_pow hp, Finsupp.single_eq_same] at hfac
   nlinarith
 

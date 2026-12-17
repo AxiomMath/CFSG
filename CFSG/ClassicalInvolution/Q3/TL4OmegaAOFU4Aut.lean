@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFU4G
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFBase
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpLevi
 public import CFSG.ClassicalInvolution.Q3.Q3MFOU4Top
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -180,9 +181,9 @@ theorem oddCoreIn_fixed_su4_of (hUa : PSUDiagStatement) (hUc : PSUOrthStatement)
   rcases hφ' with rfl | rfl
   ·
     have hα1 : ∀ x, suMat (α x) = G * suMat x * Gi := fun x => by
-      rw [hα', ModelFacts.Orth15.OuterU4.mapMatrix_refl_four]
+      rw [hα', mapMatrix_refl_four]
     obtain ⟨c, hc⟩ := sq_scalar α hαα (RingEquiv.refl F9) (fun c => rfl) hGiG hα'
-    rw [ModelFacts.Orth15.OuterU4.mapMatrix_refl_four] at hc
+    rw [mapMatrix_refl_four] at hc
     have hNc := norm_of_sq hgu' hc
     rw [σ9_apply] at hNc
     have hc4 : (c * c - 1) * (c * c + 1) = 0 := by linear_combination hNc
@@ -238,7 +239,7 @@ theorem outerFixedOddFree_psu4_of (hUa : PSUDiagStatement) (hUc : PSUOrthStateme
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 4 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .PSU 4 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .PSU 4 3 1 Nat.prime_three hFT hadm).1).1⟩
   obtain ⟨e₀, -⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) (by norm_num) hadm

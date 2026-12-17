@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGExcReflTBWeylDatum
 public import CFSG.LocalAnalysis.StandardType.GGExcReflTBWeylDatumOfWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -35,7 +37,7 @@ theorem ggReflSpan_card_le_finrank_of_weylOfType {p : ℕ} [Fact p.Prime] (hp2 :
     rw [← RingHom.map_det]
     simpa using hdet
   have hindep : LinearIndependent (ZMod p) h :=
-    linearIndependent_of_det_ne_zero (K := ZMod p) h α hdet'
+    alg_linearIndependent_of_det_ne_zero (K := ZMod p) h α hdet'
   have hmem : ∀ i, h i ∈ ggReflSpan (p := p) Bs L ιV := by
     intro i
     have hφi : φ i ∈ ggAutomizer L Bs := (e (M.simple i)).2
@@ -54,7 +56,7 @@ theorem ggReflSpan_card_le_finrank_of_weylOfType {p : ℕ} [Fact p.Prime] (hp2 :
           ← two_smul (ZMod p) (h i)]
       rw [map_smul (f := ((ggLin (p := p) ιV (φ i) : V →ₗ[ZMod p] V) -
         (LinearMap.id : V →ₗ[ZMod p] V))), h1, smul_smul,
-        inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_smul]
+        inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul]
     rw [ggReflSpan]
     exact le_iSup (fun q : {φ : MulAut ↥Bs // φ ∈ ggAutomizer L Bs ∧ GGIsReflection p φ} =>
       LinearMap.range ((ggLin (p := p) ιV q.1 : V →ₗ[ZMod p] V) - LinearMap.id))

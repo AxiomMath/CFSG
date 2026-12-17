@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Native.ONTripleRed
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -14,21 +15,6 @@ open scoped commutatorElement
 theorem sV_mul_sY_ne : ∀ i < 3, sV 0 0 i * sY 0 ≠ sY 0 * sV 0 0 i := by
   decide
 
-theorem commutatorElement_mul_mul {G : Type*} [Group G] {c d k k' : G} (hck : Commute c k)
-    (hck' : Commute c k') (hdk : Commute d k) (hdk' : Commute d k') (hcd : Commute c d) :
-    ⁅c * k, d * k'⁆ = ⁅k, k'⁆ := by
-  have h1 : Commute c (k * (d * k') * k⁻¹) :=
-    ((hck.mul_right (hcd.mul_right hck')).mul_right hck.inv_right)
-  have h2 : Commute d (k * k' * k⁻¹ * k'⁻¹) :=
-    ((hdk.mul_right hdk').mul_right hdk.inv_right).mul_right hdk'.inv_right
-  calc ⁅c * k, d * k'⁆ = c * (k * (d * k') * k⁻¹) * c⁻¹ * (d * k')⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = k * (d * k') * k⁻¹ * (d * k')⁻¹ := by rw [h1.eq, mul_inv_cancel_right]
-    _ = d * (k * k' * k⁻¹ * k'⁻¹) * d⁻¹ := by
-        rw [show k * (d * k') = d * (k * k') by rw [← mul_assoc, hdk.eq.symm, mul_assoc]]
-        group
-    _ = ⁅k, k'⁆ := by rw [h2.eq, mul_inv_cancel_right, commutatorElement_def]
-
 theorem le_K0_of_isPerfect
     {X : Subgroup GM}
     [hXp : Group.IsPerfect X] (hX : X ≤ centralizer {xG 0}) : X ≤ K0G := by
@@ -40,7 +26,7 @@ theorem le_K0_of_isPerfect
   obtain ⟨q, k', hk', rfl⟩ := mem_centralizer_x0_iff.1 hb
   have hxk : Commute (xG 0) k := (K0_comm hk).symm
   have hxk' : Commute (xG 0) k' := (K0_comm hk').symm
-  rw [commutatorElement_mul_mul (hxk.pow_left p) (hxk'.pow_left p) (hxk.pow_left q)
+  rw [commutatorElement_mul_mul_of_commute (hxk.pow_left p) (hxk'.pow_left p) (hxk.pow_left q)
     (hxk'.pow_left q) ((Commute.refl (xG 0)).pow_pow p q), commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hk hk') (inv_mem hk)) (inv_mem hk')
 

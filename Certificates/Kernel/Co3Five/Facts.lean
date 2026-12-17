@@ -11,10 +11,11 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Misc.ArrBind
 import CFSG.Certificates.Kernel.Misc.ChainTailQSound
 import CFSG.Monster.B.Mathieu.SylowSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -26,14 +27,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.PermWit CFSG.KC.Mis
 open CFSG.KC.Misc.ArrEnum (permB memK any_eqA_unpack' ag_unpack)
 open CFSG.KC.B3S3K (cm pw)
 open CFSG.KC.Item434 (Pk pk_id pk_conjA pk_commutatorA pk_powArr pk_comp eqA_pk isInvA_pk
-  allLt_of_allN any_range_of)
+  allLt_of_allN)
 open CFSG.RankThree.Native CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer CFSG.Certificates.Native
 open CFSG.Sporadic.Schreier.Co3
 
 local notation "AI" => CFSG.KS.Raw.Orb.allN_iff
-
-theorem and_of {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  simpa using h
 
 theorem pF {k : ℕ} (hk : k < 40) : Pk 276 9 (co3FiveArr k) (FC.F k) := by
   refine ⟨?_, AI.1 kPerm k hk⟩
@@ -71,11 +69,11 @@ theorem lines_get {j : ℕ} (hj : j < 31) : co3FiveLines[j]! = co3FiveLineArr j 
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
 
 theorem pZ : Pk 276 9 co3FiveZArr (ZZ 0) := by
-  rw [Nat.eq_of_beq_eq_true (and_of (and_of kZD).1).1]
+  rw [Nat.eq_of_beq_eq_true (CFSG.and_of (CFSG.and_of kZD).1).1]
   exact pk_conjA kW (pF (by norm_num)) (pF (by norm_num))
 
 theorem c25g {k : ℕ} (hk : k < 4) : Pk 276 9 co3FiveC25GenArrs[k]! (S25.G k) := by
-  rw [Nat.eq_of_beq_eq_true (AI.1 (and_of (and_of (and_of (and_of (and_of (and_of kGens).1).1).1).1).1).1 k hk)]
+  rw [Nat.eq_of_beq_eq_true (AI.1 (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of kGens).1).1).1).1).1).1 k hk)]
   interval_cases k
   · exact pF (k := 2) (by norm_num)
   · exact pF (k := 3) (by norm_num)
@@ -83,7 +81,7 @@ theorem c25g {k : ℕ} (hk : k < 4) : Pk 276 9 co3FiveC25GenArrs[k]! (S25.G k) :
   · exact pF (k := 5) (by norm_num)
 
 theorem qg {k : ℕ} (hk : k < 2) : Pk 276 9 co3FiveQGenArrs[k]! (SQ.G k) := by
-  rw [Nat.eq_of_beq_eq_true (AI.1 (and_of (and_of (and_of (and_of (and_of (and_of kGens).1).1).1).1).1).2 k hk)]
+  rw [Nat.eq_of_beq_eq_true (AI.1 (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of kGens).1).1).1).1).1).2 k hk)]
   interval_cases k
   · exact pF (k := 2) (by norm_num)
   · exact pF (k := 3) (by norm_num)
@@ -94,11 +92,11 @@ theorem ag {k : ℕ} (hk : k < 2) : Pk 276 9 co3FiveAGenArrs[k]! (FC.F (k + 2)) 
   · exact pF (k := 3) (by norm_num)
 
 theorem pDG0 : Pk 276 9 co3FiveDGenArrs[0]! (DG 0) := by
-  rw [Nat.eq_of_beq_eq_true (and_of (and_of kZD).1).2]
+  rw [Nat.eq_of_beq_eq_true (CFSG.and_of (CFSG.and_of kZD).1).2]
   exact pk_commutatorA kW (pF (k := 6) (by norm_num)) (pF (k := 7) (by norm_num))
 
 theorem pDG1 : Pk 276 9 co3FiveDGenArrs[1]! (DG 1) := by
-  rw [Nat.eq_of_beq_eq_true (and_of kZD).2]
+  rw [Nat.eq_of_beq_eq_true (CFSG.and_of kZD).2]
   exact pF (k := 7) (by norm_num)
 
 theorem dg {k : ℕ} (hk : k < 2) : Pk 276 9 co3FiveDGenArrs[k]! (DG k) := by
@@ -127,8 +125,6 @@ theorem sdg {k : ℕ} (hk : k < 2) : Pk 276 9 co3FiveDGenArrs[k]! (SD.G k) := by
     exact pDG0
   · rw [Nat.eq_of_beq_eq_true h1]
     exact pDG1
-
-theorem keysOK : ∀ p ∈ co3FiveKeyPts, p < 276 := by decide
 
 theorem nums : S25.ng = 4 ∧ S25.N = 1500 ∧ SQ.ng = 2 ∧ SQ.N = 125 ∧ S0.ng = 3 ∧ S0.N = 300 ∧
     SD.ng = 2 ∧ SD.N = 60 := by
@@ -211,7 +207,7 @@ theorem siftOf {x : Array ℕ} {p : ℕ} (hx : Pk 276 9 x p)
 theorem siftF {k : ℕ} (hk : k < 40) :
     siftA 276 (rawLevels 276 co3ChainArrs co3ChainBaseArr) co3ChainBaseArr 0 (co3FiveArr k) =
       true :=
-  siftOf (pF hk) (AI.1 (and_of kSift).1 k hk)
+  siftOf (pF hk) (AI.1 (CFSG.and_of kSift).1 k hk)
 
 theorem sifts : co3FiveSiftArrs.all
     (siftA 276 (rawLevels 276 co3ChainArrs co3ChainBaseArr) co3ChainBaseArr 0) = true := by
@@ -232,14 +228,14 @@ theorem sifts : co3FiveSiftArrs.all
   refine siftOf (pH hj') ?_
   unfold hP
   split_ifs
-  · exact (and_of kSift).2
-  · exact AI.1 (and_of kSift).1 _ (by omega)
-  · exact AI.1 (and_of kSift).1 _ (by omega)
+  · exact (CFSG.and_of kSift).2
+  · exact AI.1 (CFSG.and_of kSift).1 _ (by omega)
+  · exact AI.1 (CFSG.and_of kSift).1 _ (by omega)
 
 theorem fixes : (co3FiveZArr[0]! == 0 && co3FiveZArr[1]! == 1 && co3FiveZArr[2]! == 2 &&
     co3FiveZArr[3]! == 3) = true := by
-  rw [pZ.1, CFSG.KS.Raw.Orb.unpack_get (by norm_num), CFSG.KS.Raw.Orb.unpack_get (by norm_num),
-    CFSG.KS.Raw.Orb.unpack_get (by norm_num), CFSG.KS.Raw.Orb.unpack_get (by norm_num)]
+  rw [pZ.1, SporSch.unpack_getT (by norm_num), SporSch.unpack_getT (by norm_num),
+    SporSch.unpack_getT (by norm_num), SporSch.unpack_getT (by norm_num)]
   have h0 := Nat.eq_of_beq_eq_true (AI.1 kZ 0 (by norm_num))
   have h1 := Nat.eq_of_beq_eq_true (AI.1 kZ 1 (by norm_num))
   have h2 := Nat.eq_of_beq_eq_true (AI.1 kZ 2 (by norm_num))
@@ -284,17 +280,17 @@ theorem relsC : (co3FiveRels.all fun r => decide (r.2.2 < co3FiveX25PowArrs.size
     simp only [co3FiveX25PowArrs, Array.getElem_ofFn]
     exact (pk_powArr kW pX25 _).1
   rw [hx, hb.2.2.2.2.2.2 _ h2, hb.2.2.2.2.2.2 _ h3,
-    CFSG.KS.Raw.Orb.unpack_get (by rw [← hb.2.2.2.2.2.2 _ h2]; exact hbl _ h2)]
+    SporSch.unpack_getT (by rw [← hb.2.2.2.2.2.2 _ h2]; exact hbl _ h2)]
   exact Nat.eq_of_beq_eq_true h4
 
 theorem x0s : (co3FiveX25Arr[0]! == 0) = true := by
-  rw [pX25.1, CFSG.KS.Raw.Orb.unpack_get (by norm_num), Nat.eq_of_beq_eq_true (and_of kFixX).1]
+  rw [pX25.1, SporSch.unpack_getT (by norm_num), Nat.eq_of_beq_eq_true (CFSG.and_of kFixX).1]
   rfl
 
 theorem fixxs : allLt 275 (fun p => co3FiveX25Arr[p + 1]! != p + 1) = true := by
-  refine allLt_of_allN (and_of kFixX).2 fun p hp h => ?_
+  refine allLt_of_allN (CFSG.and_of kFixX).2 fun p hp h => ?_
   have hp' : p + 1 < 276 := by omega
-  rw [pX25.1, CFSG.KS.Raw.Orb.unpack_get hp']
+  rw [pX25.1, SporSch.unpack_getT hp']
   exact h
 
 theorem brs : allLt ((rawLevels 276 co3ChainArrs co3ChainBaseArr)[1]!).pts.size (fun k =>
@@ -337,11 +333,11 @@ theorem orbs : allLt 275 (fun q => (List.range co3FiveC25Cert.pts.size).any fun 
   rw [hN]
   refine allLt_of_allN kWC fun q hq h => ?_
   rw [Bool.and_eq_true, Nat.blt_eq] at h
-  refine any_range_of (WC q / 3) h.1 (any_range_of (WC q % 3) (Nat.mod_lt _ (by norm_num)) ?_)
+  refine CFSG.any_range_of (WC q / 3) h.1 (CFSG.any_range_of (WC q % 3) (Nat.mod_lt _ (by norm_num)) ?_)
   have hr : co3FiveC25Rep (WC q % 3) < 276 := by
     unfold co3FiveC25Rep
     split_ifs <;> norm_num
-  rw [c25.2, ofFn_get (by rw [nums.2.1]; exact h.1), CFSG.KS.Raw.Orb.unpack_get hr]
+  rw [c25.2, ofFn_get (by rw [nums.2.1]; exact h.1), SporSch.unpack_getT hr]
   exact h.2
 
 theorem chain_ok :
@@ -386,7 +382,7 @@ theorem q_ok : co3FiveQCheck co3FiveQCert co3FiveLines = true := by
         refine (CFSG.Monster.B.Co2.eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hR 5)
           CFSG.Monster.B.Co2.rep_idA).1 ?_
         rw [eqA_pk kW (pk_powArr kW hL 5) pI]
-        exact (and_of (and_of (AI.1 kQL _ hj)).1).1
+        exact (CFSG.and_of (CFSG.and_of (AI.1 kQL _ hj)).1).1
       refine (CFSG.Monster.B.Co2.eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr
         (CFSG.Monster.B.Mathieu.rep_powArr hR _) 5) CFSG.Monster.B.Co2.rep_idA).2 ?_
       rw [← pow_mul, mul_comm, pow_mul, h5, one_pow]
@@ -398,7 +394,7 @@ theorem q_ok : co3FiveQCheck co3FiveQCert co3FiveLines = true := by
       exact h
     · right
       rw [Bool.and_eq_true, Nat.blt_eq] at h
-      refine any_range_of (WQ k / 5) h.1 (any_range_of (WQ k % 5) (Nat.mod_lt _ (by norm_num)) ?_)
+      refine CFSG.any_range_of (WQ k / 5) h.1 (CFSG.any_range_of (WQ k % 5) (Nat.mod_lt _ (by norm_num)) ?_)
       rw [lines_get h.1, eqA_pk kW (qP hk) (pk_powArr kW (pLine h.1) _)]
       exact h.2
   · refine allLt_of_allN kQD fun j hj h => allLt_of_allN h fun j' hj' h' => ?_
@@ -448,7 +444,7 @@ theorem c25_ok : co3FiveC25Check co3FiveC25Cert co3FiveQCert = true := by
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · refine allLt_of_allN hc fun k hk h => ?_
     rw [commA_pk (c25g hk) pX25]
-    rw [Nat.eq_of_beq_eq_true (AI.1 (and_of (and_of (and_of (and_of (and_of (and_of
+    rw [Nat.eq_of_beq_eq_true (AI.1 (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of
       kGens).1).1).1).1).1).1 k hk)]
     exact h
   · refine CFSG.Monster.B.Co2.allLt_iff.2 fun k hk => ?_
@@ -456,7 +452,7 @@ theorem c25_ok : co3FiveC25Check co3FiveC25Cert co3FiveQCert = true := by
     · exact mem_of c25.2 tperm.1 (ag (k := 0) (by norm_num)) hm2
     · exact mem_of c25.2 tperm.1 (ag (k := 1) (by norm_num)) hm3
   · refine allLt_of_allN hq fun k hk h => allLt_of_allN h fun l hl h' => ?_
-    have e := Nat.eq_of_beq_eq_true (AI.1 (and_of (and_of (and_of (and_of (and_of (and_of
+    have e := Nat.eq_of_beq_eq_true (AI.1 (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of
       kGens).1).1).1).1).1).1 k hk)
     have hg := c25g hk
     rw [e] at hg
@@ -471,7 +467,7 @@ theorem c25_ok : co3FiveC25Check co3FiveC25Cert co3FiveQCert = true := by
     refine h.imp id fun h' => ?_
     rw [CFSG.KC.Misc.ArrEnum.anyNP_eq, List.any_eq_true] at h'
     obtain ⟨e, he, h3⟩ := h'
-    refine any_range_of e (List.mem_range.1 he) ?_
+    refine CFSG.any_range_of e (List.mem_range.1 he) ?_
     rw [eqA_pk kW (c25P hk) (pk_powArr kW pX25 e)]
     exact h3
 
@@ -548,7 +544,7 @@ theorem c0_ok : co3FiveC0Check co3FiveC0GenArrs co3FiveDGenArrs co3FiveC0Cert co
     refine h.imp id fun h' => ?_
     rw [CFSG.KC.Misc.ArrEnum.anyNP_eq, List.any_eq_true] at h'
     obtain ⟨e, he, h3⟩ := h'
-    refine any_range_of e (List.mem_range.1 he) ?_
+    refine CFSG.any_range_of e (List.mem_range.1 he) ?_
     rw [eqA_pk kW (c0P hk) (pk_powArr kW pX0 e)]
     exact h3
   · exact isInvA_pk (pF (k := 10) (by norm_num))

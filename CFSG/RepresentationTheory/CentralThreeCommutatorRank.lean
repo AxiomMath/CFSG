@@ -4,6 +4,8 @@ public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_3
 
 public section
 
@@ -13,27 +15,6 @@ open CFSG.LinearAlgebra
 open scoped commutatorElement
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem zmod_two_add_self (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem omega_pow_three : LinearAlgebra.omega ^ 3 = 1 := by
-  have h2 : LinearAlgebra.omega + LinearAlgebra.omega = 0 := by rw [← two_mul, omegaField_two_eq_zero, zero_mul]
-  calc LinearAlgebra.omega ^ 3 = LinearAlgebra.omega * LinearAlgebra.omega ^ 2 := by ring
-    _ = LinearAlgebra.omega * (LinearAlgebra.omega + 1) := by rw [omega_sq]
-    _ = LinearAlgebra.omega ^ 2 + LinearAlgebra.omega := by ring
-    _ = (LinearAlgebra.omega + LinearAlgebra.omega) + 1 := by rw [omega_sq]; ring
-    _ = 1 := by rw [h2, zero_add]
-
-theorem omega_ne_one : LinearAlgebra.omega ≠ 1 := by
-  intro h
-  have hsq := omega_sq
-  rw [h, one_pow, one_add_one_eq_two, omegaField_two_eq_zero] at hsq
-  exact one_ne_zero hsq
-
-theorem orderOf_omega : orderOf LinearAlgebra.omega = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime omega_pow_three omega_ne_one
 
 @[expose] def submoduleStabGL (W : Submodule (ZMod 2) V) :
     Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V) where
@@ -104,7 +85,7 @@ theorem three_dvd_finrank_of_commutator_eq_omega {W : Type*} [AddCommGroup W]
     rw [map_mul, map_one] at ha hb
     rw [← h, map_mul, map_mul, map_mul]
     linear_combination (LinearMap.det bF * LinearMap.det biF) * ha + hb
-  rw [← orderOf_omega]
+  rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328r4c_omega_order]
   exact orderOf_dvd_of_pow_eq_one hdet
 
 theorem six_dvd_rank_central_three_commutator [FiniteDimensional (ZMod 2) V]
@@ -164,8 +145,8 @@ theorem six_dvd_rank_central_three_commutator [FiniteDimensional (ZMod 2) V]
           ((z : V →ₗ[ZMod 2] V) v - v) + (z : V →ₗ[ZMod 2] V) v := by
         rw [← hw']
         abel
-      rw [e1, sub_add_eq_add_sub, zmod_two_add_self, zero_sub]
-      exact neg_eq_of_add_eq_zero_left (zmod_two_add_self v)
+      rw [e1, sub_add_eq_add_sub, f2_add_self, zero_sub]
+      exact neg_eq_of_add_eq_zero_left (f2_add_self v)
     have hzv : (z : V →ₗ[ZMod 2] V) v = v := by
       have := hz3v v
       rwa [hzz] at this

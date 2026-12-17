@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFourCocycle
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFourModel
 public import CFSG.HardMathSupport.Cooperstein.Proving.TwoCoreInf
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.NaturalSectionLS
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,21 +14,6 @@ open Equiv Equiv.Perm CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 open CFSG.AGLEmbedding (Asc81bHyp IsWeakSBlock barM blockV)
 open CFSG.QuasithinUnique (IsShort2)
 open CFSG.RankThree.PartTwo (IsTypeScriptL)
-
-theorem nonempty_quotientCenter_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : Subgroup.center B = ⊥) : Nonempty (A ⧸ Subgroup.center A ≃* B) := by
-  have hA : Subgroup.center A = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have hz' : e z ∈ Subgroup.center B := by
-      rw [Subgroup.mem_center_iff]
-      intro b
-      obtain ⟨a, rfl⟩ := e.surjective b
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz a]
-    rw [hB, Subgroup.mem_bot] at hz'
-    rw [Subgroup.mem_bot]
-    exact e.injective (by rw [hz', map_one])
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hA).trans (QuotientGroup.quotientBot.trans e)⟩
 
 variable {G : Type} [Group G] [Finite G] {X S L : Subgroup G}
 
@@ -104,7 +90,7 @@ theorem eightBlockData_four_false (hnat : GF2NaturalLSL) (hX : CFSG.Open.IsKGrou
     refine ⟨ε (Sum.inr ⟨0, by omega⟩), fun h => ?_⟩
     obtain ⟨x, hx⟩ := hin _ h
     exact Sum.inr_ne_inl (ε.injective hx)
-  have hBC : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L := barM_mono inf_le_right
+  have hBC : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L := AGLEmbedding.barM_mono inf_le_right
   let Ψ : ↥(barM X (Subgroup.normalizer (S : Set G) ⊓ L)) ≃* ↥(pTilde (Fin 4) (Fin s)) :=
     (sectionEquiv hBC ψ (eightN 4 s) hψN).trans (eightEquiv 4 s)
   have hspec : ∀ b : ↥(barM X (Subgroup.normalizer (S : Set G) ⊓ L)),

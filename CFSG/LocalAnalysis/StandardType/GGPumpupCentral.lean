@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGPumpupBalance
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAFixedLayerPComponent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,18 +18,6 @@ section Abstract
 
 variable {H : Type*} [Group H]
 
-theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} {x : H} (hx : x ^ p = 1) :
-    IsPGroup p (zpowers x) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.mp g.2
-  rw [SubgroupClass.coe_pow, ← hk, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hx, one_zpow, OneMemClass.coe_one]
-
-theorem centralizer_zpowers_eq (x : H) :
-    centralizer ((zpowers x : Subgroup H) : Set H) = centralizer ({x} : Set H) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
 variable [Finite H] {p : ℕ} [Fact p.Prime]
 
 theorem sup_pPrimeCore_eq_of_commutator_le {x : H} (hx : x ^ p = 1) {T A : Subgroup H}
@@ -38,9 +28,9 @@ theorem sup_pPrimeCore_eq_of_commutator_le {x : H} (hx : x ^ p = 1) {T A : Subgr
     T ⊔ (pPrimeCore p A).map A.subtype = A := by
   obtain ⟨hcover, -, -, -, hT', -⟩ :=
     UnbalancedGS.trivial_quotient_action_fixed_layer_is_p_component p A hA.choose_spec.2.1
-      (zpowers x) (zpowers_le.mpr hxA) (isPGroup_zpowers_of_pow_eq_one hx)
+      (zpowers x) (zpowers_le.mpr hxA) (isPGroup_zpowers_four hx)
       (CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple p A hA) hc _ rfl _ rfl
-  rw [centralizer_zpowers_eq] at hT' hcover
+  rw [centralizer_zpowers_om] at hT' hcover
   set C := A ⊓ centralizer ({x} : Set H) with hCdef
   set T' := (pLayer C p).map C.subtype with hT'def
   have hCC : C ≤ centralizer ({x} : Set H) := inf_le_right
@@ -91,8 +81,8 @@ theorem eq_sup_largeEvenPPrimeCoreOf_of_commutator_le {Y J A : Subgroup G} {x : 
     (hA : CFSG.Open.lBalanceIsPComponent p Y A) (hJA : J ≤ A)
     (hxA : x ∈ normalizer (A : Set G)) (hc : ⁅A, zpowers x⁆ ≤ LargeEvenPPrimeCoreOf p A) :
     A = J ⊔ LargeEvenPPrimeCoreOf p A := by
-  have hAY : A ≤ Y := LBalance.subnormal_le hA.1
-  have hJY : J ≤ Y := (LBalance.subnormal_le hJ.1).trans inf_le_left
+  have hAY : A ≤ Y := Open.IsSubnormal.le hA.1
+  have hJY : J ≤ Y := (Open.IsSubnormal.le hJ.1).trans inf_le_left
   set x' : ↥Y := ⟨x, hxY⟩ with hx'def
   have hx'p : x' ^ p = 1 := Subtype.ext (by simp [x', hxp])
   obtain ⟨hTC, hT⟩ := isPComponent_subgroupOf_centralizer hxY hJ

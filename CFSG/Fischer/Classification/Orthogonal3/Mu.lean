@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Orthogonal3.Local
 public import CFSG.Fischer.Classification.Uniqueness.Star
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -112,8 +113,8 @@ theorem muFamily_D3 (hf : IsF3Form f) (hm : 4 ≤ m) {v : Fin m → ZMod 3} (hv 
     have huv : f u v ≠ 0 := fun h => hcd ((reflBar_commute_iff hf hm hu hv).2 (Or.inl h))
     obtain ⟨u₁, hu₁u₁, hu₁v, hreq⟩ :
         ∃ u₁, f u₁ u₁ = 1 ∧ f u₁ v = 1 ∧ reflBar f u₁ = reflBar f u :=
-      ⟨f u v • u, by rw [norm_smul, mul_self_of_ne_zero huv, hu, one_mul],
-        by rw [LinearMap.BilinForm.smul_left, mul_self_of_ne_zero huv], reflBar_smul huv u⟩
+      ⟨f u v • u, by rw [norm_smul, sign_sq huv, hu, one_mul],
+        by rw [LinearMap.BilinForm.smul_left, sign_sq huv], reflBar_smul huv u⟩
     rw [← hreq] at hcd ⊢
     rw [muSet_eq_muPt hf hm hv hu₁u₁]
     refine ⟨u₁ - v, ⟨fun h0 => hcd (by rw [sub_eq_zero.1 h0]), ?_, ?_⟩, rfl⟩
@@ -202,14 +203,14 @@ theorem muGraph_adj_iff (hf : IsF3Form f) (hm : 5 ≤ m) {v : Fin m → ZMod 3} 
     have hzw : f z w ≠ 0 := by rwa [hf.symm]
     have hsq : f z (act (F3.refl f w) z) ≠ 0 := by
       rw [act_refl hw, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hz.2.1,
-        zero_add, hf.symm z w, mul_self_of_ne_zero hwz]
+        zero_add, hf.symm z w, sign_sq hwz]
       exact one_ne_zero
     rcases (muPt_eq_muPt_iff hf hm hv (isIsoPt_act_refl hf hw hwv hz) hz').1 himg with h | h
     · rwa [h]
     · rw [h, LinearMap.BilinForm.neg_right]
       exact neg_ne_zero.2 hsq
   · intro hzz'
-    have hβ := mul_self_of_ne_zero hzz'
+    have hβ := sign_sq hzz'
     have hz'z : f z' z = f z z' := hf.symm z' z
     refine ⟨fun h => ?_, reflBar f (f z z' • z' - z), ?_, ?_, ?_⟩
     · rcases (muPt_eq_muPt_iff hf hm hv hz hz').1 h with h | h <;> rw [h] at hzz'
@@ -280,8 +281,8 @@ theorem tripleProperty_D3 (hf : IsF3Form f) (hm : 5 ≤ m) : TripleProperty (D3 
   have huv : f u v ≠ 0 := by rwa [hf.symm]
   obtain ⟨u₁, hu₁u₁, hu₁v, hreq⟩ :
       ∃ u₁, f u₁ u₁ = 1 ∧ f u₁ v = 1 ∧ reflBar f u₁ = reflBar f u :=
-    ⟨f u v • u, by rw [norm_smul, mul_self_of_ne_zero huv, hu, one_mul],
-      by rw [LinearMap.BilinForm.smul_left, mul_self_of_ne_zero huv], reflBar_smul huv u⟩
+    ⟨f u v • u, by rw [norm_smul, sign_sq huv, hu, one_mul],
+      by rw [LinearMap.BilinForm.smul_left, sign_sq huv], reflBar_smul huv u⟩
   rw [← hreq] at hy hex ⊢
   obtain ⟨hyD, hsub⟩ := hy
   obtain ⟨t, ht, rfl⟩ := mem_D3_iff.1 hyD

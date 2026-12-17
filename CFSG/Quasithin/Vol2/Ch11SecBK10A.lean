@@ -88,12 +88,6 @@ theorem TorusRigidAt.of_mulEquiv {Y : Type} [Group Y] (e : X ≃* Y) {P : Subgro
     have := congrArg e' h1
     rwa [MulEquiv.apply_symm_apply, map_one] at this
 
-theorem map_map_symm {Y : Type} [Group Y] (e : X ≃* Y) (P : Subgroup Y) :
-    (P.map e.symm.toMonoidHom).map e.toMonoidHom = P := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_symm,
-    MulEquiv.apply_symm_apply]
-
 theorem TorusRigid.of_mulEquiv {Y : Type} [Group Y] (e : X ≃* Y) (h : TorusRigid X) :
     TorusRigid Y := by
   intro P hP
@@ -106,7 +100,7 @@ theorem TorusRigid.of_mulEquiv {Y : Type} [Group Y] (e : X ≃* Y) (h : TorusRig
       exact Subgroup.index_map_equiv P e.symm
     rwa [h1]
   have := (h _ hP₀).of_mulEquiv e
-  rwa [map_map_symm] at this
+  rwa [H13.L32A.C.SkPf.map_map_symm] at this
 
 theorem TorusRigid.of_at [Finite X] {P₀ : Subgroup X} (hP₀ : QuasithinUnique.IsSylowTwoOf P₀ ⊤)
     (h : TorusRigidAt X P₀) : TorusRigid X := by

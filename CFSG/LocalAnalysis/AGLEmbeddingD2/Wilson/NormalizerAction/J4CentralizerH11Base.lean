@@ -24,7 +24,7 @@ theorem le_card_centralizer_of_sylow {G : Type*} [Group G] [Finite G] {H Q N : S
   let P : Sylow p H := Sylow.ofCard (Q.subgroupOf H) hQ'
   have hP : IsPGroup p (Subgroup.zpowers (⟨h, hh⟩ : H)) := IsPGroup.of_card (n := 1)
     (by rw [Nat.card_zpowers, Subgroup.orderOf_mk, ho, pow_one])
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow P hP
+  obtain ⟨g, hg⟩ := Sporadic.Schreier.Tits.exists_conj_mem_sylow P hP
   rw [Sylow.coe_ofCard, Subgroup.mem_subgroupOf] at hg
   set q := (g : G) * h * (g : G)⁻¹ with hqdef
   have hq : q ∈ Q := hg

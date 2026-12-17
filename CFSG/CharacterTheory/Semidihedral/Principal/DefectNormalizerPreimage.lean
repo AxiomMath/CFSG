@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalizerClassDefect
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalPBlockDefect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -76,7 +77,7 @@ theorem defect_normalizer_brauer_preimage_exact_defect
     normal_p_le_coefficientBlockDefect localBasis ideal p _ hPN hQ
   obtain ⟨g, hg⟩ := hQ.2 _ _ hLdefect hLres
   have hcard : Nat.card Q ≤ Nat.card (P.subgroupOf (Subgroup.normalizer (P : Set G))) := by
-    rw [← conjugation_subgroup_card Q g]
+    rw [← card_map_conj Q g]
     exact Subgroup.card_le_of_le hg
   rw [Subgroup.eq_of_le_of_card_ge hle hcard]
   exact hQ

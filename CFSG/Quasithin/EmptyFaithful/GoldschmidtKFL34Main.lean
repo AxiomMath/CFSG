@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldFourCover
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourConjugacy
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

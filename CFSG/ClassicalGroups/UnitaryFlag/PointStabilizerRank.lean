@@ -30,24 +30,6 @@ namespace CFSG.ClassicalGroups.UnitaryFlag
 
 variable {n : ℕ} {K : Type} [Field K]
 
-private theorem exists_add_bar_eq_one (h : UnitaryFieldData 2 n K) : ∃ c : K, c + h.bar c = 1 := by
-  have : CharP K 2 := h.charP
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h2z : ∀ z : K, z + z = 0 := fun z => by
-    have hzz : (2 : K) * z = 0 := by rw [h2, zero_mul]
-    rwa [two_mul] at hzz
-  obtain ⟨x, hx⟩ := h.exists_bar_ne
-  have hy0 : x + h.bar x ≠ 0 := by
-    intro h0
-    apply hx
-    have h1 : h.bar x = -x := by linear_combination h0
-    have h2x : -x = x := (eq_neg_of_add_eq_zero_right (h2z x)).symm
-    rw [h1, h2x]
-  refine ⟨x / (x + h.bar x), ?_⟩
-  have hybar : h.bar (x + h.bar x) = x + h.bar x := by
-    rw [map_add, h.bar_bar, add_comm]
-  rw [map_div₀, hybar, ← add_div, div_self hy0]
-
 theorem exists_pthRoots_subgroup (h : UnitaryFieldData 2 n K) {p : ℕ} (hp : p.Prime)
     (hpd : p ∣ 2 ^ n + 1) :
     ∃ μ : Subgroup Kˣ, Nat.card ↥μ = p ∧ (∀ a : ↥μ, a ^ p = 1) ∧
@@ -302,7 +284,7 @@ theorem exists_prime_elemAbelian_le_projIsoStabilizer (h : UnitaryFieldData 2 n 
     exact CharP.cast_eq_zero K 2
   obtain ⟨p, hp, hp2, hp5, hpd⟩ :=
     CFSG.SectionRank.QTK.exists_prime_ne_five_dvd_two_pow_add_one h.one_le hn
-  obtain ⟨c, hc⟩ := exists_add_bar_eq_one h
+  obtain ⟨c, hc⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
   obtain ⟨μ, hμcard, hμexp, hμbar⟩ := exists_pthRoots_subgroup h hp hpd
   set C : Matrix (HypIndex 1 1) (HypIndex 1 1) K := cbMat c (h.bar c) with hCdef
   set Cinv : Matrix (HypIndex 1 1) (HypIndex 1 1) K := cbInvMat c (h.bar c) with hCinvdef

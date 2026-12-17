@@ -132,7 +132,7 @@ theorem omegaCentralizerShape_holds : OmegaCentralizerShape := by
     obtain ⟨e1⟩ := nonempty_mulEquiv_statedSp_of_isOmegaEps2 (X := X) (Y := Y)
       (Or.inl ⟨rfl, rfl⟩) hX hY
     obtain ⟨e2⟩ :=
-      CFSG.LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.nonempty_statedSp_two_mulEquiv_perm_six
+      HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
     exact ⟨e1.trans e2⟩
   · intro hm4
     subst m

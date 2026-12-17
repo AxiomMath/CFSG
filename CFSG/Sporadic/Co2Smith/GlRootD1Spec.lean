@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlRootTmap
-public import CFSG.Sporadic.Co2Smith.GlU62D1Check
+import Certificates.Kernel.Co2Smith.D1
+public import CFSG.Sporadic.Co2Smith.GlU62D1Inputs
 
 public section
 
@@ -15,7 +16,7 @@ theorem d1_parts :
     Native.d1EltOK = true ∧ Native.d1Lam1OK = true ∧ Native.d1Lam2OK = true ∧
       Native.d1DecOK = true ∧ Native.d1TreeOK = true ∧ Native.d1OrbOK = true ∧
       Native.d1PhiOK = true ∧ Native.d1RootOK = true ∧ Native.d1BreakOK = true := by
-  have h := d1_check
+  have h := CertificateChecks.KernelCo2Smith.d1_ok
   simp only [Native.d1OK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
@@ -294,13 +295,13 @@ theorem d1_lam1
   rcases d1Lam1_spec i hi with h | h
   · rw [hie] at h
     obtain ⟨t, ht, hR⟩ := mem_d1X0R h
-    exact mem_X0g.2 ⟨t, ht, eq_of_val_rows (xRootK_val 0 t) (glQRows_val he) hR.symm⟩
+    exact mem_X0g.2 ⟨t, ht, eq_of_rows (xRootK_val 0 t) (glQRows_val he) hR.symm⟩
   · exfalso
     rw [hie] at h
     obtain ⟨x, hx, hxv⟩ := d1Run_sound S hinv _ _ (fun R hR => by
       rw [Array.mem_singleton] at hR
       exact ⟨qElt e, hq, hR ▸ glQRows_val he⟩) _ (mem_of_contains h)
-    exact hz (eq_of_val_rows hxv z0_val' rfl ▸ hx)
+    exact hz (eq_of_rows hxv z0_val' rfl ▸ hx)
 
 @[expose] noncomputable def B8 : Set K :=
   {g | ∃ t < 4, g = xRootK 0 t ∨ g = x25K * xRootK 0 t}
@@ -371,8 +372,8 @@ theorem d1_lam2
     simp only [Native.d1B8R, List.contains_iff_mem, List.mem_append, Native.d1X0R, List.mem_map,
       List.mem_range] at h
     rcases h with ⟨t, ht, hR⟩ | ⟨R, ⟨t, ht, rfl⟩, hR⟩
-    · exact ⟨t, ht, Or.inl (eq_of_val_rows (d1FR_val he512) (xRootK_val 0 t) hR.symm)⟩
-    · refine ⟨t, ht, Or.inr (eq_of_val_rows (d1FR_val he512) ?_ hR.symm)⟩
+    · exact ⟨t, ht, Or.inl (eq_of_rows (d1FR_val he512) (xRootK_val 0 t) hR.symm)⟩
+    · refine ⟨t, ht, Or.inr (eq_of_rows (d1FR_val he512) ?_ hR.symm)⟩
       rw [val_val_mul, x25K_val, xRootK_val, rowsMatrix_mulRows]
   · rw [hie] at h
     have hsound := d1Run_sound S hinv (Native.d1Lam2.getD i [])
@@ -384,7 +385,7 @@ theorem d1_lam2
     have hgen : ∀ r t, Native.glRootRows r t ∈ Native.d1Tgt → xRootK r t ∈ S := by
       intro r t hrt
       obtain ⟨x, hxS, hxv⟩ := hsound _ (mem_of_contains (h _ hrt))
-      exact eq_of_val_rows hxv (xRootK_val r t) rfl ▸ hxS
+      exact eq_of_rows hxv (xRootK_val r t) rfl ▸ hxS
     have hX : ∀ r ∈ [0, 4, 5], ∀ t < 4, xRootK r t ∈ S := by
       intro r hr t ht
       have hr' : r = 0 ∨ r = 4 ∨ r = 5 := by simpa using hr
@@ -396,7 +397,7 @@ theorem d1_lam2
     have hdec := d1Dec_spec i' hi'
     rw [hie'] at hdec
     have hfe : δ1hK * qElt e' * δ1hK = d1DecK (Native.d1Dec.getD i' 0) :=
-      eq_of_val_rows (d1FR_val (lt_of_mem_d1QD he')) (d1DecK_val _) hdec.symm
+      eq_of_rows (d1FR_val (lt_of_mem_d1QD he')) (d1DecK_val _) hdec.symm
     rw [hfe, d1DecK]
     have h0 : (if Native.d1Dec.getD i' 0 / 64 == 1 then x25K else 1) ∈ S := by
       split_ifs

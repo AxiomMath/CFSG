@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Abs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,18 +14,11 @@ section Alg
 
 variable {K : Type} [Group K]
 
-theorem zpow_cube_eq_one {c : K} (hc : c ^ 3 = 1) (k : ℤ) : (c ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
-
-theorem eq_one_of_mul_self_of_pow_three {u : K} (h2 : u * u = 1) (h3 : u ^ 3 = 1) : u = 1 := by
-  calc u = u ^ 3 * (u * u)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
-
 theorem abs_c {a c : K} (ha : a ^ 3 = 1) (hc : c ^ 3 = 1) (hac : a * c = c * a) (k : ℤ)
     (h : (a * c ^ k) * (a * c ^ k) = 1) : a * c ^ k = 1 := by
   have hcomm : Commute a (c ^ k) := (show Commute a c from hac).zpow_right k
   have h3 : (a * c ^ k) ^ 3 = 1 := by
-    rw [hcomm.mul_pow, ha, zpow_cube_eq_one hc, one_mul]
+    rw [hcomm.mul_pow, ha, zpow_cube hc, one_mul]
   exact eq_one_of_mul_self_of_pow_three h h3
 
 theorem abs_cx {a c x : K} (hx2 : x * x = 1) (hxc : x * c * x = c⁻¹) (ha : a ^ 3 = 1)
@@ -71,31 +66,11 @@ section One
 
 variable {H : Type} [Group H]
 
-theorem conj_c_eq_inv' {x y : H} (hx2 : x * x = 1) (hy2 : y * y = 1) :
-    x * (x * y) * x = (x * y)⁻¹ := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have := conj_c_eq_inv hx2 hy2
-  rwa [hxi] at this
-
-theorem commute_of_mem_closure_pair {t x y : H} (hx : t * x = x * t) (hy : t * y = y * t) {w : H}
-    (hw : w ∈ Subgroup.closure {x, y}) : t * w = w * t := by
-  have hle : Subgroup.closure ({x, y} : Set H) ≤ Subgroup.centralizer ({t} : Set H) := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    rcases hz with rfl | hz
-    · exact hx
-    · rw [Set.mem_singleton_iff] at hz; subst hz; exact hy
-  exact Subgroup.mem_centralizer_iff.mp (hle hw) t (Set.mem_singleton t)
-
 theorem mem_normalizer_closure_pair {t x y : H} (hx : t * x = x * t) (hy : t * y = y * t) :
     t ∈ Subgroup.normalizer ((Subgroup.closure {x, y} : Subgroup H) : Set H) := by
   refine Subgroup.mem_normalizer_iff.2 fun h => ?_
   have e1 : ∀ w ∈ Subgroup.closure ({x, y} : Set H), t * w * t⁻¹ = w := fun w hw => by
-    rw [commute_of_mem_closure_pair hx hy hw, mul_inv_cancel_right]
+    rw [aux_comm_of_mem_closure hx hy hw, mul_inv_cancel_right]
   constructor
   · intro hh; rw [e1 h hh]; exact hh
   · intro hh
@@ -107,7 +82,7 @@ theorem mem_normalizer_closure_pair {t x y : H} (hx : t * x = x * t) (hy : t * y
 
 theorem hasInvolMod_of_commute {t x y : H} (hx : t * x = x * t) (hx2 : x * x = 1)
     (hy2 : y * y = 1) (hxy3 : (x * y) ^ 3 = 1) (hxy1 : x * y ≠ 1) : HasInvolMod H t := by
-  refine ⟨x, not_mem_pCore_two_of_inverts hx2 (conj_c_eq_inv' hx2 hy2) hxy3 hxy1,
+  refine ⟨x, not_mem_pCore_two_of_inverts hx2 (EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx2 hy2) hxy3 hxy1,
     by rw [hx2]; exact one_mem _, ?_⟩
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have : ⁅x, t⁆ = 1 := by
@@ -130,12 +105,12 @@ theorem not_hasInvolMod_c_one {T : Subgroup H} {x y : H}
   rw [Subgroup.normal_mul, Subgroup.coe_mul_of_left_le_normalizer_right T cl hTN] at hu
   obtain ⟨r, hr, v, hv, rfl⟩ := hu
   obtain ⟨t, ht, w, hw, rfl⟩ := hv
-  obtain ⟨k, hk⟩ := mem_closure_pair_cases hx2 hy2 hw
+  obtain ⟨k, hk⟩ := s11s_mem_closure_pair_inv hx2 hy2 hw
   set q : H →* H ⧸ O := QuotientGroup.mk' O with hq
   have hq1 : ∀ g, q g = 1 ↔ g ∈ O := fun g => QuotientGroup.eq_one_iff g
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have hxc : q x * q (x * y) * q x = (q (x * y))⁻¹ := by
-    rw [← map_mul, ← map_mul, ← map_inv, conj_c_eq_inv' hx2 hy2]
+    rw [← map_mul, ← map_mul, ← map_inv, EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx2 hy2]
   have hqx2 : q x * q x = 1 := by rw [← map_mul, hx2, map_one]
   have hqc3 : (q (x * y)) ^ 3 = 1 := by rw [← map_pow, hxy3, map_one]
   have hqt3 : (q t) ^ 3 = 1 := by rw [← map_pow, hT3 t ht, map_one]

@@ -202,7 +202,7 @@ private theorem exists_refl_data {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hr : ∀ v, r v = v - (-(e.toLinearMap ∘ₗ M.rangeRestrict)) v • a := by
     intro v
     have hv := key (M.rangeRestrict v)
-    simp only [LinearMap.neg_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, neg_smul,
+    simp only [LinearMap.neg_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, neg_smul,
       sub_neg_eq_add]
     rw [← hv]
     simp [M]

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L53Prop110
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Embed
 import CFSG.GH74.GLS.Stage2.Signalizer.Prop41
 import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -14,28 +16,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Bg CFSG.GH74.GLS.Stage2.Signalizer
 open scoped commutatorElement
 
-theorem comm_le_of_chief_nilp {M : Type*} [Group M] {T X Y : Subgroup M}
-    (hT : Group.IsNilpotent ↥T) (hTn : T.Normal) (hXT : X ≤ T) (hc : IsChiefPair X Y) :
-    ⁅X, T⁆ ≤ Y := by
-  have hXn := hc.1
-  have hYn := hc.2.1
-  have hYX : Y < X := hc.2.2.1
-  obtain ⟨Z, hZ⟩ : ∃ Z : Subgroup M, Z = ⁅X, T⁆ ⊔ Y := ⟨_, rfl⟩
-  have hZn : Z.Normal := by rw [hZ]; infer_instance
-  have hZX : Z ≤ X := by
-    rw [hZ]; exact sup_le (Subgroup.commutator_le_left X T) hYX.le
-  have hYZ : Y ≤ Z := by rw [hZ]; exact le_sup_right
-  have hTY : T ≤ normalizer (Y : Set M) := by
-    intro t _
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    exact (nconj_iff hYn t).symm
-  rcases hc.2.2.2 Z hZn hYZ hZX with h | h
-  · rw [← h, hZ]; exact le_sup_left
-  · exfalso
-    have hXle : X ≤ ⁅X, T⁆ ⊔ Y := by rw [← hZ, h]
-    exact hYX.not_ge (le_of_le_comm_sup hT hXT hTY hXle)
-
 theorem isChiefFactorIn_map {G : Type} [Group G] (H : Subgroup G) {X Y : Subgroup ↥H}
     (hc : IsChiefPair X Y) :
     IsChiefFactorIn H (X.map H.subtype) (Y.map H.subtype) := by
@@ -44,7 +24,7 @@ theorem isChiefFactorIn_map {G : Type} [Group G] (H : Subgroup G) {X Y : Subgrou
   have hι : Function.Injective H.subtype := Subtype.val_injective
   have hHnorm : ∀ B : Subgroup ↥H, B.Normal → H ≤ normalizer ((B.map H.subtype : Subgroup G) : Set G) := by
     intro B hB
-    have := (map_mem_normalizer_iff H.subtype hι (Q := ⊤) (B := B)).mpr (normalizer_top_of_normal hB)
+    have := (map_mem_normalizer_iff H.subtype hι (Q := ⊤) (B := B)).mpr (gmi_top_le_normalizer hB)
     rwa [Subgroup.map_top, Subgroup.range_subtype] at this
   refine ⟨?_, ?_, fun h hh => hHnorm X hXn hh, fun h hh => hHnorm Y hYn hh, ?_⟩
   · intro x hx
@@ -159,25 +139,6 @@ theorem pElement_fitting_eq_one {Q : Type} [Group Q] [Finite Q] (hbot : pPrimeCo
   rw [hbot] at h1
   exact Subgroup.mem_bot.mp h1
 
-theorem fitting_le_pCore_two {Q : Type} [Group Q] [Finite Q] (hbot : pPrimeCore 2 Q = ⊥) :
-    fittingSubgroup Q ≤ pCore 2 Q := by
-  have hF2 : IsPGroup 2 ↥(fittingSubgroup Q) := by
-    rw [IsPGroup.iff_card]
-    refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' ?_⟩
-    intro r hr hrd
-    by_contra hr2
-    have hrf : Fact r.Prime := ⟨hr⟩
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' r hrd
-    have hxp : IsPGroup r ↥(zpowers (x : Q)) := by
-      rw [IsPGroup.iff_card]
-      refine ⟨1, ?_⟩
-      rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, pow_one]
-    have := pElement_fitting_eq_one hbot (p := r) hr2 x.2 hxp
-    have h1 : x = 1 := Subtype.ext this
-    rw [h1, orderOf_one] at hx
-    exact hr.one_lt.ne hx
-  exact le_sSup ⟨inferInstance, hF2⟩
-
 theorem mem_centralizer_singleton_of_comm_eq_one {W : Type} [Group W] {y g : W}
     (h : ⁅y, g⁆ = 1) : y ∈ centralizer ({g} : Set W) := by
   rw [Subgroup.mem_centralizer_iff]
@@ -206,39 +167,9 @@ theorem fstar_central_trivial {W : Type} [Group W] [Finite W] {p : ℕ} [Fact p.
     intro y hy
     have := (Subgroup.mem_centralizer_iff.mp (hgen hy)) _ rfl
     exact this.symm
-  have hF := centralizer_generalizedFitting_le_fitting' (W ⧸ pPrimeCore 2 W) hmem
+  have hF := Bender.Thm1.centralizer_generalizedFitting_le_fitting' (W ⧸ pPrimeCore 2 W) hmem
   have h1 := pElement_fitting_eq_one hbot hp2 hF hgq
   exact (QuotientGroup.eq_one_iff g).mp h1
-
-theorem even_card_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    2 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have h2 : (2 : F) ≠ 0 := by
-    apply Ring.two_ne_zero
-    intro hchar
-    have h1 := FiniteField.even_card_iff_char_two.mp hchar
-    rw [← Nat.card_eq_fintype_card] at h1
-    have h2 : Even (Nat.card F) := Nat.even_iff.mpr h1
-    exact (Nat.not_even_iff_odd.mpr hodd) h2
-  let n : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![-1, 0; 0, -1], by simp [Matrix.det_fin_two]⟩
-  have hn2 : n ^ 2 = 1 := by
-    rw [pow_two]
-    apply Subtype.ext
-    show ((n * n : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1
-    rw [Matrix.SpecialLinearGroup.coe_mul]
-    show (!![-1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) F) * !![-1, 0; 0, -1] = 1
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  have hn1 : n ≠ 1 := by
-    intro h
-    have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp [n] at this
-    apply h2
-    have h3 : (-1 : F) + 1 = 1 + 1 := by rw [this]
-    simpa [one_add_one_eq_two] using h3.symm
-  have hord : orderOf n = 2 := orderOf_eq_prime hn2 hn1
-  calc 2 = orderOf n := hord.symm
-    _ ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := orderOf_dvd_natCard n
 
 theorem sl2Quot_even {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {J : Type} [Group J] [Finite J]
     {C : Subgroup J} (h : Sl2Quot p J C) : 2 ∣ Nat.card J := by

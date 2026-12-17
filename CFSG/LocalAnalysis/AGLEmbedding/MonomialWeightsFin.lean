@@ -1,16 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OddCorePieces
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open Subgroup
-
-theorem fin_three_eq_or (i j : Fin 3) : j = i ∨ j = i + 1 ∨ j = i + 2 := by
-  revert i j
-  decide
 
 theorem fin_three_rotate (i : Fin 3) : ∃ k : Fin 3, 1 - k = i ∧ 2 - k = i + 1 ∧ 0 - k = i + 2 := by
   revert i
@@ -39,18 +38,11 @@ theorem coordPlane_sup_zpowers (hAc : closure (Set.range c) = ⊤) (i : Fin 3) :
   rw [eq_top_iff, ← hAc, closure_le]
   rintro _ ⟨j, rfl⟩
   rcases fin_three_eq_or i j with rfl | rfl | rfl
-  · exact mem_sup_right (mem_zpowers _)
-  · exact mem_sup_left (mem_coordPlane_one c _)
-  · exact mem_sup_left (mem_coordPlane_two c _)
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_left (mem_coordPlane_one c _)
+  · exact Subgroup.mem_sup_left (mem_coordPlane_two c _)
 
 variable [Finite A]
-
-omit [Finite A] in
-theorem card_sup_le_mul [Finite A] (H K : Subgroup A) :
-    Nat.card (H ⊔ K : Subgroup A) ≤ Nat.card H * Nat.card K := by
-  have h := Set.natCard_mul_le (s := (H : Set A)) (t := (K : Set A))
-  rw [← Subgroup.normal_mul] at h
-  exact h
 
 omit [Finite A] in
 theorem card_zpowers_le_five (hA : ∀ a : A, a ^ 5 = 1) (a : A) : Nat.card (zpowers a) ≤ 5 := by
@@ -61,7 +53,7 @@ theorem card_coordPlane_le (hA : ∀ a : A, a ^ 5 = 1) (i : Fin 3) :
     Nat.card (coordPlane c i) ≤ 25 := by
   rw [coordPlane, Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure,
     ← zpowers_eq_closure]
-  exact (card_sup_le_mul _ _).trans
+  exact (card_sup_le _ _).trans
     (Nat.mul_le_mul (card_zpowers_le_five hA _) (card_zpowers_le_five hA _))
 
 theorem card_coordPlane (hA : ∀ a : A, a ^ 5 = 1) (hAc : closure (Set.range c) = ⊤)
@@ -71,7 +63,7 @@ theorem card_coordPlane (hA : ∀ a : A, a ^ 5 = 1) (hAc : closure (Set.range c)
     calc Nat.card A = Nat.card (⊤ : Subgroup A) := Subgroup.card_top.symm
       _ = Nat.card (coordPlane c i ⊔ zpowers (c i) : Subgroup A) := by
         rw [coordPlane_sup_zpowers c hAc]
-      _ ≤ _ := (card_sup_le_mul _ _).trans (Nat.mul_le_mul_left _ (card_zpowers_le_five hA _))
+      _ ≤ _ := (card_sup_le _ _).trans (Nat.mul_le_mul_left _ (card_zpowers_le_five hA _))
   rw [hAcard] at h2
   omega
 
@@ -170,7 +162,7 @@ theorem map_pow_coordPlane_of_cycle (k : ℕ) (i : Fin 3) :
     ext a
     simp
   | succ k ih =>
-    rw [pow_succ', map_mul_toMonoidHom, ih, map_coordPlane_of_cycle c hα, Nat.cast_succ,
+    rw [pow_succ', LieType.Chevalley.map_toMonoidHom_mul_mulAut, ih, map_coordPlane_of_cycle c hα, Nat.cast_succ,
       add_assoc]
 
 omit [Finite A] in
@@ -225,7 +217,7 @@ theorem injective_map_pow_of_map_sq_ne {g : MulAut A} (hg4 : g ^ 4 = 1) {F : Sub
     (hF : F.map (g ^ 2).toMonoidHom ≠ F) :
     Function.Injective fun j : Fin 4 => F.map (g ^ (j : ℕ)).toMonoidHom := by
   have hstab : ∀ k : ℕ, F.map (g ^ k).toMonoidHom = F → F.map (g ^ (k + k)).toMonoidHom = F :=
-    fun k hk => by rw [pow_add, map_mul_toMonoidHom, hk, hk]
+    fun k hk => by rw [pow_add, LieType.Chevalley.map_toMonoidHom_mul_mulAut, hk, hk]
   have h6 : g ^ 6 = g ^ 2 := by rw [show 6 = 4 + 2 from rfl, pow_add, hg4, one_mul]
   have key : ∀ i j : ℕ, i < j → j < 4 →
       F.map (g ^ i).toMonoidHom ≠ F.map (g ^ j).toMonoidHom := by
@@ -234,7 +226,7 @@ theorem injective_map_pow_of_map_sq_ne {g : MulAut A} (hg4 : g ^ 4 = 1) {F : Sub
       rw [← pow_add]
       congr 1
       omega
-    rw [hj', map_mul_toMonoidHom] at h
+    rw [hj', LieType.Chevalley.map_toMonoidHom_mul_mulAut] at h
     have hk : F.map (g ^ (j - i)).toMonoidHom = F :=
       (map_injective (g ^ i).injective h).symm
     obtain h1 | h2 | h3 : j - i = 1 ∨ j - i = 2 ∨ j - i = 3 := by omega

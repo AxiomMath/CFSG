@@ -8,6 +8,8 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cIG
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSec31TwoAux
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveTwoGroups
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,24 +21,6 @@ open scoped commutatorElement
 section D0
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem l31_pPrimeCoreOf_map_inj {A B : Type} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (K : Subgroup A) :
-    pPrimeCoreOf 2 (K.map f) = (pPrimeCoreOf 2 K).map f := by
-  let ψ : ↥K ≃* ↥(K.map f) := Subgroup.equivMapOfInjective K f hf
-  have h1 : (pPrimeCore 2 ↥K).map ψ.toMonoidHom = pPrimeCore 2 ↥(K.map f) := pPrimeCore_map_iso 2 ψ
-  have h2 : (K.map f).subtype.comp ψ.toMonoidHom = f.comp K.subtype := by ext g; rfl
-  unfold pPrimeCoreOf
-  rw [← h1, Subgroup.map_map, h2, ← Subgroup.map_map]
-
-omit [Finite G] in
-theorem l31_mem_normalizer_pPrimeCoreOf {J : Subgroup G} {t : G}
-    (ht : t ∈ normalizer (J : Set G)) :
-    t ∈ normalizer ((pPrimeCoreOf 2 J : Subgroup G) : Set G) := by
-  have h1 : J.map (MulAut.conj t).toMonoidHom = J := Subgroup.mem_normalizer_iff_map_conj_eq.mp ht
-  have h2 := l31_pPrimeCoreOf_map_inj (MulAut.conj t).toMonoidHom (MulAut.conj t).injective J
-  rw [h1] at h2
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h2.symm
 
 theorem l31_inf_pPrimeCoreOf_le {H J : Subgroup G} (hJH : J ≤ H) :
     J ⊓ pPrimeCoreOf 2 H ≤ pPrimeCoreOf 2 J := by
@@ -54,7 +38,7 @@ theorem l31_inf_pPrimeCoreOf_le {H J : Subgroup G} (hJH : J ≤ H) :
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : J ⊓ pPrimeCoreOf 2 H ≤ J)).toEquiv
       rw [e]
       exact Subgroup.card_dvd_of_le inf_le_right
-    exact Nat.Coprime.coprime_dvd_right h1 (Nat.coprime_two_left.mpr (odd_card_pPrimeCoreOf_J H))
+    exact Nat.Coprime.coprime_dvd_right h1 (Nat.coprime_two_left.mpr (L52Two.odd_card_O H))
   have hN : N ≤ pPrimeCore 2 ↥J := le_sSup (show N ∈ normalPPrimeSubgroups 2 ↥J from ⟨hNn, hcop⟩)
   intro x hx
   exact ⟨⟨x, hx.1⟩, hN (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
@@ -109,7 +93,7 @@ theorem mem_centralizerSection_of_bar {H J : Subgroup G} (hJ : IsPCompIn 2 H J) 
         show b * g * b⁻¹ ∈ J
         exact hg)
       exact this
-  refine ⟨hnormG, l31_mem_normalizer_pPrimeCoreOf hnormG, ?_⟩
+  refine ⟨hnormG, TwoThin.mem_normalizer_pPrimeCoreOf hnormG, ?_⟩
   intro k hk
   have hkH : k ∈ H := hJH hk
   have h1 : ⁅k, b⁆ ∈ J := by
@@ -129,42 +113,6 @@ theorem mem_centralizerSection_of_bar {H J : Subgroup G} (hJ : IsPCompIn 2 H J) 
     exact ⟨_, hcomm, rfl⟩
   exact l31_inf_pPrimeCoreOf_le hJH ⟨h1, h2⟩
 
-
-omit [Finite G] in
-theorem l31_exists_mul_of_mem_sup {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y₁ y₂ _ _ h₁ h₂ =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := h₁
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := h₂
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have := h a₂ ha₂ b₁ hb₁
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [← this]
-      _ = a₁ * a₂ * (b₁ * b₂) := by group
-  | inv y _ h₁ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := h₁
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a⁻¹ (A.inv_mem ha) b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a⁻¹ * b = b * a⁻¹ := this
-        calc b⁻¹ * a⁻¹ = b⁻¹ * (a⁻¹ * b) * b⁻¹ := by group
-          _ = b⁻¹ * (b * a⁻¹) * b⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
-
-omit [Finite G] in
-theorem l31_isPGroup_two_sup {A B : Subgroup G} (hA : IsPGroup 2 ↥A) (hB : IsPGroup 2 ↥B)
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsPGroup 2 ↥(A ⊔ B) := by
-  exact hA.to_sup_of_normal_right' hB
-    (le_normalizer_of_commute fun b hb a ha => (h a ha b hb).symm)
 
 end D0
 
@@ -266,7 +214,7 @@ theorem l31_d_core {H J R : Subgroup G} (hJ : IsPCompIn 2 H J)
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨x.2, ?_⟩
     have hxB : π x ∈ P₂ ⊔ P₃ := by rw [← hπB₀]; exact ⟨x, hx, rfl⟩
-    obtain ⟨a, ha₂, b, hb₃, hab⟩ := l31_exists_mul_of_mem_sup hcomm₂₃ hxB
+    obtain ⟨a, ha₂, b, hb₃, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm₂₃ hxB
     refine mem_centralizerSection_of_bar hJ x.2 ?_
     intro y hy
     have e1 : a * y = y * a := hc₂J a (hP₂.le ha₂) y hy

@@ -27,7 +27,7 @@ theorem row8OddAt_leaf7_five : Row8OddAt (K133.leaf7 5) := by
   have hmodel := K133X.chevalleyExceptionalModel_G2_of_isoLie hq2 hiso
   obtain ⟨K, _, _, hK, ⟨θ⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hmodel.2
   have hm : 1 ≤ q.exponent := hmodel.1.2.1
-  have : CharP K 2 := N143X.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let ce : Q ≃* Q ⧸ Subgroup.center Q :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   let eQ : Q ≃* adjointGroup .G2 K := ce.trans θ
@@ -48,7 +48,7 @@ theorem row8OddAt_leaf7_five : Row8OddAt (K133.leaf7 5) := by
       rw [hEcard] at h1
       exact (dvd_pow_self p two_ne_zero).trans h1
     have hrk := K128.pRank_le_one_G2 K hp hp5 hK hm hpC hd
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt _ hEel hEcard
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt _ hEel hEcard
     omega
 
 end CFSG.RankThree.PartOne.K133H

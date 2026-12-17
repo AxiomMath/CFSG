@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwoDHighGraph
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -19,12 +20,6 @@ set_option linter.unusedSectionVars false
 section RankOne
 
 variable {τ : Tag} {L : Type} [Field L]
-
-theorem map_eq_self_of_mul_self_eq_one (σ : L →+* L) {η : L} (h : η * η = 1) : σ η = η := by
-  have h1 : (η - 1) * (η + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h1 with h2 | h2
-  · rw [sub_eq_zero.1 h2, map_one]
-  · rw [eq_neg_of_add_eq_zero_left h2, map_neg, map_one]
 
 theorem pinnedSign_mul_self (β : Fin τ.rank → ℤ) :
     (((pinnedData τ β).2.2 : ℤ) : L) * ((pinnedData τ β).2.2 : ℤ) = 1 := by
@@ -88,13 +83,13 @@ theorem LangSetup.exists_twoD_pin {r e : ℕ} [Fact r.Prime] [CharP L r] (hq : S
         rootSL2 τ L (S.rhoTwist v β) (uSL ((ε' * m * ε) * σ c)) := by
       intro c
       rw [rootSL2_uSL_eq, zsmul_eq_mul, hm, pinnedX_eq_rootSL2_uSL, map_mul,
-        map_eq_self_of_mul_self_eq_one σ hεε]
+        map_sign σ hεε]
       congr 2
       ring
     have hvv : ∀ c, φ (rootSL2 τ L β (vSL c)) =
         rootSL2 τ L (S.rhoTwist v β) (vSL ((η' * m' * η) * σ c)) := by
       intro c
-      rw [hvβ, hm', map_neg, hvδ, map_mul, map_eq_self_of_mul_self_eq_one σ hη]
+      rw [hvβ, hm', map_neg, hvδ, map_mul, map_sign σ hη]
       congr 1
       linear_combination (-(m' * η * σ c)) * hη'
     exact ⟨_, _, mul_ne_zero (mul_ne_zero hε'0 hm0) hε0,

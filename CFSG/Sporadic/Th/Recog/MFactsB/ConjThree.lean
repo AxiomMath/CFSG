@@ -29,7 +29,7 @@ private theorem isThreeCycle_cyc087 : IsThreeCycle cyc087 := by
     fin_cases x <;> decide +kernel]
   rw [IsThreeCycle]
   rw [(List.isCycle_formPerm (l := [0, 8, 7]) (by decide) (by decide)).cycleType]
-  rw [show ((([0, 8, 7] : List (Fin 9)).formPerm).support.card) = 3 by decide +kernel]
+  rw [show ((([0, 8, 7] : List (Fin 9)).formPerm).supportFinset.card) = 3 by decide +kernel]
 
 private theorem isThreeCycle_cyc142 : IsThreeCycle cyc142 := by
   rw [show cyc142 = ([1, 2, 4] : List (Fin 9)).formPerm by
@@ -37,7 +37,7 @@ private theorem isThreeCycle_cyc142 : IsThreeCycle cyc142 := by
     fin_cases x <;> decide +kernel]
   rw [IsThreeCycle]
   rw [(List.isCycle_formPerm (l := [1, 2, 4]) (by decide) (by decide)).cycleType]
-  rw [show ((([1, 2, 4] : List (Fin 9)).formPerm).support.card) = 3 by decide +kernel]
+  rw [show ((([1, 2, 4] : List (Fin 9)).formPerm).supportFinset.card) = 3 by decide +kernel]
 
 private theorem isThreeCycle_cyc365 : IsThreeCycle cyc365 := by
   rw [show cyc365 = ([3, 6, 5] : List (Fin 9)).formPerm by
@@ -45,7 +45,7 @@ private theorem isThreeCycle_cyc365 : IsThreeCycle cyc365 := by
     fin_cases x <;> decide +kernel]
   rw [IsThreeCycle]
   rw [(List.isCycle_formPerm (l := [3, 6, 5]) (by decide) (by decide)).cycleType]
-  rw [show ((([3, 6, 5] : List (Fin 9)).formPerm).support.card) = 3 by decide +kernel]
+  rw [show ((([3, 6, 5] : List (Fin 9)).formPerm).supportFinset.card) = 3 by decide +kernel]
 
 private theorem isThreeCycle_cyc356 : IsThreeCycle cyc356 := by
   rw [show cyc356 = ([3, 5, 6] : List (Fin 9)).formPerm by
@@ -53,7 +53,7 @@ private theorem isThreeCycle_cyc356 : IsThreeCycle cyc356 := by
     fin_cases x <;> decide +kernel]
   rw [IsThreeCycle]
   rw [(List.isCycle_formPerm (l := [3, 5, 6]) (by decide) (by decide)).cycleType]
-  rw [show ((([3, 5, 6] : List (Fin 9)).formPerm).support.card) = 3 by decide +kernel]
+  rw [show ((([3, 5, 6] : List (Fin 9)).formPerm).supportFinset.card) = 3 by decide +kernel]
 
 private theorem disjoint_cyc087_cyc142 : Disjoint cyc087 cyc142 := by
   intro x
@@ -186,7 +186,7 @@ private theorem false_of_cycleType_three (hω : ω₁ * ω₂ = ω₂ * ω₁)
     have hsupp := card_support_le_six_of_orderOf_eq_two_of_cycleType_three hct hw2κP hcommP
     rcases cycleType_of_orderOf_eq_two hw2κ with h22 | h24
     · exact cycleType_kap_ne_of_mul_self hw2 h22
-    · have h8 : (Max3.InvRep.kap w : Perm (Fin 9)).support.card = 8 := by
+    · have h8 : (Max3.InvRep.kap w : Perm (Fin 9)).supportFinset.card = 8 := by
         rw [← Equiv.Perm.sum_cycleType, h24]
         norm_num
       omega

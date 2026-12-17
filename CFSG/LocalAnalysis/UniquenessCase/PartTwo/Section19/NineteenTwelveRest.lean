@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.ElemAbelianProjection
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Arithmetic
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofRead
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -36,7 +38,7 @@ theorem nineteen_twelve_at (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : S
     hEA.trans (h.hA.trans (IOf_le_M D p h.hyp.hL.1.1.le))
   have three_dvd_of_even : ∀ {m : ℕ}, Even m → 3 ∣ 2 ^ m - 1 := by
     intro m hm
-    have hmod : 2 ^ m % 3 = 1 := CFSG.two_pow_mod_three_of_even hm
+    have hmod : 2 ^ m % 3 = 1 := two_pow_mod_three_even hm
     refine ⟨2 ^ m / 3, ?_⟩
     have h := Nat.div_add_mod (2 ^ m) 3
     omega

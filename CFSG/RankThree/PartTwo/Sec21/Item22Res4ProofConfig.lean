@@ -68,7 +68,7 @@ theorem fix_of_mem_starOf {X A : Subgroup G} (hA : IsElemAbelian 3 A) {ρ : MulA
   have hwθ : w ∈ inSubgroup (aschbacherSolvableCore 3) X := by
     refine ⟨_, h2, ?_⟩
     change ((X.normalizerMonoidHom ⟨a', haN⟩ ⟨x, hxX⟩ : X) : G)⁻¹ * x = w
-    rw [Sec4.normalizerMonoidHom_apply_coe, hw]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hw]
     group
   have hwA : w ∈ A := by
     have hxA : x⁻¹ * a'⁻¹ * x ∈ A := by

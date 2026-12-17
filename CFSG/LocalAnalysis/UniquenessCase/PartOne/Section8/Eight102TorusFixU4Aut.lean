@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102TorusFixU4Elem
 public import CFSG.Milestones.ASVolI.F431.BCoreU4
 import CFSG.Milestones.ASVolI.F411.aSwL3BField
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_conj_mul_burnsideF4m_U4_fieldAut_pow (h : UnitaryFieldData 2 n K)
   have hσ' : σ' = σ ^ j := by
     ext x
     rw [hj x,
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.pow_apply_of_frobenius hσ j x]
+      frob_pow_apply hσ j x]
   rw [hα, hσ', map_pow (ASVolI.burnsideF4m_U4_fieldAut h) σ j]
 
 theorem burnsideF4m_U4_fieldAut_pow_two_mul_eq_one (h : UnitaryFieldData 2 n K)
@@ -34,7 +35,7 @@ theorem burnsideF4m_U4_fieldAut_pow_two_mul_eq_one (h : UnitaryFieldData 2 n K)
     rw [← @Nat.card_eq_fintype_card K hft, h.card]
   have hpow : σ ^ (2 * n) = 1 := by
     ext x
-    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.pow_apply_of_frobenius hσ (2 * n) x]
+    rw [frob_pow_apply hσ (2 * n) x]
     change x ^ 2 ^ (2 * n) = x
     rw [← hcard]
     exact @FiniteField.pow_card K _ hft x

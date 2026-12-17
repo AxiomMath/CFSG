@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32A724a
 public import CFSG.Quasithin.H13.L32A720a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,19 +19,12 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G} {γ γ' : F8.Geom T L H}
   {g k : ↥((L ⊔ T) ⊔ H)} {θ : ↥L →* Γ} {c : G}
 
-omit [Finite G] in
-theorem mem_normalizer_sup' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at *
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem relIndex_sup_sup {A B R : Subgroup G} (hBA : B ≤ A)
     (hAR : A ≤ Subgroup.normalizer (R : Set G)) (hAR' : A ⊓ R ≤ B) :
     (B ⊔ R).relIndex (A ⊔ R) = B.relIndex A := by
   have m := Subgroup.relIndex_mul_relIndex R (B ⊔ R) (A ⊔ R) le_sup_right
     (sup_le_sup_right hBA R)
-  rw [relIndex_sup_eq hAR, relIndex_sup_eq (hBA.trans hAR)] at m
+  rw [relIndex_sup_eq_inf hAR, relIndex_sup_eq_inf (hBA.trans hAR)] at m
   have hAB : A ⊓ R = B ⊓ R := le_antisymm (le_inf hAR' inf_le_right) (inf_le_inf_right R hBA)
   have m2 := Subgroup.relIndex_mul_relIndex (A ⊓ R) B A hAR' hBA
   rw [hAB] at m2
@@ -87,8 +85,8 @@ theorem u_inf_centralizer_p (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ
     fsuU T V ⊓ Subgroup.centralizer (pCoreOf 2 (oTwoUpper H) : Set G) = fsuV1 T V := by
   rcases C.irred_u _ (le_inf v1_le_u fun v hv => Subgroup.mem_centralizer_iff.mpr fun x hx =>
       (v1_comm C ((pCoreOf_le 2 _).trans (oTwoUpper_le H) hx) hv))
-    inf_le_left (fun y hy => F7.mem_normalizer_inf (le_normalizer_u C D (oTwoUpper_le H hy))
-      (mem_normalizer_centralizer' (le_normalizer_p (oTwoUpper_le H hy)))) with h | h
+    inf_le_left (fun y hy => ABGLocalTools.mem_normalizer_inf (le_normalizer_u C D (oTwoUpper_le H hy))
+      (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_p (oTwoUpper_le H hy)))) with h | h
   · exact h
   · exfalso
     have heq : pCoreOf 2 (oTwoUpper H) ⊓ Subgroup.centralizer (fsuU T V : Set G) =
@@ -203,28 +201,23 @@ theorem exists_mem_s_inf_p (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ 
 theorem s_le_normalizer_s_inf_p (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     L32A.sL T L V ≤ Subgroup.normalizer
       ((L32A.sL T L V ⊓ pCoreOf 2 (oTwoUpper H) : Subgroup G) : Set G) := fun _ hs =>
-  F7.mem_normalizer_inf (Subgroup.le_normalizer hs) (le_normalizer_p (s_le_h C D hs))
+  ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hs) (le_normalizer_p (s_le_h C D hs))
 
 theorem s_le_normalizer_s_inf_pc (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     L32A.sL T L V ≤ Subgroup.normalizer ((L32A.sL T L V ⊓ pCoreOf 2 (oTwoUpper H) ⊓
       Subgroup.centralizer (fsuU T V : Set G) : Subgroup G) : Set G) := fun _ hs =>
-  F7.mem_normalizer_inf (s_le_normalizer_s_inf_p C D hs)
-    (mem_normalizer_centralizer' (le_normalizer_u C D (s_le_h C D hs)))
+  ABGLocalTools.mem_normalizer_inf (s_le_normalizer_s_inf_p C D hs)
+    (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_u C D (s_le_h C D hs)))
 
 theorem c_mem_normalizer_s_inf_p (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     c ∈ Subgroup.normalizer ((L32A.sL T L V ⊓ pCoreOf 2 (oTwoUpper H) : Subgroup G) : Set G) :=
-  F7.mem_normalizer_inf (le_normalizer_conjClosure _ L D.c_L) (le_normalizer_p (c_mem_h C D))
+  ABGLocalTools.mem_normalizer_inf (le_normalizer_conjClosure _ L D.c_L) (le_normalizer_p (c_mem_h C D))
 
 theorem c_mem_normalizer_s_inf_pc (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     c ∈ Subgroup.normalizer ((L32A.sL T L V ⊓ pCoreOf 2 (oTwoUpper H) ⊓
       Subgroup.centralizer (fsuU T V : Set G) : Subgroup G) : Set G) :=
-  F7.mem_normalizer_inf (c_mem_normalizer_s_inf_p C D)
-    (mem_normalizer_centralizer' (le_normalizer_u C D (c_mem_h C D)))
-
-omit [Finite G] in
-theorem conj_mem_of_mem_normalizer {X : Subgroup G} {x y : G}
-    (hx : x ∈ Subgroup.normalizer (X : Set G)) (hy : y ∈ X) : x * y * x⁻¹ ∈ X :=
-  (Subgroup.mem_normalizer_iff.mp hx y).mp hy
+  ABGLocalTools.mem_normalizer_inf (c_mem_normalizer_s_inf_p C D)
+    (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_u C D (c_mem_h C D)))
 
 theorem nu_le_four (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     (cfix c (L32A.sL T L V ⊓ pCoreOf 2 (oTwoUpper H) ⊔
@@ -264,10 +257,10 @@ theorem one_lt_nu (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
   have hBS : B ⊔ R ≤ L32A.sL T L V := (sup_le_sup_right hBA R).trans hAS
   have h3 := not_three_dvd_card ((isPGroup_s C D).to_le hBS)
   have hcY : ∀ y ∈ B ⊔ R, c * y * c⁻¹ ∈ B ⊔ R := fun y hy =>
-    conj_mem_of_mem_normalizer (mem_normalizer_sup' (c_mem_normalizer_s_inf_pc C D)
+    conj_mem_of_mem_normalizer' (mem_normalizer_sup_of_mem (c_mem_normalizer_s_inf_pc C D)
       (le_normalizer_r D.c_L)) hy
   have hXY : A ⊔ R ≤ Subgroup.normalizer ((B ⊔ R : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_sup' (s_le_normalizer_s_inf_pc C D (hAS hx)) (s_le_normalizer_r C (hAS hx))
+    mem_normalizer_sup_of_mem (s_le_normalizer_s_inf_pc C D (hAS hx)) (s_le_normalizer_r C (hAS hx))
   have hF := mem_cfix_sup_iff D.c3 (sup_le_sup_right hBA R) h3 hcY hXY
   obtain ⟨x, hx, hxC⟩ := exists_mem_s_inf_p C D
   refine lt_of_le_of_ne (Nat.pos_of_ne_zero ?_) fun h1 => hxC ?_
@@ -277,7 +270,7 @@ theorem one_lt_nu (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
       Subgroup.relIndex_eq_one.mp h1.symm (Subgroup.mem_sup_left hx)
     obtain ⟨-, hcx⟩ := (hF x).mp hxF
     have hcxP : c * x * c⁻¹ * x⁻¹ ∈ pCoreOf 2 (oTwoUpper H) :=
-      mul_mem (conj_mem_of_mem_normalizer (le_normalizer_p (c_mem_h C D)) hx.2) (inv_mem hx.2)
+      mul_mem (conj_mem_of_mem_normalizer' (le_normalizer_p (c_mem_h C D)) hx.2) (inv_mem hx.2)
     have hBR' : ((B ⊔ R : Subgroup G) : Set G) = (B : Set G) * (R : Set G) :=
       Subgroup.coe_mul_of_left_le_normalizer_right B R hBR
     have hcx' : c * x * c⁻¹ * x⁻¹ ∈ ((B ⊔ R : Subgroup G) : Set G) := hcx
@@ -317,11 +310,11 @@ theorem nu_s (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
   have hcR : c ∈ Subgroup.normalizer (R : Set G) := le_normalizer_r D.c_L
   have hcU : c ∈ Subgroup.normalizer (U : Set G) := le_normalizer_u C D (c_mem_h C D)
   have hNA : S ≤ Subgroup.normalizer ((A ⊔ R : Subgroup G) : Set G) := fun s hs =>
-    mem_normalizer_sup' (s_le_normalizer_s_inf_p C D hs) (hSR hs)
+    mem_normalizer_sup_of_mem (s_le_normalizer_s_inf_p C D hs) (hSR hs)
   have hNB : S ≤ Subgroup.normalizer ((B ⊔ R : Subgroup G) : Set G) := fun s hs =>
-    mem_normalizer_sup' (s_le_normalizer_s_inf_pc C D hs) (hSR hs)
+    mem_normalizer_sup_of_mem (s_le_normalizer_s_inf_pc C D hs) (hSR hs)
   have hNU : S ≤ Subgroup.normalizer ((U ⊔ R : Subgroup G) : Set G) := fun s hs =>
-    mem_normalizer_sup' (le_normalizer_u C D (s_le_h C D hs)) (hSR hs)
+    mem_normalizer_sup_of_mem (le_normalizer_u C D (s_le_h C D hs)) (hSR hs)
   have hcfix : ∀ X : Subgroup G, X ≤ S → cfix c X ≤ S := fun X hX x hx => hX (mem_cfix.mp hx).1
   have m1 := relIndex_cfix_sup_mul c le_sup_right hAS (hcfix S le_rfl |>.trans hSR)
     (hcfix S le_rfl |>.trans hNA)
@@ -331,13 +324,13 @@ theorem nu_s (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
     (sup_le_sup_right hUB R) ((hcfix _ hBS).trans hSR) ((hcfix _ hBS).trans hNU)
   have v1 : cfix c S ⊔ (A ⊔ R) = S := by
     refine cfix_sup_eq_of_comm_le D.c3 hAS (not_three_dvd_card ((isPGroup_s C D).to_le hAS))
-      (fun y hy => conj_mem_of_mem_normalizer
-        (mem_normalizer_sup' (c_mem_normalizer_s_inf_p C D) hcR) hy) hNA fun s hs => ?_
+      (fun y hy => conj_mem_of_mem_normalizer'
+        (mem_normalizer_sup_of_mem (c_mem_normalizer_s_inf_p C D) hcR) hy) hNA fun s hs => ?_
     exact Subgroup.mem_sup_left (comm_mem_p_of_mem_l1 C D D.c_mem hs)
   have v3 : cfix c (B ⊔ R) ⊔ (U ⊔ R) = B ⊔ R := by
     refine cfix_sup_eq_of_comm_le D.c3 (sup_le_sup_right hUB R)
       (not_three_dvd_card ((isPGroup_s C D).to_le hUS))
-      (fun y hy => conj_mem_of_mem_normalizer (mem_normalizer_sup' hcU hcR) hy)
+      (fun y hy => conj_mem_of_mem_normalizer' (mem_normalizer_sup_of_mem hcU hcR) hy)
       (fun x hx => hNU (hBS hx)) fun s hs => ?_
     have hBR' : ((B ⊔ R : Subgroup G) : Set G) = (B : Set G) * (R : Set G) :=
       Subgroup.coe_mul_of_left_le_normalizer_right B R ((hBA.trans inf_le_left).trans hSR)
@@ -353,7 +346,7 @@ theorem nu_s (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
       rw [e]
       exact inv_mem h1
     have hcr : b * (c * r * c⁻¹ * r⁻¹) * b⁻¹ ∈ R :=
-      conj_mem_of_mem_normalizer (hSR hb.1.1) (mul_mem (conj_mem_of_mem_normalizer hcR hr)
+      conj_mem_of_mem_normalizer' (hSR hb.1.1) (mul_mem (conj_mem_of_mem_normalizer' hcR hr)
         (inv_mem hr))
     have e : c * (b * r) * c⁻¹ * (b * r)⁻¹ =
         (c * b * c⁻¹ * b⁻¹) * (b * (c * r * c⁻¹ * r⁻¹) * b⁻¹) := by group
@@ -367,7 +360,7 @@ theorem nu_s (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
     rw [hUR'] at hs'
     obtain ⟨u, hu, r, hr, rfl⟩ := hs'
     have hcr : u * (c * r * c⁻¹ * r⁻¹) * u⁻¹ ∈ R :=
-      conj_mem_of_mem_normalizer (hSR (u_le_s hu)) (mul_mem (conj_mem_of_mem_normalizer hcR hr)
+      conj_mem_of_mem_normalizer' (hSR (u_le_s hu)) (mul_mem (conj_mem_of_mem_normalizer' hcR hr)
         (inv_mem hr))
     have e : c * (u * r) * c⁻¹ * (u * r)⁻¹ =
         (c * u * c⁻¹ * u⁻¹) * (u * (c * r * c⁻¹ * r⁻¹) * u⁻¹) := by group
@@ -378,10 +371,10 @@ theorem nu_s (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c)
     have huE : u ∈ ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ := by
       refine fpf_ue C D hu ?_
       rw [← u_inf_r C D]
-      exact Subgroup.mem_inf.mpr ⟨mul_mem (conj_mem_of_mem_normalizer hcU hu) (inv_mem hu), hcu⟩
+      exact Subgroup.mem_inf.mpr ⟨mul_mem (conj_mem_of_mem_normalizer' hcU hu) (inv_mem hu), hcu⟩
     exact mul_mem (le_conjClosure _ L huE) hr
   have h4 : (cfix c (U ⊔ R) ⊔ R).relIndex (U ⊔ R) = 4 := by
-    rw [v4, relIndex_sup_eq (u_le_s.trans hSR), u_inf_r C D, C.relIndex_eu]
+    rw [v4, relIndex_sup_eq_inf (u_le_s.trans hSR), u_inf_r C D, C.relIndex_eu]
   rw [m1, v1, Subgroup.relIndex_self, one_mul, m2, m3, v3, Subgroup.relIndex_self, one_mul, h4,
     mul_comm]
 

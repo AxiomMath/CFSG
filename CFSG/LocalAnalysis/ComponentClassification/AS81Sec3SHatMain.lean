@@ -39,7 +39,7 @@ theorem exists_sec38Hyp_SHat
     intro w hw
     have hwx := H.oddCoreIn_le_centralizer_x h17 hw
     have hwQ : w ∈ centralizer (Q : Set G) :=
-      Subgroup.centralizer_le (le_sup_right : Q ≤ Q₀ ⊔ Q) (AS76b.oddCoreIn_le _ hw)
+      Subgroup.centralizer_le (le_sup_right : Q ≤ Q₀ ⊔ Q) (Asc76X.oddCoreIn_le _ hw)
     have hodd : Odd (orderOf w) :=
       (AS76b.odd_card_oddCoreIn _).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hw)
     exact Subgroup.centralizer_le H.B₀_le_B

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H14.H142Arr
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -32,12 +33,6 @@ theorem tabOK_spec {tab : Array (Array ℕ)} (h : tabOK tab = true) :
   refine ⟨beq_iff_eq.mp hcm'.1, ?_⟩
   rw [← beq_iff_eq (a := tab[n]!) (b := tab[m]!), ← beq_iff_eq (a := n) (b := m),
     beq_iff_eq.mp hcm'.2]
-
-theorem xor_lt_sixteen {n m : ℕ} (hn : n < 16) (hm : m < 16) : n ^^^ m < 16 := by
-  have hn' : n < 2 ^ 4 := by rw [show (2 : ℕ) ^ 4 = 16 by norm_num]; exact hn
-  have hm' : m < 2 ^ 4 := by rw [show (2 : ℕ) ^ 4 = 16 by norm_num]; exact hm
-  have h := Nat.xor_lt_two_pow hn' hm'
-  rwa [show (2 : ℕ) ^ 4 = 16 by norm_num] at h
 
 @[expose] noncomputable def tabPerm (tab : Array (Array ℕ)) (n : ℕ) : S24 := permOfArrD tab[n]!
 

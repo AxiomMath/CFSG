@@ -20,13 +20,9 @@ theorem statedModel_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : StatedClassicalModel X .PSU 3 3 1) : StatedClassicalModel Y .PSU 3 3 1 :=
   CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
 
-theorem card_of_statedModel {X : Type} [Group X] (h : StatedClassicalModel X .PSU 3 3 1) :
-    Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
-
 theorem b42TypeU33_of_simple {X : Type} [Group X] (hs : IsSimpleGroup X)
     (h : StatedClassicalModel X .PSU 3 3 1) : B42TypeU33 X := by
-  have hcard := card_of_statedModel h
+  have hcard := Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
   have hZ : Subgroup.center X = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h1 | h1
     · exact h1

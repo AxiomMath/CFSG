@@ -38,8 +38,8 @@ theorem centralizer_proj_transvection_le_narrowGamma (p : ℕ) [Fact p.Prime] [C
   have h02 : (0 : Fin 3) < 2 := by decide
   set x := proj 3 F (SpecialLinearGroup.transvection hij.ne (1 : F)) with hx
   set z := proj 3 F (SpecialLinearGroup.transvection h02.ne (1 : F)) with hz
-  have hxU : x ∈ projUnitriangular 3 F := mem_map_of_mem _ (transvection_mem_unitriangular hij 1)
-  have hzU : z ∈ projUnitriangular 3 F := mem_map_of_mem _ (transvection_mem_unitriangular h02 1)
+  have hxU : x ∈ projUnitriangular 3 F := mem_map_of_mem _ (QuasithinUnique.K1.transvection_mem_unitriangular hij 1)
+  have hzU : z ∈ projUnitriangular 3 F := mem_map_of_mem _ (QuasithinUnique.K1.transvection_mem_unitriangular h02 1)
   have hxp : x ^ p = 1 := by rw [hx, ← map_pow, transvection_pow_char p, map_one]
   have hzp : z ^ p = 1 := by rw [hz, ← map_pow, transvection_pow_char p, map_one]
   have hx1 : x ≠ 1 := by
@@ -57,8 +57,8 @@ theorem centralizer_proj_transvection_le_narrowGamma (p : ℕ) [Fact p.Prime] [C
     obtain ⟨g, hg, hgz⟩ := hle hzx
     obtain ⟨c, rfl⟩ := MonoidHom.mem_range.mp hg
     rw [SpecialLinearGroup.transvectionHom_apply] at hgz
-    have heq := proj_injOn_unitriangular 3 (transvection_mem_unitriangular hij _)
-      (transvection_mem_unitriangular h02 1) hgz
+    have heq := proj_injOn_unitriangular 3 (QuasithinUnique.K1.transvection_mem_unitriangular hij _)
+      (QuasithinUnique.K1.transvection_mem_unitriangular h02 1) hgz
     have h' := congrArg (fun g : SpecialLinearGroup (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) 0 2)
       heq
     simp [SpecialLinearGroup.transvection_coe, hij02] at h'

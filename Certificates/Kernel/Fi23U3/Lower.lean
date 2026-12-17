@@ -29,21 +29,6 @@ section Closure
 variable {c : Lay} {P : Nat → Prop} (h1 : P c.ONE) (hm : ∀ x y, P x → P y → P (c.mul x y))
 include h1 hm
 
-theorem powN_P : ∀ (f X e : Nat), P X → P (powN c f X e)
-  | 0, _, _, _ => h1
-  | f + 1, X, e, hX => by
-    have ih := powN_P f (c.mul X X) (Nat.div e 2) (hm X X hX hX)
-    change P (Bool.rec (motive := fun _ => Nat)
-      (Bool.rec (motive := fun _ => Nat)
-        (CFSG.KC.Loop.strictN (c.mul X X) fun X2 =>
-          CFSG.KC.Loop.strictN (powN c f X2 (Nat.div e 2)) fun Y =>
-            Bool.rec (motive := fun _ => Nat) Y (c.mul X Y) (Nat.beq (Nat.mod e 2) 1))
-        X (Nat.beq e 1))
-      c.ONE (Nat.beq e 0))
-    simp only [CFSG.KS.LaneChain.strictN_app]
-    cases Nat.beq e 0 <;> cases Nat.beq e 1 <;> cases Nat.beq (Nat.mod e 2) 1 <;>
-      first | exact h1 | exact hX | exact ih | exact hm _ _ hX ih
-
 omit hm in
 theorem getR_P {R : List Nat} (hR : ∀ x ∈ R, P x) (i : Nat) : P (getR c R i) := by
   unfold getR
@@ -59,7 +44,7 @@ theorem runL_P : ∀ (prog : List Op) (R : List Nat), (∀ i, P (getR c R i)) �
     have hv : P (stepV c R o) := by
       cases o with
       | mul i j k => exact hm _ _ (hR i) (hR j)
-      | pow e i k => exact powN_P h1 hm 17 _ e (hR i)
+      | pow e i k => exact CFSG.KC.NC2L.powN_mem h1 hm 17 _ e (hR i)
     refine runL_P prog (R.set (Op.tgt o) (stepV c R o)) fun i => ?_
     by_cases hti : Op.tgt o = i
     · subst hti
@@ -123,7 +108,7 @@ theorem codesInv_cons (a : Nat) (w : List Nat) :
     codesInv lay X (a :: w) = lay.mul (X (a / 2)) (codesInv lay X w) := by
   change CFSG.KC.Loop.strictN (codesInv lay X w)
     (fun y => lay.mul (X (Nat.shiftRight a 1)) y) = _
-  rw [CFSG.KS.LaneChain.strictN_app]
+  rw [CFSG.KS.Ord.strictN_eqO]
   have e : Nat.shiftRight a 1 = a / 2 := (Nat.shiftRight_eq_div_pow a 1).trans (by norm_num)
   rw [e]
 

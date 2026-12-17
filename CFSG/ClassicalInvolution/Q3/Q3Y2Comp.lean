@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3Y2Twin
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -14,7 +15,7 @@ theorem eq_one_of_map_central_m11 {X : Type} [Group X] {c : CompData} (ψ : c.G 
     (hker : ψ.ker ≤ Subgroup.center c.G) (hc : c = CompData.m11) {x : X}
     (hx : x ∈ ψ.range) (hxc : ∀ y : X, x * y = y * x) : x = 1 := by
   subst hc
-  have hbot := Q3.center_m11_eq_bot Q3.m11Facts
+  have hbot := Q3.center_m11_eq_bot MilestoneAssembly.m11Facts
   obtain ⟨a, rfl⟩ := hx
   have hac : a ∈ Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 := by
     rw [Subgroup.mem_center_iff]
@@ -94,8 +95,8 @@ theorem component_le_of_not_centralized {X : Type} [Group X] {ι : Type} {Φ : S
       (hK₃e ▸ hθ₃K) hθ₂ hθ₃ hθ₁ hθ₁ζ
   ·
     exfalso
-    have h2 := Q3Y.eq_top_of_mem_fund_sl23 hc hR₂
-    have h3 := Q3Y.eq_top_of_mem_fund_sl23 hc hR₃
+    have h2 := Q3W.eq_top_of_mem_fund_sl23 hc hR₂
+    have h3 := Q3W.eq_top_of_mem_fund_sl23 hc hR₃
     exact hne (by rw [hK₂e, hK₃e, h2, h3])
   ·
     exfalso

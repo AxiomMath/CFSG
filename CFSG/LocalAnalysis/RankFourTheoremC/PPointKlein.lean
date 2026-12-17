@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.PSL2Table.Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
 import CFSG.CharacterTheory.PSL2Table.Tori
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -85,18 +86,18 @@ theorem exists_klein_generators {F : Type} [Field F] [CharP F 3] {s : F} (hs : s
   obtain ⟨a, ha⟩ : ∃ a : SL(2, F), (a : Matrix (Fin 2) (Fin 2) F) = !![1, s; s⁻¹, -1] :=
     ⟨⟨!![1, s; s⁻¹, -1], by rw [Matrix.det_fin_two_of]; linear_combination -hss - h3⟩, rfl⟩
   have hww : w * w = -1 := by
-    apply SL_ext <;> simp [mul_apply_SL, neg_apply_SL, hw, hss, hss']
+    apply SL_ext_entries <;> simp [sl_mul_apply, neg_apply_SL, hw, hss, hss']
   have haa : a * a = -1 := by
-    apply SL_ext <;> simp [mul_apply_SL, neg_apply_SL, ha, hss, hss'] <;> linear_combination h3
+    apply SL_ext_entries <;> simp [sl_mul_apply, neg_apply_SL, ha, hss, hss'] <;> linear_combination h3
   have haw : a * w = -(w * a) := by
-    apply SL_ext <;> simp [mul_apply_SL, neg_apply_SL, ha, hw]
+    apply SL_ext_entries <;> simp [sl_mul_apply, neg_apply_SL, ha, hw]
   have huw : unip s * w * (unip s)⁻¹ = -a := by
     rw [unip_neg]
-    apply SL_ext <;> simp [mul_apply_SL, neg_apply_SL, ha, hw, hss, hss']
+    apply SL_ext_entries <;> simp [sl_mul_apply, neg_apply_SL, ha, hw, hss, hss']
     linear_combination s * h3
   have hua : unip s * a * (unip s)⁻¹ = -(w * a) := by
     rw [unip_neg]
-    apply SL_ext <;> simp [mul_apply_SL, neg_apply_SL, ha, hw, hss, hss']
+    apply SL_ext_entries <;> simp [sl_mul_apply, neg_apply_SL, ha, hw, hss, hss']
     · linear_combination h3
     · linear_combination -s * h3
     · linear_combination -h3
@@ -127,7 +128,7 @@ theorem exists_isPGroup_two_normalized_of_mulEquiv {K H : Type*} [Group K] [Grou
     intro h
     simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, map_mul, map_inv] using hu (ψ h)
   · intro hle
-    obtain ⟨x, hxV, hxP⟩ := IsConcreteLE.not_le_iff_exists.mp hVP
+    obtain ⟨x, hxV, hxP⟩ := not_le_iff_exists_mem_notMem.mp hVP
     apply hxP
     have hv : ψ.symm x ∈ V₀.comap ψ.toMonoidHom := by simpa using hxV
     have hvT := Subgroup.mem_normalizer_iff.mp (hle hv)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.FLc3Tr
 public import CFSG.Quasithin.Background.FLc3Cnt
 public import CFSG.Quasithin.Background.FLc2Fix
 public import CFSG.Quasithin.Background.FLcAutMat
+import CFSG.Shared.Quasithin.Background.JonesParshallWedge
 
 public section
 
@@ -123,12 +124,6 @@ noncomputable def coordEquiv4 : Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2)
 noncomputable def coordEquiv5 : Multiplicative (⋀[ZMod 2]^2 (Fin 5 → ZMod 2)) ≃ (Fin 10 → ZMod 2) :=
   Multiplicative.toAdd.trans (Equiv.ofBijective _ (JonesParshall.wedgeCoord_bijective (K := ZMod 2)))
 
-theorem card_X_ext4 : Nat.card (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) = 2 ^ 6 :=
-  (Nat.card_congr coordEquiv4).trans (card_fin_fun_two 6)
-
-theorem card_X_ext5 : Nat.card (Multiplicative (⋀[ZMod 2]^2 (Fin 5 → ZMod 2))) = 2 ^ 10 :=
-  (Nat.card_congr coordEquiv5).trans (card_fin_fun_two 10)
-
 theorem card_fix_actW4 (A : Subgroup (SLt 4)) :
     Nat.card {x : Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2)) | ∀ g ∈ A, actW g x = x} =
       Nat.card {v : Fin 6 → ZMod 2 | ∀ y ∈ A, B5FinWedge.wedgeMat4 (mat y) *ᵥ v = v} := by
@@ -223,7 +218,7 @@ theorem not_ff_ext4 {ρ : SLt 4 →* MulAut V} (hρ : Function.Injective ρ) {U'
     Nat.card (A.map ρ) * Nat.card (fixV (A.map ρ)) < Nat.card V := by
   have hT := card_fix_transfer D A
   have hL := card_mul_fixW4_lt A hU hR hA
-  rw [card_X_ext4] at hT
+  rw [B513N.card_wedge4] at hT
   have hcardA : Nat.card (A.map ρ) = Nat.card A :=
     Nat.card_congr (Subgroup.equivMapOfInjective A ρ hρ).toEquiv.symm
   rw [hcardA]
@@ -239,7 +234,7 @@ theorem not_ff_ext5 {ρ : SLt 5 →* MulAut V} (hρ : Function.Injective ρ) {U'
     Nat.card (A.map ρ) * Nat.card (fixV (A.map ρ)) < Nat.card V := by
   have hT := card_fix_transfer D A
   have hL := card_mul_fixW5_lt A hU hR hA
-  rw [card_X_ext5] at hT
+  rw [B513N.card_wedge5] at hT
   have hcardA : Nat.card (A.map ρ) = Nat.card A :=
     Nat.card_congr (Subgroup.equivMapOfInjective A ρ hρ).toEquiv.symm
   rw [hcardA]

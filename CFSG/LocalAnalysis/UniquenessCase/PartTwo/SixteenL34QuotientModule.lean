@@ -8,6 +8,11 @@ public import CFSG.Quasithin.Background.HModelType
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKMap
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34E54
 public import CFSG.RankThree.FFModules.BinaryTransport
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -38,7 +43,7 @@ theorem binaryNineTensor_of_l34_quotient_rank_nine
   let : Field F := hFfield
   let : Finite F := hFfin
   let : Fintype F := Fintype.ofFinite F
-  have hFchar : CharP F 2 := CFSG.Quasithin.G11.Harris.L3.charP_two_of_card (f := 2)
+  have hFchar : CharP F 2 := SBc17.charP_two_of_card_eq_pow (f := 2)
     (by rw [← Nat.card_eq_fintype_card]; exact hFcard)
   have hFint : Fintype.card F = 2 ^ 2 := by
     simpa using hFcard
@@ -55,7 +60,7 @@ theorem binaryNineTensor_of_l34_quotient_rank_nine
     refine ⟨?_, ?_⟩
     ·
       have : IsSimpleGroup ↥H :=
-        CFSG.Quasithin.H13.E54.isSimpleGroup_of_lieModel (L := ↥H) hH
+        OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four (K := ↥H) hH
       have hHnt : Nontrivial ↥H := inferInstance
       have hMulAutnt : Nontrivial (MulAut Q) := by
         obtain ⟨h, hh⟩ := exists_ne (1 : ↥H)
@@ -97,7 +102,7 @@ theorem binaryNineTensor_of_l34_quotient_rank_nine
         exact h1
   have hntσ : ∃ g : SpecialLinearGroup (Fin 3) F, σ g ≠ 1 := by
     have : IsSimpleGroup ↥H :=
-      CFSG.Quasithin.H13.E54.isSimpleGroup_of_lieModel (L := ↥H) hH
+      OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four (K := ↥H) hH
     have hHnt : Nontrivial ↥H := inferInstance
     obtain ⟨h, hh⟩ := exists_ne (1 : ↥H)
     obtain ⟨g, hg⟩ := hπ₀ h
@@ -113,7 +118,7 @@ theorem binaryNineTensor_of_l34_quotient_rank_nine
     have hρ1 : ρ (π₀ g) = 1 := MulEquiv.ext hfun
     exact hh (by rw [← hg]; exact hρinj (hρ1.trans (map_one ρ).symm))
   have hdimQ : Module.finrank (ZMod 2) (Additive Q) = 9 := by
-    apply CFSG.Quasithin.G11.Harris.L3.finrank_eq_of_natCard (d := 9)
+    apply H13.C1294.finrank_of_natCard (n := 9)
     show Nat.card Q = 2 ^ 9
     rw [hQcard, hdim]
   have hdim_le : Module.finrank (ZMod 2) (Additive Q) ≤ 4 * 2 + 2 := by

@@ -66,12 +66,12 @@ theorem prod_lprodK : ∀ T : List (List ℕ),
     simp only [List.getD_cons_succ, List.getD_cons_zero]
     rw [prod_lprodK T]
     change _ = Nat.mul (lenS t) (lprodK T)
-    rw [lenS_eq, Nat.mul_comm]
+    rw [CFSG.KC.OrbRow.cent_lenS, Nat.mul_comm]
     rfl
 
 theorem kbK_spec {B : List ℕ} (h : kbK B = true) : ∀ i < B.length, B.getD i 0 < 8330 := by
   intro i hi
-  have := allN_spec h i (by rw [lenS_eq]; exact hi)
+  have := allN_spec h i (by rw [CFSG.KC.OrbRow.cent_lenS]; exact hi)
   rw [← getS_eq]
   exact Nat.blt_eq.mp this
 
@@ -139,7 +139,7 @@ theorem a0_kch
       (rs := stkK a0Ts (getLs a0RT r)) (s := rep0P r)
       (fun p => evK_rep (stkK_rep (n := 8330) (w := 14) rec0 ht a0_hrep) p) (prep_rep0 ht).1
       (prep_rep0 ht).2 hca hinc hkg' hch (kbK_spec hb) ?_
-    rw [hpr, card_heP_cent0, ← lenS_eq]
+    rw [hpr, card_heP_cent0, ← CFSG.KC.OrbRow.cent_lenS]
     exact Nat.eq_of_beq_eq_true hn
   match j, hj with
   | 0, _ =>
@@ -213,7 +213,7 @@ theorem t1_kch
       (rs := stkK t1Ts (getLs t1RT r)) (s := rep1P r)
       (fun p => evK_rep (stkK_rep (n := 8330) (w := 14) rec1 ht t1_hrep) p) (prep_rep1 ht).1
       (prep_rep1 ht).2 hct hinc hkg' hch (kbK_spec hb) ?_
-    rw [hpr, card_heP_cent1, ← lenS_eq]
+    rw [hpr, card_heP_cent1, ← CFSG.KC.OrbRow.cent_lenS]
     exact Nat.eq_of_beq_eq_true hn
   match j, hj with
   | 0, _ =>

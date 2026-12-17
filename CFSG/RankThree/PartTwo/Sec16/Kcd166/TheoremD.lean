@@ -269,7 +269,7 @@ private theorem exists_noKlein_data {Γ T : Type*} [Group Γ] [Finite Γ] [Group
     exact Group.IsPerfect.map (Subgroup.centralizer ({z} : Set Γ)).subtype
   exact ⟨z, O, _, hzK.1, hz2, hz1, hOn, hOle, hK0sup, hK0perf,
     Subgroup.map_subtype_le _, hdK0 d hdC hd3,
-    CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+    PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect
       hIz hIperf⟩
 
 private theorem ker_comp_subtype_data {Γ T : Type*} [Group Γ] [Finite Γ] [Group T]

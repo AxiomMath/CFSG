@@ -74,3 +74,21 @@ open CFSG.F4.Native
 @[expose] def adjW (i j : Nat) : Bool := atLeast 16 (wMask i &&& wMask j)
 
 end CFSG.SmithE
+
+end
+
+namespace CFSG.LargeExtraspecial.S14.SMG
+open CFSG.SmithE
+open CFSG.F4.Native
+
+public theorem size_tvCols (k : Nat) : (tvCols k).size = 20 := by
+  simp [tvCols]
+
+end CFSG.LargeExtraspecial.S14.SMG
+
+namespace CFSG.SmithE.K
+
+public theorem tri_lt : ∀ s < 20, (tri[s]!).1 < 6 ∧ (tri[s]!).2.1 < 6 ∧ (tri[s]!).2.2 < 6 := by
+  decide
+
+end CFSG.SmithE.K

@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.Chev2Split
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxSymplectic
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 
@@ -87,7 +88,7 @@ theorem not_upD42Pumpup_fieldAut_psp {r f : ℕ} (hr : 2 ≤ r) (hf : 1 ≤ f)
 theorem upD42Chev2Out_symplectic_holds : UpD42Chev2Out isSymplecticIdx := by
   intro S _ _ _ _ d hd hc ⟨e⟩ α hout hx
   obtain ⟨r, hr, -, -, ⟨eP⟩⟩ := exists_mulEquiv_statedProj_of_isSymplecticIdx hd
-  have : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   let e' : S ≃* StatedProj (StatedSp r ↥d.fixedField) := e.trans eP.symm
   have hc' : d.1.characteristic = 2 := by
     rcases d with ⟨idx, hv⟩
@@ -100,7 +101,7 @@ theorem upD42Chev2Out_symplectic_holds : UpD42Chev2Out isSymplecticIdx := by
   have hx' := hx.congr e'
   have hninn : ¬ IsInnerAut (MulAut.congr e' α) := fun hin =>
     hout ((congr_mem_inner_iff_of_equiv e' α).mp hin)
-  obtain ⟨γ, σ, hσ, hβ⟩ := Up34Chev2.psp_field_descent hr Nat.prime_two
+  obtain ⟨γ, σ, hσ, hβ⟩ := OutSpOrth.psp_field_descent hr Nat.prime_two
     d.fieldExponent_pos hK hx'.1 hninn
   have he : MulAut.congr γ⁻¹ (MulAut.congr e' α) = fieldAut r ↥d.fixedField σ := by
     rw [hβ]

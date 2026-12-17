@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionFusion
 public import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,7 +30,7 @@ theorem eq_or_eq_mul_of_conj_eq' [Finite G] {L : Subgroup G} {t : G}
       _ = l⁻¹ * (x * y * x⁻¹) * x := by rw [h]
       _ = l⁻¹ * x * y := by group
   have hz : l⁻¹ * x ∈ zpowers t := hKt ▸ mem_inf.2 ⟨hlC, mul_mem (inv_mem (hLt hl)) hx⟩
-  rcases F4Pilot.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hz with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers ht hz with h1 | h1
   · left
     calc x = l * (l⁻¹ * x) := by group
       _ = l := by rw [h1, mul_one]
@@ -96,14 +101,14 @@ theorem exists_conj_eq_mul_of_two_dvd_index_of_autU {L : Subgroup G} {t : G}
     exact (hmemS _).2 (mem_inf.1 ((hx2.inf_normalizer_sylow P).le hxP)).2
   have htS : t ∈ S :=
     hNS t htM (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_mk, ht, pow_one]))
-      (F4Pilot.mem_normalizer_of_le_centralizer_singleton hSM)
+      (mem_normalizer_of_le_centralizer_singleton hSM)
   obtain ⟨Sst, hSS⟩ := (P.isPGroup.map M.subtype).exists_le_sylow
   have hlt : S.subgroupOf Sst < ⊤ := by
     refine lt_top_iff_ne_top.2 fun h => ?_
     exact Sst.not_dvd_index (h2.trans (index_dvd_of_le ((subgroupOf_eq_top.1 h).trans hSM)))
   have : Group.IsNilpotent Sst := Sst.isPGroup.isNilpotent
   obtain ⟨y, hyN, hyS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   rw [← subgroupOf_normalizer_eq hSS, mem_subgroupOf] at hyN
   rw [mem_subgroupOf] at hyS
   set x : G := (y : G) with hxdef
@@ -142,30 +147,8 @@ theorem mem_sylow_of_le_centralizer {t : G} (ht : orderOf t = 2) (S : Sylow 2 G)
   have h2 : IsPGroup 2 (zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
   have htN : t ∈ normalizer ((S : Subgroup G) : Set G) :=
-    F4Pilot.mem_normalizer_of_le_centralizer_singleton hSt
+    mem_normalizer_of_le_centralizer_singleton hSt
   exact (mem_inf.1 ((h2.inf_normalizer_sylow S).le (mem_inf.2 ⟨mem_zpowers t, htN⟩))).2
-
-theorem mem_normalizer_of_forall_inv_conj_mem {S : Subgroup G} {g : G}
-    (hg : ∀ y ∈ S, g⁻¹ * y * g ∈ S) : g ∈ normalizer (S : Set G) := by
-  have hle : S.map (MulAut.conj g⁻¹).toMonoidHom ≤ S := by
-    rintro _ ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using hg y hy
-  have hcard : Nat.card (S.map (MulAut.conj g⁻¹).toMonoidHom) = Nat.card S :=
-    Nat.card_congr (S.equivMapOfInjective _ (MulAut.conj g⁻¹).injective).toEquiv.symm
-  have heq : S.map (MulAut.conj g⁻¹).toMonoidHom = S :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [mem_normalizer_iff'']
-  intro y
-  constructor
-  · intro hy
-    exact hg y hy
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨y', hy', hyy'⟩ := hy
-    have e : g⁻¹ * y' * g = g⁻¹ * y * g := by simpa [MulAut.conj_apply] using hyy'
-    have hyy : y' = y := mul_left_cancel (mul_right_cancel e)
-    rw [← hyy]
-    exact hy'
 
 theorem commutator_ne_top_of_sylow_le_centralizer {L : Subgroup G} {t : G}
     (ht : orderOf t = 2) (htL : t ∉ L) (S : Sylow 2 G)
@@ -181,7 +164,7 @@ theorem commutator_ne_top_of_sylow_le_centralizer {L : Subgroup G} {t : G}
   have hg' : ∀ y ∈ (S : Subgroup G), g⁻¹ * y * g ∈ (S : Subgroup G) := fun y hy =>
     hg y (mem_inf.2 ⟨hy, hSt hy⟩)
   rw [htinv]
-  exact hN g (mem_normalizer_of_forall_inv_conj_mem hg')
+  exact hN g (StandardType.mem_normalizer_of_forall_conj_mem hg')
 
 theorem exists_conj_eq_mul_of_commutator_eq_top (hperf : commutator G = ⊤) {L : Subgroup G}
     {t : G} (ht : orderOf t = 2) (hLt : L ≤ centralizer ({t} : Set G))
@@ -259,7 +242,7 @@ theorem exists_normal_index_two_or_conj_mem_of_min {T U : Subgroup G} (hT : IsPG
     refine ⟨x, hxT, fun t ht => ?_⟩
     by_cases htU : t ∈ U
     · exact ⟨0, by simpa using htU⟩
-    · exact ⟨1, by simpa using CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx hxT ht hxU htU⟩
+    · exact ⟨1, by simpa using inv_mul_mem_of_not_mem hUidx hxT ht hxU htU⟩
   have hord2 : 2 ∣ orderOf x := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hT (⟨x, hxT⟩ : T)
     have hk' : orderOf x = 2 ^ k := (Subgroup.orderOf_coe (⟨x, hxT⟩ : T)).trans hk
@@ -292,7 +275,7 @@ theorem exists_normal_index_two_or_conj_mem_of_min {T U : Subgroup G} (hT : IsPG
     intro g hgT _
     by_cases hgU : g⁻¹ * x * g ∈ U
     · exact Or.inl hgU
-    · exact Or.inr (CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx hxT hgT hxU hgU)
+    · exact Or.inr (inv_mul_mem_of_not_mem hUidx hxT hgT hxU hgU)
   rcases CFSG.GH74.GLS.Bg.Thompson.thompson_transfer_1515 (p := 2) hT hTidx hQn hcyc hxT hxU hb hc
     with ⟨N, hN, -, hNp, hxN⟩ | ⟨g, hg, -, hcall⟩
   · left

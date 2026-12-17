@@ -113,7 +113,7 @@ private theorem lr7ds_six_roots_aux (D : GGQ2Lin 3) [FiniteDimensional (ZMod 3) 
     rw [hspan_Λ]
   by_contra hnotLI
   rcases Fintype.not_linearIndependent_iff.mp hnotLI with ⟨d, hdsum, hdnz⟩
-  have hcart := ggQ2xQ_cartan_E6 D e hE
+  have hcart := ggQ2xCT_cartan_E6 D e hE
   have hsym : ∀ i j, D.cartan i j = D.cartan j i := by
     intro i j
     obtain ⟨p, rfl⟩ := e.surjective i
@@ -395,7 +395,7 @@ theorem ggQ2_e6_finrank (D : GGQ2Lin 3) [FiniteDimensional (ZMod 3) D.V] (e : Fi
     (hE : D.coxeter = CoxeterMatrix.E₆.reindex e) (ha : D.a = e 1) (x : D.V) (hx0 : x ≠ 0)
     (hx : ∀ v, (∀ g ∈ D.parab {k | k ≠ D.a}, g v = v) ↔ v ∈ Submodule.span (ZMod 3) {x}) :
     Module.finrank (ZMod 3) D.V = 6 ∨ Module.finrank (ZMod 3) D.V = 5 := by
-  have hcart := ggQ2xQ_cartan_E6 D e hE
+  have hcart := ggQ2xCT_cartan_E6 D e hE
   have hsym : ∀ i j, D.cartan i j = D.cartan j i := by
     intro i j
     obtain ⟨p, rfl⟩ := e.surjective i

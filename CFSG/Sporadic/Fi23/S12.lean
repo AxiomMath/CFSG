@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Fi23.S12Cert
 public import CFSG.Permutation.SymmetricCoxeter
+import Certificates.Kernel.Fi23S.Fact10087
 
 public section
 
@@ -11,18 +12,6 @@ open CFSG.F3.Native Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Perm CF
 open CFSG.Blueprint.Fischer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem eq_of_rep_eq
-    {T : Table} {g h : J} (hg : Rep 31671 T g) (hh : Rep 31671 T h) : g = h := by
-  have key : h⁻¹ * g = 1 := by
-    apply eq_one_of_fix_all
-    intro i
-    have e1 := hg i.val i.isLt
-    have e2 := hh i.val i.isLt
-    rw [idx_of_lt _ i.isLt] at e1 e2
-    have e3 : g • i = h • i := Fin.ext (e1.symm.trans e2)
-    rw [mul_smul, e3, inv_smul_smul]
-  exact (inv_mul_eq_one.1 key).symm
 
 theorem sq_eq_one_of_invoOK {T : Table} {u : J} (hT : Rep 31671 T u)
     (h : invoOK 31671 T = true) : u ^ 2 = 1 := by
@@ -71,14 +60,14 @@ theorem s12_parts :
         fixCount (s12P4 orb) = 183) ∧
       (invoOK 31671 (s12P6 orb) = true ∧ isIdT (s12P6 orb) = false ∧
         fixCount (s12P6 orb) = 695) := by
-  have h : s12Checks orb = true := s12_certificate
+  have h : s12Checks orb = true := CertificateChecks.KernelFi23S.s12_ok
   unfold s12Checks at h
   simp only [Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   refine ⟨fun i hi => ?_, fun i hi => ?_, fun i hi j hj hij => ?_, ⟨h4, h5, h6⟩, ⟨h7, h8, h9⟩⟩
-  · simpa using (allIn_eq_true.1 h1) i (Nat.zero_le _) hi
-  · exact (allIn_eq_true.1 h2) i (Nat.zero_le _) hi
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 h3) i (Nat.zero_le _) hi)) j (Nat.zero_le _) hj
+  · simpa using (KS.PK.mth_allIn_iff.1 h1) i (Nat.zero_le _) hi
+  · exact (KS.PK.mth_allIn_iff.1 h2) i (Nat.zero_le _) hi
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h3) i (Nat.zero_le _) hi)) j (Nat.zero_le _) hj
     simpa [Nat.not_lt.2 hij] using this
 
 theorem s12Pts_lt
@@ -103,7 +92,7 @@ theorem sEl_braid
       (s12Tab orb i)) (sEl (i + 1) * sEl i * sEl (i + 1)) := by
     rw [h]
     exact Rep.compT (Rep.compT (rep_sEl _) (rep_sEl _)) (rep_sEl _)
-  exact eq_of_rep_eq (Rep.compT (Rep.compT (rep_sEl _) (rep_sEl _)) (rep_sEl _)) h2
+  exact CFSG.Sporadic.Fi23.rep_unique (Rep.compT (Rep.compT (rep_sEl _) (rep_sEl _)) (rep_sEl _)) h2
 
 theorem sEl_comm
     {i j : ℕ} (hij : i + 2 ≤ j) (hj : j < 11) : sEl i * sEl j = sEl j * sEl i := by
@@ -113,7 +102,7 @@ theorem sEl_comm
   have h2 : Rep 31671 (compT 31671 (s12Tab orb i) (s12Tab orb j)) (sEl j * sEl i) := by
     rw [h]
     exact Rep.compT (rep_sEl _) (rep_sEl _)
-  exact eq_of_rep_eq (Rep.compT (rep_sEl _) (rep_sEl _)) h2
+  exact CFSG.Sporadic.Fi23.rep_unique (Rep.compT (rep_sEl _) (rep_sEl _)) h2
 
 theorem sEl_zero_ne_two :
     sEl 0 ≠ sEl 2 := by

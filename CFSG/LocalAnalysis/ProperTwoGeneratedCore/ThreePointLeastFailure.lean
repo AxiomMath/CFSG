@@ -145,7 +145,7 @@ theorem rank_one_pair_fourGroup_meets_class_and_involutions
     rw [← hS']
     exact Subgroup.mem_map_of_mem _ hc
   have hcclass : (c : G)⁻¹ * (g * b * g⁻¹) * c ∈ involutionPointClass u := by
-    have := pointClass_rightConjugate_mem hbu (g⁻¹ * c)
+    have := LocalCriterionGeometry.pointClass_right_conjugate_mem hbu (g⁻¹ * c)
     simpa [rightConjugateElem, mul_assoc] using this
   have hmem : (c : G)⁻¹ * (g * b * g⁻¹) * c ∈ (fun x : G => u * x) '' (U : Set G) :=
     hinterA ▸ ⟨hcclass, hcA⟩
@@ -174,7 +174,7 @@ theorem rank_one_pair_fourGroup_meets_class_and_involutions
       _ = ((c : G)⁻¹ * g)⁻¹ * (u * ((c : G)⁻¹ * (g * b * g⁻¹) * c)) * ((c : G)⁻¹ * g) := by
         group
   rw [hprod]
-  exact pointClass_rightConjugate_mem hwD _
+  exact LocalCriterionGeometry.pointClass_right_conjugate_mem hwD _
 
 theorem minimalLocalFailure_rank_one_pair_three_point_normalized_subgroup_centralization
     {H : Subgroup G} {z : G} (h : MinimalInvolutionPointLocalFailure H z)

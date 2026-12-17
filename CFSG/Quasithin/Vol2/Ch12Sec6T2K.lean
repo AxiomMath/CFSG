@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2A6
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -65,19 +66,6 @@ theorem trace_eq_neg_one_of_pow_three {x : Matrix.SpecialLinearGroup (Fin 2) K} 
   · show b = 0; exact hb
   · show c = 0; exact hc
   · show d = 1; rw [← had]; exact ha1
-
-theorem trace_mul_add_trace_mul_inv (x y : Matrix.SpecialLinearGroup (Fin 2) K) :
-    Matrix.trace ((x * y : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) +
-      Matrix.trace ((x * y⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-        Matrix (Fin 2) (Fin 2) K) =
-      Matrix.trace (x : Matrix (Fin 2) (Fin 2) K) *
-        Matrix.trace (y : Matrix (Fin 2) (Fin 2) K) := by
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv]
-  rw [Matrix.adjugate_fin_two, Matrix.eta_fin_two (x : Matrix (Fin 2) (Fin 2) K),
-    Matrix.eta_fin_two (y : Matrix (Fin 2) (Fin 2) K)]
-  simp only [Matrix.mul_fin_two, Matrix.trace_fin_two, Matrix.of_apply, Matrix.cons_val',
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
-  ring
 
 theorem false_of_commute_pow_three (h3 : (3 : K) ≠ 0) {x y : Matrix.SpecialLinearGroup (Fin 2) K}
     (hxy : x * y = y * x) (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) (hx : x ≠ 1) (hy : y ≠ 1)

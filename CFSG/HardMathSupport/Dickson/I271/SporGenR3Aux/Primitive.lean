@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ShapeRk
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,13 +19,6 @@ section Normal
 variable {Q : Type} [Group Q] [Finite Q]
 
 omit [Finite Q] in
-theorem normal_subgroupOf_of_conj {C L : Subgroup Q}
-    (hLn : ∀ g ∈ C, ∀ l ∈ L, g * l * g⁻¹ ∈ L) : (L.subgroupOf C).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hLn g.1 g.2 x hx⟩
-
-omit [Finite Q] in
 theorem glaPComponent_of_normal_quasisimple {p : ℕ} {C L : Subgroup Q} (hLC : L ≤ C)
     (hLn : ∀ g ∈ C, ∀ l ∈ L, g * l * g⁻¹ ∈ L) (hLq : CFSG.Open.IsQuasisimple ↥L)
     (hcore : GLAPPrimeCore p ↥C = ⊥) : GLAPComponent p C L := by
@@ -39,7 +33,7 @@ theorem glaPComponent_of_normal_quasisimple {p : ℕ} {C L : Subgroup Q} (hLC : 
     have e2 : ↥(L.subgroupOf C) ≃*
         ↥((L.subgroupOf C).map (QuotientGroup.mk' (GLAPPrimeCore p ↥C))) :=
       Subgroup.equivMapOfInjective _ _ hinj
-    exact isQuasisimple_of_mulEquiv' (e1.symm.trans e2) hLq
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (e1.symm.trans e2) hLq
   · intro J hJ _ heq
     have h1 : J.subgroupOf C = L.subgroupOf C := Subgroup.map_injective hinj heq
     have h2 : J ⊓ C = L ⊓ C := Subgroup.subgroupOf_inj.1 h1
@@ -56,7 +50,7 @@ theorem glaPPrimeCore_eq_bot_of_normal_quasisimple {p : ℕ} (hp : p.Prime) {C L
   have hnorm : (L.subgroupOf C).Normal := normal_subgroupOf_of_conj hLn
   have e1 : ↥(L.subgroupOf C) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLC
   have hq1 : CFSG.Open.IsQuasisimple ↥(L.subgroupOf C) :=
-    isQuasisimple_of_mulEquiv' e1.symm hLq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1.symm hLq
   have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf C) :=
     ⟨⟨hq1.1⟩, hq1.2,
       CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq1⟩

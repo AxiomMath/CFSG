@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.LAData
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.CoordProd
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Hyp
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.RootData
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Defs
 
 public noncomputable section
 
@@ -107,10 +109,6 @@ theorem ne_of_deg' {γ μ : Fin Tag.E8.rank → ℤ} (hγ0 : γ 7 = 0) (hμ1 : �
     rw [h] at hγ0
     simp [hμ1] at hγ0
 
-theorem add_mem_Deg1' {γ μ : Fin Tag.E8.rank → ℤ} (hγ0 : γ 7 = 0) (hμ1 : μ 7 = 1)
-    (h : IsRoot .E8 (γ + μ)) : γ + μ ∈ Deg1 .E8 :=
-  ⟨h, show (γ + μ) 7 = 1 by simp [hγ0, hμ1]⟩
-
 open Classical in
 @[expose] def aE8 (γ μ : Fin Tag.E8.rank → ℤ) : ℤ :=
   if γ + μ ∈ rootFinset .E8 then commConst .E8 γ μ (1, 1) else 0
@@ -137,23 +135,6 @@ theorem conj_of_not_root' {γ μ : Fin Tag.E8.rank → ℤ} (hγ0 : γ 7 = 0) (h
         (pinnedX .E8 F μ c) (mem_rootSubgroup.2 ⟨c, rfl⟩)
   rw [hcomm.eq, mul_assoc, mul_inv_cancel, mul_one]
 
-theorem actFun_single' (a : (Fin Tag.E8.rank → ℤ) → (Fin Tag.E8.rank → ℤ) → ℤ)
-    (γ μ : Fin Tag.E8.rank → ℤ) (t c : F) :
-    actFun a γ t (Pi.single μ c : (Fin Tag.E8.rank → ℤ) → F) =
-      (Pi.single μ c : (Fin Tag.E8.rank → ℤ) → F) +
-        (Pi.single (μ + γ) (t * (a γ μ : F) * c) : (Fin Tag.E8.rank → ℤ) → F) := by
-  funext ν
-  simp only [actFun, Pi.add_apply]
-  congr 1
-  by_cases h : ν - γ = μ
-  · have h' : ν = μ + γ := sub_eq_iff_eq_add.1 h
-    subst h'
-    rw [h]
-    simp
-  · have h' : ν ≠ μ + γ := fun e => h (sub_eq_iff_eq_add.2 e)
-    rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h']
-    simp
-
 theorem conj_gen_deg1' {γ μ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinset .E8) (hγ0 : γ 7 = 0)
     (hμ : μ ∈ deg1Roots) (t c : F) :
     pinnedX .E8 F γ t * pinnedX .E8 F μ c * (pinnedX .E8 F γ t)⁻¹ ∈ Qθ .E8 F ∧
@@ -162,13 +143,13 @@ theorem conj_gen_deg1' {γ μ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinse
   obtain ⟨hμr, hμ1⟩ := mem_deg1Roots.1 hμ
   have hγr : IsRoot .E8 γ := mem_rootFinset.1 hγ
   have hμD : μ ∈ Deg1 .E8 := mem_deg1Roots.1 hμ
-  have hμQ : pinnedX .E8 F μ c ∈ Qθ .E8 F := pinnedX_mem_Qθ_of_mem_Deg1 hμD c
+  have hμQ : pinnedX .E8 F μ c ∈ Qθ .E8 F := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hμD c
   have hμc : heisCoord .E8 F (pinnedX .E8 F μ c) = Pi.single μ c :=
     (heisCoord_spec .E8 F).pinnedX_deg1 μ hμD c
   by_cases h : IsRoot .E8 (γ + μ)
-  · have hD : γ + μ ∈ Deg1 .E8 := add_mem_Deg1' hγ0 hμ1 h
+  · have hD : γ + μ ∈ Deg1 .E8 := ActionAux.add_mem_Deg1 hγ0 hμ1 h
     have hP : pinnedX .E8 F (γ + μ) ((commConst .E8 γ μ (1, 1) : F) * t * c) ∈ Qθ .E8 F :=
-      pinnedX_mem_Qθ_of_mem_Deg1 hD _
+      IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD _
     have hconj := conj_of_root' hγ0 hμ1 hγr hμr h t c
     have he : t * (aE8 γ μ : F) * c = (commConst .E8 γ μ (1, 1) : F) * t * c := by
       rw [aE8, ite_eq_left (mem_rootFinset.2 h)]
@@ -177,31 +158,15 @@ theorem conj_gen_deg1' {γ μ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinse
     · rw [hconj]
       exact mul_mem hP hμQ
     · rw [hconj, (heisCoord_spec .E8 F).mul _ hP _ hμQ, (heisCoord_spec .E8 F).pinnedX_deg1 _ hD,
-        hμc, actFun_single', he, add_comm μ γ]
+        hμc, ActionAux.actFun_single, he, add_comm μ γ]
       exact add_comm _ _
   · have hconj := conj_of_not_root' hγ0 hμ1 hγr hμr h t c
     have hn : γ + μ ∉ rootFinset .E8 := fun h' => h (mem_rootFinset.1 h')
     constructor
     · rw [hconj]
       exact hμQ
-    · rw [hconj, hμc, actFun_single', aE8, ite_eq_right hn]
+    · rw [hconj, hμc, ActionAux.actFun_single, aE8, ite_eq_right hn]
       simp
-
-theorem commute_theta' {γ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinset .E8) (hγ0 : γ 7 = 0)
-    (t c : F) : Commute (pinnedX .E8 F γ t) (pinnedX .E8 F (highRoot .E8) c) := by
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg γ hγ (Or.inl hγ0)
-  have hnil : commPairs .E8 theta γ = [] :=
-    List.eq_nil_iff_forall_not_mem.2 fun p hp =>
-      commCandidates_theta_data γ hγ (Or.inl hγ0) p (mem_commPairs.1 hp).1
-        (mem_rootFinset.2 (mem_commPairs.1 hp).2)
-  exact (commute_pinnedX_of_commPairs_nil .E8 F (mem_rootFinset.1 theta_mem)
-    (mem_rootFinset.1 hγ) hne hne' hnil c t).symm
-
-theorem actFun_zero' (a : (Fin Tag.E8.rank → ℤ) → (Fin Tag.E8.rank → ℤ) → ℤ)
-    (γ : Fin Tag.E8.rank → ℤ) (t : F) :
-    actFun a γ t (0 : (Fin Tag.E8.rank → ℤ) → F) = 0 := by
-  funext ν
-  simp [actFun]
 
 theorem actsBy_pinnedX {γ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinset Tag.E8) (hγ0 : γ 7 = 0)
     (t : F) : ActsBy (pinnedX Tag.E8 F γ t) (actOp aE8 γ t) := by
@@ -209,7 +174,7 @@ theorem actsBy_pinnedX {γ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinset T
   refine Qθ_le_of_gen (fun β hβ c => ?_) (fun c => ?_)
   · have hα1 : β ∈ deg1Roots := mem_deg1Roots.2 hβ
     obtain ⟨hmem, heq⟩ := conj_gen_deg1' hγ hγ0 hα1 t c
-    refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hβ c, hmem, ?_⟩
+    refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ c, hmem, ?_⟩
     rw [heq, actOp_apply]
   · have hQ : pinnedX Tag.E8 F (highRoot .E8) c ∈ Qθ Tag.E8 F := pinnedX_mem_rootSpan
       (by
@@ -217,7 +182,7 @@ theorem actsBy_pinnedX {γ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinset T
         refine ⟨isRoot_highRoot _, height_highRoot_pos _, iθ _, fun h => h rfl, ?_⟩
         rw [CoordAux.highRoot_degree]
         omega) c
-    have hc := commute_theta' (F := F) hγ hγ0 t c
+    have hc := ActionAux.commute_theta (K := F) hγ hγ0 t c
     have hconj : pinnedX Tag.E8 F γ t * pinnedX Tag.E8 F (highRoot .E8) c *
         (pinnedX Tag.E8 F γ t)⁻¹ = pinnedX Tag.E8 F (highRoot .E8) c := by
       rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
@@ -246,9 +211,9 @@ theorem actsBy_torus (b : Fin Tag.E8.rank → Fˣ) : ActsBy (rootDiagUnit Tag.E8
   rw [actsBy_iff_le]
   refine Qθ_le_of_gen (fun β hβ c => ?_) (fun c => ?_)
   · have hc := rootDiagUnit_conj_pinnedX b hβ.1 c
-    refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hβ c, ?_, ?_⟩
+    refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ c, ?_, ?_⟩
     · rw [hc]
-      exact pinnedX_mem_Qθ_of_mem_Deg1 hβ _
+      exact IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ _
     · rw [hc, (heisCoord_spec _ F).pinnedX_deg1 β hβ, (heisCoord_spec _ F).pinnedX_deg1 β hβ]
       funext ν
       by_cases h : ν = β

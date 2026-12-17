@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB57EI
 public import CFSG.Quasithin.Background.SmithB57EH
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -28,10 +29,10 @@ theorem case4 : B56Case4 G := by
   have hsplit := D.split_W
   have hWM : fixV (pCoreOf 3 G) ⊓ fixV (L ⊔ A) ≤ fixV G := by
     intro v hv
-    have hv2 : v ∈ fixV L ⊓ fixV A := by rw [← FFC.fixV_sup]; exact hv.2
+    have hv2 : v ∈ fixV L ⊓ fixV A := by rw [← LocalAnalysis.RankThreeUC.fixV_sup_RT]; exact hv.2
     have hGv : v ∈ fixV ((L ⊔ pCoreOf 3 G) ⊔ Subgroup.zpowers t) := by
-      rw [FFC.fixV_sup, FFC.fixV_sup]
-      exact ⟨⟨hv2.1, hv.1⟩, mem_fixV_zpowers_iff.2 (hv2.2 t htA)⟩
+      rw [LocalAnalysis.RankThreeUC.fixV_sup_RT, LocalAnalysis.RankThreeUC.fixV_sup_RT]
+      exact ⟨⟨hv2.1, hv.1⟩, mem_fixV_zpowers_iff_apply.2 (hv2.2 t htA)⟩
     intro g hg
     have hg' : g ∈ (L ⊔ pCoreOf 3 G) ⊔ Subgroup.zpowers t := by rw [← hG]; exact hg
     exact hGv g hg'
@@ -79,7 +80,7 @@ theorem case4 : B56Case4 G := by
         ((le_sup_right : A ≤ L ⊔ A) htA)
     obtain ⟨σ, hσ⟩ := D.f_surj hsM
     have hσ1 : σ = 1 := by
-      refine center_alt6 σ fun τ hτ => D.f_injective ?_
+      refine centralizer_alt_six σ fun τ hτ => D.f_injective ?_
       rw [D.f_mul, D.f_mul, hσ]
       have hl : D.f τ ∈ L := (D.mem_L_iff τ).2 hτ
       have h := hgx _ hl

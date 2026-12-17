@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.Background.A3Structure318Quot
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 @[expose] public section
 
@@ -56,7 +57,7 @@ theorem two_le_pRank_alt7 :
     have : a = 1 := Subgroup.mem_bot.1 h
     rw [this, orderOf_one] at ha
     omega
-  obtain ⟨hE1, hc1⟩ := exists_elemAbelian_sup_zpowers (isElemAbelian_bot 3) ha hE0c ha1
+  obtain ⟨hE1, hc1⟩ := exists_elemAbelian_sup_zpowers (LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3) ha hE0c ha1
   have hE1c : ∀ e ∈ (⊥ ⊔ Subgroup.zpowers a : Subgroup (alternatingGroup (Fin 7))),
       Commute e b := by
     intro e he
@@ -75,11 +76,11 @@ theorem two_le_pRank_alt7 :
       Subgroup (alternatingGroup (Fin 7))) = 3 ^ 2 := by
     rw [hc2, hc1, Subgroup.card_bot]
     norm_num
-  exact le_pRank (by norm_num) le_top hE2 hcard
+  exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (by norm_num) le_top hE2 hcard
 
 theorem isSubnormal_of_isBlock2 {G : Type} [Group G] {X L : Subgroup G} (hL : IsBlock2 X L) :
     IsSubnormal L X := by
-  have h1 : IsSubnormal (L.subgroupOf X) ⊤ := A3.subnormal_top_iff.2 hL.2.2
+  have h1 : IsSubnormal (L.subgroupOf X) ⊤ := IsSubnormal.top_iff.2 hL.2.2
   have h2 := A3.subnormal_map X.subtype h1
   rwa [Subgroup.map_subgroupOf_eq_of_le hL.2.1, Subgroup.map_top, Subgroup.range_subtype] at h2
 

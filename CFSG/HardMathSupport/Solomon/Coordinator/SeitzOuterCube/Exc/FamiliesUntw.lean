@@ -57,7 +57,7 @@ theorem excOuterPair_E6 (hLow : ExcInnerLowPlanes) {q : PrimePower}
   by_cases hp3 : p = 3
   · subst hp3
     exact (not_rankLE2_cat_E6_three q hv hpq hrk).elim
-  · have hp5 := five_le_of_prime_ne_two_three hp hp2 hp3
+  · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
     exact ⟨(fieldAutData_E6_of_subfieldMaximalAll ExcOuterLeOne.subfieldMaximalAll_E6 hp hp5
         hpK).of_mulEquiv e hp,
       (fixPlaneGen_E6 hLow hK hp (by omega) hpq (RankLE2.of_mulEquiv e hrk)).of_mulEquiv e hp⟩
@@ -78,7 +78,7 @@ theorem excOuterPair_E7 (hLow : ExcInnerLowPlanes) {q : PrimePower}
   by_cases hp3 : p = 3
   · subst hp3
     exact (not_rankLE2_cat_E7_three q hv hpq hrk).elim
-  · have hp5 := five_le_of_prime_ne_two_three hp hp2 hp3
+  · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
     exact ⟨(ExcOuterLeOne.fieldAutData_E7_of_odd hp hp2 hpK).of_mulEquiv e hp,
       (fixPlaneGen_E7 hLow hK hp (by omega) hpq (RankLE2.of_mulEquiv e hrk)).of_mulEquiv e hp⟩
 
@@ -98,7 +98,7 @@ theorem excOuterPair_E8 (hLow : ExcInnerLowPlanes) {q : PrimePower}
   by_cases hp3 : p = 3
   · subst hp3
     exact (not_rankLE2_cat_E8_three q hv hpq hrk).elim
-  · have hp5 := five_le_of_prime_ne_two_three hp hp2 hp3
+  · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
     exact ⟨(ExcOuterLeOne.fieldAutData_E8_of_odd hp hp2 hpK).of_mulEquiv e hp,
       (fixPlaneGen_E8 hLow hK hp (by omega) hpq (RankLE2.of_mulEquiv e hrk)).of_mulEquiv e hp⟩
 

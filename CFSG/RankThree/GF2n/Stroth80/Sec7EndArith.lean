@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -10,13 +13,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 section Arith
-
-private lemma endgH_pow5_mod24 (k : ℕ) : 5 ^ k % 24 = 1 ∨ 5 ^ k % 24 = 5 := by
-  induction k with
-  | zero => norm_num
-  | succ n ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 private lemma endgH_sq_mod24 (b : ℕ) (hb : 2 ≤ b) : ((2 ^ b) ^ 2 + 1) % 24 = 17 := by
   obtain ⟨c, rfl⟩ : ∃ c, b = c + 2 := ⟨b - 2, by omega⟩
@@ -32,7 +28,7 @@ private lemma endgH_sq_mod24 (b : ℕ) (hb : 2 ≤ b) : ((2 ^ b) ^ 2 + 1) % 24 =
 private lemma endgH_ne_pow5 (b : ℕ) (hb : 2 ≤ b) (k : ℕ) : (2 ^ b) ^ 2 + 1 ≠ 5 ^ k := by
   intro h
   have h1 := endgH_sq_mod24 b hb
-  have h2 := endgH_pow5_mod24 k
+  have h2 := five_pow_mod_twentyFour k
   rw [← h] at h2
   generalize (2 ^ b) ^ 2 + 1 = N at h1 h2
   omega
@@ -109,15 +105,10 @@ private lemma endgH_facts {p : ℕ} [Fact p.Prime] (h13 : 13 ≤ p) {x : ZMod p}
     apply h3
     linear_combination h - (x ^ 4 + 2) * (x ^ 2 - 1) * hx
 
-private lemma endgH_zmod_sq {p q : ℕ} (hpd : p ∣ q ^ 2 + 1) : (q : ZMod p) ^ 2 + 1 = 0 := by
-  have h := (CharP.cast_eq_zero_iff (ZMod p) p _).2 hpd
-  push_cast at h
-  exact h
-
 private lemma endgH_ordA {p q : ℕ} (hp : p.Prime) (h13 : 13 ≤ p) (hq : 1 ≤ q)
     (hpd : p ∣ q ^ 2 + 1) : ¬ p ∣ CFSG.Open.ordA 2 q := by
   have := Fact.mk hp
-  obtain ⟨F1, F2, F3, -, -⟩ := endgH_facts h13 (endgH_zmod_sq hpd)
+  obtain ⟨F1, F2, F3, -, -⟩ := endgH_facts h13 (sq_add_one_eq_zero_zmod hpd)
   have hsub : q - 1 ∣ q ^ 2 - 1 := by
     have h := Nat.sub_dvd_pow_sub_pow q 1 2
     rwa [one_pow] at h
@@ -146,7 +137,7 @@ private lemma endgH_ordA {p q : ℕ} (hp : p.Prime) (h13 : 13 ≤ p) (hq : 1 ≤
 private lemma endgH_ordG2 {p q : ℕ} (hp : p.Prime) (h13 : 13 ≤ p) (hq : 1 ≤ q)
     (hpd : p ∣ q ^ 2 + 1) : ¬ p ∣ CFSG.Open.ordG2 q := by
   have := Fact.mk hp
-  obtain ⟨F1, F2, -, F4, -⟩ := endgH_facts h13 (endgH_zmod_sq hpd)
+  obtain ⟨F1, F2, -, F4, -⟩ := endgH_facts h13 (sq_add_one_eq_zero_zmod hpd)
   have h6 : 1 ≤ q ^ 6 := Nat.one_le_pow _ _ (by omega)
   have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
   intro h
@@ -158,7 +149,7 @@ private lemma endgH_ordG2 {p q : ℕ} (hp : p.Prime) (h13 : 13 ≤ p) (hq : 1 �
 private lemma endgH_ordTD4 {p q : ℕ} (hp : p.Prime) (h13 : 13 ≤ p) (hq : 1 ≤ q)
     (hpd : p ∣ q ^ 2 + 1) : ¬ p ∣ CFSG.Open.ordTrialityD4 q := by
   have := Fact.mk hp
-  obtain ⟨F1, F2, -, F4, F6⟩ := endgH_facts h13 (endgH_zmod_sq hpd)
+  obtain ⟨F1, F2, -, F4, F6⟩ := endgH_facts h13 (sq_add_one_eq_zero_zmod hpd)
   have h6 : 1 ≤ q ^ 6 := Nat.one_le_pow _ _ (by omega)
   have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
   intro h
@@ -166,19 +157,6 @@ private lemma endgH_ordTD4 {p q : ℕ} (hp : p.Prime) (h13 : 13 ≤ p) (hq : 1 �
   have hz := (CharP.cast_eq_zero_iff (ZMod p) p _).2 h'
   push_cast [Nat.cast_sub h6, Nat.cast_sub h2] at hz
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero 12 F1) F6) F4) F2 hz
-
-private lemma endgH_le7 {p a b c d : ℕ} (hp : p.Prime) (h : p ∣ 2 ^ a * 3 ^ b * 5 ^ c * 7 ^ d) :
-    p ≤ 7 := by
-  have key : ∀ x e : ℕ, p ∣ x ^ e → 0 < x → x ≤ 7 → p ≤ 7 := by
-    intro x e h0 hx hx7
-    exact le_trans (Nat.le_of_dvd hx (hp.dvd_of_dvd_pow h0)) hx7
-  rcases (Nat.Prime.dvd_mul hp).1 h with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).1 h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).1 h2 with h3 | h3
-      · exact key 2 a h3 (by norm_num) (by norm_num)
-      · exact key 3 b h3 (by norm_num) (by norm_num)
-    · exact key 5 c h2 (by norm_num) (by norm_num)
-  · exact key 7 d h1 (by norm_num) (by norm_num)
 
 theorem endg_arith (b : ℕ) (hb : 2 ≤ b) :
     ∃ p : ℕ, p.Prime ∧ 13 ≤ p ∧ p ∣ (2 ^ b) ^ 2 + 1 ∧
@@ -191,15 +169,15 @@ theorem endg_arith (b : ℕ) (hb : 2 ≤ b) :
     endgH_ordTD4 hp h13 hq hpd, ?_, ?_, ?_⟩
   · intro h
     rw [show (6048 : ℕ) = 2 ^ 5 * 3 ^ 3 * 5 ^ 0 * 7 ^ 1 by norm_num] at h
-    have := endgH_le7 hp h
+    have := le_seven_of_dvd hp h
     omega
   · intro h
     rw [show (360 : ℕ) = 2 ^ 3 * 3 ^ 2 * 5 ^ 1 * 7 ^ 0 by norm_num] at h
-    have := endgH_le7 hp h
+    have := le_seven_of_dvd hp h
     omega
   · intro h
     rw [show (604800 : ℕ) = 2 ^ 7 * 3 ^ 3 * 5 ^ 2 * 7 ^ 1 by norm_num] at h
-    have := endgH_le7 hp h
+    have := le_seven_of_dvd hp h
     omega
 
 end Arith

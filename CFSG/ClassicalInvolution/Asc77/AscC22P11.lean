@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscP1SevenDihedral
 public import CFSG.ClassicalInvolution.Asc77.AscT7JCent
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -54,9 +55,9 @@ theorem mem_normalizer_alpha_of_frame (hs : Hyp22Setting p f Ω K K' K₃ z g₀
   have hcg := S22.comm_gen hs
   set u : G := g₀ * g₁ with hu
   set w : G := g₁ * g₂ with hwdef
-  have huB : u ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := T7B.mem_closure_fst
-  have hzB : z ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := T7B.mem_closure_snd
-  have hwB : w ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := T7B.mem_closure_thd
+  have huB : u ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := mem_closure_fst
+  have hzB : z ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := mem_closure_snd
+  have hwB : w ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := mem_closure_thd
   have cuz : u * z = z * u := hcg u (by simp [hu]) z (by simp)
   have cuw : u * w = w * u := hcg u (by simp [hu, hwdef]) w (by simp [hwdef])
   have czw : z * w = w * z := hcg z (by simp) w (by simp [hwdef])
@@ -104,7 +105,7 @@ theorem mem_normalizer_alpha_of_frame (hs : Hyp22Setting p f Ω K K' K₃ z g₀
     have hyw'' : y * w' * y⁻¹ = w' := by rw [hyw']; group
     have hconj : conjSub y (Subgroup.closure ({u, w'} : Set G)) =
         Subgroup.closure ({u, w'} : Set G) := by
-      rw [T7A.conjSub_closure_pair, hyu', hyw'']
+      rw [conjSub_closure_pair, hyu', hyw'']
     have := mem_normalizer_alphaOf_of_conjSub_eq hconj
     rwa [hα] at this
   rcases hw with h1 | h1
@@ -184,7 +185,7 @@ theorem oddCore_centralizer_le_normalizer_alpha
       _ = (n⁻¹ * z * n * z)⁻¹ := by
         simp only [mul_inv_rev, inv_inv, hzi, mul_assoc]
   obtain ⟨s, hsm, hss⟩ := T7J.exists_sq_mem_zpowers (hodd m hmα)
-  have hzs : z * s * z⁻¹ = s⁻¹ := T7J.conj_inv_of_mem_zpowers hzm hsm
+  have hzs : z * s * z⁻¹ = s⁻¹ := OddStandard.SmallF3.Omega.sec4F_conj_zpowers_eq_inv hzm hsm
   have hsα : s ∈ α₀ := (Subgroup.zpowers_le.mpr hmα) hsm
   have hzn : z * n * z⁻¹ = n * m := by
     rw [hm, hzi]

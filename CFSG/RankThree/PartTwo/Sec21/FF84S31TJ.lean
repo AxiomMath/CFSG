@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S31Vstar
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3BCoprime
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -142,8 +143,8 @@ theorem Z_Vstar_eq (hF : LemmaF) (hA7 : A7TauStmt) (hA8 : A8TJStmt)
   have hb₁L : b₁ ∈ L := (Subgroup.mem_inf.1 h.hb₁).2
   have hb₁J : b₁ ∈ preL P K := ⟨hb₁L, by rw [H.hb₁]; exact hm₁⟩
   have hVn : (V.subgroupOf (Op 2 (Nor V))).Normal :=
-    normal_subgroupOf_of_conj hVs
-      (fun n hn m hm => (Subgroup.mem_normalizer_iff.1 (Op_le 2 _ hn) m).1 hm)
+    res822_subgroupOf_normal hVs
+      (fun n hn m hm => (Subgroup.mem_normalizer_iff.1 (FF79.m42_Op_le 2 _ hn) m).1 hm)
   have hJX : preL P K ≤ Nor (Op 2 (Nor V)) := fun j hj =>
     mem_Nor_Op 2 (Subgroup.le_normalizer (hLV (hj.1)))
   have hJN : preL P K ≤ Nor V := fun j hj => hLV hj.1

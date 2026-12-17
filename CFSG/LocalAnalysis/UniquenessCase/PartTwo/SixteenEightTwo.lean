@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase11
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588C1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -10,28 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 section Arith
-
-private theorem s16e_card_GL_two_dvd {d : ℕ} (hd : d ≤ 4) :
-    Nat.card (GL (Fin d) (ZMod 2)) ∣ 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  interval_cases d <;> simp [Fin.prod_univ_succ]
-
-private theorem s16e_not_cube_dvd_20160 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ^ 3 ∣ 20160 := by
-  intro h
-  have hle : p ^ 3 ≤ 20160 := Nat.le_of_dvd (by norm_num) h
-  have hp27 : p ≤ 27 := by
-    by_contra hc
-    push Not at hc
-    have : 28 ^ 3 ≤ p ^ 3 := Nat.pow_le_pow_left hc 3
-    omega
-  interval_cases p <;> first | exact hp2 rfl | (norm_num at h; done) | (norm_num at hp)
-
-private theorem s16e_not_sq_dvd_168 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 168 := by
-  intro h
-  have hle : p ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) h
-  have hp13 : p ≤ 13 := by nlinarith
-  interval_cases p <;> first | exact hp2 rfl | (norm_num at h; done) | (norm_num at hp)
 
 end Arith
 
@@ -57,8 +38,8 @@ theorem s16e_pRank_lt_three_of_rk_le_four [Finite T] (hT : ∀ v : T, v ^ 2 = 1)
   have h4 : Nat.card (MulAut T) ∣ Nat.card (GL (Fin d) (ZMod 2)) :=
     CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
       (fun a b => mul_comm a b) hT hcard
-  exact s16e_not_cube_dvd_20160 hp hp2
-    (h1.trans (h2.trans (h3.trans (h4.trans (s16e_card_GL_two_dvd hd)))))
+  exact not_cube_dvd_20160 hp hp2
+    (h1.trans (h2.trans (h3.trans (h4.trans (binary_GL_small_card_dvd hd)))))
 
 theorem s16e_card_le_sq [Finite T] (hT : ∀ v : T, v ^ 2 = 1) {M A : Subgroup (MulAut T)}
     {g : MulAut T} (h : S16n9bTwo M A g) (hrk : rk ↥(commSub ⊤ A) = 3) {p : ℕ} (hp : p.Prime)
@@ -82,7 +63,7 @@ theorem s16e_card_le_sq [Finite T] (hT : ∀ v : T, v ^ 2 = 1) {M A : Subgroup (
     exact hrk
   have h168 := s16n9b_card_mulAut_rank_three hT hrk
   have h168' := s16n9b_card_mulAut_rank_three hT hrk'
-  have hn : ¬ p ^ 2 ∣ 168 := s16e_not_sq_dvd_168 hp hp2
+  have hn : ¬ p ^ 2 ∣ 168 := not_sq_dvd_168 hp hp2
   have h1 := s16n9b_card_le_mul_card_inf_centSub hp hEcard hstW h168 hn
   have hdvd : Nat.card ↥(E ⊓ centSub (commSub ⊤ A)) ∣ p ^ a :=
     hEcard ▸ Subgroup.card_dvd_of_le inf_le_left
@@ -148,7 +129,7 @@ theorem s16e_twoConj (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   obtain ⟨x, y, hxy, hSxy⟩ := Set.ncard_eq_two.1 hS
   have hAS : barSub V₀ V hV L ∈ {X : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV, X = (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom} :=
-    ⟨1, (Mbar D.M V₀ V hV).one_mem, (s16n9b_map_conj_one _).symm⟩
+    ⟨1, (Mbar D.M V₀ V hV).one_mem, (map_conj_one_mulAut _).symm⟩
   rw [hSxy] at hAS
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hAS
   obtain ⟨B, hBA, hSAB⟩ : ∃ B : Subgroup (MulAut (Vtil V₀ V hV)), B ≠ barSub V₀ V hV L ∧
@@ -270,7 +251,7 @@ theorem s16e_pRank_mBar_lt_three_of_rk_three (D : Data G) (h1217 : R1217 D)
     (hs : s15 D.M V₀ V hV L = 2) (hrk : rk ↥(wTil V₀ V hV L) = 3) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : CFSG.Open.pRank p (Mbar D.M V₀ V hV) < 3 := by
   obtain ⟨g, hg⟩ := s16e_twoConj D h1217 hV hset hL hV1 hs
-  exact s16e_two_pRank_lt_three (s15_Infra_vtil_sq_eq_one V₀ V hV) hg hrk hp hp2
+  exact s16e_two_pRank_lt_three (s15_LP_vtil_sq_eq_one V₀ V hV) hg hrk hp hp2
 
 theorem s16e_pRank_mBar_lt_three_of_rk_le_two (D : Data G) (h1217 : R1217 D)
     {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V) (hset : Setting16 D V₀ V L)
@@ -278,7 +259,7 @@ theorem s16e_pRank_mBar_lt_three_of_rk_le_two (D : Data G) (h1217 : R1217 D)
     (hs : s15 D.M V₀ V hV L = 2) (hrk : rk ↥(wTil V₀ V hV L) ≤ 2) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : CFSG.Open.pRank p (Mbar D.M V₀ V hV) < 3 := by
   obtain ⟨g, hg⟩ := s16e_twoConj D h1217 hV hset hL hV1 hs
-  have hT := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT := s15_LP_vtil_sq_eq_one V₀ V hV
   have h1 := s16e_rk_top_eq_two_mul hg
   have h2 : rk ↥(commSub ⊤ (lBar V₀ V hV L)) ≤ 2 := hrk
   exact s16e_pRank_lt_three_of_rk_le_four hT (d := rk ↥(⊤ : Subgroup (Vtil V₀ V hV)))

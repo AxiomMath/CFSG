@@ -2,18 +2,13 @@ module
 
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Group.Equiv.TypeTags
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6.I923
 
 open CFSG CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.RankThree.PerfectCover
-
-theorem isCyclic_prod_of_subsingleton_right {A B : Type*} [Group A] [Group B] [IsCyclic A]
-    [Subsingleton B] : IsCyclic (A × B) := by
-  have : Unique B := ⟨⟨1⟩, fun b => Subsingleton.elim _ _⟩
-  exact isCyclic_of_surjective (MulEquiv.prodUnique (M := A) (N := B)).symm.toMonoidHom
-    (MulEquiv.prodUnique (M := A) (N := B)).symm.surjective
 
 theorem exceptionalOrders_psl_eq {n p f : ℕ} (hn : 3 ≤ n) (h322 : ¬(n = 3 ∧ p = 2 ∧ f = 2))
     (hdvd : ¬ Nat.Coprime 3 (Nat.gcd n (p ^ f - 1))) :
@@ -37,8 +32,8 @@ theorem isCyclic_hopfMultiplier_psl (hGA : GriessAllModelsStatement) {X : Type} 
   have : Subsingleton (Multiplicative (ZMod (Multiplier.exceptionalOrders .PSL n p f).2)) := by
     rw [hE2]; infer_instance
   have : IsCyclic (Multiplier.generic .PSL n p f × Multiplier.exceptional .PSL n p f) := by
-    have : IsCyclic (Multiplier.generic .PSL n p f) := isCyclic_prod_of_subsingleton_right
-    exact isCyclic_prod_of_subsingleton_right
+    have : IsCyclic (Multiplier.generic .PSL n p f) := isCyclic_prod_of_subsingleton
+    exact isCyclic_prod_of_subsingleton
   let e' : hopfMultiplier X ≃* Multiplier.generic .PSL n p f × Multiplier.exceptional .PSL n p f :=
     (hopfMultiplierEquivGriess X).symm.trans e
   exact isCyclic_of_surjective e'.symm.toMonoidHom e'.symm.surjective

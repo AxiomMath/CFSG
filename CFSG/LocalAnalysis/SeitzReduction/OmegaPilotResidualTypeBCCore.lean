@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualTypeBCLift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Category.ModuleCat.Semi
 
 public section
 
@@ -70,12 +72,6 @@ section Core
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-omit [Field K] in
-theorem finite_linearEquiv_pi {K : Type} [Field K] [Finite K] {d : ℕ} :
-    Finite ((Fin d → K) ≃ₗ[K] (Fin d → K)) :=
-  Finite.of_injective (fun e : (Fin d → K) ≃ₗ[K] (Fin d → K) => (e : (Fin d → K) → (Fin d → K)))
-    DFunLike.coe_injective
-
 theorem kerQuotForm_kerQuotHomLin (N : (Fin d → K) →ₗ[K] (Fin d → K))
     (hadj : ∀ x y, QuadraticMap.polarBilin Q (N x) y = QuadraticMap.polarBilin Q x (N y))
     (g : ↥(nilCommutant N))
@@ -118,14 +114,6 @@ section Main
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-omit [Field K] [CharP K 2] in
-theorem exists_finset_card_four (hq4 : 4 ≤ Nat.card K) : ∃ t : Finset K, t.card = 4 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K))
-    (n := 4) (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hq4)
-  exact ⟨t, ht⟩
-
 theorem exists_mem_range_quad_eq_one {N : (Fin d → K) →ₗ[K] (Fin d → K)}
     (hW : ∃ w ∈ LinearMap.range N, Q w ≠ 0) : ∃ w₁ ∈ LinearMap.range N, Q w₁ = 1 := by
   obtain ⟨w, hwW, hQw⟩ := hW
@@ -143,7 +131,7 @@ theorem exists_core_kerQuotHom_eq (hQ : ∃ v, Q v ≠ 0)
     ∃ x, kerQuotHom hQ (perfectCore (autFixSubgroup (isometryConjugationHom Q s))) (sNil s.val)
       (fun _ hx v => projLift_sNil_of_mem_core hQ s hx v) x = h := by
   classical
-  have := finite_linearEquiv_pi (K := K) (d := d)
+  have := finite_linearEquiv (K := K) (d := d)
   have hNN : ∀ v, sNil s.val (sNil s.val v) = 0 := sNil_sNil (congrArg Subtype.val hss)
   have hadj := polar_sNil_left s hss
   obtain ⟨w₁, hw₁, hQw₁⟩ := exists_mem_range_quad_eq_one hW
@@ -170,7 +158,7 @@ theorem exists_core_kerQuotHom_eq (hQ : ∃ v, Q v ≠ 0)
   have hG₁G₀ : G₁ ≤ G₀ := CFSG.Quasithin.A3.commutator_self_le G₀
   let ρ₁ : ↥G₁ →* StatedSp r K := ρ₀.comp (Subgroup.inclusion hG₁G₀)
   have hperf : Group.IsPerfect (StatedSp r K) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp r K (Or.inl (exists_finset_card_four hq4))
+    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp r K (Or.inl (exists_finset_four hq4))
   have hρ₁ : Function.Surjective ρ₁ := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hperf.commutator_eq_top, commutator_def,
       Subgroup.commutator_le]

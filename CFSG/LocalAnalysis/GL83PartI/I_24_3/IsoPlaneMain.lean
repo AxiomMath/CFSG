@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_24_3.SeitzCover
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.IsoPlaneE6
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -55,7 +57,7 @@ theorem gl83ComponentPCoreTrivial_holds :
       simp only at hd
       subst hd
       have htc := CFSG.RankThree.PartTwo.Sec4.Census.tripleCoverLie_of_griess hGA ⟨.E6 q, hv⟩ ↥K
-        ⟨CoverList.isQuasisimple_of_open hq, hZ, ⟨e⟩⟩
+        ⟨Quasithin.E2.isQuasisimple_of_open hq, hZ, ⟨e⟩⟩
       have hq1 : q.card % 3 = 1 := by
         have h0 := CoverList.card_pos q
         have h1 : 3 ∣ q.card - 1 := htc
@@ -66,7 +68,7 @@ theorem gl83ComponentPCoreTrivial_holds :
       simp only at hd
       subst hd
       have htc := CFSG.RankThree.PartTwo.Sec4.Census.tripleCoverLie_of_griess hGA
-        ⟨.twistedE6 q, hv⟩ ↥K ⟨CoverList.isQuasisimple_of_open hq, hZ, ⟨e⟩⟩
+        ⟨.twistedE6 q, hv⟩ ↥K ⟨Quasithin.E2.isQuasisimple_of_open hq, hZ, ⟨e⟩⟩
       have hq2 : q.card % 3 = 2 := by
         have h0 := CoverList.card_pos q
         have h1 : 3 ∣ q.card + 1 := htc

@@ -184,7 +184,7 @@ private theorem SU44_w_lift_decomp {D : Data G} {Ch : Choice2011 G} (c : Ctx23L 
       c.phiL hV m = (c.phiL hV n)⁻¹ * w0 ∧
       (∀ y ∈ E, (c.phiL hV n)⁻¹ * y * c.phiL hV n = y) := by
   have hw0_norm : w0 ∈ Subgroup.normalizer (E : Set ↥(c.H hV)) :=
-    CFSG.GroupTheory.mem_normalizer_of_conj_eq_inv hw0inv
+    uc22s2112u_mem_normalizer_of_inv hw0inv
   obtain ⟨g, hg⟩ := c.phiL_surjective hV w0
   have hAsyl : CFSG.ABGLocalTools.IsSylowOf 3 El (E.comap (c.phiL hV)) :=
     CFSG.GroupTheory.isSylowOf_comap_of_map_eq_of_coprime_ker (p := 3) (c.phiL hV)
@@ -592,7 +592,7 @@ private theorem SU44_Y_normal {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
       change Kstar.comap (c.phiL hV) = _
       rw [← hKstarMap, Subgroup.comap_map_eq]
     rw [hEq]
-    exact sup_le (Subgroup.subgroupOf_mono c.L (uc22p21c_Hinf_le (D.M ⊓ c.L))) hker_le
+    exact sup_le (Subgroup.subgroupOf_mono c.L (uc22s209_hinf_le (D.M ⊓ c.L))) hker_le
   have hALnorm : ∀ l ∈ BL, ∀ a ∈ AL, l * a * l⁻¹ ∈ AL := by
     intro l hl a ha
     refine Subgroup.mem_inf.mpr ⟨BL.mul_mem (BL.mul_mem hl ha.1) (BL.inv_mem hl), ?_⟩
@@ -691,12 +691,12 @@ private theorem SU44_Y_eq_top {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
   let AL : Subgroup ↥c.L := BL ⊓ N.subgroupOf c.L
   let Y : Subgroup ↥(c.H hV) := AL.map (c.phiL hV)
   change Y.subgroupOf Kstar = ⊤
-  have hKleL : SU44K c ≤ c.L := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+  have hKleL : SU44K c ≤ c.L := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
   have hKperf : ⁅SU44K c, SU44K c⁆ = SU44K c := uc22p21c_Hinf_perfect _
   have hKstarPerf : Group.IsPerfect ↥Kstar := by
     have hsubperf : ⁅(SU44K c).subgroupOf c.L, (SU44K c).subgroupOf c.L⁆ =
         (SU44K c).subgroupOf c.L := by
-      rw [CFSG.GroupTheory.commutator_subgroupOf_eq hKleL hKleL, hKperf]
+      rw [qd46_commutator_subgroupOf hKleL hKleL, hKperf]
     have hmapperf : ⁅Kstar, Kstar⁆ = Kstar := by
       rw [← hKstarMap, ← Subgroup.map_commutator, hsubperf]
     exact Subgroup.isPerfect_iff.mpr hmapperf
@@ -724,7 +724,7 @@ private theorem SU44_K_le_sup_pCore {D : Data G} {Ch : Choice2011 G} {c : Ctx23L
     (hYtop : (SU44Y c hV Kstar (SU44N c d)).subgroupOf Kstar = ⊤) :
     SU44K c ≤ SU44N c d ⊔ CFSG.Open.pCoreOf 2 c.L := by
   classical
-  have hKleL : SU44K c ≤ c.L := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+  have hKleL : SU44K c ≤ c.L := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
   have hKstar_le_Y : Kstar ≤ SU44Y c hV Kstar (SU44N c d) :=
     Subgroup.subgroupOf_eq_top.mp hYtop
   intro x hx
@@ -751,10 +751,10 @@ private theorem SU44_K_le_barPreimage {D : Data G} {Ch : Choice2011 G} {c : Ctx2
   let K : Subgroup G := SU44K c
   let N : Subgroup G := SU44N c d
   change K ≤ N
-  have hKleM : K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKleM : K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hKperf : ⁅K, K⁆ = K := by
     simpa only [K, SU44K] using uc22p21c_Hinf_perfect (D.M ⊓ c.L)
-  have hNleM : N ≤ D.M := uc22p21c_barPreimage_le D.M d.rep.ker
+  have hNleM : N ≤ D.M := PartTwo.s13_barPreimage_le D.M d.rep.ker
   have hNnormM : D.M ≤ Subgroup.normalizer (N : Set G) := by
     have : d.rep.ker.Normal := MonoidHom.normal_ker d.rep
     exact uc22p22u_barPreimage_normalizes (D := d.rep.ker)
@@ -765,7 +765,7 @@ private theorem SU44_K_le_barPreimage {D : Data G} {Ch : Choice2011 G} {c : Ctx2
     rw [← Subgroup.subgroupOf_sup hNleM (s23_9_O2L_of (D := D) (Ch := Ch) h1930 c)]
     exact Subgroup.subgroupOf_mono D.M hKN
   have hperf_bar : ⁅K.subgroupOf D.M, K.subgroupOf D.M⁆ = K.subgroupOf D.M := by
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hKleM hKleM, hKperf]
+    rw [qd46_commutator_subgroupOf hKleM hKleM, hKperf]
   have hPK : IsPGroup 2 ((CFSG.Open.pCoreOf 2 c.L).subgroupOf D.M) :=
     ((CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)).map c.L.subtype).comap_subtype
   have hKleNbar : K.subgroupOf D.M ≤ N.subgroupOf D.M :=

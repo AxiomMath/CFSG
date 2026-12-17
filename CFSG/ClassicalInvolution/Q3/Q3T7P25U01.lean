@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX9T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

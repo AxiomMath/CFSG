@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupL2
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteSolv
 public import CFSG.Milestones.AT_alternating_automorphism_permutation
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -60,13 +63,9 @@ theorem exists_noncomm_two_subgroup_a7 :
   obtain ⟨d⟩ := CFSG.Walter.nonempty_sup_zpowers_mulEquiv_dihedralGroup (zpowers ρ) σ hσU hσ2
     hinv
   refine ⟨zpowers ρ ⊔ zpowers σ, IsPGroup.of_card (n := 3) ?_, ρ,
-    mem_sup_left (mem_zpowers ρ), σ, mem_sup_right (mem_zpowers σ), hne⟩
+    Subgroup.mem_sup_left (mem_zpowers ρ), σ, Subgroup.mem_sup_right (mem_zpowers σ), hne⟩
   rw [Nat.card_congr d.toEquiv, DihedralGroup.nat_card, Nat.card_zpowers, hρ4]
   norm_num
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem exists_swap_centralizing_kleinFour {V : Subgroup (alternatingGroup (Fin 7))}
     (hV : IsKleinFour V) :
@@ -101,14 +100,14 @@ theorem exists_swap_centralizing_kleinFour {V : Subgroup (alternatingGroup (Fin 
     exact congrArg Subtype.val (IsKleinFour.mul_self x)
   have hxa1 : (x : alternatingGroup (Fin 7)) ≠ 1 := fun h => hx1 (Subtype.ext h)
   have hct := a7_involution_cycleType _ hx2 hxa1
-  have hsupp : X.support.card = 4 := by
+  have hsupp : X.supportFinset.card = 4 := by
     rw [← Perm.sum_cycleType, hX, hct]
     rfl
   set Fx : Finset (Fin 7) := Finset.univ.filter (fun i => X i = i) with hFxdef
   have hFx : Fx.card = 3 := by
-    have : Fx = Finset.univ \ X.support := by
+    have : Fx = Finset.univ \ X.supportFinset := by
       ext i
-      simp [Fx, Perm.mem_support]
+      simp [Fx, Perm.mem_supportFinset_iff]
     rw [this, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
       Fintype.card_fin, hsupp]
   obtain ⟨a, b, c, hab, hac, hbc, hFxeq⟩ := Finset.card_eq_three.mp hFx
@@ -181,7 +180,7 @@ theorem a7Conj_apply (π : Perm (Fin 7)) (g : alternatingGroup (Fin 7)) :
   MulAut.conjNormal_apply π g
 
 theorem exists_a7Conj_eq (f : MulAut (alternatingGroup (Fin 7))) : ∃ π, a7Conj π = f := by
-  obtain ⟨π, hπ⟩ := CFSG.Milestones.alternating_automorphism_permutation (Or.inr le_rfl) f
+  obtain ⟨π, hπ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (Or.inr le_rfl) f
   exact ⟨π, MulEquiv.ext fun g => Subtype.ext (by rw [a7Conj_apply, hπ])⟩
 
 theorem a7Conj_of_mem {π : Perm (Fin 7)} (hπ : π ∈ alternatingGroup (Fin 7)) :
@@ -207,10 +206,6 @@ theorem mem_of_a7Conj_eq {π : Perm (Fin 7)} {h : alternatingGroup (Fin 7)}
   rw [h2]
   exact h.2
 
-theorem congr_conj_eq {G H : Type*} [Group G] [Group H] (e : G ≃* H) (s : G) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) :=
-  MulEquiv.ext fun g => by simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem fourgroupE8_alt7 {S : Type} [Group S] [Finite S] (e : S ≃* alternatingGroup (Fin 7))
     (E : Subgroup (MulAut S)) (hE2 : ∀ x ∈ E, x * x = 1) (hE8 : Nat.card E = 8) :
     (∀ P : Sylow 2 S, ∃ x ∈ (P : Subgroup S), ∃ y ∈ (P : Subgroup S), x * y ≠ y * x) ∧
@@ -227,7 +222,7 @@ theorem fourgroupE8_alt7 {S : Type} [Group S] [Finite S] (e : S ≃* alternating
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq S Q P
     have hmem : ∀ z ∈ H, g * e.symm z * g⁻¹ ∈ (P : Subgroup S) := by
       intro z hz
-      rw [← hg, mem_smul_sylow_iff_conj, show g⁻¹ * (g * e.symm z * g⁻¹) * g = e.symm z by
+      rw [← hg, mem_sylow_smul_iff, show g⁻¹ * (g * e.symm z * g⁻¹) * g = e.symm z by
         group]
       exact hQ ⟨z, hz, rfl⟩
     refine ⟨_, hmem x hx, _, hmem y hy, fun h => hxy ?_⟩
@@ -269,9 +264,9 @@ theorem fourgroupE8_alt7 {S : Type} [Group S] [Finite S] (e : S ≃* alternating
     have hE'card : Nat.card E' = 8 := by
       rw [← Subgroup.card_map_of_injective hconj_inj, hE'map, hE8]
     have hS8 : 2 ^ (Nat.card S).factorization 2 = 8 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven,
+      rw [Nat.card_congr e.toEquiv, card_alt7,
         show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num, Nat.factorization_mul (by norm_num)
-          (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+          (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_two,
         Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num
     let P : Sylow 2 S := Sylow.ofCard E' (by rw [hE'card, hS8])
@@ -339,7 +334,7 @@ theorem fourgroupE8_alt7 {S : Type} [Group S] [Finite S] (e : S ≃* alternating
       rw [hτ, MulEquiv.apply_symm_apply, map_mul, congr_conj_eq, MulEquiv.apply_symm_apply,
         ← a7Conj_of_mem heven, ← hπ, ← map_mul, inv_mul_cancel_right]
     rw [hτeq]
-    exact mul_mem (mem_sup_right ⟨_, rfl⟩) (mem_sup_left he₁E)
+    exact mul_mem (Subgroup.mem_sup_right ⟨_, rfl⟩) (Subgroup.mem_sup_left he₁E)
   have hW4 : Nat.card (V.map (MulAut.conj : S →* MulAut S)) = 4 := by
     rw [Subgroup.card_map_of_injective hconj_inj]
     exact IsKleinFour.card_four

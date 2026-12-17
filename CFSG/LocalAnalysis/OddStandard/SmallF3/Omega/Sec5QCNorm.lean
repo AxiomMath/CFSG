@@ -74,11 +74,11 @@ theorem sec5qc_norm (D : Om6Par Q t) {p q : OGroup Q} (hp : p ∈ D.L ⊔ D.R)
       apply sup_le
       · rintro x ⟨y, hy, rfl⟩
         change a * y * a⁻¹ ∈ twoCoreIn D.L ⊔ twoCoreIn D.R
-        exact Subgroup.mem_sup_left ((Subgroup.normal_subgroupOf_iff (twoCoreIn_le_self D.L)).mp
-          (normal_subgroupOf_twoCoreIn D.L) y a hy ha)
+        exact Subgroup.mem_sup_left ((Subgroup.normal_subgroupOf_iff (twoCoreIn_le D.L)).mp
+          (twoCoreIn_normal_in D.L) y a hy ha)
       · rintro x ⟨y, hy, rfl⟩
         change a * y * a⁻¹ ∈ twoCoreIn D.L ⊔ twoCoreIn D.R
-        rw [D.sec5Pair.comm a ha y (twoCoreIn_le_self D.R hy), mul_assoc, mul_inv_cancel, mul_one]
+        rw [D.sec5Pair.comm a ha y (twoCoreIn_le D.R hy), mul_assoc, mul_inv_cancel, mul_one]
         exact Subgroup.mem_sup_right hy
     have hm : MulAut.conj a h ∈
         (twoCoreIn D.L ⊔ twoCoreIn D.R : Subgroup (OGroup Q)).map (MulAut.conj a) :=
@@ -95,12 +95,12 @@ theorem sec5qc_norm (D : Om6Par Q t) {p q : OGroup Q} (hp : p ∈ D.L ⊔ D.R)
       apply sup_le
       · rintro x ⟨y, hy, rfl⟩
         change b * y * b⁻¹ ∈ twoCoreIn D.L ⊔ twoCoreIn D.R
-        rw [← D.sec5Pair.comm y (twoCoreIn_le_self D.L hy) b hb, mul_assoc, mul_inv_cancel, mul_one]
+        rw [← D.sec5Pair.comm y (twoCoreIn_le D.L hy) b hb, mul_assoc, mul_inv_cancel, mul_one]
         exact Subgroup.mem_sup_left hy
       · rintro x ⟨y, hy, rfl⟩
         change b * y * b⁻¹ ∈ twoCoreIn D.L ⊔ twoCoreIn D.R
-        exact Subgroup.mem_sup_right ((Subgroup.normal_subgroupOf_iff (twoCoreIn_le_self D.R)).mp
-          (normal_subgroupOf_twoCoreIn D.R) y b hy hb)
+        exact Subgroup.mem_sup_right ((Subgroup.normal_subgroupOf_iff (twoCoreIn_le D.R)).mp
+          (twoCoreIn_normal_in D.R) y b hy hb)
     have hm : MulAut.conj b h ∈
         (twoCoreIn D.L ⊔ twoCoreIn D.R : Subgroup (OGroup Q)).map (MulAut.conj b) :=
       ⟨h, hh, rfl⟩

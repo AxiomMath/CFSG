@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153LComp
 public import CFSG.Quasithin.EmptyFaithful.SzN19Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -116,8 +120,8 @@ theorem b56_pair {J : Subgroup (MulAut V)}
       rcases S153L.factor_of_list hf₂ with ⟨h6₂, nc₂, hN₂⟩ | ⟨N₂, hN₂ne, hN₂⟩
     · exfalso
       have hs : Group.IsSolvable ↥(G₁ ⊔ G₂) :=
-        F1.isSolvable_sup_of_le_normalizer (S153L.comp_solvable_of_card_six h6₁)
-          (S153L.comp_solvable_of_card_six h6₂) (le_normalizer_of_commute hc)
+        AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (S153L.comp_solvable_of_card_six h6₁)
+          (S153L.comp_solvable_of_card_six h6₂) (le_normalizer_of_elementwise_commute hc)
       rw [hsup] at hs
       exact false_of_mem_cComp_of_solvable h₁ hs
     · exact go ⊥ N₂ hN₁ hN₂
@@ -132,7 +136,7 @@ theorem b56_pair {J : Subgroup (MulAut V)}
     have hnorm : J ≤ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) := by
       rw [hJt]
       exact sup_le Subgroup.le_normalizer
-        (Subgroup.zpowers_le.2 (InternalSec.mem_normalizer_sup ht₁ ht₂))
+        (Subgroup.zpowers_le.2 (mem_normalizer_sup_of_mem ht₁ ht₂))
     have hAn : ((G₁ ⊔ G₂).subgroupOf J).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hA).mpr hnorm
     have hB : Group.IsSolvable ↥(Subgroup.zpowers t) := inferInstance

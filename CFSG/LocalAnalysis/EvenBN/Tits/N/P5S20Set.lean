@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Base
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5KSet
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,18 +17,15 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
 
-theorem img_Xg (h49 : d.Thm49Statement) (hd : d.Hyp) : img d (Xg d) = zpowers (star d d.x₅) :=
-  imgIn_zpowers d.s56V (x5_mem_Hg h49 hd)
-
 theorem Us_eq (h49 : d.Thm49Statement) (hd : d.Hyp) :
     Us d = ⁅img d (pCoreOf 2 (CMt d)), zpowers (star d d.x₅)⁆ := by
   unfold Us
-  rw [img_Xg h49 hd]
+  rw [P4.img_Xg h49 hd]
 
 theorem Ws_eq (h49 : d.Thm49Statement) (hd : d.Hyp) :
     Ws d = ⁅W0s d, zpowers (star d d.x₅)⁆ := by
   unfold Ws
-  rw [img_Xg h49 hd]
+  rw [P4.img_Xg h49 hd]
 
 theorem star_x5_ne_one_of_card (h49 : d.Thm49Statement) (hd : d.Hyp)
     (hUcard : Nat.card (Us d) = 16) : star d d.x₅ ≠ 1 := by
@@ -58,7 +57,7 @@ theorem F20_le_normalizer_Us (h49 : d.Thm49Statement) (hd : d.Hyp) {y₁ : G} (h
     have h1 : star d y₁ ∈ normalizer ((img d (pCoreOf 2 (CMt d)) : Subgroup _) : Set _) :=
       actFun_mem_normalizer_imgIn d.s56V _ (y1_mem_Hg h49 hd hy)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (CMt d) (hy.mem_CMt hd))
-    exact normalizer_commutator_of_mem h1 hF.y_mem_normalizer
+    exact mem_normalizer_commutator' h1 hF.y_mem_normalizer
 
 theorem Ks_dec (hCcent : img d (CMt d) = centralizer ({star d d.t} : Set (MulAut ↥d.s56V)) ⊓ Hs d)
     (hprod : (W0s d : Set (MulAut ↥d.s56V)) *
@@ -105,7 +104,7 @@ theorem kset_of_nodes (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
       (star d d.t) := by
   obtain ⟨hUab, hUcard, hdec⟩ := h17s
   obtain ⟨hC1, hC2, hC3⟩ := hdec y₁ hy
-  rw [img_Xg h49 hd] at hC1 hC2 hC3
+  rw [P4.img_Xg h49 hd] at hC1 hC2 hC3
   obtain ⟨-, -, -, hCcent, -, -⟩ := h17
   obtain ⟨hA1, -, -, -⟩ := h18
   obtain ⟨-, ⟨-, hquot, hcent, hΔ, hprod⟩, -, -, hWg, hWquot, hWab, hWcard⟩ := h19

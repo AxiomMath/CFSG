@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.MaximalAbelian
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoAction
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -28,7 +29,7 @@ theorem selfCentralizing_conj_subgroup_generator_bound {Ambient : Type groupUniv
   have hkernel : quotient.ker = Normal.comap SubgroupOfAmbient.subtype := by
     rw [MonoidHom.ker_rangeRestrict]
     change ((MulAut.conjNormal (H := Normal)).ker).comap SubgroupOfAmbient.subtype = _
-    rw [conjNormal_ker_eq_centralizer Normal, hselfCentralizing]
+    rw [ker_conjNormal Normal, hselfCentralizing]
   let embedding : quotient.ker →* Normal := {
     toFun := fun element => ⟨element.val.val, by
       exact hkernel.le element.property⟩

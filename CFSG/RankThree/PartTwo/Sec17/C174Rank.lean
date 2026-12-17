@@ -7,45 +7,15 @@ public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K31
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec17.C174
 
 open CFSG CFSG.Open
-
-theorem a1_isElemAbelian_map {H K : Type*} [Group H] [Group K] {p : ℕ} {S : Subgroup H}
-    (hS : IsElemAbelian p S) (f : H →* K) : IsElemAbelian p (S.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · rcases a with ⟨a, ha⟩
-    rcases b with ⟨b, hb⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hb
-    apply Subtype.ext
-    show f x * f y = f y * f x
-    rw [← map_mul, ← map_mul, hS.comm hx hy]
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hS.2 y hy, map_one]
-
-theorem a1_card_map_eq {H K : Type*} [Group H] [Group K] (f : H →* K) (S : Subgroup H)
-    (hS : S ⊓ f.ker = ⊥) : Nat.card (S.map f) = Nat.card S := by
-  have hinj : Function.Injective (f.comp S.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro a ha
-    have h : (a : H) ∈ S ⊓ f.ker := ⟨a.2, MonoidHom.mem_ker.mpr ha⟩
-    rw [hS, Subgroup.mem_bot] at h
-    exact Subtype.ext h
-  have hmap : (⊤ : Subgroup S).map (f.comp S.subtype) = S.map f := by
-    ext x
-    constructor
-    · intro hx
-      obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
-      exact Subgroup.mem_map.mpr ⟨y, y.2, rfl⟩
-    · intro hx
-      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      exact Subgroup.mem_map.mpr ⟨⟨y, hy⟩, Subgroup.mem_top _, rfl⟩
-  rw [← hmap, Subgroup.card_map_of_injective hinj, Subgroup.card_top]
 
 theorem a1_inf_eq_bot {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime]
     {Q S : Subgroup G} (hQr : ¬ r ∣ Nat.card Q) (hS : ∀ x ∈ S, x ^ r = 1) : S ⊓ Q = ⊥ := by
@@ -105,10 +75,10 @@ theorem a1_core {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime]
   obtain ⟨Fb, hFb⟩ : ∃ Fb : Subgroup (P ⧸ Q.subgroupOf P), Fb = (F.subgroupOf P).map ψ :=
     ⟨_, rfl⟩
   have hEbcard : Nat.card Eb = Nat.card E := by
-    rw [hEb, a1_card_map_eq ψ (E.subgroupOf P) hEker]
+    rw [hEb, Walter.Suzuki.card_map_of_inf_ker_eq_bot ψ (E.subgroupOf P) hEker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEP).toEquiv
   have hFbcard : Nat.card Fb = Nat.card F := by
-    rw [hFb, a1_card_map_eq ψ (F.subgroupOf P) hFker]
+    rw [hFb, Walter.Suzuki.card_map_of_inf_ker_eq_bot ψ (F.subgroupOf P) hFker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFP).toEquiv
   have hEbel : IsElemAbelian r Eb := by
     rw [hEb]
@@ -174,7 +144,7 @@ theorem a1_core {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime]
     rw [hker]
     exact hAinf
   have hAcard : Nat.card A = Nat.card ↥(Eb ⊔ Fb) := by
-    rw [← hAmap', a1_card_map_eq ψ A hAker]
+    rw [← hAmap', Walter.Suzuki.card_map_of_inf_ker_eq_bot ψ A hAker]
   have hmemA : ∀ x ∈ A, ψ x ∈ Eb ⊔ Fb := by
     intro x hx
     rw [← hAmap']
@@ -392,7 +362,7 @@ theorem isSolvable_core_central_order_three
   have hK'card : Nat.card (φ.ker.map D₀.subtype) = Nat.card φ.ker :=
     Subgroup.card_map_of_injective D₀.subtype_injective
   have hK'le : φ.ker.map D₀.subtype ≤ CFSG.pPrimeCore 3 Γ :=
-    CFSG.le_pPrimeCore_of_normal_coprime hK'N (by rw [hK'card]; exact hKcop)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hK'N (by rw [hK'card]; exact hKcop)
   rw [hO, le_bot_iff] at hK'le
   have hKone : Nat.card φ.ker = 1 := by
     rw [← hK'card, hK'le, Subgroup.card_bot]
@@ -428,7 +398,7 @@ theorem isSolvable_of_normal_pRank_le_one
   have : Group.IsSolvable D₀ :=
     isSolvable_core_central_order_three hO hD₀N hz3 hz1 hzD₀ hzc hrk₀
   have : Group.IsSolvable (MulAut ↥(Subgroup.zpowers z)) :=
-    CFSG.ComponentClassification.CatalogueBHeldSmallCore.cyclic_automorphism_solvable
+    cyclic_automorphism_solvable
       (H := ↥(Subgroup.zpowers z))
   refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion hD₀D)
     ((MulAut.conjNormal (H := Subgroup.zpowers z)).comp D.subtype) ?_

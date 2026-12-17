@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26Cfg
 public import CFSG.GH74.GLS.Bg.TwoGroups.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -131,7 +132,7 @@ theorem Cfg.case_S (cfg : Cfg T α t E) [hEn : E.Normal] (A : Subgroup T) [hAn :
     rw [← hScen]
     exact Nat.card_congr (Equiv.subtypeEquivRight (fun z => by rw [Subgroup.mem_center_iff]))
   have hZ1card : Nat.card Z1 = 16 := by
-    have := card_comap_of_surjective (QuotientGroup.mk' E) (QuotientGroup.mk'_surjective E)
+    have := ggRCSS_card_comap_of_surjective (QuotientGroup.mk' E) (QuotientGroup.mk'_surjective E)
       (Subgroup.center (T ⧸ E))
     rw [QuotientGroup.ker_mk', hcenterCard, cfg.Ecard] at this
     exact this

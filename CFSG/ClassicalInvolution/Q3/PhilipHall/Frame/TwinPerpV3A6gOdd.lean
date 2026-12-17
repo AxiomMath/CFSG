@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6gCand
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6gOddAbs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cOrbit
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6dOdd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +34,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 
 local notation "Ω[" R "]" => CoreAssembly.conjClass (tightCore R)
 
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6e (ae6E_le_ae6D)
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1 (ae6_card8 le_ae6L)
 open CFSG.ClassicalInvolution.Asc77 (IsElemAbelian2)
 
@@ -51,7 +52,7 @@ theorem oddCoreOf_V_eq_bot (hE3 : V3AE6E3 n) (hL : V3AE6L n)
   have hF := H.ex.2.1
   have hΩ := A6d.hypOf H
   have h2g := A6d.h2Of H
-  have hinvΩ := conjInvariant_conjClass (tightCore R)
+  have hinvΩ := Asc77.conjInvariant_conjClass (tightCore R)
   set Ω : Set (Subgroup Y) := Ω[R] with hΩdef
   set τ : Y := y * t * y⁻¹ with hτdef
   set xe : Y := h * τ * h⁻¹ with hxedef
@@ -187,7 +188,7 @@ theorem oddCoreOf_V_eq_bot (hE3 : V3AE6E3 n) (hL : V3AE6L n)
       rw [e]
       exact hz
   have hfixN : ∀ w ∈ N, ∀ Q ∈ 𝒪, conjSub w Q = Q := fun w hw =>
-    odd_fixes_all h𝒪3 (A6b.odd_orderOf_of_mem hNodd hw) (hmaps w (hNC₁ hw)) hA𝒪 (hNfixA w hw)
+    odd_fixes_all h𝒪3 (ABGTheoremB.odd_orderOf_of_mem hNodd hw) (hmaps w (hNC₁ hw)) hA𝒪 (hNfixA w hw)
   set K'' : Subgroup Y := fixSub C₁ 𝒪 with hK''
   have hNK' : N ≤ K'' := fun w hw => mem_fixSub.mpr ⟨hNC₁ hw, hfixN w hw⟩
   have hK'C₁ : K'' ≤ C₁ := fixSub_le C₁ 𝒪
@@ -222,8 +223,8 @@ theorem oddCoreOf_V_eq_bot (hE3 : V3AE6E3 n) (hL : V3AE6L n)
   have hNn : K'' ≤ Subgroup.normalizer (N : Set Y) := fun c hc =>
     Asc77.mem_normalizer_iff_conjSub_eq.mpr (by rw [hN, ← AscE184Sect.oddCoreOf_conjSub, hK'V c hc])
   have hNO : N ≤ oddCoreOf K'' := Balance.le_oddCoreIn_of_normalizes hNK' hNn hNodd
-  have hO1 : oddCoreOf K'' ≤ oddCoreOf C₁ := TwinDisc.oddCoreOf_le_of_normalizes hK'C₁ hK'norm
-  have hO2 : oddCoreOf C₁ ≤ oddCoreOf Ct := TwinDisc.oddCoreOf_le_of_normalizes inf_le_left hC₁norm
+  have hO1 : oddCoreOf K'' ≤ oddCoreOf C₁ := T8.oddCoreOf_le_oddCoreOf_of_normalized hK'C₁ hK'norm
+  have hO2 : oddCoreOf C₁ ≤ oddCoreOf Ct := T8.oddCoreOf_le_oddCoreOf_of_normalized inf_le_left hC₁norm
   have hOCt : oddCoreOf Ct = ⊥ := by
     show (classicalInvolutionOddCore ↥Ct).map Ct.subtype = ⊥
     rw [H.oddC]

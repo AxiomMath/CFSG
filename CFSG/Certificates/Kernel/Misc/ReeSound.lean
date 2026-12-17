@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.ReeLanes
 public import CFSG.Walter.Ree.Bombieri.AppSpec
+import CFSG.Init.Core
 
 public section
 
@@ -15,7 +16,7 @@ theorem root_sound {k F G M15 ML nb : ℕ} (hs : setupK k F G M15 ML = true)
   obtain ⟨E, hc⟩ := setup_env hs
   refine ⟨hc, ?_⟩
   unfold rootK at hr
-  simp only [strictB_eq, bAnd_eq] at hr
+  simp only [strictB_eq, band_true] at hr
   obtain ⟨hb, hp⟩ := hr
   have hX := rep_X (k := k) E.one_lt
   obtain ⟨Q, hQ, hQe⟩ := E.powK (e := 3 ^ k) hX (bitsLe_lt hb)
@@ -27,7 +28,7 @@ theorem root_sound {k F G M15 ML nb : ℕ} (hs : setupK k F G M15 ML = true)
 
 theorem arith_of {k b s a : ℕ} (h : arithK k b s a = true) : ArithFacts k b s a := by
   unfold arithK at h
-  simp only [strictB_eq, bAnd_eq] at h
+  simp only [strictB_eq, band_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6,
@@ -37,7 +38,7 @@ theorem case_sound {k F G M15 ML b s a w ns na nq : ℕ} (hs : setupK k F G M15 
     (hc : caseB k G M15 ML b s a w ns na nq = true) : CaseFacts (decL F) k b := by
   obtain ⟨E, -⟩ := setup_env hs
   unfold caseB at hc
-  simp only [strictB_eq, bAnd_eq] at hc
+  simp only [strictB_eq, band_true] at hc
   obtain ⟨hA, hsn, han, hen, hw1, hw2, hfin⟩ := hc
   refine ⟨s, a, arith_of hA, ?_⟩
   have hk : 2 ≤ k := E.one_lt

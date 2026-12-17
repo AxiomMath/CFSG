@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Dickson.I271.Support.CyclicSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -87,9 +88,9 @@ theorem outerRSplit_one_of_normalForm {X Γ : Type*} [Group X] [Finite X] [Group
     OuterRSplit X r 1 := by
   have : Fact r.Prime := ⟨hr⟩
   refine outerRSplit_of_normalForm F hNF hF fun σ hσ => ?_
-  obtain ⟨y, hy, hfix⟩ := CFSG.HardMathSupport.Dickson.I271.exists_fixed_orderOf_eq_prime
+  obtain ⟨y, hy, hfix⟩ := exists_fixed_orderOf_eq_prime
     (F σ) (by rw [← map_pow, hσ, map_one]) hdvd
-  refine ⟨Subgroup.zpowers y, isElemAbelian_zpowers (by rw [← hy]; exact pow_orderOf_eq_one y),
+  refine ⟨Subgroup.zpowers y, Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hy]; exact pow_orderOf_eq_one y),
     by rw [Nat.card_zpowers, hy, pow_one], ?_⟩
   rintro _ ⟨k, rfl⟩
   simp only [map_zpow, hfix]

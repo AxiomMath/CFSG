@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ChevTwoSurvivorBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelCoordinates
 import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCoverFiveModel
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,8 +21,6 @@ abbrev MinusSpace (m : ℕ) : Type := (Fin (m - 1) ⊕ Fin (m - 1) → ZMod 2) �
 noncomputable abbrev minusForm (m : ℕ) : QuadraticForm (ZMod 2) (MinusSpace m) :=
   quadTail (m - 1) (minusTailForm (ZMod 2) 1 1)
 
-theorem irreducible_minus : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by decide
-
 theorem omegaMinusModel {L : Type} [Group L] {m : ℕ} {d : TauCeti.ValidLieTypeIndex}
     (hd : IsOmegaMinusTwoIndex m d) (he : Nonempty (L ≃* CatGroup d)) :
     Nonempty (L ≃* elementaryGroup (minusForm m)) := by
@@ -37,7 +36,7 @@ theorem omegaMinusModel {L : Type} [Group L] {m : ℕ} {d : TauCeti.ValidLieType
     (Or.inl ⟨by decide, hmodel⟩ : CFSG.Blueprint.LieModel L .POmegaMinus m 2 1)).2
 
 theorem nondegenerate_minusForm (m : ℕ) : (polarBilin (minusForm m)).Nondegenerate :=
-  nondegenerate_polarBilin_quadTail (nondegenerate_minusTailForm irreducible_minus)
+  nondegenerate_polarBilin_quadTail (nondegenerate_minusTailForm omHirrZ)
 
 theorem finrank_minusSpace {m : ℕ} (hm : 1 ≤ m) : finrank (ZMod 2) (MinusSpace m) = 2 * m := by
   change finrank (ZMod 2) ((Fin (m - 1) ⊕ Fin (m - 1) → ZMod 2) × (Fin 2 → ZMod 2)) = 2 * m
@@ -47,7 +46,7 @@ theorem finrank_minusSpace {m : ℕ} (hm : 1 ≤ m) : finrank (ZMod 2) (MinusSpa
 
 theorem finrank_le_minusForm {m : ℕ} {T : Submodule (ZMod 2) (MinusSpace m)}
     (hT : ∀ y ∈ T, minusForm m y = 0) : finrank (ZMod 2) T ≤ m - 1 :=
-  finrank_le_of_totSing_tail (anisotropic_minusTailForm irreducible_minus) hT
+  finrank_le_of_totSing_tail (anisotropic_minusTailForm omHirrZ) hT
 
 theorem exists_orth_hypPair {m : ℕ} (hm : 3 ≤ m) :
     ∃ P P' : HypPair (minusForm m), P.Orth P' := by

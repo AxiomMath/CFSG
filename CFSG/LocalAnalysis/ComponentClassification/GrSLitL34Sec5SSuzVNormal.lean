@@ -14,11 +14,7 @@ public import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
@@ -26,7 +22,6 @@ public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.LieType.Ree.SmallReeInvolutionComponents
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafHeMain
@@ -92,12 +87,9 @@ public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
@@ -107,12 +99,20 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.Th.Max3.CentA
-public import CFSG.Sporadic.ThSchreier.NodeSchreierCase
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -283,11 +283,11 @@ theorem false_of_suz_normal_center_two (hGold : GoldschmidtStronglyClosedInput)
     intro x hx
     exact Subgroup.mem_map.mpr ⟨⟨x, hTM hx⟩, hTMS₁ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   have hRS : R ≤ S := (le_sup_left : R ≤ T).trans hST
-  have hztS : t ∈ S := hST (mem_sup_right (mem_zpowers t))
+  have hztS : t ∈ S := hST (Subgroup.mem_sup_right (mem_zpowers t))
   have hSM : S ≤ M := hS.1
   have hS2 : IsPGroup 2 S := hS.isPGroup
   have hHcard : Nat.card H = Nat.card (pPrimeCore 2 ↥M) * Nat.card L := by
-    have h1 := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (f := π)
+    have h1 := Semidihedral.FixedFieldCentralizer.preimage_card (f := π)
       (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M)) L
     have hHcard' : Nat.card H = Nat.card ↥(L.comap π) := by
       show Nat.card ↥(HM.map M.subtype) = Nat.card ↥(L.comap π)
@@ -570,7 +570,7 @@ theorem false_of_suz_normal_center_two (hGold : GoldschmidtStronglyClosedInput)
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
         _ = Nat.card ↥(A₀ ⊓ centralizer ({b} : Set G)) := hn.symm
-    refine le_trans (hCe.three_le_pRank hC8) (Sol78.pRank_le_of_le ?_)
+    refine le_trans (hCe.three_le_pRank hC8) (GH74.GLS.C3.Layer1.Back.pRank_mono' ?_)
     exact le_inf (inf_le_left.trans hA₀S) inf_le_right
   let aG : G := M.subtype a
   have haG2 : aG * aG = 1 := by
@@ -589,7 +589,7 @@ theorem false_of_suz_normal_center_two (hGold : GoldschmidtStronglyClosedInput)
   have hclosed : ∀ x ∈ A, ∀ g : G, g⁻¹ * x * g ∈ (T : Subgroup G) → g⁻¹ * x * g ∈ A := by
     intro x hx g hgT
     have hgS : g⁻¹ * x * g ∈ S := by rwa [hT] at hgT
-    rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self haG2).mp hx with
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq haG2).mp hx with
       rfl | rfl
     · simp
     · have hrank_a : 3 ≤ pRank 2 ↥(S ⊓ centralizer ({aG} : Set G)) := hrank aG haGS haG2
@@ -811,11 +811,11 @@ theorem false_of_suz_normal_component (hGold : GoldschmidtStronglyClosedInput)
     intro x hx
     exact Subgroup.mem_map.mpr ⟨⟨x, hTM hx⟩, hTMS₁ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   have hRS : R ≤ S := (le_sup_left : R ≤ T).trans hST
-  have hztS : t ∈ S := hST (mem_sup_right (mem_zpowers t))
+  have hztS : t ∈ S := hST (Subgroup.mem_sup_right (mem_zpowers t))
   have hSM : S ≤ M := hS.1
   have hS2 : IsPGroup 2 S := hS.isPGroup
   have hHcard : Nat.card H = Nat.card (pPrimeCore 2 ↥M) * Nat.card L := by
-    have h1 := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (f := π)
+    have h1 := Semidihedral.FixedFieldCentralizer.preimage_card (f := π)
       (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M)) L
     have hHcard' : Nat.card H = Nat.card ↥(L.comap π) := by
       show Nat.card ↥(HM.map M.subtype) = Nat.card ↥(L.comap π)
@@ -1012,7 +1012,7 @@ theorem false_of_suz_normal_component (hGold : GoldschmidtStronglyClosedInput)
       have hπL : π m ∈ L := hmH
       have hπC : π m ∈ centralizer (L : Set X) := hmK
       have hZinf : L ⊓ centralizer (L : Set X) = ⊥ := by
-        rw [CFSG.GroupTheory.inf_centralizer_eq_map_center L, hZL, Subgroup.map_bot]
+        rw [inf_centralizer_self_eq L, hZL, Subgroup.map_bot]
       have hπbot : π m ∈ (⊥ : Subgroup X) := by
         rw [← hZinf]
         exact mem_inf.mpr ⟨hπL, hπC⟩

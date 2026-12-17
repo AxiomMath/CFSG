@@ -118,7 +118,7 @@ theorem mem_U_of_map {A : SL4} {ε : Bool}
       unitriangular 4 (ZMod 2) := by
     rw [← hτU, ← e1, hτU]
     exact h
-  have h2 := CFSG.Quasithin.A38.map_conj_eq_iff.mp h1
+  have h2 := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1
   rw [normalizer_unitriangular,
     CFSG.Quasithin.SBd8.Flag.upperTriangular_eq_unitriangular (Nat.card_zmod 2)] at h2
   exact h2

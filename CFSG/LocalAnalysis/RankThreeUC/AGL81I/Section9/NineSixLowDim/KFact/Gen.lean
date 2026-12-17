@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -63,29 +65,12 @@ theorem noElemSq_of_not_dvd [Finite S] (_hp : p.Prime)
   intro E _ hc
   exact h (hc ▸ Subgroup.card_subgroup_dvd_card E)
 
-private theorem innerRange_normal : (MulAut.conj : S →* MulAut S).range.Normal := by
-  refine ⟨fun _ ⟨g, hg⟩ β => ⟨β g, ?_⟩⟩
-  subst hg
-  ext x
-  simp [MulAut.mul_apply, MulAut.inv_apply]
-
-private theorem conj_injective_of_center (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro g hg
-  rw [Subgroup.mem_center_iff]
-  intro h
-  have := DFunLike.congr_fun (MonoidHom.mem_ker.mp hg) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  nth_rewrite 1 [← this]
-  group
-
 theorem noElemSq_of_inner [Finite S] (hp : p.Prime) (hZ : Subgroup.center S = ⊥)
     (hidx : ¬ p ∣ (MulAut.conj : S →* MulAut S).range.index)
     (hcyc : ∀ P : Subgroup S, IsPGroup p P → IsCyclic P) : NoElemSq p S := by
   intro E hE hc
   set I := (MulAut.conj : S →* MulAut S).range
-  have : I.Normal := innerRange_normal
+  have : I.Normal := mulAut_conj_range_normal
   have hEI : E ≤ I := by
     have h1 : I.relIndex E ∣ p ^ 2 := hc ▸ (I.subgroupOf E).index_dvd_card
     obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow hp).mp h1
@@ -93,7 +78,7 @@ theorem noElemSq_of_inner [Finite S] (hp : p.Prime) (hZ : Subgroup.center S = �
       by_contra h0
       exact hidx ((dvd_pow_self p h0).trans (hk' ▸ I.relIndex_dvd_index_of_normal E))
     exact Subgroup.relIndex_eq_one.mp (by rw [hk', hk0, pow_zero])
-  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := conj_injective_of_center hZ
+  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := conj_injective_of_center_bot hZ
   set P := E.comap (MulAut.conj : S →* MulAut S)
   have hP : Nat.card P = p ^ 2 := by
     rw [← hc, ← Subgroup.card_map_of_injective hinj, Subgroup.map_comap_eq_self hEI]

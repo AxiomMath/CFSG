@@ -11,6 +11,8 @@ public import CFSG.Quasithin.Background.C126A5Lift10
 public import CFSG.Quasithin.Background.C126RadFree
 public import CFSG.Quasithin.Background.GoldschmidtE23FourBlk
 public import CFSG.Quasithin.Background.RonanE628
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -83,7 +85,7 @@ theorem V_le_pCoreOf (hKer : Ker317A5) {T M V : Subgroup G} (h : HypE61 T M V)
     intro i
     obtain ⟨t, ht, hi⟩ := i.2
     rw [hi]
-    exact L238.IsAltType.map_equiv hL5 (MulAut.conj t)
+    exact AppCS2.isAltType_map_equiv hL5 (MulAut.conj t)
   have hBcomm : ∀ i j : ↥(conjSubgroupsBy T L), i ≠ j → ⁅i.1, j.1⁆ = ⊥ := fun i j hij =>
     C1Pack.commutator_eq_bot_of_quasisimple (hBblock i)
       (isQuasisimple_quot_of_isAltType_five (hBalt i)) (hBblock j) (fun h => hij (Subtype.ext h))
@@ -101,7 +103,7 @@ theorem V_le_pCoreOf (hKer : Ker317A5) {T M V : Subgroup G} (h : HypE61 T M V)
     rw [hgen]
     exact sup_le hTN Subgroup.le_normalizer
   have hKres : K ≤ twoResidual H := by
-    rw [F6.twoResidual_eq_oTwoUpper, hKiSup]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge, hKiSup]
     refine iSup_le fun i => ?_
     exact ((C1Pack.isShort2_eq_oTwoUpper (hBblock i).1).le).trans
       (oTwoUpper_mono (hBblock i).2.1)

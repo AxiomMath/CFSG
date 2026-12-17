@@ -23,9 +23,6 @@ theorem m24_rsOk : rsOk CFSG.KD.M24R.T CFSG.KD.M24R.P (nat_lit 4) (nat_lit 24) C
     (rsChain_cons CFSG.KJ4.M24G.rep1 (rsChain_cons CFSG.KJ4.M24G.rep2
       (rsChain_nil CFSG.KJ4.M24G.next))))
 
-theorem m24_gens : TauCeti.Sporadic.m24Presentation.generatorCount = 2 :=
-  TauCeti.Sporadic.m24Presentation_generatorCount
-
 theorem m24_small : sigSmall CFSG.KBAlt.M24.rels = true := by quickRfl
 
 theorem m24 : Finite TauCeti.SporadicName.M24.Group ∧
@@ -44,7 +41,7 @@ theorem m24 : Finite TauCeti.SporadicName.M24.Group ∧
   have hA : Subgroup.closure (KB.tcGen P '' {g | 2 * g < 4}) = ⊤ := by
     have e : {g | 2 * g < 4} = {g | g < P.generatorCount} := by
       ext g
-      simp only [Set.mem_ofPred_eq, m24_gens, P]
+      simp only [Set.mem_ofPred_eq, TauCeti.Sporadic.m24Presentation_generatorCount, P]
       omega
     rw [e, KB.closure_tcGen P]
   have hrels : ∀ r < 29, LCE.bval h (CFSG.KC.LceS.wWord (CFSG.KD.M24B.selRT r))

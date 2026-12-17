@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K332WreathFrame
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslNonab
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslBlock
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -14,14 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
 open CFSG.Open CFSG.Blueprint
 open CFSG.RankThree.PartTwo.Sec4.RonanK432 (ListRow)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
-
-theorem orderOf_natCast_mod_three_of_two {q : ℕ} (hq : q % 3 = 2) :
-    orderOf ((q : ℕ) : ZMod 3) = 2 := by
-  have h : ((q : ℕ) : ZMod 3) = -1 := by
-    rw [← ZMod.natCast_mod, hq]
-    decide
-  rw [h]
-  exact orderOf_eq_prime (by decide) (by decide)
 
 theorem exists_frame_statedProj_sl {F : Type} [Field F] [Finite F] {n : ℕ}
     (hq : Nat.card F % 3 = 2) (hn : n / 2 = 3) :
@@ -92,7 +87,7 @@ theorem exists_frame_statedProj_sl {F : Type} [Field F] [Finite F] {n : ℕ}
     funext i
     simp only [Function.comp_apply, Wreath.sh]
     show x (((finRotate 3)⁻¹ : Equiv.Perm (Fin 3)) i) = x (i - 1)
-    rw [Wreath.finRotate_three_inv_apply]
+    rw [finRotate_three_inv_apply]
   · have hv : (Nat.card (StatedProj (StatedSL n F))).factorization 3 = a * 3 + 1 := by
       rw [hord, Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_three,
         Wreath.factorization_factorial_three]

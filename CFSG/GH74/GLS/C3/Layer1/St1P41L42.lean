@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1Iv251C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,10 +14,6 @@ open CFSG.GH74.GLS.Stage1.Thm3.Sec4
 open CFSG.GH74.GLS.C3.Layer1.PumpCalc (conj_mem_cSec)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem cmap_inf (c : G) (A B : Subgroup G) : cmap c (A ⊓ B) = cmap c A ⊓ cmap c B :=
-  Subgroup.map_inf A B _ (MulAut.conj c).injective
 
 omit [Finite G] in
 theorem cmap_centralizerSection (c : G) (K M : Subgroup G) :
@@ -34,8 +33,8 @@ theorem cmap_CxK {x : G} {K : Subgroup G} (c : G) :
     cmap c (CxK x K) = CxK (c * x * c⁻¹) (cmap c K) := by
   unfold CxK
   have h1 : centralizer ({c * x * c⁻¹} : Set G) = cmap c (centralizer ({x} : Set G)) :=
-    (Stage1.Thm2.Recip.map_centralizer_singleton_conj x c).symm
-  rw [cmap_inf, cmap_centralizerSection, pPrimeCoreOf_cmap, h1]
+    (map_centralizer_singleton_conj x c).symm
+  rw [Generic.BProg.B3.S3T2L291.cmap_inf, cmap_centralizerSection, pPrimeCoreOf_cmap, h1]
 
 theorem isSylowOf_cmap {p : ℕ} [Fact p.Prime] {P X : Subgroup G} (h : IsSylowOf p P X) (c : G) :
     IsSylowOf p (cmap c P) (cmap c X) := by
@@ -95,11 +94,6 @@ theorem exists_conj_sylow {p : ℕ} [Fact p.Prime] {D Q Q' : Subgroup G} (hQ : I
     group
 
 omit [Finite G] in
-theorem orderOf_conj' (d x : G) : orderOf (d * x * d⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj d).toMonoidHom (MulAut.conj d).injective x
-  simpa [MulAut.conj_apply] using this
-
-omit [Finite G] in
 theorem cmap_eq_of_mem_normalizer {d : G} {K : Subgroup G} (hd : d ∈ normalizer (K : Set G)) :
     cmap d K = K := by
   ext g
@@ -151,7 +145,7 @@ theorem exists_nontrivial_in_sylow {x : G} {K Q : Subgroup G} (hQ : IsSylowOf 2 
   have hlt' : PumpUpLT 2 x K (d * x' * d⁻¹) (cmap d K') := by
     have := pumpUpLT_cmap hlt d
     rwa [hdx_c, hdK] at this
-  exact ⟨d * x' * d⁻¹, hdx, by rw [orderOf_conj']; exact hx'2, cmap d K', hlt',
+  exact ⟨d * x' * d⁻¹, hdx, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx'2, cmap d K', hlt',
     fun h => hnt (trivial_of_cmap hdD h)⟩
 
 omit [Finite G] in
@@ -216,7 +210,7 @@ theorem lemma42
       have := pumpUpLT_cmap hlt d
       rwa [hdx_c, hdK] at this
     have hx'2 : orderOf x' = 2 := hlt.2.1.1
-    have hx''o : orderOf (d * x' * d⁻¹) = 2 := by rw [orderOf_conj']; exact hx'2
+    have hx''o : orderOf (d * x' * d⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx'2
     have hx''Q : d * x' * d⁻¹ ∈ Q := by
       rw [← hdQ]; exact ⟨x', hx'Q', by simp [MulAut.conj_apply]⟩
     have hx''c : ∀ q ∈ Q, (d * x' * d⁻¹) * q = q * (d * x' * d⁻¹) := by

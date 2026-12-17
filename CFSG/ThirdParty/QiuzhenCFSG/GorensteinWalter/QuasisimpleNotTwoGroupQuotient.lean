@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddPInvertedCentralized
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import Mathlib.Tactic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 namespace CFSG
 end CFSG
@@ -43,7 +44,7 @@ public theorem quasisimple_not_quotient_isTwoGroup
   let : Group.IsSolvable O := hOsolv
   let : Group.IsSolvable (Q ⧸ O) := hQsolvQ
   have hQsolv : Group.IsSolvable Q :=
-    isSolvable_of_normal_subgroup_and_quotient O
+    Group.isSolvable_of_subgroup_quotient O
   let : Nontrivial Q := hQ.1
   let : Group.IsPerfect Q := (Group.isPerfect_def).2 hQ.2.1
   exact Group.IsPerfect.not_isSolvable Q hQsolv
@@ -56,22 +57,6 @@ public theorem quasisimple_not_solvable
   let : Nontrivial Q := hQ.1
   let : Group.IsPerfect Q := (Group.isPerfect_def).2 hQ.2.1
   exact Group.IsPerfect.not_isSolvable Q
-
-/-- A quasisimple group has even order. -/
-public theorem quasisimple_even_card
-    {Q : Type u} [Group Q] [Finite Q]
-    (hQ : IsQuasisimple Q) :
-    2 ∣ Nat.card Q := by
-  classical
-  let : Nontrivial Q := hQ.1
-  let : Group.IsPerfect Q := (Group.isPerfect_def).2 hQ.2.1
-  by_contra hnot
-  have hodd : Odd (Nat.card Q) := by
-    rw [← Nat.not_even_iff_odd]
-    intro heven
-    exact hnot (even_iff_two_dvd.mp heven)
-  have hsolv : Group.IsSolvable Q := odd_order_theorem Q hodd
-  exact Group.IsPerfect.not_isSolvable Q hsolv
 
 public theorem pPrimeCore_le_center_of_isQuasisimple
     {Q : Type u} [Group Q] [Finite Q]

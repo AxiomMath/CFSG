@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B69E22Link
 public import CFSG.Quasithin.Background.B69Swap
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_conj_component_top {Y : Type} [Group Y] [Finite Y] {S M : Subgrou
   obtain ⟨t, htS, rfl⟩ := Subgroup.mem_map.1 htb
   refine ⟨t, htS, ?_⟩
   have hLt : CFSG.Open.IsComponentOf (B6.conjSub t L) ⊤ :=
-    B113.isComponentOf_conj hL (Subgroup.mem_top t)
+    CGT.Foote82.BranchAAux.isComponentOf_conj hL (Subgroup.mem_top t)
   by_contra hne
   have hcomm : ⁅B6.conjSub t L, L'⁆ = ⊥ :=
     CFSG.GorensteinWalter.component_commute_of_ne

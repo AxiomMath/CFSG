@@ -46,19 +46,13 @@ theorem leastParabolic_of_model {W : Type} [CommGroup W] {H : Subgroup (MulAut W
 
 variable {W : Type} [CommGroup W] [Finite W] {H : Subgroup (MulAut W)}
 
-private theorem charP_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem leastParabolic_binaryNaturalSL {d n : ℕ} (hd : 2 ≤ d)
     (h : CFSG.Quasithin.BinaryNaturalSL H ⊤ ⊥ d n) (S : Sylow 2 ↥H) :
     ∃ Qα : Subgroup ↥H, IsParabolicTwo ↥H Qα ∧ (S : Subgroup ↥H) ≤ Qα ∧
       ¬ Qα ≤ KTabD.pointStab H S ∧ ∀ P : Subgroup ↥H, IsParabolicTwo ↥H P →
         (S : Subgroup ↥H) ≤ P → ¬ P ≤ KTabD.pointStab H S → Qα ≤ P := by
   obtain ⟨K, _, _, hK, hreal⟩ := h
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero d := ⟨by omega⟩
   refine leastParabolic_of_model (KAdjE.slU d K) (KAdjE.slQAlpha d K) (KAdjE.slQZero d K) ?_
     (KAdjE.isParabolicTwo_slQAlpha (by omega)) (KAdjE.slU_le_slQAlpha d K)
@@ -102,7 +96,7 @@ theorem leastParabolic_natSp4 {n : ℕ} (h : NatSpn H ⊤ ⊥ 4 n) (S : Sylow 2 
       ¬ Qα ≤ KTabD.pointStab H S ∧ ∀ P : Subgroup ↥H, IsParabolicTwo ↥H P →
         (S : Subgroup ↥H) ≤ P → ¬ P ≤ KTabD.pointStab H S → Qα ≤ P := by
   obtain ⟨-, K, _, _, hK, hreal⟩ := h
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact leastParabolic_sp 0 hreal S
 
 theorem leastParabolic_natSp6 {n : ℕ} (h : NatSpn H ⊤ ⊥ 6 n) (S : Sylow 2 ↥H) :
@@ -110,7 +104,7 @@ theorem leastParabolic_natSp6 {n : ℕ} (h : NatSpn H ⊤ ⊥ 6 n) (S : Sylow 2 
       ¬ Qα ≤ KTabD.pointStab H S ∧ ∀ P : Subgroup ↥H, IsParabolicTwo ↥H P →
         (S : Subgroup ↥H) ≤ P → ¬ P ≤ KTabD.pointStab H S → Qα ≤ P := by
   obtain ⟨-, K, _, _, hK, hreal⟩ := h
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact leastParabolic_sp 1 hreal S
 
 section SU4
@@ -142,7 +136,7 @@ theorem leastParabolic_natOmegaMinusSix {n : ℕ} (h : NatOmegaMinus H ⊤ ⊥ 6
       ¬ Qα ≤ KTabD.pointStab H S ∧ ∀ P : Subgroup ↥H, IsParabolicTwo ↥H P →
         (S : Subgroup ↥H) ≤ P → ¬ P ≤ KTabD.pointStab H S → Qα ≤ P := by
   obtain ⟨-, K, _, _, b, c, hK, hirr, hreal⟩ := h
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show (6 : ℕ) / 2 = 3 by norm_num] at hreal
   exact leastParabolic_of_model
     ((tailUnipotent 2 (minusTailForm K b c)).subgroupOf
@@ -164,7 +158,7 @@ theorem leastParabolic_natOmegaPlusSix {n : ℕ} (h : NatOmegaPlus H ⊤ ⊥ 6 n
       ¬ Qα ≤ KTabD.pointStab H S ∧ ∀ P : Subgroup ↥H, IsParabolicTwo ↥H P →
         (S : Subgroup ↥H) ≤ P → ¬ P ≤ KTabD.pointStab H S → Qα ≤ P := by
   obtain ⟨-, K, _, _, hK, hreal⟩ := h
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show (6 : ℕ) / 2 = 3 by norm_num] at hreal
   obtain ⟨hpar, hUQ, hnot, hleast⟩ := KAdjE.leastParabolic_omegaPlusQAlpha K
   refine leastParabolic_of_model (plusDerivedUnipotent 3 K) (KAdjE.omegaPlusQAlpha K)
@@ -187,7 +181,7 @@ theorem leastParabolic_natOmegaMinusEight {n : ℕ} (h : NatOmegaMinus H ⊤ ⊥
       ¬ Qα ≤ KTabD.pointStab H S ∧ ∀ P : Subgroup ↥H, IsParabolicTwo ↥H P →
         (S : Subgroup ↥H) ≤ P → ¬ P ≤ KTabD.pointStab H S → Qα ≤ P := by
   obtain ⟨-, K, _, _, b, c, hK, hirr, hreal⟩ := h
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show (8 : ℕ) / 2 = 4 by norm_num] at hreal
   obtain ⟨φ, hφ⟩ := KAdjE.exists_mulEquiv_omegaMinusQZero hirr
   obtain ⟨hpar, hUQ, hnot, hleast⟩ := KAdjE.leastParabolic_omegaMinusQAlpha hirr φ hφ

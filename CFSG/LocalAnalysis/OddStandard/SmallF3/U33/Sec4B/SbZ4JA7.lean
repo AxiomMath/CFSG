@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JA2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JA4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JA5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JA6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem z4jHData (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {Ng V' : Subgroup G} {
   have hX := hz.z4jData hN hV hv₁ hv₂
   exact
     { toZJBase := hX.toZJBase
-      K_triv := S4B.z4j_K_triv_of hX.odd_N (S4B.z4j_isPGroup_of_sq hX.Y_sq)
+      K_triv := S4B.z4j_K_triv_of hX.odd_N (isPGroup_two_of_sq hX.Y_sq)
         (hz.z4j_K_triv_X hN hrel)
       tt_sylow := S4B.z4j_tt_sylow_of hX.odd_N (hz.z4j_cent_N_t hN) hX.t_rho hX.tau_rho hX.t_sq
         hX.tau_sq hX.t_tau hz.z4j_tt_odd

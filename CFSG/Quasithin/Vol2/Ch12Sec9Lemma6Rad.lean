@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9Irr
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9W0
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,68 +24,15 @@ namespace L1296
 
 variable {G : Type} [Group G]
 
-theorem commutator_lt_self [Finite G] {T V : Subgroup G} (hT : IsPGroup 2 T) (hVT : V ≤ T)
-    (hTV : T ≤ Subgroup.normalizer (V : Set G)) (hV : V ≠ ⊥) : ⁅V, T⁆ < V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine lt_of_le_of_ne (Subgroup.le_normalizer_iff_commutator_le_left.1 hTV) fun h => hV ?_
-  have hnil : Group.IsNilpotent T := hT.isNilpotent
-  obtain ⟨m, hm⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries T).mp hnil
-  have key : ∀ k, V ≤ T.lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => exact hVT
-    | succ k ih =>
-      rw [Subgroup.lowerCentralSeries_succ, ← h]
-      exact Subgroup.commutator_mono ih le_rfl
-  rw [eq_bot_iff, ← hm]
-  exact key m
-
 theorem commutator_lt [Finite G] {T V D : Subgroup G} (hT : IsPGroup 2 T) (hVT : V ≤ T)
     (hDT : D ≤ T) (hTV : T ≤ Subgroup.normalizer (V : Set G)) (hV : V ≠ ⊥) : ⁅V, D⁆ < V :=
   lt_of_le_of_lt (Subgroup.commutator_mono le_rfl hDT) (commutator_lt_self hT hVT hTV hV)
-
-theorem le_normalizer_commutator {A B X : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  refine LinearS3.le_normalizer_of_conj_mem fun k hk x hx => ?_
-  rw [Subgroup.commutator_def] at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have e : k * ⁅a, b⁆ * k⁻¹ = ⁅k * a * k⁻¹, k * b * k⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.subset_closure ⟨_, (Subgroup.mem_normalizer_iff.1 (hA hk) a).1 ha, _,
-      (Subgroup.mem_normalizer_iff.1 (hB hk) b).1 hb, rfl⟩
-  | one => simp
-  | mul x y _ _ hx hy =>
-    rw [show k * (x * y) * k⁻¹ = (k * x * k⁻¹) * (k * y * k⁻¹) by group]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    rw [show k * x⁻¹ * k⁻¹ = (k * x * k⁻¹)⁻¹ by group]
-    exact Subgroup.inv_mem _ hx
-
-theorem le_of_isPGroup [Finite G] {T P : Subgroup G} (hT : quasithinIsSylowTwo T)
-    (hP : IsPGroup 2 P) (hTP : T ≤ Subgroup.normalizer (P : Set G)) : P ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hR : IsPGroup 2 ↥(P ⊔ T) := IsPGroup.to_sup_of_normal_left' hP hT.1 hTP
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hR
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
-    (hk ▸ Subgroup.relIndex_dvd_card T (P ⊔ T))
-  have h1 := Subgroup.relIndex_dvd_index_of_le (le_sup_right : T ≤ P ⊔ T)
-  rw [hj] at h1
-  have hj0 : j = 0 := by
-    by_contra hj0
-    exact hT.2 ((dvd_pow_self 2 hj0).trans h1)
-  rw [hj0, pow_zero] at hj
-  exact le_sup_left.trans (Subgroup.relIndex_eq_one.1 hj)
 
 theorem le_normalizer_centralizerMod {V₁ X U Y : Subgroup G}
     (hX : Y ≤ Subgroup.normalizer (X : Set G)) (hV₁ : Y ≤ Subgroup.normalizer (V₁ : Set G))
     (hU : Y ≤ Subgroup.normalizer (U : Set G)) :
     Y ≤ Subgroup.normalizer (centralizerMod V₁ X U : Set G) := by
-  refine LinearS3.le_normalizer_of_conj_mem fun k hk x hx => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun k hk x hx => ?_
   obtain ⟨hxX, hxN, hxc⟩ := hx
   refine ⟨(Subgroup.mem_normalizer_iff.1 (hX hk) x).1 hxX,
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (hV₁ hk) hxN) (Subgroup.inv_mem _ (hV₁ hk)),
@@ -105,7 +59,7 @@ theorem ind_mul [Finite G] {D : Subgroup G} (hD : Nat.card D = 2) (hsq : ∀ d �
   by_cases hb1 : b = 1
   · subst hb1
     simp
-  have e := SteinbergBS.eq_of_card_le_two hD.le ha hb ha1 hb1
+  have e := eq_of_mem_of_card_le_two hD.le ha hb ha1 hb1
   subst e
   have h1 : a * a = 1 := by rw [← sq]; exact hsq a ha
   rw [h1, ite_eq_left rfl, ite_eq_right ha1]
@@ -266,8 +220,8 @@ theorem le_centralizer_of_le_T (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : �
   obtain ⟨hVT, hTV⟩ := h.hyp.le_and_normalizes h1222
   have hW : ⁅V, Y⁆ ≤ V₁ :=
     le_of_tinv_of_lOne h1222 h hV₁ (Subgroup.le_normalizer_iff_commutator_le_left.1
-      (hYT.trans hTV)) (le_normalizer_commutator hTV hTY)
-      (le_normalizer_commutator (lOne_le_normalizer h V₁) hLY)
+      (hYT.trans hTV)) (A5.le_normalizer_commutator hTV hTY)
+      (A5.le_normalizer_commutator (lOne_le_normalizer h V₁) hLY)
       (commutator_lt h.hyp.sylow.1 hVT hYT hTV h.hyp.irrPlus.2.1).ne
   refine L1299.le_centralizer_of_commutator_le_lOne h hV₁ (hYT.trans hV₁.2.2)
     (fun v hv y hy => ?_) hLYc
@@ -276,7 +230,7 @@ theorem le_centralizer_of_le_T (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : �
 
 theorem pCoreOf_le_T {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T L V n) (V₁ : Subgroup G) :
     pCoreOf 2 (lOne L V₁ ⊔ T) ≤ T :=
-  le_of_isPGroup h.hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 _)
+  le_of_le_normalizer_82 h.hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 _)
     (le_sup_right.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 _))
 
 theorem commutator_pCoreOf_le (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
@@ -287,8 +241,8 @@ theorem commutator_pCoreOf_le (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ
   have hN := LieType.BorelTits.le_normalizer_pCoreOf 2 (lOne L V₁ ⊔ T)
   exact le_of_tinv_of_lOne h1222 h hV₁
     (Subgroup.le_normalizer_iff_commutator_le_left.1 (hRT.trans hTV))
-    (le_normalizer_commutator hTV (le_sup_right.trans hN))
-    (le_normalizer_commutator (lOne_le_normalizer h V₁) (le_sup_left.trans hN))
+    (A5.le_normalizer_commutator hTV (le_sup_right.trans hN))
+    (A5.le_normalizer_commutator (lOne_le_normalizer h V₁) (le_sup_left.trans hN))
     (commutator_lt h.hyp.sylow.1 hVT hRT hTV h.hyp.irrPlus.2.1).ne
 
 theorem inf_centralizer_le_pCoreOf (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
@@ -350,7 +304,7 @@ theorem inf_centralizer_lt_pCoreOf (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n 
   have ha : a₂ ∉ (ZMod 2) ∙ a₁ := by
     intro hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       apply hv₂1
       have := congrArg (fun x : Additive ↥V => ((Additive.toMul x : ↥V) : G)) hc
@@ -365,7 +319,7 @@ theorem inf_centralizer_lt_pCoreOf (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n 
       exact hv₁
   obtain ⟨f, hf1, hf2⟩ := Submodule.exists_le_ker_of_notMem ha
   have hfa₁ : f a₁ = 0 := LinearMap.mem_ker.1 (hf2 (Submodule.mem_span_singleton_self a₁))
-  have hfa₂ : f a₂ = 1 := Flag.zmod_two_eq_one hf1
+  have hfa₂ : f a₂ = 1 := zmod_two_eq_one hf1
   let τ0 : Additive ↥V →ₗ[ZMod 2] Additive ↥V := LinearMap.id + f.smulRight a₁
   have hτ0 : ∀ x, τ0 x = x + f x • a₁ := fun x => rfl
   have hinv : Function.Involutive τ0 := by
@@ -389,7 +343,7 @@ theorem inf_centralizer_lt_pCoreOf (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n 
     have e : α x = x * Additive.toMul (f (Additive.ofMul x) • a₁) := by
       show Additive.toMul (τ0 (Additive.ofMul x)) = _
       rw [hτ0, toMul_add, toMul_ofMul]
-    rcases zmod_two_cases (f (Additive.ofMul x)) with h0 | h1
+    rcases zmod2_cases (f (Additive.ofMul x)) with h0 | h1
     · left
       rw [e, h0, zero_smul, toMul_zero, mul_one]
     · right
@@ -411,7 +365,7 @@ theorem inf_centralizer_lt_pCoreOf (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n 
     by_cases hx1 : x = 1
     · rw [hx1]
       group
-    have e := SteinbergBS.eq_of_card_le_two hV₁2.le hx hv₁ hx1 hv₁1
+    have e := eq_of_mem_of_card_le_two hV₁2.le hx hv₁ hx1 hv₁1
     subst e
     rw [hconj x hv₁V]
     show ((Additive.toMul (τ0 a₁) : ↥V) : G) = x
@@ -465,7 +419,7 @@ theorem inf_centralizer_lt_pCoreOf (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n 
     exact h1
   have hTE : T ≤ Subgroup.normalizer (E : Set G) :=
     le_normalizer_centralizerMod (le_sup_right.trans Subgroup.le_normalizer) hV₁.2.2 hTV
-  have hET : E ≤ T := le_of_isPGroup h.hyp.sylow hEp hTE
+  have hET : E ≤ T := le_of_le_normalizer_82 h.hyp.sylow hEp hTE
   have hL₁E : lOne L V₁ ⊔ T ≤ Subgroup.normalizer (E : Set G) := by
     refine sup_le (le_normalizer_centralizerMod ?_ ?_ (lOne_le_normalizer h V₁)) hTE
     · exact ((oTwoUpper_le _).trans (inf_le_left.trans le_sup_left)).trans Subgroup.le_normalizer

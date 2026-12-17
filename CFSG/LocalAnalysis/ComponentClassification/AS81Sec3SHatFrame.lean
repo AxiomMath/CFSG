@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatZ
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -379,7 +381,7 @@ theorem exists_frame (hZQ : Zs ≤ Q) (hz₂ : z₂ ∈ Zs) (hz₂z : z₂ ∉ z
   have huW₀ : ρx w ∈ H.xsub.clSub Q₀ := hρW₀ w hwW₀
   have hu'W₀ : ρx (ρx w) ∈ H.xsub.clSub Q₀ := hρW₀ _ huW₀
   have hq1 : ∀ v ∈ H.xsub.clSub Q₀, v ≠ 0 → H.xsub.q v = 1 := fun v hv hv0 =>
-    CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero fun h => hv0 (H.W₀_aniso hv h)
+    zmod_two_eq_one fun h => hv0 (H.W₀_aniso hv h)
   have hw0 : w ≠ 0 := by
     intro h
     apply hne

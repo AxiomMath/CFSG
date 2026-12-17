@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.AschTight.Hall196QD
 public import CFSG.ClassicalInvolution.AschTight.S19BWC
 public import CFSG.ClassicalInvolution.AschTight.Sec71D12
 public import CFSG.ClassicalInvolution.AschTight.Sec71Good2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,43 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem closure_pair_eq_of_card {R : Subgroup G} {u r : G} (huR : u ∈ R)
-    (hcard : Nat.card R = 2 * Nat.card (Subgroup.zpowers u)) (hrR : r ∈ R)
-    (hrU : r ∉ Subgroup.zpowers u) : R = Subgroup.closure {u, r} := by
-  set H := Subgroup.closure ({u, r} : Set G) with hH
-  have hHR : H ≤ R := (Subgroup.closure_le R).mpr (by
-    rintro x (rfl | rfl)
-    · exact huR
-    · exact hrR)
-  have hUH : Subgroup.zpowers u ≤ H :=
-    Subgroup.zpowers_le.mpr (Subgroup.subset_closure (Set.mem_insert u _))
-  have hrH : r ∈ H := Subgroup.subset_closure (Set.mem_insert_of_mem u rfl)
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hUH
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hHR
-  have hpos : 0 < Nat.card (Subgroup.zpowers u) := Nat.card_pos
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hk
-    have e := Subgroup.eq_of_le_of_card_ge hUH hk.le
-    rw [← e] at hrH
-    exact hrU hrH
-  have hkm : k * m = 2 := by
-    have := hcard
-    rw [hm, hk, mul_assoc] at this
-    have h2 : Nat.card (Subgroup.zpowers u) * (k * m) = Nat.card (Subgroup.zpowers u) * 2 := by
-      rw [this]
-      ring
-    exact Nat.eq_of_mul_eq_mul_left hpos h2
-  have hm1 : m = 1 := by
-    rcases Nat.dvd_prime Nat.prime_two |>.mp ⟨k, by rw [← hkm, mul_comm]⟩ with h | h
-    · exact h
-    · exfalso
-      rw [h] at hkm
-      have : k = 1 := by omega
-      exact hk1 this
-  rw [hm1, mul_one] at hm
-  exact (Subgroup.eq_of_le_of_card_ge hHR hm.le).symm
-
 variable {p f : ℕ} [Fact p.Prime] [IsSimpleGroup G] {K : Subgroup G} {z : G} {S : Sylow 2 G}
   {W L : Subgroup G} {t : G} {V : Subgroup G}
 
@@ -61,12 +26,6 @@ theorem inf_mem_USet (hd : Sec19DataT p f K z S W L t V) :
   obtain ⟨η, S', hη, hinv, hWη, hηS⟩ := S1911.exists_eta hd0
   exact (hη.1 (S1911.inf_mem_eta hd0 hη hinv hWη hηS)).1
 
-omit [Finite G] [IsSimpleGroup G] in
-theorem exists_zpowers_eq_of_isCyclic {C : Subgroup G} (hC : IsCyclic C) :
-    ∃ c : G, Subgroup.zpowers c = C := by
-  obtain ⟨c, hc⟩ := hC.exists_generator
-  exact ⟨c, (Hall196.eq_zpowers_of_generator hc).symm⟩
-
 theorem exists_dData_K (hd : Sec19DataT p f K z S W L t V) :
     ∃ u r : G, ∃ K' : Subgroup G, ∃ z' : G, r ∈ (S : Subgroup G) ⊓ K ∧
       Sec71.DData (CoreAssembly.conjClass K) W ((S : Subgroup G) ⊓ K) K' u r z' ∧ z' = z := by
@@ -74,7 +33,7 @@ theorem exists_dData_K (hd : Sec19DataT p f K z S W L t V) :
   have ht := hd.tight
   have hI := isUniqueInvolution_of_tight ht.toTightBranch
   obtain ⟨-, -, -, hcyc, -⟩ := inf_mem_USet hd
-  obtain ⟨u, hu⟩ := exists_zpowers_eq_of_isCyclic hcyc
+  obtain ⟨u, hu⟩ := exists_zpowers_eq hcyc
   have hRW : (S : Subgroup G) ⊓ K ⊓ W = K ⊓ W := by
     ext x
     exact ⟨fun hx => ⟨hx.1.2, hx.2⟩, fun hx => ⟨⟨hd.hWS hx.2, hx.1⟩, hx.2⟩⟩
@@ -116,13 +75,13 @@ theorem exists_dData_L (hd : Sec19DataT p f K z S W L t V) {b : G}
   have h610 := (l6_10_proved p f hp hq G _ hΩ S₁ η hη hηS₁).1
   have hRLN : RL ≤ Subgroup.normalizer (W : Set G) := fun x hx => by
     rw [mem_normalizer_iff_conjSub_eq, hWη]
-    exact Sec7.conjSub_iSup_eq_of_forall_mem (h610 RL hRLR (le_sup_right.trans hS₁) x hx)
+    exact S1911.conjSub_iSup_eq (h610 RL hRLR (le_sup_right.trans hS₁) x hx)
   have hRLW : RL ⊓ W = V := by
     refine le_antisymm (fun x hx => ?_) (le_inf hVRL hd.leW)
     have hx : x ∈ (S : Subgroup G) ⊓ L := ⟨hd.hWS hx.2, hRL.1 hx.1⟩
     rwa [S1911.inf_member_eq hd] at hx
   obtain ⟨-, -, -, hVcyc, -⟩ := hd.memV
-  obtain ⟨v, hv⟩ := exists_zpowers_eq_of_isCyclic hVcyc
+  obtain ⟨v, hv⟩ := exists_zpowers_eq hVcyc
   have hcard : Nat.card RL = 2 * Nat.card (Subgroup.zpowers v) := by
     rw [hv]
     exact hcardRL

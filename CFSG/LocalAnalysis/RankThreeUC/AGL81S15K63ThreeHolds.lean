@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Three
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeInheritance
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,9 +17,8 @@ open CFSG.RankThreeCoreUniqueness
 open CFSG.RankThreeCoreUniqueness.Helpers (perfectResidualOf
   finite_perfectResidual_surjects_to_perfect_image finite_perfectResidual_map_eq
   finite_perfectResidualOf_isPerfect perfect_subgroup_le_perfectResidualOf
-  perfectResidualOf_normalizer_contains normalizer_le_normalizer_characteristic_map
-  pCoreOf_le pCoreOf_subgroupOf pCoreOf_isPGroup normal_pGroup_le_pCore
-  normal_pGroup_le_pCoreOf)
+  perfectResidualOf_normalizer_contains pCoreOf_le pCoreOf_subgroupOf pCoreOf_isPGroup
+  normal_pGroup_le_pCore normal_pGroup_le_pCoreOf)
 
 namespace K63ThreeProof
 
@@ -36,19 +36,6 @@ theorem pElementSubgroup_top_normal (p : ℕ) {Y : Type*} [Group Y] :
     rw [← hk]
     exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
   exact h1 hn
-
-theorem le_of_open_subnormal {A : Type*} [Group A] {H G : Subgroup A}
-    (h : CFSG.Open.IsSubnormal H G) : H ≤ G := by
-  induction h with
-  | refl => exact le_rfl
-  | step hHM _ _ ih => exact hHM.trans ih
-
-theorem isPerfect_of_simple {S : Type*} [Group S] (hs : IsSimpleGroup S)
-    (hna : ¬ IsMulCommutative S) : Group.IsPerfect S := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exact absurd ((commutator_eq_bot_iff S).mp h) hna
-  · exact h
 
 theorem not_subsingleton_of_simple {S : Type*} [Group S] (hs : IsSimpleGroup S) :
     ¬ ∀ a b : S, a = b := fun h => by
@@ -129,7 +116,7 @@ theorem section_equiv_center_quot {A : Type*} [Group A] [Finite A] {G H N : Subg
       (↥(perfectResidualOf G) ⧸ Subgroup.center ↥(perfectResidualOf G))) := by
   set P := perfectResidualOf G with hPdef
   have hPG : P ≤ G := Subgroup.map_subtype_le _
-  have hHG : H ≤ G := le_of_open_subnormal hH
+  have hHG : H ≤ G := Open.IsSubnormal.le hH
   have hPn : P.Normal := perfectResidualOf_normal hGn
   have : Group.IsPerfect (↥H ⧸ N.subgroupOf H) := isPerfect_of_simple hs hna
   have hDP : perfectResidualOf H ≤ P :=
@@ -297,7 +284,7 @@ theorem K63_three_holds :
   have hGn : (pElementSubgroup 3 (⊤ : Subgroup (X ⧸ CFSG.pCore 3 X))).Normal :=
     pElementSubgroup_top_normal 3
   set G := pElementSubgroup 3 (⊤ : Subgroup (X ⧸ CFSG.pCore 3 X)) with hGdef
-  have hHG : H ≤ G := le_of_open_subnormal hH
+  have hHG : H ≤ G := Open.IsSubnormal.le hH
   have hP : perfectResidualOf G ≠ ⊥ := fun h =>
     not_perfectResidualOf_le hHG hN hs hna (h ▸ bot_le)
   have hP5 : Nonempty (PSL(2, ZMod 5) ≃* alternatingGroup (Fin 5)) :=

@@ -19,11 +19,11 @@ theorem glaTwoLocalRank_le_of_not_dvd {X : Type} [Group X] [Finite X] {p : ℕ} 
     (h : ∀ t : X, orderOf t = 2 → ¬ p ^ k ∣ Nat.card (Subgroup.centralizer ({t} : Set X))) :
     GLATwoLocalRank p X ≤ k := by
   have : Fact p.Prime := ⟨hp⟩
-  refine glaTwoLocalRank_le_of_card_le hp fun R E hR hR2 hEN hE =>
+  refine twoLocalRank_le_of_elemAbelian_bound hp fun R E hR hR2 hEN hE =>
     card_le_of_involution_data_pk hp hp2 k (fun t ht F hF hFe => ?_)
       (fun t ht F hF _ hcard => absurd (hcard ▸ Subgroup.card_dvd_of_le hF) (h t ht)) R E hR hR2
       hEN hE
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (isPGroup_of_elemAbelian hFe)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFe)
   rw [hm]
   refine Nat.pow_le_pow_right hp.pos ?_
   by_contra hlt
@@ -133,11 +133,11 @@ theorem involution_data_of_doubleCover {p n k : ℕ} (hp : p.Prime) (hp2 : p ≠
     intro F hFC hF
     have hF' : IsElemAbelian p (F.subgroupOf C) := by
       refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-      · exact comm_of_elemAbelian hF a.2 b.2
+      · exact RankThreeUC.S15.tiPair_comm hF a.2 b.2
       · exact hF.2 _ hx
     have hinj := injective_of_center_two_p hp hp2 hZ φ hker hF'
     refine ⟨isElemAbelian_range_p _ (fun a b => Subtype.ext (Subtype.ext
-      (comm_of_elemAbelian hF a.2 b.2))) (fun a => Subtype.ext (Subtype.ext (hF.2 _ a.2))), ?_⟩
+      (RankThreeUC.S15.tiPair_comm hF a.2 b.2))) (fun a => Subtype.ext (Subtype.ext (hF.2 _ a.2))), ?_⟩
     rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFC).toEquiv
   refine ⟨fun F hFC hF => ?_, fun F hFC hF hFk u hu hufF hut => ?_⟩
@@ -214,7 +214,7 @@ theorem twoRankLe_three_mcl :
       (by norm_num) (by norm_num)
       (fun σ h2 hs => not_dvd_card_centralizer_of_even_involution_eight h2 hs) ht
       (CFSG.EvenSporadicStandard.McLStd.isDoubleCoverOfAlt_mcl hK' ht)
-  exact glaTwoLocalRank_le_of_card_le Nat.prime_three fun R E hR hR2 hEN hE =>
+  exact twoLocalRank_le_of_elemAbelian_bound Nat.prime_three fun R E hR hR2 hEN hE =>
     card_le_of_involution_data_pk Nat.prime_three (by norm_num) 2
       (fun t ht => (hdata t ht).1) (fun t ht => (hdata t ht).2) R E hR hR2 hEN hE
 

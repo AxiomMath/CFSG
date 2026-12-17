@@ -21,7 +21,6 @@ public import CFSG.Milestones.ASVolI.H14
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -34,7 +33,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -55,8 +53,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.Walter.JRFacts
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.NumberTheory.ZetaValues
 
 public section
 
@@ -156,40 +153,22 @@ theorem w183_l34Aux2_toAdd_rho9 (g : GL (Fin 3) F4) (x : W9) :
   rw [rho9_toW9]
   exact w183_l34Aux2_bvec_act (g : Matrix (Fin 3) (Fin 3) F4) m
 
-private theorem w183_l34Aux2_card_image_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι (ZMod 2)) : (Finset.univ.image A.mulVec).card = 2 ^ A.rank := by
-  have h1 : (Finset.univ.image A.mulVec).card = Nat.card (Set.range A.mulVec) := by
-    rw [Nat.card_eq_card_toFinset, Set.toFinset_range]
-  have h2 : Set.range A.mulVec = (LinearMap.range A.mulVecLin : Set (ι → ZMod 2)) := by
-    rw [LinearMap.coe_range, Matrix.coe_mulVecLin]
-  have hfin : Module.Finite (ZMod 2) (LinearMap.range A.mulVecLin) := Module.Finite.range _
-  have h3 := @Module.natCard_eq_pow_finrank (ZMod 2) (LinearMap.range A.mulVecLin) _
-    (Submodule.addCommGroup _) (Submodule.module _) hfin
-  rw [h1, h2, SetLike.coe_sort_coe, h3, Nat.card_zmod]
-  rfl
-
-private theorem w183_l34Aux2_rank_eq_iff_card_image {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι (ZMod 2)) (r : ℕ) :
-    A.rank = r ↔ (Finset.univ.image A.mulVec).card = 2 ^ r := by
-  rw [w183_l34Aux2_card_image_mulVec]
-  exact (Nat.pow_right_injective le_rfl).eq_iff.symm
-
 theorem w183_l34Aux2_rank_P4 :
     (1 + w183_l34Aux2_colMat (cols w183_l34Aux2_P4) +
       w183_l34Aux2_colMat (cols w183_l34Aux2_P4) ^ 2).rank = 3 := by
-  rw [w183_l34Aux2_rank_eq_iff_card_image]
+  rw [ComponentInitial.BinarySymplecticSix.rank_eq_iff_card_image]
   decide +kernel
 
 theorem w183_l34Aux2_rank_B4 :
     (1 + w183_l34Aux2_colMat (cols w183_l34Aux2_B4) +
       w183_l34Aux2_colMat (cols w183_l34Aux2_B4) ^ 2).rank = 3 := by
-  rw [w183_l34Aux2_rank_eq_iff_card_image]
+  rw [ComponentInitial.BinarySymplecticSix.rank_eq_iff_card_image]
   decide +kernel
 
 theorem w183_l34Aux2_rank_B4' :
     (1 + w183_l34Aux2_colMat (cols w183_l34Aux2_B4') +
       w183_l34Aux2_colMat (cols w183_l34Aux2_B4') ^ 2).rank = 3 := by
-  rw [w183_l34Aux2_rank_eq_iff_card_image]
+  rw [ComponentInitial.BinarySymplecticSix.rank_eq_iff_card_image]
   decide +kernel
 
 theorem w183_l34Aux2_fix_dual :
@@ -205,44 +184,7 @@ theorem w183_l34Aux2_fix_dual_B4' :
 theorem w183_l34Aux2_finrank_range_mulVecLin {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι (ZMod 2)) :
     Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin) = A.rank := by
-  rw [Matrix.range_mulVecLin, ← Matrix.rank_eq_finrank_span_cols]
-
-theorem w183_l34Aux2_finrank_range_norm_congr {Q Q' : Type} [AddCommGroup Q]
-    [Module (ZMod 2) Q] [AddCommGroup Q'] [Module (ZMod 2) Q'] (L : Q ≃ₗ[ZMod 2] Q')
-    {A : Q →ₗ[ZMod 2] Q} {B : Q' →ₗ[ZMod 2] Q'} (h : ∀ x, L (A x) = B (L x)) (n : ℕ) :
-    Module.finrank (ZMod 2) (LinearMap.range (∑ i ∈ Finset.range n, A ^ i)) =
-      Module.finrank (ZMod 2) (LinearMap.range (∑ i ∈ Finset.range n, B ^ i)) := by
-  have key : ∀ x : Q, (L : Q →ₗ[ZMod 2] Q') (A x) = B ((L : Q →ₗ[ZMod 2] Q') x) :=
-    fun x => h x
-  have hpow : ∀ i : ℕ, ∀ x : Q,
-      (L : Q →ₗ[ZMod 2] Q') ((A ^ i) x) = (B ^ i) ((L : Q →ₗ[ZMod 2] Q') x) := by
-    intro i
-    induction i with
-    | zero => intro x; simp
-    | succ i ih =>
-        intro x
-        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih (A x), key x]
-  have hcomp : ∀ x : Q, (L : Q →ₗ[ZMod 2] Q') ((∑ i ∈ Finset.range n, A ^ i) x) =
-      (∑ i ∈ Finset.range n, B ^ i) ((L : Q →ₗ[ZMod 2] Q') x) := by
-    intro x
-    rw [LinearMap.sum_apply, map_sum, LinearMap.sum_apply]
-    exact Finset.sum_congr rfl fun i _ => hpow i x
-  have hmap : (LinearMap.range (∑ i ∈ Finset.range n, A ^ i)).map
-      (L : Q →ₗ[ZMod 2] Q') = LinearMap.range (∑ i ∈ Finset.range n, B ^ i) := by
-    apply le_antisymm
-    · rintro y ⟨x, hx, rfl⟩
-      obtain ⟨z, rfl⟩ := hx
-      rw [hcomp z]
-      exact ⟨(L : Q →ₗ[ZMod 2] Q') z, rfl⟩
-    · intro y hy
-      obtain ⟨z, rfl⟩ := hy
-      refine ⟨(∑ i ∈ Finset.range n, A ^ i) (L.symm z), ⟨L.symm z, rfl⟩, ?_⟩
-      rw [hcomp]
-      congr 1
-      exact L.apply_symm_apply z
-  have h := LinearEquiv.finrank_map_eq L (LinearMap.range (∑ i ∈ Finset.range n, A ^ i))
-  rw [hmap] at h
-  exact h.symm
+  rw [Matrix.range_mulVecLin, ← Matrix.finrank_span_range_col]
 
 theorem w183_l34Aux2_fix_dual_two {Q Q' : Type} [AddCommGroup Q] [Module (ZMod 2) Q]
     [AddCommGroup Q'] [Module (ZMod 2) Q'] (L : Q ≃ₗ[ZMod 2] Q')

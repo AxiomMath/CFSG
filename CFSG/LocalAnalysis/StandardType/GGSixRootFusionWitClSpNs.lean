@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitClSp
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -127,7 +128,7 @@ theorem ggSpPlaneWitnessInputOn_split : GGSpPlaneWitnessInputOn fun _ f p => p �
       diagSp (GaloisField 2 f) n (Pi.mulSingle i ζu) := fun i => by
     rw [← rootTorusHom_eq_longBlock, rootTorusHom_apply]
   refine ⟨by omega, A₀, mkSL _ (det_diag_units ζu), fun i => ?_, fun i j hij => ?_⟩
-  · obtain ⟨k₀, hk₀⟩ := SLRep.exists_ne_fin (by omega : 2 ≤ n) i
+  · obtain ⟨k₀, hk₀⟩ := exists_ne_of_two_le (by omega : 2 ≤ n) i
     obtain ⟨heB, he1, L₂, hL₂, hcard⟩ := witness_of_diag h4 hp hpF hBs hφinj hφrange hframe₀
       (s := Pi.mulSingle i ζu) (mulSingle_pow_eq_one hζup i) (j₁ := i) (j₂ := i)
       (by rw [Pi.mulSingle_eq_same]; exact hζu1)

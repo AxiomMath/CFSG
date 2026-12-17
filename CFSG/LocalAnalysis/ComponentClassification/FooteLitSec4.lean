@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma43ii
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -78,7 +80,7 @@ theorem exists_isKleinFour_le_inf_centralizer (h : FooteSec4 G L) {A : Subgroup 
     rwa [SectionRank.pRank_eq_open_pRank_top, ← SectionRank.pRank_eq_pRank_top_subgroup] at hrank
   obtain ⟨V, hVW, hVel, hVcard⟩ := SectionRank.exists_pRank one_lt_two W
   rw [hrank'] at hVcard
-  refine ⟨V, isKleinFour_of_card_four_of_sq (by rw [hVcard]; norm_num) fun x =>
+  refine ⟨V, isKleinFour_of_card_four_sq (by rw [hVcard]; norm_num) fun x =>
     Subtype.ext ?_, hVW⟩
   rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
   exact hVel.2 x x.2

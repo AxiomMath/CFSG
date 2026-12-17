@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -145,7 +146,7 @@ theorem three_le_pRank_inf_centralizer_of_normal {P E : Subgroup G} (hEP : E ≤
     have hcard : Nat.card ↥(C ⊔ zpowers x) = Nat.card C * 3 :=
       card_sup_zpowers hp3 C hx3 hxC hCx
     have hCe : IsElementaryAbelian 3 C :=
-      isElementaryAbelian_of_le inf_le_left
+      Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left
         ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).2 hE)
     have hxe : IsElementaryAbelian 3 (zpowers x) :=
       CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hx3

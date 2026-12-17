@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.EntryOdd
 public import CFSG.RankThree.PartOne.SEITZ6.G2Big
 public import CFSG.RankThree.PartOne.SEITZ2.G2Outer
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsG2Data
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 

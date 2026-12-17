@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,62 +16,15 @@ section Sylow
 
 variable {G : Type*} [Group G]
 
-theorem relIndex_sup_eq_of_le_normalizer' {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
-theorem isSylowTwoOf_inf_of_le_normalizer [Finite G] {T M N : Subgroup G} (hT : IsSylowTwoOf T M)
-    (hNM : N ≤ M) (hMN : M ≤ Subgroup.normalizer (N : Set G)) : IsSylowTwoOf (T ⊓ N) N := by
-  refine ⟨inf_le_right, hT.2.1.to_le inf_le_left, ?_⟩
-  have hTN : T ≤ Subgroup.normalizer (N : Set G) := hT.1.trans hMN
-  have h1 : N.relIndex (T ⊔ N) = N.relIndex T := relIndex_sup_eq_of_le_normalizer' hTN
-  have hsup : T ⊔ N ≤ M := sup_le hT.1 hNM
-  have e1 := Subgroup.relIndex_mul_relIndex (T ⊓ N) N (T ⊔ N) inf_le_right le_sup_right
-  have e2 := Subgroup.relIndex_mul_relIndex (T ⊓ N) T (T ⊔ N) inf_le_left le_sup_left
-  have h2 : (T ⊓ N).relIndex T = N.relIndex T := Subgroup.inf_relIndex_left T N
-  rw [h1] at e1
-  rw [h2] at e2
-  have hne : N.relIndex T ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have hcancel : (T ⊓ N).relIndex N = T.relIndex (T ⊔ N) := by
-    have : (T ⊓ N).relIndex N * N.relIndex T = T.relIndex (T ⊔ N) * N.relIndex T := by
-      rw [e1, ← e2, mul_comm]
-    exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hne) this
-  have h3 := Subgroup.relIndex_mul_relIndex T (T ⊔ N) M le_sup_left hsup
-  intro h
-  have h' : 2 ∣ (T ⊓ N).relIndex N := h
-  rw [hcancel] at h'
-  apply hT.2.2
-  show 2 ∣ T.relIndex M
-  rw [← h3]
-  exact Dvd.dvd.mul_right h' _
-
 theorem card_sup_eq_mul_of_le_normalizer [Finite G] {A B : Subgroup G}
     (hB : B ≤ Subgroup.normalizer (A : Set G)) (h : A ⊓ B = ⊥) :
     Nat.card ↥(B ⊔ A) = Nat.card B * Nat.card A := by
-  have h1 : A.relIndex (B ⊔ A) = A.relIndex B := relIndex_sup_eq_of_le_normalizer' hB
+  have h1 : A.relIndex (B ⊔ A) = A.relIndex B := relIndex_sup_of_le_normalizer_ctl hB
   have h2 := Subgroup.relIndex_mul_card A B
   have h3 := Subgroup.relIndex_mul_card A (B ⊔ A)
   rw [h, Subgroup.card_bot, mul_one] at h2
   rw [inf_of_le_left le_sup_right, h1, h2] at h3
   exact h3.symm
-
-theorem le_normalizer_sup' {T A B : Subgroup G} (hA : T ≤ Subgroup.normalizer (A : Set G))
-    (hB : T ≤ Subgroup.normalizer (B : Set G)) :
-    T ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ t ∈ T, ∀ x ∈ A ⊔ B, t * x * t⁻¹ ∈ A ⊔ B := by
-    intro t ht x hx
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj t).toMonoidHom :=
-      sup_le (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hA ht) a).mp ha))
-        (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hB ht) b).mp hb))
-    simpa [MulAut.conj_apply] using hle hx
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key t ht x hx, fun hx => ?_⟩
-  have := key t⁻¹ (T.inv_mem ht) _ hx
-  simpa [mul_assoc] using this
 
 theorem exists_relIndex_oTwoUpper [Finite G] (H : Subgroup G) :
     ∃ j : ℕ, (oTwoUpper H).relIndex H = 2 ^ j := by
@@ -90,20 +44,6 @@ theorem exists_relIndex_oTwoUpper [Finite G] (H : Subgroup G) :
   show ((oTwoUpper H).subgroupOf H).index = 2 ^ n
   rw [Subgroup.index_eq_card]
   exact hn
-
-theorem eq_one_of_mem_of_odd_of_isPGroup [Finite G] {E P : Subgroup G} (hE : Odd (Nat.card E))
-    (hP : IsPGroup 2 P) {x : G} (hxE : x ∈ E) (hxP : x ∈ P) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf x ∣ Nat.card E := Subgroup.orderOf_dvd_natCard E hxE
-  have h2 : Odd (orderOf x) := hE.of_dvd_nat h1
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hxP⟩
-  have hk' : orderOf x = 2 ^ k := by rwa [Subgroup.orderOf_mk] at hk
-  rw [hk'] at h2
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.mpr h2) (Nat.even_pow.mpr ⟨even_two, hk0⟩)
-  rw [hk0, pow_zero] at hk'
-  exact orderOf_eq_one_iff.mp hk'
 
 theorem normalizes_of_le_of_card_dvd_prime [Finite G] {Mb E Y : Subgroup G} {p : ℕ}
     (hp : p.Prime) (hE : Nat.card E ∣ p) (hYE : Y ≤ E)
@@ -223,7 +163,7 @@ theorem normalizer_le_of_decomp {Mb Tb Sb E : Subgroup A} {b : A}
       rw [this]
       exact E.mul_mem he (hEn s (hTMb (hSTb hs)) e⁻¹ (E.inv_mem he))
     have h4 : e * s * e⁻¹ * s⁻¹ = 1 :=
-      eq_one_of_mem_of_odd_of_isPGroup hEodd (hT2.to_le hSTb) h3 h2
+      Timmesfeld.Bridge.eq_one_of_mem_odd_of_mem_two hEodd (hT2.to_le hSTb) h3 h2
     have h5 : e * s * e⁻¹ = s := mul_inv_eq_one.mp h4
     calc e * s = e * s * e⁻¹ * e := by group
       _ = s * e := by rw [h5]

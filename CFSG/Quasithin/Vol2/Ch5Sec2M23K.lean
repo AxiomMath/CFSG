@@ -11,16 +11,15 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 import CFSG.Quasithin.Background.KnownMultTypes
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
-
-theorem card_GL_four_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_succ]
 
 theorem isSimpleGroup_GL_four_two : IsSimpleGroup (GL (Fin 4) (ZMod 2)) := by
   have h := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 4) (by norm_num)
@@ -162,7 +161,7 @@ theorem stmt5_2_11_four_of
     le_antisymm (ker_conjNormal_le hUM0' hC) (le_ker_conjNormal hUab.1)
   have hcardU' : Nat.card (U.subgroupOf M0) = 2 ^ 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUM0').toEquiv, hU16]; norm_num
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := U.subgroupOf M0)
     (fun a b => by
       have := hUab.1.is_comm.comm ⟨(a : M0), Subgroup.mem_subgroupOf.mp a.2⟩
@@ -199,7 +198,7 @@ theorem stmt5_2_11_four_of
       exact Subgroup.mem_map.mpr ⟨k, h, rfl⟩
   have hcardA : Nat.card ψ.range = 2520 := by
     rw [← Subgroup.index_ker, hψk, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hαs,
-      Subgroup.card_top, card_alternatingGroup_seven]
+      Subgroup.card_top, card_alt7]
   have hAeq : ψ.range = (K'.subgroupOf M0).map φ := by
     ext a
     constructor

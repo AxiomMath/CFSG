@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35HQuotSet
 public import CFSG.LargeExtraspecial.AS35HSixEightA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,15 +67,6 @@ theorem commute_of_mem_cqx_rt (hS : S.SixHyp) {r t : G} (hr : r ∈ S.DSet) (ht 
   have h2 := (Submodule.mem_inf.mp h1).2
   rw [mem_fixSpace, S.rhoL_cl htM hdQ] at h2
   exact S.conj_eq_of_cl_conj_eq hS.sixFour hS.weak ht htM hdQ h2
-
-omit [Finite G] in
-theorem conj_rt_eq_inv {r t : G} (hrr : r * r = 1) (htt : t * t = 1) :
-    t * (r * t) * t⁻¹ = (r * t)⁻¹ := by
-  have hrinv : r⁻¹ = r := inv_eq_of_mul_eq_one_right hrr
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  rw [mul_inv_rev, hrinv, htinv]
-  calc t * (r * t) * t = t * r * (t * t) := by group
-    _ = t * r := by rw [htt, mul_one]
 
 end Setting
 

@@ -152,16 +152,11 @@ theorem eight_e01_mem :
   rw [e]
   exact zsmul_mem (wL_mem_closure 1) 2
 
-theorem sum_vMinus_mul (x : Fin 24 → ℤ) : ∑ i, vMinus 0 1 i * x i = 4 * x 0 - 4 * x 1 := by
-  simp only [vMinus, eℤ, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_mul, Finset.sum_sub_distrib,
-    Pi.single_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-
 theorem coord_eq_of_hL_uL {x : LL} (hx : hL uL x = 0) : (x : Fin 24 → ℤ) 0 = (x : Fin 24 → ℤ) 1 := by
   have h8 := eight_mul_hInt allOnes_mem_C weight_mod_four' uL.2 x.2
   rw [← hL_apply, hx] at h8
   change 8 * 0 = ∑ i, vMinus 0 1 i * (x : Fin 24 → ℤ) i at h8
-  rw [sum_vMinus_mul] at h8
+  rw [Rep4371.sum_vMinus01] at h8
   omega
 
 theorem eight_smul_eq (x : Fin 24 → ℤ) (h : x 0 = x 1) :

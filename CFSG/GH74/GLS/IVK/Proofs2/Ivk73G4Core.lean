@@ -19,7 +19,7 @@ theorem center_kbar_eq_bot
   rcases hc with hL2 | he
   · obtain ⟨hs, hnc, -⟩ := Generic.S45.LAlt.hasL2Model_data hL2
     have := hs
-    exact LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   · obtain ⟨e⟩ := he
     have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     have hncA : ∃ a b : ↥(alternatingGroup (Fin 7)), a * b ≠ b * a := by
@@ -48,7 +48,7 @@ theorem Ivk73Cfg.kbar_cases
     have hcomp := h.terminal u hu2 huC
     have hev : 2 ∣ Nat.card ↥K := by
       have hc1 : Nat.card ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) = 20160 :=
-        card_eq_of_lieModel_L34 hl
+        ComponentClassification.SolMax.FiveCat.card_L3_4 hl
       have hd1 : Nat.card ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) ∣
           Nat.card (↥K ⧸ pPrimeCore 2 ↥K) := Subgroup.card_quotient_dvd_card _
       have hd2 : Nat.card (↥K ⧸ pPrimeCore 2 ↥K) ∣ Nat.card ↥K := Subgroup.card_quotient_dvd_card _
@@ -72,7 +72,7 @@ theorem odd_center_K
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hz g']
     rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at this
     exact this
-  exact Odd.of_dvd_nat (GLS.TwoThin.odd_card_pPrimeCore ↥K) (Subgroup.card_dvd_of_le hle)
+  exact Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K) (Subgroup.card_dvd_of_le hle)
 
 theorem Ivk73Cfg.exists_V (h : Ivk73Cfg N L K Q) (hodd : Odd (Nat.card (center ↥K))) :
     ∃ V : Subgroup N, V ≤ K ∧ IsElementaryAbelian 2 ↥V ∧ Nat.card ↥V = 4 := by

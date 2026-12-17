@@ -76,7 +76,7 @@ theorem cls_rel_a (hr : 4 ≤ r) (h : PerpHypR r n Y R S t)
   have hxK : c' * xi * c'⁻¹ ∈ (F.ρ j).K := by
     have := conj_mem_conjSub (n := c') hxi.1
     rwa [hij] at this
-  have hLC : (F.ρ j).K ≤ C := isUniqueInvolution_le_centralizer (F.hz j)
+  have hLC : (F.ρ j).K ≤ C := PhilipHall.Frame.le_centralizer_of_unique (F.hz j)
   have hOL : oddCoreIn (F.ρ j).K ≤ oddCoreIn C :=
     oddCoreIn_le_of_isSubnormal (h.partIHypG.cls.isSubnormal_of_uniqueInvolution (F.ρ j).hK (F.hz j))
   have hp : c' * F.a i * c'⁻¹ = (c' * xi * c'⁻¹) * (c' * xi * c'⁻¹) := by rw [hxi_eq]; group
@@ -89,7 +89,7 @@ theorem cls_rel_a (hr : 4 ≤ r) (h : PerpHypR r n Y R S t)
     apply inv_eq_of_mul_eq_one_right
     calc F.a j * (F.a j * t) = (F.a j * F.a j) * t := by group
       _ = 1 := by rw [F.a_sq j]; exact F.z_sq
-  have haiC : F.a i ∈ C := isUniqueInvolution_le_centralizer (F.hz i) (F.a_mem_K i)
+  have haiC : F.a i ∈ C := PhilipHall.Frame.le_centralizer_of_unique (F.hz i) (F.a_mem_K i)
   have hpC : c' * F.a i * c'⁻¹ ∈ C := C.mul_mem (C.mul_mem hc' haiC) (C.inv_mem hc')
   rcases hrel with h1 | h1
   · exact ⟨1, Or.inl rfl, by rw [mul_one]; exact h1.symm⟩
@@ -115,7 +115,7 @@ theorem conj_t'_mem (hr : 4 ≤ r) (h : PerpHypR r n Y R S t)
   have hφbij : Function.Bijective φ := Finite.injective_iff_bijective.mp hφinj
   let π : Equiv.Perm (Fin 4) := Equiv.ofBijective φ hφbij
   choose δ hδ hcls using fun i => cls_rel_a hr h F c hc' i (φ i) (hφ i)
-  have haiC : ∀ i, F.a i ∈ C := fun i => isUniqueInvolution_le_centralizer (F.hz i) (F.a_mem_K i)
+  have haiC : ∀ i, F.a i ∈ C := fun i => PhilipHall.Frame.le_centralizer_of_unique (F.hz i) (F.a_mem_K i)
   have hpC : ∀ i, c' * F.a i * c'⁻¹ ∈ C := fun i =>
     C.mul_mem (C.mul_mem hc' (haiC i)) (C.inv_mem hc')
   have hδW : ∀ i, δ i ∈ W := fun i => by

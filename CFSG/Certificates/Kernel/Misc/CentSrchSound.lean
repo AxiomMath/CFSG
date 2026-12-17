@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.Spor.BaseSep
 public import CFSG.Certificates.NativeSchreierEnum
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_22
 
 public section
 
@@ -69,26 +72,6 @@ theorem cs_lane {t s x v : ℕ} (hx : x < 2 ^ (t * s)) (hv : v < 2 ^ t) :
   · rw [Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hx,
       Nat.zero_add, Nat.mod_eq_of_lt hv]
 
-theorem cs_wAt (Wd l : ℕ) : wAt Wd l = Wd / 2 ^ (16 * l) % 2 ^ 16 :=
-  Orb.fld_eq Wd (16 * l) 16
-
-theorem cs_dAt {n w DP j p : ℕ} (hp : p < n) :
-    dAt n w (mask w) DP j p = pg w (mask w)
-      (Nat.land (Nat.shiftRight DP (Nat.mul (Nat.mul n w) j)) (mask (Nat.mul n w))) p := by
-  unfold dAt
-  rw [Orb.pg_eq, Orb.pg_eq, Orb.fld_eq]
-  apply cs_mod_ext
-  intro q hq
-  simp only [Nat.testBit_div_two_pow, Nat.testBit_mod_two_pow, Nat.add_eq, Nat.mul_eq]
-  have h1 : q + w * p < n * w := by
-    have : w * (p + 1) ≤ w * n := Nat.mul_le_mul_left _ hp
-    rw [Nat.mul_succ] at this
-    rw [Nat.mul_comm n w]
-    omega
-  simp only [h1, decide_true, Bool.true_and]
-  congr 1
-  ring
-
 theorem cs_prep_ppow {n w P : ℕ} {g : Equiv.Perm (Fin n)} (hn : n < 16777216)
     (hw : n + 1 < 2 ^ w) (hP : Orb.PRep n w P g) :
     ∀ e, Orb.PRep n w (ppow n w (mask w) (pidn n w) P e) (g ^ e)
@@ -97,36 +80,23 @@ theorem cs_prep_ppow {n w P : ℕ} {g : Equiv.Perm (Fin n)} (hn : n < 16777216)
     exact Orb.prep_pidn hn hw
   | e + 1 => by
     have h : ppow n w (mask w) (pidn n w) P (e + 1) =
-        pcomp n w (mask w) P (ppow n w (mask w) (pidn n w) P e) := Orb.strictN_eq _ _
+        pcomp n w (mask w) P (ppow n w (mask w) (pidn n w) P e) := QMdlK.strictN_q _ _
     rw [h, pow_succ']
     exact Orb.prep_pcomp (by omega) hP (cs_prep_ppow hn hw hP e)
-
-theorem cs_fwdW_succ (w m : ℕ) (TR : ℕ → ℕ) (Wd i p : ℕ) :
-    fwdW w m TR Wd (i + 1) p = fwdW w m TR Wd i (pg w m (TR (wAt Wd i)) p) :=
-  Orb.strictN_eq _ _
-
-theorem cs_invW_succ (w m : ℕ) (TRI : ℕ → ℕ) (Wd i a : ℕ) :
-    invW w m TRI Wd (i + 1) a = pg w m (TRI (wAt Wd i)) (invW w m TRI Wd i a) :=
-  Orb.strictN_eq _ _
 
 theorem cs_fwdW_congr (w m : ℕ) (TR : ℕ → ℕ) {Wd Wd' : ℕ} :
     ∀ i, (∀ l < i, wAt Wd l = wAt Wd' l) → ∀ p, fwdW w m TR Wd i p = fwdW w m TR Wd' i p
   | 0, _, _ => rfl
   | i + 1, h, p => by
-    rw [cs_fwdW_succ, cs_fwdW_succ, h i (Nat.lt_succ_self i),
+    rw [CentHead.fwdW_succ, CentHead.fwdW_succ, h i (Nat.lt_succ_self i),
       cs_fwdW_congr w m TR i (fun l hl => h l (Nat.lt_succ_of_lt hl))]
 
 theorem cs_invW_congr (w m : ℕ) (TRI : ℕ → ℕ) {Wd Wd' : ℕ} :
     ∀ i, (∀ l < i, wAt Wd l = wAt Wd' l) → ∀ a, invW w m TRI Wd i a = invW w m TRI Wd' i a
   | 0, _, _ => rfl
   | i + 1, h, a => by
-    rw [cs_invW_succ, cs_invW_succ, h i (Nat.lt_succ_self i),
+    rw [CentHead.invW_succ, CentHead.invW_succ, h i (Nat.lt_succ_self i),
       cs_invW_congr w m TRI i (fun l hl => h l (Nat.lt_succ_of_lt hl))]
-
-theorem cs_land7 (z : ℕ) : Nat.land z 7 < 8 := by
-  have e : Nat.land z 7 = z % 2 ^ 3 := Nat.and_two_pow_sub_one_eq_mod z 3
-  rw [e]
-  exact Nat.mod_lt _ (by norm_num)
 
 theorem cs_cases (m : ℕ) : m = 0 ∨ m = 0 + 1 ∨ ∃ e, m = e + 1 + 1 := by
   rcases m with _ | _ | e
@@ -226,7 +196,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
     unfold dOK at hd'
     simp only [Orb.bAnd_eq, Bool.and_eq_true] at hd'
     have e := Nat.eq_of_beq_eq_true (Orb.allN_iff.1 hd'.2.2 j hj)
-    rw [cs_dAt p.2, e]
+    rw [CentHead.dAt_eq p.2, e]
     exact Orb.prep_pcomp hn (cs_prep_ppow hn24 hw2 hx _) (cs_prep_ppow hn24 hw2 hy _) p
   have hDc : ∀ c : Equiv.Perm (Fin n), c * x = x * c → c * y = y * c →
       ∀ j p, Dg j (c p) = c (Dg j p) := by
@@ -320,7 +290,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
           exact ⟨rfl, h⟩
       change Bool.rec (motive := fun _ => ℕ) 0 1
         (leafOK w (mask w) Q.baseCount TR BP Wd B [X, Y]) = _
-      rw [Orb.nIf_eq]
+      rw [SlpM.chk_nIf]
       split_ifs with hL
       · symm
         refine Finset.card_eq_one.2 ⟨σ, ?_⟩
@@ -387,13 +357,13 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
         have h := hrs' r hr
         simp only [Bool.and_eq_true, Nat.ble_eq] at h
         obtain ⟨hle, heq⟩ := h
-        have hj8 := cs_land7 (Nat.shiftRight (eRel E r) 3)
+        have hj8 := land7_lt (Nat.shiftRight (eRel E r) 3)
         generalize Nat.land (eRel E r) 7 = l at hle heq ⊢
         generalize Nat.land (Nat.shiftRight (eRel E r) 3) 7 = j at hj8 heq ⊢
         have himg : imgAt w (mask w) B i (a k) l =
             ((c (Q.base.get ⟨l, by omega⟩) : Fin n) : ℕ) := by
           unfold imgAt
-          rw [Orb.nIf_eq, Orb.blt_dec]
+          rw [SlpM.chk_nIf, Orb.blt_dec]
           by_cases h : l < i
           · rw [ite_eq_left (decide_eq_true h), hBl l h (by omega), hlt l h]
           · have hli : l = i := by omega
@@ -423,7 +393,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
             roff n (Nat.mul n w) (LR i) + k := by
           rw [cs_wAt, hW3]
         unfold child
-        rw [Orb.nIf_eq, Orb.bAnd_eq, Nat.blt_eq.mpr hk, Bool.true_and]
+        rw [SlpM.chk_nIf, Orb.bAnd_eq, Nat.blt_eq.mpr hk, Bool.true_and]
         split_ifs with hr
         · refine (ih (i + 1) hpl (Nat.lor Wd (Nat.shiftLeft (roff n (Nat.mul n w) (LR i) + k)
             (16 * i))) (Nat.lor B (Nat.shiftLeft (a k) (w * i))) (σ * levT n S base i k) ?_ ?_ ?_
@@ -431,10 +401,10 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
           · exact (Q.levelSubgroup 0).mul_mem hσ
               (Q.levelSubgroup_antitone 0 i (Nat.zero_le i) (hτm k hk))
           · intro p
-            rw [cs_fwdW_succ, hwi, hTR p, cs_fwdW_congr w (mask w) TR i hwl, hfw,
+            rw [CentHead.fwdW_succ, hwi, hTR p, cs_fwdW_congr w (mask w) TR i hwl, hfw,
               Equiv.Perm.mul_apply]
           · intro q
-            rw [cs_invW_succ, hwi, cs_invW_congr w (mask w) TRI i hwl, hiv, hTRI, mul_inv_rev,
+            rw [CentHead.invW_succ, hwi, cs_invW_congr w (mask w) TRI i hwl, hiv, hTRI, mul_inv_rev,
               Equiv.Perm.mul_apply]
           · intro l hl hl'
             rw [Orb.pg_eq]
@@ -452,7 +422,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
           ∑ k ∈ Finset.range (rcnt (LR i)), if a k = p then f k else 0 := by
         intro p
         unfold tgt
-        rw [Orb.strictN_eq, hiv p]
+        rw [QMdlK.strictN_q, hiv p]
         have hakp : ∀ k < rcnt (LR i), a k = p ↔
             (lev n S base i).pts[k]! = ((σ⁻¹ p : Fin n) : ℕ) := by
           intro k hk
@@ -472,7 +442,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
         · have hblt : Nat.blt (rpos w (mask w) (Nat.mul n w) (LR i) ((σ⁻¹ p : Fin n) : ℕ))
               (rcnt (LR i)) = false := Bool.eq_false_iff.2 fun h => hk0 (Nat.blt_eq.mp h)
           unfold child
-          rw [Orb.nIf_eq, Orb.bAnd_eq, hblt, Bool.false_and, ite_eq_right Bool.false_ne_true]
+          rw [SlpM.chk_nIf, Orb.bAnd_eq, hblt, Bool.false_and, ite_eq_right Bool.false_ne_true]
           symm
           apply Finset.sum_eq_zero
           intro k hk
@@ -514,15 +484,15 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
           exact (hG2 i hi _ hcK.2.1).1
       change strictN (LR i) (fun R => level n w (mask w) (Nat.mul n w) TR TRI DP E i R Wd B
         (srch n w Q.baseCount LR TR TRI BP DP [X, Y] pl)) = _
-      rw [Orb.strictN_eq, hfib]
+      rw [QMdlK.strictN_q, hfib]
       unfold level
       obtain hm | hm | ⟨e, hm⟩ := cs_cases (emode E)
       ·
         simp only [hm, Nat.rec_zero, Orb.bAnd_eq, Bool.and_eq_true] at hEm ⊢
         obtain ⟨hl0, hd0⟩ := hEm
         have hl0' : eL E < i := Nat.blt_eq.mp hl0
-        have hj0 : eJ E < 8 := cs_land7 _
-        rw [Orb.strictN_eq, hBl (eL E) hl0' (by omega), hD (eJ E) hj0, htgt]
+        have hj0 : eJ E < 8 := land7_lt _
+        rw [QMdlK.strictN_q, hBl (eL E) hl0' (by omega), hD (eJ E) hj0, htgt]
         refine Finset.sum_congr rfl fun k hk => ?_
         rw [Finset.mem_range] at hk
         split_ifs with hak0
@@ -553,7 +523,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
             have h := hrs' r hr
             simp only [Bool.and_eq_true, Nat.ble_eq] at h
             obtain ⟨-, heq⟩ := h
-            have hj8 := cs_land7 (Nat.shiftRight (eRel E r) 3)
+            have hj8 := land7_lt (Nat.shiftRight (eRel E r) 3)
             generalize Nat.land (eRel E r) 7 = l at heq ⊢
             generalize Nat.land (Nat.shiftRight (eRel E r) 3) 7 = j at hj8 heq ⊢
             cases hb : Nat.beq l i
@@ -570,7 +540,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
         refine (hfold _ (fun p => if Nat.blt 0 (Nat.land (eM E) (Nat.shiftLeft 1 p)) = true then
           tgt n w (mask w) (Nat.mul n w) TRI DP E i (LR i) Wd B p
             (srch n w Q.baseCount LR TR TRI BP DP [X, Y] pl) else 0) (fun p s => ?_) n).trans ?_
-        · rw [Orb.nIf_eq]
+        · rw [SlpM.chk_nIf]
           split_ifs <;> simp
         · calc ∑ p ∈ Finset.range n, (if Nat.blt 0 (Nat.land (eM E) (Nat.shiftLeft 1 p)) = true
                 then tgt n w (mask w) (Nat.mul n w) TRI DP E i (LR i) Wd B p
@@ -597,7 +567,7 @@ theorem srch_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q : Ra
         simp only [hm] at ⊢
         refine (hfold _ (fun k => child n w (mask w) (Nat.mul n w) DP E i (LR i) Wd B (a k) k
           (srch n w Q.baseCount LR TR TRI BP DP [X, Y] pl)) (fun k s => ?_) (rcnt (LR i))).trans ?_
-        · rw [Orb.strictN_eq]
+        · rw [QMdlK.strictN_q]
           rfl
         · exact Finset.sum_congr rfl fun k hk => hchild k (Finset.mem_range.1 hk)
   have hfin : Nat.card ↥(Q.originalSubgroup ⊓

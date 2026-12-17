@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,36 +19,10 @@ namespace GoldAmL2T
 
 variable {D : Type*} [Group D]
 
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup D}
-    (h : A ≤ Subgroup.normalizer (B : Set D)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer h
-  have h2 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  have h3 := Subgroup.relIndex_mul_card B A
-  have h4 : B ⊓ (A ⊔ B) = B := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [← h2, ← h3, inf_comm B A]
-  ring
-
 theorem card_sup_mul_card_inf_of_le_normalizer' {A B : Subgroup D}
     (h : A ≤ Subgroup.normalizer (B : Set D)) :
     Nat.card ↥(B ⊔ A) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [sup_comm]; exact card_sup_mul_card_inf_of_le_normalizer h
-
-theorem card_eq_relIndex_mul {X Y : Subgroup D} (h : X ≤ Y) :
-    Nat.card ↥Y = X.relIndex Y * Nat.card ↥X := by
-  have := Subgroup.relIndex_mul_card X Y
-  rw [inf_of_le_left h] at this
-  exact this.symm
-
-theorem le_normalizer_of_conj_mem {H M : Subgroup D}
-    (h : ∀ g ∈ H, ∀ m ∈ M, g * m * g⁻¹ ∈ M) : H ≤ Subgroup.normalizer (M : Set D) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
+  rw [sup_comm]; exact card_sup_mul_card_inf_of_normalizes h
 
 theorem units_eq_one_of_pow_three {u : ℤˣ} (h : u ^ 3 = 1) : u = 1 := by
   rcases Int.units_eq_one_or u with rfl | rfl
@@ -127,7 +103,7 @@ theorem zpowers_inf_T : Subgroup.zpowers w ⊓ T = ⊥ := by
   rwa [Nat.card_zpowers, d.w_order] at this
 
 theorem card_H : Nat.card ↥H = 12 * Nat.card ↥N := by
-  have h1 := card_eq_relIndex_mul (pCoreOf_le 2 H)
+  have h1 := card_eq_relIndex_mul_card (pCoreOf_le 2 H)
   rw [d.vertex.relIndex_pCoreOf, d.card_Q] at h1
   omega
 

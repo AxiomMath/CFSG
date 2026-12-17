@@ -82,3 +82,46 @@ structure BFSState where
     parAll st.count chunks (orbitCheckAt tA tB st)
 
 end CFSG.Sporadic.Th.Native
+
+end
+
+namespace CFSG.KS.PK
+open CFSG.KS
+open CFSG.Sporadic.Th.Native
+
+public theorem mth_allIn_iff {lo hi : Nat} {p : Nat → Bool} :
+    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
+  unfold allIn
+  rw [Nat.all_eq_finRange_all, List.all_eq_true]
+  constructor
+  · intro h i hlo hhi
+    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
+    simpa [show lo + (i - lo) = i by omega] using this
+  · intro h ⟨k, hk⟩ _
+    simpa using h (lo + k) (by omega) (by omega)
+
+end CFSG.KS.PK
+
+namespace CFSG.KC.VecK
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Th
+
+public theorem parAll_of {n chunks : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
+    parAll n chunks p = true := by
+  unfold parAll
+  rw [List.all_eq_true]
+  intro t ht
+  simp only [List.mem_map, List.mem_range] at ht
+  obtain ⟨j, -, rfl⟩ := ht
+  change allStep j (chunks + 1) n p = true
+  unfold allStep
+  rw [Nat.all_eq_finRange_all, List.all_eq_true]
+  intro ⟨k, hk⟩ _
+  apply h
+  have h1 : (k + 1) * (chunks + 1) ≤ n + (chunks + 1) - 1 - j :=
+    (Nat.le_div_iff_mul_le (by omega)).1 hk
+  rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm] at h1
+  generalize (chunks + 1) * k = t at h1 ⊢
+  omega
+
+end CFSG.KC.VecK

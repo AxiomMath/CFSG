@@ -41,7 +41,7 @@ theorem image_componentRoots_eq_of_d4_family
       (fun x y hxy => S.ρ.injective hxy) _)).symm
   have horth : ∀ u ∈ Submodule.span ℤ Ψ, ∀ v ∈ Submodule.span ℤ (componentRoots χ j),
       iform u v = 0 := fun u hu v hv =>
-    iform_eq_zero_of_mem_span (fun x hx y hy => iform_eq_zero_of_mem_componentRoots' hij hx hy)
+    iform_eq_zero_of_mem_span (fun x hx y hy => LieType.Chevalley.iform_eq_zero_of_ne_class hij hx hy)
       hu hv
   have hle := finrank_add_finrank_le_of_orth (τ := τ) horth
   have hfΨ : Module.finrank ℤ (Submodule.span ℤ Ψ) = 4 := by
@@ -86,12 +86,12 @@ theorem image_componentRoots_eq_of_d4_family
       have hmem : D₂ b ∈ componentRoots χ j := by
         rw [← hj']
         exact ⟨D₁ b, simpleRoots_subset (e.symm b).2, rfl⟩
-      exact iform_eq_zero_of_mem_componentRoots' hij (simpleRoots_subset (e.symm a).2) hmem
+      exact LieType.Chevalley.iform_eq_zero_of_ne_class hij (simpleRoots_subset (e.symm a).2) hmem
     · show iform (D₂ a) (D₁ b) = 0
       have hmem : D₂ a ∈ componentRoots χ j := by
         rw [← hj']
         exact ⟨D₁ a, simpleRoots_subset (e.symm a).2, rfl⟩
-      exact iform_eq_zero_of_mem_componentRoots' (Ne.symm hij) hmem
+      exact LieType.Chevalley.iform_eq_zero_of_ne_class (Ne.symm hij) hmem
         (simpleRoots_subset (e.symm b).2)
     · show iform (D₂ a) (D₂ b) = iform (D₁ a) (D₁ b)
       exact S.frob.iform_eq (D₁ a) (D₁ b)

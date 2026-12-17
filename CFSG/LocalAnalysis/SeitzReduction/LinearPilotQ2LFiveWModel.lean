@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 
@@ -117,31 +120,10 @@ theorem pointRadOn_mul_self [CharP K 2] (c : Fin n) (S : Finset (Fin n))
     simp only [Pi.add_apply, Pi.zero_apply]
     rw [← two_mul, CharTwo.two_eq_zero, zero_mul], pointRadElem_zero, map_one]
 
-omit [Field K] in
-theorem eq_zero_or_eq_one_of_natCard_eq_two [Field K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  rcases eq_or_ne x 0 with h0 | h0
-  · exact Or.inl h0
-  · exact Or.inr (mul_left_cancel₀ h0 (h.trans (mul_one x).symm))
-
-theorem proj_injective_of_natCard_eq_two (hK : Nat.card K = 2) :
-    Function.Injective (LinearFlag.proj n K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, LinearFlag.ker_proj, eq_bot_iff]
-  rintro A ⟨u, -, hA⟩
-  rw [Subgroup.mem_bot]
-  have hu : (u : K) = 1 :=
-    (eq_zero_or_eq_one_of_natCard_eq_two hK (u : K)).resolve_left u.ne_zero
-  apply Subtype.ext
-  rw [hA, hu, map_one, SpecialLinearGroup.coe_one]
-
 theorem card_pointRadOn (hK : Nat.card K = 2) (c : Fin n) {S : Finset (Fin n)} (hcS : c ∉ S) :
     Nat.card (pointRadOn (K := K) c S) = 2 ^ S.card := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  rw [pointRadOn, Subgroup.card_map_of_injective (proj_injective_of_natCard_eq_two hK)]
+  rw [pointRadOn, Subgroup.card_map_of_injective (proj_injective_of_card_two hK)]
   classical
   let ext : (S → K) → Fin n → K := fun f j => if h : j ∈ S then f ⟨j, h⟩ else 0
   have hext : ∀ f, ∀ j ∉ S, ext f j = 0 := fun f j hj => by simp only [ext, dite_eq_right hj]
@@ -219,5 +201,17 @@ theorem pointRadOn_inf_centralizer [Finite K] [CharP K 2] {a b c : Fin n} (hab :
       · exact (Finset.mem_sdiff.1 hj).2
     exact blockSL_compl_le_centralizer hX₀
       (blockSL_mono hsub (pointRadOn_le_blockSL c _ hv))
+
+end CFSG.SeitzReduction.LinearPilot
+
+end
+
+namespace CFSG.SeitzReduction.LinearPilot
+open Matrix
+variable {n : ℕ} {K : Type*} [Field K]
+
+public theorem pointRadElem_inv (c : Fin n) (r : Fin n → K) :
+    (pointRadElem c r)⁻¹ = pointRadElem c (-r) :=
+  inv_eq_of_mul_eq_one_right (by rw [pointRadElem_mul, add_neg_cancel, pointRadElem_zero])
 
 end CFSG.SeitzReduction.LinearPilot

@@ -106,48 +106,11 @@ private theorem a4_eq_oTwoUpper_of_oResidual [Finite G] {X : Subgroup G} (hX : o
   rw [← a4_oResidual_two_eq_oTwoUpper]
   exact hX.symm
 
-private theorem a4_isTwoReduced_iff (M V : Subgroup G) :
-    IsTwoReduced M V ↔ CFSG.Quasithin.IsTwoReducedIn M V := by
-  constructor
-  · rintro ⟨hVM, hVn, hel, h⟩
-    have hMV : M ≤ Subgroup.normalizer (V : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hVM).mp hVn
-    refine ⟨hVM, hMV, hel, fun D hDM hMD hD => ?_⟩
-    set K : Subgroup G := M ⊓ Subgroup.centralizer (V : Set G) with hK
-    have hKM : M ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
-      CFSG.Quasithin.A4.mem_normalizer_inf (Subgroup.le_normalizer hg)
-        (CFSG.Quasithin.A4.mem_normalizer_centralizer (hMV hg))
-    have hDK : D ≤ Subgroup.normalizer (K : Set G) := hDM.trans hKM
-    have hN : K ⊔ D ≤ M := sup_le inf_le_left hDM
-    have key := h (K ⊔ D) le_sup_left hN
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hN).mpr fun g hg =>
-        Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hKM hg, hMD hg⟩) ?_
-    · exact le_sup_right.trans (key.trans inf_le_right)
-    · intro x hx
-      have hx' : x ∈ (↑K : Set G) * (↑D : Set G) := by
-        rw [← Subgroup.coe_mul_of_right_le_normalizer_left K D hDK]
-        exact hx
-      obtain ⟨c, hc, d, hd, rfl⟩ := hx'
-      obtain ⟨k, hk⟩ := hD d hd
-      obtain ⟨c', hc', hcd⟩ := CFSG.Quasithin.A4.exists_pow_mul_eq hc (hDK hd) (2 ^ k)
-      refine ⟨k, ?_⟩
-      rw [hcd]
-      exact K.mul_mem hc' ⟨M.pow_mem (hDM hd) _, hk⟩
-  · rintro ⟨hVM, hMV, hel, h⟩
-    refine ⟨hVM, Subgroup.normal_subgroupOf_of_le_normalizer hMV, hel,
-      fun N hKN hNM hNn hN => ?_⟩
-    have hMN : M ≤ Subgroup.normalizer (N : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mp hNn
-    have := h N hNM hMN fun d hd => by
-      obtain ⟨k, hk⟩ := hN d hd
-      exact ⟨k, hk.2⟩
-    exact le_inf hNM this
-
 private theorem a4_twoReducedProduct_eq (M : Subgroup G) :
     twoReducedProduct M = CFSG.Quasithin.twoReducedJoin M := by
   unfold twoReducedProduct CFSG.Quasithin.twoReducedJoin
   rw [sSup_eq_iSup]
-  simp only [Set.mem_ofPred_eq, a4_isTwoReduced_iff]
+  simp only [Set.mem_ofPred_eq, a111_isTwoReduced_iff]
 
 end Bridge
 
@@ -226,7 +189,7 @@ theorem as_A_4_2 : A_4_2 := by
         (CFSG.Quasithin.a4_2_6_2 (a4_isMaxTwoSignalizer_iff.mp hR) hN)⟩
   · intro hXN T hT R hR hNR
     obtain ⟨a, b, c, d, e, f⟩ :=
-      CFSG.Quasithin.a4_2_7 hX' (CFSG.Quasithin.A4.subnormal_le hXM) hXN hT hR hNR
+      CFSG.Quasithin.a4_2_7 hX' (IsSubnormal.le hXM) hXN hT hR hNR
     exact ⟨a, fun S hS => a4_isMaxTwoSignalizer_iff.mpr (b S hS),
       a4_isMaxTwoSignalizer_iff.mpr (b R a), a4_isMaxTwoSignalizer_iff.mpr c, (d R).mp c, e, f⟩
 
@@ -360,7 +323,7 @@ theorem as_A_4_11 : A_4_11 := by
   have T := CFSG.Quasithin.a4_11 hFM' (a4_eq_oTwoUpper_of_oResidual hX) hXM hchief
   have e1 : (∃ V : Subgroup G, IsTwoReduced M V ∧ ⁅V, X⁆ ≠ ⊥) ↔
       ∃ V : Subgroup G, CFSG.Quasithin.IsTwoReducedIn M V ∧ ⁅V, X⁆ ≠ ⊥ := by
-    simp only [a4_isTwoReduced_iff]
+    simp only [a111_isTwoReduced_iff]
   refine ⟨?_, ?_⟩
   · rw [a4_inClassXf_iff, e1]
     exact T.out 1 2

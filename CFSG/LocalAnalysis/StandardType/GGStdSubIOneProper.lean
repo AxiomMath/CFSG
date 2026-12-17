@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -11,28 +15,6 @@ open CFSG.Assembly TableB
 section Config
 
 variable {G : Type} [Group G]
-
-theorem center_eq_bot_of_marking {L : Subgroup G} (hL : commutator L = ⊤) {R : Type} [Group R]
-    (θ : L ⧸ Subgroup.center L ≃* R) : Subgroup.center R = ⊥ := by
-  have : Group.IsPerfect L := ⟨hL⟩
-  have hZ := Group.IsPerfect.center_quotient_center_eq_bot L
-  rw [eq_bot_iff]
-  intro r hr
-  have h1 : θ.symm r ∈ Subgroup.center (L ⧸ Subgroup.center L) := by
-    rw [Subgroup.mem_center_iff] at hr ⊢
-    intro q
-    apply θ.injective
-    rw [map_mul, map_mul, θ.apply_symm_apply]
-    exact hr (θ q)
-  rw [hZ, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  simpa using congrArg θ h1
-
-theorem mulAut_conj_apply_eq {R : Type} [Group R] (φ : MulAut R) (r : R) :
-    MulAut.conj (φ r) = φ * MulAut.conj r * φ⁻¹ := by
-  ext s
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.apply_inv_self]
 
 variable [Finite G]
 
@@ -142,7 +124,7 @@ theorem ggNormTwoR_or_delta {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : Subgro
       exact ⟨k, Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hc)⟩
     · rintro _ ⟨b, rfl⟩ l hl
       show MulAut.conj (ggQuotHom θ (ggGamma L hBN b l)) ∈ Θ
-      rw [← ggBeta_ggQuotHom L hBN θ b l, mulAut_conj_apply_eq, ggBeta_eq]
+      rw [← ggBeta_ggQuotHom L hBN θ b l, conj_apply_mulAut, ggBeta_eq]
       exact hΘB b b.2 _ hl
 
 theorem ggStdSubPre_of_endNode {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G}
@@ -168,12 +150,12 @@ theorem ggStdSubPre_of_endNode {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G}
     rw [hD, inf_centralizer_sup_zpowers hLx]
     exact map_ggFix_ggGamma L hBN d
   have hDB : D ≤ B := sup_le (Subgroup.zpowers_le.mpr hxB) (Subgroup.zpowers_le.mpr d.2)
-  refine ⟨hDB, isElemAbelian_mono hS.1.1 hDB,
+  refine ⟨hDB, RankThree.PartTwo.Sec5.isElemAbelian_of_le hS.1.1 hDB,
     card_zpowers_sup_zpowers hp hS.1.1 hxB d.2 hS.2.2.1 hdx,
     Subgroup.mem_sup_left (Subgroup.mem_zpowers x), ?_, ?_, ?_⟩
   · rw [← hfix, largeEvenLayer_map_of_injective _ L.subtype_injective]
   · rw [← hfix]
-    exact isComponentOf_map_of_injective _ L.subtype_injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ L.subtype_injective hcomp
   · apply le_antisymm
     · refine le_inf hDB (sup_le ?_ ?_)
       · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
@@ -236,11 +218,6 @@ theorem inf_centralizer_le_of_centEnd {p : ℕ} (hp : p.Prime) {B Bs : Subgroup 
   rw [he]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hmem)
     (Subgroup.mem_sup_right (Subgroup.zpow_mem_zpowers _ _))
-
-theorem zpow_apply_eq_self_of_apply_eq {H : Type*} [Group H] {φ : MulAut H} {j : H}
-    (h : φ j = j) (k : ℤ) : (φ ^ k) j = j := by
-  have hφ : φ ∈ MulAction.stabilizer (MulAut H) j := MulAction.mem_stabilizer_iff.mpr h
-  exact MulAction.mem_stabilizer_iff.mp (Subgroup.zpow_mem _ hφ k)
 
 theorem ggIsEndNode_of_stdSubPre {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G}
     {L : Subgroup G} (hS : LargeEvenSStar p B x L) (hBN : B ≤ Subgroup.normalizer (L : Set G))
@@ -314,7 +291,7 @@ theorem ggIsEndNode_of_stdSubPre {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : 
       have hjfix : ggGamma L hBN d j = j :=
         mem_ggFix.mp ((sSup_le fun K hK => hK.1 :
           LargeEvenLayer (ggFix (ggGamma L hBN d)) ≤ ggFix (ggGamma L hBN d)) hj)
-      exact zpow_apply_eq_self_of_apply_eq hjfix k
+      exact zpow_apply_eq_self hjfix k
   · rw [hK₁]
     exact ⟨(LargeEvenLayer (ggFix (ggGamma L hBN d))).equivMapOfInjective _ L.subtype_injective⟩
 
@@ -383,12 +360,12 @@ theorem ggGamma_endNode_hyps {p r : ℕ} {B Bs : Subgroup G} {x : G} {L : Subgro
       ⟨⟨b, hBs.1 hb⟩, hAE.le ⟨⟨b, hb⟩, hγγs ⟨b, hb⟩⟩, rfl⟩
     have hBne : B ≠ E₂ := by
       intro heq
-      obtain ⟨φ, hφE, hφA⟩ := IsConcreteLE.exists_of_lt hAE
+      obtain ⟨φ, hφE, hφA⟩ := exists_mem_notMem_of_lt hAE
       obtain ⟨e₀, rfl⟩ := hEAs hφE
       have he₀ : (e₀ : G) ∈ E₂ := ⟨e₀, hφE, rfl⟩
       rw [← heq] at he₀
       exact hφA ⟨⟨e₀, he₀⟩, hγγs ⟨e₀, he₀⟩⟩
-    have hE₂A : IsElemAbelian p E₂ := isElemAbelian_mono hBs.2.1 hE₂Bs
+    have hE₂A : IsElemAbelian p E₂ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs.2.1 hE₂Bs
     have hE₂N : E₂ ≤ Subgroup.normalizer ((U.map L.subtype : Subgroup G) : Set G) := by
       rw [Subgroup.le_normalizer_iff]
       rintro _ ⟨e, he, rfl⟩ _ ⟨u, hu, rfl⟩

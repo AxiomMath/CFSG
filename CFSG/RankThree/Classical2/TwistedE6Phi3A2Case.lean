@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -42,26 +44,6 @@ theorem commutator_sup_le_of_comm {G : Type*} [Group G] {H Q : Subgroup G}
   exact hc h₂ hh₂ _ hw
 
 variable {Ω : Type} [Field Ω]
-
-theorem torusGroup_le_normalizer_rootSpan {S : Set (Fin Tag.E6.rank → ℤ)}
-    (hS : ∀ α ∈ S, IsRoot Tag.E6 α) :
-    torusGroup Tag.E6 Ω ≤ Subgroup.normalizer (rootSpan Tag.E6 Ω S : Set (ModGL Tag.E6 Ω)) := by
-  intro h hh
-  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-  have hmap := map_rootSpan_of_forall (f := (MulAut.conj (rootDiagUnit Tag.E6 a)).toMonoidHom)
-    (S := S) fun α hα => map_conj_rootDiagUnit_rootSubgroup a (hS α hα)
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hmap]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← hmap] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := (MulAut.conj (rootDiagUnit Tag.E6 a)).injective hzy
-    rw [← this]
-    exact hz
 
 theorem exists_eq_scalar_of_commute_conj {n : ℕ} (A B : GL (Fin n) Ω)
     (h : ∀ (i j : Fin n) (hij : i ≠ j),
@@ -254,7 +236,7 @@ theorem phi3_A2_case [IsAlgClosure K Ω] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
   set e₂ := MulEquiv.ofBijective e₂₀ he₂
   have hqsP : CFSG.IsQuasisimple
       ↥(rootSpan Tag.E6 Ω (torusRootKernel x) ⊓ phi3FixedGroup Ω Fr) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hqsΦ
+    LocalCores.isQuasisimple_of_mulEquiv e.symm hqsΦ
   have : Group.IsPerfect ↥(rootSpan Tag.E6 Ω (torusRootKernel x) ⊓ phi3FixedGroup Ω Fr) :=
     hqsP.1
   have hPP : ⁅rootSpan Tag.E6 Ω (torusRootKernel x) ⊓ phi3FixedGroup Ω Fr,
@@ -271,7 +253,7 @@ theorem phi3_A2_case [IsAlgClosure K Ω] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
     exact le_inf (inf_le_left.trans (hCR.trans hRG)) inf_le_right
   have hHN : torusGroup Tag.E6 Ω ≤
       Subgroup.normalizer (rootSpan Tag.E6 Ω (torusRootKernel x) : Set (ModGL Tag.E6 Ω)) :=
-    torusGroup_le_normalizer_rootSpan fun α hα => hα.1
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 fun α hα => hα.1
   have hPD : rootSpan Tag.E6 Ω (torusRootKernel x) ⊓ phi3FixedGroup Ω Fr ≤
       phi3CStar K σ Ω g ⊓ Subgroup.centralizer {x} :=
     le_inf hPC (inf_le_left.trans (rootSpan_torusRootKernel_le_centralizer hxH))
@@ -375,7 +357,7 @@ theorem phi3_A2_case [IsAlgClosure K Ω] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
       rwa [show n⁻¹ * (n * z * n⁻¹) * n⁻¹⁻¹ = z by group] at h3
     exact mul_mem hh hzH
   refine ⟨⟨k₀, fun c => by rw [RingHom.mem_eqLocusField, RingHom.id_apply],
-      ⟨e.trans e₂.symm⟩⟩, hqsP, (natCard_center_eq_of_mulEquiv e).trans hcardΦ, hPC, hDD, hC6,
+      ⟨e.trans e₂.symm⟩⟩, hqsP, (card_center_congr e).trans hcardΦ, hPC, hDD, hC6,
     fun y hy => ⟨hC6 ⟨hDle hy.1, hy.2⟩, hCR hy.1.1⟩⟩
 
 end A2Case

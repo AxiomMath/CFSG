@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53E
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5TypesC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ theorem conj_z_mem_center {w b : G} (hwQ : w ∈ Q)
   have hcwz : w * z = z * w := h.zS w (h.QS hwQ)
   have hzS₀ : z ∈ S ⊓ centralizer ({w} : Set G) :=
     mem_inf.mpr ⟨h.zS_mem, mem_centralizer_singleton_iff.mpr hcwz.symm⟩
-  refine ⟨conj_mem_of_mem_normalizer hb hzS₀, fun s hs => ?_⟩
+  refine ⟨conj_inv_mem_of_mem_normalizer hb hzS₀, fun s hs => ?_⟩
   have h1 : b * s * b⁻¹ ∈ S ⊓ centralizer ({w} : Set G) := (mem_normalizer_iff.mp hb s).mp hs
   have h2 := h.zS _ (mem_inf.mp h1).1
   calc s * (b⁻¹ * z * b) = b⁻¹ * ((b * s * b⁻¹) * z) * b := by group
@@ -93,7 +94,7 @@ theorem zb_not_mem_lin (hD : Foote5AutData 𝕊 Lin)
           _ = z * b := by group)
       have hwtC : w * t ∈ coreActionKernel L := by
         rw [← hbw]
-        exact conj_mem_of_mem_normalizer (normalizer_le_normalizer_coreActionKernel L
+        exact conj_inv_mem_of_mem_normalizer (normalizer_le_normalizer_coreActionKernel L
           (h.centralizer_le_normalizer hbz)) (h.Q_le hwQ)
       have hwtQ : w * t ∈ Q := by
         rw [← h.inf_coreActionKernel]

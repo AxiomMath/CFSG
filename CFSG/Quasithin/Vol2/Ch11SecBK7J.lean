@@ -44,7 +44,7 @@ theorem factSp4Root_holds : FactSp4Root := by
         rw [SecA.conjV_apply_coe, hv', Subgroup.mem_centralizer_iff.mp hvW w hw,
           mul_inv_cancel_right])
       have h2 := congrArg f h1
-      rw [hq, hf.act4, KA.gconj_mulVec_sp] at h2
+      rw [hq, hf.act4, SecA.C11P9B.mat_conj_mulVec] at h2
       have h3 := congrArg (fun x => mat 2 K g⁻¹ *ᵥ x) h2
       simpa only [mat_inv_mulVec] using h3
     obtain ⟨c, hc⟩ := exists_trv_of_qSp_fix hkP hfix
@@ -89,10 +89,10 @@ theorem factSp4Root_holds : FactSp4Root := by
       calc w * u = w * u * w⁻¹ * w := by group
         _ = u * w := by rw [h2]
   refine ⟨mQuot_eq_of_iff hf hK hy0 hC, ?_⟩
-  obtain ⟨l, hl0, hl1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hfl.two_le hK
+  obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hfl.two_le hK
   have hsq : ∀ u : ↥V, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hfl.elem.2 u u.2)
   refine le_commutator_of_le_acomm (le_acomm hf fix_of_autOn
-    (commV_autOn_eq_top hfl.le_normalizer hfl.commutator_eq) hsq hl0 hl1 hy0) ?_
+    (BK4.commV_autOn_top hfl.le_normalizer hfl.commutator_eq) hsq hl0 hl1 hy0) ?_
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨c', u, rfl⟩
   obtain ⟨w, hw, hw'⟩ := hall c'

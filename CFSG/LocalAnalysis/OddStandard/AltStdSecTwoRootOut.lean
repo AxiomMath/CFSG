@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoRoot
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,9 +41,9 @@ theorem ofSubtype_comm_of_fixFin {τ : Perm (Fin n)} (π : Perm ↥(fixFin τ)) 
   · exact Or.inl (Perm.ofSubtype_apply_of_not_mem π hi)
 
 theorem card_fixFin_mul_of_disjoint {σ₁ σ₂ : Perm (Fin n)} (hd : σ₁.Disjoint σ₂) :
-    (fixFin (σ₁ * σ₂)).card + σ₁.support.card + σ₂.support.card = n := by
-  have h := card_fixFin_add_card_support (σ₁ * σ₂)
-  rw [hd.card_support_mul] at h
+    (fixFin (σ₁ * σ₂)).card + σ₁.supportFinset.card + σ₂.supportFinset.card = n := by
+  have h := AltStdCycTwo.StageF.card_fixFin_add_card_support (σ₁ * σ₂)
+  rw [hd.card_supportFinset_mul] at h
   omega
 
 end Perm
@@ -310,7 +312,7 @@ theorem exists_conj_mul_of_wreath {t b : X} {B : Subgroup X} {m : ℕ} (hm : 5 �
   set k' : X := t * k * t⁻¹ with hk'def
   have hk'K' : k' ∈ K' := ⟨k, hkK, by simp [hk'def, MulAut.conj_apply]⟩
   have hkk' : k * k' = k' * k := (mem_centralizer_iff.1 (hKle hkK) k' hk'K').symm
-  have hcenter : center K = ⊥ := center_eq_bot_of_alt (by omega) eK
+  have hcenter : center K = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eK
   have hKinf : ∀ y : X, y ∈ K → y ∈ K' → y = 1 := by
     intro y hyK hyK'
     have hy : (⟨y, hyK⟩ : K) ∈ center K := by
@@ -421,7 +423,7 @@ theorem exists_partner_of_symOutcome (h : Setting G L n) (d : Cyc L Q z) (T : Sh
     obtain ⟨σ, hβ, hmk⟩ := mk_eq_twoTheta_or h d T e hx hτ hzx hb hbx
     set Ψ : Perm ↥(fixFin (permOf h d e hx)) →* Perm (Fin (n - 2 + 2)) :=
       ε.symm.toMonoidHom.comp (twoTheta h d T e hx) with hΨ
-    have hFcard : (fixFin (permOf h d e hx)).card = n - 2 := card_fixFin_of_isSwap hτ
+    have hFcard : (fixFin (permOf h d e hx)).card = n - 2 := AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ
     have hinj : Function.Injective Ψ :=
       ε.symm.injective.comp (twoTheta_injective h d T e hx hτ)
     have hcomm : ∀ π, Ψ π * τ₀ = τ₀ * Ψ π := by
@@ -455,7 +457,7 @@ theorem exists_partner_of_symOutcome (h : Setting G L n) (d : Cyc L Q z) (T : Sh
     rcases hβ with h1 | h1
     · left
       rw [h1]
-      exact card_fixFin_of_isSwap hσ'
+      exact AltStdCycTwo.Two.card_fixFin_of_isSwap' hσ'
     · right
       have hd : (Perm.ofSubtype σ).Disjoint (permOf h d e hx) := by
         intro i
@@ -463,7 +465,7 @@ theorem exists_partner_of_symOutcome (h : Setting G L n) (d : Cyc L Q z) (T : Sh
         · exact Or.inr (mem_fixFin.1 hi)
         · exact Or.inl (Perm.ofSubtype_apply_of_not_mem σ hi)
       have h3 := card_fixFin_mul_of_disjoint hd
-      rw [Perm.card_support_eq_two.2 hσ', Perm.card_support_eq_two.2 hτ] at h3
+      rw [Perm.card_supportFinset_eq_two.2 hσ', Perm.card_supportFinset_eq_two.2 hτ] at h3
       rw [h1]
       omega
 
@@ -479,7 +481,7 @@ theorem exists_partner_of_wreathOutcome (h : Setting G L n) (d : Cyc L Q z) (T :
   obtain ⟨hx2, -, -⟩ := swap_elt_facts h d T e hx hτ
   have hz2 : z * z = 1 := d.mul_self
   set F : Finset (Fin n) := fixFin (permOf h d e hx) with hF
-  have hFcard : F.card = n - 2 := card_fixFin_of_isSwap hτ
+  have hFcard : F.card = n - 2 := AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ
   obtain ⟨a₁, ha₁, a₂, ha₂, h12⟩ := Finset.one_lt_card.1 (show 1 < F.card by omega)
   have ha₂' : a₂ ∈ F.erase a₁ := Finset.mem_erase.2 ⟨h12.symm, ha₂⟩
   have h34 : 1 < ((F.erase a₁).erase a₂).card := by
@@ -617,12 +619,12 @@ theorem exists_partner_of_wreathOutcome (h : Setting G L n) (d : Cyc L Q z) (T :
       by_cases hi : i ∈ F
       · exact Or.inr (mem_fixFin.1 hi)
       · exact Or.inl ((mem_altSub.1 hδF).2 i hi)
-    have hsuppδ : δ.support.card = 4 := by
-      rw [hδ, hdisj12.card_support_mul, card_support_swap h12, card_support_swap h34']
+    have hsuppδ : δ.supportFinset.card = 4 := by
+      rw [hδ, hdisj12.card_supportFinset_mul, card_supportFinset_swap h12, card_supportFinset_swap h34']
     rcases hbza with h1 | h1
     · left
       have hpb : permOf h d e hb = δ := (permOf_congr' h1 hb hza h d e).trans hpza
-      have h3 := card_fixFin_add_card_support (permOf h d e hb)
+      have h3 := AltStdCycTwo.StageF.card_fixFin_add_card_support (permOf h d e hb)
       rw [hpb, hsuppδ] at h3
       rw [hpb]
       omega
@@ -631,7 +633,7 @@ theorem exists_partner_of_wreathOutcome (h : Setting G L n) (d : Cyc L Q z) (T :
       have hpb : permOf h d e hb = δ * permOf h d e hx :=
         (permOf_congr' h1 hb hzax h d e).trans (by rw [permOf_mul h d e hza hx hzax, hpza])
       have h3 := card_fixFin_mul_of_disjoint hdτ
-      rw [hsuppδ, Perm.card_support_eq_two.2 hτ] at h3
+      rw [hsuppδ, Perm.card_supportFinset_eq_two.2 hτ] at h3
       rw [hpb]
       omega
 

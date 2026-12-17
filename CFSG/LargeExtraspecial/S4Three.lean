@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S4Weak
 public import CFSG.LargeExtraspecial.S4Lin
 public import CFSG.LargeExtraspecial.S4Restrict
 public import CFSG.LargeExtraspecial.S4Span
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,7 +66,7 @@ theorem lemma_4_3_core (H : Hyp4 S g) (H11 : Cons311 S g) (h : S.M) {D : Subgrou
   set w := (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl b) - S.cl b with hwdef
   have hwfix : w ∈ fixSub S (S.Lbar g) := by
     intro s hs
-    have hst : s * t = t * s := Lbar_comm S haQ hs htL
+    have hst : s * t = t * s := Setting.Lbar_comm S haQ hs htL
     have e1 : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl b)) =
         (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl b)) := by
       rw [← coe_mul_apply, hst, coe_mul_apply]
@@ -72,7 +75,7 @@ theorem lemma_4_3_core (H : Hyp4 S g) (H11 : Cons311 S g) (h : S.M) {D : Subgrou
     · rw [h1]
     · rw [h1, ← coe_mul_apply, htt]
       change S.cl b - (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl b) = _
-      rw [OrthoF2.vec_sub, OrthoF2.vec_sub, add_comm]
+      rw [e_sub, e_sub, add_comm]
   have hw0 : w ≠ 0 := by
     intro hw0
     have htb : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl b) = S.cl b := sub_eq_zero.mp hw0
@@ -80,15 +83,15 @@ theorem lemma_4_3_core (H : Hyp4 S g) (H11 : Cons311 S g) (h : S.M) {D : Subgrou
       rcases hact s hs with h1 | h1
       · exact h1
       · rw [h1, htb]
-    rw [H.fixSub_eq, mem_span_cl_iff] at hbfix
+    rw [H.fixSub_eq, mem_span_singleton_iff] at hbfix
     rcases hbfix with h0 | h1
-    · exact cl_conj_z_ne_zero S hbQ (conj_ne_z' S h.2 H.conj_ne) h0
+    · exact Setting.cl_conj_z_ne_zero S hbQ (conj_ne_z' S h.2 H.conj_ne) h0
     · rcases (S.cl_eq_cl_iff haQ hbQ).mp h1.symm with h2 | h2
       · exact hbQa (h2 ▸ (S.conjBy g).z_mem_QG)
       · exact hbQa (h2 ▸ mul_mem (S.conjBy g).z_mem_QG
           (S.z_mem_Qa_of_mem_QG rfl haQ H.conj_ne))
   have hwa : w = S.cl a := by
-    rw [H.fixSub_eq, mem_span_cl_iff] at hwfix
+    rw [H.fixSub_eq, mem_span_singleton_iff] at hwfix
     exact hwfix.resolve_left hw0
   have hLb : ∀ s ∈ S.Lbar g, (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl b) - S.cl b ∈
       (ZMod 2) ∙ S.cl a := by
@@ -144,7 +147,7 @@ theorem lemma_4_3_core (H : Hyp4 S g) (H11 : Cons311 S g) (h : S.M) {D : Subgrou
     calc finrank (ZMod 2) (fixSpaceOf ψ.range) ≤
           finrank (ZMod 2) ((ZMod 2) ∙ (⟨S.cl a, haU⟩ : U)) := Submodule.finrank_mono hle
       _ = 1 := finrank_span_singleton fun h0 =>
-          cl_conj_z_ne_zero S haQ H.conj_ne (congrArg Subtype.val h0)
+          Setting.cl_conj_z_ne_zero S haQ H.conj_ne (congrArg Subtype.val h0)
   have hbP : S.cl b ∉ P := by
     intro hbP
     obtain ⟨x, hx, hxQ, hxb⟩ := S.mem_clSub_iff.mp hbP
@@ -156,13 +159,13 @@ theorem lemma_4_3_core (H : Hyp4 S g) (H11 : Cons311 S g) (h : S.M) {D : Subgrou
     rw [eq_bot_iff]
     intro v hv
     obtain ⟨hvP, hvb⟩ := Submodule.mem_inf.mp hv
-    rcases mem_span_cl_iff.mp hvb with h0 | h1
+    rcases mem_span_singleton_iff.mp hvb with h0 | h1
     · exact h0 ▸ Submodule.zero_mem _
     · exact absurd (h1 ▸ hvP) hbP
   have hUdim : finrank (ZMod 2) U = S.width + 1 := by
     have h1 := Submodule.finrank_sup_add_finrank_inf_eq P ((ZMod 2) ∙ S.cl b)
     rw [hinf, finrank_bot, add_zero, hPdim,
-      finrank_span_singleton (cl_conj_z_ne_zero S hbQ (conj_ne_z' S h.2 H.conj_ne))] at h1
+      finrank_span_singleton (Setting.cl_conj_z_ne_zero S hbQ (conj_ne_z' S h.2 H.conj_ne))] at h1
     exact h1
   have hn := H.two_lt_width
   omega

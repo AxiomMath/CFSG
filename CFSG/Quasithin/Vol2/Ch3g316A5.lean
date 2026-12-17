@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3n317A5
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -78,8 +81,8 @@ theorem a5Gen_fourGroup_le_autI {H T K D : Subgroup G}
     rw [hωinv, hω, ← elt_mul, ← elt_mul]
   have hωP : ∀ q ∈ autI hV P, ω * q * ω⁻¹ ∈ autI hV P := by
     intro q hq
-    obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup (A := autI hV P ⊓ altOf L θ)
-      (B := autI hV P ⊓ Subgroup.centralizer (L : Set (MulAut (IntMod V hV))))
+    obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := autI hV P ⊓ altOf L θ)
+      (R := autI hV P ⊓ Subgroup.centralizer (L : Set (MulAut (IntMod V hV))))
       (fun x hx y hy => Subgroup.mem_centralizer_iff.mp hy.2 x (altOf_le hx.2)) (hdec hq)
     have hw'c : ω * w' = w' * ω := Subgroup.mem_centralizer_iff.mp hw'.2 _ (elt_mem _)
     have e : ω * (w * w') * ω⁻¹ = (ω * w * ω⁻¹) * w' := by
@@ -211,7 +214,7 @@ theorem a5_gen {H T M₂ V D : Subgroup G} (hV : IsElemAbelian 2 V)
     obtain ⟨g, hgK, rfl⟩ := (mem_autI hV).1 hφ
     have hKD' : K ≤ ((⨆ L ∈ I, alt L).comap (convI hV)).map
         (Subgroup.normalizer (V : Set G)).subtype := by
-      rw [hKdef, F6.twoResidual_eq_oTwoUpper, oTwoUpper, Subgroup.closure_le]
+      rw [hKdef, H13.twoResidual_eq_oTwoUpper_bridge, oTwoUpper, Subgroup.closure_le]
       rintro x ⟨hxH, hxo⟩
       refine ⟨⟨x, hHN hxH⟩, ?_, rfl⟩
       show convI hV ⟨x, hHN hxH⟩ ∈ ⨆ L ∈ I, alt L

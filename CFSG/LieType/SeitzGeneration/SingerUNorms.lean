@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusUDefs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -81,38 +83,6 @@ theorem singer_seq_no_reflection {F : Type} [Field F] {p : ℕ} (hp5 : 5 ≤ p)
     linear_combination (-1 : F) * hA - n * hB'
   exact hn2 (mul_left_cancel₀ hNx0 key)
 
-theorem singerU_nat_sq_sub_one (q : ℕ) (hq : 1 ≤ q) : q * q - 1 = (q - 1) * (q + 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  rw [Nat.add_sub_cancel, show (m + 1) * (m + 1) = m * (m + 1 + 1) + 1 by ring,
-    Nat.add_sub_cancel]
-
-theorem singerU_norm_eq_pow (h : UnitaryFieldData ℓ f K) (x : K) :
-    h.norm x = x ^ (ℓ ^ f + 1) := by
-  rw [UnitaryFieldData.norm, UnitaryFieldData.bar_apply, pow_succ']
-
-theorem singerU_norm_fixed (h : UnitaryFieldData ℓ f K) (x : K) :
-    h.bar (h.norm x) = h.norm x := by
-  rw [UnitaryFieldData.norm, map_mul, h.bar_bar, mul_comm]
-
-theorem singerU_norm_mul (h : UnitaryFieldData ℓ f K) (x y : K) :
-    h.norm (x * y) = h.norm x * h.norm y := by
-  simp only [UnitaryFieldData.norm, map_mul]
-  ring
-
-theorem singerU_norm_pow (h : UnitaryFieldData ℓ f K) (x : K) (k : ℕ) :
-    h.norm (x ^ k) = h.norm x ^ k := by
-  simp only [UnitaryFieldData.norm, map_pow]
-  rw [mul_pow]
-
-theorem singerU_bar_eq_inv_of_norm_one (h : UnitaryFieldData ℓ f K) {x : K}
-    (hx : h.norm x = 1) : h.bar x = x⁻¹ := by
-  have hx' : x * h.bar x = 1 := hx
-  exact eq_inv_of_mul_eq_one_right hx'
-
-theorem singerU_norm_ne_zero (h : UnitaryFieldData ℓ f K) {x : K} (hx : x ≠ 0) :
-    h.norm x ≠ 0 :=
-  mul_ne_zero hx ((map_ne_zero h.bar).2 hx)
-
 theorem singerU_pow_card_of_fixed (h : UnitaryFieldData ℓ f K) {x : K} (hx : h.bar x = x) :
     x ^ (ℓ ^ f) = x := by
   rw [← UnitaryFieldData.bar_apply]
@@ -133,7 +103,7 @@ theorem singerU_exists_norm_one_eval_ne (h : UnitaryFieldData ℓ f K) {P : Poly
   have hcardK : Nat.card Kˣ = ℓ ^ f * ℓ ^ f - 1 := by
     rw [Nat.card_units, h.card, two_mul, pow_add]
   have hord : orderOf g = (ℓ ^ f - 1) * (ℓ ^ f + 1) := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcardK, singerU_nat_sq_sub_one _ hq1]
+    rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcardK, nat_mul_self_sub_one _ hq1]
   have hq1' : 0 < ℓ ^ f - 1 := by omega
   have hdvd : ℓ ^ f - 1 ∣ orderOf g := ⟨ℓ ^ f + 1, hord⟩
   have hou : orderOf (g ^ (ℓ ^ f - 1)) = ℓ ^ f + 1 := by
@@ -177,7 +147,7 @@ theorem singerU_exists_norm_eq_of_fixed (h : UnitaryFieldData ℓ f K) {n : K}
   have hcardK : Nat.card Kˣ = ℓ ^ f * ℓ ^ f - 1 := by
     rw [Nat.card_units, h.card, two_mul, pow_add]
   have hord : orderOf g = (ℓ ^ f - 1) * (ℓ ^ f + 1) := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcardK, singerU_nat_sq_sub_one _ hq1]
+    rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcardK, nat_mul_self_sub_one _ hq1]
   have hnq : n ^ (ℓ ^ f) = n := singerU_pow_card_of_fixed h hn
   have hn1 : n ^ (ℓ ^ f - 1) = 1 := by
     have h1 : n * n ^ (ℓ ^ f - 1) = n * 1 := by
@@ -261,7 +231,7 @@ theorem singerU_exists_norm_one_good (h : UnitaryFieldData ℓ f K) (hq : 10 ≤
     intro h0
     rw [h0, UnitaryFieldData.norm, zero_mul] at hρ
     exact zero_ne_one hρ
-  have hbar := singerU_bar_eq_inv_of_norm_one h hρ
+  have hbar := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGen.U3Gen.bar_eq_inv_of_norm_one h hρ
   have hN : h.norm (1 + ρ) = (1 + ρ) * (1 + ρ⁻¹) := by
     rw [UnitaryFieldData.norm, map_add, map_one, hbar]
   have hinv : ρ * ρ⁻¹ = 1 := mul_inv_cancel₀ hρ0
@@ -398,9 +368,9 @@ theorem singerU_exists_norm_eq_good (h : UnitaryFieldData ℓ f K) {p : ℕ} (hp
     rw [h0, UnitaryFieldData.norm, zero_mul] at hζN
     exact zero_ne_one hζN
   refine ⟨ε₀ * ζ, ?_, ?_⟩
-  · rw [singerU_norm_mul, hε₀, hζN, mul_one]
+  · rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, hε₀, hζN, mul_one]
   · intro H
-    rw [map_mul, singerU_bar_eq_inv_of_norm_one h hζN] at H
+    rw [map_mul, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGen.U3Gen.bar_eq_inv_of_norm_one h hζN] at H
     apply hζQ
     obtain ⟨k, hk⟩ : ∃ k, p - 1 = k := ⟨_, rfl⟩
     have hpk : k + 1 = p := by have := hp.pos; omega
@@ -441,7 +411,7 @@ theorem singerU_not_pow_norm_one_iff (h : UnitaryFieldData ℓ f K) {p : ℕ} (h
       apply hc0
       rw [← hz, h0, zero_pow hp.ne_zero]
     have hnp : h.norm z ^ p = 1 := by
-      rw [← singerU_norm_pow, hz, hc]
+      rw [← RankThree.PartTwo.Sec4.WitnessU4.unitaryNorm_pow, hz, hc]
     exact singerU_fixed_pow_eq_one h hp hp5 hpq (singerU_norm_fixed h z)
       (singerU_norm_ne_zero h hz0) hnp
   · rintro hno ⟨μ, -, hμ⟩
@@ -461,15 +431,6 @@ theorem singerU_ne_one_neg_one_of_not_pow (h : UnitaryFieldData ℓ f K) {p : �
 theorem singerU_mulVec_single_apply {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (k i : Fin m) :
     (M *ᵥ Pi.single k 1) i = M i k := by
   simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-
-theorem singerU_diagonal_mulVec_single {m : ℕ} (c : Fin m → K) (i : Fin m) :
-    Matrix.diagonal c *ᵥ Pi.single i 1 = c i • Pi.single i 1 := by
-  funext k
-  rw [Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-  by_cases hk : k = i
-  · subst hk
-    simp
-  · simp [hk]
 
 theorem singerU_monomial_diag_of_cubic {n : ℕ} {a b : K} (hab : a * b = 1)
     (h0 : a + b ≠ 0) (h1 : a + b + 1 ≠ 0) (h2 : a + b + 2 ≠ 0)

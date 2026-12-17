@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapTwF4
 public import CFSG.LocalAnalysis.StandardType.GGTwistedF4Diag
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
 public import CFSG.LieType.Simplicity.TitsModel
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,28 +20,6 @@ open CFSG.Assembly CFSG.StandardType CFSG.Blueprint CFSG.LieType.Ree CFSG.Bluepr
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField
 open scoped commutatorElement
 
-
-theorem sq_mem_commutator_reeFixed {k : Type} [Field k] [Finite k] [CharP k ReeTag.F4.prime]
-    (hk : Nat.card k = 2)
-    (g : reeFixed ReeTag.F4 k 0) : g ^ 2 ∈ commutator (reeFixed ReeTag.F4 k 0) := by
-  set T := CFSG.LieType.Simplicity.titsData k hk
-  set N := commutator (reeFixed ReeTag.F4 k 0) with hN
-  have htop := T.commutator_sup_zpowers_eq_top hk
-  set Q := QuotientGroup.mk' N with hQ
-  have hzp : Q g ∈ Subgroup.zpowers (Q T.g₁) := by
-    have h1 : Q g ∈ (N ⊔ Subgroup.zpowers T.g₁).map Q :=
-      Subgroup.mem_map_of_mem Q (htop ▸ Subgroup.mem_top g)
-    rwa [Subgroup.map_sup, hQ, QuotientGroup.map_mk'_self, bot_sup_eq,
-      MonoidHom.map_zpowers] at h1
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp hzp
-  have hg1 : Q T.g₁ ^ 2 = 1 := by
-    rw [← map_pow, hQ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact T.g₁_sq_mem
-  have h2 : Q (g ^ 2) = 1 := by
-    rw [map_pow, ← hz, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg1,
-      one_zpow]
-  rw [hQ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-  exact h2
 
 variable {p : ℕ}
 
@@ -56,7 +37,7 @@ theorem geomBody_twF4 (hp : p.Prime) (hp2 : p ≠ 2) {a : ℕ} (ha : 1 ≤ a) (K
     FR.exists_fixSub_equiv_reeGamma ha hK hp hp2 _ hF f hf hord
   have hdiv : (2 * a + 1) / p = 2 * b + 1 := by rw [← hbp, Nat.mul_div_cancel _ hp.pos]
   have := hS
-  have hZ := center_eq_bot_of_simple_noncomm hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hI : ∀ φ ∈ LargeEvenChevIDImage LargeEvenCartanF4 K (LargeEvenTwF4H a K), φ ^ p = 1 →
       φ ∈ Set.range (MulAut.conj : LargeEvenCenterQuot (LargeEvenTwF4H a K) →* _) := by
     intro φ hφ _
@@ -67,10 +48,10 @@ theorem geomBody_twF4 (hp : p.Prime) (hp2 : p ≠ 2) {a : ℕ} (ha : 1 ≤ a) (K
     subst hb0
     have hk2 : Nat.card k = 2 := by simpa using hk
     obtain ⟨eT⟩ := nonempty_titsQuot_equiv hk2
-    have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := gff_isSimpleGroup_tits hk2
+    have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := Sporadic.Schreier.Tits.commutator_reeFixed_simple hk2
     have : Group.IsPerfect ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) :=
       (CFSG.LieType.Simplicity.titsData k hk2).isPerfect hk2
-    obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_isPerfect ↥(commutator ↥(reeFixed ReeTag.F4 k 0))
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_perfect_nontrivial ↥(commutator ↥(reeFixed ReeTag.F4 k 0))
     have hL : GGHasLabel ⟨.twF4der, 0, 1⟩ (LargeEvenCenterQuot (LargeEvenTwF4H 0 k)) := by
       unfold GGHasLabel CFSG.StandardType.LargeEvenRawDatum
       exact ⟨k, inferInstance, inferInstance, hk, ⟨MulEquiv.refl _⟩⟩

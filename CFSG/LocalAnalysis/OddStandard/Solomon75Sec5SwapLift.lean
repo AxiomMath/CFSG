@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapComm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapDiag
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -126,31 +128,6 @@ theorem exists_mulEquiv_quot_image {C : Type} [Group C] [Finite C] {B : Subgroup
 
 
 
-theorem commutatorElement_mul_central_aux {G : Type*} [Group G] (a b z₁ z₂ : G)
-    (hz₁ : z₁ ∈ center G) (hz₂ : z₂ ∈ center G) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g : G, g * z₁ = z₁ * g := Subgroup.mem_center_iff.1 hz₁
-  have h2 : ∀ g : G, g * z₂ = z₂ * g := Subgroup.mem_center_iff.1 hz₂
-  have e1 : z₁ * (b * z₂) * z₁⁻¹ = b * z₂ := by
-    rw [← h1 (b * z₂), mul_inv_cancel_right]
-  have e2 : z₂ * a⁻¹ * z₂⁻¹ = a⁻¹ := by
-    rw [← h2 a⁻¹, mul_inv_cancel_right]
-  calc ⁅a * z₁, b * z₂⁆ = a * (z₁ * (b * z₂) * z₁⁻¹) * a⁻¹ * (z₂⁻¹ * b⁻¹) := by
-        simp [commutatorElement_def, mul_assoc]
-    _ = a * b * (z₂ * a⁻¹ * z₂⁻¹) * b⁻¹ := by
-        rw [e1]; simp only [mul_assoc]
-    _ = ⁅a, b⁆ := by rw [e2]; simp [commutatorElement_def]
-
-theorem center_ne_top_of_isQuasisimple_aux {Q : Type*} [Group Q] (hq : IsQuasisimple Q) :
-    center Q ≠ ⊤ := by
-  intro htop
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  refine hab ?_
-  refine QuotientGroup.induction_on a (fun x => ?_)
-  refine QuotientGroup.induction_on b (fun y => ?_)
-  have hx : x ∈ center Q := htop ▸ Subgroup.mem_top x
-  have hxy : y * x = x * y := Subgroup.mem_center_iff.1 hx y
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hxy]
-
 theorem isPGroup_center_of_surjective {Q Q' : Type*} [Group Q] [Group Q'] [Finite Q] [Finite Q']
     (hq : IsQuasisimple Q) (hq' : IsQuasisimple Q') (hZ : IsPGroup 2 ↥(center Q))
     (φ : Q →* Q') (hφ : Function.Surjective φ) : IsPGroup 2 ↥(center Q') := by
@@ -174,7 +151,7 @@ theorem isPGroup_center_of_surjective {Q Q' : Type*} [Group Q] [Group Q'] [Finit
     exact (hZ.map φ).to_le hle
   ·
     exfalso
-    refine center_ne_top_of_isQuasisimple_aux hq' ?_
+    refine StandardType.TwoThreeOrth.center_ne_top_of_isQuasisimple hq' ?_
     have hdecomp : ∀ q : Q, ∃ n ∈ N, ∃ z ∈ center Q, q = n * z := by
       intro q
       have hq1 : ψ q ∈ N.map ψ := by rw [h]; exact Subgroup.mem_top _
@@ -187,7 +164,7 @@ theorem isPGroup_center_of_surjective {Q Q' : Type*} [Group Q] [Group Q'] [Finit
       intro g₁ _ g₂ _
       obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := hdecomp g₁
       obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hdecomp g₂
-      rw [commutatorElement_mul_central_aux n₁ n₂ z₁ z₂ hz₁ hz₂, commutatorElement_def]
+      rw [ggComm_mul_central n₁ n₂ z₁ z₂ hz₁ hz₂, commutatorElement_def]
       exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
     have hNtop : N = ⊤ := by
       rw [eq_top_iff]
@@ -219,15 +196,6 @@ theorem eq_of_map_pPrimeCore_eq {C : Type} [Group C] [Finite C] {A A' : Subgroup
     rw [this]
     exact Subgroup.mul_mem_sup ha' h2
   exact le_antisymm (hle hA hA' h) (hle hA' hA h.symm)
-
-theorem mem_normalizer_of_conj_le {G : Type} [Group G] [Finite G] {H : Subgroup G} {c : G}
-    (h : ∀ x ∈ H, c * x * c⁻¹ ∈ H) : c ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj c).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card (H.map (MulAut.conj c).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj c).injective
-  exact mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle hcard.ge)
 
 variable {C : Type} [Group C] [Finite C]
 
@@ -292,7 +260,7 @@ theorem exists_diag_lift {B : Subgroup C} (hB : IsPComponent 2 B)
       exact this
     rw [hd', hjgD v]
     exact hDmem _ (hjK v v.2)
-  have hπtwD : π tw ∈ normalizer (D : Set (C ⧸ pPrimeCore 2 C)) := mem_normalizer_of_conj_le hDn
+  have hπtwD : π tw ∈ normalizer (D : Set (C ⧸ pPrimeCore 2 C)) := mem_normalizer_of_forall_conj_mem hDn
   have htwC : tw ∈ centralizer ({tr} : Set C) := Subgroup.mem_centralizer_singleton_iff.2 hcomm
   have htwΔ : ∀ x ∈ Δ, tw * x * tw⁻¹ ∈ Δ := fun x hx =>
     (mem_normalizer_iff.1 (hΔn tw htwC hπtwD) x).1 hx
@@ -326,7 +294,7 @@ theorem exists_diag_lift {B : Subgroup C} (hB : IsPComponent 2 B)
     have h3 : (π ⁅x, tw⁆ : C ⧸ pPrimeCore 2 C) = ⁅π x, π tw⁆ := map_commutatorElement π x tw
     have h4 := congrArg Subtype.val h2
     exact (by simpa [ψ, h3] using h4 : y * ⁅π x, π tw⁆ = ⁅π x, π tw⁆ * y)
-  have hcomD := commute_of_central_comm (commutator_eq_self_of_quasisimple hDq) hDn
+  have hcomD := commute_of_central_comm (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hDq) hDn
     (fun k hk y hy => by
       have e : k⁻¹ * (π tw * k * (π tw)⁻¹) = ⁅k⁻¹, π tw⁆ := by
         simp only [commutatorElement_def]; group

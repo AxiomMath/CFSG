@@ -20,10 +20,10 @@ variable (L : Type) [Field L]
 theorem range_rootSL2_frame8 (i : Fin 8) :
     (rootSL2 Tag.E8 L (frameE8Root i)).range =
       (rootPairE8 L (frameE8Root i)).map (adjointGroup Tag.E8 L).subtype := by
-  have h1 := map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E8) (e8Frame_isRoot i)
-  have h2 := map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E8)
+  have h1 := StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E8) (e8Frame_isRoot i)
+  have h2 := StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E8)
     (IsRoot.neg (e8Frame_isRoot i))
-  rw [range_rootSL2_of_isRoot (e8Frame_isRoot i), ← h1, ← h2, ← Subgroup.map_sup]
+  rw [ExcSelector.range_rootSL2_eq (e8Frame_isRoot i), ← h1, ← h2, ← Subgroup.map_sup]
 
 theorem frame_rootSL2_commute8 (i j : Fin 8) (hij : i ≠ j) (A B : SL2 L) :
     Commute (rootSL2 Tag.E8 L (frameE8Root i) A) (rootSL2 Tag.E8 L (frameE8Root j) B) := by
@@ -78,19 +78,11 @@ theorem frameProd8_ker_center {k : Fin 8 → SL2 L} (hk : frameProd8 L k = 1) (i
   have h2 : A * k i * A⁻¹ = k i := mul_inv_eq_one.1 h1
   exact mul_inv_eq_iff_eq_mul.1 h2
 
-theorem sq_eq_one_of_mem_center_SL2_E8 {z : SL2 L} (hz : z ∈ Subgroup.center (SL2 L)) :
-    z ^ 2 = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrz, ← map_pow, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
 theorem frameProd8_ker_sq {k : Fin 8 → SL2 L} (hk : frameProd8 L k = 1) :
     (∀ x : Fin 8 → SL2 L, Commute k x) ∧ k ^ 2 = 1 := by
   refine ⟨fun x => funext fun i => ?_, funext fun i => ?_⟩
   · exact ((Subgroup.mem_center_iff.1 (frameProd8_ker_center L hk i)) (x i)).symm
-  · exact sq_eq_one_of_mem_center_SL2_E8 L (frameProd8_ker_center L hk i)
+  · exact sq_eq_one_of_mem_center_SL2 L (frameProd8_ker_center L hk i)
 
 theorem map_frameProd8 {L' : Type} [Field L'] (f : ModGL Tag.E8 L →* ModGL Tag.E8 L')
     (g : SL2 L →* SL2 L')
@@ -103,19 +95,6 @@ theorem map_frameProd8 {L' : Type} [Field L'] (f : ModGL Tag.E8 L →* ModGL Tag
 end Prod
 
 section Descent
-
-theorem exists_SL2_of_entries8 {K L : Type} [Field K] [Field L] (ι : K →+* L) (A : SL2 L)
-    (h : ∀ a b, A a b ∈ Set.range ι) :
-    ∃ B : SL2 K, Matrix.SpecialLinearGroup.map ι B = A := by
-  choose M hM using h
-  have hdet : (Matrix.of M).det = 1 := by
-    apply ι.injective
-    rw [RingHom.map_det, map_one]
-    have : ι.mapMatrix (Matrix.of M) = (A : Matrix (Fin 2) (Fin 2) L) := by
-      ext a b
-      exact hM a b
-    rw [this, A.2]
-  exact ⟨⟨Matrix.of M, hdet⟩, Subtype.ext (by ext a b; exact hM a b)⟩
 
 theorem mem_e8FrameGroup_of_frameProd {K : Type} [Field K] {y : adjointGroup Tag.E8 K}
     {u : Fin 8 → SL2 K} (hu : frameProd8 K u = (y : ModGL Tag.E8 K)) : y ∈ e8FrameGroup K := by
@@ -136,7 +115,7 @@ theorem mem_e8FrameGroup_of_frameSpan {K L : Type} [Field K] [Field L] [Algebra 
   have hFY : Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K L) (y : ModGL Tag.E8 K)) =
       baseChangeGL (algebraMap K L) (y : ModGL Tag.E8 K) := by
     have e : Fr.comp (algebraMap K L) = algebraMap K L := RingHom.ext fun b => hFrK b
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, e]
   rw [← frameProd8_range] at hy
   obtain ⟨x, hx⟩ := hy
@@ -158,7 +137,7 @@ theorem mem_e8FrameGroup_of_frameSpan {K L : Type} [Field K] [Field L] [Algebra 
   have hrat : ∀ i, ∃ B : SL2 K,
       Matrix.SpecialLinearGroup.map (algebraMap K L) B = (x ^ 6) i := by
     intro i
-    refine exists_SL2_of_entries8 (algebraMap K L) _ fun a b => hfix _ ?_
+    refine exists_SL2_of_entries (algebraMap K L) _ fun a b => hfix _ ?_
     have h := congrArg
       (fun z : Fin 8 → SL2 L => ((z i : SL2 L) : Matrix (Fin 2) (Fin 2) L) a b) hx6
     exact h

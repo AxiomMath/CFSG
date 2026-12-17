@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneDefs
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicOrbits
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 

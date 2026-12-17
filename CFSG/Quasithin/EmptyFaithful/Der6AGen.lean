@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A4Four
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,11 +41,6 @@ theorem s3_conj_cover :
     ∀ s g : Equiv.Perm (Fin 3), s ≠ 1 → s * s = 1 →
       ∃ g₁ g₂ : Equiv.Perm (Fin 3), g = 1 ∨ g = g₁ * s * g₁⁻¹ ∨
         g = (g₁ * s * g₁⁻¹) * (g₂ * s * g₂⁻¹) := by
-  decide
-
-theorem s3_comm_sq :
-    ∀ a b : Equiv.Perm (Fin 3), a * a = 1 → b * b = 1 → a * b = b * a →
-      a = 1 ∨ b = 1 ∨ a = b := by
   decide
 
 theorem eq_top_of_involution_mem (K : Subgroup (Equiv.Perm (Fin 3))) [K.Normal]
@@ -113,7 +109,7 @@ theorem relIndex_inf_pCoreOf_eq_two (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) {A 
         piS3 e ⟨b, hAX hb⟩ * piS3 e ⟨a, hAX ha⟩ := by
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (B2F.isElemAbelian_comm hA ha hb)
+      exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA ha hb)
     have heq := ((s3_comm_sq _ _ (piS3_sq_eq_one e _ (hA.2 a ha))
       (piS3_sq_eq_one e _ (hA.2 b hb)) hcomm).resolve_left ha1).resolve_left hb1
     rw [← piS3_eq_one_iff e (X.mul_mem (X.inv_mem (hAX ha)) (hAX hb))]

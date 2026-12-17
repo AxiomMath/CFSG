@@ -144,7 +144,7 @@ theorem classify_even_aux [Finite V] (hn : n = 6 ∨ n = 8) (hV : ∀ v : V, v ^
   · left
     refine ⟨hA, ?_⟩
     obtain ⟨φ, hφ⟩ := exists_iso_of_bot hV hS ψ hψ hA
-    rcases top_dichotomy (V_sq' Mod.ut0) (H1_natural_even hn) hfixB hS.trivQ φ hφ with
+    rcases top_dichotomy (CFSG.Quasithin.B3.V_sq Mod.ut0) (H1_natural_even hn) hfixB hS.trivQ φ hφ with
       h | ⟨s, hs, hVs, hcoc⟩
     · exact Or.inl ⟨h, exists_iso_of_eq_top hS.invB h φ hφ⟩
     · refine Or.inr ⟨fun h => hs (h ▸ Subgroup.mem_top s), ?_⟩
@@ -153,7 +153,7 @@ theorem classify_even_aux [Finite V] (hn : n = 6 ∨ n = 8) (hV : ∀ v : V, v ^
     refine ⟨hA2, ?_⟩
     obtain ⟨φ, hφ⟩ := exists_iso_core hn5 hn (extBot_of_threeStep hV hS ψ hψ)
       (subgroupOf_le_commG hn5 hV hS hindec) (by rw [card_subgroupOf_of_le hS.le]; exact hA2)
-    rcases top_dichotomy (V_sq' Mod.u0) (H1_core_even hn) hfixB hS.trivQ φ hφ with
+    rcases top_dichotomy (CFSG.Quasithin.B3.V_sq Mod.u0) (H1_core_even hn) hfixB hS.trivQ φ hφ with
       h | ⟨s, hs, hVs, hcoc⟩
     · exact Or.inl ⟨h, exists_iso_of_eq_top hS.invB h φ hφ⟩
     · refine Or.inr ⟨fun h => hs (h ▸ Subgroup.mem_top s), ?_⟩
@@ -214,7 +214,7 @@ theorem modIso_ut0_ut_odd (hn : n = 5 ∨ n = 7) :
     rw [Subgroup.card_top, card_U']
   rw [h2, h3] at h1
   have h4 : Nat.card (Mod.V n Mod.ut0) = 2 ^ (n - 1) := by
-    rw [card_eq_two_pow_of_isPGroup (isPGroup_two_of_sq_eq_one (V_sq' (n := n) Mod.ut0)),
+    rw [card_eq_two_pow_of_isPGroup (isPGroup_two_of_sq_eq_one (CFSG.Quasithin.B3.V_sq (n := n) Mod.ut0)),
       rk_Vut0 hn1]
     have : ¬ n % 2 = 0 := by omega
     simp [this]
@@ -236,9 +236,6 @@ theorem B3_3_1_odd [Finite V] (hn : n = 5 ∨ n = 7) (hV : ∀ v : V, v ^ 2 = 1)
   · obtain ⟨-, -, -, φ, hφ⟩ := B3_1_2 (by omega : 5 ≤ n) (by omega : n % 2 = 1)
     exact ⟨φ, fun g v => hφ g.1 v⟩
   · exact modIso_ut0_ut_odd hn
-
-theorem B3_3_1_even (hn : n = 6 ∨ n = 8) : Nat.card (H1 (actL n Mod.ut0)) = 2 :=
-  card_H1_natural_even hn
 
 theorem B3_3_2 [Finite V] {H : Type*} [Group H] (j : LG n →* H) (ρH : H →* MulAut V)
     (hn : n = 6 ∨ n = 8) (hV : ∀ v : V, v ^ 2 = 1) (hone : HasOneChief n (ρH.comp j))

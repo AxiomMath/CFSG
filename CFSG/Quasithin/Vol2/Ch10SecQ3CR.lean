@@ -81,33 +81,6 @@ theorem oTwoUpper_eq_conjClosure_T {H K T : Subgroup G} (hKc : K ∈ cComp H)
   rw [Ch11.SecB.oTwoUpper_eq_conjClosure (perfect_of_mem_cComp hKc) hT hHK,
     conjClosure_eq_of_sup hHK]
 
-omit [Finite G] in
-theorem le_normalizer_conjClosure_of {A K T : Subgroup G}
-    (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hTA : T ≤ Subgroup.normalizer (A : Set G)) :
-    A ≤ Subgroup.normalizer (conjClosure K T : Set G) := by
-  have key : ∀ a ∈ A, ∀ y ∈ conjClosure K T, a * y * a⁻¹ ∈ conjClosure K T := by
-    intro a ha
-    have hle : conjClosure K T ≤ (conjClosure K T).comap (MulAut.conj a).toMonoidHom := by
-      refine conjClosure_le fun t ht k hk => ?_
-      show a * (t * k * t⁻¹) * a⁻¹ ∈ conjClosure K T
-      have ha' : t⁻¹ * a * t ∈ A := by
-        have := (Subgroup.mem_normalizer_iff.mp (hTA (T.inv_mem ht)) a).mp ha
-        simpa using this
-      have h2 : (t⁻¹ * a * t) * k * (t⁻¹ * a * t)⁻¹ ∈ K :=
-        (Subgroup.mem_normalizer_iff.mp (hAK ha') k).mp hk
-      have h3 := mem_conjClosure ht h2
-      have e : t * ((t⁻¹ * a * t) * k * (t⁻¹ * a * t)⁻¹) * t⁻¹ = a * (t * k * t⁻¹) * a⁻¹ := by
-        group
-      rwa [e] at h3
-    intro y hy
-    exact hle hy
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key a ha y, fun hy => ?_⟩
-  have := key a⁻¹ (A.inv_mem ha) _ hy
-  simpa [mul_assoc] using this
-
 theorem B0_le_normalizer_oTwoUpper (hB0K : Obl10_2_3B0K) (hyp : Hyp10 G T L I) {n : ℕ}
     (h1 : Case10_1_1One T L I n) {H : Subgroup G} (hH : IsHStar T (fsuM T L) H)
     (hn1 : 1 < E1.nParam H) (hZH : ⁅quasithinOmegaOneCenter T, H⁆ ≠ ⊥) {K : Subgroup G}
@@ -117,7 +90,7 @@ theorem B0_le_normalizer_oTwoUpper (hB0K : Obl10_2_3B0K) (hyp : Hyp10 G T L I) {
     B0 T L ≤ Subgroup.normalizer (oTwoUpper H : Set G) := by
   have hO := oTwoUpper_eq_conjClosure_T hKc hyp.fsu.sylow.1 hHK
   rw [hO]
-  exact le_normalizer_conjClosure_of (hB0K G T L I hyp n h1 H hH hn1 hZH K m hKc hO hKF)
+  exact H13.le_normalizer_conjClosure_aux (hB0K G T L I hyp n h1 H hH hn1 hZH K m hKc hO hKF)
     (SecA.le_normalizer_B0 T L)
 
 theorem exists_hall_pair

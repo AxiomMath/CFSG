@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 public import CFSG.Sporadic.Suz.Simple
 public import Certificates.Data.SUSmallBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Certificates.Data.SUSmallBase
 
 public section
 
@@ -16,62 +18,12 @@ namespace CFSG.StandardType.HdRo7SU.Small
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-lemma hdRo7SmAxis_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-lemma hdRo7SmAxis_smDual_apply {m : ℕ} (w v : SMV m) :
-    smDual w v = smDot w v := by
-  simp only [smDual, smDot, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply,
-    smul_eq_mul]
-
-lemma hdRo7SmAxis_smDot_single_left {m : ℕ} (i : Fin m) (v : SMV m) :
-    smDot (Pi.single i 1) v = v i := by
-  rw [← hdRo7SmAxis_smDual_apply]
-  have h : smDual (Pi.single i (1 : ZMod 3)) = LinearMap.proj i := by
-    simp only [smDual]
-    rw [Finset.sum_eq_single i
-      (fun j _ hji => by rw [Pi.single_eq_of_ne hji, zero_smul])
-      (fun hi => absurd (Finset.mem_univ i) hi)]
-    simp
-  rw [h, LinearMap.proj_apply]
-
-lemma hdRo7SmAxis_smDot_single_right {m : ℕ} (w : SMV m) (i : Fin m) :
-    smDot w (Pi.single i 1) = w i := by
-  simp only [smDot]
-  rw [Finset.sum_eq_single i
-    (fun j _ hji => by rw [Pi.single_eq_of_ne hji, mul_zero])
-    (fun hi => absurd (Finset.mem_univ i) hi)]
-  simp
-
-lemma hdRo7SmAxis_smDot_sub_left {m : ℕ} (a b v : SMV m) :
-    smDot (a - b) v = smDot a v - smDot b v := by
-  simp only [smDot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-
-lemma hdRo7SmAxis_smDot_smul_left {m : ℕ} (c : ZMod 3) (a v : SMV m) :
-    smDot (c • a) v = c * smDot a v := by
-  simp only [smDot, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
-lemma hdRo7SmAxis_smDot_sub_right {m : ℕ} (a b v : SMV m) :
-    smDot a (b - v) = smDot a b - smDot a v := by
-  simp only [smDot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-
-lemma hdRo7SmAxis_smDot_smul_right {m : ℕ} (c : ZMod 3) (a v : SMV m) :
-    smDot a (c • v) = c * smDot a v := by
-  simp only [smDot, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
 lemma hdRo7SmAxis_smDual_injective {m : ℕ} :
     Function.Injective (smDual (m := m)) := by
   intro w w' h
   funext i
   have := congrArg (fun f : Module.Dual (ZMod 3) (SMV m) => f (Pi.single i 1)) h
-  rw [hdRo7SmAxis_smDual_apply, hdRo7SmAxis_smDual_apply,
+  rw [hdRo7SmAAux_smDual_apply, hdRo7SmAAux_smDual_apply,
     hdRo7SmAxis_smDot_single_right, hdRo7SmAxis_smDot_single_right] at this
   exact this
 
@@ -95,15 +47,7 @@ lemma hdRo7SmAxis_refl_root_ne_zero {m : ℕ} {r : SMGL m} {u : SMV m}
   intro h
   have h2 := hr.1
   rw [h, map_zero] at h2
-  exact hdRo7SmAxis_two_ne_zero h2.symm
-
-lemma hdRo7SmAxis_refl_involution {m : ℕ} {r : SMGL m} {u : SMV m}
-    {φ : Module.Dual (ZMod 3) (SMV m)} (hr : SMRefl r u φ) : r * r = 1 := by
-  have h1 : r = Module.reflection hr.1 := LinearEquiv.ext fun v => by
-    rw [hr.2 v, Module.reflection_apply]
-  rw [h1]
-  nth_rewrite 1 [← Module.reflection_symm hr.1]
-  exact inv_mul_cancel _
+  exact two_ne_zero_z3 h2.symm
 
 lemma hdRo7SmAxis_ggLinMove_eq_span {m : ℕ} {r : SMGL m} {u : SMV m}
     {φ : Module.Dual (ZMod 3) (SMV m)} (hr : SMRefl r u φ) :
@@ -132,13 +76,6 @@ lemma hdRo7SmAxis_ggLinMove_finrank {m : ℕ} {r : SMGL m} {u : SMV m}
     Module.finrank (ZMod 3) (ggLinMove r) = 1 := by
   rw [hdRo7SmAxis_ggLinMove_eq_span hr, finrank_span_singleton
     (hdRo7SmAxis_refl_root_ne_zero hr)]
-
-lemma hdRo7SmAxis_sq_eq_one_of_ne_zero (c : ZMod 3) (hc : c ≠ 0) :
-    c * c = 1 := by
-  fin_cases c
-  · exact absurd rfl hc
-  · decide
-  · decide
 
 lemma hdRo7SmAxis_neg_one_mem_span {m : ℕ} {r : SMGL m} {u : SMV m}
     {φ : Module.Dual (ZMod 3) (SMV m)} (hr : SMRefl r u φ) {v : SMV m}

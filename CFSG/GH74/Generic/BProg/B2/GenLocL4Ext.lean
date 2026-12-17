@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ExtBasis
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ExtClass
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicRed
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -13,17 +16,6 @@ open CFSG CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassification Subgr
 namespace GenLocL4Ext
 
 variable {F : Type} [Field F]
-
-theorem isSquare_mul_of_not_isSquare [Finite F] {a b : F} (ha : ¬ IsSquare a) (hb : ¬ IsSquare b) :
-    IsSquare (a * b) := by
-  classical
-  have := Fintype.ofFinite F
-  have ha0 : a ≠ 0 := fun h => ha ⟨0, by simp [h]⟩
-  have hb0 : b ≠ 0 := fun h => hb ⟨0, by simp [h]⟩
-  have h1 := quadraticChar_neg_one_iff_not_isSquare.2 ha
-  have h2 := quadraticChar_neg_one_iff_not_isSquare.2 hb
-  have h3 : quadraticChar F (a * b) = 1 := by rw [map_mul, h1, h2]; norm_num
-  exact (quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0)).1 h3
 
 section Lift
 
@@ -203,7 +195,7 @@ theorem gammaAct_sl4_ext_odd {F : Type} [Field F] [Finite F] (hF : ringChar F �
         rw [GenLocL4Ext.alpha_eq α ρ hρ b, GenLocL4Ext.alpha_eq α ρ hρ a₀]
         exact GenLocL4Ext.slConjugation_congr (ρ b) (ρ a₀) hl h
     have hidx : α.ker.index ≤ 2 := by
-      refine GenLocL4Ext.index_le_two_of_cover _ a₀ (fun b => ?_)
+      refine index_le_two_of_cover _ a₀ (fun b => ?_)
       rcases hcls b with h | h
       · left; exact MonoidHom.mem_ker.2 h
       · right; rw [MonoidHom.mem_ker, map_mul, h, hPP]
@@ -220,7 +212,7 @@ theorem gammaAct_sl4_ext_odd {F : Type} [Field F] [Finite F] (hF : ringChar F �
         exact (ha₁ s hs0).1 h
       · intro h
         exact (ha₁ (-s) (neg_ne_zero.2 hs0)).1 (by rw [h, neg_smul])
-    · obtain ⟨s, hs⟩ := GenLocL4Ext.isSquare_mul_of_not_isSquare hdsq hc
+    · obtain ⟨s, hs⟩ := isSquare_mul_of_not_isSquare hdsq hc
       have hs0 : s ≠ 0 := fun h => mul_ne_zero hd0 hc0 (by rw [hs, h, mul_zero])
       have key : ∀ t : F, ((ρ a₁ : Matrix (Fin 4) (Fin 4) F) * (ρ a₀ : Matrix (Fin 4) (Fin 4) F)) =
           t • (1 : Matrix (Fin 4) (Fin 4) F) →

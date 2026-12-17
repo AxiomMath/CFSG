@@ -4,10 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Transitive
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Hexads
 public import Certificates.Certificate2195
 public import Certificates.Certificate2031
-public import Certificates.Certificate2035
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22HexadStabilizerInputs
-public import Certificates.Certificate2030
-public import Certificates.Certificate3029
+import Certificates.Kernel.LocalComp.M22Hexads
+import Certificates.Kernel.LocalComp.WittA2030
 
 public noncomputable section
 
@@ -16,27 +15,9 @@ namespace CFSG.ComponentClassification.WittDesign
 open MulAction
 open scoped Pointwise
 
-theorem count_kernel_hexad0 : m22Count (fun g => ∀ x ∈ hexad0, g x = x) = 16 :=
-  Certificates.certificate2030.1
+theorem hexadD0_mem : hexadD0 ∈ hexads := mem_hexads.2 (CertificateChecks.KernelLC.Witt.facts2030.2.2.2.2.2.1)
 
-theorem count_kernel_sq_hexad0 :
-    m22Count (fun g => (∀ x ∈ hexad0, g x = x) ∧ ∀ x, g (g x) = x) = 16 :=
-  Certificates.certificate2030.2.1
-
-theorem count_kernel_fix_hexad0 : m22Count (fun g => (∀ x ∈ hexad0, g x = x) ∧ g 3 = 3) = 1 :=
-  Certificates.certificate2030.2.2.1
-
-theorem count_stabilizer_D0 :
-    m22Count (fun g => (∀ x ∈ hexad0, g x ∈ hexad0) ∧ ∀ x ∈ hexadD0, g x ∈ hexadD0) = 360 :=
-  Certificates.certificate2030.2.2.2.1
-
-theorem count_stabilizer_T0 :
-    m22Count (fun g => (∀ x ∈ hexad0, g x ∈ hexad0) ∧ ∀ x ∈ hexadT0, g x ∈ hexadT0) = 96 :=
-  Certificates.certificate2030.2.2.2.2.1
-
-theorem hexadD0_mem : hexadD0 ∈ hexads := mem_hexads.2 (Certificates.certificate2030.2.2.2.2.2.1)
-
-theorem hexadT0_mem : hexadT0 ∈ hexads := mem_hexads.2 (Certificates.certificate2030.2.2.2.2.2.2.1)
+theorem hexadT0_mem : hexadT0 ∈ hexads := mem_hexads.2 (CertificateChecks.KernelLC.Witt.facts2030.2.2.2.2.2.2.1)
 
 theorem coe_mul_apply (g h : M22) (x : Fin 22) :
     ((g * h : M22) : Equiv.Perm (Fin 22)) x =
@@ -88,13 +69,13 @@ theorem mem_kernelSubgroup {B : Finset (Fin 22)} {g : M22} :
   rfl
 
 theorem card_kernelSubgroup_hexad0 : Nat.card (kernelSubgroup hexad0) = 16 := by
-  rw [← count_kernel_hexad0, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_kernel_hexad0, ← card_m22_subtype]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_kernelSubgroup)
 
 theorem kernelSubgroup_hexad0_sq {g : M22} (hg : g ∈ kernelSubgroup hexad0) : g * g = 1 := by
   have hcard : Nat.card {g : M22 // g ∈ kernelSubgroup hexad0 ∧
       ∀ x, (g : Equiv.Perm (Fin 22)) ((g : Equiv.Perm (Fin 22)) x) = x} = 16 := by
-    rw [← count_kernel_sq_hexad0, ← card_m22_subtype]
+    rw [← CertificateChecks.KernelLC.Witt.count_kernel_sq_hexad0, ← card_m22_subtype]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun g => by rw [mem_kernelSubgroup])
   set f : {g : M22 // g ∈ kernelSubgroup hexad0 ∧
       ∀ x, (g : Equiv.Perm (Fin 22)) ((g : Equiv.Perm (Fin 22)) x) = x} →
@@ -115,7 +96,7 @@ theorem kernelSubgroup_hexad0_regular {x y : Fin 22} (hx : x ∉ hexad0) (hy : y
     ∃! g : M22, g ∈ kernelSubgroup hexad0 ∧ (g : Equiv.Perm (Fin 22)) x = y := by
   set K := kernelSubgroup hexad0
   have hstab3 : Nat.card (stabilizer K (3 : Fin 22)) = 1 := by
-    rw [← count_kernel_fix_hexad0, ← card_m22_subtype]
+    rw [← CertificateChecks.KernelLC.Witt.count_kernel_fix_hexad0, ← card_m22_subtype]
     refine Nat.card_congr ⟨fun g => ⟨g.1.1, mem_kernelSubgroup.1 g.1.2, g.2⟩,
       fun g => ⟨⟨g.1, mem_kernelSubgroup.2 g.2.1⟩, g.2.2⟩, fun _ => rfl, fun _ => rfl⟩
   have hpres : ∀ (g : K) (z : Fin 22), z ∉ hexad0 → g • z ∉ hexad0 := by
@@ -383,7 +364,7 @@ theorem orbit_stabilizer_hexad0 {C : Finset (Fin 22)} (hC : C ∈ hexads) {k s :
       ↑(hexads.filter fun C' => (hexad0 ∩ C').card = (hexad0 ∩ C).card) := by
     rintro _ ⟨g, rfl⟩
     simp only [Finset.mem_coe, Finset.mem_filter]
-    refine ⟨smul_mem_hexads g.1 hC, ?_⟩
+    refine ⟨CertificateChecks.KernelLC.smul_mem_hexads' g.1 hC, ?_⟩
     have := card_inter_smul g.1 hexad0 C
     rwa [stabilizer_smul_eq g] at this
   have hcard : (orbit (stabilizer M22 hexad0) C).ncard = k := by
@@ -397,16 +378,16 @@ theorem orbit_stabilizer_hexad0 {C : Finset (Fin 22)} (hC : C ∈ hexads) {k s :
   rw [Set.ncard_coe_finset, hk, hcard]
 
 theorem card_stabilizer_D0 : Nat.card (stabilizer (stabilizer M22 hexad0) hexadD0) = 360 := by
-  rw [Nat.card_congr (stabStabEquiv hexadD0), ← count_stabilizer_D0, ← card_m22_subtype]
+  rw [Nat.card_congr (stabStabEquiv hexadD0), ← CertificateChecks.KernelLC.Witt.count_stabilizer_D0, ← card_m22_subtype]
 
 theorem card_stabilizer_T0 : Nat.card (stabilizer (stabilizer M22 hexad0) hexadT0) = 96 := by
-  rw [Nat.card_congr (stabStabEquiv hexadT0), ← count_stabilizer_T0, ← card_m22_subtype]
+  rw [Nat.card_congr (stabStabEquiv hexadT0), ← CertificateChecks.KernelLC.Witt.count_stabilizer_T0, ← card_m22_subtype]
 
 theorem card_inter_hexadD0 : (hexad0 ∩ hexadD0).card = 0 :=
-  Certificates.certificate2030.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelLC.Witt.facts2030.2.2.2.2.2.2.2.1
 
 theorem card_inter_hexadT0 : (hexad0 ∩ hexadT0).card = 2 :=
-  Certificates.certificate2030.2.2.2.2.2.2.2.2
+  CertificateChecks.KernelLC.Witt.facts2030.2.2.2.2.2.2.2.2
 
 theorem card_filter_inter_zero {B : Finset (Fin 22)} (hB : B ∈ hexads) :
     (hexads.filter fun C' => (B ∩ C').card = 0).card = 16 := by
@@ -475,8 +456,8 @@ theorem exists_stabilizer_smul_hexad_eq_iff {B : Finset (Fin 22)} (hB : B ∈ he
     exact this.symm
   · intro h
     obtain ⟨k, rfl⟩ := mem_hexads_iff.1 hB
-    have hD : k⁻¹ • C ∈ hexads := smul_mem_hexads _ hC
-    have hD' : k⁻¹ • C' ∈ hexads := smul_mem_hexads _ hC'
+    have hD : k⁻¹ • C ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' _ hC
+    have hD' : k⁻¹ • C' ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' _ hC'
     have e : ∀ D : Finset (Fin 22), (hexad0 ∩ k⁻¹ • D).card = (k • hexad0 ∩ D).card := by
       intro D
       rw [← card_inter_smul k, smul_inv_smul]
@@ -515,7 +496,7 @@ theorem exists_stabilizer_point_smul_hexad_eq_iff (a : Fin 22) {C C' : Finset (F
         intro E h1 h2 h3 z hz
         simp only [Finset.mem_insert, Finset.mem_singleton] at hz
         rcases hz with rfl | rfl | rfl <;> assumption
-      have hgC : g • C ∈ hexads := smul_mem_hexads g hC
+      have hgC : g • C ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' g hC
       have h1 : a ∈ g • C := by
         rw [← hga]
         exact (apply_mem_smul_finset_iff g C a).2 ha

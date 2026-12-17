@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S138Ic
 public import CFSG.Quasithin.EmptyFaithful.S146G1
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.H13.A6S138Ia
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,10 +14,6 @@ open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.LieType.BorelTits CFSG.Quasithin.F7
 
 namespace A6Id
-
-theorem card_GL42 : Nat.card (Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_four]
-  norm_num
 
 theorem card_of_isPSL42 {X : Type} [Group X] (h : IsPSL 4 2 1 X) : Nat.card X = 20160 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h
@@ -33,19 +30,6 @@ theorem eq_one_of_comm_GL42 {g : Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)}
 theorem eq_one_of_comm_ab : ∀ σ : Perm (Fin 6), σ * A6Coc.aP = A6Coc.aP * σ →
     σ * A6Coc.bP = A6Coc.bP * σ → σ = 1 := by
   decide +kernel
-
-theorem eq_one_of_pow_three {G : Type} [Group G] [Finite G] {X : Subgroup G} {c : G}
-    (hc : c ∈ pCoreOf 2 X) (hc3 : c ^ 3 = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := pCoreOf_isPGroup 2 X ⟨c, hc⟩
-  have h2 : c ^ 2 ^ n = 1 := by
-    have := congrArg Subtype.val hn
-    simpa using this
-  have h1 : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one hc3
-  have h3 : orderOf c ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h2
-  have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right n (by norm_num)
-  rw [← orderOf_eq_one_iff]
-  exact Nat.dvd_one.mp (hcop ▸ Nat.dvd_gcd h1 h3)
 
 end A6Id
 
@@ -79,7 +63,7 @@ theorem ident13827_of
       exact hρk _
     have hfr : f.range = ⊤ := by
       apply Subgroup.eq_top_of_card_eq
-      rw [A6Id.card_GL42, ← Subgroup.index_ker, hfker, ← Subgroup.relIndex,
+      rw [card_GL_four_two, ← Subgroup.index_ker, hfker, ← Subgroup.relIndex,
         ← Subgroup.inf_relIndex_left, ← hF1.card_autOn_tilde hKG]
       exact A6Id.card_of_isPSL42 h4
     have hc : ∀ x, ρ ⟨h, hh⟩ * x = x * ρ ⟨h, hh⟩ := by

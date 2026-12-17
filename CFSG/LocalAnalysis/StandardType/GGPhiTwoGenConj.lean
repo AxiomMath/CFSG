@@ -11,70 +11,12 @@ namespace CFSG.StandardType.PhiTwoRootGen
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem ggPhiTwoConj_mapRange_smul_ringHom
-    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) (c : M) (x : RootModule τ M) :
-    Finsupp.mapRange σ σ.map_zero (c • x) = σ c • Finsupp.mapRange σ σ.map_zero x := by
-  ext a
-  simp
-
-private theorem ggPhiTwoConj_entrywise_sum_smul
-    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) {ι : Type*} (s : Finset ι) (c : ι → M)
-    (A : ι → Module.End M (RootModule τ M)) :
-    entrywise σ (∑ k ∈ s, c k • A k) = ∑ k ∈ s, σ (c k) • entrywise σ (A k) := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, entrywise_single]
-  rw [Finsupp.mapRange_finsetSum σ]
-  simp only [ggPhiTwoConj_mapRange_smul_ringHom]
-
-private theorem ggPhiTwoConj_entrywise_xCoeff
-    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) (i : Fin τ.rank) (k : ℕ) :
-    entrywise σ (xCoeff τ M i k) = xCoeff τ M i k := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
-  rw [entrywise_single, mapRange_xCoeff_single]
-
-private theorem ggPhiTwoConj_entrywise_yCoeff
-    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) (i : Fin τ.rank) (k : ℕ) :
-    entrywise σ (yCoeff τ M i k) = yCoeff τ M i k := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
-  rw [entrywise_single, mapRange_yCoeff_single]
-
-private theorem ggPhiTwoConj_entrywise_xOp
-    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) (i : Fin τ.rank) (c : M) :
-    entrywise σ (xOp τ M i c) = xOp τ M i (σ c) := by
-  rw [xOp_eq_sum_xCoeff, ggPhiTwoConj_entrywise_sum_smul, xOp_eq_sum_xCoeff]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [map_pow, ggPhiTwoConj_entrywise_xCoeff]
-
-private theorem ggPhiTwoConj_entrywise_yOp
-    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) (i : Fin τ.rank) (c : M) :
-    entrywise σ (yOp τ M i c) = yOp τ M i (σ c) := by
-  rw [yOp_eq_sum_yCoeff, ggPhiTwoConj_entrywise_sum_smul, yOp_eq_sum_yCoeff]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [map_pow, ggPhiTwoConj_entrywise_yCoeff]
-
-private theorem ggPhiTwoConj_entrywise_weylElt_one
-    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) (i : Fin τ.rank) :
-    Units.map (entrywiseHom σ) (weylElt τ M i 1) = weylElt τ M i 1 := by
-  apply Units.ext
-  rw [Units.coe_map, coe_weylElt]
-  change entrywise σ
-      (xOp τ M i (↑(1 : Mˣ)) * yOp τ M i (-(↑((1 : Mˣ)⁻¹))) * xOp τ M i (↑(1 : Mˣ))) =
-    xOp τ M i (↑(1 : Mˣ)) * yOp τ M i (-(↑((1 : Mˣ)⁻¹))) * xOp τ M i (↑(1 : Mˣ))
-  rw [entrywise_mul, entrywise_mul, ggPhiTwoConj_entrywise_xOp,
-    ggPhiTwoConj_entrywise_yOp]
-  simp
-
 private theorem ggPhiTwoConj_entrywiseHom_canonicalRep
     {τ : Tag} {M : Type} [Field M] [CharP M 2] (σ : M →+* M) (v : WeylGroup τ) :
     Units.map (entrywiseHom σ) (canonicalRep (coxeterSystem τ) M v) =
       canonicalRep (coxeterSystem τ) M v := by
   obtain ⟨ω, -, rfl⟩ := (coxeterSystem τ).exists_isReduced v
-  rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo (M := M) (ω := ω)]
+  rw [RankThree.PartOne.KE.qplus_canonicalRep_wordProd (K := M) (ω := ω)]
   induction ω with
   | nil => simp
   | cons i ω ih =>
@@ -90,10 +32,10 @@ theorem isLang_mul_canonicalRep
   have hcomm :
       canonicalRep (coxeterSystem τ) L w * canonicalRep (coxeterSystem τ) L v =
         canonicalRep (coxeterSystem τ) L v * canonicalRep (coxeterSystem τ) L w := by
-    rw [← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo
-          (M := L) (w := w) (v := v),
-      ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo
-          (M := L) (w := v) (v := w), hwv]
+    rw [← KG87B.canonicalRep_mul_two
+          (K := L) (w := w) (v := v),
+      ← KG87B.canonicalRep_mul_two
+          (K := L) (w := v) (v := w), hwv]
   rw [map_mul, hg0, ggPhiTwoConj_entrywiseHom_canonicalRep Fr v,
     mul_assoc, hcomm, ← mul_assoc]
 

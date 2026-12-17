@@ -6,6 +6,8 @@ public import CFSG.Sporadic.Bridge.J3Surj
 public import Certificates.Certificate129006
 public import Certificates.Certificate129007
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.J3Rank.Glue
 
 public section
 
@@ -17,28 +19,10 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore
   CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
   CFSG.Certificates.Native
 
-theorem j3P_center_eq_bot :
-    Subgroup.center ↥j3P = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hc : (z : Equiv.Perm (Fin 6156)) ∈
-      Subgroup.centralizer (j3P : Set (Equiv.Perm (Fin 6156))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨h, hh⟩)
-  rw [j3_centralizer_eq_bot, Subgroup.mem_bot] at hc
-  exact Subgroup.mem_bot.2 (Subtype.ext hc)
-
 theorem j3P_mulAut_card :
     Nat.card (MulAut ↥j3P) ≤ 2 * Nat.card ↥j3P := by
   rw [card_j3P]
   exact j3_card_mulAut_le.trans (by norm_num)
-
-theorem j3S_card_le {B : Subgroup (Equiv.Perm (Fin 6156))}
-    (hBS : B ≤ CFSG.Sporadic.SmallOddCore.j3S) (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
-    (hsq : ∀ x ∈ B, x * x = 1) :
-    Nat.card B ≤ 31 :=
-  Certificates.certificate129007 B hBS hcomm hsq
 
 theorem j3_exists_conj_le_S
     {B : Subgroup (Equiv.Perm (Fin 6156))} (hBR : B ≤ j3R)
@@ -91,7 +75,7 @@ theorem j3R_elemAbelian_le
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     calc g⁻¹ * a * g * (g⁻¹ * a * g) = g⁻¹ * (a * a) * g := by group
       _ = 1 := by rw [hsq a ha]; group
-  have h31 := j3S_card_le hBS hcomm' hsq'
+  have h31 := CertificateChecks.KernelJ3Rank.j3S_elemAb_card_le hBS hcomm' hsq'
   rw [hc] at h31
   have hp : IsPGroup 2 B := by
     intro x
@@ -162,7 +146,7 @@ theorem j3OuterWit_facts :
     orderOf (tp 6156 (j3CentTbl 21) * (j3Gen 1 * tp 6156 (j3CentTbl 21) * (j3Gen 1)⁻¹)) =
       19 := by
   have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
-  have h := Certificates.certificate129006
+  have h := CertificateChecks.Batch129006.holds
   unfold j3OuterWitCheck at h
   simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at h
   obtain ⟨⟨hperm, h19⟩, hne⟩ := h
@@ -251,7 +235,7 @@ theorem j3_weight_lt
   have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
   have hidx := index_fixV_eq_two_pow hW E
   apply weight_lt_of_lt_index
-  rcases out2_dichotomy hW hq.1 hirr hE hEel e j3P_center_eq_bot j3P_mulAut_card (r := 4)
+  rcases out2_dichotomy hW hq.1 hirr hE hEel e GH74.GLS.Stage2.Signalizer.Ivk8.j3P_center_eq_bot j3P_mulAut_card (r := 4)
     (p := 19) (by norm_num) j3P_rank_le j3P_outer_dihedral with hEL | ⟨hdisp, hcard⟩
   · have hcard : Nat.card E ≤ 2 ^ 4 := card_le_two_pow_of_le hW hirr hEL hEel e j3P_rank_le
     have hBsq := imgSub_sq (hEL := hEL) (e := e) hEel
@@ -263,10 +247,10 @@ theorem j3_weight_lt
       exact hEne (Subgroup.card_eq_one.1 h1)
     obtain ⟨cs, hcs, hx⟩ := j3P_gen3 _ hBsq hne
     have h := two_pow_le_of_inner_gen hW hEL e (k := 3) (p := 19) (by norm_num) ⟨cs, hcs, hx⟩
-    rw [orderOf_two_zmod_19] at h
+    rw [orderOf_two_zmod_nineteen] at h
     have h2 := two_pow_le_of_pow_le hidx h (ρ := 6) (by norm_num)
     omega
-  · rw [orderOf_two_zmod_19] at hdisp
+  · rw [orderOf_two_zmod_nineteen] at hdisp
     have h2 := two_pow_le_of_pow_le hidx hdisp (ρ := 9) (by norm_num)
     omega
 

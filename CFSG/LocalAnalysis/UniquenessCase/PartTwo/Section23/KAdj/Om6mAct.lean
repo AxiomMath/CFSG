@@ -7,6 +7,8 @@ import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusData
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailLeviPPrime
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailUnipotentGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusResGroup
 
 public section
 
@@ -33,25 +35,12 @@ theorem om6m_orthLeviRes_injective :
   rw [orthResMat_orthLeviRes, orthResMat_orthLeviRes] at h2
   exact LinearEquiv.ext (LinearMap.congr_fun h2)
 
-private theorem commutator_orthogonalGroup_quadTail_minus_two_D09
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    ⁅TauCeti.QuadraticMap.orthogonalGroup (quadTail 2 (minusTailForm K b c)),
-      TauCeti.QuadraticMap.orthogonalGroup (quadTail 2 (minusTailForm K b c))⁆ =
-        orthElementaryGroup (quadTail 2 (minusTailForm K b c)) := by
-  let ψ : (quadTail 2 (minusTailForm K b c)).IsometryEquiv (quadMinus 3 K b c) :=
-    minusTailIsometry 3 K b c
-  apply Subgroup.map_injective (f := (LinearEquiv.autCongr ψ.toLinearEquiv).toMonoidHom)
-    (LinearEquiv.autCongr ψ.toLinearEquiv).injective
-  rw [orthMinus_map_autCongr_commutator ψ,
-    commutator_orthogonalGroup_quadMinus_of_two_le (n := 3) (by norm_num) hirr]
-  exact (CFSG.ComponentClassification.CatalogueBOrthogonalPointIsometry.elementaryGroup_map ψ).symm
-
 theorem om6m_map_orthLeviRes_le (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     (orthResDer K b c 1).map (orthLeviRes K (Fin 2 → K) (show 1 ≤ 2 by norm_num)) ≤
       orthElementaryGroup (quadTail 2 (minusTailForm K b c)) := by
   intro y hy
   obtain ⟨B, hB, rfl⟩ := hy
-  rw [← commutator_orthogonalGroup_quadTail_minus_two_D09 (K := K) (b := b) (c := c) hirr]
+  rw [← NatBorelIrr.commutator_orthogonalGroup_quadTail_two (K := K) (b := b) (c := c) hirr]
   exact orthLeviRes_mem_commutator (A := Fin 2 → K) (qA := minusTailForm K b c)
     (show 1 ≤ 2 by norm_num) hB
 

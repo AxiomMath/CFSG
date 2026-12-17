@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.CoreWitness
 import CFSG.GroupTheory.FusionFamilyControl
 import CFSG.LocalAnalysis.RankThreeTheoremC.FusionControl
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.LocalAnalysis.RankThree
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_eq_top_of_standing [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with
-    h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
 
 theorem inf_commutator_le_of_fusion_control {p : ℕ} [Fact p.Prime] (T : Sylow p G)
     {T₀ : Subgroup G} (F : Set (Subgroup G)) (hFT : ∀ N ∈ F, (T : Subgroup G) ≤ N)
@@ -34,7 +26,7 @@ theorem inf_commutator_le_of_fusion_control {p : ℕ} [Fact p.Prime] (T : Sylow 
     obtain ⟨g, hg⟩ := isConj_iff.mp hconj
     have hchain : Relation.ReflTransGen (CFSG.GroupTheory.FusionStep F (T : Subgroup G)) x
         (g * x * g⁻¹) := hfusion x hxT g (by rwa [hg])
-    have hEqv := Relation.EqvGen.reflTransGen_le_eqvGen
+    have hEqv := Relation.reflTransGen_le_eqvGen
       (CFSG.GroupTheory.FusionStep F (T : Subgroup G)) x (g * x * g⁻¹) hchain
     rwa [hg] at hEqv
   have hstep : ∀ x y : G, CFSG.GroupTheory.FusionStep F (T : Subgroup G) x y →
@@ -53,7 +45,7 @@ theorem IsWitness.sylow_le_commutator (hS : Standing G) (hUC : rankThreeUC G) {p
   have := hS.simple
   have hfact : Fact p.Prime := ⟨sigmaA_prime p hp⟩
   have hfoc := Subgroup.commutator_inf_eq_focalSubgroup P
-  rw [commutator_eq_top_of_standing hS.nonab, top_inf_eq] at hfoc
+  rw [commutator_eq_top_of_nonabelian hS.nonab, top_inf_eq] at hfoc
   rw [hfoc, Subgroup.focalSubgroup_def, Subgroup.closure_le]
   rintro _ ⟨hgP, x, hxP, u, rfl⟩
   have hux : u * x * u⁻¹ ∈ (P : Subgroup G) := by

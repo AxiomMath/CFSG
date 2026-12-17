@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.RootSL2.Adjust
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -97,11 +99,6 @@ private theorem normProd_mem {G : Type*} [Group G] {J : Subgroup G} {η : MulAut
     rw [normProd]
     exact J.mul_mem ih (pow_apply_mem hv hηJ n)
 
-private theorem conj_mul_eta {G : Type*} [Group G] (η : MulAut G) (v : G) :
-    η * MulAut.conj v = MulAut.conj (η v) * η := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 private theorem pow_conj_mul_normProd {G : Type*} [Group G] (η : MulAut G) (v : G) :
     ∀ n : ℕ, (MulAut.conj v * η) ^ n =
       MulAut.conj (normProd η v n) * η ^ n := by
@@ -114,7 +111,7 @@ private theorem pow_conj_mul_normProd {G : Type*} [Group G] (η : MulAut G) (v :
       (MulAut.conj (normProd η v n) * η ^ n) * (MulAut.conj v * η)
           = MulAut.conj (normProd η v n) * (η ^ n * MulAut.conj v) * η := by group
       _ = MulAut.conj (normProd η v n) * (MulAut.conj ((η ^ n) v) * η ^ n) * η := by
-            rw [conj_mul_eta]
+            rw [aut_mul_conj]
       _ = (MulAut.conj (normProd η v n) * MulAut.conj ((η ^ n) v)) * (η ^ n * η) := by group
       _ = MulAut.conj (normProd η v n * (η ^ n) v) * η ^ (n + 1) := by
             rw [← map_mul, pow_succ]

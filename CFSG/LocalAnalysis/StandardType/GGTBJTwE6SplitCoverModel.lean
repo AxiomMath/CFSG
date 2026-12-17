@@ -30,19 +30,10 @@ section Generic
 
 variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
 
-private theorem ggc_mem_centralizer_of_conj_action {X : Subgroup G} {b x : G}
-    (h : ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) :
-    x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  calc y * (x⁻¹ * b) = x⁻¹ * (x * y * x⁻¹) * b := by group
-    _ = x⁻¹ * (b * y * b⁻¹) * b := by rw [← h y hy]
-    _ = (x⁻¹ * b) * y := by group
-
 private theorem ggc_center_of_conj_eq {X : Subgroup G} {u v : ↥X}
     (h : ∀ y ∈ X, (u : G) * y * (u : G)⁻¹ = (v : G) * y * (v : G)⁻¹) :
     v⁻¹ * u ∈ Subgroup.center ↥X := by
-  have hc := ggc_mem_centralizer_of_conj_action (X := X) (b := (u : G)) (x := (v : G)) h
+  have hc := mem_centralizer_inv_mul_of_conj_eq (X := X) (b := (u : G)) (k := (v : G)) h
   rw [Subgroup.mem_center_iff]
   intro y
   apply Subtype.ext
@@ -130,7 +121,7 @@ theorem ggEnnAdjointModelCover [Finite G] {Bs X : Subgroup G} (hBs : IsElemAbeli
     obtain ⟨x₀, hx₀X, hx₀⟩ := hinner b hb
     let x₀' : ↥X := ⟨x₀, hx₀X⟩
     have hcb : x₀⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-      ggc_mem_centralizer_of_conj_action hx₀
+      mem_centralizer_inv_mul_of_conj_eq hx₀
     have hxc : Commute x₀ (x₀⁻¹ * b) := Subgroup.mem_centralizer_iff.mp hcb x₀ hx₀X
     have hbp : b ^ p = 1 := hBs.2 b hb
     have hpow : x₀ ^ p * (x₀⁻¹ * b) ^ p = 1 := by
@@ -225,7 +216,7 @@ theorem ggEnnAdjointModelCover [Finite G] {Bs X : Subgroup G} (hBs : IsElemAbeli
           _ = x * z := by rw [this]
       have hzxG : (z : G) * (x : G) = (x : G) * (z : G) := congrArg Subtype.val hzx
       have hcb : (x : G)⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-        ggc_mem_centralizer_of_conj_action hxact
+        mem_centralizer_inv_mul_of_conj_eq hxact
       have hzcb : (z : G) * ((x : G)⁻¹ * b) = ((x : G)⁻¹ * b) * (z : G) :=
         Subgroup.mem_centralizer_iff.mp hcb (z : G) z.2
       calc b * (z : G) = (x : G) * ((x : G)⁻¹ * b) * (z : G) := by group

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 public import CFSG.LieType.Ree.RootBruhatEquivariance
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -75,7 +77,7 @@ theorem mulAut_cyclic_complement_normal_form (hZ : Subgroup.center G = ⊥) (φ 
                 simp only [mul_assoc]
             _ = MulAut.conj (gF α) * (MulAut.conj ((φ ^ kF α) (gF β)) * φ ^ kF α) *
                 φ ^ kF β := by
-                rw [mulAut_mul_conj]
+                rw [aut_mul_conj]
             _ = MulAut.conj (gF α * (φ ^ kF α) (gF β)) * φ ^ (kF α + kF β) := by
                 rw [map_mul, pow_add]
                 simp only [mul_assoc]
@@ -218,7 +220,7 @@ theorem G2_two_mul_dvd_of_pow_eq_conj
   · obtain ⟨fr, hfr, hord, -⟩ :=
       finite_field_automorphism_fixed_field_cardinality Nat.prime_three hf hK
     rw [finiteExceptionalAut_pow_two_mul, ← exactNormalAut_one_eq_finiteFrobeniusAut_pow
-      ReeTag.G2 (σ := fr ^ j) (ringAut_pow_apply_of_frobenius hfr j), hb] at hk
+      ReeTag.G2 (σ := fr ^ j) (pow_apply_eq_pow_of_frobenius hfr j), hb] at hk
     obtain ⟨-, h1⟩ := exactNormalAut_zero_injective hk
     exact Nat.mul_dvd_mul_left 2 (hord ▸ orderOf_dvd_of_pow_eq_one h1)
   · exfalso
@@ -291,7 +293,7 @@ theorem G2_exists_conj_mul_pow
           (exactNormalAut_diag_mul _ _ _ _).symm
       _ = _ := by
           rw [exactNormalAut_diag_eq_conj _ hdC, ← hm, exactNormalAut_one_eq_finiteFrobeniusAut_pow
-            ReeTag.G2 (ringAut_pow_apply_of_frobenius hfr m), finiteExceptionalAut_pow_two_mul]
+            ReeTag.G2 (pow_apply_eq_pow_of_frobenius hfr m), finiteExceptionalAut_pow_two_mul]
   refine ⟨c * ⟨rootDiagUnit ReeTag.G2.tag p.1, hdC⟩, 2 * m + ε, ?_⟩
   rw [hζN, hN, map_mul, pow_add]
   simp only [mul_assoc]
@@ -352,7 +354,7 @@ theorem G2_three_exact_automorphism_normal_form
       exact finiteExceptionalAut_pow_two_mul ReeTag.G2 (f / 2)
     obtain ⟨fr, hfr, hfrord, -⟩ :=
       finite_field_automorphism_fixed_field_cardinality Nat.prime_three hf hK
-    have hσc : ∀ c, (fr ^ (f / 2)) c = c ^ (3 ^ (f / 2)) := ringAut_pow_apply_of_frobenius hfr _
+    have hσc : ∀ c, (fr ^ (f / 2)) c = c ^ (3 ^ (f / 2)) := pow_apply_eq_pow_of_frobenius hfr _
     have hσ1 : fr ^ (f / 2) ≠ 1 := by
       intro h1
       have := orderOf_dvd_of_pow_eq_one h1
@@ -371,3 +373,45 @@ theorem G2_three_exact_automorphism_normal_form
     exact ⟨hφf, hφf, fun g => by rw [hφf]; exact Iff.rfl⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+set_option linter.unusedSectionVars false
+
+public theorem exists_form_of_phi (t : ReeTag) {K : Type} [Field K] [Finite K] [CharP K t.prime]
+    {f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = t.prime ^ f)
+    (hex : ∀ α : MulAut (adjointGroup t.tag K), ∃ (g : adjointGroup t.tag K) (k : ℕ),
+      α = MulAut.conj g * t.finiteExceptionalAut K ^ k)
+    {Θ : MulAut (adjointGroup t.tag K) →* Multiplicative (ZMod (2 * f))}
+    (hΘ : ∀ (α : MulAut (adjointGroup t.tag K)) (g : adjointGroup t.tag K) (k : ℕ),
+      α = MulAut.conj g * t.finiteExceptionalAut K ^ k →
+        Θ α = Multiplicative.ofAdd (k : ZMod (2 * f)))
+    (β : MulAut (adjointGroup t.tag K)) (hβ : β ^ p = 1) :
+    ∃ (g : adjointGroup t.tag K) (σ : K ≃+* K),
+      β = MulAut.conj g * exactNormalAut t.tag K 1 σ 0 ∧ σ ^ p = 1 := by
+  obtain ⟨g, k, hk⟩ := hex β
+  have hdvd : 2 * f ∣ p * k := by
+    have h1 : Θ β ^ p = 1 := by rw [← map_pow, hβ, map_one]
+    rw [hΘ β g k hk, ← ofAdd_nsmul, ofAdd_eq_one] at h1
+    rw [← ZMod.natCast_eq_zero_iff]
+    simpa using h1
+  have hcop : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2)
+  obtain ⟨j, rfl⟩ : 2 ∣ k := hcop.dvd_of_dvd_mul_left ((Dvd.intro f rfl).trans hdvd)
+  obtain ⟨fr, hfr, hord, -⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
+      (Fact.out : t.prime.Prime) hf hK
+  refine ⟨g, fr ^ j, ?_, ?_⟩
+  · rw [hk, finiteExceptionalAut_pow_two_mul,
+      exactNormalAut_one_eq_finiteFrobeniusAut_pow t (pow_apply_eq_pow_of_frobenius hfr j)]
+  · rw [← pow_mul, ← orderOf_dvd_iff_pow_eq_one, hord, mul_comm]
+    have h2 : 2 * f ∣ 2 * (p * j) := by
+      rw [show 2 * (p * j) = p * (2 * j) by ring]
+      exact hdvd
+    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) h2
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy

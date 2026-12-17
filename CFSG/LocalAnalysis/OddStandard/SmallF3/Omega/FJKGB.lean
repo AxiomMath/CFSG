@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2G1
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Q8Plus
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGPocketM
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MField2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -79,7 +81,7 @@ theorem fj_isI4PlusIn_top_of_q8 (hS : Asc82SchurU43) {Y : Type} [Group Y] [Finit
     (hY : L34GStarQuotient Y) {f : QuaternionGroup 2 →* Y} (hf : Function.Injective f) :
     IsI4PlusIn (⊤ : Subgroup Y) (f (QuaternionGroup.a 2)) := by
   have hz : orderOf (f (QuaternionGroup.a 2)) = 2 :=
-    (orderOf_injective f hf _).trans orderOf_quaternion_a_two
+    (orderOf_injective f hf _).trans orderOf_quat_a_two
   rcases hY with ((h5 | h6p | h6m | h7 | h8p | h8m) | (hl9 | hl81 | hl33 | hu33)) | ⟨hqs, htwo⟩
   · exact isI4PlusIn_top_of_isOmegaStar asc82PocketCover_holds (isOmegaStar_of_lieModel_psp h5)
       (Or.inl (by norm_num)) (by decide) hf

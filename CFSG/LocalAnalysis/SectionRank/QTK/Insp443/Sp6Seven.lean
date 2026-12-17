@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Sp6Five
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.FanoMap
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.E8Concl
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.FanoConcl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +23,7 @@ open scoped Matrix
 theorem invOK_of_tabOK {n : ℕ} {T R : Table} (h : tabOK n T R = true) : invOK n T R = true := by
   unfold tabOK at h
   unfold invOK
-  rw [allIn_eq_true] at h ⊢
+  rw [KS.PK.mth_allIn_iff] at h ⊢
   intro i h1 h2
   have := h i h1 h2
   rw [Bool.and_eq_true] at this
@@ -173,19 +176,19 @@ theorem conclK_fano {L V MK : Subgroup co3X36} (h : KConfig co3X36 L V MK)
   have hθ : ∀ l : ↥L, α₀ l = 1 ↔
       (l : co3X36) ∈ Subgroup.centralizer (eSub (liftB_basis haH hab) : Set co3X36) :=
     fun l => E16.eNHom_eq_one_iff _ hLA l
-  have : Group.IsPerfect ↥L := ⟨commutator_eq_top_of_perfect h.perfect⟩
+  have : Group.IsPerfect ↥L := ⟨commutator_top_of_perfect h.perfect⟩
   have : IsSimpleGroup ↥(StatedSL 3 (ZMod 2)) := E8.isSimpleGroup_statedSL3
   have hsurj₀ : Function.Surjective α₀ := by
     rw [← MonoidHom.range_eq_top]
     rcases CFSG.Quasithin.J4Fam.eq_bot_or_top_of_isPerfect
-        (fun H hH => CFSG.Quasithin.J4Fam.solvable_of_ne_top_card168 E8.card_statedSL3 hH)
+        (fun H hH => CFSG.Quasithin.J4Fam.solvable_of_ne_top_card168 Open.StatedAPI.card_statedSL_three_zmod_two hH)
         (Group.IsPerfect.range α₀) with hb | ht
     · exfalso
       have hLC : L ≤ Subgroup.centralizer (eSub (liftB_basis haH hab) : Set co3X36) :=
         fun l hl => (hθ ⟨l, hl⟩).mp (by
           have : α₀ ⟨l, hl⟩ ∈ α₀.range := ⟨_, rfl⟩
           rwa [hb, Subgroup.mem_bot] at this)
-      have hL1 : L = ⊥ := eq_bot_of_perfect_of_isPGroup h.perfect (hC2.to_le hLC)
+      have hL1 : L = ⊥ := eq_bot_of_perfect_two h.perfect (hC2.to_le hLC)
       apply h.ne_bot
       rw [eq_bot_iff]
       exact h.le_pCoreOf.trans ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hL1.le)
@@ -209,7 +212,7 @@ theorem conclK_fano {L V MK : Subgroup co3X36} (h : KConfig co3X36 L V MK)
     · intro hl
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (inf_le_left : L ⊓ Subgroup.centralizer (eSub (liftB_basis haH hab) : Set co3X36) ≤ L)
-        (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm)
+        (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm)
           (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer _ (hLA hm))) (hC2.to_le inf_le_right)
         ⟨l.2, hl⟩
   have hC : ∀ l : ↥L, α l = 1 →

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -87,7 +88,7 @@ theorem lift_torus {H M : Type} [Group H] [Finite H] [Group M] [Finite M]
       · exact (Subgroup.mem_normalizer_iff.1 (hWnorm w w.2) _).2 (by
           simpa [mul_assoc] using hx)
       · simp [mul_assoc]
-  obtain ⟨S₀, hS₀⟩ := exists_invariant_sylow_of_coprime (actor := W) (group := T₁) 3 2 hW3 hcop
+  obtain ⟨S₀, hS₀⟩ := exists_invariant (actor := W) (group := T₁) 3 2 hW3 hcop
     (restrictedHomomorphism ((MulAut.conj : H →* MulAut H).comp W.subtype) T₁ hinv)
   set c := restrictedHomomorphism ((MulAut.conj : H →* MulAut H).comp W.subtype) T₁ hinv with hc
   have hact : ∀ (w : W) (t : T₁), T₁.subtype (c w t) = (w : H) * T₁.subtype t * (w : H)⁻¹ :=

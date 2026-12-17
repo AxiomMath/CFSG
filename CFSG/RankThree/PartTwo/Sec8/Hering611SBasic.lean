@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.KFacts.K71Lift
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

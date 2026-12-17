@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.ClassTwo
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -10,26 +11,12 @@ open MulAction
 
 variable {G Ω : Type*} [Group G] [MulAction G Ω]
 
-theorem pow_mul_eq_aux {x y c : G} (hyx : y * x = c * x * y)
-    (hcy : c * y = y * c) : ∀ n : ℕ, y ^ n * x = c ^ n * x * y ^ n
-  | 0 => by simp
-  | n + 1 => by
-    have ih := pow_mul_eq_aux hyx hcy n
-    have hcyn : c ^ n * y = y * c ^ n := ((Commute.pow_left hcy n)).eq
-    calc y ^ (n + 1) * x = y * (y ^ n * x) := by rw [pow_succ', mul_assoc]
-      _ = y * (c ^ n * x * y ^ n) := by rw [ih]
-      _ = (y * c ^ n) * x * y ^ n := by group
-      _ = (c ^ n * y) * x * y ^ n := by rw [hcyn]
-      _ = c ^ n * (y * x) * y ^ n := by group
-      _ = c ^ n * (c * x * y) * y ^ n := by rw [hyx]
-      _ = c ^ (n + 1) * x * y ^ (n + 1) := by group
-
 theorem mul_pow_eq_of_commute_comm {x y c : G} (hyx : y * x = c * x * y) (hcx : c * x = x * c)
     (hcy : c * y = y * c) : ∀ n : ℕ, (x * y) ^ n = x ^ n * y ^ n * c ^ n.choose 2
   | 0 => by simp
   | n + 1 => by
     have ih := mul_pow_eq_of_commute_comm hyx hcx hcy n
-    have h1 := pow_mul_eq_aux hyx hcy n
+    have h1 := pow_mul_eq_of_comm hyx hcy n
     have hcN : c ^ n.choose 2 * x = x * c ^ n.choose 2 := (Commute.pow_left hcx _).eq
     have hcN' : c ^ n.choose 2 * y = y * c ^ n.choose 2 := (Commute.pow_left hcy _).eq
     have hcX : c ^ n * (x ^ (n + 1) * y ^ (n + 1)) = x ^ (n + 1) * y ^ (n + 1) * c ^ n :=

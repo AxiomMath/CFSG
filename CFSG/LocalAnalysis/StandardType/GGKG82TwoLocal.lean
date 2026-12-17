@@ -110,14 +110,14 @@ theorem ggTwoLocalAt_of_cases {R : Type} [Group R] {p r : ℕ} [hp : Fact p.Prim
   set E₂ : Subgroup (MulAut R) := Subgroup.zpowers f' ⊔ E₁.map (MulAut.conj : R →* MulAut R)
     with hE₂def
   have hE₂ : IsElemAbelian p E₂ :=
-    (isElemAbelian_zpowers hf'p).sup_of_commute (hE₁.map _) hcomm
+    (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hf'p).sup_of_commute (hE₁.map _) hcomm
   have hBlt : E₁.map (MulAut.conj : R →* MulAut R) < E₂ := by
     refine lt_of_le_of_ne le_sup_right fun h => hf'N ?_
     have hf'E : f' ∈ E₂ := Subgroup.mem_sup_left (Subgroup.mem_zpowers f')
     rw [← h] at hf'E
     exact Subgroup.map_le_range _ _ hf'E
   have hcardB : Nat.card (E₁.map (MulAut.conj : R →* MulAut R)) = Nat.card E₁ :=
-    Subgroup.card_map_of_injective (mulAut_conj_injective hZ)
+    Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hE₂.isPGroup
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (hE₁.map (MulAut.conj : R →* MulAut R)).isPGroup
   have hjm : j < m := by

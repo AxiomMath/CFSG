@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixCoords
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,25 +18,6 @@ private theorem s1611e3_sixZ_mul_self : sixZ * sixZ = (1 : SixE6) := by
   funext i
   change (1 : ZMod 2) + 1 = 0
   decide
-
-private theorem s1611e3_sixDiag_mul_self :
-    ((sixZ, sixZ) : SixE6 × SixE6) * (sixZ, sixZ) = 1 := by
-  apply Prod.ext <;> exact s1611e3_sixZ_mul_self
-
-private theorem s1611e3_mem_zpowers_two {G : Type*} [Group G] {z w : G} (hz : z * z = 1) :
-    w ∈ Subgroup.zpowers z ↔ w = 1 ∨ w = z := by
-  constructor
-  · intro hw
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    have hsq : z ^ (2 : ℤ) = 1 := (zpow_two z).trans hz
-    obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul z 2 n, hsq, one_zpow]
-    · right
-      rw [zpow_add_one, zpow_mul z 2 n, hsq, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem s1611e3_six_module
     (h : SixHyp M L L' κ e) :
@@ -122,9 +104,9 @@ theorem s1611e3_six_module
       rw [eq_inv_of_mul_eq_one_right h1]
       exact κ.ker.inv_mem hxW
     have hx' : x = 1 ∨ x = sixZ :=
-      (s1611e3_mem_zpowers_two s1611e3_sixZ_mul_self).mp ((hker₁ x).mp hxW)
+      (mem_zpowers_iff_of_mul_self s1611e3_sixZ_mul_self).mp ((hker₁ x).mp hxW)
     have hy' : y = 1 ∨ y = sixZ :=
-      (s1611e3_mem_zpowers_two s1611e3_sixZ_mul_self).mp ((hker₂ y).mp hyW)
+      (mem_zpowers_iff_of_mul_self s1611e3_sixZ_mul_self).mp ((hker₂ y).mp hyW)
     rcases hx' with rfl | rfl
     · left
       have h2 : (Ψ₂ y : ↥W₂) = 1 := by
@@ -151,7 +133,7 @@ theorem s1611e3_six_module
         · exact Subgroup.mem_zpowers _
       · intro u hu
         rw [sixDiag] at hu
-        rcases (s1611e3_mem_zpowers_two s1611e3_sixDiag_mul_self).mp hu with rfl | rfl
+        rcases (mem_zpowers_iff_of_mul_self s1611e3_sixDiagGen_mul_self).mp hu with rfl | rfl
         · exact Subgroup.one_mem _
         · exact hz
     · left

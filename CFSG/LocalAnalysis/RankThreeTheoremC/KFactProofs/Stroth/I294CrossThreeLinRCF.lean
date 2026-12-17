@@ -2,6 +2,10 @@ module
 
 public import Mathlib.LinearAlgebra.Semisimple
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,10 +22,6 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 @[expose] def tri (s t : V) (k : ZMod 3) : V :=
   if k = 0 then s else if k = 1 then t else -s - t
 
-theorem zmod3_cases (k : ZMod 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
-  revert k
-  decide
-
 @[simp] theorem tri_zero (s t : V) : tri s t 0 = s := by simp [tri]
 
 @[simp] theorem tri_one (s t : V) : tri s t 1 = t := by simp [tri]
@@ -33,7 +33,7 @@ theorem zmod3_cases (k : ZMod 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
 
 theorem tri_add_two (s t : V) (m : ZMod 3) :
     tri s t (m + 2) = -tri s t m - tri s t (m + 1) := by
-  rcases zmod3_cases m with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases m with rfl | rfl | rfl
   · simp
   · have : (1 : ZMod 3) + 2 = 0 := by decide
     have h : (1 : ZMod 3) + 1 = 2 := by decide
@@ -45,7 +45,7 @@ theorem tri_add_two (s t : V) (m : ZMod 3) :
     simp
 
 theorem tri_mem_span (s t : V) (k : ZMod 3) : tri s t k ∈ Submodule.span K {s, t} := by
-  rcases zmod3_cases k with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl
   · simpa using Submodule.subset_span (by simp)
   · simpa using Submodule.subset_span (by simp)
   · rw [tri_two]
@@ -54,7 +54,7 @@ theorem tri_mem_span (s t : V) (k : ZMod 3) : tri s t k ∈ Submodule.span K {s,
 
 theorem map_tri (T : V →ₗ[K] V) {s t : V} {c : ZMod 3} (hs : T s = tri s t c)
     (ht : T t = tri s t (c + 1)) (k : ZMod 3) : T (tri s t k) = tri s t (k + c) := by
-  rcases zmod3_cases k with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl
   · simpa using hs
   · rw [tri_one, ht, add_comm]
   · rw [tri_two, map_sub, map_neg, hs, ht, add_comm (2 : ZMod 3) c, tri_add_two]
@@ -83,27 +83,11 @@ section GoodPlane
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
-omit [FiniteDimensional K V] in
-theorem pow_three_apply {g : Module.End K V} (hg3 : g ^ 3 = 1) (x : V) : g (g (g x)) = x := by
-  have := congrArg (fun f : Module.End K V => f x) hg3
-  simpa [pow_succ] using this
-
-theorem eq_zero_of_norm_form {K : Type*} [Field K] (hroot : ∀ x : K, x ^ 2 + x + 1 ≠ 0) {α β : K}
-    (h : α ^ 2 - α * β + β ^ 2 = 0) : α = 0 ∧ β = 0 := by
-  by_cases hβ : β = 0
-  · subst hβ
-    refine ⟨?_, rfl⟩
-    simpa using h
-  · exfalso
-    refine hroot (-(α / β)) ?_
-    field_simp
-    linear_combination h
-
 theorem exists_goodPlane (g : Module.End K V) (hg3 : g ^ 3 = 1) (h3 : (3 : K) ≠ 0)
     (hroot : ∀ x : K, x ^ 2 + x + 1 ≠ 0) (S : Submodule K V) (hS : ∀ x ∈ S, g x ∈ S)
     (hdim : finrank K S + 2 ≤ finrank K V) :
     ∃ s t : V, GoodRel g s t ∧ ∀ α β : K, α • s + β • t ∈ S → α = 0 ∧ β = 0 := by
-  have hg : ∀ x, g (g (g x)) = x := pow_three_apply hg3
+  have hg : ∀ x, g (g (g x)) = x := cube_apply hg3
   by_cases hω : ∃ v : V, g (g v) + g v + v = 0 ∧ v ∉ S
   · obtain ⟨v, hv, hvS⟩ := hω
     have hgg : g (g v) = -v - g v := eq_sub_of_add_eq (eq_neg_of_add_eq_zero_left hv)

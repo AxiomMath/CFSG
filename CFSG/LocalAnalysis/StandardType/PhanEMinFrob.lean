@@ -15,14 +15,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Universal CFSG.LieType.RootSystem
 variable {τ : Tag} {D : MinData τ} (hV : D.Valid) {k k' : Type} [Field k] [Field k']
   (ι : k →+* k')
 
-private theorem q2nPE_mapRange_digVec (d c : ℕ) :
-    Finsupp.mapRange ι ι.map_zero (digVec k d c) = digVec k' d c := by
-  unfold digVec
-  split_ifs with h
-  · rw [mapRange_smul_ringHom]
-    simp only [Finsupp.mapRange_single, map_one, map_pow, map_neg]
-  · exact Finsupp.mapRange_zero
-
 private theorem q2nPE_minEndBC_toEnd (M : ℕ) :
     minEndBC ι (toEnd k D.d M) = toEnd k' D.d M :=
   minEnd_ext fun a => by

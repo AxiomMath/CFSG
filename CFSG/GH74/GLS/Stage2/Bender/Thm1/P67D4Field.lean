@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2FieldAux
 public import CFSG.GH74.GLS.Stage2.OddAut.FixedCore
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,10 +76,10 @@ theorem d4_false_of_field_large {p f r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf
   have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
   have := hcyc
   obtain ⟨k, -, hk⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hr.pos hδord hηpow))
+    (mem_zpowers_of_pow_eq_one hr.pos hδord hηpow))
   replace hk : δ ^ k = η := hk
   obtain ⟨s, -, hs⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hr.pos hη hδpow))
+    (mem_zpowers_of_pow_eq_one hr.pos hη hδpow))
   replace hs : η ^ s = δ := hs
   set α₀ : MulAut C := fieldActor σ δ with hα₀
   set φ' : MulAut C := fieldActor σ η with hφ'
@@ -159,7 +161,7 @@ theorem d4_false_of_field_large {p f r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf
       · intro n hn
         obtain ⟨j, hj, rfl⟩ := Subgroup.mem_map.1 hn
         have hj' : (j : ModGL TwistTag.D4.tag K) ∈ trialityFieldImage σ δ := hj
-        have h1 := mulAut_conj_conj ζ' (j : C)
+        have h1 := mul_conj_mul_inv ζ' (j : C)
         rw [hfixJ j hj'] at h1
         have h2' : ζ' * MulAut.conj (j : C) = MulAut.conj (j : C) * ζ' := by
           calc ζ' * MulAut.conj (j : C) = (ζ' * MulAut.conj (j : C) * ζ'⁻¹) * ζ' := by group

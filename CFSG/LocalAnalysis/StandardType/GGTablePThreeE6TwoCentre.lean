@@ -37,7 +37,6 @@ import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -89,7 +88,6 @@ import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KLCE.Sector
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -147,26 +145,6 @@ private theorem e6TwoCentre_splitPerm
   obtain ⟨π, hπ⟩ := key w hw'
   refine ⟨π, fun x y hxy => ?_⟩
   rw [hwγ (σ x y) (hΨ ▸ ⟨x, y, hxy, rfl⟩), hπ x y hxy]
-
-private theorem e6TwoCentre_frame_mem_core
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
-    {Ψ : Set (Fin τ.rank → ℤ)} {s ν : ℕ} (ψ : SL(ν, L) →* ModGL τ L)
-    (hψΨ : ψ.range ≤ rootSpan τ L Ψ) (Φ' : SL(ν, L) ≃* SL(ν, L))
-    (hFsψ : ∀ X, iterHom S.D.step s (ψ X) = ψ (Φ' X))
-    (hperf : Group.IsPerfect ↥(CFSG.RankThree.Classical2.fixSubgroup Φ')) {D : SL(ν, L)}
-    (hD : Φ' D = D) :
-    ψ D ∈ langRatFC_core S Ψ s := by
-  have hmem : ψ D ∈ (CFSG.RankThree.Classical2.fixSubgroup Φ').map ψ :=
-    ⟨D, (CFSG.RankThree.Classical2.mem_fixSubgroup Φ').2 hD, rfl⟩
-  refine (le_iSup₂ (f := fun (H : Subgroup (ModGL τ L)) (_ : H ≤ rootSpan τ L Ψ ∧
-    (∀ g ∈ H, iterHom S.D.step s g = g) ∧ Group.IsPerfect ↥H) => H)
-    ((CFSG.RankThree.Classical2.fixSubgroup Φ').map ψ) ⟨?_, ?_, ?_⟩) hmem
-  · rintro _ ⟨X, -, rfl⟩
-    exact hψΨ ⟨X, rfl⟩
-  · rintro _ ⟨X, hX, rfl⟩
-    rw [hFsψ, (CFSG.RankThree.Classical2.mem_fixSubgroup Φ').1 hX]
-  · rw [Subgroup.isPerfect_iff] at hperf ⊢
-    rw [← Subgroup.map_commutator, hperf]
 
 end E6TwoCentre
 
@@ -228,7 +206,7 @@ theorem e6Two_rootDiagUnit_mem_rationalComponent
     simp only [hσζ]
     exact hdiag.symm
   have hcore : rootDiagUnit Tag.E6 a ∈ langRatFC_core S (componentRoots (rootCharHom a) i) 2 := by
-    have h := e6TwoCentre_frame_mem_core S ψ hψΨ Φ' hFsψ hperf hD
+    have h := LangRat.langRatB_mem_core S ψ hψΨ Φ' hFsψ hperf hD
     rwa [hDψ] at h
   obtain ⟨hs0, hs, hmin⟩ := outer_componentOrbitLength_spec S hT i
   rw [horb] at hs hmin
@@ -252,7 +230,7 @@ theorem e6Two_rootDiagUnit_mem_rationalComponent
         ⟨rootDiagUnit Tag.E6 a, hcore⟩) = (rootDiagUnit Tag.E6 a) ^ 2 := by
     have hstep : S.D.step (rootDiagUnit Tag.E6 a) = rootDiagUnit Tag.E6 a :=
       CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.step_rootDiagUnit S hT
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.norm_eq_pow_of_fixed
+    rw [HardMathSupport.Dickson.Sec6.Up34Exc.norm_eq_pow_of_fixed
       P _ (by rw [hcoe, hstep]), hcoe]
   have hd2 : (rootDiagUnit Tag.E6 a) ^ 2 ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
     rw [← hnorm_eq]; exact hnorm

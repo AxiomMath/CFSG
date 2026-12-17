@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsEndNode
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveFieldTwoExc
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerMinus
-public import CFSG.RankThree.PartTwo.Sec21.FF81F4Syl3
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Syl3C
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC5F4ThreeC
 public import CFSG.GroupTheory.IsComponentOfMap
@@ -239,7 +238,7 @@ theorem phi_link_of_card_two {K : Type} [Field K] [Finite K]
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
       rw [ReeTag.finiteExceptionalAut_yElement, hy, hy, ReeTag.finiteExceptionalAut_yElement,
         map_pow])
-  obtain ⟨c, hc⟩ := isConj_iff.1 CFSG.RankThree.PartTwo.Sec21.FF81.F4.phi_link_C
+  obtain ⟨c, hc⟩ := isConj_iff.1 CFSG.KC.F4Syl3.phi_link_F42
   refine ⟨B c, ?_⟩
   have h2 : B (ReeTag.F4.finiteExceptionalAut (ZMod 2) CFSG.RankThree.PartTwo.Sec21.FF81.F4.rAE) =
       ReeTag.F4.finiteExceptionalAut K (TableBF4Two.rho K 3 (uSL 1 * vSL 1)) := by
@@ -262,7 +261,7 @@ open CFSG.LieType.Chevalley
 theorem isComponentOf_map_centralizer {U : Type} [Group U] (Θ : U ≃* U) {g : U}
     {M : Subgroup U} (hM : CFSG.Assembly.IsComponentOf M (Subgroup.centralizer {g})) :
     CFSG.Assembly.IsComponentOf (M.map Θ.toMonoidHom) (Subgroup.centralizer {Θ g}) := by
-  have h := CFSG.isComponentOf_map_mulEquiv Θ (CFSG.Assembly.isComponentOf_iff_open.mp hM)
+  have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map Θ (CFSG.Assembly.isComponentOf_iff_open.mp hM)
   have hC : (Subgroup.centralizer ({g} : Set U)).map Θ.toMonoidHom =
       Subgroup.centralizer {Θ g} := by
     ext y

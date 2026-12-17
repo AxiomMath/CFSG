@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S1210NAlt1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S1210NA2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L1210
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -29,7 +30,7 @@ theorem asc82Step1210N_of (hp : Asc82Pre11) (h122 : Asc82Lemma122) (h124 : Asc82
     have hz2 : Nat.card (Multiplicative (ZMod 2)) = 2 :=
       (Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 2) ≃ ZMod 2)).trans
         (Nat.card_zmod 2)
-    rw [hcentEq, Nat.card_congr e.toEquiv, Nat.card_prod, sec12A5_card, hz2]
+    rw [hcentEq, Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five, hz2]
   rcases hΩ with h1 | h2
   · exact sec12N_alt1 hbd hV hCV h1 htN ht2 hcent
   · exact sec12N_alt2 h2 htN ht2 hcent

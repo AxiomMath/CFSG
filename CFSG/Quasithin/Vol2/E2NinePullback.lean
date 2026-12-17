@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.E2NineMembers
 public import CFSG.Quasithin.Background.E2TwoProofY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_18
 
 public section
 
@@ -12,10 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique B6
 namespace E2
 
 variable {G : Type} [Group G] [Finite G] {H T M V : Subgroup G}
-
-omit [Finite G] in
-theorem star_mono {A B : Subgroup G} (hAB : A ≤ B) : star M H A ≤ star M H B :=
-  Subgroup.map_mono (Subgroup.subgroupOf_mono H hAB)
 
 omit [Finite G] in
 theorem starMap_mem_star {X : Subgroup G} {x : G} (hxH : x ∈ H) (hx : x ∈ X) :
@@ -159,7 +159,7 @@ theorem isSylowTwoOf_of_sup {S N Y : Subgroup G} (hSY : S ≤ Y) (hNY : N ≤ Y)
     rw [inf_of_le_left le_sup_right] at e2
     rw [inf_comm] at e3
     rw [inf_of_le_left inf_le_right] at e4
-    have e5 : N.relIndex (S ⊔ N) = N.relIndex S := A4.relIndex_sup_eq_of_le_normalizer' hSN
+    have e5 : N.relIndex (S ⊔ N) = N.relIndex S := relIndex_sup_of_le_normalizer_ctl hSN
     have hpos : 0 < N.relIndex S := Nat.pos_of_ne_zero fun h0 => by
       rw [h0, zero_mul] at e3
       exact (Nat.card_pos (α := S)).ne' e3.symm
@@ -404,7 +404,7 @@ theorem isSylowTwoOf_pCoreOf_kerIn_of_star (h : Hyp28 H T M V) {g : G} (hgH : g 
   have hQRS : Q ⊓ R ≤ S := by
     refine (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left)).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hS)
+      (pCoreOf_le_of_isSylowTwoOf hS)
     intro r hr
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hRH hr), Subgroup.le_normalizer hr⟩
@@ -466,7 +466,7 @@ theorem isSylowTwoOf_pCoreOf_kerIn_of_star (h : Hyp28 H T M V) {g : G} (hgH : g 
   have hSn : R ≤ Subgroup.normalizer (S : Set G) :=
     hW.trans (sup_le hJS Subgroup.le_normalizer)
   have hSR : IsSylowTwoOf (pCoreOf 2 R) R := by
-    have heq : pCoreOf 2 R = S := le_antisymm (B6.pCoreOf_two_le_of_isSylowTwoOf hS)
+    have heq : pCoreOf 2 R = S := le_antisymm (pCoreOf_le_of_isSylowTwoOf hS)
       (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hS.1 hSn hS.2.1)
     rw [heq]
     exact hS
@@ -526,10 +526,6 @@ theorem isPSp4_of_mulEquiv (e : A ≃* B) {k : ℕ} (h : IsPSp4 2 k B) : IsPSp4 
   obtain ⟨hadm, K, h1, h2, hK, ⟨f⟩⟩ := h
   exact ⟨hadm, K, h1, h2, hK, ⟨e.trans f⟩⟩
 
-theorem isSz_of_mulEquiv' (e : A ≃* B) {k : ℕ} (h : IsSz k B) : IsSz k A := by
-  obtain ⟨h2, a, ha, K, hK1, hK2, hn, hcard, ⟨f⟩⟩ := h
-  exact ⟨h2, a, ha, K, hK1, hK2, hn, hcard, ⟨e.trans f⟩⟩
-
 theorem isSp4C_of_mulEquiv (e : A ≃* B) {k : ℕ} (h : ASInputs.IsSp4C k B) :
     ASInputs.IsSp4C k A := by
   rcases h with h | ⟨hk, ⟨f⟩⟩
@@ -543,58 +539,16 @@ theorem isSp4Prime_of_mulEquiv (e : A ≃* B) {n : ℕ} (h : IsSp4Prime n B) : I
     exact ⟨e.trans f⟩
   · exact isPSp4_of_mulEquiv e h
 
-theorem isSylowTwoOf_map_mulEquiv (e : A ≃* B) {S : Subgroup A} (hS : IsSylowTwoOf S ⊤) :
-    IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hS.2.1.map _, ?_⟩
-  have e1 : ((S.map e.toMonoidHom).subgroupOf ⊤).index = (S.map e.toMonoidHom).index :=
-    Subgroup.relIndex_top_right _
-  have e2 : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right _
-  have e3 : (S.map e.toMonoidHom).index = S.index := by
-    rw [MulEquiv.toMonoidHom_eq_coe]
-    exact Subgroup.index_map_equiv S e
-  rw [e1, e3]
-  have := hS.2.2
-  rwa [e2] at this
-
-theorem map_map_symm_equiv (e : A ≃* B) (Q : Subgroup B) :
-    (Q.map e.symm.toMonoidHom).map e.toMonoidHom = Q := by
-  rw [Subgroup.map_map, show e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id B from
-    MonoidHom.ext fun x => by simp, Subgroup.map_id]
-
 theorem isBorelIn_of_map_equiv (e : A ≃* B) {X : Subgroup A}
     (h : IsBorelIn ⊤ (X.map e.toMonoidHom)) : IsBorelIn ⊤ X := by
   obtain ⟨S, hS, hSeq⟩ := h
-  refine ⟨S.map e.symm.toMonoidHom, isSylowTwoOf_map_mulEquiv e.symm hS, ?_⟩
+  refine ⟨S.map e.symm.toMonoidHom, AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e.symm hS, ?_⟩
   rw [top_inf_eq] at hSeq ⊢
   have h1 := congrArg (Subgroup.map e.symm.toMonoidHom) hSeq
   rw [Subgroup.map_map, show e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A from
     MonoidHom.ext fun x => by simp, Subgroup.map_id] at h1
   rw [h1]
   exact Subgroup.map_equiv_normalizer_eq S e.symm
-
-theorem isParabolic2_map_equiv (e : A ≃* B) {P : Subgroup A} (h : IsParabolic2 ⊤ P) :
-    IsParabolic2 ⊤ (P.map e.toMonoidHom) := by
-  obtain ⟨-, S, hS, hle⟩ := h
-  refine ⟨le_top, S.map e.toMonoidHom, isSylowTwoOf_map_mulEquiv e hS, ?_⟩
-  rw [top_inf_eq] at hle ⊢
-  rw [← Subgroup.map_equiv_normalizer_eq S e]
-  exact Subgroup.map_mono hle
-
-theorem map_symm_map_equiv (e : A ≃* B) (P : Subgroup A) :
-    (P.map e.toMonoidHom).map e.symm.toMonoidHom = P := by
-  rw [Subgroup.map_map, show e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A from
-    MonoidHom.ext fun x => by simp, Subgroup.map_id]
-
-theorem isMaxParabolic2_map_equiv (e : A ≃* B) {P : Subgroup A} (h : IsMaxParabolic2 ⊤ P) :
-    IsMaxParabolic2 ⊤ (P.map e.toMonoidHom) := by
-  obtain ⟨hP, hne, hmax⟩ := h
-  refine ⟨isParabolic2_map_equiv e hP, fun h1 => hne ?_, fun Q hQ hQne hPQ => ?_⟩
-  · rw [← map_symm_map_equiv e P, h1, Subgroup.map_top_of_surjective _ e.symm.surjective]
-  · have h2 := hmax (Q.map e.symm.toMonoidHom) (isParabolic2_map_equiv e.symm hQ)
-      (fun h3 => hQne (by
-        rw [← map_map_symm_equiv e Q, h3, Subgroup.map_top_of_surjective _ e.surjective]))
-      (by rw [← map_symm_map_equiv e P]; exact Subgroup.map_mono hPQ)
-    rw [← map_map_symm_equiv e Q, h2]
 
 theorem map_inf_centralizer_equiv (e : A ≃* B) (P : Subgroup A) :
     (P ⊓ Subgroup.centralizer (P : Set A)).map e.toMonoidHom =

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.E2Pair
 public import CFSG.Quasithin.Background.E2Thirteen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,12 +14,6 @@ namespace Y15111
 open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem relIndex_sup_eq {D T : Subgroup G} (hT : T ≤ Subgroup.normalizer (D : Set G)) :
-    D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
 
 @[expose] def cenMod (N R V : Subgroup G) (hNV : N ≤ Subgroup.normalizer (V : Set G))
     (hNR : N ≤ Subgroup.normalizer (R : Set G)) : Subgroup G where
@@ -110,41 +106,14 @@ theorem eq_one_of_odd_of_cenMod [Finite G] (hpN : pCoreOf 2 N = R) (hch : CharTw
     rw [← hpN]
     exact hch ⟨hyN, by rwa [hpN]⟩
   obtain ⟨k, hk⟩ := hR2 ⟨y, hyR'⟩
-  exact E2.eq_one_of_odd_orderOf_of_pow_two_pow hodd (k := k)
+  exact eq_one_of_odd_of_pow hodd (k := k)
     (by simpa using congrArg Subtype.val hk)
-
-theorem mem_normalizer_centralizer {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have key : ∀ x ∈ Subgroup.centralizer (V : Set G),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (V : Set G) ∧
-        g⁻¹ * x * g ∈ Subgroup.centralizer (V : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    constructor
-    · intro v hv
-      have h1 : g⁻¹ * v * g ∈ V := by
-        simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) v).mp hv
-      have h2 := hx _ h1
-      calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-        _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h2]
-        _ = g * x * g⁻¹ * v := by group
-    · intro v hv
-      have h1 : g * v * g⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hg v).mp hv
-      have h2 := hx _ h1
-      calc v * (g⁻¹ * x * g) = g⁻¹ * ((g * v * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * v * g⁻¹)) * g := by rw [h2]
-        _ = g⁻¹ * x * g * v := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => (key x hx).1, fun hx => ?_⟩
-  have := (key _ hx).2
-  simpa [mul_assoc] using this
 
 theorem isPGroup_cenMod_inf [Finite G] (hpN : pCoreOf 2 N = R) (hch : CharTwo N)
     (hR2 : IsPGroup 2 R) (hV2 : ∀ v ∈ V, v * v = 1) :
     IsPGroup 2 ↥(cenMod N R V hNV hNR ⊓ Subgroup.centralizer (V : Set G)) := by
   intro ⟨y, hy⟩
-  obtain ⟨a, b, hyab, ha, hb, ⟨k, hk⟩, hbo⟩ := E2.exists_two_part_odd_part y
+  obtain ⟨a, b, hyab, ha, hb, ⟨k, hk⟩, hbo⟩ := exists_two_part_odd_part y
   have hbA : b ∈ cenMod N R V hNV hNR ⊓ Subgroup.centralizer (V : Set G) :=
     (Subgroup.zpowers_le.mpr hy) hb
   have hb1 : b = 1 := eq_one_of_odd_of_cenMod hpN hch hR2 hV2 hbA.1 hbA.2 hbo
@@ -157,7 +126,7 @@ theorem le_normalizer_cenMod_inf :
       ((cenMod N R V hNV hNR ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
   intro g hg
   have h1 := le_normalizer_cenMod (hNV := hNV) (hNR := hNR) hg
-  have h3 := mem_normalizer_centralizer (hNV hg)
+  have h3 := mem_normalizer_centralizer_of_mem_normalizer (hNV hg)
   rw [Subgroup.mem_normalizer_iff] at h1 h3 ⊢
   intro x
   simp only [Subgroup.mem_inf]

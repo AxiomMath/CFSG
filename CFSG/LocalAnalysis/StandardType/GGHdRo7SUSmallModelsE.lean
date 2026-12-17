@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGWAutCommon
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -250,10 +251,6 @@ private lemma hdRo7SmEAux_range_eq_A : hdRo7SmEAux_L.range = smGroup 7 [sm7E7b, 
         rw [hy_eq]
         exact hdRo7SmEAux_A7a_mem
 
-private lemma hdRo7SmEAux_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
 theorem smModelsE_holds : SMModelsELeaf := by
   let A := smGroup 7 [sm7E7b, sm7A7a]
   let F : CoxeterMatrix.E₇.Group →* ↥A :=
@@ -271,7 +268,7 @@ theorem smModelsE_holds : SMModelsELeaf := by
     exact ⟨x, Subtype.ext hx⟩
   refine ⟨Fin 7, CoxeterMatrix.E₇, ?_, ?_⟩
   · exact GGIsWeylMatrixE.isWeylMatrix
-      (Or.inr (Or.inl ⟨Equiv.refl _, (hdRo7SmEAux_reindex_refl CoxeterMatrix.E₇).symm⟩))
+      (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl CoxeterMatrix.E₇).symm⟩))
   · have hF_bij : Function.Bijective F := ⟨hF_inj, hF_surj⟩
     refine ⟨MulEquiv.ofBijective F hF_bij, ?_⟩
     intro i

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviInner
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUAut
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -188,7 +190,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {k f : ℕ}
 theorem eq_one_of_fixes_u_of_three_le (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) (hk : 3 ≤ k)
     (α : MulAut (StatedProj (StatedSU (2 + k) (2 ^ f) K))) (h2 : α * α = 1)
     (hW : ∀ w ∈ uBarW K k f, α w = w) (hL : ∀ l ∈ uBarL K k f, α l = l) : α = 1 := by
-  have h := unitaryFieldData_of_card hK hf
+  have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   obtain ⟨ζ, hζ, hζ1⟩ := exists_norm_one_ne_one hK
   obtain ⟨τ, A, -, hα⟩ := exists_unitary_semilinear_statedProj h (n := 2 + k) (by omega)
     (fun h3 => by have := h3.1; omega) α
@@ -201,7 +203,7 @@ theorem eq_one_of_fixes_u_two (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f)
     (α : MulAut (StatedProj (StatedSU (2 + 2) (2 ^ f) K))) (h2 : α * α = 1)
     (hW : ∀ w ∈ uBarW K 2 f, α w = w) (hL : ∀ l ∈ uBarL K 2 f, α l = l)
     (hT : ∀ t ∈ uBarT K f, α t = t) : α = 1 := by
-  have h := unitaryFieldData_of_card hK hf
+  have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   obtain ⟨ζ, hζ, hζ1⟩ := exists_norm_one_ne_one hK
   obtain ⟨τ, A, -, hα⟩ := exists_unitary_semilinear_statedProj h (n := 2 + 2) (by norm_num)
     (fun h3 => by have := h3.1; omega) α
@@ -254,7 +256,7 @@ theorem exists_inner_of_fixes_u_two (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ 
     (α : MulAut (StatedProj (StatedSU (2 + 2) (2 ^ f) K)))
     (hW : ∀ w ∈ uBarW K 2 f, α w = w) (hT : ∀ t ∈ uBarT K f, α t = t) :
     ∃ l ∈ uBarL K 2 f, ∀ x ∈ uBarL K 2 f, α x = l * x * l⁻¹ := by
-  have h := unitaryFieldData_of_card hK hf
+  have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   obtain ⟨ζ, hζ, hζ1⟩ := exists_norm_one_ne_one hK
   have hζ0 : ζ ≠ 0 := by
     rintro rfl

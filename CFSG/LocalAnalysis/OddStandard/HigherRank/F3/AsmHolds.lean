@@ -23,7 +23,7 @@ theorem f3HigherRankFalse_of_ci (hCI : GSLit.ClassicalInvolutionInput)
   have hT1 : Harris82Theorem1KProper := T1.harris82Theorem1KProper_of_ci hCI
   have hGA : TBLit.GriessMultipliersAllModels := TBLit.griessMultipliersAllModels_holds
   have hGr : CFSG.Open.GriessAllModelsStatement :=
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hC2 : POmegaPlusCentreExpTwo := pOmegaPlusCentreExpTwo_of_griess hGr
   have hbr : Assembly.CatalogImp Blueprint.Catalog Assembly.InCatalog :=
     fun X _ _ _ _ hX => CFSG.Open.QTFaithfulEmptyTauCeti.inCatalog_of_catalog X hX

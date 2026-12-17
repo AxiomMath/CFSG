@@ -16,70 +16,6 @@ section Main
 
 open scoped FixedPoints
 
-private theorem CFSG.omega₁_ne_bot_of_nontrivial_pGroup
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    [Fact (IsPGroup p G)] [Nontrivial G] :
-    omega₁ (G := G) (p := p) ≠ ⊥ := by
-  classical
-  have hp_dvd_card : p ∣ Nat.card G := by
-    rcases (Fact.out : IsPGroup p G).card_eq_or_dvd with hcard_one | hp_dvd
-    · have hcard_gt : 1 < Nat.card G :=
-        Finite.one_lt_card_iff_nontrivial.mpr inferInstance
-      omega
-    · exact hp_dvd
-  let : Fintype G := Fintype.ofFinite G
-  have hp_dvd_fintype : p ∣ Fintype.card G := by
-    simpa [Nat.card_eq_fintype_card] using hp_dvd_card
-  obtain ⟨x, hx_order⟩ := _root_.exists_prime_orderOf_dvd_card (G := G) p hp_dvd_fintype
-  have hx_ne_one : x ≠ 1 := by
-    intro hx
-    have h1p : 1 = p := by simpa [hx] using hx_order
-    exact (Fact.out : Nat.Prime p).ne_one h1p.symm
-  have hx_pow : x ^ p = 1 := by
-    simpa [hx_order] using pow_orderOf_eq_one x
-  have hx_mem : x ∈ omega₁ (G := G) (p := p) := by
-    change x ∈ Subgroup.closure {y : G | y ^ (p ^ 1) = 1}
-    exact Subgroup.subset_closure (by simpa [pow_one] using hx_pow)
-  intro hbot
-  have hx_bot : x ∈ (⊥ : Subgroup G) := by
-    simpa [hbot] using hx_mem
-  exact hx_ne_one (by simpa using hx_bot)
-
-public theorem CFSG.prime_le_natCard_omega₁_of_nontrivial_pGroup
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    [Fact (IsPGroup p G)] [Nontrivial G] :
-    p ≤ Nat.card (omega₁ (G := G) (p := p)) := by
-  have hΩ_ne_bot : omega₁ (G := G) (p := p) ≠ ⊥ :=
-    omega₁_ne_bot_of_nontrivial_pGroup (G := G) (p := p)
-  have hΩ_nontriv : Nontrivial (omega₁ (G := G) (p := p)) :=
-    (Subgroup.nontrivial_iff_ne_bot (omega₁ (G := G) (p := p))).2 hΩ_ne_bot
-  have hΩp : IsPGroup p (omega₁ (G := G) (p := p)) :=
-    (Fact.out : IsPGroup p G).to_subgroup (omega₁ (G := G) (p := p))
-  obtain ⟨n, hn_pos, hcard⟩ :=
-    (IsPGroup.nontrivial_iff_card (p := p)
-      (G := omega₁ (G := G) (p := p)) hΩp).mp hΩ_nontriv
-  calc
-    p = p ^ 1 := by simp
-    _ ≤ p ^ n := (Nat.pow_le_pow_iff_right (Fact.out : Nat.Prime p).one_lt).2 hn_pos
-    _ = Nat.card (omega₁ (G := G) (p := p)) := hcard.symm
-
-public theorem CFSG.isCyclic_of_natCard_omega₁_eq_prime
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hpodd : p ≠ 2) [Fact (IsPGroup p G)]
-    (hΩcard : Nat.card (omega₁ (G := G) (p := p)) = p) :
-    IsCyclic G := by
-  classical
-  by_contra hncyc
-  obtain ⟨E, _hE_normal, hEcard, hEelem⟩ :=
-    lemma_4_5_a (R := G) (p := p) hpodd hncyc
-  have hE_le_Ω : E ≤ omega₁ (G := G) (p := p) := elementaryAbelian_le_omega₁
-  have hcard_le : Nat.card E ≤ Nat.card (omega₁ (G := G) (p := p)) :=
-    Subgroup.card_le_of_le hE_le_Ω
-  have hp_sq_le_p : p ^ 2 ≤ p := by
-    simpa [hEcard, hΩcard] using hcard_le
-  have hp_lt_sq : p < p ^ 2 := pow_two_gt_prime
-  exact (not_le_of_gt hp_lt_sq) hp_sq_le_p
-
 public theorem CFSG.omega₁_subgroups_card_mul_le_of_disjoint
     {R : Type*} [Group R] [Finite R]
     (H K Ω : Subgroup R)
@@ -123,9 +59,9 @@ public theorem CFSG.theorem_4_12_c {R A : Type*} [Group R] [Finite R] [Group A] 
   have hT_ne_bot : T ≠ ⊥ := by
     intro hbot
     have hcomm₂_bot : commutatorAction₂ (A := A) (G := R) = ⊥ := by
-      rw [proposition_1_6_b (G := R) (A := A) hRsolv hcop']
+      rw [CFSG.commutatorAction₂_eq_commutatorAction_of_solvable_coprime (G := R) (A := A) hRsolv hcop']
       simpa [T] using hbot
-    exact hntriv <| proposition_1_6_c (G := R) (A := A) hRsolv hcop' hcomm₂_bot
+    exact hntriv <| CFSG.actsTrivially_of_commutatorAction₂_eq_bot_of_solvable_coprime (G := R) (A := A) hRsolv hcop' hcomm₂_bot
   have hTcomm : IsMulCommutative T := by
     simpa [T] using theorem_4_12_a (R := R) (A := A) (p := p) hpodd hcop hmeta
   have hT_ne_top : T ≠ ⊤ := by
@@ -154,9 +90,9 @@ public theorem CFSG.theorem_4_12_c {R A : Type*} [Group R] [Finite R] [Group A] 
   let ΩC : Subgroup R := (omega₁ (G := C) (p := p)).map C.subtype
   let ΩR : Subgroup R := omega₁ (G := R) (p := p)
   have hΩT_le_ΩR : ΩT ≤ ΩR := by
-    simpa [ΩT, ΩR] using omega₁_map_subtype_le (G := R) (p := p) T
+    simpa [ΩT, ΩR] using CFSG.omega₁_subgroup_map_le_global (G := R) (p := p) T
   have hΩC_le_ΩR : ΩC ≤ ΩR := by
-    simpa [ΩC, ΩR] using omega₁_map_subtype_le (G := R) (p := p) C
+    simpa [ΩC, ΩR] using CFSG.omega₁_subgroup_map_le_global (G := R) (p := p) C
   have hΩT_le_T : ΩT ≤ T := by
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
@@ -190,10 +126,10 @@ public theorem CFSG.theorem_4_12_c {R A : Type*} [Group R] [Finite R] [Group A] 
   let : Nontrivial C := (Subgroup.nontrivial_iff_ne_bot C).2 hC_ne_bot
   have hΩT_ge : p ≤ Nat.card ΩT := by
     rw [hΩT_card_map]
-    exact prime_le_natCard_omega₁_of_nontrivial_pGroup (G := T) (p := p)
+    exact CFSG.prime_le_natCard_omega₁_of_nontrivial_pGroup_early (G := T) (p := p)
   have hΩC_ge : p ≤ Nat.card ΩC := by
     rw [hΩC_card_map]
-    exact prime_le_natCard_omega₁_of_nontrivial_pGroup (G := C) (p := p)
+    exact CFSG.prime_le_natCard_omega₁_of_nontrivial_pGroup_early (G := C) (p := p)
   have hΩT_le_p : Nat.card ΩT ≤ p := by
     have hmul : Nat.card ΩT * p ≤ p * p := by
       calc
@@ -218,9 +154,9 @@ public theorem CFSG.theorem_4_12_c {R A : Type*} [Group R] [Finite R] [Group A] 
     rw [← hΩC_card_map]
     exact le_antisymm hΩC_le_p hΩC_ge
   have hTcyc : IsCyclic T :=
-    isCyclic_of_natCard_omega₁_eq_prime (G := T) (p := p) hpodd hΩT_card_eq_p
+    CFSG.isCyclic_of_natCard_omega₁_eq_prime_early (G := T) (p := p) hpodd hΩT_card_eq_p
   have hCcyc : IsCyclic C :=
-    isCyclic_of_natCard_omega₁_eq_prime (G := C) (p := p) hpodd hΩC_card_eq_p
+    CFSG.isCyclic_of_natCard_omega₁_eq_prime_early (G := C) (p := p) hpodd hΩC_card_eq_p
   have hder_le_T : derivedSubgroup R ≤ T := by
     let : T.Normal := by
       simpa [T] using commutatorAction_normal (G := R) (A := A)

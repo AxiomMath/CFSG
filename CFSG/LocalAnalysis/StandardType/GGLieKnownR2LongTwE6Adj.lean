@@ -52,12 +52,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -106,26 +103,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -139,6 +124,21 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootStd
 
 public section
 
@@ -149,16 +149,6 @@ open CFSG.LieType.Chevalley.EvenOddRadical
 open CFSG.LieType.SeitzGeneration.ExcWideThree
 open CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot
 open scoped commutatorElement
-
-private theorem twE6Adj_one_notMem_orbitUnion_J0 :
-    (1 : Fin TwistTag.E6.tag.rank) ∉ TwistTag.E6.orbitUnion J0 := by
-  rw [TwistTag.mem_orbitUnion]
-  rintro ⟨a, ha, h1⟩
-  fin_cases a
-  · exact (by decide : ¬ ((1 : Fin TwistTag.E6.tag.rank) ∈ TwistTag.E6.orbit 0)) h1
-  · exact (by decide : ¬ ((1 : Fin TwistTag.E6.tag.rank) ∈ TwistTag.E6.orbit 1)) h1
-  · exact (by decide : ¬ ((1 : Fin TwistTag.E6.tag.rank) ∈ TwistTag.E6.orbit 2)) h1
-  · exact ha rfl
 
 private theorem mem_orbitUnion_J0_of_ne_one {i : Fin TwistTag.E6.tag.rank} (hi : i ≠ 1) :
     i ∈ TwistTag.E6.orbitUnion J0 := by
@@ -181,7 +171,7 @@ private theorem parabolicDegree_orbitUnion_J0 (v : Fin TwistTag.E6.tag.rank → 
     (s := Finset.univ) (1 : Fin TwistTag.E6.tag.rank)
     (fun b _ hb => by rw [ite_eq_left (mem_orbitUnion_J0_of_ne_one hb)])
     (fun h => absurd (Finset.mem_univ 1) h)]
-  rw [ite_eq_right twE6Adj_one_notMem_orbitUnion_J0]
+  rw [ite_eq_right Gen.one_notMem_orbitUnion_J0]
 
 private theorem e6_root_coord
     {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α) :
@@ -249,7 +239,7 @@ theorem coreFour_adjoint_twE6_highest
   have hlev2 : levelRadical TwistTag.E6.tag k A 2 =
       rootSubgroup TwistTag.E6.tag k e6HighestRoot := by
     unfold levelRadical
-    rw [hroots2, rootSpan_singleton]
+    rw [hroots2, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
   have hlev3 : levelRadical TwistTag.E6.tag k A 3 = ⊥ := levelRadical_eq_bot hroots3
   have hQA1 : QA ≤ levelRadical TwistTag.E6.tag k A 1 := by
     rw [levelRadical_one]

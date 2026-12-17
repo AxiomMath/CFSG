@@ -11,10 +11,6 @@ namespace CFSG.KS.U43Mod.LieOdd
 open CFSG.LieType.Multipliers.U43 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv
 
-theorem isInvA_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (h : Rep n t g) :
-    isInvA n t (invCand n t) = true :=
-  CFSG.KS.Raw.isInvA_of_rep h (CFSG.KS.Raw.rep_invCand h)
-
 theorem treeG_induction_of_depth {root : X₀} {step : X₀ → ℕ → X₀} {par lab : Array ℕ}
     {nl n : ℕ} {dep : ℕ → ℕ} {Q : ℕ → X₀ → Prop} (h0 : Q 0 root)
     (hs : ∀ k < n, k ≠ 0 → par[k]! < n ∧ dep par[k]! < dep k ∧
@@ -111,7 +107,7 @@ theorem f2OK_of (hH : ∀ j, Rep 820 (hTab j) (psi (hElt j))) {k : ℕ}
     obtain ⟨hlt, hne⟩ := h h2 h1 hx'
     have hc := rep_conjTab' (hH f2Wit[k]!) (hH k)
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', Bool.eq_false_iff, Ne]
-    refine ⟨⟨hlt, isInvA_invCand (hH _)⟩, ?_⟩
+    refine ⟨⟨hlt, KC.Misc.RuInv.P.isInvA_invCand (hH _)⟩, ?_⟩
     rw [eqA_iff (rep_compA (hH k) hc) (rep_compA hc (hH k)), ← map_mul, ← map_mul]
     exact fun e => hne (psi_injective e)
   · left
@@ -125,7 +121,7 @@ theorem g0OK_of (h : 5 < orderOf (xElt * (g0Elt * xElt * g0Elt⁻¹))) : g0OK = 
     rw [map_mul]
     exact rep_compA rep_tabA (rep_conjTab' hg rep_tabA)
   simp only [g0OK, Bool.and_eq_true, List.all_eq_true]
-  refine ⟨isInvA_invCand hg, fun k hk => ?_⟩
+  refine ⟨KC.Misc.RuInv.P.isInvA_invCand hg, fun k hk => ?_⟩
   have hk : 0 < k ∧ k ≤ 5 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
     omega

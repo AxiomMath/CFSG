@@ -61,7 +61,7 @@ private theorem uni_of_sqZero (N : Matrix (Fin 3) (Fin 3) K) (hN : N * N = 0)
 theorem exists_uni (hK : PiField π p f K) :
     ∃ U ∈ slPi π 3 (p ^ f) K, U ∉ StatedScalars (Fin 3) K ∧ U ^ p = 1 ∧
       ∀ e : Kˣ, U * diagE e = diagE e * U := by
-  have : CharP K p := charP_of_piField hK
+  have : CharP K p := Sec4.PiField.charP hK
   have hp : (p : K) = 0 := CharP.cast_eq_zero K p
   cases π
   ·

@@ -153,14 +153,14 @@ theorem a5_of_check {n : ℕ} (hn : n < 2 ^ 32) {X : Subgroup (Equiv.Perm (Fin n
     have hrepc : Rep n (compT n elts[idxOf x]! gens[(l : ℕ)]!) (x * gg l) :=
       Rep.compT hxk (hgg_rep l)
     have hrepj : Rep n elts[idxTH n elts (hashIndex n elts) (compT n elts[idxOf x]!
-        gens[(l : ℕ)]!)]! (x * gg l) := rep_of_tblEq hrepc (tblEq_symm' hjeq)
+        gens[(l : ℕ)]!)]! (x * gg l) := rep_of_tblEq hrepc (RuStd.B2.tblEq_symm hjeq)
     have hjk : idxOf (x * gg l) = idxTH n elts (hashIndex n elts) (compT n elts[idxOf x]!
         gens[(l : ℕ)]!) := huniq _ _ (hidx _ hxg).1 hjlt _ (hidx _ hxg).2 hrepj
     show tp 5 img[idxOf (x * gg l)]! = tp 5 img[idxOf x]! * φ l
     rw [hjk]
     have hrc : Rep 5 (compT 5 img[idxOf x]! pg[(l : ℕ)]!) (tp 5 img[idxOf x]! * φ l) :=
       Rep.compT (himgrep _ hk) (hpgrep l l.2)
-    exact rep_unique (himgrep _ hjlt) (rep_of_tblEq hrc himgj)
+    exact TwoFi22.DS81.RouteP.Model.rep_unique (himgrep _ hjlt) (rep_of_tblEq hrc himgj)
   have hF1 : F 1 = 1 := by
     obtain ⟨hk, hrep⟩ := hidx 1 K.one_mem
     have h6a := h6
@@ -170,7 +170,7 @@ theorem a5_of_check {n : ℕ} (hn : n < 2 ^ 32) {X : Subgroup (Equiv.Perm (Fin n
     have h0 : idxOf 1 = 0 := huniq _ _ hk h0lt 1 hrep hr0
     show tp 5 img[idxOf 1]! = 1
     rw [h0]
-    exact rep_unique (himgrep 0 h0lt) (rep_of_tblEq (Rep.idT (by norm_num)) h12)
+    exact TwoFi22.DS81.RouteP.Model.rep_unique (himgrep 0 h0lt) (rep_of_tblEq (Rep.idT (by norm_num)) h12)
   have hFker : ∀ x ∈ K, F x = 1 → x = 1 := by
     intro x hx hF
     obtain ⟨hk, hrep⟩ := hidx x hx
@@ -224,7 +224,7 @@ theorem a5_of_check {n : ℕ} (hn : n < 2 ^ 32) {X : Subgroup (Equiv.Perm (Fin n
   have hφalt : ∀ l : Fin 2, φ l ∈ alternatingGroup (Fin 5) := by
     intro l
     obtain ⟨σ, hσ, hrσ⟩ := hpg l l.2
-    have : tp 5 pg[(l : ℕ)]! = σ := rep_unique (hpgrep l l.2) hrσ
+    have : tp 5 pg[(l : ℕ)]! = σ := TwoFi22.DS81.RouteP.Model.rep_unique (hpgrep l l.2) hrσ
     show tp 5 pg[(l : ℕ)]! ∈ alternatingGroup (Fin 5)
     rw [this]
     exact hσ

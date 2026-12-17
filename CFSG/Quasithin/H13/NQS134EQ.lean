@@ -24,7 +24,7 @@ theorem conj (g : ↥(normalizer (W : Set G))) (w : ↥W) :
       act4f (F.ρ g) (F.ψ w : P6) := by
   have h1 := F.equiv g w
   have e : conjAct W g w = ⟨(g : G) * w * (g : G)⁻¹, (mem_normalizer_iff.mp g.2 w).mp w.2⟩ :=
-    Subtype.ext (A5.conjAct_val W g w)
+    Subtype.ext (M22F.conjAct_apply_m22f W g w)
   rw [e] at h1
   rw [h1, act4_coe]
   rfl
@@ -75,7 +75,7 @@ theorem centralizer_T {w : G} (hw : w ∈ W) (hwT : w ∈ centralizer (T : Set G
     rw [← hgσ, ← fix_iff F g ⟨w, hw⟩]
     show (g : G) * w * (g : G)⁻¹ = w
     rw [mem_centralizer_iff.1 hwT g hgT, mul_inv_cancel_right]
-  exact fixDA_w4 _ (psi_W4 F _) (hfix _ (by decide) (Perm.mem_alternatingGroup.2 (by decide)))
+  exact A6.fixedW4_cases _ (psi_W4 F _) (hfix _ (by decide) (Perm.mem_alternatingGroup.2 (by decide)))
     (hfix _ (by decide) (Perm.mem_alternatingGroup.2 (by decide)))
     (hfix _ (by decide) (Perm.mem_alternatingGroup.2 (by decide)))
 

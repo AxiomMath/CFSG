@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S512RS51
 public import CFSG.Quasithin.MS93.S512NOff
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,32 +41,6 @@ end Sp4
 section Grp
 
 variable {Γ : Type*} [Group Γ]
-
-theorem le_normalizer_sup_of_commutator_le {Y X E : Subgroup Γ}
-    (hEX : E ≤ Subgroup.normalizer (X : Set Γ)) (hYE : ⁅Y, E⁆ ≤ X) :
-    E ≤ Subgroup.normalizer ((Y ⊔ X : Subgroup Γ) : Set Γ) := by
-  have key : ∀ e ∈ E, (Y ⊔ X).map (MulAut.conj e).toMonoidHom ≤ Y ⊔ X := by
-    intro e he
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨y, hy, rfl⟩
-      have h1 : ⁅y, e⁆ ∈ X := hYE (Subgroup.commutator_mem_commutator hy he)
-      have e1 : (MulAut.conj e).toMonoidHom y = ⁅y, e⁆⁻¹ * y := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [e1]
-      exact mul_mem (Subgroup.mem_sup_right (inv_mem h1)) (Subgroup.mem_sup_left hy)
-    · rintro _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 (hEX he) x).1 hx)
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key e he ⟨x, hx, rfl⟩, fun hx => ?_⟩
-  have h1 := key e⁻¹ (inv_mem he) ⟨_, hx, rfl⟩
-  have e1 : (MulAut.conj e⁻¹).toMonoidHom (e * x * e⁻¹) = x := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  rwa [e1] at h1
 
 end Grp
 
@@ -161,11 +136,11 @@ theorem exists_mem_conj_eq_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F 
     ∃ e ∈ E, ∀ u ∈ S5.uSub h.le L (baseA (puAmalgam h.le)), t * u * t⁻¹ = e * u * e⁻¹ := by
   have hcard := S5.card_vIm h hd hEs hE2
   rw [puAmalgam.stab_baseA] at hEs ht
-  obtain ⟨E₀, -, hE₀M, rfl⟩ := S5B.exists_eq_imM h.le hEs
+  obtain ⟨E₀, -, hE₀M, rfl⟩ := S5.exists_eq_imM h.le hEs
   rw [imM] at ht
   obtain ⟨m, -, rfl⟩ := Subgroup.mem_map.1 ht
   rw [S5B.vIm_imM h.le, hc] at hcard
-  rw [S5B.uSub_baseA h, S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₀M] at hu
+  rw [S5B.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₀M] at hu
   have hmc : ∀ u ∈ Uq M T L ⊓ Subgroup.centralizer (E₀ : Set G), (m : G) * u * (m : G)⁻¹ = u := by
     intro u hu'
     have huM : u ∈ M := Uq_le h.L_le hu'.1
@@ -198,23 +173,23 @@ theorem exists_mem_conj_eq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
   set E' := E.map (MulAut.conj g⁻¹).toMonoidHom with hE'
-  have hEE : E = E'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv E g).symm
+  have hEE : E = E'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj E g).symm
   have hU := S5B.uSub_smul h.le hLn (L := L) g (baseA (puAmalgam h.le))
-  rw [hEE, stab_smul, map_conj_le_map_conj_iff] at hEs
+  rw [hEE, PU.stab_smul, map_conj_le_map_conj_iff] at hEs
   rw [hEE, qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective] at hc
-  rw [hEE, hU, PU.centralizer_map_mulEquiv,
+  rw [hEE, hU, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective] at hu
   have hE'2 : IsPGroup 2 E' := hE2.map _
   have ht' : g⁻¹ * t * g ∈ stab _ (baseA (puAmalgam h.le)) := by
-    rw [stab_smul, PU.mem_map_conj] at ht
+    rw [PU.stab_smul, mem_map_conj_iff'] at ht
     exact ht
   have htc' : ∀ u ∈ S5.uSub h.le L (baseA (puAmalgam h.le)) ⊓
       Subgroup.centralizer (E' : Set (puAmalgam h.le).Universal),
       g⁻¹ * t * g * u * (g⁻¹ * t * g)⁻¹ = u := by
     intro u hu'
     have h1 := htc (g * u * g⁻¹) (by
-      rw [hU, hEE, PU.centralizer_map_mulEquiv, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-        PU.mem_map_conj]
+      rw [hU, hEE, centralizer_map_mulEquiv_toMonoidHom, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
+        mem_map_conj_iff']
       have e : g⁻¹ * (g * u * g⁻¹) * g = u := by group
       rw [e]
       exact hu')
@@ -222,11 +197,11 @@ theorem exists_mem_conj_eq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
       _ = u := by rw [h1]; group
   obtain ⟨e', he', hconj⟩ := exists_mem_conj_eq_baseA h hd hEs hE'2 hc hu ht' htc'
   refine ⟨g * e' * g⁻¹, ?_, fun u hu' => ?_⟩
-  · rw [hEE, PU.mem_map_conj]
+  · rw [hEE, mem_map_conj_iff']
     have e : g⁻¹ * (g * e' * g⁻¹) * g = e' := by group
     rw [e]
     exact he'
-  · rw [hU, PU.mem_map_conj] at hu'
+  · rw [hU, mem_map_conj_iff'] at hu'
     have h1 := hconj _ hu'
     calc t * u * t⁻¹ = g * (g⁻¹ * t * g * (g⁻¹ * u * g) * (g⁻¹ * t * g)⁻¹) * g⁻¹ := by group
       _ = g * e' * g⁻¹ * u * (g * e' * g⁻¹)⁻¹ := by rw [h1]; group
@@ -329,7 +304,7 @@ theorem jOff_eq_qv_of_le_qLine (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L
   have hJT : S5.jOffM M T L (2 ^ k) ≤ T := iSup₂_le fun E hE => hE.1.1
   have hJM : S5.jOffM M T L (2 ^ k) ≤ M := hJT.trans h.le
   rcases h54 G M T L h hmin hb k F _ _ a hd with ⟨-, -, hJ2⟩ | ⟨-, -, p, hp, hTq⟩
-  · rw [S5B.qv_baseA_eq h, S5.jOff_baseA h, S5B.relIndex_imM h.le hJM] at hJ2
+  · rw [S5.qv_baseA_eq h, S5.jOff_baseA h, S33.relIndex_imM h.le hJM] at hJ2
     have hJ2' : (2 ^ k) ^ 2 ≤ Nat.card (((S5.jOffM M T L (2 ^ k)).subgroupOf M).map a) :=
       le_of_le_of_eq hJ2 (S5.IsSp4Data.card_imSp hd h hJT).symm
     rw [S5.jOff_baseA h, S512T.jOffM_eq_of_le_qLine_M h hd hl hTl' hJ2', puAmalgam.qv_baseB]
@@ -353,12 +328,12 @@ theorem sq_le_card_vIm_sup (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (2 ^ k) ^ 2 ≤ Nat.card (S5.vIm h.le a (E₁ ⊔ E₂)) := by
   have hFq : Nat.card F = 2 ^ k := by rw [Nat.card_eq_fintype_card, hd.2.1]
   rw [puAmalgam.qv_baseB] at hE₁ hE₂
-  obtain ⟨E₁', hE₁T, hE₁M, rfl⟩ := S5B.exists_eq_imM h.le hE₁
-  obtain ⟨E₂', hE₂T, hE₂M, rfl⟩ := S5B.exists_eq_imM h.le hE₂
-  rw [S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hE₁M] at hc₁
-  rw [S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hE₂M] at hc₂
-  rw [S5B.uSub_baseA h, S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₁M] at hu₁
-  rw [S5B.uSub_baseA h, S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₂M] at hu₂
+  obtain ⟨E₁', hE₁T, hE₁M, rfl⟩ := S5.exists_eq_imM h.le hE₁
+  obtain ⟨E₂', hE₂T, hE₂M, rfl⟩ := S5.exists_eq_imM h.le hE₂
+  rw [S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₁M] at hc₁
+  rw [S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₂M] at hc₂
+  rw [S5B.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₁M] at hu₁
+  rw [S5B.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₂M] at hu₂
   rw [S5B.uSub_baseA h, ← imM_inf_centralizer h.le _ hE₁M,
     ← imM_inf_centralizer h.le _ hE₂M] at hne
   have hne' : Uq M T L ⊓ Subgroup.centralizer (E₁' : Set G) ≠

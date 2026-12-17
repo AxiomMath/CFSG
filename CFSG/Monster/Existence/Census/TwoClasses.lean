@@ -34,9 +34,9 @@ theorem conjToQmat_of_mem_rhoQ {f : SpaceB ≃ₗ[ℚ] SpaceB} (hf : f ∈ rhoQ)
   obtain ⟨r, rfl⟩ := mem_rhoQ.1 hf
   refine conjToQmat_rho r ?_ ?_
   · rintro rfl
-    exact hf1 rhoEquiv_one'
+    exact hf1 Short.rhoEquiv_one
   · apply rhoEquiv_injective
-    rw [rhoEquiv_mul, hff, rhoEquiv_one']
+    rw [rhoEquiv_mul, hff, Short.rhoEquiv_one]
 
 theorem mem_Gmat_of_Gvis (f : Gvis) : (f : SpaceB ≃ₗ[ℚ] SpaceB) ∈ Gmat := Hmat_le_Gmat f.2
 
@@ -93,7 +93,7 @@ theorem conjToQmat_of_mem_cosetInv_two
     have h1 : (tauB * (E : SpaceB ≃ₗ[ℚ] SpaceB) * tauB⁻¹) = rhoEquiv (qP 1 734 0) := by
       rw [hEc]; exact hW
     have h2 : rhoEquiv (qP 1 734 0) * rhoEquiv (qP 1 734 0) = 1 := by
-      rw [← rhoEquiv_mul, ht.2, rhoEquiv_one']
+      rw [← rhoEquiv_mul, ht.2, Short.rhoEquiv_one]
     have h3 : (E : SpaceB ≃ₗ[ℚ] SpaceB) = tauB⁻¹ * rhoEquiv (qP 1 734 0) * tauB := by
       rw [← h1]; group
     show (E : SpaceB ≃ₗ[ℚ] SpaceB) * (E : SpaceB ≃ₗ[ℚ] SpaceB) = 1
@@ -161,15 +161,13 @@ theorem isConj_of_conj {a g : Gmat} {c : SpaceB ≃ₗ[ℚ] SpaceB} (hc : c ∈ 
   rw [← h]
   group
 
-theorem tStar_mem_shortInv : tStar ∈ shortInv := ⟨rStar, isShortCoord_rStar, rfl⟩
-
 theorem generated_group_two_involution_classes :
     ∀ g : Gmat, orderOf g = 2 → IsConj xGmat g ∨ IsConj tGmat g := by
   intro g hg
   obtain ⟨c, r, hr1, hr2, hcr⟩ := generated_involutions_conj_Qmat g hg
   have hmem : rhoEquiv r ∈ involQmat :=
-    ⟨rhoEquiv_mem_rhoQ r, fun h => hr1 (rhoEquiv_injective (h.trans rhoEquiv_one'.symm)),
-      by rw [← rhoEquiv_mul, hr2, rhoEquiv_one']⟩
+    ⟨rhoEquiv_mem_rhoQ r, fun h => hr1 (rhoEquiv_injective (h.trans Short.rhoEquiv_one.symm)),
+      by rw [← rhoEquiv_mul, hr2, Short.rhoEquiv_one]⟩
   rw [involQmat_eq] at hmem
   have hc : (c : SpaceB ≃ₗ[ℚ] SpaceB) ∈ Gmat := c.2
   have hcr' : (c : SpaceB ≃ₗ[ℚ] SpaceB) * (g : SpaceB ≃ₗ[ℚ] SpaceB) *
@@ -179,7 +177,7 @@ theorem generated_group_two_involution_classes :
   · left
     exact isConj_of_conj hc (hcr'.trans (Set.mem_singleton_iff.1 h))
   · right
-    obtain ⟨d, hd, hdt⟩ := shortInv_transitive tStar_mem_shortInv h
+    obtain ⟨d, hd, hdt⟩ := shortInv_transitive CTIB.tStar_mem_shortInv' h
     refine isConj_of_conj (c := d⁻¹ * (c : SpaceB ≃ₗ[ℚ] SpaceB))
       (mul_mem (inv_mem (Hmat_le_Gmat hd)) hc) ?_
     show _ = tStar
@@ -202,6 +200,6 @@ theorem generated_group_two_involution_classes_distinct :
     orderOf xGmat = 2 ∧ ¬ IsConj xGmat tGmat ∧
       LinearMap.trace ℚ SpaceB (xmat : SpaceB →ₗ[ℚ] SpaceB) = 276 ∧
       LinearMap.trace ℚ SpaceB (tStar : SpaceB →ₗ[ℚ] SpaceB) = 4372 :=
-  ⟨orderOf_xGmat, not_isConj_xGmat_tGmat, trace_xmat', trace_tStar⟩
+  ⟨orderOf_xGmat, not_isConj_xGmat_tGmat, CFSG.Monster.B.trace_xmat, trace_tStar⟩
 
 end CFSG.Monster.Existence.Census

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.R2Aux.G2Part1
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public noncomputable section
 
@@ -57,7 +58,7 @@ theorem isQuasisimple_g2RankOne [Finite K] (hK : 4 ≤ Nat.card K) :
 theorem isSolvable_g2RankOne_of_card_three [Finite K] (hK : Nat.card K = 3) :
     Group.IsSolvable ↥(g2RankOne K g2ir) := by
   obtain ⟨e⟩ := nonempty_mulEquiv_g2RankOne (K := K)
-  have := CFSG.GH74.GLS.IVK.GHInv.isSolvable_sl2_of_card_three hK
+  have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three hK
   exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 
 private theorem g2RankOne_commute_g2Z {l z : ModGL .G2 K} (hl : l ∈ g2RankOne K g2ir)

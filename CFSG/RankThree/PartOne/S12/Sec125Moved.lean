@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec12A
 public import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Commutator.Core
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,12 +30,6 @@ theorem exists_maximal_above {α : Type*} [Finite α] (r : α → α → Prop) (
   exact (hmax ⟨hb'F, htrans a₀ ha₀ b hbF b' hb'F hab hbb'⟩ hle) ⟨hb'F, hrefl b' hb'F⟩ |>.2
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem ne_bot_of_isQuasisimple {K : Subgroup G} (hK : CFSG.IsQuasisimple K) : K ≠ ⊥ := by
-  have : Nontrivial (K ⧸ Subgroup.center K) := hK.2.1.toNontrivial
-  have : Nontrivial K := (QuotientGroup.mk'_surjective (Subgroup.center K)).nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot K).1 this
 
 theorem not_sectionTenRel_of_moved {p : ℕ} (hp : p.Prime) {A : Subgroup G} {c : G} (hcA : c ∈ A)
     {K₀ K' : Subgroup G} (hK₀ : K₀ ∈ thetaComponentFamily p A)
@@ -100,7 +95,7 @@ theorem commutator_eq_of_ne_bot {K X : Subgroup G} (hK : CFSG.IsQuasisimple K)
     have h1 := (Subgroup.normal_subgroupOf_iff_le_normalizer (CFSG.commutator_le_sup K X)).mp
       (CFSG.commutator_normal_in_sup K X)
     exact le_sup_left.trans h1
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hK hnorm with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hK hnorm with htop | hcen
   · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
   · exfalso
     refine hne (CFSG.LocalAnalysis.ComponentInitial.perfect_double_commutator
@@ -147,7 +142,7 @@ theorem exists_moved_component (hSchreier : SchreierFor InCatalog) (hTwoAction :
     exact not_sectionTenRel_of_moved hp h.c_mem hK₀F hAK₀ hK₀c
       (mem_thetaComponentsAt_iff.mp hK'c).1 (htr K₀ hK₀F K hKF K' hK'F hK₀K hKK')
   have hne : ⁅K, Subgroup.zpowers c⁆ ≠ ⊥ := fun hb => hnot (hb ▸ bot_le)
-  exact ⟨K, hKzs, ne_bot_of_isQuasisimple hq, commutator_eq_of_ne_bot hq hzK hne⟩
+  exact ⟨K, hKzs, Quasithin.S152V.ne_bot_of_quasisimple hq, commutator_eq_of_ne_bot hq hzK hne⟩
 
 end Sec125
 

@@ -41,7 +41,7 @@ theorem SPLMSide.mem_pCore_of_comm_fitting_layer {Y : Type} [Group Y] [Finite Y]
     infer_instance
   have hCF : Subgroup.centralizer (generalizedFitting Y : Set Y) ≤ fittingSubgroup Y :=
     CFSG.LocalCores.fitting_characteristic.2.2 _ inferInstance hCnil
-  exact CFSG.ABGLocalTools.le_pCore_of_isPGroup_of_le_fitting hD
+  exact Ch1Sec3.le_pCore_of_le_fittingSubgroup hD
     ((Subgroup.zpowers_le.mpr htC).trans hCF) (Subgroup.mem_zpowers t)
 
 theorem d1SPLPieceLemmaT_holds : D1SPLPieceLemmaT := by

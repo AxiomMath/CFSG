@@ -83,8 +83,8 @@ theorem Sec10Hyp.pow_le_card_bar_LB_inf_CN [(Q.subgroupOf M).Normal] (h34 : Stro
     (ht : t ∈ LB M Q B) (htQ : t ∉ Q) {m : ℕ} (hm2 : 2 ≤ m) (hm : SLMNat hc t m) :
     Nat.card Z ^ m ≤ Nat.card ↥(bar M Q (LB M Q B ⊓ hc.CN t)) := by
   have hΛ := hc.card_bar_LB_of_34 h34 H.width H.n_gt H.noA2 H.gen
-  have hL := bar_card_mul_card_of_le (M := M) (S := LB M Q B) sec39_Q_le_LB hc.LB_le_M
-  have hC := bar_card_mul_card_of_le (M := M) (S := LB M Q B ⊓ hc.CN t)
+  have hL := Tim37.card_bar_mul_card_of_le (M := M) (S := LB M Q B) sec39_Q_le_LB hc.LB_le_M
+  have hC := Tim37.card_bar_mul_card_of_le (M := M) (S := LB M Q B ⊓ hc.CN t)
     (le_inf sec39_Q_le_LB (Ctx.Q_le_CN hc ht)) (inf_le_left.trans hc.LB_le_M)
   have hle := H.card_LB_le_mul_card_LB_inf_CN_of_SL h34 ht htQ hm2 hm
   rw [← hL, ← hC, ← mul_assoc] at hle

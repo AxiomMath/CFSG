@@ -17,7 +17,7 @@ private theorem hom_eq_one_of_mem_hinf_E04 {G A : Type} [Group G] [CommGroup A] 
   rw [Hinf, CFSG.inSubgroup, Subgroup.mem_map] at hg
   obtain ⟨w, hw, rfl⟩ := hg
   exact ⟨w.2, MonoidHom.mem_ker.mp
-    (CFSG.RankThree.PartOne.F106.OddRadSp.perfectResidual_le_ker_of_comm φ hw)⟩
+    (RankThree.PartTwo.Sec10.ks_perfectResidual_le_ker φ hw)⟩
 
 private lemma det_block_two_torusElt_E04 {K : Type} [Field K] (a : Fin 3 → Kˣ)
     (hq : torusElt 3 K a ∈ plusFlagStab K 3 ({2, 3} : Finset ℕ)) :

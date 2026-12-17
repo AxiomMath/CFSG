@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamOrder
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Module.Submodule.Map
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_9
 
 public section
 
@@ -33,25 +36,6 @@ end Degree
 section Invariant
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {y : Module.End K V}
-
-theorem pow_apply_mem {Z : Submodule K V} (hZ : ∀ x ∈ Z, y x ∈ Z) (n : ℕ) {x : V}
-    (hx : x ∈ Z) : (y ^ n) x ∈ Z := by
-  induction n with
-  | zero => simpa using hx
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp]
-    exact hZ _ ih
-
-theorem aeval_apply_mem {Z : Submodule K V} (hZ : ∀ x ∈ Z, y x ∈ Z) (q : K[X]) {x : V}
-    (hx : x ∈ Z) : aeval y q x ∈ Z := by
-  have hpow : ∀ n : ℕ, (y ^ n) x ∈ Z := fun n => pow_apply_mem hZ n hx
-  induction q using Polynomial.induction_on' with
-  | add f g hf hg =>
-    rw [map_add, LinearMap.add_apply]
-    exact Z.add_mem hf hg
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    exact Z.smul_mem c (hpow n)
 
 theorem exists_irreducible_ker {p : ℕ} (hy : y ^ p = 1) (hp0 : 0 < p) {Z : Submodule K V}
     (hZ : ∀ x ∈ Z, y x ∈ Z) (hZ0 : Z ≠ ⊥) :
@@ -90,7 +74,7 @@ theorem exists_irreducible_ker {p : ℕ} (hy : y ^ p = 1) (hp0 : 0 < p) {Z : Sub
         have hdb := hdeg b hb0 hb
         have hsum : g.natDegree = a.natDegree + b.natDegree := by
           rw [hab, natDegree_mul ha0 hb0]
-        have hmem : aeval y b z ∈ Z := aeval_apply_mem hZ b hzZ
+        have hmem : aeval y b z ∈ Z := aeval_mem_of_stable hZ b hzZ
         have hcomp : aeval y a (aeval y b z) = 0 := by
           rw [← mul_apply_eq_comp, ← map_mul, ← hab, hgz]
         by_cases hz' : aeval y b z = 0
@@ -155,19 +139,12 @@ theorem exists_invt_le {p e : ℕ} (hy : y ^ p = 1) (hp0 : 0 < p)
 
 variable [Module.Finite K V]
 
-omit [Module.Finite K V] in
-theorem isSemisimple_of_pow_eq_one {p : ℕ} (hy : y ^ p = 1) (hp0 : (p : K) ≠ 0) :
-    y.IsSemisimple := by
-  have hsep : (X ^ p - C (1 : K) : K[X]).Separable := separable_X_pow_sub_C 1 hp0 one_ne_zero
-  rw [C_1] at hsep
-  exact Module.End.isSemisimple_of_squarefree_aeval_eq_zero hsep.squarefree (by simp [hy])
-
 theorem exists_window {p e c : ℕ} (hy : y ^ p = 1) (hp0 : (p : K) ≠ 0) (hp : 0 < p)
     (he : 0 < e) (hdeg : ∀ f : K[X], Irreducible f → f ∣ X ^ p - 1 → f.natDegree ≤ e)
     (hc : c * e ≤ Module.finrank K V) :
     ∃ W C : Submodule K V, (∀ x ∈ W, y x ∈ W) ∧ (∀ x ∈ C, y x ∈ C) ∧ IsCompl W C ∧
       c * e ≤ Module.finrank K W ∧ Module.finrank K W < (c + 1) * e := by
-  have hsemi := isSemisimple_of_pow_eq_one hy hp0
+  have hsemi := GroupTheory.HallHigmanB.isSemisimple_of_pow_eq_one hy hp0
   have hcompl : ∀ W : Submodule K V, (∀ x ∈ W, y x ∈ W) →
       ∃ C : Submodule K V, (∀ x ∈ C, y x ∈ C) ∧ IsCompl W C := by
     intro W hW

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31NoM22Lie
 public import CFSG.Quasithin.Vol2.KGFactC31NoM22Exc
 public import CFSG.Quasithin.Vol2.KGFactC31NoM22Odd
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersRee
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,15 +21,6 @@ theorem statedSL_le_ker (n : ℕ) (K : Type) [Field K] :
   refine Units.ext ?_
   rw [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]
   exact hA
-
-theorem statedSU_le_ker (n q : ℕ) (K : Type) [Field K] :
-    StatedSU n q K ≤ (Matrix.GeneralLinearGroup.det (n := Fin n) (R := K)).ker := by
-  rw [StatedSU, Subgroup.closure_le]
-  intro A hA
-  rw [SetLike.mem_coe, MonoidHom.mem_ker]
-  refine Units.ext ?_
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]
-  exact hA.1
 
 theorem det_eq_one_of_mem_ker {n : ℕ} {K : Type} [Field K] {h : GL (Fin n) K}
     (hh : h ∈ (Matrix.GeneralLinearGroup.det (n := Fin n) (R := K)).ker) :
@@ -63,7 +55,7 @@ theorem noM22SectionLie_of
     det_eq_one_of_mem_ker (statedSL_le_ker _ _ hh)
   have hSU : ∀ {n q : ℕ} {K : Type} [Field K], ∀ h ∈ StatedSU n q K,
       (h : Matrix (Fin n) (Fin n) K).det = 1 := fun h hh =>
-    det_eq_one_of_mem_ker (statedSU_le_ker _ _ _ hh)
+    det_eq_one_of_mem_ker (RankThree.Classical2.statedSU_le_ker_det _ _ _ hh)
   rcases hS with (⟨p, hp, hp2, hc⟩ | ⟨f, hc⟩ | hT) | ⟨s, p, k, hp, hk, hpk, hm⟩
   ·
     have hodd : ∀ j : ℕ, Odd (p ^ j) := fun j => (hp.odd_of_ne_two hp2).pow
@@ -78,18 +70,18 @@ theorem noM22SectionLie_of
     rcases hc with ⟨hf, -, K, _, _, hK, ⟨e⟩⟩ | ⟨hf, -, K, _, _, hK, ⟨e⟩⟩ |
       ⟨hf, -, K, _, _, hK, ⟨e⟩⟩ | ⟨hf, -, K, _, _, hK, ⟨e⟩⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ |
       ⟨hf, hf3, hm⟩ | ⟨-, hf3, -, a, -, K, _, _, -, hK, ⟨e⟩⟩
-    · have := charP_two_of_card (by omega) hK
+    · have := ASVolI.burnsideB49_charP_two (by omega) hK
       exact not_secOnto_quot (by simp) _ _ (hs.of_equiv e)
-    · have := charP_two_of_card hf hK
+    · have := ASVolI.burnsideB49_charP_two hf hK
       exact not_secOnto_quot (by simp) _ _ (hs.of_equiv e)
-    · have := charP_two_of_card (f := f * 2) (by omega) (by rw [hK, ← pow_mul])
+    · have := ASVolI.burnsideB49_charP_two (n := f * 2) (by omega) (by rw [hK, ← pow_mul])
       exact not_secOnto_quot (by simp) _ _ (hs.of_equiv e)
-    · have := charP_two_of_card (by omega) hK
+    · have := ASVolI.burnsideB49_charP_two (by omega) hK
       exact not_secOnto_quot (by simp) _ _ (hs.of_equiv e)
     · exact hExc S ⟨f, Or.inl ⟨hf, hm⟩⟩ Y φ hφ
     · exact hExc S ⟨f, Or.inr (Or.inl ⟨hf, hm⟩)⟩ Y φ hφ
     · exact hExc S ⟨f, Or.inr (Or.inr ⟨hf, hf3, hm⟩)⟩ Y φ hφ
-    · have := charP_two_of_card (by omega) hK
+    · have := ASVolI.burnsideB49_charP_two (by omega) hK
       exact not_secOnto_glSub (by simp) _ (hs.of_equiv e)
   ·
     exact not_secOnto_tits hT hs
@@ -97,13 +89,13 @@ theorem noM22SectionLie_of
     cases s
     · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
       rcases hpk with ⟨rfl, -⟩ | ⟨hp2, rfl⟩
-      · have := charP_two_of_card (f := k * 2) (by omega) (by rw [hK, ← pow_mul])
+      · have := ASVolI.burnsideB49_charP_two (n := k * 2) (by omega) (by rw [hK, ← pow_mul])
         exact not_secOnto_glSub (by simp) _ (hs.of_equiv e)
       · exact not_secOnto_of_det (by rw [hK, ← pow_mul]; exact (hp.odd_of_ne_two hp2).pow)
           (Or.inr rfl) _ hSU (hs.of_equiv e)
     · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
       rcases hpk with ⟨rfl, -⟩ | ⟨hp2, rfl⟩
-      · have := charP_two_of_card hk hK
+      · have := ASVolI.burnsideB49_charP_two hk hK
         exact not_secOnto_glSub (by simp) _ (hs.of_equiv e)
       · exact not_secOnto_of_det (by rw [hK]; exact (hp.odd_of_ne_two hp2).pow) (Or.inr rfl) _
           hSL (hs.of_equiv e)

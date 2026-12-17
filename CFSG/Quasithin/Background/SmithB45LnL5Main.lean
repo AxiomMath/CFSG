@@ -8,7 +8,7 @@ public import CFSG.Quasithin.Background.SmithB45Families
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,7 +103,7 @@ theorem exists_inv_of_outer5 (hHyp : B4Hyp G L) (hZ : Subgroup.center ↥L = ⊥
   have h1 := index_fixV_le_prod B hle
   rw [Fin.prod_univ_two] at h1
   have hB1 : (fixV (B 1)).index = (fixV (B 0)).index :=
-    CFSG.QuasithinUnique.B42A57.index_fixV_conj _ _
+    B45Exc.HSRu.index_fixV_map_conj _ _
   rw [hB1] at h1
   calc _ ≤ (fixV (B 0)).index * (fixV (B 0)).index := h1
     _ = (fixV (Subgroup.zpowers a₀)).index ^ 2 := (sq _).symm
@@ -290,7 +290,7 @@ theorem false_of_adj (hHyp : B4Hyp G L) (hZ : Subgroup.center ↥L = ⊥)
     omega
   obtain ⟨⟨b₁, hb₁S⟩, hb₁1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hS
   have hb₁1' : b₁ ≠ 1 := fun h0 => hb₁1 (by subst h0; rfl)
-  obtain ⟨k, hk⟩ := (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_two_of_forall_sq S h2S).exists_card_eq
   have hcardA : Nat.card A ≤ 2 * Nat.card S := card_le_two_mul_comap hHyp hZ e hAG
   by_cases hk1 : k ≤ 1
   · have hS2 : Nat.card S ≤ 2 := by

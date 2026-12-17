@@ -125,7 +125,7 @@ theorem isConj_of_isStronglyEmbedded {K : Type*} [Group K] [Finite K] {M : Subgr
 
 theorem disjoint_swap_swap {n : ℕ} {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c)
     (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) : Perm.Disjoint (swap a b) (swap c d) := by
-  rw [disjoint_iff_disjoint_support, support_swap hab, support_swap hcd]
+  rw [disjoint_iff_disjoint_supportFinset, supportFinset_swap hab, supportFinset_swap hcd]
   simp [Finset.disjoint_left, hac, had, hbc, hbd]
 
 theorem dbl_disjoint {n : ℕ} (hn : 8 ≤ n) :
@@ -149,13 +149,13 @@ theorem dbl_dbl'_disjoint {n : ℕ} (hn : 8 ≤ n) :
     (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
     (by simp [Fin.ext_iff])
 
-theorem card_support_dbl {n : ℕ} (hn : 8 ≤ n) : (dblTransposition hn).support.card = 4 := by
-  rw [dblTransposition, (dbl_disjoint hn).card_support_mul,
-    card_support_swap (by simp [Fin.ext_iff]), card_support_swap (by simp [Fin.ext_iff])]
+theorem card_support_dbl {n : ℕ} (hn : 8 ≤ n) : (dblTransposition hn).supportFinset.card = 4 := by
+  rw [dblTransposition, (dbl_disjoint hn).card_supportFinset_mul,
+    card_supportFinset_swap (by simp [Fin.ext_iff]), card_supportFinset_swap (by simp [Fin.ext_iff])]
 
-theorem card_support_dbl' {n : ℕ} (hn : 8 ≤ n) : (dblTransposition' hn).support.card = 4 := by
-  rw [dblTransposition', (dbl'_disjoint hn).card_support_mul,
-    card_support_swap (by simp [Fin.ext_iff]), card_support_swap (by simp [Fin.ext_iff])]
+theorem card_support_dbl' {n : ℕ} (hn : 8 ≤ n) : (dblTransposition' hn).supportFinset.card = 4 := by
+  rw [dblTransposition', (dbl'_disjoint hn).card_supportFinset_mul,
+    card_supportFinset_swap (by simp [Fin.ext_iff]), card_supportFinset_swap (by simp [Fin.ext_iff])]
 
 theorem sign_dbl {n : ℕ} (hn : 8 ≤ n) : sign (dblTransposition hn) = 1 := by
   rw [dblTransposition, Perm.sign_mul, sign_swap (by simp [Fin.ext_iff]),
@@ -220,24 +220,24 @@ theorem not_hasStronglyEmbedded_of_coreQuotient {K : Type*} [Group K] [Finite K]
       1
     rw [mul_assoc, ← mul_assoc (dblTransposition' hn), ← (dbl_dbl'_disjoint hn).commute.eq,
       mul_assoc, dbl'_mul_self, mul_one, dbl_mul_self]
-  have hsupp₁ : (σ₁ : Perm (Fin n)).support.card = 4 := card_support_dbl hn
-  have hsupp₂ : (σ₂ : Perm (Fin n)).support.card = 8 := by
-    show (dblTransposition hn * dblTransposition' hn).support.card = 8
-    rw [(dbl_dbl'_disjoint hn).card_support_mul, card_support_dbl, card_support_dbl']
+  have hsupp₁ : (σ₁ : Perm (Fin n)).supportFinset.card = 4 := card_support_dbl hn
+  have hsupp₂ : (σ₂ : Perm (Fin n)).supportFinset.card = 8 := by
+    show (dblTransposition hn * dblTransposition' hn).supportFinset.card = 8
+    rw [(dbl_dbl'_disjoint hn).card_supportFinset_mul, card_support_dbl, card_support_dbl']
   have hne₁ : σ₁ ≠ 1 := fun h => by
-    have : (σ₁ : Perm (Fin n)).support.card = 0 := by rw [h]; simp
+    have : (σ₁ : Perm (Fin n)).supportFinset.card = 0 := by rw [h]; simp
     omega
   have hne₂ : σ₂ ≠ 1 := fun h => by
-    have : (σ₂ : Perm (Fin n)).support.card = 0 := by rw [h]; simp
+    have : (σ₂ : Perm (Fin n)).supportFinset.card = 0 := by rw [h]; simp
     omega
   obtain ⟨y₁, hy₁, hπ₁⟩ := hlift σ₁ hσ₁ hne₁
   obtain ⟨y₂, hy₂, hπ₂⟩ := hlift σ₂ hσ₂ hne₂
   have hc := π.map_isConj (isConj_of_isStronglyEmbedded hM hy₁ hy₂)
   rw [hπ₁, hπ₂] at hc
   obtain ⟨c, hcc⟩ := isConj_iff.mp ((alternatingGroup (Fin n)).subtype.map_isConj hc)
-  have h1 := card_support_conj (σ := c) (τ := ((alternatingGroup (Fin n)).subtype σ₁))
+  have h1 := card_supportFinset_conj (σ := c) (τ := ((alternatingGroup (Fin n)).subtype σ₁))
   rw [hcc] at h1
-  change (σ₂ : Perm (Fin n)).support.card = (σ₁ : Perm (Fin n)).support.card at h1
+  change (σ₂ : Perm (Fin n)).supportFinset.card = (σ₁ : Perm (Fin n)).supportFinset.card at h1
   omega
 
 end CFSG.ComponentClassification.Sol78

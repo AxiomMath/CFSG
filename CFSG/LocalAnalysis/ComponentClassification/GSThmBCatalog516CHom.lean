@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516COdd
 public import CFSG.LinearAlgebra.LinearGroups.Elementary
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -46,49 +50,11 @@ theorem odd_orderOf_of_mem_elementarySet {p : ℕ} [CharP K p] (hp : p.Prime) (h
   exact Odd.of_dvd_nat (hp.odd_of_ne_two hp2)
     (orderOf_dvd_of_pow_eq_one (transvection_pow_char i j hij c))
 
-theorem closure_prod_eq_top {G₁ G₂ : Type*} [Group G₁] [Group G₂] {S₁ : Set G₁} {S₂ : Set G₂}
-    (h₁ : closure S₁ = ⊤) (h₂ : closure S₂ = ⊤) :
-    closure ((fun s => (s, (1 : G₂))) '' S₁ ∪ (fun s => ((1 : G₁), s)) '' S₂) = ⊤ := by
-  rw [eq_top_iff]
-  rintro ⟨a, b⟩ -
-  have ha : (a, (1 : G₂)) ∈ closure ((fun s => (s, (1 : G₂))) '' S₁ ∪
-      (fun s => ((1 : G₁), s)) '' S₂) := by
-    have : a ∈ closure S₁ := h₁ ▸ mem_top a
-    have h := Subgroup.mem_map_of_mem (MonoidHom.inl G₁ G₂) this
-    rw [MonoidHom.map_closure] at h
-    exact closure_mono (fun x hx => Or.inl (by simpa using hx)) h
-  have hb : ((1 : G₁), b) ∈ closure ((fun s => (s, (1 : G₂))) '' S₁ ∪
-      (fun s => ((1 : G₁), s)) '' S₂) := by
-    have : b ∈ closure S₂ := h₂ ▸ mem_top b
-    have h := Subgroup.mem_map_of_mem (MonoidHom.inr G₁ G₂) this
-    rw [MonoidHom.map_closure] at h
-    exact closure_mono (fun x hx => Or.inr (by simpa using hx)) h
-  have := mul_mem ha hb
-  simpa using this
-
-theorem isPerfect_prod {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Group.IsPerfect G₁]
-    [Group.IsPerfect G₂] : Group.IsPerfect (G₁ × G₂) := by
-  rw [Group.isPerfect_def, commutator_def, ← Subgroup.top_prod_top, Subgroup.commutator_prod_prod,
-    ← commutator_def, ← commutator_def, Group.IsPerfect.commutator_eq_top,
-    Group.IsPerfect.commutator_eq_top]
-
 end Elementary
 
 section Z4Z2
 
 variable {G : Type*} [Group G]
-
-theorem pow_val_add_four {x : G} (hx : x ^ 4 = 1) (a b : ZMod 4) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add, ← pow_mod_orderOf, ← pow_mod_orderOf (n := a.val + b.val)]
-  have h4 : orderOf x ∣ 4 := orderOf_dvd_of_pow_eq_one hx
-  rw [Nat.mod_mod_of_dvd _ h4]
-
-theorem pow_val_add_two {x : G} (hx : x ^ 2 = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add, ← pow_mod_orderOf, ← pow_mod_orderOf (n := a.val + b.val)]
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rw [Nat.mod_mod_of_dvd _ h2]
 
 @[expose] def z4z2Hom (x w : G) (hx : x ^ 4 = 1) (hw : w ^ 2 = 1) (hxw : Commute x w) :
     Multiplicative (ZMod 4 × ZMod 2) →* G where
@@ -240,7 +206,7 @@ theorem concl516_center [Finite Y] (hZ : Nat.card (center Y) = 2) (α : MulAut Y
   refine ⟨N, hfixN, hgoodN, Or.inl fun w hw => ?_⟩
   by_cases hw1 : w = 1
   · rw [hw1]; exact one_mem _
-  rw [eq_of_card_two hZ hw hg₀ hw1 hg₀1]
+  rw [LieType.Multipliers.L34Upper.eq_of_card_two hZ hw hg₀ hw1 hg₀1]
   exact hσN σ hσ ⟨g₀, rfl⟩
 
 theorem concl516_outer [Finite Y] (hZ : Nat.card (center Y) = 2) (α : MulAut Y) {q : ℕ}

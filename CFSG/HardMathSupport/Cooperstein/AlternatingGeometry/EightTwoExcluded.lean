@@ -43,13 +43,6 @@ theorem perm4_three_witness : ∀ c : Perm (Fin 4), c ≠ 1 → c ^ 3 = 1 →
     ∃ g : Perm (Fin 4), sign g = 1 ∧ (c * (g * c * g⁻¹)⁻¹) ^ 2 = 1 ∧ c * (g * c * g⁻¹)⁻¹ ≠ 1 := by
   decide
 
-theorem a4_solvable : Group.IsSolvable (alternatingGroup (Fin 4)) :=
-  ⟨⟨2, by
-    change ⁅commutator (alternatingGroup (Fin 4)), commutator (alternatingGroup (Fin 4))⁆ = ⊥
-    rw [← alternatingGroup.kleinFour_eq_commutator (by simp)]
-    exact Subgroup.commutator_self_eq_bot_iff.mpr
-      (alternatingGroup.kleinFour_isKleinFour (by simp)).isMulCommutative⟩⟩
-
 theorem exists_order_three {H : Type*} [Group H] {r : H} (hr : r ≠ 1)
     (h3 : ∃ m : ℕ, r ^ (3 ^ m) = 1) : ∃ j : ℕ, (r ^ (3 ^ j)) ^ 3 = 1 ∧ r ^ (3 ^ j) ≠ 1 := by
   obtain ⟨m, hm⟩ := h3
@@ -98,7 +91,7 @@ theorem card_DE : Fintype.card DE = 4 := by simp [Fintype.card_prod]
 
 theorem alt_DE_solvable : Group.IsSolvable (alternatingGroup DE) := by
   have e4 : DE ≃ Fin 4 := Fintype.equivFinOfCardEq card_DE
-  have := a4_solvable
+  have := CFSG.OrderReductions.PermutationReduction.alternating_four_solvable
   exact Group.isSolvable_of_isSolvable_injective (f := (Equiv.altCongrHom e4).toMonoidHom)
     (Equiv.altCongrHom e4).injective
 
@@ -310,7 +303,7 @@ theorem eightTwo_false [Finite G] {X S L : Subgroup G} {s : ℕ} (hA : Asc81bHyp
   set T := TT s ψ with hT
   set eT := ttEquiv s ψ with heT
   have hmemT : ∀ l : ↥(barM X L), l ∈ T ↔ ψ l ∈ TA s := fun l => Iff.rfl
-  have hNL : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L := barM_mono inf_le_right
+  have hNL : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L := AGLEmbedding.barM_mono inf_le_right
   have hSbar : ∀ y ∈ barM X S, y ∈ barM X (Subgroup.normalizer (S : Set G) ⊓
       Subgroup.normalizer (L : Set G)) := by
     intro y hy
@@ -345,7 +338,7 @@ theorem eightTwo_false [Finite G] {X S L : Subgroup G} {s : ℕ} (hA : Asc81bHyp
         obtain ⟨n, hn, hnv⟩ := h1
         have : n = v' := ψ.injective hnv
         rw [← this]; exact hn
-      refine le_pCoreOf_of_normalized (A := VT.map (barM X L).subtype) ?_ ?_ hApG ⟨v, hv, rfl⟩
+      refine OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two (N := VT.map (barM X L).subtype) ?_ ?_ hApG ⟨v, hv, rfl⟩
       · rintro _ ⟨v', hv', rfl⟩
         exact hVN v' hv'
       · rintro k hk _ ⟨v', hv', rfl⟩

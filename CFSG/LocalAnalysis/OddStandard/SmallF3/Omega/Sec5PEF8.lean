@@ -32,22 +32,12 @@ private lemma sec5pef_psi_symm_coe_self
     innDiagHom e ((sec5pef_psi e).symm ⟨y, hy⟩) = y :=
   sec5pef_psi_symm_coe e ⟨y, hy⟩
 
-private lemma sec5pef_innDiagHom_toPGL_toPSL
-    {F : Type} [Field F] [Finite F] {K : Type} [Group K] (e : K ≃* L2 F) (k : K) :
-    innDiagHom e (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)
-        (toPSL e k)) = MulAut.conj k := by
-  ext x
-  apply (toPSL e).injective
-  apply Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
-  rw [toPGL_toPSL_innDiagHom]
-  simp [MulAut.conj_apply]
-
 private lemma sec5pef_conj_symm_toPSL
     {F : Type} [Field F] [Finite F] {K : Type} [Group K] (e : K ≃* L2 F)
     (x : CFSG.GorensteinWalter.PSL2 F) :
     MulAut.conj ((toPSL e).symm x) =
       innDiagHom e (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F) x) := by
-  rw [← sec5pef_innDiagHom_toPGL_toPSL e ((toPSL e).symm x), (toPSL e).apply_symm_apply x]
+  rw [← GH74.GLS.IVK.innDiagHom_toPGL e ((toPSL e).symm x), (toPSL e).apply_symm_apply x]
 
 private lemma sec5pef_innDiagHom_mem_centralizer
     {F : Type} [Field F] [Finite F] {K : Type} [Group K] (e : K ≃* L2 F)

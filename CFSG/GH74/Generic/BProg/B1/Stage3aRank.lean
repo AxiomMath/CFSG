@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B1.Stage3aRankCore
 import CFSG.GH74.Generic.BProg.B1.Sp4Rank
 import CFSG.GH74.Generic.S3.Front
 public import CFSG.GH74.Generic.ClassicalCerts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.GH74.GLS.C3.Layer1.St1Thm4
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -17,7 +20,7 @@ theorem rankCertified_isSL4Model_three {K : Type} [Group K] (h : IsSL4Model K) :
   rcases h with ⟨F, _, _, hF, ⟨e⟩⟩ | ⟨q, F, _, _, hF, hq, ⟨e⟩⟩
   · have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
     exact (RankCertified.of_quotient ((StatedScalars (Fin 4) F).subgroupOf (StatedSL 4 F))
-      (rankCertified_PSL4 (ringChar_ne_two_of_odd_natCard hodd))).of_mulEquiv e.symm
+      (rankCertified_PSL4 (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd))).of_mulEquiv e.symm
   · exact (RankCertified.of_quotient ((StatedScalars (Fin 4) F).subgroupOf (StatedSU 4 q F))
       (rankCertified_PSU4 hF (by omega))).of_mulEquiv e.symm
 
@@ -53,14 +56,14 @@ theorem noJPrimeFor_shape1 : NoJPrimeFor QShape1 := by
 theorem QShape3W.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape3W A) :
     QShape3W B := by
   obtain ⟨p, f, hp, hp2, hq, h | h⟩ := h
-  · exact ⟨p, f, hp, hp2, hq, Or.inl ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h.1, h.2⟩⟩
-  · exact ⟨p, f, hp, hp2, hq, Or.inr ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h.1, h.2⟩⟩
+  · exact ⟨p, f, hp, hp2, hq, Or.inl ⟨LieModel.of_mulEquiv e h.1, h.2⟩⟩
+  · exact ⟨p, f, hp, hp2, hq, Or.inr ⟨LieModel.of_mulEquiv e h.1, h.2⟩⟩
 
 theorem QShape3SD.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape3SD A) :
     QShape3SD B := by
   obtain ⟨p, f, hp, hp2, hq, h | h⟩ := h
-  · exact ⟨p, f, hp, hp2, hq, Or.inl ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h.1, h.2⟩⟩
-  · exact ⟨p, f, hp, hp2, hq, Or.inr ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h.1, h.2⟩⟩
+  · exact ⟨p, f, hp, hp2, hq, Or.inl ⟨LieModel.of_mulEquiv e h.1, h.2⟩⟩
+  · exact ⟨p, f, hp, hp2, hq, Or.inr ⟨LieModel.of_mulEquiv e h.1, h.2⟩⟩
 
 theorem QShape3SD.qShape3 {Kt : Type} [Group Kt] (h : QShape3SD Kt) : QShape3 Kt := by
   obtain ⟨p, f, hp, hp2, hq, h | h⟩ := h
@@ -77,26 +80,13 @@ theorem qShape3_split {Kt : Type} [Group Kt] (h : QShape3 Kt) : QShape3W Kt ∨ 
   · exact Or.inr ⟨p, f, hp, hp2, hq, Or.inr ⟨hL, h4⟩⟩
   · exact Or.inl ⟨p, f, hp, hp2, hq, Or.inr ⟨hL, h4⟩⟩
 
-theorem center_eq_bot_of_simple_of_quasisimple {K : Type} [Group K] (hs : IsSimpleGroup K)
-    (hq : IsQuasisimple K) : center K = ⊥ := by
-  obtain ⟨-, -, a', b', hab'⟩ := hq
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a'
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b'
-  have hnab : a * b ≠ b * a := fun h' => hab' (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h'])
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with hb | ht
-  · exact hb
-  · exfalso
-    apply hnab
-    have : a ∈ center K := by rw [ht]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 this b).symm
-
 theorem noJPrimeFor_shape3W : NoJPrimeFor QShape3W := by
   refine noJPrimeFor_of_bar (fun e h => QShape3W.of_mulEquiv e h) ?_
   intro G _ _ hgen x K hx hKpc hG2 hr h3
   obtain ⟨p, f, -, -, -, hmodel⟩ := h3
   have hsimple : IsSimpleGroup ↥(imgBar x K) :=
-    isSimpleGroup_of_lieModel_L3 (hmodel.imp (fun h => h.1) (fun h => h.1))
-  have hbot : center ↥(imgBar x K) = ⊥ := center_eq_bot_of_simple_of_quasisimple hsimple hG2.1.1
+    ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (hmodel.imp (fun h => h.1) (fun h => h.1))
+  have hbot : center ↥(imgBar x K) = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimple hG2.1.1
   exact false_of_J2_pair_rank_of_center_bot hgen hx hKpc hr hbot
     (rankCertified_two_of_eps ⟨p, f, hmodel⟩)
 

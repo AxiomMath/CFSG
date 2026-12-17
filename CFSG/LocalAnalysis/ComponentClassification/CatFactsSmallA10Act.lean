@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuot
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBSharedCore
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrbit
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,18 +22,6 @@ section Cores
 variable {A : Type*} [Group A] [Finite A]
 
 omit [Finite A] in
-theorem exists_pow_mem_of_mem_oddTwoCore {x : A} (hx : x ∈ oddTwoCore A) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ pPrimeCore 2 A := by
-  obtain ⟨k, hk⟩ := pCore_isPGroup (p := 2) (G := A ⧸ pPrimeCore 2 A)
-    ⟨QuotientGroup.mk' (pPrimeCore 2 A) x, hx⟩
-  refine ⟨k, ?_⟩
-  have h1 : (QuotientGroup.mk' (pPrimeCore 2 A) x) ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact h1
-
-omit [Finite A] in
 theorem le_oddTwoCore_of_isPGroup {M : Subgroup A} (hM : M.Normal) (h2 : IsPGroup 2 M) :
     M ≤ oddTwoCore A := by
   intro m hm
@@ -41,11 +30,6 @@ theorem le_oddTwoCore_of_isPGroup {M : Subgroup A} (hM : M.Normal) (h2 : IsPGrou
   have hle : M.map (QuotientGroup.mk' (pPrimeCore 2 A)) ≤ pCore 2 (A ⧸ pPrimeCore 2 A) :=
     le_sSup ⟨hn, h2.map _⟩
   exact hle ⟨m, hm, rfl⟩
-
-omit [Finite A] in
-theorem le_pPrimeCore_of_coprime {M : Subgroup A} (hM : M.Normal)
-    (hc : Nat.Coprime 2 (Nat.card M)) : M ≤ pPrimeCore 2 A :=
-  le_sSup ⟨hM, hc⟩
 
 omit [Finite A] in
 theorem pPrimeCore_le_oddTwoCore' : pPrimeCore 2 A ≤ oddTwoCore A := by
@@ -140,7 +124,7 @@ theorem mem_oddTwoCore_of_mem_pPrimeCore (hKN : h.W ≤ normalizer (h.K : Set H)
   set M : Subgroup h.W := (pPrimeCore 2 h.K).map (inclusion (K_le_W h)) with hM
   have hMn : M.Normal := ⟨fun m hm w => by
     obtain ⟨o, ho, rfl⟩ := hm
-    have hw := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.K
+    have hw := normalizer_le_normalizer_map_characteristic h.K
       (pPrimeCore 2 h.K) (hKN w.2)
     obtain ⟨o', ho', hoe⟩ := mem_map.1 ((mem_normalizer_iff.1 hw (o : H)).1 ⟨o, ho, rfl⟩)
     refine ⟨o', ho', Subtype.ext ?_⟩
@@ -248,9 +232,9 @@ theorem eq_one_of_rhoBar_eq_one {y : Wbar h.B} (hy : rhoBar hKa eK y = 1) (hy2 :
     have hsup : IsPGroup 2 ↥((R : Subgroup X) ⊔ zpowers x) :=
       IsPGroup.to_sup_of_normal_left' R.isPGroup hx2 (zpowers_le.2 hRn)
     rw [← R.maximal_isPGroup.eq_of_ge hsup le_sup_left]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   rw [hR, mem_subgroupOf] at hxR
-  have hB2 : IsPGroup 2 h.B := (isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+  have hB2 : IsPGroup 2 h.B := (Hyp52.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
   have hBO : h.B.subgroupOf h.W ≤ oddTwoCore h.W :=
     le_oddTwoCore_of_isPGroup (Subgroup.normal_in_normalizer) hB2.comap_subtype
   have hw'O : w' ∈ oddTwoCore h.W := hBO (mem_subgroupOf.2 hxR)

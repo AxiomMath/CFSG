@@ -8,8 +8,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open
 
-theorem card_sz_zero_eq_twenty : Nat.card ↥(CFSG.Open.Sz 0) = 20 := card_sz_zero
-
 private def szzA : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
   !![1, 1, 0, 1; 0, 1, 1, 1; 0, 0, 1, 1; 0, 0, 0, 1]
 
@@ -92,7 +90,7 @@ private theorem szzy_order : orderOf szzy = 4 := by
   rw [← Subgroup.orderOf_coe, ← MulEquiv.orderOf_eq szzEquiv, szzEquiv_y, szzBU_order]
 
 private theorem szz_finite : Finite ↥(Sz 0) :=
-  Nat.finite_of_card_ne_zero (by rw [card_sz_zero_eq_twenty]; norm_num)
+  Nat.finite_of_card_ne_zero (by rw [CFSG.Quasithin.card_sz_zero]; norm_num)
 
 private noncomputable def szzSylow (x : ↥(Sz 0)) (hx : orderOf x = 4) : Sylow 2 ↥(Sz 0) :=
   have hcard : Nat.card (Subgroup.zpowers x) = 2 ^ 2 := by
@@ -100,7 +98,7 @@ private noncomputable def szzSylow (x : ↥(Sz 0)) (hx : orderOf x = 4) : Sylow 
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   (IsPGroup.of_card hcard).toSylow (by
     have h := Subgroup.card_mul_index (Subgroup.zpowers x)
-    rw [hcard, card_sz_zero_eq_twenty] at h
+    rw [hcard, CFSG.Quasithin.card_sz_zero] at h
     have h5 : (Subgroup.zpowers x).index = 5 := by omega
     rw [h5]; norm_num)
 

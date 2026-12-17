@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C126NatDMin
 public import CFSG.Quasithin.Background.C1PackSubnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -68,7 +71,7 @@ theorem le_normalizer_KS :
   have hTbaum : T ≤ Subgroup.normalizer (baum T : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
   have hTn : T ≤ Subgroup.normalizer ((twoResidual H ⊔ baum T : Subgroup G) : Set G) :=
-    fun t ht => C1.mem_normalizer_sup (le_normalizer_twoResidual H (c.min.isSylow.1 ht))
+    fun t ht => mem_normalizer_sup' (le_normalizer_twoResidual H (c.min.isSylow.1 ht))
       (hTbaum ht)
   have hKn : twoResidual H ≤ Subgroup.normalizer ((twoResidual H ⊔ baum T : Subgroup G) : Set G) :=
     le_sup_left.trans Subgroup.le_normalizer
@@ -104,7 +107,7 @@ theorem kerK_le_baum (hRF : twoResidual H ⊓ Subgroup.centralizer (V : Set G) �
       Subgroup.normalizer ((pCoreOf 2 H ⊓ (twoResidual H ⊔ baum T) : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hKSH hg), Subgroup.le_normalizer hg⟩
-  exact B6.pCoreOf_two_le_of_isSylowTwoOf c.syl
+  exact pCoreOf_le_of_isSylowTwoOf c.syl
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hnorm
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left) ⟨hxO, hxKS⟩)
 
@@ -172,7 +175,7 @@ theorem isSubnormal_K1 (hRF : twoResidual H ⊓ Subgroup.centralizer (V : Set G)
   have hKSnormal : ((twoResidual H ⊔ baum T).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKSH).2 c.le_normalizer_KS
   rw [← hBeq]
-  exact C1Pack.isSubnormal_subgroupOf_trans' hBKS hKSH hBnormal.isSubnormal
+  exact isSubnormal_subgroupOf_trans' hBKS hKSH hBnormal.isSubnormal
     hKSnormal.isSubnormal
 
 end NatCtx

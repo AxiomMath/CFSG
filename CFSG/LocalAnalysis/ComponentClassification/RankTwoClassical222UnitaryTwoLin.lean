@@ -254,7 +254,7 @@ theorem commute_single_w_x_of_odd (hσ : ∀ x, σ (σ x) = x) (hω : ω * ω + 
       rwa [one_smul] at h
     have hxx : (1 + P) * (1 + P) = 1 := by
       calc (1 + P) * (1 + P) = 1 + (P + P) + P * P := by noncomm_ring
-        _ = 1 := by rw [matrix_add_self, hP2, add_zero, add_zero]
+        _ = 1 := by rw [matrix_add_self_wedge, hP2, add_zero, add_zero]
     have hxx' : ∀ X, (1 + P) * ((1 + P) * X) = X := fun X => by
       rw [← Matrix.mul_assoc, hxx, Matrix.one_mul]
     have hD3' : ∀ X, D * (D * (D * X)) = X := fun X => by

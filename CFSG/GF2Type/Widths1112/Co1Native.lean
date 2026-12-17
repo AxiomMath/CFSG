@@ -2,7 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1.Module.LeechOddFacts
 public import CFSG.Monster.GMS.CoTwoAssembly
-public import Certificates.Certificate38950
+import Certificates.Kernel.Co1N4Spin.Fact
 
 public section
 
@@ -47,7 +47,7 @@ theorem co1_spin
     have h := hU (CFSG.Sporadic.Co1.Module.Odd.reg 17) hfix17 u hu
     rwa [CFSG.Sporadic.Co1.Module.Odd.co1Act_eq_mulVec, CFSG.Sporadic.Co1.Module.Odd.mat_reg] at h
   obtain ⟨u, hu, hne, x, hx, rfl, ht⟩ :=
-    Certificates.certificate38950 U hωU h23 h17 y hyU hy
+    CertificateChecks.KernelCo1N4Spin.spinFact U hωU h23 h17 y hyU hy
   refine ⟨toVecD 24 x, hu, hne, ?_⟩
   rw [CFSG.Sporadic.Co1.Module.Odd.co1Orbit_zero_eq]
   exact (CFSG.Sporadic.Co1.Module.Odd.isT2_iff x hx).1 ht
@@ -57,14 +57,6 @@ attribute [local instance] CFSG.Sporadic.Co1.Module.Odd.vecAct
 private theorem co1F3_conj (g A : NativeSporadic.Co1) (u : Vec24) :
     co1Act (g * A * g⁻¹) (co1Act g u) = co1Act g (co1Act A u) := by
   rw [← co1Act_mul' (g * A * g⁻¹) g, show g * A * g⁻¹ * g = g * A by group, co1Act_mul' g A]
-
-private theorem co1F3_cancel (g : NativeSporadic.Co1) (y : Vec24) :
-    co1Act g (co1Act g⁻¹ y) = y := by
-  rw [← co1Act_mul', mul_inv_cancel, co1Act_one']
-
-private theorem co1F3_cancel' (g : NativeSporadic.Co1) (y : Vec24) :
-    co1Act g⁻¹ (co1Act g y) = y := by
-  rw [← co1Act_mul', inv_mul_cancel, co1Act_one']
 
 private noncomputable def co1F3Lin (g : NativeSporadic.Co1) : Vec24 →ₗ[ZMod 2] Vec24 :=
   Matrix.mulVecLin (g.val.val : Matrix (Fin 24) (Fin 24) (ZMod 2))
@@ -110,14 +102,14 @@ private theorem co1F3_transport
       exact h2
     exact (co1F3_mem_comap g U (co1Act A u)).2 h3
   have hy'U : co1Act g⁻¹ y ∈ U.comap (co1F3Lin g) := by
-    rw [co1F3_mem_comap, co1F3_cancel]
+    rw [co1F3_mem_comap, Sporadic.Co1.Module.co1Act_apply_inv]
     exact hyU
   have hy'ns : co1Act g⁻¹ y ∉ Submodule.span (ZMod 2) {omega0} := by
     intro hmem
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 hmem
     apply hy
     have hyeq : y = a • co1Act g omega0 := by
-      calc y = co1Act g (co1Act g⁻¹ y) := (co1F3_cancel g y).symm
+      calc y = co1Act g (co1Act g⁻¹ y) := (Sporadic.Co1.Module.co1Act_apply_inv g y).symm
         _ = co1Act g (a • omega0) := by rw [ha]
         _ = a • co1Act g omega0 := co1F3_smul g a omega0
     rw [hyeq]
@@ -130,9 +122,9 @@ private theorem co1F3_transport
   refine ⟨co1Act g u', (co1F3_mem_comap g U u').1 hu'U, ?_, ?_⟩
   · intro heq
     apply hu'ne
-    calc u' = co1Act g⁻¹ (co1Act g u') := (co1F3_cancel' g u').symm
+    calc u' = co1Act g⁻¹ (co1Act g u') := (Sporadic.Co1.Module.co1Act_inv_apply g u').symm
       _ = co1Act g⁻¹ (co1Act g omega0) := by rw [heq]
-      _ = omega0 := co1F3_cancel' g omega0
+      _ = omega0 := Sporadic.Co1.Module.co1Act_inv_apply g omega0
   · rw [co1F3_orbit_zero]
     refine Set.mem_range.2 ⟨g * h, ?_⟩
     show co1Act (g * h) CFSG.Sporadic.Co1.Module.v₂ = co1Act g u'

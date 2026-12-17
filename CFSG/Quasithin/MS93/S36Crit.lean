@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S36Frat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,10 +17,6 @@ namespace S36
 section TImage
 
 variable {T : Subgroup G}
-
-theorem tImage_mono (ψ : MulAut ↥T) {K K' : Subgroup G} (h : K ≤ K') :
-    tImage ψ K ≤ tImage ψ K' :=
-  Subgroup.map_mono (Subgroup.map_mono fun _ hx => h hx)
 
 theorem tImage_one {K : Subgroup G} (hK : K ≤ T) : tImage (1 : MulAut ↥T) K = K := by
   rw [tImage]
@@ -45,7 +42,7 @@ theorem tImage_tImage_inv (ψ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T) :
 
 theorem tImage_commutator (ψ : MulAut ↥T) {K K' : Subgroup G} (hK : K ≤ T) (hK' : K' ≤ T) :
     tImage ψ ⁅K, K'⁆ = ⁅tImage ψ K, tImage ψ K'⁆ := by
-  rw [tImage, tImage, tImage, commutator_subgroupOf hK hK', Subgroup.map_commutator,
+  rw [tImage, tImage, tImage, commutator_subgroupOf_insp hK hK', Subgroup.map_commutator,
     Subgroup.map_commutator]
 
 theorem le_tImage_inv_iff (ψ : MulAut ↥T) {K K' : Subgroup G} (hK : K ≤ T) (hK' : K' ≤ T) :
@@ -64,14 +61,6 @@ section Critical
 
 variable [Finite G] {M T L : Subgroup G}
 
-theorem qv_inr (h : PUHyp M T L) (ψ : MulAut ↥T) :
-    Qv (puAmalgam h.le) ((puAmalgam h.le).ofB (SemidirectProduct.inr ψ) • baseA _) =
-      imM h.le (tImage ψ (pCoreOf 2 M)) := by
-  rw [qv_smul, puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le,
-    imM_map_conj_inr h.le ψ h.pCore_le]
-
-theorem Z0q_le_T (h : PUHyp M T L) : Z0q M T ≤ T := h.Z0q_le_pCoreOf.trans h.pCore_le
-
 theorem isCritical_inr_iff (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2)
     (ψ : MulAut ↥T) :
     IsCritical (puAmalgam h.le) (baseA _)
@@ -85,20 +74,20 @@ theorem isCritical_inr_iff (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2
   · intro hc
     exact hiff.not.mp hc.2.2
   · intro hn
-    refine ⟨isMVtx_baseA _, ?_, hiff.not.mpr hn⟩
+    refine ⟨PU.isMVtx_baseA _, ?_, hiff.not.mpr hn⟩
     rw [hb]
     have hne : baseA (puAmalgam h.le) ≠
         (puAmalgam h.le).ofB (SemidirectProduct.inr ψ) • baseA _ := by
       intro heq
       apply hn
       rw [← hiff, ← heq]
-      exact zm_le_qv_self _ (isMVtx_baseA _) h.critDist_pos
+      exact zm_le_qv_self _ (PU.isMVtx_baseA _) h.critDist_pos
     exact dist_eq_two_of_adj_adj _ (adj_baseA_baseB _)
       ((puAmalgam.adj_baseB_iff_mulAut h.le _).mpr ⟨ψ, rfl⟩) hne
 
 theorem exists_critical_inr (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2) :
     ∃ ψ : MulAut ↥T, ¬ Z0q M T ≤ tImage ψ (pCoreOf 2 M) := by
-  obtain ⟨α', hc, hgeo⟩ := exists_isCritical_geo _ h.hyp20 h.critDist_pos (isMVtx_baseA _)
+  obtain ⟨α', hc, hgeo⟩ := exists_isCritical_geo _ h.hyp20 h.critDist_pos (PU.isMVtx_baseA _)
     (adj_baseA_baseB (puAmalgam h.le))
   have hd : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 2 := hc.2.1.trans hb
   have hadj : (puAmalgam h.le).treeGraph.Adj (baseB _) α' := by
@@ -122,14 +111,14 @@ theorem not_le_tImage_iff (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2)
   · intro hn
     rw [← isCritical_inr_iff h hb ψ]
     refine ms22_iii _ h.hyp20 h.critDist_pos h.centHyp ⟨?_, ?_, hiff.not.mpr hn⟩
-    · exact (isMVtx_smul _ _ _).mpr (isMVtx_baseA _)
+    · exact (PU.isMVtx_smul _ _ _).mpr (PU.isMVtx_baseA _)
     · rw [hb]
       have hne : (puAmalgam h.le).ofB (SemidirectProduct.inr ψ) • baseA _ ≠
           baseA (puAmalgam h.le) := by
         intro heq
         apply hn
         rw [← hiff, heq]
-        exact zm_le_qv_self _ (isMVtx_baseA _) h.critDist_pos
+        exact zm_le_qv_self _ (PU.isMVtx_baseA _) h.critDist_pos
       exact dist_eq_two_of_adj_adj _
         (((puAmalgam.adj_baseB_iff_mulAut h.le _).mpr ⟨ψ, rfl⟩).symm) (adj_baseA_baseB _).symm
         hne
@@ -157,12 +146,6 @@ theorem exists_tImage_not_le_Dq (h : PUHyp M T L) {K : Subgroup G} (hKT : K ≤ 
     exact sup_le hLn hTn
   exact h.noChar C hCT hCne hchar hMn
 
-theorem Uq_normal (h : PUHyp M T L) : ((Uq M T L).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Uq_le h.L_le)).2 (le_normalizer_Uq h.le_normalizer)
-
-theorem L_normal (h : PUHyp M T L) : (L.subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-
 theorem puTrans_Uq_inf_centralizer_inr (h : PUHyp M T L) (ψ : MulAut ↥T) :
     puTrans h.le (Uq M T L) ((puAmalgam h.le).ofB (SemidirectProduct.inr ψ) • baseA _) ⊓
         Subgroup.centralizer (puTrans h.le L
@@ -170,9 +153,9 @@ theorem puTrans_Uq_inf_centralizer_inr (h : PUHyp M T L) (ψ : MulAut ↥T) :
             Set (puAmalgam h.le).Universal) =
       imM h.le (tImage ψ (Uq M T L ⊓ Subgroup.centralizer (L : Set G))) := by
   rw [puTrans_smul_baseA (Uq_normal h), puTrans_smul_baseA (L_normal h),
-    PU.centralizer_map_mulEquiv, ← Subgroup.map_inf _ _ _ (MulAut.conj _).injective,
+    centralizer_map_mulEquiv_toMonoidHom, ← Subgroup.map_inf _ _ _ (MulAut.conj _).injective,
     ← imM_inf_centralizer h.le _ h.L_le,
-    imM_map_conj_inr h.le ψ (inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (Z0q_le_T h)))]
+    imM_map_conj_inr h.le ψ (inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h)))]
 
 theorem g2U_clauses (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2)
     (hG2 : IsG2U h.le L) {ψ : MulAut ↥T} (hψ : ¬ Z0q M T ≤ tImage ψ (pCoreOf 2 M)) :
@@ -194,7 +177,7 @@ theorem commutator_pCoreOf_le_Dq (h : PUHyp M T L) (hVU : Vq M L = Uq M T L) :
     ⁅pCoreOf 2 M, pCoreOf 2 M⁆ ≤ Dq M L := by
   have hVQ : ⁅Vq M L, pCoreOf 2 M⁆ = ⊥ := by
     rw [hVU, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    exact h.Uq_le_Xq.trans ((PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right)
+    exact h.Uq_le_Xq.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right)
   have hbot : ∀ H : Subgroup G, H ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) :=
     fun H x _ => Subgroup.mem_normalizer_iff.mpr fun n => by
       simp only [Subgroup.mem_bot]
@@ -206,11 +189,11 @@ theorem commutator_pCoreOf_le_Dq (h : PUHyp M T L) (hVU : Vq M L = Uq M T L) :
         rw [this, hn]
         group
   have h3 : ⁅⁅pCoreOf 2 M, pCoreOf 2 M⁆, L⁆ ≤ ⊥ := by
-    refine three_subgroups_le (N := ⊥) (hbot _) (hbot _) (hbot _) ?_ ?_
+    refine covtwoc_three_subgroups_le (N := ⊥) (hbot _) (hbot _) (hbot _) ?_ ?_
     · exact hVQ.le
     · rw [Subgroup.commutator_comm L (pCoreOf 2 M)]
       exact hVQ.le
-  refine le_inf (commutator_le_of_le le_rfl le_rfl) ?_
+  refine le_inf (commutator_le_M le_rfl le_rfl) ?_
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp (le_bot_iff.mp h3)
 
 theorem uq_inf_dq_eq_bot_of_g2 (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2)
@@ -218,7 +201,7 @@ theorem uq_inf_dq_eq_bot_of_g2 (h : PUHyp M T L) (hb : critDist (puAmalgam h.le)
   rw [h.Uq_inf_Dq]
   by_contra hA
   set A := Uq M T L ⊓ Subgroup.centralizer (L : Set G) with hAdef
-  have hAT : A ≤ T := inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (Z0q_le_T h))
+  have hAT : A ≤ T := inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h))
   have hAD : A ≤ Dq M L :=
     le_inf (inf_le_left.trans (h.Uq_le_Xq.trans (Xq_le_pCoreOf M))) inf_le_right
   have hQT : pCoreOf 2 M ≤ T := h.pCore_le
@@ -257,3 +240,19 @@ end Critical
 end S36
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S36
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {T : Subgroup G}
+
+public theorem card_tImage (ψ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T) :
+    Nat.card ↥(tImage ψ K) = Nat.card ↥K := by
+  rw [tImage, Subgroup.card_map_of_injective T.subtype_injective,
+    Subgroup.card_map_of_injective ψ.injective]
+  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
+
+end CFSG.Quasithin.MS93.S36

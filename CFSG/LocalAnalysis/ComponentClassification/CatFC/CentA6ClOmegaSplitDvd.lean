@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmallOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem two_pow_dvd_card_orthogonalGroup {K W : Type} [Field K] [Finite K] [AddC
     (hQ : Q.polarBilin.Nondegenerate) {r : ℕ} (hr1 : 1 ≤ r) (hr7 : r ≤ 7)
     (hdim : finrank K W = r) :
     2 ^ omegaTwoLb r ∣ Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  have h2 := ringChar_ne_two_of_card_three hK
+  have h2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK
   have hKz : (Nat.card K : ℤ) = 3 := by rw [hK]; rfl
   obtain ⟨ε, hε⟩ : ∃ ε : ℤ, (ε = 1 ∧ CFSG.GroupTheory.WeirSylow.IsPlusType Q) ∨
       (ε = -1 ∧ ¬ CFSG.GroupTheory.WeirSylow.IsPlusType Q) := by

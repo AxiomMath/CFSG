@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusQuotient
 public import CFSG.GroupTheory.QuasiDihedralFusion.Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,19 +20,6 @@ variable {G : Type} [Group G] [Finite G] {σ : Setting G} {r : ℕ}
 section Powers
 
 omit [Finite G] in
-theorem exists_mul_pow_eq {O : Subgroup G} {o u : G} (ho : o ∈ O)
-    (hu : u ∈ Subgroup.normalizer (O : Set G)) (n : ℕ) :
-    ∃ o' ∈ O, (o * u) ^ n = o' * u ^ n := by
-  induction n with
-  | zero => exact ⟨1, O.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨o', ho', he⟩ := ih
-    refine ⟨o' * (u ^ n * o * (u ^ n)⁻¹), O.mul_mem ho'
-      ((Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hu n) o).mp ho), ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
-
-omit [Finite G] in
 theorem exists_pow_mem_of_mem_sup {O Y : Subgroup G}
     (hYO : Y ≤ Subgroup.normalizer (O : Set G)) (hY : ∀ y ∈ Y, ∃ k : ℕ, y ^ r ^ k ∈ O)
     {g : G} (hg : g ∈ O ⊔ Y) : ∃ k : ℕ, g ^ r ^ k ∈ O := by
@@ -35,7 +27,7 @@ theorem exists_pow_mem_of_mem_sup {O Y : Subgroup G}
   rw [Subgroup.coe_mul_of_right_le_normalizer_left O Y hYO] at hg'
   obtain ⟨o, ho, y, hy, rfl⟩ := hg'
   obtain ⟨k, hk⟩ := hY y hy
-  obtain ⟨o', ho', he⟩ := exists_mul_pow_eq ho (hYO hy) (r ^ k)
+  obtain ⟨o', ho', he⟩ := exists_pow_eq_mul ho (hYO hy) (r ^ k)
   refine ⟨k, ?_⟩
   rw [he]
   exact O.mul_mem ho' hk
@@ -89,16 +81,6 @@ end Powers
 section OddCores
 
 omit [Finite G] in
-theorem odd_card_sup {O P : Subgroup G} (hPO : P ≤ Subgroup.normalizer (O : Set G))
-    (hO : Odd (Nat.card O)) (hP : Odd (Nat.card P)) :
-    Odd (Nat.card (O ⊔ P : Subgroup G)) := by
-  have h1 := Subgroup.relIndex_mul_card O (O ⊔ P)
-  rw [inf_eq_left.mpr le_sup_left, sup_comm,
-    relIndex_sup_of_mul_comm (mul_comm_of_le_normalizer hPO), sup_comm] at h1
-  rw [← h1]
-  exact (hP.of_dvd_nat (Subgroup.relIndex_dvd_card _ _)).mul hO
-
-omit [Finite G] in
 theorem inf_le_oddCoreIn {K A : Subgroup G} (hKA : K ≤ Subgroup.normalizer (A : Set G))
     (hA : Odd (Nat.card A)) : K ⊓ A ≤ oddCoreIn K :=
   le_oddCoreIn inf_le_left
@@ -116,7 +98,7 @@ theorem oddCoreIn_le_oddCoreIn {H K : Subgroup G} (hKH : K ≤ H)
     Subgroup.coe_mul_of_right_le_normalizer_left O P hPO
   have hO' : O ≤ Subgroup.normalizer ((O ⊔ P : Subgroup G) : Set G) := by
     intro o ho
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro x hx
     have hx' : x ∈ ((O ⊔ P : Subgroup G) : Set G) := hx
     rw [hcoe] at hx'
@@ -126,7 +108,7 @@ theorem oddCoreIn_le_oddCoreIn {H K : Subgroup G} (hKH : K ≤ H)
     rw [show o * (o₁ * p) * o⁻¹ = o * o₁ * (p * o⁻¹ * p⁻¹) * p by group]
     exact Subgroup.mul_mem_sup (O.mul_mem (O.mul_mem ho ho₁) h1) hp
   have hK' : K ≤ Subgroup.normalizer ((O ⊔ P : Subgroup G) : Set G) := fun k hk =>
-    mem_normalizer_sup (hKO hk) (le_normalizer_oddCoreIn K hk)
+    b5_mem_normalizer_sup (hKO hk) (le_normalizer_oddCoreIn K hk)
   have hodd := odd_card_sup hPO (odd_card_oddCoreIn H) (odd_card_oddCoreIn K)
   exact le_sup_right.trans (le_oddCoreIn (sup_le (oddCoreIn_le H) ((oddCoreIn_le K).trans hKH))
     (hdec.trans (sup_le hO' hK')) hodd)
@@ -155,7 +137,7 @@ theorem isQGroup_of_le_sup {H K : Subgroup G} (hKH : K ≤ H) (hdec : H ≤ oddC
     have hk : φ.ker = (CFSG.oddCore H).comap (Subgroup.inclusion hKH) := by
       rw [hφ, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
     rw [hk]
-    exact (odd_card_oddCore H).of_dvd_nat
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat
       (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hKH))
   exact (isQGroup_iff_of_oddKernel φ hsurj hker).mp (isQGroup_quotient_oddCore_iff.mpr hH)
 
@@ -189,7 +171,7 @@ theorem oddCoreIn_sup_mem_liftedSignalizers_of_le (hσ : σ.IsValid) (hKH : K �
     (hCK.trans hKH).trans hHO
   refine ⟨le_sup_left, sup_le (oddCoreIn_le H) (hYK.trans hKH),
     fun g hg => exists_pow_mem_of_mem_sup hYO (fun y hy => (hYr y hy).imp fun _ hk => hOK hk) hg,
-    fun t ht => mem_normalizer_sup (hHO ((hCK.trans hKH) ((σ.T_le_C hσ) ht))) (hTY ht), ?_⟩
+    fun t ht => b5_mem_normalizer_sup (hHO ((hCK.trans hKH) ((σ.T_le_C hσ) ht))) (hTY ht), ?_⟩
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hYO, mul_assoc, hYperm, ← mul_assoc,
     ← mul_comm_of_le_normalizer hCO, mul_assoc]
 
@@ -225,7 +207,7 @@ theorem conjugate_of_conjugate_inf (hσ : σ.IsValid) (hKH : K ≤ H) (hCK : σ.
   obtain ⟨m, ⟨hmK, hmT⟩, hm⟩ := hK _ (inf_mem_maximals hσ hKH hCK hdec hOK hX) _
     (inf_mem_maximals hσ hKH hCK hdec hOK hX')
   refine ⟨m, ⟨hKH hmK, hmT⟩, ?_⟩
-  rw [eq_oddCoreIn_sup_inf hKH hdec hX'.1, conjSub_sup, hm,
+  rw [eq_oddCoreIn_sup_inf hKH hdec hX'.1, Conjugacy.conjSub_sup, hm,
     conjSub_eq_self (le_normalizer_oddCoreIn H (hKH hmK))]
   exact (eq_oddCoreIn_sup_inf hKH hdec hX.1).symm
 

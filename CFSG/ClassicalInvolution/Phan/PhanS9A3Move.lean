@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS9A1Act
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -43,29 +44,6 @@ theorem exists_norm_eq (D : KDat F K) {δ : F} (hδ : δ ≠ 0) :
   obtain ⟨m, hm⟩ := Finset.card_pos.mp hpos
   exact ⟨m, (Finset.mem_filter.mp hm).2⟩
 
-theorem exists_comp (D : KDat F K) (h2K : (2 : K) ≠ 0) (v : K) :
-    ∃ p q : F, v = algebraMap F K p + D.θ * algebraMap F K q := by
-  have hτ2 : D.τ (2 : K) = 2 := map_ofNat D.τ 2
-  have h : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ h2K
-  obtain ⟨p, hp⟩ := D.fixed ((v + D.τ v) / 2) (by
-    rw [map_div₀, map_add, D.tau_tau, hτ2]
-    ring)
-  obtain ⟨q, hq⟩ := D.fixed (D.θ * (D.τ v - v) / 2) (by
-    rw [map_div₀, map_mul, map_sub, D.tau_tau, D.tau_theta, hτ2]
-    ring)
-  refine ⟨p, q, ?_⟩
-  rw [hp, hq]
-  linear_combination (-((D.τ v - v) / 2)) * D.theta_sq - v * h
-
-theorem conjV_mk7 (D : KDat F K) (x0 x1 x2 y0 y1 y2 z : K) :
-    conjV D (mk7 x0 x1 x2 y0 y1 y2 z) =
-      mk7 (D.τ x0) (D.τ x1) (D.τ x2) (D.τ y0) (D.τ y1) (D.τ y2) (D.τ z) := by
-  funext s
-  rcases s with i | i | ⟨⟩
-  · fin_cases i <;> simp [conjV_apply, mk7]
-  · fin_cases i <;> simp [conjV_apply, mk7]
-  · simp [conjV_apply, mk7]
-
 theorem hrm_comb (D : KDat F K) (α β : K) :
     hrm D (α • vXi D + β • vE2 D) (α • vXi D + β • vE2 D) =
       4 * (α * D.τ α - β * D.τ β) := by
@@ -76,7 +54,7 @@ theorem hrm_comb (D : KDat F K) (α β : K) :
     · fin_cases i <;> simp [vXi, vE2, mk7]
     · fin_cases i <;> simp [vXi, vE2, mk7]
     · simp [vXi, vE2, mk7]
-  rw [hy, hrm, conjV_mk7, polar_mk7]
+  rw [hy, hrm, HA1.conjV_mk7, polar_mk7]
   simp only [map_neg, map_mul, D.tau_theta]
   linear_combination (2 * β * D.τ β - 2 * α * D.τ α) * D.theta_sq
 
@@ -91,7 +69,7 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K) (h2 : (2 
 theorem exists_La0_move (α β : K) (hff : IsFF7 D (α • vXi D + β • vE2 D)) :
     ∃ A : SL(2, F), ∃ c : K, c ≠ 0 ∧
       extK (La0 h2 A).toLinearMap (vXi D) = c • (α • vXi D + β • vE2 D) := by
-  have h2K : (2 : K) ≠ 0 := A0.two_ne_zero_of h2
+  have h2K : (2 : K) ≠ 0 := CFSG.two_ne_zero_of h2
   have hN := A0.hrm_comb D α β
   have hne : α * D.τ α - β * D.τ β ≠ 0 := by
     intro h0

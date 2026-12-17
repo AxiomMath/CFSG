@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7AProved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +33,7 @@ theorem section_connected_or_orbit (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypO
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   have hΛ : HypOmegaMod p f Λ := hypOmegaMod_sectionFamily hp hq hΩ hA
   have hΛ' : HypOmegaMod p f (quotFamily Λ N₀) := oddQuotHyp p f hp hq ↥Y Λ hΛ N₀ hN₀odd
-  have hltY := natCard_lt_of_ne_top hY
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)
@@ -95,7 +98,7 @@ theorem sectionHull_le_rLayer (Ω : Set (Subgroup G)) (c : G) :
   refine iSup₂_le fun T hT => ?_
   have hTc : T ≤ Subgroup.centralizer ({c} : Set G) := by
     have := hT.2
-    rwa [CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton'] at this
+    rwa [centralizer_zpowers'] at this
   exact le_iSup₂_of_le T (mem_RSet_of_isSylow2In hJ.1 hT.1) (le_iSup_of_le hTc le_rfl)
 
 end Sections
@@ -136,7 +139,7 @@ theorem exists_mem_tqMembers_u (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega
   have hcR'T : Commutes R₂ (conjSub g T₀) := by
     have := hR'T₀.conjSub g
     rwa [hgR'] at this
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huR
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huR
   have hTc : conjSub g T₀ ≤ Subgroup.centralizer ({u} : Set G) := by
     intro s hs
     rw [Subgroup.mem_centralizer_singleton_iff, ← hxy]
@@ -207,7 +210,7 @@ theorem c21_YSigma_of_sections (h3s : ∀ n, CITBelowU p f n → T3.Thm3SectBelo
   have hJ₀m : J₀ ∈ sectionMembers Ω A := by rw [hAdef, sectionMembers_zpowers]; exact hJ₀t
   have hcent : Subgroup.centralizer ((A : Subgroup G) : Set G) =
       Subgroup.centralizer ({u} : Set G) := by
-    rw [hAdef, CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton']
+    rw [hAdef, centralizer_zpowers']
   set Y : Subgroup G := sectionHull Ω A with hYdef
   have hYtop : Y ≠ ⊤ := by
     intro htop

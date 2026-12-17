@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage2.Local.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,64 +23,10 @@ section Comm
 
 variable {G : Type} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {g : G} (hg : g ∈ normalizer (A : Set G)) :
-    A.map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg a).mp ha
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have h := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mpr
-    apply h
-    simpa [mul_assoc] using hx
-
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have h1 := Subgroup.map_commutator A B (MulAut.conj g).toMonoidHom
-  rw [map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB] at h1
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h1]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h1] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := (MulAut.conj g).injective hyx
-    rw [← this]
-    exact hy
-
-theorem commutator_le_of_normalizes {H K : Subgroup G} (h : K ≤ normalizer (H : Set G)) : ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro h₁ hh₁ h₂ hh₂
-  have : h₂ * h₁⁻¹ * h₂⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (h hh₂) h₁⁻¹).mp (inv_mem hh₁)
-  have h3 : ⁅h₁, h₂⁆ = h₁ * (h₂ * h₁⁻¹ * h₂⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [h3]
-  exact mul_mem hh₁ this
-
-theorem eq_one_or_eq_of_mem_zpowers {z w : G} (hz : z * z = 1) (hw : w ∈ zpowers z) : w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have h2 : z ^ (2 : ℕ) = 1 := by simpa [pow_two] using hz
-  have hd : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h2'
-  · left
-    have : z = 1 := orderOf_eq_one_iff.mp h1
-    rw [this, one_zpow]
-  · rw [← zpow_mod_orderOf, h2']
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      simp [h]
-    · right
-      simp [h]
-
 theorem comm_comm_eq_of_odd {A : Subgroup G} {z : G} (hz : z * z = 1) (hn : z ∈ normalizer (A : Set G))
     (hodd : ∀ a ∈ A, Odd (orderOf a)) : ⁅⁅A, zpowers z⁆, zpowers z⁆ = ⁅A, zpowers z⁆ := by
   have hzB : z ∈ normalizer ((⁅A, zpowers z⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator hn (by
+    mem_normalizer_commutator_of_mem hn (by
       rw [Subgroup.mem_normalizer_iff]
       intro x
       constructor
@@ -85,10 +36,10 @@ theorem comm_comm_eq_of_odd {A : Subgroup G} {z : G} (hz : z * z = 1) (hn : z �
         have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (inv_mem (mem_zpowers z)) hx) (mem_zpowers z)
         simpa [mul_assoc] using this)
   apply le_antisymm
-  · exact commutator_le_of_normalizes (Subgroup.zpowers_le.mpr hzB)
+  · exact commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzB)
   · rw [Subgroup.commutator_le]
     intro a ha w hw
-    rcases eq_one_or_eq_of_mem_zpowers hz hw with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hw with rfl | rfl
     · simp
     · set b : G := ⁅a, w⁆ with hb
       have hbB : b ∈ ⁅A, zpowers w⁆ := Subgroup.commutator_mem_commutator ha (mem_zpowers w)
@@ -127,45 +78,6 @@ theorem comm_comm_eq_of_odd {A : Subgroup G} {z : G} (hz : z * z = 1) (hn : z �
       rw [← hbm] at this
       exact this
 
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hA x).mp h1, (Subgroup.mem_normalizer_iff.mp hB x).mp h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hA x).mpr h1, (Subgroup.mem_normalizer_iff.mp hB x).mpr h2⟩
-
-theorem mem_normalizer_zpowers_of_comm {z c : G} (hc : c * z = z * c) : c ∈ normalizer ((zpowers z : Subgroup G) : Set G) := by
-  have h1 : ∀ k : ℤ, c * z ^ k * c⁻¹ = z ^ k := by
-    intro k
-    have : Commute c (z ^ k) := (Commute.zpow_right (show Commute c z from hc) k)
-    rw [this.eq, mul_inv_cancel_right]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [h1 k]
-    exact mem_zpowers_iff.mpr ⟨k, rfl⟩
-  · intro hx
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hx' : x = z ^ k := by
-      calc x = c⁻¹ * (c * x * c⁻¹) * c := by group
-        _ = c⁻¹ * z ^ k * c := by rw [← hk]
-        _ = c⁻¹ * (c * z ^ k * c⁻¹) * c := by rw [h1 k]
-        _ = z ^ k := by group
-    rw [hx']
-    exact mem_zpowers_iff.mpr ⟨k, rfl⟩
-
-theorem cen_le_centralizer_zpowers (z : G) : centralizer ({z} : Set G) ≤ centralizer ((zpowers z : Subgroup G) : Set G) := by
-  intro x hx
-  have hxz : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp hx
-  refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact (hxz.zpow_right k).symm.eq
-
 theorem centralizer_zpowers_le (z : G) : centralizer ((zpowers z : Subgroup G) : Set G) ≤ centralizer ({z} : Set G) :=
   Subgroup.centralizer_le (fun x hx => by rw [Set.mem_singleton_iff.mp hx]; exact mem_zpowers z)
 
@@ -183,30 +95,6 @@ end Comm
 section Char
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_of_characteristic {P Q : Subgroup G} (hQP : Q ≤ P)
-    (hQ : Subgroup.Characteristic (Q.subgroupOf P)) {m : G} (hm : m ∈ normalizer (P : Set G)) {x : G}
-    (hx : x ∈ Q) : m * x * m⁻¹ ∈ Q := by
-  have hmap := map_conj_eq_of_mem_normalizer hm
-  let φ : ↥P ≃* ↥P := (MulEquiv.subgroupMap (MulAut.conj m) P).trans (MulEquiv.subgroupCongr hmap)
-  have h1 := hQ.fixed φ
-  have hxP : (⟨x, hQP hx⟩ : ↥P) ∈ Q.subgroupOf P := hx
-  have hmem : (⟨x, hQP hx⟩ : ↥P) ∈ (Q.subgroupOf P).comap φ.toMonoidHom := by
-    rw [h1]
-    exact hxP
-  rw [Subgroup.mem_comap] at hmem
-  exact hmem
-
-theorem mem_normalizer_of_characteristic {P Q : Subgroup G} (hQP : Q ≤ P)
-    (hQ : Subgroup.Characteristic (Q.subgroupOf P)) {m : G} (hm : m ∈ normalizer (P : Set G)) :
-    m ∈ normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => conj_mem_of_characteristic hQP hQ hm hx
-  · intro hx
-    have := conj_mem_of_characteristic hQP hQ (inv_mem hm) hx
-    simpa [mul_assoc] using this
 
 end Char
 
@@ -276,5 +164,34 @@ theorem Ctx10.g_not_mem (h : Ctx10 G z k S M p Q T U t g) : g ∉ M := fun hg =>
   h.choice.t_out g hg h.choice.t_conj.symm
 
 end Access
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm2
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm2
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage12
+open CFSG.GH74.GLS.Bg
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Subgroup G} {M : Subgroup G} {p : ℕ}
+
+public theorem Ctx9.mem_Op_of_cen (h : Ctx9 G z k S M p) {x : G} (hxM : x ∈ M)
+    (hx : x ∈ centralizer ((Op p M : Subgroup G) : Set G)) : x ∈ Op p M := by
+  have hD : generalizedFitting ↥M = pCore p ↥M := (Fs_eq_Op_iff M p).mp h.fstar
+  have hx' : (⟨x, hxM⟩ : ↥M) ∈ centralizer ((generalizedFitting ↥M : Subgroup ↥M) : Set ↥M) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro y hy
+    rw [hD] at hy
+    have hmem : (y : G) ∈ Op p M := ⟨y, hy, rfl⟩
+    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx _ hmem)
+  have h1 := Thm1.centralizer_generalizedFitting_le_fitting' ↥M hx'
+  have h2 : fittingSubgroup ↥M ≤ generalizedFitting ↥M := le_sup_left
+  have h3 := h2 h1
+  rw [hD] at h3
+  exact ⟨_, h3, rfl⟩
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm2

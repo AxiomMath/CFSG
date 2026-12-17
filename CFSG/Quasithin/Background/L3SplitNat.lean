@@ -10,8 +10,6 @@ namespace CFSG.Quasithin.L3Split
 
 open CFSG.Quasithin L3
 
-theorem L3_not_comm : ∃ a b : Γ, a * b ≠ b * a := by decide
-
 variable {A : Type*} [CommGroup A] [Finite A]
 
 theorem natural_of (hA2 : ∀ a : A, a * a = 1) (ρ : Γ →* MulAut A) {c : Γ} (hc3 : c ^ 3 = 1)
@@ -89,7 +87,7 @@ theorem natural_of (hA2 : ∀ a : A, a * a = 1) (ρ : Γ →* MulAut A) {c : Γ}
     rw [Subgroup.mem_bot]
     exact hEC₀ e he.1 he.2
   have hEB4 : Nat.card EB = 4 := by
-    have h1 := B1More.card_map_mul_card_inf_ker E (QuotientGroup.mk' C₀)
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom E (QuotientGroup.mk' C₀)
     rw [hEinf, Subgroup.card_bot, mul_one, hE4] at h1
     exact h1
   let θB : (A ⧸ C₀) →* (A ⧸ C₀) :=
@@ -119,7 +117,7 @@ theorem natural_of (hA2 : ∀ a : A, a * a = 1) (ρ : Γ →* MulAut A) {c : Γ}
     show ρB c b * b⁻¹ = 1 ↔ ρB c b = b
     exact mul_inv_eq_one
   have hcardB : Nat.card (A ⧸ C₀) = 4 * Nat.card (L3Small.fixOf (ρB c)) := by
-    have h1 := B1More.card_map_mul_card_inf_ker ⊤ θB
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom ⊤ θB
     rw [← MonoidHom.range_eq_map, hθBrange, hEB4, top_inf_eq, hθBker, Subgroup.card_top] at h1
     exact h1.symm
   have hc1 : c ≠ 1 := by
@@ -278,7 +276,7 @@ theorem natural_of (hA2 : ∀ a : A, a * a = 1) (ρ : Γ →* MulAut A) {c : Γ}
     rw [Subgroup.mem_bot]
     exact hEC₀ e he.1 ((hkerβ e).mp he.2)
   have hE'4 : Nat.card (E.map β) = 4 := by
-    have h1 := B1More.card_map_mul_card_inf_ker E β
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom E β
     rw [hEinf', Subgroup.card_bot, mul_one, hE4] at h1
     exact h1
   have ha₀' : IsInvol (α a₀) := by

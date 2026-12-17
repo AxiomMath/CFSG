@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_mulAut_dvd_168 {W : Type*} [Group W] [Finite W] (hcomm : ∀ a b : 
     push Not at h
     have : 2 ^ 4 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) h
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hk
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hk
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   interval_cases k <;> decide
 

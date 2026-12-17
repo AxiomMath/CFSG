@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.SporSch.HeSylSound
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeBase
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,13 +81,6 @@ theorem exists_S : ∃ S : Subgroup (Equiv.Perm (Fin 8330)), ∀ x, x ∈ S ↔ 
     (fun j hj i hi => ⟨(sylRngB_spec kRng).1 _ (by omega), mulT hj hi⟩)
     (sylRngB_spec kRng).2.2.2 T_root fun i hi hR => tree hi hR
 
-theorem card_three_part : (Nat.card heP).factorization 3 = 3 := by
-  rw [card_heP, show (4030387200 : Nat) = 3 ^ 3 * 149273600 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self (by norm_num),
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  rfl
-
 theorem conj_T {i : Nat} (hi : i < 27) (hR : i ≠ He12636Syl.R) :
     T i ∈ conjClass heP (bOf heThreeWordsA) ∨ T i ∈ conjClass heP (bOf heThreeWordsB) := by
   have key : ∀ {b : Equiv.Perm (Fin 8330)} {Y : Nat → Nat}, RepF 8330 Y b → b ∈ heP →
@@ -109,12 +104,12 @@ theorem three_conj_S {s : Equiv.Perm (Fin 8330)} (hs : s ∈ heP) (hs3 : orderOf
     exact memT hi
   have hcard : Nat.card (S.subgroupOf heP) = 3 ^ (Nat.card heP).factorization 3 := by
     rw [card_three_part, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
-      card_of_tab hS fun i hi j hj => T_inj hi hj]
+      CFSG.card_of_tab hS fun i hi j hj => T_inj hi hj]
     rfl
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hp : IsPGroup 3 (Subgroup.zpowers (⟨s, hs⟩ : heP)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Subgroup.orderOf_mk, hs3]; norm_num)
-  obtain ⟨g, hg⟩ := CFSG.KC.OrbGroup.exists_conj_mem_of_card _ hcard hp
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem_of_card_eq _ hcard hp
   rw [Subgroup.mem_subgroupOf] at hg
   obtain ⟨i, hi, hT⟩ := (hS _).1 hg
   have hR : i ≠ He12636Syl.R := by

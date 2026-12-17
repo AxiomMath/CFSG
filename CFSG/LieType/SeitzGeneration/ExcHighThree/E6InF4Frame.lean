@@ -269,7 +269,7 @@ theorem frame_two_of_three_le (hNR : LangPlaneKillsRoot Tag.F4) (hT : E6TwistedT
     norm_num at h1
   have he : (x : adjointGroup .F4 K) ∈ E₃ := x.2
   have he1 : (x : adjointGroup .F4 K) ≠ 1 := fun h => hx (Subtype.ext h)
-  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag K TwClass.f4Six.w (TwClass.w_theta TwClass.f4Six)
+  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag K TwClass.f4Six.w (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
   obtain ⟨ω, hω⟩ := exists_cube_root_langLevi K hnd D₁
   obtain ⟨z, hz1, hzbc⟩ := f4_twisted_element K hK h3 D₁ ω hω
   obtain ⟨g, hg⟩ := f4PureTwisted_holds K hK h3 D₁ ω hω z hzbc E₃ hexp hcard P hreg _ he he1
@@ -288,7 +288,7 @@ theorem frame_two_of_three_le (hNR : LangPlaneKillsRoot Tag.F4) (hT : E6TwistedT
   have hιzF : embE6F4 K z ∈ fixE6 K := by
     rw [← range_embE6F4 K]
     exact MonoidHom.mem_range.2 ⟨z, rfl⟩
-  have hιz1 : embE6F4 K z ≠ 1 := fun h => hz1 (embE6F4_injective K (h.trans (map_one _).symm))
+  have hιz1 : embE6F4 K z ≠ 1 := fun h => hz1 (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K (h.trans (map_one _).symm))
   have hnotX₀ : ¬ fixE6 K ≤ Subgroup.normalizer
       ((frameIn (TwClass.e6Six.X₁ D₆ ⊔ TwClass.e6Six.X₂ D₆) :
         Subgroup (adjointGroup TwClass.e6Six.tag K)) : Set (adjointGroup TwClass.e6Six.tag K)) :=

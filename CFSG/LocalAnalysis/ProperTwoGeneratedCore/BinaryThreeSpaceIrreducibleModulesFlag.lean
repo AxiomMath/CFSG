@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceIrreducibleModulesModels
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -39,16 +40,7 @@ theorem exists_flagAct_eq [Fintype V] (hV : finrank (ZMod 2) V = 3) (pf pf' : Fl
   obtain ⟨g, hp, hf⟩ := exists_flag_eq hV pf.1.1.2 pf'.1.1.2 pf.1.2.2 pf'.1.2.2 pf.2 pf'.2
   refine ⟨g, Subtype.ext (Prod.ext (Subtype.ext hp) (Subtype.ext (LinearMap.ext fun v => ?_)))⟩
   change (pf.1.2 : Module.Dual (ZMod 2) V) (g.symm v) = (pf'.1.2 : Module.Dual (ZMod 2) V) v
-  rw [← hf, LinearMap.comp_apply, LinearEquiv.coe_coe, g.apply_symm_apply]
-
-theorem natCard_linearEquiv (hV : finrank (ZMod 2) V = 3) : Nat.card (V ≃ₗ[ZMod 2] V) = 168 := by
-  have := Module.finite_of_finrank_eq_succ hV
-  let b := Module.finBasisOfFinrankEq (ZMod 2) V hV
-  let e : (V ≃ₗ[ZMod 2] V) ≃ GL (Fin 3) (ZMod 2) :=
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).symm.toEquiv.trans
-      (Units.mapEquiv (LinearMap.toMatrixAlgEquiv b).toMulEquiv).toEquiv
-  rw [Nat.card_congr e, Matrix.card_GL_field, ZMod.card, Fin.prod_univ_three]
-  rfl
+  rw [← hf, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, g.apply_symm_apply]
 
 variable [Fintype V] [DecidableEq V] [Fintype (Module.Dual (ZMod 2) V)]
   [DecidableEq (Module.Dual (ZMod 2) V)]

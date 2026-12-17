@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,7 +40,7 @@ theorem burnsideB610_exists_complement_aux {X : Type*} [Group X] [Finite X] {K N
   have hAnorm : K ≤ Subgroup.normalizer ((N ⊓ C : Subgroup X) : Set X) := by
     rw [← hsup]
     refine sup_le (fun n hn => ?_) (fun c hc => ?_)
-    · refine mem_normalizer_of_forall_mem (fun a ha => ?_) (fun a ha => ?_)
+    · refine r5e_mem_normalizer_of_conj (fun a ha => ?_) (fun a ha => ?_)
       · have h1 : n * a * n⁻¹ = a := by rw [hN n hn a ha.1, mul_inv_cancel_right]
         rw [h1]
         exact ha
@@ -141,7 +142,7 @@ theorem burnsideB610_le_of_isMaxSubgroupIn_aux (n : ℕ) :
     obtain ⟨C, hZC, hZCK⟩ := burnsideB610_exists_complement hZcomm (hZD.trans hDK) hM hZcore
     have : IsMulCommutative Z := ⟨⟨fun a b => Subtype.ext (hZcomm a a.2 b b.2)⟩⟩
     have hcop : Nat.Coprime K.index (Nat.card Z) := by
-      obtain ⟨m, hm⟩ := exists_relIndex_eq_two_pow (D := ⊤)
+      obtain ⟨m, hm⟩ := exists_relIndex_eq_two_pow' (D := ⊤)
         (Subgroup.normalizer_eq_top_iff.mpr hKn).ge (fun x _ => hK2 x)
       rw [Subgroup.relIndex_top_right] at hm
       rw [hm]

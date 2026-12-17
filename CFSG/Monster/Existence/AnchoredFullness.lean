@@ -24,7 +24,7 @@ theorem maximal_of_normalizer_le {H T : Subgroup E} (_hT : IsPGroup 2 T) (hTH : 
     have : (⟨y, hy⟩ : P) ∈ T.subgroupOf P := h ▸ Subgroup.mem_top _
     exact this
   have hnil : Group.IsNilpotent P := hP.isNilpotent
-  obtain ⟨⟨n, hnP⟩, hnN, hnT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨⟨n, hnP⟩, hnN, hnT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hnT' : n ∉ T := fun h => hnT h
   have hnNE : n ∈ Subgroup.normalizer (T : Set E) := by
     rw [Subgroup.mem_normalizer_iff]

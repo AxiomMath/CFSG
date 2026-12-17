@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartEC
 public import CFSG.GF2Type.Aschbacher1976Full.HSAutSL
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -16,7 +17,7 @@ theorem pCoreOf_normalizer_eq (hset : HSSetting G z) (hV : HSV z T V) :
     Subgroup.centralizer_le_normalizer _
   obtain ⟨θ, hθs, hθk⟩ := hsAut_exists_SL gl3Stmt_holds hset hV
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
-    have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact CFSG.ComponentClassification.GHarris.SL32EquivGL32.isSimpleGroup
   apply le_antisymm
   · rintro x ⟨y, hy, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE8F.E8Gauss
 public import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.RankThree.PartOne.KE8F
 
 open CFSG.Blueprint.Chevalley Matrix CFSG.RankThree.Lattice CFSG.RankThree.PartOne.KE
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem zpow_finsetSum' {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι) (f : ι → ℤ) (a : G) :
-    a ^ (∑ k ∈ s, f k) = ∏ k ∈ s, a ^ f k := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.sum_insert hj, Finset.prod_insert hj, _root_.zpow_add, ih]
 
 section Basis
 
@@ -36,7 +30,7 @@ theorem rootChar_eq_prod_col (b : Fin Tag.E8.rank → Lˣ) (x : Fin Tag.E8.rank 
   have h2 : ∀ i, b i ^ x i = ∏ k, (b i ^ e8P4B i k) ^ ((e8P4Binv *ᵥ x) k) := by
     intro i
     conv_lhs => rw [hx i]
-    rw [zpow_finsetSum']
+    rw [zpow_sum_finset]
     refine Finset.prod_congr rfl fun k _ => ?_
     rw [_root_.zpow_mul]
   simp only [rootChar, h2, bs, e8P4col]
@@ -53,7 +47,7 @@ theorem bs_ofBasis (β : Fin Tag.E8.rank → Lˣ) (k : Fin Tag.E8.rank) : bs (of
     have h : ∑ i, e8P4Binv m i * e8P4B i k = if m = k then 1 else 0 := by
       have := congrFun (congrFun e8P4Binv_mul_B m) k
       simpa [Matrix.mul_apply, Matrix.one_apply] using this
-    rw [← h, zpow_finsetSum']
+    rw [← h, zpow_sum_finset]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [_root_.zpow_mul]
   have h2 : bs (ofBasis β) k = ∏ i, ∏ m, (β m ^ e8P4Binv m i) ^ e8P4B i k := by
@@ -121,14 +115,11 @@ theorem rootChar_neg' (b : Fin Tag.E8.rank → Lˣ) (u : Fin Tag.E8.rank → ℤ
   rw [add_neg_cancel, rootChar_zero] at h
   exact eq_inv_of_mul_eq_one_right h.symm
 
-theorem zpow_pow_comm' (x : Lˣ) (c : ℤ) (q : ℕ) : (x ^ c) ^ q = (x ^ q) ^ c := by
-  rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast]
-
 theorem pair_aux {x y : Lˣ} {q : ℕ} (h1 : y = x ^ q) (h2 : x ^ (q * q + 1) = 1) (c d : ℤ) :
     x ^ (-d) * y ^ c = (x ^ c) ^ q * (y ^ d) ^ q := by
   have hx : x ^ (q * q) = x⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact h2)
   have hy : y ^ q = x⁻¹ := by rw [h1, ← pow_mul, hx]
-  rw [zpow_pow_comm', zpow_pow_comm', hy, ← h1, _root_.inv_zpow']
+  rw [LocalAnalysis.GLTheoremA.KD264Lie.zpow_pow_comm', LocalAnalysis.GLTheoremA.KD264Lie.zpow_pow_comm', hy, ← h1, _root_.inv_zpow']
   exact mul_comm _ _
 
 theorem mem_fixedCharTuples_e8P4_iff {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)

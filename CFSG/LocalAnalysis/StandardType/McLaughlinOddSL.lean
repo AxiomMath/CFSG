@@ -7,6 +7,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -410,7 +411,7 @@ theorem exists_isSLBlock_of_not_hasUniqueAxes
   obtain ⟨b, g, φ, hφ, hg, hφb, hga⟩ := exists_partner H hirr hgen ha hf0 hf
   have hB := isSLBlock_of_reciprocal hφ hg hφb hga
   have haW : a ∈ Submodule.span (ZMod p) {a, b} := Submodule.subset_span (Set.mem_insert _ _)
-  refine ⟨_, _, hB, finrank_span_pair_eq_two ha hφ.1 hφb, ?_⟩
+  refine ⟨_, _, hB, RankThree.PartOne.LIT.finrank_span_pair_eq_two ha hφ.1 hφb, ?_⟩
   by_cases h1 : f ∘ₗ pL hB.1 = 0
   · by_cases h2 : f' ∘ₗ pL hB.1 = 0
     · exfalso

@@ -337,12 +337,12 @@ section Counting
 variable {N : Type*} [Fintype N] [DecidableEq N] {π : Perm N}
 
 theorem four_mul_card_CycT_le (hπ : π ^ 4 = 1) :
-    4 * Nat.card (CycT π) ≤ (π ^ 2).support.card := by
+    4 * Nat.card (CycT π) ≤ (π ^ 2).supportFinset.card := by
   have rep : ∀ q : ↥(CycT π), (π ^ 2) (Quotient.out q.1) ≠ Quotient.out q.1 := fun q =>
     (mk_mem_CycT_iff (Quotient.out q.1)).1 (by rw [Quotient.out_eq]; exact q.2)
-  let f : ↥(CycT π) × Fin 4 → ↥((π ^ 2).support) := fun p =>
+  let f : ↥(CycT π) × Fin 4 → ↥((π ^ 2).supportFinset) := fun p =>
     ⟨(π ^ (p.2 : ℕ)) (Quotient.out p.1.1), by
-      rw [Perm.mem_support]
+      rw [Perm.mem_supportFinset_iff]
       exact (pow_two_apply_ne_iff_of_sameCycle
         (sameCycle_pow_self π (Quotient.out p.1.1) (p.2 : ℕ))).1 (rep p.1)⟩
   have hmk : ∀ (q : CycleSet π) (k : ℕ),
@@ -361,10 +361,10 @@ theorem four_mul_card_CycT_le (hπ : π ^ 4 = 1) :
     exact Prod.ext rfl (Fin.ext hij')
   have := Nat.card_le_card_of_injective f hf
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 4), Fintype.card_fin,
-    Nat.card_eq_fintype_card (α := ↥((π ^ 2).support)), Fintype.card_coe] at this
+    Nat.card_eq_fintype_card (α := ↥((π ^ 2).supportFinset)), Fintype.card_coe] at this
   omega
 
-theorem card_CycF_le : Nat.card ↥(CycT π)ᶜ ≤ Fintype.card N - (π ^ 2).support.card := by
+theorem card_CycF_le : Nat.card ↥(CycT π)ᶜ ≤ Fintype.card N - (π ^ 2).supportFinset.card := by
   have hfix : ∀ q : ↥(CycT π)ᶜ, (π ^ 2) (Quotient.out q.1) = Quotient.out q.1 := fun q => by
     by_contra hne
     exact q.2 (by rw [← Quotient.out_eq q.1]; exact (mk_mem_CycT_iff _).2 hne)
@@ -375,7 +375,7 @@ theorem card_CycF_le : Nat.card ↥(CycT π)ᶜ ≤ Fintype.card N - (π ^ 2).su
     exact Quotient.out_inj.1 (congrArg Subtype.val h)
   have := Nat.card_le_card_of_injective f hf
   have hc : Nat.card (Function.fixedPoints ⇑(π ^ 2)) =
-      Fintype.card N - (π ^ 2).support.card := by
+      Fintype.card N - (π ^ 2).supportFinset.card := by
     rw [Nat.card_eq_fintype_card, Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType]
   omega
 

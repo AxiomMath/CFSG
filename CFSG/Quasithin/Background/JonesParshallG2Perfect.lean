@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallG2Gen
 public import CFSG.Quasithin.Background.JonesParshallSL3Perfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -44,26 +46,6 @@ theorem g2X_inv (a : Fin 3 → F) : (g2X a)⁻¹ = g2X a :=
 theorem g2Y_inv (b : Fin 3 → F) : (g2Y b)⁻¹ = g2Y b :=
   inv_eq_of_mul_eq_one_right (g2Y_mul_self b)
 
-theorem conj_mem_commutator_self {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H)
-    {k : G} (hk : k ∈ ⁅H, H⁆) : g * k * g⁻¹ ∈ ⁅H, H⁆ := by
-  rw [Subgroup.commutator_def] at hk ⊢
-  induction hk using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine Subgroup.subset_closure ⟨g * a * g⁻¹, H.mul_mem (H.mul_mem hg ha) (H.inv_mem hg),
-      g * b * g⁻¹, H.mul_mem (H.mul_mem hg hb) (H.inv_mem hg), ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hx
-
 abbrev cayleyIncl (F : Type) [Field F] :
     ↥(cayleyGroup F) →* (quasithinZorn F ≃ₗ[F] quasithinZorn F) := (cayleyGroup F).subtype
 
@@ -73,7 +55,7 @@ theorem g2A_mem_commutator {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (A : SL3 F) :
   have hc2 : c ^ 2 ≠ 1 := by
     intro h
     apply hc1
-    have : (c + 1) ^ 2 = 0 := by rw [add_sq_F, one_pow, h, CharTwo.add_self_eq_zero]
+    have : (c + 1) ^ 2 = 0 := by rw [sq_add_char2, one_pow, h, CharTwo.add_self_eq_zero]
     exact (CharTwo.add_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this))
   have hA : A ∈ commutator (SL3 F) := by
     rw [sl3_commutator_eq_top hc0 hc2]
@@ -155,7 +137,7 @@ theorem cayley_commutator_eq {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) :
       exact hB.symm
     rw [e]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact conj_mem_commutator_self (g2A B).2 (g2X_e0_mem_commutator hc0 hc1)
+    exact twE6Two_conj_mem_commutator (g2A B).2 (g2X_e0_mem_commutator hc0 hc1)
   · by_cases hb : b = 0
     · subst hb
       rw [g2Y_zero]
@@ -174,7 +156,7 @@ theorem cayley_commutator_eq {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) :
       exact hB.symm
     rw [e]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact conj_mem_commutator_self (g2A B').2 (g2Y_e0_mem_commutator hc0 hc1)
+    exact twE6Two_conj_mem_commutator (g2A B').2 (g2Y_e0_mem_commutator hc0 hc1)
   · exact g2A_mem_commutator hc0 hc1 A
 
 end CFSG.Quasithin.JonesParshall

@@ -34,7 +34,7 @@ theorem psp_outer_fixed_rank_even {J : Type} [Group J] {n e : ℕ}
   have hβ2 : MulAut.congr eJ α * MulAut.congr eJ α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr eJ α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   let Ψ := fixedSubgroupCongrEquiv eJ α
   have hE : MulAut.congr eJ α ∈ spSemilinearAutGroup n K →
@@ -66,6 +66,6 @@ theorem psp_outer_fixed_rank_even {J : Type} [Group J] {n e : ℕ}
         exact hnf rfl
       rw [eq_exceptionalAut hγ] at hs
       obtain ⟨hS, hadmB, hLie⟩ := LinearPilot.psp_suzuki_fixed hm hK hβ2 s hs
-      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieType.CurtisTits.lieModel_of_mulEquiv Ψ.symm hLie⟩
+      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieModel.of_mulEquiv Ψ.symm hLie⟩
 
 end CFSG.EvenSporadicStandard.M24Std.KForm.Mod

@@ -36,7 +36,7 @@ theorem spinAction_apply_eq_kgcDiag_mul {n : ℕ} {K : Type} [Field K] (hn : 3 �
     spinAction (quadPlus n K) σ x m = kgcDiag σ m * x m := by
   have hM : ∀ a b : Fin n ⊕ Fin n, (spinMatrix (quadPlus n K) σ : Matrix _ _ K) a b =
       spinAction (quadPlus n K) σ (Pi.single b 1) a := fun a b => by
-    rw [coe_spinMatrix, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe]
+    rw [coe_spinMatrix, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap]
   rw [← spinMatrix_mulVec]
   change ∑ b, (spinMatrix (quadPlus n K) σ : Matrix _ _ K) m b * x b = _
   rw [Finset.sum_eq_single m, hM]

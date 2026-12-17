@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatL2LieParabolic
 public import CFSG.Quasithin.Vol2.Ch10SecKITa
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BAlt
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,9 +28,9 @@ theorem two_part_of_type {f : ℕ} :
       norm_num at h1
     have hq : Even (2 ^ f) := (Nat.even_pow' (by omega)).mpr even_two
     have hq1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-    refine ⟨_, (odd_pow_sub_one_of_even (n := 2) hq hq1 (by norm_num)).mul
-      (odd_pow_sub_one_of_even (n := 3) hq hq1 (by norm_num)), ?_⟩
-    rw [Nat.card_congr e.toEquiv, card_sl3, hK, ← pow_mul, mul_comm f 3]
+    refine ⟨_, (s16t3_odd_pow_sub_one (k := 2) hq hq1 (by norm_num)).mul
+      (s16t3_odd_pow_sub_one (k := 3) hq hq1 (by norm_num)), ?_⟩
+    rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK, ← pow_mul, mul_comm f 3]
 
 omit [Finite Y] in
 theorem lie_of_type {f : ℕ} (h : (IsPSL 3 2 f Y ∨ IsSL3 (2 ^ f) Y) ∨ IsPSp4 2 f Y) :
@@ -71,7 +72,7 @@ theorem card_perfectCore {f a : ℕ} (hf : 2 ≤ f)
     rwa [Subgroup.relIndex_top_right] at this
   have hY' : Nat.card Y = 2 ^ b * S.index := by rw [← hb, Subgroup.card_mul_index]
   have hba : b = a * f :=
-    (two_pow_mul_odd_inj (Nat.odd_iff.mpr (by omega)) ho (hY'.symm.trans hY)).1
+    (two_pow_mul_odd_eq (Nat.odd_iff.mpr (by omega)) ho (hY'.symm.trans hY)).1
   have hrel : Nat.card ↥C = 2 ^ b * S.relIndex C := by
     rw [← hb, ← Subgroup.relIndex_mul_card (H := S) (K := C), inf_eq_left.mpr hSC, mul_comm]
   have hodd : Odd (S.relIndex C) := by
@@ -89,7 +90,7 @@ theorem card_perfectCore {f a : ℕ} (hf : 2 ≤ f)
   have e1 : 2 ^ (f + c) * (4 ^ f - 1) = 2 ^ (a * f) * S.relIndex C := by
     rw [← hba, ← hrel, hsplit]
     ring
-  obtain ⟨hfc, -⟩ := two_pow_mul_odd_inj h4 hodd e1
+  obtain ⟨hfc, -⟩ := two_pow_mul_odd_eq h4 hodd e1
   have hc' : c = (a - 1) * f := by
     rw [Nat.sub_one_mul]
     omega

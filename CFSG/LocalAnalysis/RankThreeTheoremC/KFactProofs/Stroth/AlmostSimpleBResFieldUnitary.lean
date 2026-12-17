@@ -41,7 +41,7 @@ theorem unitary_three_mem_primeFormD {f : ℕ} {K : Type} [Field K] (hU : Unitar
   have hσ3 : σ ^ 3 = 1 := by rw [hσdef, ← map_pow, hap, map_one]
   have hσo : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' hU hn3 hq
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core hU hn3 hq
       Nat.prime_three (by norm_num) a hao σ rfl hσo
   set h' : MulAut (primeFormP hU (idC K)) := primeFormConjHom hU (idC K) M with hh'
   have hah : a = h' * primeFormFieldHom hU (isPrimeFormGram_one_three (K := K)) σ * h'⁻¹ := by

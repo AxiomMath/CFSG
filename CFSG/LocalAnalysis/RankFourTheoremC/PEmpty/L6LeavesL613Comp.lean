@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Coord
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,21 +11,6 @@ open CFSG CFSG.LocalCores Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.Lemma213
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem mem_normalizer_of_conj_mem {S : Subgroup Y} {g : Y} (h : ∀ s ∈ S, g * s * g⁻¹ ∈ S) :
-    g ∈ normalizer (S : Set Y) := by
-  have hsurj : Function.Surjective (fun s : S => (⟨g * s * g⁻¹, h s s.2⟩ : S)) := by
-    apply Finite.surjective_of_injective
-    intro a b hab
-    have := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using this)
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  obtain ⟨s, hs⟩ := hsurj ⟨g * y * g⁻¹, hy⟩
-  have h1 : g * (s : Y) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hs
-  have hsy : (s : Y) = y := by simpa using h1
-  exact hsy ▸ s.2
 
 omit [Finite Y] in
 theorem cjComp_eq_iff (g : Y) (C : ComponentIndex Y) :
@@ -93,7 +79,7 @@ theorem commutator_mem_normalizer {x a b : Y} (hxa : a * x = x * a) (hxb : b * x
 
 theorem mem_normalizer_of_mem_layer (hZ : ∀ C : ComponentIndex Y, center C.1 = ⊥)
     (C : ComponentIndex Y) {l : Y} (hl : l ∈ layer Y) : l ∈ normalizer (C.1 : Set Y) := by
-  refine mem_normalizer_of_conj_mem fun c hc => ?_
+  refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
   rw [conj_eq_π (hZ := hZ) C hl hc]
   exact C.1.mul_mem (C.1.mul_mem (π_mem C l hl) hc) (C.1.inv_mem (π_mem C l hl))
 
@@ -119,25 +105,6 @@ theorem mem_centralizer_of_centralizes_component {x c : Y} (hcx : c * x = x * c)
 theorem eq_one_of_mem_layer_of_centralizes (hZ : ∀ C : ComponentIndex Y, center C.1 = ⊥) {c : Y}
     (hc : c ∈ layer Y) (h : ∀ C : ComponentIndex Y, c ∈ centralizer (C.1 : Set Y)) : c = 1 :=
   eq_one_of_π_eq_one (hZ := hZ) hc fun C => (π_eq_one_iff C hc).2 (h C)
-
-omit [Finite Y] in
-theorem isSimpleGroup_of_component {K : Subgroup Y} (hK : IsComponent K)
-    (hc : Subgroup.center ↥K = ⊥) : IsSimpleGroup ↥K := by
-  have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.1.2.1
-  let e : ↥K ⧸ Subgroup.center ↥K ≃* ↥K :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientBot (G := ↥K))
-  have : Nontrivial ↥K := e.symm.surjective.nontrivial
-  exact IsSimpleGroup.isSimpleGroup_of_surjective e.toMonoidHom e.surjective
-
-omit [Finite Y] in
-theorem exists_noncomm_of_component {K : Subgroup Y} (hK : IsComponent K)
-    (hc : Subgroup.center ↥K = ⊥) : ∃ a b : ↥K, a * b ≠ b * a := by
-  let e : ↥K ⧸ Subgroup.center ↥K ≃* ↥K :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientBot (G := ↥K))
-  obtain ⟨a, b, hab⟩ := hK.1.2.2
-  refine ⟨e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul]
-  exact h
 
 noncomputable def conjIso (g : Y) (C₀ C : ComponentIndex Y) (h : cjComp g C₀ = C) :
     ↥C₀.1 ≃* ↥C.1 :=

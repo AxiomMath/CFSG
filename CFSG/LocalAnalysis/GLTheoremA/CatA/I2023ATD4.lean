@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09TD4G2A
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll
 
 public section
 
@@ -38,7 +39,7 @@ theorem td4_package {X L : Subgroup G} (hL : GLAPComponent 3 X L)
     have hcenter : Subgroup.center (PQuot 3 L) = ⊥ := Subgroup.eq_bot_of_card_eq _ hc1
     have eQS : PQuot 3 L ≃* PSimple 3 L :=
       ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot).symm
-    obtain ⟨-, hfac⟩ := td4g2_order hv eS
+    obtain ⟨-, hfac⟩ := td4_order hv eS
     rw [hq2] at hfac
     refine ⟨q, hq2, hcenter, ⟨.lie ⟨.trialityD4 q, hv⟩, rfl, ⟨eQS.trans eS⟩⟩, ?_⟩
     unfold card2 twoPart

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.D2Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -9,40 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open
 
 variable {W : Type*} [CommGroup W] [Finite W]
-
-private theorem e9_one_le_rk_commV (hV : ∀ v : W, v ^ 2 = 1) {t : MulAut W} (ht1 : t ≠ 1) :
-    1 ≤ rk (commV (Subgroup.zpowers t)) := by
-  by_contra h
-  have h0 : rk (commV (Subgroup.zpowers t)) = 0 := by omega
-  have hbot := (rk_eq_zero_iff hV).mp h0
-  apply ht1
-  ext v
-  have : t v * v⁻¹ ∈ commV (Subgroup.zpowers t) :=
-    Subgroup.subset_closure ⟨t, Subgroup.mem_zpowers t, v, rfl⟩
-  rw [hbot, Subgroup.mem_bot, mul_inv_eq_one] at this
-  exact this
-
-private theorem e9_mem_sup_of_comm {G : Type*} [Group G] {K P : Subgroup G}
-    (h : ∀ a ∈ K, ∀ b ∈ P, a * b = b * a) {x : G} (hx : x ∈ K ⊔ P) :
-    ∃ a ∈ K, ∃ b ∈ P, a * b = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ K, ∃ b ∈ P, a * b = x}
-      one_mem' := ⟨1, K.one_mem, 1, P.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        refine ⟨a * c, K.mul_mem ha hc, b * d, P.mul_mem hb hd, ?_⟩
-        have hbc : b * c = c * b := (h c hc b hb).symm
-        calc a * c * (b * d) = a * (c * b) * d := by simp only [mul_assoc]
-          _ = a * (b * c) * d := by rw [hbc]
-          _ = a * b * (c * d) := by simp only [mul_assoc]
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        exact ⟨a⁻¹, K.inv_mem ha, b⁻¹, P.inv_mem hb, by
-          rw [mul_inv_rev]; exact h a⁻¹ (K.inv_mem ha) b⁻¹ (P.inv_mem hb)⟩ }
-  have hle : K ⊔ P ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, P.one_mem, mul_one a⟩)
-      (fun b hb => ⟨1, K.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
 
 private theorem e9_exists_K (hV : ∀ v : W, v ^ 2 = 1) (hrk : rk W = 4) {F : Subgroup (MulAut W)}
     (hF9 : Nat.card F = 9) :
@@ -55,10 +23,10 @@ private theorem e9_exists_K (hV : ∀ v : W, v ^ 2 = 1) (hrk : rk W = 4) {F : Su
   have hfix : rk (fixV (Subgroup.zpowers q)) ≠ 0 := by
     intro h0
     have hbot := (rk_eq_zero_iff hV).mp h0
-    have hv : v ∈ fixV (Subgroup.zpowers q) := mem_fixV_zpowers_iff.mpr hqv
+    have hv : v ∈ fixV (Subgroup.zpowers q) := mem_fixV_zpowers_iff_apply.mpr hqv
     rw [hbot, Subgroup.mem_bot] at hv
     exact hv1 hv
-  have hcomm := e9_one_le_rk_commV hV hq1
+  have hcomm := one_le_rk_commV_zpowers hV hq1
   obtain ⟨m, hm⟩ := h4
   exact ⟨Subgroup.zpowers q, Subgroup.zpowers_le.mpr hqF, hK3, h1, h2, by omega, by omega⟩
 
@@ -134,7 +102,7 @@ private theorem e9_commV_eq (hV : ∀ v : W, v ^ 2 = 1) {F K P : Subgroup (MulAu
   obtain ⟨-, -, -, hev⟩ := commV_card_three hV hP3
   have hpos : 1 ≤ rk (commV P) := by
     obtain ⟨y, -, hy1, hyz, -⟩ := exists_generator_of_prime_card (p := 3) hP3
-    have := e9_one_le_rk_commV hV hy1
+    have := one_le_rk_commV_zpowers hV hy1
     rwa [hyz] at this
   have hrle : rk (commV P) ≤ 2 := hU₂ ▸ rk_mono hle
   obtain ⟨m, hm⟩ := hev
@@ -149,7 +117,7 @@ private theorem e9_fixed_free (hV : ∀ v : W, v ^ 2 = 1) {F K Q : Subgroup (Mul
     fixV P = ⊥ := by
   obtain ⟨x, hxP, -, hxz, -⟩ := exists_generator_of_prime_card (p := 3) hP3
   have hxF : x ∈ F := hPF hxP
-  obtain ⟨a, haK, b, hbQ, hab⟩ := e9_mem_sup_of_comm
+  obtain ⟨a, haK, b, hbQ, hab⟩ := mem_sup_of_comm
     (fun a ha b hb => hFab a (hKF ha) b (hQF hb)) (by rw [hF]; exact hxF)
   have hPle : ∀ {R : Subgroup (MulAut W)}, x ∈ R → Nat.card R = 3 → P = R :=
     fun {R} hxR hR3 => Subgroup.eq_of_le_of_card_ge
@@ -185,12 +153,12 @@ private theorem e9_fixed_free (hV : ∀ v : W, v ^ 2 = 1) {F K Q : Subgroup (Mul
   have h2' : b u₂ = u₂ := mul_inv_eq_one.mp hone'.2
   have hz₁ : u₁ = 1 := by
     have hKz : Subgroup.zpowers a = K := zpowers_eq_of_prime_card hK3 haK ha1
-    have hf : u₁ ∈ fixV K := by rw [← hKz]; exact mem_fixV_zpowers_iff.mpr h1'
+    have hf : u₁ ∈ fixV K := by rw [← hKz]; exact mem_fixV_zpowers_iff_apply.mpr h1'
     have hm : u₁ ∈ commV K ⊓ fixV K := ⟨hu₁, hf⟩
     rwa [hinf, Subgroup.mem_bot] at hm
   have hz₂ : u₂ = 1 := by
     have hQz : Subgroup.zpowers b = Q := zpowers_eq_of_prime_card hQ3 hbQ hb1
-    have hf : u₂ ∈ fixV Q := by rw [← hQz]; exact mem_fixV_zpowers_iff.mpr h2'
+    have hf : u₂ ∈ fixV Q := by rw [← hQz]; exact mem_fixV_zpowers_iff_apply.mpr h2'
     have hc : u₂ ∈ commV Q := by rw [hcQ]; exact hu₂
     have hQinf := (commV_card_three hV hQ3).2.1
     have hm : u₂ ∈ commV Q ⊓ fixV Q := ⟨hc, hf⟩

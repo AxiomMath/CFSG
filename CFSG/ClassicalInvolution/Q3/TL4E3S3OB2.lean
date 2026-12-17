@@ -59,13 +59,13 @@ theorem stepB_proved {n : ℕ} : StepB n := by
   · intro x hx
     obtain ⟨x₀, hx₀, hx₀x⟩ := Subgroup.mem_subgroupOf.mp hx
     have hx₀Q : (x₀ : Y) ∈ Q₀ := Subgroup.mem_subgroupOf.mp hx₀
-    have hsY := mem_normalizer_layerY (conjInvariant_conjClass (tightCore Rd)) hsa
+    have hsY := mem_normalizer_layerY (Asc77.conjInvariant_conjClass (tightCore Rd)) hsa
     have hsx : s * (x₀ : Y) * s⁻¹ ∈ layerY (CoreAssembly.conjClass (tightCore Rd)) (u * t) :=
       (Subgroup.mem_normalizer_iff.mp hsY _).mp x₀.2
     have e := s26Act_mk (layerY (CoreAssembly.conjClass (tightCore Rd)) (u * t)) ⟨s, hsY⟩ x₀
       ⟨s * x₀ * s⁻¹, hsx⟩ rfl
     apply Subtype.ext
-    show secAct (conjInvariant_conjClass (tightCore Rd)) hsa (x : SecQuot _ _) =
+    show secAct (Asc77.conjInvariant_conjClass (tightCore Rd)) hsa (x : SecQuot _ _) =
       π ⟨w₀, hw₀Y⟩ * (x : SecQuot _ _) * (π ⟨w₀, hw₀Y⟩)⁻¹
     rw [← hx₀x]
     show s26Act _ ⟨s, hsY⟩ (x₀ : SecQuot _ _) = _

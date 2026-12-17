@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFKindDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -76,26 +77,12 @@ theorem ff_specialLinear_perfect (W : Type) [AddCommGroup W] [Module (ZMod 3) W]
   let b : Module.Basis (Fin 3) (ZMod 3) W := Module.finBasisOfFinrankEq (R := ZMod 3)
     (M := W) hW
   have hperfect : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 3) (n := 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 3) (n := 3)
       (by norm_num)
   exact Group.IsPerfect.ofSurjective
     (f := (Matrix.SpecialLinearGroup.toLin_equiv (R := ZMod 3) (V := W) b).toMonoidHom)
     (fun x => ⟨(Matrix.SpecialLinearGroup.toLin_equiv (R := ZMod 3) (V := W) b).symm x,
       (Matrix.SpecialLinearGroup.toLin_equiv (R := ZMod 3) (V := W) b).apply_symm_apply x⟩)
-
-theorem ff_center_specialLinear_fin_three_zmod_three :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr1 : r = 1 := by
-    have h3 : r ^ 3 = 1 := by simpa using hr
-    have hall : ∀ s : ZMod 3, s ^ 3 = 1 → s = 1 := by decide
-    exact hall r h3
-  apply Subtype.ext
-  rw [← hA', hr1]
-  ext i j
-  simp [Matrix.scalar_apply]
 
 theorem ff_K4III_C_layerModel (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (_hsgn : quadSign Q = 1) {ρ : ↥(simGroup Q)}
@@ -189,7 +176,7 @@ theorem ff_K4III_C_layerModel (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMo
       rw [hχ, MonoidHom.mem_ker] at hz
       simpa [φ, χ, MonoidHom.comp_apply, Subgroup.inclusion] using hz
   have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ :=
-    ff_center_specialLinear_fin_three_zmod_three
+    center_SL3_three
   let ePSL : Matrix.SpecialLinearGroup (Fin 3) (ZMod 3) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) :=
     (QuotientGroup.quotientBot (G := Matrix.SpecialLinearGroup (Fin 3) (ZMod 3))).symm.trans

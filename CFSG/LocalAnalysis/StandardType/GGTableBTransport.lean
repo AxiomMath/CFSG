@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveInputs
 public import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,10 +46,6 @@ variable {G : Type*} [Group G] (L : Subgroup G) {R : Type} [Group R]
 @[expose] noncomputable def ggLAut : Subgroup.normalizer (L : Set G) →* MulAut R :=
   (MulAut.congr θ).toMonoidHom.comp ((centerQuotAut L).comp L.normalizerMonoidHom)
 
-theorem normalizerMonoidHom_coe (g : Subgroup.normalizer (L : Set G)) (l : L) :
-    ((L.normalizerMonoidHom g l : L) : G) = (g : G) * l * (g : G)⁻¹ :=
-  rfl
-
 theorem ggLAut_apply (g : Subgroup.normalizer (L : Set G)) (l : L) :
     ggLAut L θ g (θ (l : L ⧸ Subgroup.center L)) =
       θ ((L.normalizerMonoidHom g l : L) : L ⧸ Subgroup.center L) := by
@@ -62,7 +60,7 @@ theorem eq_ggLAut_of_induces {b : G} (hb : b ∈ Subgroup.normalizer (L : Set G)
   | H l =>
     rw [ggLAut_apply]
     apply h
-    rw [normalizerMonoidHom_coe]
+    rw [nmh_coe]
     simp
 
 theorem ggLAut_mem_of_induces {B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (L : Set G))
@@ -120,12 +118,6 @@ namespace TableB
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_mono {p : ℕ} {E F : Subgroup G} (hF : IsElemAbelian p F) (hEF : E ≤ F) :
-    IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF hEF
-
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem IsElemAbelian.comm {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G}
     (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
 
@@ -141,11 +133,6 @@ theorem not_isCyclic_of_card {p : ℕ} (hp : 1 < p) {E : Subgroup G} [Finite E]
   have := card_le_of_isCyclic (by omega) hc he
   nlinarith
 
-theorem card_range_mul_card_ker {H M : Type*} [Group H] [Group M] [Finite H] (f : H →* M) :
-    Nat.card f.range * Nat.card f.ker = Nat.card H := by
-  rw [mul_comm]
-  exact Subgroup.card_ker_mul_card_range f
-
 end TableB
 
 open TableB
@@ -154,13 +141,6 @@ section SStar
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_centralizer_of_le_centralizer {x : G} {L : Subgroup G}
-    (h : L ≤ Subgroup.centralizer ({x} : Set G)) : x ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  exact Subgroup.mem_centralizer_singleton_iff.mp (h hl)
-
 theorem inf_centralizer_eq_zpowers_of_sstar {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G}
     {L : Subgroup G} (hS : LargeEvenSStar p B x L) :
     B ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x := by
@@ -168,8 +148,8 @@ theorem inf_centralizer_eq_zpowers_of_sstar {p : ℕ} (hp : p.Prime) {B : Subgro
   obtain ⟨⟨hBe, -, -⟩, hxB, hx1, hLC, hcyc⟩ := hS
   have hxC := mem_centralizer_of_le_centralizer hLC.1
   have hE : IsElemAbelian p (B ⊓ Subgroup.centralizer (L : Set G)) :=
-    isElemAbelian_mono hBe inf_le_left
-  have hcE := hcyc _ inf_le_right (isPGroup_of_isElemAbelian hE)
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBe inf_le_left
+  have hcE := hcyc _ inf_le_right (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle : Subgroup.zpowers x ≤ B ⊓ Subgroup.centralizer (L : Set G) :=
     (Subgroup.zpowers_le).mpr ⟨hxB, hxC⟩
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
@@ -206,7 +186,7 @@ theorem ggLAut_eq_one_of_mem_centralizer {g : Subgroup.normalizer (L : Set G)}
     rw [ggLAut_apply, MulAut.one_apply]
     congr 2
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe]
+    rw [nmh_coe]
     have h := Subgroup.mem_centralizer_iff.mp hg l l.2
     calc (g : G) * l * (g : G)⁻¹ = l * g * (g : G)⁻¹ := by rw [h]
       _ = l := by group
@@ -280,5 +260,18 @@ theorem exists_noncyclic_of_noncyclic_quot {p : ℕ} [Fact p.Prime] {L : Subgrou
   exact isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective
 
 end Lift
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem tpbc_centerQuotAut_conj {X : Type} [Group X] (g : X) :
+    centerQuotAut X (MulAut.conj g : MulAut X) =
+      MulAut.conj (QuotientGroup.mk g : X ⧸ Subgroup.center X) := by
+  ext q
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
+  simp [centerQuotAut_mk, MulAut.conj_apply]
 
 end CFSG.StandardType

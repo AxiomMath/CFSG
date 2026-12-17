@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerSp
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -31,19 +35,6 @@ theorem mul_inv_dinv {i k : Fin m} (hik : i ≠ k) (f : Fin m → Multiplicative
       simp [Function.update_of_ne hji, Pi.mulSingle_eq_of_ne hji, sq]
     · simp [Function.update_of_ne hji, Function.update_of_ne hjk, Pi.mulSingle_eq_of_ne hji,
         Pi.mulSingle_eq_of_ne hjk]
-
-theorem exists_pow_eq_of_ne_one (hp : p.Prime) {a : Multiplicative (ZMod p)} (ha : a ≠ 1)
-    (b : Multiplicative (ZMod p)) : ∃ n : ℕ, a ^ n = b := by
-  have := Fact.mk hp
-  have ha' : Multiplicative.toAdd a ≠ 0 := by
-    intro h
-    apply ha
-    rw [← ofAdd_toAdd a, h, ofAdd_zero]
-  refine ⟨(Multiplicative.toAdd b / Multiplicative.toAdd a).val, ?_⟩
-  rw [← ofAdd_toAdd a, ← ofAdd_nsmul, ← ofAdd_toAdd b]
-  congr 1
-  rw [nsmul_eq_mul, ZMod.natCast_zmod_val]
-  exact div_mul_cancel₀ _ ha'
 
 theorem eq_one_of_pow_eq_one (hp : p.Prime) {n : ℕ} (hn : ¬ p ∣ n)
     {a : Multiplicative (ZMod p)} (ha : a ^ n = 1) : a = 1 := by
@@ -93,7 +84,7 @@ theorem eq_bot_or_eq_top_of_dinv (hp : p.Prime) (hp2 : p ≠ 2) (hm : 3 ≤ m)
     by_contra h
     push Not at h
     exact hf1' (funext h)
-  obtain ⟨k, hki, -⟩ := exists_ne_ne_of_three_le hm i i
+  obtain ⟨k, hki, -⟩ := exists_ne_ne hm i i
   have hg₁ : Pi.mulSingle i (f i ^ 2) * Pi.mulSingle k (f k ^ 2) ∈ F := by
     rw [← mul_inv_dinv (Ne.symm hki)]
     exact F.mul_mem hfF (F.inv_mem (hinv i k (Ne.symm hki) f hfF))
@@ -102,7 +93,7 @@ theorem eq_bot_or_eq_top_of_dinv (hp : p.Prime) (hp2 : p ≠ 2) (hm : 3 ≤ m)
     · refine ⟨i, f i ^ 2, fun h => hi (eq_one_of_pow_eq_one hp h2 h), ?_⟩
       rw [hk1, one_pow, Pi.mulSingle_one, mul_one] at hg₁
       exact hg₁
-    · obtain ⟨l, hli, hlk⟩ := exists_ne_ne_of_three_le hm i k
+    · obtain ⟨l, hli, hlk⟩ := exists_ne_ne hm i k
       refine ⟨k, (f k ^ 2) ^ 2, fun h => hk1 (eq_one_of_pow_eq_one hp h4 ?_), ?_⟩
       · rw [← pow_mul] at h
         exact h
@@ -117,14 +108,14 @@ theorem eq_bot_or_eq_top_of_dinv (hp : p.Prime) (hp2 : p ≠ 2) (hm : 3 ≤ m)
         exact h
   have hδ : ∀ t (a : Multiplicative (ZMod p)), Pi.mulSingle t a ∈ F := by
     intro t a
-    obtain ⟨n, hn⟩ := exists_pow_eq_of_ne_one hp hb1 a
+    obtain ⟨n, hn⟩ := gen_of_ne_one hp hb1 a
     have hja : Pi.mulSingle j a ∈ F := by
       rw [← hn, Pi.mulSingle_pow]
       exact F.pow_mem hbF n
     by_cases htj : t = j
     · subst htj
       exact hja
-    · obtain ⟨u, huj, hut⟩ := exists_ne_ne_of_three_le hm j t
+    · obtain ⟨u, huj, hut⟩ := exists_ne_ne hm j t
       have h := hperm j t u (Ne.symm htj) (Ne.symm huj) (Ne.symm hut) _ hja
       rwa [mulSingle_comp_inv, swapComm_apply (Ne.symm huj) (Ne.symm hut)] at h
   rw [eq_top_iff]
@@ -215,7 +206,7 @@ theorem ggTorusIrredElt_of_torus {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm 
   set W : Set Ω := {w | (∃ i k, i ≠ k ∧ w = S i k) ∨
     ∃ j t u : Fin m, j ≠ t ∧ j ≠ u ∧ t ≠ u ∧ w = C (Equiv.swap j t) (Equiv.swap j u)} with hW
   refine ⟨m, τ, W, hτE, fun i j => ?_, ?_, fun E' hE'E hE'inv => ?_⟩
-  · obtain ⟨k, hki, hkj⟩ := exists_ne_ne_of_three_le hm i j
+  · obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i j
     refine ⟨S i k, ?_, fun hji => ?_⟩
     · rw [torusBasis, hSconj i k (Ne.symm hki), dinv_mulSingle_self (Ne.symm hki), map_inv]
     · rw [torusBasis, hSconj i k (Ne.symm hki), dinv_mulSingle_of_ne hji (Ne.symm hkj)]
@@ -268,7 +259,7 @@ theorem mem_iff_of_conj {ι : Type} [Fintype ι] [DecidableEq ι] {Ω : Subgroup
     (B : GL (Fin m ⊕ Fin m) K →* GL ι K) {E : Subgroup Ω} (hE : IsElemAbelian p E)
     {g : GL ι K} {χ : Fin m → E.map Ω.subtype →* Kˣ}
     (hχ : ∀ x : E.map Ω.subtype,
-      g * (x : GL ι K) * g⁻¹ = B (TauCeti.diagGL (pairedUnits fun k => χ k x)))
+      g * (x : GL ι K) * g⁻¹ = B (Matrix.GeneralLinearGroup.diagonal (pairedUnits fun k => χ k x)))
     (hsurj : ∀ u : Fin m → Kˣ, (∀ k, u k ^ p = 1) → ∃ x : E.map Ω.subtype, ∀ k, χ k x = u k)
     (x : Ω) : x ∈ E ↔ ∃ f, B (spTorusGL hζ f) = g * x * g⁻¹ := by
   have hprim : IsPrimitiveRoot ζ p := hζo ▸ IsPrimitiveRoot.orderOf ζ
@@ -326,7 +317,7 @@ theorem ggTorusIrredElt_omegaPlusGroup [Finite K] [CharP K 2] {p m : ℕ} (hp : 
     rw [hPapp, hPapp]
     exact h
   · rw [hPapp, spTorusGL_apply, spTorusGL_apply, NbrSp.permutationGL_conj_diagGL]
-    exact congrArg TauCeti.diagGL (NbrSp.pairedUnits_comp_pairPerm _ σ)
+    exact congrArg Matrix.GeneralLinearGroup.diagonal (NbrSp.pairedUnits_comp_pairPerm _ σ)
   · have hE₁O : E.map (LargeEvenOmega (LargeEvenQPlus K m)).subtype ≤
         LargeEvenOrthGroup (LargeEvenQPlus K m) :=
       (Subgroup.map_subtype_le _).trans (omega_le_orth _)
@@ -379,7 +370,7 @@ theorem ggTorusIrredElt_omegaMinusGroup [Finite K] [CharP K 2] {p m : ℕ} (hp :
       simp only [MonoidHom.comp_apply, map_mul, map_inv]
     rw [e, MonoidHom.comp_apply, hPapp, spTorusGL_apply, spTorusGL_apply,
       NbrSp.permutationGL_conj_diagGL]
-    exact congrArg (fun d => blockInl (TauCeti.diagGL d)) (NbrSp.pairedUnits_comp_pairPerm _ σ)
+    exact congrArg (fun d => blockInl (Matrix.GeneralLinearGroup.diagonal d)) (NbrSp.pairedUnits_comp_pairPerm _ σ)
   · have hE₁O : E.map (LargeEvenOmega (LargeEvenQMinus m b c)).subtype ≤
         LargeEvenOrthGroup (LargeEvenQMinus m b c) :=
       (Subgroup.map_subtype_le _).trans (omega_le_orth _)
@@ -440,7 +431,7 @@ theorem largeEvenLabelAll_torusNbr_orthogonal {lab : LargeEvenLabel}
     LargeEvenLabelAll lab fun R _ I _ => ∃ r, GGTorusLift p r R ∧ GGTorusNbr p r R I := by
   obtain ⟨t, l, n⟩ := lab
   dsimp only at htag hl hpn ⊢
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   rcases htag with h | h <;> subst h <;> dsimp only [LargeEvenRawDatum] at hQ ⊢
   · split_ifs at hQ ⊢ with h3

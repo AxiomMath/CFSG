@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestOverP
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3CoverA6
+import Certificates.Kernel.J3.Bridge
 
 public section
 
@@ -11,7 +12,7 @@ theorem sporKRestAsch86J3Three_holds :
     SporKRestAsch86J3Three := by
   intro S Y hY hSY
   have : Finite (TauCeti.CFSGIndex.sporadic .J3).Group :=
-    CFSG.Sporadic.Presentation.J3.finite_card_le.1
+    CertificateChecks.KernelJ3.j3.1
   have hJ : Nonempty ((TauCeti.CFSGIndex.sporadic .J3).Group ≃*
       (TauCeti.CFSGIndex.sporadic .J3).Group) := ⟨MulEquiv.refl _⟩
   rcases (CFSG.AGLEmbedding.j3CoverFacts _ hJ).2 S Y hSY with hle | htop

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.WCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -28,7 +33,7 @@ theorem Ec_comm_of_sec4 (hs : Sec4 G L M T n) {a b : G} (ha : a ∈ Ec L T) (hb 
 
 omit [Finite G] in
 theorem oTwoIn_Ec_comm {w e : G} (hw : w ∈ oTwoIn L) (he : e ∈ Ec L T) : w * e = e * w :=
-  Subgroup.mem_centralizer_iff.1 he.2 w (oTwoIn_le L hw)
+  Subgroup.mem_centralizer_iff.1 he.2 w (SixThree.oTwoIn_le L hw)
 
 omit [Finite G] in
 theorem sup_comm_of_comm {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
@@ -50,8 +55,8 @@ theorem sup_comm_of_comm {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a *
         exact mul_left_cancel this
       rwa [h2] at hb
   intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul hn).1 hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_mul hn).1 hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hn).1 hx
+  obtain ⟨a', ha', b', hb', rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hn).1 hy
   calc a * b * (a' * b') = a * (b * a') * b' := by group
     _ = a * (a' * b) * b' := by rw [← hAB a' ha' b hb]
     _ = (a * a') * (b * b') := by group
@@ -106,8 +111,8 @@ theorem isFamily_WE (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple) :
   comm := sup_comm_of_comm (fun _ ha _ hb => oTwoIn_Ec_comm ha hb)
     (fun _ ha _ ha' => oTwoIn_comm hs.hyp.natBlock ha ha')
     (fun _ hb _ hb' => Ec_comm_of_sec4 hs hb hb')
-  normal := fun _ ht => mem_normalizer_sup
-    (normalizer_le_normalizer_oTwoIn L (hs.hyp.normal hE1 (hs.sylow.le ht)))
+  normal := fun _ ht => mem_normalizer_sup_of_mem
+    (ThreeFromEight.normalizer_le_normalizer_oTwoIn L (hs.hyp.normal hE1 (hs.sylow.le ht)))
     (mem_normalizer_Ec (hs.hyp.normal hE1) (hs.sylow.le ht) (Subgroup.le_normalizer ht))
   WE_le := le_rfl
 
@@ -142,8 +147,8 @@ theorem family_Dc_inf_centralizer_eq (hs : Sec4 G L M T n) (hE1 : FooteNonsolvab
     have hCT : C ≤ T := inf_le_left.trans Dc_le_T
     have hAT : A ≤ T := hAD.trans Dc_le_T
     have hCn : T ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
-      mem_normalizer_inf (mem_normalizer_Dc hMN (hs.sylow.le ht) (Subgroup.le_normalizer ht))
-        (mem_normalizer_centralizer (hA.1.normal ht))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_Dc hMN (hs.sylow.le ht) (Subgroup.le_normalizer ht))
+        (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (hA.1.normal ht))
     obtain ⟨y, hyC, hyA, hyT⟩ :=
       exists_mem_comm_mem hs.sylow.isPGroup hAT hCT hA.1.normal hCn hcon
     have hyD : y ∈ Dc L T := hyC.1
@@ -177,7 +182,7 @@ theorem family_Dc_inf_centralizer_eq (hs : Sec4 G L M T n) (hE1 : FooteNonsolvab
             have : a * (a * b * a⁻¹) = a * b := by rw [h1]; group
             exact mul_left_cancel this
           rwa [h2] at hbm
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul hnA).1 hz
+      obtain ⟨a, ha, b, hb, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hnA).1 hz
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       have e : t * (a * y ^ k) * t⁻¹ = (t * a * t⁻¹) * (t * y * t⁻¹) ^ k := by
         rw [conj_zpow]; group
@@ -277,7 +282,7 @@ theorem family_isSylowOf_centralizer (hs : Sec4 G L M T n) (hE1 : FooteNonsolvab
   have hNK : Subgroup.centralizer (A : Set G) ≤ K := fun x hx =>
     ⟨family_centralizer_le_M hs hE1 hA.1 hx, Subgroup.centralizer_le_normalizer _ hx⟩
   have hKN : K ≤ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := fun k hk =>
-    mem_normalizer_centralizer hk.2
+    LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set hk.2
   have := hTK'.inf_of_le_normalizer hNK hKN
   rwa [family_T_inf_centralizer_eq hs hE1 hA] at this
 
@@ -305,7 +310,7 @@ theorem card_sup_blockU_Ec (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple) 
   have hVn : blockU L ≤ Subgroup.normalizer (Ec L T : Set G) :=
     (NatBlock.blockU_le_sylow hs.hyp.le (hs.hyp.normal hE1) hs.sylow).trans
       (le_normalizer_Ec (hs.hyp.normal hE1) hs.sylow.le)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hVn
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hVn
   have h2 := hs.hyp.natBlock.card_blockU
   rw [inf_comm, blockU_inf_Ec hs hE1, sup_comm] at h1
   have hpos : 0 < Nat.card ↥(blockZ L) := Nat.card_pos

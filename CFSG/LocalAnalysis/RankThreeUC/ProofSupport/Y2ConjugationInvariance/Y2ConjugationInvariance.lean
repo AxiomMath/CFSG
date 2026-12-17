@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section9.Context
 import all CFSG.LocalAnalysis.RankThreeUC.Section9.Context
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance
 open CFSG.LocalAnalysis.RankThreeUC CFSG.LocalAnalysis.RankThreeUC.Section9 CFSG.Open CFSG.LocalAnalysis.RankThreeUC SourceSetting Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_eq_self {M : Subgroup G} {g : G} (hg : g ∈ M) :
-    M.map (MulAut.conj g).toMonoidHom = M := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact M.mul_mem (M.mul_mem hg hy) (M.inv_mem hg)
-  · intro hx
-    exact ⟨g⁻¹ * x * g, M.mul_mem (M.mul_mem (M.inv_mem hg) hx) hg, by simp [mul_assoc]⟩
-
-omit [Finite G] in
-theorem map_le_map_iff (g : G) {X Z : Subgroup G} :
-    X.map (MulAut.conj g).toMonoidHom ≤ Z.map (MulAut.conj g).toMonoidHom ↔ X ≤ Z :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj g).injective
 
 omit [Finite G] in
 theorem map_inj (g : G) {X Z : Subgroup G} :
@@ -52,15 +37,6 @@ theorem map_oPrimeResidual (g : G) (p : ℕ) (Y : Subgroup G) :
     exact ⟨⟨y, hy, rfl⟩, k, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq]; exact hk⟩
   · rintro ⟨⟨y, hy, rfl⟩, k, hk⟩
     exact ⟨y, ⟨hy, k, by rw [← hk, MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq]⟩, rfl⟩
-
-omit [Finite G] in
-theorem map_map_conj (a b : G) (X : Subgroup G) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
 
 omit [Finite G] in
 theorem map_map_conj_conj (g h : G) (X : Subgroup G) :
@@ -95,20 +71,9 @@ theorem map_pCoreOf (g : G) (p : ℕ) (H : Subgroup G) :
       pCoreOf p (H.map (MulAut.conj g).toMonoidHom) :=
   (CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv p (MulAut.conj g) H).symm
 
-omit [Finite G] in
-theorem map_normalizer (g : G) (A : Subgroup G) :
-    (Subgroup.normalizer (A : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) :=
-  Subgroup.map_equiv_normalizer_eq A (MulAut.conj g)
-
 theorem map_pRank (g : G) (p : ℕ) (hp : 1 < p) (H : Subgroup G) :
     CFSG.Open.pRank p (H.map (MulAut.conj g).toMonoidHom) = CFSG.Open.pRank p H :=
   CFSG.RankThreeCoreUniqueness.Helpers.pRank_map_automorphism p hp H (MulAut.conj g)
-
-omit [Finite G] in
-theorem card_map (g : G) (X : Subgroup G) :
-    Nat.card (X.map (MulAut.conj g).toMonoidHom) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 omit [Finite G] in
 theorem mem_maxSubgroupsContaining_map_iff (g : G) (N Y : Subgroup G) :
@@ -116,14 +81,14 @@ theorem mem_maxSubgroupsContaining_map_iff (g : G) (N Y : Subgroup G) :
       N ∈ maxSubgroupsContaining Y := by
   unfold maxSubgroupsContaining
   simp only [Set.mem_ofPred_eq]
-  exact and_congr (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup (MulAut.conj g)) N) (map_le_map_iff g)
+  exact and_congr (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup (MulAut.conj g)) N) (s16c6_map_conj_le_iff g)
 
 omit [Finite G] in
 theorem maxSubgroupsContaining_map_eq_singleton_iff {M : Subgroup G} {g : G} (hg : g ∈ M)
     (Y : Subgroup G) :
     maxSubgroupsContaining (Y.map (MulAut.conj g).toMonoidHom) = {M} ↔
       maxSubgroupsContaining Y = {M} := by
-  have hM := map_conj_eq_self hg
+  have hM := ggRCS_map_conj_eq_of_mem hg
   have e : ∀ N : Subgroup G, N.map (MulAut.conj g).toMonoidHom = M ↔ N = M := fun N => by
     have := map_inj g (X := N) (Z := M)
     rw [hM] at this
@@ -141,17 +106,17 @@ omit [Finite G] in
 theorem map_le_map_conj_mul_iff (g h : G) (A B : Subgroup G) :
     A.map (MulAut.conj g).toMonoidHom ≤ B.map (MulAut.conj (g * h)).toMonoidHom ↔
       A ≤ B.map (MulAut.conj h).toMonoidHom := by
-  rw [← map_map_conj, map_le_map_iff]
+  rw [← map_map_conj, s16c6_map_conj_le_iff]
 
 omit [Finite G] in
 theorem mem_uniqueSet_map_iff {M : Subgroup G} {g : G} (hg : g ∈ M) (D : Subgroup G) :
     D.map (MulAut.conj g).toMonoidHom ∈ uniqueSet M ↔ D ∈ uniqueSet M := by
-  have hM := map_conj_eq_self hg
+  have hM := ggRCS_map_conj_eq_of_mem hg
   unfold uniqueSet
   simp only [Set.mem_ofPred_eq]
   refine and_congr ?_ ⟨fun H h hh => ?_, fun H h hh => ?_⟩
   · conv_lhs => rw [← hM]
-    exact map_le_map_iff g
+    exact s16c6_map_conj_le_iff g
   · have h1 := H (g * h) ((map_le_map_conj_mul_iff g h D M).mpr hh)
     have h2 := map_map_conj h g M
     rw [h1] at h2
@@ -166,8 +131,8 @@ theorem mem_uniqueSet_map_iff {M : Subgroup G} {g : G} (hg : g ∈ M) (D : Subgr
 omit [Finite G] in
 theorem le_M_map_iff {M : Subgroup G} {g : G} (hg : g ∈ M) (X : Subgroup G) :
     X.map (MulAut.conj g).toMonoidHom ≤ M ↔ X ≤ M := by
-  conv_lhs => rw [← map_conj_eq_self hg]
-  exact map_le_map_iff g
+  conv_lhs => rw [← ggRCS_map_conj_eq_of_mem hg]
+  exact s16c6_map_conj_le_iff g
 
 theorem mem_YSet_map_conj_iff {G : Type} [Group G] [Finite G] {M : Subgroup G} {g : G}
     (hg : g ∈ M) {Y : Subgroup G} :
@@ -178,17 +143,17 @@ theorem mem_YSet_map_conj_iff {G : Type} [Group G] [Finite G] {M : Subgroup G} {
   refine and_congr Iff.rfl (and_congr Iff.rfl ⟨fun H D hD hc => ?_, fun H D hD hc => ?_⟩)
   · obtain ⟨D', rfl⟩ := exists_eq_map g D
     rw [mem_uniqueSet_map_iff hg]
-    rw [map_le_map_iff] at hD
-    exact H D' hD (by rw [← card_map g]; exact hc)
+    rw [s16c6_map_conj_le_iff] at hD
+    exact H D' hD (by rw [← Quasithin.F53.card_map_conj g]; exact hc)
   · rw [← mem_uniqueSet_map_iff hg]
-    exact H _ ((map_le_map_iff g).mpr hD) (by rw [card_map]; exact hc)
+    exact H _ ((s16c6_map_conj_le_iff g).mpr hD) (by rw [Quasithin.F53.card_map_conj]; exact hc)
 
 theorem mem_HSet_map_conj_iff {G : Type} [Group G] [Finite G] {M : Subgroup G} {g : G}
     (hg : g ∈ M) {Y H : Subgroup G} :
     H ∈ Section9.HSet M Y ↔ H.map (MulAut.conj g).toMonoidHom ∈ Section9.HSet M (Y.map (MulAut.conj g).toMonoidHom) := by
   unfold Section9.HSet
   simp only [Set.mem_ofPred_eq]
-  rw [map_le_map_iff, le_M_map_iff hg, ← map_oPrimeResidual, ← map_normalClosureUnder,
+  rw [s16c6_map_conj_le_iff, le_M_map_iff hg, ← map_oPrimeResidual, ← map_normalClosureUnder,
     map_pRank g 3 (by norm_num)]
 
 omit [Finite G] in
@@ -198,7 +163,7 @@ theorem mem_invariantPPrimeSubgroups_map_conj_iff {M : Subgroup G} {g : G} (hg :
       A ∈ invariantPPrimeSubgroups M Y p := by
   unfold invariantPPrimeSubgroups
   simp only [Set.mem_ofPred_eq]
-  rw [le_M_map_iff hg, ← map_normalizer, map_le_map_iff, card_map]
+  rw [le_M_map_iff hg, ← map_normalizer, s16c6_map_conj_le_iff, Quasithin.F53.card_map_conj]
 
 omit [Finite G] in
 theorem quotientIsTwoGroup_map_iff (g : G) (p : ℕ) (Y : Subgroup G) :
@@ -231,7 +196,7 @@ theorem mem_Y2Set_map_conj_iff {G : Type} [Group G] [Finite G] {M : Subgroup G} 
     · exact Or.inl ((mem_HSet_map_conj_iff hg).mp h)
     · right
       rw [Set.mem_singleton_iff] at h ⊢
-      rw [h, map_conj_eq_self hg]
+      rw [h, ggRCS_map_conj_eq_of_mem hg]
   · have hN' : N.map (MulAut.conj g).toMonoidHom ∈
         maxSubgroupsContaining (Y.map (MulAut.conj g).toMonoidHom) :=
       (mem_maxSubgroupsContaining_map_iff g N Y).mpr hN
@@ -240,14 +205,14 @@ theorem mem_Y2Set_map_conj_iff {G : Type} [Group G] [Finite G] {M : Subgroup G} 
     · right
       rw [Set.mem_singleton_iff] at h ⊢
       have := map_inj g (X := N) (Z := M)
-      rw [map_conj_eq_self hg] at this
+      rw [ggRCS_map_conj_eq_of_mem hg] at this
       exact this.mp h
   · obtain ⟨A', rfl⟩ := exists_eq_map g A
     rw [mem_invariantPPrimeSubgroups_map_conj_iff hg] at hA
-    rw [← map_oPrimeResidual, ← Subgroup.map_commutator, ← map_pCoreOf, map_le_map_iff]
+    rw [← map_oPrimeResidual, ← Subgroup.map_commutator, ← map_pCoreOf, s16c6_map_conj_le_iff]
     exact H A' hA
   · have := H (A.map (MulAut.conj g).toMonoidHom)
       ((mem_invariantPPrimeSubgroups_map_conj_iff hg Y A 3).mpr hA)
-    rwa [← map_oPrimeResidual, ← Subgroup.map_commutator, ← map_pCoreOf, map_le_map_iff] at this
+    rwa [← map_oPrimeResidual, ← Subgroup.map_commutator, ← map_pCoreOf, s16c6_map_conj_le_iff] at this
 
 end CFSG.LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance

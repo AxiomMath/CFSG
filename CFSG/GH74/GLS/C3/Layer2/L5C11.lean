@@ -34,67 +34,38 @@ theorem mem_Fgrp5_iff {p : Amb 5} : p ∈ Fgrp 5 ↔ F5b p = true := by
   rw [F5b, decide_eq_true_iff]
   rfl
 
-theorem gTw_mul_self : gTw * gTw = 1 :=
-  Certificates.certificate5053.1
-
-theorem gTw_inv : gTw⁻¹ = gTw :=
-  Certificates.certificate5053.2.1
-
 theorem gTw_conj_conj
     (t : Amb 5) : gTw * (gTw * t * gTw⁻¹) * gTw⁻¹ = t := by
-  have h1 : gTw * gTw = 1 := gTw_mul_self
-  have h2 : gTw⁻¹ * gTw⁻¹ = 1 := by rw [gTw_inv, h1]
+  have h1 : gTw * gTw = 1 := CertificateChecks.Batch5053.gTw_mul_self_0
+  have h2 : gTw⁻¹ * gTw⁻¹ = 1 := by rw [CertificateChecks.Batch5053.gTw_inv_1, h1]
   calc gTw * (gTw * t * gTw⁻¹) * gTw⁻¹ = (gTw * gTw) * t * (gTw⁻¹ * gTw⁻¹) := by group
     _ = t := by rw [h1, h2]; simp
 
-theorem gTw_conj_F5_chk :
-    allAmb5.all (fun p => imp (F5b p) (F5b (gTw * p * gTw⁻¹))) = true :=
-  Certificates.certificate5053.2.2.1
-
-theorem gTw_conj_T5_chk :
-    allAmb5.all (fun p => decide (T5b p = T5b (gTw * p * gTw⁻¹))) = true :=
-  Certificates.certificate5053.2.2.2.1
-
 theorem gTw_conj_F5
     {p : Amb 5} (hp : p ∈ Fgrp 5) : gTw * p * gTw⁻¹ ∈ Fgrp 5 := by
-  have h := gTw_conj_F5_chk
+  have h := CertificateChecks.Batch5053.gTw_conj_F5_chk_2
   simp only [List.all_eq_true, imp_eq_true] at h
   exact mem_Fgrp5_iff.2 (h p (mem_allAmb5 p) (mem_Fgrp5_iff.1 hp))
 
 theorem gTw_conj_T5_iff
     {p : Amb 5} : gTw * p * gTw⁻¹ ∈ T5 ↔ p ∈ T5 := by
-  have h := gTw_conj_T5_chk
+  have h := CertificateChecks.Batch5053.gTw_conj_T5_chk_3
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   rw [mem_T5_iff_b, mem_T5_iff_b, ← h p (mem_allAmb5 p)]
-
-theorem gTw_x0 : gTw * x0 5 * gTw⁻¹ = x0 5 :=
-  Certificates.certificate5053.2.2.2.2.1
 
 theorem gTw_fst (p : Amb 5) : (gTw * p * gTw⁻¹).1 = p.1 := by
   simp [gTw]
 
-theorem gTw_el16_chk : (List.finRange 16).all
-    (fun i => decide (gTw * el16 (twG i) * gTw⁻¹ = el16 i)) = true :=
-  Certificates.certificate5053.2.2.2.2.2.2.1
-
 theorem gTw_el16
     (i : Fin 16) : gTw * el16 (twG i) * gTw⁻¹ = el16 i := by
-  have h := gTw_el16_chk
+  have h := CertificateChecks.Batch5053.gTw_el16_chk_6
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h i trivial
-
-theorem twG_twG_chk :
-    (List.finRange 16).all (fun i => decide (twG (twG i) = i)) = true :=
-  Certificates.certificate5053.2.2.2.2.2.2.2.1
 
 theorem twG_twG (i : Fin 16) : twG (twG i) = i := by
-  have h := twG_twG_chk
+  have h := CertificateChecks.Batch5053.twG_twG_chk_7
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h i trivial
-
-theorem gTw_conj_Rml_chk :
-    Rml.all (fun p => decide (gTw * p * gTw⁻¹ ∈ Rml)) = true :=
-  Certificates.certificate5053.2.2.2.2.2.2.2.2.1
 
 theorem gTw_conj_iff
     {M : Subgroup (Amb 5)} (hM : ∀ p ∈ M, gTw * p * gTw⁻¹ ∈ M) (p : Amb 5) :
@@ -106,7 +77,7 @@ theorem gTw_conj_iff
 theorem gTw_conj_Rm_iff
     (p : Amb 5) : gTw * p * gTw⁻¹ ∈ Rm ↔ p ∈ Rm :=
   gTw_conj_iff (fun p hp => by
-    have h := gTw_conj_Rml_chk
+    have h := CertificateChecks.Batch5053.gTw_conj_Rml_chk_8
     simp only [List.all_eq_true, decide_eq_true_eq] at h
     exact mem_Rm.2 (h p (mem_Rm.1 hp))) p
 
@@ -128,7 +99,7 @@ variable {h : IsAConfig 5 x K T Q S a}
   ι := c.ι.trans conjF5
   hι1 := by
     show gTw * (((c.ι (xC x) : Fgrp 5) : Amb 5)) * gTw⁻¹ = x0 5
-    rw [c.hι1, gTw_x0]
+    rw [c.hι1, CertificateChecks.Batch5053.gTw_x0_4]
   hιQ := fun g => by
     show (gTw * ((c.ι g : Fgrp 5) : Amb 5) * gTw⁻¹).1 = 1 ↔ (g : G) ∈ Q
     rw [gTw_fst]
@@ -185,10 +156,6 @@ theorem Coord5.planeOf_twist
     rw [twG_twG]
     exact Coord5.mem_planeOf.1 hj
 
-theorem fam1G_image_tw :
-    fam1G.image (fun V => V.image twG) = fam0G :=
-  Certificates.certificate5053.2.2.2.2.2.2.2.2.2.2.2.1
-
 end Twist
 
 section Reduce
@@ -225,7 +192,7 @@ theorem exists_nbar0
         refine ⟨W, ?_, Coord5.planeOf_twist c W⟩
         rwa [hTR]
     have hF'eq : F' = fam0G := by
-      rw [hFF', hf, fam1G_image_tw]
+      rw [hFF', hf, CertificateChecks.Batch5053.fam1G_image_tw_11]
     exact ⟨c.twist, hTR, F', hF'card, hF'eq, hF'mem, hF'P, hF'0 hF'eq⟩
 
 end Reduce

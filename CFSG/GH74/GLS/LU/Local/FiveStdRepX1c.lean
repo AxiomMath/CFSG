@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveStdRepX1b
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem clause_cenXB :
     exact cenG_iff_centralizer st.model ((mem_Cs_iff x).1 hx) (V_cons c.g2v V_nil) (by simp)
       (Subgroup.zpowers_le.2 (zpowers_le_closure_list [conjE tE g] (by simp)))
   rw [hfil] at hEq
-  apply sup2_of_coe_eq
+  apply eq_sup_of_coe_eq_mul
   rw [hEq, prod2, st.model.S_mulLL hV2 hV1, ← hS2, ← st.hK₁]
 
 theorem clause_normXX :

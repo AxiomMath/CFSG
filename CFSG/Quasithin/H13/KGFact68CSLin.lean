@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.KGFact68CSTrans
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -91,12 +94,6 @@ section Binary
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-theorem eq_one_of_card_two (hK : Nat.card K = 2) {r : K} (hr : r ≠ 0) : r = 1 := by
-  have hcard : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.1 hcard).1
-  exact congrArg Units.val (Subsingleton.elim (Units.mk0 r hr) 1)
-
-omit [Finite K] in
 theorem center_sl_eq_bot_of_card_two {n : ℕ} (hK : Nat.card K = 2) :
     Subgroup.center (SpecialLinearGroup (Fin n) K) = ⊥ := by
   rw [eq_bot_iff]
@@ -115,15 +112,6 @@ theorem center_sl_eq_bot_of_card_two {n : ℕ} (hK : Nat.card K = 2) :
     rw [← hrA, eq_one_of_card_two hK hr0]
     simp
 
-theorem factorization_two_pow_mul {m k : ℕ} (hk : ¬ 2 ∣ k) : (2 ^ m * k).factorization 2 = m := by
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hk (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hk0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hk]
-  simp
-
 theorem card_unitriangular_binary {n : ℕ} (hn : n = 3 ∨ n = 4 ∨ n = 5) (hK : Nat.card K = 2) :
     Nat.card (unitriangular n K) =
       2 ^ (Nat.card (SpecialLinearGroup (Fin n) K)).factorization 2 := by
@@ -132,11 +120,11 @@ theorem card_unitriangular_binary {n : ℕ} (hn : n = 3 ∨ n = 4 ∨ n = 5) (hK
   rw [card_unitriangular, hK]
   rcases hn with rfl | rfl | rfl
   · rw [Matrix.card_SL_field, hq, show (∏ i : Fin 3, (2 ^ 3 - 2 ^ (i : ℕ))) / (2 - 1) = 2 ^ 3 * 21
-      by norm_num [Fin.prod_univ_succ], factorization_two_pow_mul (by norm_num)]
+      by norm_num [Fin.prod_univ_succ], factorization_two_pow_mul_of_not_dvd (by norm_num)]
   · rw [Matrix.card_SL_field, hq, show (∏ i : Fin 4, (2 ^ 4 - 2 ^ (i : ℕ))) / (2 - 1) = 2 ^ 6 * 315
-      by norm_num [Fin.prod_univ_succ], factorization_two_pow_mul (by norm_num)]
+      by norm_num [Fin.prod_univ_succ], factorization_two_pow_mul_of_not_dvd (by norm_num)]
   · rw [Matrix.card_SL_field, hq, show (∏ i : Fin 5, (2 ^ 5 - 2 ^ (i : ℕ))) / (2 - 1) =
-      2 ^ 10 * 9765 by norm_num [Fin.prod_univ_succ], factorization_two_pow_mul (by norm_num)]
+      2 ^ 10 * 9765 by norm_num [Fin.prod_univ_succ], factorization_two_pow_mul_of_not_dvd (by norm_num)]
 
 theorem cartanSingerCover_sl_binary {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2)
     (hsyl : Nat.card (unitriangular n K) =
@@ -174,16 +162,6 @@ theorem cartanSingerCover_of_stated_psl_binary {X : Type} [Group X] [Finite X] {
 
 section CyclicCenter
 
-theorem isCyclic_of_card_le_two {α : Type*} [Group α] [Finite α] (h : Nat.card α ≤ 2) :
-    IsCyclic α := by
-  rcases Nat.lt_or_ge (Nat.card α) 2 with h1 | h1
-  · have h2 : Nat.card α = 1 := by
-      have := Nat.card_pos (α := α)
-      omega
-    exact @isCyclic_of_subsingleton α _ (Nat.card_eq_one_iff_unique.mp h2).1
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card (p := 2) (by omega)
-
 theorem isCyclic_center_sylow {S : Type} [Group S] [Finite S] (U : Sylow 2 S)
     (hU : Nat.card (Subgroup.center ↥(U : Subgroup S)) ≤ 2) (T : Sylow 2 S) :
     IsCyclic (Subgroup.center ↥(T : Subgroup S)) := by
@@ -194,7 +172,7 @@ theorem isCyclic_center_sylow {S : Type} [Group S] [Finite S] (U : Sylow 2 S)
   have hc : Nat.card (Subgroup.center ↥(T : Subgroup S)) =
       Nat.card (Subgroup.center ↥(U : Subgroup S)) := by
     rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-  exact isCyclic_of_card_le_two (hc ▸ hU)
+  exact isCyclic_of_natCard_le_two (hc ▸ hU)
 
 theorem isCyclic_center_sylow_of_mulEquiv {X S : Type} [Group X] [Group S] [Finite X]
     (e : X ≃* S) (h : ∀ T : Sylow 2 S, IsCyclic (Subgroup.center ↥(T : Subgroup S)))

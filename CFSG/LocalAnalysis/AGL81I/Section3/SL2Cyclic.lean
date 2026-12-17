@@ -17,12 +17,8 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -60,7 +56,6 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNPair
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNSetting
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Reduction
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDFFDatum
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
@@ -83,8 +78,8 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -109,9 +104,9 @@ theorem isCyclic_nonsplitSL {ν : F} (hν : ¬ IsSquare ν) :
       map_mul' := by
         intro A B
         ext
-        · simp only [Subgroup.coe_mul, CFSG.PSL2Table.mul_apply_SL, QuadraticAlgebra.re_mul,
+        · simp only [Subgroup.coe_mul, sl_mul_apply, QuadraticAlgebra.re_mul,
             A.2.2]
-        · simp only [Subgroup.coe_mul, CFSG.PSL2Table.mul_apply_SL, QuadraticAlgebra.im_mul,
+        · simp only [Subgroup.coe_mul, sl_mul_apply, QuadraticAlgebra.im_mul,
             A.2.1]
           ring }
   apply isCyclic_of_injective_ringHom f
@@ -121,7 +116,7 @@ theorem isCyclic_nonsplitSL {ν : F} (hν : ¬ IsSquare ν) :
   change (A.1 : Matrix (Fin 2) (Fin 2) F) 0 0 = (B.1 : Matrix (Fin 2) (Fin 2) F) 0 0 at h0
   change (A.1 : Matrix (Fin 2) (Fin 2) F) 1 0 = (B.1 : Matrix (Fin 2) (Fin 2) F) 1 0 at h1
   apply Subtype.ext
-  exact CFSG.PSL2Table.SL_ext h0 (by rw [A.2.2, B.2.2, h1]) h1 (by rw [A.2.1, B.2.1, h0])
+  exact SL_ext_entries h0 (by rw [A.2.2, B.2.2, h1]) h1 (by rw [A.2.1, B.2.1, h0])
 
 end Tori
 

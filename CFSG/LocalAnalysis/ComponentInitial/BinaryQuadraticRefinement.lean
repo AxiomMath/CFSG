@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,9 +42,6 @@ theorem bilinRefinement_apply {n : ℕ} (e : Module.Basis (Fin n) (ZMod 2) U) (q
         (e.repr u p.1 * e.repr v p.2) • B (e p.1) (e p.2) := by
   simp [bilinRefinement, LinearMap.sum_apply, coordBilin_apply]
 
-theorem two_smul_eq_zero_of_zmod (w : W) : w + w = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem binary_quadratic_bilinear_refinement [FiniteDimensional (ZMod 2) U]
     (q : U → W) (hq0 : q 0 = 0) (B : U →ₗ[ZMod 2] U →ₗ[ZMod 2] W)
     (hB : ∀ u v, B u v = q (u + v) + q u + q v) :
@@ -55,7 +53,7 @@ theorem binary_quadratic_bilinear_refinement [FiniteDimensional (ZMod 2) U]
     ∃ b : U →ₗ[ZMod 2] U →ₗ[ZMod 2] W, ∀ u, b u u = q u := by
   have hBsymm : ∀ u v, B u v = B v u := fun u v => by rw [hB, hB, add_comm u v]; abel
   have hBdiag : ∀ u, B u u = 0 := fun u => by
-    rw [hB, two_smul_eq_zero_of_zmod u, hq0, zero_add, two_smul_eq_zero_of_zmod]
+    rw [hB, f2_add_self u, hq0, zero_add, f2_add_self]
   have key : ∀ (n : ℕ) (e : Module.Basis (Fin n) (ZMod 2) U), ∀ u,
       bilinRefinement e q B u u = q u := by
     intro n e
@@ -113,7 +111,7 @@ theorem binary_quadratic_bilinear_refinement [FiniteDimensional (ZMod 2) U]
               ∑ i, (e.repr v i * e.repr u i) • q (e i) = 0 := by
             rw [← Finset.sum_add_distrib]
             refine Finset.sum_eq_zero fun i _ => ?_
-            rw [mul_comm (e.repr v i), two_smul_eq_zero_of_zmod]
+            rw [mul_comm (e.repr v i), f2_add_self]
           calc _ = (∑ i, (e.repr u i * e.repr v i) • q (e i) +
                 ∑ i, (e.repr v i * e.repr u i) • q (e i)) +
               ∑ p ∈ Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2),
@@ -128,7 +126,7 @@ theorem binary_quadratic_bilinear_refinement [FiniteDimensional (ZMod 2) U]
       rw [hpol, hB u v, ← sub_eq_zero]
       have e : q (u + v) - (b u u + b v v + (q (u + v) + q u + q v)) -
           (q u - b u u + (q v - b v v)) = -((q u + q u) + (q v + q v)) := by abel
-      rw [e, two_smul_eq_zero_of_zmod, two_smul_eq_zero_of_zmod, add_zero, neg_zero]
+      rw [e, f2_add_self, f2_add_self, add_zero, neg_zero]
     let D : U →+ W := AddMonoidHom.mk' (fun u => q u - b u u) hadd
     have hDe : ∀ i, D (e i) = 0 := by
       intro i
@@ -143,8 +141,8 @@ theorem binary_quadratic_bilinear_refinement [FiniteDimensional (ZMod 2) U]
         refine Finset.sum_eq_zero fun p hp => ?_
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
         simp only [Module.Basis.repr_self, Finsupp.single_apply]
-        by_cases h1 : i = p.1
-        · have : i ≠ p.2 := fun h => absurd hp (by rw [← h1, ← h]; exact lt_irrefl _)
+        by_cases h1 : p.1 = i
+        · have : p.2 ≠ i := fun h => absurd hp (by rw [h1, h]; exact lt_irrefl _)
           simp [this]
         · simp [h1]
       rw [h1, h2, add_zero]
@@ -163,3 +161,32 @@ theorem binary_quadratic_bilinear_refinement [FiniteDimensional (ZMod 2) U]
   exact ⟨bilinRefinement (Module.finBasisOfFinrankEq (ZMod 2) U rfl) q B, key _ _⟩
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggResI_alpha_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
+    [AddCommGroup V] [Module (ZMod p) V] {r : V ≃ₗ[ZMod p] V} {hv w : V}
+    {αv : Module.Dual (ZMod p) V} (hr : ∀ w, r w = w - αv w • hv) (h2 : αv hv = 2)
+    (hfix : r w = w) : αv w = 0 := by
+  have hne : hv ≠ 0 := by
+    rintro rfl
+    rw [map_zero] at h2
+    exact two_ne_zero_of_ne_two hp2 h2.symm
+  rw [hr, sub_eq_self] at hfix
+  exact (smul_eq_zero.mp hfix).resolve_right hne
+
+end CFSG.StandardType
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+
+public theorem not_three_dvd_card_of_ringChar (K : Type) [Field K] [Finite K] (hK3 : ringChar K ≠ 3) :
+    ¬ 3 ∣ Nat.card K := by
+  obtain ⟨e, -, hcard⟩ := card_eq_pow_ringChar K
+  intro h
+  rw [hcard] at h
+  have hp : (ringChar K).Prime := CharP.char_is_prime K (ringChar K)
+  exact hK3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 (Nat.prime_three.dvd_of_dvd_pow h)).symm
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree

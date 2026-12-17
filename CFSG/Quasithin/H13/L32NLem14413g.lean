@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14413f
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Quasithin.H13.L32A
 open scoped IsMulCommutative
 
 theorem sl3_perfect : ⁅(⊤ : Subgroup SL3.S), (⊤ : Subgroup SL3.S)⁆ = ⊤ := by
-  have hS : IsSimpleGroup SL3.S := Vol2Native.A312L.Seven.slThree_isSimple
+  have hS : IsSimpleGroup SL3.S := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ⁅(⊤ : Subgroup SL3.S), (⊤ : Subgroup SL3.S)⁆
     with h | h
   · exfalso
@@ -31,10 +32,6 @@ theorem not_isPGroup_top : ¬ IsPGroup 2 ↥(⊤ : Subgroup SL3.S) := by
   rw [Subgroup.card_top, SL3.card_S] at hk
   have h7 : 7 ∣ 2 ^ k := hk ▸ (by norm_num : (7 : ℕ) ∣ 168)
   exact absurd (Nat.Prime.dvd_of_dvd_pow (by norm_num) h7) (by norm_num)
-
-theorem subnormal_eq_bot_or_top {S : Type*} [Group S] [IsSimpleGroup S] {A B : Subgroup S}
-    (h : IsSubnormal A B) (hB : B = ⊤) : A = ⊥ ∨ A = ⊤ :=
-  by subst hB; exact h.eq_bot_or_top
 
 theorem pow_eight_or_three_X1 : ∀ c : SL3.S, SL3.InX1 c → c ^ 8 = 1 ∨ c ^ 3 = 1 := by
   decide +kernel
@@ -119,7 +116,7 @@ variable [Finite G]
 
 theorem exists_cComp_map_eq_top {H : Subgroup G} (φ : ↥H →* SL3.S) (hφ : φ.range = ⊤)
     (hspan : cCompSpan H = perfectCore H) : ∃ Lp ∈ cComp H, (Lp.subgroupOf H).map φ = ⊤ := by
-  have hS : IsSimpleGroup SL3.S := Vol2Native.A312L.Seven.slThree_isSimple
+  have hS : IsSimpleGroup SL3.S := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   by_contra hno
   push Not at hno
   have hker : ∀ L' ∈ cComp H, L' ≤ φ.ker.map H.subtype := by
@@ -226,7 +223,7 @@ theorem pCoreOf_H3_ne_bot : pCoreOf 2 (lOne L V₂ ⊔ X ⊔ T) ≠ ⊥ := by
   omega
 
 theorem sylow_H3 : IsSylowTwoOf T (lOne L V₂ ⊔ X ⊔ T) :=
-  isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow T_le_H3
+  isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow T_le_H3
 
 theorem T_le_normalizer_L2 : T ≤ Subgroup.normalizer (lOne L V₂ : Set G) := by
   intro t ht

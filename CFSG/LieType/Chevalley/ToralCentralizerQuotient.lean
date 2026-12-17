@@ -69,7 +69,7 @@ theorem canonicalRep_mem_normalizer_toralRootGroup
     (hw : w ∈ rootCharStabilizer a) :
     canonicalRep (coxeterSystem τ) K w ∈
       Subgroup.normalizer (toralRootGroup τ K a : Set (ModGL τ K)) := by
-  have hT := map_conj_eq_of_mem_normalizer (canonicalRep_mem_normalizer (R := K) w)
+  have hT := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (canonicalRep_mem_normalizer (R := K) w)
   have hS := (canonical_weyl_root_transport τ K).1 w (rootCharKernel a) fun α hα => hα.1
   rw [image_rootCharKernel hw] at hS
   have hmap : (toralRootGroup τ K a).map
@@ -111,7 +111,7 @@ theorem kernelReflectionGroup_le
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨w, i, ⟨-, hα⟩, rfl⟩ v
   obtain ⟨c, hc⟩ := exists_conj_simple_smul w i v
-  rw [hc, rootChar_sub, rootChar_zsmul, hα, one_zpow, inv_one, mul_one]
+  rw [hc, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hα, one_zpow, inv_one, mul_one]
 
 theorem conj_mem_kernelReflectionGroup
     {a : Fin τ.rank → Kˣ} {v : WeylGroup τ}

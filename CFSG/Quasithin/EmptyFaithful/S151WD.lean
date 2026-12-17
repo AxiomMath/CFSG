@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZM
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,8 +85,6 @@ theorem wd_comm_tvec_entries {a b : ℕ} {j k : Fin n} (hj : (j : ℕ) < a) (hk 
     rw [add_assoc] at this
     exact add_eq_left.mp this
   exact (CharTwo.add_eq_zero.mp h2).symm
-
-theorem wd_zmod2_mul_eq_one : ∀ x y : ZMod 2, x * y = 1 → x = 1 ∧ y = 1 := by decide
 
 def wd_blk (a b : ℕ) (i : Fin n) : ℕ := if (i : ℕ) < a then 0 else if (i : ℕ) < b then 1 else 2
 

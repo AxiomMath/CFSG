@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec18.Claim184LcProof
 import CFSG.RankThree.PartTwo.Sec18.Item183KSylow
 import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.RankThree.PartTwo.Sec18.Item183KStatements
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -86,7 +87,7 @@ theorem le_of_forall_commutator_mem {H Y W : Subgroup G} (hYH : Y ≤ H) (hYp : 
     · exact Subgroup.mem_subgroupOf.mpr (hWn y hy w (Subgroup.mem_subgroupOf.mp hw))
     · rw [map_mul, map_mul, map_inv, hyg, hwn]
       rfl
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hWbn with
+  rcases LocalCores.quasisimple_normal_subgroups hq hWbn with
     htop | hcen
   ·
     have hLW : Lb ≤ Wb := (Subgroup.subgroupOf_eq_top).mp htop
@@ -103,7 +104,7 @@ theorem le_of_forall_commutator_mem {H Y W : Subgroup G} (hYH : Y ≤ H) (hYp : 
       have hr : w⁻¹ * ⟨y, hYH y.2⟩ ∈ Q := by
         rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_mul, map_inv, hwy,
           inv_mul_cancel]
-      rw [mem_pCore_iff_mem_pCoreOf] at hr
+      rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hr
       obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H ⟨_, hr⟩
       have hrY : (w : G)⁻¹ * y ∈ Y := Y.mul_mem (Y.inv_mem hwY) y.2
       refine ⟨k, ?_⟩
@@ -199,7 +200,7 @@ theorem forall_mem_pCoreOf_iff {H : Subgroup G} {a : G} (ha : a ∈ H) :
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hmemR : ∀ x : H, π x = 1 ↔ (x : G) ∈ R := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hRL : R ⊓ L ≤ CFSG.Open.pCoreOf 2 L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
       (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
@@ -208,7 +209,7 @@ theorem forall_mem_pCoreOf_iff {H : Subgroup G} {a : G} (ha : a ∈ H) :
   have hO : CFSG.Open.pCoreOf 2 L ≤ R :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-      ((le_normalizer_inSubgroup_perfectResidual H).trans
+      ((Sec6.le_normalizer_residual H).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   constructor
@@ -233,7 +234,7 @@ theorem forall_mem_pCoreOf_iff {H : Subgroup G} {a : G} (ha : a ∈ H) :
     refine hRL ⟨h3, ?_⟩
     have hxLG : (x' : G) ∈ L := ⟨x', hx', rfl⟩
     have haN : a ∈ Subgroup.normalizer (L : Set G) :=
-      le_normalizer_inSubgroup_perfectResidual H ha
+      Sec6.le_normalizer_residual H ha
     show a * (x' : G) * a⁻¹ * (x' : G)⁻¹ ∈ L
     exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp haN _).mp hxLG) (L.inv_mem hxLG)
 
@@ -246,7 +247,7 @@ theorem isQuasisimple_map_perfectResidual {H : Subgroup G}
   have hLO : CFSG.Open.pCoreOf 2 L ≤ CFSG.Open.pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-      ((le_normalizer_inSubgroup_perfectResidual H).trans
+      ((Sec6.le_normalizer_residual H).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   obtain ⟨eL⟩ := Claim184LcProof.quotient_mulEquiv_map hLH hLO
@@ -257,31 +258,6 @@ theorem isQuasisimple_map_perfectResidual {H : Subgroup G}
     rw [this]
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (eL.trans (MulEquiv.subgroupCongr hLimg))
     (isQuasisimple_of_mem_oTwoComponentsIn hL)
-
-theorem generalizedFitting_eq_of_pCoreOf_le (hchar : CFSG.Assembly.IsCharTwoType G)
-    {N H : Subgroup G} (hN : CFSG.Assembly.IsTwoLocal N) (hHN : H ≤ N)
-    (hOH : CFSG.Open.pCoreOf 2 N ≤ H) : CFSG.generalizedFitting H = CFSG.pCore 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set Q := CFSG.Open.pCoreOf 2 H with hQdef
-  set R := CFSG.Open.pCoreOf 2 N with hRdef
-  have hRQ : R ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hOH
-    (hHN.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N)
-  have hcen : H ⊓ Subgroup.centralizer (Q : Set G) ≤ Q := by
-    intro x hx
-    have hxN : x ∈ N ⊓ Subgroup.centralizer (CFSG.Assembly.pCoreOf 2 N : Set G) :=
-      ⟨hHN hx.1, Subgroup.centralizer_le hRQ hx.2⟩
-    exact hRQ (hchar N hN hxN)
-  have hP : CFSG.IsCharacteristicP 2 H := by
-    change Subgroup.centralizer (CFSG.pCore 2 H : Set H) ≤ CFSG.pCore 2 H
-    intro x hx
-    have hxQ : (x : G) ∈ Q := by
-      refine hcen ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun q hq => ?_⟩
-      obtain ⟨q', hq', rfl⟩ := hq
-      have hq'' : q' ∈ CFSG.pCore 2 H := by exact hq'
-      exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx q' hq'')
-    exact (mem_pCore_iff_mem_pCoreOf x).mpr hxQ
-  exact (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore H 2).mp hP
 
 end Item183NMProof
 
@@ -309,7 +285,7 @@ theorem Diag183.le_of_mem_scriptM (hD : Diag183 G A M c K E) {N : Subgroup G}
     nine_le_card_of_not_subset_zpowers (fun x hx => hE.1.2 x (hBE hx))
       (by rw [hB]; exact hD.sectionCentralizer_noncyclic)
   have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-    two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hBE) hB9
+    two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hBE) hB9
   have hcomm : ∀ k ∈ K, ∀ b ∈ B, k * b * k⁻¹ * b⁻¹ ∈ R := by
     intro k hk b hb
     have h1 := R.inv_mem ((hmem b hb).2 k hk)

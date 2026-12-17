@@ -69,7 +69,7 @@ theorem odd_card_eqvAut_of_copies (hP : ∀ p : P, p ^ 2 = 1) {K : Subgroup (Mul
   have hirr := B5.isIrr_of_realizes hn (hR 0)
   rw [hI] at hirr
   exact InternalSec.odd_card_eqvAut_of_irr hP hirr.2
-    (InternalSec.exists_noncomm_of_isQuasisimple hKq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq)
 
 omit [Finite P] in
 theorem eq_one_of_odd {K : Subgroup (MulAut P)} (hodd : Odd (Nat.card ↥(XMod.eqvAut ↥K P)))
@@ -203,7 +203,7 @@ theorem KData.odd_card_eqvAut
   obtain ⟨-, -, -, hKcomp, -, -, hXN, hcomm, -, -, h15, hO2⟩ := hK
   have hV' : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
-  have hV := Bridge.sec_sq_eq_one hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
+  have hV := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))
   have hKq : CFSG.IsQuasisimple ↥(autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))) :=

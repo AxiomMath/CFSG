@@ -77,6 +77,12 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -99,9 +105,9 @@ theorem not_mem_centralizer_of_sec3 (hc : Sec3 A R T g) (h32 : Lemma32) {t : G} 
   have hg : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [normalizer_centralizer_eq hc.hyp.standard]
     exact hc.not_mem
-  have hodd := (tightlyEmbedded_centralizer hc.hyp.standard).2 g hg
-  refine ht1 (RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hodd (mem_inf.2 ⟨htK, hc.sylowT.le ht⟩)) (k := 1) ?_)
+  have hodd := (Open.standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard).2 g hg
+  refine ht1 (eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hodd (mem_inf.2 ⟨htK, hc.sylowT.le ht⟩)) (n := 1) ?_)
   rw [pow_one]
   exact (hc.elemT h32).2 t ht
 
@@ -110,7 +116,7 @@ theorem sec3_conj (hc : Sec3 A R T g) {a : G} (ha : a ∈ A) :
   refine ⟨hc.hyp, hc.sylowR, fun h => hc.not_mem ?_, ?_, ?_⟩
   · have := mul_mem h (inv_mem (le_normalizer ha))
     rwa [mul_inv_cancel_right] at this
-  · have := AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowT a
+  · have := J2End.isSylowOf_conj hc.sylowT a
     rwa [rightConjugate_mul] at this
   · intro x hx
     rw [mem_rightConjugate_iff] at hx
@@ -156,7 +162,7 @@ theorem ne_one_of_psi_eq_conj (hc : Sec3 A R T g) (h32 : Lemma32)
 theorem sq_eq_one_of_psi_eq_conj (hZ : center X₀ = ⊥) (hc : Sec3 A R T g) (h32 : Lemma32)
     {t : G} (ht : t ∈ T) (htN : t ∈ normalizer (A : Set G)) {x : X₀}
     (hx : ψ ⟨t, htN⟩ = MulAut.conj x) : x ^ 2 = 1 := by
-  apply RankTwoHypIIY.conj_injective_of_center_eq_bot hZ
+  apply conj_injective_of_center_bot hZ
   have h1 : (⟨t ^ 2, pow_mem htN 2⟩ : normalizer (A : Set G)) = 1 :=
     Subtype.ext ((hc.elemT h32).2 t ht)
   rw [map_pow, ← hx, ← psi_pow htN, h1, map_one, map_one]
@@ -181,7 +187,7 @@ theorem mem_centralizer_of_perfect (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : A
   have h := psi_commute_of_perfect h4 h32 h34 hc.hyp hc.sylowT ht ht1 hOut hψ htN hPX hP htP hu
     huN ⟨d, hd, rfl⟩
   rw [hy, ← map_mul, ← map_mul] at h
-  exact (RankTwoHypIIY.conj_injective_of_center_eq_bot hZ h).symm
+  exact (conj_injective_of_center_bot hZ h).symm
 
 theorem eq_one_of_conj_mem_perfect (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     (hc : Sec3 A R T g) (hOut : Odd (Nat.card (commutator (outerAutomorphismGroup ↥A))))
@@ -204,11 +210,6 @@ end Inner
 section Sub
 
 variable {M : Type*} [Group M] {C D : Subgroup M}
-
-theorem commutator_subgroupOf_eq (hDC : D ≤ C) (hD : ⁅D, D⁆ = D) :
-    ⁅D.subgroupOf C, D.subgroupOf C⁆ = D.subgroupOf C := by
-  apply map_injective C.subtype_injective
-  rw [map_commutator, subgroupOf_map_subtype, inf_of_le_left hDC, hD]
 
 theorem coe_mem_inf_centralizer (hDC : D ≤ C) {y : C}
     (hy : y ∈ centralizer (D.subgroupOf C : Set C)) : (y : M) ∈ C ⊓ centralizer (D : Set M) := by
@@ -272,7 +273,7 @@ theorem actsIn_of_perfect
   intro u hu huN y hy
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   have h := mem_centralizer_of_perfect h4 h32 h34 hc hOut hZ hψ ht ht1 htN hx
-    (commutator_subgroupOf_eq hDC hD) (subgroupOf_le_centralizer hDx) hu huN hy
+    (commutator_subgroupOf_self hDC hD) (subgroupOf_le_centralizer hDx) hu huN hy
   refine hU _ (coe_mem_inf_centralizer hDC h) ?_
   rw [← Subgroup.coe_pow, sq_eq_one_of_psi_eq_conj hZ hc h32 hu huN hy, OneMemClass.coe_one]
 
@@ -353,7 +354,7 @@ theorem g2_inf_eq_bot_of_long
   have hDx : g2LongCent K ≤ centralizer {(x : ModGL .G2 K)} := fun d hd =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (mem_inf.1 hxC).2 d hd)
   exact eq_one_of_conj_mem_perfect h4 h32 h34 hc hOut hZA hψ htT htA hx
-    (commutator_subgroupOf_eq hDC hperf) hxD (subgroupOf_le_centralizer hDx)
+    (commutator_subgroupOf_self hDC hperf) hxD (subgroupOf_le_centralizer hDx)
 
 end G2
 

@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Simp
 import CFSG.LocalAnalysis.ComponentClassification.InvolutionFixedPoints
 import CFSG.Walter.AStar.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GXSet
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 

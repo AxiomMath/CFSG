@@ -13,14 +13,9 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private lemma relIndex_ne_zero_of_finite [Finite G] {H R : Subgroup G} :
-    H.relIndex R ≠ 0 := by
-  rw [Subgroup.relIndex]
-  exact Subgroup.index_ne_zero_of_finite
-
 theorem sec63_pow_two_mem [Finite G] {R H : Subgroup G} (h : H.relIndex R ≤ 2) :
     ∀ r ∈ R, r ^ 2 ∈ R ⊓ H := by
-  have hne : H.relIndex R ≠ 0 := relIndex_ne_zero_of_finite
+  have hne : H.relIndex R ≠ 0 := fi24in_relIndex_ne_zero
   intro r hr
   have h2 : r ^ 2 ∈ H ⊓ R :=
     Subgroup.pow_mem_of_relIndex_ne_zero_of_dvd (H := H) (K := R) hne hr
@@ -40,7 +35,7 @@ theorem sec63_elem_le_of_relIndex [Finite G] {R H : Subgroup G} (hU : IsCyclic �
   have hEH : Nat.card ↥(E ⊓ H) ≤ 2 :=
     sec7End_card_le (H := E ⊓ H) (Q := R ⊓ H) (n := 2)
       (inf_le_inf hER le_rfl) inferInstance (by norm_num) hexp
-  have hne : H.relIndex R ≠ 0 := relIndex_ne_zero_of_finite
+  have hne : H.relIndex R ≠ 0 := fi24in_relIndex_ne_zero
   have hrel : H.relIndex E ≤ 2 := (Subgroup.relIndex_le_of_le_right hER hne).trans h
   have hcard := Subgroup.relIndex_mul_card (H := H) (K := E)
   calc Nat.card E = H.relIndex E * Nat.card ↥(H ⊓ E) := hcard.symm

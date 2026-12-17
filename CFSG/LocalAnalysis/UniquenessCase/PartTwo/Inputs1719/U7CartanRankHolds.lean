@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcShared
 public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefectFourSupport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -27,7 +30,7 @@ theorem k_U7CartanRank_of_two_le :
   have h7 : ¬ p ∣ 2 * 3 + 1 := by
     intro h
     have hp7 : p = 7 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h
-    have h8 := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwliu_two_pow_mod_seven f
+    have h8 := two_pow_mod_seven f
     have h7' : 7 ∣ 2 ^ f + 1 := hp7 ▸ hpd
     omega
   have hW := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwliu_borelWit_of_lieModel (r := 3)
@@ -96,7 +99,7 @@ theorem k_U7CartanRank_holds :
       rw [hkerbot] at hxπ
       simpa using hxπ
     obtain ⟨e0⟩ :=
-      CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hcenter
+      nonempty_mulEquiv_quot_center hcenter
     have eK : K ≃* hypSU h 3 1 := e0.trans e₂
     obtain ⟨μ, hcardμ, hexpμ, hμ⟩ :=
       CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwliu_exists_mu (h := h) (n := 1)

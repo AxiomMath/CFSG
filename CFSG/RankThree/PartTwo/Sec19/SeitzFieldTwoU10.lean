@@ -79,7 +79,7 @@ theorem planeGen_unitaryPSU_field {p f : ℕ} {K : Type} [Field K]
   have := h.finite
   have h3 := three_ne_zero_of_unitaryFieldData h hQ
   have hnot := not_le_psuConj_range_of_not_narrow h3 hq hE hN
-  obtain ⟨φ, hφE, hφN⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨φ, hφE, hφN⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨y, hyE, hyN, hy1⟩ := exists_ne_one_inf_psuConj_range h3 hq hE hc hnot
   obtain ⟨σ, -, H, hφH⟩ := unitary_order_three_field_descent hq φ (hE.2 φ hφE) hφN
   obtain ⟨B, hB⟩ := hyN

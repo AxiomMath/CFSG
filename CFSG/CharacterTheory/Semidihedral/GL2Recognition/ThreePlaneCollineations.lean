@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.ThreePlaneData
 public import CFSG.LinearAlgebra.ProjectiveLinearKernel
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -52,18 +55,20 @@ theorem projSubspace_map_mul (A B : SpecialLinearGroup (Fin 3) (ZMod 3))
       (N.map (Matrix.toLin' (B : Matrix (Fin 3) (Fin 3) (ZMod 3)))).map
         (Matrix.toLin' (A : Matrix (Fin 3) (Fin 3) (ZMod 3))) := by
   rw [show ((A * B : SpecialLinearGroup (Fin 3) (ZMod 3)) : Matrix (Fin 3) (Fin 3) (ZMod 3)) =
-    (A : Matrix (Fin 3) (Fin 3) (ZMod 3)) * B from rfl, Matrix.toLin'_mul, Submodule.map_comp]
+    (A : Matrix (Fin 3) (Fin 3) (ZMod 3)) * B from rfl]
+  simp only [Matrix.toLin'_apply']
+  rw [Matrix.mulVecLin_mul, Submodule.map_comp]
 
 theorem projSubspace_map_one (N : Submodule (ZMod 3) (Fin 3 → ZMod 3)) :
     N.map (Matrix.toLin' ((1 : SpecialLinearGroup (Fin 3) (ZMod 3)) :
       Matrix (Fin 3) (Fin 3) (ZMod 3))) = N := by
   rw [show ((1 : SpecialLinearGroup (Fin 3) (ZMod 3)) : Matrix (Fin 3) (Fin 3) (ZMod 3)) = 1 from
-    rfl, Matrix.toLin'_one, Submodule.map_id]
+    rfl, Matrix.toLin'_apply', Matrix.mulVecLin_one, Submodule.map_id]
 
 @[expose] def projPointMap (A : SpecialLinearGroup (Fin 3) (ZMod 3)) (L : ProjPoint) :
     ProjPoint :=
   ⟨L.1.map (Matrix.toLin' (A : Matrix (Fin 3) (Fin 3) (ZMod 3))), by
-    rw [← SpecialLinearGroup.toLin'_to_linearMap, LinearEquiv.finrank_map_eq]
+    rw [Matrix.toLin'_apply', ← SpecialLinearGroup.toLin'_to_linearMap, LinearEquiv.finrank_map_eq]
     exact L.2⟩
 
 theorem projPointMap_mul (A B : SpecialLinearGroup (Fin 3) (ZMod 3)) (L : ProjPoint) :
@@ -110,7 +115,7 @@ theorem projPointPerm_mem (A : SpecialLinearGroup (Fin 3) (ZMod 3)) :
     rintro B S ⟨H, hH, rfl⟩
     refine ⟨H.map (Matrix.toLin' (B : Matrix (Fin 3) (Fin 3) (ZMod 3))), ?_,
       (image_projPointSet B H).symm⟩
-    rw [← SpecialLinearGroup.toLin'_to_linearMap, LinearEquiv.finrank_map_eq]
+    rw [Matrix.toLin'_apply', ← SpecialLinearGroup.toLin'_to_linearMap, LinearEquiv.finrank_map_eq]
     exact hH
   refine Set.InvOn.bijOn ⟨fun S _ => ?_, fun S _ => ?_⟩ (hmaps A) (hmaps A⁻¹)
   · simp only [Set.image_image, ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one,
@@ -253,8 +258,6 @@ theorem card_projCollineationGroup_le : Nat.card projCollineationGroup ≤ 5616 
   rintro _ ⟨f, hf, rfl⟩
   exact isPlaneCollineation_permCongr hf
 
-theorem zmod_three_eq_one_of_pow_three_eq_one : ∀ x : ZMod 3, x ^ 3 = 1 → x = 1 := by decide
-
 theorem projPointPerm_injective : Function.Injective projPointPerm := by
   rw [injective_iff_map_eq_one]
   intro A hA
@@ -269,15 +272,10 @@ theorem projPointPerm_injective : Function.Injective projPointPerm := by
   have hdet := A.2
   rw [hAc, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin] at hdet
-  have hc1 := zmod_three_eq_one_of_pow_three_eq_one _ hdet
+  have hc1 := cube_one _ hdet
   ext i k
   rw [hAc, hc1]
   simp [Matrix.one_apply]
-
-theorem card_specialLinearGroup_fin_three_zmod_three :
-    Nat.card (SpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [Matrix.card_SL_field 3, ZMod.card, Fin.prod_univ_three]
-  norm_num
 
 theorem projCollineationHom_bijective : Function.Bijective projCollineationHom := by
   have hinj : Function.Injective projCollineationHom := fun A B h =>
@@ -306,7 +304,7 @@ theorem statedSL_three_inf_statedScalars :
     exact A.2
   rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin] at hdet
-  have hc : c = 1 := Units.ext (zmod_three_eq_one_of_pow_three_eq_one _ hdet)
+  have hc : c = 1 := Units.ext (cube_one _ hdet)
   rw [hc, map_one]
   exact Subgroup.one_mem _
 

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveNormalClosureRefl
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcModel
 public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.Algebra.Module.Pi
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,7 +26,7 @@ theorem ggTorusWNormSC_of_outdiagPrime {p : ℕ} {R : Type} [Group R] {I : Set (
   refine h L' ψ hψ hker hperf A hA ?_
   intro a ha
   obtain ⟨φ, hφI, hφ⟩ := hAI a ha
-  have hφp : φ ^ p = 1 := TypeA.induced_unique ψ hψ (TypeA.induced_pow ψ hφ p) (by
+  have hφp : φ ^ p = 1 := TypeA.induced_unique ψ hψ (induced_pow ψ hφ p) (by
     intro l
     rw [hA.2 a ha]
     rfl)
@@ -140,7 +141,7 @@ theorem ggTorusWNormSC_of_signedNormalizer {p : ℕ} {R : Type} [Group R] {I : S
   intro L' _ _ ψ hψ hker hperf A hA hAI h3 hsc _ Λ _ _ M C V _ _ ι φ h α
     _hM _hC _hpair _hlin hgen ψ' hψ'
   have : (MulAut.conj : L' →* MulAut L').range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   have hn := mem_normalizer_ggAutomizer_of_mem_ggInduced_of_normal
     (H := (MulAut.conj : L' →* MulAut L').range) (Bs := A) hψ'
   obtain ⟨k, Θ, w, hk, hw, hws, c, hc⟩ := hN hψ hker hperf hA hAI h3 hsc hn

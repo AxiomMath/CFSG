@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASIn
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3InvolveCore
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalSymplecticAut
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASIn
 
 public section
 
@@ -32,27 +34,6 @@ private lemma normal_of_fstar_eq (hF : Fstar (⊤ : Subgroup Q) = L) : L.Normal 
     exact hF
   rw [← hgf]
   exact (CFSG.LocalCores.generalized_fitting_characteristic (G := Q)).2
-
-private lemma centralizer_eq_bot_of_fstar_eq (hF : Fstar (⊤ : Subgroup Q) = L)
-    (hsimple : IsSimpleGroup ↥L) (hnab : ∃ a b : ↥L, a * b ≠ b * a) :
-    centralizer (L : Set Q) = ⊥ := by
-  have hgf : CFSG.generalizedFitting Q = L := by
-    rw [← CFSG.LocalAnalysis.WeakClosure81.fstar_top_eq_generalizedFitting Q]
-    exact hF
-  have hle : centralizer (L : Set Q) ≤ L := by
-    rw [← hgf]
-    exact CFSG.centralizer_generalizedFitting_le Q
-  have hZ : Subgroup.center ↥L = ⊥ :=
-    CFSG.AGLEmbedding.center_eq_bot_of_isSimpleGroup_nonabelian hnab
-  rw [eq_bot_iff]
-  intro x hx
-  have hxL : x ∈ L := hle hx
-  have hxZ : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx (y : Q) y.2)
-  rw [hZ, Subgroup.mem_bot] at hxZ
-  exact Subtype.ext_iff.mp hxZ
 
 private lemma sylowTwoOf_inf_of_isSylowIn (hT : IsSylowIn 2 T ⊤) (hL : L.Normal) :
     IsSylowTwoOf (T ⊓ L) L :=
@@ -110,7 +91,7 @@ private lemma sp4C_map_Q2 {K : Type} [Field K] [Finite K]
     (ι : StatedSp 2 K →* Q) (hι : Function.Injective ι) (j : Fin 2) :
     (sp4C (Q2 K j) (pCoreOf 2 (perfectCore (Q2 K j)))).map ι =
       sp4C ((Q2 K j).map ι) (pCoreOf 2 (perfectCore ((Q2 K j).map ι))) := by
-  rw [L436.map_sp4C ι hι, ← CFSG.Quasithin.Lie2Parabolic.pCoreOf_map_of_injective ι hι,
+  rw [L436.map_sp4C ι hι, ← ASVolI.burnsideB46_pCoreOf_map ι hι,
     map_perfectCore ι (Q2 K j)]
 
 omit [Finite Q] in
@@ -217,7 +198,7 @@ theorem exists_setting (hF : Fstar (⊤ : Subgroup Q) = L)
   have hL : L.Normal := normal_of_fstar_eq hF
   have hnab : ∃ a b : ↥L, a * b ≠ b * a :=
     (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22a_sp4_simple ↥L n hSp).2
-  have hC : centralizer (L : Set Q) = ⊥ := centralizer_eq_bot_of_fstar_eq hF hsimple hnab
+  have hC : centralizer (L : Set Q) = ⊥ := centralizer_eq_bot_of_fstar_top_eq hF hsimple hnab
   have hP4 : IsPSp4 2 n ↥L :=
     CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num : (2 : ℕ) ≠ 0) hSp
   have hR : IsSylowTwoOf (T ⊓ L) L := sylowTwoOf_inf_of_isSylowIn hT hL

@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4F2Core
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4F2BigCell
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4F2Entry
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4FieldPlanes
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 

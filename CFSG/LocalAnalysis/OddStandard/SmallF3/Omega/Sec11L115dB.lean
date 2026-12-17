@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L114A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109A2Gen
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic_3
 
 public section
 
@@ -36,7 +38,7 @@ include h
 
 omit [Finite G] in
 theorem idx2 {a b : G} (ha : a ∈ D) (hb : b ∈ D) (haY : a ∉ Y) (hbY : b ∉ Y) : a⁻¹ * b ∈ Y :=
-  sec10A2_idx2_mul h.idx ha hb haY hbY
+  inv_mul_mem_of_relIndex_eq_two h.idx ha hb haY hbY
 
 omit [Finite G] in
 theorem mem_or {g d : G} (hg : g ∈ D) (hgY : g ∉ Y) (hd : d ∈ D) : d ∈ Y ∨ g⁻¹ * d ∈ Y := by
@@ -247,8 +249,8 @@ theorem gen_of_not_cl {u : G} (hu : u ∈ D) (huY : u ∉ Y) (hut : ∀ d ∈ D,
     rw [← hj, Nat.Coprime.orderOf_pow hcop, hord]
   have htop : zpowers c = ⊤ :=
     Subgroup.eq_top_of_card_eq _ (by rw [Nat.card_zpowers, hordc])
-  have htu : t ∈ zpowers t ⊔ zpowers u := mem_sup_left (mem_zpowers t)
-  have huu : u ∈ zpowers t ⊔ zpowers u := mem_sup_right (mem_zpowers u)
+  have htu : t ∈ zpowers t ⊔ zpowers u := Subgroup.mem_sup_left (mem_zpowers t)
+  have huu : u ∈ zpowers t ⊔ zpowers u := Subgroup.mem_sup_right (mem_zpowers u)
   have hcu : u * t⁻¹ ∈ zpowers t ⊔ zpowers u := Subgroup.mul_mem _ huu (Subgroup.inv_mem _ htu)
   have hYle : Y ≤ zpowers t ⊔ zpowers u := by
     intro y hy

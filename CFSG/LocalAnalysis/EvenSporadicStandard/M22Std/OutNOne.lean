@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.NOne
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem card_zpowers : Nat.card (zpowers z) = 2 := by
 
 include h in
 theorem mem_zpowers_cases {b : G} (hb : b ∈ zpowers z) : b = 1 ∨ b = z :=
-  mem_zpowers_involution h.z_mul_self hb
+  zpowers_cases h.z_mul_self hb
 
 include h in
 theorem disjoint_zpowers {S : Subgroup G} (hS : S ≤ L) : Disjoint S (zpowers z) := by

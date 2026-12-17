@@ -21,29 +21,10 @@ private theorem y56_d_mem_C2 {c : Ctx5 G L} (hH : F33Hyp c.s c.e) : c.d ∈ c.s.
   · exact h
   · exact absurd h (y52_excl hH hRT)
 
-theorem y56_B_le_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    s.fr.B ≤ s.C₂ :=
-  (le_sup_left : s.fr.B ≤ f3P s).trans (f3_P_le_C₂ hH)
-
-theorem y56_t_mem_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    s.t ∈ s.C₂ :=
-  f3_P_le_C₂ hH (Subgroup.mem_sup_right (Subgroup.mem_zpowers s.t))
-
 theorem y56_Q_le_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     e4Q s ≤ s.C₂ :=
-  sup_le ((y56_E_le_B hH).trans (y56_B_le_C2 hH))
-    (Subgroup.zpowers_le.mpr (y56_t_mem_C2 hH))
-
-theorem y56_conjClass_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    conjClass s.C₂ s.t = s.tCoset (cen s.fr.B) :=
-  (fact33_of hH).2.2.2.1
-
-theorem y56_C2_cent_V {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    ∀ x ∈ s.C₂, ∀ v ∈ cen s.fr.B, x * v * x⁻¹ = v := by
-  intro x hx v hv
-  have h : x * v = v * x :=
-    (Subgroup.mem_centralizer_iff.mp (f3_C₂_le_Y hH hx).2 v hv).symm
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
+  sup_le ((y56_E_le_B hH).trans (y54_B_le_C2 hH))
+    (Subgroup.zpowers_le.mpr (y54_t_mem_C2 hH))
 
 theorem y56_NB_norm_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ n ∈ normIn s.H s.fr.B, ∀ x ∈ s.C₂, n * x * n⁻¹ ∈ s.C₂ :=
@@ -92,7 +73,7 @@ theorem y56_C2_inf_X0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
       rw [hxeq]
       exact (e4Q s).mul_mem (Subgroup.mem_sup_left hbE)
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers s.t))
-  · have hE_C2 : s.fr.E ≤ s.C₂ := (y56_E_le_B hH).trans (y56_B_le_C2 hH)
+  · have hE_C2 : s.fr.E ≤ s.C₂ := (y56_E_le_B hH).trans (y54_B_le_C2 hH)
     have hE_H : s.fr.E ≤ s.H := (y56_E_le_L s).trans (s3_L_le_H s hH.hS)
     have : IsMulCommutative ↥s.fr.E :=
       IsMulCommutative.of_comm fun a b => Subtype.ext (y56_E_comm hH a a.2 b b.2)
@@ -104,7 +85,7 @@ theorem y56_C2_inf_X0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
     have ht_cent : s.t ∈ Subgroup.centralizer (s.fr.E : Set G) :=
       Subgroup.mem_centralizer_iff.mpr (fun f hf => y56_t_comm_E s f hf)
     exact sup_le (le_inf hE_C2 (le_inf hE_H hE_cent))
-      (le_inf (Subgroup.zpowers_le.mpr (y56_t_mem_C2 hH))
+      (le_inf (Subgroup.zpowers_le.mpr (y54_t_mem_C2 hH))
         (Subgroup.zpowers_le.mpr ⟨ht_H, ht_cent⟩))
 
 end CFSG.OddStandard.HigherRank.YamadaG23

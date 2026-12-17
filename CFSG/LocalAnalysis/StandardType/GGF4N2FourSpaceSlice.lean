@@ -21,7 +21,7 @@ theorem exists_fixed_line_decomposition {W : Type*} [AddCommGroup W] [Module F4 
         ((eta v).1, (alpha s : Matrix (Fin 3) (Fin 3) F4) *ᵥ (eta v).2) := by
   let b : Module.Basis (Fin 4) F4 W := Module.finBasisOfFinrankEq F4 W hdim
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) F4) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (le_refl 3)
   let d : Matrix.SpecialLinearGroup (Fin 3) F4 →* F4ˣ := LinearEquiv.det.comp rho
   have : Group.IsPerfect d.range := Group.IsPerfect.range (f := d)
   have : Subsingleton d.range := Group.IsPerfect.subsingleton_of_isMulCommutative
@@ -124,7 +124,7 @@ theorem exists_fourSpace_intertwiner (T : Subgroup SL6) (A F : Submodule F4 V6)
         hmap t.val t.property v v.property⟩ : F) := by
     apply Subtype.ext
     change (Matrix.SpecialLinearGroup.toLin' t.val).toLinearMap (v : V6) =
-      Matrix.toLin' (t.val : Matrix (Fin 6) (Fin 6) F4) (v : V6)
+      Matrix.mulVecLin (t.val : Matrix (Fin 6) (Fin 6) F4) (v : V6)
     rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap]
   have h' : eta (rhoF t v) =
       ((eta v).1, (alpha (eT t) : Matrix (Fin 3) (Fin 3) F4) *ᵥ (eta v).2) := by
@@ -153,7 +153,7 @@ theorem eq_stabSub_of_le_of_card_eq (T : Subgroup SL6) (P E : Submodule F4 V6)
     rintro f ⟨g, hg, rfl⟩
     apply Submodule.mem_range_specialLinearEmbedding_of_det_eq_one h
     · change LinearMap.det (Matrix.SpecialLinearGroup.toLin' g).toLinearMap = 1
-      rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, LinearMap.det_toLin',
+      rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, Matrix.det_mulVecLin,
         Matrix.SpecialLinearGroup.det_coe]
     · intro v hv
       exact hg.1 v hv

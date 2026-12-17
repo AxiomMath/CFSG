@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch12Sec4Cx
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +26,7 @@ theorem pCoreOf_sup_eq_of_hyp1223 (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
   obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
   obtain ⟨⟨-, hTV, -, hfsu⟩, -, -, -⟩ := hall V hyp.irrPlus
   obtain ⟨-, -, hO⟩ := h3228 G T L V hfsu
-  rwa [hyp.conjClosure_eq, conjClosure_eq_of_le_normalizer hTV] at hO
+  rwa [hyp.conjClosure_eq, conjClosure_eq_self_of_normalizes hTV] at hO
 
 section L3
 
@@ -38,16 +39,16 @@ theorem cx_autOn_T_eq (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   have hyp := hcx.hyp
   have hsylTL : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
+      (isSylowTwoOf_of_isSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
       (sup_le Subgroup.le_normalizer hyp.normalizes)
-  have hS1 := QuasithinUnique.Setup.isSylowTwoOf_autOn hsylTL hf.normalizes
+  have hS1 := AutOn.isSylowTwoOf_autOn hsylTL hf.normalizes
   obtain ⟨D⟩ := hnat.toL3Coord
-  have hcommGr := commV_autOn_eq_top hf.normalizes hf.commutator
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator
   have hSX : autOn T V ≤ autOn L V := fun s hs =>
     Vol2.Ch10.SecD.mem_of_normalizes D hcommGr
       (Subgroup.mem_normalizer_iff.1 (autOn_le_normalizer_autOn_of_le hyp.normalizes hs))
-  exact ⟨hS1, eq_of_isSylowTwoOf_le hS1 (A4.autOn_mono inf_le_left) hSX
-    (isPGroup_autOn hyp.sylow.1)⟩
+  exact ⟨hS1, SmithC27.sylow_eq_of_le_of_isPGroup hS1 (A4.autOn_mono inf_le_left) hSX
+    (autOn_isPGroup hyp.sylow.1)⟩
 
 omit [Finite G] [IsMulCommutative ↥V] in
 theorem cx_mem_mul_of_mem_T (hf : CxFacts G T L V z)
@@ -59,7 +60,7 @@ theorem cx_mem_mul_of_mem_T (hf : CxFacts G T L V z)
   rw [Subgroup.mem_subgroupOf] at hg
   refine ⟨g, hg, T.mul_mem (T.inv_mem hg.1) ht, Subgroup.mem_centralizer_iff.2 fun v hv => ?_⟩
   have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) hge
-  simp only [A5Mod.conjAct_apply_coe] at h1
+  simp only [M22F.conjAct_apply_m22f] at h1
   calc v * ((g : G)⁻¹ * t) = (g : G)⁻¹ * ((g : G) * v * (g : G)⁻¹) * t := by group
     _ = (g : G)⁻¹ * (t * v * t⁻¹) * t := by rw [h1]
     _ = (g : G)⁻¹ * t * v := by group
@@ -70,16 +71,16 @@ theorem cx_inf_centralizer_T_le (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   obtain ⟨hS1, -⟩ := cx_autOn_T_eq hcx hf hnat
   obtain ⟨D⟩ := hnat.toL3Coord
   have h16 : Nat.card ↥V = 16 := by rw [hV16]; norm_num
-  have hcommGr := commV_autOn_eq_top hf.normalizes hf.commutator
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator
   have hind := Vol2.Ch10.SecD.isIndecompModule_of D hcommGr h16
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hf.sq w w.2)
   obtain ⟨-, -, h3, -⟩ := B4_8_2 hW h16 hnat hind
   have hfix := h3 _ hS1
   intro v hv
   have hv1 : (⟨v, hv.1⟩ : ↥V) ∈ fixV (autOn (T ⊓ L) V) := by
-    rw [fixV_autOn_eq ((inf_le_left : T ⊓ L ≤ T).trans hf.T_le)]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf ((inf_le_left : T ⊓ L ≤ T).trans hf.T_le)]
     exact Subgroup.centralizer_le (inf_le_left : ((T ⊓ L : Subgroup G) : Set G) ⊆ T) hv.2
-  rw [hfix, fixV_autOn_eq hf.normalizes] at hv1
+  rw [hfix, Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes] at hv1
   exact hv1
 
 theorem lemma12_4_5_three (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
@@ -93,7 +94,7 @@ theorem lemma12_4_5_three (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   obtain ⟨hS1, hTeq⟩ := cx_autOn_T_eq hcx hf hnat
   obtain ⟨D⟩ := hnat.toL3Coord
   have h16 : Nat.card ↥V = 16 := by rw [hV16]; norm_num
-  have hcommGr := commV_autOn_eq_top hf.normalizes hf.commutator
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator
   have hind := Vol2.Ch10.SecD.isIndecompModule_of D hcommGr h16
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hf.sq w w.2)
   obtain ⟨-, -, h3, h4⟩ := B4_8_2 hW h16 hnat hind
@@ -116,24 +117,24 @@ theorem lemma12_4_5_three (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   have hVR : V ≤ R₁ := le_inf hf.le_T
     (hf.le_centralizer.trans (Subgroup.centralizer_le hEV))
   have hB24 := card_le_relIndex_mul_card hf.isElemAbelian hVR hA
-  rw [← card_autOn_eq_relIndex hAN] at hB24
+  rw [← AutOn.card_autOn_eq_relIndex hAN] at hB24
   obtain ⟨b, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA1
   have hb2 : (b : MulAut ↥V) ^ 2 = 1 :=
-    (isElemAbelian2_autOn' (X := A) (V := V) hA.2.1).2 (b : MulAut ↥V) b.2
+    (isElemAbelian2_autOn' (A := A) (W := V) hA.2.1).2 (b : MulAut ↥V) b.2
   have hbne : (b : MulAut ↥V) ≠ 1 := fun h => hb1 (Subtype.ext h)
   obtain ⟨-, hrk⟩ := h4 b (hTL (hAT b.2)) hbne hb2
   have hfixb : Nat.card (fixV (Subgroup.zpowers (b : MulAut ↥V))) = 4 := by
     rw [card_eq_two_pow hW, hrk]
     norm_num
   have hfixA : Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) ≤ 4 := by
-    rw [← hfixb, ← card_subgroupOf_eq_card_inf, ← fixV_autOn_eq hAN]
+    rw [← hfixb, ← uc22p22w_card_subgroupOf, ← Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hAN]
     exact Subgroup.card_le_of_le fun v hv x hx =>
       hv x ((Subgroup.zpowers_le.2 b.2) hx)
   have hA4 : 4 ≤ Nat.card (autOn A V) := by
     have h1 := hB24.trans (Nat.mul_le_mul_left _ hfixA)
     rw [h16] at h1
     omega
-  have hTp : IsPGroup 2 (autOn T V) := isPGroup_autOn hyp.sylow.1
+  have hTp : IsPGroup 2 (autOn T V) := autOn_isPGroup hyp.sylow.1
   have hT8 : Nat.card (autOn T V) ≤ 8 := by
     obtain ⟨k, hk⟩ := hTp.exists_card_eq
     have hdvd : 2 ^ k ∣ 168 := hk ▸ hGr ▸ Subgroup.card_dvd_of_le hTL
@@ -156,10 +157,10 @@ theorem lemma12_4_5_three (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   have hRne : autOn R₁ V ≠ autOn T V := by
     intro h
     have he1 : (⟨e, hEV heE⟩ : ↥V) ∈ fixV (autOn R₁ V) := by
-      rw [fixV_autOn_eq hR₁N]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hR₁N]
       exact Subgroup.mem_centralizer_iff.2 fun x hx =>
         (Subgroup.mem_centralizer_iff.1 hx.2 e heE).symm
-    rw [h, hTeq, h3 _ hS1, fixV_autOn_eq hf.normalizes] at he1
+    rw [h, hTeq, h3 _ hS1, Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes] at he1
     exact heL he1
   have hR4 : Nat.card (autOn R₁ V) ≤ 4 := by
     obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hRT
@@ -190,8 +191,8 @@ theorem zQ_le_sup (h51 : AsB51) (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   set W := omegaOneCenterOf Q with hWdef
   have hWQ : W ≤ Q := A4.omegaOneCenterOf_le Q
   have hWC : W ≤ Subgroup.centralizer (Q : Set G) :=
-    (A4.omegaOneCenterOf_le_centerOf Q).trans (A4.centerOf_le_centralizer Q)
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_omegaOneCenterOf Q
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q).trans (A4.centerOf_le_centralizer Q)
+  have hWel : IsElemAbelian 2 W := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q
   have hWT : W ≤ T := hWQ.trans (hQ ▸ inf_le_left)
   have hLTW : L ⊔ T ≤ Subgroup.normalizer (W : Set G) :=
     (LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
@@ -230,14 +231,14 @@ theorem zQ_le_sup (h51 : AsB51) (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-  have hO2K : pCoreOf 2 K = ⊥ := pCoreOf_eq_bot_of_simple hKs (not_isPGroup_of_card_eq_168 hK168)
+  have hO2K : pCoreOf 2 K = ⊥ := He7.pCoreOf_two_eq_bot_of_simple hKs (not_isPGroup_of_card_eq_168 hK168)
   have hloc : QuasithinUnique.LocalSQTK G :=
     (QuasithinUnique.qtkeCore_of_cat hyp.nonabelian hyp.qtke).1
   have hQne : Q ≠ ⊥ := fun h => hyp.irrPlus.2.1 (le_bot_iff.1 (h ▸ hVW.trans hWQ))
   have hSL : SQTKGroup ↥L :=
     InternalSec.sqtkGroup_mono (InternalSec.sqtkGroup_of_localSQTK hloc hQne) le_sup_left
   have hO2Gr : pCoreOf 2 (autOn L V) = ⊥ :=
-    pCoreOf_eq_bot_of_simple hGrs (not_isPGroup_of_card_eq_168 hGr)
+    He7.pCoreOf_two_eq_bot_of_simple hGrs (not_isPGroup_of_card_eq_168 hGr)
   have hkerV := InternalSec.isPGroup_ker_of_simple hf.normalizes hs3 hO2Gr hf.notCent
   have hSQ : SQTKGroup ↥K := InternalSec.sqtkGroup_autOn hLW hSL
     (hkerV.to_le (inf_le_inf_left L hCWV))
@@ -247,7 +248,7 @@ theorem zQ_le_sup (h51 : AsB51) (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
     have hlyQ : l⁻¹ * g ∈ Q := hQ ▸ hly
     refine Subgroup.mem_map.2 ⟨⟨l, hLW hl.2⟩, Subgroup.mem_subgroupOf.2 hl.2, ?_⟩
     ext w
-    simp only [A5Mod.conjAct_apply_coe]
+    simp only [M22F.conjAct_apply_m22f]
     have h1 := Subgroup.mem_centralizer_iff.1 (hQW hlyQ) (w : G) w.2
     calc (l : G) * w * l⁻¹ = l * ((l⁻¹ * g) * w * (l⁻¹ * g)⁻¹) * l⁻¹ := by
           rw [show (l⁻¹ * g) * (w : G) * (l⁻¹ * g)⁻¹ = w by rw [← h1]; group]
@@ -283,8 +284,8 @@ theorem zQ_le_sup (h51 : AsB51) (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   have hA2 : IsA2 K (autOn B W) := ⟨hBK, hB1, isElemAbelian2_autOn' hB.2.1⟩
   have hr : Nat.card ↥W ≤ Nat.card (autOn B W) * Nat.card (fixV (autOn B W)) := by
     have h1 := card_le_relIndex_mul_card hWel hWT hB
-    rwa [← card_autOn_eq_relIndex hBN, ← card_subgroupOf_eq_card_inf,
-      ← fixV_autOn_eq hBN] at h1
+    rwa [← AutOn.card_autOn_eq_relIndex hBN, ← uc22p22w_card_subgroupOf,
+      ← Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hBN] at h1
   obtain ⟨A, hAB, hA, -⟩ := B1_4_4_le hW2 hA2 ((rAV_le_one_iff hW2 hA2).2 hr)
   have hKA : ⁅K, A⁆ = K := commutator_eq_of_simple hKs hKnab (hAB.trans hBK) hA.2.1
   have hb51 := (InternalSec.b51Hyp_ffJ_autOn hLW le_rfl Subgroup.le_normalizer
@@ -293,8 +294,8 @@ theorem zQ_le_sup (h51 : AsB51) (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
   have hconc := h51 ↥W hW2 (ffJ K) K hb51
   have hJK : ffJ K = K := le_antisymm (B6.ffJ_le K) hb51.2.2.2.1
   set U := commV K with hUdef
-  have hFix : fixV K = (Subgroup.centralizer (L : Set G)).subgroupOf W := fixV_autOn_eq hLW
-  have hUmap : U.map W.subtype = ⁅W, L⁆ := map_commV_autOn hLW
+  have hFix : fixV K = (Subgroup.centralizer (L : Set G)).subgroupOf W := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLW
+  have hUmap : U.map W.subtype = ⁅W, L⁆ := NQRigid.commV_autOn_map hLW
   have hVU : V.subgroupOf W ≤ U := by
     intro v hv
     have h1 : (v : G) ∈ U.map W.subtype := by
@@ -328,7 +329,7 @@ theorem zQ_le_sup (h51 : AsB51) (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
           refine Subgroup.mem_comap.2 (le_sup_left (a := V.subgroupOf W) ?_)
           rw [Subgroup.mem_subgroupOf]
           show (((a : MulAut ↥W) v : ↥W) : G) ∈ V
-          rw [← hga, A5Mod.conjAct_apply_coe]
+          rw [← hga, M22F.conjAct_apply_m22f]
           exact (Subgroup.mem_normalizer_iff.1 (hf.normalizes hg) v).1 hv
         · refine Subgroup.mem_comap.2 (le_sup_right (b := F) ?_)
           show (a : MulAut ↥W) f ∈ F
@@ -364,9 +365,9 @@ theorem zQ_le_sup (h51 : AsB51) (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
     simp only [hZU, hFix, Subgroup.mem_inf, Subgroup.mem_subgroupOf]
     exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, hVU h.1⟩⟩
   have hcardU : Nat.card U * 2 = 16 * Nat.card ZU := by
-    have h1 := G64.card_sup_mul_card_inf (V.subgroupOf W) ZU
-    rw [← hUeq, hVZ, card_subgroupOf_eq_card_inf, inf_eq_right.2 (inf_le_left.trans hVW),
-      hf.card_zV, card_subgroupOf_eq_card_inf, inf_eq_right.2 hVW, hV16] at h1
+    have h1 := card_sup_mul_card_inf (V.subgroupOf W) ZU
+    rw [← hUeq, hVZ, uc22p22w_card_subgroupOf, inf_eq_right.2 (inf_le_left.trans hVW),
+      hf.card_zV, uc22p22w_card_subgroupOf, inf_eq_right.2 hVW, hV16] at h1
     rw [h1]
     norm_num
   have hZUne : ZU ≠ ⊥ := fun h => by
@@ -425,7 +426,7 @@ theorem omegaOneCenter_pCore_facts (hf : CxFacts G T L V z)
   have hWQ := A4.omegaOneCenterOf_le (pCoreOf 2 (L ⊔ T))
   have hQV : pCoreOf 2 (L ⊔ T) ≤ Subgroup.centralizer (V : Set G) := hQ ▸ inf_le_right
   have hQT : pCoreOf 2 (L ⊔ T) ≤ T := hQ ▸ inf_le_left
-  refine ⟨hWQ.trans hQT, B2F.isElemAbelian_omegaOneCenterOf _, fun v hv => ?_, ?_⟩
+  refine ⟨hWQ.trans hQT, RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _, fun v hv => ?_, ?_⟩
   · refine Subgroup.subset_closure ⟨⟨?_, ?_⟩, hf.sq v hv⟩
     · rw [hQ]
       exact ⟨hf.le_T hv, hf.le_centralizer hv⟩
@@ -465,7 +466,7 @@ theorem lemma12_4_5_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hpre : Pre1242)
   obtain ⟨hWT, hWel, hVW, hZW⟩ := omegaOneCenter_pCore_facts hf hQ
   have hQW : pCoreOf 2 (L ⊔ T) ≤
       Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 (L ⊔ T)) : Set G) :=
-    Subgroup.le_centralizer_iff.1 ((A4.omegaOneCenterOf_le_centerOf _).trans
+    Subgroup.le_centralizer_iff.1 ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans
       (A4.centerOf_le_centralizer _))
   have hWZ : omegaOneCenterOf (pCoreOf 2 (L ⊔ T)) ⊓ Subgroup.centralizer (L : Set G) ≤
       quasithinOmegaOneCenter T := by

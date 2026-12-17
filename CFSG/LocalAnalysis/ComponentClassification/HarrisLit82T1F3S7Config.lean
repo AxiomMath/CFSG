@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Config
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Z
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Spin
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public noncomputable section
 
@@ -46,53 +52,6 @@ theorem F3S7.isTwoComponentIn_top_subgroupOf {L M : Subgroup G} (hL : IsTwoCompo
   ⟨le_top, hL.2.1.comap _, isTwoQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hL.1).symm hL.2.2⟩
 
 omit [Finite G] in
-theorem F3S7.isSolvableTwoComponentIn_subgroupOf {J A M : Subgroup G} (hJA : J ≤ A)
-    (hAM : A ≤ M) (h : IsSolvableTwoComponentIn J A) :
-    IsSolvableTwoComponentIn (J.subgroupOf M) (A.subgroupOf M) := by
-  have hJM : J ≤ M := hJA.trans hAM
-  let eA : ↥(A.subgroupOf M) ≃* ↥A := subgroupOfEquivOfLe hAM
-  let eJ : ↥(J.subgroupOf M) ≃* ↥J := subgroupOfEquivOfLe hJM
-  refine ⟨fun x hx => hJA hx, ?_, ?_, ?_⟩
-  · have hmap : (J.subgroupOf A).map eA.symm.toMonoidHom =
-        (J.subgroupOf M).subgroupOf (A.subgroupOf M) := by
-      ext x
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact hy
-      · intro hx
-        exact ⟨eA x, hx, eA.symm_apply_apply x⟩
-    rw [← hmap]
-    exact h.2.1.map eA.symm.surjective
-  · apply map_injective M.subtype_injective
-    rw [map_map, map_map]
-    have h1 : M.subtype.comp (J.subgroupOf M).subtype = J.subtype.comp eJ.toMonoidHom :=
-      MonoidHom.ext fun _ => rfl
-    have h2 : M.subtype.comp (A.subgroupOf M).subtype = A.subtype.comp eA.toMonoidHom :=
-      MonoidHom.ext fun _ => rfl
-    rw [h1, h2, ← map_map, ← map_map, pPrimeCore_map_iso 2 eJ, pPrimeCore_map_iso 2 eA]
-    exact h.2.2.1
-  · rcases h.2.2.2 with h1 | h1
-    · obtain ⟨e⟩ := h1
-      exact .inl ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
-    · obtain ⟨e⟩ := h1
-      exact .inr ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
-
-theorem F3S7.oPrimeResidual_map_equiv {A B : Type*} [Group A] [Group B] (p : ℕ) (e : A ≃* B) :
-    (GH74.GLS.oPrimeResidual p A).map e.toMonoidHom = GH74.GLS.oPrimeResidual p B := by
-  unfold GH74.GLS.oPrimeResidual
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  simp only [Set.mem_image, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨x, ⟨k, hk⟩, rfl⟩
-    exact ⟨k, by rw [MulEquiv.coe_toMonoidHom, ← map_pow, hk, map_one]⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨e.symm y, ⟨k, ?_⟩, by simp⟩
-    apply e.injective
-    rw [map_pow, MulEquiv.apply_symm_apply, hk, map_one]
-
-omit [Finite G] in
 theorem F3S7.map_oPrimeResidualOf_subgroupOf {J M : Subgroup G} (hJM : J ≤ M) :
     (GH74.GLS.oPrimeResidualOf 2 (J.subgroupOf M)).map M.subtype =
       GH74.GLS.oPrimeResidualOf 2 J := by
@@ -101,7 +60,7 @@ theorem F3S7.map_oPrimeResidualOf_subgroupOf {J M : Subgroup G} (hJM : J ≤ M) 
   rw [map_map]
   have h1 : M.subtype.comp (J.subgroupOf M).subtype = J.subtype.comp eJ.toMonoidHom :=
     MonoidHom.ext fun _ => rfl
-  rw [h1, ← map_map, F3S7.oPrimeResidual_map_equiv 2 eJ]
+  rw [h1, ← map_map, GH74.GLS.IVK.Proofs2.Ivk47ab.oPrimeResidual_map_equiv 2 eJ]
 
 omit [Finite G] in
 theorem F3S7.map_pPrimeCore_subgroupOf {L M : Subgroup G} (hLM : L ≤ M) :
@@ -136,12 +95,12 @@ theorem F3S7.lemma221_solvable {w v : G} (hv2 : orderOf v = 2)
       exact mem_centralizer_singleton_iff.mpr (Subtype.ext (mem_centralizer_singleton_iff.mp h))
   have hJ' : IsSolvableTwoComponentIn (J.subgroupOf M) (centralizer {v'}) := by
     rw [hCv]
-    exact F3S7.isSolvableTwoComponentIn_subgroupOf hJ.1 inf_le_left hJ
+    exact F3L226.isSolvableTwoComponentIn_subgroupOf hJ.1 inf_le_left hJ
   have hJM : J ≤ M := hJ.1.trans inf_le_left
   let eL : ↥(L.subgroupOf M) ≃* ↥L := subgroupOfEquivOfLe hL.1
   have hcov' : IsCoverOf .POmegaOdd 3 3 1 2
       (↥(L.subgroupOf M) ⧸ pPrimeCore 2 ↥(L.subgroupOf M)) :=
-    isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eL.symm (pPrimeCore_map_iso 2 eL.symm)) hcov
+    S74.isCoverOf_congr (QuotientGroup.congr _ _ eL.symm (pPrimeCore_map_iso 2 eL.symm)) hcov
   have hJN' : J.subgroupOf M ≤ normalizer ((L.subgroupOf M : Subgroup ↥M) : Set ↥M) ∨
       ∀ l ∈ L.subgroupOf M, v' * l * v'⁻¹ * l⁻¹ ∈ pPrimeCore 2 ↥M := by
     rcases hJN with h | h
@@ -210,7 +169,7 @@ theorem F3S7.false_of_lemma51eOdd (h51e : Harris82Lemma51eOdd) {Y : Type} [Group
   obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv Y
   have hchY : IsSimpleChevalleyOver p ((Y ⧸ pPrimeCore 2 Y) ⧸ center (Y ⧸ pPrimeCore 2 Y)) := by
     obtain ⟨τ, n, f, hm⟩ := hch
-    exact ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩
+    exact ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv eZ hm⟩
   have hπ1 : ∀ y : Y, π y = 1 ↔ ρ y ∈ center (Y ⧸ pPrimeCore 2 Y) := fun y =>
     QuotientGroup.eq_one_iff (ρ y)
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
@@ -218,7 +177,7 @@ theorem F3S7.false_of_lemma51eOdd (h51e : Harris82Lemma51eOdd) {Y : Type} [Group
     apply orderOf_eq_prime
     · rw [← map_pow, sq, htt, map_one]
     · exact fun h1 => htZ ((hπ1 t).mp h1)
-  have hOJ := odd_card_pPrimeCore_two ↥J
+  have hOJ := OddStandard.ThmC.O2.A8.oc_odd_card ↥J
   have htJc : (⟨t, htJ⟩ : ↥J) ∈ center ↥J := mem_center_of_le_centralizer hJ.1 htJ
   have ht' : orderOf (⟨t, htJ⟩ : ↥J) = 2 := by rw [Subgroup.orderOf_mk]; exact ht
   have htbar1 : (QuotientGroup.mk (⟨t, htJ⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) ≠ 1 := fun h1 => by
@@ -260,7 +219,7 @@ theorem F3S7.false_of_lemma51eOdd (h51e : Harris82Lemma51eOdd) {Y : Type} [Group
       rw [QuotientGroup.mk'_apply, h1, orderOf_one] at h2
       exact absurd h2 (by norm_num)
     have hZ2 : Nat.card ↥(center (↥J ⧸ pPrimeCore 2 ↥J)) = 2 := hcov.2.1
-    have hxt := T23.eq_of_ne_one_of_card_two hZ2 (a := ⟨_, hxc⟩) (b := ⟨_, htbarc⟩)
+    have hxt := eq_of_ne_one_of_card_two hZ2 (a := ⟨_, hxc⟩) (b := ⟨_, htbarc⟩)
       (fun h => hx1 (congrArg Subtype.val h)) (fun h => htbar1 (congrArg Subtype.val h))
     have hxt' : (QuotientGroup.mk x : ↥J ⧸ pPrimeCore 2 ↥J) = QuotientGroup.mk ⟨t, htJ⟩ :=
       congrArg Subtype.val hxt
@@ -289,7 +248,7 @@ theorem F3S7.false_of_lemma51eOdd (h51e : Harris82Lemma51eOdd) {Y : Type} [Group
     have hc' : c * t = t * c := mem_centralizer_singleton_iff.mp hc
     change π c ∈ centralizer ({π t} : Set _)
     rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
-  have hCρ : C.map ρ = centralizer {ρ t} := map_centralizer_eq (odd_card_pPrimeCore_two Y) htt
+  have hCρ : C.map ρ = centralizer {ρ t} := map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card Y) htt
   have hC0n : ((C.map π).subgroupOf Ct).Normal := by
     rw [normal_subgroupOf_iff hC0]
     rintro _ b ⟨c, hc, rfl⟩ hb
@@ -336,7 +295,7 @@ theorem F3S7.false_of_lemma51eOdd (h51e : Harris82Lemma51eOdd) {Y : Type} [Group
   have hγn : γ.range.Normal := by rw [hγr]; exact hC0n
   have hJle : Jt ≤ Ct := (map_mono hJ.1).trans hC0
   have hsub : (Jt.subgroupOf Ct).IsSubnormal := by
-    have h1 := isSubnormal_map_of_range_normal γ hγn hJ.2.1
+    have h1 := isSubnormal_map_of_normal_range γ hγn hJ.2.1
     convert h1 using 1
     ext ⟨y, hy⟩
     constructor
@@ -345,7 +304,7 @@ theorem F3S7.false_of_lemma51eOdd (h51e : Harris82Lemma51eOdd) {Y : Type} [Group
     · rintro ⟨c, hc, hcy⟩
       exact ⟨c, hc, congrArg Subtype.val hcy⟩
   exact h51e _ p hp hp2 hchY (π t) hπt Jt ⟨hJle, hsub, hJq⟩ ⟨t, htJ, rfl⟩ r hr
-    (isCoverOf_of_mulEquiv eJ hcov)
+    (S74.isCoverOf_congr eJ hcov)
 
 variable {z : G} {L : Subgroup G}
 
@@ -396,13 +355,13 @@ theorem S7Config.step1 (hI : S7Inputs) (h : S7Config G z L) {τ : G} (hτ : orde
   by_contra hZ
   have hle : K ⊓ centralizer {z} ≤ centralizer {τ} ⊓ centralizer {z} := inf_le_inf_right _ hKc.1
   have hJK' : IsTwoComponentIn J (K ⊓ centralizer {z}) :=
-    ⟨le_inf hJKle (hJ'.1.trans inf_le_right), L219.isSubnormal_subgroupOf_of_le hle hJ'.2.1,
+    ⟨le_inf hJKle (hJ'.1.trans inf_le_right), subgroupOf_isSubnormal_of_le hle hJ'.2.1,
       hJ'.2.2⟩
   have hKtop : K ≠ ⊤ := fun ht =>
     centralizer_ne_top_of_simple h.nonab hτ (top_unique (ht ▸ hKc.1))
   have hMJ : IsMTypeSchur 3 ↥J := isMTypeSchur_of_bar_equiv h.hM hJ.2.2 e.symm
   have hcovJ : IsCoverOf .POmegaOdd 3 3 1 2 (↥J ⧸ pPrimeCore 2 ↥J) :=
-    isCoverOf_of_mulEquiv e.symm h.hcov
+    S74.isCoverOf_congr e.symm h.hcov
   have hIJ : InductionTypeField 3 ↥J := ⟨1, le_rfl, .inl hcovJ⟩
   have hch := isSimpleChevalleyOver_of_knownRow hI.known h.kProper hKtop hKc.2.2 hzK h.hz hJK'
     hzJ Nat.prime_three (by norm_num) hMJ hIJ
@@ -410,7 +369,7 @@ theorem S7Config.step1 (hI : S7Inputs) (h : S7Config G z L) {τ : G} (hτ : orde
   let eJ : ↥(J.subgroupOf K) ≃* ↥J := subgroupOfEquivOfLe hJKle
   exact F3S7.false_of_lemma51eOdd hI.l51e hKc.2.2 Nat.prime_three (by norm_num) hch hz' hZ
     (isTwoComponentIn_subgroupOf_inf hzK hJK') hzJ le_rfl
-    (isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eJ.symm (pPrimeCore_map_iso 2 eJ.symm)) hcovJ)
+    (S74.isCoverOf_congr (QuotientGroup.congr _ _ eJ.symm (pPrimeCore_map_iso 2 eJ.symm)) hcovJ)
 
 end CertifiedSmall
 
@@ -444,7 +403,7 @@ theorem S7Config.false_of_slTwo (hI : S7Inputs) (h : S7Config G z L) {j : G}
     exact F3S7.false_of_fourGroupThree hI h.nonab h.kProper h.notCat hj h.hz hne hzj
       (inf_comm (centralizer {z}) (centralizer {j}) ▸ hJ)
       (inf_comm (centralizer {z}) (centralizer {j}) ▸ hJ') hjJ hzJ' e le_rfl
-      (isCoverOf_of_mulEquiv e'.symm h.hcov)
+      (S74.isCoverOf_congr e'.symm h.hcov)
 
 theorem S7Config.eq_of_isCoverOf (hI : S7Inputs) (h : S7Config G z L) {L' : Subgroup G}
     (hL' : IsTwoComponentIn L' (centralizer {z}))
@@ -452,7 +411,7 @@ theorem S7Config.eq_of_isCoverOf (hI : S7Inputs) (h : S7Config G z L) {L' : Subg
   by_contra hne
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hcomp, -, ⟨E⟩⟩ := hatIn_spec hL'
-  have hcovh : IsCoverOf .POmegaOdd 3 3 1 2 ↥(hatIn z L') := isCoverOf_of_mulEquiv E hcov'
+  have hcovh : IsCoverOf .POmegaOdd 3 3 1 2 ↥(hatIn z L') := S74.isCoverOf_congr E hcov'
   obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := nonempty_mulEquiv_spinSeven_three (by norm_num) hcovh
   have hK' : Nat.card K = 3 ^ 1 := by rw [hK, pow_one]
   obtain ⟨-, hz1, hzc, htt, ht1, htc, -, -, -, -⟩ :=
@@ -532,7 +491,7 @@ theorem S7Config.normal (hI : S7Inputs) (h : S7Config G z L) :
   have hgz : g * z * g⁻¹ = z := by
     rw [mem_centralizer_singleton_iff.mp hg, mul_inv_cancel_right]
   have h2 : (centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom = centralizer {z} := by
-    rw [map_centralizer_singleton_mulEquiv, MulAut.conj_apply, hgz]
+    rw [lmap_centralizer, MulAut.conj_apply, hgz]
   have hLg : IsTwoComponentIn (L.map (MulAut.conj g).toMonoidHom) (centralizer {z}) := by
     have h1 := L35.isTwoComponentIn_map_of_injective (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective h.hL
@@ -540,7 +499,7 @@ theorem S7Config.normal (hI : S7Inputs) (h : S7Config G z L) :
   let eg : ↥L ≃* ↥(L.map (MulAut.conj g).toMonoidHom) :=
     L.equivMapOfInjective _ (MulAut.conj g).injective
   have heq := h.eq_of_isCoverOf hI hLg
-    (isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov)
+    (S74.isCoverOf_congr (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov)
   rw [← heq]
   exact ⟨l, hl, rfl⟩
 
@@ -564,7 +523,7 @@ theorem S7Config.characteristic (hI : S7Inputs) (h : S7Config G z L) :
       (((L.subgroupOf (centralizer {z})).map φ.toMonoidHom).equivMapOfInjective _
         (centralizer {z}).subtype_injective)
   have heq := h.eq_of_isCoverOf hI hG
-    (isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ ε (pPrimeCore_map_iso 2 ε)) h.hcov)
+    (S74.isCoverOf_congr (QuotientGroup.congr _ _ ε (pPrimeCore_map_iso 2 ε)) h.hcov)
   apply map_injective (centralizer ({z} : Set G)).subtype_injective
   rw [heq, subgroupOf_map_subtype, inf_eq_left.mpr h.hL.1]
 

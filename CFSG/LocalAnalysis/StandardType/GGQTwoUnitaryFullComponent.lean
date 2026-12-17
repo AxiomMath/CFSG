@@ -56,7 +56,7 @@ theorem four_dvd_image_of_full_unitary {G : Type} [Group G] [Finite G]
       have hr1 : r = 1 := by simpa using congrArg θ hpre1
       simp [hr1]
     · exact bot_le
-  have hc : Function.Injective c := CFSG.mulAutConj_injective_of_center_eq_bot hZR
+  have hc : Function.Injective c := conj_injective_of_center_bot hZR
   have hconj : ∀ (β : MulAut R) (r : R), c (β r) = β * c r * β⁻¹ := by
     intro β r
     ext y

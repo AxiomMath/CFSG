@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitTheorem1
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitIntrinsic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -13,9 +14,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1
 
 open CFSG Subgroup
 open scoped MatrixGroups
-
-theorem pow_twelve_SL23 : ∀ x : SL(2, ZMod 3), x ^ 12 = 1 := by
-  decide
 
 theorem nonempty_quaternion_of_card_eq_eight {P : Subgroup SL(2, ZMod 3)} (hP : Nat.card P = 8) :
     Nonempty (↥P ≃* QuaternionGroup 2) := by
@@ -44,7 +42,7 @@ theorem nonempty_quaternion_of_card_eq_eight {P : Subgroup SL(2, ZMod 3)} (hP : 
     obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥P)
     rw [hP] at hg
     have h12 : orderOf ((g : ↥P) : SL(2, ZMod 3)) ∣ 12 :=
-      orderOf_dvd_of_pow_eq_one (pow_twelve_SL23 _)
+      orderOf_dvd_of_pow_eq_one (sl2_three_pow_twelve _)
     rw [Subgroup.orderOf_coe, hg] at h12
     exact absurd h12 (by norm_num)
   · have hcard := Nat.card_congr φ.toEquiv
@@ -65,7 +63,7 @@ theorem oddLieType_or_m11_of_intrinsic_slTwoThree
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := centralizer ({u} : Set G)
   have hsub : Open.IsSubnormal J C := by
-    have h := Components.chain_of_mathlib_subnormal hJs
+    have h := Open.IsSubnormal.of_mathlib hJs
     have hmap : ∀ {H K : Subgroup ↥C}, Open.IsSubnormal H K →
         Open.IsSubnormal (H.map C.subtype) (K.map C.subtype) := by
       intro H K hHK
@@ -110,16 +108,16 @@ theorem oddLieType_or_m11_of_intrinsic_slTwoThree
     MulEquiv.ofBijective ρ ⟨hρi, π.subgroupMap_surjective _⟩
   have hcardJ : Nat.card ↥J = Nat.card ↥(pPrimeCore 2 ↥J) * 24 := by
     rw [card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥J), Nat.card_congr e₃.toEquiv,
-      card_specialLinearGroup_two_zmod_three, mul_comm]
+      sl23_card, mul_comm]
   have hS8 : Nat.card ↥(S : Subgroup ↥J) = 8 := by
     rw [Sylow.card_eq_multiplicity, hcardJ]
     have hodd : ¬ 2 ∣ Nat.card ↥(pPrimeCore 2 ↥J) :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
     have hpos : Nat.card ↥(pPrimeCore 2 ↥J) ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul hpos (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, zero_add,
       show (24 : ℕ) = 2 ^ 3 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     simp
   have hP8 : Nat.card ↥P = 8 := by rw [← Nat.card_congr eSP.toEquiv, hS8]

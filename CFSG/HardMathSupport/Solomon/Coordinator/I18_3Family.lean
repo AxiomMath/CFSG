@@ -42,13 +42,6 @@ theorem i183_le_normalizer_biSup {H : Subgroup G} {S : Set (Subgroup G)}
     H ≤ Subgroup.normalizer ((⨆ L ∈ S, L : Subgroup G) : Set G) :=
   fun _ hg => i183_mem_normalizer_biSup fun L hL => h L hL hg
 
-theorem i183_mem_normalizer_sup {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at hA hB ⊢
-  unfold GLBConj at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem i183_mem_normalizer_inf {g : G} {A B : Subgroup G}
     (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
     g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
@@ -84,10 +77,10 @@ theorem i183_le_of_commutator {p : ℕ} {X L J T : Subgroup G} (hL : GLAPCompone
     rw [← barX_commutator p hJX hL.1]
     exact barX_mono p (le_inf hT hJLL)
   have hcomm_ne : ⁅barX p X J, barX p X L⁆ ≠ ⊥ := by
-    rw [← barX_commutator p hJX hL.1, Ne, i183_barX_eq_bot_iff (commutator_le_of_le' hJX hL.1)]
+    rw [← barX_commutator p hJX hL.1, Ne, i183_barX_eq_bot_iff (Subgroup.commutator_le_of_le hJX hL.1)]
     exact hne
   have hLq : CFSG.Open.IsQuasisimple ↥(barX p X L) := hL.2.2.1.2.2
-  rcases Quasisimple.normal_le_center_or_eq_top hLq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLq
       ((barX p X (T ⊓ L)).subgroupOf (barX p X L)) with hc | ht
   · exfalso
     have h1 : ⁅⁅barX p X J, barX p X L⁆, barX p X L⁆ = ⊥ := by
@@ -168,10 +161,10 @@ variable {G : Type} [Group G] [Finite G]
 theorem i183_le_iSup_family {p : ℕ} (hp : p.Prime) {X Y J : Subgroup G}
     (hJ : GLAPComponent p Y J) (hJL : J ≤ GLAPLayer p X) :
     J ≤ ⨆ L ∈ i183Family p X J, L := by
-  have hJX : J ≤ X := hJL.trans (i183_glaPLayer_le p X)
+  have hJX : J ≤ X := hJL.trans (LocalBalance.Lemma210Ns.K1a_layer_le p X)
   have hlay : barX p X J ≤ Layer.subgroup (↥X ⧸ GLAPPrimeCore p ↥X) := by
-    refine (barX_mono p hJL).trans ((i183_barX_le_iff (i183_glaPLayer_le p X)).2 ?_)
-    exact sSup_le fun L hL => (i183_barX_le_iff hL.1).1 (Layer.component_le hL.2.2.1)
+    refine (barX_mono p hJL).trans ((Prop95Parts.barX_le_iff (LocalBalance.Lemma210Ns.K1a_layer_le p X)).2 ?_)
+    exact sSup_le fun L hL => (Prop95Parts.barX_le_iff hL.1).1 (Layer.component_le hL.2.2.1)
   have hperf : ⁅barX p X J, barX p X J⁆ = barX p X J := by
     rw [← barX_commutator p hJX hJX, glaPComponent_perfect hJ]
   have h1 := le_layer_diff_of_perfect
@@ -182,7 +175,7 @@ theorem i183_le_iSup_family {p : ℕ} (hp : p.Prime) {X Y J : Subgroup G}
     obtain ⟨L, hL, rfl⟩ := exists_glaPComponent_barX_eq X hK.1
     refine barX_mono p (le_iSup₂_of_le L ⟨hL, fun hle => hK.2 ⟨hK.1, ?_⟩⟩ le_rfl)
     rw [← barX_commutator p hJX hL.1]
-    exact (i183_barX_eq_bot_iff (commutator_le_of_le' hJX hL.1)).2 hle
+    exact (i183_barX_eq_bot_iff (Subgroup.commutator_le_of_le hJX hL.1)).2 hle
   refine i183_le_of_le_sup hp hJ (i183_coprime_card_glaPPrimeCoreOf hp X)
     (i183_le_normalizer_biSup fun L hL => i183_glaPPrimeCoreOf_le_normalizer hL.1) ?_
   intro k hk
@@ -194,7 +187,7 @@ theorem i183_le_iSup_family {p : ℕ} (hp : p.Prime) {X Y J : Subgroup G}
 theorem i183_iSup_family_eq {p : ℕ} (hp : p.Prime) {X Y J : Subgroup G}
     (hJ : GLAPComponent p Y J) (hJL : J ≤ GLAPLayer p X) :
     (⨆ L ∈ i183Family p X J, L) = ⨆ g ∈ GLAPLayer p X, GLBConj g J := by
-  have hJX : J ≤ X := hJL.trans (i183_glaPLayer_le p X)
+  have hJX : J ≤ X := hJL.trans (LocalBalance.Lemma210Ns.K1a_layer_le p X)
   have hJT : J ≤ ⨆ g ∈ GLAPLayer p X, GLBConj g J :=
     le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) (gLBConj_one J).ge
   have hTn : GLAPLayer p X ≤

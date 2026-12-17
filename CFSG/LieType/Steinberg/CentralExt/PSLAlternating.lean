@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.PSLSmall
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem psl_two_nine_hopfMultiplier :
   obtain ⟨e⟩ := unique_field_nine_projective_linear_alternating_six_isomorphism (GaloisField 3 2)
     hcard
   have hperf : Group.IsPerfect PSL(2, GaloisField 3 2) :=
-    LinearGroups.linear_projective_perfect le_rfl (Or.inr (SL2Closed.exists_four_of_five_le
+    LinearGroups.linear_projective_perfect le_rfl (Or.inr (exists_card_eq_four
       (by rw [← Fintype.card_eq_nat_card, hcard]; norm_num)))
   refine ⟨Group.IsPerfect.commutator_eq_top, ?_⟩
   obtain ⟨hcyc, hc6⟩ := CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_six

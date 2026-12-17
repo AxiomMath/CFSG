@@ -11,14 +11,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 variable {V : Type*} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-theorem commV_sup_le (A B : Subgroup (MulAut V)) : commV (A ⊔ B) ≤ commV A ⊔ commV B :=
-  CFSG.Quasithin.FixVLat.commV_sup_le A B
-
-omit [Finite V] in
-theorem commV_sup (A B : Subgroup (MulAut V)) : commV (A ⊔ B) = commV A ⊔ commV B :=
-  le_antisymm (commV_sup_le A B) (sup_le (commV_mono le_sup_left) (commV_mono le_sup_right))
-
-omit [Finite V] in
 theorem mem_four_subgroups {a b y : MulAut V} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
     (hab : a * b = b * a) {i j : ℤ} (hy : y = a ^ i * b ^ j) (hy1 : y ≠ 1) :
     y ∈ Subgroup.zpowers a ∨ y ∈ Subgroup.zpowers b ∨ y ∈ Subgroup.zpowers (a * b) ∨
@@ -196,17 +188,17 @@ theorem pattern_E9 (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ X
   obtain ⟨-, -, -, hev_ab⟩ := commV_card_three hV hcard_ab
   obtain ⟨-, -, -, hev_abb⟩ := commV_card_three hV hcard_abb
   have hle_ab : rk (commV (Subgroup.zpowers (a * b))) ≤ rk (commV E) :=
-    rk_mono (commV_mono (Subgroup.zpowers_le.mpr habE))
+    rk_mono (H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr habE))
   have hle_abb : rk (commV (Subgroup.zpowers (a * b * b))) ≤ rk (commV E) :=
-    rk_mono (commV_mono (Subgroup.zpowers_le.mpr habbE))
+    rk_mono (H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr habbE))
   have hle8 : rk (commV E) ≤ 8 := by
     have h1 : rk (commV E) ≤
         rk (commV (Subgroup.zpowers a) ⊔ commV (Subgroup.zpowers b) : Subgroup V) := by
-      rw [hE, commV_sup]
+      rw [hE, B19.commV_sup]
     have h2 := rk_sup_add_rk_inf (commV (Subgroup.zpowers a)) (commV (Subgroup.zpowers b))
     omega
   have hge4 : 4 ≤ rk (commV E) := by
-    have := rk_mono (commV_mono (Subgroup.zpowers_le.mpr haE))
+    have := rk_mono (H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr haE))
     omega
   have hRE5 : 5 ≤ rk (commV E) := by
     by_contra hlt
@@ -215,7 +207,7 @@ theorem pattern_E9 (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ X
       coprime_decomp hEodd hV (W := ⊤) (fun _ _ w _ => Subgroup.mem_top _)
     rw [← commV_eq_commSub, top_inf_eq] at hdec1 hdec2
     have hEU : ∀ g ∈ E, ∀ u ∈ commV E, g u ∈ commV E := fun g hg u hu =>
-      commV_smul_mem (fun p hp => by
+      commV_apply_mem_of_normalizes (fun p hp => by
         rw [hEcomm g hg p hp, mul_inv_cancel_right]
         exact hp) hu
     have hEC : ∀ g ∈ E, ∀ v ∈ fixV E, g v = v := fun g hg v hv => hv g hg

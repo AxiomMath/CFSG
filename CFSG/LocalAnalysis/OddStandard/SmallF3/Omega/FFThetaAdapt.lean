@@ -17,15 +17,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {G : Type} [Group G] {L : Subgroup G}
 
-private theorem aux_projOrthToProjSim_projSimAct (δ : ProjSim Q) (y : ProjOrth Q) :
-    projOrthToProjSim Q (projSimAct Q δ y) = δ * projOrthToProjSim Q y * δ⁻¹ := by
-  obtain ⟨γ, rfl⟩ := QuotientGroup.mk_surjective δ
-  obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective (piGroup Q) y
-  change QuotientGroup.mk (orthToSim Q (simAct Q γ t)) =
-    QuotientGroup.mk γ * QuotientGroup.mk (orthToSim Q t) * (QuotientGroup.mk γ)⁻¹
-  rw [sec9u_orthToSim_simAct, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-
 private theorem aux_projSimAct_mul_inv_apply (y : ProjSim Q) (w : ProjOrth Q) :
     projSimAct Q y (projSimAct Q y⁻¹ w) = w := by
   rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]

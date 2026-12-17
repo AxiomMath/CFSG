@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.F134LieOddHeis
 public import CFSG.LinearAlgebra.LinearGroups.QuadraticActions
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,25 +21,6 @@ theorem eq_one_of_norms {G : Type*} [CommGroup G] (h2 : ∀ x : G, x * x = 1)
   rw [h1, h2', h3, h4, h5] at e
   simp only [h2, mul_one] at e
   exact e.symm
-
-theorem commute_of_sq_eq_one {G : Type*} [Group G] {W : Subgroup G} (hW2 : ∀ w ∈ W, w ^ 2 = 1) :
-    ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
-  intro a ha b hb
-  have hinv : ∀ w ∈ W, w⁻¹ = w := fun w hw =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hW2 w hw)
-  have hab := hW2 _ (mul_mem ha hb)
-  rw [sq] at hab
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b * a := by rw [_root_.mul_inv_rev, hinv a ha, hinv b hb]
-
-theorem mem_normalizer_of_conj {G : Type*} [Group G] {R : Subgroup G} {g : G}
-    (h1 : ∀ r ∈ R, g * r * g⁻¹ ∈ R) (h2 : ∀ r ∈ R, g⁻¹ * r * g⁻¹⁻¹ ∈ R) :
-    g ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨h1 r, fun hr => ?_⟩
-  have := h2 _ hr
-  rwa [show g⁻¹ * (g * r * g⁻¹) * g⁻¹⁻¹ = r by group] at this
 
 variable {K : Type} [Field K] {H : Subgroup (GL (Fin 3) K)} {M : Subgroup Kˣ}
 
@@ -150,7 +133,7 @@ omit h hstd hx₀ hx₀T in
 theorem exists_norm_ne_one {W : Subgroup (StatedProj H)} (hW2 : ∀ w ∈ W, w ^ 2 = 1)
     (hPW : ∀ y ∈ P, ∀ w ∈ W, y * w * y⁻¹ ∈ W) {w : StatedProj H} (hw : w ∈ W) (hw1 : w ≠ 1) :
     ∃ y ∈ P, y ≠ 1 ∧ ∃ v ∈ W, norm3 y v ≠ 1 := by
-  have hWab := commute_of_sq_eq_one hW2
+  have hWab := HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hW2
   obtain ⟨a, ha, ha1⟩ : ∃ a ∈ P, a ≠ 1 := by
     by_contra hcon
     push Not at hcon
@@ -214,7 +197,7 @@ theorem exists_centralizes_of_elemAbelian {W : Subgroup (StatedProj H)} (hW1 : W
     ∃ y ∈ P, y ≠ 1 ∧ (∀ w ∈ W, y * w = w * y) ∧
       ∀ c₁ c₂ : StatedProj H, (∀ w ∈ W, c₁ * w = w * c₁) → (∀ w ∈ W, c₂ * w = w * c₂) →
         c₁ * c₂ = c₂ * c₁ := by
-  have hWab := commute_of_sq_eq_one hW2
+  have hWab := HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hW2
   obtain ⟨w, hw, hw1⟩ : ∃ w ∈ W, w ≠ 1 := by
     by_contra hcon
     push Not at hcon
@@ -431,7 +414,7 @@ theorem nontoral {U : Subgroup (StatedProj H)} (hU : IsPGroup 2 U) (hU16 : 16 �
   apply hnot
   intro u hu y hy
   rw [← hsup] at hy ⊢
-  exact conj_mem_sup (fun a ha => Subgroup.mem_sup_left (hR'n u (hUG hu) a ha))
+  exact mono_conj_mem_sup (fun a ha => Subgroup.mem_sup_left (hR'n u (hUG hu) a ha))
     (fun b hb => Subgroup.mem_sup_right (hRn u (hUG hu) b hb)) y hy
 
 end HeisMain

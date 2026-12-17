@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartOne.KP.MSectionMonster
 public import CFSG.RankThree.PartOne.KS.FischerSections
 public import CFSG.LocalAnalysis.GL83PartI.I713.Final
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64L3GenCore
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -26,7 +27,7 @@ theorem sporSectionFacts3_holds :
   have h2324 := CFSG.RankThree.PartOne.sectionsForceEvenRankFour_fi23_fi24prime
     CFSG.RankThree.PartOne.sectionsForceEvenRankFour_Fi22
     CFSG.RankThree.PartOne.hasSection_fi23_fi22 CFSG.RankThree.PartOne.hasSection_fi24prime_fi23
-  exact ⟨CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+  exact ⟨RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     CFSG.RankThree.PartOne.sectionsForceEvenRankFour_Fi22, h2324.1, h2324.2,
     CFSG.RankThree.PartOne.sectionsForceEvenRankFour_B,
     CFSG.RankThree.PartOne.simplePresentationM_sections_of_B_section

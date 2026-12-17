@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KYa
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.Models.PGLSimple
 public import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -84,7 +85,7 @@ theorem exists_inner_of_aut (hW : SporLocal W) (U : Subgroup Y) [U.Normal]
     rw [← h1, hw]
     rfl
   have hcenter : Subgroup.center W = ⊥ :=
-    center_eq_bot_of_simple_nonabelian hW.simple hW.nonabelian
+    center_eq_bot_of_simple' hW.simple hW.nonabelian
   have hw1 : w ≠ 1 := by
     intro h1
     obtain ⟨y, hy⟩ := hβnt

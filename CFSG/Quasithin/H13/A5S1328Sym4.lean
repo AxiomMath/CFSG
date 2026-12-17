@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5S1328Sym3
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 public import CFSG.Quasithin.Background.B2FactorizationR2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -111,7 +112,7 @@ theorem le_normalizer_Sp_sup {K : Subgroup G} (h : Hyp111R L K T) :
     L ⊔ T ⊔ borelOf K T ≤ Subgroup.normalizer ((L ⊔ Sp L K T ⊔ borelOf K T : Subgroup G) :
       Set G) := by
   have hTn : T ≤ Subgroup.normalizer ((L ⊔ Sp L K T ⊔ borelOf K T : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_sup S.T_le_NL (T_le_normalizer_Sp K))
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup S.T_le_NL (T_le_normalizer_Sp K))
       ((le_sup_right : T ≤ bigB L K T).trans (F1.bigB_le_normalizer_borelOf h).2)
   exact sup_le (sup_le ((le_sup_left.trans le_sup_left).trans Subgroup.le_normalizer) hTn)
     (le_sup_right.trans Subgroup.le_normalizer)
@@ -151,10 +152,10 @@ theorem hyp111_Sp {H K VH : Subgroup G} (S' : Setting G T K VH)
     by_contra hne
     set Y := L ⊔ K ⊔ Sp L K T with hY
     have hTY : T ≤ Subgroup.normalizer (Y : Set G) :=
-      F1.le_normalizer_sup (F1.le_normalizer_sup S.T_le_NL S'.T_le_NL) (T_le_normalizer_Sp K)
+      A1a.le_normalizer_sup (A1a.le_normalizer_sup S.T_le_NL S'.T_le_NL) (T_le_normalizer_Sp K)
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 Y : Set G)) :=
       ⟨pCoreOf 2 Y, hne, pCoreOf_isPGroup 2 Y, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hYN : Y ≤ M' := (le_normalizer_pCoreOf 2 Y).trans hle
     have hTN : T ≤ M' := (hTY.trans (normalizer_le_normalizer_pCoreOf 2 Y)).trans hle
     have hLT : L ⊔ T ≤ M' := sup_le (le_sup_left.trans (le_sup_left.trans hYN)) hTN

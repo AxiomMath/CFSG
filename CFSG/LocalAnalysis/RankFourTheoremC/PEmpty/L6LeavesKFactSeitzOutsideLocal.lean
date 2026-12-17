@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.Quasithin.H13.U3U33Fixed
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
 
 public section
 

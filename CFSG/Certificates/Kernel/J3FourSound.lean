@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.J3Four
 public import CFSG.Certificates.Kernel.YoshQ.TabNSound
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.YoshQ CFSG.KS.PF Subgroup
 
 @[expose] def PRep (n x : ℕ) (X : Equiv.Perm (Fin n)) : Prop :=
   ∀ q (hq : q < n), pg 13 (mask 13) x q = (X ⟨q, hq⟩ : ℕ)
-
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq (c : Bool) : Bool.rec (motive := fun _ => Bool) true false c = !c := by
-  cases c <;> rfl
 
 section Packed
 
@@ -70,7 +61,7 @@ theorem letOK_iff (m : ℕ) (w : List ℕ) : letOK m w = true ↔ ∀ a ∈ w, a
   induction w with
   | nil => simp [letOK]
   | cons a w ih =>
-    have e : letOK m (a :: w) = (Nat.blt a m && letOK m w) := bAnd_eq _ _
+    have e : letOK m (a :: w) = (Nat.blt a m && letOK m w) := KC.C690.gcBA _ _
     rw [e, Bool.and_eq_true, ih, Nat.blt_eq]
     simp
 
@@ -160,7 +151,7 @@ theorem conjGo_spec {G Gi : List ℕ} {x : ℕ} {pts : List ℕ} {m : ℕ} :
     have e : conjGo G Gi x pts m ((k, w) :: R) lo =
         bAnd(Nat.ble lo k, bAnd(letOK m w, bAnd(Nat.beq (keysN G Gi x pts w) k,
           conjGo G Gi x pts m R (k + 1)))) := rfl
-    rw [e, bAnd_eq, bAnd_eq, bAnd_eq] at h
+    rw [e, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at h
     simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     obtain ⟨ih1, ih2⟩ := conjGo_spec R (k + 1) h4
@@ -223,7 +214,7 @@ theorem powSq_rep {B A : Equiv.Perm (Fin 6156)} :
   | f + 1, b, e, acc, hB, hA => by
     change PRep 6156 (strictN (nIf(Nat.beq (Nat.land e 1) 1, pmN 6156 13 b acc, acc)) fun acc' =>
       strictN (pmN 6156 13 b b) fun b' => powSq f b' (e >>> 1) acc') _
-    rw [strictN_eq', strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
     have hBB := prep_pmN (by decide) hB hB
     have key : e % 2 ^ (f + 1) = 2 * ((e >>> 1) % 2 ^ f) + e % 2 := by
       rw [Nat.shiftRight_eq_div_pow, pow_one, pow_succ, mul_comm (2 ^ f) 2, Nat.mod_mul]
@@ -248,7 +239,7 @@ theorem ordOK_sound {x p : ℕ} {X : Equiv.Perm (Fin 6156)} (hx : PRep 6156 x X)
   have e : ordOK x p = (Nat.blt p 32 && (eqN 6156 13 (powSq 5 x p (pidn 6156 13)) (pidn 6156 13) &&
       !eqN 6156 13 x (pidn 6156 13))) := by
     unfold ordOK
-    rw [bIf_eq, bAnd_eq, bAnd_eq]
+    rw [KC.TitsDSound.bNotD, KC.C690.gcBA, KC.C690.gcBA]
   rw [e] at h
   simp only [Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true'] at h
   obtain ⟨hp, hpow, hne⟩ := h
@@ -266,7 +257,7 @@ theorem commAll_spec {t : ℕ} {T : Equiv.Perm (Fin 6156)} {σ : ℕ → Equiv.P
   | [], _, _ => by simp
   | g :: G, hG, h => by
     have e : commAll t (g :: G) = (eqN 6156 13 (pmN 6156 13 t g) (pmN 6156 13 g t) &&
-        commAll t G) := bAnd_eq _ _
+        commAll t G) := KC.C690.gcBA _ _
     rw [e, Bool.and_eq_true] at h
     have hg := hG 0 (by simp)
     intro i hi
@@ -284,7 +275,7 @@ theorem centralOK_sound {G : List ℕ} {t : ℕ} {T : Equiv.Perm (Fin 6156)}
   have e : centralOK G t = (commAll t G && (eqN 6156 13 (pmN 6156 13 t t) (pidn 6156 13) &&
       !eqN 6156 13 t (pidn 6156 13))) := by
     unfold centralOK
-    rw [bIf_eq, bAnd_eq, bAnd_eq]
+    rw [KC.TitsDSound.bNotD, KC.C690.gcBA, KC.C690.gcBA]
   rw [e] at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3⟩ := h
@@ -305,7 +296,7 @@ theorem rowK_sound {G Gi wx : List ℕ} {p : ℕ} {pts : List ℕ} {R : List (�
   have e : rowK G Gi wx p pts R c = (Nat.beq (lenR R) c && (letOK (lenN G) wx &&
       (ordOK (wordN G wx) p && conjOK G Gi (wordN G wx) pts R))) := by
     unfold rowK
-    rw [strictB_eq', bAnd_eq, bAnd_eq, bAnd_eq]
+    rw [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA]
   rw [e] at h
   simp only [Bool.and_eq_true, Nat.beq_eq, lenR_eq, lenN_eq] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
@@ -320,42 +311,6 @@ theorem rowK_sound {G Gi wx : List ℕ} {p : ℕ} {pts : List ℕ} {R : List (�
 section Groups
 
 variable {G : Type*} [Group G]
-
-theorem card_cent_le (K : Subgroup G) [Finite K] {x : G} {m : ℕ}
-    (hm : m ≤ Nat.card {y | ∃ k ∈ K, y = k⁻¹ * x * k}) :
-    Nat.card ↥(K ⊓ centralizer {x}) * m ≤ Nat.card K := by
-  set S := {y | ∃ k ∈ K, y = k⁻¹ * x * k}
-  have hS : ∀ y : S, ∃ k : K, (y : G) = (k : G)⁻¹ * x * k := fun y => by
-    obtain ⟨k, hk, e⟩ := y.2
-    exact ⟨⟨k, hk⟩, e⟩
-  choose kf hkf using hS
-  let F : ↥(K ⊓ centralizer {x}) × S → K := fun cy =>
-    ⟨cy.1 * kf cy.2, K.mul_mem (mem_inf.1 cy.1.2).1 (kf cy.2).2⟩
-  have hF : Function.Injective F := by
-    rintro ⟨c, y⟩ ⟨c', y'⟩ e
-    have e' : (c : G) * kf y = c' * kf y' := congrArg Subtype.val e
-    have hc : x * c = c * x := (mem_centralizer_singleton_iff.1 (mem_inf.1 c.2).2).symm
-    have hc' : x * c' = c' * x := (mem_centralizer_singleton_iff.1 (mem_inf.1 c'.2).2).symm
-    have conj : ∀ (d : G) (k : G), x * d = d * x → (d * k)⁻¹ * x * (d * k) = k⁻¹ * x * k := by
-      intro d k hd
-      rw [mul_inv_rev, mul_assoc, mul_assoc, ← mul_assoc x, hd]
-      group
-    have hy : y = y' := by
-      apply Subtype.ext
-      calc (y : G) = (kf y : G)⁻¹ * x * kf y := hkf y
-        _ = ((c : G) * kf y)⁻¹ * x * ((c : G) * kf y) := (conj c _ hc).symm
-        _ = ((c' : G) * kf y')⁻¹ * x * ((c' : G) * kf y') := by rw [e']
-        _ = (kf y' : G)⁻¹ * x * kf y' := conj c' _ hc'
-        _ = y' := (hkf y').symm
-    subst hy
-    have : (c : G) = c' := mul_right_cancel e'
-    rw [Subtype.ext this]
-  have hfin : Finite (↥(K ⊓ centralizer {x}) × S) := Finite.of_injective F hF
-  have := Nat.card_le_card_of_injective F hF
-  rw [Nat.card_prod] at this
-  calc Nat.card ↥(K ⊓ centralizer {x}) * m ≤ Nat.card ↥(K ⊓ centralizer {x}) * Nat.card S :=
-        Nat.mul_le_mul_left _ hm
-    _ ≤ _ := this
 
 theorem eq_one_of_card_le (C : Subgroup G) [Finite C] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {x : G} (hx : x ∈ C) (hox : orderOf x = p) (hC : Nat.card C ≤ p) :
@@ -436,7 +391,7 @@ theorem pgroup23_of_sylow (K : Subgroup G) [Finite K] {p a b : ℕ} (hp : p.Prim
       · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
       · exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h))
     have hfac : (Nat.card K).factorization p = 1 := by
-      rw [hK, Nat.factorization_mul (by positivity) hp.ne_zero, Finsupp.add_apply,
+      rw [hK, Nat.factorization_mul (by positivity) hp.ne_zero, add_apply,
         hp.factorization_self, Nat.factorization_eq_zero_of_not_dvd hnd]
     have cx : Nat.card (zpowers (⟨x, hx⟩ : K)) = p ^ (Nat.card K).factorization p := by
       rw [hfac, pow_one, Nat.card_zpowers, orderOf_mk, hox]

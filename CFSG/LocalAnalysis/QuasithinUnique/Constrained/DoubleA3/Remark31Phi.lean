@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Fstar
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -50,17 +53,13 @@ theorem commutatorElement_mem_comm {N : Subgroup G} {a b : G} :
   have : ⁅b, a⁆ = ⁅a, b⁆⁻¹ := (commutatorElement_inv a b).symm
   rw [this, N.inv_mem_iff]
 
-theorem isElemAbelian_sup_of_commute {X Y : Subgroup G} (hX : IsElemAbelian 2 X)
-    (hY : IsElemAbelian 2 Y) (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    IsElemAbelian 2 (X ⊔ Y) := CFSG.Open.IsElemAbelian.sup_of_commute hX hY hXY
-
 theorem isElemAbelian_conjR {X : Subgroup G} (hX : IsElemAbelian 2 X) (g : G) :
     IsElemAbelian 2 (conjR X g) := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
   · apply Subtype.ext
     have ha := mem_conjR.mp a.2
     have hb := mem_conjR.mp b.2
-    have h := elemAbelian_comm hX ha hb
+    have h := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hX ha hb
     have : g * ((a : G) * b) * g⁻¹ = g * ((b : G) * a) * g⁻¹ := by
       calc g * ((a : G) * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
         _ = (g * b * g⁻¹) * (g * a * g⁻¹) := h
@@ -190,7 +189,7 @@ theorem mem_frattiniOf_conj {R : Subgroup G} {g : G} (hg : g ∈ normalizer (R :
   obtain ⟨f, hf, rfl⟩ := hy
   set α := R.normalizerMonoidHom ⟨g, hg⟩ with hα
   have h1 : α f ∈ frattini ↥R := by
-    have := CFSG.QuasithinUnique.Setup.Campbell.frattini_map_equiv α
+    have := map_frattini_mulEquiv α
     rw [← this]
     exact ⟨f, hf, rfl⟩
   refine ⟨α f, h1, ?_⟩
@@ -228,7 +227,7 @@ theorem A3A3x.rank1₁ (hD : AppC.C56DoubleA3)
 
 theorem A3A3x.x_mem_normalizer_baum (hB : Basic31 T M H S L s)
     (hA : A3A3x T M H S L s x z₁ z₂) : x ∈ normalizer (baum S : Set G) :=
-  normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hA.cs.le_T hB.idx_T hA.x_mem)
+  normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hA.cs.le_T hB.idx_T hA.x_mem)
 
 theorem A3A3x.z₁_mem_commutator (hD : AppC.C56DoubleA3)
     (h27_1 : Lemma2_4_27_1A3) (hA : A3A3x T M H S L s x z₁ z₂) : z₁ ∈ ⁅baum S, baum S⁆ := by
@@ -261,8 +260,8 @@ theorem A3A3x.cross_comm (hD : AppC.C56DoubleA3)
       Subgroup.commutator_mem_commutator ha hb
     rw [h0] at this
     exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp this)
-  exact ⟨fun a ha b hb => key a (mem_sup_left ha) b (mem_sup_right hb),
-    fun a ha b hb => (key b (mem_sup_right hb) a (mem_sup_left ha)).symm⟩
+  exact ⟨fun a ha b hb => key a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb),
+    fun a ha b hb => (key b (Subgroup.mem_sup_right hb) a (Subgroup.mem_sup_left ha)).symm⟩
 
 theorem A3A3x.frattini_eq (hD : AppC.C56DoubleA3)
     (h27_1 : Lemma2_4_27_1A3) (hA : A3A3x T M H S L s x z₁ z₂) :
@@ -302,7 +301,7 @@ theorem A3A3x.frattini_eq (hD : AppC.C56DoubleA3)
   obtain ⟨hX1, hX2⟩ := hA.cross_comm hD h27_1
   have hBel : IsElemAbelian 2 (blockU0 S L) := by
     rw [hU0eq]
-    exact isElemAbelian_sup_of_commute hA.isA4.isElemAbelian_U hA.isA4s.isElemAbelian_U
+    exact S151S8.isElemAbelian_sup_of_comm hA.isA4.isElemAbelian_U hA.isA4s.isElemAbelian_U
       (fun a ha b hb => hA.comm_elem a (hA.isA4.le ha) b (hA.isA4s.le hb))
   have hCel : IsElemAbelian 2 (conjR (blockU0 S L) x) := isElemAbelian_conjR hBel x
   have hAB : ∀ a ∈ baumD S L, ∀ b ∈ blockU0 S L, ⁅a, b⁆ ∈ zpowers z₁ ⊔ zpowers z₂ := by
@@ -311,7 +310,7 @@ theorem A3A3x.frattini_eq (hD : AppC.C56DoubleA3)
   have hAC : ∀ a ∈ baumD S L, ∀ c ∈ conjR (blockU0 S L) x, ⁅a, c⁆ ∈ zpowers z₁ ⊔ zpowers z₂ := by
     intro a ha c hc
     have ha' : a ∈ blockD S L := by rw [← hbD]; exact ha
-    exact comm_mem_of_comm (hcommD a ha' c (mem_sup_right hc))
+    exact comm_mem_of_comm (hcommD a ha' c (Subgroup.mem_sup_right hc))
   have s1 : ∀ u ∈ blockU L, ∀ c ∈ conjR (blockU0 S L) x, ⁅u, c⁆ ∈ zpowers z₁ ⊔ zpowers z₂ := by
     intro u hu
     have : conjR (blockU0 S L) x ≤ commSub (baum S) (zpowers z₁ ⊔ zpowers z₂) hN u := by
@@ -320,7 +319,7 @@ theorem A3A3x.frattini_eq (hD : AppC.C56DoubleA3)
       · have h' : ⁅u, c⁆ ∈ ⁅blockU L, conjSubgroup (blockU L) x⁆ :=
           Subgroup.commutator_mem_commutator hu hc
         rw [hc1] at h'
-        exact mem_sup_left h'
+        exact Subgroup.mem_sup_left h'
       · exact comm_mem_of_comm (hX1 u hu c hc)
     exact fun c hc => (mem_commSub.mp (this hc)).2
   have s2 : ∀ u ∈ blockU2 L s, ∀ c ∈ conjR (blockU0 S L) x, ⁅u, c⁆ ∈ zpowers z₁ ⊔ zpowers z₂ := by
@@ -332,7 +331,7 @@ theorem A3A3x.frattini_eq (hD : AppC.C56DoubleA3)
       · have h' : ⁅u, c⁆ ∈ ⁅blockU2 L s, conjSubgroup (blockU2 L s) x⁆ :=
           Subgroup.commutator_mem_commutator hu hc
         rw [hc2] at h'
-        exact mem_sup_right h'
+        exact Subgroup.mem_sup_right h'
     exact fun c hc => (mem_commSub.mp (this hc)).2
   have hBC : ∀ b ∈ blockU0 S L, ∀ c ∈ conjR (blockU0 S L) x,
       ⁅b, c⁆ ∈ zpowers z₁ ⊔ zpowers z₂ := by
@@ -343,12 +342,12 @@ theorem A3A3x.frattini_eq (hD : AppC.C56DoubleA3)
         (fun u hu => ⟨hU₂B hu, commutatorElement_mem_comm.mp (s2 u hu c hc)⟩)
     exact commutatorElement_mem_comm.mp (mem_commSub.mp (this hb)).2
   have hAcomm : ∀ a ∈ baumD S L, ∀ a' ∈ baumD S L, ⁅a, a'⁆ ∈ zpowers z₁ ⊔ zpowers z₂ :=
-    fun a ha a' ha' => comm_mem_of_comm (elemAbelian_comm hDel ha ha')
+    fun a ha a' ha' => comm_mem_of_comm (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hDel ha ha')
   have hBcomm : ∀ b ∈ blockU0 S L, ∀ b' ∈ blockU0 S L, ⁅b, b'⁆ ∈ zpowers z₁ ⊔ zpowers z₂ :=
-    fun b hb b' hb' => comm_mem_of_comm (elemAbelian_comm hBel hb hb')
+    fun b hb b' hb' => comm_mem_of_comm (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hBel hb hb')
   have hCcomm : ∀ c ∈ conjR (blockU0 S L) x, ∀ c' ∈ conjR (blockU0 S L) x,
       ⁅c, c'⁆ ∈ zpowers z₁ ⊔ zpowers z₂ :=
-    fun c hc c' hc' => comm_mem_of_comm (elemAbelian_comm hCel hc hc')
+    fun c hc c' hc' => comm_mem_of_comm (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hCel hc hc')
   have hcommR := commutators_mem_of_generators hN hRgen hAcomm hBcomm hCcomm hAB hAC hBC
   have hsqR := sq_mem_of_generators hRgen hcommR
     (fun a ha => by rw [hDel.2 a ha]; exact Subgroup.one_mem _)
@@ -379,7 +378,7 @@ theorem A3A3x.relIndex_sOne (hD : AppC.C56DoubleA3)
   have hk : (baum S).relIndex (sOne S x) ≠ 1 := by
     intro h
     have : sOne S x ≤ baum S := Subgroup.relIndex_eq_one.mp h
-    exact hA.x_not_mem ((inf_le_left : baum S ≤ S) (this (mem_sup_right (Subgroup.mem_zpowers x))))
+    exact hA.x_not_mem ((inf_le_left : baum S ≤ S) (this (Subgroup.mem_sup_right (Subgroup.mem_zpowers x))))
   have hm : (sOne S x).relIndex T ≠ 1 := by
     intro h
     have hT : T ≤ sOne S x := Subgroup.relIndex_eq_one.mp h

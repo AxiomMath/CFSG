@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base8Nat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,26 +18,19 @@ private instance s16c11_v1_coreMod_commGroup (n : ℕ) : CommGroup ↥(G6.coreMo
   { (inferInstance : Group ↥(G6.coreMod n)) with
     mul_comm := fun a b => Subtype.ext (mul_comm (a : G6.PermMod n) (b : G6.PermMod n)) }
 
-private theorem s16c11_v1_permAct_allOnes (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    G6.permAct n σ (G6.allOnes n) = G6.allOnes n := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [G6.permAct_apply]
-  rfl
-
 private theorem s16c11_v1_permAct_of_mem_zpowers_allOnes {n : ℕ} {x : G6.PermMod n}
     (hx : x ∈ Subgroup.zpowers (G6.allOnes n)) (σ : Equiv.Perm (Fin n)) :
     G6.permAct n σ x = x := by
   obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [map_zpow, s16c11_v1_permAct_allOnes]
+  rw [map_zpow, s1611e3_permAct_allOnes]
 
-private theorem s16c11_v1_coreAct_of_mem_natKer {n : ℕ} {k : ↥(G6.coreMod n)}
+public theorem s16c11_v1_coreAct_of_mem_natKer {n : ℕ} {k : ↥(G6.coreMod n)}
     (hk : k ∈ G6.natKer n) (σ : Equiv.Perm (Fin n)) : G6.coreAct n σ k = k := by
   apply Subtype.ext
   rw [G6.coreAct_coe]
   exact s16c11_v1_permAct_of_mem_zpowers_allOnes (Subgroup.mem_comap.mp hk) σ
 
-private theorem s16c11_v1_toAdd_coreHeart_coreAct (n : ℕ) (σ : Equiv.Perm (Fin n))
+public theorem s16c11_v1_toAdd_coreHeart_coreAct (n : ℕ) (σ : Equiv.Perm (Fin n))
     (m : ↥(G6.coreMod n)) :
     Multiplicative.toAdd (coreHeart n (G6.coreAct n σ m)) =
       altAct σ (Multiplicative.toAdd (coreHeart n m)) :=
@@ -76,7 +71,7 @@ theorem s16c11_v1_coreA_fixed {n : ℕ} (hn : 3 ≤ n) {m : ↥(G6.coreMod n)}
   let i0 : Fin n := ⟨0, by omega⟩
   obtain ⟨c, hc⟩ : ∃ c : ZMod 2, ∀ i, Multiplicative.toAdd (m : G6.PermMod n) i = c :=
     ⟨_, fun i => hconst i i0⟩
-  rcases zmod_two_cases c with hc0 | hc1
+  rcases zmod2_cases c with hc0 | hc1
   · change (m : G6.PermMod n) ∈ Subgroup.zpowers (G6.allOnes n)
     have hm1 : (m : G6.PermMod n) = 1 := by
       apply Multiplicative.toAdd.injective
@@ -179,7 +174,7 @@ private theorem s16c11_v1_eq_top_of_pairCM_mem {n : ℕ}
         apply Subtype.ext
         apply Multiplicative.toAdd.injective
         funext p
-        rcases zmod_two_cases (Multiplicative.toAdd (m : G6.PermMod n) p) with h | h
+        rcases zmod2_cases (Multiplicative.toAdd (m : G6.PermMod n) p) with h | h
         · rw [h]; rfl
         · exact absurd h (hcon p))
     have hsum : ∑ p, Multiplicative.toAdd (m : G6.PermMod n) p = 0 :=
@@ -190,7 +185,7 @@ private theorem s16c11_v1_eq_top_of_pairCM_mem {n : ℕ}
       have hs : ∑ p, Multiplicative.toAdd (m : G6.PermMod n) p =
           Multiplicative.toAdd (m : G6.PermMod n) i :=
         Finset.sum_eq_single i (fun p _ hp => by
-          rcases zmod_two_cases (Multiplicative.toAdd (m : G6.PermMod n) p) with h | h
+          rcases zmod2_cases (Multiplicative.toAdd (m : G6.PermMod n) p) with h | h
           · exact h
           · exact absurd ⟨hp, h⟩ (hcon p)) (by simp)
       rw [hs, hi] at hsum
@@ -253,7 +248,7 @@ theorem s16c11_v1_coreA_invariant_hom {n : ℕ} (hn : 4 ≤ n) {M : Type} [Group
   have hpair : ∀ i j : Fin n, i ≠ j →
       ε (s16c11_v1_pairCM n i j) = ε (s16c11_v1_pairCM n i0 j0) := by
     intro i j hij
-    obtain ⟨σ, hσ, hσi, hσj⟩ := exists_even_pair hn hi0j0 hij
+    obtain ⟨σ, hσ, hσi, hσj⟩ := exists_alt_pair hn hi0j0 hij
     have h1 : ε (s16c11_v1_pairCM n i0 j0) = ε (s16c11_v1_pairCM n i j) := by
       have hσinv := h σ hσ (s16c11_v1_pairCM n i0 j0)
       rw [s16c11_v1_coreAct_pairCM n σ i0 j0, hσi, hσj] at hσinv

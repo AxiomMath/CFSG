@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GDefs
 import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.Foundations.Basic
 public import CFSG.Open.GLADefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Foundations.Basic_5
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,53 +17,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem a10t1_comp_A5_card : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h120 : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [h120] at h2
-  omega
-
-private theorem a10t1_comp_A5_nonab : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by simp [Equiv.Perm.mem_alternatingGroup]⟩,
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by simp [Equiv.Perm.mem_alternatingGroup]⟩, ?_⟩
-  decide
-
-private theorem a10t1_comp_A5_perfect : Group.IsPerfect (alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 5))) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := a10t1_comp_A5_nonab
-    apply hab
-    have hmem : a * b * a⁻¹ * b⁻¹ ∈ commutator (alternatingGroup (Fin 5)) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact h
-
-private theorem a10t1_comp_quasisimple {H : Type} [Group H] (e : H ≃* alternatingGroup (Fin 5)) :
-    CFSG.IsQuasisimple H := by
-  have : Group.IsPerfect (alternatingGroup (Fin 5)) := a10t1_comp_A5_perfect
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup H := e.isSimpleGroup
-  have : Group.IsPerfect H :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  have hc : Subgroup.center H = ⊥ := by
-    rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center H) with h | h
-    · exact h
-    · exact absurd (Subgroup.center_eq_top_iff.mp h) (Group.IsPerfect.not_isMulCommutative H)
-  have hsimp : IsSimpleGroup (H ⧸ Subgroup.center H) :=
-    MulEquiv.isSimpleGroup ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot)
-  have := hsimp
-  have hnc : ∃ a b : H ⧸ Subgroup.center H, a * b ≠ b * a := by
-    by_contra hcon
-    push Not at hcon
-    exact Group.IsPerfect.not_isMulCommutative (H ⧸ Subgroup.center H) ⟨⟨fun a b => hcon a b⟩⟩
-  unfold CFSG.IsQuasisimple
-  exact ⟨inferInstance, hsimp, hnc⟩
 
 private theorem a10t1_comp_pPrimeCore {H : Type} [Group H] [Finite H] (f : H →* alternatingGroup (Fin 5))
     (hf : Function.Surjective f) (hc : ¬ 5 ∣ Nat.card f.ker) :
@@ -75,19 +33,9 @@ private theorem a10t1_comp_pPrimeCore {H : Type} [Group H] [Finite H] (f : H →
     · exfalso
       have hd : Nat.card ((CFSG.pPrimeCore 5 H).map f) ∣ Nat.card (CFSG.pPrimeCore 5 H) :=
         Subgroup.card_map_dvd _ f
-      rw [h, Subgroup.card_top, a10t1_comp_A5_card] at hd
+      rw [h, Subgroup.card_top, card_alternatingGroup_fin_five] at hd
       exact hCc (dvd_trans (by norm_num) hd)
   · exact le_sSup ⟨f.normal_ker, (Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 hc⟩
-
-omit [Finite G] in
-private theorem a10t1_comp_le_normalizer {S H : Subgroup G} (h : ∀ s ∈ S, ∀ a ∈ H, s * a * s⁻¹ ∈ H) :
-    S ≤ Subgroup.normalizer (H : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨h s hs a, fun ha => ?_⟩
-  have := h s⁻¹ (S.inv_mem hs) _ ha
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 private theorem a10t1_comp_subnormal {W E₁ E₂ : Subgroup G} (hE₁ : E₁ ≤ W) (hE₂ : E₂ ≤ W)
@@ -96,14 +44,14 @@ private theorem a10t1_comp_subnormal {W E₁ E₂ : Subgroup G} (hE₁ : E₁ �
     (E₁.subgroupOf W).IsSubnormal := by
   have hsup : E₁ ⊔ E₂ ≤ W := sup_le hE₁ hE₂
   have hKn : ((E₁ ⊔ E₂).subgroupOf W).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hsup).2 (a10t1_comp_le_normalizer hW)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hsup).2 (le_normalizer_of_conj hW)
   have hle : E₁.subgroupOf W ≤ (E₁ ⊔ E₂).subgroupOf W := fun x hx =>
     Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.1 hx))
   refine Subgroup.IsSubnormal.step _ _ hle hKn.isSubnormal ?_
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle, ← Subgroup.subgroupOf_normalizer_eq hE₁]
   intro k hk
   have hle2 : E₁ ⊔ E₂ ≤ Subgroup.normalizer (E₁ : Set G) :=
-    sup_le Subgroup.le_normalizer (a10t1_comp_le_normalizer (S := E₂) h₂)
+    sup_le Subgroup.le_normalizer (le_normalizer_of_conj (T := E₂) h₂)
   exact hle2 (Subgroup.mem_subgroupOf.1 hk)
 
 omit [Finite G] in
@@ -169,7 +117,7 @@ private theorem a10t1_comp_one {W O E : Subgroup G} (hEW : E ≤ W)
   let e : ↥(E.subgroupOf W) ≃* ↥E := Subgroup.subgroupOfEquivOfLe hEW
   have hmap : (CFSG.pPrimeCore 5 ↥(E.subgroupOf W)).map e.toMonoidHom = CFSG.pPrimeCore 5 ↥E :=
     CFSG.pPrimeCore_map_iso 5 e
-  exact a10t1_comp_quasisimple ((QuotientGroup.congr _ _ e hmap).trans hiso)
+  exact GH74.QTGen4.DSGen4.isQuasisimple_of_mulEquiv_alt5 ((QuotientGroup.congr _ _ e hmap).trans hiso)
 
 omit [Finite G] in
 private theorem a10t1_comp_ne {O E₁ E₂ : Subgroup G}
@@ -179,7 +127,7 @@ private theorem a10t1_comp_ne {O E₁ E₂ : Subgroup G}
   intro heq
   subst heq
   obtain ⟨f, hf, hker⟩ := hA
-  obtain ⟨a, b, hab⟩ := a10t1_comp_A5_nonab
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   obtain ⟨x, rfl⟩ := hf a
   obtain ⟨y, rfl⟩ := hf b
   apply hab

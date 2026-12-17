@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22CentOrderCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowBase
+import Certificates.Kernel.Sporadic.Fi22.E2065
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ theorem fi22H_le
   rw [fi22H_eq_closure hc, Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
   have hjs : j < fi22CentStrongCount.getD c 0 := by
-    obtain ⟨-, -, -, hs, hg, -⟩ := fi22Cent_check
+    obtain ⟨-, -, -, hs, hg, -⟩ := CertificateChecks.KernelSpor.Fi22E2065.facts2065
     rw [hs]; rw [hg] at hj
     interval_cases c <;> simp at hj ⊢ <;> omega
   have hrep :

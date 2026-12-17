@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracSwap
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracLu
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracMod
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneTrans
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -98,7 +100,7 @@ theorem Z_le_centralizer_of_swap (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5In
   set E' : Subgroup X := E.map (MulAut.conj s).toMonoidHom with hE'
   have hE'c : Sec5Comp X n (normalizer (Z : Set X)) E' :=
     hEc.map_conj (Subgroup.le_normalizer hs.mem)
-  have hne : E ≠ E' := fun heq => hsE (mem_normalizer_of_map_conj_eq heq.symm)
+  have hne : E ≠ E' := fun heq => hsE (Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq.symm)
   have hzs := zStar_sup_eq_of_swap h hs hEc hE'c hne rfl
   set D : Subgroup X := K0 X n (normalizer (Z : Set X)) with hD
   have hEK : E ≤ D := le_sSup hEc
@@ -129,12 +131,12 @@ theorem Z_le_centralizer_of_swap (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5In
     (sup_le_sup_right hOE' _) (hzw hx)
   have hnormD : Subgroup.zpowers w' ≤ normalizer (oddCoreOf D : Set X) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_pPrimeCoreOf_of_mem hw'D
+    exact Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hw'D
   have hform : ∀ x ∈ Z, x ≠ 1 → x ∈ oddCoreOf D ⊔ Subgroup.zpowers w' →
       ∃ o ∈ oddCoreOf D, x = o * w' := by
     intro x hxZ hx1 hxP
     obtain ⟨o, ho, t, ht, rfl⟩ :=
-      (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing (oddCoreOf D) (Subgroup.zpowers w')
+      (mem_sup_of_normalizing (oddCoreOf D) (Subgroup.zpowers w')
         hnormD x).1 hxP
     rcases zpowers_eq_of_orderOf_two hw'.1 t ht with h1 | h1
     · exfalso

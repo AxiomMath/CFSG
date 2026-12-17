@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C1PackImage
 public import CFSG.Quasithin.Background.C1PackSchur
 public import CFSG.Quasithin.Background.C1PackLemmaK
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Quasi
 public import CFSG.HardMathSupport.Dickson.Bal207.Restate
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,28 +30,10 @@ variable {X : Type} [Group X]
     (↥(J.subgroupOf Y) ⧸ Subgroup.center ↥(J.subgroupOf Y)) ≃* (↥J ⧸ Subgroup.center ↥J) :=
   centerQuotEquiv (Subgroup.subgroupOfEquivOfLe hJY)
 
-theorem mem_normalizer_of_subgroupOf {J Y : Subgroup X} (hJY : J ≤ Y) {y : ↥Y}
-    (hy : y ∈ Subgroup.normalizer ((J.subgroupOf Y : Subgroup ↥Y) : Set ↥Y)) :
-    (y : X) ∈ Subgroup.normalizer (J : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have := (Subgroup.mem_normalizer_iff.1 hy ⟨h, hJY hh⟩).1 hh
-    simpa [Subgroup.mem_subgroupOf] using this
-  · intro hh
-    have hhY : h ∈ Y := by
-      have h1 : (y : X) * h * (y : X)⁻¹ ∈ Y := hJY hh
-      have := Y.mul_mem (Y.mul_mem (Y.inv_mem y.2) h1) y.2
-      simpa [mul_assoc] using this
-    have := (Subgroup.mem_normalizer_iff.1 hy ⟨h, hhY⟩).2
-      (by simpa [Subgroup.mem_subgroupOf] using hh)
-    simpa [Subgroup.mem_subgroupOf] using this
-
 theorem congr_actHom_subgroupOf {J Y : Subgroup X} (hJY : J ≤ Y) {y : ↥Y}
     (hy : y ∈ Subgroup.normalizer ((J.subgroupOf Y : Subgroup ↥Y) : Set ↥Y)) :
     MulAut.congr (subgroupOfCenterQuotEquiv hJY) (actHom (J.subgroupOf Y) ⟨y, hy⟩) =
-      actHom J ⟨(y : X), mem_normalizer_of_subgroupOf hJY hy⟩ := by
+      actHom J ⟨(y : X), ggMem_normalizer_of_mem_normalizer_subgroupOf hJY hy⟩ := by
   refine MulEquiv.ext fun q => ?_
   obtain ⟨s, rfl⟩ := (subgroupOfCenterQuotEquiv hJY).surjective q
   show (subgroupOfCenterQuotEquiv hJY) ((actHom (J.subgroupOf Y) ⟨y, hy⟩)
@@ -63,8 +47,8 @@ theorem noTrialityOn_subgroupOf {G : ∀ (S : Type) [Group S], MulAut S → Prop
     NoTrialityOn G (B.subgroupOf Y) (J.subgroupOf Y) := by
   intro ψ hψ hψ'
   obtain ⟨y, hy, hyB, rfl⟩ := mem_autImage.1 hψ
-  have hφ : actHom J ⟨(y : X), mem_normalizer_of_subgroupOf hJY hy⟩ ∈ autImage B J :=
-    mem_autImage.2 ⟨(y : X), mem_normalizer_of_subgroupOf hJY hy, hyB, rfl⟩
+  have hφ : actHom J ⟨(y : X), ggMem_normalizer_of_mem_normalizer_subgroupOf hJY hy⟩ ∈ autImage B J :=
+    mem_autImage.2 ⟨(y : X), ggMem_normalizer_of_mem_normalizer_subgroupOf hJY hy, hyB, rfl⟩
   refine hNT _ hφ ⟨?_, ?_⟩
   · rw [← congr_actHom_subgroupOf hJY hy, ← map_pow, hψ'.1, map_one]
   · rw [← congr_actHom_subgroupOf hJY hy]
@@ -75,27 +59,6 @@ end NoTriality
 section Conj
 
 variable {X : Type} [Group X]
-
-theorem mem_centralizer_mul_iff_of_mem_centralizer {K : Subgroup X} {a z x : X}
-    (hz : z ∈ Subgroup.centralizer (K : Set X)) (hx : x ∈ K) :
-    x ∈ Subgroup.centralizer ({z * a} : Set X) ↔ x ∈ Subgroup.centralizer ({a} : Set X) := by
-  have hzx : z * x = x * z := (Subgroup.mem_centralizer_iff.1 hz x hx).symm
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : z * (x * a) = z * (a * x) := by
-      calc z * (x * a) = (z * x) * a := by group
-        _ = (x * z) * a := by rw [hzx]
-        _ = x * (z * a) := by group
-        _ = (z * a) * x := h
-        _ = z * (a * x) := by group
-    exact mul_left_cancel h1
-  · intro h
-    calc x * (z * a) = (x * z) * a := by group
-      _ = (z * x) * a := by rw [hzx]
-      _ = z * (x * a) := by group
-      _ = z * (a * x) := by rw [h]
-      _ = (z * a) * x := by group
 
 theorem glaPComponent_gLBConj_of_comm [Finite X] {p : ℕ} {K J : Subgroup X} {a g : X}
     (hg : g ∈ Subgroup.normalizer (K : Set X))
@@ -174,7 +137,7 @@ theorem exists_comm_not_mem_core [Finite X] {p : ℕ} (hp : p.Prime) {J : Subgro
   have hpJ : p ∣ Nat.card ↥J := hord ▸ orderOf_dvd_natCard b'
   have hperf : Group.IsPerfect ↥J := Group.isPerfect_def.2 hq.1
   have hO : GLAPPrimeCore p ↥J ≤ Subgroup.center ↥J := by
-    rcases i253_normal_le_center_or_top hq (GLAPPrimeCore p ↥J) with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (GLAPPrimeCore p ↥J) with h | h
     · exact h
     · exfalso
       have hcop := coprime_card_gLAPPrimeCore_aux p ↥J

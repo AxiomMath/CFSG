@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section7Stage2Defs
 public import CFSG.GH74.Uniqueness.Theorem2
 public import CFSG.GH74.Uniqueness.Section6ZJ
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -51,10 +52,10 @@ theorem exists_conj_mem_of_factor {K O H : Subgroup X} (hOK : O ≤ K)
   have hzp : IsPGroup 2 (zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one])
   obtain ⟨S₁, hS₁, hzS₁⟩ :=
-    exists_isSylowOf_ge (p := 2) (K := K) (P := zpowers z) (zpowers_le.mpr hzK) hzp
+    LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (p := 2) (K := K) (Q := zpowers z) (zpowers_le.mpr hzK) hzp
   obtain ⟨w, hwK, hw⟩ := exists_conj_of_isSylowOf hTK hS₁
   have hzS : z ∈ conjugate T w := hw ▸ hzS₁ (mem_zpowers z)
-  have hwz : w * z * w⁻¹ ∈ H := hT.le (mem_conjugate_iff.mp hzS)
+  have hwz : w * z * w⁻¹ ∈ H := hT.le (Bender.mem_conjugate_iff_mul_inv.mp hzS)
   obtain ⟨a, ha, n, hn, hy⟩ := hfac w⁻¹ (K.inv_mem hwK)
   refine ⟨a, ha, ?_⟩
   have hw' : w = n⁻¹ * a⁻¹ := by
@@ -108,19 +109,19 @@ theorem stage2_contradiction (hZ : IsInvariantInvolutionSet Z) (h64 : Cor64Stmt 
   have hxM : x ∈ M := (Subgroup.mem_inf.mp hxD).1
   have hxβ : x ∈ β := (Subgroup.mem_inf.mp hxD).2
   have hzZ₂ : z ∈ normalizer (conjugate (zjSubgroup p R) x : Set X) := by
-    rw [normalizer_conjugate, mem_conjugate_iff]
+    rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
     have : x * z * x⁻¹ = a⁻¹ * z * a := by rw [hx, inv_inv]
     rw [this]
     exact haN
   have hZ₂eq : conjugate (zjSubgroup p R) x = zjSubgroup p (conjugate R x) :=
     (zjSubgroup_conjugate p R x).symm
   have hD : conjugate (M ⊓ β) x = M ⊓ β :=
-    conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hxD)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hxD)
   have hRD : R ≤ M ⊓ β := hd.R_syl.le.trans inf_le_left
-  have hR'D : conjugate R x ≤ M ⊓ β := hD ▸ conjugate_mono hRD x
+  have hR'D : conjugate R x ≤ M ⊓ β := hD ▸ GLS.C3.Layer1.Back.conjugate_le_conjugate' hRD x
   have hRp : IsPGroup p R := hd.R_syl.isPGroup
-  have hR'p : IsPGroup p (conjugate R x) := isPGroup_conjugate hRp x
-  have hR'card : Nat.card ↥(conjugate R x) = Nat.card R := card_conjugate R x
+  have hR'p : IsPGroup p (conjugate R x) := GLS.C3.Layer1.Back.isPGroup_conjugate' hRp x
+  have hR'card : Nat.card ↥(conjugate R x) = Nat.card R := GLS.Stage1.Thm3.Sec8.conjugate_card R x
   have hRne : R ≠ ⊥ := by
     intro hRbot
     have h1 : Nat.card P₁ < 1 := by
@@ -138,9 +139,9 @@ theorem stage2_contradiction (hZ : IsInvariantInvolutionSet Z) (h64 : Cor64Stmt 
     rw [hZ₂eq]
     exact normalizer_le_normalizer_zjSubgroup p hp _
   have hxMinv : conjugate M x⁻¹ = M :=
-    conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer (M.inv_mem hxM))
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer (M.inv_mem hxM))
   have hβx : conjugate β x = β :=
-    conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hxβ)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hxβ)
   have hadm : Stage2Adm Z M z p β (conjugate (zjSubgroup p R) x) := by
     refine ⟨?_, ?_, ?_, hzZ₂, ?_⟩
     · rw [hZ₂eq]
@@ -151,17 +152,17 @@ theorem stage2_contradiction (hZ : IsInvariantInvolutionSet Z) (h64 : Cor64Stmt 
       exact prop38a (M := M) ((zjSubgroup_le p _).trans hR'D) hzZ₂
     · refine ⟨x⁻¹ * t * x, hZ.2 t hd.t_mem x, ?_, ?_, conjugate P₁ x, ?_, ?_, ?_⟩
       · refine hNN ?_
-        rw [normalizer_conjugate, mem_conjugate_iff]
+        rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
         have : x * (x⁻¹ * t * x) * x⁻¹ = t := by group
         rw [this]
         exact hd.t_norm_R
       · calc conjugate M (x⁻¹ * t * x) = conjugate (conjugate (conjugate M x⁻¹) t) x := by
-              rw [conjugate_conjugate, conjugate_conjugate, mul_assoc]
+              rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
           _ = β := by rw [hxMinv, hd.t_swap, hβx]
       · exact isSylowOf_conjugate_of_mem hd.P₁_syl hxE
-      · refine le_trans (conjugate_mono hd.P₁_le_R x) ?_
+      · refine le_trans (GLS.C3.Layer1.Back.conjugate_le_conjugate' hd.P₁_le_R x) ?_
         exact (Subgroup.le_normalizer (H := conjugate R x)).trans hNN
-      · rw [normalizer_conjugate, mem_conjugate_iff]
+      · rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
         have : x * (x⁻¹ * t * x) * x⁻¹ = t := by group
         rw [this]
         exact hd.t_norm_P₁
@@ -170,7 +171,7 @@ theorem stage2_contradiction (hZ : IsInvariantInvolutionSet Z) (h64 : Cor64Stmt 
   have hR'ND : conjugate R x ≤
       M ⊓ β ⊓ normalizer (conjugate (zjSubgroup p R) x : Set X) :=
     le_inf hR'D (Subgroup.le_normalizer.trans hNN)
-  obtain ⟨S, hS, hR'S⟩ := exists_isSylowOf_ge (p := p) hR'ND hR'p
+  obtain ⟨S, hS, hR'S⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (p := p) hR'ND hR'p
   have hScard : Nat.card S = p ^ stage2NDExp p M β (conjugate (zjSubgroup p R) x) := hS.card_eq
   have hSle : Nat.card S ≤ Nat.card ↥(conjugate R x) := by
     rw [hScard, hR'card, hRcard]
@@ -180,7 +181,7 @@ theorem stage2_contradiction (hZ : IsInvariantInvolutionSet Z) (h64 : Cor64Stmt 
       (M ⊓ β ⊓ normalizer (conjugate (zjSubgroup p R) x : Set X)) := hSeq ▸ hS
   have hR'sylD : ABGLocalTools.IsSylowOf p (conjugate R x) (M ⊓ β) := by
     by_contra hnot
-    obtain ⟨S', hS', hR'S'⟩ := exists_isSylowOf_ge (p := p) hR'D hR'p
+    obtain ⟨S', hS', hR'S'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (p := p) hR'D hR'p
     have hlt : conjugate R x < S' := lt_of_le_of_ne hR'S' (fun heq => hnot (heq ▸ hS'))
     obtain ⟨R₁, hR₁p, hR'R₁, hR₁S', hR₁N⟩ :=
       CFSG.BenderSuzuki.exists_larger_normalizer_pSubgroup hp hS'.isPGroup hlt

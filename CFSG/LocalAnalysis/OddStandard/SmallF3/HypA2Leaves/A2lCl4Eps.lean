@@ -11,10 +11,6 @@ open CFSG.ClassicalGroups.Orthogonal QuadraticMap
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem cl24_polar_e_of_mem_perp (P : HypPair Q) {w : V} (hw : w ∈ P.perp) :
-    polar Q P.e w = 0 :=
-  (HypPair.mem_perp.1 hw).1
-
 @[expose] noncomputable def cl24_eps (P : HypPair Q) (w : P.perp) : elementaryGroup Q :=
   ⟨eichler Q P.e w, eichler_mem_elementaryGroup Q P.e w⟩
 

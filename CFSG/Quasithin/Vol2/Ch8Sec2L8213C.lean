@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Quasithin.Vol2.Ch8Sec2KG
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8213A
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -50,24 +53,6 @@ theorem card_le_two_mul_82
   calc Nat.card X ≤ 3 * Nat.card (MulAut ↥K) := h1
     _ ≤ 3 * (2 * 443520) := Nat.mul_le_mul_left 3 h3
     _ = 2 * (3 * 443520) := by ring
-
-omit [Finite X] in
-theorem ker_conjNormal_82 (K : Subgroup X) [K.Normal] :
-    (MulAut.conjNormal (H := K)).ker = Subgroup.centralizer (K : Set X) := by
-  have happ : ∀ (x : X) (k : ↥K), ((MulAut.conjNormal (H := K) x k : ↥K) : X) = x * k * x⁻¹ :=
-    fun x k => MulAut.conjNormal_apply x k
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h k hk
-    have h2 := congrArg (fun φ : MulAut ↥K => ((φ ⟨k, hk⟩ : ↥K) : X)) h
-    simp only [happ, MulAut.one_apply] at h2
-    calc k * x = x * k * x⁻¹ * x := by rw [h2]
-      _ = x * k := by group
-  · intro h
-    ext k
-    rw [happ, MulAut.one_apply, ← h k k.2]
-    group
 
 theorem isAutTripleM22_82
     (hOut : KG82HatM22Out)
@@ -190,11 +175,11 @@ theorem isAutTripleM22_82
         apply injective_mulAutQuotCenter_82 hK
         rw [h1, map_one]
       have h3 : g ∈ (MulAut.conjNormal (H := K)).ker := h2
-      rw [ker_conjNormal_82, hCK] at h3
+      rw [ker_conjNormal_eq, hCK] at h3
       exact h3
     · intro hg
       have h3 : g ∈ (MulAut.conjNormal (H := K)).ker := by
-        rw [ker_conjNormal_82, hCK]
+        rw [ker_conjNormal_eq, hCK]
         exact hg
       have h2 : MulAut.conjNormal (H := K) g = 1 := h3
       change (MulAut.congr e) (mulAutQuotCenter82 ↥K (MulAut.conjNormal (H := K) g)) = 1

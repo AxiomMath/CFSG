@@ -5,6 +5,12 @@ public import CFSG.Quasithin.H13.U3S135L3
 public import CFSG.Quasithin.H13.U3S135U3
 public import CFSG.Quasithin.H13.A5Final
 public import CFSG.Quasithin.H13.U3L15A
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -12,12 +18,6 @@ namespace CFSG.Quasithin.H13.U3
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open scoped IsMulCommutative
-
-theorem three_fsu_of_1332 (h : Stmt13_3_2) : Stmt13_3_2_three_fsu := by
-  intro G _ _ T L hH K hK
-  refine ⟨(h G T L hH K hK).2.2.1.1, fun V hV => ?_⟩
-  obtain ⟨h1, h2, h3, -⟩ := (h G T L hH K hK).2.2.1.2 V hV
-  exact ⟨h1, h2, h3⟩
 
 theorem stmt13_3_5_of
     (h1332 : Stmt13_3_2) (h12213 : Stmt12_2_13) (h331 : Stmt3_3_1)
@@ -27,13 +27,13 @@ theorem stmt13_3_5_of
   obtain ⟨h5, ⟨hTL, hmax, -, -⟩, ⟨-, hall⟩, -⟩ := h1332 G T L hH L hH.faithful
   obtain ⟨-, -, hfsu, hab, hmod⟩ := hall V hV
   have hLV : L ≤ normalizer (V : Set G) := hV.2.2.1
-  have hA := autOn_ne_bot_of_not_le_centralizer hLV (not_le_centralizer_of_irr hV)
+  have hA := AutOn.autOn_ne_bot_of_not_le_centralizer hLV (not_le_centralizer_of_irr hV)
   refine ⟨fun h1 v hv hv1 => ?_, fun h2 => ?_, fun h3 => ?_⟩
   ·
     have hc : Nat.card (autOn L V) = 168 ∨ Nat.card (autOn L V) = 6048 := by
       rcases h1 with ⟨⟨e⟩⟩ | hu
-      · exact Or.inl (by rw [Nat.card_congr e.toEquiv, HSType.card_SL_three_two])
-      · exact Or.inr (card_of_lieModel_PSU_three_three hu)
+      · exact Or.inl (by rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3])
+      · exact Or.inr (LieModel.card_psu_three_three hu)
     rcases hmod with ⟨⟨π, hπ, -⟩, -⟩ | ⟨⟨π, hπ, -⟩, -⟩ | ⟨-, -, ⟨π, hπ, -⟩⟩ | ⟨hlin, hnat, -⟩ |
         ⟨hu, -, -⟩
     · rw [card_autOn_of_alt (by norm_num) hA π hπ] at hc
@@ -66,7 +66,7 @@ theorem stmt13_3_5_of
   ·
     have h360 : Nat.card (autOn L V) = 360 := by
       obtain ⟨e⟩ := h3
-      rw [Nat.card_congr e.toEquiv, A6.card_alt6]
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     rcases hmod with ⟨⟨π, hπ, -⟩, -⟩ | ⟨hnat, hZV⟩ | ⟨-, hc2, -⟩ | ⟨hlin, -, -⟩ | ⟨hu, -, -⟩
     · rw [card_autOn_of_alt (by norm_num) hA π hπ] at h360
       norm_num [Nat.factorial] at h360
@@ -97,7 +97,7 @@ theorem stmt13_3_6_of
   ·
     left
     have hA5 := a5Quot_of_autOn hLV h5
-      (A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) hnat5)
+      (A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hnat5)
     obtain ⟨V', ⟨S'⟩⟩ := A5.exists_setting (stmt13_3_2_two_of_stmt13_3_2 h1332)
       (three_fsu_of_1332 h1332) h132A5 hH hA5
     obtain ⟨-, -, ⟨H, hHs⟩, -, -⟩ :=

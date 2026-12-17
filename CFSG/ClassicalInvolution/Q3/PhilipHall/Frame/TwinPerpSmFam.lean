@@ -19,7 +19,7 @@ theorem leaf_g2Ne3 {n : ℕ} : TwinLeafS n SmallG2Ne3 :=
   TwinLeafS.of_no fun Y _ _ R S t h hsmall hF => by
     have := h.core.simple
     obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
-    have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide)
+    have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide)
       (by decide)
     exact false_of_outTwoCyclic_of_noTwinPair h (outTwoCyclic_G2 hp2 hce)
       (not_twinPair_of_twoCompShape (twoCompShape_g2 ⟨p, f, hp, hp2, hf, h3, hm⟩) hsmall)
@@ -28,7 +28,7 @@ theorem leaf_d4Ne3 {n : ℕ} : TwinLeafS n SmallD4Ne3 :=
   TwinLeafS.of_no fun Y _ _ R S t h hsmall hF => by
     have := h.core.simple
     obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
-    have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide)
+    have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide)
       (by decide)
     exact false_of_outTwoCyclic_of_noTwinPair h (outTwoCyclic_trialityD4 hp2 hce)
       (not_twinPair_of_twoCompShape (twoCompShape_d4 ⟨p, f, hp, hp2, hf, h3, hm⟩) hsmall)
@@ -45,7 +45,7 @@ theorem leaf_u5 {n : ℕ} : TwinLeafS n SmallU5 :=
   TwinLeafS.of_no fun Y _ _ R S t h hsmall hF => by
     have := h.core.simple
     obtain ⟨p, f, hp, hp2, hf, h4, hm⟩ := hF
-    have hsm := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+    have hsm := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
     have hg : Odd (Nat.gcd 5 (p ^ f + 1)) :=
       (by decide : Odd 5).of_dvd_nat (Nat.gcd_dvd_left 5 _)
     have h5 : 5 ≤ p ^ f := by

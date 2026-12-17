@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Tab
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Emb
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.OddStandard.Seitz77.CaseB45
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.GH74.KGroups CFSG.GH74.KGroups.L34
   Certificates.Seitz77CaseB45
-
-theorem isSimpleGroup_of_lieModel_psl_three_four {K : Type} [Group K]
-    (h : LieModel K .PSL 3 2 2) : IsSimpleGroup K :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ _ _ _ (h.statedClassicalModel (by decide))).2
-
-theorem card_of_lieModel_psl_three_four {K : Type} [Group K] (h : LieModel K .PSL 3 2 2) :
-    Nat.card K = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (h.statedClassicalModel (by decide))
 
 section Comp
 

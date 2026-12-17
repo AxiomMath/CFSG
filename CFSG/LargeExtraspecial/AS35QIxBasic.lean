@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QIxCo
 public import CFSG.LargeExtraspecial.AS35QIxInvol
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,10 +16,6 @@ open Subgroup Module QuadraticMap CFSG.Fischer.Classification.Unitary
 open CFSG.Blueprint.Fischer (K)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
-
-theorem coe_mul_self {σ : S.O} (h : σ * σ = 1) :
-    (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) * (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) = 1 :=
-  congrArg Subtype.val h
 
 theorem coe_ne_one {σ : S.O} (h : σ ≠ 1) : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) ≠ 1 :=
   fun h' => h (Subtype.ext h')
@@ -57,7 +54,7 @@ theorem conj_zeta {m : S.O} (hm : m ∈ S.Mbar) :
     calc m * T.ζ * m⁻¹ * x = m * (T.ζ * (m⁻¹ * x * m)) * m⁻¹ := by group
       _ = m * ((m⁻¹ * x * m) * T.ζ) * m⁻¹ := by rw [hc]
       _ = x * (m * T.ζ * m⁻¹) := by group
-  rcases AS35V.eq_one_or_eq_or_eq_inv_of_mem_zpowers T.hζ3 (T.hcen _ h1 h2) with h | h | h
+  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers T.hζ3 (T.hcen _ h1 h2) with h | h | h
   · exfalso
     apply T.hζ1
     calc T.ζ = m⁻¹ * (m * T.ζ * m⁻¹) * m := by group
@@ -120,18 +117,18 @@ theorem apply_comm_of_comm {σ : S.O} (h : σ * T.ζ = T.ζ * σ) (v : S.Qt) :
   congrArg (fun r : S.O => (r : S.Qt ≃ₗ[ZMod 2] S.Qt) v) h
 
 theorem qζ (v : S.Qt) : S.q ((T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = S.q v :=
-  AS35QTh.q_apply T.ζ v
+  GF2Type.Smith1979.W4O83.q_apply_O T.ζ v
 
 theorem isTypeA_O {σ : S.O} (hσ : σ * T.ζ = T.ζ * σ) (hσσ : σ * σ = 1) (hσ1 : σ ≠ 1) :
     IsTypeA S.q (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 :=
-  isTypeA_two_of_comm S.q_nondegenerate T.finrank_Qt T.hζ2 T.qζ σ.2 (coe_mul_self hσσ)
+  isTypeA_two_of_comm S.q_nondegenerate T.finrank_Qt T.hζ2 T.qζ σ.2 (GF2Type.Smith1979.IdxFour.coe_mul_self_O hσσ)
     (T.apply_comm_of_comm hσ) (coe_ne_one hσ1)
 
 theorem eq_of_commute_O {σ τ : S.O} (hσ : σ * T.ζ = T.ζ * σ) (hτ : τ * T.ζ = T.ζ * τ)
     (hσσ : σ * σ = 1) (hττ : τ * τ = 1) (hσ1 : σ ≠ 1) (hτ1 : τ ≠ 1) (hστ : σ * τ = τ * σ) :
     σ = τ :=
   Subtype.ext (eq_of_commute_of_comm S.q_nondegenerate T.finrank_Qt T.hζ2 T.qζ σ.2 τ.2
-    (coe_mul_self hσσ) (coe_mul_self hττ) (T.apply_comm_of_comm hσ)
+    (GF2Type.Smith1979.IdxFour.coe_mul_self_O hσσ) (GF2Type.Smith1979.IdxFour.coe_mul_self_O hττ) (T.apply_comm_of_comm hσ)
     (T.apply_comm_of_comm hτ) (coe_ne_one hσ1) (coe_ne_one hτ1) (congrArg Subtype.val hστ))
 
 theorem eq_or_of_commute_O {σ τ : S.O} (hσ : σ * T.ζ = T.ζ * σ) (hτ : τ * T.ζ = T.ζ * τ)
@@ -147,7 +144,7 @@ theorem commSpace_eq_span_O {σ : S.O} (hσ : σ * T.ζ = T.ζ * σ) (hσσ : σ
     commSpace (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) =
       Submodule.span (ZMod 2) {a, (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) a} :=
   commSpace_eq_span_of_comm S.q_nondegenerate T.finrank_Qt T.hζ2 T.qζ σ.2
-    (coe_mul_self hσσ) (T.apply_comm_of_comm hσ) ha ha0
+    (GF2Type.Smith1979.IdxFour.coe_mul_self_O hσσ) (T.apply_comm_of_comm hσ) ha ha0
 
 @[expose] def t : G := T.g * S.z * T.g⁻¹
 

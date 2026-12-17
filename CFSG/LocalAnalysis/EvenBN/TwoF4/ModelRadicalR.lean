@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelRadicals
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.SuzukiSylow
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,56 +18,6 @@ open scoped commutatorElement
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem commutatorElement_mul_left_of_commute {a b r : X} (h : a * ⁅b, r⁆ = ⁅b, r⁆ * a) :
-    ⁅a * b, r⁆ = ⁅b, r⁆ * ⁅a, r⁆ := by
-  calc ⁅a * b, r⁆ = a * ⁅b, r⁆ * r * a⁻¹ * r⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅b, r⁆ * a * r * a⁻¹ * r⁻¹ := by rw [h]
-    _ = ⁅b, r⁆ * ⁅a, r⁆ := by simp only [commutatorElement_def]; group
-
-theorem commutatorElement_mul_right_of_commute {a b c : X} (h : b * ⁅a, c⁆ = ⁅a, c⁆ * b) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  calc ⁅a, b * c⁆ = a * b * a⁻¹ * b⁻¹ * (b * ⁅a, c⁆) * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * b * a⁻¹ * b⁻¹ * (⁅a, c⁆ * b) * b⁻¹ := by rw [h]
-    _ = ⁅a, b⁆ * ⁅a, c⁆ := by simp only [commutatorElement_def]; group
-
-theorem commutator_closure_le {S S' : Set X} {N : Subgroup X}
-    (hS : closure S ≤ normalizer (N : Set X)) (hS' : closure S' ≤ normalizer (N : Set X))
-    (h : ∀ s ∈ S, ∀ s' ∈ S', ⁅s, s'⁆ ∈ N) : ⁅closure S, closure S'⁆ ≤ N := by
-  have h1 : ∀ s' ∈ S', ∀ g ∈ closure S, ⁅g, s'⁆ ∈ N := by
-    intro s' hs' g hg
-    induction hg using closure_induction with
-    | mem x hx => exact h x hx s' hs'
-    | one => simp
-    | mul x y hx hy ihx ihy =>
-      have e : ⁅x * y, s'⁆ = x * ⁅y, s'⁆ * x⁻¹ * ⁅x, s'⁆ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact mul_mem ((mem_normalizer_iff.1 (hS hx) _).1 ihy) ihx
-    | inv x hx ihx =>
-      have e : ⁅x⁻¹, s'⁆ = x⁻¹ * ⁅x, s'⁆⁻¹ * x⁻¹⁻¹ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact (mem_normalizer_iff.1 (hS (inv_mem hx)) _).1 (inv_mem ihx)
-  refine (commutator_le).2 fun g hg x hx => ?_
-  induction hx using closure_induction with
-  | mem x hx => exact h1 x hx g hg
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    have e : ⁅g, x * y⁆ = ⁅g, x⁆ * (x * ⁅g, y⁆ * x⁻¹) := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact mul_mem ihx ((mem_normalizer_iff.1 (hS' hx) _).1 ihy)
-  | inv x hx ihx =>
-    have e : ⁅g, x⁻¹⁆ = x⁻¹ * ⁅g, x⁆⁻¹ * x⁻¹⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact (mem_normalizer_iff.1 (hS' (inv_mem hx)) _).1 (inv_mem ihx)
-
-theorem commutatorElement_mem_swap {N : Subgroup X} {x y : X} (h : ⁅x, y⁆ ∈ N) : ⁅y, x⁆ ∈ N := by
-  rw [← commutatorElement_inv]
-  exact inv_mem h
 
 theorem eq_one_of_add_of_const {K : Type*} [Field K] {μ : K} (hμ : μ ≠ 0) (hμ1 : μ + 1 ≠ 0)
     {f : K → X} (hadd : ∀ c d, f (c + d) = f c * f d)
@@ -122,16 +74,16 @@ theorem comm_r1Elt_of (hK : Nat.card K = 2 ^ (2 * a + 1)) {x : ModGL F4.tag K} {
   have m : ∀ {l : Idx}, l.isR1 = true → ∀ c, rootElt K a l c ∈ R1 K a := fun hl c =>
     rootElt_mem_R1 hl c
   simp only [r1Elt]
-  rw [commutatorElement_mul_right_of_commute (by
+  rw [commutatorElement_mul_right_of_comm (by
       rw [he .i10 rfl]
       exact hz (mul_mem (mul_mem (mul_mem (m rfl _) (m rfl _)) (m rfl _)) (m rfl _)) _),
-    commutatorElement_mul_right_of_commute (by
+    commutatorElement_mul_right_of_comm (by
       rw [he .i9 rfl]
       exact hz (mul_mem (mul_mem (m rfl _) (m rfl _)) (m rfl _)) _),
-    commutatorElement_mul_right_of_commute (by
+    commutatorElement_mul_right_of_comm (by
       rw [he .i12 rfl]
       exact hz (mul_mem (m rfl _) (m rfl _)) _),
-    commutatorElement_mul_right_of_commute (by
+    commutatorElement_mul_right_of_comm (by
       rw [he .i11 rfl]
       exact hz (m rfl _) _),
     he .i8 rfl, he .i11 rfl, he .i12 rfl, he .i9 rfl, he .i10 rfl, ← rootElt_add hK rfl,
@@ -196,7 +148,7 @@ theorem comm_list_prod_r1Elt (hK : Nat.card K = 2 ^ (2 * a + 1)) (u : Idx → K)
   | p :: L, hL => by
     have ih := comm_list_prod_r1Elt hK u L fun q hq => hL q (List.mem_cons_of_mem _ hq)
     simp only [List.map_cons, List.prod_cons, List.sum_cons]
-    rw [commutatorElement_mul_left_of_commute (by rw [ih]; exact rootElt_commute_twelve hK _ _ _),
+    rw [commutatorElement_mul_left_of_comm (by rw [ih]; exact rootElt_commute_twelve hK _ _ _),
       ih, rootElt_comm_r1Elt hK (hL p (by simp)).1 (hL p (by simp)).2, ← rootElt_add hK rfl,
       add_comm]
 
@@ -259,9 +211,9 @@ theorem radR_inf_centralizer_R1 (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rw [sylowVec_eq_prod_rootElt hK, h0, hx1, hx2, h3, h5, h9]
     simp only [rootElt_zero, one_mul, mul_one]
     have m : ∀ {l : Idx}, l.isR1 = true → ∀ c, rootElt K a l c ∈ rootV K a .i5 ⊔ R1 K a :=
-      fun hl c => mem_sup_right (rootElt_mem_R1 hl c)
+      fun hl c => Subgroup.mem_sup_right (rootElt_mem_R1 hl c)
     exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (m rfl _) (m rfl _))
-      (mem_sup_left (rootElt_mem_rootV _ _))) (m rfl _)) (m rfl _)) (m rfl _)
+      (Subgroup.mem_sup_left (rootElt_mem_rootV _ _))) (m rfl _)) (m rfl _)) (m rfl _)
   · rw [rootV, closure_le]
     rintro _ ⟨c, rfl⟩
     refine mem_centralizer_iff.2 fun y hy => ?_
@@ -399,7 +351,7 @@ theorem commutator_radR_radR (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     (rootJoin_le_sylowP hK _).trans (R1_spec hK).2.2.2
   refine le_antisymm ?_ ?_
   · rw [radR_eq_closure]
-    refine commutator_closure_le (by rw [← radR_eq_closure]; exact hN)
+    refine TauCeti.commutator_closure_closure_le (by rw [← radR_eq_closure]; exact hN)
       (by rw [← radR_eq_closure]; exact hN) fun s hs s' hs' => ?_
     simp only [Set.mem_iUnion, Set.mem_range] at hs hs'
     obtain ⟨k, hk, c, rfl⟩ := hs

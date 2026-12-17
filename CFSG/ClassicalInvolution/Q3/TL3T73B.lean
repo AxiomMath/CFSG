@@ -1,88 +1,13 @@
 module
 
 public import Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.Johnson
 
 open Finset
-
-private theorem inter_subset_or_subset_union {α : Type*} [DecidableEq α] {r : ℕ}
-    {a b e : Finset α} (he : e.card = r) (hab : (a ∩ b).card + 1 = r)
-    (hea : r ≤ (e ∩ a).card + 1) (heb : r ≤ (e ∩ b).card + 1) :
-    a ∩ b ⊆ e ∨ e ⊆ a ∪ b := by
-  refine or_iff_not_imp_left.mpr fun h => ?_
-  obtain ⟨t, ht, hte⟩ := not_subset.mp h
-  have h₁ : (e ∩ (a ∩ b)).card < (a ∩ b).card :=
-    card_lt_card ⟨inter_subset_right, fun hs => hte (mem_inter.mp (hs ht)).1⟩
-  have h₂ := card_union_add_card_inter (e ∩ a) (e ∩ b)
-  rw [← inter_union_distrib_left, ← inter_inter_distrib_left] at h₂
-  exact inter_eq_left.mp (eq_of_subset_of_card_le inter_subset_left (by omega))
-
-private theorem star_or_top {κ α : Type*} [DecidableEq α] {r : ℕ} (W : Finset κ)
-    (hW : 1 < W.card) (A : κ → Finset α) (hA : ∀ x ∈ W, (A x).card = r)
-    (hAA : ∀ x ∈ W, ∀ y ∈ W, x ≠ y → (A x ∩ A y).card + 1 = r) :
-    (∃ R : Finset α, R.card + 1 = r ∧ ∀ x ∈ W, R ⊆ A x) ∨
-      ∃ Z : Finset α, Z.card = r + 1 ∧ ∀ x ∈ W, A x ⊆ Z := by
-  obtain ⟨x₀, hx₀, y₀, hy₀, hxy⟩ := one_lt_card.mp hW
-  have hI := hAA x₀ hx₀ y₀ hy₀ hxy
-  have hge : ∀ x ∈ W, ∀ y ∈ W, r ≤ (A x ∩ A y).card + 1 := by
-    intro x hx y hy
-    by_cases hxy : x = y
-    · rw [hxy, inter_self, hA y hy]
-      omega
-    · exact (hAA x hx y hy hxy).ge
-  by_cases hstar : ∀ x ∈ W, A x₀ ∩ A y₀ ⊆ A x
-  · exact Or.inl ⟨_, hI, hstar⟩
-  right
-  obtain ⟨d, hd, hdI⟩ : ∃ d ∈ W, ¬A x₀ ∩ A y₀ ⊆ A d := by
-    by_contra hcon
-    exact hstar fun d hd => Classical.byContradiction fun hd' => hcon ⟨d, hd, hd'⟩
-  have hdich : ∀ e ∈ W, A x₀ ∩ A y₀ ⊆ A e ∨ A e ⊆ A x₀ ∪ A y₀ := fun e he =>
-    inter_subset_or_subset_union (hA e he) hI (hge e he x₀ hx₀) (hge e he y₀ hy₀)
-  have hdZ : A d ⊆ A x₀ ∪ A y₀ := (hdich d hd).resolve_left hdI
-  refine ⟨A x₀ ∪ A y₀, ?_, fun e he => ?_⟩
-  · have := card_union_add_card_inter (A x₀) (A y₀)
-    rw [hA x₀ hx₀, hA y₀ hy₀] at this
-    omega
-  rcases hdich e he with hIe | hZe
-  · by_contra heZ
-    have h₁ : A e ∩ (A x₀ ∪ A y₀) = A x₀ ∩ A y₀ := by
-      refine (eq_of_subset_of_card_le (subset_inter hIe inter_subset_union) ?_).symm
-      have := card_lt_card (⟨inter_subset_left, fun h => heZ fun x hx => (mem_inter.mp (h hx)).2⟩ :
-        A e ∩ (A x₀ ∪ A y₀) ⊂ A e)
-      rw [hA e he] at this
-      omega
-    have h₂ : (A e ∩ A d).card < (A x₀ ∩ A y₀).card :=
-      calc (A e ∩ A d).card ≤ (A x₀ ∩ A y₀ ∩ A d).card := card_le_card fun x hx => by
-            have hx' := mem_inter.mp hx
-            have : x ∈ A e ∩ (A x₀ ∪ A y₀) := mem_inter.mpr ⟨hx'.1, hdZ hx'.2⟩
-            rw [h₁] at this
-            exact mem_inter.mpr ⟨this, hx'.2⟩
-        _ < (A x₀ ∩ A y₀).card :=
-          card_lt_card ⟨inter_subset_left, fun h => hdI fun x hx => (mem_inter.mp (h hx)).2⟩
-    have := hge e he d hd
-    omega
-  · exact hZe
-
-private theorem exists_eq_erase {α : Type*} [DecidableEq α] {Z V : Finset α} {n : ℕ}
-    (hZ : Z.card = n + 1) (hV : V.card = n) (hVZ : V ⊆ Z) : ∃ p ∈ Z, V = Z.erase p := by
-  obtain ⟨p, hp⟩ := card_eq_one.mp (show (Z \ V).card = 1 by
-    have := card_sdiff_of_subset hVZ
-    omega)
-  have hpm : p ∈ Z \ V := by rw [hp]; exact mem_singleton_self p
-  refine ⟨p, (mem_sdiff.mp hpm).1, ?_⟩
-  ext y
-  constructor
-  · intro hy
-    refine mem_erase.mpr ⟨fun h => (mem_sdiff.mp hpm).2 (h ▸ hy), hVZ hy⟩
-  · intro hy
-    obtain ⟨hne, hyZ⟩ := mem_erase.mp hy
-    by_contra hyV
-    have : y ∈ Z \ V := mem_sdiff.mpr ⟨hyZ, hyV⟩
-    rw [hp, mem_singleton] at this
-    exact hne this
 
 variable {j k : ℕ}
 

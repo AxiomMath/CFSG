@@ -155,7 +155,7 @@ theorem models_of_partOne_of_normalOddByQuaternion (h1 : PartOne)
     (classicalInvolutionTightlyEmbedded J → Blueprint.OddLieType (genFittingFStar G) ∨
       Blueprint.NativeSporadic.IsSporadic (genFittingFStar G) .M11 ∨
       Blueprint.NativeSporadic.IsSporadic (genFittingFStar G) .M12) := by
-  have hcent : J ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ
+  have hcent : J ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ
   have hU := (unique_involution_of_quaternion_sylow hzJ hz hcent S hS).2
   refine ⟨fun hw' => h1 G hFnonab z hz J hzJ hJ S hS hw' trivial, fun hTE => ?_⟩
   have hCN : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (J : Set G) :=
@@ -173,8 +173,8 @@ theorem models_of_partOne_of_normalOddByQuaternion (h1 : PartOne)
       have := hU _ ((Subgroup.map_subtype_le _).trans hJ'J) hSp' hSne'
       exact Subgroup.map_subtype_le _ this
     have hJ'sub : IsSubnormal J' (Subgroup.centralizer ({z} : Set G)) :=
-      isSubnormal_trans (isSubnormal_of_normal_subgroupOf hJ'J hJ'n)
-        (isSubnormal_of_normal_subgroupOf hcent hJn)
+      IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hJ'J hJ'n)
+        (Quasithin.A3.subnormal_of_normal hcent hJn)
     rcases h1 G hFnonab z hz J' hzJ' hJ'sub S' hS' hw' trivial with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTen
 public import CFSG.RankThree.PartOne.CTP.SporadicOrders
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.CenterFree
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Par
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -28,7 +30,7 @@ theorem not_three_dvd_center_of_isSpor_M11
     change Subgroup.center CFSG.Blueprint.NativeSporadic.M11 = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -45,7 +47,7 @@ theorem not_three_dvd_center_of_isSpor_M12
     change Subgroup.center CFSG.Blueprint.NativeSporadic.M12 = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -62,7 +64,7 @@ theorem not_three_dvd_center_of_isSpor_M22
     change Subgroup.center CFSG.Blueprint.NativeSporadic.M22 = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -73,13 +75,13 @@ theorem not_three_dvd_center_of_isSpor_M23
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M23 :=
     CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2
   have hcard : ¬ (Nat.card CFSG.Blueprint.NativeSporadic.M23).Prime := by
-    rw [CFSG.RankThree.PartOne.CTP.card_M23]
+    rw [Sporadic.Schreier.m23_card]
     norm_num
   have hZ : Subgroup.center (CFSG.Blueprint.NativeSporadic.Carrier .M23) = ⊥ := by
     change Subgroup.center CFSG.Blueprint.NativeSporadic.M23 = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -96,7 +98,7 @@ theorem not_three_dvd_center_of_isSpor_M24
     change Subgroup.center CFSG.Blueprint.NativeSporadic.M24 = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -122,7 +124,7 @@ theorem not_three_dvd_center_of_isSpor_J2
     change Subgroup.center CFSG.Blueprint.NativeSporadic.J2 = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -138,7 +140,7 @@ theorem not_three_dvd_center_of_isSpor_HS
     change Subgroup.center CFSG.Blueprint.NativeSporadic.HS = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -154,7 +156,7 @@ theorem not_three_dvd_center_of_isSpor_Ru
     change Subgroup.center CFSG.Blueprint.NativeSporadic.Ru = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -170,7 +172,7 @@ theorem not_three_dvd_center_of_isSpor_J4
     change Subgroup.center CFSG.Blueprint.NativeSporadic.J4 = ⊥
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       hcard
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -180,7 +182,7 @@ theorem not_three_dvd_center_of_isAlt {n : ℕ} (hn : 6 ≤ n) (h : IsAlt X n) :
   obtain ⟨e⟩ := h
   have hZ : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simpa using (show 4 ≤ n by omega))
-  have hX : Subgroup.center X = ⊥ := CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  have hX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   rw [hX, Subgroup.card_bot]
   norm_num
 
@@ -249,7 +251,7 @@ theorem not_three_dvd_center_of_isG2Der
       (t := .PSU) (n := 3) (p := 3) (f := 1) (by decide) (by norm_num) h hnot
     rw [hZ, Subgroup.card_bot]
     norm_num
-  · have hZ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.center_eq_bot_of_lieModel_g2 h
+  · have hZ := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 h
     rw [hZ, Subgroup.card_bot]
     norm_num
 
@@ -258,7 +260,7 @@ theorem not_three_dvd_center_of_isSU5 (hGA : CFSG.Open.GriessAllModelsStatement)
   obtain ⟨hq, hU⟩ := h
   have hmod : CFSG.Open.StatedClassicalModel (X ⧸ Subgroup.center X) .PSU 5 2 m :=
     LieModel.statedClassicalModel hU (by decide)
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hq hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hq hmod
   have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSU 5 2 m =
       (Nat.gcd 5 (2 ^ m + 1), 1) := rfl
   have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 5 2 m = (1, 1) := by

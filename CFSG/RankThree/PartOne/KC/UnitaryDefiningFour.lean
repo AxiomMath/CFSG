@@ -41,7 +41,7 @@ theorem npc_four_sq_zero (hp3 : 3 < p) {N : Matrix (Fin 4) (Fin 4) K} (hN : N ^ 
     ext i j
     have := congrFun (LinearMap.congr_fun h0 (Pi.single j 1)) i
     simpa [Nl, mulVec_single_one] using this
-  obtain ⟨η, hη, hη0⟩ := KCUnitaryHerm.exists_traceZero h
+  obtain ⟨η, hη, hη0⟩ := GH74.GLS.Stage2.Signalizer.Odd87.U4C1.exists_traceZero_ne h
   obtain ⟨e, g, hee, hgg, heg, hNe, hNg, hWdim, hWsep, hcases⟩ :=
     KCUnitaryHerm.exists_sq_zero_structure hp3 hB hBl hNl hNl2 hNl0 hη hη0
   set W := (Submodule.span K {e, g}).orthogonalBilin B with hW
@@ -177,6 +177,6 @@ theorem npc_four (hp3 : 3 < p) {N : Matrix (Fin 4) (Fin 4) K} (hN : N ^ 4 = 0)
     · exact npc_four_three_one h hp3 hN hskew (by rw [← e3]; exact h3) (by rw [← e2]; exact h2)
   · exact fun B hB S hSC hSn hSp =>
       unitary_regular_unipotent_centralizer_normal_prime_complements_trivial h hp3 (by norm_num)
-        (by omega) isPrimeFormGram_one hskew hN h3 B hB S hSC hSn hSp
+        (by omega) QuasithinUnique.Setup.X5.isPrimeFormGram_one' hskew hN h3 B hB S hSC hSn hSp
 
 end CFSG.RankThree.PartOne.KCUnitaryDefining

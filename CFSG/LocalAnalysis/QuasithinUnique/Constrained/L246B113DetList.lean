@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Native
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Cited
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -38,7 +39,7 @@ theorem sqtkSimpleList_of_quasisimple
     obtain ⟨a, b, hab⟩ := hL.2.2
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have hlist := cl_lit_sqtk_simple_list_section Y hSQTK (f.range.comap φ) θ.ker hnonab
-  exact CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv e.symm hlist
+  exact Quasithin.F6.sqtkSimpleList_of_mulEquiv e.symm hlist
 
 theorem sqtkCharTwoOrAltNative_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : SQTKCharTwoOrAltNative Y) : SQTKCharTwoOrAltNative X := by

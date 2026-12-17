@@ -19,15 +19,15 @@ theorem parityTorus_zsmul_gens {k : Fin 3 → ℕ} (hk : ∀ i, 1 ≤ k i) (p q 
   fin_cases i
   · change ZMod.castHom (pow_dvd_pow 2 (hk 0)) (ZMod 2)
       ((p • gen k 0 + q • gen k 1 + r • gen k 2) 0) = _
-    rw [zsmul_gens_apply_zero, map_intCast]
+    rw [gens_apply_zero, map_intCast]
     rfl
   · change ZMod.castHom (pow_dvd_pow 2 (hk 1)) (ZMod 2)
       ((p • gen k 0 + q • gen k 1 + r • gen k 2) 1) = _
-    rw [zsmul_gens_apply_one, map_intCast]
+    rw [gens_apply_one, map_intCast]
     rfl
   · change ZMod.castHom (pow_dvd_pow 2 (hk 2)) (ZMod 2)
       ((p • gen k 0 + q • gen k 1 + r • gen k 2) 2) = _
-    rw [zsmul_gens_apply_two, map_intCast]
+    rw [gens_apply_two, map_intCast]
     rfl
 
 theorem parityTorus_eq_zero_iff {k : Fin 3 → ℕ} (hk : ∀ i, 1 ≤ k i) (x : Torus k) :
@@ -135,13 +135,6 @@ theorem exists_gens_Idx4 (hcard : Nat.card (C ⧸ B.subgroupOf C) = 4)
     exact Subgroup.mem_zpowers _
 
 end Cosets
-
-omit [Finite S] in
-theorem eq_zpow_c_a_b_Idx4 {τ : StrothTypeIndex} (D : StrothTypeData B τ) {β : B} {i j l : ℤ}
-    (h : D.ec β = i • gen τ.k 0 + j • gen τ.k 1 + l • gen τ.k 2) :
-    β = D.c ^ i * D.a ^ j * D.b ^ l := by
-  apply D.ec_injective
-  rw [h, D.ec_mul, D.ec_mul, D.ec_zpow, D.ec_zpow, D.ec_zpow, D.ec_c, D.ec_a, D.ec_b]
 
 section Square
 

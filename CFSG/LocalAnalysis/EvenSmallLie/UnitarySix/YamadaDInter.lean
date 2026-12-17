@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDD1
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDD2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -10,36 +16,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaD
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf_of_commute [Finite G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let μ : A × B →* G := A.subtype.noncommCoprod B.subtype fun a b =>
-    (hcomm a a.2 b b.2 : Commute (A.subtype a) (B.subtype b))
-  have hrange : μ.range = A ⊔ B := by
-    have := MonoidHom.noncommCoprod_range A.subtype B.subtype
-      (fun a b => (hcomm a a.2 b b.2 : Commute (A.subtype a) (B.subtype b)))
-    rw [range_subtype, range_subtype] at this
-    exact this
-  have hker : Nat.card μ.ker = Nat.card (A ⊓ B : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun p => ⟨(p.1.1 : G), mem_inf.mpr ⟨p.1.1.2, ?_⟩⟩
-        invFun := fun c => ⟨(⟨c, (mem_inf.mp c.2).1⟩, ⟨(c : G)⁻¹, inv_mem (mem_inf.mp c.2).2⟩),
-          by rw [MonoidHom.mem_ker]; exact mul_inv_cancel (c : G)⟩
-        left_inv := fun p => ?_
-        right_inv := fun c => rfl }
-    · have h1 : (p.1.1 : G) * p.1.2 = 1 := p.2
-      rw [eq_inv_of_mul_eq_one_left h1]
-      exact inv_mem p.1.2.2
-    · have h1 : (p.1.1 : G) * p.1.2 = 1 := p.2
-      apply Subtype.ext
-      apply Prod.ext
-      · rfl
-      · apply Subtype.ext
-        exact (eq_inv_of_mul_eq_one_right h1).symm
-  have h := card_eq_card_ker_mul_card_range μ
-  rw [Nat.card_prod, hker, hrange] at h
-  rw [h, mul_comm]
 
 theorem card_le_sq_of_elem [Finite G] {E : Subgroup G} {t : G} (ht : t * t = 1)
     (htE : t ∈ normalizer (E : Set G)) (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
@@ -90,7 +66,7 @@ theorem t_mem_normalizer_D₁ [Finite G] : d.t ∈ normalizer (d.D₁ : Set G) :
 
 omit hB in
 theorem t_mem_normalizer_V₂ [Finite G] : d.t ∈ normalizer (d.V₂ : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   rw [h.t_inv, show d.t * y * d.t = y * (y⁻¹ * d.t * y * d.t) by group]
   exact mul_mem hy (h.Z₂S_le_V₂ (h.crossed_V₂ hy))
@@ -100,7 +76,7 @@ theorem w₂_comm_t : d.w₂ * d.t = d.t * d.w₂ :=
 
 theorem t_mem_normalizer_conjW [Finite G] {B : Subgroup G} (htB : d.t ∈ normalizer (B : Set G)) :
     d.t ∈ normalizer (d.conjW B : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨y, hy, rfl⟩ := mem_conjW.mp hx
   refine mem_conjW.mpr ⟨d.t * y * d.t⁻¹, (mem_normalizer_iff.mp htB y).mp hy, ?_⟩
@@ -119,7 +95,7 @@ theorem w₂_conj_V₁ {v : G} (hw : d.w₂ ∈ centralizer (d.V₁ : Set G)) (h
 theorem V₂_inf_conjW [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : d.V₂ ⊓ d.conjW d.V₂ = d.V₁ := by
   have hw₂V : d.w₂ ∈ centralizer (d.V₁ : Set G) := h.K₁_le_cent_V₁ hB.w₂_mem_K₁
   have hle : d.V₁ ≤ d.V₂ ⊓ d.conjW d.V₂ := le_inf le_sup_right fun v hv =>
-    mem_conjW.mpr ⟨v, mem_sup_right hv, w₂_conj_V₁ hw₂V hv⟩
+    mem_conjW.mpr ⟨v, Subgroup.mem_sup_right hv, w₂_conj_V₁ hw₂V hv⟩
   refine (eq_of_le_of_card_ge hle ?_).symm
   have hH : ∀ {x}, x ∈ d.H → d.w₂⁻¹ * x * d.w₂ ∈ d.H := fun hx =>
     mul_mem (mul_mem (inv_mem (h.L_le_H (h.K₁_le_L hB.w₂_mem_K₁))) hx)
@@ -136,7 +112,7 @@ theorem V₂_inf_conjW [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : d.V₂ �
       h.V₂_inf_H ▸ (mem_inf.mpr ⟨hx2, hxt⟩ : _ ∈ d.V₂ ⊓ d.H)
     exact hB.Z₂S_inf (mem_inf.mpr ⟨hxZ, mem_conjW.mpr ⟨y, hyZ, rfl⟩⟩)
   have hD : ∀ {x}, x ∈ d.V₂ ⊓ d.conjW d.V₂ → x ∈ d.D₄ := fun hx => h.V₂_le_D₄ (mem_inf.mp hx).1
-  have h1 := card_le_sq_of_elem h.t_sq (mem_normalizer_inf h.t_mem_normalizer_V₂
+  have h1 := card_le_sq_of_elem h.t_sq (mem_normalizer_inf_of_mem h.t_mem_normalizer_V₂
     (h.t_mem_normalizer_conjW hB h.t_mem_normalizer_V₂)) (fun x hx y hy => h.D₄_comm (hD hx)
     (hD hy)) (fun x hx => h.D₄_sq hB hV (hD hx))
   have h2 := card_le_of_le hcent
@@ -194,10 +170,10 @@ theorem D₁_inf_D₂ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) :
   have hC : ∀ {y}, y ∈ d.V₂ ⊔ d.conjW d.V₂ → y ∈ d.C₂ := fun hy =>
     (mem_inf.mp ((sup_le (h.V₂_le_D₂) (h.conjW_V₂_le_D₂ hB)) hy)).1
   set y := y₁ * y₂ with hydef
-  have hy : y ∈ d.V₂ ⊔ d.conjW d.V₂ := mul_mem (mem_sup_left hy₁) (mem_sup_right hy₂)
+  have hy : y ∈ d.V₂ ⊔ d.conjW d.V₂ := mul_mem (Subgroup.mem_sup_left hy₁) (Subgroup.mem_sup_right hy₂)
   have hyt : y⁻¹ * d.t * y * d.t = d.theta x := by
-    rw [hydef, crossed_mul h.t_sq (mem_centralizer_iff.mp (h.C₂_le_cent (hC (mem_sup_right hy₂)))
-      _ (h.crossed_C₂ (hC (mem_sup_left hy₁)))), hy₁t, hy₂t, hbc]
+    rw [hydef, crossed_mul h.t_sq (mem_centralizer_iff.mp (h.C₂_le_cent (hC (Subgroup.mem_sup_right hy₂)))
+      _ (h.crossed_C₂ (hC (Subgroup.mem_sup_left hy₁)))), hy₁t, hy₂t, hbc]
   have hxy : (x * y⁻¹)⁻¹ * d.t * (x * y⁻¹) * d.t = 1 := by
     have hyC := hC hy
     rw [crossed_mul h.t_sq (mem_centralizer_iff.mp (h.C₂_le_cent (inv_mem hyC)) _
@@ -221,7 +197,7 @@ theorem D₁_inf_D₂ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) :
 theorem card_D₁_inf_D₂ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) :
     Nat.card (d.D₁ ⊓ d.D₂ : Subgroup G) = 2 ^ 10 := by
   rw [h.D₁_inf_D₂ hB hV]
-  have h1 := card_sup_mul_card_inf_of_commute (A := d.V₂) (B := d.conjW d.V₂)
+  have h1 := card_sup_mul_card_inf_of_forall_commute (H := d.V₂) (K := d.conjW d.V₂)
     fun a ha b hb => h.D₂_comm hB (h.V₂_le_D₂ ha) (h.conjW_V₂_le_D₂ hB hb)
   have h2 : Nat.card (d.conjW d.V₂) = Nat.card d.V₂ :=
     card_map_of_injective (MulEquiv.injective _)

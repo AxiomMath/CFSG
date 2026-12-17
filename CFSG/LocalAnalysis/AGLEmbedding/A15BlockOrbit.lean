@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CaseThreeA15Defs
 
 public section
 
@@ -21,12 +22,6 @@ section A15
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M H R : Subgroup G} {c : Fin 3 → G}
   {σ τ : G}
-
-private theorem D1A15Data.pRank_three_le (h : D1A15Data P M H R c σ τ) :
-    Open.pRank 3 (H ⊓ M) ≤ 3 := by
-  by_contra hlt
-  exact h.surv.ph3.false_of_four_le_pRank' h.ind Nat.prime_three (by decide) (by norm_num)
-    (by omega)
 
 private theorem D1A15Data.blockPL_le (h : D1A15Data P M H R c σ τ) {L : Subgroup G}
     (hL : IsWeakSBlock M (pCoreOf 2 H) L) : blockPL M (pCoreOf 2 H) L ≤ barM M (H ⊓ M) :=

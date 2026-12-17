@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverFusion
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverWreath
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverRigid
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -143,7 +144,7 @@ theorem false_of_wreathed (hperf : commutator J = ⊤) (hZ : IsPGroup 2 (Subgrou
       have heq : (q : J) * (x⁻¹ * y * x) * (q : J)⁻¹ * (x⁻¹ * y * x)⁻¹ =
           x⁻¹ * ((x * q * x⁻¹) * y * (x * q * x⁻¹)⁻¹ * (y : J)⁻¹) * x⁻¹⁻¹ := by group
       change (q : J) * (x⁻¹ * y * x) * (q : J)⁻¹ * (x⁻¹ * y * x)⁻¹ ∈ Subgroup.center J
-      rw [heq, conj_eq_of_mem_center h1]
+      rw [heq, conj_central h1]
       exact h1
     have hψy₂ : ψ y₂ ∈ Subgroup.center (Wreath (2 ^ (k + 1))) := by
       rw [hψ_def]; exact coverHom_mem_center y₂ hy₂c
@@ -154,13 +155,13 @@ theorem false_of_wreathed (hperf : commutator J = ⊤) (hZ : IsPGroup 2 (Subgrou
     have hy₂2 : (y₂ : J) * y₂ ∈ Subgroup.center J := by
       change (x⁻¹ * y * x) * (x⁻¹ * y * x) ∈ Subgroup.center J
       rw [show (x⁻¹ * y * x) * (x⁻¹ * y * x) = x⁻¹ * ((y : J) * y) * x⁻¹⁻¹ by group,
-        conj_eq_of_mem_center hy2]
+        conj_central hy2]
       exact hy2
     have hy₂Z : (y₂ : J) ∉ Subgroup.center J := by
       intro h1
       apply hyZ
       change x⁻¹ * y * x ∈ Subgroup.center J at h1
-      rw [show (y : J) = x * (x⁻¹ * y * x) * x⁻¹ by group, conj_eq_of_mem_center h1]
+      rw [show (y : J) = x * (x⁻¹ * y * x) * x⁻¹ by group, conj_central h1]
       exact h1
     have hcentral := unique_central_involution k (ψ y₂) (hord_of y₂ hy₂2 hy₂Z) hψy₂
     apply hynr
@@ -185,13 +186,13 @@ theorem false_of_wreathed (hperf : commutator J = ⊤) (hZ : IsPGroup 2 (Subgrou
   have hy2 : (y : J) * y ∈ Subgroup.center J := by
     change (g⁻¹ * t * g) * (g⁻¹ * t * g) ∈ Subgroup.center J
     rw [show (g⁻¹ * t * g) * (g⁻¹ * t * g) = g⁻¹ * ((t : J) * t) * g⁻¹⁻¹ by group,
-      conj_eq_of_mem_center ht2]
+      conj_central ht2]
     exact ht2
   have hyZ : (y : J) ∉ Subgroup.center J := by
     intro h1
     apply htZ
     change g⁻¹ * t * g ∈ Subgroup.center J at h1
-    rw [show (t : J) = g * (g⁻¹ * t * g) * g⁻¹ by group, conj_eq_of_mem_center h1]
+    rw [show (t : J) = g * (g⁻¹ * t * g) * g⁻¹ by group, conj_central h1]
     exact h1
   have hyord := hord_of y hy2 hyZ
   obtain ⟨⟨i, j, e'⟩, he'⟩ := (coordinateEquiv (2 ^ (k + 1))).symm.surjective (ψ y)

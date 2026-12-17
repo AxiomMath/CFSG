@@ -6,6 +6,7 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.RankThree.PartTwo.KFacts.K71Lift
 public import CFSG.RankThree.PartTwo.Sec4.Item462ProofD
 public import CFSG.RankThree.PartTwo.Sec4.Item462ProofUL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,7 +77,7 @@ theorem fix_of_mem_autIn {A D : Subgroup G} (hD3 : Nat.card D = 3) (hDA : D ≤ 
   have hcube : h ^ 3 * d * (h ^ 3)⁻¹ = d := by
     have := congrArg (fun τ : MulAut A => ((τ ⟨d, hDA hd⟩ : A) : G)) h3
     simp only [MulAut.one_apply] at this
-    rwa [Item462Proof.normalizerMonoidHom_pow_apply_coe] at this
+    rwa [normalizerMonoidHom_pow_apply] at this
   have h2 := Item462Proof.conj_conj_eq_of_card_three hD3 hhD hd
   have h2' : h⁻¹ * (h⁻¹ * d * h) * h = d := by
     calc h⁻¹ * (h⁻¹ * d * h) * h = h⁻¹ * (h⁻¹ * (h * (h * d * h⁻¹) * h⁻¹) * h) * h := by rw [h2]
@@ -95,8 +96,8 @@ theorem eq_one_of_mem_autIn {A B D L : Subgroup G} {a b : G}
   obtain ⟨h, hN, -, rfl⟩ := mem_autIn_iff.mp hσ
   ext ⟨x, hx⟩
   simp only [MulAut.one_apply]
-  rw [Sec4.normalizerMonoidHom_apply_coe]
-  have hb' : h * b * h⁻¹ = b := by rwa [Sec4.normalizerMonoidHom_apply_coe] at hσb
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
+  have hb' : h * b * h⁻¹ = b := by rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at hσb
   have ha' : h * a * h⁻¹ = a := by
     rw [Subgroup.mem_center_iff.mp haZ h, mul_inv_cancel_right]
   obtain ⟨i, j, d, hd, rfl⟩ := exists_eq_of_mem_A hAe haZ ha3 haB hbB hba hBA hB9 hDA hBDA hx
@@ -121,7 +122,7 @@ theorem card_autIn_le {A B D L : Subgroup G} {a b : G}
   have hmem : ∀ σ ∈ autIn L A, (σ ⟨b, hbA⟩ : G) * b⁻¹ ∈ A ⊓ L := by
     intro σ hσ
     obtain ⟨h, hN, hhL, rfl⟩ := mem_autIn_iff.mp hσ
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     refine ⟨A.mul_mem ((Subgroup.mem_normalizer_iff.mp hN b).mp hbA) (A.inv_mem hbA), ?_⟩
     have h1 : b * h⁻¹ * b⁻¹ ∈ L :=
       (Subgroup.mem_normalizer_iff.mp (hAL hbA) h⁻¹).mp (L.inv_mem hhL)
@@ -166,7 +167,7 @@ theorem card_thetaImage_mul {L A : Subgroup G} (hL : L ∈ thetaComponents 3 G)
     theta_component_quotient_structure Nat.prime_three hL
   have hAK : A.map ρ ≤ Subgroup.normalizer ((L.map ρ : Subgroup (G ⧸ N)) : Set (G ⧸ N)) :=
     (hAiff A).mp hAN
-  have h1 := Sec6.card_sup_mul_card_inf hAK
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAK
   have hsup : A.map ρ ⊔ L.map ρ = thetaImage (L ⊔ A) := by
     rw [thetaImage, Subgroup.map_sup, sup_comm]
   have hinf : A.map ρ ⊓ L.map ρ = (A ⊓ L).map ρ := by

@@ -6,6 +6,8 @@ import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Balance
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Four
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Setup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -66,7 +68,7 @@ theorem inf_centralizer_le_zStarIn {C L : Subgroup G} (hLC : L ≤ C)
     exact (mem_normalizer_iff.mp (hLN hl) k).mp hk
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥L) with hπ
   have hKbar : ((K.subgroupOf L).map π).Normal := hKn.map π (QuotientGroup.mk'_surjective _)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hKbar with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hq hKbar with h | h
   ·
     exfalso
     have hsup : (pPrimeCore 2 L).map L.subtype ⊔ K = L := by
@@ -77,7 +79,7 @@ theorem inf_centralizer_le_zStarIn {C L : Subgroup G} (hLC : L ≤ C)
       have hko : k⁻¹ * ⟨l, hl⟩ ∈ pPrimeCore 2 ↥L := QuotientGroup.eq.mp hkl
       have h1 : l = (k : G) * ((k⁻¹ * ⟨l, hl⟩ : L) : G) := by simp
       rw [h1]
-      exact mul_mem (mem_sup_right (mem_subgroupOf.mp hk)) (mem_sup_left ⟨_, hko, rfl⟩)
+      exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.mp hk)) (Subgroup.mem_sup_left ⟨_, hko, rfl⟩)
     have hKeq := eq_of_pPrimeCore_sup_eq hKL hKn hperf hsup
     apply hX
     rintro _ ⟨x, hx, rfl⟩
@@ -88,7 +90,7 @@ theorem inf_centralizer_le_zStarIn {C L : Subgroup G} (hLC : L ≤ C)
     intro k hk
     have hk' : π ⟨k, hKL hk⟩ ∈ center (↥L ⧸ pPrimeCore 2 ↥L) := h ⟨⟨k, hKL hk⟩, hk, rfl⟩
     refine ⟨⟨k, hKL hk⟩, ?_, rfl⟩
-    rw [Sol78.fusionZStar_eq_comap]
+    rw [GrS4.fusionZStar_eq_comap_pPrimeCore]
     exact hk'
 
 theorem conj_eq_inv_of_inf_centralizer_eq_bot {X : Subgroup G} {u : G}
@@ -187,7 +189,7 @@ theorem exists_quotient_psl34 {L : Subgroup G} (h : IsL34Type (↥L ⧸ Open.fus
       π.ker = center (↥L ⧸ pPrimeCore 2 ↥L) ∧ ∀ z ∈ π.ker, z ^ 3 = 1 → z = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e₁⟩ := nonempty_quotient_center_equiv_fusionZStar ↥L
-  obtain ⟨ψ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel h
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel h
   set π : (↥L ⧸ pPrimeCore 2 ↥L) →* PSL3Four.S :=
     (e₁.trans ψ).toMonoidHom.comp (QuotientGroup.mk' (center _)) with hπdef
   have hkerπ : π.ker = center (↥L ⧸ pPrimeCore 2 ↥L) := by
@@ -224,12 +226,12 @@ theorem exists_commuting_involution {L : Subgroup G} (h : IsL34Type (↥L ⧸ Op
     constructor
     · intro hx
       refine ⟨x, ?_, rfl⟩
-      rw [Sol78.fusionZStar_eq_comap]
+      rw [GrS4.fusionZStar_eq_comap_pPrimeCore]
       exact hx
     · rintro ⟨x', hx', hxx'⟩
       have : x' = x := Subtype.ext hxx'
       subst this
-      rw [Sol78.fusionZStar_eq_comap] at hx'
+      rw [GrS4.fusionZStar_eq_comap_pPrimeCore] at hx'
       exact hx'
   set l' : ↥L := ⟨l, hl⟩ with hl'
   have hψl1 : ψ l' ≠ 1 := fun h1 => hlZ ((hψZ l').mp h1)

@@ -23,8 +23,8 @@ private theorem oaP_isComponentOf_map_conj {G : Type} [Group G] {L : Subgroup G}
     (hQ : CFSG.Open.IsComponentOf L (Subgroup.centralizer ({x} : Set G))) :
     CFSG.Open.IsComponentOf (L.map (MulAut.conj w).toMonoidHom)
       (Subgroup.centralizer ({w * x * w⁻¹} : Set G)) := by
-  have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj w) hQ
-  rw [CFSG.centralizer_singleton_map] at h
+  have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (MulAut.conj w) hQ
+  rw [map_centralizer_singleton_eq] at h
   exact h
 
 open CFSG.ClassicalGroups.Orthogonal.UnitaryOmega CFSG.ClassicalInvolution.Models.OrthogonalPairs

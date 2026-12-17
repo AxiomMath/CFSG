@@ -7,6 +7,10 @@ import CFSG.RankThree.PartOne.LIT.KFCGTList
 import CFSG.GH74.EvenRank
 import CFSG.Assembly.OpenBridges
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Helpers
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 
@@ -16,14 +20,6 @@ open Subgroup
 open CFSG.LocalAnalysis.RankThreeUC (hSet)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_maxLocal_mem_sigma {p : ℕ} (hp : p ∈ CFSG.Open.uniqueFourBeta G) :
-    ∃ M : Subgroup G, CFSG.Open.uniqueFourIsMaxTwoLocal M ∧ p ∈ CFSG.Open.uniqueFourSigma M := by
-  obtain ⟨B, hB⟩ := CFSG.PreuniquenessRankFour.Helpers.betaFour_has_bmax (G := G) hp
-  obtain ⟨U, hU1, hU2, hBU⟩ := hB.2.2
-  obtain ⟨M, hNM, hM⟩ := CFSG.PreuniquenessRankFour.Helpers.exists_maximal_twoLocal (G := G)
-    (H := normalizer (U : Set G)) ⟨U, hU1, hU2, rfl⟩
-  exact ⟨M, hM, hp, B, hB, hBU.trans hNM⟩
 
 theorem exists_sigmaChoice4 (he : 4 ≤ CFSG.Open.evenRank G) :
     ∃ p ∈ CFSG.Open.uniqueFourBeta G, SigmaChoice4 G p := by
@@ -46,9 +42,9 @@ theorem exists_not_isTI4 (hS : Standing4 G) (hGF : CFSG.RankThree.GF2n.GF2nTypeS
       ⟨⊥, bot_le, (normalizer_eq_top_iff (H := (⊥ : Subgroup G)).mpr inferInstance).symm ▸ le_top,
         ⟨⟨⟨fun _ _ => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [mem_bot.mp hx, one_pow]⟩⟩
   refine ⟨B, hB.1.1, hB.1.2.1, hB.1.2.2, fun hTI => hcat ?_⟩
-  have hK : CFSG.IsKProper G := CFSG.ComponentClassification.CatalogueKProper.isKProper_of_kProper
+  have hK : CFSG.IsKProper G := LocalAnalysis.ComponentInitial.isKProper_of_kProper
     (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.mp hS.kProper)
-  exact (hGF G hS.nonab hK (CFSG.GH74.isCharTwoType_iff.mp hS.charTwo) M
+  exact (hGF G hS.nonab hK (Assembly.isCharTwoType_iff_isCharacteristicPType.mp hS.charTwo) M
     (CFSG.LocalAnalysis.RankThreeUC.isMaximalTwoLocal_of_rankThreeIsMaxTwoLocal hM) B hB hTI).2
 
 theorem hSet_nonempty_of_pushingUp (hS : Standing4 G)
@@ -71,10 +67,10 @@ theorem hSet_nonempty_of_pushingUp (hS : Standing4 G)
         normalizer (T₁ : Set G) ≤ M := by
     intro T₁ hT₁1 hT₁S hT₁char
     have hT₁2 : IsPGroup 2 T₁ :=
-      (T'.isPGroup.to_le (CFSG.RankThree.PartOne.Sec15Final.pushingUpS_le _)).to_le hT₁S
+      (T'.isPGroup.to_le (CGT.PushingUp.pushingUpS_le _)).to_le hT₁S
     have hTN : T ≤ normalizer (T₁ : Set G) := hTeq ▸
       (le_normalizer.trans (CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_pushingUpS
-        _)).trans (CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_of_characteristic
+        _)).trans (normalizer_le_normalizer_of_characteristic_subgroupOf
           hT₁S hT₁char)
     exact hloc _ ⟨T₁, hT₁1, hT₁2, rfl⟩ hTN
   have hT₂ : ∀ T₂ : Subgroup G, T₂ ≠ ⊥ →
@@ -111,13 +107,13 @@ theorem uniqueness_exclusion_of_yardstones
   by_cases hcG : CFSG.Blueprint.Catalog G
   · exact hcat G hS hcG hU
   obtain ⟨p, hp, hpc⟩ := exists_sigmaChoice4 he
-  obtain ⟨M, hM, hpM⟩ := exists_maxLocal_mem_sigma hp
+  obtain ⟨M, hM, hpM⟩ := LocalAnalysis.UniqueFourCatalog.exists_maxLocal_mem_sigma hp
   obtain ⟨T, hT⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 M
   have hN := hD G hS hU p M hM hpM T hT
   have hTG := CFSG.LocalAnalysis.RankThreeUC.isSylowOf_top_of_normalizer_le hT hN
   obtain ⟨V, hVM, hMV, hVe, hVTI⟩ := exists_not_isTI4 hS hGF hcG hM
   have hH := hSet_nonempty_of_pushingUp hS hPU
-    (CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hnonab M hM.1) hTG
+    (RankThreeEvenClassification.Helpers.twoLocal_ne_top hnonab M hM.1) hTG
   let S : Setup4 G := ⟨p, M, hM, hpM, T, hT, hTG, hN, hcG, hH, V, hVM, hMV, hVe, hVTI⟩
   have hMS : S.InMSigma := hpc
   have hCM : TheoremCAt S.M := hC G hS hU p M hM hpM

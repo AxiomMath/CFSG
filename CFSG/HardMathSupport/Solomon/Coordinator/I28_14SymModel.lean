@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14SymComb
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLBasic
 public import Mathlib.Algebra.Module.StablyFree.Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -52,7 +55,7 @@ theorem i28_14_symModel_center_ne (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j) :
     M.γ (pairVec i j) ≠ 0 := by
   intro h
   obtain ⟨c, hc⟩ := M.ker_const _ h
-  obtain ⟨k, hk⟩ := mclt_exists_notMem {i, j} (lt_of_le_of_lt Finset.card_le_two (by omega))
+  obtain ⟨k, hk⟩ := exists_notMem_of_card_lt {i, j} (lt_of_le_of_lt Finset.card_le_two (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
   have h1 := congrFun hc i
   have h2 := congrFun hc k
@@ -84,7 +87,7 @@ theorem i28_14_symModel_swap_tv (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j) :
       have : M.γ (s (M.γ y)) = M.γ y := by
         have := congrArg (fun f : H →ₗ[ZMod 2] H => f (M.γ y)) hs
         exact this
-      rw [this, zmod2_add_self]
+      rw [this, f2_add_self]
     obtain ⟨c, hc⟩ := M.ker_const _ h0
     have h1 := congrFun hc i
     have h2 := congrFun hc j
@@ -98,13 +101,13 @@ theorem i28_14_symModel_swap_tv (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j) :
     simp [coe_pairVec, hij]
     decide
   refine ⟨φ, ha, ?_, hφ, ?_⟩
-  · obtain ⟨k, hk⟩ := mclt_exists_notMem {i, j} (lt_of_le_of_lt Finset.card_le_two (by omega))
+  · obtain ⟨k, hk⟩ := exists_notMem_of_card_lt {i, j} (lt_of_le_of_lt Finset.card_le_two (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
     intro h0
     have := hφ (pairVec i k)
     rw [h0] at this
     simp [coe_pairVec, hij, hk.2, Ne.symm hk.1] at this
-  · apply tv_ext
+  · apply i285_ext
     intro v
     obtain ⟨y, rfl⟩ := M.surj v
     rw [tv_apply, hφ, M.apply_gamma, i28_14_symModel_swap_apply, map_add, map_smul]
@@ -121,20 +124,20 @@ theorem i28_14_symModel_swap_of_transv (hm : 5 ≤ m) {σ : Equiv.Perm (Fin m)}
   apply i28_14_sym_swap_of_Q hm hσ
   have hw : ∀ y : sumZero m, M.γ (sumZeroEquiv σ y + y) = φ (M.γ y) • a := by
     intro y
-    rw [map_add, ← M.apply_gamma, hts, tv_apply, add_right_comm, zmod2_add_self, zero_add]
+    rw [map_add, ← M.apply_gamma, hts, tv_apply, add_right_comm, f2_add_self, zero_add]
   have toC : ∀ y : sumZero m, φ (M.γ y) = 0 →
       ∃ c : ZMod 2, permCoord σ (y : Fin m → ZMod 2) + (y : Fin m → ZMod 2) = fun _ => c := by
     intro y hy
     obtain ⟨c, hc⟩ := M.ker_const _ (by rw [hw, hy, zero_smul])
     exact ⟨c, by simpa [coe_sumZeroEquiv] using hc⟩
   intro y₁ y₂
-  rcases zmod2_eq_zero_or_one (φ (M.γ y₁)) with h1 | h1
+  rcases zmod2_cases (φ (M.γ y₁)) with h1 | h1
   · exact Or.inl (toC y₁ h1)
-  rcases zmod2_eq_zero_or_one (φ (M.γ y₂)) with h2 | h2
+  rcases zmod2_cases (φ (M.γ y₂)) with h2 | h2
   · exact Or.inr (Or.inl (toC y₂ h2))
   refine Or.inr (Or.inr ?_)
   obtain ⟨c, hc⟩ := M.ker_const (sumZeroEquiv σ y₁ + y₁ + (sumZeroEquiv σ y₂ + y₂)) (by
-    rw [map_add, hw, hw, h1, h2, one_smul, zmod2_add_self])
+    rw [map_add, hw, hw, h1, h2, one_smul, f2_add_self])
   exact ⟨c, by simpa [coe_sumZeroEquiv] using hc⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator

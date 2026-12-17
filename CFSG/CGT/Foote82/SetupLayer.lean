@@ -4,6 +4,8 @@ public import CFSG.CGT.Foote82.Lemma62
 import CFSG.ClassicalInvolution.Balance.Layer
 import CFSG.ClassicalInvolution.LBalance.Main
 import CFSG.LocalAnalysis.ComponentClassification.PerfectCentralizingLayerLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,32 +15,9 @@ open CFSG.Open CFSG.Quasithin.G11 CFSG.ComponentClassification
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-private instance instFiniteGLVLayer : Finite (GLV V) :=
-  Finite.of_injective (fun f : GLV V => (f : V → V)) fun _ _ h => LinearEquiv.ext (congrFun h)
-
 namespace SetupLayerAux
 
 variable {Γ : Type*} [Group Γ]
-
-private theorem le_normalizer_map_subtype {G : Subgroup Γ} (N : Subgroup ↥G) [N.Normal] :
-    G ≤ Subgroup.normalizer ((N.map G.subtype : Subgroup Γ) : Set Γ) := by
-  refine (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le N)).mp ?_
-  rwa [show (N.map G.subtype).subgroupOf G = N from
-    Subgroup.comap_map_eq_self_of_injective G.subtype_injective N]
-
-private theorem centralizer_subgroupOf_eq {G T : Subgroup Γ} (hTG : T ≤ G) :
-    Subgroup.centralizer ((T.subgroupOf G : Subgroup ↥G) : Set ↥G) =
-      (G ⊓ Subgroup.centralizer (T : Set Γ)).subgroupOf G := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  constructor
-  · intro h
-    refine ⟨x.2, fun t ht => ?_⟩
-    have := h ⟨t, hTG ht⟩ (Subgroup.mem_subgroupOf.mpr ht)
-    exact congrArg Subtype.val this
-  · rintro ⟨-, h⟩ t ht
-    apply Subtype.ext
-    exact h _ (Subgroup.mem_subgroupOf.mp ht)
 
 private theorem isPGroup_subgroupOf {G T : Subgroup Γ} (hTG : T ≤ G) (hT : IsPGroup 2 ↥T) :
     IsPGroup 2 ↥(T.subgroupOf G) :=
@@ -61,7 +40,7 @@ theorem Setup6.le_layerIn {G S L : Subgroup (GLV V)} (h : Setup6 G S L) : L ≤ 
   have hsub : CFSG.Open.IsSubnormal L' (Subgroup.centralizer (A : Set ↥G)) := by
     have h1 := LBalance.subnormal_subgroupOf hLsub G
     rwa [← hcent] at h1
-  have hq' : CFSG.Open.IsQuasisimple ↥L' := Components.quasisimple_of_equiv e hLq
+  have hq' : CFSG.Open.IsQuasisimple ↥L' := Open.IsQuasisimple.of_mulEquiv e hLq
   have hperf : commutator ↥L' = ⊤ := hq'.1
   have hq : CFSG.Open.IsQuasisimple (↥L' ⧸ componentClassificationOddCore ↥L') :=
     Quasisimple.central_quotient hq' _
@@ -74,7 +53,7 @@ theorem Setup6.le_layerIn {G S L : Subgroup (GLV V)} (h : Setup6 G S L) : L ≤ 
     have hKodd : Odd (Nat.card ↥(O.map G.subtype)) := by
       rw [Subgroup.card_map_of_injective G.subtype_injective]
       exact OddCore.odd_card ↥G
-    have hnorm := SetupLayerAux.le_normalizer_map_subtype (G := G) O
+    have hnorm := burnsideA315y_le_normalizer_map (R := G) O
     have hK : ⁅O.map G.subtype, L⁆ = ⊥ :=
       lemma62 h (Subgroup.map_subtype_le O) hKodd (h.S_le.trans hnorm) (hLG.trans hnorm)
     apply (Subgroup.map_eq_bot_iff_of_injective _ G.subtype_injective).mp

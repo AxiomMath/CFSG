@@ -32,7 +32,7 @@ open CFSG.RankThree.PartOne.KE (twistedTorus mem_twistedTorus adjEmb adjEmb_inje
   twistedTorusOf mem_twistedTorusOf twistedFixedPoints mem_twistedFixedPoints subtorusSigma)
 open CFSG.RankThree.PartOne.KE6
 open CFSG.RankThree.Classical2 (torusRootKernel torusRootKernel_rootDiagUnit
-  rootSpan_torusRootKernel_le_centralizer rootChar_neg')
+  rootSpan_torusRootKernel_le_centralizer)
 open CFSG.HardMathSupport.Lang.TwE6Step3
 open CFSG.RankThree.Lattice (e6T3W)
 open scoped Matrix MatrixGroups Pointwise
@@ -78,7 +78,7 @@ theorem exists_psi_of_kernelLayer {F : Type} [Field F] [Finite F] [CharP F 2]
   have hS : ∀ α ∈ torusRootKernel x_L, IsRoot Tag.E6 α := fun α hα => hα.1
   have hSn : ∀ α ∈ torusRootKernel x_L, -α ∈ torusRootKernel x_L := by
     rintro α ⟨hα, b, hb, hc⟩
-    exact ⟨IsRoot.neg hα, b, hb, by rw [CFSG.RankThree.Classical2.rootChar_neg', hc, inv_one]⟩
+    exact ⟨IsRoot.neg hα, b, hb, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hc, inv_one]⟩
   have hkerZ : ∀ a : Fin Tag.E6.rank → (AlgebraicClosure F)ˣ,
       rootDiagUnit Tag.E6 a = g0⁻¹ * adjEmb Tag.E6 F (AlgebraicClosure F) (c * x * c⁻¹) * g0 →
       rootCharKernel a ⊆ torusRootKernel x_L := by

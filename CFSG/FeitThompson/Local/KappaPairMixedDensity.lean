@@ -8,6 +8,8 @@ public import Mathlib.Algebra.Order.Star.Rat
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements
 
 public section
 
@@ -19,10 +21,6 @@ namespace CFSG.FeitThompson
 open Subgroup Pointwise CFSG.FeitThompson.Prep03
 
 variable {G : Type*} [Group G]
-
-theorem sat_eq_conjugatesOfSet (S : Set G) : sat S = Group.conjugatesOfSet S := by
-  rw [conjugatesOfSet_eq_iUnion_image_conj_inv]
-  rfl
 
 theorem coprime_natCard_of_isCyclic_of_inf_eq_bot [Finite G] {Z K A : Subgroup G}
     [IsCyclic ↥Z] (hK : K ≤ Z) (hA : A ≤ Z) (hinter : K ⊓ A = ⊥) :
@@ -112,7 +110,7 @@ theorem FNI_kappa_pair_mixed_density (h₁ : Statements.FNI_kappa_local_pair.{u}
     have hg' : g⁻¹ ∉ Z := fun hc => hg (by simpa using Z.inv_mem hc)
     rw [Set.disjoint_iff_inter_eq_empty]
     refine Eq.trans (congrArg _ ?_) (hTTI g⁻¹ hg')
-    exact (Set.image_congr' fun x => by simp [MulAut.conj_apply]).symm
+    exact (Set.image_congr' rfl fun x => by simp [MulAut.conj_apply]).symm
   have hZcard : Nat.card ↥Z = Nat.card ↥K * Nat.card ↥A := natCard_of_coe_eq_mul hW hinter
   have hKpos : (0 : ℚ) < Nat.card ↥K := by exact_mod_cast Nat.card_pos (α := ↥K)
   have hApos : (0 : ℚ) < Nat.card ↥A := by exact_mod_cast Nat.card_pos (α := ↥A)

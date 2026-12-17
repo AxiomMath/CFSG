@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesBase
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -89,7 +90,7 @@ theorem isExt_extraspecial_sl3_of_lFamily {G : Type} [Group G] [Finite G]
   have hsolv : Group.IsSolvable (e.toMonoidHom.comp (QuotientGroup.mk' V)).ker :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hkerle)
       (Subgroup.inclusion_injective hkerle)
-  have := Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   exact isExt_of_perfect_simple_quotient hB hZ hAZ hcomm hperf Seven.slThree_nonabelian _ hf hsolv
     (fun V W _ _ e h => IsExtraspecial2.of_mulEquiv e h) (fun V W _ _ e h => IsPSL.of_mulEquiv e h)
     V hV (Seven.isPSL_three_two e)

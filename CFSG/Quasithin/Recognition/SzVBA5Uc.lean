@@ -54,7 +54,7 @@ theorem stab_inf_le_normalizer_Uc (hN : G₁ ≤ Subgroup.normalizer (V : Set G)
     (y β : CosetGeom G₀ G₁ G₂) :
     stab y ⊓ stab β ≤ Subgroup.normalizer (Uc V y β : Set G) := by
   unfold Uc
-  refine F7.le_normalizer_inf ?_ ?_
+  refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ ?_
   · refine le_normalizer_secCentr ?_ ?_
     · exact inf_le_left.trans (le_normalizer_pCoreOf 2 _)
     · exact inf_le_left.trans (stab_le_normalizer_Vv hN y)

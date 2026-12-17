@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.L2.BorelStd
 public import CFSG.GH74.GLS.IVK.L2.FieldProj
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K4bWreath
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,7 +25,7 @@ theorem card_F27 : Nat.card F27 = 27 := by
 theorem three_eq_zero_F27 : (3 : F27) = 0 := CharP.cast_eq_zero F27 3
 
 theorem two_ne_zero_F27 : (2 : F27) ≠ 0 :=
-  two_ne_zero_of_odd_card (by rw [card_F27]; decide)
+  two_ne_zero_of_odd_card' (by rw [card_F27]; decide)
 
 @[expose] noncomputable def frobF27 : F27 ≃+* F27 := frobeniusEquiv F27 3
 
@@ -32,7 +34,7 @@ theorem frobF27_apply (t : F27) : frobF27 t = t ^ 3 := by
 
 theorem factorization_three_58968 : (58968 : ℕ).factorization 3 = 4 := by
   have h : (58968 : ℕ) = 3 ^ 4 * 728 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 
@@ -91,11 +93,6 @@ theorem commutator_mulAut_conj (α : MulAut Y) (x : Y) :
     ⁅α, MulAut.conj x⁆ = MulAut.conj (α x * x⁻¹) := by
   ext y
   simp [commutatorElement_def, MulAut.conj_apply]
-
-theorem mulAut_mul_conj_mul_inv (α : MulAut Y) (x : Y) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 @[expose] noncomputable def frobAut : MulAut Y := fieldAutHom e frobF27
 
@@ -187,7 +184,7 @@ theorem frobAut_conj_mem {s : MulAut Y} (hs : s ∈ S₀ e) :
   obtain ⟨u, hu, rfl⟩ := hs
   obtain ⟨t, rfl⟩ := exists_wt_of_mem_U₀ e hu
   refine ⟨wt e (frobF27 t), wt_mem_U₀ e _, ?_⟩
-  rw [mulAut_mul_conj_mul_inv, frobAut_wt]
+  rw [mul_conj_mul_inv, frobAut_wt]
 
 omit [Finite Y] in
 theorem orderOf_frobAut : orderOf (frobAut e) = 3 := by

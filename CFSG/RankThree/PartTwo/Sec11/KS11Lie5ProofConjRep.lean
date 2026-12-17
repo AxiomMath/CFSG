@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofConjDiag
 public import CFSG.RankThree.Chevalley.EvenTrialityElementaryNine
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofD4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

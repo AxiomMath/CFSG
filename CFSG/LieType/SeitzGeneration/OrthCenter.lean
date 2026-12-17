@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OrthRoot
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -11,23 +11,14 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515ab
 
 variable {Γ : Type*} [Group Γ]
 
-theorem not_isSolvable_of_not_isMulCommutative {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ¬ IsMulCommutative H) : ¬ Group.IsSolvable H := fun hs =>
-  hnc (isMulCommutative_iff.mpr (IsSimpleGroup.comm_iff_isSolvable.mpr hs))
-
-theorem isSolvable_of_le {K H : Subgroup Γ} (hKH : K ≤ H) (hH : Group.IsSolvable H) :
-    Group.IsSolvable K :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKH)
-    (Subgroup.inclusion_injective hKH)
-
 theorem orbitClosure_map_conj {A J : Subgroup Γ} {a : Γ} (ha : a ∈ A) :
     orbitClosure (J.map (MulAut.conj a).toMonoidHom) A = orbitClosure J A := by
   refine le_antisymm (orbitClosure_le fun b hb => ?_) (orbitClosure_le fun b hb => ?_)
-  · rw [map_conj_map_conj]
+  · rw [Subgroup.map_conj_map_conj]
     exact map_conj_le_orbitClosure J (mul_mem hb ha)
   · have h := map_conj_le_orbitClosure (J.map (MulAut.conj a).toMonoidHom)
       (mul_mem hb (inv_mem ha))
-    rwa [map_conj_map_conj, show b * a⁻¹ * a = b by group] at h
+    rwa [Subgroup.map_conj_map_conj, show b * a⁻¹ * a = b by group] at h
 
 theorem map_conj_mem_lcalA {A G J : Subgroup Γ} (hAG : A ≤ Subgroup.normalizer (G : Set Γ))
     (hJ : J ∈ lcalA G A) {a : Γ} (ha : a ∈ A) :

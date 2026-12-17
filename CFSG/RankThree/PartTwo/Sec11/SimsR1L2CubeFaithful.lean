@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.SimsR1Defs
 import CFSG.RankThree.PartTwo.Sec11.SimsR1L2CubeFaithfulB
 import CFSG.RankThree.PartTwo.Sec11.SimsR1L2CubeFaithfulC
 import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.RankThree.PartTwo.KFacts.KS116Proof (toProjSL uu)
 open scoped MatrixGroups
 
 namespace L2CubeFaithful
-
-theorem dvd_of_ppd_dvd_pow_sub_one {p k j ℓ : ℕ} (hk : 0 < k) (hℓ : ℓ ∣ p ^ k - 1)
-    (hprim : ∀ i : ℕ, 0 < i → i < k → ¬ ℓ ∣ p ^ i - 1) (hj : ℓ ∣ p ^ j - 1) : k ∣ j := by
-  have hg : ℓ ∣ p ^ (Nat.gcd k j) - 1 := by
-    rw [← Nat.pow_sub_one_gcd_pow_sub_one]
-    exact Nat.dvd_gcd hℓ hj
-  by_contra hkj
-  have hgk : Nat.gcd k j < k :=
-    lt_of_le_of_ne (Nat.gcd_le_left _ hk) (fun h => hkj (h ▸ Nat.gcd_dvd_right k j))
-  exact hprim _ (Nat.gcd_pos_of_pos_left _ hk) hgk hg
 
 theorem exists_ppd {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 3 ≤ k) :
     ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ≠ p ∧ ∀ j : ℕ, ℓ ∣ p ^ j - 1 ↔ k ∣ j := by

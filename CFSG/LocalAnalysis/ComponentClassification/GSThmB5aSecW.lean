@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecCorr
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,16 +18,6 @@ section General
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isPerfect_sup {A C : Subgroup G} [Group.IsPerfect A] [Group.IsPerfect C] :
-    Group.IsPerfect ↥(A ⊔ C) := by
-  have hA : A ≤ ⁅A ⊔ C, A ⊔ C⁆ :=
-    (Subgroup.commutator_eq_self (H := A)).symm.le.trans (commutator_mono le_sup_left le_sup_left)
-  have hC : C ≤ ⁅A ⊔ C, A ⊔ C⁆ :=
-    (Subgroup.commutator_eq_self (H := C)).symm.le.trans
-      (commutator_mono le_sup_right le_sup_right)
-  exact Subgroup.isPerfect_iff.mpr (le_antisymm (commutator_le_self _) (sup_le hA hC))
-
-omit [Finite G] in
 theorem conj_mem_oddCoreIn {V : Subgroup G} {o v : G} (ho : o ∈ oddCoreIn V) (hv : v ∈ V) :
     v⁻¹ * o * v ∈ oddCoreIn V := by
   obtain ⟨o', ho', rfl⟩ := mem_map.mp ho
@@ -38,7 +30,7 @@ theorem mem_coreActionKernel_sup {K₁ K₂ : Subgroup G}
     (hO₁ : oddCoreIn K₁ ≤ oddCoreIn (K₁ ⊔ K₂)) (hO₂ : oddCoreIn K₂ ≤ oddCoreIn (K₁ ⊔ K₂))
     {s : G} (hs₁ : s ∈ coreActionKernel K₁) (hs₂ : s ∈ coreActionKernel K₂) :
     s ∈ coreActionKernel (K₁ ⊔ K₂) := by
-  have hsN := mem_normalizer_sup (mem_coreActionKernel.mp hs₁).1 (mem_coreActionKernel.mp hs₂).1
+  have hsN := mem_normalizer_sup' (mem_coreActionKernel.mp hs₁).1 (mem_coreActionKernel.mp hs₂).1
   refine mem_coreActionKernel.mpr ⟨hsN, fun v hv => ?_⟩
   rw [sup_eq_closure] at hv
   refine closure_induction (p := fun v _ => v⁻¹ * s⁻¹ * v * s ∈ oddCoreIn (K₁ ⊔ K₂))
@@ -97,7 +89,7 @@ theorem isPerfect_V : Group.IsPerfect h.V := by
     h.isPComponent_K.2
   have : Group.IsPerfect (conjugate h.K h.a) :=
     B5a.isPerfect_of_isPComponent_subgroupOf hKa.1 hKa.2
-  have h1 := B5a.isPerfect_sup (A := h.K) (C := conjugate h.K h.a)
+  have h1 := LocalAnalysis.EvenBN.Common.isPerfect_sup_of_isPerfect (A := h.K) (C := conjugate h.K h.a)
   rw [h.layer_eq_K] at h1
   exact h1
 
@@ -234,7 +226,7 @@ theorem secImage_conjClosure {T Y : Subgroup X} (hT : T ≤ h.secG0 y) (hY : Y �
       intro z hz
       have hgG : g ∈ h.secG0 y := hY hg
       have hzG : z ∈ h.secG0 y := by
-        rw [mem_conjugate_iff] at hz
+        rw [SolAltLit.mem_conjugate_iff_conj] at hz
         have h2 := mul_mem (mul_mem (inv_mem hgG) (hT hz)) hgG
         rwa [show g⁻¹ * (g * z * g⁻¹) * g = z by group] at h2
       refine ⟨⟨z, hzG⟩, ?_, rfl⟩
@@ -384,7 +376,7 @@ theorem nonempty_secK_pPrimeCore_equiv (hZ : center (↥h.K ⧸ pPrimeCore 2 ↥
   let e₂ := UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e₁
   have hZ' : center (↥(h.K.subgroupOf (h.secG0 y)) ⧸
       pPrimeCore 2 ↥(h.K.subgroupOf (h.secG0 y))) = ⊥ :=
-    B5a.center_eq_bot_of_equiv e₂.symm hZ
+    center_eq_bot_congr e₂.symm hZ
   obtain ⟨e₃⟩ := TwoQuot.nonempty_pPrimeCore_equiv_map (h.secMk y)
     (h.subgroupOf_le_centralizer_ker y K_le_centralizer_secB0) (h.isPGroup_ker_secMk y) hZ'
   exact ⟨e₃.symm.trans e₂⟩

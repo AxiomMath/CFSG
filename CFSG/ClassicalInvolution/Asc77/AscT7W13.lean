@@ -33,7 +33,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7G2Frat
 public import CFSG.ClassicalInvolution.Asc77.AscT7NB
 public import CFSG.ClassicalInvolution.Asc77.AscT8Setup
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionGeneratedSubgroup
@@ -58,8 +57,9 @@ public import CFSG.Timmesfeld.ARS.Sec12Center
 public import CFSG.Timmesfeld.ARS.Sec13Closed
 public import CFSG.Timmesfeld.ARS.Sec13Maximal
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.J1
 public import CFSG.Walter.W67.Section5.Lemma57
+public import CFSG.Walter.J1.Local
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -69,10 +69,6 @@ set_option linter.unusedSectionVars false
 
 
 variable {p f : ℕ} [Fact p.Prime]
-
-theorem twinSmallInner_rows_proved (p : ℕ) [Fact p.Prime] : TwinSmallInner p :=
-  twinSmallInner_of_rows (twinSmallInnerSp p) (twinSmallInnerSL p) (twinSmallInnerSU p)
-    (G2D4Models.Twin.twinSmallInnerD4 p)
 
 theorem twinSmallOuter_rows_proved (p : ℕ) [Fact p.Prime] : TwinSmallOuter p :=
   twinSmallOuter_of_d4 (G2D4Models.Twin.twinSmallOuterD4_of_fixLift p
@@ -87,7 +83,7 @@ theorem thm7A_of_inputs₁₃
     (h11 : C25_11 p f) (h16 : C25_16 p f) (h20 : C25_20_ex p f) : Thm7A p f := by
   intro G _ _ _ Ω K hst htw hdis
   have hNT := CFSG.ClassicalInvolution.G2D4Models.g2NonToralGenerate_all (p := p)
-  have hHt : TwinFrameHyp51t p f := twinFrameHyp51t_proved (twinSmallInner_rows_proved p)
+  have hHt : TwinFrameHyp51t p f := twinFrameHyp51t_proved (T7K.twinSmallInner_K p)
   have hHu : TwinFrameHyp51u p f := twinFrameHyp51u_proved (twinSmallOuter_rows_proved p)
   have hC3 := c21_3_of_hyp51 hHt hHu
   have hY := c21_14_Y_disc_of_hyp51 hHt hHu

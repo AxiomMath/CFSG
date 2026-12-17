@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Dict
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithRank
 public import CFSG.HardMathSupport.Timmesfeld.LinearRank.ProjRank
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutU3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,13 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29
 open Subgroup CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.RankThree.PartTwo.KFacts CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ClassicalGroups.UnitaryFlag
-
-theorem congr_mem_commutator {Q M : Type*} [Group Q] [Group M] (e : Q ≃* M) {τ : MulAut Q}
-    (h : τ ∈ commutator (MulAut Q)) : MulAut.congr e τ ∈ commutator (MulAut M) := by
-  have : MulAut.congr e τ ∈ (commutator (MulAut Q)).map (MulAut.congr e).toMonoidHom :=
-    ⟨_, h, rfl⟩
-  rw [commutator_def, Subgroup.map_commutator] at this
-  exact Subgroup.commutator_mono le_top le_top this
 
 theorem mem_commutator_of_congr {Q M : Type*} [Group Q] [Group M] (e : Q ≃* M) {τ : MulAut Q}
     (h : MulAut.congr e τ ∈ commutator (MulAut M)) : τ ∈ commutator (MulAut Q) := by
@@ -38,12 +32,6 @@ theorem centerDescend_mem_commutator {Y : Type*} [Group Y] (hY : CFSG.Open.IsQua
   · obtain ⟨p, f, F, _, hF, e, hmem⟩ := AutL3.inndiagPSU3_data hY hU
     have hq := two_lt_pow_of_quasisimple hY hF e
     exact mem_commutator_of_congr e ((goodPinned_psu hF hq).up hmem)
-
-theorem comm_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {B : Subgroup G}
-    (hB : CFSG.Open.IsElemAbelian p B) : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := by
-  intro x hx y hy
-  have := hB.1.is_comm.comm (⟨x, hx⟩ : B) ⟨y, hy⟩
-  simpa using congrArg Subtype.val this
 
 theorem three_dvd_card_units {F : Type} [Field F] [Finite F] (h : Nat.card F % 3 = 1) :
     3 ∣ Nat.card Fˣ := by
@@ -77,7 +65,7 @@ theorem innDiagRankTwo_holds : InnDiagRankTwo := by
       have : 0 < Nat.card F := Nat.card_pos
       omega
     have h9 := CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof.card_le_nine_of_le_linearAutGroup hK3
-      B hBD (comm_of_isElemAbelian hB) (fun x hx => hB.2 x hx)
+      B hBD (RankThree.PartTwo.Late.b8_comm_of_isElemAbelian hB) (fun x hx => hB.2 x hx)
     rwa [Subgroup.card_map_of_injective (MulAut.congr e).injective] at h9
   · obtain ⟨p, f, hqpf, ⟨hF⟩⟩ := exists_unitaryFieldData hFq
     subst hqpf

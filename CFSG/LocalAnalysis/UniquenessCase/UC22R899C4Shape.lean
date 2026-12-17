@@ -21,6 +21,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -46,7 +48,7 @@ theorem uc22r899c4_sp_L2 {D : Data G}
   obtain ⟨A₀, hA₀M, hA₀, hA₀c⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hpp (hfour p hp)
   by_cases hmv : p = 3 ∧ ¬ A₀ ≤ normalizer (L : Set G)
   · obtain ⟨rfl, hmv⟩ := hmv
-    obtain ⟨w, hw, hwL⟩ := IsConcreteLE.not_le_iff_exists.1 hmv
+    obtain ⟨w, hw, hwL⟩ := not_le_iff_exists_mem_notMem.1 hmv
     exact uc22r899c3_sp_of_moves hSg h614 h76 hL hc3 hL2 hs hsn hr hrs hp hA₀M hA₀ hA₀c hw hwL
   have hA₀N : ∀ K ∈ conjSetOf D.M L, A₀ ≤ normalizer (K : Set G) := fun K hK g hg =>
     uc22r899_mem_normalizer_of_fix hc3 (hA₀M hg) hpp hp2 (k := 1)
@@ -122,7 +124,7 @@ theorem uc22r899c4_sp_Sz {D : Data G}
       CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 (hY K hK)
     rw [← Nat.card_congr e.toEquiv, Nat.card_congr
       (e'.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-      CFSG.SectionRank.card_suzukiMatrixGroup a ha, ← hna]
+      BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha, ← hna]
     have h5 : p ∣ (2 ^ n) ^ 2 + 1 := by
       rw [← pow_mul, mul_comm]
       exact hpn

@@ -125,7 +125,7 @@ theorem injOn_of_coprime_ker [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
     {H : Type*} [Group H] {f : G →* H} (hker : Nat.Coprime p (Nat.card f.ker)) :
     Set.InjOn f A := by
   have hinj := CFSG.SignalizerFunctor.Helpers.actor_image_injective_of_coprime_kernel p hp f A
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA) hker
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA) hker
   intro a ha b hb hab
   exact congrArg Subtype.val (@hinj ⟨a, ha⟩ ⟨b, hb⟩ hab)
 
@@ -136,7 +136,7 @@ theorem map_inf_centralizer_singleton {H : Type*} [Group H] (hp : p.Prime)
     (X ⊓ Subgroup.centralizer {b}).map f = X.map f ⊓ Subgroup.centralizer {f b} := by
   have hz : Subgroup.zpowers b ≤ A := Subgroup.zpowers_le.mpr hb
   have h := CFSG.SignalizerFunctor.Helpers.coprime_centralizer_image p hp f (Subgroup.zpowers b) X
-    ((CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA).to_le hz)
+    ((RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA).to_le hz)
     (hz.trans hAX) hX
   rw [MonoidHom.map_zpowers] at h
   simpa only [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using h

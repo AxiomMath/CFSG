@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Model
 public import CFSG.Quasithin.Background.A312SporGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFamilies
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -42,13 +45,9 @@ theorem lFamily_eq_sup_of_isExt {X : Type} [Group X] [Finite X] {T B : Subgroup 
         congrArg Subtype.val hxy
       exact Subtype.ext (eP.injective h1)
     exact Group.isSolvable_of_isSolvable_injective hφ
-  have := Seven.alt5_simple
-  have hBeq := lFamily_eq_perfectCore hB Seven.alt5_nonabelian g hg hsolv
+  have := isSimpleGroup_alt5
+  have hBeq := lFamily_eq_perfectCore hB RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian g hg hsolv
   rwa [hpc] at hBeq
-
-theorem false_of_solvable_member {Γ : Type} [Group Γ] [Finite Γ] {S B Y : Subgroup Γ}
-    (hB : B ∈ lFamily S) (hY : B ⊔ S = Y) (hs : Group.IsSolvable ↥Y) : False :=
-  CFSG.Quasithin.A312S.not_isSolvable_sup hB (hY ▸ hs)
 
 theorem nonempty_top_equiv {Γ A : Type} [Group Γ] [Group A] (e : Γ ≃* A) :
     Nonempty (↥(⊤ : Subgroup Γ) ≃* A) :=

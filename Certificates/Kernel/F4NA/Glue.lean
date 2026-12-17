@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.F106.F4Three
 public import CFSG.RankThree.PartOne.F106.NoQD32NAF4Facts
 public import CFSG.RankThree.PartOne.F106.NoQD32NAGen
 public import CFSG.RankThree.PartOne.F106.QD32Center
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 set_option linter.unusedSectionVars false
 
@@ -18,16 +20,8 @@ open CFSG.KC.F4NA CFSG.KC.F4Salt CFSG.RankThree.PartOne.F106 CFSG.LieType.Simpli
   CFSG.RankThree.PartOne.SEITZX CFSG.Blueprint.Chevalley CFSG.LieType.Ree CFSG.LieType.Chevalley
   CFSG.Blueprint
 
-theorem getD_toArray (l : List ℕ) (i : ℕ) : l.toArray.getD i 0 = l.getD i 0 := by
-  simp only [Array.getD, List.size_toArray, List.getD_eq_getElem?_getD]
-  split
-  · simp_all
-  · simp_all
-
 theorem tb_eq (i : ℕ) : f4ThreeCert.tabArr.getD i 0 = f4ThreeCert.tab.getD i 0 :=
-  getD_toArray _ i
-
-theorem l10_eq (X k : ℕ) : l10 X k = Nat.land (Nat.shiftRight X (10 * k)) (2 ^ 10 - 1) := rfl
+  KC.EvenSporG24Hex.getD_toArray _ i
 
 theorem rtv_eq (a g : ℕ) : f4ThreeCert.rtv a g = l10 RT (6 * a + g) := by
   rw [l10_eq, bind_sound ch271035_rt]
@@ -358,28 +352,6 @@ theorem uniq_ok {i : ℕ} (hi : i < 729) (hc : cubeI RT PW i = true)
     rw [commF_eq hf ha hb, hab]
     rfl
 
-omit hf in
-theorem nat_beq (a b : ℕ) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · have := Nat.ne_of_beq_eq_false h
-    simp [this]
-  · have := Nat.eq_of_beq_eq_true h
-    simp [this]
-
-omit hf in
-theorem dec_ne (i : ℕ) : decide (i ≠ 0) = !Nat.beq i 0 := by
-  cases h : Nat.beq i 0
-  · have := Nat.ne_of_beq_eq_false h
-    simp [this]
-  · have := Nat.eq_of_beq_eq_true h
-    simp [this]
-
-omit hf in
-theorem count_of {p q : ℕ → Bool} {n : ℕ} (hpq : ∀ i < 729, p i = q i) (h : Nat.beq (cnt q) n = true) :
-    ((List.range 729).filter p).length = n := by
-  rw [List.filter_congr (fun i hi => hpq i (List.mem_range.1 hi)), ← cnt_eq]
-  exact Nat.eq_of_beq_eq_true h
-
 theorem wtA {i : ℕ} (hi : i < 729) : f4ThreeCert.wt f4WA i = l2 WT i 0 :=
   wt_eq hf f4WA 0 (by decide) ch271035_wtA hi
 theorem wtB' {i : ℕ} (hi : i < 729) : f4ThreeCert.wt f4WB i = l2 WT i 1 :=
@@ -425,17 +397,17 @@ theorem naCheck_true : f4ThreeCert.naCheck = true := by
     homOK_of hf f4WB 1 (by decide) ch271035_wtB ch271035_homB,
     homOK_of hf f4WC 2 (by decide) ch271035_wtC ch271035_homC,
     homOK_of hf f4WY2 3 (by decide) ch271035_wtY ch271035_homY, ?_,
-    count_of (fun i hi => by rw [wtA hf hi, nat_beq]) ch271035_cA,
-    count_of (fun i hi => by rw [wtB' hf hi, nat_beq]) ch271035_cB,
-    count_of (fun i hi => by rw [wtC hf hi, nat_beq]) ch271035_cC,
-    count_of (fun i hi => by rw [wtA hf hi, wtY hf hi, nat_beq, nat_beq]) ch271035_cE0,
+    U6NA.count_of (fun i hi => by rw [wtA hf hi, KC.NatBuckets.beqN]) ch271035_cA,
+    U6NA.count_of (fun i hi => by rw [wtB' hf hi, KC.NatBuckets.beqN]) ch271035_cB,
+    U6NA.count_of (fun i hi => by rw [wtC hf hi, KC.NatBuckets.beqN]) ch271035_cC,
+    U6NA.count_of (fun i hi => by rw [wtA hf hi, wtY hf hi, KC.NatBuckets.beqN, KC.NatBuckets.beqN]) ch271035_cE0,
     by rw [wtB' hf hz, zb1]; rfl, by decide,
     by rw [cubeF_eq hf hz, ← e3_sound ch271035_e3 _ hz]; exact zb2,
     cent_all hf hz ch271035_zb f4WB (fun j hj => wtB' hf hj),
     by rw [trace_tb hf hz]; exact zb3,
     by decide, by decide, ?_, by decide, by decide, ?_,
-    count_of (fun i hi => by rw [wtB' hf hi, nat_beq, qF_eq hf hi]) ch271035_cQ,
-    count_of (fun i hi => by rw [wtA hf hi, wtY hf hi, nat_beq, nat_beq, dec_ne,
+    U6NA.count_of (fun i hi => by rw [wtB' hf hi, KC.NatBuckets.beqN, qF_eq hf hi]) ch271035_cQ,
+    U6NA.count_of (fun i hi => by rw [wtA hf hi, wtY hf hi, KC.NatBuckets.beqN, KC.NatBuckets.beqN, dec_ne,
       trace_tb hf hi]) ch271035_cA0, ?_⟩
   · rw [List.all_eq_true]
     intro i hi

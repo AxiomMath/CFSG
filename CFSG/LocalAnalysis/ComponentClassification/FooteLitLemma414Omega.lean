@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,19 +21,6 @@ theorem IsOmegaOneOf.eq {G : Type*} [Group G] {A A' T : Subgroup G} (h : IsOmega
   le_antisymm (fun x hx => h'.2.2 x (h.1 hx) (h.2.1 x hx))
     (fun x hx => h.2.2 x (h'.1 hx) (h'.2.1 x hx))
 
-private theorem eq_one_of_mk_eq_one' {G : Type*} [Group G] [Finite G] {K : Subgroup G}
-    {Q : Subgroup ↥K} (hQ : IsPGroup 2 Q) {a : ↥K} (ha : a ∈ Q)
-    (h1 : QuotientGroup.mk' (pPrimeCore 2 ↥K) a = 1) : a = 1 := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  obtain ⟨k, hk⟩ := hQ ⟨a, ha⟩
-  have h2 : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by
-    have := congrArg Subtype.val hk
-    simpa using this)
-  have h3 : orderOf a ∣ Nat.card (pPrimeCore 2 ↥K) := Subgroup.orderOf_dvd_natCard _ h1
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (pPrimeCore 2 ↥K)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥K))
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h2 h3)
-
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 theorem exists_omega_of_isBender_quotient {K R : Subgroup G}
@@ -40,7 +30,7 @@ theorem exists_omega_of_isBender_quotient {K R : Subgroup G}
   obtain ⟨Q, hQ⟩ := hRK
   set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥K) with hρ
   have hQO : ∀ a ∈ (Q : Subgroup ↥K), ρ a = 1 → a = 1 := fun a ha h1 =>
-    eq_one_of_mk_eq_one' Q.isPGroup ha h1
+    eq_one_of_mk_eq_one Q.isPGroup ha h1
   set Q' : Sylow 2 (↥K ⧸ pPrimeCore 2 ↥K) := Q.mapSurjective (QuotientGroup.mk'_surjective _)
     with hQ'
   have hQ'c : (Q' : Subgroup _) = (Q : Subgroup ↥K).map ρ := Sylow.coe_mapSurjective _ _
@@ -90,10 +80,10 @@ theorem exists_mem_normalizer_conj_of_quotient {K R : Subgroup G} (Q : Sylow 2 �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥K) with hρ
   have hQO : ∀ a ∈ (Q : Subgroup ↥K), ρ a = 1 → a = 1 := fun a ha h1 =>
-    eq_one_of_mk_eq_one' Q.isPGroup ha h1
+    eq_one_of_mk_eq_one Q.isPGroup ha h1
   have : Fact (IsPGroup 2 ↥(Q : Subgroup ↥K)) := ⟨Q.isPGroup⟩
   have hnorm := CFSG.normalizer_map_quotient_eq_map_normalizer 2 (Q : Subgroup ↥K)
-    (pPrimeCore 2 ↥K) inferInstance (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥K))
+    (pPrimeCore 2 ↥K) inferInstance (Nat.coprime_two_left.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K))
   have hn'' : n' ∈ (normalizer ((Q : Subgroup ↥K) : Set ↥K)).map ρ := by
     rw [← hnorm]
     exact hn'
@@ -204,7 +194,7 @@ theorem exists_mem_normalizer_conj_of_isCoverOverTwo_sz_quotient
   obtain ⟨Q, hQ⟩ := hRK'
   set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥K) with hρ
   have hQO : ∀ a ∈ (Q : Subgroup ↥K), ρ a = 1 → a = 1 := fun a ha h1 =>
-    eq_one_of_mk_eq_one' Q.isPGroup ha h1
+    eq_one_of_mk_eq_one Q.isPGroup ha h1
   set Q' : Sylow 2 (↥K ⧸ pPrimeCore 2 ↥K) := Q.mapSurjective (QuotientGroup.mk'_surjective _)
     with hQ'
   have hQ'c : (Q' : Subgroup _) = (Q : Subgroup ↥K).map ρ := Sylow.coe_mapSurjective _ _
@@ -314,7 +304,7 @@ theorem exists_omega_of_footeInCC
   have hKCD : K ⊓ C ≤ D := fun x hx =>
     mem_inf.mpr ⟨(mem_inf.mp hx).2, hKs (mem_inf.mp hx).1⟩
   have hDKC : D ≤ normalizer ((K ⊓ C : Subgroup G) : Set G) := fun d hd =>
-    mem_normalizer_inf_of_mem (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
       (le_normalizer (mem_inf.mp hd).1)
   have hTKC := hT.inf_of_le_normalizer hKCD hDKC
   have hTKC' : T ⊓ (K ⊓ C) = T ⊓ K := by
@@ -330,17 +320,17 @@ theorem exists_omega_of_footeInCC
   have hRC : R ≤ C := inf_le_left.trans hTC
   have hsT : s ∈ T := by
     have hsN : zpowers s ≤ normalizer (T : Set G) := zpowers_le.mpr
-      (mem_normalizer_of_forall_commute fun u hu => mem_centralizer_singleton_iff.mp (hTs hu))
+      (sixH_mem_normalizer_of_comm fun u hu => mem_centralizer_singleton_iff.mp (hTs hu))
     have hp : IsPGroup 2 ↥(T ⊔ zpowers s) :=
-      hT.isPGroup.to_sup_of_normal_left' (isPGroup_two_zpowers_of_sq_eq_one hs2') hsN
+      hT.isPGroup.to_sup_of_normal_left' (GroupTheory.isPGroup_zpowers_of_sq_eq_one hs2') hsN
     have hle : T ⊔ zpowers s ≤ D :=
       sup_le hTD (zpowers_le.mpr (mem_inf.mpr ⟨hsC, mem_centralizer_singleton_iff.mpr rfl⟩))
     have h1 := hT.eq_of_le le_sup_left hle hp
     rw [← h1]
-    exact mem_sup_right (mem_zpowers s)
+    exact Subgroup.mem_sup_right (mem_zpowers s)
   have hsc : ∀ k ∈ K, k * s = s * k := fun k hk => mem_centralizer_singleton_iff.mp (hKs hk)
   have hzs : ∀ m ∈ K, m ∈ normalizer (zpowers s : Set G) := fun m hm =>
-    mem_normalizer_of_forall_commute fun w hw => by
+    sixH_mem_normalizer_of_comm fun w hw => by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hw
       exact ((Commute.zpow_left (Commute.symm (hsc m hm)) i)).eq
   rcases htype with ⟨hBen, hsK⟩ | ⟨hcov, hsK⟩
@@ -384,11 +374,11 @@ theorem exists_omega_of_footeInCC
       have hxo : orderOf x = 2 := orderOf_eq_prime hx2 hx1
       have hxs : x * s = s * x := mem_centralizer_singleton_iff.mp (hTs hxT)
       rcases mem_or_mul_mem_footeK h h47 hST hAsc h2An hM hs (hTC hxT) hxs hxo with hxK | hxsK
-      · exact mem_sup_left (hF.2.2 x (mem_inf.mpr ⟨hxT, hxK⟩) hx2)
+      · exact Subgroup.mem_sup_left (hF.2.2 x (mem_inf.mpr ⟨hxT, hxK⟩) hx2)
       · have h1 := hF.2.2 (x * s) (mem_inf.mpr ⟨mul_mem hxT hsT, hxsK⟩) (hsq' x hxs hx2)
         rw [show x = x * s * s by rw [mul_assoc, hss, mul_one]]
-        exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers s))
-    have hsA : s ∈ A := mem_sup_right (mem_zpowers s)
+        exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers s))
+    have hsA : s ∈ A := Subgroup.mem_sup_right (mem_zpowers s)
     have hFK : F ≤ A ⊓ K := le_inf le_sup_left (hFR.trans inf_le_right)
     have h8 : 8 ≤ Nat.card A := by
       have hsF : s ∉ F := fun h1 => hsK (hFR h1).2

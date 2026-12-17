@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3D
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3N1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +37,7 @@ theorem le_normalizer_sup_of_comm {Y A B : Subgroup G} (hA : ⁅Y, A⁆ ≤ A �
         simpa [commutatorElement_def, MulAut.conj_apply, mul_assoc] using this
     intro a ha
     simpa [MulAut.conj_apply] using hle ha
-  exact le_normalizer_of_conj_mem key
+  exact CFSG.le_normalizer_of_conj key
 
 theorem commutator_sup_le_of_normalizer {A A' B K : Subgroup G}
     (hA : A ≤ Subgroup.normalizer (K : Set G)) (hA' : A' ≤ Subgroup.normalizer (K : Set G))
@@ -55,10 +57,10 @@ include C
 theorem stab_eq_sup (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs α') (hlγ : l ≠ P.γ) :
     stab α' = (Qv l ⊔ Zv α) ⊔ Qv α' := by
   have hb := C.hb6
-  have hγ : P.γ ∈ nbrs α' := mem_nbrs_comm (P.γ_adj (by omega))
+  have hγ : P.γ ∈ nbrs α' := S42B1.nbrs_symm (P.γ_adj (by omega))
   have hZ : Zv α ≤ stab α' ⊓ stab P.γ :=
     le_inf (Zv_le_stab_pair C.hA C.hc C.hcomm).2
-      (Zv_le_stab_of_dist_le_bMin C.hA (by rw [P.dist_start_γ (by omega)]; omega))
+      (Zv_le_stab_of_dist_le' C.hA (by rw [P.dist_start_γ (by omega)]; omega))
   have h1 := sup_edge_eq_stab C.hA C.vtype_alpha' hγ hl (Ne.symm hlγ) hZ C.hc.not_le
   have h2 : Qv α' ⊔ Qv l = stab α' ⊓ stab l :=
     C.h28 (by omega) α' l hl (C.bAt_eq_of_true C.vtype_alpha')
@@ -68,7 +70,7 @@ theorem stab_eq_sup (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs α')
 
 theorem Qv_sup_Zv_le_stab {l : Geo H M} (hl : l ∈ nbrs α') :
     Qv l ⊔ Zv α ≤ stab α' :=
-  sup_le (Qv_le_stab_of_mem_nbrs C.hA (mem_nbrs_comm hl))
+  sup_le (Qv_le_stab_of_mem_nbrs C.hA (S42B1.nbrs_symm hl))
     (Zv_le_stab_pair C.hA C.hc C.hcomm).2
 
 theorem exists_mem_sup_smul (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs α')
@@ -76,7 +78,7 @@ theorem exists_mem_sup_smul (P : CritPath α β α') {l : Geo H M} (hl : l ∈ n
     ∃ y : ↥(H ⊔ M), (y : G) ∈ Qv l ⊔ Zv α ∧ y • l = x := by
   obtain ⟨g, hg, hgl⟩ := stab_transitive_on_nbrs hl hx
   have hgm : (g : G) ∈ (Qv l ⊔ Zv α) ⊔ Qv α' := by rw [← C.stab_eq_sup P hl hlγ]; exact hg
-  obtain ⟨y, hy, q, hq, hyq⟩ := exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨y, hy, q, hq, hyq⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes
     ((C.Qv_sup_Zv_le_stab hl).trans (le_normalizer_pCoreOf 2 (stab α'))) _ hgm
   have hqs : (q : G) ∈ stab l := Qv_le_stab_of_mem_nbrs C.hA hl hq
   have hys : y ∈ stab α' := C.Qv_sup_Zv_le_stab hl hy
@@ -92,17 +94,17 @@ theorem le_Vn_of_normalized (P : CritPath α β α') {l : Geo H M} (hl : l ∈ n
     K ≤ Vn x := by
   obtain ⟨y, hy, hyl⟩ := C.exists_mem_sup_smul P hl hlγ hx
   rw [← hyl, Vn_smul]
-  calc K = conjSub (y : G) K := (conjSub_eq_of_mem_normalizer (hN hy)).symm
+  calc K = conjSub (y : G) K := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN hy)).symm
     _ ≤ conjSub (y : G) (Vn l) := conjSub_mono _ hK
 
 theorem comm_inter_le_Vn_γ (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs α')
     (hlγ : l ≠ P.γ) : ⁅Vn β ⊓ Qv α', Vn l⁆ ≤ Vn P.γ := by
   have hb := C.hb6
-  have hγ : P.γ ∈ nbrs α' := mem_nbrs_comm (P.γ_adj (by omega))
-  have hvl : vtype l = false := vtype_false_of_mem_nbrs_true hl C.vtype_alpha'
+  have hγ : P.γ ∈ nbrs α' := S42B1.nbrs_symm (P.γ_adj (by omega))
+  have hvl : vtype l = false := F53B3.vtype_nbr_of_true hl C.vtype_alpha'
   have hHVl : ⁅Vn β ⊓ Qv α', Vn l⁆ ≤ Vn l :=
     (C.comm_inter_le P hl hlγ).trans (inf_le_left.trans inf_le_right)
-  have hZ'l : Zv α' ≤ Vn l := Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hl)
+  have hZ'l : Zv α' ≤ Vn l := Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hl)
   have hZγα' : Zv P.γ ≤ Zv α' := C.Zv_le_Zv_of_mem_nbrs C.vtype_alpha' hγ
   have hcc := C.comm_comm_inter_Qv_le P hl hlγ
   have hN : Qv l ⊔ Zv α ≤ Subgroup.normalizer ((⁅Vn β ⊓ Qv α', Vn l⁆ ⊔ Zv α' : Subgroup G) : Set G) := by
@@ -208,10 +210,10 @@ theorem exists_oTwoRes_smul {γ : Geo H M} (hγ : vtype γ = false) {ν ν' : Ge
 
 theorem comm_Ctilde_Qv (P : CritPath α β α') : ⁅Ctilde P.γ, Qv α'⁆ = ⊥ := by
   have hb := C.hb6
-  have hγ : P.γ ∈ nbrs α' := mem_nbrs_comm (P.γ_adj (by omega))
+  have hγ : P.γ ∈ nbrs α' := S42B1.nbrs_symm (P.γ_adj (by omega))
   have hγv := C.vtype_γ P
   obtain ⟨l, hl, hlγ⟩ := exists_nbr_ne C.hA α' hγ
-  have hvl : vtype l = false := vtype_false_of_mem_nbrs_true hl C.vtype_alpha'
+  have hvl : vtype l = false := F53B3.vtype_nbr_of_true hl C.vtype_alpha'
   have hCVγ : Ctilde P.γ ≤ Vn P.γ := (C.Ctilde_le_Vn_inf P hl hlγ).trans inf_le_left
   have hCVl : Ctilde P.γ ≤ Vn l := (C.Ctilde_le_Vn_inf P hl hlγ).trans inf_le_right
   have hCQ : Ctilde P.γ ≤ Qv α' := hCVl.trans (C.Vn_le_Qv_alpha' hl)
@@ -236,14 +238,14 @@ theorem comm_Ctilde_Qv (P : CritPath α β α') : ⁅Ctilde P.γ, Qv α'⁆ = �
   have hU : U ≤ stab P.γ ⊓ stab α' := le_inf (hUV.trans hVγs) (hUQ.trans hQα's)
   have hVn : ∀ K : Subgroup G, K ≤ Vn P.γ → Vn P.γ ≤ Subgroup.normalizer (K : Set G) := by
     intro K hK
-    refine le_normalizer_of_conj_mem fun x hx w hw => ?_
-    have := isMulCommutative_subgroup_iff.mp (C.isElemAbelian_Vn' P.γ).1 x hx w (hK hw)
+    refine CFSG.le_normalizer_of_conj fun x hx w hw => ?_
+    have := wsup_isMulCommutative_iff.mp (C.isElemAbelian_Vn' P.γ).1 x hx w (hK hw)
     rw [this, mul_inv_cancel_right]
     exact hw
   have hZ'γ : Zv α' ≤ Vn P.γ := C.Zv_α'_le_Vn_γ P
   have hZl : Zv l ≤ Zv α' := C.Zv_le_Zv_of_mem_nbrs C.vtype_alpha' hl
   have hZγα' : Zv P.γ ≤ Zv α' := C.Zv_le_Zv_of_mem_nbrs C.vtype_alpha' hγ
-  have hZαβ : Zv α ≤ Vn β := Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm C.hc.adj)
+  have hZαβ : Zv α ≤ Vn β := Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm C.hc.adj)
   have hXN : Qv l ⊔ Zv α ≤ Subgroup.normalizer ((Ctilde P.γ ⊔ Zv α' : Subgroup G) : Set G) := by
     refine sup_le (le_normalizer_sup_of_comm ?_ ?_) (le_normalizer_sup_of_comm ?_ ?_)
     · rw [Subgroup.commutator_comm]
@@ -253,7 +255,7 @@ theorem comm_Ctilde_Qv (P : CritPath α β α') : ⁅Ctilde P.γ, Qv α'⁆ = �
     · rw [Subgroup.commutator_comm]
       refine le_trans ?_ (hZl.trans le_sup_right)
       rw [← C.comm_Vn_Qv_eq hvl]
-      exact Subgroup.commutator_mono ((Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hl))) le_rfl
+      exact Subgroup.commutator_mono ((Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hl))) le_rfl
     · have h1 : ⁅Zv α, Ctilde P.γ⁆ ≤ Zv P.γ :=
         (Subgroup.commutator_mono hZαβ hCVγ).trans
           (by rw [← C.Zv_beta_eq_Zv_γ P]; exact C.comm_Vn_Vn_beta_γ P)
@@ -271,14 +273,14 @@ theorem comm_Ctilde_Qv (P : CritPath α β α') : ⁅Ctilde P.γ, Qv α'⁆ = �
     · exact (Subgroup.mem_centralizer_iff.mpr fun q hq =>
         (Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv C.hA α' hz).2 q hq))
   have hXNU : Qv l ⊔ Zv α ≤ Subgroup.normalizer (U : Set G) := by
-    refine le_normalizer_of_conj_mem fun y hy u hu => ?_
+    refine CFSG.le_normalizer_of_conj fun y hy u hu => ?_
     have hys : y ∈ stab α' := C.Qv_sup_Zv_le_stab hl hy
     have hQy : conjSub y (Qv α') = Qv α' :=
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 (stab α') hys)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 (stab α') hys)
     have hXy : conjSub y (Ctilde P.γ) ≤ Ctilde P.γ ⊔ Zv α' := by
       calc conjSub y (Ctilde P.γ) ≤ conjSub y (Ctilde P.γ ⊔ Zv α') :=
             conjSub_mono _ le_sup_left
-        _ = Ctilde P.γ ⊔ Zv α' := conjSub_eq_of_mem_normalizer (hXN hy)
+        _ = Ctilde P.γ ⊔ Zv α' := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hXN hy)
     have h1 : conjSub y U ≤ U := by
       calc conjSub y U = ⁅conjSub y (Ctilde P.γ), conjSub y (Qv α')⁆ := Subgroup.map_commutator _ _ _
         _ = ⁅conjSub y (Ctilde P.γ), Qv α'⁆ := by rw [hQy]
@@ -287,7 +289,7 @@ theorem comm_Ctilde_Qv (P : CritPath α β α') : ⁅Ctilde P.γ, Qv α'⁆ = �
     exact h1 (mul_mem_conjSub hu)
   have hLN : oTwoRes (stab P.γ) ≤ Subgroup.normalizer (U : Set G) := by
     have hcen := Subgroup.commutator_eq_bot_iff_le_centralizer.mp (C.comm_Ctilde_oTwoRes hγv)
-    refine le_normalizer_of_conj_mem fun x hx u hu => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx u hu => ?_
     have := Subgroup.mem_centralizer_iff.mp (hcen (hUC hu)) x hx
     rw [this, mul_inv_cancel_right]
     exact hu

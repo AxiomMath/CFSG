@@ -13,9 +13,6 @@ open CFSG.KC.LQT
 theorem mulEq_eq {c : Lay} {X Y Z : Nat} (h : mulEq c X Y Z = true) : c.mul X Y = Z :=
   Nat.eq_of_beq_eq_true h
 
-theorem strictN_val (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem powN_succ (c : Lay) (f X e : Nat) : powN c (f + 1) X e =
     Bool.rec (motive := fun _ => Nat)
       (Bool.rec (motive := fun _ => Nat)
@@ -29,12 +26,12 @@ theorem powK_one (c : Lay) (X : Nat) : powK c X 1 = X := rfl
 
 theorem powK_two (c : Lay) (X : Nat) : powK c X 2 = c.mul X X := by
   have e : powK c X 2 = powN c (16 + 1) X 2 := rfl
-  rw [e, powN_succ, strictN_val, strictN_val]
+  rw [e, powN_succ, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   rfl
 
 theorem powK_three (c : Lay) (X : Nat) : powK c X 3 = c.mul X (c.mul X X) := by
   have e : powK c X 3 = powN c (16 + 1) X 3 := rfl
-  rw [e, powN_succ, strictN_val, strictN_val]
+  rw [e, powN_succ, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   rfl
 
 theorem factL1_ord3 {c : Lay} {R : List Nat} {n r X2 : Nat} (hr : decide (r < n) = true)

@@ -86,11 +86,11 @@ theorem cnt_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1) 
   have hx₁Y : x₁ ∈ C.Y j := C.quotElt_mem r₁ hw1'
   have hx₂Y : x₂ ∈ C.Y j := C.quotElt_mem r₂ hw2'
   have hx₁3 : x₁ ^ 3 = 1 := by
-    apply eq_of_tabArr_eq hB hbase
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
     rw [tab_pow, tab_one_toArray, ← hT1]
     exact h13
   have hx₂3 : x₂ ^ 3 = 1 := by
-    apply eq_of_tabArr_eq hB hbase
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
     rw [tab_pow, tab_one_toArray, ← hT2]
     exact h23
   have hx₁1 : x₁ ≠ 1 := by
@@ -102,8 +102,8 @@ theorem cnt_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1) 
     apply hr2
     rw [hT2, h1, tab_one_toArray]
   have hcomm' : x₁ * x₂ = x₂ * x₁ := by
-    apply eq_of_tabArr_eq hB hbase
-    rw [tabArr_mul, tabArr_mul, ← hT1, ← hT2]
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
+    rw [Quasithin.A312S.tabArr_mul, Quasithin.A312S.tabArr_mul, ← hT1, ← hT2]
     exact hcomm
   have hne21 : x₂ ≠ x₁ := by
     intro h1
@@ -140,7 +140,7 @@ theorem cnt_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1) 
       exact hx3
     have hxtab : (tab n x).toArray =
         rijTab n (quotGt n (genTabs n E) r₁) (quotGt n (genTabs n E) r₂) i j' := by
-      rw [hx, tabArr_mul, tab_pow, tab_pow, ← hT1, ← hT2]
+      rw [hx, Quasithin.A312S.tabArr_mul, tab_pow, tab_pow, ← hT1, ← hT2]
       rfl
     have hxitab : (tab n x⁻¹).toArray =
         powTab n (rijTab n (quotGt n (genTabs n E) r₁) (quotGt n (genTabs n E) r₂) i j') 2 := by

@@ -32,7 +32,7 @@ theorem charTwo_twoImg (hXN : X ≤ N) (hQ : CharTwoMod X (pCoreOf 2 N)) :
   have h1 : twoProj N ⁅g, ⟨p, hpN⟩⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact hcomm.symm
-  exact mem_pCoreOf_iff.mpr ((QuotientGroup.eq_one_iff _).mp h1)
+  exact Stroth.mem_pCoreOf_iff_mem_pCore.mpr ((QuotientGroup.eq_one_iff _).mp h1)
 
 theorem pCoreOf_twoQuot_top : pCoreOf 2 (⊤ : Subgroup (TwoQuot N)) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

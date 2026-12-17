@@ -13,13 +13,6 @@ open Equiv CFSG.Wreathed CFSG.TwoRankLowerBound.Helpers CFSG.Wreathed.CyclicCent
   CFSG.Wreathed.FourPointCompleteModel CFSG.Wreathed.OddNormalQuotientInvolutions
   CFSG.Wreathed.InvolutionInducedCharacters
 
-theorem twoUnit_not_isSquare : ¬ IsSquare twoUnit := by
-  rintro ⟨r, hr⟩
-  have h := congrArg (fun v : (ZMod 3)ˣ => (v : ZMod 3)) hr
-  simp only [Units.val_mul, twoUnit_val] at h
-  have key : ∀ z : ZMod 3, (2 : ZMod 3) ≠ z * z := by decide
-  exact key _ h
-
 theorem sum_inflated_block {K Q : Type} [Group K] [Fintype K] [Group Q] [Fintype Q]
     (basisK : FiniteIrreducibleCharacterBasis K) (basisQ : FiniteIrreducibleCharacterBasis Q)
     (π : K →* Q) (hπ : Function.Surjective π) (B : Finset basisK.index)
@@ -135,7 +128,7 @@ theorem four_point_actual_principal_order_scalar {G : Type} [Group G] [Fintype G
   have hR : Odd (Nat.card (centralizerOddCore 2 S e)) := centralizerOddCore_card_odd 2 S e
   have hII := actual_centralizer_involution_induced_characters_and_principal_order_identity
     hnonab 2 hn S e (centralizerOddCore 2 S e) hR (F := ZMod 3) (p := 3) (f := 1)
-    Nat.prime_three (by decide) le_rfl (by simp) twoUnit twoUnit_not_isSquare ⊥ hbot
+    Nat.prime_three (by decide) le_rfl (by simp) twoUnit CFSG.Wreathed.FourPointCompleteModel.twoUnit_not_isSquare ⊥ hbot
     (by simp) Φ' hΦ'
   have hpow : (2 : ℕ) ^ 2 / 4 = 1 := by norm_num
   simp only [hpow, pow_one] at hII

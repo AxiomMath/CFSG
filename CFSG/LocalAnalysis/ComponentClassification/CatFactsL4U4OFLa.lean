@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLa
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagLg
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -13,12 +14,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag DiagL CSL
   CFSG.ComponentClassification.CatalogueBProjectiveInvolution
   CFSG.ComponentClassification.CatalogueBProjectiveQuadratic
 open scoped commutatorElement
-
-theorem mul_self_fin_two {E : Type*} [CommRing E] (M : Matrix (Fin 2) (Fin 2) E) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) E) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 theorem eq_neg_one_or_eq_one_or {E : Type*} [Field E] {M : Matrix (Fin 2) (Fin 2) E}
     (hdet : M.det = 1) {c : E} (hM : M * M = c • 1) : c = -1 ∨ M = 1 ∨ M = -1 := by

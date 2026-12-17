@@ -44,20 +44,7 @@ theorem eq_of_bar_eq {S T : Subgroup G} (hQS : Q ≤ S) (hSM : S ≤ M)
     _ = ((bar M Q T).comap (QuotientGroup.mk' (Q.subgroupOf M))).map M.subtype := by rw [h]
     _ = T := bar_preimage_of_le hQT hTM
 
-theorem Q_le_Lgen (M Q B : Subgroup G) : Q ≤ Lgen M (LB M Q B) := by
-  calc Q ≤ LB M Q B := le_sup_left
-    _ = conjSubgroup 1 (LB M Q B) := (conjSubgroup_one _).symm
-    _ ≤ Lgen M (LB M Q B) :=
-        le_iSup₂ (f := fun m (_ : m ∈ M) => conjSubgroup m (LB M Q B)) 1 M.one_mem
-
 variable [Finite G]
-
-omit [(Q.subgroupOf M).Normal] in
-omit [Finite G] in
-theorem Lgen_le_M (hc : Ctx M Q Z B) : Lgen M (LB M Q B) ≤ M := by
-  refine iSup₂_le fun m hm => ?_
-  calc conjSubgroup m (LB M Q B) ≤ conjSubgroup m M := Subgroup.map_mono hc.LB_le_M
-    _ = M := hc.conj_M_eq hm
 
 theorem Lgen_eq_XbarPre_of_le (hc : Ctx M Q Z B)
     (h : Lgen M (LB M Q B) ≤ XbarPre M Q Z B) :
@@ -65,7 +52,7 @@ theorem Lgen_eq_XbarPre_of_le (hc : Ctx M Q Z B)
   have hbar : bar M Q (Lgen M (LB M Q B)) = bar M Q (XbarPre M Q Z B) := by
     rw [bar_Lgen_eq_Xbar hc h, bar_XbarPre hc]
   refine le_antisymm h ?_
-  exact (eq_of_bar_eq (Q_le_Lgen M Q B) (Lgen_le_M hc) (Q_le_XbarPre hc)
+  exact (eq_of_bar_eq (Smith81.q_le_lgen M Q B) (Ctx.Lgen_le_M hc) (Q_le_XbarPre hc)
     (XbarPre_le_M hc) hbar).ge
 
 omit [(Q.subgroupOf M).Normal] [Finite G] in

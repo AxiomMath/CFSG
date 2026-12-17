@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremEB51
 public import CFSG.Quasithin.Background.F918F3
 public import CFSG.Quasithin.Background.C35InspAll
 public import CFSG.Quasithin.Background.C213NonQHolds
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -25,7 +26,7 @@ theorem asc48Statement_of_open
   asc48Statement_of_inputs (C31.asc31Statement_of_open hC41 hInsp hInsp35) hC41
     (H13.VolI.asc129Statement_holds G) (asc111Statement_holds G) (asc19Statement_holds G)
     (a3Orbits_of_a37_a38 hA37 hA38) hStep H13.VolI.a36ForSQTK_holds hA37 hA38 h27 B5.asB51_holds
-    asI16Cover_of asI16CoverA8_of hInsp hCov
+    H13.VolI.asI16Cover_holds asI16CoverA8_of hInsp hCov
 
 theorem asc48Statement_of_open'
     (hC41 : ASC41Statement G) (hStep : ASC213Step G) (h27 : ASC27Statement G)

@@ -8,15 +8,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import TauCeti.GroupTheory.QuotientGroup.KerEquiv
 public import CFSG.Assembly.Subnormal
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -28,18 +26,6 @@ open scoped commutatorElement
 section Central
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_central {a b z w : G} (hz : z ∈ Subgroup.center G)
-    (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  have hzw : z * w * z⁻¹ = w := by rw [← hz' w, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by rw [← hz' b]; group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by rw [hzw]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [← hw' a⁻¹]; group
 
 theorem eq_of_inv_mul_mem_center {S : Type*} [Group S] (hS : commutator S = ⊤) (α β : S →* G)
     (h : ∀ s, (α s)⁻¹ * β s ∈ Subgroup.center G) : α = β := by
@@ -158,7 +144,7 @@ theorem exists_sl_cover (hsec : SLHasSections d K) {L' : Type} [Group L']
     rw [map_commutatorElement]
     have ha : a = φ s * ((φ s)⁻¹ * a) := by group
     have hb : b = φ t * ((φ t)⁻¹ * b) := by group
-    rw [ha, hb, commutatorElement_mul_central hs ht]
+    rw [ha, hb, CFSG.commutatorElement_mul_center hs ht]
   intro l
   exact htop (Subgroup.mem_top l)
 

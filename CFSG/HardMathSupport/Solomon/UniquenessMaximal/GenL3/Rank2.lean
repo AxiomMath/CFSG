@@ -12,28 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3
 open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54Ns
 
-theorem mem_c25Fix_zpowers {Y : Type*} [Group Y] (a : MulAut Y) (y : Y) :
-    y ∈ c25Fix (Subgroup.zpowers a) ↔ a y = y := by
-  constructor
-  · intro h
-    exact h a (Subgroup.mem_zpowers a)
-  · intro h α hα
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hα
-    have key : ∀ n : ℤ, (a ^ n) y = y := by
-      intro n
-      induction n using Int.induction_on with
-      | zero => simp
-      | succ k ih =>
-        rw [zpow_add_one, MulAut.mul_apply, h]
-        exact ih
-      | pred k ih =>
-        have h' : a⁻¹ y = y := by
-          conv_lhs => rw [← h]
-          simp
-        rw [zpow_sub_one, MulAut.mul_apply, h']
-        exact ih
-    exact key n
-
 theorem fixedSub_le_c25Fix_zpowers {Y : Type*} [Group Y] (a : MulAut Y) :
     Lemma512Ns.fixedSub a ≤ c25Fix (Subgroup.zpowers a) :=
   fun y hy => (mem_c25Fix_zpowers a y).2 hy

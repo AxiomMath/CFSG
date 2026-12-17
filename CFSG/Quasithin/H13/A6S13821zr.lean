@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13821zk
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_two_part_mem {H Q K T : Subgroup G} (hQ : H ≤ Subgroup.normaliz
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hord
     have hcard : Nat.card (Subgroup.zpowers s) = 2 ^ j := by rw [Nat.card_zpowers, hj]
     have h2 : IsPGroup 2 (Subgroup.zpowers s) := IsPGroup.of_card hcard
-    obtain ⟨S, hS, hsS⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr hsH) h2
+    obtain ⟨S, hS, hsS⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr hsH) h2
     obtain ⟨h, hh, hSh⟩ := A4.exists_conj_of_isSylowTwoOf hT hS
     exact ⟨h, hh, (hSh s).mp (hsS (Subgroup.mem_zpowers s))⟩
   refine ⟨g⁻¹ * s * g, hgs, ⟨e, ?_⟩, ?_, ?_⟩
@@ -60,13 +62,6 @@ theorem exists_two_part_mem {H Q K T : Subgroup G} (hQ : H ≤ Subgroup.normaliz
         g⁻¹ * (s * (g * k * g⁻¹) * s⁻¹ * (g * k * g⁻¹)⁻¹) * g⁻¹⁻¹ := by group
     rw [e1]
     exact hconjQ g⁻¹ (H.inv_mem hgH) _ (hsK _ hk')
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  F1.le_normalizer_sup (X := Subgroup.zpowers g) (Subgroup.zpowers_le.mpr hA)
-    (Subgroup.zpowers_le.mpr hB) (Subgroup.mem_zpowers g)
 
 omit [Finite G] in
 theorem mem_normalizer_conjSub {I : Subgroup G} {c g : G}
@@ -109,11 +104,11 @@ theorem sup_conj_le_normalizer {V₁ U I Q K T X : Subgroup G} {c : G} (hV₁I :
   have hcJ : c ∈ Subgroup.normalizer (J : Set G) := conj_mem_normalizer_sup hV₁I hIU hθ
   have hQJ : Q ≤ Subgroup.normalizer (J : Set G) := by
     intro q hq
-    refine mem_normalizer_sup (hTI (hQT hq)) (mem_normalizer_conjSub (hTI (hQT ?_)))
+    refine mem_normalizer_sup_of_mem (hTI (hQT hq)) (mem_normalizer_conjSub (hTI (hQT ?_)))
     have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hcQ) q).mp hq
     simpa using h
   refine ⟨sup_le (fun k hk => ?_) (fun t ht => ?_), hcJ⟩
-  · refine mem_normalizer_sup (hKI hk) (mem_normalizer_conjSub (hKI ?_))
+  · refine mem_normalizer_sup_of_mem (hKI hk) (mem_normalizer_conjSub (hKI ?_))
     have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hcK) k).mp hk
     simpa using h
   ·
@@ -196,7 +191,7 @@ theorem inf_conj_le_centralizerMod {T V L V₁ Vp H K I : Subgroup G}
     have h1 := hUinv γ⁻¹ (Lk.inv_mem hγ) _ h
     simpa using h1
   have hDst : ∀ γ ∈ Lk, γ ∈ stabSub (fixV Lk) := fun γ hγ =>
-    L32A.C.mem_stabSub_fixV_of_conj (fun m hm => Lk.mul_mem (Lk.mul_mem hγ hm) (Lk.inv_mem hγ))
+    mem_stabSub_fixV (fun m hm => Lk.mul_mem (Lk.mul_mem hγ hm) (Lk.inv_mem hγ))
       (fun m hm => Lk.mul_mem (Lk.mul_mem (Lk.inv_mem hγ) hm) hγ)
   have hyD : y ∈ stabSub (fixV Lk) := mem_stabSub_fixV_of_commute hyL
   have hrD : r ∈ stabSub (fixV Lk) := mem_stabSub_fixV_of_commute hrL

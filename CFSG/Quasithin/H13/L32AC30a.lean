@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch1Chief
 public import CFSG.Walter.AStar.Subnormal
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.L32ASk1
+import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,17 +19,7 @@ section Generic
 
 variable {Q : Type*} [Group Q]
 
-theorem oddCore_eq_pPrimeCore : CFSG.oddCore Q = CFSG.pPrimeCore 2 Q := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  exact and_congr_right fun _ => Nat.coprime_two_left.symm
-
 variable [Finite Q]
-
-theorem odd_card_oddCore : Odd (Nat.card (CFSG.oddCore Q)) := by
-  rw [oddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 theorem le_oddCore_of_isSubnormal {S : Subgroup Q} (hS : S.IsSubnormal)
     (hodd : Odd (Nat.card S)) : S ≤ CFSG.oddCore Q := by
@@ -36,17 +29,10 @@ theorem le_oddCore_of_isSubnormal {S : Subgroup Q} (hS : S.IsSubnormal)
     apply le_sSup
     exact ⟨Subgroup.normal_top, by rw [Subgroup.card_top]; exact Nat.coprime_two_left.mpr hodd⟩
   rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  rw [oddCore_eq_pPrimeCore]
+  rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
   exact h1
 
 end Generic
-
-theorem sl2_exists_ne_one {p : ℕ} [Fact p.Prime] :
-    ∃ y : Matrix.SpecialLinearGroup (Fin 2) (ZMod p), y ≠ 1 := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, fun h => ?_⟩
-  have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) (ZMod p) =>
-    (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 1) h
-  simp at this
 
 theorem fitting_ne_bot_coprime_six {X : Type} [Group X] [Finite X]
     (h : A36Case3 X ∨ A36Case4 X) :
@@ -65,7 +51,7 @@ theorem fitting_ne_bot_coprime_six {X : Type} [Group X] [Finite X]
       interval_cases p <;> (revert hp h6; decide)
   · refine ⟨fun hbot => ?_, ?_⟩
     · have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-      obtain ⟨y, hy⟩ := sl2_exists_ne_one (p := 5)
+      obtain ⟨y, hy⟩ := exists_sl2_ne_one (p := 5)
       obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (eS.symm y)
       have hC := CFSG.centralizer_generalizedFitting_le X
       rw [hgF, hbot] at hC
@@ -88,9 +74,6 @@ theorem fitting_ne_bot_coprime_six {X : Type} [Group X] [Finite X]
 section Ambient
 
 variable {G : Type} [Group G]
-
-theorem subgroupOf_pCoreOf_eq_pCore (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := CFSG.openPCoreOf_subgroupOf 2 K
 
 variable [Finite G]
 
@@ -121,7 +104,7 @@ theorem isQuasisimple_cStar (h36 : A36ForSQTK) (h28 : Lemma14_7_28) (S : Setting
     h36 hpc hK
   obtain ⟨e⟩ := CFSG.Quasithin.modO2_mulEquiv hK
   let e' : cStar K ≃* ↥K ⧸ CFSG.pCore 2 ↥K :=
-    QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq_pCore K)
+    QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)
   have key : CFSG.IsQuasisimple ↥(modO2Image H K) → CFSG.IsQuasisimple (cStar K) := fun hq =>
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (e'.trans e).symm hq
   have hcase : A36Case3 ↥(modO2Image H K) ∨ A36Case4 ↥(modO2Image H K) → False := by
@@ -129,9 +112,9 @@ theorem isQuasisimple_cStar (h36 : A36ForSQTK) (h28 : Lemma14_7_28) (S : Setting
     obtain ⟨hF0, hF6⟩ := fitting_ne_bot_coprime_six hc
     set Kb := modO2Image H K with hKb
     set F := CFSG.fittingSubgroup ↥Kb with hF
-    have hKbs : Kb.IsSubnormal := A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+    have hKbs : Kb.IsSubnormal := IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
     have hFn : ((F.map Kb.subtype).subgroupOf Kb).Normal := by
-      rw [map_subtype_subgroupOf']
+      rw [map_subtype_subgroupOf_eq]
       infer_instance
     have hFs : (F.map Kb.subtype).IsSubnormal :=
       Subgroup.IsSubnormal.step _ _ (Subgroup.map_subtype_le F) hKbs hFn
@@ -147,7 +130,7 @@ theorem isQuasisimple_cStar (h36 : A36ForSQTK) (h28 : Lemma14_7_28) (S : Setting
         rw [hle, Subgroup.card_bot]
       · rw [h1] at hle
         have hL1H : l1 T L V ≤ H := le_sup_left.trans S.hz.1.1
-        have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ odd_card_oddCore
+        have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
         have hd : Nat.card (F.map Kb.subtype) ∣ 3 :=
           (Subgroup.card_dvd_of_le hle).trans (card_modO2Image_dvd_three hL1H hL3 hoddL)
         rw [hcard] at hd ⊢

@@ -3,21 +3,13 @@ module
 public import CFSG.Certificates.Kernel.Co1Sub.LutSound
 public import CFSG.Certificates.Kernel.Co1Sub.OrbitSound
 import CFSG.Certificates.Kernel.Co1DceLemmas
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
 namespace CFSG.KC.Co1Sub
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KC.F2W CFSG.KC.TabMatGrp
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by
-  cases a <;> rfl
 
 @[expose] def lowB (b : Nat) : Nat := b - (b &&& (b - 1))
 
@@ -95,9 +87,6 @@ theorem redK_eq (b v : Nat) : redK b v = v ^^^ cond (hitB b v) b 0 := by
   · have h' : v &&& lowB b = 0 := Nat.eq_of_beq_eq_true h
     simp [hitB, h']
 
-theorem testBit_cond (e : Bool) (x j : Nat) : (cond e x 0).testBit j = (e && x.testBit j) := by
-  cases e <;> simp
-
 theorem redK_xor (b v w : Nat) : redK b (v ^^^ w) = redK b v ^^^ redK b w := by
   rw [redK_eq, redK_eq, redK_eq, hitB_xor]
   apply Nat.eq_of_testBit_eq
@@ -135,7 +124,7 @@ theorem redK_cond (b x : Nat) (e : Bool) : redK b (cond e x 0) = cond e (redK b 
 
 theorem key4_eq_R (Q : Nat) : key4 Q = key4R (fget Q 0 24) (fget Q 1 24) (fget Q 2 24) (fget Q 3 24) := by
   unfold key4
-  simp only [strictN_eq]
+  simp only [F2W.strictN_eq]
   rfl
 
 @[expose] def toZ (b : Bool) : ZMod 2 := if b = true then 1 else 0
@@ -325,20 +314,20 @@ theorem flagAt_full {gens : List Nat} {P0 : Nat} {P Pi R : List Nat}
       depF (R.getD (parF (R.getD k 0)) 0) + 1 = depF (R.getD k 0) ∧
       imgF (R.getD (parF (R.getD k 0)) 0) (genF (R.getD k 0)) = k) := by
   unfold flagK at h
-  rw [strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨-, -, h3⟩ := h
   have hN : lenL P ≤ 64 * Nat.succ (Nat.shiftRight (lenL P) 6) := by
     rw [lenL_eq_length, shiftRight_one_eq_six]
     omega
   have hk' := CFSG.Certificates.Co1D.allBelow_spec h3 hN k (by rw [lenL_eq_length]; exact hk)
   unfold flagAt at hk'
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at hk'
   obtain ⟨h1, h2, h3, h4⟩ := hk'
   simp only [getL_zero_eq, lenL_eq_length] at h1 h2 h3 h4
   refine ⟨Nat.eq_of_beq_eq_true h1, fun t ht => ?_, fun hk1 => ?_, fun hd => ?_, fun hd => ?_⟩
   · have h2' := (allN_iff' _ _).1 h2 t ht
-    rw [strictB_eq, andB_eq, Bool.and_eq_true] at h2'
+    rw [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h2'
     exact ⟨Nat.blt_eq.mp h2'.1, h2'.2⟩
   · have hc : Nat.blt (Nat.succ k) P.length = true := Nat.blt_eq.mpr hk1
     rw [hc] at h3
@@ -352,7 +341,7 @@ theorem flagAt_full {gens : List Nat} {P0 : Nat} {P Pi R : List Nat}
       · exact absurd (Nat.eq_of_beq_eq_true h') hd
     rw [hc] at h4
     change strictB (parF (R.getD k 0)) _ = true at h4
-    rw [strictB_eq, strictB_eq, andB_eq, andB_eq, andB_eq] at h4
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and] at h4
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h4
     exact ⟨h4.1, h4.2.1, h4.2.2.1, h4.2.2.2⟩
 

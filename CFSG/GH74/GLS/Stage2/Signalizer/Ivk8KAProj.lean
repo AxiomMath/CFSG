@@ -138,7 +138,7 @@ theorem ka_rigid_proj {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
       proj n F g ∈ L) :
     KARigid L := by
   intro p hp hp2 e hpe hfix
-  have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hp hp2 hpe (Subgroup.mem_zpowers _)
+  have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hp hp2 hpe (Subgroup.mem_zpowers _)
   have key : ∀ (B : GL (Fin n) F) (τ : F ≃+* F),
       Odd (orderOf (conjAut n F B * fieldAut n F τ)) →
       (∀ r ∈ L, (conjAut n F B * fieldAut n F τ) r = r) →
@@ -169,5 +169,44 @@ theorem ka_rigid_proj {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
     have h3 := key _ _ hodd2 hfix2
     rw [← hsq] at h3
     exact ka_odd_mem_of_sq_mem h3 hodd
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Matrix
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem kaL5B3_commute_single {n : ℕ} (A : GL (Fin n) F) {i j : Fin n} (hij : i ≠ j)
+    (g : SL(n, F)) (hg : (g : Matrix (Fin n) (Fin n) F) = 1 + Matrix.single i j 1)
+    (h : conjAut n F A (proj n F g) = proj n F g) :
+    Commute (Matrix.single i j (1 : F)) A.val := by
+  obtain ⟨μ, hμ⟩ := kaL5B3_fix_scalar A g h
+  set N : Matrix (Fin n) (Fin n) F := Matrix.single i j 1 with hN
+  have hN0 : N ≠ 0 := by
+    intro h0
+    have := congrFun (congrFun h0 i) j
+    simp [hN] at this
+  have hN2 : N * N = 0 := by
+    rw [hN, Matrix.single_mul_single_of_ne (1 : F) i j i hij.symm 1]
+  set Nt : Matrix (Fin n) (Fin n) F := A.val * N * A⁻¹.val with hNt
+  have hNt2 : Nt * Nt = 0 := by
+    calc Nt * Nt = A.val * (N * (A⁻¹.val * A.val) * N) * A⁻¹.val := by
+          simp only [hNt, Matrix.mul_assoc]
+      _ = 0 := by rw [Units.inv_mul, Matrix.mul_one, hN2, Matrix.mul_zero, Matrix.zero_mul]
+  rw [hg, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Units.mul_inv] at hμ
+  have hμ1 : μ = 1 :=
+    ka_proj_scalar_eq_one N Nt hN0 hN2 hNt2 1 1 μ (by simpa only [one_smul] using hμ)
+  rw [hμ1, one_smul] at hμ
+  have hNN : N = Nt := add_left_cancel hμ
+  show N * A.val = A.val * N
+  calc N * A.val = Nt * A.val := by rw [← hNN]
+    _ = A.val * N * (A⁻¹.val * A.val) := by simp only [hNt, Matrix.mul_assoc]
+    _ = A.val * N := by rw [Units.inv_mul, Matrix.mul_one]
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

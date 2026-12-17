@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Comm
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Coord
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,14 +15,8 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg.Minuscule
 open scoped commutatorElement
 
-private lemma teCenter_twE6Gamma_injective : Function.Injective twE6Gamma := by
-  decide +kernel
-
 private lemma twE6Gamma_add_rev (i : Fin 8) :
     twE6Gamma i + twE6Gamma i.rev = twE6Alpha := by
-  fin_cases i <;> decide +kernel
-
-private lemma twE6Gamma_level (i : Fin 8) : twE6Gamma i twE6Last = 1 := by
   fin_cases i <;> decide +kernel
 
 private lemma twE6_levelOne_all :
@@ -41,22 +37,11 @@ private lemma exists_twE6Gamma_of_level_one
   · exact absurd hl hne
   · exact ⟨i, hi⟩
 
-private lemma teCenter_twE6Gamma_isRoot
-    (i : Fin 8) : IsRoot .F4 (twE6Gamma i) := by
-  rw [← twE6_proj_lift i]
-  exact isRoot_proj (twE6Lift_isRoot i)
-
 private lemma twE6Gamma_mem_roots
     {k : Type} [Field k] (θ : k →+* k) (i : Fin 8) :
     twE6Gamma i ∈ (twistedDatum k θ).roots := by
   rw [twistedDatum_roots]
-  exact teCenter_twE6Gamma_isRoot i
-
-private lemma twE6X_mem
-    {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) (c : k) :
-    twE6X θ hθ i c ∈ (twistedDatum k θ).rootGroup (twE6Gamma i) := by
-  rw [← twE6_proj_lift i]
-  exact xPair_mem θ hθ (twE6Lift_isRoot i) (twE6Lift_ne_rho i) c
+  exact twE6Gamma_isRoot i
 
 private lemma mem_twE6X_iff
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8)
@@ -70,7 +55,7 @@ private lemma mem_twE6X_iff
     refine ⟨c, Subtype.ext ?_⟩
     simp only [hc, twE6X, xPair_val]
   · rintro ⟨c, rfl⟩
-    exact twE6X_mem θ hθ i c
+    exact twE6X_mem_rootGroup θ hθ i c
 
 private lemma teCenter_twE6X_injective
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) :
@@ -81,20 +66,14 @@ private lemma teCenter_twE6X_injective
   simp only [twE6X, xPair_val] at h'
   exact (xm_mul_xm_rho_inj (twE6Lift_isRoot i) (twE6Lift_ne_rho i) h').1
 
-private lemma teCenter_twE6X_zero
-    {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) :
-    twE6X θ hθ i 0 = 1 := by
-  apply Subtype.ext
-  simp [twE6X, xPair_val, e6Data_valid.xm_zero]
-
 private lemma twE6X_ne_one_iff
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) (c : k) :
     twE6X θ hθ i c ≠ 1 ↔ c ≠ 0 := by
   constructor
   · intro h hc
-    exact h (by rw [hc, teCenter_twE6X_zero θ hθ i])
+    exact h (by rw [hc, twE6X_zero θ hθ i])
   · intro hc h
-    exact hc (teCenter_twE6X_injective θ hθ i (h.trans (teCenter_twE6X_zero θ hθ i).symm))
+    exact hc (teCenter_twE6X_injective θ hθ i (h.trans (twE6X_zero θ hθ i).symm))
 
 private lemma twE6PairRoot_mem_alpha
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) (u : k) :
@@ -122,32 +101,20 @@ private lemma twE6PairRoot_ne_one
   exact hu (xm_mul_xm_rho_inj (twE6PairRoot_isRoot i) (twE6PairRoot_ne_rho i) h').1
 
 
-private lemma teCenter_mem_ggCenterOf_iff {G : Type} [Group G] (Y : Subgroup G) (x : G) :
-    x ∈ ggCenterOf Y ↔ x ∈ Y ∧ ∀ y ∈ Y, y * x = x * y := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, fun y hy => congrArg Subtype.val ((Subgroup.mem_center_iff.mp hz) ⟨y, hy⟩)⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (h y y.2), rfl⟩
-
 private lemma ggSub_mono {G : Type} [Group G] {D : UniversalRootDatum G}
     {S T : Set (Fin D.rank → ℤ)} (h : S ⊆ T) : ggSub D S ≤ ggSub D T := by
   refine iSup₂_le fun γ hγ => ?_
   exact le_iSup₂_of_le γ (h hγ) le_rfl
 
-private lemma teCenter_twE6Cen_le_rad
-    {k : Type} [Field k] (θ : k →+* k) : twE6Cen θ ≤ twE6Rad θ :=
-  ggSub_mono fun _ hγ => ⟨hγ.1, le_trans (by norm_num) hγ.2⟩
-
 private lemma twE6Cen_central
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) :
     ∀ _a ∈ twE6Cen θ, ∀ b ∈ twE6Rad θ, _a * b = b * _a := fun _a ha b hb =>
-  (Subgroup.mem_centralizer_iff.mp (twE6Cen_le_centralizer_rad θ hθ ha) b hb).symm
+  (Subgroup.mem_centralizer_iff.mp (teRad_cen_le_centralizer_rad θ hθ ha) b hb).symm
 
 private lemma teCenter_twE6Cen_comm
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) :
     ∀ a ∈ twE6Cen θ, ∀ b ∈ twE6Cen θ, a * b = b * a := fun a ha b hb =>
-  twE6Cen_central θ hθ a ha b (teCenter_twE6Cen_le_rad θ hb)
+  twE6Cen_central θ hθ a ha b (twE6Cen_le_rad θ hb)
 
 private lemma f4_level_bound_check :
     ((List.range (Tag.rootCertificate .F4).roots.length).all fun m =>
@@ -241,14 +208,9 @@ private lemma twE6CenRoots_prodInjective
 private def twE6LongSet : Set (Fin (Tag.rank .F4) → ℤ) :=
   {ε | IsRoot .F4 ε ∧ ε twE6Last = 2 ∧ ε ≠ twE6Alpha}
 
-private lemma twE6Alpha_isRoot : IsRoot .F4 twE6Alpha :=
-  mem_rootFinset.1 (show twE6Alpha ∈ rootFinset .F4 by decide +kernel)
-
-private lemma twE6Alpha_level : twE6Alpha twE6Last = 2 := by decide +kernel
-
 private lemma twE6Alpha_mem_cenRoots :
     twE6Alpha ∈ twE6CenRoots :=
-  twE6CenRoots_complete.2 ⟨twE6Alpha_isRoot, twE6Alpha_level⟩
+  twE6CenRoots_complete.2 ⟨twE6Alpha_isRoot, teRad_alpha_level⟩
 
 private lemma rootGroup_le_cen_of_memCenRoots
     {k : Type} [Field k] (θ : k →+* k) {ε : Fin (Tag.rank .F4) → ℤ}
@@ -256,53 +218,6 @@ private lemma rootGroup_le_cen_of_memCenRoots
   refine le_iSup₂_of_le ε ⟨?_, ?_⟩ le_rfl
   · rw [twistedDatum_roots]; exact twE6CenRoots_isRoot ε hε
   · rw [twE6CenRoots_level ε hε]
-
-private lemma teCenter_list_prod_single {M : Type*} [Group M] {α : Type} [DecidableEq α]
-    {L : List α} (hL : L.Nodup) {a : α} (ha : a ∈ L) (x : M) :
-    (L.map fun b => if b = a then x else 1).prod = x := by
-  induction L with
-  | nil => exact absurd ha (List.not_mem_nil)
-  | cons b L ih =>
-    rw [List.nodup_cons] at hL
-    obtain ⟨hbL, hL⟩ := hL
-    rw [List.map_cons, List.prod_cons]
-    by_cases hba : b = a
-    · rw [ite_eq_left hba]
-      have hzero : ∀ c ∈ L, (if c = a then x else 1) = 1 := by
-        intro c hc
-        rw [ite_eq_right]
-        intro h
-        exact hbL (by rw [hba, ← h]; exact hc)
-      rw [List.prod_eq_one (fun y hy => by
-        obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hy
-        exact hzero c hc), mul_one]
-    · rw [ite_eq_right hba]
-      have haL : a ∈ L := by
-        rcases List.mem_cons.1 ha with h | h
-        · exact absurd h.symm hba
-        · exact h
-      rw [ih hL haL, one_mul]
-
-private lemma list_prod_pointwise_mul {M : Type*} [Group M] {α : Type} {L : List α}
-    {f g : α → M} {s : Subgroup M} (hs : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x)
-    (hf : ∀ a ∈ L, f a ∈ s) (hg : ∀ a ∈ L, g a ∈ s) :
-    (L.map fun a => f a * g a).prod = (L.map f).prod * (L.map g).prod := by
-  induction L with
-  | nil => simp
-  | cons a L ih =>
-    rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, List.map_cons,
-      List.prod_cons, ih (fun (b : α) hb => hf b (List.mem_cons_of_mem a hb))
-        (fun (b : α) hb => hg b (List.mem_cons_of_mem a hb))]
-    have hfL : (L.map f).prod ∈ s :=
-      Subgroup.list_prod_mem _ fun y hy => by
-        obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hy
-        exact hf b (List.mem_cons_of_mem a hb)
-    have hga : g a ∈ s := hg a (by simp)
-    calc (f a * g a) * ((L.map f).prod * (L.map g).prod)
-        = f a * (g a * (L.map f).prod) * (L.map g).prod := by group
-      _ = f a * ((L.map f).prod * g a) * (L.map g).prod := by
-            rw [hs (g a) hga ((L.map f).prod) hfL]
-      _ = (f a * (L.map f).prod) * (g a * (L.map g).prod) := by group
 
 private lemma twE6Long_decomp
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
@@ -329,7 +244,7 @@ private lemma twE6Long_decomp
         rw [ite_eq_right h]; exact one_mem _
     · change (if twE6Alpha = (ε : Fin (Tag.rank .F4) → ℤ) then x else 1) = 1
       rw [ite_eq_right (fun h => ε.2.2.2 h.symm)]
-    · exact (teCenter_list_prod_single twE6CenRoots_nodup
+    · exact (teNV_list_prod_single twE6CenRoots_nodup
         (twE6CenRoots_complete.2 ⟨ε.2.1, ε.2.2.1⟩) x).symm
   · exact ⟨fun _ => 1, fun ε _ => one_mem _, rfl, by simp⟩
   · rintro x y ⟨f, hf, hfα, hfx⟩ ⟨g, hg, hgα, hgy⟩
@@ -360,7 +275,7 @@ private lemma twE6Cen_inf_alpha
     · simp only [g, ite_eq_right h]; exact one_mem _
   have hgα : g twE6Alpha = w := by simp [g]
   have hgprod : (twE6CenRoots.map g).prod = w :=
-    teCenter_list_prod_single twE6CenRoots_nodup twE6Alpha_mem_cenRoots w
+    teNV_list_prod_single twE6CenRoots_nodup twE6Alpha_mem_cenRoots w
   have hprodeq : (twE6CenRoots.map f).prod = (twE6CenRoots.map g).prod := by
     rw [← hfprod, hgprod]
   have h := twE6CenRoots_prodInjective θ f g hfmem hgmem hprodeq twE6Alpha twE6Alpha_mem_cenRoots
@@ -370,16 +285,16 @@ private lemma twE6Cen_inf_alpha
 private lemma twE6Gamma_linIndep
     (j i : Fin 8) (hj : j ≠ i.rev) : LinIndepPair (twE6Gamma j) (twE6Gamma i.rev) := by
   by_contra hdep
-  rcases TagRoots.eq_or_eq_neg_of_not_linIndepPair (teCenter_twE6Gamma_isRoot j)
-    (teCenter_twE6Gamma_isRoot i.rev) hdep with h | h
-  · exact hj (teCenter_twE6Gamma_injective h)
+  rcases TagRoots.eq_or_eq_neg_of_not_linIndepPair (twE6Gamma_isRoot j)
+    (twE6Gamma_isRoot i.rev) hdep with h | h
+  · exact hj (twE6Gamma_injective h)
   · have hc := congrFun h twE6Last
-    simp only [Pi.neg_apply, twE6Gamma_level j, twE6Gamma_level i.rev] at hc
+    simp only [Pi.neg_apply, twE6Gamma_last j, twE6Gamma_last i.rev] at hc
     norm_num at hc
 
 private lemma twE6Gamma_add_level (j i : Fin 8) :
     (twE6Gamma j + twE6Gamma i.rev) twE6Last = 2 := by
-  rw [Pi.add_apply, twE6Gamma_level j, twE6Gamma_level i.rev]; norm_num
+  rw [Pi.add_apply, twE6Gamma_last j, twE6Gamma_last i.rev]; norm_num
 
 private lemma twE6X_add
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) (c c' : k) :
@@ -409,7 +324,7 @@ private lemma twE6CommFactor_mem_longpart
       obtain ⟨hεroot, a, b, ha, hb, hεeq⟩ := hε
       have hlev : ε twE6Last = (a : ℤ) + (b : ℤ) := by
         rw [hεeq]
-        simp only [Pi.add_apply, Pi.smul_apply, twE6Gamma_level j, twE6Gamma_level i.rev]
+        simp only [Pi.add_apply, Pi.smul_apply, twE6Gamma_last j, twE6Gamma_last i.rev]
         simp
       have hbnd := isRoot_F4_level_le hεroot
       have hab : a = 1 ∧ b = 1 := by omega
@@ -419,12 +334,12 @@ private lemma twE6CommFactor_mem_longpart
       by_cases hr : IsRoot .F4 (twE6Gamma j + twE6Gamma i.rev)
       · have hlong : twE6Gamma j + twE6Gamma i.rev ∈ twE6LongSet :=
           ⟨hr, twE6Gamma_add_level j i, fun hα =>
-            hj (teCenter_twE6Gamma_injective
+            hj (twE6Gamma_injective
               (add_right_cancel (hα.trans (twE6Gamma_add_rev i).symm)))⟩
         exact rootGroup_le_ggSub (D := twistedDatum k θ) (S := twE6LongSet) hlong
       · exact absurd (hεeq' ▸ hεroot) hr
     exact hle (commutator_mem_iSup_twistedRootGroup (twE6Gamma_linIndep j i hjr)
-      (twE6X_mem θ hθ j (c j)) (twE6X_mem θ hθ i.rev 1))
+      (twE6X_mem_rootGroup θ hθ j (c j)) (twE6X_mem_rootGroup θ hθ i.rev 1))
 
 private noncomputable def twE6CommHom
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
@@ -499,35 +414,11 @@ private lemma ne_zero_of_level_pos
     {v : Fin (Tag.rank .E6) → ℤ} (h : 0 < (proj v) twE6Last) : v ≠ 0 :=
   fun hv => by rw [hv, map_zero] at h; exact lt_irrefl 0 h
 
-private lemma teCenter_rho_add (x y : Fin (Tag.rank .E6) → ℤ) : rho (x + y) = rho x + rho y :=
-  map_add rhoHom x y
-
 private lemma teCenter_proj_add (x y : Fin (Tag.rank .E6) → ℤ) : proj (x + y) = proj x + proj y :=
   map_add proj x y
 
-private lemma teCenter_rho_pairRoot_eq (i : Fin 8) :
-    rho (twE6PairRoot i) = rho (twE6Lift i) + twE6Lift i.rev := by
-  rw [twE6PairRoot, teCenter_rho_add, rho_rho]
-
 private lemma twE6PairRoot_eq (i : Fin 8) :
     twE6PairRoot i = twE6Lift i + rho (twE6Lift i.rev) := rfl
-
-private lemma twE6Lift_add_rev_not_root
-    (i : Fin 8) : ¬ IsRoot .E6 (twE6Lift i + twE6Lift i.rev) := by
-  intro h
-  have hp : proj (twE6Lift i + twE6Lift i.rev) = proj (twE6PairRoot i) := by
-    rw [teCenter_proj_add, twE6_proj_lift, twE6_proj_lift, twE6Gamma_add_rev, twE6_proj_pairRoot]
-  rcases (proj_eq_proj_iff h (twE6PairRoot_isRoot i)).1 hp with h' | h'
-  · exact twE6Lift_ne_rho i.rev (add_left_cancel (((twE6PairRoot_eq i).symm).trans h'))
-  · rw [twE6PairRoot_eq i, teCenter_rho_add] at h'
-    exact twE6Lift_ne_rho i (add_right_cancel h'.symm)
-
-private lemma twE6Lift_add_rev_ne_zero
-    (i : Fin 8) : twE6Lift i + twE6Lift i.rev ≠ 0 := by
-  intro h
-  have hp : (proj (twE6Lift i + twE6Lift i.rev)) twE6Last = 0 := by rw [h, map_zero]; rfl
-  rw [teCenter_proj_add, twE6_proj_lift, twE6_proj_lift, twE6Gamma_add_rev, twE6Alpha_level] at hp
-  exact absurd hp (by norm_num)
 
 private lemma teCenter_commutator_mul_mul_eq {G : Type*} [Group G] (A B C D : G)
     (hAC : ⁅A, C⁆ = 1) (hBD : ⁅B, D⁆ = 1)
@@ -566,19 +457,19 @@ private lemma twE6_pair_comm_expand
         e6Data_valid.xm k (rho (twE6Lift i.rev)) ((twistSign (twE6Lift i.rev) : k) * θ s) =
       C * D
     rfl
-  have hnr_ab := twE6Lift_add_rev_not_root i
-  have hne_ab := twE6Lift_add_rev_ne_zero i
+  have hnr_ab := lift_add_rev_not_isRoot i
+  have hne_ab := lift_add_rev_ne_zero i
   have hne_rhorho : rho (twE6Lift i) + rho (twE6Lift i.rev) ≠ 0 := by
     rw [← teCenter_rho_add]
     intro h
-    exact twE6Lift_add_rev_ne_zero i (by
+    exact lift_add_rev_ne_zero i (by
       calc twE6Lift i + twE6Lift i.rev
           = rho (rho (twE6Lift i + twE6Lift i.rev)) := (rho_rho _).symm
         _ = rho 0 := by rw [h]
         _ = 0 := map_zero rhoHom)
   have hnr_rhorho : ¬ IsRoot .E6 (rho (twE6Lift i) + rho (twE6Lift i.rev)) := by
     rw [← teCenter_rho_add]
-    exact fun h => twE6Lift_add_rev_not_root i (by
+    exact fun h => lift_add_rev_not_isRoot i (by
       have h' := isRoot_rho h
       rwa [rho_rho] at h')
   have hAC : ⁅A, C⁆ = 1 := by
@@ -591,7 +482,7 @@ private lemma twE6_pair_comm_expand
     exact (e6Data_valid.commutator_xm k (isRoot_rho (twE6Lift_isRoot i))
       (isRoot_rho (twE6Lift_isRoot i.rev)) hne_rhorho).2 hnr_rhorho u v
   have hr_rhob : IsRoot .E6 (rho (twE6Lift i) + twE6Lift i.rev) := by
-    rw [← teCenter_rho_pairRoot_eq i]; exact isRoot_rho (twE6PairRoot_isRoot i)
+    rw [← rho_pairRoot_eq i]; exact isRoot_rho (twE6PairRoot_isRoot i)
   have hne_rhob : rho (twE6Lift i) + twE6Lift i.rev ≠ 0 := hr_rhob.ne_zero
   have hr_arhob : IsRoot .E6 (twE6Lift i + rho (twE6Lift i.rev)) := by
     rw [← twE6PairRoot_eq i]; exact twE6PairRoot_isRoot i
@@ -603,26 +494,26 @@ private lemma twE6_pair_comm_expand
   have hnr_a_rhoA : ¬ IsRoot .E6 (twE6Lift i + rho (twE6PairRoot i)) :=
     not_isRoot_E6_of_level_gt (by
       rw [teCenter_proj_add, twE6_proj_lift, proj_rho, twE6_proj_pairRoot]
-      simp only [Pi.add_apply, twE6Gamma_level, twE6Alpha_level]
+      simp only [Pi.add_apply, twE6Gamma_last, teRad_alpha_level]
       norm_num)
   have hne_a_rhoA : twE6Lift i + rho (twE6PairRoot i) ≠ 0 :=
     ne_zero_of_level_pos (by
       rw [teCenter_proj_add, twE6_proj_lift, proj_rho, twE6_proj_pairRoot]
-      simp only [Pi.add_apply, twE6Gamma_level, twE6Alpha_level]
+      simp only [Pi.add_apply, twE6Gamma_last, teRad_alpha_level]
       norm_num)
   have hnr_b_A : ¬ IsRoot .E6 (twE6Lift i.rev + twE6PairRoot i) :=
     not_isRoot_E6_of_level_gt (by
       rw [teCenter_proj_add, twE6_proj_lift, twE6_proj_pairRoot]
-      simp only [Pi.add_apply, twE6Gamma_level, twE6Alpha_level]
+      simp only [Pi.add_apply, twE6Gamma_last, teRad_alpha_level]
       norm_num)
   have hne_b_A : twE6Lift i.rev + twE6PairRoot i ≠ 0 :=
     ne_zero_of_level_pos (by
       rw [teCenter_proj_add, twE6_proj_lift, twE6_proj_pairRoot]
-      simp only [Pi.add_apply, twE6Gamma_level, twE6Alpha_level]
+      simp only [Pi.add_apply, twE6Gamma_last, teRad_alpha_level]
       norm_num)
   have hABC : A * ⁅B, C⁆ * A⁻¹ = ⁅B, C⁆ := by
     have h1 : ⁅A, ⁅B, C⁆⁆ = 1 := by
-      rw [hBC u s, ← teCenter_rho_pairRoot_eq i]
+      rw [hBC u s, ← rho_pairRoot_eq i]
       exact (e6Data_valid.commutator_xm k (twE6Lift_isRoot i)
         (isRoot_rho (twE6PairRoot_isRoot i)) hne_a_rhoA).2 hnr_a_rhoA t _
     have hcomm := commutatorElement_eq_one_iff_commute.mp h1
@@ -647,7 +538,7 @@ private lemma twE6_pair_comm_expand
         (↑(twE6X θ hθ i.rev s) : e6Data_valid.minGroup k)⁆ = ⁅A * B, C * D⁆
       rw [hx, hy]
     rw [hcoe, teCenter_commutator_mul_mul_eq A B C D hAC hBD hABC hCAD]
-    rw [hBC u s, hAD t v, ← teCenter_rho_pairRoot_eq i, ← twE6PairRoot_eq i]
+    rw [hBC u s, hAD t v, ← rho_pairRoot_eq i, ← twE6PairRoot_eq i]
 
 private lemma twE6_pair_mem_alpha
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) (t s : k) :
@@ -659,7 +550,7 @@ private lemma twE6_pair_mem_alpha
     obtain ⟨hεroot, a, b, ha, hb, hεeq⟩ := hε
     have hlev : ε twE6Last = (a : ℤ) + (b : ℤ) := by
       rw [hεeq]
-      simp only [Pi.add_apply, Pi.smul_apply, twE6Gamma_level i, twE6Gamma_level i.rev]
+      simp only [Pi.add_apply, Pi.smul_apply, twE6Gamma_last i, twE6Gamma_last i.rev]
       simp
     have hbnd := isRoot_F4_level_le hεroot
     have hab : a = 1 ∧ b = 1 := by omega
@@ -667,7 +558,7 @@ private lemma twE6_pair_mem_alpha
       rw [hεeq, hab.1, hab.2, one_smul, one_smul, twE6Gamma_add_rev]
     rw [hεeq']
   exact hle (commutator_mem_iSup_twistedRootGroup (twE6Gamma_linIndep i i hii)
-    (twE6X_mem θ hθ i t) (twE6X_mem θ hθ i.rev s))
+    (twE6X_mem_rootGroup θ hθ i t) (twE6X_mem_rootGroup θ hθ i.rev s))
 
 private lemma twE6_pair_ne_one
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) {t s : k}
@@ -710,7 +601,7 @@ theorem twE6_ggCenterOf_rad
     ggCenterOf (twE6Rad θ) = twE6Cen θ := by
   apply le_antisymm
   · intro g hg
-    rw [teCenter_mem_ggCenterOf_iff] at hg
+    rw [mem_ggCenterOf_iff] at hg
     obtain ⟨hgR, hgcent⟩ := hg
     obtain ⟨Φ, hΦ⟩ := twE6_exists_coord θ hθ
     by_contra hgnot
@@ -842,7 +733,7 @@ theorem twE6_ggCenterOf_rad
         twE6_comm_pair θ hθ i (c i) 1, map_one, mul_one] at hwone
       exact hwone)
   · intro x hx
-    rw [teCenter_mem_ggCenterOf_iff]
-    exact ⟨teCenter_twE6Cen_le_rad θ hx, fun y hy => (twE6Cen_central θ hθ x hx y hy).symm⟩
+    rw [mem_ggCenterOf_iff]
+    exact ⟨twE6Cen_le_rad θ hx, fun y hy => (twE6Cen_central θ hθ x hx y hy).symm⟩
 
 end CFSG.StandardType.LieKnownR2.Short

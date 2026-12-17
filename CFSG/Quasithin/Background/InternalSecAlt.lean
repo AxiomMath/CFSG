@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.InternalSecIrr
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -90,7 +91,7 @@ theorem alternatingNatural_of_b42Case5 (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subg
     hLF ▸ le_normalizer_quasithinGenFitting G
   have hHG : (ffJ G) ≤ G := B6.ffJ_le G
   have hGH : G ≤ Subgroup.normalizer ((ffJ G) : Set (MulAut V)) := B6.le_normalizer_ffJ G
-  have hqo := B1Red.isQuasisimple_to_open hq
+  have hqo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hLH : L ≤ (ffJ G) := by
     by_contra hLH
     have hcomm := B1Red.commute_of_normal_not_le hqo
@@ -99,7 +100,7 @@ theorem alternatingNatural_of_b42Case5 (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subg
     have hHe : (ffJ G) ≤ XMod.eqvAut ↥L V := by
       intro x hx a p
       exact congrArg (fun f : MulAut V => f p) (hcomm x hx a a.2)
-    have hodd := odd_card_eqvAut_of_irr hV hirr (exists_noncomm_of_isQuasisimple hq)
+    have hodd := odd_card_eqvAut_of_irr hV hirr (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
     have hdvd := Subgroup.card_dvd_of_le hHe
     have hcardH : Nat.card ↥(ffJ G) = n.factorial := by
       rw [← Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]

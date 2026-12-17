@@ -113,36 +113,6 @@ theorem TwoHSFacts.mul_left_z {H : Type} [Group H] {a z b z₁ : H} (h : TwoHSFa
       m11_centralizer_five := h.m11_centralizer_five
       centralizer_five_of_A8 := h.centralizer_five_of_A8 }
 
-theorem exists_labelled_facts (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
-    (h : IsF5Type a z) : ∃ z' b' u' : ↥(Gx a), TwoHSFacts ↥(Gx a) (GxSelf a) z' b' u' := by
-  obtain ⟨E, hE⟩ := h.cent_a
-  obtain ⟨a', z', b', u', haf⟩ := hI.facts ↥(Gx a) E hE
-  have hself_center : GxSelf a ∈ Subgroup.center ↥(Gx a) := by
-    refine Subgroup.mem_center_iff.mpr fun x => ?_
-    apply Subtype.ext
-    exact (mem_Gx.mp x.2).symm
-  have hself_ord : orderOf (GxSelf a) = 2 := by
-    simpa [GxSelf] using h.orderOf_a
-  have hself_ne_one : GxSelf a ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hself_ord
-    exact (by decide : (1 : ℕ) ≠ 2) hself_ord
-  have hself_zpow : GxSelf a ∈ Subgroup.zpowers a' := by
-    rw [← haf.center_eq]
-    exact hself_center
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hself_zpow
-  have hkmod : a' ^ (k % 2) = GxSelf a := by
-    have h' := zpow_mod_orderOf a' k
-    rw [haf.orderOf_a] at h'
-    exact h'.trans hk
-  have haeq : a' = GxSelf a := by
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · exfalso
-      have h1' : GxSelf a = 1 := by rw [← hkmod, h0, zpow_zero]
-      exact hself_ne_one h1'
-    · rw [← hkmod, h1, zpow_one]
-  exact ⟨z', b', u', by rw [haeq] at haf; exact haf⟩
-
 theorem nonempty_mulEquiv_Gxy {G : Type} [Group G] {a x : G} (hx : x ∈ Gx a) :
     Nonempty (↥(Gxy a x) ≃* ↥(Subgroup.centralizer ({(⟨x, hx⟩ : ↥(Gx a))} : Set ↥(Gx a)))) := by
   have hcentral : Subgroup.centralizer ({(⟨x, hx⟩ : ↥(Gx a))} : Set ↥(Gx a)) =

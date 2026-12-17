@@ -29,12 +29,6 @@ theorem twoCore_isPGroup : IsPGroup 2 (CFSG.Open.pCore 2 X) := by
   rw [twoCore_eq_sSup]
   exact Sylow.sSup_of_normal _ (fun _ hN => hN.2) (fun _ hN => hN.1)
 
-omit [Finite X] in
-theorem le_twoCore {N : Subgroup X} (hN : N.Normal) (hp : IsPGroup 2 N) :
-    N ≤ CFSG.Open.pCore 2 X := by
-  rw [twoCore_eq_sSup]
-  exact le_sSup ⟨hN, hp⟩
-
 end TwoCore
 
 structure CoreConfig (Y : Subgroup X) (u z : X) : Prop where
@@ -148,3 +142,15 @@ theorem coreConfig_escaping (hq : EscapingQuotientData H x) {zb : EscapingQuotie
 end Escaping
 
 end CFSG.ProperTwoGeneratedCore.TheoremC
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore.BaseConfig
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem twoCore_le_sylow (P : Sylow 2 X) : CFSG.Open.pCore 2 X ≤ (P : Subgroup X) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact (TheoremC.twoCore_isPGroup X).le_sylow_of_normal P
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore.BaseConfig

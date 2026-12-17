@@ -28,7 +28,7 @@ theorem exists_injective_rankTwo_sl {F : Type} [Field F] [Finite F] {r : ℕ} [F
 theorem isSimpleGroup_sl3 {F : Type} [Field F] (hF : Nat.card F % 3 = 2) :
     IsSimpleGroup (SpecialLinearGroup (Fin 3) F) ∧
       ∃ a b : SpecialLinearGroup (Fin 3) F, a * b ≠ b * a := by
-  refine isSimpleGroup_of_quasisimple_center_eq_bot
+  refine LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre
     (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 F le_rfl) ?_
   rw [← scalars_eq_center, scalars_three_eq_bot_of_mod_three hF]
 

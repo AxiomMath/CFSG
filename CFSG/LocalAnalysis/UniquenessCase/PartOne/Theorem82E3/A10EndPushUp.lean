@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndNineSylow
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CComponents
 import CFSG.LocalAnalysis.UniquenessCase.UC1K326Wreath
 import CFSG.GroupTheory.CardMapInfKer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -70,13 +71,6 @@ open CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 
 variable {c : Ctx82E3 D}
 
-theorem isSylowOf_top_of_isSylowOf (F : A10Frame c) (hF : A10Facts F) {Q : Subgroup G}
-    (hQ : CFSG.ABGLocalTools.IsSylowOf 3 Q D.M) : CFSG.ABGLocalTools.IsSylowOf 3 Q ⊤ := by
-  classical
-  refine CFSG.ABGLocalTools.isSylowOf_of_card (p := 3) (P := Q) (K := ⊤) le_top ?_
-  rw [hQ.card_eq, ← F.sylow.card_eq]
-  exact (F.isSylowOf_top hF.normalizer_A).card_eq
-
 private theorem card_map_phiA_of_isSylowOf (F : A10Frame c) {Q : Subgroup G}
     (hQ : CFSG.ABGLocalTools.IsSylowOf 3 Q D.M) :
     Nat.card ↥((Q.subgroupOf D.M).map F.phiA) = 81 := by
@@ -122,12 +116,12 @@ theorem map_phiA_eq_bot (F : A10Frame c) {Q : Subgroup G}
   have hUnorm : (Q.subgroupOf D.M).map F.phiA ≤
       Subgroup.normalizer (((S.subgroupOf D.M).map F.phiA : Subgroup (Equiv.Perm (Fin 10))) :
         Set (Equiv.Perm (Fin 10))) :=
-    CoprimeImage.map_le_normalizer_map F.phiA hJnorm
+    transfer_normalizer F.phiA hJnorm
   by_contra hWne
   obtain ⟨v, hv1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hWne
   have hvW : (v : Equiv.Perm (Fin 10)) ∈ (S.subgroupOf D.M).map F.phiA := v.2
   have hv1' : (v : Equiv.Perm (Fin 10)) ≠ 1 := fun hv => hv1 (Subtype.ext hv)
-  have hsupp : (v : Equiv.Perm (Fin 10)).support = A10Perm.tBlock k :=
+  have hsupp : (v : Equiv.Perm (Fin 10)).supportFinset = A10Perm.tBlock k :=
     ((A10Perm.mem_kleinV_iff.mp (hWV hvW)).resolve_left hv1').2
   refine (A10Perm.not_forall_map_tBlock_eq hU81 k) fun u hu => ?_
   have hWu : u * (v : Equiv.Perm (Fin 10)) * u⁻¹ ∈ (S.subgroupOf D.M).map F.phiA :=
@@ -137,9 +131,9 @@ theorem map_phiA_eq_bot (F : A10Frame c) {Q : Subgroup G}
     apply hv1'
     have hc := congrArg (fun w : Equiv.Perm (Fin 10) => u⁻¹ * w * u) hh
     simpa [mul_assoc] using hc
-  have hsupp' : (u * (v : Equiv.Perm (Fin 10)) * u⁻¹).support = A10Perm.tBlock k :=
+  have hsupp' : (u * (v : Equiv.Perm (Fin 10)) * u⁻¹).supportFinset = A10Perm.tBlock k :=
     ((A10Perm.mem_kleinV_iff.mp (hWV hWu)).resolve_left hne).2
-  rw [Equiv.Perm.support_conj, hsupp] at hsupp'
+  rw [Equiv.Perm.supportFinset_conj, hsupp] at hsupp'
   exact hsupp'
 
 theorem L_le_normalizer (F : A10Frame c) {S : Subgroup G} (hSM : S ≤ D.M)

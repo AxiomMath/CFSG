@@ -40,7 +40,7 @@ theorem exists_projSL_of_lieModel_psl_three (hn : 1 ≤ n) (h : LieModel G .PSL 
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), Nat.card K = 2 ^ n ∧
       Nonempty (G ≃* CFSG.Assembly.RankThreeEven.projSL 3 K) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel h (by decide)
+    LieModel.statedClassicalModel h (by decide)
   have : CharP K 2 :=
     CFSG.LieType.Steinberg.CentralExt.GriessNative.charP_two_of_card hn hK rfl
   exact ⟨K, inferInstance, inferInstance, this, hK,

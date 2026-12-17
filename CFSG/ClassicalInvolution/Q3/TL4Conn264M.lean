@@ -72,7 +72,7 @@ theorem normalizes_embed_of_swap (ι κ : Fin 4 ↪ Fin n) {k : Wr 4} (hk : k �
       (ofPerm (Equiv.swap i₁ i₂) * a * (ofPerm (Equiv.swap i₁ i₂))⁻¹) *
         (ofVec (v.vec ∘ ι))⁻¹) := fun a => by
     rw [← ofVec_conj_embed, ← hcs, ← ofPerm_conj_embed hc]
-    conv_lhs => rw [eq_ofVec_mul_ofPerm v]
+    conv_lhs => rw [PhilipHall.Frame.TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm v]
     group
   refine ⟨?_, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩

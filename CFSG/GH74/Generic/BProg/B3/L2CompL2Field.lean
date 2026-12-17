@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S45.LPsl2Field
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public section
 
@@ -96,7 +98,7 @@ theorem card_mod_eight_of_fieldAut {F : Type*} [Field F] [Finite F] (hF : ringCh
   let _ : Algebra (ZMod p) F := ZMod.algebra F p
   let e : (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) := {
     toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
+      AlgEquiv.ofCommutes (e := sigma) (by
         intro x
         have h :
             (sigma.toRingHom.comp (algebraMap (ZMod p) F) :
@@ -127,7 +129,7 @@ theorem exists_fixed_D8_of_field {F : Type} [Field F] [Finite F]
     (hfield : g.right ≠ 1) :
     ∃ x z : PSL2 F, semilinearAction F g x = x ∧ semilinearAction F g z = z ∧ orderOf x = 4 ∧
       z * z = 1 ∧ z * x * z⁻¹ = x⁻¹ := by
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hK g hg hfield
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hK g hg hfield
   have hg2 : g * g = 1 := by
     have h := pow_orderOf_eq_one g
     rw [hg, pow_two] at h

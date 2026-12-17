@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTModel
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphPlane
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeGen
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -172,11 +174,6 @@ theorem col_row_of_commute_single {M : Matrix (Fin n) (Fin n) K} {a b : Fin n}
       rw [ite_eq_left rfl, ← h1, mul_single_apply_same, mul_one]
     · rw [ite_eq_right hj, ← h1, mul_single_apply_of_ne _ _ _ _ _ hj]
 
-theorem commute_of_commute_one_add {M X : Matrix (Fin n) (Fin n) K}
-    (h : M * (1 + X) = (1 + X) * M) : M * X = X * M := by
-  rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul] at h
-  exact add_left_cancel h
-
 theorem mul_apply_of_row {M : Matrix (Fin n) (Fin n) K} {a : Fin n} {c : K}
     (h : ∀ j, M a j = if j = a then c else 0) (X : Matrix (Fin n) (Fin n) K) (b : Fin n) :
     (M * X) a b = c * X a b := by
@@ -301,13 +298,6 @@ theorem coe_ctEmbed_longBlock_lower (p : Fin N) (c : K) :
   rfl
 
 omit [CharP K 2] in
-theorem map_one_add_single {n : ℕ} (σ : K ≃+* K) (a b : Fin n) (c : K) :
-    ((1 : Matrix (Fin n) (Fin n) K) + single a b c).map σ = 1 + single a b (σ c) := by
-  ext i j
-  simp only [map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
-  split_ifs <;> simp_all
-
-omit [CharP K 2] in
 theorem map_one_add_single_add_single {n : ℕ} (σ : K ≃+* K) (a b a' b' : Fin n) :
     ((1 : Matrix (Fin n) (Fin n) K) + (single a b 1 + single a' b' 1)).map σ =
       1 + (single a b 1 + single a' b' 1) := by
@@ -337,20 +327,20 @@ theorem eq_one_and_rowcol_of_fix_ctSp [Finite K] {R : Finset (Fin N)} {p₀ : Fi
     intro p hp
     have h1 := h _ (longBlock_mem_spBlock (hmem p hp) (CFSG.LieType.Steinberg.sl2Upper 1))
     rw [coe_ctEmbed_longBlock_upper, map_one_add_single, map_one] at h1
-    exact commute_of_commute_one_add h1
+    exact ctua_comm_one_add h1
   have hL : ∀ p, p ∉ R → A * single (ctF N ε p) (ctE N ε p) 1 =
       single (ctF N ε p) (ctE N ε p) 1 * A := by
     intro p hp
     have h1 := h _ (longBlock_mem_spBlock (hmem p hp) (CFSG.LieType.Steinberg.sl2Lower 1))
     rw [coe_ctEmbed_longBlock_lower, map_one_add_single, map_one] at h1
-    exact commute_of_commute_one_add h1
+    exact ctua_comm_one_add h1
   have hD : ∀ p q, p ∉ R → q ∉ R → p ≠ q →
       A * (single (ctE N ε p) (ctE N ε q) 1 + single (ctF N ε q) (ctF N ε p) 1) =
         (single (ctE N ε p) (ctE N ε q) 1 + single (ctF N ε q) (ctF N ε p) 1) * A := by
     intro p q hp hq hpq
     have h1 := h _ (elt_difference_mem_spBlock hpq (hmem p hp) (hmem q hq) 1)
     rw [coe_ctEmbed_elt_difference, map_one_add_single_add_single] at h1
-    exact commute_of_commute_one_add h1
+    exact ctua_comm_one_add h1
   have hrc := rowcol_of_commute_ctSp hp₀ hU hL hD
   have hne : A (ctE N ε p₀) (ctE N ε p₀) ≠ 0 := by
     intro h0

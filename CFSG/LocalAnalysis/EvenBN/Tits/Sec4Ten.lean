@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec4Seven
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.FiveLocal
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -284,7 +285,7 @@ theorem Hyp.thm412_range
     calc u' * d.x₅ * u'⁻¹ = k * (d.fu₂ * (k⁻¹ * d.x₅ * k) * d.fu₂⁻¹) * k⁻¹ := by
           rw [hu']; group
       _ = k * d.x₅ ^ 3 * k⁻¹ := by rw [hkx', hux]
-      _ = (k * d.x₅ * k⁻¹) ^ 3 := Model.mul_pow_mul_inv k d.x₅ 3
+      _ = (k * d.x₅ * k⁻¹) ^ 3 := mul_pow_mul_inv k d.x₅ 3
       _ = d.x₅ ^ 3 := by rw [hkx]
   have hu'u' : u' * u' = d.z * (k * d.pv 2 * k⁻¹) := by
     calc u' * u' = k * (d.fu₂ * d.fu₂) * k⁻¹ := by rw [hu']; group
@@ -312,7 +313,7 @@ theorem Hyp.thm412_range
     have h5 : Model.hatX ^ 5 = 1 := by rw [← hX5]; exact pow_orderOf_eq_one _
     calc a₂ * a₂ * Model.hatX * (a₂ * a₂)⁻¹ = a₂ * (a₂ * Model.hatX * a₂⁻¹) * a₂⁻¹ := by group
       _ = a₂ * Model.hatX ^ 3 * a₂⁻¹ := by rw [ha₂x]
-      _ = (a₂ * Model.hatX * a₂⁻¹) ^ 3 := Model.mul_pow_mul_inv a₂ Model.hatX 3
+      _ = (a₂ * Model.hatX * a₂⁻¹) ^ 3 := mul_pow_mul_inv a₂ Model.hatX 3
       _ = Model.hatX⁻¹ := by
           rw [ha₂x, ← pow_mul, eq_inv_iff_mul_eq_one, ← pow_succ,
             show 3 * 3 + 1 = 5 * 2 by norm_num, pow_mul, h5, one_pow]
@@ -399,7 +400,7 @@ theorem Hyp.thm412_two
   rw [ite_eq_left (by decide)] at ho5
   obtain ⟨h5S, -, -⟩ := Model.parrottV_five
   have h5A : Model.parrottV 5 ∈ titsA :=
-    (Model.twoF4S_le_twoF4H.trans Model.twoF4H_le_titsA) h5S
+    (CFSG.Quasithin.twoF4S_le_twoF4H.trans Model.twoF4H_le_titsA) h5S
   set v5 : titsA := ⟨Model.parrottV 5, h5A⟩ with hv5
   have hsurj : Function.Surjective d.ρ := MonoidHom.range_eq_top.1 (hd.thm412_range hfail)
   obtain ⟨⟨w, hwt⟩, hw⟩ := hsurj v5
@@ -434,7 +435,7 @@ theorem Hyp.thm412_two
     intro y hy h1
     have hk : y ∈ centralizer (d.L : Set G) ⊓ centralizer ({d.t} : Set G) :=
       ⟨(hd.ρ_eq_one_iff ⟨y, hy⟩).1 h1, hy⟩
-    rw [Model.kernel_eq_zpowers_of_hyp hd, Model.mem_zpowers_of_orderOf_two hd.t_two] at hk
+    rw [Model.kernel_eq_zpowers_of_hyp hd, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.t_two] at hk
     exact hk
   have htw_mem : ∀ y ∈ K, y ∈ closure {d.t, w} := by
     rintro _ ⟨⟨y, hy⟩, hyK, rfl⟩

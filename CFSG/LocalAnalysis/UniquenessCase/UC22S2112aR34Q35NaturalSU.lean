@@ -9,6 +9,7 @@ import CFSG.Open.PGLModelStated
 import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.AbsolutelyIrreducible
 import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,20 +33,6 @@ theorem exists_sq_add_zero_sq_eq_neg_one (hK : Nat.card K = 9) : ∃ i : K, i ^ 
 
 @[expose] noncomputable def suP0 {i : K} (h : i ^ 2 + 0 ^ 2 = -1) : Subgroup (GL (Fin 4) K) :=
   (planeP0 h).map (suPlaneOrder.reindexGL K).toMonoidHom
-
-private theorem ringChar_ne_two_of_card_eq_nine (hK : Nat.card K = 9) : ringChar K ≠ 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hprime, hcard⟩ := FiniteField.card K (ringChar K)
-  have h9 : Fintype.card K = 9 := by rw [← Nat.card_eq_fintype_card, hK]
-  rw [h9] at hcard
-  have hpow : ringChar K ^ (n : ℕ) = 3 ^ 2 := by rw [← hcard]; norm_num
-  have hdvd : ringChar K ∣ 3 ^ 2 := by
-    rw [← hpow]
-    exact dvd_pow_self _ n.pos.ne'
-  have hdvd3 : ringChar K ∣ 3 := hprime.dvd_of_dvd_pow hdvd
-  have hp3 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_three).1 hdvd3
-  omega
 
 private theorem quatHom_cube_transpose_mul {i : K} (h : i ^ 2 + 0 ^ 2 = -1)
     (q : QuaternionGroup 2) :

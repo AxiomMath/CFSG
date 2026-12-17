@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.NineLocal
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -72,7 +73,7 @@ theorem mem_centerSub_of_commute_rootUp {c : F} (hc : c ≠ 0) {t : G} (htJ : J 
   have hb1 : rootUp φ b = 1 := by
     have hp := rootUp_pow_ringChar φ b
     have hodd : Odd (ringChar F) :=
-      ((CharP.char_is_prime F (ringChar F)).eq_two_or_odd').resolve_left (ringChar_ne_two h2)
+      ((CharP.char_is_prime F (ringChar F)).eq_two_or_odd').resolve_left (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)
     have hcop : Nat.Coprime (2 ^ k) (ringChar F) :=
       Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
     have := pow_gcd_eq_one.mpr ⟨hx1, hp⟩

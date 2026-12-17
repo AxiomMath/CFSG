@@ -61,7 +61,7 @@ theorem odd_card_primeCore_centralizer_of_twoLocalK (hK : T5TwoLocalK) {G : Type
   have hTwoLocal : IsTwoLocal (Subgroup.normalizer (TG : Set G)) :=
     ⟨TG, hTGne, hTG2, rfl⟩
   have h6p : 6 ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (TG : Set G)) :=
-    fs81Nt_le_pRank (H := Subgroup.normalizer (TG : Set G)) (F := E) hETG hEelem hEcard
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.rk5_le_pRank (H := Subgroup.normalizer (TG : Set G)) (E := E) hETG hEelem hEcard
   have h6 : 6 ≤ twoLocalPrimeRank 3 G :=
     fs81Nt_le_twoLocalPrimeRank (H := Subgroup.normalizer (TG : Set G)) hTwoLocal h6p
   have h5 : twoLocalPrimeRank 3 G ≤ 5 := by

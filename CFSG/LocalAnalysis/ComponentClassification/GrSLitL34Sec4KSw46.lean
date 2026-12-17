@@ -26,11 +26,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma55
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
-public import CFSG.Walter.J1
 import CFSG.GroupTheory.ThompsonIndexTwo
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEnd43H
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Choice56
 import CFSG.Sporadic.HeldB.AllFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.Walter.J1.Local
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +82,7 @@ theorem false_of_kSylow46 (hMax : MaximalTwoComponentInput)
   have hJK : J ≤ K := GrS4.le_of_singleComponentSetting hsc
   have hKsup : J ⊔ oddIn K = K := (GrS4.eq_sup_oddIn_of_singleComponentSetting hsc).symm
   have hJ1 : ((oddIn M ⊔ J).subgroupOf M).Normal := normal_oddIn_sup_of_normalizer hJM hsup hKN
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   set P : Subgroup G := S ⊓ J with hPdef
   have hP : IsSylowTwoIn P J := GrS4.isSylowTwoIn_inf hS
@@ -86,7 +90,7 @@ theorem false_of_kSylow46 (hMax : MaximalTwoComponentInput)
   have hZP : P ⊓ zStarIn J = S ⊓ zStarIn J := by
     rw [hPdef, inf_assoc, inf_eq_right.mpr hZJ]
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
-  have hxP : x ∈ normalizer (P : Set G) := GrS4.inf_mem_normalizer (le_normalizer hxS) (hSN hxS)
+  have hxP : x ∈ normalizer (P : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hSN hxS)
   obtain ⟨-, h8, -, -, -, hel, -, -⟩ := hC G J P x hJper hL34 hxU hP hxP
   have hR : IsEightGroup (P ⊓ centralizer ({x} : Set G)) := ⟨hel (by rwa [hZP]), h8⟩
   obtain ⟨C, -, hCe, -, hRC, -, hNC⟩ := hCF G J P x hJper hL34 hP hxU hxP (by rwa [hZP])
@@ -153,7 +157,7 @@ theorem false_of_frattini46 (hMax : MaximalTwoComponentInput)
   have ha2 : orderOf a = 2 := hU3.1
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   set M : Subgroup G := normalizer (W : Set G) with hM
   have hgs : GSMaximalSetting G a J := ⟨hsimple, hnab, hK, hUo, ha2, hJa, hJc, hmax,
     GrS5.three_le_pRank_of_l34 hL34, Sol78.not_psp4_of_l34 hL34, Or.inl ⟨hL34, hset.1⟩⟩
@@ -184,7 +188,7 @@ theorem false_of_frattini46 (hMax : MaximalTwoComponentInput)
   have haZK : a ∈ zStarIn K := mem_zStarIn_of_fixedLayer le_rfl hJK hKsup haJ (mem_inf.mp haZ).2
   have hCn : T ≤ normalizer ((T ⊓ zStarIn K : Subgroup G) : Set G) := by
     intro t ht
-    refine GrS4.mem_normalizer_of_map_le_self ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨y, hy, rfl⟩
     exact mem_inf.mpr ⟨mul_mem (mul_mem ht (mem_inf.mp hy).1) (inv_mem ht),
       GrS4.conj_mem_zStarIn (hKN (hTsyl.1 ht)) (mem_inf.mp hy).2⟩
@@ -194,7 +198,7 @@ theorem false_of_frattini46 (hMax : MaximalTwoComponentInput)
     rw [h, mem_bot] at haC
     rw [haC, orderOf_one] at ha2
     exact absurd ha2 (by norm_num)
-  obtain ⟨z, hzC, hz2, hzc⟩ := GrS4.exists_center_involution_of_normal hT2 inf_le_left hCn hCne
+  obtain ⟨z, hzC, hz2, hzc⟩ := exists_involution_center hT2 inf_le_left hCn hCne
   obtain ⟨hzT, hzK⟩ := mem_inf.mp hzC
   have haz : a * z = z * a := hzc a haT
   have hzx : z * x = x * z := (hzc x hxT).symm
@@ -216,7 +220,7 @@ theorem false_of_frattini46 (hMax : MaximalTwoComponentInput)
   have hTC : T ≤ centralizer ({z} : Set G) := fun t ht =>
     mem_centralizer_singleton_iff.mpr (hzc t ht)
   have hTNL : T ≤ normalizer (L : Set G) := hTC.trans hCzN
-  have hLper : ⁅L, L⁆ = L := commutator_eq_of_isPComponent hLz hLc
+  have hLper : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLz hLc
   have hU3' : GSUnbalancingTriple z x L :=
     unbalancing_orbit_containment_transfer hU3 hz2 haz hzx hzN (mem_coreActionKernel.mp hzJ).2
       hLz hLc (hTL.trans le_sup_left)
@@ -260,7 +264,7 @@ theorem false_of_frattini46 (hMax : MaximalTwoComponentInput)
   have hZP : S ⊓ J ⊓ zStarIn J = S ⊓ zStarIn J := by rw [inf_assoc, inf_eq_right.mpr hZJ]
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
   have hxP : x ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    GrS4.inf_mem_normalizer (le_normalizer hxS) (hSsyl.1 hxS)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hSsyl.1 hxS)
   obtain ⟨-, h8, -, -, -, hel, -, -⟩ := hC G J (S ⊓ J) x hJper hL34 hxU hP hxP
   have hR : IsEightGroup (S ⊓ J ⊓ centralizer ({x} : Set G)) := ⟨hel (by rwa [hZP]), h8⟩
   have hrun' : L34Sec4Running L (S ⊓ J ⊓ centralizer ({x} : Set G)) :=

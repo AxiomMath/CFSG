@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3T325C
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec1Defs
 
 public section
 
@@ -22,12 +23,12 @@ theorem qhatInt_VM_le (h316 : Theorem316Statement) (c : Ctx T L V₀) :
   · exfalso
     have hR₀p : IsPGroup 2 R₀ := (pCoreOf_isPGroup 2 _).to_le hR₀le
     obtain ⟨K, hK, hNK⟩ :=
-      exists_maxTwoLocal_ge (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
+      NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
     have hKM : K = Subgroup.normalizer (L : Set G) :=
       c.isUniqueM_M₀.2 K ⟨hK, (le_sup_left.trans hR₀N).trans hNK⟩
     exact hH.2.1 ((le_sup_right.trans hR₀N).trans (hNK.trans hKM.le))
   · exact hq2
-  · exact (qhatInt_le_qInt' _ _ _).trans hq3
+  · exact (qhatInt_le_qInt _ _ _).trans hq3
 
 theorem qhat_VM (h316 : Theorem316Statement) (c : Ctx T L V₀) :
     ∃ _ : IsMulCommutative ↥(conjClosure (conjClosure V₀ T) (Subgroup.normalizer (L : Set G))),

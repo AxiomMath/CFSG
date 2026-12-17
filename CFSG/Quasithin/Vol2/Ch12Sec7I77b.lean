@@ -149,7 +149,7 @@ theorem mem_centralizer_of {w : G} (hwN : w ∈ Subgroup.normalizer (Kt L t : Se
     s.exists_orderOf_three hβ2 hfix
   have : Group.IsPerfect ↥(Kt L t) := ⟨s.comp.2.2.1⟩
   have hα1 : α = 1 :=
-    ComponentClassification.CentralCover.perfect_central_quotient_automorphism_faithful _
+    ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective _
       (by rw [map_one]; exact hβ1)
   have hker : (⟨w, hwN⟩ : ↥(Subgroup.normalizer (Kt L t : Set G))) ∈
       (Kt L t).normalizerMonoidHom.ker := hα1

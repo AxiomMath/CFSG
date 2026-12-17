@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -209,5 +210,38 @@ theorem Q_inf_N [Finite X] [N.Normal] (h : Z4IData N Q Y V V' B K ρ t τ l) : Q
   z4i_inf_N_eq_bot N h.odd_N h.isPGroup_Q
 
 end Z4IData
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {N : Subgroup X} [N.Normal]
+
+omit [Finite X] in
+public lemma zj_norm {A : Subgroup X} {a : X} (ha : ∀ x ∈ A, a * x * a⁻¹ ∈ A) :
+    ∀ x ∈ A.map (z4iπ N), z4iπ N a * x * (z4iπ N a)⁻¹ ∈ A.map (z4iπ N) := by
+  rintro _ ⟨x, hx, rfl⟩
+  rw [← map_mul, ← map_inv, ← map_mul]
+  exact Subgroup.mem_map_of_mem (z4iπ N) (ha x hx)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {N : Subgroup X} [N.Normal]
+
+omit [Finite X] in
+public lemma zj_normal {A : Subgroup X}
+    (hA : ∀ g x : X, x ∈ A → g * x * g⁻¹ ∈ A) :
+    ∀ g x : X ⧸ N, x ∈ A.map (z4iπ N) → g * x * g⁻¹ ∈ A.map (z4iπ N) := by
+  intro g x hx
+  obtain ⟨g0, rfl⟩ := z4iπ_surjective N g
+  obtain ⟨x0, hx0, rfl⟩ := hx
+  rw [← map_mul, ← map_inv, ← map_mul]
+  exact Subgroup.mem_map_of_mem (z4iπ N) (hA g0 x0 hx0)
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

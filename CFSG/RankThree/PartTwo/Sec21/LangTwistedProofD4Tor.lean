@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4
+import CFSG.Shared.LieType.Chevalley.GraphFixedHighestRoot
 
 public noncomputable section
 
@@ -109,22 +110,6 @@ theorem exists_conj_eq_centralTuple {a : Fin TwistTag.D4.tag.rank → Lˣ}
   · change a 0 * a 1 * a 3 * (outerTuple a (TwistTag.D4.perm 3))⁻¹ = 1
     rw [p3]
     simp [outerTuple, h013]
-
-theorem diagramMap_commute_xUnit_two (c : L) :
-    diagramMap TwistTag.D4 L * xUnit TwistTag.D4.tag L 2 c =
-      xUnit TwistTag.D4.tag L 2 c * diagramMap TwistTag.D4 L := by
-  have h := twistHom_xUnit TwistTag.D4 L (RingHom.id L) 2 c
-  rw [twistHom_id_eq, RingHom.id_apply] at h
-  rw [← mul_inv_eq_iff_eq_mul, h]
-  rfl
-
-theorem diagramMap_commute_yUnit_two (c : L) :
-    diagramMap TwistTag.D4 L * yUnit TwistTag.D4.tag L 2 c =
-      yUnit TwistTag.D4.tag L 2 c * diagramMap TwistTag.D4 L := by
-  have h := twistHom_yUnit TwistTag.D4 L (RingHom.id L) 2 c
-  rw [twistHom_id_eq, RingHom.id_apply] at h
-  rw [← mul_inv_eq_iff_eq_mul, h]
-  rfl
 
 theorem inv_eq_sq_of_sq_add (ζ : Lˣ) (hζ : (ζ : L) ^ 2 + ζ + 1 = 0) :
     ((ζ⁻¹ : Lˣ) : L) = (ζ : L) ^ 2 := by

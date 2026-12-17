@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Typ
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5SU
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingular
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityThreeSixCoreTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,7 +22,7 @@ theorem d4A2Sigma_eq_stdA2 : d4A2Sigma = trialityStdA2 := by
 theorem le_normalizer_commutator_self {G : Type} [Group G] [Finite G] (H : Subgroup G) :
     H ≤ normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
   intro x hx
-  refine mem_normalizer_of_conj_mem (Y := G) (U := ⁅H, H⁆) fun z hz => ?_
+  refine mem_normalizer_of_forall_conj_mem (G := G) (H := ⁅H, H⁆) fun z hz => ?_
   have hle : H.map (MulAut.conj x).toMonoidHom ≤ H := by
     rintro _ ⟨h, hh, rfl⟩
     exact H.mul_mem (H.mul_mem hx hh) (H.inv_mem hx)

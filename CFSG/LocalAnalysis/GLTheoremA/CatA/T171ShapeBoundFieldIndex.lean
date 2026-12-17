@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenField
 public import CFSG.LocalAnalysis.StandardType.GGPGLToralityBasic
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 

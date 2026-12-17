@@ -77,31 +77,6 @@ theorem exists_four_PGL2 {F₀ : Type} [Field F₀] [Finite F₀] (hodd : Odd (N
   obtain ⟨V, hV, hc, -⟩ := exists_four_of_comm_invol hs2 hw2 hsw hs1 hw1 hne
   exact ⟨V, hV, hc⟩
 
-theorem isEA_map_hom {X Y : Type*} [Group X] [Group Y] {V : Subgroup X} (f : X →* Y)
-    (hV : Dihedral.IsEA V) : Dihedral.IsEA (V.map f) := by
-  rintro _ ⟨a, ha, rfl⟩
-  refine ⟨?_, ?_⟩
-  · rw [← map_mul, (hV a ha).1, map_one]
-  · rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, (hV a ha).2 b hb]
-
-theorem card_map_mk_of_inf_eq_bot {C : Type*} [Group C] (N : Subgroup C) [N.Normal]
-    (A : Subgroup C) (h : A ⊓ N = ⊥) :
-    Nat.card (A.map (QuotientGroup.mk' N)) = Nat.card A := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun a : A => (⟨QuotientGroup.mk' N a, a, a.2, rfl⟩ : A.map (QuotientGroup.mk' N))) ⟨?_, ?_⟩)
-  · intro a b hab
-    have h1 : (QuotientGroup.mk' N) (a : C) = (QuotientGroup.mk' N) (b : C) :=
-      congrArg Subtype.val hab
-    have h2 : (a : C)⁻¹ * b ∈ N := by
-      rw [← QuotientGroup.eq]; exact h1
-    have h3 : (a : C)⁻¹ * b ∈ A ⊓ N := ⟨A.mul_mem (A.inv_mem a.2) b.2, h2⟩
-    rw [h, Subgroup.mem_bot] at h3
-    exact Subtype.ext (inv_mul_eq_one.1 h3)
-  · rintro ⟨y, a, ha, rfl⟩
-    exact ⟨⟨a, ha⟩, rfl⟩
-
 theorem exists_lift_elemAb [Finite G] (x : G) {Eb : Subgroup (CentralizerBar x)}
     (hEb : Dihedral.IsEA Eb) :
     ∃ E : Subgroup G, E ≤ Cx x ∧ IsElemAb2 E ∧ Nat.card E = Nat.card Eb := by
@@ -109,7 +84,7 @@ theorem exists_lift_elemAb [Finite G] (x : G) {Eb : Subgroup (CentralizerBar x)}
   have hp : IsPGroup 2 ↥Eb := fun g => ⟨1, by
     apply Subtype.ext
     simpa [pow_two] using (hEb g g.2).1⟩
-  obtain ⟨A, -, hAE, hAN⟩ := exists_lift_pSubgroup (Ox x) (Ox_odd x) Eb hp
+  obtain ⟨A, -, hAE, hAN⟩ := exists_lift_pSubgroup (Ox x) (A7.Ox_odd x) Eb hp
   have hker : ∀ a ∈ A, QuotientGroup.mk' (Ox x) a = 1 → a = 1 := by
     intro a ha h1
     have : a ∈ A ⊓ Ox x := ⟨ha, (QuotientGroup.eq_one_iff a).1 h1⟩
@@ -128,7 +103,7 @@ theorem exists_lift_elemAb [Finite G] (x : G) {Eb : Subgroup (CentralizerBar x)}
       have h2 := mul_inv_eq_one.1 this
       simpa using congrArg Subtype.val h2
   · rw [Subgroup.card_map_of_injective (Cx x).subtype_injective, ← hAE]
-    exact (card_map_mk_of_inf_eq_bot (Ox x) A hAN).symm
+    exact (A7.card_map_mk_of_inf_eq_bot (Ox x) A hAN).symm
 
 variable [Finite G] {x : G} {Kb : Subgroup (CentralizerBar x)} [Kb.Normal]
   {F : Type} [Field F] [Finite F] {e : ↥Kb ≃* IVK.L2 F} {N : IVK.L2Notation e} {T : Subgroup G}
@@ -187,7 +162,7 @@ theorem ip_outer (h : SitFacts x Kb e N T) (h12hc : IVK.IVK_1_2h_c) (h14a : IVK.
   obtain ⟨V₀, hV₀, hc₀⟩ := exists_four_PGL2 hodd₀
   let fixf := fixedSubgroup ↥Kb (IVK.fieldAutHom e σ)
   let V₁ : Subgroup ↥Kb := (V₀.map φ₀.symm.toMonoidHom).map fixf.subtype
-  have hV₁ : Dihedral.IsEA V₁ := isEA_map_hom _ (isEA_map_hom _ hV₀)
+  have hV₁ : Dihedral.IsEA V₁ := A7.isEA_map_hom _ (A7.isEA_map_hom _ hV₀)
   have hc₁ : Nat.card V₁ = 4 := by
     rw [Subgroup.card_map_of_injective fixf.subtype_injective,
       Subgroup.card_map_of_injective φ₀.symm.injective]
@@ -197,7 +172,7 @@ theorem ip_outer (h : SitFacts x Kb e N T) (h12hc : IVK.IVK_1_2h_c) (h14a : IVK.
     exact a.2
   have hcc : ∀ k : ↥Kb, c (c⁻¹ k) = k := fun k => by simp
   let V₂ : Subgroup ↥Kb := V₁.map (c⁻¹ : MulAut ↥Kb).toMonoidHom
-  have hV₂ : Dihedral.IsEA V₂ := isEA_map_hom _ hV₁
+  have hV₂ : Dihedral.IsEA V₂ := A7.isEA_map_hom _ hV₁
   have hc₂ : Nat.card V₂ = 4 := by
     rw [Subgroup.card_map_of_injective (c⁻¹ : MulAut ↥Kb).injective]; exact hc₁
   have hfix₂ : ∀ v ∈ V₂, ub v = v := by
@@ -207,7 +182,7 @@ theorem ip_outer (h : SitFacts x Kb e N T) (h12hc : IVK.IVK_1_2h_c) (h14a : IVK.
     show c⁻¹ (f (c (c⁻¹ v₁))) = c⁻¹ v₁
     rw [hcc, ← hσ, hfix₁ v₁ hv₁]
   let Vb : Subgroup (CentralizerBar x) := V₂.map Kb.subtype
-  have hVb : Dihedral.IsEA Vb := isEA_map_hom _ hV₂
+  have hVb : Dihedral.IsEA Vb := A7.isEA_map_hom _ hV₂
   have hcb : Nat.card Vb = 4 := by
     rw [Subgroup.card_map_of_injective Kb.subtype_injective]; exact hc₂
   have hVbK : ∀ g ∈ Vb, g ∈ Kb := by

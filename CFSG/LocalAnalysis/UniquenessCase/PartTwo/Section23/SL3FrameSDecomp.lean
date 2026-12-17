@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.SL3FrameGen
 public import CFSG.Quasithin.Background.G25Comm
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -20,7 +21,7 @@ variable {D : Data G} {Ch : Choice2011 G}
 private abbrev frameInter {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i j : Fin 3) : Subgroup G :=
   frameE x i ⊓ frameE x j
 
-private theorem frameAux_Ki_le_L {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : Fin 3) :
+public theorem frameAux_Ki_le_L {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : Fin 3) :
     conjSubgroup c.K (x i : G) ≤ c.L := by
   rw [conjSubgroup]
   have hL : c.L.map (MulAut.conj (x i : G)⁻¹).toMonoidHom = c.L := by
@@ -29,7 +30,7 @@ private theorem frameAux_Ki_le_L {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : 
         (Subgroup.le_normalizer (x i).2))
   exact (Subgroup.map_mono (Ctx2311.K_le_L c)).trans (le_of_eq hL)
 
-private theorem frameAux_V_eq {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : Fin 3) :
+public theorem frameAux_V_eq {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : Fin 3) :
     conjSubgroup c.V (x i : G) = c.V := by
   refine CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer.mpr ?_
   exact Ctx23L.sup_le_normalizer_V D Ch c.toCtx23L (Subgroup.mem_sup_left (x i).2)
@@ -174,7 +175,7 @@ private theorem frameAux_Ki_le_normalizer {c : Ctx2311 D Ch} (F : c.SL3Facts)
     conjSubgroup c.K (x i : G) ≤
       Subgroup.normalizer (frameE x i : Set G) ⊓
         Subgroup.normalizer (conjSubgroup D.Z (x i : G) : Set G) := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   refine le_inf ?_ ?_
   · have hK : c.K ≤ Subgroup.normalizer (c.E : Set G) :=
       hKM.trans (uc22p22v_le_normalizer_conjClosure D.M c.V)
@@ -240,7 +241,7 @@ private theorem frameAux_Kstar_le_stabilizer {c : Ctx2311 D Ch} (F : c.SL3Facts)
   obtain ⟨l, hl, hlh⟩ := Subgroup.mem_map.mp hh
   have hlK : (l : G) ∈ c.K := Subgroup.mem_subgroupOf.mp hl
   have hlM : (l : G) ∈ D.M :=
-    ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left) hlK
+    ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left) hlK
   have hmem := (F.mem_M_iff l).mp hlM
   simpa [hlh] using hmem
 
@@ -709,7 +710,7 @@ private theorem frameAux_pCoreOf_eq_sup_inter {c : Ctx2311 D Ch} (F : c.SL3Facts
     simpa only [A02, A12, frameInter, inf_comm] using hB2
   have hSsplit : frameS c =
       (frameE x 0 ⊓ frameS c) ⊔ (frameE x 1 ⊓ frameS c) ⊔ (frameE x 2 ⊓ frameS c) :=
-    (F.pCoreOf_eq_iSup_frame x hx).trans (CFSG.Quasithin.iSup_fin_three _)
+    (F.pCoreOf_eq_iSup_frame x hx).trans (iSup_fin_three_subgroup _)
   refine le_antisymm ?_ ?_
   · rw [hSsplit]
     change (frameE x 0 ⊓ frameS c) ⊔ (frameE x 1 ⊓ frameS c) ⊔
@@ -728,7 +729,7 @@ private theorem frameAux_iSup_triple_eq_pCoreOf {c : Ctx2311 D Ch} (F : c.SL3Fac
     (x : Fin 3 → ↥c.L)
     (hx : IsSL3Frame (frameKStar F) (fun i => c.phiL F.hV (x i))) :
     (⨆ i, frameTriple x i) = frameS c := by
-  rw [CFSG.Quasithin.iSup_fin_three, frameAux_pCoreOf_eq_sup_inter F x hx]
+  rw [iSup_fin_three_subgroup, frameAux_pCoreOf_eq_sup_inter F x hx]
   simp [frameTriple]
 
 private theorem frameAux_commutator_pCoreOf_le_V {c : Ctx2311 D Ch} (F : c.SL3Facts)

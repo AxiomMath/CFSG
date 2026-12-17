@@ -54,7 +54,7 @@ theorem commute_of_mem_theta_of_isQuasisimple [Finite G] {p : ℕ} (hp : p.Prime
     {z : G} (hz : z ∈ inSubgroup (aschbacherSolvableCore p) L) {l : G} (hl : l ∈ L) :
     z * l = l * z := by
   obtain ⟨hθL, hnormal⟩ := theta_le_and_normal p L
-  rcases quasisimple_normal_subgroups hLq hnormal with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hLq hnormal with htop | hcen
   · exfalso
     have hLθ : L ≤ inSubgroup (aschbacherSolvableCore p) L :=
       Subgroup.subgroupOf_eq_top.mp htop

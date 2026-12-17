@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.TwoHyperplanes.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -268,7 +269,7 @@ private theorem doubly_singular_b_polar_th2b {v b e f x y : V} {α β s μ t : K
   have hfe : polar Q f e = 0 := by rw [polar_comm]; exact hef
   have hyx : polar Q y x = 0 := by rw [polar_comm]; exact hxy
   have hbe' : polar Q b e = 0 := by rw [polar_comm]; exact hbe
-  have hff : polar Q f f = 2 * Q f := polar_self_eq_two_mul Q f
+  have hff : polar Q f f = 2 * Q f := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q f
   have hbf : polar Q f b = 2 * (μ * Q f) := by
     rw [hb, polar_add_right, polar_add_right, polar_smul_right_eq, polar_smul_right_eq,
       polar_smul_right_eq, hfy, hff, hfx]
@@ -277,7 +278,7 @@ private theorem doubly_singular_b_polar_th2b {v b e f x y : V} {α β s μ t : K
     rw [polar_comm]; exact hbf
   have hb_x : polar Q b x = -2 * (β * t * Q f) := by
     rw [hb, polar_add_left, polar_add_left, polar_smul_left_eq, polar_smul_left_eq,
-      polar_smul_left_eq, hyx, hfx, polar_self_eq_two_mul Q x, hQx]
+      polar_smul_left_eq, hyx, hfx, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q x, hQx]
     field_simp
     ring
   refine ⟨hbf, ?_, ?_⟩
@@ -371,7 +372,7 @@ theorem exists_mem_reflPairsPerp_of_map_sub_eq_zero (h2 : (2 : K) ≠ 0)
   have hgO : reflect Q y * reflect Q b ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     mem_orthogonalGroup_of_mem_reflPairsPerp hmem
   refine ⟨reflect Q y * reflect Q b, hmem, γ, ?_, ?_⟩
-  · rw [polar_sub_right, polar_smul_right_eq, hgf, polar_self_eq_two_mul Q f]
+  · rw [polar_sub_right, polar_smul_right_eq, hgf, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q f]
     ring
   · exact doubly_singular_map_final_th2b h2 hz hf hβne hm0 hmz hQv hgO hgf rfl
 
@@ -383,10 +384,10 @@ theorem exists_mem_reflPairsPerp_map_sub_ne_zero (h2 : (2 : K) ≠ 0)
   let α : K := polar Q e v / polar Q e e
   let β : K := polar Q f v / polar Q f f
   have hpe : polar Q e e ≠ 0 := by
-    rw [polar_self_eq_two_mul Q e]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q e]
     exact mul_ne_zero h2 he
   have hpf : polar Q f f ≠ 0 := by
-    rw [polar_self_eq_two_mul Q f]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q f]
     exact mul_ne_zero h2 hf
   have hα : polar Q e (v - α • e) = 0 := by
     change polar Q e (v - (polar Q e v / polar Q e e) • e) = 0

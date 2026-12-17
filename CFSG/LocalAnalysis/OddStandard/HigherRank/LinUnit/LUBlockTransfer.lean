@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUBlockPSU
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUMain
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -24,7 +25,7 @@ theorem psu_inner_hasFourElt {J : Type} [Group J] {n f : ℕ}
       MulAut.conj (s : primeFormP h (idGram K n)) :=
     primeFormConjHom_eq_conj h (idGram K n) s
   have hγ : MulAut.congr ψ (MulAut.conj t) = primeFormConjHom h (idGram K n) A := by
-    rw [hc, lu_congr_conj, hs]
+    rw [hc, congr_conj', hs]
   have hβ : orderOf (primeFormConjHom h (idGram K n) A) = 2 := by
     rw [← hγ]
     exact (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective _).trans ht

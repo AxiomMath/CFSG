@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Schreier.RuCenters
 public import CFSG.Sporadic.Schreier.RuCentralizer
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.SporSch.Ru.C2248P
 
 public noncomputable section
 
@@ -11,7 +13,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 
 theorem ruEElt_memC
     {i : ℕ} (hi : i < 7) : ruEElt i ∈ ruC :=
-  mem_ruC_of_sift (rep_ruEElt hi) (ruE_check.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi)
+  mem_ruC_of_sift (rep_ruEElt hi) (CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi)
 
 theorem rep_ruEF
     {i : ℕ} (hi : i < 7) : Rep 1920 (ruEF i) (ruResFPerm (ruEElt i)) :=
@@ -20,7 +22,7 @@ theorem rep_ruEF
 theorem ruEElt_memK
     {i : ℕ} (hi : i < 7) : ruEElt i ∈ ruK :=
   mem_of_sift1920 ruChainK_sub (ruEElt_memC hi)
-    ((ruChain_sift ruChainK_check.1 (rep_ruEF hi)).1 (ruE_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi))
+    ((ruChain_sift ruChainK_check.1 (rep_ruEF hi)).1 (CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi))
 
 theorem ruKGens_getD_mem (k : ℕ) : ruKGens.getD k 1 ∈ ruK := by
   rw [List.getD_eq_getElem?_getD]
@@ -47,7 +49,7 @@ theorem ruEElt_comm_K
     apply Subgroup.mem_centralizer_singleton_iff.2
     exact (eq_of_eqA (rep_compA (rep_ruEElt hi) (rep_ruKGens k hk))
       (rep_compA (rep_ruKGens k hk) (rep_ruEElt hi))
-      (ruE_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2 i hi k hk)).symm
+      (CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.2.2.2.2.2.2.2 i hi k hk)).symm
   intro g hg
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hg)).symm
 
@@ -68,7 +70,7 @@ theorem ruE_le_K :
 
 theorem rep_ruKF
     {k : ℕ} (hk : k < 8) : Rep 1920 (ruKF k) (ruResFPerm (ruKGens.getD k 1)) :=
-  rep_of_eqA (rep_ruResF (rep_ruKGens k hk) (ruK_leC (ruKGens_getD_mem k)))
+  EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (rep_ruResF (rep_ruKGens k hk) (ruK_leC (ruKGens_getD_mem k)))
     (ruGens_check.2.2.2.2.2.2.2.2.2.2.2.1 k hk)
 
 theorem ruK_center_le :
@@ -104,7 +106,7 @@ theorem ruK_center_le :
       · exact Or.inl ((eqA_iff ht rep_idA).1 hp)
       · obtain ⟨i, hi, hie⟩ := nat_any_iff'.1 hp
         exact Or.inr ⟨i, hi, (eqA_iff ht (rep_ruEF hi)).1 hie⟩)
-    ruZK_check (ruResFPerm x) hmem hcomm
+    CertificateChecks.KernelSporSch.RuCt.zkFacts (ruResFPerm x) hmem hcomm
   rcases key with h1 | ⟨i, hi, he⟩
   · rw [ruResFPerm_of_mem hxC, show (1 : Equiv.Perm (Fin 1920)) = ruResF 1 from (map_one _).symm]
       at h1
@@ -169,7 +171,7 @@ theorem ruJGens_getD_mem (j : ℕ) : ruJGens.getD j 1 ∈ ruJ := by
 
 theorem rep_ruJF
     {j : ℕ} (hj : j < 6) : Rep 1920 (ruJF j) (ruResFPerm (ruJGens.getD j 1)) :=
-  rep_of_eqA (rep_ruResF (rep_ruJGens j hj) (ruJ_leC (ruJGens_getD_mem j)))
+  EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (rep_ruResF (rep_ruJGens j hj) (ruJ_leC (ruJGens_getD_mem j)))
     (ruGens_check.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj)
 
 theorem ruCentralizer_J :

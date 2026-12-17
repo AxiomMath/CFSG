@@ -12,10 +12,8 @@ public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 public import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
@@ -24,7 +22,6 @@ public import CFSG.Sporadic.Schreier.TitsInvCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsAbelCheck
 public import CFSG.Sporadic.Schreier.TitsLocalCheckInputs
 public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import CFSG.Sporadic.Schreier.TitsOrbit
 public import CFSG.Quasithin.Recognition.RuRank3TitsClsInputs
 public import CFSG.Quasithin.Recognition.RuRank3Tits13Inputs
@@ -54,7 +51,7 @@ theorem mem_titsD_iff_inTitsD {a : Array ℕ}
   rw [← titsQD_original]
   exact siftA_iff_mem_ofArrays (n := 1755) (hn := by norm_num) (hk := by
       rw [titsDerivedArrs_size]; norm_num) (hb := by decide) (chunks := 4)
-    titsChains_check.2.2.2.2.2.2.1 (by norm_num) titsChains_check.2.2.2.2.2.2.2.2.2.1 hg
+    Certificates.certificate2264.2.2.2.2.2.2.1 (by norm_num) Certificates.certificate2264.2.2.2.2.2.2.2.2.2.1 hg
 
 noncomputable def titsAux : Equiv.Perm (Fin 1755) := permOfArr 1755 titsAuxArr
 
@@ -92,12 +89,6 @@ theorem titsTInv_inv :
     titsTInv⁻¹ = titsTInv := by
   rw [inv_eq_iff_mul_eq_one]
   exact titsTInv_mul_self
-
-theorem conj_zpow_eq {G : Type*} [Group G] (g x : G) (j : ℤ) :
-    g * x ^ j * g⁻¹ = (g * x * g⁻¹) ^ j := by
-  have := map_zpow (MulAut.conj g) x j
-  simp only [MulAut.conj_apply] at this
-  exact this
 
 noncomputable def badGen (i : ℕ) (h : ℕ) : Equiv.Perm (Fin 1755) :=
   if h = 0 then titsX13 else if h = 1 then titsTInv else titsRep i

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Core
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Lin
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2NC
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4Max
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -103,7 +104,7 @@ theorem exists_standard_chart_g2 (hodd : Odd (Nat.card (GaloisField p e)))
         ∀ x : ↥(adjointGroup Tag.G2 (GaloisField p e)), x * Φ₀ (-1) = Φ₀ (-1) * x →
           LinAct Φ₀ x := by
   set F := GaloisField p e with hF
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   set ι : ↥(adjointGroup Tag.G2 F) →* ModGL Tag.G2 F := (adjointGroup Tag.G2 F).subtype with hι
   have hιinj : Function.Injective ι := Subtype.val_injective
   set Q : Subgroup ↥(adjointGroup Tag.G2 F) :=

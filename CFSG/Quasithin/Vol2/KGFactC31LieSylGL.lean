@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31LieSylEig
 public import CFSG.Quasithin.Vol2.KGFactC31LieSylGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,7 +34,7 @@ theorem autBdA_of_map_injective (f : G →* H) (hf : Function.Injective f) {R : 
           simp only [map_mul, map_inv]⟩
       · intro hz
         obtain ⟨y, hy, hyz⟩ := Subgroup.mem_map.1 hz
-        refine Subgroup.mem_map.2 ⟨u⁻¹ * y * u, conj_inv_mem_of_mem_normalizer hu hy, ?_⟩
+        refine Subgroup.mem_map.2 ⟨u⁻¹ * y * u, Asc94.conj_mem_of_normalizer hu hy, ?_⟩
         simp only [map_mul, map_inv]
         rw [hyz]
         group
@@ -42,9 +44,6 @@ theorem autBdA_of_map_injective (f : G →* H) (hf : Function.Injective f) {R : 
     apply hf
     simp only [map_mul, map_pow]
     exact hc' (f x) (Subgroup.mem_map_of_mem f hx)
-
-theorem conj_hom_injective (g : G) : Function.Injective (MulAut.conj g).toMonoidHom :=
-  (MulAut.conj g).injective
 
 end Transport
 

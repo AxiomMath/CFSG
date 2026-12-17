@@ -48,33 +48,26 @@ theorem pCoreOf_sup_le_Q {K S I X₀ Mc : Subgroup G} (hS : IsSylowTwoOf S I) (h
     rw [← hXP]
     exact HSRuLoc.Lift.isSylowTwoOf_sup (K := X₀) (L := X₀) le_rfl (hP₀S.trans hSX) hP₀2
       (by rw [hP₀A]; exact hA)
-  have hAM : IsSylowTwoOf A M₀ := SBd7.isSylowTwoOf_of_le_of_le' hA hAM₀ hM₀X
+  have hAM : IsSylowTwoOf A M₀ := ya7_isSylowTwoOf_restrict hA hAM₀ hM₀X
   have hSylM : IsSylowTwoOf P₀ N' := by
     rw [← hMP]
     exact HSRuLoc.Lift.isSylowTwoOf_sup (K := M₀) (L := M₀) le_rfl (hP₀S.trans
       (le_sup_right.trans hM₀N)) hP₀2
       (by rw [hP₀AM]; exact hAM)
   set O := pCoreOf 2 (X₀ ⊔ Q) with hO
-  have hOP : O ≤ P₀ := pCoreOf_two_le_of_isSylowTwoOf hSylX
+  have hOP : O ≤ P₀ := F53Push.pCoreOf_le_of_sylow hSylX
   have hP₀N' : P₀ ≤ N' := sup_le (hAM₀.trans le_sup_left) le_sup_right
   have hN'X : N' ≤ X₀ ⊔ Q := sup_le (hM₀X.trans le_sup_left) le_sup_right
   have hON : O ≤ pCoreOf 2 N' :=
     le_pCoreOf_of_le_normalizer 2 (hOP.trans hP₀N') (hN'X.trans (le_normalizer_pCoreOf 2 _))
       (pCoreOf_isPGroup 2 _)
-  have hN'P : pCoreOf 2 N' ≤ P₀ := pCoreOf_two_le_of_isSylowTwoOf hSylM
+  have hN'P : pCoreOf 2 N' ≤ P₀ := F53Push.pCoreOf_le_of_sylow hSylM
   have hnorm : K ⊔ S ≤ Subgroup.normalizer (pCoreOf 2 N' : Set G) :=
     hN'N.trans (normalizer_le_normalizer_pCoreOf 2 N')
   have hle : pCoreOf 2 N' ≤ Q :=
     le_pCoreOf_of_le_normalizer 2 ((hN'P.trans hP₀S).trans le_sup_right) hnorm
       (pCoreOf_isPGroup 2 _)
   exact hON.trans hle
-
-omit [Finite G] in
-theorem exists_isMaxElemAbelian_not_le {Q O : Subgroup G} (h : ¬ thompsonJ Q ≤ O) :
-    ∃ A : Subgroup G, IsMaxElemAbelian Q A ∧ ¬ A ≤ O := by
-  by_contra hcon
-  push Not at hcon
-  exact h (iSup₂_le fun A hA => hcon A hA)
 
 end S15223
 

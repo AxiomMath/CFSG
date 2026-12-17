@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryLogCalculus
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryDefiningTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,28 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne CFSG.RankThree.GroupTheory
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ} (h : UnitaryFieldData p f K)
-
-theorem gram_inv_of_gram {C C' : Matrix (Fin n) (Fin n) K} {Q : GL (Fin n) K}
-    (hQ : ((Q : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * C * (Q : Matrix (Fin n) (Fin n) K) = C') :
-    (((Q⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * C' *
-      ((Q⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = C := by
-  have h1 := conjTranspose_mul_mul h C (Q : Matrix (Fin n) (Fin n) K)
-    ((Q⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
-  have hQQ : (Q : Matrix (Fin n) (Fin n) K) *
-      ((Q⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  rw [hQQ, hQ] at h1
-  simpa [Matrix.map_one _ (map_zero h.bar) (map_one h.bar)] using h1.symm
-
-theorem conj_mem_gramSU_of_gram {C C' : Matrix (Fin n) (Fin n) K} {Q : GL (Fin n) K}
-    (hQ : ((Q : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * C * (Q : Matrix (Fin n) (Fin n) K) = C')
-    {g : GL (Fin n) K} (hg : g ∈ gramSU h C') : Q * g * Q⁻¹ ∈ gramSU h C := by
-  refine ⟨?_, ?_⟩
-  · rw [Units.val_mul, Units.val_mul, conjTranspose_mul_mul h C, conjTranspose_mul_mul h C, hQ,
-      hg.1]
-    exact gram_inv_of_gram h hQ
-  · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hg.2, mul_one, ← det_mul, ← Units.val_mul,
-      mul_inv_cancel, Units.val_one, det_one]
 
 @[expose] noncomputable def gramChangeSU {C C' : Matrix (Fin n) (Fin n) K} (Q : GL (Fin n) K)
     (hQ : ((Q : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * C * (Q : Matrix (Fin n) (Fin n) K) = C') :
@@ -108,7 +87,7 @@ theorem normalPrimeComplementsTrivial_of_gram_change (hn : 3 ≤ n) (hnp : n ≤
       rw [← hNQ, Matrix.mul_assoc, hQQ, Matrix.mul_one]
     rw [hu', ← hconj]
     exact (truncExp_conj Q N').symm
-  rw [mulAutCongr_conj, hx] at he
+  rw [congr_conj_eq, hx] at he
   exact he
 
 end CFSG.RankThree.PartOne.KCUnitaryDefining

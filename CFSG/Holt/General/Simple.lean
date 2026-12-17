@@ -5,6 +5,7 @@ import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.GH74.Uniqueness.Bender.Core
 import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.Holt.General.Defs
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -18,7 +19,7 @@ private theorem pPrimeCore_two_eq_bot_of_even [Finite X] [IsSimpleGroup X]
     (h2 : Even (Nat.card X)) : CFSG.pPrimeCore 2 X = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp h2)
-  exact CFSG.RankThree.PartTwo.Sec21.pPrimeCore_two_eq_bot_of_simple ht
+  exact ComponentClassification.FooteLit.pPrimeCore_two_eq_bot_of_isSimpleGroup ht
 
 private theorem isSimpleGroup_top [IsSimpleGroup X] : IsSimpleGroup (⊤ : Subgroup X) :=
   (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X).isSimpleGroup
@@ -41,19 +42,12 @@ theorem zStarIn_top_eq_bot [Finite X] [IsSimpleGroup X] (hnonab : ∃ a b : X, a
     hO, Subgroup.mem_bot] at hx'
   exact inv_mul_eq_one.mp hx'
 
-theorem even_card_of_isSimpleGroup [Finite X] [IsSimpleGroup X]
-    (hnonab : ∃ a b : X, a * b ≠ b * a) : Even (Nat.card X) := by
-  by_contra hodd
-  have hsolv := CFSG.Milestones.odd_order_solvable (Nat.not_even_iff_odd.mp hodd)
-  obtain ⟨a, b, hab⟩ := hnonab
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hsolv) a b)
-
 variable {Ω : Type*} [MulAction X Ω]
 
 private noncomputable def quotientZStarTopEquiv [Finite X] [IsSimpleGroup X]
     (hnonab : ∃ a b : X, a * b ≠ b * a) : (⊤ : Subgroup X) ⧸ zStarIn (⊤ : Subgroup X) ≃* X :=
   (QuotientGroup.quotientMulEquivOfEq
-    (zStarIn_top_eq_bot hnonab (even_card_of_isSimpleGroup hnonab))).trans
+    (zStarIn_top_eq_bot hnonab (Walter.even_card_of_isSimpleGroup hnonab))).trans
     (QuotientGroup.quotientBot.trans Subgroup.topEquiv)
 
 private theorem map_stabilizerImage_top [Finite X] [IsSimpleGroup X]
@@ -77,15 +71,15 @@ theorem isGoodZ_top_iff [Finite X] [IsSimpleGroup X] (hnonab : ∃ a b : X, a * 
   set e := quotientZStarTopEquiv hnonab (X := X)
   have he := map_stabilizerImage_top hnonab α
   have he' : (stabilizer X α).map e.symm.toMonoidHom = stabilizerImage Ω α ⊤ := by
-    rw [← he, CFSG.LocalCores.map_map_symm]
+    rw [← he, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv]
   unfold IsGoodZ
   refine or_congr ⟨fun ⟨hB, hS⟩ => ⟨?_, ?_⟩, fun ⟨hB, hS⟩ => ⟨?_, ?_⟩⟩
     ⟨fun ⟨m, hm, e', hmap⟩ => ⟨m, hm, e.symm.trans e', ?_⟩,
       fun ⟨m, hm, e', hmap⟩ => ⟨m, hm, e.trans e', ?_⟩⟩
-  · exact CFSG.RankThree.PartTwo.Sec21.fusionIsBenderGroup_of_mulEquiv e hB
+  · exact QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv e hB
   · rw [← he]
     exact CFSG.GH74.Uniqueness.Bender.IsStronglyEmbedded.map hS e
-  · exact CFSG.RankThree.PartTwo.Sec21.fusionIsBenderGroup_of_mulEquiv e.symm hB
+  · exact QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv e.symm hB
   · rw [← he']
     exact CFSG.GH74.Uniqueness.Bender.IsStronglyEmbedded.map hS e.symm
   · rw [← hmap, ← he', Subgroup.map_map]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotEdge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,10 +42,6 @@ theorem mem_conjStab_of_forall_fix {O : Set (Subgroup Y)} {g : Y}
     rw [h L hL]
     exact hL
 
-theorem orderOf_conj_eq (y g : Y) : orderOf (y⁻¹ * g * y) = orderOf g := by
-  have := orderOf_injective (MulAut.conj y⁻¹).toMonoidHom (MulAut.conj y⁻¹).injective g
-  simpa using this
-
 theorem conjSub_eq_of_odd_of_twinSet_pair {Φ : Set (Subgroup Y)} (hc : ConjInvariant Φ)
     {M Mstar : Subgroup Y} (hM : M ∈ Φ) {z : Y} (hz : IsUniqueInvolution M z)
     (htw : twinSet Φ M = {M, Mstar}) {h : Y} (hh : Odd (orderOf h)) (hhz : h * z * h⁻¹ = z) :
@@ -77,7 +75,7 @@ theorem mem_conjStab_orbit_of_odd {M Z Y₀ : Subgroup Y} {z : Y} (hzZ : z ∈ Z
     have := Subgroup.mem_centralizer_iff.mp hgZ _ hyz
     rw [← this]
     group
-  have hh : Odd (orderOf (y⁻¹ * g * y)) := by rw [orderOf_conj_eq]; exact hg
+  have hh : Odd (orderOf (y⁻¹ * g * y)) := by rw [orderOf_conj_inv_mul]; exact hg
   have hhz : (y⁻¹ * g * y) * z * (y⁻¹ * g * y)⁻¹ = z := by
     calc (y⁻¹ * g * y) * z * (y⁻¹ * g * y)⁻¹ = y⁻¹ * (g * (y * z * y⁻¹) * g⁻¹) * y := by group
       _ = z := by rw [hgyz]; group
@@ -93,16 +91,6 @@ end Orbit
 section Lift
 
 variable {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)} {X : Subgroup Y} [X.Normal]
-
-theorem eq_of_mem_of_map_eq (hX : Odd (Nat.card X)) {Z : Subgroup Y} (hZ : IsPGroup 2 Z)
-    {a b : Y} (ha : a ∈ Z) (hb : b ∈ Z)
-    (h : QuotientGroup.mk' X a = QuotientGroup.mk' X b) : a = b := by
-  have hZX : Z ⊓ X = ⊥ :=
-    AscQuot.inf_eq_bot_of_isPGroup_of_odd X hZ le_rfl (odd_natCard_inf hX Z)
-  have h1 : a⁻¹ * b ∈ Z ⊓ X := ⟨Z.mul_mem (Z.inv_mem ha) hb, OddQuot.inv_mul_mem_of_mk_eq h⟩
-  rw [hZX, Subgroup.mem_bot] at h1
-  calc a = a * (a⁻¹ * b) := by rw [h1, mul_one]
-    _ = b := by group
 
 theorem exists_mul_mem_normalizer_of_map (hX : Odd (Nat.card X)) {Z : Subgroup Y}
     (hZ : IsPGroup 2 Z) {m : Y}
@@ -122,8 +110,8 @@ theorem exists_mul_mem_normalizer_of_map (hX : Odd (Nat.card X)) {Z : Subgroup Y
     have h3 : x ∈ (Z.map (QuotientGroup.mk' X)).comap (QuotientGroup.mk' X) := h1
     rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_comm] at h3
     exact h3
-  obtain ⟨n, hn, hnZ⟩ := Q3T7M.CentQ.exists_conjSub_of_le_sup_odd
-    (fun g _ => mem_normalizer_of_normal X g) hX hZX hZ (hZ.map _) (AscL62.natCard_conjSub m Z) hle
+  obtain ⟨n, hn, hnZ⟩ := T7FU.CentQ.exists_conjSub_of_le_sup_odd
+    (fun g _ => C25I.mem_normalizer_of_normal X g) hX hZX hZ (hZ.map _) (NDB.NDBG.card_conjSub m Z) hle
   have hnZ' : conjSub n Z = conjSub m Z := hnZ
   refine ⟨n⁻¹, X.inv_mem hn, ?_⟩
   rw [mem_normalizer_iff_conjSub_eq, conjSub_mul, ← hnZ', conjSub_inv_conjSub]
@@ -170,7 +158,7 @@ theorem map_inf_normalizer_le_map (hX : Odd (Nat.card X)) {A Z : Subgroup Y} (hZ
   have hgaZ : (n * m) * a * (n * m)⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp hnm a).mp haZ
   have hna : n * a * n⁻¹ = a := by
     rw [← hga]
-    refine eq_of_mem_of_map_eq hX hZ hgaZ haZ ?_
+    refine injOn_of_odd_ker hX hZ hgaZ haZ ?_
     rw [hga, map_mul, map_mul, map_inv, hmn1, one_mul, inv_one, mul_one]
   have hnC : n ∈ Subgroup.centralizer ({a} : Set Y) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -279,7 +267,7 @@ theorem aViol_map_no_conj (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {M J : 
     exact hconj
   have hgz : g * z * g⁻¹ = j := by
     have hgzZ : g * z * g⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp hgZ z).mp hzZ
-    refine eq_of_mem_of_map_eq hX hZ2 hgzZ hjZ ?_
+    refine injOn_of_odd_ker hX hZ2 hgzZ hjZ ?_
     have h1 := isUniqueInvolution_map_mk_of_odd
       (odd_natCard_inf hX (conjSub g M)) (hz.conj g)
     rw [himg] at h1

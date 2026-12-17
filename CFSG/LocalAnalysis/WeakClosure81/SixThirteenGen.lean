@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SixThirteenConj
 public import CFSG.LocalAnalysis.WeakClosure81.SixThirteenNine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.LocalAnalysis.WeakClosure81.SixThirteen
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -148,7 +149,7 @@ theorem six_thirteen_one_of_no_calO1 (h45 : W3Lem45_2 G) (hH : Hyp6H M V₀ V) {
   have hSC : S ≤ normalizer
       ((H ⊓ centralizer (E3.cClos V k S : Set G) : Subgroup G) : Set G) :=
     A1a.le_normalizer_inf (hS.le.trans Subgroup.le_normalizer)
-      (A1a.le_normalizer_centralizer
+      (le_normalizer_centralizer_of
         (Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_cClos (V := V) (i := k) S)))
   have hmain := TwelveShort.eq_mul_of_le_sup (H := H) (S := S)
     (C := H ⊓ centralizer (E3.cClos V k S : Set G))

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.FS81.RowElemAbE7
 public import CFSG.LocalAnalysis.StandardType.FS81.RowElemAbOrth
 public import CFSG.LocalAnalysis.StandardType.FS81.RowFacts
 public import CFSG.LocalAnalysis.StandardType.FS81.SplitE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,11 +71,11 @@ theorem fs81Fus_exists_mul_zpow {G : Type} [Group G] [Finite G] {b₀ : G} {K : 
   have hidx : ¬ 3 ∣ ((K ⊔ D).subgroupOf C).index := fs81Sp_no_three_index hKC hKn hOut
   have hxC3 : (⟨x, hxC⟩ : C) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
   have hxP : IsPGroup 3 (Subgroup.zpowers (⟨x, hxC⟩ : C)) :=
-    (isElemAbelian_zpowers hxC3).isPGroup
+    (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hxC3).isPGroup
   obtain ⟨P, hP⟩ := IsPGroup.exists_le_sylow (p := 3) (G := C) hxP
   have hPle : (P : Subgroup C) ≤ (K ⊔ D).subgroupOf C := fs81Sp_sylow_le_normal hidx P
   have hxKD : x ∈ K ⊔ D := hPle (hP (Subgroup.mem_zpowers _))
-  obtain ⟨k, hk, d, hd, hxkd⟩ := fs81Sp_mem_sup_of_commute fs81Sp_comm hxKD
+  obtain ⟨k, hk, d, hd, hxkd⟩ := exists_mul_of_mem_sup_of_comm fs81Sp_comm hxKD
   have hkd : Commute k d := fs81Sp_comm k hk d hd
   have h1 : k ^ 3 * d ^ 3 = 1 := by rw [← hkd.mul_pow, ← hxkd, hx3]
   have hk3 : k ^ 3 = 1 := by
@@ -97,9 +99,9 @@ theorem fs81Fus_exists_mul_zpow {G : Type} [Group G] [Finite G] {b₀ : G} {K : 
         Subgroup.centralizer (K : Set G) :=
       hH_le_D.trans inf_le_right
     have hH_pgroup : IsPGroup 3 ↥(Subgroup.zpowers d ⊔ Subgroup.zpowers b₀) := by
-      have hd_elem : IsElemAbelian 3 (Subgroup.zpowers d) := isElemAbelian_zpowers hd3
+      have hd_elem : IsElemAbelian 3 (Subgroup.zpowers d) := LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hd3
       have hb0_elem : IsElemAbelian 3 (Subgroup.zpowers b₀) :=
-        isElemAbelian_zpowers (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)
+        LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)
       exact (hd_elem.sup_of_commute hb0_elem (by
         intro a ha b hb
         obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -127,19 +129,6 @@ theorem fs81Fus_exists_mul_zpow {G : Type} [Group G] [Finite G] {b₀ : G} {K : 
     simpa [dH, b₀H] using this
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hd_in_zp
   exact ⟨k, hk, hk3, i, by rw [hxkd, hi]⟩
-
-theorem fs81Fus_card_sup_le {G : Type} [Group G] [Finite G] {H N : Subgroup G}
-    (hcomm : ∀ a ∈ H, ∀ b ∈ N, a * b = b * a) :
-    Nat.card ↥(H ⊔ N) ≤ Nat.card H * Nat.card N := by
-  let f : ↥H × ↥N → ↥(H ⊔ N) := fun p =>
-    ⟨(p.1 : G) * p.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2)
-      (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := fs81Sp_mem_sup_of_commute hcomm hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  calc Nat.card ↥(H ⊔ N) ≤ Nat.card (↥H × ↥N) := Nat.card_le_card_of_surjective f hf
-    _ = Nat.card H * Nat.card N := Nat.card_prod _ _
 
 private theorem fs81Fus_zpow_comm {G : Type} [Group G] {b₀ y : G}
     (hy : y ∈ Subgroup.centralizer ({b₀} : Set G)) (i : ℤ) : y * b₀ ^ i = b₀ ^ i * y :=
@@ -172,7 +161,7 @@ theorem fs81Fus_exists_conj_eq {G : Type} [Group G] [Finite G] {b₀ : G} {K E :
   have hFC : F ≤ Subgroup.centralizer ({b₀} : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hb₀_mem_C) hE'C
   have hFel : IsElemAbelian 3 F :=
-    (isElemAbelian_zpowers hb₀3).sup_of_commute hE' fun a ha y hy => hcommC a ha y (hE'C hy)
+    (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hb₀3).sup_of_commute hE' fun a ha y hy => hcommC a ha y (hE'C hy)
   let A' := F ⊓ K
   have hA'K : A' ≤ K := inf_le_right
   have hA'el : IsElemAbelian 3 A' := hFel.mono inf_le_left
@@ -190,7 +179,7 @@ theorem fs81Fus_exists_conj_eq {G : Type} [Group G] [Finite G] {b₀ : G} {K E :
         (Subgroup.mem_sup_left (Subgroup.zpow_mem _ (Subgroup.mem_zpowers b₀) i))
     · exact sup_le le_sup_left inf_le_left
   have hcardF : Nat.card F ≤ 3 * Nat.card A' := by
-    have h := fs81Fus_card_sup_le (H := Subgroup.zpowers b₀) (N := A')
+    have h := OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm (A := Subgroup.zpowers b₀) (B := A')
       fun a ha y hy => hcommC a ha y (hFC hy.1)
     rw [Nat.card_zpowers, hb₀, ← hFeq] at h
     exact h

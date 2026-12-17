@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4S289Exit
 public import CFSG.ClassicalInvolution.Q3.TL4MF164L2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -28,22 +30,6 @@ theorem natCard_eq_four_of_mem_USet (hd : TightDatum R S z)
     hd.sylow_core hR'J'
   omega
 
-omit [Finite X] in
-theorem orderOf_gen_eq_four' {U : Subgroup X} {s : U} (hs : ∀ x : U, x ∈ Subgroup.zpowers s)
-    (hU4 : Nat.card U = 4) : orderOf (s : X) = 4 := by
-  rw [Subgroup.orderOf_coe, ← hU4, orderOf_eq_card_of_forall_mem_zpowers hs]
-
-omit [Finite X] in
-theorem sq_eq_of_orderOf_four {J : Subgroup X} {w s : X} (hw : IsUniqueInvolution J w)
-    (hsJ : s ∈ J) (hs4 : orderOf s = 4) : s ^ 2 = w := by
-  have h2 : orderOf (s ^ 2) = 2 := by
-    rw [orderOf_pow_of_dvd (by norm_num) (by rw [hs4]; norm_num), hs4]
-  rcases hw.unique _ (J.pow_mem hsJ 2)
-    (by rw [← pow_add]; exact orderOf_dvd_iff_pow_eq_one.mp (by rw [hs4])) with h | h
-  · rw [h, orderOf_one] at h2
-    exact absurd h2 (by norm_num)
-  · exact h
-
 end S289L2
 
 open S289L2 in
@@ -57,15 +43,15 @@ theorem secIdE3L2NoStar_proved : SecIdE3L2NoStar := by
   have hU4 := natCard_eq_four_of_mem_USet hd hm.cls.1 hU
   obtain ⟨-, -, -, -, -, -, hUc, -, -⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU
   obtain ⟨s, hs'⟩ := hUc.exists_generator
-  have hs4 : orderOf (s : X) = 4 := orderOf_gen_eq_four' hs' hU4
+  have hs4 : orderOf (s : X) = 4 := orderOf_gen_eq_four hs' hU4
   obtain ⟨zJ, hzJ⟩ := hd.exists_isUniqueInvolution_member hJΩ
   obtain ⟨zL, hzL⟩ := hd.exists_isUniqueInvolution_member hLΩ
-  have hsJ : (s : X) ^ 2 = zJ := sq_eq_of_orderOf_four hzJ (hUJ s.2) hs4
+  have hsJ : (s : X) ^ 2 = zJ := Sec13.e15h2_sq_eq hzJ (hUJ s.2) hs4
   have hsL : (s : X) * zL * (s : X)⁻¹ = zL :=
     hzL.conj_eq (conjSub_eq_of_mem_normalizer (hUN s.2))
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := MF164.exists_fstar_equiv_psl2 hs hL
   set N := genFittingFStar X with hNdef
-  have : N.Normal := genFittingFStar_normal X
+  have : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hf1 : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with h | h
     · have h1 : 1 < Nat.card F := Finite.one_lt_card
@@ -140,7 +126,7 @@ theorem secIdE3L2NoStar_proved : SecIdE3L2NoStar := by
   have hzLa : zL = a * z * a⁻¹ := (hd.isUniqueInvolution_core.conj a).eq hzL |>.symm
   have hzLN : zL ∈ N := by
     rw [hzLa]
-    exact (genFittingFStar_normal X).conj_mem z hzN a
+    exact (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem z hzN a
   by_cases h4f : 4 ∣ f
   · obtain ⟨x, c, hιz, hc, hs0x⟩ :=
       hconj z hzN hd.isUniqueInvolution_core.sq hd.isUniqueInvolution_core.ne_one

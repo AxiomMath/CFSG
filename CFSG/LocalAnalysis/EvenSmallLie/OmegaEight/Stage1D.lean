@@ -20,7 +20,7 @@ theorem sum_oneSet (ε : Eps) (w : V6) : ∃ v, qfV ε v = 1 ∧ qfV ε (v + w) 
   obtain ⟨y, hy, h1, h2⟩ := h (vecBits w) (vecBits_lt w)
   refine ⟨toVec 6 y, ?_, ?_⟩
   · rw [qfV_eq_one_iff, vecBits_toVec hy, h1]
-  · rw [qfV_eq_one_iff, ← toVec_vecBits w, ← toVec_xor, vecBits_toVec
+  · rw [qfV_eq_one_iff, ← toVec_vecBits w, ← KC.O8.DickPf.dtoVec_xor, vecBits_toVec
       (Nat.xor_lt_two_pow (n := 6) hy (vecBits_lt w))]
     exact h2
 
@@ -61,7 +61,7 @@ theorem tauD_mul {d e : G} (hd : d ∈ Dsub t Q) (he : e ∈ Dsub t Q) :
 
 omit hZ in
 theorem E_le_D : (Q ⊔ zpowers t : Subgroup G) ≤ Dsub t Q := fun _ hx =>
-  ⟨le_normalizer hx, mem_centralizer_iff.2 fun _ hy => hS.E_comm (mem_sup_left hy) hx⟩
+  ⟨le_normalizer hx, mem_centralizer_iff.2 fun _ hy => hS.E_comm (Subgroup.mem_sup_left hy) hx⟩
 
 theorem tauD_eq_zero_iff {d : G} (hd : d ∈ Dsub t Q) :
     tauD t ψ d = 0 ↔ d ∈ (Q ⊔ zpowers t : Subgroup G) := by

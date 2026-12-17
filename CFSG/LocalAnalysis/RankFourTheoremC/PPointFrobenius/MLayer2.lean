@@ -11,7 +11,7 @@ open scoped MatrixGroups
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
 
 open CFSG.Open CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.RankThreeTheoremC (exists_orderOf_pow_eq exists_isSylowOf_ge_of_le
+open CFSG.LocalAnalysis.RankThreeTheoremC (exists_orderOf_pow_eq
   le_normalizer_zpowers_of_mem_centralizer mem_centralizer_of_pow_mem_of_coprime_totient
   coprime_totient_card_of_isPGroup mem_centralizer_of_mem_normalizer_of_minFac
   exists_mem_normalizer_not_mem_of_isPGroup zpowers_eq_of_orderOf_eq_of_isCyclic)
@@ -53,7 +53,7 @@ theorem fr_not_coprime_card [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlobal G)
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
   have hxpg : IsPGroup p (zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxo, pow_one])
-  obtain ⟨S, hS, hxS⟩ := exists_isSylowOf_ge_of_le (zpowers_le.mpr hxJ) hxpg
+  obtain ⟨S, hS, hxS⟩ := RankThreeTheoremC.exists_isSylowOf_ge (zpowers_le.mpr hxJ) hxpg
   obtain ⟨hSJ, hSp, hSidx⟩ := isSylowOf_iff.mp hS
   have hSc : IsCyclic S := hJcyc S hSJ hSp
   have hxS' : x ∈ S := hxS (mem_zpowers x)
@@ -139,7 +139,7 @@ theorem fr_exists_sylow_case [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal 
     · obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hFp
       rw [hn]
       exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp Fact.out).mpr hfp.ne')
-    · exact fun y hy => fr_layer_normal_in_centralizer x
+    · exact fun y hy => centralizer_le_normalizer_layerOf x
         (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hxC y hy))
     · intro u hu
       exact centralizer_le_normalizer _ (le_centralizer_iff.mp (hFJ.trans hJU) hu)
@@ -204,7 +204,7 @@ theorem fr_false_of_perfect_lift [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlob
     rw [(Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow hqp)]
     exact hfp
   have hFidx : ¬ f ∣ F.relIndex J := by
-    obtain ⟨S, hS, hFS⟩ := exists_isSylowOf_ge_of_le hFJ hFp
+    obtain ⟨S, hS, hFS⟩ := RankThreeTheoremC.exists_isSylowOf_ge hFJ hFp
     obtain ⟨hSJ, hSp, hSidx⟩ := isSylowOf_iff.mp hS
     by_cases hFeq : F = S
     · exact hFeq ▸ hSidx

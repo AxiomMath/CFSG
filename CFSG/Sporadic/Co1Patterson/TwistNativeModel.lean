@@ -69,18 +69,10 @@ theorem vec_one_ne_vec_yH :
   intro h
   exact absurd (bv_inj (by norm_num) (by norm_num) (h.symm.trans bv_zero.symm)) (by norm_num)
 
-theorem yH_zero_sq : yH 0 * yH 0 = 1 := by
-  apply centEmb_injective
-  rw [map_mul, centEmb_yH, map_one, ← yprodG_two_pow (show 0 < 8 by norm_num), pow_zero]
-  exact (yprodG_sq_eq_one_iff (by norm_num)).2 rfl
-
 section WPlus
 
 theorem zPlus_comm (e : wPlus) : zPlus * e = e * zPlus :=
   (mem_center_iff.1 zPlus_mem_center e).symm
-
-theorem zPlus_mul_self :
-    zPlus * zPlus = 1 := Subtype.ext zPerm_mul_self
 
 variable (k : Fin 3)
 

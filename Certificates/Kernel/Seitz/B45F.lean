@@ -82,7 +82,7 @@ theorem mtF_eq (i j : Nat) : mtF i j = mtT i j := by
     have hj : k % 256 < 256 := Nat.mod_lt _ (by omega)
     have ek : k / 256 * 256 + k % 256 = k := by omega
     have hm := mtArr_get.2 _ _ hi hj
-    rw [ek, etl_get hi, etl_get hj, comp_unpack' (t_parts.2.2.2 _ hi) (t_parts.2.2.2 _ hj)] at hm
+    rw [ek, etl_get hi, etl_get hj, CFSG.KD.LQT.HO.comp_unp (t_parts.2.2.2 _ hi) (t_parts.2.2.2 _ hj)] at hm
     obtain ⟨hlt, hmul⟩ := mul_parts hi hj
     rw [hmul, ← etl_get hlt, show idxTL = indexOf etl.tabs from rfl,
       CFSG.KC.Restr.posOf_eq etl_nodup (by rw [etl_size]; exact hlt)] at hm
@@ -207,7 +207,7 @@ theorem tables_true : tablesOK = true := by
   have ht := k_tab
   unfold tabK at ht
   unfold tablesOK
-  simp only [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, decide_eq_true_eq, and_assoc] at ht ⊢
+  simp only [Bool.and_eq_true, beq_iff_eq, BfsReplay.allBelow_iff, decide_eq_true_eq, and_assoc] at ht ⊢
   obtain ⟨h8, h11, h12, h13, h14, h15⟩ := ht
   refine ⟨t_parts.2.2.1, etl_size, ?_, eu_size, ?_, mtArr_get.1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_⟩
@@ -229,7 +229,7 @@ theorem tables_true : tablesOK = true := by
   · intro i hi j hj
     obtain ⟨hlt, hmul⟩ := mul_parts hi hj
     rw [mtF_eq, etl_get hlt, etl_get hi, etl_get hj,
-      comp_unpack' (t_parts.2.2.2 _ hi) (t_parts.2.2.2 _ hj), hmul]
+      CFSG.KD.LQT.HO.comp_unp (t_parts.2.2.2 _ hi) (t_parts.2.2.2 _ hj), hmul]
     exact ⟨hlt, rfl⟩
   · intro i hi
     rw [invArr_eq, mtF_eq]
@@ -285,7 +285,7 @@ theorem lab_facts : (∀ i < 256, labT i < 4) ∧ labT 0 = 0 ∧
     ∀ i < 256, ∀ j < 256, labT (mtT i j) = laddT (labT i) (labT j) := by
   have ht := k_tab
   unfold tabK at ht
-  simp only [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, decide_eq_true_eq, and_assoc] at ht
+  simp only [Bool.and_eq_true, beq_iff_eq, BfsReplay.allBelow_iff, decide_eq_true_eq, and_assoc] at ht
   obtain ⟨-, h11, -, h13, -, h15⟩ := ht
   exact ⟨h11, h13, h15⟩
 

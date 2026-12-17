@@ -26,9 +26,4 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem blockPLThreeSolv_of_perfectThreePrime {M H R : Subgroup G} (hpair : AGLPair 3 M H R)
-    (hperf : D2PerfectThreePrime H M) {L : Subgroup G}
-    (hL : IsWeakSBlock M (pCoreOf 2 H) L) : BlockPLThreeSolv M (pCoreOf 2 H) L :=
-  hpair.blockPLThreeSolv_of_perfectThreePrime hperf hL
-
 end CFSG.LocalAnalysis.RankThreeTheoremC

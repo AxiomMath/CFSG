@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2Syl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChZl
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,7 +29,7 @@ theorem not_Zv_nbr_le_Cb (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = fal
   intro h
   have h1 := S34.Cb_inf_Zv_eq hS.glob hδ hl
   rw [inf_eq_right.mpr h] at h1
-  have h2 := hS.cardZ3 l (vtype_nbr_S5 hδ hl)
+  have h2 := hS.cardZ3 l (S34.cii_vtype_true hδ hl)
   rw [h1, hS.cardZ5 δ hδ] at h2
   omega
 
@@ -40,7 +42,7 @@ include c
 theorem Zv_nbr_le_fixSecIn (hS : Sit H M S) (hδ : vtype δ = false) {l : Geo H M}
     (hl : l ∈ nbrs δ) : Zv l ≤ fixSecIn (stab δ ⊓ stab l) (Cb δ) (Vn δ) := by
   intro z hz
-  have hzV : z ∈ Vn δ := Zv_le_Vn hl hz
+  have hzV : z ∈ Vn δ := S34.Zv_le_Vn_nbr hl hz
   refine (c.mem_fixSecIn_iff inf_le_left ⟨z, hzV⟩).mpr ?_
   rw [mem_fixW]
   intro σ hσ
@@ -60,10 +62,10 @@ theorem img_Zv_nbr (hS : Sit H M S) (hδ : vtype δ = false) {l : Geo H M} (hl :
     c.img (Zv l) = Subgroup.zpowers (vp (fixPt (c.Dl l))) := by
   refine le_antisymm (c.img_Zv_nbr_le hS hδ hl) ?_
   have hne : c.img (Zv l) ≠ ⊥ := fun h =>
-    not_Zv_nbr_le_Cb hS hδ hl ((c.img_eq_bot_iff (Zv_le_Vn hl)).mp h)
+    not_Zv_nbr_le_Cb hS hδ hl ((c.img_eq_bot_iff (S34.Zv_le_Vn_nbr hl)).mp h)
   obtain ⟨w, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   have hle := c.img_Zv_nbr_le hS hδ hl w.2
-  rcases (mem_zpowers_iff_of_mul_self (vp_mul_self (fixPt (c.Dl l)))).mp hle with h | h
+  rcases (mem_zpowers_sq (vp_mul_self (fixPt (c.Dl l)))).mp hle with h | h
   · exact absurd (Subtype.ext h) hw1
   · rw [Subgroup.zpowers_le, ← h]
     exact w.2

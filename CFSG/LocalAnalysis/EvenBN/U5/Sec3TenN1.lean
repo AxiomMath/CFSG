@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TenCoprime
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedParts
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -16,14 +18,6 @@ open scoped MatrixGroups
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem n1_factor_of_commute {A B : Subgroup G} (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).2
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [hset] at hx'
-  obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.1 hx'
-  exact ⟨a, ha, b, hb, hab.symm⟩
 
 omit [Finite G] in
 theorem n1_solvable_of_le_comm {F X : Subgroup G} (hFc : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x)
@@ -40,34 +34,12 @@ theorem n1_inf_centralizer_eq_of_le {A P H : Subgroup G} (hAP : A ≤ P)
   · obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 hx
     exact Subgroup.mem_inf.2 ⟨hPA hx, h2⟩
 
-omit [Finite G] in
-theorem n1_mem_centralizer_sup {H₁ H₂ : Subgroup G} {x : G} :
-    x ∈ centralizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) ↔
-      x ∈ centralizer (H₁ : Set G) ∧ x ∈ centralizer (H₂ : Set G) := by
-  constructor
-  · intro hx
-    exact ⟨Subgroup.mem_centralizer_iff.2 fun g (hg : g ∈ H₁) =>
-        Subgroup.mem_centralizer_iff.1 hx g (Subgroup.mem_sup_left hg),
-      Subgroup.mem_centralizer_iff.2 fun g (hg : g ∈ H₂) =>
-        Subgroup.mem_centralizer_iff.1 hx g (Subgroup.mem_sup_right hg)⟩
-  · rintro ⟨h₁, h₂⟩
-    have hle : H₁ ⊔ H₂ ≤ Subgroup.centralizer ({x} : Set G) :=
-      sup_le
-        (fun g hg => Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 h₁ g hg))
-        (fun g hg => Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 h₂ g hg))
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hle hg)
-
 end Generic
 
 namespace Data
 
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
-
-omit [Finite G] in
-theorem n1_I₆_le_I (d : Data G h) : d.I₆ ≤ d.I := d.pull_mono (torusEq_le _)
 
 omit [Finite G] in
 theorem n1_coprime_I (d : Data G h) {H : Subgroup G} (hH : H ≤ d.I) (k : ℕ) :
@@ -313,7 +285,7 @@ theorem sec3101_RC (hp : d.CaseHyp) :
   have hX : ∀ x ∈ d.W, ∃ a ∈ d.V, ∃ b ∈ d.F ⊓ centralizer (d.I₄ : Set G), x = a * b := by
     intro x hx
     rw [hW] at hx
-    exact n1_factor_of_commute hcomm hx
+    exact y_mem_sup_of_commute hcomm hx
   have hT3 := s4o_card_inf_centralizer_mul d.I₆ hVW hBW hd.V_inf_F_I₄ hX
     (le_trans (n1_I₆_le_I d) hd.I_le_normalizer_V) (n1_le_normalizer_F_inf_C4 hp (n1_I₆_le_I d))
   have hV6 : Nat.card (d.V ⊓ centralizer (d.I₆ : Set G) : Subgroup G) = 1 := by

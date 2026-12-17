@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,11 +13,6 @@ variable {G : Type} [Group G]
 
 @[expose] def Sec8T84Y (H : Subgroup G) : Subgroup G :=
   closure {x | x ∈ H ∧ Odd (orderOf x)}
-
-private theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (x := x) (y := g * x * g⁻¹) (by
-    show g * x = (g * x * g⁻¹) * g
-    group)).symm
 
 theorem sec8t84y_le (H : Subgroup G) : Sec8T84Y H ≤ H := by
   rw [Sec8T84Y, Subgroup.closure_le]
@@ -32,7 +28,7 @@ theorem sec8t84y_conj {H H' : Subgroup G} {g : G} (hg : ∀ x ∈ H, g * x * g�
   refine Subgroup.closure_induction (p := fun y _ => g * y * g⁻¹ ∈ Sec8T84Y H')
     ?_ ?_ ?_ ?_ hy
   · rintro x ⟨hxH, hxodd⟩
-    exact sec8t84y_mem_of_odd (hg x hxH) (by rw [orderOf_conj']; exact hxodd)
+    exact sec8t84y_mem_of_odd (hg x hxH) (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hxodd)
   · simp
   · intro x y _ _ ihx ihy
     have hxy : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group

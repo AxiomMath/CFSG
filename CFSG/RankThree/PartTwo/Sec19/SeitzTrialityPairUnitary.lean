@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityPairSub
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 public import CFSG.Open.PGLModelDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,36 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.RankThree.PartTwo
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem exists_omega [Finite F] (h3 : 3 ∣ Nat.card F - 1) : ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd : 3 ∣ Nat.card Fˣ := by rwa [Nat.card_units]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 hdvd
-  refine ⟨(x : F), ?_⟩
-  have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  have hx1 : x ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hx
-    omega
-  have h3' : (x : F) ^ 3 = 1 := by
-    have := congrArg Units.val hx3
-    simpa using this
-  have h1' : (x : F) ≠ 1 := fun h => hx1 (Units.ext h)
-  have : ((x : F) - 1) * ((x : F) ^ 2 + (x : F) + 1) = 0 := by linear_combination h3'
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 h1')
-
-theorem pow_cube_root {ω : F} (hω3 : ω ^ 3 = 1) (q : ℕ) : ω ^ q = ω ^ (q % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod q 3, pow_add, pow_mul, hω3, one_pow, one_mul]
-
-theorem two_pow_mod_three_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 section Unitary
 
@@ -290,7 +264,7 @@ theorem pairPropIn_gu (h : UnitaryFieldData p f F) (hp : p = 2) (hq : p ^ f % 3 
     have : CharP F 2 := hp ▸ h.charP
     simpa using CharP.cast_eq_zero F 2
   have hsq : (p ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-  obtain ⟨ω, hω⟩ := exists_omega (F := F) (by
+  obtain ⟨ω, hω⟩ := u4_exists_cube_root (F := F) (by
     rw [h.card_eq_sq]
     generalize (p ^ f) ^ 2 = Q at hsq ⊢
     omega)
@@ -357,7 +331,7 @@ theorem pair_projImage_glPi_true (n : ℕ) (hn : Even n) (_hn1 : 1 ≤ n) {F : T
     have : CharP F 2 := charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hF])
     simpa using CharP.cast_eq_zero F 2
   have hmod := two_pow_mod_three_even hn
-  obtain ⟨ω, hω⟩ := exists_omega (F := F) (by
+  obtain ⟨ω, hω⟩ := u4_exists_cube_root (F := F) (by
     rw [hF]
     generalize 2 ^ n = Q at hmod ⊢
     omega)

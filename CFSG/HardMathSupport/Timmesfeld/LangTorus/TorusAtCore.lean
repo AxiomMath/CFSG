@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,9 +23,6 @@ theorem conj_inv_comp_conj {G : Type*} [Group G] (g : G) :
   ext x
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.id_apply]
   group
-
-theorem conj_conj_inv {G : Type*} [Group G] (g x : G) :
-    g⁻¹ * (g * x * g⁻¹) * g = x := by group
 
 
 theorem commutator_eq_of_perfect_of_relIndex_le_three {G : Type*} [Group G] {I M : Subgroup G}
@@ -80,7 +78,7 @@ theorem mem_fix {y : ModGL τ L} : y ∈ D.fix ↔ y ∈ adjointGroup τ L ∧ D
 theorem torus_le_model : D.torus ≤ D.model := by
   intro x hx
   obtain ⟨h1, h2⟩ := mem_twistedTorusOf.1 hx
-  exact ⟨torusGroup_le_adjointGroup' h1, h2⟩
+  exact ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup h1, h2⟩
 
 theorem map_conj_model : D.model.map (MulAut.conj D.g0).toMonoidHom = D.fix := by
   ext y
@@ -160,7 +158,7 @@ theorem pgroup_le_Γ (h : LangDescent D p ι) (P : Subgroup (ModGL τ L)) (hP : 
   intro x hx
   have : D.g0 * x * D.g0⁻¹ ∈ ι.range := h1 ⟨x, hx, rfl⟩
   rw [h.Γ_eq]
-  exact ⟨_, this, conj_conj_inv _ _⟩
+  exact ⟨_, this, conj_id_one _ _⟩
 
 noncomputable def mulEquiv (h : LangDescent D p ι) (hι : Function.Injective ι) : C ≃* D.Γ :=
   (MonoidHom.ofInjective hι).trans

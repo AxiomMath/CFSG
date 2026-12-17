@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourConj
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem cgsIn_le_inf {H T M R X : Subgroup G} (hmp : MinParabolic H T M) (hXH : 
     cgsIn X R ≤ M ⊓ X := by
   refine iSup_le fun C => iSup_le fun hCR => iSup_le fun hC1 => iSup_le fun hCc => ?_
   have hTC : T ≤ Subgroup.normalizer (C : Set G) :=
-    hTR.trans (normalizer_le_normalizer_of_characteristic hCR hCc)
+    hTR.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCR hCc)
   have hlt : H ⊓ Subgroup.normalizer (C : Set G) < H :=
     lt_of_le_of_ne inf_le_left fun h => hno C hCR hC1 hCc (h.ge.trans inf_le_right)
   exact le_inf ((inf_le_inf_right _ hXH).trans (hmp.le_of_lt (le_inf hmp.isSylow.1 hTC) hlt))
@@ -60,8 +61,8 @@ theorem le_normalizer_iSup_a3Blocks {H : Subgroup G}
     obtain ⟨hLb, hLa⟩ := hfin.mem_toFinset.mp hL
     exact le_iSup₂ (f := fun L (_ : L ∈ hfin.toFinset) => L) _
       (hfin.mem_toFinset.mpr ⟨CFSG.Quasithin.IsBlock2.conjByElt_of_mem hLb hg,
-        L238.IsAltType.map_equiv hLa (MulAut.conj g)⟩)
-  exact fun g hg => B6.mem_normalizer_of_forall_mem (fun x hx => hmap g hg ⟨x, hx, rfl⟩)
+        AppCS2.isAltType_map_equiv hLa (MulAut.conj g)⟩)
+  exact fun g hg => r5e_mem_normalizer_of_conj (fun x hx => hmap g hg ⟨x, hx, rfl⟩)
     (fun x hx => by simpa using hmap g⁻¹ (H.inv_mem hg) ⟨x, hx, rfl⟩)
 
 end CFSG.Quasithin.SimsD1.FourBlocks

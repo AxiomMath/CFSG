@@ -15,39 +15,13 @@ section Sylow
 
 variable [Finite G]
 
-theorem lt_inf_normalizer_of_lt {P A : Subgroup G} (hP : IsPGroup 2 P) (hAP : A < P) :
-    A < P ⊓ Subgroup.normalizer (A : Set G) := by
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hlt : A.subgroupOf P < ⊤ := by
-    rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
-    exact fun h => hAP.not_ge h
-  have hn := Group.normalizerCondition_of_isNilpotent (A.subgroupOf P) hlt
-  rw [← Subgroup.subgroupOf_normalizer_eq hAP.le] at hn
-  obtain ⟨s, hs1, hs2⟩ := IsConcreteLE.exists_of_lt hn
-  refine lt_of_le_of_ne (le_inf hAP.le Subgroup.le_normalizer) fun heq => ?_
-  apply hs2
-  have hs3 : (s : G) ∈ P ⊓ Subgroup.normalizer (A : Set G) := ⟨s.2, hs1⟩
-  rw [← heq] at hs3
-  exact hs3
-
-theorem le_of_isSylowOf_of_normal {N S K : Subgroup G} (hS : IsSylowOf 2 S N) (hKN : K ≤ N)
-    (hn : N ≤ Subgroup.normalizer (K : Set G)) (hK : IsPGroup 2 K) : K ≤ S := by
-  obtain ⟨h, hh, hhK⟩ := exists_mem_conj_mem_of_isSylowOf hS hKN hK
-  intro y hy
-  have h1 : h * y * h⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 (hn hh) y).1 hy
-  have h2 := hhK _ h1
-  simpa [mul_assoc] using h2
-
-theorem oTwoIn_le_of_isSylowOf {N S : Subgroup G} (hS : IsSylowOf 2 S N) : oTwoIn N ≤ S :=
-  le_of_isSylowOf_of_normal hS (oTwoIn_le N) (le_normalizer_oTwoIn N) (isPGroup_oTwoIn N)
-
 omit [Finite G] in
 theorem isSylowOf_inf_of_forall {P N : Subgroup G} (hP : IsSylowOf 2 P ⊤)
     (h : ∀ P₁ : Subgroup G, IsSylowOf 2 P₁ ⊤ → P₁ ≠ P → ¬ P ⊓ N ≤ P₁) :
     IsSylowOf 2 (P ⊓ N) N := by
   have hp : IsPGroup 2 ↥(P ⊓ N : Subgroup G) := hP.isPGroup.to_inf_left
-  obtain ⟨S', hS', hle⟩ := exists_isSylowOf_ge (inf_le_right : P ⊓ N ≤ N) hp
-  obtain ⟨P₁, hP₁, hS'P₁⟩ := exists_isSylowOf_ge (le_top : S' ≤ ⊤) hS'.isPGroup
+  obtain ⟨S', hS', hle⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (inf_le_right : P ⊓ N ≤ N) hp
+  obtain ⟨P₁, hP₁, hS'P₁⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : S' ≤ ⊤) hS'.isPGroup
   have hPP₁ : P₁ = P := by
     by_contra hne
     exact h P₁ hP₁ hne (hle.trans hS'P₁)
@@ -59,13 +33,7 @@ theorem isSylowOf_inf_normalizer_of_forall {P D : Subgroup G} (hP : IsSylowOf 2 
     (hmax : ∀ P₁ : Subgroup G, IsSylowOf 2 P₁ ⊤ → P₁ ≠ P → ¬ D < P ⊓ P₁) :
     IsSylowOf 2 (P ⊓ Subgroup.normalizer (D : Set G)) (Subgroup.normalizer (D : Set G)) := by
   refine isSylowOf_inf_of_forall hP fun P₁ hP₁ hne hle => hmax P₁ hP₁ hne ?_
-  exact lt_of_lt_of_le (lt_inf_normalizer_of_lt hP.isPGroup hDP) (le_inf inf_le_left hle)
-
-theorem inf_lt_left_of_ne {P Q : Subgroup G} (hP : IsSylowOf 2 P ⊤) (hQ : IsSylowOf 2 Q ⊤)
-    (hne : P ≠ Q) : P ⊓ Q < P := by
-  refine lt_of_le_of_ne inf_le_left fun h => hne ?_
-  have hPQ : P ≤ Q := by rw [← h]; exact inf_le_right
-  exact (hP.eq_of_le hPQ le_top hQ.isPGroup).symm
+  exact lt_of_lt_of_le (Tame.lt_inf_normalizer_of_lt hP.isPGroup hDP) (le_inf inf_le_left hle)
 
 end Sylow
 
@@ -79,10 +47,10 @@ theorem GomiH.exists_sylow_ne (h : GomiH H) (P : Subgroup G) :
   rw [twoClosed_iff_forall_eq] at hnc
   push Not at hnc
   obtain ⟨S₁, S₂, hS₁, hS₂, hne⟩ := hnc
-  obtain ⟨P₁, hP₁, hSP₁⟩ := exists_isSylowOf_ge (le_top : S₁ ≤ ⊤) hS₁.isPGroup
-  obtain ⟨P₂, hP₂, hSP₂⟩ := exists_isSylowOf_ge (le_top : S₂ ≤ ⊤) hS₂.isPGroup
-  have hH₁ : H ≤ S₁ := h.oTwoIn_eq ▸ oTwoIn_le_of_isSylowOf hS₁
-  have hH₂ : H ≤ S₂ := h.oTwoIn_eq ▸ oTwoIn_le_of_isSylowOf hS₂
+  obtain ⟨P₁, hP₁, hSP₁⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : S₁ ≤ ⊤) hS₁.isPGroup
+  obtain ⟨P₂, hP₂, hSP₂⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : S₂ ≤ ⊤) hS₂.isPGroup
+  have hH₁ : H ≤ S₁ := h.oTwoIn_eq ▸ A78One.oTwoIn_le_of_isSylowOf hS₁
+  have hH₂ : H ≤ S₂ := h.oTwoIn_eq ▸ A78One.oTwoIn_le_of_isSylowOf hS₂
   have hP₁₂ : P₁ ≠ P₂ := by
     rintro rfl
     apply hne
@@ -115,13 +83,13 @@ theorem GomiD.not_lt_inf {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h : GomiD 
       IsSylowOf 2 (P ⊓ Subgroup.normalizer (H' : Set G)) (Subgroup.normalizer (H' : Set G)) := by
     intro H' _ _ hNH
     refine isSylowOf_inf_of_forall hP fun P₁ hP₁ hne hle => ?_
-    have h1 : A < P ⊓ P₁ := lt_of_lt_of_le (lt_inf_normalizer_of_lt hP.isPGroup hAP)
+    have h1 : A < P ⊓ P₁ := lt_of_lt_of_le (Tame.lt_inf_normalizer_of_lt hP.isPGroup hAP)
       (le_inf inf_le_left ((inf_le_inf_left P hNH).trans hle))
     exact absurd (hmaxA P₁ hP₁ hne (hDA.trans h1)) (not_le.2 (Subgroup.card_lt_of_lt h1))
   have hNA : ¬ TwoClosed (Subgroup.normalizer (A : Set G)) := by
     intro hc
     have hS := key A le_rfl hAP.le le_rfl
-    obtain ⟨S, hS', hle⟩ := exists_isSylowOf_ge
+    obtain ⟨S, hS', hle⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le'
       (inf_le_right : R₀ ⊓ Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (A : Set G))
       (hR₀.isPGroup.to_inf_left : IsPGroup 2 ↥(R₀ ⊓ Subgroup.normalizer (A : Set G) : Subgroup G))
     have heq := twoClosed_iff_forall_eq.1 hc _ _ hS' hS
@@ -129,19 +97,19 @@ theorem GomiD.not_lt_inf {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h : GomiD 
       have h2 : R₀ ⊓ Subgroup.normalizer (A : Set G) ≤ P ⊓ R₀ :=
         le_inf ((hle.trans heq.le).trans inf_le_left) inf_le_left
       rwa [hA] at h2
-    exact (lt_inf_normalizer_of_lt hR₀.isPGroup hAR).not_ge h1
+    exact (Tame.lt_inf_normalizer_of_lt hR₀.isPGroup hAR).not_ge h1
   obtain ⟨H, ⟨hAH, hHP, hNH⟩, hmaxH⟩ := Set.exists_max_image
     {H' : Subgroup G | A ≤ H' ∧ H' ≤ P ∧
       Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (H' : Set G)}
     (fun H' => Nat.card ↥H') (Set.toFinite _) ⟨A, le_rfl, hAP.le, le_rfl⟩
   have hKey := key H hAH hHP hNH
   have hOP : oTwoIn (Subgroup.normalizer (H : Set G)) ≤ P :=
-    (oTwoIn_le_of_isSylowOf hKey).trans inf_le_left
+    (A78One.oTwoIn_le_of_isSylowOf hKey).trans inf_le_left
   have hHO : H ≤ oTwoIn (Subgroup.normalizer (H : Set G)) :=
     le_oTwoIn_of_normal Subgroup.le_normalizer le_rfl (hP.isPGroup.to_le hHP)
   have hOH : H = oTwoIn (Subgroup.normalizer (H : Set G)) :=
     Subgroup.eq_of_le_of_card_ge hHO (hmaxH _ ⟨hAH.trans hHO, hOP,
-      hNH.trans (le_normalizer_oTwoIn _)⟩)
+      hNH.trans (SixThree.le_normalizer_oTwoIn _)⟩)
   have hDH : D < H := hDA.trans_le hAH
   have hGH : GomiH H := by
     refine ⟨fun hb => ?_, fun hc => hNA (hc.mono hNH), hOH.symm⟩
@@ -161,24 +129,19 @@ theorem GomiD.isSylowOf_inf_normalizer {P D : Subgroup G} (hP : IsSylowOf 2 P �
 
 theorem exists_eq_map_conj_of_isSylowOf {N B S : Subgroup G} (hB : IsSylowOf 2 B N)
     (hS : IsSylowOf 2 S N) : ∃ n ∈ N, S = B.map (MulAut.conj n).toMonoidHom := by
-  obtain ⟨n, hn, hnS⟩ := exists_mem_conj_mem_of_isSylowOf hB hS.le hS.isPGroup
+  obtain ⟨n, hn, hnS⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hB hS.le hS.isPGroup
   refine ⟨n, hn, ?_⟩
   have hle : S ≤ B.map (MulAut.conj n).toMonoidHom := fun y hy =>
     ⟨n⁻¹ * y * n, hnS y hy, by simp [MulAut.conj_apply, mul_assoc]⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Subgroup.card_map_of_injective (MulAut.conj n).injective, hB.card_eq, hS.card_eq]
 
-theorem isSylowOf_top_map_conj {P : Subgroup G} (hP : IsSylowOf 2 P ⊤) (g : G) :
-    IsSylowOf 2 (P.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  have := (isSylowOf_map_conj_iff (A := P) (B := ⊤) g).2 hP
-  rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at this
-
 theorem GomiD.inf_eq {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h : GomiD P D)
     {S₁ S₂ : Subgroup G} (h₁ : IsSylowOf 2 S₁ (Subgroup.normalizer (D : Set G)))
     (h₂ : IsSylowOf 2 S₂ (Subgroup.normalizer (D : Set G))) (hne : S₁ ≠ S₂) : S₁ ⊓ S₂ = D := by
   have hB := h.isSylowOf_inf_normalizer hP
-  have hDS₁ : D ≤ S₁ := h.1.1.oTwoIn_eq ▸ oTwoIn_le_of_isSylowOf h₁
-  have hDS₂ : D ≤ S₂ := h.1.1.oTwoIn_eq ▸ oTwoIn_le_of_isSylowOf h₂
+  have hDS₁ : D ≤ S₁ := h.1.1.oTwoIn_eq ▸ A78One.oTwoIn_le_of_isSylowOf h₁
+  have hDS₂ : D ≤ S₂ := h.1.1.oTwoIn_eq ▸ A78One.oTwoIn_le_of_isSylowOf h₂
   refine le_antisymm ?_ (le_inf hDS₁ hDS₂)
   by_contra hnle
   have hlt : D < S₁ ⊓ S₂ := lt_of_le_not_ge (le_inf hDS₁ hDS₂) hnle
@@ -198,8 +161,8 @@ theorem GomiD.inf_eq {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h : GomiD P D)
   rw [hS n₂ hn₂] at e₂
   have hU := (h.map_conj n₁)
   rw [hD n₁ hn₁] at hU
-  have hP₁ := isSylowOf_top_map_conj hP n₁
-  have hP₂ := isSylowOf_top_map_conj hP n₂
+  have hP₁ := LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 hP n₁
+  have hP₂ := LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 hP n₂
   have hle : S₁ ⊓ S₂ ≤ P.map (MulAut.conj n₁).toMonoidHom ⊓ P.map (MulAut.conj n₂).toMonoidHom :=
     le_inf_iff.2 ⟨inf_le_left.trans (e₁ ▸ inf_le_left), inf_le_right.trans (e₂ ▸ inf_le_left)⟩
   have heq : P.map (MulAut.conj n₂).toMonoidHom = P.map (MulAut.conj n₁).toMonoidHom := by
@@ -282,7 +245,7 @@ theorem GomiD.gomiH0 [Finite G] {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h :
   refine ⟨h.1.1, ?_⟩
   have hSyl := h.isSylowOf_inf_normalizer hP
   have hDP : D < P ⊓ Subgroup.normalizer (D : Set G) :=
-    lt_inf_normalizer_of_lt hP.isPGroup (h.lt hP)
+    Tame.lt_inf_normalizer_of_lt hP.isPGroup (h.lt hP)
   obtain ⟨Q, hQ⟩ := hSyl.exists_sylow_eq_subgroupOf
   have hB : IsSylowOf 2 ((P ⊓ Subgroup.normalizer (D : Set G)).subgroupOf
       (Subgroup.normalizer (D : Set G))) ⊤ := by
@@ -297,7 +260,7 @@ theorem GomiD.gomiH0 [Finite G] {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h :
   have hD : ∀ n ∈ Subgroup.normalizer (D : Set G), D.map (MulAut.conj n).toMonoidHom = D :=
     fun n hn => Subgroup.mem_normalizer_iff_map_conj_eq.1 hn
   refine exists_fusionStronglyEmbedded_quotient hB ?_ ?_ ?_
-  · obtain ⟨x, hxB, hxD⟩ := IsConcreteLE.exists_of_lt hDP
+  · obtain ⟨x, hxB, hxD⟩ := exists_mem_notMem_of_lt hDP
     refine lt_of_le_of_ne (fun y hy => ?_) fun heq => hxD ?_
     · rw [Subgroup.mem_subgroupOf] at hy ⊢
       exact ⟨h.1.2 hy, y.2⟩
@@ -307,7 +270,7 @@ theorem GomiD.gomiH0 [Finite G] {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h :
       rw [← heq] at hx
       exact Subgroup.mem_subgroupOf.1 hx
   · intro n hn
-    obtain ⟨y, hyI, hyD⟩ := IsConcreteLE.exists_of_lt hn
+    obtain ⟨y, hyI, hyD⟩ := exists_mem_notMem_of_lt hn
     obtain ⟨hy1, b, hb, hby⟩ := Subgroup.mem_inf.1 hyI
     have hyP : (y : G) ∈ P := (Subgroup.mem_subgroupOf.1 hy1).1
     have hbP : (b : G) ∈ P := (Subgroup.mem_subgroupOf.1 hb).1
@@ -321,7 +284,7 @@ theorem GomiD.gomiH0 [Finite G] {P D : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h :
       lt_of_le_not_ge (le_inf h.1.2 hDn) fun hle => hyD' (hle ⟨hyP, hyPn⟩)
     have hPn : P.map (MulAut.conj (n : G)).toMonoidHom = P := by
       by_contra hne
-      exact h.not_lt_inf hP _ (isSylowOf_top_map_conj hP _) hne hDlt
+      exact h.not_lt_inf hP _ (LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 hP _) hne hDlt
     have hPN : (P ⊓ Subgroup.normalizer (D : Set G)).map (MulAut.conj (n : G)).toMonoidHom =
         P ⊓ Subgroup.normalizer (D : Set G) := by
       rw [Subgroup.map_inf _ _ _ (MulAut.conj (n : G)).injective, hPn, hN n n.2]

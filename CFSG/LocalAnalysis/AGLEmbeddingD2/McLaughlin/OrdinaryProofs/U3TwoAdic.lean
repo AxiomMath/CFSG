@@ -1,17 +1,12 @@
 module
 
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs
-
-theorem u3two_padic_of_odd {n : ℕ} (h : Odd n) : padicValNat 2 n = 0 := by
-  rw [Nat.padicValNat_def]
-  apply multiplicity_eq_zero_of_not_dvd
-  intro h2
-  obtain ⟨m, rfl⟩ := h
-  omega
 
 theorem u3two_padic_cube_add_one (q : ℕ) (hq : Odd q) :
     padicValNat 2 (q ^ 3 + 1) = padicValNat 2 (q + 1) := by
@@ -20,7 +15,7 @@ theorem u3two_padic_cube_add_one (q : ℕ) (hq : Odd q) :
   have hodd : Odd (4 * k ^ 2 + 2 * k + 1) := ⟨2 * k ^ 2 + k, by ring⟩
   have hz : multiplicity 2 (4 * k ^ 2 + 2 * k + 1) = 0 := by
     rw [← Nat.padicValNat_def]
-    exact u3two_padic_of_odd hodd
+    exact padicValNat_two_of_odd hodd
   rw [e, Nat.padicValNat_def,
     Nat.multiplicity_mul (p := 2) (a := 2 * k + 1 + 1) (b := 4 * k ^ 2 + 2 * k + 1)
       (by omega) (by positivity),
@@ -45,7 +40,7 @@ theorem u3two_padic_add_one_of_mod4_one (q : ℕ) (h : q % 4 = 1) :
   have hodd : Odd (2 * m + 1) := ⟨m, rfl⟩
   have hz : multiplicity 2 (2 * m + 1) = 0 := by
     rw [← Nat.padicValNat_def]
-    exact u3two_padic_of_odd hodd
+    exact padicValNat_two_of_odd hodd
   rw [e, Nat.padicValNat_def,
     Nat.multiplicity_mul (p := 2) (a := 2) (b := 2 * m + 1) (by norm_num) (by omega),
     hz, add_zero, Nat.Prime.multiplicity_self]
@@ -57,7 +52,7 @@ theorem u3two_padic_sub_one_of_mod4_three (q : ℕ) (h : q % 4 = 3) :
   have hodd : Odd (2 * m + 1) := ⟨m, rfl⟩
   have hz : multiplicity 2 (2 * m + 1) = 0 := by
     rw [← Nat.padicValNat_def]
-    exact u3two_padic_of_odd hodd
+    exact padicValNat_two_of_odd hodd
   rw [e, Nat.padicValNat_def,
     Nat.multiplicity_mul (p := 2) (a := 2) (b := 2 * m + 1) (by norm_num) (by omega),
     hz, add_zero, Nat.Prime.multiplicity_self]
@@ -77,7 +72,7 @@ theorem u3two_padic_order (q : ℕ) (hq : Odd q) (h1 : 1 < q) :
     exact Nat.multiplicity_mul ha hb
   rw [hmul (q ^ 3 * (q ^ 2 - 1)) (q ^ 3 + 1) (mul_ne_zero hq3 hsub) hadd,
     hmul (q ^ 3) (q ^ 2 - 1) hq3 hsub,
-    u3two_padic_of_odd hodd3, u3two_padic_sq_sub_one q hq h1,
+    padicValNat_two_of_odd hodd3, u3two_padic_sq_sub_one q hq h1,
     u3two_padic_cube_add_one q hq]
   omega
 

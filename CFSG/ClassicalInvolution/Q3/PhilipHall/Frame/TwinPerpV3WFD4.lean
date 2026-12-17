@@ -95,7 +95,7 @@ theorem wfD4_proved (n : ℕ) : WFD4 n := by
   obtain ⟨ρS, hρSK⟩ : ∃ ρS : Asc77.Thompson.Rep (CoreAssembly.conjClass (tightCore R)) W,
       ρS.K = M 0 := ⟨Q3CL.T8.mkRep hP hW (hfr.mem 0).1 (hMD 0) (hMsyl 0), rfl⟩
   have hJne : ∀ i j, i ≠ j → J i ≠ J j := fun i j hij e =>
-    hij (hfr.inj (conjSub_injective y (by rw [← hJ i, ← hJ j]; exact e)))
+    hij (hfr.inj (BSC.BSD.conjSub_inj y (by rw [← hJ i, ← hJ j]; exact e)))
   have hperp : ∀ i, KPerp (CoreAssembly.conjClass (tightCore R)) (M i) =
       twinSet (CoreAssembly.conjClass (tightCore R)) (M i) := fun i =>
     kPerp_datum h.hStd.perp (hfr.mem i).1 (h.uniqInv (hfr.mem i))

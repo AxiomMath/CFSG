@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCentrallyClosed
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 public import CFSG.LieType.Steinberg.Isogeny.E6
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -30,7 +31,7 @@ theorem LayerCycExc.e6_minGroup_exists_section {K : Type} [Field K] [Finite K] {
     (hK : Nat.card K = 2 ^ n) (E : Type) [Group E] [Finite E]
     (π : E →* e6Data_valid.minGroup K) (hπ : Function.Surjective π)
     (hcen : π.ker ≤ Subgroup.center E) : ∃ σ : e6Data_valid.minGroup K →* E, ∀ g, π (σ g) = g := by
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   rcases n with _ | _ | _ | n
   · exfalso
     have h1 := Finite.one_lt_card (α := K)
@@ -47,7 +48,7 @@ theorem LayerCycExc.e6_minGroup_exists_section {K : Type} [Field K] [Finite K] {
 theorem ggPSections_adjointGroup_E6 {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3 ∨ ¬ 3 ∣ 2 ^ n - 1) :
     GGPSections p (adjointGroup .E6 K) := by
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   have := CFSG.LieType.Steinberg.CentralExt.FieldFour.finite_minGroup' (K := K) e6Data_valid
   intro E _ _ η hη hker hpk
   set ι := CFSG.LieType.Steinberg.Isogeny.e6Isogeny K with hιdef
@@ -154,12 +155,12 @@ theorem largeEvenLabelAll_layerCenterCyclic_E6 (hE6 : GGE6AdjLayerCycInput) {p :
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   obtain ⟨K, i1, i2, hK, hq⟩ := hQ
   refine ⟨K, i1, i2, hK, hq, fun hsimple hnab => ?_⟩
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   have : Finite (adjointGroup .E6 K) := CFSG.LieType.Chevalley.generated_group_finite .E6 K
   refine ggLayerCenterCyclic_of_pow_eq_one ?_
   exact ggLayerCenterCyclic_of_mulEquiv_inn hp (TableBExc.recipeEquiv .E6 K)
     (fun φ hφ => mem_inn_of_mem_recipeID_E6 hK hp hp3 hφ.1 hφ.2)
-    (LayerCycExc.commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_E6 hK hp hp3)
+    (ssexc_commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_E6 hK hp hp3)
     (hE6 K n hn hK p hp hp2 hsplit hp3)
 
 end E6

@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.GraphFixedE6CommonField
 public import CFSG.LieType.Chevalley.RankOneFaithful
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSASymplecticExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCRankOneCenter
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public noncomputable section
 
@@ -59,15 +60,6 @@ theorem orbitRankOneHom_neg_one {a : Fin t.foldedTag.rank} (h : (t.orbit a).card
   simp only [List.range_one, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
     pow_zero, Equiv.Perm.one_apply, map_HSL, rankOneHom_HSL]
   congr 1
-
-theorem ringChar_subfield_ne_two (hK : ringChar K ≠ 2) (L : Subfield K) : ringChar L ≠ 2 := by
-  intro h
-  have : CharP L 2 := ringChar.of_eq h
-  have h2 : (2 : L) = 0 := by exact_mod_cast CharP.cast_eq_zero L 2
-  have h2' : (2 : K) = 0 := by
-    have := congrArg L.subtype h2
-    rwa [map_ofNat, map_zero] at this
-  exact Ring.two_ne_zero hK h2'
 
 theorem exists_sl2_hom_graphFixedRootGroup (hK : ringChar K ≠ 2) {a : Fin t.foldedTag.rank}
     (h : (t.orbit a).card = 1) :
@@ -211,7 +203,7 @@ theorem twisted_exclusion (t : TwistTag) {a₀ : Fin t.foldedTag.rank} (ha₀ : 
       (hcard.trans (pow_mul p f t.order).symm)
   obtain ⟨σ', hσ', -, hL, -⟩ := finite_graph_field_parameter_fields t hp hf K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   rw [hσσ'] at hL
   rcases hp.eq_two_or_odd' with rfl | hpodd
   ·

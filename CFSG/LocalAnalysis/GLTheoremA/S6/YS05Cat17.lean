@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Shared
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3IInnerHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ITitsD4
-public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3IField
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeALocalBase
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeL1Orb
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeAFinal

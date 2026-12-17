@@ -43,13 +43,13 @@ theorem adjRep_xC_nC_apply (i : Fin τ.rank) (c : K) (v : RootModule τ K) :
 
 theorem adj_xn_theta_of_ne (T : AdjTop τ θ n) {s : Fin τ.rank} (hs : s ≠ n) (c : K) :
     adjRep τ K (xC τ K s c * nC τ K s) (rootVec τ K θ) = rootVec τ K θ := by
-  rw [adjRep_xC_nC_apply, weylElt_one_rootVec' s T.root, T.reflect_ne s hs]
+  rw [adjRep_xC_nC_apply, Min.weylElt_one_rootVec' s T.root, T.reflect_ne s hs]
   exact xOp_rootVec_of_up_zero T.hyp s c T.root (T.ne_single s) (T.ne_neg s) (T.not_succ s)
 
 theorem adj_xn_theta_node (T : AdjTop τ θ n) (c : K) :
     adjRep τ K (xC τ K n c * nC τ K n) (rootVec τ K θ) =
       rootVec τ K (θ - Pi.single n 1) + c • rootVec τ K θ := by
-  rw [adjRep_xC_nC_apply, weylElt_one_rootVec' n T.root, T.reflect_node,
+  rw [adjRep_xC_nC_apply, Min.weylElt_one_rootVec' n T.root, T.reflect_node,
     xOp_rootVec_of_up_one T.hyp n c T.root_sub T.sub_ne_single T.sub_ne_neg
       (by rw [sub_add_cancel]; exact T.root), sub_add_cancel]
 

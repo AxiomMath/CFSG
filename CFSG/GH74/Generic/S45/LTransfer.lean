@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S45.PumpLeaves
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transfer
 public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,24 +74,12 @@ theorem isSylow2In_of_isSylow2In_top {T H : Subgroup G} (hT : IsSylow2In T ⊤) 
   intro hdvd
   exact h2 (h1 ▸ Dvd.dvd.mul_right hdvd _)
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self_eq_one {x : G} (hx : x * x = 1) :
-    IsPGroup 2 ↥(zpowers x) := by
-  intro ⟨g, hg⟩
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hg
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  show (x ^ m) ^ (2 ^ 1) = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hx2]
-
 theorem mem_of_isSylow2In_centralizer {x : G} (hx : x * x = 1) {P : Subgroup G}
     (hP : IsSylow2In P (centralizer ({x} : Set G))) : x ∈ P := by
   have hzle : zpowers x ≤ centralizer ({x} : Set G) := by
     rw [zpowers_le]
     exact mem_centralizer_singleton_iff.2 rfl
-  obtain ⟨P', hP', hxP'⟩ := exists_sylow2_ge (isPGroup_zpowers_of_mul_self_eq_one hx) hzle
+  obtain ⟨P', hP', hxP'⟩ := exists_sylow2_ge (isPGroup_zpowers_of_mul_self hx) hzle
   obtain ⟨c, hc, hPP'⟩ := sylow2_exists_conj hP hP'
   have hxP'' : x ∈ P' := hxP' (mem_zpowers x)
   rw [hPP', mem_Hconj] at hxP''

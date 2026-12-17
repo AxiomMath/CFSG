@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.F153L3KOutNatLin
+import CFSG.Mathlib.Data.Fin.Basic
 
 open scoped MatrixGroups Matrix
 
@@ -9,14 +10,6 @@ public section
 namespace CFSG.RankThree.PartTwo.Sec17.F174L3Aut.Tv
 
 open CFSG.RankThree.PartTwo.Sec15.F153L3K.Out.NatI
-
-theorem funext_fin3 {F : Type} {x y : Fin 3 → F} (h0 : x 0 = y 0) (h1 : x 1 = y 1)
-    (h2 : x 2 = y 2) : x = y := by
-  funext k
-  fin_cases k
-  · exact h0
-  · exact h1
-  · exact h2
 
 theorem tvM_inj {F : Type} [Field F] {φ v φ' v' : Fin 3 → F} (hφ : φ ≠ 0) (hv : v ≠ 0)
     (_hφ' : φ' ≠ 0) (_hv' : v' ≠ 0) (h : tvM φ v = tvM φ' v') :
@@ -92,21 +85,6 @@ theorem transpose_tvM {F : Type} [Field F] (φ v : Fin 3 → F) :
   simp only [tvM_eq]
   rw [Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_vecMulVec]
 
-theorem tvM_mul_self {F : Type} [Field F] [CharP F 2] {φ v : Fin 3 → F} (h : φ ⬝ᵥ v = 0) :
-    tvM φ v * tvM φ v = 1 := by
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hX : Matrix.vecMulVec v φ * Matrix.vecMulVec v φ = 0 := by
-    rw [Matrix.vecMulVec_mul_vecMulVec, h, zero_smul, Matrix.vecMulVec_zero]
-  have hD : Matrix.vecMulVec v φ + Matrix.vecMulVec v φ = 0 := by
-    ext i j
-    simp only [Matrix.add_apply, Matrix.vecMulVec_apply, Matrix.zero_apply]
-    linear_combination (v i * φ j) * h2
-  have expand : (1 + Matrix.vecMulVec v φ) * (1 + Matrix.vecMulVec v φ) =
-      1 + (Matrix.vecMulVec v φ + Matrix.vecMulVec v φ) +
-        Matrix.vecMulVec v φ * Matrix.vecMulVec v φ := by
-    noncomm_ring
-  rw [tvM_eq, expand, hD, hX, add_zero, add_zero]
-
 theorem cross_rel3 {F : Type} [Field F] {v w x : Fin 3 → F} (h1 : x ⬝ᵥ v = 0)
     (h2 : x ⬝ᵥ w = 0) :
     x 1 * (v 0 * w 1 - v 1 * w 0) = x 2 * (v 2 * w 0 - v 0 * w 2) ∧
@@ -149,8 +127,8 @@ theorem parallel_of_cross3 {F : Type} [Field F] {x y : Fin 3 → F} {b0 b1 b2 : 
   have hl : l ≠ 0 := by
     rintro rfl
     apply hx
-    apply funext_fin3 <;> simp [hl0, hl1, hl2]
-  refine ⟨m / l, funext_fin3 ?_ ?_ ?_⟩
+    apply vec3_ext <;> simp [hl0, hl1, hl2]
+  refine ⟨m / l, vec3_ext ?_ ?_ ?_⟩
   · simp only [Pi.smul_apply, smul_eq_mul]
     rw [hm0, hl0]
     field_simp
@@ -215,7 +193,7 @@ theorem parallel_of_orth_three {F : Type} [Field F] {v w φ ψ : Fin 3 → F} (h
     have hbv : v 0 ≠ 0 ∨ v 1 ≠ 0 ∨ v 2 ≠ 0 := by
       by_contra hcv
       push Not at hcv
-      exact hv (funext_fin3 hcv.1 hcv.2.1 hcv.2.2)
+      exact hv (vec3_ext hcv.1 hcv.2.1 hcv.2.2)
     obtain ⟨c, hc⟩ := parallel_of_cross3 (y := w) hv hbv (by ring) (by ring) (by ring)
       (by linear_combination (-1 : F) * hb0) (by linear_combination (-1 : F) * hb1)
       (by linear_combination (-1 : F) * hb2)

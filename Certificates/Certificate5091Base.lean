@@ -32,38 +32,35 @@ namespace CertificateChecks.Batch5091
 
 set_option maxRecDepth 100000
 
-private theorem allT5_facts_0 : allT5.length = 32 ∧ allT5.Nodup := by
-  decide +kernel
-
-private theorem elt_mem_1 : T5b e1 = true ∧ T5b e2 = true ∧ T5b f1 = true ∧ T5b f2 = true ∧
+public theorem elt_mem_1 : T5b e1 = true ∧ T5b e2 = true ∧ T5b f1 = true ∧ T5b f2 = true ∧
     T5b (e1 * f1) = true ∧ T5b (e2 * f1) = true ∧ T5b (e1 * e2) = true ∧
     T5b (f1 * f2) = true := by
   decide +kernel
 
-private theorem elt_invol_2 : e1 * e1 = 1 ∧ e2 * e2 = 1 ∧ (e1 * f1) * (e1 * f1) = 1 ∧ (e2 * f1) * (e2 * f1) = 1 ∧
+public theorem elt_invol_2 : e1 * e1 = 1 ∧ e2 * e2 = 1 ∧ (e1 * f1) * (e1 * f1) = 1 ∧ (e2 * f1) * (e2 * f1) = 1 ∧
     (e1 * e2) * (e1 * e2) = 1 := by
   decide +kernel
 
-private theorem f1_sq_3 : f1 * f1 = 1 := by
+public theorem f1_sq_3 : f1 * f1 = 1 := by
   decide +kernel
 
-private theorem elt_ne_4 : e1 ≠ 1 ∧ e2 ≠ 1 ∧ e1 * f1 ≠ 1 ∧ e2 * f1 ≠ 1 ∧ e1 * e2 ≠ 1 := by
+public theorem elt_ne_4 : e1 ≠ 1 ∧ e2 ≠ 1 ∧ e1 * f1 ≠ 1 ∧ e2 * f1 ≠ 1 ∧ e1 * e2 ≠ 1 := by
   decide +kernel
 
-private theorem elt_ne'_5 : f1 ≠ 1 ∧ f2 ≠ 1 ∧ f1 * f2 ≠ 1 ∧ e1 ≠ f1 ∧ e1 ≠ e2 := by
+public theorem elt_ne'_5 : f1 ≠ 1 ∧ f2 ≠ 1 ∧ f1 * f2 ≠ 1 ∧ e1 ≠ f1 ∧ e1 ≠ e2 := by
   decide +kernel
 
-private theorem elt_ne''_6 : e1 ≠ f2 ∧ f1 ≠ f2 := by
+public theorem elt_ne''_6 : e1 ≠ f2 ∧ f1 ≠ f2 := by
   decide +kernel
 
-private theorem elt_misc_7 : f2 * e2 = e2 * f2 ∧ f2 * (e1 * e2) = (e1 * e2) * f2 ∧
+public theorem elt_misc_7 : f2 * e2 = e2 * f2 ∧ f2 * (e1 * e2) = (e1 * e2) * f2 ∧
     f1.1 = 1 ∧ f2.1 = 1 ∧ (f1 * f2).1 = 1 := by
   decide +kernel
 
-private theorem elt_misc'_8 : e1.2 = 1 ∧ e2.2 = 1 ∧ (e1 * e2).2 = 1 := by
+public theorem elt_misc'_8 : e1.2 = 1 ∧ e2.2 = 1 ∧ (e1 * e2).2 = 1 := by
   decide +kernel
 
-private theorem conj_e1_e2_9 : (((swap (1 : Fin 5) 2, swap (0 : Fin 4) 1) : Amb 5).2 * x4 =
+public theorem conj_e1_e2_9 : (((swap (1 : Fin 5) 2, swap (0 : Fin 4) 1) : Amb 5).2 * x4 =
         x4 * ((swap (1 : Fin 5) 2, swap (0 : Fin 4) 1) : Amb 5).2 ∧
       sign ((swap (1 : Fin 5) 2, swap (0 : Fin 4) 1) : Amb 5).1 =
         sign ((swap (1 : Fin 5) 2, swap (0 : Fin 4) 1) : Amb 5).2) ∧
@@ -73,7 +70,7 @@ private theorem conj_e1_e2_9 : (((swap (1 : Fin 5) 2, swap (0 : Fin 4) 1) : Amb 
       ((swap (1 : Fin 5) 2, swap (0 : Fin 4) 1) : Amb 5)⁻¹ = e2 * f1 := by
   decide +kernel
 
-private theorem conj_e1_e12_10 : (((swap (1 : Fin 5) 3, swap (0 : Fin 4) 1) : Amb 5).2 * x4 =
+public theorem conj_e1_e12_10 : (((swap (1 : Fin 5) 3, swap (0 : Fin 4) 1) : Amb 5).2 * x4 =
         x4 * ((swap (1 : Fin 5) 3, swap (0 : Fin 4) 1) : Amb 5).2 ∧
       sign ((swap (1 : Fin 5) 3, swap (0 : Fin 4) 1) : Amb 5).1 =
         sign ((swap (1 : Fin 5) 3, swap (0 : Fin 4) 1) : Amb 5).2) ∧
@@ -81,14 +78,14 @@ private theorem conj_e1_e12_10 : (((swap (1 : Fin 5) 3, swap (0 : Fin 4) 1) : Am
         ((swap (1 : Fin 5) 3, swap (0 : Fin 4) 1) : Amb 5)⁻¹ = e1 * e2 := by
   decide +kernel
 
-private theorem e1_central_11 : ∀ t ∈ allT5, e1 * t = t * e1 := by
+public theorem e1_central_11 : ∀ t ∈ allT5, e1 * t = t * e1 := by
   decide +kernel
 
-private theorem center_T5_12 : ∀ u ∈ allT5, (∀ s ∈ allT5, u * s = s * u) →
+public theorem center_T5_12 : ∀ u ∈ allT5, (∀ s ∈ allT5, u * s = s * u) →
     u = 1 ∨ u = e1 ∨ u = f1 ∨ u = e1 * f1 := by
   decide +kernel
 
-private theorem Q0_T5_13 : ∀ q ∈ allT5, q.1 = 1 → q = 1 ∨ q = f1 ∨ q = f2 ∨ q = f1 * f2 := by
+public theorem Q0_T5_13 : ∀ q ∈ allT5, q.1 = 1 → q = 1 ∨ q = f1 ∨ q = f2 ∨ q = f1 * f2 := by
   decide +kernel
 
 private theorem W1_14 : ∀ u₁ ∈ [e1, e1 * f1], ∀ w ∈ allT5, W1P u₁ w := by
@@ -97,14 +94,14 @@ private theorem W1_14 : ∀ u₁ ∈ [e1, e1 * f1], ∀ w ∈ allT5, W1P u₁ w 
 private theorem U1_15 : ∀ w ∈ [e2, e1 * e2], ∀ u ∈ allT5, U1P w u := by
   decide +kernel
 
-private theorem a0_conj_Q0_16 : ∀ q' ∈ [1, f1, f2, f1 * f2], ∃ v' ∈ [1, e1, e2, e1 * e2],
+public theorem a0_conj_Q0_16 : ∀ q' ∈ [1, f1, f2, f1 * f2], ∃ v' ∈ [1, e1, e2, e1 * e2],
     a0perm 5 * emb 5 q' * (a0perm 5)⁻¹ = emb 5 v' := by
   decide +kernel
 
-private theorem V1_facts_17 : ∀ v' ∈ [1, e1, e2, e1 * e2], T5b v' = true ∧ v'.2 = 1 := by
+public theorem V1_facts_17 : ∀ v' ∈ [1, e1, e2, e1 * e2], T5b v' = true ∧ v'.2 = 1 := by
   decide +kernel
 
-private theorem nmE_f1_18 : nmE f1 = 4 := by
+public theorem nmE_f1_18 : nmE f1 = 4 := by
   decide +kernel
 
 end CertificateChecks.Batch5091

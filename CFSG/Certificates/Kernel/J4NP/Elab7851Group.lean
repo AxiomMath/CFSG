@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.J4NP.Elab7851Facts
 public import CFSG.Certificates.Kernel.J4NP.Elab7851Chain
 public import CFSG.Sporadic.J4.QTRankProof
 public import CFSG.Sporadic.J4
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

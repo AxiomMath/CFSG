@@ -39,9 +39,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusArith
 import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriLHolds
@@ -53,7 +51,6 @@ import CFSG.LocalAnalysis.StandardType.GGTableBF4Basic
 import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeTorus
 import CFSG.Quasithin.EmptyFaithful.Insp7NumB
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubUArith
-import CFSG.Quasithin.Background.B1
 import CFSG.Quasithin.Background.B3Q
 import CFSG.Quasithin.Background.B3ThreeModel
 import CFSG.Quasithin.Background.B3ThreeStruct
@@ -68,6 +65,7 @@ import CFSG.Quasithin.EmptyFaithful.S143KO
 import CFSG.Quasithin.EmptyFaithful.S143KP
 import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Fixed
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcomp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -87,7 +85,7 @@ theorem U3CoreHyp.labL_n_eq_one_of_untwisted {S : Type} [Group S] {labL : GLALab
     (hu : LargeEvenUntwisted labL.tag) : labL.n = 1 := by
   have ho := h.odd_labL_n
   rcases h.split with ⟨-, h3⟩ | ⟨hnot, -, -⟩ | ⟨h3, -⟩ | ⟨h1, -⟩
-  · exact absurd h3 (CFSG.LocalAnalysis.GLTheoremA.three_not_dvd_two_pow_sub_one_of_odd ho)
+  · exact absurd h3 (not_three_dvd_two_pow_sub_one ho)
   · exact absurd hu hnot
   · rcases h3 with h3 | h3 <;> rw [h3] at hu <;> simp [LargeEvenUntwisted] at hu
   · exact h1
@@ -100,7 +98,7 @@ theorem U3CoreHyp.labL_n_eq_one_of_triD4 {S : Type} [Group S] {labL : GLALabel}
   · rw [ht] at hu
     simp [LargeEvenUntwisted] at hu
   · exact absurd ht hne
-  · exact absurd hdvd (CFSG.LocalAnalysis.GLTheoremA.three_not_dvd_two_pow_sub_one_of_odd ho)
+  · exact absurd hdvd (not_three_dvd_two_pow_sub_one ho)
   · exact h1
 
 theorem U3CoreHyp.hasLabel_of_innDiag {S : Type} [Group S] {labL : GLALabel}
@@ -191,7 +189,7 @@ theorem largeEvenLabelAll_typeA_two {lab : LargeEvenLabel} (htag : lab.tag = .A)
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (le_refl 1) (by rw [hK2, pow_one])
   refine ⟨K, hKf, hKfin, hKn, hQ', ?_⟩
-  exact CFSG.StandardType.TypeA.ggTorusLift_of_mulEquiv
+  exact StandardType.TableBF4.ggTorusLift_of_mulEquiv
     (CFSG.StandardType.TypeA.recipeEquiv (l + 1) K)
     (CFSG.StandardType.TwoThree.ggTorusLift_two hK2 (by omega))
 

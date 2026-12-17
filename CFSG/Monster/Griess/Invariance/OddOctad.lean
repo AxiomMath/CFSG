@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Griess.Invariance.Octad.OddValues
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.Monster.Griess
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix Module
 
 namespace OctadInv
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem sgn_add_one (y : ZMod 2) : sgn (y + 1) = -sgn y := by
-  rw [sgn_add, show sgn 1 = -1 from rfl, mul_neg_one]
 
 theorem oddBr_same_in {i : Fin 24} {d : OctadWord} (hi : i ∈ octSupp d)
     (w : Octad.EvenQuot (octSupp d)) : oddBr i i d w = 0 := by
@@ -99,7 +95,7 @@ theorem T_tauB_sect0_eq (a b : C₀) (i j : Fin 24) (d : OctadWord)
         μ₀ (d : C) + qd d w + θ (d : C) (b : C) + bd d (etaOf b d) w) =
         (((a : C) : Fin 24 → ZMod 2) i + ((b : C) : Fin 24 → ZMod 2) j + μ₀ (d : C) +
           θ (d : C) (b : C)) + (bd d v w + bd d (etaOf b d) w) := by
-      linear_combination (qd d w) * two_eq_zero'
+      linear_combination (qd d w) * zmod_two_two
     have e2 := congrArg sgn e
     simp only [sgn_add] at e2 ⊢
     linear_combination (8 : ℚ)⁻¹ * oddBr i j d w * e2
@@ -145,7 +141,7 @@ theorem T_tauB_sect0 (a b : C₀) (i j : Fin 24) (d : OctadWord)
           v = etaOf b d) from fun h => h.2.1 hi)]
       · rw [sum_same_out hi]
         by_cases hv : v = etaOf b d
-        · rw [ite_eq_left (show v + etaOf b d = 0 from by rw [hv, add_self_F2]),
+        · rw [ite_eq_left (show v + etaOf b d = 0 from by rw [hv, f2_add_self]),
             ite_eq_left (show i = i ∧ i ∉ octSupp d ∧ v = etaOf b d from ⟨rfl, hi, hv⟩)]
           have e : ((a : C) : Fin 24 → ZMod 2) i + ((b : C) : Fin 24 → ZMod 2) i + μ₀ (d : C) +
               θ (d : C) (a : C) = θ (d : C) (a : C) := by
@@ -163,7 +159,7 @@ theorem T_tauB_sect0 (a b : C₀) (i j : Fin 24) (d : OctadWord)
       · rw [sum_pair_in hij hin.1 hin.2]
         by_cases hv : v = etaOf b d + Octad.cls (octSupp d) {i, j}
         · rw [ite_eq_left (show v + etaOf b d + Octad.cls (octSupp d) {i, j} = 0 from by
-            rw [hv, add_assoc, add_self_F2]),
+            rw [hv, add_assoc, f2_add_self]),
             ite_eq_left (show i ≠ j ∧ i ∈ octSupp d ∧ j ∈ octSupp d ∧
               v = etaOf b d + Octad.cls (octSupp d) {i, j} from ⟨hij, hin.1, hin.2, hv⟩)]
           have e : θ (d : C) (a : C) + ((b : C) : Fin 24 → ZMod 2) i +
@@ -172,7 +168,7 @@ theorem T_tauB_sect0 (a b : C₀) (i j : Fin 24) (d : OctadWord)
                 θ (d : C) (a : C) + 1 := by
             have hdi := hd i
             rw [coe_apply_eq_one hin.1] at hdi
-            linear_combination -hdi - (((a : C) : Fin 24 → ZMod 2) i + μ₀ (d : C)) * two_eq_zero'
+            linear_combination -hdi - (((a : C) : Fin 24 → ZMod 2) i + μ₀ (d : C)) * zmod_two_two
           rw [e, sgn_add_one]
           ring
         · rw [ite_eq_right (show ¬(v + etaOf b d + Octad.cls (octSupp d) {i, j} = 0) from
@@ -201,13 +197,13 @@ theorem T_tauB_symm_sect0 (a b : C₀) (i j : Fin 24) (d : OctadWord)
           v = etaOf b d) from fun h => h.2.1 hi)]
       · rw [sum_same_out hi]
         by_cases hv : v = etaOf b d
-        · rw [ite_eq_left (show v + etaOf b d = 0 from by rw [hv, add_self_F2]),
+        · rw [ite_eq_left (show v + etaOf b d = 0 from by rw [hv, f2_add_self]),
             ite_eq_left (show i = i ∧ i ∉ octSupp d ∧ v = etaOf b d from ⟨rfl, hi, hv⟩)]
           have e : qd d v + P ((a : C) : Fin 24 → ZMod 2) + P ((b : C) : Fin 24 → ZMod 2) +
               θ (d : C) (a : C) = θ (d : C) (a : C) := by
             rw [hv, qd_etaOf hc]
             linear_combination (P ((a : C) : Fin 24 → ZMod 2) + P ((b : C) : Fin 24 → ZMod 2)) *
-              two_eq_zero'
+              zmod_two_two
           rw [e]
           ring
         · rw [ite_eq_right (show ¬(v + etaOf b d = 0) from fun h =>
@@ -219,7 +215,7 @@ theorem T_tauB_symm_sect0 (a b : C₀) (i j : Fin 24) (d : OctadWord)
       · rw [sum_pair_in hij hin.1 hin.2]
         by_cases hv : v = etaOf b d + Octad.cls (octSupp d) {i, j}
         · rw [ite_eq_left (show v + etaOf b d + Octad.cls (octSupp d) {i, j} = 0 from by
-            rw [hv, add_assoc, add_self_F2]),
+            rw [hv, add_assoc, f2_add_self]),
             ite_eq_left (show i ≠ j ∧ i ∈ octSupp d ∧ j ∈ octSupp d ∧
               v = etaOf b d + Octad.cls (octSupp d) {i, j} from ⟨hij, hin.1, hin.2, hv⟩)]
           have e : θ (d : C) (a : C) + ((b : C) : Fin 24 → ZMod 2) i +
@@ -229,7 +225,7 @@ theorem T_tauB_symm_sect0 (a b : C₀) (i j : Fin 24) (d : OctadWord)
             rw [hv, qd_add, qd_etaOf hc, qd_pair hij hin.1 hin.2,
               bd_etaOf_pair b d hij hin.1 hin.2]
             linear_combination (-(P ((a : C) : Fin 24 → ZMod 2) + P ((b : C) : Fin 24 → ZMod 2) +
-              1)) * two_eq_zero'
+              1)) * zmod_two_two
           rw [e, sgn_add_one]
           ring
         · rw [ite_eq_right (show ¬(v + etaOf b d + Octad.cls (octSupp d) {i, j} = 0) from

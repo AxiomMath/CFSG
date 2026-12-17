@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6TitsAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDescSzFix
 public import CFSG.LieType.SeitzGeneration.QuasiHigh
 import CFSG.RankThree.PartOne.HNB.InnerAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,7 +41,7 @@ theorem le_centralizer_sz32
   obtain ⟨x, hv⟩ := d
   simp only at hd
   subst hd
-  have hcyc := CFSG.LocalAnalysis.GLTheoremA.HDesc.suzuki_outer_cyclic
+  have hcyc := Quasithin.H13.KGInsp4316.outer_cyclic_sz
     (CFSG.RankThree.PartOne.CTP.suzukiModel_of_isoLie 2 ⟨hv, ⟨e⟩⟩)
   have : CFSG.IsElementaryAbelian 5 (autIm E K) := h.isElemAbelian_autIm.isElementaryAbelian
   obtain ⟨g, hg1, hgE⟩ := CFSG.RankThree.PartOne.SEITZ2.exists_conj_mem_of_plane_of_cyclic_outer
@@ -72,7 +73,7 @@ theorem le_centralizer_tits (h : K372Setting X p K E S) (hp5 : p = 5)
       (hout.to_subgroup _))
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
     exact hbot
-  have hinj := CFSG.RankThree.PartOne.HNB.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set F : Subgroup ↥K := (autIm E K).comap (MulAut.conj : ↥K →* MulAut ↥K) with hF
   have hF25 : Nat.card F = 5 ^ 2 := by
     rw [← h.card_autIm, ← Subgroup.map_comap_eq_self hin, Subgroup.card_map_of_injective hinj]

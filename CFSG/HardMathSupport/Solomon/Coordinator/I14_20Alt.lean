@@ -90,10 +90,10 @@ theorem noFi22Cfg_alt
         exact ⟨⟨(x : Perm (Fin n)), hx⟩, (hfix ⟨(x : Perm (Fin n)), hx⟩).2 x.2, rfl⟩
     rw [heq]
     exact Subgroup.Normal.subgroupOf inferInstance C
-  have hsn1 : IsSubnormal (H.map ι) ((fixedSub α).map ι) := isSubnormal_map' ι hH
+  have hsn1 : IsSubnormal (H.map ι) ((fixedSub α).map ι) := IsSubnormal.map ι hH
   have hsn2 : IsSubnormal ((fixedSub α).map ι) C :=
     IsSubnormal.step hX hnorm (IsSubnormal.refl C)
-  have hsn := isSubnormal_trans' hsn1 hsn2
+  have hsn := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsn1 hsn2
   let t : ↥H ≃* ↥(H.map ι) := H.equivMapOfInjective ι A.subtype_injective
   have hq : IsSubnormalQuotient ↥C Fi22G :=
     isSubnormalQuotient_of_open hsn (f.comp t.symm.toMonoidHom) (hf.comp t.symm.surjective)

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.Bal209TwoSLOBIn
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6InnerCompClass
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6UniqRat
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrime
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -42,15 +44,15 @@ theorem exists_component_of_perfect_le_twE6 {K : Type} [Field K] [Finite K]
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   obtain ⟨S, a, ι, hq, hρ, hT, hap, h1, hin, hinj, hrange, hιs⟩ :=
     exists_stdSetup_of_inner hK σ hσ hs3 hs1
-  have h3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := natCast_three_ne_zero_of_charTwo
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3
+  have h3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := ggTw_cast_three_ne_zero
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3
     (fun h => absurd h (by decide)) hT hap h1
   set d : ModGL Tag.E6 (AlgebraicClosure K) := rootDiagUnit Tag.E6 a with hd
   have hβ : ∀ c, ι (MulAut.conj s c) = d * ι c * d⁻¹ := by
     intro c
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv, hιs]
   have hfix : (fixSubgroup (MulAut.conj s)).map ι = S.Γ ⊓ Subgroup.centralizer {d} := by
-    rw [map_fixSubgroup_eq_of_conj ι hinj (MulAut.conj s) d hβ, hrange]
+    rw [S267.Gen.map_fixSubgroup_eq_of_embedding ι hinj (MulAut.conj s) d hβ, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {d}).comap ι = fixSubgroup (MulAut.conj s) := by
     rw [← hfix]
     exact Subgroup.comap_map_eq_self_of_injective hinj _
@@ -66,7 +68,7 @@ theorem exists_component_of_perfect_le_twE6 {K : Type} [Field K] [Finite K]
           (S.Γ ⊓ Subgroup.centralizer {d}) := by
     intro i hi
     obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i
-    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hi⟩
+    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, T263.DX.open_of_native hi⟩
   have hU := ratQuasiEq_holds (AlgebraicClosure K) 5 S a hq hT hap h1
   have hmain : ∀ Q : Subgroup (twistedE6RootGroup K σ), Q ≤ fixSubgroup (MulAut.conj s) →
       ⁅Q, Q⁆ = Q → Q ≠ ⊥ → ∃ i : KernelComponent (rootCharHom a),
@@ -127,7 +129,7 @@ theorem exists_component_of_perfect_le_twE6 {K : Type} [Field K] [Finite K]
   · have hmap : (R₀.comap ι).map ι = R₀ := Subgroup.map_comap_eq_self hR₀range
     let e : ↥(R₀.comap ι) ≃* ↥R₀ :=
       (Subgroup.equivMapOfInjective _ ι hinj).trans (MulEquiv.subgroupCongr hmap)
-    exact Bal209F4Aux.isLieQuot_mulEquiv e.symm
+    exact HardMathSupport.Dickson.Bal207.Glue.isLieQuot_congr e.symm
       (class_isLieQuot_of_inner S hq hρ hT hap h1 hin i₀ hi₀q)
   · intro ω hω
     have hcomm : Commute ω (MulAut.conj s) := hω

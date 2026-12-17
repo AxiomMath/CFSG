@@ -269,7 +269,7 @@ theorem card_orthogonal_vec [Finite K] {u : Fin m ⊕ Fin m → K} (hu : u ≠ 0
     ⟨(c / f x₀) • x₀, by rw [map_smul, smul_eq_mul, div_mul_cancel₀ c hx₀]⟩
   have hrange : LinearMap.range f = ⊤ := LinearMap.range_eq_top.mpr hsurj
   have hrank := LinearMap.finrank_range_add_finrank_ker f
-  rw [hrange, finrank_top, Module.finrank_self, finrank_spSpace] at hrank
+  rw [hrange, finrank_top, Module.finrank_self, LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at hrank
   have hdim : Module.finrank K (LinearMap.ker f) = 2 * m - 1 := by omega
   have hcard : Nat.card {x : Fin m ⊕ Fin m → K // spForm m K x u = 0} =
       Nat.card (LinearMap.ker f) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortDefs
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -14,23 +15,6 @@ open CFSG.SeitzReduction.UnitaryPilot
 section Helpers
 
 variable {K : Type} [Field K] {k n : ℕ}
-
-private lemma frameRoutePortSU_card_units (h : UnitaryFieldData 2 1 K) :
-    Nat.card Kˣ = 3 := by
-  have hK : Nat.card K = 4 := by
-    rw [h.card]
-    norm_num
-  rw [Nat.card_units, hK]
-
-private lemma frameRoutePortSU_unit_pow_three (h : UnitaryFieldData 2 1 K) (u : Kˣ) :
-    u ^ 3 = 1 := by
-  have hu := pow_card_eq_one' (G := Kˣ) (x := u)
-  rwa [frameRoutePortSU_card_units h] at hu
-
-private lemma frameRoutePortSU_norm_unit (h : UnitaryFieldData 2 1 K) (u : Kˣ) :
-    h.norm (u : K) = 1 := by
-  rw [h.norm_eq_pow, show 2 ^ 1 + 1 = 3 by norm_num]
-  rw [← Units.val_pow_eq_pow_val, frameRoutePortSU_unit_pow_three h u, Units.val_one]
 
 private def frameRoutePortSU_shift (hkn : k + 2 ≤ n) (i : Fin k) : Fin n :=
   ⟨i.val + 1, by omega⟩
@@ -306,11 +290,6 @@ private lemma frameRoutePortSU_hom_injective (h : UnitaryFieldData 2 1 K) (hk : 
   funext j
   exact Units.ext (congrFun hd j)
 
-private lemma frameRoutePortSU_permMatrix_apply (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
-    σ.permMatrix K i j = if σ i = j then (1 : K) else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_apply]
-  simp [Pi.single_apply, eq_comm]
-
 private lemma frameRoutePortSU_diagonal_permMatrix_commute {σ : Equiv.Perm (Fin n)}
     {d : Fin n → K} (hσ : ∀ i, d (σ i) = d i) :
     Matrix.diagonal d * σ.permMatrix K = σ.permMatrix K * Matrix.diagonal d := by
@@ -356,7 +335,7 @@ private lemma frameRoutePortSU_permSU_swap_not_center (h : UnitaryFieldData 2 1 
   obtain ⟨c, -, -, hcmat⟩ := hscalar
   have h00 := congrArg (fun w : GL (Fin n) K =>
     ((w : Matrix (Fin n) (Fin n) K) a a)) hcmat
-  rw [coe_permSU, frameRoutePortSU_permMatrix_apply,
+  rw [coe_permSU, permMatrix_apply,
     ite_eq_right (by rw [Equiv.swap_apply_left]; exact hab.symm),
     Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
     Matrix.diagonal_apply_eq] at h00
@@ -378,11 +357,11 @@ private lemma frameRoutePortSU_range_elemAbelian (h : UnitaryFieldData 2 1 K)
       rw [← map_pow]
       have hu : u ^ 3 = 1 := by
         funext i
-        simpa using frameRoutePortSU_unit_pow_three h (u i)
+        simpa using HardMathSupport.Foote.E27.Uni.unit_cube h (u i)
       rw [hu, map_one]
   · change Nat.card (Set.range (frameRoutePortSU_hom h hk hkn)) = 3 ^ k
     rw [(Nat.card_congr (Equiv.ofInjective _ hιinj)).symm, Nat.card_fun, Nat.card_fin,
-      frameRoutePortSU_card_units h]
+      HardMathSupport.Dickson.Bal207.u62lb_card_units h]
 
 private lemma frameRoutePortSU_scalar_one (h : UnitaryFieldData 2 1 K)
     (hk : 1 ≤ k) (hkn : k + 2 ≤ n) (hZ : k + 2 < n ∨ ¬ 3 ∣ n)
@@ -399,7 +378,7 @@ private lemma frameRoutePortSU_scalar_one (h : UnitaryFieldData 2 1 K)
     have hje := hc_eq j
     rw [htail, Units.val_one] at hje
     exact hje.symm
-  · have h3 : c ^ 3 = 1 := frameRoutePortSU_unit_pow_three h c
+  · have h3 : c ^ 3 = 1 := HardMathSupport.Foote.E27.Uni.unit_cube h c
     have h3dvd : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one h3
     have hndvd' : orderOf c ∣ n := orderOf_dvd_of_pow_eq_one hcn
     have hcop : Nat.Coprime 3 n := (Nat.prime_three.coprime_iff_not_dvd).2 hndvd

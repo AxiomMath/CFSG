@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabA8Basic
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 public import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,34 +14,6 @@ namespace CFSG.QuasithinUnique.Id2519.Tab.A8
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open Equiv Equiv.Perm Subgroup
 open scoped commutatorElement
-
-theorem isPerfect_of_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hnc : ¬ IsMulCommutative Y) : Group.IsPerfect Y := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-  · exfalso
-    apply hnc
-    refine ⟨⟨fun x y => ?_⟩⟩
-    have h1 : ⁅x, y⁆ ∈ commutator Y := Subgroup.commutator_mem_commutator (Subgroup.mem_top x)
-      (Subgroup.mem_top y)
-    rw [h, Subgroup.mem_bot] at h1
-    exact (commutatorElement_eq_one_iff_mul_comm.mp h1)
-  · exact h
-
-theorem commute_swap_of_fix {a b : Fin 8} (w : Perm (Fin 8)) (hwa : w a = a) (hwb : w b = b) :
-    w * swap a b = swap a b * w := by
-  ext x
-  simp only [Perm.mul_apply]
-  by_cases hxa : x = a
-  · subst hxa
-    rw [swap_apply_left, hwa, swap_apply_left, hwb]
-  · by_cases hxb : x = b
-    · subst hxb
-      rw [swap_apply_right, hwb, swap_apply_right, hwa]
-    · rw [swap_apply_of_ne_of_ne hxa hxb]
-      have hwx : w x ≠ a := fun h => hxa (w.injective (h.trans hwa.symm))
-      have hwx' : w x ≠ b := fun h => hxb (w.injective (h.trans hwb.symm))
-      rw [swap_apply_of_ne_of_ne hwx hwx']
 
 theorem tabAutCent_patA8
     (G : Type) [Group G] [Finite G] (X K : Subgroup G) (t : G)
@@ -89,16 +63,16 @@ theorem tabAutCent_patA8
   have hnc : ¬ IsMulCommutative ↥(alternatingGroup ↥s) := by
     rw [alternatingGroup.isMulCommutative_iff_card_le_three, hscard]
     norm_num
-  have hperfS : Group.IsPerfect ↥(alternatingGroup ↥s) := isPerfect_of_simple hnc
+  have hperfS : Group.IsPerfect ↥(alternatingGroup ↥s) := TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hnc
   let ψ : ↥(alternatingGroup ↥s) →* G :=
     X.subtype.comp (φ.symm.toMonoidHom.comp (alternatingGroup.ofSubtype s))
   have hperf : Group.IsPerfect ↥ψ.range := Group.IsPerfect.range ψ
   have hrange : ∀ w : ↥(alternatingGroup (Fin 8)), (w : Perm (Fin 8)) a = a →
       (w : Perm (Fin 8)) b = b → ((φ.symm w : ↥X) : G) ∈ ψ.range := by
     intro w hwa hwb
-    have hsupp : (w : Perm (Fin 8)).support ⊆ s := by
+    have hsupp : (w : Perm (Fin 8)).supportFinset ⊆ s := by
       intro x hx
-      rw [Equiv.Perm.mem_support] at hx
+      rw [Equiv.Perm.mem_supportFinset_iff] at hx
       rw [hs, Finset.mem_sdiff]
       refine ⟨Finset.mem_univ x, ?_⟩
       intro hxab
@@ -114,11 +88,11 @@ theorem tabAutCent_patA8
     have h := (alternatingGroup.mem_range_ofSubtype_iff s _).mp ⟨u, rfl⟩
     refine hfixC _ ?_ ?_
     · by_contra hne
-      have := h (Equiv.Perm.mem_support.mpr hne)
+      have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
       rw [hs, Finset.mem_sdiff] at this
       exact this.2 (by simp)
     · by_contra hne
-      have := h (Equiv.Perm.mem_support.mpr hne)
+      have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
       rw [hs, Finset.mem_sdiff] at this
       exact this.2 (by simp)
   have hYK : ψ.range ≤ K := by
@@ -173,7 +147,7 @@ theorem tabAutCent_patA8
     have hc3 : σy * g3 a b = g3 a b * σy :=
       hcommg ⟨g3 a b, mem_alternatingGroup.2 (g3_sign a b hab)⟩ (g3_fix a b hab).1
         (g3_fix a b hab).2
-    rcases cent_g a b hab σy hc5 hc3 with h | h
+    rcases Certificates.certificate4044 a b hab σy hc5 hc3 with h | h
     · refine Set.mem_insert_iff.2 (Or.inl ?_)
       refine MulEquiv.ext fun g => Subtype.ext ?_
       rw [hσy g, h]

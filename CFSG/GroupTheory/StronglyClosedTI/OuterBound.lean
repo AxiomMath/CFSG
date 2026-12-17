@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23GOCBasic
 import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem card_inf_inner_le (hZ : center L = ⊥) {k : ℕ}
     (hk : ∀ E : Subgroup L, (∀ x ∈ E, x * x = 1) → Nat.card E ≤ k) {A : Subgroup (MulAut L)}
     (hA : ∀ a ∈ A, a * a = 1) : Nat.card (A ⊓ inner L : Subgroup (MulAut L)) ≤ k := by
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   set E := (A ⊓ inner L).comap (MulAut.conj : L →* MulAut L) with hEdef
   have hE2 : ∀ x ∈ E, x * x = 1 := by
     intro x hx

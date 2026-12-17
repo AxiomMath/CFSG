@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyGen
 import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -27,7 +28,7 @@ theorem isQuasisimple_map_of_ker_le_center {K X : Type*} [Group K] [Group X] (ψ
   have hrange : φ.range = R.map ψ := by
     rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
   have : CFSG.Open.IsQuasisimple ↥φ.range :=
-    Components.quasisimple_of_equiv (QuotientGroup.quotientKerEquivRange φ).symm hq
+    Open.IsQuasisimple.of_mulEquiv (QuotientGroup.quotientKerEquivRange φ).symm hq
   rwa [hrange] at this
 
 end Quasi
@@ -59,7 +60,7 @@ theorem FuzzyInputs.of_facts (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       omega
     obtain ⟨e⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2
       (D.isFundTag j) (D.admissible j) (hno D j).1 (hno D j).2 hR
-    exact Components.quasisimple_of_equiv e (isQuasisimple_specialLinearGroup_two h4)
+    exact Open.IsQuasisimple.of_mulEquiv e (isQuasisimple_specialLinearGroup_two h4)
 
 theorem SecData.isQuasisimple_modOdd (hs : SecData p f a Φ) (D : LocalLieSystemAt p f Φ a)
     (hquasi : ∀ (j : Fin D.card), ∀ R ∈ fundamentalSubgroups (D.tag j) (compModel D j).D,
@@ -165,9 +166,9 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {J₁ J₂ J
 theorem AxisTriangle.card_axis (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) (hne₁₂ : z₁ ≠ z₂)
     (hne₁₃ : z₁ ≠ z₃) (hne₂₃ : z₂ ≠ z₃) (hind : z₁ * z₂ ≠ z₃) :
     Nat.card (triangleAxis z₁ z₂ z₃) = 8 := by
-  have c₁ := isCentralInvolution_of_isClassicalMember hT.cls₁
-  have c₂ := isCentralInvolution_of_isClassicalMember hT.cls₂
-  have c₃ := isCentralInvolution_of_isClassicalMember hT.cls₃
+  have c₁ := IsClassicalMember.isCentralInvolution hT.cls₁
+  have c₂ := IsClassicalMember.isCentralInvolution hT.cls₂
+  have c₃ := IsClassicalMember.isCentralInvolution hT.cls₃
   have hz : ∀ {z w : G}, z * w = w * z → ∀ a ∈ Subgroup.zpowers z, ∀ b ∈ Subgroup.zpowers w,
       a * b = b * a := by
     intro z w hzw a ha b hb

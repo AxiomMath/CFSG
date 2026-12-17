@@ -27,7 +27,7 @@ theorem bind_ok : allN 10 (fun k => bindK (PV 0) (HX.F k) (M k) (MI k)) = true :
 
 theorem rep_arr (k : ℕ) (hk : k < 10) : Rep 22 CFSG.Sporadic.Co2Cert.co2PackedVecs (i301Arr k)
     (M k) (MI k) :=
-  bindK_sound CertificateChecks.KernelSporSch.Co2M.good CertificateChecks.KernelSporSch.Co2M.V_size
+  bindK_sound CertificateChecks.KernelSporSch.Co2M.good CertificateChecks.KernelSpor.Co2Faith.size_ok
     (fun _ hi => CertificateChecks.KernelSporSch.Co2M.V_get hi) (arr_eq k hk) (allN_spec bind_ok k hk)
 
 end CertificateChecks.KernelCo2I301

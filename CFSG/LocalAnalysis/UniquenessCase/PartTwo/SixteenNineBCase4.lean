@@ -93,7 +93,7 @@ theorem s16n9b_case4_good (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbeli
     (hge : 3 ≤ CFSG.Open.pRank p (Mbar D.M V₀ V hV)) (hk : D.k < dParam p) :
     s16n9bGood (Mbar D.M V₀ V hV) p D.k (D.k + 2) := by
   have hpp : p.Prime := by rcases hp with rfl | rfl <;> norm_num
-  exact s16n9b_case4_core (s15_Infra_vtil_sq_eq_one V₀ V hV) hp hr h4.1
+  exact s16n9b_case4_core (s15_LP_vtil_sq_eq_one V₀ V hV) hp hr h4.1
     (s16n9b_case4_pcore D hV hc hpp hr h4.1) h4.2.1 hge hk
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

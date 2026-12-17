@@ -1,19 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 namespace K21bQ8Proof
-
-theorem quaternion_pow_four (g : QuaternionGroup 2) : g ^ 4 = 1 := by
-  revert g
-  decide
-
-theorem quaternion_not_comm : ¬ ∀ g h : QuaternionGroup 2, g * h = h * g := by
-  decide
 
 theorem exists_noncomm_of_equiv {H : Type} [Group H] {Q : Subgroup H}
     (e : ↥Q ≃* QuaternionGroup 2) : ∃ a ∈ Q, ∃ b ∈ Q, a * b ≠ b * a := by

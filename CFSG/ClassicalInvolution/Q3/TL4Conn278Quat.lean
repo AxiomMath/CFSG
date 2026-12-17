@@ -26,7 +26,7 @@ theorem natCard_quot_oddCore_eq {L P : Subgroup G}
     have h1 : (Nat.card (classicalInvolutionOddCore ↥L)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hO)
         (even_iff_two_dvd.mpr h))
-    rw [hL, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) h0, Finsupp.add_apply, h1,
+    rw [hL, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) h0, add_apply, h1,
       add_zero, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   rw [hk, hPc, hf]
 

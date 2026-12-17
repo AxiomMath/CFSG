@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.LieType.Chevalley.ChevalleyLargeRootCentralizerFaithful
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -75,7 +77,7 @@ theorem exists_conj_eq_twistedEntrywiseAut_of_ambient (t : TwistTag) {ℓ f e : 
   have hm1 : 1 ≤ t.order := by cases t <;> decide
   have hTm : T ^ t.order = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_apply, RingAut.one_apply]
+    rw [ringAut_pow_apply, RingAut.one_apply]
     have hit : ∀ n : ℕ, (⇑T)^[n] c = c ^ ((ℓ ^ e) ^ n) := by
       intro n
       induction n with
@@ -95,7 +97,7 @@ theorem exists_conj_eq_twistedEntrywiseAut_of_ambient (t : TwistTag) {ℓ f e : 
   have hFι : ∀ w : ModGL t.tag K, Units.map (entrywiseHom (iterateFrobenius L ℓ e))
       (baseChangeGL (algebraMap K L) w) =
         baseChangeGL (algebraMap K L) (Units.map (entrywiseHom T.toRingHom) w) := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hQ : baseChangeGL (algebraMap K L) (diagramMap t K ^ j) = diagramMap t L ^ j := by
     rw [map_zpow, baseChangeGL_diagramMap]
@@ -126,7 +128,7 @@ theorem exists_conj_eq_twistedEntrywiseAut_of_ambient (t : TwistTag) {ℓ f e : 
   have hNc : ∀ u, N * ι u * N⁻¹ = ι u := by
     intro u
     have h1 := hextpow t.order u
-    rw [hβm, MulAut.one_apply, conj_mul_pow, MulAut.mul_apply, MulAut.conj_apply, hSpow,
+    rw [hβm, MulAut.one_apply, conj_mul_pow_aut, MulAut.mul_apply, MulAut.conj_apply, hSpow,
       twistedEntrywiseAut_pow_order t j T hTm, MulAut.one_apply] at h1
     exact h1
   have hN1 : N = 1 := by
@@ -201,7 +203,7 @@ theorem exists_conj_eq_twistedEntrywiseAut_of_ambient (t : TwistTag) {ℓ f e : 
   have hmap : ((adjointGroup t.tag K).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj (h : ModGL t.tag L)).toMonoidHom =
         (adjointGroup t.tag K).map (baseChangeGL (algebraMap K L)) :=
-    map_conj_eq_of_mem_normalizer (hnorml hhfix)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorml hhfix)
   let eH : adjointGroup t.tag K ≃* (adjointGroup t.tag K).map (baseChangeGL (algebraMap K L)) :=
     Subgroup.equivMapOfInjective (adjointGroup t.tag K) (baseChangeGL (algebraMap K L))
       (baseChangeGL_injective _)

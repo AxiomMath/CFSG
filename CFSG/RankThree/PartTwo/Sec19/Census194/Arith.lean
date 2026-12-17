@@ -12,35 +12,6 @@ public section
 
 namespace CFSG.RankThree.PartTwo.Sec19
 
-theorem exists_prime_gt_three_dvd_two_pow_sub_one {f : ℕ} (hf : 3 ≤ f) :
-    ∃ p : ℕ, p.Prime ∧ 3 < p ∧ p ∣ 2 ^ f - 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hpos : 0 < 2 ^ (f - 3) := by positivity
-  have h8 : 2 ^ f = 8 * 2 ^ (f - 3) := by
-    rw [show f = (f - 3) + 3 by omega, pow_add]
-    simp; ring
-  have hodd : ¬ 2 ∣ 2 ^ f - 1 := by omega
-  have hne : 2 ^ f - 1 ≠ 0 := by omega
-  have h3 : ∀ {d : ℕ}, d.Prime → d ∣ 2 ^ f - 1 → d = 3 := by
-    intro d hd hdvd
-    have hle : d ≤ 3 := by
-      by_contra h
-      exact hcon d hd (by omega) hdvd
-    have h2 := hd.two_le
-    interval_cases d
-    · exact absurd hdvd hodd
-    · rfl
-  have heq := Nat.eq_prime_pow_of_unique_prime_dvd hne h3
-  have hmod : ∀ a : ℕ, 3 ^ a % 8 = 1 ∨ 3 ^ a % 8 = 3 := by
-    intro a
-    induction a with
-    | zero => simp
-    | succ n ih => rw [pow_succ]; omega
-  obtain ⟨a, ha⟩ : ∃ a : ℕ, 2 ^ f - 1 = 3 ^ a := ⟨_, heq⟩
-  have hm := hmod a
-  omega
-
 theorem exists_prime_gt_three_dvd_two_pow_add_one {f : ℕ} (hf : f = 2 ∨ 4 ≤ f) :
     ∃ p : ℕ, p.Prime ∧ 3 < p ∧ p ∣ 2 ^ f + 1 := by
   rcases hf with rfl | hf
@@ -78,18 +49,5 @@ theorem exists_prime_gt_three_dvd_two_pow_add_one {f : ℕ} (hf : f = 2 ∨ 4 �
   have h2f : 5 ∣ 2 ^ f := by omega
   have := (Nat.prime_five).dvd_of_dvd_pow h2f
   omega
-
-theorem exists_prime_gt_three_dvd_sq_sub_one {f : ℕ} (hf : 2 ≤ f) :
-    ∃ p : ℕ, p.Prime ∧ 3 < p ∧ p ∣ (2 ^ f) ^ 2 - 1 := by
-  rcases Nat.lt_or_ge f 3 with h | h
-  · obtain rfl : f = 2 := by omega
-    exact ⟨5, by norm_num, by norm_num, by norm_num⟩
-  · obtain ⟨p, hp, hp3, hpd⟩ := exists_prime_gt_three_dvd_two_pow_sub_one h
-    refine ⟨p, hp, hp3, hpd.trans ?_⟩
-    have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-    have h2 : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-    have e : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
-      zify [h1, h2]; ring
-    exact Dvd.intro _ e.symm
 
 end CFSG.RankThree.PartTwo.Sec19

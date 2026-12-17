@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Irreducible
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HNSideFacts.F4Extraspecial
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -63,7 +64,7 @@ theorem rExtra (c : Core3 E t z) : RExtra t z := by
   have hcardS_le : Nat.card ↥(Phi2 (Rg t z) ⊔ E) ≤ 2 ^ 15 := by
     have hB : Phi2 (Rg t z) ≤ normalizer (E : Set G) :=
       hPhi_le_R.trans (c.rp.R_le_P.trans ((Pg_le_CNz E z).trans (CNz_le_Nrm E z)))
-    have hprod := card_sup_mul_card_inf_of_le_normalizer (A := E) (B := Phi2 (Rg t z)) hB
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := E) (B := Phi2 (Rg t z)) hB
     rw [sup_comm, inf_comm] at hprod
     have h1 : Nat.card ↥(Phi2 (Rg t z) ⊔ E) * Nat.card ↥(Phi2 (Rg t z) ⊓ E) ≤ 2 ^ 15 := by
       rw [hprod]

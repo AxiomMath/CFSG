@@ -40,19 +40,6 @@ theorem pCore_quotient_pCore_eq_bot : pCore p (H ⧸ pCore p H) = ⊥ := by
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hy
 
-theorem le_pCore_of_isPGroup_of_le_fitting {D : Subgroup H} (hD : IsPGroup p D)
-    (hDF : D ≤ fittingSubgroup H) : D ≤ pCore p H := by
-  set F : Subgroup H := fittingSubgroup H with hF
-  have hD' : IsPGroup p (D.subgroupOf F) := hD.comap_subtype
-  obtain ⟨S, hS⟩ := hD'.exists_le_sylow
-  have hSn : (S : Subgroup F).Normal := inferInstance
-  have hSc : (S : Subgroup F).Characteristic := Sylow.characteristic_of_normal S hSn
-  have hmapn : ((S : Subgroup F).map F.subtype).Normal := inferInstance
-  have hle : (S : Subgroup F).map F.subtype ≤ pCore p H :=
-    le_sSup ⟨hmapn, S.isPGroup.map _⟩
-  intro x hx
-  exact hle ⟨⟨x, hDF hx⟩, hS hx, rfl⟩
-
 theorem le_pCore_of_le_pCore_sup_sylow (hsolv : Group.IsSolvable H) {C : Subgroup H}
     (hC : IsPGroup p C)
     (hloc : ∀ q : ℕ, q.Prime → q ≠ p → q ∣ Nat.card H → ∃ Q : Sylow q H, ∃ M : Subgroup H,
@@ -81,11 +68,11 @@ theorem le_pCore_of_le_pCore_sup_sylow (hsolv : Group.IsSolvable H) {C : Subgrou
       (Nat.dvd_of_mem_primeFactors hq).trans (Subgroup.card_quotient_dvd_card N)
     obtain ⟨Q, M, hQM, hCM⟩ := hloc q hqp hqeq hqH
     set Qbar : Sylow q (H ⧸ N) := Q.mapSurjective (QuotientGroup.mk'_surjective N)
-    have hcoreQ : pCore q (H ⧸ N) ≤ (Qbar : Subgroup (H ⧸ N)) := fitting_pCore_le_sylow Qbar
+    have hcoreQ : pCore q (H ⧸ N) ≤ (Qbar : Subgroup (H ⧸ N)) := BenderSuzuki.External.hkt_pCore_le_sylow Qbar
     set R : Subgroup H := (pCore p M).map M.subtype with hR
     set Rbar : Subgroup (H ⧸ N) := R.map π with hRbar
     have hRp : IsPGroup p Rbar := ((pCore_isPGroup (G := M) (p := p)).map M.subtype).map π
-    have hMR : M ≤ normalizer (R : Set H) := le_normalizer_map_subtype M (pCore p M)
+    have hMR : M ≤ normalizer (R : Set H) := le_normalizer_map_subtype' M (pCore p M)
     have hMRbar : M.map π ≤ normalizer (Rbar : Set (H ⧸ N)) :=
       (Subgroup.map_mono hMR).trans (Subgroup.le_normalizer_map π)
     have hdisj : Rbar ⊓ pCore q (H ⧸ N) = ⊥ := by
@@ -123,7 +110,7 @@ theorem le_pCore_of_le_pCore_sup_sylow (hsolv : Group.IsSolvable H) {C : Subgrou
     subgroup_le_centralizer_fitting_of_le_centralizer_pCores hcent
   have hDF : D ≤ fittingSubgroup (H ⧸ N) :=
     hDC.trans (centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv')
-  have hDO : D ≤ pCore p (H ⧸ N) := le_pCore_of_isPGroup_of_le_fitting hDp hDF
+  have hDO : D ≤ pCore p (H ⧸ N) := Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup hDp hDF
   rw [hO] at hDO
   intro c hc
   have : π c ∈ (⊥ : Subgroup (H ⧸ N)) := hDO ⟨c, hc, rfl⟩

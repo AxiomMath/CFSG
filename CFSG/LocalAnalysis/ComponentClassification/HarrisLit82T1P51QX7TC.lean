@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QX7T
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CoreRows
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QX7S
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -31,7 +33,7 @@ theorem centModel_e7_twisted
   have : CharP K p := finite_field_prime_power_characteristic hp hf hK
   set L := AlgebraicClosure K
   have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   have hodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.eq_two_or_odd'.resolve_left hp2).pow
@@ -86,7 +88,7 @@ theorem centModel_e7_twisted
       rw [← this]
       exact hc'
   have hMG : torusGroup .E7 L ⊔ rootSpan .E7 L (kernelRoots (signMaskChar .E7 r.mask)) ≤
-      adjointGroup .E7 L := sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
+      adjointGroup .E7 L := sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
   have huG : u ∈ adjointGroup .E7 L := hMG hu
   set C' := D.orbitGroup.map (MulAut.conj u).toMonoidHom with hC'
   have hqC' : IsQuasisimple C' := LocalCores.isQuasisimple_of_mulEquiv
@@ -156,7 +158,7 @@ theorem centModel_e7_twisted
     rw [← hb]
     group
   refine ⟨Unit, fun _ => (C'.comap Ψ).subgroupOf H, fun _ => hQ,
-    fun _ => Burgoyne.even_card_of_isQuasisimple hQ.1, fun y y' hy hy' => ?_,
+    fun _ => GH74.GLS.Prop27.even_card_of_quasisimple hQ.1, fun y y' hy hy' => ?_,
     fun y y' hy hy' hy2 hy2' hy1 hy1' => ?_⟩
   · obtain ⟨b, hb, -⟩ := hd y (hy ())
     obtain ⟨b', hb', -⟩ := hd y' (hy' ())

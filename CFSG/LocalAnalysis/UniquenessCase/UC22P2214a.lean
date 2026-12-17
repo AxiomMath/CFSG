@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -92,8 +93,8 @@ theorem uc22p2214_equiv_bar2_of_center {D : Data G} {Ch : Choice2011 G} (c : Ctx
     (hZ : Subgroup.center ↥(mbarImage D.M c.V K) = ⊥) (hZ2 : Subgroup.center (Bar2 K) = ⊥) :
     Nonempty (Bar2 K ≃* ↥(mbarImage D.M c.V K)) := by
   obtain ⟨⟨e⟩, -⟩ := uc22p22a_data D c hKC hq
-  obtain ⟨e1⟩ := uc22p21k_quotCenter_equiv hZ2
-  obtain ⟨e2⟩ := uc22p21k_quotCenter_equiv hZ
+  obtain ⟨e1⟩ := nonempty_quotCenter_mulEquiv hZ2
+  obtain ⟨e2⟩ := nonempty_quotCenter_mulEquiv hZ
   exact ⟨(e1.symm.trans e).trans e2⟩
 
 theorem uc22p2214_j1 (D : Data G) (Ch : Choice2011 G) (h17 : S21_17 D Ch) (hJ : J1NotSp4SU3) (hJL : J1NotL2Sz)
@@ -116,7 +117,7 @@ theorem uc22p2214_j1 (D : Data G) (Ch : Choice2011 G) (h17 : S21_17 D Ch) (hJ : 
     obtain ⟨e⟩ := uc22p2214_equiv_bar2_of_center c hKC hq hZ (uc22p22g_center_bot hL)
     exact absurd (CFSG.Blueprint.LieModel.of_mulEquiv e hL) ((hJL _ hJK).1 k)
   · have : IsSimpleGroup (Bar2 K) := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hS
-    have hZ2 : Subgroup.center (Bar2 K) = ⊥ := uc22p21k_center_eq_bot hKC.2.2
+    have hZ2 : Subgroup.center (Bar2 K) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKC.2.2
     obtain ⟨e⟩ := uc22p2214_equiv_bar2_of_center c hKC hq hZ hZ2
     exact absurd (CFSG.Blueprint.LieModel.of_mulEquiv e hS) ((hJL _ hJK).2 k)
   · rw [hn]

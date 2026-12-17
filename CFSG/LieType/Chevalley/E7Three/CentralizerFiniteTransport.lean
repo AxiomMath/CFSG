@@ -17,6 +17,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
 public import CFSG.RankThree.PartOne.K133H.G2Plane
 public import CFSG.Sporadic.Co1Block.TwoBTri
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 set_option autoImplicit false
@@ -85,7 +87,7 @@ theorem centralizer_map_eq_cubeCent_fixed_at_original_field
       change φ (ι z) = y
       rw [hz, φ.apply_symm_apply]
   constructor
-  · rw [CFSG.ABGTheoremB.Setting.map_centralizer_eq_range_inf hψ, hA, hrange]
+  · rw [map_centralizer_eq_range_inf hψ, hA, hrange]
     ext y
     simp only [cubeCent, Subgroup.mem_inf]
     tauto
@@ -337,7 +339,7 @@ theorem isSolvable_centralizer_of_not_toral
     rintro ⟨g, hg, h⟩
     exact hT ⟨g⁻¹, inv_mem hg, fun x hx => by rw [inv_inv]; exact h x hx⟩
   obtain ⟨g, hg, hcube⟩ := ScalarReach.exists_conj_cubeE_le_of_not_toral
-    (CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite F 2)
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure F 2)
     hζ hEG hEcomm hEexp hnt
   refine isSolvable_centralizer_of_cube_le_conjugate A hcomm hexp hζ ⟨⟨g, hg⟩, ?_⟩ hNPC
   rw [← Subgroup.map_map]

@@ -11,22 +11,6 @@ open DihedralGroup Subgroup
 
 variable {n : ℕ}
 
-theorem card_center_dihedral (hn : 4 ≤ n) (heven : Even n) :
-    Nat.card (center (DihedralGroup n)) = 2 := by
-  have : NeZero n := ⟨by omega⟩
-  rw [DihedralGroup.center_eq_closure_of_even_ne_two heven (by omega), Nat.card_zpowers]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply orderOf_eq_prime
-  · rw [DihedralGroup.r_pow, DihedralGroup.one_def]
-    congr 1
-    obtain ⟨m, rfl⟩ := heven
-    rw [show (m + m) / 2 = m by omega, ← Nat.cast_mul, show m * 2 = m + m by ring,
-      ZMod.natCast_self]
-  · rw [DihedralGroup.one_def, ne_eq, DihedralGroup.r.injEq, ZMod.natCast_eq_zero_iff]
-    intro h
-    have := Nat.le_of_dvd (by omega) h
-    omega
-
 theorem r_half_mem_center (heven : Even n) :
     r ((n / 2 : ℕ) : ZMod n) ∈ center (DihedralGroup n) := by
   rw [mem_center_iff]

@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3Pump306bc
 public import CFSG.GH74.Generic.BProg.B3.S3Obs32Conj
 public import CFSG.GH74.Generic.S3.LyDiagA
 public import CFSG.GH74.Generic.S1.SL2Facts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -123,8 +125,8 @@ theorem not_bar_le (h : Setup30 G x K A y) {H Λ : Subgroup G}
     rw [hpb, ← map_mul]
     have : (⟨b, hbC⟩ * ⟨b, hbC⟩ : ↥(centralizer ({y} : Set G))) = 1 := Subtype.ext hb2
     rw [this, map_one]
-  have hpa1 : pa ≠ 1 := fun e => ha1 (eq_one_of_proj_eq_one_of_sq haC e ha2)
-  have hpb1 : pb ≠ 1 := fun e => hb1 (eq_one_of_proj_eq_one_of_sq hbC e hb2)
+  have hpa1 : pa ≠ 1 := fun e => ha1 (Thm9S45Fusion.eq_one_of_proj_one_sq haC e ha2)
+  have hpb1 : pb ≠ 1 := fun e => hb1 (Thm9S45Fusion.eq_one_of_proj_one_sq hbC e hb2)
   have hcomm' : pa * pb = pb * pa := by
     rw [hpa, hpb, ← map_mul, ← map_mul]
     congr 1
@@ -140,7 +142,7 @@ theorem not_bar_le (h : Setup30 G x K A y) {H Λ : Subgroup G}
     have h1 : proj y ⟨a * b, habC⟩ = 1 := by
       have : (⟨a * b, habC⟩ : ↥(centralizer ({y} : Set G))) = ⟨a, haC⟩ * ⟨b, hbC⟩ := rfl
       rw [this, map_mul, ← hpa, ← hpb, ← e, hpa2]
-    have hab1 : a * b = 1 := eq_one_of_proj_eq_one_of_sq habC h1 hab2
+    have hab1 : a * b = 1 := Thm9S45Fusion.eq_one_of_proj_one_sq habC h1 hab2
     exact hab (mul_left_cancel (hab1.trans ha2.symm)).symm
   have hPrank : 2 ≤ CFSG.pRank 2 ↥(barSub y (Ly K y)) :=
     S3OuterCore.two_le_pRank_of_invols (P := ↥(barSub y (Ly K y)))
@@ -176,7 +178,7 @@ theorem le_cSec_of_stable (hG : Gen4 G) {t : G} (hty : t ∈ centralizer ({y} : 
       refine ObsPump.mem_cSec_of_bar_comm hH hgC (fun l hl => ?_)
       have hgL : barMk ↥Y' ⟨g, hgC⟩ ∈ L :=
         hΛL ⟨⟨g, hgC⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
-      exact S3Pump306.comm_of_commutator_eq_bot hcomm _ hgL l hl
+      exact mul_comm_of_commutator_bot hcomm _ hgL l hl
   ·
     exfalso
     have hs := S3.eq_or_eq_conj_of_gen4 (gen4_barQ hG y) hL hne hHb

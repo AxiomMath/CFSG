@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Frobenius
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBetaCA
 public import CFSG.Quasithin.Background.Asc81cTenFourA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule_3
 
 public section
 
@@ -71,50 +73,13 @@ private theorem w16g_three_dvd_component (hW : ∀ w : W, w * w = 1)
       hEcomm d (hD.1 hd) z' (Subgroup.zpowers_le.mpr hyE hz')
     rw [← MulAut.mul_apply, hcomm, MulAut.mul_apply, hm.2 d hd]
   have hfix : (M ⊓ fixV D) ⊓ fixV (Subgroup.zpowers y) = ⊥ := by
-    rw [inf_assoc, ← w16g_fixV_sup D (Subgroup.zpowers y), hsup, hMfix]
+    rw [inf_assoc, ← RankThree.S4Free.Stell.fixV_sup_eq_inf D (Subgroup.zpowers y), hsup, hMfix]
   have hdvd := dParam_dvd_rk hW2 Nat.prime_seven (by norm_num) hyord
     (fun m hm => hUy y (Subgroup.mem_zpowers y) m hm) hfix
   have hdp : dParam 7 = 3 := by
     rw [dParam]
     exact orderOf_eq_prime (by decide) (by decide)
   rwa [hdp] at hdvd
-
-private theorem w16g_component_le_commSub (hW : ∀ w : W, w * w = 1)
-    {z : MulAut W} (hz : orderOf z = 7) {E : Subgroup (MulAut W)} {M : Subgroup W}
-    (hMstab : StableUnder E M) (hMfix : M ⊓ fixV E = ⊥)
-    (hEcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hzE : z ∈ E)
-    {D : Subgroup (MulAut W)}
-    (hD : D ∈ CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes 7 E)
-    (hzhyp : Subgroup.zpowers z ∈
-      CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes 7 E)
-    (hDz : D ≠ Subgroup.zpowers z) :
-    M ⊓ fixV D ≤ commSub ⊤ (Subgroup.zpowers z) := by
-  classical
-  have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
-  have hW2 : ∀ w : W, w ^ 2 = 1 := fun w => by rw [pow_two]; exact hW w
-  have hZodd : Odd (Nat.card ↥(Subgroup.zpowers z)) := by
-    rw [Nat.card_zpowers, hz]
-    norm_num
-  have hsup : D ⊔ Subgroup.zpowers z = E :=
-    CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.sup_eq_of_hyperplanes hD hzhyp hDz
-  have hUstab : StableUnder (Subgroup.zpowers z) (M ⊓ fixV D) := by
-    intro y hy m hm
-    rw [Subgroup.mem_inf] at hm ⊢
-    refine ⟨hMstab y (Subgroup.zpowers_le.mpr hzE hy) m hm.1, ?_⟩
-    rw [mem_fixV] at hm ⊢
-    intro d hd
-    have hcomm : d * y = y * d :=
-      hEcomm d (hD.1 hd) y (Subgroup.zpowers_le.mpr hzE hy)
-    rw [← MulAut.mul_apply, hcomm, MulAut.mul_apply, hm.2 d hd]
-  have hfix : (M ⊓ fixV D) ⊓ fixV (Subgroup.zpowers z) = ⊥ := by
-    rw [inf_assoc, ← w16g_fixV_sup D (Subgroup.zpowers z), hsup, hMfix]
-  have hdec := CFSG.Quasithin.B1.coprime_decomp hW2 hZodd hUstab
-  have hEq : M ⊓ fixV D = commSub (M ⊓ fixV D) (Subgroup.zpowers z) := by
-    have h := hdec.1
-    rw [hfix, bot_sup_eq] at h
-    exact h.symm
-  calc M ⊓ fixV D = commSub (M ⊓ fixV D) (Subgroup.zpowers z) := hEq
-    _ ≤ commSub ⊤ (Subgroup.zpowers z) := commSub_mono le_top le_rfl
 
 omit [Finite W] in
 private theorem w16g_mem_hyperplanes_of_card {E D : Subgroup (MulAut W)}
@@ -178,10 +143,10 @@ theorem s134_E_components (hW : ∀ w : W, w * w = 1) {t x x' : MulAut W} (ht : 
   have hMstab : StableUnder E M := fun e he u hu => CFSG.Quasithin.Asc81c.commSub_stable' he hu
   have hME : commSub M E = M := by
     rw [hM]
-    exact CFSG.Quasithin.Asc81c.commSub_commSub_eq' hW2 hEodd
+    exact EmptyFaithfulMultiple.L15412.commSub_commSub_eq hW2 hEodd
   have hMfix : M ⊓ fixV E = ⊥ := by
     rw [hM, inf_comm]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hEodd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hEodd
   have hdecomp :=
     inf_fixV_hyperplane_decomposition (W := W) hW2 Nat.prime_seven (by norm_num) E hEelem hMstab hME
   let U : CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes 7 E → Subgroup W :=
@@ -270,7 +235,7 @@ theorem s134_E_components (hW : ∀ w : W, w * w = 1) {t x x' : MulAut W} (ht : 
     exact sup_comm X' X
   have hMmap : M.map t.toMonoidHom = M := by
     rw [hM]
-    have h := CFSG.Quasithin.Asc81c.commSub_map_conj E t
+    have h := UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj E t
     rw [hEconj] at h
     exact h.symm
   let DX : CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes 7 E := ⟨X, hXhyp⟩
@@ -278,7 +243,7 @@ theorem s134_E_components (hW : ∀ w : W, w * w = 1) {t x x' : MulAut W} (ht : 
   have hDXX' : DX ≠ DX' := fun h => hX_ne_X' (congrArg Subtype.val h)
   have hdisj : Disjoint (U DX) (U DX') := hUind.pairwiseDisjoint hDXX'
   have hfixmap : (fixV X).map t.toMonoidHom = fixV X' := by
-    have h := CFSG.Quasithin.Asc81c.fixV_map_conj X t
+    have h := Quasithin.fixV_map_conj_eq X t
     rw [hXmap] at h
     exact h.symm
   have hGmap : (U DX).map t.toMonoidHom = U DX' := by
@@ -313,9 +278,9 @@ theorem s134_E_components (hW : ∀ w : W, w * w = 1) {t x x' : MulAut W} (ht : 
       exact hx_notin_x' (hX' ▸ hxX')
     exact hx_notin_X' hxX'
   have hGX_le : U DX ≤ commSub ⊤ (Subgroup.zpowers z) :=
-    w16g_component_le_commSub hW hzord hMstab hMfix hEcomm hzE hXhyp hzhyp hXz
+    f4d2_component_le_commSub hW hzord hMstab hMfix hEcomm hzE hXhyp hzhyp hXz
   have hGX'_le : U DX' ≤ commSub ⊤ (Subgroup.zpowers z) :=
-    w16g_component_le_commSub hW hzord hMstab hMfix hEcomm hzE hX'hyp hzhyp hX'z
+    f4d2_component_le_commSub hW hzord hMstab hMfix hEcomm hzE hX'hyp hzhyp hX'z
   have hsum_two : rk ↥(U DX ⊔ U DX') = 2 * rk ↥(U DX) := by
     have h := rk_sup_add_rk_inf (U DX) (U DX')
     rw [hdisj.eq_bot, rk_bot, add_zero] at h
@@ -396,7 +361,7 @@ theorem s134_E_components (hW : ∀ w : W, w * w = 1) {t x x' : MulAut W} (ht : 
       · simpa [U, DX', hM, hE, hX, hX'] using (hrank_eq.symm.trans hr3)
       · intro D hD hDx hDx' hDz
         have hD_le : U ⟨D, hD⟩ ≤ commSub ⊤ (Subgroup.zpowers z) :=
-          w16g_component_le_commSub hW hzord hMstab hMfix hEcomm hzE hD hzhyp hDz
+          f4d2_component_le_commSub hW hzord hMstab hMfix hEcomm hzE hD hzhyp hDz
         have hDXne : DX ≠ ⟨D, hD⟩ := by
           intro h
           exact hDx (hX ▸ (congrArg Subtype.val h).symm)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.TriangleLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,12 +11,6 @@ open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.LeviQuot CFSG.Timmesfeld.ARS.Natura
 open scoped Matrix
 
 variable {G : Type*} [Group G] {Δ : Set (Subgroup G)}
-
-theorem diagElt_pow {K : Type*} [Field K] (c : Kˣ) (j : ℕ) :
-    diagElt c ^ j = diagElt (c ^ j) := by
-  induction j with
-  | zero => rw [pow_zero, pow_zero, diagElt_one]
-  | succ j ih => rw [pow_succ, ih, diagElt_mul_diagElt, pow_succ]
 
 theorem conjSub_pow_eq {H : Subgroup G} {h : G} (hH : conjSub H h = H) (j : ℕ) :
     conjSub H (h ^ j) = H := by
@@ -148,7 +143,7 @@ theorem exists_coords [Finite G] (hq : 4 ≤ Nat.card A) {e₀ : G} (he₀ : e�
     have h2 := Subgroup.mem_center_iff.1 ((QuotientGroup.eq_one_iff s).1 h1)
     apply S.tri.ne
     rw [← S.conjSub_partnerElt he₀ he₀1]
-    refine (Aux.conjSub_eq_of_commute fun a ha => ?_).symm
+    refine (ARS.conjSub_of_forall_commute fun a ha => ?_).symm
     have hAY : A ≤ A ⊔ E ⊔ B := le_sup_left.trans le_sup_left
     exact (congrArg Subtype.val (h2 ⟨a, hAY ha⟩)).symm
   have hF : ∀ c, ∃ f : ↥(A ⊔ E ⊔ B), (f : G) ∈ graph A t ∧
@@ -189,7 +184,7 @@ theorem exists_coords [Finite G] (hq : 4 ≤ Nat.card A) {e₀ : G} (he₀ : e�
       rw [hk] at hq
       norm_num at hq
     have hcardT : T.ncard = Nat.card A := by
-      rw [hT, hinj.ncard_image, ← S.card_graph, ← card_subgroupOf_of_le S.graph_le_sup]
+      rw [hT, hinj.ncard_image, ← S.card_graph, ← natCard_subgroupOf_eq_natCard_of_le S.graph_le_sup]
       rfl
     have hcardR : (Set.range fun c : GaloisField 2 k => θ ![0, c]).ncard = Nat.card A := by
       rw [Set.ncard_range_of_injective, GaloisField.card 2 k hk0, hk]
@@ -258,7 +253,7 @@ theorem exists_torus [Finite G] (hq : 4 ≤ Nat.card A) :
       QuotientGroup.mk' (Subgroup.center ↥(A ⊔ E ⊔ B)) (h₀ ^ j * m * (h₀ ^ j)⁻¹) := by
     intro j m v hv
     have h1 := hθ.map_mulVec (φ.symm (diagElt μ) ^ j) v
-    rw [map_pow, hφx₀, diagElt_pow, diagElt_mulVec] at h1
+    rw [map_pow, hφx₀, RankThree.GF2n.Stroth80.LBFrame.pow_diagElt, diagElt_mulVec] at h1
     rw [h1, map_mul, map_mul, map_inv, map_pow, hh₀, ← hv]
     simp
   set s : ↥(A ⊔ E ⊔ B) := ⟨partnerElt A E B e₀, hNY hsN⟩ with hs_def
@@ -305,7 +300,7 @@ theorem exists_torus [Finite G] (hq : 4 ≤ Nat.card A) :
       rw [conjSub_conj_eq hhA hsB, hBh]
     have hm : conjSub A ((partnerElt A E B e₀)⁻¹ * ((h₀ : G) * partnerElt A E B e₀ *
         (h₀ : G)⁻¹)) = A := by
-      have h2 := Aux.conjSub_conjSub_inv A (partnerElt A E B e₀)
+      have h2 := RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' A (partnerElt A E B e₀)
       rw [hsB] at h2
       rw [conjSub_mul, h1, h2]
     have hmN : (partnerElt A E B e₀)⁻¹ * ((h₀ : G) * partnerElt A E B e₀ * (h₀ : G)⁻¹) ∈

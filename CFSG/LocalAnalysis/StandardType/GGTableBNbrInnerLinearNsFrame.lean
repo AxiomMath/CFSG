@@ -2,22 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSL
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMonomialIrred
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open Polynomial
-
-theorem exists_irreducible_dvd_cyclotomic {K : Type} [Field K] {p : ℕ} (hp : p.Prime) :
-    ∃ g : Polynomial K, Irreducible g ∧ g ∣ Polynomial.cyclotomic p K := by
-  have hne : ¬ IsUnit (cyclotomic p K) := by
-    rw [Polynomial.isUnit_iff_degree_eq_zero,
-      degree_eq_natDegree (cyclotomic_ne_zero p K), natDegree_cyclotomic, Nat.totient_prime hp]
-    have := hp.two_le
-    norm_cast
-    omega
-  exact WfDvdMonoid.exists_irreducible_factor hne (cyclotomic_ne_zero p K)
 
 theorem galExp_ne_bot {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hpK0 : (p : K) ≠ 0)
     (hpK : ¬ p ∣ Nat.card K - 1) (g : Polynomial K) [Fact (Irreducible g)]

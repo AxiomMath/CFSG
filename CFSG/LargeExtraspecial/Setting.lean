@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -246,3 +248,135 @@ theorem dvd_card_mulAut_of_dvd_card_M (h : 45 ∣ Nat.card S.M) :
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.AS35QIx
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+public theorem _root_.CFSG.GF2Type.Smith1979.IdxFour.coe_mul_self_O {σ : S.O} (h : σ * σ = 1) :
+    (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) * (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) = 1 :=
+  congrArg Subtype.val h
+
+end CFSG.LargeExtraspecial.AS35QIx
+
+namespace CFSG.LargeExtraspecial.GLR.Config
+open Subgroup
+variable {G : Type*} [Group G] [Finite G] {S : Setting G}
+
+public theorem _root_.CFSG.LargeExtraspecial.S4.apply_inv_apply_O (x : S.O) (v : S.Qt) :
+    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
+  LinearEquiv.apply_symm_apply _ v
+
+end CFSG.LargeExtraspecial.GLR.Config
+
+namespace CFSG.LargeExtraspecial.GLR.Config
+open Subgroup
+variable {G : Type*} [Group G] [Finite G] {S : Setting G}
+
+public theorem _root_.CFSG.LargeExtraspecial.S4.inv_apply_apply_O (x : S.O) (v : S.Qt) :
+    ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
+  LinearEquiv.symm_apply_apply _ v
+
+end CFSG.LargeExtraspecial.GLR.Config
+
+namespace CFSG.LargeExtraspecial.S14.SME
+variable {G : Type} [Group G]
+
+public theorem ne_one_of_isConj (S : Setting G) {x : G} (hx : IsConj S.z x) : x ≠ 1 := by
+  rintro rfl
+  exact S.z_ne_one (isConj_one_left.mp hx)
+
+end CFSG.LargeExtraspecial.S14.SME
+
+namespace CFSG.GF2Type.Smith1979.W4C2.Dual
+open Subgroup
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+public theorem apply_mul (x y : S.O) (v : S.Qt) :
+    ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
+      (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := rfl
+
+end CFSG.GF2Type.Smith1979.W4C2.Dual
+
+namespace CFSG.LargeExtraspecial.GLR
+open Subgroup
+open Module
+variable {G : Type*} [Group G] [Finite G] {S : Setting G}
+
+omit [Finite G] in
+public theorem two_vec (v : S.Qt) : v + v = 0 := by
+  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
+
+end CFSG.LargeExtraspecial.GLR
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open Subgroup
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G] (S : Setting G) {g : G}
+
+omit [Finite G] in
+public theorem not_exists_conj_mul_z (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) :
+    ¬ ∃ y ∈ S.QG, y * (g * S.z * g⁻¹) * y⁻¹ = g * S.z * g⁻¹ * S.z := by
+  rintro ⟨y, -, hy⟩
+  apply hxz
+  rw [← hy]
+  exact (isConj_iff.mpr ⟨g, rfl⟩).trans (isConj_iff.mpr ⟨y, rfl⟩)
+
+end CFSG.GF2Type.SmithTypeE.E7
+
+namespace CFSG.Quasithin.H13.AS91
+open Subgroup
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_zpowers_z_cases (S : Setting G) {c : G} (hc : c ∈ zpowers S.z) :
+    c = 1 ∨ c = S.z := by
+  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
+  rw [← zpow_mod_orderOf, S.orderOf_z]
+  rcases Int.emod_two_eq_zero_or_one k with h | h
+  · left
+    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
+  · right
+    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
+
+end CFSG.Quasithin.H13.AS91
+
+namespace CFSG.LargeExtraspecial.AS35QTh
+open Subgroup
+open QuadraticMap
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GF2Type.Smith1979.W4O83.q_apply_O {S : Setting G} (s : S.O) (v : S.Qt) :
+    S.q ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = S.q v :=
+  TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp s.2 v
+
+end CFSG.LargeExtraspecial.AS35QTh
+
+namespace CFSG.LargeExtraspecial.GLR.Config
+open Subgroup
+variable {G : Type*} [Group G] [Finite G] {S : Setting G}
+
+public theorem ρ_mem_Mbar (g : S.M) : S.ρ g ∈ S.Mbar := ⟨g, rfl⟩
+
+end CFSG.LargeExtraspecial.GLR.Config
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open Subgroup
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mbar_conj (S : Setting G) {c x : G} (hc : c ∈ S.M) (hx : x ∈ S.M) :
+    (⟨S.ρ ⟨c, hc⟩, ⟨⟨c, hc⟩, rfl⟩⟩ : S.Mbar) * ⟨S.ρ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩ *
+        (⟨S.ρ ⟨c, hc⟩, ⟨⟨c, hc⟩, rfl⟩⟩ : S.Mbar)⁻¹ =
+      ⟨S.ρ ⟨c * x * c⁻¹, S.M.mul_mem (S.M.mul_mem hc hx) (S.M.inv_mem hc)⟩,
+        ⟨⟨c * x * c⁻¹, S.M.mul_mem (S.M.mul_mem hc hx) (S.M.inv_mem hc)⟩, rfl⟩⟩ := by
+  apply Subtype.ext
+  show S.ρ ⟨c, hc⟩ * S.ρ ⟨x, hx⟩ * (S.ρ ⟨c, hc⟩)⁻¹ = _
+  rw [← map_inv, ← map_mul, ← map_mul]
+  rfl
+
+end CFSG.GF2Type.SmithTypeE.E7

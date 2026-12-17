@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D2Z15
 public import CFSG.Quasithin.Background.D2Z13
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -64,13 +65,6 @@ theorem iSup_commV_eq_top (hV : ∀ v : V, v ^ 2 = 1) {s : ℕ} {Pi : Fin s → 
   rw [d.vsup]
   exact hdir
 
-theorem two_mul_le_of_dvd_of_ne {d n : ℕ} (hn : 0 < n) (hd : d ∣ n) (hne : d ≠ n) : 2 * d ≤ n := by
-  obtain ⟨m, rfl⟩ := hd
-  rcases m with _ | _ | m
-  · omega
-  · simp at hne
-  · nlinarith
-
 omit [Finite V] in
 theorem K_le_stab {s : ℕ} {Pi : Fin s → Subgroup (MulAut V)} :
     ∀ i, (X ⊓ ⨅ j, Subgroup.normalizer (Pi j : Set (MulAut V))) ≤ stabSub (commV (Pi i)) := by
@@ -97,7 +91,7 @@ theorem X_card_bound (hV : ∀ v : V, v ^ 2 = 1) {r : ℚ} (hq : qhatOf X = (r :
     obtain ⟨g, hgK, hg1, hg2, hgr⟩ := exists_transvection_of_card_eq hV hs d.vindep htop d.rk_eq
       (K_le_stab (X := X) (Pi := Pi)) hcard
     exact not_transvection hV hq hr (hgK.1) hg1 hg2 hgr
-  exact two_mul_le_of_dvd_of_ne (by positivity) hdvd hne
+  exact two_mul_le_of_dvd_ne (by positivity) hdvd hne
 
 theorem hcomm_of_hall (hV : ∀ v : V, v ^ 2 = 1) (h : D217Hyp X r)
     (hall : ∀ B ∈ QhatStar X, D214Hyp X B r) :

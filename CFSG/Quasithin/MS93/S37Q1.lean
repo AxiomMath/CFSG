@@ -183,7 +183,7 @@ theorem comm_T1_mem_of_ne (hT : C.T0bar = Q₁ F) (θ : MulAut ↥(T1 M T L))
   obtain ⟨z₁, hz₁K, hz₁, hρz₁⟩ := (C.mem_rhoIm).1
     (hE.symm ▸ (transv_mem_X₂ s : transv (e₁ F) s ∈ X₂ F))
   obtain ⟨u₁, hu₁⟩ := C.N.co_surj (f₁ F)
-  have hz₁Q : z₁ ∈ Qt M θ := tImage_mono' θ C.Uq_le_pCore hz₁
+  have hz₁Q : z₁ ∈ Qt M θ := S36.tImage_mono θ C.Uq_le_pCore hz₁
   have hy₁U := C.comm_mem_Uq_of_mem (C.sup_le_M hz₁K) u₁.2
   have hy₁ := C.co_comm_rho hz₁K u₁.2 hy₁U
   rw [show (⟨(u₁ : G), u₁.2⟩ : ↥(Uq M T L)) = u₁ from rfl, hu₁, hρz₁, transv_mulVec,
@@ -240,7 +240,7 @@ theorem rho_mem_X₂_of_comm (hq : 2 < Nat.card F) (θ : MulAut ↥(T1 M T L))
       rw [e]
       exact (tImage θ (T ⊓ L)).mul_mem ht'T0
         (C.conj_mem_T0t θ (C.Uq_le_T1 u.2) ((tImage θ (T ⊓ L)).inv_mem ht'T0))
-    have hrT0 : r ∈ tImage θ (T ⊓ L) := tImage_mono' θ hUL ((C.Rt_le_inf θ hr).2)
+    have hrT0 : r ∈ tImage θ (T ⊓ L) := S36.tImage_mono θ hUL ((C.Rt_le_inf θ hr).2)
     have hdT0 : d ∈ tImage θ (T ⊓ L) := by
       have e : d = r⁻¹ * ⁅(t' : G), (u : G)⁆ := by
         rw [← hrd]
@@ -248,14 +248,14 @@ theorem rho_mem_X₂_of_comm (hq : 2 < Nat.card F) (θ : MulAut ↥(T1 M T L))
       rw [e]
       exact (tImage θ (T ⊓ L)).mul_mem ((tImage θ (T ⊓ L)).inv_mem hrT0) hT0
     have hdA : d ∈ tImage θ (Uq M T L ⊓ Subgroup.centralizer (L : Set G)) := by
-      refine tImage_mono' θ ?_ (mem_tImage_inf θ hdT0 hd)
+      refine S36.tImage_mono θ ?_ (mem_tImage_inf θ hdT0 hd)
       rintro y ⟨⟨hyT, hyL⟩, hyQ, hyC⟩
       refine ⟨?_, hyC⟩
       rw [← C.T_inf_L_inf_pCore]
       exact ⟨⟨hyT, hyL⟩, hyQ⟩
     have hdR : d ∈ Rt M T L θ := by
       rw [← C.tImage_Rt θ]
-      exact tImage_mono' θ (C.A_le_Rt hq θ⁻¹ hE') hdA
+      exact S36.tImage_mono θ (C.A_le_Rt hq θ⁻¹ hE') hdA
     rw [← hrd]
     exact (Rt M T L θ).mul_mem hr hdR
   obtain ⟨hcU', hco⟩ := (C.mem_Usub).1 (C.Rt_le_Usub θ hE hR)
@@ -455,7 +455,7 @@ theorem not_Rt_le_Dt (hq : 2 < Nat.card F) (θ : MulAut ↥(T1 M T L))
   set A := Uq M T L ⊓ Subgroup.centralizer (L : Set G) with hA
   have hRA : Rt M T L θ ≤ tImage θ A := by
     intro r hr
-    refine tImage_mono' θ ?_ (mem_tImage_inf θ (C.Rt_le_inf θ hr).2 (h hr))
+    refine S36.tImage_mono θ ?_ (mem_tImage_inf θ (C.Rt_le_inf θ hr).2 (h hr))
     rintro x ⟨hxU, -, hxC⟩
     exact ⟨hxU, hxC⟩
   have hcard : Nat.card ↥(Rt M T L θ) ≤ Nat.card ↥A := by

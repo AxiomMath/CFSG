@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.GoldschmidtU43EEnd2
 public import CFSG.Quasithin.H13.GoldschmidtU43Assembly
 public import CFSG.Quasithin.H13.GoldschmidtU43ModOne
 public import CFSG.GH74.GLS.Stage12.McLEndgame
+import CFSG.Shared.ClassicalGroups.Unitary.Simple_2
 
 public section
 
@@ -17,7 +18,7 @@ theorem u43Endgame_of_oneClass (h : X0OneClass) : U43Endgame := by
   by_contra hXtop
   have h' : ∀ u v : X₀, orderOf u = 2 → orderOf v = 2 → IsConj u v := h
   have hs : IsSimpleGroup ↥X := by
-    have := isSimpleGroup_X₀
+    have := EvenSporadicStandard.TwoFi22.DS81.isSimpleGroup_X₀
     exact MulEquiv.isSimpleGroup e
   have hzo : orderOf z = 2 := hz.orderOf_z
   have hzH : z ∈ Hz z := Subgroup.mem_centralizer_singleton_iff.mpr rfl

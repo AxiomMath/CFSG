@@ -27,34 +27,6 @@ theorem pkp_mem_closure_of_subprods :
       exact mul_mem (subset_closure (List.mem_cons_self ..))
         (hle (pkp_mem_closure_of_subprods S g' hg'))
 
-theorem comm_of_mem_closure {M : Type*} [Group M] {S : Set M}
-    (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    ∀ x ∈ closure S, ∀ y ∈ closure S, x * y = y * x := by
-  have h1 : closure S ≤ centralizer S := closure_le _ |>.2 fun x hx =>
-    mem_centralizer_iff.2 fun y hy => hcomm y hy x hx
-  have h2 : closure S ≤ centralizer (closure S : Set M) := closure_le _ |>.2 fun x hx =>
-    mem_centralizer_iff.2 fun y hy => (mem_centralizer_iff.1 (h1 hy) x hx).symm
-  intro x hx y hy
-  exact mem_centralizer_iff.1 (h2 hy) x hx
-
-theorem isPGroup_two_closure {M : Type*} [Group M] {S : Set M} (hinv : ∀ x ∈ S, x * x = 1)
-    (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) : IsPGroup 2 (closure S) := by
-  have hsq : ∀ g ∈ closure S, g * g = 1 := by
-    intro g hg
-    induction hg using closure_induction with
-    | mem x hx => exact hinv x hx
-    | one => exact mul_one 1
-    | mul x y hx hy ihx ihy =>
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [comm_of_mem_closure hcomm y hy x hx]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [ihx, ihy, one_mul]
-    | inv x hx ihx => rw [← mul_inv_rev, ihx, inv_one]
-  intro g
-  refine ⟨1, ?_⟩
-  rw [pow_one, sq]
-  exact Subtype.ext (hsq g g.2)
-
 theorem hN_of_chkP (hn : n < 16777216) (hw : n + 1 < 2 ^ wd n) {p : ℕ} (hp : p.Prime) {H : Subgroup (Equiv.Perm (Fin n))}
     {xs : List (VP n)} (hxs : ∀ x ∈ xs, pkp x ∈ H) (c : VP n) {L : List (VP n)}
     (h : chkP n (wd n) p ((subprodsV (xs.map (conjV (invV c)))).tail.map Subtype.val)
@@ -94,3 +66,16 @@ theorem hN_of_chkP (hn : n < 16777216) (hw : n + 1 < 2 ^ wd n) {p : ℕ} (hp : p
 end CFSG.KS.Ivk8NormP
 
 end
+
+namespace CFSG.KS.Ivk8NormP.J3
+open CFSG.Certificates.Kernel.PkEnum
+open CFSG.KS.Ivk8Norm
+open CFSG.Sporadic.Schreier
+open CFSG.Certificates
+set_option maxRecDepth 400000
+
+public theorem ordV_certificate_base {n : ℕ} (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n)))
+    (words : List (List ℤ)) {k : ℕ} (base : Vector (Fin n) k) (hbase : base.toList.Nodup)
+    (Sc : List (VP n)) : ordV Sc (certificate hn gens words base hbase).base = ordV Sc base := rfl
+
+end CFSG.KS.Ivk8NormP.J3

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K14SporRows1
 import CFSG.HardMathSupport.Dickson.BMRows.CensusB3
 import CFSG.HardMathSupport.Dickson.BMRows.RowsB
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -56,7 +58,7 @@ theorem cardRow_B_of_seven_dvd
       · exact absurd (hi.trans bThreeRc_holds) hnot0
       · exact hi.trans bThreeRd_holds
     refine K14Spor.noCardComp_of_not_dvd ?_
-    rw [CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj hsc]
+    rw [natCard_centralizer_eq_of_isConj hsc]
     exact fun h => bThreeB_seven_free (h7.trans h)
 
 end CFSG.LocalAnalysis.GLTheoremA.H1420

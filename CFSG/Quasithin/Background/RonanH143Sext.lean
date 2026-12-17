@@ -20,8 +20,6 @@ open scoped Classical in
   S.card = 6 ∧ (∀ B ∈ S, B.card = 4) ∧ (∀ B ∈ S, ∀ B' ∈ S, B ≠ B' → Disjoint B B') ∧
     S.biUnion id = Finset.univ ∧ (∀ B ∈ S, ∀ B' ∈ S, B ≠ B' → IsOctR (B ∪ B'))
 
-theorem mem_golay_iff' (m : G6.PermMod 24) : m ∈ golayC ↔ Multiplicative.toAdd m ∈ C := Iff.rfl
-
 theorem toAdd_eSet (Y : Finset (Fin 24)) (i : Fin 24) :
     Multiplicative.toAdd (eSetR Y) i = if i ∈ Y then 1 else 0 := by
   unfold eSetR
@@ -32,15 +30,6 @@ theorem permAct_eSet (g : Equiv.Perm (Fin 24)) (Y : Finset (Fin 24)) :
   apply Multiplicative.toAdd.injective
   funext i
   simp [G6.permAct_apply, toAdd_eSet, Finset.mem_map_equiv, Equiv.Perm.inv_def]
-
-theorem permAct_mem_golay_iff {g : Equiv.Perm (Fin 24)} (hg : g ∈ CFSG.Monster.Code.AutPerm)
-    (c : G6.PermMod 24) : G6.permAct 24 g c ∈ golayC ↔ c ∈ golayC := by
-  have hinv := (mem_AutPerm_iff.1 (inv_mem hg) (Multiplicative.toAdd c))
-  have e : Multiplicative.toAdd (G6.permAct 24 g c) = Multiplicative.toAdd c ∘ ⇑g⁻¹ := by
-    funext i
-    rfl
-  rw [mem_golay_iff', mem_golay_iff', e]
-  exact hinv.symm
 
 theorem isOct_map_iff {g : Equiv.Perm (Fin 24)} (hg : g ∈ CFSG.Monster.Code.AutPerm)
     (O : Finset (Fin 24)) : IsOctR (O.map g.toEmbedding) ↔ IsOctR O := by
@@ -244,7 +233,7 @@ theorem sextStd_isOct_maskSet {m : ℕ} (hc : (maskSet m).card = 8) (hs : syndM 
     IsOctR (maskSet m) := by
   unfold IsOctR
   refine ⟨hc, ?_⟩
-  rw [mem_golay_iff', sextStd_toAdd_eSet, bvec_mem_C_iff]
+  rw [H158N.mem_golay_iff', sextStd_toAdd_eSet, bvec_mem_C_iff]
   exact hs
 
 theorem sextStd_isOct_of_union {X Y : Finset (Fin 24)} {m : ℕ} (hXY : X ∪ Y = maskSet m)

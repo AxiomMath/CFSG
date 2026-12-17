@@ -42,28 +42,11 @@ private theorem e6tRank_mem_co_classSet {l : List Vec} {v : Vec} (hv : v ∈ l)
     rw [e6tRank_ofFn_zro v hlen]; exact hv
   · rw [e6tRank_co_eq_qv_ofFn, e6tRank_ofFn_zro v hlen]
 
-private theorem e6tRank_mem_span_range_of_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {b : ι → (Fin Tag.E6.rank → ℚ)} {x : Fin Tag.E6.rank → ℚ} {c : ι → ℚ}
-    (h : x = ∑ j, c j • b j) : x ∈ Submodule.span ℚ (Set.range b) := by
-  rw [h]
-  exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-
-private theorem e6tRank_forall_mem_of_all_decide {l : List Vec} {P : Vec → Prop} [DecidablePred P]
-    (h : (l.all fun v => decide (P v)) = true) : ∀ v ∈ l, P v :=
-  fun v hv => of_decide_eq_true ((List.all_eq_true.1 h) v hv)
-
 private def e6tRank_coordProj {ι : Type*} (σ : ι → Fin Tag.E6.rank) :
     (Fin Tag.E6.rank → ℚ) →ₗ[ℚ] (ι → ℚ) where
   toFun x := fun i => x (σ i)
   map_add' x y := by funext i; rfl
   map_smul' a x := by funext i; rfl
-
-private theorem e6tRank_linearIndependent_of_submatrix {n : ℕ}
-    (b : Fin n → (Fin Tag.E6.rank → ℚ)) (σ : Fin n → Fin Tag.E6.rank)
-    (hdet : Matrix.det (fun i j => b i (σ j) : Matrix (Fin n) (Fin n) ℚ) ≠ 0) :
-    LinearIndependent ℚ b :=
-  LinearIndependent.of_comp (e6tRank_coordProj σ)
-    (Matrix.linearIndependent_rows_of_det_ne_zero hdet)
 
 private theorem e6tRank_co_sum_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ι → ℤ) (z : ι → (Fin Tag.E6.rank → ℤ)) :
@@ -107,7 +90,7 @@ private def e6tRank_coeffZA4 (v : Vec) : Fin 4 → ℤ :=
 
 private theorem e6tRank_hZA4 : ∀ v ∈ e6tRank_lA4_20,
     e6tRank_zro v = ∑ j, (e6tRank_coeffZA4 v j) • e6tRank_zro (e6tRank_bvecA4 j) :=
-  e6tRank_forall_mem_of_all_decide (by decide +kernel)
+  forall_mem_of_all_decide (by decide +kernel)
 
 private theorem e6tRank_hgenA4 : ∀ v ∈ e6tRank_lA4_20,
     e6tRank_qv v = ∑ j, ((e6tRank_coeffZA4 v j : ℤ) : ℚ) • e6tRank_bA4 j := by
@@ -128,12 +111,12 @@ private theorem e6tRank_hbSA4 : ∀ i, e6tRank_bA4 i ∈ e6tRank_co '' classSet 
     exact e6tRank_mem_co_classSet (by decide) (by decide)
 
 private theorem e6tRank_hbA4 : LinearIndependent ℚ e6tRank_bA4 := by
-  refine e6tRank_linearIndependent_of_submatrix e6tRank_bA4 (![0,2,3,1] : Fin 4 → Fin Tag.E6.rank) ?_
+  refine linearIndependent_of_submatrix e6tRank_bA4 (![0,2,3,1] : Fin 4 → Fin Tag.E6.rank) ?_
   decide +kernel
 
 private theorem e6tRank_compRank_A4 : compRank (classSet e6tRank_lA4_20) = 4 :=
   e6tRank_compRank_classSet_eq e6tRank_lA4_20 e6tRank_bA4 e6tRank_hbA4 e6tRank_hbSA4
-    (fun v hv => e6tRank_mem_span_range_of_sum (e6tRank_hgenA4 v hv))
+    (fun v hv => mem_span_range_of_sum (e6tRank_hgenA4 v hv))
 
 private def e6tRank_lA1_2 : List Vec := [[0,0,0,0,0,1],[0,0,0,0,0,-1]]
 
@@ -144,7 +127,7 @@ private def e6tRank_coeffZA1 (v : Vec) : Fin 1 → ℤ := ![v.getD 5 0]
 
 private theorem e6tRank_hZA1 : ∀ v ∈ e6tRank_lA1_2,
     e6tRank_zro v = ∑ j, (e6tRank_coeffZA1 v j) • e6tRank_zro (e6tRank_bvecA1 j) :=
-  e6tRank_forall_mem_of_all_decide (by decide +kernel)
+  forall_mem_of_all_decide (by decide +kernel)
 
 private theorem e6tRank_hgenA1 : ∀ v ∈ e6tRank_lA1_2,
     e6tRank_qv v = ∑ j, ((e6tRank_coeffZA1 v j : ℤ) : ℚ) • e6tRank_bA1 j := by
@@ -159,12 +142,12 @@ private theorem e6tRank_hbSA1 : ∀ i, e6tRank_bA1 i ∈ e6tRank_co '' classSet 
     exact e6tRank_mem_co_classSet (by decide) (by decide)
 
 private theorem e6tRank_hbA1 : LinearIndependent ℚ e6tRank_bA1 := by
-  refine e6tRank_linearIndependent_of_submatrix e6tRank_bA1 (![5] : Fin 1 → Fin Tag.E6.rank) ?_
+  refine linearIndependent_of_submatrix e6tRank_bA1 (![5] : Fin 1 → Fin Tag.E6.rank) ?_
   decide +kernel
 
 private theorem e6tRank_compRank_A1 : compRank (classSet e6tRank_lA1_2) = 1 :=
   e6tRank_compRank_classSet_eq e6tRank_lA1_2 e6tRank_bA1 e6tRank_hbA1 e6tRank_hbSA1
-    (fun v hv => e6tRank_mem_span_range_of_sum (e6tRank_hgenA1 v hv))
+    (fun v hv => mem_span_range_of_sum (e6tRank_hgenA1 v hv))
 
 private theorem e6tRank_classes_A4A1 :
     classes (reps.getD 1 []) = [e6tRank_lA4_20, e6tRank_lA1_2] := by

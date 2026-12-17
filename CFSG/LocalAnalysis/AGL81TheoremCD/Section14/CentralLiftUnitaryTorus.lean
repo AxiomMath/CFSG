@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CentralLiftDefs
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
 import CFSG.HardMathSupport.Seitz.TrialityEven.PhiPrimePm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -131,16 +132,6 @@ private lemma three_dvd_phi6 {q : ℕ} (h3 : 3 ∣ q + 1) :
       3 * (3 * k ^ 2 + 3 * k + 1) := by omega
   rw [h1, h2]
   exact dvd_mul_right 3 _
-
-private lemma cube_add_one_factor {q : ℕ} (hq : 1 ≤ q) :
-    q ^ 3 + 1 = (q + 1) * (q ^ 2 - q + 1) := by
-  obtain ⟨w, hw⟩ : ∃ w, q = w + 1 := ⟨q - 1, by omega⟩
-  rw [hw]
-  have h2 : (w + 1) ^ 2 - (w + 1) + 1 = w * (w + 1) + 1 := by
-    have e : (w + 1) ^ 2 = (w + 1) + w * (w + 1) := by ring
-    omega
-  rw [h2]
-  ring
 
 private lemma not_dvd_succ_of_dvd_phi6 {r q : ℕ} (_hr : r.Prime) (hr5 : 5 ≤ r)
     (hq : 2 ≤ q) (h : r ∣ q ^ 2 - q + 1) : ¬ r ∣ q + 1 := by

@@ -31,7 +31,7 @@ theorem reflection_coe {c : V7} {φ : Dual (ZMod 3) V7} (h : φ c = 2) :
     ((reflection h : V7 ≃ₗ[ZMod 3] V7) : V7 →ₗ[ZMod 3] V7) = LinearMap.id - φ.smulRight c := by
   apply LinearMap.ext
   intro v
-  rw [LinearEquiv.coe_coe, reflection_apply]
+  rw [LinearEquiv.coe_toLinearMap, reflection_apply]
   rfl
 
 theorem apply_eq_sum_coords (φ : Dual (ZMod 3) V7) (c : V7) :
@@ -52,12 +52,12 @@ theorem conj_reflection (g : V7 ≃ₗ[ZMod 3] V7) {c : V7} {φ : Dual (ZMod 3) 
     ∃ h' : (φ.comp (g : V7 →ₗ[ZMod 3] V7)) (g.symm c) = 2,
       g⁻¹ * reflection h * g = reflection h' := by
   have h' : (φ.comp (g : V7 →ₗ[ZMod 3] V7)) (g.symm c) = 2 := by
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, h]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, h]
   refine ⟨h', ?_⟩
   apply LinearEquiv.ext
   intro v
   rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_apply, reflection_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_coe, map_sub, map_smul]
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, map_sub, map_smul]
   change g.symm (g v) - φ (g v) • g.symm c = v - φ (g v) • g.symm c
   rw [LinearEquiv.symm_apply_apply]
 
@@ -82,9 +82,9 @@ theorem us_symm_apply {g : V7 ≃ₗ[ZMod 3] V7} {σ : Equiv.Perm (Fin 6)} {ε :
       intro j
       induction j using Fin.cases with
       | zero =>
-        rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ub_zero, hs0, map_smul, LinearMap.smul_apply]
+        rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, CFSG.StandardType.QTwoD6.K.CovS.ub_zero', hs0, map_smul, LinearMap.smul_apply]
       | succ n =>
-        rw [LinearMap.comp_apply, LinearEquiv.coe_coe, hs, LinearMap.smul_apply, us_ub, us_ub,
+        rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hs, LinearMap.smul_apply, us_ub, us_ub,
           ite_eq_right (Fin.succ_ne_zero _).symm, ite_eq_right (Fin.succ_ne_zero _).symm, smul_zero]
     rw [this, LinearMap.smul_apply, smul_eq_mul]
   · intro k
@@ -94,10 +94,10 @@ theorem us_symm_apply {g : V7 ≃ₗ[ZMod 3] V7} {σ : Equiv.Perm (Fin 6)} {ε :
       intro j
       induction j using Fin.cases with
       | zero =>
-        rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ub_zero, hs0, map_smul, ← ub_zero,
+        rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, CFSG.StandardType.QTwoD6.K.CovS.ub_zero', hs0, map_smul, ← CFSG.StandardType.QTwoD6.K.CovS.ub_zero',
           us_ub, us_ub, ite_eq_right (Fin.succ_ne_zero _), ite_eq_right (Fin.succ_ne_zero _), smul_zero]
       | succ n =>
-        rw [LinearMap.comp_apply, LinearEquiv.coe_coe, hs, us_ub, us_ub]
+        rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hs, us_ub, us_ub]
         simp only [Fin.succ_inj]
         by_cases hn : k = σ.symm n
         · subst hn
@@ -112,8 +112,8 @@ theorem comp_ub {g : V7 ≃ₗ[ZMod 3] V7} {σ : Equiv.Perm (Fin 6)} {ε : (ZMod
     (φ.comp (g : V7 →ₗ[ZMod 3] V7)) (ub 0) = (ε : ZMod 3) * φ (ub 0) ∧
       ∀ k : Fin 6, (φ.comp (g : V7 →ₗ[ZMod 3] V7)) (ub k.succ) = φ (ub (σ k).succ) := by
   refine ⟨?_, fun k => ?_⟩
-  · rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ub_zero, hg0, map_smul, smul_eq_mul]
-  · rw [LinearMap.comp_apply, LinearEquiv.coe_coe, hg]
+  · rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, CFSG.StandardType.QTwoD6.K.CovS.ub_zero', hg0, map_smul, smul_eq_mul]
+  · rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hg]
 
 end CFSG.StandardType.QTwoD6.K
 

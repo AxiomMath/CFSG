@@ -2,7 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.BMRows.Co2ElevenInputs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2Seven
-public import Certificates.Certificate17707
+import Certificates.Kernel.Co2Eleven.Glue
 
 public section
 
@@ -41,7 +41,7 @@ theorem co2Eleven_parts :
       (List.range 7).foldl (fun acc i => acc * (TT)[i]!.pts.size) 1 = cardCo2 () ∧
       Nat.count (fun p => sift TT LCC (Array.range 7) BB 0 (tupleOf YY 7 p) = true) 2300 ≤
         11 := by
-  have h := Certificates.certificate17707
+  have h := CertificateChecks.KernelCo2Eleven.eleven_ok
   unfold co2ElevenCheck co2ElevenOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, h6⟩, h7⟩, -⟩, -⟩, h10⟩, h11⟩, h12⟩, h13⟩,
@@ -58,20 +58,8 @@ theorem co2Eleven_parts :
 @[expose] noncomputable def gE (j : ℕ) : co2P :=
   CFSG.Sporadic.Fi23.slpG genG co2ElevenData.words j
 
-theorem rep_genE : ∀ z, Rep 2300 (co2Gens (co2T 0) (co2T 1) z) (genG z) := by
-  have h0 : Rep 2300 (co2T 0) gen0 := rep_co2T (by norm_num) rfl
-  have h1 : Rep 2300 (co2T 1) gen1 := rep_co2T (by norm_num) rfl
-  obtain ⟨hi0, hi1, -⟩ := co2Eleven_parts
-  intro z
-  unfold co2Gens genG
-  split_ifs
-  · exact h0
-  · exact h0.inv_of_invOK hi0
-  · exact h1
-  · exact h1.inv_of_invOK hi1
-
 theorem rep_gE : ∀ j < co2ElevenData.words.size, Rep 2300 LL[2 * j]! (gE j) :=
-  CFSG.Sporadic.Fi23.rep_slpLetters (by norm_num) rep_genE co2Eleven_parts.2.2.1
+  CFSG.Sporadic.Fi23.rep_slpLetters (by norm_num) CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2Seven.rep_gen7 co2Eleven_parts.2.2.1
     co2Eleven_parts.2.2.2.2.1
 
 @[expose] noncomputable def sE : co2P := gE co2ElevenData.is
@@ -146,7 +134,7 @@ theorem co2_eleven_card_centralizer
     rw [MulEquiv.orderOf_eq]; exact orderOf_sE
   have hfac : (Nat.card CFSG.Blueprint.NativeSporadic.Co2).factorization 11 = 1 := by
     rw [hcard, show (42305421312000 : ℕ) = 11 * 3845947392000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   exact @card_centralizer_of_conj_pow co2P CFSG.Blueprint.NativeSporadic.Co2 _ Units.instGroup _

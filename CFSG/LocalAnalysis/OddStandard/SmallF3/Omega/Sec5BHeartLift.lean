@@ -31,7 +31,7 @@ theorem sec5b_weight_rep {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
   · exact absurd (by rw [← hvx, eq_zero_of_vecWeight_eq_zero h0, sec5b_phi_zero hd]) hx1
   · exact ⟨v, hv, hvx, Or.inl h2⟩
   · exact ⟨v, hv, hvx, Or.inr h4⟩
-  · refine ⟨v + 1, sec5b_isEvenVec_add hv sec5b_isEvenVec_one, ?_, Or.inl ?_⟩
+  · refine ⟨v + 1, sec5cn_isEvenVec_add hv sec5b_isEvenVec_one, ?_, Or.inl ?_⟩
     · rw [hd.add_one v hv, hvx]
     · rw [sec5b_vecWeight_add_one v, h6]
   · exact absurd (by rw [← hvx, sec5b_eq_one_of_weight_eight h8, sec5b_phi_one hd]) hx1
@@ -41,7 +41,7 @@ theorem sec5b_conj_weight {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     (hv : IsEvenVec v) (hw : IsEvenVec w) (hy : φ w ∈ conjClassIn M (φ v)) :
     vecWeight w = vecWeight v ∨ vecWeight w = 8 - vecWeight v := by
   obtain ⟨σ, _hσ, hσw⟩ := (sec5b_mem_conj_iff hd hv).mp hy
-  have hu : IsEvenVec (permVec σ v) := isEvenVec_permVec σ hv
+  have hu : IsEvenVec (permVec σ v) := permVec_even σ hv
   have hwu : vecWeight (permVec σ v) = vecWeight v := vecWeight_permVec σ v
   rcases hd.inj (permVec σ v) w hu hw hσw.symm with h | h
   · left; rw [h, hwu]
@@ -66,7 +66,7 @@ theorem sec5b_pair_of_card {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     constructor
     · intro hy
       obtain ⟨σ, _hσ, hy⟩ := (sec5b_mem_conj_iff hd hv).mp hy
-      exact ⟨permVec σ v, ⟨isEvenVec_permVec σ hv, by rw [vecWeight_permVec, h4]⟩, hy.symm⟩
+      exact ⟨permVec σ v, ⟨permVec_even σ hv, by rw [vecWeight_permVec, h4]⟩, hy.symm⟩
     · rintro ⟨w, ⟨hwE, hw4⟩, hwy⟩
       have := sec5b_conj_of_weight hAlt hd hv hwE (by rw [h4, hw4])
       rwa [hwy] at this
@@ -94,14 +94,14 @@ theorem sec5b_exists_h {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     · exact hc4
   have hp' : p ∈ conjClassIn M (φ a) := by rw [hat]; exact hp
   obtain ⟨τ, _hτ, hpτ⟩ := (sec5b_mem_conj_iff hd haE).mp hp'
-  have hbE : IsEvenVec (permVec τ a) := isEvenVec_permVec τ haE
+  have hbE : IsEvenVec (permVec τ a) := permVec_even τ haE
   have hb2 : vecWeight (permVec τ a) = 2 := by rw [vecWeight_permVec, ha2]
   have hpz' : p * z ∈ conjClassIn M (φ a) := by rw [hat]; exact hpz
   have hbc : vecWeight (permVec τ a + c) = 2 ∨ vecWeight (permVec τ a + c) = 6 := by
     have hcl : φ (permVec τ a + c) ∈ conjClassIn M (φ a) := by
       rw [hd.add (permVec τ a) c hbE hcE, ← hpτ, hcz]
       exact hpz'
-    have := sec5b_conj_weight hd haE (sec5b_isEvenVec_add hbE hcE) hcl
+    have := sec5b_conj_weight hd haE (sec5cn_isEvenVec_add hbE hcE) hcl
     rcases this with h | h
     · exact Or.inl (by rw [h, ha2])
     · exact Or.inr (by rw [h, ha2])
@@ -109,7 +109,7 @@ theorem sec5b_exists_h {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     have hcl : φ (a + c) ∈ conjClassIn M (φ a) := by
       rw [hd.add a c haE hcE, hat, hcz]
       exact htz
-    have := sec5b_conj_weight hd haE (sec5b_isEvenVec_add haE hcE) hcl
+    have := sec5b_conj_weight hd haE (sec5cn_isEvenVec_add haE hcE) hcl
     rcases this with h | h
     · exact Or.inl (by rw [h, ha2])
     · exact Or.inr (by rw [h, ha2])
@@ -140,7 +140,7 @@ theorem sec5b_exists_h {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     have hcentral : (h * h) * φ v * (h * h)⁻¹ = φ v := by
       have hassoc : (h * h) * φ v * (h * h)⁻¹ = h * (h * φ v * h⁻¹) * h⁻¹ := by
         rw [mul_inv_rev]; group
-      rw [hassoc, hlift v hv, hlift (permVec σ v) (isEvenVec_permVec σ hv),
+      rw [hassoc, hlift v hv, hlift (permVec σ v) (permVec_even σ hv),
         ← sec5b_permVec_mul σ σ v, hσ2]
       rfl
     rw [← hvx, hcentral]

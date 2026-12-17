@@ -38,7 +38,7 @@ theorem pair_conj_eq {β s₁ s₃ x : CosetGeom (A ⊔ B) A B} (hβ : vtype β 
   have ha'V : a' ∈ Vv V β := Vv_le_Vv_of_adj h3.symm hs3 ha'
   have hZV : Zv z β ≤ Vv V β := (h.Zv_le_Vv h1.symm hs1).trans (Vv_le_Vv_of_adj h1.symm hs1)
   have hcomm : ∀ {p q : D}, p ∈ Vv V β → q ∈ Vv V β → p * q = q * p := fun hp hq =>
-    isElemAbelian_comm hab hp hq
+    StandardType.a8nr_comm_of_mem hab hp hq
   let k : ↥(A ⊔ B) := ⟨g, stab_le x hgx⟩
   have hkx : k • x = x := smul_eq_of_mem_stab hgx
   have hkβ : k • β = β := smul_eq_of_mem_stab hgβ

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2411
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Syl
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -30,7 +31,7 @@ theorem exam_lambda (E : Lin2Hyp) (hcfg : Lin2Cfg G T M H S L n D) {s x : G} (hs
   set Ls := L ⊓ C with hLs
   set R := thompsonJ S with hR
   have hRL : R ≤ L := (E.Rsyl hcfg).1
-  have hRT : R ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : R ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hOU : pCoreOf 2 Ls = blockU Ls := hO.trans hUs
   have hsh' : IsShort2 (conjR Ls x) := (isShort2_conjR_iff Ls x).mpr hsh
   have hUs' : blockU (conjR Ls x) = conjR (blockU L) x ⊓ C := exam_blockU_conj hxs L hUs
@@ -59,10 +60,10 @@ theorem exam_lambda (E : Lin2Hyp) (hcfg : Lin2Cfg G T M H S L n D) {s x : G} (hs
   have hN2 : conjR Ls x ≤ Subgroup.normalizer ((Y ⊓ conjR Ls x : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf ⟨hYL' hg, Subgroup.le_normalizer hg⟩
   have hA1U : Y ⊓ Ls ≤ blockU Ls := by
-    have := le_pCoreOf_of_normalizes (inf_le_right : Y ⊓ Ls ≤ Ls) hN1 hY2.to_inf_left
+    have := GroupTheory.le_pCoreOf_of_le_normalizer' (inf_le_right : Y ⊓ Ls ≤ Ls) hN1 hY2.to_inf_left
     rwa [hOU] at this
   have hA2U : Y ⊓ conjR Ls x ≤ blockU (conjR Ls x) := by
-    have := le_pCoreOf_of_normalizes (inf_le_right : Y ⊓ conjR Ls x ≤ conjR Ls x) hN2
+    have := GroupTheory.le_pCoreOf_of_le_normalizer' (inf_le_right : Y ⊓ conjR Ls x ≤ conjR Ls x) hN2
       hY2.to_inf_left
     rwa [hOU'] at this
   have hA1Z : Y ⊓ Ls ≤ blockZ Ls := by
@@ -149,7 +150,7 @@ theorem exam_lambda (E : Lin2Hyp) (hcfg : Lin2Cfg G T M H S L n D) {s x : G} (hs
           _ = y₀ * u := by rw [hw, one_mul]
       exact this.symm
     have hnorm : y₀ ∈ Subgroup.normalizer ((blockU L ⊓ C : Subgroup G) : Set G) := by
-      have hle := Lin2.le_normalizer_of_commute (A := blockU L ⊓ C) (B := Subgroup.zpowers y₀)
+      have hle := le_normalizer_of_elementwise_commute (A := blockU L ⊓ C) (A' := Subgroup.zpowers y₀)
         (fun a ha b hb => by
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
           exact ((Commute.zpow_right (show Commute a y₀ from (hcomm a ha).symm) k)).eq)

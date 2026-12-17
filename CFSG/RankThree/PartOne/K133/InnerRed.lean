@@ -90,7 +90,7 @@ theorem goodRes_of_inner_noConfig_el {X : Type} [Group X] {p : ℕ} (hp : p.Prim
   intro Ē hE hc ⟨Cb, hCĒ, hCc, Kb, hKs, hKn, hpK, hfix⟩
   exfalso
   have : Fact p.Prime := ⟨hp⟩
-  have hC : IsElementaryAbelian p Cb := isElementaryAbelian_of_le hE hCĒ
+  have hC : IsElementaryAbelian p Cb := AlphaTheory.isElementaryAbelian_of_le_alpha hE hCĒ
   obtain ⟨C, hCe, hCcard, hCmap⟩ := exists_pullback_inner hZ hC (hCĒ.trans (hOut Ē hE))
   refine hnc C hCe (hCcard.trans hCc) Kb hKs hKn hpK fun c hc k hk => ?_
   have h1 := hfix (MulAut.conj c) (by rw [hCmap]; exact Subgroup.mem_map_of_mem _ hc) k hk

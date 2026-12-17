@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NQ8Pow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -83,12 +84,6 @@ theorem card_fiber_eq_card {V₁ Xg Yg : Subgroup G} (hV₁X : V₁ ≤ Xg) (hV�
     show (v : G) * (a₀.2 : G) * (a₀.2 : G)⁻¹ = (v : G)
     group
 
-theorem card_eq_card_mul_of_fiber {α β : Type*} [Finite α] [Finite β] (f : α → β) (k : ℕ)
-    (h : ∀ b, Nat.card {a // f a = b} = k) : Nat.card α = Nat.card β * k := by
-  have : Fintype β := Fintype.ofFinite β
-  rw [Nat.card_congr (Equiv.sigmaFiberEquiv f).symm, Nat.card_sigma]
-  simp only [h, Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
-
 theorem card_mul_card_eq [Finite G] {V₁ P Xg Yg : Subgroup G} (hV₁X : V₁ ≤ Xg) (hV₁Y : V₁ ≤ Yg)
     (hXY : Xg ⊓ Yg = V₁) (hXP : Xg ≤ P) (hYP : Yg ≤ P) (hXYs : Xg ⊔ Yg = P)
     (hcomm : ∀ p ∈ P, ∀ r ∈ P, p * r * p⁻¹ * r⁻¹ ∈ V₁) :
@@ -109,54 +104,6 @@ theorem card_mul_card_eq [Finite G] {V₁ P Xg Yg : Subgroup G} (hV₁X : V₁ �
   have h := card_eq_card_mul_of_fiber f (Nat.card V₁) hfib
   rw [Nat.card_prod] at h
   exact h
-
-theorem isExtraspecial_of_pairing {Q : Type*} [Group Q] [Finite Q] (hQ : IsPGroup 2 Q)
-    {Z : Subgroup Q} (hZ : Nat.card Z = 2) (hZc : Z ≤ Subgroup.center Q)
-    (hcomm : ∀ x y : Q, ⁅x, y⁆ ∈ Z) (hsq : ∀ x : Q, x ^ 2 ∈ Z)
-    (hcent : ∀ x : Q, (∀ y : Q, x * y = y * x) → x ∈ Z) (hnab : ∃ x : Q, x ∉ Z) :
-    CFSG.IsExtraspecialPGroup 2 Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 Q) := ⟨hQ⟩
-  have hcenter : Subgroup.center Q = Z := by
-    refine le_antisymm (fun x hx => hcent x fun y => ?_) hZc
-    exact (Subgroup.mem_center_iff.mp hx y).symm
-  have hcom_le : _root_.commutator Q ≤ Z := by
-    rw [_root_.commutator_def]
-    exact Subgroup.commutator_le.mpr fun x _ y _ => hcomm x y
-  have hcom : _root_.commutator Q = Z := by
-    refine le_antisymm hcom_le ?_
-    obtain ⟨x, hx⟩ := hnab
-    have hnc : ¬ ∀ y : Q, x * y = y * x := fun h => hx (hcent x h)
-    push Not at hnc
-    obtain ⟨y, hy⟩ := hnc
-    have hg1 : ⁅x, y⁆ ≠ 1 := fun h => hy (commutatorElement_eq_one_iff_mul_comm.mp h)
-    have hgZ : ⁅x, y⁆ ∈ Z := hcomm x y
-    have hgc : ⁅x, y⁆ ∈ _root_.commutator Q := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    have hzp : Subgroup.zpowers ⁅x, y⁆ = Z := by
-      refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hgZ) ?_
-      rw [hZ, Nat.card_zpowers]
-      have h2 : orderOf ⁅x, y⁆ ∣ 2 := by
-        have := orderOf_dvd_natCard (⟨_, hgZ⟩ : Z)
-        rwa [hZ, Subgroup.orderOf_mk] at this
-      rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-      · exact absurd (orderOf_eq_one_iff.mp h) hg1
-      · exact h.ge
-    rw [← hzp]
-    exact (Subgroup.zpowers_le).mpr hgc
-  have hfr : frattini Q = Z := by
-    refine le_antisymm ?_ (hcom ▸ CFSG.commutator_le_frattini_of_isPGroup (R := Q) (p := 2))
-    rw [CFSG.frattini_eq_closure_commutator_union_powers (p := 2)]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro _ (hx | ⟨y, rfl⟩)
-    · exact hcom_le hx
-    · exact hsq y
-  refine ⟨hQ, ?_, ?_, ?_⟩
-  · rw [hcom, hcenter]
-  · rw [hfr, hcenter]
-  · rw [hcenter]
-    exact hZ
 
 theorem isQ8CentralPow_of_special [Finite G] {V₁ P Xg Yg : Subgroup G}
     (hcard : Nat.card V₁ = 2) (hV₁P : V₁ ≤ P) (hcen : ∀ z ∈ V₁, ∀ p ∈ P, p * z = z * p)

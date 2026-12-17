@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.NonCon
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Escape9
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Factor81
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem D2L34BetaConf3.false_of_thompsonJ_le_of_coprime_of_card
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hJ1 : J ≠ ⊥ := Setup.thompsonJ_ne_bot hT.2.1 hT1
   have hJ2 : IsPGroup 2 J := hT.2.1.to_le (CFSG.Quasithin.B6.thompsonJ_le T)
   have hNJ : ¬ Subgroup.normalizer (J : Set G) ≤ M := fun h =>
@@ -66,8 +67,8 @@ theorem D2L34BetaConf3.false_of_thompsonJ_le_of_coprime_of_card
     rw [← mul_inv_rev, ← he, inv_inv]
   have hCn : M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf Subgroup.le_normalizer
-      (CFSG.Quasithin.B2F.le_normalizer_centralizer hMV)
+    SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (B6.le_normalizer_centralizer hMV)
   have hC3' : ¬ 3 ∣ Nat.card ↥(M ⊓ Subgroup.centralizer (V : Set G)) := by
     have : M ⊓ Subgroup.centralizer (V : Set G) = ffC M T := inf_comm _ _
     rwa [this]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthChev
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,16 +16,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth
 open scoped commutatorElement
 
-theorem not_prime_pow_four_dvd_360 {p : ℕ} (hp : p.Prime) : ¬ p ^ 4 ∣ 360 := by
-  intro h
-  have hle : p ^ 4 ≤ 360 := Nat.le_of_dvd (by norm_num) h
-  have hp5 : p ≤ 4 := by
-    by_contra hlt
-    have : 5 ^ 4 ≤ p ^ 4 := Nat.pow_le_pow_left (by omega) 4
-    omega
-  have hp2 := hp.two_le
-  interval_cases p <;> first | exact absurd h (by decide)
-
 theorem leafType_of_pow_four_dvd {p : ℕ} (hp : p.Prime) {T : Type} [Group T]
     (hC : IsChevSimple p T) (h4 : p ^ 4 ∣ Nat.card T) : LeafType p T := by
   refine Or.inl ⟨hC, fun hL => ?_, ?_⟩
@@ -32,21 +23,7 @@ theorem leafType_of_pow_four_dvd {p : ℕ} (hp : p.Prime) {T : Type} [Group T]
     exact not_prime_pow_four_dvd_9828 hp h4
   · rintro ⟨f⟩
     rw [Nat.card_congr f.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup] at h4
-    exact not_prime_pow_four_dvd_360 hp (by simpa [Nat.factorial] using h4)
-
-theorem isQuasisimple_of_simple_nonab {J : Type} [Group J] [IsSimpleGroup J]
-    (hnab : ∃ a b : J, a * b ≠ b * a) : CFSG.Open.IsQuasisimple J := by
-  have hZ : Subgroup.center J = ⊥ := center_eq_bot_of_simple_nonab hnab
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator J) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
-  · exact h
+    exact not_pow_four_dvd_360 hp (by simpa [Nat.factorial] using h4)
 
 theorem shapeRkAt_of_subgroup_data_nq {G : Type} [Group G] {p : ℕ} (hp : p.Prime)
     {Good Rk : ∀ (T : Type) [Group T], Prop}
@@ -91,10 +68,10 @@ theorem shapeRkAt_of_subgroup_data_nq {G : Type} [Group G] {p : ℕ} (hp : p.Pri
     rw [Nat.card_congr eE.toEquiv]; exact hpL
   have hZE : Subgroup.center ↥(E.map C'.subtype) = ⊥ := by
     have := hsE
-    exact center_eq_bot_of_simple_nonab hnabE
+    exact center_eq_bot_of_nonabelian hnabE
   have hcoreE : GLAPPrimeCore p ↥(E.map C'.subtype) = ⊥ := by
     have := hsE
-    exact glaPPrimeCore_eq_bot_of_simple hp hpE
+    exact MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpE
   have hLC' : E.map C'.subtype ≤ Subgroup.centralizer ({x} : Set ↥P) := Subgroup.map_subtype_le E
   have hLn' : ∀ g ∈ Subgroup.centralizer ({x} : Set ↥P), ∀ l ∈ E.map C'.subtype,
       g * l * g⁻¹ ∈ E.map C'.subtype := by
@@ -102,7 +79,7 @@ theorem shapeRkAt_of_subgroup_data_nq {G : Type} [Group G] {p : ℕ} (hp : p.Pri
     exact ⟨⟨g, hg⟩ * e * ⟨g, hg⟩⁻¹, hEn.conj_mem e he ⟨g, hg⟩, rfl⟩
   have hLq : CFSG.Open.IsQuasisimple ↥(E.map C'.subtype) := by
     have := hsE
-    exact isQuasisimple_of_simple_nonab hnabE
+    exact LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnabE
   have hcentP : IsPGroup p ↥(Subgroup.centralizer ({x} : Set ↥P) ⊓
       Subgroup.centralizer ((E.map C'.subtype : Subgroup ↥P) : Set ↥P)) := by
     intro c

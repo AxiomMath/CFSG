@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSplit
 import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.ClassicalInvolution.ModelFacts.RootLength
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public section
 
@@ -113,27 +115,6 @@ end Member
 
 section SL2
 
-theorem eq_of_mul_sq_sub_one_eq {q q' : ℕ} (hq : 1 ≤ q) (hq' : 1 ≤ q')
-    (h : q * (q ^ 2 - 1) = q' * (q' ^ 2 - 1)) : q = q' := by
-  by_contra hne
-  rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
-  · have h1 : q * (q ^ 2 - 1) < q' * (q' ^ 2 - 1) := by
-      have : q ^ 2 - 1 < q' ^ 2 - 1 := by
-        have : q ^ 2 < q' ^ 2 := by nlinarith
-        have : 1 ≤ q ^ 2 := by nlinarith
-        omega
-      calc q * (q ^ 2 - 1) ≤ q * (q' ^ 2 - 1) := Nat.mul_le_mul_left _ this.le
-        _ < q' * (q' ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hlt (by omega)
-    omega
-  · have h1 : q' * (q' ^ 2 - 1) < q * (q ^ 2 - 1) := by
-      have : q' ^ 2 - 1 < q ^ 2 - 1 := by
-        have : q' ^ 2 < q ^ 2 := by nlinarith
-        have : 1 ≤ q' ^ 2 := by nlinarith
-        omega
-      calc q' * (q' ^ 2 - 1) ≤ q' * (q ^ 2 - 1) := Nat.mul_le_mul_left _ this.le
-        _ < q * (q ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hlt (by omega)
-    omega
-
 theorem card_eq_of_isClassicalMember_equiv_sl2 {p f : ℕ} [Fact p.Prime] {Y : Type} [Group Y]
     {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) (hq : 5 ≤ p ^ f) {F : Type}
     [Field F] [Finite F] (hF4 : 4 ≤ Nat.card F) (e : SL(2, F) ≃* ↥L) : Nat.card F = p ^ f := by
@@ -156,7 +137,7 @@ theorem card_eq_of_isClassicalMember_equiv_sl2 {p f : ℕ} [Fact p.Prime] {Y : T
     have := card_rootsOfUnity (k := max (Fintype.card (Fin 2)) 1) (R := F)
     simpa using this
   have hOle : Nat.card O ≤ 2 := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqs O with hle | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqs O with hle | htop
     · exact (Subgroup.card_le_of_le hle).trans hcenter
     · exfalso
       have h1 : Nat.card (↥L ⧸ O) = 1 := by
@@ -182,13 +163,6 @@ theorem card_eq_of_isClassicalMember_equiv_sl2 {p f : ℕ} [Fact p.Prime] {Y : T
   rw [hidx, Nat.card_congr e2.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
     GaloisField.card p f hf, hcardL] at hmul
   exact eq_of_mul_sq_sub_one_eq (by omega) (by omega) hmul.symm
-
-theorem isSolvable_sl_two_of_card_lt {F : Type} [Field F] [Finite F] (hF : Nat.card F < 4) :
-    Group.IsSolvable SL(2, F) := by
-  refine CFSG.GroupTheory.groups_order_below_sixty_solvable ?_
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
-  have h2 : 2 ≤ Nat.card F := Finite.one_lt_card
-  interval_cases (Nat.card F) <;> norm_num
 
 theorem card_eq_of_isClassicalMember_equiv_sl2' {p f : ℕ} [Fact p.Prime] {Y : Type} [Group Y]
     {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) (hq : 5 ≤ p ^ f) {F : Type}

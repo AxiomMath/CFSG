@@ -49,7 +49,7 @@ def fHom (e : A ≃ₗ[ZMod 2] A) (hq : ∀ a, e (e a) + e a + a = 0) :
       intro a
       simp only [q4pol, map_add, map_pow, Polynomial.aeval_X, map_one]
       simp only [LinearMap.add_apply, LinearMap.zero_apply, pow_two, mul_apply_eq_comp,
-        one_apply_eq_self, LinearEquiv.coe_coe]
+        one_apply_eq_self, LinearEquiv.coe_toLinearMap]
       exact hq a
     rw [this, zero_mul])
 

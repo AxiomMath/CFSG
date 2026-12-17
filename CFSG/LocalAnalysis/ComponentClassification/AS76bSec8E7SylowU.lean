@@ -30,7 +30,7 @@ theorem sylowData_e7_uAS [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
     Exc.SylowData (e7FramePt K oddDerivE7UFrame) (e7FrameLine K oddDerivE7UFrame) :=
   sylowData_of_e7SylowCheck h4
     (fun σ hσ => E7Pilot.pos_of_mem_uPsi (by rw [E7Pilot.uPsi, E7Pilot.uFrame]; simp_all))
-    (by decide +kernel) oddDerivE7UFrame_orth e7SylowCheck_u
+    (by decide +kernel) oddDerivE7UFrame_orth CertificateChecks.Batch15093.check_u
 
 theorem sylowData_e7FrameU [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
     Exc.SylowData (e7FramePt K e7FrameU) (e7FrameLine K e7FrameU) := by

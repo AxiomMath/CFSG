@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem21Post
 public import CFSG.Quasithin.Vol2.Ch12Sec1Swap
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem7One
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -94,7 +97,7 @@ theorem le_normalizer_sup (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
       (sup_le (oTwoUpper_le_sup h331 hyp hHs hsol hp hp2 hPp hPH hPi hP1) le_sup_right)
   rw [heq]
   intro g hg
-  exact Lem21Post.mem_normalizer_sup (le_normalizer_oTwoUpper H hg)
+  exact mem_normalizer_sup_of_mem (le_normalizer_oTwoUpper H hg)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hg)
 
 theorem exists_pow_mem_sup (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
@@ -112,7 +115,7 @@ theorem exists_mul_of_mem (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
     ∃ x ∈ P, ∃ t ∈ T, g = x * t := by
   have hmin := Lem7.minParabolic h331 hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   set N₁ := P ⊔ pCoreOf 2 H with hN₁
   have hTN : T ≤ Subgroup.normalizer (N₁ : Set G) :=
     hTH.trans (le_normalizer_sup h331 hyp hHs hsol hp hp2 hPp hPH hPi hP1)
@@ -169,7 +172,7 @@ theorem exists_mul_mem_normalizer (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
     exact haN
   obtain ⟨x, hx, q, hq, hxq⟩ := haN'
   have hbP : (b : G) ∈ Subgroup.normalizer (P : Set G) := by
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have h1 : (⟨y, hPH hy⟩ : ↥H) ∈ S := by
       show (⟨y, hPH hy⟩ : ↥H) ∈ P'
       exact Subgroup.mem_subgroupOf.mpr hy

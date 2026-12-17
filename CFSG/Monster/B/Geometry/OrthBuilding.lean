@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.B.Geometry.OrthModel
 public import CFSG.Monster.B.Geometry.PolarResidue
 public import CFSG.Monster.B.Geometry.StandardPair
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -212,7 +214,7 @@ theorem exists_oFrame {x y : PFlag OData} (h3 : x.V₃ ⊓ y.V₃ = ⊥)
     rfl
   have haniso : ∀ t ∈ LinearMap.ker Φ, t ≠ 0 → oQ t = 1 := by
     intro t ht ht0
-    rcases C2E6Overlap.zmod_two_eq_zero_or_one (oQ t) with hQ | hQ
+    rcases zmod2_cases (oQ t) with hQ | hQ
     · exfalso
       have hperp : ∀ u ∈ x.V₃, oPolar u t = 0 := by
         intro u hu
@@ -248,7 +250,7 @@ theorem exists_oFrame {x y : PFlag OData} (h3 : x.V₃ ⊓ y.V₃ = ⊥)
   have hBab : oPolar a b = 1 := by
     have := oQ_add a b
     rw [hQab, hQa, hQb] at this
-    rcases C2E6Overlap.zmod_two_eq_zero_or_one (oPolar a b) with h | h
+    rcases zmod2_cases (oPolar a b) with h | h
     · rw [h] at this
       exact absurd this (by decide)
     · exact h

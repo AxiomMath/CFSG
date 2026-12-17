@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cConjE
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.Classi
 section Core
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem comm_of_comm_eq_one {a b : Y} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [h, one_mul]
 
 omit [Finite Y] in
 theorem comm_shift {e x s s' : Y} (_hse : s * e = e * s) (hsx : s * x = x * s) (hss : s * s' = s' * s)
@@ -194,7 +190,7 @@ theorem pair_core (F : AE6Fin) : ∀ e ∈ E, ∀ e' ∈ E, e * (j * e' * j⁻¹
     rwa [S.E_card] at this
   by_cases hEle : E ≤ conjE j E
   · exact Ej_abel S (hEle he) hx
-  obtain ⟨e₀, he₀, he₀'⟩ := IsConcreteLE.not_le_iff_exists.mp hEle
+  obtain ⟨e₀, he₀, he₀'⟩ := not_le_iff_exists_mem_notMem.mp hEle
   have hcard : Nat.card ↥(E ⊓ conjE j E) = 16 := by
     have hmem : Nat.card ↥(E ⊓ conjE j E) ∈ Nat.divisors 32 :=
       Nat.mem_divisors.2 ⟨hdvd, by norm_num⟩
@@ -221,7 +217,7 @@ theorem pair_core (F : AE6Fin) : ∀ e ∈ E, ∀ e' ∈ E, e * (j * e' * j⁻¹
     intro hle
     have heq : conjE j E = E := Subgroup.eq_of_le_of_card_ge hle (by rw [hEjc, S.E_card])
     exact hEle heq.ge
-  obtain ⟨e₀', he₀'Ej, he₀'E⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨e₀', he₀'Ej, he₀'E⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hindep : ∀ e₁ ∈ E, e₁ ∉ conjE j E → ∀ x₁ ∈ conjE j E, x₁ ∉ E → ∀ f₁ ∈ E, f₁ ∉ conjE j E →
       ∀ y₁ ∈ conjE j E, y₁ ∉ E → e₁ * x₁ * e₁⁻¹ * x₁⁻¹ = f₁ * y₁ * f₁⁻¹ * y₁⁻¹ := by
     intro e₁ he₁ he₁' x₁ hx₁ hx₁' f₁ hf₁ hf₁' y₁ hy₁ hy₁'
@@ -329,9 +325,9 @@ theorem pair_core (F : AE6Fin) : ∀ e ∈ E, ∀ e' ∈ E, e * (j * e' * j⁻¹
   rcases hcmcases with h1 | h2 | h34
   ·
     rcases hB1 e he _ hx with h | h
-    · exact comm_of_comm_eq_one h
+    · exact OddStandard.Harada75.caseIa_comm_of_eq_one h
     · rw [h1] at h
-      exact comm_of_comm_eq_one h
+      exact OddStandard.Harada75.caseIa_comm_of_eq_one h
   ·
     exfalso
     have hcomU : ∀ x : AEQ 6, InU x → ρ e₀' * x = x * ρ e₀' := by
@@ -343,7 +339,7 @@ theorem pair_core (F : AE6Fin) : ∀ e ∈ E, ∀ e' ∈ E, e * (j * e' * j⁻¹
         · rw [h, S.rho_one]
         · rw [h, h2, S.rho_c]
       rw [hr] at h0
-      exact (comm_of_comm_eq_one h0).symm
+      exact (OddStandard.Harada75.caseIa_comm_of_eq_one h0).symm
     have hV := centV (ρ e₀') hcomU
     have hcent := S.cent_of_V F hgC hV
     have hcomm := hcent e₀ he₀

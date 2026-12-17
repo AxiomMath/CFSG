@@ -30,17 +30,6 @@ local notation "Spin₈" => spinGroup (quadPlus 4 (GaloisField 3 1))
 
 local notation "V₈" => Fin 4 ⊕ Fin 4 → GaloisField 3 1
 
-private theorem fk_map_conj {G : Type*} [Group G] (τ κ : MulAut G) {ℓ ℓ' : Subgroup G}
-    (hτ : ℓ.map τ.toMonoidHom = ℓ') (hκ : ℓ'.map κ.toMonoidHom = ℓ') :
-    ℓ.map (τ⁻¹ * κ * τ).toMonoidHom = ℓ := by
-  have h1 : (τ⁻¹ * κ * τ).toMonoidHom =
-      τ⁻¹.toMonoidHom.comp (κ.toMonoidHom.comp τ.toMonoidHom) := rfl
-  have h2 : τ⁻¹.toMonoidHom.comp τ.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [h1, ← Subgroup.map_map, ← Subgroup.map_map, hτ, hκ, ← hτ, Subgroup.map_map, h2,
-    Subgroup.map_id]
-
 private theorem fk_finish {α κ τ : MulAut Spin₈} {y : Spin₈} (hα2 : α * α = 1)
     (hακ : ∀ x, α x = κ (y * x * y⁻¹)) (hp : Q3MFOD.Pres (τ⁻¹ * α * τ))
     (A : V₈ ≃ₗ[𝔽₃] V₈) (hA : ∀ v, Q₄ (A v) = Q₄ v)
@@ -75,7 +64,7 @@ private theorem fk_finish {α κ τ : MulAut Spin₈} {y : Spin₈} (hα2 : α *
     calc a' * a' * spinAction Q₄ x
         = (a' * (a' * spinAction Q₄ x * a'⁻¹) * a'⁻¹) * (a' * a') := by group
       _ = spinAction Q₄ x * (a' * a') := by rw [h1]
-  obtain ⟨-, ha2⟩ := sim_cases4 ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+  obtain ⟨-, ha2⟩ := sim_cases4 Q3Z.natCard_galoisField_three
     (nondegenerate_polarBilin_quadPlus 4 𝔽₃) (by rw [finrank_d4]; norm_num) (μ := 1) one_ne_zero
     (fun v => by rw [hQ' v, one_mul]) hcomm
   rcases ha2 with ha2 | ha2
@@ -130,16 +119,16 @@ theorem fkMultNegOne_holds : FKMultNegOne := by
   have m0 := fk_mult_swap κ (fkDiag d) (-1) (neg_ne_zero.mpr one_ne_zero)
     (quadPlus_fkDiag d (-1) hdμ) hκ n2 n3
   have m1 := fk_mult_swap (ρ⁻¹ * κ * ρ) A1 μ1 hμ1 hA1 hκA1
-    (fk_map_conj ρ κ hρ.map_node_two n3) (fk_map_conj ρ κ hρ.map_node_three n0)
+    (uc22r3e5c_conj_inv_mul_conj_map_of_map ρ κ hρ.map_node_two n3) (uc22r3e5c_conj_inv_mul_conj_map_of_map ρ κ hρ.map_node_three n0)
   have m2 := fk_mult_swap ((ρ * ρ)⁻¹ * κ * (ρ * ρ)) A2 μ2 hμ2 hA2 hκA2
-    (fk_map_conj (ρ * ρ) κ hρ.map_map_node_two n0)
-    (fk_map_conj (ρ * ρ) κ hρ.map_map_node_three n2)
+    (uc22r3e5c_conj_inv_mul_conj_map_of_map (ρ * ρ) κ hρ.map_map_node_two n0)
+    (uc22r3e5c_conj_inv_mul_conj_map_of_map (ρ * ρ) κ hρ.map_map_node_three n2)
   rw [fkSwap_congr ρ κ hρ.map_node_two, fkSwap_congr ρ κ hρ.map_node_three] at m1
   rw [fkSwap_congr (ρ * ρ) κ hρ.map_map_node_two,
     fkSwap_congr (ρ * ρ) κ hρ.map_map_node_three] at m2
   have hneg : (-1 : 𝔽₃) ≠ 1 :=
     Q3MFOD.neg_one_ne_one_of_card_three
-      ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+      Q3Z.natCard_galoisField_three
   have key : μ1 = 1 ∨ μ2 = 1 := by
     by_cases h30 : (FKSwap κ (fkNode 3) ↔ FKSwap κ (fkNode 0))
     · exact Or.inl (m1.mpr h30)

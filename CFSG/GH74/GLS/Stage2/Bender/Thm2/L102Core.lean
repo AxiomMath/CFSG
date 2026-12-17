@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Cover
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10C2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,17 +15,6 @@ open scoped commutatorElement
 section NormAux
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_inf_of {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
-
-theorem normalizer_sup_of {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem exists_mem_normalizer_not_mem [Finite G] {p : ℕ} (hpp : p.Prime) {R₁ R₂ : Subgroup G}
     (hp : IsPGroup p R₂) (h : R₁ ≤ R₂) (hne : R₁ ≠ R₂) :
@@ -38,7 +29,7 @@ theorem exists_mem_normalizer_not_mem [Finite G] {p : ℕ} (hpp : p.Prime) {R₁
       exact this
     exact le_antisymm h this
   have hlt' := Group.normalizerCondition_of_isNilpotent (R₁.subgroupOf R₂) hlt
-  obtain ⟨x, hxN, hx⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨x, hxN, hx⟩ := exists_mem_notMem_of_lt hlt'
   refine ⟨x, x.2, ?_, fun hx1 => hx hx1⟩
   rw [Subgroup.mem_normalizer_iff] at hxN ⊢
   intro g
@@ -67,7 +58,7 @@ theorem mem_normalizer_pPrimeCoreOf {X : Subgroup G} {g : G} (hg : g ∈ normali
     intro g hg h hh
     have hOX : (pPrimeCoreOf 2 X).map (MulAut.conj g).toMonoidHom ≤ X := by
       rintro _ ⟨o, ho, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hg o).mp (TwoThin.pPrimeCoreOf_le X ho)
+      exact (Subgroup.mem_normalizer_iff.mp hg o).mp (L128.pPrimeCoreOf_le X ho)
     have hnorm : ∀ x ∈ X, ∀ n ∈ (pPrimeCoreOf 2 X).map (MulAut.conj g).toMonoidHom,
         x * n * x⁻¹ ∈ (pPrimeCoreOf 2 X).map (MulAut.conj g).toMonoidHom := by
       intro x hx n hn
@@ -78,8 +69,8 @@ theorem mem_normalizer_pPrimeCoreOf {X : Subgroup G} {g : G} (hg : g ∈ normali
       group
     have hodd : Odd (Nat.card ↥((pPrimeCoreOf 2 X).map (MulAut.conj g).toMonoidHom)) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-      exact TwoThin.card_pPrimeCoreOf_odd X
-    have hle := le_pPrimeCoreOf_of_normal_odd hOX hnorm hodd
+      exact Signalizer.L52Two.odd_card_O X
+    have hle := Stage1.Thm3.Sec4.le_pPrimeCoreOf' hOX hnorm hodd
     exact hle ⟨h, hh, rfl⟩
   rw [Subgroup.mem_normalizer_iff]
   intro h
@@ -124,7 +115,7 @@ theorem core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hcI₁ : I ≤ dres (H ⊓ normalizer (R₁ : Set G) ⊓ I) ⊔ K := cover_dres hIperf hKI hKn hB₁I hcov₁
   have hcI₂ : I ≤ dres (H ⊓ normalizer (R₂ : Set G) ⊓ I) ⊔ K := cover_dres hIperf hKI hKn hB₂I hcov₂
   have hTB₁ : T ≤ normalizer ((H ⊓ normalizer (R₁ : Set G) ⊓ I : Subgroup G) : Set G) := fun g hg =>
-    normalizer_inf_of (normalizer_inf_of (hTH hg) (le_normalizer (hTR₁ hg))) (hTI hg)
+    mem_normalizer_inf_of_mem (mem_normalizer_inf_of_mem (hTH hg) (le_normalizer (hTR₁ hg))) (hTI hg)
   have hTI₁ : T ≤ normalizer ((dres (H ⊓ normalizer (R₁ : Set G) ⊓ I) : Subgroup G) : Set G) :=
     fun g hg => normalizer_le_normalizer_dres _ (hTB₁ hg)
   have hI₁HI : dres (H ⊓ normalizer (R₁ : Set G) ⊓ I) ≤ H ⊓ I :=
@@ -142,20 +133,20 @@ theorem core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hQodd : Odd (Nat.card ↥(R₂ ⊔ N)) := odd_card_sup_of_normalizes hRodd hNodd hR₂N
   have hQH : R₂ ⊔ N ≤ H := sup_le hR₂H hNH
   have hI₂Q : I₂ ≤ normalizer ((R₂ ⊔ N : Subgroup G) : Set G) := fun g hg =>
-    normalizer_sup_of (hI₂B hg).1.2 (hHN (hI₂B hg).1.1)
+    mem_normalizer_sup' (hI₂B hg).1.2 (hHN (hI₂B hg).1.1)
   have hI₁Q : I₁ ≤ normalizer ((R₂ ⊔ N : Subgroup G) : Set G) :=
     hI₁I₂N.trans (sup_le hI₂Q (le_sup_right.trans le_normalizer))
   have hM₂odd : Odd (Nat.card ↥((R₂ ⊔ N) ⊓ normalizer (R₁ : Set G))) :=
     hQodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hI₁M₂ : I₁ ≤ normalizer ((((R₂ ⊔ N) ⊓ normalizer (R₁ : Set G) : Subgroup G)) : Set G) :=
-    fun g hg => normalizer_inf_of (hI₁Q hg) (le_normalizer (hI₁B hg).1.2)
+    fun g hg => mem_normalizer_inf_of_mem (hI₁Q hg) (le_normalizer (hI₁B hg).1.2)
   have hTM₂ : T ≤ normalizer ((((R₂ ⊔ N) ⊓ normalizer (R₁ : Set G) : Subgroup G)) : Set G) :=
-    fun g hg => normalizer_inf_of (normalizer_sup_of (hTR₂ hg) (hTN hg)) (le_normalizer (hTR₁ hg))
+    fun g hg => mem_normalizer_inf_of_mem (mem_normalizer_sup' (hTR₂ hg) (hTN hg)) (le_normalizer (hTR₁ hg))
   have hXn : (R₂ ⊔ N) ⊓ normalizer (R₁ : Set G) ⊔ I₁ ≤
       normalizer ((((R₂ ⊔ N) ⊓ normalizer (R₁ : Set G) : Subgroup G)) : Set G) :=
     sup_le le_normalizer hI₁M₂
   have hTX : T ≤ normalizer ((((R₂ ⊔ N) ⊓ normalizer (R₁ : Set G) ⊔ I₁ : Subgroup G)) : Set G) :=
-    fun g hg => normalizer_sup_of (hTM₂ hg) (hTI₁ hg)
+    fun g hg => mem_normalizer_sup' (hTM₂ hg) (hTI₁ hg)
   have hXH : (R₂ ⊔ N) ⊓ normalizer (R₁ : Set G) ⊔ I₁ ≤ H ⊓ normalizer (R₁ : Set G) :=
     sup_le (le_inf (inf_le_left.trans hQH) inf_le_right)
       (fun g hg => ⟨(hI₁B hg).1.1, (hI₁B hg).1.2⟩)
@@ -163,10 +154,10 @@ theorem core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   generalize hXdef : M₂ ⊔ I₁ = X at *
   have hM₂X : M₂ ≤ X := hXdef ▸ le_sup_left
   have hI₁X : I₁ ≤ X := hXdef ▸ le_sup_right
-  have hM₂O : M₂ ≤ pPrimeCoreOf 2 X := le_pPrimeCoreOf_of_normal_odd hM₂X
+  have hM₂O : M₂ ≤ pPrimeCoreOf 2 X := Stage1.Thm3.Sec4.le_pPrimeCoreOf' hM₂X
     (fun x hx n hn => (Subgroup.mem_normalizer_iff.mp (hXn hx) n).mp hn) hM₂odd
-  have hOX : pPrimeCoreOf 2 X ≤ X := TwoThin.pPrimeCoreOf_le X
-  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 X)) := TwoThin.card_pPrimeCoreOf_odd X
+  have hOX : pPrimeCoreOf 2 X ≤ X := L128.pPrimeCoreOf_le X
+  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 X)) := Signalizer.L52Two.odd_card_O X
   have hXO : X ≤ normalizer ((pPrimeCoreOf 2 X : Subgroup G) : Set G) := fun g hg => by
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -181,7 +172,7 @@ theorem core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hRM₂ : R₂ ⊓ normalizer (R₁ : Set G) ≤ M₂ :=
     hMdef ▸ le_inf (inf_le_left.trans le_sup_left) inf_le_right
   have hTR : T ≤ normalizer ((R₂ ⊓ normalizer (R₁ : Set G) : Subgroup G) : Set G) :=
-    fun g hg => normalizer_inf_of (hTR₂ hg) (le_normalizer (hTR₁ hg))
+    fun g hg => mem_normalizer_inf_of_mem (hTR₂ hg) (le_normalizer (hTR₁ hg))
   obtain ⟨V, hVO, hVp, hRV, hTV, hVmax⟩ := exists_invariant_sylow_ge hp hOodd hT2 hTO
     (hRM₂.trans hM₂O) (hR₂p.to_le inf_le_left) hTR
   have hR₁V : R₁ ≤ V := hR₁R.trans hRV

@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage4.T6Basic
 public import CFSG.GH74.GLS.Stage4.T6Grp
 public import CFSG.GH74.GLS.Stage4.T6Irr
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Stage4.T6Aut3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -10,39 +15,6 @@ namespace CFSG.GH74.GLS.Stage4.Rest.T6
 
 open Subgroup CFSG.GH74.GLS.Stage4.Hex CFSG.GH74.GLS.Stage4.Rest.T2
 open scoped commutatorElement
-
-theorem t6_cent_uSub {F : Type} [Field F] (g : SL2 F) (hg : ∀ c : F, g * sl2U c = sl2U c * g) :
-    ∃ s : F, g = sl2U s ∨ g = negOne F * sl2U s := by
-  obtain ⟨a, b, c, d, hgm⟩ : ∃ a b c d : F, (g : Matrix (Fin 2) (Fin 2) F) = !![a, b; c, d] :=
-    ⟨g 0 0, g 0 1, g 1 0, g 1 1, Matrix.eta_fin_two _⟩
-  have h := hg 1
-  have e00 := congrArg (fun x : SL2 F => (x : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  have e01 := congrArg (fun x : SL2 F => (x : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, hgm] at e00 e01
-  simp [sl2U] at e00 e01
-  have hdet := g.2
-  rw [Matrix.det_fin_two, hgm] at hdet
-  simp at hdet
-  have hc : c = 0 := e00
-  have hd : d = a := by linear_combination -e01
-  subst hc hd
-  have ha : (d - 1) * (d + 1) = 0 := by linear_combination hdet
-  rcases mul_eq_zero.1 ha with h1 | h1
-  · refine ⟨b, Or.inl ?_⟩
-    have : d = 1 := by linear_combination h1
-    subst this
-    apply Subtype.ext
-    rw [hgm]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [sl2U]
-  · refine ⟨-b, Or.inr ?_⟩
-    have : d = -1 := by linear_combination h1
-    subst this
-    apply Subtype.ext
-    rw [hgm]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] <;> simp [sl2U, negOne]
 
 section CentX₂
 
@@ -112,28 +84,6 @@ theorem two_cent_X₂_mem_K (h : T6Ctx N u p) {d : G} (hdz : d * N.z = N.z * d)
     exact Subgroup.mul_mem _ hx₀K hmem
   exact h.outer₂ _ hd'C₁ hd'K hcent
 
-theorem t6_sylow_max {K T Q : Subgroup G} (hT : IsPGroup 2 ↥T) (hTidx : ¬ 2 ∣ T.relIndex K)
-    (hQ : IsPGroup 2 ↥Q) (hQK : Q ≤ K) (hTQ : T ≤ Q) : Q = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmul := Subgroup.relIndex_mul_relIndex T Q K hTQ hQK
-  have hodd : ¬ 2 ∣ T.relIndex Q := fun hd => hTidx (hd.trans (hmul ▸ dvd_mul_right _ _))
-  have hcard : T.relIndex Q * Nat.card ↥T = Nat.card ↥Q := by
-    have := Subgroup.relIndex_mul_card T Q
-    rwa [inf_eq_left.2 hTQ] at this
-  obtain ⟨a, ha⟩ := hQ.exists_card_eq
-  obtain ⟨b, hb⟩ := hT.exists_card_eq
-  rw [ha, hb] at hcard
-  have hdvd : T.relIndex Q ∣ 2 ^ a := ⟨_, by rw [← hcard]⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hi0 : i = 0 := by
-    by_contra hne
-    apply hodd
-    rw [hi]
-    exact dvd_pow_self 2 hne
-  rw [hi0, pow_zero] at hi
-  have : Q ≤ T := Subgroup.relIndex_eq_one.1 hi
-  exact le_antisymm this hTQ
-
 theorem Sylow2_C₂ (h : T6Ctx N u p) {T₁ : Subgroup G} (hT₁K : T₁ ≤ N.K₁) (hT₁ : IsPGroup 2 ↥T₁)
     (hT₁idx : ¬ 2 ∣ T₁.relIndex N.K₁) (hzT : N.z ∈ T₁) {E : Subgroup G} (hE : IsPGroup 2 ↥E)
     (hEC : ∀ e ∈ E, ∀ x ∈ N.X₂, e * x * e⁻¹ = x) (hTE : T₁ ≤ E) : E = T₁ := by
@@ -148,7 +98,7 @@ theorem Sylow2_C₂ (h : T6Ctx N u p) {T₁ : Subgroup G} (hT₁K : T₁ ≤ N.K
     obtain ⟨j, hj⟩ := hE ⟨d, hdE⟩
     have hd2 : d ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
     have hdK := two_cent_X₂_mem_K h hdz ⟨j, hd2⟩ (hEC d hdE)
-    obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm hloc.K_comm d).1 hdK
+    obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm' hloc.K_comm d).1 hdK
     have hk₂c : ∀ x ∈ N.X₂, k₂ * x = x * k₂ := by
       intro x hx
       have hxK : x ∈ N.K₂ := by rw [hloc.K₂_eq]; exact Subgroup.mem_sup_left hx
@@ -185,11 +135,11 @@ theorem Sylow2_C₂ (h : T6Ctx N u p) {T₁ : Subgroup G} (hT₁K : T₁ ≤ N.K
     have hxz : x ^ (2 ^ j) ∈ Subgroup.zpowers N.z :=
       hloc.K_inter ⟨hxK₁, N.K₂.pow_mem hxK₂ _⟩
     have hx1 : x = 1 := by
-      have hxodd : Odd (orderOf x) := t6_odd_of_pGroup h.prime h.p_ne_two hpg (X₂_le_R₂ h hxX)
+      have hxodd : Odd (orderOf x) := odd_orderOf_of_isPGroup h.prime h.p_ne_two hpg (X₂_le_R₂ h hxX)
       have hxp : Odd (orderOf (x ^ (2 ^ j))) :=
         Odd.of_dvd_nat hxodd (orderOf_pow_dvd _)
       have hxp1 : x ^ (2 ^ j) = 1 := by
-        rcases t2C_zpowers_cases hz2 hxz with h1 | h1
+        rcases zpowers_cases hz2 hxz with h1 | h1
         · exact h1
         · exfalso
           rw [h1, hloc.z_ord] at hxp
@@ -230,7 +180,7 @@ theorem Sylow2_C₂ (h : T6Ctx N u p) {T₁ : Subgroup G} (hT₁K : T₁ ≤ N.K
     apply hc1
     exact Subtype.ext (Subtype.ext h1)
   have hc'eq : c' = N.z := by
-    rcases t2C_zpowers_cases hz2 hc'z with h1 | h1
+    rcases zpowers_cases hz2 hc'z with h1 | h1
     · exact absurd h1 hc'ne
     · exact h1
   have hzcent : ∀ e ∈ E, N.z * e * N.z⁻¹ = e := by

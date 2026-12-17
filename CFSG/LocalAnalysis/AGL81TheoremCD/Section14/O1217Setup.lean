@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.PRankSmall
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Conclusion76Basic
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -244,16 +245,16 @@ theorem Setting1417.pRank_relPPrimeCore_le_three (s : Setting1417 G M Q H F q) {
   · subst r
     have hnot : ¬ q ∣ Nat.card (CFSG.Open.relPPrimeCore q H) :=
       (s.qPrime.coprime_iff_not_dvd).mp (coprime_card_relPPrimeCore s.qPrime H)
-    rw [CFSG.LocalAnalysis.GLTheoremA.pRank_eq_zero_of_not_dvd_card s.qPrime hnot]
+    rw [HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd s.qPrime hnot]
     exact Nat.zero_le 3
   · by_cases hr2 : r = 2
     · subst r
       have hnot : ¬ 2 ∣ Nat.card (CFSG.Open.relPPrimeCore q H) :=
         s.odd_card_relPPrimeCore.not_two_dvd_nat
-      rw [CFSG.LocalAnalysis.GLTheoremA.pRank_eq_zero_of_not_dvd_card Nat.prime_two hnot]
+      rw [HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_two hnot]
       exact Nat.zero_le 3
     · by_cases hrσ : r ∈ sigmaSet G M
-      · rw [CFSG.LocalAnalysis.GLTheoremA.pRank_eq_zero_of_not_dvd_card hr
+      · rw [HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hr
           (s.not_dvd_card_relPPrimeCore_of_mem_sigmaSet hr hrσ)]
         exact Nat.zero_le 3
       · exact (CFSG.SectionRank.pRank_mono hr.one_lt s.nine.relPPrimeCore_le).trans

@@ -38,7 +38,7 @@ theorem exists_weyl_of_mem_normalizer_of_frame
   choose σ hσ using hσex
   set h : ModGL τ (AlgebraicClosure K) := g0⁻¹ * bc (g : ModGL τ K) * g0 with hh
   have hgC : bc (g : ModGL τ K) ∈ adjointGroup τ (AlgebraicClosure K) :=
-    map_baseChangeGL_adjointGroup_le (algebraMap K (AlgebraicClosure K)) ⟨_, g.2, rfl⟩
+    TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le (algebraMap K (AlgebraicClosure K)) ⟨_, g.2, rfl⟩
   have hhC : h ∈ adjointGroup τ (AlgebraicClosure K) :=
     mul_mem (mul_mem (inv_mem hg0C) hgC) hg0C
   have hconj : ∀ s : Fin τ.rank → ZMod p,

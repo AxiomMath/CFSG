@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G119Nat3
 public import CFSG.Quasithin.Background.G119Group
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +89,7 @@ theorem isNatAltModule_of_natSym {n : ℕ} {x₀ : GLV V} (hx₀ : x₀ ∈ X)
         rw [map_add]
         rfl
       map_smul' := fun r a => by
-        rcases zmod2_eq_zero_or_one r with rfl | rfl
+        rcases zmod2_cases r with rfl | rfl
         · simp
         · simp }
   have hβ'val : ∀ u, β' u = ((β u : ↥I) : V) := fun u => rfl

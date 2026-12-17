@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertF6Bridge
 public import CFSG.Quasithin.Recognition.CertTwoLocal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,16 +27,6 @@ structure TwoLocalLattice (N : Type*) [Group N] where
   loc₁ : ∃ Q : Subgroup N, Q ≠ ⊥ ∧ IsPGroup 2 Q ∧ P₁ ≤ Subgroup.normalizer (Q : Set N)
   loc₂ : ∃ Q : Subgroup N, Q ≠ ⊥ ∧ IsPGroup 2 Q ∧ P₂ ≤ Subgroup.normalizer (Q : Set N)
   normS : Subgroup.normalizer (S : Set N) ≤ S
-
-private theorem map_symm_map_lattice {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
-    (M : Subgroup G) : (M.map φ.toMonoidHom).map φ.symm.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
 
 namespace TwoLocalLattice
 
@@ -132,7 +123,7 @@ theorem twoLocalPairProp [Finite N] : TwoLocalPairProp N := by
   let φ : N ≃* N := (MulAut.conj k).symm
   have hSφ : S'.map φ.toMonoidHom = L.S := by
     rw [hSmap]
-    exact map_symm_map_lattice (MulAut.conj k) L.S
+    exact map_symm_map_mulEquiv (MulAut.conj k) L.S
   have hK₁ : IsMaximalTwoLocal (K₁.map φ.toMonoidHom) := isMaximalTwoLocal_map φ h₁
   have hK₂ : IsMaximalTwoLocal (K₂.map φ.toMonoidHom) := isMaximalTwoLocal_map φ h₂
   have hT₁ : L.S ≤ K₁.map φ.toMonoidHom := by
@@ -145,7 +136,7 @@ theorem twoLocalPairProp [Finite N] : TwoLocalPairProp N := by
     hne (Subgroup.map_injective φ.injective h)
   have hpair := L.isYAmalgamPair_S hK₁ hK₂ hne' hT₁ hT₂
   have hh := IsYAmalgamPair.map φ.symm hpair
-  rw [map_symm_map_lattice φ K₁, map_symm_map_lattice φ K₂] at hh
+  rw [map_symm_map_mulEquiv φ K₁, map_symm_map_mulEquiv φ K₂] at hh
   have hTS : L.S.map φ.symm.toMonoidHom = S' := by
     rw [hSmap]
     rfl
@@ -540,3 +531,21 @@ theorem twoLocalPairProp [Finite N] {ι κ : Type*} {d : OvergroupData J ι κ} 
 end IndexTwoData
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Fan86.Model
+open CFSG.Open
+open CFSG.Quasithin
+variable {N : Type*} [Group N]
+
+public theorem _root_.CFSG.Quasithin.F6.lattice_inf_eq (L : TwoLocalLattice N) : L.P₁ ⊓ L.P₂ = L.S := by
+  rcases L.lattice (L.P₁ ⊓ L.P₂) (le_inf L.S_le_P₁ L.S_le_P₂) with h | h | h | h
+  · exact h
+  · exact absurd (by rw [← h]; exact inf_le_right) L.P₁_not_le_P₂
+  · exact absurd (by rw [← h]; exact inf_le_left) L.P₂_not_le_P₁
+  · exfalso
+    have h1 : (⊤ : Subgroup N) ≤ L.P₁ := by rw [← h]; exact inf_le_left
+    exact L.not_isTwoLocal_top (top_le_iff.1 h1 ▸ L.isTwoLocal_P₁)
+
+end CFSG.Quasithin.Fan86.Model

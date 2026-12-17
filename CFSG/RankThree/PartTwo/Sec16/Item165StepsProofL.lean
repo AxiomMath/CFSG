@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec16.Item165StepsProofU
 public import CFSG.RankThree.PartTwo.Sec16.Item165StepsProofQ0
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec15.NoModNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,33 +33,6 @@ open scoped Pointwise commutatorElement
 namespace Steps165
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_comap_of_surjective' {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
-    (hf : Function.Surjective f) (K : Subgroup Y) :
-    Nat.card (K.comap f) = Nat.card K * Nat.card f.ker := by
-  have : Finite Y := Finite.of_surjective f hf
-  have e1 : Nat.card (K.comap f) * (K.comap f).index = Nat.card X := Subgroup.card_mul_index _
-  have e2 : Nat.card K * K.index = Nat.card Y := Subgroup.card_mul_index K
-  have e3 : Nat.card X = Nat.card (X ⧸ f.ker) * Nat.card f.ker :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  have e5 : Nat.card (X ⧸ f.ker) = Nat.card Y :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  have e4 : (K.comap f).index = K.index := Subgroup.index_comap_of_surjective K hf
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [e4] at e1
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  calc Nat.card (K.comap f) * K.index = Nat.card X := e1
-    _ = Nat.card Y * Nat.card f.ker := by rw [e3, e5]
-    _ = (Nat.card K * K.index) * Nat.card f.ker := by rw [e2]
-    _ = (Nat.card K * Nat.card f.ker) * K.index := by ring
-
-theorem mem_normalizer_of_forall_conj_mem {S : Subgroup G} {g : G}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  have hle : S.map (MulAut.conj g).toMonoidHom ≤ S := by
-    rintro _ ⟨s, hs, rfl⟩
-    exact h s hs
-  refine mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 omit [Finite G] in
 theorem actQuotPCore_mk {Y : Subgroup G} {m : G} (hm : m ∈ Subgroup.normalizer (Y : Set G))
@@ -102,7 +79,7 @@ theorem isSimpleGroup_thetaQuot_of_projSL {c : G} {L : Subgroup G}
     IsSimpleGroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) := by
   have hQ := Sec6.isQuasisimple_of_mem_thetaComponentsAt hL
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL 2 n hn hq).2
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL 2 n hn hq).2
   have : IsSimpleGroup ((↥L ⧸ aschbacherSolvableCore 3 ↥L) ⧸
       Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L)) := hQ.2.1
   have e : (↥L ⧸ aschbacherSolvableCore 3 ↥L) ⧸
@@ -149,7 +126,7 @@ theorem tor165L_of (h1514 : Item1514S17) (hMeets : Claim1715Meets) (h138 : Item1
   have hT1 : T ≠ ⊥ := by
     intro hT0
     apply hYS
-    refine Steps165.le_normalizer_of_commutator_le ?_ hOS
+    refine OddStandard.HigherRank.YamadaG23.le_normalizer_of_commutator_le ?_ hOS
     rw [Subgroup.commutator_le]
     intro y hy s hs
     have hs1 : actQuotPCore Y₀ ⟨s, hSM hs⟩ = 1 := by
@@ -212,7 +189,7 @@ theorem tor165L_of (h1514 : Item1514S17) (hMeets : Claim1715Meets) (h138 : Item1
       exact hĒ1 (Subgroup.eq_bot_of_card_eq Ē hk)
     refine ⟨k, hk1, ?_⟩
     rw [hP, Subgroup.card_map_of_injective Y₀.subtype_injective,
-      Steps165.card_comap_of_surjective' π (QuotientGroup.mk'_surjective _), hk, hkerπ, hO,
+      ggRCSS_card_comap_of_surjective π (QuotientGroup.mk'_surjective _), hk, hkerπ, hO,
       Subgroup.card_map_of_injective Y₀.subtype_injective]
   ·
     intro x hxP hxO

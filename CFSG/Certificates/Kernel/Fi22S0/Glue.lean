@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Certificates.Kernel.LyS0.Sound
 public import CFSG.HardMathSupport.Foote.E27.SporFi22Base
 public import CFSG.HardMathSupport.Foote.E27.TableSylow
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -32,7 +33,7 @@ theorem shapeOK_of {oi oj pp pj : ℕ → ℕ} {lt : ℕ → ℕ → ℕ}
   · first | trivial
   · first | trivial
   · first | trivial
-  · rw [CFSG.KS.LyS0K.ofFnG (fun t => (oi (t + 3), oj (t + 3))) ht]
+  · rw [KS.SporSch.LyLoop.ofFn_getP (fun t => (oi (t + 3), oj (t + 3))) ht]
     exact hoi (t + 3) (by omega) (by omega)
   · have := hg.1
     simp only [List.all_eq_true, List.mem_range, decide_eq_true_eq] at this
@@ -41,7 +42,7 @@ theorem shapeOK_of {oi oj pp pj : ℕ → ℕ} {lt : ℕ → ℕ → ℕ}
     · exact Or.inl h0
     · right
       have hi' : i < 19683 := by unfold nS at hi; exact hi
-      rw [CFSG.KS.LyS0K.ofFnG (fun i => (pp i, pj i)) hi']
+      rw [KS.SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) hi']
       exact htree i hi' (Nat.pos_of_ne_zero h0)
 
 theorem shape_parts_of (h : shapeOK () = true) :
@@ -85,7 +86,7 @@ theorem regs_spec_of (hs : shapeOK () = true) :
       toMat 77 (mul 77 (r[(ops[r.size - 3]!).1]!) (r[(ops[r.size - 3]!).2]!)) =
         matJ (regJ r.size)
     rw [e]
-    refine ⟨by rw [mul_size, hs1], RowsWF.mul _ 77 hw1 hw2, ?_⟩
+    refine ⟨by rw [KS.ONOut.mul_size', hs1], RowsWF.mul _ 77 hw1 hw2, ?_⟩
     rw [regJ_succ (k := r.size) ⟨by omega, by rw [e]; omega, by rw [e]; omega⟩, e,
       toMat_mul hs1 hw1 hw2, matJ_mul, ht1, ht2]
 

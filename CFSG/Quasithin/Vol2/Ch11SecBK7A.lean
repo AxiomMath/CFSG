@@ -46,8 +46,8 @@ theorem bil_smul_right (a : K) (x y : Fin 2 ⊕ Fin 2 → K) :
   rw [map_smul, smul_eq_mul]
 
 theorem sp_ext {γ δ : ↥(StatedSp 2 K)} (h : ∀ x, mat 2 K γ *ᵥ x = mat 2 K δ *ᵥ x) : γ = δ :=
-  mat_injective (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  mat_injective (Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact h x))
 
 @[expose] noncomputable def trv (y : Fin 2 ⊕ Fin 2 → K) (c : K) : ↥(StatedSp 2 K) :=

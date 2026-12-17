@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBd7Gen
 public import CFSG.Quasithin.Background.FLc2Simple
 public import CFSG.Quasithin.Background.FLcP0Ker
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem derivedSeries_SLt (n : ℕ) : Subgroup.derivedSeries (SLt 3) n = ⊤ := by
   have hp : Group.IsPerfect (SLt 3) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (le_refl 3)
   induction n with
   | zero => exact Subgroup.derivedSeries_zero _
   | succ n ih =>
@@ -34,13 +35,6 @@ theorem exists_mem_perfectCore (P : Subgroup G) (ψ : ↥P →* SLt 3) (hψ : Fu
   refine ⟨x, ?_, rfl⟩
   rw [hn n le_rfl, derivedSeriesOf_eq_map_derivedSeries]
   exact ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-theorem isPGroup_two_of_pow {H : Subgroup G} (h : ∀ x ∈ H, ∃ m : ℕ, x ^ 2 ^ m = 1) :
-    IsPGroup 2 ↥H := by
-  intro c
-  obtain ⟨m, hm⟩ := h c c.2
-  exact ⟨m, Subtype.ext (by simpa using hm)⟩
 
 structure PsiData (P S : Subgroup G) (ψ : ↥P →* SLt 3) : Prop where
   two : IsPGroup 2 ↥S
@@ -109,7 +103,7 @@ theorem ker_psiK (h : PsiData P S ψ) :
   have hsurj : Function.Surjective φ := psiK_surjective h
   apply le_antisymm
   · refine le_sSup ⟨φ.normal_ker, ?_⟩
-    refine isPGroup_two_of_pow fun x hx => ?_
+    refine isPGroup_of_forall_pow fun x hx => ?_
     obtain ⟨m, hm⟩ := psiK_ker_two h x hx
     exact ⟨m, Subtype.ext (by simpa using hm)⟩
   · intro x hx
@@ -164,7 +158,7 @@ theorem perfectCore_mem_cComp_self (h : PsiData P S ψ) : perfectCore P ∈ cCom
       rw [h1, Subgroup.mem_bot] at h2
       exact psiK_ker_two h ⟨x, hPle hx⟩ h2
     have hsol : Group.IsSolvable ↥K' := by
-      have hp : IsPGroup 2 ↥K' := isPGroup_two_of_pow fun x hx => hP2 x (hK'P hx)
+      have hp : IsPGroup 2 ↥K' := isPGroup_of_forall_pow fun x hx => hP2 x (hK'P hx)
       have : Group.IsNilpotent ↥K' := hp.isNilpotent
       infer_instance
     have h2 := (isSolvable_iff_perfectCore_eq_bot K').mp hsol
@@ -190,7 +184,7 @@ theorem perfectCore_mem_cComp_self (h : PsiData P S ψ) : perfectCore P ∈ cCom
       rw [this]
       exact (P' ⊔ N).mul_mem (Subgroup.mem_sup_left hpP) (Subgroup.mem_sup_right hxN)
     have hNsol : Group.IsSolvable ↥N := by
-      have hp : IsPGroup 2 ↥N := isPGroup_two_of_pow hN2
+      have hp : IsPGroup 2 ↥N := isPGroup_of_forall_pow hN2
       have : Group.IsNilpotent ↥N := hp.isNilpotent
       infer_instance
     have hle := perfectCore_le_of_sup_solvable hPle hPn hKPN hNsol

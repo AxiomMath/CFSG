@@ -13,13 +13,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KF.R5Layer
 public import CFSG.RankThree.PartOne.KF.R6Layer
 public import CFSG.RankThree.PartOne.KF.R7Final
@@ -29,6 +26,8 @@ public import CFSG.RankThree.PartOne.KLAY.RootLayerRow4
 public import CFSG.RankThree.PartOne.S13K.HasTwoSub
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Walter.Defs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

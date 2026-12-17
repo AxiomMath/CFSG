@@ -47,7 +47,7 @@ theorem ggTablePKnownRK_c2Exc
   · by_cases hg : GGKacGeneric labX p
     · exact hGenE p hp hp2 X A Ab σ J n hd hk labJ labX hΛJ hΛX ⟨hreg, hg⟩ hhJ hhX
     · exact hRE p hp hp2 X A Ab σ J n hd hk labJ labX hΛJ hΛX
-        ⟨hreg, ggKacRE_of_excPair_of_not_generic hpair hg⟩ hhJ hhX
+        ⟨hreg, tabcRE_of_not_generic hpair hg⟩ hhJ hhX
   · exact hE67 p hp hp2 X A Ab σ J n hd labJ labX hΛJ hΛX
       (ggRegimeE6TwoSevenOut_of_two_le hp7 hX hreg.2.2.1) hhJ hhX
 

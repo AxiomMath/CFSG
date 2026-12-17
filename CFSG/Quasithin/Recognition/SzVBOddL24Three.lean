@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.SzVBOddL24Core
 public import CFSG.Quasithin.Recognition.SzVBOddL24Crit
 public import CFSG.Quasithin.Recognition.SzVBOddL24Loc
 public import CFSG.Quasithin.Recognition.SzVBOddL24Twin
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,23 +36,6 @@ theorem kleinData_of_setting (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacy
       z_mem := le_conjClosure Zs L2 hz
       z_ne_one := hz1'
       z_cent := fun x hx => ((Subgroup.mem_centralizer_iff.mp (hPc hx)) z hz).symm }⟩
-
-omit [Finite G] in
-theorem conj_eq_one_iff {H : Type*} [Group H] (σ τ : H) : σ⁻¹ * τ * σ = 1 ↔ τ = 1 := by
-  constructor
-  · intro h
-    calc τ = σ * (σ⁻¹ * τ * σ) * σ⁻¹ := by group
-      _ = 1 := by rw [h]; group
-  · intro h
-    rw [h]
-    group
-
-omit [Finite G] in
-theorem conj_pow_three_eq_one {H : Type*} [Group H] (σ τ : H) (h : τ ^ 3 = 1) :
-    (σ⁻¹ * τ * σ) ^ 3 = 1 := by
-  have h1 := conj_pow (a := σ⁻¹) (b := τ) (i := 3)
-  rw [inv_inv] at h1
-  rw [h1, h, mul_one, inv_mul_cancel]
 
 theorem critDist_ne_three (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacyBare K1 L2 S Zs)
     (hL : IsL2Quot 2 (OTwoQuot K1)) :
@@ -97,7 +81,7 @@ theorem critDist_ne_three (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacyBar
   have ht₀V : ∀ a ∈ conjClosure Zs L2, (t' : G) * a = a * (t' : G) := fun a ha =>
     commute_klein_of_odd_order hK.elemAbelian hK.card_eq hK.z_mem hK.z_ne_one
       (hK.z_cent _ t'.2)
-      (F7.conjSub_eq_of_mem_normalizer (borelOf_le_normalizer_conjClosure h htB)) htodd ha
+      (OddAux.conjSub_eq_of_mem_normalizer' (borelOf_le_normalizer_conjClosure h htB)) htodd ha
   have hP : K1 ⊔ S ≤ Subgroup.normalizer (conjClosure (conjClosure Zs L2) (K1 ⊔ S) : Set G) :=
     le_normalizer_conjClosure _ _
   have hLV : L2 ≤ Subgroup.normalizer (conjClosure Zs L2 : Set G) :=
@@ -109,7 +93,7 @@ theorem critDist_ne_three (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacyBar
     (le_sup_right.trans hP) (hP t'.2)
   have hkW : conjSub (k : G)⁻¹ (conjClosure (conjClosure Zs L2) (K1 ⊔ S)) =
       conjClosure (conjClosure Zs L2) (K1 ⊔ S) :=
-    F7.conjSub_eq_of_mem_normalizer ((Subgroup.normalizer _).inv_mem (hP hkP))
+    OddAux.conjSub_eq_of_mem_normalizer' ((Subgroup.normalizer _).inv_mem (hP hkP))
   have hN : conjSub (g : G)⁻¹ (conjClosure (conjClosure Zs L2) (K1 ⊔ S)) =
       conjSub s⁻¹ (conjSub l⁻¹ (conjClosure (conjClosure Zs L2) (K1 ⊔ S))) := by
     rw [hg, mul_inv_rev, mul_inv_rev, conjSub_mul, conjSub_mul, hkW]
@@ -138,8 +122,8 @@ theorem critDist_ne_three (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacyBar
   refine core_false hK hWab hF.S_le hF.S_pGroup hF.S_le_normalizer hF.S_transitive
     hF.card_five hNT hquad hyN hy2 hyP hy ht₁P ht₁N ht₁V ?_ ?_
   · rw [hconj, map_mul, map_mul, map_inv]
-    exact fun h1 => hτ1 ((conj_eq_one_iff _ _).mp h1)
+    exact fun h1 => hτ1 ((conj_eq_one_iff_gen _ _).mp h1)
   · rw [hconj, map_mul, map_mul, map_inv]
-    exact conj_pow_three_eq_one _ _ hτ3
+    exact item1924_cube_conj _ _ hτ3
 
 end CFSG.Quasithin.SzVB

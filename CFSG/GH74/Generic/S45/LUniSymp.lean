@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S45.LUniReal
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -27,12 +28,6 @@ theorem bf_self (h2 : (2 : k) ≠ 0) (hB : Bᵀ = -B) (x : Fin m → k) : bf B x
   have h := bf_antisymm hB x x
   have : (2 : k) * bf B x x = 0 := by linear_combination h
   exact (mul_eq_zero.1 this).resolve_left h2
-
-theorem matrix_eq_of_bf {M N : Matrix (Fin m) (Fin m) k}
-    (h : ∀ x y, x ⬝ᵥ (M *ᵥ y) = x ⬝ᵥ (N *ᵥ y)) : M = N := by
-  ext i j
-  have := h (Pi.single i 1) (Pi.single j 1)
-  simpa [mulVec_single_apply', dotProduct_single] using this
 
 @[expose] noncomputable def sympU (u v : Fin m → k) : Matrix (Fin m) (Fin 2) k :=
   Matrix.of fun i j => ![u i, -(v i)] j
@@ -98,7 +93,7 @@ theorem sympRot_pow_four :
   have huu : bf B u u = 0 := bf_self h2 hB u
   have hvv : bf B v v = 0 := bf_self h2 hB v
   have hvu : bf B v u = -1 := by rw [bf_antisymm hB u v, huv]
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_eq
   intro z
   have e1 := sympRot_sq_apply hB huv h2 z
   have e2 := sympRot_sq_apply hB huv h2 (sympRot B u v *ᵥ (sympRot B u v *ᵥ z))
@@ -191,7 +186,7 @@ theorem sympRot_not_scalar (hm : 3 ≤ m) (l : k) :
   exact h2 (by linear_combination hl2)
 
 theorem sympRot_transpose_mul : (sympRot B u v)ᵀ * B * sympRot B u v = B := by
-  apply matrix_eq_of_bf
+  apply HardMathSupport.C14Cl.cO1_mat_eq_of_dotProduct_eq
   intro x y
   have := sympRot_isometry hB huv h2 x y
   rw [bf_apply, bf_apply] at this
@@ -217,7 +212,7 @@ theorem exists_hyp_pair (hm : 1 ≤ m) (hBd : IsUnit B.det) : ∃ u v : Fin m �
   refine ⟨Pi.single i 1, (B i j)⁻¹ • Pi.single j 1, ?_⟩
   rw [bf_apply, mulVec_smul, dotProduct_smul, smul_eq_mul]
   have : (Pi.single i 1 : Fin m → k) ⬝ᵥ (B *ᵥ (Pi.single j 1 : Fin m → k)) = B i j := by
-    rw [single_dotProduct, one_mul, mulVec_single_apply']
+    rw [single_dotProduct, one_mul, Timmesfeld.Transvection.ModelRank.mulVec_single_one_apply]
   rw [this]
   exact inv_mul_cancel₀ hij
 

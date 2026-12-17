@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCaseBIso
 public import CFSG.LocalAnalysis.AGLEmbedding.UPrimeComponents
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNTwoAClassAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -153,7 +154,7 @@ theorem exists_sylow_of_mulEquiv (hc : D1OneLieEscData p P M H R Rbar K P' H₁ 
   have hd := hc.data
   have : Fact p.Prime := ⟨hc.escape.prime⟩
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hd.comp.2.1
+    (IsSubnormal.mathlib hd.comp.2.1
       Subgroup.IsSubnormal.top)
   have hXJ : ∀ x : G, x ∈ d1LiftX p H R K → x ∈ nclIn H (d1LiftX p H R K) :=
     fun x hx => le_nclIn (d1LiftX_le_H p H R K) hx
@@ -250,7 +251,7 @@ theorem oneLieFacts_of_mulEquiv (hc : D1OneLieEscData p P M H R Rbar K P' H₁ S
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val h2)
     have hℓU' : ((ψ ⟨ℓ, hℓL⟩ : K) : H ⧸ primeComplementCore (G := H) p) ∈
         K ⊓ Subgroup.normalizer (U' : Set (H ⧸ primeComplementCore (G := H) p)) := by
-      refine ⟨(ψ ⟨ℓ, hℓL⟩).2, mem_normalizer_of_conj_map_le ?_⟩
+      refine ⟨(ψ ⟨ℓ, hℓL⟩).2, CFSG.mem_normalizer_of_map_conj_le ?_⟩
       rintro _ ⟨_, ⟨_, ⟨u, hu, rfl⟩, rfl⟩, rfl⟩
       have huU : (u : H₁ ⧸ primeComplementCore (G := H₁) p) ∈ U := Subgroup.mem_subgroupOf.mp hu
       have hcU : ℓ * u * ℓ⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hℓN u).mp huU

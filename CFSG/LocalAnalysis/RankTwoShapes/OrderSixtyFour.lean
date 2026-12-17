@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.HomocyclicSubgroup
 public import CFSG.LocalAnalysis.RankTwoShapes.ClassTwo
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -43,10 +46,6 @@ theorem omegaSub_isMulCommutative (A : Subgroup Q) (hA : IsMulCommutative A) (k 
   ⟨⟨fun a b => Subtype.ext (show (a : Q) * b = b * a from
     congrArg (fun z : A => (z : Q)) (hA.is_comm.comm ⟨a, a.2.1⟩ ⟨b, b.2.1⟩))⟩⟩
 
-theorem card_multiplicative_zmod (n : ℕ) [NeZero n] :
-    Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 @[expose] noncomputable def restrictAut (α : MulAut Q) (B : Subgroup Q)
     (h : B.map α.toMonoidHom = B) : MulAut B :=
   (α.subgroupMap B).trans (MulEquiv.subgroupCongr h)
@@ -55,14 +54,6 @@ theorem restrictAut_apply (α : MulAut Q) (B : Subgroup Q) (h : B.map α.toMonoi
     (b : B) : ((restrictAut α B h b : B) : Q) = α b := rfl
 
 variable [Finite Q]
-
-theorem map_eq_of_invariant (α : MulAut Q) (B : Subgroup Q) (hB : ∀ b ∈ B, α b ∈ B) :
-    B.map α.toMonoidHom = B := by
-  have hle : B.map α.toMonoidHom ≤ B := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact hB b hb
-  apply Subgroup.eq_of_le_of_card_ge hle
-  rw [Subgroup.card_map_of_injective α.injective]
 
 theorem pow_two_pow_eq_one_of_orderOf_le {G : Type*} [Group G] (hG : IsPGroup 2 G) {k : ℕ}
     (g : G) (hg : orderOf g ≤ 2 ^ k) : g ^ (2 ^ k) = 1 := by
@@ -87,7 +78,7 @@ theorem invariant_eq_omegaSub (hQ : IsPGroup 2 Q) (hrank : TwoRankLeTwo Q) (α :
     constructor
     · rintro rfl; exact ⟨A.one_mem, rfl⟩
     · exact fun h => h.2
-  have hmap := map_eq_of_invariant α B hB
+  have hmap := z4i_map_eq_of_forall_mem α B hB
   set β := restrictAut α B hmap with hβ
   have hβ3 : β ^ 3 = 1 := by
     ext b
@@ -136,7 +127,7 @@ theorem invariant_eq_omegaSub (hQ : IsPGroup 2 Q) (hrank : TwoRankLeTwo Q) (α :
     three_automorphism_homocyclic_subgroup hBp hBrank β hβ3 hβfpf b hbmax hk hk1
   have hcardB : Nat.card B = 4 ^ k := by
     have h1 := Nat.card_congr eq.toEquiv
-    rw [htop hBcomm, Subgroup.card_top, Nat.card_prod, card_multiplicative_zmod] at h1
+    rw [htop hBcomm, Subgroup.card_top, Nat.card_prod, f2_card_mult_zmod] at h1
     rw [h1, ← mul_pow]
     norm_num
   have hle : B ≤ omegaSub A hA k := by
@@ -247,7 +238,7 @@ theorem free_three_action_order_sixty_four (hQ : IsPGroup 2 Q) (hrank : TwoRankL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcen : CentralCommutators Q := centralCommutators_of_fpfThree α hα hfpf
   obtain ⟨hcz, hbal, hαleft, hcommα, hnorm⟩ := fixedPointFree_three_class_two α hα hfpf
-  have hcube : ∀ q : Q, α (α (α q)) = q := fpfThree_cube α hα
+  have hcube : ∀ q : Q, α (α (α q)) = q := alpha_three_apply α hα
   obtain ⟨x, hxmax⟩ := Finite.exists_max (fun q : Q => orderOf q)
   obtain ⟨e, he⟩ := IsPGroup.iff_orderOf.mp hQ x
   have hnontriv : ∃ q : Q, q ≠ 1 := by
@@ -269,7 +260,7 @@ theorem free_three_action_order_sixty_four (hQ : IsPGroup 2 Q) (hrank : TwoRankL
   have hxA : x ∈ A := Subgroup.subset_closure (Set.mem_insert _ _)
   have hyA : y ∈ A := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have hcardA : Nat.card A = 4 ^ e := by
-    rw [Nat.card_congr eqA.toEquiv, Nat.card_prod, card_multiplicative_zmod, ← mul_pow]
+    rw [Nat.card_congr eqA.toEquiv, Nat.card_prod, f2_card_mult_zmod, ← mul_pow]
     norm_num
   set Z := Subgroup.center Q with hZ
   have hZcomm : IsMulCommutative Z := inferInstance

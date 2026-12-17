@@ -6,6 +6,15 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Timmesfeld.Bridge.Asc72Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -16,42 +25,8 @@ open scoped Pointwise
 
 namespace OddCoreLiftF
 
-theorem odd_card_fusionOddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have : Fact (Nat.Prime 2) := Nat.fact_prime_two
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-theorem map_conjSubgroup {G H : Type*} [Group G] [Group H] (f : G →* H) (A : Subgroup G)
-    (g : G) : (conjSubgroup A g).map f = conjSubgroup (A.map f) (f g) := by
-  unfold conjSubgroup
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
-theorem conjSubgroup_zpowers {G : Type*} [Group G] (x g : G) :
-    conjSubgroup (Subgroup.zpowers x) g = Subgroup.zpowers (g⁻¹ * x * g) := by
-  unfold conjSubgroup
-  rw [MonoidHom.map_zpowers]
-  simp
-
-theorem perm3a : ∀ a b : Equiv.Perm (Fin 3), a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 → a ≠ b →
-    (a * b) ^ 3 = 1 := by
-  decide
-
 theorem perm3b : ∀ a b : Equiv.Perm (Fin 3), a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 → a ≠ b →
     (a * b) ^ 2 ≠ 1 := by
-  decide
-
-set_option synthInstance.maxSize 1024 in
-theorem perm3c : ∀ a b c : Equiv.Perm (Fin 3), a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 → a ≠ b →
-    c = 1 ∨ c = a ∨ c = b ∨ c = a * b ∨ c = b * a ∨ c = a * b * a := by
   decide
 
 theorem perm3 (a b : Equiv.Perm (Fin 3)) (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1)
@@ -60,9 +35,6 @@ theorem perm3 (a b : Equiv.Perm (Fin 3)) (ha : a * a = 1) (hb : b * b = 1) (ha1 
       c = 1 ∨ c = a ∨ c = b ∨ c = a * b ∨ c = b * a ∨ c = a * b * a :=
   ⟨perm3a a b ha hb ha1 hb1 hab, perm3b a b ha hb ha1 hb1 hab,
     fun c => perm3c a b c ha hb ha1 hb1 hab⟩
-
-theorem perm3' : ∀ a : Equiv.Perm (Fin 3), ∃ c : Equiv.Perm (Fin 3), c ≠ 1 ∧ c ≠ a := by
-  decide
 
 theorem sym3_facts {Y : Type} [Group Y] (eY : Y ≃* Equiv.Perm (Fin 3)) {a b : Y}
     (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) :
@@ -85,54 +57,8 @@ theorem sym3_facts {Y : Type} [Group Y] (eY : Y ≃* Equiv.Perm (Fin 3)) {a b : 
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
         (eY.injective (by rw [h, map_mul, map_mul]))))))
 
-theorem mem_zpowers_sq {G : Type*} [Group G] {σ x : G} (h : σ * σ = 1)
-    (hx : x ∈ Subgroup.zpowers σ) : x = 1 ∨ x = σ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : σ ^ (2 : ℤ) = 1 := by rw [zpow_two, h]
-  rcases Int.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-theorem eq_one_of_pow_two_pow_of_odd {G : Type*} [Group G] {z : G} {i n : ℕ}
-    (h1 : z ^ (2 ^ i) = 1) (hn : Odd n) (h2 : z ^ n = 1) : z = 1 := by
-  have hc : Nat.Coprime (2 ^ i) n := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hn)
-  have := Nat.eq_one_of_dvd_coprimes hc (orderOf_dvd_of_pow_eq_one h1)
-    (orderOf_dvd_of_pow_eq_one h2)
-  exact orderOf_eq_one_iff.mp this
-
-theorem pow_card_eq_one_of_mem {G : Type*} [Group G] {N : Subgroup G} {z : G} (hz : z ∈ N) :
-    z ^ Nat.card N = 1 := by
-  exact congrArg Subtype.val (pow_card_eq_one' (G := N) (x := ⟨z, hz⟩))
-
-theorem eq_one_of_two_elem_mem {G : Type*} [Group G] {N : Subgroup G}
-    (hodd : Odd (Nat.card N)) {z : G} (hz : z ∈ N) {i : ℕ} (h : z ^ (2 ^ i) = 1) : z = 1 :=
-  eq_one_of_pow_two_pow_of_odd h hodd (pow_card_eq_one_of_mem hz)
-
-theorem two_elem_of_isPGroup {G : Type*} [Group G] {Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    {z : G} (hz : z ∈ Q) : ∃ i : ℕ, z ^ (2 ^ i) = 1 := by
-  obtain ⟨i, hi⟩ := hQ ⟨z, hz⟩
-  exact ⟨i, by simpa using congrArg Subtype.val hi⟩
-
 theorem isConj_of_eq {G : Type*} [Group G] {t d c : G} (h : d = c⁻¹ * t * c) : IsConj t d :=
   isConj_iff.mpr ⟨c⁻¹, by rw [h]; group⟩
-
-theorem dihedral_conj {G : Type*} [Group G] {t d : G} (ht : t * t = 1) (hd : d * d = 1)
-    {n : ℕ} (hn : Odd n) (hr : (t * d) ^ n = 1) :
-    ∃ j : ℕ, d = ((t * d) ^ j)⁻¹ * t * (t * d) ^ j := by
-  obtain ⟨m, rfl⟩ := hn
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have h1 : t * (t * d) * t⁻¹ = (t * d)⁻¹ := by
-    rw [htinv, mul_inv_rev, hdinv, htinv, ← mul_assoc, ht, one_mul]
-  have h2 : ∀ k : ℕ, t * (t * d) ^ k * t⁻¹ = ((t * d) ^ k)⁻¹ := by
-    intro k
-    rw [← conj_pow, h1, inv_pow]
-  refine ⟨m + 1, ?_⟩
-  have h3 : ((t * d) ^ (m + 1))⁻¹ * t = t * (t * d) ^ (m + 1) := by
-    rw [← h2]; group
-  rw [h3, mul_assoc, ← pow_add]
-  have : m + 1 + (m + 1) = (2 * m + 1) + 1 := by ring
-  rw [this, pow_succ, hr, one_mul, ← mul_assoc, ht, one_mul]
 
 theorem eq_one_of_commute_two_odd {G : Type*} [Group G] {N : Subgroup G}
     (hodd : Odd (Nat.card N)) {c y : G} {i : ℕ} (hc : c ^ (2 ^ i) = 1) (hc1 : c ≠ 1)
@@ -146,9 +72,9 @@ theorem eq_one_of_commute_two_odd {G : Type*} [Group G] {N : Subgroup G}
     have hc2N : c ^ 2 ∈ N := by rw [hc2]; exact N.inv_mem (N.pow_mem hy 2)
     have hc2' : (c ^ 2) ^ (2 ^ i) = 1 := by
       rw [← pow_mul, mul_comm 2, pow_mul, hc, one_pow]
-    have hc21 : c ^ 2 = 1 := eq_one_of_two_elem_mem hodd hc2N hc2'
+    have hc21 : c ^ 2 = 1 := eq_one_of_mem_odd hodd hc2N hc2'
     rw [hc21, one_mul] at h2
-    exact eq_one_of_two_elem_mem (i := 1) hodd hy (by simpa using h2)
+    exact eq_one_of_mem_odd (a := 1) hodd hy (by simpa using h2)
   · have h2 : (c * y) ^ orderOf (c * y) = 1 := pow_orderOf_eq_one _
     rw [hcomm.mul_pow] at h2
     have hcn : c ^ orderOf (c * y) = (y ^ orderOf (c * y))⁻¹ := eq_inv_of_mul_eq_one_left h2
@@ -156,8 +82,8 @@ theorem eq_one_of_commute_two_odd {G : Type*} [Group G] {N : Subgroup G}
       rw [hcn]; exact N.inv_mem (N.pow_mem hy _)
     have hcn' : (c ^ orderOf (c * y)) ^ (2 ^ i) = 1 := by
       rw [← pow_mul, mul_comm (orderOf (c * y)), pow_mul, hc, one_pow]
-    have := eq_one_of_two_elem_mem hodd hcnN hcn'
-    exact absurd (eq_one_of_pow_two_pow_of_odd hc h this) hc1
+    have := eq_one_of_mem_odd hodd hcnN hcn'
+    exact absurd (eq_one_of_pow_two_pow_of_pow_odd hc h this) hc1
 
 theorem mem_normalizer_conj {G : Type*} [Group G] {A : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (A : Set G)) (b : G) :
@@ -180,7 +106,7 @@ theorem conj_of_mk_eq (hodd : Odd (Nat.card N)) {t d : X} (ht : t * t = 1) (hd :
   have hmem : d * t ∈ N := by
     have : QuotientGroup.mk' N (d * t) = 1 := by rw [map_mul, h, ← map_mul, hd, map_one]
     exact (QuotientGroup.eq_one_iff _).mp this
-  obtain ⟨j, hj⟩ := dihedral_conj hd ht hodd (pow_card_eq_one_of_mem hmem)
+  obtain ⟨j, hj⟩ := OddCoreLiftSC.dihedral_conj hd ht hodd (pow_card_eq_one_of_mem hmem)
   exact ⟨(d * t) ^ j, N.pow_mem hmem j, hj⟩
 
 omit [Finite X] in
@@ -250,7 +176,7 @@ theorem full_conj (Qh : Subgroup (X ⧸ N)) (hodd : Odd (Nat.card N)) {Q₁ Q₂
       have := congrArg (fun z : K => ((z : R) : X)) hi
       simpa using this
     have hzN : q⁻¹ * (k : X) ∈ N := QuotientGroup.eq.mp hqk
-    have h1 := eq_one_of_two_elem_mem hodd hzN hi'
+    have h1 := eq_one_of_mem_odd hodd hzN hi'
     have hkq : (k : X) = q := (inv_mul_eq_one.mp h1).symm
     exact Subgroup.mem_subgroupOf.mpr (hkq ▸ hq)
   obtain ⟨S₁, hS₁⟩ := mkS Q₁ h₁ h₁'
@@ -296,7 +222,7 @@ theorem frattini (hodd : Odd (Nat.card N)) (Lh Qh : Subgroup (X ⧸ N))
     · intro hx; exact hn _ hg _ hx
   have hQg2 : IsPGroup 2 (conjSubgroup Q g) := hQ.map _
   obtain ⟨r, hr, hQr⟩ := full_conj N Qh hodd hQ hQ' hQg2
-    (by rw [map_conjSubgroup, hQ', hconjQh])
+    (by rw [W183L34.w183finL34map_conjSubgroup_map, hQ', hconjQh])
   have hnorm : r * g⁻¹ ∈ Subgroup.normalizer (Q : Set X) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -335,7 +261,7 @@ theorem oddCoreLiftFischer :
           {W : Subgroup X | ∃ x ∈ pCoreOf 2 L, W = conjSubgroup (Subgroup.zpowers s) x} := by
   rintro X _ _ s hs hD ⟨Lh, hsZ, hsQ, hgenLh, ⟨Y, hYg, φ, hφs, hφk, ⟨eY⟩⟩, h4⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (fusionOddCore X)) := odd_card_fusionOddCore X
+  have hodd : Odd (Nat.card (fusionOddCore X)) := OddCoreLiftSC.odd_card_fusionOddCore X
   set π := QuotientGroup.mk' (fusionOddCore X) with hπ
   have hss : s * s = 1 := by rw [← pow_two, ← hs]; exact pow_orderOf_eq_one s
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
@@ -346,9 +272,9 @@ theorem oddCoreLiftFischer :
   have hn : ∀ h ∈ Lh, ∀ x ∈ pCoreOf 2 Lh, h * x * h⁻¹ ∈ pCoreOf 2 Lh := by
     intro h hh x hx
     have hxL : x ∈ Lh := hQhLh hx
-    have hk : (⟨x, hxL⟩ : Lh) ∈ CFSG.pCore 2 Lh := (mem_openPCoreOf_iff ⟨x, hxL⟩).mp hx
+    have hk : (⟨x, hxL⟩ : Lh) ∈ CFSG.pCore 2 Lh := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxL⟩).mp hx
     have := (CFSG.pCore_normal (p := 2) (G := Lh)).conj_mem _ hk ⟨h, hh⟩
-    exact (mem_openPCoreOf_iff (⟨h, hh⟩ * ⟨x, hxL⟩ * (⟨h, hh⟩ : Lh)⁻¹)).mpr this
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨h, hh⟩ * ⟨x, hxL⟩ * (⟨h, hh⟩ : Lh)⁻¹)).mpr this
   have hsLh : π s ∈ Lh := hsZ (Subgroup.mem_zpowers _)
   set P := Lh.comap π with hPdef
   let ψ : P →* Y := φ.comp ((π.comp P.subtype).codRestrict Lh (fun x => x.2))
@@ -387,8 +313,8 @@ theorem oddCoreLiftFischer :
       obtain ⟨ℓ', hℓ', hℓℓ'⟩ := hLK ℓ.2
       have : ℓ' = ℓ := Subtype.ext hℓℓ'
       subst this
-      exact mem_zpowers_sq hσσ hℓ'
-    obtain ⟨c, hc1, hcσ⟩ := perm3' (eY σ)
+      exact mem_zpowers_involution hσσ hℓ'
+    obtain ⟨c, hc1, hcσ⟩ := s3_exists_ne (eY σ)
     rcases hall (eY.symm c) with h | h
     · apply hc1; rw [← eY.apply_symm_apply c, h, map_one]
     · apply hcσ; rw [← eY.apply_symm_apply c, h]
@@ -412,7 +338,7 @@ theorem oddCoreLiftFischer :
   have hcπ : π c = 1 := (QuotientGroup.eq_one_iff c).mpr hcN
   have hQ2 : IsPGroup 2 Q := hQ₀2.map _
   have hQπ : Q.map π = pCoreOf 2 Lh := by
-    rw [hQdef, map_conjSubgroup, hQ₀π, map_inv, hcπ, inv_one, CFSG.Quasithin.conjSubgroup_one]
+    rw [hQdef, W183L34.w183finL34map_conjSubgroup_map, hQ₀π, map_inv, hcπ, inv_one, CFSG.Quasithin.conjSubgroup_one]
   have hsN : s ∈ Subgroup.normalizer (Q : Set X) := by
     have h1 : ms ^ Nat.card (fusionOddCore X) ∈ Subgroup.normalizer (Q₀ : Set X) :=
       Subgroup.pow_mem _ hms _
@@ -449,8 +375,8 @@ theorem oddCoreLiftFischer :
       refine (hψk y hy3P).mp ?_
       have : (⟨y, hy3P⟩ : P) = (⟨r, hrP⟩ : P) ^ 3 := Subtype.ext (by simp [hy])
       rw [this, map_pow, hψr, h3]
-    obtain ⟨i, hi⟩ := two_elem_of_isPGroup hQh2 hy3
-    have : π y = 1 := eq_one_of_pow_two_pow_of_odd hi hodd_r (by
+    obtain ⟨i, hi⟩ := exists_pow_two_pow_eq_one hQh2 hy3
+    have : π y = 1 := eq_one_of_pow_two_pow_of_pow_odd hi hodd_r (by
       rw [← map_pow, hy, ← pow_mul, mul_comm, pow_mul, hrn, one_pow, map_one])
     exact (QuotientGroup.eq_one_iff y).mp this
   have hyNorm : y ∈ Subgroup.normalizer (Q : Set X) :=
@@ -464,8 +390,8 @@ theorem oddCoreLiftFischer :
       rw [this]
       exact (fusionOddCore X).mul_mem hyN
         ((fusionOddCore_normal X).conj_mem _ ((fusionOddCore X).inv_mem hyN) q)
-    obtain ⟨i, hi⟩ := two_elem_of_isPGroup hQ2 hz1
-    have h0 := eq_one_of_two_elem_mem hodd hz2 hi
+    obtain ⟨i, hi⟩ := exists_pow_two_pow_eq_one hQ2 hz1
+    have h0 := eq_one_of_mem_odd hodd hz2 hi
     calc y * q = y * q * y⁻¹ * q⁻¹ * (q * y) := by group
       _ = q * y := by rw [h0, one_mul]
   have hsrs : s * r * s⁻¹ = r⁻¹ := by
@@ -477,7 +403,7 @@ theorem oddCoreLiftFischer :
         _ = 1 := by rw [hsys, inv_mul_cancel]
     have hpow : (s * (s * y)) ^ orderOf r = 1 := by
       rw [← mul_assoc, hss, one_mul, hy, ← pow_mul, mul_comm, pow_mul, hrn, one_pow]
-    obtain ⟨j, hj⟩ := dihedral_conj hss hsy2 hodd_r hpow
+    obtain ⟨j, hj⟩ := OddCoreLiftSC.dihedral_conj hss hsy2 hodd_r hpow
     exact isConj_of_eq hj
   obtain ⟨q, hq, hqs⟩ : ∃ q ∈ Q, q⁻¹ * s * q ≠ s := by
     by_contra hcon
@@ -506,7 +432,7 @@ theorem oddCoreLiftFischer :
       _ = q⁻¹ * s * (q * y) := by rw [this]
       _ = q⁻¹ * s * q * y := by group
   have hy1 : y = 1 := by
-    obtain ⟨i, hi⟩ := two_elem_of_isPGroup hQ2 hc0Q
+    obtain ⟨i, hi⟩ := exists_pow_two_pow_eq_one hQ2 hc0Q
     have hcomm : s * (q⁻¹ * s * q) * y = y * (s * (q⁻¹ * s * q)) := (hycomm _ hc0Q).symm
     have hor := hD.2 s hsD _ hd2D
     have heq : s * (q⁻¹ * s * q * y) = s * (q⁻¹ * s * q) * y := by group
@@ -558,7 +484,7 @@ theorem oddCoreLiftFischer :
       rfl
     have hker : φ.ker = CFSG.pCore 2 Lh := by
       ext k
-      rw [MonoidHom.mem_ker, hφk, SetLike.mem_coe, mem_openPCoreOf_iff]
+      rw [MonoidHom.mem_ker, hφk, SetLike.mem_coe, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
     have hker' : Nat.card φ.ker = Nat.card (pCoreOf 2 Lh) := by
       rw [hker, openPCoreOf_eq_map_pCore, Subgroup.card_map_of_injective Lh.subtype_injective]
     rw [← h1, hker', hY]
@@ -569,8 +495,8 @@ theorem oddCoreLiftFischer :
     intro x x' hxx
     have h1 : π x = π x' := congrArg Subtype.val hxx
     have hz : (x : X)⁻¹ * x' ∈ fusionOddCore X := QuotientGroup.eq.mp h1
-    obtain ⟨i, hi⟩ := two_elem_of_isPGroup hQ2 (Q.mul_mem (Q.inv_mem x.2) x'.2)
-    have := eq_one_of_two_elem_mem hodd hz hi
+    obtain ⟨i, hi⟩ := exists_pow_two_pow_eq_one hQ2 (Q.mul_mem (Q.inv_mem x.2) x'.2)
+    have := eq_one_of_mem_odd hodd hz hi
     exact Subtype.ext (inv_mul_eq_one.mp this)
   have hQP : Q ≤ P := by
     intro x hx
@@ -619,7 +545,7 @@ theorem oddCoreLiftFischer :
   have hpc : ∀ k : L, (k : X) ∈ pCoreOf 2 L ↔
       ((e k : Lh) : X ⧸ fusionOddCore X) ∈ pCoreOf 2 Lh := by
     intro k
-    rw [mem_openPCoreOf_iff, mem_openPCoreOf_iff, ← CFSG.pCore_map_iso 2 e]
+    rw [RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, ← CFSG.pCore_map_iso 2 e]
     exact (Subgroup.mem_map_iff_mem e.injective).symm
   have hgen : (⨆ (x : X) (_ : conjSubgroup (Subgroup.zpowers s) x ≤ L),
       conjSubgroup (Subgroup.zpowers s) x) = L := by
@@ -681,7 +607,7 @@ theorem oddCoreLiftFischer :
       have hkL : (k : X) ∈ pCoreOf 2 L := (hpc k).mpr (by rw [hek]; exact hxh)
       refine ⟨conjSubgroup (Subgroup.zpowers s) k, ⟨k, hkL, rfl⟩, ?_⟩
       show (conjSubgroup (Subgroup.zpowers s) k).map π = _
-      rw [map_conjSubgroup, MonoidHom.map_zpowers, hkπ]
+      rw [W183L34.w183finL34map_conjSubgroup_map, MonoidHom.map_zpowers, hkπ]
     calc _ ≤ ((fun W => W.map π) '' A).ncard := Set.ncard_le_ncard hsub (hAfin.image _)
       _ ≤ A.ncard := Set.ncard_image_le hAfin
   refine ⟨L, (Subgroup.zpowers_le).mpr hsL, hgen,

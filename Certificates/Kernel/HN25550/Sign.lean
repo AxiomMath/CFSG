@@ -5,7 +5,6 @@ public import Certificates.Kernel.HN25550.E0
 public import Certificates.Kernel.HN25550.E1
 public import Certificates.Kernel.HN25550.Neg
 public import Certificates.Kernel.Sporadic.OddCore.HN2092
-public import Certificates.Certificate2092
 public import CFSG.Certificates.Kernel.Spor.PNodeSound
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
 public import CFSG.Certificates.Kernel.Spor.BaseMaskGlue
@@ -16,6 +15,9 @@ public import CFSG.Sporadic.HNOddCore.SixD
 public import CFSG.Sporadic.HNOddCore.SylA
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.BaseMaskSound
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.VecCert.HomBoundG
 
 set_option maxRecDepth 400000
 
@@ -297,8 +299,6 @@ theorem pgen_mem_iff {j : ℕ} : phi6 (pgen j) ∈ Dsub ↔ PP.getD j 0 % 2 = 0 
 theorem node_mem_iff (i : ℕ) : phi6 (nodeEl i) ∈ Dsub ↔ parK PP (pathK EP.PL i i) = 0 := by
   rw [nodeEl, prod_mem_iff pgen (fun j => PP.getD j 0) _ fun j _ => pgen_mem_iff, parK_eq]
 
-theorem coe_t6C : ((t6C : C6) : JH) = aJ := rfl
-
 theorem sq_of {t : C6} (htJ : (t : JH) = aJ) : t ^ 2 = 1 := by
   apply Subtype.ext
   rw [Subgroup.coe_pow, htJ, Subgroup.coe_one]
@@ -335,11 +335,6 @@ theorem ker_eq {k : C6} (hk : k ∈ phi6.ker) : k = 1 ∨ k = t6C := by
 
 theorem iff_aux {a b : Prop} : ((a ↔ b) ↔ a) ↔ b := by tauto
 
-theorem lenL_eq {α : Type} (l : List α) : CFSG.KC.Ord.lenL l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons _ _ ih => exact congrArg Nat.succ ih
-
 theorem sq_of_relW {i : ℕ} (hi : i < 1024)
     (h : relW RB mul 46 CFSG.KD.OrdHN.ONE (pathCodes EP.PL PR i ++ pathCodes EP.PL PR i) = true) :
     nodeEl i ^ 2 = 1 := by
@@ -348,15 +343,8 @@ theorem sq_of_relW {i : ℕ} (hi : i < 1024)
   rw [wordEl_append, ← node_coe hi, ← Subgroup.coe_mul, ← pow_two] at h1
   exact Subtype.ext h1
 
-theorem fac_range : (88704000 : ℕ).factorization 2 = 10 := by
-  have h : (88704000 : ℕ) = 2 ^ 10 * 86625 := by norm_num
-  have h2 : ¬ 2 ∣ 86625 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow,
-    Nat.Prime.factorization Nat.prime_two]
-  simp [Nat.factorization_eq_zero_of_not_dvd h2]
-
 theorem dvd_H : 2 ^ (Nat.card phi6.range).factorization 2 ∣ Nat.card (Hs.subgroupOf phi6.range) := by
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe H_le).toEquiv, card_H, card_phi6_range, fac_range]
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe H_le).toEquiv, card_H, card_phi6_range, CFSG.fac_range]
   norm_num
 
 theorem pow_four {t g : C6} (ht : t ^ 2 = 1) (hg2 : g ^ 2 = t) : phi6 g ^ 4 = 1 := by
@@ -368,7 +356,7 @@ theorem conj_into {t g : C6} (ht : t ^ 2 = 1) (hg2 : g ^ 2 = t) :
   have hσ : σ ^ 4 = 1 :=
     Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact pow_four ht hg2)
   obtain ⟨y, hy⟩ := CFSG.EvenSporadicStandard.TwoHS.exists_conj_mem_of_dvd_card _ dvd_H
-    (CFSG.EvenSporadicStandard.TwoHS.isPGroup_zpowers_of_pow_four_eq_one hσ)
+    (CFSG.isPGroup_zpowers_of_pow_four hσ)
   obtain ⟨c, hc⟩ := MonoidHom.mem_range.1 y.2
   refine ⟨c, ?_⟩
   rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv] at hy
@@ -397,10 +385,10 @@ theorem sq_of_ker_gen {G : Type*} [Group G] {n z t : G} (ht : t ^ 2 = 1) (hc : n
 theorem tab_sq_fix {P : ℕ} {σ : Equiv.Perm (Fin 1100)} (hrep : TabRep (unpack 1100 11 P) σ)
     (hsq : σ * σ = 1) {x : ℕ} (hx : x < 1100) : pg 11 (mask 11) P (pg 11 (mask 11) P x) = x := by
   have h1 := hrep.apply ⟨x, hx⟩
-  rw [HN2092.unpack_get' hx] at h1
+  rw [SporSch.unpack_getT hx] at h1
   have h2 := hrep.apply (σ ⟨x, hx⟩)
   have hlt : pg 11 (mask 11) P x < 1100 := by rw [h1]; exact Fin.isLt _
-  rw [← h1, HN2092.unpack_get' hlt] at h2
+  rw [← h1, SporSch.unpack_getT hlt] at h2
   rw [h2, ← Equiv.Perm.mul_apply, hsq]
   rfl
 
@@ -410,7 +398,7 @@ theorem node_ok {i : ℕ} (hi : i < 1024) :
     Nat.beq (CFSG.KC.Ord.lenL NW) 1024 = true ∧ nodesK 1100 11 (mask 11) EP.T EP.PL PP INV NW 0 = true)
   have hlen : NW.length = 1024 := by
     have := Nat.eq_of_beq_eq_true hnodes.1
-    rwa [lenL_eq] at this
+    rwa [RelSeg.lenL_eq'] at this
   have hnode := nodesK_spec NW 0 hnodes.2 i (by rw [hlen]; exact hi)
   rwa [Nat.zero_add] at hnode
 
@@ -500,8 +488,8 @@ theorem sign_facts :
       ∃ x : CFSG.Sporadic.HNOddCore.C6,
         x ∈ CFSG.Sporadic.HNOddCore.Dsub.comap CFSG.Sporadic.HNOddCore.phi6 ∧
         x ^ 2 = CFSG.Sporadic.HNOddCore.t6C := by
-  exact ⟨s1 _ coe_t6C (MonoidHom.mem_ker.1 CFSG.Sporadic.HNOddCore.t6C_mem_ker)
-    fun _ hk => ker_eq hk, s2 _ coe_t6C⟩
+  exact ⟨s1 _ CFSG.EvenSporadicStandard.TwoHS.coe_t6C (MonoidHom.mem_ker.1 CFSG.Sporadic.HNOddCore.t6C_mem_ker)
+    fun _ hk => ker_eq hk, s2 _ CFSG.EvenSporadicStandard.TwoHS.coe_t6C⟩
 
 end CertificateChecks.KernelHN25550
 

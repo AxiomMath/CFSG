@@ -13,37 +13,23 @@ namespace CFSG.KC.Misc.Lines
 
 open CFSG.F4.Native CFSG.Fischer
 
-theorem f4mul_lt (x y : ℕ) : f4mul x y < 4 := by
-  unfold f4mul
-  dsimp only
-  omega
-
 theorem scaleC_lt (a c : ℕ) : scaleC a c < 4096 := by
   unfold scaleC
   rw [foldl_add_six]
-  have h0 := f4mul_lt a (coord c 0)
-  have h1 := f4mul_lt a (coord c 1)
-  have h2 := f4mul_lt a (coord c 2)
-  have h3 := f4mul_lt a (coord c 3)
-  have h4 := f4mul_lt a (coord c 4)
-  have h5 := f4mul_lt a (coord c 5)
+  have h0 := SmithE.K.f4mul_lt a (coord c 0)
+  have h1 := SmithE.K.f4mul_lt a (coord c 1)
+  have h2 := SmithE.K.f4mul_lt a (coord c 2)
+  have h3 := SmithE.K.f4mul_lt a (coord c 3)
+  have h4 := SmithE.K.f4mul_lt a (coord c 4)
+  have h5 := SmithE.K.f4mul_lt a (coord c 5)
   norm_num
   omega
 
 theorem normC_lt (c : ℕ) : normC c < 4096 := scaleC_lt _ _
 
-theorem xor_lt_4096 {a b : ℕ} (ha : a < 4096) (hb : b < 4096) : a ^^^ b < 4096 :=
-  Nat.xor_lt_two_pow (n := 12) ha hb
-
 theorem scaleC_zero (c : ℕ) : scaleC 0 c = 0 := by
   unfold scaleC
   simp [f4mul, List.range_succ]
-
-private theorem codeOf_vecOfCode' {c : ℕ} (hc : c < 4096) : codeOf (vecOfCode c) = c := by
-  show c / 4 ^ 0 % 4 + 4 * (c / 4 ^ 1 % 4) + 16 * (c / 4 ^ 2 % 4) + 64 * (c / 4 ^ 3 % 4) +
-    256 * (c / 4 ^ 4 % 4) + 1024 * (c / 4 ^ 5 % 4) = c
-  norm_num
-  omega
 
 private theorem eq_of_codeOf_eq {v w : Fin 6 → F4} (h : codeOf v = codeOf w) : v = w := by
   rw [← vecOfCode_codeOf v, ← vecOfCode_codeOf w, h]
@@ -62,7 +48,7 @@ theorem hermC_zero_comm {c d : ℕ} (hc : c < 4096) (hd : d < 4096) :
     rw [← hermC_codeOf, codeOf_vecOfCode' hc, codeOf_vecOfCode' hd]
   have e2 : hermC d c = (hermStd (vecOfCode d) (vecOfCode c)).code.val := by
     rw [← hermC_codeOf, codeOf_vecOfCode' hc, codeOf_vecOfCode' hd]
-  rw [e1, e2, code_eq_zero_iff, code_eq_zero_iff, hermStd_comm (vecOfCode c) (vecOfCode d)]
+  rw [e1, e2, AGLEmbedding.code_val_eq_zero_iff, AGLEmbedding.code_val_eq_zero_iff, hermStd_comm (vecOfCode c) (vecOfCode d)]
   exact (pow_eq_zero_iff (by norm_num)).symm
 
 private theorem hermStd_smul_right (x y : Fin 6 → F4) (s : F4) :
@@ -72,8 +58,6 @@ private theorem hermStd_smul_right (x y : Fin 6 → F4) (s : F4) :
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Pi.smul_apply, smul_eq_mul]
   ring
-
-private theorem cube_one : ∀ c : F4, c ≠ 0 → c * c * c = 1 := by decide
 
 private theorem herm_zero_of_normV_tv {x u : Fin 6 → F4} (hx : x ≠ 0) (hxi : hermStd x x = 0)
     (h : normV (x + hermStd x u • u) = x) : hermStd x u = 0 := by
@@ -91,7 +75,7 @@ private theorem herm_zero_of_normV_tv {x u : Fin 6 → F4} (hx : x ≠ 0) (hxi :
     rw [← h]
     unfold normV
     rw [smul_smul, show lead w * (lead w * lead w) = lead w * lead w * lead w by ring,
-      cube_one _ hl', one_smul]
+      Quasithin.SimsF5.mk_cube _ hl', one_smul]
   have hau : a • u = (lead w + 1) • x := by
     have key : ∀ p q r : F4, p + q = r → q = r + p := by decide
     funext i
@@ -123,10 +107,10 @@ theorem normC_tvC_eq_iff {c v : ℕ} (hc : c < 4096) (hv : v < 4096) (hc0 : c �
       have : hermC c c = (hermStd (vecOfCode c) (vecOfCode c)).code.val := by
         rw [← hermC_codeOf, hcx]
       rw [this] at hci
-      exact (code_eq_zero_iff _).1 hci
+      exact (AGLEmbedding.code_val_eq_zero_iff _).1 hci
     have hh : hermC c v = (hermStd (vecOfCode c) (vecOfCode v)).code.val := by
       rw [← hermC_codeOf, hcx, hvu]
-    rw [hh, code_eq_zero_iff]
+    rw [hh, AGLEmbedding.code_val_eq_zero_iff]
     apply herm_zero_of_normV_tv hx0 hxi
     apply eq_of_codeOf_eq
     rw [← normC_codeOf, ← tvC_codeOf, hcx, hvu, h]
@@ -145,7 +129,7 @@ private theorem normV_smul (s : F4) (hs : s ≠ 0) (w : Fin 6 → F4) : normV (s
   rw [lead_smul s hs, smul_smul]
   congr 1
   calc s * lead w * (s * lead w) * s = s * s * s * (lead w * lead w) := by ring
-    _ = lead w * lead w := by rw [cube_one s hs, one_mul]
+    _ = lead w * lead w := by rw [Quasithin.SimsF5.mk_cube s hs, one_mul]
 
 private theorem normC_xor_scaleC_comm (a : F4) (ha : a ≠ 0) {c d : ℕ} (hc : c < 4096)
     (hd : d < 4096) :
@@ -154,7 +138,7 @@ private theorem normC_xor_scaleC_comm (a : F4) (ha : a ≠ 0) {c d : ℕ} (hc : 
     ← codeOf_add, normC_codeOf, normC_codeOf,
     ← normV_smul a ha (vecOfCode c + (a * a) • vecOfCode d)]
   congr 2
-  rw [smul_add, smul_smul, ← mul_assoc, cube_one a ha, one_smul, add_comm]
+  rw [smul_add, smul_smul, ← mul_assoc, Quasithin.SimsF5.mk_cube a ha, one_smul, add_comm]
 
 theorem normC_xor_scaleC_swap {c d : ℕ} (hc : c < 4096) (hd : d < 4096) :
     normC (d ^^^ scaleC 2 c) = normC (c ^^^ scaleC 3 d) ∧

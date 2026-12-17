@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecEBlock
 public import CFSG.Quasithin.Vol2.Ch10SecECase2Elt
 public import CFSG.Quasithin.Vol2.Ch10SecB6C23
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,7 +29,7 @@ theorem fsuUL_le_pCoreOf_L (hyp : Hyp10 G T L I) : fsuUL T L I ≤ pCoreOf 2 L :
     (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (Subgroup.le_normalizer_iff_commutator_le_right.mp hVN)
-    (SecA.le_normalizer_commutator hLV Subgroup.le_normalizer) ?_
+    (A5.le_normalizer_commutator hLV Subgroup.le_normalizer) ?_
   exact (SecA.isPGroup_fsuVM hyp).to_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hLV)
 
 theorem pCoreOf_L_le_centralizer (h37 : Vol2Native.A37ForSQTKCat)
@@ -84,7 +88,7 @@ theorem isA5Block_case2
       ¬ fsuL0 T L ⊔ T ≤ Subgroup.normalizer (C : Set G) := by
     intro C hCS hC hch hLN
     apply hNS
-    refine (normalizer_le_normalizer_of_characteristic hCS hch).trans
+    refine (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCS hch).trans
       (SecB.le_fsuM_of_L0T h331 hyp hLN fun h => hC (le_bot_iff.mp ?_))
     rw [← h]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
@@ -95,7 +99,7 @@ theorem isA5Block_case2
     (SecA.sqtkGroup_L0T hyp) (SecA.charTwo_L0T hyp)
     (SecA.isTwoReducedIn_L0T h3228 hyp (SecA.fsuV_eq_of_cases12 h37 h38 hyp h12)) hJ hchar
   have hn3 : ¬ IsAltType K 3 := fun h3 =>
-    false_of_isSolvable_subnormal hyp hKb.1.2.1 hKb.1.2.2 (isSolvable_of_isAltType_three h3) hKT
+    false_of_isSolvable_subnormal hyp hKb.1.2.1 hKb.1.2.2 (A5.isSolvable_of_isAltType_three h3) hKT
   have hL : IsShort2 L ∧ ((∃ n, 1 < n ∧ IsLin2Type L n) ∨ IsAltType L 3 ∨ IsAltType L 5) := by
     rcases eq_or_eq_of_mem_cComp_L0T h37 h38 hyp ht htn (hKC hn3) with rfl | rfl
     · exact ⟨hKb.1.1, hKb.2⟩
@@ -104,18 +108,18 @@ theorem isA5Block_case2
       refine ⟨(Lin2.isShort2_map_equiv_iff _ L).mp hsh, ?_⟩
       rcases hty with ⟨n, hn, hlin⟩ | h3 | h5
       · exact Or.inl ⟨n, hn, (Lin2.isLin2Type_map_equiv_iff _ L n).mp hlin⟩
-      · have h := L238.IsAltType.map_equiv h3 (MulAut.conj t⁻¹).symm
-        rw [map_equiv_symm_map_equiv] at h
+      · have h := AppCS2.isAltType_map_equiv h3 (MulAut.conj t⁻¹).symm
+        rw [SignalizerFunctorTheorem.Glauberman.map_map_symm] at h
         exact Or.inr (Or.inl h)
-      · have h := L238.IsAltType.map_equiv h5 (MulAut.conj t⁻¹).symm
-        rw [map_equiv_symm_map_equiv] at h
+      · have h := AppCS2.isAltType_map_equiv h5 (MulAut.conj t⁻¹).symm
+        rw [SignalizerFunctorTheorem.Glauberman.map_map_symm] at h
         exact Or.inr (Or.inr h)
   obtain ⟨hsh, hty⟩ := hL
   refine ⟨hsh, ?_⟩
   rcases hty with ⟨n, hn, hlin⟩ | h3 | h5
   · exact (false_of_isLin2Type_case2 h37 h38 h3228 hyp h2 hn.le hlin).elim
   · exact (not_isSolvable_of_mem_cComp (mem_cComp_L0T hyp)
-      (isSolvable_of_isAltType_three h3)).elim
+      (A5.isSolvable_of_isAltType_three h3)).elim
   · exact h5
 
 end CFSG.Quasithin.Vol2.Ch10.SecE

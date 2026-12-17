@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TROne
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -10,46 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2.McLaughlin
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
-
-theorem a6a_primePower_card_seven {q : TauCeti.PrimePower} (hq : q.card = 7) :
-    q.p = 7 ∧ q.exponent = 1 := by
-  have hdvd : q.p ∣ 7 := by
-    rw [← hq, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p (Nat.ne_of_gt q.exponent_pos)
-  have h7 : q.p = 7 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 7)).mp hdvd with h | h
-    · exact absurd h q.prime_p.ne_one
-    · exact h
-  have hpow : q.p ^ q.exponent = 7 := by
-    rw [← TauCeti.PrimePower.card_def]
-    exact hq
-  rw [h7] at hpow
-  exact ⟨h7, ((by norm_num : Nat.Prime 7).pow_eq_iff.mp hpow).2⟩
-
-theorem a6a_primePower_card_three {q : TauCeti.PrimePower} (hq : q.card = 3) :
-    q.p = 3 ∧ q.exponent = 1 := by
-  have hdvd : q.p ∣ 3 := by
-    rw [← hq, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p (Nat.ne_of_gt q.exponent_pos)
-  have h3 : q.p = 3 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hdvd with h | h
-    · exact absurd h q.prime_p.ne_one
-    · exact h
-  have hpow : q.p ^ q.exponent = 3 := by
-    rw [← TauCeti.PrimePower.card_def]
-    exact hq
-  rw [h3] at hpow
-  exact ⟨h3, ((by norm_num : Nat.Prime 3).pow_eq_iff.mp hpow).2⟩
-
-theorem a6a_card_isLThreeTwo {X : Type} [Group X] (hX : IsLThreeTwo X) : Nat.card X = 168 := by
-  obtain ⟨d, ⟨q, hq7, hd⟩, ⟨e⟩⟩ := hX
-  obtain ⟨hp, hn⟩ := a6a_primePower_card_seven hq7
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have hL : IsLinTwoIndex 7 1 d := ⟨q, hd, hp, hn⟩
-  have hcard : Nat.card (TauCeti.CFSGIndex.lie d).Group = 7 ^ 1 * (((7 ^ 1) ^ 2 - 1) / 2) :=
-    card_catGroup_linTwo (p := 7) (n := 1) (by norm_num) (by norm_num) hL
-  rw [Nat.card_congr e.toEquiv, hcard]
-  norm_num
 
 theorem a6a_pRank_top_le_one_of_card_168 {X : Type} [Group X] [Finite X]
     (h : Nat.card X = 168) : Open.pRank 3 (⊤ : Subgroup X) ≤ 1 := by
@@ -70,7 +33,7 @@ theorem a6a_pRank_top_le_two_of_isUThreeThree {X : Type} [Group X] [Finite X]
   obtain ⟨⟨i, hv⟩, ⟨q, hq3, hd⟩, ⟨e⟩⟩ := hX
   have hd' : i = .twistedA 2 q := hd
   subst hd'
-  obtain ⟨hp, hn⟩ := a6a_primePower_card_three hq3
+  obtain ⟨hp, hn⟩ := primePower_eq_three hq3
   have hdU : IsUnitaryIndex 3 ⟨.twistedA 2 q, hv⟩ := ⟨q, hp, rfl⟩
   have hfe : (TauCeti.LieTypeIndex.twistedA 2 q).fieldExponent = 1 :=
     (TauCeti.LieTypeIndex.fieldExponent_twistedA 2 q).trans hn

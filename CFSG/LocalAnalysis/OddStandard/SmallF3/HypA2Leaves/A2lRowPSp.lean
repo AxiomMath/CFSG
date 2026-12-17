@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowSp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverSp4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRows
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -32,7 +34,7 @@ theorem a2l_typU_statedSp_four {F : Type} [Field F] [Finite F] (hF : Nat.card F 
     (LieModel.classical_iff (by decide)).2
       (LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 F hadm
         (by rw [hF]; norm_num))
-  have hO : pPrimeCore 2 (StatedSp 2 F) = ⊥ := HypA2.pPrimeCore_eq_bot_of_isQuasisimple hq h2
+  have hO : pPrimeCore 2 (StatedSp 2 F) = ⊥ := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hq h2
   have hZs : Open.fusionZStar (StatedSp 2 F) = center (StatedSp 2 F) :=
     HypA2.fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
   exact Or.inr (Or.inr (Or.inl
@@ -76,10 +78,10 @@ theorem a2l_rowPSp_one {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n)
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (a2l_ringChar_ne_two (by rw [hF]; decide))
   have : Fact (¬ IsSquare (-1 : F)) :=
     ⟨fun h => FiniteField.isSquare_neg_one_iff.1 h (by rw [hF])⟩
-  have := a2l_finite_quadAlg (-1 : F)
+  have := finite_quadAlg (-1 : F)
   have := Fintype.ofFinite (QuadraticAlgebra F (-1) 0)
   have hE : Fintype.card (QuadraticAlgebra F (-1) 0) = 9 := by
-    rw [← Nat.card_eq_fintype_card, a2l_card_quadAlg, hF3]
+    rw [← Nat.card_eq_fintype_card, card_quadAlg, hF3]
   let σ : Fin 2 → Fin n := Fin.castLE (by omega)
   have hσ : Function.Injective σ := Fin.castLE_injective _
   have hT : ParClosed (Set.range (Sum.map σ σ)) := by

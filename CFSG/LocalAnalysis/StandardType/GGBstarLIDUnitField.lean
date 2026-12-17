@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDUnitFieldR
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdLabel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_two_subgroup_of_center {L E : Subgroup G}
     intro e he
     rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
     refine ⟨L.normalizerMonoidHom ⟨e, hEN he⟩ z, ⟨?_, ?_⟩, ?_⟩
-    · exact BstarDesc.mulAut_mem_center _ hz.1
+    · exact aut_mem_center _ hz.1
     · rw [← map_pow, hz.2, map_one]
     · rfl
 
@@ -106,13 +107,13 @@ theorem bstar_innerDiag_of_fieldInn {p r : ℕ} {B Bs : Subgroup G} {x : G} {L D
         exact ⟨⟨b, hBs.1 hb⟩, hlt.le ⟨⟨b, hb⟩, rfl⟩, rfl⟩
       have hBne : B ≠ E₂ := by
         intro heq
-        obtain ⟨φ, hφE', hφB⟩ := IsConcreteLE.exists_of_lt hlt
+        obtain ⟨φ, hφE', hφB⟩ := exists_mem_notMem_of_lt hlt
         obtain ⟨e₀, rfl⟩ := hle hφE'
         apply hφB
         have he₂ : (e₀ : G) ∈ E₂ := ⟨e₀, hφE', rfl⟩
         rw [← heq] at he₂
         exact ⟨⟨e₀, he₂⟩, rfl⟩
-      have hE₂ab : IsElemAbelian p E₂ := isElemAbelian_mono hBs.2.1 hE₂E
+      have hE₂ab : IsElemAbelian p E₂ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs.2.1 hE₂E
       have hE₂N : E₂ ≤ Subgroup.normalizer (L : Set G) := hE₂E.trans hBsN
       obtain ⟨T, hT1, hT2, hE₂T⟩ := exists_twoSubgroup_of_normalizes θ hE₂N hV'1 hV'2
         (fun e he u hu => by

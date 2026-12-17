@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx65
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem Fused8.nonempty_equiv_imgBar (hII : II4_4_4_center) (hf : Fused8 G z S K
       exact (QuotientGroup.eq_one_iff _).1 this
     have hxO : ((x : ↥(Cz z)) : G) ∈ Oz z := ⟨(x : ↥(Cz z)), hx1, rfl⟩
     have hxS : ((x : ↥(Cz z)) : G) ∈ S := x.2
-    have hbot : S ⊓ Oz z = ⊥ := M.inf_eq_bot_of_pgroup_odd (hf.S_pgroup hII) card_Oz_odd
+    have hbot : S ⊓ Oz z = ⊥ := RankThree.OddKernel.inf_eq_bot_of_odd (hf.S_pgroup hII) card_Oz_odd
     have : ((x : ↥(Cz z)) : G) ∈ S ⊓ Oz z := ⟨hxS, hxO⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact Subtype.ext (Subtype.ext this)

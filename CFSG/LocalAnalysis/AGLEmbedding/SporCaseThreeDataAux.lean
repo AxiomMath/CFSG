@@ -133,20 +133,6 @@ theorem pow_eq_one_of_card_eq_sq {G : Type*} [Group G] [Finite G] {p : ℕ} (hp 
   rw [← orderOf_dvd_iff_pow_eq_one, hgm]
   exact (Nat.pow_dvd_pow p hm1).trans (by rw [pow_one])
 
-theorem pRank_le_two_of_card_eq_pow_three {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {T : Subgroup G} (hT : Nat.card T = p ^ 3)
-    (hnc : ∃ a ∈ T, ∃ b ∈ T, a * b ≠ b * a) : Open.pRank p T ≤ 2 := by
-  refine SectionRank.pRank_le hp.one_lt fun E hET hE => ?_
-  obtain ⟨j, hj, hEj⟩ := (Nat.dvd_prime_pow hp).mp (hT ▸ Subgroup.card_dvd_of_le hET)
-  rw [hEj]
-  refine Nat.pow_le_pow_right hp.pos ?_
-  by_contra h2
-  have hEq : E = T := Subgroup.eq_of_le_of_card_ge hET (by rw [hT, hEj, show j = 3 by omega])
-  obtain ⟨a, ha, b, hb, hab⟩ := hnc
-  have := hE.1
-  rw [← hEq] at ha hb
-  exact hab (congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) ⟨b, hb⟩))
-
 section Order
 
 variable {K : Type} [Group K] [Finite K] [Group.IsPerfect K] {p : ℕ} [Fact p.Prime]
@@ -252,7 +238,7 @@ theorem pRank_le_two_of_not_dvd_card (hZp : IsPGroup p (Subgroup.center K))
   have hT3 : Nat.card (T : Subgroup K) = p ^ 3 := by
     rw [hTcard, card_center_eq_of_commutator hZ hZp hZc T hc hcp, hk]
     ring
-  refine ⟨pRank_le_two_of_card_eq_pow_three hp hT3 ?_, Or.inr hT3⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.TenThirteen.pRank_le_two_of_card_cube hp hT3 ?_, Or.inr hT3⟩
   push Not at hnc
   exact hnc
 

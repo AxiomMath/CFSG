@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalFive
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_pow_centralizes_of_transvections {V : Subgroup G} (hV2 : ∀ v �
   have hrho : ρ (na * nb) = ξ := by rw [map_mul]
   have : ρ ((na * nb) ^ orderOf ξ) = 1 := by
     rw [map_pow, hrho]; exact pow_orderOf_eq_one ξ
-  have h2 := (FA5.normalizerMonoidHom_eq_one_iff V _).mp this
+  have h2 := (normalizerMonoidHom_eq_one_iff_mem_centralizer V _).mp this
   simpa using h2
 
 omit [Finite G] in
@@ -90,7 +91,7 @@ theorem exists_centralizing_five (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) 
     have : x0 ∈ conjSub g (stab δ) := by rw [hg1]; exact hxP
     exact mem_conjSub.mp this
   set a' := g * a * g⁻¹ with ha'
-  have ha'P : a' ∈ P1 L1 L2 S := by rw [← hg1]; exact mem_conjSub_of_mem' ha
+  have ha'P : a' ∈ P1 L1 L2 S := by rw [← hg1]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ha
   have ha'Q : a' ∉ Q1 L1 L2 S := by
     intro h
     rw [← hg2, ha', mem_conjSub] at h
@@ -101,7 +102,7 @@ theorem exists_centralizing_five (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) 
     rw [← hg2]
     have e : a' * a' = g * (a * a) * g⁻¹ := by rw [ha']; group
     rw [e]
-    exact mem_conjSub_of_mem' ha2
+    exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ha2
   obtain ⟨q, hq, hinv⟩ := inv_of_involution_P1 F ha'P ha'2 ha'Q hx0
   set b := (g⁻¹ * x0 * g) * a * (g⁻¹ * x0 * g)⁻¹ with hb
   have hbst : b ∈ stab δ :=
@@ -149,7 +150,7 @@ theorem exists_centralizing_five (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) 
   refine ⟨(a * b) ^ n, (stab δ).pow_mem habst n, hnc, ?_, ?_⟩
   · intro hmem
     have h1 : g * (a * b) ^ n * g⁻¹ ∈ Q1 L1 L2 S := by
-      rw [← hg2]; exact mem_conjSub_of_mem' hmem
+      rw [← hg2]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hmem
     have h2 : ((G0 ^ n : ↥(P1 L1 L2 S)) : G) ∈ Q1 L1 L2 S := by
       rw [Subgroup.coe_pow, hG0val, ← hh, conj_pow]; exact h1
     have h3 : π (G0 ^ n) = 1 := (Frame.pi1_eq_one_iff _).mpr h2

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.QTGen4.Finite4
 public import CFSG.Quasithin.H13.A7Offender
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,7 +48,7 @@ theorem A7NatConfig.exists_offender_F4 (h1229 : Stmt12_2_9_F4) [CFSG.GH74.QTGen4
     rw [hJ, commutator_le]
     intro l hl j hj
     rw [commutatorElement_def]
-    exact mul_mem (conj_mem_centralizer_of_mem_normalizer (h.L_le hl) (hJC hj))
+    exact mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (h.L_le hl) (hJC hj))
       (inv_mem (hJC hj))
   have hAT : A ≤ T := hAmax.1
   have hAN : A ≤ normalizer (V : Set G) := hAT.trans h.T_le
@@ -65,7 +69,7 @@ theorem A7NatConfig.exists_offender_F4 (h1229 : Stmt12_2_9_F4) [CFSG.GH74.QTGen4
     rw [← map_mul]
     have ha2 : a * a = 1 := Subtype.ext (by
       rw [Subgroup.coe_mul, ← pow_two]
-      exact (isElementaryAbelian_iff.1 hAel).2 a a.2)
+      exact (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hAel).2 a a.2)
     rw [ha2, map_one]
 
   have hker : f.ker = (centralizer (V : Set G)).subgroupOf A := by
@@ -113,9 +117,9 @@ theorem A7NatConfig.exists_offender_F4 (h1229 : Stmt12_2_9_F4) [CFSG.GH74.QTGen4
       (isElementaryAbelian_subgroupOf hAel) (fun E hE => by
         have h2 := hAmax.2.2 (E.map (T : Subgroup G).subtype) (map_subtype_le E)
           ((isElemAbelian_iff_isElementaryAbelian 2).2 (isElementaryAbelian_map hE _))
-        rwa [card_map_of_injective (subtype_injective _), ← card_subgroupOf_eq hAT] at h2)
-    rw [centralizer_subgroupOf_eq hAT, centralizer_subgroupOf_eq hVT, ← inf_subgroupOf_eq,
-      ← inf_subgroupOf_eq, relIndex_subgroupOf hVT, relIndex_subgroupOf hAT] at h1
+        rwa [card_map_of_injective (subtype_injective _), ← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAT] at h2)
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hAT, StandardSubgroupAPI.centralizer_subgroupOf hVT, ← inf_subgroupOf,
+      ← inf_subgroupOf, relIndex_subgroupOf hVT, relIndex_subgroupOf hAT] at h1
     exact h1
   have hoff : 64 ≤ Nat.card f.range * Nat.card (fixE (f.range : Set (Perm (Fin 7)))) := by
     have h1 := relIndex_mul_card (V ⊓ centralizer (A : Set G)) V

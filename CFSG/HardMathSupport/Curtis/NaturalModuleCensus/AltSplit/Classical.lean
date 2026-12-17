@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltSplit.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

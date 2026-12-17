@@ -72,10 +72,6 @@ theorem eq_of_pr {P Q : Nat} {g : Equiv.Perm (Fin 240)} (hP : PR P g) (hQ : PR Q
   exact PF.eq_of_fields (PF.w_pos hw) hp0 hq0 fun i hi =>
     (pr_ipn hP hi).trans (pr_ipn hQ hi).symm
 
-theorem fld_le (r o m : Nat) : fld(r, o, m) ≤ m := Nat.and_le_right
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem i0_mem : Om1Facts.E wI0 ∈ Om1Facts.R := Subgroup.subset_closure (Set.mem_insert _ _)
 
 theorem j0_mem : Om1Facts.E wJ0 ∈ Om1Facts.R :=
@@ -126,11 +122,8 @@ theorem pr_KS : ∀ k < 8, ∃ g ∈ Om1Facts.R', PR (BD.KS k) g := by
   obtain ⟨g, hg, hp⟩ := pr_KR k hk
   exact ⟨_, conj_R g hg, pr_conj pr_s1 hp e⟩
 
-theorem tg_mem : ∀ k < 7, ∃ g ∈ Om1Facts.G wT, PR (A.TG.G k) g := fun k hk =>
-  ⟨_, E_mem_G (getD_mem (by rw [A.kLens.2.1]; exact hk)), pr_TG hk⟩
-
 theorem cc_mem : ∀ k < 5, ∃ g ∈ Om1Facts.G wCc, PR (A.CC.G k) g := fun k hk =>
-  ⟨_, E_mem_G (getD_mem (by rw [A.kLens.2.2.2.1]; exact hk)), pr_CC hk⟩
+  ⟨_, E_mem_G (Fi22Gen.getD_mem (by rw [A.kLens.2.2.2.1]; exact hk)), pr_CC hk⟩
 
 theorem pr_gI {G : Nat → Nat} {ng k : Nat} {S : Subgroup (Equiv.Perm (Fin 240))}
     (hG : ∀ k < ng, ∃ g ∈ S, PR (G k) g) (hk : k ≤ ng) : ∃ g ∈ S, PR (B.gI G ng k) g := by
@@ -168,7 +161,7 @@ theorem wDT_len : wDT.length = 204 := by decide +kernel
 theorem dt_D : ∀ j < 204, ∃ d ∈ Om1Facts.D, PR (BD.DG j) d := by
   intro j hj
   obtain ⟨-, e, ne1, ne2⟩ := B.dtOK_sound (allN_spec B.kDT j hj)
-  have hw : wDT.getD j [] ∈ wDT := getD_mem (by rw [wDT_len]; exact hj)
+  have hw : wDT.getD j [] ∈ wDT := Fi22Gen.getD_mem (by rw [wDT_len]; exact hj)
   have pg := pr_E (wDT_lt _ hw)
   have hd := pr_conj pg pr_t e.symm
   refine ⟨_, ⟨Om1Facts.E (wDT.getD j []), Subgroup.subset_closure ⟨_, wDT_ok _ hw, rfl⟩, rfl,
@@ -222,8 +215,8 @@ theorem wLet_mem {X XV l : Nat} {x : Equiv.Perm (Fin 240)} (hx : PR X x)
   unfold B.wLetOK at hl
   unfold B.wInv at hxv
   unfold B.wLet
-  simp only [strictB_eq] at hl
-  simp only [strictN_eq]
+  simp only [CFSG.KS.PF.strictB_eqP] at hl
+  simp only [CFSG.KS.PF.strictN_eqP]
   generalize fld(l, 2, 127) = k at hl ⊢
   generalize fld(l, 0, 3) = ty at hl hxv hty ⊢
   interval_cases ty
@@ -514,7 +507,7 @@ theorem tup_tree : ∀ m < 576, ∃ s ∈ Om1Facts.G wT, TupR m s := by
       have e2 : pc2 (A.TG.G k) (BD.OC par) = pc2 (BD.OC m) (A.TG.G k) := e 2 (by norm_num)
       have e3 : pc2 (A.TG.G k) (BD.OD par) = pc2 (BD.OD m) (A.TG.G k) := e 3 (by norm_num)
       refine ⟨Om1Facts.E (wT.getD k []) * s,
-        mul_mem (E_mem_G (getD_mem (by rw [A.kLens.2.1]; exact hk))) hs, ?_, ?_, ?_, ?_⟩
+        mul_mem (E_mem_G (Fi22Gen.getD_mem (by rw [A.kLens.2.1]; exact hk))) hs, ?_, ?_, ?_, ?_⟩
       · convert pr_conj hg pa e0 using 1
         group
       · convert pr_conj hg pb e1 using 1

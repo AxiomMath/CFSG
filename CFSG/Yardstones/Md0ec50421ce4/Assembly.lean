@@ -10,16 +10,6 @@ open CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem centMod_of_mem_centralizer {p : ℕ} {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.centralizer (L : Set G)) : CentMod p L g := by
-  refine ⟨Subgroup.centralizer_le_normalizer _ hg, ?_⟩
-  have h : (⁅L, Subgroup.zpowers g⁆ : Subgroup G) = ⊥ := by
-    rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer,
-      Subgroup.zpowers_le]
-    exact hg
-  rw [h]
-  exact bot_le
-
 theorem sStar_of_sStarMax [Finite G] {p : ℕ} {B : Subgroup G} {x : G} {L : Subgroup G}
     (h : IsSStarMax p B x L) (hq : IsQuasisimple L) : GLASStar p B x L := by
   obtain ⟨⟨⟨⟨hB, ⟨hxB, hx1, -⟩, hL⟩, -⟩, -, -⟩, hcyc⟩ := h

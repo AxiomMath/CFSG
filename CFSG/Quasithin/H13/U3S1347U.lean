@@ -96,7 +96,7 @@ theorem exists_ext_of_sup {X I Y : Subgroup G} [IsMulCommutative ↥X] (hIX : I 
     intro q
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
     have hx : (x : G) ∈ Y ⊔ I := sup_comm I Y ▸ hX x.2
-    obtain ⟨y, hy, i, hi, hyi⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hYn).1 hx
+    obtain ⟨y, hy, i, hi, hyi⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hYn).1 hx
     refine ⟨⟨y, hy⟩, ?_⟩
     show QuotientGroup.mk (inclusion hYX ⟨y, hy⟩) = QuotientGroup.mk x
     rw [QuotientGroup.eq]
@@ -136,7 +136,7 @@ theorem ext_conj {X I Y : Subgroup G} [IsMulCommutative ↥X] (hIX : I ≤ X) (h
     (x : ↥X) (hx : t * x * t⁻¹ ∈ X) : F₀ ⟨t * x * t⁻¹, hx⟩ = s (F₀ x) := by
   have hYn : I ≤ normalizer (Y : Set G) := le_normalizer_of_comm hIX hYX
   have hx' : (x : G) ∈ Y ⊔ I := sup_comm I Y ▸ hX x.2
-  obtain ⟨y, hy, i, hi, hyi⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hYn).1 hx'
+  obtain ⟨y, hy, i, hi, hyi⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hYn).1 hx'
   have hti : t * i * t⁻¹ ∈ I := (mem_normalizer_iff.1 htI i).1 hi
   have hty : t * y * t⁻¹ ∈ Y := (mem_normalizer_iff.1 htY y).1 hy
   have e1 : (⟨t * x * t⁻¹, hx⟩ : ↥X) = ⟨t * y * t⁻¹, hYX hty⟩ * ⟨t * i * t⁻¹, hIX hti⟩ :=
@@ -146,7 +146,7 @@ theorem ext_conj {X I Y : Subgroup G} [IsMulCommutative ↥X] (hIX : I ≤ X) (h
       group)
   have e2 : x = ⟨y, hYX hy⟩ * ⟨i, hIX hi⟩ := Subtype.ext hyi
   have e3 : F (conjAct Y ⟨t, htY⟩ ⟨y, hy⟩) = F ⟨t * y * t⁻¹, hty⟩ :=
-    congrArg F (Subtype.ext (conjAct_val htY ⟨y, hy⟩))
+    congrArg F (Subtype.ext (SimsF5.tr_conjAct_apply htY ⟨y, hy⟩))
   rw [e1, map_mul, hF₀I ⟨t * i * t⁻¹, hIX hti⟩ hti, mul_one, e2, map_mul,
     hF₀I ⟨i, hIX hi⟩ hi, mul_one]
   have h1 := hF₀Y ⟨t * y * t⁻¹, hty⟩
@@ -220,7 +220,7 @@ theorem le_centralizer_of_A6 {H₀ T V₀ I A : Subgroup G} (hTH : T ≤ H₀)
       rw [← hψ]
       congr 1
       apply Subtype.ext
-      rw [conjAct_val]
+      rw [SimsF5.tr_conjAct_apply]
       show (a : G) * v * (a : G)⁻¹ = v
       rw [mem_centralizer_iff.1 (mem_inf.1 v.2).2 a (mem_subgroupOf.1 ha), mul_inv_cancel_right]
     · intro v w hvw

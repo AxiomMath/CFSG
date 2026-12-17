@@ -112,7 +112,7 @@ theorem d4SteinbergFrame_of_toral {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Fie
   set F := twistHom TwistTag.D4 L Fr with hF
   set y'' := s * y' with hy''def
   set z'' := F s * z' * s⁻¹ with hz''def
-  have hsG : s ∈ adjointGroup TwistTag.D4.tag L := torusGroup_le_adjointGroup' hsT
+  have hsG : s ∈ adjointGroup TwistTag.D4.tag L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hsT
   have hy'' : y'' ∈ adjointGroup TwistTag.D4.tag L := mul_mem hsG hy'
   have hFy'' : F y'' = z'' * y'' := by
     rw [hy''def, hz''def, map_mul, hFy']

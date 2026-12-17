@@ -35,11 +35,6 @@ theorem coxeterMatrix_A_adj {m : ℕ} {i j : Fin m} (hij : i ≠ j)
   rw [coxeterMatrix_A_apply]
   simp [hij, h]
 
-theorem coxeterMatrix_A_far {m : ℕ} {i j : Fin m} (hij : i ≠ j)
-    (h : ¬ (i.val + 1 = j.val ∨ j.val + 1 = i.val)) : coxeterMatrix (isFiniteType_A m) i j = 2 := by
-  rw [coxeterMatrix_A_apply]
-  simp only [hij, h, ↓reduceIte]
-
 section Perm
 
 variable (m : ℕ)
@@ -182,7 +177,7 @@ theorem typeASpecial_isLiftable (h2 : (2 : F) = 0) {φ₁ : SpecialLinearGroup (
     by_cases hadj : i.val + 1 = n
     · rw [coxeterMatrix_A_adj hne (Or.inl (by omega))]
       exact hcube _ _ (h.2.1 ⟨i.val, hi⟩ hadj)
-    · rw [coxeterMatrix_A_far hne (by omega)]
+    · rw [RankThree.CentralLift.LinearRoots.coxeter_A_far hne (by omega)]
       exact hsq2 _ _ (hsq _) h.1 (h.commute_weylRep ⟨i.val, hi⟩ (by simp only; omega)).symm
   · have hin : i.val = n := by omega
     have hne : i ≠ i' := fun e => by rw [← e] at hi'; exact hi hi'
@@ -190,7 +185,7 @@ theorem typeASpecial_isLiftable (h2 : (2 : F) = 0) {φ₁ : SpecialLinearGroup (
     by_cases hadj : i'.val + 1 = n
     · rw [coxeterMatrix_A_adj hne (Or.inr (by omega))]
       exact h.2.1 ⟨i'.val, hi'⟩ hadj
-    · rw [coxeterMatrix_A_far hne (by omega)]
+    · rw [RankThree.CentralLift.LinearRoots.coxeter_A_far hne (by omega)]
       exact hsq2 _ _ h.1 (hsq _) (h.commute_weylRep ⟨i'.val, hi'⟩ (by simp only; omega))
   · have e : i = i' := Fin.ext (by omega)
     subst e
@@ -431,7 +426,7 @@ theorem typeAFrame_hnt (hn : 1 ≤ n)
   · rw [ggExt_typeALeviHom]
     intro he
     refine not_mem_center_of_apply_ne_zero hab ?_ (hker he)
-    simp [SpecialLinearGroup.transvection_coe, hab]
+    simp
 
 theorem typeAFrameLift_range_le {H : Subgroup X} (hφ : φ₁.range ≤ H) (hT : T ∈ H) :
     (typeAFrameLift h2 h).range ≤ H := by

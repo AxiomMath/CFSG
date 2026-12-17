@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.FixBoundK.MemberMath
 public import CFSG.Certificates.Kernel.FixBoundK.PCard
 public import CFSG.Certificates.Kernel.FixBoundK.Step
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.Spor.PK.Basic
 
 public noncomputable section
 
@@ -23,16 +26,6 @@ theorem lt_of_and_full {A m : Nat} (h : A &&& (2 ^ m - 1) = A) : A < 2 ^ m := by
   rw [Nat.and_two_pow_sub_one_eq_mod] at h
   rw [← h]
   exact Nat.mod_lt _ (Nat.two_pow_pos m)
-
-theorem lt_of_testBit {b m : Nat} (h : ∀ k, b.testBit k = true → k < m) : b < 2 ^ m := by
-  refine Nat.lt_pow_two_of_testBit b fun k hk => ?_
-  cases hb : b.testBit k
-  · rfl
-  · exact absurd (h k hb) (by omega)
-
-theorem getD_mem {L : List Nat} {u : Nat} (hu : u < L.length) : L.getD u 0 ∈ L := by
-  rw [List.getD_eq_getElem _ _ hu]
-  exact List.getElem_mem hu
 
 theorem fixBoundAt_rep (hbs : BasicsSem) {reps : List Rep} {gens : List (List (List Nat))}
     {ch : List (Nat × List Mem)} {fx : List FixD} {fc : List (List FamC)} {i n : Nat}
@@ -91,7 +84,7 @@ theorem fixBoundAt_rep (hbs : BasicsSem) {reps : List Rep} {gens : List (List (L
   have hbsb : ∀ b ∈ bs, b < 2 ^ F.length := by
     intro b hb
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hb
-    refine lt_of_testBit fun k hk => ?_
+    refine lt_of_bits fun k hk => ?_
     have hj' : j < F.length := by rw [← hbl']; exact hj
     rw [← List.getD_eq_getElem _ 0 hj] at hk
     exact ((hbit' j hj' k).1 hk).1
@@ -121,7 +114,7 @@ theorem eqDec_length (X : Nat) : ∀ (l : List Nat) (i : Nat),
     have h' : bAnd(Nat.beq (Pair.ap X i) v, List.rec (motive := fun _ => Nat → Bool)
         (fun i => Nat.beq i (nat_lit 24))
         (fun v _ ih i => bAnd(Nat.beq (Pair.ap X i) v, ih (Nat.succ i))) l (Nat.succ i)) = true := h
-    rw [TrivSound.bAnd_eq, Bool.and_eq_true] at h'
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true] at h'
     have := eqDec_length X l (Nat.succ i) h'.2
     simp only [List.length_cons]
     omega
@@ -139,7 +132,7 @@ theorem gensOK_length (IV R n : Nat) : ∀ (gl : List (List Nat)) (j : Nat),
           (fun g _ ih j => bAnd(Nat.blt (Pair.gI R j) n,
             bAnd(Pair.eqDec (Pair.ivc IV (Pair.gI R j)) g, ih (Nat.succ j)))) gl (Nat.succ j))) =
         true := h
-    rw [TrivSound.bAnd_eq, Bool.and_eq_true, TrivSound.bAnd_eq, Bool.and_eq_true] at h'
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true, KS.PK.bAnd_eq, Bool.and_eq_true] at h'
     intro g' hg'
     rcases List.mem_cons.1 hg' with rfl | hg'
     · have := eqDec_length _ g' 0 h'.2.1
@@ -151,7 +144,7 @@ theorem repOK_length {IV RG BP nB n t r : Nat} {gl : List (List Nat)}
   unfold Pair.repOK at h
   rw [TrivSound.strictK_eq] at h
   dsimp only at h
-  rw [TrivSound.bAnd_eq, Bool.and_eq_true, TrivSound.bAnd_eq, Bool.and_eq_true] at h
+  rw [KS.PK.bAnd_eq, Bool.and_eq_true, KS.PK.bAnd_eq, Bool.and_eq_true] at h
   exact gensOK_length IV _ n gl 0 h.2.1
 
 theorem imgL_of_getD {σ : Equiv.Perm (Fin 24)} {g : List Nat} (hl : g.length = 24)
@@ -194,28 +187,6 @@ theorem src_genSet {rec : ℕ → ℕ} {IV IR RG CM BP nB : ℕ}
     exact ⟨⟨_, hmemA j (by omega)⟩, himg j hj⟩
   · rw [MonoidHom.map_closure, ← hset]
     rfl
-
-theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H) {E : Subgroup G}
-    (h : CFSG.Open.IsElemAbelian 2 E) : CFSG.Open.IsElemAbelian 2 (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    apply Subtype.ext
-    change f x * f y = f y * f x
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (h.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, h.2 x hx, map_one]
-
-theorem isElemAbelian_of_map {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {E : Subgroup G} (h : CFSG.Open.IsElemAbelian 2 (E.map f)) :
-    CFSG.Open.IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val (h.1.is_comm.comm ⟨f a, Subgroup.mem_map_of_mem f a.2⟩
-      ⟨f b, Subgroup.mem_map_of_mem f b.2⟩)
-  · rw [map_pow, map_one]
-    exact h.2 _ (Subgroup.mem_map_of_mem f hx)
 
 theorem fixBound_of_src {src : ℕ → Set (Equiv.Perm (Fin 24))}
     (hcomp : ∀ P : Subgroup (Equiv.Perm (Fin 24)), P ≤ sylowSub → CFSG.Open.IsElemAbelian 2 P →

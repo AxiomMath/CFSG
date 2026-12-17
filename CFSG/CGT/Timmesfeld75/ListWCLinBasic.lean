@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.SLTransvection
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,32 +37,12 @@ theorem exists_smul_of_vecMulVec_eq {u v u' v' : Fin m → K}
 theorem vecMulVec_ne_zero_of {u v : Fin m → K} (hu : u ≠ 0) (hv : v ≠ 0) : vecMulVec u v ≠ 0 :=
   fun h => (vecMulVec_eq_zero.1 h).elim hu hv
 
-theorem det_one_add_vecMulVec_of_dot {c a : Fin m → K} (h : a ⬝ᵥ c = 0) :
-    (1 + vecMulVec c a).det = 1 := by
-  rw [vecMulVec_eq Unit, det_one_add_replicateCol_mul_replicateRow, h, add_zero]
-
 @[expose] def tvSL (c a : Fin m → K) (h : a ⬝ᵥ c = 0) : SL(m, K) :=
-  ⟨1 + vecMulVec c a, det_one_add_vecMulVec_of_dot h⟩
+  ⟨1 + vecMulVec c a, det_transv h⟩
 
 theorem coe_tvSL {c a : Fin m → K} (h : a ⬝ᵥ c = 0) :
     ((tvSL c a h : SL(m, K)) : Matrix (Fin m) (Fin m) K) = 1 + vecMulVec c a :=
   rfl
-
-theorem coe_mul_coe_inv' (g : SL(m, K)) :
-    (g : Matrix (Fin m) (Fin m) K) * ((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem coe_inv_mul_coe' (g : SL(m, K)) :
-    ((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) * (g : Matrix (Fin m) (Fin m) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem coe_inv_eq_of_mul_eq_one {g : SL(m, K)} {M : Matrix (Fin m) (Fin m) K}
-    (h : (g : Matrix (Fin m) (Fin m) K) * M = 1) :
-    ((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) = M := by
-  calc ((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K)
-      = ((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) * ((g : Matrix (Fin m) (Fin m) K) * M) := by
-        rw [h, Matrix.mul_one]
-    _ = M := by rw [← Matrix.mul_assoc, coe_inv_mul_coe', Matrix.one_mul]
 
 theorem coe_tvSL_inv {c a : Fin m → K} (h : a ⬝ᵥ c = 0) :
     (((tvSL c a h)⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) = 1 - vecMulVec c a := by
@@ -80,10 +62,6 @@ theorem coe_conj_of_coe (g : SL(m, K)) {x : SL(m, K)} {c a : Fin m → K}
 theorem inv_mulVec_mulVec' (g : SL(m, K)) (v : Fin m → K) :
     ((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) *ᵥ ((g : Matrix (Fin m) (Fin m) K) *ᵥ v) = v := by
   rw [mulVec_mulVec, coe_inv_mul_coe', one_mulVec]
-
-theorem mulVec_inv_mulVec' (g : SL(m, K)) (v : Fin m → K) :
-    (g : Matrix (Fin m) (Fin m) K) *ᵥ (((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) *ᵥ v) = v := by
-  rw [mulVec_mulVec, coe_mul_coe_inv', one_mulVec]
 
 theorem vecMul_vecMul_inv' (g : SL(m, K)) (v : Fin m → K) :
     (v ᵥ* (g : Matrix (Fin m) (Fin m) K)) ᵥ* ((g⁻¹ : SL(m, K)) : Matrix (Fin m) (Fin m) K) = v := by
@@ -130,24 +108,8 @@ theorem dotProduct_eq_zero_of_commute {c φ d ψ : Fin m → K} (hc : c ≠ 0) (
 
 variable [CharP K 2]
 
-theorem add_self_eq_zero_matrix (M : Matrix (Fin m) (Fin m) K) : M + M = 0 := by
-  ext i j
-  simp [CharTwo.add_self_eq_zero]
-
-theorem mul_self_sub_one_eq_zero {X : Matrix (Fin m) (Fin m) K} (h : X * X = 1) :
-    (X - 1) * (X - 1) = 0 := by
-  have e : X * X = 1 + ((X - 1) + (X - 1)) + (X - 1) * (X - 1) := by noncomm_ring
-  rw [add_self_eq_zero_matrix, add_zero, h] at e
-  have := congrArg (fun M => M - 1) e
-  simpa using this.symm
-
-theorem eq_one_of_mul_self_eq_one_char_two {μ : K} (h : μ * μ = 1) : μ = 1 := by
-  rcases mul_self_eq_one_iff.1 h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
-
 theorem det_eq_one_of_mul_self {g : Matrix (Fin m) (Fin m) K} (h : g * g = 1) : g.det = 1 := by
-  apply eq_one_of_mul_self_eq_one_char_two
+  apply eq_one_of_mul_self_charTwo
   rw [← det_mul, h, det_one]
 
 end CFSG.CGT.Timmesfeld75

@@ -16,32 +16,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma piOrth_mul_t_eq_blockHom {t : OGroup Q} (htt : t * t = 1) :
-    (piOrth Q * t : OGroup Q) =
-      blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-  have h1 := blockHom_piOrth_piOrth htt
-  have h2 := blockHom_one_piOrth htt
-  calc piOrth Q * t
-      = blockHom htt (piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          blockHom htt (1, piOrth (Q.restrict (commSp t))) := by rw [h1, h2]
-    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          (1, piOrth (Q.restrict (commSp t)))) := (map_mul _ _ _).symm
-    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-          rw [Prod.mk_mul_mk, mul_one, piOrth_mul_self]
-
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma piOrth_mul_t_mul_blockInr {t : OGroup Q} (htt : t * t = 1)
-    (b : OGroup (Q.restrict (commSp t))) :
-    (piOrth Q * t) * blockInr htt b =
-      blockHom htt (piOrth (Q.restrict (fixSp t)), b) := by
-  calc (piOrth Q * t) * blockInr htt b
-      = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) * blockHom htt (1, b) := by
-          rw [piOrth_mul_t_eq_blockHom htt, blockInr_apply]
-    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), 1) * (1, b)) := (map_mul _ _ _).symm
-    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), b) := by
-          rw [Prod.mk_mul_mk, mul_one, one_mul]
-
 private lemma piOrth_mul_t_mul_blockInr_commute (hQ : Q.Nondegenerate) {t : OGroup Q}
     (htt : t * t = 1) (b : OGroup (Q.restrict (commSp t))) :
     ((piOrth Q * t) * blockInr htt b) * t = t * ((piOrth Q * t) * blockInr htt b) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.AS35QTS.ListSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -153,8 +154,6 @@ theorem allI2_spec {f : Nat → Nat → Nat → Bool} {L M : List Nat} (h : allI
 theorem beq_one_tb {P : Nat} (h : Nat.beq P 1 = true) : P.testBit 0 = true := by
   rw [Nat.eq_of_beq_eq_true h]
   rfl
-
-theorem one_tb0 : (1 : Nat).testBit 0 = true := rfl
 
 end CFSG.KC.AS35QTS
 

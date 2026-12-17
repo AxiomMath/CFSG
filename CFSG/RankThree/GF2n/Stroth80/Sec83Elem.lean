@@ -73,12 +73,12 @@ theorem sec83Type_of_nat : Sec83TypeStatement := by
   have hcc : Nat.card ↥(CommSec (Vt M (LB M Q B) B Z t) Z z) =
       Nat.card ↥Z * Nat.card ↥(comm (Fin m ⊕ Fin m → K)
         (⟨z, hz⟩ : ↥(Rt M (LB M Q B) t))).range :=
-    natCard_commutator_sup hκ hnorm sec39_Z_le_Vt ⟨z, hz⟩
+    natCard_commutator_sup hκ hnorm aux_Z_le_Vt ⟨z, hz⟩
   have hrange : Nat.card ↥(comm (Fin m ⊕ Fin m → K) (⟨z, hz⟩ : ↥(Rt M (LB M Q B) t))).range =
       Nat.card ↥(LinearMap.range (Matrix.toLin'
         ((φ ⟨z, hz⟩ : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) - 1))) := by
     refine Nat.card_congr (Equiv.subtypeEquivRight fun a => ?_)
-    simp only [AddMonoidHom.mem_range, comm_apply, LinearMap.mem_range, Matrix.toLin'_apply,
+    simp only [AddMonoidHom.mem_range, comm_apply, LinearMap.mem_range, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       Matrix.sub_mulVec, Matrix.one_mulVec]
     exact Iff.rfl
   have hA : φ ⟨z, hz⟩ ∈ LspGL m K u := by

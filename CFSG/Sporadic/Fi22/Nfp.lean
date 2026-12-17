@@ -108,14 +108,14 @@ theorem invFix_spec {f : ℕ → ℕ} {x : Equiv.Perm (Fin 3510)}
     ∃ p, x p = p := by
   unfold invFix at h
   have hinv : allIn 0 3510 (fun i => f (f i) == i) = true := by
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hf i hi, hf _ (idx_lt _ hi), ← idx_mul, hx, idx_one]
   rw [hinv] at h
   by_contra hne
   push Not at hne
   have hall : allIn 0 3510 (fun i => f i != i) = true := by
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [bne_iff_ne, hf i hi, idx_perm x hi]
     exact fun e => hne ⟨i, hi⟩ (Fin.ext e)
@@ -127,7 +127,7 @@ private theorem ne_one_of_allIn {f : ℕ → ℕ} {x : Equiv.Perm (Fin 3510)}
     x ≠ 1 := by
   rintro rfl
   have hall : allIn 0 3510 (fun i => f i == i) = true := by
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hf i hi, idx_one]
   rw [hall] at h

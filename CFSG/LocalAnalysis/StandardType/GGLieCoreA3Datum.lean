@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieCorePlane
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreRatFinite
 public import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,31 +20,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Open (StatedLieTag)
 open CFSG.StandardType.ExcFramesHalf (IsToralSubgroup)
-
-private theorem ggLieY5_isComponentOf_map_mulEquiv {G G' : Type*} [Group G] [Group G']
-    (e : G ≃* G') {L K : Subgroup G} (h : IsComponentOf L K) :
-    IsComponentOf (L.map e.toMonoidHom) (K.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1,
-   CFSG.Assembly.IsSubnormal.map e.toMonoidHom h.2.1,
-   CFSG.Assembly.IsQuasisimple.of_mulEquiv
-     (Subgroup.equivMapOfInjective L e.toMonoidHom e.injective).symm h.2.2⟩
-
-private theorem ggLieY5_map_centralizer {G : Type*} [Group G] (e : G ≃* G) (A : Subgroup G) :
-    (Subgroup.centralizer (A : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer (A.map e.toMonoidHom : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    intro a ha
-    obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp ha
-    have hy' : b * y = y * b := hy b hb
-    rw [← map_mul, ← map_mul, hy']
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨e.symm x, ?_, by simp⟩
-    intro a ha
-    have h := hx (e a) (Subgroup.mem_map.mpr ⟨a, ha, rfl⟩)
-    have h2 := congrArg (⇑e.symm) h
-    simpa using h2
 
 private theorem ggLieY5_a3Case_map {G : Type} [Group G] (e : G ≃* G) {K : Subgroup G}
     (h : GGSixLSevenA3Case K) : GGSixLSevenA3Case (K.map e.toMonoidHom) := by
@@ -61,13 +37,6 @@ private theorem ggLieY5_conj_comp {G : Type*} [Group G] (g h : G) :
       (MulAut.conj (g * h * g⁻¹)).toMonoidHom := by
   ext x
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-private theorem ggLieY5_conj_inv_comp {G : Type*} [Group G] (g : G) :
-    (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom = MonoidHom.id G := by
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    MonoidHom.id_apply]
   group
 
 theorem ggLieA3AlgToral_of_datum
@@ -132,12 +101,12 @@ theorem ggLieA3AlgToral_of_datum
           Set (ModGL (langTag t) GGL)) := by
     rw [Subgroup.map_inf (⁅ggFixGp t f, ggFixGp t f⁆)
       (Subgroup.centralizer (A : Set (ModGL (langTag t) GGL))) c (MulAut.conj g⁻¹).injective]
-    rw [hΓmap, ggLieY5_map_centralizer (MulAut.conj g⁻¹) A, hmap]
+    rw [hΓmap, map_centralizer_mulAut (MulAut.conj g⁻¹) A, hmap]
   have hK' : IsComponentOf (K.map c)
       (D.Γ ⊓ Subgroup.centralizer
         (Subgroup.closure {rootDiagUnit (langTag t) a₁, rootDiagUnit (langTag t) a₂} :
           Set (ModGL (langTag t) GGL))) := by
-    have h := ggLieY5_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hKcomp
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hKcomp
     rwa [hXmap] at h
   obtain ⟨i, hi⟩ := hCt GGL D ρ hρ hfinD ⟨f, hf, hDq⟩ a₁ a₂ htorus1 htorus2 hp1 hp2 hcard_cl
     (K.map c) hK'

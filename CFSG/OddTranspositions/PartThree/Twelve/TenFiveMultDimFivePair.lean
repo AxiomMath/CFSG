@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Twelve.TenFiveMultDimFiveSpin
 public import CFSG.ClassicalInvolution.Asc77.AscSPN11
 import CFSG.ClassicalGroups.Orthogonal.Represents
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthWitness
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,10 +29,10 @@ theorem exists_mem_polar_orthogonal_two {a b : V5} (ha : Q5 a ≠ 0) (hb : Q5 b 
       (CFSG.LieType.Universal.Spin.nondegenerate_quadOdd (n := 2) (K := ZMod 5))
   have hBa : QuadraticMap.polarBilin Q5 a a = 2 * Q5 a := by
     rw [QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hBb : QuadraticMap.polarBilin Q5 b b = 2 * Q5 b := by
     rw [QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hBab : QuadraticMap.polarBilin Q5 a b = 0 := by
     rw [QuadraticMap.polarBilin_apply_apply, hab]
   have hBba : QuadraticMap.polarBilin Q5 b a = 0 := by
@@ -138,13 +139,13 @@ theorem exists_mem_polar_orthogonal_three {a b c : V5} (ha : Q5 a ≠ 0) (hb : Q
       (CFSG.LieType.Universal.Spin.nondegenerate_quadOdd (n := 2) (K := ZMod 5))
   have hBa : QuadraticMap.polarBilin Q5 a a = 2 * Q5 a := by
     rw [QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hBb : QuadraticMap.polarBilin Q5 b b = 2 * Q5 b := by
     rw [QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hBc : QuadraticMap.polarBilin Q5 c c = 2 * Q5 c := by
     rw [QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hBab : QuadraticMap.polarBilin Q5 a b = 0 := by
     rw [QuadraticMap.polarBilin_apply_apply, hab]
   have hBac : QuadraticMap.polarBilin Q5 a c = 0 := by

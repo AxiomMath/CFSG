@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CZBridge
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenOne
 import CFSG.GH74.GLS.Stage2.Local.P34Perf
 import CFSG.CGT.PushingUpLit.CGT6.Diag.ReduceComp
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

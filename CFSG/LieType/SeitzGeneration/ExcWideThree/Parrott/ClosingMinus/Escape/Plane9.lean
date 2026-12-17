@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNFDefs
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape
 open CFSG.RankThree.PartTwo.Sec19
 
 variable {G : Type} [Group G]
-
-theorem pow_mod_three {x : G} (hx3 : x ^ 3 = 1) (a : ℕ) : x ^ a = x ^ (a % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div a 3, pow_add, pow_mul, hx3, one_pow, mul_one]
 
 theorem closure_pair_normal_form {x y : G} (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1)
     (hxy : x * y = y * x) {f : G} (hf : f ∈ Subgroup.closure ({x, y} : Set G)) :
@@ -28,7 +26,7 @@ theorem closure_pair_normal_form {x y : G} (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1)
     obtain ⟨a, b, -, -, rfl⟩ := hf
     obtain ⟨c, d, -, -, rfl⟩ := hg
     refine ⟨(a + c) % 3, (b + d) % 3, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num), ?_⟩
-    rw [← pow_mod_three hx3, ← pow_mod_three hy3, pow_add, pow_add]
+    rw [← y_pow_eq hx3, ← y_pow_eq hy3, pow_add, pow_add]
     have h1 : y ^ b * x ^ c = x ^ c * y ^ b := ((hc.pow_pow c b).eq).symm
     calc x ^ a * y ^ b * (x ^ c * y ^ d) = x ^ a * (y ^ b * x ^ c) * y ^ d := by group
       _ = x ^ a * (x ^ c * y ^ b) * y ^ d := by rw [h1]
@@ -36,7 +34,7 @@ theorem closure_pair_normal_form {x y : G} (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1)
   | inv f _ hf =>
     obtain ⟨a, b, ha, hb, rfl⟩ := hf
     refine ⟨(3 - a) % 3, (3 - b) % 3, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num), ?_⟩
-    rw [← pow_mod_three hx3, ← pow_mod_three hy3]
+    rw [← y_pow_eq hx3, ← y_pow_eq hy3]
     have hxa : (x ^ a)⁻¹ = x ^ (3 - a) := by
       rw [inv_eq_iff_mul_eq_one, ← pow_add, show a + (3 - a) = 3 by omega, hx3]
     have hyb : (y ^ b)⁻¹ = y ^ (3 - b) := by

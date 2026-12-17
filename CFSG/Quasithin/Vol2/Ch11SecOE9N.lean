@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCent
 public import CFSG.Quasithin.Vol2.Ch11SecOE7G
 public import CFSG.Quasithin.Vol2.Ch11SecOE9I
 public import CFSG.Quasithin.Vol2.Ch11SecU1Crit
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_member_of_not_le_odd {G : Type} [Group G]
       E1.IsE (2 * m + 1) ⊤ T (A1b.conjSub g A) X ∧ ¬ Group.IsSolvable ↥X := by
   have hLn := hAS.normal
   have hC := hAS.centralizer_eq
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.mp hAL
   obtain ⟨g, hgT, hsyl⟩ := SecU1.exists_conj_le_sylow hT hA haA
   set A' := A1b.conjSub g A with hA'def
   set a' := g * a * g⁻¹ with ha'def
@@ -70,7 +71,7 @@ theorem exists_member_of_not_le_odd {G : Type} [Group G]
     obtain ⟨x, y, hxy⟩ := SecE3.suzuki_nonabelian hm hK
     exact ⟨eL₀.symm x, eL₀.symm y, fun h => hxy (eL₀.symm.injective (by
       rw [map_mul, map_mul, h]))⟩
-  have hZ := SecE3.center_eq_bot_of_simple hnab
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hstep : ∀ t : G, t * a' = a' * t → ∀ y : G, y ∈ L₀ → t * y * t⁻¹ ∈ L₀ := by
     intro t ht y hy
     obtain ⟨hyL, hy⟩ := (hmemL₀ y).mp hy
@@ -114,7 +115,7 @@ theorem exists_member_of_not_le_odd {G : Type} [Group G]
     intro y hy
     exact ((hmemL₀ y).mp hy).2.symm
   have hAL₀ : ∀ b ∈ A', b ∈ L → b ∈ L₀ := fun b hb hbL =>
-    (hmemL₀ b).mpr ⟨hbL, E1.commute_of_isElemAbelian hA' ha'A hb⟩
+    (hmemL₀ b).mpr ⟨hbL, StandardType.a8nr_comm_of_mem hA' ha'A hb⟩
   have hAL' : ∀ b ∈ A', ∃ l ∈ L₀, l⁻¹ * b ∈ Subgroup.centralizer (L₀ : Set G) := by
     intro b hb
     by_cases hbL : b ∈ L
@@ -143,12 +144,12 @@ theorem exists_member_of_not_le_odd {G : Type} [Group G]
       Nat.card E ≤ 2 ^ (2 * m + 1) := by
     intro E hEL hE
     have h1 := SecE3.card_le_of_isElemAbelian_suzuki hK
-      (SecE3.isElemAbelian_map eL₀.toMonoidHom (SecE3.isElemAbelian_subgroupOf hE L₀))
+      (KC.FixBoundK.isElemAbelian_map eL₀.toMonoidHom (CGT.T75I.isElemAbelian_comap_subtype hE L₀))
     rw [Subgroup.card_map_of_injective eL₀.injective, hK] at h1
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv] at h1
   refine ⟨g, hgT, L₀ ⊔ E1.tauOf ⊤ T A', isE_sup_tauOf_of_simple hT hgT hA' hs hnab hτN hL₀syl
     hAC hAL' hcardL₀, fun hsol => ?_⟩
-  exact SecU1.not_isSolvable_of_simple hnab (Group.isSolvable_of_isSolvable_injective
+  exact q_not_solvable_of_simple hnab (Group.isSolvable_of_isSolvable_injective
     (Subgroup.inclusion_injective (le_sup_left : L₀ ≤ L₀ ⊔ E1.tauOf ⊤ T A')))
 
 end CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.Sp4

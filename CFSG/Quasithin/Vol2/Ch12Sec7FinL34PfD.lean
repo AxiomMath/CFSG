@@ -11,9 +11,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 
 variable {Y : Type} [Group Y]
 
-theorem oTwoUpper_top_normal' : (oTwoUpper (⊤ : Subgroup Y)).Normal :=
-  ⟨fun _ hn g => conj_mem_oTwoUpper (Subgroup.le_normalizer (Subgroup.mem_top g)) hn⟩
-
 @[expose] def ParY (S : Subgroup Y) : Prop :=
   ∃ R₂ R₃ : Subgroup Y, R₂ ≠ R₃ ∧
     (∀ R : Subgroup Y, (R = R₂ ∨ R = R₃) →
@@ -47,9 +44,6 @@ variable {K : Subgroup Y}
 
 theorem isElemAbelian_map {Z : Type*} [Group Z] (f : Y →* Z) {p : ℕ} {E : Subgroup Y}
     (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem isElemAbelian_subgroupOf' {p : ℕ} {E : Subgroup Y} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.subgroupOf K) := CFSG.Open.IsElemAbelian.subgroupOf hE K
 
 theorem mem_normalizer_map_subtype {A : Subgroup ↥K} {k : ↥K} :
     (k : Y) ∈ Subgroup.normalizer ((A.map K.subtype : Subgroup Y) : Set Y) ↔

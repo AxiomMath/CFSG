@@ -16,26 +16,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem commutator_mul_center (a b u v : G) (hu : u ∈ Subgroup.center G)
-    (hv : v ∈ Subgroup.center G) :
-    (a * u) * (b * v) * (a * u)⁻¹ * (b * v)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hu' : ∀ g : G, g * u = u * g := Subgroup.mem_center_iff.mp hu
-  have hv' : ∀ g : G, g * v = v * g := Subgroup.mem_center_iff.mp hv
-  have hxy : (a * u) * (b * v) = (a * b) * (u * v) := by
-    calc (a * u) * (b * v) = a * (u * b) * v := by group
-      _ = a * (b * u) * v := by rw [← hu' b]
-      _ = (a * b) * (u * v) := by group
-  have hyx : (b * v) * (a * u) = (b * a) * (u * v) := by
-    calc (b * v) * (a * u) = b * (v * a) * u := by group
-      _ = b * (a * v) * u := by rw [← hv' a]
-      _ = (b * a) * (v * u) := by group
-      _ = (b * a) * (u * v) := by rw [← hv' u]
-  calc (a * u) * (b * v) * (a * u)⁻¹ * (b * v)⁻¹ =
-        ((a * u) * (b * v)) * ((b * v) * (a * u))⁻¹ := by group
-    _ = ((a * b) * (u * v)) * ((b * a) * (u * v))⁻¹ := by rw [hxy, hyx]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem eq_of_map_center_eq {Δ : Set (Subgroup G)} (hΩ : HypOmegaGen Δ) {J M : Subgroup G}
     (hJ : J ∈ Δ) (hM : M ∈ Δ)
     (hmap : J.map (QuotientGroup.mk' (Subgroup.center G)) =
@@ -59,7 +39,7 @@ theorem eq_of_map_center_eq {Δ : Set (Subgroup G)} (hΩ : HypOmegaGen Δ) {J M 
   have hc : x * y * x⁻¹ * y⁻¹ = m₁ * m₂ * m₁⁻¹ * m₂⁻¹ := by
     rw [hxm, hym]
     simpa only [mul_inv_cancel_left] using
-      commutator_mul_center m₁ m₂ (m₁⁻¹ * x) (m₂⁻¹ * y) hz₁ hz₂
+      GH74.Generic.BProg.B2.GenLocBasic.comm_central_mul m₁ m₂ (m₁⁻¹ * x) (m₂⁻¹ * y) hz₁ hz₂
   have hcM : x * y * x⁻¹ * y⁻¹ ∈ M := by
     rw [hc]
     exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ hm₂) (M.inv_mem hm₁)) (M.inv_mem hm₂)

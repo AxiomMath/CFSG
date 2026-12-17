@@ -6,6 +6,7 @@ import CFSG.Quasithin.EmptyFaithful.S1421QNSSurv
 import CFSG.Quasithin.Recognition.St84.Gen.L2SecFaithful
 import CFSG.Quasithin.Recognition.Stroth.Str83RqSzModule
 import CFSG.Walter.J1Props.Extra
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,29 +23,6 @@ namespace Track
 
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
 
-omit [Finite G] in
-private theorem r8tm12_eq_top_of_pCore_le_of_map_ne_bot {L : Subgroup G} {N : Subgroup ↥L}
-    (hN : N.Normal) (hP : CFSG.pCore 2 ↥L ≤ N)
-    (hs : IsSimpleGroup (oTwoQuot ↥L))
-    (hne : N.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) ≠ ⊥) : N = ⊤ := by
-  classical
-  let q : ↥L →* oTwoQuot ↥L := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
-  have hmap : (N.map q).Normal :=
-    hN.map q (QuotientGroup.mk'_surjective _)
-  rcases hs.eq_bot_or_eq_top_of_normal (N.map q) with hbot | htop
-  · exact absurd hbot hne
-  · rw [eq_top_iff]
-    intro x _
-    have hx : q x ∈ N.map q := by
-      rw [htop]
-      exact Subgroup.mem_top _
-    obtain ⟨n, hn, hnq⟩ := Subgroup.mem_map.mp hx
-    have hmem : n⁻¹ * x ∈ CFSG.pCore 2 ↥L := by
-      rw [← QuotientGroup.eq_one_iff]
-      change q (n⁻¹ * x) = 1
-      rw [map_mul, map_inv, hnq, inv_mul_cancel]
-    simpa using N.mul_mem hn (hP hmem)
-
 private theorem r8tm12_isSimpleGroup_oTwoQuot_Lv {a f : ℕ} (hfr : Frame L1 L2 S a f)
     (v : ℤ) : IsSimpleGroup (oTwoQuot ↥(t.Lv v)) := by
   rcases Int.even_or_odd v with hv | hv
@@ -52,7 +30,7 @@ private theorem r8tm12_isSimpleGroup_oTwoQuot_Lv {a f : ℕ} (hfr : Frame L1 L2 
     have : IsSimpleGroup ↥(Sz a) :=
       CFSG.SignalizerFunctorTheorem.McBride.SzModel.sz_isSimpleGroup hfr.ha
     exact e.isSimpleGroup
-  · exact CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hfr.hf (t.isL2Quot_Lv hfr hv)
+  · exact isSimpleGroup_oTwoQuot_of_isL2Quot hfr.hf (t.isL2Quot_Lv hfr hv)
 
 theorem Lv_le_centralizer_of_relIndex_lt {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (v : ℤ)
@@ -83,7 +61,7 @@ theorem Lv_le_centralizer_of_relIndex_lt {a f : ℕ}
       refine le_inf ((t.Lv_le_Gv v).trans (t.Gv_le_normalizer_Zv v)) ?_
       exact (le_inf ((t.Lv_le_Gv v).trans (t.Gv_le_normalizer_Zv v))
         (Subgroup.le_normalizer.trans
-          (CFSG.Walter.J1Props.normalizer_le_normalizer_centralizer _))).trans
+          (normalizer_le_centralizer_normalizer _))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have hQ : ∀ p ∈ pCoreOf 2 (t.Lv v), ∀ w ∈ t.Zv v,
         ⁅p, w⁆ ∈ t.Zv v ⊓ centralizer (t.Lv v : Set G) := by
@@ -184,7 +162,7 @@ theorem Lv_le_centralizer_of_relIndex_lt {a f : ℕ}
         (t.Lv v ⊓ centralizer (t.Zv v : Set G)) :=
       (le_inf Subgroup.le_normalizer
         (((t.Lv_le_Gv v).trans (t.Gv_le_normalizer_Zv v)).trans
-          (CFSG.Walter.J1Props.normalizer_le_normalizer_centralizer _))).trans
+          (normalizer_le_centralizer_normalizer _))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     let M : Subgroup ↥(t.Lv v) :=
       (t.Lv v ⊓ centralizer (t.Zv v : Set G)).subgroupOf (t.Lv v)
@@ -217,7 +195,7 @@ theorem Lv_le_centralizer_of_relIndex_lt {a f : ℕ}
         exact Subgroup.mem_map_of_mem (t.Lv v).subtype hdP
       exact hdQ hdq
     have hMtop : M = ⊤ :=
-      r8tm12_eq_top_of_pCore_le_of_map_ne_bot hNnormal hPleM
+      eq_top_of_pCore_le_of_map_ne_bot hNnormal hPleM
         (r8tm12_isSimpleGroup_oTwoQuot_Lv t hfr v) hne
     intro l hl
     have hmem : (⟨l, hl⟩ : ↥(t.Lv v)) ∈ M := by

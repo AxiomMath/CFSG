@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitStepOne
 public import CFSG.Sporadic.Schreier.LargeReeExcl
 import CFSG.Adapters.WholeGroupLayer
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -62,18 +63,13 @@ theorem uOutcome_of_evenLieType {X : Type} [Group X] [Finite X]
     exact absurd (UnbalancedGS.catalog_suzuki_almost_simple_odd_core_vanishing hsimple' hnonab'
       hsz' z hz2).2.2 hcore
 
-theorem generalizedFitting_subgroup_eq_top_of_simple {X : Type*} [Group X] [Finite X]
-    [IsSimpleGroup X] : GeneralizedFitting.subgroup X = ⊤ :=
-  (CFSG.generalizedFitting_eq_componentClassification X).symm.trans
-    (CFSG.Adapters.generalizedFitting_eq_top_of_isSimpleGroup X)
-
 theorem oddCore_eq_bot_or_uList_of_evenLieType {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (heven : EvenLieType S) {t : S} (ht : orderOf t = 2) :
     CFSG.oddCore (centralizer ({t} : Set S)) = ⊥ ∨ TBLit.UList S := by
   by_cases hcore : CFSG.oddCore (centralizer ({t} : Set S)) = ⊥
   · exact .inl hcore
   right
-  have hFt : GeneralizedFitting.subgroup S = ⊤ := generalizedFitting_subgroup_eq_top_of_simple
+  have hFt : GeneralizedFitting.subgroup S = ⊤ := GSLit.generalizedFitting_eq_top_of_simple
   let eF : GeneralizedFitting.subgroup S ≃* S := (MulEquiv.subgroupCongr hFt).trans topEquiv
   have : IsSimpleGroup (GeneralizedFitting.subgroup S) := eF.isSimpleGroup
   have hnab : ∃ a b : GeneralizedFitting.subgroup S, a * b ≠ b * a := by
@@ -81,7 +77,7 @@ theorem oddCore_eq_bot_or_uList_of_evenLieType {S : Type} [Group S] [Finite S] [
     exact ⟨eF.symm x, eF.symm y, fun h => hxy (eF.symm.injective (by rw [map_mul, map_mul, h]))⟩
   obtain ⟨τ, n, f, hadm, hm⟩ := heven
   exact TBLit.uList_of_mulEquiv eF (TBLit.uList_of_uOutcome (uOutcome_of_evenLieType inferInstance
-    hnab ⟨τ, n, f, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eF.symm hm⟩ ⟨t, ht, hcore⟩))
+    hnab ⟨τ, n, f, hadm, LieModel.of_mulEquiv eF.symm hm⟩ ⟨t, ht, hcore⟩))
 
 theorem not_isHeldType_of_properFixedComponent_evenLie (hEO : EvenLieOuterTwoComponentsInput)
     (hO : LieOrderFormulasInput) {S : Type} [Group S] [Finite S] [IsSimpleGroup S]

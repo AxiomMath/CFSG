@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434General
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.PermPerfectCentralizer
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,12 +22,12 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem fixes_support_of_perfect_of_commute_isCycle {P : Subgroup (Perm α)} (hP : ⁅P, P⁆ = P)
     {c : Perm α} (hc : c.IsCycle) (hPc : ∀ g ∈ P, Commute g c) :
-    ∀ g ∈ P, ∀ y ∈ c.support, g y = y := by
+    ∀ g ∈ P, ∀ y ∈ c.supportFinset, g y = y := by
   have : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
-  let f : P →* Perm c.support :=
-    MonoidHom.mk' (fun g => (g : Perm α).subtypePerm (mem_support_iff_of_commute (hPc g g.2)))
+  let f : P →* Perm c.supportFinset :=
+    MonoidHom.mk' (fun g => (g : Perm α).subtypePerm (mem_supportFinset_iff_of_commute (hPc g g.2)))
       (by intro a b; ext x; rfl)
-  have hrange : f.range ≤ Subgroup.zpowers c.subtypePermOfSupport := by
+  have hrange : f.range ≤ Subgroup.zpowers c.subtypePermOfSupportFinset := by
     rintro _ ⟨g, rfl⟩
     obtain ⟨_, hmem⟩ := hc.commute_iff'.mp (hPc g g.2)
     exact hmem
@@ -37,7 +41,7 @@ theorem fixes_support_of_perfect_of_commute_isCycle {P : Subgroup (Perm α)} (hP
   intro g hg y hy
   have h1 : f ⟨g, hg⟩ = 1 :=
     congrArg Subtype.val (Subsingleton.elim (⟨f ⟨g, hg⟩, ⟨g, hg⟩, rfl⟩ : f.range) 1)
-  have := congrArg (fun u : Perm c.support => (u ⟨y, hy⟩ : α)) h1
+  have := congrArg (fun u : Perm c.supportFinset => (u ⟨y, hy⟩ : α)) h1
   simpa [f] using this
 
 theorem commute_cycleFactors_of_perfect {σ : Perm α} (hk : Nat.card σ.cycleFactorsFinset ≤ 4)
@@ -45,7 +49,7 @@ theorem commute_cycleFactors_of_perfect {σ : Perm α} (hk : Nat.card σ.cycleFa
     ∀ g ∈ P, ∀ c ∈ σ.cycleFactorsFinset, Commute g c := by
   have : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
   have : Group.IsSolvable (Perm σ.cycleFactorsFinset) := Equiv.Perm.isSolvable hk
-  have hρ := CFSG.HardMathSupport.Curtis.UnitaryLevi.hom_eq_one_of_perfect_solvable
+  have hρ := hom_eq_one
     ((OnCycleFactors.toPermHom σ).comp (Subgroup.inclusion hPσ))
   intro g hg
   refine (OnCycleFactors.mem_ker_toPermHom_iff σ (Subgroup.inclusion hPσ ⟨g, hg⟩)).mp ?_
@@ -54,13 +58,13 @@ theorem commute_cycleFactors_of_perfect {σ : Perm α} (hk : Nat.card σ.cycleFa
 
 theorem fixes_support_of_perfect {σ : Perm α} (hk : Nat.card σ.cycleFactorsFinset ≤ 4)
     {P : Subgroup (Perm α)} (hP : ⁅P, P⁆ = P) (hPσ : P ≤ Subgroup.centralizer {σ}) :
-    ∀ g ∈ P, ∀ y ∈ σ.support, g y = y := by
+    ∀ g ∈ P, ∀ y ∈ σ.supportFinset, g y = y := by
   intro g hg y hy
   have hc : σ.cycleOf y ∈ σ.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.mpr hy
   refine fixes_support_of_perfect_of_commute_isCycle hP (mem_cycleFactorsFinset_iff.mp hc).1
     (fun g' hg' => commute_cycleFactors_of_perfect hk hP hPσ g' hg' _ hc) g hg y ?_
-  rw [mem_support, cycleOf_apply_self]
-  exact mem_support.mp hy
+  rw [mem_supportFinset_iff, cycleOf_apply_self]
+  exact mem_supportFinset_iff.mp hy
 
 theorem orderOf_of_mem_cycleFactorsFinset {p : ℕ} [Fact p.Prime] {σ c : Perm α} (hσ : σ ^ p = 1)
     (hc : c ∈ σ.cycleFactorsFinset) : orderOf c = p :=
@@ -76,13 +80,13 @@ theorem sign_eq_one_of_pow_five_eq_one {g : Perm α} (hg : g ^ 5 = 1) : sign g =
     exact absurd h5 (by decide)
 
 theorem support_subset_compl_support_iff {g σ : Perm α} :
-    g.support ⊆ σ.supportᶜ ↔ ∀ y ∈ σ.support, g y = y := by
+    g.supportFinset ⊆ σ.supportFinsetᶜ ↔ ∀ y ∈ σ.supportFinset, g y = y := by
   constructor
   · intro h y hy
     by_contra hne
-    exact Finset.mem_compl.mp (h (mem_support.mpr hne)) hy
+    exact Finset.mem_compl.mp (h (mem_supportFinset_iff.mpr hne)) hy
   · intro h y hy
-    exact Finset.mem_compl.mpr fun hyσ => mem_support.mp hy (h y hyσ)
+    exact Finset.mem_compl.mpr fun hyσ => mem_supportFinset_iff.mp hy (h y hyσ)
 
 end Perm
 
@@ -135,16 +139,16 @@ theorem exists_isElemAbelian_card_eq (e : K ≃* alternatingGroup α) {σ : Perm
       Finset.prod_const, Finset.card_univ, Nat.card_eq_fintype_card]
 
 def fixAlt (e : K ≃* alternatingGroup α) (σ : Perm α) : Subgroup K :=
-  (e.symm.toMonoidHom.comp (alternatingGroup.ofSubtype σ.supportᶜ)).range
+  (e.symm.toMonoidHom.comp (alternatingGroup.ofSubtype σ.supportFinsetᶜ)).range
 
 noncomputable def fixAltEquiv (e : K ≃* alternatingGroup α) (σ : Perm α) :
-    alternatingGroup (σ.supportᶜ : Finset α) ≃* fixAlt e σ :=
-  MonoidHom.ofInjective (f := e.symm.toMonoidHom.comp (alternatingGroup.ofSubtype σ.supportᶜ))
+    alternatingGroup (σ.supportFinsetᶜ : Finset α) ≃* fixAlt e σ :=
+  MonoidHom.ofInjective (f := e.symm.toMonoidHom.comp (alternatingGroup.ofSubtype σ.supportFinsetᶜ))
     (e.symm.injective.comp alternatingGroup.ofSubtype_injective)
 
 theorem mem_fixAlt {e : K ≃* alternatingGroup α} {σ : Perm α} {g : K} :
-    g ∈ fixAlt e σ ↔ ∀ y ∈ σ.support, (e g : Perm α) y = y := by
-  have h : g ∈ fixAlt e σ ↔ e g ∈ (alternatingGroup.ofSubtype σ.supportᶜ).range := by
+    g ∈ fixAlt e σ ↔ ∀ y ∈ σ.supportFinset, (e g : Perm α) y = y := by
+  have h : g ∈ fixAlt e σ ↔ e g ∈ (alternatingGroup.ofSubtype σ.supportFinsetᶜ).range := by
     constructor
     · rintro ⟨u, rfl⟩
       exact ⟨u, by simp⟩
@@ -160,7 +164,7 @@ theorem fixAlt_le_centralizer (e : K ≃* alternatingGroup α) (x : K) :
   apply Subtype.ext
   rw [map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul]
   have hd : (e g : Perm α).Disjoint (e x : Perm α) := by
-    rw [disjoint_iff_disjoint_support, ← Finset.subset_compl_iff_disjoint_right,
+    rw [disjoint_iff_disjoint_supportFinset, ← Finset.subset_compl_iff_disjoint_right,
       support_subset_compl_support_iff]
     exact mem_fixAlt.mp hg
   exact hd.commute.eq
@@ -175,8 +179,8 @@ theorem fixAlt_normal (e : K ≃* alternatingGroup α) (x : K) :
     have := congrArg (fun g => (e g : Perm α)) (Subgroup.mem_centralizer_singleton_iff.mp hk)
     simp only [map_mul, Subgroup.coe_mul] at this
     exact this
-  have hy' : (e k : Perm α)⁻¹ y ∈ (e x : Perm α).support :=
-    (mem_support_iff_of_commute hkx.inv_left y).mpr hy
+  have hy' : (e k : Perm α)⁻¹ y ∈ (e x : Perm α).supportFinset :=
+    (mem_supportFinset_iff_of_commute hkx.inv_left y).mpr hy
   simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply]
   rw [hh _ hy']
   simp
@@ -209,7 +213,7 @@ theorem false_of_data {K : Type} [Group K] [Finite K] {n : ℕ} (e : K ≃* alte
     rw [hcard] at h
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
   set H := fixAlt e (e x : Perm (Fin n))
-  set F : Finset (Fin n) := (e x : Perm (Fin n)).supportᶜ
+  set F : Finset (Fin n) := (e x : Perm (Fin n)).supportFinsetᶜ
   have hJ₁ : J₁ ≤ H := le_fixAlt_of_perfect e (by omega) hF.perfect₁ hF.le₁
   have hJ₂ : J₂ ≤ H := le_fixAlt_of_perfect e (by omega) hF.perfect₂ hF.le₂
   have h60 : 60 ∣ Nat.card H := hF.sixty_dvd_card₁.trans (Subgroup.card_dvd_of_le hJ₁)
@@ -226,7 +230,7 @@ theorem false_of_data {K : Type} [Group K] [Finite K] {n : ℕ} (e : K ≃* alte
     have : IsSimpleGroup (alternatingGroup F) := alternatingGroup.isSimpleGroup (by omega)
     have : IsSimpleGroup H := (fixAltEquiv e (e x : Perm (Fin n))).symm.isSimpleGroup
     have hnab : ∃ a b : H, a * b ≠ b * a := by
-      refine CFSG.ComponentClassification.Helpers.nonabelian_of_equiv
+      refine nonabelian_of_mulEquiv
         (fixAltEquiv e (e x : Perm (Fin n))).symm ?_
       by_contra! h
       have h3 : Nat.card F ≤ 3 :=

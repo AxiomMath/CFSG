@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.OmegaDickson
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -20,8 +21,6 @@ def SingPerp (Q : QuadraticForm K (Fin d → K)) (w : Fin d → K) : Type :=
 def Perp (Q : QuadraticForm K (Fin d → K)) (w : Fin d → K) : Type :=
   {x : Fin d → K // polar Q w x = 0}
 
-theorem polar_self_zero (x : Fin d → K) : polar Q x x = 0 := polar_self_eq_zero Q x
-
 omit [CharP K 2] in
 theorem map_add_smul (e w : Fin d → K) (t : K) :
     Q (e + t • w) = Q e + t * t * Q w + t * polar Q e w := by
@@ -32,7 +31,7 @@ noncomputable def decompEquiv [Finite K] (w : Fin d → K) (hw : Q w = 1) :
     SingPerp Q w × K ≃ Perp Q w :=
   Equiv.ofBijective
     (fun p => ⟨p.1.1 + p.2 • w, by
-      rw [polar_add_right, p.1.2.1, polar_smul_right, polar_self_zero]
+      rw [polar_add_right, p.1.2.1, polar_smul_right, LocalAnalysis.WeakClosure81.CoreStar.polar_self_charTwo]
       simp⟩)
     ⟨by
       rintro ⟨⟨e, he1, he2⟩, t⟩ ⟨⟨e', he1', he2'⟩, t'⟩ h
@@ -59,7 +58,7 @@ noncomputable def decompEquiv [Finite K] (w : Fin d → K) (hw : Q w = 1) :
         let ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) (Q x)
         ⟨s, hs.symm⟩
       refine ⟨⟨⟨x + s • w, ?_, ?_⟩, s⟩, ?_⟩
-      · rw [polar_add_right, hx, polar_smul_right, polar_self_zero]
+      · rw [polar_add_right, hx, polar_smul_right, LocalAnalysis.WeakClosure81.CoreStar.polar_self_charTwo]
         simp
       · have h := map_add_smul (Q := Q) x w s
         rw [hw, polar_comm, hx, mul_zero, add_zero, mul_one, hs] at h
@@ -118,12 +117,6 @@ theorem card_singPerp (hnd : Q.polarBilin.Nondegenerate) {w : Fin d → K} (hw :
   rw [h2] at h1
   exact Nat.eq_of_mul_eq_mul_right hpos h1
 
-theorem two_dvd_card : 2 ∣ Nat.card K := by
-  let _ : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.ne_zero
-
 end Count
 
 section Fixed
@@ -143,7 +136,7 @@ theorem exists_fixed_singular (hnd : Q.polarBilin.Nondegenerate) {w : Fin d → 
         refine ⟨?_, ?_⟩
         · rw [h1]
           exact e.2.1
-        · rw [map_mulVec_of_mem (hRO r.2)]
+        · rw [ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem (hRO r.2)]
           exact e.2.2⟩
       one_smul := fun e => Subtype.ext (by
         change (((1 : R) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ e.1 = e.1
@@ -157,7 +150,7 @@ theorem exists_fixed_singular (hnd : Q.polarBilin.Nondegenerate) {w : Fin d → 
   have hmod := hR2.card_modEq_card_fixedPoints (SingPerp Q w)
   have heven : 2 ∣ Nat.card (SingPerp Q w) := by
     rw [card_singPerp hnd hw (by omega)]
-    exact dvd_pow two_dvd_card (by omega)
+    exact dvd_pow Quasithin.Vol2.Ch10.C3.Om.two_dvd_card (by omega)
   by_contra hcon
   push Not at hcon
   have hone : Nat.card (MulAction.fixedPoints R (SingPerp Q w)) = 1 := by
@@ -214,7 +207,7 @@ theorem exists_stab_map (hnd : Q.polarBilin.Nondegenerate)
       rw [he2, he'2], rfl⟩)
     (Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨by
       change polar Q e' e' = polar Q e e
-      rw [polar_self_zero, polar_self_zero], by
+      rw [LocalAnalysis.WeakClosure81.CoreStar.polar_self_charTwo, LocalAnalysis.WeakClosure81.CoreStar.polar_self_charTwo], by
       change polar Q e' w = polar Q e w
       rw [hew', hew]⟩, Fin.forall_fin_two.2 ⟨by
       change polar Q w e' = polar Q w e
@@ -232,7 +225,7 @@ theorem exists_stab_map (hnd : Q.polarBilin.Nondegenerate)
     rw [← matrixLinearIso_apply, hγ₀g]
     simpa using hg 1
   have hrw : (reflMat Q w hw0).val *ᵥ w = w := by
-    rw [reflMat_mulVec_one w hw hw0, polar_self_zero, zero_smul, add_zero]
+    rw [reflMat_mulVec_one w hw hw0, LocalAnalysis.WeakClosure81.CoreStar.polar_self_charTwo, zero_smul, add_zero]
   have hre : (reflMat Q w hw0).val *ᵥ e = e := by
     rw [reflMat_mulVec_one w hw hw0, he1, zero_smul, add_zero]
   rcases mem_or_mul_reflMat_mem hnd hT hγ₀O w hw0 with h | h
@@ -298,7 +291,7 @@ theorem eq_one_or_eq_refl_of_fix_perp (hnd : Q.polarBilin.Nondegenerate) {w : Fi
     rw [h3]
     module
   have hμ2 : μ * μ + μ = 0 := by
-    have h1 := map_mulVec_of_mem hr x₀
+    have h1 := ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem hr x₀
     have h2 := hrx x₀
     rw [hx₀1, one_mul] at h2
     rw [h2, map_add_smul, hw, polar_comm, hx₀1] at h1

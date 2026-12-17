@@ -71,23 +71,6 @@ theorem congr_conjNormal_injective (hC : Subgroup.centralizer (N : Set X) = ⊥)
   calc n * x = (x * n * x⁻¹) * x := by rw [h3]
     _ = x * n := by group
 
-theorem apply_eq_of_comm_conj (hZ : Subgroup.center P = ⊥) {b : MulAut P} {x : P}
-    (h : b * MulAut.conj x = MulAut.conj x * b) : b x = x := by
-  have h1 : ∀ w, b x * w * (b x)⁻¹ = x * w * x⁻¹ := by
-    intro w
-    have := DFunLike.congr_fun h (b.symm w)
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply] at this
-    exact this
-  have h2 : x⁻¹ * b x ∈ Subgroup.center P := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    calc w * (x⁻¹ * b x) = x⁻¹ * (x * w * x⁻¹) * b x := by group
-      _ = x⁻¹ * (b x * w * (b x)⁻¹) * b x := by rw [h1 w]
-      _ = x⁻¹ * b x * w := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at h2
-  exact h2.symm
-
 omit [N.Normal] in
 theorem center_eq_bot_of_equiv [IsSimpleGroup N] (hnab : ∃ a b : N, a * b ≠ b * a)
     (e : ↥N ≃* P) : Subgroup.center P = ⊥ := by

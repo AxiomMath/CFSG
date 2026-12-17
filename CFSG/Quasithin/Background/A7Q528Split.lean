@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45Alt7Res
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +14,6 @@ section Gen
 
 variable {Γ : Type} [Group Γ] {M : Type} [AddCommGroup M] [Module (ZMod 2) M]
   {ρ : Representation (ZMod 2) Γ M} {U : Submodule (ZMod 2) M}
-
-theorem add_self_eq_zero₂ (v : M) : v + v = 0 := by
-  have h : (1 + 1 : ZMod 2) = 0 := by decide
-  rw [← one_smul (ZMod 2) v, ← add_smul, h, zero_smul]
 
 theorem fpf_conj (hinv : ∀ g, ∀ u ∈ U, ρ g u ∈ U) {s : Γ} (hs : ∀ v, ρ s v - v ∈ U → v ∈ U)
     (g : Γ) : ∀ v, ρ (g * s * g⁻¹) v - v ∈ U → v ∈ U := by
@@ -39,7 +37,7 @@ theorem sub_eq_zero_of_mem (hU : ∀ g, ∀ u ∈ U, ρ g u = u) {s : Γ} (hs3 :
       map_add, map_add, e1, hc]
   rw [← pow_three, hs3, map_one, one_apply_eq_self] at e3
   have h2 : v + c + c + c = v + c := by
-    rw [add_assoc v c c, add_self_eq_zero₂, add_zero]
+    rw [add_assoc v c c, add_self_V, add_zero]
   rw [h2] at e3
   have h := congrArg (· - v) e3
   simp only [sub_self, add_sub_cancel_left] at h
@@ -164,7 +162,7 @@ theorem eq_bot_of_split {U : Submodule (ZMod 2) M} (hU : ∀ g, ∀ u ∈ U, ρ 
       rw [this, sub_self]
       exact U.zero_mem
     have hv : v = n + (ρ t (ρ t v) - ρ t v) := by
-      have h2 := add_self_eq_zero₂ (ρ t (ρ t v))
+      have h2 := add_self_V (ρ t (ρ t v))
       rw [hn]
       calc v = v + (ρ t (ρ t v) + ρ t (ρ t v)) := by rw [h2, add_zero]
         _ = v + ρ t v + ρ t (ρ t v) + (ρ t (ρ t v) - ρ t v) := by abel

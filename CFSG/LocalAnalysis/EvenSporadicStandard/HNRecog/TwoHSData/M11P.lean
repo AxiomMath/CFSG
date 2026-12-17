@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.M11True
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.M11GlueConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeIITrue
+import Certificates.Kernel.HN1408.M11Facts
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Certificates.Kernel.HN1408.CoverFacts
 
 public section
 
@@ -24,13 +27,7 @@ theorem coe_pN1 : (pN1 : Equiv.Perm (Fin 1408)) = elemW n1Word := rfl
 
 theorem coe_pRho0 : (pRho0 : Equiv.Perm (Fin 1408)) = elemW rho0Word := rfl
 
-theorem pY0_mem : pY0 ∈ m11M := Subgroup.mem_subgroupOf.2 elemW_y0_mem
-
-theorem factorization_card_P1408_eleven : (177408000 : ℕ).factorization 11 = 1 := by
-  rw [show (177408000 : ℕ) = 11 * 16128000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_eleven,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+theorem pY0_mem : pY0 ∈ m11M := Subgroup.mem_subgroupOf.2 KD.HN1408.y0_mem
 
 section Cert
 
@@ -41,7 +38,7 @@ theorem isM11Like_m11M : TwoHSData.IsM11Like ↥m11M :=
 theorem orderOf_pY0 : orderOf pY0 = 11 := by
   change orderOf (⟨elemW y0Word, elemW_mem _⟩ : ↥P1408) = 11
   rw [Subgroup.orderOf_mk]
-  exact orderOf_y0
+  exact KD.HN1408.orderOf_y
 
 
 theorem exists_conj_eq_m11M (hP : Nat.card ↥P1408 = 177408000) {E_P : Subgroup ↥P1408}
@@ -84,7 +81,7 @@ theorem exists_conj_eq_m11M (hP : Nat.card ↥P1408 = 177408000) {E_P : Subgroup
   exact TwoHSData.exists_conj_eq_of_isM11Like hEn isM11Like_m11M orderOf_pY0 pY0_mem hn1 hsyl
     (fun t ht => mem_of_orderOf_eleven hEi ht)
     (fun h => hBn ((hE pB).1 h)) (fun h => hZ₁n ((hE pZ₁).1 h))
-    (fun g => Subtype.ext (elemA_comm g.2)) (involution_cover_inv hP) hj M hM
+    (fun g => Subtype.ext (elemA_comm g.2)) (KD.HN1408.CzInv.involution_cover_K hP) hj M hM
 
 theorem m11_unique_class_P (hP : Nat.card ↥P1408 = 177408000)
     {E_P : Subgroup ↥P1408} (hEn : E_P.Normal) (hEi : E_P.index = 2)
@@ -135,7 +132,7 @@ theorem m11_centralizer_five_P (hP : Nat.card ↥P1408 = 177408000)
     isConj_iff.2 ⟨⟨elemW cBWord, elemW_mem _⟩, Subtype.ext hcB⟩
   have h1ρ : IsConj ρ₁ ((MulAut.conj g).toMonoidHom ρ₁) :=
     isConj_iff.2 ⟨g, by simp [MulAut.conj_apply]⟩
-  obtain ⟨eC⟩ := nonempty_centralizer_mulEquiv_of_isConj (h0B.symm.trans (h01.trans h1ρ))
+  obtain ⟨eC⟩ := HardMathSupport.Dickson.I271.exists_centralizerEquiv (h0B.symm.trans (h01.trans h1ρ))
   exact IsShapeCentralizerFiveB.of_mulEquiv eC (isShape_repP_five_B hP)
 
 end Cert

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.Harris.L3.IdentHermGroup
 public import CFSG.Quasithin.Background.Harris.L2.Natural
 public import CFSG.Quasithin.Background.Harris.L3.Classify
 public import CFSG.Quasithin.Background.Harris.L3.IdentNat
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -27,12 +29,12 @@ theorem case17_holds : Case17Input := by
   obtain ⟨hK, ψ, hψ, E, hE⟩ := hH
   have hk1 : 1 ≤ k := by omega
   have hV := card_of_hermShape hk1 hK E
-  have hdim : Module.finrank (ZMod 2) V = 9 * k := finrank_eq_of_natCard hV
+  have hdim : Module.finrank (ZMod 2) V = 9 * k := H13.C1294.finrank_of_natCard hV
   have hb := hs.bound
   refine ⟨k, ⟨hk, hdim, by omega, isSL3_or_isPSL_herm hk1 hπ hK hψ hE,
     isHermitianTensorModule_herm hπ hK hψ hE⟩, ?_,
     not_selfDual_herm hk1 hK (hermQ_radSet hK hψ hE) (radSet_subset π ψ) hV⟩
-  exact CFSG.Quasithin.G11.Harris.L2.endIsField_of_natCard hs.L_irr
+  exact G2.endIsField_of_natCard hs.L_irr
     (natCard_endCommutant_herm hπ hk1 hK hψ hE hs.L_irr)
 
 theorem notSelfDual_holds : NotSelfDualInput := by

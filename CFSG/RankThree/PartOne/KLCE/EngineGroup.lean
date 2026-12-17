@@ -6,6 +6,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.S11d.FixedFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -54,7 +57,7 @@ theorem not_dvd_card_of_pRank_one {p : ℕ} (hp : p.Prime) (hpr : CFSG.pRank p G
             exact A.zpow_mem e'.2 i
           simpa using A.inv_mem this
         have hxz : x ∈ Subgroup.zpowers (x ^ j) :=
-          CFSG.RankThree.PartOne.FieldFix.mem_zpowers_zpow_of_pow_eq_one hp hxp hj
+          mem_zpowers_zpow hp hxp hj
         have hxmem : x ∈ A := (Subgroup.zpowers_le.2 hxj) hxz
         have hZx : (⟨x, hxmem⟩ : A) ∈ Subgroup.center ↥A := by
           rw [Subgroup.mem_center_iff]
@@ -63,7 +66,7 @@ theorem not_dvd_card_of_pRank_one {p : ℕ} (hp : p.Prime) (hpr : CFSG.pRank p G
         have h3 : orderOf (⟨⟨x, hxmem⟩, hZx⟩ : Subgroup.center ↥A) = p := by
           rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hx]
         exact hZ (h3 ▸ _root_.orderOf_dvd_natCard (⟨⟨x, hxmem⟩, hZx⟩ : Subgroup.center ↥A))
-  have h2 := KLC.two_le_pRank_of_two_commuting hp hcomm hep hxp hind
+  have h2 := two_le_pRank_of_commute_independent hp hcomm hep hxp hind
   omega
 
 end Rank

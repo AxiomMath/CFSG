@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Lin7
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -82,13 +83,6 @@ theorem f2BlockHom_injective (m : ℕ) : Function.Injective (f2BlockHom (F := F)
         (Sum.inr (Sum.inr (Sum.inl j)))
       simpa [f2BlockMat, fromBlocks_apply₂₂, fromBlocks_apply₁₁] using this
   exact Multiplicative.toAdd.injective (funext hk)
-
-theorem pow_three_multiplicative_fin_three (u : Multiplicative (Fin 3 → ZMod 3)) : u ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext k
-  show (3 : ℕ) • u.toAdd k = 0
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 theorem isElemAbelian_range_f2BlockHom (m : ℕ) :
     IsElemAbelian 3 (f2BlockHom (F := F) m).range := by

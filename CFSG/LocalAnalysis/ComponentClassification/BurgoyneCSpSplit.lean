@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCAbs
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCProj
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelf
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public noncomputable section
 
@@ -90,7 +91,7 @@ theorem blockOK_of_isometryEquiv (hK : ringChar K ≠ 2) {V : Type} [AddCommGrou
     (hdim : 2 ≤ Module.finrank K V) {P : Type} [Group P] [Finite P] {N : Subgroup P}
     (e : N ≃* CatalogueBAlternatingIsometry.isometryGroup B) : BlockOK K N := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   obtain ⟨m, hm, ⟨e'⟩⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic B hB hnd
   have hm1 : 1 ≤ m := by omega
   set eS : N ≃* StatedSp m K := (e.trans e').trans (MulEquiv.subgroupCongr
@@ -114,7 +115,7 @@ theorem blockOK_of_isometryEquiv (hK : ringChar K ≠ 2) {V : Type} [AddCommGrou
       exact ⟨e.trans f⟩
     · left
       have hm2 : 2 ≤ m := by
-        obtain ⟨k, hk⟩ := CatalogueBAlternatingIsometry.even_finrank B hB hnd
+        obtain ⟨k, hk⟩ := even_finrank_of_alt_nondegenerate B hB hnd
         omega
       obtain ⟨hc, hne⟩ := lrInv_commute_ne h2 hm2 (K := K)
       refine ⟨_, (eS.symm (lrInv K ⟨0, by omega⟩)).2, _, (eS.symm (lrInv K ⟨1, by omega⟩)).2,
@@ -153,7 +154,7 @@ theorem psp_split_false (hK : ringChar K ≠ 2) {A : StatedSp r K}
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : K, ((linA Ag : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
       Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
@@ -208,7 +209,7 @@ theorem psp_split_false (hK : ringChar K ≠ 2) {A : StatedSp r K}
     have := congrArg (fun u : spCent r K Ag => (u : StatedSp r K)) hgab
     simp only [Subgroup.coe_mul] at this
     rw [show g = _ from this]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right h2')
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2')
   have hZ := scalars_subgroupOf_le_center (H := StatedSp r K)
   have hblock : ∀ {W : Submodule K (Fin r ⊕ Fin r → K)},
       (∀ g ∈ spCent r K Ag, ∀ v ∈ W,

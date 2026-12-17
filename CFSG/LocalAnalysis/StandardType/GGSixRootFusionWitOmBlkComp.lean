@@ -15,8 +15,7 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -84,7 +83,7 @@ theorem exists_component_block (hQ : Q.polarBilin.Nondegenerate) {p : ℕ} (hp :
   have hΩO : orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
     Subgroup.commutator_le_self _
   have hpK : (p : K) ≠ 0 := by
-    rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   have hxo : OddOrderIsometry Q p x :=
     ⟨hΩO hx, hxp, hpK, fun v hv => hQ.1 v fun w => by rw [polarBilin_apply_apply]; exact hv w⟩

@@ -3,13 +3,13 @@ module
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBldProd
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBldOrth
 public import CFSG.Monster.B.TwoA.Amalgam.Flag3
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.Monster.B.TwoA.Amalgam
 
@@ -105,7 +105,7 @@ theorem isFlagModel_plane2Model :
       mem_Bam_iff_of_mem_Pc (g * h⁻¹).2]
     constructor
     · rintro ⟨⟨h0, h1⟩, h3⟩ k hk
-      rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+      rcases fin4_cases k with rfl | rfl | rfl | rfl
       · exact h0
       · exact h1
       · exact absurd rfl hk
@@ -113,14 +113,14 @@ theorem isFlagModel_plane2Model :
     · intro hk
       exact ⟨⟨hk 0 (by decide), hk 1 (by decide)⟩, hk 3 (by decide)⟩
   · rw [mem_Qam_iff_of_mem_Pc (g * h⁻¹).2]
-    rcases E6.StdF4.fin4_cases j with rfl | rfl | rfl | rfl
+    rcases fin4_cases j with rfl | rfl | rfl | rfl
     · rw [incProduct_adj_a]
       show (plane2Model g).1.1.2 = (plane2Model h).1.1.2 ∧
         (plane2Model g).2 = (plane2Model h).2 ↔ _
       rw [plane2Model_ln_eq_iff, plane2_five_eq_iff]
       constructor
       · rintro ⟨h1, h3⟩ k hk2 hk0
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact absurd rfl hk0
         · exact h1
         · exact absurd rfl hk2
@@ -133,7 +133,7 @@ theorem isFlagModel_plane2Model :
       rw [plane2Model_pt_eq_iff, plane2_five_eq_iff]
       constructor
       · rintro ⟨h0, h3⟩ k hk2 hk1
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact h0
         · exact absurd rfl hk1
         · exact absurd rfl hk2
@@ -146,7 +146,7 @@ theorem isFlagModel_plane2Model :
       rw [plane2Model_fst_eq_iff]
       constructor
       · rintro ⟨h0, h1⟩ k hk2 hk3
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact h0
         · exact h1
         · exact absurd rfl hk2

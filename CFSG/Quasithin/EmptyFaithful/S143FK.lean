@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143FJ
 public import CFSG.Quasithin.EmptyFaithful.S14117Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -89,7 +90,7 @@ theorem Counter.mem_normalizer_Ac_iff (h' : ↥(mcOf T)) :
         _ = (c.actK h₁)⁻¹ * (c.actK h₁ * α) * (c.actK h₁)⁻¹ := by rw [hocomm]
         _ = α * (c.actK h₁)⁻¹ := by group
     have hN₁ : (h₁ : G) ∈ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) :=
-      mem_normalizer_of_conj_mem (fun a ha => c.conj_mem_Ac_of_odd hrW hrV hr2 hh₁odd hocomm ha)
+      mem_normalizer_of_both (fun a ha => c.conj_mem_Ac_of_odd hrW hrV hr2 hh₁odd hocomm ha)
         (fun a ha => by
           have := c.conj_mem_Ac_of_odd hrW hrV hr2 (x := h₁⁻¹) (by rwa [orderOf_inv]) hocomm' ha
           simpa using this)

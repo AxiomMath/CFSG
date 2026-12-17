@@ -87,7 +87,7 @@ theorem stabilizer_card_ne_small_seven_normalizer_cases
       orderOf g = orderOf uP :=
         Subgroup.orderOf_coe _
       _ = 7 := huP
-  have hgSupport : g.support.card = 14 :=
+  have hgSupport : g.supportFinset.card = 14 :=
     order_seven_mem_five_stabilizer_support_eq_fourteen
       X P hcard h5 hnotAlt s hs (u : H) (by
         calc

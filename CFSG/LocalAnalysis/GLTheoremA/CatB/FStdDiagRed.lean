@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.TStdCovDiag
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48Row40
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Lemma119
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -21,25 +23,12 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField (InnDiagKind)
 open CFSG.LocalAnalysis.GLTheoremA.HStdExcl (SmallOrd)
 
-theorem fstd_card_of_isA6 {S : Type} [Group S] (h : catalogIs S S10.isA6) : Nat.card S = 360 := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | alternating n hn =>
-    simp only [S10.isA6] at hi
-    subst hi
-    rw [CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso
-      (n := 6) (by norm_num : 5 ≤ 6) e]
-    norm_num [Nat.factorial]
-  | cyclic _ _ => exact hi.elim
-  | sporadic _ => exact hi.elim
-  | lie _ => exact hi.elim
-
 theorem fstd_card_pSimple_of_smallType {X : Type} [Group X] [Finite X] {K : Subgroup X}
     (h : SmallType 3 K) :
     Nat.card (PSimple 3 K) = 25920 ∨ Nat.card (PSimple 3 K) = 360 := by
   rcases h with hU | hA
   · exact Or.inl (CFSG.LocalAnalysis.GLTheoremA.CatB.U48.card_of_isU4two hU)
-  · exact Or.inr (fstd_card_of_isA6 hA)
+  · exact Or.inr (HSubT.card_of_catalogIs_alt6 hA)
 
 theorem fstd_pSimple_equiv {X : Type} [Group X] [Finite X] {K : Subgroup X}
     (hK : CFSG.Open.IsQuasisimple ↥K) (h : SmallType 3 K) :
@@ -310,7 +299,7 @@ theorem fstd_smallConcl (h : SmallCentreS) (hL : CFSG.Open.IsQuasisimple ↥L)
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hL
   obtain ⟨eL0⟩ := hstd_pSimple_equiv_center hL (fstd_ne_top_of_small hL hK hs)
   have hchevS : IsChevSimple 2 (↥L ⧸ Subgroup.center ↥L) :=
-    List93.isChevSimple_of_mulEquiv eL0 hchev
+    I141F.isChevSimple_congr' eL0 hchev
   obtain ⟨labK, hlab⟩ := fstd_innDiagKind hL hBN hidm
   have hAcard : 27 ≤ Nat.card ↥(normalizerToCenterQuotientAut L B hBN).range := by
     have h1 := fstd_card_range hL hBN
@@ -338,14 +327,6 @@ end Centre
 section Odd
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem fstd_exists_noncomm {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    ∃ a b : G, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian
-    G h
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h' => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h'])⟩
 
 theorem fstd_card_center_dvd_two
     {K : Subgroup X} (hK : CFSG.Open.IsQuasisimple ↥K) (hU : U42Type 3 K) :
@@ -454,14 +435,14 @@ theorem stdCovDiagOddAt_of_S
       rw [Nat.card_congr eI.toEquiv]
       obtain ⟨e6⟩ := fstd_pSimple_equiv hK.2.2 (Or.inr hA)
       rw [← Nat.card_congr e6.toEquiv]
-      exact fstd_card_of_isA6 hA
+      exact HSubT.card_of_catalogIs_alt6 hA
     obtain ⟨H, hIH, hHs, hH3⟩ := hA6 h360
     have hBN : B ≤ Subgroup.normalizer (L : Set X) := S11.le_normalizer_of_innerDiag hidm
     have hIqs := (fstd_image hL hBN hdB hK).1.2.2
     let π : ↥L →* ↥L ⧸ Subgroup.center ↥L := QuotientGroup.mk' _
     let K' : Subgroup ↥L := K.subgroupOf L
     have hHnc : ∃ a b : ↥H, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := fstd_exists_noncomm hIqs
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hIqs
       refine ⟨⟨a, hIH a.2⟩, ⟨b, hIH b.2⟩, fun h' => hab (Subtype.ext ?_)⟩
       have h'' := congrArg (fun w : ↥H => (w : ↥L ⧸ Subgroup.center ↥L)) h'
       exact h''

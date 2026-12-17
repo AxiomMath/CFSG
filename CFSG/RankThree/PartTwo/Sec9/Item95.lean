@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec9.Hyp92NeverK
 public import CFSG.RankThree.PartTwo.Sec14.Item14J2
 public import CFSG.RankThree.PartTwo.Sec14.Item1411
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -36,14 +41,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSLThreePiAt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {q : ℕ}
-    (hX : Sec4.IsSLThreePiAt X q) : Sec4.IsSLThreePiAt Y q := by
-  obtain ⟨K, hK, hKf, h1 | h1⟩ := hX
-  · obtain ⟨hq, hq3, ⟨f⟩⟩ := h1
-    exact ⟨K, hK, hKf, Or.inl ⟨hq, hq3, ⟨e.symm.trans f⟩⟩⟩
-  · obtain ⟨hq, hq3, ⟨f⟩⟩ := h1
-    exact ⟨K, hK, hKf, Or.inr ⟨hq, hq3, ⟨e.symm.trans f⟩⟩⟩
 
 theorem isQuasisimple_sec11K_quot {L : Subgroup G} {x : G}
     (hxN : x ∈ Subgroup.normalizer (L : Set G)) (hx3 : x ^ 3 = 1)
@@ -103,7 +100,7 @@ theorem isQuasisimple_sec11K_quot {L : Subgroup G} {x : G}
       have hNs : Group.IsSolvable ((aschbacherSolvableCore 3 K).map ψ) := by
         have := (solvable_prime_complement_core_characterization (H := K) Nat.prime_three).1
         exact Group.isSolvable_of_surjective (ψ.subgroupMap_surjective _)
-      rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ
           ((aschbacherSolvableCore 3 K).map ψ) with hc | ht
       · intro k hk
         have h1 : ψ k ∈ Subgroup.center F := hc ⟨k, hk, rfl⟩
@@ -147,11 +144,11 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 L) with hπ
   have hLC : L ≤ C := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hCH : C ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
-    Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [Subgroup.mem_centralizer_singleton_iff.mp hx, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c)
   have hRH : R ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := h.isSylowOf.le
-  have hRC : R ≤ C := Sec11.le_centralizer_of_le_normalizer_zpowers hco h.isSylowOf.isPGroup hRH
+  have hRC : R ≤ C := Sec12.le_centralizer_of_isPGroup hco h.isSylowOf.isPGroup hRH
   have hbN : b ∈ Subgroup.normalizer (L : Set G) := hHL (hRH hgR)
   have hb3 : b ^ 3 = 1 := by rw [hb, conj_pow, hc3, mul_one, mul_inv_cancel]
   have hbc : b * c = c * b := Subgroup.mem_centralizer_singleton_iff.mp (hRC hgR)
@@ -239,7 +236,7 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
       rw [h1]
       exact D.zpow_mem hj 2
   have hzbP : IsPGroup 3 (Subgroup.zpowers zb) :=
-    isPGroup_zpowers_of_pow (k := 1) (by simpa using hzb3)
+    AGLEmbedding.isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hzb3)
   obtain ⟨E, -, hEb, -, hEim, -, hEinj⟩ := KFacts.exists_lift_of_le_barCentralizer hbN
     ⟨1, by simpa using hb3⟩ hzbP (Subgroup.zpowers_le.mpr hzbC)
   obtain ⟨z, hzE, hzz⟩ : ∃ z : L, (z : G) ∈ E ∧ π z = zb := by
@@ -257,7 +254,7 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
   set A₁ := Subgroup.zpowers c ⊔ Subgroup.zpowers b with hA₁
   set A' := A₁ ⊔ Subgroup.zpowers (z : G) with hA'
   have hA₁el : CFSG.Assembly.IsElemAbelian 3 A₁ :=
-    isElemAbelian_sup (isElemAbelian_zpowers hc3) (isElemAbelian_zpowers hb3)
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hb3)
       (fun x hx y hy => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -269,16 +266,16 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
     · exact ((show Commute (z : G) c from hzc).zpow_left k).eq
     · exact ((show Commute (z : G) b from hzb).zpow_left k).eq
   have hA'el : CFSG.Assembly.IsElemAbelian 3 A' :=
-    isElemAbelian_sup hA₁el (isElemAbelian_zpowers hz3G) (fun x hx y hy =>
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hA₁el (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hz3G) (fun x hx y hy =>
       ((Subgroup.mem_centralizer_iff.mp (hA₁z hx)) y hy).symm)
   have hbO : orderOf b = 3 := orderOf_eq_prime hb3 hb1
   have hbN' : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    Subgroup.zpowers_le.mpr (Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    Subgroup.zpowers_le.mpr (mem_normalizer_zpowers (by
       rw [hbc, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c))
   have hA₁card : Nat.card A₁ = 9 := by
     rw [hA₁, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hbN'
-      (disjoint_zpowers_of_not_mem hb3 hbc'), Nat.card_zpowers, Nat.card_zpowers, hco, hbO]
+      (CFSG.disjoint_zpowers_of_not_mem hb3 hbc'), Nat.card_zpowers, Nat.card_zpowers, hco, hbO]
   have hzA₁ : (z : G) ∉ A₁ := by
     intro hmem
     obtain ⟨y, hy, x, hx, hyx⟩ := exists_mul_of_mem_sup hbN' hmem
@@ -316,12 +313,12 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
         ((Subgroup.mem_centralizer_iff.mp (hA₁z he)) _ (Subgroup.mem_zpowers _)).symm))
   have hA'card : Nat.card A' = 27 := by
     rw [hA', GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hzN
-      (disjoint_zpowers_of_not_mem hz3G hzA₁), hA₁card, Nat.card_zpowers, hzO]
+      (CFSG.disjoint_zpowers_of_not_mem hz3G hzA₁), hA₁card, Nat.card_zpowers, hzO]
   have hcA' : c ∈ A' := Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers c))
   have hbA' : b ∈ A' := Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers b))
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({b} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (Sec14.centralizer_singleton_ne_top h.toTheoremFourHyp.isSimpleGroup
+      (AGLEmbedding.centralizer_singleton_ne_top h.toTheoremFourHyp.isSimpleGroup
         h.toTheoremFourHyp.nonabelian hb1)
   obtain ⟨J, hJ, hXJ⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48 hG4
     ⟨hA'el, hA'card⟩ hcA' hbA' h.ne_one h.mem_thetaComponentsAt hXq
@@ -333,7 +330,7 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
   set e : L ≃* L' := L.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     with he
   have hL'SL : Sec4.IsSLThreePiAt (L' ⧸ aschbacherSolvableCore 3 L') (2 ^ (3 * n)) :=
-    isSLThreePiAt_of_mulEquiv
+    Sec12.isSLThreePiAt_congr
       (QuotientGroup.congr _ _ e (aschbacherSolvableCore_map_mulEquiv Nat.prime_three e))
       h.isSLThreePiAt
   have hbZ' : π' ⟨b, hbL'⟩ ∈ Subgroup.center (L' ⧸ aschbacherSolvableCore 3 L') := by
@@ -352,7 +349,7 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
   have hb1' : π' ⟨b, hbL'⟩ ≠ 1 := by
     intro h1
     rw [hπ', QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h2 := KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow h1 (j := 1)
+    have h2 := Sec11.eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
       (Subtype.ext (by simpa using hb3))
     exact hb1 (congrArg Subtype.val h2)
   have hbL'3 : (⟨b, hbL'⟩ : L') ^ 3 = 1 := Subtype.ext (by simpa using hb3)
@@ -380,11 +377,11 @@ theorem item95_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hK7 : SLPiFieldCent
       have h3 : (((⟨b, hbL'⟩ : L') ^ k)⁻¹ * ⟨c, hcL'⟩) ^ 3 ^ 1 = 1 := by
         rw [pow_one, ((hbc''.zpow_left k).inv_left).mul_pow, hcL'3, mul_one, inv_pow,
           ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbL'3, one_zpow, inv_one]
-      have h4 := KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow h2 h3
+      have h4 := Sec11.eq_one_of_mem_theta_of_pow_eq_one h2 h3
       have h5 : (⟨b, hbL'⟩ : L') ^ k = ⟨c, hcL'⟩ := inv_mul_eq_one.mp h4
       have hcb : c ∈ Subgroup.zpowers b :=
         ⟨k, by simpa using congrArg Subtype.val h5⟩
-      exact hbc' (mem_zpowers_of_mem_zpowers_of_ne_one hb3 hcb h.ne_one)
+      exact hbc' (mem_zpowers_of_mem_zpowers_ne_one hb3 hcb h.ne_one)
     have hXc : ∀ x ∈ X, x * c = c * x := fun x hx =>
       Subgroup.mem_centralizer_singleton_iff.mp (hLC (Sec11.sec11K_le L b hx))
     have hXab : ∀ x ∈ X, ∀ x' ∈ X,

@@ -122,7 +122,7 @@ theorem i1430ON_card_center_pQuot {Q : Type} [Group Q] [Finite Q] {K I₀ : Subg
   have hI₁ : GLAPComponent 3 (K0G.map ι) I₀ := glaPComponent_of_le Nat.prime_three hI hIK₁ hK₁C
   let e₁ : ↥K0G ≃* ↥(K0G.map ι) := K0G.equivMapOfInjective ι hι
   have hq₁ : CFSG.Open.IsQuasisimple ↥(K0G.map ι) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₁ on25_K0_quasisimple
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₁ on25_K0_quasisimple
   have hc₁ : Nat.card (Subgroup.center ↥(K0G.map ι)) = 3 := by
     have hc : (Subgroup.center ↥K0G).map e₁.toMonoidHom = Subgroup.center ↥(K0G.map ι) :=
       Subgroup.map_center_eq e₁
@@ -137,7 +137,7 @@ theorem i1430ON_card_center_pQuot {Q : Type} [Group Q] [Finite Q] {K I₀ : Subg
   let e₂ : (↥(K0G.map ι) ⧸ GLAPPrimeCore 3 ↥(K0G.map ι)) ≃* ↥(K0G.map ι) :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
   have hY : CFSG.Open.IsQuasisimple (↥(K0G.map ι) ⧸ GLAPPrimeCore 3 ↥(K0G.map ι)) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂.symm hq₁
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂.symm hq₁
   have heq : I₀ = K0G.map ι :=
     glaPComponent_eq_of_isQuasisimple hY hI₁ (on25_glaPComponent_self hq₁ hZ₁ h3₁)
   rw [heq]

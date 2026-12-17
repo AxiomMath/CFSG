@@ -25,7 +25,7 @@ theorem T29Setup.card_center_spor (h : T29Setup X L x)
     (e : (↥L ⧸ center ↥L) ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
     Nat.card ↥(center ↥L) = 3 ∧
       (s = .M22 ∨ s = .J3 ∨ s = .McL ∨ s = .Suz ∨ s = .ONan ∨ s = .Fi22 ∨ s = .Fi24Prime) := by
-  have hdvd := card_center_dvd_sporadicMultiplierOrder hSpM h.comp.2.2 s e
+  have hdvd := HardMathSupport.Solomon.Coordinator.card_center_dvd_mult hSpM h.comp.2.2 s e
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h.center_isPGroup
   have hk0 : k ≠ 0 := by
     rintro rfl

@@ -2,15 +2,12 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.RingTheory.IntegralDomain
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4
-
-theorem isPGroup_zpowers_of_pow' {G : Type*} [Group G] {v : G} {k : ℕ} (h : v ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers v) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 theorem exists_conj_mem_zpowers {G : Type*} [Group G] [Finite G] {U N : Subgroup G} {u : G}
     {k : ℕ} (hNodd : Odd (Nat.card N)) (hNU : N ≤ U) (huU : u ∈ U) (huk : u ^ 2 ^ k = 1)
@@ -22,7 +19,7 @@ theorem exists_conj_mem_zpowers {G : Type*} [Group G] [Finite G] {U N : Subgroup
   have hcoe : ∀ m : ℤ, ((u' ^ m : ↥U) : G) = u ^ m := fun m => by
     simp [hu']
   have hu'k : u' ^ 2 ^ k = 1 := Subtype.ext (by simpa [hu'] using huk)
-  have hP : IsPGroup 2 ↥(Subgroup.zpowers u') := isPGroup_zpowers_of_pow' hu'k
+  have hP : IsPGroup 2 ↥(Subgroup.zpowers u') := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hu'k
   let P : Sylow 2 ↥U :=
     { toSubgroup := Subgroup.zpowers u'
       maximal_isPGroup := And.intro hP (by
@@ -52,7 +49,7 @@ theorem exists_conj_mem_zpowers {G : Type*} [Group G] [Finite G] {U N : Subgroup
         rw [this]
         exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers u') _) }
   have hτ' : (⟨τ, hτ⟩ : ↥U) ^ 2 ^ a = 1 := Subtype.ext (by simpa using hτa)
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (isPGroup_zpowers_of_pow' hτ')
+  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hτ')
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥U P Q
   have hτQ : (⟨τ, hτ⟩ : ↥U) ∈ (Q : Subgroup ↥U) := hQ (Subgroup.mem_zpowers _)
   rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hτQ

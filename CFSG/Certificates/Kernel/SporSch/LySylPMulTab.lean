@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.SporSch.LySylDefs
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Sporadic.Schreier.LyCheckSylow
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Mathlib.Data.Nat.Basic_2
 
 public section
 
@@ -16,7 +18,7 @@ private theorem row_spec {MT W PL : Nat → Nat} {n i : Nat} (h : rowOK MT W PL 
     (i = 0 → ∀ j < n, tmK MT i j = j) ∧
       (i ≠ 0 → ∀ j < n, tmK MT i j = lamK W (labK PL i) (tmK MT (parK PL i) j)) := by
   unfold rowOK at h
-  simp only [strictB_eqB] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 h
   refine ⟨fun hi => ?_, fun hi => ?_⟩
   · subst hi
@@ -45,7 +47,7 @@ private theorem pl_spec {W PL : Nat → Nat} {n j : Nat} (h : plOK W PL n j = tr
     obtain ⟨b, -⟩ := (bAnd_iff _ _).1 h1'
     exact ⟨Eq.mp Nat.blt_eq a, Eq.mp Nat.blt_eq b⟩
   · have h3 := allN_spec h2 k hk
-    rw [strictB_eqB] at h3
+    rw [KC.C690.gcSB] at h3
     exact Eq.mp Nat.blt_eq ((bAnd_iff _ _).1 h3).1
 
 private theorem tm_lt {n : Nat} {MT W PL : Nat → Nat}
@@ -70,32 +72,13 @@ private theorem forIn_one_spec {β : Type} (R : Nat → β → Prop) (n : Nat) (
   rw [Std.Legacy.Range.forIn_eq_forIn_range']
   have e : ([1:n] : Std.Legacy.Range).size = n - 1 := by simp [Std.Legacy.Range.size]
   rw [e]
-  have := forIn_list_spec (fun j b => 1 ≤ j ∧ R j b) n f
+  have := forIn_invS (fun j b => 1 ≤ j ∧ R j b) n f
     (fun j b hj hb => by
       obtain ⟨b', h1, h2⟩ := hf j b hb.1 hj hb.2
       exact ⟨b', h1, by omega, h2⟩) (n - 1) 1 init (by omega) ⟨le_rfl, h0⟩
   have e2 : 1 + (n - 1) = n := by omega
   rw [e2] at this
   exact this.2
-
-private theorem allIn_of {lo hi : Nat} {p : Nat → Bool} (h : ∀ i, lo ≤ i → i < hi → p i = true) :
-    CFSG.Sporadic.Th.Native.allIn lo hi p = true := by
-  unfold CFSG.Sporadic.Th.Native.allIn
-  have key : ∀ m, m ≤ hi - lo → Nat.all m (fun k _ => p (lo + k)) = true := by
-    intro m
-    induction m with
-    | zero => intro; simp
-    | succ m ih =>
-      intro hm
-      rw [Nat.all_succ, Bool.and_eq_true]
-      exact ⟨ih (by omega), h _ (by omega) (by omega)⟩
-  exact key _ le_rfl
-
-private theorem tbl_get {MT : Nat → Nat} {n i j : Nat} (hi : i < n) (hj : j < n) :
-    ((TBL MT n)[i]!)[j]! = tmK MT i j := by
-  unfold TBL
-  rw [ofFn_getP (fun i => Array.ofFn (n := n) fun j => tmK MT i j.val) hi,
-    ofFn_getP (fun j => tmK MT i j) hj]
 
 theorem _root_.CFSG.KS.SporSch.LySylP.MulTab.mulTab_sound {n : Nat} {MT W PL : Nat → Nat} (hn0 : 0 < n) (_hn : n ≤ 256)
     (hpl : ∀ j < n, plOK W PL n j = true) (hrow : ∀ i < n, rowOK MT W PL n i = true) :
@@ -170,11 +153,11 @@ theorem _root_.CFSG.KS.SporSch.LySylP.MulTab.mulTab_sound {n : Nat} {MT W PL : N
       intro x hx
       exact hlt i hi x hx
     · refine allIn_of fun j _ hj => ?_
-      rw [tbl_get hn0 hj, beq_iff_eq]
+      rw [CertificateChecks.KernelSporSch.LySyF.tbl_get hn0 hj, beq_iff_eq]
       exact (row_spec (hrow 0 hn0)).1 rfl j hj
     · refine allIn_of fun i hi1 hi => allIn_of fun x _ hx => ?_
       obtain ⟨hp, -⟩ := (pl_spec (hpl i hi)).1 (by omega)
-      rw [tbl_get hi hx, hpar i hi, tbl_get (by omega) hx, beq_iff_eq]
+      rw [CertificateChecks.KernelSporSch.LySyF.tbl_get hi hx, hpar i hi, CertificateChecks.KernelSporSch.LySyF.tbl_get (by omega) hx, beq_iff_eq]
       exact hrowj i hi (by omega) x hx
 
 end CFSG.KS.SporSch.LySyl

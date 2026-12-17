@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinVtxSecCent
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_classicalMember_of_oddQuot' (hNodd : Odd (Nat.card ↥N)) {t : H}
   have htP : t ∈ P := Subgroup.mem_comap.mpr hL.mem
   have htC : t ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have htK : t ∈ K := ⟨htP, htC⟩
-  have hLC : L ≤ Subgroup.centralizer ({π t} : Set (H ⧸ N)) := isSubnormal_le' hL.subnormal
+  have hLC : L ≤ Subgroup.centralizer ({π t} : Set (H ⧸ N)) := IsSubnormal.le hL.subnormal
   have hCbar : Subgroup.centralizer ({π t} : Set (H ⧸ N)) = C.map π :=
     OddQ.centralizer_mk_eq hNodd ht2
   have hKL : ∀ k : K, π (k : H) ∈ L := fun k => Subgroup.mem_comap.mp k.2.1
@@ -66,9 +68,9 @@ theorem exists_classicalMember_of_oddQuot' (hNodd : Odd (Nat.card ↥N)) {t : H}
     rw [hπ, QuotientGroup.mk'_apply, h1, QuotientGroup.mk_one, orderOf_one] at this
     omega
   refine ⟨K, ⟨ht2', htK, ?_, ?_⟩, ?_⟩
-  · have h1 := isSubnormal_comap' π hL.subnormal
+  · have h1 := IsSubnormal.comap π hL.subnormal
     rw [hCbar] at h1
-    have h2 := isSubnormal_inf h1 C
+    have h2 := IsSubnormal.inf h1 C
     have h3 : (C.map π).comap π ⊓ C = C := by
       rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk']
       exact inf_eq_right.mpr le_sup_left
@@ -179,7 +181,7 @@ theorem classicalOrQuiet_or_of_cent' {n : ℕ} (h : TwinCoreHyp n Y R S t)
   have hgenq := oddQuot_selfGen (N := classicalInvolutionOddCore ↥H) hgenH
   obtain ⟨e⟩ := hq8H
   have hq8q := (sylowEquiv hdH hHodd).symm.trans e
-  have hOq : TightOddFree (SecQ R c) := CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+  have hOq : TightOddFree (SecQ R c) := SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   obtain ⟨S₀, hdc, ⟨e₀⟩⟩ := toCore hdq
   have hidem := tightCore_idem (secR R c)
   have hgenc : TightSelfGen (tightCore (secR R c)) := by

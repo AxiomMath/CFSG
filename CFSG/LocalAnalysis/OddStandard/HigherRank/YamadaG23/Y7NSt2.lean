@@ -13,19 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma mem_normalizer_of_mapsTo {H : Subgroup G} {g : G} (hg : g * g = 1)
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hcalc : g * (g * x * g⁻¹) * g⁻¹ = x := by
-    rw [show g⁻¹ = g from inv_eq_of_mul_eq_one_right hg]
-    calc g * (g * x * g) * g = (g * g) * x * (g * g) := by group
-      _ = x := by rw [hg]; simp
-  have hx' := h (g * x * g⁻¹) hx
-  rwa [hcalc] at hx'
-
 theorem y7n_exists_sylow {V Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQV : Q ≤ V) :
     ∃ P1 : Subgroup G, IsSylowIn 2 V P1 ∧ Q ≤ P1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -75,7 +62,7 @@ theorem y7n_Q_pgroup {c : Ctx7 G L} (hRT : c.s.R ≠ c.s.T) (h5 : c.toCtx5.Facts
         Subgroup.mem_centralizer_singleton_iff]
       exact hgt_comm
   have hgnP : c.g ∈ normalizer (P7 c.e : Set G) :=
-    mem_normalizer_of_mapsTo hg2 (y7n_g_norm_P hRT h71 h72 h75)
+    normalizer_of_stable hg2 (y7n_g_norm_P hRT h71 h72 h75)
   have htP : c.s.t ∈ normalizer (P7 c.e : Set G) := c.t_mem_normalizer_P7 h5.2.1 h71
   have hHnorm : (closure {c.g, c.s.t} : Subgroup G) ≤ normalizer (P7 c.e : Set G) := by
     rw [Subgroup.closure_le]

@@ -45,7 +45,7 @@ theorem inv_invN_ne_zero {x : G52} (hx1 : x ≠ 1) : invN x ≠ 0 := by
 theorem inv_range_le_ker {x : G52} (hx : x ^ 2 = 1) :
     LinearMap.range (toLin' (invN x)) ≤ LinearMap.ker (toLin' (invN x)) := by
   rintro _ ⟨v, rfl⟩
-  rw [LinearMap.mem_ker, toLin'_apply, toLin'_apply, mulVec_mulVec, inv_invN_sq hx, zero_mulVec]
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, inv_invN_sq hx, zero_mulVec]
 
 theorem inv_finrank_V5 : finrank (ZMod 2) V5 = 5 := by
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
@@ -91,7 +91,7 @@ theorem inv_exists_extend {W : Submodule (ZMod 2) V5} {n : ℕ} (v : Fin n → V
     have h1 := finrank_range_le_card (R := ZMod 2) v
     rw [Set.finrank, h, Fintype.card_fin] at h1
     omega
-  obtain ⟨u, huW, hu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, huW, hu⟩ := exists_mem_notMem_of_lt hlt
   exact ⟨u, huW, linearIndependent_finSnoc.2 ⟨hv, hu⟩⟩
 
 theorem inv_snoc_mem {W : Submodule (ZMod 2) V5} {n : ℕ} {v : Fin n → V5} {u : V5}
@@ -121,7 +121,7 @@ theorem inv_isConj_t0 {x : G52} (hx : x ^ 2 = 1) (h1 : commDim x = 1) : IsConj i
     exact h ⟨_, hj⟩
   set w := N *ᵥ b4 with hw
   have hmemK : ∀ v : V5, v ∈ LinearMap.ker (toLin' N) ↔ N *ᵥ v = 0 := fun v => by
-    rw [LinearMap.mem_ker, toLin'_apply]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hwK : w ∈ LinearMap.ker (toLin' N) := by
     rw [hmemK, hw, mulVec_mulVec, hN, inv_invN_sq hx, zero_mulVec]
   have hl0 : LinearIndependent (ZMod 2) (Fin.snoc (Fin.elim0 : Fin 0 → V5) w : Fin 1 → V5) := by
@@ -167,7 +167,7 @@ theorem inv_isConj_u0 {x : G52} (hx : x ^ 2 = 1) (h2 : commDim x = 2) : IsConj i
     rw [← hN] at this
     omega
   have hmemK : ∀ v : V5, v ∈ LinearMap.ker (toLin' N) ↔ N *ᵥ v = 0 := fun v => by
-    rw [LinearMap.mem_ker, toLin'_apply]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have h2' : finrank (ZMod 2) (LinearMap.range (toLin' N)) = 2 := h2
   let bs := Module.finBasisOfFinrankEq (ZMod 2) (LinearMap.range (toLin' N)) h2'
   set w1 : V5 := (bs 0 : V5) with hw1
@@ -180,14 +180,14 @@ theorem inv_isConj_u0 {x : G52} (hx : x ^ 2 = 1) (h2 : commDim x = 2) : IsConj i
     fin_cases i <;> rfl
   obtain ⟨b3, hb3⟩ : w1 ∈ LinearMap.range (toLin' N) := (bs 0).2
   obtain ⟨b4, hb4⟩ : w2 ∈ LinearMap.range (toLin' N) := (bs 1).2
-  rw [toLin'_apply] at hb3 hb4
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hb3 hb4
   have hRK := inv_range_le_ker hx
   have hlt : LinearMap.range (toLin' N) < LinearMap.ker (toLin' N) := by
     refine lt_of_le_of_ne hRK fun h => ?_
     have := congrArg (fun S : Submodule (ZMod 2) V5 => finrank (ZMod 2) S) h
     simp only [h2', hker] at this
     norm_num at this
-  obtain ⟨k, hkK, hkR⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨k, hkK, hkR⟩ := exists_mem_notMem_of_lt hlt
   have hw1K : N *ᵥ w1 = 0 := (hmemK _).1 (hRK (bs 0).2)
   have hw2K : N *ᵥ w2 = 0 := (hmemK _).1 (hRK (bs 1).2)
   have hkK' : N *ᵥ k = 0 := (hmemK _).1 hkK

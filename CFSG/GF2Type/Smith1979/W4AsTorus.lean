@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Smith1979.W4O83Defs
 public import CFSG.GF2Type.Widths1112.Co2Module.Idempotents
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,7 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.W4As
 
 open Module QuadraticMap CFSG.Open CFSG.GF2Type.Widths1112.Co2Module
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 open CFSG.RankThree.OrthogonalInvolutions (neg_vec_eq polar_self_eq_zero)
 
 section Blocks
@@ -146,27 +146,6 @@ section Plane
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem eq_span_pair_of_finrank_two [FiniteDimensional (ZMod 2) V] {P : Submodule (ZMod 2) V}
-    (hP : finrank (ZMod 2) P = 2) {a b : V} (ha : a ∈ P) (hb : b ∈ P) (ha0 : a ≠ 0)
-    (hb0 : b ≠ 0) (hab : a ≠ b) : P = Submodule.span (ZMod 2) {a, b} := by
-  have hli : LinearIndependent (ZMod 2) ![a, b] := by
-    rw [LinearIndependent.pair_iff' ha0]
-    intro c hc
-    rcases zmod2_cases c with rfl | rfl
-    · exact hb0 (by simpa using hc.symm)
-    · exact hab (by simpa using hc)
-  have hspan : Submodule.span (ZMod 2) {a, b} ≤ P := by
-    rw [Submodule.span_le]
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact ha
-    · exact hb
-  refine (Submodule.eq_of_le_of_finrank_eq hspan ?_).symm
-  rw [hP]
-  have h2 := finrank_span_eq_card hli
-  rw [Matrix.range_cons_cons_empty] at h2
-  simpa using h2
-
 variable (q : QuadraticForm (ZMod 2) V) (T : V →ₗ[ZMod 2] V)
 
 theorem polar_eq_zero_of_apply_eq (hTiso : ∀ a b, polar q (T a) (T b) = polar q a b) {y v : V}
@@ -226,7 +205,7 @@ theorem exists_planes {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       (∀ i, ∀ v ∈ P i, r (θ i) v = v → v = 0) := by
   classical
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hE]; norm_num)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3)
     (fun a b => hel.1.is_comm.comm a b) (fun a => Subtype.ext (hel.2 a a.2)) hE
   let ι : AddChar F3Vec Γ :=
     AddChar.toMonoidHomEquiv.symm (E.subtype.comp e.symm.toMonoidHom)

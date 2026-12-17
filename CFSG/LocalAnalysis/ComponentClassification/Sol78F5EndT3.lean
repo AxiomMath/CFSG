@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76Defs
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51A
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicOddCoreBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Tight
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public noncomputable section
 
@@ -30,7 +34,7 @@ theorem tightlyEmbedded_of_centralizer_le {K : Subgroup G} [IsSimpleGroup (K ⧸
   obtain ⟨hiK, hig⟩ := mem_inf.mp hi
   rw [mem_rightConjugate_iff] at hig
   have hi2' : orderOf i = 2 := orderOf_eq_prime (by rw [sq]; exact hi2) hi1
-  have hgi2 : orderOf (g * i * g⁻¹) = 2 := by rw [orderOf_conj', hi2']
+  have hgi2 : orderOf (g * i * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hi2']
   obtain ⟨k₁, hk₁K, -, hk₁⟩ := exists_conj_of_involutions (W := ⊥) hna hdih IsPGroup.of_bot
     bot_le hiK htK hi2' ht2 (mem_centralizer_bot _) (mem_centralizer_bot _)
   obtain ⟨k₂, hk₂K, -, hk₂⟩ := exists_conj_of_involutions (W := ⊥) hna hdih IsPGroup.of_bot
@@ -57,7 +61,7 @@ theorem false_of_tightlyEmbedded (h3 : Asc76.Asc76Theorem3Large) [IsSimpleGroup 
     rcases (inferInstance : (standardComponentOddCore G).Normal).eq_bot_or_eq_top with h | h
     · exact h
     · exfalso
-      have h1 := RankTwoSporadic.odd_card_standardComponentOddCore (G := G)
+      have h1 := GMS78.odd_card_standardComponentOddCore' (H := G)
       rw [h, card_top] at h1
       have h2 := hTE.1
       have h3 : Nat.card K ∣ Nat.card G := card_subgroup_dvd_card K

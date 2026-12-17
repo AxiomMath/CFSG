@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbX
 public import CFSG.CGT.PushingUpLit.CGT6.Embedding
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -125,14 +127,6 @@ end Defs
   ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v ^ 2 = 1) →
     ∀ G T Y : Subgroup (MulAut V), Emb5Cfg G T Y → False
 
-theorem isKGroup_subgroup {G : Type} [Group G] (hK : CFSG.IsKGroup G) (H : Subgroup G) :
-    CFSG.IsKGroup ↥H :=
-  hK.subgroup H
-
-theorem le_centralizer_of_le_centralizer {M : Type*} [Group M] {Y T' : Subgroup M}
-    (h : T' ≤ Subgroup.centralizer (Y : Set M)) : Y ≤ Subgroup.centralizer (T' : Set M) :=
-  fun y hy _ ht => (Subgroup.mem_centralizer_iff.mp (h ht) y hy).symm
-
 section Basic
 
 variable {V : Type} [CommGroup V] [Finite V]
@@ -165,7 +159,7 @@ theorem Adm4.enlarge {G T Y T' : Subgroup (MulAut V)} (h : Adm4 G T Y) (hTT : T 
   hT1 := fun h0 => h.hT1 (eq_bot_iff.mpr (hTT.trans h0.le))
   hT2 := hT'2
   hYC := le_inf (fun _ hy => (h.hYC hy).1)
-    (le_centralizer_of_le_centralizer (hT'G.trans inf_le_right))
+    (le_centralizer_comm (hT'G.trans inf_le_right))
   hsub := CFSG.GroupTheory.isSubnormal_subgroupOf_of_le
     (inf_le_inf_left _ (Subgroup.centralizer_le hTT)) h.hsub
   hperf := h.hperf
@@ -179,7 +173,7 @@ theorem Adm5.enlarge {G T Y T' : Subgroup (MulAut V)} (h : Adm5 G T Y) (hTT : T 
   hT1 := fun h0 => h.hT1 (eq_bot_iff.mpr (hTT.trans h0.le))
   hT2 := hT'2
   hYC := le_inf (fun _ hy => (h.hYC hy).1)
-    (le_centralizer_of_le_centralizer (hT'G.trans inf_le_right))
+    (le_centralizer_comm (hT'G.trans inf_le_right))
   hsub := CFSG.GroupTheory.isSubnormal_subgroupOf_of_le
     (inf_le_inf_left _ (Subgroup.centralizer_le hTT)) h.hsub
   h3 := h.h3
@@ -187,13 +181,34 @@ theorem Adm5.enlarge {G T Y T' : Subgroup (MulAut V)} (h : Adm5 G T Y) (hTT : T 
 
 theorem Adm4.le_centralizer {G T Y : Subgroup (MulAut V)} (h : Adm4 G T Y) :
     T ≤ Subgroup.centralizer (Y : Set (MulAut V)) :=
-  le_centralizer_of_le_centralizer fun _ hy => (h.hYC hy).2
+  le_centralizer_comm fun _ hy => (h.hYC hy).2
 
 omit [Finite V] in
 theorem Adm5.le_centralizer {G T Y : Subgroup (MulAut V)} (h : Adm5 G T Y) :
     T ≤ Subgroup.centralizer (Y : Set (MulAut V)) :=
-  le_centralizer_of_le_centralizer fun _ hy => (h.hYC hy).2
+  le_centralizer_comm fun _ hy => (h.hYC hy).2
 
 end Basic
+
+end CFSG.CGT.PushingUpLit.CGT6
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.Quasithin
+open CFSG.CGT.PushingUpLit.BHS6
+open scoped commutatorElement
+variable {V : Type} [CommGroup V]
+
+public theorem lift4_self [Finite V] {G Y : Subgroup (MulAut V)} (hYG : Y ≤ G)
+    (hsub : (Y.subgroupOf G).IsSubnormal) (hcls : ClassX4 Y) : Lift4 G Y Y := by
+  unfold Lift4
+  refine ⟨le_rfl, hYG, hsub, ?_⟩
+  rcases hcls with hX | ⟨n, hn, hΩ⟩ | ⟨n, hn, hΩ⟩
+  · exact Or.inl ⟨hX, Or.inl rfl⟩
+  · exact Or.inr ⟨n, hn, Or.inr hΩ, Or.inl rfl⟩
+  · exact Or.inr ⟨n, hn, Or.inl hΩ, Or.inl rfl⟩
 
 end CFSG.CGT.PushingUpLit.CGT6

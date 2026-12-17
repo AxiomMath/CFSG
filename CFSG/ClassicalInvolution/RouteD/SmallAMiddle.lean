@@ -145,8 +145,8 @@ theorem ACtx.exists_middle_three (c : ACtx p f 3 Ω K z) (nd : Nodes c) (hMFZ : 
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
     have hle := (locAut_fixed_iff hΩ c.hP1 htz (nd.mem 0 (by omega))).mpr hfx
-    exact hfirst (commutes_symm
-      ((attach (nd.j 0) (nd.mem 0 (by omega)).1 (commutes_symm (nd.commK 0 (by omega)))).mpr hle))
+    exact hfirst (Commutes.symm
+      ((attach (nd.j 0) (nd.mem 0 (by omega)).1 (Commutes.symm (nd.commK 0 (by omega)))).mpr hle))
   obtain ⟨g, hg0, hg2, hgσ⟩ := partner_chart_three_amb c.hodd c.h5
     (linearAutClassification c.hp2 c.hq (by norm_num)) ψ c.d.ker_le σ hσ2 hstab hfix hmove
   set α : SL(3 + 1, GaloisField p f) ≃* SL(3 + 1, GaloisField p f) :=
@@ -185,7 +185,7 @@ theorem ACtx.exists_middle_three (c : ACtx p f 3 Ω K z) (nd : Nodes c) (hMFZ : 
   have hNK' : Commutes N K :=
     (commutes_K_of_ne c.hm c.hodd hΩ hex c.hK c.hz c.hP1 c.d hN hNK).symm
   have hle := (locAut_fixed_iff hΩ c.hP1 htz hN).mpr hfixN
-  have hcβ : Commutes β N := commutes_symm ((attach N hN.1 hNK').mpr hle)
+  have hcβ : Commutes β N := Commutes.symm ((attach N hN.1 hNK').mpr hle)
   have hcomm : ∀ T T' : Pair (3 + 1), Commute (α (zElt (GaloisField p f) T))
       (α (zElt (GaloisField p f) T')) := fun T T' => by
     show α _ * α _ = α _ * α _

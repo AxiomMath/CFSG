@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.OddInversion
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -13,29 +17,6 @@ open scoped commutatorElement
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem mem_normalizer_closure {S : Set G} {g : G}
-    (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S)
-    (hS' : ∀ s ∈ S, g⁻¹ * s * g ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have hmap : ∀ k : G, (∀ s ∈ S, k * s * k⁻¹ ∈ Subgroup.closure S) →
-      ∀ x ∈ Subgroup.closure S, k * x * k⁻¹ ∈ Subgroup.closure S := by
-    intro k hk x hx
-    induction hx using Subgroup.closure_induction with
-    | mem s hs => exact hk s hs
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have : k * (x * y) * k⁻¹ = (k * x * k⁻¹) * (k * y * k⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx =>
-      have : k * x⁻¹ * k⁻¹ = (k * x * k⁻¹)⁻¹ := by group
-      rw [this]
-      exact Subgroup.inv_mem _ hx
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨hmap g hS x, fun hx => ?_⟩
-  have h := hmap g⁻¹ (by simpa only [inv_inv] using hS') _ hx
-  have heq : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [heq] at h
 
 
 theorem closure_invertedSet_le (J : Subgroup G) (t : G) :
@@ -57,13 +38,13 @@ theorem mem_normalizer_closure_invertedSet {J : Subgroup G} {t g : G}
   have hconj : ∀ k : G, k ∈ Subgroup.normalizer (J : Set G) → Commute k t →
       ∀ d ∈ invertedSet J t, k * d * k⁻¹ ∈ invertedSet J t := by
     intro k hkJ hkt d hd
-    refine ⟨conj_mem_of_mem_normalizer hkJ hd.1, ?_⟩
+    refine ⟨uq_conj_mem hkJ hd.1, ?_⟩
     calc t * (k * d * k⁻¹) * t⁻¹ = k * (t * d * t⁻¹) * k⁻¹ := by
           rw [show t * (k * d * k⁻¹) * t⁻¹ = (t * k) * d * (t * k)⁻¹ by group,
             ← hkt.eq]
           group
       _ = (k * d * k⁻¹)⁻¹ := by rw [hd.2]; group
-  apply mem_normalizer_closure
+  apply mem_normalizer_closure_of_conj
   · exact fun d hd => Subgroup.subset_closure (hconj g hgJ hgt d hd)
   · intro d hd
     have := hconj g⁻¹ (Subgroup.inv_mem _ hgJ) hgt.inv_left d hd

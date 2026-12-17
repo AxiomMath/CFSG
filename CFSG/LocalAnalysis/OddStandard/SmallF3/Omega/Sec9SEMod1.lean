@@ -49,20 +49,6 @@ private lemma card_ker_subgroupComap {G G' : Type*} [Group G] [Group G']
     Nat.card (f.subgroupComap H).ker = Nat.card f.ker :=
   Nat.card_congr (kerSubgroupComapEquiv f H)
 
-private lemma card_comap_eq_card_ker_mul_card_of_le_range {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') {H : Subgroup G'} (hH : H ≤ f.range) :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  have hsurj : Function.Surjective (f.subgroupComap H) := by
-    intro y
-    obtain ⟨x, hx⟩ := hH y.2
-    refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-    show f x ∈ H
-    rw [hx]
-    exact y.2
-  have hcard : Nat.card (f.subgroupComap H).ker * Nat.card H = Nat.card (H.comap f) :=
-    Subgroup.card_ker_mul_card_of_surjective (f := f.subgroupComap H) hsurj
-  rw [← hcard, card_ker_subgroupComap]
-
 theorem sec9e_card_comap (h : 0 < Module.finrank (ZMod 3) V) (F : Subgroup (ProjSim Q))
     (hlift : ∀ f ∈ F, f ≠ 1 → ∃ t : OGroup Q, t * t = 1 ∧ phiSim Q t = f) :
     Nat.card (F.comap (phiSim Q)) = Nat.card F * 2 := by
@@ -73,7 +59,7 @@ theorem sec9e_card_comap (h : 0 < Module.finrank (ZMod 3) V) (F : Subgroup (Proj
       exact ⟨1, map_one _⟩
     · obtain ⟨t, -, ht⟩ := hlift f hf hf1
       exact ⟨t, ht⟩
-  rw [card_comap_eq_card_ker_mul_card_of_le_range (phiSim Q) hFle, ker_phiSim, card_piGroup h]
+  rw [LocalAnalysis.ComponentInitial.OddQuadraticFive.FullCoset.card_comap_eq (phiSim Q) hFle, ker_phiSim, card_piGroup h]
   exact Nat.mul_comm _ _
 
 omit [FiniteDimensional (ZMod 3) V] in

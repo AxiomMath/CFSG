@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713G
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

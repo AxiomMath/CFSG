@@ -118,3 +118,20 @@ theorem stabComp_l (a : α.G2)
 end RankTwoAmalgam.Completion
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem burnsideF46_pathMap_inj_l (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
+    {ph ph' : GPath α.graphHat n} (h0 : ph 0 = lhat) (h0' : ph' 0 = lhat)
+    (h : (c.graphCovering hc).pathMap ph = (c.graphCovering hc).pathMap ph') : ph = ph' := by
+  obtain ⟨r, -, hr⟩ := (c.graphCovering hc).lift_path lhat n ((c.graphCovering hc).pathMap ph)
+    (by rw [GraphCovering.pathMap_apply, h0])
+  exact (hr ph ⟨h0, rfl⟩).trans (hr ph' ⟨h0', h.symm⟩).symm
+
+end CFSG.ASVolI

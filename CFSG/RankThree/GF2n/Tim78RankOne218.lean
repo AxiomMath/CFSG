@@ -5,6 +5,12 @@ public import CFSG.Timmesfeld.RankOne.Defs
 import CFSG.Timmesfeld.RankOne.Lift
 import CFSG.RankThree.GF2n.Tim78Frattini
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -59,11 +65,11 @@ omit [Finite G] in
 theorem conjSubgroup_P_eq {z z' : G} (hzz : conjSubgroup z V = conjSubgroup z' V) :
     conjSubgroup z P = conjSubgroup z' P := by
   have hm : z'⁻¹ * z ∈ M := by
-    rw [← h.normalizer_eq, ← conjSubgroup_eq_self_iff, conjSubgroup_mul, hzz,
+    rw [← h.normalizer_eq, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, hzz,
       ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
   have e : conjSubgroup z P = conjSubgroup z' (conjSubgroup (z'⁻¹ * z) P) := by
     rw [← conjSubgroup_mul, mul_inv_cancel_left]
-  rw [e, conjSubgroup_eq_self_iff.mpr (h.M_le_normalizer_P hm)]
+  rw [e, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.M_le_normalizer_P hm)]
 
 omit [Finite G] in
 theorem conj_P_eq {p u : G} (hpu : conjSubgroup u V = conjSubgroup p (conjSubgroup g V)) :
@@ -74,9 +80,9 @@ theorem conj_P_eq {p u : G} (hpu : conjSubgroup u V = conjSubgroup p (conjSubgro
 theorem sup_eq_W {x : G} (hU : conjSubgroup x V ≤ W) (hUV : conjSubgroup x V ≠ V) :
     V ⊔ conjSubgroup x V = W := by
   have hN : V ≤ Subgroup.normalizer (conjSubgroup x V : Set G) :=
-    le_normalizer_of_comm fun v hv u hu => h.W_comm (h.V_le_W hv) (hU hu)
-  have hc := PartTwo.Sec6.card_sup_mul_card_inf hN
-  rw [h.inf_conj x hUV, Subgroup.card_bot, mul_one, card_conjSubgroup, ← h.card_W] at hc
+    shift_le_normalizer_of_comm fun v hv u hu => h.W_comm (h.V_le_W hv) (hU hu)
+  have hc := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
+  rw [h.inf_conj x hUV, Subgroup.card_bot, mul_one, Stroth80.natCard_conjSubgroup, ← h.card_W] at hc
   exact Subgroup.eq_of_le_of_card_ge (sup_le h.V_le_W hU) (by rw [hc])
 
 theorem mem_centralizer_of_normalizes {p : G} (hp : p ∈ P) {x : G}
@@ -87,8 +93,8 @@ theorem mem_centralizer_of_normalizes {p : G} (hp : p ∈ P) {x : G}
   refine mem_centralizer_of_forall fun w hw => ?_
   rw [← h.sup_eq_W hU hUV] at hw
   have hN : conjSubgroup x V ≤ Subgroup.normalizer (V : Set G) :=
-    le_normalizer_of_comm fun u hu v hv => h.W_comm (hU hu) (h.V_le_W hv)
-  obtain ⟨v, hv, u, hu, rfl⟩ := exists_mul_of_mem_sup hN hw
+    shift_le_normalizer_of_comm fun u hu v hv => h.W_comm (hU hu) (h.V_le_W hv)
+  obtain ⟨v, hv, u, hu, rfl⟩ := exists_mul_of_sup hN hw
   rw [← mul_assoc, h.central hp hv, mul_assoc, h1 u hu, mul_assoc]
 
 omit [Finite G] in
@@ -132,8 +138,8 @@ omit [Finite G] hxW in
 theorem conj_inv_ne : conjSubgroup x⁻¹ V ≠ V := by
   intro heq
   apply h.ne
-  rw [← hxV, conjSubgroup_eq_self_iff]
-  have := Subgroup.inv_mem _ (conjSubgroup_eq_self_iff.mp heq)
+  rw [← hxV, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+  have := Subgroup.inv_mem _ (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq)
   rwa [inv_inv] at this
 
 variable {y : G} (hy : IsOpp V P g y)
@@ -165,7 +171,7 @@ theorem Pg_conj_ne {u : G} (hu : u ∈ conjSubgroup g P)
   have hU : conjSubgroup x⁻¹ V ≤ W := (conj_mem_classIn (Subgroup.inv_mem _ hxW)
     ⟨⟨1, (conjSubgroup_one V).symm⟩, h.V_le_W⟩).2
   have hpU : p ∈ Subgroup.normalizer (conjSubgroup x⁻¹ V : Set G) := by
-    rw [← conjSubgroup_eq_self_iff, ← conjSubgroup_mul, hpdef,
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← conjSubgroup_mul, hpdef,
       show x⁻¹ * u * x * x⁻¹ = x⁻¹ * u by group, conjSubgroup_mul, heq]
   have hpW := h.mem_centralizer_of_normalizes hu hU (h.conj_inv_ne hxV) hpU
   have := conj_mem_of_mem_normalizer (mem_normalizer_centralizer hxW) hpW
@@ -192,7 +198,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
   have hPgH : Pg ≤ H := hH ▸ le_sup_right
   have hHW : H ≤ Subgroup.normalizer (W : Set G) := hH ▸ sup_le h.P_le_normalizer_W hPgW
   have hCM : C ≤ M := fun c hc => h.mem_M_of_mem_centralizer hc
-  have hCW : C ≤ Subgroup.normalizer (W : Set G) := centralizer_le_normalizer_W W
+  have hCW : C ≤ Subgroup.normalizer (W : Set G) := centralizer_le_normalizer' W
   have hPg2 : IsPGroup 2 Pg := h.isPGroup_P.map _
   set D := P ⊓ C with hD
   set D' := Pg ⊓ C with hD'
@@ -200,7 +206,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
   have hD2 : IsPGroup 2 D := h.isPGroup_P.to_le inf_le_left
   have hD'2 : IsPGroup 2 D' := hPg2.to_le inf_le_left
   have hD'ND : D' ≤ Subgroup.normalizer (D : Set G) := fun e he =>
-    mem_normalizer_inf (h.M_le_normalizer_P (hCM he.2)) (mem_normalizer_centralizer (hCW he.2))
+    ABGLocalTools.mem_normalizer_inf (h.M_le_normalizer_P (hCM he.2)) (mem_normalizer_centralizer (hCW he.2))
   have hR₀2 : IsPGroup 2 R₀ := by
     rw [hR₀, sup_comm]
     exact IsPGroup.to_sup_of_normal_right' hD'2 hD2 hD'ND
@@ -229,7 +235,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
     have hle : R₀ ≤ R₀.comap (MulAut.conj p).toMonoidHom := by
       refine sup_le (fun d hd => ?_) (fun e he => ?_)
       · exact le_sup_left (a := D) (conj_mem_of_mem_normalizer
-          (mem_normalizer_inf (h.M_le_normalizer_P (h.P_le_M hp))
+          (ABGLocalTools.mem_normalizer_inf (h.M_le_normalizer_P (h.P_le_M hp))
             (mem_normalizer_centralizer (h.P_le_normalizer_W hp))) hd)
       · have h1 : ⁅p, e⁆ ∈ D := ⟨hcommP p hp e (hCM he.2), hcommC p
           (h.P_le_normalizer_W hp) e he.2⟩
@@ -247,7 +253,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
         rw [show u * d * u⁻¹ = ⁅u, d⁆ * d by rw [commutatorElement_def]; group]
         exact R₀.mul_mem (le_sup_right (b := D') h1) (le_sup_left (a := D) hd)
       · exact le_sup_right (b := D') (conj_mem_of_mem_normalizer
-          (mem_normalizer_inf (h.mem_normalizer_Pg fun a ha => h.Pg_comm hu ha)
+          (ABGLocalTools.mem_normalizer_inf (h.mem_normalizer_Pg fun a ha => h.Pg_comm hu ha)
             (mem_normalizer_centralizer (hPgW hu))) he)
     exact hle hr
   have hHR₀ : H ≤ Subgroup.normalizer (R₀ : Set G) := hH ▸ sup_le hPR₀ hPgR₀
@@ -342,7 +348,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
       have hU : conjSubgroup (p : G) V₁ ∈ classIn V W :=
         conj_mem_classIn (h.P_le_normalizer_W hp) hV1cls
       have hUV1 : conjSubgroup (p : G) V₁ ≠ V₁ := fun heq =>
-        hpC (h.mem_centralizer_W hp (conjSubgroup_eq_self_iff.mp heq))
+        hpC (h.mem_centralizer_W hp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq))
       have hUV : conjSubgroup (p : G) V₁ ≠ V := by
         rw [hV₁, ← conjSubgroup_mul]
         exact h.conj_V1_ne hp
@@ -350,7 +356,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
       refine ⟨π ⟨u, hPgH hu⟩, hπB _ hu, fun hu1 => ?_, ?_⟩
       · have huC : u ∈ C := hR₀C ((hπ1 _).mp hu1)
         apply hUV
-        rw [← hueq, conjSubgroup_eq_self_iff]
+        rw [← hueq, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
         refine Subgroup.mem_normalizer_fintype fun v hv => ?_
         rw [(Subgroup.mem_centralizer_iff.mp huC v (h.V_le_W hv)).symm, mul_inv_cancel_right]
         exact hv
@@ -370,13 +376,13 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
             rw [h.Pg_comm hu ha, mul_inv_cancel_right]
             exact ha
         have e : conjSubgroup (u : G) V = conjSubgroup (u : G) V₁ := by
-          rw [heq, conjSubgroup_eq_self_iff.mpr hn]
+          rw [heq, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hn]
         exact (Subgroup.map_injective (MulAut.conj (u : G)).injective e).symm
       obtain ⟨p, hp, hpeq⟩ := h.exists_conj_eq hy hV1cls h.ne hU huV
       refine ⟨π ⟨p, hPH hp⟩, hπA _ hp, fun hp1 => ?_, ?_⟩
       · have hpC' : p ∈ C := hR₀C ((hπ1 _).mp hp1)
         apply hUV1
-        rw [← hpeq, conjSubgroup_eq_self_iff]
+        rw [← hpeq, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
         refine Subgroup.mem_normalizer_fintype fun a ha => ?_
         rw [(Subgroup.mem_centralizer_iff.mp hpC' a (h.V1_le_W ha)).symm, mul_inv_cancel_right]
         exact ha
@@ -401,7 +407,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
         obtain ⟨b, hb, hbp⟩ := h.exists_mem_mul_mem_centralizer hy hp
         refine ⟨⟨b, hb⟩, Subtype.ext ((hπeq _ _).mpr ?_)⟩
         exact le_sup_left (a := D) ⟨P.mul_mem (P.inv_mem (hy.le hb)) hp, hbp⟩
-    rw [← Nat.card_congr (Equiv.ofBijective f hf), card_conjSubgroup]
+    rw [← Nat.card_congr (Equiv.ofBijective f hf), Stroth80.natCard_conjSubgroup]
   obtain ⟨n, hn2, hAn, φ₀, hφA, hφB⟩ := rankOne_mulEquiv_SL2 hrank (hAcard ▸ hq)
   have hLR₀ : H ⊓ C ≤ R₀ := by
     intro l hl
@@ -421,7 +427,7 @@ theorem exists_rankOne_centralizer (hq : 4 ≤ Nat.card V)
         exact conj_mem_of_mem_normalizer (hHR₀ (H.inv_mem hlH))
           (hcommL _ (H.inv_mem z.2) l hl)
       exact (map_mul φ₀ _ _).symm.trans ((congrArg φ₀ hc).trans (map_mul φ₀ _ _))
-    rw [RankOne.center_SL2_eq_bot, Subgroup.mem_bot, map_eq_one_iff _ φ₀.injective] at hcen
+    rw [center_sl_eq_bot, Subgroup.mem_bot, map_eq_one_iff _ φ₀.injective] at hcen
     exact (hπ1 _).mp hcen
   have hR₀eq : R₀ = H ⊓ C := le_antisymm (le_inf hR₀H hR₀C) hLR₀
   refine ⟨n, hn2, hAcard ▸ hAn, φ₀.toMonoidHom.comp π,

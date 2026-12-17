@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81UForm
 public import CFSG.RankThree.GF2n.Smith81.S81UTrans
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofAutSU
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -31,7 +32,7 @@ theorem coord_sigmaC (τ : F ≃+* F) (ξ : Cube F) (I : Set.powersetCard (Fin 6
     coord F (sigmaC τ ξ) I = τ (coord F ξ I) := by
   rw [h55_sigmaC_apply]
   unfold coord
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, smul_apply,
     Module.Basis.repr_self, smul_eq_mul]
   rw [Finset.sum_eq_single I]
   · rw [Finsupp.single_eq_same, mul_one]
@@ -179,17 +180,6 @@ theorem wact_eq_of_twist {T : Wform σ ≃ₗ[Fσ σ] Wform σ} {g g₁ g₂ : S
     Wact σ g₁ = Wact σ g₂ := by
   exact mul_right_cancel (h₁.symm.trans h₂)
 
-private theorem h57_cube_eq_one_of_sixth_eq_one {c : F} (h6 : c ^ 6 = 1) : c ^ 3 = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hsq : (c ^ 3 - 1) * (c ^ 3 - 1) = 0 := by
-    linear_combination h6 + (1 - c ^ 3) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp hsq)
-
-omit [CharP F 2] in
-private theorem h57_det {σ : F ≃+* F} (y : SUid σ 6) :
-    ((y : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).det = 1 :=
-  (CFSG.LieType.Universal.Unitary.mem_SUid.mp y.2).1
-
 private theorem h57_scalar_iff (y : GL (Fin 6) F)
     (hdet : (y : Matrix (Fin 6) (Fin 6) F).det = 1) :
     y ∈ CFSG.Open.StatedScalars (Fin 6) F ↔
@@ -203,7 +193,7 @@ private theorem h57_scalar_iff (y : GL (Fin 6) F)
     have h6 : (u : F) ^ 6 = 1 := by
       rw [hcoe, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at hdet
       exact hdet
-    exact ⟨(u : F), h57_cube_eq_one_of_sixth_eq_one h6, hcoe⟩
+    exact ⟨(u : F), pow_three_eq_one_of_pow_six h6, hcoe⟩
   · rintro ⟨l, hl3, hy⟩
     have hl0 : l ≠ 0 := by
       rintro rfl
@@ -216,7 +206,7 @@ private theorem h57_scalar_iff (y : GL (Fin 6) F)
 private theorem h57_wact_one_iff {σ : F ≃+* F} (hσ : IsUnitaryInvolution σ) (y : SUid σ 6) :
     Wact σ y = 1 ↔ (y : GL (Fin 6) F) ∈ CFSG.Open.StatedScalars (Fin 6) F := by
   rw [Wact_eq_one_iff hσ y]
-  exact (h57_scalar_iff _ (h57_det y)).symm
+  exact (h57_scalar_iff _ (betaU_det_SUid y)).symm
 
 theorem toStated_mk_eq_iff [Finite F] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
     (g g' : SUid (unitaryInvolution F 2 f) 6) :
@@ -349,9 +339,9 @@ private theorem h58_rho_conj_transv (P : GL (Fin 6) F) {a b : Fin 6} (hab : a �
     (ξ : Cube F) :
     rho F (P * transvGL F a b hab d * P⁻¹) ξ =
       ξ + d • rho F P (Nop F a b hab (rho F P⁻¹ ξ)) := by
-  rw [rho_mul_apply, rho_mul_apply, rho_transvGL_eq_add_Nop, map_add, map_smul]
+  rw [A5Cube.m5a_rho_mul_apply, A5Cube.m5a_rho_mul_apply, rho_transvGL_eq_add_Nop, map_add, map_smul]
   congr 1
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
+  rw [← A5Cube.m5a_rho_mul_apply, mul_inv_cancel, A5Cube.rho_one_scr, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h58_glAut_transv (τ : F ≃+* F) {a b : Fin 6} (hab : a ≠ b) (d : F) :
@@ -510,7 +500,7 @@ private theorem h59_mem {B : GL (Fin 6) F} {τ : F ≃+* F} {μ₀ : F}
 omit [CharP F 2] in
 private theorem h59_rho_eq_zero {B : GL (Fin 6) F} {y : Cube F} (h : rho F B y = 0) : y = 0 := by
   have h1 : rho F (B⁻¹) (rho F B y) = y := by
-    rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, rho_one, one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, A5Cube.rho_one_scr, one_apply_eq_self]
   rw [h, map_zero] at h1
   exact h1.symm
 

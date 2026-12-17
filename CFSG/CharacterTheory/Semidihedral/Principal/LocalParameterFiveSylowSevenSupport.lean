@@ -174,7 +174,7 @@ theorem eq_one_or_three_of_factorization_le {n : ℕ} (hn : n ≠ 0) (hodd : Odd
     by_cases hp : p = 3
     · subst hp
       simp
-    · rw [hzero p hp, Finsupp.single_apply, ite_eq_right (Ne.symm hp)]
+    · rw [hzero p hp, Finsupp.single_apply, ite_eq_right hp]
   have hn3 := Nat.eq_pow_of_factorization_eq_single hn hsingle
   have hle : n.factorization 3 ≤ 1 := by
     have h3 := h 3 Nat.prime_three
@@ -187,16 +187,6 @@ theorem eq_one_or_three_of_factorization_le {n : ℕ} (hn : n ≠ 0) (hodd : Odd
     rw [hn3, h0, pow_zero]
   · right
     rw [hn3, h1, pow_one]
-
-theorem relIndex_centralizer_normalizer_dvd_totient {G : Type*} [Group G] [Finite G]
-    (P : Subgroup G) [IsCyclic P] :
-    (Subgroup.centralizer (P : Set G)).relIndex (Subgroup.normalizer (P : Set G)) ∣
-      (Nat.card P).totient := by
-  have key := Subgroup.card_dvd_of_injective _ (QuotientGroup.kerLift_injective
-    P.normalizerMonoidHom)
-  rw [Subgroup.normalizerMonoidHom_ker, ← Subgroup.index, ← Subgroup.relIndex,
-    IsCyclic.card_mulAut] at key
-  exact key
 
 theorem not_normalizer_le_centralizer {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hGnonab : ∃ a b : G, a * b ≠ b * a) {p : ℕ} [hp : Fact p.Prime] (P : Sylow p G)

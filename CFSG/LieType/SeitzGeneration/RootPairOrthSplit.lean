@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.RootPairOrthRat
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -42,14 +43,6 @@ theorem IsRat.add {k : Subfield K} {x y : Fin d → K} (hx : IsRat k x) (hy : Is
 
 theorem IsRat.sub {k : Subfield K} {x y : Fin d → K} (hx : IsRat k x) (hy : IsRat k y) :
     IsRat k (x - y) := fun i => k.sub_mem (hx i) (hy i)
-
-omit [Field K] in
-theorem Fin.exists_notMem (s : Finset (Fin d)) (hs : s.card < d) : ∃ i, i ∉ s := by
-  by_contra h
-  push Not at h
-  have : s = Finset.univ := Finset.eq_univ_iff_forall.mpr h
-  rw [this, Finset.card_univ, Fintype.card_fin] at hs
-  omega
 
 end Pairs
 
@@ -161,9 +154,9 @@ variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} (S :
 
 theorem SplitCoord.exists_three (hd : 5 < d) (a : Fin d) :
     ∃ j l : Fin d, j ≠ a ∧ j ≠ S.star a ∧ l ≠ a ∧ l ≠ S.star a ∧ l ≠ j ∧ l ≠ S.star j := by
-  obtain ⟨j, hj⟩ := Fin.exists_notMem ({a, S.star a} : Finset (Fin d))
+  obtain ⟨j, hj⟩ := exists_notMem_of_card_lt ({a, S.star a} : Finset (Fin d))
     (lt_of_le_of_lt Finset.card_le_two (by omega))
-  obtain ⟨l, hl⟩ := Fin.exists_notMem ({a, S.star a, j, S.star j} : Finset (Fin d))
+  obtain ⟨l, hl⟩ := exists_notMem_of_card_lt ({a, S.star a, j, S.star j} : Finset (Fin d))
     (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj hl
   exact ⟨j, l, hj.1, hj.2, hl.1, hl.2.1, hl.2.2.1, hl.2.2.2⟩
@@ -221,3 +214,17 @@ end Chain
 end RootPairOrth
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.OmegaF2
+open CFSG.LieType.SeitzGeneration.RootPairOrth
+variable {K : Type} [Field K] {d : ℕ} {k : Subfield K}
+
+public theorem cb_isRat_smul {α : K} {p : Fin d → K} (hα : α ∈ k) (hp : IsRat k p) :
+    IsRat k (α • p) := by
+  intro i
+  rw [Pi.smul_apply, smul_eq_mul]
+  exact k.mul_mem hα (hp i)
+
+end CFSG.LieType.SeitzGeneration.OmegaF2

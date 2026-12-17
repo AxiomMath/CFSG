@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714SporM12J2
 public import CFSG.GH74.Generic.S45.LSporLy
 public import CFSG.Sporadic.Schreier.LyOuter
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 open CFSG CFSG.Blueprint CFSG.GH74.GLS CFSG.GH74.GLS.IVK Subgroup
   CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.ComponentClassification.RestrictedStd.Spor (LyOuterTrivialInput)
-
-theorem ivk714_layer_eq_top {M : Type*} [Group M] (hM : IsQuasisimple M) : layer M = ⊤ :=
-  eq_top_iff.2 (CFSG.LocalCores.component_le_layer
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hM, Subgroup.IsSubnormal.top⟩)
 
 theorem ivk714_ly
     (hLy : LyOuterTrivialInput) :
@@ -36,7 +33,7 @@ theorem ivk714_ly
   have hqC : IsQuasisimple ↥(fixedSubgroup K z) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr hfix).symm hq
   obtain ⟨o, ho, hocard⟩ := h.card_layer_eq
-  rw [ivk714_layer_eq_top hqC, Subgroup.card_top,
+  rw [WholeGroup.layer_eq_top_of_isQuasisimple hqC, Subgroup.card_top,
     Nat.card_congr (MulEquiv.subgroupCongr hfix).toEquiv,
     Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥(centralizer ({t} : Set K))),
     Nat.card_congr E.toEquiv, nat_card_alternatingGroup, hcard2] at hocard

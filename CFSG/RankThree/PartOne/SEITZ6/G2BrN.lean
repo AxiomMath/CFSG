@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ6.G2Tor
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem weylAction_rt (w : (coxeterMatrix (g2Datum K).isFiniteType).Group) :
     obtain ⟨p'', hp'', h''⟩ := refl_all p' hp' i
     refine ⟨p'', hp'', ?_⟩
     rw [CoxeterSystem.wordProd_cons, weylAction_mul_apply, h',
-      weylAction_simple_eq_reflect (g2Datum K).isFiniteType]
+      Minuscule.weylAction_simple_apply (g2Datum K).isFiniteType]
     exact h''
 
 theorem root_pair_check : ∀ p < 12, ∀ q < 12, ∀ r < 12, ¬ ((∀ i, rt p i ≤ 0) ∧
@@ -80,7 +81,7 @@ theorem weyl_stab_h (w : (coxeterMatrix (g2Datum K).isFiniteType).Group)
       fun i => congrFun hlin4 i⟩
   · have hlen : cs.length (w * cs.simple e1) + 1 = cs.length w := cs.isRightDescent_iff.1 hi
     have hw' : weylAction (g2Datum K).isFiniteType (w * cs.simple e1) (rt 7) = rt 7 := by
-      rw [weylAction_mul_apply, weylAction_simple_eq_reflect (g2Datum K).isFiniteType,
+      rw [weylAction_mul_apply, Minuscule.weylAction_simple_apply (g2Datum K).isFiniteType,
         reflect_e1_rt7, hw]
     rcases ih _ (by omega) (w * cs.simple e1) hw' rfl with h | h
     · right
@@ -95,7 +96,7 @@ theorem posUnipotent_eq_Ug : posUnipotent (g2Datum K) = Ug K := by
     obtain ⟨hγR, hγp⟩ := hγ
     obtain ⟨k, hk, rfl⟩ :=
       RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) (mem_g2_roots.1 hγR)
-    have hk' : k < 12 := by simpa [len_roots] using hk
+    have hk' : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
     have hkp := ht_pos_aux k hk' hγp
     refine le_iSup₂_of_le k ?_ le_rfl
     simp only [Finset.mem_insert, Finset.mem_singleton] at hkp
@@ -127,10 +128,6 @@ theorem Ug_comm_xp7 [CharP K 2] {u : adjointGroup .G2 K} (hu : u ∈ Ug K) (c : 
   have := Subgroup.mem_centralizer_iff.1 (hle hu) (xp 7 c) (Set.mem_singleton _)
   exact this.symm
 
-theorem xp_ne_one {p : ℕ} (hp : p < 12) {c : K} (hc : c ≠ 0) : xp p c ≠ 1 := fun h =>
-  hc (xPar_injective (F := rootOperatorFamily .G2) (K := K) (isRoot_rt hp)
-    (h.trans (xp_zero p).symm))
-
 theorem rt_inj_check : ∀ p < 12, ∀ q < 12, rt p = rt q → p = q := by decide +kernel
 
 theorem simple_inversion_check : ∀ k < 12, 0 < ht (rt k) →
@@ -143,8 +140,8 @@ theorem inversionUnipotent_simple_le :
   obtain ⟨hγR, hpos, hneg⟩ := hγ
   obtain ⟨k, hk, rfl⟩ :=
     RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) (mem_g2_roots.1 hγR)
-  have hk' : k < 12 := by simpa [len_roots] using hk
-  rw [weylAction_simple_eq_reflect (g2Datum K).isFiniteType] at hneg
+  have hk' : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
+  rw [Minuscule.weylAction_simple_apply (g2Datum K).isFiniteType] at hneg
   have := simple_inversion_check k hk' hpos hneg
   subst this
   exact le_rfl

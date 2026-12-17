@@ -81,7 +81,7 @@ theorem coe_symm_mem_wCenter_of_compat {M : Subgroup (StatedSp (1 + 3) K)}
   obtain ⟨hxQ, hxc⟩ := hx
   refine ⟨(hβ (β.symm x)).1 (by rw [MulEquiv.apply_symm_apply]; exact hxQ), fun y hy => ?_⟩
   set yy : (wRadical K (1 : Fin (1 + 3)) 2 ⊔ M : Subgroup (StatedSp (1 + 3) K)) :=
-    ⟨y, mem_sup_left hy⟩ with hyy
+    ⟨y, Subgroup.mem_sup_left hy⟩ with hyy
   have hβy : (β yy : StatedSp (1 + 3) K) ∈ wRadical K (1 : Fin (1 + 3)) 2 := (hβ yy).2 hy
   have h1 : x * β yy = β yy * x := Subtype.ext (hxc _ hβy)
   have h2 : β (β.symm x * yy) = β (yy * β.symm x) := by
@@ -169,7 +169,7 @@ theorem nonempty_perfectCore_centralizer_of_compat_eight (hK : Nat.card K = 2)
     obtain ⟨qq, hqq⟩ : ∃ qq : (wRadical K (1 : Fin (1 + 3)) 2 ⊔ M :
         Subgroup (StatedSp (1 + 3) K)),
         (qq : StatedSp (1 + 3) K) = siegPair K (1 : Fin (1 + 3)) 3 1 :=
-      ⟨⟨_, mem_sup_left hq₀Q⟩, rfl⟩
+      ⟨⟨_, Subgroup.mem_sup_left hq₀Q⟩, rfl⟩
     obtain ⟨X, hX⟩ : ∃ X : StatedSp (1 + 3) K, X = (β qq : StatedSp (1 + 3) K) := ⟨_, rfl⟩
     have hXQ : X ∈ wRadical K (1 : Fin (1 + 3)) 2 := by
       rw [hX]

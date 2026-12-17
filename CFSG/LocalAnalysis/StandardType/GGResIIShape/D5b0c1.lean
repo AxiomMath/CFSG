@@ -28,18 +28,23 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   (.tv (0, []) (5, []) 0 6 [⟨1, [[], [], []]⟩, ⟨2, [[], [(-1, 0, 0)], [(1, 0, 1)]]⟩, ⟨1, [[], [], []]⟩, ⟨1, [[], [], []]⟩, ⟨1, [[], [], []]⟩, ⟨1, [[], [(1, 0, 0)], []]⟩] ⟨[(1, 0, 0)], [[], [], []], 2⟩ ⟨[(1, 1, 0)], [[], [(-1, 0, 0)], []], 4⟩ ⟨[(-1, 1, 0)], [[], [(-1, 0, 0)], []], 4⟩)
   (.empty ⟨1, [[], [], [(1, 0, 0)]]⟩)))
 
-theorem hsymm : ∀ i j, (CartanMatrix.D 5) i j = (CartanMatrix.D 5) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.D_isSymm (n := 5)) j i
+theorem hdet : ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).det = 4 := by
+  have key : ∀ n, 2 ≤ n → ((CartanMatrix.D n).submatrix Fin.rev Fin.rev).det = 4 := fun n hn => by
+    rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det hn]
+  exact key 5 (by norm_num)
 
-theorem hdet : (CartanMatrix.D 5).det = 4 := CartanMatrix.D_det (by norm_num)
+theorem hadj : adj * (CartanMatrix.D 5).submatrix Fin.rev Fin.rev = (4 : ℤ) •
+    (1 : Matrix (Fin 5) (Fin 5) ℤ) := by decide
 
-theorem hadj : adj * CartanMatrix.D 5 = (4 : ℤ) • (1 : Matrix (Fin 5) (Fin 5) ℤ) := by decide
-
-theorem hchk : checkTree ((exc.map (· ^ 20)).prod) (ggStdTableSym (CartanMatrix.D 5) 0 1) 0
+theorem hchk : checkTree ((exc.map (· ^ 20)).prod)
+    (ggStdTableSym ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 0 1) 0
     [conicPoly adj 4 0 1] tree = true := by decide +kernel
 
-theorem ok : GGResIIShapeOK (CartanMatrix.D 5) 0 1 := by
-  refine ggResII_shape_ok hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
+theorem ok : GGResIIShapeOK ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 0 1 := by
+  refine ggResII_shape_ok (C := (CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
+    (fun i j => hsymm i.rev j.rev) (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
   · intro q hq hq2 _ hd
     simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl

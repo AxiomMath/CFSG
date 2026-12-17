@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Transvection.GenerateRel
 public import CFSG.Timmesfeld.Transvection.AssembleRel
 public import CFSG.Timmesfeld.Transvection.FrameMain
 public import CFSG.Timmesfeld.Transvection.Small
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -34,10 +35,6 @@ open CFSG.Timmesfeld.ARS CFSG.LieType CFSG.LieType.Universal CFSG.LieType.BorelT
       ∃ R : SURelations r (unitaryInvolution (GaloisField 2 (2 * f)) 2 f) H, R.Generates ∧
         ∃ A ∈ Δ, ∀ g, g ∈ A ↔ ∃ c, unitaryInvolution (GaloisField 2 (2 * f)) 2 f c = c ∧
           R.ξL (Sum.inl ⟨r - 1, by omega⟩) c = g
-
-private theorem four_le_two_pow {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
 theorem frameRelationsStatement_of (hA4 : ShortRootRegularStatement)
     (h : FrameImagesStatement) : FrameRelationsStatement := by

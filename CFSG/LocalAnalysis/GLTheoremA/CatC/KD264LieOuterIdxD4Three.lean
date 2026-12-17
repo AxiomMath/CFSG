@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPla
 public import CFSG.Adapters.CatalogueFieldBridges.Exceptional
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YHCat
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 
@@ -42,7 +44,7 @@ theorem idxCoreAt_entrywiseAdjointAut_D4 {K : Type} [Field K] [Finite K]
   obtain ⟨hs, hnc⟩ := ExcCopy.isSimpleGroup_adjointGroup_of_perfect .D4 k hperf
   have : IsSimpleGroup ↥(adjointGroup Tag.D4 k) := hs
   have hq : CFSG.IsQuasisimple ↥(adjointGroup Tag.D4 k) :=
-    LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnc
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   let e : ↥(adjointGroup Tag.D4 k) ≃* ι.range := MonoidHom.ofInjective hι
   have hTq : CFSG.IsQuasisimple ι.range := CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq
   have : IsSimpleGroup ι.range := e.symm.isSimpleGroup
@@ -269,7 +271,7 @@ theorem outerIdxAt_pomegaPlus_four_three {ℓ f : ℕ} (h3ℓ : 3 ≠ ℓ) {q : 
     obtain ⟨g, a, σ, ε, hε3, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα3
     interval_cases ε
     · have hα0 : α = MulAut.conj g * exactNormalAut Tag.D4 K a σ 0 := by
-        rw [hαeq, d4Graph_zero, mul_one]
+        rw [hαeq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
       by_cases hσ1 : σ = 1
       · subst hσ1
         rw [hα0] at hα3 hαout

@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec56SingularSpan
 public import CFSG.ClassicalGroups.Orthogonal.SingularPairPerp
 public import CFSG.RankThree.GF2n.Stroth80.Sec56Omega
 public import CFSG.RankThree.GF2n.Stroth80.Sec310RootMain
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem Ctx.natSingularConj_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   have ht : t ∈ LB M Q B := hs.mem
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have h3 : 3 ≤ Module.finrank K (ι → K) := by omega
@@ -498,7 +499,7 @@ theorem Ctx.natSingularConj_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   have hR₀R : L₁ ⊔ L₂ ≤ Rt M (LB M Q B) t :=
     sup_le (hc.LB_conj_le_Rt_of_mem ht r₁.2) (hc.LB_conj_le_Rt_of_mem ht r₂.2)
   have hyR₀ : conjSubgroup y (L₁ ⊔ L₂) = L₁ ⊔ L₂ := by
-    rw [conjSubgroup_sup', hyL r₁ x₁ hx₁U (by rw [hr₁, hA₁u]),
+    rw [Tim77.conjSubgroup_sup_t77, hyL r₁ x₁ hx₁U (by rw [hr₁, hA₁u]),
       hyL r₂ x₂ hx₂U (by rw [hr₂, hA₂u])]
   obtain ⟨lam, hlam0, hlam1⟩ : ∃ lam : K, lam ≠ 0 ∧ lam ≠ 1 := by
     by_contra hcon

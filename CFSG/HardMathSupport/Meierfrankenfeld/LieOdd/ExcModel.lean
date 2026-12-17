@@ -42,7 +42,7 @@ theorem card_eq_of_zmod_equiv {M : Type*} [Group M] {m : ℕ}
 theorem exists_field_of_index (q : PrimePower) {c : PrimePower → LieTypeIndex}
     (hv : (c q).Valid) (hq : ValidLieTypeIndex.fieldOrder ⟨c q, hv⟩ = q.card) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = q.p ^ q.exponent := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField (⟨c q, hv⟩ : ValidLieTypeIndex)
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField (⟨c q, hv⟩ : ValidLieTypeIndex)
   refine ⟨↥(ValidLieTypeIndex.fixedField ⟨c q, hv⟩), inferInstance, inferInstance, ?_⟩
   rw [ValidLieTypeIndex.card_fixedField, hq, PrimePower.card_def]
 

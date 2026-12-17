@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveOverlap
 public import CFSG.Goldschmidt.Steps.G37Transport
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -24,15 +25,6 @@ theorem compE_le {N : Subgroup X} (h : ∀ K : Subgroup X, IsComponentOf K ⊤ �
     compE X ≤ N :=
   iSup₂_le fun K hK => h K hK
 
-theorem isComponentOf_conj {K : Subgroup X} (hK : IsComponentOf K ⊤) (g : X) :
-    IsComponentOf (K.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  have h := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (MulAut.conj g) hK
-  rwa [Subgroup.map_equiv_top] at h
-
-theorem comp_comm [Finite X] {K L : Subgroup X} (hK : IsComponentOf K ⊤) (hL : IsComponentOf L ⊤)
-    (hne : K ≠ L) {x y : X} (hx : x ∈ K) (hy : y ∈ L) : x * y = y * x :=
-  CFSG.ComponentClassification.AschbacherTheorem5.SectionSix.components_commute hK hL hne x hx y hy
-
 theorem compE_normalizes [Finite X] {K : Subgroup X} (hK : IsComponentOf K ⊤) :
     compE X ≤ Subgroup.normalizer (K : Set X) := by
   refine compE_le fun L hL => ?_
@@ -42,9 +34,9 @@ theorem compE_normalizes [Finite X] {K : Subgroup X} (hK : IsComponentOf K ⊤) 
   · intro x hx
     rw [Subgroup.mem_normalizer_iff]
     have hc : ∀ w ∈ K, x * w * x⁻¹ = w := fun w hw => by
-      rw [comp_comm hL hK hLK hx hw]; group
+      rw [RankFourTheoremC.PEmpty.P64Asm.component_commute hL hK hLK hx hw]; group
     have hc' : ∀ w ∈ K, x⁻¹ * w * x⁻¹⁻¹ = w := fun w hw => by
-      rw [comp_comm hL hK hLK (L.inv_mem hx) hw]; group
+      rw [RankFourTheoremC.PEmpty.P64Asm.component_commute hL hK hLK (L.inv_mem hx) hw]; group
     intro z
     constructor
     · intro hz
@@ -64,7 +56,7 @@ theorem compE_normal : (compE X).Normal := by
     refine iSup_le fun K => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hK => ?_
-    exact le_compE (isComponentOf_conj hK g)
+    exact le_compE (RankThreeUC.S15.isComponentOf_conj_aux hK g)
   refine ⟨fun n hn g => ?_⟩
   have h := hconj g (Subgroup.mem_map_of_mem _ hn)
   have e : (MulAut.conj g).toMonoidHom n = g * n * g⁻¹ := rfl

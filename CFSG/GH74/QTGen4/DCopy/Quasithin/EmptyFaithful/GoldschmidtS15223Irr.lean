@@ -20,7 +20,7 @@ theorem input15209Irr_of_F4 (h15208 : StageLemma15208_F4) : Input15209Irr_F4 := 
   have hT : IsSylowTwoOf T H := S152N.isSylowTwoOf_hStar hs hH
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := le_normalizer_oTwoUpper H
-  have hOK := pCoreOf_oTwoUpper_eq H
+  have hOK := ASVolI.burnsideC56_pCoreOf_oTwoUpper H
   have hKimg := map_imageOTwoQuot_oTwoUpper H φ
   have hP := S152N.isSylowTwoOf_image hT φ
   have hN0 : S152N.W3.N0 ≠ ⊥ := by
@@ -30,7 +30,7 @@ theorem input15209Irr_of_F4 (h15208 : StageLemma15208_F4) : Input15209Irr_F4 := 
     omega
   unfold IsIrredOnSection
   refine ⟨?_, hT.1.trans hHK, hT.1.trans (le_normalizer_pCoreOf_oTwoUpper H), ?_⟩
-  · refine lt_of_le_of_ne (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _) fun h => hN0 ?_
+  · refine lt_of_le_of_ne (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _) fun h => hN0 ?_
     have hle : oTwoUpper H ≤ pCoreOf 2 H := by
       have h1 : oTwoUpper H = oTwoUpper H ⊓ pCoreOf 2 H := by rw [← hOK]; exact h.symm
       exact h1.trans_le inf_le_right

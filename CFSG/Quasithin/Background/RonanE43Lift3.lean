@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanE43Complement
 public import CFSG.Quasithin.Background.RonanE43Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,32 +14,6 @@ namespace CFSG.Quasithin.RonanE43
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3
 
 section Helpers
-
-theorem card_comap_of_surjective {G Γ : Type*} [Group G] [Group Γ] [Finite G] (π : G →* Γ)
-    (hπ : Function.Surjective π) (X : Subgroup Γ) :
-    Nat.card (X.comap π) = Nat.card π.ker * Nat.card X := by
-  have : Finite Γ := Finite.of_surjective π hπ
-  have h1 := Subgroup.card_mul_index (X.comap π)
-  have h2 := Subgroup.card_mul_index X
-  have h3 := Subgroup.card_ker_mul_card_of_surjective hπ
-  rw [Subgroup.index_comap_of_surjective (H := X) (f := π) hπ] at h1
-  have hpos : 0 < X.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have : Nat.card (X.comap π) * X.index = (Nat.card π.ker * Nat.card X) * X.index := by
-    rw [h1, ← h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
-
-theorem card_map_of_injOn {G Γ : Type*} [Group G] [Group Γ] (π : G →* Γ) {C : Subgroup G}
-    (hinj : ∀ x ∈ C, π x = 1 → x = 1) : Nat.card (C.map π) = Nat.card C := by
-  have hinj' : Function.Injective (π.comp C.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, Subgroup.eq_bot_iff_forall]
-    intro x hx
-    have h1 : π (x : G) = 1 := hx
-    exact Subtype.ext (hinj x x.2 h1)
-  have hrange : (π.comp C.subtype).range = C.map π := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj').toEquiv).symm
 
 theorem exists_A5Ext_of_injOn {G Γ : Type*} [Group G] [Group Γ] (π : G →* Γ) {Ah : Subgroup G}
     {Ab Vb : Subgroup Γ} (hAb : Ah.map π = Ab) (hinj : ∀ x ∈ Ah, π x = 1 → x = 1)

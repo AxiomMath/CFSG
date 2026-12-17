@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem16
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem16Stmts
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -40,7 +44,7 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
   have hz1G : (z : G) ≠ 1 := fun h => hz1 (Subtype.ext h)
 
   have hCVL : V ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers (z : G) := by
-    have h1 := congrArg (Subgroup.map V.subtype) ((fixV_autOn_eq hLV).symm.trans hzfix)
+    have h1 := congrArg (Subgroup.map V.subtype) ((Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV).symm.trans hzfix)
     rw [Subgroup.subgroupOf_map_subtype, MonoidHom.map_zpowers] at h1
     rw [inf_comm]
     exact h1
@@ -52,8 +56,8 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
       exact Subgroup.mem_zpowers _
     have h1 : m * (z : G) * m⁻¹ ∈ V ⊓ Subgroup.centralizer (L : Set G) :=
       ⟨(Subgroup.mem_normalizer_iff.mp (hMV hm) _).mp hzC.1,
-        (Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer hm) _).mp hzC.2⟩
-    rw [hCVL, mem_zpowers_of_mul_self_eq_one hz2] at h1
+        (Subgroup.mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer hm) _).mp hzC.2⟩
+    rw [hCVL, mem_zpowers_two hz2] at h1
     rw [Subgroup.mem_centralizer_singleton_iff]
     rcases h1 with h | h
     · exfalso
@@ -81,7 +85,7 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
     (Subgroup.mem_normalizer_iff.mp (hMV hm) v).mp hv
   have hmvz : ∀ m ∈ M, m * v * m⁻¹ ∉ Subgroup.zpowers (z : G) := by
     intro m hm h
-    rw [mem_zpowers_of_mul_self_eq_one hz2] at h
+    rw [mem_zpowers_two hz2] at h
     have hmz := Subgroup.mem_centralizer_singleton_iff.mp (hMz hm)
     rcases h with h | h
     · exact hv1 (by
@@ -96,7 +100,7 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
     obtain ⟨⟨hmax2, -, -⟩, -, -, hNT0, -⟩ :=
       (h331 G T hH.simple hH.nonabelian hH.qtke hH.sylow).2 L hH.maximal hH.quasisimple
     rwa [hH.conjClosure_eq] at hNT0
-  have hTsyl : IsSylowTwoOf T M := isSylowTwoOf_of_quasithinIsSylowTwo hH.sylow hTM
+  have hTsyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo hH.sylow hTM
   have hu1 : ∀ m ∈ M, m * v * m⁻¹ * (z : G) ≠ 1 := by
     intro m hm h
     apply hmvz m hm
@@ -138,7 +142,7 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
       calc t * (m * v * m⁻¹) = t * (m * v * m⁻¹) * t⁻¹ * t := by group
         _ = m * v * m⁻¹ * t := by rw [h1]
     have hTsylv : IsSylowTwoOf T (Subgroup.centralizer ({m * v * m⁻¹} : Set G)) :=
-      isSylowTwoOf_of_quasithinIsSylowTwo hH.sylow hTv
+      isSylowTwoOf_of_isSylowTwo hH.sylow hTv
     have hTu' : T ≤ Subgroup.centralizer ({m * v * m⁻¹ * (z : G)} : Set G) :=
       fun t ht => hTu m ⟨ht, hTv ht⟩
     obtain ⟨c, hc, hcN, -⟩ := exists_mul_mem_normalizer hTsylv hTu' (hmove m hmM).1
@@ -146,8 +150,8 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
   have hzH : z ∈ fixV (autOn L V) := hzfix ▸ Subgroup.mem_zpowers z
   have hLMb : autOn L V ≤ autOn M V := A4.autOn_mono hLM
   have hMN : autOn M V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-    autOn_le_normalizer_autOn hLV hMV le_rfl
-  have hSsyl : IsSylowTwoOf (autOn T V) (autOn M V) := Setup.isSylowTwoOf_autOn hTsyl hMV
+    autOn_le_normalizer hLV hMV le_rfl
+  have hSsyl : IsSylowTwoOf (autOn T V) (autOn M V) := AutOn.isSylowTwoOf_autOn hTsyl hMV
   have hv1' : (⟨v, hv⟩ : ↥V) ≠ 1 := fun h => hv1 (congrArg Subtype.val h)
   have hvz'' : (⟨v, hv⟩ : ↥V) ≠ z := fun h => hvz' (congrArg Subtype.val h)
   rcases hmodE with hE6 | hE8 | hWeyl
@@ -164,7 +168,7 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
         refine le_inf hmS ?_
         rintro _ ⟨s, hs, rfl⟩
         rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        refine mem_centralizer_conj_iff.mpr ?_
+        refine EvenSporadicStandard.HNRecog.HaradaModel.mem_centralizer_conj_singleton_iff.mpr ?_
         rw [show m⁻¹ * (m * s * m⁻¹) * m = s by group]
         exact hS.1 hs
       have hcardS : Nat.card (cjSub m S) = Nat.card S :=
@@ -172,7 +176,7 @@ theorem false_of_twisted_F4 (h331 : Stmt3_3_1_F4) (h6 : CoreSixTwoCentral) (hW :
       have htp : twoPart (Subgroup.centralizer ({m * v * m⁻¹} : Set G)) =
           twoPart (Subgroup.centralizer ({v} : Set G)) := by
         unfold twoPart
-        rw [card_centralizer_conj]
+        rw [nat_card_centralizer_conj]
       have h2 : IsPGroup 2 ↥(T ⊓ Subgroup.centralizer ({m * v * m⁻¹} : Set G)) :=
         hH.sylow.1.to_le inf_le_left
       refine isSylowTwoOf_of_card_eq inf_le_right h2
@@ -212,7 +216,7 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
   have hgM : g ∉ M := fun hg => (hTIM g hg).elim hne hinf
   obtain ⟨⟨u, huV, hug⟩, hu1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hinf
   have hu1' : u ≠ 1 := fun h => hu1 (Subtype.ext h)
-  have hvV : g * u * g⁻¹ ∈ V := Sec121.mem_conjugate_iff.mp hug
+  have hvV : g * u * g⁻¹ ∈ V := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hug
   have hv1 : g * u * g⁻¹ ≠ 1 := fun h => hu1' (by
     calc u = g⁻¹ * (g * u * g⁻¹) * g := by group
       _ = 1 := by rw [h]; group)
@@ -240,10 +244,10 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
     · rw [Subgroup.mem_normalizer_iff]
       intro x
       conv_lhs => rw [← h]
-      exact Sec121.mem_conjugate_iff
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate
     · exfalso
       have hmem : w ∈ V ⊓ CFSG.conjugate V c := by
-        refine ⟨hw, Sec121.mem_conjugate_iff.mpr ?_⟩
+        refine ⟨hw, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
         rw [hcw, mul_inv_cancel_right]
         exact hw
       rw [h, Subgroup.mem_bot] at hmem
@@ -251,7 +255,7 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
 
   have hcard : Nat.card ↥(Subgroup.centralizer ({u} : Set G)) =
       Nat.card ↥(Subgroup.centralizer ({g * u * g⁻¹} : Set G)) :=
-    (card_centralizer_conj g u).symm
+    (nat_card_centralizer_conj g u).symm
   rcases orbitCase_of_modules hL52 hL32 hHat hG2c hH hred hmod with
     hsep | ⟨z, hz1, hzfix, hmodE⟩
   ·
@@ -259,7 +263,7 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
     have hNV : N ≤ Subgroup.normalizer (V : Set G) := inf_le_right
     have hsepN : OrbitsSeparated (autOn N V) :=
       orbitsSeparated_of_le_normalizer (A4.autOn_mono (le_inf hLM hLV))
-        (autOn_le_normalizer_of_le hLV hNV inf_le_left) hsep
+        (autOn_le_normalizer hLV hNV inf_le_left) hsep
     have hcN : Nat.card ↥(N ⊓ Subgroup.centralizer ({u} : Set G)) =
         Nat.card ↥(N ⊓ Subgroup.centralizer ({g * u * g⁻¹} : Set G)) := by
       rw [inf_eq_right.mpr (hCN u huV hu1'), inf_eq_right.mpr (hCN _ hvV hv1)]
@@ -273,7 +277,7 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
     have hzC : (z : G) ∈ V ⊓ Subgroup.centralizer (L : Set G) := by
       refine ⟨z.2, ?_⟩
       have h1 := hzH
-      rw [fixV_autOn_eq hLV] at h1
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV] at h1
       exact h1
     have hMV : M ≤ Subgroup.normalizer (V : Set G) := by
       rcases hMC with h | h
@@ -291,14 +295,14 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 : m * (z : G) * m⁻¹ ∈ V ⊓ Subgroup.centralizer (L : Set G) :=
         ⟨(Subgroup.mem_normalizer_iff.mp (hMV hm) _).mp hzC.1,
-          (Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer hm) _).mp hzC.2⟩
+          (Subgroup.mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer hm) _).mp hzC.2⟩
       have hcvl : V ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers (z : G) := by
-        have h2 := congrArg (Subgroup.map V.subtype) ((fixV_autOn_eq hLV).symm.trans hzfix)
+        have h2 := congrArg (Subgroup.map V.subtype) ((Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV).symm.trans hzfix)
         rw [Subgroup.subgroupOf_map_subtype, MonoidHom.map_zpowers] at h2
         rw [inf_comm]
         exact h2
       have hz2G : (z : G) * z = 1 := congrArg Subtype.val hz2
-      rw [hcvl, mem_zpowers_of_mul_self_eq_one hz2G] at h1
+      rw [hcvl, mem_zpowers_two hz2G] at h1
       rcases h1 with h | h
       · exfalso
         apply hz1
@@ -323,9 +327,9 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
           exact hLM hl
         exact Subgroup.mem_centralizer_singleton_iff.mp hl'
       have hwfix : w ∈ fixV (autOn L V) := by
-        rw [fixV_autOn_eq hLV]
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
         exact hwL
-      rw [hzfix, mem_zpowers_of_mul_self_eq_one hz2] at hwfix
+      rw [hzfix, mem_zpowers_two hz2] at hwfix
       exact hwfix.resolve_left hw1
     have hgz : g * (z : G) * g⁻¹ = z → False := by
       intro h
@@ -366,7 +370,7 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
       group
     have hLMb : autOn L V ≤ autOn M V := A4.autOn_mono hLM
     have hMN : autOn M V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-      autOn_le_normalizer_autOn hLV hMV le_rfl
+      autOn_le_normalizer hLV hMV le_rfl
     obtain ⟨ℓ, hℓ, hlen, hsepm⟩ : ∃ ℓ : List ℕ, (∀ x ∈ ℓ, ∀ y ∈ ℓ, x ≠ 2 * y) ∧
         OrbitLengthsInMod (autOn L V) z ℓ ∧ OrbitsSeparatedMod (autOn L V) z := by
       rcases hmodE with hE6 | hE8 | hWeyl
@@ -412,7 +416,7 @@ theorem stmt12_2_16_of_F4 (h1222 : Stmt12_2_2_F4) (h331 : Stmt3_3_1_F4) (hL52 : 
           have := M.mul_mem (M.inv_mem (hLM l.2)) h
           rwa [inv_mul_cancel_left] at this)) ?_
       ·
-        rw [h1, mem_zpowers_of_mul_self_eq_one hz2G]
+        rw [h1, mem_zpowers_two hz2G]
         rintro (h | h)
         · apply hu'z
           apply Subtype.ext

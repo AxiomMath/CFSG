@@ -46,7 +46,7 @@ theorem exists_linearMap_extend_of_bilin (b : LinearMap.BilinForm R V)
   refine ⟨((LinearMap.ker c).liftQ c' hker).comp
     (c.quotKerEquivOfSurjective hc).symm.toLinearMap, fun x => ?_⟩
   have hx : c (Finsupp.single x 1) = x := by simp [hcdef]
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ← hx,
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ← hx,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
   simp [hc'def]
 
@@ -254,12 +254,12 @@ theorem distinct_subdegrees_spanning_orbit_linearizes_normalizer [FiniteDimensio
     have hB : (QuadraticMap.polarBilin q).compl₁₂ L.toLinearMap L.toLinearMap =
         QuadraticMap.polarBilin q := by
       refine LinearMap.ext_on hspan fun x hx => LinearMap.ext_on hspan fun y hy => ?_
-      rw [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe,
+      rw [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap,
         QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply,
         hLx ⟨x, hx⟩, hLx ⟨y, hy⟩, hpol]
     intro u v
     have h := congrArg (fun B : LinearMap.BilinForm (ZMod 2) V => B u v) hB
-    simpa only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe,
+    simpa only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap,
       QuadraticMap.polarBilin_apply_apply] using h
   have hqX : ∀ x : X, q x = q x₀ := by
     intro x
@@ -293,11 +293,11 @@ theorem distinct_subdegrees_spanning_orbit_linearizes_normalizer [FiniteDimensio
     refine LinearMap.ext_on hspan fun x hx => ?_
     have hgx := coe_toPermHom_orbit_apply g (π⁻¹ ⟨x, hx⟩)
     have hg'x := coe_toPermHom_orbit_apply g' ⟨x, hx⟩
-    rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, mul_apply_eq_comp, mul_apply_eq_comp,
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, mul_apply_eq_comp,
       hMinv ⟨x, hx⟩, ← hgx, hM, ← hg'x, hg']
     rfl
   refine ⟨L, hLq, hLx, fun L' hL' => LinearMap.ext_on hspan fun x hx => ?_, ?_, fun g => ?_⟩
-  · rw [hL' ⟨x, hx⟩, LinearEquiv.coe_coe, hLx ⟨x, hx⟩]
+  · rw [hL' ⟨x, hx⟩, LinearEquiv.coe_toLinearMap, hLx ⟨x, hx⟩]
   · rw [Subgroup.mem_normalizer_iff]
     intro h
     constructor

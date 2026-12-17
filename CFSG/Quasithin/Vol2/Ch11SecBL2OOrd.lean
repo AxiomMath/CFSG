@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBDerived35L2
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -68,12 +69,6 @@ theorem lt_of_lt_sub_two' {X A : ℕ} (h : 2 * (A * (X + 1)) < (X - 2) * (X - 1)
   calc 2 * (X * (A * (X + 1))) = 2 * (A * (X + 1)) * X := by ring
     _ < (X - 2) * (X - 1) * X := Nat.mul_lt_mul_of_pos_right h (by omega)
 
-theorem prod_Icc_two_three (f : ℕ → ℕ) : ∏ i ∈ Finset.Icc 2 3, f i = f 2 * f 3 := by
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
-
-theorem prod_Icc_one_two (f : ℕ → ℕ) : ∏ i ∈ Finset.Icc 1 2, f i = f 1 * f 2 := by
-  rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
-
 theorem false_of_isPSL3_of_card {Y : Type} [Group Y] {k p : ℕ} (hk : 2 ≤ k)
     (hY : IsPSL 3 2 k Y) (hp : p.Prime) (hp2 : p ≠ 2)
     (hcard : 2 * Nat.card Y = p * (p ^ 2 - 1)) : False := by
@@ -117,7 +112,7 @@ theorem false_of_isPSp4_of_card {Y : Type} [Group Y] {k p : ℕ} (hk : 2 ≤ k)
       exact Nat.Even.sub_odd (Nat.one_le_two_pow) (by
         exact (Nat.even_pow.mpr ⟨even_two, by omega⟩)) odd_one
     exact Nat.coprime_two_left.mpr this
-  rw [ordBC, show 2 * 2 = 4 from rfl, prod_Icc_one_two, hgcd, Nat.div_one,
+  rw [ordBC, show 2 * 2 = 4 from rfl, k335vev_prod_1_2, hgcd, Nat.div_one,
     show 2 * 1 = 2 from rfl, show 2 * 2 = 4 from rfl] at hN
   have hdvd : 2 ^ (4 * k) ∣ Nat.card Y := by
     rw [hN, pow_mul', ← hq]

@@ -26,7 +26,7 @@ private theorem card_le_of_equiv (hInn : KDChevInner 3) (hN : BD4FieldNormalForm
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have := finite_modGL (τ := Tag.D4) (K := F)
   obtain ⟨hq, -, hyN, hy3, hIc, -⟩ := id hM
-  have hyp := ClsRed.isPGroup_zpowers_three hy3
+  have hyp := isPGroup_three_zpowers hy3
   have hJ := glaPComponent_chevTransfer hp hyN hyp hIc
   have hβ3 : chevAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hyN hy3
   have hβout : chevAut 3 K ⟨y, hyN⟩ ∉ inner (PSimple 3 K) := fun hin => by
@@ -77,7 +77,7 @@ private theorem card_le_of_equiv (hInn : KDChevInner 3) (hN : BD4FieldNormalForm
 theorem i1432BD4_of_fieldNormalForm (hb : LieOrderBridge) (hInn : KDChevInner 3)
     (hN : BD4FieldNormalForm) : I1432BD4 := by
   intro Q _ _ K I B y hM hI hK hB hBN hyB
-  obtain ⟨q, hv, hq27, ⟨f⟩⟩ := WitD4.exists_D4_of_catalogIs hK
+  obtain ⟨q, hv, hq27, ⟨f⟩⟩ := lieIndex_isD4of hK
   have hp3 : q.p = 3 := by
     have h1 : q.p ∣ q.card := by
       rw [TauCeti.PrimePower.card_def]

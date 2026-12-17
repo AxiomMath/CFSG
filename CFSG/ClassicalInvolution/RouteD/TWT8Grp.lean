@@ -53,7 +53,6 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDNodes
 
 public section
@@ -112,7 +111,7 @@ theorem exists_dnodes_of_pair_minus5 (c : TCtx p f .POmegaMinus 5 Ω K z)
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaMinus 5 p f Fact.out).K) RK Rβ :=

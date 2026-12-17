@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourThreeB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,14 +36,14 @@ theorem caseI_false (h : LocMax P D M) {A B : Subgroup (MulAut V)}
   set L₀ : Subgroup (MulAut V) := A ⊔ X with hL₀
   have hL₀L : L₀ ≤ L := sup_le hAL hXL
   have hΛ : L₀ ∈ lamSet P D M :=
-    IH A X hA hAM hXD hXM (FourOneTools.card_lt_of_le_of_ne hlt.le hlt.ne)
+    IH A X hA hAM hXD hXM (card_lt_of_ne hlt.le hlt.ne)
   obtain ⟨-, ⟨n, hn1, hSL⟩, hΛ2, -⟩ := hΛ
   have hAs : IsSylowOf 2 A L₀ := (hΛ2 A).1 ⟨hA, le_sup_left⟩
   have hG : SylowGood L₀ := fun S hS =>
     have hSD : S ∈ D := ((hΛ2 S).2 hS).1
     ⟨h.hyp.quad S hSD, h.hyp.card_eq S hSD⟩
   have hq : Nat.card A = 2 ^ n := hSL.sylow_card hn1 hAs
-  have hBcard : Nat.card B = Nat.card A := by rw [hBxe, card_conjSub]
+  have hBcard : Nat.card B = Nat.card A := by rw [hBxe, BHS7.OMS.card_conjSub_eq]
   have hidxA : (fixV A).index = 2 ^ n := by
     rw [index_fixV_eq (h.hyp.card_eq A hA), hq]
   have hidxB : (fixV B).index = 2 ^ n := by
@@ -54,7 +55,7 @@ theorem caseI_false (h : LocMax P D M) {A B : Subgroup (MulAut V)}
     have h1 := Subgroup.card_mul_index V₀
     rw [hcardV, mul_comm (4 ^ n)] at h1
     exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
-  have hfL : fixV L = fixV A ⊓ fixV B := fixV_sup A B
+  have hfL : fixV L = fixV A ⊓ fixV B := RankThree.S4Free.Stell.fixV_sup_eq_inf A B
   have hLle : fixV L ≤ V₀ := fixV_anti hL₀L
   have hidxL : (fixV L).index ≤ 4 ^ n := by
     rw [hfL]
@@ -74,23 +75,23 @@ theorem caseI_false (h : LocMax P D M) {A B : Subgroup (MulAut V)}
     have : fixV B = V₀ := le_antisymm hle hBV₀
     rw [this, hidxV₀] at hidxB
     omega
-  obtain ⟨v, hvB, hvV₀⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+  obtain ⟨v, hvB, hvV₀⟩ := not_le_iff_exists_mem_notMem.1 hne
   have hstar : ∀ w ∈ fixV B, w ∉ V₀ → ∀ S : Subgroup (MulAut V), IsSylowOf 2 S L₀ →
       w ∈ fixV S → S ≤ conjSub x M := by
     intro w hwB hwV₀ S hS hwS
     by_contra hSx
     have hSD : S ∈ D := ((hΛ2 S).2 hS).1
-    obtain ⟨y, hyL₀, hSy⟩ := IsSLNatSection.sylow_conj hAs hS
+    obtain ⟨y, hyL₀, hSy⟩ := NatSL2.sylow_conj_aux hAs hS
     have hyP : y ∈ P := hLP (hL₀L hyL₀)
     have hxP : x ∈ P := hLP hxL
     have hB'M : ¬ conjSub y⁻¹ B ≤ M := by
       intro hB'
       have hBy : B ≤ conjSub y M := by
         have := conjSub_mono y hB'
-        rwa [FourTwoTools.conjSub_conjSub_inv] at this
+        rwa [E1.conjSub_inv_right_cancel] at this
       have hAxy : A ≤ conjSub (x⁻¹ * y) M := by
         have := conjSub_mono x⁻¹ hBy
-        rw [hBxe, FourTwoTools.conjSub_inv_conjSub, ← conjSub_mul] at this
+        rw [hBxe, E1.conjSub_inv_left_cancel, ← conjSub_mul] at this
         exact this
       have hxyM : conjSub (x⁻¹ * y) M = M :=
         h.uniq A hA hAM _ (P.mul_mem (P.inv_mem hxP) hyP) hAxy
@@ -104,13 +105,13 @@ theorem caseI_false (h : LocMax P D M) {A B : Subgroup (MulAut V)}
     have hSL₀ : S ≤ L₀ := hS.1
     have hcardAB' : Nat.card ↥(A ⊔ conjSub y⁻¹ B) = Nat.card ↥(S ⊔ B) := by
       have : A ⊔ conjSub y⁻¹ B = conjSub y⁻¹ (S ⊔ B) := by
-        rw [conjSub_sup, hSy, FourTwoTools.conjSub_inv_conjSub]
-      rw [this, card_conjSub]
+        rw [RonanE111.wr_conjSub_sup, hSy, E1.conjSub_inv_left_cancel]
+      rw [this, BHS7.OMS.card_conjSub_eq]
     have hw : w ∈ fixV (S ⊔ B) := by
-      rw [fixV_sup]
+      rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact ⟨hwS, hwB⟩
     have hL₁lt : Nat.card ↥(S ⊔ B) < Nat.card ↥L := by
-      refine FourOneTools.card_lt_of_le_of_ne (sup_le (hSL₀.trans hL₀L) hBL) fun heq => ?_
+      refine card_lt_of_ne (sup_le (hSL₀.trans hL₀L) hBL) fun heq => ?_
       rw [heq, hfLeq] at hw
       exact hwV₀ hw
     have hΛ' := IH A (conjSub y⁻¹ B) hA hAM hB'D hB'M (hcardAB' ▸ hL₁lt)
@@ -123,7 +124,7 @@ theorem caseI_false (h : LocMax P D M) {A B : Subgroup (MulAut V)}
     have hcardV' := hSL'.card_V hn1'
     have hZ : Nat.card (fixV (S ⊔ B)) = Nat.card V₀ := by
       have h1 : S ⊔ B = conjSub y (A ⊔ conjSub y⁻¹ B) := by
-        rw [conjSub_sup, ← hSy, FourTwoTools.conjSub_conjSub_inv]
+        rw [RonanE111.wr_conjSub_sup, ← hSy, E1.conjSub_inv_right_cancel]
       have h2 : Nat.card (fixV (S ⊔ B)) = Nat.card (fixV (A ⊔ conjSub y⁻¹ B)) := by
         rw [h1, conjSub, Glauberman.fixV_map_conj,
           Subgroup.card_map_of_injective y.injective]
@@ -179,7 +180,7 @@ theorem caseI_false (h : LocMax P D M) {A B : Subgroup (MulAut V)}
   · have hBL₀ : B ≤ L₀ := hSB ▸ hS₁.1
     exact hlt.not_ge (sup_le le_sup_left hBL₀)
   · have hprod := h.hyp.card_prod S₁ hS₁D B hB (Ne.symm hSB) hcommS
-    have hfSB : fixV (S₁ ⊔ B) = fixV B := by rw [fixV_sup, ← hfixeq, inf_idem]
+    have hfSB : fixV (S₁ ⊔ B) = fixV B := by rw [RankThree.S4Free.Stell.fixV_sup_eq_inf, ← hfixeq, inf_idem]
     rw [hfSB, hSL.sylow_card hn1 hS₁, hBcard, hq] at hprod
     have h1 := h.hyp.card_eq B hB
     rw [hBcard, hq] at h1

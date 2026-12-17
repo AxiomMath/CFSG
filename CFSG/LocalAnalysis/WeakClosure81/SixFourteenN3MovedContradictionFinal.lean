@@ -110,7 +110,7 @@ lemma mem_fixVSub_transportedAutHom_restrictLinearOf_iff
     simp only [linToMulAut_ofAdd, transportedAutHom_apply] at h1
     exact Multiplicative.ofAdd.injective h1
   rw [← hg, fixVSub_linToMulAut, LinearMap.mem_ker]
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, sub_eq_zero]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, sub_eq_zero]
   rw [hgm m]
   constructor
   · intro h

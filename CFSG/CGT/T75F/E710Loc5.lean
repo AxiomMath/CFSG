@@ -21,7 +21,7 @@ theorem comm_of_sec77 (h77 : Sec77) (hc : Sec6Ctx T T₁ 3 m)
     (hdc : d * (x₀ * z₀) = (x₀ * z₀) * d) : d * x₀ = x₀ * d ∧ d * z₀ = z₀ * d := by
   have hTab := hc.hy.pair.wc.1
   have hd2 : d * d = 1 := mul_self_eq_one_of_mem_classD hTab hdD
-  have hx2 : x₀ * x₀ = 1 := elemAbelian_mul_self hA hx₀
+  have hx2 : x₀ * x₀ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA hx₀
   have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd2
   have hsq : (x₀ * d) ^ 2 ∈ A := by
     have h1 := conj_mem_of_mem_normalizer hdN hx₀
@@ -30,7 +30,7 @@ theorem comm_of_sec77 (h77 : Sec77) (hc : Sec6Ctx T T₁ 3 m)
     rw [this]
     exact A.mul_mem hx₀ h1
   have h4 : (x₀ * d) ^ (2 * 2) = 1 := by
-    have := elemAbelian_mul_self hA hsq
+    have := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA hsq
     rw [← pow_add] at this
     exact this
   have hord4 : orderOf (x₀ * d) ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one h4

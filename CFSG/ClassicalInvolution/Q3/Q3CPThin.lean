@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CPLocC
 public import CFSG.ClassicalInvolution.AschTight.Hall196Idx
 public import CFSG.ClassicalInvolution.Q3.Q3CPNotThin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem modOddIn_eq_top_of_le_sup {X K₂ : Subgroup G} (hK₂X : K₂ ≤ X)
 
 theorem isSylow2In_of_le_sup {X K₂ T : Subgroup G} (hK₂X : K₂ ≤ X)
     (hthin : X ≤ K₂ ⊔ Balance.oddCoreIn X) (hT : IsSylow2In T K₂) : IsSylow2In T X := by
-  obtain ⟨V, hV⟩ := Uniform.exists_isSylow2In X
+  obtain ⟨V, hV⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In X
   have htop := modOddIn_eq_top_of_le_sup hK₂X hthin
   set ρ := QuotientGroup.mk' (classicalInvolutionOddCore ↥X) with hρ
   have hV2 : IsPGroup 2 (V.subgroupOf X) := hV.2.1.comap_subtype
@@ -134,7 +135,7 @@ theorem eq_of_comm (h : ThinData Ω K₁ K₂ z₁ z₂) {x : G} (hx : x ∈ nbr
       _ = x * (x * z₂) * z₂ := by rw [← hc]
       _ = (x * x) * (z₂ * z₂) := by group
       _ = 1 := by rw [hx2, hz2sq, one_mul]
-  have h2 : x * z₂ = 1 := eq_one_of_mem_of_odd_of_sq (Balance.odd_card_oddCoreIn _) h1 hsq
+  have h2 : x * z₂ = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (Balance.odd_card_oddCoreIn _) h1 hsq
   calc x = x * z₂ * z₂⁻¹ := by group
     _ = z₂⁻¹ := by rw [h2, one_mul]
     _ = z₂ := hz2inv

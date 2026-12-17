@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnBlock
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -46,11 +47,6 @@ theorem inter_ne_bot_or {U R : Submodule K V} (hY : Y ≠ ⊥)
   rw [hcon.1, Submodule.mem_bot] at hu
   rw [hcon.2, Submodule.mem_bot] at hr
   exact hy0 (by rw [hu, hr, add_zero])
-
-theorem commutator_self_le {G : Type*} [Group G] (B : Subgroup G) : ⁅B, B⁆ ≤ B :=
-  Subgroup.commutator_le.mpr fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact B.mul_mem (B.mul_mem (B.mul_mem hg hh) (B.inv_mem hg)) (B.inv_mem hh)
 
 theorem bigConcl_of_fixed (S : OrbitData Q p n A Y) (h5 : 5 ≤ n) {D : Subgroup (V ≃ₗ[K] V)}
     {a : V ≃ₗ[K] V} (hE : EndData p (orthDerived Q) A D a)
@@ -99,7 +95,7 @@ theorem bigConcl_of_fixed (S : OrbitData Q p n A Y) (h5 : 5 ≤ n) {D : Subgroup
         (g : V ≃ₗ[K] V) ∈ Subgroup.zpowers a := by
       intro g hg
       refine hE.A_cent g g.2 fun d hd => ?_
-      refine commute_of_fix_orbit hx hmem (hcomm g g.2) ?_ (commutator_self_le _ (hX hd))
+      refine commute_of_fix_orbit hx hmem (hcomm g g.2) ?_ (Subgroup.commutator_le_self _ (hX hd))
       rw [hW]
       intro u hu
       exact congrArg Subtype.val (LinearEquiv.congr_fun (MonoidHom.mem_ker.mp hg) ⟨u, hu⟩)
@@ -175,7 +171,7 @@ theorem bigConcl_of_fixed (S : OrbitData Q p n A Y) (h5 : 5 ≤ n) {D : Subgroup
     rw [hn2, pow_succ] at h1
     have h2 : p ^ (n - 2) ≤ Nat.card KR := Nat.le_of_mul_le_mul_right h1 S.prime.pos
     exact (Nat.pow_le_pow_right S.prime.pos (by omega)).trans h2
-  exact ⟨KR.map A.subtype, isElemAbelian_of_le hE.A_elem hEA, hDeq ▸ hEF, hEA, hEcard⟩
+  exact ⟨KR.map A.subtype, Open.IsElemAbelian.mono hE.A_elem hEA, hDeq ▸ hEF, hEA, hEcard⟩
 
 end Fixed
 

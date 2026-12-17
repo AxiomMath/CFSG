@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Assemble
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveModelBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -24,17 +25,6 @@ theorem u5_center_eq_bot (f : ℕ) (hf : 1 ≤ f) : Subgroup.center (projSU 5 2 
     obtain ⟨x, hx⟩ := exists_ne (1 : projSU 5 2 f)
     exact hx (Subgroup.mem_bot.1 (h2 ▸ Subgroup.mem_top x))
 
-theorem mulAut_congr_conj {G H : Type*} [Group G] [Group H] (ι : G ≃* H) (x : G) :
-    MulAut.congr ι (MulAut.conj x) = MulAut.conj (ι x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem mulAut_congr_trans {G H L : Type*} [Group G] [Group H] [Group L] (e : G ≃* H)
-    (e' : H ≃* L) (α : MulAut G) :
-    MulAut.congr (e.trans e') α = MulAut.congr e' (MulAut.congr e α) := by
-  ext y
-  simp [MulAut.congr_apply]
-
 theorem U5Inndiag_eq (f : ℕ) (hf : 1 ≤ f) : U5Inndiag f = (u5FieldFactor f hf).ker := by
   simp [U5Inndiag, hf]
 
@@ -44,7 +34,7 @@ theorem U5Inn_le_U5Inndiag (f : ℕ) (hf : 1 ≤ f) : U5Inn f ≤ U5Inndiag f :=
       (primeFormFieldFactor (u5FieldData f hf)
         (isPrimeFormGram_one_GL (n := 5) (K := GaloisField 2 (2 * f)))
         (by norm_num) (by omega)).ker := by
-    rw [mulAut_congr_conj, ker_primeFormFieldFactor]
+    rw [congr_conj_eq, ker_primeFormFieldFactor]
     obtain ⟨s, hs⟩ := (mem_inner_primeFormP (u5FieldData f hf) _ _).1
       ⟨u5Equiv f hf z, rfl⟩
     exact ⟨⟨s, s.2.1⟩, hs.symm⟩
@@ -75,10 +65,10 @@ theorem u5Model : U5Model := by
     ext α
     constructor
     · rintro ⟨β, ⟨x, rfl⟩, rfl⟩
-      exact ⟨ι x, (mulAut_congr_conj ι x).symm⟩
+      exact ⟨ι x, (congr_conj_eq ι x).symm⟩
     · rintro ⟨y, rfl⟩
       obtain ⟨x, rfl⟩ := ι.surjective y
-      exact ⟨MulAut.conj x, ⟨x, rfl⟩, mulAut_congr_conj ι x⟩
+      exact ⟨MulAut.conj x, ⟨x, rfl⟩, congr_conj_eq ι x⟩
   have hDg : (U5Inndiag f).map θ.toMonoidHom ≤ Hyp.Dlin h := by
     rintro _ ⟨α, hα, rfl⟩
     have hα' : α ∈ (u5FieldFactor f hf).ker := by
@@ -90,7 +80,7 @@ theorem u5Model : U5Model := by
     obtain ⟨A, hA⟩ := hα1
     have h2 : θ α = linearSimAut h (by norm_num : 1 ≤ 2) le_rfl
         (KCEvenUnitaryFiveBridge.toSimilitude h hR A) := by
-      rw [hθ, hι, mulAut_congr_trans, ← hA]
+      rw [hθ, hι, congr_trans_apply, ← hA]
       exact KCEvenUnitaryFiveBridge.mulAut_congr_conj_eq h hR A
     change θ α ∈ Hyp.Dlin h
     rw [h2]

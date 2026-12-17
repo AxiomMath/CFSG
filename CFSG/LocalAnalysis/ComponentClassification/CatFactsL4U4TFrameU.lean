@@ -22,7 +22,7 @@ theorem eigen_data (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 4) (Fin 4) F} (hXX : X 
   classical
   set T := Matrix.toLin' X with hT
   have hTT : ∀ v, T (T v) = v := fun v => by
-    rw [hT, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hXX,
+    rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hXX,
       Matrix.one_mulVec]
   have hc := isCompl_ker_of_sq h2 hTT
   refine ⟨hc, ?_⟩
@@ -37,11 +37,11 @@ theorem eigen_data (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 4) (Fin 4) F} (hXX : X 
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := CatFactsL4U4.det_eq_of_isCompl_smul hc hTp hTm
-  have hdX : LinearMap.det T = 1 := by rw [hT, LinearMap.det_toLin', hdet]
+  have hdX : LinearMap.det T = 1 := by rw [hT, Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
   rw [hdX, one_pow, one_mul] at hdetT
   have hsum := Submodule.finrank_add_eq_of_isCompl hc
   rw [Module.finrank_fin_fun] at hsum
-  have hXv : ∀ v, X *ᵥ v = T v := fun v => by rw [hT, Matrix.toLin'_apply]
+  have hXv : ∀ v, X *ᵥ v = T v := fun v => by rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hdp : Module.finrank F Vp ≠ 0 := by
     intro h0
     apply hm1
@@ -108,7 +108,7 @@ theorem exists_orthonormal_eigenframe (hp2 : p ≠ 2) (X : unitarySU p f K 4)
       ((X : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * Q = Q * X1 (1 : K) := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set M := ((X : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) with hM
   obtain ⟨hdet, hU⟩ := (mem_unitarySU_iff h).1 X.2
   obtain ⟨hc, hdp, hdm⟩ := eigen_data h2K hXX hdet h1 hm1
@@ -120,11 +120,11 @@ theorem exists_orthonormal_eigenframe (hp2 : p ≠ 2) (X : unitarySU p f K 4)
   rw [← hVm] at hdm
   have hMp : ∀ v ∈ Vp, M *ᵥ v = v := fun v hv => by
     rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hT,
-      Matrix.toLin'_apply] at hv
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
     exact hv
   have hMm : ∀ v ∈ Vm, M *ᵥ v = -v := fun v hv => by
     rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
-      add_eq_zero_iff_eq_neg, hT, Matrix.toLin'_apply] at hv
+      add_eq_zero_iff_eq_neg, hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
     exact hv
   have hsym : ∀ v w, stdHermForm h 4 v w = 0 → stdHermForm h 4 w v = 0 := by
     intro v w hvw
@@ -221,7 +221,7 @@ theorem exists_frame_t2_U4 (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (X : unitarySU p
         (R : Matrix (Fin 4) (Fin 4) K) * X1 (1 : K) := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨Q, hQu, hXQ⟩ := exists_orthonormal_eigenframe h hp2 X hXX h1 hm1
   obtain ⟨l, hl⟩ : ∃ l : K, l ^ 2 = -1 := by
     let : Fintype K := Fintype.ofFinite K

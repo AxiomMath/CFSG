@@ -8,7 +8,7 @@ namespace CFSG.KS.PK
 
 open CFSG.Certificates
 
-private theorem rt_base_get {n : ℕ} {Q Q' : RawSchreierDatum n}
+public theorem rt_base_get {n : ℕ} {Q Q' : RawSchreierDatum n}
     (hbase : Q.base.toList = Q'.base.toList) (i : Fin Q.baseCount) (i' : Fin Q'.baseCount)
     (h : i.val = i'.val) : Q.base.get i = Q'.base.get i' := by
   have h1 : Q.base.toList[i.val]'(by simp) = Q'.base.toList[i'.val]'(by simp) := by

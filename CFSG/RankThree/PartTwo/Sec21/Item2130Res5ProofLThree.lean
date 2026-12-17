@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res3ProofTypes
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem412
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
 
 public section
 
@@ -130,7 +131,7 @@ theorem item2130TypesLThree_of (h41 : Sec4.Item4_1LargePrime) (hB : Item2130Case
     exact SetLike.coe_injective hset.symm
   have hG4 := hcfg.pair.standing.toTheoremFourHyp
   have hΛ : SectionFourHyp ↥(Y ⊔ A) := hG4.sectionFourHyp
-    (fun htop => centralizer_ne_top hG4 hb1 (eq_top_iff.mpr (htop ▸ sup_le hYC hAC)))
+    (fun htop => Sec17.Proof1711.centralizer_ne_top hG4 hb1 (eq_top_iff.mpr (htop ▸ sup_le hYC hAC)))
   obtain ⟨Φ₀, hΦ₀⟩ := exists_lEquiv hAL
   have hX : SectionFourHyp (QuotX Y A) := sectionFourHyp_quotX h41 hΛ hA hAL Φ₀ hq
   have hq₁ : IsQuasisimple (lOne Y A) := LocalCores.isQuasisimple_of_mulEquiv Φ₀ hq
@@ -158,7 +159,7 @@ theorem item2130TypesLThree_of (h41 : Sec4.Item4_1LargePrime) (hB : Item2130Case
     exact (hNF a haA).1 (inducesStdKind_of_lOne hAL hΦ₀ haA hk)
   obtain ⟨p, e, hp, he, hSL' | hL'⟩ := hSL
   ·
-    have hSL₁ : Sec4.IsSLThreePi (lOne Y A) := ⟨p ^ e, isSLThreePiAt_of_mulEquiv Φ₀ hSL'⟩
+    have hSL₁ : Sec4.IsSLThreePi (lOne Y A) := ⟨p ^ e, Sec12.isSLThreePiAt_congr Φ₀ hSL'⟩
     rcases Sec4.rank3II_4_11 (QuotX Y A) hX (lOne Y A) (normal_lOne hAL) hSL₁ hq₁ (aOne Y A)
         hmax (by omega) _ hb₁ hCA₁ with
       ⟨-, -, hTC'⟩ | ⟨-, hH'⟩ | ⟨-, -, a, haA, ha3, -⟩ | ⟨-, σ, hσ, hσf, -⟩ | ⟨h81, -⟩ |
@@ -176,7 +177,7 @@ theorem item2130TypesLThree_of (h41 : Sec4.Item4_1LargePrime) (hB : Item2130Case
     · exact (hfield σ hσ hσf).elim
   ·
     have hL₁ : ∃ (p e : ℕ) (_ : Fact p.Prime), 1 ≤ e ∧ Sec4.IsoLThreePi (lOne Y A) p e :=
-      ⟨p, e, hp, he, isoLThreePi_of_mulEquiv Φ₀ hL'⟩
+      ⟨p, e, hp, he, Sec15.isoLThreePi_of_mulEquiv' Φ₀ hL'⟩
     rcases Sec4.rank3II_4_12 (QuotX Y A) hX (lOne Y A) (normal_lOne hAL) hL₁ hq₁ (aOne Y A)
         hmax (by omega) _ hb₁ hCA₁ with
       ⟨-, hsup, -⟩ | ⟨-, hTC'⟩ | ⟨-, ⟨a, haA, ha3⟩, -⟩ | ⟨h81, -⟩

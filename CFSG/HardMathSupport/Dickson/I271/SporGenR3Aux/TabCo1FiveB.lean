@@ -5,9 +5,13 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Tree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Bound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveBAbs
-public import Certificates.Certificate17325
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.Co1OuterImage
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.Co1B.C17325
+public import Certificates.Data.TabCo1FiveB
+public meta import Certificates.Data.TabCo1FiveB
 
 public section
 
@@ -112,7 +116,7 @@ theorem fiveB_data :
       Nat.card ↥(Subgroup.centralizer ({k} : Set GL24) ⊓ GA) ≤ 36000 ∧
       Nat.card ↥(Subgroup.centralizer ({k, x₁, y₁, τ * x₁ * τ⁻¹, τ * y₁ * τ⁻¹} : Set GL24) ⊓
         GA) ≤ 5 := by
-  have h := (Certificates.certificate17325 : fiveBCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17325.c17325 : fiveBCheck () = true)
   simp only [fiveBCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc] at h
   obtain ⟨hD, hwk, hw1, hkrep, hk5, hk1, hkx, hky, hkt, htt, hc1, hc2, hc3, hc4, hLok, hLsz,
@@ -153,10 +157,6 @@ section Good
 theorem goodSpor_alt5 : GoodSpor 5 [.J2] ↥(alternatingGroup (Fin 5)) :=
   Or.inl (Or.inr ⟨5, le_rfl, by norm_num, dvd_rfl, ⟨MulEquiv.refl _⟩⟩)
 
-theorem card_alt5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 end Good
 
 section RkJ2
@@ -178,7 +178,7 @@ theorem rkSpor_J2_of_card_lt {T : Type} [Group T] [Finite T] (h : Nat.card T < 6
     omega
 
 theorem rkSpor_alt5 : RkSpor 5 [.J2] ↥(alternatingGroup (Fin 5)) :=
-  rkSpor_J2_of_card_lt (by rw [card_alt5]; norm_num)
+  rkSpor_J2_of_card_lt (by rw [card_alternatingGroup_fin_five]; norm_num)
 
 end RkJ2
 
@@ -187,7 +187,7 @@ section Final
 
 theorem tabCo1_fiveB (x : ↥GA) (hx : MRep repD1 (x : GL24)) :
     MultiShapeAt 5 (GoodSpor 5 [.J2]) (RkSpor 5 [.J2]) x := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   obtain ⟨k, x₁, y₁, τ, hk, -, hx₁, hy₁, hτ, hk5, hk1, hkx, hky, hkt, htt, hc1, hc2, hc3, hc4,
     hL, hX, hY, hE, hCbd, hpt⟩ := fiveB_data
   exact multiShapeAt_A5A5_of_data (fun _ _ _ _ e h => GoodSpor.of_equiv e h)

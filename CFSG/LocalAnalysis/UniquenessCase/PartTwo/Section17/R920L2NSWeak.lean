@@ -17,7 +17,7 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem isCyclic_sylow_three_of_isL2 {L : Subgroup G} {n : ℕ}
+public theorem isCyclic_sylow_three_of_isL2 {L : Subgroup G} {n : ℕ}
     (hL2 : IsL2 (Bar2 L) n) (T : Sylow 3 ↥L) : IsCyclic ↥(T : Subgroup ↥L) := by
   have hrank : CFSG.pRank 3 ↥L ≤ 1 := by
     rw [CFSG.Foundations.SteinbergCA.pRank_coe_eq_open_pRank Nat.prime_three L]
@@ -102,7 +102,7 @@ private theorem false_of_kf7Use_of_isL2 {D : Data G} (hKF7 : KF7Use D)
         (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H)))) :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
         (Subgroup.inclusion_injective hle)
-    exact uc22p22a_qs_not_solvable hL.2.2 (Group.isSolvable_of_surjective hf)
+    exact AGLEmbedding.LeviBlock.spFlag_not_isSolvable hL.2.2 (Group.isSolvable_of_surjective hf)
   · have : Group.IsPerfect (Bar2 L) := Group.isPerfect_def.mpr hL.2.2.1
     obtain ⟨P, hPperf, hPmap⟩ := exists_perfect_map_eq_top f hf
     let M' := ((L.subgroupOf H).map (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H)))
@@ -155,7 +155,7 @@ theorem map_conj_eq_of_le_of_isL2 {D : Data G} (h82 : F08.R82 D) (hSg : UC6S846.
     exact orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective x
   have hc : Subgroup.center (Bar2 L) = ⊥ := by
     have : IsSimpleGroup (Bar2 L) := isSimpleGroup_bar2_of_isL2_or_isSz (Or.inl hL2)
-    exact uc22p21k_center_eq_bot hL.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hrank : 2 ≤ CFSG.Open.pRank p (H ⊓ D.M) :=
     two_le_pRank_of_pair hpp hp2 hL hL'C hLne.symm hc
       inf_le_right hxL (Subgroup.mem_map.2 ⟨x, hxL, rfl⟩)

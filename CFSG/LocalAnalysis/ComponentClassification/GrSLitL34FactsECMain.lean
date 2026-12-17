@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECO82
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECU42
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECL34
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Reduce
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -19,7 +20,7 @@ theorem evenLieOuterCoverFact_of_multipliers
   intro G _ _ hq hO hZ t n f hL τ hτ hτo p m _ hp2 _ h16 K hK _ hKL
   have : Group.IsPerfect G := hq.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (N36.center_isPGroup hO)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO)
   have hk0 : k ≠ 0 := by
     rintro rfl
     exact hZ (Subgroup.card_eq_one.mp (by rw [hk, pow_zero]))
@@ -28,7 +29,7 @@ theorem evenLieOuterCoverFact_of_multipliers
   have hLbar : Blueprint.LieModel (↥(K.map (QuotientGroup.mk' (center G))) ⧸
       pPrimeCore 2 ↥(K.map (QuotientGroup.mk' (center G)))) .PSL 2 p m := by
     obtain ⟨e⟩ := N36.nonempty_equiv_bar hKZ
-    exact GSThmB.OddQuot.lieModel_of_equiv
+    exact Blueprint.LieModel.of_mulEquiv
       (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e) hKL
   have key : NoOddPSL2 (G ⧸ center G) → False := fun hY =>
     false_of_noOddPSL2 hY (N36.orderOf_quotAut_eq_two hq hτ)
@@ -47,7 +48,7 @@ theorem evenLieOuterCoverFact_of_multipliers
   · exact Or.inr ((SymmetricLocal.lie_model_linear_four_two_iff _).mp hL)
   · exfalso
     have hZ2 : Nat.card (center G) = 2 := Nat.dvd_antisymm (card_center_dvd_U42 hGA hq hL) h2
-    have := isSimpleGroup_of_lieModel_psl2 hKL
+    have := Blueprint.LieModel.isSimpleGroup_psl_two hKL
     exact false_of_U42_cover hq hZ2 hL hKZ (nonabelian_of_lieModel_psl2 hKL)
   · exact (key (noOddPSL2_Sp62 hL)).elim
   · exact (key (noOddPSL2_G2 hL)).elim

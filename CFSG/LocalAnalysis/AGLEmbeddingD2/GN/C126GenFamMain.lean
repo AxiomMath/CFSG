@@ -33,12 +33,12 @@ theorem exists_genFamData {H T M V : Subgroup G} (hV : IsElemAbelian 2 V)
     exact le_iSup₂ (f := fun L _ => L) L hL
   have hNL : autI hV (thompsonJ H) ≤ Subgroup.normalizer (L : Set (MulAut (IntMod V hV))) := by
     rw [hJH]
-    have := iSup_inf_le_normalizer' I hcomm hL (le_refl L) ⊤
+    have := C126.A5.iSup_inf_le_normalizer I hcomm hL (le_refl L) ⊤
       (by simpa using Subgroup.le_normalizer)
     simpa using this
   have hTs : IsSylowTwoOf (autI hV T) (autI hV H) := isSylowTwoOf_autI hV hHN hmin.isSylow
   have hNH : autI hV (thompsonJ H) ≤ autI hV H := autI_mono hV (thompsonJ_le_self H)
-  have hHsN := autI_le_normalizer_autI' hV (B6.le_normalizer_thompsonJ H)
+  have hHsN := C124.L2.autI_le_normalizer_of_le_normalizer hV (B6.le_normalizer_thompsonJ H)
   have hSylN : IsSylowTwoOf (autI hV T ⊓ autI hV (thompsonJ H)) (autI hV (thompsonJ H)) :=
     B6.isSylowTwoOf_inf_normal hTs hNH hHsN
   have hSylL : IsSylowTwoOf (autI hV T ⊓ L) L := by
@@ -185,7 +185,7 @@ theorem exists_genFamData {H T M V : Subgroup G} (hV : IsElemAbelian 2 V)
     obtain ⟨hxL, hxN⟩ := key x hx
     exact mem_normalizer_map_embL hxL hxN
   have hJTC : autI hV (thompsonJ T) ≤ Subgroup.normalizer (C : Set (MulAut (IntMod V hV))) :=
-    hJTeq.le.trans (iSup_inf_le_normalizer' I hcomm hL hCL (autI hV (thompsonJ T)) hWstN)
+    hJTeq.le.trans (C126.A5.iSup_inf_le_normalizer I hcomm hL hCL (autI hV (thompsonJ T)) hWstN)
   have hDtop : D ⊔ Subgroup.closure {c3 a b p} = ⊤ :=
     sup_c3_eq_top hm D hDcard hab hap hpD hswD
   refine ⟨m, hm, ⟨⟨hN5, hNodd, L, θ, β, hβ, a, b, p, hab, hbp, hap, C, ?_, hCL, hCθ, hLN, hNL, hJTC,

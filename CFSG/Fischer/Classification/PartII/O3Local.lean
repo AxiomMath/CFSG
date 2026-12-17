@@ -53,9 +53,6 @@ end C3
 
 section Star
 
-theorem commute_of_mem_localGroup_self {d g : X} (hg : g ∈ LocalGroup E d) : g * d = d * g :=
-  commute_of_mem_localGroup (fun _ hf => hf.2.2) hg
-
 end Star
 
 section S4
@@ -120,17 +117,6 @@ theorem Pair.commute_conj_of_commute (hP : Pair X E)
 end S4
 
 section Extract
-
-theorem eq_one_of_isPGroup_three {H : Type*} [Group H] {Q : Subgroup H} (hQ : IsPGroup 3 Q)
-    {q : H} (hq : q ∈ Q) (h2 : q * q = 1) : q = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨q, hq⟩
-  have h1 : orderOf (⟨q, hq⟩ : Q) ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2' : orderOf (⟨q, hq⟩ : Q) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa [sq] using h2))
-  have hcop : Nat.Coprime (3 ^ k) 2 := Nat.Coprime.pow_left k (by norm_num)
-  have h1' : orderOf (⟨q, hq⟩ : Q) = 1 :=
-    Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd h1 h2')
-  exact congrArg Subtype.val (orderOf_eq_one_iff.1 h1')
 
 end Extract
 

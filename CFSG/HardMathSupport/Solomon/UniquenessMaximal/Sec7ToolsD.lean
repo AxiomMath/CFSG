@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.UniqDefs
 import CFSG.RankThree.PartTwo.KFacts.L34Aut
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,31 +34,6 @@ theorem conj_mem_commutator_of_mem_left {z : G} (hz : z ∈ A) {x : G} (hx : x �
   · have : z * u⁻¹ * z⁻¹ = (z * u * z⁻¹)⁻¹ := by group
     rw [this]; exact inv_mem hu
 
-theorem conj_mem_commutator_of_mem_right (hC : C ≤ Subgroup.normalizer (A : Set G)) {g : G}
-    (hg : g ∈ C) {x : G} (hx : x ∈ ⁅A, C⁆) : g * x * g⁻¹ ∈ ⁅A, C⁆ := by
-  rw [Subgroup.commutator_def] at hx ⊢
-  refine Subgroup.closure_induction
-    (p := fun x _ => g * x * g⁻¹ ∈ Subgroup.closure {g | ∃ g₁ ∈ A, ∃ g₂ ∈ C, ⁅g₁, g₂⁆ = g})
-    (fun y hy => ?_) (by simp [one_mem]) (fun u v _ _ hu hv => ?_) (fun u _ hu => ?_) hx
-  · obtain ⟨a, ha, c, hc, rfl⟩ := hy
-    have h1 : g * ⁅a, c⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * c * g⁻¹⁆ := by
-      simp only [commutatorElement_def]; group
-    rw [h1]
-    exact Subgroup.subset_closure ⟨g * a * g⁻¹, (Subgroup.mem_normalizer_iff.mp (hC hg) a).mp ha,
-      g * c * g⁻¹, mul_mem (mul_mem hg hc) (inv_mem hg), rfl⟩
-  · have : g * (u * v) * g⁻¹ = (g * u * g⁻¹) * (g * v * g⁻¹) := by group
-    rw [this]; exact mul_mem hu hv
-  · have : g * u⁻¹ * g⁻¹ = (g * u * g⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem hu
-
-theorem commutator_le_left (hC : C ≤ Subgroup.normalizer (A : Set G)) : ⁅A, C⁆ ≤ A := by
-  rw [Subgroup.commutator_def, Subgroup.closure_le]
-  rintro _ ⟨a, ha, c, hc, rfl⟩
-  have h1 : c * a⁻¹ * c⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hC hc) a⁻¹).mp (inv_mem ha)
-  have : ⁅a, c⁆ = a * (c * a⁻¹ * c⁻¹) := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact mul_mem ha h1
-
 theorem commutator_mem_commutator_commutator [Finite G] (hA3 : ¬ 3 ∣ Nat.card A)
     (hC : C ≤ Subgroup.normalizer (A : Set G)) {c : G} (hc : c ∈ C)
     (hc3 : IsPGroup 3 (Subgroup.zpowers c)) {a : G} (ha : a ∈ A) :
@@ -64,7 +41,7 @@ theorem commutator_mem_commutator_commutator [Finite G] (hA3 : ¬ 3 ∣ Nat.card
   classical
   have := Fintype.ofFinite G
   set X : Subgroup G := ⁅A, C⁆ with hX
-  have hXA : X ≤ A := commutator_le_left hC
+  have hXA : X ≤ A := comm_le_of_le_normalizer hC
   have hX3 : ¬ 3 ∣ Nat.card X := fun h => hA3 (h.trans (Subgroup.card_dvd_of_le hXA))
   obtain ⟨k, hk⟩ := hc3.exists_card_eq
   rw [Nat.card_zpowers] at hk
@@ -130,7 +107,7 @@ theorem commutator_commutator_eq {G : Type*} [Group G] [Finite G] {A C : Subgrou
     (hA3 : ¬ 3 ∣ Nat.card A) (hC : C ≤ Subgroup.normalizer (A : Set G))
     (hgen : C = Subgroup.closure {c : G | c ∈ C ∧ IsPGroup 3 (Subgroup.zpowers c)}) :
     ⁅⁅A, C⁆, C⁆ = ⁅A, C⁆ := by
-  apply le_antisymm (Subgroup.commutator_mono (commutator_le_left hC) le_rfl)
+  apply le_antisymm (Subgroup.commutator_mono (comm_le_of_le_normalizer hC) le_rfl)
   have hall : ∀ c ∈ C, ∀ a ∈ A, ⁅a, c⁆ ∈ ⁅⁅A, C⁆, C⁆ := by
     intro c hc
     have hc' : c ∈ Subgroup.closure {c : G | c ∈ C ∧ IsPGroup 3 (Subgroup.zpowers c)} := by

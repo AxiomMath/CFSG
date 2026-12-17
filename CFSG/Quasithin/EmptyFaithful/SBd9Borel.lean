@@ -99,24 +99,6 @@ theorem MI_le_normalizer_Yp (c : CtxComp2 T Mc M V₁ V₂ Yp I L t) :
   have : x ∈ I ⊓ Subgroup.normalizer (Yp : Set G) := by rw [c.facts.norm_eq]; exact hx
   exact this.2
 
-theorem pow72_mem_centralizer (hh : Hyp15310 G T Mc M V₁ V₂ Yp t) {g : G} (hg : g ∈ M) :
-    g ^ 72 ∈ Subgroup.centralizer (VZ T M : Set G) := by
-  obtain ⟨hV, L₁, L₂, tb, hS, -⟩ := hh.decomp.model
-  have hcard : Nat.card ↥(autI hV M) = 72 := hS.card_X
-  have hgN : g ∈ Subgroup.normalizer (VZ T M : Set G) := hh.hyp.le_normalizer hg
-  have hmem : convI hV ⟨g, hgN⟩ ∈ autI hV M := convI_mem_autI hV hg hgN
-  have h1 : (⟨convI hV ⟨g, hgN⟩, hmem⟩ : ↥(autI hV M)) ^ 72 = 1 := by
-    rw [← hcard]
-    exact pow_card_eq_one'
-  have h2 : convI hV ⟨g, hgN⟩ ^ 72 = 1 := by
-    have := congrArg Subtype.val h1
-    simpa using this
-  have h3 : convI hV ((⟨g, hgN⟩ : ↥(Subgroup.normalizer (VZ T M : Set G))) ^ 72) = 1 := by
-    rw [map_pow]
-    exact h2
-  have h4 := (convI_eq_one_iff hV _).mp h3
-  simpa using h4
-
 
 omit [Finite G] in
 theorem VZ_le_Sgp153 [Finite G] (hh : Hyp15310 G T Mc M V₁ V₂ Yp t) : VZ T M ≤ Sgp153 T V₁ := by

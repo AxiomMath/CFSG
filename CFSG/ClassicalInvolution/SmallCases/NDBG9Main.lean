@@ -1,10 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBG9Cover
-public import CFSG.ClassicalInvolution.SmallCases.NDBG5Use
 public import CFSG.ClassicalInvolution.SmallCases.NDBG6Main
 public import CFSG.ClassicalInvolution.SmallCases.NDBG8
-public import CFSG.ClassicalInvolution.SmallCases.NDBCThird
 public import CFSG.ClassicalInvolution.SmallCases.NDBD4Final
 public import CFSG.ClassicalInvolution.SmallCases.NDBE7Frame
 public import CFSG.ClassicalInvolution.Asc77.WP3S28WBoot
@@ -88,6 +86,9 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 import CFSG.ClassicalInvolution.AschTight.Sec7L98J
 import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
+public import CFSG.ClassicalInvolution.SmallCases.NDB5eMain
+public import CFSG.ClassicalInvolution.SmallCases.NDBG5Frame
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -111,7 +112,7 @@ theorem twinFrames_weak : Asc77.FrameExistsOnE p f (TwinShapeWeakPred (p := p) (
   twinFrame_exists_on_weak
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_of (Asc77.T3CII.T3U.twinSmallInner_proved' (p := p))
+    (Asc77.twinFrameHyp51_of (Asc77.T7K.twinSmallInner_K (p := p))
       (Asc77.twinSmallOuter_of_d4 (G2D4Models.Twin.twinSmallOuterD4_of_fixLift p
         (fun e => G2D4Models.Twin.d4FixLift_proved (p := p) (f := e))))
       Asc77.g2d4VertexExcl_proved)
@@ -130,7 +131,7 @@ theorem noDataP1D_of_coverX (hcov : NoDataShapeCoverX p f)
     by_contra hn
     exact hcon ⟨L, hL, w, hw, hn⟩
   have hSL := hS.of_mem hL hw
-  have e := conjClass_eq_of_mem hL
+  have e := RouteD.conjClass_eq_of_mem hL
   obtain ⟨L₀, z₀, A, S, a, hfr, hA⟩ : ∃ (L₀ : Subgroup G) (z₀ : G) (A : Subgroup G)
       (S : Set (Subgroup G)) (a : G),
       Asc77.FuzzyFrameDataStarE p f (𝒞 L) L₀ z₀ A S a ∧ Asc77.Hyp51 A := by

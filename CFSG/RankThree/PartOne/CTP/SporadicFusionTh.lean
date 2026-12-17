@@ -10,13 +10,8 @@ namespace CFSG.RankThree.PartOne.CTP
 
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.PartOne.CTP.Fus CFSG.Blueprint
 
-theorem th_fus_check :
-    fusCheck (ops2 248) NativeSporadic.ThSeed1 NativeSporadic.ThSeed2 thFusN thFusProg thFus =
-      true :=
-  Certificates.certificate14958
-
 theorem fusionGenerationOf_Th :
     FusionGenerationOf NativeSporadic.Th 7 :=
-  fusionGenerationOf_of_check (spec2 248) (D := thFus) (by show Nat.Prime 7; norm_num) th_fus_check
+  fusionGenerationOf_of_check (spec2 248) (D := thFus) (by show Nat.Prime 7; norm_num) Certificates.certificate14958
 
 end CFSG.RankThree.PartOne.CTP

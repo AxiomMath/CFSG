@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NMisc
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NConj
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NS1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,9 +26,9 @@ theorem conj_E_cases {g : X} (hg : g ∈ normalizer (S.TE : Set X)) :
       (S.E yi).map (MulAut.conj g).toMonoidHom = S.E S.y ∨
         (S.E yi).map (MulAut.conj g).toMonoidHom = S.E (S.x * S.y) := by
     intro yi hyi hyi2 hyiB
-    refine eq_E_of_card S ?_ (elem_map (elem_E S hyi hyi2) g) ?_
+    refine eq_E_of_card S ?_ (ElemAbelianTwo.map_conj (elem_E S hyi hyi2) g) ?_
     · rintro _ ⟨a, ha, rfl⟩
-      exact TE_le_T S ((mem_normalizer_iff.mp hg a).mp (E_le_TE S hyi ha))
+      exact KD8ab.TE_le_T S ((mem_normalizer_iff.mp hg a).mp (E_le_TE S hyi ha))
     · rw [card_map_of_injective hinj, card_E S hyi hyi2 hyiB]
   have hne : (S.E S.y).map (MulAut.conj g).toMonoidHom ≠
       (S.E (S.x * S.y)).map (MulAut.conj g).toMonoidHom := fun h' =>
@@ -38,22 +39,6 @@ theorem conj_E_cases {g : X} (hg : g ∈ normalizer (S.TE : Set X)) :
   · exact Or.inl ⟨h1, h2⟩
   · exact Or.inr ⟨h1, h2⟩
   · exact absurd (h1.trans h2.symm) hne
-
-theorem mem_normalizer_iff_map {g : X} {E : Subgroup X} :
-    g ∈ normalizer (E : Set X) ↔ E.map (MulAut.conj g).toMonoidHom = E := by
-  constructor
-  · intro hg
-    apply le_antisymm
-    · rintro _ ⟨e, he, rfl⟩
-      exact (mem_normalizer_iff.mp hg e).mp he
-    · intro e he
-      refine ⟨g⁻¹ * e * g, ?_, by simp [mul_assoc]⟩
-      have := (mem_normalizer_iff.mp (inv_mem hg) e).mp he
-      simpa using this
-  · intro h
-    refine mem_normalizer_of_conj_mem fun e he => ?_
-    rw [← h]
-    exact ⟨e, he, rfl⟩
 
 theorem mem_normalizer_E₁_iff {g : X} (hg : g ∈ normalizer (S.TE : Set X)) :
     g ∈ normalizer (S.E S.y : Set X) ↔ g ∈ normalizer (S.E (S.x * S.y) : Set X) := by
@@ -96,7 +81,7 @@ theorem relIndex_R {T₁ : Subgroup X} (h4 : S.Sec4 T₁) :
 theorem hyp_of_sec4 {T₁ : Subgroup X} (h4 : S.Sec4 T₁) :
     Hyp S (T₁ ⊓ normalizer (S.E S.y : Set X)) := by
   set R := T₁ ⊓ normalizer (S.E S.y : Set X) with hR
-  have hTE : S.TE ≤ R := le_inf ((TE_le_T S).trans h4.le) (TE_le_normalizer_E₁ S)
+  have hTE : S.TE ≤ R := le_inf ((KD8ab.TE_le_T S).trans h4.le) (TE_le_normalizer_E₁ S)
   have hcard : Nat.card R = 4 * Nat.card S.TE := by
     have h1 := relIndex_mul_card R T₁
     have hRT : R ⊓ T₁ = R := inf_of_le_left inf_le_left
@@ -125,7 +110,7 @@ theorem T₁_eq_sup {T₁ : Subgroup X} (h4 : S.Sec4 T₁) :
   rw [relIndex_R h4] at hmul
   have hne : R.relIndex K ≠ 1 := by
     intro h
-    have := relIndex_eq_one.mp h (mem_sup_left (d_mem_T S) : S.d ∈ K)
+    have := relIndex_eq_one.mp h (Subgroup.mem_sup_left (d_mem_T S) : S.d ∈ K)
     exact d_not_mem_TE S (mem_TE_of_mem_normalizer_E₁ S (d_mem_T S) (mem_inf.mp this).2)
   have h2 : K.relIndex T₁ = 1 := by
     rcases Nat.eq_zero_or_pos (R.relIndex K) with h0 | hpos
@@ -216,7 +201,7 @@ noncomputable def toSec6 (h4 : S.Sec4 T₁) : S.Sec6 T₁ I.yi I.ki I.ui where
     calc T₁ = A.T ⊔ (T₁ ⊓ normalizer (S.E S.y : Set X)) := T₁_eq_sup h4
       _ = A.T ⊔ (S.TE ⊔ zpowers D.v ⊔ zpowers D.w₁) := by rw [← D.T₁_eq Rl]
       _ = A.T ⊔ zpowers D.v ⊔ zpowers D.w₁ := by
-          rw [← sup_assoc, ← sup_assoc, sup_eq_left.mpr (TE_le_T S)]
+          rw [← sup_assoc, ← sup_assoc, sup_eq_left.mpr (KD8ab.TE_le_T S)]
   R₁_le := (inf_normalizer_le h4 I).trans D.T₁_le
   Q₁_eq := rfl
   Q0_le := D.Q0_le

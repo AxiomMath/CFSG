@@ -109,7 +109,7 @@ theorem diagUnits_conj_blockHom (a b c : Kˣ) (B : GL (Fin 2) K) :
       mul_inv_cancel, mul_one]
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_blockHom, coe_blockHom, hdet,
-    Sec12.KS128Move.diagUnits_inv, coe_diagUnits, coe_diagUnits]
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, coe_diagUnits, coe_diagUnits]
   have hinv : (((diagOne (c * b⁻¹))⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       diagonal ![1, (((c * b⁻¹)⁻¹ : Kˣ) : K)] := rfl
   simp only [Units.val_mul, coe_diagOne, hinv]
@@ -212,7 +212,7 @@ theorem CentConfig.false_of_quaternion (hK : PiField false p f K)
     intro x
     obtain ⟨y, -, ⟨a, b, c, rfl⟩, hyx⟩ := hdiag x
     obtain ⟨l, hl⟩ := pow_three_mem_scalars hK hq hq2 (hc.pow_three x) hyx
-    rw [Sec12.KS128Move.diagUnits_pow, Sec12.KS128Move.scalar_eq_diagUnits,
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits,
       Sec12.KS128Move.diagUnits_eq_iff] at hl
     have hcb : (c * b⁻¹) ^ 3 = 1 := by rw [mul_pow, inv_pow, ← hl.2.2, hl.2.1, mul_inv_cancel]
     obtain ⟨m, hm, hmc⟩ := eq_pow_of_pow_three hτu3 hτu1 hcb

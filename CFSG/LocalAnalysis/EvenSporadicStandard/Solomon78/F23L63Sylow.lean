@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23L63Frame
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueIndex
 public import CFSG.Sporadic.FischerOddCore.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUnique
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -192,7 +193,7 @@ theorem frameE_isE : IsE (frameE : Subgroup J) := ⟨frameE_sq, frameE_card⟩
 theorem not_dvd_index_centralizer {q : J} (hq : q ∈ D23) :
     ¬ 2 ∣ (centralizer ({q} : Set J)).index := by
   have h := Subgroup.card_mul_index (centralizer ({q} : Set J))
-  rw [CFSG.Sporadic.FischerOddCore.card_centralizer_of_isConj (hq : IsConj d q),
+  rw [fi_card_centralizer_of_isConj (hq : IsConj d q),
     card_centralizer_d, card_J] at h
   omega
 

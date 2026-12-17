@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.Sec4CaseIFinal
 public import CFSG.CGT.Timmesfeld75.Sec4CaseINormal
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIPGroup
 public import CFSG.CGT.Timmesfeld75.Sec4CaseITheoremX
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -77,7 +78,7 @@ theorem Sec4Hyp.closure_inter_sec4E_eq
     (fun s hs d hd => ⟨U.mul_mem (U.mul_mem hs hd.1) (U.inv_mem hs),
       sec4E_conj hd.2 (hUN hs)⟩) hRU hR hne
   obtain ⟨n, hn, d, hdD, hdR, rfl⟩ := hxE
-  have hxD : n * d * n⁻¹ ∈ classD T := conj_mem_classD hdD n
+  have hxD : n * d * n⁻¹ ∈ classD T := classD_conj_mul hdD n
   have hxT : n * d * n⁻¹ ∈ Subgroup.normalizer (T : Set G) := hUN hxU
   have hxN' := h.mem_normalizer_sec4N hxN hxT
   obtain ⟨t, htT, htL, hact, hlt⟩ :=

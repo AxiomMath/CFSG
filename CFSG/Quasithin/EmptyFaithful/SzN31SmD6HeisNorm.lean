@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6HeisSD
 public import CFSG.Quasithin.Background.G11Defs
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6HeisModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -44,24 +45,6 @@ end Rho
 section Normalizer
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem mem_normalizer_of_forall {P : Subgroup G} {g : G} (h : ∀ p ∈ P, g * p * g⁻¹ ∈ P) :
-    g ∈ Subgroup.normalizer (P : Set G) := by
-  have hle : P.map (MulAut.conj g).toMonoidHom ≤ P := by
-    rintro _ ⟨p, hp, rfl⟩
-    exact h p hp
-  have hcard : Nat.card (P.map (MulAut.conj g).toMonoidHom) = Nat.card P :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq : P.map (MulAut.conj g).toMonoidHom = P :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard])
-  rw [Subgroup.mem_normalizer_iff]
-  intro p
-  refine ⟨fun hp => h p hp, fun hp => ?_⟩
-  have : g * p * g⁻¹ ∈ P.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hp
-  obtain ⟨q, hq, hqp⟩ := this
-  have : q = p := (MulAut.conj g).injective hqp
-  rw [← this]
-  exact hq
 
 end Normalizer
 

@@ -9,6 +9,12 @@ public import CFSG.Quasithin.EmptyFaithful.A38c15IrrCyc
 public import CFSG.Quasithin.EmptyFaithful.A38c15IrrMono
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -31,7 +37,7 @@ theorem simple_card_of_psl_two {s : ℕ} [Fact s.Prime] (hs5 : 5 ≤ s) {G : Typ
     (e : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod s)) :
     IsSimpleGroup G ∧ Nat.card G = ordA 1 s := by
   have h := statedClassicalModel_psl_two hs5 e
-  refine ⟨CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h, ?_⟩
+  refine ⟨OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h, ?_⟩
   have := CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_classical h
   rw [pow_one] at this
   exact this
@@ -67,24 +73,6 @@ theorem eq_of_normal_not_isSolvable {P H : Subgroup G} [Finite P] [Group.IsPerfe
 
 end Normal
 
-theorem not_isSolvable_of_isQuasisimple {H : Type*} [Group H] (h : CFSG.IsQuasisimple H) :
-    ¬ Group.IsSolvable H := by
-  obtain ⟨hperf, hs, -⟩ := h
-  have : Nontrivial H := by
-    by_contra hn
-    rw [not_nontrivial_iff_subsingleton] at hn
-    have : Nontrivial (H ⧸ center H) := IsSimpleGroup.toNontrivial
-    obtain ⟨a, b, hab⟩ := this.exists_pair_ne
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    exact hab (congrArg _ (Subsingleton.elim a b))
-  exact Group.IsPerfect.not_isSolvable H
-
-theorem card_quotient_le {P : Type*} [Group P] [Finite P] (R : Subgroup P) :
-    Nat.card (P ⧸ R) ≤ Nat.card P := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup R]
-  exact Nat.le_mul_of_pos_right _ Nat.card_pos
-
 theorem list318_of_dim_two {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2)
     {P : Subgroup (GL (Fin 2) (ZMod q))} [Group.IsPerfect P] (R : Subgroup P) [R.Normal]
     (hRs : Group.IsSolvable R) (hs : IsSimpleGroup (P ⧸ R)) (r : ℕ) :
@@ -104,26 +92,6 @@ theorem list318_of_dim_two {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2)
     exact (simple_card_of_psl_two hs5 e).2
   exact Or.inl ⟨s, hsp, by omega, Or.inl hn⟩
 
-theorem comm_of_dim_le_one {F : Type*} [Field F] {d : ℕ} (hd : d ≤ 1) (a b : GL (Fin d) F) :
-    a * b = b * a := by
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hd with rfl | rfl
-  · exact Units.ext (Matrix.ext fun i => Fin.elim0 i)
-  · exact CFSG.SectionRank.Ccomm.GL_one_comm a b
-
-theorem card_GL_three_three : Nat.card (GL (Fin 3) (ZMod 3)) = 11232 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod, Fin.prod_univ_three]
-  norm_num
-
-theorem card_GL_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod, Fin.prod_univ_three]
-  norm_num
-
-theorem card_alt (n : ℕ) (hn : 2 ≤ n) : Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem list318_of_dim_three
     {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) (hq5 : 5 ≤ q)
     {P : Subgroup (GL (Fin 3) (ZMod q))} [Group.IsPerfect P]
@@ -140,15 +108,15 @@ theorem list318_of_dim_three
   · exact absurd (CFSG.Quasithin.A38c15.isSolvable_of_extraspecial27_normal hHG hnorm hHirr
       hcard hext) hnsolv
   have hHP : H = P :=
-    eq_of_normal_not_isSolvable hHG hnorm R hRs hs (not_isSolvable_of_isQuasisimple hqs)
-  have hle : Nat.card (P ⧸ R) ≤ Nat.card H := hHP ▸ card_quotient_le R
+    eq_of_normal_not_isSolvable hHG hnorm R hRs hs (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs)
+  have hle : Nat.card (P ⧸ R) ≤ Nat.card H := hHP ▸ card_quot_le R
   rcases quasisimple_cases hq2 hHG hnorm hqs hHirr hscal hdet hZ with h | ⟨M, hMt, hMd, hM⟩ |
       ⟨⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩ | ⟨-, hZ3, ⟨e⟩, -⟩
   ·
     obtain rfl : P = StatedSL 3 (ZMod q) := hHP.symm.trans h
     have hm := statedClassicalModel_sl_three q
     have hRN : R = (StatedScalars (Fin 3) (ZMod q)).subgroupOf (StatedSL 3 (ZMod q)) :=
-      eq_of_simple_quotients hRs hs (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm)
+      eq_of_simple_quotients hRs hs (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm)
     left
     refine Or.inl ⟨q, hq, hq2, Or.inr ?_⟩
     rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hRN).toEquiv]
@@ -168,16 +136,16 @@ theorem list318_of_dim_three
       QuotientGroup.quotientBot).toEquiv, hPc]
   ·
     right
-    rw [Nat.card_congr e.toEquiv, card_alt 5 (by norm_num)] at hle
+    rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at hle
     exact hle.trans (by decide)
   ·
     right
-    rw [Nat.card_congr e.toEquiv, card_GL_three_two] at hle
+    rw [Nat.card_congr e.toEquiv, card_gl32] at hle
     exact hle.trans (by norm_num)
   ·
     right
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center H), hZ3,
-      Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)] at hle
+      Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hle
     exact hle.trans (by decide)
 
 theorem false_of_dim_le_three
@@ -189,7 +157,7 @@ theorem false_of_dim_le_three
     (h318 : ¬ N588.List318 r (Nat.card (P ⧸ R))) : False := by
   have hq : q.Prime := Fact.out
   rcases (show d ≤ 1 ∨ d = 2 ∨ d = 3 by omega) with hd1 | rfl | rfl
-  · exact not_comm_of_simple hs fun a b => Subtype.ext (comm_of_dim_le_one hd1 _ _)
+  · exact not_comm_of_simple hs fun a b => Subtype.ext (commute_of_le_one hd1 _ _)
   · exact h318 (list318_of_dim_two hq2 R hRs hs r)
   by_cases hq5 : 5 ≤ q
   · rcases list318_of_dim_three hq2 hq5 hirr R hRs hs r with h | h
@@ -203,7 +171,7 @@ theorem false_of_dim_le_three
     omega
   subst hq3
   have hdvd : Nat.card (P ⧸ R) ∣ 11232 := by
-    rw [← card_GL_three_three]
+    rw [← card_gl3]
     exact (R.index_dvd_card).trans (Subgroup.card_subgroup_dvd_card P)
   have := h5.trans hdvd
   norm_num at this

@@ -185,70 +185,32 @@ public theorem mul_splitTorusSLHom_eq_inv_mul_of_diagonal_eq_zero
     simp [splitTorusSLHom_coe, Matrix.mul_apply, Fin.sum_univ_two,
       h00, h11, mul_comm]
 
-/-- A matrix intertwining a noncentral split-torus element with another
-split-torus element is diagonal or antidiagonal. -/
-public theorem split_matrix_diag_or_antidiag
-    {F : Type u} [Field F]
-    (A : Matrix.SpecialLinearGroup (Fin 2) F) (a b : Fˣ) (r : F)
-    (ha_ne_inv : (a : F) ≠ (a⁻¹ : F))
-    (heq :
-      !![(b : F), 0; 0, (b⁻¹ : F)] * Matrix.scalar (Fin 2) r *
-          (A : Matrix (Fin 2) (Fin 2) F) =
-        (A : Matrix (Fin 2) (Fin 2) F) *
-          !![(a : F), 0; 0, (a⁻¹ : F)]) :
-    (A 0 1 = 0 ∧ A 1 0 = 0) ∨
-      (A 0 0 = 0 ∧ A 1 1 = 0) := by
-  have h00 := congrFun (congrFun heq (0 : Fin 2)) (0 : Fin 2)
-  have h01 := congrFun (congrFun heq (0 : Fin 2)) (1 : Fin 2)
-  have h10 := congrFun (congrFun heq (1 : Fin 2)) (0 : Fin 2)
-  have h11 := congrFun (congrFun heq (1 : Fin 2)) (1 : Fin 2)
-  simp [Matrix.mul_apply] at h00 h01 h10 h11
-  by_cases hA00 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 = 0
-  · right
-    refine ⟨hA00, ?_⟩
-    have hdet := A.property
-    rw [Matrix.det_fin_two, hA00, zero_mul, zero_sub] at hdet
-    have hA01 : A 0 1 ≠ 0 := by
-      intro h
-      rw [h, zero_mul, neg_zero] at hdet
-      exact zero_ne_one hdet
-    have hA10 : A 1 0 ≠ 0 := by
-      intro h
-      rw [h, mul_zero, neg_zero] at hdet
-      exact zero_ne_one hdet
-    have hbinvr_a : (b⁻¹ : F) * r = (a : F) := by
-      apply mul_right_cancel₀ hA10
-      simpa [mul_assoc, mul_comm] using h10
-    by_contra hA11
-    have hbinvr_ainv : (b⁻¹ : F) * r = (a⁻¹ : F) := by
-      apply mul_right_cancel₀ hA11
-      simpa [mul_assoc, mul_comm] using h11
-    exact ha_ne_inv (hbinvr_a.symm.trans hbinvr_ainv)
-  · left
-    have hbr_a : (b : F) * r = (a : F) := by
-      apply mul_right_cancel₀ hA00
-      simpa [mul_assoc, mul_comm] using h00
-    have hA01 : A 0 1 = 0 := by
-      by_contra hA01
-      have hbr_ainv : (b : F) * r = (a⁻¹ : F) := by
-        apply mul_right_cancel₀ hA01
-        simpa [mul_assoc, mul_comm] using h01
-      exact False.elim (ha_ne_inv (hbr_a.symm.trans hbr_ainv))
-    refine ⟨hA01, ?_⟩
-    have hdet := A.property
-    rw [Matrix.det_fin_two, hA01, zero_mul, sub_zero] at hdet
-    have hA11 : A 1 1 ≠ 0 := by
-      intro h
-      rw [h, mul_zero] at hdet
-      exact zero_ne_one hdet
-    have hbinvr_ainv : (b⁻¹ : F) * r = (a⁻¹ : F) := by
-      apply mul_right_cancel₀ hA11
-      simpa [mul_assoc, mul_comm] using h11
-    by_contra hA10
-    have hbinvr_a : (b⁻¹ : F) * r = (a : F) := by
-      apply mul_right_cancel₀ hA10
-      simpa [mul_assoc, mul_comm] using h10
-    exact ha_ne_inv (hbinvr_a.symm.trans hbinvr_ainv)
-
 end Dickson
 end CFSG.Glauberman
+
+namespace CFSG.SeitzReduction.RankOne
+open scoped MatrixGroups
+variable {F : Type*} [Field F]
+
+public theorem gmb_splitTorus_injective :
+    Function.Injective (CFSG.Glauberman.Dickson.splitTorusSLHom F) := by
+  intro a b h
+  have h00 := congrFun (congrFun (congrArg
+    (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) h) 0) 0
+  simp only [CFSG.Glauberman.Dickson.splitTorusSLHom_coe] at h00
+  exact Units.ext (by simpa using h00)
+
+end CFSG.SeitzReduction.RankOne
+
+namespace CFSG.ShultStronglyClosedTI.OddPrimeInverters
+open CFSG.Glauberman.Dickson
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem splitTorusSLHom_injective : Function.Injective (splitTorusSLHom K) := by
+  intro a b h
+  have h00 := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
+  exact Units.ext (by simpa using h00)
+
+end CFSG.ShultStronglyClosedTI.OddPrimeInverters

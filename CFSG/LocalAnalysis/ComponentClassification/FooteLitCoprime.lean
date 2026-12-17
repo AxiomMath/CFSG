@@ -3,6 +3,10 @@ module
 public import CFSG.FeitThompson.OddOrderTheorem
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,40 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem commutator_le_self_of_le_normalizer {K A : Subgroup G}
-    (h : A ≤ normalizer (K : Set G)) : ⁅K, A⁆ ≤ K := by
-  rw [commutator_le]
-  intro k hk a ha
-  rw [show ⁅k, a⁆ = k * (a * k⁻¹ * a⁻¹) by rw [commutatorElement_def]; group]
-  exact mul_mem hk ((mem_normalizer_iff.mp (h ha) k⁻¹).mp (inv_mem hk))
-
-theorem le_normalizer_commutator_of_le_normalizers {N H K : Subgroup G}
-    (hH : N ≤ normalizer (H : Set G)) (hK : N ≤ normalizer (K : Set G)) :
-    N ≤ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff_map_conj_eq, map_commutator, mem_normalizer_iff_map_conj_eq.mp (hH hg),
-    mem_normalizer_iff_map_conj_eq.mp (hK hg)]
-
-theorem le_normalizer_commutator_self (K A : Subgroup G) :
-    K ≤ normalizer ((⁅K, A⁆ : Subgroup G) : Set G) := by
-  have key : ∀ u ∈ K, ∀ x ∈ ⁅K, A⁆, u * x * u⁻¹ ∈ ⁅K, A⁆ := by
-    intro u hu x hx
-    have hle : ⁅K, A⁆ ≤ ⁅K, A⁆.comap (MulAut.conj u).toMonoidHom := by
-      rw [commutator_le]
-      intro v hv a ha
-      rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        show u * ⁅v, a⁆ * u⁻¹ = ⁅u * v, a⁆ * ⁅u, a⁆⁻¹ by simp only [commutatorElement_def]; group]
-      exact mul_mem (commutator_mem_commutator (mul_mem hu hv) ha)
-        (inv_mem (commutator_mem_commutator hu ha))
-    have h1 := mem_comap.mp (hle hx)
-    rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
-  intro u hu
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key u hu x, fun hx => ?_⟩
-  have h := key u⁻¹ (inv_mem hu) _ hx
-  rwa [show u⁻¹ * (u * x * u⁻¹) * u⁻¹⁻¹ = x by group] at h
-
 theorem conj_commutatorElement_eq_inv {x u : G} (hu : u * u = 1) :
     u * ⁅x, u⁆ * u⁻¹ = ⁅x, u⁆⁻¹ := by
   have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
@@ -54,10 +24,6 @@ theorem conj_commutatorElement_eq_inv {x u : G} (hu : u * u = 1) :
     _ = u * x * u * x⁻¹ := by rw [hu, inv_one, mul_one]
     _ = u * x * u⁻¹ * x⁻¹ := by rw [hu']
     _ = ⁅x, u⁆⁻¹ := by rw [commutatorElement_def]; group
-
-theorem odd_orderOf_of_mem_of_odd [Finite G] {X : Subgroup G} (hX : Odd (Nat.card X)) {x : G}
-    (hx : x ∈ X) : Odd (orderOf x) :=
-  Odd.of_dvd_nat hX (by rw [← Subgroup.orderOf_mk x hx]; exact orderOf_dvd_natCard _)
 
 theorem exists_mul_mem_centralizer [Finite G] {p : ℕ} [Fact p.Prime] {P N : Subgroup G}
     (hP : IsPGroup p P) (hN : ¬ p ∣ Nat.card N) (hPN : P ≤ normalizer (N : Set G)) {y : G}
@@ -91,16 +57,16 @@ theorem commutator_commutator_zpowers_eq [Finite G] {X : Subgroup G} {w : G} (hw
     ⁅⁅X, zpowers w⁆, zpowers w⁆ = ⁅X, zpowers w⁆ := by
   have hle : zpowers w ≤ normalizer (X : Set G) := zpowers_le.mpr hwX
   apply le_antisymm
-  · exact commutator_le_self_of_le_normalizer
-      (le_normalizer_commutator_of_le_normalizers hle (le_normalizer (H := zpowers w)))
+  · exact comm_le_of_le_normalizer
+      (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hle (le_normalizer (H := zpowers w)))
   · rw [commutator_le]
     intro x hx u hu
     have hu2 : u * u = 1 := by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hu
       rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hw, one_zpow]
     have hcmem : ⁅x, u⁆ ∈ ⁅X, zpowers w⁆ := commutator_mem_commutator hx hu
-    have hcX : ⁅x, u⁆ ∈ X := commutator_le_self_of_le_normalizer hle hcmem
-    obtain ⟨k, hk⟩ := odd_orderOf_of_mem_of_odd hX hcX
+    have hcX : ⁅x, u⁆ ∈ X := comm_le_of_le_normalizer hle hcmem
+    obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hX hcX
     set c := ⁅x, u⁆ with hc
     have hj : u * c ^ (k + 1) * u⁻¹ = (c ^ (k + 1))⁻¹ := by
       rw [← conj_pow, hc, conj_commutatorElement_eq_inv hu2, inv_pow]
@@ -130,7 +96,7 @@ theorem exists_commutator_zpowers_ne [Finite G] {W X : Subgroup G} (hW : IsKlein
       map_subtype_lt_map_subtype]
     exact Group.IsSolvable.commutator_lt_top_of_nontrivial X
   have hDmem : ∀ x ∈ X, ∀ d ∈ D, x * d * x⁻¹ ∈ D := fun x hx d hd =>
-    (mem_normalizer_iff.mp (le_normalizer_commutator_self X X hx) d).mp hd
+    (mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left X X hx) d).mp hd
   have hcommD : ∀ a ∈ X, ∀ b ∈ X, a * b * a⁻¹ * b⁻¹ ∈ D := fun a ha b hb => by
     have := commutator_mem_commutator ha hb
     rwa [commutatorElement_def] at this
@@ -142,7 +108,7 @@ theorem exists_commutator_zpowers_ne [Finite G] {W X : Subgroup G} (hW : IsKlein
     have hwX : ∀ y ∈ X, w * y * w⁻¹ ∈ X := fun y hy =>
       (mem_normalizer_iff.mp (hWX hw) y).mp hy
     have hXle : ⁅X, zpowers w⁆ ≤ X :=
-      commutator_le_self_of_le_normalizer (zpowers_le.mpr (hWX hw))
+      comm_le_of_le_normalizer (zpowers_le.mpr (hWX hw))
     rw [← hcon w hw hw1, Subgroup.commutator_def] at hx
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -212,7 +178,7 @@ theorem exists_commutator_zpowers_ne [Finite G] {W X : Subgroup G} (hW : IsKlein
     exact mul_mem (hDmem x hx _ h1) (mul_mem (inv_mem h2) h3)
   have hXD : X ≤ D := by
     intro x hx
-    obtain ⟨k, hk⟩ := odd_orderOf_of_mem_of_odd hX hx
+    obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hX hx
     have e : x = (x * x) ^ (k + 1) := by
       rw [← sq, ← pow_mul, show 2 * (k + 1) = orderOf x + 1 by omega, pow_succ,
         pow_orderOf_eq_one, one_mul]
@@ -253,14 +219,14 @@ theorem inf_centralizer_eq_iSup_of_isKleinFour [Finite G] {W X : Subgroup G}
   have hww := hsqW w hw
   have hwN : zpowers w ≤ normalizer (X : Set G) := zpowers_le.mpr (hWX hw)
   have hzW : zpowers w ≤ W := zpowers_le.mpr hw
-  have hX₁X : X₁ ≤ X := commutator_le_self_of_le_normalizer hwN
+  have hX₁X : X₁ ≤ X := comm_le_of_le_normalizer hwN
   have hWz : W ≤ normalizer ((zpowers w : Subgroup G) : Set G) := fun u hu =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun v hv => hcommW _ (hzW hv) _ hu)
-  have hWX₁ : W ≤ normalizer (X₁ : Set G) := le_normalizer_commutator_of_le_normalizers hWX hWz
-  have hXX₁ : X ≤ normalizer (X₁ : Set G) := le_normalizer_commutator_self X _
+  have hWX₁ : W ≤ normalizer (X₁ : Set G) := LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hWX hWz
+  have hXX₁ : X ≤ normalizer (X₁ : Set G) := Subgroup.normalizer_commutator_ge_left X _
   have hX₁odd : Odd (Nat.card X₁) := Odd.of_dvd_nat hX (card_dvd_of_le hX₁X)
   have hX₁W : ⁅X₁, W⁆ = X₁ := by
-    refine le_antisymm (commutator_le_self_of_le_normalizer hWX₁) ?_
+    refine le_antisymm (comm_le_of_le_normalizer hWX₁) ?_
     calc X₁ = ⁅X₁, zpowers w⁆ := (commutator_commutator_zpowers_eq hww hX (hWX hw)).symm
       _ ≤ ⁅X₁, W⁆ := commutator_mono le_rfl hzW
   have hlt : Nat.card X₁ < n := by
@@ -332,7 +298,7 @@ theorem inf_centralizer_eq_iSup_of_isKleinFour [Finite G] {W X : Subgroup G}
           _ = u * (w * z) * u⁻¹ := by group
       exact mul_left_cancel (mul_right_cancel h')
   have hWY : W ≤ normalizer (Y : Set G) :=
-    le_normalizer_commutator_of_le_normalizers hWC le_normalizer
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hWC le_normalizer
   have hWYX₁ : W ≤ normalizer ((Y ⊓ X₁ : Subgroup G) : Set G) := by
     intro u hu
     rw [mem_normalizer_iff]

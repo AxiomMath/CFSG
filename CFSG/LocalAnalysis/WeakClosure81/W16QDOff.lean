@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16QDCfg
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -82,28 +85,6 @@ theorem exists_actAut (d : DichCfg M V₀ V U S H φ) :
   apply Subtype.ext
   rw [Subgroup.normalizerMonoidHom_apply_apply_coe, hkk']
 
-omit [Finite G] in
-private theorem w16q_le_normalizer_sup_of_le {K I C : Subgroup G}
-    (hKI : K ≤ Subgroup.normalizer (I : Set G))
-    (hKC : ∀ k ∈ K, ∀ x ∈ C, k * x * k⁻¹ ∈ I ⊔ C) :
-    K ≤ Subgroup.normalizer ((I ⊔ C : Subgroup G) : Set G) := by
-  have hmap_le : ∀ k ∈ K, (I ⊔ C).map (MulAut.conj k) ≤ I ⊔ C := by
-    intro k hk
-    rw [Subgroup.map_sup, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hKI hk)]
-    refine sup_le le_sup_left ?_
-    rintro x ⟨y, hy, rfl⟩
-    change k * y * k⁻¹ ∈ I ⊔ C
-    exact hKC k hk y hy
-  have hconj_mem : ∀ k ∈ K, ∀ x ∈ I ⊔ C, (MulAut.conj k) x ∈ I ⊔ C :=
-    fun k hk x hx => hmap_le k hk ⟨x, hx, rfl⟩
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine le_antisymm (hmap_le k hk) ?_
-  intro x hx
-  refine Subgroup.mem_map.mpr ⟨(MulAut.conj k⁻¹) x, hconj_mem k⁻¹ (K.inv_mem hk) x hx, ?_⟩
-  change k * (k⁻¹ * x * k⁻¹⁻¹) * k⁻¹ = x
-  group
-
 theorem mem_of_forall_comm_mem (d : DichCfg M V₀ V U S H φ) {a : G} (ha : a ∈ tSub16 V₀ S)
     (h : ∀ k ∈ conjClosure V H, a * k * a⁻¹ * k⁻¹ ∈ iSub16 V H) : a ∈ qSub16 V₀ V S H := by
   let T := tSub16 V₀ S
@@ -171,7 +152,7 @@ theorem mem_of_forall_comm_mem (d : DichCfg M V₀ V U S H φ) {a : G} (ha : a �
     have hKI : K ≤ Subgroup.normalizer (I : Set G) :=
       d.cfg.conjClosure_le_H.trans (le_normalizer_conjClosure (V ⊓ pCoreOf 2 H) H)
     have hK_le_NR : K ≤ Subgroup.normalizer ((I ⊔ C : Subgroup G) : Set G) :=
-      w16q_le_normalizer_sup_of_le hKI hKC
+      b15_le_normalizer_sup hKI hKC
     have hT_le_NR : T ≤ Subgroup.normalizer ((I ⊔ C : Subgroup G) : Set G) :=
       (le_inf hTI hT_le_NC).trans (inf_normalizer_le_normalizer_sup I C)
     have hR2 : IsPGroup 2 (I ⊔ C : Subgroup G) := hT2.to_le (sup_le hI_le_T hC_le_T)
@@ -289,7 +270,7 @@ theorem card_mul_le_of_offender (d : DichCfg M V₀ V U S H φ)
     intro x hx
     exact (Subgroup.mem_centralizer_iff.mp (hQ_le_CI hx.2) i hi).symm
   have hBe : IsElementaryAbelian 2 ↥((A ⊓ qSub16 V₀ V S H) ⊔ iSub16 V H) :=
-    isElementaryAbelian_sup_of_le_centralizer hAQe hIe hI_le_cent
+    SteinbergBT.isElementaryAbelian_sup_of_centralizes hAQe hIe hI_le_cent
   have hB_le_T : (A ⊓ qSub16 V₀ V S H) ⊔ iSub16 V H ≤ tSub16 V₀ S :=
     sup_le (inf_le_left.trans hAT) d.cfg.iSub16_le_tSub16
   have hB_card : Nat.card ↥((A ⊓ qSub16 V₀ V S H) ⊔ iSub16 V H) ≤ Nat.card A := by
@@ -307,7 +288,7 @@ theorem card_mul_le_of_offender (d : DichCfg M V₀ V U S H φ)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact (B2F.isElemAbelian_comm hA2 hx.1 ha).symm
+    exact (RankThreeTheoremC.parity_comm hA2 hx.1 ha).symm
   have hcardAI : Nat.card ↥(A ⊓ iSub16 V H) ≤
       Nat.card ↥(iSub16 V H ⊓ centralizer (A : Set G)) := Subgroup.card_le_of_le hAI_le
   rw [hinf] at hprod
@@ -317,30 +298,6 @@ theorem card_mul_le_of_offender (d : DichCfg M V₀ V U S H φ)
         hprod.symm
     _ ≤ Nat.card A * Nat.card ↥(iSub16 V H ⊓ centralizer (A : Set G)) :=
         Nat.mul_le_mul hB_card hcardAI
-
-omit [Finite G] in
-private theorem w16q_barSub_conjSubgroup {K : Subgroup G} {X : Type} [Group X]
-    (φ : ↥K →* X) (A : Subgroup G) (k : ↥K) :
-    SevenK.barSub K φ (conjSubgroup A (k : G)) =
-      conjSubgroup (SevenK.barSub K φ A) (φ k) := by
-  ext x
-  rw [mem_conjSubgroup_iff, SevenK.mem_barSub, SevenK.mem_barSub]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨k * y * k⁻¹, ?_, ?_⟩
-    · have hy' : (k : G) * (y : G) * (k : G)⁻¹ ∈ A := mem_conjSubgroup_iff.mp hy
-      simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hy'
-    · rw [map_mul, map_mul, map_inv]
-  · rintro ⟨a, ha, haφ⟩
-    refine ⟨k⁻¹ * a * k, ?_, ?_⟩
-    · rw [mem_conjSubgroup_iff]
-      have hco : (k : G) * ((k⁻¹ * a * k : ↥K) : G) * (k : G)⁻¹ = (a : G) := by
-        rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
-        group
-      rw [hco]
-      exact ha
-    · rw [map_mul, map_mul, map_inv, haφ]
-      group
 
 theorem exists_not_mem_conj (d : DichCfg M V₀ V U S H φ)
     (hNN : ∀ α : MulAut X, (∀ y ∈ SevenK.barSub (conjClosure V H) φ V, α y = y) →
@@ -442,7 +399,7 @@ theorem card_mul_le_of_not_mem_conj (d : DichCfg M V₀ V U S H φ) {a g : G}
       intro w hw
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
-      exact B2F.isElemAbelian_comm hI2 (hC_le_I hx) (hW_le_I hw)
+      exact RankThreeTheoremC.parity_comm hI2 (hC_le_I hx) (hW_le_I hw)
     exact hcent.trans (Subgroup.centralizer_le_normalizer _)
   have hinf : W ⊓ Cg = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
@@ -470,7 +427,7 @@ theorem card_mul_le_of_not_mem_conj (d : DichCfg M V₀ V U S H φ) {a g : G}
   have hsup_le_I : W ⊔ Cg ≤ I := sup_le hW_le_I hC_le_I
   have hcard := Subgroup.card_le_of_le hsup_le_I
   calc Nat.card ↥V₀ * Nat.card ↥Cg
-      = Nat.card ↥W * Nat.card ↥Cg := by rw [E3.card_conjSubgroup]
+      = Nat.card ↥W * Nat.card ↥Cg := by rw [S153E.card_conjSubgroup153]
     _ = Nat.card ↥(W ⊔ Cg) := hprod.symm
     _ ≤ Nat.card ↥I := hcard
 
@@ -482,7 +439,7 @@ theorem card_mul_le_of_not_le (d : DichCfg M V₀ V U S H φ)
     {A : Subgroup G} (hA : A ∈ elemFamilyIn 2 (tSub16 V₀ S)) (hAQ : ¬ A ≤ qSub16 V₀ V S H) :
     Nat.card ↥V₀ * Nat.card ↥(A ⊓ qSub16 V₀ V S H) ≤ Nat.card A := by
   obtain ⟨hAT, -, -⟩ := mem_elemFamilyIn.1 hA
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.1 hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.1 hAQ
   obtain ⟨g, hgK, hag⟩ := d.exists_not_mem_conj hNN (hAT haA) haQ
   have h1 := d.card_mul_le_of_not_mem_conj (hAT haA) hgK hag
   have h2 := d.card_mul_le_of_offender hQT hA

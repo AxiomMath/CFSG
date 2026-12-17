@@ -131,10 +131,4 @@ theorem blueprintLieModel_reeF4 {G : Type} [Group G] (m : ℕ)
     (CFSG.Models.lieModel_of_namesTag (t := .twistedF4) (p := 2) (f := 2 * m + 1)
       ⟨Nat.prime_two, by omega, rfl, rfl, odd_two_mul_add_one m, by omega⟩ ⟨_, hv⟩ ⟨rfl, rfl⟩ e)
 
-theorem blueprintLieModel_tits {G : Type} [Group G] (hv : (LieTypeIndex.tits).Valid)
-    (e : G ≃* ValidLieTypeIndex.Group ⟨.tits, hv⟩) : Blueprint.LieModel G .Tits 0 2 1 :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-    (CFSG.Models.lieModel_of_namesTag (t := .Tits) (p := 2) (f := 1)
-      ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩ ⟨_, hv⟩ ⟨rfl, rfl⟩ e)
-
 end CFSG.HardMathSupport.Dickson.Sec6

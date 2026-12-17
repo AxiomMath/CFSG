@@ -70,8 +70,8 @@ theorem ChainCtx.exists_lift_of_member (C : ChainCtx p f Ω z) {M : Subgroup G} 
       oddQuotMk z ⟨w₂, hw₂C⟩ * oddQuotMk z ⟨w, hwC⟩ := by
     rw [hwbar, hw₂bar, ← map_mul (C.psi C.i₁), ← map_mul (C.psi C.i₁), hd.comm]
   obtain ⟨o, ho, hc⟩ := exists_conj_commuting_left z hwC hw₂C
-    (isCentralInvolution_of_isClassicalMember hw).sq
-    (isCentralInvolution_of_isClassicalMember hw₂).sq hcomm
+    (IsClassicalMember.isCentralInvolution hw).sq
+    (IsClassicalMember.isCentralInvolution hw₂).sq hcomm
   have hoC : o ∈ Subgroup.centralizer ({z} : Set G) := oddCoreIn_le _ ho
   have hz'C : o * w₂ * o⁻¹ ∈ Subgroup.centralizer ({z} : Set G) :=
     mul_mem (mul_mem hoC hw₂C) (inv_mem hoC)

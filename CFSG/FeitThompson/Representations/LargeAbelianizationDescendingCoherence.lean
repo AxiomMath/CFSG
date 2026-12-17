@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Representations.AbelianFrobeniusKernelTICoherenc
 import CFSG.FeitThompson.Representations.LargeAbelianizationFrobeniusIsometryCoherence
 import CFSG.FeitThompson.Representations.InductionIntegerIsometryTISupport
 import CFSG.FeitThompson.Representations.SolvableFrobeniusKernelInducedIndexDegree
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 

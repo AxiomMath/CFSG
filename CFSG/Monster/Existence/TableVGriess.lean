@@ -9,32 +9,20 @@ public import CFSG.Monster.GMS.TableVOfCentralizer
 public import CFSG.Sporadic.Co2
 import Mathlib.Tactic.Group
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
-public import Certificates.Certificate3138
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import Certificates.Certificate1020
@@ -46,7 +34,6 @@ public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
 public import Certificates.Certificate3023
-public import Certificates.Certificate3024
 public import Certificates.Certificate3027
 public import Certificates.Certificate6021
 public import Certificates.Certificate6022
@@ -56,36 +43,7 @@ public import Certificates.Certificate8954
 public import Certificates.Certificate8955
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Monster.Existence.TwoPoint.Fi23ConjBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23MiscBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels0Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels1Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels2Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels3Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels4Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels5Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongADBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongJ
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongJBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongM
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongMBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongP
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongPBase
 public import CFSG.Monster.Existence.TwoPoint.OddAssembly
-public import CFSG.Sporadic.Fi22
-public import CFSG.Sporadic.HN.CertificateBase
-public import Certificates.Certificate6047Base
-public import Certificates.Certificate6048Base
-public import Certificates.Certificate6049Base
-public import Certificates.Certificate6050Base
-public import Certificates.Certificate6051Base
-public import Certificates.Certificate6052Base
-public import Certificates.Certificate6053Base
-public import Certificates.Certificate6054Base
-public import Certificates.Certificate6055Base
-public import Certificates.Certificate6056Base
-public import Certificates.Certificate6057Base
-public import Certificates.Certificate6058Base
 
 public section
 
@@ -125,19 +83,8 @@ theorem natCard_cent2_tGriess_xGriess :
   rw [← heq, h]
   norm_num [tableVOrderZ]
 
-theorem xGriess_mem_cent_tGriess : xGriess ∈ cent tGriess :=
-  Subgroup.mem_centralizer_singleton_iff.2
-    ((Subgroup.mem_centralizer_iff.1 xGriess_mem_centralizer_FE) tGriess
-      (mem_FE.2 (Or.inr (Or.inl rfl)))).symm
-
-theorem uGriess_mem_cent_tGriess : uGriess ∈ cent tGriess :=
-  Subgroup.mem_centralizer_singleton_iff.2 uGriess_mul_tGriess
-
 theorem xGriess_ne_tGriess : xGriess ≠ tGriess := fun h =>
   not_isConj_xGriess_tGriess (h ▸ IsConj.refl _)
-
-theorem orderOf_uGriess : orderOf uGriess = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact uGriess_mul_self) uGriess_ne_one
 
 theorem not_conj_xGriess_tGriess_mul
     (g : MGriess) : g * xGriess * g⁻¹ ≠ tGriess * xGriess := by
@@ -188,14 +135,14 @@ theorem tableV_tGriess_of
   have hu' : Nat.card ↥(Subgroup.centralizer ({tGriess} : Set MGriess) ⊓
       Subgroup.centralizer {u}) = tableVOrderU := hucard
   have hkb : BabyInv 0 (coverMap φ uGriess) := by
-    obtain ⟨k, hk, hcase⟩ := h.exists_babyInv_cases hT3 uGriess_mem_cent_tGriess orderOf_uGriess
+    obtain ⟨k, hk, hcase⟩ := h.exists_babyInv_cases hT3 shapeSix_uGriess_mem_cent orderOf_uGriess
       uGriess_ne_tGriess
     rcases hcase with ⟨-, hc⟩ | ⟨hno, -⟩
     · rw [hb'] at hc
       rwa [(tableVOrderB_eq_iff k).1 hc] at hk
     · exact absurd swapGriess_conj_uGriess (hno _ swapGriess_mem_cent)
   have hkz : BabyInv 1 (coverMap φ xGriess) := by
-    obtain ⟨k, hk, hcase⟩ := h.exists_babyInv_cases hT3 xGriess_mem_cent_tGriess orderOf_xGriess
+    obtain ⟨k, hk, hcase⟩ := h.exists_babyInv_cases hT3 fd_xGriess_mem_cent orderOf_xGriess
       xGriess_ne_tGriess
     rcases hcase with ⟨⟨g, -, hg⟩, -⟩ | ⟨-, hc⟩
     · exact absurd hg (not_conj_xGriess_tGriess_mul g)
@@ -208,20 +155,20 @@ theorem tableV_tGriess_of
       rwa [(tableVOrderU_eq_iff k).1 hc] at hk
     · obtain ⟨g, hg, hgu⟩ := huswap
       exact absurd hgu (hno g hg)
-  refine ⟨uGriess_mem_cent_tGriess, xGriess_mem_cent_tGriess, huC, orderOf_uGriess,
+  refine ⟨shapeSix_uGriess_mem_cent, fd_xGriess_mem_cent, huC, orderOf_uGriess,
     orderOf_xGriess, hu2, uGriess_ne_tGriess, xGriess_ne_tGriess, hut, ?_, hcard, hb', hz', hu',
     hsyl⟩
   intro s hs hs2 hst
   obtain ⟨k, hk, hcase⟩ := h.exists_babyInv_cases hT3 hs hs2 hst
   fin_cases k
-  · obtain ⟨g, hg, hgs | hgs⟩ := exists_conj_or_of_babyInv h hT3 hs uGriess_mem_cent_tGriess hk hkb
+  · obtain ⟨g, hg, hgs | hgs⟩ := exists_conj_or_of_babyInv h hT3 hs shapeSix_uGriess_mem_cent hk hkb
     · exact ⟨g, hg, Or.inl hgs⟩
     · refine ⟨swapGriess⁻¹ * g, Subgroup.mul_mem _ (Subgroup.inv_mem _ swapGriess_mem_cent) hg,
         Or.inl ?_⟩
       calc swapGriess⁻¹ * g * s * (swapGriess⁻¹ * g)⁻¹ =
           swapGriess⁻¹ * (g * s * g⁻¹) * swapGriess⁻¹⁻¹ := by group
         _ = uGriess := by rw [hgs]; exact conj_inv_swap swapGriess_conj_uGriess
-  · obtain ⟨g, hg, hgs | hgs⟩ := exists_conj_or_of_babyInv h hT3 hs xGriess_mem_cent_tGriess hk hkz
+  · obtain ⟨g, hg, hgs | hgs⟩ := exists_conj_or_of_babyInv h hT3 hs fd_xGriess_mem_cent hk hkz
     · exact ⟨g, hg, Or.inr (Or.inl hgs)⟩
     · exact ⟨g, hg, Or.inr (Or.inr (Or.inl hgs))⟩
   · obtain ⟨g, hg, hgs | hgs⟩ := exists_conj_or_of_babyInv h hT3 hs huC hk hku
@@ -269,12 +216,12 @@ theorem tableV_tGriess_of
     have hss : s * s = 1 := by
       rw [← sq, ← hs2, pow_orderOf_eq_one]
     fin_cases k'
-    · obtain ⟨g, hg, e | e⟩ := exists_conj_or_of_babyInv h hT3 hwC uGriess_mem_cent_tGriess hk' hkb
-      · exact (hinv _ uGriess_mem_cent_tGriess uGriess_mul_self g hg).1 e
-      · exact (hinv _ uGriess_mem_cent_tGriess uGriess_mul_self g hg).2 e
-    · obtain ⟨g, hg, e | e⟩ := exists_conj_or_of_babyInv h hT3 hwC xGriess_mem_cent_tGriess hk' hkz
-      · exact (hinv _ xGriess_mem_cent_tGriess xGriess_mul_self g hg).1 e
-      · exact (hinv _ xGriess_mem_cent_tGriess xGriess_mul_self g hg).2 e
+    · obtain ⟨g, hg, e | e⟩ := exists_conj_or_of_babyInv h hT3 hwC shapeSix_uGriess_mem_cent hk' hkb
+      · exact (hinv _ shapeSix_uGriess_mem_cent uGriess_mul_self g hg).1 e
+      · exact (hinv _ shapeSix_uGriess_mem_cent uGriess_mul_self g hg).2 e
+    · obtain ⟨g, hg, e | e⟩ := exists_conj_or_of_babyInv h hT3 hwC fd_xGriess_mem_cent hk' hkz
+      · exact (hinv _ fd_xGriess_mem_cent xGriess_mul_self g hg).1 e
+      · exact (hinv _ fd_xGriess_mem_cent xGriess_mul_self g hg).2 e
     · have huu : u * u = 1 := by rw [← sq, ← hu2, pow_orderOf_eq_one]
       obtain ⟨g, hg, e | e⟩ := exists_conj_or_of_babyInv h hT3 hwC huC hk' hku
       · exact (hinv _ huC huu g hg).1 e

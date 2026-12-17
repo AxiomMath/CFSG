@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowWreathed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_GU2_wreathed (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFiel
   have hcardU : Nat.card Fˣ = (p ^ n) ^ 2 - 1 := by
     have : Fintype F := Fintype.ofFinite F
     rw [Nat.card_units, h.card, ← pow_mul, mul_comm n 2]
-  obtain ⟨α, hα⟩ := exists_orderOf_eq_of_dvd_natCard (α := Fˣ) (d := 2 ^ k)
+  obtain ⟨α, hα⟩ := exists_orderOf_eq_of_dvd_natCard (H := Fˣ) (N := 2 ^ k)
     (by rw [hcardU]; exact (pow_dvd_pow 2 (Nat.le_succ k)).trans hdvd)
   have hα1 : α ^ (p ^ n + 1) = 1 := by
     rw [← orderOf_dvd_iff_pow_eq_one, hα, ← hk]

@@ -224,21 +224,6 @@ private theorem commute_conj_UV (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(cen
   rw [← map_mul, ← map_mul, (commute_UV hS hZ s u₀ hu₀ v₀ hv₀).eq]
 
 omit [Finite G] in
-private theorem sup_subgroupOf_eq {P Q A : Subgroup G} (hP : P ≤ A) (hQ : Q ≤ A)
-    (h : P ⊔ Q = A) : P.subgroupOf A ⊔ Q.subgroupOf A = ⊤ := by
-  rw [← Subgroup.map_subtype_inj (H := A)]
-  have htop : (⊤ : Subgroup A).map A.subtype = A := by
-    simpa using Subgroup.map_subgroupOf_eq_of_le (H := A) (K := A) (le_refl A)
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hP,
-    Subgroup.map_subgroupOf_eq_of_le hQ, h, htop]
-
-omit [Finite G] in
-private theorem eq_of_subgroupOf_eq {P Q A : Subgroup G} (hP : P ≤ A) (hQ : Q ≤ A)
-    (h : P.subgroupOf A = Q.subgroupOf A) : P = Q := by
-  have h' := (Subgroup.subgroupOf_inj (K := A)).mp h
-  rwa [inf_eq_left.mpr hP, inf_eq_left.mpr hQ] at h'
-
-omit [Finite G] in
 private theorem isQ8Decomp_of_data {P Q A : Subgroup G} (hP : P ≤ A) (hQ : Q ≤ A)
     (hsup : P ⊔ Q = A) (hinf : Nat.card ↥(P ⊓ Q) = 2)
     (hPe : Nonempty (↥P ≃* QuaternionGroup 2))
@@ -340,17 +325,17 @@ theorem s3_Q8_perm (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L))) (
   rcases h1 with ⟨h1a, h1b⟩ | ⟨h1a, h1b⟩ <;>
     rcases h2 with ⟨h2a, h2b⟩ | ⟨h2a, h2b⟩
   · left
-    exact ⟨eq_of_subgroupOf_eq hU₁A hUA (h2a.trans h1a.symm),
-      eq_of_subgroupOf_eq hV₁A hVA (h2b.trans h1b.symm)⟩
+    exact ⟨eq_of_subgroupOf_eq' hU₁A hUA (h2a.trans h1a.symm),
+      eq_of_subgroupOf_eq' hV₁A hVA (h2b.trans h1b.symm)⟩
   · right
-    exact ⟨eq_of_subgroupOf_eq hU₁A hVA (h2a.trans h1b.symm),
-      eq_of_subgroupOf_eq hV₁A hUA (h2b.trans h1a.symm)⟩
+    exact ⟨eq_of_subgroupOf_eq' hU₁A hVA (h2a.trans h1b.symm),
+      eq_of_subgroupOf_eq' hV₁A hUA (h2b.trans h1a.symm)⟩
   · right
-    exact ⟨eq_of_subgroupOf_eq hU₁A hVA (h2a.trans h1b.symm),
-      eq_of_subgroupOf_eq hV₁A hUA (h2b.trans h1a.symm)⟩
+    exact ⟨eq_of_subgroupOf_eq' hU₁A hVA (h2a.trans h1b.symm),
+      eq_of_subgroupOf_eq' hV₁A hUA (h2b.trans h1a.symm)⟩
   · left
-    exact ⟨eq_of_subgroupOf_eq hU₁A hUA (h2a.trans h1a.symm),
-      eq_of_subgroupOf_eq hV₁A hVA (h2b.trans h1b.symm)⟩
+    exact ⟨eq_of_subgroupOf_eq' hU₁A hUA (h2a.trans h1a.symm),
+      eq_of_subgroupOf_eq' hV₁A hVA (h2b.trans h1b.symm)⟩
 
 theorem s3_swap (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L))) (s : Setting3 G L)
     {g : G} (hg : g ∈ s.T) (hact : ActsAs L g s.fr'.σ) :

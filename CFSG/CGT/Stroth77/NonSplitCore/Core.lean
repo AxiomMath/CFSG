@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Stroth77.NonSplitCore.Cert
+public import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Stroth77.NonSplitChecks
 
 public section
 
@@ -45,7 +47,7 @@ theorem list_sum_apply {α A B : Type*} [AddCommMonoid A] [AddCommMonoid B] (L :
     apply coordE.injective
     rw [coordE_altAct]
     simp only [toAdd_ofAdd, AddEquiv.apply_symm_apply]
-  two u := funext fun _ => zmod2_add_self _
+  two u := funext fun _ => CFSG.two_add_self _
 
 theorem mkExt_ι {θ : G →* Perm (Fin 6)} {hθ : Surjective θ}
     {ψ : Multiplicative (altHeart 6) ≃* θ.ker} {hconj} (u : U4) :
@@ -82,12 +84,12 @@ theorem exists_lifts_normalized
     have := X.sum_act_relVal_eq_zero ht0 ((cycles i).map fun c => (vtx c.1, rel c.2))
       (fun c hc => by
         obtain ⟨d, -, rfl⟩ := List.mem_map.1 hc
-        exact rel_eq_one d.2) (cycles_even i)
+        exact KD.Stroth77NS.ch778705_rel d.2) (cycles_even i)
     rw [List.map_map] at this
     rw [cycHom, list_sum_apply]
     exact this
   refine ⟨X.adjust t0 (corr v), lamHom v, X.θ_adjust ht0 _, fun j => ?_⟩
-  rw [← X.ι_relVal (X.θ_adjust ht0 _) (rel_eq_one j), X.relVal_adjust ht0 _ (rel_eq_one j)]
+  rw [← X.ι_relVal (X.θ_adjust ht0 _) (KD.Stroth77NS.ch778705_rel j), X.relVal_adjust ht0 _ (KD.Stroth77NS.ch778705_rel j)]
   exact congrArg _ (congrArg _ (normalize v hv j))
 
 theorem exists_tits_lifts
@@ -130,7 +132,7 @@ theorem exists_tits_lifts
   have hθt : ∀ k < 5, θ (t k) = adjSwap 5 k := fun k hk => by
     simp only [t, dite_eq_left hk]
     exact ht1 ⟨k, hk⟩
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   ·
     exfalso
     have hsq : ∀ k < 5, t k * t k = 1 := fun k hk => by

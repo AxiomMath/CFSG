@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFF2
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFin
 public import CFSG.Milestones.ASVolI.B5
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem ffJ_conj_le {X : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ X) :
   unfold ffJ
   simp only [Subgroup.map_iSup]
   refine iSup₂_le fun A hA => ?_
-  exact B6.le_ffJ (isFFStarOffender_map_conj hA hg)
+  exact B19.le_ffJ (isFFStarOffender_map_conj hA hg)
 
 theorem le_normalizer_ffJ {X : Subgroup (MulAut V)} :
     X ≤ Subgroup.normalizer (ffJ X : Set (MulAut V)) := by
@@ -88,19 +89,19 @@ theorem ffCentralizerFact_of (hT : TitsBasicFact) (hB55 : CFSG.ASVolI.B_5_5)
     exact MulEquiv.isSimpleGroup
       (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm)
   have hK₁M₁ : K₁ ≤ M₁ := le_of_mem_cComp hK₁
-  have hTM₁ : T ≤ M₁ := (le_centralizer_omegaOne T).trans hCM₁
+  have hTM₁ : T ≤ M₁ := (A5.T_le_centralizer_omegaOneCenter T).trans hCM₁
   have hperf : Group.IsPerfect ↥K₁ := Subgroup.isPerfect_iff.mpr (mem_cComp_iff.mp hK₁).2.1
   have hsyl : IsSylowTwoOf T (K₁ ⊔ T) := h.toHyp5_0_1.isSylowTwoOf le_sup_right
   have hHN : K₁ ⊔ T ≤ Subgroup.normalizer (K₁ : Set G) := sup_le Subgroup.le_normalizer hTK
   have hH1 : K₁ ⊔ T ≤ M₁ := sup_le hK₁M₁ hTM₁
   have hV : IsElemAbelian 2 (quasithinOmegaOneCenter (pCoreOf 2 (K₁ ⊔ T))) :=
-    isElemAbelian_omegaOneCenter _
+    Kleidman.F204.isElemAbelian_omegaOneCenter' _
   have hHNR : K₁ ⊔ T ≤
       Subgroup.normalizer (quasithinOmegaOneCenter (pCoreOf 2 (K₁ ⊔ T)) : Set G) :=
     normalizer_le_omegaOne (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K₁ ⊔ T))
   have hQC : pCoreOf 2 (K₁ ⊔ T) ≤
       Subgroup.centralizer (quasithinOmegaOneCenter (pCoreOf 2 (K₁ ⊔ T)) : Set G) :=
-    le_centralizer_omegaOne _
+    A5.T_le_centralizer_omegaOneCenter _
   by_cases hKC : K₁ ≤ Subgroup.centralizer (quasithinOmegaOneCenter (pCoreOf 2 (K₁ ⊔ T)) : Set G)
   · exact hKC
   exfalso
@@ -108,7 +109,7 @@ theorem ffCentralizerFact_of (hT : TitsBasicFact) (hB55 : CFSG.ASVolI.B_5_5)
   have hKR : K₁ ≤ Subgroup.normalizer (R : Set G) := fun k hk => hHNR (Subgroup.mem_sup_left hk)
   have hTR : T ≤ Subgroup.normalizer (R : Set G) := fun t ht => hHNR (Subgroup.mem_sup_right ht)
   have hRT : R ≤ T :=
-    (omegaOne_le _).trans (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hsyl)
+    (quasithinOmegaOneCenter_le_self _).trans (pCoreOf_le_of_isSylowTwoOf hsyl)
   have hOC : pCoreOf 2 K₁ ≤ Subgroup.centralizer (R : Set G) := by
     refine le_trans ?_ hQC
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -126,7 +127,7 @@ theorem ffCentralizerFact_of (hT : TitsBasicFact) (hB55 : CFSG.ASVolI.B_5_5)
   have hoffH : IsFFStarOffender (autI hV (K₁ ⊔ T)) (autI hV A) :=
     isFFStarOffender_of_le (autI_mono hV hAH) hoffT
   set G₀ : Subgroup (MulAut (IntMod R hV)) := ffJ (autI hV (K₁ ⊔ T)) with hG₀
-  have hAG₀ : autI hV A ≤ G₀ := B6.le_ffJ hoffH
+  have hAG₀ : autI hV A ≤ G₀ := B19.le_ffJ hoffH
   have hG₀le : G₀ ≤ autI hV (K₁ ⊔ T) := B6.ffJ_le _
   have hG₀n : ∀ g ∈ autI hV (K₁ ⊔ T), ∀ x ∈ G₀, g * x * g⁻¹ ∈ G₀ := by
     intro g hg x hx
@@ -134,7 +135,7 @@ theorem ffCentralizerFact_of (hT : TitsBasicFact) (hB55 : CFSG.ASVolI.B_5_5)
     simpa [MulAut.conj_apply] using this
   have hG₀N : autI hV (K₁ ⊔ T) ≤ Subgroup.normalizer (G₀ : Set (MulAut (IntMod R hV))) :=
     le_normalizer_ffJ
-  have hG₀eq : G₀ = ffJ G₀ := (CFSG.Quasithin.InternalSec.ffJ_ffJ (autI hV (K₁ ⊔ T))).symm
+  have hG₀eq : G₀ = ffJ G₀ := (EmptyFaithfulMultiple.FFL.ffJ_ffJ (autI hV (K₁ ⊔ T))).symm
   have hpG₀ : pCoreOf 2 G₀ = ⊥ := by
     have h1 : pCoreOf 2 G₀ ≤ autI hV (K₁ ⊔ T) := (CFSG.LieType.BorelTits.pCoreOf_le 2 G₀).trans hG₀le
     have h2 : autI hV (K₁ ⊔ T) ≤ Subgroup.normalizer (pCoreOf 2 G₀ : Set (MulAut (IntMod R hV))) :=
@@ -149,7 +150,7 @@ theorem ffCentralizerFact_of (hT : TitsBasicFact) (hB55 : CFSG.ASVolI.B_5_5)
   have hSQM₁ : SQTKGroup ↥M₁ :=
     sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian
       (CFSG.Quasithin.pCoreOf_ne_bot_of_isTwoLocal hM₁.1)
-  have hSQ : SQTKGroup ↥J' := B42Dispatch.sqtkGroup_of_le hSQM₁ (hJ'H.trans hH1)
+  have hSQ : SQTKGroup ↥J' := InternalSec.sqtkGroup_mono hSQM₁ (hJ'H.trans hH1)
   have hφ₀mem : ∀ y : ↥J', (convI hV) (Subgroup.inclusion hJ'N y) ∈ G₀ := by
     intro y
     obtain ⟨-, hg, hmem⟩ := (mem_preSet hV).mp y.2

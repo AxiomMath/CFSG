@@ -81,7 +81,7 @@ theorem exists_mulEquiv_coreMod_eight {V : Type} [CommGroup V] [Finite V]
   have h2 : Nat.card C.β.ker = 2 := by rw [hker] at hle ⊢; omega
   have : Finite ↥(FFModel.altDn 8).sec := (inferInstance : Finite ↥(coreMod 8))
   obtain ⟨Φ, hΦ⟩ := ModelCover.exists_mulEquiv (D := FFModel.altDn 8) act8 (fun _ _ => rfl)
-    act8_ker card_ker_eight coreMod_eight_gen (fun m => Subtype.ext (permMod_sq _)) cover8_bound
+    act8_ker card_ker_eight coreMod_eight_gen (fun m => Subtype.ext (GH74.QTGen4.Leaves.Hyp126Vac.sq_eq_one_permMod _)) cover8_bound
     hU2 C h2
   refine ⟨π, Φ, hπ.1, fun γ u hu => ?_⟩
   have e : (⟨((π γ : ↥L) : MulAut V) u, hu⟩ : ↥U) = C.ρ γ u := Subtype.ext (hCρ γ u).symm

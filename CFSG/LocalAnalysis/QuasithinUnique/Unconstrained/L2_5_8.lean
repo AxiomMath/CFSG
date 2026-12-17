@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Zk
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -97,8 +101,8 @@ theorem K0_le_normalizer_K
   · rw [hK0]
     refine sup_le Subgroup.le_normalizer ?_
     intro b hb
-    exact BenderBranch.mem_normalizer_of_forall_commute fun k hk =>
-      (BenderBranch.commute_of_commutator_eq_bot hcomm hk hb).symm
+    exact mem_normalizer_of_commutes fun k hk =>
+      (commute_of_commutator_eq_bot hcomm hk hb).symm
 
 theorem isSylowTwoOf_autOn_SK
     (hshape : N.K0 = N.K ∨ ∃ s ∈ N.S, CFSG.conjugate N.K s ≠ N.K ∧
@@ -126,7 +130,7 @@ theorem exists_u_of_inner (hF : SmallListFacts ↥N.K) {s : G}
   have hact : ∀ x : ↥N.K, (g : G) * x * (g : G)⁻¹ = s * x * s⁻¹ := by
     intro x
     have := congrArg (fun φ : MulAut ↥N.K => ((φ x : ↥N.K) : G)) hg
-    simpa [Setup.coe_conjAct_apply, MulAut.conj_apply] using this
+    simpa [Quasithin.F95gens_conjAct_apply, MulAut.conj_apply] using this
   have hgy : ∀ y ∈ N.SK, (g : G) * y * (g : G)⁻¹ = y := by
     intro y hy
     rw [hact ⟨y, hy.2⟩]
@@ -151,7 +155,7 @@ theorem exists_u_of_fixInner (hF : SmallListFacts ↥N.K) (hfix : FixPointwiseIn
   refine exists_u_of_inner hF hsN hsfix (hfix _ (SK_sylow_top N) _ ?_)
   intro y hy
   apply Subtype.ext
-  rw [Setup.coe_conjAct_apply]
+  rw [Quasithin.F95gens_conjAct_apply]
   exact hsfix y (Subgroup.mem_subgroupOf.mp hy)
 
 theorem exists_u_of_a6 (hF : SmallListFacts ↥N.K) (hA : A6DynkinCentral ↥N.K)
@@ -193,9 +197,9 @@ theorem exists_u_of_a6 (hF : SmallListFacts ↥N.K) (hA : A6DynkinCentral ↥N.K
         Subgroup.normalizer ((Y.map N.K.subtype : Subgroup G) : Set G) := by
       intro t ht
       have hφmem : conjAct N.K ⟨t, ht.2⟩ ∈ autOn N.S N.K :=
-        Setup.mem_autOn_iff.mpr ⟨⟨t, ht.2⟩, ht.1, rfl⟩
+        CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨t, ht.2⟩, ht.1, rfl⟩
       have hφ : ∀ y : ↥N.K, ((conjAct N.K ⟨t, ht.2⟩ y : ↥N.K) : G) = t * y * t⁻¹ := fun y => by
-        rw [Setup.coe_conjAct_apply]
+        rw [Quasithin.F95gens_conjAct_apply]
       rw [Subgroup.mem_normalizer_iff]
       intro g
       constructor
@@ -231,10 +235,10 @@ theorem exists_u_of_a6 (hF : SmallListFacts ↥N.K) (hA : A6DynkinCentral ↥N.K
     exact mem_stabAut.mp (autOn_le_stabAut N.S N.K hβ) y
   · intro y hy
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply]
+    rw [Quasithin.F95gens_conjAct_apply]
     exact hsfix y (Subgroup.mem_subgroupOf.mp hy)
   · intro β hβ
-    obtain ⟨g, hgS, rfl⟩ := Setup.mem_autOn_iff.mp hβ
+    obtain ⟨g, hgS, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hβ
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hcent g hgS).symm

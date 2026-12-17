@@ -53,7 +53,7 @@ theorem s22FinA_of_inputs (D : Data G) (Ch : Choice2011 G) (hB : ListBNonabelian
   have hsp := sp_of_mem_calC hSg hp inf_le_left hYcal
   have hL0R := L0_le_opp D hB h1930 h205 c hpP hsp hH hZH hxHM.1 hxHM.2 hxo
   have hRL := opp_mem_calL D hpP hp2 hH hqR c.hL0.1 hL0R
-  have hYle : Opp p (H ⊓ D.M) ≤ H ⊓ D.M := pElementSubgroup_le p _
+  have hYle : Opp p (H ⊓ D.M) ≤ H ⊓ D.M := PartTwo.s13_Thirteen2_pElementSubgroup_le p _
   have hYR : Opp p (H ⊓ D.M) ≤ Opp p H := Subgroup.closure_mono fun y hy => ⟨hy.1.1, hy.2⟩
   have hYM : Opp p (H ⊓ D.M) ≤ D.M := hYle.trans inf_le_right
   have hZ : center (Bar2 (Opp p (H ⊓ D.M))) = ⊥ := center_eq_bot_of_mulEquiv_statedSL hYiso.some
@@ -66,7 +66,7 @@ theorem s22FinA_of_inputs (D : Data G) (Ch : Choice2011 G) (hB : ListBNonabelian
     rw [hcard]
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hWHM : D.M ⊓ Opp p H ≤ H ⊓ D.M := fun w hw => ⟨pElementSubgroup_le p H hw.2, hw.1⟩
+  have hWHM : D.M ⊓ Opp p H ≤ H ⊓ D.M := fun w hw => ⟨PartTwo.s13_Thirteen2_pElementSubgroup_le p H hw.2, hw.1⟩
   have hYW : Opp p (H ⊓ D.M) ≤ D.M ⊓ Opp p H := le_inf hYM hYR
   let φW : ↥(D.M ⊓ Opp p H) →* projectiveSL 3 K := φ.comp (Subgroup.inclusion inf_le_right)
   have hφW : φW.range = projStabilizer (flagSpace 3 K 1) := by
@@ -82,7 +82,7 @@ theorem s22FinA_of_inputs (D : Data G) (Ch : Choice2011 G) (hB : ListBNonabelian
       (hWHM.trans (le_normalizer_pElementSubgroup p (H ⊓ D.M)))
   have hN2 : IsPGroup 2 ↥(φW.ker ⊓ (Opp p (H ⊓ D.M)).subgroupOf (D.M ⊓ Opp p H)) := by
     have h1 : IsPGroup 2 ↥((pCoreOf 2 (Opp p (H ⊓ D.M))).subgroupOf (D.M ⊓ Opp p H)) :=
-      (uc22p20b_isPGroup_pCoreOf _).comap_subtype
+      (Quasithin.H13.I1277.pcore_isPGroup _).comap_subtype
     refine h1.to_le fun g hg => ?_
     exact mem_pCoreOf_of_central hYR hZ hg.2 ((hker ⟨g, g.2.2⟩).1 hg.1)
   have hperf : ⁅(Opp p (H ⊓ D.M)).subgroupOf (D.M ⊓ Opp p H),

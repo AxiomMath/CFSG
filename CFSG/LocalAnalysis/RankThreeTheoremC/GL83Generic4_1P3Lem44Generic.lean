@@ -73,7 +73,7 @@ theorem card_pCore_inf_centralizer_le_two (hS : Setting G) (hU0 : FullCoreLocal 
     rw [hb]
     exact Nat.Coprime.pow_right _ (by norm_num)
   have hT₀le : T₀ ≤ GLBPrimeCore 3 M :=
-    CFSG.AGLEmbedding.le_glbPrimeCore (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 M) hMT₀
+    CFSG.AGLEmbedding.le_glbPrimeCore (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M) hMT₀
       hcop
   set A : Subgroup G := T₀ ⊓ centralizer ({y} : Set G) with hA
   have hA2 : IsPGroup 2 A := hT₀2.to_le inf_le_left

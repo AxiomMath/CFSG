@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A6S1372L76C
 public import CFSG.Quasithin.H13.A6S1372L76B
 public import CFSG.Quasithin.H13.A6S1372L19a
 public import CFSG.Quasithin.H13.A6S1372L76EK
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -283,12 +285,10 @@ instance (x y : P6) : Decidable (Good x y) := by unfold Good; infer_instance
 
 @[expose] def In3 (x y z : P6) : Prop := z = x ∨ z = y ∨ z = x * y
 
-theorem p6_mul_self (x : P6) : x * x = 1 := G6.permMod_mul_self x
-
 theorem in3_mul {x y a b : P6} (ha : In3 x y a) (hb : In3 x y b) (hab : a ≠ b) :
     In3 x y (a * b) := by
-  have hxx := p6_mul_self x
-  have hyy := p6_mul_self y
+  have hxx := sq_W4 x
+  have hyy := sq_W4 y
   rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
   · exact absurd rfl hab
   · right; right; rfl
@@ -380,7 +380,7 @@ theorem stabCard_eq (x y : P6) :
   rw [stabCard, FinPack.card_filter_inv, ← FinPack.card_filter_eq_cntK]
   refine congrArg Finset.card (Finset.filter_congr fun τ _ => ?_)
   rw [A6L76EK.qS.eq_1, Bool.and_eq_true, Bool.and_eq_true,
-    ← FinPack.sign_eq_one_iff_evenK A6L76EK.h16, Perm.sign_inv, ← A6L76EK.vc6_act_inv,
+    ← FinPack.sign_eq_one_iff_evenK six_le, Perm.sign_inv, ← A6L76EK.vc6_act_inv,
     ← A6L76EK.vc6_act_inv, A6L76EK.in3K_iff, A6L76EK.in3K_iff]
   rfl
 
@@ -441,14 +441,6 @@ instance (a b : Perm (Fin 5)) : Decidable (Comm5OK a b) := by unfold Comm5OK; in
 
 theorem comm5 : ∀ a b : Perm (Fin 5), Comm5OK a b := by decide +kernel
 
-theorem pow_mod_three {X : Type*} [Monoid X] {x : X} (hx : x ^ 3 = 1) (k : ℕ) :
-    x ^ (k % 3) = x ^ k := by
-  conv_rhs => rw [← Nat.div_add_mod k 3, pow_add, pow_mul, hx, one_pow, one_mul]
-
-theorem pow_val_add {X : Type*} [Monoid X] {x : X} (hx : x ^ 3 = 1) (u v : ZMod 3) :
-    x ^ (u + v).val = x ^ u.val * x ^ v.val := by
-  rw [ZMod.val_add, pow_mod_three hx, pow_add]
-
 theorem cyc9_facts : cyc3 (0 : Fin 9) 1 2 * cyc3 3 4 5 = cyc3 3 4 5 * cyc3 0 1 2 ∧
     cyc3 (0 : Fin 9) 1 2 * cyc3 6 7 8 = cyc3 6 7 8 * cyc3 0 1 2 ∧
     cyc3 (3 : Fin 9) 4 5 * cyc3 6 7 8 = cyc3 6 7 8 * cyc3 3 4 5 ∧
@@ -467,7 +459,7 @@ theorem cyc9_indep : ∀ i j k : ZMod 3,
   map_mul' v w := by
     obtain ⟨hab, hac, hbc, ha, hb, hc⟩ := cyc9_facts
     simp only [toAdd_mul, Pi.add_apply]
-    rw [pow_val_add ha, pow_val_add hb, pow_val_add hc]
+    rw [pow_val_add3 ha, pow_val_add3 hb, pow_val_add3 hc]
     set A := cyc3 (0 : Fin 9) 1 2 ^ (Multiplicative.toAdd v 0).val
     set A' := cyc3 (0 : Fin 9) 1 2 ^ (Multiplicative.toAdd w 0).val
     set B := cyc3 (3 : Fin 9) 4 5 ^ (Multiplicative.toAdd v 1).val
@@ -519,24 +511,6 @@ theorem sign_emb9 {n : ℕ} (hn : 9 ≤ n) (σ : Perm (Fin 9)) :
   classical
   rw [emb9, Perm.viaEmbeddingHom_apply, Perm.viaEmbedding]
   convert Perm.sign_extendDomain σ (Equiv.ofInjective (Fin.castLEEmb hn).1 (Fin.castLEEmb hn).2)
-
-theorem three_le_pRank_alt {n : ℕ} (hn : 9 ≤ n) :
-    3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(alternatingGroup (Fin n))) := by
-  set f : Multiplicative (Fin 3 → ZMod 3) →* ↥(alternatingGroup (Fin n)) :=
-    ((emb9 hn).comp f9).codRestrict _ fun v => by
-      rw [Perm.mem_alternatingGroup, MonoidHom.comp_apply, sign_emb9]
-      exact sign_f9 v with hf
-  have hfi : Function.Injective f := fun a b h =>
-    f9_injective (Perm.viaEmbeddingHom_injective (Fin.castLEEmb hn) (congrArg Subtype.val h))
-  refine CFSG.SectionRank.le_pRank_of_injective (by norm_num) (fun a b => mul_comm a b)
-    (fun a => ?_) ?_ f hfi le_top
-  · apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, toAdd_one]
-    funext i
-    rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul,
-      show ((3 : ℕ) : ZMod 3) = 0 from rfl, zero_mul]
-  · rw [Nat.card_eq_fintype_card]
-    rfl
 
 end A6L76E
 

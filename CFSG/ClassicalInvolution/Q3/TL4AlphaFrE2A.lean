@@ -12,10 +12,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin (pSpan le_pSpan AEIdent AEIdentOn)
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
-omit [Finite Y] in
-theorem isSylow2In_self {L : Subgroup Y} (hL : IsPGroup 2 ↥L) : IsSylow2In L L :=
-  ⟨le_rfl, hL, fun _ hVL _ hLV => le_antisymm hVL hLV⟩
-
 theorem commutes_of_le (hd : TightDatum R S t) (hc : TightCls Y R S t) (hO2 : TightInO2 t)
     {L M : Subgroup Y} (hL : L ∈ CoreAssembly.conjClass (tightCore R))
     (hM : M ∈ CoreAssembly.conjClass (tightCore R)) (hne : L ≠ M) {Q : Subgroup Y}
@@ -23,15 +19,15 @@ theorem commutes_of_le (hd : TightDatum R S t) (hc : TightCls Y R S t) (hO2 : Ti
   have h2 := E2D.isPGroup_mem hd hc hO2
   obtain ⟨P, hP⟩ := hQ.exists_le_sylow
   exact Q3CP.l67Gen Y _ hd.hypOmegaGen P L
-    (mem_RSet_of_isSylow2In hL (isSylow2In_self (h2 L hL))) M
-    (mem_RSet_of_isSylow2In hM (isSylow2In_self (h2 M hM))) (hLQ.trans hP) (hMQ.trans hP) hne
+    (mem_RSet_of_isSylow2In hL (Sec13.e15b_isSylow2In_self (h2 L hL))) M
+    (mem_RSet_of_isSylow2In hM (Sec13.e15b_isSylow2In_self (h2 M hM))) (hLQ.trans hP) (hMQ.trans hP) hne
 
 theorem commutes_of_mem_omegaNbr (hd : TightDatum R S t) (hc : TightCls Y R S t)
     (hO2 : TightInO2 t) {K B : Subgroup Y} (hK : K ∈ CoreAssembly.conjClass (tightCore R))
     (hB : B ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) K) : Commutes K B := by
   have h2 := E2D.isPGroup_mem hd hc hO2
   obtain ⟨hBΔ, hne, T, hT, hTB, hTN⟩ := hB
-  have hTsyl : IsSylow2In T B := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hd.hypOmegaGen hBΔ hT hTB
+  have hTsyl : IsSylow2In T B := Sec6Gen.isSylow2In_of_mem_RSet_of_le hd.hypOmegaGen hBΔ hT hTB
   have hTeq : B = T := hTsyl.2.2 B le_rfl (h2 B hBΔ) hTsyl.1
   have hBN : B ≤ Subgroup.normalizer (K : Set Y) := by
     rw [hTeq]

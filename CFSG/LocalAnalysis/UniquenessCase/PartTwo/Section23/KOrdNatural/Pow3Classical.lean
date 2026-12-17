@@ -5,20 +5,17 @@ import CFSG.Open.StatedAPI
 import CFSG.ClassicalInvolution.Asc77.AscSCH19
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 import CFSG.ClassicalInvolution.Asc77.AscSCH03
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.RankThree.CentralLift.ClassicalScalarCover
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

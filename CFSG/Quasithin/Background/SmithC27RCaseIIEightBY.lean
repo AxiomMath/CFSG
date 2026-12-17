@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithC27RCaseIIEightBCore
 public import CFSG.Quasithin.Background.SmithC27B51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -60,7 +62,7 @@ theorem card_ker_phiB8 :
 theorem card_yB8 : Nat.card (C.yB8 hs) = 6 * Nat.card (pCoreOf 2 (K ⊔ R)) := by
   unfold yB8
   rw [Subgroup.card_map_of_injective (K ⊔ R).subtype_injective,
-    card_comap_of_surjective' (C.phiB8_surjective hs.le_normalizer_V), card_s3B8,
+    FeitThompson.natCard_comap_of_surjective (C.phiB8_surjective hs.le_normalizer_V), card_s3B8,
     C.card_ker_phiB8 hs]
 
 include hs in
@@ -80,7 +82,7 @@ theorem card_R_B8 (hR : C.bar R = Subgroup.zpowers (swap 0 1)) :
       (C.phiB8 hs.le_normalizer_V)).map (K ⊔ R).subtype) := by
     rw [← hReq]
   rw [h1, Subgroup.card_map_of_injective (K ⊔ R).subtype_injective,
-    card_comap_of_surjective' (C.phiB8_surjective hs.le_normalizer_V), card_zpowers_swap_B8,
+    FeitThompson.natCard_comap_of_surjective (C.phiB8_surjective hs.le_normalizer_V), card_zpowers_swap_B8,
     C.card_ker_phiB8 hs]
 
 theorem isSylowTwoOf_yB8 (hR : C.bar R = Subgroup.zpowers (swap 0 1)) :
@@ -198,7 +200,7 @@ theorem card_quot_pCore_le_six {L : Subgroup G} (hLY : L ≤ C.yB8 hs) :
     have hlQ : (l : G) ∈ pCoreOf 2 (K ⊔ R) := by
       rw [← C.inf_centralizer_eq_B8 hs]
       exact ⟨hLX l.2, hlC⟩
-    rw [mem_pCore_iff_mem_pCoreOf]
+    rw [szN4_mem_pCore_iff]
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (inf_le_left : L ⊓ pCoreOf 2 (K ⊔ R) ≤ L) (fun g hg => ?_)
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (K ⊔ R)).to_le inf_le_right) ⟨l.2, hlQ⟩

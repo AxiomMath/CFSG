@@ -15,13 +15,9 @@ namespace Ord
 
 variable {X : Type} [Group X]
 
-theorem statedClassicalModel_of_lieModel {t : StatedLieTag} {n p f : ℕ}
-    (ht : t ∈ classicalTags) (h : LieModel X t n p f) : StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
 theorem card_of_lieModel_PSL {m : ℕ} (h : LieModel X .PSL m 2 1) :
     3 ≤ m ∧ Nat.card X = ordA (m - 1) 2 := by
-  have hc := statedClassicalModel_of_lieModel (by decide) h
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   obtain ⟨-, -, hm, hne, -⟩ := hc.1
   refine ⟨?_, (card_statedClassicalModel_two hc).1 rfl⟩
   by_contra hlt
@@ -29,7 +25,7 @@ theorem card_of_lieModel_PSL {m : ℕ} (h : LieModel X .PSL m 2 1) :
 
 theorem card_of_lieModel_PSp {m : ℕ} (h : LieModel X .PSp m 2 1) :
     3 ≤ m ∧ Nat.card X = ordBC m 2 := by
-  have hc := statedClassicalModel_of_lieModel (by decide) h
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   obtain ⟨-, -, hm, hne⟩ := hc.1
   refine ⟨?_, (card_statedClassicalModel_two hc).2.2.1 rfl⟩
   by_contra hlt
@@ -37,12 +33,12 @@ theorem card_of_lieModel_PSp {m : ℕ} (h : LieModel X .PSp m 2 1) :
 
 theorem card_of_lieModel_POmegaPlus {m : ℕ} (h : LieModel X .POmegaPlus m 2 1) :
     4 ≤ m ∧ Nat.card X = ordD m 2 := by
-  have hc := statedClassicalModel_of_lieModel (by decide) h
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   exact ⟨hc.1.2.2, (card_statedClassicalModel_two hc).2.2.2.1 rfl⟩
 
 theorem card_of_lieModel_POmegaMinus {m : ℕ} (h : LieModel X .POmegaMinus m 2 1) :
     4 ≤ m ∧ Nat.card X = ordTwistedD m 2 := by
-  have hc := statedClassicalModel_of_lieModel (by decide) h
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   exact ⟨hc.1.2.2, (card_statedClassicalModel_two hc).2.2.2.2 rfl⟩
 
 theorem card_of_lieModel_POmega {m : ℕ}
@@ -95,33 +91,28 @@ theorem twelve_thousand_lt_card_of_lieModel_classical {m : ℕ}
     rw [hX]
     exact twelve_thousand_lt_ordTwistedD hm
 
-theorem chevalleyExceptionalModel_of_lieModel {t : StatedLieTag} {n p f : ℕ}
-    (ht : t ∈ chevalleyExceptionalTags) (h : LieModel X t n p f) :
-    ChevalleyExceptionalModel X t p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h ht
-
 section Exceptional
 
 theorem card_of_lieModel_F4 {n : ℕ} (h : LieModel X .F4 n 2 1) : Nat.card X = ordF4 2 :=
-  card_chevalleyExceptionalModel_two (chevalleyExceptionalModel_of_lieModel (by decide) h)
+  card_chevalleyExceptionalModel_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
 
 theorem card_of_lieModel_E6 {n : ℕ} (h : LieModel X .E6 n 2 1) : Nat.card X = ordE6 2 :=
-  card_chevalleyExceptionalModel_two (chevalleyExceptionalModel_of_lieModel (by decide) h)
+  card_chevalleyExceptionalModel_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
 
 theorem card_of_lieModel_twistedE6 {n : ℕ} (h : LieModel X .twistedE6 n 2 1) :
     Nat.card X = ordTwistedE6 2 :=
-  card_chevalleyExceptionalModel_two (chevalleyExceptionalModel_of_lieModel (by decide) h)
+  card_chevalleyExceptionalModel_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
 
 theorem card_of_lieModel_E7 {n : ℕ} (h : LieModel X .E7 n 2 1) : Nat.card X = ordE7 2 :=
-  card_chevalleyExceptionalModel_two (chevalleyExceptionalModel_of_lieModel (by decide) h)
+  card_chevalleyExceptionalModel_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
 
 theorem card_of_lieModel_E8 {n : ℕ} (h : LieModel X .E8 n 2 1) : Nat.card X = ordE8 2 :=
-  card_chevalleyExceptionalModel_two (chevalleyExceptionalModel_of_lieModel (by decide) h)
+  card_chevalleyExceptionalModel_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
 
 theorem card_of_lieModel_trialityD4 {n : ℕ} (h : LieModel X .trialityD4 n 2 1) :
     Nat.card X = 211341312 := by
   rw [← ordTrialityD4_two]
-  exact card_chevalleyExceptionalModel_two (chevalleyExceptionalModel_of_lieModel (by decide) h)
+  exact card_chevalleyExceptionalModel_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
 
 theorem card_of_lieModel_exceptional {τ : StatedLieTag}
     (hτ : τ ∈ ({.F4, .E6, .twistedE6, .E7, .E8} : Finset StatedLieTag)) {n : ℕ}

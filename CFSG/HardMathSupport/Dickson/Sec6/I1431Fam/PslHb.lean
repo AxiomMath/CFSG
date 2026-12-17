@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SteinbergR3ECALinearPrimaryBlocks
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -20,12 +21,6 @@ theorem det_smulOfUnit [Module.Free E V] (d : Eˣ) :
   have : ((LinearEquiv.smulOfUnit d : V ≃ₗ[E] V) : V →ₗ[E] V) = (d : E) • LinearMap.id :=
     LinearMap.ext fun v => rfl
   rw [this, LinearMap.det_smul, LinearMap.det_id, mul_one]
-
-theorem smulOfUnit_comm (d : Eˣ) (f : V ≃ₗ[E] V) :
-    (LinearEquiv.smulOfUnit d : V ≃ₗ[E] V) * f = f * (LinearEquiv.smulOfUnit d : V ≃ₗ[E] V) := by
-  ext v
-  show (d : E) • f v = f ((d : E) • v)
-  rw [map_smul]
 
 theorem det_smul_mul_of_cube [Module.Free E V] (hfin : Module.finrank E V = 2) (γ : V ≃ₗ[E] V)
     (h3 : LinearEquiv.det γ ^ 3 = 1) :

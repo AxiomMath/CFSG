@@ -9,6 +9,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HNFiveOrders
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSU
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +45,7 @@ theorem isChevSimple_of_statedPSU {G : Type} [Group G] {n p f : ℕ}
   rw [hring] at hch
   have e2 : ↥(StatedSU n (p ^ f) K) ⧸ Subgroup.center ↥(StatedSU n (p ^ f) K) ≃*
       StatedProj (StatedSU n (p ^ f) K) := QuotientGroup.quotientMulEquivOfEq hq.2
-  exact isChevSimple_of_mulEquiv (e2.trans e.symm) hch
+  exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (e2.trans e.symm) hch
 
 end Chev
 
@@ -74,7 +77,7 @@ theorem shape_f : ShapeRkAt 5 (LeafType 5) (fun _ _ => True) fJ := by
   have hnp : ¬ (Nat.card ↥IJ).Prime := by
     rw [hcardI]
     norm_num
-  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥IJ) hnp
+  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥IJ) hnp
   have h5 : 5 ∣ Nat.card ↥IJ := by
     rw [hcardI]
     norm_num
@@ -115,14 +118,6 @@ theorem centShapeRk'_of_equiv_JH {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [
 end General
 
 section Rest
-
-theorem exists_centralizerEquiv {G : Type} [Group G] {x z : G} (h : IsConj x z) :
-    Nonempty (↥(Subgroup.centralizer ({x} : Set G)) ≃* ↥(Subgroup.centralizer ({z} : Set G))) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have hmap := map_centralizer_singleton (MulAut.conj c) x
-  rw [MulAut.conj_apply, hc] at hmap
-  exact ⟨((Subgroup.centralizer ({x} : Set G)).equivMapOfInjective (MulAut.conj c).toMonoidHom
-    (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr hmap)⟩
 
 
 theorem shape_rest_no3 {x : JH} (hx : orderOf x = 5) (hnot : ∀ k : ℕ, ¬ IsConj x (fJ ^ k))
@@ -181,9 +176,9 @@ theorem hn5_centShapeRk' (hR : HNFiveMoved) :
     obtain ⟨c, hc⟩ := isConj_iff.1 he
     have hko : orderOf (fJ ^ e) = 5 := by
       rw [← hc]
-      exact (orderOf_conj_eq c k).trans hk5
+      exact (Monster.GMS.orderOf_conj_aux c k).trans hk5
     have hcent : Subgroup.centralizer ({fJ ^ e} : Set JH) = Subgroup.centralizer ({fJ} : Set JH) :=
-      centralizer_pow_eq (by rw [hko, orderOf_fJ]) (by rw [orderOf_fJ]; norm_num)
+      centralizer_pow_eq (by rw [hko, CFSG.Sporadic.HNOddCore.orderOf_fJ]) (by rw [CFSG.Sporadic.HNOddCore.orderOf_fJ]; norm_num)
     have hshape : ShapeRkAt 5 (LeafType 5) (fun _ _ => True) (fJ ^ e) :=
       ShapeRkAt.of_centralizer_eq hcent.symm shape_f
     have := ShapeRkAt.of_equiv Nat.prime_five hGood hRk (MulAut.conj c⁻¹) hshape

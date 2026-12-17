@@ -218,7 +218,7 @@ theorem f4_rootGroup_map_subtype
   change (rootGroup (rootOperatorFamily Tag.F4) (GaloisField 2 f) β).map
       (adjointGroup Tag.F4 (GaloisField 2 f)).subtype =
     rootSubgroup Tag.F4 (GaloisField 2 f) β
-  rw [rootGroup_of_isRoot_no117 (F := rootOperatorFamily Tag.F4) hβ,
+  rw [LieType.Steinberg.Adjoint.rootGroup_of_isRoot (F := rootOperatorFamily Tag.F4) hβ,
     ← RootOperatorFamily.subgroupOf_rootSubgroup_eq (F := rootOperatorFamily Tag.F4)
       (GaloisField 2 f) ⟨β, hβ⟩,
     Subgroup.subgroupOf_map_subtype,

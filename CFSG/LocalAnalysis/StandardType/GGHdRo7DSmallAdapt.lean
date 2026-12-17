@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallBridge
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -11,19 +12,10 @@ open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU CFSG.StandardType.HdRo7S
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7DSmAdaptAux_equivFun_basis {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) (i : Fin m) :
-    b.equivFun (b i) = (Pi.single i (1 : ZMod 3) : Fin m → ZMod 3) := by
-  ext j
-  rw [Module.Basis.equivFun_self, Pi.single_apply]
-  by_cases h : i = j
-  · subst h; simp
-  · rw [ite_eq_right h, ite_eq_right (fun hj => h hj.symm)]
-
 private lemma hdRo7DSmAdaptAux_equivFun_basis_dStd {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {n : ℕ} (b : Module.Basis (Fin (n + 1)) (ZMod 3) V)
     (i : Fin (n + 1)) : b.equivFun (b i) = dStd n i := by
-  rw [hdRo7DSmAdaptAux_equivFun_basis, dStd, Pi.basisFun_apply]
+  rw [ggWAutN_equivFun_basis, dStd, Pi.basisFun_apply]
 
 private lemma hdRo7DSmAdaptAux_coord_zero {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {n : ℕ} (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) (x : V) :
@@ -46,7 +38,7 @@ private lemma hdRo7DSmAdaptAux_dsp_map {V : Type} [AddCommGroup V] [Module (ZMod
     (hu : DSP 3 b u) : DSP 3 (dStd n) (ggLinConj b.equivFun u) := by
   obtain ⟨σ, c, hσ0, hc0, hc, hprod, hu⟩ := hu
   refine ⟨σ, c, hσ0, hc0, hc, hprod, fun i => ?_⟩
-  rw [ggLinConj_apply]
+  rw [ggQ2xT_apply]
   rw [show b.equivFun.symm (dStd n i) = b i from by
     rw [← hdRo7DSmAdaptAux_equivFun_basis_dStd b i, LinearEquiv.symm_apply_apply]]
   rw [hu i, map_smul, hdRo7DSmAdaptAux_equivFun_basis_dStd b (σ i)]
@@ -59,7 +51,7 @@ private lemma hdRo7DSmAdaptAux_move {p : ℕ} [Fact p.Prime] {V V' : Type} [AddC
       (τ : V →ₗ[ZMod p] V').comp
         (((g : V →ₗ[ZMod p] V) - LinearMap.id).comp (τ.symm : V' →ₗ[ZMod p] V)) := by
     ext v
-    simp [ggLinConj_apply, map_sub]
+    simp [ggQ2xT_apply, map_sub]
   rw [ggLinMove, ggLinMove, hcomp, LinearMap.range_comp, LinearMap.range_comp,
     LinearMap.range_eq_top.mpr τ.symm.surjective, Submodule.map_top]
 
@@ -86,7 +78,7 @@ private lemma hdRo7DSmAdaptAux_c2transv_conj {p : ℕ} [Fact p.Prime] {V V' : Ty
     · intro w
       have hw := h2 (τ w)
       have hw' : τ (a (a w - w)) = τ (a w - w) := by
-        simpa [ggLinConj_apply, map_sub] using hw
+        simpa [ggQ2xT_apply, map_sub] using hw
       exact τ.injective hw'
   · rintro ⟨h1, h2⟩
     refine ⟨?_, ?_⟩
@@ -96,9 +88,9 @@ private lemma hdRo7DSmAdaptAux_c2transv_conj {p : ℕ} [Fact p.Prime] {V V' : Ty
       obtain ⟨v, rfl⟩ := τ.surjective w
       have hw : a (a v - v) = a v - v := h2 v
       have h1' : ggLinConj τ a (τ v) = τ (a v) := by
-        rw [ggLinConj_apply, LinearEquiv.symm_apply_apply]
+        rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
       have h2' : ggLinConj τ a (τ (a v - v)) = τ (a (a v - v)) := by
-        rw [ggLinConj_apply, LinearEquiv.symm_apply_apply]
+        rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
       have hsub : τ (a v) - τ v = τ (a v - v) := (map_sub τ (a v) v).symm
       calc ggLinConj τ a (ggLinConj τ a (τ v) - τ v)
           = ggLinConj τ a (τ (a v - v)) := by rw [h1', hsub]
@@ -145,7 +137,7 @@ theorem d_linSmall_of_target : (∀ (n : ℕ), (n = 6 ∨ n = 7) → ∀ (H A : 
         have h := hafix
         rw [← hτ0] at h
         change ggLinConj τ a₀ (τ (b 0)) = τ (b 0) at h
-        rw [ggLinConj_apply, LinearEquiv.symm_apply_apply] at h
+        rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply] at h
         exact h
       have hstab := hdata.hStab a₀ ha₀A hafix₀ ((ggLinConj τ).symm s)
         (hdRo7DSmAdaptAux_dsp_symm b hs)

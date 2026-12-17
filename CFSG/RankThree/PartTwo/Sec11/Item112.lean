@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.KFacts.K72L3Fix
 public import CFSG.RankThree.PartTwo.KFacts.K72Moving
 public import CFSG.RankThree.PartTwo.Sec9.Item97
 public import CFSG.RankThree.PartTwo.Sec11.Item111
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -171,15 +173,6 @@ theorem not_isInnerAut_of_not_mem_closure {A : Subgroup G} {c : G} {L : Subgroup
     exact hle (hAeq ▸ h.a_mem)
   exact h.toHyp81.not_isInnerAut_induced ((hmem a h.toHyp81.a_mem_normalizer).mp haB)
 
-theorem le_inSubgroup_perfectResidual {P X : Subgroup G} (hP : Group.IsPerfect P) (hPX : P ≤ X) :
-    P ≤ inSubgroup perfectResidual X := by
-  have hP' : Group.IsPerfect (P.subgroupOf X) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPX).symm.toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hPX).symm.surjective
-  have h1 := (CFSG.perfect_residual_transport (MonoidHom.id X)).2.2 _ hP'
-  intro y hy
-  exact ⟨⟨y, hPX hy⟩, h1 (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
-
 theorem not_three_dvd_of_mem_thetaComponentsAt_ne (h45 : Sec4.Item4_5) {A : Subgroup G} {c : G}
     {L : Subgroup G} {a : G} {R : Subgroup G} (h : Sec9.Hyp91 G A c L a R) {Y' : Subgroup G}
     (hY' : Y' ∈ thetaComponentsAt 3 c) (hne : Y' ≠ L)
@@ -229,7 +222,7 @@ theorem not_three_dvd_of_mem_thetaComponentsAt_ne (h45 : Sec4.Item4_5) {A : Subg
       inv_mul_cancel]
     exact Subgroup.one_mem _
   have h1 := mem_theta_of_mem_thetaQuotCentralizer hZ hcY hcC
-  have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1)
+  have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
     (Subtype.ext (by simpa using hexp c h.mem_A))
   exact h.ne_one (congrArg Subtype.val h2)
 
@@ -500,7 +493,7 @@ theorem eq_map_conj_of_sec11K_le (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : 
       rw [hl', inv_mul_cancel]
       exact Subgroup.one_mem _
     have h1 := mem_theta_of_mem_thetaQuotCentralizer hZg huLg huC
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1)
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
       (Subtype.ext (by simpa using hu3'))
     have hu1 : u = 1 := congrArg Subtype.val h2
     rw [hu1, orderOf_one] at hu3
@@ -537,7 +530,7 @@ theorem eq_map_conj_of_sec11K_le (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : 
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy c hcA)
   have hC4 : SectionFourHyp (Subgroup.centralizer ({c} : Set G)) :=
-    hG.sectionFourHyp (centralizer_ne_top_of_simple hG.nonabelian hc1)
+    hG.sectionFourHyp (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hG.nonabelian hc1)
   have hA' : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf (Subgroup.centralizer ({c} : Set G))) := by
     refine ⟨⟨⟨fun y z => Subtype.ext (Subtype.ext ?_)⟩⟩, fun y hy => ?_⟩
     · exact hcomm _ (Subgroup.mem_subgroupOf.mp y.2) _ (Subgroup.mem_subgroupOf.mp z.2)
@@ -556,10 +549,10 @@ theorem eq_map_conj_of_sec11K_le (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : 
   have hJc : J ∈ thetaComponentsAt 3 c := ⟨J', hJ', rfl⟩
   have hIJ : inSubgroup perfectResidual (Yx ⊓ Subgroup.centralizer ({c} : Set G)) ≤ J :=
     hP'eq.symm.le.trans (Subgroup.map_mono hPJ)
-  have hKperf : Group.IsPerfect (sec11K L x) := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hKperf : Group.IsPerfect (sec11K L x) := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hLC := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hKIx : sec11K L x ≤ inSubgroup perfectResidual (Yx ⊓ Subgroup.centralizer ({c} : Set G)) :=
-    le_inSubgroup_perfectResidual hKperf (le_inf hKY ((sec11K_le L x).trans hLC))
+    Sec6.le_inSubgroup_perfectResidual_of_isPerfect hKperf (le_inf hKY ((sec11K_le L x).trans hLC))
   have hK1 : sec11K L x ≠ ⊥ := by
     intro hb
     rw [hb, Subgroup.mem_bot] at hdK
@@ -570,7 +563,7 @@ theorem eq_map_conj_of_sec11K_le (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : 
     h.mem_thetaComponentsAt hK1 hKperf (hKIx.trans hIJ) (sec11K_le L x)
   have hIxK : inSubgroup perfectResidual (Yx ⊓ Subgroup.centralizer ({c} : Set G)) ≤
       sec11K L x := by
-    refine le_inSubgroup_perfectResidual (Sec6.isPerfect_inSubgroup_perfectResidual _)
+    refine Sec6.le_inSubgroup_perfectResidual_of_isPerfect (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
       (le_inf (hJL ▸ hIJ) ?_)
     exact ((Subgroup.map_subtype_le _).trans inf_le_left).trans hYxC
   have hsupK : Yx = sec11K L x ⊔ inSubgroup (aschbacherSolvableCore 3) Yx := by
@@ -586,10 +579,10 @@ theorem eq_map_conj_of_sec11K_le (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : 
   have hY'L : Y' ≠ L := by
     intro hY'L
     apply hne
-    rw [← map_map_symm (MulAut.conj g) Yx]
+    rw [← LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv (MulAut.conj g) Yx]
     exact congrArg (fun K : Subgroup G => K.map (MulAut.conj g).toMonoidHom) hY'L
   have hZY' : Subgroup.center (Y' ⧸ aschbacherSolvableCore 3 Y') = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       (Sec13.thetaQuotEquiv (MulAut.conj g).symm Yx).symm hZY
   have h3Y' : 3 ∣ Nat.card Y' := by
     rw [hY', Subgroup.card_map_of_injective (MulAut.conj g).symm.injective]
@@ -675,7 +668,7 @@ theorem exists_mem_thetaComponentsAt_sec11K_le_hyp91 (h45 : Sec4.Item4_5)
     with he
   have he_apply : ∀ t : T, ((e t : K) : G) = (((t : Dc) : Cx) : G) := fun t => rfl
   have hTperf : Group.IsPerfect T := by
-    have hKp : Group.IsPerfect K := Sec6.isPerfect_inSubgroup_perfectResidual _
+    have hKp : Group.IsPerfect K := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hTsn : T.IsSubnormal := by
     set ι : Dc →* Subgroup.centralizer ({c} : Set G) :=
@@ -706,7 +699,7 @@ theorem exists_mem_thetaComponentsAt_sec11K_le_hyp91 (h45 : Sec4.Item4_5)
         Nat.prime_three e)).symm (isQuasisimple_sec11K_quotient hxN hx3 hQ hZ)
   have hTmem : T ∈ thetaComponents 3 Dc := ⟨hTperf, hTsn, hTq⟩
   have hAC : A ≤ Cx := fun y hy => Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy x hxA)
-  have hC4 : SectionFourHyp Cx := hG.sectionFourHyp (centralizer_ne_top_of_simple hG.nonabelian hx1)
+  have hC4 : SectionFourHyp Cx := hG.sectionFourHyp (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hG.nonabelian hx1)
   have hA' : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf Cx) := by
     refine ⟨⟨⟨fun y z => Subtype.ext (Subtype.ext ?_)⟩⟩, fun y hy => ?_⟩
     · exact hcomm _ (Subgroup.mem_subgroupOf.mp y.2) _ (Subgroup.mem_subgroupOf.mp z.2)
@@ -730,13 +723,6 @@ theorem exists_mem_thetaComponentsAt_sec11K_le (h45 : Sec4.Item4_5) (h48 : Sec4.
     (hxcd : x ∉ Subgroup.closure ({c, d} : Set G)) :
     ∃ Yx ∈ thetaComponentsAt 3 x, sec11K L x ≤ Yx :=
   exists_mem_thetaComponentsAt_sec11K_le_hyp91 h45 h48 h.toHyp91 h.isList1016 hdL hA hxA hxcd
-
-theorem thetaQuotMulAut_compAction_of_mem (L : Subgroup G) {y : G} (hy : y ∈ L) :
-    Sec4.thetaQuotMulAut L (Sec4.compAction L ⟨y, Subgroup.le_normalizer hy⟩) =
-      MulAut.conj ((⟨y, hy⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H w => rfl
 
 theorem not_isInnerAut_conj (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : Subgroup G} {c : G}
     {L : Subgroup G} {a : G} {R Y : Subgroup G} (h : Sec11Std G A c L a R Y) {d : G}
@@ -824,7 +810,7 @@ theorem not_isInnerAut_conj (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : Subgr
   set db : Lg ⧸ aschbacherSolvableCore 3 Lg :=
     ((⟨d, hdLg⟩ : Lg) : Lg ⧸ aschbacherSolvableCore 3 Lg) with hdb
   have hτd : ρ ⟨d, Subgroup.le_normalizer hdLg⟩ = MulAut.conj db :=
-    thetaQuotMulAut_compAction_of_mem Lg hdLg
+    AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj Lg hdLg
   have hw' : ρ ⟨c, hcN⟩ = MulAut.conj w := hw.symm
   have hconj_inj : ∀ y z : Lg ⧸ aschbacherSolvableCore 3 Lg, MulAut.conj y = MulAut.conj z →
       y = z := by
@@ -861,7 +847,7 @@ theorem not_isInnerAut_conj (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : Subgr
   have hdb1 : db ≠ 1 := by
     intro h1
     rw [hdb, QuotientGroup.eq_one_iff] at h1
-    have := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (Subtype.ext (by simpa using hd3))
+    have := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (Subtype.ext (by simpa using hd3))
     exact hd1 (congrArg Subtype.val this)
   set E := Subgroup.closure ({w, db} : Set (Lg ⧸ aschbacherSolvableCore 3 Lg)) with hE
   have hE3 : ∀ y ∈ E, y ^ 3 = 1 := by
@@ -955,7 +941,7 @@ theorem card_inf_le_three {A L : Subgroup G} (hexp : ∀ y ∈ A, y ^ 3 = 1)
     intro y hy
     rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hy
-    have h1 := eq_one_of_mem_theta_of_pow_eq_one hy (k := 1)
+    have h1 := eq_one_of_mem_theta_of_pow_eq_one hy (e := 1)
       (Subtype.ext (by simpa using hexp y y.2.1))
     exact Subgroup.mem_bot.mpr (Subtype.ext (by simpa using congrArg Subtype.val h1))
   rw [Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv]
@@ -1081,7 +1067,7 @@ theorem exists_fusion_of_sec11K_le (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A 
         rw [← Subgroup.mem_centralizer_singleton_iff.mp (hLgC w.2), mul_inv_cancel_right]
     have hdB : d ∈ B₀ := ⟨⟨d, Subgroup.le_normalizer hdLg⟩,
       ⟨((⟨d, hdLg⟩ : Lg) : Lg ⧸ aschbacherSolvableCore 3 Lg),
-        (thetaQuotMulAut_compAction_of_mem Lg hdLg).symm⟩, rfl⟩
+        (AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj Lg hdLg).symm⟩, rfl⟩
     have hle : Subgroup.closure ({x, d} : Set G) ≤ B₀ := by
       rw [Subgroup.closure_le]
       intro y hy
@@ -1160,3 +1146,40 @@ theorem item112_of (h97 : Sec9.Item97) (h98 : Sec9.Item98) (h45 : Sec4.Item4_5)
     exact ⟨w, hw⟩
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec10
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec10.Sec10Std.c_not_mem_L {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G}
+    (h : Sec10Std G A c L a R) : c ∉ L := by
+  intro hcL
+  have hc3 : c ^ 3 = 1 := h.mem_partTwoF.1.2 c h.mem_A
+  have hLc : L ≤ Subgroup.centralizer ({c} : Set G) := by
+    obtain ⟨L', -, rfl⟩ := h.mem_thetaComponentsAt
+    exact Subgroup.map_subtype_le _
+  obtain ⟨eL⟩ := h.iso
+  have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
+    GorensteinWalter.center_eq_bot_of_mulEquiv (eL.trans (Sec4.projSLEquivPSL _))
+      (CFSG.GorensteinWalter.psl2_center_eq_bot _)
+  have hcen : ((⟨c, hcL⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) ∈
+      Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) := by
+    rw [Subgroup.mem_center_iff]
+    intro q
+    induction q using QuotientGroup.induction_on with
+    | H y =>
+      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+      congr 1
+      apply Subtype.ext
+      exact Subgroup.mem_centralizer_singleton_iff.mp (hLc y.2)
+  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
+  have hθ : c ∈ inSubgroup (aschbacherSolvableCore 3) L := ⟨_, hcen, rfl⟩
+  exact h.ne_one (Sec11.eq_one_of_mem_inSubgroup_theta hθ hc3)
+
+end CFSG.RankThree.PartTwo.Sec10

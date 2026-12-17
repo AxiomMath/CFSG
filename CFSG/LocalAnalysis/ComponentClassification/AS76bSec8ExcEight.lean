@@ -46,10 +46,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,7 +77,7 @@ theorem actsIn_of_le_sup (hR : IsSylowOf 2 R (centralizer (A : Set G)))
     (hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G))) {U : Subgroup C}
     (hUc : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u) {T' : Subgroup G} (hT' : T' ≤ R ⊔ lift2 ψ U) :
     ActsIn ψ T' U := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hRN : R ≤ normalizer (lift2 ψ U : Set G) := fun r hr =>
     centralizer_le_normalizer _ (hR.le.trans (centralizer_le lift2_le) hr)
   rw [actsIn_iff]
@@ -108,8 +112,8 @@ theorem sup_inf_centralizer (hR : IsSylowOf 2 R (centralizer (A : Set G)))
   have hjK : j ∈ centralizer (A : Set G) := by
     have h1 := mul_mem (inv_mem (hR.le hr)) hvK
     rwa [← hrj', inv_mul_cancel_left] at h1
-  have hj1 : j = 1 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hJA hj, hjK⟩)) (k := 1)
+  have hj1 : j = 1 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hJA hj, hjK⟩)) (n := 1)
     (by rw [pow_one]; exact hJ2 j hj)
   rw [← hrj', hj1, mul_one]
   exact hr
@@ -134,9 +138,9 @@ theorem main_of_reps (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
             rightConjugate (rightConjugate R x₁) n = rightConjugate R x₁' ∧
               rightConjugate (rightConjugate R x₂) n = rightConjugate R x₂') := by
   classical
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hpick : ∀ (R' T' : Subgroup G) (g' : G), Sec3 A R' T' g' →
       ∃ t ∈ T', t ≠ 1 ∧ ∃ (htN : t ∈ normalizer (A : Set G)) (x : C),
         ψ ⟨t, htN⟩ = MulAut.conj x := by
@@ -191,7 +195,7 @@ theorem main_of_reps (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
         le_centralizer_self_of_isElemAbelian
           (isElemAbelian_sec3V (hc.elemR h32) hc.le_centralizer ⟨xT, hxT⟩)
       have hsec : Sec3 A R (rightConjugate R x) x :=
-        ⟨hc.hyp, hc.sylowR, hxN, AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR x,
+        ⟨hc.hyp, hc.sylowR, hxN, J2End.isSylowOf_conj hc.sylowR x,
           hx.trans (hVc.trans (centralizer_le hRV))⟩
       obtain ⟨x₂, p₂, û₂, ⟨t₂, ht₂, ht₂1, ht₂N, hx₂⟩, hJ₂⟩ := hjdata _ _ _ hsec
       obtain ⟨x₃, p₃, û₃, -, hJ₃⟩ := hjdata _ _ _ hsec.swap

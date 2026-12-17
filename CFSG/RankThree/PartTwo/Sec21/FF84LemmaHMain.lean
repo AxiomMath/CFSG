@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaHClass2
 public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaHQuot
 public import CFSG.RankThree.PartOne.MB3.FixedPoint
 public import CFSG.HardMathSupport.Lang.Proving.FixedOrderCongruence
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -76,17 +77,6 @@ theorem higman_comm [Finite K] [IsSimpleGroup K] (e : K ≃* A5) :
     rw [this]
     group
   exact comm_of_class_two e hρ hcc
-
-theorem four_dvd_of_pow_two (m : ℕ) (h : 2 ^ m % 5 = 1) : 4 ∣ m := by
-  have h16 : 16 ^ (m / 4) % 5 = 1 := by rw [Nat.pow_mod]; norm_num
-  have e2 : 2 ^ m = 16 ^ (m / 4) * 2 ^ (m % 4) := by
-    conv_lhs => rw [← Nat.div_add_mod m 4, pow_add, pow_mul]
-    norm_num
-  rw [e2, Nat.mul_mod, h16, one_mul, Nat.mod_mod] at h
-  have hr : m % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  interval_cases hm : m % 4
-  · omega
-  all_goals simp at h
 
 theorem higman_abstract [Finite K] [IsSimpleGroup K] (e : K ≃* A5) {S : Type} [Group S] [Finite S]
     (ρ : K →* MulAut S) (h3 : ¬ 3 ∣ Nat.card S) (hρ : Fpf ρ) :

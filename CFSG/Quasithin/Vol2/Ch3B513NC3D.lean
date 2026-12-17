@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3B513NC3C
 public import CFSG.Quasithin.Background.FFC5T2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -209,7 +211,7 @@ theorem hasGood_of_two_nat (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (MulAut
     rw [hU]
     calc Nat.card ↥(fixV D ⊓ (J 0 ⊔ J 1))
         ≤ Nat.card ↥((fixV D ⊓ J 0) ⊔ (fixV D ⊓ J 1)) :=
-          Subgroup.card_le_of_le (fixV_inf_sup_le hJ01 (hinvD 0) (hinvD 1))
+          Subgroup.card_le_of_le (B51Sum.fixV_inf_sup_le hJ01 (hinvD 0) (hinvD 1))
       _ ≤ Nat.card ↥(fixV D ⊓ J 0) * Nat.card ↥(fixV D ⊓ J 1) := card_sup_le _ _
       _ ≤ Nat.card K ^ 2 * Nat.card K ^ 2 :=
           Nat.mul_le_mul (card_fixV_inf_le_of_nat (hrealJ 0) hγ1 hγD)
@@ -217,10 +219,10 @@ theorem hasGood_of_two_nat (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (MulAut
   have hJcard : ∀ k, Nat.card (J k) = Nat.card K ^ 3 := fun k => by
     rw [card_commV_of_nat (hrealJ k), Subgroup.card_bot, one_mul]
   have hUcard : Nat.card (commV L) = Nat.card K ^ 3 * Nat.card K ^ 3 := by
-    rw [hU, card_sup_of_inf_eq_bot hJ01, hJcard, hJcard]
+    rw [hU, cbs_card_sup_of_inf_eq_bot hJ01, hJcard, hJcard]
   have hDK : Nat.card K ^ 2 ≤ Nat.card D := by
     have h1 := Subgroup.relIndex_mul_card (fixV D) (commV L)
-    have h2 := (relIndex_fixV_le_index D (commV L)).trans (index_fixV_le_card hD.1)
+    have h2 := (relIndex_fixV_le_index D (commV L)).trans (QuasithinUnique.B42A57.index_fixV_le hD.1)
     have hpos : 0 < Nat.card K ^ 2 * Nat.card K ^ 2 :=
       Nat.mul_pos (pow_pos Nat.card_pos _) (pow_pos Nat.card_pos _)
     have h4 : Nat.card K ^ 3 * Nat.card K ^ 3 ≤
@@ -233,7 +235,7 @@ theorem hasGood_of_two_nat (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (MulAut
           = Nat.card K ^ 3 * Nat.card K ^ 3 := by ring
         _ ≤ _ := h4
     exact (Nat.le_of_mul_le_mul_right h5 hpos).trans h2
-  refine hasGood_of_offender_le hW hD (commV_mono hDL) ?_
+  refine hasGood_of_offender_le hW hD (GroupTheory.commV_mono_g7m hDL) ?_
   calc Nat.card ↥(fixV D ⊓ commV L) ≤ Nat.card K ^ 2 * Nat.card K ^ 2 := hF
     _ = (Nat.card K ^ 2) ^ 2 := by ring
     _ ≤ Nat.card D ^ 2 := Nat.pow_le_pow_left hDK 2

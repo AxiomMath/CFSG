@@ -4,6 +4,11 @@ public import Certificates.Kernel.HeLoc.SevenBase
 public import Certificates.Kernel.HeLoc.SevenQ
 public import Certificates.Kernel.HeLoc.Seven0ChainK
 public import Certificates.Kernel.HeLoc.ChainFacts
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.SporSch.HeT.Out2116
+import Certificates.Kernel.SporSch.PairHe.Check2223
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -43,9 +48,9 @@ theorem lp_inP (j : Nat) (hj : j < 57) : lp j ∈ heP := by
 theorem qgens_eq (k : Nat) (hk : k < 2) : heSevenQGens[k]! = unpack 8330 14 (A k) := by
   rw [heSevenQGens]
   interval_cases k
-  · rw [lit2_0]
+  · rw [CFSG.KC.Co2SmithS.get2_zero]
     exact arr_eq 0 (by norm_num)
-  · rw [lit2_1]
+  · rw [CFSG.KC.Co2SmithS.get2_one]
     exact arr_eq 1 (by norm_num)
 
 theorem qgs : ∀ k < 2, Rep 8330 heSevenQGens[k]! (gp k) := fun k hk => by
@@ -60,12 +65,9 @@ theorem qg_inP : ∀ k < 2, gp k ∈ heP := by
   · exact (gp_mem 0 (by norm_num)).2.2 fl_rep.2.2.2.1
   · exact (gp_mem 1 (by norm_num)).2.2 fl_rep.2.2.2.2
 
-theorem hmulP : ∀ _a ∈ heP, ∀ _b ∈ heP, (_a * _b ∈ heP ↔ (_a ∈ heP ↔ _b ∈ heP)) :=
-  fun _a ha _b hb => iff_of_true (heP.mul_mem ha hb) (iff_of_true ha hb)
-
 theorem tree : TreeOK 2 343 Q.P Q.L := treeOK_of fun i hi h0 => by
   have h := allN_spec kTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem tq_inP {i : Nat} (hi : i < 343) : treePerm gp Q.P Q.L i ∈ heP :=
   (trQ_spec tree hmulP qg_inP (fun k hk => iff_of_true (qg_inP k hk) rfl) (fun _ _ => by decide)
@@ -135,7 +137,7 @@ theorem lines : linesOKG 7 343 57 8330 heSevenQGens heSevenKeys heSevenQCert heS
   ·
     have hc := allN_spec kCover k hk
     unfold coverAt at hc
-    rw [CFSG.KS.SporSch.strictB_val] at hc
+    rw [CFSG.KS.PF.strictB_eqP] at hc
     rw [Bool.or_eq_true, List.any_eq_true]
     by_cases hw : QW.getD k 0 = 0
     · rw [hw] at hc
@@ -203,11 +205,6 @@ theorem binds0 : Binds 8330 14 S70.S 10 14 S70.BP heSevenCase0Arrs
 theorem words0 : heSevenCase0Words = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 3 10 derivs0 := by
   decide
 
-theorem heGen_eq (k : Nat) (hk : k < 2) : heGen k = unpack 8330 14 (HeC.S k) := by
-  have h := He2112.gen_eq k hk
-  rw [heGenArrs, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn] at h
-  exact h
-
 theorem chain0 : caseChainOK3 8330 heSevenCase0Arrs heSevenCase0BaseArr heSevenCase0Words
     (heGen 0) (heGen 1) heUArr = true := by
   have hg := k0Gen
@@ -219,15 +216,15 @@ theorem chain0 : caseChainOK3 8330 heSevenCase0Arrs heSevenCase0BaseArr heSevenC
       unfold u0B at h
       exact h
     intro x
-    rw [Five.unpackGet x.2]
+    rw [HeO16.unpackGet x.2]
     have h1 := hall x (by omega)
-    rw [CFSG.KS.SporSch.blt_true x.2] at h1
+    rw [CFSG.blt_t x.2] at h1
     rw [Nat.eq_of_beq_eq_true h1]
     exact Five.hU x x.2
   exact case_chain binds0 S70.head S70.ho (by norm_num) k0Perm words0
     (Nat.eq_of_beq_eq_true k0Prod)
-    (by rw [cs_eq 0 (by norm_num), heGen_eq 0 (by norm_num), Nat.eq_of_beq_eq_true hg.1])
-    (by rw [cs_eq 1 (by norm_num), heGen_eq 1 (by norm_num), Nat.eq_of_beq_eq_true hg.2]) hU
+    (by rw [cs_eq 0 (by norm_num), PHeCheck.gen_eq 0 (by norm_num), Nat.eq_of_beq_eq_true hg.1])
+    (by rw [cs_eq 1 (by norm_num), PHeCheck.gen_eq 1 (by norm_num), Nat.eq_of_beq_eq_true hg.2]) hU
     (by norm_num)
 
 theorem sift0_iff {g : Array Nat} {G : Equiv.Perm (Fin 8330)} (hG : Rep 8330 g G) :
@@ -270,7 +267,6 @@ theorem trans : transOKG 57 8330 heSevenTransporters heSevenLines heSevenRec heS
   refine (eqA_iff hc (rep_line j hj)).2 ?_
   rw [lp, hr3]
 
-open Certificates in
 open CFSG.RankThree.PartOne CFSG.Monster.B.Co2.Native CFSG.Sporadic.HeldB in
 theorem facts :
     linesOKG 7 343 57 8330 heSevenQGens heSevenKeys heSevenQCert heSevenLines = true ∧

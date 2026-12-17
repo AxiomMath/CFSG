@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Cert
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFieldFusion
-public import CFSG.Goldschmidt75.Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+public import CFSG.Goldschmidt75.Basic
 
 public section
 
@@ -43,7 +45,7 @@ theorem mem_commutator_of_mem_zStar [Finite G] {K P : Subgroup G} (hK : ⁅K, K�
   have hzG : jq K ⟨z, hzK⟩ ∈ commutator (Jhat K) := by
     rw [commutator_jhat hK]
     exact mem_top _
-  have h1 := Goldschmidt75.mem_commutator_of_mem_center Q hzc hzQ hzG
+  have h1 := mem_commutator_of_mem_center Q hzc hzQ hzG
   rw [hQ, Sylow.coe_mapSurjective, hT, ← Subgroup.map_commutator] at h1
   obtain ⟨c, hc, hcz⟩ := h1
   have hcP : (c : G) ∈ P := by
@@ -142,10 +144,6 @@ theorem exists_commutator_over
       rfl
     rw [e1, map_mul, map_mul, h4, h8, tg4_mul_tg8]
 
-private theorem commutator_le_self' (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem elementaryCenterSylow :
     ∀ (G : Type) [Group G] [Finite G] (K P : Subgroup G), ⁅K, K⁆ = K →
       IsL34Type (K ⧸ Open.fusionZStar K) → IsSylowTwoIn P K →
@@ -179,7 +177,7 @@ theorem elementaryCenterSylow :
     rw [hZP] at hy
     obtain ⟨hyP, hyZ⟩ := mem_pullP.1 hy
     obtain ⟨u, hu, huK, hq⟩ := exists_commutator_over hQ hT hyZ
-    have huP : u ∈ P := commutator_le_self' P hu
+    have huP : u ∈ P := sd_commutator_self_le P hu
     have hv : u⁻¹ * y ∈ P ⊓ zStarIn K := by
       refine ⟨P.mul_mem (P.inv_mem huP) hyP, (mem_zStarIn_iff (hP.1 (P.mul_mem
         (P.inv_mem huP) hyP))).2 ?_⟩

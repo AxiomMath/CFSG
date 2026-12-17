@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75H.PartBLift
 public import CFSG.CGT.T75H.PartBClassify
 public import CFSG.CGT.T75H.PartBFl2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,22 +21,13 @@ theorem ker_jMap_invariant (φ : R ≃* R) {w : R} (hw : w ∈ (jMap R).ker) :
   have h := map_pCore_equiv' φ (hw (φ.symm r))
   rwa [map_commutatorElement, MulEquiv.apply_symm_apply] at h
 
-theorem eq_one_of_mul_self_eq_one_of_odd_order {A : Type*} [Group A] {m : A}
-    (hodd : Odd (orderOf m)) (h1 : m * m = 1) : m = 1 := by
-  obtain ⟨r, hr⟩ := hodd
-  have hmo : m ^ (2 * r + 1) = 1 := by rw [← hr]; exact pow_orderOf_eq_one m
-  have hsq : m ^ 2 = 1 := by rw [sq]; exact h1
-  have h3 : m ^ (2 * r + 1) = (m ^ 2) ^ r * m := by rw [pow_succ, pow_mul]
-  rw [hsq, one_pow, one_mul, hmo] at h3
-  exact h3.symm
-
 omit [Finite R] in
 theorem eq_one_of_mul_self_mem_pCore {m : R} (hodd : Odd (orderOf m))
     (h : m * m ∈ CFSG.pCore 2 R) : m = 1 := by
   have hodd2 : Odd (orderOf (m * m)) := by
     rw [← sq]
     exact Odd.of_dvd_nat hodd (orderOf_pow_dvd 2)
-  exact eq_one_of_mul_self_eq_one_of_odd_order hodd (eq_one_of_mem_pCore_of_odd h hodd2)
+  exact eq_one_of_odd_of_mul_self hodd (eq_one_of_mem_pCore_of_odd h hodd2)
 
 omit [Finite R] in
 theorem mul_conj_eq_sq {ℓ m : R} (hℓℓ : ℓ * ℓ = 1) (hm : ℓ * m * ℓ⁻¹ = m⁻¹) :
@@ -151,7 +143,7 @@ theorem case2_core {n : ℕ} (hInd : SimpleCaseUpTo n) (h215 : Lemma215Stmt)
     have hw' := ker_jMap_invariant ψ hw
     rw [map_mul, map_inv, map_zpow, hψa, hψb, inv_inv, MonoidHom.mem_ker, map_mul, map_zpow,
       ← h] at hw'
-    exact hb1 (eq_one_of_mul_self_eq_one_of_odd_order hoddb hw')
+    exact hb1 (eq_one_of_odd_of_mul_self hoddb hw')
   have hA : ∀ s : ℤ, π m₂ ≠ (π m₁) ^ s := hindep m₁ m₂ φ₁ hoddπ₂ hπm₂ hφ₁m₁ hφ₁m₂
   have hA' : ∀ s : ℤ, π m₁ ≠ (π m₂) ^ s := hindep m₂ m₁ φ₂ hoddπ₁ hπm₁ hφ₂m₂ hφ₂m₁
   set Q : Subgroup R := Subgroup.closure ({m₁, m₂} : Set R) with hQdef

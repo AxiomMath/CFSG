@@ -177,7 +177,7 @@ theorem eq_smul_or_eq_smul_La_of_commute (h2 : (2 : K) ≠ 0) {σ : K ≃+* K}
     LinearEquiv.ext fun v => by simp only [mul_apply_eq_comp, hFl]; exact hR A v
   obtain ⟨a, ha⟩ := exists_smul_incl_of_commute (frame01 K) h2 hL' hR'
   obtain ⟨l, hl⟩ := exists_smul_perp_of_commute h2 (Fl : _ →ₗ[K] _) fun s c v => by
-    simp only [LinearEquiv.coe_coe, hFl]
+    simp only [LinearEquiv.coe_toLinearMap, hFl]
     exact hS s c v
   have ha' : ∀ X, F ((frame01 K).incl X) = a • (frame01 K).incl X := fun X => by
     rw [← hFl]

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -733,10 +734,6 @@ theorem smallLinearBFS_fifteen : smallLinearBFS 15 =
   · rw [inv_eq_of_mul_eq_one_right smallLinearGenB_mul_self_mul_self, ← mul_assoc]
     exact hmul _ (hmul y hy _ (Set.mem_insert_of_mem _ rfl)) _ (Set.mem_insert_of_mem _ rfl)
 
-theorem smallLinear_natCard_eq_ncard {G : Type*} [Group G] (K : Subgroup G) :
-    Nat.card K = (K : Set G).ncard :=
-  Nat.card_coe_set_eq (K : Set G)
-
 theorem smallLinearCode_mem_codes {x : GL (Fin 3) (ZMod 2) ×
     ProjectiveSpecialLinearGroup (Fin 2) (ZMod 7)} (hx : x ∈ smallLinearBFS 15) :
     smallLinearCode x ∈ smallLinearCodes 15 :=
@@ -780,13 +777,25 @@ theorem small_linear_paired_generator_certificate :
     rw [ncard_smallLinearBFS]
     decide +kernel
   refine ⟨smallLinear_center_eq, ?_, ?_, ?_, ?_, smallLinearBFS_sixteen, smallLinearBFS_fifteen⟩
-  · rw [smallLinear_natCard_eq_ncard, ← smallLinearBFS_fifteen, h15]
-  · rw [smallLinear_natCard_eq_ncard, Subgroup.coe_map, ← smallLinearBFS_fifteen, MonoidHom.coe_fst,
+  · rw [card_subgroup_eq_ncard, ← smallLinearBFS_fifteen, h15]
+  · rw [card_subgroup_eq_ncard, Subgroup.coe_map, ← smallLinearBFS_fifteen, MonoidHom.coe_fst,
       smallLinearBFS_injOn_fst.ncard_image, h15]
-  · rw [smallLinear_natCard_eq_ncard, Subgroup.coe_map, ← smallLinearBFS_fifteen,
+  · rw [card_subgroup_eq_ncard, Subgroup.coe_map, ← smallLinearBFS_fifteen,
       MonoidHom.coe_snd,
       smallLinearBFS_injOn_snd.ncard_image, h15]
   · rw [List.map_congr_left fun r _ => ncard_smallLinearBFS r]
     exact smallLinearTable_counts
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Literature.GL52
+open CFSG
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.Common.sup_eq_of_inf_eq_bot_of_card_le [Finite G] {H K L : Subgroup G} (hH : H ≤ L) (hK : K ≤ L)
+    (h : H ⊓ K = ⊥) (hc : Nat.card L ≤ Nat.card H * Nat.card K) : H ⊔ K = L :=
+  Subgroup.eq_of_le_of_card_ge (sup_le hH hK) (hc.trans (card_mul_card_le_card_sup h))
+
+end CFSG.Literature.GL52

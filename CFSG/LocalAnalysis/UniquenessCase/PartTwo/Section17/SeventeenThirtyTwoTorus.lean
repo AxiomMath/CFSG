@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirtyTwoFull
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySevenTorus
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ThreeD4TwoAutInner
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_primitive_prime_of_odd {n : ℕ} (hodd : Odd n) (hn : 3 ≤ n) :
   have hr : r.Prime := hprim.prime
   have hrd : r ∣ 2 ^ n - 1 := hprim.dvd
   have hnr : n < r := uc22p22i_lt_of_primitive hprim (by omega)
-  have hr7 : 7 ≤ r := s13_seven_le_of_dvd hodd hr hrd
+  have hr7 : 7 ≤ r := CFSG.seven_le_of_prime_dvd_two_pow_sub_one hodd hr hrd
   refine ⟨r, hr, hrd, hr7, fun h => ?_⟩
   rcases hr.dvd_mul.mp h with h | h
   · exact absurd (Nat.le_of_dvd (by norm_num) h) (by omega)

@@ -51,7 +51,7 @@ theorem sec128_compat {G : Type} [Group G] {V D : Subgroup G} {φ₀ : (Fin 5 �
     intro v hv
     rcases hv with ⟨q, w, hw, rfl⟩
     let u : Fin 5 → ZMod 2 := permVec (f (s * q) : Equiv.Perm (Fin 5)) w
-    have hu : IsEvenVec u := isEvenVec_permVec _ hw
+    have hu : IsEvenVec u := permVec_even _ hw
     have hbase : ι (φ q w) = sec128WrBase (fun y => (ι (φ q w)).left y) :=
       sec128_iota_eq_base hι q w hw
     have hbaseu : ι (φ (s * q) u) = sec128WrBase (fun y => (ι (φ (s * q) u)).left y) :=

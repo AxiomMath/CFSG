@@ -102,7 +102,7 @@ theorem map_component_facts (hO : CFSG.pPrimeCore 2 X = ⊥) {w : X} (hwc : ∀ 
       obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective g
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
       exact hc b
-    rw [CFSG.Walter.center_eq_bot_of_isSimpleGroup hnonab, Subgroup.mem_bot,
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnonab, Subgroup.mem_bot,
       QuotientGroup.eq_one_iff] at hmk
     have haP : a ∈ CFSG.pCore 2 X := hZP a' hmk
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 X) a = 1 := (QuotientGroup.eq_one_iff a).mpr haP

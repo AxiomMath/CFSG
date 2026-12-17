@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

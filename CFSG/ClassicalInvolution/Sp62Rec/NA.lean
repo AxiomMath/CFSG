@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Sp62Rec.NANorm
 public import CFSG.ClassicalInvolution.Sp62Rec.NAOrbits
 public import CFSG.ClassicalInvolution.Sp62Rec.NAOut
 public import CFSG.ClassicalInvolution.Sp62Rec.CEBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,25 +17,6 @@ open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamak
 variable {G : Type} [Group G]
   [Finite G] {z e : G} {E B : Subgroup G} {T : Sylow 2 G} {A X : Subgroup G}
   {A0 : Subgroup (StatedSp 3 (ZMod 2))} {rho : StatedSp 3 (ZMod 2)}
-
-private theorem mem_iff_of_map_eq_na {M N : Type} [Group M] [Group N] {H P : Subgroup M}
-    {K S : Subgroup N} (φ : ↥H ≃* ↥K)
-    (hφ : (P.subgroupOf H).map φ.toMonoidHom = S.subgroupOf K) (x : M) (hx : x ∈ H) :
-    x ∈ P ↔ ((φ ⟨x, hx⟩ : ↥K) : N) ∈ S := by
-  constructor
-  · intro hxP
-    have h1 : φ ⟨x, hx⟩ ∈ (P.subgroupOf H).map φ.toMonoidHom :=
-      Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hxP)
-    rw [hφ] at h1
-    exact Subgroup.mem_subgroupOf.mp h1
-  · intro hS
-    have h1 : φ ⟨x, hx⟩ ∈ S.subgroupOf K := Subgroup.mem_subgroupOf.mpr hS
-    rw [← hφ] at h1
-    obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp h1
-    have hyx : y = ⟨x, hx⟩ := φ.injective hyeq
-    have hy' : (y : M) ∈ P := Subgroup.mem_subgroupOf.mp hy
-    rw [hyx] at hy'
-    exact hy'
 
 theorem E8ZPkg.na (P : E8ZPkg z e E B T A X)
     (θ : ↥(Subgroup.centralizer ({e} : Set G)) ≃* ↥Hhat)

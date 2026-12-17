@@ -81,7 +81,7 @@ theorem sqTrichotomy3_plus4_aux :
     apply hne
     have := congrArg (fun S : Subgroup (spinGroup Q₄) => S.map σ.symm.toMonoidHom) h
     simpa [Subgroup.map_map] using this
-  have hres := spin_sq_trichotomy_ord3 (θ := θ') (X := X) odd_gf3 card_gf3
+  have hres := spin_sq_trichotomy_ord3 (θ := θ') (X := X) Quasithin.Ch3E213M.OLB.odd_card_gf3 card_gf3
     (nondegenerate_polarBilin_quadPlus 4 _) (range_spinAction_quadPlus hn3)
     (centerScalar_quadPlus hn3) hZ3 hdim hθ's hθ'k hlift hRp hR'p hRc hR'c hRi hR'i hne'
     (Subgroup.mem_map_of_mem _ hx) (by rw [← map_mul, hx2, map_one]) (fun h => hx1

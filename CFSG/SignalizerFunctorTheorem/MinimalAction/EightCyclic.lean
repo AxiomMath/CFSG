@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.EightSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,12 +16,6 @@ namespace EightSetting
 
 variable {P : Subgroup G} {d : G} {W : Subgroup G}
 
-omit [Finite G] in
-private theorem commute_of_mem_zpowers {a b x : G} (hab : a * b = b * a)
-    (hx : x ∈ Subgroup.zpowers a) : x * b = b * x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact (Commute.zpow_left (show Commute a b from hab) k).eq
-
 private theorem card_eq_three_of_cyclic (h : EightSetting P d W) (D : Sylow 3 G)
     (hdD : d ∈ (D : Subgroup G)) (hcyc : IsCyclic (D : Subgroup G)) :
     Nat.card (D : Subgroup G) = 3 := by
@@ -30,7 +25,7 @@ private theorem card_eq_three_of_cyclic (h : EightSetting P d W) (D : Sylow 3 G)
   obtain ⟨⟨w, hwW⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 h.ne_bot
   have hyw : (y : G) * w ≠ w * y := by
     intro hyc
-    have hd : d * w = w * d := commute_of_mem_zpowers hyc (Subgroup.mem_zpowers_iff.2 ⟨k, hdy⟩)
+    have hd : d * w = w * d := commute_of_mem_zpowers189 hyc (Subgroup.mem_zpowers_iff.2 ⟨k, hdy⟩)
     exact hw1 (Subtype.ext (h.free w hwW (by rw [hd, mul_inv_cancel_right])))
   have hyG : IsPGroup 3 (Subgroup.zpowers (y : G)) :=
     D.isPGroup.to_le (Subgroup.zpowers_le.2 y.2)
@@ -70,7 +65,7 @@ private theorem exists_conj_commute (D : Sylow 3 G) (hdD : d ∈ (D : Subgroup G
     calc c * u * c⁻¹ * (c * t * c⁻¹) = c * (u * t) * c⁻¹ := by group
       _ = c * (t * u) * c⁻¹ := by rw [htu]
       _ = c * t * c⁻¹ * (c * u * c⁻¹) := by group
-  exact ⟨c, (commute_of_mem_zpowers hcomm (Subgroup.mem_zpowers_iff.2 ⟨k, hdk⟩)).symm⟩
+  exact ⟨c, (commute_of_mem_zpowers189 hcomm (Subgroup.mem_zpowers_iff.2 ⟨k, hdk⟩)).symm⟩
 
 private theorem false_of_involution (h : EightSetting P d W) {t : G} (ht2 : t ^ 2 = 1)
     (ht1 : t ≠ 1) (htd : t * d = d * t) : False := by
@@ -87,7 +82,7 @@ private theorem false_of_involution (h : EightSetting P d W) {t : G} (ht2 : t ^ 
     intro x
     rw [← hC, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
     exact ⟨fun hx => ⟨hx.1, hx.2 t (Subgroup.mem_zpowers t)⟩,
-      fun hx => ⟨hx.1, fun s hs => commute_of_mem_zpowers hx.2 hs⟩⟩
+      fun hx => ⟨hx.1, fun s hs => commute_of_mem_zpowers189 hx.2 hs⟩⟩
   have hCW : C ≤ W := fun x hx => ((hmemC x).1 hx).1
   have hCpos : 0 < Nat.card C := Nat.card_pos
   have hCle : Nat.card C ≤ 4 := by
@@ -118,8 +113,8 @@ private theorem false_of_involution (h : EightSetting P d W) {t : G} (ht2 : t ^ 
   have htW : t ∉ W := fun htW =>
     ht1 (h.free t htW (by rw [← htd, mul_inv_cancel_right]))
   have hE : IsElemAbelian 2 (W ⊔ Subgroup.zpowers t) :=
-    isElemAbelian_sup h.elem (isElemAbelian_zpowers ht2) fun a ha b hb =>
-      (commute_of_mem_zpowers (hcent a ha) hb).symm
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm h.elem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht2) fun a ha b hb =>
+      (commute_of_mem_zpowers189 (hcent a ha) hb).symm
   have hlt : W < W ⊔ Subgroup.zpowers t := by
     refine lt_of_le_of_ne le_sup_left fun heq => htW ?_
     rw [heq]

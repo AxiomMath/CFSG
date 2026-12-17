@@ -6,6 +6,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,29 +19,6 @@ section Counting
 
 variable {G : Type*} [Group G]
 
-theorem card_mul_card_le_card_of_inf_eq_bot {H A B : Subgroup G} [Finite H] (hA : A ≤ H)
-    (hB : B ≤ H) (hAB : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card H := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p : A × B => (⟨p.1.1 * p.2.1, H.mul_mem (hA p.1.2) (hB p.2.2)⟩ : H)) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ h
-  have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-  set x : G := ↑a
-  set y : G := ↑b
-  set x' : G := ↑a'
-  set y' : G := ↑b'
-  have h2 : x'⁻¹ * x = y' * y⁻¹ := by
-    calc x'⁻¹ * x = x'⁻¹ * (x * y) * y⁻¹ := by group
-      _ = x'⁻¹ * (x' * y') * y⁻¹ := by rw [h1]
-      _ = y' * y⁻¹ := by group
-  have hmem : x'⁻¹ * x ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem a'.2) a.2, h2 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-  rw [hAB, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-  have hb : y = y' := by
-    rw [← hmem] at h1
-    exact mul_left_cancel h1
-  exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hb)
-
 theorem prod_card_le_card_of_chain [Finite G] (R A : ℕ → Subgroup G)
     (hR : ∀ i, R (i + 1) ≤ R i) :
     ∀ m : ℕ, (∀ i < m, A i ≤ R i) → (∀ i < m, A i ⊓ R (i + 1) = ⊥) →
@@ -49,7 +28,7 @@ theorem prod_card_le_card_of_chain [Finite G] (R A : ℕ → Subgroup G)
   | zero => intro _ _; simp
   | succ m ih =>
     intro hA hAR
-    have h1 := card_mul_card_le_card_of_inf_eq_bot (hA m (by omega)) (hR m) (hAR m (by omega))
+    have h1 := card_mul_card_le_of_inf_eq_bot (hA m (by omega)) (hR m) (hAR m (by omega))
     have h2 := ih (fun i hi => hA i (by omega)) (fun i hi => hAR i (by omega))
     rw [Finset.prod_range_succ, mul_assoc]
     exact le_trans (Nat.mul_le_mul_left _ h1) h2
@@ -59,14 +38,6 @@ end Counting
 section Commute
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem eichler_commute_of_apply_eq {t : V ≃ₗ[K] V}
-    (ht : t ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {u w : V} (htu : t u = u) (htw : t w = w) :
-    t * eichler Q u w = eichler Q u w * t := by
-  have h := eichler_conj ht u w
-  rw [htu, htw] at h
-  calc t * eichler Q u w = t * eichler Q u w * t⁻¹ * t := by group
-    _ = eichler Q u w * t := by rw [h]
 
 end Commute
 

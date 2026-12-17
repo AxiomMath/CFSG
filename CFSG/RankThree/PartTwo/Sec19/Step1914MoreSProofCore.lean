@@ -23,7 +23,7 @@ theorem le_normalizer_of_le {F B : Subgroup G} (hF : IsMulCommutative F) (hBF : 
 theorem le_M_of_nine_le {A L E M : Subgroup G} {c : G} (hctx : Ctx1912 G A c L E M)
     {F : Subgroup G} (hF : IsE27 F) (h9 : 9 ≤ Nat.card (F ⊓ E : Subgroup G)) : F ≤ M := by
   have h2 : 2 ≤ CFSG.Open.pRank 3 (F ⊓ E : Subgroup G) :=
-    Late.two_le_pRank_of_elemAbelian (Late.isElemAbelian_of_le hF.1 inf_le_left) h9
+    Late.two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hF.1 inf_le_left) h9
   exact ((le_normalizer_of_le hF.1.1 inf_le_left).trans
     (normalizer_le_gamma inf_le_right h2)).trans hctx.mem_scriptM.2
 
@@ -76,7 +76,7 @@ theorem theta_le_gamma {E L : Subgroup G} (hE : IsE27 E)
   · intro D hDE hD9
     refine inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
       (normalizer_le_gamma hDE ?_))
-    exact Late.two_le_pRank_of_elemAbelian (Late.isElemAbelian_of_le hE.1 hDE)
+    exact Late.two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hDE)
       (by rw [hD9]; norm_num)
 
 theorem le_of_normalizer_sup_eq_top {L B₁ B₂ X : Subgroup G} (hB₁L : B₁ ≤ L) (hB₂L : B₂ ≤ L)

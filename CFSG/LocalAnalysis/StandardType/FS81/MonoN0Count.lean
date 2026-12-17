@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.MonoN0Orbit
 public import CFSG.LocalAnalysis.StandardType.FS81.WtTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -77,10 +79,6 @@ private theorem monoCount_pigeonhole {m m' : ℕ} (hm : m' < m)
   · refine (hne i i' hii).2 (hM _ _ ?_)
     rw [hi, Matrix.mulVec_neg, hi']
   · exact (hne i i' hii).1 (hM _ _ (hi.trans hi'.symm))
-
-private theorem monoCount_zmod3_trichotomy (c : ZMod 3) : c = 0 ∨ c = 1 ∨ c = -1 := by
-  revert c
-  decide
 
 private theorem monoCount_pair_nz (c d : ZMod 3) :
     (c ≠ 0 ∧ d ≠ 0) ∨ (1 + c ≠ 0 ∧ 1 + d ≠ 0) ∨ (1 - c ≠ 0 ∧ 1 - d ≠ 0) := by
@@ -217,8 +215,8 @@ private theorem monoCount_P_classify {Xg : Subgroup (GL (Fin (n + 1)) (ZMod 3))}
       · rw [hsupp k hk0 hk1]
         simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hk0, hk1]
   have hwne : w ≠ 0 := orbN_ne_zero hw
-  rcases monoCount_zmod3_trichotomy (w 0) with hc | hc | hc <;>
-    rcases monoCount_zmod3_trichotomy (w 1) with hd | hd | hd
+  rcases zmod_three_cases (w 0) with hc | hc | hc <;>
+    rcases zmod_three_cases (w 1) with hd | hd | hd
   · exfalso
     apply hwne
     rw [hwdec, hc, hd]

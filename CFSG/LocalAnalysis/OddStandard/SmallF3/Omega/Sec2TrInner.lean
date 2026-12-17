@@ -39,18 +39,6 @@ theorem isComponentIn_map_of_injective {A G : Type} [Group A] [Group G] {K H : S
   rw [heq] at hc
   exact hc
 
-theorem map_subtype_centralizer {G : Type} [Group G] (Y : Subgroup G) {w : G} (hwY : w ∈ Y) :
-    (centralizer ({(⟨w, hwY⟩ : ↥Y)} : Set ↥Y)).map Y.subtype =
-      Y ⊓ centralizer ({w} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hz))⟩
-  · rintro ⟨hgY, hgC⟩
-    exact ⟨⟨g, hgY⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hgC)), rfl⟩
-
 @[expose] def InnerData (P : Type) [Group P] (z : P) : Prop :=
   ∃ X : Subgroup P, IsComponentIn X (centralizer ({z} : Set P)) ∧ z ∈ X ∧ IsTwoU43 ↥X ∧
     ∃ u : ↥X, IsI4PlusIn (⊤ : Subgroup ↥X) u ∧ ∃ a : P, a⁻¹ * z * a = (u : P) * z
@@ -89,7 +77,7 @@ theorem exists_inner_of_innerData {G : Type} [Group G] [Finite G] (Y : Subgroup 
   have hXcomp : IsComponentIn ((coverDerived ρ Xb).map Y.subtype)
       (Y ⊓ centralizer ({w} : Set G)) := by
     have := isComponentIn_map_of_injective Y.subtype Y.subtype_injective hDcomp
-    rwa [map_subtype_centralizer Y hwY] at this
+    rwa [EvenSporadicStandard.RuStd.S2.map_centralizer_subtype Y hwY] at this
   have hwD : (⟨w, hwY⟩ : ↥Y) ∈ coverDerived ρ Xb := hρ.mem_coverDerived hXq hw' hzX
   have hwX : w ∈ (coverDerived ρ Xb).map Y.subtype := ⟨_, hwD, rfl⟩
   have hu₀X : ((u₀ : ↥Y) : G) ∈ (coverDerived ρ Xb).map Y.subtype := ⟨u₀, hu₀D, rfl⟩

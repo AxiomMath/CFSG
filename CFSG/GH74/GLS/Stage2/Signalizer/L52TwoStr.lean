@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoDefs
 public import CFSG.GH74.GLS.Stage2.Local.P27.FullFBuild
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,27 +14,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup_of_comm {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (one_mul 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hc : Commute a b := hAB a ha b hb
-        rw [mul_inv_rev]
-        exact hc.inv_inv.eq.symm }
-  have hAP : A ≤ P := fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩
-  have hBP : B ≤ P := fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩
-  exact (sup_le hAP hBP) hx
 
 end Aux
 
@@ -49,7 +29,7 @@ theorem hstr_of_direct_product {z t : G} {S T D : Subgroup G}
     Hstr z t := by
   obtain ⟨hsup, hcomm, hinf⟩ := hD
   intro Q hQC hQ2 hUQ hQU
-  have htU : t ∈ U4 z t := mem_sup_right (mem_zpowers t)
+  have htU : t ∈ U4 z t := Subgroup.mem_sup_right (mem_zpowers t)
   have hTE : ∀ y ∈ T, y ∈ U4 z t ⊔ D := by
     intro y hy
     rw [hsup]
@@ -59,7 +39,7 @@ theorem hstr_of_direct_product {z t : G} {S T D : Subgroup G}
   obtain ⟨q, hqQ, hqU⟩ : ∃ q ∈ Q, q ∉ U4 z t := by
     by_contra hcon
     exact hQU (le_antisymm (fun q hq => by_contra fun h => hcon ⟨q, hq, h⟩) hUQ)
-  obtain ⟨c, hcC, hcT⟩ := exists_conj_le_of_isSylowOf hT hQC hQ2
+  obtain ⟨c, hcC, hcT⟩ := Bg.Pu5.L295B.exists_conj_forall_mem hT hQC hQ2
   have hcU : ∀ y ∈ U4 z t, c⁻¹ * y * c = y := by
     intro y hy
     have h := Subgroup.mem_centralizer_iff.1 hcC y hy

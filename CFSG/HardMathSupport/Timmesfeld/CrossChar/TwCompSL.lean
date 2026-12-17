@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KE.SLnFamily
 public import CFSG.RankThree.PartOne.KE.SLnShapeHom
 public import CFSG.RankThree.PartOne.KF4.A2Frame
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwFrob
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -220,7 +222,7 @@ theorem fix_unitary (h : IsSLFrame ρ σ) (hinj : Function.Injective ρ) {ℓ f 
     exact ⟨fun h1 => hinj h1, fun h1 => by rw [h1]⟩
   · obtain ⟨hqs, -, hcard⟩ := hbig hq
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hqs,
-      (natCard_center_eq_of_mulEquiv e).symm.trans hcard⟩
+      (card_center_congr e).symm.trans hcard⟩
 
 theorem fix_split (h : IsSLFrame ρ σ) (hinj : Function.Injective ρ) {ℓ f : ℕ} (hℓ : ℓ.Prime)
     (hf : 1 ≤ f) {k : Type} [Field k] [Algebra k L] [IsAlgClosure k L] (hk : Nat.card k = ℓ ^ f)
@@ -256,7 +258,7 @@ theorem fix_split (h : IsSLFrame ρ σ) (hinj : Function.Injective ρ) {ℓ f : 
     (Subgroup.equivMapOfInjective _ ρ hinj).trans (MulEquiv.subgroupCongr heq.symm)
   refine ⟨⟨H, fun X => ?_⟩, Finite.of_equiv _ e.toEquiv,
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    (natCard_center_eq_of_mulEquiv e).symm.trans hcard⟩
+    (card_center_congr e).symm.trans hcard⟩
   rw [hΦ' X, ← hH X]
   exact ⟨fun h1 => hinj h1, fun h1 => by rw [h1]⟩
 
@@ -337,3 +339,30 @@ end IsSLFrame
 end Fixed
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open scoped MatrixGroups commutatorElement
+
+public lemma ncard_frameRoots_le_six
+    {τ : Tag} (σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ) :
+    (frameRoots σ).ncard ≤ 6 := by
+  classical
+  let g : Fin 6 → Fin τ.rank → ℤ :=
+    ![σ 0 1, σ 0 2, σ 1 0, σ 1 2, σ 2 0, σ 2 1]
+  have hsub : frameRoots σ ⊆ (Finset.univ.image g : Finset (Fin τ.rank → ℤ)) := by
+    rintro r ⟨i, j, hij, rfl⟩
+    fin_cases i <;> fin_cases j <;> simp_all [g]
+  have h1 : (frameRoots σ).ncard ≤ (Finset.univ.image g).card := by
+    rw [← Set.ncard_coe_finset (Finset.univ.image g)]
+    exact Set.ncard_le_ncard hsub (Finset.finite_toSet _)
+  have h2 : (Finset.univ.image g).card ≤ 6 := by
+    calc (Finset.univ.image g).card ≤ (Finset.univ : Finset (Fin 6)).card :=
+          Finset.card_image_le
+      _ = 6 := by simp
+  omega
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

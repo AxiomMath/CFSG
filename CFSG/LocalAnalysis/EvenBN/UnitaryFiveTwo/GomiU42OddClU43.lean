@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClPSU
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClMain
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSUOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +52,7 @@ theorem gomiU42NoU43 : GomiU42NoU43 := by
   have hn : 3 ≤ 4 := by norm_num
   have hσ : orderOf (MulAut.conjNormal a : MulAut ↥D) = 2 := h.fixedRoot_conjNormal.1
   obtain ⟨-, -, A, φ, hφ, hσeq, g, hdet, hcomm⟩ := u42_psu_concrete hK hn
-    (MulAut.congr e (MulAut.conjNormal a)) ((u42OrderOf_congr e _).trans hσ)
+    (MulAut.congr e (MulAut.conjNormal a)) ((orderOf_congr e _).trans hσ)
     (h.u42Hyp.congr e _ _)
   let κ : X →* MulAut (primeFormP hK (idGram K 4)) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal : X →* MulAut ↥D)
@@ -57,7 +60,7 @@ theorem gomiU42NoU43 : GomiU42NoU43 := by
     h.conjNormal_injective ((MulAut.congr e).injective hxy)
   have hκD : ∀ d : ↥D, κ (d : X) = MulAut.conj (e d) := fun d => by
     change MulAut.congr e (MulAut.conjNormal (d : X)) = _
-    rw [MulAut.conjNormal_val, u42Congr_conj_eq]
+    rw [MulAut.conjNormal_val, congr_conj']
   have hD : Nat.card ↥D = 3265920 := by
     rw [Nat.card_congr e.toEquiv]
     exact u42_card_primeFormP_four hK
@@ -246,6 +249,6 @@ theorem gomiU42NoU43 : GomiU42NoU43 := by
   have h5 : (-1 : K) = 1 := by
     rw [h4]
     simpa using hcc
-  exact two_ne_zero_of_odd hK (by norm_num) (by linear_combination -h5)
+  exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hK (by norm_num) (by linear_combination -h5)
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

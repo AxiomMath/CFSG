@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -69,10 +70,6 @@ theorem comm_mul_right (h : CommData P z) (x y y' : P) : ⁅x, y * y'⁆ = ⁅x,
     _ = x * y * x⁻¹ * y⁻¹ * (x * y' * x⁻¹ * y'⁻¹ * y) * y⁻¹ := by rw [hc]
     _ = x * y * x⁻¹ * y⁻¹ * (x * y' * x⁻¹ * y'⁻¹) := by group
 
-theorem comm_eq_one_of_mem_center {c : P} (hc : c ∈ Subgroup.center P) (y : P) : ⁅c, y⁆ = 1 := by
-  rw [commutatorElement_eq_one_iff_mul_comm]
-  exact (Subgroup.mem_center_iff.mp hc y).symm
-
 end CommData
 
 theorem isElementaryAbelian_quot (h : CommData P z) :
@@ -127,7 +124,7 @@ theorem commVal_eq_zero_iff (h : CommData P z) (ε : Subgroup.zpowers z ≃* Mul
 theorem commVal_of_mem_center (h : CommData P z)
     (ε : Subgroup.zpowers z ≃* Multiplicative (ZMod 2)) {c : P} (hc : c ∈ Subgroup.center P)
     (y : P) : commVal h ε c y = 0 :=
-  (commVal_eq_zero_iff h ε c y).mpr (CommData.comm_eq_one_of_mem_center hc y)
+  (commVal_eq_zero_iff h ε c y).mpr (commutatorElement_eq_one_of_mem_center_left hc y)
 
 theorem commVal_of_mem_center_right (h : CommData P z)
     (ε : Subgroup.zpowers z ≃* Multiplicative (ZMod 2)) (x : P) {c : P}

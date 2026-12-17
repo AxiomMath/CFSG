@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating7
 public import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,25 +18,13 @@ section Aut
 
 variable {Y : Type*} [Group Y]
 
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  rw [MonoidHom.mem_ker] at hz
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun φ : MulAut Y => φ g) hz
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * z = z * g * z⁻¹ * z := by rw [h]
-    _ = z * g := by group
-
 theorem exists_conj_of_card_mulAut_le [Finite Y] (hZ : Subgroup.center Y = ⊥)
     (hAut : Nat.card (MulAut Y) ≤ 2 * Nat.card Y) (σ : MulAut Y)
     (hσ : ∃ k : ℕ, σ ^ 3 ^ k = 1) : ∃ y : Y, σ = MulAut.conj y := by
   obtain ⟨k, hk⟩ := hσ
   set I := (MulAut.conj : Y →* MulAut Y).range with hI
   have hIcard : Nat.card I = Nat.card Y :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toEquiv).symm
   have hmul := I.card_mul_index
   rw [hIcard] at hmul
   have hpos : 0 < Nat.card Y := Nat.card_pos
@@ -67,19 +58,6 @@ end Aut
 section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem center_eq_bot_of_mulEquiv (e : X ≃* Y) (hZ : Subgroup.center Y = ⊥) :
-    Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hez : e z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) x]
-  rw [hZ, Subgroup.mem_bot, map_eq_one_iff _ e.injective] at hez
-  rw [Subgroup.mem_bot]
-  exact hez
 
 theorem pow_three_eq_one_of_mulEquiv (e : X ≃* Y)
     (h : ∀ g : Y, (∃ k : ℕ, g ^ 3 ^ k = 1) → g ^ 3 = 1) (g : X)
@@ -176,7 +154,7 @@ theorem card_closure_eq_nine (hfac : (Nat.card G).factorization 3 = 2) {x y : G}
       · exact hy
     | one => exact one_pow 3
     | mul a b ha hb iha ihb =>
-      rw [(Commute.mul_pow (commute_of_mem_closure hT ha hb) 3), iha, ihb, one_mul]
+      rw [(Commute.mul_pow (closure_comm hT ha hb) 3), iha, ihb, one_mul]
     | inv a ha iha => rw [inv_pow, iha, inv_one]
   have hEp : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by
     rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
@@ -226,7 +204,7 @@ theorem ks18A7M22_facts_of (e : X ≃* Y) (h3 : 3 ∣ Nat.card Y)
       (∀ x : X, (∃ k : ℕ, x ^ 3 ^ k = 1) → x ^ 3 = 1) ∧
       ∀ Q : Subgroup X, IsPGroup 3 Q → IsMulCommutative Q := by
   have hXY : Nat.card X = Nat.card Y := Nat.card_congr e.toEquiv
-  have hZX := center_eq_bot_of_mulEquiv e hZ
+  have hZX := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   refine ⟨hXY ▸ h3, hZX, fun σ hσ => exists_conj_of_card_mulAut_le hZX ?_ σ hσ,
     pow_three_eq_one_of_mulEquiv e (pow_three_eq_one_of_elemNine hE hfac hcube),
     isMulCommutative_of_mulEquiv e (isMulCommutative_of_elemNine hE hfac hcomm)⟩
@@ -240,7 +218,7 @@ theorem ks18M12_facts_of (e : X ≃* Y) (h3 : 3 ∣ Nat.card Y) (hZ : Subgroup.c
       (∀ σ : MulAut X, (∃ k : ℕ, σ ^ 3 ^ k = 1) → ∃ x : X, σ = MulAut.conj x) ∧
       ∀ N : Subgroup X, N.Normal → Group.IsSolvable N → N = ⊥ := by
   have hXY : Nat.card X = Nat.card Y := Nat.card_congr e.toEquiv
-  have hZX := center_eq_bot_of_mulEquiv e hZ
+  have hZX := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   refine ⟨hXY ▸ h3, hZX, fun σ hσ => exists_conj_of_card_mulAut_le hZX ?_ σ hσ,
     fun N hN hsol => ?_⟩
   · rw [Nat.card_congr (MulAut.congr e).toEquiv, hXY]
@@ -274,13 +252,6 @@ section A7
 
 open CFSG.RankThree.PartTwo.KFacts.KP2
 
-theorem card_mulAut_alternatingGroup_seven :
-    Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 := by
-  rw [← Nat.card_congr (MulEquiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7 (by norm_num)
-      (by norm_num))).toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem card_eNine_subgroupOf :
     Nat.card (eNine.subgroupOf (alternatingGroup (Fin 7))) = 9 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe eNine_le_alternatingGroup).toEquiv, card_eNine]
@@ -294,14 +265,14 @@ theorem a7_facts (X : Type) [Group X] [Finite X] (hX : Nonempty (X ≃* alternat
   have hfac : (Nat.card (alternatingGroup (Fin 7))).factorization 3 = 2 := by
     rw [card_alternatingGroup_five_seven_ten.2.1, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow
-        Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+        Nat.prime_three, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have h4 : 4 ≤ Nat.card (Fin 7) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_fin]
     norm_num
   refine ks18A7M22_facts_of e (by rw [card_alternatingGroup_five_seven_ten.2.1]; norm_num)
     (alternatingGroup.center_eq_bot h4)
-    (by rw [card_mulAut_alternatingGroup_seven, card_alternatingGroup_five_seven_ten.2.1]) hfac
+    (by rw [EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven, card_alternatingGroup_five_seven_ten.2.1]) hfac
     card_eNine_subgroupOf ?_ ?_
   · intro g hg
     rw [Subgroup.mem_subgroupOf, mem_eNine] at hg
@@ -345,7 +316,7 @@ theorem m22x_pow_ne_m22y : ∀ n < 3, m22x ^ n ≠ m22y := by decide +kernel
 theorem factorization_card_m22 : (Nat.card NativeSporadic.M22).factorization 3 = 2 := by
   rw [card_nativeM22, show (443520 : ℕ) = 3 ^ 2 * 49280 by norm_num,
     Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow
-      Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+      Nat.prime_three, add_apply, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem card_closure_m22xy :
@@ -356,7 +327,7 @@ theorem card_closure_m22xy :
 theorem comm_of_mem_closure_m22xy {a b : NativeSporadic.M22}
     (ha : a ∈ Subgroup.closure ({m22x, m22y} : Set NativeSporadic.M22))
     (hb : b ∈ Subgroup.closure ({m22x, m22y} : Set NativeSporadic.M22)) : a * b = b * a := by
-  refine commute_of_mem_closure ?_ ha hb
+  refine closure_comm ?_ ha hb
   rintro u (rfl | rfl) v (rfl | rfl)
   · rfl
   · exact m22x_mul_comm

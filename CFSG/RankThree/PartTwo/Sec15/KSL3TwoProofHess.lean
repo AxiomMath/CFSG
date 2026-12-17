@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofDefs
 import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofHess
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -223,7 +225,7 @@ open CFSG.Assembly.RankThreeEven (projImage)
 
 theorem ks1522HessTrans : KS1522HessTrans := by
   intro X _ _ n hn hiso h9 E hE hE9 f hf g hg hf1 hg1
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hn hiso
   have h9K := Sec16.not_nine_dvd_card_sub_one hK h9
   set S := projImage (slPi π 3 (2 ^ n) K) with hS
   set ψ : X →* Matrix.ProjGenLinGroup (Fin 3) K := S.subtype.comp φ.toMonoidHom with hψ

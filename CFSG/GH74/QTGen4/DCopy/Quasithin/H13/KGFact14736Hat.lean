@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.KGFact14736Hat
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC47c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk4
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,13 +45,13 @@ theorem hat_center_F4 (h28 : Lemma14_7_28_F4) (h5 : Lemma14_7_5_F4) (S : Setting
   obtain ⟨e⟩ := CFSG.Quasithin.modO2_mulEquiv hK
   set Kb := modO2Image H K with hKb
   have hcard : Nat.card (Subgroup.center ↥Kb) = 3 := by
-    rw [← card_center_eq_of_mulEquiv ((cStarEquiv K).trans e)]
+    rw [← card_center_congr ((cStarEquiv K).trans e)]
     exact hhat.2.1
   set Z := Subgroup.center ↥Kb with hZ
   set Zb := Z.map Kb.subtype with hZbdef
-  have hKbs : Kb.IsSubnormal := A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+  have hKbs : Kb.IsSubnormal := IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
   have hZn : ((Z.map Kb.subtype).subgroupOf Kb).Normal := by
-    rw [map_subtype_subgroupOf']
+    rw [map_subtype_subgroupOf_eq]
     infer_instance
   have hZs : Zb.IsSubnormal :=
     Subgroup.IsSubnormal.step _ _ (Subgroup.map_subtype_le Z) hKbs hZn
@@ -84,7 +87,7 @@ theorem hat_center_F4 (h28 : Lemma14_7_28_F4) (h5 : Lemma14_7_5_F4) (S : Setting
       mem_pCore_iff'.mpr (hxc _ hk'K)
     have h1 := (QuotientGroup.eq_one_iff _).mpr hc
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
-    exact comm_of_commutator_eq_one h1
+    exact LocalAnalysis.RankThreeTheoremC.Hyp111.mul_comm_of_comm_eq_one h1
   refine ⟨hnorm, fun x hx hxc => ?_, fun x hx hxc hxQ l hl => ?_, ?_⟩
   · have h1 := hcen x hx hxc
     have h3 : (QuotientGroup.mk (⟨x, hKH hx⟩ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) ^ 3 = 1 := by
@@ -159,7 +162,7 @@ theorem lemma14_7_36_hatIrr_of_F4 (h28 : Lemma14_7_28_F4)
   intro G _ _ T L V H S K hK hHeq hhat J hV₁J hJU hKJ
   obtain ⟨hq, hTK, -, hF⟩ := reduce_KL1T_F4 h30 h32 S hK
   rw [← hHeq] at hF
-  have hK₀ : conjClosure K T = K := conjClosure_T_eq_self hTK
+  have hK₀ : conjClosure K T = K := L1295B.conjClosure_eq hTK
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := hF.T_le_H
   have hQT : pCoreOf 2 H ≤ T := isSylowTwoOf_pCoreOf_le hF.sylow_H
@@ -241,7 +244,7 @@ theorem lemma14_7_36_hatIrr_of_F4 (h28 : Lemma14_7_28_F4)
     · exact h4
     · have hTI : T ≤ Subgroup.normalizer (I : Set G) := by
         intro t ht
-        have hst := mem_stabSub_of_eq_orbSup' hVT (actH_mem_autIH_of_mem (I := I) hF hTH ht)
+        have hst := C.mem_stabSub_of_eq_orbSup hVT (actH_mem_autIH_of_mem (I := I) hF hTH ht)
         exact (actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁
           (hF.conjClosure_le_normalizer_V₁ hIU) (le_normalizer_conjClosure I H) hV₁I
           (le_conjClosure I H) ⟨t, hTH ht⟩).mp hst
@@ -273,7 +276,7 @@ theorem lemma14_7_36_hatIrr_of_F4 (h28 : Lemma14_7_28_F4)
       (le_sup_left.trans hcomm.le).trans hUN
     have h2 : tildeOf (fsuV1 T V) (⁅conjClosure V H, conjClosure K T⁆ ⊔ fsuV1 T V) =
         tildeOf (fsuV1 T V) ⁅conjClosure V H, conjClosure K T⁆ := by
-      rw [tildeOf_sup' hcN (hV₁U.trans hUN), tildeOf_eq_bot_of_le le_rfl, sup_bot_eq]
+      rw [tildeOf_sup_eq hcN (hV₁U.trans hUN), tildeOf_eq_bot_of_le le_rfl, sup_bot_eq]
     have ht : tildeOf (fsuV1 T V) I = tildeOf (fsuV1 T V) (conjClosure V H) := by
       rw [h7', ← h2, hcomm]
     exact eq_of_secImg_eq hV₁I hV₁U ((le_conjClosure I H).trans

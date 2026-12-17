@@ -111,7 +111,7 @@ theorem exists_lift_pA (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) (m : Fi
   have h3G : (w : G) * (x₃ : G) * (w : G)⁻¹ = (e6H x₁ x₂ x₃ (iA m).2.2 : G) := by
     have := congrArg Subtype.val h3; simpa using this
   refine ⟨w, ?_, h1G, h2G, h3G⟩
-  refine McLAS.mem_normalizer_closure (S := ({(x₁ : G), (x₂ : G), (x₃ : G)} : Set G)) ?_
+  refine GroupTheory.mem_normalizer_closure (s := ({(x₁ : G), (x₂ : G), (x₃ : G)} : Set G)) ?_
   intro g hg
   have hg' : g = (x₁ : G) ∨ g = (x₂ : G) ∨ g = (x₃ : G) := by simpa using hg
   rcases hg' with rfl | rfl | rfl

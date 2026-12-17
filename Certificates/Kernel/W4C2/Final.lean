@@ -6,6 +6,7 @@ public import Certificates.Kernel.W4C2.Val
 public import Certificates.Kernel.W4C2.Stab
 public import Certificates.Kernel.W4C2.Local
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -61,11 +62,11 @@ theorem stab_eq (b : Nat × Nat) (Q : List (List Nat))
     (hQ : ∀ i < 16, (GL.getD i []).flatMap (stabPK b) = Q.getD i []) :
     (stabL (Hlist ()) b).map cd = (List.range 16).flatMap fun i => Q.getD i [] := by
   rw [stab_map, Hlist_map, List.filter_flatMap]
-  rw [flatMap_congr' (g := stabPK b) (fun n hn => by
+  rw [CFSG.flatMap_congr_mem (g := stabPK b) (fun n hn => by
     rw [List.mem_filter, List.mem_range] at hn
     exact hpair_filter hn.1 b)]
   rw [hGL, List.flatMap_assoc]
-  exact flatMap_congr' fun i hi => hQ i (List.mem_range.mp hi)
+  exact CFSG.flatMap_congr_mem fun i hi => hQ i (List.mem_range.mp hi)
 
 theorem hPN : (stabL (Hlist ()) bN).map cd = PN :=
   (stab_eq bNK PNs pn_all).trans (eq_of_beq ch330390pnJoin)

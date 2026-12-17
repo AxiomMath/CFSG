@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.P55.Dihedral
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62Aux
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerComponentDvd
 
 public section
 
@@ -21,25 +22,12 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.StandardType
 open CFSG.StandardType.TableBF4TwoInputs CFSG.SeitzReduction.F4Pilot
 open CFSG.StandardType.TableBF4TwoTB (tE)
 
-private theorem map_centralizer_singleton_of_injective {G H : Type*} [Group G] [Group H] (φ : G →* H)
-    (hφ : Function.Injective φ) (a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map φ =
-      φ.range ⊓ Subgroup.centralizer ({φ a} : Set H) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, MonoidHom.mem_range,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨⟨g, rfl⟩, hg.map φ⟩
-  · rintro ⟨⟨g, rfl⟩, hy⟩
-    exact ⟨g, hφ (by rw [map_mul, map_mul]; exact hy), rfl⟩
-
 theorem glaPLayer_range_inf_centralizer_ne_bot {G H : Type*} [Group G] [Group H] [Finite G]
     [Finite H] {p : ℕ} (hp : p.Prime) (φ : G →* H) (hφ : Function.Injective φ) {x : G}
     (hx : GLAPLayer p (Subgroup.centralizer ({x} : Set G)) ≠ ⊥) :
     GLAPLayer p (φ.range ⊓ Subgroup.centralizer ({φ x} : Set H)) ≠ ⊥ := by
   have h := CFSG.glaPLayer_map_eq_of_injective hp φ hφ (Subgroup.centralizer ({x} : Set G))
-  rw [map_centralizer_singleton_of_injective φ hφ] at h
+  rw [map_centralizer_single φ hφ] at h
   rw [← h]
   intro hbot
   exact hx ((Subgroup.map_eq_bot_iff_of_injective _ hφ).1 hbot)
@@ -50,16 +38,6 @@ theorem glaPLayer_centralizer_ne_bot_of_mulEquiv {G H : Type*} [Group G] [Group 
     GLAPLayer p (Subgroup.centralizer ({α x} : Set H)) ≠ ⊥ := by
   have h := glaPLayer_range_inf_centralizer_ne_bot hp α.toMonoidHom α.injective hx
   rwa [MonoidHom.range_eq_top.2 α.surjective, top_inf_eq] at h
-
-theorem glaPLayer_ne_bot_of_le_layer {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {X P : Subgroup G} (hP : P ≤ GLALayer X) (hpP : p ∣ Nat.card P) : GLAPLayer p X ≠ ⊥ := by
-  obtain ⟨J, hJ, hpJ⟩ := CFSG.exists_glaPComponent_dvd_card_of_dvd_card_glaLayer hp
-    (hpP.trans (Subgroup.card_dvd_of_le hP))
-  intro hbot
-  have hle : J ≤ GLAPLayer p X := le_sSup hJ
-  rw [hbot, le_bot_iff] at hle
-  rw [hle, Subgroup.card_bot] at hpJ
-  exact hp.one_lt.ne' (Nat.dvd_one.1 hpJ)
 
 section F4Two
 
@@ -124,7 +102,7 @@ theorem torus3_rank_data :
       orderOf (TableBF4Two.rootInv K) = 2 ∧
       (TableBF4Two.torus3 K).range ≤
         Subgroup.centralizer ({TableBF4Two.rootInv K} : Set (adjointGroup .F4 K)) :=
-  ⟨KD264Lie.X1F4.isElemAbelian_of_le KD264Lie.X1F4.isElemAbelian_range_tE
+  ⟨IsElemAbelian.mono KD264Lie.X1F4.isElemAbelian_range_tE
       KD264Lie.X1F4.range_torus3_le_range_tE, card_range_torus3,
     orderOf_eq_prime TableBF4Two.rootInv_sq TableBF4Two.rootInv_ne_one,
     SmallExc.F4Two.range_torus3_le_centralizer_rootInv⟩

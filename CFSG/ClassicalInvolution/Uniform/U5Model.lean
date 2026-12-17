@@ -8,6 +8,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscR10E20
 public import CFSG.GH74.Generic.S1.KL3SL3
 public import CFSG.ClassicalInvolution.Uniform.U5Glue
 public import CFSG.LieType.HighestRoot.ModelCenter
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -17,8 +19,7 @@ namespace CFSG.ClassicalInvolution.Uniform
 
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
   CFSG.Assembly.LowTwoRank
-open CFSG.ClassicalInvolution.Asc77.T3CII (StdDich3 conj_eq_of_normalizes_image
-  neg_one_eq_commutator_sl2)
+open CFSG.ClassicalInvolution.Asc77.T3CII (StdDich3 conj_eq_of_normalizes_image)
 open scoped MatrixGroups commutatorElement
 
 section Facts
@@ -59,7 +60,7 @@ theorem compGen3_model {t : StatedLieTag} {k : ℕ} (hfund : IsFundTag t)
     norm_num
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hFcard]; decide
   have hMfin : Finite (compModel 3 1 t k).G :=
-    ModelFacts.finite_modelUniv hp2 Nat.prime_three (ih8_isFundTag_mf hfund) hadm
+    ModelFacts.finite_modelUniv hp2 Nat.prime_three (Asc77.isFundTag_modelFacts hfund) hadm
   obtain ⟨eR₁⟩ :=
     ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm hG2 hD4 hR₁
   obtain ⟨eR₂⟩ :=
@@ -183,7 +184,7 @@ theorem compGen3_model {t : StatedLieTag} {k : ℕ} (hfund : IsFundTag t)
     have hdvd : Nat.card ↥(Q ⊔ R₁.map ψ) ∣ Nat.card SL(3, GaloisField 3 1) :=
       (Subgroup.card_dvd_of_le hle).trans (Subgroup.card_dvd_of_surjective
         (f := (ψ.comp θ).rangeRestrict) (MonoidHom.rangeRestrict_surjective _))
-    rw [h192, CFSG.GH74.Generic.S1.kl3_card_sl3 hFcard] at hdvd
+    rw [h192, GH74.Generic.S1.card_sl3_three hFcard] at hdvd
     norm_num at hdvd
   ·
     exfalso

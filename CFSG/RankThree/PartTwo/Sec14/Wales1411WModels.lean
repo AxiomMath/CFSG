@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofTypesM22
 import CFSG.RankThree.PartTwo.KFacts.K412Alternating
 import CFSG.RankThree.PartTwo.KFacts.KP2Alternating7Conj
 import CFSG.RankThree.PartTwo.KFacts.KP4Signal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -171,7 +172,7 @@ theorem invTwo_cases
     {H U : Subgroup G12}
     (hU : InvTwo basisA.sub H U) : U = ⊥ ∨ ∃ k, U = W k := by
   obtain ⟨-, hP, hU2⟩ := hU
-  obtain ⟨k, hk⟩ := Res5TypesM12.le_V_of_invariant (not_three_dvd_card_of_isPGroup hU2) hP
+  obtain ⟨k, hk⟩ := Res5TypesM12.le_V_of_invariant (not_three_dvd_of_isPGroup_two hU2) hP
   by_cases hb : U = ⊥
   · exact Or.inl hb
   obtain ⟨z1, z2⟩ := Res5TypesM12.z2_conj k
@@ -229,7 +230,7 @@ theorem V2_eq_map : V2 = V1.map (MulAut.conj r7).toMonoidHom := by
   exact ⟨k, rfl⟩
 
 theorem sup_V_eq_top : V1 ⊔ V2 = ⊤ := by
-  rw [V1, V2, ← Subgroup.subgroupOf_sup vOne_le_alternatingGroup vTwo_le_alternatingGroup,
+  rw [V1, V2, ← Subgroup.subgroupOf_sup LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup,
     vOne_sup_vTwo, Subgroup.subgroupOf_self]
 
 theorem invTwo_cases {H U : Subgroup ↥(alternatingGroup (Fin 7))} (hU : InvTwo P7 H U) :
@@ -239,7 +240,7 @@ theorem invTwo_cases {H U : Subgroup ↥(alternatingGroup (Fin 7))} (hU : InvTwo
   obtain ⟨-, -, -, -, -, -, -, -, b9, b10⟩ := vTwo_facts
   by_cases hb : U = ⊥
   · exact Or.inl hb
-  rcases le_V_of_invariant (not_three_dvd_card_of_isPGroup h2) hP with h | h
+  rcases le_V_of_invariant (not_three_dvd_of_isPGroup_two h2) hP with h | h
   · exact Or.inr (Or.inl (Res5TypesM12.eq_of_le_four mem_V1_iff (Subtype.ext a9)
       (Subtype.ext a10) (hP c2_mem_P7) h hb))
   · exact Or.inr (Or.inr (Res5TypesM12.eq_of_le_four mem_V2_iff (Subtype.ext b9)
@@ -415,7 +416,7 @@ theorem invTwo_cases
     {H U : Subgroup G22} (hU : InvTwo P0 H U) :
     U = ⊥ ∨ (∃ k, U = V k) ∨ U = V 0 ⊔ V 1 ∨ U = V 2 ⊔ V 3 := by
   obtain ⟨-, hP, hU2⟩ := hU
-  have hU3 := not_three_dvd_card_of_isPGroup hU2
+  have hU3 := not_three_dvd_of_isPGroup_two hU2
   have gen := fun M => le_of_forall_V_le (M := M) hU3 hP
   have h16 : ∀ {i j : Fin 4}, ((i, j) = (0, 1) ∨ (i, j) = (2, 3)) →
       ¬ 3 ∣ Nat.card ↥(V i ⊔ V j) := fun hij => by

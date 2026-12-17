@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem isElemAbelian_map_subtype_iff {p : ℕ} {K : Subgroup G} (H' : Subgroup 
   constructor
   · intro h
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
-    · simpa using isElemAbelian_commute h (Subgroup.mem_map_of_mem K.subtype a.2)
+    · simpa using RankThreeUC.S15.tiPair_comm h (Subgroup.mem_map_of_mem K.subtype a.2)
         (Subgroup.mem_map_of_mem K.subtype b.2)
     · have := h.2 (x : G) (Subgroup.mem_map_of_mem K.subtype hx)
       exact Subtype.ext this
@@ -60,24 +61,12 @@ theorem isElemAbelian_map_subtype_iff {p : ℕ} {K : Subgroup G} (H' : Subgroup 
       obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.1 b.2
       show (a : G) * b = b * a
       rw [← ha, ← hb]
-      have := isElemAbelian_commute h ha' hb'
+      have := RankThreeUC.S15.tiPair_comm h ha' hb'
       exact congrArg Subtype.val this
     · obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
       have := h.2 x' hx'
       show (K.subtype x') ^ p = 1
       rw [← map_pow, this, map_one]
-
-theorem card_map_subtype {K : Subgroup G} (H' : Subgroup K) :
-    Nat.card (H'.map K.subtype) = Nat.card H' :=
-  Subgroup.card_map_of_injective K.subtype_injective
-
-theorem subgroupOf_map_subtype_of_le {K H : Subgroup G} (hHK : H ≤ K) :
-    (H.subgroupOf K).map K.subtype = H := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hHK]
-
-theorem map_subtype_subgroupOf {K : Subgroup G} (H' : Subgroup K) :
-    (H'.map K.subtype).subgroupOf K = H' :=
-  Subgroup.comap_map_eq_self_of_injective K.subtype_injective H'
 
 theorem map_subtype_le {K : Subgroup G} (H' : Subgroup K) : H'.map K.subtype ≤ K := by
   rintro _ ⟨x, -, rfl⟩
@@ -85,11 +74,7 @@ theorem map_subtype_le {K : Subgroup G} (H' : Subgroup K) : H'.map K.subtype ≤
 
 theorem isElemAbelian_subgroupOf_iff {p : ℕ} {K H : Subgroup G} (hHK : H ≤ K) :
     IsElemAbelian p (H.subgroupOf K) ↔ IsElemAbelian p H := by
-  rw [← isElemAbelian_map_subtype_iff, subgroupOf_map_subtype_of_le hHK]
-
-theorem card_subgroupOf {K H : Subgroup G} (hHK : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H := by
-  rw [← card_map_subtype, subgroupOf_map_subtype_of_le hHK]
+  rw [← isElemAbelian_map_subtype_iff, map_subgroupOf_subtype hHK]
 
 theorem pRank_map_subtype [Finite G] {p : ℕ} {K : Subgroup G} (H' : Subgroup K) :
     CFSG.Open.pRank p (H'.map K.subtype) = CFSG.Open.pRank p H' := by
@@ -105,62 +90,14 @@ theorem pRank_map_subtype [Finite G] {p : ℕ} {K : Subgroup G} (H' : Subgroup K
       obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 this
       have : y = x := Subtype.ext hyx
       exact this ▸ hy
-    · rw [card_subgroupOf hEK]; exact hcard
+    · rw [toAConfig_aux_card hEK]; exact hcard
   · rintro ⟨E', hE', hE'A, hcard⟩
     refine ⟨E'.map K.subtype, Subgroup.map_mono hE', (isElemAbelian_map_subtype_iff E').2 hE'A, ?_⟩
     rw [card_map_subtype]; exact hcard
 
 theorem pRank_subgroupOf [Finite G] {p : ℕ} {K H : Subgroup G} (hHK : H ≤ K) :
     CFSG.Open.pRank p (H.subgroupOf K) = CFSG.Open.pRank p H := by
-  rw [← pRank_map_subtype, subgroupOf_map_subtype_of_le hHK]
-
-theorem map_centralizer_subtype {K : Subgroup G} (D' : Subgroup K) :
-    (Subgroup.centralizer (D' : Set K)).map K.subtype =
-      K ⊓ Subgroup.centralizer ((D'.map K.subtype : Subgroup G) : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, ?_⟩
-    rintro _ ⟨d, hd, rfl⟩
-    exact congrArg Subtype.val (hc d hd)
-  · rintro ⟨hxK, hx⟩
-    refine ⟨⟨x, hxK⟩, ?_, rfl⟩
-    intro d hd
-    exact Subtype.ext (hx (d : G) ⟨d, hd, rfl⟩)
-
-theorem map_normalizer_subtype {K : Subgroup G} (D' : Subgroup K) :
-    (Subgroup.normalizer (D' : Set K)).map K.subtype =
-      K ⊓ Subgroup.normalizer ((D'.map K.subtype : Subgroup G) : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_normalizer_iff, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun h => ?_⟩
-    constructor
-    · rintro ⟨d, hd, rfl⟩
-      exact ⟨c * d * c⁻¹, (hc d).1 hd, rfl⟩
-    · rintro ⟨e, he, hex⟩
-      have hhK : h ∈ K := by
-        have h1 : (c : G) * h * (c : G)⁻¹ = e := hex.symm
-        have : h = (c : G)⁻¹ * (e : G) * c := by rw [← h1]; group
-        rw [this]
-        exact K.mul_mem (K.mul_mem (K.inv_mem c.2) e.2) c.2
-      refine ⟨⟨h, hhK⟩, (hc ⟨h, hhK⟩).2 ?_, rfl⟩
-      have : (c * ⟨h, hhK⟩ * c⁻¹ : K) = e := Subtype.ext hex.symm
-      rw [this]; exact he
-  · rintro ⟨hxK, hx⟩
-    refine ⟨⟨x, hxK⟩, fun h => ?_, rfl⟩
-    constructor
-    · intro hh
-      obtain ⟨e, he, hex⟩ := (hx (h : G)).1 ⟨h, hh, rfl⟩
-      have : e = ⟨x, hxK⟩ * h * ⟨x, hxK⟩⁻¹ := Subtype.ext hex
-      exact this ▸ he
-    · intro hh
-      obtain ⟨e, he, hex⟩ := (hx (h : G)).2 ⟨_, hh, rfl⟩
-      have : e = h := Subtype.ext hex
-      exact this ▸ he
+  rw [← pRank_map_subtype, map_subgroupOf_subtype hHK]
 
 theorem isPGroup_map_subtype_iff {p : ℕ} {K : Subgroup G} (H' : Subgroup K) :
     IsPGroup p ↥(H'.map K.subtype) ↔ IsPGroup p ↥H' := by
@@ -175,7 +112,7 @@ theorem isPGroup_map_subtype_iff {p : ℕ} {K : Subgroup G} (H' : Subgroup K) :
 
 theorem isPGroup_subgroupOf_iff {p : ℕ} {K H : Subgroup G} (hHK : H ≤ K) :
     IsPGroup p ↥(H.subgroupOf K) ↔ IsPGroup p ↥H := by
-  rw [← isPGroup_map_subtype_iff, subgroupOf_map_subtype_of_le hHK]
+  rw [← isPGroup_map_subtype_iff, map_subgroupOf_subtype hHK]
 
 theorem orderOf_subtype {K : Subgroup G} (g : K) : orderOf (g : G) = orderOf g :=
   Subgroup.orderOf_coe g
@@ -189,7 +126,7 @@ theorem isSCIn_iff {p : ℕ} {K A : Subgroup G} :
     refine ⟨hAK, (isElemAbelian_subgroupOf_iff hAK).2 hA, fun g hg hord => ?_⟩
     have hg' : (g : G) ∈ K ⊓ Subgroup.centralizer (A : Set G) := by
       have := Subgroup.mem_map_of_mem K.subtype hg
-      rw [map_centralizer_subtype, subgroupOf_map_subtype_of_le hAK] at this
+      rw [map_centralizer_subtype, map_subgroupOf_subtype hAK] at this
       exact this
     exact hSC g hg' (by rw [orderOf_subtype]; exact hord)
   · rintro ⟨hAK, hA, hSC⟩
@@ -197,7 +134,7 @@ theorem isSCIn_iff {p : ℕ} {K A : Subgroup G} :
     have hgK : g ∈ K := hg.1
     have hg' : (⟨g, hgK⟩ : K) ∈ Subgroup.centralizer ((A.subgroupOf K : Subgroup K) : Set K) := by
       have h2 : g ∈ (Subgroup.centralizer ((A.subgroupOf K : Subgroup K) : Set K)).map K.subtype := by
-        rw [map_centralizer_subtype, subgroupOf_map_subtype_of_le hAK]; exact hg
+        rw [map_centralizer_subtype, map_subgroupOf_subtype hAK]; exact hg
       obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.1 h2
       have : y = ⟨g, hgK⟩ := Subtype.ext hyg
       exact this ▸ hy
@@ -274,24 +211,7 @@ theorem glaPLayer_map [Finite G] {p : ℕ} (hp : p.Prime) {ι : G →* G'} (hι 
 
 end Components
 
-theorem map_centralizer_singleton_subtype {K : Subgroup G} (y : K) :
-    (Subgroup.centralizer ({y} : Set K)).map K.subtype =
-      K ⊓ Subgroup.centralizer ({(y : G)} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, ?_⟩
-    exact congrArg Subtype.val hc
-  · rintro ⟨hxK, hx⟩
-    exact ⟨⟨x, hxK⟩, Subtype.ext hx, rfl⟩
-
 theorem subgroupOf_eq_comap {K H : Subgroup G} : H.subgroupOf K = H.comap K.subtype := rfl
-
-theorem subgroupOf_eq_of_map_eq {K : Subgroup G} {H : Subgroup G} {H' : Subgroup K}
-    (h : H'.map K.subtype = H) : H.subgroupOf K = H' := by
-  rw [← h]; exact map_subtype_subgroupOf H'
 
 @[expose] def conjAut (K : Subgroup G) (g : G) (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     MulAut K :=
@@ -313,13 +233,13 @@ theorem nGen_map_subtype {K : Subgroup G} (B' : Subgroup K) :
     nGen (B'.map K.subtype) K = (nGen B' (⊤ : Subgroup K)).map K.subtype := by
   apply le_antisymm
   · refine iSup₂_le fun T ⟨hTK, hT2, hBT⟩ => ?_
-    have hT' : T = (T.subgroupOf K).map K.subtype := (subgroupOf_map_subtype_of_le hTK).symm
+    have hT' : T = (T.subgroupOf K).map K.subtype := (map_subgroupOf_subtype hTK).symm
     refine le_trans (le_of_eq hT') (Subgroup.map_mono ?_)
     refine le_iSup₂_of_le (T.subgroupOf K) ⟨le_top, (isPGroup_subgroupOf_iff hTK).2 hT2, ?_⟩ le_rfl
     intro b hb
     have h1 : K.subtype b ∈ Subgroup.normalizer (T : Set G) := hBT (Subgroup.mem_map_of_mem _ hb)
     have h2 : K.subtype b ∈ (Subgroup.normalizer ((T.subgroupOf K : Subgroup K) : Set K)).map K.subtype := by
-      rw [map_normalizer_subtype, subgroupOf_map_subtype_of_le hTK]
+      rw [cr23_map_normalizer, map_subgroupOf_subtype hTK]
       exact ⟨b.2, h1⟩
     obtain ⟨c, hc, hcb⟩ := Subgroup.mem_map.1 h2
     have : c = b := Subtype.ext hcb
@@ -332,18 +252,8 @@ theorem nGen_map_subtype {K : Subgroup G} (B' : Subgroup K) :
     obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.1 hb
     have : b' ∈ Subgroup.normalizer (T' : Set K) := hBT hb'
     have h2 := Subgroup.mem_map_of_mem K.subtype this
-    rw [map_normalizer_subtype] at h2
+    rw [cr23_map_normalizer] at h2
     exact h2.2
-
-theorem map_le_normalizer_map {K : Subgroup G} {A' J' : Subgroup K}
-    (h : A' ≤ Subgroup.normalizer (J' : Set K)) :
-    A'.map K.subtype ≤ Subgroup.normalizer ((J'.map K.subtype : Subgroup G) : Set G) := by
-  intro a ha
-  obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.1 ha
-  have h2 : K.subtype a' ∈ (Subgroup.normalizer (J' : Set K)).map K.subtype :=
-    Subgroup.mem_map_of_mem _ (h ha')
-  rw [map_normalizer_subtype] at h2
-  exact h2.2
 
 theorem le_normalizer_of_map_le {K : Subgroup G} {A' J' : Subgroup K}
     (h : A'.map K.subtype ≤ Subgroup.normalizer ((J'.map K.subtype : Subgroup G) : Set G)) :
@@ -351,7 +261,7 @@ theorem le_normalizer_of_map_le {K : Subgroup G} {A' J' : Subgroup K}
   intro a ha
   have h1 : K.subtype a ∈ K ⊓ Subgroup.normalizer ((J'.map K.subtype : Subgroup G) : Set G) :=
     ⟨a.2, h (Subgroup.mem_map_of_mem _ ha)⟩
-  rw [← map_normalizer_subtype] at h1
+  rw [← cr23_map_normalizer] at h1
   obtain ⟨c, hc, hca⟩ := Subgroup.mem_map.1 h1
   have : c = a := Subtype.ext hca
   exact this ▸ hc
@@ -372,3 +282,18 @@ theorem map_subtype_eq_bot_iff {K : Subgroup G} (H' : Subgroup K) :
   Subgroup.map_eq_bot_iff_of_injective H' K.subtype_injective
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K1419
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremA.Y10F (HasLabel)
+
+public theorem exists_label_of_marking_aux {X : Type} [Group X] {P : GLALabel → Prop}
+    (h : HasLabel X P) : ∃ lab : GLALabel, P lab ∧ HasLabel X (· = lab) := by
+  obtain ⟨hX, lab, hlam, hraw⟩ := h
+  obtain ⟨_, _, _, _, -, -, -, hS⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
+  exact ⟨lab, hS, hX, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
+    (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.K1419

@@ -14,22 +14,6 @@ variable {K S : Type} [Group K] [Finite K] [Group S] [Finite S] {D : UniversalRo
   {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* S} {M : ℕ}
 
 omit [Finite S] in
-private theorem map_map_symm_mulAut (α : MulAut S) (X : Subgroup S) :
-    (X.map α.toMonoidHom).map α.symm.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have hid : α.symm.toMonoidHom.comp α.toMonoidHom = MonoidHom.id S :=
-    MonoidHom.ext fun x => MulEquiv.symm_apply_apply α x
-  rw [hid, Subgroup.map_id]
-
-omit [Finite S] in
-private theorem map_symm_map_mulAut (α : MulAut S) (X : Subgroup S) :
-    (X.map α.symm.toMonoidHom).map α.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have hid : α.toMonoidHom.comp α.symm.toMonoidHom = MonoidHom.id S :=
-    MonoidHom.ext fun x => MulEquiv.apply_symm_apply α x
-  rw [hid, Subgroup.map_id]
-
-omit [Finite S] in
 private theorem map_mulAut_injective (α : MulAut S) {X Y : Subgroup S}
     (e : X.map α.toMonoidHom = Y.map α.toMonoidHom) : X = Y :=
   calc X = (X.map α.toMonoidHom).map α.symm.toMonoidHom := (map_map_symm_mulAut α X).symm
@@ -137,7 +121,7 @@ theorem nodePerm_eq_iff (h : BorelQuotient D n H π M) (α : MulAut S)
     exact parJ_map_injective h ((nodeImg_spec h α hα j).symm.trans e)
 
 omit [Finite K] in
-private theorem parJ_eq_sup_iSup_singleton (J : Set (Fin D.rank)) :
+public theorem parJ_eq_sup_iSup_singleton (J : Set (Fin D.rank)) :
     parJ D H J = borel D H ⊔ ⨆ j ∈ J, parJ D H {j} := by
   have hsingle : ∀ j : Fin D.rank, parJ D H {j} = borel D H ⊔ rankOne D.rootGroup j := by
     intro j
@@ -153,7 +137,7 @@ private theorem parJ_eq_sup_iSup_singleton (J : Set (Fin D.rank)) :
     exact sup_le (borel_le_parJ J) (rankOne_le_parJ hj)
 
 omit [Finite S] [Finite K] in
-private theorem map_parJ_eq_sup (J : Set (Fin D.rank)) :
+public theorem map_parJ_eq_sup (J : Set (Fin D.rank)) :
     (parJ D H J).map π = (borel D H).map π ⊔ ⨆ j ∈ J, (parJ D H {j}).map π := by
   rw [parJ_eq_sup_iSup_singleton J, Subgroup.map_sup]
   congr 1

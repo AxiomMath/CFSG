@@ -6,6 +6,7 @@ import CFSG.Holt.H78.KernelSplit
 import CFSG.Holt.H78.Lemma27Real
 import CFSG.Holt.H78.Sec4Lemma48
 public import CFSG.Holt.H78.Sec4FinalA
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -370,7 +371,7 @@ theorem apply_update_eq_of_apply_eq_of_ne (hodd : ∀ i, Odd (Fintype.card (Λ i
       have h2 : y (x k) = x k := hy.2
       rw [Function.update_self, Function.update_self, h1, h2]
     · rw [Function.update_of_ne hk, Function.update_of_ne hk,
-        CCL.apply_apply_of_mem_longInv (hz k).1]
+        apply_apply_of_mem_longInv_perm (hz k).1]
   have e2 : (fun k => Function.update z i y k (Function.update z i y' k (x' k))) =
       Function.update x' i μ := by
     funext k
@@ -378,7 +379,7 @@ theorem apply_update_eq_of_apply_eq_of_ne (hodd : ∀ i, Odd (Fintype.card (Λ i
     · subst hk
       rw [Function.update_self, Function.update_self, Function.update_self, hyy']
     · rw [Function.update_of_ne hk, Function.update_of_ne hk, Function.update_of_ne hk,
-        CCL.apply_apply_of_mem_longInv (hz k).1]
+        apply_apply_of_mem_longInv_perm (hz k).1]
   rw [e1, e2] at h2
   rw [← h2, hxx']
 
@@ -388,7 +389,7 @@ theorem apply_update_eq_of_apply_eq (hodd : ∀ i, Odd (Fintype.card (Λ i)))
       ∀ x x', f x = f x' → f (fun i => y i (x i)) = f (fun i => y i (x' i)))
     {x x' : ∀ i, Λ i} (hxx' : f x = f x') {i : ι} (h5 : 5 ≤ Fintype.card (Λ i))
     (hi : x i ≠ x' i) (μ : Λ i) : f (Function.update x' i μ) = f x' := by
-  obtain ⟨μ₀, hμ₀x, hμ₀x'⟩ := CCL.exists_ne_ne_of_three_le (h3 i) (x i) (x' i)
+  obtain ⟨μ₀, hμ₀x, hμ₀x'⟩ := exists_ne_of_card_three (h3 i) (x i) (x' i)
   have h1 := apply_update_eq_of_apply_eq_of_ne hodd h3 hf hxx' h5 hi hμ₀x
   by_cases hμ : μ = x i
   · subst hμ
@@ -413,7 +414,7 @@ theorem eq_of_mem_coordSupport (hodd : ∀ i, Odd (Fintype.card (Λ i)))
     funext k
     by_cases hk : k = j
     · subst hk
-      rw [Function.update_self, Function.update_self, CCL.apply_apply_of_mem_longInv (hY k)]
+      rw [Function.update_self, Function.update_self, apply_apply_of_mem_longInv_perm (hY k)]
     · rw [Function.update_of_ne hk, Function.update_of_ne hk, hYz k]
   rwa [e1, show (fun k => Y k (x' k)) = z from funext hYz] at h
 
@@ -553,7 +554,7 @@ theorem coord_box_ne_right (hbox : CCLBox3 K Λc ε α β) {j : D.ι}
   obtain ⟨w, ⟨-, hwJ, hwa⟩, hwc⟩ := mem_holtDelta_subgroup_perm_iff.mp
     (D.coord_mem_holtDelta (hbox.mem_holtDelta x) j)
   rw [h] at hwc
-  have h1 := CCL.apply_apply_of_mem_longInv hwJ (D.coord α j)
+  have h1 := apply_apply_of_mem_longInv_perm hwJ (D.coord α j)
   rw [hwa, hwc] at h1
   exact hab h1.symm
 
@@ -564,7 +565,7 @@ theorem notMem_boxSupport_of_isNaturalSE
   intro hi
   obtain ⟨x⟩ := hbox.nonempty
   have hodd := hbox.odd_card
-  obtain ⟨μ, hμ, -⟩ := CCL.exists_ne_ne_of_three_le (hbox.three_le i) (x i) (x i)
+  obtain ⟨μ, hμ, -⟩ := exists_ne_of_card_three (hbox.three_le i) (x i) (x i)
   obtain ⟨y, hy, y', hy', -, hw⟩ :=
     CCL.exists_mem_longInvAt_perm_mul_mul_self_eq_one (hodd i) h5 hμ
   obtain ⟨z, hz⟩ := CCL.exists_forall_mem_longInvAt hodd hbox.three_le x
@@ -598,7 +599,7 @@ theorem notMem_boxSupport_of_isNaturalSE
     have h2 := D.eq_of_coord_box_eq hbox j h5 hi h1
     simpa using h2
   apply hw
-  rw [Equiv.Perm.mul_apply, key (y' μ), CCL.apply_apply_of_mem_longInv hy'.1]
+  rw [Equiv.Perm.mul_apply, key (y' μ), apply_apply_of_mem_longInv_perm hy'.1]
 
 omit [DecidableEq ι'] [∀ i, DecidableEq (Λc i)] in
 theorem exists_box3_of_forall_mem_swapSet
@@ -617,7 +618,7 @@ theorem eq_of_mem_boxSupport_of_alternatingGroup
     (hi : i ∈ D.boxSupport ε j) (hi' : i' ∈ D.boxSupport ε j) : i' = i := by
   by_contra hne
   obtain ⟨x, ν, hxν⟩ := hi'
-  obtain ⟨μ, hμ, -⟩ := CCL.exists_ne_ne_of_three_le (hbox.three_le i) (x i) (x i)
+  obtain ⟨μ, hμ, -⟩ := exists_ne_of_card_three (hbox.three_le i) (x i) (x i)
   have hchar := fun z z' (h : D.coord (ε z) j = D.coord (ε z') j) =>
     D.eq_of_coord_box_eq hbox j h5 hi h
   have hX : ∀ z, D.coord (ε z) j ≠ D.coord α j ∧ D.coord (ε z) j ≠ D.coord β j := by
@@ -669,7 +670,7 @@ theorem exists_mem_boxSupport_of_five_le (hK : IsStarGroup K X) (hbox : CCLBox3 
     {i : ι'} (h5 : 5 ≤ Fintype.card (Λc i)) : ∃ j, i ∈ D.boxSupport ε j := by
   by_contra h
   obtain ⟨x⟩ := hbox.nonempty
-  obtain ⟨μ, hμ, -⟩ := CCL.exists_ne_ne_of_three_le (hbox.three_le i) (x i) (x i)
+  obtain ⟨μ, hμ, -⟩ := exists_ne_of_card_three (hbox.three_le i) (x i) (x i)
   have hc : D.coord (ε x) = D.coord (ε (Function.update x i μ)) := funext fun j =>
     (CCL.apply_update_eq_of_notMem_coordSupport (not_exists.mp h j) x μ).symm
   have h1 := hbox.eq_of_mem_orbit hK ((D.coord_eq_iff _ _).mp hc) h5

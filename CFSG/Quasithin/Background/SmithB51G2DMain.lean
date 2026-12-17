@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.S1549DL3N
 public import CFSG.Quasithin.Background.FFC2Ident
 public import CFSG.Quasithin.Vol2.KGNatCoord
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeListAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,18 +18,6 @@ open CFSG.Quasithin CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 open CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit
 
 variable {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
-
-omit [Finite V] in
-theorem cayleyTr_add {K : Type} [Field K] (x y : quasithinZorn K) :
-    cayleyTr (x + y) = cayleyTr x + cayleyTr y := by
-  simp only [cayleyTr, Prod.fst_add, Prod.snd_add]
-  ring
-
-omit [Finite V] in
-theorem cayleyTr_sub {K : Type} [Field K] (x y : quasithinZorn K) :
-    cayleyTr (x - y) = cayleyTr x - cayleyTr y := by
-  simp only [cayleyTr, Prod.fst_sub, Prod.snd_sub]
-  ring
 
 omit [Finite V] in
 theorem cayleyTr_smul {K : Type} [Field K] (c : K) (x : quasithinZorn K) :
@@ -78,7 +68,7 @@ theorem g2_cover (hIdent : AsB42Ident) (h42 : AsB42) (hV : ∀ v : V, v ^ 2 = 1)
   have hautX : autSec X (commV L) C = J := by
     rw [← map_secHom_eq_autSec (L ⊔ T) hMU hMC hXM, hXsub, Subgroup.map_comap_eq,
       ← hφ, range_secHom]
-    exact inf_eq_right.2 (ffJ_le (autSec (L ⊔ T) (commV L) C))
+    exact inf_eq_right.2 (Bridge.TypeList.ffJ_le_self (autSec (L ⊔ T) (commV L) C))
   have hfX : X ⊓ centSec (commV L) C = ⊥ := by
     rw [eq_bot_iff, ← hfM]
     exact inf_le_inf_right _ hXM
@@ -109,8 +99,8 @@ theorem g2Orders_of_derived {n : ℕ} (hn : 1 ≤ n)
     (hd : G2NaturalDerived L (commV L) (fixV L ⊓ commV L) n) :
     G2Orders L n ∧ Nat.card (Sec (commV L) (fixV L ⊓ commV L)) = (2 ^ n) ^ 6 := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := hd
-  have hK2 : CharP K 2 := FFC.charP_two_of_card_pow hK
-  have hΓ : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K := commutator_le_self _
+  have hK2 : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hΓ : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K := Subgroup.commutator_le_self _
   have hLc := card_eq_gam (FFC.zornQ_faithful _ hΓ) hπ
   have hU := G64.RealizesVia.card_eq hπ
   have hCU : fixV L ⊓ commV L ≤ commV L := inf_le_right
@@ -200,7 +190,7 @@ theorem exists_mem_fixV_L (hIdent : AsB42Ident) (h42 : AsB42) (hV : ∀ v : V, v
   have hA₀X := hAX A₀ hA₀ hA₀T
   obtain ⟨hsup₀, hcardA₀, -, hY₀⟩ := offender_facts hIdent h42 hV h hU hn hcardS hL hA₀
   obtain ⟨K, _, _, hK, π, hπ⟩ := hXG2
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fintype K := Fintype.ofFinite K
   have hKf : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hK]
   have hq2 : quasithinG2 K = cayleyGroup K := G11.P3G2.quasithinG2_eq_cayleyGroup
@@ -208,7 +198,7 @@ theorem exists_mem_fixV_L (hIdent : AsB42Ident) (h42 : AsB42) (hV : ∀ v : V, v
     Vol2.KGNat.exists_coord (Vol2.KGNat.linModelZorn (quasithinG2 K) hq2.le) hπ
   let Θ : ↥(quasithinG2 K) ≃* ↥(cayleyGroup K) := MulEquiv.subgroupCongr hq2
   have hπinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ
   let ψ : ↥(cayleyGroup K) →* ↥X := π.comp Θ.symm.toMonoidHom
   have hψinj : Function.Injective ψ := hπinj.comp Θ.symm.injective
   have hψsurj : Function.Surjective ψ := hπ.1.comp Θ.symm.surjective
@@ -358,7 +348,7 @@ theorem exists_mem_fixV_L (hIdent : AsB42Ident) (h42 : AsB42) (hV : ∀ v : V, v
           exact ⟨u'.2, (hmem u').1 hu'⟩
       have h1 := hY₀
       rw [heq, Subgroup.card_map_of_injective (commV L).subtype_injective,
-        card_comap_of_surjective hfUs, hfUk, hF'card] at h1
+        natCard_comap_of_surjective hfUs, hfUk, hF'card] at h1
       have h2 := Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
       rw [h2, hK, ← pow_mul, mul_comm]
     exact false_of_offender hcommĀ hinvĀ hcardĀ hfixĀ (htr ▸ hα0) hxA

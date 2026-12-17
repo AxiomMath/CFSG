@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,18 +13,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type*} [Group G]
 
 namespace ComponentSplitting
-
-theorem mem_sup_iff_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hle : A ≤ Subgroup.normalizer (B : Set G) := by
-    refine fun a ha => Subgroup.centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    exact fun b hb => (h a ha b hb).symm
-  have := Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  have hx : x ∈ A ⊔ B ↔ x ∈ ((A : Set G) * (B : Set G)) := by
-    rw [← this]; rfl
-  rw [hx, Set.mem_mul]
-  simp
 
 theorem mem_of_sq_eq_one_of_mem_normalizer [Finite G] {P L : Subgroup G} (hP : IsSylowTwoOf P L)
     {x : G} (hxL : x ∈ L) (hxN : x ∈ Subgroup.normalizer (P : Set G)) (hx2 : x ^ 2 = 1) :
@@ -330,7 +319,7 @@ theorem irreducible_subdirect_product_splitting {p : ℕ} [Fact p.Prime] {A B N 
   refine ⟨hAU, ?_, ?_, ?_⟩
   · apply le_antisymm
     · intro u hu
-      obtain ⟨a, ha, b, hb, rfl⟩ := (ComponentSplitting.mem_sup_iff_of_commute hcomm).1 (hUle hu)
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 (hUle hu)
       have hbU : b ∈ U := by
         have := U.mul_mem (U.inv_mem (hAU ha)) hu
         simpa using this
@@ -439,7 +428,7 @@ theorem confined_inner_rank_one_component_splitting [Finite G]
     rw [Subgroup.mem_centralizer_iff.1 (hBC b hb) m hm, mul_inv_cancel_right]
   have hR2 : IsPGroup 2 ↥(V ⊔ B) := by
     rintro ⟨g, hg⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := (ComponentSplitting.mem_sup_iff_of_commute hAB).1 hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hAB).1 hg
     refine ⟨1, Subtype.ext ?_⟩
     simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
     have hc : Commute a b := hAB a ha b hb
@@ -450,7 +439,7 @@ theorem confined_inner_rank_one_component_splitting [Finite G]
       Subgroup.normalizer ((V ⊔ B : Subgroup G) : Set G) := by
     have key : ∀ m ∈ L ⊓ Subgroup.normalizer (V : Set G), ∀ x ∈ V ⊔ B, m * x * m⁻¹ ∈ V ⊔ B := by
       rintro m ⟨hmL, hmV⟩ x hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := (ComponentSplitting.mem_sup_iff_of_commute hAB).1 hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hAB).1 hx
       have h1 : m * (a * b) * m⁻¹ = (m * a * m⁻¹) * b := by
         calc m * (a * b) * m⁻¹ = (m * a * m⁻¹) * (m * b * m⁻¹) := by group
           _ = (m * a * m⁻¹) * b := by rw [hBcomm m hmL b hb]
@@ -495,7 +484,7 @@ theorem confined_inner_rank_one_component_splitting [Finite G]
     refine le_antisymm ?_ (le_inf hVU (hVP.trans inf_le_right))
     rintro x ⟨hxU, hxL⟩
     have hx' : x ∈ V ⊔ B := by rw [← hUVB]; exact hxU
-    obtain ⟨v, hv, b, hb, rfl⟩ := (ComponentSplitting.mem_sup_iff_of_commute hAB).1 hx'
+    obtain ⟨v, hv, b, hb, rfl⟩ := (mem_sup_iff_of_comm hAB).1 hx'
     have hbL : b ∈ L := by
       have := L.mul_mem (L.inv_mem (hVP hv).2) hxL
       simpa using this
@@ -508,7 +497,7 @@ theorem confined_inner_rank_one_component_splitting [Finite G]
     refine le_antisymm ?_ (fun b hb => Subgroup.mem_inf.2 ⟨hBU hb, hBC b hb⟩)
     rintro x ⟨hxU, hxC⟩
     have hx' : x ∈ V ⊔ B := by rw [← hUVB]; exact hxU
-    obtain ⟨v, hv, b, hb, rfl⟩ := (ComponentSplitting.mem_sup_iff_of_commute hAB).1 hx'
+    obtain ⟨v, hv, b, hb, rfl⟩ := (mem_sup_iff_of_comm hAB).1 hx'
     have hvC : v ∈ Subgroup.centralizer (L : Set G) := by
       have := (Subgroup.centralizer (L : Set G)).mul_mem hxC
         ((Subgroup.centralizer (L : Set G)).inv_mem (hBC b hb))
@@ -549,7 +538,7 @@ theorem confined_inner_rank_one_component_splitting [Finite G]
           _ = (g ^ k)⁻¹ * a * g ^ k := by rw [h1]
           _ = b := h2
     have hx' : x ∈ V ⊔ B := by rw [← hUVB]; exact hx
-    obtain ⟨v, hv, b, hb, rfl⟩ := (ComponentSplitting.mem_sup_iff_of_commute hAB).1 hx'
+    obtain ⟨v, hv, b, hb, rfl⟩ := (mem_sup_iff_of_comm hAB).1 hx'
     have hnb : n⁻¹ * b * n = b := by
       have := hBcomm n⁻¹ (L.inv_mem hn.1) b hb
       simpa using this
@@ -559,7 +548,7 @@ theorem confined_inner_rank_one_component_splitting [Finite G]
     obtain ⟨k, hk⟩ := hg n hn
     refine ⟨k, fun x hx => ?_⟩
     have hx' : x ∈ V ⊔ B := by rw [← hUVB]; exact hx
-    obtain ⟨v, hv, b, hb, rfl⟩ := (ComponentSplitting.mem_sup_iff_of_commute hAB).1 hx'
+    obtain ⟨v, hv, b, hb, rfl⟩ := (mem_sup_iff_of_comm hAB).1 hx'
     have hgk : g ^ k ∈ L := L.pow_mem hgN.1 k
     have hnb : n⁻¹ * b * n = b := by
       have := hBcomm n⁻¹ (L.inv_mem hn.1) b hb

@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Invariance
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Glauberman
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -110,18 +111,18 @@ theorem cenIn_sup_le_sup [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A) {P Q
     (hcop : Nat.Coprime p (Nat.card (P ⊔ Q : Subgroup G))) {a : G} (ha : a ∈ A) :
     cenIn (P ⊔ Q) {a} ≤ cenIn P {a} ⊔ cenIn Q {a} := by
   have hz : Subgroup.zpowers a ≤ A := Subgroup.zpowers_le.mpr ha
-  have hpA := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA
+  have hpA := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA
   have h := AssocSup.cenIn_sup_le_sup_of_isPGroup hp (hpA.to_le hz) (hz.trans hAP)
     (hz.trans hAQ) hQP hcop
   unfold cenIn at h ⊢
-  rwa [centralizer_zpowers_eq_singleton] at h
+  rwa [centralizer_zpowers_om] at h
 
 theorem cenIn_sup_le_sup_of_subgroup [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
     {P Q : Subgroup G} (hAP : Admits A P) (hAQ : Admits A Q) (hQP : Admits Q P)
     (hcop : Nat.Coprime p (Nat.card (P ⊔ Q : Subgroup G))) :
     cenIn (P ⊔ Q) (A : Set G) ≤ cenIn P (A : Set G) ⊔ cenIn Q (A : Set G) :=
   AssocSup.cenIn_sup_le_sup_of_isPGroup hp
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA) hAP hAQ hQP hcop
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA) hAP hAQ hQP hcop
 
 theorem sup_mem_assoc [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A) {P Q : Subgroup G}
     (hP : P ∈ assoc p A θ) (hQ : Q ∈ assoc p A θ) (hQP : Admits Q P) :

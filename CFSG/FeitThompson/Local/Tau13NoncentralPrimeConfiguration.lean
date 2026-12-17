@@ -13,6 +13,10 @@ import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.Local.RegularTauAlphaFixedPoints
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Representations.TypeIIDerivedFrobeniusOrEqualDegreePair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -114,7 +118,7 @@ theorem FNI_tau13_noncentral_prime_configuration
   have hfacE : (Nat.card ↥E).factorization q = (Nat.card ↥E₃).factorization q := by
     have h := factorization_natCard_eq_of_isHallSubgroup
       (isHallSubgroup_of_isHallPiSubgroup htf.hall_E₃) hq hqtau
-    rwa [natCard_subgroupOf_of_le' hE₃E] at h
+    rwa [natCard_subgroupOf hE₃E] at h
   have hfacM : (Nat.card ↥M).factorization q = (Nat.card ↥E₃).factorization q := by
     rw [hsemiM.natCard_eq_mul, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
     simp [Nat.factorization_eq_zero_of_not_dvd hqS, hfacE]
@@ -139,7 +143,7 @@ theorem FNI_tau13_noncentral_prime_configuration
   · rw [hAeq, hBeq, hAB]
   · rw [hAeq, hAB]; exact hBne
   · rw [Prep05.centralizerIn_eq, hAeq, hAB]; exact hfix1
-  · rw [Prep05.centralizerIn_eq, hAeq, hAB, centralizer_coe_sup, ← centralizer_coe_mul_coe]
+  · rw [Prep05.centralizerIn_eq, hAeq, hAB, centralizer_sup_eq_inf, ← centralizer_coe_mul_coe]
     exact hfix2
 
 end

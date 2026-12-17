@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKRRb
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Families
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -11,19 +13,11 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.KRR
 
 open CFSG.Open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 
-theorem three_dvd_card_alt {n : ℕ} (hn : 3 ≤ n) : 3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  have h1 := two_mul_nat_card_alternatingGroup (α := Fin n)
-  rw [Nat.card_perm, Nat.card_fin] at h1
-  have h3 : 3 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
-  rw [← h1] at h3
-  exact (Nat.Coprime.dvd_of_dvd_mul_left (by norm_num) h3)
-
 theorem three_dvd_card_of_isAlt {n : ℕ} {Y : Type} [Group Y] (hn : 3 ≤ n) (h : IsAlt n Y) :
     3 ∣ Nat.card Y := by
   obtain ⟨e⟩ := h
   rw [Nat.card_congr e.toEquiv]
-  exact three_dvd_card_alt hn
+  exact three_dvd_card_alternatingGroup hn
 
 theorem card_of_isPSL {n p e : ℕ} {Y : Type} [Group Y] (hn : 1 ≤ n) (h : IsPSL n p e Y) :
     Nat.card Y = (p ^ e) ^ (n * (n - 1) / 2) * (∏ j ∈ Finset.Icc 2 n, ((p ^ e) ^ j - 1)) /
@@ -76,11 +70,6 @@ theorem prime_dvd_card_of_isSL2 {p : ℕ} {Y : Type} [Group Y] (hp : p.Prime) (h
   rw [Nat.card_congr e.toEquiv, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq
     (by norm_num), Nat.card_zmod]
   exact Dvd.dvd.mul_right (dvd_pow_self p (by norm_num)) _
-
-theorem three_dvd_card_of_isHat {Y S : Type} [Group Y] [Group S] (h : IsHat Y S) :
-    3 ∣ Nat.card Y := by
-  rw [← h.2.1]
-  exact Subgroup.card_subgroup_dvd_card _
 
 theorem two_le_pRank_three_of_isAlt7 {X : Type} [Group X] [Finite X] {L : Subgroup X}
     (h : IsAlt 7 ↥L) : 2 ≤ CFSG.Open.pRank 3 L := by

@@ -6,6 +6,10 @@ import CFSG.RankThree.GF2n.Parrott.Section3Lemma34Local
 import CFSG.GroupTheory.CentralizerSylowFusion
 import CFSG.RankThree.GF2n.Parrott.Section3Fusion
 public import CFSG.Quasithin.Recognition.L34CIT.Config
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -309,7 +313,7 @@ private theorem config_centralizer_L_le {T : Sylow 2 K} {D F : Subgroup K}
   have hz1 : (z : K) ≠ 1 := fun h => hz (Subtype.ext h)
   have hz2 : orderOf (z : K) = 2 := by
     have h := hD.2 (z : K) hzD
-    exact CFSG.OddStandard.ThmC.T.orderOf_eq_two_iff_sq.mpr
+    exact orderOf_two_iff.mpr
       ⟨by simpa [pow_two] using h, hz1⟩
   have hCz : Nat.card (Subgroup.centralizer ({(z : K)} : Set K)) = 64 := hcent (z : K) hz2
   have hzT : (z : K) ∈ T := hDT hzD
@@ -329,7 +333,7 @@ private theorem config_centralizer_L_le {T : Sylow 2 K} {D F : Subgroup K}
       Nat.card_congr (MulEquiv.subgroupCongr (le_antisymm hle inf_le_left))
     rw [hD16, hcardZ] at hc
     omega
-  obtain ⟨x, hxD, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotDleZ
+  obtain ⟨x, hxD, hxZ⟩ := not_le_iff_exists_mem_notMem.mp hnotDleZ
   have hCx : Subgroup.centralizer ({x} : Set K) ⊓ T = D :=
     config_centralizer_L hDT hDF x hxD hxZ
   intro c hc
@@ -395,7 +399,7 @@ private theorem exists_fpf_of_quot {H : Subgroup K}
   by_contra hl1
   have hl2 : orderOf l = 2 := by
     have h := hH.2 l hl
-    exact CFSG.OddStandard.ThmC.T.orderOf_eq_two_iff_sq.mpr
+    exact orderOf_two_iff.mpr
       ⟨by simpa [pow_two] using h, hl1⟩
   have hmem : (f : K) ∈ Subgroup.centralizer ({l} : Set K) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -414,7 +418,7 @@ private theorem isPGroup_centralizer_of_card
       IsPGroup 2 (Subgroup.centralizer ({e} : Set K)) := by
   intro e he he1
   have hord : orderOf e = 2 :=
-    CFSG.OddStandard.ThmC.T.orderOf_eq_two_iff_sq.mpr ⟨he, he1⟩
+    orderOf_two_iff.mpr ⟨he, he1⟩
   have hcard := hcent e hord
   exact IsPGroup.of_card (n := 6) (by rw [hcard]; norm_num)
 
@@ -492,9 +496,9 @@ private theorem card_centralizer_eq_sixtyFour_of_orderOf_eq_two
   obtain ⟨d₀, hd₀D, hd₀1, -⟩ :=
     exists_mem_ne_one_ne_of_two_lt_card (D := D) (by omega) 1
   have hd₀2 : orderOf d₀ = 2 :=
-    CFSG.OddStandard.ThmC.T.orderOf_eq_two_iff_sq.mpr
+    orderOf_two_iff.mpr
       ⟨by simpa [pow_two] using hD.2 d₀ hd₀D, hd₀1⟩
-  rw [CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj (hinv v d₀ hv hd₀2)]
+  rw [natCard_centralizer_eq_of_isConj (hinv v d₀ hv hd₀2)]
   exact card_centralizer_eq_sixtyFour_of_mem hDB hD16 hπ hTrans hCent hd₀D hd₀1
 
 theorem exists_config_of_e16_alt5 (hDB : D ≤ B) (hD : IsElemAbelian 2 D)

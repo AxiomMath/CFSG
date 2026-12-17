@@ -9,6 +9,7 @@ import CFSG.RankThree.GF2n.Stroth80.Sec3Zsig
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem not_three_pow_four_dvd_card_linearEquiv_of_finrank_le_five
   set d : ℕ := Module.finrank (ZMod 2) V with hd
   have hdle : d ≤ 5 := by rw [hd]; exact hdim
   have hcard : Nat.card (V ≃ₗ[ZMod 2] V) = ∏ i : Fin d, (2 ^ d - 2 ^ (i : ℕ)) := by
-    rw [CFSG.GroupTheory.GLnTwoSplitting.card_linearEquiv_eq (n := d) (by rw [hd]),
+    rw [card_linearEquiv (n := d) (by rw [hd]),
       Matrix.card_GL_field, ZMod.card]
   rw [hcard] at hdvd
   have hnot : ¬ 3 ^ 4 ∣ ∏ i : Fin d, (2 ^ d - 2 ^ (i : ℕ)) := by

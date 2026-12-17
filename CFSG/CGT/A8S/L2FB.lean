@@ -44,7 +44,7 @@ theorem klein_eqA8 (B' : Subgroup (PG 5 relsN0A8))
     (hbot : B' ⊓ T0 = ⊥)
     (hcent : ∀ b ∈ B', b ≠ 1 → ∀ y : PG 5 relsN0A8, y * b = b * y →
       y ∈ Subgroup.normalizer (B' : Set (PG 5 relsN0A8))) : B' = B0 := by
-  have hfin := finite_pg_relsN0A8
+  have hfin := CFSG.CGT.A8S.n0Model_finitePG
   have hsq0 : b0 * b0 = 1 := hexp _ hb0
   have hne0 : b0 ≠ 1 := fun h => by
     have := avc_b0

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -95,7 +96,7 @@ theorem borelGroup_le_normalizer_degSeries (d : ℤ) :
 
 theorem weylElt_mem_normalizer_degSeries {d : ℤ} {j : Fin τ.rank} (hj : j ∈ J) :
     weylElt τ K j 1 ∈ Subgroup.normalizer (degSeries τ K J d : Set (ModGL τ K)) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [degSeries, map_conj_weylElt_rootSpan K j 1 fun _ hα => (degSet_pos hα).1,
     image_reflect_degSet hj]
 
@@ -106,7 +107,7 @@ theorem parabolicSubgroup_le_normalizer_degSeries (d : ℤ) :
 
 theorem rootDiagUnit_mem_normalizer_degSeries (a : Fin τ.rank → Kˣ) (d : ℤ) :
     rootDiagUnit τ a ∈ Subgroup.normalizer (degSeries τ K J d : Set (ModGL τ K)) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [degSeries]
   exact map_rootSpan_of_forall fun α hα =>
     map_conj_rootDiagUnit_rootSubgroup a (degSet_pos hα).1

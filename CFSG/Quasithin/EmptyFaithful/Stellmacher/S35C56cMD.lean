@@ -64,7 +64,7 @@ theorem card_map_sylow {G : Type} [Group G] [Finite G] {X S : Subgroup G}
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]; rfl
   rw [h2] at h1
   rw [h1, h3, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
+  simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_two]
   have h15 : (15 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   simp [h15]
 

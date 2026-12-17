@@ -56,11 +56,6 @@ theorem fixSubgroup_map_of_conj_d4b {S : Type} [Group S] (σ β : MulAut S) :
     rw [MulAut.inv_apply]
     exact σ.eq_symm_apply.mpr h
 
-theorem fixSubgroup_inv_d4b {S : Type} [Group S] (β : MulAut S) :
-    fixSubgroup β⁻¹ = fixSubgroup β := by
-  ext y
-  rw [mem_fixSubgroup, mem_fixSubgroup, MulAut.inv_apply, MulEquiv.symm_apply_eq, eq_comm]
-
 theorem isComponentOf_map_of_inv_d4b {S : Type} [Group S] {σ β : MulAut S}
     (hσβ : σ * β * σ⁻¹ = β ∨ σ * β * σ⁻¹ = β⁻¹) {K : Subgroup S}
     (hK : IsComponentOf K (fixSubgroup β)) :
@@ -71,7 +66,7 @@ theorem isComponentOf_map_of_inv_d4b {S : Type} [Group S] {σ β : MulAut S}
     rcases hσβ with h | h
     · rw [h] at h3
       exact h3
-    · rw [h, fixSubgroup_inv_d4b] at h3
+    · rw [h, I1431C2.fixSubgroup_inv_eq'] at h3
       exact h3
   rw [h2] at h1
   exact h1
@@ -377,7 +372,7 @@ open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz (d4Q d4Q_mul_
   d4SwapMap d4Swap d4Swap_cartan labelMap labelMap_conj_mem labelMap_mul_xOp labelMap_mul_yOp
   d4P_mul_swap_mul_d4P)
 open CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph (sl2At gammaP coe_sl2At sl2At_uSL
-  sl2At_vSL sl2_hom_ext d4Graph_sl2At IsG2Type IsA2Type)
+  sl2At_vSL d4Graph_sl2At IsG2Type IsA2Type)
 
 variable {F : Type} [Field F]
 
@@ -457,7 +452,7 @@ theorem swapAutD4b_sl2At_two (A : SL2 F) :
     swapAutD4b F (sl2At F ⟨2, by decide⟩ A) = sl2At F ⟨2, by decide⟩ A := by
   have hs : d4Swap ⟨2, by decide⟩ = ⟨2, by decide⟩ := by decide
   have h : (swapAutD4b F).toMonoidHom.comp (sl2At F ⟨2, by decide⟩) = sl2At F ⟨2, by decide⟩ := by
-    refine sl2_hom_ext (fun c => ?_) fun c => ?_
+    refine RankThree.Chevalley.sixTorus_hom_ext (fun c => ?_) fun c => ?_
     · simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, sl2At_uSL]
       refine Subtype.ext (Units.ext ?_)
       rw [coe_swapAutD4b]
@@ -589,7 +584,7 @@ theorem exists_inv_fix_d4b [Finite F] (hF : Nat.card F = 2 ^ 3) (hP : PGU38Order
   obtain ⟨δ, hδ2, hδx⟩ := exists_inverting_involution_d4b hF hx3 hA
   set C := fixSubgroup x with hC
   have hδC : C.map δ.toMonoidHom = C := by
-    rw [hC, fixSubgroup_map_of_conj_d4b, hδx, fixSubgroup_inv_d4b]
+    rw [hC, fixSubgroup_map_of_conj_d4b, hδx, I1431C2.fixSubgroup_inv_eq']
   set θ : MulAut C := mulAutRestrict C δ hδC with hθ
   have hθapp : ∀ c : C, ((θ c : C) : adjointGroup Tag.D4 F) = δ c := fun c => rfl
   have hθ2 : θ * θ = 1 := by
@@ -690,7 +685,7 @@ theorem d4EightTrialityInnerPairs_of_pgu38 (hP : PGU38OrderThreeAutClasses) :
   have hxb : x b = b := by
     have h1 : x * MulAut.conj b = MulAut.conj b * x := hβx.symm
     rw [CFSG.HardMathSupport.Lang.D4Three.mul_conj_eq] at h1
-    exact CFSG.mulAutConj_injective_of_center_eq_bot hZ (mul_right_cancel h1)
+    exact conj_injective_of_center_bot hZ (mul_right_cancel h1)
   obtain ⟨σ, hσx, hσb⟩ := exists_inv_fix_d4b hF hP hx3 hA hb3 hxb
   have hσβ : σ * MulAut.conj b * σ⁻¹ = MulAut.conj b ∨
       σ * MulAut.conj b * σ⁻¹ = (MulAut.conj b)⁻¹ := by

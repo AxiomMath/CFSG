@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31J4A
 public import CFSG.Quasithin.Vol2.KGFactC31NatSec
 public import CFSG.Quasithin.Vol2.KGFactC31E8
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -153,13 +155,13 @@ theorem concl_M3 [Finite A] {S R : Subgroup A} (hSs : IsSporadic .J4 ↥S) {κ :
   have hcJ : Nat.card ↥(E16.eNHom hv0 F.enorm).range * Nat.card ↥(pCoreOf 2 M3J) =
       Nat.card ↥KL :=
     card_range_eq F.core_le _ (ker_eNHom hv0 F.enorm (by rw [F.basis]; exact F.inf_cent))
-  rw [MonoidHom.range_eq_top.mpr F.surj, Subgroup.card_top, E8.card_statedSL3] at hcJ
+  rw [MonoidHom.range_eq_top.mpr F.surj, Subgroup.card_top, StatedAPI.card_statedSL_three_zmod_two] at hcJ
   have hsurj₀ : Function.Surjective (E16.eNHom hvA hKLe) := by
     have h1 := card_range_eq hQKL _ hker₀
     rw [hκ.card_map, hκ.card_map, ← hcJ] at h1
     have h2 : Nat.card ↥(E16.eNHom hvA hKLe).range =
         Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := by
-      rw [E8.card_statedSL3]
+      rw [StatedAPI.card_statedSL_three_zmod_two]
       exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ h2
@@ -168,7 +170,7 @@ theorem concl_M3 [Finite A] {S R : Subgroup A} (hSs : IsSporadic .J4 ↥S) {κ :
   have : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := E8.isSimpleGroup_statedSL3
   have hKL2 : ¬ IsPGroup 2 ↥(KL.map κ) := fun h2 => by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (h2.of_surjective _ hsurj₀)
-    rw [E8.card_statedSL3] at hk
+    rw [StatedAPI.card_statedSL_three_zmod_two] at hk
     have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 168)
     have h4 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     norm_num at h4
@@ -238,7 +240,7 @@ theorem branch_M3 [Finite A] {S M₀ R M V : Subgroup A} (h : Setup S M₀ R M V
         rw [← hκ.map_normalizer]
         exact hx
       exact (Subgroup.mem_normalizer_iff.mp
-        (normalizer_le_normalizer_centralizer _ hx') l).mp (h1 hl)
+        (normalizer_le_normalizer_CE _ hx') l).mp (h1 hl)
   subst hM₀ hVeq
   exact concl_M3 h.hSs hκ F h.hRM (map_pCoreOf_le h hκ hNR) h.hRC
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGBasic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,7 +24,7 @@ theorem B_le_M (c : KQCfg A p Kb Sb Bb Mb z) : Bb ≤ Mb :=
 
 theorem z_mem_normalizer_inf (c : KQCfg A p Kb Sb Bb Mb z) :
     z ∈ normalizer ((Sb ⊓ Kb : Subgroup A) : Set A) :=
-  mem_normalizer_inf' (c.B_le_S c.z_mem_B) (c.B_le_K c.z_mem_B)
+  WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.B_le_S c.z_mem_B) (c.B_le_K c.z_mem_B)
 
 theorem false_of_bender_sylow (c : KQCfg A p Kb Sb Bb Mb z) (h2715 : KFact2715)
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 (Sb ⊓ Kb) Kb) (hB : fusionIsBenderGroup ↥Kb) :

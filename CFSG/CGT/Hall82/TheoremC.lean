@@ -1,8 +1,8 @@
 module
 
-public import CFSG.CGT.Hall82.Model
 public import CFSG.CGT.Hall82.W2
 public import CFSG.CGT.Hall82.W4
+public import Certificates.Certificate840001
 
 public section
 
@@ -16,7 +16,7 @@ theorem inCatalog_or_centralizer_eq_bot
     (S : Setting G M L) :
     CFSG.Assembly.InCatalog G ∨ Subgroup.centralizer (L : Set G) = ⊥ := by
   obtain ⟨R, rep, hc⟩ := S.exists_hexaCoord
-  have hF : ModelFacts := modelFacts
+  have hF : ModelFacts := Certificates.certificate840001
   rcases inCatalog_or_tight hNode hSTT S.simple S.nonab S.kProper S.charTwo S.maxLocal
       S.normalizer_eq S.uniq S.elemU (by rw [S.card_blockU]; norm_num) with
     h | h | ⟨-, hW2, hW, g, hgM, hgW⟩

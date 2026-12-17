@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S12Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem cl_eq_of_Lbar_eq {g g' : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g *
       hc.le (hfixperp t ht) with e | e
     · exact absurd e ht1'
     · exact e
-  have hcard := Setting.s12_card_le_two_of_forall_eq (S.Lbar g) fun x hx y hy hx1 hy1 =>
+  have hcard := s12_card_le_two_of_forall_eq (S.Lbar g) fun x hx y hy hx1 hy1 =>
     Subtype.ext ((hall x hx hx1).trans (hall y hy hy1).symm)
   have hge := S.card_Lbar_ge haQ hne
   have h4 : 2 ^ 2 ≤ 2 ^ (S.width - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)

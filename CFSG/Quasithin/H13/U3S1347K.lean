@@ -12,12 +12,6 @@ namespace L32Mod
 open CFSG.Quasithin.H6 CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
-theorem det_eq_one_of_zmod_two (A : GL (Fin 3) (ZMod 2)) :
-    (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 @[expose] noncomputable def stEquiv : ↥(StatedSL 3 (ZMod 2)) ≃* Γ where
   toFun γ := ⟨((γ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)),
     det_eq_one_of_zmod_two _⟩

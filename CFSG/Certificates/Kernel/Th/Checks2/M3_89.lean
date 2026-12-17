@@ -85,8 +85,4 @@ end CFSG.KD.ThM3.Rows_M3_89
 theorem CFSG.KD.ThM3.i1_0 : Nat.beq (CFSG.KD.ThM3.RB (nat_lit 25)) CFSG.KD.ThS.ONE = true := by
   quickRfl
 
-theorem CFSG.KD.ThM3.i1_1 : Nat.beq (CFSG.KD.ThM3.RB (nat_lit 26)) (CFSG.KD.ThM3.RB (nat_lit 16)) =
-    true := by
-  quickRfl
-
 end

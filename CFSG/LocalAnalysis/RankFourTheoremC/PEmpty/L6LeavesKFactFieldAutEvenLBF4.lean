@@ -18,7 +18,7 @@ open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.HardMathSupport.Lang.E6Descent (card_fixedSubgroup_conj even_F4_odd_prime_field_descent)
-open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr congr_mem_inner_iff)
+open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr)
 
 theorem fixedLower_adjointF4
     {ℓ f f₀ p : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (hf₀ : f = p * f₀) (K : Type) [Field K]
@@ -65,7 +65,7 @@ theorem fixedLowerBoundAt_F4
         QuotientGroup.quotientBot)
     have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
     have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.F4 F) := fun hin =>
-      hαin ((congr_mem_inner_iff θ α).mp hin)
+      hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
     rw [← card_fixedSubgroup_congr θ α]
     have h := fixedLower_adjointF4 hf1 hf F hFcard hp (by omega) _ hβp hβout
     have h1 : lieOrderDivisor .F4 0 (ℓ ^ f₀) = 1 := rfl

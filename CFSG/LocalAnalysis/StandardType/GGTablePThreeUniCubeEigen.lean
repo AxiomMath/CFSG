@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeUniCubeDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -8,16 +10,10 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open Matrix Module CFSG CFSG.Assembly CFSG.AGLEmbedding
 
-private lemma cube_root_pow_three {K : Type} [Field K] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
-  rw [hω, mul_zero] at h
-  exact sub_eq_zero.mp h.symm
-
-private lemma cube_root_eq_of_sq_add_eq_zero {K : Type} [Field K] {ω : K}
+public lemma cube_root_eq_of_sq_add_eq_zero {K : Type} [Field K] {ω : K}
     (hω : ω ^ 2 + ω + 1 = 0) :
     ∀ μ : K, μ ^ 3 = 1 → μ = 1 ∨ μ = ω ∨ μ = ω ^ 2 := by
-  have hω3 : ω ^ 3 = 1 := cube_root_pow_three hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
   have hsum : ω + ω ^ 2 = -1 := by
     calc ω + ω ^ 2 = (ω ^ 2 + ω + 1) - 1 := by ring
       _ = -1 := by rw [hω, zero_sub]
@@ -39,16 +35,10 @@ private lemma cube_root_eq_of_sq_add_eq_zero {K : Type} [Field K] {ω : K}
     · exact Or.inl (sub_eq_zero.mp h)
     · exact Or.inr (sub_eq_zero.mp h)
 
-private lemma three_ne_zero {K : Type} [Field K] [CharP K 2] : (3 : K) ≠ 0 := by
-  have htwo : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h : (3 : K) = (2 : K) + 1 := by norm_num
-  rw [h, htwo, zero_add]
-  exact one_ne_zero
-
-private lemma cube_roots_distinct {K : Type} [Field K] [CharP K 2] {ω : K}
+public lemma cube_roots_distinct {K : Type} [Field K] [CharP K 2] {ω : K}
     (hω : ω ^ 2 + ω + 1 = 0) :
     (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := by
-  have h3 : (3 : K) ≠ 0 := three_ne_zero
+  have h3 : (3 : K) ≠ 0 := three_ne_zero_char_two
   have h1ω : (1 : K) ≠ ω := by
     intro h
     have h3zero : (3 : K) = 0 := by
@@ -95,10 +85,10 @@ private lemma hermitian_orthogonal_of_eigen {K : Type} [Field K] {q n : ℕ}
     ∑ i, v i ^ q * w i = 0 := by
   have hv' : (d : Matrix (Fin n) (Fin n) K) *ᵥ v = μ • v := by
     have h := Module.End.mem_eigenspace_iff.mp hv
-    simpa [cubeEigen, Matrix.toLin'_apply] using h
+    simpa [cubeEigen, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have hw' : (d : Matrix (Fin n) (Fin n) K) *ᵥ w = ν • w := by
     have h := Module.End.mem_eigenspace_iff.mp hw
-    simpa [cubeEigen, Matrix.toLin'_apply] using h
+    simpa [cubeEigen, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have hsum : (∑ i, (μ • v) i ^ q * (ν • w) i) =
       (μ ^ q * ν) * ∑ i, v i ^ q * w i := by
     rw [Finset.mul_sum]
@@ -144,9 +134,9 @@ theorem uni_cube_eigen {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ}
       simpa using h
     have hM3 : M ^ 3 = 1 := by
       rw [show M = Matrix.toLin' (d : Matrix (Fin n) (Fin n) K) from rfl,
-        ← Matrix.toLin'_pow, hmat3, Matrix.toLin'_one]
+        Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hmat3, Matrix.mulVecLin_one]
       exact Module.End.one_eq_id.symm
-    have hq3K : (3 : K) ≠ 0 := three_ne_zero
+    have hq3K : (3 : K) ≠ 0 := three_ne_zero_char_two
     have hsep : (Polynomial.X ^ 3 - 1 : Polynomial K).Separable := by
       rw [Polynomial.X_pow_sub_one_separable_iff]
       exact hq3K
@@ -158,7 +148,7 @@ theorem uni_cube_eigen {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ}
     obtain ⟨h1ω, h1ω2, hωω2⟩ := cube_roots_distinct hω
     have hroot : ∀ μ : K, μ ^ 3 = 1 → μ = 1 ∨ μ = ω ∨ μ = ω ^ 2 :=
       cube_root_eq_of_sq_add_eq_zero hω
-    have hω3 : ω ^ 3 = 1 := cube_root_pow_three hω
+    have hω3 : ω ^ 3 = 1 := omega_cube hω
     have hWinv : (M.eigenspace 1 ⊔ M.eigenspace ω ⊔ M.eigenspace (ω ^ 2)) ∈ M.invtSubmodule := by
       exact Module.End.invtSubmodule.sup_mem
         (Module.End.invtSubmodule.sup_mem

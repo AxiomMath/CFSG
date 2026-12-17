@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocCrit
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocLinCheck
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -563,7 +564,7 @@ theorem eltEq_of_ev_eq (hn3 : 3 ≤ n) [Finite K] (hK : Nat.card K = 3) {x y : A
     simpa using this
   have hc1 : conjAut n K ((unitA n K y)⁻¹ * unitA n K x) = 1 := by
     rw [map_mul, map_inv, hc, inv_mul_cancel]
-  obtain ⟨u, hu⟩ := (conjAut_eq_one_iff hn3 _).1 hc1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn3 _).1 hc1
   have hx' : unitA n K x = unitA n K y * GeneralLinearGroup.scalar (Fin n) u := by
     rw [← hu]; group
   have hxy : mA n K x = (u : K) • mA n K y := by
@@ -599,7 +600,7 @@ theorem card_mulAut_dvd (hn3 : 3 ≤ n) [CharP K 3] (hK : Nat.card K = 3) :
   have hker : (conjAut n K).ker =
       (GeneralLinearGroup.scalar (Fin n) : Kˣ →* GL (Fin n) K).range := by
     ext A
-    rw [MonoidHom.mem_ker, conjAut_eq_one_iff hn3, MonoidHom.mem_range]
+    rw [MonoidHom.mem_ker, GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn3, MonoidHom.mem_range]
     constructor
     · rintro ⟨u, hu⟩
       exact ⟨u, hu.symm⟩
@@ -1038,14 +1039,6 @@ theorem repOK_valid {inF : Array ℕ → Bool} {r : LocRep} (h : repOK n inF r =
   simp only [Bool.and_eq_true, and_assoc] at h
   exact ⟨h.1, h.2.1⟩
 
-theorem normal_inn {F : Type*} [Group F] :
-    (MulAut.conj : F →* MulAut F).range.Normal := by
-  refine ⟨fun a ha b => ?_⟩
-  obtain ⟨f, rfl⟩ := ha
-  refine ⟨b f, ?_⟩
-  ext z
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem locCheck_sound (hn3 : 3 ≤ n) (hK : Nat.card K = 3) {inF : Array ℕ → Bool}
     (hInF : ∀ g : Array ℕ, eltValid n g = true → eE n g = 0 → inF g = true →
       ∃ G : SpecialLinearGroup (Fin n) K, ev n K g = MulAut.conj (proj n K G))
@@ -1087,7 +1080,7 @@ theorem locCheck_sound (hn3 : 3 ≤ n) (hK : Nat.card K = 3) {inF : Array ℕ �
       rw [getElem!_pos d.reps ri hri]
       exact Array.getElem_mem_toList hri
     exact repOK_valid (hrepsOK _ hmemr)
-  refine pairWit_of_sylow normal_inn hSp hidx ?_ hx ht hxt
+  refine pairWit_of_sylow mulAut_conj_range_normal hSp hidx ?_ hx ht hxt
   intro x hxS t htS hx8 ht2 hc
   obtain ⟨i, hi, rfl⟩ := (hmem x).1 hxS
   obtain ⟨j, hj, rfl⟩ := (hmem t).1 htS
@@ -1097,7 +1090,7 @@ theorem locCheck_sound (hn3 : 3 ≤ n) (hK : Nat.card K = 3) {inF : Array ℕ �
     rw [getElem!_pos d.reps ri hri]
     exact Array.getElem_mem_toList hri
   have hw := repOK_pairWit hn3 hK hInF (hrepsOK _ hmemr)
-  have := hw.conj normal_inn (ev n K (locBfs n d).pts[si]!)
+  have := hw.conj mulAut_conj_range_normal (ev n K (locBfs n d).pts[si]!)
   rw [hxeq, hteq]
   exact this
 

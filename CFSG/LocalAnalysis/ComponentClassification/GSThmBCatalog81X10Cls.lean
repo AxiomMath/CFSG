@@ -16,23 +16,6 @@ namespace X10
 
 variable {K : Type} [Field K]
 
-theorem isComponent_E2 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
-    IsComponent ((E2 K).subgroupOf (centralizer {u1 K})) := by
-  have hE : E2 K ≤ centralizer {u1 K} := (E2_le_X0 h2).trans X0_le_centralizer
-  have hX : X0 K ≤ centralizer {u1 K} := X0_le_centralizer
-  refine ⟨(isQuasisimple_congr (subgroupOfEquivOfLe hE)).mpr (isQuasisimple_E2 h2 h4), ?_⟩
-  have hXn : ((X0 K).subgroupOf (centralizer {u1 K})).Normal := by
-    rw [normal_subgroupOf_iff hX]
-    intro x c hx hc
-    exact conj_mem_map_centralizer (T1 K) hc hx
-  have hEX : (E2 K).subgroupOf (centralizer {u1 K}) ≤ (X0 K).subgroupOf (centralizer {u1 K}) :=
-    fun x hx => E2_le_X0 h2 hx
-  refine IsSubnormal.trans hEX ?_ hXn.isSubnormal
-  apply Normal.isSubnormal
-  rw [normal_subgroupOf_iff hEX]
-  intro x c hx hc
-  exact conj_mem_E2 h2 hc hx
-
 theorem E1_ne_E2 : E1 K ≠ E2 K := by
   intro h
   set g : Matrix.SpecialLinearGroup (Fin 2) K := ⟨!![1, 1; 0, 1], by simp [det_fin_two]⟩
@@ -61,18 +44,6 @@ theorem not_le_pPrimeCore [Finite K] {C E : Subgroup (StatedProj (StatedSp 2 K))
     (Nat.prime_two.coprime_iff_not_dvd).mp (pPrimeCore_coprime_card (p := 2) (G := C))
   exact h2 h1
 
-theorem isPComponent_E1 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
-    IsPComponent 2 ((E1 K).subgroupOf (centralizer {u1 K})) :=
-  isPComponent_of_isComponent_of_not_le 2 (isComponent_E1 h2 h4)
-    (not_le_pPrimeCore u1_mem_E1 (mem_centralizer_singleton_iff.mpr rfl)
-      (orderOf_eq_prime (by rw [pow_two]; exact u1_mul_u1) (u1_ne_one h2)))
-
-theorem isPComponent_E2 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
-    IsPComponent 2 ((E2 K).subgroupOf (centralizer {u1 K})) :=
-  isPComponent_of_isComponent_of_not_le 2 (isComponent_E2 h2 h4)
-    (not_le_pPrimeCore u1_mem_E2 (mem_centralizer_singleton_iff.mpr rfl)
-      (orderOf_eq_prime (by rw [pow_two]; exact u1_mul_u1) (u1_ne_one h2)))
-
 theorem exists_conj_T1_mul {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finite K]
     (hK : Nat.card K = p ^ f) (A : gsp 2 K) {d : K} (hd0 : d ≠ 0) (hdsq : ∀ l : K, l ^ 2 ≠ d)
     (hAA : ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
@@ -84,7 +55,7 @@ theorem exists_conj_T1_mul {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     (hTn : proj 2 K T ∉ (fixOf (conjSp 2 K A)).map (proj 2 K))
     (hZZ : proj 2 K (W * W) * proj 2 K (W * W) = 1) (hZ1 : proj 2 K (W * W) ≠ 1) :
     ∃ g : StatedSp 2 K, g⁻¹ * (T * (W * W)) * g = T1 K := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card (odd_card_of_card_eq hp hp2 hK)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (odd_card_of_card_eq hp hp2 hK)
   have hZf : W * W ∈ fixOf (conjSp 2 K A) := mul_mem hW hW
   have hnc : ∀ x : StatedSp 2 K, x * negS K = negS K * x := fun x =>
     mem_center_iff.mp (mem_center_of_mem_spScalars

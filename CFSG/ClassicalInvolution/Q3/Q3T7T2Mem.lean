@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7T2Grp
 public import CFSG.ClassicalInvolution.Uniform.USylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,30 +14,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T7T2
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Uniform
 open scoped MatrixGroups
-
-theorem natCard_sl2Three_aux : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem sl2Three_pow_four_of_two_pow {g : SL(2, ZMod 3)} {k : ℕ} (h : g ^ (2 ^ k) = 1) :
-    g ^ 4 = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf g ∣ 24 := by
-    rw [← natCard_sl2Three_aux]
-    exact orderOf_dvd_natCard g
-  obtain ⟨j, hjk, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hj3 : j ≤ 3 := by
-    by_contra hcon
-    have h16 : 2 ^ 4 ∣ orderOf g := by
-      rw [hj]
-      exact pow_dvd_pow 2 (by omega)
-    have := h16.trans h2
-    norm_num at this
-  apply sl2Three_pow_eight
-  have : orderOf g ∣ 8 := by
-    rw [hj]
-    exact (pow_dvd_pow 2 hj3 : 2 ^ j ∣ 2 ^ 3)
-  exact orderOf_dvd_iff_pow_eq_one.mp this
 
 section Proj
 
@@ -101,7 +78,7 @@ theorem odd_closure_of_proj {J : Subgroup G} (π : ↥J →* SL(2, ZMod 3))
       rw [map_inv, himg, h1, hsq, inv_inv]
   have hgen' : ∀ g : SL(2, ZMod 3), ∃ m ∈ M', π m = g := by
     intro g
-    obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl2Three_gen g
+    obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl3_three_factors g
     obtain ⟨ma, hma, rfl⟩ := h3 a ha
     obtain ⟨mb, hmb, rfl⟩ := h3 b hb
     obtain ⟨mc, hmc, rfl⟩ := h3 c hc
@@ -154,7 +131,7 @@ theorem eight_le_card_of_proj {J D : Subgroup G} {w : G} (π : ↥J →* SL(2, Z
       rw [← map_mul]
       have : w' * w' = 1 := Subtype.ext hww
       rw [this, map_one]
-    rcases sl2Three_sq _ hw2 with h1 | h1
+    rcases eq_of_mul_self _ hw2 with h1 | h1
     · have : w' = 1 := hinj w' hw'D 1 D'.one_mem (by rw [h1, map_one])
       exact hw1 (congrArg Subtype.val this)
     · have : d' = w' := hinj d' hd'D w' hw'D (by rw [h, h1])
@@ -162,7 +139,7 @@ theorem eight_le_card_of_proj {J D : Subgroup G} {w : G} (π : ↥J →* SL(2, Z
   have hg4 : π d' ^ 4 = 1 := by
     obtain ⟨k, hk⟩ := hD'2.exists_orderOf_eq_pow ⟨d', hd'D⟩
     rw [Subgroup.orderOf_mk] at hk
-    apply sl2Three_pow_four_of_two_pow (k := k)
+    apply sl23_pow_four_of_two_power (k := k)
     rw [← map_pow, ← hk, pow_orderOf_eq_one, map_one]
   have hQ : ∀ h : SL(2, ZMod 3), h ^ 4 = 1 → ∃ m ∈ D', π m = h := by
     intro h hh
@@ -189,9 +166,9 @@ theorem eight_le_card_of_proj {J D : Subgroup G} {w : G} (π : ↥J →* SL(2, Z
 theorem isSylow2In_of_eight_le {J D : Subgroup G}
     (e : ↥J ⧸ classicalInvolutionOddCore ↥J ≃* SL(2, ZMod 3)) (hDJ : D ≤ J)
     (hD2 : IsPGroup 2 D) (h8 : 8 ≤ Nat.card D) : IsSylow2In D J := by
-  obtain ⟨V, hV⟩ := exists_isSylow2In J
+  obtain ⟨V, hV⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In J
   have hVcard : Nat.card V = 8 := by
-    rw [natCard_isSylow2In_eq hV, Nat.card_congr e.toEquiv, natCard_sl2Three_aux]
+    rw [natCard_isSylow2In_eq hV, Nat.card_congr e.toEquiv, CFSG.ClassicalInvolution.natCard_sl2Three]
     have : (Nat.factorization 24) 2 = 3 := by decide +kernel
     rw [this]
     norm_num

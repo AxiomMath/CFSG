@@ -12,9 +12,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
     SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2 :=
   omegaBlock (m + 1 + 1) ⟨0, by omega⟩ * omegaBlock (m + 1 + 1) ⟨2, by omega⟩ ^ e
 
-private theorem ggHalfInnerLocal_negOneF2 : (-1 : F2) = 1 := by
-  rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-
 private noncomputable def ggHalfInnerLocalTheta (n : ℕ) :
     SpecialLinearGroup (Fin n) (ZMod 2) →* SpecialLinearGroup (Fin n) F2 :=
   SpecialLinearGroup.map
@@ -45,7 +42,7 @@ private noncomputable def ggHalfInnerLocalOmegaZ (n : ℕ) (k : Fin n) :
 private theorem ggHalfInnerLocalTheta_omegaZ (n : ℕ) (k : Fin n) :
     ggHalfInnerLocalTheta (n + 1) (ggHalfInnerLocalOmegaZ n k) = omegaBlock n k := by
   simp only [ggHalfInnerLocalOmegaZ, omegaBlock, weylRep, ggHalfInnerLocalTheta, map_mul,
-    SpecialLinearGroup.map_transvection, map_neg, map_one, ggHalfInnerLocal_negOneF2]
+    SpecialLinearGroup.map_transvection, map_neg, map_one, GGFF.negOneF2]
 
 private def ggHalfInnerLocalAMat : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
   !![1, 0, 0, 0; 0, 1, 0, 0; 1, 1, 1, 0; 1, 0, 0, 1]
@@ -441,7 +438,7 @@ private theorem ggHalfInnerLocalEmb_injective (m : ℕ) (hm : 1 ≤ m) :
 private theorem ggHalfInnerLocal_slUpper_omegaBlock (n : ℕ) (k : Fin n) :
     slUpperBlockHom (n + 1) F2 (omegaBlock n k) = omegaBlock (n + 1) k.castSucc := by
   simp only [omegaBlock, weylRep, map_mul, slUpperBlockHom_transvection,
-    ggHalfInnerLocal_negOneF2]
+    GGFF.negOneF2]
 
 private theorem ggHalfInnerLocalEmb_omegaBlock_succ : ∀ d : ℕ, ∀ k : Fin 3,
     ggHalfInnerLocalEmb (d + 1) (omegaBlock 3 k) =
@@ -474,19 +471,6 @@ private theorem ggHalfInnerLocalEmb_T2 (m : ℕ) (hm : 1 ≤ m) :
   unfold ggHalfInnerLocalT2 tEps
   rw [map_mul, map_pow, ggHalfInnerLocalEmb_omegaBlock m hm, ggHalfInnerLocalEmb_omegaBlock m hm]
 
-private theorem ggHalfInnerLocal_transvection_mem_slOn {N : ℕ} {S : Set (Fin N)}
-    {a b : Fin N} (hab : a ≠ b) (c : F2) (ha : a ∈ S) (hb : b ∈ S) :
-    SpecialLinearGroup.transvection hab c ∈ slOn N S :=
-  Subgroup.subset_closure ⟨a, b, hab, c, ha, hb, rfl⟩
-
-private theorem ggHalfInnerLocal_slOn_univ (N : ℕ) : slOn N Set.univ = ⊤ := by
-  rw [eq_top_iff, ← Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field
-    (ι := Fin N) (K := F2)]
-  rw [Subgroup.closure_le]
-  rintro _ ⟨t, rfl⟩
-  rw [Matrix.TransvectionStruct.toSpecialLinearGroup_def]
-  exact ggHalfInnerLocal_transvection_mem_slOn t.hij t.c (Set.mem_univ _) (Set.mem_univ _)
-
 private theorem ggHalfInnerLocal_castSucc_image (N : ℕ) (hN : 4 ≤ N) :
     Fin.castSucc '' {i : Fin N | i.val < 4} = {i : Fin (N + 1) | i.val < 4} := by
   ext i
@@ -504,13 +488,13 @@ private theorem ggHalfInnerLocal_slUpper_map_slOn (n : ℕ) (S : Set (Fin n)) :
     change slUpperBlockHom n F2 (SpecialLinearGroup.transvection hab c) ∈
       slOn (n + 1) (Fin.castSucc '' S)
     rw [slUpperBlockHom_transvection]
-    exact ggHalfInnerLocal_transvection_mem_slOn _ _
+    exact GGHalf.transvection_mem_slOn _ _
       (Set.mem_image_of_mem _ ha) (Set.mem_image_of_mem _ hb)
   · rw [slOn, Subgroup.closure_le]
     rintro t ⟨a, b, hab, c, ⟨a0, ha0, rfl⟩, ⟨b0, hb0, rfl⟩, rfl⟩
     refine Subgroup.mem_map.mpr ⟨SpecialLinearGroup.transvection
       (fun h : a0 = b0 => hab (congrArg Fin.castSucc h)) c, ?_, ?_⟩
-    · exact ggHalfInnerLocal_transvection_mem_slOn _ _ ha0 hb0
+    · exact GGHalf.transvection_mem_slOn _ _ ha0 hb0
     · rw [slUpperBlockHom_transvection]
 
 private theorem ggHalfInnerLocalEmb_map_slOn_succ : ∀ d : ℕ,
@@ -544,7 +528,7 @@ theorem exists_local_sl24 {m : ℕ} (hm : 1 ≤ m) (e : ℕ) (he : e = 1 ∨ e =
   rcases he with rfl | rfl
   · refine ⟨ggHalfInnerLocalR1.map (ggHalfInnerLocalEmb m), ?_, ?_, ?_, ?_, ?_⟩
     · refine le_trans (Subgroup.map_mono ?_) (ggHalfInnerLocalEmb_map_slOn m hm)
-      rw [ggHalfInnerLocal_slOn_univ]
+      rw [GGHalf.slOn_univ]
       exact le_top
     · unfold ggHalfInnerLocalR1
       rw [Subgroup.map_map, ← Subgroup.map_commutator ggHalfInnerLocalRz1
@@ -565,7 +549,7 @@ theorem exists_local_sl24 {m : ℕ} (hm : 1 ≤ m) (e : ℕ) (he : e = 1 ∨ e =
       exact hmem
   · refine ⟨ggHalfInnerLocalR2.map (ggHalfInnerLocalEmb m), ?_, ?_, ?_, ?_, ?_⟩
     · refine le_trans (Subgroup.map_mono ?_) (ggHalfInnerLocalEmb_map_slOn m hm)
-      rw [ggHalfInnerLocal_slOn_univ]
+      rw [GGHalf.slOn_univ]
       exact le_top
     · unfold ggHalfInnerLocalR2
       rw [Subgroup.map_map, ← Subgroup.map_commutator ggHalfInnerLocalRz2

@@ -33,9 +33,9 @@ theorem Std20F.late_nbr (d : Std20F K K' J S R R' W V z t) :
     have h := d.viol.hzK.conj_eq (mem_normalizer_iff_conjSub_eq.mp (hR₁N hx))
     calc x * z = (x * z * x⁻¹) * x := by group
       _ = z * x := by rw [h]
-  have hR₁2 : IsPGroup 2 R₁ := Sec7.isPGroup_of_mem_RSet hR₁
+  have hR₁2 : IsPGroup 2 R₁ := AschTight.isPGroup_of_mem_rSet hR₁
   obtain ⟨V₂, hV₂, hR₁V₂⟩ := IsSylow2In.exists_ge hR₁2 hR₁z
-  obtain ⟨x, hx, hxS⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In d.late_isSylow2In_S hV₂
+  obtain ⟨x, hx, hxS⟩ := Thompson.exists_conj_of_isSylow2In d.late_isSylow2In_S hV₂
   have hle : conjSub x⁻¹ R₁ ≤ (S : Subgroup G) := by
     have := conjSub_mono (n := x⁻¹) (hxS ▸ hR₁V₂ : R₁ ≤ conjSub x (S : Subgroup G))
     rwa [conjSub_inv_conjSub] at this

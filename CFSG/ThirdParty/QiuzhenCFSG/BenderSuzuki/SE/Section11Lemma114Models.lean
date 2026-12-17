@@ -18,6 +18,14 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixII.proposition_1
 import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 namespace CFSG
 end CFSG
@@ -761,39 +769,6 @@ private theorem lemma114_suzuki_nonsplit_oddSylow_isCyclic
 
 /-! ## Odd Sylow cyclicity in the PSL model -/
 
-public theorem lemma114_odd_subgroup_le_of_quotient_isPGroup_two
-    {G : Type*} [Group G] [Finite G] {T O B : Subgroup G}
-    [(O.subgroupOf B).Normal]
-    (hTB : T ≤ B)
-    (hTodd : Odd (Nat.card T))
-    (hquot2 : IsPGroup 2 (B ⧸ O.subgroupOf B)) :
-    T ≤ O := by
-  classical
-  let OB : Subgroup B := O.subgroupOf B
-  let : OB.Normal := by
-    change (O.subgroupOf B).Normal
-    infer_instance
-  let TB : Subgroup B := T.subgroupOf B
-  let qB : B →* B ⧸ OB := QuotientGroup.mk' OB
-  let Tbar : Subgroup (B ⧸ OB) := TB.map qB
-  have hTbar2 : IsPGroup 2 Tbar := hquot2.to_subgroup Tbar
-  have hTbarOdd : Odd (Nat.card Tbar) := by
-    apply hTodd.of_dvd_nat
-    have hdiv : Nat.card Tbar ∣ Nat.card TB :=
-      Subgroup.card_map_dvd (H := TB) qB
-    simpa [TB, natCard_subgroupOf_eq T B hTB] using hdiv
-  have hTbarCard : Nat.card Tbar = 1 := by
-    rcases hTbar2.card_eq_or_dvd with hcard | hdiv
-    · exact hcard
-    · exact False.elim (hTbarOdd.not_two_dvd_nat hdiv)
-  have hTbarBot : Tbar = ⊥ := Subgroup.card_eq_one.mp hTbarCard
-  intro t ht
-  let tB : B := ⟨t, hTB ht⟩
-  have htbar : qB tB ∈ Tbar :=
-    Subgroup.mem_map_of_mem qB (show tB ∈ TB from ht)
-  have htone : qB tB = 1 := by simpa [hTbarBot] using htbar
-  exact (QuotientGroup.eq_one_iff (N := OB) (x := tB)).1 htone
-
 public theorem lemma114_odd_subgroup_le_of_normalizer_card_two
     {G : Type*} [Group G] [Finite G]
     {R T : Subgroup G}
@@ -808,7 +783,7 @@ public theorem lemma114_odd_subgroup_le_of_normalizer_card_two
     Subgroup.normal_subgroupOf_of_le_normalizer (by
       simp [N] : N ≤ Subgroup.normalizer (T : Set G))
   have hTNcard : Nat.card TN = Nat.card T :=
-    natCard_subgroupOf_eq T N (Subgroup.le_normalizer (H := T))
+    rankThree_card_subgroupOf_eq T N (Subgroup.le_normalizer (H := T))
   have hquotcard : Nat.card (N ⧸ TN) = 2 := by
     apply Nat.mul_right_cancel (Nat.card_pos (α := T))
     calc
@@ -820,22 +795,8 @@ public theorem lemma114_odd_subgroup_le_of_normalizer_card_two
   have hquot2 : IsPGroup 2 (N ⧸ TN) := by
     apply IsPGroup.iff_card.mpr
     exact ⟨1, by simp [hquotcard]⟩
-  exact lemma114_odd_subgroup_le_of_quotient_isPGroup_two
+  exact CFSG.BenderSuzuki.odd_subgroup_le_of_quotient_isPGroup_two
     (T := R) (O := T) (B := N) hRleN hTodd hquot2
-
-public theorem lemma114_mem_eq_one_of_coprime_card
-    {G : Type*} [Group G] [Finite G]
-    (A B : Subgroup G) (hcoprime : Nat.Coprime (Nat.card A) (Nat.card B))
-    {x : G} (hxA : x ∈ A) (hxB : x ∈ B) :
-    x = 1 := by
-  have horder_A : orderOf x ∣ Nat.card A := by
-    simpa [Subgroup.orderOf_coe] using
-      (orderOf_dvd_natCard (⟨x, hxA⟩ : A))
-  have horder_B : orderOf x ∣ Nat.card B := by
-    simpa [Subgroup.orderOf_coe] using
-      (orderOf_dvd_natCard (⟨x, hxB⟩ : B))
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes hcoprime horder_A horder_B)
 
 /-! ## Split odd Sylows in the Suzuki model -/
 
@@ -927,7 +888,7 @@ private theorem lemma114_suzuki_standardBorel_oddSubgroup_isCyclic
     have hdivT : (x : B) / (y : B) ∈ T0 :=
       T0.div_mem x.property y.property
     have hdivone : (x : B) / (y : B) = 1 :=
-      lemma114_mem_eq_one_of_coprime_card T0 FB hcop hdivT hdivFB
+      hmem_eq_one_of_coprime_card T0 FB hcop hdivT hdivFB
     exact div_eq_one.mp hdivone
   let : IsCyclic (B ⧸ FB) := hquotCyclic
   exact isCyclic_of_injective qT hqTinj
@@ -1160,88 +1121,6 @@ public theorem lemma114_suzuki_oddSylow_isCyclic_of_equiv
   exact (e.subgroupMap (R : Subgroup E)).isCyclic.mpr hmapcyc
 
 /-! ## Odd Sylow cyclicity in the PSL model -/
-
-public theorem lemma114_q_coprime_split_order (q : ℕ) (hq : 1 ≤ q) :
-    Nat.Coprime q ((q - 1) / Nat.gcd (q - 1) 2) := by
-  apply ((Nat.coprime_self_sub_right hq).mpr (Nat.coprime_one_right q)).coprime_dvd_right
-  exact Nat.div_dvd_of_dvd (Nat.gcd_dvd_left (q - 1) 2)
-
-public theorem lemma114_q_coprime_nonsplit_order (q : ℕ) (hq : 1 ≤ q) :
-    Nat.Coprime q ((q + 1) / Nat.gcd (q - 1) 2) := by
-  apply ((Nat.coprime_self_add_right).mpr (Nat.coprime_one_right q)).coprime_dvd_right
-  apply Nat.div_dvd_of_dvd
-  convert Nat.dvd_add (Nat.gcd_dvd_left (q - 1) 2)
-    (Nat.gcd_dvd_right (q - 1) 2) using 1; omega
-
-public theorem lemma114_split_nonsplit_order_coprime (q : ℕ) (hq : 2 ≤ q) :
-    Nat.Coprime
-      ((q - 1) / Nat.gcd (q - 1) 2)
-      ((q + 1) / Nat.gcd (q - 1) 2) := by
-  by_cases hq_even : Even q
-  · have hq_sub_one_odd : Odd (q - 1) := by
-      rw [← Nat.not_even_iff_odd]
-      intro heven
-      have hparity := (Nat.even_sub (by omega : 1 ≤ q)).mp heven
-      exact Nat.not_even_one (hparity.mp hq_even)
-    have hgcd : Nat.gcd (q - 1) 2 = 1 :=
-      Nat.coprime_iff_gcd_eq_one.mp hq_sub_one_odd.coprime_two_right
-    rw [hgcd]
-    simp only [Nat.div_one]
-    have hcop : Nat.Coprime (q - 1) ((q - 1) + 2) :=
-      (Nat.coprime_self_add_right).mpr hq_sub_one_odd.coprime_two_right
-    convert hcop using 1; omega
-  · have hq_odd : Odd q := Nat.not_even_iff_odd.mp hq_even
-    have htwo_dvd : 2 ∣ q - 1 := by
-      rcases hq_odd with ⟨k, hk⟩
-      use k
-      omega
-    have hgcd : Nat.gcd (q - 1) 2 = 2 :=
-      Nat.dvd_antisymm (Nat.gcd_dvd_right _ _)
-        (Nat.dvd_gcd htwo_dvd (dvd_refl 2))
-    rcases hq_odd with ⟨k, hk⟩
-    rw [hgcd]
-    have hsub : q - 1 = 2 * k := by omega
-    have hadd : q + 1 = 2 * (k + 1) := by omega
-    rw [hsub, hadd]
-    rw [Nat.mul_div_cancel_left k (by omega),
-      Nat.mul_div_cancel_left (k + 1) (by omega)]
-    exact (Nat.coprime_self_add_right).mpr (Nat.coprime_one_right k)
-
-public theorem lemma114_cyclic_le_unique_partition_family
-    {G : Type*} [Group G]
-    (Family : Subgroup G → Prop)
-    (hpartition : ∀ x : G, x ≠ 1 →
-      ∃! T : Subgroup G, x ∈ T ∧ Family T)
-    {x : G} (hx : x ≠ 1)
-    {T V : Subgroup G}
-    (hxT : x ∈ T) (hTfamily : Family T)
-    (hxV : x ∈ V) (hVcyclic : IsCyclic V) :
-    V ≤ T := by
-  let : IsCyclic V := hVcyclic
-  rcases IsCyclic.exists_zpow_surjective (G := V) with ⟨v, hv⟩
-  have hv_ne : (v : G) ≠ 1 := by
-    intro hv_one
-    obtain ⟨n, hn⟩ := hv ⟨x, hxV⟩
-    have hnval : (v ^ n : V) = ⟨x, hxV⟩ := hn
-    have hnval' := congrArg Subtype.val hnval
-    change ((v : G) ^ n) = x at hnval'
-    simp [hv_one] at hnval'
-    exact hx hnval'.symm
-  obtain ⟨Tv, hvTv, hTvuniq⟩ := hpartition (v : G) hv_ne
-  have hxTv : x ∈ Tv := by
-    obtain ⟨n, hn⟩ := hv ⟨x, hxV⟩
-    have hnval : (v : G) ^ n = x := congrArg Subtype.val hn
-    have hvpow : (v : G) ^ n ∈ Tv := Tv.zpow_mem hvTv.1 n
-    rwa [hnval] at hvpow
-  have hTvT : Tv = T :=
-    (hpartition x hx).unique ⟨hxTv, hvTv.2⟩ ⟨hxT, hTfamily⟩
-  intro y hyV
-  obtain ⟨n, hn⟩ := hv ⟨y, hyV⟩
-  have hnval : (v : G) ^ n = y := congrArg Subtype.val hn
-  have hvpow : (v : G) ^ n ∈ T := by
-    rw [← hTvT]
-    exact Tv.zpow_mem hvTv.1 n
-  rwa [hnval] at hvpow
 
 set_option maxHeartbeats 4000000 in
 public theorem lemma114_psl2_oddSylow_isCyclic
@@ -1488,7 +1367,7 @@ public theorem lemma114_psl2_oddSylow_isCyclic
         exact hu
       obtain ⟨T0, huT0, hT0uniq⟩ := hpart (u : PSL2MatrixGroup K) huG
       have hU0leT0 : U0 ≤ T0 :=
-          lemma114_cyclic_le_unique_partition_family Family
+          cyclic_le_unique_partition_family Family
           hpartitionFamily huG huT0.1 (by simpa [Family] using huT0.2)
           u.property hU0cyclic
       rcases huT0.2 with hT0P | hT0U | hT0S
@@ -1498,9 +1377,9 @@ public theorem lemma114_psl2_oddSylow_isCyclic
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hU0card, hP0card]
-          exact (lemma114_q_coprime_split_order
+          exact (hq_coprime_split_order
             (Nat.card K) Nat.card_pos).symm
-        exact huG (lemma114_mem_eq_one_of_coprime_card U0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card U0 T0 hcop
           u.property (hU0leT0 u.property))
       · rcases hT0U with ⟨a, ha⟩
         refine ⟨a, ?_⟩
@@ -1515,9 +1394,9 @@ public theorem lemma114_psl2_oddSylow_isCyclic
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hU0card, hScard]
-          exact lemma114_split_nonsplit_order_coprime
+          exact CFSG.BenderSuzuki.External.hsplit_nonsplit_order_coprime
             (Nat.card K) (Finite.one_lt_card (α := K))
-        exact huG (lemma114_mem_eq_one_of_coprime_card U0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card U0 T0 hcop
           u.property (hU0leT0 u.property))
     obtain ⟨a, ha⟩ := hU0align
     let b : PSL2MatrixGroup K := g * a⁻¹
@@ -1633,7 +1512,7 @@ public theorem lemma114_psl2_oddSylow_isCyclic
         exact hu
       obtain ⟨T0, huT0, hT0uniq⟩ := hpart (u : PSL2MatrixGroup K) huG
       have hS0leT0 : S0 ≤ T0 :=
-          lemma114_cyclic_le_unique_partition_family Family
+          cyclic_le_unique_partition_family Family
           hpartitionFamily huG huT0.1 (by simpa [Family] using huT0.2)
           u.property hS0cyclic
       rcases huT0.2 with hT0P | hT0U | hT0S
@@ -1643,9 +1522,9 @@ public theorem lemma114_psl2_oddSylow_isCyclic
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hS0card, hP0card]
-          exact (lemma114_q_coprime_nonsplit_order
+          exact (hq_coprime_nonsplit_order
             (Nat.card K) Nat.card_pos).symm
-        exact huG (lemma114_mem_eq_one_of_coprime_card S0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card S0 T0 hcop
           u.property (hS0leT0 u.property))
       · exfalso
         rcases hT0U with ⟨g, hg⟩
@@ -1653,9 +1532,9 @@ public theorem lemma114_psl2_oddSylow_isCyclic
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hS0card, hUcard]
-          exact (lemma114_split_nonsplit_order_coprime
+          exact (CFSG.BenderSuzuki.External.hsplit_nonsplit_order_coprime
             (Nat.card K) (Finite.one_lt_card (α := K))).symm
-        exact huG (lemma114_mem_eq_one_of_coprime_card S0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card S0 T0 hcop
           u.property (hS0leT0 u.property))
       · rcases hT0S with ⟨a, ha⟩
         refine ⟨a, ?_⟩
@@ -1913,7 +1792,7 @@ public theorem lemma114_quotient_model_psl_or_suzuki_of_model
       change IsBorelSubgroup B0 at h
       exact h
     have hqt : IsInvolution (q tF) :=
-      BenderSuzuki.IsInvolution.quotient_mk_of_odd_kernel
+      lemma312_quotient_involution_of_odd_kernel
         Z hZodd htFInv
     have hqB_iff (x : F0) : q x ∈ B0 ↔ (x : X) ∈ M := by
       change q x ∈ Y.map q ↔ (x : X) ∈ M
@@ -2165,7 +2044,7 @@ public theorem lemma114_fixedPoints_punctured_card_of_root
           s.property.2 hω.1, ?_⟩
         have hsbase : (s : X) • base = base := by
           apply MulAction.mem_stabilizer_iff.mp
-          rw [baseCoset_stabilizer M]
+          rw [MulAction.stabilizer_quotient M]
           exact root.S_le_M s.property.1
         intro hsbase'
         apply hω.2
@@ -2176,7 +2055,7 @@ public theorem lemma114_fixedPoints_punctured_card_of_root
   have hcentEq := lemma114_centralizer_eq_inf_of_eq_mul hVmul
   have hSleCA : root.S ≤ Subgroup.centralizer (Y : Set X) := by
     intro s hs
-    exact centralizerTwoPrimeResidual_le_ambientCentralizer Y
+    exact centralizerTwoPrimeResidual_le_centralizer Y
       (root.S_le_residual hs)
   have hSCeq : root.S ⊓ Subgroup.centralizer (V : Set X) =
       root.S ⊓ Subgroup.centralizer (P : Set X) := by
@@ -2200,7 +2079,7 @@ public theorem lemma114_FCore_eq_involutionCoreIn_FHat
   let C : Subgroup X := Subgroup.centralizer (V : Set X)
   let Fhat : Subgroup X := lemma114FHat V
   have hFleC : Fhat ≤ C := by
-    exact centralizerTwoPrimeResidual_le_ambientCentralizer V
+    exact centralizerTwoPrimeResidual_le_centralizer V
   have hleft : involutionCoreIn C ≤ involutionCoreIn Fhat := by
     intro x hx
     change x ∈ involutionCoreIn C at hx
@@ -2259,18 +2138,12 @@ private instance lemma114PermFinThreeDecidableEq :
     DecidableEq (Equiv.Perm (Fin 3)) :=
   Fintype.decidableEqEquivFintype
 
-private theorem lemma114_permFinThree_involution_product_pow_ne :
-    ∀ s t : Equiv.Perm (Fin 3),
-      (s ≠ 1 ∧ s ^ 2 = 1) → (t ≠ 1 ∧ t ^ 2 = 1) → s ≠ t →
-        (s * t) ^ 3 = 1 ∧ s * t ≠ 1 := by
-  decide
-
 private theorem lemma114_permFinThree_involution_product_order
     (s t : Equiv.Perm (Fin 3))
     (hs : IsInvolution s) (ht : IsInvolution t) (hst : s ≠ t) :
     orderOf (s * t) = 3 := by
   apply orderOf_eq_prime_iff.mpr
-  exact lemma114_permFinThree_involution_product_pow_ne s t
+  exact certificate43_holds s t
     (by simpa only [IsInvolution] using hs)
     (by simpa only [IsInvolution] using ht) hst
 
@@ -2390,7 +2263,7 @@ private theorem lemma114_psl_root_card
   have hSleN : root.S ≤ N := root.S_le_normalizer.trans inf_le_right
   calc
     Nat.card root.S = Nat.card (root.S.subgroupOf N) :=
-      (natCard_subgroupOf_eq root.S N hSleN).symm
+      (rankThree_card_subgroupOf_eq root.S N hSleN).symm
     _ = Nat.card root.Q0 := by
       rw [← lemma114_psl_Q0_eq_rootS root n hn e]
     _ = 2 ^ Nat.card P := root.Q0_card
@@ -2595,7 +2468,7 @@ private theorem lemma114_borel_index_eq_sylow_card_add_one
       _ = (s : G)⁻¹ • base := by rw [hsbase]
       _ = base := by
         apply MulAction.mem_stabilizer_iff.mp
-        rw [baseCoset_stabilizer B]
+        rw [MulAction.stabilizer_quotient B]
         apply B.inv_mem
         rcases s.property with ⟨q, _hq, hq⟩
         rw [← hq]
@@ -2622,30 +2495,6 @@ private theorem lemma114_borel_index_eq_sylow_card_add_one
   rw [B.index_eq_card]
   have hquotPos : 0 < Nat.card (G ⧸ B) := Nat.card_pos
   omega
-
-private theorem lemma114_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G] (A C : Subgroup G)
-    (hnorm : C ≤ Subgroup.normalizer (A : Set G))
-    (hdisj : Disjoint A C) :
-    Nat.card (A ⊔ C : Subgroup G) = Nat.card A * Nat.card C := by
-  let toSup : A × C → ↥(A ⊔ C) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G),
-      Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro x
-    have hx : (x : G) ∈ (A : Set G) * (C : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A C hnorm]
-      exact x.property
-    rcases hx with ⟨a, ha, c, hc, hac⟩
-    exact ⟨(⟨a, ha⟩, ⟨c, hc⟩), Subtype.ext hac⟩
-  calc
-    Nat.card (A ⊔ C : Subgroup G) = Nat.card (A × C) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card C := Nat.card_prod A C
 
 /-- The retained `2`-root and odd Borel factor intersect trivially. -/
 private theorem lemma114_root_S_J_disjoint
@@ -2736,7 +2585,7 @@ private theorem lemma114_borel_factorization_of_card
     lemma114_root_S_J_disjoint root hPpos
   have hsupCard : Nat.card (root.S ⊔ root.J : Subgroup X) =
       Nat.card root.S * Nat.card root.J :=
-    lemma114_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+    lemma101_natCard_sup_eq_mul
       root.S root.J hJnormS hdisj
   have hBcard : Nat.card B = Nat.card root.S * Nat.card root.J := by
     apply Nat.mul_right_cancel (by omega : 0 < Nat.card root.S + 1)
@@ -2834,7 +2683,7 @@ private theorem lemma114_FHat_inf_M_eq_root_fixed
     lemma114_root_S_J_disjoint root (by omega)
   have hSleCY : root.S ≤ Subgroup.centralizer (Y : Set X) :=
     root.S_le_residual.trans
-      (centralizerTwoPrimeResidual_le_ambientCentralizer Y)
+      (centralizerTwoPrimeResidual_le_centralizer Y)
   have hcentV := lemma114_centralizer_eq_inf_of_eq_mul hVmul
   ext x
   constructor
@@ -2846,7 +2695,7 @@ private theorem lemma114_FHat_inf_M_eq_root_fixed
       exact hxF0M
     rcases Set.mem_mul.mp hxProduct with ⟨s, hs, j, hj, hsj⟩
     have hxCV : x ∈ Subgroup.centralizer (V : Set X) :=
-      centralizerTwoPrimeResidual_le_ambientCentralizer V hx.1
+      centralizerTwoPrimeResidual_le_centralizer V hx.1
     have hxCP : x ∈ Subgroup.centralizer (P : Set X) := by
       rw [Subgroup.mem_centralizer_iff]
       intro p hp
@@ -2907,22 +2756,6 @@ private theorem lemma114_FHat_inf_M_eq_root_fixed
     refine ⟨hxS, ?_⟩
     rw [hcentV]
     exact ⟨hSleCY hxS, hxCP⟩
-
-/-- Order formula for a positive-parameter Suzuki matrix group. -/
-public theorem lemma114_suzukiMatrixGroup_card_formula
-    (m : ℕ) (hm : 0 < m) :
-    Nat.card (SuzukiMatrixGroup m) =
-      ((2 ^ (2 * m + 1)) ^ 2 + 1) *
-        (2 ^ (2 * m + 1)) ^ 2 *
-          (2 ^ (2 * m + 1) - 1) := by
-  let K := BinaryGaloisField (2 * m + 1)
-  let pi : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
-  have hpi : ∀ x : K, pi x = x ^ (2 ^ (m + 1)) := by
-    intro x
-    exact iterateFrobeniusEquiv_def K 2 (m + 1) x
-  rcases External.huppert_blackburn_XI_3_3 m hm pi hpi with
-    ⟨_, _, _, _, _, _, hcard, _⟩
-  exact hcard
 
 /-- Every Sylow `2`-subgroup of a positive-parameter Suzuki group has order
 the square of the field order. -/
@@ -3304,7 +3137,7 @@ public theorem lemma114_suzuki_fixedSylow_card_ambient
       _ = Nat.card ((subgroupCentralizerIn root.S P).subgroupOf root.S) := by
         rw [hfix]
       _ = Nat.card (subgroupCentralizerIn root.S P) :=
-        natCard_subgroupOf_eq (subgroupCentralizerIn root.S P) root.S inf_le_left
+        rankThree_card_subgroupOf_eq (subgroupCentralizerIn root.S P) root.S inf_le_left
       _ = Nat.card C := by rfl
   have hmod : Nat.card root.S ≡ Nat.card C [MOD Nat.card P] := by
     rw [← hfixCard]
@@ -4284,7 +4117,7 @@ public theorem lemma114_small_action_of_model
     htF huF (by simpa [V, A, P, D] using hmodel)
   have hFhatC : Fhat ≤ Subgroup.centralizer (V : Set X) := by
     simpa [Fhat, lemma114FHat] using
-      centralizerTwoPrimeResidual_le_ambientCentralizer V
+      centralizerTwoPrimeResidual_le_centralizer V
   have hFcoreHat : lemma114FCore V ≤ Fhat := by
     rw [lemma114_FCore_eq_involutionCoreIn_FHat]
     exact (involutionCoreIn_le (lemma114FHat V)).trans_eq (by rfl)
@@ -4314,7 +4147,7 @@ public theorem lemma114_small_action_of_model
     apply hgM
     have hgstab : g ∈ MulAction.stabilizer X alpha :=
       MulAction.mem_stabilizer_iff.mpr hfix
-    simpa [alpha, baseCoset_stabilizer M] using hgstab
+    simpa [alpha, MulAction.stabilizer_quotient M] using hgstab
   have hbound :
       Nat.card (theorem4bFixedPoints M V) *
           (Nat.card (theorem4bFixedPoints M V) - 1) ≤ Nat.card Fhat := by
@@ -4523,7 +4356,7 @@ public theorem lemma114_modelTransport_of_endpoint
     simpa [alpha, beta] using QuotientGroup.eq.mp h
   have hFhatC : Fhat ≤ Subgroup.centralizer (V : Set X) := by
     simpa [Fhat, lemma114FHat] using
-      centralizerTwoPrimeResidual_le_ambientCentralizer V
+      centralizerTwoPrimeResidual_le_centralizer V
   have hstable : ∀ (f : Fhat) (omega : conjugateCosetSpace M),
       omega ∈ FixedSet → (f : X) • omega ∈ FixedSet := by
     intro f omega homega
@@ -4563,7 +4396,7 @@ public theorem lemma114_modelTransport_of_endpoint
     fun h ↦ hab (congrArg Subtype.val h)
   have halphaStab : MulAction.stabilizer X alpha = M := by
     dsimp [alpha]
-    exact baseCoset_stabilizer M
+    exact MulAction.stabilizer_quotient M
   have hmodel : Lemma114RecognizedModels V
       d.choice.initial.A1 d.choice.P := by
     rcases hmodel0 with ⟨⟨e0⟩⟩ | ⟨m, hPcard, ⟨e0⟩⟩

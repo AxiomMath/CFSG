@@ -18,7 +18,7 @@ section M22
 
 theorem m22E9NoInvol_holds : M22E9NoInvol := by
   intro F hF hF9 t ht ht2
-  exact noInvol_of_fixSub CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  exact noInvol_of_fixSub Quasithin.H13.J4.center_M22
     CFSG.Sporadic.Schreier.m22_mulAut_card
     (fun w hw => CFSG.LocalAnalysis.GLTheoremA.CatB.m22_fixSub_card w hw) F hF hF9 t ht ht2
 
@@ -28,10 +28,10 @@ theorem isElemAbelian_closure_m22xy :
     fun _ hg => KS14.pow_three_of_mem_closure_m22xy hg⟩
 
 theorem evenThetaFacts_m22 : EvenThetaFacts NativeSporadic.M22 := by
-  refine ⟨CFSG.Sporadic.Schreier.m22_center_eq_bot', fun σ hσ => ?_,
+  refine ⟨Quasithin.H13.J4.center_M22, fun σ hσ => ?_,
     ⟨_, isElemAbelian_closure_m22xy, KS14.card_closure_m22xy⟩, ?_⟩
   · obtain ⟨y, rfl⟩ := KS14.exists_conj_of_card_mulAut_le
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card σ
+      Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card σ
       ⟨1, by rw [pow_one]; exact hσ⟩
     exact ⟨y, rfl⟩
   · intro Ē Ū hĒ hĒ3 hĒ9 hŪ hŪ1 _ hcomm

@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndOne
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -39,7 +42,7 @@ theorem le_coreActionKernel_of_ne {N B M : Subgroup G} (hBN : B ≤ N) (hMN : M 
     rw [← CFSG.pPrimeCore_map_iso 2 eM]
     exact mem_map_of_mem _ hy
   intro b hb
-  refine mem_coreActionKernel.mpr ⟨mem_normalizer_of_subgroupOf hMN
+  refine mem_coreActionKernel.mpr ⟨AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hMN
     (hBM (show (⟨b, hBN hb⟩ : N) ∈ B.subgroupOf N from hb)), fun m hm => ?_⟩
   have h1 : ⁅(⟨m, hMN hm⟩ : N)⁻¹, (⟨b, hBN hb⟩ : N)⁻¹⁆ ∈ ⁅B.subgroupOf N, M.subgroupOf N⁆ := by
     rw [commutator_comm]
@@ -68,7 +71,7 @@ theorem factorization_card_eq_of_equiv {L B : Subgroup G}
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥L),
     Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥B),
     Nat.factorization_mul (hne' L) (hne L), Nat.factorization_mul (hne' B) (hne B),
-    Finsupp.add_apply, Finsupp.add_apply, hodd L, hodd B, Nat.card_congr e.toEquiv]
+    add_apply, add_apply, hodd L, hodd B, Nat.card_congr e.toEquiv]
 
 omit [Finite G] in
 theorem exists_mem_mul_centralizer_of_mem {z g : G} (hz : z * z = 1) {N : Subgroup G}
@@ -136,7 +139,7 @@ theorem nonempty_equiv_of_mem_coreActionKernel {N B L : Subgroup G} {z : G} (hz 
   set LB := L.subgroupOf B with hLBdef
   have hLC : L ≤ C := le_inf hLB hLz
   have hLCpc : IsPComponent 2 (L.subgroupOf C) :=
-    isPComponent_subgroupOf_of_le hLC inf_le_right hL
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hLC inf_le_right hL
   have hLBX : LB ≤ C.subgroupOf B := fun x hx => mem_subgroupOf.mpr (hLC (mem_subgroupOf.mp hx))
   have hLBpc : IsPComponent 2 (LB.subgroupOf (C.subgroupOf B)) :=
     (isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2 Nat.prime_two).mpr hLCpc
@@ -177,7 +180,7 @@ theorem z_mem_twoLayerIn {N : Subgroup G} (hCt : centralizer ({t} : Set G) ≤ N
   have h1 : B ≤ twoLayerIn N := le_twoLayerIn_of_isTwoComponentIn ⟨hBN, hB⟩
   have h2 : conjugate B t ≤ twoLayerIn N := le_twoLayerIn_of_isTwoComponentIn
     ⟨conjugate_le_of_mem hBN htN, isPComponent_conjugate_subgroupOf htN hB⟩
-  have hzLs : z ∈ conjugate L s := by rw [mem_conjugate_iff, H.conj_s_z]; exact H.sec5.tL
+  have hzLs : z ∈ conjugate L s := by rw [LiteratureLocal.mem_conjugate_iff', H.conj_s_z]; exact H.sec5.tL
   exact sup_le h1 h2 (hLsB hzLs)
 
 theorem exists_component {N : Subgroup G} (hCz : centralizer ({z} : Set G) ≤ N)
@@ -189,7 +192,7 @@ theorem exists_component {N : Subgroup G} (hCz : centralizer ({z} : Set G) ≤ N
   have hNC : N ⊓ centralizer ({z} : Set G) = centralizer ({z} : Set G) := inf_eq_right.mpr hCz
   obtain ⟨B, hBN, hB, hLB, hcl, -⟩ := foote_lemma_2_1_iv_subgroup hzN hz2
     (le_inf (hLC.trans hCz) hLC) (by rw [hNC]; exact hLpc)
-  have hBz : conjugate B z = B := CFSG.conjugate_eq_self_of_mem_normalizer
+  have hBz : conjugate B z = B := Quasithin.SteinbergBS.conjugate_of_mem_normalizer
     (twoLayerIn_le_normalizer hBN hB (H.z_mem_twoLayerIn hCt))
   refine ⟨B, hBN, hB, ?_, hBz, ?_⟩
   · rw [hBz, sup_idem] at hLB
@@ -210,20 +213,20 @@ theorem false_of_equiv (h3 : Asc76.Asc76Theorem3Large) {N B : Subgroup G}
   have hdih : GorensteinWalter.HasDihedralSylowTwo (B ⧸ pPrimeCore 2 B) :=
     OutcomeLocal.hasDihedralSylowTwo_of_mulEquiv e.symm H.sec5.hasDihedralSylowTwo_quotient
   have htB : t ∈ B := hLB H.sec5.tL
-  have hcen : center (B ⧸ pPrimeCore 2 B) = ⊥ := center_eq_bot_of_isSimpleGroup hna
+  have hcen : center (B ⧸ pPrimeCore 2 B) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hCtB : centralizer ({t} : Set G) ≤ normalizer (B : Set G) := by
     intro x hx
     have hxN := hCt hx
     by_contra hxB
     have hne : conjugate B x ≠ B := fun h => hxB (mem_normalizer_iff.mpr fun y => by
-      rw [← mem_conjugate_iff, h])
+      rw [← LiteratureLocal.mem_conjugate_iff', h])
     have hle := le_coreActionKernel_of_ne (conjugate_le_of_mem hBN hxN) hBN
       (isPComponent_conjugate_subgroupOf hxN hB) hB hne
     have htBx : t ∈ conjugate B x := by
       have hxt : x * t * x⁻¹ = t := by
         rw [show x * t = t * x from mem_centralizer_singleton_iff.mp hx]
         group
-      rw [mem_conjugate_iff, hxt]
+      rw [LiteratureLocal.mem_conjugate_iff', hxt]
       exact htB
     exact center_ne_bot_of_mem_coreActionKernel htB H.sec5.t2 (hle htBx) hcen
   have hTE := tightlyEmbedded_of_centralizer_le hna hdih htB H.sec5.t2 hCtB
@@ -241,7 +244,7 @@ theorem conjugate_s_eq (h3 : Asc76.Asc76Theorem3Large) {N B : Subgroup G}
   by_contra hne
   have hle := le_coreActionKernel_of_ne (conjugate_le_of_mem hBN hsN) hBN
     (isPComponent_conjugate_subgroupOf hsN hB) hB hne
-  have hzBs : z ∈ conjugate B s := by rw [mem_conjugate_iff, H.conj_s_z]; exact hLB H.sec5.tL
+  have hzBs : z ∈ conjugate B s := by rw [LiteratureLocal.mem_conjugate_iff', H.conj_s_z]; exact hLB H.sec5.tL
   obtain ⟨-, hLC, hLpc⟩ := H.sec5.zL
   obtain ⟨e⟩ := nonempty_equiv_of_mem_coreActionKernel H.mul_self_z hBN hB hLB hLC hLpc
     (hle hzBs)

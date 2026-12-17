@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1StageNextBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1BranchAffine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -74,13 +76,13 @@ theorem sup_zpowers_eq {w w' : G} (hw : w ∈ U₁ ⊓ centralizer (szT₁ L T :
         _ = w'⁻¹ * (w * w') * t := by rw [hc]
         _ = (w⁻¹ * w')⁻¹ * (w' * t) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (inv_mem hV)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hV)) (Subgroup.mem_sup_right (mem_zpowers _))
   · have e : w' * t = (w⁻¹ * w') * (w * t) := by
       calc w' * t = w⁻¹ * (w * w') * t := by group
         _ = w⁻¹ * (w' * w) * t := by rw [hc]
         _ = (w⁻¹ * w') * (w * t) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hV) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hV) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem fam_eq {w : G} (hw : w ∈ U₁ ⊓ centralizer (szT₁ L T : Set G)) :
     V ⊔ zpowers (w * t) = H.fam (v (w ^ 2 ^ (k + 1))) :=
@@ -93,10 +95,10 @@ theorem fam_injective : Function.Injective H.fam := by
   have hw := H.sec_mem s
   have hw' := H.sec_mem s'
   have hmem : w * t ∈ V ⊔ zpowers (w' * t) := by
-    have : w * t ∈ H.fam s := mem_sup_right (mem_zpowers _)
+    have : w * t ∈ H.fam s := Subgroup.mem_sup_right (mem_zpowers _)
     rwa [heq] at this
   have hsq : w' * t * (w' * t) = 1 := by rw [← sq]; exact H.nu w' hw'
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers hsq (H.mul_t_mem_normalizer_V hw')
+  rcases diag_mem_sup_zpowers hsq (H.mul_t_mem_normalizer_V hw')
     hmem with h1 | h1
   · exfalso
     refine H.stage.t_not_mem ?_
@@ -126,7 +128,7 @@ theorem map_conj_sup_zpowers {n : G} (hn : n ∈ normalizer (U : Set G)) (w : G)
     (V ⊔ zpowers (w * t)).map (MulAut.conj n).toMonoidHom =
       V ⊔ zpowers ((n * w * n⁻¹) * (n * t * n⁻¹ * t⁻¹) * t) := by
   rw [Subgroup.map_sup, MonoidHom.map_zpowers,
-    SzC1.map_conj_eq_of_mem_normalizer (H.stage.normalizer_U_le_normalizer_V hn)]
+    map_conj_eq_of_mem_normalizer' (H.stage.normalizer_U_le_normalizer_V hn)]
   congr 2
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   group

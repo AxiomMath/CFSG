@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.ONanKS128Frame
 public import CFSG.RankThree.PartTwo.Sec12.ONanKS128Hilbert
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFixed
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 

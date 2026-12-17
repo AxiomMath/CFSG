@@ -40,19 +40,6 @@ theorem tπ_mem_titsA :
     tπ ∈ titsA :=
   CFSG.Quasithin.RuType.twoF4M_eq_titsA ▸ tπ_mem_twoF4M
 
-theorem mem_zpowers_of_orderOf_two {G : Type*} [Group G] {x y : G} (hx : orderOf x = 2) :
-    y ∈ zpowers x ↔ y = 1 ∨ y = x := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have hk : x ^ (k % 2) = x ^ k := by simpa [hx] using zpow_mod_orderOf x k
-    simp only
-    rcases Int.emod_two_eq k with h | h <;> rw [← hk, h]
-    · exact Or.inl (zpow_zero x)
-    · exact Or.inr (zpow_one x)
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers y
-
 theorem mul_tπ_inv_mem_titsD
     {x : Equiv.Perm (Fin 1755)}
     (hx : x ∈ titsA) (hxD : x ∉ titsD) : x * tπ⁻¹ ∈ titsD :=
@@ -119,15 +106,6 @@ theorem twoF4H_le_centralizer_titsZ :
       _ = x * tπ⁻¹ * titsZ * tπ := by rw [hπz, mul_assoc (x * tπ⁻¹)]
       _ = titsZ * x := by rw [h1]; group
 
-theorem card_twoF4H :
-    Nat.card twoF4H = 20480 := by
-  have h := relIndex_mul_card titsH twoF4H
-  have h2 : titsH.relIndex twoF4H = 2 :=
-    CFSG.Quasithin.relIndex_extSub fun h => CFSG.Quasithin.tπ_not_mem_D (titsH_le_titsD h)
-  have h3 : titsH ⊓ twoF4H = titsH := inf_of_le_left CFSG.Quasithin.le_extSub
-  rw [h2, h3, titsQH_facts.2.2.2] at h
-  exact h.symm
-
 theorem pCore_twoF4H :
     CFSG.Open.pCoreOf 2 twoF4H = twoF4P ∧ Nat.card twoF4P = 1024 ∧ twoF4P ⊓ titsD = titsJ ∧
       CFSG.Open.pCoreOf 2 titsH = titsJ ∧ Nat.card twoF4H = 20 * Nat.card twoF4P := by
@@ -162,7 +140,7 @@ theorem titsA_centralizer_titsS :
         refine ⟨⟨x, hxS⟩, mem_center_iff.2 fun g => ?_, rfl⟩
         exact Subtype.ext (mem_centralizer_iff.1 hxC g g.2)
       rw [titsS_center] at hmem
-      exact (mem_zpowers_of_orderOf_two orderOf_titsZ).2 hmem
+      exact (Subgroup.mem_zpowers_iff_of_orderOf_eq_two orderOf_titsZ).2 hmem
     · exfalso
       have hyS := mem_titsS_of_mem_normalizer (mul_tπ_inv_mem_titsD hxA hxD)
         (mul_mem hxN (inv_mem CFSG.Quasithin.tπ_norm_S))
@@ -171,10 +149,6 @@ theorem titsA_centralizer_titsS :
       exact h hxC
   · rw [zpowers_le]
     exact ⟨titsD_le_titsA titsZ_mem_titsD, titsZ_mem_centralizer_S⟩
-
-theorem twoF4S_le_twoF4H :
-    twoF4S ≤ twoF4H :=
-  CFSG.Quasithin.twoF4S_le_twoF4H
 
 theorem card_twoF4S :
     Nat.card twoF4S = 4096 ∧ twoF4S ⊓ titsD = titsS := by
@@ -296,5 +270,22 @@ theorem card_twoF4N :
   have h3 : titsN ⊓ twoF4N = titsN := inf_of_le_left CFSG.Quasithin.le_extSub
   rw [h2, h3, titsQN_facts.2.2.2] at h
   exact h.symm
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Model
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Model
+open Subgroup
+open CFSG.Sporadic.Schreier.Tits
+
+public theorem conj_mem_titsD_iff {a x : Equiv.Perm (Fin 1755)}
+    (ha : a ∈ titsA) (hx : x ∈ titsA) : a * x * a⁻¹ ∈ titsD ↔ x ∈ titsD := by
+  rw [mul_mem_titsD_iff (mul_mem ha hx) (inv_mem ha), mul_mem_titsD_iff ha hx]
+  have hinv : a⁻¹ ∈ titsD ↔ a ∈ titsD :=
+    ⟨fun h => by simpa using inv_mem h, fun h => inv_mem h⟩
+  rw [hinv]
+  by_cases h1 : a ∈ titsD <;> by_cases h2 : x ∈ titsD <;>
+    simp only [h1, h2, iff_self, iff_true, iff_false, not_true_eq_false]
 
 end CFSG.LocalAnalysis.EvenBN.Tits.Model

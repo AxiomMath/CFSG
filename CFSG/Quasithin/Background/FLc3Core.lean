@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.FLc3Set
 public import CFSG.Quasithin.Background.FLc3Mod
 public import CFSG.Quasithin.Background.FLcNat
 public import CFSG.Quasithin.Background.FLc3Rad
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,15 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.Quasithin.FLc
 
 open CFSG.Open CFSG.Quasithin Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem card_le_of_offender {V : Type} [CommGroup V] {X A : Subgroup (MulAut V)}
-    (h : IsFFStarOffender X A) : Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
-  have hbot := h.2.2.2 ⊥ bot_le
-  have hfixbot : fixV (⊥ : Subgroup (MulAut V)) = ⊤ := by
-    ext v
-    simp [mem_fixV]
-  rw [hfixbot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hbot
-  exact hbot
 
 theorem QI_le_of_reflections {n : ℕ} {H : Subgroup (SLt n)} (hU : Ut n ≤ H) {c : ℕ}
     (hr : ∀ i, ∀ hi : IsNode n i, i ≠ c → reflection n (ZMod 2) i hi.1 hi.2 ∈ H) :
@@ -216,11 +208,11 @@ theorem core_not_ff_asym {U L S Z₂ Q M : Subgroup G} (hU : IsElemAbelian 2 U) 
     Nat.card A * Nat.card (@fixV ↥U (commGroupOfElemAbelian hU) A) < Nat.card ↥U := by
   let _ : CommGroup ↥U := commGroupOfElemAbelian hU
   have hst := stSetting_ctx hU ρ hρinj hLU hSL hgen hZ₂ hSZ hS2 hrange hrange'
-    (fun u hu => autOn_mono' (inf_le_left : S ⊓ L ≤ S) (hT u hu))
+    (fun u hu => SBc17.autOn_mono_left (inf_le_left : S ⊓ L ≤ S) (hT u hu))
   have hQI' : ∀ x ∈ QI n I', ρ x ∈ autOn M U := fun x hx =>
     hQI x (((QI_le_QI_iff (fun j hj => hI' j (hII' hj))).2 hII') hx)
   have hQU : autOn Q U ≤ (Ut n).map ρ :=
-    StSetting.Q_le_rhoUt hst hn (autOn_mono' hQS) hI' hasym (normQ_of_ctx ρ hLU hMQ hML hQI')
+    StSetting.Q_le_rhoUt hst hn (SBc17.autOn_mono_left hQS) hI' hasym (normQ_of_ctx ρ hLU hMQ hML hQI')
   exact core_not_ff hU ρ hρinj hLU hMQ hML hQI hQU hmod hAQ hA
 
 end

@@ -37,6 +37,9 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,22 +47,6 @@ namespace CFSG.Sporadic.SuzOddCore
 
 open Subgroup
 open scoped Pointwise
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (c x : G) : orderOf (c * x * c⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply]
-  exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
-
-theorem exists_conj_mem_sylow_of_orderOf {H : Type*} [Group H] [Finite H] {p : ℕ}
-    [Fact p.Prime] (P : Sylow p H) {y : H} (hy : orderOf y = p) :
-    ∃ c : H, c * y * c⁻¹ ∈ (P : Subgroup H) := by
-  have hcard : Nat.card (zpowers y) = p ^ 1 := by rw [Nat.card_zpowers, hy, pow_one]
-  obtain ⟨Q, hQ⟩ := (IsPGroup.of_card hcard).exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H Q P
-  refine ⟨c, ?_⟩
-  have hmem : y ∈ (Q : Subgroup H) := hQ (mem_zpowers y)
-  have h1 : MulAut.conj c • y ∈ MulAut.conj c • (Q : Subgroup H) :=
-    smul_mem_pointwise_smul _ _ _ hmem
-  rwa [← Sylow.coe_subgroup_smul, hc, MulAut.smul_def, MulAut.conj_apply] at h1
 
 theorem not_two_dvd_of_odd {N : Type*} [Group N] (hodd : Odd (Nat.card N)) :
     ¬ 2 ∣ Nat.card N := fun h => (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h)
@@ -92,7 +79,7 @@ theorem oddCore_eq_bot_of_lines {G : Type*} [Group G] [Finite G] (E : Subgroup G
     have : y' ∈ P.subgroupOf E := hc
     rwa [Subgroup.mem_subgroupOf] at this
   have hord : orderOf (y' : G) = p := by
-    rw [Subgroup.orderOf_coe, hy', orderOf_conj_eq, hyE]
+    rw [Subgroup.orderOf_coe, hy', Monster.GMS.orderOf_conj_aux, hyE]
   obtain ⟨x, hx, g, hg, k, hk⟩ := hlines _ hcP hord
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hx
   let gE : E := ⟨g, hg⟩
@@ -150,19 +137,6 @@ theorem oddCore_eq_bot_of_index_two {G : Type*} [Group G] [Finite G] {E D : Subg
       Subgroup.card_map_of_injective D.subtype_injective]
   have hN'bot : N' = ⊥ := eq_bot_iff.2 (hE ▸ le_sSup ⟨hN'n, hcard ▸ hodd⟩)
   have : Nat.card N = 1 := by rw [← hcard, hN'bot, Subgroup.card_bot]
-  exact Subgroup.eq_bot_of_card_eq N this
-
-theorem oddCore_eq_bot_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.oddCore A = ⊥) : CFSG.oddCore B = ⊥ := by
-  refine sSup_eq_bot.2 fun N hN => ?_
-  have hcard : Nat.card (N.comap e.toMonoidHom) = Nat.card N := by
-    have := Subgroup.card_map_of_injective (K := N.comap e.toMonoidHom) (f := e.toMonoidHom)
-      e.injective
-    rw [Subgroup.map_comap_eq_self_of_surjective e.surjective] at this
-    exact this.symm
-  have hc : N.comap e.toMonoidHom = ⊥ :=
-    eq_bot_iff.2 (h ▸ le_sSup ⟨hN.1.comap _, hcard ▸ hN.2⟩)
-  have : Nat.card N = 1 := by rw [← hcard, hc, Subgroup.card_bot]
   exact Subgroup.eq_bot_of_card_eq N this
 
 end CFSG.Sporadic.SuzOddCore

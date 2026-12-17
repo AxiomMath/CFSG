@@ -96,7 +96,7 @@ private theorem w16g_row_three (h : Cfg133 A t 3) (hI : IsIndivisible A) : w16g_
     exact w16g_row_three_ab h hab
   · have hab : ∀ x ∈ ⁅pCoreOf 3 A, Subgroup.zpowers t⁆,
         ∀ y ∈ ⁅pCoreOf 3 A, Subgroup.zpowers t⁆, x * y = y * x := fun x hx y hy =>
-      congrArg Subtype.val ((w16g_isElemAbelianOfRank_comm_pow hn).1 ⟨x, hx⟩ ⟨y, hy⟩)
+      congrArg Subtype.val ((A36B.IsElemAbelianOfRank.comm_pow hn).1 ⟨x, hx⟩ ⟨y, hy⟩)
     exact w16g_row_three_ab h hab
   · rcases hr with hr | hr
     · exact w16g_row_three_six h hP3 hr

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S45.LAltCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

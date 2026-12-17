@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassU
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassT
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassN
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem bar_mem_normalizer {K : Subgroup G} (hK : K ≤ Cz z) {w : G} (hw : w �
     piC z ⟨w, hw⟩ ∈ normalizer ((imgBar z K : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) := by
   have hcj : conjugate K w = K := by
     ext x
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact (Subgroup.mem_normalizer_iff.1 hN x).symm
   have himg : conjugate (imgBar z K) (piC z ⟨w, hw⟩) = imgBar z K := by
     have := imgBar_conjugate hK hw
@@ -34,7 +36,7 @@ theorem bar_mem_normalizer {K : Subgroup G} (hK : K ≤ Cz z) {w : G} (hw : w �
   rw [Subgroup.mem_normalizer_iff]
   intro x
   have := Subgroup.ext_iff.1 himg x
-  rw [mem_conjugate_iff] at this
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at this
   exact this.symm
 
 theorem mem_normalizer_of_bar (hII : II4_4_4_center) (hs : Std4 G z S K₁ K₂)
@@ -52,14 +54,14 @@ theorem mem_normalizer_of_bar (hII : II4_4_4_center) (hs : Std4 G z S K₁ K₂)
   have himg : imgBar z (conjugate K₁ s) = imgBar z K₁ := by
     rw [imgBar_conjugate hM.K₁_le hsC]
     ext x
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact (Subgroup.mem_normalizer_iff.1 hn x).symm
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem₁
   rcases hmem₁ with h | h
   · rw [Subgroup.mem_normalizer_iff]
     intro x
     have hx := Subgroup.ext_iff.1 (hcj.trans h) x
-    rw [mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     exact hx.symm
   · exfalso
     rw [hcj, h] at himg
@@ -118,7 +120,7 @@ theorem bar_S1_le (hII : II4_4_4_center) (hs : Std4 G z S K₁ K₂) (hA12 : img
     exact ⟨⟨p, hpC⟩, hpK, rfl⟩
   have hcommA := imgBar_comm4 hII hs
   obtain ⟨a₁, ha₁, a₂, ha₂, hpa'⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcommA hpbar
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommA hpbar
   have hsplit : piC z ⟨s, hsC⟩ = piC z ⟨p, hpC⟩ * piC z ⟨a, haC⟩ := by
     rw [← map_mul]
     congr 1
@@ -126,7 +128,7 @@ theorem bar_S1_le (hII : II4_4_4_center) (hs : Std4 G z S K₁ K₂) (hA12 : img
   have hC₂ : a₂ ∈ centralizer ((imgBar z K₁ : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) :=
     Subgroup.mem_centralizer_iff.2 fun l hl => hcommA l hl a₂ ha₂
   have hLB : imgBar z K₁ ≤ imgBar z K₁ ⊔ barOf z (zpowers w) := le_sup_left
-  rcases eq_one_or_eq_of_mem_zpowers_sq hw2 ha with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 ha with h | h
   · have ha1 : piC z ⟨a, haC⟩ = 1 := by
       have : (⟨a, haC⟩ : ↥(Cz z)) = 1 := Subtype.ext h
       rw [this, map_one]
@@ -240,7 +242,7 @@ theorem mem_normalizer_swap (hs : Std4 G z S K₁ K₂) {s : G} (hsC : s ∈ Cz 
   have hcj₂ : conjugate K₂ s = cmap s⁻¹ K₂ := rfl
   have hcj₁ : conjugate K₁ s = K₁ := by
     ext x
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact (Subgroup.mem_normalizer_iff.1 h x).symm
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
   rcases hmem with h2 | h2
@@ -251,7 +253,7 @@ theorem mem_normalizer_swap (hs : Std4 G z S K₁ K₂) {s : G} (hsC : s ∈ Cz 
   · rw [Subgroup.mem_normalizer_iff]
     intro x
     have hx := Subgroup.ext_iff.1 (hcj₂.trans h2) x
-    rw [mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     exact hx.symm
 
 omit [Finite G] in
@@ -328,7 +330,7 @@ theorem w7_ne_one (hII : II4_4_4_center) (h41 : Prop4_1) {w : G} (hT : Term7Out 
       rw [← hmul, ← hSP]
       exact x.2
     obtain ⟨p, hp, y, hy, hpy⟩ := Set.mem_mul.1 hx'
-    rcases eq_one_or_eq_of_mem_zpowers_sq ht2 hy with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hy with rfl | rfl
     · exact absurd (by rw [← hpy, mul_one]; exact hPL hp) hx
     · exact ⟨p, hp, hpy.symm⟩
   obtain ⟨p₁, hp₁, hpa⟩ := key a haL
@@ -470,7 +472,7 @@ theorem l4nfInduced_proved (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1
   obtain ⟨w₇, hw₇, hde₇⟩ := h72 G z S K₁ K₂ t u q hcfg
   have hsets : ({L₁, L₂} : Set (Subgroup (CentralizerBar z))) = {imgBar z K₁, imgBar z K₂} :=
     hpair.comps.symm.trans (comps_of_std4 hII h41 hstd)
-  have hLB := LBar_eq_imgBar hII h41 hstd
+  have hLB := LBar_eq_pair_of_std4 hII h41 hstd
   obtain ⟨hwS, hwo, -, ⟨-, hSPY⟩, hS1, -, hf⟩ := hw₇
   have ht2 : t * t = 1 := mul_self_of_isConj hstd.orderOf_z hde₇.1.1
   have hw71 : w₇ ≠ 1 := by

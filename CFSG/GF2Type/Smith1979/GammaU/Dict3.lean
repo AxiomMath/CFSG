@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.GammaU.Dict2
 public import CFSG.GF2Type.Smith1979.GammaU.Step4
+import Certificates.Kernel.GammaU.BaseBridge
 
 public section
 
@@ -53,7 +54,7 @@ theorem tr_rho_a0 {i : ℕ} {θ : S.O} {φ : S.Qt ≃ₗ[ZMod 2] V12} (hφ : Nor
 theorem exists_realize {i : ℕ} (hi : i = 0 ∨ i = 1) {θ : S.O}
     {φ : S.Qt ≃ₗ[ZMod 2] V12} (hφ : NormTr S g θ i φ) {r : Array ℕ} (hr : r ∈ compOf i) :
     ∃ s ∈ S.Lbar g, ∀ y, trEquiv φ (s : S.Qt ≃ₗ[ZMod 2] S.Qt) y = linOfRows r y := by
-  obtain ⟨l, hl⟩ := realized_of_mem_compOf Certificates.certificate16966 (by omega) hr
+  obtain ⟨l, hl⟩ := realized_of_mem_compOf KD.GUBB.compFacts (by omega) hr
   obtain ⟨s, hs, hsl⟩ := mem_Ltr.1 ((hφ.frame l).2 ⟨r, hr, hl⟩)
   exact ⟨s, hs, fun y => by rw [hsl, hl]⟩
 

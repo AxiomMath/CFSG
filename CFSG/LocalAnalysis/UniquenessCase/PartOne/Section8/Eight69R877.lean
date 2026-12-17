@@ -23,7 +23,7 @@ private theorem pCoreOf_subgroupOf_le_center_of_quasisimple {G : Type} [Group G]
   have hnorm : ((CFSG.Open.pCoreOf p X).subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hZle).mpr
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := p) X)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       ((CFSG.Open.pCoreOf p X).subgroupOf X) with h | h
   · exact h
   · exfalso
@@ -37,50 +37,6 @@ private theorem pCoreOf_subgroupOf_le_center_of_quasisimple {G : Type} [Group G]
     have : Nontrivial ↥X := CFSG.ComponentClassification.Quasisimple.nontrivial hq
     have : Group.IsPerfect ↥X := ⟨hq.1⟩
     exact Group.IsPerfect.not_isNilpotent ↥X hP.isNilpotent
-
-private theorem odd_card_center_of_pCoreOf_two_eq_bot {G : Type} [Group G] [Finite G]
-    {X : Subgroup G} (hO2 : CFSG.Open.pCoreOf 2 X = ⊥) :
-    Odd (Nat.card (Subgroup.center ↥X)) := by
-  rw [← Nat.not_even_iff_odd]
-  intro heven
-  have hdvd : 2 ∣ Nat.card (Subgroup.center ↥X) := even_iff_two_dvd.mp heven
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 (G := Subgroup.center ↥X) hdvd
-  have hzne : (z : ↥X) ≠ 1 := by
-    intro h1
-    have hone : orderOf (z : ↥X) = 1 := orderOf_eq_one_iff.mpr h1
-    rw [Subgroup.orderOf_coe, hz] at hone
-    norm_num at hone
-  let zx : Subgroup ↥X := Subgroup.zpowers (z : ↥X)
-  have hzxcen : zx ≤ Subgroup.center ↥X := Subgroup.zpowers_le.mpr z.2
-  have : zx.Normal := Subgroup.normal_of_le_center hzxcen
-  have hzxp : IsPGroup 2 zx := IsPGroup.of_card (n := 1) (by
-    rw [show Nat.card ↥zx = orderOf (z : ↥X) from Nat.card_zpowers _, Subgroup.orderOf_coe, hz]
-    norm_num)
-  have hzxle : zx ≤ CFSG.pCore 2 ↥X :=
-    CFSG.LieType.BorelTits.le_pCore 2 (inferInstance : zx.Normal) hzxp
-  have hpbot : CFSG.pCore 2 ↥X = ⊥ := by
-    have hle : CFSG.pCore 2 ↥X ≤ X.subtype.ker :=
-      (Subgroup.map_eq_bot_iff (CFSG.pCore 2 ↥X)).mp (by simpa [CFSG.Open.pCoreOf] using hO2)
-    simpa using hle
-  have hmem : (z : ↥X) ∈ (⊥ : Subgroup ↥X) :=
-    (hzxle.trans (le_of_eq hpbot)) (Subgroup.mem_zpowers (z : ↥X))
-  exact hzne (by simpa using hmem)
-
-private theorem one_le_pRank_of_isPGroup_ne_bot {G : Type} [Group G] [Finite G]
-    {p : ℕ} [Fact p.Prime] {H : Subgroup G} (hH : IsPGroup p ↥H) (hne : H ≠ ⊥) :
-    1 ≤ CFSG.Open.pRank p H := by
-  have : Nontrivial ↥H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
-  obtain ⟨z, hz1⟩ := exists_ne (1 : ↥H)
-  have hpdvd : p ∣ Nat.card ↥H :=
-    (IsPGroup.dvd_orderOf hH hz1).trans (orderOf_dvd_natCard z)
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' p (G := ↥H) hpdvd
-  have hwp : (w : G) ^ p = 1 := by
-    rw [← orderOf_dvd_iff_pow_eq_one, Subgroup.orderOf_coe, hw]
-  have hE : CFSG.Open.IsElemAbelian p (Subgroup.zpowers (w : G)) :=
-    CFSG.Open.isElemAbelian_zpowers (p := p) hwp
-  refine CFSG.SectionRank.le_pRank (p := p) (Fact.out : p.Prime).one_lt
-    (Subgroup.zpowers_le.mpr w.2) hE ?_
-  rw [Nat.card_zpowers, Subgroup.orderOf_coe, hw, pow_one]
 
 private theorem eq_three_of_dvd_fortyEight {m : ℕ} (hdvd : m ∣ 48) (hodd : Odd m) (h3 : 3 ∣ m) :
     m = 3 := by
@@ -142,15 +98,6 @@ private theorem dvd_three_of_dvd_fortyEight_of_odd {m : ℕ} (hdvd : m ∣ 48) (
     (Nat.coprime_pow_right_iff (by norm_num) m 2).mpr (Nat.coprime_two_right.mpr hodd)
   refine hcop.dvd_of_dvd_mul_left ?_
   rwa [show 2 ^ 4 * 3 = 48 by norm_num]
-
-private theorem genFittingFStar_eq_top_of_isQuasisimple {M : Type} [Group M]
-    (hM : CFSG.Open.IsQuasisimple M) : CFSG.Open.genFittingFStar M = ⊤ := by
-  have hcomp : CFSG.Open.IsComponentOf (⊤ : Subgroup M) ⊤ :=
-    ⟨le_top, CFSG.Open.IsSubnormal.refl ⊤, hM.of_mulEquiv Subgroup.topEquiv⟩
-  have hlayer : CFSG.Open.genFittingLayer M = ⊤ := by
-    rw [CFSG.Open.genFittingLayer.eq_sSup]
-    exact eq_top_iff.mpr (le_sSup hcomp)
-  rw [CFSG.Open.genFittingFStar.eq_sup, hlayer, sup_top_eq]
 
 private theorem three_dvd_card_center_of_pCoreOf_three_ne_bot {G : Type} [Group G] [Finite G]
     {X : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥X) (hZne : pCoreOf 3 X ≠ ⊥) :
@@ -239,8 +186,8 @@ theorem pCoreOf_three_eq_bot_of_component {G : Type} [Group G] [Finite G]
       Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr inf_le_right] at hmap
   have hZpg : IsPGroup 3 ↥(pCoreOf 3 X) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 3 X
   have hNZleM : Subgroup.normalizer (pCoreOf 3 X : Set G) ≤ D.M := by
-    have hle := CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hZleP
-      (one_le_pRank_of_isPGroup_ne_bot hZpg hZne)
+    have hle := GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hZleP
+      (covfacts_gamma_one_le_pRank hZpg hZne)
     exact hle.trans hGammaM
   have hCKleM : K ⊓ Subgroup.centralizer (pCoreOf 3 X : Set G) ≤ D.M :=
     (inf_le_right.trans (Subgroup.centralizer_le_normalizer _)).trans hNZleM
@@ -323,7 +270,7 @@ theorem pCoreOf_three_eq_bot_of_component {G : Type} [Group G] [Finite G]
       hX'compC.2.2 hX'center3 hX'Lie hP'syl
   have hKleM : K ≤ D.M := by
     have hle : rankThreeGamma 1 3 P' ≤ (D.M ⊓ K).subgroupOf K := by
-      refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+      refine UniqueFourCatalog.glbCore_le_of ?_
       intro Q' hQ'P' hQ'rank x hx
       have hQ''le : Q'.map K.subtype ≤ Q ⊓ X := by
         calc Q'.map K.subtype ≤ P'.map K.subtype := Subgroup.map_mono hQ'P'
@@ -353,7 +300,7 @@ theorem pCoreOf_three_eq_bot_of_component {G : Type} [Group G] [Finite G]
           rw [h1, hqy]
           group
       have hmem : x.1 ∈ D.M :=
-        hGammaM (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+        hGammaM (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
           hQ''le hQ''rank hxnorm)
       rw [Subgroup.mem_subgroupOf]
       exact ⟨hmem, x.2⟩

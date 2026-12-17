@@ -28,20 +28,6 @@ theorem natToDual_eq_zero (f : (Fin 3 → F) →+ (Fin 3 → F))
   exact hx ((AddMonoidHom.mem_ker).mp
     (mem_of_natAct_invariant false f.ker hS ((AddMonoidHom.mem_ker).mpr hy) hy0 x))
 
-theorem eq_zero_of_dualMat_fixed {y : Fin 3 → F} (hy : ∀ g : SL3 F, dualMat g *ᵥ y = y) :
-    y = 0 := by
-  have key : ∀ i j : Fin 3, i ≠ j → y i = 0 := by
-    intro i j hij
-    have h1 := hy (rootElt i j 1)
-    rw [dualMat_rootElt_mulVec hij, add_eq_left] at h1
-    have h2 := congrFun h1 j
-    simpa using h2
-  funext k
-  fin_cases k
-  · exact key 0 1 (by decide)
-  · exact key 1 0 (by decide)
-  · exact key 2 0 (by decide)
-
 end Linear
 
 section Abstract

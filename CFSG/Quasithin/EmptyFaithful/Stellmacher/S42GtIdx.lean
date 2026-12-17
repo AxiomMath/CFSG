@@ -18,27 +18,6 @@ open CosetGeom F53 S42B1
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {α a₂ a₃ β : Geo H M}
 
-theorem card_le_two_of_sq_eq_one {B : Subgroup (Equiv.Perm (Fin 3))}
-    (hB : ∀ x ∈ B, x * x = 1) : Nat.card B ≤ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hB2 : IsPGroup 2 B := fun x => ⟨1, Subtype.ext (by simpa [pow_two] using hB x x.2)⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hB2
-  have h6 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-    rw [Nat.card_perm]
-    simp [Nat.factorial]
-  have hd : Nat.card B ∣ 6 := h6 ▸ Subgroup.card_subgroup_dvd_card B
-  by_contra hlt
-  push Not at hlt
-  have h2 : 2 ≤ n := by
-    by_contra h
-    push Not at h
-    have : n ≤ 1 := by omega
-    have h3 : 2 ^ n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
-    omega
-  have h4 : 2 ^ 2 ∣ Nat.card B := hn ▸ pow_dvd_pow 2 h2
-  have := h4.trans hd
-  omega
-
 theorem relIndex_inf_Qv_le_two (hA : F53Amalgam H M S) (hv : vtype β = true) {K : Subgroup G}
     (hK : K ≤ stab β) (hKe : IsElemAbelian 2 K) : (K ⊓ Qv β).relIndex K ≤ 2 := by
   obtain ⟨ψ, -, hψ⟩ := exists_quotHom_true hA hv
@@ -47,7 +26,7 @@ theorem relIndex_inf_Qv_le_two (hA : F53Amalgam H M S) (hv : vtype β = true) {K
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     exact hψ x
   rw [relIndex_inf_eq_card_map hker hK]
-  apply card_le_two_of_sq_eq_one
+  apply card_le_two_of_mul_self
   rintro _ ⟨a, ha, rfl⟩
   have ha2 : a * a = 1 :=
     Subtype.ext (by simpa [pow_two] using hKe.2 _ (Subgroup.mem_subgroupOf.mp ha))
@@ -66,7 +45,7 @@ theorem relIndex_Y_le_eight (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H
   obtain ⟨γ₂, γ₃, T⟩ := exists_tri hA hv' hγ₁
   have hz' : Zv α' ≤ centerOf (stab α') :=
     Zv_central_of_vtype_eq hA (hs.vβ.trans hv'.symm) hs.hz
-  have hvγ₁ : vtype γ₁ = false := vtype_false_of_nbr hv' hγ₁
+  have hvγ₁ : vtype γ₁ = false := Kleidman.F204.vtype_nbr_false hv' hγ₁
   have hsit : Sit H M S γ₁ γ₂ γ₃ α' :=
     ⟨hA, hs.h28, hs.b1, (show (graph (H ⊔ M) H M).Adj α' γ₁ from hγ₁).symm, hvγ₁,
       (bAt_eq_of_vtype_eq (hvγ₁.trans hs.vα.symm)).trans hbA, hz', T⟩
@@ -112,7 +91,7 @@ theorem relIndex_Y_le_eight (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H
     rw [hconj3, show x * y * x⁻¹ = y by rw [← hxy]; group] at this
     exact this
   have hKe : IsElemAbelian 2 (Zv γ₂ ⊓ stab α) :=
-    F7.isElemAbelian_mono (isElemAbelian_Zv hA γ₂) inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_Zv hA γ₂) inf_le_left
   have h4 : ((Zv γ₂ ⊓ stab α) ⊓ Qv α).relIndex (Zv γ₂ ⊓ stab α) ≤ 4 :=
     relIndex_le_four_of_elemAbelian (quot_stab_five hA hs.vα) inf_le_right hKe
   have h5 : (Zv γ₂ ⊓ Qv β).relIndex (Zv γ₂) ≤ 2 :=

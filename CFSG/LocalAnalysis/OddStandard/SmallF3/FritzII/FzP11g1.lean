@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY11b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,25 +13,6 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 open Subgroup CFSG.ComponentClassification.AS81 CFSG.ABGLocalTools CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {z : G} {T R : Subgroup G}
-
-private theorem fz_q8_sq :
-    ∀ g : QuaternionGroup 2, g ^ 2 = 1 ∨ g ^ 2 = QuaternionGroup.a 2 := by
-  decide +kernel
-
-private theorem fz_q8_commutator :
-    ∀ g h : QuaternionGroup 2,
-      g * h * g⁻¹ * h⁻¹ = 1 ∨ g * h * g⁻¹ * h⁻¹ = QuaternionGroup.a 2 := by
-  decide +kernel
-
-private theorem fz_q8_involution :
-    ∀ g : QuaternionGroup 2, g ^ 2 = 1 → g = 1 ∨ g = QuaternionGroup.a 2 := by
-  decide +kernel
-
-private theorem fz_card_map_mul_card_inf_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (H : Subgroup X) : Nat.card ↥(H.map f) * Nat.card ↥(H ⊓ f.ker) = Nat.card ↥H := by
-  have h := Subgroup.relIndex_mul_card (H := f.ker) (K := H)
-  rw [Subgroup.relIndex_ker, inf_comm] at h
-  exact h
 
 omit [Finite G] in
 theorem fz_g_q8_facts (hz : orderOf z = 2) (hR : Nonempty (R ≃* QuaternionGroup 2))
@@ -51,7 +35,7 @@ theorem fz_g_q8_facts (hz : orderOf z = 2) (hR : Nonempty (R ≃* QuaternionGrou
   have he2 : e ⟨z, hzR⟩ ^ 2 = 1 := by
     rw [← map_pow, hz2R, map_one]
   have heq_a2 : e ⟨z, hzR⟩ = QuaternionGroup.a 2 := by
-    rcases fz_q8_involution (e ⟨z, hzR⟩) he2 with h | h
+    rcases quaternionGroup_two_sq_eq_one (e ⟨z, hzR⟩) he2 with h | h
     · exact absurd h hgz
     · exact h
   refine ⟨hcard, ?_, ?_⟩
@@ -61,7 +45,7 @@ theorem fz_g_q8_facts (hz : orderOf z = 2) (hR : Nonempty (R ≃* QuaternionGrou
       exact R.mul_mem hx hx
     have hxpow : (⟨x ^ 2, hx2⟩ : R) = ⟨x, hx⟩ ^ 2 := Subtype.ext rfl
     have hmem : (⟨x ^ 2, hx2⟩ : R) = 1 ∨ (⟨x ^ 2, hx2⟩ : R) = ⟨z, hzR⟩ := by
-      rcases fz_q8_sq (e ⟨x, hx⟩) with h | h
+      rcases q8_sq (e ⟨x, hx⟩) with h | h
       · left
         apply e.injective
         rw [hxpow, map_pow, h, map_one]
@@ -82,7 +66,7 @@ theorem fz_g_q8_facts (hz : orderOf z = 2) (hR : Nonempty (R ≃* QuaternionGrou
         ⟨x, hx⟩ * ⟨y, hy⟩ * ⟨x, hx⟩⁻¹ * ⟨y, hy⟩⁻¹ := Subtype.ext rfl
     have hmem : (⟨x * y * x⁻¹ * y⁻¹, hxy⟩ : R) = 1 ∨
         (⟨x * y * x⁻¹ * y⁻¹, hxy⟩ : R) = ⟨z, hzR⟩ := by
-      rcases fz_q8_commutator (e ⟨x, hx⟩) (e ⟨y, hy⟩) with h | h
+      rcases q8_comm (e ⟨x, hx⟩) (e ⟨y, hy⟩) with h | h
       · left
         apply e.injective
         rw [hxypow]
@@ -132,7 +116,7 @@ theorem fz_bar_card (hz : orderOf z = 2) (hR : Nonempty (R ≃* QuaternionGroup 
     rw [← h1]
     change orderOf z = 2
     exact hz
-  have hmain := fz_card_map_mul_card_inf_ker (QuotientGroup.mk' (zpowers (zC z)))
+  have hmain := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker (QuotientGroup.mk' (zpowers (zC z)))
     (R.subgroupOf (centralizer ({z} : Set G)))
   rw [hker, hinf, hcardZ, hcardSub] at hmain
   have hmain' : Nat.card (fzBar z R) * 2 = 8 := hmain

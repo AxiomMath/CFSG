@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Perm
 public import CFSG.CGT.PushingUpLit.CGT6M.J2Five
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 public import CFSG.RankThree.PartTwo.Sec3.SectionModuleBound
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -277,7 +278,7 @@ theorem relIndex_centralizer_conj_le {V : Subgroup X} (hVn : V.Normal) (g t : X)
       _ = g * t * g⁻¹ * (g * z * g⁻¹) := by group
   calc (Subgroup.centralizer ({g * t * g⁻¹} : Set X)).relIndex V
       ≤ ((Subgroup.centralizer ({t} : Set X)).map φ).relIndex V :=
-        Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite' _ _)
     _ = ((Subgroup.centralizer ({t} : Set X)).map φ).relIndex (V.map φ) := by rw [hVφ]
     _ = (Subgroup.centralizer ({t} : Set X)).relIndex V :=
         Subgroup.relIndex_map_map_of_injective _ _ hinj
@@ -349,7 +350,7 @@ theorem four_lt_relIndex_centralizer
   calc (Subgroup.center X).relIndex V = (Subgroup.center X ⊓ V).relIndex V :=
         (Subgroup.inf_relIndex_right _ _).symm
     _ ≤ (H ⊓ V).relIndex V :=
-        Subgroup.relIndex_le_of_le_left hHZ (relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_left hHZ (relIndex_ne_zero_of_finite' _ _)
     _ = H.relIndex V := Subgroup.inf_relIndex_right _ _
     _ ≤ 2 ^ 8 := hHle
 

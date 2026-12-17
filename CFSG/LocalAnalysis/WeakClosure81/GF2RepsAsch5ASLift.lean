@@ -156,3 +156,13 @@ theorem inE_of_inFSqAS {j : ℕ} {H : Subgroup G} (hF : InFSqAS j H) : E1.InE j 
   fun _ hT => inEFor_of_inFSqAS hT hF
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.WeakClosure81

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue710a
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue710b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +50,7 @@ theorem lemma_7_10 (hII : II4_4_4_center) (hg : IG_10_32_P) (h31c : IVK_3_1c_lif
     hsupp Gs q h.ch.q_odd h.ch.q_ge hSp z' S' t' w' E₁ E₂ hz'o hz'c hz'S' hdat
   have hψ := hY G z S K₁ K₂ t u q w h hc Gs z' S' t' w' E₁ E₂ hmodel hz'o hZ' hdat hww
   have hPS : Pz S z ≤ S := (h.Pz_le_S1 hII).trans Cfg7.S1_le_S
-  have hz'2 : z' * z' = 1 := mul_self_eq_one_of_orderOf_eq_two hz'o
+  have hz'2 : z' * z' = 1 := mul_self_of_orderOf_eq_two hz'o
   refine compat7_of_psi le_sup_right hPS (h.S_inf_Oz hII) (h.z_mem_S hII) h.z_ne
     (fun s hs => Subgroup.mem_centralizer_singleton_iff.1 (h.S_le_C hII hs)) h.ch.t_mem hc.1 hz'2 hZ'
     hψ ?_

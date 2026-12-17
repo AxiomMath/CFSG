@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtRes2WBase
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WBruhat
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WGen
 public import CFSG.Quasithin.Vol2.Ch3E215MD
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -20,14 +23,14 @@ theorem psl2_bounds (h : E2.Pair X T M V g) (hchar : CharTwo X) {n : ℕ} (hn : 
       2 ^ n ≤ (V ⊓ conjSub g V).relIndex (kerIn M X ⊓ V) := by
   have hq : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
   have hVle := Ch3E213M.relIndex_le_two_pow h
-    (by rw [hq]; exact Ch3E213M.odd_two_pow_sub_one (by omega)) hcard
+    (by rw [hq]; exact Orders.odd_two_pow_sub_one (by omega)) hcard
   refine ⟨hVle, ?_⟩
   by_cases hn3 : n = 3
   · subst hn3
     obtain ⟨c, hcX, hc⟩ := h9 rfl
     obtain ⟨m, hm, hdvd, hle⟩ := Ch3E215M.exists_two_pow_le_of_orderOf h hchar hcX (ℓ := 3)
       (a := 1) Nat.prime_three (by norm_num) (by rw [hc]; norm_num)
-    have h6 : 6 ∣ m := Ch3E213M.six_dvd_of_nine_dvd_two_pow_sub_one (by simpa using hdvd)
+    have h6 : 6 ∣ m := six_dvd_of_nine_dvd_two_pow_sub_one (by simpa using hdvd)
     refine (Nat.pow_le_pow_iff_left two_ne_zero).1 ?_
     calc (2 ^ 3) ^ 2 = 2 ^ 6 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right two_pos (Nat.le_of_dvd hm h6)

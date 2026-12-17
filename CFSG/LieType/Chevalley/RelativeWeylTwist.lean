@@ -43,14 +43,6 @@ namespace CFSG.LieType.Chevalley
 open CFSG.Blueprint.Chevalley RootSpace
 open scoped RealInnerProductSpace
 
-theorem wordProd_smul {τ : Tag} (ω : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd ω • v = ω.foldr (reflect τ) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
-    rfl
-
 variable (t : TwistTag)
 
 theorem formMatrix_twist (i j : Fin t.tag.rank) :
@@ -82,7 +74,7 @@ theorem twistIsometry_weylAct (w : WeylGroup t.tag) (x : RootSpace t.tag) :
       (weylAct t.tag (weylTwist t w)).toLinearEquiv.toLinearMap ∘ₗ
         (twistIsometry t).toLinearEquiv.toLinearMap := by
     refine (basis t.tag).ext fun k => ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearIsometryEquiv.coe_toLinearEquiv, basis_apply]
     rw [weylAct_ofLattice, twistIsometry_ofLattice, twistIsometry_ofLattice, weylAct_ofLattice,
       weylTwist_smul_permLattice]
@@ -115,7 +107,7 @@ theorem twistOrbitWord_mem (i : Fin t.tag.rank) :
     (coxeterSystem t.tag).wordProd (twistOrbitWord t i) ∈ relWeylTwist t := by
   rw [mem_relWeylTwist, weylTwist_wordProd]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i k
   cases t <;> decide +kernel
 
@@ -139,3 +131,21 @@ theorem relWeylTwist_fixfree {v : RootSpace t.tag} (hv : v ∈ fixedSpace (twist
   eq_zero_of_improve (relWeylTwist t) _ (exists_improve_twist t) hv hfix
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExceptional.D4
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement Matrix
+
+public theorem smul_permLattice_of_mem
+    {w : WeylGroup TwistTag.D4.tag}
+    (hw : w ∈ relWeylTwist TwistTag.D4) (v : Fin TwistTag.D4.tag.rank → ℤ) :
+    w • permLattice TwistTag.D4.perm v = permLattice TwistTag.D4.perm (w • v) := by
+  have h := weylTwist_smul_permLattice TwistTag.D4 w v
+  rwa [(mem_relWeylTwist TwistTag.D4).1 hw] at h
+
+end CFSG.ComponentClassification.RankTwoExceptional.D4

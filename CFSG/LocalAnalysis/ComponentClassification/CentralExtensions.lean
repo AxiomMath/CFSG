@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Helpers
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.LocalAnalysis.ComponentClassification.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.TwoResidual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,12 +23,6 @@ theorem commutator_mul_center_left {G : Type*} [Group G] (left central right : G
     (show Commute central right from ((Subgroup.mem_center_iff.mp hcentral) right).symm).commutator_eq]
   simp
 
-theorem commutator_mul_center_right {G : Type*} [Group G] (left right central : G)
-    (hcentral : central ∈ Subgroup.center G) : ⁅left, right * central⁆ = ⁅left, right⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj,
-    (show Commute left central from (Subgroup.mem_center_iff.mp hcentral) left).commutator_eq]
-  simp
-
 theorem commutator_sup_central {G : Type*} [Group G] (subgroup centralSubgroup : Subgroup G)
     [centralSubgroup.Normal] (hcentral : centralSubgroup ≤ Subgroup.center G) :
     ⁅subgroup ⊔ centralSubgroup, subgroup ⊔ centralSubgroup⁆ = ⁅subgroup, subgroup⁆ := by
@@ -38,16 +34,9 @@ theorem commutator_sup_central {G : Type*} [Group G] (subgroup centralSubgroup :
     obtain ⟨rightMember, hrightMember, rightCentral, hrightCentral, rfl⟩ :=
       Subgroup.mem_sup_of_normal_right.mp hright
     rw [commutator_mul_center_left _ _ _ (hcentral hleftCentral),
-      commutator_mul_center_right _ _ _ (hcentral hrightCentral)]
+      commutatorElement_mul_of_mem_center _ _ _ (hcentral hrightCentral)]
     exact Subgroup.commutator_mem_commutator hleftMember hrightMember
   · exact Subgroup.commutator_mono le_sup_left le_sup_left
-
-theorem derived_map_eq_top {G H : Type*} [Group G] [Group H] [Group.IsPerfect H]
-    (quotient : G →* H) (hsurjective : Function.Surjective quotient) :
-    (commutator G).map quotient = ⊤ := by
-  rw [commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective quotient hsurjective]
-  exact Group.IsPerfect.commutator_eq_top
 
 theorem derived_sup_center_eq_top {G H : Type*} [Group G] [Group H]
     [Group.IsPerfect H] (quotient : G →* H) (hsurjective : Function.Surjective quotient)
@@ -78,7 +67,7 @@ theorem derived_perfect {G H : Type*} [Group G] [Group H] [Group.IsPerfect H]
   obtain ⟨rightDerived, hrightDerived, rightCentral, hrightCentral, rfl⟩ :=
     Subgroup.mem_sup_of_normal_left.mp hright
   rw [commutator_mul_center_left _ _ _ hleftCentral,
-    commutator_mul_center_right _ _ _ hrightCentral]
+    commutatorElement_mul_of_mem_center _ _ _ hrightCentral]
   exact Subgroup.commutator_mem_commutator hleftDerived hrightDerived
 
 theorem quasisimple_of_surjective {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
@@ -94,7 +83,7 @@ theorem quasisimple_of_surjective {G H : Type*} [Group G] [Group H] [Group.IsPer
         quotient element ∈ Subgroup.center H
       exact QuotientGroup.eq_one_iff _
     rw [hcomap]
-    exact Quasisimple.center_comap_of_central_kernel quotient hsurjective hcentralKernel
+    exact comap_center_eq_center quotient hsurjective hcentralKernel
   have hcentralSurjective : Function.Surjective centralQuotient :=
     (QuotientGroup.mk'_surjective _).comp hsurjective
   exact ⟨Group.IsPerfect.commutator_eq_top,

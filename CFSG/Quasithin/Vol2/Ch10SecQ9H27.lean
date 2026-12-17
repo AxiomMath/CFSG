@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H26
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H13
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H24
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -59,7 +61,7 @@ theorem inf_centralizer_ne_bot' [Finite H] {X S : Subgroup H} (hS : IsPGroup 2 S
     rw [hc, Subgroup.mem_bot] at hxc
     exact hxc
   have hX : Nat.card ↥X = 168 := by
-    rw [Nat.card_congr e.toEquiv, card_SL_three_two]
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
   have h168 : 168 ∣ Nat.card (MulAut ↥X) := by
     have h := Subgroup.card_subgroup_dvd_card ((MulAut.conj : ↥X →* MulAut ↥X).range)
     rwa [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hX] at h
@@ -90,7 +92,7 @@ theorem exists_twoSubgroup [Finite G] [Finite H] {X : Subgroup G}
     exact ⟨U ⊓ Subgroup.centralizer (φ.range : Set H), hU.to_le inf_le_left,
       inf_centralizer_ne_bot' hU hU32 hU1 e', h1, h2⟩
   · refine ⟨(CFSG.pCore 2 ↥X).map φ, CFSG.pCore_isPGroup.map φ, h, ?_, hU2⟩
-    refine le_normalizer_of_conj ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro _ ⟨x, rfl⟩ _ ⟨q, hq, rfl⟩
     exact ⟨x * q * x⁻¹, CFSG.pCore_normal.conj_mem q hq x, by rw [map_mul, map_mul, map_inv]⟩
 

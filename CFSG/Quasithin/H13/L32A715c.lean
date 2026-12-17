@@ -51,8 +51,8 @@ theorem exists_sylow_three_K
     (S.isPGroup).map _, ?_⟩
   rw [Subgroup.card_map_of_injective K.subtype_injective, Sylow.card_eq_multiplicity, hcardK]
   have h1 : (2 ^ a * 27).factorization 3 = 3 := by
-    rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply,
+    rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 2 by norm_num),
       show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.factorization_pow]
     simp [Nat.Prime.factorization_self Nat.prime_three]
@@ -75,11 +75,11 @@ theorem isXi_K (h331 : Stmt3_3_1) (hThm : Thm14_5_3) (h1222 : Stmt12_2_2)
     rw [← commutator_sup_pCoreOf_eq_o2z hP]
     exact le_sup_right
   have hZ3 : ∀ z ∈ o2z K, z ^ 3 ∈ pCoreOf 2 K := fun z hz =>
-    pow_three_mem_K hK z (o2z_le K hz)
+    pow_three_mem_K hK z (R727.o2z_le K hz)
   have hfrat : ⁅K, K⁆ ⊔ pCoreOf 2 K = l1 T L V ⊔ pCoreOf 2 K := by
     rw [commutator_sup_pCoreOf_eq_o2z hP, hL1eq]
     exact (oTwoUpper_sup_pCoreOf_eq hQZ hZ3).symm
-  refine ⟨(oTwoUpper_oTwoUpper H).symm, hTK, ?_, 3, Nat.prime_three, by norm_num,
+  refine ⟨(S15221.oTwoUpper_idem_eq H).symm, hTK, ?_, 3, Nat.prime_three, by norm_num,
     pow_three_mem_K hK, Or.inr ⟨?_, ?_⟩, ?_⟩
   ·
     have hQH : pCoreOf 2 H ≤ pCoreOf 2 (K ⊔ T) := by

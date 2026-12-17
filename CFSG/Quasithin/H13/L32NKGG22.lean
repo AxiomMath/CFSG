@@ -1,7 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NKGSp4
-public import Certificates.Certificate7102
+import Certificates.Kernel.Misc.G22W.Final
 
 public section
 
@@ -101,8 +101,6 @@ theorem decodeC_injOn {A A' : List ℕ} (hA : ValidC A) (hA' : ValidC A')
 @[expose] def g22Mats : Submonoid (Matrix (Fin 6) (Fin 6) (ZMod 2)) :=
   Submonoid.closure {decodeC gAc, decodeC gBc}
 
-theorem length_mulC (A B : List ℕ) : (mulC A B).length = B.length := List.length_map _
-
 theorem length_evalWord (w : List Bool) : (evalWord w).length = 6 := by
   induction w with
   | nil => rfl
@@ -128,14 +126,14 @@ theorem mem_g22Elems {x : List ℕ} : x ∈ g22Elems ↔ ∃ w ∈ g22Words, eva
 
 theorem validC_of_mem {x : List ℕ} (hx : x ∈ g22Elems) :
     ValidC x := by
-  have h := Certificates.certificate7102.2.2.1
+  have h := KD.G22W.cert7102_ok.2.2.1
   simp only [g22ValidCheck, List.all_eq_true, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   exact h x hx
 
 theorem mulC_mem {x : List ℕ} (hx : x ∈ g22Elems) :
     mulC gAc x ∈ g22Elems ∧ mulC gBc x ∈ g22Elems := by
-  have h := Certificates.certificate7102.2.2.2.1
+  have h := KD.G22W.cert7102_ok.2.2.2.1
   simp only [g22ClosedCheck, List.all_eq_true, Bool.and_eq_true, Std.HashSet.contains_ofList,
     List.contains_iff_mem] at h
   exact h x hx
@@ -145,7 +143,7 @@ theorem mem_g22Mats_iff (M : Matrix (Fin 6) (Fin 6) (ZMod 2)) :
   constructor
   · intro hM
     refine Submonoid.closure_induction_left (motive := fun M _ => ∃ x ∈ g22Elems, decodeC x = M)
-      ⟨oneC, Certificates.certificate7102.2.1, decodeC_oneC⟩ ?_ hM
+      ⟨oneC, KD.G22W.cert7102_ok.2.1, decodeC_oneC⟩ ?_ hM
     rintro g hg N - ⟨x, hx, rfl⟩
     rcases hg with rfl | rfl
     · exact ⟨mulC gAc x, (mulC_mem hx).1, decodeC_mulC _ _ (validC_of_mem hx).1⟩
@@ -200,7 +198,7 @@ theorem kgG22PointStabModel : KGG22PointStabModel := by
     intro x hx h
     apply vec6_inj (mulVecC_lt hx n) (code6_lt v)
     rw [← decodeC_mulVec, hvn, h]
-  have h := Certificates.certificate7102.2.2.2.2.1
+  have h := KD.G22W.cert7102_ok.2.2.2.2.1
   simp only [g22StabCheck, List.all_eq_true, List.mem_range, List.mem_filter, beq_iff_eq,
     Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, beq_eq_false_iff_ne,
     bne_eq_false_iff_eq, bne_iff_ne, ne_eq, List.any_eq_true] at h
@@ -253,7 +251,7 @@ theorem g22Mats_isometry : ∀ M ∈ g22Mats, M.transpose * g22Form * M = g22For
       _ = g22Form := by rw [hM, hN]
 
 theorem g22Elems_nodup : g22Elems.Nodup := by
-  have h := Certificates.certificate7102.2.2.2.2.2
+  have h := KD.G22W.cert7102_ok.2.2.2.2.2
   simp only [g22NodupCheck, decide_eq_true_eq] at h
   exact List.Nodup.of_map code36
     ((List.mergeSort_perm _ _).nodup_iff.mp (List.isChain_iff_pairwise.mp h).nodup)
@@ -267,7 +265,7 @@ theorem card_g22Mats : Nat.card g22Mats = 12096 := by
     decodeC_injOn (validC_of_mem hx) (validC_of_mem hy) h
   have h := Nat.card_coe_set_eq (g22Mats : Set (Matrix (Fin 6) (Fin 6) (ZMod 2)))
   rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd, List.length_map,
-    Certificates.certificate7102.1, ← hset] at h
+    KD.G22W.cert7102_ok.1, ← hset] at h
   exact h
 
 @[expose] def KGSp6Order12096 : Prop :=
@@ -288,7 +286,7 @@ theorem kgG22PointStab_of (hM : KGG22PointStabModel) (hO : KGSp6Order12096) :
   have hmul : ∀ γ δ : V ≃ₗ[ZMod 2] V, m (γ * δ) = m γ * m δ := fun γ δ => by
     simp only [hm, LinearEquiv.coe_toLinearMap_mul, LinearMap.toMatrix_mul]
   have hfix : ∀ γ : V ≃ₗ[ZMod 2] V, (m γ).mulVec (b.repr v) = b.repr v ↔ γ v = v := fun γ => by
-    rw [hm, LinearMap.toMatrix_mulVec_repr, DFunLike.coe_fn_eq, LinearEquiv.coe_coe,
+    rw [hm, LinearMap.toMatrix_mulVec_repr, DFunLike.coe_fn_eq, LinearEquiv.coe_toLinearMap,
       EmbeddingLike.apply_eq_iff_eq]
   obtain ⟨⟨z, hz⟩, hz1, huniq⟩ := (Nat.card_eq_two_iff' (1 : Z₀)).mp hZ2
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
@@ -300,7 +298,7 @@ theorem kgG22PointStab_of (hM : KGG22PointStabModel) (hO : KGSp6Order12096) :
   have hzΓv := hS (hZS hz)
   have hv' : (b.repr v : Fin 6 → ZMod 2) ≠ 0 := by
     intro h
-    exact hv ((LinearEquiv.map_eq_zero_iff b.repr).mp (Finsupp.coe_eq_zero.mp h))
+    exact hv ((LinearEquiv.map_eq_zero_iff b.repr).mp (FunLike.coe_zero_iff.mp h))
   have hmz1 : m z ≠ 1 := by
     intro h
     apply hz1'

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadPlaneDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2Conj
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLineSum
 public import CFSG.LocalAnalysis.StandardType.GGExcToralSylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 
 public section
@@ -179,16 +181,16 @@ theorem e6ThreeNotAll24NFA_of_stmts (hZa : E6PlaneCosetStmt) (hZb : E6PlaneToral
     (hT : E6PlaneWeylStmt) (hC : E6NotAll24Census) : E6ThreeNotAll24NFA := by
   intro K _ _ hK3 hK hK4 E hE hEc hED hEi hER hA24
   obtain ⟨s, u, hsE, huE, -, hs24, hu30⟩ := hC K hK3 hK hK4 E hE hEc hED hEi hER hA24
-  obtain ⟨ω, hω3, hω1⟩ := e6Line_exists_cube_root_unit hK
+  obtain ⟨ω, hω3, hω1⟩ := exists_prim_three hK
   refine ⟨ω, hω3, hω1, ?_⟩
   have hcomm : MulAut.conj s * MulAut.conj u = MulAut.conj u * MulAut.conj s :=
     congrArg Subtype.val (hE.1.is_comm.comm (⟨_, hsE⟩ : E) ⟨_, huE⟩)
   have hsu : s * u = u * s :=
-    mulAut_conj_injective_adjoint (by simpa only [map_mul] using hcomm)
+    SeitzReduction.conj_injective_adjointGroup_tail (by simpa only [map_mul] using hcomm)
   have hs3 : s ^ 3 = 1 :=
-    mulAut_conj_injective_adjoint (by rw [map_pow, map_one]; exact hE.2 _ hsE)
+    SeitzReduction.conj_injective_adjointGroup_tail (by rw [map_pow, map_one]; exact hE.2 _ hsE)
   have hu3 : u ^ 3 = 1 :=
-    mulAut_conj_injective_adjoint (by rw [map_pow, map_one]; exact hE.2 _ huE)
+    SeitzReduction.conj_injective_adjointGroup_tail (by rw [map_pow, map_one]; exact hE.2 _ huE)
   have hsu' : (s : ModGL .E6 K) * u = u * s := by
     simpa only [Subgroup.coe_mul] using congrArg Subtype.val hsu
   have hs3' : (s : ModGL .E6 K) ^ 3 = 1 := by

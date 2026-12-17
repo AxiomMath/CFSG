@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPGLQuadPhase
 public import CFSG.LocalAnalysis.StandardType.GGPGLCommForm
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormQuotMove
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 namespace TypeA
-
-theorem exists_scalar_mul_of_conjAut_eq {d : ℕ} {K : Type} [Field K] [Finite K] (hd : 0 < d)
-    {B B' : GL (Fin d) K} (h : conjAut d K B = conjAut d K B') :
-    ∃ c : Kˣ, B = GeneralLinearGroup.scalar (Fin d) c * B' := by
-  have h1 : conjAut d K (B * B'⁻¹) = 1 := by rw [map_mul, h, map_inv, mul_inv_cancel]
-  obtain ⟨c, hc⟩ := exists_scalar_of_conjAut_eq_one h1
-  obtain ⟨u, hu⟩ := exists_unit_of_scalar hd hc
-  exact ⟨u, by rw [← hu, inv_mul_cancel_right]⟩
 
 section NonToral
 
@@ -120,28 +113,6 @@ theorem false_of_noncomm_lifts (hp : p.Prime) (hp5 : 5 ≤ p) (hpK : p ∣ Nat.c
   obtain ⟨c, hc⟩ := hDact g m hm
   rw [hDsGL, hc, map_mul, conjAut_scalar, one_mul, map_mul, map_pow]
   exact Subgroup.mul_mem _ hg (Subgroup.pow_mem _ hx₀ _)
-
-omit [Finite K] in
-theorem conj_scalar_mul (D W : GL (Fin d) K) (c : Kˣ) :
-    D * (GeneralLinearGroup.scalar (Fin d) c * W) * D⁻¹ =
-      GeneralLinearGroup.scalar (Fin d) c * (D * W * D⁻¹) := by
-  rw [← mul_assoc D, ← (PGLTor.commute_scalar c D).eq]
-  simp only [mul_assoc]
-
-omit [Finite K] in
-theorem conj_inv_mem_of_conj_mem {G : Type*} [Group G] {X : Subgroup G} [Finite X] {σ : G}
-    (hσ : ∀ x ∈ X, σ * x * σ⁻¹ ∈ X) : ∀ x ∈ X, σ⁻¹ * x * σ ∈ X := by
-  have hle : X.map (MulAut.conj σ).toMonoidHom ≤ X := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact hσ x hx
-  have heq := Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj σ).injective).ge
-  intro x hx
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have hyx' : x = σ * y * σ⁻¹ := by rw [← hyx]; rfl
-  rw [hyx', show σ⁻¹ * (σ * y * σ⁻¹) * σ = y by group]
-  exact hy
 
 theorem exists_cube_of_not_cube {l : Kˣ} (hl : ¬ ∃ c : Kˣ, c ^ 3 = l) (z : Kˣ) :
     ∃ j < 3, ∃ μ : Kˣ, μ ^ 3 = z * l ^ j := by

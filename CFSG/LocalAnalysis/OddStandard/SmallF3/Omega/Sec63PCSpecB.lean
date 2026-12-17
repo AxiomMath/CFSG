@@ -47,7 +47,7 @@ theorem innerOK_fact {A₀ : Subgroup (Equiv.Perm (Fin n))} {pg : Array Table}
   have hcA : tp n d.c ∈ A₀ := (hD.sift _ _ hc).1 hsc
   have hct : tp n d.c * tg * (tp n d.c)⁻¹ = tp n d.b := by
     rw [mul_inv_eq_iff_eq_mul]
-    exact (tblEq_iff_eq (Rep.compT hc ht) (Rep.compT hb hc)).1 heq
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT hc ht) (Rep.compT hb hc)).1 heq
   have hcent : Nat.card ↥(genOf n [l₁, l₂] ⊓ centralizer ({tp n d.b} : Set (Equiv.Perm (Fin n))) ⊓
       centralizer ((((genOf n [l₁, l₂]).map (MulAut.conj (tp n d.c)).toMonoidHom :
         Subgroup (Equiv.Perm (Fin n)))) : Set (Equiv.Perm (Fin n)))) ≤ 2 := by
@@ -69,7 +69,7 @@ theorem innerOK_fact {A₀ : Subgroup (Equiv.Perm (Fin n))} {pg : Array Table}
         ((genOf n [l₁, l₂]).map (MulAut.conj (tp n d.c)).toMonoidHom : Subgroup _) := by
       intro l hl
       have hlp := hg2 l hl
-      rw [rep_unique (rep_tp (by
+      rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (by
         rcases List.mem_pair.mp hl with rfl | rfl
         · exact hp1
         · exact hp2)) (rep_conjT hc hci (rep_tp hlp))]

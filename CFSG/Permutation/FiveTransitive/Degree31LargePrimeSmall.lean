@@ -110,9 +110,9 @@ theorem not_dvd_five_fixer
   have hcorder : orderOf c = p := orderOf_complementPerm X P r hp hr
   have hcprime : Nat.Prime (orderOf c) := by rw [hcorder]; exact hp
   obtain ⟨m,hm⟩ := Equiv.Perm.cycleType_prime_order hcprime
-  have hcsupport : c.support = Finset.univ := by
+  have hcsupport : c.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support,Finset.mem_univ,iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff,Finset.mem_univ,iff_true]
     exact complementPerm_fixedPointFree X P r x
   have hFCcard : Fintype.card FC = 2 * p := by
     rw [← Nat.card_eq_fintype_card]
@@ -123,7 +123,7 @@ theorem not_dvd_five_fixer
     rcases hcases with rfl | rfl <;> norm_num
   have hshape : Fintype.card FC = p * c.cycleType.card := by
     calc
-      _ = c.support.card := by rw [hcsupport,Finset.card_univ]
+      _ = c.supportFinset.card := by rw [hcsupport,Finset.card_univ]
       _ = c.cycleType.sum := c.sum_cycleType.symm
       _ = _ := by
         rw [hm,hcorder]

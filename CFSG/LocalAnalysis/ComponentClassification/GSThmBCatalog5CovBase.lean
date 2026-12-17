@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrders
 public import CFSG.GH74.KGroups.Cover
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,8 +22,8 @@ theorem card_of_smallQ {Y : Type} [Group Y] (h : SmallQ Y) :
     (∃ q, Nat.card Y = Open.ordA 1 q) ∨ Nat.card Y = 2520 := by
   rcases h with ⟨p, f, -, hp2, -, -, hm⟩ | ⟨⟨e⟩⟩
   · exact Or.inl ⟨p ^ f, (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hm)).1 rfl⟩
-  · exact Or.inr ((Nat.card_congr e.toEquiv).trans card_alternatingGroup_seven)
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm)).1 rfl⟩
+  · exact Or.inr ((Nat.card_congr e.toEquiv).trans card_alt7)
 
 theorem ordA_one_ne_of_lt {N B : ℕ} (hB : 2 * (N + 1) ≤ B * (B ^ 2 - 1))
     (hsmall : ∀ m < B, m * (m ^ 2 - 1) / Nat.gcd 2 (m - 1) ≠ N) (m : ℕ) :
@@ -34,7 +38,7 @@ theorem ordA_one_ne_of_lt {N B : ℕ} (hB : 2 * (N + 1) ≤ B * (B ^ 2 - 1))
     have hX : 2 * (N + 1) ≤ m * (m ^ 2 - 1) := by
       refine hB.trans (Nat.mul_le_mul hm (Nat.sub_le_sub_right ?_ 1))
       exact Nat.pow_le_pow_left hm 2
-    exact (lt_div_of_mul_succ_le hg hle hX).ne'
+    exact (lt_div_aux hg hle hX).ne'
 
 theorem false_of_component_top {G : Type} [Group G] [IsSimpleGroup G]
     (hnc : ∃ a b : G, a * b ≠ b * a) {M : Subgroup G}
@@ -52,7 +56,7 @@ theorem false_of_component_top {G : Type} [Group G] [IsSimpleGroup G]
     rw [hGZ] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (MulEquiv.injective _)).1 h1
   have hMtop : M = ⊤ := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups htopq hc.2 with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center htopq hc.2 with
       h | h
     · rw [← Subgroup.map_subgroupOf_eq_of_le (le_top : M ≤ ⊤), h, ← MonoidHom.range_eq_map,
         Subgroup.range_subtype]
@@ -113,16 +117,6 @@ theorem mul_self_mem_center_of_inner {L : Type*} [Group L] (α : MulAut L) (hα 
   rw [hY, hY] at h1
   calc y * (Y * Y) = (Y * (Y * y * Y⁻¹) * Y⁻¹) * (Y * Y) := by rw [h1]
     _ = Y * Y * y := by group
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {a g : G} (ha : a * a = 1)
-    (hg : g ∈ zpowers a) : g = 1 ∨ g = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 section Semi
 
@@ -195,7 +189,7 @@ theorem centralizer_Lsub (hα : α * α = 1) (hout : ∀ n : L, ¬ ∀ y, α y =
       apply SemidirectProduct.inl_injective (φ := (zpowers α).subtype)
       rw [← conj_inl, ← h1]
       group
-    rcases eq_one_or_eq_of_mem_zpowers hα x.right.2 with h | h
+    rcases mem_zpowers_involution hα x.right.2 with h | h
     · have hr : x.right = 1 := Subtype.ext h
       refine ⟨x.left, ?_, ?_⟩
       · rw [SetLike.mem_coe, mem_center_iff]

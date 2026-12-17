@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCfg
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgForward
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,12 +26,12 @@ theorem center_eq_bot_of_isTypeEps {X : Type} [Group X] (h : IsTypeEps X) :
     Subgroup.center X = ⊥ := by
   obtain ⟨p, f, hp, -, hf, ⟨-, ⟨ψ⟩⟩ | ⟨-, hq2, ⟨ψ⟩⟩⟩ := h
   · obtain ⟨φ⟩ := nonempty_projSL_mulEquiv 3 (GaloisField p f)
-    exact center_eq_bot_of_mulEquiv (ψ.trans φ)
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot le_rfl)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (ψ.trans φ)
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' le_rfl)
   · have hK : UnitaryFieldData p f (GaloisField p (2 * f)) :=
       ⟨hp.out, hf, GaloisField.card p (2 * f) (by omega)⟩
     obtain ⟨φ⟩ := nonempty_unitaryPSU_mulEquiv_projSU hK
-    exact center_eq_bot_of_mulEquiv (ψ.trans φ.symm) (center_unitaryPSU_three_eq_bot hK hq2)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (ψ.trans φ.symm) (center_unitaryPSU_three_eq_bot hK hq2)
 
 section Cfg
 
@@ -41,7 +44,7 @@ theorem inf_center_eq_bot_eps {L K' : Subgroup G} (hK'L : K' ≤ L) (hK'q : IsQu
   set e : K'.subgroupOf L ≃* K' := Subgroup.subgroupOfEquivOfLe hK'L
   exact inf_eq_bot_of_center_eq_bot (Γ := L)
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hK'q)
-    (center_eq_bot_of_mulEquiv (quotPCoreTwoCongr e) (center_eq_bot_of_isTypeEps hK'type)) le_rfl
+    (GorensteinWalter.center_eq_bot_of_mulEquiv (quotPCoreTwoCongr e) (center_eq_bot_of_isTypeEps hK'type)) le_rfl
     hZ
 
 theorem cfgSEps_of (hθ : aschbacherSolvableCore 3 G = ⊥)

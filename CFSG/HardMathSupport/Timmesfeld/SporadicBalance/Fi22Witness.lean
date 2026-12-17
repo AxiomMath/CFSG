@@ -3,7 +3,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22WitnessBase1
 
-public import Certificates.Certificate13620
+import Certificates.Kernel.Fi22Cls.Final
 
 public section
 
@@ -28,7 +28,7 @@ theorem classify_parts :
       tabMul par L globRep[k]! (tabMul par L globRep[k]! globRep[k]!) = 0 ∧
       2187 ≤ tabComm par L nS globRep[k]!) ∧
     tabComm par L nS globRep[0]! = 2187 := by
-  have h := Certificates.certificate13620
+  have h := CertificateChecks.KernelFi22Cls.classifyOK_true
   unfold classifyOK classifyCore at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq] at h

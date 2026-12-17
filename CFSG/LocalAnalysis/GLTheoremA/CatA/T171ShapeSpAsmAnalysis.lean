@@ -10,6 +10,7 @@ import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ConstrainedGen
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsAlt
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsHatSixCore
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCOut
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -47,12 +48,12 @@ theorem sympCompMatrixAnalysis_of (hD : SympComponentDescent)
     SympCompMatrixAnalysis := by
   intro G _ _ p L J A d b m n K _ _ x y θ hS hKcard hm2 hx hy hxp hyp hxy hbz hbJ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have : NeZero m := ⟨by omega⟩
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hx1 : x ≠ 1 := by
     rintro rfl
     have hx0 : LargeEvenInduces θ (fun l l' : ↥L => (l' : G) = d⁻¹ * (l : G) * d)
@@ -129,7 +130,7 @@ theorem sympCompMatrixAnalysis_of (hD : SympComponentDescent)
       exact hmem'
     have hinnerJ : CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J b hS.b_norm ∈
         CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple p J) :=
-      (congr_mem_inner_iff e _).mp hinner'
+      (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e _).mp hinner'
     exact (CFSG.LocalAnalysis.GLTheoremA.MI.indAut_mem_inner_iff hS.prime hS.pcomp
       hS.b_norm).mp hinnerJ
 

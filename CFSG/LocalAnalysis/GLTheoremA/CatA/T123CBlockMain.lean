@@ -41,9 +41,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 import CFSG.RankThree.PartOne.S12.Sec1322Fin
 import CFSG.RankThree.PartOne.S12.Sec136Inputs
@@ -52,6 +50,7 @@ import CFSG.RankThree.PartOne.S12.Sec136Setup
 import CFSG.RankThree.PartOne.S12.Sec138Loc
 import CFSG.RankThree.PartOne.S12.Sec141Row
 import CFSG.RankThree.PartOne.S12.Sec1511Y3
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -109,18 +108,11 @@ theorem blockAt_of_omegaMinus_model {p m f : ℕ} {T : Type} [Group T]
       (CFSG.RankThree.PartOne.KFR4.orthDerivedEquivProj hnd).symm)
     (innerBlockAt_orthDerived _ hnd hp hp2 (by rwa [hK]))
 
-private theorem primePower_p_eq_two {q : TauCeti.PrimePower} {j : ℕ} (hq : q.card = 2 ^ j) :
-    q.p = 2 := by
-  have h1 : q.p ∣ 2 ^ j := by
-    rw [← hq, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp (q.prime_p.dvd_of_dvd_pow h1)
-
 theorem blockAt_of_typeD {p r j : ℕ} {T : Type} [Group T] {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.D r q).Valid)
     (e : T ≃* TauCeti.ValidLieTypeIndex.Group ⟨.D r q, hv⟩) (hr : 5 ≤ r) (hq : q.card = 2 ^ j)
     (hp : p.Prime) (hp2 : p ≠ 2) (hdvd : p ∣ q.card + 1) : InnerBlockAt p T ∧ FieldBlockAt p T := by
-  have hq2 := primePower_p_eq_two hq
+  have hq2 := I137C3.Core3Arith.primePower_p_eq_two_of_card hq
   have hM := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv e
   rw [hq2] at hM
   refine blockAt_of_omegaPlus_model hM hr hp hp2 ?_
@@ -130,7 +122,7 @@ theorem blockAt_of_typeTwistedD {p r j : ℕ} {T : Type} [Group T] {q : TauCeti.
     (hv : (TauCeti.LieTypeIndex.twistedD r q).Valid)
     (e : T ≃* TauCeti.ValidLieTypeIndex.Group ⟨.twistedD r q, hv⟩) (hq : q.card = 2 ^ j)
     (hp : p.Prime) (hp2 : p ≠ 2) (hdvd : p ∣ q.card + 1) : InnerBlockAt p T ∧ FieldBlockAt p T := by
-  have hq2 := primePower_p_eq_two hq
+  have hq2 := I137C3.Core3Arith.primePower_p_eq_two_of_card hq
   have hM := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv e
   rw [hq2] at hM
   refine blockAt_of_omegaMinus_model hM hp hp2 ?_
@@ -139,22 +131,6 @@ theorem blockAt_of_typeTwistedD {p r j : ℕ} {T : Type} [Group T] {q : TauCeti.
 end Models
 
 section Index
-
-private theorem exists_typeA_of_isLnEps {i : TauCeti.CFSGIndex} {m q : ℕ}
-    (h : onLie (isLnEps m q true) i) :
-    ∃ (r : ℕ) (qq : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A r qq).Valid),
-      r + 1 = m ∧ qq.card = q ∧ i = TauCeti.CFSGIndex.lie ⟨.A r qq, hv⟩ := by
-  cases i with
-  | cyclic l hl => simp [onLie] at h
-  | alternating a ha => simp [onLie] at h
-  | sporadic s => simp [onLie] at h
-  | lie idx =>
-    obtain ⟨d, hv⟩ := idx
-    cases d with
-    | A r qq =>
-      have h' : r + 1 = m ∧ qq.card = q := h
-      exact ⟨r, qq, hv, h'.1, h'.2, rfl⟩
-    | _ => simp [onLie, isLnEps] at h
 
 private theorem exists_typeD_of_isOmP {i : TauCeti.CFSGIndex} {m q : ℕ} (h : isOmP m q i) :
     ∃ (qq : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D m qq).Valid),
@@ -190,14 +166,6 @@ private theorem exists_typeTwistedD_of_isOmM {i : TauCeti.CFSGIndex} {m q : ℕ}
 private theorem one_le_of_valid_A {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A r q).Valid) : 1 ≤ r :=
   ((TauCeti.LieTypeIndex.inStandardRange_iff _).mp ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1).1
-
-private theorem four_le_of_valid_D {r : ℕ} {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.D r q).Valid) : 4 ≤ r :=
-  (TauCeti.LieTypeIndex.inStandardRange_iff _).mp ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
-
-private theorem four_le_of_valid_twistedD {r : ℕ} {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.twistedD r q).Valid) : 4 ≤ r :=
-  (TauCeti.LieTypeIndex.inStandardRange_iff _).mp ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
 
 private theorem blockAt_of_isLnA {p m q : ℕ} {T : Type} [Group T] (h : catalogIs T (isLnA m q))
     (hm : 3 ≤ m) (hsmall : m ≤ 4 → q ≠ 2) (hp : p.Prime) (hp2 : p ≠ 2) (hdvd : p ∣ q + 1) :

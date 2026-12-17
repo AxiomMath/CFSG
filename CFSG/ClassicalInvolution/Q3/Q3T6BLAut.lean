@@ -23,10 +23,6 @@ private theorem laut_aux : ∀ g : Matrix (Fin 2) (Fin 2) (ZMod 3), g.det = 2 �
         h₁ = h₂ ∨ h₁ = -h₂ := by
   decide +kernel
 
-private theorem gl_center_iff' (g : GL (Fin 2) (ZMod 3)) :
-    conjAut g = 1 ↔ g = 1 ∨ g = -1 := by
-  rw [← MonoidHom.mem_ker, conjAut3_ker, Aut.mem_center_gl3_iff]
-
 private theorem gl_eq_or_neg_iff (u v : GL (Fin 2) (ZMod 3)) :
     (u = v ∨ u = -v) ↔ ((u : 𝕄) = v ∨
       (u : 𝕄) = -v) := by
@@ -75,7 +71,7 @@ theorem eq_of_commuting_involutions_inn3 (τ α₁ α₂ : MulAut SL(2, ZMod 3))
   have hdet2 : (k₂ : 𝕄).det = 1 := b₂.2
   have hg2 : (g : 𝕄) * g = 1 ∨ (g : 𝕄) * g = -1 := by
     have h1 : g * g = 1 ∨ g * g = -1 := by
-      rw [← gl_center_iff', map_mul]
+      rw [← gl_center_iff, map_mul]
       exact hτ2
     rcases h1 with h' | h'
     · left
@@ -86,7 +82,7 @@ theorem eq_of_commuting_involutions_inn3 (τ α₁ α₂ : MulAut SL(2, ZMod 3))
       ((k : 𝕄) * k = 1 ∨ (k : 𝕄) * k = -1) := by
     intro k hk
     have h1 : k * k = 1 ∨ k * k = -1 := by
-      rw [← gl_center_iff', map_mul]
+      rw [← gl_center_iff, map_mul]
       exact hk
     rcases h1 with h' | h'
     · left
@@ -97,7 +93,7 @@ theorem eq_of_commuting_involutions_inn3 (τ α₁ α₂ : MulAut SL(2, ZMod 3))
       ¬ ((k : 𝕄) = 1 ∨ (k : 𝕄) = -1) := by
     intro k hk hcon
     apply hk
-    rw [gl_center_iff']
+    rw [gl_center_iff]
     rcases hcon with h' | h'
     · left
       exact Units.ext (by simpa using h')
@@ -113,7 +109,7 @@ theorem eq_of_commuting_involutions_inn3 (τ α₁ α₂ : MulAut SL(2, ZMod 3))
     have h1' : conjAut ((g * k)⁻¹ * (k * g)) = 1 := by
       rw [map_mul, map_inv, h1]
       exact inv_mul_cancel _
-    rcases (gl_center_iff' _).mp h1' with h2 | h2
+    rcases (gl_center_iff _).mp h1' with h2 | h2
     · left
       have : k * g = g * k := by
         calc k * g = (g * k) * ((g * k)⁻¹ * (k * g)) := by group
@@ -132,7 +128,7 @@ theorem eq_of_commuting_involutions_inn3 (τ α₁ α₂ : MulAut SL(2, ZMod 3))
   rcases hfin with h' | h'
   · rw [h']
   · rw [h']
-    have h0 : conjAut (-1 : GL (Fin 2) (ZMod 3)) = 1 := (gl_center_iff' _).mpr (Or.inr rfl)
+    have h0 : conjAut (-1 : GL (Fin 2) (ZMod 3)) = 1 := (gl_center_iff _).mpr (Or.inr rfl)
     calc conjAut (-k₂) = conjAut ((-1) * k₂) := by rw [neg_one_mul]
       _ = conjAut k₂ := by rw [map_mul, h0, one_mul]
 

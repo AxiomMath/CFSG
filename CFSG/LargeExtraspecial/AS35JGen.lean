@@ -46,15 +46,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq_self_of_mem {H : Subgroup G} {k : G} (hk : k ∈ H) :
-    H.map (MulAut.conj k).toMonoidHom = H := by
-  refine le_antisymm ?_ fun x hx => ⟨k⁻¹ * x * k, H.mul_mem (H.mul_mem (H.inv_mem hk) hx) hk, ?_⟩
-  · rintro _ ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact H.mul_mem (H.mul_mem hk hy) (H.inv_mem hk)
-  · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem commute_of_weaklyClosed [Finite G] {T R : Subgroup G} (hT : IsPGroup 2 T) (hRT : R ≤ T)
     {a : G} (haR : ∀ r ∈ R, r * a = a * r)
     (hwc : ∀ g ∈ T, (∀ r ∈ R, r * (g * a * g⁻¹) = g * a * g⁻¹ * r) → g * a * g⁻¹ = a) :

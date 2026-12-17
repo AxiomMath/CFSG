@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Transport
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift2
 public import CFSG.LocalAnalysis.GLTheoremA.S8.ONFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -43,7 +45,7 @@ theorem KProfile.not_abelian (h : KProfile Y) {A : Subgroup Y} (hA : Nat.card A 
 theorem KProfile.card_le (h : KProfile Y) {E : Subgroup Y} (hE : IsElemAbelian 3 E) :
     Nat.card E ≤ 3 ^ 4 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp := isPGroup_of_isElemAbelian hE
+  have hp := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   have hle := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.card_le_of_isPGroup hp
   rw [h.card3] at hle
   obtain ⟨k, hk⟩ := hp.exists_card_eq
@@ -52,7 +54,7 @@ theorem KProfile.card_le (h : KProfile Y) {E : Subgroup Y} (hE : IsElemAbelian 3
   have h1 : 4 < k := (Nat.pow_lt_pow_iff_right (by norm_num)).1 (hk ▸ hlt)
   have h2 : k ≤ 5 := (Nat.pow_le_pow_iff_right (by norm_num)).1 (hk ▸ hle)
   obtain ⟨a, ha, b, hb, hab⟩ := h.not_abelian (A := E) (by rw [hk, show k = 5 by omega])
-  exact hab (isElemAbelian_commute hE ha hb)
+  exact hab (RankThreeUC.S15.tiPair_comm hE ha hb)
 
 theorem exists_nonab_of_normalizing (h5 : (Nat.card Y).factorization 3 = 5) {F : Subgroup Y}
     (hF : IsElemAbelian 3 F) (hF4 : Nat.card F = 3 ^ 4) {σ : Y}
@@ -66,11 +68,11 @@ theorem exists_nonab_of_normalizing (h5 : (Nat.card Y).factorization 3 = 5) {F :
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers]; exact hj)
   have hzN : Subgroup.zpowers σ ≤ Subgroup.normalizer (F : Set Y) := Subgroup.zpowers_le.2 hσ
   have hP3 : IsPGroup 3 ↥(F ⊔ Subgroup.zpowers σ) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_of_isElemAbelian hF) hz3 hzN
+    IsPGroup.to_sup_of_normal_left' (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF) hz3 hzN
   have hle := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.card_le_of_isPGroup hP3
   rw [h5] at hle
   have hσF : σ ∉ F := fun hmem =>
-    hσc (Subgroup.mem_centralizer_iff.2 fun h hh => isElemAbelian_commute hF hh hmem)
+    hσc (Subgroup.mem_centralizer_iff.2 fun h hh => RankThreeUC.S15.tiPair_comm hF hh hmem)
   obtain ⟨j, hj⟩ := hP3.exists_card_eq
   have hFP : F ≤ F ⊔ Subgroup.zpowers σ := le_sup_left
   have h4j : 4 ≤ j := by
@@ -93,14 +95,6 @@ theorem exists_nonab_of_normalizing (h5 : (Nat.card Y).factorization 3 = 5) {F :
   intro f hf
   exact (hcon f (Subgroup.mem_sup_left hf)).symm
 
-theorem mem_normalizer_of_forall_conj_mem {H : Subgroup Y} {x : Y}
-    (h : ∀ y ∈ H, x * y * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-
 theorem isElemAbelian_range_three {H : Type*} [Group H] {k : ℕ}
     (φ : Multiplicative (Fin k → ZMod 3) →* H) : IsElemAbelian 3 φ.range :=
   CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.isElemAbelian_range φ
@@ -109,23 +103,6 @@ theorem card_range_three {H : Type*} [Group H] {k : ℕ}
     (φ : Multiplicative (Fin k → ZMod 3) →* H) (hφ : Function.Injective φ) :
     Nat.card φ.range = 3 ^ k :=
   CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.card_range_of_injective φ hφ
-
-theorem map_le_normalizer_of_le {J H : Type*} [Group J] [Group H] (ι : J →* H) {W P : Subgroup J}
-    (hWP : W ≤ Subgroup.normalizer (P : Set J)) :
-    W.map ι ≤ Subgroup.normalizer ((P.map ι : Subgroup H) : Set H) := by
-  rintro _ ⟨w, hw, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    exact ⟨w * p * w⁻¹, (Subgroup.mem_normalizer_iff.1 (hWP hw) p).1 hp, by simp⟩
-  · rintro ⟨p', hp', hy⟩
-    refine ⟨w⁻¹ * p' * w, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (hWP (W.inv_mem hw)) p').1 hp'
-      simpa using this
-    · have h : ι p' = ι w * y * (ι w)⁻¹ := hy
-      calc ι (w⁻¹ * p' * w) = (ι w)⁻¹ * ι p' * ι w := by simp
-        _ = y := by rw [h]; group
 
 theorem KProfile.of_mulEquiv {Y' : Type} [Group Y'] [Finite Y'] (e : Y ≃* Y') (h : KProfile Y) :
     KProfile Y' where
@@ -140,9 +117,9 @@ theorem KProfile.of_mulEquiv {Y' : Type} [Group Y'] [Finite Y'] (e : Y ≃* Y') 
       simpa [map_mul] using hc
   e27 := by
     obtain ⟨E, U, hE, hEc, hU, hU1, hEU⟩ := h.e27
-    refine ⟨E.map e.toMonoidHom, U.map e.toMonoidHom, S8.L84.isElemAbelian_map _ hE, ?_, hU.map _,
+    refine ⟨E.map e.toMonoidHom, U.map e.toMonoidHom, SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hE, ?_, hU.map _,
       fun hb => hU1 ((Subgroup.map_eq_bot_iff_of_injective U e.injective).1 hb),
-      map_le_normalizer_of_le _ hEU⟩
+      transfer_normalizer _ hEU⟩
     rw [Subgroup.card_map_of_injective e.injective, hEc]
 
 theorem KProfile.of_subgroup {Z : Type} [Group Z] [Finite Z] (A : Subgroup Z)
@@ -157,7 +134,7 @@ theorem KProfile.of_subgroup {Z : Type} [Group Z] [Finite Z] (A : Subgroup Z)
     ⟨a, hPA ha⟩, Subgroup.mem_subgroupOf.2 ha, ⟨b, hPA hb⟩, Subgroup.mem_subgroupOf.2 hb,
     fun hc => hab (congrArg Subtype.val hc)⟩
   e27 := by
-    refine ⟨E.subgroupOf A, U.subgroupOf A, isElemAbelian_subgroupOf hE,
+    refine ⟨E.subgroupOf A, U.subgroupOf A, RankThreeTheoremC.thg_isElemAbelian_subgroupOf hE,
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEA).toEquiv).trans hEc,
       hU.of_equiv (Subgroup.subgroupOfEquivOfLe hUA).symm, ?_, ?_⟩
     · intro hbot
@@ -179,16 +156,11 @@ section KLevel
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_dvd_card_primeCore (K : Subgroup G) : ¬ 3 ∣ Nat.card (GLAPPrimeCore 3 ↥K) := by
-  have h := not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
-  unfold GLAPPrimeCoreOf at h
-  rwa [Subgroup.card_map_of_injective K.subtype_injective] at h
-
 abbrev piK (K : Subgroup G) : ↥K →* PQuot 3 K := QuotientGroup.mk' (GLAPPrimeCore 3 ↥K)
 
 theorem not_dvd_card_ker_piK (K : Subgroup G) : ¬ 3 ∣ Nat.card (piK K).ker := by
   rw [QuotientGroup.ker_mk']
-  exact not_dvd_card_primeCore K
+  exact I113.not_dvd_card_glaPPrimeCore K
 
 theorem piK_injective (K : Subgroup G) {W : Subgroup ↥K} (hW : IsPGroup 3 W) :
     Function.Injective ((piK K).comp W.subtype) :=
@@ -209,13 +181,13 @@ theorem rank_le_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K)) {W : Sub
     (hWK : W ≤ K) (hW : IsElemAbelian 3 W) : Nat.card W ≤ 3 ^ 4 := by
   set π := piK K
   let W' : Subgroup ↥K := W.subgroupOf K
-  have hW' : IsElemAbelian 3 W' := isElemAbelian_subgroupOf hW
-  have hinj := piK_injective K (isPGroup_of_isElemAbelian hW')
+  have hW' : IsElemAbelian 3 W' := RankThreeTheoremC.thg_isElemAbelian_subgroupOf hW
+  have hinj := piK_injective K (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hW')
   have hcard : Nat.card W = Nat.card (W'.map π) :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWK).toEquiv).symm.trans
       (card_eq_of_injective_comp_subtype π hinj)
   rw [hcard]
-  exact hp.card_le (S8.L84.isElemAbelian_map π hW')
+  exact hp.card_le (SignalizerFunctorTheorem.Quadratic.lift_elem_map π hW')
 
 omit [Finite G] in
 theorem sup_primeCore_eq_top {K K₀ : Subgroup G} (hK₀ : K₀ ≤ K)
@@ -255,14 +227,14 @@ theorem cover_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K)) {K₀ : Su
     show π j = π x
     rw [← hjc, map_mul, hπc, mul_one]
   obtain ⟨W, P, hW3, hWmap, hWinj, hP2, hPmap, hWP⟩ := exists_lift_normalizing π₀ hker
-    (isPGroup_of_isElemAbelian hE) hU (hrange ▸ le_top) (hrange ▸ le_top) hEU
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hU (hrange ▸ le_top) (hrange ▸ le_top) hEU
   set ι : ↥J →* G := K.subtype.comp J.subtype with hι
   have hιinj : Function.Injective ι := K.subtype_injective.comp J.subtype_injective
-  refine ⟨W.map ι, P.map ι, ?_, ?_, ?_, ?_, hP2.map ι, ?_, map_le_normalizer_of_le ι hWP⟩
+  refine ⟨W.map ι, P.map ι, ?_, ?_, ?_, ?_, hP2.map ι, ?_, transfer_normalizer ι hWP⟩
   · rintro _ ⟨w, -, rfl⟩
     exact Subgroup.mem_subgroupOf.1 w.2
   · have h1 : IsElemAbelian 3 W := isElemAbelian_of_injective_comp_subtype π₀ hWinj (hWmap ▸ hE)
-    exact S8.L84.isElemAbelian_map ι h1
+    exact SignalizerFunctorTheorem.Quadratic.lift_elem_map ι h1
   · rw [Subgroup.card_map_of_injective hιinj, card_eq_of_injective_comp_subtype π₀ hWinj, hWmap,
       hEc]
   · rintro _ ⟨p, -, rfl⟩

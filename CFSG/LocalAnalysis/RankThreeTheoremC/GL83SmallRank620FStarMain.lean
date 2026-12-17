@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank620FStar
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
 
 public section
 
@@ -38,13 +40,6 @@ private theorem Data620.fsm_exists_mul (h : Data620 M B H S K z b f) {a : G} (ha
   simpa using S.mul_mem haS (S.inv_mem (h.core_le ho))
 
 omit [Finite G] in
-private theorem fsm_le_normalizer_map {H : Subgroup G} (L : Subgroup ↥H) [L.Normal] :
-    H ≤ normalizer ((L.map H.subtype : Subgroup G) : Set G) := by
-  have hsub : (L.map H.subtype).subgroupOf H = L :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective L
-  exact (normal_subgroupOf_iff_le_normalizer (map_subtype_le L)).1 (by rw [hsub]; infer_instance)
-
-omit [Finite G] in
 private theorem fsm_mk_comm_iff {H O : Subgroup G} {N : Subgroup ↥H} [N.Normal]
     (hN : ∀ g : ↥H, g ∈ N ↔ (g : G) ∈ O) (y k : ↥H) :
     QuotientGroup.mk' N y * QuotientGroup.mk' N k =
@@ -74,12 +69,6 @@ private theorem Data620.fsm_exists_equiv (h : Data620 M B H S K z b f) {N : Subg
       ((QuotientGroup.quotientMulEquivOfEq hker).trans
         (QuotientGroup.quotientKerEquivOfSurjective f h.f_surj)))⟩
 
-private theorem fsm_isSimpleGroup_GL32 : IsSimpleGroup GL32 := by
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-      (Or.inl le_rfl)).2.1
-  exact L32Insp.pslEquiv.symm.isSimpleGroup
-
 private theorem fsm_GL32_noncomm : ∃ a c : GL32, a * c ≠ c * a := by
   refine ⟨L32Insp.tL, L32Insp.l₀, fun hcomm => ?_⟩
   have h1 : L32Insp.tL * L32Insp.l₀ * L32Insp.tL⁻¹ = L32Insp.l₀ := by
@@ -96,7 +85,7 @@ private theorem fsm_GL32_noncomm : ∃ a c : GL32, a * c ≠ c * a := by
 
 private theorem fsm_Kb_facts {Y : Type*} [Group Y] {Kb : Subgroup Y} (e : ↥Kb ≃* GL32) :
     IsSimpleGroup ↥Kb ∧ (∃ a ∈ Kb, ∃ c ∈ Kb, a * c ≠ c * a) ∧ 3 ∣ Nat.card Kb := by
-  have := fsm_isSimpleGroup_GL32
+  have := HardMathSupport.Meierfrankenfeld.AGL81.I542.isSimpleGroup_gl32
   refine ⟨e.isSimpleGroup, ?_, ?_⟩
   · obtain ⟨a, c, hac⟩ := fsm_GL32_noncomm
     refine ⟨(e.symm a : Y), (e.symm a).2, (e.symm c : Y), (e.symm c).2, fun hcomm => hac ?_⟩
@@ -169,7 +158,7 @@ private theorem Data620.fsm_primeCore (h : Data620 M B H S K z b f) {N : Subgrou
       map_comap_eq_self_of_surjective hsurj, QuotientGroup.ker_mk'] at h1
     exact h1.symm
   have hle := h.primeCore_le ((N₁.comap (QuotientGroup.mk' N)).map H.subtype) (map_subtype_le _)
-    (fsm_le_normalizer_map _) (by
+    (RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype _) (by
       rw [Subgroup.card_map_of_injective H.subtype_injective, hcard]
       exact Nat.Coprime.mul_right hcop hcardN)
   rw [eq_bot_iff]

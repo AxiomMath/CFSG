@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNSSection
 public import CFSG.LargeExtraspecial.S45QLin
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KG2024
 open Module Subgroup
 
 section Card
-
-theorem six_dvd_card_GL (m : ℕ) (h3 : 3 ≤ m) : 6 ∣ Nat.card (GL (Fin m) (ZMod 2)) := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
-  have h6 : 6 ∣ 2 ^ (k + 3) - 2 ^ (k + 1) := by
-    refine ⟨2 ^ k, ?_⟩
-    have : 2 ^ (k + 3) = 8 * 2 ^ k := by ring
-    have h2 : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
-    omega
-  exact h6.trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ (⟨k + 1, by omega⟩ : Fin (k + 3))))
 
 variable (V : Type) [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 

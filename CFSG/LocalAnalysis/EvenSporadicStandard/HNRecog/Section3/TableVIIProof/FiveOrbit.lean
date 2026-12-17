@@ -12,11 +12,6 @@ open CFSG.EvenSporadicStandard.HNRecog
 variable {G : Type} [Group G] [Finite G] {a z : G}
 
 omit [Finite G] in
-private theorem tableVII_fiveOrbit_conj_a {g : G} (hg : g ∈ Gx a) : g * a * g⁻¹ = a := by
-  rw [← mem_Gx.1 hg]
-  group
-
-omit [Finite G] in
 private theorem tableVII_fiveOrbit_mem_Gx {g x : G} (hg : g * x * g⁻¹ = x) : g ∈ Gx x :=
   mem_Gx.2 (mul_inv_eq_iff_eq_mul.1 hg).symm
 
@@ -32,13 +27,13 @@ omit [Finite G] in
 private theorem tableVII_fiveOrbit_conj_5A {g c : G} (hg : g ∈ Gx a) (hc : c ∈ orb5A a a) :
     g * c * g⁻¹ ∈ orb5A a a := by
   have h := (AutGamma.conj_mem_orb5A (a := a) g (x := a) (c := c)).2 hc
-  rwa [tableVII_fiveOrbit_conj_a hg] at h
+  rwa [sixA_conj_fix hg] at h
 
 omit [Finite G] in
 private theorem tableVII_fiveOrbit_conj_5E {g c : G} (hg : g ∈ Gx a) (hc : c ∈ orb5E a a) :
     g * c * g⁻¹ ∈ orb5E a a := by
   have h := (AutGamma.conj_mem_orb5E (a := a) g (x := a) (c := c)).2 hc
-  rwa [tableVII_fiveOrbit_conj_a hg] at h
+  rwa [sixA_conj_fix hg] at h
 
 omit [Finite G] in
 private theorem tableVII_fiveOrbit_odd (h : IsF5Type a z) {b c : G} (hb : b ∈ orb2B a z a)

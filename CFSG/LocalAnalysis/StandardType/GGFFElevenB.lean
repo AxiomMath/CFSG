@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFFLocal
 public import CFSG.LocalAnalysis.StandardType.GGFFModelNDefs
 import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -30,25 +32,6 @@ private lemma cjp_add {W : G} (hW3 : W ^ 3 = 1) (c a : Fin 3) (t : G) :
           group
     _ = W ^ (((c : ℕ) + (a : ℕ)) % 3) * t *
           (W ^ (((c : ℕ) + (a : ℕ)) % 3))⁻¹ := by rw [h1]
-
-private lemma conj_inj (g : G) {t u : G} (h : g * t * g⁻¹ = g * u * g⁻¹) : t = u := by
-  have h' := congrArg (fun z => g⁻¹ * z * g) h
-  simpa [mul_assoc] using h'
-
-private lemma alpha_three {ρ : G} (hρ3 : ρ ^ 3 = 1) (t : G) :
-    ρ * (ρ * (ρ * t * ρ⁻¹) * ρ⁻¹) * ρ⁻¹ = t := by
-  have h : ρ * ρ * ρ = 1 := by
-    simpa [pow_succ, mul_assoc] using hρ3
-  calc
-    ρ * (ρ * (ρ * t * ρ⁻¹) * ρ⁻¹) * ρ⁻¹
-        = (ρ * ρ * ρ) * t * (ρ * ρ * ρ)⁻¹ := by group
-    _ = t := by rw [h, one_mul, inv_one, mul_one]
-
-private lemma alpha_inv {ρ : G} (hρ3 : ρ ^ 3 = 1) (t : G) :
-    ρ⁻¹ * t * ρ = ρ * (ρ * t * ρ⁻¹) * ρ⁻¹ := by
-  have h3 := alpha_three (ρ := ρ) hρ3 t
-  have h4 : ρ * (ρ⁻¹ * t * ρ) * ρ⁻¹ = t := by group
-  exact conj_inj ρ (h4.trans h3.symm)
 
 private lemma fin3_sub_add_cancel (a b : Fin 3) : (b - a) + a = b := by
   fin_cases a <;> fin_cases b <;> decide
@@ -153,7 +136,7 @@ private lemma a_eq_zero (good : G → Prop) {W R R' ρ x : G} {a : Fin 3}
         _ = (x * ρ * x⁻¹ * ρ) * (ρ⁻¹ * V * ρ) * (x * ρ * x⁻¹ * ρ)⁻¹ := by
               group
         _ = (x * ρ * x⁻¹ * ρ) * (cjp W ((c + a) + a) R) *
-              (x * ρ * x⁻¹ * ρ)⁻¹ := by rw [alpha_inv hρ3 V, hααV]
+              (x * ρ * x⁻¹ * ρ)⁻¹ := by rw [FrameRoute.FS81.D6M.conj_inv_eq hρ3 V, hααV]
         _ = cjp W ((c + a) + a) R := by
               rw [hy _ hg]
               group
@@ -177,7 +160,7 @@ private lemma a_eq_zero (good : G → Prop) {W R R' ρ x : G} {a : Fin 3}
         _ = (x * ρ * x⁻¹ * ρ) * (ρ⁻¹ * V * ρ) * (x * ρ * x⁻¹ * ρ)⁻¹ := by
               group
         _ = (x * ρ * x⁻¹ * ρ) * (cjp W ((c + a) + a) R') *
-              (x * ρ * x⁻¹ * ρ)⁻¹ := by rw [alpha_inv hρ3 V, hααV]
+              (x * ρ * x⁻¹ * ρ)⁻¹ := by rw [FrameRoute.FS81.D6M.conj_inv_eq hρ3 V, hααV]
         _ = cjp W ((c + a) + a) R' := by
               rw [hy _ hg]
               group
@@ -791,35 +774,27 @@ section
 
 omit [Finite G]
 
-private lemma commute_of_conj_eq {x y : G} (h : x * y * x⁻¹ = y) : Commute x y := by
-  rw [commute_iff_eq]
-  calc x * y = x * y * x⁻¹ * x := (inv_mul_cancel_right (x * y) x).symm
-    _ = y * x := by rw [h]
-
-private lemma conj_eq_of_commute {x y : G} (h : Commute x y) : x * y * x⁻¹ = y := by
-  rw [h.eq, mul_inv_cancel_right]
-
 private lemma commute_rootW {x : G} (hxz : ∀ i, x * zs z i * x⁻¹ = zs z i) (j : Fin 2) :
     Commute x (rootW (zs z) j) := by
-  have h0 : Commute x (zs z 0) := commute_of_conj_eq (hxz 0)
-  have h1 : Commute x (zs z 1) := commute_of_conj_eq (hxz 1)
+  have h0 : Commute x (zs z 0) := commute_of_sg (hxz 0)
+  have h1 : Commute x (zs z 1) := commute_of_sg (hxz 1)
   fin_cases j
   · simpa [rootW] using h0
   · simpa [rootW] using h1
 
 private lemma commute_rootK₁ {x : G} (hxz : ∀ i, x * zs z i * x⁻¹ = zs z i) (j : Fin 2) :
     Commute x (rootK₁ (zs z) j) := by
-  have h0 : Commute x (zs z 0) := commute_of_conj_eq (hxz 0)
-  have h1 : Commute x (zs z 1) := commute_of_conj_eq (hxz 1)
-  have h2 : Commute x (zs z 2) := commute_of_conj_eq (hxz 2)
+  have h0 : Commute x (zs z 0) := commute_of_sg (hxz 0)
+  have h1 : Commute x (zs z 1) := commute_of_sg (hxz 1)
+  have h2 : Commute x (zs z 2) := commute_of_sg (hxz 2)
   fin_cases j
   · simpa [rootK₁] using h0.mul_right h1
   · simpa [rootK₁] using h1.mul_right h2
 
 private lemma commute_rootK₂ {x : G} (hxz : ∀ i, x * zs z i * x⁻¹ = zs z i) (j : Fin 2) :
     Commute x (rootK₂ (zs z) j) := by
-  have h0 : Commute x (zs z 0) := commute_of_conj_eq (hxz 0)
-  have h2 : Commute x (zs z 2) := commute_of_conj_eq (hxz 2)
+  have h0 : Commute x (zs z 0) := commute_of_sg (hxz 0)
+  have h2 : Commute x (zs z 2) := commute_of_sg (hxz 2)
   fin_cases j
   · simpa [rootK₂] using h2
   · simpa [rootK₂] using h0
@@ -827,7 +802,7 @@ private lemma commute_rootK₂ {x : G} (hxz : ∀ i, x * zs z i * x⁻¹ = zs z 
 private lemma rootRel_conj_x {w u x : G} (hxw : Commute x w) (h : RootRel w u) :
     RootRel w (x * u * x⁻¹) := by
   have hxw' : MulAut.conj x w = w := by
-    rw [MulAut.conj_apply, conj_eq_of_commute hxw]
+    rw [MulAut.conj_apply, sec5b_conj_mul_eq hxw]
   unfold RootRel at h ⊢
   have h' := congrArg (MulAut.conj x) h
   simpa only [map_mul, map_pow, map_inv, hxw', MulAut.conj_apply] using h'
@@ -835,7 +810,7 @@ private lemma rootRel_conj_x {w u x : G} (hxw : Commute x w) (h : RootRel w u) :
 private lemma cjp_conj {w u x : G} (a : Fin 3) (hxw : Commute x w) :
     x * cjp w a u * x⁻¹ = cjp w a (x * u * x⁻¹) := by
   have hxw' : MulAut.conj x w = w := by
-    rw [MulAut.conj_apply, conj_eq_of_commute hxw]
+    rw [MulAut.conj_apply, sec5b_conj_mul_eq hxw]
   have h : MulAut.conj x (cjp w a u) = cjp w a (MulAut.conj x u) := by
     simp only [cjp, map_mul, map_pow, map_inv, hxw']
   simpa only [MulAut.conj_apply] using h
@@ -852,9 +827,9 @@ private theorem rootGood_conj_x (h : Setting b K z)
   have hxW : Commute x (rootW (zs z) j) := commute_rootW hxz j
   have hxK1 : Commute x (rootK₁ (zs z) j) := commute_rootK₁ hxz j
   have hxK2 : Commute x (rootK₂ (zs z) j) := commute_rootK₂ hxz j
-  have hxW' : x * rootW (zs z) j * x⁻¹ = rootW (zs z) j := conj_eq_of_commute hxW
-  have hxK1' : x * rootK₁ (zs z) j * x⁻¹ = rootK₁ (zs z) j := conj_eq_of_commute hxK1
-  have hxK2' : x * rootK₂ (zs z) j * x⁻¹ = rootK₂ (zs z) j := conj_eq_of_commute hxK2
+  have hxW' : x * rootW (zs z) j * x⁻¹ = rootW (zs z) j := sec5b_conj_mul_eq hxW
+  have hxK1' : x * rootK₁ (zs z) j * x⁻¹ = rootK₁ (zs z) j := sec5b_conj_mul_eq hxK1
+  have hxK2' : x * rootK₂ (zs z) j * x⁻¹ = rootK₂ (zs z) j := sec5b_conj_mul_eq hxK2
   constructor
   · intro t ht
     have htK : t ∈ K := ht.1
@@ -888,15 +863,6 @@ private theorem rootGood_conj_x (h : Setting b K z)
         _ = rootK₂ (zs z) j * (x * t * x⁻¹) := by rw [hxK2']
   · intro t a
     exact cjp_conj (w := rootW (zs z) j) (u := t) (x := x) a hxW
-
-omit [Finite G] in
-private lemma inv_mul_comm_of_conj_eq {a b t t' : G} (ha : a * t * a⁻¹ = t')
-    (hb : b * t * b⁻¹ = t') : Commute (a⁻¹ * b) t := by
-  show (a⁻¹ * b) * t = t * (a⁻¹ * b)
-  calc (a⁻¹ * b) * t = a⁻¹ * (b * t * b⁻¹) * b := by group
-    _ = a⁻¹ * t' * b := by rw [hb]
-    _ = a⁻¹ * (a * t * a⁻¹) * b := by rw [ha]
-    _ = t * (a⁻¹ * b) := by group
 
 private lemma conj_mem_centralizer {B : Subgroup G} {n c : G} (hn : n ∈ Nor B)
     (hc : c ∈ CenS B) : n * c * n⁻¹ ∈ CenS B := by
@@ -1011,17 +977,6 @@ private theorem caseB_sqrt (h : Setting b K z) (hN : ModelN K z)
     exact hn3 w' hw0 c hcb hcζ
   · calc ((q * q : K) : G) = ((x₀ * vecElt z v : K) : G) := congrArg Subtype.val hq
       _ = n * x * n⁻¹ := hXG
-
-omit [Finite G] in
-private theorem conj_mem_closure {S : Set G} {T : Subgroup G} {n : G}
-    (h : ∀ s ∈ S, n * s * n⁻¹ ∈ T) {x : G} (hx : x ∈ Subgroup.closure S) :
-    n * x * n⁻¹ ∈ T := by
-  have hle : Subgroup.closure S ≤ T.comap (MulAut.conj n).toMonoidHom :=
-    (Subgroup.closure_le (T.comap (MulAut.conj n).toMonoidHom)).mpr fun s hs => by
-      simpa only [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.toMonoidHom_eq_coe,
-        _root_.MonoidHom.coe_ofClass, MulAut.conj_apply] using h s hs
-  simpa only [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.toMonoidHom_eq_coe,
-    _root_.MonoidHom.coe_ofClass, MulAut.conj_apply] using hle hx
 
 omit [Finite G] in
 private theorem inv_conj_mem_closure {S : Set G} {T : Subgroup G} {n : G}

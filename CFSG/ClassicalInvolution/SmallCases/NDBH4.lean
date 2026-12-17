@@ -84,7 +84,7 @@ theorem eq_of_swap (hs : Std8Core p f Ω K J S R T W z t)
   have h8R := hΩ.eight_le_of_mem_RSet hp hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hp hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
-  have hzRu : IsUniqueInvolution R z := uniqueInvolution_restrict hs.hz hRK hzR
+  have hzRu : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hs.hz hRK hzR
   have haa : z * t * (z * t) = 1 := T8.mul_self_zt hp hΩ hs.hz hs.hJ hs.ht
   have haS : ∀ s ∈ (S : Subgroup G), s * (z * t) = (z * t) * s := fun s hs' => by
     have := conj_zt_of_mem_sylow hs hX hs'
@@ -261,7 +261,7 @@ theorem false_of_loc [IsSimpleGroup G] (hs : Std8Core p f Ω K J S R T W z t)
       exact hs.hJ.2.1 (hs.noTwins J ⟨hs.hJ.1, z, hs.hz, h' ▸ hs.ht⟩)
     exact hzt ((eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right hs.ht.sq))
   have haS := zt_mem_sylow hs
-  obtain ⟨g, hgS, hgne⟩ := exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
+  obtain ⟨g, hgS, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
     (fun s hs' => by
       have := conj_zt_of_mem_sylow hs hX hs'
       calc s * (z * t) = (s * (z * t) * s⁻¹) * s := by group

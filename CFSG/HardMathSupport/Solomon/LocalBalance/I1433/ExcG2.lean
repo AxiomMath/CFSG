@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
 public import CFSG.RankThree.PartOne.K133X.G2
 public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProof
 import CFSG.RankThree.OddKernel.SimpleQuotient
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -28,19 +30,6 @@ theorem commutator_le_inner_of_isCyclic {Γ : Type*} [Group Γ] (h : IsCyclic (O
   change QuotientGroup.mk' (inner Γ) ⁅g₁, g₂⁆ = 1
   rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact mul_comm _ _
-
-theorem exists_conj_of_mem_commutator_of_le {S Γ : Type} [Group S] [Group Γ] (e : S ≃* Γ)
-    (h : commutator (MulAut Γ) ≤ inner Γ) {α : MulAut S} (hα : α ∈ commutator (MulAut S)) :
-    ∃ g : S, α = MulAut.conj g := by
-  have hmap : (commutator (MulAut S)).map (MulAut.congr e).toMonoidHom = commutator (MulAut Γ) := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (MulAut.congr e).surjective]
-  have h1 : MulAut.congr e α ∈ inner Γ := h (hmap ▸ Subgroup.mem_map_of_mem _ hα)
-  obtain ⟨γ, hγ⟩ := h1
-  refine ⟨e.symm γ, ?_⟩
-  rw [← congr_conj e.symm γ, hγ]
-  ext s
-  simp [MulAut.congr_apply]
 
 set_option linter.unusedSectionVars false
 
@@ -95,12 +84,12 @@ theorem false_of_i1433SCfg_G2 {S : Type} [Group S] [Finite S] (hs : IsSimpleGrou
         e1 CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
         (fun F hF => CFSG.RankThree.PartTwo.Sec21.Item223RankResProof.adjointG2_card_le_nine K hK2 hK3 F hF)
   have hcyc : IsCyclic (Outer (adjointGroup Tag.G2 K)) := by
-    have := CFSG.RankThree.PartTwo.KFacts.isCyclic_ringEquiv_of_finite K
+    have := isCyclic_ringEquiv K
     exact CFSG.RankThree.PartTwo.KFacts.isCyclic_outer_of_normalForm
       (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K)
       (CFSG.RankThree.PartTwo.KFacts.g2_automorphism_normal_form (by rw [hringK]; exact hr3) hK4).1
   have hin : ∀ α ∈ Q, ∃ g : S, α = MulAut.conj g := fun α hα =>
-    exists_conj_of_mem_commutator_of_le (e0.trans e1) (commutator_le_inner_of_isCyclic hcyc)
+    exists_conj_of_mem_commutator (e0.trans e1) (commutator_le_inner_of_isCyclic hcyc)
       (c.derived hα)
   have h3 := c.three_le_pRank_of_inner hZ hin (IsSL3EpsOver.exists_noncentral_order_three c.sl3)
   have : Finite X := Finite.of_equiv S e0.toEquiv
@@ -115,7 +104,7 @@ theorem false_of_i1433SCfg_G2 {S : Type} [Group S] [Finite S] (hs : IsSimpleGrou
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, hZX,
       Subgroup.mem_bot, inv_mul_eq_one] at h1
     exact e0.injective h1
-  have hle := CFSG.RankThree.OddKernel.pRank_le_of_injective (p := 3) (by norm_num) f hf
+  have hle := ComponentClassification.FooteLit.pRank_le_pRank_of_injective (p := 3) (by norm_num) f hf
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at hle
   omega
 

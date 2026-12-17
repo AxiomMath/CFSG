@@ -24,7 +24,7 @@ theorem isQuasisimple_perfectResidual {C Γ : Type*} [Group C] [Group Γ] (D : S
     (Subgroup.equivMapOfInjective _ D.subtype D.subtype_injective).symm
   let e₂ : ↥(CFSG.perfectResidual D) ≃* ↥P :=
     (Subgroup.equivMapOfInjective _ ψ hψ).trans (MulEquiv.subgroupCongr hmap)
-  exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv (e₁.trans e₂).symm hPq
+  exact LocalCores.isQuasisimple_of_mulEquiv (e₁.trans e₂).symm hPq
 
 theorem phi6_embedding_A2A2 (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
     [CharP K ℓ] (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -94,10 +94,10 @@ theorem phi6_embedding_A2A2 (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact 
     rw [e1, orderOf_injective ι adjEmb_injective x, hxp]
   have hNorm : torusGroup Tag.E6 L ⊔ rootSpan Tag.E6 L (torusRootKernel h) ≤
       Subgroup.normalizer (rootSpan Tag.E6 L (torusRootKernel h) : Set (ModGL Tag.E6 L)) :=
-    torusGroup_sup_rootSpan_le_normalizer fun α hα => hα.1
+    torusGroup_sup_rootSpan_le_normalizer' fun α hα => hα.1
   have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
-    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   obtain ⟨hfin, hqs, -, -, -, hC6, hcentQ⟩ := phi6_A2A2_case (K := K) hℓ hf hK hFr hp hp3 hpq'
     hh hordh hA2A2
   have hcS : 1 * x * 1⁻¹ ∈ subtorusImage ι g0

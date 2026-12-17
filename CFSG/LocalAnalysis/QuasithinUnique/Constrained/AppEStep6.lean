@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,11 +28,7 @@ theorem cB_le_baum (S V : Subgroup G) : cB S V ≤ baum S := inf_le_left
 omit [Finite G] in
 theorem baum_le_normalizer_cB {S V : Subgroup G} (hV : baum S ≤ normalizer (V : Set G)) :
     baum S ≤ normalizer ((cB S V : Subgroup G) : Set G) := fun _ hg =>
-  C5.mem_normalizer_inf (Subgroup.le_normalizer hg) (C5.mem_normalizer_centralizer (hV hg))
-
-omit [Finite G] in
-theorem elemAb_le_baum {S A : Subgroup G} (hA : IsMaxElemAbelian S A) : A ≤ baum S :=
-  (GammaExtra.le_thompsonJ hA).trans (C5.thompsonJ_le_baum' S)
+  mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem (hV hg))
 
 theorem card_mul_card_inf {B Qa Qb : Subgroup G} (hsup : Qa ⊔ Qb = B)
     (hN : Qa ≤ normalizer (Qb : Set G)) :
@@ -213,29 +211,29 @@ theorem DX_le_S :
 
 theorem isMax_DU :
     IsMaxElemAbelian S (baumD S L ⊔ (blockU L ⊔ conjSubgroup (blockU L) t)) := by
-  obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian S
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian S
   have hcard : Nat.card ↥A₀ ≤
       Nat.card ↥(baumD S L ⊔ (blockU L ⊔ conjSubgroup (blockU L) t)) := by
     rw [← P.Y₁₁_eq]
-    exact P.card_elemAb_le (isElemAbelian_two_iff.1 hA₀.2.1) (elemAb_le_baum hA₀)
+    exact P.card_elemAb_le (isElemAbelian_two_iff.1 hA₀.2.1) (CGT.PushingUpLit.SYMB.le_baum_of_member hA₀)
   exact ⟨P.DU_le_S, isElemAbelian_two_iff.2 P.elemAb_DU,
     fun B' hB'S hB'e => (hA₀.2.2 B' hB'S hB'e).trans hcard⟩
 
 theorem isMax_DX :
     IsMaxElemAbelian S (baumD S L ⊔ conjSubgroup (blockU L ⊔ conjSubgroup (blockU L) t) x) := by
-  obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian S
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian S
   have hcard : Nat.card ↥A₀ ≤
       Nat.card ↥(baumD S L ⊔ conjSubgroup (blockU L ⊔ conjSubgroup (blockU L) t) x) := by
     rw [← P.Y₂₂_eq, P.card_Y.2.2]
-    exact P.card_elemAb_le (isElemAbelian_two_iff.1 hA₀.2.1) (elemAb_le_baum hA₀)
+    exact P.card_elemAb_le (isElemAbelian_two_iff.1 hA₀.2.1) (CGT.PushingUpLit.SYMB.le_baum_of_member hA₀)
   exact ⟨P.DX_le_S, isElemAbelian_two_iff.2 P.elemAb_DX,
     fun B' hB'S hB'e => (hA₀.2.2 B' hB'S hB'e).trans hcard⟩
 
 theorem thompsonJ_eq : thompsonJ S = baum S := by
   refine le_antisymm (C5.thompsonJ_le_baum' S) ?_
   refine P.B_eq_sup.le.trans (sup_le ?_ ?_)
-  · exact GammaExtra.le_thompsonJ P.isMax_DU
-  · exact le_sup_right.trans (GammaExtra.le_thompsonJ P.isMax_DX)
+  · exact B6.le_thompsonJ P.isMax_DU
+  · exact le_sup_right.trans (B6.le_thompsonJ P.isMax_DX)
 
 theorem conj_DU {s : G} (hs : s ∈ S) :
     conjSubgroup (baumD S L ⊔ (blockU L ⊔ conjSubgroup (blockU L) t)) s =
@@ -260,7 +258,7 @@ theorem invariant_members_iff {A : Subgroup G} (hA : IsMaxElemAbelian S A) :
   constructor
   · intro hinv
     have hinvt := hinv t P.D.ht
-    have hAB : A ≤ baum S := elemAb_le_baum hA
+    have hAB : A ≤ baum S := CGT.PushingUpLit.SYMB.le_baum_of_member hA
     have hAe : ElemAb2 A := isElemAbelian_two_iff.1 hA.2.1
     obtain ⟨hd1, -⟩ := P.elemAb_dichotomy hAe hAB
     rcases hd1 with h1 | h1

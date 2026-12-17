@@ -2,12 +2,15 @@ module
 
 public import Certificates.Data.Kernel.Co2SmithS.Spin
 public import Mathlib.Data.List.GetD
-import Mathlib.Data.Finset.Attr
+import Aesop.Frontend
+import Aesop.Frontend.Basic
+import Mathlib.Init
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -24,10 +27,6 @@ theorem ofCols_get (C : List (List Int)) {i : Nat} (hi : i < 64) :
     (ofCols C)[i]! = (C.getD (i % 8) []).getD (i / 8) 0 := by
   rw [getElem!_pos (ofCols C) i (by simp [ofCols, hi])]
   simp [ofCols]
-
-theorem getD_map {α β : Type} (f : α → β) {l : List α} {i : Nat} (d : α) (e : β)
-    (hi : i < l.length) : (l.map f).getD i e = f (l.getD i d) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ hi, List.getElem_map]
 
 theorem rowsL_get (A : Array Int) {i j : Nat} (hi : i < 8) (hj : j < 8) :
     ((rowsL A).getD i []).getD j 0 = A[8 * i + j]! := by

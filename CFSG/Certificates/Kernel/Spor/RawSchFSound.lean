@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Spor.RawSchF
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.Certificates.Kernel.Spor.RawSchPSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -142,7 +145,7 @@ theorem stCnt_mod (T : Nat) : stCnt T = T % 256 := by
 
 theorem fwdT_eq (T : Nat) : fwdT T = T / 256 * 256 + T % 256 / 2 := by
   have e : Nat.shiftRight (stCnt T) (nat_lit 1) = T % 256 / 2 := by
-    rw [stCnt_mod, shr_eq]
+    rw [stCnt_mod, sh_div]
     rfl
   unfold fwdT
   rw [e, stCnt_mod, Nat.sub_eq, Nat.sub_eq]
@@ -155,7 +158,7 @@ theorem stCnt_fwdT (T : Nat) : stCnt (fwdT T) = stCnt T / 2 := by
 theorem stAt_fwdT (T j : Nat) : stAt (fwdT T) j = stAt T j := by
   have e : ∀ X : Nat, Nat.shiftRight X (Nat.add 8 (Nat.mul 8 j)) =
       X / 256 / 2 ^ (8 * j) := fun X => by
-    rw [shr_eq, Nat.add_eq, Nat.mul_eq, Nat.pow_add, ← Nat.div_div_eq_div_mul]
+    rw [sh_div, Nat.add_eq, Nat.mul_eq, Nat.pow_add, ← Nat.div_div_eq_div_mul]
   have e2 : (T / 256 * 256 + T % 256 / 2) / 256 = T / 256 := by omega
   unfold stAt
   rw [e, e, fwdT_eq, e2]
@@ -175,13 +178,13 @@ theorem fw_letter {n w kS BP l : Nat} {PS PSI : Nat → Nat} (hk : kS < 128)
   generalize ((List.range (kS + kS)).filter (tabP kS (fixMaskK w (mask w) PS kS BP l)))[j] = x
     at hx2 htab ⊢
   unfold tabP at htab
-  rw [hasBit_eq] at htab
+  rw [PK.hasBit_eq] at htab
   by_cases hxk : x < kS
   · rw [ite_eq_left hxk, fixMask_testBit] at htab
     simp only [hxk, decide_true, Bool.true_and] at htab
     have hL : letterK PS PSI kS x = PS x := by
       unfold letterK
-      rw [nIf_eq, blt_dec]
+      rw [KC.SlpM.chk_nIf, blt_dec]
       simp [hxk]
     rw [hL]
     exact ⟨_, Subgroup.subset_closure ⟨x, hxk, htab, rfl⟩, (prep_fwG hp hxk).1⟩
@@ -190,7 +193,7 @@ theorem fw_letter {n w kS BP l : Nat} {PS PSI : Nat → Nat} (hk : kS < 128)
     simp only [hx', decide_true, Bool.true_and] at htab
     have hL : letterK PS PSI kS x = PSI (x - kS) := by
       unfold letterK
-      rw [nIf_eq, blt_dec]
+      rw [KC.SlpM.chk_nIf, blt_dec]
       simp [hxk, Nat.sub_eq]
     rw [hL]
     exact ⟨_, Subgroup.inv_mem _ (Subgroup.subset_closure ⟨x - kS, hx', htab, rfl⟩),
@@ -223,7 +226,7 @@ theorem fw_cover {n w kS BP l : Nat} {PS PSI : Nat → Nat} (hk : kS < 128) {g :
     simp only [hsplit]
     rw [List.getElem_append_left hj, hjg]
     unfold letterK
-    rw [nIf_eq, blt_dec]
+    rw [KC.SlpM.chk_nIf, blt_dec]
     simp [hg]
 
 theorem fw_level {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
@@ -255,7 +258,7 @@ theorem fw_level {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
   have hT0 : fwT n w LR TR l 0 = 1 := by
     have e := (hTK 0 hR.c_pos).1
     rw [Nat.add_zero, h0] at e
-    exact prep_unique e (prep_pidn hn24 hw)
+    exact Suz27216.suzPrep_eq e (prep_pidn hn24 hw)
   have main : ∀ k, k < rcnt (LR l) →
       pg w (mask w) (TR (roff n (n * w) (LR l) + k)) (pg w (mask w) BP l) =
         rpt w (mask w) (LR l) k ∧ fwT n w LR TR l k ∈ Subgroup.closure (fwGens n w PS kS BP l) := by
@@ -316,7 +319,7 @@ theorem fwSift_of_siftK {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat} (h
     obtain ⟨hn24, hw⟩ := szOK_facts hs
     rw [Nat.eq_of_beq_eq_true he] at hG
     rw [fwSift_zero]
-    exact prep_unique hG (prep_pidn hn24 hw)
+    exact Suz27216.suzPrep_eq hG (prep_pidn hn24 hw)
   | succ d ih =>
     intro l hl' G γ hG h
     have hlt : l < nb := by omega
@@ -352,7 +355,7 @@ theorem siftK_of_fwSift {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat} (h
     rw [fwSift_zero] at h
     subst h
     rw [siftK_zero]
-    refine (bAnd_iff _ _).2 ⟨hsz, schP_beq ?_⟩
+    refine (bAnd_iff _ _).2 ⟨hsz, beq_t ?_⟩
     exact PF.eq_of_fields hw0 hG0 (PF.pidn_shr hn24 hw) fun i hi => by
       rw [hG ⟨i, hi⟩, PF.pg_pidn hn24 hw hi]
       rfl
@@ -365,7 +368,7 @@ theorem siftK_of_fwSift {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat} (h
     rw [fwSift_succ] at h
     obtain ⟨hk, h⟩ := h
     have hk' : Nat.blt (rpos w (mask w) (n * w) (LR l) (γ (fwB hn w BP l))) (rcnt (LR l)) =
-      true := blt_true hk
+      true := blt_t hk
     rw [siftK_succ]
     simp only [strictB_eq, bIf_eq]
     rw [e, ite_eq_left hk']
@@ -393,7 +396,7 @@ theorem schK_of_spec {n w m nw idn kS BP nb i T h₀ cnt : Nat} {S SI LR TR TRI 
     refine (allN_of_forall ?_ : allN _ _ = true)
     intro j hj
     obtain ⟨h1, h2⟩ := H _ (by rw [Nat.add_eq]; omega) (by rw [Nat.add_eq]; omega) hc j hj
-    exact (bAnd_iff _ _).2 ⟨blt_true h1, h2⟩
+    exact (bAnd_iff _ _).2 ⟨blt_t h1, h2⟩
 
 theorem schK_fwdT_of_schK {n w m nw idn : Nat} {S SI LR TR TRI : Nat → Nat}
     {kS BP nb i T h₀ cnt : Nat}
@@ -428,7 +431,7 @@ theorem fwSift_all {n w kS kO nb BP NS CH : Nat} {PS PSI LR TR TRI : Nat → Nat
     have h2 : Nat.beq (PS j) (pidn n w) = true := h1
     have h3 := (prep_fwG hp hj).1
     rw [Nat.eq_of_beq_eq_true h2] at h3
-    exact prep_unique h3 (prep_pidn hn24 hw)
+    exact Suz27216.suzPrep_eq h3 (prep_pidn hn24 hw)
   intro l hl0 g
   refine fwSift_iff _ _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ hbot ?_ (nb - l) l (by omega) g
   · intro l hlt k hk

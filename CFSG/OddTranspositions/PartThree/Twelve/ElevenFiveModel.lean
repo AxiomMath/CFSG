@@ -15,12 +15,6 @@ namespace CFSG.OddTranspositions.PartThree
 
 open CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72 Matrix
 
-private theorem fiveReflOf_mul_self' (n : ℕ) (ε : Bool) (x : Fin (n + 1) → ZMod 5) :
-    fiveReflOf n ε x * fiveReflOf n ε x = 1 := by
-  apply Units.ext
-  change fiveReflMatrix n ε x * fiveReflMatrix n ε x = 1
-  exact fiveReflMatrix_mul_self n ε x
-
 private theorem exists_ne_zero_fiveOrth_singleton {n : ℕ} (hn : 2 ≤ n) {ε : Bool}
     {v : Fin (n + 1) → ZMod 5} (hv : fiveForm n ε v v ≠ 0) :
     ∃ x : Fin (n + 1) → ZMod 5, x ≠ 0 ∧ fiveForm n ε x v = 0 := by
@@ -83,7 +77,7 @@ private theorem isOddTransp_fiveReflections (n : ℕ) (ε π : Bool) :
     obtain ⟨v, hv, hvπ, hvd⟩ := exists_eq_fiveReflOf hd
     rw [hvd]
     refine orderOf_eq_prime (p := 2) ?_ ?_
-    · rw [pow_two, fiveReflOf_mul_self']
+    · rw [pow_two, FiveWalk.fiveReflOf_mul_self]
     · exact fiveReflection_ne_one (fiveReflOf_mem hv hvπ)
   · intro d hd e he
     obtain ⟨v, hv, hvπ, hvd⟩ := exists_eq_fiveReflOf hd
@@ -94,7 +88,7 @@ private theorem isOddTransp_fiveReflections (n : ℕ) (ε π : Bool) :
       have hμ : μ ≠ 0 := by
         rintro rfl
         exact hw (by simp [fiveForm])
-      rw [fiveReflOf_smul n ε v hμ, fiveReflOf_mul_self']
+      rw [fiveReflOf_smul n ε v hμ, FiveWalk.fiveReflOf_mul_self]
       exact Or.inl (by norm_num)
     · push Not at h
       rw [orderOf_fiveReflOf_mul n ε π hv hvπ hw hwπ h]

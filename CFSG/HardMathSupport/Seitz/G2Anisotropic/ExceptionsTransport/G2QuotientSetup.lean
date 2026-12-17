@@ -50,11 +50,6 @@ theorem X_mem_Zg (c : K) : pinnedX .G2 K gC c ∈ Zg K := mem_Zg.2 ⟨c, rfl⟩
 theorem X_mem_Qg {γ : Fin Tag.G2.rank → ℤ} (hγ : IsQRoot γ) (c : K) :
     pinnedX .G2 K γ c ∈ Qg K := Subgroup.subset_closure ⟨γ, hγ, c, rfl⟩
 
-theorem commute_same (γ : Fin Tag.G2.rank → ℤ) (s t : K) :
-    Commute (pinnedX .G2 K γ s) (pinnedX .G2 K γ t) := by
-  show pinnedX .G2 K γ s * pinnedX .G2 K γ t = pinnedX .G2 K γ t * pinnedX .G2 K γ s
-  rw [← pinnedX_add .G2 K γ s t, ← pinnedX_add .G2 K γ t s, add_comm]
-
 theorem commutator_inv_mem {g h : ModGL .G2 K} (hgh : g * h * g⁻¹ * h⁻¹ ∈ Zg K) :
     h * g * h⁻¹ * g⁻¹ ∈ Zg K := by
   have e : h * g * h⁻¹ * g⁻¹ = (g * h * g⁻¹ * h⁻¹)⁻¹ := by group

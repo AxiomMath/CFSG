@@ -24,7 +24,7 @@ theorem exists_displaced_involution {α : MulAut (gramSU h (miyamotoJ4 K))} (hα
   obtain ⟨t, ht⟩ := exists_conj_eq_u_or_uz1 h hα hσ
   set β := MulAut.conj t * α * (MulAut.conj t)⁻¹ with hβdef
   have hαβ : α = (MulAut.conj t)⁻¹ * β * MulAut.conj t := by rw [hβdef]; group
-  obtain ⟨ω, hω⟩ := exists_add_bar_eq_one h
+  obtain ⟨ω, hω⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
   have hg₀A1 : miyamotoXGL h 0 0 ω 0 ∈ miyamotoA1 h :=
     (miyamotoXGL_mem_A1 h).2 ⟨rfl, map_zero _, map_zero _⟩
   let g₀ : gramSU h (miyamotoJ4 K) :=

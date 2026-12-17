@@ -111,9 +111,6 @@ private theorem ggRootClass_of_mem {t : StatedLieTag} {n f : ℕ} (h : ¬ GGTwis
     GGRootClass (ggU t n f).D t α :=
   ⟨hα, fun htw => absurd htw h⟩
 
-private theorem f4_height_le_rootFinset :
-    ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) ≤ 11 := by decide +kernel
-
 private theorem e4_mem_rootFinset (j : Fin (Tag.rank .F4)) : e4 j ∈ rootFinset Tag.F4 :=
   mem_rootFinset.2 (IsRoot.basis j)
 

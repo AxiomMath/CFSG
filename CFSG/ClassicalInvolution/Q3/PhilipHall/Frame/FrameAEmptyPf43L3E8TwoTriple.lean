@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8TwoCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Tz
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8Fac
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_member_cent_z (cfg : L3E8Cfg K z J zJ H Q E S) {h : T}
         (Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer (hF₂Hs hy)))
     have hle : oddCoreOf (sigmaGen K) ⊓ F₂ ≤ oddCoreOf F₂ :=
       Sec6Gen.le_oddCoreOf_of_normal inf_le_right
-        (fun y hy => mem_normalizer_inf (hBN hy) (Subgroup.le_normalizer hy))
+        (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN hy) (Subgroup.le_normalizer hy))
         ((oddCoreOf_odd_natCard _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
     rw [commutatorElement_def]
     exact hle ⟨cfg.factor_comm (Subgroup.one_mem _) hhM hF₂ne (by rw [h1Ht]; exact hzHt) hx,

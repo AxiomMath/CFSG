@@ -32,7 +32,7 @@ theorem relIndex_lt_eight {Γ : Type} [Group Γ] [Finite Γ] {H T M V : Subgroup
   push Not at hlt
   have hQ := qhatOf_autI_le_one h.elem hV16 h.minParabolic.isSylow.2.1 h.normal_T hlt
   have hmono : qhatOf (autI h.elem H) ≤ qhatOf (autI h.elem T) :=
-    kq_le_kq_of_le216 (autI_mono h.elem h.minParabolic.isSylow.1) 3
+    kq_le_of_leE (autI_mono h.elem h.minParabolic.isSylow.1) 3
   have h32 := hmono.trans hQ
   rw [hq] at h32
   have h32' : ((3 : ℚ) / 2 : ℚ) ≤ 1 := WithTop.coe_le_coe.mp h32

@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Q3.Q3EReduce
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsToral
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeExcRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -39,7 +43,7 @@ theorem adjoint_derivedSeries_two_eq_bot_of_conj (hK2 : ringChar K ≠ 2) (h5 : 
     (MulAut.conj g).injective
   have hCeq : (Subgroup.centralizer ({w} : Set ↥(adjointGroup τ K))).map f =
       toralCentralizer τ K b := by
-    have h1 := map_centralizer_singleton_mulEquiv₃ (MulAut.conj g) w
+    have h1 := lmap_centralizer (MulAut.conj g) w
     have h2 := CFSG.ClassicalInvolution.ModelFacts.centralizer_eq_subgroupOf_toralCentralizer
       (τ := τ) b w' hgb
     have h3 : (MulAut.conj g) w = w' := by rw [MulAut.conj_apply]
@@ -49,8 +53,8 @@ theorem adjoint_derivedSeries_two_eq_bot_of_conj (hK2 : ringChar K ≠ 2) (h5 : 
       (CFSG.ClassicalInvolution.ModelFacts.toralCentralizer_le_adjointGroup b)]
   have hJs : IsSubnormal (N.map f) (toralCentralizer τ K b) := by
     rw [← hCeq]
-    exact CFSG.ClassicalInvolution.ModelFacts.isSubnormal_map f hNs
-  have hJC : N.map f ≤ toralCentralizer τ K b := CFSG.ClassicalInvolution.isSubnormal_le hJs
+    exact IsSubnormal.map f hNs
+  have hJC : N.map f ≤ toralCentralizer τ K b := IsSubnormal.le hJs
   have hsolvJ : Group.IsSolvable ↥(N.map f) :=
     Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.equivMapOfInjective N f hf).symm.toMonoidHom)
@@ -78,7 +82,7 @@ theorem e7_adjoint_derived (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (h5 : 5 ≤ p ^ f)
   have : Finite (ModGL .E7 (GaloisField p f)) := finite_modGL
   set K := GaloisField p f with hK_def
   have : Fintype K := Fintype.ofFinite K
-  have hK2 : ringChar K ≠ 2 := CFSG.ClassicalInvolution.Upgrade.ringChar_ne_two_of_odd_card hKodd
+  have hK2 : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hKodd
   have h5K : 5 ≤ Nat.card K := by rw [hcardK]; exact h5
   set k := AlgebraicClosure K with hk_def
   set ι := algebraMap K k with hι
@@ -107,7 +111,7 @@ theorem e7_adjoint_derived (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (h5 : 5 ≤ p ^ f)
   obtain ⟨r, hr, l, hl, -, hQfin, g₁, hg₁G, hconj, hcoc, hcomp⟩ :=
     isFiniteToralTwistReduction_of_reps_exact p hp2 (e := f) hf1 (map_conj_one_adjointGroup _ k)
       1 (fun b hb => by
-        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p f hb, one_mul, inv_one,
+        rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p f hb, one_mul, inv_one,
           mul_one]
         rfl)
       e7SignDiagramReps h7.permChar_eq h7.exists_rep h7.coe_kernelPosStabilizer
@@ -127,7 +131,7 @@ theorem e7_adjoint_derived (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (h5 : 5 ≤ p ^ f)
     have hgc' : g₁ = baseChangeGL ι (rootDiagUnit .E7 c) * baseChangeGL ι g' := hgc
     have hcomm : baseChangeGL ι (rootDiagUnit .E7 c) * rootDiagUnit .E7 a =
         rootDiagUnit .E7 a * baseChangeGL ι (rootDiagUnit .E7 c) := by
-      rw [baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
     have hux : baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹ = rootDiagUnit .E7 a := by
       have h1 : g₁ * x * g₁⁻¹ = baseChangeGL ι (rootDiagUnit .E7 c) *
           (baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹) *
@@ -161,12 +165,12 @@ theorem e7_adjoint_derived (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (h5 : 5 ≤ p ^ f)
         ↥(adjointGroup .E7 K)) : ModGL .E7 K) = rootDiagUnit .E7 b := by
       change g' * (z : ModGL .E7 K) * g'⁻¹ = rootDiagUnit .E7 b
       apply hinj
-      rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit, hab]
+      rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hab]
       exact hux
     exact adjoint_derivedSeries_two_eq_bot_of_conj hK2 h5K ⟨g', hg'⟩ b hb hgb hNs hsolv hNodd
   ·
     have hk : letI := ZMod.algebra k p; Algebra.IsAlgebraic (ZMod p) k :=
-      isAlgebraic_zmod_of_isAlgClosure p K k
+      RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K k
     set φ : ↥(adjointGroup .E7 K) →* ModGL .E7 k :=
       (baseChangeGL ι).comp (adjointGroup .E7 K).subtype with hφ_def
     have hφ : Function.Injective φ := hinj.comp Subtype.val_injective
@@ -195,7 +199,7 @@ theorem e7_adjoint_derived (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (h5 : 5 ≤ p ^ f)
     have hJsub : IsSubnormal (N.map φ) (⁅fixedPointsIn (adjointGroup .E7 k)
         (frobTwistGL .E7 k p f 1), fixedPointsIn (adjointGroup .E7 k)
           (frobTwistGL .E7 k p f 1)⁆ ⊓ Subgroup.centralizer {x}) := by
-      have h1 := CFSG.ComponentClassification.Components.chain_map φ hNs
+      have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map φ hNs
       rw [hmap] at h1
       rw [hY]
       exact h1
@@ -226,7 +230,7 @@ theorem false_of_isClassicalMember3_e7 (hr2 : r ≠ 2) (he : 1 ≤ e) (h5 : 5 �
     ker_le_center_of_isQuasisimple hqs (exists_e7Isogeny_ne_one F)
   have hXq : CFSG.Open.IsQuasisimple X := by
     obtain ⟨k, hk⟩ := hψ z
-    exact CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hqs hψ ⟨k, by rw [hk]; exact h.ne_one⟩)
   refine false_of_isClassicalMember3_of_central_cover (e7Isogeny F) hθs hθker ψ hψ hker ?_ h
     (h.not_mem_center_of_quasisimple hXq)

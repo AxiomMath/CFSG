@@ -8,6 +8,7 @@ public import Mathlib.GroupTheory.Perm.Basic
 import CFSG.LocalAnalysis.StandardType.GGTorusMaxSemiCore
 import CFSG.GroupTheory.Frattini.PSubgroupLift
 import CFSG.GroupTheory.WielandtProductAux
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -188,7 +189,7 @@ theorem tmSemi_transfer {G : Type} [Group G] [Finite G] (d m : ℕ) (hd : 4 ≤ 
     exact (E.subgroupOf N).one_mem
   have hEtilde_card : Nat.card Etilde = 3 ^ (m + 1) := by
     rw [show Etilde = (E.subgroupOf N).comap p from rfl,
-      CFSG.GroupTheory.card_comap_eq_card_ker_mul_card p hp_surj (E.subgroupOf N)]
+      Semidihedral.FixedFieldCentralizer.preimage_card p hp_surj (E.subgroupOf N)]
     have hsub : Nat.card (E.subgroupOf N) = Nat.card E :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le_N).toEquiv
     rw [show p.ker = Z from rfl, hZ_card, hsub, hcard, pow_succ]

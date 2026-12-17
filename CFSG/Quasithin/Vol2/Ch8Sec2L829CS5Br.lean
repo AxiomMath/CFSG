@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.C41PfF
 public import CFSG.Quasithin.Background.PRankCommuteMod
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS1
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
 
 public section
 
@@ -146,7 +147,7 @@ theorem l2_branch_cs5 {H T M K V : Subgroup G} {h : G} {n : ℕ}
   have hR := rankOneSyl_of_isPSL_two_cs5 hn hKs hS
   have hBsol : Group.IsSolvable ↥(E2.star (H ⊓ M) H K ⊓
       Subgroup.normalizer (S : Set (E2.StarQuot (H ⊓ M) H))) := by
-    have := C41Pf.isSolvable_of_isBorelIn
+    have := Sec1211Nq.isSolvable_of_isBorelIn
       (X := E2.star (H ⊓ M) H K) (B := E2.star (H ⊓ M) H ((H ⊓ M) ⊓ K)) ⟨S, hS, hB⟩
     rwa [hB] at this
   set E := E2.star (H ⊓ M) H V with hEdef
@@ -159,7 +160,7 @@ theorem l2_branch_cs5 {H T M K V : Subgroup G} {h : G} {n : ℕ}
       E ⊔ B6.conjSub (QuotientGroup.mk (⟨h, hh⟩ : ↥H) : E2.StarQuot (H ⊓ M) H) E := by
     unfold ch82I
     obtain ⟨hconjH, hconj⟩ := star_conjSub_cs5 (M := H ⊓ M) hh hVH
-    rw [star_sup_cs5 hVH hconjH, hconj]
+    rw [E2.E22N.plumb_star_sup hVH hconjH, hconj]
   have hNnorm : ∀ i ∈ E2.star (H ⊓ M) H (ch82I V h),
       ∀ n ∈ E2.star (H ⊓ M) H (pCoreOf 2 (ch82I V h)),
         i * n * i⁻¹ ∈ E2.star (H ⊓ M) H (pCoreOf 2 (ch82I V h)) := by

@@ -7,6 +7,8 @@ meta import all Lean.Shell
 public import CFSG.Certificates.Kernel.Common.AddThm
 public import CFSG.Certificates.Kernel.Common.Tab
 public import Lean.Exception
+import CFSG.Init.Data.Char.Basic
+import CFSG.Shared.Init.Data.UInt.Lemmas
 
 open Lean Elab Command
 
@@ -23,9 +25,6 @@ namespace CFSG.KC.StrChunks
   List.rec (motive := fun _ => List Char → List Char) (fun t => t)
     (fun _ _ ih t => List.rec (motive := fun _ => List Char) List.nil (fun _ t' _ => ih t') t) c
 
-theorem char_eq_of_toNat {a b : Char} (h : a.toNat = b.toNat) : a = b :=
-  Char.ext (UInt32.toNat_inj.mp h)
-
 theorem pfxB_append : ∀ (c t : List Char), pfxB c t = true → c ++ dropBy c t = t
   | [], _, _ => rfl
   | _ :: _, [], h => Bool.noConfusion h
@@ -35,7 +34,7 @@ theorem pfxB_append : ∀ (c t : List Char), pfxB c t = true → c ++ dropBy c t
     · rw [hb] at h'
       exact Bool.noConfusion h'
     · rw [hb] at h'
-      have e := char_eq_of_toNat (Nat.eq_of_beq_eq_true hb)
+      have e := KD.LyS0.char_of_toNat (Nat.eq_of_beq_eq_true hb)
       subst e
       show a :: (c ++ dropBy c t) = a :: t
       rw [pfxB_append c t h']

@@ -11,14 +11,6 @@ open CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 
-private theorem eq_one_of_mem_zTwo_of_pow_three
-    {L' : Type} [Group L'] [Finite L'] {u : L'}
-    (hu : u ∈ USixTwo.zTwo L') (h3 : u ^ 3 = 1) : u = 1 := by
-  have h2 : orderOf u ∣ 2 ^ Nat.card L' := orderOf_dvd_of_pow_eq_one hu.2
-  have h13 : orderOf u ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime 3 (2 ^ Nat.card L') := (by norm_num : Nat.Coprime 3 2).pow_right _
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h13 h2)
-
 theorem e6QTwoSix_card_inf_L_of_card_six
     (hK : Nat.card K = 4) {Bs L : Subgroup G} {x : G}
     (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
@@ -162,12 +154,12 @@ theorem e6QTwoSix_card_inf_L_of_card_six
       exact hD'
     obtain ⟨v, hv⟩ := TauCeti.mem_diagonalTorus_iff_exists_diagGL.mp hDdiag
     have hmat : (((e D' : ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 6)) :
-        GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = TauCeti.diagGL v := by
+        GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal v := by
       rw [hv]
     exact ht.fix_of_diagonal (e D') (by
-      rw [hmat, TauCeti.diagGL_coe])
+      rw [hmat, Matrix.GeneralLinearGroup.coe_diagonal_apply])
   have hA3 : IsPGroup 3 A :=
-    CFSG.StandardType.Line63.H5.isPGroup_three_of_isElemAbelian hAab
+    HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hAab
   obtain ⟨E, hEL, hEelem, hEmap, hEfix, hEcard⟩ :=
     USixTwo.exists_elemAbelian_lift_fixed (L' := L) (A := A) hA3
       (H := ⊤) (fun _ _ _ _ => Subgroup.mem_top _) hEbelem hEbH hEbfix

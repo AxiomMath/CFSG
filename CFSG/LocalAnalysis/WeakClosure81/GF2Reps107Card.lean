@@ -133,7 +133,7 @@ theorem w107_card_center_eq_three {W : Type} [CommGroup W] [Finite W]
       exact hw1 (Subtype.ext h1)
     have hufix : u ∈ fixV (Subgroup.zpowers
         (((z'⁻¹ * z : ↥(Subgroup.center ↥L)) : ↥L) : MulAut W)) := by
-      rw [mem_fixV_zpowers_iff]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       change κ (z'⁻¹ * z) u = u
       rw [map_mul, map_inv, MulAut.mul_apply, heq, MulAut.inv_apply_self]
     have hbot := w107_fixV_center_eq_bot hctx

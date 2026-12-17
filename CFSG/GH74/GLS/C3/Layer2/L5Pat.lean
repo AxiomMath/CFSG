@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer3.Basic
 public import CFSG.GH74.GLS.C3.Prop121.G5Norm
 public import CFSG.GH74.GLS.C3.Layer2.L4Setup
 public import CFSG.GH74.GLS.C3.Layer2.L5Fin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -127,7 +130,7 @@ theorem central_nm8
     have h3 : ((k * φ v * k⁻¹ : alternatingGroup (Fin 9)) : Perm (Fin 9)) =
         (k : Perm (Fin 9)) * (φ v : Perm (Fin 9)) * (k : Perm (Fin 9))⁻¹ := rfl
     rw [← h2, ← h3, h1]
-    exact numMoved_yS
+    exact CertificateChecks.Batch5072.numMoved_yS_19
 
 section Config
 
@@ -136,7 +139,7 @@ variable {G : Type} [Group G] [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
 theorem not_isConj_x_v5 (h : IsAConfig 5 x K T Q S a) (hT : Nat.card T = 32) :
     ¬ IsConj x (x * (a * x * a⁻¹)) := by
   intro hc
-  obtain ⟨e⟩ := nonempty_centralizer_equiv_of_isConj hc
+  obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_of_isConj hc
   have hcard := Nat.card_congr e.toEquiv
   have hSle : T ⊔ zpowers a ≤ S := sup_le h.T_lt_S.le (zpowers_le.2 h.a_mem.1)
   have hp : IsPGroup 2 ↥(T ⊔ zpowers a) := IsPGroup.to_le h.sylowS.isPGroup hSle
@@ -186,7 +189,7 @@ theorem exists_psi5
     have h1 : Nat.card S = Nat.card φ.range :=
       Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv
     have h2 := hφsyl.card_eq
-    rw [Subgroup.card_top, card_A9] at h2
+    rw [Subgroup.card_top, card_alt9] at h2
     rw [h1, h2]
     decide +kernel
   have hidx : (T.subgroupOf S).index = 2 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.LocBalSL4Model
 public import CFSG.GH74.Generic.BProg.B1.PilotS1Models
 public import CFSG.GH74.Generic.BProg.B3.LocBalSL4Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,7 +44,7 @@ theorem centerless_PG {M : ModelData F} (hq : CFSG.IsQuasisimple ↥M.K4)
 theorem bigModel_lin (hF : Nat.card F % 4 = 3) (h7 : 4 ≤ Nat.card F) :
     BigModel (ModelData.lin F) (Nat.card F) 1 := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h5 : 5 ≤ Nat.card F := by omega
   have hc0 := mem_center_lin_iff hF
   have hc : ∀ g : ↥(ModelData.lin F).K4, g ∈ Subgroup.center ↥(ModelData.lin F).K4 ↔
@@ -63,7 +64,7 @@ theorem bigModel_lin (hF : Nat.card F % 4 = 3) (h7 : 4 ≤ Nat.card F) :
         rfl
   have hone := hone_of_model (ModelData.lin F) hc0 (fun t hT h1 hm1 => hmat_lin h2 t hT h1 hm1)
   have hq : CFSG.IsQuasisimple ↥(StatedSL 4 F) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    LocalCores.isQuasisimple_of_mulEquiv
       (specialLinearGroupEquivStatedSL (3 + 1) F)
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 3 F (by norm_num))
   refine ⟨goodModel_lin h2 h5, hone, hc, centerless_PG hq (center_eq_Zs hc), ?_, hodd, by omega,
@@ -81,7 +82,7 @@ theorem bigModel_uni {p f : ℕ} [Fact p.Prime] [CharP F p] (hF : Nat.card F = (
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hp2 : p ≠ 2 := prime_ne_two_of_odd_card hodd
   have hc0 := mem_center_uni_iff hF hq
   have hc : ∀ g : ↥(ModelData.uni hF).K4, g ∈ Subgroup.center ↥(ModelData.uni hF).K4 ↔
@@ -120,7 +121,7 @@ omit [Finite F] in
 @[expose] noncomputable def quotEquivPG {M : ModelData F}
     (hZ : Subgroup.center ↥M.K4 = Zs M) (e : Kt ≃* ↥M.K4) : Kt ⧸ Subgroup.center Kt ≃* PG M :=
   QuotientGroup.congr (Subgroup.center Kt) (Zs M) e
-    (by rw [← hZ]; exact CFSG.LieType.Universal.Unitary.map_center_mulEquiv e)
+    (by rw [← hZ]; exact ComponentClassification.OuterAutomorphisms.center_map_equiv e)
 
 end Transport0
 
@@ -149,7 +150,7 @@ theorem locBal32_of_bigModel {M : ModelData F} {q : ℕ} {ε : ℤ} (hM : BigMod
     refine ⟨mkP M (e a), ⟨e a, ⟨a, haA, rfl⟩, rfl⟩, ?_⟩
     rw [← hya]
     show MulAut.conj (mkP M (e a)) = MulAut.congr φ (MulAut.conj (QuotientGroup.mk' _ a))
-    rw [LocBalSL4Basic.congr_conj]
+    rw [congr_conj']
     rfl
   have h := locBal32_model_big hM hAe' hA8' B' hB'
   have h2 := isLocBal32_of_mulEquiv φ.symm h

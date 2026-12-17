@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerC
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCClass
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -11,81 +13,12 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag Subgroup
 open scoped commutatorElement
 
-theorem commutator_mul_central {G : Type*} [Group G] {z z' e e' : G} (h1 : Commute z e)
-    (h2 : Commute z e') (h3 : Commute z' e) (h4 : Commute z' e') (h5 : Commute z z') :
-    ⁅z * e, z' * e'⁆ = ⁅e, e'⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev, _root_.mul_inv_rev]
-  have a1 : e * z' = z' * e := h3.eq.symm
-  have a2 : e⁻¹ * z⁻¹ = z⁻¹ * e⁻¹ := (Commute.inv_inv h1).eq.symm
-  have a3 : e' * z⁻¹ = z⁻¹ * e' := (Commute.inv_left h2).eq.symm
-  have a4 : e⁻¹ * z'⁻¹ = z'⁻¹ * e⁻¹ := (Commute.inv_inv h3).eq.symm
-  have a5 : e' * z'⁻¹ = z'⁻¹ * e' := (Commute.inv_left h4).eq.symm
-  have a6 : e'⁻¹ * z'⁻¹ = z'⁻¹ * e'⁻¹ := (Commute.inv_inv h4).eq.symm
-  have a7 : z * z' * z⁻¹ * z'⁻¹ = 1 := by rw [h5.eq]; group
-  calc z * e * (z' * e') * (e⁻¹ * z⁻¹) * (e'⁻¹ * z'⁻¹)
-      = z * (e * z') * e' * (e⁻¹ * z⁻¹) * (e'⁻¹ * z'⁻¹) := by group
-    _ = z * (z' * e) * e' * (z⁻¹ * e⁻¹) * (z'⁻¹ * e'⁻¹) := by rw [a1, a2, a6]
-    _ = z * z' * e * (e' * z⁻¹) * e⁻¹ * z'⁻¹ * e'⁻¹ := by group
-    _ = z * z' * e * (z⁻¹ * e') * e⁻¹ * z'⁻¹ * e'⁻¹ := by rw [a3]
-    _ = z * z' * (e * z⁻¹) * e' * (e⁻¹ * z'⁻¹) * e'⁻¹ := by group
-    _ = z * z' * (z⁻¹ * e) * e' * (z'⁻¹ * e⁻¹) * e'⁻¹ := by
-        rw [a4, show e * z⁻¹ = z⁻¹ * e from (Commute.inv_left h1).eq.symm]
-    _ = z * z' * z⁻¹ * e * (e' * z'⁻¹) * e⁻¹ * e'⁻¹ := by group
-    _ = z * z' * z⁻¹ * e * (z'⁻¹ * e') * e⁻¹ * e'⁻¹ := by rw [a5]
-    _ = z * z' * z⁻¹ * (e * z'⁻¹) * e' * e⁻¹ * e'⁻¹ := by group
-    _ = z * z' * z⁻¹ * (z'⁻¹ * e) * e' * e⁻¹ * e'⁻¹ := by
-        rw [show e * z'⁻¹ = z'⁻¹ * e from (Commute.inv_left h3).eq.symm]
-    _ = (z * z' * z⁻¹ * z'⁻¹) * (e * e' * e⁻¹ * e'⁻¹) := by group
-    _ = e * e' * e⁻¹ * e'⁻¹ := by rw [a7, one_mul]
-
 variable {K : Type} [Field K]
 
 theorem E1_sup_E2 (h2 : (2 : K) ≠ 0) : E1 K ⊔ E2 K = X0 K := by
   refine le_antisymm (sup_le (E1_le_X0 h2) (E2_le_X0 h2)) fun x hx => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_X0 h2 hx
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
-
-theorem eq_one_or_u1_of_central_E1 (h2 : (2 : K) ≠ 0) {x : StatedProj (StatedSp 2 K)}
-    (hx : x ∈ E1 K) (hc : ∀ y ∈ E1 K, x * y = y * x) : x = 1 ∨ x = u1 K := by
-  obtain ⟨g, rfl⟩ := mem_E1.mp hx
-  have hg : g ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [mem_center_iff]
-    intro h
-    apply injective_E1 h2
-    have := hc (proj 2 K (blkSL K (h, 1))) (mem_E1.mpr ⟨h, rfl⟩)
-    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk,
-      mul_one] at this
-    simp only [MonoidHom.comp_apply, MonoidHom.inl_apply]
-    exact this.symm
-  rcases eq_one_or_neg_of_mem_center hg with h | h
-  · left
-    have : g = 1 := Subtype.ext h
-    rw [this, show ((1 : Matrix.SpecialLinearGroup (Fin 2) K), (1 : Matrix.SpecialLinearGroup
-      (Fin 2) K)) = 1 from rfl, map_one, map_one]
-  · right
-    have : g = negOneSL := Subtype.ext h
-    rw [this, u1_eq_proj_blkSL']
-
-theorem eq_one_or_u1_of_central_E2 (h2 : (2 : K) ≠ 0) {x : StatedProj (StatedSp 2 K)}
-    (hx : x ∈ E2 K) (hc : ∀ y ∈ E2 K, x * y = y * x) : x = 1 ∨ x = u1 K := by
-  obtain ⟨g, rfl⟩ := mem_E2.mp hx
-  have hg : g ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [mem_center_iff]
-    intro h
-    apply injective_E2 h2
-    have := hc (proj 2 K (blkSL K (1, h))) (mem_E2.mpr ⟨h, rfl⟩)
-    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk,
-      mul_one] at this
-    simp only [MonoidHom.comp_apply, MonoidHom.inr_apply]
-    exact this.symm
-  rcases eq_one_or_neg_of_mem_center hg with h | h
-  · left
-    have : g = 1 := Subtype.ext h
-    rw [this, show ((1 : Matrix.SpecialLinearGroup (Fin 2) K), (1 : Matrix.SpecialLinearGroup
-      (Fin 2) K)) = 1 from rfl, map_one, map_one]
-  · right
-    have : g = negOneSL := Subtype.ext h
-    rw [this, u1_eq_proj_blkSL]
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
 
 theorem u1_comm_of_mem_X0 {x : StatedProj (StatedSp 2 K)} (hx : x ∈ X0 K) :
     u1 K * x = x * u1 K := by
@@ -107,7 +40,7 @@ theorem inf_central_of_oddByTwo (h2 : (2 : K) ≠ 0) {Q R R₁ : Subgroup (State
     have hxQ : (x : StatedProj (StatedSp 2 K)) ∈ Q := (Subgroup.mem_inf.mp hx).2
     exact Subgroup.mem_inf.mpr ⟨hRn _ (hQX q.2) _ hxR,
       Q.mul_mem (Q.mul_mem q.2 hxQ) (Q.inv_mem q.2)⟩
-  rcases quasisimple_normal_subgroups hQ hN with ht | hc
+  rcases LocalCores.quasisimple_normal_subgroups hQ hN with ht | hc
   · exfalso
     have hQR : Q ≤ R := fun q hq => by
       have : (⟨q, hq⟩ : Q) ∈ (R ⊓ Q).subgroupOf Q := ht ▸ mem_top _
@@ -119,7 +52,7 @@ theorem inf_central_of_oddByTwo (h2 : (2 : K) ≠ 0) {Q R R₁ : Subgroup (State
       refine Subgroup.mem_inf.mpr ⟨?_, Q.mul_mem (Q.mul_mem q.2 hxQ) (Q.inv_mem q.2)⟩
       have := hR₁n.conj_mem ⟨x, hR₁R hxR⟩ hxR ⟨q, hQR q.2⟩
       exact this
-    rcases quasisimple_normal_subgroups hQ hN₁ with ht₁ | hc₁
+    rcases LocalCores.quasisimple_normal_subgroups hQ hN₁ with ht₁ | hc₁
     ·
       have hu : u1 K ∈ R₁ := by
         have : (⟨u1 K, hu1Q⟩ : Q) ∈ (R₁ ⊓ Q).subgroupOf Q := ht₁ ▸ mem_top _
@@ -191,7 +124,7 @@ theorem commute_of_inf_central {Q R : Subgroup (StatedProj (StatedSp 2 K))}
         · exact Commute.one_left _
         · exact Commute.one_right _
         · exact Commute.refl _
-      exact commutator_mul_central (hz z hz1 e he0) (hz z hz1 e' he0') (hz z' hz1' e he0)
+      exact commutatorElement_mul_mul_of_commute (hz z hz1 e he0) (hz z hz1 e' he0') (hz z' hz1' e he0)
         (hz z' hz1' e' he0') hzz'
     calc ⁅e, e'⁆ * r = r * ⁅e, e'⁆ * r⁻¹ * r := by rw [h1]
       _ = r * ⁅e, e'⁆ := by group
@@ -205,7 +138,7 @@ theorem relIndex_gt_of_u1 (hodd : Odd (Nat.card K)) (h5 : 5 ≤ Nat.card K)
     (hRn : (R.subgroupOf (X0 K)).Normal) (hR₁R : R₁ ≤ R) (hR₁n : (R₁.subgroupOf R).Normal)
     (hR₁o : Odd (Nat.card R₁)) (hR2 : ∀ r ∈ R, ∃ k : ℕ, r ^ 2 ^ k ∈ R₁) :
     Nat.card K * (Nat.card K ^ 2 - 1) / 2 < R.relIndex (X0 K) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hRn' : ∀ x ∈ X0 K, ∀ r ∈ R, x * r * x⁻¹ ∈ R := fun x hx r hr => by
     have := hRn.conj_mem ⟨r, hRX hr⟩ hr ⟨x, hx⟩
@@ -227,9 +160,9 @@ theorem relIndex_gt_of_u1 (hodd : Odd (Nat.card K)) (h5 : 5 ≤ Nat.card K)
     exact eq_one_or_u1_of_central_E1 h2 hx1 fun y hy => (commute_E1_E2 hy hx2).symm
   set s := Nat.card K * (Nat.card K ^ 2 - 1) with hs
   have hE1c : Nat.card (E1 K) = s := by
-    rw [← Nat.card_congr (E1Equiv h2).toEquiv, card_SL2]
+    rw [← Nat.card_congr (E1Equiv h2).toEquiv, card_specialLinearGroup_two]
   have hE2c : Nat.card (E2 K) = s := by
-    rw [← Nat.card_congr (E2Equiv h2).toEquiv, card_SL2]
+    rw [← Nat.card_congr (E2Equiv h2).toEquiv, card_specialLinearGroup_two]
   have c1 := Subgroup.relIndex_mul_card (H := E1 K) (K := E2 K)
   have c2 := Subgroup.relIndex_mul_card (H := E1 K) (K := X0 K)
   rw [inf_of_le_left (E1_le_X0 h2), hE1c] at c2

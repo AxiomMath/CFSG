@@ -73,16 +73,9 @@ variable {M : Type*} [CommGroup M]
 
 theorem commMap_apply (a : MulAut M) (w : M) : commMap a w = a w * w⁻¹ := rfl
 
-theorem mem_fixV_zpowers {a : MulAut M} {w : M} : w ∈ fixV (Subgroup.zpowers a) ↔ a w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem ker_commMap (a : MulAut M) : (commMap a).ker = fixV (Subgroup.zpowers a) := by
   ext w
-  rw [MonoidHom.mem_ker, commMap_apply, mem_fixV_zpowers, mul_inv_eq_one]
-
-theorem isElemAbelian2_zpowers {s : MulAut M} (hs : s ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers s) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers hs
+  rw [MonoidHom.mem_ker, commMap_apply, mem_fixV_zpowers_iff_apply, mul_inv_eq_one]
 
 theorem card_le_of_inj_maps_into {G P : Type*} [Group G] [Group P] (q : G →* P) (K : Subgroup G)
     (hq : ∀ k ∈ K, q k = 1 → k = 1) (S : Finset P) (hS : ∀ k ∈ K, q k ∈ S) :

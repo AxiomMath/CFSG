@@ -17,7 +17,6 @@ namespace CertificateChecks.KernelCo1I301
 open CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.KC.Co1P CFSG.KD.Co1P CFSG.KC.Co1I301 CFSG.KLie.CT
   CFSG.KC.M1F2 CertificateChecks.KernelCo1P CFSG.Sporadic.Co1I301.Native
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Patterson.Native
-open CFSG.KC.Co1BSpin (allN_true')
 open CFSG.KS.SporSch.M24 (gtPinK bfsMemK bfsK ctStepK gtBFS_of_K bfsMemK_sound bfsTree
   unpackR_eq_unpack conjTree_of_K bfsHeadK_root bfsK_of_seg)
 
@@ -51,19 +50,11 @@ theorem c_dag : chkDag () = true := by
   rw [h1, h2, h3]
   rfl
 
-theorem andB_parts {a b : Bool} (h : andB a b = true) : a = true ∧ b = true :=
-  (co1I301_andB a b).1 h
-
 theorem commR_of {x y : Nat} (h : commK x y = true) :
     commR (unpackR 24 x) (unpackR 24 y) = true := by
   unfold commR
   rw [CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW, beq_unpack]
   exact h
-
-theorem not_of_notB' {b : Bool} (h : notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
 
 theorem pow_one_of {x : Nat} {e : Nat} (h : eqK (powWK x e) oneK = true) :
     (pow (unpackR 24 x) e == one) = true := by
@@ -87,7 +78,7 @@ theorem c_d : chkD () = true := by
   have hi : inv (unpackR 24 DM1) = unpackR 24 KI.DSI := inv_sound' kInvS
   unfold chkD
   rw [d_eq, a_eq, hs, hi, pow_one_of h1, commR_of h3, one_eq, kFix, bne, beq_unpack,
-    not_of_notB' h2]
+    KernelCo2W11.ob_notB h2]
   rfl
 
 theorem c_roots : chkRoots () = true := by
@@ -204,7 +195,7 @@ theorem r0Set_not {x : Nat} (h : ∀ i < 128, notB (eqK x (R0T.P i)) = true) :
   simp only [bfsTree, Array.mem_ofFn] at hc
   obtain ⟨⟨i, hi⟩, he⟩ := hc
   have hi' : i < 128 := kR0'.2 ▸ hi
-  have h1 := not_of_notB' (h i hi')
+  have h1 := KernelCo2W11.ob_notB (h i hi')
   rw [← beq_unpack] at h1
   rw [← unpackR_eq_unpack] at he
   dsimp only at he
@@ -241,8 +232,8 @@ theorem c_r0 : chkR0 () = true := by
     simp [bfsTree, kR0'.2]
   · rw [List.all_eq_true]
     intro i hi
-    have h := andB_parts (allN_true' kRi i (List.mem_range.1 hi))
-    have h' := andB_parts h.1
+    have h := CFSG.KC.Co1B.andB_true (CFSG.KC.Co1F2.ctAllN_spec kRi i (List.mem_range.1 hi))
+    have h' := CFSG.KC.Co1B.andB_true h.1
     rw [r_eq, d_eq, commR_of h'.1, qPts_contains, h'.2, CFSG.KC.F2W.mul_unpackW, one_eq,
       beq_unpack]
     exact h.2
@@ -263,7 +254,7 @@ theorem c_r0 : chkR0 () = true := by
     intro j _
     rw [r_eq, r_eq, a_eq, cR_eq, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW,
       CFSG.KC.F2W.mul_unpackW, beq_unpack]
-    exact allN_true' (allN_true' kCR i.val i.isLt) j.val j.isLt
+    exact CFSG.KC.Co1F2.ctAllN_spec (CFSG.KC.Co1F2.ctAllN_spec kCR i.val i.isLt) j.val j.isLt
 
 theorem c_k : chkK () = true := by
   have h := kK
@@ -273,10 +264,10 @@ theorem c_k : chkK () = true := by
   have i2 : inv (unpackR 24 K2K) = unpackR 24 K2I := inv_sound' h6
   have m1 : (mul (unpackR 24 K1K) (unpackR 24 K1I) == one) = true := by
     rw [mul_unpack, one_eq, beq_unpack]
-    exact (andB_parts h5).2
+    exact (CFSG.KC.Co1B.andB_true h5).2
   have m2 : (mul (unpackR 24 K2K) (unpackR 24 K2I) == one) = true := by
     rw [mul_unpack, one_eq, beq_unpack]
-    exact (andB_parts h6).2
+    exact (CFSG.KC.Co1B.andB_true h6).2
   have hrel : (CFSG.HardMathSupport.Dickson.I271.U42Presentation.u42Words.all fun w =>
       CFSG.Sporadic.Co1.InvNative.validRows (relRows (unpackR 24 K1K) (unpackR 24 K2K)
         (unpackR 24 K1I) (unpackR 24 K2I) w) &&
@@ -286,7 +277,7 @@ theorem c_k : chkK () = true := by
     intro w hw
     rw [relK_sound, validRows_unpackR, r0Set_contains (List.all_eq_true.1 kRel w hw)]
     rfl
-  have hn : (r0Set ()).contains (unpackR 24 K1K) = false := r0Set_not (allN_true' kK1)
+  have hn : (r0Set ()).contains (unpackR 24 K1K) = false := r0Set_not (CFSG.KC.Co1F2.ctAllN_spec kK1)
   unfold chkK
   rw [k1_eq, k2_eq, d_eq, a_eq, i1, i2, commR_of h1, commR_of h2, commR_of h3, commR_of h4, hrel,
     hn, m1, m2]
@@ -301,8 +292,8 @@ theorem c_e : chkE () = true := by
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [List.all_eq_true]
     intro i hi
-    have hh := andB_parts (allN_true' h1 i (List.mem_range.1 hi))
-    have hh' := andB_parts hh.1
+    have hh := CFSG.KC.Co1B.andB_true (CFSG.KC.Co1F2.ctAllN_spec h1 i (List.mem_range.1 hi))
+    have hh' := CFSG.KC.Co1B.andB_true hh.1
     rw [e_eq, d_eq, a_eq, pow_one_of hh'.1, commR_of hh'.2, commR_of hh.2]
     rfl
   · rw [List.all_eq_true]
@@ -310,10 +301,10 @@ theorem c_e : chkE () = true := by
     rw [List.all_eq_true]
     intro j hj
     rw [e_eq, e_eq]
-    exact commR_of (allN_true' (allN_true' h2 i (List.mem_range.1 hi)) j (List.mem_range.1 hj))
+    exact commR_of (CFSG.KC.Co1F2.ctAllN_spec (CFSG.KC.Co1F2.ctAllN_spec h2 i (List.mem_range.1 hi)) j (List.mem_range.1 hj))
   · rw [List.all_eq_true]
     intro n hn
-    have hh := allN_true' kE81 n (List.mem_range.1 hn)
+    have hh := CFSG.KC.Co1F2.ctAllN_spec kE81 n (List.mem_range.1 hn)
     rw [d_eq, e_eq, e_eq, e_eq, CFSG.KC.Co1BSpin.pow_unpack', CFSG.KC.Co1BSpin.pow_unpack',
       CFSG.KC.Co1BSpin.pow_unpack', CFSG.KC.Co1BSpin.pow_unpack', CFSG.KC.F2W.mul_unpackW,
       CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW, one_eq, bne, beq_unpack]
@@ -328,7 +319,7 @@ theorem c_e : chkE () = true := by
       have hb' : (n == 0) = false := _root_.beq_false_of_ne h0
       rw [hb']
       change (!eqK (prodE n) oneK) = true
-      rw [not_of_notB' hh]
+      rw [KernelCo2W11.ob_notB hh]
       rfl
 
 open Certificates in

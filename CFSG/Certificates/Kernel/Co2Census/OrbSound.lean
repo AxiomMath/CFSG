@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Co2Census.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import CFSG.Certificates.Kernel.Co2InvS.Mat
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -110,15 +113,6 @@ theorem posK_sound {test : Nat → Bool} {X P POS : Nat → Nat} {N m : Nat}
   simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hp
   exact hp
 
-theorem rec_sum' (G : Nat → Nat) (k : Nat) :
-    Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-      ∑ l ∈ Finset.range k, G l := by
-  induction k with
-  | zero => rw [Finset.sum_range_zero]; rfl
-  | succ k ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    exact Nat.add_comm _ _
-
 theorem sumBelow_eq' (m hi : Nat) (f : Nat → Nat) :
     sumBelow m hi f = ∑ i ∈ Finset.range (64 * hi), if i < m then f i else 0 := by
   induction hi with
@@ -127,7 +121,7 @@ theorem sumBelow_eq' (m hi : Nat) (f : Nat → Nat) :
     change Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 =>
       Nat.add ((fun i => nIf(Nat.blt i m, f i, 0)) (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 +
         sumBelow m h f = _
-    rw [rec_sum', ih, Nat.mul_succ, Finset.sum_range_add,
+    rw [Mols4.rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
       Nat.add_comm (Finset.sum (Finset.range 64) _)]
     refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
     have e6 : (2 : Nat) ^ 6 = 64 := rfl
@@ -135,7 +129,7 @@ theorem sumBelow_eq' (m hi : Nat) (f : Nat → Nat) :
       change h <<< 6 + l = 64 * h + l
       rw [Nat.shiftLeft_eq, e6]
       omega
-    simp only [e, nIf_eq', Nat.blt_eq]
+    simp only [e, SlpM.chk_nIf, Nat.blt_eq]
 
 theorem rootCount_eq {IX : Nat → Nat} {N hi : Nat} (hN : N ≤ 64 * hi) (k : Nat) :
     rootCount IX N hi k = ((Finset.range N).filter fun i => rtOf IX i = k).card := by

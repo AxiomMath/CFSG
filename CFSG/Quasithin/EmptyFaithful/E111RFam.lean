@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.Quasithin.Vol2.Ch11SecBNPSec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.Quasithin.E2.E22N.E111R
 open CFSG.Quasithin.Vol2.Ch11.SecB
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_self (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 structure SemiFam (𝒟 : Set (Subgroup G)) : Prop where
   simple : ∀ D ∈ 𝒟, IsSimpleGroup ↥D
@@ -150,9 +146,9 @@ theorem eq_bot_of_isSolvable (h : SemiFam 𝒟) {N : Subgroup G} (hNE : N ≤ sS
 
 omit [Finite G] in
 theorem commutator_eq (h : SemiFam 𝒟) : ⁅sSup 𝒟, sSup 𝒟⁆ = sSup 𝒟 := by
-  refine le_antisymm (commutator_le_self _) (sSup_le fun D hD => ?_)
+  refine le_antisymm (sd_commutator_self_le _) (sSup_le fun D hD => ?_)
   have := h.simple D hD
-  have hle : ⁅D, D⁆ ≤ D := commutator_le_self D
+  have hle : ⁅D, D⁆ ≤ D := sd_commutator_self_le D
   have hn : ((⁅D, D⁆ : Subgroup G).subgroupOf D).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
       (Subgroup.normalizer_commutator_ge_left D D)
@@ -191,7 +187,7 @@ theorem isSylowIn (h : SemiFam 𝒟) {T : Subgroup G} (hT2 : IsPGroup 2 T)
   have hSyl : IsSylowIn 2 P (sSup 𝒟) := by
     refine isSylowIn_of_card_eq hPE ?_
     rw [hcardP, h.card_eq, Nat.factorization_prod fun i _ => Nat.card_pos.ne']
-    rw [Finset.sum_apply', ← Finset.prod_pow_eq_pow_sum]
+    rw [_root_.sum_apply, ← Finset.prod_pow_eq_pow_sum]
     exact Finset.prod_congr rfl fun i _ => (hT i i.2).card_eq
   refine ⟨inf_le_right, hT2.to_le inf_le_left, fun h2 => hSyl.not_dvd_relIndex ?_⟩
   rw [← Subgroup.relIndex_mul_relIndex P (T ⊓ sSup 𝒟) (sSup 𝒟) (le_inf hPT hPE) inf_le_right]

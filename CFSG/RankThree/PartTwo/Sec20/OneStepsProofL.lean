@@ -103,7 +103,7 @@ theorem le_normalizer_normalClosureIn_sup_pCoreOf_core {A M L N : Subgroup G} {c
     L ≤ Subgroup.normalizer
       ((normalClosureIn (kTwenty M c ⊓ N) c ⊔ CFSG.Open.pCoreOf 2 L : Subgroup G) : Set G) := by
   intro l hl
-  apply mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨d, hd, rfl⟩

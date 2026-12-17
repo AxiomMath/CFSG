@@ -45,7 +45,8 @@ public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
 public import Certificates.Certificate3952
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -178,9 +179,9 @@ theorem a2BranchLeft_f4_aux (hadm : StatedLieAdmissible .F4 0 p e) (hU : A2Unita
           simp [hc₂', MulAut.conj_apply]; group
   rcases a2_normalized_F4 hadm hU hp2 hq hR₂'l hc₂'R ho₂' hcd hn' with ⟨W, hW⟩ | ⟨W, hW⟩
   · left
-    have h := linearBlockStandardPair_map_conj hW g
+    have h := StandardType.ggLinearBlockPair_map_conj hW g
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩
@@ -188,7 +189,7 @@ theorem a2BranchLeft_f4_aux (hadm : StatedLieAdmissible .F4 0 p e) (hU : A2Unita
     have h := CFSG.ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems144CTL1
 public import CFSG.Quasithin.H13.L32NItems144CTL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_conj_mem_F4 (h12213 : Stmt12_2_13_F4) (h13322 : Stmt13_3_2_two_F4
   have hzZ : S.cfg.z ∈ centerOf (fsuU T V) := S.mem_center_iff.mpr (Or.inr rfl)
   have hzV1 : S.cfg.z ∈ fsuV1 T V := S.zU ▸ hzZ
   have hCn : l32nH T V ≤ Subgroup.normalizer (Subgroup.centralizer (fsuU T V : Set G) : Set G) :=
-    (L14332.l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centralizer'' _)
+    (L14332.l32nH_le_normalizer_fsuU T V).trans (normalizer_le_centralizer_normalizer _)
 
   have hconj : ∀ j : ℕ, (c ^ j)⁻¹ * d * c ^ j ∈ T ⊓ Subgroup.centralizer (L : Set G) := by
     intro j

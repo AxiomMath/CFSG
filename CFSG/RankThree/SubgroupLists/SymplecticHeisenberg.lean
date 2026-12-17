@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticTransvections
 public import CFSG.ClassicalGroups.Alternating.Transvections
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -130,7 +131,7 @@ theorem entry_inr_zero_eq_zero {g : GL V₄ K} (hg : g ∈ StatedSp 2 K) {l : K}
   have hl0 : l ≠ 0 := by
     intro h0
     have h1 := congrArg (fun v => ((g⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ v) hl
-    simp only [gl_inv_mulVec_mulVec, h0, zero_smul, mulVec_zero] at h1
+    simp only [inv_mulVec_mulVec, h0, zero_smul, mulVec_zero] at h1
     have := congrFun h1 (Sum.inl 0)
     simp [spE] at this
   have h := spGram_entry hg (Sum.inl 0) j
@@ -274,7 +275,7 @@ theorem IsHeisAt.conj {z : V₄ → K} {g h : GL V₄ K} (hg : IsHeisAt z g)
     (hh : h ∈ StatedSp 2 K) : IsHeisAt ((h : Matrix V₄ V₄ K) *ᵥ z) (h * g * h⁻¹) := by
   obtain ⟨hS, hz, hv⟩ := hg
   refine ⟨mul_mem (mul_mem hh hS) (inv_mem hh), ?_, fun v hv' => ?_⟩
-  · rw [gl_mulVec_mul, gl_mulVec_mul, gl_inv_mulVec_mulVec, hz]
+  · rw [gl_mulVec_mul, gl_mulVec_mul, inv_mulVec_mulVec, hz]
   · have hw : spForm 2 K z (((h⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ v) = 0 := by
       rw [← spForm_mulVec hh, gl_mulVec_inv_mulVec]
       exact hv'
@@ -311,7 +312,7 @@ theorem exists_commutator_eq_spTrans {z : V₄ → K} (h2 : (2 : K) ≠ 0) (hz :
   have hback : h⁻¹ * (h * (g * g' * g⁻¹ * g'⁻¹) * h⁻¹) * h = h⁻¹ * spTrans spE c * h := by
     rw [hconj]
   have hz' : z = ((h⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ spE := by
-    rw [← hhz, gl_inv_mulVec_mulVec]
+    rw [← hhz, inv_mulVec_mulVec]
   have key := conj_spTrans (inv_mem hh) spE c
   rw [inv_inv, ← hz'] at key
   rw [← key, ← hback]

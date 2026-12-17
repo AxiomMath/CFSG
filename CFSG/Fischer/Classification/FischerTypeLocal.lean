@@ -184,7 +184,7 @@ theorem localGroup_eq_centralizer_of_fi23 {Y : Type} [Group Y] {F : Set Y} (hP :
   have hLC : LocalGroup F d ≤ Subgroup.centralizer ({d} : Set Y) := by
     intro l hl
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact commute_of_mem_localGroup' hl
+    exact mul_eq_of_mem_localGroup hl
   have hLnormal : ((LocalGroup F d).subgroupOf
       (Subgroup.centralizer ({d} : Set Y))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hLC]

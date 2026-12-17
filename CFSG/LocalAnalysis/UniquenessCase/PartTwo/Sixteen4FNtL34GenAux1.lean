@@ -12,39 +12,6 @@ open scoped CharTwo
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [CharP K 2] in
-theorem w183_exists_omega (hK : Nat.card K = 4) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have hex : ∃ x : K, x ≠ 0 ∧ x ≠ 1 := by
-    by_contra h
-    have h1 : ∀ x : K, x = 0 ∨ x = 1 := by
-      intro x
-      by_cases hx0 : x = 0
-      · exact Or.inl hx0
-      · by_cases hx1 : x = 1
-        · exact Or.inr hx1
-        · exact absurd ⟨x, hx0, hx1⟩ h
-    let f : Fin 2 → K := fun i => if i = 0 then 0 else 1
-    have hf : Function.Surjective f := by
-      intro x
-      rcases h1 x with hx | hx
-      · exact ⟨0, by simp [f, hx]⟩
-      · exact ⟨1, by simp [f, hx]⟩
-    have hle : Fintype.card K ≤ Fintype.card (Fin 2) :=
-      Fintype.card_le_of_surjective f hf
-    simp at hle
-    omega
-  obtain ⟨x, hx0, hx1⟩ := hex
-  refine ⟨x, ?_⟩
-  have hx3 : x ^ 3 = 1 := by
-    have := FiniteField.pow_card_sub_one_eq_one x hx0
-    rw [hcard] at this
-    simpa using this
-  have hfac : x ^ 3 - 1 = (x - 1) * (x ^ 2 + x + 1) := by ring
-  have hzero : (x - 1) * (x ^ 2 + x + 1) = 0 := by rw [← hfac, hx3]; ring
-  exact (mul_eq_zero.mp hzero).resolve_left (sub_ne_zero.mpr hx1)
-
 
 theorem w183_cover_omega (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0) :
     ∀ a : K, a = 0 ∨ a = 1 ∨ a = ω ∨ a = ω + 1 := by

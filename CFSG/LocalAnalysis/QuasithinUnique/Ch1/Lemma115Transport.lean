@@ -26,7 +26,7 @@ theorem SQTKCharTwoLie.of_mulEquiv (e : X ≃* Y) (h : SQTKCharTwoLie Y) : SQTKC
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1,
         reeTitsModel_of_mulEquiv e h.2.2⟩))))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h.1, h.2.1,
-        suzukiModel_of_mulEquiv e h.2.2⟩))))))
+        EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e h.2.2⟩))))))
   · exact Or.inl (Or.inr (reeTitsModel_of_mulEquiv e h))
   · exact Or.inr ⟨n, hn, statedClassicalModel_of_mulEquiv e h⟩
 

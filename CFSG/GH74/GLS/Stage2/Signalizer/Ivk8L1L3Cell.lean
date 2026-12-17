@@ -84,7 +84,7 @@ theorem rank_contra_of_index_two (hfr : AFrame A zb Sb Vb) [J.Normal]
     rw [← map_mul]
     have : x * x = 1 := Subtype.ext (Subtype.ext (hEs _ (x : ↥E).2))
     rw [this, map_one]
-  have := hrank K₀ (isElementaryAbelian_of_comm_sq K₀ hKc hKs)
+  have := hrank K₀ (C3.Layer2.L5.isElementaryAbelian_of_comm_sq K₀ hKc hKs)
   omega
 
 end Rank
@@ -116,18 +116,10 @@ theorem isSection_cent_of_equiv {J Y X : Type*} [Group J] [Group Y] [Group X] (e
       exact e.apply_symm_apply _
   exact IsSection.of_surjective f hf h
 
-theorem comm_sq_of_isElementaryAbelian {M : Type*} [Group M] {E : Subgroup M}
-    (hE : IsElementaryAbelian 2 ↥E) :
-    (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) ∧ ∀ x ∈ E, x * x = 1 := by
-  refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
-  · exact congrArg Subtype.val (hE.toIsMulCommutative.is_comm.comm (⟨x, hx⟩ : E) ⟨y, hy⟩)
-  · have := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) x hx
-    rwa [pow_two] at this
-
 theorem isElementaryAbelian_map {X Z : Type*} [Group X] [Group Z] (f : X →* Z) {E : Subgroup X}
     (hE : IsElementaryAbelian 2 ↥E) : IsElementaryAbelian 2 ↥(E.map f) := by
-  obtain ⟨hc, hs⟩ := comm_sq_of_isElementaryAbelian hE
-  refine isElementaryAbelian_of_comm_sq _ ?_ ?_
+  obtain ⟨hc, hs⟩ := Quasithin.SteinbergBM.elementaryAbelian_two_facts hE
+  refine C3.Layer2.L5.isElementaryAbelian_of_comm_sq _ ?_ ?_
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hc a ha b hb]
   · rintro _ ⟨a, ha, rfl⟩
@@ -197,7 +189,7 @@ theorem cellAbs_FL3_of_facts (h : FL3Facts) : CellAbs FL3 := by
         hfr.sylow.inf_of_le_normalizer le_top (by rw [Subgroup.normalizer_eq_top])
       have h2part : (Nat.card ↥J).factorization 2 = 7 := by
         rw [hJ9, show (42456960 : ℕ) = 2 ^ 7 * 331695 by norm_num,
-          Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+          Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
           Nat.Prime.factorization_pow Nat.prime_two,
           Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
         simp

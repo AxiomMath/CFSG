@@ -125,12 +125,12 @@ theorem sec53_sp_comm_CN_vone_le_Z (h34 : Stroth34Statement) (h51 : Stroth51Stat
     simpa [hcBot] using hz
   have hVQBnorm : Vt M (LB M Q B) B Z t ≤
       Subgroup.normalizer ((Q ⊓ QB B : Subgroup G) : Set G) := fun v hv =>
-    conjSubgroup_eq_self_iff.mp (by
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (by
       rw [conjSubgroup_inf, hc.conj_Q_eq (hc.hyp.Q_normal.1 (hVQ hv)), ← QB_conj]
       exact hc.conj_inf_QB_of_mem_Q (hVQ hv))
   have hVQCnorm : Vt M (LB M Q B) B Z t ≤
       Subgroup.normalizer ((Q ⊓ QB (conjSubgroup r B) : Subgroup G) : Set G) := fun v hv =>
-    conjSubgroup_eq_self_iff.mp (by
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (by
       rw [conjSubgroup_inf, hc.conj_Q_eq (hc.hyp.Q_normal.1 (hVQ hv)), ← QB_conj]
       exact hcC.conj_inf_QB_of_mem_Q (hVQ hv))
   have hLBZ : ⁅lB, x⁆ ∈ Z := by
@@ -354,7 +354,7 @@ theorem Ctx.card_vone_inf_QB_sp (h34 : Stroth34Statement) (hRoot : Stroth310Root
   have hcC : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
   have hnoC : NoA2 Q Z (LB M Q (conjSubgroup r B)) := hc.noA2_conj hs.noA2 hrM
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hV1Q : Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t) ≤ Q :=
     vone_le_Q hVQ
   have hZV1 : Z ≤ Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t) := Z_le_vone

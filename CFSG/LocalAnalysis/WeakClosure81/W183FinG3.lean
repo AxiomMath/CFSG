@@ -1,10 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinA5
-public import CFSG.LocalAnalysis.WeakClosure81.W183FinA6
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinU34
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinG3L34
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44G3
+import CFSG.LocalAnalysis.WeakClosure81.W183FinA6Aux2
+public import CFSG.Timmesfeld.Bridge.Asc72Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem finG3_holds :
     · exact finG3Sp44_holds Y L hLn hSp hC A hcard hel hTI1
   · rintro (h | h)
     · exact finG3L32_holds Y L hLn h hC A hcard hel hTI1
-    · exact finG3A6_holds Y L hLn hC h A hcard hel hTI1
+    · exact w183fin_finG3_A6 Y L hLn hC h A hcard hel hTI1
 
 end CFSG.LocalAnalysis.WeakClosure81
 

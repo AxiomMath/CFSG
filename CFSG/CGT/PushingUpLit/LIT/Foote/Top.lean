@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.CGT.PushingUpLit.LIT.Foote.TightAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ variable {K : Subgroup G}
 
 omit [Finite G] in
 theorem mem_oTwoIn_iff {k : G} (hk : k ∈ K) : k ∈ oTwoIn K ↔ (⟨k, hk⟩ : ↥K) ∈ pCore 2 ↥K := by
-  rw [oTwoIn_eq_map]
+  rw [ThreeFromEight.oTwoIn_eq_map]
   exact Subgroup.mem_map_iff_mem (f := K.subtype) K.subtype_injective (x := ⟨k, hk⟩)
 
 omit [Finite G] in
@@ -71,7 +72,7 @@ theorem mem_oTwoIn_of_commutator_le (h : QBlock K) {k : G} (hk : k ∈ K)
     have hcm : Commute g q := hqc g
     rw [(hcm.zpow_right i).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers q i⟩
-  have hle := BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hzn hzp
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hzn hzp
   rw [pCore_quotient_pCore_eq_bot] at hle
   have hq1 : q = 1 := Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers q))
   exact topHom_eq_one_iff.1 hq1
@@ -80,7 +81,7 @@ theorem normal_inf_centralizer (_h : QBlock K) :
     ((K ⊓ Subgroup.centralizer (blockU K : Set G)).subgroupOf K).Normal :=
   ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using conj_mem_inf_centralizer (le_normalizer_blockU K) g g.2 n hn⟩
+    simpa using inf_centralizer_normal (le_normalizer_blockU K) g g.2 n hn⟩
 
 theorem commutator_centralizer_le (h : QBlock K) :
     ⁅K ⊓ Subgroup.centralizer (blockU K : Set G), K⁆ ≤ oTwoIn K := by
@@ -161,7 +162,7 @@ theorem blockU_le_of_normal (h : QBlock K) {A : Subgroup G} (hAK : A ≤ K)
       exact topHom_eq_one_iff.1 h1
     have hKV : K ≤ Subgroup.normalizer ((⁅A, K⁆ : Subgroup G) : Set G) :=
       Subgroup.normalizer_commutator_ge_right A K
-    have hV2 : IsPGroup 2 (⁅A, K⁆ : Subgroup G) := (isPGroup_oTwoIn K).to_le hV'O
+    have hV2 : IsPGroup 2 (⁅A, K⁆ : Subgroup G) := (SixThree.isPGroup_oTwoIn K).to_le hV'O
     have hVA : ⁅A, K⁆ ≤ A := Subgroup.le_normalizer_iff_commutator_le_left.1 hKA
     have hne : ⁅⁅A, K⁆, K⁆ ≠ ⊥ := by
       intro hb
@@ -228,7 +229,7 @@ theorem le_closure_twoElements (h : QBlock K) :
       group
     · have e : k * j * k⁻¹ * (k * j * k⁻¹) = k * (j * j) * k⁻¹ := by group
       rw [e]
-      exact (conj_mem_inf_centralizer (le_normalizer_blockU K) k hk (j * j)
+      exact (inf_centralizer_normal (le_normalizer_blockU K) k hk (j * j)
         ⟨K.mul_mem hjK hjK, hj2⟩).2
   have hconjX : ∀ k ∈ K, ∀ x ∈ X, k * x * k⁻¹ ∈ X := by
     intro k hk x hx

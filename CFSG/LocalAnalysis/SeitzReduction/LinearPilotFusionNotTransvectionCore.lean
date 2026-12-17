@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBNormalForm
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionBasic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem rank_nilOf {u w : Fin k → ι} (hu : Function.Injective u) (hw : Functi
     convert h using 1
     ext a : 1
     rw [Function.comp_apply, Pi.basisFun_apply]
-  rw [rank_eq_finrank_span_cols, hspan, finrank_span_eq_card hli, Fintype.card_fin]
+  rw [← finrank_span_range_col, hspan, finrank_span_eq_card hli, Fintype.card_fin]
 
 end Rank
 
@@ -98,7 +100,7 @@ theorem exists_conj_mem_blockSL_of_isInvolutionClass_one [Finite K] [CharP K 2]
     ∃ c : projectiveSL n K, IsInvolutionClass 1 (c * z * c⁻¹) ∧ c * z * c⁻¹ ∈ blockSL I := by
   obtain ⟨P, c₁, hc₁⟩ := exists_conj_eq_elt_of_isInvolutionClass_one hz
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 (by omega : 1 < I.card)
-  obtain ⟨σ, hσu, hσw⟩ := exists_perm_apply_eq_apply_eq (P.u_ne_w 0 0) hab
+  obtain ⟨σ, hσu, hσw⟩ := exists_perm_pair (P.u_ne_w 0 0) hab
   obtain ⟨c₂, hc₂⟩ := exists_conj_blockSL (K := K) σ P.outer
   have hsub : P.outer.map σ.toEmbedding ⊆ I := by
     intro i hi
@@ -172,7 +174,7 @@ theorem InvPlacement.elt_mem_perfectCore_centralizer [CharP K 2] (P : InvPlaceme
     P.elt K ∈ perfectCore (centralizer ({P.elt K} : Set (projectiveSL n K))) := by
   have := isPerfect_specialLinearGroup_fin_one (K := K)
   rw [P.perfectCore_centralizer_elt (K := K) hJ]
-  refine mem_sup_left (Subgroup.mem_map_of_mem _ ?_)
+  refine Subgroup.mem_sup_left (Subgroup.mem_map_of_mem _ ?_)
   intro i j hij
   rw [InvPlacement.coe_mat, Matrix.add_apply, P.nil_apply_of_le hij, add_zero]
 

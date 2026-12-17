@@ -155,16 +155,6 @@ private lemma ggKGTz_M_factorization {n p : ℕ} (hn0 : n ≠ 0) (hp : p.Prime) 
   rw [ggKGTz_M_charpoly, ggKGTz_natAbs_eval (2 ^ n) hN]
   exact ggKGTz_factorization hp hp5 hq2 hpq
 
-private theorem ggKGTz_torus_commute
-    {L : Type} [Field L] (n : ModGL TwistTag.E6.tag L)
-    (Φ : ModGL TwistTag.E6.tag L →* ModGL TwistTag.E6.tag L)
-    {h h' : ModGL TwistTag.E6.tag L} (hh : h ∈ twistedTorusOf n Φ)
-    (hh' : h' ∈ twistedTorusOf n Φ) : Commute h h' := by
-  have h1 : h ∈ torusGroup TwistTag.E6.tag L := (mem_twistedTorusOf.1 hh).1
-  have h2 : h' ∈ torusGroup TwistTag.E6.tag L := (mem_twistedTorusOf.1 hh').1
-  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
-    (torusGroup_le_diagonalGroup h2)
-
 private theorem ggKGTz_twistHom_baseChange_eq_self
     {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
     (hσ : ∀ c, σ c = c ^ (2 ^ n))

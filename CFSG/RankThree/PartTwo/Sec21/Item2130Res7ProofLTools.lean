@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofThree
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res7ProofMat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -24,10 +26,6 @@ theorem ActsVia.of_mk_eq {G : Type} [Group G] [Finite G] {Y : Subgroup G}
     ActsVia Y ε g y' := by
   obtain ⟨hg, h⟩ := h
   exact ⟨hg, fun z => by rw [h z, hy]⟩
-
-theorem mk_scalar_mul (l : Kˣ) (y : GL (Fin 3) K) :
-    ProjGenLinGroup.mk (GeneralLinearGroup.scalar (Fin 3) l * y) = ProjGenLinGroup.mk y := by
-  rw [map_mul, mk_eq_one_iff_mem_statedScalars.mpr ⟨l, rfl⟩, one_mul]
 
 theorem isDiag_of_commMod (h2 : (2 : K) = 0) {σ : Kˣ} (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1)
     {M : GL (Fin 3) K}
@@ -55,7 +53,7 @@ theorem isDiag_of_commMod (h2 : (2 : K) = 0) {σ : Kˣ} (hσ3 : σ ^ 3 = 1) (hσ
     rw [hμ]
     group
   have htr := trace_inv_conj M⁻¹ (diagUnits 1 σ σ)
-  rw [inv_inv, hc1, scalar_mul_comm, trace_mul_scalar, coe_diagUnits, Matrix.trace_diagonal,
+  rw [inv_inv, hc1, km4_scalar_comm, trace_mul_scalar, coe_diagUnits, Matrix.trace_diagonal,
     Fin.sum_univ_three] at htr
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons, Units.val_one] at htr
@@ -71,9 +69,9 @@ theorem isDiag_of_commMod (h2 : (2 : K) = 0) {σ : Kˣ} (hσ3 : σ ^ 3 = 1) (hσ
     have h' := congrArg (fun N : GL (Fin 3) K => (N : Matrix (Fin 3) (Fin 3) K)) this
     simpa only [Units.val_mul, coe_diagUnits, Units.val_one] using h'
   have z01 : (M : Matrix (Fin 3) (Fin 3) K) 0 1 = 0 :=
-    Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hcomm1 (by simpa using hσ1'.symm)
+    entry_eq_zero_of_commute_diagonal hcomm1 (by simpa using hσ1'.symm)
   have z02 : (M : Matrix (Fin 3) (Fin 3) K) 0 2 = 0 :=
-    Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hcomm1 (by simpa using hσ1'.symm)
+    entry_eq_zero_of_commute_diagonal hcomm1 (by simpa using hσ1'.symm)
   have h00 : (M : Matrix (Fin 3) (Fin 3) K) 0 0 ≠ 0 := by
     intro h0
     have hdet := (M.isUnit.map (Matrix.detMonoidHom : Matrix (Fin 3) (Fin 3) K →* K)).ne_zero
@@ -104,7 +102,7 @@ theorem isDiag_of_commMod (h2 : (2 : K) = 0) {σ : Kˣ} (hσ3 : σ ^ 3 = 1) (hσ
     have h' := congrArg (fun N : GL (Fin 3) K => (N : Matrix (Fin 3) (Fin 3) K)) hc2
     simpa only [Units.val_mul, coe_diagUnits, Units.val_one, Units.val_pow_eq_pow_val] using h'
   intro r s hrs
-  refine Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hcomm2 ?_
+  refine entry_eq_zero_of_commute_diagonal hcomm2 ?_
   have cover : ∀ r : Fin 3, r = 0 ∨ r = 1 ∨ r = 2 := by decide
   rcases cover r with rfl | rfl | rfl <;> rcases cover s with rfl | rfl | rfl <;>
     first | exact absurd rfl hrs | simp [hσ1', hσ1'.symm, hσ2, hσ2.symm, hσσ2, hσσ2.symm]
@@ -144,9 +142,6 @@ theorem exists_diag_of_cube {M : GL (Fin 3) K} (hM : (M : Matrix (Fin 3) (Fin 3)
     have h0 := hne 0
     fin_cases i <;> simp [hm] <;> field_simp
 
-theorem cycThree_pow_three : (cycThree : GL (Fin 3) K) ^ 3 = 1 :=
-  CFSG.RankThree.PartTwo.Sec4.cycThree_pow_three
-
 theorem cycThree_conj_diag_sigma {σ : Kˣ} (hσ3 : σ ^ 3 = 1) :
     cycThree * diagUnits 1 σ (σ ^ 2) * cycThree⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) (σ ^ 2) * diagUnits 1 σ (σ ^ 2) := by
@@ -156,7 +151,7 @@ theorem cycThree_conj_diag_sigma {σ : Kˣ} (hσ3 : σ ^ 3 = 1) :
 
 theorem negSwap_conj_diag_sigma {σ : Kˣ} (hσ3 : σ ^ 3 = 1) :
     negSwap * diagUnits 1 σ (σ ^ 2) * negSwap⁻¹ = (diagUnits 1 σ (σ ^ 2))⁻¹ := by
-  rw [negSwap_conj_diagUnits, diagUnits_inv, inv_one]
+  rw [negSwap_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, inv_one]
   have h1 : σ⁻¹ = σ ^ 2 := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ', hσ3]
   have h2 : (σ ^ 2)⁻¹ = σ := by
@@ -173,7 +168,7 @@ theorem diag_sigma_conj_cycThree {σ : Kˣ} (hσ3 : σ ^ 3 = 1) :
     rw [inv_eq_iff_mul_eq_one, ← pow_succ', hσ3]
   have h2 : (σ ^ 2)⁻¹ = σ := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ, hσ3]
-  rw [diagUnits_inv, inv_one, h1, h2]
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, inv_one, h1, h2]
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_diagUnits, coe_diagUnits, coe_cycThree,
     GeneralLinearGroup.coe_scalar]

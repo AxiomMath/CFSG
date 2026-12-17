@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.MaximalAbelian
 public import CFSG.LocalAnalysis.LargeEvenClassification.AbelianNormalRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -153,7 +155,7 @@ theorem central_action_involution_norm_obstruction {Ambient : Type groupUniverse
   let : CommGroup Normal := { (inferInstance : Group Normal) with
     mul_comm := @mul_comm' Normal _ hcommutative }
   let action : Ambient →* MulAut Normal := MulAut.conjNormal
-  have hkernel : action.ker = Normal := (conjNormal_ker_eq_centralizer Normal).trans hselfCentralizing
+  have hkernel : action.ker = Normal := (ker_conjNormal Normal).trans hselfCentralizing
   have hliftSquare : lift ^ 2 ∈ Normal := by
     rw [← hkernel]
     change action (lift ^ 2) = 1

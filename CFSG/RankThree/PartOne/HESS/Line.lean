@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.N143.JKt
 public import CFSG.RankThree.PartOne.N143.JKt1
 public import CFSG.RankThree.PartOne.N143.JDiag
 public import CFSG.RankThree.PartOne.N143.QEqual
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -74,14 +77,8 @@ end PiAut
 theorem swap_eq_swap_cases : ∀ i j k l : Fin 3, i ≠ j → k ≠ l → Equiv.swap i j = Equiv.swap k l →
     (i = k ∧ j = l) ∨ (i = l ∧ j = k) := by decide
 
-theorem exists_swap_of_sq_one : ∀ σ : Equiv.Perm (Fin 3), σ * σ = 1 → σ ≠ 1 →
-    ∃ i j, i ≠ j ∧ σ = Equiv.swap i j := by decide
-
 theorem involution_conj : ∀ s t : Equiv.Perm (Fin 3), s * s = 1 → s ≠ 1 → t * t = 1 → t ≠ 1 →
     ∃ g, g * s * g⁻¹ = t := by decide
-
-theorem exists_perm_zero_one : ∀ i j : Fin 3, i ≠ j → ∃ τ : Equiv.Perm (Fin 3), τ 0 = i ∧ τ 1 = j := by
-  decide
 
 section Acts
 
@@ -113,7 +110,7 @@ theorem actsBy_unique (hp : p.Prime) (hρ : IsPSL3Cover p A J ρ) {ζ : Kˣ} (h�
       ρ (n * diagSL (tSep ζ 0 1) hv0 * n⁻¹) := fun n => by simp [map_mul, map_inv]
   rw [e, e] at h1
   have hpow : ∀ n : SL3 K, (n * diagSL (tSep ζ 0 1) hv0 * n⁻¹) ^ p = 1 := fun n => by
-    rw [conj_pow, Tor_pow_eq_one hw, mul_one, mul_inv_cancel]
+    rw [conj_pow, KFOUT3.Tor_pow_eq_one hw, mul_one, mul_inv_cancel]
   have h2 := hρ.eq_of_map_eq hp (hpow m) (hpow m') h1
   rw [hm _ hv0 hv1, hm' _ hv0 hv1] at h2
   have h3 : ∀ a, permVec σ (tSep ζ 0 1) a = permVec σ' (tSep ζ 0 1) a := by
@@ -161,7 +158,7 @@ theorem LineHyp.one_le (hL : LineHyp p A c J f ρ) : 1 ≤ f := by
 
 omit [CharP K 2] in
 theorem LineHyp.four_le (hL : LineHyp p A c J f ρ) : 4 ≤ Nat.card K := by
-  have h3 := three_le_of_dvd_pred (Sec12Three.five_le hL.good.hyp) hL.one_le hL.dvd
+  have h3 := three_le_of_dvd (Sec12Three.five_le hL.good.hyp) hL.one_le hL.dvd
   rw [hL.card]
   calc 4 ≤ 2 ^ 3 := by norm_num
     _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h3
@@ -491,7 +488,7 @@ theorem LineHyp.kof_nodeOf (hL : LineHyp p A c J f ρ) {τ : Equiv.Perm (Fin 3)}
 theorem LineHyp.rootSetJ_eq (hL : LineHyp p A c J f ρ) {i j : Fin 3} (hij : i ≠ j) :
     RootSetJ A J f (nodeOf A ρ i j) = {rootG ρ hij, rootG ρ hij.symm} := by
   obtain ⟨ζ, hζ⟩ := hL.exists_zeta
-  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_zero_one i j hij
+  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_of_ne i j hij
   have hρ'c := hL.cover.conjPerm τ
   have hker := hL.kof_nodeOf hτ0 hτ1
   have hinj : Function.Injective (blkφ (ρ.comp (MulAut.conj (permSL τ)).toMonoidHom)) :=
@@ -559,7 +556,7 @@ theorem LineHyp.rootSetJ_eq (hL : LineHyp p A c J f ρ) {i j : Fin 3} (hij : i �
 
 theorem LineHyp.rootG_ne (hL : LineHyp p A c J f ρ) {i j : Fin 3} (hij : i ≠ j) :
     rootG ρ hij ≠ rootG ρ hij.symm := by
-  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_zero_one i j hij
+  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_of_ne i j hij
   have hinj := blkφ_injective (hL.cover.conjPerm τ)
   rw [rootG_eq_map_Uplus (ρ := ρ) hτ0 hτ1 hij, rootG_symm_eq_map_Uminus (ρ := ρ) hτ0 hτ1 hij]
   intro h

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphCT
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

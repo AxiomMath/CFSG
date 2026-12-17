@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153G93SplitA
 public import CFSG.Quasithin.Background.F918L2
 public import CFSG.Quasithin.Background.G64Statement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,15 +20,6 @@ theorem isQuotientOfSQTKTC_of_cat {X : Type} [Group X] (h : G64.IsQuotientOfSQTK
     fun p hp hp2 => CFSG.SectionRank.isStronglyQuasithin_iff.mp hY.1 p hp hp2, hY.2,
     e.symm.toMonoidHom.comp (QuotientGroup.mk' N),
     e.symm.surjective.comp (QuotientGroup.mk'_surjective N)⟩
-
-private theorem map_map_conj {A B : Type*} [Group A] [Group B] (φ : A →* B) (t : A)
-    (L : Subgroup A) :
-    (L.map (MulAut.conj t).toMonoidHom).map φ =
-      (L.map φ).map (MulAut.conj (φ t)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
 
 theorem exists_split_of_a38 (h38 : A38ForSQTKCat) {Q : Type} [Group Q] [Finite Q]
     (hQ : IsQuotientOfSQTKTC Q) (hO2 : CFSG.pCore 2 Q = ⊥) {K : Subgroup Q} (hKn : K.Normal)
@@ -52,7 +44,7 @@ theorem exists_split_of_a38 (h38 : A38ForSQTKCat) {Q : Type} [Group Q] [Finite Q
     have hKeq : K = N ⊔ N.map (MulAut.conj (φ t)).toMonoidHom := by
       have h1 := congrArg (Subgroup.map φ) hcl
       rw [A3.map_conjClosure, hmap, Subgroup.map_top_of_surjective φ hφ, hNcl, Subgroup.map_sup,
-        hmap, map_map_conj, hmap] at h1
+        hmap, map_map_conj_comm, hmap] at h1
       exact h1
     by_cases hgN : N.map (MulAut.conj (φ t)).toMonoidHom = N
     · left

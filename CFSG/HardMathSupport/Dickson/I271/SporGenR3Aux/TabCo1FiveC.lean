@@ -5,8 +5,11 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Tree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Multi
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Bound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
-public import Certificates.Certificate17326
 public import CFSG.Sporadic.Schreier.Co1OuterImage
+import CFSG.Mathlib.Data.Set.Defs
+import Certificates.Kernel.Co1B.C17326
+public import Certificates.Data.TabCo1FiveC
+public meta import Certificates.Data.TabCo1FiveC
 
 public section
 
@@ -120,7 +123,7 @@ theorem fiveC_data :
       15000 ≤ Nat.card ↥(Subgroup.closure ({s₁, s₂} : Set GL24)) ∧
       (∀ g ∈ GA, g * t₁ = t₁ * g → g * t₂ = t₂ * g →
         g ∈ Subgroup.closure ({t₁, t₂} : Set GL24)) := by
-  have h := (Certificates.certificate17326 : fiveCCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17326.c17326 : fiveCCheck () = true)
   simp only [fiveCCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc] at h
   obtain ⟨hD, hwz, hw1, hzrep, hz5, hz1, hzt1, hzt2, hzs1, hzs2, hzcomm, hTok, hTsz, hn1, hn2, hn3,
@@ -189,7 +192,7 @@ theorem tabCo1_fiveC (x : ↥GA) (hx : MRep repZ (x : GL24)) :
     PConstrainedShape 5 (Subgroup.centralizer ({x} : Set ↥GA)) := by
   obtain ⟨z, t₁, t₂, s₁, s₂, hz, -, ht₁, ht₂, hs₁, hs₂, hzt₁, hzt₂, hzs₁, hzs₂, hR, hnorm, hbd, hC,
     hcent⟩ := fiveC_data
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have hxz : (x : GL24) = z := hx.eq hz
   refine pConstrainedShape_of_map_injective GA.subtype GA.subtype_injective ?_
   rw [map_centralizer_subtype' GA x]

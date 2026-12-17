@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,9 +14,6 @@ section F5c
 open Equiv
 
 theorem perm_center_trivial5 : ∀ σ : Perm (Fin 5), (∀ τ : Perm (Fin 5), τ * σ = σ * τ) → σ = 1 := by
-  decide +kernel
-
-theorem perm_center_trivial3 : ∀ σ : Perm (Fin 3), (∀ τ : Perm (Fin 3), τ * σ = σ * τ) → σ = 1 := by
   decide +kernel
 
 theorem normal_ge_alt_of_simple {n : ℕ} [IsSimpleGroup (alternatingGroup (Fin n))]
@@ -70,7 +70,7 @@ theorem normal_ge_alt3 (N : Subgroup (Perm (Fin 3))) [N.Normal] (hN : N ≠ ⊥)
     rw [e] at h
     rw [show Nat.factorial 3 = 6 from rfl] at h
     omega
-  exact normal_ge_alt_of_simple perm_center_trivial3 N hN
+  exact normal_ge_alt_of_simple perm_fin_three_central_eq_one N hN
 
 end F5c
 
@@ -102,9 +102,6 @@ theorem D0fin_one : (1 : Perm (Fin 5)) ∈ D0fin := by decide +kernel
 theorem normalizer_D0 : ∀ x : Perm (Fin 5), (∀ h : Perm (Fin 5), h ∈ D0fin ↔ x * h * x⁻¹ ∈ D0fin) →
     x ∈ D0fin := by decide +kernel
 
-theorem card_perm5 : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm]; simp [Nat.factorial]
-
 theorem D0_card : Nat.card D0 = 8 := by
   have : Nat.card D0 = D0fin.card := by
     show Nat.card (↑D0fin : Set (Perm (Fin 5))) = D0fin.card
@@ -123,7 +120,7 @@ theorem sylow_of_card_eight (P : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) 
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (n := 3) (by rw [hP]; norm_num)
   have hPi : P.index = 15 := by
     have := P.card_mul_index
-    rw [hP, card_perm5] at this
+    rw [hP, card_perm_five] at this
     omega
   exact ⟨hP2, by rw [hPi]; decide, hPi⟩
 
@@ -144,7 +141,7 @@ theorem normalizer_eq_of_card_eight (P : Subgroup (Perm (Fin 5))) (hP : Nat.card
     exact e1.symm.trans e2
   rw [D0_normalizer, hDi] at e3
   have e4 := (Subgroup.normalizer (P : Set (Perm (Fin 5)))).card_mul_index
-  rw [e3, card_perm5] at e4
+  rw [e3, card_perm_five] at e4
   have e5 : Nat.card (Subgroup.normalizer (P : Set (Perm (Fin 5)))) = 8 := by omega
   exact (Subgroup.eq_of_le_of_card_ge Subgroup.le_normalizer (by rw [e5, hP])).symm
 
@@ -160,20 +157,12 @@ theorem D0_fix : ∀ x ∈ D0fin, x 4 = 4 := by decide +kernel
 theorem D0_trans : ∀ q : Fin 5, q ≠ 4 → ∀ j : Fin 5, j ≠ 4 → ∃ d ∈ D0fin, d q = j := by
   decide +kernel
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [Nat.card_perm] at h
-  have e : Nat.card (Fin 5) = 5 := by simp
-  rw [e] at h
-  rw [show Nat.factorial 5 = 120 from rfl] at h
-  omega
-
 theorem F5b_core (P K : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) (p₀ : Fin 5)
     (htr : ∀ q j : Fin 5, q ≠ p₀ → j ≠ p₀ → ∃ d ∈ P, d q = j)
     (hPK : P ≤ K) (hKT : ¬ K ≤ MulAction.stabilizer (Perm (Fin 5)) p₀) : K = ⊤ := by
   have hK : ∀ j : Fin 5, ∃ k ∈ K, k p₀ = j := by
     intro j
-    simp only [IsConcreteLE.le_iff, MulAction.mem_stabilizer_iff, not_forall] at hKT
+    simp only [IsMemLE.le_iff_mem_imp_mem, MulAction.mem_stabilizer_iff, not_forall] at hKT
     obtain ⟨k, hk, hkp⟩ := hKT
     by_cases hj : j = p₀
     · exact ⟨1, K.one_mem, by simp [hj]⟩
@@ -192,7 +181,7 @@ theorem F5b_core (P K : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) (p₀ : F
     have h2 : (MulAction.stabilizer K p₀).index ∣ Nat.card K := Subgroup.index_dvd_card _
     rwa [h1] at h2
   have h8 : 8 ∣ Nat.card K := hP ▸ Subgroup.card_dvd_of_le hPK
-  have h120 : Nat.card K ∣ 120 := card_perm5 ▸ Subgroup.card_subgroup_dvd_card K
+  have h120 : Nat.card K ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card K
   have hle : Nat.card K ≤ 120 := Nat.le_of_dvd (by norm_num) h120
   have hpos : 0 < Nat.card K := Nat.card_pos
   have hcases : Nat.card K = 40 ∨ Nat.card K = 80 ∨ Nat.card K = 120 := by omega
@@ -200,7 +189,7 @@ theorem F5b_core (P K : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) (p₀ : F
   · exfalso
     have hidx : K.index = 3 := by
       have := K.card_mul_index
-      rw [h, card_perm5] at this
+      rw [h, card_perm_five] at this
       omega
     have : K.FiniteIndex := ⟨by omega⟩
     have hdvd : K.normalCore.index ∣ Nat.factorial K.index := by
@@ -211,7 +200,7 @@ theorem F5b_core (P K : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) (p₀ : F
     have h6 : K.normalCore.index ≤ 6 := Nat.le_of_dvd (by norm_num) hdvd
     have hNcard : 20 ≤ Nat.card K.normalCore := by
       have h1 := K.normalCore.card_mul_index
-      rw [card_perm5] at h1
+      rw [card_perm_five] at h1
       by_contra hlt
       push Not at hlt
       have : Nat.card K.normalCore * K.normalCore.index ≤ 19 * 6 :=
@@ -223,12 +212,12 @@ theorem F5b_core (P K : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) (p₀ : F
       omega
     have halt := normal_ge_alt5 K.normalCore hne
     have := Subgroup.card_le_of_le (halt.trans K.normalCore_le)
-    rw [card_alt5, h] at this
+    rw [card_alternatingGroup_fin_five, h] at this
     omega
   · exfalso
     rw [h] at h120
     omega
-  · exact Subgroup.eq_top_of_card_eq K (by rw [h, card_perm5])
+  · exact Subgroup.eq_top_of_card_eq K (by rw [h, card_perm_five])
 
 theorem exists_fix_trans_of_card_eight (P : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) :
     ∃ p₀ : Fin 5, (∀ x ∈ P, x p₀ = p₀) ∧

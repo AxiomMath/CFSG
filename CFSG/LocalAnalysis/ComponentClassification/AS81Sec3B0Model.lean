@@ -2,10 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Rho
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Omega
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0SuzCert
 public import CFSG.Sporadic.SuzOddCore.InvCentralizers
 public import CFSG.Sporadic.SuzOddCore.SylowFusion
-public import CFSG.Sporadic.SuzOddCore.InvGraphCheck
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
@@ -14,6 +12,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import Certificates.Kernel.LocalComp.B0SuzProof
+import Certificates.Kernel.Sporadic.OddCore.S2301Final
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -73,9 +76,9 @@ theorem b0_parts :
       eqA 1782 (compA 1782 (compA 1782 (cTab k) (qArr i)) (invCand 1782 (cTab k)))
         (compA 1782 qProds[(act k i).1]! (tPow (act k i).2)) = true) ∧
     enumOK 64 matTabs matEnum = true ∧ matEnum.tabs.size = 25920 ∧ noTS3 = true := by
-  have h := b0Suz_check
+  have h := CertificateChecks.KernelLC.B0Suz.b0SuzCheck_true
   rw [b0SuzCheck] at h
-  simp only [Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  simp only [Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨fun i hi => ⟨(h4 i hi).1.1, (h4 i hi).1.2, (h4 i hi).2⟩, h5, h6, h7, h8, h9, h10⟩
 
@@ -85,14 +88,10 @@ theorem act_lt : ∀ k < 10, ∀ i < 6, (act k i).1 < 64 ∧ (act k i).2 < 2 := 
 theorem colFold_act_lt : ∀ k < 10, ∀ v < 64, colFold (fun i => (act k i).1) v < 64 := by
   decide
 
-theorem getElem!_ofFn' {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem rep_tTab :
     Rep 1782 tTab (suzInv 1) := by
   have h := rep_suzInv (i := 1) (by norm_num)
-  rwa [invGraph_check.2.2.2.1 1 (by norm_num)] at h
+  rwa [CertificateChecks.KernelSpor.S2301.facts2301.2.2.2.1 1 (by norm_num)] at h
 
 theorem rep_permOK {a : Array ℕ} (h : permOK 1782 a = true) : Rep 1782 a (permC 1782 a) :=
   (tabRep_of_permOK h).2
@@ -125,7 +124,7 @@ theorem rep_qProd (v : ℕ) : Rep 1782 (qProd v) (qVec v) :=
 
 theorem qProds_get {v : ℕ} (hv : v < 64) : qProds[v]! = qProd v := by
   unfold qProds
-  exact getElem!_ofFn' _ hv
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hv
 
 theorem rep_qProds {v : ℕ} (hv : v < 64) :
     Rep 1782 qProds[v]! (qVec v) := by
@@ -143,7 +142,7 @@ theorem rep_tPow {b : ℕ}
 theorem qElts_get {j : ℕ} (hj : j < 128) :
     qElts[j]! = compA 1782 qProds[j / 2]! (tPow (j % 2)) := by
   unfold qElts
-  exact getElem!_ofFn' _ hj
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj
 
 theorem qGen_comm
     {i : ℕ} (hi : i < 6) :
@@ -168,7 +167,7 @@ theorem coord_qVec :
   t_ne := suzInv_ne_one (by norm_num)
   comm v _ := (qVec_comm_foldl v _ (fun _ hi => List.mem_range.mp hi) 1 (Commute.one_left _)).eq
   mul v hv w hw := eq_of_eqA (rep_compA (rep_qProds hv) (rep_qProds hw))
-    (rep_compA (rep_qProds (xor_lt hv hw)) (rep_tPow (gammaBit_lt v w))) (b0_parts.2.1 v hv w hw)
+    (rep_compA (rep_qProds (Kernel.RouteCK.xor_lt64 hv hw)) (rep_tPow (gammaBit_lt v w))) (b0_parts.2.1 v hv w hw)
   inj v hv w hw a ha b hb h := by
     have hj : 2 * v + a < 128 := by omega
     have hj' : 2 * w + b < 128 := by omega
@@ -187,9 +186,6 @@ theorem coord_qVec :
     simp only [Bool.or_eq_true, beq_iff_eq, heq, Bool.not_true, Bool.false_eq_true,
       or_false] at h6
     omega
-
-theorem invInnerGenArrs_one_size : (invInnerGenArrs 1).size = 10 := by
-  simp [invInnerGenArrs, invInnerGenCounts]
 
 theorem qGen_mem_invE
     {i : ℕ} (hi : i < 6) : qGen i ∈ invE 1 := by
@@ -276,11 +272,11 @@ theorem invE_le
 theorem matTab_get {k v : ℕ} (hv : v < 64) :
     (matTab k)[v]! = colFold (fun i => (act k i).1) v := by
   unfold matTab
-  exact getElem!_ofFn' _ hv
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hv
 
 theorem matTabs_get {k : ℕ} (hk : k < 10) : matTabs[k]! = matTab k := by
   unfold matTabs
-  exact getElem!_ofFn' _ hk
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk
 
 theorem matTab_size (k : ℕ) : (matTab k).size = 64 := by
   unfold matTab

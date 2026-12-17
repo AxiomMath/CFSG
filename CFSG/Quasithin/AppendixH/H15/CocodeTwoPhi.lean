@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H15.CocodeTwoVec
 public import CFSG.Quasithin.AppendixH.H15.CocodeTwoEven
 public import CFSG.Quasithin.AppendixH.Common.OctadEnum
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ private theorem toAdd_eY_oSet_o {o : Fin 8 → Fin 24} (ho : Function.Injective 
       rw [oSet]
       exact Finset.mem_image.mpr ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩, rfl⟩
     rw [ite_eq_left hmem]
-    rcases h13_zmod2_cases (evVec (Multiplicative.toAdd x) p) with h0 | h1
+    rcases zmod2_cases (evVec (Multiplicative.toAdd x) p) with h0 | h1
     · exact absurd h0 hp
     · exact h1.symm
 
@@ -130,7 +131,7 @@ private theorem eY_oSet_eq_of_ne {o : Fin 8 → Fin 24} (ho : Function.Injective
       rw [ite_eq_right hnotmem, hp]
     · have hmem : o p ∈ T := (hT (o p)).2 ⟨p, rfl, hp⟩
       rw [ite_eq_left hmem]
-      rcases h13_zmod2_cases (evVec (Multiplicative.toAdd x) p) with h0 | h1
+      rcases zmod2_cases (evVec (Multiplicative.toAdd x) p) with h0 | h1
       · exact absurd h0 hp
       · exact h1
   · push Not at hi
@@ -139,7 +140,7 @@ private theorem eY_oSet_eq_of_ne {o : Fin 8 → Fin 24} (ho : Function.Injective
         obtain ⟨q, hq, _⟩ := (hT i).1 hmem
         exact hi q hq)]
 
-private theorem eY_mul_eq (X Y : Finset (Fin 24)) : eY X * eY Y = eY (symmDiff X Y) := by
+public theorem eY_mul_eq (X Y : Finset (Fin 24)) : eY X * eY Y = eY (symmDiff X Y) := by
   apply Multiplicative.toAdd.injective
   funext i
   simp only [toAdd_mul, Pi.add_apply, toAdd_eY, Finset.mem_symmDiff]

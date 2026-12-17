@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2Conj
 import CFSG.GroupTheory.SylowIntersectionControl.GomiGstar
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Transport
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -69,25 +70,8 @@ theorem map_conj_mem_gomiPstar1Set_of_mem_normalizer {Y A : Subgroup (MulAut W)}
       ((Subgroup.normalizer (Y : Set (MulAut W))).inv_mem hg)
   have hinv : MulAut.conj g⁻¹ = (MulAut.conj g).symm := by
     rw [← MulAut.inv_def, ← map_inv]
-  rw [hinv, CFSG.LocalCores.map_map_symm] at hmem'
+  rw [hinv, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at hmem'
   exact hmem'
-
-private theorem mem_normalizer_sSup_of_map_mem_gn {Γ : Type*} [Group Γ]
-    {𝒦 : Set (Subgroup Γ)} {g : Γ} (h : ∀ K ∈ 𝒦, K.map (MulAut.conj g).toMonoidHom ∈ 𝒦)
-    (h' : ∀ K ∈ 𝒦, K.map (MulAut.conj g⁻¹).toMonoidHom ∈ 𝒦) :
-    g ∈ Subgroup.normalizer ((sSup 𝒦 : Subgroup Γ) : Set Γ) := by
-  have key : ∀ k : Γ, (∀ K ∈ 𝒦, K.map (MulAut.conj k).toMonoidHom ∈ 𝒦) →
-      (sSup 𝒦).map (MulAut.conj k).toMonoidHom ≤ sSup 𝒦 := by
-    intro k hk
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (hk K hK)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g h ⟨x, hx, rfl⟩, fun hx => ?_⟩
-  have h1 := key g⁻¹ h' ⟨_, hx, rfl⟩
-  simpa [mul_assoc] using h1
 
 theorem normalizer_le_normalizer_gomiGstar0 (Y : Subgroup (MulAut W)) :
     Subgroup.normalizer (Y : Set (MulAut W)) ≤

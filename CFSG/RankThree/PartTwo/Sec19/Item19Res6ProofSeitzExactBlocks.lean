@@ -69,7 +69,7 @@ theorem heisB12_conj_le_of_generic_homology
   let H' : Subgroup (unitarySU ℓ f K 3) := Q.comap (MulAut.conj s).toMonoidHom
   have hmemH' : ∀ x : unitarySU ℓ f K 3, x ∈ H' ↔ s * x * s⁻¹ ∈ Q := fun x => Iff.rfl
   have hs' : (((s⁻¹ : unitarySU ℓ f K 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = hSᵀ := by
-    rw [val_inv_eq_star h s, hs]
+    rw [GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h s, hs]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [hS]
   have hconjmat : ∀ g : unitarySU ℓ f K 3,
@@ -155,7 +155,7 @@ theorem eq_top_of_heisB12_conj_le (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f �
       apply Units.ext
       have hs' : (((s⁻¹ : unitarySU ℓ f K 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
           hSᵀ := by
-        rw [val_inv_eq_star h s, hs]
+        rw [GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h s, hs]
         ext i j
         fin_cases i <;> fin_cases j <;> simp [hS]
       rw [hε, blockEmb2, coe_coe_blockEmb, Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul,

@@ -10,6 +10,7 @@ import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofLift
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -71,7 +72,7 @@ theorem isTwelveType_of_tripleCover_A6 {F : Type} [Group F] [Finite F]
   refine ⟨⟨hp, hQs, e.symm σ, e.symm τ, fun h0 => hστ (by simpa using congrArg e h0)⟩, ?_,
     Sec19.Item19Res4Proof.exists_noncentral_of_isTripleA6 hT, ?_⟩
   · exact IsPGroup.of_card (n := 1) (by rw [hZ, pow_one])
-  · rw [Nat.card_congr e.toEquiv, Sec19.Item19Res4Proof.card_alternatingGroup_six']
+  · rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
 
 variable {G : Type} [Group G] [Finite G]
@@ -95,7 +96,7 @@ theorem exists_tripleCover_ON_of_ncard_twelve
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=

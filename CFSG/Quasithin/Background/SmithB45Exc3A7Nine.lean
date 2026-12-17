@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45HatA6Nine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11G2Q8Real
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT3
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,7 +32,7 @@ variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
 theorem tL_eq_sup (hS : SecD.NatSetting11 G T L I n) :
     TL T L = pCoreOf 2 (L ⊔ T) ⊔ (T ⊓ L) := by
-  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf
+  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow
     (isSylowTwoOf_of_quasithinIsSylowTwo hS.sylow le_sup_right)
   have hON : pCoreOf 2 (L ⊔ T) ≤ Subgroup.normalizer (L : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 (L ⊔ T)).trans (sup_le Subgroup.le_normalizer hS.normal)
@@ -52,7 +53,7 @@ theorem conj_mem_inf_of_mem_normalizer (hS : SecD.NatSetting11 G T L I n) {y : G
   have hc : t⁻¹ * (y * s * y⁻¹) ∈ L ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
     ⟨L.mul_mem (L.inv_mem ht.2) hw, inv_mul_mem_centralizer hte.symm⟩
   rw [inf_centralizer_eq hS] at hc
-  have hOT : pCoreOf 2 L ≤ T ⊓ L := pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_inf hS)
+  have hOT : pCoreOf 2 L ≤ T ⊓ L := F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_inf hS)
   have := (T ⊓ L).mul_mem ht (hOT hc)
   rwa [mul_inv_cancel_left] at this
 
@@ -61,7 +62,7 @@ theorem autOn_borel (hS : SecD.NatSetting11 G T L I n) :
       autOn L (fsuV T I) ⊓
         Subgroup.normalizer (autOn (T ⊓ L) (fsuV T I) : Set (MulAut ↥(fsuV T I))) := by
   apply le_antisymm
-  · exact le_inf (autOn_mono inf_le_left) (autOn_le_normalizer fun x hx =>
+  · exact le_inf (SmithC27.autOn_mono' inf_le_left) (L1296.autOn_le_normalizer fun x hx =>
       mem_normalizer_inf_of_mem hx.1 hx.2)
   · rintro g ⟨hgL, hgN⟩
     obtain ⟨y, hyL, hyV, rfl⟩ := mem_autOn_iff.mp hgL
@@ -89,7 +90,7 @@ theorem cartan_inf_centralizer (hS : SecD.NatSetting11 G T L I n) {X : Subgroup 
   have hle : X ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤ pCoreOf 2 L ⊓ X := by
     rw [← inf_centralizer_eq hS]
     exact le_inf (inf_le_inf_right _ fun x hx => (hX.1 hx).1) inf_le_left
-  have := inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hX.2.1
+  have := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hX.2.1
   exact eq_bot_iff.mpr (this ▸ hle)
 
 theorem isHall_autOn_cartan (hS : SecD.NatSetting11 G T L I n) {X : Subgroup G}
@@ -100,7 +101,7 @@ theorem isHall_autOn_cartan (hS : SecD.NatSetting11 G T L I n) {X : Subgroup G}
   have hB : L ⊓ Subgroup.normalizer (TL T L : Set G) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     inf_le_left.trans hS.le_normalizer
   rw [← autOn_borel hS]
-  refine ⟨autOn_mono hX.1, ?_, ?_⟩
+  refine ⟨SmithC27.autOn_mono' hX.1, ?_, ?_⟩
   · rw [card_autOn_eq (hX.1.trans hB) (cartan_inf_centralizer hS hX) le_rfl]
     exact hX.2.1
   · obtain ⟨k, hk⟩ := hX.2.2

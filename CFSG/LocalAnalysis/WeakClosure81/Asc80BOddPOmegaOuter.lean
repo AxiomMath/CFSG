@@ -41,34 +41,6 @@ private theorem not_map_conjNormal_le_inner {G : Type} [Group G] {L E : Subgroup
   rw [← hcen]
   exact l.2
 
-private theorem mulAut_congr_inv_apply {P : Type} [Group P] (β : MulAut P) (e : MulAut P) :
-    MulAut.congr β⁻¹ e = β⁻¹ * e * β := by
-  rfl
-
-private theorem mulAut_mul_conj_mul_inv {P : Type} [Group P] (β : MulAut P) (g : P) :
-    β * MulAut.conj g * β⁻¹ = MulAut.conj (β g) := by
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem exists_conj_mem_pointFamilyAut_plus_four {K : Type} [Field K] [Finite K]
-    {E : Subgroup (MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)))}
-    (hE : IsPGroup 2 E) :
-    ∃ β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)),
-      ∀ e ∈ E, β⁻¹ * e * β ∈ projectivePointFamilyAut (coordinateQuadPlus 4 K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set A := MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) with hA
-  set F := projectivePointFamily (coordinateQuadPlus 4 K) with hF
-  have hcard := (plus_four_conjugacy (K := K)).2
-  have hodd : ¬ 2 ∣ Nat.card (MulAction.orbit A F) := by
-    rcases hcard with h | h <;> rw [h] <;> decide
-  obtain ⟨⟨x, β, rfl⟩, hx⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card _ hodd
-  refine ⟨β, fun e he => ?_⟩
-  have h1 := congrArg Subtype.val (hx ⟨e, he⟩)
-  change e • β • F = β • F at h1
-  rw [mem_projectivePointFamilyAut_iff]
-  change (β⁻¹ * e * β) • F = F
-  rw [mul_smul, mul_smul, h1, inv_smul_smul]
-
 theorem seitzFourOuter_orthogonal_of_aniso (hR : SeitzFourOOuterAniso) :
     SeitzFourOuter fun X _ => IsOddOrthogonal X := by
   intro G _ _ L E hLn hLs hnab hfam hC hE h4 hEL
@@ -93,7 +65,7 @@ theorem seitzFourOuter_orthogonal_of_aniso (hR : SeitzFourOOuterAniso) :
     have hE' : IsElemAbelian 2 E' := hE.map _
     have h4' : Nat.card E' = 2 ^ 2 := by
       rw [Subgroup.card_map_of_injective
-        (Subgroup.conjNormal_injective_of_centralizer_eq_bot hC), h4]
+        (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
       norm_num
     set E'' : Subgroup (MulAut (matrixProjectiveDerived Q)) :=
       E'.map (MulAut.congr e).toMonoidHom with hE''
@@ -139,7 +111,7 @@ theorem seitzFourOuter_orthogonal_of_aniso (hR : SeitzFourOOuterAniso) :
     have hE' : IsElemAbelian 2 E' := hE.map _
     have h4' : Nat.card E' = 2 ^ 2 := by
       rw [Subgroup.card_map_of_injective
-        (Subgroup.conjNormal_injective_of_centralizer_eq_bot hC), h4]
+        (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
       norm_num
     set E'' : Subgroup (MulAut (matrixProjectiveDerived Q)) :=
       E'.map (MulAut.congr e).toMonoidHom with hE''
@@ -165,7 +137,7 @@ theorem seitzFourOuter_orthogonal_of_aniso (hR : SeitzFourOOuterAniso) :
     rcases Nat.lt_or_ge n 5 with hlt | hge
     · obtain rfl : n = 4 := by omega
       obtain ⟨β₀, hβ₀⟩ :=
-        exists_conj_mem_pointFamilyAut_plus_four (K := K) (E := E'') hE''.isPGroup
+        ComponentClassification.GSThmB.QPUCl.exists_conj_mem_familyAut_plus_four (K := K) (E := E'') hE''.isPGroup
       let β : MulAut (matrixProjectiveDerived Q) := β₀
       have hβ : ∀ e ∈ E'', β⁻¹ * e * β ∈ projectivePointFamilyAut Q := by
         intro e he
@@ -197,7 +169,7 @@ theorem seitzFourOuter_orthogonal_of_aniso (hR : SeitzFourOOuterAniso) :
         obtain ⟨g, hg⟩ := hmem
         refine ⟨β g, ?_⟩
         calc MulAut.conj (β g) = β * MulAut.conj g * β⁻¹ :=
-              (mulAut_mul_conj_mul_inv β g).symm
+              (mul_conj_mul_inv β g).symm
           _ = β * (β⁻¹ * y * β) * β⁻¹ := by rw [← hg]
           _ = y := by group
       have hPG''' := planeGen_outer_of_mem_image hR h2 (by omega) hnd hS3 hEQ hAP
@@ -226,7 +198,7 @@ theorem seitzFourOuter_orthogonal_of_aniso (hR : SeitzFourOOuterAniso) :
     have hE' : IsElemAbelian 2 E' := hE.map _
     have h4' : Nat.card E' = 2 ^ 2 := by
       rw [Subgroup.card_map_of_injective
-        (Subgroup.conjNormal_injective_of_centralizer_eq_bot hC), h4]
+        (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
       norm_num
     set E'' : Subgroup (MulAut (matrixProjectiveDerived Q)) :=
       E'.map (MulAut.congr e).toMonoidHom with hE''

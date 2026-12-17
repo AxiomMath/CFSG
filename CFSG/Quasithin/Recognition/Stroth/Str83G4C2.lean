@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CP
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -11,37 +13,6 @@ open CFSG.LieType.BorelTits CFSG.Quasithin.H13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem str83G4_relIndex_q1_s
-    {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
-    (Q1 L1 L2 S).relIndex S = (2 ^ (2 * a + 1)) ^ 2 := by
-  have hQ1S := str83G4_q1_le_s hfr
-  obtain ⟨hF, hB, ha, ⟨e⟩, -, -⟩ := hfr
-  have hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S :=
-    eq_sup_pCoreOf_of_bender_left hF.1 hB (Or.inl ⟨a, ha, ⟨e⟩⟩)
-  let Q : Subgroup G := Q1 L1 L2 S
-  let P : Subgroup G := P1 L1 L2 S
-  let S1 : Subgroup G := S ⊓ L1
-  change Q.relIndex S = (2 ^ (2 * a + 1)) ^ 2
-  have hS1P : S1 ≤ P := (inf_le_right : S ⊓ L1 ≤ L1).trans le_sup_left
-  have hS1N : S1 ≤ Subgroup.normalizer (Q : Set G) :=
-    hS1P.trans (le_normalizer_pCoreOf 2 P)
-  have hsup : S1 ⊔ Q = S := hS1.symm
-  have hrel : Q.relIndex S = Q.relIndex S1 := by
-    have h := CFSG.QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer
-      (A := S1) (B := Q) hS1N
-    rwa [hsup] at h
-  rw [hrel]
-  rw [← Subgroup.inf_relIndex_right Q S1]
-  have hinf : Q ⊓ S1 = pCoreOf 2 L1 := by
-    have h1 : Q ⊓ S1 = L1 ⊓ Q := by
-      change Q ⊓ (S ⊓ L1) = L1 ⊓ Q
-      rw [inf_comm Q (S ⊓ L1), inf_assoc,
-        inf_eq_right.mpr (show L1 ⊓ Q ≤ S from inf_le_right.trans hQ1S)]
-    rw [h1]
-    exact str86_inf_p1_q1 (L1 := L1) (L2 := L2) (S := S) hF
-  rw [hinf]
-  exact relIndex_pCoreOf_sylow_sz ha e hF.1.h1.sylow
 
 theorem str83G4_q1_inf_conjugate_q1_le_q2
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a)
@@ -54,8 +25,8 @@ theorem str83G4_q1_inf_conjugate_q1_le_q2
   rw [← hS]
   refine ⟨hQ1S hx.1, ?_⟩
   have hxw : x ∈ CFSG.conjugate (Q1 L1 L2 S) d.w := hx.2
-  rw [CFSG.mem_conjugate_iff] at hxw
-  exact (CFSG.mem_conjugate_iff S d.w x).mpr (hQ1S hxw)
+  rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hxw
+  exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' S d.w x).mpr (hQ1S hxw)
 
 theorem relIndex_centralizer_le_of_le_centralizer {X Y : Subgroup G} {d : G}
     (_hdX : d ∈ Subgroup.normalizer (X : Set G))
@@ -152,7 +123,7 @@ theorem str83G4_relIndex_a0_inf_conjugate_q1_le
   rw [hA0]
   calc (A0 ⊓ V).relIndex A0 = V.relIndex A0 := h1
     _ ≤ V.relIndex W := h2
-    _ = (2 ^ (2 * a + 1)) ^ 2 := by rw [h3, str83G4_relIndex_q1_s hfr]
+    _ = (2 ^ (2 * a + 1)) ^ 2 := by rw [h3, s1c_Q1_relIndex_S hfr]
 
 theorem str83G4_relIndex_q1_inf_conjugate_q1_le
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a)
@@ -284,17 +255,8 @@ private theorem str83G4_relIndex_centralizer_q1_le
     _ ≤ q * q ^ 3 := Nat.mul_le_mul hCE hErel
     _ = q ^ 4 := by ring
 
-private theorem str83G4_sup_left_eq_sup_q1
-    {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
-    L1 ⊔ S = L1 ⊔ Q1 L1 L2 S := by
-  obtain ⟨hF, hB, ha, ⟨e⟩, -, -⟩ := hfr
-  have hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S :=
-    eq_sup_pCoreOf_of_bender_left hF.1 hB (Or.inl ⟨a, ha, ⟨e⟩⟩)
-  have h1 : L1 ⊔ S = L1 ⊔ ((S ⊓ L1) ⊔ Q1 L1 L2 S) := congrArg (fun X => L1 ⊔ X) hS1
-  rw [h1, ← sup_assoc, show L1 ⊔ (S ⊓ L1) = L1 from sup_eq_left.mpr inf_le_right]
-
 omit [Finite G] in
-private theorem str83G4_isNormalIn_q1_q1
+public theorem str83G4_isNormalIn_q1_q1
     {L1 L2 S : Subgroup G} {a : ℕ} (_hfr : Str83G4Frame L1 L2 S a) :
     IsNormalIn (L1 ⊔ S) (Q1 L1 L2 S) (Q1 L1 L2 S) := by
   have hHleP1 : L1 ⊔ S ≤ P1 L1 L2 S := sup_left_le_p1 L1 L2 S
@@ -315,7 +277,7 @@ theorem str83G4_isNormalIn_y
   have hc := F7.normalizer_le_normalizer_centralizer (str83X L1 L2 S) (hHN hg)
   exact (Subgroup.mem_normalizer_iff.mp hc x).mp hx.2
 
-private theorem str83G4_commutator_x_oTwo_le_z1
+public theorem str83G4_commutator_x_oTwo_le_z1
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a)
     (_d : Str83G4Data L1 L2 S) (hX : IsElemAbelian 2 (str83X L1 L2 S))
     (hY : twoResidual (L1 ⊔ S) ≤
@@ -369,7 +331,7 @@ private theorem str83G4_commutator_x_oTwo_le_z1
       have h1 := (str83G4_isNormalIn_y hfr).2 g⁻¹ (H.inv_mem hg) (g * y * g⁻¹) hy
       simpa [mul_assoc] using h1
   refine Subgroup.commutator_le.mpr fun x hx g hg => ?_
-  rw [← F6.twoResidual_eq_oTwoUpper] at hg
+  rw [← H13.twoResidual_eq_oTwoUpper_bridge] at hg
   have hgH : g ∈ H := twoResidual_le H hg
   have hgNX : g ∈ Subgroup.normalizer (X : Set G) := hHNX hgH
   have hgZ1 : g ∈ Subgroup.centralizer (Z1s : Set G) := hHZ1 hgH
@@ -488,7 +450,7 @@ private theorem str83G4_exists_chiefStep_above_y
         (hc0 ▸ hser)
     have hYmem : twoResidual H ≤ centralizerMod Ys H Q := by
       intro g hg
-      have hgO : g ∈ oTwoUpper H := by rwa [F6.twoResidual_eq_oTwoUpper] at hg
+      have hgO : g ∈ oTwoUpper H := by rwa [H13.twoResidual_eq_oTwoUpper_bridge] at hg
       refine ⟨twoResidual_le H hg,
         D14.le_normalizer_of_isNormalIn hYnormal (twoResidual_le H hg), fun u hu => ?_⟩
       have hmem : ⁅u, g⁆ ∈ Ys := Subgroup.commutator_le.mp hcomm u hu g hgO
@@ -506,7 +468,7 @@ private theorem str83G4_exists_chiefStep_above_y
         D14.le_normalizer_of_isNormalIn hstep.2.1 (twoResidual_le H hg), fun n hn => ?_⟩
       have hmem : ⁅n, g⁆ ∈ ⁅str83X L1 L2 S, oTwoUpper H⁆ :=
         Subgroup.commutator_mem_commutator (hstep.1.1 hn)
-          (by rwa [← F6.twoResidual_eq_oTwoUpper])
+          (by rwa [← H13.twoResidual_eq_oTwoUpper_bridge])
       have hmemZ : ⁅n, g⁆ ∈ Z1 L1 L2 S := hXZ hmem
       have e : g * n * g⁻¹ * n⁻¹ = ⁅n, g⁆⁻¹ := by
         simp only [commutatorElement_def]

@@ -17,7 +17,7 @@ section Avg
 variable [Fintype K] [DecidableEq K]
 
 theorem card_units_ne_zero : ((Fintype.card (Units K) : ℕ) : K) ≠ 0 := by
-  have hq : (Fintype.card K : K) = 0 := FiniteField.cast_card_eq_zero K
+  have hq : (Fintype.card K : K) = 0 := Nat.cast_card_eq_zero K
   have h1 : 1 ≤ Fintype.card K := Fintype.card_pos
   rw [Fintype.card_units, Nat.cast_sub h1, hq, Nat.cast_one, zero_sub]
   exact neg_ne_zero.mpr one_ne_zero
@@ -103,7 +103,7 @@ theorem exists_invSub_isCompl (W : Submodule K X) (p : X →+ X) (hpW : ∀ v, p
   refine Subtype.ext ?_
   show pK (act h x) = 0
   have := hpKact h x
-  simp only [LinearEquiv.coe_coe] at this
+  simp only [LinearEquiv.coe_toLinearMap] at this
   rw [this, hx', map_zero]
 
 end Inv

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87ProofTools
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 import CFSG.RankThree.PartTwo.Sec8.Item86Res2ProofIndep
 import CFSG.GH74.Generic.S1.KL3L2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -33,7 +35,7 @@ theorem commute_of_isPGroup_three_sl2 {F : Type} [Field F] [Finite F] [CharP F 2
       exact Subtype.ext (Subtype.ext h)
     have hnc : (z : Matrix.SpecialLinearGroup (Fin 2) F) ∉
         Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-      rw [Item86ResProof.center_specialLinearGroup_two_eq_bot, Subgroup.mem_bot]
+      rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot]
       exact hz1'
     have hG : ∀ c : F, ((z : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) ≠
         c • (1 : Matrix (Fin 2) (Fin 2) F) := by

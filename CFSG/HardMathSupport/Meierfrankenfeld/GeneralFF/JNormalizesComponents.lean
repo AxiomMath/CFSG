@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.JSubgroup
 public import CFSG.RankThree.FFModules.BinaryTransport
 public import CFSG.Quasithin.Background.B15P4Layer2Final
 public import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.RankThree.FFModules
 section Component
 
 variable {Y Z : Type*} [Group Y] [Group Z]
-
-theorem openSubnormal_top_of_isSubnormal {H : Subgroup Y} (h : H.IsSubnormal) :
-    CFSG.Open.IsSubnormal H ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib h
 
 end Component
 
@@ -30,10 +27,10 @@ theorem isComponentOf_map_repMulAut {ρ : Representation (ZMod 2) X W}
     CFSG.Open.IsComponentOf (C.map (repMulAut ρ)) ((⊤ : Subgroup X).map (repMulAut ρ)) := by
   have hinj := repMulAut_injective hρ
   exact ⟨Subgroup.map_mono le_top,
-    isSubnormal_map (repMulAut ρ) (openSubnormal_top_of_isSubnormal hC.2),
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsSubnormal.map (repMulAut ρ) (Open.IsSubnormal.of_mathlib hC.2),
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective C (repMulAut ρ) hinj).symm
-      (CFSG.Quasithin.B1Red.isQuasisimple_to_open hC.1)⟩
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hC.1)⟩
 
 theorem bestOffenderSub_le_normalizer_component [Finite X] [Finite W]
     (ρ : Representation (ZMod 2) X W) (hρ : Function.Injective ρ)

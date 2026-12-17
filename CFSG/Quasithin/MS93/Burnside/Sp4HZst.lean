@@ -5,6 +5,7 @@ import CFSG.Quasithin.MS93.S33LamW
 public import CFSG.Quasithin.MS93.Burnside.Sp4ALam
 public import CFSG.Quasithin.MS93.Burnside.Sp4ATheoD
 public import CFSG.Quasithin.MS93.S34F461
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -236,7 +237,7 @@ theorem burnsideSp4H_pre_zstar (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L)
     S33.pre h.le (ZM _ μ) ≤ S33.pre h.le (burnsideSp4A_zstar h μ) ∧
     imM h.le (S33.pre h.le (burnsideSp4A_zstar h μ)) = burnsideSp4A_zstar h μ := by
   have hb0 : 0 < critDist (puAmalgam h.le) := by omega
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hZK : burnsideSp4A_zstar h μ ≤ imM h.le (L ⊔ pCoreOf 2 M) := by
     have := burnsideSp4H_zstar_le_flat h hU hb hc hμβ
@@ -245,8 +246,8 @@ theorem burnsideSp4H_pre_zstar (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L)
     S33.imM_pre h.le (hZK.trans (imM_mono h.le hKM))
   refine ⟨S33.pre_le_of_le_imM h hZK, S33.pre_comm h.le (burnsideSp4H_zstar_comm h hU hb hc.1),
     ?_, ?_, hWim⟩
-  · rw [← imM_le_imM_iff h.le (commutator_le_of_le hUM (S33.pre_le h.le _)),
-      S33.imM_commutator h.le hUM (S33.pre_le h.le _), hWim]
+  · rw [← imM_le_imM_iff h.le (commutator_le_M hUM (S33.pre_le h.le _)),
+      imM_commutator h.le hUM (S33.pre_le h.le _), hWim]
     refine (Subgroup.commutator_mono (imM_mono h.le (Uq_le_Z0q h.L_le)) le_rfl).trans ?_
     rw [← puAmalgam.zm_baseA, Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
@@ -268,7 +269,7 @@ theorem burnsideSp4H_comm_zstar_le_of_commSp_le (h : PUHyp M T L)
         (((S33.pre h.le (burnsideSp4A_zstar h μ)).subgroupOf (L ⊔ pCoreOf 2 M)).map φ) ≤
       MSP.commSp (((S33.pre h.le (ZM _ μ)).subgroupOf (L ⊔ pCoreOf 2 M)).map φ)) :
     ⁅burnsideSp4A_zstar h μ, ZM _ (baseA _)⁆ ≤ ZM _ μ := by
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hμK := pre_zm_le_flat_sp h hU hc hμβ
   obtain ⟨hWK, -, -, -, hWim⟩ := burnsideSp4H_pre_zstar h hU hb hc hμβ
@@ -282,11 +283,11 @@ theorem burnsideSp4H_comm_zstar_le_of_commSp_le (h : PUHyp M T L)
   have hD := burnsideSp4A_uq_inf_le_comm h hcard hk hφs hφ hc hμK
   have hUWE := burnsideSp4A_lam_commutator_le_of_commSp_le h hKM hβ hβker hAβ hWK hμK hD hle
   have hUloc : Uloc h.le L (baseA _) = imM h.le (Uq M T L) :=
-    puTrans_baseA h.le (S4A.Uq_normal h)
+    puTrans_baseA h.le (S36.Uq_normal h)
   have hUN : ⁅Uloc h.le L (baseA _), burnsideSp4A_zstar h μ⁆ ≤ ZM _ μ := by
     have e1 : ⁅Uloc h.le L (baseA _), burnsideSp4A_zstar h μ⁆ =
         imM h.le ⁅Uq M T L, S33.pre h.le (burnsideSp4A_zstar h μ)⁆ := by
-      rw [hUloc, S33.imM_commutator h.le hUM (S33.pre_le h.le _), hWim]
+      rw [hUloc, imM_commutator h.le hUM (S33.pre_le h.le _), hWim]
     rw [e1, ← hEim]
     exact imM_mono h.le (hUWE.trans hUE)
   rw [Subgroup.commutator_comm,

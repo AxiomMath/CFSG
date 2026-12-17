@@ -16,25 +16,6 @@ open CFSG.ComponentClassification.CatalogueSchreierAlternating
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem false_of_isQuasisimple_of_isSolvable {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X)
-    (hs : Group.IsSolvable X) : False := by
-  have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  have hp : Group.IsPerfect X := hq.1
-  have htop : ∀ m : ℕ, Subgroup.derivedSeries X m = ⊤ := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact Group.IsPerfect.commutator_eq_top
-  obtain ⟨n, hn⟩ := hs.solvable
-  rw [htop n] at hn
-  obtain ⟨x, y, hxy⟩ := hnt.exists_pair_ne
-  have hx : x ∈ (⊥ : Subgroup X) := hn ▸ Subgroup.mem_top x
-  have hy : y ∈ (⊥ : Subgroup X) := hn ▸ Subgroup.mem_top y
-  rw [Subgroup.mem_bot] at hx hy
-  exact hxy (hx.trans hy.symm)
-
 theorem isSolvable_alternatingGroup_of_le_four {n : ℕ} (hn : n ≤ 4) :
     Group.IsSolvable (alternatingGroup (Fin n)) := by
   rcases Nat.lt_or_ge n 2 with h | h
@@ -84,7 +65,7 @@ theorem false_of_list46_four (hq : CFSG.IsQuasisimple (L ⧸ aschbacherSolvableC
   rcases hL with ⟨n, -, he₁⟩ | h6 | h7
   · obtain ⟨e₁⟩ := he₁
     rcases Nat.lt_or_ge n 5 with hn | hn
-    · exact false_of_isQuasisimple_of_isSolvable hq
+    · exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (by
           have := isSolvable_alternatingGroup_of_le_four (n := n) (by omega)
           exact Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)

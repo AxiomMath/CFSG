@@ -45,7 +45,7 @@ theorem eq_of_maximal_in_centralizer [Finite G] (S : Sylow 2 G) (T : Subgroup G)
     have : (⟨x, hx⟩ : ↥(S : Subgroup G)) ∈ T' := by rw [h]; exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
   have hnc := (Group.normalizerCondition_of_isNilpotent (G := ↥(S : Subgroup G))) T' hlt
-  obtain ⟨s, hsN, hsT'⟩ := _root_.IsConcreteLE.exists_of_lt hnc
+  obtain ⟨s, hsN, hsT'⟩ := _root_.exists_mem_notMem_of_lt hnc
   have hsN' : (s : G) ∈ Subgroup.normalizer (T : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro g

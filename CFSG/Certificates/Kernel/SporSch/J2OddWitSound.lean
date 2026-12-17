@@ -56,7 +56,7 @@ theorem powsK_sound (hsz : szOK n w = true) (hT : TabRep n w nT ps g) :
     · refine ⟨hi, hj, ?_⟩
       have p1 := (prep_powK hsz (hT i hi).1 k).1
       rw [Nat.eq_of_beq_eq_true h3] at p1
-      exact MOC.prep_unique (hT j hj).1 p1
+      exact Suz27216.suzPrep_eq (hT j hj).1 p1
     · exact powsK_sound hsz hT h4 r hr
 
 theorem conjsK_sound (hsz : szOK n w = true) (hT : TabRep n w nT ps g) :
@@ -76,7 +76,7 @@ theorem conjsK_sound (hsz : szOK n w = true) (hT : TabRep n w nT ps g) :
       have hn := szOK_lt hsz
       have p1 := prep_pcomp hn (hT d hd).1 (hT x hx).1
       rw [Nat.eq_of_beq_eq_true h3] at p1
-      exact MOC.prep_unique p1 (prep_pcomp hn (hT y hy).1 (hT d hd).1)
+      exact Suz27216.suzPrep_eq p1 (prep_pcomp hn (hT y hy).1 (hT d hd).1)
     · exact conjsK_sound hsz hT h4 r hr
 
 theorem commsK_sound (hsz : szOK n w = true) (hT : TabRep n w nT ps g) :
@@ -96,7 +96,7 @@ theorem commsK_sound (hsz : szOK n w = true) (hT : TabRep n w nT ps g) :
       have hn := szOK_lt hsz
       have p1 := prep_pcomp hn (hT x hx).1 (hT y hy).1
       rw [Nat.eq_of_beq_eq_true h3] at p1
-      exact MOC.prep_unique p1 (prep_pcomp hn (hT y hy).1 (hT x hx).1)
+      exact Suz27216.suzPrep_eq p1 (prep_pcomp hn (hT y hy).1 (hT x hx).1)
     · exact commsK_sound hsz hT h4 r hr
 
 theorem ordsK_sound (hsz : szOK n w = true) (hT : TabRep n w nT ps g) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -53,27 +54,10 @@ theorem card_statedProj_statedSU_three_mul {p n : ℕ} {F : Type} [Field F]
     Dvd.dvd.mul_left (Dvd.dvd.mul_left (h2.trans h3) _) _
   rw [h1, Nat.div_mul_cancel hd, mul_assoc]
 
-theorem odd_gcd_three (a : ℕ) : Odd (Nat.gcd 3 a) := by
-  rcases (Nat.dvd_prime Nat.prime_three).1 (Nat.gcd_dvd_left 3 a) with h | h <;> rw [h] <;> decide
-
-theorem fac2_mul {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
-    (x * y).factorization 2 = x.factorization 2 + y.factorization 2 := by
-  rw [Nat.factorization_mul hx hy]
-  rfl
-
-theorem fac2_odd {x : ℕ} (hx : Odd x) : x.factorization 2 = 0 := by
-  apply Nat.factorization_eq_zero_of_not_dvd
-  intro h
-  exact (Nat.not_even_iff_odd.mpr hx) (even_iff_two_dvd.mpr h)
-
 theorem fac2_two_pow_mul {x : ℕ} (k : ℕ) (hx : x ≠ 0) :
     (2 ^ k * x).factorization 2 = x.factorization 2 + k := by
-  rw [fac2_mul (pow_ne_zero _ (by norm_num)) hx, Nat.Prime.factorization_pow Nat.prime_two]
+  rw [fac_two_mul (pow_ne_zero _ (by norm_num)) hx, Nat.Prime.factorization_pow Nat.prime_two]
   simp [add_comm]
-
-theorem fac2_mul_odd {x y : ℕ} (hx : x ≠ 0) (hy : Odd y) :
-    (x * y).factorization 2 = x.factorization 2 := by
-  rw [fac2_mul hx (Odd.pos hy).ne', fac2_odd hy, add_zero]
 
 theorem key (s : ℕ) :
     ((2 * s + 1) ^ 2 - 1 = 2 ^ 2 * (s * (s + 1))) ∧
@@ -88,7 +72,7 @@ theorem key (s : ℕ) :
 
 theorem fac2_of_mul {N c X : ℕ} (hc : Odd c) (hX : N * c = X) (hN : N ≠ 0) :
     N.factorization 2 = X.factorization 2 := by
-  rw [← hX, fac2_mul_odd hN hc]
+  rw [← hX, factorization_two_mul_odd hN hc]
 
 theorem fac2_q_add_one (s : ℕ) (hs : s + 1 ≠ 0) :
     (2 * s + 1 + 1).factorization 2 = (s + 1).factorization 2 + 1 := by
@@ -123,10 +107,10 @@ theorem factorization_L3_sd {q N c : ℕ} (hq : q % 4 = 3) (hc : Odd c)
       = 2 ^ 3 * (((2 * s + 1) ^ 3 * (s * (s + 1)) * (s * (4 * s ^ 2 + 6 * s + 3)))) := by ring
   rw [fac2_of_mul hc hN hNne, e, fac2_two_pow_mul 3 (mul_ne_zero (mul_ne_zero (Odd.pos hq3).ne'
       (mul_ne_zero hs0 hs10)) (mul_ne_zero hs0 (Odd.pos hP).ne')),
-    fac2_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
+    fac_two_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
       (mul_ne_zero hs0 (Odd.pos hP).ne'),
-    fac2_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), fac2_odd hq3, fac2_mul hs0 hs10,
-    fac2_mul hs0 (Odd.pos hP).ne', fac2_odd hsodd, fac2_odd hP, fac2_q_add_one s hs10]
+    fac_two_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), factorization_two_of_odd hq3, fac_two_mul hs0 hs10,
+    fac_two_mul hs0 (Odd.pos hP).ne', factorization_two_of_odd hsodd, factorization_two_of_odd hP, fac2_q_add_one s hs10]
   omega
 
 theorem factorization_L3_wr {q N c : ℕ} (hq : q % 4 = 1) (hq1 : 1 < q) (hc : Odd c)
@@ -153,10 +137,10 @@ theorem factorization_L3_wr {q N c : ℕ} (hq : q % 4 = 1) (hq1 : 1 < q) (hc : O
       = 2 ^ 3 * (((2 * s + 1) ^ 3 * (s * (s + 1)) * (s * (4 * s ^ 2 + 6 * s + 3)))) := by ring
   rw [fac2_of_mul hc hN hNne, e, fac2_two_pow_mul 3 (mul_ne_zero (mul_ne_zero (Odd.pos hq3).ne'
       (mul_ne_zero hs0 hs10)) (mul_ne_zero hs0 (Odd.pos hP).ne')),
-    fac2_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
+    fac_two_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
       (mul_ne_zero hs0 (Odd.pos hP).ne'),
-    fac2_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), fac2_odd hq3, fac2_mul hs0 hs10,
-    fac2_mul hs0 (Odd.pos hP).ne', fac2_odd hs1odd, fac2_odd hP, fac2_q_sub_one s hs0]
+    fac_two_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), factorization_two_of_odd hq3, fac_two_mul hs0 hs10,
+    fac_two_mul hs0 (Odd.pos hP).ne', factorization_two_of_odd hs1odd, factorization_two_of_odd hP, fac2_q_sub_one s hs0]
   omega
 
 theorem factorization_U3_wr {q N c : ℕ} (hq : q % 4 = 3) (hc : Odd c)
@@ -184,10 +168,10 @@ theorem factorization_U3_wr {q N c : ℕ} (hq : q % 4 = 3) (hc : Odd c)
     ring
   rw [fac2_of_mul hc hN hNne, e, fac2_two_pow_mul 3 (mul_ne_zero (mul_ne_zero (Odd.pos hq3).ne'
       (mul_ne_zero hs0 hs10)) (mul_ne_zero hs10 (Odd.pos hP).ne')),
-    fac2_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
+    fac_two_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
       (mul_ne_zero hs10 (Odd.pos hP).ne'),
-    fac2_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), fac2_odd hq3, fac2_mul hs0 hs10,
-    fac2_mul hs10 (Odd.pos hP).ne', fac2_odd hsodd, fac2_odd hP, fac2_q_add_one s hs10]
+    fac_two_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), factorization_two_of_odd hq3, fac_two_mul hs0 hs10,
+    fac_two_mul hs10 (Odd.pos hP).ne', factorization_two_of_odd hsodd, factorization_two_of_odd hP, fac2_q_add_one s hs10]
   omega
 
 theorem factorization_U3_sd {q N c : ℕ} (hq : q % 4 = 1) (hq1 : 1 < q) (hc : Odd c)
@@ -216,10 +200,10 @@ theorem factorization_U3_sd {q N c : ℕ} (hq : q % 4 = 1) (hq1 : 1 < q) (hc : O
     ring
   rw [fac2_of_mul hc hN hNne, e, fac2_two_pow_mul 3 (mul_ne_zero (mul_ne_zero (Odd.pos hq3).ne'
       (mul_ne_zero hs0 hs10)) (mul_ne_zero hs10 (Odd.pos hP).ne')),
-    fac2_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
+    fac_two_mul (mul_ne_zero (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10))
       (mul_ne_zero hs10 (Odd.pos hP).ne'),
-    fac2_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), fac2_odd hq3, fac2_mul hs0 hs10,
-    fac2_mul hs10 (Odd.pos hP).ne', fac2_odd hs1odd, fac2_odd hP, fac2_q_sub_one s hs0]
+    fac_two_mul (Odd.pos hq3).ne' (mul_ne_zero hs0 hs10), factorization_two_of_odd hq3, fac_two_mul hs0 hs10,
+    fac_two_mul hs10 (Odd.pos hP).ne', factorization_two_of_odd hs1odd, factorization_two_of_odd hP, fac2_q_sub_one s hs0]
   omega
 
 end Lemma44bOrd

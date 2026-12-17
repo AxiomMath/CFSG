@@ -13,6 +13,10 @@ import Mathlib.Tactic.IntervalCases
 public import Mathlib.GroupTheory.Perm.Basic
 import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Certificates.Kernel.Spor.GaussInvSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
 
 public section
 
@@ -24,9 +28,6 @@ namespace CertificateChecks.KernelSpor.J1K
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC CFSG.KS.VO CFSG.KS.PR
 open CFSG.Sporadic.J1.Native CFSG.Perm.Native CFSG.Sporadic.Th.Native
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 noncomputable abbrev OJ : Orb := vorbRec 7 1540 (r32 PT) AL BE PA LA
 
@@ -54,16 +55,6 @@ theorem orb_eq : orbitData () = OJ ∧ orbOK 11 7 (pmRel 11) (mA ()) (mB ()) (ro
   have hs := allN_spec orbSort_ok
   have h := vorb_sound (cap := 2000) orbHd_ok hp hs
   exact ⟨h.1, h.2 _ pm_key⟩
-
-theorem pt_spec {i : Nat} (hi : i < 1540) :
-    vorbPtK 11 7 1540 (sgnKey 11) (mA ()) (mB ()) (r32 PT) AL BE i = true :=
-  allN_spec orbPt_ok i hi
-
-theorem ap_ofFn {N : Nat} {f : Nat → Nat} {x : Nat} (hx : x < N) (hf : f x < 2 ^ 32) :
-    ap (Array.ofFn (n := N) fun i => UInt32.ofNat (f i.val)) x = f x := by
-  unfold ap
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn, UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hf
 
 theorem inv_facts {x : Nat} (hx : x < 1540) : r32 AL x < 1540 ∧ r32 AI (r32 AL x) = x ∧
     r32 BE x < 1540 ∧ r32 BI (r32 BE x) = x ∧ r32 AI x < 1540 ∧ r32 BI x < 1540 := by
@@ -151,7 +142,7 @@ theorem inv_spec {j x : Nat} (hj : j < 5) (hx : x < 1540) : LJ (2 * j) x < 1540 
   unfold invK at h0
   have hj' : j < Nat.div 10 2 := by change j < 10 / 2; omega
   have h := allN_spec (allN_spec h0 j hj') x hx
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
@@ -199,9 +190,9 @@ theorem schSl_spec {i lo len : Nat}
       schK LJ PTSJ POSJ PARJ LABJ CNTJ QB QL 2 i (lvAt LJ BJ 10 i t) k = true := by
   intro k h1 h2 h3 t ht
   unfold schSlK at h
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have h' := allN_spec h (k - lo) (by omega)
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add lo (k - lo) = k := by
     change lo + (k - lo) = k
     omega
@@ -224,7 +215,7 @@ theorem sch0_spec : ∀ s ∈ [0, 2], ∀ k < CNTJ 0,
   rw [cnt0] at hk
   have hs5 : k / 308 < 5 := by omega
   have h := allN_spec (schG0All (k / 308) hs5) (k % 308) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have e : Nat.add (Nat.mul (k / 308) 308) (k % 308) = k := by
     change k / 308 * 308 + k % 308 = k
     omega
@@ -386,7 +377,7 @@ theorem lv1_eq : levelLetters (chainLetters OJ) chainBase 1 = (lvK LJ BJ 10 1).t
   intro l hl
   have hl' : l < 10 := List.mem_range.1 hl
   have e : chainBase[0]! = 0 := rfl
-  rw [e, (letters_get.2 l hl' 0 (by norm_num)).1, Bool.eq_iff_iff, CFSG.KLC.E8.allN_iff]
+  rw [e, (letters_get.2 l hl' 0 (by norm_num)).1, Bool.eq_iff_iff, Raw.Orb.allN_iff]
   simp [BJ]
 
 theorem der_spec {i : Nat} (hi : i < 21) (hne : i ≠ r32 LBL 0) :
@@ -448,7 +439,7 @@ theorem q7_eq : (qVecs OJ).getD 7 [] = [3, 8, 2, 6, 7, 2, 1] := by
   decide +kernel
 
 theorem gauss_eq : gaussInv 11 7 PJ = YJ :=
-  gaussInv_eq (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  GI.gaussInv_spec (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem j1_cert : j1Certificate 3 = true := by
   unfold j1Certificate
@@ -460,14 +451,14 @@ theorem j1_cert : j1Certificate 3 = true := by
     by decide +kernel⟩, by decide +kernel⟩, by decide +kernel⟩, by decide +kernel⟩, prim_ok⟩
   exact pmSep_of_proj (by norm_num)
     (fun i hi => by
-      have h := pt_spec hi
+      have h := CertificateChecks.KernelSpor.J1K.pt_specJ1 hi
       unfold vorbPtK at h
-      simp only [strictB_eq, bAnd_iff] at h
+      simp only [PackFld.strictB_eqP, bAnd_iff] at h
       exact lt_of_lt_of_eq (Nat.blt_eq.mp h.1) (by decide))
     (fun i hi => by
-      have h := pt_spec hi
+      have h := CertificateChecks.KernelSpor.J1K.pt_specJ1 hi
       unfold vorbPtK at h
-      simp only [strictB_eq, bAnd_iff] at h
+      simp only [PackFld.strictB_eqP, bAnd_iff] at h
       exact h.2.1)
     (allN_spec projSort_ok) 3
 

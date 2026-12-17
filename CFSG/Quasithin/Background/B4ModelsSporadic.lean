@@ -103,3 +103,31 @@ variable {V : Type*} [CommGroup V]
 end TwelveDim
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.GH74.QTGen4.Ch7
+open CFSG.Quasithin
+open scoped IsMulCommutative Matrix
+open CFSG.Quasithin.G6
+
+public theorem card_golayC : Nat.card golayC = 4096 := by
+  have h : Nat.card golayC = Nat.card CFSG.Monster.Code.C := by
+    refine Nat.card_congr ?_
+    exact
+      { toFun := fun x => ⟨Multiplicative.toAdd x.1, x.2⟩
+        invFun := fun x => ⟨Multiplicative.ofAdd x.1, x.2⟩
+        left_inv := fun x => rfl
+        right_inv := fun x => rfl }
+  rw [h, Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod,
+    CFSG.Monster.Code.finrank_C]
+  norm_num
+
+end CFSG.GH74.QTGen4.Ch7
+
+namespace CFSG.Quasithin.H.Mathieu
+open CFSG.Monster.Code
+
+public theorem _root_.CFSG.Quasithin.H158N.mem_golay_iff' (m : G6.PermMod 24) : m ∈ golayC ↔ Multiplicative.toAdd m ∈ C := Iff.rfl
+
+end CFSG.Quasithin.H.Mathieu

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzHeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -87,7 +88,7 @@ theorem relIndex_kzIm_kz2 [Finite G] {K X : Subgroup G} (hXK : X ≤ K)
     intro x hx
     rw [MonoidHom.mem_ker] at hx
     have hxN : Subgroup.inclusion hXK x ∈ CFSG.pCore 2 ↥K := (QuotientGroup.eq_one_iff _).mp hx
-    have hxK : (x : G) ∈ pCoreOf 2 K := (mem_pCore_iff_kz2 _).mp hxN
+    have hxK : (x : G) ∈ pCoreOf 2 K := (szN4_mem_pCore_iff _).mp hxN
     have hRn : ((pCoreOf 2 K ⊓ X).subgroupOf X).Normal := ⟨fun r hr g => by
       rw [Subgroup.mem_subgroupOf] at hr ⊢
       have hgK : (g : G) ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer (hXK g.2)
@@ -184,17 +185,6 @@ theorem irr_transport_kz2 [Finite G] {K X Tt : Subgroup G} (hXK : X ≤ K)
     exact hzZ
 
 
-theorem mem_normalizer_of_conj_kz2 {Q : Type} [Group Q] {W : Subgroup Q} {q : Q}
-    (h1 : ∀ y ∈ W, q * y * q⁻¹ ∈ W) (h2 : ∀ y ∈ W, q⁻¹ * y * q⁻¹⁻¹ ∈ W) :
-    q ∈ Subgroup.normalizer (W : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact fun hy => h1 y hy
-  · intro hy
-    have := h2 _ hy
-    simpa [mul_assoc] using this
-
 theorem inner_mem_stil_kz2 [Finite G] (hHeA : HeAutInner_kz2)
     {T K : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G)) (hTp : IsPGroup 2 ↥T)
     (hQe : Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* CFSG.Blueprint.NativeSporadic.Carrier .He))
@@ -215,7 +205,7 @@ theorem inner_mem_stil_kz2 [Finite G] (hHeA : HeAutInner_kz2)
     have hinvT : ((x⁻¹ : ↥K) : G) ∈ T := T.inv_mem hxT
     have hinvN : ((x⁻¹ : ↥K) : G) ∈ Subgroup.normalizer (K : Set G) :=
       Subgroup.le_normalizer (x⁻¹ : ↥K).2
-    apply mem_normalizer_of_conj_kz2
+    apply keyRR_mem_normalizer_of
     · intro y hy
       rw [← kzQmap_eq_conj_kz2 x hxN y]
       exact hBqT _ hxT hxN y hy
@@ -339,7 +329,7 @@ theorem false_of_he_K_kz2 [Finite G] (hHeA : HeAutInner_kz2) (hHe : HeSubO2_kz)
       Subgroup.le_normalizer (x⁻¹ : ↥K).2
     have hxX : (x : G) ∈ Subgroup.normalizer (X : Set G) := hTX hxT
     have hinvX : ((x⁻¹ : ↥K) : G) ∈ Subgroup.normalizer (X : Set G) := hTX hinvT
-    apply mem_normalizer_of_conj_kz2
+    apply keyRR_mem_normalizer_of
     · intro y hy
       rw [← kzQmap_eq_conj_kz2 x hxN y]
       exact preserve_kzImX_kz2 hXK hxN hxX y hy
@@ -363,7 +353,7 @@ theorem false_of_he_K_kz2 [Finite G] (hHeA : HeAutInner_kz2) (hHe : HeSubO2_kz)
       normalizer_le_normalizer_pCoreOf 2 X hxX
     have hinvO : ((x⁻¹ : ↥K) : G) ∈ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 X hinvX
-    apply mem_normalizer_of_conj_kz2
+    apply keyRR_mem_normalizer_of
     · intro y hy
       rw [← kzQmap_eq_conj_kz2 x hxN y]
       exact preserve_kzImO_kz2 hXK hxN hxX hxO y hy
@@ -390,7 +380,7 @@ theorem false_of_he_K_kz2 [Finite G] (hHeA : HeAutInner_kz2) (hHe : HeSubO2_kz)
       normalizer_le_normalizer_pCoreOf 2 X hxX
     have hinvO : (((Subgroup.inclusion hXK u)⁻¹ : ↥K) : G) ∈ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 X hinvX
-    apply mem_normalizer_of_conj_kz2
+    apply keyRR_mem_normalizer_of
     · intro y hy
       rw [← kzQmap_eq_conj_kz2 _ hxK y]
       exact preserve_kzImO_kz2 hXK hxK hxX hxO y hy

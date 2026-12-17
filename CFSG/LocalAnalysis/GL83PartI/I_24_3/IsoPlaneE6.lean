@@ -59,7 +59,7 @@ theorem Cfg.false_of_twE6 {X : Type} [Group X] [Finite X] {R : Sylow 3 X} {B K :
   have : CharP F q.p := charP_of_card_eq_prime_pow (f := q.exponent * 2)
     (by rw [← Nat.card_eq_fintype_card, hF, ← pow_mul])
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     exact hσ x
   have h3 : 3 ∣ q.p ^ q.exponent + 1 := by
     rw [← TauCeti.PrimePower.card_def]

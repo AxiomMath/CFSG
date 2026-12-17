@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalGenUMat
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalTransport
 public import CFSG.Sporadic.Bridge.RuSurj
-public import Certificates.Certificate42304
+import Certificates.Kernel.MatCert.GlueRuGenU
+public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalGenURuData
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
 theorem genUW_Ru_7 : GenUW NativeSporadic.Ru 7 :=
   MGenU.genUW_of_check (spec2 28) NativeSporadic.RuSeed1 NativeSporadic.RuSeed2 ru_7_genu
-    Certificates.certificate42304
+    CertificateChecks.KernelMC.ruGenU
 
 theorem row_Ru_7 :
     KFactSporLocalRow .Ru 7 := by

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,24 +22,6 @@ theorem exists_sq_eq (hq : ¬ 3 ∣ q) : ∃ s, q ^ 2 = 3 * s + 1 := by
   rcases hk with rfl | rfl
   · exact ⟨3 * k ^ 2 + 2 * k, by ring⟩
   · exact ⟨3 * k ^ 2 + 4 * k + 1, by ring⟩
-
-theorem three_dvd_pow_two_mul_sub_one (hq : ¬ 3 ∣ q) (i : ℕ) : 3 ∣ q ^ (2 * i) - 1 := by
-  obtain ⟨s, hs⟩ := exists_sq_eq hq
-  have h2 : 3 ∣ q ^ 2 - 1 := ⟨s, by omega⟩
-  exact h2.trans (Nat.pow_sub_one_dvd_pow_sub_one q (dvd_mul_right 2 i) :)
-
-theorem three_dvd_sq_sub_one (hq : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  simpa using three_dvd_pow_two_mul_sub_one hq 1
-
-theorem nine_dvd_pow_six_sub_one (hq : ¬ 3 ∣ q) : 9 ∣ q ^ 6 - 1 := by
-  obtain ⟨s, hs⟩ := exists_sq_eq hq
-  have h6 : q ^ 6 = 9 * (3 * s ^ 3 + 3 * s ^ 2 + s) + 1 := by
-    rw [show q ^ 6 = (q ^ 2) ^ 3 by ring, hs]; ring
-  exact ⟨3 * s ^ 3 + 3 * s ^ 2 + s, by omega⟩
-
-theorem not_three_dvd_sq_add_one (hq : ¬ 3 ∣ q) : ¬ 3 ∣ q ^ 2 + 1 := by
-  obtain ⟨s, hs⟩ := exists_sq_eq hq
-  omega
 
 theorem nine_dvd_of_three_dvd_of_twentySeven_dvd_sq {t : ℕ} (h3 : 3 ∣ t) (h27 : 27 ∣ t ^ 2) :
     9 ∣ t := by
@@ -67,7 +54,7 @@ theorem eighty_one_dvd_of_twentySeven_dvd (hq : ¬ 3 ∣ q) {R : ℕ} (hR : ¬ 3
     rwa [this] at h27
   have h27'' : 27 ∣ (q ^ 2 - 1) ^ 2 := hcop.dvd_of_dvd_mul_right h27'
   have h9 : 9 ∣ q ^ 2 - 1 :=
-    nine_dvd_of_three_dvd_of_twentySeven_dvd_sq (three_dvd_sq_sub_one hq) h27''
+    nine_dvd_of_three_dvd_of_twentySeven_dvd_sq (rest_three_dvd_sq_sub_one hq) h27''
   have h81 : 81 ∣ (q ^ 2 - 1) ^ 2 := by
     have := pow_dvd_pow_of_dvd h9 2
     simpa using this
@@ -132,40 +119,13 @@ theorem dvd_ordTwistedD_iff {n q d : ℕ} (hdq : Nat.Coprime d q)
   rw [mul_assoc, dvd_div_iff_of_coprime (Dvd.dvd.mul_left hgP _) hdg]
   exact (Nat.Coprime.pow_right _ hdq).dvd_mul_left
 
-theorem toNat_pow_sub_neg_one_pow_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    (((q : ℤ) ^ i - (-1) ^ i).toNat) = q ^ i - 1 := by
-  have h1 : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have : ((q : ℤ) ^ i - (-1) ^ i) = ((q ^ i - 1 : ℕ) : ℤ) := by
-    rw [hi.neg_one_pow, Nat.cast_sub h1]; push_cast; ring
-  rw [this, Int.toNat_natCast]
-
-theorem toNat_pow_sub_neg_one_pow_odd {q i : ℕ} (hi : Odd i) :
-    (((q : ℤ) ^ i - (-1) ^ i).toNat) = q ^ i + 1 := by
-  have : ((q : ℤ) ^ i - (-1) ^ i) = ((q ^ i + 1 : ℕ) : ℤ) := by
-    rw [hi.neg_one_pow]; push_cast; ring
-  rw [this, Int.toNat_natCast]
-
-theorem succ_dvd_toNat_pow_sub_neg_one_pow {q i : ℕ} (hq : 1 ≤ q) (hi : 1 ≤ i) :
-    q + 1 ∣ (((q : ℤ) ^ i - (-1) ^ i).toNat) := by
-  rcases Nat.even_or_odd i with he | ho
-  · rw [toNat_pow_sub_neg_one_pow_even hq he]
-    obtain ⟨j, rfl⟩ := he
-    have h2 : q + 1 ∣ q ^ 2 - 1 := by
-      have := Nat.sq_sub_sq q 1
-      rw [one_pow] at this
-      rw [this]
-      exact dvd_mul_right _ _
-    exact h2.trans (Nat.pow_sub_one_dvd_pow_sub_one q (by omega : 2 ∣ j + j))
-  · rw [toNat_pow_sub_neg_one_pow_odd ho]
-    simpa using Odd.nat_add_dvd_pow_add_pow q 1 ho
-
 theorem dvd_ordTwistedA_iff {m q d : ℕ} (hm : 1 ≤ m) (hq : 1 ≤ q) (hdq : Nat.Coprime d q)
     (hdg : Nat.Coprime d (Nat.gcd (m + 1) (q + 1))) :
     d ∣ ordTwistedA m q ↔
       d ∣ ∏ i ∈ Finset.Icc 2 (m + 1), (((q : ℤ) ^ i - (-1) ^ i).toNat) := by
   unfold ordTwistedA
   have hgP : Nat.gcd (m + 1) (q + 1) ∣ ∏ i ∈ Finset.Icc 2 (m + 1), (((q : ℤ) ^ i - (-1) ^ i).toNat) :=
-    (Nat.gcd_dvd_right _ _).trans ((succ_dvd_toNat_pow_sub_neg_one_pow hq (by omega : 1 ≤ m + 1)).trans
+    (Nat.gcd_dvd_right _ _).trans ((succ_dvd_toNat_pow_sub hq (by omega : 1 ≤ m + 1)).trans
       (Finset.dvd_prod_of_mem (fun i => (((q : ℤ) ^ i - (-1) ^ i).toNat))
         (Finset.mem_Icc.2 ⟨by omega, le_rfl⟩)))
   rw [dvd_div_iff_of_coprime (Dvd.dvd.mul_left hgP _) hdg]
@@ -202,15 +162,8 @@ section LinearOne
 
 variable {q : ℕ}
 
-theorem three_dvd_sub_one_of_mod_one (hq : q % 3 = 1) : 3 ∣ q - 1 := by omega
-
 theorem three_dvd_pow_sub_one_of_mod_one (hq : q % 3 = 1) (i : ℕ) : 3 ∣ q ^ i - 1 :=
   (three_dvd_sub_one_of_mod_one hq).trans (Nat.sub_one_dvd_pow_sub_one q i)
-
-theorem nine_dvd_pow_three_sub_one_of_mod_one (hq : q % 3 = 1) : 9 ∣ q ^ 3 - 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, q = 3 * k + 1 := ⟨q / 3, by omega⟩
-  have : (3 * k + 1) ^ 3 = 9 * (3 * k ^ 3 + 3 * k ^ 2 + k) + 1 := by ring
-  exact ⟨3 * k ^ 3 + 3 * k ^ 2 + k, by omega⟩
 
 theorem three_pow_four_dvd_prod_one (hq : q % 3 = 1) {n : ℕ} (hn : 4 ≤ n) :
     3 ^ 4 ∣ ∏ i ∈ Finset.Icc 2 n, (q ^ i - 1) := by
@@ -252,8 +205,8 @@ theorem three_pow_four_dvd_prod_even (hq : ¬ 3 ∣ q) {k : ℕ} (hk : 3 ≤ k) 
     omega
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => q ^ (2 * i) - 1) hsub)
   rw [prod_one_two_three]
-  have h2 := three_dvd_pow_two_mul_sub_one hq 1
-  have h4 := three_dvd_pow_two_mul_sub_one hq 2
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2
   have h6 := nine_dvd_pow_six_sub_one hq
   have := mul_dvd_mul (mul_dvd_mul h2 h4) h6
   simpa using this
@@ -267,10 +220,10 @@ theorem three_pow_five_dvd_prod_even (hq : ¬ 3 ∣ q) {k : ℕ} (hk : 4 ≤ k) 
     omega
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => q ^ (2 * i) - 1) hsub)
   rw [prod_one_two_three_four]
-  have h2 := three_dvd_pow_two_mul_sub_one hq 1
-  have h4 := three_dvd_pow_two_mul_sub_one hq 2
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2
   have h6 := nine_dvd_pow_six_sub_one hq
-  have h8 := three_dvd_pow_two_mul_sub_one hq 4
+  have h8 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 4
   have := mul_dvd_mul (mul_dvd_mul (mul_dvd_mul h2 h4) h6) h8
   simpa using this
 
@@ -302,8 +255,8 @@ theorem three_pow_four_dvd_prod_two (hq : ¬ 3 ∣ q) {n : ℕ} (hn : 6 ≤ n) :
     omega
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => q ^ i - 1) hsub)
   rw [prod_two_four_six]
-  have h2 := three_dvd_pow_two_mul_sub_one hq 1
-  have h4 := three_dvd_pow_two_mul_sub_one hq 2
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2
   have h6 := nine_dvd_pow_six_sub_one hq
   have := mul_dvd_mul (mul_dvd_mul h2 h4) h6
   simpa using this
@@ -317,10 +270,10 @@ theorem three_pow_five_dvd_prod_two (hq : ¬ 3 ∣ q) {n : ℕ} (hn : 8 ≤ n) :
     omega
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => q ^ i - 1) hsub)
   rw [prod_two_four_six_eight]
-  have h2 := three_dvd_pow_two_mul_sub_one hq 1
-  have h4 := three_dvd_pow_two_mul_sub_one hq 2
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2
   have h6 := nine_dvd_pow_six_sub_one hq
-  have h8 := three_dvd_pow_two_mul_sub_one hq 4
+  have h8 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 4
   have := mul_dvd_mul (mul_dvd_mul (mul_dvd_mul h2 h4) h6) h8
   simpa using this
 
@@ -356,21 +309,15 @@ abbrev uf (q i : ℕ) : ℕ := ((q : ℤ) ^ i - (-1) ^ i).toNat
 variable {q : ℕ}
 
 theorem uf_even (hq : 1 ≤ q) {i : ℕ} (hi : Even i) : uf q i = q ^ i - 1 :=
-  toNat_pow_sub_neg_one_pow_even hq hi
+  toNat_even hq hi
 
-theorem uf_odd {i : ℕ} (hi : Odd i) : uf q i = q ^ i + 1 := toNat_pow_sub_neg_one_pow_odd hi
+theorem uf_odd {i : ℕ} (hi : Odd i) : uf q i = q ^ i + 1 := toNat_odd hi
 
 theorem three_dvd_pow_add_one_of_mod_two (hq : q % 3 = 2) {i : ℕ} (hi : Odd i) :
     3 ∣ q ^ i + 1 := by
   have h := Odd.nat_add_dvd_pow_add_pow q 1 hi
   rw [one_pow] at h
   exact (by omega : 3 ∣ q + 1).trans h
-
-theorem nine_dvd_pow_three_add_one_of_mod_two (hq : q % 3 = 2) : 9 ∣ q ^ 3 + 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, q = 3 * k + 2 := ⟨q / 3, by omega⟩
-  have : (3 * k + 2) ^ 3 + 1 = 9 * (3 * k ^ 3 + 6 * k ^ 2 + 4 * k + 1) := by ring
-  rw [this]
-  exact dvd_mul_right _ _
 
 theorem not_three_dvd_pow_add_one_of_mod_one (hq : q % 3 = 1) (i : ℕ) : ¬ 3 ∣ q ^ i + 1 := by
   have h1 : q ^ i % 3 = 1 := by
@@ -389,9 +336,9 @@ theorem three_pow_four_dvd_prodU_two (hq : q % 3 = 2) {n : ℕ} (hn : 4 ≤ n) :
     omega
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => uf q i) hsub)
   rw [prod_two_three_four, uf_even hq1 (by decide), uf_odd (by decide), uf_even hq1 (by decide)]
-  have h2 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 1
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 1
   have h3 := nine_dvd_pow_three_add_one_of_mod_two hq
-  have h4 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 2
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 2
   have := mul_dvd_mul (mul_dvd_mul h2 h3) h4
   simpa using this
 
@@ -406,9 +353,9 @@ theorem three_pow_five_dvd_prodU_two (hq : q % 3 = 2) {n : ℕ} (hn : 5 ≤ n) :
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => uf q i) hsub)
   rw [prod_two_three_four_five, uf_even hq1 (by decide), uf_odd (by decide),
     uf_even hq1 (by decide), uf_odd (by decide)]
-  have h2 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 1
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 1
   have h3 := nine_dvd_pow_three_add_one_of_mod_two hq
-  have h4 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 2
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 2
   have h5 := three_dvd_pow_add_one_of_mod_two hq (i := 5) (by decide)
   have := mul_dvd_mul (mul_dvd_mul (mul_dvd_mul h2 h3) h4) h5
   simpa using this
@@ -424,8 +371,8 @@ theorem three_pow_four_dvd_prodU_one (hq : q % 3 = 1) {n : ℕ} (hn : 6 ≤ n) :
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => uf q i) hsub)
   rw [prod_two_four_six, uf_even hq1 (by decide), uf_even hq1 (by decide),
     uf_even hq1 (by decide)]
-  have h2 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 1
-  have h4 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 2
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 1
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 2
   have h6 := nine_dvd_pow_six_sub_one (by omega : ¬ 3 ∣ q)
   have := mul_dvd_mul (mul_dvd_mul h2 h4) h6
   simpa using this
@@ -441,10 +388,10 @@ theorem three_pow_five_dvd_prodU_one (hq : q % 3 = 1) {n : ℕ} (hn : 8 ≤ n) :
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ (fun i => uf q i) hsub)
   rw [prod_two_four_six_eight, uf_even hq1 (by decide), uf_even hq1 (by decide),
     uf_even hq1 (by decide), uf_even hq1 (by decide)]
-  have h2 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 1
-  have h4 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 2
+  have h2 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 1
+  have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 2
   have h6 := nine_dvd_pow_six_sub_one (by omega : ¬ 3 ∣ q)
-  have h8 := three_dvd_pow_two_mul_sub_one (by omega : ¬ 3 ∣ q) 4
+  have h8 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq (by omega : ¬ 3 ∣ q) 4
   have := mul_dvd_mul (mul_dvd_mul (mul_dvd_mul h2 h4) h6) h8
   simpa using this
 

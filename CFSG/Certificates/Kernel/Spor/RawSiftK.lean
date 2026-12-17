@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.RawAgree
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -9,15 +12,6 @@ namespace CFSG.KS.Raw.Orb
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Mathieu CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2
   CFSG.Certificates.Native CFSG.Certificates CFSG.Certificates.ChainArrays CFSG.KS.Raw
-
-theorem siftK_zero (n w m nw idn : Nat) (LR TRI : Nat → Nat) (BP l G : Nat) :
-    siftK n w m nw idn LR TRI BP 0 l G = bAnd(szOK n w, Nat.beq G idn) := rfl
-
-theorem siftK_succ (n w m nw idn : Nat) (LR TRI : Nat → Nat) (BP d l G : Nat) :
-    siftK n w m nw idn LR TRI BP (d + 1) l G =
-      strictB (LR l) (fun R => strictB (rpos w m nw R (pg w m G (pg w m BP l))) (fun k =>
-        bIf(Nat.blt k (rcnt R), strictB (pcomp n w m (TRI (Nat.add (roff n nw R) k)) G)
-          (siftK n w m nw idn LR TRI BP d (Nat.succ l)), false))) := rfl
 
 theorem head_facts {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {D : List (List Int)}
     (hh : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
@@ -34,7 +28,7 @@ theorem szOK_facts {n w : Nat} (h : szOK n w = true) : n < 16777216 ∧ n + 1 < 
   unfold szOK at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have h3 := Nat.blt_eq.mp h2
-  rw [shl_eq', Nat.one_mul] at h3
+  rw [k7_shl, Nat.one_mul] at h3
   exact ⟨Nat.blt_eq.mp h1, h3⟩
 
 section Sift
@@ -90,7 +84,7 @@ theorem siftA_of_siftK_rng (hsz : n < 16777216) {LR TR TRI : Nat → Nat}
       have hgi := hG i hi
       have hR := (A.tr _ (hKe ▸ hK)).2
       have e := (hT _ hk').2 ⟨_, hgi.2⟩
-      rw [compA_get hi, hgi.1, PF.pg_pcomp (by omega) hi]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, hgi.1, PF.pg_pcomp (by omega) hi]
       exact ⟨(hR.apply hgi.2).trans e.symm, lt_of_eq_of_lt e (Fin.is_lt _)⟩
     · exact absurd h Bool.false_ne_true
 
@@ -125,7 +119,7 @@ theorem schK_spec {n w m nw idn kS BP nb i T h₀ cnt : Nat} {S SI LR TR TRI : N
     rw [Nat.add_eq]
     omega
   rw [e] at h1
-  have h2 := allN_spec (bIf_of_true (blt_true hc) h1) j hj
+  have h2 := allN_spec (bIf_of_true (blt_t hc) h1) j hj
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   exact ⟨Nat.blt_eq.mp h3, h4⟩
 
@@ -145,7 +139,7 @@ theorem schreierOK_of_schK (hk : kS < 128) (hsz : n < 16777216) {LR TR TRI : Nat
   change CFSG.Monster.B.Co2.Native.schreierOK n (rawLevels n S base) base i (rawSteps n S base i)
     (lev n S base i) chunks = true
   unfold CFSG.Monster.B.Co2.Native.schreierOK
-  apply parLt_of_forall
+  apply CFSG.KC.Fi22Snd.parLt_of_all
   intro h hh
   rw [allLt_iff]
   intro j hj
@@ -248,7 +242,7 @@ theorem siftA_of_K {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
   have hbl := base_lt_of_levels hb hl
   have hsz : n < 16777216 := by have := hb.2.2.1; omega
   refine siftA_of_siftK_rng hb hsz hbl (fun l hl' => ⟨_, agree_levelK hb hp hbl hl' (hl l hl')⟩)
-    nb 0 (Nat.zero_add nb) G g (fun i hi => ⟨by rw [hg, unpack_get hi], ?_⟩) h
+    nb 0 (Nat.zero_add nb) G g (fun i hi => ⟨by rw [hg, SporSch.unpack_getT hi], ?_⟩) h
   exact Nat.blt_eq.mp (allN_spec hr i hi)
 
 end CFSG.KS.Raw.Orb

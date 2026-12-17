@@ -35,8 +35,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L27Reentry
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma27A5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.TabBig
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.In2436Proved
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate13
 public import Certificates.Certificate14
 public import Certificates.Certificate15
@@ -108,89 +106,28 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate2110
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
-public import Certificates.Certificate2116
-public import Certificates.Certificate2118
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2199
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
-public import Certificates.Certificate2203
-public import Certificates.Certificate2204
-public import Certificates.Certificate2205
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2220
-public import Certificates.Certificate2221
-public import Certificates.Certificate2223
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
 public import Certificates.Certificate2247
-public import Certificates.Certificate2248
-public import Certificates.Certificate2249
-public import Certificates.Certificate2251
-public import Certificates.Certificate2253
-public import Certificates.Certificate2256
-public import Certificates.Certificate2258
 public import Certificates.Certificate2259
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate8005
-public import Certificates.Certificate10019
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3046
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
 public import Certificates.Certificate4032
 public import Certificates.Certificate4041
 public import Certificates.Certificate4042
-public import Certificates.Certificate2261
-public import Certificates.Certificate4052
 public import Certificates.Certificate4081
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8021
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
 public import Certificates.Certificate4099
@@ -237,7 +174,6 @@ public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -249,14 +185,6 @@ namespace CFSG.QuasithinUnique
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique.DoubleA3
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem blockU_le (L : Subgroup G) : blockU L ≤ L := by
-  rw [blockU, Subgroup.commutator_le]
-  intro a ha b hb
-  have ha' : a ∈ L := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L ha
-  rw [commutatorElement_def]
-  exact L.mul_mem (L.mul_mem (L.mul_mem ha' hb) (L.inv_mem ha')) (L.inv_mem hb)
 
 theorem doubleA3Excluded_of_used
     (hD : AppC.C56DoubleA3)
@@ -369,7 +297,7 @@ theorem doubleA3Excluded_of_used
   have h37b : {y | y ∈ conjClass z₂ ∧ y ∈ baum S ⊓ K}.ncard = 5 := by
     obtain ⟨f⟩ := hRKdih
     have hz₁sq : z₁ * z₁ = 1 := by simpa [pow_two] using hA.sq₁
-    exact ncard_conjClass_inf_eq_five e inf_le_right f (hLK (blockU_le L hz₁U)) hz₁one hz₁sq
+    exact ncard_conjClass_inf_eq_five e inf_le_right f (hLK (HardMathSupport.Curtis.Proving.blockU_le_L L hz₁U)) hz₁one hz₁sq
       hA.z₂_def
   exact final_contradiction e hKG₂ hKN hz₂one hz₂K hz₂G huG (hU2le huU2) hu huz₂ hτ hτu huRK hRK
     hBR hsurj h37' h37b

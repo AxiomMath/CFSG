@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenMbar
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -73,14 +80,14 @@ theorem S_eq [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr) (hz : orderO
   have hYM : fr.ZN ⊓ fr.Mbar ≤ fr.M := inf_le_left.trans (ZN_le_M p10)
   obtain ⟨b, hb, c, hc, hbt, hct, rfl⟩ := exists_fixed_mul_inverted
     (fun a ha b hb => p10.M_comm a (hYM ha) b (hYM hb)) t_mul_t
-    (fun _ ha => conj_mem_of_mem_normalizer
-      (inf_mem_normalizer (t_mem_normalizer_ZN p7) (t_mem_normalizer_Mbar p7 p10 hz)) ha)
+    (fun _ ha => conj_mem_of_mem_normalizer'
+      (mem_normalizer_inf_of_mem (t_mem_normalizer_ZN p7) (t_mem_normalizer_Mbar p7 p10 hz)) ha)
     hy (p10.M_pow_three _ (hYM hy))
   have hb' : b ∈ fr.P3bar := ⟨hb.1, mem_centralizer_singleton_iff_conj.mpr hbt⟩
   have hc' : c ∈ fr.P3bbar := by
     refine ⟨hc.1, mem_centralizer_singleton_iff_conj.mpr ?_⟩
     calc fr.t * z * c * (fr.t * z)⁻¹ = fr.t * (z * c * z⁻¹) * fr.t⁻¹ := by group
-      _ = c := by rw [inv_of_mem_Mbar p10 hz hc.2, conj_inv_conj, hct, inv_inv]
+      _ = c := by rw [inv_of_mem_Mbar p10 hz hc.2, conj_inv', hct, inv_inv]
   exact mul_mem_sup hb' hc'
 
 theorem ℓ_sq_mem_normalizer_ZN : fr.ℓ ^ 2 ∈ normalizer (fr.ZN : Set G) :=
@@ -88,7 +95,7 @@ theorem ℓ_sq_mem_normalizer_ZN : fr.ℓ ^ 2 ∈ normalizer (fr.ZN : Set G) :=
 
 theorem map_P3bar (hz : orderOf z = 2) :
     fr.P3bar.map (MulAut.conj (fr.ℓ ^ 2)).toMonoidHom = fr.P3bbar := by
-  have h := map_conj_inf_centralizer (ℓ_sq_mem_normalizer_ZN (fr := fr)) fr.t
+  have h := map_conj_inf_centralizer_of_mem_normalizer (ℓ_sq_mem_normalizer_ZN (fr := fr)) fr.t
   rwa [ℓ_sq_conj_t hz] at h
 
 theorem card_P3bbar_eq (hz : orderOf z = 2) : Nat.card fr.P3bbar = Nat.card fr.P3bar := by
@@ -97,9 +104,9 @@ theorem card_P3bbar_eq (hz : orderOf z = 2) : Nat.card fr.P3bbar = Nat.card fr.P
 theorem card_S (p10 : JankoProp10 fr) :
     Nat.card fr.S = Nat.card fr.P3bar * Nat.card fr.P3bbar := by
   have hle : fr.P3bar ≤ normalizer (fr.P3bbar : Set G) :=
-    le_normalizer_of_comm p10.M_comm ((P3bar_le_At p10).trans inf_le_left)
+    le_normalizer_of_le_comm p10.M_comm ((P3bar_le_At p10).trans inf_le_left)
       ((P3bbar_le_Atz p10).trans inf_le_left)
-  have h := card_sup_mul_card_inf hle
+  have h := nfCard_sup_mul_card_inf hle
   have hbot : fr.P3bar ⊓ fr.P3bbar = ⊥ :=
     le_bot_iff.mp ((At_inf_Atz p10) ▸ inf_le_inf (P3bar_le_At p10) (P3bbar_le_Atz p10))
   rw [hbot, Subgroup.card_bot, mul_one] at h
@@ -144,8 +151,8 @@ theorem ZN_eq [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr) (hz : order
     fr.ZN = fr.P₁ ⊔ fr.S := by
   refine le_antisymm (fun x hx => ?_) (sup_le P₁_le_ZN S_le_ZN)
   obtain ⟨b, hb, c, hc, hbz, hcz, rfl⟩ := exists_fixed_mul_inverted
-    (fun a ha b hb => p10.M_comm a (ZN_le_M p10 ha) b (ZN_le_M p10 hb)) (z_mul_z hz)
-    (fun _ ha => conj_mem_of_mem_normalizer (mem_normalizer_ZN z_mem_normalizer_N) ha)
+    (fun a ha b hb => p10.M_comm a (ZN_le_M p10 ha) b (ZN_le_M p10 hb)) (mul_self_eq_one_of_orderOf_eq_two hz)
+    (fun _ ha => conj_mem_of_mem_normalizer' (mem_normalizer_ZN z_mem_normalizer_N) ha)
     hx (p10.M_pow_three _ (ZN_le_M p10 hx))
   have hb' : b ∈ fr.P₁ := by
     rw [← p10.M_inf_centralizer_z]
@@ -158,8 +165,8 @@ theorem ZN_eq [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr) (hz : order
 theorem card_ZN [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr) (hz : orderOf z = 2) :
     Nat.card fr.ZN = 27 := by
   have hle : fr.P₁ ≤ normalizer (fr.S : Set G) :=
-    le_normalizer_of_comm p10.M_comm p10.P₁_le_M (S_le_M p10)
-  have h := card_sup_mul_card_inf hle
+    le_normalizer_of_le_comm p10.M_comm p10.P₁_le_M (S_le_M p10)
+  have h := nfCard_sup_mul_card_inf hle
   have hbot : fr.P₁ ⊓ fr.S = ⊥ := by
     rw [S_eq p7 p10 hz]
     exact le_bot_iff.mp ((P₁_inf_Mbar p10 hz) ▸ inf_le_inf_left _ inf_le_right)

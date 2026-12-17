@@ -226,11 +226,6 @@ section Weyl
 
 variable {τ : Tag} {p : ℕ}
 
-theorem redMod_add (v v' : Fin τ.rank → ℤ) :
-    TableBExc.redMod τ p (v + v') = TableBExc.redMod τ p v + TableBExc.redMod τ p v' := by
-  funext i
-  simp [TableBExc.redMod]
-
 variable [NeZero p]
 
 theorem torusAct_add (w : WeylGroup τ) (s s' : Fin τ.rank → ZMod p) :

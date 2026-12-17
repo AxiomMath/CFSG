@@ -4,22 +4,14 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 import CFSG.ClassicalGroups.Unitary.Finite
 import CFSG.CGT.Timmesfeld75.OddCenter
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open
-
-private theorem borel86_rs_odd_card_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 theorem borel86_rs_isPerfect {Y : Type} [Group Y] {m n : ℕ} (hm : 3 < m) (hn : 1 < n)
     (hY : IsSpGp Y m n ∨ IsPSUGp Y m n) : Group.IsPerfect Y := by
@@ -86,7 +78,7 @@ theorem borel86_rs_odd_card_of_isSymGp {X : Type} [Group X] [Finite X]
     intro x
     exact (QuotientGroup.eq_one_iff x).1 (Subsingleton.elim _ _)
   rw [show Nat.card X = Nat.card (fusionOddCore X) by rw [htop, Subgroup.card_top]]
-  exact borel86_rs_odd_card_fusionOddCore X
+  exact CGT.Timmesfeld75.odd_card_fusionOddCore X
 
 end CFSG.LocalAnalysis.WeakClosure81
 

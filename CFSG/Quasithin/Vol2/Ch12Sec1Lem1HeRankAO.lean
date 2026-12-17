@@ -11,17 +11,9 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open Equiv
 
-theorem card_le_of_twoRank_le {X : Type} [Group X] [Finite X] {r : ℕ} (h : twoRank X ≤ r)
-    {E : Subgroup X} (hE : IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE).exists_card_eq
-  have h1 := CFSG.SectionRank.le_pRank Nat.one_lt_two le_top hE hk
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num) (h1.trans h)
-
 theorem twoRankLtSix_of_twoRank_le {X : Type} [Group X] [Finite X] {r : ℕ} (hr : r ≤ 5)
     (h : twoRank X ≤ r) : TwoRankLtSix X := fun _ hE =>
-  lt_of_le_of_lt (card_le_of_twoRank_le h hE) (Nat.pow_lt_pow_right (by norm_num) (by omega))
+  lt_of_le_of_lt (KG68.card_le_of_isElemAbelian_of_twoRank_le h hE) (Nat.pow_lt_pow_right (by norm_num) (by omega))
 
 theorem TwoRankLtSix.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : TwoRankLtSix Y) : TwoRankLtSix X := by
@@ -37,7 +29,7 @@ theorem twoRankLtSix_alt8 : TwoRankLtSix (alternatingGroup (Fin 8)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro E hE
-  have hE2 := CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE
+  have hE2 := G92.isPGroup_two_of_elem hE
   obtain ⟨k, hk⟩ := hE2.exists_card_eq
   have hcard : Nat.card (alternatingGroup (Fin 8)) = 2 ^ 6 * 315 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]

@@ -152,15 +152,9 @@ theorem L_le_pres : L ≤ pres ι U := by
   exact sup_le (fun u hu x => inO_smul hu x)
     (zpowers_le.mpr (c_mem_pres hL hfpf hc3' hcN))
 
-omit hfpf in
-theorem L_le_normalizer : L ≤ normalizer (U : Set Γ) := by
-  obtain ⟨c, -, -, hcN, -, hLc⟩ := hL.exists_c
-  rw [hLc]
-  exact sup_le Subgroup.le_normalizer (zpowers_le.mpr hcN)
-
 theorem faithful_on_O [Finite Γ] {l : Γ} (hl : l ∈ L) (hfix : ∀ x, InO ι U x → ι l x = x) :
     l = 1 := by
-  have hlN : l ∈ normalizer (U : Set Γ) := L_le_normalizer hL hl
+  have hlN : l ∈ normalizer (U : Set Γ) := Quasithin.C58.IsA4Block.le_normalizer_U hL hl
   have hcomm : ∀ u ∈ U, l * u = u * l := by
     intro u hu
     have hwU : l * u * l⁻¹ * u⁻¹ ∈ U :=

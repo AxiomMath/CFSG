@@ -62,7 +62,7 @@ theorem mem_nodesTU (j : Fin Tag.F4.rank) : j ∈ nodesTU ↔ j = 1 ∨ j = 2 :=
   revert j
   decide
 
-private theorem image_image_smul {S : Set (Fin Tag.F4.rank → ℤ)}
+public theorem image_image_smul {S : Set (Fin Tag.F4.rank → ℤ)}
     {v w : WeylGroup Tag.F4} :
     (fun α => v • α) '' ((fun α => w • α) '' S) =
       (fun α => (v * w) • α) '' S := by
@@ -71,7 +71,7 @@ private theorem image_image_smul {S : Set (Fin Tag.F4.rank → ℤ)}
   funext α
   exact (mul_smul v w α).symm
 
-private theorem singleton_shape
+public theorem singleton_shape
     (x : Option (Fin Tag.F4.rank)) :
     ∃ (w : WeylGroup Tag.F4) (j : Fin Tag.F4.rank),
       kacF4.rootsOf ({x} : Set (Option (Fin Tag.F4.rank))) =
@@ -202,7 +202,7 @@ theorem f4_rank_le_two_component_shape
       decide +kernel
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         parabolicRoots Tag.F4 f4LongSupport :=
-      rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LongSupport) hnone hCJ
+      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4LongSupport) hnone hCJ
     exact ⟨v, Or.inr (Or.inl (by rw [hi', hroots]))⟩
   ·
     have hC : C = ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) := by
@@ -215,7 +215,7 @@ theorem f4_rank_le_two_component_shape
       decide +kernel
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) = b2LeviRoots := by
       rw [b2LeviRoots]
-      exact rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := nodesTU) hnone hCJ
+      exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := nodesTU) hnone hCJ
     exact ⟨v, Or.inr (Or.inr (Or.inr (by rw [hi', hroots])))⟩
   ·
     have hC : C = ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by
@@ -228,7 +228,7 @@ theorem f4_rank_le_two_component_shape
       decide +kernel
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         parabolicRoots Tag.F4 f4ShortSupport :=
-      rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4ShortSupport) hnone hCJ
+      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4ShortSupport) hnone hCJ
     exact ⟨v, Or.inr (Or.inr (Or.inl (by rw [hi', hroots])))⟩
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
@@ -236,3 +236,63 @@ end CFSG.HardMathSupport.Timmesfeld.CrossChar
 end
 
 end
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.RankThree.Chevalley.F4Weyl
+open CFSG.SeitzReduction.F4Pilot
+
+public theorem l10lG3_card_b2LeviRoots
+    : b2LeviRoots.ncard = 8 := by
+  have hb2eq : b2LeviRoots = parabolicRoots Tag.F4 nodesTU := by
+    ext γ
+    rw [CFSG.SeitzReduction.F4Pilot.mem_b2LeviRoots, CFSG.LieType.Chevalley.parabolicRoots]
+    constructor
+    · rintro ⟨hr, h0, h3⟩
+      refine ⟨hr, fun i hi => ?_⟩
+      have hi1 : i.val ≠ 1 := fun h => hi (by rw [mem_nodesTU]; exact Or.inl (Fin.ext h))
+      have hi2 : i.val ≠ 2 := fun h => hi (by rw [mem_nodesTU]; exact Or.inr (Fin.ext h))
+      have hival : i.val = 0 ∨ i.val = 3 := by
+        have hlt : i.val < 4 := i.isLt
+        omega
+      rcases hival with h | h
+      · rw [show i = 0 from Fin.ext h]; exact h0
+      · rw [show i = 3 from Fin.ext h]; exact h3
+    · rintro ⟨hr, hv⟩
+      exact ⟨hr, hv 0 (by rw [mem_nodesTU]; decide), hv 3 (by rw [mem_nodesTU]; decide)⟩
+  have hnodes : nodesTU = ({f4Index 1, f4Index 2} : Set (Fin Tag.F4.rank)) := by
+    have hf1 : f4Index (1 : Fin 4) = (1 : Fin Tag.F4.rank) := by decide
+    have hf2 : f4Index (2 : Fin 4) = (2 : Fin Tag.F4.rank) := by decide
+    ext j
+    rw [mem_nodesTU, hf1, hf2]
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  rw [hb2eq, hnodes, ncard_parabolicRoots_B2]
+
+end CFSG.StandardType.LieCore
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.SeitzReduction.F4Pilot
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open scoped MatrixGroups commutatorElement
+
+public theorem l10lH5_compRank_b2LeviRoots :
+    compRank (CFSG.SeitzReduction.F4Pilot.b2LeviRoots) = 2 := by
+  rw [CFSG.SeitzReduction.F4Pilot.b2LeviRoots]
+  refine l10lH5_compRank_parabolicRoots_of_two
+    (C := ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
+  · decide
+  · intro j
+    rw [mem_nodesTU]
+    revert j
+    decide
+  · decide
+
+end CFSG.StandardType.TableCRes

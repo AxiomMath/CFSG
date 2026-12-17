@@ -25,7 +25,7 @@ theorem cell125_of_locBal1For {P : ∀ (T : Type) [Group T], Prop} (h : LocBal1F
     have h1 : (⟨n, hnL⟩ : M) ∈ CFSG.Assembly.Dichotomy.involutionOddCore (⟨f, hfL⟩ : M) :=
       LocalBalance.subgroupOf_involutionOddCore_le ⟨f, hfL⟩ (Subgroup.mem_subgroupOf.mpr hn)
     exact map_involutionOddCore_le φ (MonoidHom.rangeRestrict_surjective _)
-      (isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext hf2 : (⟨f, hfL⟩ : M) * ⟨f, hfL⟩ = 1))
+      (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext hf2 : (⟨f, hfL⟩ : M) * ⟨f, hfL⟩ = 1))
       (Subgroup.mem_map_of_mem φ h1)
   have ht1 : φ ⟨f, hfL⟩ ≠ 1 := by
     intro h1

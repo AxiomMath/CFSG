@@ -88,41 +88,6 @@ private theorem exists_specialLinear_coe {g : GL (Fin 3) K}
   rw [MulEquiv.apply_symm_apply] at h
   exact h.symm
 
-theorem eq_zero_of_forall_specialLinear_mulVec_eq {v : Fin 3 → K}
-    (h : ∀ A : SpecialLinearGroup (Fin 3) K, (A : Matrix (Fin 3) (Fin 3) K) *ᵥ v = v) :
-    v = 0 := by
-  by_contra hv
-  obtain ⟨w, hw0, hwv⟩ : ∃ w : Fin 3 → K, w ≠ 0 ∧ w ≠ v := by
-    by_cases h0 : (Pi.single 0 1 : Fin 3 → K) = v
-    · refine ⟨Pi.single 1 1, fun h1 => ?_, fun h1 => ?_⟩
-      · simpa using congrFun h1 1
-      · simpa using congrFun (h1.trans h0.symm) 1
-    · exact ⟨Pi.single 0 1, fun h1 => by simpa using congrFun h1 0, h0⟩
-  obtain ⟨g, hg, hgv⟩ := CFSG.ClassicalGroups.SpecialLinear.exists_statedSL_mulVec_eq
-    (by norm_num) hv hw0
-  obtain ⟨A, hA⟩ := exists_specialLinear_coe hg
-  have h1 := h A
-  rw [hA, hgv] at h1
-  exact hwv h1
-
-theorem eq_bot_or_eq_top_of_specialLinear_invariant (S : AddSubgroup (Fin 3 → K))
-    (hS : ∀ A : SpecialLinearGroup (Fin 3) K, ∀ s ∈ S,
-      (A : Matrix (Fin 3) (Fin 3) K) *ᵥ s ∈ S) :
-    S = ⊥ ∨ S = ⊤ := by
-  by_cases hbot : S = ⊥
-  · exact Or.inl hbot
-  refine Or.inr ((AddSubgroup.eq_top_iff' S).mpr fun w => ?_)
-  obtain ⟨⟨s, hsS⟩, hs0⟩ := AddSubgroup.ne_bot_iff_exists_ne_zero.mp hbot
-  have hs0' : s ≠ 0 := fun h => hs0 (Subtype.ext h)
-  by_cases hw : w = 0
-  · rw [hw]
-    exact S.zero_mem
-  obtain ⟨g, hg, hgs⟩ := CFSG.ClassicalGroups.SpecialLinear.exists_statedSL_mulVec_eq
-    (by norm_num) hs0' hw
-  obtain ⟨A, hA⟩ := exists_specialLinear_coe hg
-  have h1 := hS A s hsS
-  rwa [hA, hgs] at h1
-
 theorem exists_ne_zero_dotProduct_eq_zero (β : Fin 3 → K) :
     ∃ a : Fin 3 → K, a ≠ 0 ∧ a ⬝ᵥ β = 0 := by
   by_cases h0 : β 0 = 0

@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 public import Mathlib.Data.ZMod.Basic
 import CFSG.Mathlib.Decide.Bounded
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
 
 public section
 
@@ -123,9 +124,6 @@ theorem ggg7_T_y (c₀ t : ZMod 3) (hc : c₀ = 1 ∨ c₀ = 2) (ht : t = 1 ∨ 
     ggg7_T c₀ t ggg7_y = t • ggg7_y := by
   rcases hc with rfl | rfl <;> rcases ht with rfl | rfl <;> decide +kernel
 
-theorem ggg7_eta (v : Fin 7 → ZMod 3) : v = ![v 0, v 1, v 2, v 3, v 4, v 5, v 6] := by
-  funext i; fin_cases i <;> rfl
-
 @[expose] noncomputable def ggg7_Tl (c₀ t : ZMod 3) :
     (Fin 7 → ZMod 3) →ₗ[ZMod 3] (Fin 7 → ZMod 3) :=
   Fintype.linearCombination (ZMod 3) (ggg7_img c₀ t)
@@ -160,7 +158,7 @@ theorem ggg7_y_unique (v : Fin 7 → ZMod 3)
         (![a, b, c, d, e, f, g] : Fin 7 → ZMod 3) = ggg7_y ∨
         (![a, b, c, d, e, f, g] : Fin 7 → ZMod 3) = (2 : ZMod 3) • ggg7_y := by
     decide +kernel
-  rw [ggg7_eta v] at h ⊢
+  rw [vec_seven_eq v] at h ⊢
   exact key _ _ _ _ _ _ _ h
 
 theorem ggg7_cert (c₀ t : ZMod 3) (hc : c₀ = 1 ∨ c₀ = 2) (ht : t = 1 ∨ t = 2) :

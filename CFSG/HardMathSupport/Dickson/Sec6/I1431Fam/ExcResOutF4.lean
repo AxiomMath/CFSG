@@ -15,12 +15,6 @@ open scoped commutatorElement
 
 set_option linter.unusedSectionVars false
 
-theorem excres_commutator_le_ker {G A : Type*} [Group G] [Group A] (Θ : G →* A)
-    (hA : ∀ a b : A, a * b = b * a) : commutator G ≤ Θ.ker := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm.2 (hA _ _)]
-
 section F4
 
 
@@ -50,7 +44,7 @@ theorem outDerived3_f4 : OutDerived3At FamF4 := by
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have h1 : MulAut.congr θ τ ∈ innAutDerived (adjointGroup Tag.F4 F) :=
     (mem_innAutDerived_congr θ).2 hτ
   exact (isInnerAut_congr θ τ).1 (excres_innAutDerived_le_inner_F4 hadm.1 hf hFcard h1)

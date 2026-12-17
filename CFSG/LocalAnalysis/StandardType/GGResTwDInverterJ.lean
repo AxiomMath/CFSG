@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusGenRkTransport
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdPair
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBlocks
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -83,7 +84,7 @@ theorem ggCoroot_eq_pow_displacement (hp2 : p ≠ 2) (ι : Additive ↥Bs ≃+ V
     module
   have h20 : (-2 : ZMod p) ≠ 0 := by
     rw [neg_ne_zero]
-    exact zmod_two_ne_zero hp2
+    exact two_ne_zero_of_ne_two hp2
   refine ⟨((-2 : ZMod p)⁻¹).val, ?_⟩
   apply Additive.ofMul.injective
   apply ι.injective
@@ -185,7 +186,7 @@ theorem GGResHyp.exists_twD_inverter_of_unitary_J
       omega
   have hkerC : χ.ker ≤ Subgroup.center ↥(unitarySU 2 f F (rJ + 1)) := fun g hg => by
     obtain ⟨c, hc⟩ := hM.ker g (MonoidHom.mem_ker.mp hg)
-    exact SmallU.mem_center_of_scalar hc
+    exact ggQTUf_scalar_mem_center hc
   have hcomap := CFSG.LocalCores.comap_center_eq_of_perfect hperf χ hM.surj hkerC
   have hcenterpow : ∀ s ∈ Subgroup.center ↥(unitarySU 2 f F (rJ + 1)), s ^ (rJ + 1) = 1 := by
     intro s hs
@@ -589,7 +590,9 @@ theorem ggInnerDiagOnLabel_twA_of_tbTor {G : Type} [Group G] {p : ℕ} (hp : p.P
         have := hlab'.2
         simp only at this
         omega
-    rw [CartanMatrix.D_det hl] at hsing
+    rw [show (CartanMatrix.D l).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D l).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det hl] at hsing
     exact absurd hsing (hnd 4 dvd_rfl)
   | e6Ind hp3' _ _ =>
     rw [CartanMatrix.E₆_det] at hsing

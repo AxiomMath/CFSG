@@ -57,9 +57,9 @@ theorem mem_Q0_of_plus {Q₁ Q₂ : Subgroup (Equiv.Perm (Fin 820))}
     (hcard : Nat.card ↥(Q₁ ⊔ Q₂) = 32) (hle : Q₁ ⊔ Q₂ ≤ S1) (ha : CP 0 ∈ Q₁)
     {g : Equiv.Perm (Fin 820)} (hg : g ∈ Q₁) (hg1 : g * g ≠ 1) : g ∈ Q0 := by
   have hsq : g * g = CP 0 :=
-    (central_eq_sq e₁ ha (fun u hu => (comm_of_mem_H4 (S1_le_H4 (hle (mem_sup_left hu)))).symm)
+    (central_eq_sq e₁ ha (fun u hu => (comm_of_mem_H4 (S1_le_H4 (hle (Subgroup.mem_sup_left hu)))).symm)
       CP0_ne hg hg1).symm
-  obtain ⟨c, hc128, rfl⟩ := mem_S1_iff.1 (hle (mem_sup_left hg))
+  obtain ⟨c, hc128, rfl⟩ := mem_S1_iff.1 (hle (Subgroup.mem_sup_left hg))
   by_cases h32 : c < 32
   · exact CE_mem_Q0 h32
   · exfalso

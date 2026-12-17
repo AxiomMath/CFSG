@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Ree.LargeReeInvolutionFusionCoords
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem phi4ml_torus_F (hK : Nat.card K = 2 ^ (2 * m + 1)) (u : Kˣ) :
   refine ⟨pairedTorusHom m (f4i 1) (f4i 2) u,
     Subgroup.subset_closure (Or.inl (Or.inr ⟨u, rfl⟩)), fun g => ?_⟩
   rw [← rankOneTorusPair_right, sylowF_zero_left, sylowF_zero_left, sylowX, sylowX, sylowX,
-    sylowX, weyl_conj_mul,
+    sylowX, aux_conj_mul,
     torusPair_conj_pinnedX m (1, u) (sylowRoot_pos (r := 43) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX m (1, u) (sylowRoot_pos (r := 46) (by norm_num) (by norm_num)).1,
     w43, w46, largeReeSigma_mul, largeReeSigma_pow hK]

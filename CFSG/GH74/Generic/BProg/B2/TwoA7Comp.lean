@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem J_doubleCover {M : Subgroup G} (J : Subgroup (Mbar M)) (hJ : IsComponent J)
     (hA7 : Nonempty (↥J ⧸ center ↥J ≃* alternatingGroup (Fin 7))) (hZ : center ↥J ≠ ⊥) :
     IsDoubleCoverOfAlt ↥J 7 := by
-  have hX : pPrimeCore 2 (Mbar M) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥M
+  have hX : pPrimeCore 2 (Mbar M) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore ↥M
   have h2 : IsPGroup 2 ↥(center ↥J) := CFSG.GH74.GLS.isPGroup_two_center_of_subnormal hX hJ.2
   have hle : Nat.card ↥(center ↥J) ≤ 2 :=
     CFSG.GH74.Generic.alt_cover_of_central_kernel (by norm_num) hJ.1 h2 hA7.some

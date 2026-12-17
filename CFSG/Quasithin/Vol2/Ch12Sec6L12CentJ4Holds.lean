@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12CentJ4Gen
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gen
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.J4Count.HOrder
 
 public section
 
@@ -19,7 +23,7 @@ theorem card_centralizer_η14 :
     (CFSG.Sporadic.J4Schreier.η_mem_N 14)
     CFSG.Sporadic.J4Schreier.QT_unique_J4_local_normal_module_irreducible.2.2.2.2.1
   rw [inf_eq_right.mpr CFSG.Sporadic.J4Schreier.NoComp.centralizer_η14_le_H,
-    CFSG.Sporadic.J4Schreier.card_H] at h1
+    CertificateChecks.KernelJ4Count.card_H'] at h1
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 276) (h1.trans (by norm_num))
 
 theorem orderOf_z0_J4 : orderOf CFSG.Quasithin.J4Loc.z0 = 2 :=
@@ -40,13 +44,13 @@ theorem isConj_z0_of_dvd : CentJ4.J1Prop J CFSG.Quasithin.J4Loc.z0 := by
   · obtain ⟨-, g', hg' | hg'⟩ :=
       CFSG.Sporadic.J4Schreier.CTU_J4_every_inner_involution_conjugate_into_local_binary_subgroup
         _ orderOf_z0_J4
-    · exact CentJ4.isConj_of_conj_eq hg hg'
+    · exact isConj_of_conj_eq hg hg'
     · exfalso
-      have h1 := CentJ4.card_centralizer_conj g' CFSG.Quasithin.J4Loc.z0
+      have h1 := CFSG.natCard_centralizer_conj g' CFSG.Quasithin.J4Loc.z0
       rw [hg', card_centralizer_η14, hC0] at h1
       norm_num at h1
   · exfalso
-    have h1 := CentJ4.card_centralizer_conj g x
+    have h1 := CFSG.natCard_centralizer_conj g x
     rw [hg, card_centralizer_η14] at h1
     rw [← h1] at h
     norm_num at h
@@ -76,7 +80,7 @@ theorem noA6_le_centralizer_z0 :
     have := CFSG.Sporadic.J4.QT2A.yJ_inj hF.mat (n := 1) (m := 0) (by norm_num) (by norm_num)
       (by rw [CFSG.Sporadic.J4.QT2A.yJ_zero]; simp [CFSG.Sporadic.J4.QT2A.yJ, h1])
     omega
-  have hab := CentJ4.mk_mul_ne haY hbY
+  have hab := mk_mul_ne haY hbY
     (CentJ4.mul_ne_of_commutator_ne_one (CFSG.Sporadic.J4.QT2A.cY_eq) hcY)
   have hKM : CFSG.Quasithin.J4M2.Kgrp ≤ CFSG.Quasithin.J4M2.M2 := by
     rw [CFSG.Quasithin.J4M2.Kgrp_eq_Kker hF, CFSG.Quasithin.J4M2.Kker]

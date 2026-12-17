@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.UnitarySix.Sec3.K3606Chk
 public import Certificates.Kernel.UnitarySix.Sec3.K3603
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -26,16 +28,16 @@ theorem dK_eq {q : ℕ} (hq : q < 6) {x : ℕ} (hx : x < 693) : (dArr[q]!)[x]! =
     rw [e, dTab_eq x hx]
     rfl
   · have e : dArr[2]! = compA 693 dTab dTab := rfl
-    rw [e, CFSG.Monster.B.Co2.compA_get hx, dTab_eq x hx, dTab_eq _ hd]
+    rw [e, KernelSpor.OddCore.compA_get hx, dTab_eq x hx, dTab_eq _ hd]
     rfl
   · have e : dArr[3]! = sTab := rfl
     rw [e, sTab_eq x hx]
     rfl
   · have e : dArr[4]! = compA 693 dTab sTab := rfl
-    rw [e, CFSG.Monster.B.Co2.compA_get hx, sTab_eq x hx, dTab_eq _ hs]
+    rw [e, KernelSpor.OddCore.compA_get hx, sTab_eq x hx, dTab_eq _ hs]
     rfl
   · have e : dArr[5]! = compA 693 (compA 693 dTab dTab) sTab := rfl
-    rw [e, CFSG.Monster.B.Co2.compA_get hx, sTab_eq x hx, CFSG.Monster.B.Co2.compA_get hs,
+    rw [e, KernelSpor.OddCore.compA_get hx, sTab_eq x hx, KernelSpor.OddCore.compA_get hs,
       dTab_eq _ hs, dTab_eq _ (dD_lt _ hs)]
     rfl
 
@@ -49,12 +51,6 @@ theorem dK_lt {q : ℕ} (hq : q < 6) {x : ℕ} (hx : x < 693) : dK q x < 693 := 
   · exact hs
   · exact dD_lt _ hs
   · exact dD_lt _ (dD_lt _ hs)
-
-theorem allLt_congrN {n : ℕ} {f g : ℕ → Bool} (h : ∀ p < n, f p = g p) : allLt n f = allN n g :=
-  Bool.eq_iff_iff.2 (by
-    rw [allLt_iff]
-    exact ⟨fun h1 => allN_of_forall fun p hp => (h p hp) ▸ h1 p hp,
-      fun h1 p hp => (h p hp).symm ▸ allN_spec h1 p hp⟩)
 
 theorem anyWL_eq {W : List (List ℕ)} (hW : ∀ w ∈ W, ∀ k ∈ w, k < 18) (y : ℕ) {x : ℕ}
     (hx : x < 693) : (W.any fun w => y == (wA w)[x]!) = anyWL W y x := by
@@ -82,7 +78,7 @@ theorem c10_L : c10At (unpack 693 10 (prodL 693 10 (mask 10) L)) =
   rw [chA1_K.O_any]
   have hl : chA1.gens.length = 9 := rfl
   rw [hl]
-  refine range_any_congr fun j hj => ?_
+  refine KernelS63.P4237.any_congr' fun j hj => ?_
   have hj' := PermK.canon (chA1_P j (hl ▸ hj))
   congr 1
   refine allLt_congrN fun p hp => ?_
@@ -104,7 +100,7 @@ theorem c8_L : c8At (unpack 693 10 (prodL 693 10 (mask 10) L)) =
   rw [chK1_K.O_any]
   have hl : chK1.gens.length = 5 := rfl
   rw [hl]
-  refine range_any_congr fun j hj => ?_
+  refine KernelS63.P4237.any_congr' fun j hj => ?_
   have hj' := PermK.canon (chK1_P j (hl ▸ hj))
   congr 1
   refine allLt_congrN fun p hp => ?_

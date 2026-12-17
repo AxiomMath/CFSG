@@ -55,29 +55,6 @@ theorem relIndex_inf_normalizer_le (K W : Subgroup G) (F : Set (Subgroup G)) [Fi
         exact ⟨K.mul_mem (K.inv_mem k.2) k'.2, hm⟩
   exact Nat.card_le_card_of_injective f hinj
 
-theorem mem_normalizer_of_conj_mem [Finite G] {W : Subgroup G} {g : G}
-    (h : ∀ x ∈ W, g * x * g⁻¹ ∈ W) :
-    g ∈ Subgroup.normalizer (W : Set G) := by
-  have hinj : Function.Injective (fun x : ↥W => (⟨g * x * g⁻¹, h x x.2⟩ : ↥W)) := by
-    intro x y hxy
-    have h1 : g * (x : G) * g⁻¹ = g * (y : G) * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h1)
-  have hsurj := Finite.surjective_of_injective hinj
-  have hback : ∀ x ∈ W, g⁻¹ * x * g ∈ W := by
-    intro x hx
-    obtain ⟨y, hy⟩ := hsurj ⟨x, hx⟩
-    have h2 : g * (y : G) * g⁻¹ = x := congrArg Subtype.val hy
-    have h3 : (y : G) = g⁻¹ * x * g := by
-      calc (y : G) = g⁻¹ * (g * y * g⁻¹) * g := by group
-        _ = g⁻¹ * x * g := by rw [h2]
-    rw [← h3]
-    exact y.2
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  have := hback _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
-
 theorem card_family_le [Finite G] (C V : Subgroup G) (hCV : C ≤ V) (F : Set (Subgroup G))
     (m : ℕ) (hle : ∀ U ∈ F, C ≤ U ∧ U ≤ V) (hcard : ∀ U ∈ F, Nat.card U = m)
     (hdisj : ∀ U ∈ F, ∀ U' ∈ F, U ≠ U' → U ⊓ U' = C) :

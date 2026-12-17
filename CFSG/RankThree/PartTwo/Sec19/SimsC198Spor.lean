@@ -36,6 +36,9 @@ public import CFSG.Sporadic.Ru
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.PairJ3CertBase
 import CFSG.RankThree.PartTwo.Sec19.SimsC198Iso
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.Mathieu.M24
+import CFSG.Shared.Sporadic.SmallOddCore.HSAut
 
 public section
 
@@ -83,7 +86,7 @@ private theorem noAutDatum_M22
   have : Finite NativeSporadic.M22 := Finite.of_equiv S e'.toEquiv
   refine noAutDatum_of_mulEquiv_card (T := NativeSporadic.M22) e'
     (Sec4.not_three_dvd_card_outer_of_le_two
-      (Sec4.card_outer_le_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+      (HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot Quasithin.H13.J4.center_M22
         CFSG.Sporadic.Schreier.m22_mulAut_card)) ?_
   rw [CFSG.Sporadic.Mathieu.card_M22]
   norm_num
@@ -96,7 +99,7 @@ private theorem noAutDatum_M23
   have : Finite NativeSporadic.M23 := Finite.of_equiv S e'.toEquiv
   refine noAutDatum_of_mulEquiv_card (T := NativeSporadic.M23) e'
     (Sec4.not_three_dvd_card_outer_of_le_two CFSG.Sporadic.Schreier.at_m23_schreier.1) ?_
-  rw [CFSG.RankThree.Asc83Table.M23.card_M23]
+  rw [Sporadic.Schreier.m23_card]
   norm_num
 
 private theorem noAutDatum_M24
@@ -108,7 +111,7 @@ private theorem noAutDatum_M24
   have : Finite NativeSporadic.M24 := Finite.of_equiv S e'.toEquiv
   refine noAutDatum_of_mulEquiv_card (T := NativeSporadic.M24) e'
     (Sec4.not_three_dvd_card_outer_of_le_two
-      (Sec4.card_outer_le_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m24_center_eq_bot'
+      (HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot Sec21.Item21Early2Proof.center_nativeM24_eq_bot
         (CFSG.Sporadic.Schreier.m24_mulAut_card.trans (Nat.le_mul_of_pos_left _ (by norm_num)))))
     ?_
   rw [CFSG.Sporadic.Mathieu.card_M24]
@@ -229,7 +232,7 @@ private theorem card_centralizer_j3P
   have hcard : Nat.card (Subgroup.centralizer ({c} : Set CFSG.Sporadic.Schreier.j3P)) =
       Nat.card (Subgroup.centralizer ({(c : Equiv.Perm (Fin 6156))} : Set (Equiv.Perm (Fin 6156))) ⊓
         CFSG.Sporadic.Schreier.j3P : Subgroup (Equiv.Perm (Fin 6156))) :=
-    CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv (MulEquiv.refl _) c
+    card_centralizer_of_mulEquiv (MulEquiv.refl _) c
   rw [hcard]
   obtain ⟨k, hk, d, hd, e, he, hkc⟩ := CFSG.RankThree.PartTwo.KFacts.K426.j3t_fusion c.2 hxo
   rw [hkc]

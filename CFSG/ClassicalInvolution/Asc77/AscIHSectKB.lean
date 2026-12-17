@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Asc77.AscIHSectKA
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Graph
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Inv
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,21 +19,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.Low
   CFSG.LieType.CurtisTits CFSG.ClassicalInvolution.WeakCT CFSG.ClassicalInvolution.Disconnected
 open CFSG.ClassicalInvolution.ModelFacts (standardPair_plusDatum)
 open scoped MatrixGroups
-
-theorem mem_normalizer_map' {K G : Type} [Group K] [Group G] (ψ : K →* G) {R : Subgroup K} {x : K}
-    (hx : x ∈ Subgroup.normalizer (R : Set K)) :
-    ψ x ∈ Subgroup.normalizer ((R.map ψ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨x * r * x⁻¹, (hx r).mp hr, by simp⟩
-  · rintro ⟨r, hr, hrh⟩
-    refine ⟨x⁻¹ * r * x, ?_, ?_⟩
-    · exact (hx (x⁻¹ * r * x)).mpr (by simpa [mul_assoc] using hr)
-    · simp only [map_mul, map_inv]
-      rw [hrh]
-      group
 
 section Edge
 
@@ -58,12 +47,12 @@ theorem Ih8Model.dstarAdj_of_torus [Finite G] (hΩ : HypOmegaMod p f Ω) (hp2 : 
     rw [Nat.card_zpowers, hord]
   have hT2 : IsPGroup 2 (Subgroup.zpowers (M.ψ v)) := IsPGroup.of_card hcardT
   have hne' : R₂.map M.ψ ≠ R₁.map M.ψ := fun h =>
-    hne (ih8_eq_of_map_eq M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR₂)
+    hne (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR₂)
       (M.cls_perfect hp2 hD4 hq hR₁) h).symm
   exact dstarAdj_of_cyclic_two hΩ (M.map_mem hR₂) hne'
     (Subgroup.zpowers_le.mpr (Subgroup.mem_map_of_mem _ hv)) hT2 inferInstance
     (by rw [hcardT]; exact hcard)
-    (Subgroup.zpowers_le.mpr (mem_normalizer_map' M.ψ hvN))
+    (Subgroup.zpowers_le.mpr (ka_map_mem_normalizer M.ψ hvN))
 
 theorem Ih8Model.exists_conj_of_fund (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) :
     ∀ A ∈ Ω, ∀ B ∈ Ω, ∃ g : G, conjSub g A = B := by
@@ -71,7 +60,7 @@ theorem Ih8Model.exists_conj_of_fund (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4)
   obtain ⟨RA, hRA, rfl⟩ := (M.mem_iff A).mp hA
   obtain ⟨RB, hRB, rfl⟩ := (M.mem_iff B).mp hB
   obtain ⟨g, hg⟩ := ModelFacts.fundamentalSingleClass t k p e Fact.out
-    (ih8_isFundTag_mf M.isFundTag) M.admissible hG2 hD4 RA (M.cls_sub hRA) RB (M.cls_sub hRB)
+    (isFundTag_modelFacts M.isFundTag) M.admissible hG2 hD4 RA (M.cls_sub hRA) RB (M.cls_sub hRB)
   exact ⟨M.ψ g, (AscQuot.map_conjSub M.ψ g RA).symm.trans (congrArg (Subgroup.map M.ψ) hg.symm)⟩
 
 theorem Ih8Model.dstarConnected_of_gens (hΩ : HypOmegaMod p f Ω) (hG2 : t ≠ .G2)
@@ -136,14 +125,6 @@ section OneModFour
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem natCard_units_eq (F : Type) [Field F] [Finite F] : Nat.card Fˣ = Nat.card F - 1 := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_units]
-
-theorem natCard_galoisField_eq (hf : 1 ≤ f) : Nat.card (GaloisField p f) = p ^ f :=
-  GaloisField.card p f (by omega)
-
 theorem Ih8Model.dstarAdj_node_one_mod_four [Finite G] (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2)
     (hq : 5 ≤ p ^ f) (hq4 : p ^ f % 4 = 1) (M : Ih8Model p f Ω .POmegaPlus 4 f)
     (hne : Ω.Nonempty) :
@@ -166,7 +147,7 @@ theorem Ih8Model.dstarAdj_node_one_mod_four [Finite G] (hΩ : HypOmegaMod p f Ω
       rw [h]
       exact Subgroup.le_normalizer hz
     exact LinearBlockStandardPair.comm_of_normalizes h4 hW hx hy (hN x hx) (hN y hy)
-  obtain ⟨x, hx⟩ := exists_orderOf_eq_two_part (GaloisField p f)ˣ
+  obtain ⟨x, hx⟩ := exists_orderOf_two_part (GaloisField p f)ˣ
   obtain ⟨v, hvV, hvN, hvo⟩ := LinearBlockStandardPair.exists_torus_elt hW x
   refine M.dstarAdj_of_torus hΩ hp2 hq hD4 hnpsl (hmem 0) (hmem 1) hne01 hvV hvN
     (a := (Nat.card (GaloisField p f)ˣ).factorization 2) (hvo.trans hx) ?_
@@ -189,10 +170,10 @@ theorem Ih8Model.dstarAdj_node_commuting [Finite G] (hΩ : HypOmegaMod p f Ω) (
     rw [h]
     exact hy
   have hne' : (nodeSub p f j).map M.ψ ≠ (nodeSub p f 0).map M.ψ := fun h =>
-    hne0 (ih8_eq_of_map_eq M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq (hmem j))
+    hne0 (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq (hmem j))
       (M.cls_perfect hp2 hD4 hq (hmem 0)) h)
   exact dstarAdj_of_commutes hp2 hΩ (M.map_mem (hmem j)) hne'
-    (ih8_commutes_map M.ψ hcomm.symm)
+    (RouteD.commutes_map M.ψ hcomm.symm)
 
 theorem ih8_dstarConnected_of_one_mod_four [Finite G] (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2)
     (hq : 5 ≤ p ^ f) (hq4 : p ^ f % 4 = 1) (M : Ih8Model p f Ω .POmegaPlus 4 f) :

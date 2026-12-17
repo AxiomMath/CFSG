@@ -3,25 +3,13 @@ module
 public import CFSG.GroupTheory.LangNormOneDescent
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartOne.KE
 
 open CFSG.GroupTheory
-
-theorem conj_mul_pow_aut {C : Type*} [Group C] (x : C) (T : MulAut C) (n : ℕ) :
-    (MulAut.conj x * T) ^ n =
-      MulAut.conj (((List.range n).map fun i => (T ^ i) x).prod) * T ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hT : T ^ n * MulAut.conj x = MulAut.conj ((T ^ n) x) * T ^ n := by
-      ext u
-      simp [MulAut.conj_apply, map_mul, map_inv]
-    rw [pow_succ, ih, List.range_succ, List.map_append, List.prod_append, List.map_singleton,
-      List.prod_singleton, map_mul, mul_assoc, ← mul_assoc (T ^ n), hT, pow_succ]
-    simp only [mul_assoc]
 
 theorem exists_inner_conj_eq_of_lang {Γ M : Type*} [Group Γ] [Group M]
     (hZ : Subgroup.center Γ = ⊥) (F₀ : MulAut Γ) {p : ℕ} (hp : 1 ≤ p) (hF₀p : F₀ ^ p = 1)

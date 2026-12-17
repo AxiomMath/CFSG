@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIClass
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIM12Data
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -42,7 +43,7 @@ theorem m12Gens_tabs : ∀ j < m12Gens.size,
   · exact ⟨mB, by simp, tabRep_mB⟩
 
 theorem hfiMem_iff {T : Array Tab} {x : Tab} : hfiMem T x = true ↔ ∃ k < T.size, T[k]! = x := by
-  simp [hfiMem, anyBelow_eq_true]
+  simp [hfiMem, KS.MaxD2.anyBelow_iff]
 
 theorem mem_centTabs_of_commute_gen {n : ℕ} {ER : Array Tab} {t r : Tab}
     {a ra : Equiv.Perm (Fin n)} (ht : t ∈ ER) (hta : TabRep t a) (hr : TabRep r ra)
@@ -76,8 +77,8 @@ theorem m12_triple_spec {EM OA OB : Enum} (h : hfiM12Check EM OA OB = true)
   let b₀ : ↥M12G := ⟨b₀p, hb₀p⟩
   obtain ⟨hsA, hcA, hnA⟩ := conj_orbit (A := {mA, mB}) m12Gens_cover m12Gens_tabs ha₀rep hOrbA
   obtain ⟨hsB, hcB, hnB⟩ := conj_orbit (A := {mA, mB}) m12Gens_cover m12Gens_tabs hb₀rep hOrbB
-  obtain ⟨hclA, hcardA⟩ := conjClass_of_tabs_gen (H := M12G) (x := a₀) hsA hcA hnA
-  obtain ⟨hclB, hcardB⟩ := conjClass_of_tabs_gen (H := M12G) (x := b₀) hsB hcB hnB
+  obtain ⟨hclA, hcardA⟩ := ComponentClassification.PSL3Four.conjClass_of_tabs (H := M12G) (x := a₀) hsA hcA hnA
+  obtain ⟨hclB, hcardB⟩ := ComponentClassification.PSL3Four.conjClass_of_tabs (H := M12G) (x := b₀) hsB hcB hnB
   rw [Array.length_toList, hsizeA] at hcardA
   rw [Array.length_toList, hsizeB] at hcardB
   have hsq : ∀ y : ↥M12G, orderOf y = 2 →
@@ -150,7 +151,7 @@ theorem m12_triple_spec {EM OA OB : Enum} (h : hfiM12Check EM OA OB = true)
   have hxEM : EM.tabs[kx]! ∈ EM.tabs := Array.mem_def.2 (getElem!_mem hkx)
   have hxC := mem_centTabs_of_commute_gen hxEM hxrep ha₀rep (congrArg Subtype.val hxcomm)
   obtain ⟨k, hk, hkx'⟩ := exists_getElem!_of_mem (Array.mem_def.1 hxC)
-  have hk' := (allBelow_eq_true.1 hmain) k hk
+  have hk' := (KS.BfsReplay.allBelow_iff.1 hmain) k hk
   rw [hkx'] at hk'
   have e1 : (comp 12 EM.tabs[kx]! EM.tabs[kx]! == idTab 12) = true :=
     ((hxrep.comp hxrep).beq_iff TabRep.idTab).2 (congrArg Subtype.val hx2)
@@ -176,7 +177,7 @@ theorem m12_triple_spec {EM OA OB : Enum} (h : hfiM12Check EM OA OB = true)
     exact ⟨i, hi, hr.tab_eq hax'⟩
   simp only [e1, e2, e3, m1, m2, Bool.not_false, Bool.and_self, Bool.not_true,
     Bool.false_or] at hk'
-  simp only [anyBelow_eq_true, Bool.and_eq_true, beq_iff_eq] at hk'
+  simp only [KS.MaxD2.anyBelow_iff, Bool.and_eq_true, beq_iff_eq] at hk'
   obtain ⟨j, hj, hj1, hj2⟩ := hk'
   obtain ⟨hh, hhM, hhrep⟩ := hE.exists_elt hj
   let hel : ↥M12G := ⟨hh, hhM⟩

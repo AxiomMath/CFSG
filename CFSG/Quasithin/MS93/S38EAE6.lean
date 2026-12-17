@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.StatementsL2
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Quasithin.MS93.S38EAE6Pack
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -109,12 +110,6 @@ theorem good_add {σ : Perm (Fin 6)} {v w : Fin 6 → ZMod 2} (hv : Good σ v) (
     Good σ (v + w) :=
   ⟨fun k => by simp only [Pi.add_apply, hv.1 k, hw.1 k],
     fun k hk => by simp only [Pi.add_apply, hv.2 k hk, hw.2 k hk, add_zero]⟩
-
-private theorem inj_five {α : Type*} {x₀ x₁ x₂ x₃ x₄ : α} (h01 : x₀ ≠ x₁) (h02 : x₀ ≠ x₂)
-    (h03 : x₀ ≠ x₃) (h04 : x₀ ≠ x₄) (h12 : x₁ ≠ x₂) (h13 : x₁ ≠ x₃) (h14 : x₁ ≠ x₄)
-    (h23 : x₂ ≠ x₃) (h24 : x₂ ≠ x₄) (h34 : x₃ ≠ x₄) : Function.Injective ![x₀, x₁, x₂, x₃, x₄] := by
-  intro n m hnm
-  fin_cases n <;> fin_cases m <;> simp_all
 
 section Card
 
@@ -251,7 +246,7 @@ theorem card_commV_ge_eight [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {H : Subgroup
     have hgdb : ev i' + ev (σ₂ i') ≠ ev k + ev (σ₁ k) := fun h => hgd (h ▸ hgb)
     have hgdab : ev i' + ev (σ₂ i') ≠ ev i + ev (σ₁ i) + (ev k + ev (σ₁ k)) :=
       fun h => hgd (h ▸ good_add hga hgb)
-    exact inj_five h0a.symm h0b.symm h0ab.symm hgd0.symm hab haba.symm hgda.symm habb.symm
+    exact injective_five h0a.symm h0b.symm h0ab.symm hgd0.symm hab haba.symm hgda.symm habb.symm
       hgdb.symm hgdab.symm
   have hf : Function.Injective f := by
     intro n m hnm

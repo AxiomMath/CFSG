@@ -24,7 +24,7 @@ theorem sign_eq_one_of_commute_klein {n : ℕ} {D : Finset (Fin n)} (hD : D.card
     rw [Perm.mem_range_ofSubtype_iff]
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (hσD ω hωD)
+    exact (Perm.mem_supportFinset_iff.mp hω) (hσD ω hωD)
   obtain ⟨s, rfl⟩ := hmem
   rw [Perm.sign_ofSubtype, ← Perm.sign_permCongr e]
   refine sign_eq_one_of_commute_altFour _ fun k hk => ?_
@@ -81,22 +81,22 @@ theorem exists_split {n : ℕ} (D : Finset (Fin n)) {π : Perm (Fin n)}
   · rw [h4 v hv, h1 _ ((hπ' v).mpr hv)]
 
 theorem eq_of_support_subset_pair {n : ℕ} {S : Finset (Fin n)} (hS : S.card = 2)
-    {σ₁ σ₂ : Perm (Fin n)} (h₁ : σ₁.support ⊆ S) (h₂ : σ₂.support ⊆ S) (h₁1 : σ₁ ≠ 1)
+    {σ₁ σ₂ : Perm (Fin n)} (h₁ : σ₁.supportFinset ⊆ S) (h₂ : σ₂.supportFinset ⊆ S) (h₁1 : σ₁ ≠ 1)
     (h₂1 : σ₂ ≠ 1) : σ₁ = σ₂ := by
   classical
-  have hcard : ∀ σ : Perm (Fin n), σ.support ⊆ S → σ ≠ 1 → σ.support = S := by
+  have hcard : ∀ σ : Perm (Fin n), σ.supportFinset ⊆ S → σ ≠ 1 → σ.supportFinset = S := by
     intro σ hσ hσ1
     refine Finset.eq_of_subset_of_card_le hσ ?_
     rw [hS]
-    have h0 : σ.support.card ≠ 0 := fun h =>
-      hσ1 (Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
-    have h1 : σ.support.card ≠ 1 := Perm.card_support_ne_one σ
+    have h0 : σ.supportFinset.card ≠ 0 := fun h =>
+      hσ1 (Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
+    have h1 : σ.supportFinset.card ≠ 1 := Perm.card_supportFinset_ne_one σ
     omega
   have hs₁ := hcard σ₁ h₁ h₁1
   have hs₂ := hcard σ₂ h₂ h₂1
-  obtain ⟨x, y, hxy, rfl⟩ := Perm.card_support_eq_two.mp (by rw [hs₁, hS])
-  obtain ⟨x', y', hxy', rfl⟩ := Perm.card_support_eq_two.mp (by rw [hs₂, hS])
-  rw [Perm.support_swap hxy, Perm.support_swap hxy'] at *
+  obtain ⟨x, y, hxy, rfl⟩ := Perm.card_supportFinset_eq_two.mp (by rw [hs₁, hS])
+  obtain ⟨x', y', hxy', rfl⟩ := Perm.card_supportFinset_eq_two.mp (by rw [hs₂, hS])
+  rw [Perm.supportFinset_swap hxy, Perm.supportFinset_swap hxy'] at *
   have hx : x ∈ ({x', y'} : Finset (Fin n)) := by rw [hs₂, ← hs₁]; simp
   have hy : y ∈ ({x', y'} : Finset (Fin n)) := by rw [hs₂, ← hs₁]; simp
   simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy

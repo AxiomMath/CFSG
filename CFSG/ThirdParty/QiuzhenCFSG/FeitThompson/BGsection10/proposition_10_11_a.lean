@@ -37,17 +37,17 @@ private theorem CFSG.section10_bot_not_unique
     exact hM.1 (top_le_iff.mp htop_le_M)
   have hzx_proper : Subgroup.zpowers x ≠ (⊤ : Subgroup G) := by
     intro htop
-    exact section10_not_isCyclic_min_ce
+    exact CFSG.section9_c92_not_isCyclic_min_ce
       ((isCyclic_iff_exists_zpowers_eq_top (α := G)).2 ⟨x, htop⟩)
   obtain ⟨H, hHcont⟩ :=
-    section10_exists_maximalSubgroupsContaining_of_ne_top (G := G) hzx_proper
+    CFSG.section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hzx_proper
   have hH : H ∈ section9MaximalSubgroups G := hHcont.1
   have hz_le_H : Subgroup.zpowers x ≤ H := hHcont.2
   have hHM : H ≠ M := by
     intro hHM
     exact hxM (by simpa [hHM] using hz_le_H (Subgroup.mem_zpowers x))
   exact
-    section10_not_unique_of_le_two_distinct_maximal
+    CFSG.section9_not_unique_of_le_two_distinct_maximal
       (G := G) hM hH bot_le bot_le hHM
 
 private theorem CFSG.section10_exists_hall_compl_sigma_containing
@@ -104,7 +104,7 @@ public theorem CFSG.section10_hall_compl_sigma_groupRank_le_two
         hEHall.p_in_pi_of_p_dvd_card p hp_dvd_E
       simpa using hp_compl
     have hrankE_le_M : primeRank p.val E ≤ primeRank p.val M := by
-      simpa [p] using section8_primeRank_le_of_subgroup (G := M) E p.val
+      simpa [p] using CFSG.primeRank_le_of_subgroup (R := M) E p.val
     have hp_dvd_M : p.val ∣ Nat.card M :=
       hp_dvd_E.trans (Subgroup.card_subgroup_dvd_card E)
     have hrankM_le_two : primeRank p.val M ≤ 2 := by
@@ -139,30 +139,6 @@ private theorem CFSG.section10_hall_compl_sylow_map_to_maximal_sylow
     · exact (hEHall.p_in_pi_of_p_dvd_index p hpEidx) (by simpa using hpσ)
   let PM : Sylow p.val M := hPsubp.toSylow hnot_index
   exact ⟨PM, by simp [PM, Psub, IsPGroup.toSylow_coe]⟩
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_map_subtype_le_normalizer_of_normal
-    {H : Type*} [Group H] (K : Subgroup H) (L : Subgroup K) [L.Normal] :
-    K ≤ Subgroup.normalizer (L.map K.subtype : Set H) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rcases hx with ⟨l, hlL, rfl⟩
-    exact Subgroup.mem_map_of_mem K.subtype
-      (Subgroup.Normal.conj_mem l hlL ⟨k, hk⟩)
-  · intro hx
-    rcases hx with ⟨l, hlL, hlx⟩
-    refine ⟨(⟨k, hk⟩ : K)⁻¹ * l * ⟨k, hk⟩, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem l hlL ((⟨k, hk⟩ : K)⁻¹)
-    · calc
-        (((⟨k, hk⟩ : K)⁻¹ * l * ⟨k, hk⟩ : K) : H) =
-            k⁻¹ * ((l : K) : H) * k := by rfl
-        _ = k⁻¹ * (k * x * k⁻¹) * k := by
-          have hlx' : (l : H) = k * x * k⁻¹ := hlx
-          rw [hlx']
-        _ = x := by simp [mul_assoc]
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section10_map_subtype_le_normalizer_map_of_le_normalizer
@@ -214,7 +190,7 @@ private theorem CFSG.section10_hall_compl_normal_sylow_le_ambient_normalizer
   have hE_le_norm : E ≤ Subgroup.normalizer (PsubM : Set M) := by
     let : (P : Subgroup E).Normal := hPnormal
     simpa [PsubM] using
-      section10_map_subtype_le_normalizer_of_normal E (P : Subgroup E)
+      CFSG.le_normalizer_map_subtype' E (P : Subgroup E)
   simpa [PsubM] using
     section10_map_subtype_le_normalizer_map_of_le_normalizer
       (G := G) (H := M) (K := PsubM) (L := E) hE_le_norm
@@ -253,7 +229,7 @@ public theorem CFSG.proposition_10_11_a
       let : Group.IsSolvable M := hMsolv
       infer_instance
     have hModd : Odd (Nat.card M) :=
-      odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+      Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
     have hEodd : Odd (Nat.card E) :=
       hModd.of_dvd_nat (Subgroup.card_subgroup_dvd_card E)
     have hErank : groupRank E ≤ 2 :=
@@ -298,7 +274,7 @@ public theorem CFSG.proposition_10_11_a
     have hnorm_proper : Subgroup.normalizer (PG : Set G) ≠ ⊤ :=
       section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hPG_le_M hPGne
     obtain ⟨H, hHcont⟩ :=
-      section10_exists_maximalSubgroupsContaining_of_ne_top (G := G) hnorm_proper
+      CFSG.section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hnorm_proper
     have hH : H ∈ section9MaximalSubgroups G := hHcont.1
     have hN_le_H : Subgroup.normalizer (PG : Set G) ≤ H := hHcont.2
     have hE_le_norm :
@@ -317,7 +293,7 @@ public theorem CFSG.proposition_10_11_a
       intro hHM
       exact hnorm_not_le_M (by simpa [hHM] using hN_le_H)
     exact
-      section10_not_unique_of_le_two_distinct_maximal
+      CFSG.section9_not_unique_of_le_two_distinct_maximal
         (G := G) hM hH hKle hKleH hHM
 
 end Section10

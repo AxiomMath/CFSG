@@ -50,7 +50,7 @@ theorem mem_of_commutator_mem_of_isSzNatural
           rw [MonoidHom.mem_ker]
           exact hq
         rwa [QuotientGroup.ker_mk'] at hker
-      exact (CFSG.Quasithin.F1.mem_pCore_iff_coe δH).mp hmem
+      exact (A38c8.mem_pCore_iff_coe' δH).mp hmem
     have hone : (⟨δ, hδcore⟩ : ↥(pCoreOf 2 (L1 ⊔ S))) = 1 := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hoddCore : Odd (orderOf (⟨δ, hδcore⟩ : ↥(pCoreOf 2 (L1 ⊔ S)))) := by

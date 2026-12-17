@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec15.Item158StepsProof
 import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofSW
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_conj_of_elemAbelian_nine {L : Subgroup G} {p e : ℕ} [Fact p.Pri
     have hrange : M.map πL = Db := by
       rw [hM, Subgroup.map_comap_eq, inf_eq_right.mpr (fun x _ =>
         QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥L) x)]
-    have h1 := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf πL M
+    have h1 := card_map_mul_card_ker_subgroupOf πL M
     rw [hrange, hDb9] at h1
     have h2 : Nat.card (πL.ker.subgroupOf M) = Nat.card (aschbacherSolvableCore 3 ↥L) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker).toEquiv, hπL,
@@ -92,7 +93,7 @@ theorem exists_conj_of_elemAbelian_nine {L : Subgroup G} {p e : ℕ} [Fact p.Pri
   have hsyl2 : CFSG.ABGLocalTools.IsSylowOf 3 (DL.map (MulAut.conj n).toMonoidHom) M :=
     Sec17.Proof1721.isSylowOf_of_card_nine hnDL
       (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective, hDLcard]) hM27
-  obtain ⟨m, hmM, hmeq⟩ := Proof158Steps.exists_conj_of_isSylowOf hsyl2 hsyl1
+  obtain ⟨m, hmM, hmeq⟩ := ComponentClassification.GMS78.IsSylowOf.exists_map_conj hsyl2 hsyl1
   have hlD : (m * n) * yL * (m * n)⁻¹ ∈ DL := by
     rw [hmeq]
     refine ⟨n * yL * n⁻¹, ⟨yL, hyDL, rfl⟩, ?_⟩

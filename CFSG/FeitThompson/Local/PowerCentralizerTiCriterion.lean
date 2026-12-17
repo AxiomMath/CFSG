@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.GroupAction.ConjAct
 public import Mathlib.Order.Atoms
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,19 +16,6 @@ namespace CFSG.FeitThompson
 open Pointwise
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem map_centralizer (e : G ≃* H) (s : Set G) :
-    (Subgroup.centralizer s).map e.toMonoidHom = Subgroup.centralizer (e '' s) := by
-  ext b
-  rw [Subgroup.mem_map_equiv (f := e), Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h y ⟨x, hx, rfl⟩
-    have hx' := h x hx
-    calc e x * b = e (x * e.symm b) := by simp
-      _ = e (e.symm b * x) := by rw [hx']
-      _ = b * e x := by simp
-  · intro h x hx
-    exact e.injective (by simpa using h (e x) ⟨x, hx, rfl⟩)
 
 theorem isCoatom_map_conj {M : Subgroup G} (hM : IsCoatom M) (g : G) :
     IsCoatom (M.map (MulAut.conj g).toMonoidHom) := by
@@ -53,7 +42,7 @@ theorem disjoint_conj_image_of_isCoatom_centralizer_pow
   have hsub : Subgroup.centralizer {(MulAut.conj g⁻¹ z) ^ k}
       ≤ M.map (MulAut.conj g⁻¹).toMonoidHom := by
     rw [← map_pow, show ({MulAut.conj g⁻¹ (z ^ k)} : Set G) = MulAut.conj g⁻¹ '' {z ^ k} by simp,
-      ← map_centralizer]
+      ← map_centralizer_set]
     exact Subgroup.map_mono (hle z hz)
   have hKM := huniq _ hy _ (isCoatom_map_conj hM g⁻¹) hsub
   have hginv : g⁻¹ ∈ M := hMN ▸ Subgroup.mem_normalizer_iff_map_conj_eq.2 hKM

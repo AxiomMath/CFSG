@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.CoherentInducedFamilyOrthogonalPrincipal
 import CFSG.FeitThompson.Representations.CommonClassLinearCharacterCongruence
 import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
+import CFSG.FeitThompson.Representations.ExceptionalCharInverseNorm
 
 public section
 
@@ -187,18 +188,6 @@ variable (hodd : Odd (Nat.card G))
     cfInner ((1 : G → ℂ) - Θ i + Γ) ((dadeMap hD F : classFun G) : G → ℂ) = 0)
 
 omit [Finite ι] in
-include hD hν hτ in
-theorem coe_nu_eq_dadeMap (f : Submodule.span ℤ (Set.range ξ)) (F : dadeDomain L A)
-    (h : (f : ↥L → ℂ) = (F : ↥L → ℂ)) :
-    (ν f : G → ℂ) = ((dadeMap hD F : classFun G) : G → ℂ) := by
-  have hF1 : (F : ↥L → ℂ) 1 = 0 :=
-    dadeDomain.apply_eq_zero F.2 (by simpa using hD.one_notMem)
-  have hf1 : (f : ↥L → ℂ) 1 = 0 := by rw [h, hF1]
-  set f₀ : charSpanZero (Set.range ξ) := ⟨(f : ↥L → ℂ), mem_charSpanZero.2 ⟨f.2, hf1⟩⟩ with hf₀
-  have hincl : Submodule.inclusion (charSpanZero_le (Set.range ξ)) f₀ = f := Subtype.ext rfl
-  rw [← hincl, hν.eq_on_zero f₀, hτ f₀ F h]
-
-omit [Finite ι] in
 include hD hA hS hτ hbridge in
 theorem cfInner_bridge_baseline (hj : 0 < j) (hjp : j < p)
     (g : charSpanZero (Set.range ξ)) :
@@ -250,10 +239,10 @@ theorem xor_odd_bridge :
     cfInner_axis_one hΘ hΘ0 (by omega) h1p one_ne_zero
   have hΔreal : ∀ x, (bridgeDelta A R H ξ ν k₀ x).im = 0 :=
     bridgeDelta_apply_im hD hA hS hζ1 (fun f g => hν.inner_eq f g)
-      (fun f F h => coe_nu_eq_dadeMap hD hν hτ f F h) (hIrr k₀) hodd
+      (fun f F h => NormalInducedFamily.coe_nu_eq_coe_dadeMap hD hν hτ f F h) (hIrr k₀) hodd
   have hΔ1 : cfInner (bridgeDelta A R H ξ ν k₀) (1 : G → ℂ) = 0 :=
     cfInner_bridgeDelta_one hD hA hS hζ1 (fun f g => hν.inner_eq f g)
-      (fun f F h => coe_nu_eq_dadeMap hD hν hτ f F h) (hIrr k₀) hS2
+      (fun f F h => NormalInducedFamily.coe_nu_eq_coe_dadeMap hD hν hτ f F h) (hIrr k₀) hS2
   have hβB : cfInner ((1 : G → ℂ) - coherentImage ξ ν k₀ + bridgeDelta A R H ξ ν k₀)
       ((1 : G → ℂ) - Θ 1 + Γ) = 0 := by
     rw [← dadeBeta_eq_one_sub_add_bridgeDelta]

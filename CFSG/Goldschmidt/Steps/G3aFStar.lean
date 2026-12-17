@@ -188,7 +188,7 @@ theorem layer_map_le_of_normal {W : Subgroup X} (hW : W.Normal) :
   rw [← Subgroup.map_le_iff_le_comap]
   exact CFSG.ComponentClassification.Layer.component_le
     (CFSG.ComponentClassification.LocalComponents.of_subnormal_subgroup W
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hW.isSubnormal) K hK)
+      (IsSubnormal.of_mathlib hW.isSubnormal) K hK)
 
 theorem centralizer_oddFit_le
     (hgen : CFSG.Open.pCore 2 (X ⧸ goldschmidtOddCore X) ⊔
@@ -305,7 +305,7 @@ theorem gw_isComponentOf_of_open {Y : Type*} [Group Y] {L : Subgroup Y}
     (hL : IsComponentOf L ⊤) : GorensteinWalter.IsComponentOf L ⊤ := by
   refine ⟨le_top, ?_, ⟨CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2, hL.2.2.1,
     hL.2.2.2⟩⟩
-  exact (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+  exact (IsSubnormal.mathlib hL.2.1
     Subgroup.IsSubnormal.top).subgroupOf
 
 omit [Finite G] in
@@ -348,9 +348,9 @@ theorem part_d {H A : Subgroup G} (hS : IsSStarIn H A) :
       intro x
       constructor
       · intro hx
-        exact CFSG.Walter.conj_mem_map_of_characteristic (hKN hh) hx
+        exact conj_mem_map_of_characteristic' (hKN hh) hx
       · intro hx
-        have := CFSG.Walter.conj_mem_map_of_characteristic (Subgroup.inv_mem _ (hKN hh)) hx
+        have := conj_mem_map_of_characteristic' (Subgroup.inv_mem _ (hKN hh)) hx
         rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at this
     have hFGnil : Group.IsNilpotent (FG.subgroupOf H) :=
       Group.nilpotent_of_mulEquiv ((Subgroup.equivMapOfInjective _ _
@@ -365,7 +365,7 @@ theorem part_d {H A : Subgroup G} (hS : IsSStarIn H A) :
     rw [← Subgroup.map_le_iff_le_comap]
     apply le_sSup
     exact CFSG.Walter.isComponentOf_of_isSubnormal hKH hKn.isSubnormal
-      (CFSG.Walter.isComponentOf_map_subtype (gw_isComponentOf_of_open hL))
+      (GorensteinWalter.isComponentOf_of_isComponentOf_top_map_early (gw_isComponentOf_of_open hL))
   intro x ⟨hxK, hxC⟩
   have hx' : (⟨x, hxK⟩ : normalClosureIn H A) ∈
       Subgroup.centralizer (oddFit (normalClosureIn H A) : Set (normalClosureIn H A)) := by

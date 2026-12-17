@@ -217,7 +217,7 @@ theorem x_alternative (hK2 : ringChar K ≠ 2) {θ : SpecialLinearGroup (Fin 4) 
       (n : Matrix (Fin 4) (Fin 4) K) * X1 l = X1 l * n := fun n hn => by
     rw [← ht, ← Matrix.SpecialLinearGroup.coe_mul, ← Matrix.SpecialLinearGroup.coe_mul, hn]
   have hNX₁ : N₀ ≤ normalizer (X₁ : Set G) := by
-    apply Sol76.le_normalizer_of_forall_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro _ ⟨_, ⟨⟨n, hn⟩, rfl⟩, rfl⟩ _ ⟨_, ⟨a, rfl⟩, rfl⟩
     obtain ⟨a', ha'⟩ := conj_bl h2 hl0 (hcommX n (mem_centralizer_singleton_iff.mp hn)) a
     refine ⟨_, ⟨a', rfl⟩, ?_⟩
@@ -225,7 +225,7 @@ theorem x_alternative (hK2 : ringChar K ≠ 2) {θ : SpecialLinearGroup (Fin 4) 
     rw [← ha', map_mul, map_mul, map_inv]
     rfl
   have hNX₂ : N₀ ≤ normalizer (X₂ : Set G) := by
-    apply Sol76.le_normalizer_of_forall_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro _ ⟨_, ⟨⟨n, hn⟩, rfl⟩, rfl⟩ _ ⟨_, ⟨b, rfl⟩, rfl⟩
     obtain ⟨b', hb'⟩ := conj_br h2 hl0 (hcommX n (mem_centralizer_singleton_iff.mp hn)) b
     refine ⟨_, ⟨b', rfl⟩, ?_⟩
@@ -233,7 +233,7 @@ theorem x_alternative (hK2 : ringChar K ≠ 2) {θ : SpecialLinearGroup (Fin 4) 
     rw [← hb', map_mul, map_mul, map_inv]
     rfl
   have hCN : CW ≤ normalizer (N₀ : Set G) := by
-    apply Sol76.le_normalizer_of_forall_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro y ⟨hyQ, hyw⟩ _ ⟨_, ⟨⟨n, hn⟩, rfl⟩, rfl⟩
     obtain ⟨m, hm⟩ := hθs ⟨y, hyQ⟩
     have hmt : m * t * m⁻¹ * t⁻¹ ∈ scalars 4 K := hθk (by

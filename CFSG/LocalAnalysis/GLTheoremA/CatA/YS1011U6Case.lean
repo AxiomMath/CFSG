@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
 
 public section
 
@@ -75,7 +78,7 @@ theorem u6_two_le_localRank_PSU {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 
     have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K :=
       ⟨Nat.prime_two, hn.pos, by rw [hK, ← pow_mul, mul_comm]⟩
     have h := CFSG.RankThree.PartTwo.Census.le_localRank_statedSU_torus hU (r := 3) (k := 1)
-      (n := 6) Nat.prime_three (u6_three_dvd_two_pow_add_one hn) (by norm_num)
+      (n := 6) Nat.prime_three (CFSG.three_dvd_two_pow_add_one hn) (by norm_num)
       (Or.inl (by norm_num))
     rw [CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e Nat.prime_three]
     exact h
@@ -114,7 +117,7 @@ theorem u6_griess_of_PSU (X : Type) [Group X] {n : ℕ} (hn : Odd n)
       Nat.card (Multiplicative (ZMod (exceptionalOrders .PSU 6 2 n).1) ×
         Multiplicative (ZMod (exceptionalOrders .PSU 6 2 n).2)) = _
     rw [Nat.card_prod, Nat.card_prod]
-    simp only [u6_card_mult_zmod]
+    simp only [CFSG.card_multiplicative_zmod]
     rw [u6_gcd_six hn]
     by_cases h1 : n = 1
     · subst h1
@@ -134,8 +137,8 @@ theorem u6_griess_of_twE6 (X : Type) [Group X] {n : ℕ} (hn : Odd n)
       Nat.card (Multiplicative (ZMod (exceptionalOrders .twistedE6 0 2 n).1) ×
         Multiplicative (ZMod (exceptionalOrders .twistedE6 0 2 n).2)) = _
     rw [Nat.card_prod, Nat.card_prod]
-    simp only [u6_card_mult_zmod]
-    rw [u6_gcd_three hn]
+    simp only [CFSG.card_multiplicative_zmod]
+    rw [Quasithin.S153L.ksOrd_gcd_three_add hn]
     by_cases h1 : n = 1
     · subst h1
       rw [u6_exc_twE6_one]
@@ -165,8 +168,8 @@ theorem u6CaseAt_holds (G : Type) [Group G] [Finite G] : U6CaseAt G := by
     obtain ⟨e⟩ := u6_iso_of_PSU hLM hKM
     obtain ⟨hcX, m, hm, hM⟩ := u6_griess_of_PSU _ hodd hKM
     exact u6_core hcL hcK e (u6_two_le_localRank_PSU hodd hKM) hm hM hcX h3L h3K
-  · have hLM := u6_model_twE6 ht hML
-    have hKM := u6_model_twE6 ht hMK
+  · have hLM := lieModel_of_markedModel_twE6 ht hML
+    have hKM := lieModel_of_markedModel_twE6 ht hMK
     obtain ⟨e⟩ := u6_iso_of_twE6 hLM hKM
     obtain ⟨hcX, m, hm, hM⟩ := u6_griess_of_twE6 _ hodd hKM
     exact u6_core hcL hcK e (u6_two_le_localRank_twE6 hodd hKM) hm hM hcX h3L h3K

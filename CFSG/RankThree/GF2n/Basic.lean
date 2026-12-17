@@ -12,10 +12,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem card_conjSubgroup (g : G) (T : Subgroup G) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem conjSubgroup_mul (g h : G) (T : Subgroup G) :
     conjSubgroup (g * h) T = conjSubgroup g (conjSubgroup h T) := by
   ext x
@@ -25,15 +21,6 @@ theorem conjSubgroup_mul (g h : G) (T : Subgroup G) :
 theorem conjSubgroup_one (T : Subgroup G) : conjSubgroup 1 T = T := by
   ext x
   simp [mem_conjSubgroup]
-
-theorem conjSubgroup_inf (g : G) (U V : Subgroup G) :
-    conjSubgroup g (U ⊓ V) = conjSubgroup g U ⊓ conjSubgroup g V :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective
-
-theorem conjSubgroup_eq_self_iff {g : G} {T : Subgroup G} :
-    conjSubgroup g T = T ↔ g ∈ Subgroup.normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rfl
 
 theorem isTI_conjSubgroup {T : Subgroup G} (h : IsTI T) (g : G) : IsTI (conjSubgroup g T) := by
   intro k
@@ -57,111 +44,129 @@ theorem conjSubgroup_eq_of_isTI [Finite G] {T : Subgroup G} (h : IsTI T) {g : G}
   · have hle : T ≤ conjSubgroup g T := calc
       T = T ⊓ conjSubgroup g T := h'.symm
       _ ≤ conjSubgroup g T := inf_le_right
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])).symm
 
 theorem inf_conjSubgroup_eq_bot_of_isTI [Finite G] {T : Subgroup G} (h : IsTI T) {g : G}
     (hne : conjSubgroup g T ≠ T) : T ⊓ conjSubgroup g T = ⊥ := by
   by_contra h'
   exact hne (conjSubgroup_eq_of_isTI h h')
 
-theorem le_normalizer_map_subtype (H : Subgroup G) (N : Subgroup H) [N.Normal] :
-    H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem y hy ⟨h, hh⟩, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨h, hh⟩⁻¹ * y * ⟨h, hh⟩, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem y hy (⟨h, hh⟩⁻¹ : H)
-    · have : (y : G) = h * x * h⁻¹ := hyx
-      simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, this]
-      group
-
-theorem mem_normalizer_map_subtype_of_characteristic {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) (A : Subgroup Q) [hA : A.Characteristic] :
-    g ∈ Subgroup.normalizer ((A.map Q.subtype : Subgroup G) : Set G) := by
-  have key : ∀ c : G, c ∈ Subgroup.normalizer (Q : Set G) →
-      ∀ x ∈ A.map Q.subtype, c * x * c⁻¹ ∈ A.map Q.subtype := by
-    intro c hc x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    let φ : MulAut Q := Q.normalizerMonoidHom ⟨c, hc⟩
-    have hφ : φ y ∈ A := by
-      have h := hA.fixed φ
-      have : y ∈ A.comap φ.toMonoidHom := by rw [h]; exact hy
-      exact this
-    exact Subgroup.mem_map.mpr ⟨φ y, hφ, rfl⟩
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem mem_normalizer_inSubgroup_frattini {P : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (P : Set G)) :
     g ∈ Subgroup.normalizer ((inSubgroup frattini P : Subgroup G) : Set G) :=
-  mem_normalizer_map_subtype_of_characteristic hg (frattini P)
-
-theorem mem_normalizer_sup {E F : Subgroup G} {g : G}
-    (hE : g ∈ Subgroup.normalizer (E : Set G)) (hF : g ∈ Subgroup.normalizer (F : Set G)) :
-    g ∈ Subgroup.normalizer ((E ⊔ F : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hE hF ⊢
-  rw [Subgroup.map_sup, hE, hF]
-
-theorem mem_normalizer_inf {E F : Subgroup G} {g : G}
-    (hE : g ∈ Subgroup.normalizer (E : Set G)) (hF : g ∈ Subgroup.normalizer (F : Set G)) :
-    g ∈ Subgroup.normalizer ((E ⊓ F : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hE hF ⊢
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, hE, hF]
-
-theorem mem_normalizer_centralizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (H : Set G) : Set G) := by
-  have key : ∀ c : G, c ∈ Subgroup.normalizer (H : Set G) →
-      ∀ x ∈ Subgroup.centralizer (H : Set G), c * x * c⁻¹ ∈ Subgroup.centralizer (H : Set G) := by
-    intro c hc x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro h hh
-    have hh' : c⁻¹ * h * c ∈ H := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hc) h).mp hh
-      simpa using this
-    have := hx _ hh'
-    calc h * (c * x * c⁻¹) = c * ((c⁻¹ * h * c) * x) * c⁻¹ := by group
-      _ = c * (x * (c⁻¹ * h * c)) * c⁻¹ := by rw [this]
-      _ = c * x * c⁻¹ * h := by group
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_of_comm {X N : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ N, x * y = y * x) :
-    X ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h x hx y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 := h x hx _ hy
-    have : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * ((x * y * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * y * x⁻¹)) := by rw [← h1]
-        _ = x * y * x⁻¹ := by group
-    rw [this]
-    exact hy
-
-theorem exists_mul_of_mem_sup {V U : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V : Set G))
-    {x : G} (hx : x ∈ V ⊔ U) : ∃ v ∈ V, ∃ u ∈ U, x = v * u := by
-  have hx' : x ∈ (V : Set G) * (U : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left V U hUV]
-    exact hx
-  obtain ⟨v, hv, u, hu, rfl⟩ := hx'
-  exact ⟨v, hv, u, hu, rfl⟩
+  Monster.Existence.StdOdd.mem_normalizer_map_characteristic hg (frattini P)
 
 theorem inSubgroup_pCore_two (M : Subgroup G) :
     IsPGroup 2 (inSubgroup (pCore 2) M) ∧ inSubgroup (pCore 2) M ≤ M ∧
       M ≤ Subgroup.normalizer ((inSubgroup (pCore 2) M : Subgroup G) : Set G) :=
   ⟨IsPGroup.map (pCore_isPGroup (p := 2) (G := M)) M.subtype, Subgroup.map_subtype_le _,
-    le_normalizer_map_subtype M (pCore 2 M)⟩
+    le_normalizer_map_subtype' M (pCore 2 M)⟩
 
 end CFSG.RankThree.GF2n
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.RankThree.GF2n
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.RankThree.GF2n.Smith81
+
+namespace CFSG.RankThree.GF2n.Tim78.EndHelp
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.RankThree.GF2n
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem conj_inv_conj (r : G) (A : Subgroup G) : conjSubgroup r⁻¹ (conjSubgroup r A) = A := by
+  rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
+
+end CFSG.RankThree.GF2n.Tim78.EndHelp
+
+namespace CFSG.RankThree.GF2n.Tim78.Aff
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.RankThree.GF2n
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.RankThree.GF2n.Tim77.sec41_conj_le {L A : Subgroup G} {r : G}
+    (hr : r ∈ Subgroup.normalizer (L : Set G)) (hA : A ≤ L) : conjSubgroup r A ≤ L := by
+  have := Subgroup.map_mono (f := (MulAut.conj r).toMonoidHom) hA
+  rwa [show Subgroup.map (MulAut.conj r).toMonoidHom L = conjSubgroup r L from rfl,
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hr] at this
+
+end CFSG.RankThree.GF2n.Tim78.Aff
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec41_conj_ne_bot {g : G} {T : Subgroup G} (hT : T ≠ ⊥) :
+    conjSubgroup g T ≠ ⊥ := by
+  intro h
+  apply hT
+  exact (Tim78.EndHelp.conj_inv_conj g T).symm.trans
+    ((congrArg (conjSubgroup g⁻¹) h).trans (Subgroup.map_bot _))
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec41_conj_inj {g : G} {T U : Subgroup G}
+    (h : conjSubgroup g T = conjSubgroup g U) : T = U :=
+  calc T = conjSubgroup g⁻¹ (conjSubgroup g T) := (Tim78.EndHelp.conj_inv_conj g T).symm
+    _ = conjSubgroup g⁻¹ (conjSubgroup g U) := by rw [h]
+    _ = U := Tim78.EndHelp.conj_inv_conj g U
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec41_conj_inf_normalizer (g : G) (T S : Subgroup G) :
+    conjSubgroup g (T ⊓ Subgroup.normalizer (S : Set G)) =
+      conjSubgroup g T ⊓ Subgroup.normalizer ((conjSubgroup g S : Subgroup G) : Set G) := by
+  rw [conjSubgroup_inf, conjSubgroup_map_normalizer]
+
+end CFSG.RankThree.GF2n.Tim77
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+variable {G : Type} [Group G]
+
+public theorem aux_conj_mono {g : G} {S T : Subgroup G} (h : S ≤ T) :
+    conjSubgroup g S ≤ conjSubgroup g T := by
+  intro x hx
+  rw [mem_conjSubgroup] at hx ⊢
+  exact h hx
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG.CGT.Timmesfeld75
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem conjSubgroup_eq_of_inf_ne_bot {T : Subgroup G} (hT : IsTI T) {g h : G}
+    (hne : conjSubgroup g T ⊓ conjSubgroup h T ≠ ⊥) : conjSubgroup g T = conjSubgroup h T := by
+  have hTI : IsTI (conjSubgroup h T) := isTI_conjSubgroup hT h
+  have e : conjSubgroup g T = conjSubgroup (g * h⁻¹) (conjSubgroup h T) := by
+    rw [← conjSubgroup_mul, inv_mul_cancel_right]
+  rw [e] at hne ⊢
+  exact conjSubgroup_eq_of_isTI hTI (by rwa [inf_comm] at hne)
+
+end CFSG.RankThree.GF2n.Tim77

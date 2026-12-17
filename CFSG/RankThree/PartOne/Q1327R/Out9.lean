@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327R.Act9
 public import CFSG.RankThree.PartOne.Q1327R.Row9
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.RankThree.PartOne.Q1327R
 open CFSG CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.RankThree.PartOne.KFU
   CFSG.RankThree.PartOne.Torsion37
-
-theorem gcd_four_two_pow_add_one {f : ℕ} (hf : 1 ≤ f) : Nat.gcd 4 (2 ^ f + 1) = 1 := by
-  have h2 : Odd (2 ^ f + 1) := by
-    have : Even (2 ^ f) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-    exact this.add_one
-  have := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr h2)
-  simpa using this
 
 theorem kf1327Out_holds : Q1327.KF1327Out := by
   intro G _ _ p f X E hp hp5 hf2 hpf _ hZ hmodel hEel hEX hEcard hmax x hxN ⟨k, hk⟩
@@ -83,7 +78,7 @@ theorem kf1327Out_holds : Q1327.KF1327Out := by
     have h1 : C.Phi hgcd (n₀ ^ p) = 1 := by
       rw [map_pow, hΦn₀, fld_pow, hσp, fld_one]
     have h2 := (C.Phi_eq_one_iff hgcd _).mp h1
-    exact mem_centralizer_of_conj_eq h2
+    exact ggMem_centralizer_of_conj h2
   have hn₀ord : 0 < orderOf n₀ := orderOf_pos n₀
   obtain ⟨e, m', hm', hom⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn₀ord.ne' p hp.ne_one
   have hm'0 : m' ≠ 0 := by

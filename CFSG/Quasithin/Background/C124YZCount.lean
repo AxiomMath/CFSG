@@ -22,14 +22,6 @@ theorem nat_le_two_pow_pred {n : ℕ} (h : 1 ≤ n) : n ≤ 2 ^ (n - 1) := by
   have := Nat.lt_two_pow_self (n := n - 1)
   omega
 
-theorem lt_two_pow_pred {n : ℕ} (h : 3 ≤ n) : n < 2 ^ (n - 1) := by
-  induction n, h using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    have : k + 1 - 1 = (k - 1) + 1 := by omega
-    rw [this, pow_succ]
-    omega
-
 theorem mk_out_orbit (c : OrbQ B) : (Quotient.out c : Fin m) ∈ c.orbit :=
   MulAction.orbitRel.Quotient.mem_orbit.2 (Quotient.out_eq' c)
 
@@ -153,36 +145,6 @@ theorem card_fixAct_core_le (hB : IsPGroup 2 B) (hodd : Odd m) :
   rw [hr] at hcard
   exact hcard
 
-theorem card_coreMod {n : ℕ} (hn : 1 ≤ n) : Nat.card (G6.coreMod n) = 2 ^ (n - 1) := by
-  let coordSum : G6.PermMod n →* Multiplicative (ZMod 2) :=
-    { toFun := fun x => Multiplicative.ofAdd (∑ i, Multiplicative.toAdd x i)
-      map_one' := by simp
-      map_mul' := fun x y => by simp [Finset.sum_add_distrib] }
-  have hker : coordSum.ker = G6.coreMod n := by
-    ext x
-    rw [MonoidHom.mem_ker, G6.mem_coreMod]
-    exact ofAdd_eq_one
-  have hsurj : Function.Surjective coordSum := by
-    intro c
-    refine ⟨Multiplicative.ofAdd (Pi.single ⟨0, hn⟩ (Multiplicative.toAdd c)), ?_⟩
-    change Multiplicative.ofAdd (∑ i, (Pi.single ⟨0, hn⟩ (Multiplicative.toAdd c) :
-      Fin n → ZMod 2) i) = c
-    rw [Finset.sum_pi_single']
-    simp only [Finset.mem_univ, ↓reduceIte, ofAdd_toAdd]
-  have h := Subgroup.card_ker_mul_card_range coordSum
-  rw [MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, hker] at h
-  have h1 : Nat.card (G6.PermMod n) = 2 ^ n := by
-    change Nat.card (Fin n → ZMod 2) = 2 ^ n
-    rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := Nat.card_zmod 2
-  rw [h1, h2] at h
-  have h3 : 2 ^ n = 2 ^ (n - 1) * 2 := by
-    rw [← pow_succ]
-    congr 1
-    omega
-  rw [h3] at h
-  exact Nat.eq_of_mul_eq_mul_right (by norm_num) h
-
 theorem isPGroup_two_of_sq {B : Subgroup (Perm (Fin m))} (hB : ∀ b ∈ B, b * b = 1) :
     IsPGroup 2 B := fun g => ⟨1, Subtype.ext (by simpa [pow_two] using hB g g.2)⟩
 
@@ -202,7 +164,7 @@ theorem card_mul_card_fixAct_le (hsq : ∀ b ∈ B, b * b = 1)
   have h3 := card_fixAct_core_le B (isPGroup_two_of_sq hsq) hodd
   have h4 := one_le_card_orbQ B hodd
   have h5 := card_orbQ_le B
-  rw [card_coreMod hodd.pos]
+  rw [CGT.PushingUpLit.CGT6.nrec_card_coreMod hodd.pos]
   calc Nat.card B * Nat.card (fixAct (G6.coreAct m) B)
       ≤ 2 ^ (m - Fintype.card (OrbQ B)) * 2 ^ (Fintype.card (OrbQ B) - 1) :=
         Nat.mul_le_mul (h1.trans h2) h3

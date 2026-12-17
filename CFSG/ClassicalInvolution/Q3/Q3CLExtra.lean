@@ -26,11 +26,6 @@ open CFSG.ClassicalInvolution.Asc77.T8R.Loc
   CFSG.ClassicalInvolution.Asc77.AscP1Nine3
   CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen
 
-theorem eq_of_conj_mul_inv_mem_odd {P : Subgroup G} (hP : IsPGroup 2 ↥P) {u v : G} (hu : u ∈ P)
-    (hv : v ∈ P) (hQ : Odd (Nat.card ↥Q)) (n : G) (h : n⁻¹ * (u * v⁻¹) * n ∈ Q) : u = v :=
-  eq_of_mul_inv_mem_odd hP hu hv (N := conjSub n Q) (by rw [natCard_conjSub']; exact hQ)
-    (mem_conjSub_iff.mpr h)
-
 theorem conj_zt_mul_inv_mem_of_conj (hs : Std8Core Ω K J S R T W z t)
     (hX : Loc26 Ω K J S R T z t Q) {n : G}
     (hn : conjSub n K = K ∨ conjSub n J = K) :
@@ -82,8 +77,8 @@ theorem conj_zt_mul_inv_mem_of_orderFour (hs : Std8Core Ω K J S R T W z t)
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
-  have hRsyl : IsSylow2In R K := T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have h8T := Sec6Gen.eight_le_of_mem_RSet hΩ hTΩ
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=

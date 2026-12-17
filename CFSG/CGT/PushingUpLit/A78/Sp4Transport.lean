@@ -29,12 +29,6 @@ theorem conjSub_inv_conjSub_eq (H : Subgroup G) (g : G) : conjSub (conjSub H g�
   have := conjSub_conjSub_inv_eq H g⁻¹
   rwa [inv_inv] at this
 
-theorem commuting_conjSub_iff {A B : Subgroup G} (g : G) :
-    Commuting (conjSub A g) (conjSub B g) ↔ Commuting A B :=
-  ⟨fun h => by
-    have := Commuting.conjSub h g⁻¹
-    rwa [conjSub_conjSub_inv_eq, conjSub_conjSub_inv_eq] at this, fun h => Commuting.conjSub h g⟩
-
 @[expose] def conjEquiv (g : G) : Subgroup G ≃ Subgroup G where
   toFun B := conjSub B g
   invFun B := conjSub B g⁻¹

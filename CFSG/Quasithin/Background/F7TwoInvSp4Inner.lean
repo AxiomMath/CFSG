@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvSp4Lagr
 public import CFSG.Quasithin.Background.F7TwoInvSp4Crit
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -81,7 +82,7 @@ theorem invAutGen_conj_ut_single (hE : (single 0 0 1 : Matrix (Fin 2) (Fin 2) K)
     InvAutGen (StatedSp 2 K) (MulAut.conj (upperUnipotentSp 2 K hE)) := by
   have hEE : (single 0 0 1 : Matrix (Fin 2) (Fin 2) K) * single 0 0 1 = single 0 0 1 := by
     rw [single_mul_single_same, mul_one]
-  refine invAutGen_conj_ut hE fun n => pow_two_pow_ne_one_of_pow_three ?_ ?_ n
+  refine invAutGen_conj_ut hE fun n => pow_two_pow_ne_one ?_ ?_ n
   · refine statedSp_ext ?_
     rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, coe_ut_mul_lowerSp, hEE,
       fromBlocks_pow_three _ hEE, Subgroup.coe_one, Units.val_one]

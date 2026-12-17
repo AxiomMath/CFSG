@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneTypeThreeGroup
 import CFSG.Goldschmidt.Steps.Sec82PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -38,22 +41,6 @@ private theorem exists_ne_one_mem_centralizer_of_le {p : ℕ} [Fact p.Prime] {H 
   intro y hy
   exact congrArg Subtype.val (mem_center_iff.mp (mem_inf.1 z.2).2 ⟨y, hy⟩)
 
-omit [Finite G] in
-private theorem le_normalizer_inf_of_normal (R C : Subgroup G) [C.Normal] :
-    R ≤ normalizer ((R ⊓ C : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨R.mul_mem (R.mul_mem hg h1) (R.inv_mem hg), ‹C.Normal›.conj_mem h h2 g⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, ?_⟩
-    · have := R.mul_mem (R.mul_mem (R.inv_mem hg) h1) hg
-      simpa [mul_assoc] using this
-    · have := ‹C.Normal›.conj_mem _ h2 g⁻¹
-      simpa [mul_assoc] using this
-
 theorem isCyclic_inf_of_forall_mem_zpowers {C R : Subgroup G} [C.Normal] {z x : G}
     (hz : orderOf z = 3) [(zpowers z).Normal]
     (hi : ∀ c ∈ C, c ^ 3 = 1 → ⁅x, c⁆ ∈ zpowers z → c ∈ zpowers z)
@@ -62,7 +49,7 @@ theorem isCyclic_inf_of_forall_mem_zpowers {C R : Subgroup G} [C.Normal] {z x : 
   by_contra hnc
   obtain ⟨V, hVRC, hRV, hVc, hVe, -⟩ :=
     CFSG.Goldschmidt.Sec82.exists_normal_plane_le_of_le Nat.prime_three (by norm_num) hR
-      inf_le_left (le_normalizer_inf_of_normal R C) hnc
+      inf_le_left (le_normalizer_inf_normal R C) hnc
   let π := QuotientGroup.mk' (zpowers z)
   have hπ : ∀ g : G, π g = 1 ↔ g ∈ zpowers z := fun g => QuotientGroup.eq_one_iff g
   have hVbar : V.map π ≠ ⊥ := by
@@ -88,11 +75,11 @@ theorem false_of_isSylowOf_zpowers_pow_three {N : Subgroup G} [N.Normal] {f w : 
     (hQ : IsSylowOf 3 (zpowers (w ^ 3)) N) (hw1 : w ^ 3 ≠ 1) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set H := N ⊔ zpowers f with hH
-  have hfH : f ∈ H := mem_sup_right (mem_zpowers f)
+  have hfH : f ∈ H := Subgroup.mem_sup_right (mem_zpowers f)
   have hwH : w ∈ H := by
     have e : w = (w * f⁻¹) * f := by group
     rw [e]
-    exact mul_mem (mem_sup_left hwf) hfH
+    exact mul_mem (Subgroup.mem_sup_left hwf) hfH
   obtain ⟨b, hb⟩ : ∃ b : ℕ, orderOf w = 3 ^ b := by
     obtain ⟨k, hk⟩ := hw ⟨w, mem_zpowers w⟩
     have hdvd : orderOf w ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one (by
@@ -183,12 +170,6 @@ theorem false_of_isSylowOf_zpowers_pow_three {N : Subgroup G} [N.Normal] {f w : 
   have := ‹N.Normal›.conj_mem _ hwj k
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-private theorem le_normalizer_of_normal (C K : Subgroup G) [C.Normal] :
-    K ≤ normalizer (C : Set G) := fun g _ => mem_normalizer_iff.2 fun h =>
-  ⟨fun hh => ‹C.Normal›.conj_mem h hh g, fun hh => by
-    simpa [mul_assoc] using ‹C.Normal›.conj_mem _ hh g⁻¹⟩
-
 theorem isSylowOf_zpowers_of_commutator {C : Subgroup G} [C.Normal] {z x c : G}
     (hz : orderOf z = 3) [(zpowers z).Normal] (hzC : z ∈ C)
     (hCz : ∀ q ∈ C, q * z = z * q) (hxz : x * z = z * x) (hx3 : x ^ 3 = 1)
@@ -207,10 +188,10 @@ theorem isSylowOf_zpowers_of_commutator {C : Subgroup G} [C.Normal] {z x c : G}
       · show x * c * x⁻¹ ∈ B
         have e : x * c * x⁻¹ = ⁅x, c⁆ * c := by rw [commutatorElement_def]; group
         rw [e]
-        exact mul_mem (mem_sup_right hxc) (mem_sup_left (mem_zpowers c))
+        exact mul_mem (Subgroup.mem_sup_right hxc) (Subgroup.mem_sup_left (mem_zpowers c))
       · show x * z * x⁻¹ ∈ B
         rw [hxz, mul_inv_cancel_right]
-        exact mem_sup_right (mem_zpowers z)
+        exact Subgroup.mem_sup_right (mem_zpowers z)
     exact hle ha
   have hxp : IsPGroup 3 (zpowers x) :=
     isPGroup_zpowers_of_pow_eq_one (n := 1) (by simpa using hx3)
@@ -225,15 +206,15 @@ theorem isSylowOf_zpowers_of_commutator {C : Subgroup G} [C.Normal] {z x c : G}
   have hR : IsSylowOf 3 R M₁ := ⟨S, rfl⟩
   have hPR : zpowers x ⊔ B ≤ R := fun y hy => ⟨⟨y, hP3M hy⟩, hS hy, rfl⟩
   have hQ : IsSylowOf 3 (R ⊓ C) C :=
-    hR.inf_of_le_normalizer le_sup_left (le_normalizer_of_normal C M₁)
-  have hxR : x ∈ R := hPR (mem_sup_left (mem_zpowers x))
+    hR.inf_of_le_normalizer le_sup_left (l55_le_normalizer_of_normal C M₁)
+  have hxR : x ∈ R := hPR (Subgroup.mem_sup_left (mem_zpowers x))
   have hQc : IsCyclic (R ⊓ C : Subgroup G) :=
     isCyclic_inf_of_forall_mem_zpowers hz hi hR.isPGroup hxR
   have hQp : IsPGroup 3 (R ⊓ C : Subgroup G) := hR.isPGroup.to_le inf_le_left
-  have hcQ : c ∈ R ⊓ C := ⟨hPR (mem_sup_right (mem_sup_left (mem_zpowers c))), hcC⟩
-  have hzQ : z ∈ R ⊓ C := ⟨hPR (mem_sup_right (mem_sup_right (mem_zpowers z))), hzC⟩
+  have hcQ : c ∈ R ⊓ C := ⟨hPR (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers c))), hcC⟩
+  have hzQ : z ∈ R ⊓ C := ⟨hPR (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers z))), hzC⟩
   have hxN : x ∈ normalizer ((R ⊓ C : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_normal R C hxR
+    le_normalizer_inf_normal R C hxR
   have heq : zpowers c = R ⊓ C := by
     refine zpowers_eq_of_forall_pow_three_ne hQc hQp hcQ fun q hq hqc => hxc1 ?_
     have hxq : x * q * x⁻¹ ∈ R ⊓ C := (mem_normalizer_iff.1 hxN q).1 hq
@@ -308,8 +289,8 @@ theorem exists_mul_inv_mem_commute_pow_three {C : Subgroup G} [C.Normal] {z x f�
     rw [e]
     exact hXab _ (inv_mem hkX) _ hf₁X
   have hf₂p : IsPGroup 3 (zpowers f₂) := hR.isPGroup.to_le (zpowers_le.2 hf₂R)
-  have hxR : x ∈ R := hPR (mem_sup_left (mem_zpowers x))
-  have hzR : z ∈ R := hPR (mem_sup_right (mem_zpowers z))
+  have hxR : x ∈ R := hPR (Subgroup.mem_sup_left (mem_zpowers x))
+  have hzR : z ∈ R := hPR (Subgroup.mem_sup_right (mem_zpowers z))
   set c₂ := ⁅x, f₂⁆ with hc₂
   have hc₂C : c₂ ∈ C := hXab _ hxX _ hf₂X
   have hc₂R : c₂ ∈ R := by
@@ -319,7 +300,7 @@ theorem exists_mul_inv_mem_commute_pow_three {C : Subgroup G} [C.Normal] {z x f�
     isCyclic_inf_of_forall_mem_zpowers hz hi hR.isPGroup hxR
   have hQp : IsPGroup 3 (R ⊓ C : Subgroup G) := hR.isPGroup.to_le inf_le_left
   have hxN : x ∈ normalizer ((R ⊓ C : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_normal R C hxR
+    le_normalizer_inf_normal R C hxR
   have hzQ : z ∈ R ⊓ C := ⟨hzR, hzC⟩
   have hc₂Q : c₂ ∈ R ⊓ C := ⟨hc₂R, hc₂C⟩
   set e := ⁅x, c₂⁆ with he

@@ -2,16 +2,14 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure319Defs
 public import CFSG.Quasithin.Background.A3Structure318
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.SectionRank CFSG.Assembly.LowTwoRank
-
-theorem A319.three_dvd_two_pow_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  have := Nat.pow_sub_one_dvd_pow_sub_one (x := 2) (m := 2) (k := n) (even_iff_two_dvd.1 hn)
-  simpa using this
 
 theorem a319 (hF : A318Facts) (hS : A319Facts) {H : Type} [Group H] [Finite H]
     (hH : SQTKGroup H) (h36 : A36Statement (H ⧸ CFSG.pCore 2 H))
@@ -35,7 +33,7 @@ theorem a319 (hF : A318Facts) (hS : A319Facts) {H : Type} [Group H] [Finite H]
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
   have h3dvd : 3 ∣ Nat.card K - 1 := by
     rw [hKn]
-    exact A319.three_dvd_two_pow_sub_one hn
+    exact three_dvd_two_pow_sub_one_of_even hn
   have hQ : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm (hsl1 K hK4)
   have hrank : 1 < CFSG.Open.pRank 3 L := by

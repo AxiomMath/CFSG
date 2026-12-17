@@ -8,15 +8,6 @@ namespace CFSG.KC.PosTable
 
 open CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Th.Native
 
-theorem posTable_eq_foldl (d : Nat) (pts : Array Nat) :
-    posTable d pts = (List.range pts.size).foldl (fun pos i => pos.set! pts[i]! (UInt32.ofNat i))
-      (Array.replicate (1 <<< d) none32) := by
-  unfold posTable
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
 theorem posTable_get {d : Nat} {pts : Array Nat} (hlt : ∀ i < pts.size, pts[i]! < 2 ^ d)
     (hinj : ∀ i < pts.size, ∀ j < pts.size, pts[i]! = pts[j]! → i = j)
     (hs : pts.size ≤ 2 ^ 32) {i : Nat} (hi : i < pts.size) :

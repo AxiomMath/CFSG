@@ -33,7 +33,7 @@ theorem radD_eq_zero_of_comm [CharP K 2] {g g₀ : StatedSp 2 K} (hg : g ∈ rad
   obtain ⟨C', hC', rfl⟩ := hg
   obtain ⟨C, hC, a, rfl⟩ := mem_unipotent_iff.1 hg₀
   have ha : lev (tau hC * lam a) = a := by
-    rw [lev, coe_tau_mul_lam]
+    rw [lev, Sp4Inf.coe_tau_mul_lam']
     simp [unitri]
   rw [ha] at hlev
   have h1 : tau hC' * lam a = lam a * tau hC' := by
@@ -779,7 +779,7 @@ theorem four_mul_card_mul_card_fixV_le_one (hK : Nat.card K = 2 ^ 1)
     omega
   | succ k ih =>
     intro A hk hAN hA2 hA1
-    have hpg := E3.isPGroup_of_isElemAbelian2 hA2
+    have hpg := IsElemAbelian2.isPGroup hA2
     obtain ⟨t, htA, ht1⟩ : ∃ t ∈ A, t ≠ 1 := by
       by_contra hcon
       push Not at hcon
@@ -847,7 +847,7 @@ theorem rk_add_two_le_rkIdx_fixV {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^
     congr 1
     ring
   have hAcard : Nat.card A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hA2)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hA2)
   refine SL3Pair.le_rkIdx_of_card_mul_le hV _ ?_
   rw [pow_add, ← hAcard]
   calc Nat.card ↥(fixV A) * (Nat.card A * 2 ^ 2) = 4 * Nat.card A * Nat.card ↥(fixV A) := by

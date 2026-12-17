@@ -82,21 +82,6 @@ end PermParts
 
 section Swaps
 
-theorem embedPerm_swap (ι : Fin 4 ↪ Fin k) (i j : Fin 4) :
-    embedPerm ι (Equiv.swap i j) = Equiv.swap (ι i) (ι j) := by
-  refine Equiv.ext fun x => ?_
-  by_cases hx : x ∈ Set.range ι
-  · obtain ⟨l, rfl⟩ := hx
-    rw [embedPerm_apply]
-    exact (ι.injective.swap_apply i j l).symm
-  · rw [embedPerm_of_not_mem ι _ hx]
-    symm
-    apply Equiv.swap_apply_of_ne_of_ne
-    · rintro rfl
-      exact hx ⟨i, rfl⟩
-    · rintro rfl
-      exact hx ⟨j, rfl⟩
-
 theorem embedPerm_d₁ (ι : Fin 4 ↪ Fin k) :
     embedPerm ι d₁ = Equiv.swap (ι 0) (ι 1) * Equiv.swap (ι 2) (ι 3) := by
   rw [d₁, embedPerm_mul, embedPerm_swap, embedPerm_swap]
@@ -141,21 +126,9 @@ theorem V4S_cases (α : Finset (Fin k)) (h : α.card = 4) (b : Bool) {D : Equiv.
   · exact Or.inr (Or.inr (Or.inl (embedPerm_d₂ _)))
   · exact Or.inr (Or.inr (Or.inr (embedPerm_d₃ _)))
 
-theorem map_univ_emb (α : Finset (Fin k)) (h : α.card = 4) : Finset.univ.map (emb α h) = α := by
-  apply Finset.coe_injective
-  rw [Finset.coe_map, Finset.coe_univ, Set.image_univ, range_emb]
-
 end Swaps
 
 section Centralizing
-
-theorem perm_comm_of_mkQ_comm {w m : Wr k} (hc : mkQ k w * mkQ k m = mkQ k m * mkQ k w) :
-    w.perm * m.perm = m.perm * w.perm := by
-  rcases comm_or_of_mkQ_comm hc with h1 | h1
-  · have := congrArg Wr.perm h1
-    rwa [Wr.mul_perm, Wr.mul_perm] at this
-  · have := congrArg Wr.perm h1
-    rwa [Wr.mul_perm, Wr.mul_perm, Wr.mul_perm, show (Wr.allOnes k).perm = 1 from rfl, mul_one] at this
 
 theorem commV_of_le_centralizer {α : Finset (Fin k)} {h : α.card = 4} {b : Bool} {w : Wr k}
     (hM : memBar α h b ≤ Subgroup.centralizer ({mkQ k w} : Set (AEQ k))) :

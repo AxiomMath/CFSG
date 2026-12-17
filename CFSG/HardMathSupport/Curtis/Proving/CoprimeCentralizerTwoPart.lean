@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.AlphaFunctor
 public import CFSG.HardMathSupport.Curtis.Proving.CentralizerUOverQuasisimple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -56,8 +57,8 @@ theorem eq_one_of_odd_centralizes_blockU {L : Subgroup G} [Finite G] (hL : IsSho
   have hcop : Nat.Coprime (Nat.card X) (Nat.card (blockQ L)) := by
     rw [hXdef, Nat.card_zpowers]
     exact Nat.Coprime.coprime_dvd_right hn hcop2
-  have hcomm := CFSG.HardMathSupport.Solomon.Coordinator.coprime_commutator_commutator_eq'
-    (G := G) (P := blockQ L) (X := X) hXN hcop
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime
+    (A := G) (P := blockQ L) (X := X) hXN hcop
   have hPX : ⁅blockQ L, X⁆ ≤ blockU L := Subgroup.commutator_mono le_rfl hXL
   have hzero : ⁅⁅blockQ L, X⁆, X⁆ = ⊥ := by
     rw [eq_bot_iff, Subgroup.commutator_le]

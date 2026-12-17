@@ -78,7 +78,7 @@ theorem threeFiveData228_ON :
   have : Finite (NativeSporadic.Carrier .ONan) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card NativeSporadic.ON ≠ 0
-      rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   obtain ⟨φ, -, hker⟩ :=
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.exists_hom_ON
   obtain ⟨ι, hι, hιC⟩ := exists_alt6_embedding φ hker

@@ -11,14 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {E E₀ : Subgroup G}
-    (hE₀ : CFSG.Open.IsElemAbelian p E₀) (hEE₀ : E ≤ E₀) :
-    CFSG.Open.IsElemAbelian p E := by
-  have := hE₀.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE₀.2 x (hEE₀ hx)⟩
-  have hc := congrArg Subtype.val (mul_comm' (⟨a, hEE₀ a.2⟩ : E₀) ⟨b, hEE₀ b.2⟩)
-  exact Subtype.ext (by simpa using hc)
-
 theorem sec8t84_two_e16_of_e32 {M : Type} [Group M] [Finite M] {A : Subgroup M}
     (hA : IsElemAb2 A 5) :
     ∃ K₁ K₂ : Subgroup M, K₁ ≤ A ∧ K₂ ≤ A ∧ K₁ ≠ K₂ ∧ IsElemAb2 K₁ 4 ∧ IsElemAb2 K₂ 4 := by
@@ -27,14 +19,14 @@ theorem sec8t84_two_e16_of_e32 {M : Type} [Group M] [Finite M] {A : Subgroup M}
     Sylow.exists_subgroup_card_pow_prime_le_le (p := 2) Nat.prime_two (n := 4)
       (H := ⊥) (L := A) (by rw [Subgroup.card_bot]; exact one_dvd _)
       (by rw [hA.2]; norm_num) bot_le
-  have hK₁el : CFSG.Open.IsElemAbelian 2 K₁ := isElemAbelian_of_le hA.1 hK₁le
+  have hK₁el : CFSG.Open.IsElemAbelian 2 K₁ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hA.1 hK₁le
   have hlt : K₁ < A := by
     refine lt_of_le_of_ne hK₁le ?_
     intro heq
     have hc : Nat.card K₁ = Nat.card A := by rw [heq]
     rw [hK₁card, hA.2] at hc
     norm_num at hc
-  obtain ⟨x, hxA, hxK₁⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxA, hxK₁⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hx2 : x ^ 2 = 1 := hA.1.2 x hxA
   have hx1 : x ≠ 1 := fun hx => hxK₁ (by rw [hx]; exact Subgroup.one_mem K₁)
   have hxord : orderOf x = 2 := orderOf_eq_prime hx2 hx1
@@ -45,7 +37,7 @@ theorem sec8t84_two_e16_of_e32 {M : Type} [Group M] [Finite M] {A : Subgroup M}
       (by rw [Nat.card_zpowers, hxord]; norm_num) (by rw [hA.2]; norm_num) hzx
   have hxK₂ : x ∈ K₂ := hzxK₂ (Subgroup.mem_zpowers x)
   have hne : K₁ ≠ K₂ := fun heq => hxK₁ (by rw [heq]; exact hxK₂)
-  have hK₂el : CFSG.Open.IsElemAbelian 2 K₂ := isElemAbelian_of_le hA.1 hK₂le
+  have hK₂el : CFSG.Open.IsElemAbelian 2 K₂ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hA.1 hK₂le
   exact ⟨K₁, K₂, hK₁le, hK₂le, hne, ⟨hK₁el, hK₁card⟩, ⟨hK₂el, hK₂card⟩⟩
 
 theorem sec8t84_no32_of_only {M : Type} [Group M] [Finite M] {P E F : Subgroup M}
@@ -105,7 +97,7 @@ theorem sec8t84_rank_cent {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y}
       obtain ⟨K, hKcard, -, hKE'⟩ :=
         Sylow.exists_subgroup_card_pow_prime_le_le (p := 2) Nat.prime_two (n := 5)
           (H := ⊥) (L := E.map f) (by rw [Subgroup.card_bot]; exact one_dvd _) hdvd bot_le
-      exact h32 K (hKE'.trans hE'P) ⟨isElemAbelian_of_le hE'el hKE', hKcard⟩
+      exact h32 K (hKE'.trans hE'P) ⟨RankThree.PartTwo.Sec5.isElemAbelian_of_le hE'el hKE', hKcard⟩
     calc Nat.card E = 2 ^ m := hm
       _ ≤ 2 ^ 4 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mpr hm4
   · calc 4 ≤ k := hk4

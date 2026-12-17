@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FStarBasic
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
 public import CFSG.ClassicalInvolution.Q3.Q3TIModel
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -49,7 +50,7 @@ theorem le_of_lieSystemData (hnab : ∃ a b : T, a * b ≠ b * a)
   have hJA : R.map (S.hom i) ≤ A := Subgroup.map_le_range _ _
   have hA1 : A ≠ ⊥ := fun h => hJ1 (le_bot_iff.mp (h ▸ hJA))
   have hTA : T ≤ A := le_of_normal_of_ne_bot hC (normal_range_of_lieSystemData S i) hA1
-  rcases CompData.range_isQuasisimple_or_isSolvable m11Facts (S.valid i) (S.hom i)
+  rcases CompData.range_isQuasisimple_or_isSolvable MilestoneAssembly.m11Facts (S.valid i) (S.hom i)
       (S.ker_le_center i) with hqs | hsolv
   · rcases Q3T.normal_le_center_or_eq_top_qs hqs (hTn.subgroupOf A) with hcen | htop
     · exfalso
@@ -143,7 +144,7 @@ theorem le_fstar_of_sup_ne_top (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b 
     (hBelow : CIT3Below (Nat.card Y)) {z : Y} {J : Subgroup Y} (hJ : IsClassicalMember3 J z)
     (hne : genFittingFStar Y ⊔ J ≠ ⊤) : J ≤ genFittingFStar Y :=
   have : (genFittingFStar Y).Normal := fstar_normal
-  le_of_cit3Below_of_sup_ne_top hnab (centralizer_fstar_eq_bot hnab) hBelow hJ hne
+  le_of_cit3Below_of_sup_ne_top hnab (centralizer_genFittingFStar_eq_bot hnab) hBelow hJ hne
 
 end Inner
 

@@ -5,7 +5,9 @@ public import CFSG.Certificates.Kernel.J2CoverSound
 public import Certificates.Kernel.OmegaEight.Pi416101Q
 import CFSG.Certificates.Kernel.Child3Reps
 import CFSG.Certificates.Kernel.Spor.PcompFacts
-public import Certificates.Certificate3119
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.J2CoverSnd.Chain
+public import Certificates.Data.CFSGNative.J1.Certificate
 
 public section
 
@@ -36,12 +38,12 @@ theorem piChain_k : piChainCheck (piS ()) = true := by
   unfold piChainCheck
   rw [Bool.and_eq_true, wordsOf_eq]
   refine ⟨rawChainK_sound (chunks := 4) bindsPI PI.head PI.hl (by decide) PI.hs, ?_⟩
-  rw [rawOrbitSizesK_sound bindsPI (perm_of_head PI.head) PI.hl]
+  rw [rawOrbitSizesK_sound bindsPI (CFSG.KC.O8.perm_head PI.head) PI.hl]
   decide +kernel
 
 theorem wPI_eq {wd : List Int} (h : lettersK 6 wd = true) :
     wordA 360 (piS ()) (rawInvs 360 (piS ())) wd = unpack 360 9 (wPI wd) :=
-  (wordEqK_sound piS_bind (perm_of_head PI.head) (wordEqK_of h)).1
+  (wordEqK_sound piS_bind (CFSG.KC.O8.perm_head PI.head) (wordEqK_of h)).1
 
 theorem tests_ok : ∀ c ∈ piTK, cn c = true ∧ pm c = true ∧ cn (pinv c) = true := by
   intro c hc
@@ -83,14 +85,6 @@ theorem testT_eq : testT (piS ()) =
   simp only [Function.comp]
   rw [invCand_pinv (tests_ok c hc).2.1]
 
-theorem all_eq_of {α : Type} {l : List α} {f g : α → Bool} (h : ∀ a ∈ l, f a = g a) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a (List.mem_cons_self ..),
-      ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
 theorem ap_fun {X : Nat} (hX : cn X = true) : ap (arrTable 360 (unpack 360 9 X)) = pg9 X :=
   funext (ap_tab hX)
 
@@ -108,7 +102,7 @@ theorem pairB_eq {x y : Nat} (hx : cn x = true) (hy : cn y = true) :
         movesB (q8ImgsK x y) (arrTable 360 (unpack 360 9 x)) (arrTable 360 (unpack 360 9 y)) c) =
       piTests.all (movesBK (q8ImgsK x y) x y) := by
     rw [List.all_map]
-    apply all_eq_of
+    apply CFSG.all_eq_of
     intro p hp'
     obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hp'
     have h := tests_ok c hc
@@ -126,7 +120,7 @@ theorem sqList_eq :
     intro X hX
     unfold sqMoves sqMovesK
     simp only [ap_tab hX]
-  obtain ⟨e, hc⟩ := prodList_sound bindsPI (perm_of_head PI.head) PI.hl hf
+  obtain ⟨e, hc⟩ := Snd.prodList_sound' bindsPI (CFSG.KC.O8.perm_head PI.head) PI.hl hf
   refine ⟨?_, hc⟩
   unfold sqList piSq
   rw [e, List.map_map]
@@ -185,8 +179,5 @@ end CertificateChecks.KernelO8
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate416101 : CFSG.ClassicalInvolution.Q3.TL4.Z2W.O8Pi.check () = true :=
-  KernelO8.check_k
 
 end Certificates

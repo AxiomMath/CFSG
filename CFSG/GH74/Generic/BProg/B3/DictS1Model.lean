@@ -19,24 +19,24 @@ theorem eq_blk4_left {M : Matrix (Fin 4) (Fin 4) F} (h : S1.IsBlockAt 0 1 M) :
     M = blk4 !![M 0 0, M 0 1; M 1 0, M 1 1] 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [blk4_apply, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three] <;>
+    simp [CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three] <;>
     rw [h] <;> simp
 
 theorem eq_blk4_right {M : Matrix (Fin 4) (Fin 4) F} (h : S1.IsBlockAt 2 3 M) :
     M = blk4 1 !![M 2 2, M 2 3; M 3 2, M 3 3] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [blk4_apply, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three] <;>
+    simp [CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three] <;>
     rw [h] <;> simp
 
 theorem isBlockAt_blk4_left (A : Matrix (Fin 2) (Fin 2) F) : S1.IsBlockAt 0 1 (blk4 A 1) := by
   intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [blk4_apply, e4_symm_zero, e4_symm_one, e4_symm_two,
+  fin_cases i <;> fin_cases j <;> simp_all [CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4_symm_zero, e4_symm_one, e4_symm_two,
     e4_symm_three]
 
 theorem isBlockAt_blk4_right (B : Matrix (Fin 2) (Fin 2) F) : S1.IsBlockAt 2 3 (blk4 1 B) := by
   intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [blk4_apply, e4_symm_zero, e4_symm_one, e4_symm_two,
+  fin_cases i <;> fin_cases j <;> simp_all [CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4_symm_zero, e4_symm_one, e4_symm_two,
     e4_symm_three]
 
 end DictS1Model

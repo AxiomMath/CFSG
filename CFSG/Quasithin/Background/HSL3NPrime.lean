@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Background.HSL3Fix
 public import CFSG.Quasithin.Background.HNPrime
 public import CFSG.Quasithin.Background.E3Nprime
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -57,16 +62,6 @@ section Two
 
 variable [Finite K]
 
-theorem eq_zero_or_one (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  by_contra hc
-  push Not at hc
-  have hinj : Function.Injective (![0, 1, c] : Fin 3 → K) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm, zero_ne_one]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [hK, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
-
 variable [CharP K 2]
 
 omit [CharP K 2] in
@@ -97,9 +92,9 @@ theorem isPGroup_upperTriangular (hK : Nat.card K = 2) :
   rw [Matrix.det_fin_three, h10, h20, h21] at hdet
   simp only [mul_zero, zero_mul, sub_zero, add_zero] at hdet
   have hd : ∀ i : Fin 3, (g : Matrix (Fin 3) (Fin 3) K) i i = 1 := by
-    have h0 := eq_zero_or_one hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0)
-    have h1 := eq_zero_or_one hK ((g : Matrix (Fin 3) (Fin 3) K) 1 1)
-    have h2 := eq_zero_or_one hK ((g : Matrix (Fin 3) (Fin 3) K) 2 2)
+    have h0 := eq_zero_or_one_of_card_two hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0)
+    have h1 := eq_zero_or_one_of_card_two hK ((g : Matrix (Fin 3) (Fin 3) K) 1 1)
+    have h2 := eq_zero_or_one_of_card_two hK ((g : Matrix (Fin 3) (Fin 3) K) 2 2)
     intro i
     fin_cases i
     · rcases h0 with h | h
@@ -482,7 +477,7 @@ theorem mulVec_e0_of_stab (hK : Nat.card K = 2) {g : Matrix.SpecialLinearGroup (
   have hdet := g.2
   rw [Matrix.det_fin_three, h10, h20] at hdet
   have h00 : (g : Matrix (Fin 3) (Fin 3) K) 0 0 = 1 := by
-    rcases eq_zero_or_one hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0) with h | h
+    rcases eq_zero_or_one_of_card_two hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0) with h | h
     · rw [h] at hdet; simp at hdet
     · exact h
   funext k
@@ -500,7 +495,7 @@ theorem transpose_mulVec_e2_of_stab (hK : Nat.card K = 2) {g : Matrix.SpecialLin
   have hdet := g.2
   rw [Matrix.det_fin_three, h20, h21] at hdet
   have h22 : (g : Matrix (Fin 3) (Fin 3) K) 2 2 = 1 := by
-    rcases eq_zero_or_one hK ((g : Matrix (Fin 3) (Fin 3) K) 2 2) with h | h
+    rcases eq_zero_or_one_of_card_two hK ((g : Matrix (Fin 3) (Fin 3) K) 2 2) with h | h
     · rw [h] at hdet; simp at hdet
     · exact h
   funext k
@@ -594,11 +589,11 @@ theorem eq_bot_of_flag (hK : Nat.card K = 2) {Q B : Subgroup (MulAut (PairMod K)
       (rho_fix_snd_iff g w).mp (hxQ (rho g) hg)
     have hw0 : w 0 = 0 := by
       have h := hfixg _ ht01
-      rw [coe_slT, transvection_transpose'] at h
+      rw [coe_slT, transvection_transpose_eq_transvection] at h
       exact eq_zero_of_transvection_fix h
     have hw1 : w 1 = 0 := by
       have h := hfixg _ ht12
-      rw [coe_slT, transvection_transpose'] at h
+      rw [coe_slT, transvection_transpose_eq_transvection] at h
       exact eq_zero_of_transvection_fix h
     have hw2 : w 2 = 0 := by
       have h := congrFun (hfixg _ (hrefl 2 (by norm_num) (by norm_num) h2)) 1
@@ -693,36 +688,9 @@ section Permute
 
 variable {G : Type*} [Group G]
 
-theorem coe_sup_of_permute {H L : Subgroup G} (h : (H : Set G) * L = L * H) :
-    ((H ⊔ L : Subgroup G) : Set G) = (H : Set G) * L := by
-  let P : Subgroup G :=
-    { carrier := (H : Set G) * L
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        have hkh : k₁ * h₂ ∈ (L : Set G) * H := ⟨k₁, hk₁, h₂, hh₂, rfl⟩
-        rw [← h] at hkh
-        obtain ⟨h₃, hh₃, k₃, hk₃, he⟩ := hkh
-        have he' : h₃ * k₃ = k₁ * h₂ := he
-        refine ⟨h₁ * h₃, H.mul_mem hh₁ hh₃, k₃ * k₂, L.mul_mem hk₃ hk₂, ?_⟩
-        calc h₁ * h₃ * (k₃ * k₂) = h₁ * (h₃ * k₃) * k₂ := by group
-          _ = h₁ * (k₁ * h₂) * k₂ := by rw [he']
-          _ = h₁ * k₁ * (h₂ * k₂) := by group
-      one_mem' := ⟨1, H.one_mem, 1, L.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩
-        have hkh : k₁⁻¹ * h₁⁻¹ ∈ (L : Set G) * H := ⟨k₁⁻¹, L.inv_mem hk₁, h₁⁻¹, H.inv_mem hh₁, rfl⟩
-        rw [← h] at hkh
-        simpa [_root_.mul_inv_rev] using hkh }
-  apply le_antisymm
-  · have : H ⊔ L ≤ P := sup_le (fun x hx => ⟨x, hx, 1, L.one_mem, mul_one x⟩)
-      (fun x hx => ⟨1, H.one_mem, x, hx, one_mul x⟩)
-    exact this
-  · rintro _ ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
 theorem card_sup_of_permute {H L : Subgroup G} (h : (H : Set G) * L = L * H) (hinf : H ⊓ L = ⊥) :
     Nat.card ↥(H ⊔ L) = Nat.card H * Nat.card L := by
-  have hsup := coe_sup_of_permute h
+  have hsup := coe_sup_eq_mul_of_mul_comm h
   let f : ↥H × ↥L → ↥(H ⊔ L) := fun p => ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
   have hf : Function.Bijective f := by
     refine ⟨fun p q hpq => ?_, fun x => ?_⟩
@@ -753,15 +721,8 @@ section NPrime
 variable [Finite K] [CharP K 2]
 
 omit [CharP K 2] in
-theorem card_SL_two (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) = 168 := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Matrix.card_SL_field, Fin.prod_univ_three, ← Nat.card_eq_fintype_card, hK]
-  norm_num
-
-omit [CharP K 2] in
 theorem card_pairSL (hK : Nat.card K = 2) : Nat.card (pairSL K) = 168 := by
-  rw [← range_rho, ← card_SL_two hK]
+  rw [← range_rho, ← card_sl_three hK]
   exact (Nat.card_congr (MonoidHom.ofInjective rho_injective).toEquiv).symm
 
 theorem eq_bot_of_permutes (hK : Nat.card K = 2) {X : Subgroup (MulAut (PairMod K))}

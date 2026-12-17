@@ -6,6 +6,10 @@ public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
 public import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.Quasithin.Background.KnownMultOdd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -142,10 +146,6 @@ variable (K k) in
 @[expose] noncomputable def barLEquiv : SpecialLinearGroup (Fin k) K ≃* barL K k :=
   MonoidHom.ofInjective (blkSL₂_injective_proj (K := K) (k := k))
 
-theorem commutator_range_of_perfect {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hG : commutator G = ⊤) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, hG]
-
 theorem commutator_barW (h4 : ∃ s : Finset K, s.card = 4) :
     ⁅barW K k, barW K k⁆ = barW K k :=
   commutator_range_of_perfect _
@@ -175,14 +175,6 @@ theorem isQuasisimple_barL (hk : 2 ≤ k) (h4 : ∃ s : Finset K, s.card = 4) :
 theorem isQuasisimple_barW (hk : 1 ≤ k) (h4 : ∃ s : Finset K, s.card = 4) :
     CFSG.IsQuasisimple (barW K k) :=
   CFSG.LocalCores.isQuasisimple_of_mulEquiv (barWEquiv K k hk) (isQuasisimple_SL le_rfl h4)
-
-theorem center_SL2_eq_bot' [CharP K 2] : center (SpecialLinearGroup (Fin 2) K) = ⊥ :=
-  CFSG.Timmesfeld.RankOne.center_SL2_eq_bot K
-
-theorem card_center_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (center G) = Nat.card (center H) := by
-  rw [← Subgroup.map_center_eq e]
-  exact Nat.card_congr ((center G).equivMapOfInjective (e : G →* H) e.injective).toEquiv
 
 theorem odd_card_center_SL [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) :
     Odd (Nat.card (center (SpecialLinearGroup (Fin k) K))) := by

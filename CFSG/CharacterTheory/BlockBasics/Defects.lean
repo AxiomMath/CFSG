@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.BlockDefects
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalBlockDefects
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.BlockResidues
 public import CFSG.CharacterTheory.TwoRankLowerBound.PrincipalBlockDefect
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -117,7 +119,7 @@ theorem principal_block_defect (p : ℕ) (hp : p.Prime) (m : Ideal BlocksAlgInt)
   have : Fact p.Prime := ⟨hp⟩
   have : Fintype G := Fintype.ofFinite G
   obtain ⟨basis⟩ := CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨l, hl⟩ := exists_label_of_mem_irr basis (trivial_mem_irr G)
+  obtain ⟨l, hl⟩ := Walter.WardLocal.mem_range_basis basis (trivial_mem_irr G)
   have hl1 : (basis.representation l).character = 1 := hl
   refine ⟨fun D => ?_, fun C Q hQ => ?_⟩
   · rw [forall_blockDefect_iff p m hm (principal_isBlock m G) (trivial_mem_principal m G) D, ← hl,
@@ -169,8 +171,8 @@ theorem coefficientBlockDefect_existence (l : basis.index) :
         coefficientBlockDefect basis m p l D' →
           ∃ g : G, D.map (MulAut.conj g).toMonoidHom = D' := by
   have hB : BlocksIsBlock m G (BlocksBlockOf m G (basis.representation l).character) :=
-    ⟨_, basis_character_mem_irr basis l, rfl⟩
-  have hmem := mem_blockOf_self m (basis_character_mem_irr basis l)
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l, rfl⟩
+  have hmem := mem_blockOf_self m (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l)
   obtain ⟨⟨D, hD⟩, huniq⟩ := block_defect_existence p Fact.out m inferInstance G _ hB
   refine ⟨⟨D, (coefficientBlockDefect_iff basis m p l D).mpr
     ((forall_blockDefect_iff p m inferInstance hB hmem D).mp hD)⟩, fun D D' h h' => ?_⟩
@@ -184,8 +186,8 @@ theorem normal_p_le_coefficientBlockDefect_of_shared (P : Subgroup G) [P.Normal]
     (hP : IsPGroup p P) (l : basis.index) {D : Subgroup G}
     (hD : coefficientBlockDefect basis m p l D) : P ≤ D := by
   have hB : BlocksIsBlock m G (BlocksBlockOf m G (basis.representation l).character) :=
-    ⟨_, basis_character_mem_irr basis l, rfl⟩
-  have hmem := mem_blockOf_self m (basis_character_mem_irr basis l)
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l, rfl⟩
+  have hmem := mem_blockOf_self m (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l)
   exact (normal_p_subgroup_class_vanishing p Fact.out m inferInstance G P hP _ hB).2 D
     ((forall_blockDefect_iff p m inferInstance hB hmem D).mpr
       ((coefficientBlockDefect_iff basis m p l D).mp hD))

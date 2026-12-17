@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx23
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx16
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,9 +31,9 @@ theorem cube_conj (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {x : G} (hx : x 
 theorem relIndex_S1_S (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hSne : S ≠ S1 S K₁) :
     (S1 S K₁).relIndex S = 2 := by
   have hle : (S1 S K₁).relIndex S ≤ 2 := hs.fused.p66.2.1.1
-  have hpos : (S1 S K₁).relIndex S ≠ 0 := Basic.relIndex_ne_zero' _ _
+  have hpos : (S1 S K₁).relIndex S ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hne : (S1 S K₁).relIndex S ≠ 1 := fun h' =>
-    hSne (le_antisymm (Subgroup.relIndex_eq_one.1 h') S1_le_S)
+    hSne (le_antisymm (Subgroup.relIndex_eq_one.1 h') Sec7.Cfg7.S1_le_S)
   omega
 
 theorem exists_W_not_S1 (hII : II4_4_4_center) (hq : II4_4_quat)
@@ -46,10 +49,10 @@ theorem exists_W_not_S1 (hII : II4_4_4_center) (hq : II4_4_quat)
       intro h1
       have : S ≤ Wsub S U := Subgroup.relIndex_eq_one.1 h1
       exact hy₁W (this hy₁P.1)
-    have hpos := Basic.relIndex_ne_zero' (Wsub S U) S
+    have hpos := relIndex_ne_zero_of_finite' (Wsub S U) S
     omega
   have hmulW : Nat.card ↥(Wsub S U) * (Wsub S U).relIndex S = Nat.card ↥S :=
-    Basic.card_mul_relIndex_of_le (inf_le_left : Wsub S U ≤ S)
+    ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_left : Wsub S U ≤ S)
   rw [hW_S] at hmulW
   have hSc : Nat.card ↥S = 2 * Nat.card ↥(S1 S K₁) := by
     rcases hs.card_S_of with ⟨hSS, -⟩ | ⟨-, hc⟩
@@ -73,7 +76,7 @@ theorem g_mem_A (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
   have hxA : x ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_left hxV
   have hx4 : x * x * (x * x) ≠ 1 := by
     intro h4
-    have h5 : x ^ 4 = 1 := by rw [Basic.pow_four_eq]; exact h4
+    have h5 : x ^ 4 = 1 := by rw [pow_four_eq]; exact h4
     have h6 := orderOf_dvd_of_pow_eq_one h5
     rw [hxo] at h6
     have h7 := Nat.le_of_dvd (by norm_num) h6
@@ -88,7 +91,7 @@ theorem g_mem_A (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
   · have hg0 : (h⁻¹ * y * h) * y ∈ Wsub S U ⊓ S1 S K₁ := Subgroup.mem_inf.2 ⟨hgW, hgS1⟩
     have hyW0 : y ∈ Wsub S U ⊓ S1 S K₁ := Subgroup.mem_inf.2 ⟨hyW, hyS1⟩
     have ha₀ : ((h⁻¹ * y * h) * y) * y⁻¹ ∈ Aof S K₁ W₂ h :=
-      Basic.mul_inv_mem_of_relIndex_two hrelA hg0 hyW0 hgA hyA
+      mul_inv_mem_of_relIndex_eq_two hrelA hg0 hyW0 hgA hyA
     have hdx : y * x * y⁻¹ ∈ Aof S K₁ W₂ h := hs.A_normS hII hq hrec hyW.1 hxA
     have hcomm : (((h⁻¹ * y * h) * y) * y⁻¹) * (y * x * y⁻¹) =
         (y * x * y⁻¹) * (((h⁻¹ * y * h) * y) * y⁻¹) := hs.A_comm hII hq hrec _ ha₀ _ hdx
@@ -140,7 +143,7 @@ theorem W₀_conj (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
   by_cases hvA : v ∈ Aof S K₁ W₂ h
   · exact hs.A_le_S1 hII hq hrec ((hs.A_conj hII hq hrec hk hvA).2)
   · have ha₀ : v * y⁻¹ ∈ Aof S K₁ W₂ h :=
-      Basic.mul_inv_mem_of_relIndex_two hrelA hv (Subgroup.mem_inf.2 ⟨hyW, hyS1⟩) hvA hyA
+      mul_inv_mem_of_relIndex_eq_two hrelA hv (Subgroup.mem_inf.2 ⟨hyW, hyS1⟩) hvA hyA
     have ha₁ : h⁻¹ * (v * y⁻¹) * h ∈ Aof S K₁ W₂ h := (hs.A_conj hII hq hrec hk ha₀).2
     have e : h⁻¹ * v * h = (h⁻¹ * (v * y⁻¹) * h) * ((h⁻¹ * y * h) * y) * y⁻¹ := by group
     rw [e]
@@ -165,11 +168,11 @@ theorem sigma_mem_A (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipr
     rw [hcube] at h3
     exact hwn h3.2
   have hdw : (h⁻¹ * w * h) * w⁻¹ ∈ S1 S K₁ :=
-    Basic.mul_inv_mem_of_relIndex_two hS1S hdW.1 hwS hdn hwn
+    mul_inv_mem_of_relIndex_eq_two hS1S hdW.1 hwS hdn hwn
   have hdwW : (h⁻¹ * w * h) * w⁻¹ ∈ Wsub S U := mul_mem hdW (inv_mem hwW)
   by_contra hnotA
   have h5 : ((h⁻¹ * w * h) * w⁻¹) * y⁻¹ ∈ Aof S K₁ W₂ h :=
-    Basic.mul_inv_mem_of_relIndex_two hrelA (Subgroup.mem_inf.2 ⟨hdwW, hdw⟩)
+    mul_inv_mem_of_relIndex_eq_two hrelA (Subgroup.mem_inf.2 ⟨hdwW, hdw⟩)
       (Subgroup.mem_inf.2 ⟨hyW, hyS1⟩) hnotA hyA
   obtain ⟨a₁, ha₁def⟩ : ∃ a₁, a₁ = ((h⁻¹ * w * h) * w⁻¹) * y⁻¹ := ⟨_, rfl⟩
   have ha₁A : a₁ ∈ Aof S K₁ W₂ h := ha₁def ▸ h5
@@ -227,7 +230,7 @@ theorem S_eq_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
   obtain ⟨x, hxV, hVx, hxo, hxz⟩ := hs.gen_V₁ hII hq hk
   have hxA : x ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_left hxV
   have hx'V : h⁻¹ * x * h ∈ conjugate (Vof S K₁ W₂) h := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
     rw [e]; exact hxV
   have hx'A : h⁻¹ * x * h ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_right hx'V
@@ -244,7 +247,7 @@ theorem S_eq_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
   have hcomm : x * (h⁻¹ * x * h) = (h⁻¹ * x * h) * x := hs.A_comm hII hq hrec _ hxA _ hx'A
   have hVh : conjugate (Vof S K₁ W₂) h ≤ Subgroup.zpowers (h⁻¹ * x * h) := by
     intro a₂ ha₂
-    have h1 : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 ha₂
+    have h1 : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 ha₂
     rw [hVx] at h1
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 h1
     refine Subgroup.mem_zpowers_iff.2 ⟨i, ?_⟩
@@ -266,7 +269,7 @@ theorem S_eq_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
     exact (hs.swap_V hII hq hrec h16 hwS hwn).1 x hxV
   have hwinv : w⁻¹ ∉ S1 S K₁ := fun h' => hwn (by simpa using inv_mem h')
   have hwwS1 : w * w ∈ S1 S K₁ := by
-    have := Basic.mul_inv_mem_of_relIndex_two hS1S hwS (inv_mem hwS) hwn hwinv
+    have := mul_inv_mem_of_relIndex_eq_two hS1S hwS (inv_mem hwS) hwn hwinv
     simpa using this
   have hww : w * w ∈ Wsub S U ⊓ S1 S K₁ := Subgroup.mem_inf.2 ⟨mul_mem hwW hwW, hwwS1⟩
   have hφφ : w * (w * x * w⁻¹) * w⁻¹ = x ∨ w * (w * x * w⁻¹) * w⁻¹ = x⁻¹ := by
@@ -279,7 +282,7 @@ theorem S_eq_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
         _ = x := by group
     · right
       have ha₀ : (w * w) * (y₁ * y₂)⁻¹ ∈ Aof S K₁ W₂ h :=
-        Basic.mul_inv_mem_of_relIndex_two hrelA hww (Subgroup.mem_inf.2 ⟨hyW, hyS1⟩) hwwA hyA
+        mul_inv_mem_of_relIndex_eq_two hrelA hww (Subgroup.mem_inf.2 ⟨hyW, hyS1⟩) hwwA hyA
       have hdx : (y₁ * y₂) * x * (y₁ * y₂)⁻¹ ∈ Aof S K₁ W₂ h := hs.A_normS hII hq hrec hyW.1 hxA
       have hcomm2 : ((w * w) * (y₁ * y₂)⁻¹) * ((y₁ * y₂) * x * (y₁ * y₂)⁻¹) =
           ((y₁ * y₂) * x * (y₁ * y₂)⁻¹) * ((w * w) * (y₁ * y₂)⁻¹) :=

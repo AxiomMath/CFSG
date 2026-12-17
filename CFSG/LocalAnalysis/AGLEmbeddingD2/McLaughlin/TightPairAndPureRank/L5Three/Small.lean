@@ -7,6 +7,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -34,16 +35,8 @@ theorem card_linEquiv_one {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finit
     (hV : finrank (ZMod 2) V = 1) : Nat.card (V ≃ₗ[ZMod 2] V) = 1 := by
   rw [card_linEquiv_eq hV]; simp
 
-theorem card_linEquiv_two {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-    (hV : finrank (ZMod 2) V = 2) : Nat.card (V ≃ₗ[ZMod 2] V) = 6 := by
-  rw [card_linEquiv_eq hV]; decide +kernel
-
 theorem card_linEquiv_three {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
     (hV : finrank (ZMod 2) V = 3) : Nat.card (V ≃ₗ[ZMod 2] V) = 168 := by
-  rw [card_linEquiv_eq hV]; decide +kernel
-
-theorem card_linEquiv_four {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-    (hV : finrank (ZMod 2) V = 4) : Nat.card (V ≃ₗ[ZMod 2] V) = 20160 := by
   rw [card_linEquiv_eq hV]; decide +kernel
 
 theorem card_linEquiv_five {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]

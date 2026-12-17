@@ -25,11 +25,6 @@ theorem pow_mul_two_pow_ne_two_pow {p a k j : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
   have h2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h1)
   omega
 
-theorem isSylowTwoOf_top_of {X : Type*} [Group X] {S : Subgroup X} (h2 : IsPGroup 2 S)
-    (hi : ¬ 2 ∣ S.index) : IsSylowTwoOf S ⊤ :=
-  ⟨le_top, h2, by rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S]
-                  exact hi⟩
-
 theorem noPowerOvergroup_of_overgroups {F : ∀ (X : Type) [Group X], Prop}
     (h3 : ∀ (X : Type) [Group X] [Finite X], F X → 3 ∣ Nat.card X)
     (hov : ∀ (X : Type) [Group X] [Finite X], F X → ∀ T Y : Subgroup X, IsSylowTwoOf T ⊤ →

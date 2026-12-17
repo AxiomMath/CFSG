@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSixInv
 public import CFSG.ClassicalInvolution.Asc77.AscSixBasic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -100,7 +101,7 @@ theorem HypOmegaMod.center_two [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ
       w = 1 ∨ w = z := by
   intro w hwK hw2 hcomm
   obtain ⟨φ, hφs, hφk⟩ := hΩ.exists_chart hK
-  have hodd := odd_natCard_galoisField hp hq
+  have hodd := odd_card_galoisField hp hq
   have hoddO := oddCoreOf_odd_natCard K
   have hz2 := isPGroup_zpowers_of_mul_self_eq_one hz.sq hz.ne_one
   have hzN : (⟨z, hz.mem⟩ : ↥K) ∉ classicalInvolutionOddCore ↥K := fun hN =>
@@ -514,3 +515,204 @@ theorem oddCoreOf_subgroupOf {K Y : Subgroup G} (hKY : K ≤ Y) :
     exact mem_oddCoreOf_iff.mpr ⟨h, hyx' ▸ hy⟩
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_centralizer_of_unique {K : Subgroup G} {z : G} (hzK : IsUniqueInvolution K z) :
+    K ≤ Subgroup.centralizer ({z} : Set G) := fun _ hw =>
+  Subgroup.mem_centralizer_singleton_iff.mpr (hzK.commute_of_mem hw).symm
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+
+namespace CFSG.ClassicalInvolution.Q3.Q3AM
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.ClassicalInvolution.Q3.Q3AM
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.E3S3O
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {W : Type} [Group W] [Finite W]
+
+public theorem oddCoreOf_eq_bot_of_two {X : Subgroup W} (hX : IsPGroup 2 ↥X) : oddCoreOf X = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  obtain ⟨hxX, -⟩ := mem_oddCoreOf_iff.mp hx
+  exact Subgroup.mem_bot.mpr (eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard X) hx
+    (hX.to_le (Subgroup.zpowers_le.mpr hxX)))
+
+end CFSG.ClassicalInvolution.Q3.TL4.E3S3O
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Z5b
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+set_option linter.unusedSectionVars false
+variable {Y : Type} [Group Y] [Finite Y]
+
+public theorem _root_.CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big.eq_one_of_mem_oddCoreOf_of_mul_self {E : Subgroup Y} {w : Y} (hw : w ∈ oddCoreOf E) (hw2 : w * w = 1) :
+    w = 1 := by
+  have hdvd : orderOf w ∣ Nat.card ↥(oddCoreOf E) := Subgroup.orderOf_dvd_natCard _ hw
+  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2)
+  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
+  · exact orderOf_eq_one_iff.mp h
+  · exfalso
+    rw [h] at hdvd
+    exact (Nat.not_even_iff_odd.mpr (oddCoreOf_odd_natCard E)) (even_iff_two_dvd.mpr hdvd)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Z5b
+
+namespace CFSG.ClassicalInvolution.NDB.G2S
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.RouteD
+open CFSG.Open (classicalInvolutionOddCore)
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_oddCoreOf_of_mk_eq {Ω : Set (Subgroup G)} {x : G} {u v : G} (hu : u ∈ locLayer Ω x)
+    (hv : v ∈ locLayer Ω x)
+    (h : QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω x)) ⟨u, hu⟩ =
+      QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω x)) ⟨v, hv⟩) :
+    u * v⁻¹ ∈ Asc77.oddCoreOf (locLayer Ω x) := by
+  have h1 := QuotientGroup.eq_iff_div_mem.mp h
+  have hm : u * v⁻¹ ∈ locLayer Ω x := Subgroup.mul_mem _ hu (Subgroup.inv_mem _ hv)
+  refine Asc77.mem_oddCoreOf_iff.mpr ⟨hm, ?_⟩
+  have e : (⟨u * v⁻¹, hm⟩ : ↥(locLayer Ω x)) = ⟨u, hu⟩ / ⟨v, hv⟩ :=
+    Subtype.ext (by simp [div_eq_mul_inv])
+  rw [e]
+  exact h1
+
+end CFSG.ClassicalInvolution.NDB.G2S
+
+namespace CFSG.ClassicalInvolution.Asc77.Thompson
+variable {G : Type} [Group G]
+
+public theorem OCW_le_centralizer (W : Subgroup G) : OCW W ≤ Subgroup.centralizer (W : Set G) :=
+  oddCoreOf_le_self _
+
+end CFSG.ClassicalInvolution.Asc77.Thompson
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem OCW_le_normalizer (W : Subgroup G) : OCW W ≤ Subgroup.normalizer (W : Set G) :=
+  (oddCoreOf_le_self _).trans (Subgroup.centralizer_le_normalizer (W : Set G))
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem commutator_le_sup_inf_of_subgroupOf_aux {Y A B : Subgroup G} (hA : A ≤ Y)
+    (hB : B ≤ Y)
+    (h : ⁅A.subgroupOf Y, B.subgroupOf Y⁆ ≤
+      (oddCoreOf (A.subgroupOf Y) ⊔ classicalInvolutionOddCore ↥Y) ⊓
+        (oddCoreOf (B.subgroupOf Y) ⊔ classicalInvolutionOddCore ↥Y)) :
+    ⁅A, B⁆ ≤ (oddCoreOf A ⊔ oddCoreOf Y) ⊓ (oddCoreOf B ⊔ oddCoreOf Y) := by
+  have h1 := Subgroup.map_mono (f := Y.subtype) h
+  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
+    Subgroup.map_subgroupOf_eq_of_le hB] at h1
+  refine h1.trans ((Subgroup.map_inf_le _ _ _).trans ?_)
+  rw [Subgroup.map_sup, Subgroup.map_sup, oddCoreOf_subgroupOf hA, oddCoreOf_subgroupOf hB,
+    Subgroup.map_subgroupOf_eq_of_le ((oddCoreOf_le_self A).trans hA),
+    Subgroup.map_subgroupOf_eq_of_le ((oddCoreOf_le_self B).trans hB)]
+  exact le_rfl
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem eq_one_of_mem_oddCoreOf [Finite G] {Λ : Subgroup G} {y : G}
+    (hy : y ∈ oddCoreOf Λ) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
+  obtain ⟨hyΛ, hyO⟩ := mem_oddCoreOf_iff.mp hy
+  have hodd : Odd (orderOf y) := by
+    have h1 := orderOf_dvd_natCard (⟨⟨y, hyΛ⟩, hyO⟩ : ↥(classicalInvolutionOddCore ↥Λ))
+    rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk] at h1
+    exact (CFSG.ComponentClassification.OddCore.odd_card ↥Λ).of_dvd_nat h1
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
+  have hj0 : j = 0 := by
+    by_contra h
+    rw [hj] at hodd
+    exact Nat.not_even_iff_odd.2 hodd (Nat.even_pow.2 ⟨even_two, h⟩)
+  rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
+  exact hj
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+
+namespace CFSG.ClassicalInvolution.Q3.TL4
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
+
+public theorem isUniqueInvolution_map_mk (hN : Odd (Nat.card ↥N)) {K : Subgroup G} {u : G}
+    (hu : IsUniqueInvolution K u) :
+    IsUniqueInvolution (K.map (QuotientGroup.mk' N)) (QuotientGroup.mk' N u) where
+  mem := ⟨u, hu.mem, rfl⟩
+  ne_one := by
+    intro h1
+    have huN : u ∈ N := (QuotientGroup.eq_one_iff u).mp h1
+    have hu2 : IsPGroup 2 (Subgroup.zpowers u) :=
+      IsPGroup.of_card (n := 1) (by
+        rw [Nat.card_zpowers, pow_one]
+        exact orderOf_eq_prime (by rw [pow_two]; exact hu.sq) hu.ne_one)
+    exact hu.ne_one (eq_one_of_isPGroup_of_mem_odd hN huN hu2)
+  sq := by rw [← map_mul, hu.sq, map_one]
+  unique := by
+    rintro _ ⟨y, hyK, rfl⟩ hy2
+    obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
+    set y₂ := y ^ b with hy₂
+    have hy₂2 : y₂ ^ 2 ^ a = 1 := by
+      rw [hy₂, ← pow_mul, mul_comm, ← hab, pow_orderOf_eq_one]
+    have himg : QuotientGroup.mk' N y₂ = QuotientGroup.mk' N y := by
+      obtain ⟨c, rfl⟩ := hb
+      have h2 : QuotientGroup.mk' N y ^ 2 = 1 := by rw [pow_two]; exact hy2
+      rw [hy₂, map_pow, pow_succ, pow_mul, h2, one_pow, one_mul]
+    have hsq : y₂ * y₂ = 1 := by
+      have hN2 : y₂ * y₂ ∈ N := by
+        have h1 : QuotientGroup.mk' N (y₂ * y₂) = 1 := by
+          rw [map_mul, himg]
+          exact hy2
+        exact (QuotientGroup.eq_one_iff _).mp h1
+      have hy₂p : IsPGroup 2 (Subgroup.zpowers y₂) := by
+        obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
+          (orderOf_dvd_of_pow_eq_one hy₂2)
+        exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
+      refine eq_one_of_isPGroup_of_mem_odd hN hN2 (hy₂p.to_le ?_)
+      exact Subgroup.zpowers_le.mpr
+        (Subgroup.mul_mem _ (Subgroup.mem_zpowers y₂) (Subgroup.mem_zpowers y₂))
+    rcases hu.unique y₂ (K.pow_mem hyK b) hsq with h | h
+    · left
+      rw [← himg, h, map_one]
+    · right
+      rw [← himg, h]
+
+end CFSG.ClassicalInvolution.Q3.TL4

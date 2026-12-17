@@ -163,7 +163,7 @@ theorem evalWord_eq_one_of_base
     simp only
     rw [Nat.mod_eq_of_lt (hPts_lt m hm), List.foldr_reverse]
     exact hb m hm
-  rw [evalWord_reverse (yGen_mul_self 4 3 2), map_inv, inv_eq_one] at h1
+  rw [CFSG.Monster.GMS.R433Cover.evalWord_reverse_inv (yGen_mul_self 4 3 2), map_inv, inv_eq_one] at h1
   refine eq_one_of_rho_par h1 ?_
   rw [par432_evalWord hw, ← ofAdd_zero]
   congr 1
@@ -179,8 +179,6 @@ theorem swSp432_eq_one :
 
 @[expose] def yL : List ℕ := [0, 1, 2, 3, 4, 5, 6, 8, 9]
 
-theorem rels_y332_y432 : ∀ w ∈ yRels 3 3 2, w.map (shiftAt 3) ∈ yRels 4 3 2 := by decide
-
 theorem index_of_table {inv L eps nLab nT N RW RM nR nS nW nF : ℕ} {F D Wd Wd2 R S : ℕ → ℕ}
     {amap : ℕ} {walk cov : List ℕ} {rels words : List (List (ℕ × Bool))}
     (h : tableOk inv L eps nLab nT N RW RM nR nS nW nF F D Wd Wd2 R S amap rels words walk cov =
@@ -194,7 +192,7 @@ theorem index_of_table {inv L eps nLab nT N RW RM nR nS nW nF : ℕ} {F D Wd Wd2
   exact this
 
 theorem index_tL_le : (lsub tL).FiniteIndex ∧ (lsub tL).index ≤ 31671 := by
-  have t := KernelYChain.YCh10.t1
+  have t := CFSG.KBRoute.YCh10.t1
   unfold CFSG.KBRoute.YCh10.T1.ok at t
   have h := index_of_table t (by decide +kernel) (by decide +kernel) CFSG.KBRoute.YCh10.top
   have e : shiftAt 3 '' Set.Iio (ngen 3 3 2) = {c | c ∈ tL} := by

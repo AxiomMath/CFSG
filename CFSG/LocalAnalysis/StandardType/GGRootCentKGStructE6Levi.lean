@@ -40,21 +40,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction
 
 variable {K : Type} [Field K]
 
-private theorem conjSL_mul {m : ℕ} {F : Type} [Field F] (A₁ A₂ : GL (Fin (m + 1)) F)
-    (B : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-    InnerDiagA.conjSL (A₁ * A₂) B = InnerDiagA.conjSL A₁ (InnerDiagA.conjSL A₂ B) := by
-  apply Subtype.ext
-  rw [InnerDiagA.coe_conjSL, InnerDiagA.coe_conjSL, InnerDiagA.coe_conjSL]
-  rw [_root_.mul_inv_rev, Units.val_mul]
-  simp only [Units.val_mul, Matrix.mul_assoc]
-
-private theorem conjSL_toGL_mul {m : ℕ} {F : Type} [Field F]
-    (B₀ Y : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-    InnerDiagA.conjSL (Matrix.SpecialLinearGroup.toGL B₀) Y = B₀ * Y * B₀⁻¹ := by
-  apply Subtype.ext
-  rw [InnerDiagA.coe_conjSL]
-  rfl
-
 theorem exists_gl_rootDiagAutHom_slToAdjointE6 [Finite K] [CharP K 2]
     (a : Fin Tag.E6.rank → Kˣ) :
     ∃ A : GL (Fin 6) K, ∀ B : Matrix.SpecialLinearGroup (Fin 6) K,
@@ -244,7 +229,7 @@ theorem exists_levi_action_of_fix [Finite K] [CharP K 2]
   obtain ⟨lam, hlam⟩ := exists_sq_inv_rootChar (K := K) a
   obtain ⟨ap, hap⟩ : ∃ ap : Fin Tag.E6.rank → Kˣ, ap = a * EPilot.highDiag .E6 lam := ⟨_, rfl⟩
   have hθ : rootChar ap (highRoot .E6) = 1 := by
-    rw [hap, rootChar_mul_tuple, EPilot.rootChar_highDiag,
+    rw [hap, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, EPilot.rootChar_highDiag,
       EPilot.highRoot_highNode (Or.inl rfl), zpow_ofNat, hlam, mul_inv_cancel]
   obtain ⟨t, ht⟩ : ∃ t : adjointGroup .E6 K,
       t = ⟨rootDiagUnit .E6 (EPilot.highDiag .E6 lam),
@@ -314,8 +299,8 @@ theorem exists_levi_action_of_fix [Finite K] [CharP K 2]
     rw [hαcoe]
     show l₀ * rootDiagAutHom .E6 K ap (slToAdjointE6 K B) * l₀⁻¹ =
       slToAdjointE6 K (InnerDiagA.conjSL (Matrix.SpecialLinearGroup.toGL B₀ * Aap) B)
-    rw [show l₀ = slToAdjointE6 K B₀ from hB₀.symm, hAap, conjSL_mul,
-      conjSL_toGL_mul]
+    rw [show l₀ = slToAdjointE6 K B₀ from hB₀.symm, hAap, LinFusion.conjSL_mul,
+      LinFusion.conjSL_toGL]
     simp only [map_mul, map_inv]
   · intro s hs l hsl
     have hFx : (MulAut.conj (g * t⁻¹) * rootDiagAutHom .E6 K ap)

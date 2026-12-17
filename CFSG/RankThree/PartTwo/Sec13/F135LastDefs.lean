@@ -32,10 +32,6 @@ theorem conjAction_apply {M : Type*} [Group M] (K S : Subgroup M)
     ((conjAction K S hKS k s : S) : M) = (k : M) * (s : M) * (k : M)⁻¹ := rfl
 
 
-theorem isPGroup_pCoreOf {G : Type*} [Group G] (p : ℕ) (H : Subgroup G) :
-    IsPGroup p (CFSG.Open.pCoreOf p H) :=
-  (CFSG.pCore_isPGroup (p := p) (G := ↥H)).map H.subtype
-
 theorem mem_pCoreOf_conj {G : Type*} [Group G] (p : ℕ) (H : Subgroup G) {g : G} (hg : g ∈ H)
     (x : G) : x ∈ CFSG.Open.pCoreOf p H ↔ g * x * g⁻¹ ∈ CFSG.Open.pCoreOf p H := by
   have key : ∀ {g : G}, g ∈ H → ∀ x : G, x ∈ CFSG.Open.pCoreOf p H →

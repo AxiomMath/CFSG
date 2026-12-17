@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.K518HANode
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +28,7 @@ theorem two_le_pRank_of_commuting {G : Type*} [Group G] [Finite G] {p : ℕ} (hp
     · exact hab.symm
     · exact absurd rfl hxy
   have hpow : ∀ x ∈ E, x ^ p = 1 := fun x hx =>
-    CFSG.AGLEmbedding.ParabHub.pow_eq_one_of_mem_closure hS (fun s hs => by
+    pow_eq_one_of_mem_closure_of_pairwise_commute hS (fun s hs => by
       rcases hs with rfl | rfl
       · rw [← hao]; exact pow_orderOf_eq_one _
       · rw [← hbo]; exact pow_orderOf_eq_one _) hx
@@ -57,14 +59,12 @@ section Elements
 
 variable {F : Type} [Field F] [CharP F 2]
 
-private theorem su3_one_add_one : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
-
 private def su3GM : Matrix (Fin 3) (Fin 3) F := !![0, 0, 1; 0, 1, 0; 1, 0, 1]
 
 private def su3UM : Matrix (Fin 3) (Fin 3) F := !![1, 0, 1; 0, 1, 0; 0, 0, 1]
 
 private theorem det_su3GM : (su3GM : Matrix (Fin 3) (Fin 3) F).det = 1 := by
-  have h2 := su3_one_add_one (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   simp [su3GM, Matrix.det_fin_three]
   linear_combination -h2
 
@@ -76,14 +76,14 @@ variable (σ : F ≃+* F)
 
 private theorem su3GM_unitary :
     conjTr σ (su3GM : Matrix (Fin 3) (Fin 3) F) * antidiag 3 * su3GM = antidiag 3 := by
-  have h2 := su3_one_add_one (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [conjTr, su3GM, antidiag, Matrix.mul_apply, Fin.sum_univ_three, Fin.rev, h2]
 
 private theorem su3UM_unitary :
     conjTr σ (su3UM : Matrix (Fin 3) (Fin 3) F) * antidiag 3 * su3UM = antidiag 3 := by
-  have h2 := su3_one_add_one (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [conjTr, su3UM, antidiag, Matrix.mul_apply, Fin.sum_univ_three, Fin.rev, h2]
@@ -91,7 +91,7 @@ private theorem su3UM_unitary :
 variable {σ}
 
 private theorem su3GM_cube : (su3GM : Matrix (Fin 3) (Fin 3) F) ^ 3 = 1 := by
-  have h2 := su3_one_add_one (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [su3GM, pow_succ, Matrix.mul_apply, Fin.sum_univ_three, h2]
 

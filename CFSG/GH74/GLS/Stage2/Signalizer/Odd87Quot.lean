@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -115,7 +116,7 @@ theorem quotCfg_of_cellData {A : Type} [Group A] [Finite A] {zb : A} {p : ℕ} {
     ∃ (α : MulAut (↥(layer A) ⧸ center ↥(layer A))) (Xh : Subgroup (↥(layer A) ⧸ center ↥(layer A))),
       QuotCfg p α Xh := by
   classical
-  have hKn : (layer A).Normal := layer_normal
+  have hKn : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hOutK : OutAbelian ↥(layer A) := outAbelian_of_center_quotient h.quasi.1 hOut
   have hXK : X ≤ layer A :=
     x_le_layer_of_comm h.z2 h.A4 h.op h.gen fun x _ => comm_mem_sup_centralizer (layer A) hOutK x zb

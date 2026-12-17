@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDDefs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAll
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.G2LongFrame
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -33,18 +35,6 @@ theorem two_suN_pow_le_six {k z : ℕ} (hz : Odd z) (h : 2 ^ k ∣ 20160 * z) : 
     rwa [e] at h
   have h6 : 2 ^ k ∣ 2 ^ 6 := hcop.dvd_of_dvd_mul_right h'
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 h6
-
-theorem two_suN_prod_three (Q : ℤ) :
-    ∏ i ∈ Finset.Icc 2 3, (Q ^ i - (-1) ^ i) = (Q ^ 2 - 1) * (Q ^ 3 + 1) := by
-  have e : Finset.Icc 2 3 = {2, 3} := by decide
-  rw [e]
-  simp
-
-theorem two_suN_prod_four (Q : ℤ) :
-    ∏ i ∈ Finset.Icc 2 4, (Q ^ i - (-1) ^ i) = (Q ^ 2 - 1) * ((Q ^ 3 + 1) * (Q ^ 4 - 1)) := by
-  have e : Finset.Icc 2 4 = {2, 3, 4} := by decide
-  rw [e]
-  simp
 
 theorem two_suN_arith {ν t z : ℕ} (hν : 3 ≤ ν) (ht : 1 ≤ t) (hne : ¬ (ν = 3 ∧ t = 1))
     (hz : Odd z)
@@ -83,7 +73,7 @@ theorem two_suN_arith {ν t z : ℕ} (hν : 3 ≤ ν) (ht : 1 ≤ t) (hne : ¬ (
       have : t * 6 ≤ 6 := by simpa using h6
       omega
     interval_cases t
-    rw [two_suN_prod_four] at hcard
+    rw [CFSG.GH74.GLS.Stage2.Final.ModelOrd.prod_Icc_two_four] at hcard
     norm_num at hcard
     omega
 
@@ -146,14 +136,6 @@ end Center
 
 section Transfer
 
-theorem two_isLThreeFour_of_surjective_central {C R : Type*} [Group C] [Group R]
-    (hC : Group.IsPerfect C) (f : C →* R) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center C) (h : IsLThreeFour (R ⧸ Subgroup.center R)) :
-    IsLThreeFour (C ⧸ Subgroup.center C) := by
-  obtain ⟨e⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hC f hf hker
-  obtain ⟨F, _, _, hc, ⟨g⟩⟩ := h
-  exact ⟨F, inferInstance, inferInstance, hc, ⟨e.trans g⟩⟩
-
 end Transfer
 
 section Main
@@ -168,7 +150,7 @@ theorem char2Hrat_suN {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
   have _hs := hs
   intro L _ _ _ p₀ S a hT hap _ i hk _ hL34
   exfalso
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨hs0, hsorb, hmin⟩ := outer_componentOrbitLength_spec S hT i
   set s := componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
   obtain ⟨h2', hn⟩ := suN_rank_ncard hk
@@ -225,7 +207,7 @@ theorem char2Hrat_suN {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
       apply hfker
       rw [MonoidHom.mem_ker] at hc ⊢
       exact congrArg Subtype.val hc
-    have hCL := two_isLThreeFour_of_surjective_central hCperf g hgsurj hgker hL34
+    have hCL := isLThreeFour_of_surjective_central hCperf g hgsurj hgker hL34
     have hcardCL : Nat.card (↥(fixSubgroup (stdUnitaryEquiv (ν := ν) σQ)) ⧸
         Subgroup.center ↥(fixSubgroup (stdUnitaryEquiv (ν := ν) σQ))) = 20160 :=
       card_eq_of_isLThreeFour hCL

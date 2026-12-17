@@ -307,42 +307,26 @@ section Cases
 
 variable {K : Type} [Field K]
 
-omit [Field K] in
-theorem two_ne_zero_of_charP [Field K] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) [CharP K ℓ] :
-    (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K ℓ] at h'
-  exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp h')
-
-theorem mem_statedSL_iff' {n : ℕ} (g : GL (Fin n) K) :
-    g ∈ StatedSL n K ↔ (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
-theorem center_statedSL_eq_scalars (n : ℕ) :
-    Subgroup.center (StatedSL n K) = (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) := by
-  rw [← map_center_eq_statedScalars, Subgroup.map_center_eq]
-
 theorem linear_case (h2 : (2 : K) ≠ 0) {T : Type} [Group T] (e : T ≃* StatedProj (StatedSL 5 K)) :
     ∃ M : Subgroup T, CFSG.IsQuasisimple M ∧ Even (Nat.card (Subgroup.center M)) ∧
       Nonempty (M ⧸ Subgroup.center M ≃* StatedProj (StatedSL 4 K)) ∧
       ∃ E : Subgroup (M ⧸ Subgroup.center M), IsElementaryAbelian 2 E ∧ Nat.card E = 16 := by
   have hblk : ∀ g ∈ StatedSL 4 K, blockFiveGL K g ∈ StatedSL 5 K := by
     intro g hg
-    rw [mem_statedSL_iff'] at hg ⊢
+    rw [GH74.GLS.IVK.Proofs2.linConj_mem_statedSL] at hg ⊢
     change (blockFive K (g : Matrix (Fin 4) (Fin 4) K)).det = 1
     rw [det_blockFive, hg]
   have hneg : (-1 : GL (Fin 4) K) ∈ StatedSL 4 K := by
-    rw [mem_statedSL_iff', Units.val_neg, Units.val_one, Matrix.det_neg, Matrix.det_one,
+    rw [GH74.GLS.IVK.Proofs2.linConj_mem_statedSL, Units.val_neg, Units.val_one, Matrix.det_neg, Matrix.det_one,
       Fintype.card_fin]
     norm_num
   have hq : CFSG.IsQuasisimple (StatedSL 4 K) := LocalCores.isQuasisimple_of_mulEquiv
     (specialLinearGroupEquivStatedSL 4 K)
     (Classical2.isQuasisimple_specialLinearGroup (by norm_num))
   obtain ⟨M, hMq, hMeven, ⟨eS⟩⟩ := exists_quasisimple_section h2 (StatedSL 4 K) (StatedSL 5 K)
-    hblk hneg hq (center_statedSL_eq_scalars 4) e
+    hblk hneg hq (Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL 4) e
   obtain ⟨Ψ, hΨ⟩ := exists_pauli_hom h2 (StatedSL 4 K) fun v => by
-    rw [mem_statedSL_iff', coe_pauliGL, det_pauliMat]
+    rw [GH74.GLS.IVK.Proofs2.linConj_mem_statedSL, coe_pauliGL, det_pauliMat]
   obtain ⟨hab, hcard⟩ := range_isElementaryAbelian_of_injective (eS.symm.toMonoidHom.comp Ψ)
     (eS.symm.injective.comp hΨ)
   exact ⟨M, hMq, hMeven, ⟨eS⟩, _, hab, hcard⟩
@@ -404,14 +388,14 @@ theorem degree_five_classical_even_center_four_dimensional_section {ℓ f : ℕ}
   · obtain ⟨⟨hℓ, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := hT
     have : CharP K ℓ := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hℓ
       hf hK
-    obtain ⟨M, hMq, hMeven, ⟨eS⟩, E, hE⟩ := linear_case (two_ne_zero_of_charP hℓ hℓ2) e
+    obtain ⟨M, hMq, hMeven, ⟨eS⟩, E, hE⟩ := linear_case (GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hℓ hℓ2) e
     exact ⟨M, hMq, hMeven, ⟨⟨hℓ, hf, by norm_num, by simp, by simp⟩, K, inferInstance,
       inferInstance, hK, ⟨eS⟩⟩, E, hE⟩
   · obtain ⟨⟨hℓ, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := hT
     have : Fact ℓ.Prime := ⟨hℓ⟩
     have : CharP K ℓ := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hℓ
       (k := 2 * f) (by omega) (by rw [hK, ← pow_mul, mul_comm])
-    obtain ⟨M, hMq, hMeven, ⟨eS⟩, E, hE⟩ := unitary_case (two_ne_zero_of_charP hℓ hℓ2) hK e
+    obtain ⟨M, hMq, hMeven, ⟨eS⟩, E, hE⟩ := unitary_case (GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hℓ hℓ2) hK e
     exact ⟨M, hMq, hMeven, ⟨⟨hℓ, hf, by norm_num, by simp⟩, K, inferInstance, inferInstance,
       hK, ⟨eS⟩⟩, E, hE⟩
 

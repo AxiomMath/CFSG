@@ -5,6 +5,9 @@ public import CFSG.CGT.Timmesfeld75.L2Basic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldUnipotent
 public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.Quasithin.Background.F1Hyp
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -24,7 +27,7 @@ theorem mem_utri_iff_eq_unitri {g : SL(2, F)} :
   constructor
   · intro hg
     obtain ⟨h10, h00⟩ := mem_utri_entries.mp hg
-    have hd := sl2_det g
+    have hd := det_two g
     rw [h00, h10] at hd
     have h11 : g 1 1 = 1 := by linear_combination hd
     refine ⟨g 0 1, ?_⟩
@@ -39,7 +42,7 @@ theorem mem_utri_iff_eq_unitri {g : SL(2, F)} :
 
 theorem eq_utriElt_of_eq_unitri {g : SL(2, F)} {t : F}
     (h : (g : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0, 1]) : g = utriElt t := by
-  refine sl2_ext ?_ ?_ ?_ ?_
+  refine SL_ext_entries ?_ ?_ ?_ ?_
   · rw [utriElt_apply_00]
     rw [h]
     simp
@@ -57,8 +60,8 @@ theorem borel_commutator_mem_utri {g h : SL(2, F)} (hg : g ∈ borel F) (hh : h 
     g * h * g⁻¹ * h⁻¹ ∈ utri F := by
   have hg' : g 1 0 = 0 := mem_borel_iff.mp hg
   have hh' : h 1 0 = 0 := mem_borel_iff.mp hh
-  have dg := sl2_det g
-  have dh := sl2_det h
+  have dg := det_two g
+  have dh := det_two h
   rw [hg'] at dg
   rw [hh'] at dh
   refine mem_utri_entries.mpr ⟨?_, ?_⟩
@@ -316,7 +319,7 @@ theorem mem_pCoreOf_of_mem_trivOTwoQuot {G : Type*} [Group G] {L : Subgroup G} {
       (hker _).mpr ((mem_trivOTwoQuot.mp hx).2 y y.2)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
     exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at hc
+  rw [RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot, Subgroup.mem_bot] at hc
   exact (hker _).mp hc
 
 theorem isNatSecOf_comp_conj {G : Type*} [Group G] {L E N : Subgroup G} {F : Type} [Field F]
@@ -392,7 +395,7 @@ variable {F : Type} [Field F]
 private theorem diagBorel_ne_zero (g : ↥(borel F)) : (g : SL(2, F)) 0 0 ≠ 0 := by
   have hg : (g : SL(2, F)) 1 0 = 0 := mem_borel_iff.mp g.2
   intro h0
-  have hd := sl2_det (g : SL(2, F))
+  have hd := det_two (g : SL(2, F))
   rw [h0, hg, mul_zero, sub_zero, zero_mul] at hd
   exact zero_ne_one hd
 
@@ -429,9 +432,6 @@ private theorem diagBorel_ker : (diagBorel (F := F)).ker = (utri F).subgroupOf (
 
 end Diag
 
-private theorem odd_two_pow_sub_one_of_ne_zero {k : ℕ} (hk : k ≠ 0) : Odd (2 ^ k - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow ((show Even 2 by norm_num).pow_of_ne_zero hk) odd_one
-
 private theorem odd_card_of_eq_sub_one {F : Type} [Field F] [Finite F] [CharP F 2]
     {T : Subgroup SL(2, F)} (hcard : Nat.card T = Nat.card F - 1) : Odd (Nat.card T) := by
   have : Fintype F := Fintype.ofFinite F
@@ -440,7 +440,7 @@ private theorem odd_card_of_eq_sub_one {F : Type} [Field F] [Finite F] [CharP F 
     rw [Nat.card_eq_fintype_card]
     exact hq
   rw [hcard, hFcard]
-  exact odd_two_pow_sub_one_of_ne_zero n.pos.ne'
+  exact osg_odd_two_pow_sub_one n.pos.ne'
 
 private theorem inf_utri_eq_bot_of_odd {F : Type} [Field F] [Finite F] [CharP F 2]
     {T : Subgroup SL(2, F)}
@@ -518,7 +518,7 @@ private theorem exists_utriElt_conj_eq_torusElt {F : Type} [Field F] [CharP F 2]
   set af : F := (a : F) with haf
   have hg00 : g 0 0 = af := h00
   have hg11 : g 1 1 = af⁻¹ := by
-    have hd := sl2_det g
+    have hd := det_two g
     rw [hg10, mul_zero, sub_zero, hg00] at hd
     exact eq_inv_of_mul_eq_one_right hd
   have haf0 : af ≠ 0 := Units.ne_zero a
@@ -543,7 +543,7 @@ private theorem exists_utriElt_conj_eq_torusElt {F : Type} [Field F] [CharP F 2]
   have hkey : utriElt (b / (af + af⁻¹)) * g * (utriElt (b / (af + af⁻¹)))⁻¹ =
       torusElt a := by
     rw [utriElt_inv, CharTwo.neg_eq]
-    apply sl2_ext
+    apply SL_ext_entries
     · sl2_simp
       rw [hg10, hg00]
       simp only [mul_one, one_mul, mul_zero, add_zero]

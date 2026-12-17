@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 public import CFSG.LocalAnalysis.StandardType.GGExcTwoCompList
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,24 +19,6 @@ open CFSG CFSG.Assembly
 
 @[expose] def GGRegimeFieldTwoRA : ℕ → ℕ → LargeEvenLabel → LargeEvenLabel → Prop :=
   fun p n labJ labX => GGRegimeFieldTwo p n labJ labX ∧ GGKacRA labX p
-
-private theorem ggKacRA_not_two_dvd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) :
-    ¬ 2 ∣ 2 ^ n - 1 := by
-  have hodd : Odd (2 ^ n - 1) := by
-    have h : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-    have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    rw [Nat.odd_iff]
-    omega
-  exact hodd.not_two_dvd_nat
-
-private theorem ggKacRA_not_two_dvd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) :
-    ¬ 2 ∣ 2 ^ n + 1 := by
-  have hodd : Odd (2 ^ n + 1) := by
-    have h : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-    have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    rw [Nat.odd_iff]
-    omega
-  exact hodd.not_two_dvd_nat
 
 private theorem eq_of_ggLabelIso_of_ggKacRA {p : ℕ} (hp : p.Prime)
     {lab labX : LargeEvenLabel} (hΛX : LargeEvenInLambda2 labX) (hRA : GGKacRA labX p)
@@ -59,7 +42,7 @@ private theorem eq_of_ggLabelIso_of_ggKacRA {p : ℕ} (hp : p.Prime)
         Nat.prime_eq_prime_of_dvd_pow (m := 2) hp Nat.prime_two (by simpa using hdvd)
       have hn : 1 ≤ lab.n := by simpa using hΛX.1
       rw [hp2] at hq
-      exact absurd hq (ggKacRA_not_two_dvd_two_pow_sub_one hn)
+      exact absurd hq (two_pow_sub_one_odd hn)
     · cases hA
   ·
     obtain ⟨-, hX⟩ := h
@@ -74,7 +57,7 @@ private theorem eq_of_ggLabelIso_of_ggKacRA {p : ℕ} (hp : p.Prime)
         Nat.prime_eq_prime_of_dvd_pow (m := 2) hp Nat.prime_two (by simpa using hdvd)
       have hn : 1 ≤ lab.n := by simpa using hΛX.1
       rw [hp2] at hq
-      exact absurd hq (ggKacRA_not_two_dvd_two_pow_add_one hn)
+      exact absurd hq (i61_not_two_dvd_two_pow_add_one hn)
   ·
     obtain ⟨-, hX⟩ := h
     rw [hX] at htagX
@@ -86,7 +69,7 @@ private theorem eq_of_ggLabelIso_of_ggKacRA {p : ℕ} (hp : p.Prime)
     · have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (by simpa using hdvd)
       have hn : 1 ≤ 2 * lab.n := by simpa using hΛX.1
       rw [hp2] at hq
-      exact absurd hq (ggKacRA_not_two_dvd_two_pow_sub_one hn)
+      exact absurd hq (two_pow_sub_one_odd hn)
     · cases hA
   ·
     obtain ⟨hX, -⟩ := h

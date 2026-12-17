@@ -15,24 +15,6 @@ variable {Γ M : Type} [Group Γ] [Finite Γ] [Group M] [Finite M] {ρ : Γ →*
   {t : Γ} {J Q P M6 M7 K : Subgroup Γ}
 
 omit [Finite Γ] in
-private lemma y7c_conjSub_injective (g : Γ) : Function.Injective (conjSub g) := by
-  intro A B h
-  have hA : conjSub g⁻¹ (conjSub g A) = A := by
-    rw [← y7c_conjSub_mul, inv_mul_cancel, y7c_conjSub_one]
-  have hB : conjSub g⁻¹ (conjSub g B) = B := by
-    rw [← y7c_conjSub_mul, inv_mul_cancel, y7c_conjSub_one]
-  calc A = conjSub g⁻¹ (conjSub g A) := hA.symm
-    _ = conjSub g⁻¹ (conjSub g B) := by rw [h]
-    _ = B := hB
-
-private lemma y7c_mem_sup_decomp {A B : Subgroup Γ}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {z : Γ} (hz : z ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = z := by
-  have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).2
-  have hz' : z ∈ (A : Set Γ) * (B : Set Γ) := hset ▸ hz
-  simpa [Set.mem_mul] using hz'
-
-omit [Finite Γ] in
 private lemma y7c_sq_eq_one_of_mem_center_map {L : Subgroup Γ} {x : Γ}
     (hx : x ∈ (Subgroup.center ↥L).map L.subtype)
     (hcard : Nat.card ↥(Subgroup.center ↥L) ∣ 2) : x * x = 1 := by
@@ -134,14 +116,14 @@ theorem y7c_swap_N_eq (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
   have hne' : K ≠ conjSub t K := Ne.symm hne
   have hconj : ∀ g : Γ, conjSub g (K ⊔ conjSub t K) = K ⊔ conjSub t K := by
     intro g
-    rw [y7c_conjSub_sup]
+    rw [conjSub_sup]
     have h1 : conjSub g K = K ∨ conjSub g K = conjSub t K :=
       y7c_conj_cases c hK hJK hne g
     have h2 : conjSub g (conjSub t K) = K ∨ conjSub g (conjSub t K) = conjSub t K := by
       have h := y7c_conj_cases c hK hJK hne (g * t)
       rwa [y7c_conjSub_mul] at h
     have hne2 : conjSub g K ≠ conjSub g (conjSub t K) := fun h =>
-      hne' (y7c_conjSub_injective g h)
+      hne' (G2Three.Sec1Proof.conjSub_injective g h)
     rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
     · exact absurd (h1.trans h2.symm) hne2
     · rw [h1, h2]
@@ -165,7 +147,7 @@ theorem y7c_swap_center_sq (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K
   have hN : Subgroup.normalClosure (J : Set Γ) = K ⊔ conjSub t K :=
     y7c_swap_N_eq c hK hJK hne
   have hc : ∀ a ∈ K, ∀ b ∈ conjSub t K, a * b = b * a :=
-    y7c_comm_of_components hK (y7c_isComponent_conjSub hK t) (Ne.symm hne)
+    RankThree.GF2n.Stroth80.comm_of_ne_component hK (y7c_isComponent_conjSub hK t) (Ne.symm hne)
   have hcZ : ∀ x ∈ (Subgroup.center ↥K).map K.subtype,
       ∀ y ∈ (Subgroup.center ↥(conjSub t K)).map (conjSub t K).subtype, x * y = y * x := by
     rintro x ⟨x', hx', rfl⟩ y ⟨y', hy', rfl⟩
@@ -184,7 +166,7 @@ theorem y7c_swap_center_sq (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K
   have hk'Kt : k' ∈ conjSub t K :=
     Subgroup.map_subtype_le (Subgroup.center ↥(conjSub t K)) hk'Zt
   have hKt : CFSG.IsComponent (conjSub t K) := y7c_isComponent_conjSub hK t
-  have hsq : conjSub t (conjSub t K) = K := y7c_conjSub_conjSub_of_sq c.t_sq K
+  have hsq : conjSub t (conjSub t K) = K := conjSub_self_conjSub_of_sq_one c.t_sq K
   have hJKt : J ≤ conjSub t K ⊔ conjSub t (conjSub t K) := by
     rw [hsq, sup_comm]; exact hJK
   have hneKt : conjSub t (conjSub t K) ≠ conjSub t K := by
@@ -209,13 +191,13 @@ theorem y7c_swap_card_N (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
   have hN : Subgroup.normalClosure (J : Set Γ) = K ⊔ conjSub t K :=
     y7c_swap_N_eq c hK hJK hne
   have hc : ∀ a ∈ K, ∀ b ∈ conjSub t K, a * b = b * a :=
-    y7c_comm_of_components hK (y7c_isComponent_conjSub hK t) (Ne.symm hne)
+    RankThree.GF2n.Stroth80.comm_of_ne_component hK (y7c_isComponent_conjSub hK t) (Ne.symm hne)
   have hcZ : ∀ x ∈ (Subgroup.center ↥K).map K.subtype,
       ∀ y ∈ (Subgroup.center ↥(conjSub t K)).map (conjSub t K).subtype, x * y = y * x := by
     rintro x ⟨x', hx', rfl⟩ y ⟨y', hy', rfl⟩
     exact hc x' x'.2 y' y'.2
   have hKt : CFSG.IsComponent (conjSub t K) := y7c_isComponent_conjSub hK t
-  have hsq : conjSub t (conjSub t K) = K := y7c_conjSub_conjSub_of_sq c.t_sq K
+  have hsq : conjSub t (conjSub t K) = K := conjSub_self_conjSub_of_sq_one c.t_sq K
   have hJKt : J ≤ conjSub t K ⊔ conjSub t (conjSub t K) := by
     rw [hsq, sup_comm]; exact hJK
   have hneKt : conjSub t (conjSub t K) ≠ conjSub t K := by

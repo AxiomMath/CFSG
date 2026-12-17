@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Th.TableSpec
 public import Certificates.Data.RouteP.Objects
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.GetElem
 
 public section
 
@@ -42,11 +43,6 @@ theorem epsPt_pos (tabs : Array Table) (p : Nat) {k : Nat} (hk : 0 < k) :
 
 @[expose] def epsLab (k : Nat) : Nat := if k = 0 then 0 else lowBit k
 
-theorem getElem!_map_range {α : Type} [Inhabited α] (f : Nat → α) {m k : Nat} (hk : k < m) :
-    ((List.range m).map f).toArray[k]! = f k := by
-  rw [getElem!_pos _ k (by simpa using hk)]
-  simp
-
 private theorem epsTree_loop (tabs : Array Table) (p q : Nat) :
     ∀ s,
       (List.range' 1 s).foldl
@@ -76,8 +72,8 @@ private theorem epsTree_loop (tabs : Array Table) (p q : Nat) :
       List.map_append]
     simp only [List.map_cons, List.map_nil, ← List.push_toArray]
     change (_, _, _, _) = ((_ : Array Nat).push (epsPt tabs p (s + 1)), _, _, _)
-    have g1 := getElem!_map_range (epsPt tabs p) (m := s + 1) hlt
-    have g2 := getElem!_map_range (epsPt tabs q) (m := s + 1) hlt
+    have g1 := get!_range_map (epsPt tabs p) (m := s + 1) hlt
+    have g2 := get!_range_map (epsPt tabs q) (m := s + 1) hlt
     unfold lowBit at g1 g2 hlt
     rw [g1, g2, epsPt_pos tabs p (Nat.succ_pos s), epsPt_pos tabs q (Nat.succ_pos s)]
     simp only [epsPar, epsLab, Nat.succ_ne_zero, ite_false, lowBit]
@@ -110,27 +106,27 @@ theorem epsTreeOK_of (tabs : Array Table)
     epsTreeOK tabs = true := by
   unfold epsTreeOK pairTreeOK
   rw [epsTreeData_eq]
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allIn_eq_true, List.size_toArray,
+  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, PK.mth_allIn_iff, List.size_toArray,
     List.length_map, List.length_range, Bool.or_eq_true, bne_iff_ne, ne_eq, and_assoc]
   refine ⟨trivial, trivial, trivial, trivial, by decide, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [getElem!_map_range _ (by decide : 0 < 2048), epsPt_zero]
-  · rw [getElem!_map_range _ (by decide : 0 < 2048), epsPt_zero]
+  · rw [get!_range_map _ (by decide : 0 < 2048), epsPt_zero]
+  · rw [get!_range_map _ (by decide : 0 < 2048), epsPt_zero]
   · intro k _ hk
-    rw [getElem!_map_range _ hk, getElem!_map_range _ hk]
+    rw [get!_range_map _ hk, get!_range_map _ hk]
     exact ⟨epsPt_lt tabs hlt (by decide) k, epsPt_lt tabs hlt (by decide) k⟩
   · intro k hk1 hk
     have hk0 : k ≠ 0 := by omega
     have hpar : k - 1 <<< lowBit k < k := sub_lowBit_lt (by omega)
-    rw [getElem!_map_range _ hk, getElem!_map_range _ hk, getElem!_map_range _ hk,
-      getElem!_map_range _ hk]
+    rw [get!_range_map _ hk, get!_range_map _ hk, get!_range_map _ hk,
+      get!_range_map _ hk]
     simp only [epsPar, epsLab, hk0, ite_false]
-    rw [getElem!_map_range _ (by omega : k - 1 <<< lowBit k < 2048),
-      getElem!_map_range _ (by omega : k - 1 <<< lowBit k < 2048),
+    rw [get!_range_map _ (by omega : k - 1 <<< lowBit k < 2048),
+      get!_range_map _ (by omega : k - 1 <<< lowBit k < 2048),
       ← epsPt_pos tabs 3 (by omega), ← epsPt_pos tabs 6 (by omega)]
     exact ⟨hpar, lowBit_lt k, rfl, rfl⟩
   · intro i _ hi j _ hj
-    rw [getElem!_map_range _ hi, getElem!_map_range _ hi, getElem!_map_range _ (by omega),
-      getElem!_map_range _ (by omega)]
+    rw [get!_range_map _ hi, get!_range_map _ hi, get!_range_map _ (by omega),
+      get!_range_map _ (by omega)]
     exact hd i hi j hj
 
 variable {G : Type*} [Group G]

@@ -10,6 +10,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 import CFSG.LargeExtraspecial.S5Gen2
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OrthogonalRank
 import CFSG.CGT.PushingUpLit.CGT6.EmbEndQuot
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_perfect_fixSubgroup_of_congr {T X : Type*} [Group T] [Group X]
       rw [CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
       exact hQ hq
     have hβ' : q ∈ fixSubgroup (MulAut.congr e a) := by rwa [hβ]
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e a] at hβ'
+    rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e a] at hβ'
     obtain ⟨y, hy, hyq⟩ := Subgroup.mem_map.mp hβ'
     have hqy : e.symm q = y := by
       rw [← hyq]
@@ -78,8 +79,8 @@ theorem perfect_leviB0 (_hK : Nat.card K = 2) :
     3 ∣ Nat.card (leviB0 K) := by
   have hq := isQuasisimple_leviB0 (K := K)
   have hq' : CFSG.Open.IsQuasisimple (leviB0 K) :=
-    CFSG.CGT.PushingUpLit.CGT6.EndQuot.isQuasisimple_iff_open _ |>.1 hq
-  refine ⟨CFSG.LargeExtraspecial.S5.commutator_eq_self_of_isQuasisimple hq', ?_⟩
+    S11.y10xA_fnd_iff_open _ |>.1 hq
+  refine ⟨AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq', ?_⟩
   have hmem : uE6Two (K := K) 2 ∈ leviB0 K := by
     rw [← range_phi0 (K := K)]
     refine ⟨zSL ![0, 1, 0], ?_⟩
@@ -171,7 +172,7 @@ theorem fixed_perfect_gf2E6 :
       CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e6 q hv
   have hK2 : Nat.card K = 2 := hKcard.trans hq
   obtain ⟨hp2, -⟩ :=
-    CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.primePower_card_two' hq
+    primePower_card_two hq
   let := hKfin
   have : CharP K 2 := by rw [← hp2]; exact hCharP
   let β : MulAut (adjointGroup .E6 K) := MulAut.congr eK a

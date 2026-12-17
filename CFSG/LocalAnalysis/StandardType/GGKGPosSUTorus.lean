@@ -107,14 +107,6 @@ theorem exists_pow_eq_one_ne_one [Finite F] {f : ℕ} (hF : Nat.card F = (2 ^ f)
 
 variable [Finite F] [CharP F 2] {f : ℕ}
 
-theorem unitaryInvolution_eq_self_of_pow_eq_one {p : ℕ} (hpq : p ∣ 2 ^ f - 1) {x : F}
-    (hx : x ^ p = 1) : unitaryInvolution F 2 f x = x := by
-  rw [unitaryInvolution_apply]
-  obtain ⟨m, hm⟩ := hpq
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  calc x ^ 2 ^ f = x ^ (2 ^ f - 1) * x := by rw [← pow_succ, Nat.sub_add_cancel h1]
-    _ = x := by rw [hm, pow_mul, hx, one_pow, one_mul]
-
 omit [Finite F] [CharP F 2] in
 theorem longTorusFun_lowIdx_eq_zpow {n : ℕ} (c : Fin (n / 2)) (ζ : F) (s : Fin n) :
     longTorusFun (lowIdx c) ζ s = ζ ^ weight n s c := by
@@ -160,7 +152,7 @@ theorem diagP_entries {p : ℕ} (hpq : p ∣ 2 ^ f - 1) {x : SU (unitaryInvoluti
     exact h
   refine ⟨hp, ?_⟩
   have hu := unitary_of_coe_eq_diagonal (σ := unitaryInvolution F 2 f) hd s
-  rw [unitaryInvolution_eq_self_of_pow_eq_one hpq hp] at hu
+  rw [RankThree.PartOne.CTP.unitaryInvolution_eq_self_of_pow_eq_one hpq hp] at hu
   exact eq_inv_of_mul_eq_one_right hu
 
 theorem exists_mem_diagP_longTorusFun (hF : Nat.card F = (2 ^ f) ^ 2) {p : ℕ} (hp : 0 < p)
@@ -171,7 +163,7 @@ theorem exists_mem_diagP_longTorusFun (hF : Nat.card F = (2 ^ f) ^ 2) {p : ℕ} 
     rintro rfl
     rw [zero_pow hp.ne'] at hζ
     exact zero_ne_one hζ
-  have he := unitaryInvolution_eq_self_of_pow_eq_one hpq hζ
+  have he := RankThree.PartOne.CTP.unitaryInvolution_eq_self_of_pow_eq_one hpq hζ
   let x := longTorus (unitaryInvolution F 2 f) hb ζ' he
   have hx : mat _ 6 x = diagonal (longTorusFun b ζ) :=
     coe_longTorus (unitaryInvolution F 2 f) hb hζ' he hζ0
@@ -293,7 +285,7 @@ theorem ggTorus_eq_diagSubgroup :
 theorem mem_ggTorus_of_actsAs_one {K : Type} [Group K] {D : UniversalRootDatum K} {x : K}
     (hx : ActsAs D x 1) : x ∈ ggTorus D :=
   Subgroup.mem_iInf.mpr fun γ => Subgroup.mem_iInf.mpr fun hγ => by
-    rw [mem_normalizer_iff_map_conj, hx γ hγ, map_one, one_apply_eq_self]
+    rw [sz32b_mem_normalizer_iff_map, hx γ hγ, map_one, one_apply_eq_self]
 
 variable {ν : GGWeyl (Unitary.rootDatum hF 6) →* SU (unitaryInvolution F 2 f) 6}
 
@@ -303,7 +295,7 @@ theorem conj_mem_diagSubgroup (hν : GGWeylLift (Unitary.rootDatum hF 6) ν)
     (hx : x ∈ diagSubgroup (unitaryInvolution F 2 f) 6) :
     ν w * x * (ν w)⁻¹ ∈ diagSubgroup (unitaryInvolution F 2 f) 6 := by
   rw [← ggTorus_eq_diagSubgroup hF] at hx ⊢
-  exact ggStdPos_conj_mem_ggTorus_of_actsAs hx (ggStdPos_actsAs_weylLift hν w)
+  exact conj_mem_ggTorus_of_actsAs hx (ggStdPos_actsAs_weylLift hν w)
 
 include hF in
 theorem conj_mem_diagP (hν : GGWeylLift (Unitary.rootDatum hF 6) ν)
@@ -436,7 +428,7 @@ theorem eq_one_of_mem_diagSubgroup (hν : GGWeylLift (Unitary.rootDatum hF 6) ν
   rw [← ggTorus_eq_diagSubgroup hF] at hw
   refine eq_one_of_forall_rootGroup_eq hext fun γ hγ => ?_
   rw [← ggStdPos_actsAs_weylLift hν w γ hγ]
-  exact mem_normalizer_iff_map_conj.mp (Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hw γ) hγ)
+  exact sz32b_mem_normalizer_iff_map.mp (Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hw γ) hγ)
 
 end Weyl
 

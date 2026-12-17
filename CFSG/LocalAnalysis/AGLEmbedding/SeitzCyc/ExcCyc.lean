@@ -14,6 +14,7 @@ import CFSG.HardMathSupport.Seitz.G2Noninner.Coordinator.Closed
 import CFSG.HardMathSupport.Seitz.G2Noninner.Coordinator.Handback
 import CFSG.HardMathSupport.Seitz.TrialityOdd.Outer.OddMain
 import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.OuterThreeAll
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem seitzExcOuterCycFor_of_three_geFive {P : LieTypeIndex → Prop}
     (h₃ : SeitzExcOuterCycForAt P PrimeRange.three)
     (h₅ : SeitzExcOuterCycForAt P PrimeRange.geFive) : SeitzExcOuterCycFor P := by
   have h : SeitzExcOuterCycForAt P PrimeRange.all :=
-    SeitzExcOuterCycForAt.union (fun _ _ hp hp2 _ _ => PrimeRange.eq_three_or_five_le hp hp2)
+    SeitzExcOuterCycForAt.union (fun _ _ hp hp2 _ _ => StandardType.tw3f_prime_three_or_five_le hp hp2)
       h₃ h₅
   exact SeitzPlanes.mono (fun _ _ _ hE => ⟨hE.1, hE.2.1, hE.2.2, trivial⟩) h
 

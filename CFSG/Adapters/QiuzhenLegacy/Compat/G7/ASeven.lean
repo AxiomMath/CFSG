@@ -32,24 +32,6 @@ theorem a7t_involution : BenderSuzuki.PFAppendixIII.IsInvolution a7t := by
   unfold BenderSuzuki.PFAppendixIII.IsInvolution
   constructor <;> decide
 
-theorem factorization_two_2520 :
-    (2520 : ℕ).factorization 2 = 3 := by
-  rw [show 2520 = 2 ^ 3 * 315 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-  rw [Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-
-lemma conj_mem_centralizer_conj
-    {G : Type*} [Group G] (g t x : G)
-    (hx : x ∈ Subgroup.centralizer ({t} : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  calc
-    (g * x * g⁻¹) * (g * t * g⁻¹) = g * (x * t) * g⁻¹ := by group
-    _ = g * (t * x) * g⁻¹ := by rw [hx]
-    _ = (g * t * g⁻¹) * (g * x * g⁻¹) := by group
-
 theorem a7t_centralizer_card :
     Nat.card (Subgroup.centralizer ({a7t} : Set A7)) = 24 := by
   let C : Subgroup (Equiv.Perm (Fin 7)) :=

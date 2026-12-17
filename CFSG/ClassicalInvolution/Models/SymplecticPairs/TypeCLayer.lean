@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCAdaptModel
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCAdapted
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCGeneration
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,17 +29,6 @@ theorem pairEmbed_injective (hab : a ≠ b) : Function.Injective (pairEmbed K ha
 theorem range_pairEmbed (hab : a ≠ b) :
     (pairEmbed K hab).range = suppGroup (coords a ∪ coords b) := by
   rw [pairEmbed, range_spEmbed, range_pairMap]
-
-theorem exists_ne_ne (hn : 3 ≤ n) (a b : Fin n) : ∃ c : Fin n, c ≠ a ∧ c ≠ b := by
-  have : ∃ c : ℕ, c < 3 ∧ c ≠ a.val ∧ c ≠ b.val := by
-    by_cases h0 : 0 ≠ a.val ∧ 0 ≠ b.val
-    · exact ⟨0, by omega, h0.1, h0.2⟩
-    · by_cases h1 : 1 ≠ a.val ∧ 1 ≠ b.val
-      · exact ⟨1, by omega, h1.1, h1.2⟩
-      · exact ⟨2, by omega, by omega, by omega⟩
-  obtain ⟨c, hc, hca, hcb⟩ := this
-  exact ⟨⟨c, by omega⟩, fun h => hca (by simpa using congrArg Fin.val h),
-    fun h => hcb (by simpa using congrArg Fin.val h)⟩
 
 theorem injective_comp_pairEmbed (hn : 3 ≤ n) (hab : a ≠ b) {Q : Type*} [Group Q]
     (ψ : StatedSp n K →* Q) (hψ : ψ.ker ≤ Subgroup.center (StatedSp n K)) :
@@ -94,12 +85,6 @@ theorem mem_sup_stdPlane_iff (hab : a ≠ b) {v : Fin n ⊕ Fin n → K} :
       · by_cases hb : t ∈ coords b
         · simp [ha, hb]
         · simp [ha, hb, hv t (by simp [ha, hb])]
-
-theorem parClosed_union_coords (a b : Fin n) : ParClosed (coords a ∪ coords b) := by
-  intro t ht
-  rcases ht with ht | ht
-  · exact Or.inl (parClosed_coords a t ht)
-  · exact Or.inr (parClosed_coords b t ht)
 
 theorem mulVec_mem_sup_stdPlane (hab : a ≠ b) {c : StatedSp n K}
     (hc : c ∈ suppGroup (coords a ∪ coords b)) {u : Fin n ⊕ Fin n → K}
@@ -210,7 +195,7 @@ theorem planeGroup_not_le_center (hn : 2 ≤ n) {P : Submodule K (Fin n ⊕ Fin 
     rw [hg]
     exact ⟨_, ⟨A, rfl⟩, by simp⟩
   have hcent : longBlock K n ⟨0, by omega⟩ A ∈ Subgroup.center (StatedSp n K) :=
-    mem_center_of_conj_mem_center (hle hmem)
+    mem_center_of_conj (hle hmem)
   have h1 : longBlock K n ⟨0, by omega⟩ A = 1 :=
     eq_one_of_mem_center_of_mem_suppGroup hcent (isSupp_longBlock _ A)
       (t := Sum.inl (⟨1, by omega⟩ : Fin n)) (by
@@ -248,7 +233,7 @@ theorem exists_pair_plane_not_commute (h2 : (2 : K) ≠ 0)
     rw [form_single_right]
     simp [Pi.single_apply, eq_comm]
   have huw : form u w = 1 := by
-    rw [hu, hw, form_smul_right, form_add_left, form_add_right, form_add_right, hfa, hfa, hfa, hfa]
+    rw [hu, hw, form_smul_right, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hfa, hfa, hfa, hfa]
     simp [hab, hab.symm]
     field_simp
     norm_num
@@ -332,7 +317,7 @@ theorem false_of_orth_planes_rank_two {P Q H : Submodule K (Fin 2 ⊕ Fin 2 → 
     trivial
   obtain ⟨p, hp, q, hq, hpq⟩ := Submodule.mem_sup.1 h1
   have h0 : form h h' = 0 := by
-    rw [← hpq, form_add_right, hHP h hmem p hp, hHQ h hmem q hq, add_zero]
+    rw [← hpq, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hHP h hmem p hp, hHQ h hmem q hq, add_zero]
   rw [h0] at hhh'
   exact zero_ne_one hhh'
 
@@ -347,37 +332,6 @@ theorem isPerfect_statedSp_of_four_le [Finite K] (h4 : 4 ≤ Nat.card K) :
   obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
     (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
   exact ⟨s, hs⟩
-
-theorem mem_center_of_forall_commutator_mem_center {G : Type*} [Group G]
-    (hperf : Group.IsPerfect G) {w : G} (h : ∀ g : G, ⁅w, g⁆ ∈ Subgroup.center G) :
-    w ∈ Subgroup.center G := by
-  have key : ∀ a b : G, w * ⁅a, b⁆ = ⁅a, b⁆ * w := by
-    intro a b
-    have ha : w * a * w⁻¹ = a * ⁅w, a⁆ := by
-      calc w * a * w⁻¹ = ⁅w, a⁆ * a := by simp only [commutatorElement_def]; group
-        _ = a * ⁅w, a⁆ := (Subgroup.mem_center_iff.1 (h a) a).symm
-    have hb : w * b * w⁻¹ = b * ⁅w, b⁆ := by
-      calc w * b * w⁻¹ = ⁅w, b⁆ * b := by simp only [commutatorElement_def]; group
-        _ = b * ⁅w, b⁆ := (Subgroup.mem_center_iff.1 (h b) b).symm
-    have e : w * ⁅a, b⁆ * w⁻¹ = ⁅w * a * w⁻¹, w * b * w⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    have e2 : w * ⁅a, b⁆ * w⁻¹ = ⁅a, b⁆ := by
-      rw [e, ha, hb, (commutator_mul_central (h b)).2, (commutator_mul_central (h a)).1]
-    calc w * ⁅a, b⁆ = (w * ⁅a, b⁆ * w⁻¹) * w := by group
-      _ = ⁅a, b⁆ * w := by rw [e2]
-  have hle : ⁅(⊤ : Subgroup G), ⊤⁆ ≤ Subgroup.centralizer {w} := by
-    refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    rw [hx]
-    exact key a b
-  rw [← commutator_def, Group.isPerfect_def.1 hperf] at hle
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := Subgroup.mem_centralizer_iff.1 (hle (Subgroup.mem_top g)) w rfl
-  exact this.symm
 
 theorem neg_one_eq_torusHom : (-1 : SL(2, K)) = torusHom K (-1) := by
   apply Subtype.ext
@@ -433,7 +387,7 @@ theorem not_forall_commutator_longInv_mul_mem_center [Finite K] (h2 : (2 : K) �
     ¬ ∀ g : StatedSp n K,
       ⁅longInv K n i * longInv K n j, g⁆ ∈ Subgroup.center (StatedSp n K) := by
   intro h
-  have hw := mem_center_of_forall_commutator_mem_center (isPerfect_statedSp_of_four_le h4) h
+  have hw := comm_central_mem_center (isPerfect_statedSp_of_four_le h4) h
   obtain ⟨c, hci, hcj⟩ := exists_ne_ne hr i j
   have hsupp : longInv K n i * longInv K n j ∈ suppGroup (coords i ∪ coords j) :=
     mul_mem (longInv_mem_suppGroup (Or.inl rfl)) (longInv_mem_suppGroup (Or.inr rfl))
@@ -472,7 +426,7 @@ theorem eq_two_of_central_image [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.
     simp only [commutatorElement_def]
     group
   rw [e] at h3
-  exact mem_center_of_conj_mem_center h3
+  exact mem_center_of_conj h3
 
 end Central
 
@@ -480,21 +434,9 @@ section BlockPairs
 
 variable {i j : Fin n}
 
-theorem shortBlock_range_le_suppGroup (hij : i ≠ j) :
-    (shortBlock K hij).range ≤ suppGroup (coords i ∪ coords j) :=
-  le_sup_left.trans (shortBlock_sup_longBlock_eq_suppGroup hij).le
-
 theorem longBlock_range_le_suppGroup_right (hij : i ≠ j) :
     (longBlock K n j).range ≤ suppGroup (coords i ∪ coords j) :=
   le_sup_right.trans (shortBlock_sup_longBlock_eq_suppGroup hij).le
-
-theorem shortGroupNeg_le_suppGroup (hij : i ≠ j) :
-    shortGroupNeg K hij ≤ suppGroup (coords i ∪ coords j) := by
-  rintro _ ⟨x, hx, rfl⟩
-  have hw : planeWeyl K n j ∈ suppGroup (coords i ∪ coords j) :=
-    longBlock_range_le_suppGroup_right hij ⟨weylMat K, rfl⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  exact mul_mem (mul_mem hw (shortBlock_range_le_suppGroup hij hx)) (inv_mem hw)
 
 theorem exists_symplecticBlockStandardPair_short_comp {Y : Type} [Group Y] (hij : i ≠ j)
     (φ : ↥(suppGroup (coords i ∪ coords j) : Subgroup (StatedSp n K)) →* Y)
@@ -507,11 +449,11 @@ theorem exists_symplecticBlockStandardPair_short_comp {Y : Type} [Group Y] (hij 
   rcases hS with rfl | rfl
   · have h := symplecticBlockStandardPair_longShort (K := K) hij
     have h' := symplecticBlockStandardPair_subgroupOf
-      (sup_le hL (shortBlock_range_le_suppGroup hij)) h
+      (sup_le hL (shortBlock_range_le hij)) h
     exact ⟨_, symplecticBlockStandardPair_map h' φ hφ⟩
   · have h := symplecticBlockStandardPair_shortGroupNeg (K := K) hij
     have h' := symplecticBlockStandardPair_subgroupOf
-      (sup_le hL (shortGroupNeg_le_suppGroup hij)) h
+      (sup_le hL (shortGroupNeg_le hij)) h
     exact ⟨_, symplecticBlockStandardPair_map h' φ hφ⟩
 
 end BlockPairs

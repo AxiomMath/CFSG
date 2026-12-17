@@ -30,7 +30,7 @@ theorem φ_mem_zpowers_of_comm {g : G} (hg : g ∈ ruH M.T)
       ({M.φ ⟨M.b5el, M.b5el_mem_H⟩} : Set SigmaL2F4)) = 5 := by
     rw [Nat.card_congr (Equiv.subtypeEquivRight fun g =>
       (Subgroup.mem_centralizer_singleton_iff).trans (commute_iff_eq g _))]
-    exact (Nat.card_eq_fintype_card).trans (Sigma.card_centralizer_five _ hprops)
+    exact (Nat.card_eq_fintype_card).trans (CertificateChecks.Batch17033.card_centralizer_five_1 _ hprops)
   have hle : Subgroup.zpowers (M.φ ⟨M.b5el, M.b5el_mem_H⟩) ≤
       Subgroup.centralizer ({M.φ ⟨M.b5el, M.b5el_mem_H⟩} : Set SigmaL2F4) := by
     rw [Subgroup.zpowers_le]
@@ -110,7 +110,7 @@ theorem ker_ψF1 : M.ψF1.ker = M.Ygrp.subgroupOf M.F1 := by
 
 theorem card_range_ψF1 : Nat.card M.ψF1.range = 20 := by
   have h := Subgroup.card_ker_mul_card_range M.ψF1
-  rw [M.ker_ψF1, card_subgroupOf_of_le M.Y_le_F1, M.card_Y, M.card_F1] at h
+  rw [M.ker_ψF1, GH74.GLS.TwoThin.card_subgroupOf_eq M.Y_le_F1, M.card_Y, M.card_F1] at h
   have h' : 2 ^ 10 * Nat.card M.ψF1.range = 2 ^ 10 * 20 := by
     rw [h]
     norm_num
@@ -166,7 +166,7 @@ theorem isPGroup_Y : IsPGroup 2 M.Ygrp :=
 
 theorem F1_le_normalizer_Y :
     M.F1 ≤ Subgroup.normalizer (M.Ygrp : Set G) :=
-  fun _ hf => mem_normalizer_of_conj_mem fun _ hx => M.F1_conj_Y hf hx
+  fun _ hf => A4.mem_normalizer_of_conj_mem fun _ hx => M.F1_conj_Y hf hx
 
 theorem pCoreOf_F1 : pCoreOf 2 M.F1 = M.Ygrp := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

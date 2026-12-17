@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNaturalThreeCases
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Shapes
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5ZResTrans
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclDirect
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -32,7 +33,7 @@ theorem s168e3_s15_ne_three_of_sl_three_sum_three
   intro hs
   have hL3 : IsL3 ↥(lBar V₀ V hV L) 1 :=
     s16k_isLn_of_isSLn (by norm_num) hrow.1
-  have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) := isSimpleGroup_of_isL3 hL3
+  have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) := s168e3_isSimpleGroup_of_isL3 hL3
   have hcard : Nat.card (lBar V₀ V hV L) = 168 := card_eq_of_isL3 hL3
   have hthree : 3 ∣ Nat.card (lBar V₀ V hV L) := by
     rw [hcard]

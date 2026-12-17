@@ -10,14 +10,6 @@ namespace CFSG.KD.G24Lin
 open CFSG.Quasithin.St84.G24LE CFSG.Quasithin.St84.G24MF CFSG.KC.G24Lin
 open CFSG.Quasithin.H.Q13 (om)
 
-theorem andL {a b : Bool} (h : (a && b) = true) : a = true := by
-  rw [Bool.and_eq_true] at h
-  exact h.1
-
-theorem andR {a b : Bool} (h : (a && b) = true) : b = true := by
-  rw [Bool.and_eq_true] at h
-  exact h.2
-
 theorem lin733012_kR1 : ∀ x, (quadRows 8 2)[quadRowKey x]? = some x := by decide +kernel
 
 theorem lin733012_kC1 : ∀ x, (quadCols 8 2)[quadColKey x]? = some x := by decide +kernel
@@ -101,8 +93,8 @@ theorem quad1Check_ok : quad1Check () = true := by
     yq1.chars DQ1 (by rw [l10, List.length_finRange]) (by rw [l11, l2])
     (by rw [List.length_finRange, l2]; exact lin733012_m1)
     (by rw [List.length_finRange]; exact lin733012_k1)
-    (andL lin733012_p1)
-    (by rw [List.length_finRange, l2]; exact (andR lin733012_p1))
+    (Bool.and_elim_left lin733012_p1)
+    (by rw [List.length_finRange, l2]; exact (Bool.and_elim_right lin733012_p1))
     (by rw [List.length_finRange, l1, l2]; exact lin733012_q1)
 
 theorem quad2Check_ok : quad2Check () = true := by
@@ -117,8 +109,8 @@ theorem quad2Check_ok : quad2Check () = true := by
     pq2.chars yq2.chars DQ2 (by rw [l12, List.length_finRange]) (by rw [l13, l4])
     (by rw [List.length_finRange, l4]; exact lin733012_m2)
     (by rw [List.length_finRange]; exact lin733012_k2)
-    (andL lin733012_p2)
-    (by rw [List.length_finRange, l4]; exact (andR lin733012_p2))
+    (Bool.and_elim_left lin733012_p2)
+    (by rw [List.length_finRange, l4]; exact (Bool.and_elim_right lin733012_p2))
     (by rw [List.length_finRange, l3, l4]; exact lin733012_q2)
 
 theorem commCheck_ok : commCheck () = true := by
@@ -131,8 +123,8 @@ theorem commCheck_ok : commCheck () = true := by
     commK pcm.chars ycm.chars DC (by rw [l14, List.length_finRange]) (by rw [l15, l6])
     (by rw [List.length_finRange, l6]; exact lin733012_mc)
     (by rw [List.length_finRange]; exact lin733012_kc)
-    (andL lin733012_pc)
-    (by rw [List.length_finRange, l6]; exact (andR lin733012_pc))
+    (Bool.and_elim_left lin733012_pc)
+    (by rw [List.length_finRange, l6]; exact (Bool.and_elim_right lin733012_pc))
     (by rw [List.length_finRange, l5, l6]; exact lin733012_c)
 
 theorem ext2Check_ok : ext2Check () = true := by
@@ -145,8 +137,8 @@ theorem ext2Check_ok : ext2Check () = true := by
     ext2K pe2.chars ye2.chars DE (by rw [l16, l9]) (by rw [l17, l8])
     (by rw [l9, l8]; exact lin733012_me)
     (by rw [l9]; exact lin733012_ke)
-    (andL lin733012_pe)
-    (by rw [l9, l8]; exact (andR lin733012_pe))
+    (Bool.and_elim_left lin733012_pe)
+    (by rw [l9, l8]; exact (Bool.and_elim_right lin733012_pe))
     (by rw [l9, l8, l7]; exact lin733012_e)
 
 theorem linEqCheck_ok : linEqCheck () = true := by

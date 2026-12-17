@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmBlockGTwo
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmBlockGDet
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmBlockGSupp
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
 
 public section
 
@@ -33,7 +34,7 @@ theorem TBJOmData.exists_mem_specialBlock_conj (Δ : TBJOmData Q p A r)
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) :=
     Finite.of_injective (fun g : V ≃ₗ[K] V => (g : V → V)) DFunLike.coe_injective
-  obtain ⟨N, hN, e, hNe⟩ := exists_odd_pow_pow_two_eq_one w
+  obtain ⟨N, hN, e, hNe⟩ := exists_odd_pow_two_elt w
   set n : V ≃ₗ[K] V := w ^ N with hn_def
   have hn_orth : n ∈ orthDerived Q := by
     rw [hn_def]

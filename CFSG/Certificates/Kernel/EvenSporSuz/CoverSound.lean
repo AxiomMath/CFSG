@@ -52,9 +52,6 @@ theorem ofMt_negM : ofMt negM = -1 := by
 
 variable (G : GenSys) (h : G.valid = true)
 
-theorem evalU_append (a b : List ℕ) : G.evalU h (a ++ b) = G.evalU h a * G.evalU h b := by
-  simp only [GenSys.evalU, List.map_append, List.prod_append]
-
 theorem letterU_mul_succ (i : ℕ) : G.letterU h (2 * i) * G.letterU h (2 * i + 1) = 1 := by
   apply Units.ext
   rw [Units.val_mul, GenSys.val_letterU, GenSys.val_letterU, ← ofMt_mulM, Units.val_one]
@@ -88,7 +85,7 @@ theorem evalU_invRev (w : List (Fin gcS × Bool)) :
   | cons l w ih =>
     have e : FreeGroup.invRev (l :: w) = FreeGroup.invRev w ++ [(l.1, !l.2)] := by
       simp [FreeGroup.invRev]
-    rw [e, wordCodes_append, evalU_append, ih]
+    rw [e, wordCodes_append, GenSys.evalU_append, ih]
     simp only [wordCodes, GenSys.evalU, List.map_cons, List.map_nil, List.prod_cons,
       List.prod_nil, mul_one, mul_inv_rev]
     rw [letterU_flip G h l]
@@ -96,8 +93,8 @@ theorem evalU_invRev (w : List (Fin gcS × Bool)) :
 theorem evalU_commWord (u v : List (Fin gcS × Bool)) :
     G.evalU h (wordCodes (commWord u v)) =
       ⁅G.evalU h (wordCodes u), G.evalU h (wordCodes v)⁆ := by
-  rw [commWord, wordCodes_append, wordCodes_append, wordCodes_append, evalU_append, evalU_append,
-    evalU_append, evalU_invRev, evalU_invRev, commutatorElement_def]
+  rw [commWord, wordCodes_append, wordCodes_append, wordCodes_append, GenSys.evalU_append, GenSys.evalU_append,
+    GenSys.evalU_append, evalU_invRev, evalU_invRev, commutatorElement_def]
 
 theorem eval_eq_oneM_iff (w : List ℕ) : G.eval w = oneM ↔ G.evalU h w = 1 := by
   constructor

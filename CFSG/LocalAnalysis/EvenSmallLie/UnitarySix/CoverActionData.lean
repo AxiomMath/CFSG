@@ -1,10 +1,8 @@
 module
 
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.Certificates.WordSubgroup
 public meta import CFSG.LieType.Multipliers.U62Bridge
-public meta import CFSG.LieType.Multipliers.U62Kernel
 public meta import CFSG.LieType.Multipliers.U62Data
 public meta import CFSG.LieType.Multipliers.U62Action
 public meta import CFSG.LieType.Multipliers.CoverWords
@@ -33,13 +31,5 @@ open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.U62 CFSG.CosetTable CFSG.
 @[expose] def obsWordA' : List (Fin 5 × Bool) := substWord deltaWords obsWordA
 
 @[expose] def obsWordB' : List (Fin 5 × Bool) := substWord deltaWords obsWordB
-
-theorem deltaRel_check : deltaRelCheck = true :=
-  Certificates.certificate3143.1
-
-theorem obs_check :
-    ∃ (E : Type) (_ : Group E) (ψ : PG 5 coverWs →* E),
-      ∀ u ∈ obsMoveWords, ψ (PresentedGroup.mk _ (FreeGroup.mk u)) ≠ 1 :=
-  Certificates.certificate3143.2
 
 end CFSG.EvenSmallLie.UnitarySix

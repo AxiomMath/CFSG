@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.SporCov.Census
 public import CFSG.Certificates.Kernel.SporCov.Cover
 public import CFSG.Certificates.Kernel.SporCov.P3Cover
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PcSylow
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,8 +13,6 @@ namespace CFSG.KD.SporCov
 
 open CFSG.KC.SporCov CFSG.StandardType.SporadicShape
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PcSylow
-
-theorem lt_of_blt {a b : ℕ} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
 
 theorem nthN_cons_succ (a : ℕ) (l : List ℕ) (i : ℕ) : nthN (a :: l) (i + 1) = nthN l i := rfl
 
@@ -218,10 +218,10 @@ theorem cover_of_census [Finite G] {p : ℕ} (hp : p.Prime) (S : Subgroup G)
     rw [hinv, conj_pow, hE.2 e heE, mul_one, mul_inv_cancel]
   have hx1 : g⁻¹ * e * g ≠ 1 := by
     rw [hinv]
-    exact conj_ne_one he1
+    exact ksm_sig_ne_one he1
   obtain ⟨y, hy, hy1, hyg⟩ := hcen _ hxS hxp hx1
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨g * (g⁻¹ * e * g) ^ m * g⁻¹, ?_, conj_ne_one hy1, hyg _ (isConj_iff.2 ⟨g, rfl⟩)⟩
+  refine ⟨g * (g⁻¹ * e * g) ^ m * g⁻¹, ?_, ksm_sig_ne_one hy1, hyg _ (isConj_iff.2 ⟨g, rfl⟩)⟩
   have e3 : g * (g⁻¹ * e * g) * g⁻¹ = e := by group
   rw [← conj_zpow, e3]
   exact zpow_mem heE m

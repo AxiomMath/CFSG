@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.UFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,7 +16,7 @@ theorem lemma_28_8_L (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h
     (hs : Setup G x y L J a Py P w) : InducesInner y L ∧ y ∉ cSec L := by
   have hFB := hs.hFB
   have hcfg := hFB.cfg
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two hcfg.hy
+  have hy1 := mul_self_of_orderOf_eq_two hcfg.hy
   have hnotcs : y ∉ cSec L := fun h =>
     hs.hnfy (inducesFAut_of_mem_cSec hcfg.simple hcfg.hx hcfg.hL.1 hcfg.hL.2.1 h)
   refine ⟨?_, hnotcs⟩
@@ -56,7 +57,7 @@ theorem lemma_28_8_L (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h
     rw [e1, e2]
     calc w⁻¹ * w⁻¹ = (w * w)⁻¹ := by group
       _ = x⁻¹ := by rw [hs.hww]
-      _ = x := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_orderOf_eq_two hcfg.hx)
+      _ = x := inv_eq_of_mul_eq_one_right (mul_self_of_orderOf_eq_two hcfg.hx)
   have huy : u * y = y * u := by rw [hu]; exact mem_centralizer_singleton_iff.mp hs.hu_cy
   have hJu : IsIntrinsic y (conjugate J u) := isIntrinsic_conjugate huy.symm hcfg.hJ
   have hxJt : x ∈ Jt y := by

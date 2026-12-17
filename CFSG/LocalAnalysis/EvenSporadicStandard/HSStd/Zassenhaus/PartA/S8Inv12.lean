@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Inv2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,7 +30,7 @@ theorem Cen_ne_top (hb : PAB G L t E W z) (a : PA5 L t E z) : Cen a.ub ≠ ⊤ :
   intro h
   have hs := hb.setting.1.simple
   have hna := hb.setting.1.nonabelian
-  have hc : center G = ⊥ := center_eq_bot_of_simple hs hna
+  have hc : center G = ⊥ := sd_center_eq_bot_of_simple hs hna
   have : a.ub ∈ center G := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -56,9 +60,9 @@ theorem M1Γ_le_K : a.M₁.subgroupOf (Cen a.ub) ≤ K := by
 theorem M1_qs : CFSG.IsQuasisimple ↥a.M₁ := by
   obtain ⟨f, hf, hker⟩ := a.M₁_cover
   have hP : Group.IsPerfect ↥a.M₁ := Subgroup.isPerfect_iff.2 a.M₁_perf
-  haveI := s8_A6_simple
+  haveI := isSimpleGroup_alt6
   exact (isQuasisimple_iff_of_surjective hP f hf hker).2
-    (isQuasisimple_of_isSimpleGroup s8_A6_nonab).1
+    (isQuasisimple_of_isSimpleGroup LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian).1
 
 theorem M1K_qs : CFSG.IsQuasisimple ↥(M1K a K) :=
   isQuasisimple_of_mulEquiv (M1K_equiv hb a hK hcj hall).symm (M1_qs hb a hK hcj hall)

@@ -12,11 +12,6 @@ section Layer
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem layer_le_normalizer_of_isComponentOf {a : Subgroup G} (ha : IsComponentOf a ⊤) :
-    Layer.subgroup G ≤ Subgroup.normalizer (a : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Layer.component_le ha)).mp
-    (Layer.normal_component ha)
-
 theorem map_conj_sSup_of_isComponentOf {S : Set (Subgroup G)} (hS : ∀ a ∈ S, IsComponentOf a ⊤)
     {g : G} (hg : g ∈ Layer.subgroup G) :
     (sSup S).map (MulAut.conj g).toMonoidHom = sSup S := by
@@ -88,8 +83,8 @@ theorem exists_isComponentOf_ge_of_le_sSup {x : G} (hx : x ∈ Layer.subgroup G)
         exact hprod
       have hcomap := Subgroup.map_le_iff_le_comap.mp hmap
       rwa [Subgroup.comap_map_eq_self_of_injective C.subtype_injective] at hcomap
-    have hasub : IsSubnormal (a.subgroupOf C) ⊤ := Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain ha.2.1 Subgroup.IsSubnormal.top).subgroupOf)
+    have hasub : IsSubnormal (a.subgroupOf C) ⊤ := IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib ha.2.1 Subgroup.IsSubnormal.top).subgroupOf)
     have hTE : sSup S' ≤ Layer.subgroup G :=
       sSup_le fun b hb => Layer.component_le (hS'comp b hb)
     have hTnormal : ((sSup S').subgroupOf (Layer.subgroup G)).Normal := by
@@ -102,8 +97,8 @@ theorem exists_isComponentOf_ge_of_le_sSup {x : G} (hx : x ∈ Layer.subgroup G)
       exact IsSubnormal.step hTE hTnormal
         (IsSubnormal.step le_top Subgroup.normal_subgroupOf (IsSubnormal.refl ⊤))
     have hTlocalsub : IsSubnormal ((sSup S').subgroupOf C) ⊤ :=
-      Components.chain_of_mathlib_subnormal
-        ((Components.mathlib_subnormal_of_chain hTsub Subgroup.IsSubnormal.top).subgroupOf)
+      IsSubnormal.of_mathlib
+        ((IsSubnormal.mathlib hTsub Subgroup.IsSubnormal.top).subgroupOf)
     have hpairJoin : sSup ({a.subgroupOf C, (sSup S').subgroupOf C} : Set (Subgroup C)) =
         a.subgroupOf C ⊔ (sSup S').subgroupOf C := by simp
     have hpairSub : ∀ s ∈ ({a.subgroupOf C, (sSup S').subgroupOf C} : Set (Subgroup C)),

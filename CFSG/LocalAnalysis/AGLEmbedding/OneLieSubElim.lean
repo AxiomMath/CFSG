@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieConfig
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieTorusFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0Ident
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0Norm
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -113,7 +114,7 @@ theorem isComponentOf_map_nclIn (hc : D1OneLieCompetitorData p P M H R Rbar K R�
     with hR₁b
   set A : Subgroup (MulAut K) := R₁b.map (MulAut.conjNormal (H := K)) with hA
   have hR₁bker : R₁b ⊓ (MulAut.conjNormal (H := K)).ker = ⊥ := by
-    rw [ker_conjNormal_eq_centralizer, eq_bot_iff]
+    rw [ker_conjNormal, eq_bot_iff]
     rintro _ ⟨⟨r, hr, rfl⟩, hrC⟩
     have hmem : (r : G) ∈ R₁ ⊓ d1PlusCore p H K := ⟨Subgroup.mem_subgroupOf.mp hr, ⟨r, hrC, rfl⟩⟩
     rw [hc.inf_eq_bot, Subgroup.mem_bot] at hmem

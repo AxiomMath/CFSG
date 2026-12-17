@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.A3L3.Glue
 public import CFSG.Milestones.ASVolI.A3L3.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,33 +21,10 @@ open scoped Pointwise
     exact Subtype.ext (hker h h.2 hh))).trans
     (MulEquiv.subgroupCongr (by rw [← MonoidHom.map_range, Subgroup.range_subtype]))
 
-theorem burnsideA315y_card_map_of_ker {G Y : Type} [Group G] [Group Y] (f : G →* Y)
-    (H : Subgroup G) (hker : ∀ h ∈ H, f h = 1 → h = 1) : Nat.card ↥(H.map f) = Nat.card ↥H :=
-  (Nat.card_congr (burnsideA315y_equivMap f H hker).toEquiv).symm
-
-theorem burnsideA315y_relIndex_map_dvd {G Y : Type} [Group G] [Group Y] (f : G →* Y)
-    {H K : Subgroup G} (hHK : H ≤ K) : (H.map f).relIndex (K.map f) ∣ H.relIndex K := by
-  let fK : ↥K →* ↥(K.map f) :=
-    (f.comp K.subtype).codRestrict (K.map f) (fun k => ⟨k, k.2, rfl⟩)
-  have hfK : Function.Surjective fK := by
-    rintro ⟨_, k, hk, rfl⟩
-    exact ⟨⟨k, hk⟩, rfl⟩
-  have h1 : (H.map f).subgroupOf (K.map f) = (H.subgroupOf K).map fK := by
-    ext ⟨y, hy⟩
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subgroup.mem_map]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hHK hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
-    · rintro ⟨⟨x, hxK⟩, hx, hxy⟩
-      exact ⟨x, Subgroup.mem_subgroupOf.mp hx, congrArg Subtype.val hxy⟩
-  show ((H.map f).subgroupOf (K.map f)).index ∣ (H.subgroupOf K).index
-  rw [h1]
-  exact Subgroup.index_map_dvd _ hfK
-
 theorem burnsideA315y_relIndex_inf_odd {Γ : Type} [Group Γ] {S C N : Subgroup Γ} (hSC : S ≤ C)
     (hNC : N ≤ C) (hCN : C ≤ Subgroup.normalizer (N : Set Γ)) (hS : ¬ 2 ∣ S.relIndex C) :
     ¬ 2 ∣ (S ⊓ N).relIndex N := by
-  have h1 : S.relIndex (N ⊔ S) = S.relIndex N := burnsideA315x_relIndex_sup (hSC.trans hCN)
+  have h1 : S.relIndex (N ⊔ S) = S.relIndex N := LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer (hSC.trans hCN)
   have h2 : S.relIndex (N ⊔ S) ∣ S.relIndex C :=
     Dvd.intro _ (Subgroup.relIndex_mul_relIndex S (N ⊔ S) C le_sup_right (sup_le hNC hSC))
   have h3 : (S ⊓ N).relIndex N = S.relIndex N := Subgroup.inf_relIndex_right S N
@@ -63,7 +43,7 @@ theorem burnsideA315y_card_eq_two_pow {Γ : Type} [Group Γ] [Finite Γ] {Q N : 
     intro h0
     rw [h0, zero_mul] at h1
     exact Nat.card_pos.ne' h1.symm
-  rw [hk, ← h1, Nat.factorization_mul hm0 (pow_ne_zero _ two_ne_zero), Finsupp.add_apply,
+  rw [hk, ← h1, Nat.factorization_mul hm0 (pow_ne_zero _ two_ne_zero), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, zero_add]
 
@@ -170,12 +150,12 @@ theorem c_K₀_ker {k : ↥M.Γ} (hk : k ∈ M.K₀) (h1 : M.c k = 1) : k = 1 :=
   burnsideA315y_equivMap M.c M.K₀ (fun _ hk h1 => M.c_K₀_ker hk h1)
 
 theorem card_K : Nat.card ↥M.K = Nat.card ↥M.K₀ :=
-  burnsideA315y_card_map_of_ker M.c M.K₀ (fun _ hk h1 => M.c_K₀_ker hk h1)
+  card_map_injOn M.c M.K₀ (fun _ hk h1 => M.c_K₀_ker hk h1)
 
 theorem K_le_L : M.K ≤ M.L := Subgroup.map_mono fun _ hk => hk.1
 
 theorem relIndex_L_dvd : M.L.relIndex M.c.range ∣ M.Γ₁.index := by
-  have h := burnsideA315y_relIndex_map_dvd M.c (le_top : M.Γ₁ ≤ ⊤)
+  have h := k32_relIndex_map_dvd M.c (le_top : M.Γ₁ ≤ ⊤)
   rw [Subgroup.relIndex_top_right, ← MonoidHom.range_eq_map] at h
   exact h
 
@@ -253,7 +233,7 @@ theorem scalar_mem_D₀ {σ : ↥M.Γ} {μ : Fˣ}
   intro h _
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, hσ]
-  exact (burnsideA315y_scalar_comm μ _).symm
+  exact (km4_scalar_comm μ _).symm
 
 theorem S_inf_centralizer :
     M.S ⊓ Subgroup.centralizer (M.K : Set X) = (M.S₀ ⊓ (M.D₀ ⊓ M.C₁)).map M.c := by
@@ -297,11 +277,11 @@ theorem sylow_facts [Finite F] [Finite X] {p : ℕ} [Fact p.Prime]
     obtain ⟨e⟩ := hK
     rw [← M.card_K, Nat.card_congr e.toEquiv, burnsideA315y_card_SL2]
   constructor
-  · rw [M.S_inf_K, burnsideA315y_card_map_of_ker M.c _ (fun s hs => M.c_S₀_ker (Subgroup.mem_inf.mp hs).1), h1,
+  · rw [M.S_inf_K, card_map_injOn M.c _ (fun s hs => M.c_S₀_ker (Subgroup.mem_inf.mp hs).1), h1,
       M.card_K]
-  · rw [M.S_inf_centralizer, burnsideA315y_card_map_of_ker M.c _ (fun s hs => M.c_S₀_ker (Subgroup.mem_inf.mp hs).1), h2,
-      S, burnsideA315y_card_map_of_ker M.c _ (fun s hs => M.c_S₀_ker hs), h3, M.card_C₁, he22, hK₀,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+  · rw [M.S_inf_centralizer, card_map_injOn M.c _ (fun s hs => M.c_S₀_ker (Subgroup.mem_inf.mp hs).1), h2,
+      S, card_map_injOn M.c _ (fun s hs => M.c_S₀_ker hs), h3, M.card_C₁, he22, hK₀,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
 
 theorem sylow_inn [Finite F] {P : Type} [Group P] [Finite P]
     (M : burnsideA315y_Model F (MulAut P))
@@ -316,7 +296,7 @@ theorem sylow_inn [Finite F] {P : Type} [Group P] [Finite P]
   · change ¬ 2 ∣ (M.S.comap MulAut.conj).relIndex ⊤
     rw [Subgroup.relIndex_top_right, Subgroup.index_comap, ← hL]
     have h2 : M.S.relIndex M.L ∣ M.S₀.relIndex M.Γ₁ :=
-      burnsideA315y_relIndex_map_dvd M.c (M.S₀_le_C₁.trans M.C₁_le_Γ₁)
+      k32_relIndex_map_dvd M.c (M.S₀_le_C₁.trans M.C₁_le_Γ₁)
     have h3 : M.S₀.relIndex M.C₁ * M.C₁.relIndex M.Γ₁ = M.S₀.relIndex M.Γ₁ :=
       Subgroup.relIndex_mul_relIndex _ _ _ M.S₀_le_C₁ M.C₁_le_Γ₁
     intro h4

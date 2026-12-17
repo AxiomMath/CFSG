@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S34GA
 public import CFSG.Quasithin.MS93.S43FFF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -134,15 +136,15 @@ theorem false_of_star_four_flat (hb : 2 < critDist (puAmalgam h.le))
       (MulAut.conj (l * t)).toMonoidHom := by
     have h1 : (ZM (puAmalgam h.le) α).map (MulAut.conj t).toMonoidHom = ZM _ α := by
       rw [← zm_smul, htα]
-    rw [zm_smul, ← map_conj_map_conj, h1]
+    rw [zm_smul, ← Subgroup.map_conj_map_conj, h1]
   set α'' := l • α with hα''
   have hlγ : l • γ = γ := (mem_stab _).mp (ltil_le_stab h γ hl)
   have hZα'' : ¬ ZM (puAmalgam h.le) α'' ≤ Qv _ α := by
     rw [hZl]
     exact hgα
-  have hα''M : IsMVtx (puAmalgam h.le) α'' := (isMVtx_smul _ l α).mpr hα
+  have hα''M : IsMVtx (puAmalgam h.le) α'' := (PU.isMVtx_smul _ l α).mpr hα
   have hdα''γ : (puAmalgam h.le).treeGraph.dist α'' γ = 2 := by
-    rw [hα'', ← hlγ, dist_smul, hdαγ]
+    rw [hα'', ← hlγ, PU.dist_smul, hdαγ]
   have hdα''α : (puAmalgam h.le).treeGraph.dist α'' α = 4 := by
     have hle := dist_triangle (puAmalgam h.le) α'' γ α
     rw [hdα''γ, hdγα] at hle
@@ -163,7 +165,7 @@ theorem false_of_star_four_flat (hb : 2 < critDist (puAmalgam h.le))
   have hcomm : ⁅Vv (puAmalgam h.le) α, ZM (puAmalgam h.le) α''⁆ ≤
       ZM (puAmalgam h.le) α ⊔ ZM (puAmalgam h.le) γ := by
     refine (Subgroup.commutator_mono hVγ le_rfl).trans ?_
-    rw [hα'', zm_smul, ← map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ γ
+    rw [hα'', zm_smul, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ γ
       (ltil_le_stab h γ hl)), ← Subgroup.map_commutator]
     rintro _ ⟨x, hx, rfl⟩
     have hxB := hQZB hx
@@ -188,8 +190,8 @@ theorem false_of_star_four_flat (hb : 2 < critDist (puAmalgam h.le))
     omega
   have hcn : stab (puAmalgam h.le) α ≤
       Subgroup.normalizer (centerOf (Vv (puAmalgam h.le) α) : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_inf (stab_le_normalizer_vv h α)
-      (le_normalizer_centralizer (stab_le_normalizer_vv h α))
+    le_normalizer_inf' (stab_le_normalizer_vv h α)
+      (le_normalizer_centralizer_of_le_normalizer (stab_le_normalizer_vv h α))
   have hVL := commutator_vv_ltil_le_of_gen h hα hαβ hZβ hZα'' hcn (hcomm.trans hcen)
   have hβH : ¬ IsMVtx (puAmalgam h.le) (geo (puAmalgam h.le) α α' 1) := by
     rw [← isMVtx_iff_of_adj _ hαβ]

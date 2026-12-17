@@ -17,20 +17,6 @@ namespace TwelveTwentyThree
 variable {M V₀ V : Subgroup G}
 
 omit [Finite G] in
-theorem le_conjClosure (M L : Subgroup G) : L ≤ UC22.conjClosure M L := by
-  intro z hz
-  have hle : L.map (MulAut.conj (1 : G)).toMonoidHom ≤ UC22.conjClosure M L :=
-    le_iSup₂_of_le (f := fun K (_ : K ∈ UC22.conjSetOf M L) => K) _ ⟨1, M.one_mem, rfl⟩ le_rfl
-  exact hle ⟨z, hz, by simp⟩
-
-omit [Finite G] in
-theorem conjClosure_le {M L : Subgroup G} (hLM : L ≤ M) : UC22.conjClosure M L ≤ M := by
-  refine iSup₂_le fun K hK => ?_
-  obtain ⟨x, hx, rfl⟩ := hK
-  rintro _ ⟨z, hz, rfl⟩
-  simpa [MulAut.conj_apply] using M.mul_mem (M.mul_mem hx (hLM hz)) (M.inv_mem hx)
-
-omit [Finite G] in
 theorem le_normalizer_conjClosure (M L : Subgroup G) :
     M ≤ normalizer (UC22.conjClosure M L : Set G) := by
   have key : ∀ g ∈ M, ∀ w ∈ UC22.conjClosure M L, g * w * g⁻¹ ∈ UC22.conjClosure M L := by
@@ -224,7 +210,7 @@ theorem xCond1218_conjClosure {D : Data G} (h : Hyp125 D V₀ V) (hV₀ : V₀ �
 omit [Finite G] in
 theorem barSub_conjClosure_ne_bot (hV : IsElemAbelian 2 V) {L : Subgroup G}
     (hL1 : barSub V₀ V hV L ≠ ⊥) : barSub V₀ V hV (UC22.conjClosure M L) ≠ ⊥ := by
-  exact fun h0 => hL1 (le_bot_iff.1 (h0 ▸ barSub_mono V₀ V hV (le_conjClosure M L)))
+  exact fun h0 => hL1 (le_bot_iff.1 (h0 ▸ barSub_mono V₀ V hV (InS3.Campbell340.le_conjClosure_self M L)))
 
 end TwelveTwentyThree
 
@@ -283,5 +269,24 @@ theorem twelve_twentyThree_three_two (D : Data G) (hx : DataExt D)
     (TwelveTwentyThree.xCond1218_conjClosure h hV₀ hLM hLq _) (by rw [hmax]; exact hmk)
 
 end Certified
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ : Subgroup G} {V : Subgroup G} {K₀ : Subgroup G}
+
+public theorem s15_ThreeC_barSub_conj_eq {W₀ : Subgroup G} (hV : IsElemAbelian 2 V)
+    (hMs : D.M ≤ stabTil W₀ V) (hK : K₀ ≤ D.M) {m : G} (hm : m ∈ D.M) :
+    barSub W₀ V hV (conjSubgroup K₀ m) =
+      (barSub W₀ V hV K₀).map
+        (MulAut.conj (actTil W₀ V hV ⟨m⁻¹, hMs (D.M.inv_mem hm)⟩)).toMonoidHom :=
+  TwelveTwentyThree.barSub_map_conj (V₀ := W₀) (V := V) hV (hK.trans hMs) (hMs (D.M.inv_mem hm))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

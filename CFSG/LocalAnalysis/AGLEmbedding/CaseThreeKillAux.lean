@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -47,10 +48,6 @@ theorem mem_sup_centralizer_of_pow {p : ℕ} (hp : p.Prime) {K : Subgroup X} [K.
 
 end Inner
 
-theorem not_dvd_card_outer_of_quotient {K : Type*} [Group K] [Group.IsPerfect K] {p : ℕ}
-    (h : ¬ p ∣ Nat.card (Outer (K ⧸ Subgroup.center K))) : ¬ p ∣ Nat.card (Outer K) :=
-  fun hd => h (hd.trans (Subgroup.card_dvd_of_injective _ (centerQuotient_outer_injective K)))
-
 section Uniform
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime] {R : Sylow p X}
@@ -63,7 +60,7 @@ theorem not_le_of_le_sup_centralizer (h : ReducedNongeneration p X R X₀) {K : 
   have hp : p.Prime := Fact.out
   set T : Subgroup X := (R : Subgroup X) ⊓ K
   have hT2 : 2 ≤ Open.pRank p T :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (R.isPGroup.to_le inf_le_left) hnc
+    LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (R.isPGroup.to_le inf_le_left) hnc
   have hCR : Subgroup.centralizer (K : Set X) ≤ (R : Subgroup X) :=
     IsPGroup.le_sylow_of_normal hCp R
   have hRle : (R : Subgroup X) ≤ T ⊔ ((R : Subgroup X) ⊓ Subgroup.centralizer (T : Set X)) := by

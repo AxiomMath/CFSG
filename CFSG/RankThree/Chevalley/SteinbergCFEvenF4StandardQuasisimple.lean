@@ -45,6 +45,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -154,7 +156,7 @@ theorem xUnit_mem_parabolicLeviUnipotent {i : Fin τ.rank} (hi : i ∈ A) (c : K
     rw [← pinnedX_single]
     exact Subgroup.subset_closure ⟨c, rfl⟩
   exact Subgroup.mem_iSup_of_mem (Pi.single i 1) (Subgroup.mem_iSup_of_mem
-    (single_mem_parabolicPosRoots hi) hx)
+    (SeitzReduction.f4Desc_single_mem_parabolicPosRoots hi) hx)
 
 theorem le_subsystemTorus_of_le_subsystemBorel {M : Subgroup (ModGL τ K)}
     (hnorm : subsystemGroup τ K A ≤ Subgroup.normalizer (M : Set (ModGL τ K)))
@@ -218,7 +220,7 @@ theorem le_subsystemTorus_of_le_subsystemBorel {M : Subgroup (ModGL τ K)}
       have hmem : (-Pi.single i 1 : Fin τ.rank → ℤ) ∈
           (fun α => w₀ • α) '' parabolicPosRoots τ A := by
         rw [hw₀img]
-        exact ⟨_, single_mem_parabolicPosRoots hi, rfl⟩
+        exact ⟨_, SeitzReduction.f4Desc_single_mem_parabolicPosRoots hi, rfl⟩
       obtain ⟨β, hβ, hβi⟩ := hmem
       have hyc : yUnit τ K i c ∈ rootSubgroup τ K (-Pi.single i 1) := by
         rw [← pinnedX_neg_single]
@@ -573,9 +575,6 @@ theorem F4_adjacent_lengths : ∀ i j : Fin Tag.F4.rank, ((i : ℕ) + 1 = j ∨ 
   revert i j
   decide
 
-theorem units_eq_one_of_sq_eq_one_of_charTwo [CharP K 2] {u : Kˣ} (h : u ^ 2 = 1) : u = 1 :=
-  Units.ext (CharTwo.sq_injective (by simpa using congrArg Units.val h))
-
 theorem eq_one_of_torus_equations_12 {G : Type*} [CommGroup G] (hsq : ∀ x : G, x ^ 2 = 1 → x = 1)
     {a b : G} (e1 : a ^ 2 * (b ^ 2)⁻¹ = 1) (e2 : a⁻¹ * b ^ 2 = 1) : a = 1 ∧ b = 1 := by
   have h2 : a = b ^ 2 := inv_mul_eq_one.1 e2
@@ -634,7 +633,7 @@ theorem center_subsystemGroup_F4_eq_bot [CharP K 2] {J : Set (Fin Tag.F4.rank)}
         rw [pinnedX_single, pinnedX_single]
         exact h2)
     exact Units.ext h3
-  have hsq : ∀ x : Kˣ, x ^ 2 = 1 → x = 1 := fun x hx => units_eq_one_of_sq_eq_one_of_charTwo hx
+  have hsq : ∀ x : Kˣ, x ^ 2 = 1 → x = 1 := fun x hx => units_eq_one_of_sq_eq_one hx
   have hin : ∀ k : Fin 4, (k : ℕ) ∈ Fin.val '' J → (k : Fin Tag.F4.rank) ∈ J := fun k hk =>
     (hmemJ k).2 hk
   have hout : ∀ k : Fin 4, (k : ℕ) ∉ Fin.val '' J → s k = 1 := fun k hk =>
@@ -695,7 +694,7 @@ theorem even_F4_connected_standard_root_groups_quasisimple (K : Type) [Field K] 
       Subgroup.center (subsystemGroup .F4 K J) = ⊥ ∧ IsSimpleGroup (subsystemGroup .F4 K J) ∧
         ∃ a b : subsystemGroup .F4 K J, a * b ≠ b * a) := by
   classical
-  have hperf := isPerfect_subsystemGroup (τ := .F4) (A := J) (exists_finset_card_four hK)
+  have hperf := isPerfect_subsystemGroup (τ := .F4) (A := J) (exists_finset_card_four_of_le hK)
   have hnt := nontrivial_subsystemGroup (τ := .F4) (K := K) hJ
   have hdich : ∀ M : Subgroup (subsystemGroup .F4 K J), M.Normal →
       M ≤ Subgroup.center (subsystemGroup .F4 K J) ∨ M = ⊤ := fun M hM => by

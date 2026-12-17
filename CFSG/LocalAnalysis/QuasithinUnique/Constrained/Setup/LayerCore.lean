@@ -12,15 +12,6 @@ namespace CFSG.QuasithinUnique.Setup.Layer
 
 open CFSG.Quasithin CFSG.QuasithinUnique.Setup CFSG.Quasithin.B6
 
-theorem kerIn_top_normal {H : Type*} [Group H] (M : Subgroup H) : (kerIn M ⊤).Normal :=
-  ⟨fun x hx g b _ => by
-    have h := hx (b * g) (Subgroup.mem_top _)
-    have e : b * (g * x * g⁻¹) * b⁻¹ = b * g * x * (b * g)⁻¹ := by group
-    rw [e]; exact h⟩
-
-instance instNormalKerInTop {H : Type*} [Group H] (M : Subgroup H) : (kerIn M ⊤).Normal :=
-  kerIn_top_normal M
-
 variable {H : Type*} [Group H] [Finite H]
 
 theorem core_isFitting_radical_and_residual_perfect {T M : Subgroup H}
@@ -59,7 +50,7 @@ theorem core_isFitting_radical_and_residual_perfect {T M : Subgroup H}
   have hnil : Group.IsNilpotent ↥(kerIn M ⊤) := (Group.isNilpotent_congr e).2 hnil'
   have hodd : Odd (Nat.card ↥(kerIn M ⊤)) := by
     rw [Nat.card_congr e.toEquiv]; exact hodd'
-  have hCn := kerIn_top_normal M
+  have hCn := MinParabolic.instNormalKerIn M
   have hKns : ¬ Group.IsSolvable ↥(oddResidualPreimage H) := by
     intro hKs
     obtain ⟨L, hL, hLn, hLK, -⟩ := hsimple hns

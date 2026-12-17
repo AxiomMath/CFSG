@@ -8,6 +8,8 @@ import CFSG.Goldschmidt.Steps.G52
 import CFSG.LocalAnalysis.WeakClosure81.SecU1ElemAbelianPair
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.Quasithin.Vol2.Ch11SecU1Aux
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +29,7 @@ theorem exists_inCalEi_not_le_centralizer_of_oddTorus {L : Subgroup G}
     ∃ K : Subgroup G, InCalEi i T A K ∧ ¬ K ≤ Subgroup.centralizer {z} := by
   obtain ⟨P, -, hPp, hP2, hPn, hPc⟩ := hb
   have hzc : z ∈ L ⊓ Subgroup.centralizer {b} :=
-    ⟨hzL, le_centralizer_of_isElemAbelian hA hbA hzA⟩
+    ⟨hzL, ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hbA hzA⟩
   have hPz := hPc z hzc hz2 hzb
   have hτP : tA T A ≤ Subgroup.normalizer (P : Set G) :=
     (tauOf_le_centralizer hO2 hbA).trans hPn
@@ -80,7 +82,7 @@ theorem exists_inCalEi_not_le_centralizer_of_sigmaFacts {L : Subgroup G} (h : Se
   have := h.inner_solvable z hzL hz2
   have : Group.IsSolvable ↥L₀ :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hL₀z)
-  exact not_isSolvable_of_simple hnab this
+  exact q_not_solvable_of_simple hnab this
 
 theorem exists_conj_inCalEi_not_le_centralizer {L : Subgroup G} (h : SecU1.Setting L)
     {T : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hO2 : pCoreOf 2 (⊤ : Subgroup G) = ⊥) {z : G}
@@ -101,7 +103,7 @@ theorem exists_conj_inCalEi_not_le_centralizer {L : Subgroup G} (h : SecU1.Setti
     obtain ⟨l, -, hl⟩ := h.inner_conj x hxL z hzL (hord x hxA hx1) hz2
     obtain ⟨g, hgT, hgx⟩ := exists_conj_le_eq hT hzT hA hxA hl
     have hzA : z ∈ A1b.conjSub g A := hgx ▸ mem_conjSub_of_mem hxA
-    have hy2 : orderOf (g * y * g⁻¹) = 2 := by rw [orderOf_conj']; exact hord y hyA hy1
+    have hy2 : orderOf (g * y * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hord y hyA hy1
     have hzy : z ≠ g * y * g⁻¹ := fun he => hxy (conj_injective (hgx.trans he))
     obtain ⟨K, hK, hKz⟩ := exists_inCalEi_not_le_centralizer_of_oddTorus hO2 hT hgT
       (isElemAbelian_conjSub hA g) hzA hzL hz2 (mem_conjSub_of_mem hyA) hzy
@@ -117,7 +119,7 @@ theorem exists_conj_inCalEi_not_le_centralizer {L : Subgroup G} (h : SecU1.Setti
   have hb₃L : g * b * g⁻¹ ∉ L := fun hm => hbL (by
     have := hLn.conj_mem _ hm g⁻¹
     simpa [mul_assoc] using this)
-  have hb₃2 : orderOf (g * b * g⁻¹) = 2 := by rw [orderOf_conj']; exact hord b hbA (hne1 b hbA hbL)
+  have hb₃2 : orderOf (g * b * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hord b hbA (hne1 b hbA hbL)
   have hA' := isElemAbelian_conjSub hA g
   rcases h.outer _ hb₃L hb₃2 with hδ | hσ
   · obtain ⟨K, hK, hKz⟩ := exists_inCalEi_not_le_centralizer_of_oddTorus hO2 hT hgT hA' hzA hzL hz2

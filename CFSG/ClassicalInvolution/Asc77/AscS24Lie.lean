@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7HLayer
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameAlpha
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -86,7 +87,7 @@ theorem oddQuotMk_involution' (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     secComponentHom_ker_le_center (normalizesLayer_exactFamily hΩ.conjInvariant) D j
   have hmem : oddQuotMk c ⟨w, hwC⟩ ∈ R.map ψ := hmod ▸ oddQuotMk_mem_modOdd hwE hwC
   obtain ⟨r, hrR, hr⟩ := hmem
-  have hcw := isCentralInvolution_of_isClassicalMember hw
+  have hcw := IsClassicalMember.isCentralInvolution hw
   have hcent : ∀ s ∈ R, ψ r * ψ s = ψ s * ψ r := by
     intro s hs
     have hsm : ψ s ∈ modOdd c (exactCore c N) := hmod ▸ ⟨s, hs, rfl⟩

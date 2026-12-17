@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L28AutThree
 import CFSG.LocalAnalysis.AGLEmbedding.SUPairCommute
 import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFive
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -20,26 +24,6 @@ open CFSG.Quasithin.F6.L28Res
 open scoped commutatorElement
 
 namespace SolvNone
-
-private theorem mul_conj_mul_inv_l28 {K : Type*} [Group K] (φ : MulAut K) (k : K) :
-    φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
-
-private theorem exists_pow_orderOf_three_l28 {K : Type*} [Group K] {t : K} (ht : t ^ 9 = 1)
-    (ht1 : t ≠ 1) : ∃ n : ℕ, orderOf (t ^ n) = 3 ∧ t ^ n ≠ 1 := by
-  have hdvd : orderOf t ∣ 3 ^ 2 := orderOf_dvd_of_pow_eq_one (by simpa using ht)
-  obtain ⟨i, hi, hti⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
-  interval_cases i
-  · exact absurd (orderOf_eq_one_iff.mp (by simpa using hti)) ht1
-  · refine ⟨1, by simpa using hti, by simpa using ht1⟩
-  · refine ⟨3, ?_, ?_⟩
-    · rw [orderOf_pow' t (by norm_num), hti]
-      norm_num
-    · intro h
-      have := orderOf_dvd_of_pow_eq_one h
-      rw [hti] at this
-      norm_num at this
 
 theorem exists_mem_sylow_orderOf_nine_of_l28 {q : TauCeti.PrimePower}
     {d : TauCeti.ValidLieTypeIndex} (hq2 : q.p = 2) (hq3 : q.exponent = 3) (hd : d.1 = .A 1 q)
@@ -140,7 +124,7 @@ theorem le_normalizer_sylow_of_l28 {q : TauCeti.PrimePower} {d : TauCeti.ValidLi
     have hfix : ∀ t ∈ (T : Subgroup ↥N), w t = t := by
       intro t ht
       have hc : ι (w t * t⁻¹) ∈ W := by
-        rw [map_mul, map_inv, ← mul_conj_mul_inv_l28]
+        rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
         have h1 : ι t * w⁻¹ * (ι t)⁻¹ ∈ W :=
           (mem_normalizer_iff.mp (hWnorm (hTY₀' t ht)) w⁻¹).mp (W.inv_mem hwW)
         have h2 : w * ι t * w⁻¹ * (ι t)⁻¹ = w * (ι t * w⁻¹ * (ι t)⁻¹) := by group
@@ -159,7 +143,7 @@ theorem le_normalizer_sylow_of_l28 {q : TauCeti.PrimePower} {d : TauCeti.ValidLi
     intro y hy t ht
     have hyk : y k ∈ W₀ := by
       show ι (y k) ∈ W
-      rw [← mul_conj_mul_inv_l28]
+      rw [← Fischer.mul_conj_mul_inv]
       exact (mem_normalizer_iff.mp (hWnorm hy) (ι k)).mp hkW₀
     have hykT : y k ∈ (T : Subgroup ↥N) := hW₀T hyk
     have hyk1 : y k ≠ 1 := fun h => hk1 (by simpa using congrArg y.symm h)
@@ -259,11 +243,11 @@ theorem le_centralizer_of_l28 {q : TauCeti.PrimePower} {d : TauCeti.ValidLieType
     constructor
     · rintro ⟨t, ht, rfl⟩
       refine ⟨y t, hYT y hy t ht, ?_⟩
-      rw [mul_conj_mul_inv_l28]
+      rw [Fischer.mul_conj_mul_inv]
     · rintro ⟨t, ht, hzt⟩
       have hy' : y⁻¹ ∈ Y₀.map θ := Subgroup.inv_mem _ hy
       refine ⟨y⁻¹ t, hYT y⁻¹ hy' t ht, ?_⟩
-      have h1 := mul_conj_mul_inv_l28 y⁻¹ t
+      have h1 := Fischer.mul_conj_mul_inv y⁻¹ t
       rw [hzt, inv_inv] at h1
       rw [← h1]
       group
@@ -288,7 +272,7 @@ theorem le_centralizer_of_l28 {q : TauCeti.PrimePower} {d : TauCeti.ValidLieType
     have ht1' : t ≠ 1 := by rintro rfl; exact ht1 (map_one ι)
     have hxt' : x t = t := by
       apply hιinj
-      rw [← mul_conj_mul_inv_l28]
+      rw [← Fischer.mul_conj_mul_inv]
       exact hxt
     obtain ⟨n, hn3, -⟩ := exists_pow_orderOf_three_l28 (hdT.pow_nine_eq_one ht) ht1'
     have hstab : x ∈ MulAction.stabilizer (MulAut ↥N) (t ^ n) := by
@@ -350,30 +334,6 @@ theorem eq_range_inl_or_inr {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
       exact Nat.eq_of_mul_eq_mul_left hpos h2
     exact absurd this h1
 
-private theorem map_conj_eq_of_mem_normalizer_l28 {Y : Type*} [Group Y] {H : Subgroup Y} {n : Y}
-    (hn : n ∈ normalizer (H : Set Y)) : H.map (MulAut.conj n).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact (mem_normalizer_iff.mp hn j).mp hj
-  · intro hx
-    refine ⟨n⁻¹ * x * n, (mem_normalizer_iff.mp hn _).mpr (by simpa [mul_assoc] using hx), ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_conj_mul_l28 {Y : Type*} [Group Y] (H : Subgroup Y) (a b : Y) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem mem_normalizer_of_map_conj_eq {Y : Type*} [Group Y] [Finite Y] {H : Subgroup Y}
-    {n : Y} (h : H.map (MulAut.conj n).toMonoidHom = H) : n ∈ normalizer (H : Set Y) :=
-  Subgroup.mem_normalizer_fintype fun x hx => by
-    rw [← h]
-    exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
 variable {Y : Type} [Group Y] [Finite Y]
 
 theorem factor_normalizes_of_l28 {q : TauCeti.PrimePower} {d : TauCeti.ValidLieTypeIndex}
@@ -392,7 +352,7 @@ theorem factor_normalizes_of_l28 {q : TauCeti.PrimePower} {d : TauCeti.ValidLieT
   have hNX : Nonempty (N ≃* (TauCeti.CFSGIndex.lie d).Group) := by
     obtain ⟨f⟩ := hLX
     exact ⟨(Subgroup.subgroupOfEquivOfLe hLY₁).trans f⟩
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal (R.subtype hRY₁) N
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal (R.subtype hRY₁) N
   have hmemT : ∀ g : ↥Y₁, g ∈ (T : Subgroup N).map N.subtype ↔ (g : Y) ∈ (R : Subgroup Y) ⊓ L := by
     intro g
     rw [hT, Sylow.coe_subtype, Subgroup.mem_inf, Subgroup.mem_subgroupOf, hN,
@@ -443,7 +403,7 @@ theorem factor_le_centralizer_of_l28 {q : TauCeti.PrimePower} {d : TauCeti.Valid
   have hNX : Nonempty (N ≃* (TauCeti.CFSGIndex.lie d).Group) := by
     obtain ⟨f⟩ := hLX
     exact ⟨(Subgroup.subgroupOfEquivOfLe hLY₁).trans f⟩
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal (R.subtype hRY₁) N
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal (R.subtype hRY₁) N
   have hTY₀ : (T : Subgroup N).map N.subtype ≤ Y₀.subgroupOf Y₁ := by
     rw [hT]
     intro g hg
@@ -625,7 +585,7 @@ theorem threeFourSolvThreeLTwoEightSq_holds : ThreeFourSolvThreeLTwoEightSq := b
     Subgroup.map_injective (MulAut.conj y).injective h
   set Y₁ : Subgroup Y := normalizer (K₁ : Set Y) with hY₁
   have hY₁iff : ∀ y : Y, y ∈ Y₁ ↔ K₁.map (MulAut.conj y).toMonoidHom = K₁ := fun y =>
-    ⟨map_conj_eq_of_mem_normalizer_l28, mem_normalizer_of_map_conj_eq⟩
+    ⟨SolvNone.map_conj_eq_of_mem_normalizer_l28, SolvNone.mem_normalizer_of_map_conj_eq⟩
   have hswap : ∀ y : Y, y ∉ Y₁ → K₁.map (MulAut.conj y).toMonoidHom = K₂ ∧
       K₂.map (MulAut.conj y).toMonoidHom = K₁ := by
     intro y hy
@@ -638,7 +598,7 @@ theorem threeFourSolvThreeLTwoEightSq_holds : ThreeFourSolvThreeLTwoEightSq := b
     rw [h2, (hY₁iff y).mp hy]
   have hsq : ∀ y : Y, y ∉ Y₁ → y ^ 2 ∈ Y₁ := by
     intro y hy
-    rw [hY₁iff, pow_two, map_conj_mul_l28, (hswap y hy).1, (hswap y hy).2]
+    rw [hY₁iff, pow_two, map_conj_mul_eq, (hswap y hy).1, (hswap y hy).2]
   have h3Y₁ : ∀ y : Y, (∃ n : ℕ, y ^ 3 ^ n = 1) → y ∈ Y₁ := by
     rintro y ⟨n, hn⟩
     by_contra hy
@@ -658,7 +618,7 @@ theorem threeFourSolvThreeLTwoEightSq_holds : ThreeFourSolvThreeLTwoEightSq := b
     rw [← hcomm₁₂ a ha b hb, mul_inv_cancel_right]
     exact ha
   have hY₁N₂ : Y₁ ≤ normalizer (K₂ : Set Y) := fun y hy =>
-    mem_normalizer_of_map_conj_eq (hY₁K₂ y hy)
+    SolvNone.mem_normalizer_of_map_conj_eq (hY₁K₂ y hy)
   have hO2σ : (CFSG.pCore 2 I₀).map σ ≤ C := (map_pCore_two_le_pCoreOf σ hσs).trans hO2
   have hJ3 : ∀ x ∈ J, x ^ 3 ∈ C := cube_mem_of_pCoreOf_le σ hσs hO2 hb
   by_cases hD : σ.range ≤ Y₁
@@ -706,14 +666,14 @@ theorem threeFourSolvThreeLTwoEightSq_holds : ThreeFourSolvThreeLTwoEightSq := b
     rw [← hs₁]
     exact Subgroup.map_mono inf_le_right
   have hs2T₁ : T₁.map (MulAut.conj (s * s)).toMonoidHom = T₁ := by
-    apply map_conj_eq_of_mem_normalizer_l28
+    apply SolvNone.map_conj_eq_of_mem_normalizer_l28
     refine Subgroup.mem_normalizer_fintype fun t ht => hN₁ (s * s) ⟨Y₀.mul_mem hsY₀ hsY₀, ?_⟩ t ht
     rw [← pow_two]
     exact hsq s hsY₁
   have hsT : T.map (MulAut.conj s).toMonoidHom = T := by
-    rw [hTdef, Subgroup.map_sup, ← hT₂, hT₂, ← map_conj_mul_l28, hs2T₁, sup_comm]
+    rw [hTdef, Subgroup.map_sup, ← hT₂, hT₂, ← map_conj_mul_eq, hs2T₁, sup_comm]
   have hsN : Subgroup.zpowers s ≤ normalizer (T : Set Y) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_of_map_conj_eq hsT)
+    Subgroup.zpowers_le.mpr (SolvNone.mem_normalizer_of_map_conj_eq hsT)
   have hT₁p : IsPGroup 3 T₁ := R.isPGroup.to_le inf_le_left
   have hT₂p : IsPGroup 3 T₂ := hT₁p.map _
   have hT₂N : T₂ ≤ normalizer (T₁ : Set Y) := fun b hb => Subgroup.mem_normalizer_fintype

@@ -74,7 +74,7 @@ theorem fniUni_good_block (hn : 1 ≤ n) (hd : 3 ≤ d) (h : UnitaryFieldData 2 
     exact (uTransport h hd1).injective.eq_iff.symm
   have hcomp : CFSG.Open.IsComponentOf (JP.map (uTransport h hd1).toMonoidHom)
       (fixSubgroup (primeFormConjHom h (idGram K d) A')) := by
-    have := CFSG.isComponentOf_map_mulEquiv (uTransport h hd1) hJP
+    have := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (uTransport h hd1) hJP
     rwa [hfix] at this
   have _H := primaryData_toLin' h hA hp hp2 hAc
   obtain ⟨a, hLeq⟩ := exists_good_block_of_component hq A' rfl _H _ hcomp
@@ -286,7 +286,7 @@ theorem fniUni_not_mem_of_line {m : ℕ} {E : Type} [Field E] (h : UnitaryFieldD
         exact hf g ⟨glMap σ (ι (t : GL (Fin m) E)), hσmem _ (hmem t t.2)⟩ rfl
       exact hJp.trans h1
     obtain ⟨z0, hz0⟩ :=
-      (l154_projMk_eq_iff (StatedSU d (2 ^ n) K) ⟨ι t', ht'SU⟩
+      (cuq2b_projMk_eq_iff (StatedSU d (2 ^ n) K) ⟨ι t', ht'SU⟩
         ⟨glMap σ (ι (t : GL (Fin m) E)), hσmem _ (hmem t t.2)⟩).1 hJp'
     refine ⟨⟨t', ht'⟩, z0⁻¹, ?_, ?_⟩
     · rw [hcongr]
@@ -359,7 +359,7 @@ theorem fniUni_not_mem_sl2 {F : Type} [Field F] [Finite F] (hF2 : (2 : F) = 0)
         exact hf g ⟨glMap σ (ι t), hσmem _ (hmem t)⟩ rfl
       exact hJp.trans h1
     obtain ⟨z0, hz0⟩ :=
-      (l154_projMk_eq_iff (StatedSU d (2 ^ n) K) ⟨ι t', ht'SU⟩
+      (cuq2b_projMk_eq_iff (StatedSU d (2 ^ n) K) ⟨ι t', ht'SU⟩
         ⟨glMap σ (ι t), hσmem _ (hmem t)⟩).1 hJp'
     refine ⟨t', z0⁻¹, ?_, ?_⟩
     · rw [hcongr]
@@ -465,7 +465,7 @@ theorem fniUni_neg_su [Finite K] (h : UnitaryFieldData 2 n K) (σ : K ≃+* K)
   · refine ⟨E, instE, finE, hcardE, hsimple, hna, e₀, ?_⟩
     rintro ⟨φ, hφcl, hind⟩
     have hq : ¬(r + 1 = 3 ∧ 2 ^ k = 2) := fun hc => hnq (Prod.ext hc.1 hc.2)
-    have hE : UnitaryFieldData 2 k E := unitaryFieldData_of_card hk1 hcardE
+    have hE : UnitaryFieldData 2 k E := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hk1 hcardE
     have hI := RecipeFieldSU.ggRawInnField_unitary hE hcardE (by omega : 3 ≤ r + 1) hq
       (p := 3) (by norm_num)
     obtain ⟨hmul, hinv, hconj, -⟩ := hI hsimple hna
@@ -672,7 +672,7 @@ theorem fniUni_neg_sl2 [Finite K] (h : UnitaryFieldData 2 n K) (σ : K ≃+* K)
       rw [e1, hz]
       simp
     have htcen := hcen t ⟨z⁻¹, hz'⟩
-    rw [CFSG.GH74.L5U5.center_statedSL_eq (F := F) 2] at htcen
+    rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL (K := F) 2] at htcen
     exact (QuotientGroup.eq_one_iff t).2 htcen
   obtain ⟨e₀, he₀⟩ := fniUni_centerQuot_equiv Ψ (LargeEvenProjMk (StatedSL 2 F))
     (QuotientGroup.mk'_surjective _) (ker_projMk_uni_le_center _) hcenter hker hJ

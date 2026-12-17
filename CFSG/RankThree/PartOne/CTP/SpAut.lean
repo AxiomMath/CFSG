@@ -61,14 +61,8 @@ section Spectrum
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem formJ_mul_formJ' : formJ r K * formJ r K = -1 := by
-  rw [formJ, fromBlocks_multiply]
-  simp only [Matrix.mul_zero, zero_add, add_zero, Matrix.mul_neg, Matrix.mul_one]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [fromBlocks, Matrix.one_apply, Matrix.neg_apply]
-
 theorem formJ_mul_neg_formJ : formJ r K * -formJ r K = 1 := by
-  rw [Matrix.mul_neg, formJ_mul_formJ', neg_neg]
+  rw [Matrix.mul_neg, HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self, neg_neg]
 
 theorem isRoot_charpoly_inv_of_statedSp (g : StatedSp r K) {a : K}
     (ha : (mat r K g).charpoly.IsRoot a) : (mat r K g).charpoly.IsRoot a⁻¹ := by
@@ -76,7 +70,7 @@ theorem isRoot_charpoly_inv_of_statedSp (g : StatedSp r K) {a : K}
   set M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K := mat r K g with hM
   have hJ : Mᵀ * formJ r K * M = formJ r K :=
     SymplecticTorusWeyl.mem_statedSp_iff.mp g.2
-  have hJJ : formJ r K * formJ r K = -1 := formJ_mul_formJ'
+  have hJJ : formJ r K * formJ r K = -1 := HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self
   have hleft : (-formJ r K * Mᵀ * formJ r K) * M = 1 := by
     calc (-formJ r K * Mᵀ * formJ r K) * M = -formJ r K * (Mᵀ * formJ r K * M) := by
           simp only [Matrix.mul_assoc]

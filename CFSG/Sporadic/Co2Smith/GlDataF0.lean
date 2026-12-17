@@ -1,9 +1,10 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlDataRootFacts
-public import CFSG.Sporadic.Co2Smith.GlDataF0Check
 public import CFSG.Sporadic.Co2Smith.QEnum
 public import CFSG.Sporadic.Co2Smith.SmithCo2
+import Certificates.Kernel.Co2Smith.F0
+public import CFSG.Sporadic.Co2Smith.GlDataF0Inputs
 
 public section
 
@@ -52,7 +53,7 @@ theorem glF0k_spec {k : ℕ} (hk : k ∈ [1, 2, 4, 5]) :
     ∀ s ∈ [0, 1, 2, 3], Native.validM (Native.glRootRows (Native.glF0Root k) s) = true ∧
       ∀ t ∈ [0, 1, 2, 3], s = t ∨
         Native.glRootRows (Native.glF0Root k) s ≠ Native.glRootRows (Native.glF0Root k) t := by
-  have h := glF0_check
+  have h := CertificateChecks.KernelCo2Smith.f0_ok
   simp only [Native.glF0OK, Bool.and_eq_true, List.all_eq_true] at h
   have hk' := h.2 k hk
   simp only [Native.glF0kOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
@@ -95,8 +96,8 @@ theorem fixZ_iff {g : K} {X : Array ℕ}
     show g.val.val *ᵥ ((z0.val.val - 1) *ᵥ u) = (z0.val.val - 1) *ᵥ u
     rw [Matrix.mulVec_mulVec, h]
   · intro h
-    refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun u => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
     exact h _ ⟨u, rfl⟩
 
 theorem mem_Cz_iff_rows {g : K} {X : Array ℕ}

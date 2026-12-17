@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GOdd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GFacts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2G2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34G2Q8
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem l34g_card_sl23 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) = 24 := by
-  rw [Matrix.card_SL_field (𝔽 := ZMod 3) 2, ZMod.card, Fin.prod_univ_two]
-  norm_num
 
 theorem l34g_pocket_oddCore_isPGroup (hM3 : Asc82SchurOdd3) [Finite G] {x y : G}
     {X K : Subgroup G} (hD : Sec3PocketData x X y K) : IsPGroup 3 ↥(oddCore ↥K) := by
@@ -40,7 +37,7 @@ theorem l34g_pocket_card (hM3 : Asc82SchurOdd3) [Finite G] {x y : G} {X K : Subg
   obtain ⟨e⟩ := hD.pocket.2.2.2
   refine ⟨m, ?_, hm⟩
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (oddCore ↥K)
-  rw [Nat.card_congr e.toEquiv, l34g_card_sl23, hm] at h1
+  rw [Nat.card_congr e.toEquiv, sl23_card, hm] at h1
   exact h1
 
 theorem sec3_pocket_structure (hM3 : Asc82SchurOdd3) [Finite G] {x y : G} {X K : Subgroup G}

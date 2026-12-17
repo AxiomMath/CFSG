@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2L74Main
 public import CFSG.GH74.GLS.C3.Layer1.Th2Sig10
 public import CFSG.GH74.GLS.C3.Layer1.Th2P815R4aT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -21,12 +23,6 @@ namespace CFSG.GH74.GLS.Th2
 open Subgroup CFSG.ABGLocalTools CFSG.GH74.GLS
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_inf' {A B : Subgroup G} {c : G} (hA : c ∈ normalizer (A : Set G))
-    (hB : c ∈ normalizer (B : Set G)) : c ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
 
 end CFSG.GH74.GLS.Th2
 
@@ -50,18 +46,18 @@ theorem mem_normalizer_K_of_KN
 theorem Th2Std.mem_normalizer_P [Finite G] (h : Th2Std x y K T S)
     (hKN : ∀ c ∈ centralizer ({x} : Set G), ∀ k ∈ K, c * k * c⁻¹ ∈ K) {t : G} (ht : t ∈ T) :
     t ∈ normalizer ((T ⊓ K : Subgroup G) : Set G) :=
-  mem_normalizer_inf' (Subgroup.le_normalizer ht) (mem_normalizer_K_of_KN hKN (h.T_le_C ht))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (mem_normalizer_K_of_KN hKN (h.T_le_C ht))
 
 theorem Th2Std.mem_normalizer_Q [Finite G] (h : Th2Std x y K T S)
     (hKN : ∀ c ∈ centralizer ({x} : Set G), ∀ k ∈ K, c * k * c⁻¹ ∈ K) {t : G} (ht : t ∈ T) :
     t ∈ normalizer ((T ⊓ CxK x K : Subgroup G) : Set G) :=
-  mem_normalizer_inf' (Subgroup.le_normalizer ht)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
     (NxK_le_normalizer_CxK x K ⟨h.T_le_C ht, mem_normalizer_K_of_KN hKN (h.T_le_C ht)⟩)
 
 theorem Th2Std.mem_normalizer_R [Finite G] (h : Th2Std x y K T S)
     (hKN : ∀ c ∈ centralizer ({x} : Set G), ∀ k ∈ K, c * k * c⁻¹ ∈ K) {t : G} (ht : t ∈ T) :
     t ∈ normalizer (((T ⊓ K) ⊔ (T ⊓ CxK x K) : Subgroup G) : Set G) :=
-  Th2.mem_normalizer_sup (h.mem_normalizer_P hKN ht) (h.mem_normalizer_Q hKN ht)
+  mem_normalizer_sup_of_mem (h.mem_normalizer_P hKN ht) (h.mem_normalizer_Q hKN ht)
 
 theorem Th2Std.K_normal_L2 [Finite G] (hG : C3Hyp G) (h : Th2Std x y K T S) {Pr : ℕ → Prop}
     (hPr : ∀ q, Pr q → Odd q) (hL2 : HasL2Model (kBar K) Pr) :
@@ -131,13 +127,13 @@ private theorem row3a_theta_eq_of_Keq [Finite G]
   have hgC : g ∈ centralizer ({x} : Set G) := hstd.T_le_C hg
   have hgN : g ∈ normalizer (K : Set G) := mem_normalizer_of_cj_eq hKeq
   have hgT : g ∈ normalizer (T : Set G) := Subgroup.le_normalizer hg
-  have hgP : g ∈ normalizer (P : Set G) := mem_normalizer_inf' hgT hgN
+  have hgP : g ∈ normalizer (P : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgT hgN
   have hDg : IsDSub K P (cj g D0) := isDSub_conj hgN hgP hD0
   have hDg_eq : cj g D0 = D0 := isDSub_unique hstd.sylow_P hDg hD0
-  have hTeq : cj g T = T := Th2Tstar.map_conj_eq_of_mem_normalizer hgT
+  have hTeq : cj g T = T := map_conj_eq_self hgT
   have hgNxK : g ∈ NxK x K := ⟨hgC, hgN⟩
   have hCxKeq : cj g (CxK x K) = CxK x K :=
-    Th2Tstar.map_conj_eq_of_mem_normalizer (NxK_le_normalizer_CxK x K hgNxK)
+    map_conj_eq_self (NxK_le_normalizer_CxK x K hgNxK)
   have hQeq : cj g Q = Q := by
     change (T ⊓ CxK x K).map (MulAut.conj g).toMonoidHom = T ⊓ CxK x K
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
@@ -179,7 +175,7 @@ private theorem row3a_theta_eq_of_ne [Finite G]
   have hPQ : CommDisj P Q := hstd.commDisj hcen
   have hT2 : IsPGroup 2 ↥T := hstd.T_pGroup
   have hgC : g ∈ centralizer ({x} : Set G) := hstd.T_le_C hg
-  have hTeq : cj g T = T := Th2Tstar.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)
+  have hTeq : cj g T = T := map_conj_eq_self (Subgroup.le_normalizer hg)
   have hgx : g * x * g⁻¹ = x := by
     have hcomm : g * x = x * g := mem_centralizer_singleton_iff.1 hgC
     calc g * x * g⁻¹ = (x * g) * g⁻¹ := by rw [hcomm]
@@ -266,7 +262,7 @@ private theorem row3a_theta_eq_of_ne [Finite G]
       exact (Subgroup.mem_centralizer_singleton_iff.1 hyCent).symm
     · rw [eq_bot_iff]
       intro z hz
-      rcases mem_zpowers_two hx2 hz.2 with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two hx2 hz.2 with rfl | rfl
       · exact one_mem _
       · exact False.elim (hx_not_Dg hz.1)
   have hx2pow : x ^ 2 = 1 := by
@@ -392,7 +388,7 @@ private theorem row3a_theta_eq_of_ne [Finite G]
       exact (Subgroup.mem_centralizer_singleton_iff.1 hyCent).symm
     · rw [eq_bot_iff]
       intro z hz
-      rcases mem_zpowers_two hx2 hz.2 with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two hx2 hz.2 with rfl | rfl
       · exact one_mem _
       · exact False.elim (hx_not_D0g hz.1)
   have hW2el : IsElementaryAbelian 2 ↥(cj g⁻¹ D0 ⊔ zpowers x) :=
@@ -559,7 +555,7 @@ theorem t_le_M_of_M2 [Finite G] (hL34 : B_gen4_noL34_elem) (h82 : B_thm2_l82) (h
     refine t_le_M_aux h82 hG h2 (fun t ht => ?_) ?_
     · rw [hTs]
       exact Th2Tstar.mem_normalizer_biSup_isSn (n := 4)
-        (Th2.mem_normalizer_sup (hDN t ht) (hstd.mem_normalizer_Q hKN ht))
+        (mem_normalizer_sup_of_mem (hDN t ht) (hstd.mem_normalizer_Q hKN ht))
     · exact Th2Tstar.le_pRank_Tstar hmem hmem'.1.2
   | r4a =>
     exact r4a_T_le_M_of_M2 b_ig_21_10 h2

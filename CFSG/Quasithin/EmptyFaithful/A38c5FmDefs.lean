@@ -58,3 +58,39 @@ theorem perm_apply_inv (g : P8) (x : Fin 8) : g (g⁻¹ x) = x := g.apply_symm_a
 @[expose] def blocks3 : List (Finset (Fin 8)) := [{0, 1, 2, 3}, {0, 1, 4, 5}, {0, 1, 6, 7}]
 
 end CFSG.Quasithin.A38c5.Fm
+
+end
+
+namespace CFSG.Quasithin.A38c5.Fm
+
+public theorem blk_card_blocks3 : ∀ F ∈ blocks3, F.card = 4 := by
+  decide +kernel
+
+end CFSG.Quasithin.A38c5.Fm
+
+namespace CFSG.Quasithin.A38c5.Fm
+
+public theorem aff_partner_div (x : Fin 8) : (partner x).val / 2 = x.val / 2 := by
+  revert x; decide
+
+end CFSG.Quasithin.A38c5.Fm
+
+namespace CFSG.Quasithin.A38c5.Fm
+
+public theorem aff_cls (x y : Fin 8) (h : x.val / 2 = y.val / 2) : y = x ∨ y = partner x := by
+  revert x y; decide
+
+end CFSG.Quasithin.A38c5.Fm
+
+namespace CFSG.Quasithin.A38c5.Fm
+
+public theorem aff_cls_ne {g : P8} (hg : g ∈ Smu) {x y : Fin 8} (h : x.val / 2 ≠ y.val / 2) :
+    (g x).val / 2 ≠ (g y).val / 2 := by
+  intro e
+  have hg' : ∀ x, g (partner x) = partner (g x) := hg
+  rcases aff_cls _ _ e with h1 | h1
+  · exact h (by rw [g.injective h1])
+  · rw [← hg' x] at h1
+    exact h (by rw [g.injective h1, aff_partner_div])
+
+end CFSG.Quasithin.A38c5.Fm

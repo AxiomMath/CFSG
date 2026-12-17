@@ -23,12 +23,6 @@ theorem isComponentOf_subgroupOf_of_isSubnormal {X : Type*} [Group X] {J Y : Sub
   ⟨le_top, CFSG.Open.IsSubnormal.top_iff.2 ((CFSG.Open.IsSubnormal.iff_subgroupOf hJY).1 hsn),
     CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJY) hq⟩
 
-theorem isLieQuot_congr {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
-    {P : TauCeti.LieTypeIndex → Prop} (h : IsLieQuot Y P) : IsLieQuot Y' P := by
-  obtain ⟨d, hd, ⟨f⟩⟩ := h
-  exact ⟨d, hd, ⟨(QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y') e
-    (Subgroup.map_center_eq e)).symm.trans f⟩⟩
-
 theorem isLieQuot_subgroupOf {X : Type*} [Group X] {J Y : Subgroup X} (hJY : J ≤ Y)
     {P : TauCeti.LieTypeIndex → Prop} (h : IsLieQuot ↥J P) : IsLieQuot ↥(J.subgroupOf Y) P :=
   isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJY).symm h

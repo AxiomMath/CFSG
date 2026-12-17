@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -36,41 +37,13 @@ theorem nonempty_mulEquiv_elem2 {G : Type*} [Group G] (n : ℕ) (hsq : ∀ g : G
   let b := Module.finBasisOfFinrankEq (ZMod 2) (Additive G) hfr
   exact ⟨AddEquiv.toMultiplicativeRight b.equivFun.toAddEquiv⟩
 
-theorem mem_closure_pair_iff {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {x : G} :
-    x ∈ closure ({a, b} : Set G) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-
 theorem card_closure_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) :
     Nat.card ↥(closure ({a, b} : Set G)) = 4 := by
   have hset : (closure ({a, b} : Set G) : Set G) = ({1, a, b, a * b} : Set G) := by
     ext x
     change x ∈ closure ({a, b} : Set G) ↔ x ∈ ({1, a, b, a * b} : Set G)
-    rw [mem_closure_pair_iff ha hb hab]
+    rw [mem_four_iff ha hb hab]
     simp [Set.mem_insert_iff, Set.mem_singleton_iff]
   have hab1 : a ≠ a * b := by
     intro h
@@ -123,7 +96,7 @@ theorem nonempty_mulEquiv_elem2_closure_pair {G : Type*} [Group G] {a b : G} (ha
     intro g
     apply Subtype.ext
     change (g : G) * (g : G) = 1
-    rcases (mem_closure_pair_iff ha hb hab).1 g.2 with h | h | h | h
+    rcases (mem_four_iff ha hb hab).1 g.2 with h | h | h | h
     · rw [h]; exact one_mul 1
     · rw [h]; exact ha
     · rw [h]; exact hb

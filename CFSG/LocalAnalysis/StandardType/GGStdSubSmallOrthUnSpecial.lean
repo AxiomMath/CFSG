@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnFixed
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusField
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUCompRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -137,7 +138,7 @@ theorem bigConcl_of_special (S : OrbitData Q p n A Y) (hpq : p ∣ Nat.card K + 
       congrArg Subtype.val (LinearEquiv.congr_fun (MonoidHom.mem_ker.mp hg) ⟨u, hu⟩)
     have hgz : (g : V ≃ₗ[K] V) ∈ Subgroup.zpowers a := by
       refine hE.A_cent g g.2 fun d hd => ?_
-      exact commute_of_fix_orbit hx hh (hcomm g g.2) hgU (commutator_self_le _ (hX hd))
+      exact commute_of_fix_orbit hx hh (hcomm g g.2) hgU (Subgroup.commutator_le_self _ (hX hd))
     by_contra hg1
     have hg1' : (g : V ≃ₗ[K] V) ≠ 1 := fun e => hg1 (Subtype.ext e)
     have hgp : (g : V ≃ₗ[K] V) ^ p = 1 := S.elem.2 _ g.2
@@ -230,7 +231,7 @@ theorem bigConcl_of_special (S : OrbitData Q p n A Y) (hpq : p ∣ Nat.card K + 
     rw [hn2, pow_succ] at h1
     have h2 : p ^ (n - 2) ≤ Nat.card φ'.ker := Nat.le_of_mul_le_mul_right h1 S.prime.pos
     exact (Nat.pow_le_pow_right S.prime.pos (by omega)).trans h2
-  exact ⟨φ'.ker.map A.subtype, isElemAbelian_of_le hE.A_elem hEA, hDeq ▸ hEF, hEA, hEcard⟩
+  exact ⟨φ'.ker.map A.subtype, Open.IsElemAbelian.mono hE.A_elem hEA, hDeq ▸ hEF, hEA, hEcard⟩
 
 end Special
 

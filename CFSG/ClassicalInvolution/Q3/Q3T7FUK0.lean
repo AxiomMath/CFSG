@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7FU0
 public import CFSG.ClassicalInvolution.Asc77.AscE184Quot
 public import CFSG.ClassicalInvolution.AschTight.S1916Basic
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64I
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -45,27 +49,6 @@ theorem natCard_conjSub_eq (n : G) (H : Subgroup G) :
 theorem le_centralizer_of_uniq {M : Subgroup G} {z : G} (hM : IsUniqueInvolution M z) :
     M ≤ Subgroup.centralizer ({z} : Set G) := fun _ hw =>
   Subgroup.mem_centralizer_singleton_iff.mpr (hM.commute_of_mem hw).symm
-
-theorem centralizer_eq_of_central {z t : G} (hc : t⁻¹ * z ∈ Subgroup.center G) :
-    Subgroup.centralizer ({t} : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  have hcc : ∀ g : G, g * (t⁻¹ * z) = (t⁻¹ * z) * g := fun g => Subgroup.mem_center_iff.mp hc g
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * z = g * t * (t⁻¹ * z) := by group
-      _ = t * g * (t⁻¹ * z) := by rw [h]
-      _ = t * (g * (t⁻¹ * z)) := by group
-      _ = t * ((t⁻¹ * z) * g) := by rw [hcc g]
-      _ = z * g := by group
-  · intro h
-    have h1 : g * t * (t⁻¹ * z) = t * g * (t⁻¹ * z) := by
-      calc g * t * (t⁻¹ * z) = g * z := by group
-        _ = z * g := h
-        _ = t * ((t⁻¹ * z) * g) := by group
-        _ = t * (g * (t⁻¹ * z)) := by rw [hcc g]
-        _ = t * g * (t⁻¹ * z) := by group
-    exact mul_right_cancel h1
 
 theorem comm_sylow_le_oddCoreOf (hΩ : HM T Ω) (h62 : L6_2On Ω) {X : Subgroup G}
     (hXc : X ≤ Subgroup.center G) {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) {z t : G}
@@ -164,7 +147,7 @@ theorem isSylow2In_sup_of_odd {N Q A : Subgroup G}
     (hA2 : IsPGroup 2 A) (hAle : A ≤ Q ⊔ N) (hcard : Nat.card Q ≤ Nat.card A) :
     IsSylow2In A (Q ⊔ N) := by
   refine ⟨hAle, hA2, fun V hVle hV2 hAV => ?_⟩
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hQN
+  have hprod := nfCard_sup_mul_card_inf hQN
   rw [hQN0, Subgroup.card_bot, mul_one] at hprod
   have hdvd : Nat.card V ∣ Nat.card Q * Nat.card N := hprod ▸ Subgroup.card_dvd_of_le hVle
   obtain ⟨b, hb⟩ := hV2.exists_card_eq
@@ -186,7 +169,7 @@ theorem exists_conjSub_of_le_sup_odd {N Q Q' : Subgroup G}
     isSylow2In_sup_of_odd hQN hN hQN0 hQ'2 hle hcard.ge
   obtain ⟨x, hx, hxQ⟩ := exists_conjSub_eq_of_isSylow2In h1 h2
   rw [sup_comm] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hQN hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hQN hx
   refine ⟨a, ha, ?_⟩
   rw [← hxQ, conjSub_mul, conjSub_eq_self_of_mem hb]
 

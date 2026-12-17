@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
 import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
 import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeLin
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,13 +17,6 @@ open Polynomial Module CFSG.LocalAnalysis.ComponentInitial CFSG.RankThree.PartOn
   CFSG.RankThree.PartOne.KCUnitaryModel
 
 variable {K : Type} [Field K]
-
-theorem pow_three_eq_one_of_card_eq_four (hK : Nat.card K = 4) {μ : K} (hμ : μ ≠ 0) :
-    μ ^ 3 = 1 := by
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have := pow_card_eq_one' (G := Kˣ) (x := Units.mk0 μ hμ)
-  rw [h3] at this
-  simpa using congrArg Units.val this
 
 theorem natDegree_eq_one_of_dvd_X_pow_three_sub_one (hK : Nat.card K = 4) {b : K[X]}
     (hb : Irreducible b) (hdvd : b ∣ X ^ 3 - C 1) : b.natDegree = 1 := by
@@ -37,7 +31,7 @@ theorem natDegree_eq_one_of_dvd_X_pow_three_sub_one (hK : Nat.card K = 4) {b : K
     have := Nat.card_le_card_of_surjective _ hsurj
     rw [hK, Nat.card_eq_fintype_card, Fintype.card_bool] at this
     omega
-  have hω3 := pow_three_eq_one_of_card_eq_four hK hω0
+  have hω3 := CFSG.pow_three_eq_one_of_card_four hK hω0
   have hωq : ω ^ 2 + ω + 1 = 0 := by
     have h1 : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by
       calc (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
@@ -215,7 +209,7 @@ theorem irreducible_X_pow_three_sub_C_of_card_four (hK : Nat.card K = 4) {c : K}
   have hμ0 : μ ≠ 0 := by
     rintro rfl
     exact hc0 (by rw [← hμ]; ring)
-  exact hc1 (by rw [← hμ, pow_three_eq_one_of_card_eq_four hK hμ0])
+  exact hc1 (by rw [← hμ, CFSG.pow_three_eq_one_of_card_four hK hμ0])
 
 open scoped _root_.Classical in
 theorem exists_quasisimple_of_cube_eq_scalar (hK : UnitaryFieldData 2 1 K) {n : ℕ} (hn : 4 ≤ n)

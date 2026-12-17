@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcCount
 public import CFSG.LieType.Chevalley.OddToralInvolutionComponents
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem gomi_prod_zpow_eq_zpow_sum {ι G : Type*} [CommGroup G] (s : Finset ι) (u : G) (c : ι → ℤ) :
-    ∏ i ∈ s, u ^ c i = u ^ ∑ i ∈ s, c i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, zpow_add, ih]
 
 section Toral
 
@@ -33,7 +27,7 @@ theorem gomi_rootChar_eq_one_of_even (b : Fin τ.rank → Fˣ) (hb : ∀ i, b i 
       · rw [h, one_zpow]
       · exact absurd h hbi
   unfold rootChar
-  rw [Finset.prod_congr rfl fun i _ => h1 i, gomi_prod_zpow_eq_zpow_sum]
+  rw [Finset.prod_congr rfl fun i _ => h1 i, Finset.prod_zpow_eq_zpow_sum]
   exact hα.neg_one_zpow
 
 theorem gomi_ofFn_rootVec {τ : Tag} {l : List ℤ} (hl : l.length = τ.rank) :
@@ -65,7 +59,7 @@ theorem gomi_toral_pow_five_dvd
       have h3 : (0 : ℤ) < a := by exact_mod_cast ha
       have h4 : (0 : ℤ) < c := by exact_mod_cast hc
       positivity
-    · rw [← natCast_zsmul α a, ← natCast_zsmul β c, rootChar_add, rootChar_zsmul, rootChar_zsmul,
+    · rw [← natCast_zsmul α a, ← natCast_zsmul β c, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
         hα.2.2, hβ.2.2]
       simp
   have hsub : S ⊆ rootCharKernel b := fun α hα => ⟨hα.1, hα.2.2⟩

@@ -32,7 +32,7 @@ theorem fd4_invol_S {Y : Type} [Group Y] [Finite Y] (h : FD4 Y) (α : MulAut Y) 
   by_cases hin : α ∈ (MulAut.conj : Y →* MulAut Y).range
   · obtain ⟨ψ⟩ := equiv_modelUniv_d4 hp hp2 hf hm
     have hZ : center Y = ⊥ :=
-      center_eq_bot_of_mulEquiv_target ψ
+      center_bot_of_mulEquiv ψ
         (RouteD.G2D4.center_modelUniv_g2d4_eq_bot hp2 (Or.inr rfl) 0 hf)
     exact Or.inr (noPNorm_of_inner hZ (fd4_noPNorm_model hp hp2 hf hm) hin hα2 hα1)
   · refine Or.inl (Or.inr ?_)

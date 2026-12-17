@@ -37,7 +37,7 @@ theorem exists_noncentral_of_elemAbelian {G : Type*} [Group G] {J T : Subgroup G
     have h3 : Nat.card ↥(Subgroup.center ↥J) ≤ 3 := Nat.le_of_dvd (by norm_num) hZ
     rw [h2] at h1
     nlinarith [hq.two_le]
-  obtain ⟨s, hsT, hsZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨s, hsT, hsZ⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hs1 : s ≠ 1 := fun h => hsZ (h ▸ Subgroup.one_mem _)
   have hsq' : s ^ q = 1 := (hT.subgroupOf J).2 s hsT
   have hsq : orderOf s = q := orderOf_eq_prime hsq' hs1

@@ -17,7 +17,6 @@ public import CFSG.Quasithin.Background.F918P2
 public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.Background.SmithB51LnAut
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1He
 public import CFSG.Quasithin.Vol2.KGFactAutSylowSpor
 public import CFSG.Quasithin.Vol2.KGFactC31A7
@@ -26,6 +25,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31Rad
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.Sporadic.J4.QT2LocMain
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+public import Certificates.Certificate7014
 
 public section
 

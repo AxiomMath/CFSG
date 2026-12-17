@@ -9,6 +9,7 @@ import CFSG.Quasithin.EmptyFaithful.E22PL2PglC
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL2
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Quasithin.Background.B6Basic
 
 public section
 
@@ -24,12 +25,9 @@ open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 (pslRange pslRang
     A ≤ T → IsElemAbelian 2 A → A ≠ ⊥ →
     ∃ K : Subgroup H, IsE 1 ⊤ T A K ∧ ¬ K ≤ Subgroup.centralizer ({z} : Set H)
 
-theorem e22qwit_isPGroup {H : Type*} [Group H] {A : Subgroup H} (hA : IsElemAbelian 2 A) :
-    IsPGroup 2 A := CFSG.Open.IsElemAbelian.isPGroup hA
-
 theorem e22qwit_card_two_or_four_le {H : Type} [Group H] [Finite H] {A : Subgroup H}
     (hA : IsElemAbelian 2 A) (hA1 : A ≠ ⊥) : Nat.card A = 2 ∨ 4 ≤ Nat.card A := by
-  obtain ⟨k, hk⟩ := (e22qwit_isPGroup hA).exists_card_eq
+  obtain ⟨k, hk⟩ := (G92.isPGroup_two_of_elem hA).exists_card_eq
   rcases k with _ | _ | k
   · exact absurd (Subgroup.card_eq_one.mp (by simpa using hk)) hA1
   · left
@@ -118,12 +116,12 @@ theorem WitnessIn.of_mulEquiv {H H' : Type} [Group H] [Group H'] [Finite H] [Fin
     rintro _ ⟨t, ht, rfl⟩
     show e z * e t = e t * e z
     rw [← map_mul, ← map_mul, hzc t ht]
-  have hAab' : IsElemAbelian 2 (A.map e.toMonoidHom) := isElemAbelian_map_hom e.toMonoidHom hAab
+  have hAab' : IsElemAbelian 2 (A.map e.toMonoidHom) := GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map e.toMonoidHom hAab
   have hA1' : A.map e.toMonoidHom ≠ ⊥ := fun hbot =>
     hA1 ((E1.map_eq_bot_iff_mulEquiv e A).mp hbot)
   obtain ⟨K', hK', hK'z⟩ := h _ _ _ hT' hz2' hzc' (Subgroup.map_mono hAT) hAab' hA1'
   have hmap : (K'.map e.symm.toMonoidHom).map e.toMonoidHom = K' := by
-    simpa using CFSG.LocalCores.map_map_symm e.symm K'
+    simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm K'
   refine ⟨K'.map e.symm.toMonoidHom, ?_, ?_⟩
   · refine (E1.isE_map_mulEquiv e).mp ?_
     rw [htop, hmap]
@@ -144,7 +142,7 @@ theorem e22qwit_pgl2
     {K : Type} [Field K] [Finite K] (hodd : IsOddPrimePower (Nat.card K))
     (hq8 : Nat.card K % 8 = 1 ∨ Nat.card K % 8 = 7) (hq7 : 7 ≤ Nat.card K) :
     WitnessIn (PGL2 K) := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   intro T A z hT hz2 hzc hAT hAab hA1
   have hcard3 : 3 < Nat.card K := by omega
   have : (pslRange K).Normal := pslRange_normal hodd hcard3
@@ -260,7 +258,7 @@ theorem witnessL2 {p : ℕ}
   have hodd : IsOddPrimePower (Nat.card (ZMod p)) := e22pl2pgl_isOddPrimePower hp7 hK
   have hq8 : Nat.card (ZMod p) % 8 = 1 ∨ Nat.card (ZMod p) % 8 = 7 := by rwa [hK]
   have hq7 : 7 ≤ Nat.card (ZMod p) := by rwa [hK]
-  have := e22pl2pgl_finite (ZMod p)
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite (ZMod p)
   have hW : WitnessIn H := by
     rcases e22qwit_transport hp7 hJ hC with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · exact WitnessIn.of_mulEquiv e (e22qwit_psl2 hodd hq8 hq7)

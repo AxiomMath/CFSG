@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GS82ResidueDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -84,13 +85,6 @@ theorem not_cSimpleType_of_card (hO : LieOrderFormulasInput) {X : Type} [Group X
 theorem prime_dvd_sp62 {p : ℕ} (hp : p.Prime) (h : p ∣ 1451520) :
     p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
   obtain ⟨x, hx, rfl⟩ := prime_mem_of_dvd_prod hp (l := [(2, 9), (3, 4), (5, 1), (7, 1)])
-    (by decide) (by simpa using h)
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;> simp
-
-theorem prime_dvd_tits {p : ℕ} (hp : p.Prime) (h : p ∣ 17971200) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 13 := by
-  obtain ⟨x, hx, rfl⟩ := prime_mem_of_dvd_prod hp (l := [(2, 11), (3, 3), (5, 2), (13, 1)])
     (by decide) (by simpa using h)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl | rfl | rfl | rfl <;> simp

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3BstarCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTags
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfTwoLocal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -55,18 +56,11 @@ theorem rank_pred_le_twoLocalRank_of_half {τ : Tag} {K : Type} [Field K] {q : �
       exact (hn (e⁻¹ * u' * e)).mpr (by
         rw [show e * (e⁻¹ * u' * e) * e⁻¹ = u' by group]
         exact hu')
-  refine TableB.le_twoLocalRank hq.one_lt hTL (TableB.le_pRank_of_le hq.one_lt hle
+  refine TableB.le_twoLocalRank hq.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hq.one_lt hle
     (isElemAbelian_map_frame χ hE) ?_)
   rw [Subgroup.card_map_of_injective hχ, hEc]
 
 end Core
-
-theorem three_dvd_two_pow_pred_or_succ (f : ℕ) : 3 ∣ 2 ^ f - 1 ∨ 3 ∣ 2 ^ f + 1 := by
-  have h : 2 ^ f % 3 = 1 ∨ 2 ^ f % 3 = 2 := by
-    induction f with
-    | zero => left; norm_num
-    | succ k ih => rw [pow_succ]; omega
-  omega
 
 section Tags
 
@@ -86,7 +80,7 @@ theorem ggSixLSixSevenConjA3At_E8 : GGSixLSixSevenConjA3At .E8 := by
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact hker.trans hZ.le
-  rcases three_dvd_two_pow_pred_or_succ f with h | h
+  rcases ltqS1_three_dvd f with h | h
   · have hpK : p ∣ Nat.card (GaloisField 2 f) - 1 := by rw [hK, hp3]; exact h
     have h8 := rank_le_twoLocalRank (τ := .E8) (by decide) hp hpK
       (TableBExc.isUnit_det_cartan_of_eq hp det_cartan_E8 (Nat.coprime_one_left p)) ψ hinj
@@ -121,7 +115,7 @@ theorem ggSixLSixSevenConjA3At_E7 : GGSixLSixSevenConjA3At .E7 := by
   set e := CFSG.SeitzReduction.E8Pilot.e7MinEquivAdjoint (GaloisField 2 f) with he
   set χ : adjointGroup .E7 (GaloisField 2 f) →* G := ψ.comp e.symm.toMonoidHom with hχ
   have hχinj : Function.Injective χ := hinj.comp e.symm.injective
-  rcases three_dvd_two_pow_pred_or_succ f with h | h
+  rcases ltqS1_three_dvd f with h | h
   · have hpK : p ∣ Nat.card (GaloisField 2 f) - 1 := by rw [hK, hp3]; exact h
     have h7 := rank_le_twoLocalRank (τ := .E7) (by decide) hp hpK
       (TableBExc.isUnit_det_cartan_of_eq hp det_cartan_E7

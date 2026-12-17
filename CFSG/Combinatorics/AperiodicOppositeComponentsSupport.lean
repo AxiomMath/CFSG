@@ -4,6 +4,7 @@ public import CFSG.Combinatorics.AperiodicSixteenRecognition
 public import CFSG.Combinatorics.AperiodicSixteenGraphSupport
 public import CFSG.Combinatorics.HexagonAlternatingOctagonsOrbit
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 

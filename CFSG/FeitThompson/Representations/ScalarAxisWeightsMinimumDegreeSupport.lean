@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Representations.RegularRepresentationContainsIrr
 public import CFSG.FeitThompson.Representations.FrobeniusAbelianKernelInducedCharacters
 public import CFSG.FeitThompson.Representations.InvariantDetectingCharsQuotientDegree
 public import CFSG.FeitThompson.Representations.TwoCoordinateWeightKernelIntersections
+import CFSG.Mathlib.Analysis.Complex.Norm
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,12 +28,6 @@ theorem finite_monoidHom_units (A : Type*) [CommGroup A] [Finite A] : Finite (A 
     (Set.range (linearCharFun (A := A)) : Set (A → ℂ)))) fun _ _ h =>
     linearCharFun_injective (congrArg Subtype.val h)
 
-theorem natCard_monoidHom_units {A : Type*} [CommGroup A] [Finite A] :
-    Nat.card (A →* ℂˣ) = Nat.card A := by
-  have h1 : Nat.card (Set.range (linearCharFun (A := A))) = Nat.card (A →* ℂˣ) :=
-    Nat.card_range_of_injective linearCharFun_injective
-  rw [← h1, ← Irr_eq_range_linearCharFun, card_Irr_eq_card]
-
 theorem natCard_monoidHom_units_trivialOn {A : Type*} [CommGroup A] [Finite A] (W : Subgroup A) :
     Nat.card {χ : A →* ℂˣ // ∀ w ∈ W, χ w = 1} = W.index := by
   have h1 : {χ : A →* ℂˣ // ∀ w ∈ W, χ w = 1} ≃ (MonoidHom.domRestrictHom W ℂˣ).ker := by
@@ -41,18 +37,7 @@ theorem natCard_monoidHom_units_trivialOn {A : Type*} [CommGroup A] [Finite A] (
     · ext w; simpa [MonoidHom.domRestrictHom] using h w w.2
     · simpa [MonoidHom.domRestrictHom] using DFunLike.congr_fun h (⟨w, hw⟩ : W)
   rw [Nat.card_congr h1, Nat.card_congr (MonoidHom.domRestrictHomKerEquiv ℂˣ W).toEquiv,
-    natCard_monoidHom_units, ← Subgroup.index_eq_card]
-
-theorem natCard_subtype_ne {α : Type*} [Finite α] (a : α) :
-    Nat.card {x : α // x ≠ a} = Nat.card α - 1 := by
-  classical
-  have := Fintype.ofFinite α
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    Fintype.card_subtype_compl (p := fun x => x = a)]
-  have h : Fintype.card {x : α // x = a} = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    exact ⟨⟨a, rfl⟩, fun y => Subtype.ext y.2⟩
-  rw [h]
+    card_hom_units, ← Subgroup.index_eq_card]
 
 theorem bijOn_comp_of_surjective {G G' : Type*} [Group G] [Group G'] [Finite G]
     {ρ : G →* G'} (hρ : Function.Surjective ρ) :
@@ -477,7 +462,7 @@ theorem natCard_setOf_isAxisChar (i : Fin q) :
         fun hcon => ((S.isAxisChar_iff).1 x.2).2 (congrArg Subtype.val hcon)⟩,
       fun t => ⟨(t.1 : Multiplicative V →* ℂˣ), (S.isAxisChar_iff).2
         ⟨t.1.2, fun hcon => t.2 (Subtype.ext hcon)⟩⟩, fun _ => rfl, fun _ => rfl⟩
-  rw [Nat.card_congr hequiv, CFSG.FeitThompson.natCard_subtype_ne, hcardT]
+  rw [Nat.card_congr hequiv, natCard_ne, hcardT]
 
 theorem exists_inl_eq_of_mem_base {x : S.grp} (hx : x ∈ S.base) :
     ∃ v : Multiplicative V, inl v = x := by rw [S.base_eq_range_inl] at hx; exact hx

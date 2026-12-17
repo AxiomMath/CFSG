@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Xd
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2Stmt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,17 +21,6 @@ open scoped commutatorElement
 section Amb
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_centralizer_Fs_le (X : Subgroup G) :
-    X ⊓ centralizer ((Fs X : Subgroup G) : Set G) ≤ Fs X := by
-  intro x hx
-  obtain ⟨hxX, hxc⟩ := hx
-  have hc : (⟨x, hxX⟩ : X) ∈ centralizer ((generalizedFitting ↥X : Subgroup X) : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have := Subgroup.mem_centralizer_iff.mp hxc (y : G) ⟨y, hy, rfl⟩
-    exact Subtype.ext this
-  exact ⟨⟨x, hxX⟩, CFSG.centralizer_generalizedFitting_le ↥X hc, rfl⟩
 
 theorem Fm_commute_Em' (N : Subgroup G) : ∀ f ∈ Fm N, ∀ e ∈ Em N, e * f = f * e := by
   intro f hf e he
@@ -102,8 +95,8 @@ theorem comm_le_Em_sup_Fm {z : G} {M C : Subgroup G} (hMz : M = centralizer {z})
     exact Subgroup.mem_centralizer_singleton_iff.1
       (comm_centralizes_Fm hMz hz2 hzC hF1 hF2 hc hf)
   intro y hy
-  obtain ⟨e, he, c₀, hc₀, rfl⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute
-    (A := Em C) (B := C ⊓ centralizer ((Em C : Subgroup G) : Set G))
+  obtain ⟨e, he, c₀, hc₀, rfl⟩ := mem_sup_of_comm
+    (H := Em C) (K := C ⊓ centralizer ((Em C : Subgroup G) : Set G))
     (fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb.2 a ha) (ha hy)
   have hy' : e * c₀ ∈ centralizer ((Fm C : Subgroup G) : Set G) := hcent hy
   have he' : e ∈ centralizer ((Fm C : Subgroup G) : Set G) :=
@@ -119,12 +112,12 @@ theorem comm_le_Em_sup_Fm {z : G} {M C : Subgroup G} (hMz : M = centralizer {z})
   have hc₀Fs : c₀ ∈ centralizer ((Fs C : Subgroup G) : Set G) := by
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
     have hh' : h ∈ Fm C ⊔ Em C := by
-      rw [← L915.Fs_eq_sup]
+      rw [← Bender.Thm1.Fs_eq_sup]
       exact hh
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hh')
   have hc₀' : c₀ ∈ Fm C ⊔ Em C := by
-    rw [← L915.Fs_eq_sup]
-    exact inf_centralizer_Fs_le C ⟨hc₀.1, hc₀Fs⟩
+    rw [← Bender.Thm1.Fs_eq_sup]
+    exact P2S4a.inf_centralizer_Fs_le C ⟨hc₀.1, hc₀Fs⟩
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left he) (by rwa [sup_comm] at hc₀')
 
 theorem comm2_le_of {z : G} {M C : Subgroup G} (hMz : M = centralizer {z}) (hz2 : z * z = 1)
@@ -135,7 +128,7 @@ theorem comm2_le_of {z : G} {M C : Subgroup G} (hMz : M = centralizer {z}) (hz2 
   have hD := comm_le_Em_sup_Fm hMz hz2 hzC hF1 hF2 ha
   set N₀ : Subgroup G := Em C ⊔ Fpi (piF' M) C with hN₀
   have hCN : ∀ g ∈ C, g ∈ normalizer (N₀ : Set G) := fun g hg =>
-    mem_normalizer_sup (le_normalizer_Em C hg) (le_normalizer_Fpi hσ' C hg)
+    b5_mem_normalizer_sup (le_normalizer_Em C hg) (le_normalizer_Fpi hσ' C hg)
   have hcommN : ∀ y ∈ N₀, ⁅y, z⁆ ∈ N₀ := by
     intro y hy
     have e : ⁅y, z⁆ = y * (z * y⁻¹ * z⁻¹) := by simp only [commutatorElement_def]; group
@@ -196,7 +189,7 @@ theorem comm2_le_XdR (hB12 : Bender12) (h184 : Lemma18_4ac) (h171 : Prop17_1) {z
     · obtain ⟨J, hJ⟩ := hJ
       exact (h184 G z k S M p E t hctx _ hnormC hdM hCtop J hJ).1.2
     · have hEm : Em (centralizer ({d} : Set G)) = ⊥ :=
-        le_bot_iff.1 (Em_le_of_forall_comp fun J hJ' => absurd hJ' (fun h => hJ ⟨J, h⟩))
+        le_bot_iff.1 (P2S4.Em_le_of_comps_le fun J hJ' => absurd hJ' (fun h => hJ ⟨J, h⟩))
       rw [hEm]
       refine (commutator_zpowers_le hzC).trans ?_
       intro x hx
@@ -204,7 +197,7 @@ theorem comm2_le_XdR (hB12 : Bender12) (h184 : Lemma18_4ac) (h171 : Prop17_1) {z
       have : h = 1 := by simpa using hh
       rw [this]
       simp
-  exact comm2_le_of hF.hMz (mul_self_eq_one_of_orderOf hF.hz2) hzC hF1 hF2 ha
+  exact comm2_le_of hF.hMz (mul_self_eq_one_of_orderOf_eq_two hF.hz2) hzC hF1 hF2 ha
 
 omit [Finite G] in
 theorem odd_inverted_mem_XdR {M : Subgroup G} {d z x : G}

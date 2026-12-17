@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35MKer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,12 +55,6 @@ theorem conj_mem_oTwoSub {A : Subgroup G} {g : G} (hg : ∀ a ∈ A, g * a * g�
       group
   exact hle ⟨y, hy, rfl⟩
 
-omit [Group G] in
-theorem isPGroup_zpowers_of_pow_two_pow {H : Type} [Group H] {g : H} {k : ℕ}
-    (hg : g ^ (2 ^ k) = 1) : IsPGroup 2 (zpowers g) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hg)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem mem_oTwoSub_of_central [Finite G] {P N : Subgroup G}
     (hNc : ∀ n ∈ N, ∀ p ∈ P, n * p = p * n) (h2 : ∀ p ∈ P, ∃ k : ℕ, p ^ (2 ^ k) ∈ N)
     {p : G} (hp : p ∈ P) {k : ℕ} (hpk : p ^ (2 ^ k) = 1) : p ∈ oTwoSub P := by
@@ -82,7 +77,7 @@ theorem mem_oTwoSub_of_central [Finite G] {P N : Subgroup G}
     Subgroup.isNilpotent_of_ker_le_center (QuotientGroup.mk' N') (by
       rw [QuotientGroup.ker_mk']
       exact hN'c)
-  obtain ⟨S₂, hS₂⟩ := (isPGroup_zpowers_of_pow_two_pow (g := (⟨p, hp⟩ : P))
+  obtain ⟨S₂, hS₂⟩ := (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (g := (⟨p, hp⟩ : P))
     (Subtype.ext (by simpa using hpk))).exists_le_sylow
   have hS₂n := Group.IsNilpotent.sylow_normal hnil 2 S₂
   have hle : (S₂ : Subgroup P) ≤ CFSG.pCore 2 P := le_sSup ⟨hS₂n, S₂.isPGroup⟩

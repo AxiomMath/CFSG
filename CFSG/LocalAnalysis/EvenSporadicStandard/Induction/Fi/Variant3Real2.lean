@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi23Pair
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

@@ -4,6 +4,9 @@ module
 public import CFSG.HardMathSupport.Lang.AnisoE6.TwPlane
 public import Certificates.Data.TwE6Letters
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6TwoBase
+import CFSG.Mathlib.Algebra.Algebra.Field
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 @[expose] public section
 
@@ -18,23 +21,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 section Field
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem exists_omega [CharP K 2] (hK : Nat.card K = 4) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card] at hK
-  have hlt : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [Finset.card_univ, hK]
-    exact lt_of_le_of_lt Finset.card_le_two (by norm_num)
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
-  obtain ⟨hc0, hc1⟩ := hc
-  refine ⟨c, ?_⟩
-  have h3 : c ^ 3 = 1 := by
-    have := FiniteField.pow_card_sub_one_eq_one c hc0
-    rwa [hK] at this
-  have hm : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 hm).resolve_left (sub_ne_zero.2 hc1)
 
 theorem eq_zero_one_omega [CharP K 2] (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω ^ 2 := by
@@ -73,7 +59,8 @@ theorem baseChange_toEnd (f : k →+* K) (A : ℕ) :
   have hcoord : posCoord Tag.E6 K q (Finsupp.mapRange f f.map_zero
       (E6Bits.toEnd k A (posVec Tag.E6 k p))) =
       f (posCoord Tag.E6 k q (E6Bits.toEnd k A (posVec Tag.E6 k p))) := by
-    simp [posCoord, hq']
+    simp only [posCoord, hq', ↓reduceDIte]
+    exact Finsupp.mapRange_apply (hf := f.map_zero) ..
   rw [hcoord, E6Bits.posCoord_toEnd_posVec _ hp78 hq, E6Bits.posCoord_toEnd_posVec _ hp78 hq]
   cases A.testBit (78 * p + q) <;> simp [TwBits.bitK_true, TwBits.bitK_false]
 
@@ -136,15 +123,6 @@ noncomputable def oY (a : Fin TwistTag.E6.foldedTag.rank)
     graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _
       (orbitY_mem_graphFixedNegUnipotent _ _ _ _)⟩
 
-theorem vSL_eq_conj {L : Type} [Field L] (c : L) : vSL c = WSL * uSL (-c) * WSL⁻¹ := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_inv]
-  change !![1, 0; c, 1] = !![0, 1; -1, 0] * !![1, -c; 0, 1] * Matrix.adjugate !![0, 1; -1, 0]
-  rw [Matrix.adjugate_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 variable {k : Type} [Field k] [Algebra k K]
 
 omit [Finite K] [CharP K 2] in
@@ -186,12 +164,6 @@ variable {k K : Type} [Field k] [Finite k] [Field K] [Finite K] [Algebra k K] [C
   (σ : K ≃+* K) (hfix : ∀ c : k, σ (algebraMap k K c) = algebraMap k K c)
 
 include hfix
-
-omit [Finite k] [Finite K] [CharP k 2] [CharP K 2] in
-theorem pow_fix (n : ℕ) (c : k) : (σ.toRingHom ^ n) (algebraMap k K c) = algebraMap k K c := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, RingHom.mul_def, RingHom.comp_apply]; exact (congrArg _ (hfix c)).trans ih
 
 omit [Finite k] [Finite K] [CharP k 2] [CharP K 2] in
 theorem coe_oX_range (a : Fin TwistTag.E6.foldedTag.rank) (c : orbitField TwistTag.E6 K σ.toRingHom a)
@@ -270,13 +242,6 @@ section Omega
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
   (σ : K ≃+* K)
 
-omit [CharP K 2] in
-theorem pow4_eq (hK : Nat.card K = 4) (c : K) : c ^ 4 = c := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card] at hK
-  have := FiniteField.pow_card c
-  rwa [hK] at this
-
 theorem card_orbit_zero : (TwistTag.E6.orbit ⟨0, by decide⟩).card = 2 := by decide
 
 theorem card_orbit_one : (TwistTag.E6.orbit ⟨1, by decide⟩).card = 2 := by decide
@@ -302,7 +267,7 @@ theorem mem_orbitField_pair (hK : Nat.card K = 4) (hσ : ∀ c : K, σ c = c ^ 2
   rw [pow_two, RingHom.mul_def, RingHom.comp_apply]
   show σ (σ c) = c
   rw [hσ, hσ, ← pow_mul]
-  exact pow4_eq hK c
+  exact pow_four_eq_self hK c
 
 omit [Finite K] [CharP K 2] in
 theorem coe_orbitX_zero (c : orbitField TwistTag.E6 K σ.toRingHom ⟨0, by decide⟩) :

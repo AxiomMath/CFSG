@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSpLayer
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,7 +13,7 @@ open QuadraticAlgebra CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.LieType.Universal.Symplectic.SpExtras CFSG.Assembly.LowTwoRank CFSG.LieType.Steinberg.Sp
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.FrameVertex
 open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 coe_r0 exists_conj_r0 sl2_sq_cases
-  mem_sup_of_comm isQuasisimple_sl2 sup_le_normalizer_of_comm exists_sq_add_sq)
+  exists_sq_add_sq)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterSp4 (sp4_aut_blocks)
@@ -114,16 +115,16 @@ theorem alphaOf_klein_psp [Finite F] [Group.IsPerfect (StatedSp 2 F)] (h2 : (2 :
   have hne₁ : innerHom ψ (τ (u0 F)) ≠ 1 := fun h => by
     have := hcen _ h
     rw [hτ] at this
-    exact u0_not_central (InnerL4.mem_center_of_conj_mem_center this)
+    exact u0_not_central (mem_center_of_conj this)
   have hne₂ : innerHom ψ (τ (x0 F)) ≠ 1 := fun h => by
     have := hcen _ h
     rw [hτ] at this
-    exact x0_not_central h2 (InnerL4.mem_center_of_conj_mem_center this)
+    exact x0_not_central h2 (mem_center_of_conj this)
   have hne₃ : innerHom ψ (τ (u0 F)) * innerHom ψ (τ (x0 F)) ≠ 1 := fun h => by
     rw [hb12] at h
     have := hcen _ h
     rw [hτ] at this
-    exact t0_not_central (InnerL4.mem_center_of_conj_mem_center this)
+    exact t0_not_central (mem_center_of_conj this)
   have hL₁ := (slayer_x0 h2 h4).map τ
   have hL₂ := hQu.map τ
   have hL₃ := (hQu.map (MulAut.conj g')).map τ

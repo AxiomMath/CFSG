@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.J4Q.Rep
 public import Certificates.Data.CFSGNative.J4.Tables
 import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 import CFSG.Certificates.Kernel.J4Q.VOrbTree
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -70,16 +71,12 @@ private theorem getN_eq (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l
     rw [List.getD_cons_succ]
     exact getN_eq d l i
 
-private theorem dropK_eq : ∀ (n : Nat) (l : List Nat), dropK n l = l.drop n
+public theorem dropK_eq : ∀ (n : Nat) (l : List Nat), dropK n l = l.drop n
   | 0, l => rfl
   | n + 1, l => by
     change List.rec (motive := fun _ => List Nat) List.nil (fun _ t _ => t) (dropK n l) = _
     rw [dropK_eq n l, ← List.tail_drop]
     cases l.drop n <;> rfl
-
-private theorem headK_drop (n : Nat) (l : List Nat) : headK (l.drop n) = l.getD n 0 := by
-  rw [List.getD_eq_getElem?_getD, ← List.head?_drop]
-  cases l.drop n <;> rfl
 
 private theorem vtGo_sound (rm : Nat) (Rs : List (List Nat)) (P : List Nat) :
     ∀ (ch : List Nat) (ci k : Nat), vtGo rm Rs ch (P.drop ci) ci k = true →
@@ -107,32 +104,6 @@ private theorem vtGo_sound (rm : Nat) (Rs : List (List Nat)) (P : List Nat) :
       obtain ⟨par, hpar, lab, hlab, he⟩ := vtGo_sound rm Rs P ch _ (k + 1) h5 j
         (by simpa using hj)
       exact ⟨par, by omega, lab, hlab, by rw [he]; rfl⟩
-
-private theorem flatten_index {B : Nat} : ∀ {chs : List (List Nat)},
-    (∀ i, i + 1 < chs.length → (chs.getD i []).length = B) →
-    ∀ t < chs.flatten.length, ∃ i < chs.length, ∃ j < (chs.getD i []).length,
-      t = B * i + j ∧ chs.flatten.getD t 0 = (chs.getD i []).getD j 0
-  | [], _, t, ht => by simp at ht
-  | c :: cs, hB, t, ht => by
-    rw [List.flatten_cons, List.length_append] at ht
-    by_cases htc : t < c.length
-    · refine ⟨0, by simp, t, by simpa using htc, by simp, ?_⟩
-      rw [List.flatten_cons, List.getD_append _ _ _ _ htc]
-      rfl
-    · have hcs : cs ≠ [] := by
-        rintro rfl
-        simp at ht
-        omega
-      have hcB : c.length = B := by
-        have := hB 0 (by simpa using List.length_pos_of_ne_nil hcs)
-        simpa using this
-      obtain ⟨i, hi, j, hj, he, hg⟩ := flatten_index (chs := cs)
-        (fun i hi => by simpa using hB (i + 1) (by simpa using hi)) (t - c.length) (by omega)
-      refine ⟨i + 1, by simpa using hi, j, by simpa using hj, ?_, ?_⟩
-      · rw [Nat.mul_succ]
-        omega
-      · rw [List.flatten_cons, List.getD_append_right _ _ _ _ (by omega)]
-        simpa using hg
 
 theorem vorbit_sound (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats : Array (Array V2)}
     {Ms : List Nat} (_hs : mats.size = Ms.length)

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.NoE27Exc
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TitsP3NoElemAbelian
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.OuterArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,9 +20,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.OuterArith
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (NoE27 noE27_g2Low noE27_triD4Low noE27_reeF4)
 
 namespace Arith
-
-theorem not_three_dvd_two_pow (f : ℕ) : ¬ 3 ∣ 2 ^ f := fun h =>
-  absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num)
 
 theorem three_dvd_of_order {n d N : ℕ} (h : n * d = N) (hd : ¬ 3 ∣ d) (hN : 3 ∣ N) :
     3 ∣ n := by
@@ -45,15 +43,12 @@ theorem pow_five_dvd_of_dvd_four {n d N : ℕ} (h : n * d = N) (hd : d ∣ 4)
 
 variable {q : ℕ}
 
-theorem three_dvd_even (hq : ¬ 3 ∣ q) (i : ℕ) : 3 ∣ q ^ (2 * i) - 1 :=
-  dvd_even_pow_sub_one hq
-
 theorem nine_dvd_six (hq2 : 2 ≤ q) (hq : ¬ 3 ∣ q) {k : ℕ} (hk : k ≠ 0) :
     9 ∣ q ^ (6 * k) - 1 := by
   have h := pow_dvd_pow_sub_one (x := q ^ 2) (m := 3 * k) (by nlinarith) (by omega)
-    (dvd_sq_sub_one_of_not_dvd hq)
+    (rest_three_dvd_sq_sub_one hq)
   have hv : 1 ≤ (3 * k).factorization 3 := by
-    rw [Nat.factorization_mul (by norm_num) hk, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hk, add_apply,
       Nat.Prime.factorization_self Nat.prime_three]
     omega
   rw [← pow_mul, show 2 * (3 * k) = 6 * k by ring] at h
@@ -63,9 +58,9 @@ theorem nine_dvd_six (hq2 : 2 ≤ q) (hq : ¬ 3 ∣ q) {k : ℕ} (hk : k ≠ 0) 
 theorem pow_six_dvd_four (hq2 : 2 ≤ q) (hq : ¬ 3 ∣ q) :
     3 ^ 6 ∣ (q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1) := by
   have h12 : 9 ∣ q ^ 12 - 1 := by simpa using nine_dvd_six hq2 hq (k := 2) two_ne_zero
-  have h8 : 3 ∣ q ^ 8 - 1 := by simpa using three_dvd_even hq 4
+  have h8 : 3 ∣ q ^ 8 - 1 := by simpa using ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 4
   have h6 : 9 ∣ q ^ 6 - 1 := by simpa using nine_dvd_six hq2 hq (k := 1) one_ne_zero
-  have h2 : 3 ∣ q ^ 2 - 1 := by simpa using three_dvd_even hq 1
+  have h2 : 3 ∣ q ^ 2 - 1 := by simpa using ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1
   have := mul_dvd_mul (mul_dvd_mul (mul_dvd_mul h12 h8) h6) h2
   rwa [show (3 : ℕ) ^ 6 = 9 * 3 * 9 * 3 by norm_num]
 
@@ -80,8 +75,8 @@ theorem pow_five_dvd_prod_Icc (hq2 : 2 ≤ q) (hq : ¬ 3 ∣ q) {m : ℕ} (hm : 
   rw [Finset.prod_insert (by simp), Finset.prod_insert (by simp), Finset.prod_insert (by simp),
     Finset.prod_singleton]
   have h3 : 9 ∣ q ^ (2 * 3) - 1 := by simpa using nine_dvd_six hq2 hq (k := 1) one_ne_zero
-  have := mul_dvd_mul (three_dvd_even hq 1) (mul_dvd_mul (three_dvd_even hq 2)
-    (mul_dvd_mul h3 (three_dvd_even hq 4)))
+  have := mul_dvd_mul (ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1) (mul_dvd_mul (ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2)
+    (mul_dvd_mul h3 (ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 4)))
   rwa [show (3 : ℕ) ^ 5 = 3 * (3 * (9 * 3)) by norm_num]
 
 theorem pow_five_dvd_D4 (hq2 : 2 ≤ q) (hq : ¬ 3 ∣ q) :
@@ -89,8 +84,8 @@ theorem pow_five_dvd_D4 (hq2 : 2 ≤ q) (hq : ¬ 3 ∣ q) :
   rw [show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.prod_insert (by simp),
     Finset.prod_insert (by simp), Finset.prod_singleton]
   have h3 : 9 ∣ q ^ (2 * 3) - 1 := by simpa using nine_dvd_six hq2 hq (k := 1) one_ne_zero
-  have h4 : 3 ∣ q ^ 4 - 1 := by simpa using three_dvd_even hq 2
-  have := mul_dvd_mul h4 (mul_dvd_mul (three_dvd_even hq 1) (mul_dvd_mul (three_dvd_even hq 2)
+  have h4 : 3 ∣ q ^ 4 - 1 := by simpa using ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2
+  have := mul_dvd_mul h4 (mul_dvd_mul (ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1) (mul_dvd_mul (ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2)
     h3))
   rwa [show (3 : ℕ) ^ 5 = 3 * (3 * (3 * 9)) by norm_num]
 
@@ -149,7 +144,7 @@ theorem familyAt_G2 (q : PrimePower) (hq : q.p = 2) : FamilyAt (.G2 q) := by
   refine ⟨three_dvd_of_order hN (by simp [lieOrderDivisor]) ?_, fun hS => hS.not_noE27
     (noE27_g2Low K .G2 0 q.p q.exponent hcem.1 (by decide) ⟨rfl, by rw [hq]; decide⟩ hm)⟩
   simp only [lieOrderNumerator]
-  exact Dvd.dvd.mul_left (by simpa using three_dvd_even hq3 1) _
+  exact Dvd.dvd.mul_left (by simpa using ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq3 1) _
 
 theorem familyAt_trialityD4 (q : PrimePower) (hq : q.p = 2) : FamilyAt (.trialityD4 q) := by
   refine FamilyAt.of_not_shape fun hv K _ _ _ ⟨e⟩ => ?_
@@ -163,7 +158,7 @@ theorem familyAt_trialityD4 (q : PrimePower) (hq : q.p = 2) : FamilyAt (.trialit
   refine ⟨three_dvd_of_order hN (by simp [lieOrderDivisor]) ?_, fun hS => hS.not_noE27
     (noE27_triD4Low K .trialityD4 0 2 q.exponent hcem.1 (by decide) ⟨rfl, by decide⟩ hm)⟩
   simp only [lieOrderNumerator]
-  exact Dvd.dvd.mul_left (by simpa using three_dvd_even hq3 1) _
+  exact Dvd.dvd.mul_left (by simpa using ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq3 1) _
 
 theorem familyAt_reeF4 (m : ℕ) : FamilyAt (.reeF4 m) := by
   refine FamilyAt.of_not_shape fun hv K _ _ _ ⟨e⟩ => ?_
@@ -175,7 +170,7 @@ theorem familyAt_reeF4 (m : ℕ) : FamilyAt (.reeF4 m) := by
   refine ⟨three_dvd_of_order hN (by simp [lieOrderDivisor]) ?_, fun hS => hS.not_noE27
     (noE27_reeF4 K .twistedF4 0 2 (2 * m + 1) hR.1 (by decide) rfl hm)⟩
   simp only [lieOrderNumerator]
-  have h4 : 3 ∣ (2 ^ (2 * m + 1)) ^ 4 - 1 := by simpa using three_dvd_even hq3 2
+  have h4 : 3 ∣ (2 ^ (2 * m + 1)) ^ 4 - 1 := by simpa using ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq3 2
   exact Dvd.dvd.mul_right (Dvd.dvd.mul_right (Dvd.dvd.mul_left h4 _) _) _
 
 theorem familyAt_tits : FamilyAt .tits := by

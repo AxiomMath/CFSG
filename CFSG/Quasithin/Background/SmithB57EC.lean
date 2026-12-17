@@ -98,7 +98,7 @@ theorem commutator_sup (hP4 : AsB15Part4) {B : Subgroup (MulAut V)}
     S.le_normalizer hP4 (hB.1 hb)
   refine le_antisymm (commutator_le_of_sq_mem (fun y hy => S.conj_mem hP4
     ((sup_le S.hLG hB.1) hy)) (B1Red.sq_mem_of_mem_sup hBn hB.2.2.1.2)) ?_
-  calc L = ⁅L, L⁆ := (B5.commutator_L_perfect' S.hLq).symm
+  calc L = ⁅L, L⁆ := (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self S.hLq).symm
     _ ≤ ⁅L ⊔ B, L ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
 
 theorem sym_data (hP4 : AsB15Part4) {B : Subgroup (MulAut V)} (hB : IsFFStarOffender G B)

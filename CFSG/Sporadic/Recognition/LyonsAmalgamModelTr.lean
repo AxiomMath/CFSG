@@ -133,7 +133,7 @@ omit h in
 theorem inLine_iff {z a ai : Table} {zg ag : Perm (Fin deg)} (hz : Rep deg z zg)
     (ha : Rep deg a ag) (hai : Rep deg ai ag⁻¹) :
     inLine z a ai = true ↔ zg = ag ∨ zg = ag⁻¹ := by
-  rw [inLine, Bool.or_eq_true, tblEq_iff_eq hz ha, tblEq_iff_eq hz hai]
+  rw [inLine, Bool.or_eq_true, KS.Tbl.tblEq_iff_eq hz ha, KS.Tbl.tblEq_iff_eq hz hai]
 
 theorem lineDataOK_parts : (∀ i < 3, ordTest deg 3 lineTabs[i]! = true) ∧
     (∀ i < 3, ∀ j < 3, i ≠ j → inLine lineTabs[j]! lineTabs[i]! lineInvTabs[i]! = false) := by
@@ -250,7 +250,7 @@ theorem rep_txyTab {j : ℕ} (hj : j < 5) : Rep deg txyTabs[j]! (txyG j) := by
   exact rep_wordT_tr h fun l hl => ⟨(hr l hl).1, by have := (hr l hl).2; omega⟩
 
 theorem tp_txyTab {j : ℕ} (hj : j < 5) : tp deg txyTabs[j]! = txyG j :=
-  rep_unique (rep_tp (trTables_perm h _ (txyTabs_mem h hj)).1) (rep_txyTab h hj)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (trTables_perm h _ (txyTabs_mem h hj)).1) (rep_txyTab h hj)
 
 theorem txyInvTabs_get {j : ℕ} (hj : j < 5) : txyInvTabs[j]! = invT deg txyTabs[j]! := by
   have hsz := (tablesOK_parts h).2.2.1
@@ -470,7 +470,7 @@ theorem rep_repInv {j : ℕ} (hj : j < 6) : Rep deg (invT deg repTabs[j]!) (repG
 theorem repG_zero : repG 0 = 1 := by
   have hc := (trCheck_parts h).2.2.2.2.2.2.2.1
   simp only [cosetOK, Bool.and_eq_true] at hc
-  exact (tblEq_iff_eq (rep_repTab h (by norm_num : 0 < 6)) (Rep.idT deg_lt)).1 hc.1.1
+  exact (KS.Tbl.tblEq_iff_eq (rep_repTab h (by norm_num : 0 < 6)) (Rep.idT deg_lt)).1 hc.1.1
 
 theorem coset_cover : ∀ x ∈ Tr0, ∃ j, j < 6 ∧ x * (repG j)⁻¹ ∈ Txy0 := by
   have hc := (trCheck_parts h).2.2.2.2.2.2.2.1
@@ -591,7 +591,7 @@ theorem center_ker_trHom : center (trHom h).ker = ⊥ := by
     exact (commTT_iff hrep hrj).2 (hc j (by omega)).symm
   rw [hall] at h1
   simp only [Bool.not_true, Bool.false_or] at h1
-  exact (tblEq_iff_eq hrep (Rep.idT deg_lt)).1 h1
+  exact (KS.Tbl.tblEq_iff_eq hrep (Rep.idT deg_lt)).1 h1
 
 theorem k0_conj_txyG {j : ℕ} (hj : j < 5) :
     k0 * txyG j * k0⁻¹ = wordG txyLetG
@@ -605,7 +605,7 @@ theorem k0_conj_txyG {j : ℕ} (hj : j < 5) :
   have h1 := rep_conjT (rep_gg h (by norm_num : 4 < 5)) (rep_ggInv' h (by norm_num : 4 < 5))
     (rep_txyTab h hj)
   have hr := (words_range_tr h).2.2 _ hmem
-  exact (tblEq_iff_eq h1 (rep_wordT_txy h hr)).1 (hk.2 j hj)
+  exact (KS.Tbl.tblEq_iff_eq h1 (rep_wordT_txy h hr)).1 (hk.2 j hj)
 
 theorem wordG_txyLetG_mem {w : List ℤ} (hw : ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 5) :
     wordG txyLetG w ∈ Txy0 :=

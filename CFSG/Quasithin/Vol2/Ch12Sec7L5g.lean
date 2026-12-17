@@ -41,7 +41,7 @@ theorem D127.false_of_altBlock5 (d : D127 G T L V t) {α : ↥(Lt L t) →* alte
   obtain ⟨hαs, -, β, hβs, hβk, hβ⟩ := hα
   obtain ⟨F, _, _, hF4, hNS⟩ := d.nat
   obtain ⟨-, αn, -, hαnk, βn, -, hβnk, hβn⟩ := hNS
-  have : CharP F 2 := FFC.charP_two_of_card_pow (n := 2) (by rw [hF4]; norm_num)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF4]; norm_num)
   have hZ : blockZ (Lt L t) = Vt L t := by
     apply le_antisymm
     · have e : blockZ (Lt L t) = V ⊓ Subgroup.centralizer (Lt L t : Set G) := by

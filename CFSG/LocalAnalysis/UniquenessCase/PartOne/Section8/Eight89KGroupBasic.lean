@@ -18,23 +18,4 @@ theorem card_eq_of_isAlt6_quot {K : Type} [Group K] (hA : IsAlt (K ⧸ center K)
   rw [Nat.card_congr eA.toEquiv, hA6] at h1
   exact h1
 
-theorem normal_eq_top_or_le_center_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) {N : Subgroup Q} (hN : N.Normal) :
-    N = ⊤ ∨ N ≤ center Q := by
-  have hp : commutator Q = ⊤ := Group.isPerfect_def.mp hQ.1
-  have := hQ.2.1
-  have := hN.map (QuotientGroup.mk' (center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (center Q))) with
-    h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs

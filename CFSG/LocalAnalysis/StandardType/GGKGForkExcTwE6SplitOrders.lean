@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwE6Frame
 public import CFSG.ClassicalInvolution.Orders.Twisted
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
@@ -11,30 +14,6 @@ namespace ExcTwE6Split
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.RankThree.PartOne.KE
-
-private theorem ggKGTq_pow_sub_one_ne_zero {q d : ℕ} (hq : 1 < q) (hd : d ≠ 0) :
-    q ^ d - 1 ≠ 0 := by
-  have h : 1 < q ^ d := one_lt_pow₀ hq hd
-  omega
-
-private theorem ggKGTq_padicValNat_eq_zero {p n : ℕ} (h : ¬ p ∣ n) : padicValNat p n = 0 := by
-  rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h]
-
-private theorem ggKGTq_padicValNat_list_prod {p : ℕ} [Fact p.Prime] (l : List ℕ)
-    (h : ∀ a ∈ l, a ≠ 0) :
-    padicValNat p l.prod = (l.map (padicValNat p)).sum := by
-  simp only [Nat.padicValNat_def]
-  have h1 : multiplicity p l.prod = (l.map (multiplicity p)).sum := by
-    induction l with
-    | nil => simp
-    | cons a t ih =>
-      have ha : a ≠ 0 := h a (by simp)
-      have ht : ∀ b ∈ t, b ≠ 0 := fun b hb => h b (by simp [hb])
-      have hprod : t.prod ≠ 0 := List.prod_ne_zero (fun h0 => ht 0 h0 rfl)
-      rw [List.prod_cons, Nat.multiplicity_mul ha hprod, ih ht, List.map_cons, List.sum_cons]
-  rw [h1]
-  congr 1
-  exact List.map_congr_left (fun a _ => (Nat.padicValNat_def (p := p) (n := a)).symm)
 
 private theorem ggKGTq_not_dvd_pow_add_one {p q e : ℕ} (hp5 : 5 ≤ p) (hq : 1 < q)
     (hpq : p ∣ q - 1) : ¬ p ∣ q ^ e + 1 := by
@@ -79,47 +58,47 @@ private theorem ggKGTq_padicValNat_prodT {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤
   have h36 : padicValNat p (q ^ 36) = 0 := by
     rw [Nat.padicValNat_def, Nat.multiplicity_pow,
       multiplicity_eq_zero_of_not_dvd hp_not_dvd_q, mul_zero]
-  have h2 : padicValNat p 2 = 0 := ggKGTq_padicValNat_eq_zero (by
+  have h2 : padicValNat p 2 = 0 := padicValNat_eq_zero_of_not_dvd (by
     intro hd; have := Nat.le_of_dvd (by norm_num) hd; omega)
-  have h6 : padicValNat p 6 = 0 := ggKGTq_padicValNat_eq_zero (by
+  have h6 : padicValNat p 6 = 0 := padicValNat_eq_zero_of_not_dvd (by
     intro hd
     rw [show (6 : ℕ) = 2 * 3 by norm_num] at hd
     rcases (Nat.Prime.dvd_mul hp).mp hd with h2' | h3'
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2'; omega
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3'; omega)
-  have h8 : padicValNat p 8 = 0 := ggKGTq_padicValNat_eq_zero (by
+  have h8 : padicValNat p 8 = 0 := padicValNat_eq_zero_of_not_dvd (by
     intro hd
     rw [show (8 : ℕ) = 2 ^ 3 by norm_num] at hd
     have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd); omega)
-  have h12 : padicValNat p 12 = 0 := ggKGTq_padicValNat_eq_zero (by
+  have h12 : padicValNat p 12 = 0 := padicValNat_eq_zero_of_not_dvd (by
     intro hd
     rw [show (12 : ℕ) = 2 ^ 2 * 3 by norm_num] at hd
     rcases (Nat.Prime.dvd_mul hp).mp hd with h2' | h3'
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2'); omega
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3'; omega)
   have h9p : padicValNat p (q ^ 9 + 1) = 0 :=
-    ggKGTq_padicValNat_eq_zero (ggKGTq_not_dvd_pow_add_one hp5 hq hpq)
+    padicValNat_eq_zero_of_not_dvd (ggKGTq_not_dvd_pow_add_one hp5 hq hpq)
   have h5p : padicValNat p (q ^ 5 + 1) = 0 :=
-    ggKGTq_padicValNat_eq_zero (ggKGTq_not_dvd_pow_add_one hp5 hq hpq)
+    padicValNat_eq_zero_of_not_dvd (ggKGTq_not_dvd_pow_add_one hp5 hq hpq)
   have hne : ∀ a ∈ ([q ^ 36, q ^ 12 - 1, q ^ 9 + 1, q ^ 8 - 1, q ^ 6 - 1, q ^ 5 + 1,
       q ^ 2 - 1] : List ℕ), a ≠ 0 := by
     intro a ha
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact pow_ne_zero 36 (by omega)
-    · exact ggKGTq_pow_sub_one_ne_zero hq (by norm_num)
+    · exact ggKGNo_pow_sub_one_ne_zero hq (by norm_num)
     · omega
-    · exact ggKGTq_pow_sub_one_ne_zero hq (by norm_num)
-    · exact ggKGTq_pow_sub_one_ne_zero hq (by norm_num)
+    · exact ggKGNo_pow_sub_one_ne_zero hq (by norm_num)
+    · exact ggKGNo_pow_sub_one_ne_zero hq (by norm_num)
     · omega
-    · exact ggKGTq_pow_sub_one_ne_zero hq (by norm_num)
+    · exact ggKGNo_pow_sub_one_ne_zero hq (by norm_num)
   have hAeq : q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1) =
       ([q ^ 36, q ^ 12 - 1, q ^ 9 + 1, q ^ 8 - 1, q ^ 6 - 1, q ^ 5 + 1,
         q ^ 2 - 1] : List ℕ).prod := by
     simp only [List.prod_cons, List.prod_nil, mul_one]
     ring
-  rw [hAeq, ggKGTq_padicValNat_list_prod _ hne]
+  rw [hAeq, padicValNat_list_prod _ hne]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
   rw [h36, hLTE 12 (by norm_num), h9p, hLTE 8 (by norm_num), hLTE 6 (by norm_num),
     h5p, hLTE 2 (by norm_num)]
@@ -155,7 +134,7 @@ theorem padicValNat_card_twE6_split
     have := Nat.le_of_dvd (by norm_num) h
     omega
   have hpg : padicValNat p (Nat.gcd 3 (2 ^ n + 1)) = 0 :=
-    ggKGTq_padicValNat_eq_zero (fun hd =>
+    padicValNat_eq_zero_of_not_dvd (fun hd =>
       hp_not_dvd_three (dvd_trans hd (Nat.gcd_dvd_left 3 (2 ^ n + 1))))
   have hvalA : padicValNat p (ordTwistedE6 (2 ^ n)) =
       padicValNat p ((2 ^ n) ^ 36 * ((2 ^ n) ^ 12 - 1) * ((2 ^ n) ^ 9 + 1) *

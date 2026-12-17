@@ -35,7 +35,7 @@ theorem kf128SylTag_exceptional
   | trialityD4 => exact kf128SylTag_trialityD4
   | twistedB2 => exact kf128SylTag_twistedB2
   | twistedG2 => exact kf128SylTag_twistedG2
-  | twistedF4 => exact kf128SylTag_twistedF4
+  | twistedF4 => exact CFSG.RankThree.PartOne.K128.kf128SylTag_twistedF4_of
   | Tits => exact kf128SylTag_Tits
 
 end CFSG.RankThree.PartOne.K128

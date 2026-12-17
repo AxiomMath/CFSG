@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.LocalFacts
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.RankOneLocal2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,10 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Stroth CFSG.Geometry.GeneralizedPol
 namespace CFSG.Quasithin.Stroth.WeissDelta
 
 variable {V : Type} {Γ : SimpleGraph V} {H : Type} [Group H] [MulAction H V] [GraphAction H Γ]
-
-private theorem subgroupOf_map_subtype {G : Type*} [Group G] {K : Subgroup G}
-    (P : Subgroup K) : (P.map K.subtype).subgroupOf K = P := by
-  rw [← Subgroup.comap_subtype, Subgroup.comap_map_eq_self_of_injective K.subtype_injective]
 
 private theorem subgroupOf_closure {G : Type*} [Group G] {K : Subgroup G} {S : Set G}
     (hS : S ⊆ K) :
@@ -119,7 +118,7 @@ theorem compatibleQuotient_socleAt [Finite H] {z : V} {X : Type} [Group X] [Fini
   have hSzsub : (socleAt H Γ z).subgroupOf Gz =
       CFSG.perfectResidual Gz ⊔ F.subgroupOf Gz := by
     unfold socleAt CFSG.inSubgroup
-    rw [Subgroup.subgroupOf_sup (Subgroup.map_subtype_le _) hFGz, subgroupOf_map_subtype]
+    rw [Subgroup.subgroupOf_sup (Subgroup.map_subtype_le _) hFGz, map_subtype_subgroupOf_eq]
   rw [hSzsub, Subgroup.map_sup, hperf, hfixmap]
   simp
 
@@ -345,7 +344,7 @@ theorem localFacts_of_rankOneLocal [Finite H] {z : V} {X : Type} [Group X] [Fini
       exact Subgroup.mem_zpowers gen
     rcases Subgroup.mem_map.mp hgenAX with ⟨a, ha, ha_eq⟩
     have haA : ((a : Gz) : H) ∈ A := Subgroup.mem_subgroupOf.mp ha
-    obtain ⟨k, hkodd, hkimg⟩ := exists_odd_pow_map_eq π a (by rwa [ha_eq])
+    obtain ⟨k, hkodd, hkimg⟩ := exists_pow_odd_order π a (by rwa [ha_eq])
     let b : H := (((a : Gz) : H)) ^ k
     have hbA : b ∈ A := by
       simpa [b] using A.pow_mem haA k

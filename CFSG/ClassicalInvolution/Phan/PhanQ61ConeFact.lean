@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanQ60Cone
 public import CFSG.ClassicalInvolution.Phan.PhanQ50SolidInput
 public import CFSG.ClassicalInvolution.Phan.PhanQ36Wire
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -26,12 +27,12 @@ theorem coneFact_std (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) :
     simp at hq
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   have hF : Nat.card (GaloisField p e) = p ^ e := GaloisField.card p e he0
-  have hK := StdModel.card_K hq
+  have hK := card_K hq
   let _ : Algebra (GaloisField p e) (GaloisField p (2 * e)) := (Aniso.nonempty_algebra hF hK).some
   obtain ⟨D⟩ := exists_kdata (F := GaloisField p e) (K := GaloisField p (2 * e)) p e hF hK hp2
     M.hε M.nonsq
   classical
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   have hσ := unitaryInvolution_eq_tau M D hq
   have hσu := isUnitaryInvolution_unitaryInvolution (K := GaloisField p (2 * e)) (p := p) (f := e)
     hK
@@ -59,7 +60,7 @@ theorem coneFact_std (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) :
   have hac' := (colK hlc hla hca).symm
   obtain ⟨ue, hffe, hae, hbe, hce, ⟨W₁, hW₁, ha₁, hb₁, he₁⟩, ⟨W₂, hW₂, hb₂, hc₂, he₂⟩,
       ⟨W₃, hW₃, hc₃, ha₃, he₃⟩⟩ :=
-    exists_cone D hodd h2K M.hε hσ hσu (StdModel.card_K hq) hF hq hffa hffb hffc hab' hbc' hac'
+    exists_cone D hodd h2K M.hε hσ hσu (card_K hq) hF hq hffa hffb hffc hab' hbc' hac'
   obtain ⟨x, hlx⟩ := exists_pt_of_ffK hp2 hq hffe
   have adjx : ∀ {y : spinGroup (quadPlus 4 (GaloisField p e)) ⧸ parab M.S {1, 2, 3}}
       {uy : V8 (GaloisField p (2 * e))}, lineOfPt M D hp2 hq y = Submodule.span _ {uy} →

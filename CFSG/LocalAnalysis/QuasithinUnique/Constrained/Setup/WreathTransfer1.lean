@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,7 +70,7 @@ theorem rho_map_odd : (oddOrderSubgroup (⊤ : Subgroup H)).map h.rho = h.D := b
       rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) hdvd, hab,
         Nat.mul_div_cancel_left _ (pow_pos two_pos a)]
       exact hb
-    exact mem_of_odd_orderOf_of_pow_mem (k := a) hodd ⟨x ^ 2 ^ a, hy, map_pow _ _ _⟩
+    exact mem_of_pow_two_mem (n := a) hodd ⟨x ^ 2 ^ a, hy, map_pow _ _ _⟩
 
 omit [Finite H] in
 theorem V_isPGroup : IsPGroup 2 ↥V := fun g => ⟨1, Subtype.ext (by
@@ -112,14 +114,6 @@ theorem odd_centralizes_F {n : H} (hn : n ∈ oddOrderSubgroup (⊤ : Subgroup H
     (hf : f ∈ F) : n * f = f * n :=
   h.centralizes n (h.conj_planes_of_rho_mem_B (h.rho_mem_B_of_mem_odd hn)) f hf
 
-omit [Finite H] h in
-theorem normal_le_normalizer' {K : Subgroup H} (hK : K.Normal) (S : Subgroup H) :
-    S ≤ Subgroup.normalizer (K : Set H) := fun g _ => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => hK.conj_mem y hy g, fun hy => ?_⟩
-  simpa [mul_assoc] using hK.conj_mem _ hy g⁻¹
-
 omit [Finite H] in
 theorem centralizer_W_eq_V :
     Subgroup.centralizer (W : Set H) = Subgroup.centralizer (V : Set H) := by
@@ -148,7 +142,7 @@ theorem centralizer_W_eq_V :
     intro v hv
     have hv' : v ∈ W ⊔ F := h.W_sup_F ▸ hv
     obtain ⟨w, hw, f, hf, rfl⟩ :=
-      CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul (normal_le_normalizer' h.W_normal F) hv'
+      exists_mul_of_sup (normal_le_normalizer' h.W_normal F) hv'
     have h1 := Subgroup.mem_centralizer_iff.mp hx w hw
     calc w * f * x = w * (f * x) := mul_assoc _ _ _
       _ = w * (x * f) := by rw [hF f hf]
@@ -164,7 +158,7 @@ theorem commutator_V_N : ⁅V, oddOrderSubgroup (⊤ : Subgroup H)⁆ = W := by
     intro v hv n hn
     have hv' : v ∈ W ⊔ F := h.W_sup_F ▸ hv
     obtain ⟨w, hw, f, hf, rfl⟩ :=
-      CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul (normal_le_normalizer' h.W_normal F) hv'
+      exists_mul_of_sup (normal_le_normalizer' h.W_normal F) hv'
     have hfn := h.odd_centralizes_F hn hf
     have e : ⁅w * f, n⁆ = w * (n * w⁻¹ * n⁻¹) := by
       calc ⁅w * f, n⁆ = w * (f * n * f⁻¹) * w⁻¹ * n⁻¹ := by
@@ -204,7 +198,7 @@ theorem F_eq_centralizer :
   · rintro v ⟨hv, hvc⟩
     have hv' : v ∈ W ⊔ F := h.W_sup_F ▸ hv
     obtain ⟨w, hw, f, hf, rfl⟩ :=
-      CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul (normal_le_normalizer' h.W_normal F) hv'
+      exists_mul_of_sup (normal_le_normalizer' h.W_normal F) hv'
     have hwfix : ∀ n ∈ oddOrderSubgroup (⊤ : Subgroup H), n * w = w * n := by
       intro n hn
       have h1 := Subgroup.mem_centralizer_iff.mp hvc n hn
@@ -249,7 +243,7 @@ theorem W_le_blockQ_odd : W ≤ blockQ (oddOrderSubgroup (⊤ : Subgroup H)) := 
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWN).mpr
       (normal_le_normalizer' h.W_normal _)
   have hW2 : IsPGroup 2 ↥W := fun g => ⟨1, Subtype.ext (by simpa using h.W_elem.2 g g.2)⟩
-  exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hWN hnormal hW2
+  exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hWN hnormal hW2
 
 theorem not_top_le_centralizer_V : ¬ (⊤ : Subgroup H) ≤ Subgroup.centralizer (V : Set H) := by
   let _ := h.cg

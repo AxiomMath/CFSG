@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkTransfer
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylReflectionOfFixedPoints
 public import TauCeti.LinearAlgebra.Matrix.Echelon.KernelBasis
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -179,11 +180,6 @@ private theorem ggKGTr_expEquiv_apply {p : ℕ} [NeZero p] {L : Type} [Field L]
     (ggKGTr_expEquiv ζ hζ x : Fin TwistTag.E6.tag.rank → Lˣ) =
       expTuple (τ := TwistTag.E6.tag) (p := p) ζ x := rfl
 
-private theorem ggKGTr_card_multiplicative {p r : ℕ} :
-    Nat.card (Multiplicative (Fin r → ZMod p)) = p ^ r := by
-  change Nat.card (Fin r → ZMod p) = p ^ r
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 private noncomputable def ggKGTr_PhiFun
     {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
     {E : Subgroup (twistedE6RootGroup K σ)}
@@ -298,7 +294,7 @@ private theorem ggKGTr_count
     exact charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have : IsAlgClosed (AlgebraicClosure K) := IsAlgClosure.isAlgClosed K
   obtain ⟨u, -, hconj_raw⟩ :=
-    ggKGTwE6_normalizer_weyl hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩) hrefl.1
+    ggKGTn_normalizer_weyl hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩) hrefl.1
   have hconj : ∀ e ∈ E, ggKGTr_Y F (w₀ * e * w₀⁻¹) =
       canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) u * ggKGTr_Y F e *
         (canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) u)⁻¹ := by
@@ -330,7 +326,7 @@ private theorem ggKGTr_count
         _ = ggKGTr_Y F (w₀ * (w₀ * e * w₀⁻¹) * w₀⁻¹) :=
               (hconj (w₀ * e * w₀⁻¹) hmem).symm
         _ = ggKGTr_Y F e := by rw [hrefl.2.1 e he]
-    refine ggKGTwE6_normalizer_faithful hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩)
+    refine ggKGTn_normalizer_faithful hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩)
       (u := u * u) fun e he => ?_
     obtain ⟨k, hk, hk_eq⟩ := canonicalRep_mul_mem (R := AlgebraicClosure K) u u
     have hT : ggKGTr_Y F e ∈ torusGroup TwistTag.E6.tag (AlgebraicClosure K) :=

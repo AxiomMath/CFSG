@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Cent
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31g
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_2
 
 public section
 

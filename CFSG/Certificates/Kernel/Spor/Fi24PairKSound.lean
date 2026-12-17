@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.Spor.Fi24PairPcSound
 public import CFSG.Certificates.Kernel.Spor.Fi24NetPtSound
 public import CFSG.Certificates.Kernel.Spor.Fi24FixPSound
 public import CFSG.Sporadic.Schreier.J4SChain
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Certificates.Kernel.HOrbSound
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -94,7 +97,7 @@ theorem net_lidx {net : Nat → Bool} (h0 : net 0 = true) (h1 : net 1 = true) {z
   rw [lidx_eq]
   by_cases h : z.natAbs ≤ 2
   · split_ifs <;> first | exact h0 | exact h1 | omega
-  · rw [ble_false (by omega : 2 < z.natAbs)] at hz
+  · rw [J3Tk.nLEf' (by omega : 2 < z.natAbs)] at hz
     split_ifs <;> first | exact h0 | exact h1 | exact hz
 
 section Nets
@@ -221,7 +224,7 @@ theorem fixW_spec {NV : Nat → Nat → Nat} {w : List Int} :
   | [], _, _, hb => absurd hb List.not_mem_nil
   | c :: B, h, b, hb => by
     change bAnd(Nat.beq (apZ NV w c) c, fixW NV w B) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hb with rfl | hb
     · exact Nat.eq_of_beq_eq_true h.1
     · exact fixW_spec h.2 b hb
@@ -241,11 +244,6 @@ theorem testBit_stepW {NV : Nat → Nat → Nat} {S q : Nat} : ∀ {ws : List (L
       · exact Or.inl h'
       · exact Or.inr ⟨w', List.mem_cons_of_mem w hw', h'⟩
 
-theorem orB_trueP {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem wAtP_cases : ∀ (ws : List (List Int)) (i : Nat), wAtP ws i ∈ ws ∨ wAtP ws i = []
   | [], _ => Or.inr rfl
   | _ :: _, 0 => Or.inl List.mem_cons_self
@@ -264,7 +262,7 @@ theorem orb_le_goodP {H : Subgroup J} {y c P : Nat} (hy : y < 306936) (hG : Good
     c ≤ (MulAction.orbit H (⟨y, hy⟩ : Fin 306936)).ncard := by
   classical
   have hc : c = ((Finset.range 524288).filter (fun x => P.testBit x = true)).card := by
-    rw [← CFSG.KS.Fi24FixP.sum_bits, ← CFSG.KS.Fi24FixP.popcount_19]
+    rw [← sum_bits, ← CFSG.KS.Fi24FixP.popcount_19]
     exact (Nat.eq_of_beq_eq_true h).symm
   set T : Set (Fin 306936) := {x | P.testBit x.val = true} with hT
   have himg : (↑((Finset.range 524288).filter (fun x => P.testBit x = true)) : Set ℕ) =
@@ -309,7 +307,7 @@ theorem good_iterW {ws : List (List Int)} (hws : ∀ w ∈ ws, dirOK net w = tru
     ∀ d, Good H y (iterW NV ws d S)
   | 0 => hS
   | d + 1 => by
-    have e : iterW NV ws (d + 1) S = stepW NV ws (iterW NV ws d S) := Fi24NetPt.strictN_eq _ _
+    have e : iterW NV ws (d + 1) S = stepW NV ws (iterW NV ws d S) := Ord.strictN_eqO _ _
     rw [e]
     exact good_stepW hN hV h0 h1 hws hH (good_iterW hws hH hS d)
 
@@ -317,7 +315,7 @@ theorem orbW_le {ws : List (List Int)} (hws : ∀ w ∈ ws, dirOK net w = true) 
     (hH : ∀ w ∈ ws, wEl L w ∈ H) {d y c : Nat} (hy : y < 306936) (h : orbW NV ws d y c = true) :
     c ≤ (MulAction.orbit H (⟨y, hy⟩ : Fin 306936)).ncard := by
   unfold orbW at h
-  rw [letB_eq', andB_eq, Bool.and_eq_true] at h
+  rw [letB_eq', Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   exact orb_le_goodP hy (good_iterW hN hV h0 h1 hws hH (good_oneP hy) d) h.2
 
 theorem good_schWP {ws : List (List Int)} (hws : ∀ w ∈ ws, dirOK net w = true) {H : Subgroup J}
@@ -327,7 +325,7 @@ theorem good_schWP {ws : List (List Int)} (hws : ∀ w ∈ ws, dirOK net w = tru
   | i :: sch => by
     have e : schWP NV ws (i :: sch) S =
         Nat.lor (walkW NV (wAtP ws i) (schWP NV ws sch S)) (schWP NV ws sch S) :=
-      Fi24NetPt.strictN_eq (schWP NV ws sch S) (fun T => Nat.lor (walkW NV (wAtP ws i) T) T)
+      Ord.strictN_eqO (schWP NV ws sch S) (fun T => Nat.lor (walkW NV (wAtP ws i) T) T)
     rw [e]
     have hT := good_schWP hws hH hS sch
     rcases wAtP_cases ws i with hm | he
@@ -352,7 +350,7 @@ theorem orbMP_le {ws : List (List Int)} (hws : ∀ w ∈ ws, dirOK net w = true)
     (h : orbMP NV ws schA schB M y c = true) :
     c ≤ (MulAction.orbit H (⟨y, hy⟩ : Fin 306936)).ncard := by
   unfold orbMP at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   have hM : Good H y M := by
     rw [← Nat.eq_of_beq_eq_true h.1]
     exact good_schWP hN hV h0 h1 hws hH (good_oneP hy) schA

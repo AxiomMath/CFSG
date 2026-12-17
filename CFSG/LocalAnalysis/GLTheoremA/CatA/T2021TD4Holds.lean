@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T2021TD4Aut
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T2021TD4Quot
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T2021TD4Lift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.K148InnerCentA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.Blueprint.Chevalley (TwistTag)
 open CFSG.RankThree.PartTwo.Sec4 (autFix mem_autFix)
 open CFSG.LocalAnalysis.GLTheoremA.I2023 (isTD4Of)
 open CFSG.LocalAnalysis.GLTheoremA.S10 (twoPart)
-
-private theorem t2021TD4_twoPart_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) : twoPart a ≤ twoPart b := by
-  unfold twoPart
-  have ha : a ≠ 0 := fun h0 => hb (Nat.eq_zero_of_zero_dvd (h0 ▸ h))
-  exact Nat.pow_le_pow_right (by norm_num) ((Nat.factorization_le_iff_dvd ha hb).2 h 2)
 
 private theorem t2021TD4_index {S : Type} [Group S]
     (h : catalogIs S (onLie fun | .trialityD4 _ => True | _ => False)) :
@@ -121,7 +117,7 @@ theorem t2021TD4Fact_holds : T2021TD4Fact := by
     have hcard := Subgroup.card_ker_mul_card_range φF
     rw [← h6Q, ← hcard, mul_comm, CFSG.LocalAnalysis.GLTheoremA.K148Inner.twoPart_mul_odd
       Nat.card_pos.ne' hkerodd]
-    exact t2021TD4_twoPart_le_of_dvd Nat.card_pos.ne' (Subgroup.card_dvd_of_le le_top |>.trans
+    exact I2018.twoPart_le_of_dvd Nat.card_pos.ne' (Subgroup.card_dvd_of_le le_top |>.trans
       (by rw [Subgroup.card_top]))
   have hlt : (2 ^ q.exponent) ^ 6 < (2 ^ q.exponent) ^ 12 :=
     Nat.pow_lt_pow_right (Nat.one_lt_two_pow (by have := q.exponent_pos; omega)) (by norm_num)
@@ -141,13 +137,13 @@ theorem t2021TD4Fact_holds : T2021TD4Fact := by
     have hdvd1 : Nat.card (psimpleOf 3 H) ∣ Nat.card ↥D := by
       have := Subgroup.card_map_dvd (H := D) ρ
       rwa [hmap, Subgroup.card_top] at this
-    have h12 := t2021TD4_twoPart_le_of_dvd Nat.card_pos.ne'
+    have h12 := I2018.twoPart_le_of_dvd Nat.card_pos.ne'
       (hdvd1.trans (Subgroup.card_dvd_of_le hle))
     rw [h2S, h6Q] at h12
     omega
   let Ψ : 𝔅 →* MulAut (td4g2C K σ) := (MulAut.congr e).toMonoidHom.comp ψS
   have hΨ : ∀ (g : 𝔅) (x : psimpleOf 3 H), Ψ g (e x) = e (ψS g x) := fun g x =>
-    td4g2_congr_apply e (ψS g) x
+    congr_apply_mk e (ψS g) x
   have hΨb1 : Ψ b ≠ 1 := by
     intro h
     apply hb1
@@ -238,7 +234,7 @@ theorem t2021TD4Fact_holds : T2021TD4Fact := by
     have := congrArg (fun φ : MulAut (psimpleOf 3 H) => φ x) hc
     simp only [MulAut.mul_apply] at this
     rw [this, show ψS b x = x from hx]
-  have hKfix : ⁅fixSub (ψS b), fixSub (ψS b)⁆ ≤ fixSub (ψS b) := t2021TD4_commutator_le_self _
+  have hKfix : ⁅fixSub (ψS b), fixSub (ψS b)⁆ ≤ fixSub (ψS b) := sd_commutator_self_le _
   have hKn : ∀ c ∈ fixSub (ψS b), ∀ x ∈ ⁅fixSub (ψS b), fixSub (ψS b)⁆,
       c * x * c⁻¹ ∈ ⁅fixSub (ψS b), fixSub (ψS b)⁆ := by
     intro c hc x hx

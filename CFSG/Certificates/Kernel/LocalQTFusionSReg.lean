@@ -188,9 +188,6 @@ section Index
 variable {n r M : Nat} {G : List (Array Nat)} {U : Nat → List Nat} {par dk : Nat → Nat}
   {cl : Nat → Nat → Nat} {Pt : List Nat} {parA clA : Array Nat}
 
-theorem img_range' {i : Nat} (hi : i < n) : img (Array.range n) i = i := by
-  simp [img, hi]
-
 theorem getD_gen (G : List (Array Nat)) {t : Nat} (ht : t < G.length) : G.getD t #[] = G[t]! := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ht, Option.getD_some,
     getElem!_pos G t ht]

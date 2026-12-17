@@ -12,14 +12,9 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem oddCore_eq_pPrimeCore_two_local (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (CFSG.oddCore_eq_piCore H).trans (CFSG.pPrimeCore_eq_piCore H 2).symm
-
 private theorem oddCore_eq_bot_of_normal_local {H : Type*} [Group H] [Finite H]
     (hO : CFSG.oddCore H = ⊥) (K : Subgroup H) [K.Normal] : CFSG.oddCore K = ⊥ := by
-  rw [oddCore_eq_pPrimeCore_two_local] at hO ⊢
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hO ⊢
   have hN : ((CFSG.pPrimeCore 2 K).map K.subtype).Normal :=
     ConjAct.normal_of_characteristic_of_normal
   have hle : (CFSG.pPrimeCore 2 K).map K.subtype ≤ CFSG.pPrimeCore 2 H := by
@@ -27,21 +22,6 @@ private theorem oddCore_eq_bot_of_normal_local {H : Type*} [Group H] [Finite H]
     rw [Subgroup.card_map_of_injective K.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card
   rwa [hO, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective] at hle
-
-private theorem oddCore_eq_bot_of_mulEquiv_local {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : CFSG.oddCore A = ⊥) : CFSG.oddCore B = ⊥ := by
-  rw [eq_bot_iff]
-  refine sSup_le fun N hN' => ?_
-  obtain ⟨hN, hodd⟩ := hN'
-  have h1 : N.map e.symm.toMonoidHom ≤ CFSG.oddCore A :=
-    le_sSup ⟨hN.map _ e.symm.surjective,
-      by rwa [Subgroup.card_map_of_injective e.symm.injective]⟩
-  rw [h] at h1
-  intro x hx
-  have hx1 : e.symm x ∈ (⊥ : Subgroup A) := h1 ⟨x, hx, rfl⟩
-  rw [mem_bot, MulEquiv.symm_apply_eq, map_one] at hx1
-  rw [mem_bot]
-  exact hx1
 
 theorem oddCore_eq_bot_of_balanced (hS : StandardSetting G L)
     (hbal : ∀ z : G, orderOf z = 2 → CFSG.oddCore (centralizer ({z} : Set G)) = ⊥) :

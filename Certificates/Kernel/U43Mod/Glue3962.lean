@@ -6,6 +6,7 @@ public import Certificates.Kernel.U43Mod.LieOddSep
 public import CFSG.Certificates.Kernel.U43Mod.Aut3962Sound
 public import CFSG.Certificates.Kernel.U43Mod.AutBridge
 public import CFSG.Certificates.Kernel.Spor.SiftEq
+import CFSG.Shared.LieType.Multipliers.U43Bridge
 
 public section
 
@@ -63,14 +64,6 @@ theorem prep_CS {i : ℕ} (hi : i < 2) :
   ⟨fun x => (KernelU43Mod.letRep_GA (by omega) x x.2).1,
     fun x => (KernelU43Mod.letRep_GA (by omega) x x.2).2⟩
 
-theorem prep_a : PRep 820 10 (C.S 0) (psi xElt) := by
-  rw [← KernelU43Mod.CP_zero]
-  exact (prep_CS (by norm_num)).1
-
-theorem prep_b : PRep 820 10 (C.S 1) (psi yElt) := by
-  rw [← KernelU43Mod.CP_one]
-  exact (prep_CS (by norm_num)).1
-
 theorem prep_ai : PRep 820 10 (C.SI 0) (psi xElt)⁻¹ := by
   rw [← KernelU43Mod.CP_zero]
   exact (prep_CS (by norm_num)).2
@@ -98,15 +91,15 @@ theorem psi_wordElt (ws : List ℕ) :
 theorem lt_a (c q : ℕ) (hq : q < 820) :
     CFSG.KC.Enum.lt 10 (mask 10) (C.S 0) (C.S 1) (C.SI 0) (C.SI 1) c q =
       (letV (psi xElt) (psi yElt) c ⟨q, hq⟩ : ℕ) :=
-  lt_eq_of (fun q hq => prep_a ⟨q, hq⟩) (fun q hq => prep_b ⟨q, hq⟩) (fun q hq => prep_ai ⟨q, hq⟩)
+  lt_eq_of (fun q hq => Batch27800.prep_A ⟨q, hq⟩) (fun q hq => Batch27800.prep_B ⟨q, hq⟩) (fun q hq => prep_ai ⟨q, hq⟩)
     (fun q hq => prep_bi ⟨q, hq⟩) c q hq
 
 theorem lt_ai (c q : ℕ) (hq : q < 820) :
     CFSG.KC.Enum.lt 10 (mask 10) (C.SI 0) (C.SI 1) (C.S 0) (C.S 1) c q =
       ((letV (psi xElt) (psi yElt) c)⁻¹ ⟨q, hq⟩ : ℕ) := by
   rw [lt_eq_of (x := (psi xElt)⁻¹) (y := (psi yElt)⁻¹) (fun q hq => prep_ai ⟨q, hq⟩)
-    (fun q hq => prep_bi ⟨q, hq⟩) (fun q hq => by rw [inv_inv]; exact prep_a ⟨q, hq⟩)
-    (fun q hq => by rw [inv_inv]; exact prep_b ⟨q, hq⟩) c q hq]
+    (fun q hq => prep_bi ⟨q, hq⟩) (fun q hq => by rw [inv_inv]; exact Batch27800.prep_A ⟨q, hq⟩)
+    (fun q hq => by rw [inv_inv]; exact Batch27800.prep_B ⟨q, hq⟩) c q hq]
   congr 2
   unfold letV
   split_ifs <;> simp
@@ -188,8 +181,8 @@ theorem hn32 : 820 < 2 ^ 32 := by norm_num
 theorem conj_gens {j : ℕ} (hj : j < 2) {g : Gp} (hg : PRep 820 10 (DT j) g)
     (hgi : PRep 820 10 (DTI j) g⁻¹) : ∀ n ∈ Nsub, g * n * g⁻¹ ∈ Nsub := by
   have h := allN_spec kConj j hj
-  refine conj_mem_N (mem_of_inN (prep_pcomp hn32 (prep_pcomp hn32 hg prep_a) hgi)
-    (allN_spec h 0 (by norm_num))) (mem_of_inN (prep_pcomp hn32 (prep_pcomp hn32 hg prep_b) hgi)
+  refine conj_mem_N (mem_of_inN (prep_pcomp hn32 (prep_pcomp hn32 hg Batch27800.prep_A) hgi)
+    (allN_spec h 0 (by norm_num))) (mem_of_inN (prep_pcomp hn32 (prep_pcomp hn32 hg Batch27800.prep_B) hgi)
     (allN_spec h 1 (by norm_num)))
 
 theorem conj_d : ∀ n ∈ Nsub, dPerm * n * dPerm⁻¹ ∈ Nsub :=
@@ -212,8 +205,8 @@ theorem conjSift {c : Array ℕ} {g : Gp} (hc : Rep 820 c g) (hg : ∀ n ∈ Nsu
   intro h hh
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
   rcases hh with rfl | rfl
-  · exact (sift_iff (rep_conjTab hc rep_psi_x (rep_invCand hc))).2 (hg _ ⟨xElt, rfl⟩)
-  · exact (sift_iff (rep_conjTab hc rep_psi_y (rep_invCand hc))).2 (hg _ ⟨yElt, rfl⟩)
+  · exact (sift_iff (rep_conjTab hc CFSG.LieType.Multipliers.U43.rep_tabA (rep_invCand hc))).2 (hg _ ⟨xElt, rfl⟩)
+  · exact (sift_iff (rep_conjTab hc CFSG.LieType.Multipliers.U43.rep_tabB (rep_invCand hc))).2 (hg _ ⟨yElt, rfl⟩)
 
 theorem conjN : ∀ g ∈ [dTab, invCand 820 dTab, sTab, invCand 820 sTab], ∀ h ∈ [tabA, tabB],
     siftA 820 (rawLevels 820 chainS baseArr) baseArr 0 (conjTab g h) = true := by
@@ -337,7 +330,7 @@ theorem cen_spec {i j : ℕ} (hi : i < 2) (hj : j < 2) :
       Nat.beq (pg 10 (mask 10) (ZT (2 * i + j)) (bp i)) (bp i) = true := by
   have h := allN_spec kCen (2 * i + j) (by omega)
   beta_reduce at h
-  rw [CFSG.KS.U43Mod.strictB_eq, CFSG.KS.U43Mod.strictB_eq, CFSG.KS.U43Mod.strictB_eq] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h
   have e1 : Nat.shiftRight (2 * i + j) 1 = i := by
     interval_cases i <;> interval_cases j <;> rfl
   have e2 : Nat.land (2 * i + j) 1 = j := by
@@ -378,7 +371,7 @@ theorem fix_only {i : ℕ} (hi : i < 2) (q : Fin 820) (h0 : ZP (2 * i) q = q)
     (h1 : ZP (2 * i + 1) q = q) : (q : ℕ) = bp i := by
   have h := allN_spec kFix i hi
   beta_reduce at h
-  rw [CFSG.KS.U43Mod.strictB_eq, CFSG.KS.U43Mod.strictB_eq, CFSG.KS.U43Mod.strictB_eq] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h
   have hq := allN_spec h q q.2
   beta_reduce at hq
   have r0 : PRep 820 10 (ZT (2 * i)) (ZP (2 * i)) :=

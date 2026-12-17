@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Inner
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneEInnerBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -50,7 +52,7 @@ theorem commutator_pinnedX_single_mem_and_rootCoord [Finite K] [CharP K 2] {τ :
   by_cases hsum : IsRoot τ (δ + Pi.single j 1)
   · obtain ⟨hε, hcomm⟩ := hroot hsum
     have hε1 : (commConst τ δ (Pi.single j 1) (1, 1) : K) = 1 := by
-      refine eq_one_of_mul_self_eq_one_of_two_eq_zero h2 ?_
+      refine eq_one_of_mul_self_eq_one_char_two h2 ?_
       rcases hε with h | h <;> simp [h]
     rw [hcomm K c d, hε1, one_mul]
     by_cases hδγ : δ + Pi.single j 1 = γ'
@@ -228,26 +230,6 @@ theorem mem_rootSubgroup_e6HighestRoot_of_mem_center [Finite K] [CharP K 2] {σ 
     (fun j hj => hc _ (pinnedX_mem_graphFixedPosUnipotent σ (isRoot_single _ j)
       (by rw [height_single]; omega) (by rw [permLattice_single, hj]) (map_one σ)))
     (fun j hj d => hc _ (pinnedX_mul_pinnedX_perm_mem hσσ j hj d))
-
-theorem exists_twistedE6_sigma_ne {f : ℕ} (hf : 1 ≤ f) [Finite K]
-    (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
-    ∃ d : K, σ d ≠ d := by
-  obtain ⟨ζ, hζ⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  rw [Nat.card_units, hK] at hζ
-  have hq : 2 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
-  refine ⟨ζ, fun h => ?_⟩
-  rw [hσ] at h
-  have h1 : ζ ^ (2 ^ f - 1) = 1 := by
-    refine Units.ext ?_
-    have e : (ζ : K) ^ (2 ^ f - 1) * ζ = 1 * ζ := by
-      rw [← pow_succ, Nat.sub_add_cancel (by omega), one_mul, h]
-    rw [Units.val_pow_eq_pow_val, Units.val_one]
-    exact mul_right_cancel₀ ζ.ne_zero e
-  have h2 := orderOf_dvd_of_pow_eq_one h1
-  rw [hζ] at h2
-  have h3 := Nat.le_of_dvd (by omega) h2
-  have h4 : 2 ^ f < (2 ^ f) ^ 2 := by nlinarith
-  omega
 
 theorem innerCentralizerCriterion_twistedE6_of_posUnipotent_le [CharP K 2] {f : ℕ} (hf : 1 ≤ f)
     [Finite K] (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f)

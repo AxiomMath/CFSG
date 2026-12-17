@@ -44,11 +44,11 @@ theorem exists_starHom {H : Type} [Group H] [Finite H] {L : Subgroup H}
       intro htop
       have h1 : Nat.card (ρ.ker.map φ₀) ∣ Nat.card ρ.ker := by
         rw [← MonoidHom.domRestrict_range]
-        exact card_range_dvd _
+        exact ComponentClassification.GSThmB.SecInner.card_range_dvd _
       rw [htop, Subgroup.card_top] at h1
       exact absurd (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_right h1 hN3) h3)
         (by norm_num)
-    have hle := le_center_of_normal_ne_top hQ hne
+    have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hne
     rw [hZ] at hle
     exact le_bot_iff.mp hle
   have hle : ρ.ker ≤ φ₀.ker := by

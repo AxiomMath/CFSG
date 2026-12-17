@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf12L3E8
 public import CFSG.ClassicalInvolution.Generic.Frame
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -69,10 +72,6 @@ theorem l3Two_involutions_conj : ∀ a b : L3Two, a * a = 1 → a ≠ 1 → b * 
   calc h⁻¹ * g * a * (h⁻¹ * g)⁻¹ = h⁻¹ * (g * a * g⁻¹) * h := by group
     _ = h⁻¹ * l3Inv * h := by rw [hg]
     _ = b := by rw [← hh]; group
-
-private theorem l3Two_card : Nat.card L3Two = 168 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 private theorem l3_transitive : ∀ v w : Fin 3 → ZMod 2, v ≠ 0 → w ≠ 0 →
     ∃ M : L3Two, (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v = w := by
@@ -144,19 +143,6 @@ private theorem gen_closure : Subgroup.closure ({gA, gB} : Set L3Two) = ⊤ := b
     rw [eq_top_iff]
     calc (⊤ : Subgroup L3Two) = H.normalCore := htop.symm
       _ ≤ H := H.normalCore_le
-
-private theorem elem_comm {E : Subgroup X} (hE : IsElemAbelian 2 E) {a b : X} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have := hE.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩
-  simpa using congrArg Subtype.val this
-
-private theorem elem_sq {E : Subgroup X} (hE : IsElemAbelian 2 E) {a : X} (ha : a ∈ E) :
-    a * a = 1 := by
-  simpa [sq] using hE.2 a ha
-
-private theorem elem_inv {E : Subgroup X} (hE : IsElemAbelian 2 E) {a : X} (ha : a ∈ E) :
-    a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (elem_sq hE ha)
 
 private def toL3 {E : Subgroup X} [E.Normal] (e : (X ⧸ E) ≃* L3Two) : X →* L3Two :=
   e.toMonoidHom.comp (QuotientGroup.mk' E)
@@ -249,29 +235,6 @@ private theorem q8_mem_E {E : Subgroup X} [E.Normal] (e : (X ⧸ E) ≃* L3Two) 
   · have := congrArg (toL3 e) hbab
     simpa only [map_mul, map_inv] using this
 
-private theorem three_elems {H : Type*} [Finite H] (hH : Nat.card H ≤ 2) (a b c : H) :
-    a = b ∨ a = c ∨ b = c := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hab, hac, hbc⟩ := hcon
-  have hinj : Function.Injective (![a, b, c] : Fin 3 → H) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
-  omega
-
-private theorem orderOf_eq_four {k z : X} (hk : k * k = z) (hz1 : z ≠ 1) (hzz : z * z = 1) :
-    orderOf k = 4 := by
-  have h2 : k ^ 2 = z := by rw [sq, hk]
-  have h4 : k ^ 4 = 1 := by
-    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2, sq]
-    exact hzz
-  have := orderOf_eq_prime_pow (p := 2) (n := 1) (x := k) (by simpa [h2] using hz1)
-    (by simpa using h4)
-  simpa using this
-
 private theorem commute_of_F {a n z ε : X} (hnn : n * n = z) (hzz : z * z = 1)
     (hna : n * a = a * n⁻¹) (hεε : ε * ε = 1) (hF : n⁻¹ * ε * n * ε = z) :
     a * ε * n = n * (a * ε) := by
@@ -325,7 +288,7 @@ private theorem comm_set_le_two {E : Subgroup X} [E.Normal] (hE : IsElemAbelian 
     apply Subtype.ext
     show b⁻¹ * ((x : X) * y) * b * ((x : X) * y) = (b⁻¹ * x * b * x) * (b⁻¹ * y * b * y)
     have hc : (x : X) * (b⁻¹ * y * b) = (b⁻¹ * y * b) * x :=
-      elem_comm hE x.2 (hconj y y.2)
+      DeltaClosure.comm_of_mem_elemAbelian hE x.2 (hconj y y.2)
     calc b⁻¹ * ((x : X) * y) * b * ((x : X) * y)
         = (b⁻¹ * x * b) * (b⁻¹ * y * b) * x * y := by group
       _ = (b⁻¹ * x * b) * ((b⁻¹ * y * b) * x) * y := by group
@@ -337,7 +300,7 @@ private theorem comm_set_le_two {E : Subgroup X} [E.Normal] (hE : IsElemAbelian 
     show b⁻¹ * (b⁻¹ * (x : X) * b * x) * b * (b⁻¹ * (x : X) * b * x) = 1
     have hpE : b⁻¹ * (x : X) * b ∈ E := hconj x x.2
     have h1 : b⁻¹ * (b⁻¹ * (x : X) * b) * b = x := by
-      have hc := elem_comm hE hb x.2
+      have hc := DeltaClosure.comm_of_mem_elemAbelian hE hb x.2
       calc b⁻¹ * (b⁻¹ * (x : X) * b) * b = (b * b)⁻¹ * (x * (b * b)) := by group
         _ = (b * b)⁻¹ * ((b * b) * x) := by rw [hc]
         _ = x := by group
@@ -361,7 +324,7 @@ private theorem comm_set_le_two {E : Subgroup X} [E.Normal] (hE : IsElemAbelian 
     nlinarith
   have hs : F ⟨ε, hε⟩ ∈ F.range := ⟨⟨ε, hε⟩, rfl⟩
   have hs₀ : F ⟨ε₀, hε₀⟩ ∈ F.range := ⟨⟨ε₀, hε₀⟩, rfl⟩
-  rcases three_elems hle2 (1 : F.range) ⟨F ⟨ε₀, hε₀⟩, hs₀⟩ ⟨F ⟨ε, hε⟩, hs⟩ with h | h | h
+  rcases eq_or_eq_or_eq_of_card_le_two hle2 (1 : F.range) ⟨F ⟨ε₀, hε₀⟩, hs₀⟩ ⟨F ⟨ε, hε⟩, hs⟩ with h | h | h
   · exfalso
     exact hne (congrArg (fun t : F.range => (((t : F.range) : E) : X)) h).symm
   · left
@@ -391,10 +354,10 @@ private theorem faithful_model {E : Subgroup X} [E.Normal] (h : FaithfulL3E8 X E
         Multiplicative.toAdd (ε (MulAut.conjNormal x w)) := by
   have := faithful_finite h
   have hcomm : ∀ a b : E, a * b = b * a := fun a b =>
-    Subtype.ext (elem_comm h.elemAbelian a.2 b.2)
+    Subtype.ext (DeltaClosure.comm_of_mem_elemAbelian h.elemAbelian a.2 b.2)
   have hpow : ∀ a : E, a ^ 2 = 1 := fun a =>
     Subtype.ext (by simpa [sq] using elem_sq h.elemAbelian a.2)
-  obtain ⟨ε⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow
+  obtain ⟨ε⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow
     (n := 3) (by rw [h.card]; norm_num)
   let Θ : X →* L3Two := slEquivGL.symm.toMonoidHom.comp
     ((CFSG.SectionRank.Ccomm.elemAutEquivGL ε).toMonoidHom.comp MulAut.conjNormal)
@@ -428,7 +391,7 @@ private theorem faithful_model {E : Subgroup X} [E.Normal] (h : FaithfulL3E8 X E
       refine MulEquiv.ext fun w => Subtype.ext ?_
       rw [MulAut.conjNormal_apply]
       change x * (w : X) * x⁻¹ = (w : X)
-      calc x * (w : X) * x⁻¹ = w * x * x⁻¹ := by rw [elem_comm h.elemAbelian hx w.2]
+      calc x * (w : X) * x⁻¹ = w * x * x⁻¹ := by rw [DeltaClosure.comm_of_mem_elemAbelian h.elemAbelian hx w.2]
         _ = w := by group
   have hsurj : Function.Surjective Θ := by
     have hkerE : Θ.ker = E := by
@@ -552,7 +515,7 @@ private theorem card_ker_resE_le [Finite X] {E : Subgroup X} (h : FaithfulL3E8 X
         = u⁻¹ * ((u⁻¹ * κ u) * u * (u⁻¹ * κ u)) * (u⁻¹ * κ u)⁻¹ := by group
       _ = u⁻¹ * u * (u⁻¹ * κ u)⁻¹ := by rw [e2]
       _ = (u⁻¹ * κ u)⁻¹ := by group
-      _ = u⁻¹ * κ u := elem_inv h.elemAbelian hδE
+      _ = u⁻¹ * κ u := OddStandard.SmallF3.Omega.local_u_inv h.elemAbelian hδE
   have hv_rel : ∀ κ : MulAut X, (∀ x ∈ E, κ x = x) →
       (v⁻¹ * v⁻¹ * (v⁻¹ * κ v) * v * v) * (v⁻¹ * (v⁻¹ * κ v) * v) * (v⁻¹ * κ v) = 1 := by
     intro κ hκ
@@ -662,7 +625,7 @@ theorem l3e8_centralizer_dichotomy {E : Subgroup X} [E.Normal] (hE : IsElemAbeli
     (e : (X ⧸ E) ≃* L3Two) :
     Subgroup.centralizer (E : Set X) = E ∨ E ≤ Subgroup.center X := by
   set K : Subgroup X := Subgroup.centralizer (E : Set X) with hK
-  have hEK : E ≤ K := fun y hy => Subgroup.mem_centralizer_iff.mpr fun z hz => elem_comm hE hz hy
+  have hEK : E ≤ K := fun y hy => Subgroup.mem_centralizer_iff.mpr fun z hz => DeltaClosure.comm_of_mem_elemAbelian hE hz hy
   have hKnormal : K.Normal := ⟨fun k hk g y hy => by
     have hk' := Subgroup.mem_centralizer_iff.mp hk
     have hy' : g⁻¹ * y * g ∈ E := by
@@ -870,8 +833,8 @@ theorem involution_cent_order_four (h : FaithfulL3E8 X E) {P : Subgroup X}
   have hzz : z * z = 1 := hz.sq
   have hz1 : z ≠ 1 := hz.ne_one
   have hzb : z * b = b * z := by rw [← hbb]; group
-  have hord_b : orderOf b = 4 := orderOf_eq_four hbb hz1 hzz
-  have hord_c : orderOf (a * b) = 4 := orderOf_eq_four hab hz1 hzz
+  have hord_b : orderOf b = 4 := late_orderOf_four hbb hz1 hzz
+  have hord_c : orderOf (a * b) = 4 := late_orderOf_four hab hz1 hzz
   have hcP : a * b ∈ P := P.mul_mem haP hbP
   by_cases hyE : y ∈ E
   · by_cases hy1 : y = 1

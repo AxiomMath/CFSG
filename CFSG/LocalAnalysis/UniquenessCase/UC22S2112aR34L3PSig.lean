@@ -13,6 +13,8 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.Quasithin.Background.A3FactsA134
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -26,57 +28,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem three_dvd_mul_sq_sub_one (p : ℕ) : 3 ∣ p * (p ^ 2 - 1) := by
-  rcases Nat.eq_zero_or_pos p with rfl | hp
-  · simp
-  have h1 : 1 ≤ p := hp
-  have h2 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ hp
-  have h : p ^ 2 - 1 = (p - 1) * (p + 1) := by
-    zify [h1, h2]
-    ring
-  rw [h]
-  rcases (by omega : 3 ∣ p ∨ 3 ∣ p - 1 ∨ 3 ∣ p + 1) with h3 | h3 | h3
-  · exact dvd_mul_of_dvd_left h3 _
-  · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_left h3 _) _
-  · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right h3 _) _
-
-theorem uc22s2112l3p_pRank_top_le_one {X : Type} [Group X] [Finite X] {p q : ℕ}
-    (hq : q.Prime) (hq2 : q ≠ 2) (hqp : q ≠ p)
-    (hX : LieModel X .PSL 3 p 1 ∨ LieModel X .PSU 3 p 1) (hd : ¬ q ∣ p ^ 2 - 1) :
-    Open.pRank q (⊤ : Subgroup X) ≤ 1 := by
-  have : Fact q.Prime := ⟨hq⟩
-  have hpm : ∀ ε : ℤ, ε = 1 ∨ ε = -1 → 1 ≤ p → ¬ (q : ℤ) ∣ p - ε := fun ε hε hp h => hd <| by
-    have hcast : ((p ^ 2 - 1 : ℕ) : ℤ) = ((p : ℤ) - ε) * ((p : ℤ) + ε) := by
-      rw [Nat.cast_sub (Nat.one_le_pow _ _ hp)]
-      rcases hε with rfl | rfl <;> push_cast <;> ring
-    exact Int.natCast_dvd_natCast.1 (hcast ▸ dvd_mul_of_dvd_left h _)
-  have key : ∀ {H : Type} [Group H] [Finite H] (f : H →* X), Function.Surjective f →
-      (∀ S : Sylow q H, IsCyclic (S : Subgroup H)) →
-        ∀ P : Sylow q X, IsCyclic (P : Subgroup X) := by
-    intro H _ _ f hf hH P
-    obtain ⟨S, rfl⟩ := Sylow.mapSurjective_surjective hf q P
-    have := hH S
-    rw [Sylow.coe_mapSurjective]
-    exact isCyclic_of_surjective _ (MonoidHom.subgroupMap_surjective _ _)
-  have hcyc : ∀ P : Sylow q X, IsCyclic (P : Subgroup X) := by
-    rcases hX with hX | hX
-    · obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel_of_ne_zero (by norm_num)
-      rw [pow_one] at hK
-      exact key (e.symm.toMonoidHom.comp (QuotientGroup.mk' _))
-        (e.symm.surjective.comp (QuotientGroup.mk'_surjective _))
-        ((CFSG.SectionRank.OddCover.prime_classical_three_cyclic_odd_sylows hp (ε := 1)
-          (H := StatedSL 3 K) (Or.inl ⟨rfl, hK, rfl⟩)).1 q hq2 hqp
-          (hpm 1 (.inl rfl) hp.one_lt.le))
-    · obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel_of_ne_zero (by norm_num)
-      rw [pow_one] at hK
-      exact key (e.symm.toMonoidHom.comp (QuotientGroup.mk' _))
-        (e.symm.surjective.comp (QuotientGroup.mk'_surjective _))
-        ((CFSG.SectionRank.OddCover.prime_classical_three_cyclic_odd_sylows hp (ε := -1)
-          (H := StatedSU 3 (p ^ 1) K) (Or.inr ⟨rfl, hK, by rw [pow_one]⟩)).1 q hq2 hqp
-          (hpm (-1) (.inr rfl) hp.one_lt.le))
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow q X))
-  exact CFSG.AGLEmbedding.pRank_le_one_of_isCyclic_sylow hq P (hcyc P)
-
 theorem uc22s2112l3p_pRank_mulAut_bar2_le_one {M L : Subgroup G} (hL : L ∈ calC M) {p s : ℕ}
     (hs : s.Prime) (hs5 : 5 ≤ s) (hsp : s ≠ p)
     (hX : LieModel (BarInf L) .PSL 3 p 1 ∨ LieModel (BarInf L) .PSU 3 p 1)
@@ -88,7 +39,7 @@ theorem uc22s2112l3p_pRank_mulAut_bar2_le_one {M L : Subgroup G} (hL : L ∈ cal
       LieModel (Bar2 L ⧸ center (Bar2 L)) .PSU 3 p 1 :=
     hX.imp (LieModel.of_mulEquiv e) (LieModel.of_mulEquiv e)
   have hsimple : IsSimpleGroup (Bar2 L ⧸ center (Bar2 L)) := hq.2
-  have hZ := CFSG.AGLEmbedding.center_eq_bot_of_isSimpleGroup_of_nonabelian hsimple
+  have hZ := center_eq_bot_of_simple' hsimple
     (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian (Bar2 L) hq)
   have h1 : ¬ s ∣ 1 := fun h => by
     have := Nat.le_of_dvd one_pos h
@@ -99,7 +50,7 @@ theorem uc22s2112l3p_pRank_mulAut_bar2_le_one {M L : Subgroup G} (hL : L ∈ cal
     · exact h.not_dvd_card_outer_psu3 hs hs5 h1
   exact (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.pRank_mulAut_le_of_quasisimple
     hs.one_lt hq).trans ((CFSG.AGLEmbedding.pRank_top_mulAut_le_of_not_dvd hs hZ hOut).trans
-      (uc22s2112l3p_pRank_top_le_one hs (by omega) hsp hXS hd))
+      (pRank_top_le_one_of_lieModel hs (by omega) hsp hXS hd))
 
 theorem uc22s2112l3p_r149_of_sigmaStd
     (hGA : GriessAllModelsStatement) (hK35w : UCK.K35w)

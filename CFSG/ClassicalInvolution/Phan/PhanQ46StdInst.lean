@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanQ45StdSolid
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -113,8 +114,8 @@ include hp2 hq in
 theorem exists_stdSolid_G :
     ∃ ψ : Su (GaloisField p (2 * e)) p e 4 →* spinGroup (quadPlus 4 (GaloisField p e)),
       StdSolid M D ![0, 1, 2] ψ 3 (jGK (GaloisField p (2 * e)) M.ε) (jG M.ε) := by
-  have hK := StdModel.card_K hq
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have hK := card_K hq
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   obtain ⟨ψ, hch⟩ := exists_chain_012 hK hq (S := M.S) M.good
   have C : ChainCtx M.S ![0, 1, 2] ψ := ⟨hK, hq, M.good, h2K, rfl, hch⟩
   refine ⟨ψ, C, by decide, fun A B => M.S.comm 3 0 (by decide) (by decide) (by decide) A B,
@@ -138,8 +139,8 @@ include hp2 hq in
 theorem exists_stdSolid_H :
     ∃ ψ : Su (GaloisField p (2 * e)) p e 4 →* spinGroup (quadPlus 4 (GaloisField p e)),
       StdSolid M D ![0, 1, 3] ψ 2 (jHK (GaloisField p (2 * e)) M.ε) (jH M.ε) := by
-  have hK := StdModel.card_K hq
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have hK := card_K hq
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   obtain ⟨ψ, hch⟩ := exists_chain_013 hK hq (S := M.S) M.good
   have C : ChainCtx M.S ![0, 1, 3] ψ := ⟨hK, hq, M.good, h2K, rfl, hch⟩
   refine ⟨ψ, C, by decide, fun A B => M.S.comm 2 0 (by decide) (by decide) (by decide) A B,

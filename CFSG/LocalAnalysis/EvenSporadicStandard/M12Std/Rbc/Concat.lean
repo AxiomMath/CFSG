@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Step
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -172,7 +173,7 @@ theorem TLinks.eq_bot_of_eq_top {a : ℕ} {L T : ℕ → Subgroup G} {s : ℕ �
   rw [eq_bot_iff]
   intro x hx
   have := h2 hx
-  rwa [center_eq_bot_of_isSimpleGroup hG hna] at this
+  rwa [center_eq_bot_of_simple' hG hna] at this
 
 theorem seq2_ne_bot {T₀ T₁ : Subgroup G} (h₀ : T₀ ≠ ⊥) (h₁ : T₁ ≠ ⊥) :
     ∀ i ≤ 1, seq2 T₀ T₁ i ≠ ⊥ := by

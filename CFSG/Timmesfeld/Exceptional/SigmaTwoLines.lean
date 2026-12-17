@@ -48,7 +48,7 @@ theorem false_of_far (hD : IsRootInvolutionSet D) (hNP : NoPolar D) (hP1 : ExcP1
       · exact hrelD r hr
       · rw [List.mem_singleton.1 hr, hwXD]
         have e2 : (x₁ * d₁) ^ 2 = 1 :=
-          (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx₁) (hD.mul_self_eq_one hd₁)).1 h
+          (commute_iff_sq_eq_one (hD.mul_self_eq_one hx₁) (hD.mul_self_eq_one hd₁)).1 h
         rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, e2, one_pow]
     have k := Exc.signedProd_eq_one_of_mk_eq_one mk_F4 x hrel
     exact hD.ne_one hx₀ (by simpa [signedProd, hx] using k)

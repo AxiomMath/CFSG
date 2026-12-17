@@ -11,23 +11,6 @@ open CFSG.Blueprint.Fischer
 variable {X : Type} [Group X] {E : Set X} (hE : Pair X E) {a b : X} (ha : a ∈ E) (hb : b ∈ E)
   (hab : a ≠ b) (hc : a * b = b * a)
 
-include hE in
-theorem exists_not_commute_of_center (hZ : Subgroup.center X = ⊥) {x : X} (hx : x ∈ E) :
-    ∃ y ∈ E, x * y ≠ y * x := by
-  by_contra h
-  push Not at h
-  have hcen : x ∈ Subgroup.center X := by
-    have hle : Subgroup.closure E ≤ Subgroup.centralizer {x} := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      exact Subgroup.mem_centralizer_singleton_iff.2 (h y hy).symm
-    rw [hE.2.2.2.2] at hle
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hle (Subgroup.mem_top g))
-  rw [hZ, Subgroup.mem_bot] at hcen
-  exact Pair.ne_one hE hx hcen
-
 include hE ha hb hab hc
 
 theorem commute_mul_iff {x : X} (hx : x ∈ E) :

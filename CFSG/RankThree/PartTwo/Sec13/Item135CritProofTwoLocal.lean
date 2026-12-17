@@ -54,7 +54,7 @@ theorem ks135A7TwoLocal : KS135A7TwoLocal := by
   have hinjε : Set.InjOn ε (EL : Set L) := fun x hx y hy hxy => hinjπ hx hy (e.injective hxy)
   have hE9 : Nat.card (EL.map ε) = 9 := by rw [card_map_eq_of_injOn ε hinjε, hEL9]
   obtain ⟨g, hg⟩ := Sec4.Res423Two.exists_map_conj_eq_of_card_nine
-    Sec4.Res423Two.factorization_card_alt7 Sec4.Res423Two.card_eNine7 hE9
+    KFacts.factorization_alternating_seven Sec4.Res423Two.card_eNine7 hE9
   set c₁ : alternatingGroup (Fin 7) := ⟨cOne, eNine_le_alternatingGroup cOne_mem_eNine⟩
     with hc₁
   have hc₁E : c₁ ∈ Sec4.Res423Two.eNine7 := cOne_mem_eNine

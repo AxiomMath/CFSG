@@ -19,19 +19,6 @@ theorem exists_coded_of_mem_sylowT
   obtain ⟨w, hw, rfl⟩ := mem_sylowT.mp hx
   exact ⟨wordC w, List.mem_map_of_mem hw, coded_wordProd w⟩
 
-theorem isInv_of_coded {x : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ} (hx : Coded x c) (h2 : x ^ 2 = 1)
-    (h1 : x ≠ 1) : isInv c = true := by
-  have hsq : Coded (x * x) (mul c c) := hx.mul hx
-  rw [← pow_two, h2] at hsq
-  have e1 : mul c c = one := (hsq.eq_iff coded_one).mp rfl
-  have e2 : c ≠ one := fun h => h1 ((hx.eq_iff coded_one).mpr h)
-  simp [isInv, e1, e2]
-
-theorem comm_of_coded {x y : V₀ ≃ₗ[ZMod 2] V₀} {a b : ℕ} (hx : Coded x a) (hy : Coded y b)
-    (h : x * y = y * x) : comm a b = true := by
-  have e := ((hx.mul hy).eq_iff (hy.mul hx)).mp h
-  simp [Check.comm, e]
-
 theorem not_mem_spanC_of_coded {xs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
     (h : List.Forall₂ Coded xs cs) {x : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ} (hx : Coded x c)
     (hn : x ∉ spanG xs) : c ∉ spanC cs :=

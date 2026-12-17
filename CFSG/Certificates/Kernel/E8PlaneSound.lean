@@ -6,6 +6,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8KilledPlaneBlocksGeo
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8KilledPlaneBlocksWs
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8KilledPlaneBlocksTrip
 import CFSG.Certificates.Kernel.E7PlaneKit
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -88,12 +91,6 @@ theorem permOf8_permA {rt : Array ℕ} (hrt : ReflTable rt) {w : List ℕ} (hw :
 
 open CFSG.KC.E7Plane (fld)
 
-private theorem nat_add_eq (a b : ℕ) : Nat.add a b = a + b := rfl
-
-private theorem nat_mul_eq (a b : ℕ) : Nat.mul a b = a * b := rfl
-
-private theorem nat_sub_eq (a b : ℕ) : Nat.sub a b = a - b := rfl
-
 private theorem roots_lt32 : ∀ c ∈ e8Certificate.roots, c < 2 ^ 32 := by decide +kernel
 
 private theorem getD_roots_lt {k : ℕ} (hk : k < 240) : e8Certificate.roots.getD k 0 < 2 ^ 32 := by
@@ -154,7 +151,7 @@ private theorem gramC_cast {a b : ℕ} (ha : a < 240) (hb : b < 240) :
   have s8 : ∀ f : ℕ → ℕ, sumN 8 f = 0 + f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 :=
     fun _ => rfl
   have s5 : ∀ f : ℕ → ℕ, sumN 5 f = 0 + f 0 + f 1 + f 2 + f 3 + f 4 := fun _ => rfl
-  simp only [s8, s5, nat_add_eq, nat_mul_eq]
+  simp only [s8, s5, CFSG.r_add, CFSG.r_mul]
   push_cast
   simp only [cl_cast a _ (by decide : 0 < 8), cl_cast a _ (by decide : 1 < 8),
     cl_cast a _ (by decide : 2 < 8), cl_cast a _ (by decide : 3 < 8),
@@ -174,7 +171,7 @@ private theorem gramC_cast {a b : ℕ} (ha : a < 240) (hb : b < 240) :
 private theorem refl_formula {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β)
     (v : Fin Tag.E8.rank → ℤ) : rootReflection β • v = v - iform β v • β := by
   have h := iform_smul_rootReflection_smul hβ v
-  rw [iform_self_eq_two_of_isRoot_simplyLaced (by tauto) hβ] at h
+  rw [HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (by tauto) hβ] at h
   funext j
   have hj := congrFun h j
   simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul] at hj ⊢
@@ -213,12 +210,12 @@ private theorem bstep_spec {SP q p k : ℕ}
       · rw [h]
     have ht : E7Plane.andB (Nat.blt (Nat.add p k) 240)
         (Nat.ble (fld SP 32 (Nat.add p k)) (fld SP 32 q)) = true := by
-      simp only [E7Plane.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, nat_add_eq]
+      simp only [E7Plane.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, CFSG.r_add]
       exact ⟨h240, hle⟩
     rw [hc] at ht
     exact Bool.false_ne_true ht
   · change p + k ≤ q ∧ q < p + k + k
-    simp only [E7Plane.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, nat_add_eq] at hc
+    simp only [E7Plane.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, CFSG.r_add] at hc
     refine ⟨?_, by omega⟩
     by_contra hpq
     exact absurd hc.2 (Nat.not_le.2 (hm _ _ (by omega) hc.1))
@@ -284,7 +281,7 @@ theorem rtF_sound {RP SP IP : ℕ} (hRP : RP = pk 32 e8Certificate.roots)
         (Nat.mul (Nat.sub 2 (gramC (e8Certificate.roots.getD x 0) (e8Certificate.roots.getD b 0)))
           2290649224)) = fld SP 32 p := by
     rw [hSp]
-    simp only [nat_add_eq, nat_mul_eq, nat_sub_eq]
+    simp only [CFSG.r_add, CFSG.r_mul, CFSG.r_sub]
     generalize gramC (e8Certificate.roots.getD x 0) (e8Certificate.roots.getD b 0) = g at hg ⊢
     generalize iform (e8Certificate.root x) (e8Certificate.root b) = n at hg hn hcz
     rw [abs_le] at hn
@@ -407,10 +404,10 @@ private theorem tb_eq {i y : ℕ} (hi : i < 8) (hy : y < 240) :
   have hT : fld (pk 64 e8Certificate.table) 64 y = e8Certificate.table.getD y 0 := by
     rw [pk, E7Plane.fld_packL (f := fun x => x) table_lt64 hy', List.getD_eq_getElem _ _ hy']
   rw [E7Plane.fld_eq] at hT
-  have hm := E7Plane.mod_pow_div_mod (X := pk 64 e8Certificate.table / 2 ^ (64 * y)) (m := 64)
+  have hm := mod_pow_div_mod (a := pk 64 e8Certificate.table / 2 ^ (64 * y)) (B := 64)
     (k := 8 * i) (w := 8) (by omega)
   have e8 : 8 * (8 * y + i) = 64 * y + 8 * i := by ring
-  rw [tb, nat_add_eq, nat_mul_eq, E7Plane.fld_eq, RootCertificate.image, e8, pow_add,
+  rw [tb, r_add, r_mul, E7Plane.fld_eq, RootCertificate.image, e8, pow_add,
     ← Nat.div_div_eq_div_mul, ← hm, hT]
   simp only
   rw [pow_mul]
@@ -419,7 +416,7 @@ private theorem tb_eq {i y : ℕ} (hi : i < 8) (hy : y < 240) :
 private theorem rt_simple {rt : Array ℕ} (hrt : ReflTable rt) {i y : ℕ} (hi : i < 8)
     (hy : y < 240) : rt.getD (240 * i + y) 0 = tb (pk 64 e8Certificate.table) i y := by
   obtain ⟨h1, h2⟩ := hrt i y (by omega) hy
-  have hC := e8Certificate_check
+  have hC := CertificateChecks.Batch113.e8Certificate_check
   simp only [RootCertificate.check, Bool.and_eq_true] at hC
   obtain ⟨-, ht⟩ := hC
   simp only [RootCertificate.checkTable, List.all_eq_true, List.mem_range, List.mem_finRange,
@@ -633,7 +630,7 @@ private theorem chv_cast (n k : ℕ) :
     fun _ => rfl
   have hm : ∀ a, Nat.mod a 3 = a % 3 := fun _ => rfl
   rw [chv, hm, ZMod.natCast_mod, s8]
-  simp only [nat_add_eq, nat_mul_eq, dg_eq, Nat.cast_add, Nat.cast_mul, Nat.cast_one,
+  simp only [CFSG.r_add, CFSG.r_mul, dg_eq, Nat.cast_add, Nat.cast_mul, Nat.cast_one,
     Nat.cast_zero]
   rw [hl 0 (by decide), hl 1 (by decide), hl 2 (by decide), hl 3 (by decide), hl 4 (by decide),
     hl 5 (by decide), hl 6 (by decide), hl 7 (by decide)]
@@ -652,9 +649,6 @@ private theorem testBit_orN1 {N : ℕ} {f : ℕ → ℕ} (hf : ∀ i < N, f i < 
   rw [h]
 
 private theorem toN_eq_one {b : Bool} : E7Plane.toN b = 1 ↔ b = true := by
-  cases b <;> decide
-
-private theorem toN_lt (b : Bool) : E7Plane.toN b < 2 := by
   cases b <;> decide
 
 private theorem fixB_of_mem {rt : Array ℕ} (hrt : ReflTable rt) {W : List ℕ}
@@ -678,7 +672,7 @@ private theorem fixB_of_mem {rt : Array ℕ} (hrt : ReflTable rt) {W : List ℕ}
   rw [decide_eq_true_iff, hrv, e8PlaneDN_getD hn] at hj'
   have h1 := cast_dotL_digits (e8Certificate.root ((permA rt W).getD j 0)) n
   have h3 : (((e8PlaneDigits n).getD j 0 : ℤ) : ZMod 3) = ((dg n j : ℕ) : ZMod 3) := by
-    rw [e8PlaneDigits, getD_map_natCast, Int.cast_natCast, digits3,
+    rw [e8PlaneDigits, getD_map_cast, Int.cast_natCast, digits3,
       List.getD_eq_getElem _ _ (by rw [List.length_map, List.length_range]; exact hj)]
     simp [dg_eq]
   have h4 : ((dotL (List.ofFn (e8Certificate.root ((permA rt W).getD j 0))) (e8PlaneDigits n) : ℤ) :
@@ -950,7 +944,7 @@ private theorem d2_twin {rt : Array ℕ} (hrt : ReflTable rt) {W : List ℕ} (hW
   refine ⟨⟨⟨⟨⟨t0, t1⟩, t2⟩, fun a ha => ?_⟩, fun a ha b hb => ?_⟩, ?_⟩
   · have e := hcnt a ha
     rw [nzB (hS a ha) hg0, nzB (hS a ha) hg1, nzB (hS a ha) hg2] at e
-    simp only [E7Plane.toN_eq, nat_add_eq, Nat.beq_eq] at e
+    simp only [E7Plane.toN_eq, CFSG.r_add, Nat.beq_eq] at e
     rw [beq_iff_eq]
     exact e
   · obtain ⟨hrec, hle⟩ := hpair a ha b hb
@@ -1146,10 +1140,6 @@ private theorem fld_shift (v q n : ℕ) (hv : v < 256) :
       omega
     rw [ite_eq_right h.ne', e, Nat.mul_div_cancel _ (by positivity), Nat.mul_mod_left]
 
-private theorem nat_mod_eq' (a b : ℕ) : Nat.mod a b = a % b := rfl
-
-private theorem nat_div_eq' (a b : ℕ) : Nat.div a b = a / b := rfl
-
 private theorem wordMask_eq (w : List ℕ) : e8PlaneWordMask w = bitsL w :=
   Nat.eq_of_testBit_eq fun n => Bool.eq_iff_iff.2 (by
     rw [testBit_e8PlaneWordMask, decide_eq_true_iff, testBit_bitsL])
@@ -1185,7 +1175,7 @@ private theorem k78_twin {FC : List ℕ}
   rw [List.all_eq_true]
   intro c hc
   have e := h c (List.mem_range.1 hc)
-  simp only [Nat.beq_eq, nat_mod_eq', nat_div_eq', nat_add_eq, combo_eq] at e
+  simp only [Nat.beq_eq, CFSG.nmod_eq, CFSG.ndiv_eq, CFSG.r_add, combo_eq] at e
   have hlt := e8PlaneCombo_lt n₀ n₁ ((c + 1) % 3) ((c + 1) / 3)
   rcases fld_cntP hFC (e8PlaneCombo n₀ n₁ ((c + 1) % 3) ((c + 1) / 3)) with h0 | h0
   · rw [h0] at e
@@ -1219,7 +1209,7 @@ private theorem mem_FL {RP P FM : ℕ} {FL : List ℕ} (hFM : fixM RP P = FM) (h
   rw [← testBit_bitsL, hb, ← hFM]
   exact (testBit_fixM hn).2 hf
 
-private theorem triPairing_comb' (c₀ c₁ : ZMod 3) (b₀ b₁ : Fin Tag.E8.rank → ZMod 3)
+public theorem triPairing_comb' (c₀ c₁ : ZMod 3) (b₀ b₁ : Fin Tag.E8.rank → ZMod 3)
     (v : Fin Tag.E8.rank → ℤ) :
     triPairing (c₀ • b₀ + c₁ • b₁) v = c₀ * triPairing b₀ v + c₁ * triPairing b₁ v := by
   simp only [triPairing, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
@@ -1368,7 +1358,7 @@ theorem rep3B_facts {T RP SP IP FM : ℕ} {W : List ℕ} {FL FC : List ℕ} {WS 
   rw [allL_eq_true] at hFC hD2 hD3 hpairs
   have hFC' : ∀ x ∈ FC, pc (kmN (pk 32 e8Certificate.roots) (x / 256)) = x % 256 := fun x hx => by
     have e := hFC x hx
-    simp only [Nat.beq_eq, nat_div_eq', nat_mod_eq'] at e
+    simp only [Nat.beq_eq, CFSG.ndiv_eq, CFSG.nmod_eq] at e
     exact e
   refine ⟨hws, fun n₀ hn₀ n₁ hn₁ => ?_⟩
   obtain ⟨h0, hf0⟩ := fixB_of_mem hrt hW hn₀

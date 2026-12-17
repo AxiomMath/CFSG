@@ -7,6 +7,13 @@ public import CFSG.Quasithin.Background.SmithB45HatA6Mono
 public import CFSG.Quasithin.Background.E3Transport
 public import CFSG.Quasithin.Vol2.Ch3Sec2Prop329
 public import CFSG.Quasithin.Background.InternalSecISec
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Quasithin.Background.B1MoreElevenF
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,13 +46,6 @@ private theorem R_injective (F : Facts) : Function.Injective (R F) := by
 
 private def rhoA6 (F : Facts) : Subgroup (GL (Fin 4) (ZMod 2)) :=
   (alternatingGroup (Fin 6)).map (R F)
-
-private theorem rel_map {M N : Type*} [Monoid M] [Monoid N] (f : M →* N) {x y : M}
-    (h : Rel x y) : Rel (f x) (f y) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  exact ⟨by simpa using congrArg f h1, by simpa using congrArg f h2,
-    by simpa using congrArg f h3, by simpa using congrArg f h4,
-    by simpa using congrArg f h5, by simpa using congrArg f h6⟩
 
 private def sigmaA (F : Facts) : ↥(alternatingGroup (Fin 6)) :=
   ⟨sigma, Equiv.Perm.mem_alternatingGroup.mpr F.sigma_even⟩
@@ -85,15 +85,15 @@ private theorem exists_conj_eq_of_a6 (F : Facts) (H : Subgroup (GL (Fin 4) (ZMod
     ∃ g : GL (Fin 4) (ZMod 2), H = (rhoA6 F).map (MulAut.conj g).toMonoidHom := by
   let ι : ↥(alternatingGroup (Fin 6)) ≃* ↥H := hH.some.symm
   have hcardH : Nat.card ↥H = 360 := by
-    rw [(Nat.card_congr ι.toEquiv).symm, card_alt6]
+    rw [(Nat.card_congr ι.toEquiv).symm, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hcardR : Nat.card ↥(rhoA6 F) = 360 := by
-    rw [rhoA6, Subgroup.card_map_of_injective (R_injective F), card_alt6]
+    rw [rhoA6, Subgroup.card_map_of_injective (R_injective F), ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   set X : GL (Fin 4) (ZMod 2) := H.subtype (ι (sigmaA F)) with hX
   set Y : GL (Fin 4) (ZMod 2) := H.subtype (ι (tauA F)) with hY
-  have hrelH : Rel (ι (sigmaA F)) (ι (tauA F)) := rel_map ι.toMonoidHom (rel_sigmaA_tauA F)
+  have hrelH : Rel (ι (sigmaA F)) (ι (tauA F)) := OddStandard.SmallF3.Omega.t84Rel_map ι.toMonoidHom (rel_sigmaA_tauA F)
   have hrelM : Rel ((Units.coeHom Mat4) (H.subtype (ι (sigmaA F))))
       ((Units.coeHom Mat4) (H.subtype (ι (tauA F)))) :=
-    rel_map ((Units.coeHom Mat4).comp H.subtype) hrelH
+    OddStandard.SmallF3.Omega.t84Rel_map ((Units.coeHom Mat4).comp H.subtype) hrelH
   have hX1 : ((Units.coeHom Mat4) (H.subtype (ι (sigmaA F)))) ≠ 1 := by
     intro h
     have h1 : H.subtype (ι (sigmaA F)) = 1 := Units.ext h
@@ -236,7 +236,7 @@ private theorem isFFModule_rhoA6 (F : Facts) :
       (Subgroup.closure ({a, b} : Set (MulAut (Multiplicative (Fin 4 → ZMod 2))))) :=
     CFSG.Quasithin.B45HatA6.isElemAbelian2_closure_pair ha2 hb2 hab
   have hA4 : Nat.card (Subgroup.closure ({a, b} : Set (MulAut (Multiplicative (Fin 4 → ZMod 2))))) = 4 :=
-    CFSG.Quasithin.B45HatA6.card_closure_pair_eq_four ha2 hb2 hab ha1 hb1 hne
+    w183k3_card_closure_pair ha2 hb2 hab ha1 hb1 hne
   have hA1 : Subgroup.closure ({a, b} : Set (MulAut (Multiplicative (Fin 4 → ZMod 2)))) ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hA4
@@ -272,9 +272,9 @@ private theorem isFFModule_rhoA6 (F : Facts) :
     rw [CFSG.Quasithin.B45HatA6.mem_fixV_closure_pair]
     exact ⟨hfixa2, hfixb2⟩
   have hw1sq : Multiplicative.ofAdd v1 * Multiplicative.ofAdd v1 = 1 := by
-    rw [← ofAdd_add, CFSG.Quasithin.KGC31.add_self_zmod2, ofAdd_zero]
+    rw [← ofAdd_add, inv_add_self_fin, ofAdd_zero]
   have hw2sq : Multiplicative.ofAdd v2 * Multiplicative.ofAdd v2 = 1 := by
-    rw [← ofAdd_add, CFSG.Quasithin.KGC31.add_self_zmod2, ofAdd_zero]
+    rw [← ofAdd_add, inv_add_self_fin, ofAdd_zero]
   have hw12 : Multiplicative.ofAdd v1 * Multiplicative.ofAdd v2 =
       Multiplicative.ofAdd v2 * Multiplicative.ofAdd v1 := mul_comm _ _
   have hw1ne : Multiplicative.ofAdd v1 ≠ 1 := by
@@ -294,7 +294,7 @@ private theorem isFFModule_rhoA6 (F : Facts) :
     decide +kernel
   have hW4 : Nat.card (Subgroup.closure ({Multiplicative.ofAdd v1, Multiplicative.ofAdd v2} :
       Set (Multiplicative (Fin 4 → ZMod 2)))) = 4 :=
-    CFSG.Quasithin.B45HatA6.card_closure_pair_eq_four hw1sq hw2sq hw12 hw1ne hw2ne hwne
+    w183k3_card_closure_pair hw1sq hw2sq hw12 hw1ne hw2ne hwne
   have hleW : Subgroup.closure ({Multiplicative.ofAdd v1, Multiplicative.ofAdd v2} :
       Set (Multiplicative (Fin 4 → ZMod 2))) ≤
       fixV (Subgroup.closure ({a, b} : Set (MulAut (Multiplicative (Fin 4 → ZMod 2))))) := by
@@ -333,7 +333,7 @@ theorem KConfig.conclK_of_sixteen_a6
   let : IsMulCommutative ↥V := hcommV
   have hcomm : ∀ a b : ↥V, a * b = b * a := fun a b => hcommV.is_comm.comm a b
   have hpow : ∀ a : ↥V, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using h.elemAbelian.2 a a.2)
-  obtain ⟨e₀⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow (n := 4)
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary hcomm hpow (n := 4)
     (by rw [hV]; norm_num)
   let Ψ : MulAut (Multiplicative (Fin 4 → ZMod 2)) ≃* GL (Fin 4) (ZMod 2) :=
     CFSG.SectionRank.Ccomm.mulAutEquivGL 4
@@ -370,12 +370,12 @@ theorem KConfig.conclK_of_sixteen_a6
     rw [MulEquiv.symm_apply_eq]
     exact (hΦx x).symm
   have hFF2 : IsFFModule ((rhoA6 F).map Φ.symm.toMonoidHom) := by
-    have h := CFSG.Quasithin.E3.isFFModule_map_congr (φ := e₀.symm) hFF1
+    have h := SimsD1.TransMod.isFFModule_map_congr (φ := e₀.symm) hFF1
     rw [Subgroup.map_map] at h
     rwa [hΦsymm]
   have hFF3 : IsFFModule (((rhoA6 F).map Φ.symm.toMonoidHom).map
       (MulAut.conj (Φ.symm g)).toMonoidHom) := by
-    have h := CFSG.Quasithin.E3.isFFModule_map_congr (φ := Φ.symm g) hFF2
+    have h := SimsD1.TransMod.isFFModule_map_congr (φ := Φ.symm g) hFF2
     rwa [show (MulAut.congr (Φ.symm g)).toMonoidHom = (MulAut.conj (Φ.symm g)).toMonoidHom
       from rfl] at h
   have hfinal : autOn L V = ((rhoA6 F).map Φ.symm.toMonoidHom).map
@@ -393,16 +393,16 @@ theorem KConfig.conclK_of_sixteen_a6
     rw [hfinal]
     exact hFF3
   have hFFN : IsFFModule (V := ↥V) (autOn (Subgroup.normalizer (V : Set G)) V) :=
-    CFSG.Quasithin.H13.Prop329.isFFModule_of_le (CFSG.Quasithin.A4.autOn_mono h.le_normalizer) hFF
+    B1Red.isFFModule_mono (CFSG.Quasithin.A4.autOn_mono h.le_normalizer) hFF
   have hcardX : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 360 := by
-    rw [Nat.card_congr e.toEquiv, card_alt6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := e.isSimpleGroup
   have hnc : ∃ x y : ↥L ⧸ CFSG.pCore 2 ↥L, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := alt6_nonab
+    obtain ⟨x, y, hxy⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact ⟨e.symm x, e.symm y, fun h' => hxy (by simpa using congrArg e h')⟩
   have hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    isQuasisimple_of_simple_nonab hnc
+    LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnc
   have hZ : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := by
     obtain ⟨x, y, hxy⟩ := hnc
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))

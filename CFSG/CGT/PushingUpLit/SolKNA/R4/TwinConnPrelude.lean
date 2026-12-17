@@ -126,7 +126,7 @@ theorem twinConn_preludeR (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n)
     TwinConnPreR r R := by
   set Ω := CoreAssembly.conjClass (tightCore R) with hΩdef
   have hZ : Subgroup.center Y = ⊥ :=
-    PhilipHall.InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   have hΩ := h.hyp
   have htr : ∀ M ∈ Ω, ∀ N ∈ Ω, ∃ g : Y, conjSub g M = N := TwinFrame.trans_conjClass _
   have hgen : (⨆ J ∈ Ω, J) = ⊤ := iSup_conjClass_eq_top h.gen

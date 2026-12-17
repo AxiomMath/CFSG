@@ -27,7 +27,7 @@ theorem relIndex_qv_le_sq (h464 : I464) (h465 : I465) {G : Type} [Group G] [Fini
   rw [← card_natImage_eq_relIndex h hφ hα hψ hβK]
   have hq2 : 2 ≤ Nat.card F := by
     rw [Nat.card_eq_fintype_card]
-    exact two_le_card_field
+    exact RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card
   rw [S4A.usup_eq_commutator_uloc h hfull hα hαβ, I464.card_commutator_eq_pow hψ hβK,
     ← Nat.card_eq_fintype_card] at hU
   have hcomm : Module.finrank F (commN (natImage ψ (Qv (puAmalgam h.le) β))) = 2 :=
@@ -48,14 +48,6 @@ theorem relIndex_qv_le_sq (h464 : I464) (h465 : I465) {G : Type} [Group G] [Fini
     omega
   rw [← Nat.card_eq_fintype_card]
   exact h1.trans (Nat.pow_le_pow_right (by omega) h2)
-
-theorem relIndex_qv_eq_of_edge {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-    (h : PUHyp M T L) {α β α' β' : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
-    (hαβ : (puAmalgam h.le).treeGraph.Adj α β) (hα' : IsMVtx _ α')
-    (hα'β' : (puAmalgam h.le).treeGraph.Adj α' β') :
-    (Qv (puAmalgam h.le) α').relIndex (Qv _ β') = (Qv (puAmalgam h.le) α).relIndex (Qv _ β) := by
-  obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx _ hα hαβ hα' hα'β'
-  rw [qv_smul, qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
 
 theorem commutator_vv_le_zloc_of (h43 : S43) (h462 : I462) (h463 : I463) (h464 : I464)
     (h465 : I465) {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {F : Type} [Field F]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Inv
 public import CFSG.Sporadic.Co2Schreier.InvolClasses
 public import CFSG.Sporadic.Co2Schreier.OddCore
 public import CFSG.Sporadic.Co2Schreier.ThreeRank
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -55,7 +56,7 @@ theorem i1016Co2Fact_of_l3Inputs_zP (hz : L3Inputs zP) : I1016Co2Fact := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Co2
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Co2
   let e' : K ≃* co2P := (e.trans b.symm).trans co2PermEquiv
   have hdata : ∀ t : K, orderOf t = 2 → L3Inputs t := by
     intro t ht
@@ -66,7 +67,7 @@ theorem i1016Co2Fact_of_l3Inputs_zP (hz : L3Inputs zP) : I1016Co2Fact := by
       · exact L3Inputs.of_isConj h l3Inputs_tP
       · exact L3Inputs.of_isConj h l3Inputs_uP
     exact L3Inputs.of_mulEquiv e' hz'
-  refine CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  refine twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
     fun R E hR hR2 hEN hE => ?_
   exact card_le_of_involution_data (fun t ht => (hdata t ht).1)
     (fun t ht => (hdata t ht).2) R E hR hR2 hEN hE

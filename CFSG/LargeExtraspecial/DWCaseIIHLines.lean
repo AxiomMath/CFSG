@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.DWCaseIIHAlt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +21,7 @@ theorem exists_linearMap_step (e : V → V)
     ∃ w : Module.End (ZMod 2) V, ∀ v ∈ (ZMod 2) ∙ b ⊔ W, w v + e v ∈ span (ZMod 2) {v} := by
   obtain ⟨f, hfb, hfW⟩ := exists_le_ker_of_notMem hb
   have hfb1 : f b = 1 := by
-    rcases zmod_two_eq_zero_or_one (f b) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (f b) with h | h
     · exact absurd h hfb
     · exact h
   have hfW' : ∀ u ∈ W, f u = 0 := fun u hu => hfW hu
@@ -42,8 +44,8 @@ theorem exists_linearMap_step (e : V → V)
       zmod_two_module
     by_contra hne
     have hne' : μ + μ' = 1 := by
-      rcases zmod_two_eq_zero_or_one (μ + μ') with h0 | h0
-      · exact absurd (zmod_two_eq_of_add_eq_zero h0) hne
+      rcases A2Mod.zmodTwo_eq_zero_or_one (μ + μ') with h0 | h0
+      · exact absurd (zmod2_eq_of_add_eq_zero h0) hne
       · exact h0
     rw [hne', one_smul] at h2
     rcases mem_span_singleton_iff_zmod_two.mp h2 with h0 | h0
@@ -74,7 +76,7 @@ theorem exists_linearMap_step (e : V → V)
     by_cases h12 : u₁ = u₂
     · subst h12
       exact huniq u₁ h10 μ₁ μ₂ r1 r2
-    · have hu' : u₁ + u₂ ≠ 0 := fun h => h12 (vec_eq_of_add_eq_zero h)
+    · have hu' : u₁ + u₂ ≠ 0 := fun h => h12 (eq_of_add_eq_zero_V h)
       have hne : u₁ ≠ u₁ + u₂ := fun h => h20 (by
         have h5 : u₂ = u₁ + (u₁ + u₂) := by abel_two
         rw [h5, ← h, ZModModule.add_self])
@@ -99,7 +101,7 @@ theorem exists_linearMap_step (e : V → V)
   refine ⟨f.smulRight (e b + μ₀ • b), fun v hv => ?_⟩
   obtain ⟨y, hy, u, hu, rfl⟩ := mem_sup.mp hv
   obtain ⟨c, rfl⟩ := mem_span_singleton.mp hy
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul, zero_add, LinearMap.smulRight_apply, hfW' u hu, zero_smul, zero_add]
     exact hW u hu
   · rw [one_smul, LinearMap.smulRight_apply, map_add, hfb1, hfW' u hu, add_zero, one_smul,

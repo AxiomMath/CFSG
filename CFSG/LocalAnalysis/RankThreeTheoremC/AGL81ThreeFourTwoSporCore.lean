@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoInf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -32,22 +34,6 @@ private theorem mem_of_pow_eq_one_of_le_sup {p : ℕ} {R T₀ : Subgroup G}
     rw [hxp, hexp t ht, one_mul] at h1
     exact h1.symm
   exact T₀.mul_mem ht (hw c hc hcp)
-
-private theorem pRank_le_two_of_card_cube [Finite G] {p : ℕ} (hp : p.Prime) {T : Subgroup G}
-    (hT : Nat.card T = p ^ 3) (hnab : ∃ x ∈ T, ∃ y ∈ T, x * y ≠ y * x) :
-    CFSG.Open.pRank p T ≤ 2 := by
-  obtain ⟨A, hAT, hA, hAc⟩ := CFSG.SectionRank.exists_pRank hp.one_lt T
-  by_contra h
-  have hle : p ^ CFSG.Open.pRank p T ≤ p ^ 3 := by
-    rw [← hAc, ← hT]
-    exact Subgroup.card_le_of_le hAT
-  have h3 : CFSG.Open.pRank p T = 3 := by
-    have := (Nat.pow_le_pow_iff_right hp.one_lt).mp hle
-    omega
-  have hAT' : A = T := Subgroup.eq_of_le_of_card_ge hAT (by rw [hT, hAc, h3])
-  obtain ⟨x, hx, y, hy, hxy⟩ := hnab
-  rw [← hAT'] at hx hy
-  exact hxy (congrArg Subtype.val (hA.1.is_comm.comm (⟨x, hx⟩ : A) ⟨y, hy⟩))
 
 end PElements
 
@@ -80,7 +66,7 @@ theorem threeFourTwoNoneAt_of_glbCore_eq_top {p : ℕ} {X : Type*} [Group X]
       mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_iff.mp hzC g g.2)
     rw [hZ, mem_bot] at h
     exact mem_bot.mpr (congrArg Subtype.val h)
-  obtain ⟨T, hT₀⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT₀⟩ := exists_sylow_inf_normal R K
   obtain ⟨hTc, hTexp, hTnab, hcore2, hcore1⟩ := hTK T
   set T₀ : Subgroup Y := (R : Subgroup Y) ⊓ K with hT₀def
   have hT₀exp : ∀ t ∈ T₀, t ^ p = 1 := by
@@ -125,7 +111,7 @@ theorem threeFourTwoNoneAt_of_glbCore_eq_top {p : ℕ} {X : Type*} [Group X]
       CFSG.AGLEmbedding.succ_le_pRank_of_isElemAbelian_of_mem_centralizer hp hB hBc hwp
         (fun h => hwT (hQ'T (hBQ h)))
         (centralizer_le ((hBQ.trans hQ'T) : (B : Set Y) ⊆ T₀) (mem_inf.mp hwRC).2)
-        (hBQ.trans le_sup_left) (mem_sup_right hwC)
+        (hBQ.trans le_sup_left) (Subgroup.mem_sup_right hwC)
     have hQ'R : Q' ≤ R := hQ'T.trans inf_le_left
     have hR3 : 3 ≤ pRank p (R : Subgroup Y) := by
       rw [CFSG.SectionRank.pRank_coe_eq_openPRank]

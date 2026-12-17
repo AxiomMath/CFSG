@@ -76,6 +76,15 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xBR861Cov
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.OuterLie
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65AssemblyGeneric
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -94,7 +103,7 @@ theorem list_dataOfSetup4
     {G : Type} [Group G] [Finite G]
     (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup4 G)
     (hPart : PartIAt S.M) : R857 (UC6.dataOfSetup4 hS hU S) := by
-  have hGA := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   exact r857_of_tables (UC6S846.sigmaStd_dataOfSetup4 hS hU S)
     ((UC6.r6_14_dataOfSetup4_iff hS hU S).2 hPart.2.1)
     UCK.K332Route.k33_holds hGA
@@ -250,9 +259,9 @@ theorem false_of_normal_nine_types_dataOfSetup4
   have hZ : center (Bar2 L) = ⊥ := by
     have hI : IsSimpleGroup (Bar2 L) := by
       rcases hX with h | h | h | h | h | h | h | h | h
-      · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
-      · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
-      · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      · exact Evidence.isSimpleGroup_of_lieModel h
+      · exact Evidence.isSimpleGroup_of_lieModel h
+      · exact Evidence.isSimpleGroup_of_lieModel h
       · obtain ⟨e⟩ := h
         have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .J2) :=
           CFSG.Sporadic.J2.isSimpleGroup_J2
@@ -277,7 +286,7 @@ theorem false_of_normal_nine_types_dataOfSetup4
         have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M24) :=
           CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
         exact e.isSimpleGroup
-    exact @P22w.center_eq_bot_of_isSimpleGroup (Bar2 L) _ hI hc.mem.2.2
+    exact @GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (Bar2 L) _ hI hc.mem.2.2
   have hOut : ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer (Bar2 L)) := by
     rcases hX with h | h | h | h | h | h | h | h | h
     · exact not_three_dvd_card_outer_of_lieModel_psl3 h
@@ -287,7 +296,7 @@ theorem false_of_normal_nine_types_dataOfSetup4
       exact CFSG.HardMathSupport.Dickson.Sec6.I923.not_three_dvd_card_outer_tits hR
     · exact not_three_dvd_card_outer_of_isSpor_J2 h
     · obtain ⟨e⟩ := h
-      rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+      rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
       intro hdiv
       have hle : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
           CFSG.Blueprint.NativeSporadic.He) ≤ 2 :=
@@ -349,7 +358,7 @@ theorem isExtraspecialExpP_sylow_of_noncommPair
   have hcard : Nat.card S = 3 ^ 3 := by rw [S.card_eq_multiplicity, hN]
   have hclass := CFSG.AGLEmbedding.KFactProofs.OrbitsCube.commutator_le_center_of_card_pow_three
     Nat.prime_three (S : Subgroup N) hcard ⟨x, hxS, y, hyS, hxy⟩
-  have hz := CFSG.RankThree.SubgroupLists.commutatorElement_mem_center hclass
+  have hz := central_of_class hclass
     (⟨x, hxS⟩ : S) ⟨y, hyS⟩
   have hzx : Commute ⁅x, y⁆ x := by
     have h := congrArg (fun z : (S : Subgroup N) => (z : N)) (Subgroup.mem_center_iff.mp hz (⟨x, hxS⟩ : S))
@@ -441,7 +450,7 @@ theorem stronglyEmbedded_of_normal_g2_of_not_nine_dataOfSetup4
   have hOut : ¬ 3 ∣ Nat.card
       (CFSG.ComponentClassification.OuterAutomorphisms.Outer (Bar2 L)) := by
     have hdvd := card_outer_adjointGroup_G2_dvd hc.1.1 hc.1.2.1 hKcard hq
-    rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+    rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
     intro h
     exact (Nat.prime_three.not_dvd_mul (by norm_num) hf3) (h.trans hdvd)
   exact stronglyEmbedded_of_normal_extraspecial_dataOfSetup4 hS hU S hMS hPart
@@ -647,7 +656,7 @@ theorem false_of_choiceY_of_noncyclic_centralizers
   obtain ⟨u, huQ, v, hvC, hyuv⟩ := exists_mul_of_le_sup_centralizerBar hQL hcex.le hPQ hyP
   obtain ⟨huH, hvH⟩ := u14h_mem_centralizer (y := y) hY hYcyc hYgen huQ hvC hyuv
   let H : Subgroup G := centralizer (Y : Set G)
-  have hYleH : Y ≤ H := u14g_le_centralizer_of_isCyclic hYcyc
+  have hYleH : Y ≤ H := le_centralizer_self_of_isCyclic hYcyc
   have hYHnorm : (Y.subgroupOf H).Normal := by
     refine Subgroup.normal_of_le_center ?_
     intro z hz
@@ -694,7 +703,7 @@ theorem false_of_choiceY_of_noncyclic_centralizers
     Nat.prime_three hYleH hYHnorm (hY.YP.trans hcex.sylowP.le) hYp hY.maximal hne
       ⟨E, le_inf hEM hEH, hEp, hEnotY⟩
   have hKH : CFSG.Open.IsKGroup H := D.standing.kProper.isKGroup H hHne_top
-  have hK : CFSG.Open.IsKGroup (H ⧸ YH) := CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH YH
+  have hK : CFSG.Open.IsKGroup (H ⧸ YH) := Open.IsKGroup.quotient hKH YH
   have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (H ⧸ YH)) :=
     u14g_two_le_pRank_quotient hEH hEcard
       (fun a ha b hb => congrArg Subtype.val (hEab.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)) hEab.2 hEY
@@ -717,7 +726,7 @@ theorem false_of_choiceY_of_noncyclic_centralizers
     rw [h1, inf_comm Q Y, hYQ]
     simp
   have hQbar_card : Nat.card Qbar = Nat.card Q := by
-    rw [CFSG.card_map_eq_card_of_inf_ker_eq_bot π hdisj, CFSG.natCard_subgroupOf_eq Q H hQleH]
+    rw [CFSG.card_map_eq_card_of_inf_ker_eq_bot π hdisj, rankThree_card_subgroupOf_eq Q H hQleH]
   have h3X : 3 ^ 3 ∣ Nat.card (H ⧸ YH) :=
     (by rwa [hQbar_card] : 3 ^ 3 ∣ Nat.card Qbar).trans (Subgroup.card_subgroup_dvd_card Qbar)
   have hNps : CFSG.HallHigman.IsPSolvable 3 N :=
@@ -772,7 +781,7 @@ theorem false_of_normal_g2_of_outer_prime_dataOfSetup4
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc := hX.cex
-  have hZ := center_eq_bot_of_lieModel_g2 hmodel
+  have hZ := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 hmodel
   have hPNL : P ≤ normalizer (L : Set G) := hc.sylowP.le.trans hML
   have hQeq : Q = P ⊓ L :=
     (hc.sylowQ.eq_of_le (le_inf hc.le hc.sylowQ.le) inf_le_right
@@ -853,7 +862,7 @@ theorem false_of_normal_g2_of_field_degree_dataOfSetup4
   have hq : 3 ≤ Nat.card K := hKcard ▸ hc.1.2.2.2
   have hOut : ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer (Bar2 L)) := by
     have hbound := card_outer_adjointGroup_G2_dvd hc.1.1 hc.1.2.1 hKcard hq
-    rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+    rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
     exact fun h => (Nat.prime_three.not_dvd_mul (by norm_num) hf3) (h.trans hbound)
   exact false_of_normal_g2_of_outer_prime_dataOfSetup4 hS hU S hMS hPart hX hML hp3 hmodel hOut
 
@@ -1480,7 +1489,7 @@ theorem commutator_le_of_normal_g2_center_dataOfSetup4
     g2AutSylowCentralizer_of_isInner
     hp hp3 hpf hZU hc.gamma hc.sylowP.le hc.mem.1.le hnormL hc.le hZQ hZcQ hQZ
     hc.sylowQ.le hc.sylowQ.exists_sylow_eq_subgroupOf hc.inf_pCore_eq_bot hQZ h.le h.card
-    h64 hN (center_eq_bot_of_lieModel_g2 hmodel) hmodel htX htZ hnot
+    h64 hN (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 hmodel) hmodel htX htZ hnot
 
 end Actual
 
@@ -1501,10 +1510,10 @@ theorem false_of_normal_g2_inner_dataOfSetup4
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hm := hmodel.chevalleyExceptionalModel (by decide)
-  have hSimple : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hmodel
+  have hSimple : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel hmodel
   have hcent : center (Bar2 L) = ⊥ := by
     have : IsSimpleGroup (Bar2 L) := hSimple
-    exact @P22w.center_eq_bot_of_isSimpleGroup (Bar2 L) _ hSimple hX.cex.mem.2.2
+    exact @GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (Bar2 L) _ hSimple hX.cex.mem.2.2
   have hXZ := le_center_sylow_of_normal_inner_dataOfSetup4 hS hU S hMS hPart hX hML hcent hInner
   have hLX := commutator_le_of_normal_g2_center_dataOfSetup4 hS hU S hMS hPart
     hX hML hp3 hmodel hXZ
@@ -1516,7 +1525,7 @@ theorem false_of_normal_g2_inner_dataOfSetup4
   have h72 := PartOne.Section7.R72.r72_dataOfSetup4 hS hU S hMS hPart
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
       CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
       PartOne.Section7.KIB3Small_holds)
@@ -1584,7 +1593,7 @@ theorem exists_stable_three_lift
   have hCardH : Nat.card H = Nat.card (CFSG.pCore 2 L) * Nat.card Ab := QuotientGroup.card_preimage_mk _ _
   have hfac : (Nat.card H).factorization 3 = n := by
     rw [hCardH, hn, Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ (by norm_num)),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hNnot3,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hNnot3,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same, zero_add]
   have hT3 : IsPGroup 3 T := IsPGroup.of_card (by rwa [hfac] at hTcard)
   have hTker : T ⊓ π.ker = ⊥ := by
@@ -1636,7 +1645,7 @@ theorem fixes_abelian_bar_dataOfSetup4
     (IsPGroup.disjoint_of_ne 3 2 (by norm_num) A (pCoreOf 2 L) hA3
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)).eq_bot
   have hψinj : Function.Injective ψ := injective_comp_subgroupOf_mk' hAL hAker
-  have hrange : ψ.range = Ab := (range_comp_subgroupOf_mk' hAL).trans hmap
+  have hrange : ψ.range = Ab := (uc22r3e5c_bar2_map_range hAL).trans hmap
   have hAcomm : IsMulCommutative A := by
     refine ⟨⟨fun a b => ?_⟩⟩
     apply hψinj
@@ -1708,7 +1717,7 @@ theorem false_of_normal_d4_f4_of_commutator_dataOfSetup4
   have h72 := PartOne.Section7.R72.r72_dataOfSetup4 hS hU S hMS hPart
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
       CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
       PartOne.Section7.KIB3Small_holds)
@@ -1716,7 +1725,7 @@ theorem false_of_normal_d4_f4_of_commutator_dataOfSetup4
     (UC6.r76_dataOfSetup4 PartOne.Section7.SEFive.stronglyEmbeddedFive_holds hSE3
       PartOne.Section7.badNoStrongThree_holds hS hU S hMS hPart)
   have hSimple : IsSimpleGroup (Bar2 L) := by
-    rcases hmodel with ⟨p,f,h⟩ | ⟨f,h⟩ <;> exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+    rcases hmodel with ⟨p,f,h⟩ | ⟨f,h⟩ <;> exact Evidence.isSimpleGroup_of_lieModel h
   apply false_of_lie_families_of_choiceX g2NonsplitSylowInput_holds trialityTorusSylowInput_holds
     lieOutCyclicInput_holds hSg (sigmaIsRankFour_dataOfSetup4 hS hU S) h614 h638 h858 h72 h76
     kStrongEmbedded72_holds hX hLX hSimple
@@ -1807,7 +1816,7 @@ theorem exists_generator_of_commutator_not_le
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, he, mul_inv_cancel]
   have hmem := (QuotientGroup.eq_one_iff _).mp hd
   change x * y * x⁻¹ * y⁻¹ ∈ pCoreOf 2 L
-  exact (CFSG.mem_openPCoreOf_iff (((normalizerMonoidHom L) ⟨x,hxN⟩ l) * l⁻¹)).mpr hmem
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (((normalizerMonoidHom L) ⟨x,hxN⟩ l) * l⁻¹)).mpr hmem
 
 
 
@@ -1820,7 +1829,7 @@ theorem outer_or_exists_inner_of_cube
   by_cases hi : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner Y
   · rw [CFSG.ComponentClassification.OuterAutomorphisms.inner, MonoidHom.mem_range] at hi
     obtain ⟨a,ha⟩ := hi
-    have hinj := CFSG.RankThree.PartOne.K133C.conj_injective_of_center_bot hZ
+    have hinj := conj_injective_of_center_bot hZ
     have ha3 : a ^ 3 = 1 := by
       apply hinj
       rw [map_pow,ha,hα3,map_one]
@@ -2014,7 +2023,7 @@ theorem center_twistedF4_eq_bot
     (hY : CFSG.Blueprint.LieModel Y .twistedF4 0 2 f) : center Y = ⊥ := by
   have hRT := (hY.reeTitsModel (by decide)).2
   obtain ⟨-,m,hm,-,K,_,_,_,hK,⟨e⟩⟩ := CFSG.RankThree.PartTwo.Sec4.exists_mulEquiv_reeGamma hRT
-  exact CFSG.RankThree.PartTwo.Sec4.center_eq_bot_of_mulEquiv e
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e
     (CFSG.LieType.Ree.ReeTag.large_Ree_fixed_group_center_trivial m K hK)
 
 end PrimeField
@@ -2045,7 +2054,7 @@ theorem ok69_of_bar_inner_dataOfSetup4
     rw [barConjAut_of_mem hxN, barAction_mk, MulAut.conj_apply, ← hl] at he
     simp only [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv] at he
     rw [QuotientGroup.eq_iff_div_mem] at he
-    have hmem := (CFSG.mem_openPCoreOf_iff
+    have hmem := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff
       (((normalizerMonoidHom L) ⟨x,hxN⟩ yL) / (l * yL * l⁻¹))).mpr he
     have hecoe : (((normalizerMonoidHom L) ⟨x,hxN⟩ yL) : G) = x * y * x⁻¹ := rfl
     simpa only [Subgroup.coe_div, Subgroup.coe_mul, Subgroup.coe_inv,
@@ -2247,8 +2256,8 @@ theorem weaklyClosed_of_ok69_of_rank_two_cyclic_center
   have hR0 : IsPGroup 3 R0 :=
     hA3.to_sup_of_normal_left' hC3 (zpowers_le.mpr hcN)
   obtain ⟨R, hR0R⟩ := hR0.exists_le_sylow
-  have haR : a ∈ (R : Subgroup Y) := hR0R (mem_sup_left (mem_zpowers a))
-  have hcR : c ∈ (R : Subgroup Y) := hR0R (mem_sup_right (mem_zpowers c))
+  have haR : a ∈ (R : Subgroup Y) := hR0R (Subgroup.mem_sup_left (mem_zpowers a))
+  have hcR : c ∈ (R : Subgroup Y) := hR0R (Subgroup.mem_sup_right (mem_zpowers c))
   have hRrank : CFSG.Open.pRank 3 (R : Subgroup Y) ≤ 2 :=
     (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt le_top).trans hRank
   have haz := mem_center_of_ok69_of_rank_le_two R.isPGroup hRrank haR ha3 hok hFix
@@ -2395,7 +2404,7 @@ theorem cyclic_sylow_center_triality_four
   have hcenter : IsCyclic (center P) := by
     let w : graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
       ⟨trialityOuterTorus K σ ω, by
-        rw [← trialityTorusHom_one_right]
+        rw [← PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst]
         exact graphFixedRootTorus_le _ _ _ (trialityTorusHom_mem hσ3 _ )⟩
     let h : center P →* graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
       P.subtype.comp (center P).subtype
@@ -2575,8 +2584,8 @@ theorem false_of_normal_trialityD4_inner_small_dataOfSetup4
   obtain ⟨x,hx,hgen,hx3,hx1,hAut3,hAut1⟩ :=
     exists_generator_of_commutator_not_le hX.le (hX.cex.sylowP.le.trans hML) hX.card hNontrivial
   have hcent : center (Bar2 L) = ⊥ := by
-    have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hmodel
-    exact @P22w.center_eq_bot_of_isSimpleGroup (Bar2 L) _ inferInstance hX.cex.mem.2.2
+    have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel hmodel
+    exact @GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (Bar2 L) _ inferInstance hX.cex.mem.2.2
   have hAutInner : barConjAut (L := L) x ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 L) :=
     (barConjAut_mem_inner_iff x (hX.cex.sylowP.le.trans hML (hX.le hx))).mpr (hInner x hx)

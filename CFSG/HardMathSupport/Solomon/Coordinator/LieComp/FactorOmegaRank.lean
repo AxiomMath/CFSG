@@ -93,7 +93,7 @@ private theorem coverRank_of_range {p q : ℕ} {G : Type} [Group G] {L : Subgrou
     rw [MulEquiv.map_eq_one_iff]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hker : f.ker ≤ Subgroup.center S := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hSq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSq
       (MonoidHom.normal_ker ψ).isSubnormal with h | h
     · exfalso
       apply hnt
@@ -123,7 +123,7 @@ private theorem rank_case_three (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hd : Module.finrank K V = 3) (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal)
     (hL : CFSG.IsQuasisimple ↥L) : CoverRank (ringChar K) (Nat.card K) L := by
   have h2 : ringChar K ≠ 2 := OmegaAux.A.ringChar_ne_two_of_finrank_odd hQ (by rw [hd]; decide)
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   by_cases hK3 : Nat.card K = 3
@@ -192,7 +192,7 @@ private theorem rank_case_four_nonsplit_odd (hQ : (QuadraticMap.polarBilin Q).No
     (hno : ¬ ∃ S : Submodule K V, Module.finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     CoverRank (ringChar K) (Nat.card K) L := by
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨δ, hns, -, -, e', -, -, hcomm, hq, -⟩ :=
@@ -231,7 +231,7 @@ private theorem rank_case_five (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hd : Module.finrank K V = 5) (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal)
     (hL : CFSG.IsQuasisimple ↥L) : CoverRank (ringChar K) (Nat.card K) L := by
   have h2 : ringChar K ≠ 2 := OmegaAux.A.ringChar_ne_two_of_finrank_odd hQ (by rw [hd]; decide)
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨-, -, e', -, -, hcomm, hq, -⟩ := orthogonal_five_derived hodd Q hQ hd
@@ -261,7 +261,7 @@ private theorem rank_case_six_nonsplit_odd (hQ : (QuadraticMap.polarBilin Q).Non
     (hno : ¬ ∃ T : Submodule K V, Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     CoverRank (ringChar K) (Nat.card K) L := by
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨δ, hfact, -, -, e', -, -, hcomm, hq, -⟩ :=
@@ -327,7 +327,7 @@ private theorem rank_case_six_split_odd (hQ : (QuadraticMap.polarBilin Q).Nondeg
     (hT : ∃ T : Submodule K V, Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     CoverRank (ringChar K) (Nat.card K) L := by
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hqs : CFSG.IsQuasisimple ↥(orthDerived Q) :=
     CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_orthDerived hQ hT

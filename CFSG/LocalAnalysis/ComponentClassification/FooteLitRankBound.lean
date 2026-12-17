@@ -32,7 +32,7 @@ theorem foote_theorem_3_3_of_family
   have hna : ∃ g h : G, g * h ≠ h * g := by
     obtain ⟨⟨-, -, ⟨-, hLt, hLpc⟩, -, -, -⟩, -⟩ := hce
     obtain ⟨u, v, huv⟩ :=
-      exists_mul_ne_mul_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hLt hLpc)
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (isQuasisimple_quotient_of_isPComponent hLt hLpc)
     obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
     obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
     refine ⟨u', v', fun h => huv ?_⟩
@@ -88,7 +88,7 @@ theorem foote_theorem_3_3_of_family
         (hEM.trans ((le_twoLayerIn_of_isTwoComponentIn hMN).trans le_sup_right))
         (hEM.trans hMK)
       have haX : a ∈ X :=
-        mem_inf.mpr ⟨mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hK.2.1⟩
+        mem_inf.mpr ⟨Subgroup.mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hK.2.1⟩
       have ha2 : a ^ 2 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
       have h3 := succ_le_open_pRank_of_commute Nat.prime_two hE hEcard
         (fun x hx => hcent x (hM.2.1 (hEM hx))) ha2 (fun h => haM (hEM h)) hEX haX
@@ -98,7 +98,7 @@ theorem foote_theorem_3_3_of_family
       right; left
       have hKN' : solomonKStarOf N ≤ N := iSup₂_le fun J hJ => hJ.1.1
       have haY : a ∈ (oddTwoCoreIn N ⊔ twoLayerIn N) ⊓ coreActionKernel (solomonKStarOf N) :=
-        mem_inf.mpr ⟨mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hKN'⟩
+        mem_inf.mpr ⟨Subgroup.mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hKN'⟩
       exact FooteLit.one_le_pRank_of_orderOf_eq_two (g := ⟨a, haY⟩)
         (by rw [Subgroup.orderOf_mk]; exact ha)
   have hle := hSol N hbal
@@ -122,7 +122,7 @@ theorem FooteSec4.of_family (hLB : FooteLBalanceInput) (hCI : GSLit.ClassicalInv
   have hna : ∃ g h : G, g * h ≠ h * g := by
     obtain ⟨⟨-, -, ⟨-, hLt, hLpc⟩, -, -, -⟩, -⟩ := hce
     obtain ⟨u, v, huv⟩ :=
-      exists_mul_ne_mul_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hLt hLpc)
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (isQuasisimple_quotient_of_isPComponent hLt hLpc)
     obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
     obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
     refine ⟨u', v', fun h => huv ?_⟩

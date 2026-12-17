@@ -8,8 +8,6 @@ public meta import CFSG.Monster.Existence.StdOdd.Cert.Reps
 public meta import CFSG.Monster.Existence.StdOdd.Cert.Sylow57Data
 public meta import CFSG.LieType.Chevalley.C2E6StdMatrixModel
 public import CFSG.Monster.Existence.StdOdd.Cert.Sylow57Inputs
-public import Certificates.Certificate6037
-public import Certificates.Certificate6036
 public import Certificates.Certificate45
 public import Certificates.Certificate46
 public import Certificates.Certificate47
@@ -44,11 +42,12 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate10004
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
 public import CFSG.Monster.B.Geometry.CoxeterWords
+import Certificates.Kernel.StdOdd.Sylow57
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 
@@ -150,13 +149,6 @@ theorem sylowFusionCheck_sound
       rgrpMat_mul _ c _ _ (rgrpMat_mul _ y _ _ (rgrpMat_pow x X hx i) hy) hc]
     exact toMat_eq_of_eqM (h4 i hi)
 
-theorem rgrp_finite :
-    Finite Rgrp :=
-  Nat.finite_of_card_ne_zero (by rw [C2E6Std.card_stdGroup]; norm_num)
-
-theorem sylow5Check_eq_true : sylow5Check = true :=
-  Certificates.certificate6037.1
-
 theorem sylow_five_fusion :
     ∃ y₀ : Rgrp, orderOf y₀ = 5 ∧ Commute rep5 y₀ ∧
     y₀ ∉ Subgroup.zpowers rep5 ∧ ∀ i < 5, IsConj rep5 (rep5 ^ i * y₀) := by
@@ -166,12 +158,9 @@ theorem sylow_five_fusion :
     rgrpMat_repOf repWord5
   have hy := rgrpMat_rgrpSlp sylow5Prog sylow5Y
   have h := sylowFusionCheck_sound (p := 5) (x := rep5) (y := (rgrpSlp sylow5Prog).getD sylow5Y 1)
-    hx hy orderOf_rep5 sylow5Check_eq_true
+    hx hy orderOf_rep5 KD.StdOdd.Sylow57.sylow5
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨_, h1, h2, h3, fun i hi => h4 i hi _ rep5 (rgrpMat_rgrpSlp _ _) hx⟩
-
-theorem sylow7Check_eq_true : sylow7Check = true :=
-  Certificates.certificate6037.2
 
 theorem sylow_seven_fusion :
     ∃ x₀ y₀ : Rgrp, orderOf x₀ = 7 ∧ orderOf y₀ = 7 ∧ Commute x₀ y₀ ∧
@@ -185,7 +174,7 @@ theorem sylow_seven_fusion :
     rgrpMat_repOf repWord7A
   have hy := rgrpMat_rgrpSlp sylow7Prog sylow7Z
   obtain ⟨h1, h2, h3, h4⟩ := sylowFusionCheck_sound (p := 7) (x := rep7B)
-    (y := (rgrpSlp sylow7Prog).getD sylow7Z 1) hx hy orderOf_rep7B sylow7Check_eq_true
+    (y := (rgrpSlp sylow7Prog).getD sylow7Z 1) hx hy orderOf_rep7B KD.StdOdd.Sylow57.sylow7
   refine ⟨rep7B, _, orderOf_rep7B, h1, h2, h3, Or.inr (IsConj.refl _), fun i hi => ?_⟩
   by_cases hA : sylow7IsA.getD i false = true
   · exact Or.inl (h4 i hi _ rep7A (rgrpMat_rgrpSlp _ _) (by simp only [hA]; exact hxA))

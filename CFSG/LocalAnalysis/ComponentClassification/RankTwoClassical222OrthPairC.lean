@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222OrthPair
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222SpBC
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofTypeAC
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -202,6 +203,7 @@ theorem mulVec_eq_zero_of_rank_two (hQ : Q.polarBilin.Nondegenerate) {N : Matrix
       · exact ⟨y₀, hy₀⟩
       · exact ⟨x₁, hy₁.symm⟩
     · rw [finrank_span_eq_card hli, Fintype.card_fin]
+      rw [Matrix.finrank_range_mulVecLin]
       exact hrk.symm
   refine hQ.1 _ fun u => ?_
   have hu : N *ᵥ u ∈ Submodule.span K (Set.range ![z, y₁]) := by
@@ -496,7 +498,9 @@ theorem noPairOrbit_typeC_orth (Q : QuadraticForm K (ι → K)) (q : (ι → K) 
     have hr0 : N.rank ≠ 0 := fun h => by
       obtain ⟨v, hv⟩ := hnz
       have h1 : N *ᵥ v ∈ LinearMap.range N.mulVecLin := ⟨v, rfl⟩
-      rw [Submodule.finrank_eq_zero.mp h] at h1
+      have h0 : LinearMap.range N.mulVecLin = ⊥ :=
+        Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; exact h)
+      rw [h0] at h1
       rw [(Submodule.mem_bot K).mp h1, QuadraticMap.map_zero] at hv
       exact hv rfl
     obtain ⟨r, hr⟩ := hev'
@@ -548,7 +552,7 @@ theorem pairOrbitFree_orthPlus : PairOrbitFree .orthPlus := by
   intro G _ _ A D hD _ hZ hq p ℓ hp
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hp2, M, hpM, hM2, -⟩ := hp
     have hK3 : 3 ≤ Nat.card K := by
       have h4 : 4 ≤ 2 ^ m := hq
@@ -571,7 +575,7 @@ theorem pairOrbitFree_orthMinus : PairOrbitFree .orthMinus := by
   intro G _ _ A D hD _ hZ hq p ℓ hp
   cases D with
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hp2, M, hpM, hM2, -⟩ := hp
     have hK3 : 3 ≤ Nat.card K := by
       have h4 : 4 ≤ 2 ^ m := hq

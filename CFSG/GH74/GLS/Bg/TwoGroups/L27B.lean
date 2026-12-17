@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Bg.TwoGroups.L27A
 public import CFSG.GH74.GLS.Bg.TwoGroups.Basic
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26Cfg
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -225,7 +228,7 @@ theorem Cfg7.quot_card (cfg : Cfg7 T t α E) [E.Normal] (hnc : ¬ ∀ g : T, t *
   have hαbt : αb (QuotientGroup.mk t) = QuotientGroup.mk t := by rw [hαb, quotAut_mk, cfg.αt]
   have hinvC : ∀ x ∈ Cb, αb x ∈ Cb := cent_inv _ αb hαbt
   have hmod := card_fix_modEq3 αb 1 (by rw [pow_one]; exact hαb3) Cb hinvC
-  have htCb : (QuotientGroup.mk t : T ⧸ E) ∈ Cb := mem_cent.mpr rfl
+  have htCb : (QuotientGroup.mk t : T ⧸ E) ∈ Cb := sixK_mem_cent_iff.mpr rfl
   let x₀ : {v : ↥Cb // αb v = v} := ⟨1, map_one αb⟩
   let y₀ : {v : ↥Cb // αb v = v} := ⟨⟨QuotientGroup.mk t, htCb⟩, hαbt⟩
   have hfix2 : Nat.card {v : ↥Cb // αb v = v} = 2 := by
@@ -266,7 +269,7 @@ theorem Cfg7.quot_card (cfg : Cfg7 T t α E) [E.Normal] (hnc : ¬ ∀ g : T, t *
     obtain ⟨z, hz1⟩ := exists_ne (1 : Subgroup.center (T ⧸ E))
     have hzcomm : ∀ g : T ⧸ E, g * (z : T ⧸ E) = (z : T ⧸ E) * g := fun g =>
       Subgroup.mem_center_iff.mp z.2 g
-    have hzC : (z : T ⧸ E) ∈ Cb := mem_cent.mpr (hzcomm _)
+    have hzC : (z : T ⧸ E) ∈ Cb := sixK_mem_cent_iff.mpr (hzcomm _)
     obtain ⟨y0, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥Cb)).mp h2
     have hz_eq : (z : T ⧸ E) = QuotientGroup.mk t := by
       have e1 : (⟨(z : T ⧸ E), hzC⟩ : ↥Cb) = y0 :=
@@ -278,7 +281,7 @@ theorem Cfg7.quot_card (cfg : Cfg7 T t α E) [E.Normal] (hnc : ¬ ∀ g : T, t *
       intro g
       rw [← hz_eq]
       exact (hzcomm g).symm
-    have hCtop : Cb = ⊤ := eq_top_iff.mpr fun x _ => mem_cent.mpr (htcen x)
+    have hCtop : Cb = ⊤ := eq_top_iff.mpr fun x _ => sixK_mem_cent_iff.mpr (htcen x)
     rw [hCtop, Subgroup.card_top] at h2
     have hT8 : Nat.card T = 8 := by
       have := Subgroup.card_eq_card_quotient_mul_card_subgroup E
@@ -292,7 +295,7 @@ theorem Cfg7.quot_card (cfg : Cfg7 T t α E) [E.Normal] (hnc : ¬ ∀ g : T, t *
     have : g ∈ Subgroup.centralizer ({t} : Set T) := by
       rw [hCT]
       exact Subgroup.mem_top g
-    exact mem_cent.mp this
+    exact sixK_mem_cent_iff.mp this
 
 theorem Cfg7.hyp7_quot (cfg : Cfg7 T t α E) [E.Normal] (hnc : ¬ ∀ g : T, t * g = g * t) :
     Hyp7 (T ⧸ E) (QuotientGroup.mk t) (quotAut E α cfg.Einv) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.SpinOdd
 public import CFSG.ClassicalInvolution.WeakCT.DLWeakFrame
 public import CFSG.ClassicalInvolution.WeakCT.DLWeakPair
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -10,9 +11,8 @@ namespace CFSG.ClassicalInvolution.WeakCT
 
 open CFSG.LieType CFSG.LieType.Universal CFSG.Timmesfeld CFSG.Blueprint
   CFSG.Assembly.LowTwoRank
-open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockPair
-  symplecticBlockPair_le_sup symplecticBlockPair_subgroupOf linearBlockStandardPair_subgroupOf
-  linearBlockStandardPair_le_sup iSup_subgroupOf_eq_top)
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockPair symplecticBlockPair_le_sup
+  symplecticBlockPair_subgroupOf linearBlockStandardPair_subgroupOf linearBlockStandardPair_le_sup)
 
 section Recognition
 
@@ -99,7 +99,7 @@ theorem weakCT_spinOdd_subgroup_of_pair {n p f : ℕ} (hadm : StatedLieAdmissibl
   set Gs : Subgroup G := ⨆ k, U k with hGs
   have hUle : ∀ k, U k ≤ Gs := fun k => le_iSup U k
   obtain ⟨Ψ', hsurj, hker, -, -, -, hblk⟩ := weakCT_spinOdd_of_pair hadm hF hq (X := ↥Gs)
-    (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
+    (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
     (fun i j hij hj => by
       obtain ⟨W, hW⟩ := hpair i j hij hj

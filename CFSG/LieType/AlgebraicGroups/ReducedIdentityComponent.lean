@@ -18,6 +18,7 @@ namespace CFSG.LieType.AlgebraicGroups.ReductiveDescent
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
+omit [IsAlgClosed k] in
 theorem map_identityComponentHopfIdeal_eq_self
     {R : Type u} [CommRing R] [HopfAlgebra k R] [Algebra.FiniteType k R]
     (E : R ≃ₐc[k] R) :
@@ -50,6 +51,7 @@ theorem map_identityComponentHopfIdeal_eq_self
         PrimeSpectrum.map_connectedComponentIdeal _ _
     _ = PrimeSpectrum.connectedComponentIdeal z := congrArg _ hfix
 
+omit [IsAlgClosed k] in
 theorem conjugate_vanishingIdeal_identityComponentPoints_eq
     {R : Type u} [CommRing R] [HopfAlgebra k R] [Algebra.FiniteType k R]
     (E : R ≃ₐc[k] R) :
@@ -59,7 +61,7 @@ theorem conjugate_vanishingIdeal_identityComponentPoints_eq
         (CommAlgCat.of k k)
     (TauCeti.HopfIdeal.vanishingIdeal S).comapOfSurjective E.toBialgHom
         (by
-          simpa only [BialgEquiv.toBialgHom_eq_coe, BialgEquiv.coe_toBialgHom] using
+          simpa only [BialgEquiv.coe_toBialgHom] using
             EquivLike.surjective E) =
       TauCeti.HopfIdeal.vanishingIdeal S := by
   intro S

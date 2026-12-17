@@ -66,7 +66,7 @@ theorem endIsField_one_of_rep10
       apply Matrix.toLin'.injective
       apply LinearMap.ext
       intro y
-      simp only [Matrix.toLin'_apply]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, LinearMap.toMatrix'_mulVec,
         LinearMap.toMatrix'_mulVec, hE, hE]
       have h1 : e.symm (rep10 g *ᵥ y) = ((f.symm g : ↥L) : GLV V) (e.symm y) := by

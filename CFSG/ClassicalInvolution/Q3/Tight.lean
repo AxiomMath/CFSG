@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Closing
 public import CFSG.ClassicalInvolution.SmallCases.Partition
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups
-
-theorem isSolvable_sl2Three : Group.IsSolvable SL(2, ZMod 3) := by
-  have hp : IsPGroup 2 sl2ThreeQ :=
-    IsPGroup.of_card (n := 3) (by rw [natCard_sl2ThreeQ]; norm_num)
-  have : Group.IsNilpotent sl2ThreeQ := hp.isNilpotent
-  have := sl2ThreeQ_normal
-  have : Group.IsSolvable (SL(2, ZMod 3) ⧸ sl2ThreeQ) := by
-    have hc : Nat.card (SL(2, ZMod 3) ⧸ sl2ThreeQ) = 3 := by
-      have := sl2ThreeQ_index
-      rw [Subgroup.index] at this
-      exact this
-    have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-    have : IsCyclic (SL(2, ZMod 3) ⧸ sl2ThreeQ) := isCyclic_of_prime_card hc
-    infer_instance
-  exact Group.isSolvable_of_subgroup_quotient sl2ThreeQ
 
 section Member
 
@@ -70,7 +56,7 @@ theorem normalOddByQuaternionLarge_of_cit3Inductive (h : CIT3Inductive) (h0 : Mo
   intro G _ _ _ hFnonab R S hS t ht hto hRC hRn h2 hlarge
   obtain ⟨J, -, hJ⟩ := hlift G hFnonab hlarge R S hS t ht hto hRC hRn h2
   obtain ⟨hC, hO⟩ := centralizer_fstar_eq_bot_and_oddCore_eq_bot hFnonab
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have := oddLieType_or_isSporadic_of_aschbacherCIT3 (aschbacherCIT3_of_cit3Inductive h h0 hM)
     (genFittingFStar G) hFnonab hC hO hJ.orderOf_eq_two hJ.mem hJ.subnormal hJ.isSolvable
     hJ.witness

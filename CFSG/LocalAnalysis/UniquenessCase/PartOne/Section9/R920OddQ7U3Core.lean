@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Iso
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Levi
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Max
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Seven
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,7 +45,7 @@ theorem eq_top_of_normA0_le
     exact hns (isSolvable_of_rootU_le hF hst hUW hne)
   by_cases hp7 : p = 7
   · exact hU (rootU_le_of_seven hF hp2 hq3 hp7 hω hNW haW ha7 hdA hd3 hda hC)
-  have hq2 := two_le_prime_pow_of_card hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hf0 : f ≠ 0 := fun h0 => by
     rw [h0, pow_zero] at hq2
     omega

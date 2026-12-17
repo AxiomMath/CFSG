@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,44 +17,16 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_conj_iff {g x : G} {H : Subgroup G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem conj_mem_conj {g x : G} {H : Subgroup G} (hx : x ∈ H) :
-    g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom :=
-  ⟨x, hx, rfl⟩
-
-theorem map_conj_map_conj (a b : G) (H : Subgroup G) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 theorem map_conj_le_of_forall {g : G} {H K : Subgroup G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ K) :
     H.map (MulAut.conj g).toMonoidHom ≤ K := by
   rintro _ ⟨x, hx, rfl⟩
   exact h x hx
 
-theorem mem_normalizer_of_map_conj_eq {g : G} {H : Subgroup G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    rw [← h]
-    exact conj_mem_conj hn
-  · intro hn
-    rw [← h, mem_conj_iff] at hn
-    simpa [mul_assoc] using hn
-
 theorem le_normalizer_of_weak (T : Sylow 2 G) {W : Subgroup G} (hWT : W ≤ T)
     (hweak : ∀ g : G, W.map (MulAut.conj g).toMonoidHom ≤ (T : Subgroup G) →
       W.map (MulAut.conj g).toMonoidHom = W) :
     (T : Subgroup G) ≤ normalizer (W : Set G) := fun s hs =>
-  mem_normalizer_of_map_conj_eq (hweak s (map_conj_le_of_forall fun _ hx =>
+  linodd_mem_normalizer_of_map_eq (hweak s (map_conj_le_of_forall fun _ hx =>
     mul_mem (mul_mem hs (hWT hx)) (inv_mem hs)))
 
 theorem map_conj_inv_le_centralizer {W A B : Subgroup G} (hAW : A ≤ centralizer (W : Set G))
@@ -59,39 +36,19 @@ theorem map_conj_inv_le_centralizer {W A B : Subgroup G} (hAW : A ≤ centralize
   rw [mem_centralizer_iff]
   intro b hb
   have hc : w * (h * b * h⁻¹) = h * b * h⁻¹ * w :=
-    (mem_centralizer_iff.1 (hAW (hh (conj_mem_conj hb)))) w hw
+    (mem_centralizer_iff.1 (hAW (hh (LieType.Steinberg.conj_mem_map_conj hb)))) w hw
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
   calc b * (h⁻¹ * w * h) = h⁻¹ * (h * b * h⁻¹ * w) * h := by group
     _ = h⁻¹ * (w * (h * b * h⁻¹)) * h := by rw [hc]
     _ = h⁻¹ * w * h * b := by group
 
-theorem elem_comm {A : Subgroup G} (hA : IsElemAbelian 2 A) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) : a * b = b * a :=
-  isMulCommutative_iff_of_setLike.1 hA.1 a ha b hb
-
-theorem elem_mul_self {A : Subgroup G} (hA : IsElemAbelian 2 A) {a : G} (ha : a ∈ A) :
-    a * a = 1 := by
-  rw [← pow_two]
-  exact hA.2 a ha
-
 theorem elem_map {A H : Subgroup G} (hA : IsElemAbelian 2 A) (hHA : H ≤ A) {G' : Type*}
     [Group G'] (f : G →* G') : IsElemAbelian 2 (H.map f) := by
   refine ⟨IsMulCommutative.of_setLike_mul_comm ?_, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, elem_comm hA (hHA ha) (hHA hb)]
+    rw [← map_mul, ← map_mul, RankThreeTheoremC.parity_comm hA (hHA ha) (hHA hb)]
   · rintro _ ⟨a, ha, rfl⟩
     rw [← map_pow, hA.2 a (hHA ha), map_one]
-
-theorem eq_one_or_eq_of_mem_zpowers {t x : G} (ht : t * t = 1) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem exists_twist {A : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) {t : G}
     (htA : ∀ a ∈ A, t * a * t⁻¹ ∈ A) :
@@ -116,7 +73,7 @@ theorem commutator_zpowers_mul_le {A : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b �
     exact (zpowers_le.2 (mul_mem_sup hx (mem_zpowers y))) hz
   obtain ⟨c, hc, w, hw, rfl⟩ := hz'
   show ⁅b, c * w⁆ ∈ ⁅A, zpowers y⁆
-  rcases eq_one_or_eq_of_mem_zpowers hy2 hw with h | h <;> rw [h]
+  rcases mem_zpowers_involution hy2 hw with h | h <;> rw [h]
   · rw [mul_one, commutatorElement_def, hcomm b hb c hc, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   · have hu : y * b⁻¹ * y⁻¹ ∈ A := (mem_normalizer_iff.1 hyN b⁻¹).1 (inv_mem hb)
@@ -157,14 +114,6 @@ theorem card_range_le_relIndex {H : Type*} [Group H] [Finite H] (φ : H →* H)
 
 variable [Finite G]
 
-theorem exists_map_conj_le_sylow {p : ℕ} [Fact p.Prime] (T : Sylow p G) {P : Subgroup G}
-    (hP : IsPGroup p P) : ∃ k : G, P.map (MulAut.conj k).toMonoidHom ≤ T := by
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq G Q T
-  refine ⟨k, ?_⟩
-  rw [← hk, Sylow.coe_subgroup_smul]
-  exact Subgroup.map_mono hQ
-
 theorem exists_conj_le_isPGroup {p : ℕ} [Fact p.Prime] (H : Subgroup G) {P Q : Subgroup G}
     (hP : IsPGroup p P) (hQ : IsPGroup p Q) (hPH : P ≤ H) (hQH : Q ≤ H) :
     ∃ c ∈ H, ∃ R : Subgroup G, IsPGroup p R ∧ P ≤ R ∧ Q.map (MulAut.conj c).toMonoidHom ≤ R := by
@@ -201,12 +150,12 @@ theorem cor4_centralizer_eq (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
   have e1 : W.map (MulAut.conj k).toMonoidHom = W := hweak k ((map_mono hWR).trans hk)
   have e2 : W.map (MulAut.conj (k * (c * h⁻¹))).toMonoidHom = W := by
     apply hweak
-    rw [← map_conj_map_conj, ← map_conj_map_conj]
+    rw [← map_conj_map_conj_mulAut, ← map_conj_map_conj_mulAut]
     exact (map_mono hW'R).trans hk
   have e3 : W.map (MulAut.conj (c * h⁻¹)).toMonoidHom = W :=
-    Subgroup.map_injective (MulAut.conj k).injective (by rw [map_conj_map_conj, e2, e1])
-  have hn : c * h⁻¹ ∈ normalizer (W : Set G) := mem_normalizer_of_map_conj_eq e3
-  have hxA : h * x * h⁻¹ ∈ A := hh₁ (conj_mem_conj hx)
+    Subgroup.map_injective (MulAut.conj k).injective (by rw [map_conj_map_conj_mulAut, e2, e1])
+  have hn : c * h⁻¹ ∈ normalizer (W : Set G) := linodd_mem_normalizer_of_map_eq e3
+  have hxA : h * x * h⁻¹ ∈ A := hh₁ (LieType.Steinberg.conj_mem_map_conj hx)
   have hcx : x * c = c * x := (mem_centralizer_iff.1 hc) x hx
   have hmem := hAN _ hn _ hxA
   have heq : c * h⁻¹ * (h * x * h⁻¹) * (c * h⁻¹)⁻¹ = x := by
@@ -231,13 +180,13 @@ theorem cor4_exists_conj (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
   obtain ⟨g, hg⟩ := exists_map_conj_le_sylow T hR
   have e : W.map (MulAut.conj (g * (n * h⁻¹))).toMonoidHom = W := by
     apply hweak
-    rw [← map_conj_map_conj, ← map_conj_map_conj]
+    rw [← map_conj_map_conj_mulAut, ← map_conj_map_conj_mulAut]
     exact (map_mono hW1R).trans hg
   have hBN : B ≤ (T : Subgroup G) ⊓ normalizer (B : Set G) := le_inf hBT le_normalizer
   have hB'T : B.map (MulAut.conj g).toMonoidHom ≤ T := (map_mono (hBN.trans hNR)).trans hg
   have hB'A : ∃ h' : G,
       (B.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h').toMonoidHom ≤ A :=
-    ⟨h * g⁻¹, by rw [map_conj_map_conj, inv_mul_cancel_right]; exact hh⟩
+    ⟨h * g⁻¹, by rw [map_conj_map_conj_mulAut, inv_mul_cancel_right]; exact hh⟩
   have hB'W : B.map (MulAut.conj g).toMonoidHom ≤ centralizer (W : Set G) := by
     rintro _ ⟨b, hb, rfl⟩
     rw [mem_centralizer_iff]
@@ -270,8 +219,8 @@ theorem cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
       Nat.card (⁅A, zpowers t⁆ : Subgroup G) ≤ A.relIndex B ∧ Nat.card A ≤ Nat.card B * A.relIndex B := by
   have hTA : ∀ s ∈ (T : Subgroup G), ∀ a ∈ A, s * a * s⁻¹ ∈ A := fun s hs =>
     hAN s (le_normalizer_of_weak T hWT hweak hs)
-  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => elem_comm hA ha hb
-  have hsq : ∀ a ∈ A, a * a = 1 := fun a ha => elem_mul_self hA ha
+  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => RankThreeTheoremC.parity_comm hA ha hb
+  have hsq : ∀ a ∈ A, a * a = 1 := fun a ha => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA ha
   have hainv : ∀ a ∈ A, a⁻¹ = a := fun a ha => inv_eq_of_mul_eq_one_right (hsq a ha)
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   obtain ⟨g, hgS, hgmax⟩ := Set.exists_max_image {g : G | g * t * g⁻¹ ∈ A}
@@ -294,7 +243,7 @@ theorem cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
         (card_map_of_injective (MulAut.conj g).injective).ge
     apply htA
     have hgt : g * t * g⁻¹ ∈ A.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hgS'
-    rw [mem_conj_iff] at hgt
+    rw [mem_conj] at hgt
     simpa [mul_assoc] using hgt
   obtain ⟨φ, hφ⟩ := exists_twist hcomm (hTA t htT)
   have hKC : φ.range ≤ φ.ker := by
@@ -349,9 +298,9 @@ theorem cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
         exact mul_mem (hB₁Q hφa) htQ
     exact hQle hq
   obtain ⟨g₁, hg₁A, hg₁T⟩ := cor4_exists_conj T hWT hweak hAT hAW hAN hQT ⟨g, hQA⟩
-  have hg₁t : g₁ * t * g₁⁻¹ ∈ A := hg₁A (conj_mem_conj htQ)
+  have hg₁t : g₁ * t * g₁⁻¹ ∈ A := hg₁A (LieType.Steinberg.conj_mem_map_conj htQ)
   have hB₁eq : B₁ = A ⊓ A.comap (MulAut.conj g₁).toMonoidHom :=
-    eq_of_le_of_card_ge (fun x hx => ⟨hB₁A hx, hg₁A (conj_mem_conj (hB₁Q hx))⟩) (hgmax g₁ hg₁t)
+    eq_of_le_of_card_ge (fun x hx => ⟨hB₁A hx, hg₁A (LieType.Steinberg.conj_mem_map_conj (hB₁Q hx))⟩) (hgmax g₁ hg₁t)
   have hmem₁ : ∀ x : G, x ∈ B₁ ↔ x ∈ A ∧ g₁ * x * g₁⁻¹ ∈ A := fun x => by rw [hB₁eq]; rfl
   have hB₁B₂ : B₁ ≤ B₂'.map A.subtype := fun x hx =>
     ⟨⟨x, hB₁A hx⟩, hCB₂ (hB₁C (x := ⟨x, hB₁A hx⟩) hx), rfl⟩
@@ -379,7 +328,7 @@ theorem cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
     apply le_antisymm
     · rw [commutator_le]
       intro x hx y hy
-      rcases eq_one_or_eq_of_mem_zpowers ht2 hy with rfl | rfl
+      rcases mem_zpowers_involution ht2 hy with rfl | rfl
       · rw [commutatorElement_one_right]
         exact one_mem _
       · refine ⟨φ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩, ?_⟩
@@ -396,9 +345,9 @@ theorem cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
   obtain ⟨hc1, hc2⟩ := card_range_le_relIndex φ hKC hB₁C
   refine ⟨(B₂'.map A.subtype).map (MulAut.conj g₁).toMonoidHom, (map_mono hB₂N).trans hg₁T,
     elem_map hA hB₂A _, ⟨g₁⁻¹, ?_⟩, ?_, ?_, ?_⟩
-  · rw [map_conj_map_conj, inv_mul_cancel]
+  · rw [map_conj_map_conj_mulAut, inv_mul_cancel]
     intro x hx
-    rw [mem_conj_iff] at hx
+    rw [mem_conj] at hx
     simpa using hB₂A hx
   · intro hle
     apply hB₂B₁
@@ -422,7 +371,7 @@ theorem stronglyClosed_of_rank (T : Sylow 2 G) {A : Subgroup G} (hA : IsElemAbel
   intro a ha g htT
   by_contra htA
   have hTN : (T : Subgroup G) ≤ normalizer (A : Set G) := le_normalizer_of_weak T hAT hweak
-  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => elem_comm hA ha hb
+  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => RankThreeTheoremC.parity_comm hA ha hb
   have hAW : A ≤ centralizer (A : Set G) := fun x hx =>
     mem_centralizer_iff.2 fun y hy => hcomm y hy x hx
   have hAN : ∀ n ∈ normalizer (A : Set G), ∀ b ∈ A, n * b * n⁻¹ ∈ A := fun n hn b hb =>
@@ -434,7 +383,7 @@ theorem stronglyClosed_of_rank (T : Sylow 2 G) {A : Subgroup G} (hA : IsElemAbel
     exact hcard.trans (hP0 B hBT hBel)
   have ht2 : (g⁻¹ * a * g) * (g⁻¹ * a * g) = 1 := by
     calc (g⁻¹ * a * g) * (g⁻¹ * a * g) = g⁻¹ * (a * a) * g := by group
-      _ = 1 := by rw [elem_mul_self hA ha]; group
+      _ = 1 := by rw [Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA ha]; group
   have htc : ∃ h : G, h * (g⁻¹ * a * g) * h⁻¹ ∈ A := ⟨g, by simpa [mul_assoc] using ha⟩
   obtain ⟨B, hBT, hBel, ⟨h, hBA⟩, hBnA, hcard, -⟩ :=
     cor4 T hAT hweak hA hAT hAW hAN htT ht2 htA htc
@@ -474,7 +423,7 @@ theorem stronglyClosed_of_rank (T : Sylow 2 G) {A : Subgroup G} (hA : IsElemAbel
     intro f hf
     have hf' : f ∈ (A : Set G) * F' := by rw [← hmul]; exact hf
     obtain ⟨x, hx, y, hy, rfl⟩ := hf'
-    have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (elem_mul_self hBel (hF'B hy))
+    have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hBel (hF'B hy))
     have hyx : y * x * y⁻¹ ∈ A := hAN y (hTN (hF'T hy)) x hx
     have h1 : x * y * (x * y) = x * (y * x * y⁻¹) := by rw [hyinv]; group
     rw [h1]
@@ -484,8 +433,8 @@ theorem stronglyClosed_of_rank (T : Sylow 2 G) {A : Subgroup G} (hA : IsElemAbel
   obtain ⟨x, hx, y, hy, rfl⟩ := hj'
   beta_reduce at hjA hj16
   have hyA : y ∉ A := fun hyA => hjA (mul_mem hx hyA)
-  have hy2 : y * y = 1 := elem_mul_self hBel (hF'B hy)
-  have h8 := key y (hF'T hy) hy2 hyA ⟨h, hBA (conj_mem_conj (hF'B hy))⟩
+  have hy2 : y * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hBel (hF'B hy)
+  have h8 := key y (hF'T hy) hy2 hyA ⟨h, hBA (LieType.Steinberg.conj_mem_map_conj (hF'B hy))⟩
   have hle := Subgroup.card_le_of_le (commutator_zpowers_mul_le hcomm hx hy2 (hTN (hF'T hy)))
   omega
 

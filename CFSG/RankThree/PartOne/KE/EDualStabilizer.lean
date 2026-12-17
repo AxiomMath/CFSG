@@ -87,17 +87,10 @@ theorem inner_ofLattice_dualVector (v r : Fin τ.rank → ℤ) :
   push_cast
   rfl
 
-theorem eq_of_inner_ofLattice {y y' : RootSpace τ}
-    (h : ∀ v : Fin τ.rank → ℤ, inner ℝ (ofLattice v) y = inner ℝ (ofLattice v) y') :
-    y = y' := by
-  refine ext_inner_left ℝ fun x => ?_
-  rw [← sum_smul_ofLattice_single x, sum_inner, sum_inner]
-  exact Finset.sum_congr rfl fun i _ => by rw [inner_smul_left, inner_smul_left, h]
-
 theorem weylAct_dualVector_eq {r : Fin τ.rank → ℤ} {w : WeylGroup τ}
     (h : ∀ v, charVal r (w⁻¹ • v) = charVal r v) :
     weylAct τ w (dualVector r) = dualVector r := by
-  refine eq_of_inner_ofLattice fun v => ?_
+  refine Chevalley.F4Weyl.eq_of_forall_inner_ofLattice fun v => ?_
   have e := inner_weylAct_left w⁻¹ (ofLattice v) (dualVector r)
   rw [inv_inv] at e
   rw [← e, weylAct_ofLattice, inner_ofLattice_dualVector, inner_ofLattice_dualVector, h]
@@ -351,3 +344,26 @@ theorem E8_regular_large_prime_toral_centralizers (M : Type) [Field M] [Finite M
 end Regular
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.RankThree.PartOne.KE6
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.E6 (charVal charVal_single charVal_dualMatrix dualMatrix weylMatrix eq_of_charVal_single weylMatrix_injective weylMatrix_pow weylMatrix_one)
+open CFSG.RankThree.PartOne.KE (rootKernel dualWeylStabilizer mem_dualWeylStabilizer charVal_smul_eq_sum)
+open scoped Matrix
+
+public theorem e8_image_rootKernel {K : Type*} [CommRing K] {z z' : Fin Tag.E8.rank → K}
+    {a : WeylGroup Tag.E8} (h : ∀ x, charVal z' (a • x) = charVal z x) :
+    (a • ·) '' rootKernel z = rootKernel z' := by
+  ext β
+  constructor
+  · rintro ⟨α, hα, rfl⟩
+    exact ⟨IsRoot.smul hα.1 a, by rw [h]; exact hα.2⟩
+  · intro hβ
+    refine ⟨a⁻¹ • β, ⟨IsRoot.smul hβ.1 a⁻¹, ?_⟩, smul_inv_smul a β⟩
+    rw [← h, smul_inv_smul]
+    exact hβ.2
+
+end CFSG.RankThree.PartOne.KE6

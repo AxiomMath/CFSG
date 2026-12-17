@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S36SpPair
 public import CFSG.Quasithin.MS93.S36SpSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -88,7 +91,7 @@ theorem tImage_le_tImage_Dq {N : Subgroup G} (hNn : M ≤ Subgroup.normalizer (N
     tImage χ N ≤ tImage χ (Dq M L) := by
   have hNT : N ≤ T := hNQ.trans h.pCore_le
   have h1 : N ≤ tImage χ⁻¹ (pCoreOf 2 M) := (tImage_le_iff χ hNT h.pCore_le).1 hN
-  exact S36SP.tImage_mono χ (le_inf hNQ (hp.le_centralizer_L hNn h1))
+  exact S36.tImage_mono χ (le_inf hNQ (hp.le_centralizer_L hNn h1))
 
 theorem commutator_le_of_abelian {hPM : tImage χ (pCoreOf 2 M) ≤ M}
     {hP : ∀ x ∈ tImage χ (pCoreOf 2 M), ∃ g, ActsMat d.vec x g}
@@ -100,8 +103,8 @@ theorem commutator_le_of_abelian {hPM : tImage χ (pCoreOf 2 M) ≤ M}
     exact this.trans (d.preImg_bot_le hPM hP (tImage_le χ _))
   rw [← tImage_commutator χ h.pCore_le h.pCore_le] at h1 ⊢
   exact hp.tImage_le_tImage_Dq
-    (le_normalizer_commutator (le_normalizer_pCoreOf M) (le_normalizer_pCoreOf M))
-    (commutator_le_of_le le_rfl le_rfl) h1
+    (CFSG.le_normalizer_commutator_of (AGLEmbeddingD2.le_normalizer_twoCore M) (AGLEmbeddingD2.le_normalizer_twoCore M))
+    (commutator_le_M le_rfl le_rfl) h1
 
 theorem commutator_commutator_le {hPM : tImage χ (pCoreOf 2 M) ≤ M}
     {hP : ∀ x ∈ tImage χ (pCoreOf 2 M), ∃ g, ActsMat d.vec x g}
@@ -117,16 +120,16 @@ theorem commutator_commutator_le {hPM : tImage χ (pCoreOf 2 M) ≤ M}
     exact (Subgroup.commutator_mono h2 le_rfl).trans
       (h3.trans (d.preImg_bot_le hPM hP (tImage_le χ _)))
   have hQQ : ⁅pCoreOf 2 M, pCoreOf 2 M⁆ ≤ T :=
-    commutator_le_of_le h.pCore_le h.pCore_le
+    commutator_le_M h.pCore_le h.pCore_le
   rw [← tImage_commutator χ h.pCore_le h.pCore_le,
     ← tImage_commutator χ hQQ h.pCore_le] at h1 ⊢
   have hn : M ≤ Subgroup.normalizer
       ((⁅⁅pCoreOf 2 M, pCoreOf 2 M⁆, pCoreOf 2 M⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator
-      (le_normalizer_commutator (le_normalizer_pCoreOf M) (le_normalizer_pCoreOf M))
-      (le_normalizer_pCoreOf M)
+    CFSG.le_normalizer_commutator_of
+      (CFSG.le_normalizer_commutator_of (AGLEmbeddingD2.le_normalizer_twoCore M) (AGLEmbeddingD2.le_normalizer_twoCore M))
+      (AGLEmbeddingD2.le_normalizer_twoCore M)
   exact hp.tImage_le_tImage_Dq hn
-    (commutator_le_of_le (commutator_le_of_le le_rfl le_rfl) le_rfl) h1
+    (commutator_le_M (commutator_le_M le_rfl le_rfl) le_rfl) h1
 
 omit hp in
 theorem _root_.CFSG.Quasithin.MS93.S36SP.XData.img_eq {E : Subgroup G} {v : V4 d.F}
@@ -148,7 +151,7 @@ theorem pre_perp_le {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
   have hfix : perp (d.F ∙ v) ≤ fixSp (d.img _ hEM hE) := by
     rw [hx.img_eq hEM hE, fixSp_xPoint (isPoint_span hx.ne)]
   rw [← inf_centralizer_tImage_Z0q h χ]
-  exact le_inf ((d.pre_le _).trans ((Uq_le_Z0q h.L_le).trans (Z0q_le_T h)))
+  exact le_inf ((d.pre_le _).trans ((Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h)))
     (d.pre_le_centralizer hEM hE hfix)
 
 theorem exists_line {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
@@ -216,7 +219,7 @@ theorem exists_line {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     exact Submodule.smul_mem _ _ hw
   have hx₀M := hPM hx₀P
   set c : G := x₀ * u₁ * x₀⁻¹ * (u₁ : G)⁻¹ with hc
-  have hcU : c ∈ Uq M T L := mul_mem (conj_mem (d.normU hx₀M) u₁) (inv_mem u₁.2)
+  have hcU : c ∈ Uq M T L := mul_mem (mem_normalizer_conj (d.normU hx₀M) u₁) (inv_mem u₁.2)
   have hcvec := d.toAdd_vec_comm hx₀M hx₀ u₁
   rw [hu₁, toAdd_ofAdd, Matrix.mulVec_smul, ← smul_sub] at hcvec
   have hrU : c⁻¹ * u ∈ Uq M T L := mul_mem (inv_mem hcU) huU

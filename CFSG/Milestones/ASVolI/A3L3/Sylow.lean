@@ -1,22 +1,13 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3L3.Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.ASVolI
 
 open Matrix CFSG.RankThree.SubgroupLists CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
-
-theorem burnsideA315y_isPGroup_zpowers {G : Type} [Group G] {g : G} (hg : g ^ 4 = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers g) := by
-  intro x
-  refine ⟨2, ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp x.2
-  apply Subtype.ext
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← hk, show (2 : ℕ) ^ 2 = 4 by norm_num, ← zpow_natCast, ← _root_.zpow_mul, mul_comm k,
-    _root_.zpow_mul, zpow_natCast, hg, _root_.one_zpow]
 
 theorem burnsideA315y_isPGroup_quat {G : Type} [Group G] {a b : G} (ha : a ^ 4 = 1)
     (hb : b ^ 4 = 1) (hba : b * a * b⁻¹ = a ^ 3) :
@@ -119,11 +110,6 @@ theorem burnsideA315y_qb_mul_qa (x y cc : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [burnsideA315y_qa, burnsideA315y_qb, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem burnsideA315y_blkMat_neg_one :
-    blkMat (-1 : Matrix (Fin 2) (Fin 2) F) 1 = diagonal ![-1, -1, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [blkMat]
 
 theorem burnsideA315y_blkMat_smul_neg_one :
     blkMat ((-1 : F) • (1 : Matrix (Fin 2) (Fin 2) F)) 1 = diagonal ![-1, -1, 1] := by

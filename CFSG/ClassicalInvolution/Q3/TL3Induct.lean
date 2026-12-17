@@ -163,3 +163,14 @@ theorem tightStep_of_parts (h0 : ∀ n, TightDichotomy n) (htw : ∀ n, TightTwi
 end Cit3
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4
+
+public theorem acts3_of_good {Y : Type} [Group Y] {R : Subgroup Y} {t : Y}
+    (h : GoodThreeElement R t) : TightActs3 R t := by
+  obtain ⟨x, k, hx, hx3, hxR, -⟩ := h
+  exact ⟨x, k, hx, hx3, hxR⟩
+
+end CFSG.ClassicalInvolution.Q3.TL4

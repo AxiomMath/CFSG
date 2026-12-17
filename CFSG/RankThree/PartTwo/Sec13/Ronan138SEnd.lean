@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SP
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -14,12 +18,6 @@ open scoped commutatorElement
 section Facts
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_zpowers_of_conj_mem {c s : G} (h : s * c * s⁻¹ ∈ Subgroup.zpowers c) :
-    s ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  apply mem_normalizer_of_map_le
-  rw [MonoidHom.map_zpowers]
-  exact Subgroup.zpowers_le.mpr h
 
 omit [Finite G] in
 theorem false_of_conj {c d u : G} (hinf : Subgroup.zpowers c ⊓ Subgroup.zpowers d = ⊥)

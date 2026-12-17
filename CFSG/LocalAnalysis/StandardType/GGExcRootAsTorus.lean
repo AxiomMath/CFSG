@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoFusionE8
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -219,7 +220,7 @@ theorem exists_conj_mem_highRootSL2_of_weylX_le (hτ : τ = .E7 ∨ τ = .E8) (F
   set Y := (X.map (MulAut.conj g).toMonoidHom).comap j with hY
   have hYidx : ¬ 3 ∣ Y.index := fun h => hidx (h.trans (index_comap_dvd hjinj g hXj))
   obtain ⟨x, hx⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hYidx
-    (TableB.isPGroup_of_isElemAbelian hA)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   set E' := ((A.map (MulAut.conj x).toMonoidHom).map j).map (MulAut.conj g⁻¹).toMonoidHom with
     hE'def
   set E₀' := ((B.map (MulAut.conj x).toMonoidHom).map j).map (MulAut.conj g⁻¹).toMonoidHom with

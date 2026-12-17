@@ -53,7 +53,7 @@ private theorem exists_not_mem_and_map_eq_torU {K : Type} [Field K] [Finite K]
   have hconj : ∃ n ∈ Subgroup.normalizer (Bs : Set G), ∃ h : n * x * n⁻¹ ∈ L,
       θ' (QuotientGroup.mk (⟨n * x * n⁻¹, h⟩ : L)) = USixTwo.threeA hω :=
     exists_mem_normalizer_conj_eq_threeA hK4 hω θ' hZ2 hmap hBs hNT hcard hxB hxL hLx hW
-      card_coxeterE6_group
+      OrthF3.ct_od2_card_coxeterE6
   have hZ : Subgroup.center L = ⊥ :=
     E6QTwo.center_eq_bot_of_isPGroup_two hG hK4 hω θ' hperf hZ2 horderx hLx hN hcyc
       hBs hxB hcard hmap hconj
@@ -88,7 +88,7 @@ private theorem exists_e6_model
     rw [E6QTwo.card_e6Weyl_eq ι e hα he]
     rw [show Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer M Bs) =
         Nat.card (CoxeterMatrix.E₆).Group from
-      (Nat.card_congr e.toEquiv).symm, card_coxeterE6_group]
+      (Nat.card_congr e.toEquiv).symm, OrthF3.ct_od2_card_coxeterE6]
   have hmem_e6 : ∀ ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer M Bs,
       ggLin (p := 3) ι ψ ∈ E6QTwo.e6Weyl hα := by
     intro ψ hψ
@@ -350,7 +350,7 @@ private theorem exists_threeA_conj {K : Type} [Field K] [Finite K]
     rw [hvadef, ggLin_apply_ofMul, hψaa, ofMul_inv, map_neg]
   have hgu : ∀ u, ∃ c : ZMod 3, ggLin (p := 3) ι ψa u - u = c • va := by
     intro u
-    have h := exists_smul_ggLin_sub_eq_of_forall_mem_zpowers (p := 3) ι
+    have h := E6QTwo.exists_smul_ggLin_sub_eq_of_mem_zpowers (p := 3) ι
       (fun x y => hBs.1.is_comm.comm x y) hψamod u
     rwa [hvadef]
   have hBaa : β va va = 2 :=
@@ -395,7 +395,7 @@ theorem E6QTwo.exists_localSetting_and_package
         (∃ n ∈ W, ∃ hnL : n * x * n⁻¹ ∈ L, φ ⟨n * x * n⁻¹, hnL⟩ = USixTwo.threeA hω) ∧
         ∃ g ∈ W, (∀ z ∈ Bs ⊓ L, g * z * g⁻¹ = z) ∧ g * x * g⁻¹ = x⁻¹ := by
   classical
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega (K := K) hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root (K := K) hK4
   have horderx : orderOf x = 3 := orderOf_eq_prime (hBs.2 x hxB) hx1
   obtain ⟨hxL, φ, hmapφ⟩ :=
     exists_not_mem_and_map_eq_torU hG hK4 hω θ hperf hBs hNT hcard hxB hx1 hLx hN hcyc

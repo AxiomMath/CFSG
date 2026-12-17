@@ -11,6 +11,9 @@ import CFSG.FeitThompson.Foundations.SylowNormalizerSelfNormalizing
 import CFSG.FeitThompson.OddOrder.SigmaSylowTransporterFusion
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -36,11 +39,6 @@ theorem centralizerIn_map_conj (X Y : Subgroup G) (g : G) :
   rw [centralizerIn_eq, centralizerIn_eq, Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
     map_centralizer_eq_centralizer_image]
   rfl
-
-theorem sigmaPrimes_map_conj [Finite G] (M : Subgroup G) (g : G) :
-    sigmaPrimes (M.map (MulAut.conj g : G →* G)) = sigmaPrimes M := by
-  rw [← coe_conj_smul_eq_map]
-  exact CFSG.FeitThompson.sigmaPrimes_conj_smul M g
 
 theorem kappaPrimes_map_conj_subset [Finite G] (M : Subgroup G) (g : G) :
     kappaPrimes M ⊆ kappaPrimes (M.map (MulAut.conj g : G →* G)) := by
@@ -69,7 +67,7 @@ theorem kappaPrimes_map_conj [Finite G] (M : Subgroup G) (g : G) :
   refine le_antisymm ?_ (kappaPrimes_map_conj_subset M g)
   intro p hp
   have := kappaPrimes_map_conj_subset (M.map (MulAut.conj g : G →* G)) g⁻¹ hp
-  rwa [map_conj_map_conj, inv_mul_cancel, map_conj_eq_self (Subgroup.one_mem M)] at this
+  rwa [map_conj_map_conj, inv_mul_cancel, map_conj_eq_self_of_mem_k (Subgroup.one_mem M)] at this
 
 theorem fixedSet_map_conj {Y X : Subgroup G} {a : G} (ha : a ∈ fixedSet Y X) (g : G) :
     MulAut.conj g a ∈
@@ -116,7 +114,7 @@ theorem FPF_kappa_positive_core_derived_support_disjoint
     rw [map_toMonoidHom_conj] at hb
     refine hconj ⟨c⁻¹ * b, ?_⟩
     rw [map_toMonoidHom_conj, ← map_conj_map_conj, ← hb, map_conj_map_conj, inv_mul_cancel,
-      map_conj_eq_self (Subgroup.one_mem N)]
+      map_conj_eq_self_of_mem_k (Subgroup.one_mem N)]
   have hmem : x * r ∈ fixedSet
       (⁅N.map (MulAut.conj c : G →* G), N.map (MulAut.conj c : G →* G)⁆ : Subgroup G)
       (sigmaCore (N.map (MulAut.conj c : G →* G))) := by
@@ -127,7 +125,7 @@ theorem FPF_kappa_positive_core_derived_support_disjoint
       (N.map (MulAut.conj c : G →* G)) hM hN₀coatom hconj₀ hkM hkN₀ x hxS hx1 r hr hmem
   have hkempty := (h₆ G hamb7 M hM (N.map (MulAut.conj c : G →* G)) hN₀coatom x hxS hx1
     hnotle huniq.le hkN₀).1
-  exact absurd hkempty (Set.nonempty_iff_ne_empty.1 hkM)
+  exact absurd hkempty (Set.ne_empty_iff_nonempty.2 hkM)
 
 end
 

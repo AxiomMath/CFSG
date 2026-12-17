@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TKPump
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TYb
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10THNInner
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TFix
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,28 +17,6 @@ open CFSG.ComponentClassification.GSThmB.Catalog82A10 CFSG.ComponentClassificati
 open CFSG.ComponentClassification.GSThmB.Eight2
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem exists_involution_inf_center {B : Type*} [Group B] [Finite B]
-    (hB : IsPGroup 2 B) {N : Subgroup B} [N.Normal] (hN : N ≠ ⊥) :
-    ∃ b ∈ N, b ∈ center B ∧ orderOf b = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent B := hB.isNilpotent
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hN
-  rcases (hB.to_subgroup (N ⊓ center B)).card_eq_or_dvd with h | h
-  · exact absurd (eq_bot_of_card_eq _ h) hne
-  · obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h
-    exact ⟨x, (mem_inf.mp x.2).1, (mem_inf.mp x.2).2, by rw [orderOf_coe, hx]⟩
-
-private theorem mul_self_of_mem_zpowers {G : Type*} [Group G] {σ : G} (hσ : σ * σ = 1) :
-    ∀ q ∈ zpowers σ, q * q = 1 := by
-  intro q hq
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hq
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hσ, one_zpow]
-
-private theorem card_zpowers_le_two {G : Type*} [Group G] {σ : G} (hσ : σ * σ = 1) :
-    Nat.card (zpowers σ) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [pow_two]; exact hσ)
 
 private theorem mem_autFixed_zpowers {L : Type*} [Group L] {σ : MulAut L} {x : L} :
     x ∈ EvenPump.autFixed (zpowers σ) ↔ σ x = x := by
@@ -58,17 +38,6 @@ private theorem actZ_zpowers {M : Subgroup X} {b : X} (hbN : b ∈ normalizer (M
     · rw [← hk, SubgroupClass.coe_zpow]
   show ((zpowers b).subgroupOf (normalizer (M : Set X))).map (zStarAct M) = _
   rw [h, MonoidHom.map_zpowers]
-
-private theorem conj_injective_of_center_eq_bot {S : Type*} [Group S] (hZ : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [← hZ, mem_center_iff]
-  intro x
-  have h := congrArg (fun φ : MulAut S => φ x) (MonoidHom.mem_ker.mp hg)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc x * g = g * x * g⁻¹ * g := by rw [h]
-    _ = g * x := by group
 
 private theorem center_quot_fusionZStar_eq_bot {H M : Subgroup X} (hMH : M ≤ H)
     (hM : IsPComponent 2 (M.subgroupOf H)) : center (↥M ⧸ Open.fusionZStar ↥M) = ⊥ := by
@@ -178,7 +147,7 @@ theorem false_of_HN (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPumpIn
     have hbb : b * b = 1 := by rw [← pow_two, ← hb, pow_orderOf_eq_one]
     have hσ : ρ b * ρ b = 1 := by rw [← map_mul, hbb, map_one]
     rw [actZ_zpowers (hBN b.2)] at hTF hTpc
-    rcases hHNfix _ ⟨eHN⟩ _ (mul_self_of_mem_zpowers hσ) (card_zpowers_le_two hσ) T hTF hTpc
+    rcases hHNfix _ ⟨eHN⟩ _ (zpowers_sq_one hσ) (card_zpowers_le_two hσ) T hTF hTpc
       with h | h | h <;> rw [hTc] at h <;> exact absurd h (by decide)
   ·
     have h4 : 4 ≤ Nat.card ↥(c.s.h.secB0 c.s.y) := by
@@ -188,7 +157,7 @@ theorem false_of_HN (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPumpIn
     have hS := center_quot_fusionZStar_eq_bot e.K_le e.isPComponent_K
     have : Finite (MulAut (↥e.K ⧸ Open.fusionZStar ↥e.K)) :=
       inferInstanceAs (Finite ((↥e.K ⧸ Open.fusionZStar ↥e.K) ≃* (↥e.K ⧸ Open.fusionZStar ↥e.K)))
-    have hInn := GH74.Uniqueness.Bender.normal_range_conj (↥e.K ⧸ Open.fusionZStar ↥e.K)
+    have hInn := normal_range_conj (↥e.K ⧸ Open.fusionZStar ↥e.K)
     set I := ((MulAut.conj : (↥e.K ⧸ Open.fusionZStar ↥e.K) →* MulAut _).range).comap ρ with hI
     have : I.Normal := hInn.comap ρ
     have hIidx : I.index ≤ 2 := by
@@ -204,7 +173,7 @@ theorem false_of_HN (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPumpIn
     obtain ⟨u, hu⟩ := MonoidHom.mem_range.mp (mem_comap.mp hbI)
     have hb' : orderOf (b : X) = 2 := (orderOf_coe b).trans hb
     have hbb : b * b = 1 := by rw [← pow_two, ← hb, pow_orderOf_eq_one]
-    have hconj := conj_injective_of_center_eq_bot hS
+    have hconj := conj_injective_of_center_bot hS
     have hu1 : u ≠ 1 := by
       rintro rfl
       have hb1 : b = 1 := hρinj (by rw [← hu, map_one, map_one])

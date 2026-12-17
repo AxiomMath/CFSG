@@ -37,7 +37,7 @@ theorem exists_pinned_datum (hp : p ≠ 2)
   set c := h * Q₀ with hc_def
   set M := torusGroup τ k ⊔ rootSpan τ k (kernelRoots χ) with hM_def
   have hMG : M ≤ adjointGroup τ k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hcX : ∀ γ, IsRoot τ γ → ∃ μ : kˣ, ∀ z : k,
       c * pinnedX τ k γ z * c⁻¹ = pinnedX τ k (θZ γ) (μ * z) := by
     intro γ hγ
@@ -60,8 +60,8 @@ theorem exists_pinned_datum (hp : p ≠ 2)
         mul_inv_rev]
       group
     rw [e1, ← Subgroup.map_map, hQ₀G]
-    exact map_conj_eq_of_mem_normalizer
-      (Subgroup.le_normalizer (torusGroup_le_adjointGroup hhT))
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
+      (Subgroup.le_normalizer (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hhT))
   obtain ⟨S, hS⟩ := ((exceptional_Lang_root_coordinate_surjectivity p k).1 τ e he).1
   let C : MulAut (adjointGroup τ k) := ((adjointGroup τ k).equivMapOfInjective
     (MulAut.conj c).toMonoidHom (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr hcG)
@@ -116,7 +116,7 @@ theorem exists_pinned_datum (hp : p ≠ 2)
         rw [horbit, horbit]
         exact himg
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup p e hcT)
       map_rootSubgroup := fun α hα α' hα' => by
         have hα'' : α' = θZ α := toReal_injective (hα'.symm.trans (hθR α))

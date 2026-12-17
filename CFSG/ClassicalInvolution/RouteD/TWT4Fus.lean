@@ -55,6 +55,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,15 +78,6 @@ variable {G : Type} [Group G]
 theorem conjSub_inj {g : G} {A B : Subgroup G} (h : conjSub g A = conjSub g B) : A = B := by
   have := congrArg (conjSub g⁻¹) h
   rwa [conjSub_inv_conjSub, conjSub_inv_conjSub] at this
-
-theorem le_centralizer_mul {N : Subgroup G} {a b : G}
-    (ha : N ≤ Subgroup.centralizer ({a} : Set G)) (hb : N ≤ Subgroup.centralizer ({b} : Set G)) :
-    N ≤ Subgroup.centralizer ({a * b} : Set G) := by
-  intro y hy
-  have h1 := Subgroup.mem_centralizer_singleton_iff.mp (ha hy)
-  have h2 := Subgroup.mem_centralizer_singleton_iff.mp (hb hy)
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact h1.mul_right h2
 
 end Helpers
 

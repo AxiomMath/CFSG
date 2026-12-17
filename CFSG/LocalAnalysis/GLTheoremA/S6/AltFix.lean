@@ -31,14 +31,14 @@ theorem p_dvd_card_alternatingGroup {α : Type*} [Fintype α] [DecidableEq α] (
   exact Nat.Coprime.dvd_of_dvd_mul_left ((Nat.coprime_primes hp Nat.prime_two).2 hp2) h2
 
 @[expose] def altFix {n : ℕ} (τ : Equiv.Perm (Fin n)) : Subgroup ↥(alternatingGroup (Fin n)) :=
-  (alternatingGroup.ofSubtype (τ.supportᶜ)).range
+  (alternatingGroup.ofSubtype (τ.supportFinsetᶜ)).range
 
 theorem mem_altFix_iff {n : ℕ} {τ : Equiv.Perm (Fin n)} {k : ↥(alternatingGroup (Fin n))} :
-    k ∈ altFix τ ↔ ∀ u ∈ τ.support, (k : Equiv.Perm (Fin n)) u = u :=
-  mem_range_ofSubtype_compl_iff τ.support k
+    k ∈ altFix τ ↔ ∀ u ∈ τ.supportFinset, (k : Equiv.Perm (Fin n)) u = u :=
+  mem_range_ofSubtype_compl_iff τ.supportFinset k
 
 theorem altFix_eq_fixingSubgroup {n : ℕ} (τ : Equiv.Perm (Fin n)) :
-    altFix τ = fixingSubgroup ↥(alternatingGroup (Fin n)) (τ.support : Set (Fin n)) := by
+    altFix τ = fixingSubgroup ↥(alternatingGroup (Fin n)) (τ.supportFinset : Set (Fin n)) := by
   ext k
   rw [mem_altFix_iff, mem_fixingSubgroup_iff]
   constructor
@@ -48,15 +48,15 @@ theorem altFix_eq_fixingSubgroup {n : ℕ} (τ : Equiv.Perm (Fin n)) :
     exact h x (Finset.mem_coe.2 hx)
 
 theorem altFix_le_centralizer {n : ℕ} {τ : Equiv.Perm (Fin n)} {P : Subgroup ↥(alternatingGroup (Fin n))}
-    (hsupp : ∀ g ∈ P, (g : Equiv.Perm (Fin n)).support ⊆ τ.support) :
+    (hsupp : ∀ g ∈ P, (g : Equiv.Perm (Fin n)).supportFinset ⊆ τ.supportFinset) :
     altFix τ ≤ Subgroup.centralizer (P : Set ↥(alternatingGroup (Fin n))) := by
   intro k hk
   rw [Subgroup.mem_centralizer_iff]
   intro g hg
   have hd : Equiv.Perm.Disjoint (g : Equiv.Perm (Fin n)) (k : Equiv.Perm (Fin n)) := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support, Finset.disjoint_left]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, Finset.disjoint_left]
     intro u hu hu'
-    exact (Equiv.Perm.mem_support.1 hu') ((mem_altFix_iff.1 hk) u (hsupp g hg hu))
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hu') ((mem_altFix_iff.1 hk) u (hsupp g hg hu))
   exact Subtype.ext hd.commute.eq
 
 theorem conj_mem_altFix {n : ℕ} {τ : Equiv.Perm (Fin n)} {g k : ↥(alternatingGroup (Fin n))}
@@ -64,9 +64,9 @@ theorem conj_mem_altFix {n : ℕ} {τ : Equiv.Perm (Fin n)} {g k : ↥(alternati
     g * k * g⁻¹ ∈ altFix τ := by
   rw [mem_altFix_iff] at hk ⊢
   intro u hu
-  have hgi : ∀ v ∈ τ.support, (g : Equiv.Perm (Fin n))⁻¹ v ∈ τ.support := by
+  have hgi : ∀ v ∈ τ.supportFinset, (g : Equiv.Perm (Fin n))⁻¹ v ∈ τ.supportFinset := by
     intro v hv
-    rw [Equiv.Perm.mem_support] at hv ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at hv ⊢
     intro h
     apply hv
     have h1 : τ ((g : Equiv.Perm (Fin n))⁻¹ v) = (g : Equiv.Perm (Fin n))⁻¹ (τ v) := by
@@ -79,21 +79,21 @@ theorem conj_mem_altFix {n : ℕ} {τ : Equiv.Perm (Fin n)} {g k : ↥(alternati
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hk _ (hgi u hu)]
   simp
 
-theorem nonempty_altFix_equiv {n m : ℕ} (τ : Equiv.Perm (Fin n)) (hm : n - τ.support.card = m) :
+theorem nonempty_altFix_equiv {n m : ℕ} (τ : Equiv.Perm (Fin n)) (hm : n - τ.supportFinset.card = m) :
     Nonempty (↥(altFix τ) ≃* ↥(alternatingGroup (Fin m))) := by
-  have hcard : (τ.supportᶜ).card = m := by
+  have hcard : (τ.supportFinsetᶜ).card = m := by
     rw [Finset.card_compl, Fintype.card_fin]; exact hm
-  exact nonempty_range_ofSubtype_equiv τ.supportᶜ m hcard
+  exact nonempty_range_ofSubtype_equiv τ.supportFinsetᶜ m hcard
 
 theorem altFix_isPComponent (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} {τ : ↥(alternatingGroup (Fin n))}
     {P : Subgroup ↥(alternatingGroup (Fin n))} (hτP : τ ∈ P)
-    (hsupp : ∀ g ∈ P, (g : Equiv.Perm (Fin n)).support ⊆ (τ : Equiv.Perm (Fin n)).support)
-    (h5 : 5 ≤ n - (τ : Equiv.Perm (Fin n)).support.card)
-    (hpn : p ≤ n - (τ : Equiv.Perm (Fin n)).support.card) :
+    (hsupp : ∀ g ∈ P, (g : Equiv.Perm (Fin n)).supportFinset ⊆ (τ : Equiv.Perm (Fin n)).supportFinset)
+    (h5 : 5 ≤ n - (τ : Equiv.Perm (Fin n)).supportFinset.card)
+    (hpn : p ≤ n - (τ : Equiv.Perm (Fin n)).supportFinset.card) :
     GLAPComponent p (Subgroup.centralizer (P : Set ↥(alternatingGroup (Fin n))))
       (altFix (τ : Equiv.Perm (Fin n))) := by
   classical
-  set m := n - (τ : Equiv.Perm (Fin n)).support.card with hm
+  set m := n - (τ : Equiv.Perm (Fin n)).supportFinset.card with hm
   have hle := altFix_le_centralizer (τ := (τ : Equiv.Perm (Fin n))) hsupp
   have hnorm : ((altFix (τ : Equiv.Perm (Fin n))).subgroupOf
       (Subgroup.centralizer (P : Set ↥(alternatingGroup (Fin n))))).Normal := by
@@ -152,7 +152,7 @@ theorem centralizer_singleton_eq_fixSubgroup_conj {Q : Type*} [Group Q] (x : Q) 
     exact (mul_inv_eq_iff_eq_mul.1 h).symm
 
 theorem altFix_unique (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} {σ : ↥(alternatingGroup (Fin n))}
-    (hσp : σ ^ p = 1) (h5 : 5 ≤ n - (σ : Equiv.Perm (Fin n)).support.card)
+    (hσp : σ ^ p = 1) (h5 : 5 ≤ n - (σ : Equiv.Perm (Fin n)).supportFinset.card)
     {I : Subgroup ↥(alternatingGroup (Fin n))}
     (hI : GLAPComponent p (Subgroup.centralizer ({σ} : Set ↥(alternatingGroup (Fin n)))) I) :
     I = altFix (σ : Equiv.Perm (Fin n)) := by
@@ -161,7 +161,7 @@ theorem altFix_unique (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} {σ : ↥(alterna
   have hIF := AltDown.le_range_ofSubtype_of_glaPComponent hp hp2 hσp hI
   have hFC : altFix (σ : Equiv.Perm (Fin n)) ≤ fixSubgroup (MulAut.conj σ) := fun k hk =>
     AltDown.mem_fixSubgroup_conj.2 (Subtype.ext (AltDown.commute_of_mem_range_ofSubtype_compl hk).eq)
-  set m := n - (σ : Equiv.Perm (Fin n)).support.card with hm
+  set m := n - (σ : Equiv.Perm (Fin n)).supportFinset.card with hm
   obtain ⟨e⟩ := nonempty_altFix_equiv (σ : Equiv.Perm (Fin n)) hm.symm
   have hcardm : 5 ≤ Nat.card (Fin m) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact h5
   have : IsSimpleGroup (alternatingGroup (Fin m)) := alternatingGroup.isSimpleGroup hcardm
@@ -174,10 +174,10 @@ theorem altFix_unique (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} {σ : ↥(alterna
   (alternatingGroup.ofSubtype T).range
 
 theorem mem_altOn_iff {n : ℕ} {T : Finset (Fin n)} {k : ↥(alternatingGroup (Fin n))} :
-    k ∈ altOn T ↔ (k : Equiv.Perm (Fin n)).support ⊆ T :=
+    k ∈ altOn T ↔ (k : Equiv.Perm (Fin n)).supportFinset ⊆ T :=
   alternatingGroup.mem_range_ofSubtype_iff T k
 
-theorem altFix_eq_altOn {n : ℕ} (τ : Equiv.Perm (Fin n)) : altFix τ = altOn (τ.support)ᶜ := rfl
+theorem altFix_eq_altOn {n : ℕ} (τ : Equiv.Perm (Fin n)) : altFix τ = altOn (τ.supportFinset)ᶜ := rfl
 
 theorem nonempty_altOn_equiv {n : ℕ} (T : Finset (Fin n)) {m : ℕ} (h : T.card = m) :
     Nonempty (↥(altOn T) ≃* ↥(alternatingGroup (Fin m))) :=
@@ -189,7 +189,7 @@ theorem movedLettersOf_altOn {n : ℕ} {T : Finset (Fin n)} (hT : 3 ≤ T.card) 
   ext i
   constructor
   · rintro ⟨h, hh, hi⟩
-    exact Finset.mem_coe.2 ((mem_altOn_iff.1 hh) (Equiv.Perm.mem_support.2 hi))
+    exact Finset.mem_coe.2 ((mem_altOn_iff.1 hh) (Equiv.Perm.mem_supportFinset_iff.2 hi))
   · intro hi
     have hi' : i ∈ T := Finset.mem_coe.1 hi
     obtain ⟨j₁, hj₁, j₂, hj₂, h12, hj₁i, hj₂i⟩ : ∃ j₁ ∈ T, ∃ j₂ ∈ T, j₁ ≠ j₂ ∧ j₁ ≠ i ∧ j₂ ≠ i := by
@@ -202,15 +202,15 @@ theorem movedLettersOf_altOn {n : ℕ} {T : Finset (Fin n)} (hT : 3 ≤ T.card) 
       decide
     refine ⟨⟨Equiv.swap i j₁ * Equiv.swap j₁ j₂, Equiv.Perm.mem_alternatingGroup.2 hsign⟩, ?_, ?_⟩
     · rw [mem_altOn_iff]
-      refine (Equiv.Perm.support_mul_le _ _).trans (sup_le ?_ ?_)
+      refine (Equiv.Perm.supportFinset_mul_subset _ _).trans (sup_le ?_ ?_)
       · intro u hu
-        rw [Equiv.Perm.support_swap (Ne.symm hj₁i)] at hu
+        rw [Equiv.Perm.supportFinset_swap (Ne.symm hj₁i)] at hu
         simp only [Finset.mem_insert, Finset.mem_singleton] at hu
         rcases hu with rfl | rfl
         · exact hi'
         · exact hj₁
       · intro u hu
-        rw [Equiv.Perm.support_swap h12] at hu
+        rw [Equiv.Perm.supportFinset_swap h12] at hu
         simp only [Finset.mem_insert, Finset.mem_singleton] at hu
         rcases hu with rfl | rfl
         · exact hj₁
@@ -246,7 +246,7 @@ theorem isRootAlt_top {Q : Type} [Group Q] {N : ℕ} (hN : 3 ≤ N)
     rw [movedLettersOf_top hN e, Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]⟩
 
 theorem card_support_eq_of_cycleType {n : ℕ} {σ : Equiv.Perm (Fin n)} (hσ : σ.cycleType = {p}) :
-    σ.support.card = p := by
+    σ.supportFinset.card = p := by
   rw [← Equiv.Perm.sum_cycleType, hσ]
   simp
 
@@ -269,7 +269,7 @@ theorem altFix_isPComponent_cycle (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ}
       intro g hg
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
       rw [Subgroup.coe_zpow]
-      exact Equiv.Perm.support_zpow_le _ _)
+      exact Equiv.Perm.supportFinset_zpow_subset _ _)
     (by rw [hc]; omega) (by rw [hc]; omega)
   rwa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at h
 
@@ -285,14 +285,14 @@ theorem altFix_unique_cycle (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ}
 theorem altFix_unique_of_component (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} {σ : ↥(alternatingGroup (Fin n))}
     (hσp : σ ^ p = 1) {I : Subgroup ↥(alternatingGroup (Fin n))}
     (hI : GLAPComponent p (Subgroup.centralizer ({σ} : Set ↥(alternatingGroup (Fin n)))) I) :
-    I = altFix (σ : Equiv.Perm (Fin n)) ∧ 5 ≤ n - (σ : Equiv.Perm (Fin n)).support.card := by
+    I = altFix (σ : Equiv.Perm (Fin n)) ∧ 5 ≤ n - (σ : Equiv.Perm (Fin n)).supportFinset.card := by
   classical
   have hI' : GLAPComponent p (fixSubgroup (MulAut.conj σ)) I := by
     rw [← centralizer_singleton_eq_fixSubgroup_conj]; exact hI
   have hIF := AltDown.le_range_ofSubtype_of_glaPComponent hp hp2 hσp hI'
   have hFC : altFix (σ : Equiv.Perm (Fin n)) ≤ fixSubgroup (MulAut.conj σ) := fun k hk =>
     AltDown.mem_fixSubgroup_conj.2 (Subtype.ext (AltDown.commute_of_mem_range_ofSubtype_compl hk).eq)
-  obtain ⟨k, hk⟩ : ∃ k, n - (σ : Equiv.Perm (Fin n)).support.card = k := ⟨_, rfl⟩
+  obtain ⟨k, hk⟩ : ∃ k, n - (σ : Equiv.Perm (Fin n)).supportFinset.card = k := ⟨_, rfl⟩
   obtain ⟨e⟩ := nonempty_altFix_equiv (σ : Equiv.Perm (Fin n)) hk
   have : Nontrivial ↥I := AltDown.nontrivial_of_glaPComponent hp hI'
   have hk5 : 5 ≤ k := by
@@ -324,7 +324,7 @@ theorem nonempty_pQuot_equiv_of_simple (hp : p.Prime) {Y : Type} [Group Y] [Fini
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot⟩
 
 theorem nonempty_pQuot_equiv_altFix (hp : p.Prime) (hp2 : p ≠ 2) {n m : ℕ} (τ : Equiv.Perm (Fin n))
-    (hm : n - τ.support.card = m) (h5 : 5 ≤ m) (hpm : p ≤ m) :
+    (hm : n - τ.supportFinset.card = m) (h5 : 5 ≤ m) (hpm : p ≤ m) :
     Nonempty (PQuot p (altFix τ) ≃* ↥(alternatingGroup (Fin m))) := by
   obtain ⟨e⟩ := nonempty_altFix_equiv τ hm
   have hcardm : 5 ≤ Nat.card (Fin m) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact h5

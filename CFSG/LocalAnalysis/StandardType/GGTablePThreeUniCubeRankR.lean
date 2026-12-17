@@ -21,16 +21,13 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 import CFSG.Milestones.CL_LIT_SQTK_simple_list
 import CFSG.Quasithin.Background.A1cModuleCoprime
@@ -38,7 +35,14 @@ import CFSG.Quasithin.Background.B4Statement
 import CFSG.Quasithin.Background.B5Statement
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
-import Certificates.Certificate8026Base
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
+import CFSG.Shared.LocalAnalysis.StandardType.GGTablePThreeUniModel
 
 public section
 
@@ -53,150 +57,11 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LinearGroups
 
-private lemma uniCubeRank_cube_root_pow_three' {K : Type} [Field K] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
-  rw [hω, mul_zero] at h
-  exact sub_eq_zero.mp h.symm
-
-private lemma uniCubeRank_three_ne_zero' {K : Type} [Field K] [CharP K 2] : (3 : K) ≠ 0 := by
-  have htwo : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h : (3 : K) = (2 : K) + 1 := by norm_num
-  rw [h, htwo, zero_add]
-  exact one_ne_zero
-
-private lemma uniCubeRank_sq_add_self_add_one_eq_zero_of_cube_eq_one_of_ne_one {K : Type} [Field K] {μ : K}
-    (hμ : μ ^ 3 = 1) (hμ1 : μ ≠ 1) : μ ^ 2 + μ + 1 = 0 := by
-  have h : (μ - 1) * (μ ^ 2 + μ + 1) = 0 := by
-    calc (μ - 1) * (μ ^ 2 + μ + 1) = μ ^ 3 - 1 := by ring
-      _ = 0 := by rw [hμ]; ring
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hμ1)
-
-private lemma uniCubeRank_cube_roots_distinct' {K : Type} [Field K] [CharP K 2] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) :
-    (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := by
-  have h3 : (3 : K) ≠ 0 := uniCubeRank_three_ne_zero'
-  have hω0 : ω ≠ 0 := by
-    intro h0
-    rw [h0] at hω
-    norm_num at hω
-  have h1ω : (1 : K) ≠ ω := by
-    intro h
-    apply h3
-    have h' : (1 : K) ^ 2 + 1 + 1 = 0 := by simpa [← h] using hω
-    calc (3 : K) = (1 : K) ^ 2 + 1 + 1 := by norm_num
-      _ = 0 := h'
-  have h1ω2 : (1 : K) ≠ ω ^ 2 := by
-    intro h
-    have h1 : (1 : K) + ω + 1 = 0 := by simpa [← h] using hω
-    have h2 : ω = 0 := by
-      have htwo : (2 : K) = 0 := CharP.cast_eq_zero K 2
-      have h1' : (1 : K) + ω + 1 = ω + 2 := by ring
-      rw [h1'] at h1
-      rw [htwo, add_zero] at h1
-      exact h1
-    exact hω0 h2
-  have hωω2 : ω ≠ ω ^ 2 := by
-    intro h
-    have hfac : ω * (ω - 1) = 0 := by
-      have h2 : ω = ω * ω := by simpa [pow_two] using h
-      calc ω * (ω - 1) = ω * ω - ω := by ring
-        _ = 0 := by rw [← h2]; ring
-    rcases mul_eq_zero.mp hfac with h0 | h1
-    · exact hω0 h0
-    · exact h1ω (sub_eq_zero.mp h1).symm
-  exact ⟨h1ω, h1ω2, hωω2⟩
-
-private lemma uniCubeRank_stdHermForm_eq_sum_of_q {K : Type} [Field K] {p f n : ℕ}
-    (hE : UnitaryFieldData p f K) {q : ℕ} (hq : q = p ^ f) (x y : Fin n → K) :
-    stdHermForm hE n x y = ∑ i, x i ^ q * y i := by
-  rw [stdHermForm_apply]
-  exact Finset.sum_congr rfl fun i _ => by rw [UnitaryFieldData.bar_apply, ← hq]
-
-private lemma uniCubeRank_stdHermForm_eq_zero_imp_zero {K : Type} [Field K] {p f n : ℕ}
-    (hE : UnitaryFieldData p f K) {x : Fin n → K}
-    (h : ∀ y, stdHermForm hE n x y = 0) : x = 0 := by
-  funext j
-  have hsingle : (∑ i, hE.bar (x i) * (Pi.single j 1 : Fin n → K) i) = 0 := by
-    simpa [stdHermForm_apply] using h (Pi.single j 1)
-  have hsum : (∑ i, hE.bar (x i) * (Pi.single j 1 : Fin n → K) i) = hE.bar (x j) := by
-    have h := Finset.sum_eq_single (s := Finset.univ) (a := j)
-      (f := fun i => hE.bar (x i) * (Pi.single j 1 : Fin n → K) i)
-      (fun i _ hij => by simp [Pi.single_eq_of_ne hij])
-      (fun hj' => absurd (Finset.mem_univ j) hj')
-    simpa using h
-  rw [hsum] at hsingle
-  exact (hE.bar_eq_zero_iff).mp hsingle
-
-private lemma uniCubeRank_eigenspace_separatingLeft {K : Type} [Field K] [Finite K] [CharP K 2]
-    {q n f : ℕ} (hK : Nat.card K = q ^ 2) (hq3 : 3 ∣ q + 1)
-    (hE : UnitaryFieldData 2 f K) (hq : q = 2 ^ f)
-    {d : GL (Fin n) K} (hd : IsHermIsometry q (d : Matrix (Fin n) (Fin n) K)) (hd3 : d ^ 3 = 1)
-    {μ ω : K} (hμ : μ ^ 3 = 1) (hω : ω ^ 2 + ω + 1 = 0) :
-    ((stdHermForm hE n).domRestrict₁₂ (cubeEigen d μ) (cubeEigen d μ)).SeparatingLeft := by
-  classical
-  obtain ⟨horth, hdimsum⟩ := uni_cube_eigen hK hq3 hd hd3
-  have hdist : (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := uniCubeRank_cube_roots_distinct' hω
-  have hω3 : ω ^ 3 = 1 := uniCubeRank_cube_root_pow_three' hω
-  have hω23 : (ω ^ 2) ^ 3 = 1 := by
-    rw [show (ω ^ 2) ^ 3 = (ω ^ 3) ^ 2 by ring, hω3, one_pow]
-  have hsup : ({1, ω, ω ^ 2} : Finset K).SupIndep (cubeEigen d) :=
-    (Module.End.eigenspaces_iSupIndep
-      (Matrix.toLin' (d : Matrix (Fin n) (Fin n) K))).supIndep' _
-  have hBC : Disjoint (cubeEigen d ω) (cubeEigen d (ω ^ 2)) :=
-    (Module.End.eigenspaces_iSupIndep
-      (Matrix.toLin' (d : Matrix (Fin n) (Fin n) K))).pairwiseDisjoint hdist.2.2
-  have hABC : Disjoint (cubeEigen d 1) (cubeEigen d ω ⊔ cubeEigen d (ω ^ 2)) := by
-    have h := hsup.disjoint_sup_sup (u := ({1} : Finset K)) (v := ({ω, ω ^ 2} : Finset K))
-      (by simp) (by simp) (by simp [hdist.1, hdist.2.1])
-    simpa [Finset.sup_insert, Finset.sup_singleton, Finset.sup_empty] using h
-  have hthree : cubeEigen d 1 ⊔ cubeEigen d ω ⊔ cubeEigen d (ω ^ 2) = ⊤ := by
-    apply Submodule.eq_top_of_finrank_eq
-    rw [Module.finrank_fin_fun]
-    have hdim1 := Submodule.finrank_sup_add_finrank_inf_eq (cubeEigen d 1)
-      (cubeEigen d ω ⊔ cubeEigen d (ω ^ 2))
-    rw [hABC.eq_bot, finrank_bot, add_zero] at hdim1
-    have hdim2 := Submodule.finrank_sup_add_finrank_inf_eq (cubeEigen d ω) (cubeEigen d (ω ^ 2))
-    rw [hBC.eq_bot, finrank_bot, add_zero] at hdim2
-    rw [sup_assoc, hdim1, hdim2, ← add_assoc]
-    exact hdimsum ω hω
-  intro x hx
-  apply Subtype.ext
-  apply uniCubeRank_stdHermForm_eq_zero_imp_zero hE
-  intro z
-  have hthree' : cubeEigen d 1 ⊔ (cubeEigen d ω ⊔ cubeEigen d (ω ^ 2)) = ⊤ := by
-    rw [← sup_assoc]; exact hthree
-  have hperpμ : ∀ w ∈ cubeEigen d μ, stdHermForm hE n x.1 w = 0 := by
-    intro w hw
-    simpa only [LinearMap.domRestrict₁₂_apply] using hx ⟨w, hw⟩
-  have hperp_other : ∀ lam : K, lam ^ 3 = 1 → lam ≠ μ → ∀ w ∈ cubeEigen d lam,
-      stdHermForm hE n x.1 w = 0 := by
-    intro lam hlam hne w hw
-    rw [uniCubeRank_stdHermForm_eq_sum_of_q hE hq]
-    exact horth μ lam hμ hlam (Ne.symm hne) (x : Fin n → K) x.2 w hw
-  have key : ∀ lam : K, lam ^ 3 = 1 → ∀ w ∈ cubeEigen d lam, stdHermForm hE n x.1 w = 0 := by
-    intro lam hlam w hw
-    by_cases hle : lam = μ
-    · rw [hle] at hw
-      exact hperpμ w hw
-    · exact hperp_other lam hlam hle w hw
-  have hz : z ∈ cubeEigen d 1 ⊔ (cubeEigen d ω ⊔ cubeEigen d (ω ^ 2)) := by
-    rw [hthree']; trivial
-  obtain ⟨z1, hz1, z23, hz23, hzeq⟩ := Submodule.mem_sup.mp hz
-  obtain ⟨z2, hz2, z3, hz3, hz23eq⟩ := Submodule.mem_sup.mp hz23
-  have k1 : stdHermForm hE n x.1 z1 = 0 := key 1 (by norm_num) z1 hz1
-  have k2 : stdHermForm hE n x.1 z2 = 0 := key ω hω3 z2 hz2
-  have k3 : stdHermForm hE n x.1 z3 = 0 := key (ω ^ 2) hω23 z3 hz3
-  rw [← hzeq, ← hz23eq]
-  simp only [map_add]
-  rw [k1, k2, k3]
-  simp
-
 private lemma uniCubeRank_exists_cube_root_K {K : Type} [Field K] [Finite K] {f : ℕ}
     (hK : Nat.card K = (2 ^ f) ^ 2) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
   obtain ⟨ω, hω3, hω1⟩ := CFSG.Quasithin.R3c.exists_cube_root_of_card_two_pow (K := K) (n := f + f)
     ⟨f, rfl⟩ (by rw [hK, pow_two, ← pow_add])
-  refine ⟨(ω : K), uniCubeRank_sq_add_self_add_one_eq_zero_of_cube_eq_one_of_ne_one ?_ ?_⟩
+  refine ⟨(ω : K), kds_quad ?_ ?_⟩
   · have := congrArg (fun u : Kˣ => (u : K)) hω3
     simpa [Units.val_pow_eq_pow_val] using this
   · intro h
@@ -209,7 +74,7 @@ private lemma uniCubeRank_eigenspaces_sup_eq_top {K : Type} [Field K] [Finite K]
     cubeEigen d 1 ⊔ cubeEigen d ω ⊔ cubeEigen d (ω ^ 2) = ⊤ := by
   classical
   obtain ⟨-, hdimsum⟩ := uni_cube_eigen hK hq3 hd hd3
-  have hdist : (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := uniCubeRank_cube_roots_distinct' hω
+  have hdist : (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := cube_roots_distinct hω
   have hsup : ({1, ω, ω ^ 2} : Finset K).SupIndep (cubeEigen d) :=
     (Module.End.eigenspaces_iSupIndep
       (Matrix.toLin' (d : Matrix (Fin n) (Fin n) K))).supIndep' _
@@ -230,12 +95,6 @@ private lemma uniCubeRank_eigenspaces_sup_eq_top {K : Type} [Field K] [Finite K]
   rw [sup_assoc, hdim1, hdim2, ← add_assoc]
   exact hdimsum ω hω
 
-private theorem uniCubeRank_isHermIsometry_iff_stdHermForm {K : Type} [Field K] {f n : ℕ}
-    (h : UnitaryFieldData 2 f K) {A : Matrix (Fin n) (Fin n) K} :
-    IsHermIsometry (2 ^ f) A ↔
-      ∀ x y, stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
-  simp only [IsHermIsometry, stdHermForm_apply, h.bar_apply]
-
 private theorem uniCubeRank_isHermIsometry_of_mem_SU {K : Type} [Field K] [Finite K] [CharP K 2]
     {q n : ℕ} (hK : Nat.card K = q ^ 2) {g : GL (Fin n) K}
     (hg : g ∈ LargeEvenSUGroup (Fin n) K q) :
@@ -244,113 +103,11 @@ private theorem uniCubeRank_isHermIsometry_of_mem_SU {K : Type} [Field K] [Finit
   subst hq
   have h : UnitaryFieldData 2 f K :=
     CFSG.AGLEmbedding.ToralCensus.unitaryFieldData_of_card_eq_sq hK hf
-  rw [uniCubeRank_isHermIsometry_iff_stdHermForm h]
+  rw [isHermIsometry_iff_stdHermForm h]
   have hgU : g ∈ unitarySU 2 f K n := by
     rw [unitarySU, ← CFSG.Assembly.largeEvenSUGroup_eq_statedSU]
     exact hg
   exact ((mem_unitarySU_iff_isometry h).mp hgU).2
-
-private theorem uniCubeRank_isHermIsometry_inv {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ}
-    (hK : Nat.card K = q ^ 2) {g : GL (Fin n) K}
-    (hg : IsHermIsometry q (g : Matrix (Fin n) (Fin n) K)) :
-    IsHermIsometry q ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-  obtain ⟨f, hf, hq⟩ := CFSG.AGLEmbedding.ToralCensus.exists_eq_two_pow_of_card_eq_sq hK
-  subst hq
-  have h : UnitaryFieldData 2 f K :=
-    CFSG.AGLEmbedding.ToralCensus.unitaryFieldData_of_card_eq_sq hK hf
-  rw [uniCubeRank_isHermIsometry_iff_stdHermForm h] at hg ⊢
-  intro x y
-  have h1 := hg ((g⁻¹ : GL (Fin n) K) *ᵥ x) ((g⁻¹ : GL (Fin n) K) *ᵥ y)
-  have e1 : (g : Matrix (Fin n) (Fin n) K) *ᵥ ((g⁻¹ : GL (Fin n) K) *ᵥ x) = x := by
-    rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.one_mulVec]
-  have e2 : (g : Matrix (Fin n) (Fin n) K) *ᵥ ((g⁻¹ : GL (Fin n) K) *ᵥ y) = y := by
-    rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.one_mulVec]
-  rw [e1, e2] at h1
-  exact h1.symm
-
-private theorem uniCubeRank_isHermIsometry_mem_normalizer {K : Type} [Field K] [Finite K] [CharP K 2]
-    {q n : ℕ} (hK : Nat.card K = q ^ 2) {g : GL (Fin n) K}
-    (hg : IsHermIsometry q (g : Matrix (Fin n) (Fin n) K)) :
-    g ∈ Subgroup.normalizer (LargeEvenSUGroup (Fin n) K q : Set (GL (Fin n) K)) := by
-  obtain ⟨f, hf, hq⟩ := CFSG.AGLEmbedding.ToralCensus.exists_eq_two_pow_of_card_eq_sq hK
-  subst hq
-  have h : UnitaryFieldData 2 f K :=
-    CFSG.AGLEmbedding.ToralCensus.unitaryFieldData_of_card_eq_sq hK hf
-  have hgStd := (uniCubeRank_isHermIsometry_iff_stdHermForm h).mp hg
-  have hbar : (⇑h.bar : K → K) = fun x => x ^ (2 ^ f) := funext fun x => h.bar_apply x
-  have hmat : ((g : Matrix (Fin n) (Fin n) K).map (· ^ (2 ^ f)))ᵀ *
-      (g : Matrix (Fin n) (Fin n) K) = 1 := by
-    have hmap := CFSG.StandardType.SUTB.map_bar_transpose_mul_of_isometry h hgStd
-    simpa only [hbar] using hmap
-  have hgu : g ∈ LargeEvenGUSet (Fin n) K (2 ^ f) := by
-    refine ⟨1, one_ne_zero, by simp, ?_⟩
-    simpa using hmat
-  exact CFSG.StandardType.TableBUE.gu_subset_normalizer (n := f) (d := n) h hgu
-
-private theorem uniCubeRank_isConjBy_mul {n q : ℕ} {K : Type} [Field K] {g g' : GL (Fin n) K}
-    {a a' : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q,
-      g' * k * g'⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h1 : IsConjBy g a) (h2 : IsConjBy g' a') : IsConjBy (g * g') (a * a') := by
-  intro x x' hx
-  let x'' : ↥(LargeEvenSUGroup (Fin n) K q) :=
-    ⟨g' * (x : GL (Fin n) K) * g'⁻¹, hnorm x x.2⟩
-  have hx'' : (x'' : GL (Fin n) K) = g' * (x : GL (Fin n) K) * g'⁻¹ := rfl
-  have h2' : a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x) =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'' := h2 x x'' hx''
-  have h1' : a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' :=
-    h1 x'' x' (by
-      show (x' : GL (Fin n) K) = g * (x'' : GL (Fin n) K) * g⁻¹
-      rw [hx, hx'']
-      group)
-  calc (a * a') (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a (a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)) := rfl
-    _ = a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') := by rw [h2']
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := h1'
-
-private theorem uniCubeRank_isConjBy_inv {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a : MulAut (PSUg n K q)} (h1 : IsConjBy g a) : IsConjBy g⁻¹ a⁻¹ := by
-  intro x x' hx
-  have hrel : (x : GL (Fin n) K) = g * (x' : GL (Fin n) K) * g⁻¹ := by rw [hx]; group
-  have h := h1 x' x hrel
-  calc a⁻¹ (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a⁻¹ (a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x')) := by rw [← h]
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-
-private theorem uniCubeRank_isConjBy_one {n q : ℕ} {K : Type} [Field K] :
-    IsConjBy (1 : GL (Fin n) K) (1 : MulAut (PSUg n K q)) := by
-  intro x x' hx
-  have hxx : x' = x := Subtype.ext (by simpa using hx)
-  subst hxx
-  rw [MulAut.one_apply]
-
-private theorem uniCubeRank_isConjBy_pow {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q,
-      g * k * g⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h : IsConjBy g a) : ∀ m : ℕ, IsConjBy (g ^ m) (a ^ m)
-  | 0 => by simpa using (uniCubeRank_isConjBy_one (n := n) (q := q) (K := K))
-  | m + 1 => by
-      have ih := uniCubeRank_isConjBy_pow hnorm h m
-      simpa [pow_succ] using uniCubeRank_isConjBy_mul hnorm ih h
-
-private lemma uniCubeRank_scalarGL_injective {N : ℕ} {K : Type} [Field K] (hN : 1 ≤ N) :
-    Function.Injective
-      (fun u : Kˣ => (Matrix.GeneralLinearGroup.scalar (Fin N) u : GL (Fin N) K)) := by
-  intro u v h
-  have h' : ((Matrix.GeneralLinearGroup.scalar (Fin N) u : GL (Fin N) K) :
-        Matrix (Fin N) (Fin N) K) =
-      ((Matrix.GeneralLinearGroup.scalar (Fin N) v : GL (Fin N) K) :
-        Matrix (Fin N) (Fin N) K) := by
-    simpa using congrArg (fun Y : GL (Fin N) K => (Y : Matrix (Fin N) (Fin N) K)) h
-  simp only [Matrix.GeneralLinearGroup.coe_scalar] at h'
-  have h00 := congrFun (congrFun h' ⟨0, by omega⟩) ⟨0, by omega⟩
-  simp at h00
-  exact Units.ext h00
 
 private lemma uniCubeRank_scalar_eq_smul_one {n : ℕ} {K : Type} [Field K] (c : K) :
     Matrix.scalar (Fin n) c = c • (1 : Matrix (Fin n) (Fin n) K) := by
@@ -367,19 +124,19 @@ private lemma uniCubeRank_exists_scalar_of_mem_Ahat
   have hnorm_a : ∀ k ∈ LargeEvenSUGroup (Fin N) K q,
       a * k * a⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
     fun k hk => (Subgroup.mem_normalizer_iff.mp
-      (uniCubeRank_isHermIsometry_mem_normalizer hK (hL.iso a ha)) k).mp hk
+      (isHermIsometry_mem_normalizer hK (hL.iso a ha)) k).mp hk
   have hnorm_d : ∀ k ∈ LargeEvenSUGroup (Fin N) K q,
       d * k * d⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
     fun k hk => (Subgroup.mem_normalizer_iff.mp
-      (uniCubeRank_isHermIsometry_mem_normalizer hK (hL.iso d hdA)) k).mp hk
+      (isHermIsometry_mem_normalizer hK (hL.iso d hdA)) k).mp hk
   have hnorm_ainv : ∀ k ∈ LargeEvenSUGroup (Fin N) K q,
       a⁻¹ * k * (a⁻¹)⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
     fun k hk => (Subgroup.mem_normalizer_iff.mp
-      (Subgroup.inv_mem _ (uniCubeRank_isHermIsometry_mem_normalizer hK (hL.iso a ha))) k).mp hk
+      (Subgroup.inv_mem _ (isHermIsometry_mem_normalizer hK (hL.iso a ha))) k).mp hk
   have hnorm_dinv : ∀ k ∈ LargeEvenSUGroup (Fin N) K q,
       d⁻¹ * k * (d⁻¹)⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
     fun k hk => (Subgroup.mem_normalizer_iff.mp
-      (Subgroup.inv_mem _ (uniCubeRank_isHermIsometry_mem_normalizer hK (hL.iso d hdA))) k).mp hk
+      (Subgroup.inv_mem _ (isHermIsometry_mem_normalizer hK (hL.iso d hdA))) k).mp hk
   obtain ⟨ā, hāĀ, hā⟩ := hL.induces a ha
   have habel : ā * δ' * ā⁻¹ = δ' := by
     have hc := CFSG.Open.IsElemAbelian.comm hR.elem hāĀ hR.mem
@@ -421,7 +178,7 @@ private lemma uniCubeRank_mulVec_mem_cubeEigen_of_conj {K : Type} [Field K] {N :
     (a : Matrix (Fin N) (Fin N) K) *ᵥ v ∈ cubeEigen d (c⁻¹ * lam) := by
   have hv' : (d : Matrix (Fin N) (Fin N) K) *ᵥ v = lam • v := by
     have hmem := Module.End.mem_eigenspace_iff.mp hv
-    simpa [cubeEigen, Matrix.toLin'_apply] using hmem
+    simpa [cubeEigen, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
   have hGL : a * d = Matrix.GeneralLinearGroup.scalar (Fin N) c * d * a := by
     calc a * d = (a * d * a⁻¹) * a := by group
       _ = (Matrix.GeneralLinearGroup.scalar (Fin N) c * d) * a := by rw [h]
@@ -455,7 +212,7 @@ private lemma uniCubeRank_mulVec_mem_cubeEigen_of_conj {K : Type} [Field K] {N :
           rw [Matrix.mulVec_smul]
       _ = (c⁻¹ * lam) • ((a : Matrix (Fin N) (Fin N) K) *ᵥ v) := by
           rw [smul_smul, Units.val_inv_eq_inv_val c]
-  simpa [cubeEigen, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] using key
+  simpa [cubeEigen, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using key
 
 private lemma uniCubeRank_mulVec_mem_cubeEigen_of_conj_inv {K : Type} [Field K] {N : ℕ}
     {d a : GL (Fin N) K} {c : Kˣ}
@@ -630,11 +387,11 @@ private lemma uniCubeRank_conj_d_eq_of_mem_Ahat
   have hSUa : ∀ k ∈ LargeEvenSUGroup (Fin N) K q,
       a * k * a⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
     fun k hk => (Subgroup.mem_normalizer_iff.mp
-      (uniCubeRank_isHermIsometry_mem_normalizer hK (hL.iso a ha)) k).mp hk
+      (isHermIsometry_mem_normalizer hK (hL.iso a ha)) k).mp hk
   have hSUinv : ∀ k ∈ LargeEvenSUGroup (Fin N) K q,
       a⁻¹ * k * (a⁻¹)⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
     fun k hk => (Subgroup.mem_normalizer_iff.mp
-      (Subgroup.inv_mem _ (uniCubeRank_isHermIsometry_mem_normalizer hK (hL.iso a ha))) k).mp hk
+      (Subgroup.inv_mem _ (isHermIsometry_mem_normalizer hK (hL.iso a ha))) k).mp hk
   obtain ⟨ā, hāĀ, hā⟩ := hL.induces a ha
   have hsub := uniCubeRank_map_eigBlock_subset_of_conj haeq hc3 hSUa hā (μ := μ)
   have h' : a⁻¹ * d * (a⁻¹)⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin N) c⁻¹ * d :=
@@ -698,39 +455,6 @@ private lemma uniCubeRank_conj_d_eq_of_mem_Ahat
       (uni_cube_blocks_ne hK hq3 hN (hL.iso d hdA) hd3 hμ hν3 (Ne.symm hνne) hk2 hν2)
   rw [haeq, hc1, map_one, one_mul]
 
-private lemma uniCubeRank_cube_root_eq_one_or {K : Type} [Field K] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) :
-    ∀ μ : K, μ ^ 3 = 1 → μ = 1 ∨ μ = ω ∨ μ = ω ^ 2 := by
-  have hω3 : ω ^ 3 = 1 := uniCubeRank_cube_root_pow_three' hω
-  have hsum : ω + ω ^ 2 = -1 := by
-    calc ω + ω ^ 2 = (ω ^ 2 + ω + 1) - 1 := by ring
-      _ = -1 := by rw [hω, zero_sub]
-  have hprod : ω * ω ^ 2 = 1 := by
-    rw [show ω * ω ^ 2 = ω ^ 3 by ring, hω3]
-  intro μ hμ
-  have hfac : (μ - 1) * (μ ^ 2 + μ + 1) = 0 := by
-    calc (μ - 1) * (μ ^ 2 + μ + 1) = μ ^ 3 - 1 := by ring
-      _ = 0 := by rw [hμ]; ring
-  rcases mul_eq_zero.mp hfac with h1 | hq
-  · exact Or.inl (sub_eq_zero.mp h1)
-  · have hquad : (μ - ω) * (μ - ω ^ 2) = 0 := by
-      calc (μ - ω) * (μ - ω ^ 2) = μ ^ 2 - (ω + ω ^ 2) * μ + ω * ω ^ 2 := by ring
-        _ = μ ^ 2 + μ + 1 := by rw [hsum, hprod]; ring
-        _ = 0 := hq
-    rcases mul_eq_zero.mp hquad with h | h
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-    · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-
-private lemma uniCubeRank_scalar_mulVec {K : Type} [Field K] {n : ℕ} (c : K) (v : Fin n → K) :
-    Matrix.scalar (Fin n) c *ᵥ v = c • v := by
-  ext i
-  rw [Matrix.mulVec_apply_eq_sum, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i)]
-  · rw [Matrix.scalar_apply, Matrix.diagonal_apply]; simp
-  · intro b _ hb
-    rw [Matrix.scalar_apply, Matrix.diagonal_apply]
-    simp [Ne.symm hb]
-
 private lemma uniCubeRank_mem_of_perp_two
     {K : Type} [Field K] [Finite K] [CharP K 2] {q N f : ℕ} (hK : Nat.card K = q ^ 2)
     (hq3 : 3 ∣ q + 1) (hE : UnitaryFieldData 2 f K) (hq : q = 2 ^ f)
@@ -747,19 +471,19 @@ private lemma uniCubeRank_mem_of_perp_two
   have horth' : ∀ {α β : K}, α ^ 3 = 1 → β ^ 3 = 1 → α ≠ β →
       ∀ a ∈ cubeEigen d α, ∀ b ∈ cubeEigen d β, stdHermForm hE N a b = 0 := by
     intro α β hα hβ hαβ a ha b hb
-    rw [uniCubeRank_stdHermForm_eq_sum_of_q hE hq]
+    rw [stdHermForm_eq_sum_of_q hE hq]
     exact horth α β hα hβ hαβ a ha b hb
   have hsepν : (∀ w ∈ cubeEigen d ν,
       (∀ w' ∈ cubeEigen d ν, stdHermForm hE N w w' = 0) → w = 0) := by
     intro w hw hw'
-    have h := uniCubeRank_eigenspace_separatingLeft hK hq3 hE hq hd hd3 hν hω
+    have h := eigenspace_separatingLeft hK hq3 hE hq hd hd3 hν hω
     have h2 := h ⟨w, hw⟩ (fun y => by
       simpa only [LinearMap.domRestrict₁₂_apply] using hw' y.1 y.2)
     simpa using congrArg Subtype.val h2
   have hsepl : (∀ w ∈ cubeEigen d l,
       (∀ w' ∈ cubeEigen d l, stdHermForm hE N w w' = 0) → w = 0) := by
     intro w hw hw'
-    have h := uniCubeRank_eigenspace_separatingLeft hK hq3 hE hq hd hd3 hl hω
+    have h := eigenspace_separatingLeft hK hq3 hE hq hd hd3 hl hω
     have h2 := h ⟨w, hw⟩ (fun y => by
       simpa only [LinearMap.domRestrict₁₂_apply] using hw' y.1 y.2)
     simpa using congrArg Subtype.val h2
@@ -809,17 +533,17 @@ private lemma uniCubeRank_eigSub_maps_self
     {v : Fin N → K} (hv : v ∈ cubeEigen d μ) :
     ((g : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ v ∈ cubeEigen d μ := by
   have hspan := uniCubeRank_eigenspaces_sup_eq_top hK hq3 hd hd3 hω
-  have hω3 : ω ^ 3 = 1 := uniCubeRank_cube_root_pow_three' hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
   have hω23 : (ω ^ 2) ^ 3 = 1 := by
     rw [show (ω ^ 2) ^ 3 = (ω ^ 3) ^ 2 by ring, hω3, one_pow]
-  have hdist := uniCubeRank_cube_roots_distinct' hω
+  have hdist := cube_roots_distinct hω
   have hperpν : ∀ (ν : K) (hν : ν ^ 3 = 1) (hνμ : ν ≠ μ),
       ∀ w ∈ cubeEigen d ν, stdHermForm hE N
         (((g : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ v) w = 0 := by
     intro ν hν hνμ w hw
     have hisog : IsHermIsometry (2 ^ f) (((g : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) :=
       hq ▸ uniCubeRank_isHermIsometry_of_mem_SU hK g.2
-    have hpres := (uniCubeRank_isHermIsometry_iff_stdHermForm hE).mp hisog v
+    have hpres := (isHermIsometry_iff_stdHermForm hE).mp hisog v
       ((((g⁻¹ : ↥(LargeEvenSUGroup (Fin N) K q)) : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ w)
     have hgg : ((g : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ
         ((((g⁻¹ : ↥(LargeEvenSUGroup (Fin N) K q)) : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ w) = w := by
@@ -829,9 +553,9 @@ private lemma uniCubeRank_eigSub_maps_self
     have hfix : ((((g⁻¹ : ↥(LargeEvenSUGroup (Fin N) K q)) : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)) *ᵥ w = w :=
       (eigSub q d μ).inv_mem hg ν hν hνμ w hw
     rw [hfix] at hpres
-    rw [hpres, uniCubeRank_stdHermForm_eq_sum_of_q hE hq]
+    rw [hpres, stdHermForm_eq_sum_of_q hE hq]
     exact (uni_cube_eigen hK hq3 hd hd3).1 μ ν hμ hν (Ne.symm hνμ) v hv w hw
-  rcases uniCubeRank_cube_root_eq_one_or hω μ hμ with hμ1 | hμω | hμω2
+  rcases cube_root_eq_of_sq_add_eq_zero hω μ hμ with hμ1 | hμω | hμω2
   · subst μ
     refine uniCubeRank_mem_of_perp_two hK hq3 hE hq hd hd3 hω (μ := 1) (ν := ω) (l := ω ^ 2)
       (by norm_num) hω3 hω23 hdist.1 hdist.2.1 hdist.2.2 ?_ ?_ ?_
@@ -857,22 +581,6 @@ private lemma uniCubeRank_eigSub_maps_self
     · exact hperpν 1 (by norm_num) hdist.2.1
     · exact hperpν ω hω3 hdist.2.2
 
-private theorem uniCubeRank_isConjBy_zpow {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a : MulAut (PSUg n K q)}
-    (hN : g ∈ Subgroup.normalizer (LargeEvenSUGroup (Fin n) K q : Set (GL (Fin n) K)))
-    (h : IsConjBy g a) (m : ℤ) : IsConjBy (g ^ m) (a ^ m) := by
-  have hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q,
-      g * k * g⁻¹ ∈ LargeEvenSUGroup (Fin n) K q :=
-    fun k hk => (Subgroup.mem_normalizer_iff.mp hN k).mp hk
-  have hnorm_inv : ∀ k ∈ LargeEvenSUGroup (Fin n) K q,
-      g⁻¹ * k * (g⁻¹)⁻¹ ∈ LargeEvenSUGroup (Fin n) K q :=
-    fun k hk => (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hN) k).mp hk
-  obtain ⟨k, hk | hk⟩ := Int.eq_nat_or_neg m
-  · rw [hk, zpow_natCast, zpow_natCast]
-    exact uniCubeRank_isConjBy_pow hnorm h k
-  · rw [hk, _root_.zpow_neg, zpow_natCast, _root_.zpow_neg, zpow_natCast]
-    exact uniCubeRank_isConjBy_inv (uniCubeRank_isConjBy_pow hnorm h k)
-
 private lemma uniCubeRank_form_sumL {K V ι : Type} [Field K] [AddCommGroup V] [Module K V]
     (σ : K →+* K) (H : V → V → K)
     (haddL : ∀ x y z, H (x + y) z = H x z + H y z)
@@ -888,21 +596,6 @@ private lemma uniCubeRank_form_sumL {K V ι : Type} [Field K] [AddCommGroup V] [
   · intro a s ha ih
     rw [Finset.sum_insert ha, Finset.sum_insert ha, haddL, hsmulL, ih]
 
-private lemma uniCubeRank_form_sumR {K V ι : Type} [Field K] [AddCommGroup V] [Module K V]
-    (H : V → V → K)
-    (haddR : ∀ x y z, H x (y + z) = H x y + H x z)
-    (hsmulR : ∀ (c : K) x y, H x (c • y) = c * H x y)
-    (x : V) (s : Finset ι) (f : ι → K) (v : ι → V) :
-    H x (∑ i ∈ s, f i • v i) = ∑ i ∈ s, f i * H x (v i) := by
-  classical
-  refine Finset.induction_on s ?base ?step
-  · have h0 : H x 0 = 0 := by
-      have h := hsmulR 0 x (0 : V)
-      simpa using h
-    simpa using h0
-  · intro a s ha ih
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, haddR, hsmulR, ih]
-
 private lemma uniCubeRank_form_eq_sum_orthonormal {K V : Type} [Field K] [AddCommGroup V]
     [Module K V] (H : V → V → K) (σ : K →+* K)
     (haddL : ∀ x y z, H (x + y) z = H x z + H y z)
@@ -917,7 +610,7 @@ private lemma uniCubeRank_form_eq_sum_orthonormal {K V : Type} [Field K] [AddCom
   rw [uniCubeRank_form_sumL σ H haddL hsmulL Finset.univ (fun i => b.repr x i) b
     (∑ j, b.repr y j • b j)]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [uniCubeRank_form_sumR H haddR hsmulR (b i) Finset.univ (fun j => b.repr y j) b]
+  rw [hermTools_form_sumR H haddR hsmulR (b i) Finset.univ (fun j => b.repr y j) b]
   have hinner : (∑ j, b.repr y j * H (b i) (b j)) = b.repr y i := by
     rw [Finset.sum_eq_single i]
     · rw [horth i i]; simp
@@ -948,7 +641,7 @@ private lemma uniCubeRank_exists_restrict_hom
   let k : ℕ := Module.finrank K V
   let H : V → V → K := fun x y => stdHermForm hE N x.1 y.1
   have hHsep : ((stdHermForm hE N).domRestrict₁₂ V V).SeparatingLeft :=
-    uniCubeRank_eigenspace_separatingLeft hK hq3 hE hq (hiso d hdA) hd3 hμ hω
+    eigenspace_separatingLeft hK hq3 hE hq (hiso d hdA) hd3 hμ hω
   have hnondeg : ∀ x : V, (∀ y : V, H x y = 0) → x = 0 := by
     intro x hx
     have h := hHsep x (fun y => by simpa only [LinearMap.domRestrict₁₂_apply] using hx y)
@@ -989,7 +682,7 @@ private lemma uniCubeRank_exists_restrict_hom
         _ = d * (a : GL (Fin N) K) := by rw [hcomm a a.2]
     have hxv : ((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ x.1 = μ • x.1 := by
       have h := Module.End.mem_eigenspace_iff.mp x.2
-      simpa [cubeEigen, Matrix.toLin'_apply] using h
+      simpa [cubeEigen, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
     have hda : ((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *
         ((a : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) =
         ((a : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *
@@ -997,7 +690,7 @@ private lemma uniCubeRank_exists_restrict_hom
       have h := congrArg (fun y : GL (Fin N) K => (y : Matrix (Fin N) (Fin N) K)) ha_d
       simpa only [Units.val_mul] using h.symm
     change ((a : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ x.1 ∈ cubeEigen d μ
-    rw [cubeEigen, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [cubeEigen, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     calc ((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ
           (((a : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ x.1)
         = (((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *
@@ -1053,7 +746,7 @@ private lemma uniCubeRank_exists_restrict_hom
   have hHcoord : ∀ x y : V, H x y = stdHermForm hE k (b.equivFun x) (b.equivFun y) := by
     intro x y
     rw [uniCubeRank_form_eq_sum_orthonormal H hE.bar haddL hsmulL haddR hsmulR b hb x y,
-      uniCubeRank_stdHermForm_eq_sum_of_q hE (q := 2 ^ f) rfl]
+      stdHermForm_eq_sum_of_q hE (q := 2 ^ f) rfl]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Module.Basis.equivFun_apply, Module.Basis.equivFun_apply, hE.bar_apply]
   have hcoord : ∀ (a : Ahat) (x : V),
@@ -1069,7 +762,7 @@ private lemma uniCubeRank_exists_restrict_hom
     intro a x y
     have ha : IsHermIsometry (2 ^ f) (((a : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) :=
       hq ▸ hiso a a.2
-    have h := (uniCubeRank_isHermIsometry_iff_stdHermForm hE).mp ha x.1 y.1
+    have h := (isHermIsometry_iff_stdHermForm hE).mp ha x.1 y.1
     change stdHermForm hE N
         ((((a : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) *ᵥ x.1)
         ((((a : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) *ᵥ y.1) =
@@ -1077,7 +770,7 @@ private lemma uniCubeRank_exists_restrict_hom
     exact h
   refine ⟨ρ, ?_, ?_, ?_⟩
   · intro a
-    rw [hq, uniCubeRank_isHermIsometry_iff_stdHermForm hE]
+    rw [hq, isHermIsometry_iff_stdHermForm hE]
     intro c d
     have hX : b.equivFun (∑ i, c i • b i) = c := hequiv_sum c
     have hY : b.equivFun (∑ i, d i • b i) = d := hequiv_sum d
@@ -1112,7 +805,7 @@ private lemma uniCubeRank_exists_restrict_hom
       intro x
       apply Subtype.ext
       change ((a : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ x.1 = (c : K) • x.1
-      rw [ha, Matrix.GeneralLinearGroup.coe_scalar, uniCubeRank_scalar_mulVec]
+      rw [ha, Matrix.GeneralLinearGroup.coe_scalar, scalar_mulVec']
     rw [hF, map_smul, map_one, uniCubeRank_scalar_eq_smul_one]
 
 private lemma uniCubeRank_card_fix_le_three
@@ -1133,10 +826,10 @@ private lemma uniCubeRank_card_fix_le_three
   obtain ⟨ω, hω⟩ := uniCubeRank_exists_cube_root_K (f := f) hcard2
   have hd' : IsHermIsometry q (d : Matrix (Fin N) (Fin N) K) := hL.iso d hdA
   have hspan := uniCubeRank_eigenspaces_sup_eq_top hK hq3 hd' hd3 hω
-  have hω3 : ω ^ 3 = 1 := uniCubeRank_cube_root_pow_three' hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
   have hω23 : (ω ^ 2) ^ 3 = 1 := by
     rw [show (ω ^ 2) ^ 3 = (ω ^ 3) ^ 2 by ring, hω3, one_pow]
-  have hdist := uniCubeRank_cube_roots_distinct' hω
+  have hdist := cube_roots_distinct hω
   have hVne : cubeEigen d μ ≠ ⊥ := by
     intro hbot
     have heig : eigSub q d μ = ⊥ := by
@@ -1171,7 +864,7 @@ private lemma uniCubeRank_card_fix_le_three
         apply Matrix.toLin'.injective
         apply LinearMap.ext
         intro v
-        simpa only [Matrix.toLin'_apply, Matrix.one_mulVec] using hfixall v
+        simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.one_mulVec] using hfixall v
       exact Subtype.ext (by rw [Subgroup.coe_one]; exact Units.ext (by rw [Units.val_one]; exact hmat))
     have hJbot : J' = ⊥ := by rw [hJ, eigBlock, heig, Subgroup.map_bot]
     have : Nontrivial (↥J' ⧸ Subgroup.center ↥J') := hR.comp.2.2.2.toNontrivial
@@ -1202,14 +895,14 @@ private lemma uniCubeRank_card_fix_le_three
       intro ν v hv
       have hv' : ((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ v = ν • v := by
         have h := Module.End.mem_eigenspace_iff.mp hv
-        simpa [cubeEigen, Matrix.toLin'_apply] using h
+        simpa [cubeEigen, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
       have hdx : ((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *
           ((x : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) =
           ((x : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *
           ((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) := by
         have h := congrArg (fun y : GL (Fin N) K => (y : Matrix (Fin N) (Fin N) K)) hxd
         simpa only [Units.val_mul] using h.symm
-      rw [cubeEigen, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [cubeEigen, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       calc ((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ
             (((x : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *ᵥ v)
           = (((d : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *
@@ -1256,11 +949,10 @@ private lemma uniCubeRank_card_fix_le_three
           ((g : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) =
           ((g : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) *
           ((x : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) := by
-        apply Matrix.toLin'.injective
+        apply Matrix.mulVecLin_injective
         apply LinearMap.ext
         intro v
-        rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply, Matrix.toLin'_apply,
-          Matrix.toLin'_apply]
+        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
         exact hcommv v
       have hxg : (x : GL (Fin N) K) * (g : GL (Fin N) K) =
           (g : GL (Fin N) K) * (x : GL (Fin N) K) := Units.ext hcomm_mat
@@ -1274,7 +966,7 @@ private lemma uniCubeRank_card_fix_le_three
       show d ^ ((3 : ℕ) : ℤ) = 1
       rw [zpow_natCast, hd3]
     have hnorm_d : d ∈ Subgroup.normalizer (LargeEvenSUGroup (Fin N) K q : Set (GL (Fin N) K)) :=
-      uniCubeRank_isHermIsometry_mem_normalizer hK hd'
+      isHermIsometry_mem_normalizer hK hd'
     have hconj_di : IsConjBy (d ^ i) (δ' ^ i) := uniCubeRank_isConjBy_zpow hnorm_d hδ i
     have hconj_dx : IsConjBy (d ^ i) xbar := by rw [← hi]; exact hconj_di
     have hmod_nonneg : 0 ≤ i % 3 := Int.emod_nonneg i (by norm_num)
@@ -1309,14 +1001,14 @@ private lemma uniCubeRank_card_fix_le_three
       Module.End.hasEigenvector_iff.mpr ⟨hv0, hv00⟩
     have hdjv : (d ^ (j : ℕ) : GL (Fin N) K) *ᵥ v0 = (μ ^ (j : ℕ)) • v0 := by
       have h1 := heig.pow_apply (j : ℕ)
-      rw [← Matrix.toLin'_pow, Matrix.toLin'_apply, ← Units.val_pow_eq_pow_val] at h1
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, Matrix.mulVecLin_apply, ← Units.val_pow_eq_pow_val] at h1
       exact h1
     have hcμ : c * (μ ^ (j : ℕ)) = 1 := by
       have h1 : ((Matrix.GeneralLinearGroup.scalar (Fin N) c * d ^ (j : ℤ) : GL (Fin N) K) :
           Matrix (Fin N) (Fin N) K) *ᵥ v0 = v0 := by
         rw [← hx_gl]; exact hx v0 hv0
       rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, ← Matrix.mulVec_mulVec, hdjz, hdjv,
-        Matrix.mulVec_smul, uniCubeRank_scalar_mulVec, smul_smul] at h1
+        Matrix.mulVec_smul, scalar_mulVec', smul_smul] at h1
       obtain ⟨i0, hi0⟩ : ∃ i0, v0 i0 ≠ 0 := by
         by_contra hcon
         push Not at hcon
@@ -1390,7 +1082,7 @@ theorem uniR_cube_rank {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} (
     have hnorm_of : ∀ {x : GL (Fin N) K}, IsHermIsometry q (x : Matrix (Fin N) (Fin N) K) →
         ∀ m ∈ LargeEvenSUGroup (Fin N) K q, x * m * x⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
       fun {x} hx m hm =>
-        (Subgroup.mem_normalizer_iff.mp (uniCubeRank_isHermIsometry_mem_normalizer hK hx) m).mp hm
+        (Subgroup.mem_normalizer_iff.mp (isHermIsometry_mem_normalizer hK hx) m).mp hm
     have h1 : IsConjBy (a * b) (ā * bbar) := uniCubeRank_isConjBy_mul (hnorm_of (hL.iso b b.2)) haconj hbconj
     have h2 : IsConjBy (a * b * a⁻¹) (ā * bbar * ā⁻¹) :=
       uniCubeRank_isConjBy_mul (hnorm_of (uniCubeRank_isHermIsometry_inv hK (hL.iso a a.2))) h1 (uniCubeRank_isConjBy_inv haconj)
@@ -1422,9 +1114,9 @@ theorem uniR_cube_rank {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} (
     have hnorm_a : ∀ m ∈ LargeEvenSUGroup (Fin N) K q,
         a * m * a⁻¹ ∈ LargeEvenSUGroup (Fin N) K q :=
       fun m hm =>
-        (Subgroup.mem_normalizer_iff.mp (uniCubeRank_isHermIsometry_mem_normalizer hK (hL.iso a a.2)) m).mp hm
+        (Subgroup.mem_normalizer_iff.mp (isHermIsometry_mem_normalizer hK (hL.iso a a.2)) m).mp hm
     have h3 : IsConjBy ((a : GL (Fin N) K) ^ 3) (1 : MulAut (PSUg N K q)) := by
-      have h := uniCubeRank_isConjBy_pow hnorm_a haconj 3
+      have h := isConjBy_pow hnorm_a haconj 3
       rwa [hā3] at h
     let y : Ahat := a ^ 3
     have hy_conj : IsConjBy (y : GL (Fin N) K) (1 : MulAut (PSUg N K q)) := by

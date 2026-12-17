@@ -38,7 +38,8 @@ private lemma shift_mul_self (t : GL (Fin 3) K) (ht : t * t = 1) :
     shift t * shift t = 0 := by
   change (Matrix.toLin' ((t : Matrix (Fin 3) (Fin 3) K) - 1)) *
       (Matrix.toLin' ((t : Matrix (Fin 3) (Fin 3) K) - 1)) = 0
-  rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, mat_sq_sub_one t ht, map_zero]
+  rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, mat_sq_sub_one t ht,
+    Matrix.mulVecLin_zero]
 
 omit [CharP K 2] in
 private lemma finrank_range_le_one {a : Module.End K (V3 (K := K))} (ha : a * a = 0) :
@@ -195,8 +196,8 @@ private lemma shift_comm {s t : GL (Fin 3) K} (h : s * t = t * s) :
       Matrix.toLin' ((t : Matrix (Fin 3) (Fin 3) K) - 1) =
     Matrix.toLin' ((t : Matrix (Fin 3) (Fin 3) K) - 1) *
       Matrix.toLin' ((s : Matrix (Fin 3) (Fin 3) K) - 1)
-  rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-    ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hsub]
+  rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+    ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hsub]
 
 private lemma exists_common_centre_or_axis
     (T : Subgroup (GL (Fin 3) K))

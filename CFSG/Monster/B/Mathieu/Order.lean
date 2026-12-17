@@ -53,3 +53,39 @@ theorem exists_root_chain {r : GroupRecord} {n N : ℕ} {a b : Equiv.Perm (Fin n
   · rw [← hsub, hcard, hsize]
 
 end CFSG.Monster.B.Mathieu
+
+end
+
+namespace CFSG.KC.LocalComp.ExcDeriv
+open CFSG.Monster.B.Mathieu
+variable {n : Nat}
+
+public theorem imgInj {g h : Equiv.Perm (Fin n)} (e : imageList g = imageList h) : g = h := by
+  unfold imageList at e
+  rw [List.ofFn_inj] at e
+  exact Equiv.ext fun i => Fin.ext (congrFun e i)
+
+end CFSG.KC.LocalComp.ExcDeriv
+
+namespace CertificateChecks.KernelLQT.He4148
+open CFSG.Monster.B.Co2
+
+public theorem imageList_of_rep {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
+    (h : Rep n t g) : CFSG.Monster.B.Mathieu.imageList g = t.toList := by
+  apply List.ext_getElem
+  · simp [CFSG.Monster.B.Mathieu.imageList, ht]
+  · intro i h1 h2
+    have hi : i < n := by simpa [CFSG.Monster.B.Mathieu.imageList] using h1
+    simp only [CFSG.Monster.B.Mathieu.imageList, List.getElem_ofFn, Array.getElem_toList]
+    rw [← h.apply hi, getElem!_pos t i (by omega)]
+
+end CertificateChecks.KernelLQT.He4148
+
+namespace CertificateChecks.KernelLC.ExcGlue
+open CFSG.Monster.B.Mathieu
+
+public theorem img_one (n : Nat) :
+    imageList (1 : Equiv.Perm (Fin n)) = (CFSG.Monster.B.Co2.Native.idA n).toList := by
+  apply List.ext_getElem <;> simp [imageList, CFSG.Monster.B.Co2.Native.idA]
+
+end CertificateChecks.KernelLC.ExcGlue

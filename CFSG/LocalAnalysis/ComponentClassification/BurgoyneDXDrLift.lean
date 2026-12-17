@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputs
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem exists_central_lift [Group.IsPerfect G] (α : G →* L) (hker : α.ker �
       have e : x₀ * ⁅a, b⁆ * x₀⁻¹ = ⁅x₀ * a * x₀⁻¹, x₀ * b * x₀⁻¹⁆ := by
         simp only [commutatorElement_def]
         group
-      rw [e, ha, hb, commutatorElement_mul_mul_center hza hzb]
+      rw [e, ha, hb, sd_commutator_mul_central hza hzb]
     have hle : commutator G ≤ centralizer ({x₀} : Set G) := by
       rw [_root_.commutator_def, commutator_le]
       intro a _ b _
@@ -110,7 +111,7 @@ theorem propBHypII_lift [Group.IsPerfect G]
     obtain ⟨za, hza, hsa⟩ := hlift a ha
     obtain ⟨zb, hzb, hsb⟩ := hlift b hb
     rw [mem_autFixed_iff, map_commutatorElement, hsa, hsb,
-      commutatorElement_mul_mul_center hza hzb]
+      sd_commutator_mul_central hza hzb]
   set D := (autFixed s).comap α with hD
   have hsD : autFixed s' ≤ D := autFixed_le_comap α hs'α
   have hTD : T ≤ D := hTfix.trans hsD

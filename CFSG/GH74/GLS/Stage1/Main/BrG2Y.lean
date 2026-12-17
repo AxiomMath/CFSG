@@ -5,6 +5,11 @@ public import CFSG.GH74.GLS.Stage1.Main.BrFusedAbs
 public import CFSG.GH74.GLS.Stage1.Main.BrG2Ctx
 public import CFSG.GH74.GLS.Stage1.Main.BrG2Shape
 public import CFSG.GH74.GLS.Stage2.Final.LayerFDerive
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,14 +24,6 @@ namespace CFSG.GH74.GLS.Stage1.Main
 section YLevel
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem y_mem_sup_of_commute {A B : Subgroup Y} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).2
-  have : x ∈ ((A ⊔ B : Subgroup Y) : Set Y) := hx
-  rw [h] at this
-  obtain ⟨a, ha, b, hb, hab⟩ := this
-  exact ⟨a, ha, b, hb, hab.symm⟩
 
 theorem y_center_cases {K₁ K₂ : Subgroup Y} {F₁ F₂ : Type} [Field F₁] [Finite F₁] [Field F₂]
     [Finite F₂] (hodd₁ : Odd (Nat.card F₁)) (hodd₂ : Odd (Nat.card F₂))
@@ -112,25 +109,8 @@ theorem y_factorization_K {K₁ K₂ : Subgroup Y} {F₁ F₂ : Type} [Field F�
       (Nat.card ↥K₁ * Nat.card ↥K₂).factorization 2 := by rw [hmul]
   rw [Nat.factorization_mul Nat.card_pos.ne' two_ne_zero,
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', hK1, hK2] at h
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, hv₁, hv₂] at h
+  simp only [add_apply, Nat.Prime.factorization_self Nat.prime_two, hv₁, hv₂] at h
   omega
-
-omit [Finite Y] in
-theorem y_card_le_two {P : Subgroup Y} {ζ : Y} (h : ∀ x ∈ P, x = 1 ∨ x = ζ) : Nat.card ↥P ≤ 2 := by
-  classical
-  have hinj : Function.Injective (fun x : ↥P => if (x : Y) = 1 then (0 : Fin 2) else 1) := by
-    intro x x' hxx
-    by_cases hx : (x : Y) = 1 <;> by_cases hx' : (x' : Y) = 1
-    · exact Subtype.ext (hx.trans hx'.symm)
-    · simp [hx, hx'] at hxx
-    · simp [hx, hx'] at hxx
-    · rcases h x x.2 with h1 | h1
-      · exact absurd h1 hx
-      rcases h x' x'.2 with h2 | h2
-      · exact absurd h2 hx'
-      exact Subtype.ext (h1.trans h2.symm)
-  calc Nat.card ↥P ≤ Nat.card (Fin 2) := Nat.card_le_card_of_injective _ hinj
-    _ = 2 := by simp
 
 theorem g2_cent_inf {K₁ K₂ T : Subgroup Y} {F₁ F₂ : Type} [Field F₁] [Finite F₁] [Field F₂]
     [Finite F₂] {n : ℕ} (hodd₁ : Odd (Nat.card F₁)) (hodd₂ : Odd (Nat.card F₂))
@@ -261,7 +241,7 @@ theorem g2_cent_inf {K₁ K₂ T : Subgroup Y} {F₁ F₂ : Type} [Field F₁] [
       have heq : zpowers ζ = Q := Subgroup.eq_of_le_of_card_ge hle (by rw [hcz, h2])
       have hγz : γ ∈ zpowers ζ := heq ▸ hγQ
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hγz
-      have hk2 : ζ ^ k = 1 ∨ ζ ^ k = ζ := ShapeModel.zpow_eq_one_or_self hζsq k
+      have hk2 : ζ ^ k = 1 ∨ ζ ^ k = ζ := ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hζsq k
       rcases hk2 with h | h
       · exact hne.1 (by rw [← hk, h])
       · exact hne.2 (by rw [← hk, h])
@@ -323,7 +303,7 @@ theorem G2Ctx.hZ (hcen : Cen2 G z S) :
   obtain ⟨ζ', hζ'S, hζ'⟩ := ShapeConds.center_le C.shape C.two_le
   intro P hPT hPcen
   set ι : ↥(barOf z S) ≃* ↥C.S' := β.symm.trans C.eS with hι
-  apply y_card_le_two (ζ := ((ι.symm ⟨ζ', hζ'S⟩ : ↥(barOf z S)) : CentralizerBar z))
+  apply y_card_le_two (a := ((ι.symm ⟨ζ', hζ'S⟩ : ↥(barOf z S)) : CentralizerBar z))
   intro x hx
   have hxT : x ∈ barOf z S := hPT hx
   set u : ↥C.S' := ι ⟨x, hxT⟩ with hu
@@ -360,7 +340,7 @@ theorem G2Ctx.centralizer_K (hcen : Cen2 G z S) {ζ : CentralizerBar z} (hζ₁ 
     (hζ₂ : ζ ∈ C.K₂) (hζo : orderOf ζ = 2)
     (hT : ∀ γ ∈ barOf z S, (∀ l ∈ C.K₁ ⊔ C.K₂, l * γ = γ * l) → γ = 1 ∨ γ = ζ) :
     ∀ γ : CentralizerBar z, (∀ l ∈ C.K₁ ⊔ C.K₂, l * γ = γ * l) → γ = 1 ∨ γ = ζ := by
-  have hO : pPrimeCore 2 (CentralizerBar z) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _
+  have hO : pPrimeCore 2 (CentralizerBar z) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore _
   have hLn := C.normal_K hcen
   have hSyl : IsSylowOf 2 (barOf z S) ⊤ := isSylowOf_barOf hcen.sylow
   have hζK : ζ ∈ C.K₁ ⊔ C.K₂ := Subgroup.mem_sup_left hζ₁
@@ -373,18 +353,6 @@ theorem G2Ctx.centralizer_K (hcen : Cen2 G z S) {ζ : CentralizerBar z} (hζ₁ 
   exact y_center_cases C.odd₁ C.odd₂ C.e₁ C.e₂ C.comm hζ₁ hζ₂ hζo hγK hγ
 
 
-omit [Finite G] in
-theorem y_normal_zpowers_of_central {H : Type} [Group H] {a : H} (h : ∀ g : H, g * a = a * g) :
-    (zpowers a).Normal := by
-  constructor
-  intro x hx g
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have : g * a ^ k * g⁻¹ = a ^ k := by
-    have hg : g * a ^ k = a ^ k * g := (Commute.zpow_right (show Commute g a from h g) k).eq
-    rw [hg]; group
-  rw [this]
-  exact Subgroup.zpow_mem _ (mem_zpowers a) k
-
 theorem cen2_z_mem (hcen : Cen2 G z S) : z ∈ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := hcen.sylow.exists_sylow_eq_subgroupOf
@@ -395,7 +363,7 @@ theorem cen2_z_mem (hcen : Cen2 G z S) : z ∈ S := by
     apply Subtype.ext
     have := Subgroup.mem_centralizer_singleton_iff.1 g.2
     exact this
-  have hnormal : (zpowers zz).Normal := y_normal_zpowers_of_central hcentral
+  have hnormal : (zpowers zz).Normal := normal_zpowers_of_central hcentral
   have hp : IsPGroup 2 ↥(zpowers zz) := by
     apply IsPGroup.of_card (n := 1)
     rw [Nat.card_zpowers, hzo, pow_one]
@@ -403,15 +371,6 @@ theorem cen2_z_mem (hcen : Cen2 G z S) : z ∈ S := by
   have hmem : zz ∈ (Q : Subgroup ↥(Cen z)) := hle (mem_zpowers zz)
   rw [hQ] at hmem
   exact hmem
-
-omit [Finite G] in
-theorem zbar_central (z : G) (y : CentralizerBar z) : y * zBar z = zBar z * y := by
-  obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective y
-  show (QuotientGroup.mk c) * (QuotientGroup.mk (zElt z)) = (QuotientGroup.mk (zElt z)) * (QuotientGroup.mk c)
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  apply Subtype.ext
-  exact (Subgroup.mem_centralizer_singleton_iff.1 c.2)
 
 include C in
 theorem G2Ctx.zbar_eq (hcen : Cen2 G z S) {ζ : CentralizerBar z}
@@ -508,7 +467,7 @@ theorem G2Ctx.comps (hcen : Cen2 G z S) (h5 : 5 ≤ Nat.card C.F₂) :
   have hmap : ∀ K : Subgroup (CentralizerBar z), K ≤ Γ → IsComponent (K.subgroupOf Γ) →
       IsComponent K := by
     intro K hKΓ hK
-    have := isComponent_map_subtype_of_normal hΓn hK
+    have := RankThree.PartTwo.Sec3.isComponent_map_of_normal hΓn hK
     rwa [Subgroup.map_subgroupOf_eq_of_le hKΓ] at this
   ext K
   constructor
@@ -619,7 +578,7 @@ theorem G2Ctx.WBar_eq_zpowers (hcen : Cen2 G z S) (h5 : 5 ≤ Nat.card C.F₂)
       rw [← hzeta]
       exact zbar_central z g
     have hnormal : (zpowers (⟨ζ, hζN⟩ : ↥(oResidual 2 (CentralizerBar z)))).Normal :=
-      y_normal_zpowers_of_central hcentral
+      normal_zpowers_of_central hcentral
     have hp : IsPGroup 2 ↥(zpowers (⟨ζ, hζN⟩ : ↥(oResidual 2 (CentralizerBar z)))) := by
       apply IsPGroup.of_card (n := 1)
       rw [Nat.card_zpowers, orderOf_mk, hζo, pow_one]

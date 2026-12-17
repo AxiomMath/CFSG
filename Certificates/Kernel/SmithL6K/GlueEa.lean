@@ -12,9 +12,6 @@ namespace CertificateChecks.KernelSmithL6K
 open CFSG.SmithL6 CFSG.SmithL6.K
 open CFSG.SmithE (applyCols)
 
-theorem tcl_arr {k : Nat} (hk : k < 1953) : (tcl.getD k []).toArray = tvCols k := by
-  rw [← tvCols_eq hk, Array.toArray_toList]
-
 theorem eaC8_holds : eaChkC8 = true := by
   have h := ea_c8_ok
   unfold c8K at h

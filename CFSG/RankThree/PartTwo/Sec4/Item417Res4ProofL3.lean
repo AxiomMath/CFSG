@@ -134,7 +134,7 @@ theorem k417RankOneL3_holds : Res417Three.K417RankOneL3 := by
     omega
   obtain ⟨e₂⟩ := Sec4.nonempty_statedSL_mulEquiv_projSL (K := GaloisField p e) he hK h1
   have : Finite (projSL 3 (GaloisField p e)) := Finite.of_equiv _ e₂.toEquiv
-  exact (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num) e₂.symm.toMonoidHom
+  exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num) e₂.symm.toMonoidHom
     e₂.symm.injective).trans (hSL _ hK)
 
 theorem k417RankOneU3_holds : Res417Three.K417RankOneU3 := by
@@ -149,7 +149,7 @@ theorem k417RankOneU3_holds : Res417Three.K417RankOneU3 := by
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := by
     rw [GaloisField.card p (2 * e) (by omega), ← pow_mul, mul_comm]
   have : Finite (projSU 3 p e) := Finite.of_equiv _ e₂.symm.toEquiv
-  exact (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num) e₂.toMonoidHom
+  exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num) e₂.toMonoidHom
     e₂.injective).trans (hSU _ hK)
 
 end CFSG.RankThree.PartTwo.Sec4.Res417Four

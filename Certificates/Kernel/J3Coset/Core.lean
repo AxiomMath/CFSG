@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J3Coset.Facts
 public import Mathlib.GroupTheory.Subgroup.Simple
 import Certificates.Kernel.J3Coset.ChecksSmall
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -170,7 +171,7 @@ theorem free (hJ : Nat.card J = 50232960) (hg : Acts g) {k : J} (hk : k ∈ stab
     change (ev g r.2.1 • ptB).val = q.val
     rw [ev_smul hg (codesIn_lt hc (by decide) (by decide))]
     exact hv.trans hrq
-  · rw [card_stab hJ hg, ncard_val_mem hnd hlt, List.length_map, hlen]
+  · rw [card_stab hJ hg, CFSG.ncard_fin_mem hnd hlt, List.length_map, hlen]
 
 theorem base_eq (hJ : Nat.card J = 50232960) (hg : Acts g) {x y : J} (h0 : x • pt0 = y • pt0)
     (h1 : x • ptB = y • ptB) : x = y := by

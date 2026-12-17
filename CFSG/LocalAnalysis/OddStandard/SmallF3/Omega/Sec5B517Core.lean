@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517P
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G] {K : Fin 4 → Subgroup G} {z : G}
-
-private lemma sec5b517_commute_of_mul_commute {a b u : G} (hab : Commute (a * b) u)
-    (hb : Commute b u) : Commute a u := by
-  rw [commute_iff_eq] at hab hb ⊢
-  refine mul_right_cancel (b := b) ?_
-  calc
-    a * u * b = a * (u * b) := by rw [mul_assoc]
-    _ = a * (b * u) := by rw [hb]
-    _ = a * b * u := by rw [← mul_assoc]
-    _ = u * (a * b) := hab
-    _ = u * a * b := by rw [← mul_assoc]
 
 private lemma sec5b517_comm_factor_of_comm_prod {a : Fin 4 → G} {u : G}
     (hpair : ∀ j l : Fin 4, j ≠ l → Commute (a j) (a l))
@@ -33,7 +23,7 @@ private lemma sec5b517_comm_factor_of_comm_prod {a : Fin 4 → G} {u : G}
       have hEq : a 0 * (a 1 * a 2 * a 3) = Sec5B517Prod a := by
         simp only [Sec5B517Prod, mul_assoc]
       rw [hEq]; exact h
-    exact sec5b517_commute_of_mul_commute h0 hP
+    exact q13c_commute_of_mul_right h0 hP
   · have hP : Commute (a 0 * a 2 * a 3) u :=
       ((hu 0 (by decide)).mul_left (hu 2 (by decide))).mul_left (hu 3 (by decide))
     have h1 : Commute (a 1 * (a 0 * a 2 * a 3)) u := by
@@ -44,7 +34,7 @@ private lemma sec5b517_comm_factor_of_comm_prod {a : Fin 4 → G} {u : G}
           _ = a 0 * a 1 * a 2 * a 3 := by rw [← h01]
           _ = Sec5B517Prod a := by rfl
       rw [hEq]; exact h
-    exact sec5b517_commute_of_mul_commute h1 hP
+    exact q13c_commute_of_mul_right h1 hP
   · have hP : Commute (a 0 * a 1 * a 3) u :=
       ((hu 0 (by decide)).mul_left (hu 1 (by decide))).mul_left (hu 3 (by decide))
     have h2 : Commute (a 2 * (a 0 * a 1 * a 3)) u := by
@@ -59,7 +49,7 @@ private lemma sec5b517_comm_factor_of_comm_prod {a : Fin 4 → G} {u : G}
           _ = a 0 * a 1 * a 2 * a 3 := by group
           _ = Sec5B517Prod a := by rfl
       rw [hEq]; exact h
-    exact sec5b517_commute_of_mul_commute h2 hP
+    exact q13c_commute_of_mul_right h2 hP
   · have hP : Commute (a 0 * a 1 * a 2) u :=
       ((hu 0 (by decide)).mul_left (hu 1 (by decide))).mul_left (hu 2 (by decide))
     have h3 : Commute (a 3 * (a 0 * a 1 * a 2)) u := by
@@ -78,24 +68,7 @@ private lemma sec5b517_comm_factor_of_comm_prod {a : Fin 4 → G} {u : G}
           _ = a 0 * a 1 * a 2 * a 3 := by group
           _ = Sec5B517Prod a := by rfl
       rw [hEq]; exact h
-    exact sec5b517_commute_of_mul_commute h3 hP
-
-private theorem sec5b517_twoCoreIn_le_self (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem sec5b517_isPGroup_twoCoreIn (X : Subgroup G) : IsPGroup 2 (twoCoreIn X) := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact (CFSG.pCore_isPGroup (G := ↥X) (p := 2)).map X.subtype
-
-private theorem sec5b517_le_twoCoreIn_of_normal {X P : Subgroup G} (hPX : P ≤ X)
-    (hP2 : IsPGroup 2 P) (hn : (P.subgroupOf X).Normal) : P ≤ twoCoreIn X := by
-  have hP2' : IsPGroup 2 (P.subgroupOf X) := hP2.comap_subtype
-  have hle : P.subgroupOf X ≤ CFSG.pCore 2 ↥X := le_sSup ⟨hn, hP2'⟩
-  calc
-    P = (P.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hPX).symm
-    _ ≤ (CFSG.pCore 2 ↥X).map X.subtype := Subgroup.map_mono hle
-    _ = twoCoreIn X := rfl
+    exact q13c_commute_of_mul_right h3 hP
 
 @[expose] def Sec5B517Q8 (hq : Sec5B517Quad K z) : Subgroup G where
   carrier := {x | ∃ k : Fin 4 → G, (∀ i, k i ∈ K i ∧ k i ^ 4 = 1) ∧ x = Sec5B517Prod k}
@@ -193,21 +166,21 @@ theorem Sec5B517Quad.core_eq (hq : Sec5B517Quad K z) :
     twoCoreIn (Sec5B517All K) = Sec5B517Q8 hq := by
   refine le_antisymm ?_ ?_
   · intro x hx
-    have hxX : x ∈ Sec5B517All K := sec5b517_twoCoreIn_le_self _ hx
-    obtain ⟨m, hm⟩ := (sec5b517_isPGroup_twoCoreIn (Sec5B517All K)).exists_pow_pow_eq_one ⟨x, hx⟩
+    have hxX : x ∈ Sec5B517All K := twoCoreIn_le _ hx
+    obtain ⟨m, hm⟩ := (isPGroup_twoCoreIn (Sec5B517All K)).exists_pow_pow_eq_one ⟨x, hx⟩
     have hxm : x ^ (2 ^ m) = 1 := by
       simpa using congrArg (fun y : ↥(twoCoreIn (Sec5B517All K)) => (y : G)) hm
     exact Sec5B517Q8.mem_of_pow hq hxX hxm
   · intro x hx
-    exact sec5b517_le_twoCoreIn_of_normal (Sec5B517Q8.le_all hq) (sec5b517Q8_isPGroup hq)
+    exact le_twoCoreIn_of_normal (Sec5B517Q8.le_all hq) (sec5b517Q8_isPGroup hq)
       (sec5b517Q8_normal hq) hx
 
 theorem Sec5B517Quad.mem_core_iff (hq : Sec5B517Quad K z) {x : G} :
     x ∈ twoCoreIn (Sec5B517All K) ↔ x ∈ Sec5B517All K ∧ ∃ m : ℕ, x ^ (2 ^ m) = 1 := by
   constructor
   · intro hx
-    refine ⟨sec5b517_twoCoreIn_le_self _ hx, ?_⟩
-    obtain ⟨m, hm⟩ := (sec5b517_isPGroup_twoCoreIn (Sec5B517All K)).exists_pow_pow_eq_one ⟨x, hx⟩
+    refine ⟨twoCoreIn_le _ hx, ?_⟩
+    obtain ⟨m, hm⟩ := (isPGroup_twoCoreIn (Sec5B517All K)).exists_pow_pow_eq_one ⟨x, hx⟩
     exact ⟨m, by
       simpa using congrArg (fun y : ↥(twoCoreIn (Sec5B517All K)) => (y : G)) hm⟩
   · rintro ⟨hxX, m, hm⟩

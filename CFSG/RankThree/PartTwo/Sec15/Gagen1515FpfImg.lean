@@ -255,15 +255,6 @@ theorem commutator_zpowers_le {A Y : Subgroup G} {c d g : G} (hY : Y ∈ scriptY
   exact (commutator_zpowers_le_of_point hdO
     (commutator_element_zpowers_le hcomm_c hcomm_cd hcO hcdO)).trans hO
 
-omit [Finite G] in
-theorem img148_eq_bot_of_le_pPrimeCoreOf {A Y Z : Subgroup G} [(ker148 A Y).Normal]
-    (hZ : Z ≤ pPrimeCoreOf 3 Y) : img148 A Y Z = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨z, hz, hzZ, hzx⟩ := mem_img148_iff.mp hx
-  rw [← hzx]
-  exact (mk'_ker148_eq_one_iff (A := A) (Y := Y)).mpr (hZ hzZ)
-
 theorem mem_normalizer_deltaZero_inf_normalizer {A Y : Subgroup G} {c d : G}
     (hY : A ≤ Subgroup.normalizer (Y : Set G)) (hdA : d ∈ A) (hcd : Commute c d) :
     d ∈ Subgroup.normalizer
@@ -348,8 +339,8 @@ theorem img148_eq_of_eq_sup_of_le_pPrimeCoreOf {A Y X O D E K : Subgroup G}
   have hOY : O ≤ Y ⊔ A := (hO.trans (pPrimeCoreOf_le 3 Y)).trans le_sup_left
   have hEY : E ≤ Y ⊔ A := (le_sup_left.trans (le_of_eq hD.symm)).trans hDle
   have hKY : K ≤ Y ⊔ A := (hK.trans (pPrimeCoreOf_le 3 Y)).trans le_sup_left
-  have hOimg : img148 A Y O = ⊥ := img148_eq_bot_of_le_pPrimeCoreOf hO
-  have hKimg : img148 A Y K = ⊥ := img148_eq_bot_of_le_pPrimeCoreOf hK
+  have hOimg : img148 A Y O = ⊥ := Sylow155NO.img148_eq_bot_of_le_pPrimeCore hO
+  have hKimg : img148 A Y K = ⊥ := Sylow155NO.img148_eq_bot_of_le_pPrimeCore hK
   have hDimg : img148 A Y D = img148 A Y E := by
     rw [hD, img148_sup hEY hKY, hKimg, sup_bot_eq]
   rw [hX, img148_sup hOY hDle, hOimg, bot_sup_eq, hDimg]

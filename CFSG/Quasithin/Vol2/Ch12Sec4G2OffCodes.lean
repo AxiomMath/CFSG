@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2Off
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2Syl
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -46,11 +47,6 @@ theorem o0Elt_surjective : Function.Surjective o0Elt := by
   refine ⟨⟨c, hmem⟩, Subtype.ext ?_⟩
   change Multiplicative.ofAdd (decodeZ c) = m
   rw [hcm, ofAdd_toAdd]
-
-theorem xor_lt_256 {c d : ℕ} (hc : c < 256) (hd : d < 256) : c ^^^ d < 256 := by
-  have h := Nat.xor_lt_two_pow (n := 8) (by norm_num; exact hc) (by norm_num; exact hd)
-  norm_num at h
-  exact h
 
 theorem xor_mem_o0Codes {c d : ℕ} (hc : c ∈ o0Codes) (hd : d ∈ o0Codes) : c ^^^ d ∈ o0Codes := by
   rw [mem_o0Codes] at hc hd ⊢

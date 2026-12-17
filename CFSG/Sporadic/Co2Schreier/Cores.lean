@@ -16,6 +16,9 @@ public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Schreier.Chains
 public import CFSG.Sporadic.Co2Schreier.CoreCheck
 public import CFSG.Certificates.NativeSchreierLowerBound
+import Certificates.Kernel.SporSch.Co2M.Chains2049
+import Certificates.Kernel.SporSch.Co2M.EnumQ
+import Certificates.Kernel.SporSch.Co2M.EnumR
 
 public noncomputable section
 
@@ -28,10 +31,10 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.Monster.B.Mathieu CFSG.Sporadic.Co2Cert
 
 theorem enumQ_facts : EnumFacts qArrs 512 enumQ :=
-  enumFacts_of (by norm_num) (coreOK_spec coreQ_check.1).1
+  enumFacts_of (by norm_num) (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreQ.1).1
 
 theorem enumR_facts : EnumFacts rArrs 2048 enumR :=
-  enumFacts_of (by norm_num) (coreOK_spec coreR_check.1).1
+  enumFacts_of (by norm_num) (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).1
 
 theorem card_locQ :
     Nat.card locQ = 512 := enumQ_facts.card repTuple_q
@@ -42,12 +45,12 @@ theorem card_locR :
 instance locQ_normal :
     (locQ.subgroupOf locC).Normal :=
   normal_of_conj_mem fun _ hc _ hx => enumQ_facts.conj_mem repTuple_q repTuple_c wordFacts.invC
-    (coreOK_spec coreQ_check.1).2.1 hc hx
+    (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreQ.1).2.1 hc hx
 
 instance locR_normal :
     (locR.subgroupOf locD).Normal :=
   normal_of_conj_mem fun _ hc _ hx => enumR_facts.conj_mem repTuple_r repTuple_d wordFacts.invD
-    (coreOK_spec coreR_check.1).2.1 hc hx
+    (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.1 hc hx
 
 theorem le_card_chainQAction :
     371589120 ≤ Nat.card chainQAction.originalSubgroup := by
@@ -66,13 +69,13 @@ theorem le_card_chainRAction :
 theorem card_centerIn_Q :
     Nat.card (CFSG.centerIn locQ) = 2 := by
   have h := enumQ_facts.card_centerIn repTuple_q
-  rw [(coreOK_spec coreQ_check.1).2.2] at h
+  rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreQ.1).2.2] at h
   exact h
 
 theorem card_centerIn_R :
     Nat.card (CFSG.centerIn locR) = 32 := by
   have h := enumR_facts.card_centerIn repTuple_r
-  rw [(coreOK_spec coreR_check.1).2.2] at h
+  rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.2] at h
   exact h
 
 theorem card_conjNormal_Q :
@@ -81,7 +84,7 @@ theorem card_conjNormal_Q :
       Nat.card chainQAction.originalSubgroup := by
     rw [chainQAction_original]
     exact card_range_conjNormal enumQ_facts repTuple_q locQ_le_C (hN := locQ_normal) repTuple_c
-      wordFacts.invC (coreOK_spec coreQ_check.1).2.1 fun i hi =>
+      wordFacts.invC (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreQ.1).2.1 fun i hi =>
         localShape.chainQ.orig_inv (by rwa [cTuple_length] at hi)
   have hlo : 371589120 ≤ Nat.card (MulAut.conjNormal (H := locQ.subgroupOf locC)).range := by
     rw [e]
@@ -103,7 +106,7 @@ theorem card_conjNormal_R :
       Nat.card chainRAction.originalSubgroup := by
     rw [chainRAction_original]
     exact card_range_conjNormal enumR_facts repTuple_r locR_le_D (hN := locR_normal) repTuple_d
-      wordFacts.invD (coreOK_spec coreR_check.1).2.1 fun i hi =>
+      wordFacts.invD (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.1 fun i hi =>
         localShape.chainR.orig_inv (by rwa [dTuple_length] at hi)
   have hlo : 1290240 ≤ Nat.card (MulAut.conjNormal (H := locR.subgroupOf locD)).range := by
     rw [e]
@@ -121,35 +124,35 @@ theorem card_conjNormal_R :
 
 theorem eltE_Q_z :
     eltE enumQ 23 = locZ :=
-  eq_of_eqA (enumQ_facts.rep (by norm_num)) rep_z coreQ_check.2
+  eq_of_eqA (enumQ_facts.rep (by norm_num)) rep_z CertificateChecks.KernelSporSch.Co2M.coreQ.2
 
 theorem eltE_R_z :
     eltE enumR 617 = locZ :=
-  eq_of_eqA (enumR_facts.rep (by norm_num)) rep_z coreR_check.2.1
+  eq_of_eqA (enumR_facts.rep (by norm_num)) rep_z CertificateChecks.KernelSporSch.Co2M.coreR.2.1
 
 theorem eltE_R_t :
     eltE enumR 434 = locT :=
-  eq_of_eqA (enumR_facts.rep (by norm_num)) rep_t coreR_check.2.2
+  eq_of_eqA (enumR_facts.rep (by norm_num)) CertificateChecks.KernelSporSch.Co2M.repK_t CertificateChecks.KernelSporSch.Co2M.coreR.2.2
 
 theorem locZ_mem_centerIn_Q :
     locZ ∈ CFSG.centerIn locQ := by
   rw [← eltE_Q_z]
   refine (enumQ_facts.mem_centerIn_iff repTuple_q (by norm_num)).2 ?_
-  rw [(coreOK_spec coreQ_check.1).2.2]
+  rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreQ.1).2.2]
   simp
 
 theorem locZ_mem_centerIn_R :
     locZ ∈ CFSG.centerIn locR := by
   rw [← eltE_R_z]
   refine (enumR_facts.mem_centerIn_iff repTuple_r (by norm_num)).2 ?_
-  rw [(coreOK_spec coreR_check.1).2.2]
+  rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.2]
   decide
 
 theorem locT_mem_centerIn_R :
     locT ∈ CFSG.centerIn locR := by
   rw [← eltE_R_t]
   refine (enumR_facts.mem_centerIn_iff repTuple_r (by norm_num)).2 ?_
-  rw [(coreOK_spec coreR_check.1).2.2]
+  rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.2]
   decide
 
 theorem locC_inf_centralizer_Q :
@@ -189,5 +192,15 @@ theorem AT_Co2_normal_core_centralizers :
     card_center_eq.trans card_centerIn_Q, card_center_eq.trans card_centerIn_R,
     Subgroup.mem_inf.2 ⟨locZ_mem_centerIn_Q, locZ_mem_centerIn_R⟩, locT_mem_centerIn_R,
     card_conjNormal_Q, card_conjNormal_R, locC_inf_centralizer_Q, locD_inf_centralizer_R⟩
+
+end CFSG.Sporadic.Co2Schreier
+
+end
+
+namespace CFSG.Sporadic.Co2Schreier
+
+public theorem _root_.CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2.locQ_conj :
+    ∀ c ∈ locC, ∀ x ∈ locQ, c * x * c⁻¹ ∈ locQ := fun _ hc _ hx =>
+  enumQ_facts.conj_mem repTuple_q repTuple_c wordFacts.invC (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreQ.1).2.1 hc hx
 
 end CFSG.Sporadic.Co2Schreier

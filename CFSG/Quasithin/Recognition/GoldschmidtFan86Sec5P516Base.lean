@@ -57,9 +57,6 @@ theorem fcomm_eq {z t : G} (hz : z * z = 1) (ht : t * t = 1) :
 theorem fcomm_inv (z t : G) : (fcomm z t)⁻¹ = fcomm t z := by
   simp [fcomm, mul_assoc]
 
-theorem comm_inv {g u : G} (h : g * u = u * g) : g * u⁻¹ = u⁻¹ * g :=
-  (Commute.inv_right (show Commute g u from h)).eq
-
 theorem inXi_rev (hXi1 : ∀ T' : Track Γ G, ¬ Xi 1 T') {T : Track Γ G} (hXi : InXi T) :
     InXi T.rev := by
   obtain ⟨i, hi, hmin⟩ := hXi

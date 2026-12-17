@@ -51,12 +51,6 @@ theorem e68Sp4Data_antiUnipotent {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤
 
 end Sp4
 
-theorem isPGroup_and_not_dvd_index {X : Type} [Group X] {T : Subgroup X}
-    (hT : IsSylowTwoOf T ⊤) : IsPGroup 2 T ∧ ¬ 2 ∣ T.index := by
-  obtain ⟨-, hT2, hidx⟩ := hT
-  exact ⟨hT2, by
-    rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right T] at hidx⟩
-
 theorem exists_equiv_map_eq_sylow {L G : Type} [Group L] [Finite L] [Group G] {p : ℕ}
     [Fact p.Prime] (e : L ≃* G) (U : Sylow p L) (P : Sylow p G) :
     ∃ e' : L ≃* G, (U : Subgroup L).map e'.toMonoidHom = P := by
@@ -80,9 +74,9 @@ theorem e68Sp4Data_holds : ∀ (S : Type) [Group S] [Finite S] (n : ℕ), 2 ≤ 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (by omega) hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hU2, hUidx⟩ := isPGroup_and_not_dvd_index
+  obtain ⟨hU2, hUidx⟩ := AGLEmbedding.L28Parabolic.isPGroup_and_not_dvd_index
     (card_and_isSylowTwoOf_antiUnipotent (K := K)).2
-  obtain ⟨hP2, hPidx⟩ := isPGroup_and_not_dvd_index hP
+  obtain ⟨hP2, hPidx⟩ := AGLEmbedding.L28Parabolic.isPGroup_and_not_dvd_index hP
   obtain ⟨e', he'⟩ := exists_equiv_map_eq_sylow ((antiProjEquiv K).trans e.symm)
     (hU2.toSylow hUidx) (hP2.toSylow hPidx)
   have hmap : (antiUnipotent K).map e'.toMonoidHom = P := he'

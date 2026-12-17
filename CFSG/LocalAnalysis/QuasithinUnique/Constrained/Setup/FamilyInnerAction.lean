@@ -13,16 +13,6 @@ section CentralDiff
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem hom_eq_of_central_diff (hX : Group.IsPerfect X) (f₁ f₂ : X →* Y)
-    (h : ∀ x, (f₁ x)⁻¹ * f₂ x ∈ Subgroup.center Y) : f₁ = f₂ := by
-  refine MonoidHom.eq_of_eqOn_dense (s := commutatorSet X) ?_ ?_
-  · rw [← commutator_eq_closure, hX.commutator_eq_top]
-  · rintro _ ⟨x, y, rfl⟩
-    rw [map_commutatorElement, map_commutatorElement,
-      show f₂ x = f₁ x * ((f₁ x)⁻¹ * f₂ x) by group,
-      show f₂ y = f₁ y * ((f₁ y)⁻¹ * f₂ y) by group,
-      commutatorElement_mul_mem_center _ _ (h x) (h y)]
-
 end CentralDiff
 
 section NormConj

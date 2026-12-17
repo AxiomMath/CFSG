@@ -114,7 +114,7 @@ theorem exc_component_of_data {τ : Tag} (hτ : τ = Tag.E7 ∨ τ = Tag.E8)
     · exact exists_frame_of_typeA_E7_T_of_prime S Nat.prime_three hp3L hTp i (by omega) hn
     · exact exists_frame_of_typeA_E8_T_of_prime S Nat.prime_three hp3L hTp i (by omega) hn
   have hΨ' : Ψ = frameRoots σf := hcomp.symm.trans hΨf
-  have hcard0 := ncard_frameRoots hψ (κ := 1) one_ne_zero hnorm
+  have hcard0 := StandardType.u3main_frameRoots_ncard hψ (κ := 1) one_ne_zero hnorm
   have hcardν : k * (k + 1) = ν * (ν - 1) := by
     rw [← hncard, hΨ']
     exact hcard0

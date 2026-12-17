@@ -9,15 +9,6 @@ namespace CFSG.Quasithin.D4Hex
 
 open CFSG.LargeExtraspecial.S63 CFSG.Quasithin CFSG.D4Hex
 
-theorem conj_mem_autStab_of_mem {G : Type} [Group G] {P : Subgroup G} {p : G} (hp : p ∈ P) :
-    (MulAut.conj p : MulAut G) ∈ autStab P := fun x => by
-  show x ∈ P ↔ p * x * p⁻¹ ∈ P
-  constructor
-  · exact fun hx => P.mul_mem (P.mul_mem hp hx) (P.inv_mem hp)
-  · intro h
-    have := P.mul_mem (P.mul_mem (P.inv_mem hp) h) hp
-    simpa [mul_assoc] using this
-
 @[expose] def d3PsiInn : D →* ↥(MulAut.conj : D →* MulAut D).range :=
   (MulAut.conj : D →* MulAut D).rangeRestrict
 
@@ -31,10 +22,10 @@ theorem conj_mem_K3 (x : D) : (MulAut.conj x : MulAut D) ∈ autStab d4H ⊔ aut
   rw [Subgroup.map_sup] at hx
   have h1 : d4H.map (MulAut.conj : D →* MulAut D) ≤ autStab d4H := by
     rintro _ ⟨h, hh, rfl⟩
-    exact conj_mem_autStab_of_mem hh
+    exact conj_mem_autStab hh
   have h2 : d4N.map (MulAut.conj : D →* MulAut D) ≤ autStab d4N := by
     rintro _ ⟨h, hh, rfl⟩
-    exact conj_mem_autStab_of_mem hh
+    exact conj_mem_autStab hh
   exact sup_le_sup h1 h2 hx
 
 theorem inn_le_K3 : (MulAut.conj : D →* MulAut D).range ≤ autStab d4H ⊔ autStab d4N := by

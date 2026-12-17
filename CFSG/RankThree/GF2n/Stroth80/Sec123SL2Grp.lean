@@ -27,9 +27,10 @@ public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -600,28 +601,13 @@ section XFacts
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem sl2_isSimpleGroup (h4 : 4 ≤ Nat.card K) :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo (F := K) h4
-  exact (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).isSimpleGroup
-
-omit [Finite K] [CharP K 2] in
-theorem sl2_nonabelian :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) K, a * b ≠ b * a := by
-  refine ⟨Matrix.SpecialLinearGroup.transvection sl2Idx01 1,
-    Matrix.SpecialLinearGroup.transvection sl2Idx10 1, fun h => ?_⟩
-  have h1 := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
-    ((g : Matrix (Fin 2) (Fin 2) K) 0 0)) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, sl2_coe_t01, sl2_coe_t10] at h1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h1
-
 theorem sl2_not_isPGroup (h4 : 4 ≤ Nat.card K) :
     ¬ IsPGroup 2 (Matrix.SpecialLinearGroup (Fin 2) K) := by
   intro hP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := sl2_finite K
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hP
-  rw [sl2_card K] at hn
+  rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K] at hn
   have hdvd : Nat.card K ^ 2 - 1 ∣ 2 ^ n :=
     ⟨Nat.card K, by rw [← hn, mul_comm]⟩
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd

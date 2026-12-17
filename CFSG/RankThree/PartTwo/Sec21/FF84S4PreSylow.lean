@@ -22,7 +22,7 @@ theorem exists_mem_normalizer_of_lt {p : ℕ} [Fact p.Prime] {P Q : Subgroup G}
       exact this
     exact absurd hPQ (not_lt_of_ge this)
   have hn := Group.normalizerCondition_of_isNilpotent (G := ↥Q) (P.subgroupOf Q) hlt
-  obtain ⟨y, hy, hyn⟩ := IsConcreteLE.exists_of_lt hn
+  obtain ⟨y, hy, hyn⟩ := exists_mem_notMem_of_lt hn
   refine ⟨y, y.2, hyn, ?_⟩
   rw [Subgroup.mem_normalizer_iff] at hy ⊢
   intro z
@@ -81,13 +81,6 @@ theorem le_of_isSylowOf {p : ℕ} [Fact p.Prime] {B H Q : Subgroup G} (hB : IsSy
     exact (Nat.Prime.coprime_iff_not_dvd Fact.out).1 hcop hd
   rw [hn0, pow_zero] at hn
   exact Subgroup.relIndex_eq_one.1 hn
-
-omit [Finite G] in
-theorem isPGroup_zpowers {p : ℕ} [Fact p.Prime] {g : G} {k : ℕ} (hk : g ^ p ^ k = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  have hd : orderOf g ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Fact.out).1 hd
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
 
 omit [Finite G] in
 theorem commute_of_sq_commute {g u : G} {k : ℕ} (hk : g ^ 3 ^ k = 1)

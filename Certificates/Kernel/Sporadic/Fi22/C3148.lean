@@ -7,6 +7,8 @@ public import Certificates.Kernel.Sporadic.Fi22.F3148OZ
 public import Certificates.Kernel.Sporadic.Fi22.C2068Base
 public import Certificates.Kernel.Sporadic.Fi22.C3150
 public import CFSG.Certificates.Kernel.SporSch.TranslateSearch
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -18,22 +20,10 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch CFSG.Certificates.Native
 open CFSG.Monster.B.Fischer CFSG.Monster.B.Co2.Native CertificateChecks.KernelSpor
 open CertificateChecks.KernelSpor.Fi22F3148
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases e : a = b
-  · subst e
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · have h : Nat.beq a b = false := by
-      cases h : Nat.beq a b
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true h) e
-    rw [h]
-    exact beq_false_of_ne e
-
 theorem fixedList_unpack (P : Nat) : fixedList 3510 (unpack 3510 12 P) = fixL P := by
   unfold fixedList fixL
   refine List.filter_congr fun p hp => ?_
-  rw [Fi22LabA.unpack_get' (List.mem_range.1 hp), beq_nat]
+  rw [SporSch.unpack_getT (List.mem_range.1 hp), CFSG.KC.NatBuckets.beqN]
 
 theorem gens_eq {G : Nat → Nat} (h : allN 2 (fun k => Nat.beq (G k) (Fi22PC.S k)) = true) :
     fi22OrigArrs.size = 2 ∧ ∀ k < 2, fi22OrigArrs[k]! = unpack 3510 12 (G k) := by
@@ -98,7 +88,7 @@ theorem facts : ((fi22OuterStrong3510 1)[0]!)[0]! = 0 ∧
   obtain ⟨a1, b1, d1⟩ := SRP.translateReplay_proved (gens_eq gens1) replay1
   obtain ⟨aZ, bZ, dZ⟩ := SRP.translateReplay_proved (gens_eq gensZ) replayZ
   refine ⟨?_, fun k hk => ?_, a0, b0, d0, a1, b1, d1, aZ, bZ, dZ⟩
-  · rw [Fi22E2073.outE, Fi22LabA.unpack_get' (by norm_num)]
+  · rw [Fi22E2073.outE, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true z0
   · obtain ⟨cM, hc⟩ := (bAnd_iff _ _).1 (allN_spec hM k hk)
     rw [Fi22E2073.outE, Fi22C3150.outM_eq (by omega), Fi22X.comp_eq cE cM, Fi22X.comp_eq cM cE]

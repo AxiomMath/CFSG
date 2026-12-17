@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3wLift
 public import CFSG.Quasithin.Vol2.Ch3zStep
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -90,7 +91,7 @@ section SettingJ
 variable {G : Type} [Group G] [Finite G] {H T M₂ U A L N : Subgroup G}
 
 theorem oTwoUpper_le_thompsonJ (h : Setting H T M₂ U A) : oTwoUpper H ≤ thompsonJ H := by
-  rw [← F6.twoResidual_eq_oTwoUpper, thompsonJ_eq_sup_of_not_le h.mp h.AT h.An]
+  rw [← H13.twoResidual_eq_oTwoUpper_bridge, thompsonJ_eq_sup_of_not_le h.mp h.AT h.An]
   exact le_sup_left
 
 omit [Finite G] in

@@ -75,7 +75,7 @@ theorem structure_of_not_le_of_le_closure (hred : IsTwoReducedIn H V)
     intro g hg
     obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 hg
     have hyN : (y : G) ∈ Subgroup.normalizer (V : Set G) := y.2
-    rw [conjAut_eq_map, autI_cjSub hV hyN (thompsonJ H),
+    rw [B3.conjAut_eq_map_conj, autI_cjSub hV hyN (thompsonJ H),
       cjSub_eq_of_mem_normalizer (normalizer_le_normalizer_thompsonJ H (Subgroup.le_normalizer hy))]
   have hdec := hb.decomp hW I hI𝓗
   refine ⟨I, ?_, hN, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

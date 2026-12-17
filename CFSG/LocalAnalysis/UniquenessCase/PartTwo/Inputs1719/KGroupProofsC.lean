@@ -22,7 +22,7 @@ theorem kOmega6MinusU4_holds : KOmega6MinusU4 := by
     rw [hcard, h0, pow_zero] at h1
     exact lt_irrefl 1 h1
   have : CharP K 2 :=
-    CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := n) hcard
+    SectionRank.charP_of_natCard_eq_pow (p := 2) (f := n) hcard
   obtain ⟨E, hEfield, hEU, ⟨eSU⟩⟩ :=
     CFSG.ComponentClassification.RankTwoClassical.nonempty_statedOmega_quadMinus_three_equiv
       (m := n) hcard hirr

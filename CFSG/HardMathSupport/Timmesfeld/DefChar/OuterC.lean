@@ -101,7 +101,7 @@ theorem defCharOuterRankFamC : DefCharOuterRankFam .C := by
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hpq : p = q.p := by simpa using hch.symm
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField (⟨.C r q, hv⟩ :
+  have hfin := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField (⟨.C r q, hv⟩ :
     TauCeti.ValidLieTypeIndex)
   let K := ↥(TauCeti.ValidLieTypeIndex.fixedField (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex))
   let e : S ≃* StatedProj (StatedSp r K) :=

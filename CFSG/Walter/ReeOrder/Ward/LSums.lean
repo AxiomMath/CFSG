@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.Ward.BasicSet
 public import CFSG.CharacterTheory.SmallDefect.ClassMultiplication
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -99,7 +100,7 @@ theorem sum_involutions {θ : L → ℂ} (hθ : θ ∈ BlocksIrr L) :
 
 theorem card_class_J' : (Nat.card (ConjClasses.mk W.J').carrier : ℂ) * ((q : ℂ) - e) =
     Nat.card L := by
-  have h := card_conjClass_mul_card_centralizer W.J'
+  have h := card_conjClass_carrier_mul_card_centralizer W.J'
   have h2 : ((Nat.card (Subgroup.centralizer ({W.J'} : Set L)) : ℤ) : ℂ) = (q : ℂ) - e := by
     rw [W.card_centralizer_J']
     push_cast

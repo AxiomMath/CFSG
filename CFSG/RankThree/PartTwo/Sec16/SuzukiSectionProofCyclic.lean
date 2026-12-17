@@ -264,7 +264,7 @@ theorem normalizer_le_centralizer_of_comm (P : Sylow p X)
       (zpowers_le).mpr (pow_mem hn b)
     have h1 := P.maximal_isPGroup.eq_of_ge
       (IsPGroup.to_sup_of_normal_left' P.isPGroup hzp hle) le_sup_left
-    have h2 : n ^ b ∈ (P : Subgroup X) ⊔ zpowers (n ^ b) := mem_sup_right (mem_zpowers _)
+    have h2 : n ^ b ∈ (P : Subgroup X) ⊔ zpowers (n ^ b) := Subgroup.mem_sup_right (mem_zpowers _)
     rwa [h1] at h2
   have hg : ∀ t ∈ (P : Subgroup X), n ^ p ^ a * t = t * n ^ p ^ a := by
     intro t ht

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF163PGL
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

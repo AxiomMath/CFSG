@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim78S48Defs
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.RankThree.GF2n.Tim78S4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,11 +65,11 @@ theorem B_le_L : B ≤ L := E.B_le_C.trans E.C_le_L
 
 omit [Finite G] in
 theorem comm_L {a b : G} (ha : a ∈ L) (hb : b ∈ L) : a * b = b * a :=
-  comm_of_isElemAbelian E.L_elem ha hb
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian E.L_elem ha hb
 
 omit [Finite G] in
 theorem comm_C {a b : G} (ha : a ∈ C) (hb : b ∈ C) : a * b = b * a :=
-  comm_of_isElemAbelian E.C_elem ha hb
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian E.C_elem ha hb
 
 omit [Finite G] in
 theorem sq_C {c : G} (hc : c ∈ C) : c * c = 1 := IsElemAbelian.mul_self_eq_one E.C_elem hc
@@ -191,8 +194,8 @@ theorem exists_comm_eq (hb' : b' ∈ conjSubgroup g B) (hb'1 : b' ≠ 1) {β : G
       rw [Subgroup.mem_centralizer_iff]
       intro l hl
       rw [E.hL] at hl
-      obtain ⟨c, hc, z, hz, rfl⟩ := exists_mul_of_mem_sup
-        (le_normalizer_of_comm fun x hx y hy => (E.C_cent y hy x hx).symm) hl
+      obtain ⟨c, hc, z, hz, rfl⟩ := exists_mul_of_sup
+        (shift_le_normalizer_of_comm fun x hx y hy => (E.C_cent y hy x hx).symm) hl
       calc c * z * (t : G) = c * (z * (t : G)) := by group
         _ = c * ((t : G) * z) := by rw [hBg z hz]
         _ = (c * (t : G)) * z := by group

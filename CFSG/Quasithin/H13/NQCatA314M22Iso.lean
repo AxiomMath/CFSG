@@ -61,12 +61,12 @@ theorem act4_one (v : Fin 2 → F4) : act4 1 v = v := by
     ext i
     fin_cases i
     · show (⟨⟨((v 0).code.val + 4 * (v 1).code.val) % 4, _⟩⟩ : F4) = v 0
-      apply f4_ext
+      apply F112R.St84.Heis.F4.ext_code
       ext
       show ((v 0).code.val + 4 * (v 1).code.val) % 4 = (v 0).code.val
       omega
     · show (⟨⟨((v 0).code.val + 4 * (v 1).code.val) / 4, _⟩⟩ : F4) = v 1
-      apply f4_ext
+      apply F112R.St84.Heis.F4.ext_code
       ext
       show ((v 0).code.val + 4 * (v 1).code.val) / 4 = (v 1).code.val
       omega
@@ -114,7 +114,7 @@ theorem rho4_injective : Function.Injective rho4 := by
     rw [Matrix.det_fin_three]
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_two, empty_val',
       cons_val_fin_one, head_cons, tail_cons, head_fin_const]
-    apply f4_ext
+    apply F112R.St84.Heis.F4.ext_code
     decide⟩
 
 @[expose] def k2M22 : SpecialLinearGroup (Fin 3) F4 :=
@@ -122,7 +122,7 @@ theorem rho4_injective : Function.Injective rho4 := by
     rw [Matrix.det_fin_three]
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_two, empty_val',
       cons_val_fin_one, head_cons, tail_cons, head_fin_const]
-    apply f4_ext
+    apply F112R.St84.Heis.F4.ext_code
     decide⟩
 
 theorem k1M22_mem : k1M22 ∈ K4 := ⟨rfl, rfl, rfl⟩
@@ -144,7 +144,7 @@ theorem card_Tr4 : Nat.card Tr4 = 16 := by
 
 theorem card_K4 : Nat.card ↥K4 = 960 := by
   have h := Subgroup.card_ker_mul_card_of_surjective alpha4_surjective
-  rw [ker_alpha4, card_sl2F4, Nat.card_congr (Subgroup.subgroupOfEquivOfLe Tr4_le_K4).toEquiv,
+  rw [ker_alpha4, EvenSmallLie.UnitarySix.YamadaSec3.card_SL2F4, Nat.card_congr (Subgroup.subgroupOfEquivOfLe Tr4_le_K4).toEquiv,
     card_Tr4] at h
   omega
 

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.Centra
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.RootSpanInter
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Defs
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectionF4
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public noncomputable section
 

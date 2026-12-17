@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167CDefs
 public import CFSG.GroupTheory.PLayer.CenterQuotientAction
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -144,18 +145,6 @@ theorem scpS_of_sc {Y : Type} [Group Y] {p : ℕ} (hp : p.Prime) {X B : Subgroup
     have hyB : (y : Y) ∈ B := hSC y (Subgroup.mem_sup_left y.2) hcent hord
     exact ⟨⟨y, hyB⟩, rho_apply_of_mem hBN hyB⟩
 
-private theorem eq_self_of_perfect_of_inv_mul_mem_center_aux1 {G : Type*} [Group G] {z₁ z₂ : G}
-    (h₁ : z₁ ∈ Subgroup.center G) (h₂ : z₂ ∈ Subgroup.center G) (a b : G) :
-    ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have e₁ : ⁅z₁, b * z₂⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp h₁ (b * z₂)).symm
-  rw [e₁, commutatorElement_mul_right_eq_mul_conj]
-  have e₂ : ⁅a, z₂⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp h₂ a)
-  rw [e₂]
-  group
-
 theorem eq_self_of_perfect_of_inv_mul_mem_center {G : Type*} [Group G] (σ : G →* G) {J : Subgroup G}
     (hJ : ⁅J, J⁆ = J) (h : ∀ j ∈ J, j⁻¹ * σ j ∈ Subgroup.center G) : ∀ j ∈ J, σ j = j := by
   have hle : ⁅J, J⁆ ≤ J ⊓ MonoidHom.eqLocus σ (MonoidHom.id G) := by
@@ -170,7 +159,7 @@ theorem eq_self_of_perfect_of_inv_mul_mem_center {G : Type*} [Group G] (σ : G �
       have hσb : σ b = b * (b⁻¹ * σ b) := by group
       show σ ⁅a, b⁆ = ⁅a, b⁆
       rw [map_commutatorElement, hσa, hσb]
-      exact eq_self_of_perfect_of_inv_mul_mem_center_aux1 hza hzb a b
+      exact commutator_mul_central_gc hza hzb a b
   have hJle : J ≤ J ⊓ MonoidHom.eqLocus σ (MonoidHom.id G) := hJ.ge.trans hle
   intro j hj
   exact (Subgroup.mem_inf.1 (hJle hj)).2
@@ -181,7 +170,7 @@ theorem mem_centralizer_of_rho_fix {Y : Type} [Group Y] {X B : Subgroup Y}
       normalizerToCenterQuotientAut X B hBN b j = j) :
     (b : Y) ∈ Subgroup.centralizer (J : Set Y) := by
   have hperf : ⁅J.subgroupOf X, J.subgroupOf X⁆ = J.subgroupOf X := by
-    rw [← CFSG.LocalAnalysis.GLTheoremB.subgroupOf_commutator hJX hJX, hJ]
+    rw [← subgroupOf_commutator_of_le hJX hJX, hJ]
   have key := eq_self_of_perfect_of_inv_mul_mem_center
     (normalizerConjAutOfMem X B hBN b).toMonoidHom hperf (by
       intro j hj

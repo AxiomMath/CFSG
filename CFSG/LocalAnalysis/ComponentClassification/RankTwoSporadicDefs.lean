@@ -66,3 +66,15 @@ structure IsActionHom {G : Type*} [Group G] (A : Subgroup G) (X : Subgroup W)
       ¬ Blueprint.NativeSporadic.IsSporadic (RankTwoStandard.rankTwoQuot A) s
 
 end CFSG.ComponentClassification.RankTwoSporadic
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoSporadic
+open Subgroup
+open scoped commutatorElement
+
+public theorem _root_.CFSG.ComponentClassification.RankTwoHypIIClassical.HypIIConfig.centDer_le {G : Type*} [Group G] (X : Subgroup G) (t : G) :
+    centDer X t ≤ X ⊓ centralizer {t} :=
+  Subgroup.commutator_le_self _
+
+end CFSG.ComponentClassification.RankTwoSporadic

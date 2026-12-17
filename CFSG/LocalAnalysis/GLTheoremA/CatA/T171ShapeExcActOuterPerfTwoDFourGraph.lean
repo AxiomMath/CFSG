@@ -17,13 +17,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.HardMathSupport.Timmesfeld.Proving CFSG.RankThree.Lattice TauCeti
 
 
-theorem rootReflection_mem_componentWeylGroup_of_mem {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)}
-    (hΨ : IsRootComponent Ψ) {γ : Fin τ.rank → ℤ} (hγ : γ ∈ Ψ) :
-    rootReflection γ ∈ componentWeylGroup Ψ := by
-  obtain ⟨w, hw, β, hβ, rfl⟩ := exists_smul_simpleRoot hΨ hγ
-  rw [rootReflection_smul_root w (simpleRoots_isRoot hβ)]
-  exact mul_mem (mul_mem hw (rootReflection_mem_componentWeylGroup hβ)) (inv_mem hw)
-
 theorem exists_rho_conj_realization {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
     (S : LangSetup τ L p) {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ)
     (hst : (S.ρ : (Fin τ.rank → ℤ) → _) '' Ψ = Ψ)
@@ -182,7 +175,7 @@ theorem exists_graphCoordinates_of_rankFour {τ : Tag} {Ψ : Set (Fin τ.rank �
     (hne : ∃ β ∈ simpleRoots Ψ, δ β ≠ β) :
     ∃ (e : simpleRoots Ψ ≃ Fin 4) (σ : Equiv.Perm (Fin 4)),
       (∀ β γ : simpleRoots Ψ, corootPair (β : Fin τ.rank → ℤ) γ =
-        CartanMatrix.D 4 (e β) (e γ)) ∧
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (e β) (e γ)) ∧
       (∀ j : Fin 4, δ (e.symm j) = e.symm (σ j)) ∧
       (∀ i j : Fin 4, d4Fun (σ i) (σ j) = d4Fun i j) ∧
       (∀ i : Fin 4, σ (σ i) = i) ∧ σ ≠ 1 := by
@@ -204,7 +197,7 @@ theorem exists_graphCoordinates_of_rankFour {τ : Tag} {Ψ : Set (Fin τ.rank �
   have hcardΔ : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank' : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank' ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank' ▸ (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨δ (β : Fin τ.rank → ℤ), hf.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := fun β γ h => Subtype.ext (hinj (congrArg Subtype.val h))
@@ -245,20 +238,51 @@ theorem exists_graphCoordinates_of_rankFour {τ : Tag} {Ψ : Set (Fin τ.rank �
   have htr : t.rank = 4 := by rw [← hrank', hrank]
   have htD : t = .D 4 := eq_D4_of_mem_countTypes hcount htr ht24
   subst htD
-  let e4 : simpleRoots Ψ ≃ Fin 4 := e
-  let σ4 : Equiv.Perm (Fin 4) := σ
-  have he4 : ∀ β γ : simpleRoots Ψ, corootPair (β : Fin τ.rank → ℤ) γ =
-      CartanMatrix.D 4 (e4 β) (e4 γ) := by
+  -- TauCeti's labelling `e` uses Mathlib's numbering of `CartanMatrix.D`; pass to Bourbaki's
+  -- numbering by composing with `Fin.rev`.
+  let e0 : simpleRoots Ψ ≃ Fin 4 := e
+  let σ0 : Equiv.Perm (Fin 4) := σ
+  have he0 : ∀ β γ : simpleRoots Ψ, corootPair (β : Fin τ.rank → ℤ) γ =
+      CartanMatrix.D 4 (e0 β) (e0 γ) := by
     intro β γ
     rw [← DynkinType.cartanMatrix_D]
     exact he' β γ
-  have hσ4 : ∀ j : Fin 4, δ (e4.symm j) = e4.symm (σ4 j) := hσ
-  have hσM4 : ∀ i j : Fin 4, d4Fun (σ4 i) (σ4 j) = d4Fun i j := by
+  have hσ0 : ∀ j : Fin 4, δ (e0.symm j) = e0.symm (σ0 j) := hσ
+  have hσM0 : ∀ i j : Fin 4, CartanMatrix.D 4 (σ0 i) (σ0 j) = CartanMatrix.D 4 i j := by
     intro i j
     have h := hσM i j
     rwa [DynkinType.cartanMatrix_D] at h
-  have hσ24 : ∀ i : Fin 4, σ4 (σ4 i) = i := hσ2
-  exact ⟨e4, σ4, he4, hσ4, hσM4, hσ24, hσ1⟩
+  have hσ20 : ∀ i : Fin 4, σ0 (σ0 i) = i := hσ2
+  let e4 : simpleRoots Ψ ≃ Fin 4 := e0.trans Fin.revPerm
+  let σ4 : Equiv.Perm (Fin 4) := (Fin.revPerm.trans σ0).trans Fin.revPerm
+  have hσ4app : ∀ j : Fin 4, σ4 j = Fin.rev (σ0 (Fin.rev j)) := fun _ => rfl
+  have he4 : ∀ β γ : simpleRoots Ψ, corootPair (β : Fin τ.rank → ℤ) γ =
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (e4 β) (e4 γ) := by
+    intro β γ
+    change _ = CartanMatrix.D 4 (Fin.rev (Fin.rev (e0 β))) (Fin.rev (Fin.rev (e0 γ)))
+    rw [Fin.rev_rev, Fin.rev_rev]
+    exact he0 β γ
+  have hσ4 : ∀ j : Fin 4, δ (e4.symm j) = e4.symm (σ4 j) := by
+    intro j
+    change δ (e0.symm (Fin.rev j)) = e0.symm (Fin.rev (Fin.rev (σ0 (Fin.rev j))))
+    rw [Fin.rev_rev]
+    exact hσ0 (Fin.rev j)
+  have hσM4 : ∀ i j : Fin 4, d4Fun (σ4 i) (σ4 j) = d4Fun i j := by
+    intro i j
+    simp only [d4Fun, Matrix.submatrix_apply, hσ4app, Fin.rev_rev]
+    exact hσM0 (Fin.rev i) (Fin.rev j)
+  have hσ24 : ∀ i : Fin 4, σ4 (σ4 i) = i := by
+    intro i
+    rw [hσ4app, hσ4app, Fin.rev_rev, hσ20, Fin.rev_rev]
+  have hσ41 : σ4 ≠ 1 := by
+    intro h
+    have h0 : σ0 = 1 := by
+      refine Equiv.ext fun j => ?_
+      have h1 := hσ4app (Fin.rev j)
+      rw [h, Equiv.Perm.one_apply, Fin.rev_rev] at h1
+      exact (Fin.rev_injective h1).symm
+    exact hσ1 h0
+  exact ⟨e4, σ4, he4, hσ4, hσM4, hσ24, hσ41⟩
 
 theorem graphTwist_and_fixed_adj_of_rankFour {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)}
     (hΨ : IsRootComponent Ψ) (hsl : ∀ β ∈ Ψ, iform β β = 2) (hrank : compRank Ψ = 4)
@@ -325,7 +349,8 @@ theorem d4_graph_root_cases
     (hsl : ∀ beta ∈ simpleRoots Psi, iform beta beta = 2)
     (e : simpleRoots Psi ≃ Fin 4)
     (he : ∀ beta gamma : simpleRoots Psi,
-      corootPair (beta : Fin τ.rank → ℤ) gamma = CartanMatrix.D 4 (e beta) (e gamma))
+      corootPair (beta : Fin τ.rank → ℤ) gamma =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (e beta) (e gamma))
     (delta : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ))
     (hiso : ∀ x y, iform (delta x) (delta y) = iform x y)
     (hmaps : ∀ gamma ∈ Psi, delta gamma ∈ Psi)
@@ -351,7 +376,9 @@ theorem d4_graph_root_cases
   have hSigma : ∀ j, delta (e.symm j) = e.symm (sigma j) := by
     intro j
     simp only [sigma, Equiv.trans_apply, Equiv.symm_apply_apply, Equiv.ofBijective_apply, pi]
-  have hCartan : ∀ i j, CartanMatrix.D 4 (sigma i) (sigma j) = CartanMatrix.D 4 i j := by
+  have hCartan : ∀ i j,
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (sigma i) (sigma j) =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j := by
     intro i j
     have h1 := he (e.symm (sigma i)) (e.symm (sigma j))
     have h2 := he (e.symm i) (e.symm j)
@@ -362,15 +389,20 @@ theorem d4_graph_root_cases
   have hLift : ∀ x, delta (rootLift e x) = rootLift e (perm x) :=
     map_rootLift delta e hSigma
   have hForm : ∀ x y : Fin 4 → ℤ,
-      iform (rootLift e x) (rootLift e y) = ∑ i, ∑ j, x i * CartanMatrix.D 4 i j * y j :=
+      iform (rootLift e x) (rootLift e y) =
+        ∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * y j :=
     iform_rootLift hsl e he
-  have hCartanInv : ∀ i j, CartanMatrix.D 4 (sigma.symm i) (sigma.symm j) = CartanMatrix.D 4 i j := by
+  have hCartanInv : ∀ i j,
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (sigma.symm i) (sigma.symm j) =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j := by
     intro i j
     have h := hCartan (sigma.symm i) (sigma.symm j)
     simpa only [Equiv.apply_symm_apply] using h.symm
   have himg := image_rootLift_orbit hPsi e he
   intro gamma hg
-  have hgImage : gamma ∈ (rootLift e) '' {x | IsOrbitRoot (CartanMatrix.D 4) x} := by
+  have hgImage :
+      gamma ∈ (rootLift e) '' {x | IsOrbitRoot ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) x} :=
+        by
     exact himg.symm ▸ hg
   obtain ⟨x,hx,hgamma⟩ := hgImage
   have hlist := ofFn_mem_of_closedB d4_graph_root_list_closed hx
@@ -378,14 +410,18 @@ theorem d4_graph_root_cases
   dsimp only at hcases
   simp only [ofList_ofFn] at hcases
   change ((∀ i, perm x i = x i) ∨
-      ((∀ i, perm (perm x) i = x i) ∧ (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * perm x j) = 0) ∨
+      ((∀ i, perm (perm x) i = x i) ∧
+        (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * perm x j) = 0) ∨
       ((∀ i, perm (perm (perm x)) i = x i) ∧
-        (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * perm x j) = 0 ∧
-        (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * perm (perm x) j) = 0 ∧
-        (∑ i, ∑ j, perm x i * CartanMatrix.D 4 i j * perm (perm x) j) = 0)) ∧
+        (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * perm x j) = 0 ∧
+        (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j *
+          perm (perm x) j) = 0 ∧
+        (∑ i, ∑ j, perm x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j *
+          perm (perm x) j) = 0)) ∧
       ∃ k ∈ d4_graph_roots,
         (∀ i, perm (ofList k) i = ofList (n := 4) k i) ∧
-        (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * ofList k j) = -1 at hcases
+        (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * ofList k j) =
+          -1 at hcases
   rcases hcases with ⟨hPeriod,hNeighbour⟩
   have hResult :
       (delta (rootLift e x) = rootLift e x ∨
@@ -410,9 +446,10 @@ theorem d4_graph_root_cases
       have hFixFun : perm (ofList k) = ofList (n := 4) k := by
         funext i
         exact hfix i
-      have hk' : k ∈ orbitIter (CartanMatrix.D 4) 5 := d4_graph_roots_members_mem_orbit k hk
-      obtain ⟨y,hy,hky⟩ := mem_orbitIter (CartanMatrix.D 4) 5 hk'
-      have hkRoot : IsOrbitRoot (CartanMatrix.D 4) (ofList k) := by
+      have hk' : k ∈ orbitIter ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) 5 :=
+        d4_graph_roots_members_mem_orbit k hk
+      obtain ⟨y,hy,hky⟩ := mem_orbitIter ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) 5 hk'
+      have hkRoot : IsOrbitRoot ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) (ofList k) := by
         rw [hky,ofList_ofFn]
         exact hy
       refine ⟨rootLift e (ofList k),rootLift_mem hPsi e he hkRoot,?_,?_⟩
@@ -451,7 +488,8 @@ theorem d4_graph_root_cases_of_noninner
   have hr4 : r = 4 := hrank.symm.trans hRank
   subst hr4
   have hCartan : ∀ beta gamma : simpleRoots Psi,
-      corootPair (beta : Fin tau.rank → ℤ) gamma = CartanMatrix.D 4 (e beta) (e gamma) := by
+      corootPair (beta : Fin tau.rank → ℤ) gamma =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (e beta) (e gamma) := by
     simpa only [CFSG.LieType.Universal.Spin.cartanD_eq] using he
   exact d4_graph_root_cases hPsi (fun beta hb => hsl beta (simpleRoots_subset hb))
     e hCartan delta hiso hmaps hpos

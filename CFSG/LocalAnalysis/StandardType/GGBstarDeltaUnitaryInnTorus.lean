@@ -37,7 +37,7 @@ theorem exists_frame_torus (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hd : 
   have := Fact.mk hp
   set R := LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))
   have hR := TableBUE.center_proj_eq_bot hK hd hdq
-  have hcinj := mulAut_conj_injective hR
+  have hcinj := conj_injective_of_center_bot hR
   have hinner : ∀ e ∈ E₀, ∃ r : R, MulAut.conj r = e := by
     intro e he
     have heI := mem_conjImage_of_mem_inndiagU h (hE₀D he)

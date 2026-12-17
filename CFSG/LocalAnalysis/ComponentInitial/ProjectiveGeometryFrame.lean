@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveGeometryLattice
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,20 +16,12 @@ open Matrix Module
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem coe_inv_mul_coe (A : GL (Fin n) K) :
-    ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * (A : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-theorem coe_mul_coe_inv (A : GL (Fin n) K) :
-    (A : Matrix (Fin n) (Fin n) K) * ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
 theorem mulVecLin_bijective (A : GL (Fin n) K) :
     Function.Bijective (mulVecLin (A : Matrix (Fin n) (Fin n) K)) := by
   refine Function.bijective_iff_has_inverse.mpr
     ⟨mulVecLin ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K), fun v => ?_, fun v => ?_⟩
-  · simp only [mulVecLin_apply, mulVec_mulVec, coe_inv_mul_coe, one_mulVec]
-  · simp only [mulVecLin_apply, mulVec_mulVec, coe_mul_coe_inv, one_mulVec]
+  · simp only [mulVecLin_apply, mulVec_mulVec, unit_inv_mul, one_mulVec]
+  · simp only [mulVecLin_apply, mulVec_mulVec, unit_mul_inv, one_mulVec]
 
 @[expose] noncomputable def glOrderIso (A : GL (Fin n) K) :
     Submodule K (Fin n → K) ≃o Submodule K (Fin n → K) :=
@@ -39,19 +34,16 @@ theorem glOrderIso_apply (A : GL (Fin n) K) (W : Submodule K (Fin n → K)) :
 theorem map_mulVecLin_inv_map (A : GL (Fin n) K) (W : Submodule K (Fin n → K)) :
     (W.map (mulVecLin (A : Matrix (Fin n) (Fin n) K))).map
       (mulVecLin ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) = W := by
-  rw [← Submodule.map_comp, ← mulVecLin_mul, coe_inv_mul_coe, mulVecLin_one, Submodule.map_id]
+  rw [← Submodule.map_comp, ← mulVecLin_mul, unit_inv_mul, mulVecLin_one, Submodule.map_id]
 
 theorem map_mulVecLin_map_inv (A : GL (Fin n) K) (W : Submodule K (Fin n → K)) :
     (W.map (mulVecLin ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))).map
       (mulVecLin (A : Matrix (Fin n) (Fin n) K)) = W := by
-  rw [← Submodule.map_comp, ← mulVecLin_mul, coe_mul_coe_inv, mulVecLin_one, Submodule.map_id]
+  rw [← Submodule.map_comp, ← mulVecLin_mul, unit_mul_inv, mulVecLin_one, Submodule.map_id]
 
 theorem map_span_singleton_mulVecLin (M : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
     (K ∙ v).map (mulVecLin M) = K ∙ (M *ᵥ v) := by
   rw [Submodule.map_span, Set.image_singleton, mulVecLin_apply]
-
-theorem single_ne_zero (i : Fin n) : (Pi.single i (1 : K) : Fin n → K) ≠ 0 := fun h =>
-  one_ne_zero (Pi.single_eq_zero_iff.mp h)
 
 theorem iSup_span_single : ⨆ i : Fin n, K ∙ (Pi.single i (1 : K) : Fin n → K) = ⊤ := by
   rw [← Submodule.span_range_eq_iSup]
@@ -68,7 +60,7 @@ theorem frame_normalization (Φ : Submodule K (Fin n → K) ≃o Submodule K (Fi
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨1, Φ.trans (glOrderIso 1⁻¹), fun W => rfl, fun i => i.elim0, Subsingleton.elim _ _⟩
   have hpt : ∀ i : Fin n, ∃ v : Fin n → K, v ≠ 0 ∧ Φ (K ∙ Pi.single i 1) = K ∙ v := fun i =>
-    exists_eq_span_singleton ((finrank_orderIso Φ _).trans (finrank_span_singleton
+    exists_eq_span_of_finrank_eq_one ((finrank_orderIso Φ _).trans (finrank_span_singleton
       (single_ne_zero i)))
   choose v hv0 hv using hpt
   have hspan : ⨆ i, K ∙ v i = ⊤ := by
@@ -79,7 +71,7 @@ theorem frame_normalization (Φ : Submodule K (Fin n → K) ≃o Submodule K (Fi
     rw [Submodule.span_range_eq_iSup, hspan]
     exact Submodule.mem_top
   have h1ne : (1 : Fin n → K) ≠ 0 := fun h => one_ne_zero (congrFun h ⟨0, hn⟩)
-  obtain ⟨w, -, hw⟩ := exists_eq_span_singleton
+  obtain ⟨w, -, hw⟩ := exists_eq_span_of_finrank_eq_one
     ((finrank_orderIso Φ (K ∙ (1 : Fin n → K))).trans (finrank_span_singleton h1ne))
   obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp (hmem w)
   have ha0 : ∀ i, a i ≠ 0 := by
@@ -148,3 +140,16 @@ theorem frame_normalization (Φ : Submodule K (Fin n → K) ≃o Submodule K (Fi
 end ProjectiveGeometry
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1513Res2
+open CFSG
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem inv_mul_scalar_mul (x : GL (Fin 3) K) (u : Kˣ) :
+    x⁻¹ * GeneralLinearGroup.scalar (Fin 3) u * x = GeneralLinearGroup.scalar (Fin 3) u := by
+  rw [mul_assoc, km4_scalar_comm u x, ← mul_assoc, inv_mul_cancel, one_mul]
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1513Res2

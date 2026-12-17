@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.GoldschmidtS15223W21
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.GoldschmidtS15223Y1Main
 public import CFSG.Quasithin.EmptyFaithful.S152U22
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +31,7 @@ theorem stageLemma15222Canon_of_F4 (h2 : StageLemma15202) (h1515 : StageLemma151
   obtain ⟨t, htT, htS, hcommt, hautY⟩ :=
     hIn G T Mc M hs H hH H₁ H₂ hP B₀ hB₀ I hI hii hCh h3p hnirr Y₁ hcanon hY₁eq hY₁N hSY hq
   have hTM : T ≤ M := hData.T_le
-  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_le151 hs.qtfe.sylow hTM).2.1
+  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM).2.1
   have hST : sOf152 T Mc M B₀ ≤ T := inf_le_left
   have hrel : (sOf152 T Mc M B₀).relIndex T = 2 := c17.2.2
   have hKSle := c16.KS_le
@@ -74,14 +75,14 @@ theorem stageLemma15222Canon_of_F4 (h2 : StageLemma15202) (h1515 : StageLemma151
   have hXt' : conjSub t X = Xt := by rw [hX, hXt, conjSub_sup, hconjK₁]
   have hXN : X ≤ Subgroup.normalizer (Xt : Set G) := by
     rw [hX, hXt]
-    refine sup_le (le_normalizer_sup152 hY₁Y₁t hY₁K₂) (le_normalizer_sup152 hK₁Y₁t hK₁K₂)
+    refine sup_le (H13.Ch4.CentK.le_normalizer_sup_centKU5 hY₁Y₁t hY₁K₂) (H13.Ch4.CentK.le_normalizer_sup_centKU5 hK₁Y₁t hK₁K₂)
   have hXtN : Xt ≤ Subgroup.normalizer (X : Set G) := by
     rw [hX, hXt]
-    refine sup_le (le_normalizer_sup152 hY₁tY₁ hY₁tK₁) (le_normalizer_sup152 hK₂Y₁ hK₂K₁)
+    refine sup_le (H13.Ch4.CentK.le_normalizer_sup_centKU5 hY₁tY₁ hY₁tK₁) (H13.Ch4.CentK.le_normalizer_sup_centKU5 hK₂Y₁ hK₂K₁)
 
   have hSX : sOf152 T Mc M B₀ ≤ Subgroup.normalizer (X : Set G) := by
     rw [hX]
-    exact le_normalizer_sup152 hSY hSK₁
+    exact H13.Ch4.CentK.le_normalizer_sup_centKU5 hSY hSK₁
   have hSXt : sOf152 T Mc M B₀ ≤ Subgroup.normalizer (Xt : Set G) := by
     intro s hs
     have hs' : t⁻¹ * s * t ∈ sOf152 T Mc M B₀ := by
@@ -102,7 +103,7 @@ theorem stageLemma15222Canon_of_F4 (h2 : StageLemma15202) (h1515 : StageLemma151
     rw [conjSub_sup, hXt', hconjXt, sup_comm]
   have hTN : T ≤ Subgroup.normalizer ((X ⊔ Xt : Subgroup G) : Set G) := by
     rw [← sup_zpowers_eq_of_relIndex_two152 hST hrel htT htS]
-    exact sup_le (le_normalizer_sup152 hSX hSXt) ((Subgroup.zpowers_le).mpr htXXt)
+    exact sup_le (H13.Ch4.CentK.le_normalizer_sup_centKU5 hSX hSXt) ((Subgroup.zpowers_le).mpr htXXt)
 
   have hXSI : X ⊔ sOf152 T Mc M B₀ ≤ I := by
     rw [hX]
@@ -174,9 +175,9 @@ theorem stageLemma15222Canon_of_F4 (h2 : StageLemma15202) (h1515 : StageLemma151
     exact le_inf hK₁M hK₁H'
   apply hK₁ne
   have h1 : oTwoUpper (oTwoUpper H₁) ≤ ⊥ := by
-    rw [← oTwoUpper_eq_bot_of_isPGroup152 hT2]
+    rw [← H13.Ch4.oTwoUpper_eq_bot_of_isPGroup hT2]
     exact oTwoUpper_mono hK₁T
-  rwa [A4.oTwoUpper_oTwoUpper, le_bot_iff] at h1
+  rwa [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper', le_bot_iff] at h1
 
 theorem stageLemma15222Canon_of_stages_F4 (h2 : StageLemma15202) (h1515 : StageLemma1515CE)
     (h1521 : StageLemma15201_F4) (hN : StageNotation15209_F4) (h16 : StageLemma15216_F4)

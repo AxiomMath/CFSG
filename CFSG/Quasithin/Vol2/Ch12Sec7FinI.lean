@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -126,20 +127,6 @@ theorem inf_centralizer_conj_of_mem {D V : Subgroup G} {k : G}
       _ = k * (y * a) * k⁻¹ := by rw [h]
       _ = k * y * k⁻¹ * (k * a * k⁻¹) := by group
 
-omit [Finite G] in
-theorem map_conj_of_mem_normalizer {D : Subgroup G} {k : G}
-    (hk : k ∈ Subgroup.normalizer (D : Set G)) : D.map (MulAut.conj k).toMonoidHom = D := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hk y).1 hy
-  · intro hx
-    refine ⟨k⁻¹ * x * k, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hk) x).1 hx
-      simpa using this
-    · show k * (k⁻¹ * x * k) * k⁻¹ = x
-      group
-
 theorem isPGroup_sup_conj (h2 : Lemma12_7_2) (h22 : Lemma12_7_22) (h1222 : Stmt12_2_2)
     {T L V : Subgroup G} {t z : G} (hS : Setting1274 G T L V t z) {D : Subgroup G} {k : G}
     (hV2D : V2 T L V ≤ D) (hidx : (D ⊓ Subgroup.centralizer (V : Set G)).relIndex D = 4)
@@ -154,7 +141,7 @@ theorem isPGroup_sup_conj (h2 : Lemma12_7_2) (h22 : Lemma12_7_22) (h1222 : Stmt1
   have hidxk : (D ⊓ Subgroup.centralizer (Vk : Set G)).relIndex D = 4 := by
     have h := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj k).toMonoidHom)
       (D ⊓ Subgroup.centralizer (V : Set G)) D (MulAut.conj k).injective
-    rw [map_conj_of_mem_normalizer hkD] at h
+    rw [map_conj_eq_self hkD] at h
     rw [hVk, inf_centralizer_conj_of_mem hkD, h, hidx]
   have hle : (V2 T L V ⊓ Subgroup.centralizer (Vk : Set G)).relIndex (V2 T L V) ≤ 4 := by
     rw [Subgroup.inf_relIndex_left]

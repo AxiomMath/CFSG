@@ -21,7 +21,7 @@ private theorem oddCore_map_eq (α : MulAut X) :
   have hle : (CFSG.oddCore X).map α.toMonoidHom ≤ CFSG.oddCore X := by
     refine le_sSup ⟨Subgroup.Normal.map inferInstance _ α.surjective, ?_⟩
     rw [Subgroup.card_map_of_injective α.injective]
-    exact odd_card_oddCore X
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective α.injective])
 
 theorem nine_dvd_card_fix
@@ -62,7 +62,7 @@ theorem nine_dvd_card_fix
       exact Subgroup.commutator_mono hle hle
     exact fun q hq => h ⟨q, hq, rfl⟩
   have hZodd : ∀ z ∈ Q ⊓ O, Odd (orderOf z) := fun z hz =>
-    Odd.of_dvd_nat (odd_card_oddCore X) (Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_inf.1 hz).2)
+    Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X) (Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_inf.1 hz).2)
   set P : Subgroup X := Q ⊓ MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id X) with hP
   have hPmem : ∀ y : X ⧸ O, y ∈ P.map (proj X) ↔ y ∈ N ∧ ᾱ y = y := by
     intro y

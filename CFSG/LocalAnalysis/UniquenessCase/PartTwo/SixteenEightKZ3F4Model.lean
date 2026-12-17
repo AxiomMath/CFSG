@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKZ3Def
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKZ3F4Field
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -32,12 +33,6 @@ private lemma s16kAlpha_sq : s16kAlpha ^ 2 = s16kAlpha + 1 := by
   rw [add_assoc] at h
   exact (CharTwo.add_eq_zero (R := S16kF4)).mp h
 
-private lemma s16k_alpha_ne_zero : s16kAlpha ≠ 0 := by
-  intro h
-  have hs := s16kAlpha_spec
-  rw [h] at hs
-  exact (one_ne_zero : (1 : S16kF4) ≠ 0) (by simp at hs)
-
 private lemma s16k_one_add_alpha_ne_zero : 1 + s16kAlpha ≠ 0 := by
   intro h
   have h2 : (2 : S16kF4) = 0 := CharTwo.two_eq_zero
@@ -47,15 +42,13 @@ private lemma s16k_one_add_alpha_ne_zero : 1 + s16kAlpha ≠ 0 := by
   have h1 : (1 : S16kF4) = 0 := by linear_combination hs - h2
   exact (one_ne_zero : (1 : S16kF4) ≠ 0) h1
 
-private lemma s16k_zmod_two_eq (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
-
 private lemma s16k_emb_add_alpha_eq_zero {a b : ZMod 2}
     (h : s16kEmb a + s16kAlpha * s16kEmb b = 0) : a = 0 ∧ b = 0 := by
-  have ha : a = 0 ∨ a = 1 := s16k_zmod_two_eq a
-  have hb : b = 0 ∨ b = 1 := s16k_zmod_two_eq b
+  have ha : a = 0 ∨ a = 1 := zmod2_cases a
+  have hb : b = 0 ∨ b = 1 := zmod2_cases b
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
   · exact ⟨rfl, rfl⟩
-  · exact absurd (by simpa [map_zero, map_one, mul_one] using h) s16k_alpha_ne_zero
+  · exact absurd (by simpa [map_zero, map_one, mul_one] using h) s16kAlpha_ne_zero
   · exact absurd (by simp at h) (one_ne_zero : (1 : S16kF4) ≠ 0)
   · exact absurd (by simpa [map_one, mul_one] using h) s16k_one_add_alpha_ne_zero
 

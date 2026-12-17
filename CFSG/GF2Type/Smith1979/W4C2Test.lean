@@ -1,10 +1,11 @@
 module
 
 public import CFSG.GF2Type.Smith1979.W4C2Model
-public import Certificates.Certificate330390
 import CFSG.GF2Type.Smith1979.W4C2TestN
 import CFSG.GF2Type.Smith1979.W4C2TestM
 public import CFSG.LargeExtraspecial.Types
+import Certificates.Kernel.W4C2.Final
+public import CFSG.GF2Type.Smith1979.W4C2Check
 
 public section
 
@@ -25,7 +26,7 @@ theorem localTest_model {b : Vm} (hb0 : b ≠ 0) (hbq : q0 b = 0)
     (hcard : Nat.card L * 2 ^ (finrank (ZMod 2) D + 1) = 2 ^ 8)
     (hfaith : finrank (ZMod 2) D = 4 → ∀ ℓ ∈ L, (∀ v ∈ D, ℓ v = v) → ℓ = 1) :
     (b ∈ Nsub ∨ b ∈ Nssub) ∧ ∀ ℓ ∈ L, ℓ ≠ 1 → IsTypeA q0 ℓ 2 := by
-  have hchk := Certificates.certificate330390
+  have hchk := CertificateChecks.KernelW4C2.chk_true
   obtain ⟨hv, ho, -, -⟩ := LocalTest.chk_parts hchk
   obtain ⟨E, hE, hcase⟩ := LocalTest.exists_conj_rep hv ho hb0 hbq
   have H : LocalTest.Hyp b L D :=

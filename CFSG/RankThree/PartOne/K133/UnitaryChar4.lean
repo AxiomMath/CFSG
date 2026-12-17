@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K133.ProjUnip4
 public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.RankThree.PartOne.K133.InnerRed
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -160,7 +161,7 @@ theorem goodRes_statedProj_su_four_char {K : Type} [Field K] [Finite K] {ℓ f :
       E ≤ ComponentClassification.OuterAutomorphisms.inner (StatedProj (StatedSU 4 (ℓ ^ f) K))) :
     GoodRes ℓ (StatedProj (StatedSU 4 (ℓ ^ f) K)) := by
   have hZ : Subgroup.center (StatedProj (StatedSU 4 (ℓ ^ f) K)) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian hne
+    center_eq_bot_of_nonabelian hne
   refine goodRes_of_inner_noConfig_el (Fact.out : ℓ.Prime) hZ hOut ?_
   intro C hC hCc Kb hKs hKn hpKb hall
   exact statedProj_four_no_config' h5 (ι := Fin 4) (by simp) (StatedSU 4 (ℓ ^ f) K)

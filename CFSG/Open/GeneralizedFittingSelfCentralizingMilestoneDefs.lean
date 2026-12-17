@@ -35,3 +35,22 @@ theorem genFittingFStar.eq_sup (G : Type*) [Group G] :
 attribute [eqns genFittingFStar.eq_sup] genFittingFStar
 
 end CFSG.Open
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.MFMuZ2
+open CFSG
+open CFSG.Open
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot [IsSimpleGroup ↥(genFittingFStar X)]
+    (hnab : ∃ a b : genFittingFStar X, a * b ≠ b * a) :
+    Subgroup.center ↥(genFittingFStar X) = ⊥ := by
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥(genFittingFStar X)) with
+    h | h
+  · exact h
+  · obtain ⟨a, b, hab⟩ := hnab
+    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm hab
+
+end CFSG.ClassicalInvolution.Q3.TL4.MFMuZ2

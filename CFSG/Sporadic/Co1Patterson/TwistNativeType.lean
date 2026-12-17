@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Co1Patterson.TwistNativeBasis
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridgeBase
 public import CFSG.Sporadic.Co1Patterson.NativeSetting
+import Certificates.Kernel.Co1B.C21141
 
 public section
 
@@ -14,8 +15,6 @@ namespace CFSG.Sporadic.Co1Patterson.TwistNative
 open Subgroup CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1Schreier CFSG.LargeExtraspecial
 open CFSG.Blueprint (NativeSporadic.Co1)
 open CFSG.EvenSmallLie.OmegaEight (vecK ind)
-
-theorem card_zmod_two : Nat.card (ZMod 2) = 2 := by simp
 
 @[expose] noncomputable def bv (c : ℕ) : Fin 8 → ZMod 2 := plusCoords.symm (vecK (ZMod 2) c)
 
@@ -50,11 +49,6 @@ theorem ind_eq_zero_iff (b : Bool) : ind (ZMod 2) b = 0 ↔ b = false := by
 
 theorem ind_eq_one_iff (b : Bool) : ind (ZMod 2) b = 1 ↔ b = true := by
   cases b <;> simp [ind]
-
-theorem zmod_two_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  fin_cases x
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 theorem bv_eq_sum (c : ℕ) : bv c = ∑ k : Fin 8, ind (ZMod 2) (c.testBit k) • Pi.single k 1 := by
   funext i
@@ -172,7 +166,7 @@ theorem yFormOK_parts : ∀ c < 256,
       !CFSG.EvenSmallLie.OmegaEight.qNat c) ∧
     ∀ i < 8, ((Native.mul (yprodRow c) (yRow ((i + 4) % 8)) ==
       Native.mul (yRow ((i + 4) % 8)) (yprodRow c)) = !c.testBit i) := by
-  have h := tw_yForm_check
+  have h := CertificateChecks.KernelCo1B.tw_yForm
   simp only [yFormOK, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -217,15 +211,37 @@ theorem yprodG_sq_eq_one_iff {c : ℕ} (hc : c < 256) :
     yprodG c * yprodG c = 1 ↔ CFSG.EvenSmallLie.OmegaEight.qNat c = false := by
   rw [← bool_eq_not_iff (yFormOK_parts c hc).1,
     rows_beq_iff ((rep_yprodG c).mul (rep_yprodG c)) MRep.one
-      (valid_mul (dagOK_parts.2.2.2.1 c hc) (dagOK_parts.2.2.2.1 c hc)) validRows_one]
+      (validRows_mul (dagOK_parts.2.2.2.1 c hc) (dagOK_parts.2.2.2.1 c hc)) validRows_one]
 
 theorem yprodG_comm_iff {c i : ℕ} (hc : c < 256) (hi : i < 8) :
     yprodG c * yG ((i + 4) % 8) = yG ((i + 4) % 8) * yprodG c ↔ c.testBit i = false := by
   have hv := dagOK_parts.2.2.1 ((i + 4) % 8) (Nat.mod_lt _ (by norm_num))
   rw [← bool_eq_not_iff ((yFormOK_parts c hc).2 i hi),
     rows_beq_iff ((rep_yprodG c).mul (rep_yG _)) ((rep_yG _).mul (rep_yprodG c))
-      (valid_mul (dagOK_parts.2.2.2.1 c hc) hv) (valid_mul hv (dagOK_parts.2.2.2.1 c hc))]
+      (validRows_mul (dagOK_parts.2.2.2.1 c hc) hv) (validRows_mul hv (dagOK_parts.2.2.2.1 c hc))]
 
 end Embed
+
+end CFSG.Sporadic.Co1Patterson.TwistNative
+
+end
+
+namespace CFSG.Sporadic.Co1Patterson.TwistNative
+open Subgroup
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Blueprint (NativeSporadic.Co1)
+
+public theorem rep_w_row : MRep (yRow 0) (centEmb (yH 0)) := by
+  rw [centEmb_yH]
+  exact rep_yG 0
+
+end CFSG.Sporadic.Co1Patterson.TwistNative
+
+namespace CFSG.Sporadic.Co1Patterson.TwistNative
+
+public theorem yH_zero_sq : yH 0 * yH 0 = 1 := by
+  apply centEmb_injective
+  rw [map_mul, centEmb_yH, map_one, ← yprodG_two_pow (show 0 < 8 by norm_num), pow_zero]
+  exact (yprodG_sq_eq_one_iff (by norm_num)).2 rfl
 
 end CFSG.Sporadic.Co1Patterson.TwistNative

@@ -13,25 +13,10 @@ open CFSG.Quasithin CFSG.Open
 
 variable {W : Type*} [CommGroup W] {Ls : Subgroup (MulAut W)} {x : MulAut W}
 
-theorem commV_stable (hx : x ∈ Subgroup.normalizer (Ls : Set (MulAut W))) {u : W}
-    (hu : u ∈ commV Ls) : x u ∈ commV Ls := by
-  induction hu using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨l, hl, v, rfl⟩ := hw
-    refine Subgroup.subset_closure ⟨x * l * x⁻¹, (Subgroup.mem_normalizer_iff.1 hx l).1 hl, x v, ?_⟩
-    simp [MulAut.mul_apply]
-  | one => simp
-  | mul a b _ _ ha hb =>
-    rw [map_mul]
-    exact (commV Ls).mul_mem ha hb
-  | inv a _ ha =>
-    rw [map_inv]
-    exact (commV Ls).inv_mem ha
-
 theorem commV_iff (hx : x ∈ Subgroup.normalizer (Ls : Set (MulAut W))) (u : W) :
     u ∈ commV Ls ↔ x u ∈ commV Ls := by
-  refine ⟨commV_stable hx, fun h => ?_⟩
-  have := commV_stable (inv_mem hx) h
+  refine ⟨commV_apply_mem_of_mem_normalizer hx, fun h => ?_⟩
+  have := commV_apply_mem_of_mem_normalizer (inv_mem hx) h
   simpa using this
 
 theorem fixV_iff (hx : x ∈ Subgroup.normalizer (Ls : Set (MulAut W))) (v : W) :

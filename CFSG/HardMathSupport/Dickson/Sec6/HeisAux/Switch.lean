@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.Pair
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -50,7 +53,7 @@ theorem switch_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 +
     (hcomm : (u0 : Matrix (Fin 3) (Fin 3) K) * u1 = z • ((u1 : Matrix (Fin 3) (Fin 3) K) * u0))
     (h30 : (u0 : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1)
     (h31 : (u1 : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1) : GenP A := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have hz3 : z ^ 3 = 1 := by linear_combination (z - 1) * hz
   have hz0 : z ≠ 0 := by rintro rfl; simp at hz
   have hz1 : z ≠ 1 := fun h => by
@@ -180,7 +183,7 @@ theorem switch_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 +
     have hfix : σ lam = lam := by
       by_cases hl1 : lam = 1
       · rw [hl1, map_one]
-      · obtain ⟨c, -, hcl⟩ := exists_good_code hω (cube_root_nontrivial hl3 hl1)
+      · obtain ⟨c, -, hcl⟩ := exists_good_code hω (kds_quad hl3 hl1)
         rw [← hcl]
         exact ev_fixed hσω c
     apply hz1
@@ -188,7 +191,7 @@ theorem switch_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 +
     exact mul_right_cancel₀ hlam0 (by rw [one_mul]; exact hlam)
   have hcard : Nat.card A' = 27 := by
     rw [hA', Subgroup.card_map_of_injective (MulAut.conj τ).injective, hA27]
-  exact GenP_of_conj τ A (good_gen hK hσ hω hσω (isElemAbelian_map _ hAel) hcard hf' z (lam ^ 3)
-    hz hzσ (cube_root_nontrivial hμ3 hμ1) hlam3σ g0 g1 hg0rat hg1rat hg0cube hg1cube hcomm' hd hC)
+  exact GenP_of_conj τ A (good_gen hK hσ hω hσω (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hAel) hcard hf' z (lam ^ 3)
+    hz hzσ (kds_quad hμ3 hμ1) hlam3σ g0 g1 hg0rat hg1rat hg0cube hg1cube hcomm' hd hC)
 
 end CFSG.HardMathSupport.Dickson.Sec6.Heis

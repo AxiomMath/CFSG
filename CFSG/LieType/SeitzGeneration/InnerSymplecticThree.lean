@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.SpBlockPlanes
 public import CFSG.LieType.SeitzGeneration.InnerSymplectic
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -110,14 +111,6 @@ theorem exists_planeGen_of_model {K P : Type*} [Group K] [Group P] {p : ℕ}
     · rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
       exact hk.symm
 
-theorem three_dvd_sq_sub_one {N : ℕ} (h : ¬ 3 ∣ N) : 3 ∣ N ^ 2 - 1 := by
-  have h1 : N ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod]
-    have : N % 3 = 1 ∨ N % 3 = 2 := by omega
-    rcases this with h2 | h2 <;> simp [h2]
-  have := Nat.sub_mod_eq_zero_of_mod_eq (show N ^ 2 % 3 = 1 % 3 by simpa using h1)
-  exact Nat.dvd_of_mod_eq_zero this
-
 theorem innerEx_psp_model {d : TauCeti.ValidLieTypeIndex} {r ℓ f p : ℕ} {K : Type} [Field K]
     (e : Cat d ≃* StatedProj (StatedSp r K)) (hℓ : ℓ.Prime)
     (hK : Nat.card K = ℓ ^ f) (hr : 3 ≤ r) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -169,7 +162,7 @@ theorem innerEx_symplecticHigh_three :
   · have hq : 3 ≠ q.p := by simpa using hpd
     have hpq : 3 ∣ Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) ^ 2 - 1 := by
       rw [CFSG.RankThree.PartOne.CTP.card_fixedField_B r q hv]
-      refine three_dvd_sq_sub_one fun h => hq ?_
+      refine rest_three_dvd_sq_sub_one fun h => hq ?_
       exact ((Nat.prime_dvd_prime_iff_eq Nat.prime_three q.prime_p).1
         (Nat.prime_three.dvd_of_dvd_pow h))
     exact innerEx_psp_model (d := ⟨.B r q, hv⟩)
@@ -180,7 +173,7 @@ theorem innerEx_symplecticHigh_three :
     have hr3 : 3 ≤ r := hrange.1
     have hpq : 3 ∣ Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩) ^ 2 - 1 := by
       rw [card_fixedField_C r q hv]
-      refine three_dvd_sq_sub_one fun h => hq ?_
+      refine rest_three_dvd_sq_sub_one fun h => hq ?_
       exact ((Nat.prime_dvd_prime_iff_eq Nat.prime_three q.prime_p).1
         (Nat.prime_three.dvd_of_dvd_pow h))
     exact innerEx_psp_model (d := ⟨.C r q, hv⟩)

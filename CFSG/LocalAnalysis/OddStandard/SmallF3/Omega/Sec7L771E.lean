@@ -42,14 +42,8 @@ private theorem sec7l771_perm_W {p₀ : Fin 5} {σ : Equiv.Perm (Fin 5)} (hσ : 
     {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hv0 : v p₀ = 0) :
     IsEvenVec (permVec σ v) ∧ permVec σ v p₀ = 0 := by
   have hsym : σ.symm p₀ = p₀ := by rw [Equiv.symm_apply_eq, hσ]
-  refine ⟨sec7l77_even_permVec σ hv, ?_⟩
+  refine ⟨permVec_even σ hv, ?_⟩
   simp only [permVec, Function.comp_apply, hsym, hv0]
-
-private theorem sec7l771_even_add {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at hv hw ⊢
-  simp only [Pi.add_apply, Finset.sum_add_distrib]
-  rw [hv, hw, add_zero]
 
 variable {N B : Subgroup G} {φ : (Fin 5 → ZMod 2) → G}
 
@@ -59,7 +53,7 @@ private def sec7l771_E (h : Sec7E16Act N B φ) (p₀ : Fin 5) : Subgroup G where
   mul_mem' := by
     rintro x y ⟨v, hv, hv0, hx⟩ ⟨w, hw, hw0, hy⟩
     rw [← hx, ← hy]
-    exact ⟨v + w, sec7l771_even_add hv hw, by simp [Pi.add_apply, hv0, hw0], h.add hv hw⟩
+    exact ⟨v + w, kl_even_add hv hw, by simp [Pi.add_apply, hv0, hw0], h.add hv hw⟩
   inv_mem' := by
     rintro x ⟨v, hv, hv0, hx⟩
     rw [← hx]
@@ -106,8 +100,8 @@ private theorem sec7l771_E_normalizes (h : Sec7E16Act N B φ) (p₀ : Fin 5) {x 
   intro y
   have hσ' : ∀ v, IsEvenVec v → x⁻¹ * φ v * x = φ (permVec σ⁻¹ v) := by
     intro v hv
-    have h1 := hσ (permVec σ⁻¹ v) (sec7l77_even_permVec σ⁻¹ hv)
-    rw [sec7l77_permVec_mul, mul_inv_cancel, sec7l77_permVec_one] at h1
+    have h1 := hσ (permVec σ⁻¹ v) (permVec_even σ⁻¹ hv)
+    rw [sec7l77_permVec_mul, mul_inv_cancel, permVec_one] at h1
     calc x⁻¹ * φ v * x = x⁻¹ * (x * φ (permVec σ⁻¹ v) * x⁻¹) * x := by rw [h1]
       _ = φ (permVec σ⁻¹ v) := by group
   constructor
@@ -119,8 +113,8 @@ private theorem sec7l771_E_normalizes (h : Sec7E16Act N B φ) (p₀ : Fin 5) {x 
     have hsym : (σ⁻¹).symm p₀ = p₀ := by
       show σ p₀ = p₀
       exact hp
-    refine ⟨permVec σ⁻¹ v, sec7l77_even_permVec σ⁻¹ hv,
-      by simpa [permVec, hsym] using hv0, ?_⟩
+    refine ⟨permVec σ⁻¹ v, permVec_even σ⁻¹ hv,
+      by simpa [permVec, hsym, hp] using hv0, ?_⟩
     rw [← hσ' v hv, hvφ]
     group
 
@@ -130,7 +124,7 @@ private theorem sec7l771_cent_z_act (h : Sec7E16Act N B φ) {p₀ : Fin 5} {x : 
       σ p₀ = p₀ := by
   refine ⟨h.rho ⟨x, hx⟩, fun v hv => h.rho_spec ⟨x, hx⟩ hv, ?_⟩
   apply sec7l771_ind_fix
-  apply h.inj (sec7l77_even_permVec _ (sec7l771_ind_even p₀)) (sec7l771_ind_even p₀)
+  apply h.inj (permVec_even _ (sec7l771_ind_even p₀)) (sec7l771_ind_even p₀)
   rw [← h.rho_spec ⟨x, hx⟩ (sec7l771_ind_even p₀), hxz]
   group
 
@@ -150,7 +144,7 @@ private theorem sec7l771_comm_form (h : Sec7E16Act N B φ) {u : Fin 5 → ZMod 2
     have h2 : (φ u) ^ 2 = 1 := h.elem.1.2 (φ u) hmem
     rw [pow_two] at h2
     exact inv_eq_of_mul_eq_one_right h2
-  rw [h.add hu (sec7l77_even_permVec σ hu), hinv, ← hσ u hu]
+  rw [h.add hu (permVec_even σ hu), hinv, ← hσ u hu]
 
 theorem sec7l771_E_exists [Finite G] {P : Subgroup G} (h : Sec7E16Act N B φ)
     (hP : IsSylow2Of P N) {z : G} (hz : z ∈ B) (hz1 : z ≠ 1)
@@ -192,8 +186,8 @@ theorem sec7l771_E_exists [Finite G] {P : Subgroup G} (h : Sec7E16Act N B φ)
     · rw [← hzφ]
       exact sec7l771_comm_z h hν₂act hσ₂p
     · rw [hvsum,
-        h.add (sec7l771_even_add hu₁ (sec7l77_even_permVec σ₁ hu₁))
-          (sec7l771_even_add hu₂ (sec7l77_even_permVec σ₂ hu₂)),
+        h.add (kl_even_add hu₁ (permVec_even σ₁ hu₁))
+          (kl_even_add hu₂ (permVec_even σ₂ hu₂)),
         sec7l771_comm_form h hu₁ hν₁act, sec7l771_comm_form h hu₂ hν₂act]
   · refine ⟨ν₀, hν₀N, hν₀3, ?_, ?_, ?_, ?_⟩
     · intro h1
@@ -202,14 +196,14 @@ theorem sec7l771_E_exists [Finite G] {P : Subgroup G} (h : Sec7E16Act N B φ)
       have hact := hν₀act v hv
       rw [h1] at hact
       simp only [one_mul, inv_one, mul_one] at hact
-      exact (h.inj hv (sec7l77_even_permVec σ₀ hv) hact).symm
+      exact (h.inj hv (permVec_even σ₀ hv) hact).symm
     · rw [← hzφ]
       exact sec7l771_comm_z h hν₀act hσ₀p
     · exact sec7l771_E_normalizes h p₀ hν₀N hν₀act hσ₀p
     · rintro e ⟨v, hv, hv0, he⟩ hec
       rw [← he] at hec ⊢
       have hfix : permVec σ₀ v = v := by
-        refine h.inj (sec7l77_even_permVec σ₀ hv) hv ?_
+        refine h.inj (permVec_even σ₀ hv) hv ?_
         rw [← hν₀act v hv, hec]
         group
       rcases hσ₀fix v hv hv0 hfix with h0 | hind

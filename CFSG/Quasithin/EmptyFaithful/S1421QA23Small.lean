@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.Quasithin.Background.A312SporShapes
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -10,28 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 namespace QA23
-
-theorem card_dvd_factorial_index {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    {P : Subgroup Q} (hP : P ≠ ⊤) : Nat.card Q ∣ (P.index).factorial := by
-  let f : Q →* Equiv.Perm (Q ⧸ P) := MulAction.toPermHom Q (Q ⧸ P)
-  have hker : f.ker = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal f.ker with h | h
-    · exact h
-    · exfalso
-      apply hP
-      rw [eq_top_iff]
-      intro g _
-      have hg : g ∈ f.ker := by rw [h]; trivial
-      have h1 : f g (QuotientGroup.mk 1) = QuotientGroup.mk 1 := by
-        rw [MonoidHom.mem_ker] at hg
-        rw [hg]
-        rfl
-      have h2 : (QuotientGroup.mk (g * 1) : Q ⧸ P) = QuotientGroup.mk 1 := h1
-      rw [mul_one, QuotientGroup.eq, mul_one] at h2
-      simpa using P.inv_mem h2
-  have hinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).mp hker
-  have := Subgroup.card_dvd_of_injective f hinj
-  rwa [Nat.card_perm, ← Subgroup.index_eq_card] at this
 
 theorem sixty_le_card_of_perfect {Q : Type} [Group Q] [Finite Q] {K : Subgroup Q}
     (hK : ⁅K, K⁆ = K) (hne : K ≠ ⊥) : 60 ≤ Nat.card K := by
@@ -69,23 +49,6 @@ theorem exists_overgroup_bar {X : Type} [Group X] [Finite X] (hXq : CFSG.IsQuasi
   rw [hperf, top_le_iff] at hcomm
   exact hcomm
 
-theorem pow_eq_of_mul_odd {k a i c : ℕ} (hi : i % 2 = 1) (hc : c % 2 = 1)
-    (h : 2 ^ k * i = 2 ^ a * c) : k = a := by
-  rcases lt_trichotomy k a with hka | hka | hka
-  · exfalso
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hka
-    have h2 : 2 ^ k * i = 2 ^ k * (2 ^ (d + 1) * c) := by rw [h]; ring
-    have h3 := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    have : 2 ∣ i := by rw [h3]; exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
-    omega
-  · exact hka
-  · exfalso
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hka
-    have h2 : 2 ^ a * (2 ^ (d + 1) * i) = 2 ^ a * c := by rw [← h]; ring
-    have h3 := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    have : 2 ∣ c := by rw [← h3]; exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
-    omega
-
 theorem card_eq_of_isSylowTwoOf_top {Q : Type} [Group Q] [Finite Q] {U : Subgroup Q}
     (hU : IsSylowTwoOf U ⊤) {a c : ℕ} (hc : c % 2 = 1) (hQ : Nat.card Q = 2 ^ a * c) :
     Nat.card U = 2 ^ a := by
@@ -103,7 +66,7 @@ theorem overgroup_numbers {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q] {P K
     60 ≤ Nat.card P ∧ Nat.card Q = Nat.card P * P.index ∧ P.index ≠ 1 ∧
       Nat.card Q ∣ (P.index).factorial ∧ Nat.card U ∣ Nat.card P := by
   refine ⟨hK60.trans (Subgroup.card_le_of_le hKP), (Subgroup.card_mul_index P).symm, ?_,
-    card_dvd_factorial_index hP, Subgroup.card_dvd_of_le hUP⟩
+    H13.U3.GC137.SQ.card_dvd_factorial_index hP, Subgroup.card_dvd_of_le hUP⟩
   intro h1
   exact hP (Subgroup.index_eq_one.mp h1)
 

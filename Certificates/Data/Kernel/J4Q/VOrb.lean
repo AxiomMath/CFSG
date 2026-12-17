@@ -68,3 +68,11 @@ open CFSG.KC.Loop CFSG.KC.LQT.Syl
 end CFSG.KC.J4Q
 
 end
+
+namespace CFSG.KC.J4Q
+
+public theorem headK_drop (n : Nat) (l : List Nat) : headK (l.drop n) = l.getD n 0 := by
+  rw [List.getD_eq_getElem?_getD, ← List.head?_drop]
+  cases l.drop n <;> rfl
+
+end CFSG.KC.J4Q

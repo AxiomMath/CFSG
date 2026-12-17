@@ -6,21 +6,19 @@ import CFSG.Certificates.Kernel.Fi22LH.Prim
 import CFSG.Certificates.Kernel.Spor.TabWords
 import CFSG.Certificates.Kernel.Fi22LH.Loops
 import Mathlib.Data.Fintype.Card
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
 namespace CFSG.KS.Fi22LH
 
 open CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.KC.Enum
-
-theorem get!_push_lt {α : Type} [Inhabited α] (xs : Array α) (x : α) {i : Nat}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-theorem get!_push_eq {α : Type} [Inhabited α] (xs : Array α) (x : α) :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
 
 theorem get!_set! {α : Type} [Inhabited α] (xs : Array α) {i j : Nat} (_hi : i < xs.size)
     (hj : j < xs.size) (v : α) : (xs.set! i v)[j]! = if i = j then v else xs[j]! := by
@@ -29,9 +27,6 @@ theorem get!_set! {α : Type} [Inhabited α] (xs : Array α) {i j : Nat} (_hi : 
   · subst e
     rw [ite_eq_left rfl, Array.getElem_setIfInBounds_self]
   · rw [ite_eq_right e, Array.getElem_setIfInBounds_ne hj e, getElem!_pos xs j hj]
-
-theorem size_set! {α : Type} (xs : Array α) (i : Nat) (v : α) : (xs.set! i v).size = xs.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
 
 theorem ofNat_ne_none32 {v : Nat} (hv : v < 2 ^ 32 - 1) : UInt32.ofNat v ≠ none32 := by
   intro e
@@ -47,13 +42,13 @@ theorem ap_ofNat {t : Table} {k v : Nat} (h : t[k]! = UInt32.ofNat v) (hv : v < 
 
 theorem hitT_zero (par lab : Nat → Nat) (h l px : Nat) : hitT par lab h l px 0 = 0 := by
   unfold hitT
-  rw [beq_true rfl]
+  rw [beq_t rfl]
 
 theorem hitT_spec {par lab : Nat → Nat} {h l px m : Nat} (hne : hitT par lab h l px m ≠ 0) :
     (px < m ∧ hitT par lab h l px m = m) ∨
       (px = m ∧ par m = h ∧ lab m = l ∧ hitT par lab h l px m = m + 1) := by
   revert hne
-  simp only [hitT, nIf_eq, Nat.beq_eq, Nat.blt_eq]
+  simp only [hitT, KC.SlpM.chk_nIf, Nat.beq_eq, Nat.blt_eq]
   split_ifs <;> omega
 
 @[expose] def TInv (n : Nat) (pts pos par lab : Nat → Nat) (m : Nat)
@@ -159,19 +154,19 @@ theorem treeBFS_eq_of {n root nl N none : Nat} {letters : Array Table}
         Array.ofFn (n := N) fun k => UInt32.ofNat (par k.val),
         Array.ofFn (n := N) fun k => UInt32.ofNat (lab k.val)⟩ := by
   unfold posK at hpos
-  rw [bAnd_eq, Bool.and_eq_true] at hpos
+  rw [KC.C690.gcBA, Bool.and_eq_true] at hpos
   obtain ⟨hp1, hp2⟩ := hpos
   have hP1 : ∀ k < N, pos (pts k) = k := fun k hk => Nat.eq_of_beq_eq_true (allN_iff.1 hp1 k hk)
   have hP2 : ∀ x < n, pos x = none ∨ (pos x < N ∧ pts (pos x) = x) := by
     intro x hx
     have := allN_iff.1 hp2 x hx
-    rw [strictB_eq, bIf_eq] at this
+    rw [KC.C690.gcSB, ON.bIfE] at this
     by_cases e : pos x = none
     · exact Or.inl e
-    · rw [beq_false e, ite_eq_right (by simp), bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
+    · rw [nbeqF e, ite_eq_right (by simp), KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
       exact Or.inr this
   unfold bfsT at hbfs
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
+  rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
     foldUp_eq] at hbfs
   obtain ⟨hpar0, hlab0, hfold⟩ := hbfs
   let H : Nat → Nat → Nat → Nat := fun h l m => hitT par lab h l (pos (img h l)) m
@@ -183,7 +178,7 @@ theorem treeBFS_eq_of {n root nl N none : Nat} {letters : Array Table}
     change (List.range N).foldl (fun m h => S h m) 1 = _
     congr 1
     funext m h
-    simp only [S, H, nIf_eq, Nat.blt_eq, foldUp_eq]
+    simp only [S, H, KC.SlpM.chk_nIf, Nat.blt_eq, foldUp_eq]
   have hC_succ : ∀ h, C (h + 1) = S h (C h) := fun h => by
     simp only [C, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
   have hN : 0 < N := by
@@ -372,18 +367,18 @@ theorem bfsT_facts {n nl N none : Nat} {img : Nat → Nat → Nat} {pts pos par 
     (∀ h < N, ∀ l < nl, pos (img h l) < N ∧ pts (pos (img h l)) = img h l) ∧
       ∀ k, 0 < k → k < N → par k < k ∧ lab k < nl ∧ img (par k) (lab k) = pts k := by
   unfold posK at hpos
-  rw [bAnd_eq, Bool.and_eq_true] at hpos
+  rw [KC.C690.gcBA, Bool.and_eq_true] at hpos
   obtain ⟨hp1, hp2⟩ := hpos
   have hP2 : ∀ x < n, pos x = none ∨ (pos x < N ∧ pts (pos x) = x) := by
     intro x hx
     have := allN_iff.1 hp2 x hx
-    rw [strictB_eq, bIf_eq] at this
+    rw [KC.C690.gcSB, ON.bIfE] at this
     by_cases e : pos x = none
     · exact Or.inl e
-    · rw [beq_false e, ite_eq_right (by simp), bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
+    · rw [nbeqF e, ite_eq_right (by simp), KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
       exact Or.inr this
   unfold bfsT at hbfs
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
+  rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
     foldUp_eq] at hbfs
   obtain ⟨-, -, hfold⟩ := hbfs
   let H : Nat → Nat → Nat → Nat := fun h l m => hitT par lab h l (pos (img h l)) m
@@ -395,7 +390,7 @@ theorem bfsT_facts {n nl N none : Nat} {img : Nat → Nat → Nat} {pts pos par 
     change (List.range N).foldl (fun m h => S h m) 1 = _
     congr 1
     funext m h
-    simp only [S, H, nIf_eq, Nat.blt_eq, foldUp_eq]
+    simp only [S, H, KC.SlpM.chk_nIf, Nat.blt_eq, foldUp_eq]
   have hC_succ : ∀ h, C (h + 1) = S h (C h) := fun h => by
     simp only [C, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
   have hH0 : ∀ h l, H h l 0 = 0 := fun h l => hitT_zero _ _ _ _ _
@@ -542,9 +537,6 @@ theorem ap_ofFn {n k : Nat} {g : Nat → UInt32} (hk : k < n) :
   unfold ap
   rw [getElem!_pos _ k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
 
-theorem toNat_ofNat32 {v : Nat} (hv : v < 2 ^ 32) : (UInt32.ofNat v).toNat = v := by
-  rw [UInt32.toNat_ofNat', Nat.mod_eq_of_lt hv]
-
 theorem treeOK_of {n root nl N none : Nat} {letters : Array Table}
     {img : Nat → Nat → Nat} {pts pos par lab : Nat → Nat} (hn : n < 2 ^ 32) (hnl : nl < 2 ^ 32)
     (hnone : N ≤ none) (hnone32 : none < 2 ^ 32 - 1) (hroot_lt : root < n)
@@ -562,24 +554,24 @@ theorem treeOK_of {n root nl N none : Nat} {letters : Array Table}
   obtain ⟨hcl, htr⟩ := bfsT_facts hnone hpos hbfs himg'
   have hP1 : ∀ k < N, pos (pts k) = k := by
     unfold posK at hpos
-    rw [bAnd_eq, Bool.and_eq_true] at hpos
+    rw [KC.C690.gcBA, Bool.and_eq_true] at hpos
     exact fun k hk => Nat.eq_of_beq_eq_true (allN_iff.1 hpos.1 k hk)
   have hapPos : ∀ x < n, pos x < N → ap (Array.ofFn (n := n) fun x =>
       if pos x.val = none then none32 else UInt32.ofNat (pos x.val)) x = pos x := by
     intro x hx hlt
     rw [ap_ofFn (g := fun x => if pos x = none then none32 else UInt32.ofNat (pos x)) hx,
-      ite_eq_right (by omega), toNat_ofNat32 (by omega)]
+      ite_eq_right (by omega), toNat_ofNat_lt (by omega)]
   have hapPts : ∀ k < N, ap (Array.ofFn (n := N) fun k => UInt32.ofNat (pts k.val)) k = pts k :=
     fun k hk => by
-      rw [ap_ofFn (g := fun k => UInt32.ofNat (pts k)) hk, toNat_ofNat32 (by have := hpts k hk; omega)]
+      rw [ap_ofFn (g := fun k => UInt32.ofNat (pts k)) hk, toNat_ofNat_lt (by have := hpts k hk; omega)]
   have hapPar : ∀ k < N, 0 < k → ap (Array.ofFn (n := N) fun k => UInt32.ofNat (par k.val)) k =
       par k := fun k hk hk0 => by
     rw [ap_ofFn (g := fun k => UInt32.ofNat (par k)) hk,
-      toNat_ofNat32 (by have := (htr k hk0 hk).1; omega)]
+      toNat_ofNat_lt (by have := (htr k hk0 hk).1; omega)]
   have hapLab : ∀ k < N, 0 < k → ap (Array.ofFn (n := N) fun k => UInt32.ofNat (lab k.val)) k =
       lab k := fun k hk hk0 => by
     rw [ap_ofFn (g := fun k => UInt32.ofNat (lab k)) hk,
-      toNat_ofNat32 (by have := (htr k hk0 hk).2.1; omega)]
+      toNat_ofNat_lt (by have := (htr k hk0 hk).2.1; omega)]
   have hall : ∀ f : Nat → Bool, (Array.range nl).all f = true ↔ ∀ l < nl, f l = true := by
     intro f
     rw [Array.all_eq_true]

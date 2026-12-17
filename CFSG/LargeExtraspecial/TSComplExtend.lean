@@ -3,6 +3,13 @@ module
 public import CFSG.LargeExtraspecial.TSComplements
 public import CFSG.LargeExtraspecial.OrthoF2Eichler
 public import CFSG.LargeExtraspecial.OrthoF2Alt
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -18,11 +25,6 @@ open CFSG.RankThree.OrthogonalInvolutions
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [FiniteDimensional (ZMod 2) E]
   {q : QuadraticForm (ZMod 2) E}
-
-omit [FiniteDimensional (ZMod 2) E] in
-private theorem polar_eq_zero_of_forall_q_eq_zero {U : Submodule (ZMod 2) E}
-    (hU : ∀ u ∈ U, q u = 0) {u v : E} (hu : u ∈ U) (hv : v ∈ U) : polar q u v = 0 :=
-  (LinearMap.BilinForm.mem_orthogonal_iff.mp (le_orthogonal_of_totallySingular hU hv)) u hu
 
 theorem exists_extend_of_inf_eq_bot (hq : q.polarBilin.Nondegenerate) {U Y : Submodule (ZMod 2) E}
     (_hUU : LinearMap.BilinForm.orthogonal q.polarBilin U = U) (hU : ∀ u ∈ U, q u = 0)
@@ -51,13 +53,13 @@ theorem exists_extend_of_inf_eq_bot (hq : q.polarBilin.Nondegenerate) {U Y : Sub
     rwa [hYU, Submodule.mem_bot] at hmem
   have hxnot : x ∉ LinearMap.BilinForm.orthogonal q.polarBilin P := by
     rw [hP, LinearMap.BilinForm.orthogonal_orthogonal (B := q.polarBilin) hq
-      (isRefl_polarBilin q)]
+      (omegaA2_isRefl q)]
     exact hxY
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hxnot
   push Not at hxnot
   obtain ⟨v, hvP, hvx⟩ := hxnot
   have hvx1 : polar q v x = 1 := by
-    refine zmod2_eq_one_of_ne_zero ?_
+    refine zmod_two_eq_one ?_
     intro h0
     exact hvx (by rw [polarBilin_apply_apply]; exact h0)
   have hqx : q x = 0 := hU x hxU
@@ -65,7 +67,7 @@ theorem exists_extend_of_inf_eq_bot (hq : q.polarBilin.Nondegenerate) {U Y : Sub
   have hqβ : q (v + q v • x) = 0 := by
     rw [QuadraticMap.map_add (f := ⇑q), map_smul_zmod2 q, hqx, mul_zero, polar_smul_right, hvx1,
       smul_eq_mul, mul_one, add_zero]
-    exact zmod2_add_self (q v)
+    exact Quasithin.G11.g12_add_self (q v)
   have hβx : polar q (v + q v • x) x = 1 := by
     rw [polar_add_left, polar_smul_left, polar_self_eq_zero q x, smul_zero, add_zero, hvx1]
   have hβ0 : v + q v • x ≠ 0 := by
@@ -108,7 +110,7 @@ theorem exists_extend_of_inf_eq_bot (hq : q.polarBilin.Nondegenerate) {U Y : Sub
       rw [hYU, Submodule.mem_bot] at hmem
       simpa using hmem
     · have h0 : polar q (y + (v + q v • x)) x = 0 :=
-        polar_eq_zero_of_forall_q_eq_zero hU hzU hxU
+        polar_eq_zero_of_mem hU hzU hxU
       have hyx : polar q y x = 0 :=
         (LinearMap.BilinForm.mem_orthogonal_iff.mp hxP) y hy
       rw [polar_add_left, hyx, zero_add, hβx] at h0
@@ -272,7 +274,7 @@ theorem exists_commSpace_eq_span_pair_of_stabilizes (hq : q.polarBilin.Nondegene
     rw [polarBilin_apply_apply]
     exact h y
   obtain ⟨γ, hγc⟩ := hsep
-  have hγc1 : polar q γ c = 1 := zmod2_eq_one_of_ne_zero hγc
+  have hγc1 : polar q γ c = 1 := zmod_two_eq_one hγc
   set ℓ : E := t γ - γ with hℓdef
   have hℓc : polar q ℓ c = 0 := by
     rw [hℓdef, polar_sub_eq_polar_sub ht htt]
@@ -307,7 +309,7 @@ theorem exists_commSpace_eq_span_pair_of_stabilizes (hq : q.polarBilin.Nondegene
     intro y hy
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
     rw [polarBilin_apply_apply, polar_smul_left,
-      polar_eq_zero_of_forall_q_eq_zero hU hcU hu, smul_zero]
+      polar_eq_zero_of_mem hU hcU hu, smul_zero]
   have hℓC : ℓ ∈ C := by
     rw [hC, LinearMap.BilinForm.mem_orthogonal_iff]
     intro y hy
@@ -319,7 +321,7 @@ theorem exists_commSpace_eq_span_pair_of_stabilizes (hq : q.polarBilin.Nondegene
     intro z hz
     obtain ⟨hzU, hzL⟩ := Submodule.mem_inf.mp hz
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hzL
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zero_smul] at ha
       exact ha.symm
     · rw [one_smul] at ha
@@ -337,7 +339,7 @@ theorem exists_commSpace_eq_span_pair_of_stabilizes (hq : q.polarBilin.Nondegene
     · exact h
     · rw [← h, hMfr] at hCfr
       omega
-  obtain ⟨μ, hμC, hμM⟩ := _root_.IsConcreteLE.exists_of_lt hMltC
+  obtain ⟨μ, hμC, hμM⟩ := _root_.exists_mem_notMem_of_lt hMltC
   have hμ0 : μ ≠ 0 := by
     intro h
     exact hμM (h ▸ (U ⊔ L).zero_mem)
@@ -351,7 +353,7 @@ theorem exists_commSpace_eq_span_pair_of_stabilizes (hq : q.polarBilin.Nondegene
         intro z hz
         obtain ⟨hzM, hzμ⟩ := Submodule.mem_inf.mp hz
         obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hzμ
-        rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
         · rw [zero_smul] at ha
           exact ha.symm
         · rw [one_smul] at ha
@@ -362,7 +364,7 @@ theorem exists_commSpace_eq_span_pair_of_stabilizes (hq : q.polarBilin.Nondegene
       omega
   have hCorth : LinearMap.BilinForm.orthogonal q.polarBilin C = Submodule.span (ZMod 2) {c} := by
     rw [hC, LinearMap.BilinForm.orthogonal_orthogonal (B := q.polarBilin) hq
-      (isRefl_polarBilin q)]
+      (omegaA2_isRefl q)]
   have hμc' : polar q c μ = 0 := by
     simpa using (LinearMap.BilinForm.mem_orthogonal_iff.mp hμC) c
       (Submodule.mem_span_singleton_self c)
@@ -425,7 +427,7 @@ theorem exists_commSpace_eq_span_pair_of_stabilizes (hq : q.polarBilin.Nondegene
       intro z hz
       obtain ⟨hzC, hzγ⟩ := Submodule.mem_inf.mp hz
       obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hzγ
-      rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
       · rw [zero_smul] at ha
         exact ha.symm
       · rw [one_smul] at ha
@@ -543,7 +545,7 @@ theorem exists_mem_tsCompl_map_eq (hq : q.polarBilin.Nondegenerate)
     intro z hz
     obtain ⟨hzL, hzU⟩ := Submodule.mem_inf.mp hz
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hzL
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zero_smul] at ha
       exact ha.symm
     · rw [one_smul] at ha
@@ -559,7 +561,7 @@ theorem exists_mem_tsCompl_map_eq (hq : q.polarBilin.Nondegenerate)
     have htbeq : (t : E →ₗ[ZMod 2] E) b = CFSG.ClassicalGroups.Orthogonal.eichler q c ℓ b := by
       have h := congrArg (fun f : E ≃ₗ[ZMod 2] E => (f : E → E) b) hteil
       simpa using h
-    have hbℓ : polar q b ℓ = 0 := polar_eq_zero_of_forall_q_eq_zero hB.2 hb hℓB
+    have hbℓ : polar q b ℓ = 0 := polar_eq_zero_of_mem hB.2 hb hℓB
     rw [htbeq, htb, hbℓ, hqℓ]
     simpa using B.add_mem hb (B.smul_mem (polar q b c) hℓB)
   exact Submodule.eq_of_le_of_finrank_eq hmaple (LinearEquiv.finrank_map_eq t B)
@@ -633,7 +635,7 @@ private theorem exists_pair_span_sup_span_singleton (hE : finrank (ZMod 2) E = 6
     intro h0
     rw [h0] at hψx
     exact hψx rfl
-  have hψx1 : ψ x = 1 := zmod2_eq_one_of_ne_zero hψx
+  have hψx1 : ψ x = 1 := zmod_two_eq_one hψx
   have hKfr : finrank (ZMod 2) K = 5 := by
     have h := finrank_ker_eq_pred hψne
     rw [hE] at h
@@ -666,7 +668,7 @@ private theorem exists_pair_span_sup_span_singleton (hE : finrank (ZMod 2) E = 6
     intro z hz
     obtain ⟨hzX, hzV⟩ := Submodule.mem_inf.mp hz
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hzX
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zero_smul] at ha
       exact ha.symm
     · rw [one_smul] at ha
@@ -704,7 +706,7 @@ theorem exists_mem_tsCompl_inf_le (hq : q.polarBilin.Nondegenerate)
     intro h0
     rw [h0] at hψx
     exact hψx rfl
-  have hψx1 : ψ x = 1 := zmod2_eq_one_of_ne_zero hψx
+  have hψx1 : ψ x = 1 := zmod_two_eq_one hψx
   have hKfr : finrank (ZMod 2) K = 5 := by
     have h := finrank_ker_eq_pred hψne
     rw [hE] at h
@@ -780,13 +782,13 @@ private theorem coeff_eq_zero_of_smul_add_smul_eq_zero {a b : ZMod 2} {u w : E}
     (hli : LinearIndependent (ZMod 2) ![u, w]) (h : a • w + b • u = 0) : a = 0 ∧ b = 0 := by
   obtain ⟨hu0, hw0, huw⟩ := linearIndependent_pair_iff.mp hli
   have hwu : w ≠ u := fun h' => huw h'.symm
-  rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · rw [zero_smul, zero_add] at h
-    rcases zmod2_eq_zero_or_eq_one b with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · rw [one_smul] at h
       exact absurd h hu0
-  · rcases zmod2_eq_zero_or_eq_one b with rfl | rfl
+  · rcases A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · rw [one_smul, zero_smul, add_zero] at h
       exact absurd h hw0
     · exfalso
@@ -812,7 +814,7 @@ theorem exists_mem_tsCompl_not_inf_le (hq : q.polarBilin.Nondegenerate)
     exists_pair_span_sup_span_singleton hE hU3 hxU hx0
   have hqu : q u = 0 := hU u hu
   have hqw : q w = 0 := hU w hw
-  have huw : polar q u w = 0 := polar_eq_zero_of_forall_q_eq_zero hU hu hw
+  have huw : polar q u w = 0 := polar_eq_zero_of_mem hU hu hw
   set e : E ≃ₗ[ZMod 2] E := CFSG.ClassicalGroups.Orthogonal.eichler q u w with he
   have he_mem : e ∈ TauCeti.QuadraticMap.orthogonalGroup q :=
     CFSG.ClassicalGroups.Orthogonal.eichler_mem_orthogonalGroup q u w
@@ -820,13 +822,13 @@ theorem exists_mem_tsCompl_not_inf_le (hq : q.polarBilin.Nondegenerate)
     TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup he_mem y
   have hee : ∀ y : E, e (e y) = y := by
     intro y
-    have h1 : e * e = 1 := CFSG.LargeExtraspecial.eichler_mul_self huw
+    have h1 : e * e = 1 := AS35YR.siegel_mul_self huw
     rw [← mul_apply_eq_comp, h1]
     rfl
   have heU : ∀ y ∈ U, e y = y := by
     intro y hy
-    have hyu : polar q y u = 0 := polar_eq_zero_of_forall_q_eq_zero hU hy hu
-    have hyw : polar q y w = 0 := polar_eq_zero_of_forall_q_eq_zero hU hy hw
+    have hyu : polar q y u = 0 := polar_eq_zero_of_mem hU hy hu
+    have hyw : polar q y w = 0 := polar_eq_zero_of_mem hU hy hw
     rw [he, CFSG.LargeExtraspecial.eichler_apply_zmod2 (a := u) (u := w) hqu huw]
     rw [hyu, hyw, hqw]
     simp
@@ -957,7 +959,7 @@ theorem exists_mem_tsCompl_not_inf_le (hq : q.polarBilin.Nondegenerate)
     intro z hz
     obtain ⟨hzX, hzB⟩ := Submodule.mem_inf.mp hz
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hzX
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zero_smul] at ha
       exact ha.symm
     · rw [one_smul] at ha

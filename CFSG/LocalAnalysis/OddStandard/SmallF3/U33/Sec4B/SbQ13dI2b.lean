@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI2b0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI1b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI2a
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -197,7 +198,7 @@ theorem q13d_I_card_invol_fP1_le (h : Q13Om t L S x₁ x₂ lam rho tau om)
           _ = tau * a⁻¹ := by
             rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (q13a_tau_mul_self h)]
       have hb1 : (lam * a * lam⁻¹)⁻¹ = a⁻¹ := by
-        have hci := q13dI2b_inv_comm hcomm_tau
+        have hci := inv_comm_of_comm hcomm_tau
         rw [hci] at hEq
         exact mul_left_cancel hEq
       have hb : lam * a * lam⁻¹ = a := by
@@ -280,7 +281,7 @@ theorem q13d_I_card_invol_fP1_le (h : Q13Om t L S x₁ x₂ lam rho tau om)
     exact q13d_A_inf_CO h x (Subgroup.mem_inf.mp hxD).1 hxco
   have hcardT : Nat.card ↥T = Nat.card ↥D * Nat.card ↥(zpowers tau) :=
     card_sup_eq_mul hnorm hbot
-  have hDle : Nat.card ↥D ≤ 4 := q13d_card_CA_lam_le h
+  have hDle : Nat.card ↥D ≤ 4 := dI2a_C_le h
   have hz2 : Nat.card ↥(zpowers tau) = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     rw [Nat.card_zpowers]

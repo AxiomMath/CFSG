@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKA17
 public import CFSG.Quasithin.Vol2.Ch11SecAKA15
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -64,7 +65,7 @@ theorem tf_shape (hK4 : ∃ s : Finset K, s.card = 4)
   have he0 : (vec4 1 0 0 0 : Fin 2 ⊕ Fin 2 → K) ≠ 0 := fun h =>
     (one_ne_zero : (1 : K) ≠ 0) (congrFun h (.inl 0))
   obtain ⟨σ, hσ⟩ := hf.exists_semilinear (fun T hT => commutant_statedSp T hT) he0 k hkZ'
-    hkZ'' (inv_conj_mem_of_conj_mem hkH)
+    hkZ'' (conj_inv_mem_of_conj_mem hkH)
   obtain ⟨T, hTf, hσ⟩ : ∃ T : (Fin 2 ⊕ Fin 2 → K) →+ (Fin 2 ⊕ Fin 2 → K),
       (∀ w, T (f w) = f (k w)) ∧ ∀ (c : K) x, T (c • x) = σ c • T x :=
     ⟨hf.autMap k hkZ', hf.autMap_apply _ _, hσ⟩
@@ -97,7 +98,7 @@ theorem tf_shape (hK4 : ∃ s : Finset K, s.card = 4)
     obtain ⟨γ', hγ'⟩ := hnorm (g * γ * g⁻¹)
     refine ⟨g⁻¹ * γ' * g, fun x => ?_⟩
     have e : mat 2 K g *ᵥ (mat 2 K γ *ᵥ x) = mat 2 K (g * γ * g⁻¹) *ᵥ (mat 2 K g *ᵥ x) := by
-      rw [gconj_mulVec_sp, mat_inv_mulVec]
+      rw [Ch11.SecA.C11P9B.mat_conj_mulVec, mat_inv_mulVec]
     rw [gconjMap_apply, gconjMap_apply, e, hγ', map_mul, map_mul, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, mat_mulVec_inv]
   have hinj' : Function.Injective (gconjMap g T) := fun x y h => by
@@ -138,7 +139,7 @@ theorem tf_shape (hK4 : ∃ s : Finset K, s.card = 4)
     have e2 := congrArg f e
     rw [← hTf, psiSp_apply, hf.act4, psiSp_apply, hf.act4, hf.act4, ← hTf, hw] at e2
     have e3 := congrArg (fun z => mat 2 K g⁻¹ *ᵥ z) e2
-    simp only [gconj_mulVec_sp, mat_inv_mulVec] at e3
+    simp only [Ch11.SecA.C11P9B.mat_conj_mulVec, mat_inv_mulVec] at e3
     rw [gconjMap_apply, gconjMap_apply]
     exact e3
   obtain ⟨hσ1, μ, ν, hμ0, h0, h1, h2, h3, h4, h5⟩ :=

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18Claim
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -83,7 +85,7 @@ theorem lstar_normalizer_centralizer {p : ℕ} {B : Subgroup X} {q : X}
         _ = q⁻¹ * ((q * y * q⁻¹) * (q * b * q⁻¹)) * q := by rw [hh]
         _ = y * b := by group
     · intro hy
-      exact centralizer_conj_mem hq hy
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hq hy
   have h := glaPPrimeCoreOf_gLBConj p q (Subgroup.centralizer (B : Set X))
   rw [hC] at h
   exact mem_normalizer_iff_gLBConj_eq.2 h.symm
@@ -104,7 +106,7 @@ theorem lstar_centralizer_normalizes_of_TE_le {p : ℕ} [hpF : Fact p.Prime]
   have hstep : ∀ h ∈ Subgroup.centralizer (B : Set X), ∀ k ∈ K, h * k * h⁻¹ ∈ K := by
     intro h hh k hk
     by_contra hhk
-    have hK' := isComponentOf_conj hK h
+    have hK' := RankThreeUC.S15.isComponentOf_conj_aux hK h
     have hne : K.map (MulAut.conj h).toMonoidHom ≠ K := by
       intro heq
       apply hhk
@@ -121,8 +123,8 @@ theorem lstar_centralizer_normalizes_of_TE_le {p : ℕ} [hpF : Fact p.Prime]
         show h * s * h⁻¹ = s
         rw [hgs]
         group
-      exact comp_comm hK' hK hne hsK' hy
-    obtain ⟨P, hP⟩ := CFSG.Goldschmidt.SStarTransport.exists_sylow_of_isSylowIn hTK
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute hK' hK hne hsK' hy
+    obtain ⟨P, hP⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hTK
     refine not_central_sylow hO hK P ?_
     intro x hx y
     have hx' : (x : X) ∈ (T ⊓ compE X) ⊓ K := by
@@ -174,11 +176,6 @@ theorem lstar_TE_le_of_Q_le {p : ℕ} [hpF : Fact p.Prime] {T B : Subgroup X} (h
   intro t ht
   exact hYB ⟨1, B.one_mem, t, ht, by group⟩
 
-omit [Finite X] in
-theorem lstar_glaPPrimeCoreOf_le (p : ℕ) (H : Subgroup X) : GLAPPrimeCoreOf p H ≤ H := by
-  unfold GLAPPrimeCoreOf
-  exact Subgroup.map_subtype_le _
-
 theorem lstar_caseB {p : ℕ} [hpF : Fact p.Prime] {B Q : Subgroup X}
     (hQp : IsPGroup p Q) (hQN : Q ≤ Subgroup.normalizer (B : Set X))
     (hQE : ∀ q ∈ Q, q ∈ compE X) {K : Subgroup X} (hK : IsComponentOf K ⊤)
@@ -209,7 +206,7 @@ theorem lstar_caseB {p : ℕ} [hpF : Fact p.Prime] {B Q : Subgroup X}
       intro m hm
       obtain ⟨hmD, hmQ⟩ := Subgroup.mem_inf.1 hm
       have hmC : m ∈ Subgroup.centralizer (B : Set X) :=
-        lstar_glaPPrimeCoreOf_le p _ hmD
+        HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hmD
       have hsub : Q ⊔ B ≤ Subgroup.centralizer ({m} : Set X) := by
         refine sup_le ?_ ?_
         · intro q hq
@@ -281,7 +278,7 @@ theorem lstar_claim {p : ℕ} [hpF : Fact p.Prime] (hO : GLAPPrimeCore p X = ⊥
       lstar_TE_le_of_Q_le Ts.isPGroup hBT (fun t ht hN => hQB (Subgroup.mem_inf.2 ⟨ht, hN⟩))
     have hC : Subgroup.centralizer (B : Set X) ≤ Subgroup.normalizer (K : Set X) :=
       fun g hg => lstar_centralizer_normalizes_of_TE_le hO hT hTE hK hg
-    exact (lstar_glaPPrimeCoreOf_le p _).trans hC
+    exact (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _).trans hC
   ·
     have hBR : B < Q ⊔ B := by
       refine lt_of_le_of_ne le_sup_right ?_

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.GroupCentralKernel
 public import CFSG.LocalAnalysis.ComponentInitial.SwappedQuasisimple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,14 +16,6 @@ open scoped commutatorElement
 section Chains
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem assembly_isSubnormal_map (f : G →* G') {H K : Subgroup G}
-    (h : CFSG.Assembly.IsSubnormal H K) : CFSG.Assembly.IsSubnormal (H.map f) (K.map f) :=
-  h.map f
-
-theorem assembly_isSubnormal_comap (f : G →* G') {H K : Subgroup G'}
-    (h : CFSG.Assembly.IsSubnormal H K) : CFSG.Assembly.IsSubnormal (H.comap f) (K.comap f) :=
-  h.comap f
 
 theorem ne_bot_of_isComponentOf {Q H : Subgroup G} (hQ : CFSG.Assembly.IsComponentOf Q H) :
     Q ≠ ⊥ := by
@@ -70,12 +64,6 @@ theorem center_quotient_equiv_of_surjective {Q R : Type*} [Group Q] [Group R]
   exact ⟨(e2.trans ((QuotientGroup.quotientMulEquivOfEq hcen).trans
     (QuotientGroup.quotientQuotientEquivQuotient _ _ hker))).symm⟩
 
-theorem commutator_self_of_commutator_eq_top {G : Type*} [Group G] {L : Subgroup G}
-    (h : commutator L = ⊤) : ⁅L, L⁆ = L := by
-  have h' := congrArg (Subgroup.map L.subtype) h
-  rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h'
-
 section Correspondence
 
 variable {P S : Type*} [Group P] [Group S] {π : P →* S} {a : MulAut P} {α : MulAut S}
@@ -106,7 +94,7 @@ theorem isComponentOf_map_fixed [Finite P] (hπ : Function.Surjective π)
   have hIC := map_fixed_le hcomm
   have hN := fixedImage_normal hK hπ ha hcomm
   refine ⟨(map_mono hQ.1).trans hIC, ?_, ?_⟩
-  · exact assembly_isSubnormal_trans (assembly_isSubnormal_map π hQ.2.1)
+  · exact Assembly.IsSubnormal.trans (Assembly.IsSubnormal.map π hQ.2.1)
       (CFSG.Assembly.IsSubnormal.step hIC hN (CFSG.Assembly.IsSubnormal.refl _))
   · have hQn := (AssemblyBPredicates.isQuasisimple_iff_native Q).1 hQ.2.2
     rcases quasisimple_homomorphic_images hQn (π.comp Q.subtype) with h | h
@@ -135,7 +123,7 @@ theorem lift_isComponentOf_fixed [Finite P] (hπ : Function.Surjective π)
   set B := fixedSubgroup a
   set C := fixedSubgroup α
   set D := R.comap π with hD
-  have hRR : ⁅R, R⁆ = R := commutator_self_of_isQuasisimple hR.2.2
+  have hRR : ⁅R, R⁆ = R := StandardType.commutator_self_eq_of_isQuasisimple hR.2.2
   have hRI : R ≤ B.map π := by
     calc R = ⁅R, R⁆ := hRR.symm
       _ ≤ ⁅C, C⁆ := commutator_mono hR.1 hR.1
@@ -148,7 +136,7 @@ theorem lift_isComponentOf_fixed [Finite P] (hπ : Function.Surjective π)
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
   have hQV : ⁅D, D⁆ ≤ B ⊓ D := le_inf hQB hQD
-  have hQQ : ⁅⁅D, D⁆, ⁅D, D⁆⁆ = ⁅D, D⁆ := commutator_self_of_commutator_eq_top hQperf.1
+  have hQQ : ⁅⁅D, D⁆, ⁅D, D⁆⁆ = ⁅D, D⁆ := commutator_self_eq_of_commutator_eq_top hQperf.1
   have hVV : ⁅B ⊓ D, B ⊓ D⁆ = ⁅D, D⁆ := le_antisymm
     (commutator_mono inf_le_right inf_le_right)
     (calc ⁅D, D⁆ = ⁅⁅D, D⁆, ⁅D, D⁆⁆ := hQQ.symm
@@ -158,9 +146,9 @@ theorem lift_isComponentOf_fixed [Finite P] (hπ : Function.Surjective π)
       rw [normal_subgroupOf_iff_le_normalizer hQV, ← hVV]
       exact Subgroup.normalizer_commutator_ge_left _ _
     have hRI' : CFSG.Assembly.IsSubnormal R (B.map π) :=
-      (isComponentOf_of_le hR hRI (map_fixed_le hcomm)).2.1
+      (Assembly.IsComponentOf.of_le_of_le hR hRI (map_fixed_le hcomm)).2.1
     have hV : CFSG.Assembly.IsSubnormal (B ⊓ D) B := by
-      have h2 := assembly_isSubnormal_inf (assembly_isSubnormal_comap π hRI') B
+      have h2 := Assembly.IsSubnormal.inf (Assembly.IsSubnormal.comap π hRI') B
       rw [inf_eq_right.2 (le_comap_map π B), inf_comm] at h2
       exact h2
     exact CFSG.Assembly.IsSubnormal.step hQV hnorm hV
@@ -188,7 +176,7 @@ theorem lift_isComponentOf_fixed [Finite P] (hπ : Function.Surjective π)
 theorem commutator_comap_map_eq (hK : π.ker ≤ center P) {Q : Subgroup P}
     (hQ : CFSG.Assembly.IsQuasisimple Q) : ⁅(Q.map π).comap π, (Q.map π).comap π⁆ = Q := by
   rw [Subgroup.comap_map_eq, CentralExtensions.commutator_sup_central Q π.ker hK,
-    commutator_self_of_isQuasisimple hQ]
+    StandardType.commutator_self_eq_of_isQuasisimple hQ]
 
 end Correspondence
 
@@ -272,3 +260,26 @@ theorem full_central_kernel_involution_fixed_component_correspondence {P S : Typ
   exact ⟨hquot, hkerB, hbij, hlift, hrec, hlayer, rfl, hiff⟩
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.P51e.Orth
+open CFSG
+open Subgroup
+open scoped MatrixGroups commutatorElement
+
+public theorem nonempty_centerQuotient_range {S G : Type*} [Group S] [Group G] (hS : IsQuasisimple S)
+    (φ : S →* G) (hne : φ.range ≠ ⊥) : Nonempty (S ⧸ center S ≃* φ.range ⧸ center φ.range) := by
+  have hker : φ.ker ≤ center S := by
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hS
+      (Subgroup.Normal.isSubnormal (MonoidHom.normal_ker φ)) with h | h
+    · exfalso
+      apply hne
+      rw [eq_bot_iff]
+      rintro _ ⟨x, rfl⟩
+      exact Subgroup.mem_bot.mpr (MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top x))
+    · exact h
+  exact LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hS φ.rangeRestrict
+    φ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker)
+
+end CFSG.ComponentClassification.HarrisLit.T1.P51e.Orth

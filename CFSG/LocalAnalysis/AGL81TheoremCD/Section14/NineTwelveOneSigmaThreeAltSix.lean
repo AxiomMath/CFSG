@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KSylowTwo
 import CFSG.Quasithin.Background.A3Structure314Radical
 import CFSG.Quasithin.H13.A6S13821M22b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem nonempty_quot_solvableRadical_equiv_altSix {G : Type} [Group G] [Finite 
   have hsimpleL : IsSimpleGroup (↥L ⧸ CFSG.pPrimeCore 3 ↥L) :=
     e₁.isSimpleGroup_congr.mpr hsimple
   have hna : ∃ a b : ↥L ⧸ CFSG.pPrimeCore 3 ↥L, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := CFSG.Quasithin.H13.A6.HatM22.exists_not_comm_alt6
+    obtain ⟨a, b, hab⟩ := GLTheoremB.Prop95Iv.alt_six_nonabelian
     refine ⟨(e₁.trans eK).symm a, (e₁.trans eK).symm b, fun h => ?_⟩
     exact hab (by simpa using congrArg (e₁.trans eK) h)
   have hSR : CFSG.solvableRadical ↥L = CFSG.pPrimeCore 3 ↥L :=

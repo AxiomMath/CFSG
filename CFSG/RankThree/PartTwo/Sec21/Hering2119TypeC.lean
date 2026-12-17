@@ -90,7 +90,7 @@ theorem exists_typeC_model {A K : Subgroup G} (hC : Sec4.IsTypeCOn A K) {n : ℕ
     have hy' : y = g * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * g⁻¹ := by
       calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
         _ = _ := by rw [hy]
-    rw [hy', map_mul, map_mul, map_mul, conjAut_scalar, one_mul, map_mul, map_mul]
+    rw [hy', map_mul, map_mul, map_mul, ASVolI.burnsideF447_conjAut_scalar, one_mul, map_mul, map_mul]
   have hτu0 : τ₀ ≠ 0 := hτ₀0
   refine ⟨F, instF, hFin, Φ, g, Units.mk0 τ₀ hτ₀0, hFcard, ?_, ?_, ?_, ?_⟩
   · exact Units.ext (by simpa using hτ₀)
@@ -112,18 +112,6 @@ theorem exists_typeC_model {A K : Subgroup G} (hC : Sec4.IsTypeCOn A K) {n : ℕ
     rw [hkey _ y hy z, hframe y l s t hyst]
 
 
-theorem diagUnits_pow {F : Type} [Field F] (a b c : Fˣ) (k : ℕ) :
-    (diagUnits a b c : GL (Fin 3) F) ^ k = diagUnits (a ^ k) (b ^ k) (c ^ k) := by
-  induction k with
-  | zero =>
-    simp only [pow_zero]
-    apply Units.ext
-    rw [coe_diagUnits, Units.val_one, ← diagonal_one]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  | succ k ih => rw [pow_succ, ih, Sec4.diagUnits_mul, pow_succ, pow_succ, pow_succ]
-
 theorem T_apply_of_commute {K : Subgroup G} {a : G} (ha : a ∈ Subgroup.normalizer (K : Set G))
     {x : G} (hx : x ∈ K) (hax : a * x = x * a) :
     Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨a, ha⟩) ((⟨x, hx⟩ : K) : lBar K) =
@@ -131,7 +119,7 @@ theorem T_apply_of_commute {K : Subgroup G} {a : G} (ha : a ∈ Subgroup.normali
   rw [Sec4.thetaQuotMulAut_mk]
   congr 1
   apply Subtype.ext
-  rw [Sec4.normalizerMonoidHom_apply_coe, hax]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hax]
   group
 
 theorem exists_exp_of_centralizes {A K : Subgroup G} (hC : Sec4.IsTypeCOn A K)
@@ -204,7 +192,7 @@ theorem exists_exp_of_centralizes {A K : Subgroup G} (hC : Sec4.IsTypeCOn A K)
     rw [hTgx, map_mul, map_mul, map_inv, hcx, ← h1]
   have hA2 : MulAut.congr Φ (T ⟨x ^ e, hxeN⟩) =
       conjAut 3 F (gf * diagUnits 1 (s ^ e) (t ^ e) * gf⁻¹) := by
-    rw [hTxe, map_pow, hcx, ← map_pow, conj_pow, diagUnits_pow, one_pow]
+    rw [hTxe, map_pow, hcx, ← map_pow, conj_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, one_pow]
   have hTeq : T ⟨g * x * g⁻¹, hgxN⟩ = T ⟨x ^ e, hxeN⟩ :=
     (MulAut.congr Φ).injective (hA1.trans hA2.symm)
   refine ⟨⟨g * x * g⁻¹ * (x ^ e)⁻¹, Subgroup.mul_mem _ hgxN (Subgroup.inv_mem _ hxeN)⟩, ?_, rfl⟩

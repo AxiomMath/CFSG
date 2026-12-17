@@ -31,7 +31,7 @@ private theorem apply_comm {x b : S24} (h : x * b = b * x) (p : Fin 24) :
 
 theorem centB0 (x : S24)
     (hx : ∀ b ∈ m24B0l, x * b = b * x) : x ∈ m24B0l := by
-  obtain ⟨hcomm, hfree, hcover, hconj⟩ := Certificates.certificate24863
+  obtain ⟨hcomm, hfree, hcover, hconj⟩ := CertificateChecks.Batch24863.splitBCentData_0
   have hq : ∀ b ∈ m24B0l, (b : Equiv.Perm (Fin 24)) ((x : Equiv.Perm (Fin 24)) splitBPt) =
       (x : Equiv.Perm (Fin 24)) splitBPt → b = 1 := by
     intro b hb hbq

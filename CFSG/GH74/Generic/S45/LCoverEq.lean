@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem exists_equivariant_cover {K S P : Type} [Group K] [Group S] [Group P] [F
     have ha : f₁ a = (f₁ a * (f₂ a)⁻¹) * f₂ a := by rw [inv_mul_cancel_right]
     have hb : f₁ b = (f₁ b * (f₂ b)⁻¹) * f₂ b := by rw [inv_mul_cancel_right]
     rw [map_commutatorElement, map_commutatorElement, ha, hb,
-      commutatorElement_mul_mul_of_mem_center (hz a) (hz b)]
+      commutatorElement_mul_central' (hz a) (hz b)]
   have hle : commutator P ≤ f₁.eqLocus f₂ := by
     rw [_root_.commutator_def, Subgroup.commutator_le]
     intro a _ b _

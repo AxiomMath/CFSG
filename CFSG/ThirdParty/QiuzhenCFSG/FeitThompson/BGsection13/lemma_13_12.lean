@@ -36,12 +36,12 @@ private theorem CFSG.section13_lemma_13_12_not_le_centralizer_of_msigma_fixed
   have hPπ : IsPiSubgroup (G := G) (section12Tau1Primes M) P := by
     intro r hrP
     have hr_single : r ∈ ({p} : Set Nat.Primes) :=
-      section8_isPiSubgroup_singleton_of_isPGroup hPp r hrP
+      CFSG.isPiSubgroup_singleton_of_isPGroup hPp r hrP
     have hrp : r = p := by simpa using hr_single
     simpa [hrp] using hpτ1
   let Psub : Subgroup E := P.subgroupOf E
   have hPπE : IsPiSubgroup (G := E) (section12Tau1Primes M) Psub := by
-    simpa [Psub] using section13_isPiSubgroup_subgroupOf (G := G) hPπ hPE
+    simpa [Psub] using IsPiSubgroup.subgroupOf (G := G) hPπ hPE
   rcases section12_E1_hall_in_E (G := G) hE.2.1 hE.2.2.1 with
     ⟨hE₁E, hHallE₁E⟩
   have hEproper : E ≠ ⊤ := by
@@ -118,7 +118,7 @@ private theorem CFSG.section13_lemma_13_12_not_le_centralizer_of_msigma_fixed
         _ = (g * u * g⁻¹) * a := by group
         _ = x * a := by rw [hx_eq]
   have hPg_card : Nat.card (P.conjBy g) = p.val := by
-    rw [section13_card_conjBy (G := G) P g, hPcard]
+    rw [CFSG.section11_card_conjBy (G := G) P g, hPcard]
   have hPg_ne : P.conjBy g ≠ ⊥ :=
     section13_ne_bot_of_prime_order (G := G) (X := P.conjBy g) (q := p) hPg_card
   rcases Subgroup.ne_bot_iff_exists_ne_one.mp hPg_ne with ⟨x, hxne⟩
@@ -127,7 +127,7 @@ private theorem CFSG.section13_lemma_13_12_not_le_centralizer_of_msigma_fixed
     intro hx1
     exact hxne (Subtype.ext hx1)
   have hg_norm_sigma : g ∈ Subgroup.normalizer (section10Msigma M : Set G) :=
-    section13_le_normalizer_msigma (G := G) (M := M) (hE.1.2.1 gE.property)
+    CFSG.section12_le_normalizer_msigma (G := G) (M := M) (hE.1.2.1 gE.property)
   have hCPg_ne :
       subgroupCentralizerIn (section10Msigma M) (P.conjBy g) ≠ ⊥ :=
     section11_subgroupCentralizerIn_conjBy_self_ne_bot_of_mem_normalizer
@@ -226,7 +226,7 @@ public theorem CFSG.section13_lemma_13_12_quotient_prime_of_not_le_centralizer
     simpa [Ksub] using hKnormal.2
   let qE : E →* E ⧸ Ksub := QuotientGroup.mk' Ksub
   have hPsub_card : Nat.card Psub = p.val := by
-    simpa [Psub] using (natCard_subgroupOf_eq P E hPE).trans hPcard
+    simpa [Psub] using (CFSG.rankThree_card_subgroupOf_eq P E hPE).trans hPcard
   have hPmap_ne_bot : Psub.map qE ≠ ⊥ := by
     intro hbot
     apply hPnotCentA
@@ -331,7 +331,7 @@ private theorem CFSG.section13_lemma_13_12_contradiction_of_msigma_fixed
       le_self_pow q.2.one_lt.le (by decide : 2 ≠ 0)
     exact (ne_of_gt (q.2.one_lt.trans_le hq_le_sq)) hq_sq_eq_one
   have hNormA_proper : Subgroup.normalizer (A : Set G) ≠ ⊤ :=
-    section13_normalizer_ne_top_of_ne_bot_le_maximal hM hA_le_M hAne
+    CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hA_le_M hAne
   obtain ⟨Mstar, hMstar⟩ :=
     section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hNormA_proper
   have hMstar_ne_M : Mstar ≠ M := by
@@ -360,7 +360,7 @@ private theorem CFSG.section13_lemma_13_12_contradiction_of_msigma_fixed
         (Subgroup.subgroupOfEquivOfLe (H := A) (K := Mstar) hA_le_Mstar₀).symm
     have hAsub_le_sigma :
         A.subgroupOf Mstar ≤ section10MsigmaSubgroup Mstar :=
-      section13_pSubgroup_le_normal_hall_of_prime_mem
+      CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
         (R := Mstar) (π := section10SigmaPrimes Mstar)
         (H := section10MsigmaSubgroup Mstar) (A := A.subgroupOf Mstar)
         (p := q) (theorem_10_2_b (G := G) hMstar.1).2 hqσstar hAsub_p
@@ -401,7 +401,7 @@ private theorem CFSG.section13_lemma_13_12_contradiction_of_msigma_fixed
   · have hPπτ1star : IsPiSubgroup (G := G) (section12Tau1Primes Mstar) P := by
       intro r hrP
       have hr_single : r ∈ ({p} : Set Nat.Primes) :=
-        section8_isPiSubgroup_singleton_of_isPGroup hPp r hrP
+        CFSG.isPiSubgroup_singleton_of_isPGroup hPp r hrP
       have hrp : r = p := by simpa using hr_single
       simpa [hrp] using hpτ1star
     have hP_le_Mstar : P ≤ Mstar := hPE.trans hE_le_Mstar
@@ -440,7 +440,7 @@ private theorem CFSG.section13_lemma_13_12_contradiction_of_msigma_fixed
         (G := G) hp_notσstar hPp
     have hP_le_Mstar : P ≤ Mstar := hPE.trans hE_le_Mstar
     obtain ⟨Estar, E₁₂star, E₁star, E₂star, E₃star, hEstar, hP_le_Estar⟩ :=
-      section13_exists_EData_containing_sigma_compl_piSubgroup
+      CFSG.section12_exists_EData_containing_sigma_compl_piSubgroup
         (G := G) (M := Mstar) (A := P) hMstar.1 hP_le_Mstar hPπσcstar
     have hP_Estar : P ∈ section10PrimeOrderSubgroupsIn p Estar := by
       simpa [section10PrimeOrderSubgroupsIn] using ⟨hP_le_Estar, hPcard⟩
@@ -471,7 +471,7 @@ private theorem CFSG.section13_lemma_13_12_contradiction_of_msigma_fixed
       intro x hx
       exact ⟨hx.1, hMstar_mem_CP.2 hx.2⟩
     have hA_M : A ∈ section12RankTwoElementaryAbelianIn q M :=
-      section13_rankTwo_of_EData hE hA
+      CFSG.section12_rankTwo_of_EData hE hA
     have hA_le_Mstar : A ≤ Mstar := hA.1.trans hE_le_Mstar
     have hMsigma_inf :
         section10Msigma M ⊓ Mstar = ⊥ :=

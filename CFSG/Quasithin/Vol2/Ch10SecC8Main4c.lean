@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Data
 public import CFSG.Quasithin.Vol2.Ch10SecC8UR
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -37,24 +40,9 @@ theorem mem_T1_of_fix (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have h1 : s * v * s⁻¹ ∈ fsuUL T L I := by
       have hv' := hv
       rw [hV2s] at hv'
-      exact SecA.mem_conjugate_iff.mp hv'
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hv'
     rw [hsv] at h1
     exact (inf_V2_le_fsuCVM hyp h1011 ht htn ⟨h1, hv⟩).2
-
-omit [Finite G] in
-theorem mul_conj_eq_of_mem_centralizer {s v : G} (h : s ∈ Subgroup.centralizer ({v} : Set G)) :
-    s * v * s⁻¹ = v := by
-  rw [← Subgroup.mem_centralizer_iff.mp h v rfl, mul_inv_cancel_right]
-
-omit [Finite G] in
-theorem mem_centralizer_of_mul_conj_eq {s v : G} (h : s * v * s⁻¹ = v) :
-    s ∈ Subgroup.centralizer ({v} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  rw [Set.mem_singleton_iff] at hw
-  rw [hw]
-  calc v * s = s * v * s⁻¹ * s := by rw [h]
-    _ = s * v := by group
 
 omit [Finite G] in
 theorem coord_eq_e0 {K : Subgroup G} [IsMulCommutative ↥(Vi T L I K)]
@@ -81,12 +69,12 @@ theorem mem_R_of_fix {K K' : Subgroup G} [IsMulCommutative ↥(Vi T L I K)]
   rw [mem_R_iff D hKN hKL0 hD hTK hact hV hW'K hU hR hd.1]
   refine ⟨d, hd.2, fun w _ => rfl, ?_⟩
   have hdN : d ∈ Subgroup.normalizer (Vi T L I K : Set G) :=
-    SecA.le_normalizer_commutator hKN Subgroup.le_normalizer hd.2
+    A5.le_normalizer_commutator hKN Subgroup.le_normalizer hd.2
   obtain ⟨γ, hγ⟩ := D.π_surj ⟨conjAct (Vi T L I K) ⟨d, hdN⟩,
-    SecB.mem_autOn_iff.mpr ⟨⟨d, hdN⟩, hd.2, rfl⟩⟩
+    SecA.mem_autOn_iff'.mpr ⟨⟨d, hdN⟩, hd.2, rfl⟩⟩
   have hγU : IsU γ := by
     rw [← mem_U3, ← hD, hγ]
-    exact SecB.mem_autOn_iff.mpr ⟨⟨d, hdN⟩, hd, rfl⟩
+    exact SecA.mem_autOn_iff'.mpr ⟨⟨d, hdN⟩, hd, rfl⟩
   have hγK : IsKa γ := by
     rw [← fixes_iff_ka D hsq hfix hFF hZc hcv γ, hγ]
     exact Subtype.ext hdv
@@ -118,7 +106,7 @@ theorem centralizer_v2_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       have h1 := hsd v hvV
       rw [hsv'] at h1
       have h2 : d₂ * v * d₂⁻¹ ∈ Vi T L I (CFSG.conjugate L t) :=
-        (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator hF2.2.1
+        (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator hF2.2.1
           Subgroup.le_normalizer hd₂.2) v).mp hvW
       have h3' : d₁ * (d₂ * v * d₂⁻¹) * d₁⁻¹ = d₂ * v * d₂⁻¹ := by
         rw [Subgroup.mem_centralizer_iff.mp (hV2 h2) d₁ hd₁.2, mul_inv_cancel_right]
@@ -140,7 +128,7 @@ theorem centralizer_v2_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       (Subgroup.mem_sup_left (Subgroup.mem_sup_right hd2R))) (Subgroup.mem_sup_right hq)
   · refine sup_le (sup_le ?_ ?_) ?_
     · rintro x ⟨hxT, hxL⟩
-      refine ⟨hxT, mem_centralizer_of_mul_conj_eq ?_⟩
+      refine ⟨hxT, mem_centralizer_singleton_of_conj_eq ?_⟩
       rw [Subgroup.mem_centralizer_iff.mp (hV2 hvW) x hxL, mul_inv_cancel_right]
     · intro x hx
       obtain ⟨hKL0, hKN, hTK, hD, hact, hsq, hfix, hZc, hFF, hE4⟩ := hF2
@@ -150,11 +138,11 @@ theorem centralizer_v2_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       have hcv := coord_eq_e0 ⟨hKL0, hKN, hTK, hD, hact, hsq, hfix, hZc, hFF, hE4⟩ hU₂ hvU hvC
       have hfixv := π_fix_of_ka D₂ hsq hfix (ea_le γ hγE).1 hcv
       rw [← hkγ] at hfixv
-      refine ⟨hxT, mem_centralizer_of_mul_conj_eq ?_⟩
+      refine ⟨hxT, mem_centralizer_singleton_of_conj_eq ?_⟩
       rw [hkx v hvV]
       exact congrArg Subtype.val hfixv
     · rintro x ⟨hxT, hxV⟩
-      refine ⟨hxT, mem_centralizer_of_mul_conj_eq ?_⟩
+      refine ⟨hxT, mem_centralizer_singleton_of_conj_eq ?_⟩
       rw [← Subgroup.mem_centralizer_iff.mp hxV v hvV, mul_inv_cancel_right]
 
 end CFSG.Quasithin.Vol2.Ch10.SecC

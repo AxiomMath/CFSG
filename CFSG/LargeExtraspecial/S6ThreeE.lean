@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6ThreeD
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,7 +63,7 @@ theorem sup_clSub_inf_Vt :
     cl_mem_clSub_self (H.mul h).conj_mem
   have e : u = (u + ε • S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹)) +
       ε • S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
-    rw [add_assoc, vec_add_self, add_zero]
+    rw [add_assoc, f2_add_self, add_zero]
   rw [e]
   exact Submodule.add_mem_sup ⟨hε, add_mem hu (Submodule.smul_mem _ _ hbV)⟩
     ⟨Submodule.smul_mem _ _ hbP, Submodule.smul_mem _ _ hbV⟩
@@ -290,7 +291,7 @@ theorem timmesfeld_6_3_five (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t �
     (∀ (x : Rbar S g t) (v : S.Qt),
       chi H C ht ht1 hVQ (Submodule.Quotient.mk (((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v)) =
         resV H.conj_mem t x (chi H C ht ht1 hVQ (Submodule.Quotient.mk v))) ∧
-    RmodN S g t = LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) ∧
+    RmodN S g t = LinearMap.isometryGroup (beta H C ht ht1 hVQ) ∧
     LmodN S g t = spPointRadical (beta H C ht ht1 hVQ) (aV ht) :=
   ⟨coe_chi_apply_mk H C ht ht1 hVQ, chi_equivariant H C ht ht1 hVQ, hSp.eq_sp, hSp.LmodN_eq⟩
 

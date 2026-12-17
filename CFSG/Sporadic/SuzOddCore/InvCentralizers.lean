@@ -1,11 +1,13 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.InvChainCheck0
-public import CFSG.Sporadic.SuzOddCore.InvChainCheck1
-public import CFSG.Sporadic.SuzOddCore.InvChainCheck2
-public import CFSG.Sporadic.SuzOddCore.InvChainCheck3
-public import CFSG.Sporadic.SuzOddCore.InvTCheck
 public import CFSG.Sporadic.SuzOddCore.InvGraphBound
+import Certificates.Kernel.Sporadic.OddCore.Suz2296
+import Certificates.Kernel.Sporadic.OddCore.Suz2302
+public import CFSG.Sporadic.SuzOddCore.InvTCheckInputs
+public import Certificates.Certificate2297
+public import Certificates.Certificate2298
+public import Certificates.Certificate2299
+public import Certificates.Certificate2300
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 
 theorem invRun_inv {i k : ℕ} (hi : i < 4) (hk : k < invRunCount i) :
     isInvA 1782 (invRun i k) (invCand 1782 (invRun i k)) = true :=
-  (Bool.and_eq_true_iff.1 (invArrays_check.2.1 i hi k hk)).2
+  (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.facts2296.2.1 i hi k hk)).2
 
 theorem invRunCount_ge (i : ℕ) : invOddStart i ≤ invRunCount i := by
   simp only [invRunCount]
@@ -102,10 +104,10 @@ theorem invChain_check
     (rawOrbitSizes 1782 (invInnerStrongArrs i) (invInnerBases.getD i []).toArray).prod =
       invInnerOrders.getD i 0 := by
   interval_cases i
-  · exact invChain_check_0
-  · exact invChain_check_1
-  · exact invChain_check_2
-  · exact invChain_check_3
+  · exact Certificates.certificate2297
+  · exact Certificates.certificate2298
+  · exact Certificates.certificate2299
+  · exact Certificates.certificate2300
 
 theorem invChains_valid
     {i : ℕ} (hi : i < 4) :
@@ -126,13 +128,13 @@ theorem card_invE
 
 theorem suzInv_sq
     {i : ℕ} (hi : i < 4) : suzInv i * suzInv i = 1 :=
-  eq_of_eqA (rep_compA (rep_suzInv hi) (rep_suzInv hi)) rep_idA (invT_check.1 i hi).1
+  eq_of_eqA (rep_compA (rep_suzInv hi) (rep_suzInv hi)) rep_idA (CertificateChecks.KernelSpor.OddCore.facts2302.1 i hi).1
 
 theorem suzInv_ne_one
     {i : ℕ} (hi : i < 4) : suzInv i ≠ 1 := by
   intro h
   have := (eqA_iff (rep_suzInv hi) rep_idA).2 h
-  rw [(invT_check.1 i hi).2.1] at this
+  rw [(CertificateChecks.KernelSpor.OddCore.facts2302.1 i hi).2.1] at this
   exact Bool.false_ne_true this
 
 theorem orderOf_suzInv
@@ -156,7 +158,7 @@ theorem suzInv_fixed
     {i : ℕ} (hi : i < 4) :
     (Finset.univ.filter fun x : Fin 1782 => suzInv i x = x).card = invFixedCounts.getD i 0 := by
   rw [← fixedCount_eq (rep_suzInv hi)]
-  exact (invT_check.1 i hi).2.2
+  exact (CertificateChecks.KernelSpor.OddCore.facts2302.1 i hi).2.2
 
 theorem inM_iff
     {g : Array ℕ} {G : Equiv.Perm (Fin 1782)} (hG : Rep 1782 g G) :
@@ -176,7 +178,7 @@ theorem invD_le_centT
     have := k.2
     change (k : ℕ) < (invFullGenArrs i).size at this
     simpa [invFullGenArrs] using this
-  obtain ⟨hmem, hcomm⟩ := invT_check.2.2.2.2.2.1 i hi k hk
+  obtain ⟨hmem, hcomm⟩ := CertificateChecks.KernelSpor.OddCore.facts2302.2.2.2.2.2.1 i hi k hk
   refine ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, ?_⟩
   · exact (commutesA_iff hrep (rep_suzInv hi)).1 hcomm
   · change (invFullChain i).original.get k ∈ suzT
@@ -195,7 +197,7 @@ theorem invE_le_centM
     have := k.2
     change (k : ℕ) < (invInnerGenArrs i).size at this
     simpa [invInnerGenArrs] using this
-  obtain ⟨hmem, hcomm⟩ := invT_check.2.2.2.2.2.2.2 i hi k hk
+  obtain ⟨hmem, hcomm⟩ := CertificateChecks.KernelSpor.OddCore.facts2302.2.2.2.2.2.2.2 i hi k hk
   exact ⟨Subgroup.mem_centralizer_singleton_iff.2
     ((commutesA_iff hrep (rep_suzInv hi)).1 hcomm), (inM_iff hrep).1 hmem⟩
 
@@ -214,7 +216,7 @@ theorem centM_eq
 theorem invD_not_le_M
     {i : ℕ} (hi : i < 4) : ¬ invD i ≤ suzM := by
   intro hle
-  obtain ⟨k, hk, hkM⟩ := invT_check.2.2.2.2.2.2.1 i hi
+  obtain ⟨k, hk, hkM⟩ := CertificateChecks.KernelSpor.OddCore.facts2302.2.2.2.2.2.2.1 i hi
   have hk' : k < (invFullChain i).originalCount := by
     change k < (invFullGenArrs i).size
     simpa [invFullGenArrs] using hk
@@ -265,3 +267,16 @@ theorem invE_index
   interval_cases i <;> norm_num [invFullOrders, invInnerOrders] at h <;> omega
 
 end CFSG.Sporadic.SuzOddCore
+
+end
+
+namespace CFSG.ComponentClassification.AS81.SuzB0
+open Subgroup
+open CFSG.Sporadic.SuzOddCore
+
+public theorem card_invE_one :
+    Nat.card ↥(invE 1) = 3317760 := by
+  rw [card_invE (by norm_num)]
+  rfl
+
+end CFSG.ComponentClassification.AS81.SuzB0

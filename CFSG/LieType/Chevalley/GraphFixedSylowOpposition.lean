@@ -3,6 +3,12 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedBorelCoreCenter
 public import CFSG.LieType.Chevalley.GraphFixedMinimalBorel
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -10,29 +16,6 @@ namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
 open scoped Pointwise
-
-theorem exists_mul_pow_eq_mul_pow {G : Type*} [Group G] {U : Subgroup G} {u h : G} (hu : u ∈ U)
-    (hh : h ∈ Subgroup.normalizer (U : Set G)) (n : ℕ) : ∃ u' ∈ U, (u * h) ^ n = u' * h ^ n := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by rw [pow_zero, pow_zero, one_mul]⟩
-  | succ n ih =>
-    obtain ⟨u', hu', e⟩ := ih
-    refine ⟨u' * (h ^ n * u * (h ^ n)⁻¹), mul_mem hu'
-      ((Subgroup.mem_normalizer_iff.1 (pow_mem hh n) u).1 hu), ?_⟩
-    rw [pow_succ (u * h) n, e]
-    group
-
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {G : Type*} [Group G] {U C : Subgroup G}
-    (hUC : U ≤ C) {x : C} (hx : x ∈ Subgroup.normalizer ((U.subgroupOf C : Subgroup C) : Set C)) :
-    (x : G) ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  by_cases hm : m ∈ C
-  · exact (Subgroup.mem_normalizer_iff.1 hx) ⟨m, hm⟩
-  · refine iff_of_false (fun h => hm (hUC h)) fun h => hm ?_
-    have e : m = (x : G)⁻¹ * ((x : G) * m * (x : G)⁻¹) * (x : G) := by group
-    rw [e]
-    exact mul_mem (mul_mem (inv_mem x.2) (hUC h)) x.2
 
 theorem not_dvd_index_of_forall_pow_mem {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {P : Subgroup G} (hP : IsPGroup p P) {m : ℕ} (hm : ¬ p ∣ m)
@@ -86,7 +69,7 @@ theorem pow_card_sub_one_mem_graphFixedPosUnipotent
   have hb' : b ∈ (graphFixedRootBorel t K σ : Set (ModGL t.tag K)) := hb
   rw [graphFixedRootBorel_eq_mul' hσ] at hb'
   obtain ⟨u, hu, h, hh, rfl⟩ := hb'
-  obtain ⟨u', hu', e⟩ := exists_mul_pow_eq_mul_pow hu
+  obtain ⟨u', hu', e⟩ := mul_pow_mem_of_normalizes hu
     (graphFixedRootTorus_le_normalizer_graphFixedPosUnipotent hh) (Nat.card K - 1)
   have hhT : h ∈ torusGroup t.tag K := (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hh).1).1
   rw [e, pow_card_sub_one_eq_one_of_mem_diagonalGroup (torusGroup_le_diagonalGroup hhT), mul_one]
@@ -102,7 +85,7 @@ theorem not_dvd_index_graphFixedPosUnipotent
   rw [Subgroup.mem_subgroupOf]
   have hxB : (x : ModGL t.tag K) ∈ graphFixedRootBorel t K σ := by
     rw [← graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent hσ]
-    exact Subgroup.mem_inf.2 ⟨x.2, mem_normalizer_of_mem_normalizer_subgroupOf hUC hx⟩
+    exact Subgroup.mem_inf.2 ⟨x.2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hUC hx⟩
   exact pow_card_sub_one_mem_graphFixedPosUnipotent hσ hxB
 
 end Finite
@@ -138,8 +121,8 @@ theorem graphFixedPosUnipotent_inf_map_conj_eq_bot_iff
       (graphFixedPosUnipotent t K σ ⊓ (graphFixedPosUnipotent t K σ).map
         (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w)).toMonoidHom).map
           (MulAut.conj b).toMonoidHom := by
-    rw [map_conj_mul, map_conj_mul, map_conj_eq_of_mem_normalizer (hBN hb'),
-      Subgroup.map_inf_eq _ _ _ (MulAut.conj b).injective, map_conj_eq_of_mem_normalizer (hBN hb)]
+    rw [map_conj_mul, map_conj_mul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBN hb'),
+      Subgroup.map_inf_eq _ _ _ (MulAut.conj b).injective, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBN hb)]
   rw [hred, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj b).injective]
   have h₀ := reversesSigns_of_forall_length_le hw₀
   constructor
@@ -165,7 +148,7 @@ theorem graphFixedPosUnipotent_inf_map_conj_eq_bot_iff
         rootSpan t.tag K (simpleOrbitRoots t a) ⊓ twistedFixedGroup t K σ := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
         (canonical_weyl_root_transport t.tag K).1 w _ ?_, Set.image_image,
-        map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
       · simp only [smul_inv_smul, Set.image_id']
       · rintro _ ⟨_, ⟨i, -, rfl⟩, rfl⟩
         exact IsRoot.smul (isRoot_single _ i) _
@@ -239,7 +222,7 @@ theorem exceptional_fixed_Sylow_opposition
       Subgroup (graphFixedRootGroup t K σ.toRingHom)) =
         (graphFixedNegUnipotent t K σ.toRingHom).subgroupOf
           (graphFixedRootGroup t K σ.toRingHom) := by
-    rw [coe_smul_sylow_eq_map, hPU, map_conj_subgroupOf hUC, hn₀def,
+    rw [Glauberman.sylow_smul_subgroup_eq_map_conj, hPU, Timmesfeld.Bridge.map_conj_subgroupOf_eq hUC, hn₀def,
       map_conj_graphFixedPosUnipotent hw₀]
   set PV : Sylow p (graphFixedRootGroup t K σ.toRingHom) := n₀ • PU
   set UC := (graphFixedPosUnipotent t K σ.toRingHom).subgroupOf
@@ -260,8 +243,8 @@ theorem exceptional_fixed_Sylow_opposition
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (graphFixedRootGroup t K σ.toRingHom) PU S
     have hSc : (S : Subgroup (graphFixedRootGroup t K σ.toRingHom)) =
         UC.map (MulAut.conj c).toMonoidHom := by
-      rw [← hc, coe_smul_sylow_eq_map, hPU]
-    rw [hSc, map_conj_subgroupOf hUC] at hS ⊢
+      rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hPU]
+    rw [hSc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hUC] at hS ⊢
     have hamb : graphFixedPosUnipotent t K σ.toRingHom ⊓
         (graphFixedPosUnipotent t K σ.toRingHom).map
           (MulAut.conj (c : ModGL t.tag K)).toMonoidHom = ⊥ := by
@@ -289,17 +272,17 @@ theorem exceptional_fixed_Sylow_opposition
     have hmapc : (graphFixedPosUnipotent t K σ.toRingHom).map
         (MulAut.conj (c : ModGL t.tag K)).toMonoidHom =
           (graphFixedNegUnipotent t K σ.toRingHom).map (MulAut.conj u).toMonoidHom := by
-      rw [← hbb, map_conj_mul, map_conj_mul, map_conj_eq_of_mem_normalizer
+      rw [← hbb, map_conj_mul, map_conj_mul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (graphFixedRootBorel_le_normalizer_graphFixedPosUnipotent hb'),
-        map_conj_graphFixedPosUnipotent hw₀, map_conj_mul, map_conj_eq_of_mem_normalizer
+        map_conj_graphFixedPosUnipotent hw₀, map_conj_mul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (graphFixedRootTorus_le_normalizer_graphFixedNegUnipotent hh)]
     refine ⟨⟨u, hUC hu⟩, hu, ?_⟩
-    rw [hmapc, map_conj_subgroupOf hVC]
+    rw [hmapc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hVC]
   have hkey' : ∀ S : Sylow p (graphFixedRootGroup t K σ.toRingHom),
       (∃ u ∈ UC, (S : Subgroup (graphFixedRootGroup t K σ.toRingHom)) =
         VC.map (MulAut.conj u).toMonoidHom) → UC ⊓ S = ⊥ := by
     rintro S ⟨u, hu, hS⟩
-    rw [hS, ← map_conj_self hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
+    rw [hS, ← map_conj_self_of_mem hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
       Subgroup.map_bot]
   have hAut : ∀ α : MulAut (graphFixedRootGroup t K σ.toRingHom),
       ∃ (c : graphFixedRootGroup t K σ.toRingHom)
@@ -308,10 +291,10 @@ theorem exceptional_fixed_Sylow_opposition
     intro α
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (graphFixedRootGroup t K σ.toRingHom) PU (α • PU)
     have hαU : UC.map α.toMonoidHom = UC.map (MulAut.conj c).toMonoidHom := by
-      rw [← hPU, ← coe_mulAut_smul_sylow, ← coe_smul_sylow_eq_map, hc]
+      rw [← hPU, ← coe_mulAut_smul_sylow, ← Glauberman.sylow_smul_subgroup_eq_map_conj, hc]
     set α₁ := (MulAut.conj c)⁻¹ * α with hα₁
     have hα₁U : UC.map α₁.toMonoidHom = UC := by
-      rw [map_mulAut_mul, hαU, ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+      rw [map_mul_toMonoidHom, hαU, ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
     have hS : UC ⊓ ((α₁ • PV : Sylow p (graphFixedRootGroup t K σ.toRingHom)) :
         Subgroup (graphFixedRootGroup t K σ.toRingHom)) = ⊥ := by
       rw [coe_mulAut_smul_sylow, hPV, ← hα₁U, ← Subgroup.map_inf_eq _ _ _ α₁.injective, hUV,
@@ -319,8 +302,8 @@ theorem exceptional_fixed_Sylow_opposition
     obtain ⟨u, hu, hu'⟩ := hkey _ hS
     rw [coe_mulAut_smul_sylow, hPV] at hu'
     refine ⟨c * u, (MulAut.conj u)⁻¹ * α₁, ?_, ?_, ?_⟩
-    · rw [map_mulAut_mul, hα₁U, ← map_inv, map_conj_self (inv_mem hu)]
-    · rw [map_mulAut_mul, hu', ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+    · rw [map_mul_toMonoidHom, hα₁U, ← map_inv, map_conj_self_of_mem (inv_mem hu)]
+    · rw [map_mul_toMonoidHom, hu', ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
     · rw [hα₁, map_mul]
       group
   exact ⟨⟨PU, hPU⟩, ⟨PV, hPV⟩, graphFixedPosUnipotent_inf_graphFixedNegUnipotent,
@@ -328,3 +311,55 @@ theorem exceptional_fixed_Sylow_opposition
     fun w hw g hg => graphFixedPosUnipotent_inf_map_conj_eq_bot_iff hw₀ hw hg, hAut⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311h
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem trialityBorel_le_normalizer_posUnipotent {K : Type} [Field K] (σ : K →+* K) :
+    (graphFixedRootBorel TwistTag.D4 K σ).subgroupOf (graphFixedRootGroup TwistTag.D4 K σ) ≤
+      Subgroup.normalizer (((graphFixedPosUnipotent TwistTag.D4 K σ).subgroupOf
+        (graphFixedRootGroup TwistTag.D4 K σ) : Subgroup (graphFixedRootGroup TwistTag.D4 K σ)) :
+          Set (graphFixedRootGroup TwistTag.D4 K σ)) := by
+  intro b hb
+  have hbN := graphFixedRootBorel_le_normalizer_graphFixedPosUnipotent (t := TwistTag.D4) (K := K)
+    (σ := σ) (Subgroup.mem_subgroupOf.1 hb)
+  rw [Subgroup.mem_normalizer_iff] at hbN ⊢
+  intro w
+  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
+  simpa using hbN (w : CFSG.Blueprint.Chevalley.ModGL TwistTag.D4.tag K)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311h
+
+namespace CFSG.HardMathSupport.Dickson.Bal207.Fam3D42
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K]
+
+public theorem finite_graphFixedRootGroup (σ : K ≃+* K) :
+    Finite ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
+  have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
+  exact Finite.of_injective (fun x => (x : ModGL TwistTag.D4.tag K)) Subtype.val_injective
+
+end CFSG.HardMathSupport.Dickson.Bal207.Fam3D42
+
+namespace CFSG.RankThree.PartTwo.Sec4.Ronan148R.TriD4
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem finite_graphFixed
+    {K : Type} [Field K] [Finite K] (σ : K →+* K) :
+    Finite (graphFixedRootGroup TwistTag.D4 K σ) := by
+  have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
+  exact Finite.of_injective (fun x => (x : ModGL TwistTag.D4.tag K)) Subtype.val_injective
+
+end CFSG.RankThree.PartTwo.Sec4.Ronan148R.TriD4

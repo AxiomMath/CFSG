@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLiftSchur
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLiftBasic
 public import CFSG.LieType.Steinberg.CentralExt.CoprimeSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,15 +15,9 @@ open scoped commutatorElement
 open CFSG.SeitzReduction.F4Pilot (OddSchurTrivial)
 open CFSG.SeitzReduction.UnitaryPilot (OddCentralSplit)
 open CFSG.LieType.Steinberg (pullback pullbackFst pullbackFst_surjective ker_pullbackFst_le_center
-  snd_mem_ker_of_mem_ker_pullbackFst mem_pullback commutatorElement_mul_mul_of_mem_center)
+  snd_mem_ker_of_mem_ker_pullbackFst mem_pullback)
 open CFSG.LieType.Steinberg.CentralExt.CoprimeSplit (copPart mem_copPart
   exists_pow_prime_pow_mem_copPart)
-
-theorem charTwo_of_natCard_eq_two_pow {K : Type} [Field K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  let := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
 
 theorem oddSchurTrivial_of_oddCentralSplit {S : Type} [Group S] (h : OddCentralSplit S) :
     OddSchurTrivial S := by
@@ -108,7 +104,7 @@ theorem exists_surjective_of_oddCentralSplit [Finite S] [Finite P] [Group.IsPerf
       obtain ⟨s, hs⟩ := hdecomp x
       obtain ⟨t, ht⟩ := hdecomp y
       have e : ⁅x, y⁆ = ⁅α s, α t⁆ := by
-        have h := commutatorElement_mul_mul_of_mem_center hs ht (α s) (α t)
+        have h := commutatorElement_mul_central' hs ht (α s) (α t)
         rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
       rw [e, ← map_commutatorElement]
       exact ⟨_, rfl⟩

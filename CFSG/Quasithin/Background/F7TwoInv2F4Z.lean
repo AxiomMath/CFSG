@@ -28,12 +28,12 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.F7TwoDefs
 public import CFSG.Quasithin.Background.F7TwoInvExcBasic
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -66,7 +66,7 @@ theorem rankOneGroupTwo_le_closure_invXi (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (
 theorem map_conj_nH_octX_two :
     (X[2]).map (MulAut.conj ((weylOne K * weylTwo K * weylOne K) * weylTwo K *
       (weylOne K * weylTwo K * weylOne K)⁻¹)).toMonoidHom = X[-8] := by
-  simp only [mul_inv_rev, conjSub_mul]
+  simp only [mul_inv_rev, LieType.Chevalley.map_conj_mul]
   rw [map_conj_weylOne_inv (k := 2) (by decide), show octSig₂ 2 = 6 by decide,
     map_conj_weylTwo_inv (k := 6) (by decide), show octSig₁ 6 = 4 by decide,
     map_conj_weylOne_inv (k := 4) (by decide), show octSig₂ 4 = 4 by decide,
@@ -81,7 +81,7 @@ theorem sylowH_zero_one_mem (hK : Nat.card K = 2 ^ (2 * m + 1)) : sylowH m K 0 1
     exact sylowB_mem_U2 hK 0 1
   rw [← weyl_conj_sylowB_zero (m := m) (K := K) 1]
   exact mul_mem (mul_mem (mul_mem (mul_mem weylOne_mem weylTwo_mem) weylOne_mem)
-    (rankOneGroupTwo_le_reeGamma hK (octX_one_le_rankOneGroupTwo hB)))
+    (RankThree.PartOne.SEITZ7.rankOneGroupTwo_le_reeGamma' hK (octX_one_le_rankOneGroupTwo hB)))
     (inv_mem (mul_mem (mul_mem weylOne_mem weylTwo_mem) weylOne_mem))
 
 theorem invGen_zOne (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) :
@@ -103,7 +103,7 @@ theorem invGen_zOne (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) :
     intro h
     rw [h] at hz
     exact zOne_ne_one (by rw [← hz]; group)
-  have hRΓ : rankOneGroupTwo K m ≤ Γ := rankOneGroupTwo_le_reeGamma hK
+  have hRΓ : rankOneGroupTwo K m ≤ Γ := RankThree.PartOne.SEITZ7.rankOneGroupTwo_le_reeGamma' hK
   have hR := rankOneGroupTwo_le_closure_invXi hm hK hBR hB2 hB1
   have h1 : (rankOneGroupTwo K m).map (MulAut.conj wZ).toMonoidHom ≤
       Subgroup.closure (invXi Γ (sylowH m K 0 1)) := by

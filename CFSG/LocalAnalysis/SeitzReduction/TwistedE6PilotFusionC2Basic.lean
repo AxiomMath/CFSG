@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionFusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -11,9 +14,6 @@ open Subgroup
 section Transfer
 
 variable {G : Type*} [Group G]
-
-private theorem inv_mul_mul_pow' (g x : G) (n : ℕ) : (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
-  simpa using conj_pow (a := g⁻¹) (b := x) (i := n)
 
 variable [Finite G]
 
@@ -46,7 +46,7 @@ theorem exists_normal_index_two_of_forall_inner_of_odd_of_le {L M₀ : Subgroup 
       π ⟨g, hg⟩ * π ⟨h, hh⟩ = π ⟨g * h, mul_mem hg hh⟩ :=
     fun g h hg hh => by rw [← map_mul]; rfl
   have hx0L : ∀ n : ℕ, x₀ ^ n ∈ L → x₀ ^ n = 1 := fun n hn => by
-    rcases F4Pilot.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht (hlift n (mem_sup_left hn))
+    rcases LinearPilot.eq_one_or_eq_of_mem_zpowers ht (hlift n (Subgroup.mem_sup_left hn))
       with h | h
     · exact h
     · exact absurd (h ▸ hn) htL
@@ -66,7 +66,7 @@ theorem exists_normal_index_two_of_forall_inner_of_odd_of_le {L M₀ : Subgroup 
     exact ⟨k, hk.symm⟩
   by_cases htx : t ∈ zpowers x₀
   ·
-    have hMK : M ≤ K := hgen.trans (sup_le hLK (zpowers_le.2 (hLK (mem_sup_right htx))))
+    have hMK : M ≤ K := hgen.trans (sup_le hLK (zpowers_le.2 (hLK (Subgroup.mem_sup_right htx))))
     have hQ : ∀ g (hg : g ∈ M), ∃ k : ℕ, π ⟨g, hg⟩ = w ^ k := fun g hg => hpowK g hg (hMK hg)
     obtain ⟨c, m, hm, hcm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x₀).ne'
     have h2x : 2 ∣ orderOf x₀ := ht ▸ orderOf_dvd_of_mem_zpowers htx
@@ -145,7 +145,7 @@ theorem exists_normal_index_two_of_forall_inner_of_odd_of_le {L M₀ : Subgroup 
         (mem_powers_iff_mem_zpowers.2 ((hmemY _ hyM).1 hg))
       rw [← pow_mul] at hj
       have hyo : (g⁻¹ * x₀ ^ m * g) ^ (2 ^ (b + 1)) = 1 := by
-        rw [inv_mul_mul_pow', ← hxo, pow_orderOf_eq_one, mul_one, inv_mul_cancel]
+        rw [Wreathed.BrauerWong.inv_conj_pow, ← hxo, pow_orderOf_eq_one, mul_one, inv_mul_cancel]
       have hmj : m ∣ j := by
         have h1 : w ^ (2 * j * 2 ^ (b + 1)) = 1 := by
           rw [pow_mul, hj, hπpow, hπ1, hyo]
@@ -156,7 +156,7 @@ theorem exists_normal_index_two_of_forall_inner_of_odd_of_le {L M₀ : Subgroup 
           ((Nat.mul_dvd_mul_iff_left (by positivity)).1 h2)
       apply hnot g
       have he : g⁻¹ * t * g = (g⁻¹ * x₀ ^ m * g) ^ (2 ^ b * i) := by
-        rw [inv_mul_mul_pow', ← htpow]
+        rw [Wreathed.BrauerWong.inv_conj_pow, ← htpow]
       rw [he, ← hπ1 _ (pow_mem hyM _), ← hπpow _ hyM, ← hj, ← pow_mul]
       obtain ⟨j', rfl⟩ := hmj
       rw [← orderOf_dvd_iff_pow_eq_one, hw2]
@@ -171,18 +171,18 @@ theorem exists_normal_index_two_of_forall_inner_of_odd_of_le {L M₀ : Subgroup 
       obtain ⟨k, hk⟩ := hpowK t htM (hLK htY)
       rw [hwdef, hπpow, eq_comm, hπeq] at hk
       have hk' : x₀ ^ k ∈ L ⊔ zpowers t := by
-        have h := mul_mem (mem_sup_right (mem_zpowers t) : t ∈ L ⊔ zpowers t)
-          (mem_sup_left (inv_mem hk) : ((x₀ ^ k)⁻¹ * t)⁻¹ ∈ L ⊔ zpowers t)
+        have h := mul_mem (Subgroup.mem_sup_right (mem_zpowers t) : t ∈ L ⊔ zpowers t)
+          (Subgroup.mem_sup_left (inv_mem hk) : ((x₀ ^ k)⁻¹ * t)⁻¹ ∈ L ⊔ zpowers t)
         rwa [mul_inv_rev, inv_inv, mul_inv_cancel_left] at h
-      rcases F4Pilot.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht (hlift k hk') with h | h
+      rcases LinearPilot.eq_one_or_eq_of_mem_zpowers ht (hlift k hk') with h | h
       · rw [h, inv_one, one_mul] at hk
         exact htL hk
       · exact htx (h ▸ pow_mem (mem_zpowers x₀) k)
     have hYt : Y ⊔ zpowers t = M := le_antisymm (sup_le hYM (zpowers_le.2 htM)) hgen
     refine CFSG.SeitzReduction.exists_normal_index_two_of_not_fused ht
-      (F4Pilot.mem_normalizer_of_le_centralizer_singleton (hYM.trans hM)) htY (by rwa [hYt])
+      (mem_normalizer_of_le_centralizer_singleton (hYM.trans hM)) htY (by rwa [hYt])
       fun g hg => htY ?_
-    have h := mul_mem (mem_sup_left (hA g (hYM hg)) : t * (g⁻¹ * t * g) ∈ Y) (inv_mem hg)
+    have h := mul_mem (Subgroup.mem_sup_left (hA g (hYM hg)) : t * (g⁻¹ * t * g) ∈ Y) (inv_mem hg)
     rwa [mul_inv_cancel_right] at h
 
 end Transfer
@@ -370,7 +370,7 @@ theorem exists_odd_relIndex_gen_of_mulAut {G : Type*} [Group G] [Finite G] {L : 
   have hM₀M : M₀ ≤ M := map_subtype_le _
   have hLM₀ : L ≤ M₀ := fun l hl => (hmemM₀ l (hLt hl)).2 (by
     rw [show (⟨l, hLt hl⟩ : M) = inclusion hLt ⟨l, hl⟩ from rfl, hβL]
-    exact mem_sup_left ⟨⟨l, hl⟩, rfl⟩)
+    exact Subgroup.mem_sup_left ⟨⟨l, hl⟩, rfl⟩)
   have htM₀ : t ∈ M₀ := (hmemM₀ t htM).2 (by rw [hβt]; exact one_mem B)
   have hidx : ¬ 2 ∣ M₀.relIndex M := by
     have h1 : M₀.relIndex M = (B.comap β).index := by
@@ -392,7 +392,7 @@ theorem exists_odd_relIndex_gen_of_mulAut {G : Type*} [Group G] [Finite G] {L : 
   obtain ⟨x₀, hx₀⟩ := MonoidHom.mem_range.1 hψ₀Φ.2
   have hx₀M₀ : (x₀ : G) ∈ M₀ := (hmemM₀ x₀ x₀.2).2 (by
     rw [show (⟨(x₀ : G), x₀.2⟩ : M) = x₀ from rfl, hx₀]
-    exact mem_sup_right hψ₀Φ.1)
+    exact Subgroup.mem_sup_right hψ₀Φ.1)
   refine ⟨M₀, hLM₀, htM₀, hM₀M, hidx, x₀, hx₀M₀, fun g hg => ?_, fun n hn => ?_⟩
   ·
     have hgM := hM₀M hg
@@ -410,8 +410,8 @@ theorem exists_odd_relIndex_gen_of_mulAut {G : Type*} [Group G] [Finite G] {L : 
       simp only [coe_mul, coe_inv, coe_zpow, coe_inclusion]
       group
     rw [hg']
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left c.2))
-      (mem_sup_left (mem_sup_right (zpow_mem (mem_zpowers _) j)))) (mem_sup_right hyt)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left c.2))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) j)))) (Subgroup.mem_sup_right hyt)
   ·
     set K₁ := (I.comap β).map M.subtype
     have hmemK₁ : ∀ y : M, (y : G) ∈ K₁ ↔ β y ∈ I :=

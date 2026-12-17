@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35SporData
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCases
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -23,11 +25,11 @@ theorem not_isL34Type_of_sporCompData {s : TauCeti.SporadicName} (hd : HarrisLit
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) h.ne_one
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hd.oddCore hna e) hσ2
+    (HarrisLit.N36.mulAut_oddCore_eq_bot hd.oddCore hna e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   set L := P.subgroupOf (fixedSubgroup σ) with hLdef
   have hsL : SmallCentralQuotient L :=
-    Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ hL))
+    Or.inr (Or.inr (LieModel.of_mulEquiv eZ hL))
   have key : ∀ {F : Subgroup S} (hF : fixedSubgroup σ = F),
       IsComponent (L.map (MulEquiv.subgroupCongr hF).toMonoidHom) ∧
         SmallCentralQuotient (L.map (MulEquiv.subgroupCongr hF).toMonoidHom) := by
@@ -100,10 +102,10 @@ theorem rank_le_one_of_suz
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) h.ne_one
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree CatalogueU.sporadicOddCoreFree_Suz hna e) hσ2
+    (HarrisLit.N36.mulAut_oddCore_eq_bot CatalogueU.sporadicOddCoreFree_Suz hna e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   have hZP := fusionZStar_eq_center_of_comp h hcomp htype
-  have hZS : center S = ⊥ := center_eq_bot_of_simple hna
+  have hZS : center S = ⊥ := center_eq_bot_of_nonabelian hna
   have hZ2 : IsPGroup 2 (center S) := by rw [hZS]; exact IsPGroup.of_bot
   let eS : S ⧸ center S ≃* NativeSporadic.Suz :=
     ((QuotientGroup.quotientMulEquivOfEq hZS).trans QuotientGroup.quotientBot).trans e
@@ -112,8 +114,8 @@ theorem rank_le_one_of_suz
   let f : ↥(P.subgroupOf (fixedSubgroup σ)) ⧸ center ↥(P.subgroupOf (fixedSubgroup σ)) ≃*
       ↥P ⧸ center ↥P := QuotientGroup.congr _ _ eP (Subgroup.map_center_eq eP)
   have hM : LieModel (↥P ⧸ center ↥P) .PSL 3 2 2 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (eZ.trans f) htype
-  have hc := GSThmB.cf24CenterGe S (isQuasisimple_of_simple hna) hZ2 ⟨eS⟩ σ
+    LieModel.of_mulEquiv (eZ.trans f) htype
+  have hc := GSThmB.cf24CenterGe S (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna) hZ2 ⟨eS⟩ σ
     (MulEquiv.ext fun y => h.1 y) P (hfix ▸ h.2.1) (by rw [hfix]; exact hcomp) hM
   rw [hZS, le_bot_iff, map_eq_bot_iff_of_injective _ P.subtype_injective] at hc
   rw [hZP, hc, pRank_two_eq_zero_of_eq_bot rfl]

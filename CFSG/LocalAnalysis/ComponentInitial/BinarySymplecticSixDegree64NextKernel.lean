@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -60,7 +66,7 @@ theorem mem_lagrangianT0_of_comm {g : GL (Fin 3) (ZMod 2)}
   have hg1 : ((g : M₃) * ((g⁻¹ : GL (Fin 3) (ZMod 2)) : M₃)) 1 1 = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_apply_eq]
   have hg00 : (g : M₃) 0 0 = 1 := by
-    rcases zmod_two_eq_zero_or_eq_one ((g : M₃) 0 0) with h | h
+    rcases zmod2_cases ((g : M₃) 0 0) with h | h
     · simp [Matrix.mul_apply, Fin.sum_univ_three, e00, e02, g11, h] at hg1
     · exact h
   refine mem_lagrangianT0.2 ⟨(g : M₃) 0 1, (g : M₃) 0 2, Units.ext ?_⟩
@@ -211,11 +217,11 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
       normalizer (C₂ : Set G) := by
   classical
   set N := normalizer (B : Set G) ⊓ centralizer ({ptB₁ he hb φ hzC hz} : Set G) with hNdef
-  have hzR : z ∈ ℛ := mem_sup_right (mem_zpowers z)
+  have hzR : z ∈ ℛ := Subgroup.mem_sup_right (mem_zpowers z)
   have hzD₂ : z ∈ D₂ := hRD₂ hzR
   have hzB : z ∈ B := by
     rw [hB]
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_zpowers z)))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers z)))
   have hA₁B : 𝒜₁ ≤ B := by
     rw [hB]
     exact le_sup_right.trans (le_sup_left.trans le_sup_left)
@@ -246,14 +252,14 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
   have hA₂L : 𝒜₂ ≤ L := pullSub_le φ _
   have hzL : ∀ x ∈ L, x * z = z * x := fun x hx => mul_comm_z hzC hx
   have hC₂c : ∀ x ∈ C₂, ∀ y ∈ C₂, x * y = y * x := fun x hx y hy =>
-    comm_of_sq_eq_one hC₂sq hx hy
+    ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hC₂sq hx hy
   have hIJ : zpowers (ptB₁ he hb φ hzC hz) ≤ 𝒜₁ ⊓ 𝒜₂ := zpowers_ptB₁_le he hb φ hzC hz
   have hJP : 𝒜₁ ⊓ 𝒜₂ ≤ P := inf_le_right.trans hA₂P
   have hb₁B : ptB₁ he hb φ hzC hz ∈ B := hPB (hJP (hIJ (mem_zpowers _)))
   have hA₁N₂ : ∀ a ∈ 𝒜₁, a ∈ 𝒩₂ := fun a ha =>
-    ptSub_le_normalizer_radSub he hb φ hzC hz (mem_sup_left ha)
+    ptSub_le_normalizer_radSub he hb φ hzC hz (Subgroup.mem_sup_left ha)
   have hzN₂ : z ∈ 𝒩₂ := le_normalizer hzR
-  have hz1 : z * z = 1 := z_mul_self hz
+  have hz1 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   have hC₂z : ∀ c ∈ C₂, c * z = z * c → c ∈ 𝒜₂ := fun c hc hcz => by
     have h : c ∈ C₂ ⊓ ℛ := by
       refine mem_inf.2 ⟨hc, ?_⟩
@@ -288,7 +294,7 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
     have h1 : c = k * (k⁻¹ * c) := by group
     rw [h1]
     exact mul_mem (hK₀P hk) (hA₂P hA)
-  have hBN : B ≤ N := fun x hx => mem_inf.2 ⟨mem_normalizer_of_conj_mem fun y hy =>
+  have hBN : B ≤ N := fun x hx => mem_inf.2 ⟨mem_normalizer_of_forall fun y hy =>
     mul_mem (mul_mem hx hy) (inv_mem hx),
     mem_centralizer_singleton_iff.2 (hJB _ (hIJ (mem_zpowers _)) x hx).symm⟩
   have hNB : ∀ m ∈ N, ∀ x ∈ B, m * x * m⁻¹ ∈ B := fun m hm x hx =>
@@ -391,7 +397,7 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
             group]
           exact one_mem _
       exact fun x hx => (hBT hx).2
-    refine ⟨mem_inf.2 ⟨mem_normalizer_of_conj_mem fun x hx => ?_, ?_⟩, hT⟩
+    refine ⟨mem_inf.2 ⟨mem_normalizer_of_forall fun x hx => ?_, ?_⟩, hT⟩
     · have h1 : c * x * c⁻¹ = (c * x * c⁻¹ * x⁻¹) * x := by group
       rw [h1]
       exact mul_mem (hPB (hT x hx)) hx
@@ -446,13 +452,13 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
           _ = (m * z * m⁻¹ * z⁻¹) * (z * (m * a * m⁻¹)) := by group
       exact mul_left_cancel h1
     have hmN₂ : m ∈ 𝒩₂ := by
-      refine mem_normalizer_of_conj_mem fun r hr => ?_
+      refine mem_normalizer_of_forall fun r hr => ?_
       refine (sup_le (fun a ha => ?_) ?_ :
         ℛ ≤ Subgroup.comap (MulAut.conj m).toMonoidHom ℛ) hr
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left (hmA a ha)
+        exact Subgroup.mem_sup_left (hmA a ha)
       · rw [zpowers_le, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hpz]
-        exact mul_mem (mem_sup_left hpA) (mem_sup_right (mem_zpowers z))
+        exact mul_mem (Subgroup.mem_sup_left hpA) (Subgroup.mem_sup_right (mem_zpowers z))
     obtain ⟨d, hd, n, hn, rfl⟩ := hprod₂ m hmN₂
     have hnKr : n ∈ Kr := by
       have h := mul_mem (hD₂Kr (inv_mem hd)) (show d * n ∈ Kr from ⟨hmN, hmK⟩)
@@ -467,7 +473,7 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
       have hcA : (c : G) ∈ 𝒜₂ := by
         rw [hcG] at hcz ⊢
         exact hC₂z _ (hPC₂ hc) hcz
-      have hσc : σ c = 1 := sigma_eq_one_of_mem φ σ hσker c (mem_sup_left hcA)
+      have hσc : σ c = 1 := sigma_eq_one_of_mem φ σ hσker c (Subgroup.mem_sup_left hcA)
       rw [hcdef, map_mul, map_mul, map_mul, map_inv, map_inv] at hσc
       calc σ ⟨n, hn⟩ * σ ⟨a, haN⟩ =
           σ ⟨n, hn⟩ * σ ⟨a, haN⟩ * (σ ⟨n, hn⟩)⁻¹ * (σ ⟨a, haN⟩)⁻¹ * (σ ⟨a, haN⟩ * σ ⟨n, hn⟩) := by
@@ -487,11 +493,11 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
     have hna : n * a⁻¹ ∈ D₂ := hRD₂ hker
     have h3 : d * n = (d * (n * a⁻¹)) * a := by group
     rw [h3]
-    exact mul_mem (mem_sup_right (mul_mem hd hna)) (mem_sup_left ha)
+    exact mul_mem (Subgroup.mem_sup_right (mul_mem hd hna)) (Subgroup.mem_sup_left ha)
   have hKreq : ∀ m, (m ∈ N ∧ ∀ x ∈ B, m * x * m⁻¹ * x⁻¹ ∈ P) ↔ m ∈ 𝒜₁ ⊔ D₂ := fun m =>
     ⟨fun h => hKrA₁D₂ h, fun h => hA₁D₂Kr h⟩
   have hA₁ND₂ : 𝒜₁ ≤ normalizer (D₂ : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun d hd => hD₂n a (hA₁N₂ a ha) d hd
+    mem_normalizer_of_forall fun d hd => hD₂n a (hA₁N₂ a ha) d hd
   have hcen : (𝒜₁ ⊔ D₂) ⊓ centralizer (P : Set G) = C₂ := by
     apply le_antisymm
     · intro m hm
@@ -530,7 +536,7 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
         rw [coe_t0Unit] at h
         rw [h]
         funext i
-        exact zmod_two_add_self_eq_zero _
+        exact two_add_self _
       obtain ⟨hy, hy'⟩ := zmod_two_t0_diag y y' (hdiag symE₂₂) (hdiag symE₃₃)
       subst hy hy'
       have hσ1 : σ ⟨a, haN⟩ = 1 := by
@@ -545,7 +551,7 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
         exact mul_mem (hRD₂ haR) hd
       obtain ⟨t, ht, c, hc, htc⟩ := hmD
       change t * c = a * d at htc
-      rcases eq_one_or_eq_of_mem_zpowers hz ht with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with h | h
       · rw [← htc, h, one_mul]
         exact hc
       · exfalso
@@ -568,7 +574,7 @@ theorem degree64_next_kernel [Finite G] {C₁ D₂ C₂ K₀ P B : Subgroup G}
         norm_num at h64
     · exact le_inf (hC₂D.trans le_sup_right) fun c hc => mem_centralizer_iff.2 fun p hp =>
         hC₂c p (hPC₂ hp) c hc
-  refine ⟨hKreq, hcen, fun m hm => mem_normalizer_of_conj_mem fun c hc => ?_⟩
+  refine ⟨hKreq, hcen, fun m hm => mem_normalizer_of_forall fun c hc => ?_⟩
   have hcKr := hC₂Kr hc
   have hmc : m * c * m⁻¹ ∈ Kr := by
     refine ⟨mul_mem (mul_mem hm hcKr.1) (inv_mem hm), fun x hx => ?_⟩
@@ -600,7 +606,7 @@ theorem degree64_next_V₁ [Finite G] {D₁ C₁ D₂ C₂ K₀ P V₁ : Subgrou
     (hV₁C₂ : V₁ ≤ normalizer (C₂ : Set G)) (hV₁card : Nat.card V₁ = 16384)
     (hPcard : Nat.card P = 512) (hC₂card : Nat.card C₂ = 4096) :
     V₁ ⊓ C₂ = P ∧ C₂.relIndex (V₁ ⊔ C₂) = 32 := by
-  have hzD₂ : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
+  have hzD₂ : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
   have hA₂C₂ : 𝒜₂ ≤ C₂ := radA_le_of_inf_eq φ hC₂R
   have hK₀C₂ : K₀ ≤ C₂ := by
     intro k hk
@@ -626,13 +632,13 @@ theorem degree64_next_V₁ [Finite G] {D₁ C₁ D₂ C₂ K₀ P V₁ : Subgrou
     have hzn : z ^ n ∈ C₂ := by
       have h := mul_mem h1 (inv_mem (hK₀C₂ hcK))
       rwa [mul_inv_cancel_right] at h
-    rcases eq_one_or_eq_of_mem_zpowers hz (zpow_mem (mem_zpowers z) n) with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz (zpow_mem (mem_zpowers z) n) with h | h
     · rw [h, mul_one, hP]
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hcK)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hcK)
     · rw [h] at hzn
       exact absurd hzn (z_not_mem_of_inf_eq φ hinf hz hC₂R)
   refine ⟨heq, ?_⟩
-  have h1 := natCard_sup_mul_inf hV₁C₂
+  have h1 := card_sup_mul_card_inf_of_normalizes hV₁C₂
   have h2 := Subgroup.relIndex_mul_card (H := C₂) (K := V₁ ⊔ C₂)
   rw [inf_of_le_left le_sup_right] at h2
   rw [heq, hPcard, hV₁card, hC₂card, ← h2, hC₂card] at h1

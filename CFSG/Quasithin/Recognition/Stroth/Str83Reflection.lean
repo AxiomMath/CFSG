@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83CartanTools
 public import CFSG.GroupTheory.CyclicSubgroup.NormalizerCommutator
 public import CFSG.GroupTheory.SubgroupSSupCommutative
 public import CFSG.GH74.Uniqueness.Section4Lemma45
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -154,7 +156,7 @@ private theorem exists_reflection_of_vertex
   have hc : BenderCore (2 ^ n) i 1 (Qs : Subgroup Lbar) t := hc₀.of_involution ht2 htQ
   have hcartComm : cartan (Qs : Subgroup Lbar) t =
       ⁅cartan (Qs : Subgroup Lbar) t, Subgroup.zpowers t⁆ := hc.cartan_eq_commutator rfl
-  have htinv : t⁻¹ = t := CFSG.GH74.Uniqueness.Bender.inv_eq_of_mul_self ht2
+  have htinv : t⁻¹ = t := inv_eq_of_sq ht2
   have hPL : P ≤ Subgroup.normalizer (L : Set G) := by
     rw [hPdef]
     exact sup_le Subgroup.le_normalizer hBL
@@ -277,7 +279,7 @@ private theorem exists_reflection_of_vertex
         have hmem : (⟨(g * d * g⁻¹) * d, L.mul_mem hgdL hdL⟩ : ↥L) ∈ pCore 2 ↥L := by
           rw [← QuotientGroup.eq_one_iff]
           exact hπprod
-        exact (CFSG.Quasithin.F1.mem_pCore_iff_coe _).mp hmem
+        exact (A38c8.mem_pCore_iff_coe' _).mp hmem
       have hprodQ : (g * d * g⁻¹) * d ∈ Q := hpcLQ hprodL
       have hdeq : g * d * g⁻¹ = ((g * d * g⁻¹) * d) * d⁻¹ := by group
       rw [hdeq]
@@ -289,7 +291,7 @@ private theorem exists_reflection_of_vertex
       calc g * n * g⁻¹ = n * g * g⁻¹ := by rw [← h]
         _ = n := by group
     have hgNfixN : conjSub g N = N :=
-      CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         (Subgroup.centralizer_le_normalizer (N : Set G) hgcen)
     calc conjSub g H = conjSub g (D ⊔ N) := by rw [hH_eq]
       _ = conjSub g D ⊔ conjSub g N := conjSub_sup g D N
@@ -310,12 +312,12 @@ private theorem exists_reflection_of_vertex
       _ = MulAut.conj t := by rw [htinv]
   have hyHQ : conjSub (y : G) (H ⊔ Q) = H ⊔ Q := by
     have hrev : conjSub (y : G)⁻¹ (H ⊔ Q) ≤ H ⊔ Q := by
-      rw [conjSub_sup, CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+      rw [conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         ((Subgroup.normalizer (Q : Set G)).inv_mem hyQ)]
       exact sup_le (hstep5 (y : G)⁻¹ (C.inv_mem hyC) hyinvρ)
         (le_sup_right : Q ≤ H ⊔ Q)
     apply le_antisymm
-    · rw [conjSub_sup, CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer hyQ]
+    · rw [conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hyQ]
       exact sup_le hyStep (le_sup_right : Q ≤ H ⊔ Q)
     · calc H ⊔ Q = conjSub (y : G) (conjSub (y : G)⁻¹ (H ⊔ Q)) :=
           (conjSub_inv_conjSub (y : G) (H ⊔ Q)).symm
@@ -326,7 +328,7 @@ private theorem exists_reflection_of_vertex
   have hMP : M ≤ P := hMC.trans (inf_le_left : C ≤ P)
   have hyM : conjSub (y : G) M = M := by
     rw [show M = (H ⊔ Q) ⊓ C from rfl, conjSub_inf, hyHQ,
-      CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hyC)]
   have hyNM : (y : G) ∈ Subgroup.normalizer (M : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hyM
   have hMsupH : M = H ⊔ (Q ⊓ M) := by
@@ -353,8 +355,8 @@ private theorem exists_reflection_of_vertex
     calc conjSub (y : G) H ≤ conjSub (y : G) M := conjSub_mono _ hHleM
       _ = M := hyM
   have hyQM : conjSub (y : G) (Q ⊓ M) = Q ⊓ M := by
-    rw [conjSub_inf, CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer hyQ,
-      CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer hyNM]
+    rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hyQ,
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' hyNM]
   have hQMsup : M = (Q ⊓ M) ⊔ conjSub (y : G) H := by
     have h1 := congrArg (conjSub (y : G)) hMsupH
     rw [conjSub_sup, hyQM, hyM] at h1
@@ -514,7 +516,7 @@ private theorem exists_reflection_of_vertex
       have hmem : (⟨(x * d * x⁻¹) * d, L.mul_mem hxdL hdL⟩ : ↥L) ∈ pCore 2 ↥L := by
         rw [← QuotientGroup.eq_one_iff]
         exact hπprod
-      exact (CFSG.Quasithin.F1.mem_pCore_iff_coe _).mp hmem
+      exact (A38c8.mem_pCore_iff_coe' _).mp hmem
     have hprodH : (x * d * x⁻¹) * d ∈ H := H.mul_mem hxdH (hDleH hd)
     have hbot : (x * d * x⁻¹) * d ∈ pCoreOf 2 L ⊓ H := ⟨hprodL, hprodH⟩
     rw [RonanF13.inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hHodd] at hbot
@@ -589,7 +591,7 @@ theorem f112_exists_reflection_left
     have hinf : P1 ⊓ (L2 ⊔ bigB L1 L2 S) = bigB L1 L2 S := f112_parabolic_inf_eq_bigB hF
     rwa [hinf] at hmap
   have hK1n : P1 ≤ Subgroup.normalizer (K1 : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype P1 (f112K1 L1 L2 S)
+    le_normalizer_map_subtype' P1 (f112K1 L1 L2 S)
   have hE1 : S = (S ⊓ L1) ⊔ Q1 :=
     eq_sup_pCoreOf_of_bender_left hF.1 hN (Or.inl ⟨a, ha, hSz⟩)
   have hK1S : K1 ⊓ S = Q1 := inf_K1_map_sup_eq_pCoreOf hF hL1s hE1
@@ -661,7 +663,7 @@ theorem f112_exists_reflection_right
       rw [inf_comm]; exact f112_parabolic_inf_eq_bigB hF
     rwa [hinf] at hmap
   have hK2n : P2 ≤ Subgroup.normalizer (K2 : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype P2 (f112K2 L1 L2 S)
+    le_normalizer_map_subtype' P2 (f112K2 L1 L2 S)
   have hE2 : S = (S ⊓ L2) ⊔ Q2 :=
     eq_sup_pCoreOf_of_bender_right hF.1 hN (Or.inr (Or.inr ⟨f, hf, hL2⟩))
   have hK2S : K2 ⊓ S = Q2 := inf_K2_map_sup_eq_pCoreOf hF hL2s hE2

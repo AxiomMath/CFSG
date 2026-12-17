@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFPreimage
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Escape9
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,31 +11,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.AGLEmbeddingD2.Tits.MsidePrelim
 open CFSG.RankThreeCoreUniqueness.Helpers
-
-theorem pow_three_of_mem_closure_pair {G : Type*} [Group G] {x y : G} (hxy : x * y = y * x)
-    (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) {g : G} (hg : g ∈ Subgroup.closure ({x, y} : Set G)) :
-    g ^ 3 = 1 := by
-  have hcomm : Subgroup.closure ({x, y} : Set G) ≤
-      Subgroup.centralizer (Subgroup.closure ({x, y} : Set G) : Set G) := by
-    rw [Subgroup.centralizer_closure]
-    refine (Subgroup.closure_le _).2 ?_
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    rcases ha with rfl | ha <;> rcases hb with rfl | hb
-    all_goals first | rfl | simp_all [eq_comm]
-  induction hg using Subgroup.closure_induction with
-  | mem a ha => rcases ha with rfl | ha; exact hx; simp at ha; subst ha; exact hy
-  | one => simp
-  | mul a b ha hb iha ihb =>
-      have hab : a * b = b * a := Subgroup.mem_centralizer_iff.1 (hcomm hb) a ha
-      rw [Commute.mul_pow hab, iha, ihb, one_mul]
-  | inv a ha iha => simp [inv_pow, iha]
-
-theorem isPGroup_three_closure_pair {G : Type*} [Group G] {x y : G} (hxy : x * y = y * x)
-    (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) : IsPGroup 3 (Subgroup.closure {x, y}) := by
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using pow_three_of_mem_closure_pair hxy hx hy g.2)⟩
 
 namespace S3Family
 
@@ -76,7 +52,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.false_of_same_side_pair3_of_
     have h' : (⟨x₁, hx₁M⟩ : M) = 1 := Subtype.ext h
     rw [hg₁, h', map_one])
   set X : Subgroup G := Subgroup.closure {x₁, x₂} with hX
-  have hXp : IsPGroup 3 X := isPGroup_three_closure_pair hcomm ho₁ ho₂
+  have hXp : IsPGroup 3 X := RankThree.PartTwo.Sec11.Item1115Bypass.isPGroup_closure_pair hcomm ho₁ ho₂
   have hx₁X : x₁ ∈ X := Subgroup.subset_closure (by simp)
   have hx₂X : x₂ ∈ X := Subgroup.subset_closure (by simp)
   have hXN : X ≤ N := (Subgroup.closure_le N).2 (by

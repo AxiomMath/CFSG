@@ -14,27 +14,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem normal_le_center_or_eq_top {Q : Type*} [Group Q]
-    (hq : CFSG.Open.IsQuasisimple Q) (N : Subgroup Q) [hN : N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hs⟩ := hq
-  have hnormal : (N.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    Subgroup.Normal.map hN _ (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hker : N ≤ (QuotientGroup.mk' (Subgroup.center Q)).ker :=
-      Subgroup.map_eq_bot_iff _ |>.mp hbot
-    simpa only [QuotientGroup.ker_mk'] using hker
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    rw [hperf] at hderived
-    exact top_unique hderived
-
 private theorem le_ker_of_ne_top {J T : Type*} [Group J] [Group T]
     (hq : CFSG.Open.IsQuasisimple (J ⧸ CFSG.pCore 2 J))
     (hres : ∀ (N : Subgroup J) [N.Normal], IsPGroup 2 (J ⧸ N) → N = ⊤)
@@ -42,7 +21,7 @@ private theorem le_ker_of_ne_top {J T : Type*} [Group J] [Group T]
     (hZ : Subgroup.center T = ⊥) (C : Subgroup J) [C.Normal] (hC : C ≠ ⊤) : C ≤ α.ker := by
   have hCn : (C.map (QuotientGroup.mk' (CFSG.pCore 2 J))).Normal :=
     Subgroup.Normal.map ‹_› _ (QuotientGroup.mk'_surjective _)
-  rcases normal_le_center_or_eq_top hq (C.map (QuotientGroup.mk' (CFSG.pCore 2 J))) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (C.map (QuotientGroup.mk' (CFSG.pCore 2 J))) with h | h
   · intro c hc
     have hc' : QuotientGroup.mk' (CFSG.pCore 2 J) c ∈ Subgroup.center (J ⧸ CFSG.pCore 2 J) :=
       h (Subgroup.mem_map_of_mem _ hc)
@@ -120,11 +99,6 @@ private structure Ctx (J₁ J₂ X : Subgroup G) : Prop where
 omit [Finite G] in
 private theorem Ctx.blockU_le (c : Ctx J₁ J₂ X) : blockU J₁ ≤ blockU J₂ :=
   TildeULin.blockU_le_blockU c.le c.hU
-
-omit [Finite G] in
-private theorem conj_mem_blockU_of_mem {A : Subgroup G} {x : G} (hx : x ∈ A) {w : G}
-    (hw : w ∈ blockU A) : x * w * x⁻¹ ∈ blockU A :=
-  (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_right (blockQ A) A hx) w).mp hw
 
 private noncomputable def ρ₁ (hJ₁X : J₁ ≤ X) : ↥J₁ →* GLV V :=
   lin.ρ.comp (Subgroup.inclusion hJ₁X)

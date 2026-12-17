@@ -107,3 +107,39 @@ theorem traceZeroProjectiveEquiv_val (h2 : (2 : K) ≠ 0) (A : GL (Fin 2) K)
   rw [traceZeroProjectiveFullAction_mk, traceZeroFullAction_val]
 
 end CFSG.ComponentClassification.CatalogueBOrthogonal
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec20.L3OddGroup
+open Subgroup
+open Matrix
+open scoped MatrixGroups commutatorElement
+open CFSG.ComponentClassification
+variable {k : Type} [Field k]
+
+public theorem ker_traceZeroAction :
+    (CatalogueBOrthogonal.traceZeroOrthogonalAction.comp
+      (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 2) k →* GL (Fin 2) k)).ker =
+      center (SpecialLinearGroup (Fin 2) k) := by
+  ext A
+  rw [MonoidHom.mem_ker, MonoidHom.comp_apply,
+    CatalogueBOrthogonal.traceZeroOrthogonalAction_eq_one_iff,
+    Matrix.SpecialLinearGroup.mem_center_iff]
+  constructor
+  · rintro ⟨c, hc⟩
+    refine ⟨c, ?_, congrArg Units.val hc⟩
+    have hd := congrArg Matrix.det (congrArg Units.val hc)
+    rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hd
+    rw [Fintype.card_fin, hd]
+    exact A.2
+  · rintro ⟨r, hr, hrA⟩
+    have hr0 : r ≠ 0 := by
+      rintro rfl
+      rw [Fintype.card_fin, zero_pow (by norm_num)] at hr
+      exact zero_ne_one hr
+    refine ⟨Units.mk0 r hr0, Units.ext ?_⟩
+    rw [GeneralLinearGroup.coe_scalar, Units.val_mk0]
+    exact hrA
+
+end CFSG.RankThree.PartTwo.Sec20.L3OddGroup

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Tits83.Octagon
 public import CFSG.GH74.Tits83.Section2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -139,13 +142,6 @@ theorem t79_lemma2 {i j : ℤ} (hij : i + 4 < j) (hji : j < i + 8) {u v x : G}
     exact h
 
 
-private theorem commute_inv_right {a b : G} (h : a * b = b * a) : a * b⁻¹ = b⁻¹ * a := by
-  have h1 : b * a⁻¹ = a⁻¹ * b := by
-    have := congrArg (fun z => a⁻¹ * z * a⁻¹) h
-    simpa [mul_assoc] using this
-  have h2 := congrArg Inv.inv h1
-  simpa [mul_assoc] using h2
-
 private theorem centralizer_left {i : ℤ} {u y : G} (hu : u ∈ T.U (i + 1)) (hu1 : u ≠ 1)
     (hy : y ∈ win T.U (i + 1) (i + 8)) (hcomm : u * y = y * u) :
     y ∈ win T.U (i + 1) (i + 5) := by
@@ -157,7 +153,7 @@ private theorem centralizer_left {i : ℤ} {u y : G} (hu : u ∈ T.U (i + 1)) (h
     apply hy5
     rw [hyv, h, mul_one]
     exact hP
-  have hcomm_inv : u * y⁻¹ = y⁻¹ * u := commute_inv_right hcomm
+  have hcomm_inv : u * y⁻¹ = y⁻¹ * u := comm_inv_of_comm hcomm
   by_cases htop : v ∈ win T.U (i + 6) (i + 7)
   · obtain ⟨A, hA, w, hw, hAw⟩ := T.exists_mul_of_mem_win (a := i + 6) (c := i + 6)
       (b := i + 7) (by omega) (by omega) (by omega) htop
@@ -299,8 +295,8 @@ private theorem mem_mid_of_central {i : ℤ} {x : G} (hNo : NoCentralAt T i)
     (hxwin : x ∈ win T.U (i + 1) (i + 8))
     (hxc : x ∈ Subgroup.centralizer (win T.U (i + 1) (i + 8) : Set G)) (hx1 : x ≠ 1) :
     ∃ a ∈ T.U (i + 4), ∃ b ∈ T.U (i + 5), a ≠ 1 ∧ b ≠ 1 ∧ x = a * b := by
-  obtain ⟨u, hu, hu1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot (i + 1))
-  obtain ⟨v, hv, hv1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot (i + 8))
+  obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_ne_bot (T.ne_bot (i + 1))
+  obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_ne_bot (T.ne_bot (i + 8))
   have huy : u * x = x * u :=
     (Subgroup.mem_centralizer_iff.mp hxc) u (T.U_le_win (by omega) (by omega) hu)
   have hvy : v * x = x * v :=
@@ -430,16 +426,6 @@ private theorem centralizer_commutator_le {A B : Subgroup G} {y : G}
       le_trans hAB hAC
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr h
 
-private theorem centralizer_singleton_of_mem {A : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.centralizer (A : Set G)) :
-    A ≤ Subgroup.centralizer ({y} : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  rw [Set.mem_singleton_iff] at hz
-  subst z
-  exact ((Subgroup.mem_centralizer_iff.mp hy) a ha).symm
-
 
 private theorem commutator_mem_centralizer_win17 {Y u : G}
     (hY : win T.U 1 7 ≤ Subgroup.centralizer ({Y} : Set G)) (hu : u ∈ T.U 0) :
@@ -456,7 +442,7 @@ private theorem eq_one_of_mem_win_central {z : G} (hz : z ∈ win T.U 1 2)
   have hzR : z ∈ win R.U 6 7 := by
     rw [win_refl]
     convert hz using 2 <;> ring
-  obtain ⟨u, hu, hu1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (R.ne_bot 1)
+  obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_ne_bot (R.ne_bot 1)
   have huS7 : u ∈ T.U 7 := by
     rw [refl_U] at hu
     simpa using hu
@@ -475,7 +461,7 @@ private theorem eq_one_of_mem_win_central {z : G} (hz : z ∈ win T.U 1 2)
       rw [hzXW, hW1, mul_one]
       exact hX6
     have hcommz : u * (z⁻¹ * 1) = (z⁻¹ * 1) * u := by
-      simpa using commute_inv_right hzu
+      simpa using comm_inv_of_comm hzu
     have h := R.t79_lemma2 (i := 1) (j := 6) (by norm_num) (by norm_num) hu
       ((R.U 6).inv_mem hz6) ((win R.U 1 5).one_mem) hcommz
     rcases h with hu_eq | hzinv
@@ -487,7 +473,7 @@ private theorem eq_one_of_mem_win_central {z : G} (hz : z ∈ win T.U 1 2)
       group
     have hcommz : u * (W⁻¹ * X⁻¹) = (W⁻¹ * X⁻¹) * u := by
       rw [← hzinv]
-      exact commute_inv_right hzu
+      exact comm_inv_of_comm hzu
     have hxinv : X⁻¹ ∈ win R.U 1 6 :=
       (win R.U 1 6).inv_mem (R.U_le_win (by norm_num) (by norm_num) hX6)
     have h := R.t79_lemma2 (i := 1) (j := 7) (by norm_num) (by norm_num) hu
@@ -545,7 +531,7 @@ private theorem commutator_central_of_mid (S : TitsSystem G 8) (hNo1 : NoCentral
     Subgroup.centralizer_le
       (S.win_mono (a := 1) (b := 7) (c := 1) (d := 8) (by norm_num) (by norm_num)) hB
   have hx'le : win S.U 1 7 ≤ Subgroup.centralizer ({a * b} : Set G) :=
-    centralizer_singleton_of_mem hB7
+    le_centralizer_singleton_of_mem hB7
   have hU0norm : S.U 0 ≤ Subgroup.normalizer (win S.U 1 7 : Set G) := by
     have h := (S.le_normalizer_win (a := 1) (b := 7) (by norm_num)).1
     simpa using h
@@ -558,7 +544,7 @@ private theorem commutator_central_of_mid (S : TitsSystem G 8) (hNo1 : NoCentral
     rw [hy_eq]
     exact hcomm_le hy_mem
   have hyW1le : win S.U 1 7 ≤ Subgroup.centralizer ({⁅u * v, a * b⁆} : Set G) :=
-    centralizer_singleton_of_mem hy_central_W1
+    le_centralizer_singleton_of_mem hy_central_W1
   have hy1_data : ∀ u1 : G, u1 ∈ S.U 0 →
       ⁅u1, ⁅u * v, a * b⁆⁆ ∈ win S.U 1 3 ∧
         ⁅u1, ⁅u * v, a * b⁆⁆ ∈
@@ -574,7 +560,7 @@ private theorem commutator_central_of_mid (S : TitsSystem G 8) (hNo1 : NoCentral
     obtain ⟨hy1win, hy1cent⟩ := hy1_data u1 hu1
     have hy1le : win S.U 1 7 ≤
         Subgroup.centralizer ({⁅u1, ⁅u * v, a * b⁆⁆} : Set G) :=
-      centralizer_singleton_of_mem hy1cent
+      le_centralizer_singleton_of_mem hy1cent
     have hzwin : ⁅u2, ⁅u1, ⁅u * v, a * b⁆⁆⁆ ∈ win S.U 1 2 :=
       S.commutator_mem_win (j := 0) (a := 1) (b := 3) (by norm_num) (by norm_num)
         (by norm_num) hu2 hy1win
@@ -742,7 +728,7 @@ theorem t79_prop2 (T : TitsSystem G 8) (i : ℤ)
       (⟨4, by norm_num⟩ : Even (8 : ℤ))
     have h := noCentralAt_refl (T := T) hg hNo0
     rwa [show 2 * i + 6 - i - 9 = i - 3 by ring] at h
-  obtain ⟨z0, hz0inf, hz01⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hZ
+  obtain ⟨z0, hz0inf, hz01⟩ := exists_ne_one_of_ne_bot hZ
   have hz0win : z0 ∈ win T.U (i + 1) (i + 8) := hz0inf.2
   have hz0c : z0 ∈ Subgroup.centralizer (win T.U (i + 1) (i + 8) : Set G) := hz0inf.1
   obtain ⟨x, u, v, a, b, hx1, hxwin, hxc_x, hu, hv, ha, hb, hu1, hb1, hxuv, hz0ab⟩ :=

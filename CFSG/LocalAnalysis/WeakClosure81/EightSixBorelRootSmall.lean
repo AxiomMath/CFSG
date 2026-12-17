@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelDefs
 import CFSG.LocalAnalysis.WeakClosure81.EightFiveBars
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank_2
 
 public section
 
@@ -11,28 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
 
 variable {G : Type} [Group G] [Finite G] {V H T : Subgroup G}
-
-omit [Finite G] in
-private theorem borel86_rootsmall_mk_comp_eq_one_iff {K N : Subgroup G} {X : Type} [Group X]
-    {φ : ↥K →* X} (hφ : IsBarMap K N φ) (k : ↥K) :
-    (QuotientGroup.mk' (Subgroup.center X)) (φ k) = 1 ↔ (k : G) ∈ centerPre K N := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-  change (∀ g : X, g * φ k = φ k * g) ↔
-    (k : G) ∈ K ∧ ∀ x ∈ K, (k : G) * x * (k : G)⁻¹ * x⁻¹ ∈ N
-  constructor
-  · intro hk
-    refine ⟨k.2, fun x hx => ?_⟩
-    have h1 : φ (k * (⟨x, hx⟩ : ↥K) * k⁻¹ * (⟨x, hx⟩ : ↥K)⁻¹) = 1 := by
-      rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hk (φ ⟨x, hx⟩)]
-      group
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using (hφ.ker_iff _).mp h1
-  · rintro ⟨-, hx⟩ g
-    obtain ⟨y, rfl⟩ := hφ.surjective g
-    have h1 : φ (k * y * k⁻¹ * y⁻¹) = 1 := by
-      refine (hφ.ker_iff _).mpr ?_
-      simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hx (y : G) y.2
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
 
 private theorem borel86_rootsmall_mk_ne_one_of_sq {A : Type} [Group A] {s : A}
     (hp : CFSG.pCore 2 A = ⊥) (hsq : s * s = 1) (hs1 : s ≠ 1) :
@@ -54,44 +35,6 @@ private theorem borel86_rootsmall_mk_ne_one_of_sq {A : Type} [Group A] {s : A}
   have hsbot : s ∈ CFSG.pCore 2 A := hle (Subgroup.mem_zpowers s)
   rw [hp, Subgroup.mem_bot] at hsbot
   exact hs1 hsbot
-
-private theorem borel86_rootsmall_three_le_of_isPSUGp {Y : Type} [Group Y] {m n : ℕ}
-    (h : IsPSUGp Y m n) : 3 ≤ m ∧ 1 ≤ n := by
-  have h1 := CFSG.Blueprint.LieModel.admissible h
-  exact ⟨h1.2.2.1, h1.2.1⟩
-
-private theorem borel86_rootsmall_sub_one_mul_self {F : Type} [Field F] [CharP F 2]
-    {ι : Type} [Fintype ι] [DecidableEq ι] {t : Matrix ι ι F} (ht : t * t = 1) :
-    (t - 1) * (t - 1) = 0 := by
-  have hadd : ∀ M : Matrix ι ι F, M + M = 0 := by
-    intro M
-    ext a b
-    simp only [Matrix.add_apply, Matrix.zero_apply]
-    exact CharTwo.add_self_eq_zero _
-  have h : (t - 1) * (t - 1) = t * t + 1 - (t + t) := by
-    rw [sub_mul, mul_sub, mul_one, one_mul]
-    abel
-  rw [h, ht, hadd t, sub_zero, hadd 1]
-
-private theorem borel86_rootsmall_rank_eq_zero_imp {F : Type} [Field F] {ι : Type}
-    [Fintype ι] [DecidableEq ι] {N : Matrix ι ι F} (h : N.rank = 0) : N = 0 := by
-  have h1 : LinearMap.range N.mulVecLin = ⊥ := Submodule.finrank_eq_zero.1 h
-  ext i j
-  have h2 : N.mulVec (Pi.single j 1) ∈ LinearMap.range N.mulVecLin := ⟨Pi.single j 1, rfl⟩
-  rw [h1, Submodule.mem_bot] at h2
-  have := congrFun h2 i
-  simpa [Matrix.mulVec_single_one] using this
-
-private theorem borel86_rootsmall_rank_sub_one_eq_one {F : Type} [Field F] [CharP F 2]
-    {ι : Type} [Fintype ι] [DecidableEq ι] (hcard : Fintype.card ι ≤ 3)
-    {t : Matrix ι ι F} (ht : t * t = 1) (ht1 : t ≠ 1) : (t - 1).rank = 1 := by
-  have hle := Matrix.rank_add_rank_le_card_of_mul_eq_zero
-    (A := t - 1) (B := t - 1) (borel86_rootsmall_sub_one_mul_self ht)
-  have hpos : 0 < (t - 1).rank := by
-    by_contra h0
-    have h0' : (t - 1).rank = 0 := Nat.eq_zero_of_not_pos h0
-    exact ht1 (sub_eq_zero.mp (borel86_rootsmall_rank_eq_zero_imp h0'))
-  omega
 
 theorem nonempty_mulEquiv_of_kBarCenterShape (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T)
     {P : ∀ (X : Type) [Group X], Prop} (hP : KBarCenterShape V H T P) {X : Type} [Group X]
@@ -175,9 +118,9 @@ theorem shape86DeltaT'_of_small (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T) {
         Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) F) ≠ 1 := by
       intro hgt
       exact hg1 (Subtype.ext (Units.ext hgt))
-    exact borel86_rootsmall_rank_sub_one_eq_one (ι := Fin 1 ⊕ Fin 1) (by simp) hmat2 hmat1
+    exact TimTI.timti_rank_sub_one_eq_one (ι := Fin 1 ⊕ Fin 1) (by simp) hmat2 hmat1
   · obtain ⟨Y, hYgrp, hPY, ⟨e₁⟩⟩ := nonempty_mulEquiv_of_kBarCenterShape h hKT hPU hφ
-    have hm3' : m = 3 := le_antisymm hm3 (borel86_rootsmall_three_le_of_isPSUGp hPY).1
+    have hm3' : m = 3 := le_antisymm hm3 (three_le_of_isPSUGp hPY).1
     refine Or.inr ⟨hm3'.ge, fun s hs hs1 => ?_⟩
     rw [hm3']
     obtain ⟨v, hvV, hvφ⟩ := mem_barSub.mp hs
@@ -271,7 +214,7 @@ theorem shape86DeltaT'_of_small (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T) {
       simpa using this
     have hmat1 : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) ≠ 1 :=
       fun hgt => hg1 (Units.ext hgt)
-    exact ⟨g, hmg, borel86_rootsmall_rank_sub_one_eq_one (ι := Fin 3) (by simp) hmat2 hmat1⟩
+    exact ⟨g, hmg, TimTI.timti_rank_sub_one_eq_one (ι := Fin 3) (by simp) hmat2 hmat1⟩
 
 end CFSG.LocalAnalysis.WeakClosure81
 

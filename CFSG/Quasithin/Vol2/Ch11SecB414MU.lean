@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414MT
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -11,25 +13,6 @@ open CFSG.Quasithin CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A
 open Matrix
 
 variable {F : Type} [Field F]
-
-theorem exists_SL2_map {v w : Fin 2 → F} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ C : SpecialLinearGroup (Fin 2) F, (C : Matrix (Fin 2) (Fin 2) F) *ᵥ v = w := by
-  obtain ⟨A, hA⟩ := exists_SL2_e0 hv
-  obtain ⟨B, hB⟩ := exists_SL2_e0 hw
-  refine ⟨B * A⁻¹, ?_⟩
-  rw [coe_mul2, ← Matrix.mulVec_mulVec, ← hA, inv_mulVec_mulVec, hB]
-
-theorem eq_zero_of_forall_SL2 {u : Fin 2 → F}
-    (h : ∀ C : SpecialLinearGroup (Fin 2) F, (C : Matrix (Fin 2) (Fin 2) F) *ᵥ u = u) :
-    u = 0 := by
-  let C : SpecialLinearGroup (Fin 2) F := ⟨!![1, 0; 1, 1], by rw [Matrix.det_fin_two_of]; ring⟩
-  have h1 := congrFun (h (unip 1)) 0
-  have h2 := congrFun (h C) 1
-  simp [unip, C, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h1 h2
-  funext i
-  fin_cases i
-  · exact h2
-  · exact h1
 
 variable {G : Type} [Group G] {Γ V Z L X : Subgroup G} {k : ℕ} {α : ↥Γ →* PGL3 F}
   (m : Model Γ V Z F k α)
@@ -96,7 +79,7 @@ theorem Model.twistedFixed_of (κ : Matrix (Fin 3) (Fin 3) F →+ (Fin 2 → F))
     have hvf := (hfix v hv).mp hvfix
     by_cases hκv : κ (Multiplicative.toAdd (m.β ⟨v, hv⟩)) = 0
     · exact hZJ ((m.toAdd_eq_zero ⟨v, hv⟩).mp (hinj _ hvf hκv))
-    obtain ⟨C, hC⟩ := exists_SL2_map hκj hκv
+    obtain ⟨C, hC⟩ := CFSG.exists_sl2_mulVec_eq hκj hκv
     obtain ⟨l, hl, hc, A, hA, hlA⟩ := hblk C
     have hj'J : l * j * l⁻¹ ∈ J := hJl l hl hc j hjJ
     have hj'V := hmemV l hl j hjV
@@ -115,7 +98,7 @@ theorem Model.twistedFixed_of (κ : Matrix (Fin 3) (Fin 3) F →+ (Fin 2 → F))
     have := J.mul_mem (hZJ hvj) hj'J
     rwa [inv_mul_cancel_right] at this
   · have hvf := (hfix v hv).mp hvfix
-    refine (m.toAdd_eq_zero ⟨v, hv⟩).mp (hinj _ hvf (eq_zero_of_forall_SL2 fun C => ?_))
+    refine (m.toAdd_eq_zero ⟨v, hv⟩).mp (hinj _ hvf (QuasithinUnique.Lin2.eq_zero_of_fixed_by_sl2 fun C => ?_))
     obtain ⟨l, hl, hc, A, hA, hlA⟩ := hblk C
     have h1 := (m.comm_mem_iff hlA hv).mp (hcomm l hl hc)
     rw [twAdj_toGL, hA] at h1

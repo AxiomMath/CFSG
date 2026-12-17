@@ -263,27 +263,6 @@ theorem pow_two_pow_ne_one_of_isUnit_sub_one {y : StatedSp 2 K}
 
 end Char2
 
-theorem pow_two_pow_ne_one_of_pow_three {G : Type*} [Group G] {y : G} (h3 : y ^ 3 = 1)
-    (h1 : y ≠ 1) (n : ℕ) : y ^ 2 ^ n ≠ 1 := by
-  have h2 : y ^ 2 ≠ 1 := fun h => h1 (by
-    calc y = y ^ 3 * (y ^ 2)⁻¹ := by group
-      _ = 1 := by rw [h3, h, inv_one, one_mul])
-  have key : ∀ n : ℕ, y ^ 2 ^ n = y ∨ y ^ 2 ^ n = y ^ 2 := by
-    intro n
-    induction n with
-    | zero => exact Or.inl (pow_one y)
-    | succ n ih =>
-      rw [pow_succ, pow_mul]
-      rcases ih with h | h
-      · exact Or.inr (by rw [h])
-      · refine Or.inl ?_
-        rw [h, ← pow_mul]
-        calc y ^ (2 * 2) = y ^ 3 * y := by rw [← pow_succ]
-          _ = y := by rw [h3, one_mul]
-  rcases key n with h | h
-  · rwa [h]
-  · rwa [h]
-
 theorem invAutGen_of_mem_invXiAut {L : Type*} [Group L] {φ : MulAut L} {x : L}
     (hx : x ∈ invXiAut φ) (hgen : ∀ H : Subgroup L, fixSubgroup φ ≤ H → x ∈ H → H = ⊤) :
     InvAutGen L φ :=

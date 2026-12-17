@@ -6,7 +6,6 @@ public import CFSG.Monster.B.TwoA.Amalgam.DistTwo
 public import CFSG.Monster.B.Generic.Exact3510Spectral
 public import CFSG.Monster.B.Generic.LocallyUnitary
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
@@ -48,16 +47,12 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3025
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -82,6 +77,7 @@ public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import CFSG.Monster.B.TwoA.Amalgam.StdIso
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -231,7 +227,7 @@ theorem cvMul_clabel_braid
   have H : ∀ z : CVert, LocalHom z := fun z => (nonempty_localHom z).some
   have h3 : orderOf (clabel x * clabel y) = 3 :=
     ((native_order_three_label_products_and_dihedral_triples x).1 y (hType hw hx hy hne hna)).1
-  have hbr := mul_mul_eq_of_orderOf_mul (clabel_mul_self H x) (clabel_mul_self H y) h3
+  have hbr := braid_of_orderOf_eq_three (clabel_mul_self H x) (clabel_mul_self H y) h3
   have hvx : cvMul v (clabelS x) = v :=
     cvMul_clabelS_of_mem H ((cgraph.mem_neighborSet _ _).2 (hx.1 : cgraph.Adj v x).symm)
   have hvy : cvMul v (clabelS y) = v :=

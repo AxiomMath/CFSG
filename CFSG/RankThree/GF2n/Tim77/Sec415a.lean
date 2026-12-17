@@ -44,10 +44,10 @@ theorem sec415a_le_normalizer_conj {A N : Subgroup G} [N.Normal]
     (hN : N ≤ normalizer (A : Set G)) (h : G) :
     N ≤ normalizer ((conjSubgroup h A : Subgroup G) : Set G) := by
   intro o ho
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have ho' : h⁻¹ * o * h ∈ N := by
     simpa [mul_assoc] using (inferInstance : N.Normal).conj_mem o ho h⁻¹
-  have hA' : conjSubgroup (h⁻¹ * o * h) A = A := conjSubgroup_eq_self_iff.mpr (hN ho')
+  have hA' : conjSubgroup (h⁻¹ * o * h) A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN ho')
   rw [← conjSubgroup_mul, show o * h = h * (h⁻¹ * o * h) by group, conjSubgroup_mul, hA']
 
 theorem sec415a_normal_iSup (K : Subgroup G) : (⨆ g : G, conjSubgroup g K).Normal := by

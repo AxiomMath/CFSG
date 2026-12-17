@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofLinDickson
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofGU2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -213,7 +214,7 @@ theorem sl2_le_of_card_ge_lin (hq4 : 4 ≤ Nat.card K) (Y : Subgroup (GL (Fin 2)
       have hx2 : x = x' * (x'⁻¹ * x) := by group
       have hy2 : y = y' * (y'⁻¹ * y) := by group
       rw [hx2, hy2]
-      exact commutatorElement_mul_central (hker _ hz) (hker _ hw)
+      exact commutatorElement_mul_center (hker _ hz) (hker _ hw)
     rw [e, commutatorElement_def]
     exact Y.mul_mem (Y.mul_mem (Y.mul_mem hx' hy') (Y.inv_mem hx')) (Y.inv_mem hy')
   intro g
@@ -400,7 +401,7 @@ theorem card_image_ge_lin {f : ℕ} (hKq : Nat.card K = p ^ f)
     (P := (1 : Matrix (Fin 2) (Fin 2) K₂)) (Matrix.det_one.trans_ne one_ne_zero) hAP
     (by rw [hμsq, hord]; exact hμ6) (by rw [hμsq, hord]; exact hsf) (by rw [hμsq, hord]; exact hcop)
     hB3 hno
-  rwa [card_map_eq_of_ker_eq _ _ ker_gl2ProjExt Y] at hJ
+  rwa [LieType.SeitzGeneration.ug82_card_map_eq_of_ker_eq _ _ ker_gl2ProjExt Y] at hJ
 
 theorem sl2_le_of_pair_lin {f : ℕ} (hKq : Nat.card K = p ^ f)
     (hq4 : 4 ≤ p ^ f) (Y : Subgroup (GL (Fin 2) K)) {μ₁ μ₂ ν₁ ν₂ : K} {c ψ : Fin 2 → K}

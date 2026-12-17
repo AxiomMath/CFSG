@@ -49,7 +49,7 @@ theorem polar_mulVec_of_mem95 {K : Type} [Field K] {g : GL (Fin 2 ⊕ Fin 2) K}
   have hQ : ∀ v, quadPlus 2 K ((g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ v) =
       quadPlus 2 K v := by
     intro v
-    have := statedOmega_isometry95 hg v
+    have := LieType.Steinberg.preserves_of_mem_statedOmega hg v
     rwa [← coe_quadPlus 2 K] at this
   have h1 := QuadraticMap.map_add (quadPlus 2 K)
     ((g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ a)
@@ -183,7 +183,7 @@ theorem Coord95.card_inf_two_points (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) {
       Matrix.mulVec_zero] at this
     exact this
   set Y : Subgroup G := V ⊓ QB (conjSubgroup ρ₁ B) ⊓ QB (conjSubgroup ρ₂ B) with hYdef
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hZY : Z ≤ Y := by
     refine le_inf (le_inf hZV ?_) ?_
     · exact (hc.conj_of_mem (hc.Rt_le_M t hρ₁)).Z_le_QB.1
@@ -318,14 +318,14 @@ theorem Coord95.card_conj_inf95 (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) {K' :
     (Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G)).inv_mem hzBZ
   have hZc : ∀ g ∈ M, conjSubgroup g Z = Z := fun g hg => hc.conj_Z_eq hg
   have hBZc : ∀ g ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G),
-      conjSubgroup g (B ⊔ Z) = B ⊔ Z := fun g hg => conjSubgroup_eq_self_iff.mpr hg
+      conjSubgroup g (B ⊔ Z) = B ⊔ Z := fun g hg => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
   have hcmono : ∀ (g : G) {H H' : Subgroup G}, H ≤ H' → conjSubgroup g H ≤ conjSubgroup g H' :=
     fun g H H' hle => Subgroup.map_mono hle
   have hCtxc : Ctx M Q Z (conjSubgroup c B) := hc.conj_of_mem hcM
   obtain ⟨b, hb0, -, hB, -, -⟩ := hc.dictB h
   obtain ⟨b₀, hb₀B, hb₀Q, hb₀π⟩ := (M₀.mem_img).mp ((hB b).mpr ⟨1, (one_smul K' b).symm⟩)
   set a₀ : G := c * b₀ * c⁻¹ with ha₀
-  have ha₀C : a₀ ∈ conjSubgroup c B := conj_mem95 c hb₀B
+  have ha₀C : a₀ ∈ conjSubgroup c B := Tim78.mul_mul_inv_mem_conjSubgroup c hb₀B
   have ha₀Q : a₀ ∈ Q := hVQ (hCV a₀ ha₀C).1
   obtain ⟨ρ, hρ, b'', hb'', hZ'⟩ := h54 a₀ (hCV a₀ ha₀C)
   have hρ₁ : z⁻¹ * ρ * z ∈ Rt M (LB M Q B) t := mem_conjSubgroup.mp hρ
@@ -335,7 +335,7 @@ theorem Coord95.card_conj_inf95 (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) {K' :
     simpa [mul_assoc] using h1
   have hCtxρ : Ctx M Q Z (conjSubgroup ρ B) := hc.conj_of_mem hρM
   set w : G := ρ * b'' * ρ⁻¹ with hw
-  have hwB : w ∈ conjSubgroup ρ B := conj_mem95 ρ hb''
+  have hwB : w ∈ conjSubgroup ρ B := Tim78.mul_mul_inv_mem_conjSubgroup ρ hb''
   have hwQ : w ∈ Q := (hc.conj_mem_Q_of_mem_M hρM).1 b'' (hc.le hb'')
   have hwM : w ∈ M := M.mul_mem (M.mul_mem hρM (hc.hyp.Q_normal.1 (hc.le hb''))) (M.inv_mem hρM)
   have hpi : M₀.π w = M₀.π a₀ := by
@@ -370,7 +370,7 @@ theorem Coord95.card_conj_inf95 (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) {K' :
   have hC₂le : C₂ ≤ Z ⊔ conjSubgroup ρ₁ B := by
     have h1 : conjSubgroup z⁻¹ (conjSubgroup c B) ≤ conjSubgroup z⁻¹ (Z ⊔ conjSubgroup ρ B) :=
       hcmono z⁻¹ hCle
-    rw [conjSubgroup_sup95, hZc z⁻¹ hzi] at h1
+    rw [Tim77.conjSubgroup_sup_t77, hZc z⁻¹ hzi] at h1
     have h2 : conjSubgroup z⁻¹ (conjSubgroup ρ B) = conjSubgroup ρ₁ B₂ := by
       rw [← conjSubgroup_mul, hB₂, ← conjSubgroup_mul]
       congr 1
@@ -378,7 +378,7 @@ theorem Coord95.card_conj_inf95 (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) {K' :
       group
     have h3 : conjSubgroup ρ₁ B₂ ≤ Z ⊔ conjSubgroup ρ₁ B := by
       have h4 := hcmono ρ₁ hB₂le
-      rw [conjSubgroup_sup95, hZc ρ₁ hρ₁M] at h4
+      rw [Tim77.conjSubgroup_sup_t77, hZc ρ₁ hρ₁M] at h4
       exact h4
     rw [h2] at h1
     exact h1.trans (sup_le le_sup_left h3)
@@ -394,7 +394,7 @@ theorem Coord95.card_conj_inf95 (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) {K' :
       conjSubgroup_one, ← QB_conj, ← QB_conj]
   have hcard : Nat.card ↥(conjSubgroup z V ⊓ QB B ⊓ QB (conjSubgroup c B)) =
       Nat.card ↥(V ⊓ QB B₂ ⊓ QB C₂) := by
-    rw [← hconj, card_conjSubgroup]
+    rw [← hconj, natCard_conjSubgroup]
   have hfinal : V ⊓ QB B₂ ⊓ QB C₂ = V ⊓ QB (conjSubgroup 1 B) ⊓ QB (conjSubgroup ρ₁ B) := by
     ext v
     have e1 := SetLike.ext_iff.mp hA v
@@ -425,9 +425,9 @@ theorem Coord95.card_conj_inf95 (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) {K' :
     obtain ⟨p, hp, hpe⟩ := hc.exists_conj_of_le_ZB hCtxc hCg
     apply hcN
     have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
-    rw [← conjSubgroup_eq_self_iff, conjSubgroup_sup95, hZc c hcM, ← hpe]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, Tim77.conjSubgroup_sup_t77, hZc c hcM, ← hpe]
     calc conjSubgroup p B ⊔ Z = conjSubgroup p B ⊔ conjSubgroup p Z := by rw [hZc p hpM]
-      _ = conjSubgroup p (B ⊔ Z) := (conjSubgroup_sup95 p B Z).symm
+      _ = conjSubgroup p (B ⊔ Z) := (Tim77.conjSubgroup_sup_t77 p B Z).symm
       _ = B ⊔ Z := hc.conj_sup_Z_of_mem_Q hp
   have hcount := C.card_inf_two_points hs h1R hρ₁ hind
   rw [hcard, hfinal]

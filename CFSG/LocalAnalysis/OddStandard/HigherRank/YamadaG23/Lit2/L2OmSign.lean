@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthWitness
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,7 +13,7 @@ open scoped commutatorElement
 
 private theorem l2_reflect_apply_self {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {v : V} (hv : Q v ≠ 0) : reflect Q v v = -v := by
-  rw [reflect_apply hv, polar_self_eq_two_mul, mul_div_assoc, div_self hv, mul_one]
+  rw [reflect_apply hv, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, mul_div_assoc, div_self hv, mul_one]
   rw [two_smul, sub_eq_add_neg, neg_add, ← add_assoc, add_neg_cancel, zero_add]
 
 theorem l2_om_sign_family {K V : Type} [Field K] [AddCommGroup V] [Module K V]
@@ -34,7 +35,7 @@ theorem l2_om_sign_family {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     intro j k
     by_cases hjk : j = k
     · subst hjk; rfl
-    · exact CFSG.ComponentClassification.OddClassSelector.reflect_comm_of_polar_eq_zero
+    · exact ComponentClassification.GSThmB.Cent516.reflect_comm'
         (hwo j k hjk)
   have hpair : (Set.range r).Pairwise Commute := by
     rintro _ ⟨j, rfl⟩ _ ⟨k, rfl⟩ _
@@ -74,7 +75,7 @@ theorem l2_om_sign_family {K V : Type} [Field K] [AddCommGroup V] [Module K V]
       simp at hs2
     have hconj : x i * r j * (x i)⁻¹ = r j := by
       rw [reflect_conj (hxO i) (w j), hs,
-        CFSG.LocalAnalysis.ComponentInitial.reflect_smul_of_ne_zero hs0 (w j)]
+        LieType.Universal.Spin.reflect_smul_of_ne_zero hs0 (w j)]
     exact (mul_inv_eq_iff_eq_mul).mp hconj
   refine ⟨g, ?_, ?_, ?_, ?_, ?_⟩
   · intro J

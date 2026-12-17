@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3M23Orbit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3M23Cert1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3M23Cert2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Mathieu
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -175,34 +176,6 @@ theorem tSylow
       (Tg.subgroupOf Mg).index := Subgroup.relIndex_top_right _
   rw [h1, h79]
   decide
-
-theorem normalizer_map_subtype {P : Type} [Group P] {M : Subgroup P} {U B : Subgroup ↥M}
-    (h : U ≤ Subgroup.normalizer (B : Set ↥M)) :
-    U.map M.subtype ≤ Subgroup.normalizer ((B.map M.subtype : Subgroup P) : Set P) := by
-  rintro _ ⟨u, hu, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hu' := Subgroup.mem_normalizer_iff.mp (h hu)
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact ⟨u * b * u⁻¹, (hu' b).mp hb, by simp⟩
-  · rintro ⟨b', hb', hb'x⟩
-    have hxe : x = (u : P)⁻¹ * (b' : P) * (u : P) := by
-      have : (b' : P) = (u : P) * x * (u : P)⁻¹ := hb'x
-      rw [this]
-      group
-    have hxM : x ∈ M := by
-      rw [hxe]
-      exact M.mul_mem (M.mul_mem (M.inv_mem u.2) b'.2) u.2
-    have hxB : (⟨x, hxM⟩ : ↥M) ∈ B := by
-      rw [hu' ⟨x, hxM⟩]
-      have : u * ⟨x, hxM⟩ * u⁻¹ = b' := by
-        apply Subtype.ext
-        have : (b' : P) = (u : P) * x * (u : P)⁻¹ := hb'x
-        simpa using this.symm
-      rw [this]
-      exact hb'
-    exact ⟨⟨x, hxM⟩, hxB, rfl⟩
 
 theorem core
     (B : Subgroup ↥Mg) (hD : IsDelta5Group ↥B)

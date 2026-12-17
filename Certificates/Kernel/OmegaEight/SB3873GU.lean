@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.SB3873GL
 public import CFSG.Certificates.Kernel.O8.SBCenUSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.KC.Enum CFSG.KC.SB CFSG.EvenSmallLie.OmegaEight.SpBranch CertificateCh
 theorem rowFN_lt (W L : ℕ) : ∀ a < 65536, rowFN mulK sNfRow W L a < 65536 := by
   intro a _
   unfold rowFN
-  simp only [cen_nIf, cen_strictN]
+  simp only [CFSG.nIf_eq, CFSG.KS.QMdlK.strictN_q]
   split <;> exact mulK_lt _ _
 
 @[expose] noncomputable def conjU (k m z a : ℕ) : Bool :=
@@ -26,7 +27,7 @@ theorem rowFN_lt (W L : ℕ) : ∀ a < 65536, rowFN mulK sNfRow W L a < 65536 :=
 
 theorem conjOK_of_U {k m z a : ℕ} (h : conjU k m z a = true) : conjOK k m z a 8192 = true := by
   unfold conjU at h
-  simp only [cen_strictB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   have hc := conjB_sound h
   unfold conjOK
   rw [List.all_eq_true]
@@ -50,7 +51,7 @@ theorem CenBL_of_U {k m z : ℕ} {Q B : List ℕ} (hz : z < 65536) (h : CenBU k 
     CenBL k m z Q B := by
   refine ⟨h.1, fun s hs1 hs2 => ?_⟩
   have := h.2 (s - 8) (by omega)
-  simp only [cen_strictB] at this ⊢
+  simp only [CFSG.KC.C690.gcSB] at this ⊢
   rw [blkU_eq (mul := mulK) (AR := sActRow) (MR := sMtRow) (fun _ _ _ _ => rfl) (rowFN_lt _ _) hz
     (by decide) _ (by omega : s - 8 < 8), show s - 8 + 8 = s by omega] at this
   exact this

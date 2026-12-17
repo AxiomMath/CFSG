@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlanePrimary
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
 public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,21 +14,6 @@ open Polynomial Module CFSG.RankThree.Classical CFSG.RankThree.PartOne.KCPrimary
 
 variable {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {p : ℕ}
-
-theorem prime_dvd_card_add_one {q : ℕ} (hp : p.Prime) (hord : orderOf (q : ZMod p) = 2) :
-    p ∣ q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2 : (q : ZMod p) ^ 2 = 1 := hord ▸ pow_orderOf_eq_one _
-  have h1 : (q : ZMod p) ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hord
-    omega
-  have h3 : ((q : ZMod p) - 1) * ((q : ZMod p) + 1) = 0 := by linear_combination h2
-  rcases mul_eq_zero.mp h3 with h | h
-  · exact absurd (sub_eq_zero.mp h) h1
-  · rw [← ZMod.natCast_eq_zero_iff]
-    push_cast
-    exact h
 
 theorem two_dvd_natDegree_of_mem (hp : p.Prime) {y : Module.End K V} (hy : y ^ p = 1)
     (hord : orderOf (Nat.card K : ZMod p) = 2) {h : K[X]} (hh : h ∈ primaryFactors y)
@@ -64,7 +50,7 @@ theorem reciprocalPolynomial_eq_of_mem (hp : p.Prime) {y : Module.End K V} (hy :
     rw [h0, orderOf_zero] at hroot
     exact hp.ne_zero hroot.symm
   have : Fintype K := Fintype.ofFinite K
-  have hpq : p ∣ Nat.card K + 1 := prime_dvd_card_add_one hp hord
+  have hpq : p ∣ Nat.card K + 1 := dvd_add_one_of_orderOf_eq_two hp hord
   have hζ1 : AdjoinRoot.root h ^ (Nat.card K + 1) = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp (hroot ▸ hpq)
   have hbar : (FiniteField.frobeniusAlgEquivOfAlgebraic K (AdjoinRoot h)) (AdjoinRoot.root h) =

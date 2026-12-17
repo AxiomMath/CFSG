@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.WielandtProductBasic
 public import CFSG.GroupTheory.FrobeniusNormalComplement
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.GroupTheory.SolvableMinimalNormalNode
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.GroupTheory.WielandtProduct
 
 open Subgroup
 open scoped Pointwise
-
-theorem eq_pow_mul_pow_of_prime_dvd {n p q : ℕ} (hn : n ≠ 0) (hpq : p ≠ q)
-    (h : ∀ r : ℕ, r.Prime → r ∣ n → r = p ∨ r = q) :
-    n = p ^ n.factorization p * q ^ n.factorization q := by
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
-  rw [Finsupp.prod_of_support_subset _ (s := {p, q}) ?_ _ (fun _ _ => pow_zero _),
-    Finset.prod_pair hpq]
-  intro r hr
-  rw [Nat.support_factorization] at hr
-  have := h r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
-  simpa using this
 
 theorem swap_sylowOf_of_isSolvable {X : Type*} [Group X] [Finite X] (hX : Group.IsSolvable X)
     {A B : Subgroup X} [Group.IsNilpotent A] [Group.IsNilpotent B]
@@ -34,10 +24,10 @@ theorem swap_sylowOf_of_isSolvable {X : Type*} [Group X] [Finite X] (hX : Group.
   have hA0 : Nat.card A ≠ 0 := Nat.card_pos.ne'
   have hB0 : Nat.card B ≠ 0 := Nat.card_pos.ne'
   have hvp : (Nat.card X).factorization p = (Nat.card A).factorization p := by
-    rw [hcard, Nat.factorization_mul hA0 hB0, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul hA0 hB0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpB, add_zero]
   have hvq : (Nat.card X).factorization q = (Nat.card B).factorization q := by
-    rw [hcard, Nat.factorization_mul hA0 hB0, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul hA0 hB0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hqA, zero_add]
   let π : Set Nat.Primes := {r | r.val = p ∨ r.val = q}
   have hSπ : CFSG.IsPiSubgroup π (sylowOf A p) := by
@@ -53,10 +43,10 @@ theorem swap_sylowOf_of_isSolvable {X : Type*} [Group X] [Finite X] (hX : Group.
   have hH0 : Nat.card H ≠ 0 := Nat.card_pos.ne'
   have hi0 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hvpH : (Nat.card H).factorization p = (Nat.card X).factorization p := by
-    rw [hXH, Nat.factorization_mul hH0 hi0, Finsupp.add_apply,
+    rw [hXH, Nat.factorization_mul hH0 hi0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpi, add_zero]
   have hvqH : (Nat.card H).factorization q = (Nat.card X).factorization q := by
-    rw [hXH, Nat.factorization_mul hH0 hi0, Finsupp.add_apply,
+    rw [hXH, Nat.factorization_mul hH0 hi0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hqi, add_zero]
   have hHcard : Nat.card H =
       p ^ (Nat.card H).factorization p * q ^ (Nat.card H).factorization q :=
@@ -144,17 +134,5 @@ theorem exists_isNormalPComplement {X : Type*} [Group X] [Finite X] {p q : ℕ} 
     ∃ K : Subgroup X, CFSG.GroupTheory.IsNormalPComplement p K :=
   (CFSG.GroupTheory.frobenius_normal_p_complement p).1.2 fun Q hQ =>
     isPGroup_automizer S R H hSR hRH hH Q hQ
-
-theorem card_conjClass_eq_index {X : Type*} [Group X] [Finite X] (x : X) :
-    Nat.card (ConjClasses.mk x).carrier = (centralizer ({x} : Set X)).index := by
-  have h1 : (MulAction.stabilizer (ConjAct X) x).index = Nat.card (ConjClasses.mk x).carrier := by
-    rw [MulAction.index_stabilizer, ConjAct.orbit_eq_carrier_conjClasses, Nat.card_coe_set_eq]
-  have h2 := (MulAction.stabilizer (ConjAct X) x).card_mul_index
-  have h3 := (centralizer ({x} : Set X)).card_mul_index
-  rw [← Subgroup.nat_card_centralizer_nat_card_stabilizer] at h2
-  have h4 : Nat.card (ConjAct X) = Nat.card X := Nat.card_congr ConjAct.ofConjAct.toEquiv
-  have hpos : 0 < Nat.card (centralizer ({x} : Set X)) := Nat.card_pos
-  rw [← h1]
-  exact Nat.eq_of_mul_eq_mul_left hpos (h2.trans (h4.trans h3.symm))
 
 end CFSG.GroupTheory.WielandtProduct

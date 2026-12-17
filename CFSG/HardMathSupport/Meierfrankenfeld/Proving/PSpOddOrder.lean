@@ -20,15 +20,11 @@ theorem units_mul_self_eq_one_iff {K : Type} [Field K] (c : Kˣ) :
     rw [← sq]
     exact h'
 
-theorem scalar_mem_statedSp_iff {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n) (c : Kˣ) :
-    GeneralLinearGroup.scalar (Fin n ⊕ Fin n) c ∈ StatedSp n K ↔ c ^ 2 = 1 :=
-  CFSG.Open.StatedAPI.scalar_mem_statedSp_iff hn c
-
 theorem card_statedScalars_subgroupOf_statedSp {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
     {n : ℕ} (hn : 1 ≤ n) :
     Nat.card ((StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K)) = 2 := by
   have hSm : GeneralLinearGroup.scalar (Fin n ⊕ Fin n) (-1 : Kˣ) ∈ StatedSp n K :=
-    (scalar_mem_statedSp_iff hn (-1)).2 (by rw [neg_one_sq])
+    (ComponentClassification.OddSelector.scalar_mem_statedSp_iff' hn (-1)).2 (by rw [neg_one_sq])
   let y : (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) :=
     ⟨⟨GeneralLinearGroup.scalar (Fin n ⊕ Fin n) (-1 : Kˣ), hSm⟩,
       Subgroup.mem_subgroupOf.2 (MonoidHom.mem_range.2 ⟨-1, rfl⟩)⟩
@@ -46,7 +42,7 @@ theorem card_statedScalars_subgroupOf_statedSp {K : Type} [Field K] (h2 : (2 : K
     obtain ⟨⟨g, hgS⟩, hzS⟩ := z
     have hzS' : g ∈ StatedScalars (Fin n ⊕ Fin n) K := Subgroup.mem_subgroupOf.1 hzS
     obtain ⟨c, hc⟩ := MonoidHom.mem_range.1 hzS'
-    have hc2 : c ^ 2 = 1 := (scalar_mem_statedSp_iff hn c).1 (by rw [hc]; exact hgS)
+    have hc2 : c ^ 2 = 1 := (ComponentClassification.OddSelector.scalar_mem_statedSp_iff' hn c).1 (by rw [hc]; exact hgS)
     rcases mul_self_eq_one_iff.1 ((units_mul_self_eq_one_iff c).2 hc2) with h1 | h1
     · left
       have hc1 : c = 1 := Units.ext h1
@@ -70,7 +66,5 @@ theorem card_statedProj_statedSp_of_two_ne_zero {K : Type} [Field K] [Finite K] 
   rw [card_statedScalars_subgroupOf_statedSp h2 hn,
     CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp n] at hc
   exact hc.symm
-
-instance fact_prime_seven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
 
 end CFSG.HardMathSupport.Meierfrankenfeld.Proving

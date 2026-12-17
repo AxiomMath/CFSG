@@ -1,7 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1Iv251B
-public import CFSG.Dihedral.DisconnectedInvolutionGraph.PGroupNormalizerExtension
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,18 +31,6 @@ theorem mem_of_isSylowOf_of_central {C Q : Subgroup G} (hQ : IsSylowOf 2 Q C) {x
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx'2]; norm_num)
   exact ⟨x', hp.le_sylow_of_normal S (Subgroup.mem_zpowers x'), rfl⟩
 
-omit [Finite G] in
-theorem self_mem_CxK {x : G} {K : Subgroup G} (hK : K ≤ centralizer ({x} : Set G)) :
-    x ∈ CxK x K := by
-  have hcent : x ∈ centralizer (K : Set G) :=
-    Subgroup.mem_centralizer_iff.mpr fun k hk => mem_centralizer_singleton_iff.mp (hK hk)
-  have hN : x ∈ normalizer (K : Set G) := Subgroup.centralizer_le_normalizer (K : Set G) hcent
-  refine ⟨mem_centralizer_singleton_iff.mpr rfl, hN, mem_normalizer_pPrimeCoreOf hN, fun k hk => ?_⟩
-  have : ⁅k, x⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr
-    (mem_centralizer_singleton_iff.mp (hK hk))
-  rw [this]
-  exact one_mem _
-
 theorem iv2_5_1
     {x : G} {K Q V : Subgroup G} (hP : IsILo 2 x K)
     (hQ : IsSylowOf 2 Q (CxK x K))
@@ -60,7 +49,7 @@ theorem iv2_5_1
   have hQ2 : IsPGroup 2 ↥Q := hQ.isPGroup
   have hKx : K ≤ centralizer ({x} : Set G) := hP.2.2.1
   have hxQ : x ∈ Q :=
-    mem_of_isSylowOf_of_central hQ (self_mem_CxK hKx) hx2 fun c hc =>
+    mem_of_isSylowOf_of_central hQ (Generic.BProg.mem_CxK_self hKx) hx2 fun c hc =>
       (mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).1).symm
   have hVK : V ≤ normalizer (K : Set G) := fun v hv => (Subgroup.mem_inf.mp (hVN hv)).2
   obtain ⟨Q', hQ'S, hQQ', hVQ'⟩ :=
@@ -72,7 +61,7 @@ theorem iv2_5_1
   have hQne : Q ≠ ⊥ := by
     intro h
     rw [h, Subgroup.mem_bot] at hxQ
-    exact ne_one_of_orderOf_eq_two hx2 hxQ
+    exact fendel_ne_one hx2 hxQ
   obtain ⟨z₀, hz₀Q, hz₀2, hz₀c⟩ :=
     exists_central_involution hP2 (hQQ'.trans le_sup_left) hPN hQne
   have hz₀Qc : ∀ q ∈ Q, z₀ * q = q * z₀ := fun q hq =>
@@ -92,11 +81,11 @@ theorem iv2_5_1
   intro z hzQ hz2 hzc K' hlt htr
   obtain ⟨Λ, T⟩ := exists_trivData hlt htr
   have hQK' : Q ≤ CxK z K' := fun q hq => T.cent q (hQC hq) (hzc q hq)
-  obtain ⟨R, hRS, hQR⟩ := exists_isSylowOf_ge hQK' hQ2
+  obtain ⟨R, hRS, hQR⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' hQK' hQ2
   have hRQ : R = Q := by
     by_contra hne
     obtain ⟨S, hQS', hS2, hSle⟩ :=
-      CFSG.DisconnectedInvolutionGraph.Helpers.pgroup_strict_normalizer_extension 2 Q R
+      exists_pgroup_lt_normalizer 2 Q R
         hRS.isPGroup (lt_of_le_of_ne hQR (Ne.symm hne))
     have hSle' : S ≤ bigC K Q := fun s hs' =>
       mem_bigC_of_mem_CxK T hxQ hzQ (hRS.le (hSle hs').1) (hSle hs').2

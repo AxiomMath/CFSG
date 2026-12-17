@@ -145,10 +145,10 @@ private theorem ems_conjAut_ker (m : ℕ) (hm : 1 ≤ m) (K : Type) [Field K] [F
   constructor
   · intro h
     obtain ⟨c, hc⟩ :=
-      (CFSG.RankThree.PartOne.KCSpComm.conjAut_eq_one_iff (r := m) (K := K) hm A).mp h
+      (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff (r := m) (K := K) hm A).mp h
     exact ⟨c, hc.symm⟩
   · rintro ⟨c, hc⟩
-    exact (CFSG.RankThree.PartOne.KCSpComm.conjAut_eq_one_iff (r := m) (K := K) hm A).mpr
+    exact (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff (r := m) (K := K) hm A).mpr
       ⟨c, hc.symm⟩
 
 private theorem ems_embedAt_sp (m : ℕ) (hm : 2 ≤ m) (K : Type) [Field K] [Finite K]
@@ -156,7 +156,7 @@ private theorem ems_embedAt_sp (m : ℕ) (hm : 2 ≤ m) (K : Type) [Field K] [Fi
     GGClassicalProjEmbedAt (2 * m) (LargeEvenProj (LargeEvenSpGroup K m))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSpGroup K m))
         (LargeEvenGSpSet K m)) := by
-  have hchar : CharP K 2 := CFSG.StandardType.LayerCC.charP_two_of_natCard hK
+  have hchar : CharP K 2 := charP_two_of_card hK
   have hne : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
   refine ⟨fun r => CFSG.StandardType.innSet_subset_symplectic m ⟨r, rfl⟩, ?_⟩
   let K' := AlgebraicClosure K
@@ -167,7 +167,7 @@ private theorem ems_embedAt_sp (m : ℕ) (hm : 2 ≤ m) (K : Type) [Field K] [Fi
         CFSG.LocalAnalysis.GLTheoremA.Y10GFldSympMark.exists_conjAut_eq_of_mem_matConjImage hφ,
       by
         rintro ⟨A, rfl⟩
-        exact CFSG.LocalAnalysis.GLTheoremA.Y10GFldSympMark.conjAut_mem_matConjImage A⟩
+        exact NbrGraphSymplectic.conjAut_mem A⟩
   have hclosure : Subgroup.closure (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSpGroup K m))
       (LargeEvenGSpSet K m)) = (conjAut m K).range := by
     rw [hIrange, ← MonoidHom.coe_range, Subgroup.closure_eq]

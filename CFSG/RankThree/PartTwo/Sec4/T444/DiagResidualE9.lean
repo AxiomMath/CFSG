@@ -1,12 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.E27.L3FDecomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.ResidualGen
 
-open CFSG.RankThree.PartTwo.Sec4.E27 (exists_mul_eq_of_mem_sup_of_comm)
 
 section E9
 
@@ -25,40 +27,6 @@ theorem f_sq_conj (hfa : f * a * f⁻¹ = b) (hfb : f * b * f⁻¹ = a⁻¹) :
   rw [h2, hfb]
   calc f * a⁻¹ * f⁻¹ = (f * a * f⁻¹)⁻¹ := by group
     _ = b⁻¹ := by rw [hfa]
-
-theorem mem_normalizer_of_conj_mem {E : Subgroup T} {n : T} (h : ∀ x ∈ E, n * x * n⁻¹ ∈ E) :
-    n ∈ Subgroup.normalizer (E : Set T) := by
-  set c : T →* T := (MulAut.conj n).toMonoidHom with hc
-  have hle : E.map c ≤ E := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card (E.map c) = Nat.card E :=
-    Subgroup.card_map_of_injective (MulAut.conj n).injective
-  have heq : E.map c = E := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h x hx
-  · intro hx
-    have hx' : n * x * n⁻¹ ∈ E.map c := heq.symm ▸ hx
-    obtain ⟨y, hy, hyx⟩ := hx'
-    have : y = x := (MulAut.conj n).injective (by simpa [hc, MulAut.conj_apply] using hyx)
-    exact this ▸ hy
-
-omit [Finite T] in
-theorem eq_one_or_eq_or_eq_sq_of_mem_zpowers {x y : T} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨i, rfl⟩ := hy
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-  have hi : x ^ i = x ^ (i % 3) := zpow_eq_zpow_emod i h3
-  have hlt : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
-  show x ^ i = 1 ∨ x ^ i = x ∨ x ^ i = x ^ 2
-  rw [hi]
-  rcases hlt with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right; simp
 
 theorem exists_e9_data (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hab : a * b = b * a) (ha1 : a ≠ 1)
     (hba : b ∉ Subgroup.zpowers a) (hfa : f * a * f⁻¹ = b) (hfb : f * b * f⁻¹ = a⁻¹)
@@ -130,7 +98,7 @@ theorem exists_e9_data (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hab : a * b = b * a)
       _ = 9 := by rw [Nat.card_prod, hAcard, hBcard]
   have hrep : ∀ x ∈ E, ∃ i k : ℤ, x = a ^ i * b ^ k := by
     intro x hx
-    obtain ⟨u, ⟨i, rfl⟩, v, ⟨k, rfl⟩, rfl⟩ := exists_mul_eq_of_mem_sup_of_comm hcomm hx
+    obtain ⟨u, ⟨i, rfl⟩, v, ⟨k, rfl⟩, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     exact ⟨i, k, rfl⟩
   have hacomm : ∀ i k : ℤ, a ^ i * b ^ k = b ^ k * a ^ i := fun i k => (hcab.zpow_zpow i k).eq
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
@@ -160,7 +128,7 @@ theorem exists_e9_data (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hab : a * b = b * a)
   have hconj : ∀ n : T, n * a * n⁻¹ ∈ E → n * b * n⁻¹ ∈ E →
       n ∈ Subgroup.normalizer (E : Set T) := by
     intro n hna hnb
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨i, k, rfl⟩ := hrep x hx
     have hx' : n * (a ^ i * b ^ k) * n⁻¹ = (n * a * n⁻¹) ^ i * (n * b * n⁻¹) ^ k := by
       simp only [← MulAut.conj_apply]

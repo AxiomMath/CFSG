@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S3.LyPump
 public import CFSG.GH74.Generic.S3.Lem26Z
 public import CFSG.GH74.Generic.S3.L3Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,21 +49,6 @@ theorem NbrData.exists_conj_of_involution (hnd : NbrData G t p f x y Iw Iv) {v :
   b_L3_class G t p f hnd.tag hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2 Iw hnd.Iw_quasisimple hnd.odd_w
     hnd.model_w y hnd.y_Iw v hv hnd.y_sq hnd.y_ne_one hv2 hv1
 
-omit [Finite G] in
-theorem mem_conjMap_iff {R : Subgroup G} (g a : G) :
-    a ∈ R.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * a * g⁻¹ ∈ R := by
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    have : g * ((MulAut.conj g⁻¹).toMonoidHom r) * g⁻¹ = r := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rw [this]
-    exact hr
-  · intro h
-    refine ⟨g * a * g⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
 theorem NbrData.exists_sylow_central (hnd : NbrData G t p f x y Iw Iv) :
     ∃ P : Subgroup G, IsSylowOf 2 P (centralizer ({x} : Set G)) ∧ y ∈ P ∧ (∀ a ∈ P, a * y = y * a) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -69,7 +56,7 @@ theorem NbrData.exists_sylow_central (hnd : NbrData G t p f x y Iw Iv) :
   have hIwC := hnd.Iw_le
   have hy2 := hnd.y_sq
   obtain ⟨R₁, hR₁, hyR₁⟩ := exists_isSylowOf_ge (K := Iw) (P := Subgroup.zpowers y)
-    (Subgroup.zpowers_le.mpr hnd.y_Iw) (isPGroup_zpowers_of_involution hy2)
+    (Subgroup.zpowers_le.mpr hnd.y_Iw) (isPGroup_zpowers_of_mul_self hy2)
   have hyR₁' : y ∈ R₁ := hyR₁ (Subgroup.mem_zpowers y)
   have hne : R₁ ≠ ⊥ := by
     intro hb
@@ -144,7 +131,7 @@ theorem NbrData.involution_cent_Iw {K : Subgroup (CentralizerBar x)}
   · exact Or.inl hc1
   right
   have hxC : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hcb1 : proj x ⟨c, hcC⟩ ≠ 1 := fun h => hc1 (S45.eq_one_of_proj_eq_one_of_sq hcC h hcc)
+  have hcb1 : proj x ⟨c, hcC⟩ ≠ 1 := fun h => hc1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hcC h hcc)
   have hcb2 : proj x ⟨c, hcC⟩ * proj x ⟨c, hcC⟩ = 1 := by
     rw [← map_mul]
     have : (⟨c, hcC⟩ : ↥(centralizer ({x} : Set G))) * ⟨c, hcC⟩ = 1 := Subtype.ext hcc
@@ -171,7 +158,7 @@ theorem NbrData.involution_cent_Iw {K : Subgroup (CentralizerBar x)}
     have : (⟨c * x, habz⟩ : ↥(centralizer ({x} : Set G))) = ⟨c, hcC⟩ * ⟨x, hxC⟩ := rfl
     rw [this, map_mul, h1, ← hxb]
     exact xbar_mul_self hnd.x_inv
-  have h3 := S45.eq_one_of_proj_eq_one_of_sq habz him hab2
+  have h3 := BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq habz him hab2
   have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hnd.x_sq
   calc c = c * x * x⁻¹ := by group
     _ = x := by rw [h3, one_mul, hx']
@@ -195,7 +182,7 @@ theorem NbrData.involution_center_cases {K : Subgroup (CentralizerBar x)}
     have hcomm : Commute z r := (hzc r hr.1).symm
     exact (hcomm.zpow_left k).eq
   obtain ⟨z', hz'R, hz'c⟩ := hksplit (Subgroup.zpowers z) hAN
-    (isPGroup_zpowers_of_involution hzz) hAcent z (Subgroup.mem_zpowers z)
+    (isPGroup_zpowers_of_mul_self hzz) hAcent z (Subgroup.mem_zpowers z)
   have hz'P : z' ∈ P := hz'R.1.1
   have hz'I : z' ∈ Iw := hz'R.1.2
   set c : G := z * z'⁻¹ with hc
@@ -258,7 +245,7 @@ theorem NbrData.x_mem_sylow (hnd : NbrData G t p f x y Iw Iv) {P : Subgroup G}
     rw [this]
     exact Subgroup.zpow_mem_zpowers _ _
   have hle : Subgroup.zpowers xC ≤ (S : Subgroup ↥(centralizer ({x} : Set G))) :=
-    IsPGroup.le_sylow_of_normal (isPGroup_zpowers_of_involution hxx) S
+    IsPGroup.le_sylow_of_normal (isPGroup_zpowers_of_mul_self hxx) S
   have hmem : xC ∈ (S : Subgroup ↥(centralizer ({x} : Set G))) := hle (Subgroup.mem_zpowers xC)
   rw [hS] at hmem
   exact hmem

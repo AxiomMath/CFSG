@@ -12,61 +12,11 @@ namespace L1447
 
 variable {G : Type} [Group G]
 
-theorem eq_oTwoUpper_sup [Finite G] {X S : Subgroup G} (hS : IsSylowTwoOf S X) :
-    X = oTwoUpper X ⊔ S := by
-  classical
-  have hNX : X ≤ Subgroup.normalizer (oTwoUpper X : Set G) := le_normalizer_oTwoUpper X
-  have hnorm : ((oTwoUpper X).subgroupOf X).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer hNX
-  have hQ : IsPGroup 2 (↥X ⧸ (oTwoUpper X).subgroupOf X) := by
-    intro q
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper X x.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact Subgroup.mem_subgroupOf.mpr hk
-  set f : ↥X →* (↥X ⧸ (oTwoUpper X).subgroupOf X) := QuotientGroup.mk' _ with hf
-  have hdvd := Subgroup.index_map_dvd (H := S.subgroupOf X) (f := f)
-    (QuotientGroup.mk'_surjective _)
-  obtain ⟨n, hn⟩ := hQ.index ((S.subgroupOf X).map f)
-  have h1 : ((S.subgroupOf X).map f).index = 1 := by
-    rcases n with _ | n
-    · simpa using hn
-    · exfalso
-      refine hS.2.2 ?_
-      rw [hn] at hdvd
-      exact (dvd_pow_self 2 (Nat.succ_ne_zero n)).trans hdvd
-  rw [Subgroup.index_eq_one] at h1
-  refine le_antisymm (fun x hx => ?_) (sup_le (oTwoUpper_le X) hS.1)
-  have hmem : f ⟨x, hx⟩ ∈ (S.subgroupOf X).map f := by
-    rw [h1]
-    exact Subgroup.mem_top _
-  obtain ⟨t, ht, hteq⟩ := Subgroup.mem_map.mp hmem
-  have h2 : (t : ↥X)⁻¹ * ⟨x, hx⟩ ∈ (oTwoUpper X).subgroupOf X := by
-    rw [← QuotientGroup.eq]
-    exact hteq
-  have h3 : (t : G)⁻¹ * x ∈ oTwoUpper X := Subgroup.mem_subgroupOf.mp h2
-  have h4 : x = (t : G) * ((t : G)⁻¹ * x) := by group
-  have h5 : x ∈ S ⊔ oTwoUpper X := by
-    rw [h4]
-    exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mp ht) h3
-  rwa [sup_comm] at h5
-
 theorem isSylowTwoOf_of_le [Finite G] {T X : Subgroup G} (hT : quasithinIsSylowTwo T)
     (hTX : T ≤ X) : IsSylowTwoOf T X := by
   refine ⟨hTX, hT.1, fun h => hT.2 ?_⟩
   rw [← Subgroup.relIndex_mul_index hTX]
   exact Dvd.dvd.mul_right h _
-
-theorem conj_eq_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : CFSG.conjugate X g = X := by
-  ext y
-  rw [mem_conj]
-  constructor
-  · intro h
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) _).mp h
-    simpa [mul_assoc] using this
-  · exact fun h => (Subgroup.mem_normalizer_iff.mp hg y).mp h
 
 end L1447
 
@@ -80,23 +30,23 @@ include C
 
 theorem sup_conj_T : L ⊔ CFSG.conjugate T g = L ⊔ T := by
   have h1 : CFSG.conjugate (L ⊔ T) g = L ⊔ T :=
-    conj_eq_of_mem_normalizer (Subgroup.le_normalizer C.g_mem_LT)
+    CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer C.g_mem_LT)
   have h2 : CFSG.conjugate (L ⊔ T) g = CFSG.conjugate L g ⊔ CFSG.conjugate T g :=
     Subgroup.map_sup _ _ _
-  rw [← h1, h2, conj_eq_of_mem_normalizer C.gL]
+  rw [← h1, h2, CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer C.gL]
 
 theorem Tg_le_Hg : CFSG.conjugate T g ≤ CFSG.conjugate (l32nH T V) g := fun _ ht =>
-  mem_conj.mpr (C.TH (mem_conj.mp ht))
+  ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (C.TH (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ht))
 
 theorem Tg_le_NL : CFSG.conjugate T g ≤ Subgroup.normalizer (L : Set G) := by
   obtain ⟨_, S⟩ := C.set14
   intro t ht
-  have h1 : g * t * g⁻¹ ∈ Subgroup.normalizer (L : Set G) := S.TL (mem_conj.mp ht)
+  have h1 : g * t * g⁻¹ ∈ Subgroup.normalizer (L : Set G) := S.TL (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ht)
   have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ C.gL) h1) C.gL
   simpa [mul_assoc] using this
 
 theorem Q_le_T : pCoreOf 2 (l32nH T V) ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le C.hyp.fsu.sylow C.TH)
+  F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le C.hyp.fsu.sylow C.TH)
 
 theorem cdL_eq_bot (h12213 : Stmt12_2_13) (hF1 : F1 T V V₂) (hF2 : F2 T V V₂ g)
     (hF3 : F3 T V V₂ g⁻¹) : dG T V g ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
@@ -161,7 +111,7 @@ theorem cdL_eq_bot (h12213 : Stmt12_2_13) (hF1 : F1 T V V₂) (hF2 : F2 T V V₂
           _ = c * l := by group
   have huniq := (stmt13_3_2_two_of_stmt13_3_2 C.h1332 G T L C.hyp.hyp.h13 L
     C.hyp.hyp.h13.faithful).2.2.2
-  obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨C₀, hne, hC₀2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (C₀ : Set G)))
   have hM'eq := huniq M' hM' (hLTN.trans hNM')
   have hNL : Subgroup.normalizer (C₀ : Set G) ≤ Subgroup.normalizer (L : Set G) :=
@@ -186,9 +136,9 @@ theorem cdL_eq_bot (h12213 : Stmt12_2_13) (hF1 : F1 T V V₂) (hF2 : F2 T V V₂
   have hgen : ∀ y ∈ {y | ∃ h ∈ l32nH T V, ∃ w ∈ CFSG.conjugate (l32nW T V V₂) g⁻¹,
       y = h * w * h⁻¹}, y ∈ Subgroup.normalizer (L : Set G) := by
     rintro y ⟨h, hh, w, hw, rfl⟩
-    have h1 : g⁻¹ * h * g ∈ CFSG.conjugate (l32nH T V) g := mem_conj.mpr (by group; exact hh)
+    have h1 : g⁻¹ * h * g ∈ CFSG.conjugate (l32nH T V) g := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by group; exact hh)
     have h2 : g⁻¹ * w * g ∈ l32nW T V V₂ := by
-      have := mem_conj.mp hw
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw
       simpa using this
     have h3 : g⁻¹ * (h * w * h⁻¹) * g ∈ X := by
       refine Subgroup.subset_closure ⟨_, h1, _, h2, ?_⟩
@@ -202,7 +152,7 @@ theorem cdL_eq_bot (h12213 : Stmt12_2_13) (hF1 : F1 T V V₂) (hF2 : F2 T V V₂
   have hV := stmtL32NModule_of_inputs C.h1332 C.h1334
   have h1283 := lemma12_8_3 h12213 G T L V 3 (C.hyp.hyp1281One h13322 hV)
   exact h1283.2.2.2 _ (C.hyp.isTSub_fsuV1 hV)
-    ((eq_oTwoUpper_sup (isSylowTwoOf_of_le C.hyp.fsu.sylow C.TH)).le.trans (sup_le hKL S.TL))
+    ((eq_oTwoUpper_sup_of_isSylowTwoOf (isSylowTwoOf_of_le C.hyp.fsu.sylow C.TH)).le.trans (sup_le hKL S.TL))
 
 end L144B.Base
 

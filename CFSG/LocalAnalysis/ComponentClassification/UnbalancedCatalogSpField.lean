@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpDescent
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -350,7 +351,7 @@ theorem even_symplectic_field_centralizers_and_intermediate_odd_cores {r f : ℕ
             _ = g * h := by group
         rw [UnitaryHigher.centralizer_primeFieldSp] at hcent
         have hz : g ∈ spScalars r K := Subgroup.mem_subgroupOf.mpr hcent
-        rwa [UnitaryHigher.spScalars_eq_bot_of_charTwo, Subgroup.mem_bot] at hz
+        rwa [RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo, Subgroup.mem_bot] at hz
       subst hg1
       have hφk : ∀ t ∈ k, φ t = t := by
         intro t ht

@@ -103,7 +103,7 @@ theorem exists_matrix (φ : V2 →* V2) :
       map_zero' := by simp
       map_add' := fun v w => by simp [ofAdd_add] }
   refine ⟨LinearMap.toMatrix' (f.toZModLinearMap 3), fun v => ?_⟩
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rfl
 
 theorem mat_ext {M N : Mat2} (h : ∀ v : Fin 2 → ZMod 3, M.mulVec v = N.mulVec v) : M = N := by

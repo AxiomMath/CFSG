@@ -28,11 +28,11 @@ public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Inputs
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Kernel.SporSch.Th.Plane2320
+public import Certificates.Certificate7014
 
 public section
 
@@ -98,7 +98,7 @@ theorem q_pow_mod_three_of_not_twistInner
       rw [hπ x y hxy, hwσ]
   ·
     obtain ⟨w, hw, hwσ⟩ := hψ.exists_weyl_perm one_ne_zero hnorm' π
-    obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ := Up34Exc.RD.glue_of_check2 Up34Exc.RD.noG2_E6 73
+    obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ := Up34Exc.RD.glue_of_check2 CFSG.LieType.Steinberg.Adjoint.noG2_E6 73
       Up34Exc.RD.okE6 (by norm_num) Up34Exc.RD.rdCheck2_E6 a ha i hi6
     obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_ne_one h3
     have ha1 : ∃ j, a j ≠ 1 := by

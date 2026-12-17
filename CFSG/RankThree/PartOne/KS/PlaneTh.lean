@@ -351,8 +351,8 @@ theorem planeLocalCoreOdd_J {p : ℕ} (hp57 : p = 5 ∨ p = 7) : PlaneLocalCoreO
   have hp : p.Prime := by rcases hp57 with rfl | rfl <;> norm_num
   have hsimple : IsSimpleGroup J :=
     CFSG.Sporadic.Th.Kernel.isSimpleGroup_J CFSG.Sporadic.Th.th_kernel_facts
-  have hinj := conj_injective_of_center_eq_bot (T := J)
-    (center_eq_bot_of_simple (T := J) J_nonabelian)
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (K := J)
+    (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (G := J) J_nonabelian)
   have hsurj := MonoidHom.range_eq_top.mp (ctuc_Th_full_automorphism_group.{0}.1 : inner J = ⊤)
   have hM : Nat.card thData.M = 92897280 := card_M
   have hnsq : ¬ p ^ 2 ∣ Nat.card thData.M := by
@@ -373,8 +373,8 @@ theorem planeLocalCoreOdd_J {p : ℕ} (hp57 : p = 5 ∨ p = 7) : PlaneLocalCoreO
 theorem card_mulAut_J : Nat.card (MulAut J) = 90745943887872000 := by
   have hsimple : IsSimpleGroup J :=
     CFSG.Sporadic.Th.Kernel.isSimpleGroup_J CFSG.Sporadic.Th.th_kernel_facts
-  have hinj := conj_injective_of_center_eq_bot (T := J)
-    (center_eq_bot_of_simple (T := J) J_nonabelian)
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (K := J)
+    (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (G := J) J_nonabelian)
   have hsurj := MonoidHom.range_eq_top.mp (ctuc_Th_full_automorphism_group.{0}.1 : inner J = ⊤)
   rw [← natCard_J]
   exact card_mulAut_eq_of_bijective (T := J) hinj hsurj

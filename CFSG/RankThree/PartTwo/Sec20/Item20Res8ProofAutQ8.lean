@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec20.OneBasics
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem autIn_le_autIn_inf_centralizer {L B : Subgroup G} {c : G} (hc3 : c ^ 3 =
     exact h2
   have hcO' : C3 ≤ Subgroup.normalizer (O' : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine Sec20.mem_normalizer_inf_of_mem hcO ?_
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hcO ?_
     rw [Subgroup.mem_normalizer_iff]
     intro z
     simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
@@ -92,7 +93,7 @@ theorem autIn_le_autIn_inf_centralizer {L B : Subgroup G} {c : G} (hc3 : c ^ 3 =
       (Nat.prime_three.dvd_of_dvd_pow h3)
     omega
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 C3 (C3 ⊔ O') :=
-    Sec20.isSylowOf_sup_of_coprime (Sec20.isPGroup_zpowers_of_pow_three hc3) hO'2 hcO'
+    Sec20.isSylowOf_sup_of_coprime (isPGroup_three_zpowers hc3) hO'2 hcO'
   rintro _ ⟨⟨l, hlN⟩, hl, rfl⟩
   have hlL : l ∈ L := (Subgroup.mem_subgroupOf.mp hl).1
   have hlcO' : l * c * l⁻¹ * c⁻¹ ∈ O' := by
@@ -120,7 +121,7 @@ theorem autIn_le_autIn_inf_centralizer {L B : Subgroup G} {c : G} (hc3 : c ^ 3 =
               _ = c⁻¹ * b := by group]
       _ = l * c * l⁻¹ * c⁻¹ * b := by group
   have hlN' : l ∈ Subgroup.normalizer ((C3 ⊔ O' : Subgroup G) : Set G) := by
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
@@ -165,7 +166,7 @@ theorem autIn_le_autIn_inf_centralizer {L B : Subgroup G} {c : G} (hc3 : c ^ 3 =
     have h2 : n * c * n⁻¹ * c⁻¹ ∈ O := hlc n hnL
     have h3 : (C3 ⊓ O : Subgroup G) = ⊥ :=
       Subgroup.eq_bot_of_card_eq _ (Sec20.card_inf_eq_one_of_isPGroup
-        (Sec20.isPGroup_zpowers_of_pow_three hc3) hO2)
+        (isPGroup_three_zpowers hc3) hO2)
     have h4 : n * c * n⁻¹ * c⁻¹ = 1 := by
       have : n * c * n⁻¹ * c⁻¹ ∈ (C3 ⊓ O : Subgroup G) := ⟨h1, h2⟩
       rw [h3, Subgroup.mem_bot] at this
@@ -178,7 +179,7 @@ theorem autIn_le_autIn_inf_centralizer {L B : Subgroup G} {c : G} (hc3 : c ^ 3 =
   apply MulEquiv.ext
   intro b
   apply Subtype.ext
-  rw [Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hbl : (o * d * m) * (b : G) * (o * d * m)⁻¹ ∈ B :=
     (Subgroup.mem_normalizer_iff.mp hlN b).mp b.2
   have h1 := (Subgroup.mem_centralizer_iff.mp ho.2) _ hbl

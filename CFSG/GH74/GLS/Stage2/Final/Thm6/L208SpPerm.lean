@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm4.L97a
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +49,7 @@ theorem eta_ne (a : Fin 8) (ha : a ≠ 0) : eta a ≠ 1 := by
   revert a
   decide
 
-theorem eta_supp (a : Fin 8) (ha : a ≠ 0) : (eta a).support.card = 8 := by
+theorem eta_supp (a : Fin 8) (ha : a ≠ 0) : (eta a).supportFinset.card = 8 := by
   revert a
   decide
 
@@ -86,7 +88,7 @@ theorem iota_out {n : ℕ} (hn : 8 ≤ n) (τ : Perm (Fin 8)) {j : Fin n} (hj : 
   simpa [iota] using this
 
 theorem cycleType_of_sq_card {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} {k : ℕ}
-    (h2 : σ * σ = 1) (h1 : σ ≠ 1) (hs : σ.support.card = 2 * k) :
+    (h2 : σ * σ = 1) (h1 : σ ≠ 1) (hs : σ.supportFinset.card = 2 * k) :
     σ.cycleType = Multiset.replicate k 2 := by
   have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact h2) h1
@@ -197,14 +199,6 @@ theorem fixes_first_eight {n : ℕ} (hn : 8 ≤ n) {σ : Perm (Fin n)} (hodd : O
   conv_lhs => rw [hpow]
   exact Equiv.Perm.pow_apply_eq_self_of_apply_eq_self hfix2 (r + 1)
 
-theorem supp_pres {n : ℕ} {σ v : Perm (Fin n)} (h : σ * v = v * σ) {x : Fin n} (hx : v x ≠ x) :
-    v (σ x) ≠ σ x := by
-  intro hc
-  apply hx
-  have h1 : σ (v x) = v (σ x) := by simpa using congrArg (fun f : Perm (Fin n) => f x) h
-  rw [hc] at h1
-  exact σ.injective h1
-
 theorem ge_eight {n : ℕ} {σ : Perm (Fin n)} (hfix : ∀ i : Fin n, i.val < 8 → σ i = i) {i : Fin n}
     (hi : 8 ≤ i.val) : 8 ≤ (σ i).val := by
   by_contra hlt
@@ -213,15 +207,6 @@ theorem ge_eight {n : ℕ} {σ : Perm (Fin n)} (hfix : ∀ i : Fin n, i.val < 8 
   have h2 : σ i = i := σ.injective h1
   rw [h2] at hlt
   omega
-
-theorem eq_one_of_sq_of_odd {α : Type*} [Group α] {x : α} (h : x ^ 2 = 1)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf x = 1 ∨ orderOf x = 2 := (Nat.dvd_prime Nat.prime_two).1 h1
-  rcases h2 with h2 | h2
-  · exact orderOf_eq_one_iff.1 h2
-  · rw [h2] at hodd
-    exact absurd hodd (by decide)
 
 theorem tail_eleven {σ : Perm (Fin 11)} (hfix : ∀ i : Fin 11, i.val < 8 → σ i = i)
     (h1 : σ * vbar1 = vbar1 * σ) (h2 : σ * vbar2 = vbar2 * σ) : σ = 1 := by
@@ -258,7 +243,7 @@ theorem tail_eleven {σ : Perm (Fin 11)} (hfix : ∀ i : Fin 11, i.val < 8 → �
 theorem tail_le_ten {n : ℕ} (hn' : n ≤ 10) {σ : Perm (Fin n)} (hodd : Odd (orderOf σ))
     (hfix : ∀ i : Fin n, i.val < 8 → σ i = i) : σ = 1 := by
   have hge := fun i (hi : 8 ≤ (i : Fin n).val) => ge_eight hfix hi
-  apply eq_one_of_sq_of_odd _ hodd
+  apply eq_one_of_sq_eq_one_of_odd _ hodd
   refine Equiv.ext fun i => ?_
   rw [pow_two, Perm.mul_apply]
   simp only [Perm.coe_one, id]

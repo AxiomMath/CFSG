@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsM12
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Suz
 public import Certificates.Certificate23310
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.Sporadic.OddCore.Suz2302
 
 public section
 
@@ -13,7 +16,7 @@ open CFSG Subgroup CFSG.Blueprint CFSG.RankThree.PartTwo.Sec4.Census
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
   CFSG.EvenSporadicStandard.HypOne CFSG.EvenSporadicStandard.HypOne.Suz
 open CFSG.Sporadic.SuzOddCore (suzM suzInv suzEquivM fixedCount fixedCount_eq suzInv_fixed
-  rep_suzInv inM_iff invT_check)
+  rep_suzInv inM_iff)
 
 theorem three_le_pRank_of_transitive_e8 {Q : Type} [Group Q] [Finite Q] {X : Type*} [Group X]
     {φ : Q →* X} (hφ : Function.Surjective φ) (hker : φ.ker = center Q) {t : Q}
@@ -48,20 +51,6 @@ theorem three_le_pRank_of_transitive_e8 {Q : Type} [Group Q] [Finite Q] {X : Typ
   rw [hc2 c hc] at h
   exact commutatorElement_eq_one_iff_mul_comm.mp h
 
-theorem card_fixed_conj {n : ℕ} (c r : Equiv.Perm (Fin n)) :
-    (Finset.univ.filter fun i => (c * r * c⁻¹) i = i).card =
-      (Finset.univ.filter fun i => r i = i).card := by
-  have h : ∀ σ : Equiv.Perm (Fin n),
-      (Finset.univ.filter fun i => σ i = i).card = n - σ.support.card := fun σ => by
-    have hs : σ.support = Finset.univ.filter fun i => ¬ σ i = i := by
-      ext i
-      simp [Equiv.Perm.mem_support]
-    have := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i => σ i = i
-    rw [Finset.card_univ, Fintype.card_fin] at this
-    rw [hs]
-    omega
-  rw [h, h, Equiv.Perm.card_support_conj]
-
 theorem sporadicCoverRankInput_Suz :
     SporadicCoverRankInput .Suz := by
   intro Q _ _ hQ hZ2 ⟨e⟩
@@ -70,7 +59,7 @@ theorem sporadicCoverRankInput_Suz :
   have hφ : Function.Surjective (e'.toMonoidHom.comp (QuotientGroup.mk' (center Q))) :=
     e'.surjective.comp (QuotientGroup.mk'_surjective _)
   have hker := ker_quotientMap e'
-  have h := Certificates.certificate23310
+  have h := CertificateChecks.Batch23310.holds
   simp only [SuzE8.suzE8Check, SuzE8.e8Prods, Bool.and_eq_true, List.all_cons, List.all_nil,
     Bool.and_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hpx, hpy⟩, hpz⟩, hsx⟩, hsy⟩, hsz⟩, he8⟩, hfx, hfy, hfz, hfxy, hfxz, hfyz,
@@ -86,7 +75,7 @@ theorem sporadicCoverRankInput_Suz :
   have order2 : ∀ {T : Table} {g : Equiv.Perm (Fin 1782)}, Rep 1782 T g →
       ordTest 1782 2 T = true → orderOf g = 2 := fun hT hT2 =>
     (ordTest_iff perm_faithful hT (by norm_num)).1 hT2
-  have h1M : suzInv 1 ∈ suzM := (inM_iff (rep_suzInv (by norm_num))).1 invT_check.2.2.1
+  have h1M : suzInv 1 ∈ suzM := (inM_iff (rep_suzInv (by norm_num))).1 CertificateChecks.KernelSpor.OddCore.facts2302.2.2.1
   set e₀ : suzM := ⟨suzInv 1, h1M⟩
   have key : ∀ (p : suzM) {T : Table}, Rep 1782 T (p : Equiv.Perm (Fin 1782)) →
       ordTest 1782 2 T = true → fixedCount (natArr T) = 54 →
@@ -101,16 +90,16 @@ theorem sporadicCoverRankInput_Suz :
     rcases hr with rfl | rfl
     · exfalso
       have h0 := suzInv_fixed (i := 0) (by norm_num)
-      rw [← card_fixed_conj c, ← hpc, hfix'] at h0
+      rw [← card_fix_conj c, ← hpc, hfix'] at h0
       exact absurd h0 (by decide)
     · exact ⟨⟨c, hc⟩, Subtype.ext (by simpa using hpc.symm)⟩
   set u : Fin 3 → suzM := ![⟨_, hxM⟩, ⟨_, hyM⟩, ⟨_, hzM⟩] with hu
   have hcxy : (tp 1782 SuzE8.xTab) * tp 1782 SuzE8.yTab = tp 1782 SuzE8.yTab * tp 1782 SuzE8.xTab :=
-    (commT_iff rx ry).1 hxy
+    (OddStandard.commT_iff rx ry).1 hxy
   have hcxz : (tp 1782 SuzE8.xTab) * tp 1782 SuzE8.zTab = tp 1782 SuzE8.zTab * tp 1782 SuzE8.xTab :=
-    (commT_iff rx rz).1 hxz
+    (OddStandard.commT_iff rx rz).1 hxz
   have hcyz : (tp 1782 SuzE8.yTab) * tp 1782 SuzE8.zTab = tp 1782 SuzE8.zTab * tp 1782 SuzE8.yTab :=
-    (commT_iff ry rz).1 hyz
+    (OddStandard.commT_iff ry rz).1 hyz
   have hsq : ∀ i, u i ^ 2 = 1 := by
     intro i
     apply Subtype.ext

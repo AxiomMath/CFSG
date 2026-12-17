@@ -13,10 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open Subgroup
 
-private theorem sr630b_isElementaryAbelian_of_pow {R : Type*} [Group R] {p : ℕ} {V : Subgroup R}
-    (hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hpow : ∀ a ∈ V, a ^ p = 1) :
-    CFSG.IsElementaryAbelian p V := CFSG.IsElementaryAbelian.of_forall hcomm hpow
-
 theorem sr630b_exists_centralizer_rank_three {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {R : Type*} [Group R] [Finite R] (hR : IsPGroup p R) {x q : R} (hxp : x ^ p = 1)
     (hq : q ^ p = x) {A : Subgroup R} (hAe : CFSG.IsElementaryAbelian p A)
@@ -41,7 +37,7 @@ theorem sr630b_exists_centralizer_rank_three {p : ℕ} [hp : Fact p.Prime] (hp2 
     omega
   obtain ⟨V, -, hVn, hVc, hVp, hVcomm⟩ :=
     CFSG.Goldschmidt.Sec82.exists_normal_plane_le hp2 hR (⊤ : Subgroup R) hnc
-  have hVe : CFSG.IsElementaryAbelian p V := sr630b_isElementaryAbelian_of_pow hVcomm hVp
+  have hVe : CFSG.IsElementaryAbelian p V := IsElementaryAbelian.of_forall hVcomm hVp
   have : V.Normal := hVn
   have : CFSG.IsElementaryAbelian p A := hAe
   obtain ⟨hCn, hVC, hidx, -, hUC, -, hUe, hU3, -⟩ :=
@@ -87,7 +83,7 @@ theorem sr630b_not_pow_of_rank {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨A, hAR, ⟨hAc, hApow⟩, hAcard⟩ := hA
   have hxR : x ∈ R := hq ▸ pow_mem hqR p
-  have hAe : CFSG.IsElementaryAbelian p A := sr630b_isElementaryAbelian_of_pow
+  have hAe : CFSG.IsElementaryAbelian p A := IsElementaryAbelian.of_forall
     (fun a ha b hb => congrArg Subtype.val (hAc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)) hApow
   have hA'e : CFSG.IsElementaryAbelian p (A.subgroupOf R) :=
     CFSG.IsElementaryAbelian.subgroupOf hAR

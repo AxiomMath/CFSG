@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpBase
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenPSpSkew
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSkewNormal
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -416,7 +417,7 @@ theorem clause_of_swap [Finite K] {A : gsp r K}
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subgroup.mem_center_iff.mp hcent d
-    rw [a6sq_center, Subgroup.mem_bot] at hez
+    rw [center_alternatingGroup_six, Subgroup.mem_bot] at hez
     have hz : z = 1 := e.injective (by rw [hez, map_one])
     exact congrArg Subtype.val hz
   have := (spCentFix_eq_one_iff A (t⁻¹ * t⁻¹)).1 hz1

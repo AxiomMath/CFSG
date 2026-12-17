@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S4A445
 public import CFSG.Quasithin.MS93.S4A44Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -45,28 +47,13 @@ open Module
 
 variable {F : Type} [Field F]
 
-theorem finrank_ker_eq_two {f : (Fin 3 → F) →ₗ[F] F} (hf : f ≠ 0) :
-    finrank F (LinearMap.ker f) = 2 := by
-  have hsurj : LinearMap.range f = ⊤ := by
-    obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      exact hf (LinearMap.ext hcon)
-    rw [eq_top_iff]
-    intro x _
-    refine ⟨(x / f v) • v, ?_⟩
-    rw [map_smul, smul_eq_mul, div_mul_cancel₀ _ hv]
-  have := LinearMap.finrank_range_add_finrank_ker f
-  rw [hsurj, finrank_top, Module.finrank_self, Module.finrank_fin_fun] at this
-  omega
-
 theorem exists_plane_not_mem {r : Fin 3 → F} (hr : r ≠ 0) :
     ∃ K : Submodule F (Fin 3 → F), finrank F K = 2 ∧ r ∉ K := by
   obtain ⟨i, hi⟩ : ∃ i, r i ≠ 0 := by
     by_contra hcon
     push Not at hcon
     exact hr (funext hcon)
-  refine ⟨LinearMap.ker (LinearMap.proj i), finrank_ker_eq_two ?_, ?_⟩
+  refine ⟨LinearMap.ker (LinearMap.proj i), finrank_ker_eq ?_, ?_⟩
   · intro h0
     exact hi (by simpa using LinearMap.congr_fun h0 r)
   · simpa using hi
@@ -78,19 +65,19 @@ theorem exists_plane_not_mem_two {r c : Fin 3 → F} (hr : r ≠ 0) (hc : c ≠ 
   obtain ⟨j, hj⟩ : ∃ j, c j ≠ 0 := by
     by_contra hcon; push Not at hcon; exact hc (funext hcon)
   by_cases hci : c i ≠ 0
-  · refine ⟨LinearMap.ker (LinearMap.proj i), finrank_ker_eq_two ?_, by simpa using hi,
+  · refine ⟨LinearMap.ker (LinearMap.proj i), finrank_ker_eq ?_, by simpa using hi,
       by simpa using hci⟩
     intro h0
     exact hi (by simpa using LinearMap.congr_fun h0 r)
   push Not at hci
   by_cases hrj : r j ≠ 0
-  · refine ⟨LinearMap.ker (LinearMap.proj j), finrank_ker_eq_two ?_, by simpa using hrj,
+  · refine ⟨LinearMap.ker (LinearMap.proj j), finrank_ker_eq ?_, by simpa using hrj,
       by simpa using hj⟩
     intro h0
     exact hj (by simpa using LinearMap.congr_fun h0 c)
   push Not at hrj
   refine ⟨LinearMap.ker ((LinearMap.proj i : (Fin 3 → F) →ₗ[F] F) + LinearMap.proj j),
-    finrank_ker_eq_two ?_, ?_, ?_⟩
+    finrank_ker_eq ?_, ?_, ?_⟩
   · intro h0
     have := LinearMap.congr_fun h0 r
     simp [hrj] at this
@@ -103,19 +90,6 @@ end Plane
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem conjCl_map_conj_of_mem {H K : Subgroup G} {t : G} (ht : t ∈ H) :
-    conjCl H (K.map (MulAut.conj t).toMonoidHom) = conjCl H K := by
-  refine le_antisymm (iSup₂_le fun g hg => ?_) (iSup₂_le fun g hg => ?_)
-  · rw [Subgroup.map_map, show (MulAut.conj g).toMonoidHom.comp (MulAut.conj t).toMonoidHom =
-      (MulAut.conj (g * t)).toMonoidHom by ext x; simp [mul_assoc]]
-    exact S4A.map_conj_le_conjCl (H.mul_mem hg ht)
-  · have : K.map (MulAut.conj g).toMonoidHom =
-        (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj (g * t⁻¹)).toMonoidHom := by
-      rw [Subgroup.map_map, show (MulAut.conj (g * t⁻¹)).toMonoidHom.comp
-        (MulAut.conj t).toMonoidHom = (MulAut.conj g).toMonoidHom by ext x; simp [mul_assoc]]
-    rw [this]
-    exact S4A.map_conj_le_conjCl (H.mul_mem hg (H.inv_mem ht))
 
 end Conj
 
@@ -228,10 +202,10 @@ theorem exists_commutator_conjCl_le (hC : CentHyp (puAmalgam h.le))
   obtain ⟨t, ht, htU, htZ⟩ := h444 α α' hc hs γ hαγ hγN
   have htα : t • α = α := (mem_stab _).mp ht
   have hδ : IsMVtx (puAmalgam h.le) (t • geo _ α α' 2) :=
-    (isMVtx_smul _ _ _).mpr (isMVtx_geo_two _ h.hyp20 hb0 hc)
+    (PU.isMVtx_smul _ _ _).mpr (isMVtx_geo_two _ h.hyp20 hb0 hc)
   have hδα : (puAmalgam h.le).treeGraph.dist (t • geo _ α α' 2) α = 2 := by
     have h2 : (puAmalgam h.le).treeGraph.dist (t • geo _ α α' 2) (t • α) = 2 := by
-      rw [dist_smul, tdist_comm, dist_geo _ (by omega)]
+      rw [PU.dist_smul, tdist_comm, dist_geo _ (by omega)]
     rwa [htα] at h2
   have hβ'δ : (puAmalgam h.le).treeGraph.Adj (t • geo _ α α' 1) (t • geo _ α α' 2) :=
     (adj_smul _ t _ _).mpr (adj_geo _ (i := 1) (by omega))
@@ -309,12 +283,12 @@ theorem exists_commutator_conjCl_le (hC : CentHyp (puAmalgam h.le))
     rw [dist_geo _ (by omega)] at this
     exact this.symm
   rw [hgy] at ht'Z
-  have hx : IsMVtx (puAmalgam h.le) (t' • α) := (isMVtx_smul _ _ _).mpr hα
+  have hx : IsMVtx (puAmalgam h.le) (t' • α) := (PU.isMVtx_smul _ _ _).mpr hα
   have hZx : ¬ ZM (puAmalgam h.le) (t' • α) ≤ Qv _ (geo _ α' α 4) := by
     rw [zm_smul]; exact ht'Z
   have hxδ : (puAmalgam h.le).treeGraph.dist (t' • α) (t • geo _ α α' 2) = 2 := by
     have h2 : (puAmalgam h.le).treeGraph.dist (t' • α) (t' • (t • geo _ α α' 2)) = 2 := by
-      rw [dist_smul, tdist_comm, hδα]
+      rw [PU.dist_smul, tdist_comm, hδα]
     rwa [(mem_stab _).mp ht'] at h2
   have hdδ4 := hdδ 4 (by omega) (by omega)
   have hdxz : (puAmalgam h.le).treeGraph.dist (t' • α) (geo _ α' α 4) =
@@ -330,7 +304,7 @@ theorem exists_commutator_conjCl_le (hC : CentHyp (puAmalgam h.le))
     rw [zm_smul]; exact map_conj_le_conjCl ht'
   have hWV : conjCl (stab (puAmalgam h.le) (t • geo _ α α' 2)) (ZM (puAmalgam h.le) α) ≤
       Vv _ (t • geo _ α α' 2) := by
-    refine conjCl_le_of_le_normalizer ?_ (stab_le_normalizer_vv h _)
+    refine L441.conjCl_le_of_le_normalizer' ?_ (stab_le_normalizer_vv h _)
     rw [← zv_of_isMVtx _ hα]
     exact zv_le_vv h hδα.le
   have hWQ : conjCl (stab (puAmalgam h.le) (t • geo _ α α' 2)) (ZM (puAmalgam h.le) α) ≤
@@ -345,7 +319,7 @@ theorem exists_commutator_conjCl_le (hC : CentHyp (puAmalgam h.le))
     zm_le_qv_of_dist_lt _ hz (by rw [tdist_comm, hdδ4]; omega)
   have hLX := commutator_conjCl_le_dloc_of_le h hφ hC hb hV (ms22_iii _ h.hyp20 hb0 hC hcx)
     (h441 _ _ hcx) (zm_le_vv h hz) (by rw [hgx]; exact hZzδ)
-  rw [hgx, zm_smul, conjCl_map_conj_of_mem ht'] at hLX
+  rw [hgx, zm_smul, S45.conjCl_map_conj_of_mem ht'] at hLX
   have hLQ := commutator_conjCl_le_of_le_dloc h hfull hb hδ hδα hZzδ hLX
   refine ⟨_, _, hcx, hxW, hWQ, ?_, ?_⟩
   · refine hLQ.trans (inf_le_left.trans ?_)
@@ -377,29 +351,6 @@ end Commutator
 section Card
 
 variable {G : Type*} [Group G]
-
-theorem card_mul_card_le_card_sup {A B : Subgroup G} [Finite ↥(A ⊔ B)] (hAB : A ⊓ B = ⊥) :
-    Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥(A ⊔ B) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => ⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ heq
-  have heq' : (a : G) * b = a' * b' := congrArg Subtype.val heq
-  have h1 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-    calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-      _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [heq']
-      _ = b' * (b : G)⁻¹ := by group
-  have hmem : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-  rw [hAB, Subgroup.mem_bot] at hmem
-  have ha : (a : G) = a' := by
-    calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-      _ = a' := by rw [hmem, mul_one]
-  have hb : (b : G) = b' := by
-    have := heq'
-    rw [ha] at this
-    exact mul_left_cancel this
-  exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
 
 end Card
 
@@ -613,7 +564,7 @@ theorem inf_centralizer_eq_usup (hC : CentHyp (puAmalgam h.le))
   have hq2 : Fintype.card F ≤ Nat.card ↥R₂ := hx₂q.trans (Subgroup.card_le_of_le hx₂R)
   have hlow : Fintype.card F ^ 2 ≤ Nat.card ↥(R₁ ⊔ R₂) := by
     rw [sq]
-    exact (Nat.mul_le_mul hq1 hq2).trans (card_mul_card_le_card_sup hR₁₂)
+    exact (Nat.mul_le_mul hq1 hq2).trans (card_mul_card_le_card_sup' hR₁₂)
   have hCq : Nat.card ↥C ≤ Fintype.card F ^ 2 := by
     rw [hCdef, S46.I464.card_inf_centralizer_eq_pow hψ hZs, Nat.card_eq_fintype_card]
     exact Nat.pow_le_pow_right (by omega) hC2

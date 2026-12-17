@@ -35,9 +35,9 @@ theorem exists_fixed_involution_of_qsCfg_twE6 {Ω : Type} [Group Ω] [Finite Ω]
     have h1 := Subgroup.relIndex_mul_card (H := (chevAut 3 S).ker)
       (K := B.subgroupOf (Subgroup.normalizer (S : Set Ω)))
     rw [Subgroup.relIndex_ker, hker,
-      D4T.card_subgroupOf_of_le (N := Subgroup.normalizer (S : Set Ω))
-        (Y := Subgroup.zpowers x) (fun g _ => hSN g),
-      D4T.card_subgroupOf_of_le (N := Subgroup.normalizer (S : Set Ω)) (Y := B)
+      toAConfig_aux_card (X := Subgroup.normalizer (S : Set Ω))
+        (H := Subgroup.zpowers x) (fun g _ => hSN g),
+      toAConfig_aux_card (X := Subgroup.normalizer (S : Set Ω)) (H := B)
         (fun g _ => hSN g),
       Nat.card_zpowers, orderOf_eq_prime (hc.elem.2 x hc.xB) hc.x1, hB] at h1
     norm_num at h1 ⊢

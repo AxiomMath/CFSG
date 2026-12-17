@@ -8,9 +8,6 @@ namespace CFSG.KC.HNClsL
 
 open CFSG.KC.Ord CFSG.KC.SlpPc
 
-theorem strictN_eqH (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem sB_eqH (y : Nat) (k : Nat → Bool) : sB y k = k y := by
   cases y <;> rfl
 
@@ -31,7 +28,7 @@ theorem wordGo_append (mul : Nat → Nat → Nat) (R : Nat → Nat) :
   | l :: a, b, acc => by
     change CFSG.KC.Loop.strictN (mul acc (R l)) (wordGo mul R (a ++ b)) =
       wordGo mul R b (CFSG.KC.Loop.strictN (mul acc (R l)) (wordGo mul R a))
-    rw [strictN_eqH, strictN_eqH]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact wordGo_append mul R a b _
 
 theorem wordGo_of_chunks {mul : Nat → Nat → Nat} {R : Nat → Nat} {w : List Nat} {K m : Nat}

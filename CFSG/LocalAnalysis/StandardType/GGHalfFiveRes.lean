@@ -156,3 +156,14 @@ theorem zeta5_eq : zeta5 = resGL 3 omegaScalar := by
 end CFSG.StandardType.GGHalf
 
 end
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem resMat_apply_fin {n : ℕ} (A : Matrix (Fin n) (Fin n) F4) (r s : Fin (n * 2)) :
+    resMat n A r s =
+      f4Eps (A (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm s).1)
+        (finProdFinEquiv.symm r).2 (finProdFinEquiv.symm s).2 := by
+  conv_lhs => rw [← finProdFinEquiv.apply_symm_apply r, ← finProdFinEquiv.apply_symm_apply s]
+  exact resMat_apply n A _ _ _ _
+
+end CFSG.StandardType.GGHalf

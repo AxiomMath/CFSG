@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Stroth77.MnsSmall
 public import Certificates.Data.Kernel.Stroth77.MnsUniqK
+import CFSG.Init.Prelude
 
 public section
 
@@ -199,23 +200,6 @@ theorem coset_bound (ht : tabOK D = true) {n k : ℕ} (s : ℕ → ℕ) (_hs : �
     (t := Finset.range 256) (fun ⦃x⦄ _ => Finset.mem_coe.2 (Finset.mem_range.2 (mulS_lt _ _)))
     hinjOn
   rwa [Finset.card_product, Finset.card_range, Finset.card_range] at h
-
-theorem strict_inj {n : ℕ} {f : ℕ → ℕ} (hinc : ∀ i, i + 1 < n → f i < f (i + 1)) :
-    ∀ i < n, ∀ j < n, f i = f j → i = j := by
-  have mono : ∀ j i, i < j → j < n → f i < f j := by
-    intro j
-    induction j with
-    | zero => exact fun i hij _ => absurd hij (Nat.not_lt_zero i)
-    | succ j ih =>
-      intro i hij hjn
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hij | rfl
-      · exact (ih i hij (by omega)).trans (hinc j hjn)
-      · exact hinc i hjn
-  intro i hi j hj he
-  rcases lt_trichotomy i j with hl | hl | hl
-  · exact absurd he (mono j i hl hj).ne
-  · exact hl
-  · exact absurd he.symm (mono i j hl hi).ne
 
 theorem inKL_of_mem (ht : tabOK D = true) (hc : clOK D = true) (ha : aOK D = true)
     (hr : uRedOK D U = true) (hce : uCenOK D U = true) {B : Subgroup Mns} (hB : B ≤ Tg)

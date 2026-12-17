@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WCenter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WTail
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFConstrained
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WTwoEsc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -93,7 +95,7 @@ theorem exists_center3_of_factorization3W
   have hDN : W ≤ Subgroup.normalizer (D : Set G) := by
     rw [← hWC]
     intro w hw
-    exact mem_normalizer_inf_of_mem_normalizers (Subgroup.le_normalizer hw) (hCnM (hWM hw))
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hw) (hCnM (hWM hw))
   have hgoodD : HasGoodE9 M D := by
     have h := ctx.hasGoodE9_inf_normal hCM hCn hWM hWp hWidx (by rw [hWC]; exact hDc)
     rwa [hWC] at h
@@ -102,7 +104,7 @@ theorem exists_center3_of_factorization3W
   have hR₂cyc : IsCyclic ↥R₂ := by
     by_contra hnc
     have hR₂p : IsPGroup 3 R₂ := hW₂p.to_le inf_le_left
-    obtain ⟨R₀, hR₀R₂, hR₀el, hR₀9⟩ := exists_E9_le_of_not_isCyclic hR₂p hnc
+    obtain ⟨R₀, hR₀R₂, hR₀el, hR₀9⟩ := SmallRankE3.p622_exists_elemAbelian_nine hR₂p hnc
     have hR₀W₂ : R₀ ≤ W₂ := hR₀R₂.trans inf_le_left
     have hR₀W : R₀ ≤ W := hR₀W₂.trans hW₂W
     have hR₀C : R₀ ≤ Subgroup.centralizer (D : Set G) := hR₀R₂.trans inf_le_right

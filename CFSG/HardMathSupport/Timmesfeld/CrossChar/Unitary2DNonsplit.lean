@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DPoly
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DBase
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem ringEquiv_eq_one_of_fix (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2
     {c : K} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (hτ : τ c = c) : τ = 1 := by
   have hroot : ∀ a : K, a ≠ 0 → a ≠ 1 → a ^ 2 + a + 1 = 0 := by
     intro a ha0 ha1
-    have h3 := pow_three_eq_one h hq ha0
+    have h3 := LieType.SeitzGeneration.cube_eq_one_of_two h hq ha0
     have : (a - 1) * (a ^ 2 + a + 1) = 0 := by linear_combination h3
     rcases mul_eq_zero.mp this with h1 | h1
     · exact absurd (sub_eq_zero.mp h1) ha1
@@ -61,7 +62,7 @@ theorem tau_apply_eq_of_commute_pow (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f =
   set α := primeFormPsi h (isPrimeFormGram_idGram (K := K) (n := n)) ⟨M, τ⟩ with hα
   have hR3 : ((R : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ 3 =
       (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-    rw [← Units.val_pow_eq_pow_val, hR, scalar_coe_eq_smul_one]
+    rw [← Units.val_pow_eq_pow_val, hR, val_scalar_gl]
   have hD3 : ((GeneralLinearGroup.scalar (Fin n) d : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, ← map_pow, unit_pow_three_eq_one h hq d, map_one,
@@ -120,7 +121,7 @@ theorem rtype_poly (hn : 4 ≤ n) (hq : ℓ ^ f = 2) {Q S : primeFormUnitary h (
     intro h0
     have := (CharP.cast_eq_zero_iff K ℓ 3).mp h0
     exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp3).mp this).symm
-  obtain ⟨ω, hω⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp3 hpq
+  obtain ⟨ω, hω⟩ := KFU.exists_isPrimitiveRoot h hp3 hpq
   have hirr : Irreducible (X ^ 3 - C (c : K)) := by
     refine irreducible_X_pow_sub_C_of_prime hp3 fun b hb => ?_
     have hb0 : b ≠ 0 := by
@@ -145,7 +146,7 @@ theorem rtype_poly (hn : 4 ≤ n) (hq : ℓ ^ f = 2) {Q S : primeFormUnitary h (
     intro b hb
     have hirr' := irreducible_of_mem_primaryFactors hb
     have hdvd : b ∣ X ^ 3 - C (c : K) := (mem_primaryFactors.mp hb).2.2.trans
-      (minpoly.dvd K _ (aeval_X_pow_sub_C_eq_zero hQ))
+      (minpoly.dvd K _ (aeval_pow_sub_C_eq_zero hQ))
     exact eq_of_monic_of_associated (monic_of_mem_primaryFactors hb)
       (monic_X_pow_sub_C _ hp0) (associated_of_dvd_dvd hdvd (hirr'.dvd_symm hirr hdvd))
   have hselfQ : dualPoly h.bar (X ^ 3 - C (c : K)) = X ^ 3 - C (c : K) :=
@@ -229,7 +230,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit_two (hn : 4 ≤ n) (hq : ℓ ^ f
     intro h0
     have := (CharP.cast_eq_zero_iff K ℓ 3).mp h0
     exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp3).mp this).symm
-  obtain ⟨ω, hω⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp3 hpq
+  obtain ⟨ω, hω⟩ := KFU.exists_isPrimitiveRoot h hp3 hpq
   have hc1 : c ≠ 1 := fun h1 => hc 1 (by rw [one_pow, h1])
   have hRSgl : (R : GL (Fin n) K) * (S : GL (Fin n) K) = (S : GL (Fin n) K) * R :=
     congrArg Subtype.val hRS
@@ -245,7 +246,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit_two (hn : 4 ≤ n) (hq : ℓ ^ f
     intro h1
     obtain ⟨d, -, hd⟩ := (primeFormConjHom_eq_one_iff_of_ne hn3 hne R).mp h1
     apply hc d
-    apply glScalar_injective hn0 (F := K)
+    apply scalar_injective_fin hn0 (F := K)
     rw [map_pow, ← hd, hR]
   obtain ⟨R1, hR1def⟩ : ∃ R1 : primeFormUnitary h (idGram K n), R1 = R * S := ⟨_, rfl⟩
   have hR1gl : (R1 : GL (Fin n) K) ^ 3 = GeneralLinearGroup.scalar (Fin n) c := by
@@ -256,7 +257,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit_two (hn : 4 ≤ n) (hq : ℓ ^ f
     intro h1
     obtain ⟨d, -, hd⟩ := (primeFormConjHom_eq_one_iff_of_ne hn3 hne R1).mp h1
     apply hc1
-    apply glScalar_injective hn0 (F := K)
+    apply scalar_injective_fin hn0 (F := K)
     rw [← hR1gl, hd, ← map_pow, unit_pow_three_eq_one h hq d, map_one]
   have hR1E : primeFormConjHom h (idGram K n) R1 ∈ E := by
     rw [hR1def, map_mul]
@@ -316,7 +317,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit_two (hn : 4 ≤ n) (hq : ℓ ^ f
   have hmulT : Matrix.toLin' ((R1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       Matrix.toLin' ((R : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
         Matrix.toLin' ((S : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-    rw [hR1def, Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul]
+    rw [hR1def, Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have hab : aeval (Matrix.toLin' ((R : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) r0 =
       aeval (Matrix.toLin' ((R : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
@@ -326,8 +327,8 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit_two (hn : 4 ≤ n) (hq : ℓ ^ f
   obtain ⟨b₀, hb⟩ := aeval_eq_const
     (Matrix.toLin' ((R : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
     (Matrix.toLin' ((S : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
-    (commute_toLin'_of_mul_comm hRSgl) hirr (monic_X_pow_sub_C _ hp0) (natDegree_X_pow_sub_C (n := 3) (c : K))
-    (aeval_X_pow_sub_C_eq_zero hR) (by rw [← hmulT]; exact aeval_X_pow_sub_C_eq_zero hR1gl)
+    (commute_toLin'_of_mul_eq hRSgl) hirr (monic_X_pow_sub_C _ hp0) (natDegree_X_pow_sub_C (n := 3) (c : K))
+    (aeval_pow_sub_C_eq_zero hR) (by rw [← hmulT]; exact aeval_pow_sub_C_eq_zero hR1gl)
     hν hν2 hw₁0 hw₂0 e₁ e₂ r0 r1 hab
   have hall : ∀ v : Fin n → K, ((M : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v = b₀ • v := by
     intro v

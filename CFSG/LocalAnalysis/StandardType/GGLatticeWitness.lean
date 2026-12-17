@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGForkAffinePairGen
 public import CFSG.LocalAnalysis.StandardType.GGForkNullPos
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Logic.Equiv.Option
 
 public section
 
@@ -22,12 +26,7 @@ private theorem lw_single_comp {α β M : Type} [DecidableEq α] [DecidableEq β
   funext x
   simp only [Pi.single_apply, ee.injective.eq_iff]
 
-private theorem lw_comp_symm_map {Λ Λ' : Type} (e : Λ ≃ Λ') (b : Option Λ) :
-    (Equiv.optionCongr e).symm (Option.map e b) = b := by
-  rw [← Equiv.optionCongr_apply]
-  exact Equiv.symm_apply_apply (Equiv.optionCongr e) b
-
-private theorem lw_comp_eq_iff {Λ Λ' : Type} (e : Λ ≃ Λ') (x : Option Λ') (k : Option Λ) :
+public theorem lw_comp_eq_iff {Λ Λ' : Type} (e : Λ ≃ Λ') (x : Option Λ') (k : Option Λ) :
     x = Option.map e k ↔ (Equiv.optionCongr e).symm x = k := by
   constructor
   · intro h
@@ -47,7 +46,7 @@ theorem lw_single_comp' {Λ Λ' : Type} [DecidableEq Λ] [DecidableEq Λ']
   · rw [ite_eq_left h, ite_eq_left ((lw_comp_eq_iff e x k).mp h)]
   · rw [ite_eq_right h, ite_eq_right (fun hk => h ((lw_comp_eq_iff e x k).mpr hk))]
 
-private theorem lw_sRefl_comp {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintype Λ']
+public theorem lw_sRefl_comp {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintype Λ']
     [DecidableEq Λ'] (e : Λ ≃ Λ') {X : Matrix (Option Λ) (Option Λ) ℤ}
     {X' : Matrix (Option Λ') (Option Λ') ℤ}
     (hX : ∀ i j, X' (Option.map e i) (Option.map e j) = X i j)
@@ -70,7 +69,7 @@ private theorem lw_sRefl_comp {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fin
   simp only [ggSRefl, Pi.sub_apply, Function.comp_apply, Pi.smul_apply, smul_eq_mul]
   rw [hrow, hsingle]
 
-private theorem lw_sReflR_comp {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintype Λ']
+public theorem lw_sReflR_comp {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintype Λ']
     [DecidableEq Λ'] (e : Λ ≃ Λ') {X : Matrix (Option Λ) (Option Λ) ℤ}
     {X' : Matrix (Option Λ') (Option Λ') ℤ}
     (hX : ∀ i j, X' (Option.map e i) (Option.map e j) = X i j)
@@ -255,7 +254,7 @@ theorem lw_node {n : ℕ} (l : List ℤ) {i : ℕ} (hi : i ≤ n) :
     rw [hin]
     simp only [lw_vecOf, ggLWnode, dite_eq_right (Nat.lt_irrefl n)]
 
-private theorem lw_node_fin {n : ℕ} (i : Fin n) : ggLWnode n i.1 = some i := by
+public theorem lw_node_fin {n : ℕ} (i : Fin n) : ggLWnode n i.1 = some i := by
   simp only [ggLWnode]
   rw [dite_eq_left i.2]
 
@@ -266,7 +265,7 @@ theorem lw_node_some {n : ℕ} (l : List ℤ) (i : Fin n) :
 theorem lw_node_none {n : ℕ} (l : List ℤ) :
     lw_vecOf l (none : Option (Fin n)) = l.getD n 0 := rfl
 
-private theorem lw_sum_option_range {n : ℕ} {M : Type} [AddCommMonoid M]
+public theorem lw_sum_option_range {n : ℕ} {M : Type} [AddCommMonoid M]
     (f : Option (Fin n) → M) :
     ∑ o : Option (Fin n), f o = ∑ i ∈ Finset.range (n + 1), f (ggLWnode n i) := by
   rw [Fintype.sum_option, Finset.sum_range_succ]
@@ -278,7 +277,7 @@ private theorem lw_sum_option_range {n : ℕ} {M : Type} [AddCommMonoid M]
   rw [hfin, Fin.sum_univ_eq_sum_range (fun i => f (ggLWnode n i)) n]
   exact add_comm _ _
 
-private theorem lw_row {n : ℕ} (X : Matrix (Option (Fin n)) (Option (Fin n)) ℤ) {j : ℕ}
+public theorem lw_row {n : ℕ} (X : Matrix (Option (Fin n)) (Option (Fin n)) ℤ) {j : ℕ}
     (hj : j ≤ n) :
     (ggLWmat X).getD j [] =
       (List.range (n + 1)).map (fun b => X (ggLWnode n j) (ggLWnode n b)) := by
@@ -287,7 +286,7 @@ private theorem lw_row {n : ℕ} (X : Matrix (Option (Fin n)) (Option (Fin n)) �
   rw [List.getD_eq_getElem _ _ hlt]
   simp only [ggLWmat, List.getElem_map, List.getElem_range]
 
-private theorem lw_dot_map {N : ℕ} (fb : ℕ → ℤ) (l : List ℤ) (hl : l.length = N) :
+public theorem lw_dot_map {N : ℕ} (fb : ℕ → ℤ) (l : List ℤ) (hl : l.length = N) :
     ggLWdot ((List.range N).map fb) l
       = ∑ b ∈ Finset.range N, fb b * l.getD b 0 := by
   rw [ggLWdot, List.zipWith_map_left]
@@ -355,7 +354,7 @@ private theorem lw_sRefl_bridge {n : ℕ} (X : Matrix (Option (Fin n)) (Option (
 
 
 
-private theorem lw_dot_comm (a b : List ℤ) : ggLWdot a b = ggLWdot b a := by
+public theorem lw_dot_comm (a b : List ℤ) : ggLWdot a b = ggLWdot b a := by
   induction a generalizing b with
   | nil => cases b <;> simp [ggLWdot]
   | cons x xs ih =>
@@ -478,12 +477,12 @@ theorem lw_sWordR_bridge {n : ℕ} (X : Matrix (Option (Fin n)) (Option (Fin n))
       rw [ih hψ' l hl,
         lw_sReflR_bridge X hj (ggLWwordR (ggLWmat X) ψ l) (by rw [lw_wordR_length, hl])]
 
-private theorem lw_unit_succ {n k : ℕ} (hk : k < n) :
+public theorem lw_unit_succ {n k : ℕ} (hk : k < n) :
     ggLWunit (n + 1) k = ggLWunit n k ++ [0] := by
   simp only [ggLWunit, List.range_succ, List.map_append, List.map_cons, List.map_nil]
   rw [ite_eq_right (by omega : ¬ n = k)]
 
-private theorem lw_node_inj {n t k : ℕ} (ht : t ≤ n) (hk : k ≤ n)
+public theorem lw_node_inj {n t k : ℕ} (ht : t ≤ n) (hk : k ≤ n)
     (h : ggLWnode n t = ggLWnode n k) : t = k := by
   by_cases ht' : t < n
   · rw [show ggLWnode n t = some ⟨t, ht'⟩ from dite_eq_left ht'] at h
@@ -522,7 +521,7 @@ theorem lw_unit_bridge {n : ℕ} (k : ℕ) (hk : k ≤ n) :
   · rw [← lw_node_fin i]
     exact lw_unit_bridge_point k hk (le_of_lt i.2)
 
-private theorem lw_rowC {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) {j : ℕ} (hj : j < n) :
+public theorem lw_rowC {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) {j : ℕ} (hj : j < n) :
     (ggLWmatC C).getD j [] =
       (List.range n).map (fun b => if hb : b < n then C ⟨j, hj⟩ ⟨b, hb⟩ else 0) := by
   have hlt : j < (ggLWmatC C).length := by
@@ -670,14 +669,6 @@ theorem lw_pair_bridge {n : ℕ} (X : Matrix (Option (Fin n)) (Option (Fin n)) �
     ring
   rw [hL, hR]
 
-theorem lw_zipWith_getD_of_lt (f : ℤ → ℤ → ℤ) (a b : List ℤ) {t : ℕ}
-    (ha : t < a.length) (hb : t < b.length) :
-    (List.zipWith f a b).getD t 0 = f (a.getD t 0) (b.getD t 0) := by
-  have ht : t < (List.zipWith f a b).length := by
-    rw [List.length_zipWith]; exact lt_min ha hb
-  rw [List.getD_eq_getElem _ _ ht, List.getElem_zipWith,
-    ← List.getD_eq_getElem a 0 ha, ← List.getD_eq_getElem b 0 hb]
-
 theorem lw_w_point {n : ℕ} (g₀ g w : List ℤ) (s a₀ : ℤ)
     (hw : w = List.zipWith (fun x y => (s - a₀) * x - a₀ * y) g₀ g)
     (hg₀ : g₀.length = n + 1) (hg : g.length = n + 1) {t : ℕ} (ht : t ≤ n) :
@@ -693,10 +684,6 @@ private theorem lw_dvd_foldl_gcd {p : ℕ} (l : List ℕ) {acc : ℕ} (hacc : p 
   | cons a t ih =>
       rw [List.foldl_cons]
       exact ih (Nat.dvd_gcd hacc (h a (by simp))) (fun m hm => h m (by simp [hm]))
-
-private theorem lw_natAbs_dvd_of_int_dvd {p : ℕ} {x : ℤ} (h : (p : ℤ) ∣ x) : p ∣ x.natAbs := by
-  have h' := Int.natAbs_dvd_natAbs.mpr h
-  rwa [Int.natAbs_natCast] at h'
 
 theorem lw_minors_dvd_of_minors {p : ℕ} {u v : List ℤ}
     (h : ∀ i j, i < u.length → j < u.length → i < j →
@@ -715,21 +702,9 @@ theorem lw_minors_dvd_of_minors {p : ℕ} {u v : List ℤ}
   by_cases hij : i < j
   · rw [ite_eq_left hij] at hsome
     rw [← Option.some.inj hsome]
-    exact lw_natAbs_dvd_of_int_dvd (h i j (List.mem_range.mp hi) (List.mem_range.mp hj) hij)
+    exact nat_dvd_abs_of_int_dvd (h i j (List.mem_range.mp hi) (List.mem_range.mp hj) hij)
   · rw [ite_eq_right hij] at hsome
     exact absurd hsome (by simp)
-
-theorem lw_prime_not_dvd_12 {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : ¬ p ∣ 12 := by
-  intro h
-  have h' : p ∣ 2 * (2 * 3) := by rwa [show 2 * (2 * 3) = 12 by norm_num]
-  rcases hp.dvd_mul.mp h' with h2 | h6
-  · have : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2
-    omega
-  · rcases hp.dvd_mul.mp h6 with h2 | h3
-    · have : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2
-      omega
-    · have : p ≤ 3 := Nat.le_of_dvd (by norm_num) h3
-      omega
 
 theorem lw_h2ms_identity {R : Type} [CommRing R] {s a₀ : ℤ} {m : ℕ}
     (h2ms : (2 : R) * (m : R) * (s : R) = (a₀ : R)) (x y : R) :
@@ -807,7 +782,7 @@ theorem ggLatticeWitness_of_data {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (k :
     have hdiv12 : (2 * s : ℤ) ∣ 12 := Int.dvd_of_emod_eq_zero h12
     have hp12 : (p : ℤ) ∣ 12 := dvd_trans hdvd hdiv12
     have hp12' : p ∣ 12 := by exact_mod_cast hp12
-    exact lw_prime_not_dvd_12 hp h5 hp12'
+    exact not_dvd_twelve_of_five_le hp h5 hp12'
   let m : ℕ := ((a₀ : ZMod p) * ((2 * s : ℤ) : ZMod p)⁻¹).val
   have hm : ((m : ℕ) : ZMod p) = (a₀ : ZMod p) * ((2 * s : ℤ) : ZMod p)⁻¹ :=
     ZMod.natCast_zmod_val _
@@ -870,7 +845,7 @@ theorem ggLatticeWitness_of_data {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (k :
         rw [Int.cast_sub, Int.cast_mul, Int.cast_mul, hwi, hwj]
         ring
       exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hzero
-    exact lw_prime_not_dvd_12 hp h5 (dvd_trans hmin_dvd (Nat.dvd_iff_mod_eq_zero.mpr (hmin l hlR)))
+    exact not_dvd_twelve_of_five_le hp h5 (dvd_trans hmin_dvd (Nat.dvd_iff_mod_eq_zero.mpr (hmin l hlR)))
 
 theorem ggFork_c_eq {Λ : Type} [DecidableEq Λ] {C : Matrix Λ Λ ℤ} {b c : Λ}
     (hF : GGForkMatrix C b c) {n : ℕ} (e : Fin n ≃ Λ) {i j : Fin n} (hb : b = e i)

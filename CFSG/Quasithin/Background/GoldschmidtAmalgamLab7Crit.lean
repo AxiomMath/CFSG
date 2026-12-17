@@ -90,8 +90,8 @@ theorem exists_commutator2 (h : TwoSys A B z V c V₂) {x y p q : CosetGeom (A �
   have hxq' : Nm A B V V₂ x ≤ stab q := fun a ha => ballStab_le_stab 1 q (hxq ha)
   have hyp' : Nm A B V V₂ y ≤ stab p := fun a ha => ballStab_le_stab 1 p (hyp ha)
   have hnot' : ¬ Nm A B V V₂ y ≤ ballStab 1 x := not_nm_le_symm hVx hVy hxy hnot
-  obtain ⟨f, hfx, hfn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
-  obtain ⟨g, hgy, hgn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot'
+  obtain ⟨f, hfx, hfn⟩ := not_le_iff_exists_mem_notMem.mp hnot
+  obtain ⟨g, hgy, hgn⟩ := not_le_iff_exists_mem_notMem.mp hnot'
   have hfE : f ∈ stab y ⊓ stab q := ⟨hxy hfx, hxq' hfx⟩
   have hgE : g ∈ stab x ⊓ stab p := ⟨hyx hgy, hyp' hgy⟩
   have hNy : ∀ w ∈ Nm A B V V₂ y, ∀ k ∈ stab y, k * w * k⁻¹ ∈ Nm A B V V₂ y := fun w hw k hk =>

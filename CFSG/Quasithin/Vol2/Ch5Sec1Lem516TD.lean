@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModCoord
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -93,7 +95,7 @@ theorem centerOf_eq_bot (hH : IsHStar T M H) (hO : pCoreOf 2 (X ⊔ H) = ⊥)
     hCT ⟨hx.1, Subgroup.mem_centralizer_iff.mpr fun g hg =>
       Subgroup.mem_centralizer_iff.mp hx.2 g ((pCoreOf_le 2 H) hg)⟩
   have hOT : pCoreOf 2 H ≤ T := F7.isSylowTwoOf_pCoreOf_le (h.isSylowTwoOf hH.1.1)
-  obtain ⟨y, hyZ, hy⟩ := exists_mem_orderOf_two_of_isPGroup
+  obtain ⟨y, hyZ, hy⟩ := ABGTheoremB.exists_orderOf_eq_two
     ((pCoreOf_isPGroup 2 H).to_le hZH) hne
   have hyY : y ∈ omegaOneCenterOf H :=
     Subgroup.subset_closure ⟨hyZ, by rw [← hy]; exact pow_orderOf_eq_one y⟩
@@ -109,7 +111,7 @@ theorem centerOf_eq_bot (hH : IsHStar T M H) (hO : pCoreOf 2 (X ⊔ H) = ⊥)
       Subgroup.mem_centralizer_iff.mp hx.1.2 t (hH.1.1 ht)⟩, hx.2⟩
   have hYO : omegaOneCenterOf H ≤ pCoreOf 2 (X ⊔ H) := by
     refine le_pCoreOf_of_le_normalizer 2 ((hYC.trans inf_le_left).trans le_sup_right)
-      (sup_le (le_normalizer_of_le_centralizer ?_) (le_normalizer_of_le_centralizer ?_))
+      (sup_le (MS93.S46.X3.le_normalizer_of_le_centralizer ?_) (MS93.S46.X3.le_normalizer_of_le_centralizer ?_))
       ((pCoreOf_isPGroup 2 H).to_le (hYC.trans hZH))
     · exact hYZ.trans (Subgroup.le_centralizer_iff.mp hXZ)
     · exact hYC.trans inf_le_right
@@ -132,7 +134,7 @@ theorem pCoreOf_ne_bot_of_le_normalizer (hH : IsHStar T M H)
   have hle : quasithinOmegaOneCenter T ≤ pCoreOf 2 (X ⊔ H) :=
     le_pCoreOf_of_le_normalizer 2
       ((quasithinOmegaOneCenter_le_self T).trans (hH.1.1.trans le_sup_right))
-      (sup_le hXZ (le_normalizer_of_le_centralizer
+      (sup_le hXZ (MS93.S46.X3.le_normalizer_of_le_centralizer
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hZH)))
       (h.sylow.1.to_le (quasithinOmegaOneCenter_le_self T))
   rw [hb] at hle

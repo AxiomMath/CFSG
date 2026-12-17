@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFrontExt
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.ComponentSection
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -52,7 +53,7 @@ theorem le_normalizer_of_mem_calP [Finite G] [Finite V] (hρ : Function.Injectiv
 
 theorem commutator_eq_self_of_mem_calP [Finite G] [Finite V] (hρ : Function.Injective ρ)
     {L : Subgroup G} (hL : IsComponentOf L ⊤) (hA : A ∈ calP ρ) (h : ⁅L, A⁆ ≠ ⊥) : ⁅L, A⁆ = L :=
-  commutator_eq_of_ne_bot ((CFSG.isComponent_iff_open L).2 hL).1 (le_normalizer_of_mem_calP hρ hL hA) h
+  QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple ((CFSG.isComponent_iff_open L).2 hL).1 (le_normalizer_of_mem_calP hρ hL hA) h
 
 theorem exists_antiSp_of_isSp4 {X : Type} [Group X] {n : ℕ} (h : IsSp4 X n) :
     2 ≤ n ∧ ∃ (K : Type) (_ : Field K) (_ : Fintype K) (_ : CharP K 2), Nat.card K = 2 ^ n ∧
@@ -68,11 +69,6 @@ theorem exists_antiSp_of_isSp4 {X : Type} [Group X] {n : ℕ} (h : IsSp4 X n) :
       (by omega) hK
   exact ⟨hn, K, inferInstance, Fintype.ofFinite K, inferInstance, hK,
     ⟨e.trans (antiProjEquiv K).symm⟩⟩
-
-theorem four_le_card {K : Type} {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) : 4 ≤ Nat.card K := by
-  rw [hK]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
 theorem isSimpleGroup_antiSp_of_four_le {K : Type} [Field K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
     IsSimpleGroup (antiSp K) := by

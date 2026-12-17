@@ -77,12 +77,6 @@ theorem eq_of_special_special {u v c zu zv : G} (hu : u * u = 1) (hv : v * v = 1
   rw [P1] at P2'
   exact mul_left_cancel (mul_right_cancel P2')
 
-theorem not_commute_of_orderOf_eq_four {x c : G} (hx : x * x = 1) (hc : c * c = 1)
-    (h4 : orderOf (x * c) = 4) : ¬ Commute x c := fun hxc => by
-  have h := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hx hc).1 hxc)
-  rw [h4] at h
-  exact absurd h (by norm_num)
-
 theorem orderOf_sq_mul_eq_four (hD : IsRootInvolutionSet D) (hNP : NoPolar D)
     (hPl : ExcNoPlane D) {x y c : G} (hx : x ∈ D) (hy : y ∈ D) (hc : c ∈ D) (hxy : Commute x y)
     (hxyD : x * y ∈ D) (hx4 : orderOf (x * c) = 4) (hy4 : orderOf (y * c) = 4)
@@ -103,7 +97,7 @@ theorem orderOf_sq_mul_eq_four (hD : IsRootInvolutionSet D) (hNP : NoPolar D)
   ·
     exfalso
     have hzy' : Commute ((x * c) ^ 2) y := by
-      refine (commute_iff_mul_sq_eq_one hz2 hy2).2 ?_
+      refine (commute_iff_sq_eq_one hz2 hy2).2 ?_
       have := pow_orderOf_eq_one ((x * c) ^ 2 * y)
       rwa [h] at this
     have hne_xy : x ≠ y := fun e => hD.ne_one hxyD (by rw [e, hy2])
@@ -134,7 +128,7 @@ theorem commute_of_special_special (hclass : ∃ d₀ : G, D = {g | IsConj d₀ 
   by_contra hcomm
   have huvc : orderOf (u * v * c) = 4 := by
     rcases hD.orderOf_mul huvD hc with h | h | hodd
-    · exact absurd ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one huvD) hc2).2
+    · exact absurd ((commute_iff_sq_eq_one (hD.mul_self_eq_one huvD) hc2).2
         (h ▸ pow_orderOf_eq_one _)) hcomm
     · exact h
     · exfalso

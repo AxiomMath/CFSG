@@ -50,7 +50,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecSI3
 public import CFSG.Quasithin.Vol2.Ch11SecSObl
 public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-public import CFSG.Walter.J1Props
 public import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -97,7 +96,7 @@ theorem exists_jBlock (c : GGQ2S08RoN n Bs L x) {B D J : Subgroup G}
       have hr1 : r = 1 := by simpa using congrArg c.θ hpre1
       simp [hr1]
     · exact bot_le
-  have hc : Function.Injective cnj := CFSG.mulAutConj_injective_of_center_eq_bot hZR
+  have hc : Function.Injective cnj := conj_injective_of_center_bot hZR
   have hconj : ∀ (β : MulAut R) (r : R), cnj (β r) = β * cnj r * β⁻¹ := by
     intro β r
     ext y

@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.TripleCover
 import CFSG.CharacterTheory.BrauerLinearThree.LocalTools
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +48,7 @@ theorem pow_mem_center_of_conj_eq {H : Subgroup G} {a t : G} {k : ℕ}
     ext x
     rw [hσapply, MulAut.conj_apply]
     exact hconj x x.2
-  rw [← CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.ker_conj_eq_center, MonoidHom.mem_ker,
+  rw [← qtwoDB40_ker_conj, MonoidHom.mem_ker,
     map_pow, ← hσ_eq, hσk]
 
 theorem conj_eq_or_inv_of_map_zpowers {A : Subgroup G} {a c d : G}
@@ -87,21 +88,6 @@ theorem conj_eq_or_inv_of_map_zpowers {A : Subgroup G} {a c d : G}
       apply eq_inv_of_mul_eq_one_right
       rw [← pow_succ', hcd3]
     rw [← hxi, hsq]
-
-omit [Finite G] in
-theorem mem_centralizer_inv_mul_of_conj_eq {H : Subgroup G} {a t : G}
-    (hconj : ∀ x ∈ H, a * x * a⁻¹ = t * x * t⁻¹) :
-    t⁻¹ * a ∈ Subgroup.centralizer (H : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' : a * x * a⁻¹ = t * x * t⁻¹ := hconj x hx
-  have h1 : t⁻¹ * (a * x) = x * t⁻¹ * a := by
-    calc t⁻¹ * (a * x) = t⁻¹ * ((a * x * a⁻¹) * a) := by group
-      _ = t⁻¹ * ((t * x * t⁻¹) * a) := by rw [hx']
-      _ = x * t⁻¹ * a := by group
-  calc x * (t⁻¹ * a) = x * t⁻¹ * a := by group
-    _ = t⁻¹ * (a * x) := h1.symm
-    _ = (t⁻¹ * a) * x := by group
 
 omit [Finite G] in
 theorem pow_inv_mul_eq_one {a t : G} {k : ℕ} (hat : a * t = t * a)
@@ -194,7 +180,7 @@ theorem exists_three_part_of_mem_oThreeWPre (h : Ctx A c L d) {w : G}
   have hmap_ab : (Subgroup.zpowers c).map (MulAut.conj w).toMonoidHom =
       ((Subgroup.zpowers c).map (MulAut.conj b).toMonoidHom).map
         (MulAut.conj a).toMonoidHom := by
-    rw [hwab, ← Sec11.map_conj_map_conj]
+    rw [hwab, ← Subgroup.map_conj_map_conj]
   have hma : (Subgroup.zpowers c).map (MulAut.conj a).toMonoidHom = Subgroup.zpowers (c * d) := by
     rw [hmap_ab, hmapb] at hwmap
     exact hwmap
@@ -332,8 +318,8 @@ theorem false_of_conj_eq_inv_of_mem_centralizer
               group
           _ = (g ^ 2) ^ m * c * ((g ^ 2) ^ m)⁻¹ := by rw [hg2c]
           _ = c := ih
-    obtain ⟨m, hm⟩ := CFSG.BrauerLinearThree.exists_pow_eq_of_odd_orderOf
-      (x := g) (by
+    obtain ⟨m, hm⟩ := exists_pow_sq_eq
+      (d := g) (by
         obtain ⟨n, hn⟩ := hgpow
         have hodd : Odd (3 ^ n) := Odd.pow (show Odd 3 by norm_num)
         exact hodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hn))

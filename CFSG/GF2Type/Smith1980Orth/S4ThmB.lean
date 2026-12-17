@@ -38,8 +38,8 @@ theorem exists_v (h0 : SixAt S) {x w : G} (hxM : x ∈ S.M) (hwM : w ∈ S.M) (h
     have : c₀ = 1 := Subtype.ext h
     rw [this, map_one]
   have hy₀Q : y₀ ∉ S.QG := fun hQ => hc₀1 (by rw [← hy₀ρ]; exact (S.ρ_eq_one_iff _).mpr hQ)
-  have hxx : x * x = 1 := S14.SmithQ.mul_self_eq_one_of_isConj S hx
-  have hww : w * w = 1 := S14.SmithQ.mul_self_eq_one_of_isConj S hw
+  have hxx : x * x = 1 := Setting.mul_self_of_isConj S hx
+  have hww : w * w = 1 := Setting.mul_self_of_isConj S hw
   have hxθ : x * (x * w) * x⁻¹ = (x * w)⁻¹ := by
     have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
     have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hww
@@ -144,7 +144,7 @@ theorem exists_of_isTInv (hS : ∀ g : G, SixAt (S.conjBy g)) (h0 : SixAt S) {x 
     have : (⟨_, hvC⟩ : D.Cbar) = c₀ := Subtype.ext hvρ
     rw [this]
     exact hc₀
-  have hxx : x * x = 1 := S14.SmithQ.mul_self_eq_one_of_isConj S hx
+  have hxx : x * x = 1 := Setting.mul_self_of_isConj S hx
   have hwv : Commute (gw * S.z * gw⁻¹) (kv * S.z * kv⁻¹) := by
     have : gw * S.z * gw⁻¹ = x * (x * (gw * S.z * gw⁻¹)) := by rw [← mul_assoc, hxx, one_mul]
     rw [this]
@@ -191,7 +191,7 @@ private theorem commute_of_fix (h0 : SixAt S) {θ : G} (hθM : θ ∈ S.M)
   have hv'Q : g' * S.z * g'⁻¹ ∉ S.QG := fun hQ =>
     hc₀ (by rw [← hv'ρ]; exact (S.ρ_eq_one_iff _).mpr hQ)
   have hvz := h0.e34a _ (isConj_iff.mpr ⟨g', rfl⟩) hv'M hv'Q
-  have hfixv := SMK.fixQt_eq_of_not_isConj S hv'M hvz
+  have hfixv := SmithTypeE.E7.fixQt_eq_of_not_isConj S hv'M hvz
   obtain ⟨⟨a, b⟩, hab⟩ := D.coord.surjective (S.cl q)
   have hθq : ((S.ρ ⟨θ, hθM⟩ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (D.coord (a, b)) = D.coord (a, b) := by
     rw [hab, S.ρ_cl ⟨θ, hθM⟩ hq]
@@ -284,7 +284,7 @@ theorem exists_of_isUInv (hS : ∀ g : G, SixAt (S.conjBy g)) (h0 : SixAt S) {x 
   have hvU : IsTypeA D.QV (ρV ⟨_, hvC⟩) 2 := by
     rw [hvc]
     exact hc₀A
-  have hxx : x * x = 1 := S14.SmithQ.mul_self_eq_one_of_isConj S hx
+  have hxx : x * x = 1 := Setting.mul_self_of_isConj S hx
   have hwv : Commute (gw * S.z * gw⁻¹) (kv * S.z * kv⁻¹) := by
     have : gw * S.z * gw⁻¹ = x * (x * (gw * S.z * gw⁻¹)) := by rw [← mul_assoc, hxx, one_mul]
     rw [this]

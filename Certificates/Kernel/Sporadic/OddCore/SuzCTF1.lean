@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2MinusData
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Offend
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2PlusData
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParLin
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -89,13 +90,13 @@ theorem invsK1 : invsOK 54 (kGens 1) (kInvs 1) = true := by
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨by simp [kInvs], ?_⟩
   unfold allBelow
-  rw [all_range_iff]
+  rw [CFSG.range_all_iff]
   intro k hk
   have hk10 : k < 10 := by rwa [kgens1_size] at hk
   obtain ⟨hc, -, -, hci, hpi, -⟩ := sig_facts (sig1 hk10)
   simp only [Bool.and_eq_true, beq_iff_eq]
   rw [kinvs1_get hk10, kgens1_get hk10]
-  refine ⟨unpack_size _ _ _, ?_⟩
+  refine ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
   rw [comp54 hci hc, idTab54, Nat.eq_of_beq_eq_true hpi]
 
 theorem qwords_lt : ∀ j < 6, ∀ i ∈ qWords.getD j [], i < 10 := by decide
@@ -144,7 +145,7 @@ theorem qnormal : normalOK 54 (penumRec 54 6 QE.cnt QE.T QE.PL).tabs (kGens 1) (
   have hi6 : i < 6 := by simpa [qgens_size] using List.mem_range.1 hi
   have hn := allN_spec (allN_spec q_norm j hj10) i hi6
   obtain ⟨n1, n2⟩ := (bAnd_iff _ _).1 hn
-  rw [strictB_app'] at n1 n2
+  rw [CFSG.KC.C690.gcSB] at n1 n2
   obtain ⟨q1, e1⟩ := (bAnd_iff _ _).1 n1
   obtain ⟨q2, e2⟩ := (bAnd_iff _ _).1 n2
   obtain ⟨hc, -, -, hci, -, -⟩ := sig_facts (sig1 hj10)
@@ -199,9 +200,9 @@ theorem actGens_eq {j : Nat} (hj : j < 10) : actGens[j]! = unpack 64 7 (AC.S j) 
       rw [getElem!_pos actGens j (by rw [actGens_size']; exact hj)] at h1
       simpa [actGens] using h1
     rw [← getElem!_pos _ p h1, ← getElem!_pos (unpack 64 7 (AC.S j)) p (by simp [unpack, hp]),
-      CFSG.KC.Misc.PairCount.unpack_get hp]
+      SporSch.unpack_getT hp]
     have ha := allN_spec (allN_spec act_ok j hj) p hp
-    rw [strictB_app'] at ha
+    rw [CFSG.KC.C690.gcSB] at ha
     obtain ⟨hq, he⟩ := (bAnd_iff _ _).1 ha
     have hq' := Eq.mp Nat.blt_eq hq
     obtain ⟨hc, -, -, hci, -, -⟩ := sig_facts (sig1 hj)
@@ -252,7 +253,7 @@ theorem facts1 : ((fixList 1).length = 54 ∧ (kGens 1).size = 10 ∧
     exact prod1
   · rw [rawOrbitSizesK_sound bindsA permA AC.hl]
     exact prodA
-  · rw [actGens_eq hk, CFSG.KC.Misc.PairCount.unpack_get hp]
+  · rw [actGens_eq hk, SporSch.unpack_getT hp]
     exact canon_lt7 (allN_spec act_canon k hk) hp
   · rw [qgens_get hi, qgens_get hj, comp54 (qgens_canon hi) (qgens_canon hj),
       comp54 (qgens_canon hj) (qgens_canon hi),

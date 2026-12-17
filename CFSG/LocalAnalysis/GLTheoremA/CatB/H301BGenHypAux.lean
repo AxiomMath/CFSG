@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGenXs
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -43,19 +45,13 @@ theorem mem_centralizer_of_hyperplane {p : ℕ} (hp : p.Prime) {H B : Subgroup G
   exact Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hcK).2
 
 omit [Finite G] in
-theorem card_center_map_eq_two {R Z : Subgroup G} (hR : timmesfeldIsExtraspecial ↥R)
-    (hZ : Z = (Subgroup.center ↥R).map R.subtype) : Nat.card Z = 2 := by
-  rw [hZ, Subgroup.card_map_of_injective R.subtype_injective]
-  exact hR.2.2.2
-
-omit [Finite G] in
 theorem normalizer_le_centralizer_center {R Z : Subgroup G}
     (hR : timmesfeldIsExtraspecial ↥R) (hZ : Z = (Subgroup.center ↥R).map R.subtype) :
     Subgroup.normalizer (R : Set G) ≤ Subgroup.centralizer (Z : Set G) :=
-  normalizer_le_centralizer_of_radical (card_center_map_eq_two hR hZ)
+  normalizer_le_centralizer_of_radical (card_center_map hR hZ)
     (by rw [hZ]; exact Subgroup.map_subtype_le _)
-    (fun z hz r hr => (mem_center_map_iff.1 (hZ ▸ hz)).2 r hr)
-    (fun s hs h => by rw [hZ]; exact mem_center_map_iff.2 ⟨hs, fun r hr => (h r hr).symm⟩)
+    (fun z hz r hr => (Quasithin.SteinbergBQ.mem_map_center_subtype.1 (hZ ▸ hz)).2 r hr)
+    (fun s hs h => by rw [hZ]; exact Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hs, fun r hr => (h r hr).symm⟩)
 
 theorem coprime_card_of_le_isPGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {R X : Subgroup G} (hR : IsPGroup 2 R) (hXR : X ≤ R) : Nat.Coprime p (Nat.card X) := by
@@ -70,7 +66,7 @@ theorem le_of_hyperplane_centralizers {p : ℕ} (hp : p.Prime) {B X P : Subgroup
       X ⊓ Subgroup.centralizer (H : Set G) ≤ P) : X ≤ P := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨r, hr⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p B hB).exists_card_eq
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p B hB).exists_card_eq
   obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := by
     refine ⟨r - 1, ?_⟩
     rcases Nat.eq_zero_or_pos r with h0 | h0

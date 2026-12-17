@@ -126,7 +126,7 @@ theorem inf_ffJ_eq : T ⊓ ffJ X = ⨆ H ∈ B69.blkFamily X, d8.map (ψ H) := b
   have hle : (⨆ H ∈ B69.blkFamily X, T ⊓ H) ≤ T ⊓ ffJ X :=
     iSup₂_le fun H hH => le_inf inf_le_left (inf_le_right.trans (hD.ctx.le_ffJ' hH))
   have heq : T ⊓ ffJ X = ⨆ H ∈ B69.blkFamily X, T ⊓ H :=
-    eq_of_isSylowTwoOf_le hsyl hle inf_le_right (hT2.to_le inf_le_left)
+    H13.BenC.eq_of_isSylowTwoOf hsyl hle inf_le_right (hT2.to_le inf_le_left)
   rw [heq]
   exact iSup_congr fun H => iSup_congr fun hH => (hD.spec H hH).syl
 

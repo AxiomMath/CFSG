@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofImgLe
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
 import CFSG.RankThree.PartTwo.Sec14.Concl143Std
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -96,7 +98,7 @@ theorem normal_of_rank {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {Y : Su
     exact hle.trans (sup_le_sup_right (img148_zpowers_le he) _)
   have he3 : alpha148 A Y e he ^ 3 = 1 := alpha148_pow_three hA3 he
   have hord : orderOf e = 3 := orderOf_eq_prime (hA3 e he) he1
-  have hprod := Item148OneRepair.card_sup_mul_card_inf148 (A := Subgroup.zpowers e) (B := A ⊓ J)
+  have hprod := card_sup_mul_card_inf_of_normalizes (H := Subgroup.zpowers e) (N := A ⊓ J)
     (fun x hx => Subgroup.mem_normalizer_iff.mpr fun y => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       have hxA : e ^ k ∈ A := A.zpow_mem he k
@@ -158,7 +160,7 @@ theorem normal_of_rank {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {Y : Su
           have := Nat.card_pos (α := ↥(Subgroup.zpowers e ⊓ (A ⊓ J) : Subgroup G))
           nlinarith
         have hAJ3 : IsPGroup 3 (A ⊓ J : Subgroup G) :=
-          isPGroup_three_of_pow148 fun a ha => hA3 a ha.1
+          isPGroup_three_of_pow_three fun a ha => hA3 a ha.1
         obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hAJ3
         have hk1 : 1 ≤ k := by
           by_contra hk0

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429Cfg
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,10 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK429Lie
 open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.KFacts
 open CFSG.RankThree.PartTwo.Sec4.RonanK429
 open CFSG.Assembly.RankThreeEven (projSL projSU)
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem card_of_isType429 {X : Type} [Group X] (h : IsType429 X) :
     (∃ p e : ℕ, p.Prime ∧ p ≠ 3 ∧ 1 ≤ e ∧
@@ -48,11 +46,11 @@ theorem card_of_isType429 {X : Type} [Group X] (h : IsType429 X) :
         have hg : Nat.gcd 3 (p ^ e + 1) = 3 := Nat.gcd_eq_left (by omega)
         rw [hg, ← Nat.card_congr φ.toEquiv] at hc
         exact hc
-      · obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hpp h2
+      · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hpp h2
         have := Sec13.isSolvable_projSU_two
         exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
   · right; left
-    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φ.toEquiv, card_alt7]
   · right; right; left
     rw [Nat.card_congr φ.toEquiv, KS14.card_nativeM12]
   · right; right; right; left

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264D4EightCaseB
 public import Certificates.Certificate731264
+import Certificates.Kernel.U38.Facts
 
 public section
 
@@ -33,8 +34,6 @@ theorem pgu38Perm_le_U38G : pgu38Perm ≤ U38G := by
   refine Subgroup.closure_mono ?_
   rintro _ ⟨k, hk, rfl⟩
   exact ⟨k, by rw [gensO_size]; omega, rfl⟩
-
-theorem pgu38Key_lt : ∀ p ∈ pgu38Key, p < 513 := by decide
 
 theorem pgu38SylowGens_size : pgu38SylowGens.size = 3 := by simp [pgu38SylowGens]
 
@@ -179,7 +178,7 @@ theorem pgu38SylowPerm_enum :
     Nat.card pgu38SylowPerm = 243 ∧
     ∀ i < (pgu38SylowEnum ()).pts.size, validA 513 (pgu38SylowEnum ()).pts[i]! = true := by
   obtain ⟨⟨henum, hsize⟩, -⟩ := Certificates.certificate731264
-  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec pgu38Key_lt henum
+  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec CertificateChecks.KernelU38.hps henum
   exact ⟨hmem, hcard.trans hsize, hval⟩
 
 theorem pgu38SylowPerm_le : pgu38SylowPerm ≤ pgu38Perm := by

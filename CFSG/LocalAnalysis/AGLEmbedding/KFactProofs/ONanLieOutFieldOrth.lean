@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutFieldDefs
 public import CFSG.RankThree.PartOne.S11d.FixedFactsOrth
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

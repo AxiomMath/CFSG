@@ -5,6 +5,8 @@ import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec15.Item15Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,40 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 section Char
 
 omit [Finite G]
-
-theorem characteristic_map_mulEquiv155 {P P' : Type*} [Group P] [Group P'] (e : P ≃* P')
-    {D : Subgroup P} (hD : D.Characteristic) : (D.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro ψ
-  have h1 := Subgroup.characteristic_iff_map_eq.mp hD ((e.trans ψ).trans e.symm)
-  calc (D.map e.toMonoidHom).map ψ.toMonoidHom
-      = (D.map ((e.trans ψ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [Subgroup.map_map, Subgroup.map_map]
-        congr 1
-        ext x
-        simp
-    _ = D.map e.toMonoidHom := by rw [h1]
-
-theorem characteristic_subgroupOf_map {R H : Subgroup G} (hRH : R ≤ H) {C : Subgroup ↥H}
-    (hCR : C ≤ R.subgroupOf H) (hC : (C.subgroupOf (R.subgroupOf H)).Characteristic) :
-    ((C.map H.subtype).subgroupOf R).Characteristic := by
-  have heq : (C.map H.subtype).subgroupOf R =
-      (C.subgroupOf (R.subgroupOf H)).map (Subgroup.subgroupOfEquivOfLe hRH).toMonoidHom := by
-    ext x
-    rw [Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨y, hy, hyx⟩
-      refine ⟨⟨y, hCR hy⟩, Subgroup.mem_subgroupOf.mpr hy, ?_⟩
-      apply Subtype.ext
-      rw [MulEquiv.coe_toMonoidHom, Subgroup.subgroupOfEquivOfLe_apply_coe]
-      exact hyx
-    · rintro ⟨z, hz, hzx⟩
-      refine ⟨z, Subgroup.mem_subgroupOf.mp hz, ?_⟩
-      have := congrArg Subtype.val hzx
-      rw [MulEquiv.coe_toMonoidHom, Subgroup.subgroupOfEquivOfLe_apply_coe] at this
-      exact this
-  rw [heq]
-  exact characteristic_map_mulEquiv155 _ hC
 
 theorem omegaOneCenter_top_characteristic155 (P : Type*) [Group P] :
     (CFSG.omegaOneCenter (⊤ : Subgroup P)).Characteristic := by
@@ -159,18 +127,6 @@ theorem higherElemThompson_zero_ne_bot {P : Type*} [Group P] [Finite P] [Nontriv
 
 end Char
 
-omit [Finite G] in
-theorem mem_pCoreOf_iff155 {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ CFSG.Open.pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff x
-
-omit [Finite G] in
-theorem le_normalizer_map_of_normal155 {H : Subgroup G} {D : Subgroup ↥H} (hD : D.Normal) :
-    H ≤ Subgroup.normalizer ((D.map H.subtype : Subgroup G) : Set G) := by
-  have hle : D.map H.subtype ≤ H := Subgroup.map_subtype_le D
-  have hD' : ((D.map H.subtype).subgroupOf H).Normal := by
-    rwa [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hD'
-
 theorem exists_mem_scriptQPiStar155 {A : Subgroup G} (Y : Subgroup G) (π : Set Nat.Primes) :
     ∃ S : Subgroup G, S ∈ scriptQPiStar A (lB A) Y π := by
   have hbot : (⊥ : Subgroup G) ∈ scriptQPi A (lB A) Y π := by
@@ -217,8 +173,8 @@ theorem claim155_of_le_normalizer {A : Subgroup G} (h153 : Item153Main A (lB A))
   intro C hC1 hCR hCc
   have hNC : Subgroup.normalizer (CFSG.Open.pCoreOf 2 Y : Set G) ≤
       Subgroup.normalizer (C : Set G) := by
-    have h' := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := CFSG.Open.pCoreOf 2 Y) (C.subgroupOf (CFSG.Open.pCoreOf 2 Y))
+    have h' := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := CFSG.Open.pCoreOf 2 Y) (C.subgroupOf (CFSG.Open.pCoreOf 2 Y))
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCR] at h'
   have hC2 : IsPGroup 2 C := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y).to_le hCR
   have hloc := CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup hC2 hC1
@@ -239,7 +195,7 @@ theorem le_of_inf_normalizer_le155 {R Q : Subgroup G} (hR2 : IsPGroup 2 R) (hQ2 
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent H := hH2.isNilpotent
   obtain ⟨y, hyN, hyR⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   rw [← Subgroup.subgroupOf_normalizer_eq hRH, Subgroup.mem_subgroupOf] at hyN
   have hy : (y : G) ∈ ((R : Set G) * (Q : Set G)) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right R Q hRQ]
@@ -257,8 +213,8 @@ theorem exists_char_normal_of_hyp315 (h315 : Item3_15) {H S : Subgroup G} (hyp :
       H ≤ Subgroup.normalizer (C : Set G)) ∨ IsScriptLBlock ⊤ (oResidual 2 ↥H) := by
   obtain ⟨hSH, hF, htype, A', hA', hmax, hS⟩ := hyp
   rcases h315 ↥H hF htype A' hA' hmax (S.subgroupOf H) hS with ⟨C, hC1, hCS, hCc, hCn⟩ | hbl
-  · refine Or.inl ⟨C.map H.subtype, ?_, ?_, characteristic_subgroupOf_map hSH hCS hCc,
-      le_normalizer_map_of_normal155 hCn⟩
+  · refine Or.inl ⟨C.map H.subtype, ?_, ?_, prime614_characteristic_map hSH hCS hCc,
+      le_normalizer_map_subtype_of_normal hCn⟩
     · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective]
       exact hC1
     · rintro _ ⟨y, hy, rfl⟩

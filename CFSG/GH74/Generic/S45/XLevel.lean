@@ -5,6 +5,13 @@ public import CFSG.GH74.Generic.S45.AutCard
 public import CFSG.GH74.Generic.S45.Defs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,23 +28,6 @@ theorem comm_of_mem_zpowers (hzc : ∀ g : X, g * z = z * g) {y : X} (hy : y ∈
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
   exact (Commute.zpow_right (show Commute g z from hzc g) k).eq
 
-theorem normal_zpowers (hzc : ∀ g : X, g * z = z * g) : (zpowers z).Normal :=
-  ⟨fun n hn g => by
-    rw [comm_of_mem_zpowers hzc hn g, mul_inv_cancel_right]
-    exact hn⟩
-
-theorem eq_one_or_eq_of_mem_zpowers (hzz : z * z = 1) {y : X} (hy : y ∈ zpowers z) :
-    y = 1 ∨ y = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hzz
-  have hk : 2 * (k / 2) + k % 2 = k := Int.mul_ediv_add_emod k 2
-  have h1 : z ^ k = z ^ (k % 2) := by
-    conv_lhs => rw [← hk]
-    rw [zpow_add, zpow_mul, hz2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h1, h, zpow_zero]
-  · right; rw [h1, h, zpow_one]
-
 end Central
 
 section SK
@@ -47,7 +37,7 @@ variable {X : Type} [Group X] {K : Subgroup X} [K.Normal] {z : X} {R : Subgroup 
 omit [K.Normal] in
 theorem sup_inf_eq (hRK : R ≤ K) (hzc : ∀ g : X, g * z = z * g) (hzz : z * z = 1) (hzK : z ∉ K) :
     (R ⊔ zpowers z) ⊓ K = R := by
-  have : (zpowers z).Normal := normal_zpowers hzc
+  have : (zpowers z).Normal := normal_zpowers_of_central hzc
   apply le_antisymm
   · rintro a ⟨ha, haK⟩
     obtain ⟨r, hr, y, hy, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 ha
@@ -56,7 +46,7 @@ theorem sup_inf_eq (hRK : R ≤ K) (hzc : ∀ g : X, g * z = z * g) (hzz : z * z
       rw [this]
       exact mul_mem (inv_mem (hRK hr)) haK
     have hy1 : y = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers hzz hy with h | h
+      rcases zpowers_cases hzz hy with h | h
       · exact h
       · exact absurd (h ▸ hyK) hzK
     rw [hy1, mul_one]
@@ -66,7 +56,7 @@ theorem sup_inf_eq (hRK : R ≤ K) (hzc : ∀ g : X, g * z = z * g) (hzz : z * z
 theorem normalizer_sup_eq (hRK : R ≤ K) (hzc : ∀ g : X, g * z = z * g) (hzz : z * z = 1)
     (hzK : z ∉ K) :
     normalizer ((R ⊔ zpowers z : Subgroup X) : Set X) = normalizer (R : Set X) := by
-  have : (zpowers z).Normal := normal_zpowers hzc
+  have : (zpowers z).Normal := normal_zpowers_of_central hzc
   have hSK := sup_inf_eq hRK hzc hzz hzK
   have key : ∀ m : X, (∀ h, h ∈ R ↔ m * h * m⁻¹ ∈ R) → ∀ h ∈ R ⊔ zpowers z,
       m * h * m⁻¹ ∈ R ⊔ zpowers z := by
@@ -85,12 +75,12 @@ theorem normalizer_sup_eq (hRK : R ≤ K) (hzc : ∀ g : X, g * z = z * g) (hzz 
   · intro hn g
     constructor
     · intro hg
-      have h1 : n * g * n⁻¹ ∈ R ⊔ zpowers z := (hn g).1 (mem_sup_left hg)
+      have h1 : n * g * n⁻¹ ∈ R ⊔ zpowers z := (hn g).1 (Subgroup.mem_sup_left hg)
       have h2 : n * g * n⁻¹ ∈ K := Subgroup.Normal.conj_mem g (hRK hg) n
       rw [← hSK]
       exact ⟨h1, h2⟩
     · intro hg
-      have h1 : g ∈ R ⊔ zpowers z := (hn g).2 (mem_sup_left hg)
+      have h1 : g ∈ R ⊔ zpowers z := (hn g).2 (Subgroup.mem_sup_left hg)
       have h2 : g ∈ K := by
         have := Subgroup.Normal.conj_mem (n * g * n⁻¹) (hRK hg) n⁻¹
         have e : n⁻¹ * (n * g * n⁻¹) * n⁻¹⁻¹ = g := by group
@@ -114,7 +104,7 @@ theorem normalizer_sup_eq (hRK : R ≤ K) (hzc : ∀ g : X, g * z = z * g) (hzz 
 
 theorem centralizer_sup_eq (hzc : ∀ g : X, g * z = z * g) :
     centralizer ((R ⊔ zpowers z : Subgroup X) : Set X) = centralizer (R : Set X) := by
-  have : (zpowers z).Normal := normal_zpowers hzc
+  have : (zpowers z).Normal := normal_zpowers_of_central hzc
   apply le_antisymm
   · exact Subgroup.centralizer_le (by exact_mod_cast (le_sup_left : R ≤ R ⊔ zpowers z))
   · intro n hn
@@ -133,18 +123,11 @@ section Transport
 
 variable {X : Type} [Group X] {K : Subgroup X} {R : Subgroup X}
 
-theorem card_subgroupOf_eq (H K : Subgroup X) : Nat.card ↥(H.subgroupOf K) = Nat.card ↥(H ⊓ K) := by
-  rw [← Subgroup.subgroupOf_map_subtype H K, Subgroup.card_map_of_injective K.subtype_injective]
-
-theorem comap_subtype_eq {Q : Subgroup ↥K} (hQR : Q.map K.subtype = R) : R.subgroupOf K = Q := by
-  rw [← hQR]
-  exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective Q
-
 theorem card_normalizer_inf {Q : Subgroup ↥K} (hQR : Q.map K.subtype = R) (hRK : R ≤ K) :
     Nat.card ↥(normalizer (Q : Set ↥K)) = Nat.card ↥(normalizer (R : Set X) ⊓ K) := by
   have h1 := Subgroup.subgroupOf_normalizer_eq hRK
   rw [comap_subtype_eq hQR] at h1
-  rw [← h1, card_subgroupOf_eq]
+  rw [← h1, natCard_subgroupOf_eq_inf]
 
 theorem card_centralizer_inf {Q : Subgroup ↥K} (hQR : Q.map K.subtype = R) :
     Nat.card ↥(centralizer (Q : Set ↥K)) = Nat.card ↥(centralizer (R : Set X) ⊓ K) := by
@@ -158,7 +141,7 @@ theorem card_centralizer_inf {Q : Subgroup ↥K} (hQR : Q.map K.subtype = R) :
       exact congrArg Subtype.val (h q hq)
     · intro h q hq
       exact Subtype.ext (h q (by rw [← hQR]; exact ⟨q, hq, rfl⟩))
-  rw [h1, card_subgroupOf_eq]
+  rw [h1, natCard_subgroupOf_eq_inf]
 
 end Transport
 
@@ -188,8 +171,8 @@ theorem card_aut_eq_21 (hR8 : Nat.card ↥R = 8) (hRsq : ∀ x : ↥R, x * x = 1
       rw [hN₀, ← inf_assoc, inf_eq_left.2 (Subgroup.centralizer_le_normalizer _)]
     rw [this]
   have hB : Nat.card ↥ρ₀.range = 21 := by
-    have h1 := card_range_mul_card_ker ρ₀
-    rw [hker, card_subgroupOf_eq, hCK, hNK] at h1
+    have h1 := StandardType.TableB.card_range_mul_card_ker ρ₀
+    rw [hker, natCard_subgroupOf_eq_inf, hCK, hNK] at h1
     have hpos : 0 < Nat.card ↥(centralizer (R : Set X) ⊓ K) := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos h1
   have hBA : ρ₀.range ≤ ρ.range := by
@@ -211,7 +194,7 @@ theorem card_aut_eq_21 (hR8 : Nat.card ↥R = 8) (hRsq : ∀ x : ↥R, x * x = 1
   have hb7 : orderOf (b : MulAut ↥R) = 7 := by rw [Subgroup.orderOf_coe]; exact hb
   have hbA : (b : MulAut ↥R) ∈ ρ.range := hBA b.2
   have hnorm : ∀ f ∈ ρ.range, f * (b : MulAut ↥R) * f⁻¹ ∈ zpowers (b : MulAut ↥R) := fun f hf =>
-    mem_zpowers_of_subgroup_card_21 hB b.2 (hnormB f hf b b.2) hb7 (by rw [orderOf_conj_eq, hb7])
+    mem_zpowers_of_subgroup_card_21 hB b.2 (hnormB f hf b b.2) hb7 (by rw [Monster.GMS.orderOf_conj_aux, hb7])
   have hle : Nat.card ↥ρ.range ≤ 21 := card_le_21 hR8 hRsq hb7 hbA hnorm
   have hge : 21 ≤ Nat.card ↥ρ.range := hB ▸ Subgroup.card_le_of_le hBA
   exact ⟨le_antisymm hle hge, b, hbA, hb7⟩

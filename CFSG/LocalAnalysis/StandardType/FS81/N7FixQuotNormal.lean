@@ -2,7 +2,12 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.Perm.Cycle.Type
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -11,40 +16,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 open Equiv
 
 variable {β : Type*} [Fintype β] [DecidableEq β]
-
-omit [Fintype β] in
-private lemma p9uN7QN_comap_normal {T : Finset β} {M : Subgroup (Perm β)}
-    (hnorm : ∀ g : Perm β, (∀ i, i ∉ T → g i = i) → ∀ m ∈ M, g * m * g⁻¹ ∈ M) :
-    (M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T)))).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_comap] at hn ⊢
-  rw [map_mul, map_mul, map_inv]
-  exact hnorm _ (fun i hi => Equiv.Perm.ofSubtype_apply_of_not_mem (p := (· ∈ T)) g hi) _ hn
-
-private lemma p9uN7QN_eq_bot_of_comap_eq_bot {T : Finset β} {M : Subgroup (Perm β)}
-    (hMT : ∀ m ∈ M, ∀ i, i ∉ T → m i = i)
-    (hbot : M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T))) = ⊥) : M = ⊥ := by
-  rw [eq_bot_iff]
-  intro m hm
-  rw [Subgroup.mem_bot]
-  have hsupp : (m.support : Set β) ⊆ (T : Set β) := by
-    intro i hi
-    by_contra hTi
-    have hi' : i ∈ m.support := hi
-    rw [Equiv.Perm.mem_support] at hi'
-    exact hi' (hMT m hm i hTi)
-  have hrange : m ∈ (Equiv.Perm.ofSubtype (p := (· ∈ T)) :
-      Perm {x // x ∈ T} →* Perm β).range :=
-    Equiv.Perm.mem_range_ofSubtype_iff.2 hsupp
-  obtain ⟨u, hu⟩ := hrange
-  have huM' : u ∈ M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T))) := by
-    rw [Subgroup.mem_comap]
-    rw [hu]
-    exact hm
-  have hu1 : u = 1 := by
-    rw [hbot, Subgroup.mem_bot] at huM'
-    exact huM'
-  rw [← hu, hu1, map_one]
 
 theorem perm_eq_bot_of_normal_of_exp_two (T : Finset β) (hT : 5 ≤ T.card)
     {M : Subgroup (Perm β)} (hMT : ∀ m ∈ M, ∀ i, i ∉ T → m i = i)
@@ -168,19 +139,19 @@ theorem perm_fin_eight_eq_one_of_fixes_card_seven {σ : Perm (Fin 8)} {T : Finse
     have h1 : (Tᶜ).card = Fintype.card (Fin 8) - T.card := Finset.card_compl T
     rw [Fintype.card_fin, hT] at h1
     omega
-  have hsubset : σ.support ⊆ Tᶜ := by
+  have hsubset : σ.supportFinset ⊆ Tᶜ := by
     intro x hx
     by_contra hxT
     rw [Finset.mem_compl] at hxT
-    have hx' : x ∈ σ.support := hx
-    rw [Equiv.Perm.mem_support] at hx'
+    have hx' : x ∈ σ.supportFinset := hx
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx'
     exact hx' (h x (not_not.mp hxT))
-  have hle : σ.support.card ≤ 1 := by
-    calc σ.support.card ≤ (Tᶜ).card := Finset.card_le_card hsubset
+  have hle : σ.supportFinset.card ≤ 1 := by
+    calc σ.supportFinset.card ≤ (Tᶜ).card := Finset.card_le_card hsubset
       _ = 1 := hcompl
-  have hne := Equiv.Perm.card_support_ne_one σ
-  have hzero : σ.support.card = 0 := by omega
-  exact Equiv.Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 hzero)
+  have hne := Equiv.Perm.card_supportFinset_ne_one σ
+  have hzero : σ.supportFinset.card = 0 := by omega
+  exact Equiv.Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 hzero)
 
 end CFSG.StandardType.FrameRoute.FS81
 

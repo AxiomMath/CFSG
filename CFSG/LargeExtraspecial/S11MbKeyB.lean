@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S11MbKeyA
 public import CFSG.LargeExtraspecial.S11MbBasic
 public import CFSG.LargeExtraspecial.S11MbEichler
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -67,7 +69,7 @@ theorem YData.mem_pointRadical :
     congrArg Subtype.val (mul_self_of_mem_Lbar S hy.hyp4.conj_mem hsL)
   have hsO : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ∈ orthogonalGroup S.q := s.2
   have hsc : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) c = c := Lbar_apply_cl hy.hyp4 hsL
-  have hc0 : c ≠ 0 := cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
+  have hc0 : c ≠ 0 := Setting.cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
   set H := LinearMap.BilinForm.orthogonal S.q.polarBilin ((ZMod 2) ∙ c) with hH
   have hmemH : ∀ x, x ∈ H ↔ polar S.q c x = 0 := fun x => mem_orthogonal_span_singleton_iff
   have hWH : Wt S g t ≤ H := fun x hx =>
@@ -104,7 +106,7 @@ theorem YData.exists_commSpace :
       finrank (ZMod 2) (commSpace (S.ρ ⟨σ, Y.mem_M⟩ : S.Qt ≃ₗ[ZMod 2] S.Qt)) = 2 := by
   set s := S.ρ ⟨σ, Y.mem_M⟩ with hs
   set c := S.cl (g * S.z * g⁻¹) with hc
-  have hc0 : c ≠ 0 := cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
+  have hc0 : c ≠ 0 := Setting.cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
   have hcq : S.q c = 0 := (S.q_cl_eq_zero_iff hy.hyp4.conj_mem).mpr (by
     rw [pow_two]; exact conj_z_mul_self S g)
   obtain ⟨w₀, hw₀, hsw⟩ := (mem_pointRadical_iff S.q_nondegenerate hc0 hcq).mp
@@ -115,7 +117,7 @@ theorem YData.exists_commSpace :
     hs1 (by rw [hsw]; exact (eichler_eq_one_iff S.q_nondegenerate hc0 hcq hw₀).mpr h)
   obtain ⟨hcomm, hA, -⟩ := eichler_type_of_not_mem_span S.q_nondegenerate hc0 hcq hw₀ hw₀c
   have hq1 : S.q w₀ = 1 := by
-    rcases zmod2_eq_zero_or_eq_one (S.q w₀) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (S.q w₀) with h | h
     · exfalso
       have h2 := hA h
       rw [← hsw] at h2

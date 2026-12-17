@@ -84,7 +84,7 @@ section Table
   ((GCtab.find? (fun p => decide (p.1 = t))).map Prod.snd).getD []
 
 @[expose] def Good (a b : S7) : Bool :=
-  ((GC a ++ GC b).any (fun g => decide (g.support.card = 3))) &&
+  ((GC a ++ GC b).any (fun g => decide (g.supportFinset.card = 3))) &&
     decide (reach (GC a ++ GC b) = Finset.univ)
 
 theorem GC_ok : ∀ t ∈ T0list, t ^ 2 = 1 → t ≠ 1 → ∀ g ∈ GC t, sign g = 1 ∧ g * t = t * g := by

@@ -30,7 +30,7 @@ theorem lemma56 {p : ℕ} (hc : Sec5Ctx G p) (hno : ¬ Prop55At G p) (h51 : Prop
   have : Fact p.Prime := ⟨hp⟩
   have hS := hBxL.1.1
   have hB : GLAIsBmax p B := hS.1
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB.1
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1
   have hBCx : B ≤ Subgroup.centralizer ({x} : Set G) := isElemAbelian_le_centralizer hB.1 hS.2.1.1
   have hodd := odd_card_glaPPrimeCoreOf_of_not_prop55 hp hno hBxL
   have hBinv : ∀ K : Subgroup G, GLAPComponent p (Subgroup.centralizer ({x} : Set G)) K →
@@ -48,7 +48,7 @@ theorem lemma56 {p : ℕ} (hc : Sec5Ctx G p) (hno : ¬ Prop55At G p) (h51 : Prop
     have h1 := mem_normalizer_iff_gLBConj_eq.1 (hBT₀ hb)
     have h2 : GLBConj b (Subgroup.centralizer (E : Set G)) = Subgroup.centralizer (E : Set G) :=
       mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer
-        (Subgroup.mem_centralizer_iff.2 fun e he => isElemAbelian_commute hB.1 (hEB he) hb))
+        (Subgroup.mem_centralizer_iff.2 fun e he => RankThreeUC.S15.tiPair_comm hB.1 (hEB he) hb))
     rw [mem_normalizer_iff_gLBConj_eq, gLBConj_inf, h1, h2]
   have hRQ : (⁅oPPrimeP p (Subgroup.centralizer ({x} : Set G)), R⁆ : Subgroup G) ≤
       GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G)) := by

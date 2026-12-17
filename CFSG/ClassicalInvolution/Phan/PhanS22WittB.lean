@@ -52,7 +52,7 @@ theorem finrank_span_lt {ι : Type*} [Fintype ι] (v : ι → V) {y : V}
     finrank F (Submodule.span F (Set.range v)) <
       finrank F (Submodule.span F (Set.range (fun i : Option ι => i.elim y v))) := by
   apply Submodule.finrank_lt_finrank_of_lt
-  rw [IsConcreteLE.lt_iff_le_and_exists]
+  rw [lt_iff_le_and_exists_mem_notMem]
   refine ⟨Submodule.span_mono ?_, y, Submodule.subset_span ⟨none, rfl⟩, hy⟩
   rintro _ ⟨i, rfl⟩
   exact ⟨some i, rfl⟩

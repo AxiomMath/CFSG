@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Sl23
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -13,17 +14,11 @@ variable {G : Type} [Group G]
 
 private abbrev SL23 := Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)
 
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 private theorem inf_oddCore_eq_bot_of_card_eq [Finite G] {K : Subgroup G}
     {H : Subgroup ↥K} (hH : Nat.card H = 8) :
     H ⊓ CFSG.oddCore ↥K = ⊥ := by
   apply Subgroup.eq_bot_of_card_eq
-  have hNodd : Odd (Nat.card (CFSG.oddCore ↥K)) := odd_card_oddCore' ↥K
+  have hNodd : Odd (Nat.card (CFSG.oddCore ↥K)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K
   have hcop : Nat.Coprime 8 (Nat.card (CFSG.oddCore ↥K)) := by
     have h : Nat.Coprime 2 (Nat.card (CFSG.oddCore ↥K)) := Nat.coprime_two_left.mpr hNodd
     simpa using h.pow_left 3
@@ -54,10 +49,6 @@ private theorem injective_of_inf_oddCore_eq_bot {K : Subgroup G} {H : Subgroup �
   rw [MonoidHom.comp_assoc]
   exact e.injective.comp (injective_mk'_subtype_of_inf_eq_bot (K := K) (H := H) hH)
 
-private theorem q8_sq' {q : QuaternionGroup 2} (h : q ^ 2 = 1) :
-    q = 1 ∨ q = QuaternionGroup.a 2 := by
-  revert q; decide +kernel
-
 theorem exists_quaternion_of_isSL23Mod [Finite G] {K : Subgroup G} (hK : IsSL23Mod K) {y : G}
     (hyK : y ∈ K) (hy : orderOf y = 2) :
     ∃ f : QuaternionGroup 2 →* G, Function.Injective f ∧ f (QuaternionGroup.a 2) = y ∧
@@ -81,7 +72,7 @@ theorem exists_quaternion_of_isSL23Mod [Finite G] {K : Subgroup G} (hK : IsSL23M
     norm_num
   obtain ⟨P, hyP⟩ := hzp.exists_le_sylow
   have hy'P : y' ∈ (P : Subgroup ↥K) := hyP (Subgroup.mem_zpowers y')
-  have hNodd : Odd (Nat.card (CFSG.oddCore ↥K)) := odd_card_oddCore' ↥K
+  have hNodd : Odd (Nat.card (CFSG.oddCore ↥K)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K
   have hquot : Nat.card (↥K ⧸ CFSG.oddCore ↥K) = 24 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
     decide
@@ -92,13 +83,13 @@ theorem exists_quaternion_of_isSL23Mod [Finite G] {K : Subgroup G} (hK : IsSL23M
     Nat.factorization_eq_zero_of_not_dvd fun h => hNodd.not_two_dvd_nat h
   have h24fact : Nat.factorization 24 2 = 3 := by
     have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero]
   have hfact : Nat.factorization (Nat.card ↥K) 2 = 3 := by
     rw [hcardK, Nat.factorization_mul (Nat.card_pos (α := ↥(CFSG.oddCore ↥K))).ne'
         (by norm_num),
-      Finsupp.add_apply, hNfact, h24fact, zero_add]
+      add_apply, hNfact, h24fact, zero_add]
   have hPcard : Nat.card (P : Subgroup ↥K) = 8 := by
     rw [Sylow.card_eq_multiplicity P, hfact]
     norm_num
@@ -159,7 +150,7 @@ theorem le_pCore_of_isSL23Mod [Finite G] {K : Subgroup G} (hK : IsSL23Mod K)
   have hSψcard : Nat.card (S'.map ψ) = 8 := by
     have hrange : (ψ.comp S'.subtype).range = S'.map ψ := by
       ext z
-      simp [MonoidHom.mem_range, Subgroup.mem_map]
+      simp [Subgroup.mem_map]
     have h1 : Nat.card (S'.map ψ) = Nat.card S' := by
       rw [← hrange]
       exact (Nat.card_congr (MonoidHom.ofInjective hψS').toEquiv).symm
@@ -167,7 +158,7 @@ theorem le_pCore_of_isSL23Mod [Finite G] {K : Subgroup G} (hK : IsSL23Mod K)
   have hSψnormal : (S'.map ψ).Normal :=
     normal_of_natCard_eq_eight_sl23 (S'.map ψ) hSψcard
   have hcop : Nat.Coprime 8 (Nat.card (CFSG.oddCore ↥K)) := by
-    have hNodd : Odd (Nat.card (CFSG.oddCore ↥K)) := odd_card_oddCore' ↥K
+    have hNodd : Odd (Nat.card (CFSG.oddCore ↥K)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K
     have h : Nat.Coprime 2 (Nat.card (CFSG.oddCore ↥K)) := Nat.coprime_two_left.mpr hNodd
     simpa using h.pow_left 3
   have hS'normal : S'.Normal := by

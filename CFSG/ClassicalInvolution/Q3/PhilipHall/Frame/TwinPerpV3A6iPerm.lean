@@ -53,7 +53,7 @@ theorem rep_curtisWordArr
 
 theorem lift_curtisPerm_eq_one {r : List (Fin 8 × Bool)} (hr : r ∈ curtisPG) :
     FreeGroup.lift curtisPerm (FreeGroup.mk r) = 1 := by
-  have hp := Certificates.certificate398102
+  have hp := CertificateChecks.KernelO8.curtisPerm_k
   simp only [curtisPermCheck, Bool.and_eq_true, List.all_eq_true] at hp
   obtain ⟨hv, hw⟩ := hp
   have hv' := allLt_iff.1 hv

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LocalAnalysis.EvenSmallLie.Children
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_subfield_involution {K F : Type*} [Field K] [Field F] {f : ℕ} (
   set ι : K →+* F := ι₀.toRingHom with hι
   obtain ⟨φ, hφ, hord, -, -, hsub⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two (by omega : 1 ≤ 2 * f) hF
-  have hσa : ∀ a, (φ ^ f) a = a ^ 2 ^ f := LinearFlag.pow_apply_of_sq hφ f
+  have hσa : ∀ a, (φ ^ f) a = a ^ 2 ^ f := ringAut_pow_apply_of_sq hφ f
   have hσ1 : φ ^ f ≠ 1 := by
     intro h
     have := orderOf_dvd_of_pow_eq_one h

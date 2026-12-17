@@ -10,13 +10,6 @@ universe u v
 
 variable {E : Type u} {F : Type v} [Group E] [Group F]
 
-theorem kernel_isMulCommutative (eta : E →* F)
-    (hcentral : eta.ker ≤ Subgroup.center E) : IsMulCommutative eta.ker := by
-  apply isMulCommutative_iff.mpr
-  intro a b
-  apply Subtype.ext
-  exact (Subgroup.mem_center_iff.mp (hcentral a.property) (b : E)).symm
-
 theorem kernel_square_bijective (eta : E →* F) (hodd : Odd (Nat.card eta.ker)) :
     Function.Bijective (fun a : eta.ker => a ^ 2) := by
   exact hodd.coprime_two_right.pow_left_bijective

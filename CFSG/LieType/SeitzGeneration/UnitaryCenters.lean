@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Unitary.Generation
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -136,13 +137,6 @@ theorem exists_mem_fix_of_norm (hσ : IsUnitaryInvolution σ)
 end Transitivity
 
 section Blocks
-
-theorem herm_sum_left {ι : Type*} (s : Finset ι) (f : ι → Fin n → K) (v : Fin n → K) :
-    herm σ (∑ i ∈ s, f i) v = ∑ i ∈ s, herm σ (f i) v := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, herm_add_left, ih]
 
 theorem herm_sum_right {ι : Type*} (s : Finset ι) (v : Fin n → K) (f : ι → Fin n → K) :
     herm σ v (∑ i ∈ s, f i) = ∑ i ∈ s, herm σ v (f i) := by
@@ -553,14 +547,6 @@ theorem orthoEmb_mem_span {m : ℕ} (x : Fin m → Fin n → K) (c : Fin m → K
     orthoEmb x c ∈ Submodule.span K (Set.range x) :=
   (mem_span_range_iff x _).2 ⟨c, rfl⟩
 
-theorem castAdd_ne_natAdd' {m₁ m₂ : ℕ} (a : Fin m₁) (b : Fin m₂) :
-    Fin.castAdd m₂ a ≠ Fin.natAdd m₁ b := by
-  intro h
-  have := congrArg Fin.val h
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-  have := a.isLt
-  omega
-
 theorem HasONBasis.sup (hσ : ∀ c, σ (σ c) = c) {W₁ W₂ : Submodule K (Fin n → K)}
     (h₁ : HasONBasis σ W₁) (h₂ : HasONBasis σ W₂)
     (horth : ∀ u ∈ W₁, ∀ v ∈ W₂, herm σ u v = 0) : HasONBasis σ (W₁ ⊔ W₂) := by
@@ -643,8 +629,8 @@ theorem allCenters_iSup (hσ : IsUnitaryInvolution σ) {ι : Type*} [DecidableEq
     · subst hSe
       simp only [Finset.notMem_empty, iSup_false, iSup_bot, sup_bot_eq]
       exact ⟨hON j, hA j⟩
-    · obtain ⟨hON', hA'⟩ := ih (Finset.nonempty_iff_ne_empty.mpr hSe)
-      obtain ⟨i₀, hi₀⟩ := Finset.nonempty_iff_ne_empty.mpr hSe
+    · obtain ⟨hON', hA'⟩ := ih (Finset.ne_empty_iff_nonempty.mp hSe)
+      obtain ⟨i₀, hi₀⟩ := Finset.ne_empty_iff_nonempty.mp hSe
       have horth' : ∀ u ∈ ⨆ i ∈ S, W i, ∀ v ∈ W j, herm σ u v = 0 := by
         intro u hu v hv
         have hle : (⨆ i ∈ S, W i) ≤ LinearMap.ker (hermL σ v) :=

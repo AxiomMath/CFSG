@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveSeventeenSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.OrderFiveThreeGroupObstruction
 public import CFSG.CharacterTheory.Semidihedral.Principal.NormalOddQuaternionEigenspace
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -912,7 +915,7 @@ theorem local_parameter_five_nineteen_trivial_core_of_family {G : Type} [Group G
     let b₀ := CN.index
     Nat.card G = 68400 * a₀ * b₀ ^ 3 → N t = ⊥ ∧ Nat.card (C t) = 240 * a₀ * b₀ := by
   intro CN a₀ b₀ hG68400
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   obtain ⟨hn4, hCt, hDt, hrows⟩ := local_parameter_five_rows_of_family n hn S fS t ht hnonab
     hcentral hnc hmodel basis ideal principal hprincipal localBasis localPrincipal q hq e he φ δ₁
     δ₂ δ₃ δ₄ χ₁ χ₂ χ₃ χ₄ ψ ν hfam hdeg hOF

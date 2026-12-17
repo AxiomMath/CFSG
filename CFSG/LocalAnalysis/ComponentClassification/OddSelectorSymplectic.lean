@@ -57,18 +57,6 @@ theorem transpose_eq_or_eq_neg_of_pureGraph (hm : 3 ≤ m) (B : GL (Fin m) k)
   · right
     rw [h2, h, neg_one_smul]
 
-omit [Finite k] in
-theorem eq_top_of_isComponent_quasisimple {X : Type*} [Group X] (hX : CFSG.IsQuasisimple X)
-    {B : Subgroup X} (hB : CFSG.IsComponent B) : B = ⊤ := by
-  rcases quasisimple_subnormal_subgroups hX hB.2 with h | h
-  · exact h
-  · exfalso
-    have : Nontrivial B := CFSG.LocalCores.isQuasisimple_nontrivial hB.1
-    have hcomm : ∀ a b : B, a * b = b * a := fun a b => Subtype.ext
-      (mem_center_iff.1 (h a.2) b).symm
-    have : Group.IsPerfect B := hB.1.1
-    exact Group.IsPerfect.not_isSolvable B (Group.isSolvable_of_comm hcomm)
-
 variable {A : Type} [Group A] {a : A} {L : Subgroup A}
 
 theorem symplectic_case_false {ℓ e : ℕ} (hm : 4 ≤ m) (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 1 ≤ e)

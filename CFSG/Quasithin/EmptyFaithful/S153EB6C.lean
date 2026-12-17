@@ -155,9 +155,6 @@ end S153EB6
 
 namespace S153E
 
-theorem input15352_of_lemmaG64 (h : G64.LemmaG64) : Input15352 :=
-  S153EB6.input15352_main h
-
 end S153E
 
 end CFSG.Quasithin

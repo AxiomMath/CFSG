@@ -2,6 +2,8 @@ module
 
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.TabCheck
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -184,12 +186,6 @@ theorem mem_sylowS_iff (hS : sylowOK gensTab = true) (x : Carrier .M22) :
     rwa [← tab_sylowGens, mem_spanE_iff] at this
   · exact fun hx => mem_of_mem_spanE sylowS (fun g hg => sylowGens_mem hg) x hx
 
-theorem natCard_subtype_mem {α : Type*} (l : List α) (h : l.Nodup) :
-    Nat.card {x // x ∈ l} = l.length := by
-  classical
-  have e : {x // x ∈ l} ≃ {x // x ∈ l.toFinset} := Equiv.subtypeEquivRight (by simp)
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup h]
-
 theorem card_sylowS (hS : sylowOK gensTab = true) : Nat.card sylowS = 2 ^ 7 := by
   obtain ⟨hlen, hnd, -⟩ := of_decide_eq_true hS
   have hspan : (spanE sylowGens).map tab = span gensTab := by
@@ -198,8 +194,16 @@ theorem card_sylowS (hS : sylowOK gensTab = true) : Nat.card sylowS = 2 ^ 7 := b
   have hlen' : (spanE sylowGens).length = 128 := by
     rw [← List.length_map (f := tab), hspan, hlen]
   rw [show Nat.card sylowS = Nat.card {x // x ∈ spanE sylowGens} from
-    Nat.card_congr (Equiv.subtypeEquivRight (mem_sylowS_iff hS)), natCard_subtype_mem _ hnd',
+    Nat.card_congr (Equiv.subtypeEquivRight (mem_sylowS_iff hS)), Quasithin.AppendixH.H12.Model.card_subtype_mem _ hnd',
     hlen']
   norm_num
+
+end CFSG.EvenSporadicStandard.M22Std
+
+end
+
+namespace CFSG.EvenSporadicStandard.M22Std
+
+public theorem toPerm_inj : Function.Injective toPerm := Subtype.val_injective
 
 end CFSG.EvenSporadicStandard.M22Std

@@ -1,11 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24FiveBound
-public import Certificates.Certificate10136
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2SporRows
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporFi24Seven
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRowsA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrder181440
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.Sporadic.Fi24F3d.Final
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,28 +52,10 @@ theorem not_isChevSimple_of_card_181440
       simp only [ambiguousChev] at hi
       have hcn : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rw [hc] at hcn
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num [Nat.factorial] at hcn
     | _ => exact hi.elim
-
-theorem card_alt9 : Nat.card ↥(alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem alt9_noncomm : ∃ a c : ↥(alternatingGroup (Fin 9)), a * c ≠ c * a := by
-  by_contra hcon
-  push Not at hcon
-  have hx : (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 9) :=
-    Equiv.Perm.mem_alternatingGroup.2 (by decide)
-  have hy : (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 2 3) ∈ alternatingGroup (Fin 9) :=
-    Equiv.Perm.mem_alternatingGroup.2 (by decide)
-  have h2 := congrArg Subtype.val (hcon ⟨_, hx⟩ ⟨_, hy⟩)
-  have h3 : (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 1 2) *
-        (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 2 3) ≠
-      (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 2 3) *
-        (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 1 2) := by decide
-  exact h3 h2
 
 theorem card_of_goodA9 {T : Type} [Group T] (h : GoodA9 T) : Nat.card T = 181440 := by
   obtain ⟨f⟩ := h
@@ -80,15 +65,6 @@ theorem not_isChevSimple_of_goodA9 (hb : CFSG.HardMathSupport.Solomon.Coordinato
     (q : ℕ) {T : Type} [Group T] (h : GoodA9 T) : ¬ IsChevSimple q T := by
   have : Finite T := Nat.finite_of_card_ne_zero (by rw [card_of_goodA9 h]; norm_num)
   exact not_isChevSimple_of_card_181440 hb q (card_of_goodA9 h)
-
-theorem alt9_data {G : Type} [Group G] {L : Subgroup G}
-    (e : ↥(alternatingGroup (Fin 9)) ≃* ↥L) :
-    IsSimpleGroup ↥L ∧ (∃ a b : ↥L, a * b ≠ b * a) ∧ Nat.card ↥L = 181440 := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 9)) := alternatingGroup.isSimpleGroup (by simp)
-  refine ⟨e.symm.isSimpleGroup, ?_, ?_⟩
-  · obtain ⟨a, c, hac⟩ := alt9_noncomm
-    exact ⟨e a, e c, fun h => hac (e.injective (by rw [map_mul, map_mul]; exact h))⟩
-  · rw [← Nat.card_congr e.toEquiv, card_alt9]
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Sporadic.Th.Native CFSG.Perm CFSG.Perm.Native CFSG.Sporadic.Fi24.Native
@@ -138,7 +114,7 @@ theorem fi24FiveMoore_parts : ∃ e ∈ CFSG.Sporadic.Fi24.J, ∃ f ∈ CFSG.Spo
       Nat.card (CFSG.Sporadic.Fi24.ptFix (w : GL (Fin 781) (ZMod 3))) = 36 ∧
       ∃ m : ℕ → CFSG.Sporadic.Fi24.J, CFSG.Sporadic.SchreierLemmas.IsMooreFamily 7 m ∧ m 1 ≠ 1 ∧
         ∀ j, 1 ≤ j → j < 8 → m j * w = w * m j := by
-  obtain ⟨e, he, f, hf, h5e, he1, h5f, hc, hp, hg⟩ := Certificates.certificate10136
+  obtain ⟨e, he, f, hf, h5e, he1, h5f, hc, hp, hg⟩ := CertificateChecks.KernelFi24F3d.fi24_five_chain
   rw [CFSG.Sporadic.Fi24.mem_seedGrp_iff] at he hf
   refine ⟨e, he, f, hf, h5e, he1, h5f, hc, hp, fun a ha b hb hab w hw => ?_⟩
   obtain ⟨h36, P, hP, h1, h2⟩ := hg a ha b hb hab
@@ -155,7 +131,7 @@ theorem centShapeRk_five :
   have hs : orderOf s = 5 := orderOf_eq_prime hs5 hs1
   obtain ⟨g, a, ha, b, hb, hab, hw⟩ := exists_conj_sylow5 J he hf h5e he1 h5f hcomm hpow
     (m := 50208228367626468851712) (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num) (by norm_num) hs
-  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [CommutingPair.orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   obtain ⟨h36, m, hmoore, hm1, hmc⟩ := hcM a ha b hb hab _ hw
   set w := g⁻¹ * s * g with hwdef
   have hw1 : w ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hwo; exact absurd hwo (by norm_num)
@@ -178,20 +154,11 @@ end Shape
 section Rows
 
 
-theorem fi24_model (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
-    Finite ↥CFSG.Sporadic.Fi24.J ∧ IsSimpleGroup ↥CFSG.Sporadic.Fi24.J ∧ (∃ a c : ↥CFSG.Sporadic.Fi24.J, a * c ≠ c * a) ∧
-      Nonempty (↥CFSG.Sporadic.Fi24.J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group) := by
-  have hfin : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num)
-  have hs : IsSimpleGroup ↥J := CFSG.Sporadic.Fi24.isSimpleGroup_J
-  have hpr : ¬ (Nat.card ↥J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
-  exact ⟨hfin, hs, @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥J _ hfin hs hpr,
-    ⟨CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some⟩⟩
-
 theorem row_Fi24_five (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     I1416Rows.I1416SporRow .Fi24Prime 5 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi24_model hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Dickson.I271.Fi7.fi24_model hbr
   exact @I1416Rows.row_of_centShape .Fi24Prime 5 ↥J _ hfin hs hOut b hnc Nat.prime_five
     (by norm_num) _ (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk centShapeRk_five)
     fun _ _ h => I1416Rows.typeOK_of_not_chev (not_isChevSimple_of_goodA9 hb 2 h)
@@ -200,7 +167,7 @@ theorem qrow_Fi24_five (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Spora
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     I1416QRows.I1416QRow .Fi24Prime 5 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi24_model hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Dickson.I271.Fi7.fi24_model hbr
   exact @I1416QRows.qrow_of_centShape .Fi24Prime 5 ↥J _ hfin hs hOut b hnc Nat.prime_five
     (by norm_num) _ (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk centShapeRk_five)
     fun _ _ h => I1416QRows.qtypeOK_of_not_chev fun q _ _ _ => not_isChevSimple_of_goodA9 hb q h
@@ -209,7 +176,7 @@ theorem crow_Fi24_five (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Spora
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     Chev2Rows.CRow .Fi24Prime 5 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi24_model hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Dickson.I271.Fi7.fi24_model hbr
   exact @crow_of_centShape .Fi24Prime 5 ↥J _ hfin hs hOut b hnc Nat.prime_five _
     (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk centShapeRk_five)
     fun _ _ h hc => (not_isChevSimple_of_goodA9 hb 2 h hc).elim

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering611KFInvMap
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SGenB
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

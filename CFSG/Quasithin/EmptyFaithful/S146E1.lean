@@ -15,22 +15,6 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
 
 local notation "Zz" => quasithinOmegaOneCenter T
 
-omit [Finite G] in
-theorem le_normalizer_of_forall_conjSub_le {H X : Subgroup G}
-    (h : ∀ g ∈ H, conjSub g X ≤ X) : H ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h g hg (mul_mem_conjSub hx)
-  · intro hx
-    have h1 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ ∈ X := by
-      have := h g⁻¹ (H.inv_mem hg) (mul_mem_conjSub hx)
-      simpa using this
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at h1
-
 theorem Setting146.exists_normal_of_cComp_le (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (S : Setting146 G T M) {H K : Subgroup G} (hH : IsHTM T M H) (hK : K ∈ cComp H) (hKM : K ≤ M) :
     ∃ N : Subgroup G, K ≤ N ∧ N ≤ M ⊓ H ∧ H ≤ Subgroup.normalizer (N : Set G) := by
@@ -49,7 +33,7 @@ theorem Setting146.exists_normal_of_cComp_le (h37 : A37ForSQTK) (h38 : A38ForSQT
   rcases lemma_1_2_1_three S.hyp.qtke S.hyp.simple S.hyp.nonabelian h37 h38 hpc hK with
     hKn | ⟨hcard, -⟩
   · exact ⟨K, le_rfl, le_inf hKM hKH, (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mp hKn⟩
-  · have hne : conjSub t K ≠ K := fun h => htn (A38.map_conj_eq_iff.mp h)
+  · have hne : conjSub t K ≠ K := fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     have hK₁ : K ∈ conjSubgroupsBy H K := ⟨1, H.one_mem, (conjSub_one K).symm⟩
     have hK₂ : conjSub t K ∈ conjSubgroupsBy H K := ⟨t, hTH ht, rfl⟩
     have hpair : ({K, conjSub t K} : Set (Subgroup G)) = conjSubgroupsBy H K := by
@@ -70,7 +54,7 @@ theorem Setting146.exists_normal_of_cComp_le (h37 : A37ForSQTK) (h38 : A38ForSQT
         have e : x = t * (t⁻¹ * x * t) * t⁻¹ := by group
         rw [e]
         exact H.mul_mem (H.mul_mem (hTH ht) (hKH h1)) (H.inv_mem (hTH ht))
-    · refine le_normalizer_of_forall_conjSub_le fun g hg => ?_
+    · refine F53.Stellmacher.S43.Odd.Three.le_normalizer_of_conjSub_le fun g hg => ?_
       rw [conjSub_sup]
       refine sup_le ?_ ?_
       · have : conjSub g K ∈ ({K, conjSub t K} : Set (Subgroup G)) := by
@@ -121,7 +105,7 @@ theorem Setting146.not_le_M_of_cComp (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     rwa [e] at h2
   rw [S.lemma_14_5_15_four hH] at hNC
   have hKP : K ≤ pCoreOf 2 H := hKN.trans hNC
-  have : Group.IsSolvable ↥(pCoreOf 2 H) := isSolvable_pCoreOf_two H
+  have : Group.IsSolvable ↥(pCoreOf 2 H) := Vol2.Ch11.SecS.isSolvable_pCoreOf_two H
   exact not_isSolvable_of_mem_cComp hK
     (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKP)
       (Subgroup.inclusion_injective hKP))

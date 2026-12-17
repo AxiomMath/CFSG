@@ -61,12 +61,12 @@ theorem finrank_range_le_of_graded (F : ι → ℤ) (s : ℤ) (ψ n : Module.End
     have ht''t : t'' ⊆ t := fun i hi => (Finset.mem_filter.1 (Finset.mem_filter.1 hi).1).1
     have hzero : ∑ i ∈ t'', g i • v i = 0 := by
       ext j
-      rw [Finsupp.finsetSum_apply, Finsupp.zero_apply]
-      simp only [Finsupp.smul_apply, smul_eq_mul, v]
+      rw [sum_apply, zero_apply]
+      simp only [_root_.smul_apply, smul_eq_mul, v]
       by_cases hj : F j = m + s
       · have h0 := congrArg (fun w => w j) hsum
-        simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.zero_apply,
-          hφ, LinearMap.add_apply, Finsupp.add_apply, mul_add, Finset.sum_add_distrib] at h0
+        simp only [sum_apply, _root_.smul_apply, smul_eq_mul, zero_apply,
+          hφ, LinearMap.add_apply, add_apply, mul_add, Finset.sum_add_distrib] at h0
         have hn0 : ∑ i ∈ t, g i * n (Finsupp.single i 1) j = 0 := by
           refine Finset.sum_eq_zero fun i hi => ?_
           by_cases hgi : g i = 0

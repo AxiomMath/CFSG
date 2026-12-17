@@ -2,12 +2,12 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.ASVolI.ChH
-
-private theorem zmod_two_eq_zero_of_ne_one : ∀ c : ZMod 2, c ≠ 1 → c = 0 := by decide
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 
@@ -84,7 +84,7 @@ theorem exists_orthonormal_family (b : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2)
       by_cases hex : ∃ y ∈ perpIn b W x₀, b y y = 1
       · exact ⟨x₀, hx₀W, hx₀, fun _ => hex⟩
       have hex' : ∀ y ∈ perpIn b W x₀, b y y = 0 := fun y hy =>
-        zmod_two_eq_zero_of_ne_one _ fun h => hex ⟨y, hy, h⟩
+        ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ fun h => hex ⟨y, hy, h⟩
       have hdim : Module.finrank (ZMod 2) (perpIn b W x₀) = k := by
         have := finrank_perpIn hx₀W hx₀
         omega
@@ -97,7 +97,7 @@ theorem exists_orthonormal_family (b : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2)
       have hvw : ∃ w ∈ perpIn b W x₀, b v w = 1 := by
         by_contra hcon
         exact hv0 (hnd0 v hv fun w hw =>
-          zmod_two_eq_zero_of_ne_one _ fun h => hcon ⟨w, hw, h⟩)
+          ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ fun h => hcon ⟨w, hw, h⟩)
       obtain ⟨w, hw, hvw⟩ := hvw
       obtain ⟨hvW, hvx⟩ := mem_perpIn.mp hv
       obtain ⟨hwW, hwx⟩ := mem_perpIn.mp hw

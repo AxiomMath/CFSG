@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K128.TorusShape
 public import CFSG.RankThree.PartOne.K128.ShapeEmbed
 public import CFSG.RankThree.PartOne.KEXC.ReeModel
 public import CFSG.RankThree.PartOne.KEXC.TorusParam
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

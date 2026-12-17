@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS2a
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 
 public section
 
@@ -11,49 +12,10 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem mem_twoCoreIn_of_mem_pCore {X : Subgroup G} {x : ↥X}
-    (hx : x ∈ CFSG.pCore 2 ↥X) : (x : G) ∈ twoCoreIn X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-
-private theorem mem_pCore_of_map_mem_pCore {X : Subgroup G} (e : ↥X ≃* SL23) {x : ↥X}
-    (hx : e x ∈ CFSG.pCore 2 SL23) : x ∈ CFSG.pCore 2 ↥X := by
-  rw [← CFSG.pCore_map_iso 2 e] at hx
-  obtain ⟨y, hy, hye⟩ := Subgroup.mem_map.mp hx
-  have hyx : y = x := e.injective hye
-  rwa [hyx] at hy
-
-private theorem map_w_eq_neg_one {X : Subgroup G} (e : ↥X ≃* SL23) {w : G} (hw : w ∈ X)
-    (hw2 : orderOf w = 2) : e ⟨w, hw⟩ = -1 := by
-  have hsq : (⟨w, hw⟩ : ↥X) * ⟨w, hw⟩ = 1 := by
-    apply Subtype.ext
-    change (w : G) * w = 1
-    have h := pow_orderOf_eq_one w
-    rw [hw2] at h
-    simpa [pow_two] using h
-  have hsq' : e ⟨w, hw⟩ * e ⟨w, hw⟩ = 1 := by
-    rw [← map_mul, hsq, map_one]
-  rcases sl23_unique_involution _ hsq' with h | h
-  · exfalso
-    have hw1 : (⟨w, hw⟩ : ↥X) = 1 := by
-      apply e.injective
-      rw [h, map_one]
-    have hwG : w = 1 := by simpa using congrArg Subtype.val hw1
-    have : orderOf w = 1 := by rw [hwG]; exact orderOf_one
-    omega
-  · exact h
-
 private theorem mem_pCore_of_pow_four {y : SL23} (hy : y ^ 4 = 1) :
     y ∈ CFSG.pCore 2 SL23 := by
   rw [sl23_pCore_eq_Q8, mem_sl23Q8]
   exact hy
-
-private theorem symm_mem_twoCoreIn_of_pow4 {X : Subgroup G} (e : ↥X ≃* SL23) {y : SL23}
-    (hy : y ^ 4 = 1) : ((e.symm y : ↥X) : G) ∈ twoCoreIn X :=
-  mem_twoCoreIn_of_mem_pCore
-    (mem_pCore_of_map_mem_pCore e (by
-      rw [e.apply_symm_apply]
-      exact mem_pCore_of_pow_four hy))
 
 private theorem orderOf_dvd_eight_of_dvd_pow24 {o m : ℕ} (h1 : o ∣ 2 ^ m) (h2 : o ∣ 24) :
     o ∣ 8 := by
@@ -109,7 +71,7 @@ theorem sec10T_exists_comm3 [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82Fac
   have hk_order : orderOf (k : G) = 3 := by
     rw [Subgroup.orderOf_coe, hk_order_sub, horder_c]
   have hk_odd : Odd (orderOf (k : G)) := by rw [hk_order]; norm_num
-  have hg0Q : (g0 : G) ∈ twoCoreIn K1 := symm_mem_twoCoreIn_of_pow4 e hi4
+  have hg0Q : (g0 : G) ∈ twoCoreIn K1 := sec10L104_symm_mem_twoCoreIn e hi4
   refine ⟨(k : G), k.2, hk_odd, (g0 : G), hg0Q, ?_⟩
   intro hcomm
   let w : ↥K1 := k * g0 * k⁻¹ * g0⁻¹

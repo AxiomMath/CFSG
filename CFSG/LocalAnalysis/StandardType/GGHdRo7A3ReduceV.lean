@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7A3Basic
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUReduceVIrr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Module.LinearMap.DivisionRing
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -214,31 +217,6 @@ private theorem hdRo7A3ReduceVAux_aug_le_of_mem {m : ℕ} {V : Type} [AddCommGro
     exact W.smul_mem _ (W.sub_mem hw htw)
   exact hdRo7A3ReduceVAux_aug_le_of_diff_mem hfr hpm hm hPH hW hij' hxd
 
-private theorem hdRo7A3ReduceVAux_le_span_singleton {F : Type} [Field F] {M : Type}
-    [AddCommGroup M] [Module F M] (x : M) (W : Submodule F M)
-    (h : W ≤ Submodule.span F {x}) : W = ⊥ ∨ W = Submodule.span F {x} := by
-  by_cases hbot : W = ⊥
-  · exact Or.inl hbot
-  · right
-    apply le_antisymm h
-    have hnz : ∃ w ∈ W, w ≠ 0 := by
-      by_contra hc
-      apply hbot
-      rw [Submodule.eq_bot_iff]
-      intro y hy
-      by_contra hy0
-      exact hc ⟨y, hy, hy0⟩
-    obtain ⟨w, hwW, hw0⟩ := hnz
-    obtain ⟨cc, hcc⟩ := (Submodule.mem_span_singleton).mp (h hwW)
-    have hc0 : cc ≠ 0 := by
-      intro h0; rw [h0, zero_smul] at hcc; exact hw0 hcc.symm
-    rw [Submodule.span_le]
-    rintro y hy
-    simp only [Set.mem_singleton_iff] at hy
-    subst hy
-    have hmem : cc⁻¹ • w ∈ W := W.smul_mem _ hwW
-    rwa [← hcc, inv_smul_smul₀ hc0] at hmem
-
 private theorem hdRo7A3ReduceVAux_eq_of_le_sup {m : ℕ} {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     (hsup : (a3Aug 3 m).map θ ⊔ Submodule.span (ZMod 3) {z} = ⊤)
@@ -411,7 +389,7 @@ private theorem hdRo7A3ReduceVAux_not_preserves_M {m : ℕ} {V : Type} [AddCommG
   have hpm : 3 ∣ m := hD.h3
   have hm3 : 3 ≤ m := by have := hD.hm; omega
   have hz0 : z ≠ 0 := hdRo7A3ReduceVAux_z_ne_zero hD.hfr
-  have h2ne : (2 : ZMod 3) ≠ 0 := hdRo7SUReduceVAux_two_ne_zero
+  have h2ne : (2 : ZMod 3) ≠ 0 := two_ne_zero_z3
   have hex : ∃ s ∈ S, ¬ ggLinMove s ≤ (a3Aug 3 m).map θ := by
     by_contra h
     push Not at h
@@ -559,7 +537,7 @@ private theorem hdRo7A3ReduceVAux_axis_of_neg {m : ℕ} {V : Type} [AddCommGroup
     {s : V ≃ₗ[ZMod 3] V} {u : V} {φ : Module.Dual (ZMod 3) V}
     (hrd : ReflData s u φ) (hsH : s ∈ H) (hsz : s z = -z) :
     ∀ w ∈ (a3Aug 3 m).map θ, s w = w := by
-  have h2ne : (2 : ZMod 3) ≠ 0 := hdRo7SUReduceVAux_two_ne_zero
+  have h2ne : (2 : ZMod 3) ≠ 0 := two_ne_zero_z3
   have hu_z : ∃ c : ZMod 3, u = c • z := by
     have hh := hrd.apply z
     rw [hsz] at hh
@@ -623,7 +601,7 @@ private theorem hdRo7A3ReduceVAux_transp_ne_one {m : ℕ} {V : Type} [AddCommGro
     (hrd : ReflData t (θ (Pi.single i 1 - Pi.single j 1)) ψ)
     (hxne : θ (Pi.single i 1 - Pi.single j 1) ≠ 0) : t ≠ 1 := by
   intro h1
-  have h2ne : (2 : ZMod 3) ≠ 0 := hdRo7SUReduceVAux_two_ne_zero
+  have h2ne : (2 : ZMod 3) ≠ 0 := two_ne_zero_z3
   have h2 : t (θ (Pi.single i 1 - Pi.single j 1)) = θ (Pi.single i 1 - Pi.single j 1) := by
     rw [h1]; rfl
   have happ := hrd.apply (θ (Pi.single i 1 - Pi.single j 1))
@@ -766,7 +744,7 @@ private theorem hdRo7A3ReduceVAux_not_preserves_z {m : ℕ} {V : Type} [AddCommG
       rw [← h4] at h3
       have hz : z = 0 := by
         have h : z = (2 : ZMod 3)⁻¹ • ((2 : ZMod 3) • z) := by
-          rw [smul_smul, inv_mul_cancel₀ hdRo7SUReduceVAux_two_ne_zero, one_smul]
+          rw [smul_smul, inv_mul_cancel₀ two_ne_zero_z3, one_smul]
         rw [h, h3, smul_zero]
       exact hz0 hz
   · push Not at hex
@@ -784,22 +762,6 @@ private theorem hdRo7A3ReduceVAux_not_preserves_z {m : ℕ} {V : Type} [AddCommG
     obtain ⟨a, ha, haz⟩ := hmove
     obtain ⟨-, -, hfix⟩ := hPH' a ha
     exact haz hfix
-
-private theorem hdRo7A3ReduceVAux_exists_fourth {m : ℕ} (hm : 4 ≤ m) (i j k : Fin m) :
-    ∃ ℓ : Fin m, ℓ ≠ i ∧ ℓ ≠ j ∧ ℓ ≠ k := by
-  have hlt : ({i, j, k} : Finset (Fin m)).card < (Finset.univ : Finset (Fin m)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    have h1 : ({i, j, k} : Finset (Fin m)).card ≤ 3 := by
-      have ha : ({i, j, k} : Finset (Fin m)).card ≤ ({j, k} : Finset (Fin m)).card + 1 :=
-        Finset.card_insert_le i {j, k}
-      have hb : ({j, k} : Finset (Fin m)).card ≤ ({k} : Finset (Fin m)).card + 1 :=
-        Finset.card_insert_le j {k}
-      have hc : ({k} : Finset (Fin m)).card = 1 := Finset.card_singleton k
-      omega
-    omega
-  obtain ⟨ℓ, -, hℓ⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hℓ
-  exact ⟨ℓ, hℓ.1, hℓ.2.1, hℓ.2.2⟩
 
 private theorem hdRo7A3ReduceVAux_root_indep {m : ℕ} {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
@@ -869,7 +831,7 @@ private theorem hdRo7A3ReduceVAux_root_eigen {m : ℕ} {V : Type} [AddCommGroup 
     exact h4.symm
   calc T (θ (Pi.single i 1 - Pi.single j 1)) =
       (2 : ZMod 3)⁻¹ • ((2 : ZMod 3) • T (θ (Pi.single i 1 - Pi.single j 1))) := by
-        rw [smul_smul, inv_mul_cancel₀ hdRo7SUReduceVAux_two_ne_zero, one_smul]
+        rw [smul_smul, inv_mul_cancel₀ two_ne_zero_z3, one_smul]
     _ = (2 : ZMod 3)⁻¹ • (ψ (T (θ (Pi.single i 1 - Pi.single j 1))) •
           θ (Pi.single i 1 - Pi.single j 1)) := by rw [h2]
     _ = ((2 : ZMod 3)⁻¹ * ψ (T (θ (Pi.single i 1 - Pi.single j 1)))) •
@@ -902,7 +864,7 @@ private theorem hdRo7A3ReduceVAux_commutant {m : ℕ} {V : Type} [AddCommGroup V
       T (θ (Pi.single i0 1 - Pi.single k 1)) = β • θ (Pi.single i0 1 - Pi.single k 1) →
       α = β := by
     intro j k hj hk hjk β γ hβ hγ
-    obtain ⟨ℓ, hℓi, hℓj, hℓk⟩ := hdRo7A3ReduceVAux_exists_fourth hm4 i0 j k
+    obtain ⟨ℓ, hℓi, hℓj, hℓk⟩ := exists_ne_three hm4 i0 j k
     obtain ⟨lam, hlam⟩ := heig k j (Ne.symm hjk)
     set xj : V := θ (Pi.single i0 1 - Pi.single j 1) with hxj
     set xk : V := θ (Pi.single i0 1 - Pi.single k 1) with hxk
@@ -1062,7 +1024,7 @@ private theorem hdRo7A3ReduceVAux_irred {m : ℕ} {V : Type} [AddCommGroup V]
   have hpm : 3 ∣ m := hD.h3
   have hm3 : 3 ≤ m := by have := hD.hm; omega
   by_cases hWz : W ≤ Submodule.span (ZMod 3) {z}
-  · rcases hdRo7A3ReduceVAux_le_span_singleton z W hWz with hbot | hspan_eq
+  · rcases hdRo7SUPInvAux_le_span_singleton z W hWz with hbot | hspan_eq
     · exact Or.inl hbot
     · exact absurd (fun a ha w hw => by
         rw [← hspan_eq] at hw ⊢

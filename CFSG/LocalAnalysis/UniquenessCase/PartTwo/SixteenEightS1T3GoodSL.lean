@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitGGroup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SLModel
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.Fischer.Uniq.CompTau
@@ -32,7 +31,6 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -40,7 +38,6 @@ public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C1GNA7
 public import CFSG.Quasithin.Background.C1GNC124
@@ -92,7 +89,11 @@ public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Walter.J1
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -430,7 +431,7 @@ theorem s16t3_model_perfect_sl_four (m : Multiplicative (Fin 4 → ZMod 2)) :
     · rw [Subgroup.card_top]
       rw [show Nat.card ↥(StatedSL 4 (ZMod 2)) = 20160 from by
         rw [CFSG.Open.StatedAPI.card_statedSL,
-          CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F.card_SL_four_two]]
+          card_SL_four_two]]
       norm_num
     · intro γ _
       have hm : m = 1 := by

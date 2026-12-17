@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S29Defs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S29ModTab
 public import CFSG.Quasithin.EmptyFaithful.SzF53MZa
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -47,11 +48,11 @@ theorem modFacts_of_modelSec {M : Model 5} (hM : M = orth ∨ M = nat) {X S Z : 
         refine ⟨hxZ, fun a ha => ?_⟩
         have := hx a ha
         rw [Subgroup.mem_bot] at this
-        exact comm_eq_one_iff.mp this
+        exact comm_eq_one_iff'.mp this
       · rintro ⟨hxZ, hx⟩
         refine ⟨hxZ, fun a ha => ?_⟩
         rw [Subgroup.mem_bot]
-        exact comm_eq_one_iff.mpr (hx a ha)
+        exact comm_eq_one_iff'.mpr (hx a ha)
     rw [← hfix]
     exact hsd'.relIndex_fixSecIn bot_le hB
   have hcommCard : ∀ B : Subgroup G, B ≤ X →
@@ -138,7 +139,7 @@ theorem modFacts_of_modelSec {M : Model 5} (hM : M = orth ∨ M = nat) {X S Z : 
       (lemma26 M hM 3 (by norm_num)).unique ⟨hYinv, hYcard⟩ ⟨hVinv, hVcard⟩
     have hact := (hsd'.act_trivial_iff hUZ hYm hsX).mp fun x hx => by
       rw [Subgroup.mem_bot]
-      exact comm_eq_one_iff.mpr (hscomm x hx)
+      exact comm_eq_one_iff'.mpr (hscomm x hx)
     rw [hYV] at hact
     have hmem : Ψ ⟨s, hsX⟩ ∈ S5Syl := by
       rw [← hPS]

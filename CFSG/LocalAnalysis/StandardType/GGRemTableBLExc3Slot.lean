@@ -24,10 +24,10 @@ theorem ggRemainderTableBL_of_exc3
     GGTableBCxInputOn.mono (fun p lab h => ggRemTableBLExc3Label_of_exc2 p lab h) hCx
   have hMod1 : GGTableBModuleInputOn
       (fun p lab => GGRemTableBLExc2Label p lab ∧ ¬ GGTwE6TBLabel p lab) :=
-    ggTableBModuleInputOn_mono_exc (fun p lab h => ggRemTableBLExc3Label_of_exc2 p lab h) hMod
+    CFSG.StandardType.GGTableBModuleInputOn.mono (fun p lab h => ggRemTableBLExc3Label_of_exc2 p lab h) hMod
   have hAct1 : GGTableBActionInputOn
       (fun p lab => GGRemTableBLExc2Label p lab ∧ ¬ GGTwE6TBLabel p lab) :=
-    ggTableBActionInputOn_mono_exc (fun p lab h => ggRemTableBLExc3Label_of_exc2 p lab h) hAct
+    CFSG.StandardType.GGTableBActionInputOn.mono (fun p lab h => ggRemTableBLExc3Label_of_exc2 p lab h) hAct
   have hTv1 : GGLTransvectionCenterInputOn
       (fun p lab => GGRemTableBLExc2Label p lab ∧ ¬ GGTwE6TBLabel p lab) :=
     CorFourTwoVacMore.lTransvectionCenterInputOn_mono

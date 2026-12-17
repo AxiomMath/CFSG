@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32LeK
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableSwap
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.TabBigKlein
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,19 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Id2519 S
 section Decomp
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_centralizer_of_mem_normalizer {K : Subgroup G} {g y : G}
-    (hg : g ∈ normalizer (K : Set G)) (hy : y ∈ Subgroup.centralizer (K : Set G)) :
-    g * y * g⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have hk' : g⁻¹ * k * g ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) k).mp hk
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp hy _ hk'
-  calc k * (g * y * g⁻¹) = g * ((g⁻¹ * k * g) * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-    _ = (g * y * g⁻¹) * k := by group
 
 theorem eq_of_mul_eq_of_mem_centralizer {K : Subgroup G}
     (hKC : ∀ k ∈ K, k ∈ Subgroup.centralizer (K : Set G) → k = 1) {k k' y y' : G} (hk : k ∈ K)
@@ -54,7 +42,7 @@ theorem commute_of_decomp {K : Subgroup G}
     (hg : g ∈ normalizer (K : Set G)) (hk : k ∈ K) (hy : y ∈ Subgroup.centralizer (K : Set G))
     (hx : g * (k * y) = (k * y) * g) : g * y = y * g := by
   have hgk : g * k * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hg k).mp hk
-  have hgy := conj_mem_centralizer_of_mem_normalizer hg hy
+  have hgy := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg hy
   have h1 : (g * k * g⁻¹) * (g * y * g⁻¹) = k * y := by
     calc (g * k * g⁻¹) * (g * y * g⁻¹) = (g * (k * y)) * g⁻¹ := by group
       _ = ((k * y) * g) * g⁻¹ := by rw [hx]

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Census
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveB
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveC
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatA.I1416QSporThreeSmall
 
 public section
 
@@ -72,7 +74,7 @@ theorem CompGood.of_mulEquiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] [G
     CompGood (Good := Good) p (σ k) := by
   intro I hI
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   exact hGood _ _ (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective)).symm (h _ hI')
@@ -91,8 +93,8 @@ include hGood in
 theorem five_good (hJ2 : ∀ (T : Type) [Group T], T ≃* NativeSporadic.J2 → Good T)
     (hA5 : Good ↥(alternatingGroup (Fin 5))) (x : ↥GA) (hx : orderOf x = 5) :
     CompGood (Good := Good) 5 x := by
-  have : Finite ↥GA := finite_GA
-  have hG : GOK := Certificates.certificate13670
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
+  have hG : GOK := CertificateChecks.KernelCo1FiveK.globalOK_eq_true
   have hshape : ∀ y : ↥GA, (MRep repD0 (y : GL24) ∨ MRep repD1 (y : GL24) ∨ MRep repZ (y : GL24)) →
       CompGood (Good := Good) 5 y := by
     rintro y (h0 | h1 | h5)
@@ -117,50 +119,30 @@ theorem five_good (hJ2 : ∀ (T : Type) [Group T], T ≃* NativeSporadic.J2 → 
 end Generic
 
 
-theorem co1_model_five (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
-    Finite ↥GA ∧ IsSimpleGroup ↥GA ∧ (∃ a c : ↥GA, a * c ≠ c * a) ∧
-      Nonempty (↥GA ≃* (TauCeti.CFSGIndex.sporadic .Co1).Group) := by
-  have hfin : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
-  have e : CFSG.Blueprint.NativeSporadic.Co1 ≃* ↥GA := co1MatEquiv
-  have hs : IsSimpleGroup ↥GA :=
-    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co1.isSimpleGroup_Co1 e.symm
-  have hpr : ¬ (Nat.card ↥GA).Prime := by rw [card_GA_eq]; norm_num
-  exact ⟨hfin, hs,
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥GA _ hfin hs hpr,
-    ⟨e.symm.trans (hbr .Co1).some⟩⟩
-
-theorem not_isChevSimple_J2 (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge)
-    {T : Type} [Group T] (e : T ≃* NativeSporadic.J2) (q : ℕ) : ¬ IsChevSimple q T := by
-  obtain ⟨-, hc, -⟩ := J2_facts_of_equiv e
-  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  exact CFSG.LocalAnalysis.GLTheoremA.I1416QRows.not_isChevSimple_of_not_lieOrder hb hc
-    (fun d hd => CFSG.LocalAnalysis.GLTheoremA.I1416Rows.OrderDvd604800.lieOrderFormula_ne_604800 hd)
-    (by decide) (by decide) (by decide) q
-
 theorem row_Co1_five (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     CFSG.LocalAnalysis.GLTheoremA.I1416Rows.I1416SporRow .Co1 5 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Co1S.co1_model hbr
   refine @CFSG.LocalAnalysis.GLTheoremA.I1416Rows.row_of_model .Co1 5 ↥GA _ hfin hs hOut b hnc
     fun x hx => ?_
   exact five_good (Good := fun T _ => CFSG.LocalAnalysis.GLTheoremA.I1416Rows.TypeOK 5 T)
     (fun _ _ _ _ e h => CFSG.LocalAnalysis.GLTheoremA.I1416Rows.TypeOK.of_mulEquiv e h)
     (fun _ _ e => CFSG.LocalAnalysis.GLTheoremA.I1416Rows.typeOK_of_not_chev
-      (not_isChevSimple_J2 hb e 2))
+      (RankThree.PartTwo.Sec15.Sylow155R3.k9_not_isChevSimple_J2 hb e 2))
     (CFSG.LocalAnalysis.GLTheoremA.I1416Rows.typeOK_A5 (Or.inr rfl) (MulEquiv.refl _)) x hx
 
 theorem qrow_Co1_five (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     CFSG.LocalAnalysis.GLTheoremA.I1416QRows.I1416QRow .Co1 5 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Co1S.co1_model hbr
   refine @CFSG.LocalAnalysis.GLTheoremA.I1416QRows.qrow_of_model .Co1 5 ↥GA _ hfin hs hOut b hnc
     fun x hx => ?_
   exact five_good (Good := fun T _ => CFSG.LocalAnalysis.GLTheoremA.I1416QRows.QTypeOK 5 T)
     (fun _ _ _ _ e h => CFSG.LocalAnalysis.GLTheoremA.I1416QRows.QTypeOK.of_mulEquiv e h)
     (fun _ _ e => CFSG.LocalAnalysis.GLTheoremA.I1416QRows.qtypeOK_of_not_chev
-      fun q _ _ _ => not_isChevSimple_J2 hb e q)
+      fun q _ _ _ => RankThree.PartTwo.Sec15.Sylow155R3.k9_not_isChevSimple_J2 hb e q)
     (CFSG.LocalAnalysis.GLTheoremA.I1416QRows.qtypeOK_A5 (Or.inr rfl) (MulEquiv.refl _)) x hx
 
 end CFSG.HardMathSupport.Dickson.I271.TabCo1

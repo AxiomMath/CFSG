@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Blueprint.SourceClassicalTransportLinear
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.RankFineAbs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,10 +60,6 @@ theorem trace_nondegenerate {a : K4} (h : ∀ c : K4, Algebra.trace (ZMod 2) K4 
   rw [← mul_assoc, mul_inv_cancel₀ ha, one_mul, hc₀] at this
   exact one_ne_zero this
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 end Field
 
 section Form
@@ -76,7 +73,7 @@ section Form
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Pi.add_apply, CharTwo.add_sq, add_mul])
     (fun c x y => by
-      rcases zmod_two_cases c with rfl | rfl <;> simp)
+      rcases zmod2_cases c with rfl | rfl <;> simp)
     (fun x y₁ y₂ => by
       rw [← map_add]
       congr 1
@@ -84,7 +81,7 @@ section Form
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Pi.add_apply, mul_add])
     (fun c x y => by
-      rcases zmod_two_cases c with rfl | rfl <;> simp)
+      rcases zmod2_cases c with rfl | rfl <;> simp)
 
 variable (n : ℕ)
 

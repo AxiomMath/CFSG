@@ -12,6 +12,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieE
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieStdTwo
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsG2
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem burnsideF4m_F4Two_xi {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   have := hyp.normal
   have hyp4 := hyp.toHypF_4_4g
   obtain ⟨a, K, fK, finK, charK, hscope, hfa, marking, h1, h2⟩ :=
-    burnsideF4gF4Two_chart_F4tw hyp4
+    burnsideF4g_chart_F4tw hyp4
   have ha : a = 0 := by omega
   subst ha
   let := fK
@@ -44,10 +45,10 @@ theorem burnsideF4m_F4Two_xi {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   have hK : Nat.card K = 2 := by simpa using hKa
   have hcen : Subgroup.center ↥(reeGroup K 0) = ⊥ := by
     have := large_Ree_fixed_group_center_trivial 0 K hKa
-    rwa [burnsideF4gF4Two_reeGroup_eq]
-  obtain ⟨q, hq⟩ := burnsideF4gF4Two_exists_quotEquiv hcen
+    rwa [burnsideF4h_ree_reeGroup_eq]
+  obtain ⟨q, hq⟩ := burnsideF4h_ree_exists_quotEquiv hcen
   obtain ⟨Φ, -, hΦ1, hΦ2⟩ := burnsideF4gF4TwoInv_gamma hK hKa
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Ψ0 : ↥(reeGroup K 0) ≃* ↥Gp := q.trans marking
   let Ψ : ↥Gp ≃* ↥twoF4M := Ψ0.symm.trans (e1.trans Φ)
   have hGp : Gp = ⊤ := burnsideF4gF4Two_eq_top hyp4.centralizer_trivial Ψ
@@ -100,7 +101,7 @@ theorem burnsideF4m_F4Two_zbar (hyp : HypF_4_31 .F4tw f Gp M₁ M₂ β ε z) (h
     rw [hGp, top_inf_eq] at hxZ
     exact hxZ
   have hΞZ : Ξ x ∈ ctr (oPPrime 2 twoF4M1) := by
-    rw [← hmap1, burnsideF4gF4TwoInv_oPPrime_map, burnsideF4gF4TwoInv_ctr_map]
+    rw [← hmap1, burnsideF4gF4Inv_oPPrime_map, burnsideF4gSpInv_ctr_map]
     exact Subgroup.mem_map_of_mem _ hxZ'
   rw [burnsideF4gF4TwoInv_twoF4_oPPrime] at hΞZ
   obtain ⟨hΞ1, hΞc⟩ := Subgroup.mem_inf.mp hΞZ

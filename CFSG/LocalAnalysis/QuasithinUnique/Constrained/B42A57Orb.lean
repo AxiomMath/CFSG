@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,13 +102,9 @@ theorem card_modEq_fixed (g : MulAut W) (hg : g ^ 5 = 1) :
     rw [e] at key
     exact key
 
-omit [Finite W] in
-theorem isPGroup_two (hW : ∀ w : W, w * w = 1) : IsPGroup 2 W := fun w =>
-  ⟨1, by simpa [pow_two] using hW w⟩
-
 theorem card_fix_pow (hW : ∀ w : W, w * w = 1) (g : MulAut W) :
     ∃ k j : ℕ, Nat.card W = 2 ^ k ∧ Nat.card (fixSub g) = 2 ^ j ∧ j ≤ k := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := W)).1 (isPGroup_two hW)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := W)).1 (Quasithin.H13.L32A.HeisMod.isPGroup_two hW)
   have hd : Nat.card (fixSub g) ∣ 2 ^ k := hk ▸ Subgroup.card_subgroup_dvd_card (fixSub g)
   obtain ⟨j, hj, hjk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
   exact ⟨k, j, hk, hjk, hj⟩
@@ -165,7 +162,7 @@ theorem card_ge_sixteen_of_order_five (hW : ∀ w : W, w * w = 1) (g : MulAut W)
   by_contra h
   push Not at h
   have h8 : Nat.card W ≤ 8 := by
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := W)).1 (isPGroup_two hW)
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := W)).1 (Quasithin.H13.L32A.HeisMod.isPGroup_two hW)
     have hk4 : k ≤ 3 := by
       by_contra hk'
       push Not at hk'

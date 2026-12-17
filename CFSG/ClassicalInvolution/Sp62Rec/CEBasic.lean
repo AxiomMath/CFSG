@@ -85,7 +85,7 @@ theorem E8ZPkg.oddCoreIn_eq_bot (P : E8ZPkg z e E B T A X)
     rw [P.E_normal k hk] at hmem
     exact hmem
   have hsub : IsSubnormal E (Subgroup.centralizer ({e} : Set G)) :=
-    isSubnormal_of_normal_subgroupOf hEC hn
+    Quasithin.A3.subnormal_of_normal hEC hn
   have hle := oddCoreIn_le_of_isSubnormal hsub
   rw [hodd, le_bot_iff] at hle
   exact hle

@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Blocks.Defs
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,10 +20,6 @@ theorem eq_one_of_pow_prime_pow_eq_one {x : G} {n m : ℕ} (hx : x ^ (p ^ n) = 1
   have hcop : Nat.Coprime (orderOf x) m :=
     Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hx) (Nat.Coprime.pow_left n hmp.symm)
   exact Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one hm)
-
-theorem orderOf_inv_mul_mul (h x : G) : orderOf (h⁻¹ * x * h) = orderOf x := by
-  have h' := MulEquiv.orderOf_eq (MulAut.conj h⁻¹) x
-  rwa [MulAut.conj_apply, inv_inv] at h'
 
 theorem mem_zpowers_of_primary {g a b : G} (hab : a * b = g) (hba : b * a = g)
     (ha : ∃ n : ℕ, orderOf a = p ^ n) (hbp : Nat.Coprime (orderOf b) p) :
@@ -130,13 +127,13 @@ theorem prime_primary_factorization {g : G} (hg : IsOfFinOrder g) (hp : p.Prime)
     have hab' : (h⁻¹ * a * h) * (h⁻¹ * b * h) = h⁻¹ * g * h := by rw [← hab]; group
     have hba' : (h⁻¹ * b * h) * (h⁻¹ * a * h) = h⁻¹ * g * h := by rw [← hba]; group
     have ha' : ∃ n : ℕ, orderOf (h⁻¹ * a * h) = p ^ n := by
-      rw [orderOf_inv_mul_mul]
+      rw [orderOf_conj_inv]
       exact ha
     have hb' : IsOfFinOrder (h⁻¹ * b * h) := by
-      rw [← orderOf_pos_iff, orderOf_inv_mul_mul]
+      rw [← orderOf_pos_iff, orderOf_conj_inv]
       exact hb.orderOf_pos
     have hbp' : Nat.Coprime (orderOf (h⁻¹ * b * h)) p := by
-      rw [orderOf_inv_mul_mul]
+      rw [orderOf_conj_inv]
       exact hbp
     exact ⟨⟨hab', hba', ha', hb', hbp'⟩, fun c d hcd hdc hc _ hdp =>
       primary_unique hcd hdc hc hdp hab' hba' ha' hbp'⟩

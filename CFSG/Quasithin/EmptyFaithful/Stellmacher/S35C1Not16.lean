@@ -25,14 +25,14 @@ theorem card_inter_eq (hS : Sit H M S) {β l δ β' l' δ' : Geo H M} (hβ : vty
     (hl' : l' ∈ nbrs β') (hδ' : l' ∈ nbrs δ') (hne' : δ' ≠ β') :
     Nat.card ↥(Vn β' ⊓ Vn δ') = Nat.card ↥(Vn β ⊓ Vn δ) := by
   obtain ⟨g, rfl, -, rfl⟩ := Std.arc_trans hS hβ hl hδ hne hβ' hl' hδ' hne'
-  rw [Vn_smul, Vn_smul, ← conjSub_inf, card_conjSub]
+  rw [Vn_smul, Vn_smul, ← conjSub_inf, Loc442Q.card_conjSub_eq]
 
 theorem not_card_sixteen (hS : Sit H M S)
     (hCZ : ∀ δ : Geo H M, vtype δ = false → S34.Cb δ = Zv δ)
     {β l δ : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ)
     (hδβ : δ ≠ β) (hcard : Nat.card ↥(Vn β ⊓ Vn δ) = 16) : False := by
   have hA := hS.glob.amalg
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hβ hl
+  have hlt : vtype l = true := S34.cii_vtype_true hβ hl
   have hlβ : β ∈ nbrs l := Std.mem_nbrs_symm.mpr hl
   obtain ⟨α', hc⟩ := exists_critData hA (hS.glob.crit l hlt) hlβ
   let P := critPathOf hc
@@ -79,7 +79,7 @@ theorem not_card_sixteen (hS : Sit H M S)
     rw [inf_eq_left.mpr hle, hcC, hcard'] at h
     omega
   obtain ⟨v, hvZ, hvQ⟩ := Set.not_subset.mp hc.not_le
-  have hvV : v ∈ Vn β := Std.Zv_le_Vn hl hvZ
+  have hvV : v ∈ Vn β := S34.Zv_le_Vn_nbr hl hvZ
   have hvst : v ∈ stab α' := Std.Vn_le_stab_dist hS (by omega) hvV
   have hvm : v ∈ Qv P.γ := Std.Vn_le_Qv_dist hS (by omega) hvV
   have hcomm : ∀ u ∈ Vn α' ⊓ Vn P.δ, ⁅v, u⁆ ∈ S34.Cb α' := by

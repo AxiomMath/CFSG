@@ -2,13 +2,13 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi22Data
-public import CFSG.Sporadic.FischerOddCore.Fi24R2KCheckBase
 public import CFSG.Sporadic.FischerOddCore.Fi22Cent
 public meta import CFSG.Sporadic.FischerOddCore.FischerOuterFi22Data
-public meta import CFSG.Sporadic.FischerOddCore.Fi24R2KCheckBase
 public meta import CFSG.Sporadic.FischerOddCore.Fi22Cent
 public meta import CFSG.Sporadic.FischerOddCore.Fi22Ext
 public import CFSG.Sporadic.FischerOddCore.Fi22Ext
+public import CFSG.Sporadic.FischerOddCore.Fi24R2KCheckInputs
+public meta import CFSG.Sporadic.FischerOddCore.Fi24R2KCheckInputs
 
 public section
 

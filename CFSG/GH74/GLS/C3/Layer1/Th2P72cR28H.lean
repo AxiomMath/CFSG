@@ -4,6 +4,13 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR28G
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR28
 import CFSG.GH74.GLS.C3.Layer1.Th2L83
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -53,7 +60,7 @@ theorem GoodK.conj {K : Subgroup G} {u : G} (h : GoodK K u) (s : G) : GoodK K (s
   have hJ' : IsPCompIn 2 (centralizer ({u} : Set G)) (cj s⁻¹ J) := by
     have h1 := Stage1.Thm2.Recip.isPCompIn_map_conj hJ s⁻¹
     have e : s⁻¹ * (s * u * s⁻¹) * s⁻¹⁻¹ = u := by group
-    rwa [map_conj_centralizer_singleton, e] at h1
+    rwa [map_centralizer_conj, e] at h1
   obtain ⟨e⟩ := hbar
   have hq := h (cj s⁻¹ J) hJ' ⟨(kBarConjEquiv s⁻¹ J).symm.trans e⟩
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv ((MulAut.conj s⁻¹).subgroupMap J).symm hq
@@ -125,7 +132,7 @@ theorem exists_outer_data (hG : C3Hyp G) (h102a : B_ivk_10_2a)
   have haC : a ∈ centralizer ({x} : Set G) := hstd.T_le_C haT
   have haR : a ∉ (T ⊓ K) ⊔ (T ⊓ CxK x K) := by
     intro hR
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute c.PQ.comm hR
+    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm c.PQ.comm hR
     apply hnot
     have hpC : p ∈ centralizer ({x} : Set G) := hstd.T_le_C hp.1
     have hqC : q ∈ centralizer ({x} : Set G) := hq.2.1
@@ -148,7 +155,7 @@ theorem exists_outer_data (hG : C3Hyp G) (h102a : B_ivk_10_2a)
     rw [C3.Layer1.Back.Setup91.inf_pPrimeCoreOf_eq_bot K hstd.T_pGroup, Subgroup.mem_bot] at hkO
     exact Subgroup.mem_bot.2 (Subtype.ext hkO)
   have hPb4 : Nat.card ↥Pb = 4 := by
-    have h1 := C3.Layer1.Thm1.card_eq_card_map_mul_card_inf_ker (QuotientGroup.mk' N) ((T ⊓ K).subgroupOf K)
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (QuotientGroup.mk' N) ((T ⊓ K).subgroupOf K)
     rw [QuotientGroup.ker_mk', hbot, Subgroup.card_bot, mul_one] at h1
     have h2 : Nat.card ↥((T ⊓ K).subgroupOf K) = Nat.card ↥(T ⊓ K) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : T ⊓ K ≤ K)).toEquiv
@@ -223,7 +230,7 @@ theorem Qrank_of_std (hG : C3Hyp G) (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_
       (∀ e ∈ E, e * e = 1) → Nat.card E ≤ 4 := by
   intro E hE hc hs
   have hEA : CFSG.IsElementaryAbelian 2 ↥E :=
-    C3.Layer1.Back.isElementaryAbelian_of_forall (fun u hu v hv => hc u hu v hv) (fun u hu => hs u hu)
+    Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => hc u hu v hv) (fun u hu => hs u hu)
   have h2 := hstd.pRank_le_two_of_le_Q hG hL34 h102 hE
   rw [C3.Layer1.Back.card_eq_two_pow_pRank hEA]
   calc 2 ^ pRank 2 ↥E ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h2
@@ -338,7 +345,7 @@ theorem exists_B0 {x : G} {K T : Subgroup G} (c : Ctx x K T) (hTC : T ≤ centra
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hel : ∀ {z : G}, orderOf z = 2 → CFSG.IsElementaryAbelian 2 ↥(zpowers z) := fun h =>
-    Th2.isElementaryAbelian_zpowers_of_orderOf_two h
+    isElementaryAbelian_zpowers_of_orderOf_two h
   obtain ⟨hPc, hPs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian c.PEA
   obtain ⟨p, hpP, hp1, hwp⟩ := exists_central_p c.P4 hPc hPs hw2 (fun p hp => c.Pn hTC w hwT p hp)
   have ha2' : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact ha2) ha1
@@ -371,7 +378,7 @@ theorem exists_B0 {x : G} {K T : Subgroup G} (c : Ctx x K T) (hTC : T ≤ centra
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hl
       exact (Commute.zpow_right (show Commute k w from mem_centralizer_singleton_iff.1 (hB₁w hk)) m).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hw2' hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hw2' hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (hB₁R (h0 ▸ hz.1)) hwR
   set B₀ : Subgroup G := B₁ ⊔ zpowers w with hB₀
@@ -386,9 +393,9 @@ theorem exists_B0 {x : G} {K T : Subgroup G} (c : Ctx x K T) (hTC : T ≤ centra
     have h4 : (2 : ℕ) ^ 4 = 2 ^ pRank 2 ↥B₀ := by simpa using h
     exact (Nat.pow_right_injective le_rfl h4).le
   refine ⟨B₀, hB₀T, hB₀EA, hrk, ?_, ?_, ?_⟩
-  · exact mem_sup_left (mem_sup_right (mem_sup_left (mem_zpowers a)))
-  · exact mem_sup_left (mem_sup_right (mem_sup_right (mem_zpowers b)))
-  · exact mem_sup_right (mem_zpowers w)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers a)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers b)))
+  · exact Subgroup.mem_sup_right (mem_zpowers w)
 
 theorem exists_pumpup_Q (hG : C3Hyp G) (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) {x y : G}
     {K T S : Subgroup G} (hstd : Th2Std x y K T S) {u : G} (hu : u ∈ T ⊓ CxK x K)
@@ -476,14 +483,14 @@ theorem fus_std (hG : C3Hyp G) (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) {x
       (g⁻¹ * t * g ∈ T ⊓ CxK x K ∧ ¬ GoodK K (g⁻¹ * t * g)) := by
   intro g hu₁Q hGu₁ ht₁T
   have hu₁2 : orderOf (g⁻¹ * x * g) = 2 := by
-    have := orderOf_conj' g⁻¹ x
+    have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ x
     rw [inv_inv] at this
     rw [this]; exact hstd.orderOf_x
   have hterm : IsTwoTerminal x K := hstd.v2ss.isV2Triple.2.1
   have hK' : IsPCompIn 2 (centralizer ({g⁻¹ * x * g} : Set G)) (cj g⁻¹ K) := by
     have h1 := Stage1.Thm2.Recip.isPCompIn_map_conj hstd.comp g⁻¹
     have e : g⁻¹ * x * g⁻¹⁻¹ = g⁻¹ * x * g := by rw [inv_inv]
-    rwa [map_conj_centralizer_singleton, e] at h1
+    rwa [map_centralizer_conj, e] at h1
   have hK'bar : Nonempty (kBar (cj g⁻¹ K) ≃* kBar K) := ⟨(kBarConjEquiv g⁻¹ K).symm⟩
   have hqK' : CFSG.IsQuasisimple ↥(cj g⁻¹ K) := hGu₁ _ hK' hK'bar
   have hqK : CFSG.IsQuasisimple ↥K :=
@@ -508,23 +515,10 @@ theorem fus_std (hG : C3Hyp G) (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) {x
     have hJ' : IsPCompIn 2 (centralizer ({g⁻¹ * t * g} : Set G)) (cj g⁻¹ J) := by
       have h1 := Stage1.Thm2.Recip.isPCompIn_map_conj hJ.2.1.2.2 g⁻¹
       have e : g⁻¹ * t * g⁻¹⁻¹ = g⁻¹ * t * g := by rw [inv_inv]
-      rwa [map_conj_centralizer_singleton, e] at h1
+      rwa [map_centralizer_conj, e] at h1
     obtain ⟨eJ⟩ := hJbar
     have hq := hG₁ (cj g⁻¹ J) hJ' ⟨(kBarConjEquiv g⁻¹ J).symm.trans eJ⟩
     exact hJnq (CFSG.LocalCores.isQuasisimple_of_mulEquiv ((MulAut.conj g⁻¹).subgroupMap J).symm hq)
-
-omit [Finite G] in
-theorem perfect_of_simple_nonabelian [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a) :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    have h1 : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ :=
-      Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    exact commutatorElement_eq_one_iff_mul_comm.1 h1
-  · exact h
 
 theorem exists_setup714 (hG : C3Hyp G) (hL34 : B_gen4_noL34_elem)
     (h102 : B_ivk_10_2) (h102a : B_ivk_10_2a) {x y : G} {K T S : Subgroup G}
@@ -593,7 +587,7 @@ theorem b_row4b_714_of (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2)
   intro G _ _ hG x y K T S hstd hnt hrow hbal B t J hpick hE2 hθ h713
   obtain ⟨a, hS, hfus, hfusC⟩ := exists_setup714 hG hL34 h102 h102a hstd hrow hpick h713
   have : IsSimpleGroup G := hG.kproper.1
-  have hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := perfect_of_simple_nonabelian hG.kproper.2.1
+  have hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := commutator_top_eq_top hG.kproper.2.1
   exact hS.false_of_transfer Stage1.Thm3.Sec5.ig_15_16_ext_thm hperf hstd.sylowS hstd.T_le_S
     hstd.setup.sylowT hfus hfusC
 

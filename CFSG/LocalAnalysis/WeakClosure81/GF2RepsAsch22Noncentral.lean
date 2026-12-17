@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input319
 import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
 import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 namespace CFSG.LocalAnalysis.WeakClosure81.Asch22
 
@@ -360,7 +361,7 @@ theorem pRank_quotient_centralizer_sup_le_two {p : ℕ} (hp : p.Prime) (hp2 : p 
       exists_frattini_quotient_card_eq_pow_le_three hp2 Q hQ hmin D hDne hDexp hDZ hrk'
     have hDp : IsPGroup p D := hQ.to_subgroup D
     obtain ⟨-, hWc, hWp⟩ := CFSG.SectionRank.Ccomm.frattini_quotient_elementary hDp
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hWc hWp hcard
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWc hWp hcard
     exact pRank_quotient_le_two_of_frattiniConjAction hp Q D R hKR hRp e hn3
 
 theorem pRank_quotient_le_two_of_not_le_center {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

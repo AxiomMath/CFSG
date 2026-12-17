@@ -3,16 +3,13 @@ module
 public import CFSG.Quasithin.Background.FixVLattice
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.HatM22
 
 variable {V : Type} [CommGroup V]
-
-theorem mem_fixV_zpowers_iff {g : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 @[expose] def nrm3 (w : MulAut V) (v : V) : V := v * w v * w (w v)
 
@@ -36,7 +33,7 @@ theorem nrm3_eq_one {u : MulAut V} (hu : u ^ 3 = 1) (hfix : fixV (Subgroup.zpowe
     have := congrArg (fun f : MulAut V => f v) hu
     simpa [pow_succ, MulAut.mul_apply] using this
   have hmem : nrm3 u v ∈ fixV (Subgroup.zpowers u) := by
-    rw [mem_fixV_zpowers_iff, nrm3, map_mul, map_mul, h3]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, nrm3, map_mul, map_mul, h3]
     ac_rfl
   rw [hfix, Subgroup.mem_bot] at hmem
   exact hmem
@@ -45,12 +42,12 @@ theorem fixV_zpowers_sq_eq_bot {z : MulAut V} (hz : z ^ 3 = 1)
     (hfix : fixV (Subgroup.zpowers z) = ⊥) : fixV (Subgroup.zpowers (z ^ 2)) = ⊥ := by
   rw [eq_bot_iff]
   intro w hw
-  rw [mem_fixV_zpowers_iff] at hw
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hw
   have hzw : z w = w := by
     have h4 : z = z ^ 2 * z ^ 2 := by
       rw [← pow_add, show 2 + 2 = 3 + 1 from rfl, pow_succ, hz, one_mul]
     rw [h4, MulAut.mul_apply, hw, hw]
-  have : w ∈ fixV (Subgroup.zpowers z) := mem_fixV_zpowers_iff.2 hzw
+  have : w ∈ fixV (Subgroup.zpowers z) := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 hzw
   rwa [hfix] at this
 
 theorem nrm3_pow (hV : ∀ v : V, v * v = 1) {z : MulAut V} (hz : z ^ 3 = 1)
@@ -97,22 +94,13 @@ theorem mem_eigSp_succ {x y z : MulAut V} (hyz : Commute y z) (hxz : Commute x z
     _ = (z ^ (k + 1) * x) v := by rw [(hxz.pow_right (k + 1)).eq]
     _ = (z ^ (k + 1)) (x v) := rfl
 
-theorem conj_eq_of_cube {G : Type*} [Group G] {t s : G} (ht : t * t = 1) (hs : s * s = 1)
-    (h3 : (t * s) ^ 3 = 1) : (t * s) * t * (t * s)⁻¹ = s := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have e : (t * s) * t * (t * s)⁻¹ = (t * s) ^ 3 * s := by
-    rw [mul_inv_rev, hti, hsi]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc, hs, mul_one]
-  rw [e, h3, one_mul]
-
 theorem eigSp_three {y z : MulAut V} (hz : z ^ 3 = 1) : eigSp y z 3 = eigSp y z 0 := by
   ext v
   rw [mem_eigSp, mem_eigSp, hz, pow_zero]
 
 theorem eigSp_zero {y z : MulAut V} : eigSp y z 0 = fixV (Subgroup.zpowers y) := by
   ext v
-  rw [mem_eigSp, mem_fixV_zpowers_iff, pow_zero, MulAut.one_apply]
+  rw [mem_eigSp, Vol2.Ch10.SecB.KL7.mem_fixV_zp, pow_zero, MulAut.one_apply]
 
 section Finite
 
@@ -176,19 +164,14 @@ theorem card_fixV_cube_le (hV : ∀ v : V, v * v = 1) {x y z : MulAut V} (hz : z
   calc Nat.card (E 0) ^ 3 = Nat.card (E 0) * (Nat.card (E 0) * Nat.card (E 0)) := by ring
     _ ≤ Nat.card V := hle
 
-omit [Finite V] in
-theorem index_fixV_conj (g h : MulAut V) :
-    (fixV (Subgroup.zpowers (g * h * g⁻¹))).index = (fixV (Subgroup.zpowers h)).index :=
-  CFSG.Quasithin.FixVLat.index_fixV_zpowers_conj g h
-
 theorem index_fixV_mul_le_sq {t s : MulAut V} (ht : t * t = 1) (hs : s * s = 1)
     (h3 : (t * s) ^ 3 = 1) :
     (fixV (Subgroup.zpowers (t * s))).index ≤ (fixV (Subgroup.zpowers t)).index ^ 2 := by
   have hle : fixV (Subgroup.zpowers t) ⊓ fixV (Subgroup.zpowers s) ≤
       fixV (Subgroup.zpowers (t * s)) := by
     rintro v ⟨hvt, hvs⟩
-    rw [SetLike.mem_coe, mem_fixV_zpowers_iff] at *
-    rw [MulAut.mul_apply, mem_fixV_zpowers_iff.1 hvs, mem_fixV_zpowers_iff.1 hvt]
+    rw [SetLike.mem_coe, Vol2.Ch10.SecB.KL7.mem_fixV_zp] at *
+    rw [MulAut.mul_apply, Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hvs, Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hvt]
   have hss : (fixV (Subgroup.zpowers s)).index = (fixV (Subgroup.zpowers t)).index := by
     rw [← conj_eq_of_cube ht hs h3, index_fixV_conj]
   calc (fixV (Subgroup.zpowers (t * s))).index
@@ -242,7 +225,7 @@ theorem card_le_index_sq_of_inverts {t z : MulAut V} (hz : z ^ 3 = 1)
       calc (z ^ 2) c = z (z c) := by rw [sq]; rfl
         _ = z (z⁻¹ c) := by rw [hzc]
         _ = c := MulAut.apply_inv_self _ _ _
-    have : c ∈ fixV (Subgroup.zpowers (z ^ 2)) := mem_fixV_zpowers_iff.2 h2
+    have : c ∈ fixV (Subgroup.zpowers (z ^ 2)) := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 h2
     rwa [hfix2, Subgroup.mem_bot] at this
   have hinj : Function.Injective (fun p : ↥C × ↥C => (p.1 : V) * z p.2) := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ h
@@ -258,7 +241,7 @@ theorem card_le_index_sq_of_inverts {t z : MulAut V} (hz : z ^ 3 = 1)
     have hzcC : z ((b : V) * (b' : V)⁻¹) ∈ C := by
       rw [hzc]
       exact C.mul_mem a'.2 (C.inv_mem a.2)
-    have hc1 := key _ (mem_fixV_zpowers_iff.1 hcC) (mem_fixV_zpowers_iff.1 hzcC)
+    have hc1 := key _ (Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hcC) (Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hzcC)
     have hbb : (b : V) = b' := mul_inv_eq_one.1 hc1
     have haa : (a : V) = a' := by
       rw [hc1, map_one] at hzc

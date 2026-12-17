@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExc
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExcD4
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcKacCount
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompAlcove
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -39,7 +40,7 @@ theorem rckPairTriD4_holds : RCKPairTriD4 := by
   have hout := not_twistInner_of_twistKind_twoD_exc (Or.inr ⟨hk, h4⟩)
   have h2 := rckTriD4_not_twistInner_two_of_exc hk h4
   have hh : 1 ≤ h := carrierSL_exp_pos S hq
-  have hpL : (p : GGL) ≠ 0 := carrierSL_natCast_ne_zero hp hp2
+  have hpL : (p : GGL) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot _).subset fun γ hγ => isRoot_of_mem_componentRoots hγ
   cases τ with

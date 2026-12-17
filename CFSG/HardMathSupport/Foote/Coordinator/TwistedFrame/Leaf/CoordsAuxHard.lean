@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.LeviNormalForm
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Defs
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public noncomputable section
 

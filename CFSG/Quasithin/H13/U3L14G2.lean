@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Background.B5NonId
 public import CFSG.Quasithin.H13.A7Nat1238NQBase
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.Recognition.HSTypeModels
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Quasithin.H13.StatementsFSU
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -31,7 +35,7 @@ theorem eq_of_irrPlus {K W I : Subgroup G} [IsMulCommutative ↥W]
   obtain ⟨-, -, hcomm, hsec⟩ := hirr
   set Kp := autOn K W with hKp
   set I' := I.subgroupOf W with hI'
-  have hmap := map_commV_autOn hKW
+  have hmap := NQRigid.commV_autOn_map hKW
   have hIWK : I ≤ ⁅W, K⁆ := hIK ▸ commutator_mono hIW le_rfl
   have hI'le : I' ≤ commV Kp := by
     intro x hx
@@ -41,9 +45,9 @@ theorem eq_of_irrPlus {K W I : Subgroup G} [IsMulCommutative ↥W]
     exact this ▸ hy
   have hI'inv : XMod.IsInv ↥Kp I' := by
     intro σ x hx
-    obtain ⟨⟨g, hgN⟩, hgK, hσ⟩ := Setup.mem_autOn_iff.1 σ.2
+    obtain ⟨⟨g, hgN⟩, hgK, hσ⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 σ.2
     show (((σ : MulAut ↥W) x : ↥W) : G) ∈ I
-    rw [← hσ, coe_conjAct_apply]
+    rw [← hσ, Ch4.G2Ru.conjAct_apply_coe]
     exact (mem_normalizer_iff.mp (hKI hgK) x).mp hx
   have hJinv : XMod.IsInv ↥Kp (I' ⊔ XMod.fixed ↥Kp (commV Kp)) :=
     hI'inv.sup (XMod.isInv_fixed _)
@@ -59,7 +63,7 @@ theorem eq_of_irrPlus {K W I : Subgroup G} [IsMulCommutative ↥W]
       have := congrArg Subtype.val hfix
       rwa [show ((⟨conjAct W ⟨k, hKW hk⟩, conjAct_mem_autOn hKW hk⟩ : ↥Kp) •
         (⟨i, hIW hi⟩ : ↥W) : ↥W) = conjAct W ⟨k, hKW hk⟩ ⟨i, hIW hi⟩ from rfl,
-        coe_conjAct_apply] at this
+        Ch4.G2Ru.conjAct_apply_coe] at this
     rw [mem_bot, commutatorElement_def]
     calc i * k * i⁻¹ * k⁻¹ = i * (k * i * k⁻¹)⁻¹ := by group
       _ = 1 := by rw [h1]; group
@@ -119,7 +123,7 @@ theorem card_autOn_le_card_quot {K W : Subgroup G}
     (hKW : K ≤ normalizer (W : Set G)) (hO : pCoreOf 2 K ≤ centralizer (W : Set G)) :
     Nat.card (autOn K W) ≤ Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [card_autOn_eq_relIndex hKW]
+  rw [AutOn.card_autOn_eq_relIndex hKW]
   have h1 : (K ⊓ centralizer (W : Set G)).relIndex K ∣ (pCoreOf 2 K).relIndex K :=
     relIndex_dvd_of_le_left K (le_inf (LieType.BorelTits.pCoreOf_le 2 K) hO)
   have h2 : (pCoreOf 2 K).relIndex K = Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
@@ -136,7 +140,7 @@ theorem card_autOn_le_card_quot {K W : Subgroup G}
 theorem card_statedSL_gt (n : ℕ) (hn : n = 4 ∨ n = 5) :
     6048 < Nat.card ↥(Assembly.LowTwoRank.StatedSL n (ZMod 2)) := by
   rw [← Nat.card_congr (Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n (ZMod 2)).toEquiv,
-    HSType.card_SL_zmod_two_eq_card_GL, Matrix.card_GL_field, ZMod.card]
+    card_SL_zmod_two, Matrix.card_GL_field, ZMod.card]
   rcases hn with rfl | rfl <;> decide
 
 theorem not_case1iii_iv {V : Type} [CommGroup V] [Finite V] {J L : Subgroup (MulAut V)}
@@ -198,7 +202,7 @@ theorem stepG (h1332 : Stmt13_3_2) (hC58 : TheoremC58) (h317 : AS317Sylow) (h56 
   have hcard : Nat.card (autOn K W) ≤ 6048 :=
     (card_autOn_le_card_quot hKW hO).trans (card_le_of_qt13Five h5)
   obtain ⟨hn3, hn4⟩ := not_case1iii_iv (J := ffJ (autOn (K ⊔ T) W)) hcard
-  have hmap := map_commV_autOn hKW
+  have hmap := NQRigid.commV_autOn_map hKW
   rcases hcase with h1i | h1ii | h1iii | h1iv
   ·
     have hWK : ⁅W, K⁆ = I := eq_of_irrPlus hKW h1i.1 hI.1 hI.2.2.1 hI.2.2.2.1 hI.2.1
@@ -225,7 +229,7 @@ theorem stepG (h1332 : Stmt13_3_2) (hC58 : TheoremC58) (h317 : AS317Sylow) (h56 
         rfl
       have h2 : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 60 := by
         rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq
-          ((A3.pCore_eq_openCore 2 ↥K).trans hφk.symm)).trans
+          ((Open.pCore_eq_pCore 2 ↥K).trans hφk.symm)).trans
           (QuotientGroup.quotientKerEquivOfSurjective φ hφs)).toEquiv,
           nat_card_alternatingGroup, Nat.card_fin]
         rfl
@@ -278,9 +282,9 @@ theorem stepG (h1332 : Stmt13_3_2) (hC58 : TheoremC58) (h317 : AS317Sylow) (h56 
     have hvW : v ∈ W := (Subgroup.le_normalizer_iff_commutator_le_left.mp hKW) hvWK
     have hmem : (⟨v, hvW⟩ : ↥W) ∈ fixV (autOn K W) ⊓ commV (autOn K W) := by
       refine mem_inf.mpr ⟨mem_fixV.2 fun σ hσ => ?_, ?_⟩
-      · obtain ⟨⟨g, hgN⟩, hgK, rfl⟩ := Setup.mem_autOn_iff.1 hσ
+      · obtain ⟨⟨g, hgN⟩, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hσ
         apply Subtype.ext
-        rw [coe_conjAct_apply]
+        rw [Ch4.G2Ru.conjAct_apply_coe]
         have := (mem_centralizer_iff.mp hvK) g hgK
         calc g * v * g⁻¹ = v * g * g⁻¹ := by rw [this]
           _ = v := by group

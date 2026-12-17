@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.OddCore.CentGlue
 public import Certificates.Kernel.J3Dc.Final
 public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Sporadic.SmallOddCore.J3CheckInputs
+import CFSG.Shared.Certificates.Kernel.Census.J3.Text
 
 public section
 
@@ -32,19 +33,8 @@ theorem pg_eq {l : Nat} (hl : l < 2) : j3PGTbls[l]! = tabT (unpack 6156 13 (J3S.
 theorem idT_eq : idT 6156 = tabT (unpack 6156 13 (pidn 6156 13)) := by
   rw [idT_tabT, idA_eq cn.1]
 
-theorem strictN_id (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem pows (X : Nat) : Pows 6156 13 X (ppw 6156 13 X) :=
-  ⟨rfl, fun e => strictN_id (ppw 6156 13 X e) (fun q => pcomp 6156 13 (mask 13) X q)⟩
-
 theorem perm_t : permOK 6156 (j3CentTbl 21) = true :=
   List.all_eq_true.1 j3_permOK_all 21 (List.mem_range.2 (by norm_num))
-
-theorem not_of_bIf {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h Bool.false_ne_true
 
 theorem foldl_pg {n w : Nat} {gs : Array Table} {S : Nat → Nat} :
     ∀ (wd : List Nat) (acc : Nat), canonK n w (mask w) (n * w) acc = true →

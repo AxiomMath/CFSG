@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SpinCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -55,7 +57,7 @@ theorem rowB : RowB := by
     ⟨hq, card_center_eq_two_of_spinOdd h5 hq hZ hZne hlie, hlie⟩
   obtain ⟨z, hz2, hZz, u, J₁, J₂, hu2, huZ, hJ₁, hJ₂, hs₁, hs₂, hc₁, hc₂⟩ :=
     lemma412_of_isCoverOf h5 hcov
-  have htz : t = z := (eq_one_or_eq_of_mem_zpowers hz2 (hZz ▸ htZ)).resolve_left ht1
+  have htz : t = z := (ProperTwoGeneratedCore.involution_zpowers_elements hz2 (hZz ▸ htZ)).resolve_left ht1
   subst htz
   have hu1 : u ≠ 1 := fun h => by rw [h, orderOf_one] at hu2; exact absurd hu2 (by norm_num)
   have huu : u * u = 1 := by rw [← sq, ← hu2, pow_orderOf_eq_one]
@@ -79,7 +81,7 @@ theorem rowB : RowB := by
       rw [show u = t⁻¹ from eq_inv_of_mul_eq_one_left h2]
       exact inv_mem htZ)
     have hw2 : orderOf (u * t) = 2 := orderOf_eq_prime (by rw [sq, hw]) hw1
-    rcases eq_one_or_eq_of_mem_zpowers hw2 h1 with h2 | h2
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hw2 h1 with h2 | h2
     · exact hu1 h2
     · exact ht1 (mul_left_cancel (h2.symm.trans (mul_one u).symm))
   refine ⟨u, hu2, not_mem_fusionZStar hq ht huZ, J₁, J₂, hJ₁, hJ₂, hne, mem_of hc₁,

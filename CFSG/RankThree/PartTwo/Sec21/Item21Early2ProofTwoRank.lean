@@ -6,15 +6,8 @@ public import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
 public import Certificates.Certificate8093
 public import Certificates.Certificate8095
 public import Certificates.Certificate6103
-public import Certificates.Certificate15042
-public import Certificates.Certificate15043
 public import Certificates.Certificate8023
-public import Certificates.Certificate2082
-public import Certificates.Certificate2168
-public import Certificates.Certificate2177
 public import Certificates.Certificate3084
-public import Certificates.Certificate3017
-public import Certificates.Certificate9123
 public import Certificates.Certificate9215
 public import Certificates.Certificate9250
 public import Certificates.Certificate9251
@@ -63,21 +56,23 @@ public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModels
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
-public import CFSG.Sporadic.Presentation.M24Exact
-public import Certificates.Certificate3168
 import CFSG.Certificates.CentralKernel
 import CFSG.Certificates.CosetTableWalkC
 import CFSG.Certificates.FusionF2
 import CFSG.Certificates.WordSubgroupHom
 import CFSG.RankThree.PartTwo.Sec14.Item145Bot
 import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
-import Certificates.Certificate8026Base
+import Certificates.Kernel.CosetJ.J4
+public import CFSG.Sporadic.Recognition.J4MultiplierInputs
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.GLQ.J4TwoRankInputs
+public import CFSG.Sporadic.Schreier.J4SOrbitsBase
+public meta import CFSG.Sporadic.Schreier.J4SOrbitsBase
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -117,7 +112,7 @@ theorem twoRankGood_of_e8Datum {S : Type} [Group S] {a₁ a₂ a₃ n : S}
     (h : Sec4.Census.DoubleCoverLift.E8Datum a₁ a₂ a₃ n) : TwoRankGood S := by
   intro J _ _ _ _ ⟨e⟩
   rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact Sec13.three_le_pRank_of_e8Datum (quotMap_surjective e) (quotMap_ker e).le h
+  exact EvenSporadicStandard.HSStd.PumpT.three_le_pRank_of_e8Datum (quotMap_surjective e) (quotMap_ker e).le h
 
 theorem twoRankGood_of_e16Datum {S : Type} [Group S] {a₁ a₂ a₃ a₄ n : S}
     (h : Sec4.Census.SporadicTwoCover.E16Datum a₁ a₂ a₃ a₄ n) : TwoRankGood S := by
@@ -457,7 +452,7 @@ theorem twoRankGood_projSL_three {n : ℕ} (hn : 2 ≤ n) :
   · have h2n := Sec17.HeadProof.two_mul_le_pRank_projSL_three (K := GaloisField 2 n) (p := 2) hK
     have : Finite (projSL 3 (GaloisField 2 n)) := Finite.of_equiv J
       ((quotCenterEquivOfBot hbot).symm.trans e).toEquiv
-    rw [CFSG.RankThree.PartTwo.pRank_congr_mulEquiv one_lt_two
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv one_lt_two
       ((quotCenterEquivOfBot hbot).symm.trans e)]
     omega
   · have hZnt : Nontrivial (Subgroup.center J) := (Subgroup.nontrivial_iff_ne_bot _).mpr hbot
@@ -539,8 +534,8 @@ theorem not_isTwoCover_J4
     (J : Type) [Group J] [Finite J] : ¬ Sec4.Census.IsTwoCover J NativeSporadic.J4 :=
   Sec4.Census.SporadicTwoCover.not_isTwoCover_of_noPerfectDoubleCover
     (CFSG.Sporadic.Recognition.J4Multiplier.noPerfectDoubleCover_J4
-      CFSG.ComponentClassification.RankTwoSporadic.J4.j4_foxCert
-      CFSG.ComponentClassification.RankTwoSporadic.J4.j4_formCert)
+      CertificateChecks.KernelCosetJ.J4.foxCert
+      CertificateChecks.KernelCosetJ.J4.formCert)
 
 end Item21Early2Proof
 

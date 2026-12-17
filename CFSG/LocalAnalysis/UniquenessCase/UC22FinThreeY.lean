@@ -11,7 +11,6 @@ import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -82,7 +81,7 @@ theorem opp_mem_calC {M V X : Subgroup G} (hVM : M ≤ normalizer (V : Set G)) (
   set C := M ⊓ centralizer (V : Set G) with hC
   set Y := Opp p X with hY
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hYX : Y ≤ X := PartTwo.s13_Bar13_opp_le p X
+  have hYX : Y ≤ X := F09.opp_le_self p X
   have hXY : X ≤ normalizer (Y : Set G) := by
     have hc := PartTwo.s13_Bar13_opp_conjInv p (M := X) (X := X)
       fun a ha b hb => X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)

@@ -37,7 +37,7 @@ theorem Tg_isSylow : ∃ S : Sylow 2 Mns, (S : Subgroup Mns) = Tg := by
   refine ⟨Sylow.ofCard Tg ?_, rfl⟩
   rw [card_Tg, card_Mns]
   rw [show (11520 : ℕ) = 2 ^ 8 * 45 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
+    add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 

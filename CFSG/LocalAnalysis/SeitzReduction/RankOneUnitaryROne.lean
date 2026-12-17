@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryRScalar
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryRegular
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernelCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -85,18 +87,18 @@ theorem sup_le_u3R₁_of_card_sylow (h : U3Start G L f t T)
     refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun a ha => ?_)
     exact (mem_centralizer_iff.mp (hAC ha) x hx).symm
   have htT : t ∈ centralizer (szT₁ L T : Set G) := h.mem_centralizer_szT₁
-  refine sup_le (fun y hy => ⟨hT₁C (mem_sup_left hy), ?_, Subgroup.le_normalizer hy, ?_⟩)
-    (zpowers_le.mpr ⟨hT₁C (mem_sup_right (mem_zpowers t)), ?_,
+  refine sup_le (fun y hy => ⟨hT₁C (Subgroup.mem_sup_left hy), ?_, Subgroup.le_normalizer hy, ?_⟩)
+    (zpowers_le.mpr ⟨hT₁C (Subgroup.mem_sup_right (mem_zpowers t)), ?_,
       centralizer_le_normalizer _ htT, fun y hy => ?_⟩)
   · exact mem_centralizer_iff.mpr fun a ha =>
-      (mem_centralizer_iff.mp (hAC (szA₁_le_szA L T t ha)) y (mem_sup_left hy)).symm
+      (mem_centralizer_iff.mp (hAC (szA₁_le_szA L T t ha)) y (Subgroup.mem_sup_left hy)).symm
   · intro z hz
     rw [hcomm]
     have e : z⁻¹ * (y * z * y⁻¹) = ⁅z⁻¹, y⁆ := by rw [commutatorElement_def]; group
     rw [e]
     exact commutator_mem_commutator (inv_mem hz) hy
   · exact mem_centralizer_iff.mpr fun a ha =>
-      (mem_centralizer_iff.mp (hAC (szA₁_le_szA L T t ha)) t (mem_sup_right (mem_zpowers t))).symm
+      (mem_centralizer_iff.mp (hAC (szA₁_le_szA L T t ha)) t (Subgroup.mem_sup_right (mem_zpowers t))).symm
   · rw [(mem_centralizer_iff.mp htT y hy).symm, mul_inv_cancel_right, inv_mul_cancel]
     exact one_mem _
 
@@ -358,7 +360,7 @@ theorem isSylowOf_sup_u3R₁_of_card_sylow (h : U3Start G L f t T)
       exact inf_le_inf_left _ h.le
     · exact le_inf (h.sup_le_u3R₁_of_card_sylow hS2)
         (sup_le (szT₁_le_left L T) (zpowers_le.mpr htT))
-  have hcard := CFSG.ShultStronglyClosedTI.LinearChain.card_sup_mul_card_inf_of_le_normalizer hTnR
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hTnR
   rw [hinf, h.card_szT₁_sup_of_card_sylow hS2, h.card_u3R₁_of_card_sylow hS2] at hcard
   have hsup : Nat.card (T ⊔ R₁ : Subgroup G) = 2 ^ f * Nat.card T := by
     have hpos : 0 < 2 * (2 ^ f) ^ 3 := by positivity

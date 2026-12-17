@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzC
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerA6
 public import Certificates.Certificate12622
 public import Certificates.Certificate12624
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -21,11 +24,6 @@ section Main
 
 
 set_option linter.unusedSectionVars false
-
-theorem tabJ3_D_le : closure (Set.range j3tD) ≤ j3P := by
-  rw [closure_le]
-  rintro _ ⟨i, rfl⟩
-  exact j3tD_mem i
 
 theorem tabJ3_g_conj : j3tGPerm * j3tXA * j3tGPerm⁻¹ = j3tXA ^ 2 := by
   have hG : validA 6156 j3tG = true := by
@@ -58,8 +56,8 @@ theorem tabJ3_g_normalizes (x : Equiv.Perm (Fin 6156)) :
   have hCσ : (centralizer ({j3tXA} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P).map
       (MulAut.conj j3tGPerm).toMonoidHom =
         centralizer ({j3tXA} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P := by
-    rw [Subgroup.map_inf_eq _ _ _ hinj, map_conj_eq_of_mem j3tGPerm_mem, ← centralizer_conj_map',
-      tabJ3_g_conj, CFSG.Quasithin.Kleidman.centralizer_pow_eq hA3 (Or.inr rfl)]
+    rw [Subgroup.map_inf_eq _ _ _ hinj, map_conj_self_of_mem j3tGPerm_mem, ← Assembly.Dichotomy.centralizer_conj_eq,
+      tabJ3_g_conj, centralizer_pow_eq_of_pow_three hA3 (Or.inr rfl)]
   have hDσ : (closure (Set.range j3tD)).map (MulAut.conj j3tGPerm).toMonoidHom =
       closure (Set.range j3tD) := by
     calc (closure (Set.range j3tD)).map (MulAut.conj j3tGPerm).toMonoidHom
@@ -80,22 +78,9 @@ noncomputable abbrev tabJ3U : Equiv.Perm (Fin 6156) := evalW j3tD j3tWu
 
 noncomputable abbrev tabJ3V : Equiv.Perm (Fin 6156) := evalW j3tD j3tWv
 
-theorem tabJ3_evalW_mem {m : ℕ} {G : Type*} [Group G] (g : Fin m → G)
-    (w : List (Fin m × Bool)) : evalW g w ∈ closure (Set.range g) := by
-  induction w with
-  | nil => exact Subgroup.one_mem _
-  | cons x w ih =>
-    have : evalW g (x :: w) = (cond x.2 (g x.1) (g x.1)⁻¹) * evalW g w := by
-      simp [CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW]
-    rw [this]
-    refine Subgroup.mul_mem _ ?_ ih
-    cases x.2
-    · exact Subgroup.inv_mem _ (Subgroup.subset_closure ⟨x.1, rfl⟩)
-    · exact Subgroup.subset_closure ⟨x.1, rfl⟩
+theorem tabJ3U_mem : tabJ3U ∈ closure (Set.range j3tD) := Sec8.Hering611.J3T.evalW_mem_range_closure _ _
 
-theorem tabJ3U_mem : tabJ3U ∈ closure (Set.range j3tD) := tabJ3_evalW_mem _ _
-
-theorem tabJ3V_mem : tabJ3V ∈ closure (Set.range j3tD) := tabJ3_evalW_mem _ _
+theorem tabJ3V_mem : tabJ3V ∈ closure (Set.range j3tD) := Sec8.Hering611.J3T.evalW_mem_range_closure _ _
 
 theorem tabJ3U_pow : tabJ3U ^ 3 = 1 :=
   (eqA_iff (rep_powArr (rep_evalWA_j3tD j3tWu) 3) rep_idA).1
@@ -259,10 +244,10 @@ theorem centShapeSplit_j3P : CentShapeSplit 3 ↥j3P := by
     rcases hc with rfl | rfl
     · refine splitShapeAt_j3A y ?_
       rw [hy]
-      exact CFSG.Quasithin.Kleidman.centralizer_pow_eq (j3tReps_spec (c := 0) (by norm_num)).2 he
+      exact centralizer_pow_eq_of_pow_three (j3tReps_spec (c := 0) (by norm_num)).2 he
     · refine splitShapeAt_j3B y ?_
       rw [hy]
-      exact CFSG.Quasithin.Kleidman.centralizer_pow_eq (j3tReps_spec (c := 1) (by norm_num)).2 he
+      exact centralizer_pow_eq_of_pow_three (j3tReps_spec (c := 1) (by norm_num)).2 he
   have hconj := SplitShapeAt.conj Nat.prime_three K₀ hshape
   have hk : K₀ * y * K₀⁻¹ = k := by
     simp only [y]

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4VIn
 public import CFSG.Quasithin.Background.SQTKQuotTwo
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CenterlessCover
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,7 +57,7 @@ theorem kg614FiveL2_of (hcat : CatalogStepFact) : KG614FiveL2 := by
     show Ψ (quotCenterAut614 (ModO2 K) (actModO2_614 K ⟨k, Subgroup.le_normalizer hk⟩)) = _
     rw [actModO2_614_of_mem K hk, quotCenterAut614_conj]
     show (pGammaL2EquivMulAut614 F hKo hcard hFcard).symm (MulAut.congr ϕ (MulAut.conj _)) = _
-    rw [mulAut_congr_conj614, pGammaL2EquivMulAut614_symm_conj]
+    rw [congr_conj_eq, pGammaL2EquivMulAut614_symm_conj]
   have hσKN : ∀ k (hk : k ∈ K), σ ⟨k, Subgroup.le_normalizer hk⟩ ∈ N := fun k hk => by
     rw [hσK k hk]
     exact ⟨_, rfl⟩
@@ -179,7 +180,7 @@ theorem kg614FiveL2_of (hcat : CatalogStepFact) : KG614FiveL2 := by
     rw [hFcard]
     exact hp7.trans (Nat.le_self_pow (by omega) p)
   have hSQ : SQTKGroup (ModO2 K) := by
-    have h1 := InternalSec.sqtkGroup_subgroup hH (K.subgroupOf H)
+    have h1 := SBd19F.sqtkGroup_subgroup hH (K.subgroupOf H)
     have h2 : SQTKGroup ↥K :=
       sqtkGroup_of_mulEquiv614 h1 (Subgroup.subgroupOfEquivOfLe (le_of_mem_cComp hK))
     exact sqtkGroup_quotient_of_isPGroup_two h2 (CFSG.pCore 2 ↥K) CFSG.pCore_isPGroup

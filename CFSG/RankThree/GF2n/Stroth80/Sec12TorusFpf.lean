@@ -46,7 +46,7 @@ theorem Ctx.mem_Q_of_torus_comm_mem (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z
   have hyQB : ∀ w ∈ QB B, y * w * y⁻¹ ∈ QB B := by
     intro w hw
     have h1 : QB B = conjSubgroup y (QB B) := by
-      rw [← QB_conj, conjSubgroup_eq_self_iff.mpr hyB]
+      rw [← QB_conj, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hyB]
     rw [h1]
     exact mem_conjSubgroup.mpr (by
       have e : y⁻¹ * (y * w * y⁻¹) * y = w := by group

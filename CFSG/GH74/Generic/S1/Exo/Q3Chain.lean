@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.Exo.Q3Blocks
 public import CFSG.GH74.Generic.S1.Exo.Q3Norm
 public import CFSG.GH74.Generic.S1.Exo.Q3Perf
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -32,7 +33,7 @@ theorem range_ι_eq {x : G} (D : LayerData x (StatedSL 4 F)) :
 theorem blkA3_normalized {x c : G} (D : LayerData x (StatedSL 4 F)) (hF : Nat.card F = 3)
     (hDc : D.ι (linZ0 F) = c) (s : ↥(StatedSL 4 F)) (hs : D.ι s * c = c * D.ι s) :
     ∀ j ∈ blkA3 D, D.ι s * j * (D.ι s)⁻¹ ∈ blkA3 D := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   have hcomm : s * linZ0 F = linZ0 F * s := by
     apply D.ι_injective
     rw [map_mul, map_mul, hDc]
@@ -47,7 +48,7 @@ theorem blkA3_normalized {x c : G} (D : LayerData x (StatedSL 4 F)) (hF : Nat.ca
 theorem blkB3_normalized {x c : G} (D : LayerData x (StatedSL 4 F)) (hF : Nat.card F = 3)
     (hDc : D.ι (linZ0 F) = c) (s : ↥(StatedSL 4 F)) (hs : D.ι s * c = c * D.ι s) :
     ∀ j ∈ blkB3 D, D.ι s * j * (D.ι s)⁻¹ ∈ blkB3 D := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   have hcomm : s * linZ0 F = linZ0 F * s := by
     apply D.ι_injective
     rw [map_mul, map_mul, hDc]
@@ -70,7 +71,7 @@ theorem subnormal_of_normalized {x c : G} (D : LayerData x (StatedSL 4 F)) (hxc 
   have hn := D.normal
   set C : Subgroup G := centralizer ({c} : Set G) with hC
   set Rg : Subgroup G := D.ι.range ⊓ C with hRg
-  refine isSubnormal_subgroupOf_of_two_step (J := J.subgroupOf C) (R := Rg.subgroupOf C) (fun j hj => ?_) ?_ ?_
+  refine isSubnormal_of_chain (J := J.subgroupOf C) (M₁ := Rg.subgroupOf C) (fun j hj => ?_) ?_ ?_
   · exact ⟨hJr hj, hJc hj⟩
   · intro r hr j hj
     have hr' : (r : G) ∈ Rg := hr
@@ -110,7 +111,7 @@ theorem subnormal_of_normalized {x c : G} (D : LayerData x (StatedSL 4 F)) (hxc 
 
 theorem resCent_eq_bot_q3 {x c : G} (D : LayerData x (StatedSL 4 F)) (hF : Nat.card F = 3)
     (hDc : D.ι (linZ0 F) = c) : resCent ({x, c} : Set G) = ⊥ := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   set P : Subgroup G := resCent ({x, c} : Set G) with hP
   have hPperf : ⁅P, P⁆ = P := resCent_perfect _
   have hPC : P ≤ centralizer ({x, c} : Set G) := resCent_le _

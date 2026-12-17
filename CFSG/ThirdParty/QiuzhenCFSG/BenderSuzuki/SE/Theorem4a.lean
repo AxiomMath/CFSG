@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section7Final
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -31,29 +32,7 @@ universe u
 set_option maxHeartbeats 1000000
 set_option synthInstance.maxHeartbeats 1000000
 
-private theorem exists_two_distinct_nontrivial_of_card_four
-    {A : Type*} [Group A] [Finite A] (hcard : Nat.card A = 4) :
-    ∃ a b : A, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  let : Fintype A := Fintype.ofFinite A
-  have hcardF : Fintype.card A = 4 := by
-    simpa [Nat.card_eq_fintype_card] using hcard
-  have htwo_lt : 2 < Fintype.card A := by omega
-  rcases Fintype.two_lt_card_iff.mp htwo_lt with
-    ⟨a, b, c, hab, hac, hbc⟩
-  by_cases ha : a = 1
-  · by_cases hb : b = 1
-    · exact False.elim (hab (ha.trans hb.symm))
-    · by_cases hc : c = 1
-      · exact False.elim (hac (ha.trans hc.symm))
-      · exact ⟨b, c, hb, hc, hbc⟩
-  · by_cases hb : b = 1
-    · by_cases hc : c = 1
-      · exact False.elim (hbc (hb.trans hc.symm))
-      · exact ⟨a, c, ha, hc, hac⟩
-    · exact ⟨a, b, ha, hb, hab⟩
-
-private theorem exists_two_distinct_involutions_in_base
+public theorem exists_two_distinct_involutions_in_base
     {X : Type*} [Group X] [Finite X] {M : Subgroup X}
     (hrank : TwoRankAtLeastTwo (involutionCore M)) :
     ∃ z s : X, z ∈ M ∧ IsInvolution z ∧ s ∈ M ∧
@@ -61,7 +40,7 @@ private theorem exists_two_distinct_involutions_in_base
   obtain ⟨E, hEcard, hEsq⟩ :=
     TwoRankAtLeastTwo.exists_subgroup hrank
   obtain ⟨a, b, ha, hb, hab⟩ :=
-    exists_two_distinct_nontrivial_of_card_four hEcard
+    exists_two_ne_one_of_card_eq_four hEcard
   let z : X := (((a : E) : involutionCore M) : M)
   let s : X := (((b : E) : involutionCore M) : M)
   have hzM : z ∈ M := ((a : involutionCore M) : M).property
@@ -98,15 +77,6 @@ private theorem exists_two_distinct_involutions_in_base
     apply Subtype.ext
     exact h
   exact ⟨z, s, hzM, hz, hsM, hs, hzs⟩
-
-/-- Rank at least two in the involution core supplies two distinct ambient
-involutions in the base subgroup. -/
-public theorem exists_two_distinct_involutions_in_involutionCore
-    {X : Type*} [Group X] [Finite X] {M : Subgroup X}
-    (hrank : TwoRankAtLeastTwo (involutionCore M)) :
-    ∃ z s : X, z ∈ M ∧ IsInvolution z ∧ s ∈ M ∧
-      IsInvolution s ∧ z ≠ s :=
-  exists_two_distinct_involutions_in_base hrank
 
 private theorem exists_involution_one_lt_theorem4bM
     {X : Type*} [Group X] [Finite X] {M : Subgroup X}
@@ -220,7 +190,7 @@ private theorem base_stabilizer_transitive_of_twoTransitive
     (c := (QuotientGroup.mk 1 : conjugateCosetSpace M))
     (d := beta) halpha.symm hbeta.symm
   have hgM : g ∈ M := by
-    rw [← baseCoset_stabilizer (X := X) M]
+    rw [← MulAction.stabilizer_quotient (G := X) M]
     exact MulAction.mem_stabilizer_iff.mpr hgbase
   exact ⟨⟨g, hgM⟩, by simpa using hgalpha⟩
 

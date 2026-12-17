@@ -47,7 +47,7 @@ private def a11t6_sig : Fin 6 ≃ Fin 3 ⊕ Fin 3 := (finSumFinEquiv (m := 3) (n
 
 @[simp] private lemma a11t6_sig_five : a11t6_sig (5 : Fin 6) = Sum.inr (2 : Fin 3) := by decide
 
-private lemma a11t6_det_Om : Om.det = 1 := by
+public lemma a11t6_det_Om : Om.det = 1 := by
   rw [Matrix.det_fin_three]
   simp [Om]
 

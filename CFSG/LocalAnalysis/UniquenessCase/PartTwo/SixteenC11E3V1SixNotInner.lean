@@ -10,20 +10,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Quasithin.G6 CFSG.Open Subgroup Equiv
 open CFSG.Quasithin.H13.VolI
 
-private theorem s1611e3_permAct_allOnes (n : ℕ) (σ : Perm (Fin n)) :
-    permAct n σ (allOnes n) = allOnes n := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [permAct_apply]
-  rfl
-
-private theorem s1611e3_coreAct_sixZ (σ : Perm (Fin 6)) :
-    coreAct 6 σ sixZ = sixZ := by
-  apply Subtype.ext
-  rw [coreAct_coe]
-  exact s1611e3_permAct_allOnes 6 σ
-
-private theorem s1611e3_coreAct_zpowers_sixZ (σ : Perm (Fin 6)) {x : SixE6}
+public theorem s1611e3_coreAct_zpowers_sixZ (σ : Perm (Fin 6)) {x : SixE6}
     (hx : x ∈ Subgroup.zpowers sixZ) : coreAct 6 σ x = x := by
   obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.1 hx
   rw [← hz, map_zpow, s1611e3_coreAct_sixZ]

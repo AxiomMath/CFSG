@@ -26,9 +26,6 @@ end Member
 
 variable {X : Type} [Group X]
 
-theorem not_three_dvd_of_dvd {n : ℕ} (h : Nat.card (Outer X) ∣ n) (hn : ¬ 3 ∣ n) :
-    ¬ 3 ∣ Nat.card (Outer X) := fun h3 => hn (h3.trans h)
-
 theorem not_three_dvd_of_le_two [Finite X] (h : Nat.card (Outer X) ≤ 2) :
     ¬ 3 ∣ Nat.card (Outer X) :=
   Quasithin.A318P.not_dvd_outer_of_card_le_two h Nat.prime_three (by norm_num)
@@ -117,7 +114,7 @@ theorem not_three_dvd_psp_three {n : ℕ} (h : StatedClassicalModel X .PSp n 3 1
 
 theorem not_three_dvd_g2_three (h : LieModel X .G2 0 3 1) : ¬ 3 ∣ Nat.card (Outer X) := by
   obtain ⟨-, hm⟩ :=
-    Q5G2D4.chevalleyExceptionalModel_of_lieModel h (by decide) (by decide) (by decide)
+    LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel h (by decide) (by decide) (by decide)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LieType.Chevalley.nonempty_mulEquiv_adjointGroup .G2 hm
   have : CharP K LieType.Ree.ReeTag.G2.prime :=
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_three

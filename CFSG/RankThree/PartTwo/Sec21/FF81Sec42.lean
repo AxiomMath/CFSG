@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81FS79KStmt
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec42C
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec42B
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,10 +17,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79
 open Q42
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ t₀ : G}
-
-omit [Finite G] in
-theorem conj_inv_of_conj {a x y : G} (h : a * x * a⁻¹ = y) : a⁻¹ * y * a = x := by
-  rw [← h]; group
 
 section Sec4
 
@@ -46,15 +44,15 @@ theorem FF81Sec4.conc₀ (hFS : Prop2At (Q (b * b₂))) (hLevi : KF_Sp6Levi) :
   obtain ⟨-, -, -, ⟨τ₁, -, hτ0, hτ1, hτ2, hτ3⟩, ⟨c, -, hc0, hc1, hc2, hc3⟩⟩ := h4.caseI.1.1
   have hτ₃b : (c⁻¹ * τ₁ * c) * b * (c⁻¹ * τ₁ * c)⁻¹ = b₃ := by
     calc (c⁻¹ * τ₁ * c) * b * (c⁻¹ * τ₁ * c)⁻¹ = c⁻¹ * (τ₁ * (c * b * c⁻¹) * τ₁⁻¹) * c := by group
-      _ = b₃ := by rw [hc0, hτ1, conj_inv_of_conj hc3]
+      _ = b₃ := by rw [hc0, hτ1, conj_inv_of hc3]
   have hτ₃c : (c⁻¹ * τ₁ * c) * b₃ * (c⁻¹ * τ₁ * c)⁻¹ = b := by
     calc (c⁻¹ * τ₁ * c) * b₃ * (c⁻¹ * τ₁ * c)⁻¹ = c⁻¹ * (τ₁ * (c * b₃ * c⁻¹) * τ₁⁻¹) * c := by
           group
-      _ = b := by rw [hc3, hτ0, conj_inv_of_conj hc0]
+      _ = b := by rw [hc3, hτ0, conj_inv_of hc0]
   have hτ₃2 : (c⁻¹ * τ₁ * c) * b₂ * (c⁻¹ * τ₁ * c)⁻¹ = b₂ := by
     calc (c⁻¹ * τ₁ * c) * b₂ * (c⁻¹ * τ₁ * c)⁻¹ = c⁻¹ * (τ₁ * (c * b₂ * c⁻¹) * τ₁⁻¹) * c := by
           group
-      _ = b₂ := by rw [hc2, hτ3, conj_inv_of_conj hc2]
+      _ = b₂ := by rw [hc2, hτ3, conj_inv_of hc2]
   exact Data42.conc (J := J) (t := t) (τ₁ := τ₁) (τ₃ := c⁻¹ * τ₁ * c)
     ⟨h4, hJ, ⟨φ⟩, hb₁J, hb₃J, hJdec, h4.levi1 hLevi, hL3, ht2, htb, htb₂, htJ, hτ0, hτ1, hτ2,
       hτ₃b, hτ₃c, hτ₃2⟩ hFS
@@ -73,10 +71,10 @@ theorem FF81Sec4.conc4_2 (hFS : Prop2At (Q (b * b₂))) (hLevi : KF_Sp6Levi) :
       _ = b₃ := by rw [hc2, hp3]
   have hιb : (q * ι * q⁻¹) * b * (q * ι * q⁻¹)⁻¹ = b := by
     calc (q * ι * q⁻¹) * b * (q * ι * q⁻¹)⁻¹ = q * (ι * (q⁻¹ * b * q) * ι⁻¹) * q⁻¹ := by group
-      _ = b := by rw [conj_inv_of_conj hq0, hι0, hq0]
+      _ = b := by rw [conj_inv_of hq0, hι0, hq0]
   have hιb₂ : (q * ι * q⁻¹) * b₂ * (q * ι * q⁻¹)⁻¹ = b₂⁻¹ := by
     calc (q * ι * q⁻¹) * b₂ * (q * ι * q⁻¹)⁻¹ = q * (ι * (q⁻¹ * b₂ * q) * ι⁻¹) * q⁻¹ := by group
-      _ = (q * b₁ * q⁻¹)⁻¹ := by rw [conj_inv_of_conj hq1, hι1]; group
+      _ = (q * b₁ * q⁻¹)⁻¹ := by rw [conj_inv_of hq1, hι1]; group
       _ = b₂⁻¹ := by rw [hq1]
   have hx : ∀ g : G, g * (b * b₂) * g⁻¹ = (g * b * g⁻¹) * (g * b₂ * g⁻¹) := fun g => by group
   have h1 := conc_conj h0 (p * c)

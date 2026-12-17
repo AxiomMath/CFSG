@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC43f
 public import CFSG.Quasithin.Background.G64RealizeSec
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_scalar_normalizer {X : Type} [CommGroup X] [Finite X]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨F, _, _, hF, π, hπ⟩ := hnat
   have : CharP F 2 := finite_field_prime_power_characteristic Nat.prime_two
-    (by omega : 1 ≤ 2 * 3) (CFSG.Quasithin.H.SU3.card_eq_two_pow hF)
+    (by omega : 1 ≤ 2 * 3) (card_eq_two_pow_of_card hF)
   obtain ⟨f, -, hfk, hfe⟩ := G64.RealizesVia.exists_secMap rfl hπ
   let θ : X → (Fin 3 → F) := fun x => @Multiplicative.toAdd (Fin 3 → F)
     (((f ⟨x, Subgroup.mem_top x⟩ : ↥(FFModel.nat (StatedSU 3 (2 ^ 3) F)).sec) :
@@ -43,7 +44,7 @@ theorem exists_scalar_normalizer {X : Type} [CommGroup X] [Finite X]
       Function.Injective π' ∧ Function.Surjective π' ∧ ∀ (γ : ↥(StatedSU 3 (2 ^ 3) F)) (x : X),
         θ (((π' γ : ↥L) : MulAut X) x) =
           ((γ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ θ x :=
-    ⟨π, G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ, hπ.1, fun γ x =>
+    ⟨π, FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1, fun γ x =>
       congrArg Multiplicative.toAdd (hfe γ ⟨x, Subgroup.mem_top x⟩ (Subgroup.mem_top _))⟩
   clear hfe hfk hπ
   set P' : Subgroup ↥(StatedSU 3 (2 ^ 3) F) := (P.subgroupOf L).comap π' with hP'

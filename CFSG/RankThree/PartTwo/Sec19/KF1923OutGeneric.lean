@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Item1923Defs
 import CFSG.GH74.Generic.S45.LOut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Out
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.RankThree.PartTwo.Late
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence centerQuotientOuterHom)
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem comm_of_sq_eq_one_mem {G : Type} [Group G] (P : Subgroup G)
-    (hsq : ∀ z ∈ P, z ^ 2 = 1) : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := by
-  have hinv : ∀ z ∈ P, z⁻¹ = z := fun z hz =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hsq z hz)
-  intro x hx y hy
-  have hxy : x * y ∈ P := P.mul_mem hx hy
-  calc x * y = (x * y)⁻¹ := (hinv _ hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hinv y hy, hinv x hx]
 
 theorem outTwoAbelian_of_outTwoExpTwo
     (h : CFSG.RankThree.PartTwo.Late.OutTwoExpTwo X) : OutTwoAbelian X := by
@@ -162,14 +153,6 @@ theorem outTwoExpTwo_of_injective (f : Outer X →* Outer Y) (hf : Function.Inje
   rw [map_pow, map_one]
   exact h (P.map f) (hP.map f) (f x) ⟨x, hx, rfl⟩
 
-theorem isCyclic_outer_of_mulEquiv (e : X ≃* Y) (h : IsCyclic (Outer Y)) :
-    IsCyclic (Outer X) :=
-  haveI := h
-  isCyclic_of_surjective (equivalence e).symm.toMonoidHom (equivalence e).symm.surjective
-
-theorem natCard_outer_of_mulEquiv (e : X ≃* Y) : Nat.card (Outer X) = Nat.card (Outer Y) :=
-  Nat.card_congr (equivalence e).toEquiv
-
 noncomputable def centerQuotEquiv {M : Type} [Group M] (e : X ≃* M) :
     X ⧸ Subgroup.center X ≃* M ⧸ Subgroup.center M :=
   QuotientGroup.congr (Subgroup.center X) (Subgroup.center M) e (Subgroup.map_center_eq e)
@@ -180,7 +163,7 @@ theorem outTwoAbelian_of_perfect_quotient {H : Type} [Group H] (hX : Group.IsPer
   have := hX
   exact outTwoAbelian_of_odd_commutator
     (CFSG.GH74.Generic.S45.odd_card_commutator_outer_of_perfect hX
-      (CFSG.GH74.Generic.S45.odd_card_commutator_outer_of_equiv e h))
+      (GH74.GLS.IVK.Proofs2.ivk93w_odd_commutator_outer_of_equiv e h))
 
 theorem outTwoExpTwo_of_perfect_quotient {H : Type} [Group H] (hX : Group.IsPerfect X)
     (e : X ⧸ Subgroup.center X ≃* H) (h : CFSG.RankThree.PartTwo.Late.OutTwoExpTwo H) :

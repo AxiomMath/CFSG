@@ -11,6 +11,7 @@ import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.S6Aut
 import CFSG.Adapters.LinearCatalogStated
 import CFSG.LargeExtraspecial.Bender
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootSylowUnique
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_isSCp_le_sylow (P : Sylow p G) :
   obtain ⟨E, hE, hmax⟩ : ∃ E : Subgroup G, IsElemAbelian p E ∧
       ∀ F : Subgroup G, IsElemAbelian p F → Nat.card F ≤ Nat.card E := by
     obtain ⟨E, hE, hEmax⟩ := Set.exists_max_image {E : Subgroup G | IsElemAbelian p E}
-      (fun E : Subgroup G => Nat.card E) (Set.toFinite _) ⟨⊥, isElemAbelian_bot p⟩
+      (fun E : Subgroup G => Nat.card E) (Set.toFinite _) ⟨⊥, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p⟩
     exact ⟨E, hE, fun F hF => hEmax F hF⟩
   obtain ⟨Q, hEQ⟩ := hE.isPGroup.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
@@ -169,7 +170,7 @@ theorem kFactNineThreeNoTwoAt_alt {p n : ℕ} (hn : 5 ≤ n) (hpn : (p = 3 ∧ n
 theorem factorization_three_perm_six : (Nat.card (Perm (Fin 6))).factorization 3 = 2 := by
   rw [Nat.card_perm, Nat.card_fin, show Nat.factorial 6 = 3 ^ 2 * 80 by decide,
     Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow Nat.prime_three,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 80)]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 80)]
   simp
 
 theorem le_centralizer_of_alt6 {X : Type} [Group X] [Finite X] {K : Subgroup X} [K.Normal]
@@ -240,7 +241,7 @@ theorem le_centralizer_of_alt6 {X : Type} [Group X] [Finite X] {K : Subgroup X} 
       Nat.card_congr e.toEquiv, factorization_three_perm_six, nat_card_alternatingGroup,
       Nat.card_fin, show Nat.factorial 6 / 2 = 3 ^ 2 * 40 by decide,
       Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow Nat.prime_three,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 40)]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 40)]
     simp
   obtain ⟨A', hA'A, hA'⟩ := exists_isSCp_le_sylow (Sylow.ofCard A hAcard)
   have hW₀bot : W₀ = ⊥ :=
@@ -299,21 +300,21 @@ theorem le_centralizer_of_alt6 {X : Type} [Group X] [Finite X] {K : Subgroup X} 
     have hbo : orderOf (b : Perm (Fin 6)) = 3 := by rw [Subgroup.orderOf_coe]; exact hb
     obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (σ := (b : Perm (Fin 6)))
       (by rw [hbo]; exact Nat.prime_three)
-    have hsupp : ((b : Perm (Fin 6)).support).card = 3 * (n + 1) := by
+    have hsupp : ((b : Perm (Fin 6)).supportFinset).card = 3 * (n + 1) := by
       rw [← Equiv.Perm.sum_cycleType, hn, hbo, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-    have hsupp5 : ((b : Perm (Fin 6)).support).card ≤ 5 := by
-      have h1 : (b : Perm (Fin 6)).support ⊆ Finset.univ.erase 0 := by
+    have hsupp5 : ((b : Perm (Fin 6)).supportFinset).card ≤ 5 := by
+      have h1 : (b : Perm (Fin 6)).supportFinset ⊆ Finset.univ.erase 0 := by
         intro x hx
         refine Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩
         rintro rfl
-        exact (Equiv.Perm.mem_support.mp hx) hb0
-      calc ((b : Perm (Fin 6)).support).card ≤ (Finset.univ.erase (0 : Fin 6)).card :=
+        exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hb0
+      calc ((b : Perm (Fin 6)).supportFinset).card ≤ (Finset.univ.erase (0 : Fin 6)).card :=
             Finset.card_le_card h1
         _ = 5 := by simp
     have hn0 : n = 0 := by omega
     obtain ⟨t, ht, hte⟩ := hbA
     refine ⟨t, ht, ?_⟩
-    rw [← card_support_eq_three_iff]
+    rw [← card_supportFinset_eq_three_iff]
     have : ((e t : alternatingGroup (Fin 6)) : Perm (Fin 6)) = b := hte
     rw [this, hsupp, hn0]
   have hs6 : ∀ w ∈ W, w ∈ CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.s6Aut := by
@@ -322,7 +323,7 @@ theorem le_centralizer_of_alt6 {X : Type} [Group X] [Finite X] {K : Subgroup X} 
     obtain ⟨k, hk⟩ := CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.conj_c3_of_not_mem_s6Aut hnot
     have hc3 : (CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.c3A6 :
         Perm (Fin 6)).IsThreeCycle := by
-      rw [← card_support_eq_three_iff]
+      rw [← card_supportFinset_eq_three_iff]
       decide
     obtain ⟨h, hh⟩ := isConj_iff.mp (alternatingGroup.isThreeCycle_isConj (by simp) hc3 h3)
     have hw0 := hfix w hw t₀ ht₀
@@ -333,10 +334,10 @@ theorem le_centralizer_of_alt6 {X : Type} [Group X] [Finite X] {K : Subgroup X} 
         _ = w h * w CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.c3A6 * (w h)⁻¹ := by
               rw [map_mul, map_mul, map_inv]
         _ = _ := by rw [hk]; group
-    have hcard := congrArg (fun a : alternatingGroup (Fin 6) => ((a : Perm (Fin 6)).support).card)
+    have hcard := congrArg (fun a : alternatingGroup (Fin 6) => ((a : Perm (Fin 6)).supportFinset).card)
       hconj
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.card_support_conj] at hcard
-    rw [h3.card_support] at hcard
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.card_supportFinset_conj] at hcard
+    rw [h3.card_supportFinset] at hcard
     revert hcard
     decide
   intro s hs

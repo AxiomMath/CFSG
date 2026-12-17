@@ -28,7 +28,7 @@ theorem le810 : 8 ≤ 10 := by norm_num
 @[expose] def mBar8 : Perm (Fin 8) := swap 1 2 * swap 5 6
 
 @[expose] def cc8 (X : Subgroup (Perm (Fin 8))) : Prop :=
-  ∀ y ∈ X, y ∈ bBar8 → y ≠ 1 → y ≠ tr le88 1 → y.support.card = 4
+  ∀ y ∈ X, y ∈ bBar8 → y ≠ 1 → y ≠ tr le88 1 → y.supportFinset.card = 4
 
 structure FusJ8 : Prop where
   bBar_le : bBar8 ≤ rBar8
@@ -57,7 +57,7 @@ end Group
     ∀ x ∈ normalizer (vSub8 θ z : Set G), x * z * x⁻¹ = z * w θ le88 →
     ∀ g ∈ normalizer (vSub8 θ z : Set G), ∀ l : L,
       ((θ l : alternatingGroup (Fin 8)) : Perm (Fin 8)) ∈ bBar8 →
-      ((θ l : alternatingGroup (Fin 8)) : Perm (Fin 8)).support.card = 4 →
+      ((θ l : alternatingGroup (Fin 8)) : Perm (Fin 8)).supportFinset.card = 4 →
         g * w θ le88 * g⁻¹ ≠ l
 
 end CFSG.OddStandard.AltStdSmall4.Fus

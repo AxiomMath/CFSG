@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139AlphaE
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -179,8 +180,8 @@ private theorem w1369_generated (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s
     have h := CFSG.LocalAnalysis.WeakClosure81.mulAut_norm_mul_eq_one hx3 hfixx v₀
     have h' : x (x v₀) * (x v₀ * v₀) = 1 := by rw [← mul_assoc]; exact h
     rw [mul_eq_one_iff_eq_inv] at h'
-    rw [h', mul_inv_rev, inv_eq_self_of_sq_eq_one hw2 (x v₀),
-      inv_eq_self_of_sq_eq_one hw2 v₀, mul_comm]
+    rw [h', mul_inv_rev, inv_eq_self_of hw2 (x v₀),
+      inv_eq_self_of hw2 v₀, mul_comm]
   have hHmap : H.map x.toMonoidHom ≤ H := by
     rw [hH]
     simp only [Subgroup.map_sup, hxY, MonoidHom.map_zpowers]
@@ -241,21 +242,21 @@ private theorem w1369_eq_one_of_fixes (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G
     apply sup_le
     · apply sup_le
       · intro y hy
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         exact hgY y hy
       · intro w hw
         rw [Subgroup.mem_zpowers_iff] at hw
         obtain ⟨k, rfl⟩ := hw
-        rw [mem_fixV_zpowers_iff, map_zpow, hgv]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply, map_zpow, hgv]
     · intro w hw
       rw [Subgroup.mem_zpowers_iff] at hw
       obtain ⟨k, rfl⟩ := hw
-      rw [mem_fixV_zpowers_iff, map_zpow, hgx]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply, map_zpow, hgx]
   have htop' : fixV (Subgroup.zpowers g) = ⊤ :=
     le_antisymm le_top (htop.symm ▸ hfixg)
   ext w
   have hw : w ∈ fixV (Subgroup.zpowers g) := by rw [htop']; exact Subgroup.mem_top w
-  rw [mem_fixV_zpowers_iff] at hw
+  rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw
   simpa using hw
 
 private theorem w1369_e_preserves (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n)
@@ -358,7 +359,7 @@ private theorem w1369_e_preserves (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D
         B' (Additive.ofMul (e a)) (Additive.ofMul (e b)) := by
       have h := hTlin (Additive.ofMul a) (Additive.ofMul b)
       rw [h]
-      simp only [b', LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+      simp only [b', LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
       rw [hg_apply a, hg_apply b]
     have h2 : B' (Additive.ofMul a) (Tlin (Additive.ofMul b)) =
         B' (Additive.ofMul a) (Additive.ofMul (Tmul b)) := rfl
@@ -439,7 +440,7 @@ private theorem w1369_e_preserves (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D
           ac_rfl }
     have hker : φ.ker = fixV (Subgroup.zpowers Tmul) := by
       ext b
-      rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff]
+      rw [MonoidHom.mem_ker, Quasithin.mem_fixV_zpowers_iff_apply]
       constructor
       · intro h
         change Tmul b * b⁻¹ = 1 at h

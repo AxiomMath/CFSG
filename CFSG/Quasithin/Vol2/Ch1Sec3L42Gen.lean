@@ -38,32 +38,9 @@ section Sub
 
 variable {Q : Type} [Group Q]
 
-theorem mem_pCoreOf_subgroupOf_iff {K B : Subgroup Q} (hBK : B ≤ K) (x : ↥K) :
-    x ∈ pCoreOf 2 (B.subgroupOf K) ↔ (x : Q) ∈ pCoreOf 2 B := by
-  set φ : ↥(B.subgroupOf K) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBK with hφ
-  have hmap := CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 φ
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨φ y, ?_, rfl⟩
-    rw [← hmap]
-    exact ⟨y, hy, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    rw [← hmap] at hy
-    obtain ⟨z, hz, rfl⟩ := hy
-    refine ⟨z, hz, ?_⟩
-    apply Subtype.ext
-    exact hyx
-
 @[expose] noncomputable def modO2SubgroupOfEquiv {K B : Subgroup Q} (hBK : B ≤ K) :
     ModO2 (B.subgroupOf K) ≃* ModO2 B :=
   QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hBK) (CFSG.pCore_map_iso 2 _)
-
-theorem perfectCore_subgroupOf [Finite Q] {P K : Subgroup Q} (hPK : P ≤ K) :
-    perfectCore (P.subgroupOf K) = (perfectCore P).subgroupOf K := by
-  have h1 : perfectCore P = (perfectCore (P.subgroupOf K)).map K.subtype := by
-    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPK]
-  rw [h1]
-  exact (Subgroup.comap_map_eq_self_of_injective K.subtype_injective _).symm
 
 theorem isParabolic2_subgroupOf {K P : Subgroup Q} (h : IsParabolic2 K P) :
     IsParabolic2 (⊤ : Subgroup ↥K) (P.subgroupOf K) := by

@@ -29,7 +29,7 @@ theorem le_of_section_three_spor (hL613 : L613) (h2401 : KFact2401Spor)
   have ht3 : IsPGroup 3 (zpowers (t : G)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, ht, pow_one]
-  obtain ⟨E₃, hE₃syl, hXE₃⟩ := exists_isSylowOf_ge (f := 3) (zpowers_le.mpr (hHL t.2)) ht3
+  obtain ⟨E₃, hE₃syl, hXE₃⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := 3) (zpowers_le.mpr (hHL t.2)) ht3
   have ht1 : (t : G) ≠ 1 := by
     intro h1
     have : t = 1 := Subtype.ext h1

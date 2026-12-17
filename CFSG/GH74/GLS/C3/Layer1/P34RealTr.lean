@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34RealAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,14 +13,6 @@ section Transport
 
 variable {M M₂ : Type} [Group M] [Group M₂] (ψ : M ≃* M₂)
 
-theorem mem_map_equiv_iff {S : Subgroup M} (x : M) : ψ x ∈ S.map ψ.toMonoidHom ↔ x ∈ S := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem map_inf_equiv (S T : Subgroup M) :
-    (S ⊓ T).map ψ.toMonoidHom = S.map ψ.toMonoidHom ⊓ T.map ψ.toMonoidHom :=
-  Subgroup.map_inf _ _ _ ψ.injective
-
 theorem map_sup_zpowers_equiv (S : Subgroup M) (a : M) :
     (S ⊔ zpowers a).map ψ.toMonoidHom = S.map ψ.toMonoidHom ⊔ zpowers (ψ a) := by
   rw [Subgroup.map_sup, MonoidHom.map_zpowers]
@@ -28,24 +21,19 @@ theorem map_sup_zpowers_equiv (S : Subgroup M) (a : M) :
 noncomputable def mapEquiv (S : Subgroup M) : ↥S ≃* ↥(S.map ψ.toMonoidHom) :=
   Subgroup.equivMapOfInjective S ψ.toMonoidHom ψ.injective
 
-theorem isDihedralTwoGroup_of_equiv' {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {n : ℕ}
-    (h : IsDihedralTwoGroup Y' n) : IsDihedralTwoGroup Y n := by
-  obtain ⟨hn, k, hk, hk2, ⟨φ⟩⟩ := h
-  exact ⟨hn, k, hk, hk2, ⟨e.trans φ⟩⟩
-
 theorem AutP34G.of_equiv {I B : Subgroup M} {α z : M}
     (h : AutP34G (I.map ψ.toMonoidHom) (B.map ψ.toMonoidHom) (ψ α) (ψ z)) : AutP34G I B α z := by
   have hBI : ∀ x : M, ψ x ∈ B.map ψ.toMonoidHom ⊓ I.map ψ.toMonoidHom ↔ x ∈ B ⊓ I := by
     intro x
     rw [← map_inf_equiv]
-    exact mem_map_equiv_iff ψ x
-  have hB : ∀ x : M, ψ x ∈ B.map ψ.toMonoidHom ↔ x ∈ B := fun x => mem_map_equiv_iff ψ x
-  have hI : ∀ x : M, ψ x ∈ I.map ψ.toMonoidHom ↔ x ∈ I := fun x => mem_map_equiv_iff ψ x
+    exact QuasithinUnique.Unc25Small.mem_map_iff ψ x
+  have hB : ∀ x : M, ψ x ∈ B.map ψ.toMonoidHom ↔ x ∈ B := fun x => QuasithinUnique.Unc25Small.mem_map_iff ψ x
+  have hI : ∀ x : M, ψ x ∈ I.map ψ.toMonoidHom ↔ x ∈ I := fun x => QuasithinUnique.Unc25Small.mem_map_iff ψ x
   have hsup : ∀ (a x : M), ψ x ∈ (B.map ψ.toMonoidHom ⊓ I.map ψ.toMonoidHom) ⊔ zpowers (ψ a) ↔
       x ∈ (B ⊓ I) ⊔ zpowers a := by
     intro a x
     rw [← map_inf_equiv, ← map_sup_zpowers_equiv]
-    exact mem_map_equiv_iff ψ x
+    exact QuasithinUnique.Unc25Small.mem_map_iff ψ x
   have hsq : ∀ x : M, ψ x * ψ x = 1 ↔ x * x = 1 := by
     intro x
     rw [← map_mul, ← map_one ψ]
@@ -104,7 +92,7 @@ theorem AutP34G.of_equiv {I B : Subgroup M} {α z : M}
       rw [← map_mul, ← map_mul, hwc q' hq'])
     have hsupz : ∀ x : M, ψ x ∈ zpowers (ψ α) ⊔ zpowers (ψ z) ↔ x ∈ zpowers α ⊔ zpowers z := by
       intro x
-      have := mem_map_equiv_iff ψ (S := zpowers α ⊔ zpowers z) x
+      have := QuasithinUnique.Unc25Small.mem_map_iff ψ (P := zpowers α ⊔ zpowers z) x
       rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers] at this
       exact this
     exact (hsupz w).1 this

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Set2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Eight2
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem secQ_eq_one_of_two {h : Hyp52 X} {y : X} {w : ↥(h.secSub y)} {k : ℕ}
-    (hw : (w : X) ^ 2 ^ k = 1) (h1 : h.subQ y w = 1) : (w : X) ∈ h.secB0 y :=
-  Hyp52.subQ_eq_one_of_two hw h1
 
 structure Setting3 (X : Type) [Group X] [Finite X] extends Setting2 X where
   t : X
@@ -79,10 +77,10 @@ variable (s : Setting2 X)
 theorem conjugate_Dbar_mul {σ : s.h.subQuot s.y} (hσ : σ ∈ s.sec.S) :
     conjugate (s.sec.S ⊓ s.sec.J) (s.tb * σ) = conjugate (s.sec.S ⊓ s.sec.J) s.tb := by
   have hSN : s.sec.S ≤ normalizer ((s.sec.S ⊓ s.sec.J : Subgroup _) : Set (s.h.subQuot s.y)) :=
-    fun w hw => mem_normalizer_inf (le_normalizer hw) (mem_inf.mp (s.sec.S_le hw)).2
+    fun w hw => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hw) (mem_inf.mp (s.sec.S_le hw)).2
   have hσ' : s.tb * σ * s.tb⁻¹ ∈ s.sec.S := (mem_normalizer_iff.mp s.tb_norm σ).mp hσ
   ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
   rw [show s.tb * σ * x * (s.tb * σ)⁻¹ =
     (s.tb * σ * s.tb⁻¹) * (s.tb * x * s.tb⁻¹) * (s.tb * σ * s.tb⁻¹)⁻¹ by group]
   exact (mem_normalizer_iff.mp (hSN hσ') _).symm
@@ -124,7 +122,7 @@ theorem exists_lift_LayT : ∃ τ ∈ Seven.Lay s.h s.y, ∃ hτ : τ ∈ s.h.se
   set E : Subgroup X := conjugate (s.hr.S ⊓ s.h.secG0 s.y) (ℓ : X) with hE
   have hEM : E ≤ M := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have hσH : (ℓ : X) * x * (ℓ : X)⁻¹ ∈ s.h.secSub s.y := hTH hx
     have hxH : x ∈ s.h.secSub s.y := by
       have := mul_mem (mul_mem (inv_mem ℓ.2) hσH) ℓ.2
@@ -142,12 +140,12 @@ theorem exists_lift_LayT : ∃ τ ∈ Seven.Lay s.h s.y, ∃ hτ : τ ∈ s.h.se
           (((ℓ : X) * x * (ℓ : X)⁻¹)⁻¹ * (ℓ : X)⁻¹ * ((ℓ : X) * x * (ℓ : X)⁻¹) * ℓ) := by
         group
       rw [hxeq]
-      refine mul_mem (mem_sup_left hx) (mem_sup_right (mul_mem ?_ hℓL'))
+      refine mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mul_mem ?_ hℓL'))
       have := (mem_normalizer_iff.mp (inv_mem (hTL hx)) _).mp (inv_mem hℓL')
       rwa [inv_inv] at this
   have hE2 : IsPGroup 2 E := by
     intro x
-    obtain ⟨k, hk⟩ := hT2 ⟨(ℓ : X) * x * (ℓ : X)⁻¹, mem_conjugate_iff.mp x.2⟩
+    obtain ⟨k, hk⟩ := hT2 ⟨(ℓ : X) * x * (ℓ : X)⁻¹, SolAltLit.mem_conjugate_iff_conj.mp x.2⟩
     refine ⟨k, Subtype.ext ?_⟩
     have hk' : ((ℓ : X) * x * (ℓ : X)⁻¹) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [conj_pow] at hk'
@@ -158,9 +156,9 @@ theorem exists_lift_LayT : ∃ τ ∈ Seven.Lay s.h s.y, ∃ hτ : τ ∈ s.h.se
     simpa using h3
   obtain ⟨m, hmM, hmE⟩ := exists_conjugate_le_of_sylow hSyl hEM hE2
   have hℓm : (ℓ : X) * m ∈ normalizer ((s.hr.S ⊓ s.h.secG0 s.y : Subgroup X) : Set X) := by
-    refine inv_mem_iff.mp (mem_normalizer_of_conj_mem_fin fun x hx => ?_)
+    refine inv_mem_iff.mp (mem_normalizer_of_forall fun x hx => ?_)
     apply hmE
-    rw [mem_conjugate_iff, hE, mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj, hE, SolAltLit.mem_conjugate_iff_conj]
     rw [show (ℓ : X) * (m * (((ℓ : X) * m)⁻¹ * x * ((ℓ : X) * m)⁻¹⁻¹) * m⁻¹) * (ℓ : X)⁻¹ = x by
       group]
     exact hx
@@ -222,7 +220,7 @@ theorem exists_lift_LayT : ∃ τ ∈ Seven.Lay s.h s.y, ∃ hτ : τ ∈ s.h.se
     hT2.to_sup_of_normal_left' hτ2 (zpowers_le.mpr hτN)
   have hττ : τ₀ ^ m₀ * τ₀ ^ m₀ ∈ s.hr.S ⊓ s.h.secG0 s.y :=
     s.mem_T_of_isPGroup hP2 le_sup_left
-      (mem_sup_right (mul_mem (mem_zpowers _) (mem_zpowers _))) (mul_mem hτH hτH) hττθ
+      (Subgroup.mem_sup_right (mul_mem (mem_zpowers _) (mem_zpowers _))) (mul_mem hτH hτH) hττθ
   exact ⟨τ₀ ^ m₀, hτL, hτH, hτN, hττ, hτθ⟩
 
 theorem exists_lift_Lay : ∃ τ ∈ Seven.Lay s.h s.y, ∃ hτ : τ ∈ s.h.secSub s.y,

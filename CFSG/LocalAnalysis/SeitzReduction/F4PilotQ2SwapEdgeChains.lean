@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapEdge
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapCTMain
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -73,13 +74,13 @@ theorem not_forall_commute_levi_one_two (K : Type) [Field K] :
       ((CFSG.LieType.RootSystem.coxeterMatrix
         (Adjoint.f4Datum K).isFiniteType).toCoxeterSystem.simple 1)
       (Pi.single 2 1) = Pi.single 1 1 + Pi.single 2 1 := by
-    rw [Adjoint.weylAction_simple_eq_reflect]
+    rw [Minuscule.weylAction_simple_apply]
     exact reflect_F4_one_single_two
   have hs2 : CFSG.LieType.RootSystem.weylAction (Adjoint.f4Datum K).isFiniteType
       ((CFSG.LieType.RootSystem.coxeterMatrix
         (Adjoint.f4Datum K).isFiniteType).toCoxeterSystem.simple 2)
       (Pi.single 1 1 + Pi.single 2 1) = Pi.single 1 1 + Pi.single 2 1 := by
-    rw [Adjoint.weylAction_simple_eq_reflect]
+    rw [Minuscule.weylAction_simple_apply]
     exact reflect_F4_two_single_one_add_single_two
   have hs2' := CFSG.LieType.RootSystem.weylAction_simple_single
     (Adjoint.f4Datum K).isFiniteType (2 : Fin (Tag.rank .F4))
@@ -92,7 +93,7 @@ theorem not_forall_commute_levi_one_two (K : Type) [Field K] :
     exact hct.n_mem 1
   have hx2 : x ∈ CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {2} := by
     rw [CFSG.LieType.CurtisTits.levi_singleton]
-    exact mem_sup_left hx
+    exact Subgroup.mem_sup_left hx
   have hxδ : x ∈ (Adjoint.f4Datum K).rootGroup (Pi.single 1 1 + Pi.single 2 1) := by
     have h1 := hct.conj_mem 1 _ hα x hx
     rw [hs1] at h1

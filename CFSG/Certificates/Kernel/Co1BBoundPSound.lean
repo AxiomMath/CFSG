@@ -90,16 +90,6 @@ theorem fd24_onesN : ∀ n k, fd24 (onesN n) k = if k < n then 1 else 0 := by
     | zero => rw [fd24_cons_zero (by decide)]; simp
     | succ k => rw [fd24_cons_succ (by decide), ih]; simp
 
-theorem land_one (x : Nat) : x &&& 1 = if x.testBit 0 then 1 else 0 := by
-  rw [Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one x with h | h <;> simp [Nat.testBit_zero, h]
-
-theorem bit_eq (X j : Nat) : bit X j = X.testBit j := by
-  unfold bit
-  change Nat.beq ((X >>> j) &&& 1) 1 = _
-  rw [land_one, Nat.testBit_shiftRight, Nat.add_zero]
-  cases X.testBit j <;> rfl
-
 theorem rowF_lt (T j : Nat) : rowF (nat_lit 24) T j < 2 ^ 24 := by
   unfold rowF fget maskN pw2
   change (T >>> (j * 24)) &&& ((1 <<< 24) - 1) < 2 ^ 24
@@ -110,7 +100,7 @@ theorem fd24_bitP {k : Nat} (hk : k < 840) {j : Nat} (hj : j < 24) (P : Nat) :
     fd24 ((P >>> j) &&& ONES) k = if (fd24 P k).testBit j then 1 else 0 := by
   rw [fd24_land]
   change fd24 (P >>> j) k &&& fd24 (onesN 840) k = _
-  rw [fd24_onesN, ite_eq_left hk, land_one, testBit_fd24, testBit_fd24, Nat.testBit_shiftRight]
+  rw [fd24_onesN, ite_eq_left hk, and_one_eq, testBit_fd24, testBit_fd24, Nat.testBit_shiftRight]
   simp [hj, Nat.add_comm j]
 
 theorem fd24_bitP_le (j P k : Nat) : fd24 ((P >>> j) &&& ONES) k ≤ 1 := by
@@ -141,7 +131,7 @@ theorem vmP_aux (T P : Nat) {k : Nat} (hk : k < 840) : ∀ n, n ≤ 24 →
           Bool.rec (motive := fun _ => Nat) acc (rowF (nat_lit 24) T j ^^^ acc) (bit (fd24 P k) j)) n)
         (bit (fd24 P k) n)
     rw [fd24_xor, fd24_mul (rowF_lt T n) k _ (fd24_bitP_le n P), fd24_bitP hk (by omega), ih (by omega),
-      bit_eq]
+      F2Mat.bit_eq_testBit]
     cases (fd24 P k).testBit n
     · simp
     · simp

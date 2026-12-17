@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Core
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -72,7 +74,7 @@ theorem a6sq_lieModel_a6 (hO : LieOrderFormulasInput) {L : Type} [Group L]
     τ = .PSL ∧ n = 2 ∧ p = 3 ∧ f = 2 := by
   obtain ⟨eA⟩ := hA
   exact a6sq_lieModel_card_360 hO hadm hp2 hm
-    (by rw [Nat.card_congr eA.toEquiv, a6sq_card])
+    (by rw [Nat.card_congr eA.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
 
 theorem a6sq_range_le_derived {G Q : Type*} [Group G] [Group Q] (φ : Q →* G)
     (hQ : commutator Q = ⊤) : φ.range ≤ commutator G := by

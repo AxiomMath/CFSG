@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S46R468Pt
 public import CFSG.Quasithin.MS93.S46I468
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,17 +29,9 @@ variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmal
 
 variable {X}
 
-private theorem mem_stabCenter_iff' {δ : Vtx X} {z : X.Universal} :
-    z ∈ stabCenter X δ ↔ z ∈ stab X δ ∧ ∀ y ∈ stab X δ, y * z = z * y := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨y, hy⟩)⟩
-  · rintro ⟨hz, hc⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hc y y.2), rfl⟩
-
 private theorem conj_mem_stabCenter {δ : Vtx X} {z : X.Universal} (k : X.Universal)
     (hz : z ∈ stabCenter X δ) : k * z * k⁻¹ ∈ stabCenter X (k • δ) := by
-  rw [mem_stabCenter_iff'] at hz ⊢
+  rw [S510.mem_stabCenter_iff] at hz ⊢
   have e : k⁻¹ * (k * z * k⁻¹) * k = z := by group
   refine ⟨by rw [mem_stab_smul, e]; exact hz.1, fun y hy => ?_⟩
   rw [mem_stab_smul] at hy
@@ -52,14 +46,14 @@ theorem isOddL1_conj (k : X.Universal) {α β : Vtx X} {g : X.Universal} (hg : I
   · have e : k⁻¹ * (k * g * k⁻¹) * k = g := by group
     rw [mem_stab_smul, e]
     exact hs
-  · rw [qv_smul, normalizer_map_conj]
-    exact conj_mem_map_conj hn
-  · rw [zm_smul, mem_map_conj] at hz'
+  · rw [qv_smul, burnsideJ4NP_normalizer_map_conj]
+    exact conj_mem_map hn
+  · rw [zm_smul, mem_map_conj_iff'] at hz'
     rw [zh_smul]
     have e : ⁅z, k * g * k⁻¹⁆ = k * ⁅k⁻¹ * z * k, g⁆ * k⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact conj_mem_map_conj (hz _ hz')
+    exact conj_mem_map (hz _ hz')
   · have e : k * g * k⁻¹ = MulAut.conj k g := by rw [MulAut.conj_apply]
     rw [e, MulEquiv.orderOf_eq]
     exact ho
@@ -70,9 +64,9 @@ theorem S468At.smul {α β : Vtx X} (h : S468At X α β) (k : X.Universal) :
   have hg' := isOddL1_conj k⁻¹ hg
   rw [inv_smul_smul, inv_smul_smul, inv_inv] at hg'
   rw [show Vv X (k • β) = (Vv X β).map (MulAut.conj k).toMonoidHom from vi_smul X k β 2,
-    mem_map_conj] at hx
+    mem_map_conj_iff'] at hx
   rw [show Vv X (k • α) = (Vv X α).map (MulAut.conj k).toMonoidHom from vi_smul X k α 2,
-    mem_map_conj] at hv
+    mem_map_conj_iff'] at hv
   have h1 := conj_mem_stabCenter k (h _ hg' _ hx _ hv)
   have e : k * ⁅⁅k⁻¹ * x * k, k⁻¹ * g * k⁆, k⁻¹ * v * k⁆ * k⁻¹ = ⁅⁅x, g⁆, v⁆ := by
     simp only [commutatorElement_def]; group
@@ -89,9 +83,9 @@ theorem S468Via.smul {α β γ : Vtx X} (h : S468Via X α β γ) (k : X.Universa
   intro g hg z hz v hv
   have hg' := isOddL1_conj k⁻¹ hg
   rw [inv_smul_smul, inv_smul_smul, inv_inv] at hg'
-  rw [zm_smul, mem_map_conj] at hz
+  rw [zm_smul, mem_map_conj_iff'] at hz
   rw [show Vv X (k • α) = (Vv X α).map (MulAut.conj k).toMonoidHom from vi_smul X k α 2,
-    mem_map_conj] at hv
+    mem_map_conj_iff'] at hv
   have h1 := conj_mem_stabCenter k (h _ hg' _ hz _ hv)
   have e : k * ⁅⁅k⁻¹ * z * k, k⁻¹ * g * k⁆, k⁻¹ * v * k⁆ * k⁻¹ = ⁅⁅z, g⁆, v⁆ := by
     simp only [commutatorElement_def]; group
@@ -154,16 +148,16 @@ theorem bzero_smul (c : Hyp46 M T L φ) (g : (puAmalgam c.pu.le).Universal)
     (x : Vtx (puAmalgam c.pu.le)) :
     bzero c (g • x) = (bzero c x).map (MulAut.conj g).toMonoidHom := by
   ext v
-  rw [mem_map_conj, mem_bzero, mem_bzero,
+  rw [mem_map_conj_iff', mem_bzero, mem_bzero,
     show Vv (puAmalgam c.pu.le) (g • x) = (Vv _ x).map (MulAut.conj g).toMonoidHom from
-      vi_smul _ g x 2, zloc_smul c.pu, mem_map_conj]
+      vi_smul _ g x 2, zloc_smul c.pu, mem_map_conj_iff']
   refine and_congr_right fun _ => ⟨fun h w hw => ?_, fun h w hw => ?_⟩
-  · have h1 := h (g * w * g⁻¹) (conj_mem_map_conj hw)
-    rw [mem_map_conj] at h1
+  · have h1 := h (g * w * g⁻¹) (conj_mem_map hw)
+    rw [mem_map_conj_iff'] at h1
     have e : g⁻¹ * ⁅v, g * w * g⁻¹⁆ * g = ⁅g⁻¹ * v * g, w⁆ := by
       simp only [commutatorElement_def]; group
     rwa [e] at h1
-  · rw [mem_map_conj] at hw ⊢
+  · rw [mem_map_conj_iff'] at hw ⊢
     have e : g⁻¹ * ⁅v, w⁆ * g = ⁅g⁻¹ * v * g, g⁻¹ * w * g⁆ := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -188,7 +182,7 @@ private theorem nonDeg_half_smul (c : Hyp46 M T L φ) (g : (puAmalgam c.pu.le).U
       ¬ Usup (puAmalgam c.pu.le) (g • α) (g • β) ≤ P ⊔ Zloc c.pu.le L (g • γ) := by
   intro P hP hle
   have hP' : P = (P.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv P g).symm
+    (conj_inv_conj P g).symm
   rw [hP', isPtOn_smul] at hP
   rw [hP', usup_smul, zloc_smul c.pu, ← Subgroup.map_sup, map_conj_le_map_conj_iff] at hle
   exact h _ hP hle

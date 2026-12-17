@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCens
 public import CFSG.Monster.B.Fischer.Fi22Model
 public import CFSG.Sporadic.FischerOddCore.Fi22FiveExact
 public import CFSG.Sporadic.FischerOddCore.Fi22Unitary
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -43,13 +44,6 @@ theorem fi22P_index_le :
     (fi22P.subgroupOf fi22R).index ≤
     2 := by
   rw [index_fi22P_subgroupOf_R]
-
-theorem factorization_two_pow_mul (k m : ℕ) (hm : Odd m) : (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact absurd hm (by decide)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h)), add_zero]
 
 theorem fixP_fi22ExtRep :
     ∀ k < 6, fixP (fi22ExtRep k) =
@@ -241,13 +235,13 @@ theorem fi22_censuses
       card_centralizer_R (by omega) hcR hcP hct, hli i hi]
     interval_cases i
     · have h2 : 2 * [1769472, 53084160, 18393661440][2 - 0]! = 2 ^ 17 * 280665 := by decide
-      rw [h2, factorization_two_pow_mul 17 280665 (by decide)]
+      rw [h2, factorization_two_mul 17 280665 (by decide)]
       rfl
     · have h2 : 2 * [1769472, 53084160, 18393661440][2 - 1]! = 2 ^ 18 * 405 := by decide
-      rw [h2, factorization_two_pow_mul 18 405 (by decide)]
+      rw [h2, factorization_two_mul 18 405 (by decide)]
       rfl
     · have h2 : 2 * [1769472, 53084160, 18393661440][2 - 2]! = 2 ^ 17 * 27 := by decide
-      rw [h2, factorization_two_pow_mul 17 27 (by decide)]
+      rw [h2, factorization_two_mul 17 27 (by decide)]
       rfl
   have hfix : ∀ g ∈ fi22R, g ^ 2 = 1 → g ≠ 1 → ∀ j < rs.length,
       fixP g = fixP (permOfArr 3510 (unpackP 3510 12 rs[j]!.x)) →
@@ -292,6 +286,6 @@ theorem sporadicCaseOdd_Fi22_of_check
     (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) : SporadicCaseOdd .Fi22 := by
   obtain ⟨hY, hY17⟩ := fi22_censuses hsX hsW hc hII h17 hf hlen
   exact sporadicCaseOdd_of_yCensus17 h32 h33 fi22AutModel
-    (commutator_le_of_index_two index_fi22P_subgroupOf_R) hY hY17
+    (Sporadic.FischerOddCore.commutator_le_of_index_two' index_fi22P_subgroupOf_R) hY hY17
 
 end CFSG.ComponentClassification.RankTwoSporadic.Fi22

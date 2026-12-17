@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Certificate6149
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Certificates.Kernel.ONanB2.Glue
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -8,9 +11,6 @@ namespace CFSG.OddStandard.ONanRec.CM
 
 open Subgroup
 open scoped commutatorElement
-
-theorem b2Facts_cert : B2Facts :=
-  Certificates.certificate6149.1
 
 theorem chain_facts
     {g : Equiv.Perm (Fin 480)} (hg : g ∈ M480) :
@@ -44,43 +44,6 @@ theorem mem_of_mem_closure_of_mul_right {M : Type*} [Group M] [Finite M] {X : Se
   induction hg' using Submonoid.closure_induction_right with
   | one => exact h1
   | mul_right x _ s hs ih => exact hmul x ih s hs
-
-theorem mem_closure_pair_iff {M : Type*} [Group M] {a b : M} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
-    (hab : a * b = b * a) (x : M) :
-    x ∈ Subgroup.closure ({a, b} : Set M) ↔ ∃ i j, i < 3 ∧ j < 3 ∧ x = a ^ i * b ^ j := by
-  have hc : Commute a b := hab
-  have hmod : ∀ (c : M), c ^ 3 = 1 → ∀ n : ℕ, c ^ n = c ^ (n % 3) := by
-    intro c hc3 n
-    conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hc3, one_pow, one_mul]
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact ⟨1, 0, by norm_num, by norm_num, by simp⟩
-      · exact ⟨0, 1, by norm_num, by norm_num, by simp⟩
-    | one => exact ⟨0, 0, by norm_num, by norm_num, by simp⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨i, j, hi, hj, rfl⟩ := hx
-      obtain ⟨i', j', hi', hj', rfl⟩ := hy
-      refine ⟨(i + i') % 3, (j + j') % 3, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num), ?_⟩
-      rw [← hmod a ha, ← hmod b hb, pow_add, pow_add]
-      have h1 : b ^ j * a ^ i' = a ^ i' * b ^ j := (hc.pow_pow i' j).symm.eq
-      calc a ^ i * b ^ j * (a ^ i' * b ^ j') = a ^ i * (b ^ j * a ^ i') * b ^ j' := by group
-        _ = a ^ i * (a ^ i' * b ^ j) * b ^ j' := by rw [h1]
-        _ = a ^ i * a ^ i' * (b ^ j * b ^ j') := by group
-    | inv x _ hx =>
-      obtain ⟨i, j, hi, hj, rfl⟩ := hx
-      refine ⟨(3 - i) % 3, (3 - j) % 3, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num), ?_⟩
-      rw [← hmod a ha, ← hmod b hb]
-      have hai : (a ^ i)⁻¹ = a ^ (3 - i) := by
-        rw [inv_eq_iff_mul_eq_one, ← pow_add, Nat.add_sub_cancel' hi.le, ha]
-      have hbj : (b ^ j)⁻¹ = b ^ (3 - j) := by
-        rw [inv_eq_iff_mul_eq_one, ← pow_add, Nat.add_sub_cancel' hj.le, hb]
-      rw [mul_inv_rev, hai, hbj]
-      exact (hc.pow_pow (3 - i) (3 - j)).symm.eq
-  · rintro ⟨i, j, -, -, rfl⟩
-    exact mul_mem (pow_mem (subset_closure (by simp)) i) (pow_mem (subset_closure (by simp)) j)
 
 theorem commutator_comm_of_conj {M : Type*} [Group M] {z a b : M}
     (ha : a * z * a⁻¹ = z ∨ a * z * a⁻¹ = z⁻¹) (hb : b * z * b⁻¹ = z ∨ b * z * b⁻¹ = z⁻¹) :
@@ -173,7 +136,7 @@ theorem le_of_gens {H : Subgroup (Equiv.Perm (Fin 480))} (h : ∀ i : Fin 6, gen
 theorem fM_comm (m : M480) :
     m * fM = fM * m := by
   have hle : M480 ≤ centralizer ({fP} : Set (Equiv.Perm (Fin 480))) :=
-    le_of_gens fun i => mem_centralizer_singleton_iff.2 (b2Facts_cert.fP_comm i)
+    le_of_gens fun i => mem_centralizer_singleton_iff.2 (CertificateChecks.ONanB2.b2_facts.fP_comm i)
   exact Subtype.ext (mem_centralizer_singleton_iff.1 (hle m.2))
 
 theorem center_M480 (m : M480)
@@ -183,17 +146,17 @@ theorem center_M480 (m : M480)
   · exact Or.inr (Subtype.ext h)
 
 theorem zM_sq : zM * zM = fM :=
-  Subtype.ext b2Facts_cert.zP_sq
+  Subtype.ext CertificateChecks.ONanB2.b2_facts.zP_sq
 
 theorem zM_four : zM ^ 4 = 1 :=
-  Subtype.ext (by simpa using b2Facts_cert.zP_four)
+  Subtype.ext (by simpa using CertificateChecks.ONanB2.b2_facts.zP_four)
 
 theorem fM_sq : fM * fM = 1 := by
   rw [← zM_sq, ← zM_four]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem zM_sq_ne : zM * zM ≠ 1 :=
-  fun h => b2Facts_cert.zP_sq_ne (congrArg Subtype.val h)
+  fun h => CertificateChecks.ONanB2.b2_facts.zP_sq_ne (congrArg Subtype.val h)
 
 theorem commutator_le_centralizer_zM :
     commutator M480 ≤ centralizer ({zM} : Set M480) := by
@@ -223,7 +186,7 @@ theorem commutator_le_centralizer_zM :
           · right
             calc x⁻¹ * zP * x⁻¹⁻¹ = x⁻¹ * (x * zP * x⁻¹)⁻¹ * x := by rw [hx, inv_inv, inv_inv]
               _ = zP⁻¹ := by group }
-    have hle : M480 ≤ N := le_of_gens fun i => b2Facts_cert.conj_zP i
+    have hle : M480 ≤ N := le_of_gens fun i => CertificateChecks.ONanB2.b2_facts.conj_zP i
     intro m
     rcases hle m.2 with h | h
     · exact Or.inl (Subtype.ext h)
@@ -234,62 +197,62 @@ theorem commutator_le_centralizer_zM :
   exact commutator_comm_of_conj (hsign a) (hsign b)
 
 theorem r1M_cube : r1M ^ 3 = 1 :=
-  Subtype.ext (by simpa using b2Facts_cert.r1P_cube)
+  Subtype.ext (by simpa using CertificateChecks.ONanB2.b2_facts.r1P_cube)
 
 theorem r2M_cube : r2M ^ 3 = 1 :=
-  Subtype.ext (by simpa using b2Facts_cert.r2P_cube)
+  Subtype.ext (by simpa using CertificateChecks.ONanB2.b2_facts.r2P_cube)
 
 theorem rM_comm :
     r1M * r2M = r2M * r1M :=
-  Subtype.ext b2Facts_cert.r_comm
+  Subtype.ext CertificateChecks.ONanB2.b2_facts.r_comm
 
 theorem mem_R1M_iff (m : M480) :
     m ∈ R1M ↔ ∃ i j, i < 3 ∧ j < 3 ∧ m = r1M ^ i * r2M ^ j :=
-  mem_closure_pair_iff r1M_cube r2M_cube rM_comm m
+  k330cMemClosurePair r1M_cube r2M_cube rM_comm m
 
 theorem rM_inj {i j i' j' : ℕ}
     (hi : i < 3) (hj : j < 3) (hi' : i' < 3) (hj' : j' < 3)
     (h : r1M ^ i * r2M ^ j = r1M ^ i' * r2M ^ j') : i = i' ∧ j = j' :=
-  b2Facts_cert.r_inj i j i' j' hi hj hi' hj' (by simpa using congrArg Subtype.val h)
+  CertificateChecks.ONanB2.b2_facts.r_inj i j i' j' hi hj hi' hj' (by simpa using congrArg Subtype.val h)
 
 theorem yM_r1M :
     yM * r1M * yM⁻¹ = r2M ^ 2 :=
-  Subtype.ext (by simpa using b2Facts_cert.y_r1)
+  Subtype.ext (by simpa using CertificateChecks.ONanB2.b2_facts.y_r1)
 
 theorem yM_r2M :
     yM * r2M * yM⁻¹ = r1M :=
-  Subtype.ext (by simpa using b2Facts_cert.y_r2)
+  Subtype.ext (by simpa using CertificateChecks.ONanB2.b2_facts.y_r2)
 
 theorem yM_irred {i j : ℕ}
     (hi : i < 3) (hj : j < 3) (h0 : ¬ (i = 0 ∧ j = 0)) :
     yM * (r1M ^ i * r2M ^ j) * yM⁻¹ ≠ 1 ∧
       yM * (r1M ^ i * r2M ^ j) * yM⁻¹ ≠ r1M ^ i * r2M ^ j ∧
       yM * (r1M ^ i * r2M ^ j) * yM⁻¹ ≠ r1M ^ i * r2M ^ j * (r1M ^ i * r2M ^ j) := by
-  obtain ⟨h1, h2, h3⟩ := b2Facts_cert.irred i j hi hj h0
+  obtain ⟨h1, h2, h3⟩ := CertificateChecks.ONanB2.b2_facts.irred i j hi hj h0
   refine ⟨fun e => h1 ?_, fun e => h2 ?_, fun e => h3 ?_⟩ <;>
     simpa using congrArg Subtype.val e
 
 theorem zM_r :
     zM * r1M = r1M * zM ∧ zM * r2M = r2M * zM ∧ dM * r1M = r1M * dM ∧ dM * r2M = r2M * dM :=
-  ⟨Subtype.ext b2Facts_cert.z_r1, Subtype.ext b2Facts_cert.z_r2, Subtype.ext b2Facts_cert.d_r1,
-    Subtype.ext b2Facts_cert.d_r2⟩
+  ⟨Subtype.ext CertificateChecks.ONanB2.b2_facts.z_r1, Subtype.ext CertificateChecks.ONanB2.b2_facts.z_r2, Subtype.ext CertificateChecks.ONanB2.b2_facts.d_r1,
+    Subtype.ext CertificateChecks.ONanB2.b2_facts.d_r2⟩
 
 theorem dM_sq : dM * dM = 1 :=
-  Subtype.ext b2Facts_cert.dP_sq
+  Subtype.ext CertificateChecks.ONanB2.b2_facts.dP_sq
 
 theorem dM_zM :
     dM * zM * dM = zM⁻¹ :=
-  Subtype.ext (by simpa using b2Facts_cert.d_z)
+  Subtype.ext (by simpa using CertificateChecks.ONanB2.b2_facts.d_z)
 
 theorem dM_ne_zM_pow {k : ℕ}
     (hk : k < 4) : dM ≠ zM ^ k :=
-  fun e => b2Facts_cert.d_notin k hk (by simpa using congrArg Subtype.val e)
+  fun e => CertificateChecks.ONanB2.b2_facts.d_notin k hk (by simpa using congrArg Subtype.val e)
 
 theorem yM_four : yM ^ 4 = 1 :=
-  Subtype.ext (by simpa using b2Facts_cert.yP_four)
+  Subtype.ext (by simpa using CertificateChecks.ONanB2.b2_facts.yP_four)
 
 theorem yM_sq_ne : yM * yM ≠ 1 :=
-  fun e => b2Facts_cert.yP_sq_ne (congrArg Subtype.val e)
+  fun e => CertificateChecks.ONanB2.b2_facts.yP_sq_ne (congrArg Subtype.val e)
 
 theorem centralizer_R1M (m : M480)
     (h1 : m * r1M = r1M * m) (h2 : m * r2M = r2M * m) :
@@ -340,7 +303,7 @@ theorem mem_T0M_iff (m : M480) :
     have key : ∀ w ∈ tGens, ∀ hw : wordPerm w ∈ M480, s = ⟨wordPerm w, hw⟩ →
         ∃ l' ∈ tIdx, tM l * s = tM l' := by
       intro w hw hwM hs'
-      obtain ⟨l', hl', he⟩ := b2Facts_cert.t_closed l hl w hw
+      obtain ⟨l', hl', he⟩ := CertificateChecks.ONanB2.b2_facts.t_closed l hl w hw
       exact ⟨l', hl', Subtype.ext (by rw [hs']; exact he)⟩
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl
@@ -354,7 +317,7 @@ theorem card_T0M :
     Nat.card T0M = 64 := by
   classical
   have hnd : (tIdx.map tM).Nodup := by
-    have := b2Facts_cert.t_nodup
+    have := CertificateChecks.ONanB2.b2_facts.t_nodup
     rw [show tIdx.map tPerm = (tIdx.map tM).map Subtype.val by rw [List.map_map]; rfl] at this
     exact this.of_map _
   have hset : (T0M : Set M480) = ((tIdx.map tM).toFinset : Set M480) := by
@@ -364,27 +327,6 @@ theorem card_T0M :
   rw [← SetLike.coe_sort_coe, hset, Nat.card_coe_set_eq, Set.ncard_coe_finset,
     List.toFinset_card_of_nodup hnd, List.length_map]
   rfl
-
-theorem mem_normalizer_closure_of_conj {M : Type*} [Group M] {X : Set M} {s : M}
-    (h1 : ∀ x ∈ X, s * x * s⁻¹ ∈ closure X) (h2 : ∀ x ∈ X, s⁻¹ * x * s ∈ closure X) :
-    s ∈ normalizer (closure X : Set M) := by
-  have key : ∀ t : M, (∀ x ∈ X, t * x * t⁻¹ ∈ closure X) →
-      ∀ h ∈ closure X, t * h * t⁻¹ ∈ closure X := by
-    intro t ht h hh
-    have hle : (closure X).map (MulAut.conj t).toMonoidHom ≤ closure X := by
-      rw [MonoidHom.map_closure, closure_le]
-      rintro _ ⟨x, hx, rfl⟩
-      exact ht x hx
-    exact hle ⟨h, hh, rfl⟩
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key s h1 h, fun hs => ?_⟩
-  have h2' : ∀ x ∈ X, s⁻¹ * x * s⁻¹⁻¹ ∈ closure X := fun x hx => by
-    rw [inv_inv]
-    exact h2 x hx
-  have := key s⁻¹ h2' _ hs
-  have e : s⁻¹ * (s * h * s⁻¹) * s⁻¹⁻¹ = h := by group
-  rwa [e] at this
 
 theorem card_R1M :
     Nat.card R1M = 9 := by
@@ -414,7 +356,7 @@ theorem T0M_le_normalizer :
         · exact ⟨r1W, by simp, rfl⟩
         · exact ⟨r2W, by simp, rfl⟩
       obtain ⟨w, hw, hrw⟩ := hrw
-      obtain ⟨⟨i, j, hi, hj, h1⟩, ⟨i', j', hi', hj', h2⟩⟩ := b2Facts_cert.t_norm s hs w hw
+      obtain ⟨⟨i, j, hi, hj, h1⟩, ⟨i', j', hi', hj', h2⟩⟩ := CertificateChecks.ONanB2.b2_facts.t_norm s hs w hw
       refine ⟨(mem_R1M_iff _).2 ⟨i, j, hi, hj, Subtype.ext ?_⟩,
         (mem_R1M_iff _).2 ⟨i', j', hi', hj', Subtype.ext ?_⟩⟩
       · simpa [hrw] using h1
@@ -457,7 +399,7 @@ theorem T0M_cent {m : M480}
     (hm : m ∈ T0M) (hz : m * zM = zM * m) (hd : m * dM = dM * m) :
     ∃ k l, k < 4 ∧ l < 2 ∧ m = yM ^ k * fM ^ l := by
   obtain ⟨t, ht, rfl⟩ := (mem_T0M_iff m).1 hm
-  obtain ⟨k, l, hk, hl, he⟩ := b2Facts_cert.t_cent t ht (by simpa using congrArg Subtype.val hz)
+  obtain ⟨k, l, hk, hl, he⟩ := CertificateChecks.ONanB2.b2_facts.t_cent t ht (by simpa using congrArg Subtype.val hz)
     (by simpa using congrArg Subtype.val hd)
   exact ⟨k, l, hk, hl, Subtype.ext (by simpa using he)⟩
 
@@ -475,7 +417,7 @@ theorem T0M_quot {l : ℕ}
   have hwmem : (if l = 0 then yW else yW ++ fW) ∈ [yW, yW ++ fW] := by
     split_ifs <;> simp
   obtain ⟨n, hn, hsq⟩ := hsq
-  obtain ⟨k, e, n', hk, he, hn', h⟩ := b2Facts_cert.t_quot _ hwmem t ht
+  obtain ⟨k, e, n', hk, he, hn', h⟩ := CertificateChecks.ONanB2.b2_facts.t_quot _ hwmem t ht
     ⟨n, hn, by rw [hw]; simpa using congrArg Subtype.val hsq⟩
   refine ⟨k, e, n', hk, he, hn', Subtype.ext ?_⟩
   rw [hw] at h

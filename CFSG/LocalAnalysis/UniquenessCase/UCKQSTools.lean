@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588A1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,15 +32,6 @@ theorem pca_pcentral_map {G K : Type} [Group G] [Group K] {p : ℕ} (f : G →* 
   have hxp' : x ^ p = 1 := hinj _ (T.pow_mem hx p) (by rw [map_pow, hxp])
   rw [← map_mul, ← map_mul, hcen x hx hxp' y hy]
 
-theorem pca_comm_map {G K : Type} [Group G] [Group K] (f : G →* K) {T : Subgroup G}
-    (h : IsMulCommutative T) : IsMulCommutative (T.map f) := by
-  rw [isMulCommutative_iff] at h ⊢
-  rintro ⟨_, x, hx, rfl⟩ ⟨_, y, hy, rfl⟩
-  apply Subtype.ext
-  have := congrArg Subtype.val (h ⟨x, hx⟩ ⟨y, hy⟩)
-  simp only [Subgroup.coe_mul] at this ⊢
-  rw [← map_mul, ← map_mul, this]
-
 theorem pca_comm_of_map {G K : Type} [Group G] [Group K] (f : G →* K) (hf : Function.Injective f)
     {T : Subgroup G} (h : IsMulCommutative (T.map f)) : IsMulCommutative T := by
   rw [isMulCommutative_iff] at h ⊢
@@ -48,22 +40,6 @@ theorem pca_comm_of_map {G K : Type} [Group G] [Group K] (f : G →* K) (hf : Fu
   simp only [Subgroup.coe_mul] at this
   rw [← map_mul, ← map_mul] at this
   exact Subtype.ext (hf this)
-
-theorem pca_pRank_le_map {G K : Type} [Group G] [Finite G] [Group K] [Finite K] {p : ℕ} (hp : 1 < p)
-    (f : G →* K) {T : Subgroup G} (hinj : ∀ x ∈ T, f x = 1 → x = 1) :
-    CFSG.Open.pRank p T ≤ CFSG.Open.pRank p (T.map f) := by
-  obtain ⟨E, hET, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp T
-  have hE' := hE
-  obtain ⟨hcomm, hpow⟩ := hE'
-  rw [isMulCommutative_iff] at hcomm
-  have hginj : Function.Injective (f.comp E.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro a ha
-    exact Subtype.ext (hinj _ (hET a.2) ha)
-  refine CFSG.SectionRank.le_pRank_of_injective hp hcomm (fun a => Subtype.ext (hpow _ a.2)) hcard
-    (f.comp E.subtype) hginj ?_
-  rintro _ ⟨a, rfl⟩
-  exact mem_map_of_mem f (hET a.2)
 
 theorem pca_pRank_map_le {G K : Type} [Group G] [Finite G] [Group K] [Finite K] {p : ℕ} (hp : 1 < p)
     (f : G →* K) (hf : Function.Injective f) (H : Subgroup G) :
@@ -89,7 +65,7 @@ section Sylow
 theorem pca_exists_conj_mem {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime] {T U : Subgroup K}
     (hT : IsSylowOf p T ⊤) (hU : IsPGroup p U) : ∃ g : K, ∀ u ∈ U, g * u * g⁻¹ ∈ T := by
   obtain ⟨g, hg⟩ := N588A.exists_le_conjugate hT hU
-  exact ⟨g, fun u hu => N588A.mem_conjugate_iff.mp (hg hu)⟩
+  exact ⟨g, fun u hu => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hg hu)⟩
 
 theorem pca_comm_of_pow_eq_one {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime] {T U : Subgroup K}
     (hT : IsSylowOf p T ⊤) (hcen : ∀ x ∈ T, x ^ p = 1 → ∀ y ∈ T, x * y = y * x) (hU : IsPGroup p U)
@@ -107,7 +83,7 @@ theorem of_sylow {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime] (P : S
       CFSG.Open.pRank p (P : Subgroup K) ≤ 3 → IsMulCommutative (P : Subgroup K)) :
     PCentralAbelianAt K p := by
   intro T hT hcen hrk
-  obtain ⟨Q, rfl⟩ := N588A.exists_sylow_of_isSylowOf_top hT
+  obtain ⟨Q, rfl⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hT
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P Q
   have hQ : (Q : Subgroup K) = (P : Subgroup K).map (MulAut.conj g).toMonoidHom := by
     rw [← hg, Sylow.coe_subgroup_smul]
@@ -125,7 +101,7 @@ theorem of_mulEquiv {K L : Type} [Group K] [Finite K] [Group L] [Finite L] {p : 
   have hinj : ∀ x ∈ (P : Subgroup K), e.toMonoidHom x = 1 → x = 1 :=
     fun x _ hx => e.injective (by rw [map_one]; exact hx)
   have hS : IsSylowOf p ((P : Subgroup K).map e.toMonoidHom) ⊤ :=
-    N588A.isSylowOf_top_of_sylow (P.mapSurjective (f := e.toMonoidHom) e.surjective)
+    PartOne.Section8.k335exs_isSylowOf_top (P.mapSurjective (f := e.toMonoidHom) e.surjective)
   have hc := h _ hS (pca_pcentral_map _ hinj hcen)
     ((pca_pRank_map_le (Fact.out : p.Prime).one_lt _ e.injective _).trans hrk)
   exact pca_comm_of_map _ e.injective hc
@@ -149,7 +125,7 @@ theorem of_surjective_coprime_ker {G K : Type} [Group G] [Finite G] [Group K] [F
   refine of_sylow (P.mapSurjective hf) fun hcen hrk => ?_
   have hcen' : ∀ x ∈ (P : Subgroup G).map f, x ^ p = 1 → ∀ y ∈ (P : Subgroup G).map f, x * y = y * x := hcen
   have hrk' : CFSG.Open.pRank p ((P : Subgroup G).map f) ≤ 3 := hrk
-  have hc := h _ (N588A.isSylowOf_top_of_sylow P) (pca_pcentral_of_map f hinj hcen')
+  have hc := h _ (PartOne.Section8.k335exs_isSylowOf_top P) (pca_pcentral_of_map f hinj hcen')
     ((pca_pRank_le_map (Fact.out : p.Prime).one_lt f hinj).trans hrk')
   exact pca_comm_map f hc
 
@@ -166,7 +142,7 @@ theorem of_normal_coprime_index {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
     rcases (Nat.Prime.dvd_mul (Fact.out : p.Prime)).mp hd with h1 | h1
     · exact P.not_dvd_index h1
     · exact hidx h1
-  have hS := N588A.isSylowOf_top_of_sylow (hPG.toSylow hidx')
+  have hS := PartOne.Section8.k335exs_isSylowOf_top (hPG.toSylow hidx')
   rw [IsPGroup.toSylow_coe] at hS
   have hc := h _ hS (pca_pcentral_map N.subtype hinj hcen)
     ((pca_pRank_map_le (Fact.out : p.Prime).one_lt _ N.subtype_injective _).trans hrk)
@@ -175,7 +151,7 @@ theorem of_normal_coprime_index {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
 theorem of_sylow_comm {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
     (h : ∀ S : Sylow p K, IsMulCommutative (S : Subgroup K)) : PCentralAbelianAt K p := by
   intro T hT _ _
-  obtain ⟨P, rfl⟩ := N588A.exists_sylow_of_isSylowOf_top hT
+  obtain ⟨P, rfl⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hT
   exact h P
 
 theorem of_sylow_cyclic {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
@@ -247,7 +223,7 @@ theorem of_exponent {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime] {U 
 theorem of_factorization_le {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (h : (Nat.card K).factorization p ≤ 3) : PCentralAbelianAt K p := by
   intro T hT hcen _
-  obtain ⟨P, rfl⟩ := N588A.exists_sylow_of_isSylowOf_top hT
+  obtain ⟨P, rfl⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hT
   by_contra hnab
   have : Fact (IsPGroup p ↥(P : Subgroup K)) := ⟨P.isPGroup⟩
   have hnc : ¬ IsCyclic ↥(P : Subgroup K) := by

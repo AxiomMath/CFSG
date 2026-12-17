@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511T
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SmallIndexBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -87,7 +88,7 @@ theorem card_actImage_le_of_isSylowOf_L511V [Finite 𝕊] {A K S P : Subgroup G}
     (hPK : P ≤ K) (hP : IsPGroup 2 P) :
     Nat.card (actImage A ε P) ≤ Nat.card (actImage A ε S) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hkK, hk⟩ := exists_conj_le_of_isSylowOf hS hPK hP
+  obtain ⟨k, hkK, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS hPK hP
   have hkN := hKN hkK
   set γ : MulAut 𝕊 := (actG A ε k)⁻¹ with hγ
   have hle : (actImage A ε P).map (MulAut.conj γ).toMonoidHom ≤ actImage A ε S := by
@@ -120,20 +121,20 @@ theorem exists_sylow_centralizer_diag_L511V (hD : Foote5AutData 𝕊 Lin)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ht2 := h.t_mul_self
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hst : s * t * s⁻¹ ≠ t := by rw [h.conj_t_eq_z hss hz]; exact h.z_ne_t
   have hRs := h.inf_conjugate_R_eq_bot hna hsN hst
   have hRRs : ∀ x : G, x ∈ S ⊓ L → x ∈ conjugate (S ⊓ L) s → x = 1 := fun x hx hx' => by
     have h1 : x ∈ S ⊓ L ⊓ conjugate (S ⊓ L) s := mem_inf.mpr ⟨hx, hx'⟩
     rwa [hRs, mem_bot] at h1
-  have hrS : r ∈ S := conjugate_le_of_mem_normalizer hsN inf_le_left hr
+  have hrS : r ∈ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left hr
   have hr1 : r ≠ 1 := fun h1 => h.t_not_mem_Q (by rwa [h1, one_mul] at hrt)
   have hrtc : r * t = t * r := h.tZ r hrS
   have hrR : ∀ ρ ∈ S ⊓ L, r * ρ = ρ * r := fun ρ hρ =>
     h.commute_of_inf_conjugate_eq_bot hsN hRs hρ hr
   have hrt' : r ≠ t := fun h1 => h.t_ne_one (hRRs t h.tR (h1 ▸ hr))
   have hzr : IsConj z r := by
-    have hsr : s * r * s⁻¹ ∈ S ⊓ L := mem_conjugate_iff.mp hr
+    have hsr : s * r * s⁻¹ ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp hr
     have hsr2 : (s * r * s⁻¹) ^ 2 = 1 := by
       rw [sq, show s * r * s⁻¹ * (s * r * s⁻¹) = s * (r * r) * s⁻¹ by group, hr2]
       group
@@ -153,7 +154,7 @@ theorem exists_sylow_centralizer_diag_L511V (hD : Foote5AutData 𝕊 Lin)
   · intro h1
     exact hrt' (by rw [eq_inv_of_mul_eq_one_left h1, inv_eq_of_mul_eq_one_left ht2])
   · have hzRs : z ∈ conjugate (S ⊓ L) s := by
-      rw [mem_conjugate_iff, hz, show s * (s⁻¹ * t * s) * s⁻¹ = t by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, hz, show s * (s⁻¹ * t * s) * s⁻¹ = t by group]
       exact h.tR
     intro h1
     refine h.t_ne_one (hRRs t h.tR ?_)
@@ -163,11 +164,11 @@ theorem exists_sylow_centralizer_diag_L511V (hD : Foote5AutData 𝕊 Lin)
   · have hzt : g' * (z * t) * g'⁻¹ = r * t := by
       rw [← hg'z, show g' * (z * t) * g'⁻¹ = g' * z * g'⁻¹ * (g' * t * g'⁻¹) by group,
         hg't, mul_inv_cancel_right]
-    refine ⟨conjugate T g'⁻¹, ?_, ?_, by rw [card_conjugate_eq_card, hT2]⟩
+    refine ⟨conjugate T g'⁻¹, ?_, ?_, by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hT2]⟩
     · obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h.sylT.isPGroup
-      exact IsPGroup.of_card (n := k) (by rw [card_conjugate_eq_card, hk])
+      exact IsPGroup.of_card (n := k) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hk])
     · intro x hx
-      rw [mem_conjugate_iff, inv_inv] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
       have h1 := h.zt_commute_T hT2 hsT hsS hz hx
       refine mem_centralizer_singleton_iff.mpr ?_
       rw [← hzt]

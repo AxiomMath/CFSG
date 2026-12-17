@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight56Spine
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ private theorem card_mulAut_frattini_quotient_three_dvd_48 {Q : Type*} [Group Q]
   obtain ⟨-, hcomm, hpow, helem, -⟩ := CFSG.GroupTheory.frattini_elementary_quotient hQ
   have hcard := @CFSG.elementaryAbelian_card_eq_pow_generatorRank 3 _
     (Q ⧸ frattini Q) _ _ helem
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3)
     (fun a b => hcomm.is_comm.comm a b) hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 3)]

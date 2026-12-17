@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOneComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,34 +15,6 @@ open CFSG.BenderSuzuki.PFchapter1section1
 
 variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G}
 
-theorem isInvolution_of_orderOf_eq_two {K : Type*} [Group K] {a : K} (ha : orderOf a = 2) :
-    IsInvolution a :=
-  ⟨fun h => by rw [h, orderOf_one] at ha; exact absurd ha (by decide),
-    by rw [← ha, pow_orderOf_eq_one]⟩
-
-theorem orderOf_eq_two_of_isInvolution {K : Type*} [Group K] {a : K} (ha : IsInvolution a) :
-    orderOf a = 2 :=
-  orderOf_eq_prime ha.2 ha.1
-
-theorem mul_self_eq_one_of_orderOf_eq_two {K : Type*} [Group K] {a : K} (ha : orderOf a = 2) :
-    a * a = 1 := by
-  have h := pow_orderOf_eq_one a
-  rwa [ha, pow_two] at h
-
-theorem orderOf_inv_mul_mul {K : Type*} [Group K] (g a : K) :
-    orderOf (g⁻¹ * a * g) = orderOf a := by
-  simpa only [MulAut.conj_apply, inv_inv] using (MulAut.conj g⁻¹).orderOf_eq a
-
-theorem eq_one_or_eq_of_mem_zpowers {K : Type*} [Group K] {a b : K} (ha : orderOf a = 2)
-    (hb : b ∈ Subgroup.zpowers a) : b = 1 ∨ b = a := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
 namespace EscapingQuotientData
 
 theorem isStronglyEmbedded_subgroupOf (hq : EscapingQuotientData H x)
@@ -49,7 +24,7 @@ theorem isStronglyEmbedded_subgroupOf (hq : EscapingQuotientData H x)
     BenderSuzuki.IsStronglyEmbedded ((escapingImage H x).subgroupOf Y) := by
   refine ⟨fun htop => hYH (Subgroup.subgroupOf_eq_top.mp htop),
     ⟨⟨t, htY⟩, Subgroup.mem_subgroupOf.mpr htH,
-      isInvolution_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ht])⟩, ?_⟩
+      ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf (by rw [Subgroup.orderOf_mk, ht])⟩, ?_⟩
   intro g hg y hyB hyconj hyinv
   have hgH : (g : EscapingQuotient x) ∉ escapingImage H x :=
     fun h => hg (Subgroup.mem_subgroupOf.mpr h)
@@ -64,7 +39,7 @@ theorem isStronglyEmbedded_subgroupOf (hq : EscapingQuotientData H x)
     exact Subgroup.mem_subgroupOf.mp hb
   have hy2 : orderOf (y : EscapingQuotient x) = 2 := by
     rw [Subgroup.orderOf_coe]
-    exact orderOf_eq_two_of_isInvolution hyinv
+    exact ComponentClassification.AschbacherStrongEmbedding.orderOf_of_isInvolution hyinv
   have hyx := hq.eq_bar_of_conj_mem hgH (Subgroup.mem_subgroupOf.mp hyB) hgy hy2
   exact hxY (hyx ▸ y.property)
 
@@ -74,14 +49,14 @@ theorem exists_conj_of_isStronglyEmbedded {Y : Subgroup (EscapingQuotient x)}
     (haY : a ∈ Y) (hbY : b ∈ Y) (ha : orderOf a = 2) (hb : orderOf b = 2) :
     ∃ c ∈ Y, c⁻¹ * a * c = b := by
   obtain ⟨g, hg⟩ := hB.involutions_conjugate (x := ⟨a, haY⟩) (y := ⟨b, hbY⟩)
-    (isInvolution_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ha]))
-    (isInvolution_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hb]))
+    (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf (by rw [Subgroup.orderOf_mk, ha]))
+    (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf (by rw [Subgroup.orderOf_mk, hb]))
   exact ⟨g, g.property, congrArg Subtype.val hg⟩
 
 theorem exists_conj_mem_image (hq : EscapingQuotientData H x) {t : EscapingQuotient x}
     (ht : orderOf t = 2) : ∃ g : EscapingQuotient x, g⁻¹ * t * g ∈ escapingImage H x := by
   obtain ⟨U, hUH, -⟩ := hq.sylow
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow U (isPGroup_zpowers_of_orderOf_eq_two ht)
+  obtain ⟨g, hg⟩ := exists_conj_mem_sylow U (isPGroup_zpowers_of_two ht)
   exact ⟨g, hUH (hg t (Subgroup.mem_zpowers t))⟩
 
 variable (hq : EscapingQuotientData H x) {J : Subgroup (EscapingQuotient x)}
@@ -95,7 +70,7 @@ theorem component_exists_involution_mem_image :
   obtain ⟨g, hg⟩ := hq.exists_conj_mem_image ha2
   have hnormal := hq.component_normal hJ hxJ
   exact ⟨g⁻¹ * a * g, by simpa using hnormal.conj_mem a haJ g⁻¹, hg,
-    (orderOf_inv_mul_mul g a).trans ha2⟩
+    (orderOf_conj_inv g a).trans ha2⟩
 
 theorem component_isStronglyEmbedded :
     BenderSuzuki.IsStronglyEmbedded ((escapingImage H x).subgroupOf J) := by
@@ -114,7 +89,7 @@ theorem involution_mem_component_or {t : EscapingQuotient x} (ht : orderOf t = 2
   have hnormal := hq.component_normal hJ hxJ
   obtain ⟨g, hsH⟩ := hq.exists_conj_mem_image ht
   set s := g⁻¹ * t * g with hs
-  have hs2 : orderOf s = 2 := (orderOf_inv_mul_mul g t).trans ht
+  have hs2 : orderOf s = 2 := (orderOf_conj_inv g t).trans ht
   have hsJ : s ∉ J := by
     intro h
     apply htJ
@@ -132,11 +107,11 @@ theorem involution_mem_component_or {t : EscapingQuotient x} (ht : orderOf t = 2
   have hxY : escapingBar x ∉ Y := by
     intro hmem
     obtain ⟨j, hj, k, hk, hjk⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
-    rcases eq_one_or_eq_of_mem_zpowers hs2 hk with rfl | rfl
+    rcases involution_zpowers_elements hs2 hk with rfl | rfl
     · rw [mul_one] at hjk
       exact hxJ (hjk ▸ hj)
     · apply hxsJ
-      rwa [← hjk, mul_assoc, mul_self_eq_one_of_orderOf_eq_two hs2, mul_one]
+      rwa [← hjk, mul_assoc, mul_self_of_orderOf_eq_two hs2, mul_one]
   have hYH : ¬ Y ≤ escapingImage H x :=
     fun h => hq.component_not_le_image hJ hxJ (le_sup_left.trans h)
   have hB := hq.isStronglyEmbedded_subgroupOf hxY hYH hsY hsH hs2

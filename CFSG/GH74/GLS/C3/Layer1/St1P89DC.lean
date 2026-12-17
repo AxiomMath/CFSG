@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1P89DB
 public import CFSG.GH74.GLS.C3.Layer1.St1Prop81
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

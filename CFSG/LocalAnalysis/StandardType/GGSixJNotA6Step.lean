@@ -4,6 +4,7 @@ public import CFSG.Open.LocalVocabulary
 public import CFSG.LocalAnalysis.StandardType.GGSixJNotA6Proj
 public import CFSG.LocalAnalysis.StandardType.GGSixJNotA6CycX
 public import CFSG.LocalAnalysis.StandardType.GGSixJNotA6Inn
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -126,7 +127,7 @@ theorem exists_ne_bot_isPGroup_two_normalized [Finite G] {p : ℕ} (hp : p.Prime
       (mem_ggProjRight (L := L) (C := C) (T := B) (hLC := hLC)).mpr
         ⟨hxC, 1, L.one_mem, by simpa using hxB⟩
     have hCbZ : Cb ≤ Subgroup.zpowers x :=
-      le_zpowers_of_isCyclic_of_pow_eq_one hp hCbCyc hCbp hxCb hx1
+      le_zpowers_of_isCyclic hp hCbCyc hCbp hxCb hx1
     have hTcentB : T ≤ Subgroup.centralizer (B : Set G) := by
       intro t ht
       rw [Subgroup.mem_centralizer_iff]

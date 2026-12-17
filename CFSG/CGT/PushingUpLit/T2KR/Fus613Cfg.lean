@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -77,11 +79,11 @@ theorem exists_cfg (hE1 : FooteNonsolvableSimple) {L M T : Subgroup G} {n : ℕ}
   have hVcard : Nat.card ↥(blockU L) = 16 := by
     rw [H.card_V, hF]; norm_num
   have hQcard : Nat.card ↥(QM L M) = 32 := by
-    have := PairFacts.relIndex_mul_card_of_le hP.D_le_Q
+    have := relIndex_mul_card_of_le hP.D_le_Q
     rw [hQD, hD4] at this
     omega
   have hVQrel : (blockU L).relIndex (QM L M) = 2 := by
-    have := PairFacts.relIndex_mul_card_of_le hVQ
+    have := relIndex_mul_card_of_le hVQ
     rw [hVcard, hQcard] at this
     omega
   have hxB : x ∈ B := hP.D_le_B hxD
@@ -91,7 +93,7 @@ theorem exists_cfg (hE1 : FooteNonsolvableSimple) {L M T : Subgroup G} {n : ℕ}
     intro q hq
     by_cases hqV : q ∈ blockU L
     · exact Or.inl hqV
-    · exact Or.inr (inv_mul_mem_of_relIndex_two hVQrel hxQ hq hxV hqV)
+    · exact Or.inr (inv_mul_mem_of_not_mem hVQrel hxQ hq hxV hqV)
   have hr2 : r * r = 1 := hP.B_sq r hrB
   have hQL : QM L M ⊓ L ≤ blockU L := H.QL_le_blockU_of_involution hrL hr2 hrQ
   have hO : oTwoIn L = blockU L := by

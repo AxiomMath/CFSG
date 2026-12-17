@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SzFiveTrans
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueOuterTwoPartSporadicCases
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KIZThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KIZFive
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 

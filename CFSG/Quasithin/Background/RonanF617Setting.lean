@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.ExcRee
 public import CFSG.Quasithin.Background.F6NQStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -156,14 +158,14 @@ theorem pCoreOf_inf_centralizer (hS : Setting G₁ G₂ K) :
     pCoreOf 2 G₂ ⊓ Subgroup.centralizer (K : Set D) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := hS.triple
-  have hCn := normal_centralizer_of_normal hS.normal
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hS.normal
   set M := pCoreOf 2 G₂ ⊓ Subgroup.centralizer (K : Set D) with hM
   have hG₂ : G₂ ≤ Subgroup.normalizer (M : Set D) := fun g hg =>
-    mem_normalizer_of_forall_conj_mem fun m hm =>
+    mem_normalizer_of_forall fun m hm =>
       ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 G₂ hg) m).mp hm.1,
         hCn.conj_mem m hm.2 g⟩
   have hL₁ : twoResidual G₁ ≤ Subgroup.normalizer (M : Set D) := fun l hl =>
-    mem_normalizer_of_forall_conj_mem fun m hm => by
+    mem_normalizer_of_forall fun m hm => by
       have hc := Subgroup.mem_centralizer_iff.mp hm.2 l (hS.le_left hl)
       rw [hc, mul_assoc, mul_inv_cancel, mul_one]
       exact hm
@@ -182,7 +184,7 @@ theorem inf_centralizer_eq_bot (hS : Setting G₁ G₂ K) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h := hS.triple
-  have hCn := normal_centralizer_of_normal hS.normal
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hS.normal
   set N := G₂ ⊓ Subgroup.centralizer (K : Set D) with hN
   set Q₂ := pCoreOf 2 G₂ with hQ₂
   set L₁ := twoResidual G₁ with hL₁
@@ -209,7 +211,7 @@ theorem inf_centralizer_eq_bot (hS : Setting G₁ G₂ K) :
   obtain ⟨x, hxL, hxo, -, hxn⟩ := hS.exists_generator
   have hx1 : x ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hxo; norm_num at hxo
   obtain ⟨e, heQK, he1, hex⟩ := exists_ne_one_commute (P := Q₂ ⊓ K)
-    (IsElemAbelian.mono hS.elemAbelian.1 inf_le_left) hS.four_le_card_inf fun q hq => hxn q hq.1
+    (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hS.elemAbelian.1 inf_le_left) hS.four_le_card_inf fun q hq => hxn q hq.1
   set S := Q₂ ⊓ K ⊓ Subgroup.centralizer (L₁ : Set D) with hSdef
   have heS : e ∈ S := by
     refine ⟨heQK, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -220,13 +222,13 @@ theorem inf_centralizer_eq_bot (hS : Setting G₁ G₂ K) :
         _ = x⁻¹ * (x * e) * x⁻¹ := by rw [hex]
         _ = e * x⁻¹ := by group
   have hSD : D₂ ≤ Subgroup.normalizer (S : Set D) := fun d hd =>
-    mem_normalizer_of_forall_conj_mem fun s hs => by
+    mem_normalizer_of_forall fun s hs => by
       have hc := Subgroup.mem_centralizer_iff.mp (hD₂C hd) s hs.1.2
       rw [← hc, mul_assoc, mul_inv_cancel, mul_one]
       exact hs
   have hSn : Q₂ ⊔ L₁ ≤ Subgroup.normalizer (S : Set D) := by
-    refine sup_le (fun q hq => mem_normalizer_of_forall_conj_mem fun s hs => ?_)
-      (fun l hl => mem_normalizer_of_forall_conj_mem fun s hs => ?_)
+    refine sup_le (fun q hq => mem_normalizer_of_forall fun s hs => ?_)
+      (fun l hl => mem_normalizer_of_forall fun s hs => ?_)
     · refine ⟨⟨Q₂.mul_mem (Q₂.mul_mem hq hs.1.1) (Q₂.inv_mem hq),
         hS.normal.conj_mem s hs.1.2 q⟩, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
       have hqT : q ∈ G₁ ⊓ G₂ := pCoreOf_le_inf_right h hq
@@ -252,7 +254,7 @@ theorem odd_card_centralizer (hS : Setting G₁ G₂ K) :
     Odd (Nat.card (Subgroup.centralizer (K : Set D))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := hS.triple
-  have hCn := normal_centralizer_of_normal hS.normal
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hS.normal
   set C := Subgroup.centralizer (K : Set D) with hC
   have hsyl := isSylowIn_inf_of_isSubnormal (X := C) isSubnormal_top_of_normal
     (isSylowTwoOf_inf_top h)
@@ -268,14 +270,6 @@ theorem centralizer_le_twoResidual (hS : Setting G₁ G₂ K) :
   mem_twoResidual_of_odd (Subgroup.mem_top c)
     (Odd.of_dvd_nat hS.odd_card_centralizer (Subgroup.orderOf_dvd_natCard _ hc))
 
-
-theorem twoLocalPrimeRank_le_evenRank {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : CFSG.Open.twoLocalPrimeRank p X ≤ CFSG.Open.evenRank X := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, hH, rfl⟩
-  exact le_csSup ⟨Nat.card X, by
-    rintro _ ⟨q, L, hq, -, -, rfl⟩
-    exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt L⟩ ⟨p, H, hp, hp2, hH, rfl⟩
 
 theorem exists_psl2
     (hW : WalterModelsStatement) (hS : Setting G₁ G₂ K)
@@ -380,7 +374,7 @@ theorem exists_psl2
   ·
     exfalso
     obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     obtain ⟨e, heQ, he1, hex⟩ := exists_ne_one_commute (x := π xK)
       (P := (Q : Subgroup (↥K ⧸ Subgroup.center ↥K)))
       ⟨hQab, fun z hz => by rw [pow_two]; exact hQsq z hz⟩ hQ4 hQn
@@ -397,7 +391,7 @@ theorem exists_psl2
       (by norm_num) heo hxo' hc
   ·
     obtain ⟨hadm, F, _, _, hF, ⟨eF⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     have : Fact p.Prime := ⟨hp⟩
     have hZ : Subgroup.center ↥K = ⊥ := (center_of_quotient_psl_two hS.isPGroup_center hp2 hF
       eF).1 (by intro h9; rw [h9] at h8; norm_num at h8)
@@ -424,7 +418,7 @@ theorem exists_psl2
     obtain ⟨eJ⟩ := hJ
     let ε : ↥K ⧸ Subgroup.center ↥K ≃* CFSG.Open.walterJ1 :=
       eJ.trans CFSG.Walter.walterJ1EquivNative.symm
-    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv_of_mulEquiv ε Q
+    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv ε Q
     have hQ'8 := (CFSG.Walter.J1Props.jankoHyp.sylow_structure Q').1
     have hQcard : Nat.card ↥(Q : Subgroup (↥K ⧸ Subgroup.center ↥K)) = 8 := by
       rw [Nat.card_congr ι.toEquiv, hQ'8]
@@ -435,7 +429,7 @@ theorem exists_psl2
     let P₃ : Sylow 3 CFSG.Open.walterJ1 := Sylow.ofCard (Subgroup.zpowers y) (by
       rw [hY3, hJcard]
       have : (2 ^ 3 * 3 * 5 * 7 * 11 * 19 : ℕ) = 3 ^ 1 * 58520 := by norm_num
-      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num)
@@ -443,7 +437,7 @@ theorem exists_psl2
     have hle : (Q : Subgroup (↥K ⧸ Subgroup.center ↥K)).map ε.toMonoidHom ≤
         Subgroup.normalizer ((P₃ : Subgroup CFSG.Open.walterJ1) : Set CFSG.Open.walterJ1) := by
       rintro _ ⟨z, hz, rfl⟩
-      refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
+      refine mem_normalizer_of_forall fun w hw => ?_
       change w ∈ Subgroup.zpowers y at hw
       change ε z * w * (ε z)⁻¹ ∈ Subgroup.zpowers y
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw

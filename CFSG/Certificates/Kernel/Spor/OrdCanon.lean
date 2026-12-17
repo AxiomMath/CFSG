@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,12 +10,8 @@ namespace CFSG.KS.OrdCanon
 
 open CFSG.KC.Ord CFSG.KS.Ord CFSG.KS.PackFld
 
-private theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
+public theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
-
-private theorem andB_intro {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  subst ha hb
-  rfl
 
 private noncomputable def pk (w n : Nat) (g : Nat → Nat) : Nat :=
   ∑ t ∈ Finset.range n, g t * 2 ^ (w * t)
@@ -87,22 +84,10 @@ private theorem fld_pk {w n : Nat} {g : Nat → Nat} (hg : ∀ t < n, g t < 2 ^ 
       have h4 : ¬ t < n + 1 := by omega
       simp [h1, h2, h3, h4]
 
-private theorem fld_unique {w X Y : Nat} {g : Nat → Nat} (hw : 0 < w) (hX : Fld w X g)
-    (hY : Fld w Y g) : X = Y := by
-  apply Nat.eq_of_testBit_eq
-  intro b
-  have hb : b = w * (b / w) + b % w := (Nat.div_add_mod b w).symm
-  rw [hb, hX _ _ (Nat.mod_lt _ hw), hY _ _ (Nat.mod_lt _ hw)]
-
 private theorem pk_of_fld {w n X : Nat} {g : Nat → Nat} (hw : 0 < w)
     (hX : Fld w X (fun t => if t < n then g t else 0)) (hg : ∀ t < n, g t < 2 ^ w) :
     X = pk w n g :=
-  fld_unique hw hX (fld_pk hg)
-
-private theorem fld_and {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
-    Fld w (A &&& B) (fun i => g i &&& h i) := by
-  intro i k hk
-  rw [Nat.testBit_and, hA i k hk, hB i k hk, Nat.testBit_and]
+  CertificateChecks.KernelJ4NP7850.fld_eq7850 hw hX (fld_pk hg)
 
 private theorem fld_lane (w X : Nat) : Fld w X (fun t => lane w X t) := by
   intro i k hk
@@ -121,35 +106,6 @@ private theorem pk_lane {w n X : Nat} (hw : 0 < w) (hX : X < 2 ^ (w * n)) :
     simp only [ht, ↓reduceIte]
     unfold lane
     rw [Nat.div_eq_of_lt h, Nat.zero_mod]
-
-private theorem testBit_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
-    y.testBit k = decide (2 ^ k ≤ y) := by
-  by_cases h : 2 ^ k ≤ y
-  · obtain ⟨r, rfl⟩ : ∃ r, y = 2 ^ k + r := ⟨y - 2 ^ k, by omega⟩
-    rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow (by omega)]
-    simp
-  · rw [Nat.testBit_lt_two_pow (by omega)]
-    simp [h]
-
-private theorem or_top {a k : Nat} (ha : a < 2 ^ k) : a ||| 2 ^ k = a + 2 ^ k := by
-  have h := Nat.shiftLeft_add_eq_or_of_lt ha 1
-  rw [Nat.shiftLeft_eq, Nat.one_mul] at h
-  rw [Nat.lor_comm, ← h, Nat.add_comm]
-
-private theorem and_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
-    y &&& 2 ^ k = if 2 ^ k ≤ y then 2 ^ k else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_and, Nat.testBit_two_pow]
-  by_cases hj : k = j
-  · subst hj
-    rw [testBit_top hy]
-    by_cases h : 2 ^ k ≤ y <;> simp [h]
-  · by_cases h : 2 ^ k ≤ y <;> simp [h, hj]
-
-private theorem two_pow_pred {w : Nat} (hw : 0 < w) : 2 ^ w = 2 * 2 ^ (w - 1) := by
-  obtain ⟨v, rfl⟩ : ∃ v, w = v + 1 := ⟨w - 1, by omega⟩
-  rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
 
 private theorem or_H {w n : Nat} (hw : 0 < w) {f : Nat → Nat} (hf : ∀ t < n, f t < 2 ^ (w - 1)) :
     pk w n f ||| pk w n (fun _ => 2 ^ (w - 1)) = pk w n (fun t => f t + 2 ^ (w - 1)) := by
@@ -171,13 +127,13 @@ private theorem top_H {w n : Nat} (hw : 0 < w) {f : Nat → Nat} {c : Nat}
   have e2 := two_pow_pred hw
   have h0 := Nat.two_pow_pos (w - 1)
   rw [or_H hw hf, Nat.mul_comm, pk_mul, pk_sub (fun t _ => by omega)]
-  refine pk_of_fld hw (fld_congr (fld_and (fld_pk (fun t ht => by have := hf t ht; omega))
+  refine pk_of_fld hw (fld_congr (CertificateChecks.KernelJ4NP7850.fld_and7850 (fld_pk (fun t ht => by have := hf t ht; omega))
     (fld_pk (n := n) (g := fun _ => 2 ^ (w - 1)) (fun _ _ => by omega))) fun t => ?_)
     (fun t _ => by split <;> omega)
   by_cases ht : t < n
   · simp only [ht, ↓reduceIte, Nat.one_mul]
     have := hf t ht
-    rw [and_top (by omega)]
+    rw [Ord.and_top (by omega)]
     by_cases hcf : c ≤ f t
     · have h1 : 2 ^ (w - 1) ≤ f t + 2 ^ (w - 1) - c := by omega
       simp [hcf, h1]
@@ -243,7 +199,7 @@ theorem validM_of_canon {p w S d T L H CM RM ONE LV HV X : Nat}
     Nat.lt_of_lt_of_le (hX2 t ht) hp
   have e2 := two_pow_pred hw
   unfold validM
-  refine andB_intro ?_ (andB_intro ?_ ?_)
+  refine KD.Hall82R.andB_of ?_ (KD.Hall82R.andB_of ?_ ?_)
   · rw [Nat.beq_eq]
     change X >>> (d * S) = 0
     rw [Nat.shiftRight_eq_div_pow, hS']
@@ -255,13 +211,13 @@ theorem validM_of_canon {p w S d T L H CM RM ONE LV HV X : Nat}
     rw [hH', hXe]
     have h0 := Nat.two_pow_pos (w - 1)
     rw [← pk_zero w (d * d)]
-    refine pk_of_fld hw (fld_congr (fld_and (fld_pk (fun t ht => by have := hlt t ht; omega))
+    refine pk_of_fld hw (fld_congr (CertificateChecks.KernelJ4NP7850.fld_and7850 (fld_pk (fun t ht => by have := hlt t ht; omega))
       (fld_pk (n := d * d) (g := fun _ => 2 ^ (w - 1)) (fun _ _ => by omega))) fun t => ?_)
       (fun _ _ => Nat.two_pow_pos w)
     by_cases ht : t < d * d
     · simp only [ht, ↓reduceIte]
       have := hlt t ht
-      rw [and_top (by omega)]
+      rw [Ord.and_top (by omega)]
       simp [Nat.not_le.2 this]
     · simp [ht]
   · rw [Nat.beq_eq]

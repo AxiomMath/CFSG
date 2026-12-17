@@ -13,26 +13,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16c1_actTil_fix_of_mem_centralizer {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
-    {x : IntMod V hV} {g : stabTil V₀ V} (hg : (g : G) ∈ centralizer ({x.val} : Set G)) :
-    actTil V₀ V hV g (mkTil V₀ V hV x) = mkTil V₀ V hV x := by
-  have hcomm : (g : G) * x.val * (g : G)⁻¹ = x.val := by
-    have hc := Subgroup.mem_centralizer_singleton_iff.mp hg
-    calc (g : G) * x.val * (g : G)⁻¹ = x.val * (g : G) * (g : G)⁻¹ := by rw [hc]
-      _ = x.val := by group
-  have hact : actStab V₀ V hV g x = x := by
-    apply IntMod.val_injective
-    rw [actStab_apply_val, hcomm]
-  rw [actTil_mk, hact]
-
-private theorem s16c1_subgroupOf_perfectCore {H K : Subgroup G} (hHK : H ≤ K) :
-    (perfectCore H).subgroupOf K = perfectCore (H.subgroupOf K) := by
-  have h1 : perfectCore H = (perfectCore (H.subgroupOf K)).map K.subtype := by
-    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hHK]
-  rw [h1]
-  exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-
-omit [Finite G] in
 theorem s16c1_barSub_cent_le {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (_hL : L ≤ stabTil V₀ V) (x : IntMod V hV) :
     barSub V₀ V hV (centralizer ({x.val} : Set G) ⊓ L) ≤

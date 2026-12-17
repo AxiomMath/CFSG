@@ -13,14 +13,6 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem pRank_barO2_eq_aux_notDvdCard {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ∣ Nat.card (CFSG.pCore 2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := X))
-  rw [hn]
-  intro h
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h))
-
 omit [Finite X] in
 theorem pRank_barO2_eq_aux_powTwo {n : X} (hn : n ∈ CFSG.pCore 2 X) :
     ∃ k : ℕ, n ^ (2 ^ k) = 1 := by
@@ -34,7 +26,7 @@ theorem pRank_barO2_eq_aux_le (U : Subgroup X) {q : ℕ} (hq : q.Prime) (hq2 : q
   have hEp : IsPGroup q E := IsPGroup.iff_card.2 ⟨_, hcard⟩
   have hbot : E ⊓ CFSG.pCore 2 X = ⊥ :=
     CFSG.RankThree.PartTwo.Sec4.inf_eq_bot_of_isPGroup_of_not_dvd hq hEp
-      (pRank_barO2_eq_aux_notDvdCard hq hq2)
+      (Quasithin.H13.NQTerm.not_dvd_card_pCore_two_of_ne hq hq2)
   have hinj : Function.Injective ((QuotientGroup.mk' (CFSG.pCore 2 X)).comp E.subtype) := by
     rw [injective_iff_map_eq_one]
     intro e he
@@ -54,18 +46,12 @@ theorem pRank_barO2_eq_aux_eq (U : Subgroup X) {q : ℕ} (hq : q.Prime) (hq2 : q
   refine le_antisymm (pRank_barO2_eq_aux_le U hq hq2) ?_
   refine CFSG.RankThree.PartTwo.Sec4.pRank_map_le_of_not_dvd hq _ ?_ U
   rw [QuotientGroup.ker_mk']
-  exact pRank_barO2_eq_aux_notDvdCard hq hq2
+  exact Quasithin.H13.NQTerm.not_dvd_card_pCore_two_of_ne hq hq2
 
 theorem pRank_barO2_eq {L : Subgroup X} (hL : IsC2 L) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
     CFSG.Open.pRank q L = CFSG.Open.pRank q (barO2 L) := by
   have _ := hL
   exact pRank_barO2_eq_aux_eq L hq hq2
-
-theorem pRank_add_le_pRank_sup_aux_comm {Y : Type} [Group Y] {q : ℕ} {E : Subgroup Y}
-    (hE : CFSG.Open.IsElemAbelian q E) {a b : Y} (ha : a ∈ E) (hb : b ∈ E) :
-    a * b = b * a := by
-  have := hE.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) ⟨b, hb⟩)
 
 theorem pRank_add_le_pRank_sup_aux_commute {Y : Type} [Group Y] [Finite Y] {A B : Subgroup Y}
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {q : ℕ} (hq : q.Prime) {s : ℕ}
@@ -89,10 +75,10 @@ theorem pRank_add_le_pRank_sup_aux_commute {Y : Type} [Group Y] [Finite Y] {A B 
       obtain ⟨a', ha', b', hb', hye⟩ := hmem y y.2
       apply Subtype.ext
       change (x : Y) * y = y * x
-      have c1 : Commute a a' := pRank_add_le_pRank_sup_aux_comm hE₁ ha ha'
+      have c1 : Commute a a' := tiPair_comm hE₁ ha ha'
       have c2 : Commute a b' := hcomm a ha b' hb'
       have c3 : Commute b a' := (hcomm a' ha' b hb).symm
-      have c4 : Commute b b' := pRank_add_le_pRank_sup_aux_comm hE₂ hb hb'
+      have c4 : Commute b b' := tiPair_comm hE₂ hb hb'
       have c : Commute (a * b) (a' * b') :=
         Commute.mul_left (Commute.mul_right c1 c2) (Commute.mul_right c3 c4)
       rw [hxe, hye]
@@ -101,7 +87,7 @@ theorem pRank_add_le_pRank_sup_aux_commute {Y : Type} [Group Y] [Finite Y] {A B 
       have c : Commute a b := hcomm a ha b hb
       rw [c.mul_pow, hE₁.2 a ha, hE₂.2 b hb, one_mul]
   have hinfEA : CFSG.Open.IsElemAbelian q (E₁ ⊓ E₂) :=
-    ⟨⟨⟨fun x y => Subtype.ext (pRank_add_le_pRank_sup_aux_comm hE₁ x.2.1 y.2.1)⟩⟩,
+    ⟨⟨⟨fun x y => Subtype.ext (tiPair_comm hE₁ x.2.1 y.2.1)⟩⟩,
       fun x hx => hE₁.2 x hx.1⟩
   have hinfZ : E₁ ⊓ E₂ ≤ (Subgroup.center ↥A).map A.subtype := by
     intro x hx

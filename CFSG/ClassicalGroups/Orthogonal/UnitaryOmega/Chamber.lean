@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.FramedPlanes.Flag
 public import CFSG.ClassicalGroups.Orthogonal.FramedPlanes.Triangulable
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockCast
 import CFSG.ClassicalGroups.Orthogonal.FramedPlanes.Supported
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -114,7 +115,7 @@ private theorem mem_span_one_omega (E : QuadExt F K (unitaryInvolution K 2 f)) (
   have : CharP F 2 := (algebraMap F K).charP (algebraMap F K).injective 2
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have h11 : polar (normQuad E) 1 1 = 0 := by
-    rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, normQuad_one, h2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, normQuad_one, h2, zero_mul]
   have hli : LinearIndependent F ![(1 : K), ω] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
@@ -422,12 +423,12 @@ theorem normPerm_mem_normBlock_of_fixing_compl {r : ℕ} (hr : 3 ≤ r)
   by_cases h1 : σ = 1
   · subst σ
     simpa only [map_one] using (normBlock E r S).one_mem
-  have hsupp : σ.support ⊆ S := by
+  have hsupp : σ.supportFinset ⊆ S := by
     intro i hi
     by_contra his
-    exact (Equiv.Perm.mem_support.mp hi) (hσ i his)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hi) (hσ i his)
   have hS : 2 ≤ S.card :=
-    (Equiv.Perm.two_le_card_support_of_ne_one h1).trans
+    (Equiv.Perm.two_le_card_supportFinset_of_ne_one h1).trans
       (Finset.card_le_card hsupp)
   obtain ⟨ω, hω⟩ := exists_polar_normQuad_one_eq_one E
   rw [← parabolic_normChamber_compl E ω hω S hS, mem_parabolic_iff]

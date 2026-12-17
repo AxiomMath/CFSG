@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDSlFix
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSAPairAux2
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitXPairA
 import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrFixAlg
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
 
 public section
 
@@ -112,9 +113,6 @@ theorem ggQTwoDUnit_X_pair (hL1 : GGQTwoL1Input) (hEA : GGQTwoEdgeAmbientInput)
     ← ggQTwoDUnit_X_rankOne hL1 hcfg hm hM hbase hcoords hdel r' hr'A hr'C]
   exact hGalois
 
-private lemma qtwoDB21_ofMul_toMul {α : Type*} [Mul α] (s : Additive α) :
-    Additive.ofMul (Additive.toMul s) = s := rfl
-
 private noncomputable def qtwoDB21_lin (βL : Additive ↥Bs ≃+ DVec m) :
     MulAut ↥Bs →* (DVec m ≃ₗ[ZMod 3] DVec m) :=
   @CFSG.StandardType.ggLin 3 Nat.fact_prime_three ↥Bs inferInstance (DVec m) inferInstance
@@ -170,7 +168,7 @@ private lemma qtwoDB21_lin_of_action {r : MulAut ↥Bs} {W : DVec m ≃ₗ[ZMod 
     qtwoDB21_lin βL r = W := by
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨s, rfl⟩ := βL.surjective v
-  rw [← qtwoDB21_ofMul_toMul s, qtwoDB21_lin_apply, h]
+  rw [← qtwoDB19_ofMul_toMul s, qtwoDB21_lin_apply, h]
 
 omit [Finite G] in
 private lemma qtwoDB21_perm_of_lin (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' ψ ε βL ω)
@@ -178,7 +176,7 @@ private lemma qtwoDB21_perm_of_lin (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' 
     r = ((ε (Equiv.swap u v) : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) := by
   apply qtwoDB21_lin_injective βL
   rw [hr, qtwoDB21_lin_of_action (fun s => hcoords.perm (Equiv.swap u v) s),
-    qtwoDB21_dTau_false]
+    plh_dTau_false]
 
 omit [Finite G] in
 private lemma qtwoDB21_cox_of_perm (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' ψ ε βL ω)
@@ -193,8 +191,8 @@ private lemma qtwoDB21_w₀_conj (D V T : DVec m ≃ₗ[ZMod 3] DVec m) :
 private lemma qtwoDB21_dSign_comm_dTau_false {u v w₁ w₂ : Fin m}
     (h1 : w₁ ≠ u) (h2 : w₁ ≠ v) (h3 : w₂ ≠ u) (h4 : w₂ ≠ v) :
     dSign m u v * dTau m false w₁ w₂ * (dSign m u v)⁻¹ = dTau m false w₁ w₂ := by
-  rw [qtwoDB21_dTau_false m w₁ w₂,
-    qtwoDB21_dSign_comm_dPerm (Equiv.swap_apply_of_ne_of_ne h1.symm h3.symm)
+  rw [plh_dTau_false m w₁ w₂,
+    CFSG.StandardType.QTwo.qtwoDB20_dSign_comm_dPerm (Equiv.swap_apply_of_ne_of_ne h1.symm h3.symm)
       (Equiv.swap_apply_of_ne_of_ne h2.symm h4.symm)]
   group
 
@@ -226,21 +224,21 @@ private lemma qtwoDB21_pair_lin (hbase : QTwoUnitBase p B Bs x L ψ ε)
       V * qtwoDB21_lin βL r * V⁻¹ = dTau m false p₀ p₁ ∧
       V * qtwoDB21_lin βL r' * V⁻¹ = dTau m false p₁ p₂ := by
   classical
-  have hXc := qtwoDB21_X_le_centralizer hbase hcoords hdel
-  have hrb' : r b' = b' := qtwoDB21_fixes_b' hXc hrA
-  have hr'b' : r' b' = b' := qtwoDB21_fixes_b' hXc hr'A
+  have hXc := qtwoDB20_X_le_centralizer hbase hcoords hdel
+  have hrb' : r b' = b' := qtwoDB20_fixes_b' hXc hrA
+  have hr'b' : r' b' = b' := qtwoDB20_fixes_b' hXc hr'A
   obtain ⟨sgn, i, j, hij, hact⟩ := hcoords.coxRoot r hrC
   obtain ⟨sgn', i', j', hi'j', hact'⟩ := hcoords.coxRoot r' hr'C
   have hfix : dTau m sgn i j (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
     have h1 : βL (Additive.ofMul (r b')) = βL (Additive.ofMul b') := by rw [hrb']
     rw [hact b', hdel.coord] at h1
     exact h1
-  obtain ⟨hci, hcj⟩ := qtwoDB21_dTau_fixes_single hij hfix
+  obtain ⟨hci, hcj⟩ := CFSG.StandardType.QTwo.qtwoDB20_dTau_fixes_single hij hfix
   have hfix' : dTau m sgn' i' j' (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
     have h1 : βL (Additive.ofMul (r' b')) = βL (Additive.ofMul b') := by rw [hr'b']
     rw [hact' b', hdel.coord] at h1
     exact h1
-  obtain ⟨hci', hcj'⟩ := qtwoDB21_dTau_fixes_single hi'j' hfix'
+  obtain ⟨hci', hcj'⟩ := CFSG.StandardType.QTwo.qtwoDB20_dTau_fixes_single hi'j' hfix'
   have hnc' : dTau m sgn i j * dTau m sgn' i' j' ≠ dTau m sgn' i' j' * dTau m sgn i j := by
     intro h
     apply hnc
@@ -285,17 +283,17 @@ private lemma qtwoDB21_sign_correction {ε₃ ε₄ : Bool} {y x z : Fin m}
       (D = 1 ∨ D = dSign m y z ∨ D = dSign m x z ∨ D = dSign m x y) := by
   cases ε₃ <;> cases ε₄
   · exact ⟨1, (dEven m).one_mem, by simp, by simp, Or.inl rfl⟩
-  · refine ⟨dSign m x y, qtwoDB21_dSign_mem_dEven m hyx.symm, ?_, ?_, Or.inr (Or.inr (Or.inr rfl))⟩
+  · refine ⟨dSign m x y, CFSG.StandardType.QTwo.qtwoDB20_dSign_mem_dEven m hyx.symm, ?_, ?_, Or.inr (Or.inr (Or.inr rfl))⟩
     · exact Sl.dSign_conj m (p := x) (q := y) (a := y) (b := x) hyx false false (by
         rw [ite_eq_left (Or.inr rfl), ite_eq_left (Or.inl rfl)]; decide)
     · exact Sl.dSign_conj m (p := x) (q := y) (a := x) (b := z) hxz true false (by
         rw [ite_eq_left (Or.inl rfl), ite_eq_right (fun h => h.elim hxz.symm hyz.symm)]; decide)
-  · refine ⟨dSign m x z, qtwoDB21_dSign_mem_dEven m hxz, ?_, ?_, Or.inr (Or.inr (Or.inl rfl))⟩
+  · refine ⟨dSign m x z, CFSG.StandardType.QTwo.qtwoDB20_dSign_mem_dEven m hxz, ?_, ?_, Or.inr (Or.inr (Or.inl rfl))⟩
     · exact Sl.dSign_conj m (p := x) (q := z) (a := y) (b := x) hyx true false (by
         rw [ite_eq_right (fun h => h.elim hyx hyz), ite_eq_left (Or.inl rfl)]; decide)
     · exact Sl.dSign_conj m (p := x) (q := z) (a := x) (b := z) hxz false false (by
         rw [ite_eq_left (Or.inl rfl), ite_eq_left (Or.inr rfl)]; decide)
-  · refine ⟨dSign m y z, qtwoDB21_dSign_mem_dEven m hyz, ?_, ?_, Or.inr (Or.inl rfl)⟩
+  · refine ⟨dSign m y z, CFSG.StandardType.QTwo.qtwoDB20_dSign_mem_dEven m hyz, ?_, ?_, Or.inr (Or.inl rfl)⟩
     · exact Sl.dSign_conj m (p := y) (q := z) (a := y) (b := x) hyx true false (by
         rw [ite_eq_left (Or.inl rfl), ite_eq_right (fun h => h.elim hyx.symm hxz)]; decide)
     · exact Sl.dSign_conj m (p := y) (q := z) (a := x) (b := z) hxz true false (by

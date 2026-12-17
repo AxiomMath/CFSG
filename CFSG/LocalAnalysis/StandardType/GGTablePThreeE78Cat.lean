@@ -10,7 +10,6 @@ import CFSG.HardMathSupport.Dickson.Sec6.I1431Lie
 import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Defs
 import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Models
 import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsExcAux.Base
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TwE6
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
@@ -48,6 +47,8 @@ import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -77,7 +78,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneratio
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.ComponentClassification.OuterAutomorphisms
 
-private theorem compE78At_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
+public theorem compE78At_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
     (h : CompE78At S) : CompE78At S' := by
   intro b hbmem hbp hb1 K' hK'
   set α : MulAut S := MulAut.congr e.symm b with hα
@@ -99,7 +100,7 @@ private theorem compE78At_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S 
   set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
   have hfix : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup b).map (e.symm : S' →* S) =
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
+    rw [← hconj, LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α,
       Subgroup.map_map]
     simp
   have hfix' : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map (e : S →* S') =
@@ -175,11 +176,11 @@ private theorem compE78At_adjointGroup
   have hℓ2 : ringChar (AlgebraicClosure K) = 2 := by rw [hℓL, hK2]
   have : CharP (AlgebraicClosure K) 2 := hℓ2 ▸ ringChar.charP (AlgebraicClosure K)
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [hℓL]; exact hpℓ.symm)
   have hτne : τ ≠ .G2 := by
     rintro rfl
     rcases hτ with h | h <;> exact absurd h (by decide)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL
     (fun hG2 => absurd hG2 hτne) hT hap h1
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1 hTame hJ
@@ -188,7 +189,7 @@ private theorem compE78At_adjointGroup
   ·
     have hcompRj : CFSG.Open.IsComponentOf (rationalComponent S.ρ S.Γ (rootCharHom a) j)
         (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a}) :=
-      CFSG.HardMathSupport.Dickson.Sec6.isComponentOf_rationalComponent S hT j hqsj
+      HardMathSupport.Dickson.Sec6.Up34Exc.isComponentOf_rationalComponent S hT j hqsj
     have hRjrange : rationalComponent S.ρ S.Γ (rootCharHom a) j ≤ ι.range := by
       rw [hrange]
       exact (langSubnormal_of_mem_torus S hT j).1.trans inf_le_left
@@ -196,7 +197,7 @@ private theorem compE78At_adjointGroup
       rw [hrange]; exact inf_le_left
     have hfixmap : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β).map ι =
         S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hinj β
+      rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hinj β
         (rootDiagUnit τ a) hconj, hrange]
     have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a}).comap ι =
         CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := by

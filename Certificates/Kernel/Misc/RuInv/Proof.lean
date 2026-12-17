@@ -6,6 +6,7 @@ public import Certificates.Kernel.Misc.RuInv.HashBlocks
 public import Certificates.Kernel.Misc.RuInv.CovBlocks
 public import Certificates.Kernel.Misc.RuInv.PermA
 public import CFSG.Certificates.Kernel.Misc.RuInvSound
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_5
 
 public section
 
@@ -42,10 +43,10 @@ theorem hslot : slotK cprogK AD.n0 AD.n1 = (AD.n2, AD.n3) := by
 
 open Certificates in
 theorem cert24930 : CFSG.EvenSporadicStandard.RuStd.ruInvCheck = true := by
-  have hconj : ∀ j < 16 * 87, conjE E G GI NX.n0 j = true := forall_of_blocks conjAll
-  have hhash : ∀ j < 16 * 87, hashE E HS j = true := forall_of_blocks hashAll
+  have hconj : ∀ j < 16 * 87, conjE E G GI NX.n0 j = true := CFSG.KD.E27Orth.all_of_blocks conjAll
+  have hhash : ∀ j < 16 * 87, hashE E HS j = true := CFSG.KD.E27Orth.all_of_blocks hashAll
   have hcov : ∀ a < 32 * 64, covA KernelMisc.RuSqS.LR KernelMisc.RuSqS.TR E VH a = true :=
-    forall_of_blocks covAll
+    CFSG.KD.E27Orth.all_of_blocks covAll
   exact ruInvK_sound hA0 hA1 permA0 permA1 hslot perm0 perm1 hz hw1 hw2 hw3 hw4
     (fun j hj => hconj j (by omega)) ⟨reach0, reach1, reach2, reach3, reach4⟩
     (fun j hj => hhash j (by omega)) keysOK

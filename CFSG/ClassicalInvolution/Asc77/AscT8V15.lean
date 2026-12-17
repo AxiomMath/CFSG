@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8V12
 import CFSG.ClassicalInvolution.Asc77.AscSu4ShapeEng
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -142,7 +143,7 @@ theorem su4_fixing_sharp (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq4 : p
       blockEmb K p f 4 2 2 (by norm_num) A)
     (hα4 : ∀ x, α (α (α (α x))) * x⁻¹ ∈ Subgroup.center (Su K p f 4)) :
     ∀ x, α (α x) = x := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=
     unitaryInvolution_involutive hK
   set G : Matrix (Fin 4) (Fin 4) K := (g : Matrix (Fin 4) (Fin 4) K) with hG
@@ -286,7 +287,7 @@ theorem e4_su_inner (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq4 : p ^ f 
     ∀ s : Su K p f 4, (∀ r ∈ R, s * r = r * s) → (∀ r ∈ R', s * r = r * s) →
       ∀ k ∈ θ.ker, s * s ≠ y * y' * k := by
   intro s hs hs' k hk hsk
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hc : y' * y⁻¹ ∈ Subgroup.center (Su K p f 4) := by

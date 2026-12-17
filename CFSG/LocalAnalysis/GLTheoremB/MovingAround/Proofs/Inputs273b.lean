@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS03Spor
 public import CFSG.GH74.KGroups.L28
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.PumpDefChar
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs129
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 
@@ -27,13 +29,6 @@ theorem input27_3Spor_of_cube
     (h : Inputs273.SporOneBalanceCube) : Inputs273.Input27_3Spor :=
   Inputs273.input27_3Spor_of_data sporadicLocalOneData_holds h
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds sporadicMultipliers_holds
-
-theorem primePower_eq_two_three {q : TauCeti.PrimePower} (h : q.card = 8) : q.p = 2 ∧ q.exponent = 3 := by
-  have h' : q.p ^ q.exponent = 2 ^ 3 := by rw [← TauCeti.PrimePower.card_def, h]; norm_num
-  obtain ⟨m, hm⟩ : ∃ m, q.exponent = m + 1 := ⟨q.exponent - 1, by have := q.exponent_pos; omega⟩
-  rw [hm] at h'
-  obtain ⟨h1, h2⟩ := Nat.Prime.pow_inj q.prime_p Nat.prime_two h'
-  exact ⟨h1, by omega⟩
 
 theorem l28AutRank_holds : Inputs273.L28AutRank := by
   intro S _ _ q hv hq8 ⟨e⟩

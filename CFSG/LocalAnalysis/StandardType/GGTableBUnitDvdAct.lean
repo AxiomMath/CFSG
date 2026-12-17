@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -142,24 +143,6 @@ theorem actsDiagU_inv {a : MulAut L'} {t : Fin d → K} (ha : ActsDiagU φ a t) 
     group
   rw [e] at h
   rw [← h, ← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-
-theorem actsDiagU_unique (hφs : Function.Surjective φ) {a b : MulAut L'} {t : Fin d → K}
-    (ha : ActsDiagU φ a t) (hb : ActsDiagU φ b t) : a = b := by
-  obtain ⟨D, hD, hDt, hact⟩ := ha
-  obtain ⟨E, hE, hEt, hbct⟩ := hb
-  have hDE : D = E := Units.ext (hDt.trans hEt.symm)
-  subst hDE
-  ext l
-  obtain ⟨s, rfl⟩ := hφs l
-  rw [hact, hbct]
-
-theorem actsDiagU_conj {D : ↥(unitarySU 2 n K d)} {t : Fin d → K}
-    (hD : ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal t) :
-    ActsDiagU φ (MulAut.conj (φ D)) t := by
-  refine ⟨(D : GL (Fin d) K), Subgroup.le_normalizer D.2, hD, fun s => ?_⟩
-  have e : conjN (D : GL (Fin d) K) (Subgroup.le_normalizer D.2) s = D * s * D⁻¹ :=
-    Subtype.ext (by simp only [coe_conjN, Subgroup.coe_mul, Subgroup.coe_inv])
-  rw [e, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
 theorem actsDiagU_mul_const {a : MulAut L'} {t : Fin d → K} (ha : ActsDiagU φ a t) {c : K}
     (hc : c ≠ 0) : ActsDiagU φ a (fun k => t k * c) := by
@@ -412,7 +395,7 @@ theorem eq_one_of_conj_perm (hM : Model φ) (hd : 3 ≤ d) {b : MulAut L'} {t : 
   refine hb.eq_one_of_const hM.surj ⟨0, by omega⟩ fun i j => ?_
   by_cases hij : i = j
   · rw [hij]
-  obtain ⟨k, hki, hkj⟩ := exists_not_mem_two hd i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hd i j
   have h1 := hb.conj_perm hM.field (Equiv.swap i j)
   rw [hfix] at h1
   have h2 := hb.ratio_eq hM.field hd hM.ker h1 k i

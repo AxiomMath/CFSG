@@ -68,15 +68,6 @@ theorem IsCompIn.commute_of_ne [Finite G] {M₁ M₂ X : Subgroup G} (h₁ : IsC
     have := Subgroup.mem_centralizer_iff.1 (hle ha') _ hb'
     exact congrArg Subtype.val this.symm
 
-theorem oddCore_eq_pPrimeCore_two' (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, CFSG.pPrimeCore_eq_piCore]
-
-theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  rw [oddCore_eq_pPrimeCore_two']
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem isCompIn_of_isTwoComponentIn [Finite G] {M X : Subgroup G} (hO : CFSG.oddCore ↥X = ⊥)
     (h : CFSG.QuasithinUnique.Id2519.IsTwoComponentIn M X) : IsCompIn M X := by
   have hMX : M ≤ X := CFSG.Quasithin.le_of_mem_cComp h.1
@@ -84,11 +75,11 @@ theorem isCompIn_of_isTwoComponentIn [Finite G] {M X : Subgroup G} (hO : CFSG.od
     have h1 : CFSG.Open.IsSubnormal M X := CFSG.Quasithin.subnormal_of_mem_cComp h.1
     exact (CFSG.Adapters.isSubnormal_top_iff _).1
       ((CFSG.Quasithin.isSubnormal_subgroupOf_top_iff hMX).2 h1)
-  have hO2 : CFSG.pPrimeCore 2 ↥X = ⊥ := by rw [← oddCore_eq_pPrimeCore_two', hO]
+  have hO2 : CFSG.pPrimeCore 2 ↥X = ⊥ := by rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, hO]
   have hle := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hsub
   rw [hO2, le_bot_iff] at hle
   have hcore : CFSG.oddCore ↥(M.subgroupOf X) = ⊥ := by
-    rw [oddCore_eq_pPrimeCore_two']
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact (Subgroup.map_eq_bot_iff_of_injective _ (M.subgroupOf X).subtype_injective).1 hle
   let e : ↥(M.subgroupOf X) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hMX
   have hOM : CFSG.oddCore ↥M = ⊥ := by
@@ -96,7 +87,7 @@ theorem isCompIn_of_isTwoComponentIn [Finite G] {M X : Subgroup G} (hO : CFSG.od
       Subgroup.Normal.map inferInstance _ e.symm.surjective
     have hodd : Odd (Nat.card ((CFSG.oddCore ↥M).map e.symm.toMonoidHom)) := by
       rw [Subgroup.card_map_of_injective e.symm.injective]
-      exact odd_card_oddCore' _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     have hle2 : (CFSG.oddCore ↥M).map e.symm.toMonoidHom ≤ CFSG.oddCore ↥(M.subgroupOf X) :=
       le_sSup ⟨hN, hodd⟩
     rw [hcore, le_bot_iff] at hle2
@@ -107,3 +98,17 @@ theorem isCompIn_of_isTwoComponentIn [Finite G] {M X : Subgroup G} (hO : CFSG.od
   exact isCompIn_of_subnormal hMX hqM hsub
 
 end CFSG.EvenSporadicStandard.Solomon78
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.ThmU
+open Subgroup
+open CFSG.EvenSporadicStandard.Solomon78
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.EvenSporadicStandard.Solomon78.IsCompIn.not_commute {M X : Subgroup G} (h : IsCompIn M X) :
+    ¬ ∀ a ∈ M, ∀ b ∈ M, a * b = b * a :=
+  GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple h.isQuasisimple
+
+end CFSG.EvenSporadicStandard.Induction.ThmU

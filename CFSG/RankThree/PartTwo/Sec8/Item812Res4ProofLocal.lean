@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res4ProofTools
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.Algebra.CharZero.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -69,7 +75,7 @@ theorem p_max_of (hc : Fin812Pre A a X Y P Q R Pa) (ha3 : a ^ 3 = 1)
     exact S.mul_mem (S.inv_mem hrS) hs
   obtain ⟨m, hm⟩ := hS ⟨k, hkS⟩
   have hkm : k ^ 3 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  have hka := commute_of_mem_normalizer_zpowers ha3 hkm hk
+  have hka := res1_commute_of_threeElem_normalizer ha3 hkm hk
   have hSC : IsPGroup 3 (S ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) :=
     hS.to_le inf_le_left
   have heq := hc.pa_max.2.2 _ hSC (le_inf (hPS.trans' (pa_le_p hc)) hc.pa_max.1) inf_le_right
@@ -93,7 +99,7 @@ theorem j_eq_of (hW : KF812WreathCent) (hY : IsYQuot Y)
   obtain ⟨r, hr, p, hp, rfl⟩ := exists_eq_mul_of_mem_p hc (hEP heE)
   obtain ⟨i, y, hy, hpy⟩ := exists_eq_zpow_mul_of_mem_pa hc hYa hp
   have hB27 := card_b hc hAab haA ha1 hA81
-  have hBab := isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
+  have hBab := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
   have hyB : y ∉ sec8B A X := by
     intro hyB
     apply heQ
@@ -124,7 +130,7 @@ theorem j_eq_of (hW : KF812WreathCent) (hY : IsYQuot Y)
       _ = (a ^ i)⁻¹ * (a ^ i * y * x) := by rw [hxp]
       _ = y * x := by group
   have hP := card_p_mul_le hW hY hc hAab haA ha1 hA81 hYa
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := R) (B := E) (hEP.trans (p_le_normalizer_r hc))
   have h2 : Nat.card (R ⊔ E : Subgroup G) ≤ Nat.card P :=
     Subgroup.card_le_of_le (sup_le (r_le_p hc) hEP)
@@ -145,10 +151,10 @@ theorem card_p_of (hW : KF812WreathCent) (hY : IsYQuot Y)
   have hB27 := card_b hc hAab haA ha1 hA81
   have hPY : P ⊓ Y = Pa ⊓ Y :=
     le_antisymm (fun x hx => ⟨p_inf_y_le_pa hc hYa hx, hx.2⟩) (inf_le_inf_right Y (pa_le_p hc))
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (pa_le_normalizer_r hc)
   rw [hc.p_eq, r_inf_pa_eq hW hY hc hAab haA ha1 hA81 hYa, hB27] at h1
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := R) (B := P ⊓ Y) (inf_le_left.trans (p_le_normalizer_r hc))
   have hRPY : R ⊓ (P ⊓ Y) = sec8B A X := by
     refine le_antisymm (fun x hx => ?_) (le_inf hc.b_le_r (le_inf
@@ -239,7 +245,7 @@ theorem fin812Local_of (hS : Fin812PaSplit) (hBq : Fin812BEq) (hQR : Fin812QR)
     congrArg Subtype.val (hAab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc x hx a haA)
-  obtain ⟨Pa, hPa, hAPa⟩ := exists_isMaxPSub_le (isPGroup_of_isElemAbelian hAab) hAC
+  obtain ⟨Pa, hPa, hAPa⟩ := exists_isMaxPSub_le (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) hAC
   have hpaeq := hS G A c L a b X Y n h Pa hPa hAPa
   have hBeq := hBq G A c L a b X Y n h
   have hB27 : Nat.card (sec8B A X) = 27 := by
@@ -311,16 +317,16 @@ theorem fin812Local_of (hS : Fin812PaSplit) (hBq : Fin812BEq) (hQR : Fin812QR)
     obtain ⟨u, hu, v, hv, rfl⟩ := hp'
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     refine Subgroup.mul_mem _ ?_ (hSN hv)
-    exact Item812Res3.mem_normalizer_of_forall_commute fun x hx =>
+    exact mem_normalizer_of_commutes fun x hx =>
       hAc _ (A.zpow_mem haA j) x (b_le_a hx)
   obtain ⟨Q, hQ, hPaQ⟩ := exists_isMaxPSub_normalized hPa.2.1
-    (fun p hp => mem_normalizer_centralizer (hPaN hp))
+    (fun p hp => mem_normalizer_centralizer_of_mem_normalizer (hPaN hp))
   obtain ⟨R, hqeq, hrc, hcr, hrp, hbr, hor, hoq, hrw⟩ :=
     hQR G A c L a b X Y n h Pa Q hPa hAPa hpaeq hBeq hQ hPaQ
   have hAQ : A ≤ Q := by
     have hAB : A ≤ Subgroup.centralizer ((sec8B A X) : Set G) := fun x hx =>
       Subgroup.mem_centralizer_iff.mpr fun y hy => hAc y (b_le_a hy) x hx
-    have hQA := hQ.2.2 _ (isPGroup_sup hQ.2.1 (isPGroup_of_isElemAbelian hAab)
+    have hQA := hQ.2.2 _ (isPGroup_sup hQ.2.1 (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab)
       (hAPa.trans hPaQ)) le_sup_left (sup_le hQ.1 hAB)
     exact hQA ▸ le_sup_right
   have hanr : a ∉ R := fun haR => by

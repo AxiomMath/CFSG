@@ -11,6 +11,8 @@ import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlane
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldBY
 import CFSG.RankThree.PartOne.KC.UnitaryNonsplitNoninnerPlane
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinDBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -68,7 +70,7 @@ theorem inner_of_mem_rankThree {X : Type} [Group X] {p : ℕ} (hp : p.Prime)
       Nat.card_zpowers, hφord]
     ring
   have hE'el : IsElementaryAbelian p ↥(Subgroup.zpowers φ ⊔ Subgroup.zpowers ψ) :=
-    isElementaryAbelian_of_le hEl hE'le
+    AlphaTheory.isElementaryAbelian_of_le_alpha hEl hE'le
   exact hplanes _ hE'el hE'card φ (Subgroup.mem_sup_left (Subgroup.mem_zpowers φ))
 
 theorem noRankThree_of_planes_inner {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
@@ -130,7 +132,7 @@ theorem noRankThree_linear_two {m : ℕ} (hm4 : 4 ≤ m) (hm6 : m ≤ 6) {q : Pr
   refine noRankThree_of_planes_inner hp
     (fun E hE _ φ hφ => inner_of_mem_linear_two (by omega) hqp hqe hX hp h5 hE hφ) ?_
   obtain ⟨hv, ⟨e0⟩⟩ := hX
-  have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+  have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
   rw [hqp, hqe] at hmod
   have hcard := (CFSG.Timmesfeld.card_statedClassicalModel_two hmod).1 rfl
   rw [hcard]

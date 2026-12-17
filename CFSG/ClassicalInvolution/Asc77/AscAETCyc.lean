@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7L7
 public import CFSG.ClassicalInvolution.AschTight.S1916Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,7 +46,7 @@ theorem exists_conj_centralized {J M U₀ : Subgroup G} {c : G}
   have hOJ : O ≤ J := inf_le_left.trans (Balance.oddCoreIn_le J)
   have hNO : ∀ g ∈ Subgroup.normalizer (J : Set G), g ∈ Subgroup.normalizer (M : Set G) →
       g ∈ Subgroup.normalizer (O : Set G) := fun g hgJ hgM =>
-    mem_normalizer_inf (mem_normalizer_oddCore_of_mem_normalizer hgJ) (Subgroup.le_normalizer hgM)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCore_of_mem_normalizer hgJ) (Subgroup.le_normalizer hgM)
   have hUO : U₀ ≤ Subgroup.normalizer (O : Set G) := fun u hu =>
     hNO u (Subgroup.le_normalizer (hUJ hu)) (hUM hu)
   have hcO : c ∈ Subgroup.normalizer (O : Set G) := hNO c hcJ.1 hcM
@@ -52,7 +54,7 @@ theorem exists_conj_centralized {J M U₀ : Subgroup G} {c : G}
   have hPJM : P ≤ J ⊓ Subgroup.normalizer (M : Set G) :=
     sup_le (le_inf hOJ inf_le_right) (le_inf hUJ hUM)
   have hle : conjSub c P ≤ P := by
-    rw [hP, conjSub_sup]
+    rw [hP, Disconnected.AschTight.Sec7.conjSub_sup_eq]
     refine sup_le ?_ ?_
     · intro x hx
       rw [mem_conjSub_iff] at hx
@@ -88,28 +90,13 @@ theorem exists_conj_centralized {J M U₀ : Subgroup G} {c : G}
   exact le_centralizer_of_conjSub_eq hcJ (hU₁.1.trans (hPJM.trans inf_le_left)) hU₁.2.1
     (hfix c (Subgroup.mem_zpowers c))
 
-omit [Finite G] in
-theorem le_normalizer_of_relIndex_two {A R : Subgroup G} (hAR : A ≤ R) (h2 : A.relIndex R = 2) :
-    R ≤ Subgroup.normalizer (A : Set G) := by
-  have hnorm : (A.subgroupOf R).Normal := Subgroup.normal_of_index_eq_two h2
-  have key : ∀ r ∈ R, ∀ a ∈ A, r * a * r⁻¹ ∈ A := by
-    intro r hr a ha
-    have h1 := hnorm.conj_mem ⟨a, hAR ha⟩ (Subgroup.mem_subgroupOf.mpr ha) ⟨r, hr⟩
-    exact Subgroup.mem_subgroupOf.mp h1
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key r hr h hh, fun hh => ?_⟩
-  have := key r⁻¹ (R.inv_mem hr) _ hh
-  simpa [mul_assoc] using this
-
 theorem exists_sylow_centralized_over {J U₁ R₀ : Subgroup G} {c : G}
     (hc2 : IsPGroup 2 (Subgroup.zpowers c)) (hcJ : c ∈ trivialOnQuot J)
     (hR₀ : IsSylow2In R₀ J) (hUR : U₁ ≤ R₀) (hidx : U₁.relIndex R₀ = 2)
     (hU₁c : U₁ ≤ Subgroup.centralizer ({c} : Set G)) :
     ∃ P : Subgroup G, IsSylow2In P J ∧ U₁ ≤ P ∧ P ≤ Subgroup.centralizer ({c} : Set G) := by
   set D : Subgroup G := J ⊓ Subgroup.normalizer (U₁ : Set G) with hD
-  have hR₀D : R₀ ≤ D := le_inf hR₀.1 (le_normalizer_of_relIndex_two hUR hidx)
+  have hR₀D : R₀ ≤ D := le_inf hR₀.1 (k32_le_normalizer_of_index_two hUR hidx)
   have hcU : c ∈ Subgroup.normalizer (U₁ : Set G) := by
     have hcc : c ∈ Subgroup.centralizer (U₁ : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -117,13 +104,13 @@ theorem exists_sylow_centralized_over {J U₁ R₀ : Subgroup G} {c : G}
       exact Subgroup.mem_centralizer_singleton_iff.mp (hU₁c hh)
     exact Subgroup.centralizer_le_normalizer _ hcc
   have hcD : c ∈ Subgroup.normalizer (D : Set G) :=
-    mem_normalizer_inf hcJ.1 (Subgroup.le_normalizer hcU)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hcJ.1 (Subgroup.le_normalizer hcU)
   obtain ⟨P, hPD, hfix⟩ := T3.exists_sylow_normalized (K := D) (W := Subgroup.zpowers c) hc2
     (Subgroup.zpowers_le.mpr hcD)
   have hPJ' : P ≤ J := hPD.1.trans inf_le_left
   have hPc : P ≤ Subgroup.centralizer ({c} : Set G) :=
     le_centralizer_of_conjSub_eq hcJ hPJ' hPD.2.1 (hfix c (Subgroup.mem_zpowers c))
-  have hR₀D' : IsSylow2In R₀ D := IsSylow2In.of_le hR₀ hR₀D inf_le_left
+  have hR₀D' : IsSylow2In R₀ D := T8.isSylow2In_of_le_of_le hR₀ hR₀D inf_le_left
   have hcard : Nat.card R₀ = Nat.card P := hR₀D'.natCard_eq hPD
   have hPJ : IsSylow2In P J := hR₀.of_natCard_le hPD.2.1 hPJ' hcard.le
   have hU2 : IsPGroup 2 U₁ := hR₀.2.1.to_le hUR

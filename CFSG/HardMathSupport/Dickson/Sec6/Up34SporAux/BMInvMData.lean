@@ -36,7 +36,7 @@ theorem M_inverted_data
     · obtain ⟨e⟩ : Nonempty (↥H ≃* CFSG.Blueprint.NativeSporadic.Th) := hsh
       refine ⟨@MulEquiv.isSimpleGroup ↥H _ CFSG.Blueprint.NativeSporadic.Th Units.instGroup
         CFSG.Milestones.fam_th_simplicity e, Or.inr ?_⟩
-      rw [Nat.card_congr e.toEquiv, CFSG.RankThree.OddKernel.card_Th_eq]
+      rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Th.card_nativeTh_kernel]
     · simp [suborbitClassOrder] at hi
     · simp [suborbitClassOrder] at hi
     · simp [suborbitClassOrder] at hi

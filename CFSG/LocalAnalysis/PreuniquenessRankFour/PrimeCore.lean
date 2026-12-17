@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Nongeneration
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -77,13 +78,6 @@ theorem primeCore_eq_largest_normal_coprime_image
       infer_instance
     · rw [Subgroup.card_map_of_injective Subtype.val_injective]
       exact hprime.coprime_iff_not_dvd.mpr hcoprime
-
-theorem primeCore_le
-    {ambient : Type u} [Group ambient] (prime : ℕ) (source : Subgroup ambient) :
-    GLBPrimeCore prime source ≤ source := by
-  apply sSup_le
-  rintro candidate ⟨hcontained, _, _⟩
-  exact hcontained
 
 theorem primeCore_normal
     {ambient : Type u} [Group ambient] [Finite ambient]
@@ -235,7 +229,7 @@ theorem primeCore_quotient_has_no_normal_coprime_subgroup
   apply normal_coprime_quotient_has_no_normal_coprime_subgroup source prime hprime
     ((GLBPrimeCore prime source).subgroupOf source)
   · rw [Nat.card_congr ((GLBPrimeCore prime source).subgroupOfEquivOfLe
-      (primeCore_le prime source)).toEquiv]
+      (AGLEmbedding.glbPrimeCore_le prime source)).toEquiv]
     exact hprime.coprime_iff_not_dvd.mp (primeCore_coprime prime hprime source)
   · intro candidate hnormal hcandidateCoprime
     have himage : candidate.map source.subtype ≤ GLBPrimeCore prime source := by
@@ -280,7 +274,7 @@ theorem intersecting_rank_three_primeCore_quotient_normal_primeSubgroup_lift_le
       exact normal.one_mem
     have hradicalLiftAmbient : radicalAmbient ≤ liftedAmbient := by
       change GLBPrimeCore prime source ≤ lifted.map source.subtype
-      rw [← Subgroup.map_subgroupOf_eq_of_le (primeCore_le prime source)]
+      rw [← Subgroup.map_subgroupOf_eq_of_le (AGLEmbedding.glbPrimeCore_le prime source)]
       exact Subgroup.map_mono hradicalLift
     let : lifted.Normal := inferInstance
     let : (radicalAmbient.subgroupOf liftedAmbient).Normal := by
@@ -452,7 +446,7 @@ theorem escaping_rank_three_primeCore_quotient_normal_primeSubgroup_rank_le_two
       prime hprime sylow hsylow hcore hrank normal hnormalGroup
   have hcoprime : ¬ prime ∣ Nat.card radical := by
     rw [Nat.card_congr ((GLBPrimeCore prime source).subgroupOfEquivOfLe
-      (primeCore_le prime source)).toEquiv]
+      (AGLEmbedding.glbPrimeCore_le prime source)).toEquiv]
     exact hprime.coprime_iff_not_dvd.mp (primeCore_coprime prime hprime source)
   have hrankEqual : pRank prime (lifted.map source.subtype) = pRank prime normal := by
     rw [pRank_map_of_injective prime hprime source.subtype Subtype.val_injective]
@@ -474,7 +468,7 @@ theorem pRank_primeCore_quotient_map
         pRank prime subgroup := by
   apply pRank_quotient_map_of_coprime_normal prime hprime
   rw [Nat.card_congr ((GLBPrimeCore prime source).subgroupOfEquivOfLe
-    (primeCore_le prime source)).toEquiv]
+    (AGLEmbedding.glbPrimeCore_le prime source)).toEquiv]
   exact hprime.coprime_iff_not_dvd.mp (primeCore_coprime prime hprime source)
 
 theorem sylow_quotient_equivalence_of_coprime_kernel

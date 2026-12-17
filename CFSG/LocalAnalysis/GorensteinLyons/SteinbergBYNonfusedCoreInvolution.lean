@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLIndexTwoInvolutions
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -13,72 +19,13 @@ variable {G : Type*} [Group G]
 
 namespace NonfusedCore
 
-theorem eq_one_or_eq_of_mem_zpowers_two {a x : G} (ha : orderOf a = 2) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem eq_of_orderOf_eq_two_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {a b : C}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  have := Fintype.ofFinite C
-  have hd : 2 ∣ Fintype.card C := ha ▸ orderOf_dvd_card
-  have h := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at h
-  exact Finset.card_le_one.mp h.le a (by simp [ha]) b (by simp [hb])
-
-theorem mem_map_center_iff {S : Subgroup G} {x : G} :
-    x ∈ (center S).map S.subtype ↔ x ∈ S ∧ ∀ y ∈ S, y * x = x * y := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun w hw => congrArg Subtype.val (mem_center_iff.mp hy ⟨w, hw⟩)⟩
-  · rintro ⟨hxS, h⟩
-    exact ⟨⟨x, hxS⟩, mem_center_iff.mpr fun w => Subtype.ext (h w w.2), rfl⟩
-
-theorem eq_or_eq_of_relIndex_eq_two {P X Q : Subgroup G} (hPX : P ≤ X) (hXQ : X ≤ Q)
-    (h2 : P.relIndex Q = 2) : X = P ∨ X = Q := by
-  have h := relIndex_mul_relIndex P X Q hPX hXQ
-  rw [h2] at h
-  have hdvd : X.relIndex Q ∣ 2 := Dvd.intro_left _ h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-  · right
-    exact le_antisymm hXQ (relIndex_eq_one.mp h1)
-  · left
-    rw [h1] at h
-    have h3 : P.relIndex X = 1 := by omega
-    exact le_antisymm (relIndex_eq_one.mp h3) hPX
-
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  rw [conjugate, mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    rwa [show g * (g⁻¹ * h * g) * g⁻¹ = h by group]
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
-theorem commutatorElement_mul_left_of_comm {a b t : G} (h1 : ⁅b, t⁆ * a = a * ⁅b, t⁆)
-    (h2 : ⁅b, t⁆ * ⁅a, t⁆ = ⁅a, t⁆ * ⁅b, t⁆) : ⁅a * b, t⁆ = ⁅a, t⁆ * ⁅b, t⁆ := by
-  have e1 : b * t * b⁻¹ = ⁅b, t⁆ * t := by rw [commutatorElement_def]; group
-  calc ⁅a * b, t⁆ = a * (b * t * b⁻¹) * a⁻¹ * t⁻¹ := by rw [commutatorElement_def]; group
-    _ = ⁅b, t⁆ * a * t * a⁻¹ * t⁻¹ := by rw [e1, ← mul_assoc, ← h1]
-    _ = ⁅b, t⁆ * ⁅a, t⁆ := by rw [commutatorElement_def]; group
-    _ = ⁅a, t⁆ * ⁅b, t⁆ := h2
-
 theorem eq_of_mem_center_of_orderOf_eq_two {Q : Subgroup G} [Finite Q] (hZ : IsCyclic (center Q))
     {z c : G} (hzQ : z ∈ Q) (hzc : ∀ y ∈ Q, y * z = z * y) (hz : orderOf z = 2) (hcQ : c ∈ Q)
     (hc : ∀ y ∈ Q, y * c = c * y) (hc2 : orderOf c = 2) : c = z := by
   have hcZ : (⟨c, hcQ⟩ : Q) ∈ center Q := mem_center_iff.mpr fun g => Subtype.ext (hc g g.2)
   have hzZ : (⟨z, hzQ⟩ : Q) ∈ center Q := mem_center_iff.mpr fun g => Subtype.ext (hzc g g.2)
-  have h := eq_of_orderOf_eq_two_of_isCyclic (C := center Q) (a := ⟨⟨c, hcQ⟩, hcZ⟩)
-    (b := ⟨⟨z, hzQ⟩, hzZ⟩) (by rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk]; exact hc2)
+  have h := eq_of_orderOf_two_of_isCyclic (A := center Q) (x := ⟨⟨c, hcQ⟩, hcZ⟩)
+    (y := ⟨⟨z, hzQ⟩, hzZ⟩) (by rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk]; exact hc2)
     (by rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk]; exact hz)
   exact congrArg (fun w : center Q => ((w : Q) : G)) h
 
@@ -199,7 +146,7 @@ theorem nonfused_core_involution_global_centralizer_control [Finite G] {z : G}
   have hzQ : z ∈ Q := Subgroup.commutator_le_self Q (hQ' ▸ mem_zpowers z)
   have hzZ : ∀ y ∈ Q, y * z = z * y := fun y hy => (hcentM y (hQM hy)).symm
   have hcomm : ∀ a ∈ Q, ∀ b ∈ Q, ⁅a, b⁆ = 1 ∨ ⁅a, b⁆ = z := fun a ha b hb =>
-    eq_one_or_eq_of_mem_zpowers_two hz (hcommQ a ha b hb)
+    ProperTwoGeneratedCore.involution_zpowers_elements hz (hcommQ a ha b hb)
   have hcommc : ∀ a ∈ Q, ∀ b ∈ Q, ∀ x ∈ M, ⁅a, b⁆ * x = x * ⁅a, b⁆ := by
     intro a ha b hb x hx
     rcases hcomm a ha b hb with h | h <;> rw [h]
@@ -228,13 +175,13 @@ theorem nonfused_core_involution_global_centralizer_control [Finite G] {z : G}
   obtain ⟨q₀, hq₀Q, hq₀t⟩ : ∃ q₀ ∈ Q, q₀ * t ≠ t * q₀ := by
     by_contra hcon
     push Not at hcon
-    exact htZ (mem_map_center_iff.mpr ⟨htQ, fun y hy => hcon y hy⟩)
+    exact htZ (Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨htQ, fun y hy => hcon y hy⟩)
   have hq₀z : ⁅q₀, t⁆ = z := (hcomm q₀ hq₀Q t htQ).resolve_left fun h =>
     hq₀t (commutatorElement_eq_one_iff_mul_comm.mp h)
   let f : Q →* G :=
     { toFun := fun q => ⁅(q : G), t⁆
       map_one' := by simp
-      map_mul' := fun a b => commutatorElement_mul_left_of_comm
+      map_mul' := fun a b => mul_left_eq
         (hcommc b b.2 t htQ a (hQM a.2)) (hcommc b b.2 t htQ _ (hQM (hcommQ' a a.2 t htQ))) }
   have hker : f.ker = P.subgroupOf Q := by
     ext q
@@ -297,18 +244,18 @@ theorem nonfused_core_involution_global_centralizer_control [Finite G] {z : G}
   have hZPeq : (center P).map P.subtype = (center Q).map Q.subtype ⊔ zpowers t := by
     apply le_antisymm
     · intro x hx
-      obtain ⟨hxP, hxc⟩ := mem_map_center_iff.mp hx
+      obtain ⟨hxP, hxc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hx
       rcases hZP x hxP hxc with ⟨hxQ, hxQc⟩ | ⟨hxtQ, hxtc⟩
-      · exact mem_sup_left (mem_map_center_iff.mpr ⟨hxQ, hxQc⟩)
+      · exact Subgroup.mem_sup_left (Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hxQ, hxQc⟩)
       · have e : x = x * t⁻¹ * t := by group
         rw [e]
-        exact mul_mem (mem_sup_left (mem_map_center_iff.mpr ⟨hxtQ, hxtc⟩))
-          (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hxtQ, hxtc⟩))
+          (Subgroup.mem_sup_right (mem_zpowers t))
     · refine sup_le (fun x hx => ?_) ((zpowers_le).mpr ?_)
-      · obtain ⟨hxQ, hxc⟩ := mem_map_center_iff.mp hx
-        exact mem_map_center_iff.mpr ⟨(hmemP x).mpr ⟨hxQ, (hxc t htQ).symm⟩,
+      · obtain ⟨hxQ, hxc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hx
+        exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨(hmemP x).mpr ⟨hxQ, (hxc t htQ).symm⟩,
           fun y hy => hxc y (hPQ hy)⟩
-      · exact mem_map_center_iff.mpr ⟨htP, fun y hy => ((hmemP y).mp hy).2⟩
+      · exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨htP, fun y hy => ((hmemP y).mp hy).2⟩
   have hconj : q₀ * t * q₀⁻¹ = t * z := by
     have e : q₀ * t * q₀⁻¹ = ⁅q₀, t⁆ * t := by rw [commutatorElement_def]; group
     rw [e, hq₀z]
@@ -365,8 +312,8 @@ theorem nonfused_core_involution_global_centralizer_control [Finite G] {z : G}
     refine ⟨g, fun hgM => ?_, fun y hy => ?_⟩
     · have h1 : g⁻¹ * z * g = z := by rw [mul_assoc, hcentM g hgM, inv_mul_cancel_left]
       rw [h1] at hg
-      exact htZ (hg ▸ mem_map_center_iff.mpr ⟨hzQ, hzZ⟩)
-    · rw [mem_conjugate_iff']
+      exact htZ (hg ▸ Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hzQ, hzZ⟩)
+    · rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       apply hmemM
       have hyt : y * t = t * y := ((hmemP y).mp hy).2
       rw [← hg] at hyt
@@ -374,7 +321,7 @@ theorem nonfused_core_involution_global_centralizer_control [Finite G] {z : G}
         _ = g * (y * (g⁻¹ * z * g)) * g⁻¹ := by rw [hyt]
         _ = g * y * g⁻¹ * z := by group
   · rintro ⟨g, hgM, hPg⟩
-    have hwC := hconjC g fun y hy => mem_conjugate_iff'.mp (hPg hy)
+    have hwC := hconjC g fun y hy => GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp (hPg hy)
     rcases hfuse _ hwC (hconjord g) with h | h | h
     · exact absurd (hzM_of g h) hgM
     · exact ⟨g, h⟩
@@ -402,7 +349,7 @@ theorem nonfused_core_involution_global_centralizer_control [Finite G] {z : G}
       exact (mem_inf.mp (mem_subgroupOf.mp h1)).2
     have : Group.IsNilpotent T' := hT'2.isNilpotent
     have hnc := Group.normalizerCondition_of_isNilpotent (G := T') _ hlt
-    obtain ⟨x, hxN, hxN'⟩ := IsConcreteLE.exists_of_lt hnc
+    obtain ⟨x, hxN, hxN'⟩ := exists_mem_notMem_of_lt hnc
     have hxM : (x : G) ∉ M := fun h => hxN' (mem_subgroupOf.mpr (mem_inf.mpr ⟨x.2, h⟩))
     have hw : ((x : G)⁻¹)⁻¹ * z * (x : G)⁻¹ ∈ centralizer (P : Set G) := by
       refine hconjC _ fun y hy => ?_

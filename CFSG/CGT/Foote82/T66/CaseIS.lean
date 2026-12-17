@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote82.T66.CaseISq
 import CFSG.GH74.Uniqueness.SU.SU10Fusion
 import CFSG.CGT.Foote82.T66.OddTranspTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -208,7 +211,7 @@ theorem Hyp.tt_not_mem_K (h : Hyp G L z v H₁ m ψ) : tt ψ ∉ KK G L := by
     have h1 := Subgroup.mem_centralizer_iff.1 ht.2 _ (h.jL_mem ⟨a, ha⟩)
     rw [tt_eq_jL, ← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (jL_injective h1).symm
-  have h1 := CaseIAut.eq_one_of_commute_alternatingGroup (by omega) hc
+  have h1 := eq_one_of_commute_alternatingGroup (by omega) hc
   have h2 := congrArg (fun σ : Perm (Fin (m + 6)) => σ 0) h1
   simp only [Perm.mul_apply, Perm.one_apply] at h2
   rw [swap_apply_of_ne_of_ne ne02' ne03', swap_apply_left] at h2
@@ -246,8 +249,8 @@ theorem Hyp.exists_sBad (h : Hyp G L z v H₁ m ψ)
   set R : Subgroup (GLV V) := Subgroup.zpowers z ⊔ Subgroup.zpowers (yy ψ) with hR
   have hR2 : IsPGroup 2 R := by
     refine IsPGroup.to_sup_of_normal_right'
-      (isPGroup_zpowers_of_mul_self (mul_self_of_orderOf_two h.std.orderOf_s))
-      (isPGroup_zpowers_of_mul_self (mul_self_of_orderOf_two h.yy_orderOf)) ?_
+      (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two h.std.orderOf_s))
+      (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two h.yy_orderOf)) ?_
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro x hx
@@ -318,7 +321,7 @@ theorem SBad.exists_conj_mul (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) 
   · exact hS.y_norm s
   · intro hs
     have := hS.y_norm _ hs
-    have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_two h.yy_orderOf
+    have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_eq_two h.yy_orderOf
     have e : yy ψ * (yy ψ * s * (yy ψ)⁻¹) * (yy ψ)⁻¹ = s := by
       have hinv : (yy ψ)⁻¹ = yy ψ := inv_eq_of_mul_eq_one_right hyy
       rw [hinv]

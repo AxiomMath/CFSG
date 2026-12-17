@@ -18,6 +18,7 @@ import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214h
 import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.LocalAnalysis.ABGTheoremB.IV1
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -30,7 +31,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem pRank_three_eq_one_of_dvd_card {L : Subgroup X}
     (h3 : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 1) (h3L : 3 ∣ Nat.card L) :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥L) = 1 := by
-  refine le_antisymm ?_ (CFSG.one_le_pRank_of_dvd_card Nat.prime_three h3L)
+  refine le_antisymm ?_ (s15_Three_one_le_pRank_of_dvd Nat.prime_three h3L)
   exact (CFSG.SectionRank.pRank_top_le_of_injective (p := 3) (by norm_num) L.subtype
     L.subtype_injective).trans h3
 
@@ -133,7 +134,7 @@ theorem isJ1_or_suzuki_or_lieModel_of_isComponent (hK32 : UCK.K32)
       (∃ p f : ℕ, p ^ f % 3 = 2 ∧ LieModel ↥L .PSL 3 p f) ∨
       (∃ p f : ℕ, p ^ f % 3 = 1 ∧ LieModel ↥L .PSU 3 p f) := by
   have hsimp := CFSG.Quasithin.F7Two.isSimpleGroup_of_isComponent hrad hL
-  have hnab := CFSG.Quasithin.F7Two.exists_mul_ne_of_isComponent hL
+  have hnab := ComponentInitial.CentralQuotientLift.exists_mul_ne_of_isComponent hL
   have hKsub := hK.subgroup L
   by_cases h3L : 3 ∣ Nat.card L
   · have hrank := pRank_three_eq_one_of_dvd_card h3 h3L
@@ -202,7 +203,7 @@ theorem le_normalizer_of_isComponent
       omega
     exact hAPc (hstar 3 Nat.prime_three (by norm_num) (by omega) hnot8 P hP hAP)
   · have hsimp : IsSimpleGroup ↥L := CFSG.Quasithin.F7Two.isSimpleGroup_of_isComponent hrad hL
-    have hnab := CFSG.Quasithin.F7Two.exists_mul_ne_of_isComponent hL
+    have hnab := ComponentInitial.CentralQuotientLift.exists_mul_ne_of_isComponent hL
     have hnotcomm : ¬ ∀ a b : ↥L, a * b = b * a := by
       rintro h
       obtain ⟨a, b, hab⟩ := hnab
@@ -251,7 +252,7 @@ theorem barOne_or_barTwo_of_isSimpleGroup
     exact A.card_subgroup_dvd_card
   by_cases h3X : 3 ∣ Nat.card X
   · have hrank : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 1 :=
-      le_antisymm h3 (CFSG.one_le_pRank_of_dvd_card Nat.prime_three h3X)
+      le_antisymm h3 (s15_Three_one_le_pRank_of_dvd Nat.prime_three h3X)
     rcases hK32 X hK hsimp hnab hrank with h2 | h3' | h3'' | hJ1
     · obtain ⟨p, f, hX2⟩ := h2
       exact barOne_or_barTwo_of_classical hnab hr hr3 hn hA hU hAU hrr (p := p) (f := f)

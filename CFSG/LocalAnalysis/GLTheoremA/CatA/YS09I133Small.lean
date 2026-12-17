@@ -5,6 +5,9 @@ public import CFSG.Milestones.ASVolI.A3OddFacts
 public import CFSG.Goldschmidt.Steps.G3bL2
 public import CFSG.GH74.KGroups.PSL2
 public import CFSG.Adapters.TauCetiLieModels
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,12 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S10
 open scoped commutatorElement
-
-instance fact_prime_seven_small : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-
-theorem lieIndexChar_eq_characteristic (d : TauCeti.LieTypeIndex) :
-    CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar d = d.characteristic := by
-  cases d <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar]
 
 theorem isChevIndexOfChar_two_of_char {d : TauCeti.LieTypeIndex} (h : d.characteristic = 2) :
     CFSG.HardMathSupport.Solomon.Coordinator.IsChevIndexOfChar 2 d := by
@@ -27,7 +24,7 @@ theorem isChevIndexOfChar_two_of_char {d : TauCeti.LieTypeIndex} (h : d.characte
     simpa using h
   · left
     simpa using h
-  · rw [lieIndexChar_eq_characteristic]
+  · rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic]
     exact h
 
 theorem ambiguous_two_lie {d : TauCeti.LieTypeIndex} (hv : d.Valid)
@@ -92,29 +89,9 @@ theorem chevTwo_small_cases (S : Type) [Group S] (hch : IsChevSimple 2 S)
         exact hnot ⟨⟨.twistedA 2 q, hv⟩, Or.inr ⟨rfl, h3⟩, ⟨e⟩⟩
     | sporadic s => exact hi.elim
 
-theorem oddInner_transport {S X : Type} [Group S] [Group X] (e : S ≃* X)
-    (hX : ∀ ψ : MulAut X, Odd (orderOf ψ) → ∃ x : X, ψ = MulAut.conj x) :
-    ∀ φ : MulAut S, Odd (orderOf φ) → ∃ g : S, φ = MulAut.conj g := by
-  intro φ hφ
-  have hψ : Odd (orderOf (MulAut.congr e φ)) := by
-    rw [MulEquiv.orderOf_eq]
-    exact hφ
-  obtain ⟨x, hx⟩ := hX _ hψ
-  refine ⟨e.symm x, MulEquiv.ext fun s => ?_⟩
-  apply e.injective
-  have h1 := congrArg (fun ψ : MulAut X => ψ (e s)) hx
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulAut.conj_apply] at h1
-  simp only [MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact h1
-
 theorem oddInner_alt5 : ∀ _φ : MulAut (alternatingGroup (Fin 5)), Odd (orderOf _φ) →
     ∃ g : alternatingGroup (Fin 5), _φ = MulAut.conj g :=
   fun _φ hφ => CFSG.ASVolI.burnsideA315x_alt_odd_inner (n := 5) (Or.inl rfl) hφ
-
-theorem oddInner_alt6 : ∀ _φ : MulAut (alternatingGroup (Fin 6)), Odd (orderOf _φ) →
-    ∃ g : alternatingGroup (Fin 6), _φ = MulAut.conj g :=
-  fun _φ hφ => CFSG.ASVolI.burnsideA315x_alt6_odd_inner hφ
 
 theorem oddInner_alt8 : ∀ φ : MulAut (alternatingGroup (Fin 8)), Odd (orderOf φ) →
     ∃ g : alternatingGroup (Fin 8), φ = MulAut.conj g :=
@@ -125,18 +102,6 @@ theorem oddInner_psl27 : ∀ φ : MulAut (Matrix.ProjectiveSpecialLinearGroup (F
       φ = MulAut.conj g :=
   fun φ hφ => CFSG.ASVolI.burnsideA315x_psl2_odd_inner (K := GaloisField 7 1) (p := 7) (k := 1)
     (by norm_num) (GaloisField.card 7 1 (by norm_num)) (Or.inl rfl) φ hφ
-
-theorem card_centralizer_dvd_alt {n : ℕ} (t : alternatingGroup (Fin n)) :
-    Nat.card (Subgroup.centralizer {t}) ∣
-      Nat.card (Subgroup.centralizer {((t : alternatingGroup (Fin n)) : Equiv.Perm (Fin n))}) := by
-  rw [← Subgroup.card_map_of_injective (f := (alternatingGroup (Fin n)).subtype)
-    (fun a b h => Subtype.ext h)]
-  apply Subgroup.card_dvd_of_le
-  rintro _ ⟨x, hx, rfl⟩
-  have hx' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.1 hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have h := congrArg (fun y : alternatingGroup (Fin n) => (y : Equiv.Perm (Fin n))) hx'
-  exact h
 
 theorem involution_cycleType_of_even {n : ℕ} (hn : n ≤ 6) (σ : Equiv.Perm (Fin n))
     (hσ : orderOf σ = 2) (hsign : Equiv.Perm.sign σ = 1) : σ.cycleType = {2, 2} := by
@@ -260,32 +225,11 @@ theorem coreStmt_of_equiv {S X : Type} [Group S] [Group X] (e : S ≃* X) (hX : 
     show e g * e r = e r * e g
     rw [← map_mul, ← map_mul, hcomm r hr]
 
-theorem twoPart_two_pow (k : ℕ) : twoPart (2 ^ k) = 2 ^ k := by
-  unfold twoPart
-  rw [Nat.factorization_pow_self Nat.prime_two]
-
 theorem twoPart_20160 : twoPart 20160 = 64 := by
   have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
   rw [h, i133_twoPart_mul_of_ne (a := 2 ^ 6) (b := 315) (by positivity) (by norm_num),
-    i133_twoPart_eq_one_of_odd (n := 315) ⟨157, by norm_num⟩, mul_one, twoPart_two_pow]
+    i133_twoPart_eq_one_of_odd (n := 315) ⟨157, by norm_num⟩, mul_one, K148Inner.twoPart_two_pow]
   norm_num
-
-theorem cycleType_of_prime_order {n : ℕ} (σ : Equiv.Perm (Fin n)) {p : ℕ} (hp : p.Prime)
-    (hσ : orderOf σ = p) : ∃ k : ℕ, σ.cycleType = Multiset.replicate k p ∧ k * p ≤ n := by
-  have hall : ∀ c ∈ σ.cycleType, c = p := fun c hc => by
-    have h1 : c ∣ p := by
-      have h := Multiset.dvd_lcm hc
-      rwa [Equiv.Perm.lcm_cycleType, hσ] at h
-    rcases (Nat.dvd_prime hp).1 h1 with h | h
-    · have := Equiv.Perm.two_le_of_mem_cycleType hc
-      omega
-    · exact h
-  obtain ⟨k, hk⟩ : ∃ k, σ.cycleType = Multiset.replicate k p :=
-    ⟨σ.cycleType.card, Multiset.eq_replicate.2 ⟨rfl, hall⟩⟩
-  refine ⟨k, hk, ?_⟩
-  have hsum := Equiv.Perm.sum_cycleType_le σ
-  rw [hk, Multiset.sum_replicate, Fintype.card_fin, smul_eq_mul] at hsum
-  exact hsum
 
 theorem alt8_prime_case (g : alternatingGroup (Fin 8)) {p : ℕ} (hp : p.Prime) (hpodd : Odd p)
     (hord : orderOf g = p) (R : Subgroup (alternatingGroup (Fin 8))) (hR : IsPGroup 2 R)
@@ -366,7 +310,7 @@ theorem small_facts {S : Type} [Group S]
   · obtain ⟨e⟩ := h
     exact ⟨oddInner_transport e oddInner_alt5, coreStmt_of_equiv e coreStmt_alt5⟩
   · obtain ⟨e⟩ := h
-    exact ⟨oddInner_transport e oddInner_alt6, coreStmt_of_equiv e coreStmt_alt6⟩
+    exact ⟨oddInner_transport e Quasithin.H13.exists_eq_conj_alt_six_ch615, coreStmt_of_equiv e coreStmt_alt6⟩
   · obtain ⟨e⟩ := h
     exact ⟨oddInner_transport e oddInner_alt8, coreStmt_of_equiv e core_alt8⟩
   · obtain ⟨e⟩ := h

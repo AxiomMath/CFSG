@@ -4,36 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneNineHomology
 import CFSG.LocalAnalysis.StandardType.ZS.ThroughRefl
 import CFSG.LocalAnalysis.StandardType.ZS.AbsIrred
 public import CFSG.LocalAnalysis.StandardType.ZS.MovedAction
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
 namespace CFSG.StandardType.ZS
-
-private theorem commute_of_finrank_eq_one {K : Type*} [Field K] {V : Type*}
-    [AddCommGroup V] [Module K V] (h : Module.finrank K V = 1)
-    (f g : V ≃ₗ[K] V) : f * g = g * f := by
-  obtain ⟨a, ha, _⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one h (f : V →ₗ[K] V)
-  obtain ⟨b, hb, _⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one h (g : V →ₗ[K] V)
-  ext v
-  simp only [mul_apply_eq_comp]
-  have hfa : f v = a • v := by
-    have h := congrArg (fun (h : V →ₗ[K] V) => h v) ha
-    simpa using h
-  have hgb : g v = b • v := by
-    have h := congrArg (fun (h : V →ₗ[K] V) => h v) hb
-    simpa using h
-  calc
-    (f * g) v = f (g v) := by rw [mul_apply_eq_comp]
-    _ = f (b • v) := by rw [hgb]
-    _ = b • f v := by rw [map_smul]
-    _ = b • (a • v) := by rw [hfa]
-    _ = (b * a) • v := by rw [smul_smul]
-    _ = (a * b) • v := by rw [mul_comm]
-    _ = a • (b • v) := by rw [smul_smul]
-    _ = a • g v := by rw [hgb]
-    _ = g (a • v) := by rw [map_smul]
-    _ = g (f v) := by rw [hfa]
-    _ = (g * f) v := by rw [mul_apply_eq_comp]
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
@@ -252,7 +227,7 @@ theorem mul_self_eq_one_of_splitSupport_one {X : Subgroup (U ≃ₗ[ZMod p] U)} 
     intro a b
     apply hρ
     rw [map_mul, map_mul]
-    exact commute_of_finrank_eq_one hVdim (ρ a) (ρ b)
+    exact mul_comm_of_finrank_one hVdim (ρ a) (ρ b)
   have hgen : X = Subgroup.closure {t | t ∈ X ∧ IsRefl p t} := hX
   rw [hgen] at hx
   refine Subgroup.closure_induction (p := fun x _ => x * x = 1) ?mem ?one ?mul ?inv hx

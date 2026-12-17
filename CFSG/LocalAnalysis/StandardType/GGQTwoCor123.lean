@@ -34,7 +34,7 @@ theorem ggQ2n_stdPair_le_G0 {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInp
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hStdSub.1.2.2.2.1))
   have hLinfD_sn : IsSubnormal (L ⊓ Subgroup.centralizer (D : Set G))
       (Subgroup.centralizer (D : Set G)) := by
-    have h := LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hS.2.2.2.1.2.1
+    have h := IsSubnormal.inf hS.2.2.2.1.2.1
       (Subgroup.centralizer (D : Set G))
     rwa [hCD_le] at h
   have hJcompD : IsComponentOf J (Subgroup.centralizer (D : Set G)) :=
@@ -97,7 +97,7 @@ private theorem ggQ2nC_hxZ {G : Type} [Group G] [Finite G] {p : ℕ} {B : Subgro
   · exact Or.inl hz
   · refine Or.inr fun hc => ?_
     have hc' : ⁅X, Subgroup.zpowers (g⁻¹ * x * g)⁆ ≤ LargeEvenPPrimeCoreOf p X :=
-      (ggStdPair'_commutator_conj_iff p X g x).mp hc
+      (ggQ2nP_commutator_conj_iff_aux p X g x).mp hc
     have hmem : g⁻¹ * x * g ∈ Subgroup.zpowers u := hZ _ hxb hc'
     have hxmem : x ∈ Subgroup.zpowers (g * u * g⁻¹) := by
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
@@ -126,8 +126,8 @@ theorem ggQ2n_normalizer_inf_le {G : Type} [Group G] [Finite G] (hLB : GGLBalanc
   have hx_D : x ∈ D := hDJ.1.2.2.2.1
   have hBleBs : B ≤ Bs := hBstar.1
   have hDleB : D ≤ B := hDJ.1.1
-  refine le_normalizer_of_map_conj_le (S := Subgroup.normalizer (Bs : Set G) ⊓
-    Subgroup.normalizer (D : Set G)) (H := ggG0 p B x L D J) ?_
+  refine le_normalizer_of_map_conj_le (K := Subgroup.normalizer (Bs : Set G) ⊓
+    Subgroup.normalizer (D : Set G)) (N := ggG0 p B x L D J) ?_
   intro g hg
   have hgBs : g ∈ Subgroup.normalizer (Bs : Set G) := hg.1
   have hgD : g ∈ Subgroup.normalizer (D : Set G) := hg.2
@@ -168,7 +168,7 @@ theorem ggQ2n_normalizer_inf_le {G : Type} [Group G] [Finite G] (hLB : GGLBalanc
       hBstar.2.1.2 (g * y * g⁻¹)
         ((Subgroup.mem_normalizer_iff.mp hgBs y).mp (hBleBs hnbr.1.2.1))
     have hxZ_K := ggQ2nC_hxZ hp' hx1 hxp hgyp
-      (ggStdPair'_nbr_Z hLB hP hHyp' hnbr) hxb
+      (ggQ2nP_nbr_Z_aux hLB hP hHyp' hnbr) hxb
     exact ggQ2n_stdPair_le_G0 hLB hP hHyp' hp hCav hKpair' hgyD hxZ_K
   unfold ggG0
   rw [Subgroup.map_sup]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN15Out
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,29 +15,6 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 @[expose] def XOrd (N : ℕ) : Prop :=
   20160 ≤ N ∧ ((∃ n c : ℕ, 2 ≤ n ∧ (c = 1 ∨ c = 3) ∧
       c * N = 2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1))) ∨ N = 979200)
-
-theorem two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w) (h : 2 ^ a * u = 2 ^ b * w) :
-    a = b := by
-  have hu' : ¬ 2 ∣ u := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hu
-  have hw' : ¬ 2 ∣ w := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hw
-  have h1 : padicValNat 2 (2 ^ a * u) = a := by
-    rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero)
-        hu.pos.ne', Nat.multiplicity_prime_pow a,
-      multiplicity_eq_zero_of_not_dvd hu', Nat.add_zero]
-  have h2 : padicValNat 2 (2 ^ b * w) = b := by
-    rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero)
-        hw.pos.ne', Nat.multiplicity_prime_pow b,
-      multiplicity_eq_zero_of_not_dvd hw', Nat.add_zero]
-  rw [← h1, ← h2, h]
-
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h1 : Even (2 ^ k) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  exact Nat.Even.sub_odd (Nat.one_le_two_pow) h1 odd_one
-
-theorem odd_mul_c {c u : ℕ} (hc : c = 1 ∨ c = 3) (hu : Odd u) : Odd (c * u) := by
-  rcases hc with rfl | rfl
-  · simpa using hu
-  · exact Odd.mul (by decide) hu
 
 theorem key_sl2 (a c : ℕ) (ha : 2 ≤ a) (hc : c = 1 ∨ c = 3)
     (h : c * (a ^ 3 * ((a ^ 3) ^ 2 - 1)) = a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 - 1))) : False := by
@@ -101,14 +81,14 @@ theorem sl2_not {N m : ℕ} (hN : XOrd N) (h : N = 2 ^ m * ((2 ^ m) ^ 2 - 1)) : 
     have hu : Odd (c * ((2 ^ m) ^ 2 - 1)) := by
       have e : (2 ^ m) ^ 2 = 2 ^ (2 * m) := by rw [← pow_mul]; ring_nf
       rw [e]
-      exact odd_mul_c hc (odd_two_pow_sub_one (by omega))
+      exact odd_mul_c hc (odd_two_pow_sub_one' (by omega))
     have hw : Odd ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1)) :=
-      Odd.mul (odd_two_pow_sub_one (by omega)) (odd_two_pow_sub_one (by omega))
+      Odd.mul (odd_two_pow_sub_one' (by omega)) (odd_two_pow_sub_one' (by omega))
     have heq : c * (2 ^ m * ((2 ^ m) ^ 2 - 1)) =
         2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1)) := h ▸ hcN
     have heq' : 2 ^ m * (c * ((2 ^ m) ^ 2 - 1)) =
         2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1)) := by rw [← heq]; ring
-    have hm3 : m = 3 * n := two_pow_mul_odd_inj hu hw heq'
+    have hm3 : m = 3 * n := eq_of_pow_mul_odd hu hw heq'
     subst hm3
     have e3 : 2 ^ (3 * n) = (2 ^ n) ^ 3 := pow_mul' 2 3 n
     have e2 : 2 ^ (2 * n) = (2 ^ n) ^ 2 := pow_mul' 2 2 n
@@ -138,16 +118,16 @@ theorem g2_not {N m : ℕ} (hN : XOrd N)
       have e6 : (2 ^ m) ^ 6 = 2 ^ (6 * m) := by rw [← pow_mul]; ring_nf
       have e2 : (2 ^ m) ^ 2 = 2 ^ (2 * m) := by rw [← pow_mul]; ring_nf
       rw [e6, e2]
-      exact odd_mul_c hc (Odd.mul (odd_two_pow_sub_one (by omega)) (odd_two_pow_sub_one (by omega)))
+      exact odd_mul_c hc (Odd.mul (odd_two_pow_sub_one' (by omega)) (odd_two_pow_sub_one' (by omega)))
     have hw : Odd ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1)) :=
-      Odd.mul (odd_two_pow_sub_one (by omega)) (odd_two_pow_sub_one (by omega))
+      Odd.mul (odd_two_pow_sub_one' (by omega)) (odd_two_pow_sub_one' (by omega))
     have heq : c * ((2 ^ m) ^ 6 * (((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1))) =
         2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1)) := h ▸ hcN
     have e6' : (2 ^ m) ^ 6 = 2 ^ (6 * m) := by rw [← pow_mul]; ring_nf
     have heq' : 2 ^ (6 * m) * (c * (((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1))) =
         2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) - 1)) := by
       rw [← heq, e6']; ring
-    have hmn : 6 * m = 3 * n := two_pow_mul_odd_inj hu hw heq'
+    have hmn : 6 * m = 3 * n := eq_of_pow_mul_odd hu hw heq'
     have hn2 : n = 2 * m := by omega
     subst hn2
     have e3 : 2 ^ (3 * (2 * m)) = (2 ^ m) ^ 6 := by rw [← pow_mul]; ring_nf
@@ -177,15 +157,15 @@ theorem not_binaryNaturalSL_two' (hN : XOrd (Nat.card ↥X)) {m : ℕ} (h : Bina
     False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have hc := card_eq_of_nat_realizes1527d hπ
-  rw [card_statedSL_two1527d, hF] at hc
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at hc
   exact sl2_not hN hc
 
 theorem not_g2Natural' (hN : XOrd (Nat.card ↥X)) {m : ℕ} (h : G2Natural X U Z m) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have hcard : Nat.card ↥X = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-    have := FFC.charP_two_of_card_pow hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact (Nat.card_congr (Equiv.ofBijective π
-      ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
   rw [card_quasithinG2_1527d hF, hF] at hcard
   exact g2_not hN hcard
 
@@ -214,7 +194,7 @@ theorem not_a7Four' (hN : XOrd (Nat.card ↥X)) (h : A7Four X U Z) : False := by
   obtain ⟨α, π, hπ⟩ := h
   have h1 : Nat.card ↥X ≤ Nat.card ↥(alternatingGroup (Fin 7)) :=
     Nat.card_le_card_of_surjective π hπ.1
-  rw [card_alternatingGroup1527d 7 (by norm_num)] at h1
+  rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
   have := hN.1
   norm_num [Nat.factorial] at h1
   omega
@@ -224,7 +204,7 @@ theorem not_tripleA6Six' (hN : XOrd (Nat.card ↥X)) (h : TripleA6Six X U Z) : F
   have h1 : Nat.card ↥X ≤ Nat.card ↥Γ₀ := Nat.card_le_card_of_surjective π hπ.1
   have h2 : Nat.card ↥Γ₀ = 1080 :=
     card_of_isHat1527d hhat (by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial])
   rw [h2] at h1
   have := hN.1

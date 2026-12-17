@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.LocalComp.L34F9460
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 
 public section
 
@@ -25,12 +27,12 @@ theorem tgt_spec {X : ℕ} (hX : canonK 42 6 (mask 6) (42 * 6) X = true) {x z : 
   · cases Nat.beq t 1
     · cases Nat.beq t 2
       · have h := (hz.comp hz).comp hx
-        rw [CFSG.KC.L34KSnd.comp_unpack' hK hK,
-          CFSG.KC.L34KSnd.comp_unpack' (canonK_pcomp hK hK) hX] at h
+        rw [CFSG.KD.LQT.HO.comp_unp hK hK,
+          CFSG.KD.LQT.HO.comp_unp (canonK_pcomp hK hK) hX] at h
         exact ⟨canonK_pcomp (canonK_pcomp hK hK) hX, z * z * x,
           Or.inr (Or.inr (Or.inr (by rw [pow_two]))), h⟩
       · have h := hz.comp hx
-        rw [CFSG.KC.L34KSnd.comp_unpack' hK hX] at h
+        rw [CFSG.KD.LQT.HO.comp_unp hK hX] at h
         exact ⟨canonK_pcomp hK hX, z * x, Or.inr (Or.inr (Or.inl rfl)), h⟩
     · exact ⟨hX, x, Or.inr (Or.inl rfl), hx⟩
   · exact ⟨hK, z, Or.inl rfl, hz⟩
@@ -56,26 +58,26 @@ theorem spec9461 :
     exact Nat.eq_of_beq_eq_true h
   have hP : predZ (L34N.code (pidn 42 6) i) = true := by
     unfold predZ
-    rw [CFSG.KC.L34KSnd.andB_iff, CFSG.KC.L34KSnd.notB_iff, Nat.beq_eq]
-    exact ⟨hbit, beq_false (code_div8_ne hi hx hx1 hx3)⟩
+    rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.U45.notB45, Nat.beq_eq]
+    exact ⟨hbit, CFSG.nbeqF (code_div8_ne hi hx hx1 hx3)⟩
   obtain ⟨q, hq, hqi, hPq⟩ := listed_of (B := predZ) rfl hi hP
   obtain ⟨m, -, -, hok⟩ := selK_sound kZ hq hPq
   rw [hqi] at hok
   unfold okZ at hok
-  rw [strictB_eq, CFSG.KC.L34KSnd.orB_iff] at hok
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.Sporadic.Co1.Module.Odd.orB73] at hok
   rcases hok with hin | hok
   · exact absurd (mem_S_of_inS hx hin) hxS
-  rw [strictB_eq, strictB_eq, CFSG.KC.L34KSnd.andB_iff, CFSG.KC.L34KSnd.andB_iff] at hok
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff] at hok
   obtain ⟨⟨hj0, hj1⟩, hok⟩ := hok
   have hj0' := Nat.le_of_ble_eq_true hj0
   have hj1' := Nat.le_of_ble_eq_true hj1
-  rw [strictB_eq, strictB_eq, CFSG.KC.L34KSnd.andB_iff, CFSG.KC.L34KSnd.andB_iff] at hok
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff] at hok
   obtain ⟨⟨hc0, hc1⟩, hw⟩ := hok
   have letter : ∀ {j t : ℕ}, j < 20160 →
       commPt 42 6 (L34S.T j) (tgt t (L34R.T i)) = true →
       ∃ c ∈ Y, TabRep (unpack 42 6 (L34S.T j)) c := by
     intro j t hj hct
-    obtain ⟨c, hcS, hc⟩ := S_rep hj
+    obtain ⟨c, hcS, hc⟩ := L34Gr.S_rep hj
     obtain ⟨hcan, y, hy, hyr⟩ := tgt_spec (L34N.canonT hi) hx hz t
     have hcy : c * y = y * c := ((hc.comp hyr).eq_iff (hyr.comp hc)).1
       ((CFSG.KC.L34KSnd.commPt_iff (canonS hj) hcan).1 hct)

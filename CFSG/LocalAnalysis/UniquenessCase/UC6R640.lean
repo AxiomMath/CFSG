@@ -67,9 +67,9 @@ theorem r6_40_2_of_pushingUp (hPU : PushingUpCorollaryΩ) (D : Data G) : R6_40_2
             (le_iSup_of_le (omegaOneCenterIn_characteristic D.T) le_rfl))))
     · intro B hB1 hBS hBc
       exact le_iSup_of_le B (le_iSup_of_le hB1
-        (le_iSup_of_le (hBS.trans (Sec15Final.pushingUpS_le D.T))
+        (le_iSup_of_le (hBS.trans (CGT.PushingUp.pushingUpS_le D.T))
           (le_iSup_of_le (CFSG.Quasithin.C1GN.characteristic_subgroupOf_trans
-            (Sec15Final.pushingUpS_le D.T) hBS (CFSG.CGT.PushingUp.characteristic_pushingUpS D.T)
+            (CGT.PushingUp.pushingUpS_le D.T) hBS (CFSG.CGT.PushingUp.characteristic_pushingUpS D.T)
             hBc) le_rfl)))
   have hle2 : characteristicCoreStar D.T ≤
       calCGS (pushingUpS D.T) ⊔ centralizer (omegaOneCenterIn D.T : Set G) := by

@@ -6,6 +6,11 @@ public import Mathlib.RingTheory.AdjoinRoot
 import CFSG.Certificates.Kernel.Co2KillSound
 import CFSG.Certificates.Kernel.LceSP.Main
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -65,13 +70,7 @@ private theorem bs_mul (f : ℕ → ℕ) (c : ℕ) : ∀ n, bs f n * c = bs (fun
     rw [bs, bs, ← bs_mul f c n]
     ring
 
-private theorem bit_hi {x n q : ℕ} (hx : x < 2 ^ n) (hq : n ≤ q) : x.testBit q = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) hq))
-
 private theorem lows_eq : lows 27 = bs (fun _ => 1) 27 := by decide +kernel
-
-private theorem testBit_one_pos {j : ℕ} (hj : 0 < j) : (1 : ℕ).testBit j = false :=
-  Nat.testBit_lt_two_pow (Nat.one_lt_two_pow (by omega))
 
 private theorem sel_eq (A l : ℕ) :
     Nat.land (Nat.shiftRight A l) (lows 27) =
@@ -326,7 +325,7 @@ private theorem dec4_zero : dec4 0 = 0 := by
   ext i j
   simp [dec4, bit4]
 
-private theorem dec4_one4 : dec4 one4 = 1 := by
+public theorem dec4_one4 : dec4 one4 = 1 := by
   have hlo : ∀ i j : Fin 27, Nat.land (Nat.shiftRight one4 (27 * i.val + j.val)) 1 =
       if i = j then 1 else 0 := by decide +kernel
   have hhi : ∀ i j : Fin 27, Nat.land (Nat.shiftRight one4 (729 + 27 * i.val + j.val)) 1 = 0 := by
@@ -420,7 +419,7 @@ private theorem decN_eq (N : ℕ) (q : Fin 7) : decN N q = (fld q.val N : ℤ) -
 private theorem nOK_spec {N : ℕ} (h : nOK N = true) :
     N = fsum (fun i => fld i N) 7 ∧ ∀ q < 7, 16384 ≤ fld q N ∧ fld q N < 49152 := by
   unfold nOK at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have hN : N < 65536 ^ 7 := by
     change Nat.blt N (1 <<< 112) = true at h1
@@ -430,7 +429,7 @@ private theorem nOK_spec {N : ℕ} (h : nOK N = true) :
   refine ⟨by rw [fsum_fld, Nat.mod_eq_of_lt hN], fun q hq => ?_⟩
   have := (LceP.allRec_iff (fun k => (fun f => andB (Nat.ble (nat_lit 16384) f) (Nat.blt f (nat_lit 49152)))
     (Nat.land (Nat.shiftRight N (Nat.mul (nat_lit 16) k)) (nat_lit 65535))) 7).1 h2 q hq
-  simp only [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at this
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at this
   rw [show Nat.mul 16 q = 16 * q from rfl, fld_land] at this
   exact this
 
@@ -582,14 +581,14 @@ private theorem push_cases (L dir A : ℕ) :
         (mkA (mul4 (aX A) (lXI L)) (Nat.xor (aP A) (lP L)) (Nat.sub (Nat.add (aN A) OFF) (lN L)))
         (Nat.beq dir (nat_lit 1))) := by
   unfold pushL
-  rw [Co2Kill.strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   dsimp only
   cases h : andB (nOK (lN L)) (nOK (aN (Bool.rec (motive := fun _ => ℕ)
       (mkA (mul4 (aX A) (lX L)) (Nat.xor (aP A) (lP L)) (Nat.sub (Nat.add (aN A) (lN L)) OFF))
       (mkA (mul4 (aX A) (lXI L)) (Nat.xor (aP A) (lP L)) (Nat.sub (Nat.add (aN A) OFF) (lN L)))
       (Nat.beq dir (nat_lit 1)))))
   · exact Or.inl rfl
-  · rw [andB_eq, Bool.and_eq_true] at h
+  · rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     exact Or.inr ⟨h.1, h.2, rfl⟩
 
 private theorem xor_lt2 (A L : ℕ) : Nat.xor (aP A) (lP L) < 2 := by
@@ -707,7 +706,7 @@ private theorem chunkRec_eq (blk WT : ℕ → ℕ) (INV nC L : ℕ) : ∀ k J S,
         (fun w => LceP.chunkRec blk WT INV nC L k (Nat.shiftRight J (jLen J w))
           (factStep blk INV nC L J S (fct blk (sI S)) w)))
       (Nat.beq (Nat.land J (nat_lit 1)) (nat_lit 1)) = _
-    simp only [jList, List.foldl_cons, wOf, LceP.strictN_eq]
+    simp only [jList, List.foldl_cons, wOf, KS.Ord.strictN_eqO]
     cases Nat.beq (Nat.land J (nat_lit 1)) (nat_lit 1) <;> exact chunkRec_eq blk WT INV nC L k _ _
 
 private theorem runFacts_eq (blk WT : ℕ → ℕ) (INV nC L : ℕ) : ∀ Cs S,
@@ -717,7 +716,7 @@ private theorem runFacts_eq (blk WT : ℕ → ℕ) (INV nC L : ℕ) : ∀ Cs S,
   | C :: Cs, S => by
     change CFSG.KC.Loop.strictN (LceP.chunkRec blk WT INV nC L (Nat.land C (nat_lit 255))
       (Nat.shiftRight C (nat_lit 8)) S) (runFacts blk WT INV nC L Cs) = _
-    rw [LceP.strictN_eq, runFacts_eq blk WT INV nC L Cs, chunkRec_eq]
+    rw [KS.Ord.strictN_eqO, runFacts_eq blk WT INV nC L Cs, chunkRec_eq]
     simp only [jAll, List.flatMap_cons, List.foldl_append]
 
 private noncomputable def labRec (WT LB LETs : ℕ → ℕ) (Hs : ℕ) (k : ℕ) : ℕ → ℕ → ℕ :=
@@ -742,7 +741,7 @@ private theorem labRec_eq (WT LB LETs : ℕ → ℕ) (Hs : ℕ) : ∀ k J S,
         (fun w => CFSG.KC.Loop.strictN (labStep LB LETs Hs J S w)
           (labRec WT LB LETs Hs k (Nat.shiftRight J (jLen J w)))))
       (Nat.beq (Nat.land J (nat_lit 1)) (nat_lit 1)) = _
-    simp only [jList, List.foldl_cons, wOf, LceP.strictN_eq]
+    simp only [jList, List.foldl_cons, wOf, KS.Ord.strictN_eqO]
     cases Nat.beq (Nat.land J (nat_lit 1)) (nat_lit 1) <;> exact labRec_eq WT LB LETs Hs k _ _
 
 private theorem runLab_eq (WT LB LETs : ℕ → ℕ) (Hs : ℕ) : ∀ Cs S,
@@ -751,7 +750,7 @@ private theorem runLab_eq (WT LB LETs : ℕ → ℕ) (Hs : ℕ) : ∀ Cs S,
   | C :: Cs, S => by
     change CFSG.KC.Loop.strictN (labRec WT LB LETs Hs (Nat.land C (nat_lit 255))
       (Nat.shiftRight C (nat_lit 8)) S) (runLab WT LB LETs Hs Cs) = _
-    rw [LceP.strictN_eq, runLab_eq WT LB LETs Hs Cs, labRec_eq]
+    rw [KS.Ord.strictN_eqO, runLab_eq WT LB LETs Hs Cs, labRec_eq]
     simp only [jAll, List.flatMap_cons, List.foldl_append]
 
 private noncomputable def idsF (m I J : ℕ) : ℕ :=
@@ -779,7 +778,7 @@ private theorem idsRec_eq (WT : ℕ → ℕ) (m : ℕ) : ∀ k J S,
         CFSG.KC.Loop.strictN (WT id) (fun w => idsRec WT m k (Nat.shiftRight J (jLen J w))
           (Bool.rec (motive := fun _ => ℕ) (nat_lit 0) S (Nat.blt id m)))))
       (Nat.beq (Nat.land J (nat_lit 1)) (nat_lit 1)) = _
-    simp only [jList, List.foldl_cons, idsF, LceP.strictN_eq]
+    simp only [jList, List.foldl_cons, idsF, KS.Ord.strictN_eqO]
     cases Nat.beq (Nat.land J (nat_lit 1)) (nat_lit 1) <;> exact idsRec_eq WT m k _ _
 
 private theorem runIds_eq (WT : ℕ → ℕ) (m : ℕ) : ∀ Cs S,
@@ -788,50 +787,8 @@ private theorem runIds_eq (WT : ℕ → ℕ) (m : ℕ) : ∀ Cs S,
   | C :: Cs, S => by
     change CFSG.KC.Loop.strictN (idsRec WT m (Nat.land C (nat_lit 255))
       (Nat.shiftRight C (nat_lit 8)) S) (CFSG.KC.LceSR.runIds WT m Cs) = _
-    rw [LceP.strictN_eq, runIds_eq WT m Cs, idsRec_eq]
+    rw [KS.Ord.strictN_eqO, runIds_eq WT m Cs, idsRec_eq]
     simp only [jAll, List.flatMap_cons, List.foldl_append]
-
-private theorem sF_cases (R st : ℕ) :
-    sF R st = 0 ∨ (st % 268435456 = fxc R ∧ sF R st = fy R + st / 268435456 * 1048576) := by
-  rw [LceP.sF_eq]
-  split_ifs with h
-  · exact Or.inr ⟨h, rfl⟩
-  · exact Or.inl rfl
-
-private theorem sB_cases (R st : ℕ) :
-    sB R st = 0 ∨ (st % 268435456 = fyic R ∧ sB R st = fx R + st / 268435456 * 1048576) := by
-  rw [LceP.sB_eq]
-  split_ifs with h
-  · exact Or.inr ⟨h, rfl⟩
-  · exact Or.inl rfl
-
-private theorem fwd_arith {R st cur W p : ℕ} (hcur : cur < 1048576)
-    (hst : st = cur + 1048576 * (W / 256 ^ p)) (hm : st % 268435456 = fxc R) :
-    cur = fx R ∧ wLet W p = fc R ∧
-      fy R + st / 268435456 * 1048576 = fy R + 1048576 * (W / 256 ^ (p + 1)) := by
-  rw [LceP.fxc_eq] at hm
-  have hfx := LceP.fx_lt R
-  have hfc := LceP.fc_lt R
-  have h3 : st / 268435456 = W / 256 ^ (p + 1) := by
-    rw [← LceP.div256_succ]
-    omega
-  refine ⟨by omega, ?_, by rw [h3]; ring⟩
-  rw [LceP.wLet_eq]
-  omega
-
-private theorem bwd_arith {R st cur W p : ℕ} (hcur : cur < 1048576)
-    (hst : st = cur + 1048576 * (W / 256 ^ p)) (hm : st % 268435456 = fyic R)
-    (hic : fic R < 256) :
-    cur = fy R ∧ wLet W p = fic R ∧
-      fx R + st / 268435456 * 1048576 = fx R + 1048576 * (W / 256 ^ (p + 1)) := by
-  rw [LceP.fyic_eq] at hm
-  have hfy := LceP.fy_lt R
-  have h3 : st / 268435456 = W / 256 ^ (p + 1) := by
-    rw [← LceP.div256_succ]
-    omega
-  refine ⟨by omega, ?_, by rw [h3]; ring⟩
-  rw [LceP.wLet_eq]
-  omega
 
 section Lab
 
@@ -897,10 +854,10 @@ private theorem WL_ref {blk LB : ℕ → ℕ} {INV INV8 Lc nC i : ℕ} (hinv : i
     WL gen π Ψ rep s W ft u M (p + 1) (refStep blk i e st)
       (pushL (LB (Nat.shiftRight e (nat_lit 1))) (Nat.land e (nat_lit 1)) acc) := by
   unfold refStep
-  rw [LceP.brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hh
   · rw [Nat.blt_eq] at hh
-    simp only [LceP.strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     obtain ⟨hrec, l, hl, hlX, hlXI⟩ := hrefs _ hh
     set R := fct blk (Nat.shiftRight e (nat_lit 1))
     have hlv := (LceP.lv_fic gen blk hinv hrec).1
@@ -908,22 +865,22 @@ private theorem WL_ref {blk LB : ℕ → ℕ} {INV INV8 Lc nC i : ℕ} (hinv : i
       (dir := Nat.land e (nat_lit 1)) (A := acc) hN h0
     have hdead := fun h0 => push_dead (L := LB (Nat.shiftRight e (nat_lit 1)))
       (dir := Nat.land e (nat_lit 1)) (A := acc) h0
-    rw [LceP.brec_eq]
+    rw [bool_rec_eq]
     split_ifs with hd
     ·
       rw [hd] at hlive
       rcases hI with hdead' | ⟨cur, hcur, hst, hX⟩
       · left
-        rcases sB_cases R st with h0 | ⟨hm, h1⟩
+        rcases Co2Kill.sB_cases R st with h0 | ⟨hm, h1⟩
         · rw [h0]
         · rw [h1]
           have := LceP.fx_lt R
           omega
-      · rcases sB_cases R st with h0 | ⟨hm, h1⟩
+      · rcases Co2Kill.sB_cases R st with h0 | ⟨hm, h1⟩
         · left
           rw [h0]
         · right
-          obtain ⟨hc, hw, hs⟩ := bwd_arith hcur hst hm (LceP.fic_lt blk _)
+          obtain ⟨hc, hw, hs⟩ := LabZ.bwd_arith hcur hst hm (LceP.fic_lt blk _)
           refine ⟨fx R, LceP.fx_lt R, by rw [h1, hs], ?_⟩
           refine LP_ext gen π Ψ hp hX (c := l⁻¹) ?_ hlXI hdead hlive
           have hlv' : LceP.lv gen (fic R) = (LceP.lv gen (fc R))⁻¹ := hlv
@@ -938,16 +895,16 @@ private theorem WL_ref {blk LB : ℕ → ℕ} {INV INV8 Lc nC i : ℕ} (hinv : i
       rw [hd'] at hlive
       rcases hI with hdead' | ⟨cur, hcur, hst, hX⟩
       · left
-        rcases sF_cases R st with h0 | ⟨hm, h1⟩
+        rcases Co2Kill.sF_cases R st with h0 | ⟨hm, h1⟩
         · rw [h0]
         · rw [h1]
           have := LceP.fy_lt R
           omega
-      · rcases sF_cases R st with h0 | ⟨hm, h1⟩
+      · rcases Co2Kill.sF_cases R st with h0 | ⟨hm, h1⟩
         · left
           rw [h0]
         · right
-          obtain ⟨hc, hw, hs⟩ := fwd_arith hcur hst hm
+          obtain ⟨hc, hw, hs⟩ := LabZ.fwd_arith hcur hst hm
           refine ⟨fy R, LceP.fy_lt R, by rw [h1, hs], ?_⟩
           refine LP_ext gen π Ψ hp hX (c := l) ?_ hlX hdead hlive
           rw [hl, hw, hc]
@@ -960,16 +917,16 @@ private theorem WL_own {rep : ℕ → G} {s W ft Ri Li p st acc : ℕ} (hp : p =
     WL gen π Ψ rep s W ft (LceP.el gen rep Ri) (DL Li) (p + 1) (sF Ri st) (pushL Li (nat_lit 0) acc) := by
   rcases hI with hdead | ⟨cur, hcur, hst, hX⟩
   · left
-    rcases sF_cases Ri st with h0 | ⟨hm, h1⟩
+    rcases Co2Kill.sF_cases Ri st with h0 | ⟨hm, h1⟩
     · rw [h0]
     · rw [h1]
       have := LceP.fy_lt Ri
       omega
-  · rcases sF_cases Ri st with h0 | ⟨hm, h1⟩
+  · rcases Co2Kill.sF_cases Ri st with h0 | ⟨hm, h1⟩
     · left
       rw [h0]
     · right
-      obtain ⟨hc, hw, hs⟩ := fwd_arith hcur hst hm
+      obtain ⟨hc, hw, hs⟩ := LabZ.fwd_arith hcur hst hm
       refine ⟨fy Ri, LceP.fy_lt Ri, by rw [h1, hs], ?_⟩
       rcases hX with h0 | ⟨hN, hX⟩
       · exact Or.inl (push_dead h0)
@@ -1008,7 +965,7 @@ private theorem walk_lab {blk LB : ℕ → ℕ} {INV INV8 Lc nC i : ℕ} (hinv :
     have e : n - k = n - (k + 1) + 1 := by omega
     cases hb : Nat.beq (Nat.sub n (Nat.succ k)) ft
     · dsimp only
-      rw [LceP.strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       apply walk_lab hinv hrefs k (by omega)
       rw [e]
       have hp : n - (k + 1) ≠ ft := by
@@ -1020,7 +977,7 @@ private theorem walk_lab {blk LB : ℕ → ℕ} {INV INV8 Lc nC i : ℕ} (hinv :
         exact Bool.false_ne_true h2
       exact WL_ref gen π Ψ hinv _ hrefs hp hI
     · dsimp only
-      rw [LceP.strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       apply walk_lab hinv hrefs k (by omega)
       rw [e]
       exact WL_own gen π Ψ (Nat.eq_of_beq_eq_true hb) hI
@@ -1040,7 +997,7 @@ private theorem walk_cyc {blk LB : ℕ → ℕ} {INV INV8 Lc nC i : ℕ} (hinv :
       ((fun e => CFSG.KC.Loop.strictN (pushL (LB (Nat.shiftRight e 1)) (Nat.land e 1) acc)
         (cycLab LB k (Nat.shiftRight J 32))) (Nat.land J 4294967295))
     dsimp only
-    rw [LceP.strictN_eq, LceP.strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     apply walk_cyc hinv hrefs k (by omega)
     rw [show n - k = n - (k + 1) + 1 by omega]
     exact WL_ref gen π Ψ hinv _ hrefs (by omega) hI
@@ -1156,7 +1113,7 @@ private theorem LGood_step {blk WT ST LB LETs : ℕ → ℕ} {INV INV8 Lc nC m H
     dsimp only
     refine hnext (N + 1) (by omega) ?_ _
     unfold fTree at hft
-    simp only [LceP.andB_iff, Nat.beq_eq, Nat.blt_eq] at hft
+    simp only [Co1D.andB_iff, Nat.beq_eq, Nat.blt_eq] at hft
     obtain ⟨hrR, hfy, hfx, -⟩ := hft
     have hLB : LB i = labOne := Nat.eq_of_beq_eq_true hlb
     set R := fct blk i
@@ -1180,7 +1137,7 @@ private theorem LGood_step {blk WT ST LB LETs : ℕ → ℕ} {INV INV8 Lc nC m H
     cases hid : Nat.blt id m
     · right; right; left
       rfl
-    have hidm : id < m := LceP.blt_true hid
+    have hidm : id < m := lt_of_blt hid
     set w := WT id
     set fs := Nat.land (Nat.shiftRight J (nat_lit 17)) (nat_lit 1048575)
     set ft := Nat.land (Nat.shiftRight J (nat_lit 37)) (nat_lit 65535)
@@ -1196,11 +1153,11 @@ private theorem LGood_step {blk WT ST LB LETs : ℕ → ℕ} {INV INV8 Lc nC m H
     rcases Nat.lt_succ_iff_lt_or_eq.mp hh with hh | rfl
     · exact hrefs rep' hag h hh
     unfold walkOK at hwk
-    simp only [LceP.andB_iff, LceP.orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at hwk
+    simp only [Co1D.andB_iff, Co1D.orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at hwk
     obtain ⟨hrec, hft, hkind, hwalk⟩ := hwk
     unfold labWalk at hlw
-    rw [LceP.letB_eq] at hlw
-    simp only [LceP.andB_iff, Nat.beq_eq] at hlw
+    rw [KS.Fi24Net.letB_eq'] at hlw
+    simp only [Co1D.andB_iff, Nat.beq_eq] at hlw
     obtain ⟨hmul, hlab⟩ := hlw
     have hfs : fs < 1048576 := by
       change Nat.land (Nat.shiftRight J 17) 1048575 < 1048576
@@ -1283,18 +1240,18 @@ theorem lab_sound {G L : Type*} [Group G] [Group L] (gen : ℕ → G) (π : L �
     refine ⟨fun h0 => (ψ t).ne_zero (by rw [h1, h0, dec4_zero]), t, ht, ?_⟩
     exact Prod.ext h1 (Prod.ext h2 h3)
   unfold coneOk at h
-  obtain ⟨hwords, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hinv, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨-, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hnf, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hS0, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hS1, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hT0, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hT1, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hhints, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hids, h⟩ := (LceP.andB_iff _ _).1 h
-  obtain ⟨hrun, hlab⟩ := (LceP.andB_iff _ _).1 h
-  have hnf' : nf < 4294967296 := LceP.blt_true hnf
+  obtain ⟨hwords, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hinv, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnf, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hT0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hT1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hhints, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hids, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hrun, hlab⟩ := (Co1D.andB_iff _ _).1 h
+  have hnf' : nf < 4294967296 := lt_of_blt hnf
   have hw : ∀ j < m, (wKind (WT j) = 2 → LceP.bv gen (wWord (WT j)) (wLen (WT j)) = 1) ∧
       (wKind (WT j) = 3 → hint Hs j < K ∧ LceP.bv gen (wWord (WT j)) (wLen (WT j)) =
         LceP.bv gen (wWord (ST (hint Hs j))) (wLen (ST (hint Hs j)))) := by
@@ -1312,7 +1269,7 @@ theorem lab_sound {G L : Type*} [Group G] [Group L] (gen : ℕ → G) (π : L �
     refine ⟨fun hk => LceP.wRel_sound gen hinv (hw2 hk) (hRT _).1 (hRT _).2, fun hk => ⟨?_, ?_⟩⟩
     · have hb : Nat.beq (wKind (WT j)) (nat_lit 3) = true := by rw [hk]; rfl
       rw [hb] at hlt
-      exact LceP.blt_true hlt
+      exact lt_of_blt hlt
     · exact LceP.wSub_sound gen (hw3 hk)
   have hstep := fun (J : ℕ) {S T I : ℕ} => LGood_step gen π Ψ (blk := blk) (WT := WT) (ST := ST)
     (LB := LB) (LETs := LETs) (Lc := Lc) (nC := nC) (m := m) (Hs := Hs) (K := K) (S := S) (T := T)
@@ -1357,8 +1314,8 @@ theorem lab_sound {G L : Type*} [Group G] [Group L] (gen : ℕ → G) (π : L �
       exact ⟨rep, hrefs rep fun _ _ => rfl⟩
   obtain ⟨rep, hrefs⟩ := hL
   unfold cycOK at hcyc
-  rw [LceP.letB_eq] at hcyc
-  simp only [LceP.andB_iff, Nat.beq_eq, Nat.add_eq] at hcyc
+  rw [KS.Fi24Net.letB_eq'] at hcyc
+  simp only [Co1D.andB_iff, Nat.beq_eq, Nat.add_eq] at hcyc
   obtain ⟨hk2, hwalk, hlab'⟩ := hcyc
   have hc' : c < 1048576 := by simpa using hc
   have hstart := WL_start gen π Ψ rep (wWord (WT wid)) (wLen (WT wid)) 1 1 hc'
@@ -1370,7 +1327,7 @@ theorem lab_sound {G L : Type*} [Group G] [Group L] (gen : ℕ → G) (π : L �
     omega
   have hc0 : cur = c := by omega
   have hV0 : aX V ≠ 0 := by
-    have := LceP.blt_true hVX
+    have := lt_of_blt hVX
     omega
   rcases hX with h0 | ⟨-, ⟨-, a, ha, haψ⟩ | ⟨hlt, -⟩⟩
   · exact absurd h0 hV0
@@ -1404,7 +1361,7 @@ theorem eOK_spec (h : eOK = true) : ∀ k, 1 ≤ k → k ≤ 6 → eShape k = tr
   have e : eOK = andB (andB (andB (andB (andB (andB true (eShape 1)) (eShape 2))
       (eShape 3)) (eShape 4)) (eShape 5)) (eShape 6) := rfl
   rw [e] at h
-  simp only [andB_eq, Bool.and_eq_true, Bool.true_and] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.true_and] at h
   intro k h1 h6
   interval_cases k <;> simp_all
 
@@ -1423,7 +1380,7 @@ theorem letInvAB_spec {G : Type*} [Group G] (gen : ℕ → G)
     rw [hs, hm]
   have hg := hE (x / 2 + 1) (by omega) (by omega)
   unfold eShape at hg
-  simp only [andB_eq, Bool.and_eq_true] at hg
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hg
   have hent : entOK (eAB (x / 2 + 1)) 254 31 = true := Co2Kill.entOK_mono hg.1 (by norm_num) le_rfl
   rw [e]
   have h255 : x ≠ 255 := by omega
@@ -1472,7 +1429,7 @@ theorem piInv_spec {G : Type*} [Group G] (gen : ℕ → G)
       have e : P (k + 1) = Fi22K.catEnt (P k)
           (Fi22K.letInvAB (CFSG.KC.HOrb.byte W (n - 1 - k))) := by
         change CFSG.KC.Loop.strictN (P k) _ = _
-        rw [Co2Kill.strictN_eq]
+        rw [KS.Ord.strictN_eqO]
         rfl
       have hx : CFSG.KC.HOrb.byte W (n - 1 - k) < 12 := hl _ (by omega)
       obtain ⟨l1, l2⟩ := letInvAB_spec gen hE hx
@@ -1508,7 +1465,7 @@ theorem hWord_spec {G : Type*} [Group G] (gen : ℕ → G) (H : Subgroup G)
     have e : Fi22K.hWord hl (k + 1) = Fi22K.catEnt (Fi22K.hWord hl k) q := by
       have e0 : Fi22K.hWord hl (k + 1) =
           CFSG.KC.Loop.strictN (Fi22K.hWord hl k) (fun a => Fi22K.catEnt a q) := rfl
-      rw [e0, Co2Kill.strictN_eq]
+      rw [e0, KS.Ord.strictN_eqO]
     obtain ⟨s1, s2⟩ := hsub (Nat.shiftRight x 1)
     have s1' : entOK (CFSG.KC.Fi22B.sub (Nat.shiftRight x 1)) 254 17 = true :=
       Co2Kill.entOK_mono s1 (by norm_num) le_rfl
@@ -1539,11 +1496,11 @@ theorem pairOK_sound {G : Type*} [Group G] (gen : ℕ → G) (H : Subgroup G) (r
     bval (fun k => bval gen (wWord (eAB (k + 1))) (wLen (eAB (k + 1)))) (wWord XRk) (wLen XRk) = 1 := by
   set gen' : ℕ → G := fun k => bval gen (wWord (eAB (k + 1))) (wLen (eAB (k + 1))) with hgen'
   have hE' := eOK_spec hE
-  simp only [pairArgsOK, andB_eq, Bool.and_eq_true, Nat.ble_eq] at hargs
+  simp only [pairArgsOK, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.ble_eq] at hargs
   obtain ⟨hi1, hi6, hj1, hj6, hw, hhn⟩ := hargs
   have hw254 : entOK w 254 16 = true := Co2Kill.entOK_mono hw (by norm_num) le_rfl
   unfold pairOK at h
-  simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hX, hw1, hcase⟩ := h
   obtain ⟨si1, si2, si3, si4⟩ := e_spec gen (hE' i hi1 hi6)
   obtain ⟨sj1, -, -, sj4⟩ := e_spec gen (hE' j hj1 hj6)

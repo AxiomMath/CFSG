@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.TS8WrKSound2
 public import Certificates.Data.Kernel.TS8JK
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -10,9 +13,8 @@ namespace CFSG.KC.TS8JKSound
 
 open CFSG.KC.TS8JK
 open CFSG.KC.TS8WrK (andB orB notB letB allN allL memN filterL appL rootsOf sumLen memKey
-  andB_eq_true letB_eq allN_eq_true orB_eq_true notB_eq_true beq_eq_true beq_false blt_eq_true
-  allL_eq_true memN_eq_true filterL_eq appL_eq memKey_sound rootsOf_of_mem sumLen_eq tab_t
-  rel_coset)
+  andB_eq_true letB_eq allN_eq_true orB_eq_true notB_eq_true beq_false allL_eq_true memN_eq_true
+  filterL_eq appL_eq memKey_sound rootsOf_of_mem sumLen_eq tab_t rel_coset)
 open CFSG.EvenSporadicStandard.Fin76b (OuterTable)
 open CFSG.EvenSporadicStandard.Fin76b.TS8Wr (TabR TabR_map tabR_of_outerTable)
 open CFSG.KS.Raw.Orb (PRep prep_pcomp prep_pidn)
@@ -552,43 +554,6 @@ theorem eq_of_prepK {P Q : Nat} {g : Equiv.Perm (Fin 820)} (hP : cK P = true) (h
   exact CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hP1 hQ1 fun i hi => by
     rw [gP ⟨i, hi⟩, gQ ⟨i, hi⟩]
 
-theorem inj_of_sortJ {cnt : Nat} {T S SI : Nat → Nat}
-    (hS : ∀ i < cnt, S i < cnt ∧ SI (S i) = i ∧ (i + 1 < cnt → T (S i) < T (S (i + 1)))) :
-    ∀ a < cnt, ∀ b < cnt, T a = T b → a = b := by
-  have hmono : ∀ i j, i < j → j < cnt → T (S i) < T (S j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-      · exact lt_trans (ih h (by omega)) ((hS j (by omega)).2.2 hj)
-      · subst h
-        exact (hS i (by omega)).2.2 hj
-  have hsurj : ∀ a < cnt, ∃ i < cnt, S i = a := by
-    classical
-    have himg : (Finset.range cnt).image S = Finset.range cnt := by
-      apply Finset.eq_of_subset_of_card_le
-      · intro x hx
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hx
-        exact Finset.mem_range.2 (hS i (Finset.mem_range.1 hi)).1
-      · rw [Finset.card_image_of_injOn]
-        intro i hi j hj e
-        have h1 := (hS i (Finset.mem_range.1 hi)).2.1
-        have h2 := (hS j (Finset.mem_range.1 hj)).2.1
-        rw [← h1, ← h2]
-        exact congrArg SI e
-    intro a ha
-    have : a ∈ (Finset.range cnt).image S := by rw [himg]; exact Finset.mem_range.2 ha
-    obtain ⟨i, hi, e⟩ := Finset.mem_image.1 this
-    exact ⟨i, Finset.mem_range.1 hi, e⟩
-  intro a ha b hb e
-  obtain ⟨i, hi, rfl⟩ := hsurj a ha
-  obtain ⟨j, hj, rfl⟩ := hsurj b hb
-  rcases Nat.lt_trichotomy i j with h | h | h
-  · exact absurd e (Nat.ne_of_lt (hmono i j h hj))
-  · rw [h]
-  · exact absurd e.symm (Nat.ne_of_lt (hmono j i h hi))
-
 section Facts
 
 variable {L E G M : Nat → Nat} {RP PA LA SO SI IV : Nat}
@@ -771,7 +736,7 @@ theorem cert_of_checks {L E G M : Nat → Nat} {RP PA LA SO SI IV : Nat}
         rw [evK_eq hab, ih', hb', mul_assoc]
   obtain ⟨hsf1, hsf2⟩ := sort_facts hsort
   have hEinj : ∀ a < 256, ∀ b < 256, E a = E b → a = b :=
-    inj_of_sortJ (S := f8 SO) (SI := f8 SI) fun i hi =>
+    inj_of_sort (S := f8 SO) (SI := f8 SI) fun i hi =>
       ⟨(hsf1 i hi).2.1, (hsf1 i hi).2.2, fun h => hsf2 i (by omega)⟩
   have hinj : ∀ a < 256, ∀ b < 256, evK E a = evK E b → a = b := by
     intro a ha b hb h

@@ -71,10 +71,6 @@ theorem ok7G (k : ℕ) (hk : k < 1) : okA gC7[k]! = true := by
   interval_cases k
   exact okx7
 
-theorem okSplit {a : Array ℕ} (h : okA a = true) : validA 315 a = true ∧ inP a = true := by
-  unfold okA at h
-  rwa [Bool.and_eq_true] at h
-
 theorem allA {a : Array (Array ℕ)} {m : ℕ} (hs : a.size = m) {F : Array ℕ → Bool}
     (h : ∀ k < m, F a[k]! = true) : a.all F = true := by
   rw [CertificateChecks.KernelMisc.J2En.arrAll, hs]

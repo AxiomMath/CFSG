@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aLift
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -149,12 +151,6 @@ theorem mono_of_mem {τ : G}
   exact h1
 
 end Data0
-
-omit [Finite G] in
-theorem eq_pow_sq {n : G} {k : ℕ} (hn : n ^ (3 ^ k) = 1) : n = (n ^ 2) ^ ((3 ^ k + 1) / 2) := by
-  have hodd : Odd (3 ^ k) := Odd.pow (by decide)
-  obtain ⟨m, hm⟩ := hodd
-  rw [← pow_mul, show 2 * ((3 ^ k + 1) / 2) = 3 ^ k + 1 by omega, pow_succ, hn, one_mul]
 
 omit [Finite G] in
 theorem fix_of_pm {n x : G} {k : ℕ} (hn : n ^ (3 ^ k) = 1)

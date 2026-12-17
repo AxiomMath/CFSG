@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLo
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Action
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -36,7 +37,7 @@ private theorem fix_of_commute_altOn_of_four {α : Type*} [DecidableEq α] [Fint
       simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
         or_false, not_or, List.nodup_nil, not_false_eq_true, and_true]
       exact ⟨⟨hxi.symm, hyi.symm⟩, hxy⟩
-    have hsupp := support_swap_mul_swap hnd
+    have hsupp := supportFinset_swap_mul_swap hnd
     have hmem : swap i x * swap x y ∈ altOn Δ := by
       refine mem_altOn.mpr ⟨?_, ?_⟩
       · rw [mem_alternatingGroup, Perm.sign_mul, sign_swap hxi.symm, sign_swap hxy]
@@ -215,26 +216,6 @@ private theorem not_two_dvd_card_of_forall {K : Type*} [Group K] [Finite K]
   obtain ⟨k, hk⟩ := exists_prime_orderOf_dvd_card' 2 h2
   exact h k (hk ▸ dvd_rfl)
 
-omit [Finite X] in
-private theorem conj_mem_oddCoreIn {M : Subgroup X} {m x : X} (hm : m ∈ M)
-    (hx : x ∈ oddCoreIn M) : m * x * m⁻¹ ∈ oddCoreIn M := by
-  obtain ⟨o, ho, rfl⟩ := hx
-  exact ⟨⟨m, hm⟩ * o * ⟨m, hm⟩⁻¹, Subgroup.Normal.conj_mem o ho _, rfl⟩
-
-private theorem inf_oddCoreIn_le {Y M : Subgroup X} (hYM : Y ≤ M) :
-    Y ⊓ oddCoreIn M ≤ oddCoreIn Y := by
-  set K : Subgroup ↥Y := (oddCoreIn M).subgroupOf Y with hK
-  have hn : K.Normal := ⟨fun k hk y => by
-    rw [hK, mem_subgroupOf] at hk ⊢
-    exact conj_mem_oddCoreIn (hYM y.2) hk⟩
-  have hcop : Nat.Coprime 2 (Nat.card K) := Nat.prime_two.coprime_iff_not_dvd.mpr
-    (not_two_dvd_card_of_forall fun k => by
-      rw [← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe]
-      exact not_two_dvd_orderOf_of_mem_oddCoreIn (mem_subgroupOf.mp k.2))
-  have hle : K ≤ pPrimeCore 2 ↥Y := le_sSup ⟨hn, hcop⟩
-  rintro x ⟨hxY, hxO⟩
-  exact ⟨⟨x, hxY⟩, hle (mem_subgroupOf.mpr hxO), rfl⟩
-
 private theorem le_of_perfect_of_le_sup_odd {A O W : Subgroup X} (hW : Group.IsPerfect W)
     (hO : Odd (Nat.card O)) (hOA : O ≤ normalizer (A : Set X)) (hWle : W ≤ A ⊔ O) : W ≤ A := by
   set J : Subgroup X := A ⊔ O
@@ -349,14 +330,14 @@ private theorem altOn_isPComponent {n : ℕ} {P F : Subgroup (Perm (Fin n))}
       intro x
       by_cases hx : x ∈ Δ
       · exact .inl ((hΔ x).mpr hx p hp)
-      · exact .inr (Perm.notMem_support.mp fun h => hx (hgS h))
+      · exact .inr (Perm.notMem_supportFinset_iff.mp fun h => hx (hgS h))
     exact hdisj.commute.eq
   have hconj : ∀ f ∈ alternatingGroup (Fin n) ⊓ centralizer (P : Set (Perm (Fin n))),
       ∀ g ∈ altOn Δ, f * g * f⁻¹ ∈ altOn Δ := by
     intro f hf g hg
     obtain ⟨hgA, hgS⟩ := mem_altOn.mp hg
     refine mem_altOn.mpr ⟨(alternatingGroup.normal (α := Fin n)).conj_mem g hgA f, ?_⟩
-    rw [Perm.support_conj]
+    rw [Perm.supportFinset_conj]
     intro x hx
     obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hx
     exact hpres f hf y (hgS hy)
@@ -383,7 +364,7 @@ private theorem eq_altOn_of_isPComponent {n : ℕ} {P F : Subgroup (Perm (Fin n)
     refine (normal_subgroupOf_iff_le_normalizer hFN).mpr ?_
     rw [hF]
     exact (le_inf le_normalizer_of_normal
-      (CatalogueBPrimeJoin.normalizer_le_normalizer_centralizer P)).trans
+      (normalizer_le_centralizer_normalizer P)).trans
       inf_normalizer_le_normalizer_inf
   have h1 := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hWF hFN
     hFn.isSubnormal).mpr hW
@@ -499,7 +480,7 @@ private theorem natural_aux {N M E : Subgroup X} {n : ℕ} {φ : ↥N →* Perm 
     UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hCN 2 Nat.prime_two
   have himg : ∀ Y : Subgroup X, Y ≤ C →
       ((Y.subgroupOf N).subgroupOf C₁).map ψ = ((Y.subgroupOf N).map φ).subgroupOf T :=
-    fun Y hY => OddQuot.map_subgroupOf_subgroupMap φ fun x hx => hY hx
+    fun Y hY => map_subgroupMap_subgroupOf φ fun x hx => hY hx
   have hle : ∀ Y : Subgroup X, Y ≤ C → (Y.subgroupOf N).map φ ≤ T :=
     fun Y hY => map_mono fun x hx => hY hx
   have heq : ∀ Y₁ Y₂ : Subgroup X, Y₁ ≤ N → Y₂ ≤ N →
@@ -571,7 +552,7 @@ theorem exists_natural_component {N M E : Subgroup X} {n : ℕ} {φ : ↥N →* 
   refine ⟨Y, hYC, hY, isRep_altOn_of_map_eq hφ (hYC.trans inf_le_left) h5 hYimg,
     fun W hWC hWp hWimg => ?_, huniq, fun g hg => hnorm g (inf_normalizer_le_normalizer_inf
       ⟨(mem_inf.mp (mem_inf.mp hg).1).2,
-        CatalogueBPrimeJoin.normalizer_le_normalizer_centralizer E (mem_inf.mp hg).2⟩)⟩
+        normalizer_le_centralizer_normalizer E (mem_inf.mp hg).2⟩)⟩
   have hMN := hφ.1
   have hker := hφ.2.2
   set K : Subgroup X := C ⊓ φ.ker.map N.subtype
@@ -595,7 +576,7 @@ theorem exists_natural_component {N M E : Subgroup X} {n : ℕ} {φ : ↥N →* 
   have hyw' : (y : X)⁻¹ * w ∈ K :=
     mem_inf.mpr ⟨mul_mem (inv_mem (hYC hyY)) (hWC hw), y⁻¹ * ⟨w, hwN⟩, hk, rfl⟩
   have h1 : (y : X) * ((y : X)⁻¹ * w) ∈ Y ⊔ K :=
-    mul_mem (mem_sup_left hyY) (mem_sup_right hyw')
+    mul_mem (Subgroup.mem_sup_left hyY) (Subgroup.mem_sup_right hyw')
   rwa [mul_inv_cancel_left] at h1
 
 theorem isRep_of_pComponent {N M E : Subgroup X} {n : ℕ} {φ : ↥N →* Perm (Fin n)}

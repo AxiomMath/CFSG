@@ -47,7 +47,7 @@ theorem k0_rationalSpan_solvable
     intro h
     have h2 : 2 ∣ p := (CharP.cast_eq_zero_iff Omega 2 p).1 h
     exact hpair.2.1 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h2).symm
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hτ : A.tau ≠ Tag.G2 := by
     have h : ∀ T : GGKacType, absTag T ≠ Tag.G2 := fun T => by cases T <;> simp [absTag]
     rw [← A.tau_eq]

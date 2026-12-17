@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SimsG4Defs
 import CFSG.Adapters.WholeGroupLayer
 import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GHLemma53OneFStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.Quasithin.SimsG4
 variable {Γ : Type*} [Group Γ]
 
 namespace G49
-
-theorem normal_subgroupOf {G N : Subgroup Γ} (hN : ∀ g ∈ G, ∀ n ∈ N, g * n * g⁻¹ ∈ N) :
-    (N.subgroupOf G).Normal :=
-  ⟨fun n hn g => hN g g.2 n hn⟩
 
 theorem eq_one_of_forall_commute {N : Subgroup Γ} (hs : IsSimpleGroup ↥N)
     (hnab : ∃ x ∈ N, ∃ y ∈ N, x * y ≠ y * x) {z : Γ} (hz : z ∈ N)
@@ -55,7 +52,7 @@ theorem isComponent_subgroupOf {G N M : Subgroup Γ} (hNM : N ≤ M) (hMG : M �
   refine ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
     (nonabelian_subgroupOf (hNM.trans hMG) hnab)).1, ?_⟩
   have hle : N.subgroupOf G ≤ M.subgroupOf G := fun x hx => hNM hx
-  refine Subgroup.IsSubnormal.step _ (M.subgroupOf G) hle (normal_subgroupOf hM).isSubnormal ?_
+  refine Subgroup.IsSubnormal.step _ (M.subgroupOf G) hle (subgroupOf_normal_of_conj hM).isSubnormal ?_
   rw [Subgroup.normal_subgroupOf_iff hle]
   intro n k hn hk
   exact hN k hk n hn
@@ -67,7 +64,7 @@ theorem fStarOf_eq_of_simple_normal {G N : Subgroup Γ} [Finite G] (hNG : N ≤ 
     (hnab : ∃ x ∈ N, ∃ y ∈ N, x * y ≠ y * x)
     (hC : ∀ g ∈ G, (∀ n ∈ N, g * n = n * g) → g = 1) : fStarOf G = N := by
   have := hs
-  have := G49.normal_subgroupOf hN
+  have := subgroupOf_normal_of_conj hN
   have : IsSimpleGroup ↥(N.subgroupOf G) := (Subgroup.subgroupOfEquivOfLe hNG).isSimpleGroup
   rw [fStarOf, CFSG.Adapters.generalizedFitting_eq_of_normal_simple_of_centralizer_eq_bot _
     (G49.nonabelian_subgroupOf hNG hnab) (G49.centralizer_subgroupOf_eq_bot hNG hC),

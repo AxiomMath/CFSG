@@ -16,20 +16,6 @@ variable {G : Type} [Group G]
 
 section Omega
 
-theorem omegaOneCenter_le_self (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
-  (Subgroup.closure_le _).2 fun _ hz => hz.1.1
-
-theorem omegaOneCenter_le_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).2 fun _ hz => hz.1.2
-
-theorem le_centralizer_omegaOneCenter (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact (Subgroup.mem_centralizer_iff.1 (omegaOneCenter_le_centralizer T hz) t ht).symm
-
 theorem characteristic_omegaOneCenter (T : Subgroup G) :
     ((quasithinOmegaOneCenter T).subgroupOf T).Characteristic := by
   rw [Subgroup.characteristic_iff_le_comap]
@@ -94,20 +80,6 @@ theorem nontrivial_of_quasisimple_or_card_three {A : Type} [Group A]
   · have : Finite A := Nat.finite_of_card_ne_zero (by omega)
     exact Finite.one_lt_card_iff_nontrivial.1 (by omega)
 
-theorem isSylowTwoOf_inf_of_isSubnormal' {T H L : Subgroup G} (h : IsSubnormal L H) :
-    IsSylowTwoOf T H → IsSylowTwoOf (T ⊓ L) L := by
-  induction h with
-  | refl K =>
-    intro hT
-    rwa [inf_eq_left.mpr hT.1]
-  | @step L M K hLM hN _ ih =>
-    intro hT
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (L : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
-    have h2 := B6.isSylowTwoOf_inf_normal h1 hLM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hLM] at h2
-
 end Basic
 
 section Fitting
@@ -153,7 +125,7 @@ theorem T_ne_bot : T ≠ ⊥ := by
     exact not_lt_bot this
   obtain ⟨⟨u, hu⟩, hu1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hU
   have hu2 : u ^ 2 = 1 := S.short.2.2.1.2 u hu
-  have huX : u ∈ X := S.PX (S.KP (C1GN.blockU_le_self K hu))
+  have huX : u ∈ X := S.PX (S.KP (HardMathSupport.Curtis.Proving.blockU_le_L K hu))
   have hne1 : (⟨u, huX⟩ : ↥X) ≠ 1 := fun h => hu1 (Subtype.ext (by simpa using congrArg Subtype.val h))
   have hsq : (⟨u, huX⟩ : ↥X) ^ 2 = 1 := Subtype.ext (by simpa using hu2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -195,11 +167,11 @@ theorem not_le_centralizer_omega (hP : P = T ⊔ conjClosure K T) (hcgs : ¬ P �
     omega
   have hPC : P ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     rw [hP]
-    refine sup_le (le_centralizer_omegaOneCenter T) (conjClosure_le fun t ht k hk => ?_)
+    refine sup_le (H13.A5.T_le_centralizer_omegaOneCenter T) (conjClosure_le fun t ht k hk => ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     have hzt : Commute z t :=
-      Subgroup.mem_centralizer_iff.1 (le_centralizer_omegaOneCenter T ht) z hz
+      Subgroup.mem_centralizer_iff.1 (H13.A5.T_le_centralizer_omegaOneCenter T ht) z hz
     have hzk : Commute z k := Subgroup.mem_centralizer_iff.1 (hKC hk) z hz
     exact ((hzt.mul_right hzk).mul_right hzt.inv_right).eq
   have hZN : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤
@@ -208,7 +180,7 @@ theorem not_le_centralizer_omega (hP : P = T ⊔ conjClosure K T) (hcgs : ¬ P �
   have hPXN : P ≤ X ⊓ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     le_inf S.PX (hPC.trans hZN)
   refine hPXN.trans ?_
-  exact le_iSup_of_le _ (le_iSup_of_le (omegaOneCenter_le_self T)
+  exact le_iSup_of_le _ (le_iSup_of_le (H13.quasithinOmegaOneCenter_le_self T)
     (le_iSup_of_le hZne (le_iSup_of_le (characteristic_omegaOneCenter T) le_rfl)))
 
 omit [Finite G] S in
@@ -230,7 +202,7 @@ theorem b113_concl (h113 : Bridge.AsB113With CFSG.SectionRank.IsKGroupCat) (hSQ 
     ⟨↥X, inferInstance, inferInstance, toAutI hV X S.hXV, toAutI_surjective hV X S.hXV,
       fun p hp hp2 => isStronglyQuasithin_iff.mp hSQ.1 p hp hp2, hSQ.2⟩
   exact h113 (IntMod (VZ T X) hV) (fun v => IntMod.sq_eq_one v) (autI hV X) (autI hV T) (autI hV K)
-    (offenderImages hV X) hSQQ (pCoreOf_autI_eq_bot hV S.hred)
+    (offenderImages hV X) hSQQ (C1Pack.pCoreOf_autI_eq_bot hV S.hred)
     (B2F.isSylowTwoOf_autI hV S.hXV S.sylow) (S.isStableFF_offenderImages hV hKJ hne)
     (autI_mono hV (S.KP.trans S.PX)) (S.isQuasisimple_or_card_three_autI hV hUV)
     (S.isSubnormal_autI_sup hV) (S.commutator_ffJP_eq hV hKJ)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec3Bridge
 public import CFSG.Quasithin.H13.AS91Sec3Trans
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem reachOK_trio_fix {Y : Type*} [MulAction S24 Y] (y : Y) (gs : List (Array
   have e : (Native.trioSteps gs).getD j id i =
       Native.trioIdx (Native.imgTrio (gs.getD j #[]) (Native.trioList ())[i]!) := by
     simp only [Native.trioSteps]
-    rw [getD_map_of_lt _ gs #[] id j.2]
+    rw [getD_mapT _ gs #[] id j.2]
   rw [e] at hji ⊢
   rw [smul_trioFin (hP j) hi, ← trioOf_trioIdx hji]
 
@@ -50,7 +51,7 @@ theorem reachOK_sext_fix {Y : Type*} [MulAction S24 Y] (y : Y) (gs : List (Array
   have e : (Native.sextSteps gs).getD j id i =
       Native.sextIdx (Native.imgSext (gs.getD j #[]) (Native.sextList ())[i]!) := by
     simp only [Native.sextSteps]
-    rw [getD_map_of_lt _ gs #[] id j.2]
+    rw [getD_mapT _ gs #[] id j.2]
   rw [e] at hji ⊢
   rw [smul_sextFin (hP j) hi, ← sextOfL_sextIdx hji]
 

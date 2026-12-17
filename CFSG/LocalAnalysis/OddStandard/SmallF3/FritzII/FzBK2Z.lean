@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK2A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_8
 
 public section
 
@@ -9,20 +11,8 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 
 open Certificates.FzBU CFSG.OddStandard.SmallF3.HarrisU33
 
-private theorem fzb_xor_lt_four {a b : ℕ} (ha : a < 4) (hb : b < 4) : a ^^^ b < 4 := by
-  have h := Nat.xor_lt_two_pow (n := 2) (x := a) (y := b) (by omega) (by omega)
-  change a ^^^ b < 2 ^ 2 at h
-  exact h
-
-private theorem fzb_f4mul_lt (a b : ℕ) : f4mul a b < 4 := by
-  unfold f4mul
-  have h1 : (a % 2 * (b % 2) + a / 2 * (b / 2)) % 2 < 2 := Nat.mod_lt _ (by norm_num)
-  have h2 : (a % 2 * (b / 2) + a / 2 * (b % 2) + a / 2 * (b / 2)) % 2 < 2 :=
-    Nat.mod_lt _ (by norm_num)
-  omega
-
 theorem fzb_uMul_sq_lt {x : ℕ} (_hx : x < 64) : uMul x x < 4 := by
-  have h := fzb_f4mul_lt (x / 16) (x / 4 % 4)
+  have h := f4mul_lt (x / 16) (x / 4 % 4)
   unfold uMul
   simpa using h
 
@@ -37,7 +27,7 @@ theorem fzb_uMul_Z_lt {x y : ℕ} (hx : x < 4) (hy : y < 4) : uMul x y < 4 := by
   unfold uMul
   simp only [hx16, hy16, hx4, hy4, hxr, hyr, hf, Nat.xor_self, Nat.xor_zero,
     Nat.mul_zero, Nat.add_zero, Nat.zero_add]
-  exact fzb_xor_lt_four hx hy
+  exact xor_lt hx hy
 
 theorem fzb_uMul_Z_sq {x : ℕ} (hx : x < 4) : uMul x x = 0 := by
   have hx16 : x / 16 = 0 := by omega

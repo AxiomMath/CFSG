@@ -167,7 +167,7 @@ theorem localRank_le_evenRank {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r
   rintro _ ⟨H, hH, rfl⟩
   exact le_csSup ⟨Nat.card G, by
       rintro _ ⟨q, K, hq, -, -, rfl⟩
-      exact CFSG.RankThree.Classical.pRank_le_natCard hq.one_lt K⟩
+      exact SectionRank.pRank_le_card_of_one_lt hq.one_lt K⟩
     ⟨r, H, hr, hr2, hH, rfl⟩
 
 theorem evenRank_le_of_localRank_le {G : Type*} [Group G] [Finite G] {m : ℕ}

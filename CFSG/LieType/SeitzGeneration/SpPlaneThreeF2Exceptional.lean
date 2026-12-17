@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.SpPlaneThreeF2
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -195,7 +197,7 @@ theorem pow_three_eq_one_of_commute_of_not_big_or_fixed [Finite K] (hK : Nat.car
             have hc01 : ∀ c : K, c = 0 ∨ c = 1 := fun c => by
               by_cases h : c = 0
               · exact Or.inl h
-              · exact Or.inr (SpPlaneThreeF2.eq_one_of_card_two hK h)
+              · exact Or.inr (eq_one_of_card_two hK h)
             rcases hc01 c₁ with rfl | rfl <;> rcases hc01 c₂ with rfl | rfl
             · exfalso
               simp only [zero_smul, add_zero] at hc

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapUOCover
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTAlign
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec7.Stmts
 import CFSG.RankThree.GF2n.Tim81.Sec7.Transport
 import CFSG.RankThree.GF2n.Tim81.Sec7.Images
 import CFSG.GroupTheory.InvariantSubgroup
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -20,8 +21,8 @@ private theorem map_conjSub_mul_inv {H K : Type*} [Group H] [Group K] (f : H →
     (conjSub A x).map f = conjSubgroup (f x * (f y)⁻¹) ((conjSub A y).map f) := by
   change (conjSubgroup x A).map f =
     conjSubgroup (f x * (f y)⁻¹) ((conjSubgroup y A).map f)
-  rw [← CFSG.GroupTheory.map_conjSubgroup f A x,
-    ← CFSG.GroupTheory.map_conjSubgroup f A y]
+  rw [← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 f A x,
+    ← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 f A y]
   rw [conjSubgroup_conjSubgroup]
   congr 1
   group
@@ -60,7 +61,7 @@ theorem Sec7Hyp.exists_conj_of_sup_eq (hS : Sec7Hyp M V n f) {S : Set (Subgroup 
   have hUbot : U ≠ ⊥ := by
     obtain ⟨g, hUeq, -⟩ := hU
     rw [hUeq]
-    exact fun h => hS.sec5.toRootHyp.toHyp.ne_bot (conjSubgroup_eq_bot_iff.mp h)
+    exact fun h => hS.sec5.toRootHyp.toHyp.ne_bot (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp h)
   have hne : U ⊓ (conjSubgroup (x : G) D₀ ⊔ Pc M V) ≠ ⊥ := by
     rw [inf_eq_left.mpr hle]
     exact hUbot

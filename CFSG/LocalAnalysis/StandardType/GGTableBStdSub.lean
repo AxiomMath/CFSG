@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBBstar
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,18 +37,6 @@ section Inj
 
 variable {H H' : Type*} [Group H] [Group H']
 
-theorem isSubnormal_comap_hom (f : H →* H') {A B : Subgroup H'} (h : IsSubnormal A B) :
-    IsSubnormal (A.comap f) (B.comap f) :=
-  h.comap f
-
-theorem isComponentOf_map_of_injective (f : H →* H') (hf : Function.Injective f)
-    {K C : Subgroup H} (h : IsComponentOf K C) : IsComponentOf (K.map f) (C.map f) := by
-  obtain ⟨hKC, hs, hq⟩ := h
-  refine ⟨Subgroup.map_mono hKC, isSubnormal_map_hom f hs, ?_⟩
-  rw [CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
-  exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
-    (K.equivMapOfInjective f hf)).1 hq
-
 theorem isComponentOf_comap_of_injective (f : H →* H') (hf : Function.Injective f)
     {K' : Subgroup H'} {C : Subgroup H} (h : IsComponentOf K' (C.map f)) :
     IsComponentOf (K'.comap f) C ∧ (K'.comap f).map f = K' := by
@@ -59,7 +48,7 @@ theorem isComponentOf_comap_of_injective (f : H →* H') (hf : Function.Injectiv
     obtain ⟨g', hg', hgg'⟩ := hKC hg
     rw [← hf hgg']
     exact hg'
-  · have := isSubnormal_comap_hom f hs
+  · have := IsSubnormal.comap f hs
     rwa [Subgroup.comap_map_eq_self_of_injective hf] at this
   · rw [CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
     have e : ↥(K'.comap f) ≃* ↥K' :=
@@ -76,7 +65,7 @@ theorem largeEvenLayer_map_of_injective (f : H →* H') (hf : Function.Injective
   · rw [Subgroup.map_le_iff_le_comap]
     refine sSup_le fun K hK => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (isComponentOf_map_of_injective f hf hK)
+    exact le_sSup (E6ThreeModel.isComponentOf_map_of_injective f hf hK)
 
 end Inj
 
@@ -244,7 +233,7 @@ theorem ggStdSubPreInput_of_labels
     rw [hD, inf_centralizer_sup_zpowers hLx]
     exact map_ggFix_ggGamma L hBN d
   have hDB : D ≤ B := sup_le (Subgroup.zpowers_le.mpr hxB) (Subgroup.zpowers_le.mpr d.2)
-  refine ⟨D, J'.map L.subtype, hDB, isElemAbelian_mono hS.1.1 hDB, ?_,
+  refine ⟨D, J'.map L.subtype, hDB, RankThree.PartTwo.Sec5.isElemAbelian_of_le hS.1.1 hDB, ?_,
     Subgroup.mem_sup_left (Subgroup.mem_zpowers x), ?_, ?_, ?_⟩
   ·
     have hN : Subgroup.zpowers (d : G) ≤
@@ -279,7 +268,7 @@ theorem ggStdSubPreInput_of_labels
     rw [← hfix, largeEvenLayer_map_of_injective _ L.subtype_injective]
   ·
     rw [← hfix]
-    exact isComponentOf_map_of_injective _ L.subtype_injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ L.subtype_injective hcomp
   ·
     apply le_antisymm
     · refine le_inf hDB (sup_le ?_ ?_)
@@ -314,3 +303,78 @@ theorem ggStdSubPreInput_of_labels
 end Reduction
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.E6Nonsplit
+variable {C : Type} [Group C]
+
+public theorem ggFix_conj_eq_centralizer (a : C) :
+    ggFix (MulAut.conj a) = Subgroup.centralizer ({a} : Set C) := by
+  ext x
+  rw [mem_ggFix, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
+    mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
+end CFSG.StandardType.E6Nonsplit
+
+namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
+
+public theorem gamma_card_eq_ggLAut_range {G : Type} [Group G] [Finite G]
+    {Bs J : Subgroup G} {R : Type} [Group R]
+    (hJperf : commutator ↥J = ⊤)
+    (θ : ↥J ⧸ Subgroup.center ↥J ≃* R)
+    (hN : Bs ≤ Subgroup.normalizer (J : Set G)) :
+    Nat.card (ggGamma J hN).range =
+      Nat.card ((ggLAut J θ).comp (Subgroup.inclusion hN)).range := by
+  let ψ : ↥Bs →* MulAut R := (ggLAut J θ).comp (Subgroup.inclusion hN)
+  have hker : ψ.ker = (ggGamma J hN).ker := by
+    ext b
+    constructor
+    · intro h
+      exact (ggGamma_eq_one_iff J hN b).mpr
+        (mem_centralizer_of_ggLAut_eq_one J θ hJperf h)
+    · intro h
+      exact ggLAut_eq_one_of_mem_centralizer J θ ((ggGamma_eq_one_iff J hN b).mp h)
+  have h1 := Subgroup.card_ker_mul_card_range ψ
+  have h2 := Subgroup.card_ker_mul_card_range (ggGamma J hN)
+  rw [hker] at h1
+  have : Finite ↥(ggGamma J hN).ker := Subtype.finite
+  have : Finite ↥ψ.ker := Subtype.finite
+  exact (Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans h2.symm)).symm
+
+end CFSG.StandardType.GGQ2Frame.ExcPlacement
+
+namespace CFSG.StandardType
+
+public theorem ggFix_conj_eq_centralizer_aux {X : Type*} [Group X] (d : X) :
+    ggFix (MulAut.conj d) = Subgroup.centralizer ({d} : Set X) := by
+  ext x
+  rw [mem_ggFix, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
+    mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.ResJPairedBlock.ActualA
+open Polynomial
+open Module
+open Matrix
+open CFSG.Assembly
+open Multiplicative
+open SpCoord
+open CFSG.Assembly
+open Multiplicative
+open CFSG.ComponentClassification
+variable {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {J : Subgroup G} (hN : Bs ≤ Subgroup.normalizer (J : Set G)) (hBs : IsElemAbelian 3 Bs)
+
+omit [Finite G] in
+public theorem isElemAbelian_gammaRange_of_bs
+    (hBs : IsElemAbelian 3 Bs) :
+    IsElemAbelian 3 (ggGamma J hN).range := by
+  exact isElemAbelian_range
+    (fun a b : ↥Bs => (@IsMulCommutative.is_comm ↥Bs _ hBs.1).comm a b)
+    (fun b : ↥Bs => Subtype.ext (by simpa using hBs.2 b b.2))
+    (ggGamma J hN)
+
+end CFSG.StandardType.ResJPairedBlock.ActualA

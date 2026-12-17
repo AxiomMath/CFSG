@@ -19,7 +19,7 @@ theorem weakPhan_recognition (K : Type) [Field K] [Finite K] (p f : ℕ) [Fact p
     {U : Fin n → Subgroup X} {W : Fin n → Fin n → Subgroup X} (hW : WeakPhanA K p f n U W) :
     ∃ θ : Su K p f (n + 1) →* X, Function.Surjective θ ∧
       θ.ker ≤ Subgroup.center (Su K p f (n + 1)) :=
-  weakPhan_odd_central_quotient_assembly phanUniversal K p f hK hq hn hW
+  weakPhan_of_phanUniversal phanUniversal K p f hK hq hn hW
 
 theorem weakPhan_simple_native_recognition (K : Type) [Field K] [Finite K] (p f : ℕ)
     [Fact p.Prime] [CharP K p] (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)

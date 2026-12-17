@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.ABasis
 public import CFSG.Sporadic.ThSchreier.BFS
 public import Certificates.Certificate24202
-public import Certificates.Certificate24203
+import Certificates.Kernel.ThBfs.GlGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.OrbitData
 
 public section
 
@@ -150,7 +151,7 @@ theorem glList_acts : ∀ cs ∈ glList, ∃ n : J, Acts n (matOfCols 4 cs) := b
 
 theorem glFacts_parts : (∀ cs ∈ allMat4, invCode cs = true → cs ∈ glList) ∧
     (∀ s < 15, ∃ cs ∈ glList, cs.getD 0 0 = s + 1) := by
-  have h : GLFacts = true := Certificates.certificate24203
+  have h : GLFacts = true := CertificateChecks.KernelThBfs.glFacts
   have h' : ((glList.length == 20160 &&
       allMat4.all (fun cs => !invCode cs || glList.contains cs)) &&
       (List.range 15).all fun s => glList.any fun cs => cs.getD 0 0 == s + 1) = true := h

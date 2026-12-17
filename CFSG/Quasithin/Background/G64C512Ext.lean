@@ -5,32 +5,19 @@ public import CFSG.Quasithin.Background.G64Linear
 public import CFSG.Quasithin.Background.G64Sym
 public import CFSG.Quasithin.Background.G6Transvection
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.Quasithin.G64
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
-
-theorem le_normalizer_zpowers {M : Type*} [Group M] {S : Subgroup M} {k : M}
-    (h : ∀ s ∈ S, s * k * s⁻¹ ∈ Subgroup.zpowers k) :
-    S ≤ Subgroup.normalizer (Subgroup.zpowers k : Set M) := by
-  refine Setup.le_normalizer_of_map_conj_le fun s hs => ?_
-  rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
-  exact h s hs
-
-theorem mem_normalizer_zpowers_iff {M : Type*} [Group M] [Finite M] {g k : M} :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers k : Set M) ↔ g * k * g⁻¹ ∈ Subgroup.zpowers k := by
-  constructor
-  · intro hg
-    exact (Subgroup.mem_normalizer_iff.1 hg k).1 (Subgroup.mem_zpowers k)
-  · intro hg
-    have hle : (Subgroup.zpowers k).map (MulAut.conj g).toMonoidHom ≤ Subgroup.zpowers k := by
-      rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
-      exact hg
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem eq_mul_conj {M : Type*} [Group M] {a k : M} (ha : a ^ 2 = 1) (hk : k ^ 3 = 1)
     (hak : a * k * a⁻¹ * k = 1) : k = a * (k * a * k⁻¹) := by
@@ -147,30 +134,6 @@ theorem false_of_two_factors {M : Type*} [Group M] [Finite M] {X K K₁ K₂ S :
   have := congrArg (fun z => (t * κ)⁻¹ * z * (t * κ)) this
   simpa [mul_assoc] using this
 
-theorem card_statedSL_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (StatedSL 2 K) = 6 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have htop : StatedSL 2 K = ⊤ := by
-    rw [eq_top_iff]
-    intro A _
-    apply Subgroup.subset_closure
-    rcases eq_zero_or_eq_one_of_card_two hK (A : Matrix (Fin 2) (Fin 2) K).det with h0 | h1
-    · exact absurd h0 (A.isUnit.map Matrix.detMonoidHom).ne_zero
-    · exact h1
-  rw [htop, Subgroup.card_top, Matrix.card_GL_field, Fin.prod_univ_two,
-    ← Nat.card_eq_fintype_card, hK]
-  norm_num
-
-theorem card_sup_le {M : Type*} [CommGroup M] [Finite M] (A B : Subgroup M) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective (fun p : A × B => (⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2
-    p.2.2⟩ : ↥(A ⊔ B))) ?_
-  rintro ⟨x, hx⟩
-  obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hx
-  exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
-
 theorem card_commV_le_four {V : Type*} [CommGroup V] [Finite V] {a k : MulAut V}
     (hak : k = a * (k * a * k⁻¹)) (htr : Nat.card (commV (Subgroup.zpowers a)) = 2) :
     Nat.card (commV (Subgroup.zpowers k)) ≤ 4 := by
@@ -181,11 +144,11 @@ theorem card_commV_le_four {V : Type*} [CommGroup V] [Finite V] {a k : MulAut V}
       rw [Subgroup.zpowers_le, hak]
       exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
         (Subgroup.subset_closure (by simp))
-    refine (G6.commV_mono hk).trans (G6.commV_closure_le ?_)
+    refine (H13.Mat.commV_mono_mat hk).trans (FixVLat.commV_closure_le ?_)
     intro x hx v
     rcases hx with rfl | rfl
-    · exact Subgroup.mem_sup_left (G6.mem_commV_of_mem (Subgroup.mem_zpowers _) v)
-    · exact Subgroup.mem_sup_right (G6.mem_commV_of_mem (Subgroup.mem_zpowers _) v)
+    · exact Subgroup.mem_sup_left (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) v)
+    · exact Subgroup.mem_sup_right (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) v)
   have hb2 : Nat.card (commV (Subgroup.zpowers b)) = 2 := by
     rw [hb, G6.card_commV_zpowers_conj, htr]
   calc Nat.card (commV (Subgroup.zpowers k))
@@ -209,7 +172,7 @@ theorem le_normalizer_of_binaryNaturalSL {V : Type*} [CommGroup V] [Finite V]
     subst hn2
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := BinaryNaturalSL.exists_equiv hX
     have hX6 : Nat.card X = 6 := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL_two (by simpa using hK)]
+      rw [← Nat.card_congr e.toEquiv, GroupTheory.card_statedSL_two_eq_six_ba3s (by simpa using hK)]
     have hk3' : orderOf k = 3 := orderOf_eq_prime hk3 hk1
     have hzle : Subgroup.zpowers k ≤ X := by rw [Subgroup.zpowers_le]; exact hkX
     have hidx : ((Subgroup.zpowers k).subgroupOf X).index = 2 := by
@@ -268,16 +231,17 @@ theorem normalizer_le_of_permModel {V : Type*} [CommGroup V] [Finite V] {X : Sub
     rw [hc, ← map_pow]
     have : (⟨k, hkX⟩ : X) ^ 3 = 1 := Subtype.ext (by simpa using hk3)
     rw [this, map_one]
-  have hcs : (c.support).card ≤ 4 := by
+  have hcs : (c.supportFinset).card ≤ 4 := by
     obtain ⟨x, y, hxy, hx⟩ := hsa
     obtain ⟨z, w, hzw, hz⟩ := hsb
     rw [hcab, hx, hz]
-    calc (Equiv.swap x y * Equiv.swap z w).support.card
-        ≤ ((Equiv.swap x y).support ⊔ (Equiv.swap z w).support).card :=
-          Finset.card_le_card (Equiv.Perm.support_mul_le _ _)
-      _ ≤ (Equiv.swap x y).support.card + (Equiv.swap z w).support.card :=
+    calc (Equiv.swap x y * Equiv.swap z w).supportFinset.card
+        ≤ ((Equiv.swap x y).supportFinset ⊔ (Equiv.swap z w).supportFinset).card :=
+          Finset.card_le_card (Equiv.Perm.supportFinset_mul_subset _ _)
+      _ ≤ (Equiv.swap x y).supportFinset.card + (Equiv.swap z w).supportFinset.card :=
           Finset.card_union_le _ _
-      _ = 4 := by rw [Equiv.Perm.card_support_swap hxy, Equiv.Perm.card_support_swap hzw]
+      _ = 4 := by
+        rw [Equiv.Perm.card_supportFinset_swap hxy, Equiv.Perm.card_supportFinset_swap hzw]
   have hc3c : c.IsThreeCycle := isThreeCycle_of_pow_three hc1 hc3 hcs
   set S' : Subgroup (Equiv.Perm (Fin n)) := (S.subgroupOf X).map θ.toMonoidHom with hS'
   have hS'p : IsPGroup 2 S' := by
@@ -330,25 +294,6 @@ theorem normalizer_le_of_permModel {V : Type*} [CommGroup V] [Finite V] {X : Sub
     simpa using this
   · exact absurd (false_of_three_cycle (Or.inr (Or.inr h)) hS'p hS'i hc3c hS'k) not_false
 
-theorem sup_le_normalizer_left {M : Type*} [Group M] {K₁ K₂ : Subgroup M}
-    (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) :
-    K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₁ : Set M) := by
-  refine sup_le Subgroup.le_normalizer fun y hy => ?_
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hcomm x hx y hy, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h := hcomm _ hx y hy
-    have : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * ((y * x * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * x * y⁻¹)) := by rw [h]
-        _ = y * x * y⁻¹ := by group
-    rw [this]
-    exact hx
-
 theorem normalizer_sylow_le_of_conclusion {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} {a : MulAut V} (hC : Conclusion X a)
     (haX : a ∈ X) (ha1 : a ≠ 1) (ha2 : a ^ 2 = 1)
@@ -386,13 +331,13 @@ theorem normalizer_sylow_le_of_conclusion {V : Type} [CommGroup V] [Finite V]
         hkX hk1 hk3 hk htr hSk
   ·
     exfalso
-    have hK2 : K = Ks 0 ⊔ Ks 1 := by rw [← hKs, G6.iSup_fin_two]
+    have hK2 : K = Ks 0 ⊔ Ks 1 := by rw [← hKs, iSup_fin_two]
     have hdis : Ks 0 ⊓ Ks 1 = ⊥ :=
       disjoint_iff.1 (hindep.pairwiseDisjoint (by decide : (0 : Fin 2) ≠ 1))
     have hcomm01 : ∀ x ∈ Ks 0, ∀ y ∈ Ks 1, x * y = y * x := hcomm 0 1 (by decide)
     have ha0' : a ∈ Ks 0 := ha0
     have hKn : K ≤ Subgroup.normalizer (Ks 0 : Set (MulAut V)) :=
-      hK2 ▸ sup_le_normalizer_left hcomm01
+      hK2 ▸ sup_le_normalizer_of_commute hcomm01
     have hkK₁ : k ∈ Ks 0 := by
       rw [hk]
       refine (Ks 0).mul_mem ha0' ?_

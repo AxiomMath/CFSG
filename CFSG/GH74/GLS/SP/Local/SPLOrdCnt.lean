@@ -3,6 +3,15 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.LinearCombination
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,16 +20,6 @@ namespace CFSG.GH74.GLS.SP.Local
 open CFSG.ShultStronglyClosedTI.InvolutionCounting
 
 namespace OrdCnt
-
-theorem card_subtype_and_add_card_subtype_and_not {α : Type*} [Finite α] (P R : α → Prop) :
-    Nat.card {a // P a ∧ R a} + Nat.card {a // P a ∧ ¬ R a} = Nat.card {a // P a} := by
-  classical
-  rw [← Nat.card_sum]
-  exact (Nat.card_congr
-    { toFun := fun a => if h : R a.1 then Sum.inl ⟨a.1, a.2, h⟩ else Sum.inr ⟨a.1, a.2, h⟩
-      invFun := fun s => Sum.elim (fun x => ⟨x.1, x.2.1⟩) (fun x => ⟨x.1, x.2.1⟩) s
-      left_inv := fun a => by by_cases h : R a.1 <;> simp [h]
-      right_inv := fun s => by rcases s with ⟨x, hx⟩ | ⟨x, hx⟩ <;> simp [hx.2] }).symm
 
 theorem card_subtype_eq_mul_of_fibres {G α : Type*} [Finite G] [Finite α]
     (f : α → G) (S : α → Prop) (T : G → Prop) (n : ℕ)
@@ -53,17 +52,9 @@ theorem card_subtype_eq_mul_of_conj {G α : Type*} [Group G] [Finite G] [Finite 
     obtain ⟨g, hg⟩ := hTconj v hv
     exact card_fibre_eq_of_conj f S σ hf hS g hg
 
-theorem card_subtype_add_card_subtype_not {α : Type*} [Finite α] (R : α → Prop) :
-    Nat.card {a // R a} + Nat.card {a // ¬ R a} = Nat.card α := by
-  have h := card_subtype_and_add_card_subtype_and_not (fun _ : α => True) R
-  simpa [true_and, Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ : α => trivial))] using h
-
 section Involutions
 
 variable {I : Type} [Group I]
-
-theorem orderOf_conj_eq (g a : I) : orderOf (g * a * g⁻¹) = orderOf a := by
-  simpa using (MulAut.conj g).orderOf_eq a
 
 theorem orderOf_pow_half_of_even [Finite I] {x : I} (h : Even (orderOf x)) :
     orderOf (x ^ (orderOf x / 2)) = 2 := by
@@ -80,7 +71,7 @@ theorem card_involutions_mul_card_centralizer (i₀ : I) (hi₀ : orderOf i₀ =
     Nat.card_congr (Equiv.subtypeEquivRight fun u => by
       constructor
       · intro hu
-        exact (orderOf_eq_of_isConj hu).symm.trans hi₀
+        exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hu).symm.trans hi₀
       · intro hu
         obtain ⟨g, hg⟩ := hconj i₀ u hi₀ hu
         exact isConj_iff.mpr ⟨g, hg⟩)
@@ -94,7 +85,7 @@ theorem card_even_order [Finite I] (i₀ : I) (hi₀ : orderOf i₀ = 2)
         x ^ (orderOf x / 2) = i₀} := by
   have h := card_subtype_eq_mul_of_conj (fun x : I => x ^ (orderOf x / 2))
     (fun x => Even (orderOf x)) (fun g => (MulAut.conj g).toEquiv)
-    (fun g a => by simp [orderOf_conj_eq, conj_pow]) (fun g a => by simp [orderOf_conj_eq])
+    (fun g a => by simp [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, conj_pow]) (fun g a => by simp [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq])
     (fun v => orderOf v = 2) (fun a ha => orderOf_pow_half_of_even ha) i₀
     (fun v hv => hconj v i₀ hv hi₀)
   rw [h]
@@ -119,8 +110,8 @@ theorem card_pairs_even [Finite I] (i₀ : I) (hi₀ : orderOf i₀ = 2)
     (fun p : I × I => (p.1 * p.2) ^ (orderOf (p.1 * p.2) / 2))
     (fun p => orderOf p.1 = 2 ∧ orderOf p.2 = 2 ∧ Even (orderOf (p.1 * p.2)))
     (fun g => (MulAut.conj g).toEquiv.prodCongr (MulAut.conj g).toEquiv)
-    (fun g p => by simp [orderOf_conj_eq, conj_pow])
-    (fun g p => by simp [orderOf_conj_eq])
+    (fun g p => by simp [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, conj_pow])
+    (fun g p => by simp [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq])
     (fun v => orderOf v = 2) (fun p hp => orderOf_pow_half_of_even hp.2.2) i₀
     (fun v hv => hconj v i₀ hv hi₀)
   rw [h]
@@ -128,15 +119,15 @@ theorem card_pairs_even [Finite I] (i₀ : I) (hi₀ : orderOf i₀ = 2)
   refine Nat.card_congr (Equiv.subtypeEquivRight fun p => ?_)
   constructor
   · rintro ⟨⟨h1, h2, h3⟩, h4⟩
-    have hv := mul_self_eq_one_of_orderOf_eq_two h1
-    have hs := mul_self_eq_one_of_orderOf_eq_two h2
+    have hv := mul_self_of_orderOf_eq_two h1
+    have hs := mul_self_of_orderOf_eq_two h2
     have hmem : i₀ ∈ Subgroup.zpowers (p.1 * p.2) := h4 ▸ Subgroup.npow_mem_zpowers _ _
-    have hi := mul_self_eq_one_of_orderOf_eq_two hi₀
+    have hi := mul_self_of_orderOf_eq_two hi₀
     refine ⟨?_, ?_, h1, h2, hmem⟩
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (commute_of_mem_zpowers (conj_mul_left_eq_inv hv hs) hmem hi).eq
+      exact (commute_of_mem_zpowers (dihedral_conj hv hs) hmem hi).eq
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (commute_of_mem_zpowers (conj_mul_right_eq_inv hv hs) hmem hi).eq
+      exact (commute_of_mem_zpowers (CGT.Timmesfeld75.right_invol_inverts hv hs) hmem hi).eq
   · rintro ⟨-, -, h1, h2, hmem⟩
     have hev : Even (orderOf (p.1 * p.2)) :=
       even_iff_two_dvd.mpr (hi₀ ▸ orderOf_dvd_of_mem_zpowers hmem)
@@ -237,7 +228,7 @@ theorem card_odd_rot :
 theorem card_even_rot :
     Nat.card {k : ZMod δ // Even (orderOf (r k : DihedralGroup δ))} =
       δ - δ / 2 ^ δ.factorization 2 := by
-  have h := card_subtype_add_card_subtype_not
+  have h := card_subtype_add_compl
     (fun k : ZMod δ => Odd (orderOf (r k : DihedralGroup δ)))
   rw [card_odd_rot, Nat.card_zmod] at h
   simp only [Nat.not_odd_iff_even] at h
@@ -377,10 +368,6 @@ section KleinFour
 
 open DihedralGroup
 
-theorem dihedral_two_mul_self (x : DihedralGroup 2) : x * x = 1 := by
-  revert x
-  decide
-
 theorem orderOf_eq_two_iff_of_sq {G : Type*} [Group G] (hsq : ∀ x : G, x * x = 1) (x : G) :
     orderOf x = 2 ↔ x ≠ 1 := by
   constructor
@@ -465,7 +452,7 @@ theorem card_pairs_dihedral_two {j : DihedralGroup 2} (hj : orderOf j = 2) :
           _ = a * j := by rw [hab', hainv]
       exact ⟨⟨a, ha1, haj⟩, by simp [hbe]⟩
   have h2 : Nat.card {a : DihedralGroup 2 // a ≠ 1 ∧ a ≠ j} = 2 := by
-    have h := card_subtype_add_card_subtype_not (fun a : DihedralGroup 2 => a = 1 ∨ a = j)
+    have h := card_subtype_add_compl (fun a : DihedralGroup 2 => a = 1 ∨ a = j)
     have h3 : Nat.card {a : DihedralGroup 2 // a = 1 ∨ a = j} = 2 := by
       rw [Nat.subtype_card ({1, j} : Finset (DihedralGroup 2)) (fun x => by simp)]
       exact Finset.card_pair hj1.symm
@@ -491,24 +478,12 @@ theorem card_transport_even (e : C ≃* D) (i₀ : C) :
       Nat.card {y : D // Even (orderOf y) ∧ y ^ (orderOf y / 2) = e i₀} :=
   Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by simp [MulEquiv.orderOf_eq, ← map_pow])
 
-theorem map_mem_zpowers_iff (e : C ≃* D) (a x : C) :
-    e x ∈ Subgroup.zpowers (e a) ↔ x ∈ Subgroup.zpowers a := by
-  simp only [Subgroup.mem_zpowers_iff, ← map_zpow, EmbeddingLike.apply_eq_iff_eq]
-
 theorem card_transport_pairs (e : C ≃* D) (i₀ : C) :
     Nat.card {p : C × C // orderOf p.1 = 2 ∧ orderOf p.2 = 2 ∧ i₀ ∈ Subgroup.zpowers (p.1 * p.2)} =
       Nat.card {q : D × D // orderOf q.1 = 2 ∧ orderOf q.2 = 2 ∧
         e i₀ ∈ Subgroup.zpowers (q.1 * q.2)} :=
   Nat.card_congr ((e.toEquiv.prodCongr e.toEquiv).subtypeEquiv fun p => by
     simp [MulEquiv.orderOf_eq, ← map_mul, map_mem_zpowers_iff])
-
-theorem map_mem_center (e : C ≃* D) {x : C} (hx : x ∈ Subgroup.center C) :
-    e x ∈ Subgroup.center D := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro g
-  calc g * e x = e (e.symm g * x) := by simp
-    _ = e (x * e.symm g) := by rw [hx (e.symm g)]
-    _ = e x * g := by simp
 
 end Transport
 
@@ -531,7 +506,7 @@ theorem involution_class_counts {I : Type} [Group I] [Finite I] (i₀ : I) (hi�
       Nat.card {u : I // orderOf u = 2} * Nat.card {u : I // orderOf u = 2} := by
   refine ⟨card_involutions_mul_card_centralizer i₀ hi₀ hconj, ?_, ?_⟩
   · rw [← card_even_order i₀ hi₀ hconj]
-    have h := card_subtype_add_card_subtype_not (fun x : I => Even (orderOf x))
+    have h := card_subtype_add_compl (fun x : I => Even (orderOf x))
     simpa only [Nat.not_even_iff_odd, add_comm] using h
   · rw [← card_pairs_even i₀ hi₀ hconj]
     have h := card_subtype_and_add_card_subtype_and_not
@@ -552,7 +527,7 @@ theorem dihedral_counts {δ : ℕ} (hδ : 2 ≤ δ) (hev : Even δ) {C : Type} [
       δ * (δ - δ / 2 ^ δ.factorization 2) := by
   have : NeZero δ := ⟨by omega⟩
   have hj : orderOf (eC i₀) = 2 := by rw [MulEquiv.orderOf_eq]; exact hi₀
-  have hcD : eC i₀ ∈ Subgroup.center (DihedralGroup δ) := map_mem_center eC hc
+  have hcD : eC i₀ ∈ Subgroup.center (DihedralGroup δ) := mem_center_map eC hc
   rw [card_transport_odd eC, card_transport_even eC i₀, card_transport_pairs eC i₀]
   refine ⟨card_odd_dihedral, ?_⟩
   obtain rfl | h4 : δ = 2 ∨ 4 ≤ δ := by

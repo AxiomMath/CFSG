@@ -150,7 +150,7 @@ private theorem five_submodule_card_twenty_five_weight_distribution
     (m : ℕ) : ℕ :=
   Nat.card {a : A //
     ((MulAction.toPermHom
-      FourFiveBase TwentyFourFivePoints) a).support.card = m}
+      FourFiveBase TwentyFourFivePoints) a).supportFinset.card = m}
 
 @[expose] noncomputable def fourFiveSubgroupActiveCoordinates
     (A : Subgroup FourFiveBase) : ℕ :=
@@ -211,7 +211,7 @@ theorem fourFive_subgroup_card_twenty_five_support_distribution
     let D :=
       {a : A //
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card =
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card =
             5 * k}
     let E : C ≃ D := {
       toFun := fun w => ⟨eAW.symm w.1, by

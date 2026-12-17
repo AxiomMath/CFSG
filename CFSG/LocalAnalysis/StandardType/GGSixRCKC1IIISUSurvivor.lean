@@ -16,17 +16,11 @@ open CFSG.StandardType.RCKK1IIISU CFSG.StandardType.LieKnownR2.Short
 
 variable {k : ℕ}
 
-theorem rckSU_survivor_mem_suZ0 (hk : 4 ≤ k) {z : SUG k} (hz : z ∈ suZ0 hk) :
-    ∃ v : Fin 4 → ZMod 2, suZ hk v = z := by
-  rw [suZ0, MonoidHom.mem_range] at hz
-  obtain ⟨v, hv⟩ := hz
-  exact ⟨v.toAdd, hv⟩
-
 theorem rckSU_suZ0_le_centralizer (hk : 4 ≤ k) :
     suZ0 hk ≤ Subgroup.centralizer ({suR hk} : Set (SUG k)) := by
   intro z hz
   rw [Subgroup.mem_centralizer_singleton_iff]
-  obtain ⟨v, rfl⟩ := rckSU_survivor_mem_suZ0 hk hz
+  obtain ⟨v, rfl⟩ := RCKK1IIISU.rckSUk_mem_suZ0 hk hz
   have hR : suR hk = suZ hk s5R := rfl
   rw [hR]
   show suZ hk v * suZ hk s5R = suZ hk s5R * suZ hk v
@@ -44,7 +38,7 @@ theorem rckSU_survivor_mul_N_of_commute (hk : 4 ≤ k) (B : GL (Fin k) SUF)
 theorem rckSU_suZ0_conj_mem (hk : 4 ≤ k) {x : SUG k}
     (hx : x ∈ Subgroup.centralizer ({suR hk} : Set (SUG k))) {z : SUG k} (hz : z ∈ suZ0 hk) :
     x * z * x⁻¹ ∈ suZ0 hk := by
-  obtain ⟨v, rfl⟩ := rckSU_survivor_mem_suZ0 hk hz
+  obtain ⟨v, rfl⟩ := RCKK1IIISU.rckSUk_mem_suZ0 hk hz
   have hcomm : x * suR hk = suR hk * x :=
     Subgroup.mem_centralizer_singleton_iff.mp hx
   have hGL : (x : GL (Fin k) SUF) * (suR hk : GL (Fin k) SUF) =
@@ -143,22 +137,6 @@ theorem rckSU_two_by_two_involution_eq_one {K : Type*} [Field K] [CharP K 2]
   fin_cases i <;> fin_cases j <;>
     simp [hp, hq0, hr0, hs]
 
-
-theorem rckSU_suR_sq (hk : 4 ≤ k) : suR hk ^ 2 = 1 := by
-  rw [suR, sq, suZ_add]
-  change suZ hk (s5R + s5R) = 1
-  have hv : s5R + s5R = 0 := by
-    funext i
-    exact CharTwo.add_self_eq_zero (s5R i)
-  rw [hv, suZ_zero]
-
-theorem rckSU_suZ_inv (hk : 4 ≤ k) (v : Fin 4 → ZMod 2) : (suZ hk v)⁻¹ = suZ hk v := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [suZ_add]
-  have hv : v + v = 0 := by
-    funext i
-    exact CharTwo.add_self_eq_zero (v i)
-  rw [hv, suZ_zero]
 
 theorem rckSU_A_s5R_diag : (rckSUc_A s5R) 0 0 = 0 ∧ (rckSUc_A s5R) 1 1 = 0 := by
   constructor <;> simp [rckSUc_A, rckSUc_beta, rckSUc_alpha, s5R, Matrix.cons_val_zero]
@@ -395,7 +373,7 @@ theorem rckSU_Nlin_apply (hk : 4 ≤ k) (x : Fin k → SUF) :
     rckSU_Nlin hk x =
       x (rckSUc_e' hk 1) • Pi.single (rckSUc_e hk 0) (1 : SUF) +
         x (rckSUc_e' hk 0) • Pi.single (rckSUc_e hk 1) (1 : SUF) := by
-  rw [rckSU_Nlin, Matrix.toLin'_apply, rckSUc_N_mulVec]
+  rw [rckSU_Nlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, rckSUc_N_mulVec]
 
 @[expose] noncomputable def rckSU_A (hk : 4 ≤ k) : Submodule SUF (Fin k → SUF) :=
   LinearMap.range (rckSU_Nlin hk)

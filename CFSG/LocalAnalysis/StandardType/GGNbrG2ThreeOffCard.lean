@@ -58,7 +58,7 @@ theorem ggNbrG2Off_elemAbelian_card
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hchar : CharP K 2 := charP_two_of_card hK
   have hcenter : Subgroup.center G = ⊥ := center_adjointGroup_eq_bot
-  have hconj : Function.Injective (MulAut.conj : G →* MulAut G) := mulAut_conj_injective hcenter
+  have hconj : Function.Injective (MulAut.conj : G →* MulAut G) := conj_injective_of_center_bot hcenter
   have hInorm : I.Normal := conj_range_normal (G := G)
   have hA3 : IsPGroup 3 ↥A := by
     rw [isPGroup_iff_pow_pow_eq_one]

@@ -5,7 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGLevTwoEngineA
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoEngineB
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoEngineD
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoExcKac
-public import CFSG.LocalAnalysis.StandardType.GGLevTwoExcFinite
+public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bE8Final
+public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3e6Final
+public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3e7Final
+public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3f4Final
 
 public section
 
@@ -14,23 +17,23 @@ namespace CFSG.StandardType.LevTwo
 open CFSG CFSG.Assembly CFSG.LieType.RootSystem LevTwoType
 
 theorem levTwoEngine_E6 :
-    LevTwoEngine LevTwoType.E6 := levTwoEngine_E6_of_finite excFinite_E6
+    LevTwoEngine LevTwoType.E6 := levTwoEngine_E6_of_finite CFSG.StandardType.LevTwo.levTwoS3e6_excFinite
 
 theorem levTwoEngine_E7 :
-    LevTwoEngine LevTwoType.E7 := levTwoEngine_E7_of_finite excFinite_E7
+    LevTwoEngine LevTwoType.E7 := levTwoEngine_E7_of_finite CFSG.StandardType.LevTwo.levTwoS3e7_excFinite
 
 theorem levTwoEngine_E8 :
-    LevTwoEngine LevTwoType.E8 := levTwoEngine_E8_of_finite excFinite_E8
+    LevTwoEngine LevTwoType.E8 := levTwoEngine_E8_of_finite CFSG.StandardType.LevTwo.levTwoS3b_e8_excFinite
 
 theorem levTwoEngine_F4 :
-    LevTwoEngine LevTwoType.F4 := levTwoEngine_F4_of_finite excFinite_F4
+    LevTwoEngine LevTwoType.F4 := levTwoEngine_F4_of_finite CFSG.StandardType.LevTwo.levTwoS3f4_excFinite
 
 theorem levTwoEngine_all
     (T : LevTwoType) (hT : T.Valid) : LevTwoEngine T := by
   cases T with
   | A n => exact levTwoEngine_A n hT
   | B n => exact levTwoEngine_B n hT
-  | D n => exact levTwoEngine_D n hT
+  | D n => exact levTwoS2d_engine_cartanD n hT
   | E6 => exact levTwoEngine_E6
   | E7 => exact levTwoEngine_E7
   | E8 => exact levTwoEngine_E8

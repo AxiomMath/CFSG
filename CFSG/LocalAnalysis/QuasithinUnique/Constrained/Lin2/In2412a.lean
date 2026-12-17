@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InOut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -57,10 +59,10 @@ theorem Lin2Cfg.mem_pCoreOf_of_commutator_le (h : Lin2Cfg G T M H S L n D)
     intro g
     obtain ⟨j, hj⟩ : ∃ j : ℕ, (g : G) ^ 2 ^ j ∈ L := by
       have hgH : (g : G) ∈ L ⊔ F := hHF ▸ (centralizerSection_le_left H L Q g.2)
-      obtain ⟨ℓ, hℓ, f, hf, hgf⟩ := (mem_sup_iff_of_le_normalizer hFN).1 hgH
+      obtain ⟨ℓ, hℓ, f, hf, hgf⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hFN).1 hgH
       obtain ⟨j, hj⟩ := hF2 ⟨f, hf⟩
       refine ⟨j, ?_⟩
-      obtain ⟨x', hx', hx⟩ := A4.exists_pow_mul_eq hℓ (hFN hf) (2 ^ j)
+      obtain ⟨x', hx', hx⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hℓ (hFN hf) (2 ^ j)
       rw [hgf, hx]
       have : f ^ 2 ^ j = 1 := congrArg Subtype.val hj
       rw [this, mul_one]
@@ -82,7 +84,7 @@ theorem Lin2Cfg.mem_pCoreOf_of_commutator_le (h : Lin2Cfg G T M H S L n D)
       (Subgroup.inv_mem _ (h.H_le_normalizer_L hg))
       (Subgroup.inv_mem _ (h.H_le_normalizer_Q hg)) hx
     simpa [mul_assoc] using this
-  exact le_pCoreOf_of_normalizes hCH hHC hC2 hcC
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' hCH hHC hC2 hcC
 
 theorem Lin2Cfg.exists_injective_of_complement (h : Lin2Cfg G T M H S L n D)
     (hQL : pCoreOf 2 L = pCoreOf 2 H) {F : Subgroup G} (hF2 : IsPGroup 2 F) (hFL : F ⊓ L = ⊥)

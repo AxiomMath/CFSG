@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.J4Q.CovTab
 public import CFSG.Certificates.Kernel.J4Q.Rep
 public import CFSG.Sporadic.J4.QTProof
+import CFSG.Certificates.Kernel.J4Q.RepQT
 
 public section
 
@@ -43,17 +44,6 @@ structure Facts (Rep : ℕ → G → Prop) (gs : ℕ → G) (rm r : ℕ) (cj cw 
 section Loops
 
 open CFSG.KC.SlpPc
-
-private theorem ct_andB (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-private theorem ct_orB (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-private theorem ct_sB (y : ℕ) (k : ℕ → Bool) : sB y k = k y := by cases y <;> rfl
-
-private theorem ct_strictB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem ct_strictN (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 private theorem ct_brec {a b c : Bool} (h : Bool.rec (motive := fun _ => Bool) a b c = true) :
     a = true ∨ b = true := by
@@ -98,7 +88,7 @@ private theorem ct_runP {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {P : ℕ → Pro
       Bool.rec (motive := fun _ => Bool) (runP mul ONE prg bl (List.cons x cur) n1 k)
         (runP mul ONE prg (List.cons (List.cons x cur) bl) List.nil n1 k)
         (Nat.beq (Nat.land n1 63) 0)) = true at h
-    simp only [ct_sB] at h
+    simp only [KC.SlpPc.sB_eq] at h
     have hx := hmul _ _ (ct_lk_P hONE hbl hcur n p.1) (ct_lk_P hONE hbl hcur n p.2)
     have hxc : ∀ y ∈ List.cons (mul (lk ONE bl cur n p.1) (lk ONE bl cur n p.2)) cur, P y := by
       intro y hy
@@ -120,7 +110,7 @@ private theorem ct_natRec (C : ℕ → Bool) : ∀ m : ℕ,
   | m + 1, h, k, hk => by
     change andB (C m) (Nat.rec (motive := fun _ => Bool) true (fun k ih => andB (C k) ih) m) =
       true at h
-    rw [ct_andB, Bool.and_eq_true] at h
+    rw [KC.J4Q.andB_eq, Bool.and_eq_true] at h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact ct_natRec C m h.2 k hk
     · exact h.1
@@ -132,7 +122,7 @@ private theorem ct_listRec {α : Type} (C : α → Bool) : ∀ l : List α,
   | y :: l, h, x, hx => by
     change andB (C y) (List.rec (motive := fun _ => Bool) true (fun x _ ih => andB (C x) ih) l) =
       true at h
-    rw [ct_andB, Bool.and_eq_true] at h
+    rw [KC.J4Q.andB_eq, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h.1
     · exact ct_listRec C l h.2 x hx
@@ -141,13 +131,13 @@ private theorem ct_memN (x : ℕ) : ∀ T : List ℕ, memN x T = true ↔ x ∈ 
   | [] => ⟨fun h => absurd h Bool.false_ne_true, fun h => absurd h List.not_mem_nil⟩
   | y :: T => by
     change orB (Nat.beq x y) (memN x T) = true ↔ _
-    rw [ct_orB, Bool.or_eq_true, Nat.beq_eq, ct_memN x T, List.mem_cons]
+    rw [CertificateChecks.KernelJ4Q.orB_eq'', Bool.or_eq_true, Nat.beq_eq, ct_memN x T, List.mem_cons]
 
 private theorem ct_distN : ∀ {T : List ℕ}, distN T = true → T.Nodup
   | [], _ => List.nodup_nil
   | y :: T, h => by
     change andB (notB (memN y T)) (distN T) = true at h
-    rw [ct_andB, Bool.and_eq_true] at h
+    rw [KC.J4Q.andB_eq, Bool.and_eq_true] at h
     refine List.nodup_cons.2 ⟨fun hy => ?_, ct_distN h.2⟩
     have hm := (ct_memN y T).2 hy
     rw [hm] at h
@@ -160,7 +150,7 @@ private theorem ct_tabFrom (c rm one : ℕ) (P1 P2 Z : List ℕ) (k : List ℕ �
   | n + 1, acc => by
     change strictB (entry c rm one P1 P2 Z n) (fun x => tabFrom c rm one P1 P2 Z n (x :: acc) k) =
       _
-    rw [ct_strictB, ct_tabFrom c rm one P1 P2 Z k n, List.range_succ, List.map_append,
+    rw [KC.J4NPV.vj_strictB_eq, ct_tabFrom c rm one P1 P2 Z k n, List.range_succ, List.map_append,
       List.append_assoc]
     rfl
 
@@ -186,7 +176,7 @@ theorem chk_sound {c rm one r : ℕ} {mats invs : List ℕ} {prg prg2 : List (�
   have hP : ∀ k, ∃ g : G, Rep (CFSG.KC.SlpPc.lk one bl cur n k) g := fun k =>
     ct_lk_P (P := fun x => ∃ g : G, Rep x g) ⟨1, _hR.one⟩ hbl hcur n k
   unfold postOK at h
-  simp only [ct_strictB] at h
+  simp only [KC.J4NPV.vj_strictB_eq] at h
   obtain ⟨p1, hp1⟩ := hP (CFSG.KC.SlpPc.nthD 0 rp 0)
   obtain ⟨p2, hp2⟩ := hP (CFSG.KC.SlpPc.nthD 0 rp 1)
   obtain ⟨g1, hg1⟩ := hP (CFSG.KC.SlpPc.nthD 0 rp 2)
@@ -208,7 +198,7 @@ theorem chk_sound {c rm one r : ℕ} {mats invs : List ℕ} {prg prg2 : List (�
   set E := entry c rm one [one, P1, S1] [one, P2, S2] [one, Z, S3] with hE
   rw [ct_tabFrom] at h
   set T := (List.range 27).map E ++ [] with hT
-  simp only [tabOK, ct_andB, Bool.and_eq_true] at h
+  simp only [tabOK, KC.J4Q.andB_eq, Bool.and_eq_true] at h
   obtain ⟨h3, -, hdist, hcl1, hcl2, hcj0, hcj, hcw, hfu1, hfu2, hfu3, hne, hgi1, hgi2, hprg2⟩ := h
   have hs1 : Rep S1 (p1 * p1) := _hR.mul hp1 hp1
   have hs2 : Rep S2 (p2 * p2) := _hR.mul hp2 hp2
@@ -230,7 +220,7 @@ theorem chk_sound {c rm one r : ℕ} {mats invs : List ℕ} {prg prg2 : List (�
     intro i hi
     rw [hE]
     unfold entry tab
-    rw [ct_strictN]
+    rw [Ord.strictN_eqO]
     change Rep (mulJ c rm (mulJ c rm (CFSG.KC.SlpPc.nthD one _ (i / 9))
       (CFSG.KC.SlpPc.nthD one _ (i / 3 % 3))) (CFSG.KC.SlpPc.nthD one _ (i % 3))) _
     exact _hR.mul (_hR.mul (h3e hp1 hs1 _ (by omega)) (h3e hp2 hs2 _ (by omega)))
@@ -254,7 +244,7 @@ theorem chk_sound {c rm one r : ℕ} {mats invs : List ℕ} {prg prg2 : List (�
       ∀ k < 27, ∃ l < 27, tab p1 p2 k * x = tab p1 p2 l := by
     intro g x hg hc k hk
     have hm := ct_listRec (fun y => strictB (mulJ c rm y g) fun y => memN y T) T hc (E k) (hET k hk)
-    rw [ct_strictB] at hm
+    rw [KC.J4NPV.vj_strictB_eq] at hm
     obtain ⟨l, hl, he⟩ := hmemT _ hm
     have hr := _hR.mul (hEr k hk) hg
     rw [he] at hr
@@ -289,7 +279,7 @@ theorem chk_sound {c rm one r : ℕ} {mats invs : List ℕ} {prg prg2 : List (�
       e < 27 ∧ p1 * x = x * tab p1 p2 e := by
     intro g x e hg hf
     unfold fuOne at hf
-    rw [ct_andB, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hf
+    rw [KC.J4Q.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hf
     have hr := _hR.mul hp1 hg
     rw [hf.2] at hr
     exact ⟨hf.1, _hR.inj hr (_hR.mul hg (hTr _ hf.1))⟩
@@ -301,7 +291,7 @@ theorem chk_sound {c rm one r : ℕ} {mats invs : List ℕ} {prg prg2 : List (�
     have hm := hcjA (cj.getD j []) (by
       rw [List.getD_eq_getElem _ _ hj]
       exact List.getElem_mem hj)
-    simp only [ct_andB, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hm
+    simp only [KC.J4Q.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hm
     have hcm : cjM cj j = CFSG.KC.SlpPc.nthD 0 (cj.getD j []) 0 := by
       rw [cjM, ct_nthD]
     rw [hcm]
@@ -341,7 +331,7 @@ theorem chk_sound {c rm one r : ℕ} {mats invs : List ℕ} {prg prg2 : List (�
     obtain ⟨i, rfl⟩ : ∃ i, k = i + 1 := ⟨k - 1, by omega⟩
     have hw := hcwA i (by omega)
     unfold cwOne at hw
-    simp only [ct_andB, Bool.and_eq_true, Nat.blt_eq] at hw
+    simp only [KC.J4Q.andB_eq, Bool.and_eq_true, Nat.blt_eq] at hw
     obtain ⟨hu, hj, -, hb⟩ := hw
     refine ⟨_, hu, _, hj, ?_⟩
     have hcm : CFSG.KC.SlpPc.nthD 0 (CFSG.KC.SlpPc.nthD List.nil cj
@@ -385,16 +375,6 @@ open CFSG.KC.J4Q CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT
 @[expose] def jRep (n : ℕ) (g : J) : Prop :=
   ∃ X : Array V2, WfA X ∧ encR X = n ∧ rowsMatrix X = Mx g
 
-theorem wf_mem {X : Array V2} (hX : WfA X) : ∀ x ∈ X, x.wf = true := by
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hx
-  exact Array.all_eq_true.1 hX.2 i hi
-
-theorem eq_of_enc {X Y : Array V2} (hX : WfA X) (hY : WfA Y) (e : encR X = encR Y) : X = Y := by
-  apply eqRows_iff.1
-  rw [eqRows_eq hX hY, e]
-  exact Nat.beq_refl _
-
 theorem jModel {c rm one pad t0 t1 t2 t3 t4 t5 t6 : ℕ} (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) :
     Model c rm one jRep where
   one := ⟨idRows (), wf_idRows, enc_idRows hK, by rw [rowsMatrix_idRows, map_one]⟩
@@ -404,14 +384,14 @@ theorem jModel {c rm one pad t0 t1 t2 t3 t4 t5 t6 : ℕ} (hK : Consts c rm one p
       by rw [rowsMatrix_mulRows, eX, eY, map_mul]⟩
   inj := by
     rintro _ g h ⟨X, hX, rfl, eX⟩ ⟨Y, hY, e, eY⟩
-    have hXY := eq_of_enc hY hX e
+    have hXY := MOrbBFS.encR_inj hY hX e
     subst hXY
     exact Mx_injective (eX.symm.trans eY)
   fn := by
     rintro _ _ g ⟨X, hX, rfl, eX⟩ ⟨Y, hY, rfl, eY⟩
     cases h : eqRows X Y
-    · exact absurd (eX.trans eY.symm) (rowsMatrix_ne_of_eqRows_false hX.1 hY.1 (wf_mem hX)
-        (wf_mem hY) h)
+    · exact absurd (eX.trans eY.symm) (rowsMatrix_ne_of_eqRows_false hX.1 hY.1 (KC.J4Q.rows_wf_of hX)
+        (KC.J4Q.rows_wf_of hY) h)
     · rw [eqRows_iff.1 h]
 
 theorem not_mem_Hj {c rm one pad t0 t1 t2 t3 t4 t5 t6 : ℕ}

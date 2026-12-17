@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 import CFSG.FeitThompson.Foundations.FiniteHomImageOrder
 import CFSG.FeitThompson.Local.GeneralLinearTwoPrimeFieldOrder
 import CFSG.FeitThompson.Local.MaximalNormalAbelianSelfCentralizing
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -51,24 +53,6 @@ theorem card_mulAut_pi_multiplicative_zmod (p d : ℕ) :
     _ = Nat.card (GL (Fin d) (ZMod p)) :=
         Nat.card_congr Matrix.GeneralLinearGroup.toLin.toEquiv.symm
 
-theorem ker_conjNormal (A : Subgroup P) [A.Normal] :
-    (MulAut.conjNormal (H := A)).ker = centralizer (A : Set P) := by
-  ext g
-  simp only [MonoidHom.mem_ker, mem_centralizer_iff]
-  constructor
-  · intro h b hb
-    have hgb : g * b * g⁻¹ = b := by
-      have := congrArg (fun e => ((e ⟨b, hb⟩ : A) : P)) h
-      simpa [MulAut.conjNormal_apply] using this
-    calc b * g = g * b * g⁻¹ * g := by rw [hgb]
-      _ = g * b := by group
-  · intro h
-    refine MulEquiv.ext fun b => Subtype.ext ?_
-    have hb := h b b.2
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← hb]
-    group
-
 theorem add_le_three_of_pow_dvd_card_GL (hp : p.Prime) {k : ℕ} (hd : d ≤ 2)
     (h : p ^ k ∣ Nat.card (GL (Fin d) (ZMod p))) : k + d ≤ 3 := by
   have := Fact.mk hp
@@ -110,7 +94,7 @@ theorem card_le_pow_three_of_elementaryAbelianPRank_le_two [Finite P] (hp : p.Pr
   set f : P →* MulAut A := MulAut.conjNormal with hf
   have hker : f.ker = A := by rw [hf, ker_conjNormal, hcent]
   have hcard : Nat.card f.range * Nat.card A = Nat.card P := by
-    rw [← natCard_range_mul_natCard_ker f, hker]
+    rw [← HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux f, hker]
   obtain ⟨n, hn⟩ := hP.exists_card_eq
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).1 (hn ▸ Subgroup.card_range_dvd f)
   have hAut : Nat.card (MulAut A) = Nat.card (GL (Fin d) (ZMod p)) := by

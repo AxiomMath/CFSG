@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S46I465
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -45,7 +46,7 @@ theorem not_normal_of_le_uloc {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
     (hcard : Nat.card A = Fintype.card F ∨ Nat.card A = Fintype.card F ^ 2) :
     ¬ stab _ α ≤ Subgroup.normalizer (A : Set (puAmalgam h.le).Universal) := by
   intro hn
-  have hq2 := two_le_card_field (F := F)
+  have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hα
   have h3 := card_field_lt_pow_three (F := F)
   have h2 : Fintype.card F ^ 2 < Fintype.card F ^ 3 :=
@@ -86,11 +87,11 @@ theorem stab_geo_two_le_normalizer_usup_of (hb4 : critDist (puAmalgam h.le) = 4)
   have hαβ := adj_geo_one_of_isCritical _ hb0 hc
   have hAT : Qv (puAmalgam h.le) (geo _ α α' 1) ≤
       Subgroup.normalizer (Usup (puAmalgam h.le) α (geo _ α α' 1) : Set _) := by
-    refine le_normalizer_of_map_conj_le fun t ht => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun t ht => ?_
     rw [Usup, zv_of_isMVtx _ hc.1, Subgroup.map_commutator,
-      map_conj_eq_of_mem_normalizer
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (stab_le_normalizer_zm _ α (qv_le_stab_of_adj _ hαβ.symm ht)),
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer ht)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer ht)]
   have hAc : ∀ δ' : Vtx (puAmalgam h.le), IsCritical (puAmalgam h.le) α δ' →
       geo _ α δ' 1 = geo _ α α' 1 →
         Usup (puAmalgam h.le) α (geo _ α α' 1) ≤ ⁅XM _ α, XM _ δ'⁆ := by
@@ -121,7 +122,7 @@ theorem usup_le_dloc_of (hb4 : critDist (puAmalgam h.le) = 4)
     (h464 α _ hc.1 hαβ).trans (zh_le_zm _ hβγ.symm)
   have hUQ : U ≤ Qv _ (geo (puAmalgam h.le) α α' 2) := hUZ.trans (zm_le_qv_self _ hγ hb0)
   have hn := stab_geo_two_le_normalizer_usup_of h hφ hC hR hsq hb4 hc
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) (geo (puAmalgam h.le) α α' 2)
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) (geo (puAmalgam h.le) α α' 2)
   have hYn : stab _ (geo (puAmalgam h.le) α α' 2) ≤
       Subgroup.normalizer ((U ⊓ Uloc h.le L (geo _ α α' 2) : Subgroup _) : Set _) :=
     (le_inf hn hUn).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -138,7 +139,7 @@ theorem usup_le_dloc_of (hb4 : critDist (puAmalgam h.le) = 4)
     have := finite_usup h hc.1 hαβ
     have h1 := Subgroup.card_le_of_le (inf_le_left : U ⊓ Uloc h.le L (geo _ α α' 2) ≤ U)
     rw [hY, card_eq_of_natural hψ, hsq α _ hc.1 hαβ, Nat.card_eq_fintype_card] at h1
-    have hq2 := two_le_card_field (F := F)
+    have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
     have : Fintype.card F ^ 2 < Fintype.card F ^ 3 := Nat.pow_lt_pow_right (by omega) (by norm_num)
     omega
 
@@ -234,7 +235,7 @@ theorem relIndex_zm_lt_of_lt {α α' : Vtx (puAmalgam h.le)} (hc : IsCritical (p
     (Qv (puAmalgam h.le) α').relIndex (ZM _ α) < Fintype.card F ^ 2 := by
   have hb0 := h.critDist_pos
   have hαβ := adj_geo_one_of_isCritical _ hb0 hc
-  have := finite_stab h hc.1
+  have := S310.finite_stab_of_isMVtx h hc.1
   have : Finite ↥(Qv (puAmalgam h.le) (geo _ α α' 1)) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (qv_le_stab_of_adj _ hαβ.symm))
   rw [relIndex_zm_comm h hφ hC hc]

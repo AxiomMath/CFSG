@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseOANSLFrameMinus
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -12,8 +14,8 @@ open Matrix
 
 namespace CFSG.Timmesfeld.ARS.CaseOADeg
 
-open CaseOANSL (tv_comm tv_commute pmat pmat_swap conj_pmat conj_of_commute' cartanB_self
-  cartanB_far reflectionB_far reflectionB_A2 minusLong_neg')
+open CaseOANSL (tv_comm tv_commute pmat pmat_swap conj_pmat cartanB_self cartanB_far reflectionB_far
+  reflectionB_A2 minusLong_neg')
 
 section Nodes
 
@@ -461,20 +463,20 @@ theorem GlueHyp.weyl02 {γ : Fin (5 - 1) → ℤ}
     · rw [refl_self, H.v_d0, H.v_nd0, glueN_zero]
       exact conj_pmat ρ₀ _ (by decide) (by decide) (by decide) x
     · rw [reflectionB_far h20, H.v_d0, glueN_two]
-      exact conj_of_commute' (H.V _ _ H.mem_w₂).symm
+      exact twDec_conj_eq_of_commute (H.V _ _ H.mem_w₂).symm
   · rcases hk with rfl | rfl
     · rw [map_neg, refl_self, neg_neg, H.v_nd0, H.v_d0, glueN_zero]
       exact conj_pmat ρ₀ _ (by decide) (by decide) (by decide) x
     · rw [map_neg, reflectionB_far h20, H.v_nd0, glueN_two]
-      exact conj_of_commute' (H.V _ _ H.mem_w₂).symm
+      exact twDec_conj_eq_of_commute (H.V _ _ H.mem_w₂).symm
   · rcases hk with rfl | rfl
     · rw [reflectionB_far h02, glueN_zero, glueL_d2]
-      exact conj_of_commute' (H.V _ _ (H.memL _ _))
+      exact twDec_conj_eq_of_commute (H.V _ _ (H.memL _ _))
     · have h := (H.weylV nd2 (Or.inl rfl) (sr nd2) (mem_pairRoots23 (Or.inl rfl))).1 hL2 x
       rw [glueN_two, glueL_d2, h, refl_self, glueL_nd2]
   · rcases hk with rfl | rfl
     · rw [map_neg, reflectionB_far h02, glueN_zero, glueL_nd2]
-      exact conj_of_commute' (H.V _ _ (H.memL _ _))
+      exact twDec_conj_eq_of_commute (H.V _ _ (H.memL _ _))
     · have h := (H.weylV nd2 (Or.inl rfl) (-sr nd2) (mem_pairRoots23' (Or.inl rfl))).1
         (minusLong_neg' hL2) x
       rw [glueN_two, glueL_nd2, h, map_neg, refl_self, neg_neg, glueL_d2]
@@ -496,24 +498,24 @@ theorem GlueHyp.weyl03 {γ : Fin (5 - 1) → ℤ}
     · rw [refl_self, H.v_d0, H.v_nd0, glueN_zero]
       exact conj_pmat ρ₀ _ (by decide) (by decide) (by decide) x
     · rw [reflectionB_far h30, H.v_d0, glueN_three]
-      exact conj_of_commute' (H.V _ _ H.mem_w₃).symm
+      exact twDec_conj_eq_of_commute (H.V _ _ H.mem_w₃).symm
   · refine ⟨fun _ x => ?_, fun h => absurd (minusLong_neg' hd0) h.not_long⟩
     rcases hk with rfl | rfl
     · rw [map_neg, refl_self, neg_neg, H.v_nd0, H.v_d0, glueN_zero]
       exact conj_pmat ρ₀ _ (by decide) (by decide) (by decide) x
     · rw [map_neg, reflectionB_far h30, H.v_nd0, glueN_three]
-      exact conj_of_commute' (H.V _ _ H.mem_w₃).symm
+      exact twDec_conj_eq_of_commute (H.V _ _ H.mem_w₃).symm
   · refine ⟨fun h => absurd h hS3.not_long, fun _ p => ?_⟩
     rcases hk with rfl | rfl
     · rw [reflectionB_far h03, glueN_zero, ite_eq_right (by simp)]
-      exact conj_of_commute' (H.V _ _ (H.memS _ _))
+      exact twDec_conj_eq_of_commute (H.V _ _ (H.memS _ _))
     · rw [glueN_three]
       exact (H.weylV nd3 (Or.inr rfl) (sr nd3) (mem_pairRoots23 (Or.inr rfl))).2 hS3 p
   · refine ⟨fun h => absurd h (minusShort_neg_single (n := 5) (k := nd3) (by simp)).not_long,
       fun _ p => ?_⟩
     rcases hk with rfl | rfl
     · rw [map_neg, reflectionB_far h03, glueN_zero, ite_eq_right (by simp)]
-      exact conj_of_commute' (H.V _ _ (H.memS _ _))
+      exact twDec_conj_eq_of_commute (H.V _ _ (H.memS _ _))
     · rw [glueN_three]
       exact (H.weylV nd3 (Or.inr rfl) (-sr nd3) (mem_pairRoots23' (Or.inr rfl))).2
         (minusShort_neg_single (n := 5) (k := nd3) (by simp)) p
@@ -535,24 +537,24 @@ theorem GlueHyp.weyl13 {γ : Fin (5 - 1) → ℤ}
     · rw [refl_self, H.v_d1, H.v_nd1, glueN_one]
       exact conj_pmat ρ₁ _ (by decide) (by decide) (by decide) x
     · rw [reflectionB_far h31, H.v_d1, glueN_three]
-      exact conj_of_commute' (H.commute_w₃ _).symm
+      exact twDec_conj_eq_of_commute (H.commute_w₃ _).symm
   · refine ⟨fun _ x => ?_, fun h => absurd (minusLong_neg' hd1) h.not_long⟩
     rcases hk with rfl | rfl
     · rw [map_neg, refl_self, neg_neg, H.v_nd1, H.v_d1, glueN_one]
       exact conj_pmat ρ₁ _ (by decide) (by decide) (by decide) x
     · rw [map_neg, reflectionB_far h31, H.v_nd1, glueN_three]
-      exact conj_of_commute' (H.commute_w₃ _).symm
+      exact twDec_conj_eq_of_commute (H.commute_w₃ _).symm
   · refine ⟨fun h => absurd h hS3.not_long, fun _ p => ?_⟩
     rcases hk with rfl | rfl
     · rw [reflectionB_far h13, glueN_one, ite_eq_right (by simp)]
-      exact conj_of_commute' (H.E _ p).1
+      exact twDec_conj_eq_of_commute (H.E _ p).1
     · rw [glueN_three]
       exact (H.weylV nd3 (Or.inr rfl) (sr nd3) (mem_pairRoots23 (Or.inr rfl))).2 hS3 p
   · refine ⟨fun h => absurd h (minusShort_neg_single (n := 5) (k := nd3) (by simp)).not_long,
       fun _ p => ?_⟩
     rcases hk with rfl | rfl
     · rw [map_neg, reflectionB_far h13, glueN_one, ite_eq_right (by simp)]
-      exact conj_of_commute' (H.E _ p).2
+      exact twDec_conj_eq_of_commute (H.E _ p).2
     · rw [glueN_three]
       exact (H.weylV nd3 (Or.inr rfl) (-sr nd3) (mem_pairRoots23' (Or.inr rfl))).2
         (minusShort_neg_single (n := 5) (k := nd3) (by simp)) p

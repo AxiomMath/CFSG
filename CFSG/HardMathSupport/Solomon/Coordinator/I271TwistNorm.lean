@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Ctx
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,7 +86,7 @@ theorem i224_norm_elt_tw [Finite Ω] (hc : I224CtxT p B L) {R F : Subgroup Ω} (
   subst hp3
   have : Fact (Nat.Prime 3) := ⟨hc.prime⟩
   have hyL : y ∈ L := hy.1
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => i224_elem_comm hc.elem hx hy
+  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => Open.IsElemAbelian.comm hc.elem hx hy
   have : IsCyclic ↥R := isCyclic_of_prime_card hRp
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥R)
   obtain ⟨c, hcdef⟩ : ∃ c : Ω, c = (g : Ω) := ⟨_, rfl⟩
@@ -177,7 +179,7 @@ theorem i224_norm_elt_tw [Finite Ω] (hc : I224CtxT p B L) {R F : Subgroup Ω} (
   have hFR : F ⊓ R = ⊥ := by
     rw [eq_bot_iff, ← hRA]
     exact inf_le_inf_right _ hFA
-  have hcFR := i224_card_sup (P := F) (Q := R)
+  have hcFR := card_sup_of_comm (K := F) (N := R)
     (fun x hx y hy => hBc x (hFB hx) y (hRB hy)) hFR
   have hnc1 : c * n * c⁻¹ = n := by
     rw [hn]

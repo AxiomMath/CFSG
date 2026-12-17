@@ -1,18 +1,15 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.ClassicalInvolution.Asc77.T7F2
 
 variable {G : Type} [Group G]
-
-theorem mul_mem_iff_of_relIndex_two {P N : Subgroup G} (h : P.relIndex N = 2) {x y : G}
-    (hx : x ∈ N) (hy : y ∈ N) : x * y ∈ P ↔ (x ∈ P ↔ y ∈ P) := by
-  have := Subgroup.mul_mem_iff_of_index_two (H := P.subgroupOf N) h (a := ⟨x, hx⟩)
-    (b := ⟨y, hy⟩)
-  simpa [Subgroup.mem_subgroupOf] using this
 
 structure BData (S N P P' : Subgroup G) (t a : G) : Prop where
   hNS : N ≤ S
@@ -41,7 +38,7 @@ include d
   mul_mem' := by
     rintro x y ⟨hxN, hx⟩ ⟨hyN, hy⟩
     refine ⟨N.mul_mem hxN hyN, ?_⟩
-    rw [mul_mem_iff_of_relIndex_two d.hPi hxN hyN, mul_mem_iff_of_relIndex_two d.hPi' hxN hyN]
+    rw [mul_mem_iff_relIndex_two d.hPi hxN hyN, mul_mem_iff_relIndex_two d.hPi' hxN hyN]
     tauto
   inv_mem' := by
     rintro x ⟨hxN, hx⟩
@@ -71,7 +68,7 @@ theorem B_le_S : d.B ≤ S :=
 variable [Finite G]
 
 theorem t_mem_normalizer : t ∈ Subgroup.normalizer (d.D : Set G) :=
-  mem_normalizer_of_forall fun _ hn => d.conj_D hn
+  mem_normalizer_of_forall_conj_mem fun _ hn => d.conj_D hn
 
 theorem mem_B_cases {b : G} (hb : b ∈ d.B) : b ∈ d.D ∨ ∃ n ∈ d.D, b = n * t := by
   obtain ⟨n, hn, j, rfl⟩ := exists_mul_zpow_of_mem_sup d.t_mem_normalizer hb
@@ -101,8 +98,8 @@ theorem a_not_mem_B : a ∉ d.B := by
 omit [Finite G] in
 theorem mem_D_xor {n : G} (hn : n ∈ N) : Xor (n ∈ d.D) (n * a ∈ d.D) := by
   have haN : a ∈ N := d.hP d.haP
-  have h1 := mul_mem_iff_of_relIndex_two d.hPi hn haN
-  have h2 := mul_mem_iff_of_relIndex_two d.hPi' hn haN
+  have h1 := mul_mem_iff_relIndex_two d.hPi hn haN
+  have h2 := mul_mem_iff_relIndex_two d.hPi' hn haN
   simp only [Xor, mem_D, hn, N.mul_mem hn haN, true_and, h1, h2, d.haP, d.haP', iff_true,
     iff_false]
   tauto
@@ -157,8 +154,8 @@ theorem relIndex_B : d.B.relIndex S = 2 := by
 theorem mul_self_mem {b : G} (hb : b ∈ d.B) : b * b ∈ P ∧ b * b ∈ P' := by
   rcases d.mem_B_cases hb with ⟨hbN, hbPP⟩ | ⟨n, hn, rfl⟩
   · constructor
-    · rw [mul_mem_iff_of_relIndex_two d.hPi hbN hbN]
-    · rw [mul_mem_iff_of_relIndex_two d.hPi' hbN hbN]
+    · rw [mul_mem_iff_relIndex_two d.hPi hbN hbN]
+    · rw [mul_mem_iff_relIndex_two d.hPi' hbN hbN]
   ·
     have hnN : n ∈ N := d.D_le_N hn
     have hcN : t * n * t⁻¹ ∈ N := d.hnorm n hnN
@@ -169,10 +166,10 @@ theorem mul_self_mem {b : G} (hb : b ∈ d.B) : b * b ∈ P ∧ b * b ∈ P' := 
     obtain ⟨-, hn2⟩ := hn
     obtain ⟨-, hc2⟩ := hcD
     constructor
-    · rw [mul_mem_iff_of_relIndex_two d.hPi hnN hcN]
+    · rw [mul_mem_iff_relIndex_two d.hPi hnN hcN]
       rw [(d.hswap n hnN).1] at hc2 ⊢
       constructor <;> intro h <;> tauto
-    · rw [mul_mem_iff_of_relIndex_two d.hPi' hnN hcN]
+    · rw [mul_mem_iff_relIndex_two d.hPi' hnN hcN]
       rw [(d.hswap n hnN).2] at hc2 ⊢
       constructor <;> intro h <;> tauto
 

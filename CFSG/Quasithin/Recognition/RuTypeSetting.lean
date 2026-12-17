@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -60,17 +62,9 @@ theorem nonempty_ruData {G : Type*} [Group G] (h : IsTypeRu G) : Nonempty (RuDat
   exact ⟨⟨L, T, h1, h2, θ, hθs, hθk, ψV, hψV, χ, hχk, hχt, hχs, hχe, σ5, hσs, hσk, φ, hφs, hφk,
     ψU, hψs, hψk, hψe⟩⟩
 
-theorem card_subgroupOf_of_le {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 namespace RuData
 
 variable (R : RuData G)
-
-theorem card_SL3 : Nat.card SL(3, ZMod 2) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three]
 
 theorem card_F4sq : Nat.card (Multiplicative (Fin 2 → F4)) = 16 := by
   rw [Nat.card_eq_fintype_card]
@@ -115,13 +109,13 @@ theorem card_S : Nat.card (ruS R.L) = 2 ^ 11 := by
         right_inv := fun A => rfl }
   rw [hrange, R.χ_ker] at hker
   have hV : Nat.card ((ruV R.L).subgroupOf (ruS R.L)) = 8 := by
-    rw [card_subgroupOf_of_le (show ruV R.L ≤ ruS R.L from inf_le_left), R.card_V]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq (show ruV R.L ≤ ruS R.L from inf_le_left), R.card_V]
   rw [hV] at hker
   omega
 
 theorem card_L : Nat.card R.L = 2 ^ 11 * 168 := by
   have h := Subgroup.card_ker_mul_card_of_surjective R.θ_surj
-  rw [R.θ_ker, card_SL3, card_subgroupOf_of_le (pCoreOf_le 2 R.L), R.card_S] at h
+  rw [R.θ_ker, E9P2.FinL3.card_sl3, GH74.GLS.TwoThin.card_subgroupOf_eq (pCoreOf_le 2 R.L), R.card_S] at h
   omega
 
 theorem S_le_L : ruS R.L ≤ R.L := pCoreOf_le 2 R.L
@@ -248,8 +242,8 @@ theorem card_θTL : Nat.card ((R.TL.subgroupOf R.L).map R.θ) = 8 := by
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact R.S_le_TL hx
-  rw [inf_eq_left.mpr hker, h1, R.θ_ker, card_subgroupOf_of_le inf_le_right, R.card_TL,
-    card_subgroupOf_of_le R.S_le_L, R.card_S] at h2
+  rw [inf_eq_left.mpr hker, h1, R.θ_ker, GH74.GLS.TwoThin.card_subgroupOf_eq inf_le_right, R.card_TL,
+    GH74.GLS.TwoThin.card_subgroupOf_eq R.S_le_L, R.card_S] at h2
   omega
 
 omit [Finite G] in
@@ -334,7 +328,7 @@ theorem Z_eq_CVTL : ruZ R.T = R.CVTL :=
 
 theorem card_U : Nat.card (ruU R.L R.T) = 32 := by
   have h := Subgroup.card_ker_mul_card_of_surjective R.ψU_surj
-  rw [R.ψU_ker, card_subgroupOf_of_le R.two.Z_le_U, R.card_Z, card_F4sq] at h
+  rw [R.ψU_ker, GH74.GLS.TwoThin.card_subgroupOf_eq R.two.Z_le_U, R.card_Z, card_F4sq] at h
   omega
 
 theorem card_Q : Nat.card (ruQ R.T) = 2 ^ 11 := by
@@ -344,7 +338,7 @@ theorem card_Q : Nat.card (ruQ R.T) = 2 ^ 11 := by
 
 theorem card_H : Nat.card (ruH R.T) = 2 ^ 11 * 120 := by
   have h := Subgroup.card_ker_mul_card_of_surjective R.σ5_surj
-  rw [R.σ5_ker, card_subgroupOf_of_le (pCoreOf_le 2 _), R.card_Q] at h
+  rw [R.σ5_ker, GH74.GLS.TwoThin.card_subgroupOf_eq (pCoreOf_le 2 _), R.card_Q] at h
   rw [← h, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
   rfl
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.AS16.E2.Small
 public import CFSG.GH74.AS16.E2.Data
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +56,7 @@ theorem Cfg.false_of_smallTable (h : Cfg G T z L) (hZ : center ↥L = ⊥)
   CFSG.GH74.AS16.E2.false_of_small h.hyp.simple h.hyp.nonabelian h.pair.orderOf_eq
     h.pair.mem_sylow h.pair.central
     (fun _ hl => Subgroup.mem_centralizer_singleton_iff.1 (h.pair.isComp.1 hl))
-    (h.decomp_of_inner hZ hinn) (center_trivial hZ) hcyc hB
+    (h.decomp_of_inner hZ hinn) (eq_one_of_mem_centralizer_of_center_eq_bot hZ) hcyc hB
 
 end Cfg
 

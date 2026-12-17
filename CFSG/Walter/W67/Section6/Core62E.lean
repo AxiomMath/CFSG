@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Bender1970.S3.Involution
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,11 +25,6 @@ theorem comm_of_mem_zpowers (hyC : y₀ ∈ Subgroup.centralizer (S : Set G)) {c
   have : Subgroup.zpowers y₀ ≤ Subgroup.centralizer (S : Set G) := Subgroup.zpowers_le.mpr hyC
   exact (Subgroup.mem_centralizer_iff.mp (this hc) s hs).symm
 
-theorem pow_eq_one_of_mem_zpowers (hyr : y₀ ^ r = 1) {c : G} (hc : c ∈ Subgroup.zpowers y₀) :
-    c ^ r = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyr, one_zpow]
-
 theorem one : IsT S y₀ r 1 :=
   ⟨S.one_mem, one_pow r, fun s _ => by
     rw [mul_one, mul_inv_cancel, inv_one, mul_one]
@@ -48,7 +44,7 @@ theorem mul (hyC : y₀ ∈ Subgroup.centralizer (S : Set G)) (hyr : y₀ ^ r = 
     have e : r * (r - 1) / 2 = r * m := by
       rw [show r - 1 = 2 * m by omega, ← mul_assoc, mul_comm r 2, mul_assoc,
         Nat.mul_div_cancel_left _ (by norm_num)]
-    have hc' : ⁅t₂, t₁⁆ ^ r = 1 := pow_eq_one_of_mem_zpowers hyr hc
+    have hc' : ⁅t₂, t₁⁆ ^ r = 1 := zpowers_pow_eq_one hyr hc
     rw [e, pow_mul, hc', one_pow]
   · have e : s * (t₁ * t₂) * s⁻¹ * (t₁ * t₂)⁻¹ =
         (s * t₁ * s⁻¹ * t₁⁻¹) * (t₁ * (s * t₂ * s⁻¹ * t₂⁻¹) * t₁⁻¹) := by group
@@ -119,7 +115,7 @@ theorem comm_of_inv (hyC : y₀ ∈ Subgroup.centralizer (S : Set G)) (hyr : y�
     calc c * c = c * (J * c * J⁻¹) := by rw [h1]
       _ = 1 := by rw [h2, mul_inv_cancel]
   have hc1 : c = 1 := by
-    have hcr := pow_eq_one_of_mem_zpowers hyr hcY
+    have hcr := zpowers_pow_eq_one hyr hcY
     have hd : orderOf c ∣ Nat.gcd 2 r := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hc2)
       (orderOf_dvd_of_pow_eq_one hcr)
     rw [Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr hr), Nat.dvd_one,

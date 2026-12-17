@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeSwap
 import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFSimple
 public import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.LieType.Universal.Symplectic
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem quotient_center_of_isSp4 {X : Type} [Group X] {k : ℕ} (hX : IsSp4 X k)
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk2
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hperfSp : Group.IsPerfect ↥(StatedSp 2 K) :=
     (CFSG.LieType.Universal.Symplectic.isQuasisimple 2 K (by norm_num)
       (Or.inl (Or.inr h4))).1
@@ -50,7 +51,7 @@ theorem quotient_center_of_isSp4 {X : Type} [Group X] {k : ℕ} (hX : IsSp4 X k)
     have := hperfSp
     exact inferInstance
   have hY : IsSimpleGroup (StatedProj (StatedSp 2 K)) := by
-    have : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+    have : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
     exact e.symm.isSimpleGroup
   have hcard : Nat.card (StatedProj (StatedSp 2 K)) = ordBC 2 (2 ^ k) := by
     rw [← Nat.card_congr e.toEquiv]
@@ -67,7 +68,7 @@ theorem quotient_center_of_isSpn_six {X : Type} [Group X] {k : ℕ} (hX : IsSpn 
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hY : IsSimpleGroup ↥(StatedSp 3 K) :=
     CFSG.SeitzReduction.SymplecticPilot.isSimpleGroup_statedSp_of_four_le (K := K) (n := 3)
       h4 (by norm_num)
@@ -76,7 +77,7 @@ theorem quotient_center_of_isSpn_six {X : Type} [Group X] {k : ℕ} (hX : IsSpn 
       (Or.inl (Or.inr h4))).1
   have hgcd : Nat.gcd 2 (2 ^ k - 1) = 1 :=
     Nat.coprime_two_left.mpr (by
-      simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := k) (n := 1)
+      simpa using odd_pow_sub_one_two_pow (n := k) (j := 1)
         (by omega) le_rfl)
   have hcard : Nat.card ↥(StatedSp 3 K) = ordBC 3 (2 ^ k) := by
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hKcard, ordBC, hgcd,
@@ -88,14 +89,14 @@ theorem quotient_center_of_isSUn_four {X : Type} [Group X] {a : ℕ} (hX : IsSUn
     IsSimpleGroup (X ⧸ center X) ∧ Nat.card (X ⧸ center X) = ordTwistedA 3 (2 ^ a) := by
   obtain ⟨K, hK, hKfin, hKcard, ⟨e₀⟩⟩ := hX
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := a * 2) (by
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := a * 2) (by
       rw [hKcard, pow_mul])
   have hadm : StatedLieAdmissible .PSU 4 2 a :=
     ⟨Nat.prime_two, by omega, by norm_num, by simp⟩
   have hmodel : StatedClassicalModel (StatedProj (StatedSU 4 (2 ^ a) K)) .PSU 4 2 a :=
     ⟨hadm, K, hK, hKfin, hKcard, ⟨MulEquiv.refl _⟩⟩
   have hY : IsSimpleGroup (StatedProj (StatedSU 4 (2 ^ a) K)) :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
   have hperfSU : Group.IsPerfect ↥(StatedSU 4 (2 ^ a) K) :=
     CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hKcard (by norm_num) (by simp)
   have hperf : Group.IsPerfect (StatedProj (StatedSU 4 (2 ^ a) K)) := by

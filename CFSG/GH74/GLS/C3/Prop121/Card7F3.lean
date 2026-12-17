@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.C3.Prop121.Card7F3Inputs
 public meta import CFSG.GH74.GLS.C3.Prop121.Card7F3Inputs
 public import Certificates.Certificate5076
 public import Certificates.Certificate5077
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -35,26 +37,26 @@ theorem powB_iff {N : ℕ} {g x : F7} : powB N g x = true ↔ ∃ n < N, g ^ n =
 
 theorem chk_pow12 :
     ∀ p ∈ PL, (p.1 * p.2) ^ 12 = 1 :=
-  Certificates.certificate5077.1
+  CertificateChecks.Batch5077.facts.1
 
 theorem chk_rz :
     PL.countP (fun p => powB 12 (p.1 * p.2) x0F) = 27 :=
-  Certificates.certificate5077.2.1
+  CertificateChecks.Batch5077.facts.2.1
 
 theorem chk_N96 :
     (CYL f0).countP (fun b => decide (ccardB f0 b = 96)) = 3 :=
-  Certificates.certificate5077.2.2.1
+  CertificateChecks.Batch5077.facts.2.2.1
 
 theorem chk_N48 :
     (CYL f0).countP (fun b => decide (ccardB f0 b = 48)) = 6 :=
-  Certificates.certificate5077.2.2.2.1
+  CertificateChecks.Batch5077.facts.2.2.2.1
 
 theorem chk_Yvals :
     ∀ b ∈ CYL f0, ccardB f0 b = 96 ∨ ccardB f0 b = 48 :=
-  Certificates.certificate5077.2.2.2.2.1
+  CertificateChecks.Batch5077.facts.2.2.2.2.1
 
 theorem chk_c33 : ∀ b ∈ CYL g0, ccardB g0 b = 12 :=
-  Certificates.certificate5077.2.2.2.2.2
+  CertificateChecks.Batch5077.facts.2.2.2.2.2
 
 theorem F7_rz :
     Nat.card {p : F7 × F7 // p.1 * f0 = f0 * p.1 ∧ p.2 * f0 = f0 * p.2 ∧ XF p.1 ∧
@@ -101,7 +103,7 @@ theorem F7_c33 :
   rw [← ccard_conj k f b, hk]
   have h1 : (k * b * k⁻¹) * g0 = g0 * (k * b * k⁻¹) := by
     rw [← hk]
-    exact (commute_conj_iff k b f).2 hbf
+    exact (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff k b f).2 hbf
   have h2 : YF (k * b * k⁻¹) := (yf_conj_iff k b).2 hb
   rw [ccard_eq_ccardB]
   exact chk_c33 _ (mem_CYL.2 ⟨h1, h2⟩)

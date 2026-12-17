@@ -172,21 +172,21 @@ private theorem cycle_factor_action_ne_one_of_centralizing_involution
     {X : Type} [Fintype X] [DecidableEq X]
     (u t : Equiv.Perm X)
     (huOrder : orderOf u = 3)
-    (huSupport : u.support.card = 18)
+    (huSupport : u.supportFinset.card = 18)
     (htOrder : orderOf t = 2)
     (hcomm : Commute u t)
     (hfix : ∀ x : X, u x = x → t x = x) :
-    let uSupport : Equiv.Perm u.support :=
-      u.subtypePerm (fun _ => u.apply_mem_support)
-    let tSupport : Equiv.Perm u.support :=
+    let uSupport : Equiv.Perm u.supportFinset :=
+      u.subtypePerm (fun _ => u.apply_mem_supportFinset)
+    let tSupport : Equiv.Perm u.supportFinset :=
       t.subtypePerm
         (fun x =>
-          Equiv.Perm.mem_support_iff_of_commute
+          Equiv.Perm.mem_supportFinset_iff_of_commute
             hcomm.symm x)
     let tCentral :
         Subgroup.centralizer
           ({uSupport} :
-            Set (Equiv.Perm u.support)) :=
+            Set (Equiv.Perm u.supportFinset)) :=
       ⟨tSupport, by
         rw [Subgroup.mem_centralizer_singleton_iff]
         apply Equiv.ext
@@ -199,13 +199,13 @@ private theorem cycle_factor_action_ne_one_of_centralizing_involution
   classical
   dsimp
   have hinvariant :
-      ∀ x : X, t x ∈ u.support ↔ x ∈ u.support :=
+      ∀ x : X, t x ∈ u.supportFinset ↔ x ∈ u.supportFinset :=
     fun x =>
-      Equiv.Perm.mem_support_iff_of_commute
+      Equiv.Perm.mem_supportFinset_iff_of_commute
         hcomm.symm x
-  let uSupport : Equiv.Perm u.support :=
-    u.subtypePerm (fun _ => u.apply_mem_support)
-  let tSupport : Equiv.Perm u.support :=
+  let uSupport : Equiv.Perm u.supportFinset :=
+    u.subtypePerm (fun _ => u.apply_mem_supportFinset)
+  let tSupport : Equiv.Perm u.supportFinset :=
     t.subtypePerm hinvariant
   have htSquare : t ^ 2 = 1 := by
     rw [← htOrder]
@@ -218,19 +218,19 @@ private theorem cycle_factor_action_ne_one_of_centralizing_involution
   have htSupportNe : tSupport ≠ 1 := by
     intro htOne
     have htFixSupport :
-        ∀ x ∈ u.support, t x = x := by
+        ∀ x ∈ u.supportFinset, t x = x := by
       intro x hx
       have happ :=
         congrFun
           (congrArg DFunLike.coe htOne)
-          (⟨x, hx⟩ : u.support)
+          (⟨x, hx⟩ : u.supportFinset)
       exact congrArg Subtype.val happ
     have htOne' : t = 1 := by
       ext x
-      by_cases hx : x ∈ u.support
+      by_cases hx : x ∈ u.supportFinset
       · exact htFixSupport x hx
       · exact hfix x
-          (Equiv.Perm.notMem_support.mp hx)
+          (Equiv.Perm.notMem_supportFinset_iff.mp hx)
     rw [htOne', orderOf_one] at htOrder
     norm_num at htOrder
   have htSupportOrder :
@@ -246,7 +246,7 @@ private theorem cycle_factor_action_ne_one_of_centralizing_involution
   let tCentral :
       Subgroup.centralizer
         ({uSupport} :
-          Set (Equiv.Perm u.support)) :=
+          Set (Equiv.Perm u.supportFinset)) :=
     ⟨tSupport, by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hcommSupport⟩
@@ -254,7 +254,7 @@ private theorem cycle_factor_action_ne_one_of_centralizing_involution
   let χ :
       Subgroup.centralizer
           ({uSupport} :
-            Set (Equiv.Perm u.support)) →*
+            Set (Equiv.Perm u.supportFinset)) →*
         Equiv.Perm uSupport.cycleFactorsFinset :=
     Equiv.Perm.OnCycleFactors.toPermHom uSupport
   let z : χ.ker :=
@@ -286,14 +286,14 @@ private theorem cycle_factor_action_ne_one_of_centralizing_involution
   have huSupportExtend :
       Equiv.Perm.ofSubtype uSupport = u :=
     Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => u.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => u.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have huSupportCycleType :
       uSupport.cycleType = u.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       huSupportExtend]
   have hsupportTypeCard :
-      Fintype.card u.support = 18 := by
+      Fintype.card u.supportFinset = 18 := by
     rw [Fintype.card_coe, huSupport]
   have hKernelCard :
       Nat.card
@@ -330,16 +330,16 @@ theorem cycle_factor_kernel_card_of_order_three_support_eighteen
     {X : Type} [Fintype X] [DecidableEq X]
     (u : Equiv.Perm X)
     (huOrder : orderOf u = 3)
-    (huSupport : u.support.card = 18) :
-    let uSupport : Equiv.Perm u.support :=
-      u.subtypePerm (fun _ => u.apply_mem_support)
+    (huSupport : u.supportFinset.card = 18) :
+    let uSupport : Equiv.Perm u.supportFinset :=
+      u.subtypePerm (fun _ => u.apply_mem_supportFinset)
     Nat.card
         (Equiv.Perm.OnCycleFactors.toPermHom
           uSupport).ker = 729 := by
   classical
   dsimp
-  let uSupport : Equiv.Perm u.support :=
-    u.subtypePerm (fun _ => u.apply_mem_support)
+  let uSupport : Equiv.Perm u.supportFinset :=
+    u.subtypePerm (fun _ => u.apply_mem_supportFinset)
   obtain ⟨m, hm⟩ :=
     Equiv.Perm.cycleType_prime_order
       (by rw [huOrder]; norm_num)
@@ -354,14 +354,14 @@ theorem cycle_factor_kernel_card_of_order_three_support_eighteen
   have huSupportExtend :
       Equiv.Perm.ofSubtype uSupport = u :=
     Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => u.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => u.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have huSupportCycleType :
       uSupport.cycleType = u.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       huSupportExtend]
   have hsupportTypeCard :
-      Fintype.card u.support = 18 := by
+      Fintype.card u.supportFinset = 18 := by
     rw [Fintype.card_coe, huSupport]
   have hRangeCard :
       Fintype.card
@@ -465,7 +465,7 @@ theorem centralizer_cycle_range_small_of_kernel_involution
         (MulAction.fixedPoints R X)).ker)
     (hrOrder : orderOf r = 3)
     (hrSupport :
-      ((r : P) : Equiv.Perm X).support.card = 18)
+      ((r : P) : Equiv.Perm X).supportFinset.card = 18)
     (htOrder : orderOf t = 2)
     (hcentral :
       MulAut.conj
@@ -491,8 +491,8 @@ theorem centralizer_cycle_range_small_of_kernel_involution
   let ρC : C →* Equiv.Perm F :=
     ρ.comp C.subtype
   let g : Equiv.Perm X := (r : P)
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   let cycleMap :
       C →* Equiv.Perm gSupport.cycleFactorsFinset :=
     FiveTransitive.NormalizerGoursat.centralizerCycleMap
@@ -615,7 +615,7 @@ theorem centralizer_cycle_range_small_of_kernel_involution
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgOrder,
-    show g.support.card = 18 by
+    show g.supportFinset.card = 18 by
       simpa only [g] using hrSupport] at hsum
   have hmSix : m + 1 = 6 := by omega
   have hgCycleType :
@@ -625,8 +625,8 @@ theorem centralizer_cycle_range_small_of_kernel_involution
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g :=
     Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,

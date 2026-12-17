@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcE6Two5
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcE6Two4
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonE6Holds
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -35,32 +38,6 @@ private theorem e6TwoOrtho3_mem_a5LeviRoots (i : Fin 3) :
   refine ⟨hroot, ?_⟩
   fin_cases i <;> rfl
 
-private theorem adjoint_rootGroup_eq_subgroupOf_e6 {K : Type} [Field K] [Finite K]
-    {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) :
-    CFSG.LieType.Steinberg.Adjoint.rootGroup (rootOperatorFamily .E6) K γ =
-      (rootSubgroup .E6 K γ).subgroupOf (adjointGroup .E6 K) := by
-  have hmap := CFSG.SeitzReduction.E6Pilot.map_subtype_rootGroup_E6 (K := K) hγ
-  change (CFSG.LieType.Steinberg.Adjoint.rootGroup (rootOperatorFamily .E6) K γ).map
-      (adjointGroup .E6 K).subtype = rootSubgroup .E6 K γ at hmap
-  ext g
-  constructor
-  · intro hg
-    rw [Subgroup.mem_subgroupOf]
-    have hmem : (g : ModGL .E6 K) ∈
-        (CFSG.LieType.Steinberg.Adjoint.rootGroup (rootOperatorFamily .E6) K γ).map
-          (adjointGroup .E6 K).subtype := ⟨g, hg, rfl⟩
-    rwa [hmap] at hmem
-  · intro hg
-    rw [Subgroup.mem_subgroupOf] at hg
-    have hmem : (g : ModGL .E6 K) ∈
-        (CFSG.LieType.Steinberg.Adjoint.rootGroup (rootOperatorFamily .E6) K γ).map
-          (adjointGroup .E6 K).subtype := by
-      rw [hmap]
-      exact hg
-    obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.mp hmem
-    have hygg : y = g := Subtype.ext hyg
-    simpa [hygg] using hy
-
 
 section CenterAvoidance
 
@@ -85,7 +62,7 @@ private theorem inf_center_sup_three_ranges_eq_bot
     intro a ha b hb
     obtain ⟨b0, rfl⟩ := hb
     obtain ⟨a0, ha0, a1, ha1, rfl⟩ :=
-      CFSG.Quasithin.G8.mem_sup_of_commute hcomm01R ha
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm01R ha
     obtain ⟨x0, rfl⟩ := ha0
     obtain ⟨x1, rfl⟩ := ha1
     calc (φ0 x0 * φ1 x1) * φ2 b0 = φ0 x0 * (φ1 x1 * φ2 b0) := by group
@@ -94,9 +71,9 @@ private theorem inf_center_sup_three_ranges_eq_bot
       _ = (φ2 b0 * φ0 x0) * φ1 x1 := by rw [hcomm02 x0 b0]
       _ = φ2 b0 * (φ0 x0 * φ1 x1) := by group
   obtain ⟨w, hw, a2, ha2, hzeq⟩ :=
-    CFSG.Quasithin.G8.mem_sup_of_commute hcommR01R2 hzP
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommR01R2 hzP
   obtain ⟨a0, ha0, a1, ha1, hweq⟩ :=
-    CFSG.Quasithin.G8.mem_sup_of_commute hcomm01R hw
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm01R hw
   obtain ⟨x0, rfl⟩ := ha0
   obtain ⟨x1, rfl⟩ := ha1
   obtain ⟨x2, rfl⟩ := ha2
@@ -268,7 +245,7 @@ private theorem e6TwoFData_body :
   have hGcentL : G ≤ Subgroup.centralizer (L : Set ↥(e6Data_valid.minGroup F)) :=
     hGP.trans hPcent
   have hZSL2 : Subgroup.center (SL(2, F)) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.SL2Char2.center_eq_bot F
+    center_sl_eq_bot F
   have hPcenter : P ⊓ Subgroup.center ↥(e6Data_valid.minGroup F) = ⊥ := by
     dsimp [P]
     exact inf_center_sup_three_ranges_eq_bot (ρ 0) (ρ 1) (ρ 2)
@@ -297,10 +274,10 @@ private theorem e6TwoFData_body :
       refine sup_le ?_ ?_
       · rw [adjoint_rootGroup_eq_subgroupOf_e6 (hroot i)]
         simpa [a5Levi] using Subgroup.subgroupOf_mono (adjointGroup .E6 F)
-          (rootSubgroup_le_rootSpan (S := a5LeviRoots) hmem)
+          (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (S := a5LeviRoots) hmem)
       · rw [adjoint_rootGroup_eq_subgroupOf_e6 (IsRoot.neg (hroot i))]
         simpa [a5Levi] using Subgroup.subgroupOf_mono (adjointGroup .E6 F)
-          (rootSubgroup_le_rootSpan (S := a5LeviRoots) hnegmem)
+          (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (S := a5LeviRoots) hnegmem)
     exact hmapRank (Subgroup.mem_map_of_mem (e6Isogeny F) (hρmem i c))
   have hGN : G ≤ (a5Levi F).comap (e6Isogeny F) := hGle _ hyA5
   have hGmapLe : G.map (e6Isogeny F) ≤ a5Levi F := by

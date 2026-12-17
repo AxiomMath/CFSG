@@ -4,6 +4,11 @@ public import CFSG.CGT.PushingUpLit.CGT6.Nine7Amb
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Inv
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma38
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionRankOne
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Foundations.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -33,10 +38,10 @@ theorem ConjCl_eq_of_mem {A B : Subgroup G} (hB : B ∈ ConjCl A) : ConjCl B = C
   ext C
   constructor
   · rintro ⟨g, rfl⟩
-    exact ⟨x * g, CFSG.GroupTheory.conjugate_conjugate A x g⟩
+    exact ⟨x * g, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul A x g⟩
   · rintro ⟨y, rfl⟩
     refine ⟨x⁻¹ * y, ?_⟩
-    rw [CFSG.GroupTheory.conjugate_conjugate, mul_inv_cancel_left]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_left]
 
 omit [Finite G] in
 theorem Dgrp_base_change {A B B' : Subgroup G} (hB : B ∈ ConjCl A) : Dgrp B B' = Dgrp A B' := by
@@ -103,7 +108,7 @@ theorem two_le_pRank_of_no_central_involution {A : Subgroup G} (hA : QS A)
       (by rw [MonoidHom.ker_id]; exact bot_le) hrank
   refine hnc c hcA hc2 (Subgroup.mem_centralizer_iff.2 fun x hx => ?_)
   have hx2 : orderOf (x * c * x⁻¹) = 2 := by
-    have := orderOf_conjugate_elt c x⁻¹
+    have := GF2Type.CenterFour.orderOf_conj_eq' c x⁻¹
     rw [inv_inv] at this
     rw [this, hc2]
   have hmem : x * c * x⁻¹ ∈ A := A.mul_mem (A.mul_mem hx hcA) (A.inv_mem hx)
@@ -158,7 +163,7 @@ theorem conjugate_Xrest_le {A : Subgroup G} (hs : Setting A) {v : G}
     intro h
     apply hB.2
     have h2 : conjugate (conjugate B v) v⁻¹ = conjugate A v⁻¹ := by rw [h]
-    rw [conjugate_conjugate_inv,
+    rw [Quasithin.H13.conjugate_conjugate_inv',
       conjugate_eq_of_mem_normalizer ((Subgroup.normalizer (A : Set G)).inv_mem hvA)] at h2
     exact h2
   exact le_Xrest hBc hne
@@ -167,8 +172,8 @@ theorem mem_normalizer_Xrest {A : Subgroup G} (hs : Setting A) {v : G}
     (hvA : v ∈ Subgroup.normalizer (A : Set G))
     (hvD : v ∈ Subgroup.normalizer (Dgrp A A : Set G)) :
     v ∈ Subgroup.normalizer (Xrest A : Set G) :=
-  mem_normalizer_of_conjugate_eq
-    (Subgroup.eq_of_le_of_card_ge (conjugate_Xrest_le hs hvA hvD) (by rw [card_conjugate]))
+  Glue.mem_normalizer_of_conjugate_eq'
+    (Subgroup.eq_of_le_of_card_ge (conjugate_Xrest_le hs hvA hvD) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]))
 
 end Xrest
 
@@ -184,7 +189,7 @@ theorem commutator_zpowers_le_sup_conjugate (L : Subgroup G) {w : G} (hw : order
   refine CFSG.ComponentClassification.AschbacherComponentAction.cyclic_involution_commutator_le
     L _ w hww fun x hx => ?_
   have hmem : w * x⁻¹ * w⁻¹ ∈ conjugate L w := by
-    rw [mem_conjugate]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : w * (w * x⁻¹ * w⁻¹) * w⁻¹ = x⁻¹ := by
       rw [hwi]
       calc w * (w * x⁻¹ * w) * w = (w * w) * x⁻¹ * (w * w) := by group
@@ -214,13 +219,13 @@ theorem lemma8_caseZ {A : Subgroup G} (hs : Setting A) (g : G)
   have hB₁c : IsCompIn B₁ H' := isCompIn_conjugate_normalizer hs g
   have hAt : A ≤ Subgroup.centralizer ({t} : Set G) := by
     intro x hx
-    rw [mem_centralizer_single]
+    rw [sixK_mem_cent_iff]
     exact (Subgroup.mem_centralizer_iff.1 htc x hx).symm
   have hAcomp : IsCompIn A (H' ⊓ Subgroup.centralizer ({t} : Set G)) :=
     isCompIn_inf_centralizer hs.qs hs.star hAg ht2 hAt
   rcases lemma_2_7_two_amb (hAg htA) ht2 hAcomp hB₁c (hs.glaub B₁ hB₁) with h | h | ⟨hne, hle⟩
   · exact Or.inr h
-  · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [card_conjugate]))
+  · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]))
   · exfalso
     have htsup : t ∈ B₁ ⊔ conjugate B₁ t :=
       commutator_zpowers_le_sup_conjugate B₁ ht2 (hle htA)
@@ -228,11 +233,11 @@ theorem lemma8_caseZ {A : Subgroup G} (hs : Setting A) (g : G)
       have := hB₁c.cj t
       rwa [conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer (hAg htA))] at this
     have hcomm : ⁅B₁, conjugate B₁ t⁆ = ⊥ := commute_of_isCompIn_ne hB₁c hct (Ne.symm hne)
-    obtain ⟨l, hl, l', hl', hll'⟩ := (mem_sup_iff_of_comm hcomm).1 htsup
+    obtain ⟨l, hl, l', hl', hll'⟩ := (mem_sup_of_commutator_eq_bot hcomm).1 htsup
     have hle2 : B₁ ≤ conjugate B₁ t := by
       intro z hz
-      rw [mem_conjugate]
-      have h1 : l' * z = z * l' := (mul_comm_of_commutator_eq_bot hcomm hz hl').symm
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+      have h1 : l' * z = z * l' := (comm_of_commutator_eq_bot hcomm hz hl').symm
       have e : t * z * t⁻¹ = l * z * l⁻¹ := by
         rw [← hll']
         calc l * l' * z * (l * l')⁻¹ = l * (l' * z) * l'⁻¹ * l⁻¹ := by group
@@ -240,7 +245,7 @@ theorem lemma8_caseZ {A : Subgroup G} (hs : Setting A) (g : G)
           _ = l * z * l⁻¹ := by group
       rw [e]
       exact B₁.mul_mem (B₁.mul_mem hl hz) (B₁.inv_mem hl)
-    exact hne (Subgroup.eq_of_le_of_card_ge hle2 (by rw [card_conjugate])).symm
+    exact hne (Subgroup.eq_of_le_of_card_ge hle2 (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])).symm
 
 
 theorem exists_V {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGroupFacts) (g : G)
@@ -285,7 +290,7 @@ theorem exists_V {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGroupFac
       by_contra hcon
       push Not at hcon
       exact hUN fun x hx => hcon x hx
-    have hmoved : conjugate B₁ u ≠ B₁ := fun h => hu (mem_normalizer_of_conjugate_eq h)
+    have hmoved : conjugate B₁ u ≠ B₁ := fun h => hu (Glue.mem_normalizer_of_conjugate_eq' h)
     have hB₁M : B₁ ≤ Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (Dgrp A A : Set G) :=
       lemma_2_8_amb (hUA.trans hAg) hU hB₁c huU hmoved hUC
     exact ⟨conjugate U g, hUgB, (hUgB.trans hB₁M).trans inf_le_left,
@@ -318,7 +323,7 @@ theorem exists_W {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGroupFac
   have hB₁ : conjugate A g ∈ ConjCl A := ConjCl.cj (mem_ConjCl_self A) g
   have hB₂g : conjugate B₂ g ∈ ConjCl A := ConjCl.cj hB₂ g
   have hcommg : ⁅conjugate A g, conjugate B₂ g⁆ = ⊥ := by
-    rw [conjugate_commutator, hcomm, conjugate_bot]
+    rw [conjugate_commutator, hcomm, FooteLit.conjugate_bot]
   have hCv : ∀ v ∈ V, v ≠ 1 → Subgroup.centralizer ({v} : Set G) ≤
       Subgroup.normalizer (conjugate (Dgrp A A) g : Set G) := by
     intro v hv hv1
@@ -350,13 +355,13 @@ theorem lemma8_caseNZ {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGro
     have hw2 : orderOf w = 2 := fourGroup_orderOf hW hw hw1
     have hAw : A ≤ Subgroup.centralizer ({w} : Set G) := by
       intro x hx
-      rw [mem_centralizer_single]
+      rw [sixK_mem_cent_iff]
       exact (Subgroup.mem_centralizer_iff.1 (hWC hw) x hx).symm
     have hcomp : IsCompIn A (H' ⊓ Subgroup.centralizer ({w} : Set G)) :=
       isCompIn_inf_centralizer hs.qs hs.star hAg hw2 hAw
     rcases lemma_2_7_two_amb (hWH hw) hw2 hcomp hB₁c (hs.glaub B₁ hB₁) with h | h | ⟨hne', hle⟩
     · exact absurd h hnb
-    · exact absurd (Subgroup.eq_of_le_of_card_ge h (by rw [card_conjugate])) hne
+    · exact absurd (Subgroup.eq_of_le_of_card_ge h (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])) hne
     · exact ⟨hne', hle.trans (commutator_zpowers_le_sup_conjugate B₁ hw2)⟩
   obtain ⟨w₁, hw₁, w₂, hw₂, hw₁1, hw₂1, hw₁₂, hw₁₂'⟩ := fourGroup_exists_three hW
   obtain ⟨hc₁, hA₁⟩ := hthird w₁ hw₁ hw₁1
@@ -365,8 +370,8 @@ theorem lemma8_caseNZ {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGro
   have hc₁₂ : conjugate B₁ w₁ ≠ conjugate B₁ w₂ := by
     intro h
     apply (hthird (w₁ * w₂) (W.mul_mem hw₁ hw₂) hw₁₂').1
-    rw [← CFSG.GroupTheory.conjugate_conjugate, h, CFSG.GroupTheory.conjugate_conjugate, hw₂w₂,
-      conjugate_one]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hw₂w₂,
+      OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   have hcomp₁ : IsCompIn (conjugate B₁ w₁) H' := by
     have := hB₁c.cj w₁
     rwa [conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer (hWH hw₁))] at this
@@ -387,14 +392,14 @@ theorem lemma8_caseNZ {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGro
     · intro z hz d hd
       have hzC : L₀ ⊔ L₁ ≤ Subgroup.centralizer ({z} : Set G) := by
         refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-        · rw [mem_centralizer_single]
+        · rw [sixK_mem_cent_iff]
           exact (Subgroup.mem_centralizer_iff.1 hz.2 x hx).symm
-        · rw [mem_centralizer_single]
+        · rw [sixK_mem_cent_iff]
           exact (Subgroup.mem_centralizer_iff.1 hz.1.2 x hx).symm
-      exact mem_centralizer_single.1 (hzC hd)
+      exact sixK_mem_cent_iff.1 (hzC hd)
     · intro a ha
-      obtain ⟨x, hx, y, hy, hxy⟩ := (mem_sup_iff_of_comm hc01).1 (hA₁ ha)
-      obtain ⟨x', hx', y', hy', hxy'⟩ := (mem_sup_iff_of_comm hc02).1 (hA₂ ha)
+      obtain ⟨x, hx, y, hy, hxy⟩ := (mem_sup_of_commutator_eq_bot hc01).1 (hA₁ ha)
+      obtain ⟨x', hx', y', hy', hxy'⟩ := (mem_sup_of_commutator_eq_bot hc02).1 (hA₂ ha)
       refine ⟨x, hx, y, ⟨⟨hy, ?_⟩, ?_⟩, hxy.symm⟩
       · refine Subgroup.mem_centralizer_iff.2 fun l hl => ?_
         have hyeq : y = (x⁻¹ * x') * y' := by
@@ -402,8 +407,8 @@ theorem lemma8_caseNZ {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGro
             _ = x⁻¹ * (x' * y') := by rw [hxy, hxy']
             _ = (x⁻¹ * x') * y' := by group
         have h1 : l * (x⁻¹ * x') = (x⁻¹ * x') * l :=
-          (mul_comm_of_commutator_eq_bot hc01 (L₀.mul_mem (L₀.inv_mem hx) hx') hl).symm
-        have h2 : l * y' = y' * l := (mul_comm_of_commutator_eq_bot hc12 hl hy')
+          (comm_of_commutator_eq_bot hc01 (L₀.mul_mem (L₀.inv_mem hx) hx') hl).symm
+        have h2 : l * y' = y' * l := (comm_of_commutator_eq_bot hc12 hl hy')
         rw [hyeq]
         calc l * ((x⁻¹ * x') * y') = (l * (x⁻¹ * x')) * y' := by group
           _ = ((x⁻¹ * x') * l) * y' := by rw [h1]
@@ -411,8 +416,8 @@ theorem lemma8_caseNZ {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGro
           _ = (x⁻¹ * x') * (y' * l) := by rw [h2]
           _ = ((x⁻¹ * x') * y') * l := by group
       · refine Subgroup.mem_centralizer_iff.2 fun l hl => ?_
-        exact mul_comm_of_commutator_eq_bot hc01 hl hy
-  exact hne (Subgroup.eq_of_le_of_card_ge hAL (by rw [card_conjugate]))
+        exact comm_of_commutator_eq_bot hc01 hl hy
+  exact hne (Subgroup.eq_of_le_of_card_ge hAL (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]))
 
 theorem lemma8 {A : Subgroup G} (hs : Setting A) (hK : AschbacherKnownGroupFacts) (g : G)
     (hAg : A ≤ Subgroup.normalizer (conjugate (Dgrp A A) g : Set G)) : Rel A (conjugate A g) := by

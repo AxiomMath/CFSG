@@ -29,7 +29,7 @@ theorem lt_inf_normalizer_of_isPGroup {S T : Subgroup G} (hS : IsPGroup 2 S) (hT
     have : (⟨x, hx⟩ : S) ∈ T.subgroupOf S := by rw [h]; exact Subgroup.mem_top _
     exact this
   have hnc := Group.normalizerCondition_of_isNilpotent (G := S) (T.subgroupOf S) hlt
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨x, hxN, hxT⟩ := exists_mem_notMem_of_lt hnc
   have hxNG : (x : G) ∈ normalizer (T : Set G) := by
     rw [← Subgroup.subgroupOf_normalizer_eq hT] at hxN
     exact Subgroup.mem_subgroupOf.mp hxN
@@ -37,7 +37,7 @@ theorem lt_inf_normalizer_of_isPGroup {S T : Subgroup G} (hS : IsPGroup 2 S) (hT
   have hxnot : (x : G) ∉ T := by
     intro hx
     exact hxT ((Subgroup.mem_subgroupOf).mpr hx)
-  exact (IsConcreteLE.lt_iff_le_and_exists).mpr
+  exact (lt_iff_le_and_exists_mem_notMem).mpr
     ⟨le_inf hT le_normalizer, ⟨(x : G), hxmem, hxnot⟩⟩
 
 theorem twoLayerIn_centralizer_le_of_le {S : Subgroup G} (hS : IsPGroup 2 S) {T : Subgroup G}

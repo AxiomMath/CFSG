@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -64,13 +70,13 @@ theorem e₂_eq : e₂ = e * e₁ := by
 theorem mem_E₀ {x : G} : x ∈ zpowers e ⊔ zpowers e₁ ↔ x = 1 ∨ x = e ∨ x = e₁ ∨ x = e₂ := by
   constructor
   · intro hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute' (A := zpowers e) (B := zpowers e₁)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := zpowers e) (R := zpowers e₁)
       (fun a ha b hb => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact (Commute.zpow_zpow (show Commute e e₁ from hD.c₁) i j).eq) hx
-    rcases (mem_zpowers_of_sq' hD.he2).1 ha with h1 | h1 <;>
-      rcases (mem_zpowers_of_sq' hD.he₁2).1 hb with h2 | h2
+    rcases (mem_zpowers_iff_of_mul_self hD.he2).1 ha with h1 | h1 <;>
+      rcases (mem_zpowers_iff_of_mul_self hD.he₁2).1 hb with h2 | h2
     · left; rw [h1, h2]; simp
     · right; right; left; rw [h1, h2]; simp
     · right; left; rw [h1, h2]; simp
@@ -144,7 +150,7 @@ theorem H_le_normalizer :
       have e : h⁻¹ * (h * x * h⁻¹) * h = x := by group
       rwa [e] at this
   · rw [zpowers_le]
-    apply mem_normalizer_of_invol hD.ht2
+    apply mem_normalizer_of_involution hD.ht2
     intro p hp
     exact hD.t_conj hp
 
@@ -167,7 +173,7 @@ theorem t_ne_one : t ≠ 1 := by
 
 theorem t_normalizes_h : zpowers t ≤ normalizer ((zpowers h : Subgroup G) : Set G) := by
   rw [zpowers_le]
-  apply mem_normalizer_of_invol hD.ht2
+  apply mem_normalizer_of_involution hD.ht2
   intro p hp
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
   have h1 : t * h ^ i * t⁻¹ = (h⁻¹) ^ i := by
@@ -179,7 +185,7 @@ theorem t_normalizes_h : zpowers t ≤ normalizer ((zpowers h : Subgroup G) : Se
 theorem zpowers_h_inf_t : zpowers h ⊓ zpowers t = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
-  rcases (mem_zpowers_of_sq' hD.ht2).1 hx.2 with h1 | h1
+  rcases (mem_zpowers_iff_of_mul_self hD.ht2).1 hx.2 with h1 | h1
   · rw [h1]
     exact one_mem _
   · exfalso
@@ -196,7 +202,7 @@ theorem zpowers_h_inf_t : zpowers h ⊓ zpowers t = ⊥ := by
     exact hD.h_sq_ne (mul_eq_one_iff_eq_inv.2 h3)
 
 theorem card_H : Nat.card ↥(zpowers h ⊔ zpowers t) = 2 * 3 ^ (m + 1) := by
-  have h1 := card_sup_mul_card_inf' (A := zpowers h) (B := zpowers t) hD.t_normalizes_h
+  have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers h) (B := zpowers t) hD.t_normalizes_h
   rw [hD.zpowers_h_inf_t, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hD.hord,
     orderOf_eq_prime (by rw [pow_two]; exact hD.ht2) hD.t_ne_one] at h1
   omega
@@ -207,15 +213,15 @@ theorem card_E₀ : Nat.card ↥(zpowers e ⊔ zpowers e₁) = 4 := by
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_zpow (show Commute e e₁ from hD.c₁) i j).eq
-  have h1 := card_sup_mul_card_inf' (A := zpowers e) (B := zpowers e₁) (le_normalizer_of_commute' hc)
+  have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers e) (B := zpowers e₁) (le_normalizer_of_elementwise_commute hc)
   have hbot : zpowers e ⊓ zpowers e₁ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases (mem_zpowers_of_sq' hD.he2).1 hx.1 with h2 | h2
+    rcases (mem_zpowers_iff_of_mul_self hD.he2).1 hx.1 with h2 | h2
     · rw [h2]
       exact one_mem _
     · exfalso
-      rcases (mem_zpowers_of_sq' hD.he₁2).1 hx.2 with h3 | h3
+      rcases (mem_zpowers_iff_of_mul_self hD.he₁2).1 hx.2 with h3 | h3
       · exact hD.ne₀ (h2.symm.trans h3)
       · exact hD.n₀₁ (h2.symm.trans h3)
   rw [hbot, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
@@ -225,7 +231,7 @@ theorem card_E₀ : Nat.card ↥(zpowers e ⊔ zpowers e₁) = 4 := by
 
 theorem card_Sg (hEH : (zpowers e ⊔ zpowers e₁) ⊓ (zpowers h ⊔ zpowers t) = ⊥) :
     Nat.card ↥((zpowers e ⊔ zpowers e₁) ⊔ (zpowers h ⊔ zpowers t)) = 8 * 3 ^ (m + 1) := by
-  have h1 := card_sup_mul_card_inf' (A := zpowers e ⊔ zpowers e₁) (B := zpowers h ⊔ zpowers t)
+  have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers e ⊔ zpowers e₁) (B := zpowers h ⊔ zpowers t)
     hD.H_le_normalizer
   rw [hEH, Subgroup.card_bot, mul_one, hD.card_E₀, hD.card_H] at h1
   omega
@@ -253,7 +259,7 @@ theorem cent_H {g : G} (hg : g ∈ zpowers h ⊔ zpowers t) (hge : g * e = e * g
   have hE : e ∈ zpowers e ⊔ zpowers e := by exact Subgroup.mem_sup_left (Subgroup.mem_zpowers e)
   have hEe : e ∈ zpowers e ⊔ zpowers e₁ := Subgroup.mem_sup_left (Subgroup.mem_zpowers e)
   have hEe₁ : e₁ ∈ zpowers e ⊔ zpowers e₁ := Subgroup.mem_sup_right (Subgroup.mem_zpowers e₁)
-  obtain ⟨b, hb, a, ha, rfl⟩ := mem_sup_of_le_normalizer' (A := zpowers t) (B := zpowers h)
+  obtain ⟨b, hb, a, ha, rfl⟩ := mem_sup_of_normalizer (A := zpowers t) (B := zpowers h)
     hD.t_normalizes_h (sup_comm (zpowers h) (zpowers t) ▸ hg)
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
   obtain ⟨q, r, hr0, hr3, hi⟩ : ∃ q r : ℤ, 0 ≤ r ∧ r < 3 ∧ i = 3 * q + r :=
@@ -263,7 +269,7 @@ theorem cent_H {g : G} (hg : g ∈ zpowers h ⊔ zpowers t) (hge : g * e = e * g
   have c0 := hD.hzpow_conj hEe q r
   have c1 := hD.hzpow_conj hEe₁ q r
   subst hi
-  rcases (mem_zpowers_of_sq' hD.ht2).1 hb with hb1 | hb1
+  rcases (mem_zpowers_iff_of_mul_self hD.ht2).1 hb with hb1 | hb1
   ·
     subst hb1
     have hconj : h ^ (3 * q + r) * e * (h ^ (3 * q + r))⁻¹ = e := by simpa using hge'
@@ -314,13 +320,13 @@ theorem cent_H {g : G} (hg : g ∈ zpowers h ⊔ zpowers t) (hge : g * e = e * g
 theorem H_normalizes_h3 :
     zpowers h ⊔ zpowers t ≤ normalizer ((zpowers (h ^ 3) : Subgroup G) : Set G) := by
   apply sup_le
-  · apply le_normalizer_of_commute'
+  · apply le_normalizer_of_elementwise_commute
     intro a ha b hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_zpow (show Commute (h ^ 3) h from (Commute.refl h).pow_left 3) i j).eq
   · rw [zpowers_le]
-    apply mem_normalizer_of_invol hD.ht2
+    apply mem_normalizer_of_involution hD.ht2
     intro p hp
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
     have h1 : t * (h ^ 3) ^ i * t⁻¹ = ((h ^ 3)⁻¹) ^ i := by
@@ -351,7 +357,7 @@ theorem iso [Finite G] (hEH : (zpowers e ⊔ zpowers e₁) ⊓ (zpowers h ⊔ zp
   have hHSg : H ≤ Sg := le_sup_right
   have hHN : H ≤ normalizer (E : Set G) := hD.H_le_normalizer
   have hdec : ∀ a ∈ Sg, ∃ n ∈ H, ∃ e₀ ∈ E, a = n * e₀ := fun a ha =>
-    mem_sup_of_le_normalizer' hHN (sup_comm E H ▸ ha)
+    mem_sup_of_normalizer hHN (sup_comm E H ▸ ha)
   have hEe : e ∈ E := Subgroup.mem_sup_left (Subgroup.mem_zpowers e)
   have hEe₁ : e₁ ∈ E := Subgroup.mem_sup_right (Subgroup.mem_zpowers e₁)
   have hHnorm : ∀ n ∈ H, ∀ x ∈ E, n * x * n⁻¹ ∈ E := fun n hn x hx =>
@@ -466,7 +472,7 @@ variable {G : Type*} [Group G]
 theorem zpowers_t_le_normalizer {h t : G} (ht2 : t * t = 1) (hth : t * h * t⁻¹ = h⁻¹) :
     zpowers t ≤ normalizer ((zpowers h : Subgroup G) : Set G) := by
   rw [zpowers_le]
-  apply mem_normalizer_of_invol ht2
+  apply mem_normalizer_of_involution ht2
   intro p hp
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
   have h1 : t * h ^ i * t⁻¹ = (h⁻¹) ^ i := by

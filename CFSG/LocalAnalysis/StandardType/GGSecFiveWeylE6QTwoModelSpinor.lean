@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoModelAux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 open Module
 open CFSG.StandardType
@@ -388,12 +389,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
   {h : Fin Tag.E6.rank → V} {α : Fin Tag.E6.rank → Dual (ZMod 3) V}
   {B : LinearMap.BilinForm (ZMod 3) V}
 
-private theorem e6ModelTwoMul (c : ZMod 3) : (2 : ZMod 3) * c = -c := by
-  fin_cases c <;> decide
-
-private theorem e6ModelNegAdd (c : ZMod 3) : -c + c = 0 := by
-  fin_cases c <;> decide
-
 private theorem e6ModelThreeMul (c : ZMod 3) : (2 : ZMod 3) * c + c = 0 := by
   fin_cases c <;> decide
 
@@ -441,13 +436,13 @@ theorem e6ModelNotMemRefl (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j : ZM
                 _ = 2 * e6ModelForm a x.1 := by rw [hQ]
             rw [hB']
             have h2 : (2 : ZMod 3) * e6ModelForm a x.1 = -e6ModelForm a x.1 :=
-              e6ModelTwoMul (e6ModelForm a x.1)
+              two_mul_eq_neg (e6ModelForm a x.1)
             rw [h2, sub_eq_add_neg]
             congr 1
             rw [eq_neg_iff_add_eq_zero, ← add_smul]
             have h3 : (2 * e6ModelForm a x.1 + e6ModelForm a x.1 : ZMod 3) = 0 :=
               e6ModelThreeMul (e6ModelForm a x.1)
-            rw [e6ModelNegAdd, zero_smul]
+            rw [zneg_add, zero_smul]
       _ = e6ModelReflMap a ha x.1 := by rw [e6ModelReflMap]
   have hsign := congrArg Equiv.Perm.sign hperm
   rw [e6ModelSign hP hV hB hα w, e6ModelReflSign hP hV hB hα a ha ha0] at hsign

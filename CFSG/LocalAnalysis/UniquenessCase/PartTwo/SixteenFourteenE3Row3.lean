@@ -241,7 +241,7 @@ theorem s1614e3_row3_close (D : Data G) (hx : DataExt D) (hSg : UC6S846.SigmaStd
   have h3σ : (3 : ℕ) ∈ D.sig := by
     rw [h3.2.2]
     exact Set.mem_singleton 3
-  have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 h3σ
+  have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 h3σ
   obtain ⟨z, hz3, hz1, hzfix, hN, hE, hzc, h27, hW, hcard⟩ :=
     s1614e3_row3_frame D hV hc h3 hpr
   have hU0 : U ≠ ⊥ := by

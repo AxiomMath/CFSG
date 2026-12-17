@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.PrimeCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -128,7 +129,7 @@ theorem comap_normalizer_map_le_sup (hp : p.Prime) (O : Subgroup X) [O.Normal]
     have hmem : (⟨x * q * x⁻¹, hQ'K ⟨q, hq, rfl⟩⟩ : K) ∈ (S' : Subgroup K) := hS' ⟨q, hq, rfl⟩
     have hmem' : k * ⟨x * q * x⁻¹, hQ'K ⟨q, hq, rfl⟩⟩ * k⁻¹ ∈
         ((k • S' : Sylow p K) : Subgroup K) := by
-      rw [CFSG.RankThreeCoreUniqueness.Helpers.sylow_conjugate_eq_map]
+      rw [sylow_smul_subgroup_eq]
       exact Subgroup.mem_map_of_mem _ hmem
     rw [hk, hSeq] at hmem'
     exact hmem'
@@ -189,10 +190,6 @@ theorem hyperplane_centralizers_le
 section Transfer
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {E : Subgroup G} (hE : IsElemAbelian p E) (H : Subgroup G) :
-    IsElemAbelian p (E.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hE H
 
 theorem pRank_map_mk_eq_pRank_map_subtype (hp : p.Prime) {H : Subgroup G} (O : Subgroup H)
     [O.Normal] (hO : p.Coprime (Nat.card O)) (Y : Subgroup H) :
@@ -256,7 +253,7 @@ theorem hyperplane_centralizers_map_le_map_inf_of_coprime (hp : p.Prime) (P : Sy
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv, hEcard]
   have hEHp : IsPGroup p (E.subgroupOf H) := IsPGroup.of_card hEHcard
   have hrank := two_le_pRank_of_relIndex hp
-    (elementary_abelian_map p (isElemAbelian_subgroupOf hE H) (QuotientGroup.mk' O))
+    (elementary_abelian_map p (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hE H) (QuotientGroup.mk' O))
     (by rw [card_map_mk_of_isPGroup hp O hO hEHp, hEHcard]) hF.1 hF.2
   obtain ⟨F, hFE, rfl⟩ : ∃ F ≤ E.subgroupOf H, F.map (QuotientGroup.mk' O) = Fbar :=
     ⟨_, inf_le_right, map_comap_inf_eq _ hF.1⟩
@@ -304,3 +301,62 @@ theorem quotient_hyperplane_centralizers_le_map_inf
     (glbPrimeCore_subgroupOf_coprime p H) (glbPrimeCore_subgroupOf_le_inf hcore)
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open CFSG.AGLEmbedding
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem normalizer_map_mk_le {p : ℕ} {N M : Subgroup G} {D : Subgroup N} (hp : p.Prime)
+    (hD : IsPGroup p D) (hnorm : normalizer ((D.map N.subtype : Subgroup G) : Set G) ≤ M) :
+    normalizer ((D.map (QuotientGroup.mk' (primeComplementCore (G := N) p)) :
+        Subgroup (N ⧸ primeComplementCore (G := N) p)) :
+          Set (N ⧸ primeComplementCore (G := N) p)) ≤
+      ((N ⊓ M).subgroupOf N).map (QuotientGroup.mk' (primeComplementCore (G := N) p)) := by
+  set O := primeComplementCore (G := N) p with hO
+  have hNH : normalizer (D : Set N) ≤ (N ⊓ M).subgroupOf N := fun n hn =>
+    Subgroup.mem_subgroupOf.mpr
+      ⟨n.property, hnorm (Subgroup.le_normalizer_map N.subtype ⟨n, hn, rfl⟩)⟩
+  intro y hy
+  obtain ⟨n, rfl⟩ := QuotientGroup.mk'_surjective O y
+  have h1 := comap_normalizer_map_le_sup hp O (primeComplementCore_coprime p) hD hy
+  have h2 := Subgroup.mem_map_of_mem (QuotientGroup.mk' O) h1
+  rw [Subgroup.map_sup, (Subgroup.map_eq_bot_iff _).mpr (QuotientGroup.ker_mk' O).ge,
+    bot_sup_eq] at h2
+  exact Subgroup.map_mono hNH h2
+
+end CFSG.LocalAnalysis.RankFourTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+variable {p : ℕ}
+
+public theorem rank_quot {G : Type} [Group G] [Finite G] (hp : p.Prime) (M : Subgroup G)
+    (hrank : CFSG.Open.pRank p M ≤ 3) :
+    CFSG.Open.pRank p (⊤ : Subgroup (↥M ⧸ primeComplementCore (G := ↥M) p)) ≤ 3 := by
+  have h1 := CFSG.AGLEmbedding.pRank_map_mk_eq_pRank_map_subtype hp
+    (primeComplementCore (G := ↥M) p) (primeComplementCore_coprime p) ⊤
+  rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h1
+  rw [h1, Subgroup.map_top, Subgroup.range_subtype]
+  exact hrank
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+variable {p : ℕ}
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.szh2_injOn_mk {H : Type*} [Group H] [Finite H] (hp : p.Prime)
+    (O : Subgroup H)
+    [O.Normal] (hO : p.Coprime (Nat.card O)) {A : Subgroup H} (hA : IsPGroup p A) :
+    Set.InjOn (QuotientGroup.mk' O) (A : Set H) := by
+  intro a ha b hb hab
+  have h1 : a⁻¹ * b ∈ O := QuotientGroup.eq.mp hab
+  have h2 : a⁻¹ * b ∈ A ⊓ O := ⟨A.mul_mem (A.inv_mem ha) hb, h1⟩
+  rw [CFSG.AGLEmbedding.inf_eq_bot_of_isPGroup hp hA hO, Subgroup.mem_bot, inv_mul_eq_one] at h2
+  exact h2
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux

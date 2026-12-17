@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSL3Rank
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem card_fix_dg (A : GL (Fin 3) K) :
 
 theorem mem_fixSub {A : GL (Fin 3) K} {u : Fin 3 → K} :
     u ∈ fixSub A ↔ (A : Matrix (Fin 3) (Fin 3) K) *ᵥ u = u := by
-  rw [fixSub, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+  rw [fixSub, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
     sub_eq_zero]
 
 theorem card_fixSub [Finite K] (A : GL (Fin 3) K) :
@@ -78,14 +79,6 @@ theorem card_fixSub [Finite K] (A : GL (Fin 3) K) :
       Nat.card K ^ Module.finrank K (fixSub A) := by
   rw [← Module.natCard_eq_pow_finrank (K := K) (V := fixSub A)]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun u => mem_fixSub.symm)
-
-theorem eq_one_of_fix {A : GL (Fin 3) K} (h : ∀ u, (A : Matrix (Fin 3) (Fin 3) K) *ᵥ u = u) :
-    A = 1 := by
-  apply Units.ext
-  rw [Units.val_one]
-  have := SL3Pair.matrix_eq_one_add (A := (A : Matrix (Fin 3) (Fin 3) K)) (N := 0)
-    (fun v => by rw [h, Matrix.zero_mulVec, add_zero])
-  rw [this, add_zero]
 
 theorem finrank_fixSub_lt {A : GL (Fin 3) K} (hA : A ≠ 1) : Module.finrank K (fixSub A) < 3 := by
   have hne : fixSub A ≠ ⊤ := by

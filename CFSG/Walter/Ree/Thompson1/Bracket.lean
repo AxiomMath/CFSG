@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Thompson1.LinPoly
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -63,15 +64,6 @@ end Sums
 section Index
 
 variable {m : ℕ}
-
-theorem two_mul_ne_zero_of_odd (hm : Odd m) {s : ZMod m} (hs : s ≠ 0) : 2 * s ≠ 0 := by
-  have hc : Nat.Coprime 2 m := (Nat.coprime_two_left).2 hm
-  intro h
-  apply hs
-  have hu : IsUnit (2 : ZMod m) := by
-    have := (ZMod.unitOfCoprime 2 hc).isUnit
-    simpa using this
-  exact (hu.mul_right_eq_zero).1 h
 
 theorem perm_shape_A {s i j i₀ : ZMod m} (hs : s ≠ 0) (hs2 : 2 * s ≠ 0)
     (h : IsPerm3 (i + s) i j (i₀ + s) i₀ i₀) : i = i₀ ∧ j = i₀ := by

@@ -30,7 +30,7 @@ theorem exists_e16_of_sylow {G : Type} [Group G] [Finite G] {E : Subgroup G}
   have hB0c : Nat.card (E.subgroupOf (Q0 : Subgroup G)) = 16 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEQ0).toEquiv, hc]
   let θ : ↥(Q0 : Subgroup G) ≃* ↥(Q : Subgroup G) := Sylow.equiv Q0 Q
-  refine ⟨(E.subgroupOf (Q0 : Subgroup G)).map θ.toMonoidHom, isElemAbelian_map _ hB0, ?_⟩
+  refine ⟨(E.subgroupOf (Q0 : Subgroup G)).map θ.toMonoidHom, Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ hB0, ?_⟩
   rw [Subgroup.card_map_of_injective θ.injective, hB0c]
 
 namespace Alt8

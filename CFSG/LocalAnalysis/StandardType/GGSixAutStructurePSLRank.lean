@@ -41,7 +41,7 @@ theorem mem_center_of_conjAut_eq_one (hn : 1 ≤ n) {A : GL (Fin n) K} (h : conj
   have hcomm : ∀ i j : Fin n, i ≠ j →
       Commute (Matrix.single i j (1 : K)) (A : Matrix (Fin n) (Fin n) K) := by
     intro i j hij
-    have hT := HypSixTypeA.transvection_mul_self (F := K) hij 1
+    have hT := HypSixTypeA.transvection_mul_self (K := K) hij 1
     have h1 : proj n K
         (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation n K A
           (SpecialLinearGroup.transvection hij 1)) =

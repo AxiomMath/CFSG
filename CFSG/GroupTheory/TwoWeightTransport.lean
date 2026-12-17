@@ -38,7 +38,7 @@ theorem star_of_model {X G : Type*} [Group X] [Finite X] [Group G] (e : X ≃* G
     intro g hg
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hτc g hg
-  obtain ⟨k, hkK, hk⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨k, hkK, hk⟩ := Asc75.exists_conj_le_sylow
     (Subgroup.centralizer ({τ} : Set X)) S hSK _ hB'K hB'2
   let ψ : G →* X := ((MulAut.conj k).toMonoidHom).comp φ.toMonoidHom
   have hψ : ∀ g, ψ g = k * φ g * k⁻¹ := fun g => rfl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C4Defs
 import CFSG.Open.StatedZModTwo
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,26 +15,12 @@ section Linear
 
 variable {F : Type} [Field F] [Fintype F]
 
-theorem eq_zero_or_one_of_card_two (hF : Fintype.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra h
-  simp only [not_or] at h
-  have hsub : ({0, 1, c} : Finset F) ⊆ Finset.univ := Finset.subset_univ _
-  have h01 : (0 : F) ≠ 1 := zero_ne_one
-  have hcard : ({0, 1, c} : Finset F).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair (fun e => h.2 e.symm)]
-    have hc0 : (0 : F) ≠ c := fun e => h.1 e.symm
-    simp [h01, hc0]
-  have := Finset.card_le_card hsub
-  rw [hcard, Finset.card_univ, hF] at this
-  omega
-
 theorem exists_gl_of_addEquiv (hF : Fintype.card F = 2) (φ : (Fin 3 → F) ≃+ (Fin 3 → F)) :
     ∃ g : Matrix.GeneralLinearGroup (Fin 3) F,
       ∀ v : Fin 3 → F, (g : Matrix (Fin 3) (Fin 3) F).mulVec v = φ v := by
   have hsm : ∀ (c : F) (v : Fin 3 → F), φ (c • v) = c • φ v := by
     intro c v
-    rcases eq_zero_or_one_of_card_two hF c with rfl | rfl
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF c with rfl | rfl
     · simp
     · simp
   let f : (Fin 3 → F) →ₗ[F] (Fin 3 → F) :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3CPQuat
 public import CFSG.ClassicalInvolution.Q3.Q3YSMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,20 +66,12 @@ theorem qj_sq : qj * qj = -1 := by decide +kernel
 
 theorem qi_qj : qi * qj = (-1) * (qj * qi) := by decide +kernel
 
-theorem neg_one_sq' : (-1 : SL(2, ZMod 3)) * (-1) = 1 := by decide +kernel
-
-theorem neg_one_ne' : (-1 : SL(2, ZMod 3)) ≠ 1 := by decide +kernel
-
-theorem neg_one_cen' : ∀ g : SL(2, ZMod 3), g * (-1) = (-1) * g := by decide +kernel
-
-theorem sq_eq_one_cases' : ∀ s : SL(2, ZMod 3), s * s = 1 → s = 1 ∨ s = -1 := by decide +kernel
-
 variable [Finite X]
 
 theorem injective_hom_of_sl23 (D : LieSystemData3 ι X Φ) {i : ι} (hi : D.kind i = CompData.sl23) :
     Function.Injective (D.hom i) := by
   obtain ⟨R, hR, hRΦ⟩ := D.meets i
-  have hRtop : R = ⊤ := Q3Y.eq_top_of_mem_fund_sl23 hi hR
+  have hRtop : R = ⊤ := Q3W.eq_top_of_mem_fund_sl23 hi hR
   have hcard := D.card_eq _ hRΦ
   rw [hRtop, Subgroup.map_top] at hcard
   have hG : Nat.card (D.kind i).G = 24 := by
@@ -104,15 +98,15 @@ theorem exists_quatPair_of_sl23 (D : LieSystemData3 ι X Φ) {i : ι}
     · rw [← map_mul, qj_sq]
     · have := congrArg φ qi_qj
       simpa only [map_mul] using this
-    · rw [← map_mul, neg_one_sq', map_one]
+    · rw [← map_mul, neg_one_mul_self, map_one]
     · intro h1
-      exact neg_one_ne' (hφ (h1.trans (map_one φ).symm))
+      exact sl23_neg_one_ne_one (hφ (h1.trans (map_one φ).symm))
     · rintro _ ⟨g, rfl⟩
-      rw [← map_mul, ← map_mul, neg_one_cen' g]
+      rw [← map_mul, ← map_mul, neg_one_central g]
     · rintro _ ⟨s, rfl⟩ hs
       rw [← map_mul] at hs
       have : s * s = 1 := hφ (hs.trans (map_one φ).symm)
-      rcases sq_eq_one_cases' s this with h | h
+      rcases eq_of_mul_self s this with h | h
       · left
         rw [h, map_one]
       · right
@@ -146,8 +140,8 @@ theorem image_fourGroup (D : LieSystemData3 ι X Φ) {i : ι} {F : Subgroup (D.k
     have hmem : x ∈ F ⊓ Subgroup.center (D.kind i).G := ⟨hx, hxc⟩
     rw [hFZ] at hmem
     exact Subgroup.mem_bot.mp hmem
-  refine ⟨Q3Y.isElemAbelian_map (D.hom i) hF, ?_⟩
-  rw [Q3YS.card_map_eq_of_forall (D.hom i) F hker, hcard]
+  refine ⟨HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map (D.hom i) hF, ?_⟩
+  rw [card_map_of_forall_eq_one (D.hom i) F hker, hcard]
 
 theorem false_of_comp_fourGroup' (D : LieSystemData3 ι X Φ) {zb : X} (h : BDNbhd zb) {i : ι}
     (hZ₂ : ∀ f : (D.kind i).G, (∀ m : (D.kind i).G, ⁅f, m⁆ ∈ Subgroup.center (D.kind i).G) →
@@ -199,7 +193,7 @@ theorem exists_fourGroup_of_kleinQuat (D : LieSystemData3 ι X Φ) {i : ι}
       have e1 : y * y' = (y * y) * (y⁻¹ * y') := by group
       rw [e1]
       exact Subgroup.mul_mem _ hyyc (hc _ h2)
-    exact ⟨Subgroup.closure {e y, e y'}, Q3Y.isElemAbelian_closure_pair hp hq hyy',
+    exact ⟨Subgroup.closure {e y, e y'}, Asc77.S28B.isElemAbelian_closure_pair hp hq hyy',
       Balance.Bootstrap.card_closure_pair_eq_four hp hq hy1 hy1' hne hyy'⟩
   · have hp1 : e (y * y') ≠ 1 := fun h1 => hK.prod_not_central (hc _ h1)
     have hsq : (y * y') * (y * y') = (y * y) * (y * y) := by
@@ -220,7 +214,7 @@ theorem exists_fourGroup_of_kleinQuat (D : LieSystemData3 ι X Φ) {i : ι}
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subgroup.mem_center_iff.mp hyyc (y * y')
-    exact ⟨Subgroup.closure {e (y * y'), e (y * y)}, Q3Y.isElemAbelian_closure_pair hp hq hcomm,
+    exact ⟨Subgroup.closure {e (y * y'), e (y * y)}, Asc77.S28B.isElemAbelian_closure_pair hp hq hcomm,
       Balance.Bootstrap.card_closure_pair_eq_four hp hq hp1 hζ hne hcomm⟩
 
 theorem false_of_two_nonSl (hMFZ : RouteD.Gaps.FundNoncentral 3) (D : LieSystemData3 ι X Φ)
@@ -337,7 +331,7 @@ theorem quatPair_prod_fourGroup (h : QuatPair x y ζ) (h' : QuatPair x' y' ζ)
     calc (x * x') * x = x * (x' * x) := by group
       _ = x * (x * x') := by rw [← hxx']
   have hne : x * x' ≠ y * y' := fun h1 => hbne (by rw [← h1]; exact hax)
-  exact ⟨Subgroup.closure {x * x', y * y'}, Q3Y.isElemAbelian_closure_pair ha2 hb2 hab,
+  exact ⟨Subgroup.closure {x * x', y * y'}, Asc77.S28B.isElemAbelian_closure_pair ha2 hb2 hab,
     Balance.Bootstrap.card_closure_pair_eq_four ha2 hb2 ha1 hb1 hne hab⟩
 
 theorem zeta_ne_of_bd {zb : X} (h : BDNbhd zb) (hQ : QuatPair x y ζ) (hQ' : QuatPair x' y' ζ')
@@ -368,7 +362,7 @@ theorem bd_of_zeta_ne {zb : X} (h : BDNbhd zb) (hQ : QuatPair x y ζ) (hQ' : Qua
 
 theorem exists_fourGroup_of_zeta_ne (hQ : QuatPair x y ζ) (hQ' : QuatPair x' y' ζ')
     (hne : ζ ≠ ζ') : ∃ F : Subgroup X, IsElemAbelian 2 F ∧ Nat.card F = 4 :=
-  ⟨Subgroup.closure {ζ, ζ'}, Q3Y.isElemAbelian_closure_pair hQ.zz hQ'.zz (hQ.cen ζ').symm,
+  ⟨Subgroup.closure {ζ, ζ'}, Asc77.S28B.isElemAbelian_closure_pair hQ.zz hQ'.zz (hQ.cen ζ').symm,
     Balance.Bootstrap.card_closure_pair_eq_four hQ.zz hQ'.zz hQ.ne hQ'.ne hne (hQ.cen ζ').symm⟩
 
 end Quat

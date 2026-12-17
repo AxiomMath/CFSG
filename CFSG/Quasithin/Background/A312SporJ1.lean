@@ -9,6 +9,7 @@ public import CFSG.Sporadic.Schreier.J1Centralizer
 public import Certificates.Certificate7128
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -20,21 +21,6 @@ open CFSG.QuasithinUnique.Ch1.SporLat CFSG.QuasithinUnique.K1.SporadicPerm
 section Centralizer
 
 variable {G H : Type} [Group G] [Group H]
-
-theorem map_centralizer_equiv (e : G ≃* H) (g : G) :
-    (Subgroup.centralizer ({g} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e g} : Set H) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show e y * e g = e g * e y
-    rw [← map_mul, ← map_mul, hy]
-  · intro hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hx
 
 theorem map_centralizer_subtype {M : Type} [Group M] (P : Subgroup M) (x : ↥P) :
     (Subgroup.centralizer ({x} : Set ↥P)).map P.subtype =
@@ -54,10 +40,6 @@ section J1
 
 open CFSG.Quasithin.E2P.SporB CFSG.Quasithin.E2P.SporB.J1Lat CFSG.Quasithin.A312S.J1
 open CFSG.Sporadic.J1
-
-theorem false_of_solvable_member {Γ : Type} [Group Γ] [Finite Γ] {S B Y : Subgroup Γ}
-    (hB : B ∈ lFamily S) (hY : B ⊔ S = Y) (hs : Group.IsSolvable ↥Y) : False :=
-  not_isSolvable_sup hB (hY ▸ hs)
 
 theorem j1_case15
     {j : ℕ} (hj : j < 17)
@@ -83,7 +65,7 @@ theorem j1_case15
     have e1 : Nat.card (Subgroup.centralizer ({t} : Set CFSG.Blueprint.NativeSporadic.J1)) =
         Nat.card ((Subgroup.centralizer ({t} : Set CFSG.Blueprint.NativeSporadic.J1)).map
           φ.toMonoidHom) := (Subgroup.card_map_of_injective φ.injective).symm
-    rw [map_centralizer_equiv φ t] at e1
+    rw [lmap_centralizer φ t] at e1
     have e2 : Nat.card (Subgroup.centralizer ({φ t} : Set ↥CFSG.Sporadic.Schreier.j1P)) =
         Nat.card ((Subgroup.centralizer ({φ t} : Set ↥CFSG.Sporadic.Schreier.j1P)).map
           CFSG.Sporadic.Schreier.j1P.subtype) :=
@@ -91,7 +73,7 @@ theorem j1_case15
     rw [map_centralizer_subtype] at e2
     rw [e1, e2, ← h120]
   have hCu : Nat.card (Subgroup.centralizer ({u} : Set ↥J)) = 120 := by
-    have e1 := map_centralizer_equiv nativeEquiv t
+    have e1 := lmap_centralizer nativeEquiv t
     have hut' : nativeEquiv t = u := by rw [ht, MulEquiv.apply_symm_apply]
     rw [hut'] at e1
     rw [← e1, Subgroup.card_map_of_injective nativeEquiv.injective, hCt]
@@ -108,12 +90,12 @@ theorem j1_case15
   have hKJ60 : Nat.card ↥KJ = 60 := by rw [Nat.card_congr eK.toEquiv, hK60]
   have hKJle : KJ ≤ j1Y j := by
     rw [hYeq]
-    have h1 := map_centralizer_equiv nativeEquiv t
+    have h1 := lmap_centralizer nativeEquiv t
     rw [ht, MulEquiv.apply_symm_apply] at h1
     rw [← h1, ← ht]
     exact Subgroup.map_mono (Subgroup.map_subtype_le K)
   have hKJs : IsSimpleGroup ↥KJ := eK.isSimpleGroup
-  have hperf : ⁅KJ, KJ⁆ = KJ := Seven.perfect_of_equiv_simple hKna eK
+  have hperf : ⁅KJ, KJ⁆ = KJ := perfect_of_equiv_simple hKna eK
   have hpc : perfectCore (j1Y j) = KJ :=
     perfectCore_eq_of_index_two hKJle (by rw [hcardY, hKJ60]) hperf
   have hpc' : perfectCore (B ⊔ j1S) = KJ := by rw [hY, hpc]
@@ -152,10 +134,10 @@ theorem a312For_J1
   have hj17 : j < 17 := by simpa using hj
   have hc := j1_Y_card hj17
   have h23 : ∀ {a b : ℕ}, Nat.card (j1Y j) = 2 ^ a * 3 ^ b → False := fun h =>
-    false_of_solvable_member hB hY
+    A312J2.false_of_solvable_member hB hY
       (isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) h)
   have h27 : ∀ {a b : ℕ}, Nat.card (j1Y j) = 2 ^ a * 7 ^ b → False := fun h =>
-    false_of_solvable_member hB hY
+    A312J2.false_of_solvable_member hB hY
       (isSolvable_of_card_pq Nat.prime_two (by norm_num) (by norm_num) h)
   interval_cases j
   · exact (h23 (a := 3) (b := 0) (by rw [hc]; rfl)).elim
@@ -170,7 +152,7 @@ theorem a312For_J1
   · exact j1_case15 (by norm_num) (by rfl) hB hY
   all_goals first
     | exact (h23 (a := 3) (b := 1) (by rw [hc]; rfl)).elim
-    | exact (false_of_solvable_member hB hY j1_solvable21).elim
+    | exact (A312J2.false_of_solvable_member hB hY j1_solvable21).elim
 
 theorem famJ1 :
     FamJ1 := by

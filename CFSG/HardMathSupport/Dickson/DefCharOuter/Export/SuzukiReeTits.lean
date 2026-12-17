@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallRee
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderSmallReeDescent
 import CFSG.Adapters.StatedSmallProjOrders
 import CFSG.RankThree.Chevalley.SteinbergCFSmallReeComponentCores
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,30 +28,11 @@ namespace SuzukiReeTits
 
 section Generic
 
-theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center H := by
-    rw [← Subgroup.map_center_eq e]
-    exact ⟨z, hz, rfl⟩
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hz'.trans (map_one e).symm)
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnc : ∃ x y : G, x * y ≠ y * x) : Subgroup.center G = ⊥ := by
-  rcases (Subgroup.center G).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnc
-    exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
-
 theorem eq_one_of_forall_commute_commutator {G : Type*} [Group G]
     (hZ : Subgroup.center G = ⊥) (hs : IsSimpleGroup ↥(commutator G))
     (hnc : ∃ x y : ↥(commutator G), x * y ≠ y * x) {x : G}
     (hx : ∀ d ∈ commutator G, x * d = d * x) : x = 1 := by
-  have hZD : Subgroup.center ↥(commutator G) = ⊥ := center_eq_bot_of_simple hnc
+  have hZD : Subgroup.center ↥(commutator G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hcen : x ∈ Subgroup.center G := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -77,49 +65,6 @@ theorem eq_one_of_forall_commute_commutator {G : Type*} [Group G]
       _ = x * g := by rw [← hc, hc1, inv_one, one_mul]
   rw [hZ, Subgroup.mem_bot] at hcen
   exact hcen
-
-theorem card_of_isLTwoTwentySeven {X : Type} [Group X] (h : IsLTwoTwentySeven X) :
-    Nat.card X = 9828 := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv,
-    CFSG.Open.StatedAPI.card_statedProj_statedSL_two_of_odd (by rw [hF]; decide), hF]
-  norm_num
-
-theorem ree_order_lt {q₁ q₀ : ℕ} (h2 : 2 ≤ q₁) (hlt : q₁ < q₀) :
-    q₁ ^ 3 * (q₁ ^ 3 + 1) * (q₁ - 1) < q₀ ^ 3 * (q₀ ^ 3 + 1) * (q₀ - 1) := by
-  have h1 : q₁ ^ 3 < q₀ ^ 3 := Nat.pow_lt_pow_left hlt (by norm_num)
-  have h3 : q₁ - 1 < q₀ - 1 := by omega
-  have h4 : 0 < q₁ - 1 := by omega
-  calc q₁ ^ 3 * (q₁ ^ 3 + 1) * (q₁ - 1) < q₀ ^ 3 * (q₀ ^ 3 + 1) * (q₁ - 1) := by
-        apply Nat.mul_lt_mul_of_pos_right _ h4
-        exact Nat.mul_lt_mul'' h1 (by omega)
-    _ < q₀ ^ 3 * (q₀ ^ 3 + 1) * (q₀ - 1) := by
-        apply Nat.mul_lt_mul_of_pos_left h3
-        exact Nat.mul_pos (pow_pos (by omega) 3) (by omega)
-
-theorem mulAut_congr_self {G : Type*} [Group G] (δ φ : MulAut G) :
-    MulAut.congr δ φ = δ * φ * δ⁻¹ := by
-  ext x
-  rfl
-
-theorem mul_conj_mul_inv {G : Type*} [Group G] (φ : MulAut G) (z : G) :
-    φ * MulAut.conj z * φ⁻¹ = MulAut.conj (φ z) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
-theorem conj_injective_of_center_eq_bot {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥)
-    {z₁ z₂ : G} (h : MulAut.conj z₁ = MulAut.conj z₂) : z₁ = z₂ := by
-  have hc : z₂⁻¹ * z₁ ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : z₁ * g * z₁⁻¹ = z₂ * g * z₂⁻¹ := by
-      have := congrArg (fun φ : MulAut G => φ g) h
-      simpa only [MulAut.conj_apply] using this
-    calc g * (z₂⁻¹ * z₁) = z₂⁻¹ * (z₂ * g * z₂⁻¹) * z₁ := by group
-      _ = z₂⁻¹ * (z₁ * g * z₁⁻¹) * z₁ := by rw [h1]
-      _ = z₂⁻¹ * z₁ * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
 
 end Generic
 
@@ -161,7 +106,7 @@ theorem not_isLTwoTwentySeven_commutator_reeGamma (b : ℕ) (k : Type) [Field k]
     [CharP k ReeTag.G2.prime] (hk : Nat.card k = 3 ^ (2 * b + 1)) :
     ¬ IsLTwoTwentySeven ↥(commutator (ReeTag.G2.reeGamma k b)) := by
   intro h
-  have h9828 := card_of_isLTwoTwentySeven h
+  have h9828 := ExcUntwisted.card_of_isLTwoTwentySeven h
   rcases Nat.eq_zero_or_pos b with rfl | hb
   · obtain ⟨w₀, hw₀, -⟩ := weyl_longest_element ReeTag.G2.tag
     obtain ⟨-, -, -, -, hzero, -⟩ :=
@@ -224,7 +169,7 @@ theorem simpleNormalData_of_fixed_equiv {S : Type} [Group S]
   obtain ⟨hs, hnc, -, -, -, -⟩ :=
     CFSG.ComponentClassification.CatalogueBSmallRee.small_Ree_whole_group_p_components b k hk
   have hZk := (small_Ree_fixed_group_center_trivial b k hk).1
-  have hZC : Subgroup.center ↥C = ⊥ := center_eq_bot_of_mulEquiv eC hZk
+  have hZC : Subgroup.center ↥C = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv eC hZk
   have hsD : IsSimpleGroup ↥D := eD.isSimpleGroup
   have hncD : ∃ x y : ↥D, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hnc
@@ -246,7 +191,7 @@ theorem simpleNormalData_of_fixed_equiv {S : Type} [Group S]
     have h1 := eq_one_of_forall_commute_commutator hZC hsD hncD (x := ⟨x, hx⟩)
       (fun d hd => Subtype.ext (hxm d.1 ⟨d, hd, rfl⟩))
     exact congrArg Subtype.val h1
-  · exact CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv eM.symm
+  · exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' eM.symm
       (isChevSimple_commutator_reeGamma b k hk)
   · rw [Nat.card_congr eM.toEquiv]
     exact three_dvd_card_commutator_reeGamma b k hk
@@ -276,7 +221,7 @@ theorem cent_reeGamma_fieldAut {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Fi
   have hZΓ : Subgroup.center ↥(ReeTag.G2.reeGamma K a) = ⊥ :=
     (small_Ree_fixed_group_center_trivial a K hK).1
   have hZC : Subgroup.center ↥(fixSubgroup (ReeTag.G2.reeGammaFieldAut K a σ)) = ⊥ :=
-    center_eq_bot_of_mulEquiv eC' (small_Ree_fixed_group_center_trivial b _ hk).1
+    GorensteinWalter.center_eq_bot_of_mulEquiv eC' (small_Ree_fixed_group_center_trivial b _ hk).1
   have hpowfix : ∀ j : ℕ, ∀ x ∈ fixSubgroup (ReeTag.G2.reeGammaFieldAut K a σ), (w ^ j) x = x := by
     intro j
     induction j with
@@ -289,8 +234,8 @@ theorem cent_reeGamma_fieldAut {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Fi
     have hcomm : ReeTag.G2.reeGammaFieldAut K a σ * w ^ j =
         w ^ j * ReeTag.G2.reeGammaFieldAut K a σ := (Commute.pow_left hwσ j).eq.symm
     have hσz : ReeTag.G2.reeGammaFieldAut K a σ z = z := by
-      apply conj_injective_of_center_eq_bot hZΓ
-      rw [← mul_conj_mul_inv, hz, hcomm, mul_inv_cancel_right]
+      apply conj_eq_conj_of_center_eq_bot hZΓ
+      rw [← Fischer.mul_conj_mul_inv, hz, hcomm, mul_inv_cancel_right]
     have hzC : z ∈ fixSubgroup (ReeTag.G2.reeGammaFieldAut K a σ) := hσz
     have hzZ : (⟨z, hzC⟩ : ↥(fixSubgroup (ReeTag.G2.reeGammaFieldAut K a σ))) ∈
         Subgroup.center ↥(fixSubgroup (ReeTag.G2.reeGammaFieldAut K a σ)) := by
@@ -372,7 +317,7 @@ theorem cent_reeGamma_fieldAut {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Fi
   have hcardu : Nat.card ↥(fixSubgroup u) =
       (3 ^ (2 * b' + 1)) ^ 3 * ((3 ^ (2 * b' + 1)) ^ 3 + 1) * (3 ^ (2 * b' + 1) - 1) := by
     rw [← Subgroup.card_map_of_injective (f := δ.toMonoidHom) δ.injective,
-      ← CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr δ u, mulAut_congr_self, hδ,
+      ← LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr δ u, mulAut_congr_eq, hδ,
       fixSubgroup_eq_fixSub, Nat.card_congr eρ.toEquiv]
     exact CFSG.ComponentClassification.LiteratureLocal.G2_card_reeGamma b' hk'
   have hcardC : Nat.card ↥(fixSubgroup (ReeTag.G2.reeGammaFieldAut K a σ)) =
@@ -420,7 +365,7 @@ theorem outerCentData_reeGamma {a : ℕ} (ha : 1 ≤ a) {K : Type}
     CFSG.HardMathSupport.Lang.Coordinator.small_Ree_odd_prime_field_descent a ha K hK
       Nat.prime_three (by norm_num) β hβ3 hout
   refine OuterCentData.of_congr Nat.prime_three δ ?_
-  rw [mulAut_congr_self, hδ]
+  rw [mulAut_congr_eq, hδ]
   exact outerCentData_reeGamma_fieldAut ha hK hσ
 
 end Ree

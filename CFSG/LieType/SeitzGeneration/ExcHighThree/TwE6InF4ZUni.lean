@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZHolds
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6SU6Y
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6SU6Unitary
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -98,10 +99,6 @@ private def blockSixSL (g : SL2 K) : SL(6, K) :=
 
 private theorem e6_orbitMin_zero :
     TwistTag.E6.orbitMin aSixteen = (0 : Fin TwistTag.E6.tag.rank) := by decide +kernel
-
-private theorem e6_perm_zero :
-    TwistTag.E6.perm (0 : Fin TwistTag.E6.tag.rank) = (5 : Fin TwistTag.E6.tag.rank) := by
-  decide +kernel
 
 private theorem e6_orbit_zero_card : (TwistTag.E6.orbit aSixteen).card = 2 := by decide +kernel
 

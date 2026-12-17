@@ -38,7 +38,7 @@ theorem not_four_dvd_card_of_two_involutions {Q : Type*} [Group Q] [Finite Q] {a
       rcases ht with rfl | rfl
       · exact hai
       · exact hbi
-    refine B6.mem_normalizer_of_forall_mem key (fun n hn => ?_)
+    refine r5e_mem_normalizer_of_conj key (fun n hn => ?_)
     have h1 := key n hn
     rw [hti] at h1 ⊢
     exact h1

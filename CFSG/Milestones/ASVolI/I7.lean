@@ -14,6 +14,9 @@ public import CFSG.ClassicalInvolution.TwoGroupCase.TightPairDihedral
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import Certificates.Kernel.Sporadic.Fi22.C3151
 public import Certificates.Kernel.Sporadic.Fi22.C2068
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -98,19 +101,19 @@ theorem as_I_7_2 : I_7_2 := by
       hs.two.to_le (inf_le_left.trans h.Q_le_S)
     have hXK : Q ⊓ CFSG.conjugate Q m ≤ K ⊓ CFSG.conjugate K m :=
       le_inf (inf_le_left.trans hs.Q_le_K)
-        (inf_le_right.trans (CFSG.QuasithinUnique.BenderBranch.conjugate_mono hs.Q_le_K m))
+        (inf_le_right.trans (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hs.Q_le_K m))
     have hmK : m ∈ Subgroup.normalizer (K : Set G) :=
       CFSG.QuasithinUnique.Tight.mem_normalizer_of_two_subgroup hs.tight hX2 hbot hXK
     have hK' : CFSG.conjugate K m = K :=
-      CFSG.QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hmK
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hmK
     have hS' : CFSG.conjugate S m = S :=
-      CFSG.QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hm
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hm
     have hQle : CFSG.conjugate Q m ≤ S ⊓ K :=
-      le_inf ((CFSG.QuasithinUnique.BenderBranch.conjugate_mono h.Q_le_S m).trans hS'.le)
-        ((CFSG.QuasithinUnique.BenderBranch.conjugate_mono hs.Q_le_K m).trans hK'.le)
+      le_inf ((LocalAnalysis.GorensteinLyons.conjugate_mono_wc h.Q_le_S m).trans hS'.le)
+        ((LocalAnalysis.GorensteinLyons.conjugate_mono_wc hs.Q_le_K m).trans hK'.le)
     rw [hs.eq_inf] at hQle
     have hcard : Nat.card ↥Q ≤ Nat.card ↥(CFSG.conjugate Q m) :=
-      (CFSG.QuasithinUnique.BenderBranch.card_conjugate Q m).symm.le
+      (LocalAnalysis.GorensteinLyons.card_conjugate_wc Q m).symm.le
     exact hne (Subgroup.eq_of_le_of_card_ge hQle hcard)
   · intro T hT hTI
     obtain ⟨hTS, hTI'⟩ := hTI
@@ -224,7 +227,7 @@ private theorem burnsideIb_exists_mul_self_ne_one {G : Type} [Group G] [Finite G
   have : Fact (IsPGroup 2 Q) := ⟨hQ⟩
   have : CFSG.IsElementaryAbelian 2 Q :=
     { is_comm := ⟨fun a b => Subtype.ext
-        (CFSG.ClassicalInvolution.commute_of_mul_self_eq_one (hcon a a.2) (hcon b b.2)
+        (Monster.GMS.mul_comm_of_mul_self_eq_one (hcon a a.2) (hcon b b.2)
           (hcon _ (Q.mul_mem a.2 b.2)))⟩
       exponent_dvd_p := by
         refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => ?_
@@ -290,18 +293,6 @@ private theorem burnsideIb_commutator_mem {G : Type} [Group G] {M A B : Subgroup
       _ = (b₁ * (a₁ * b₂ * a₁⁻¹)) * (b₂ * (a₂ * b₁ * a₂⁻¹))⁻¹ := by rw [hcomm, mul_one]
   rw [e]
   exact B.mul_mem hν₁ (B.inv_mem hν₂)
-
-private theorem burnsideIb_le_or_le {G : Type} [Group G] {E N N' : Subgroup G}
-    (h : ∀ e ∈ E, e ∈ N ∨ e ∈ N') : E ≤ N ∨ E ≤ N' := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨u, huE, huN⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨v, hvE, hvN'⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
-  have huN' : u ∈ N' := (h u huE).resolve_left huN
-  have hvN : v ∈ N := (h v hvE).resolve_right hvN'
-  rcases h (u * v) (E.mul_mem huE hvE) with h1 | h1
-  · exact huN (by simpa using N.mul_mem h1 (N.inv_mem hvN))
-  · exact hvN' (by simpa using N'.mul_mem (N'.inv_mem huN') h1)
 
 private theorem burnsideIb_card_le_two_mul {G : Type} [Group G] [Finite G] {E J : Subgroup G}
     (_hJE : J ≤ E) (w : G) (hw : ∀ y ∈ E, y ∈ J ∨ w⁻¹ * y ∈ J) (_hwE : w ∈ E) :
@@ -503,7 +494,7 @@ private theorem exists_mem_M_not_mem_N [Finite G] (hS : ¬ S ≤ Subgroup.normal
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hne : burnsideIb_N S R ≠ S := fun e => hS (e.symm.le.trans inf_le_right)
   obtain ⟨s, hsS, hsN, hsn⟩ :=
-    CFSG.ClassicalInvolution.exists_mem_normalizer_not_mem h.two inf_le_left hne
+    AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem h.two inf_le_left hne
   exact ⟨s, ⟨hsS, hsN⟩, hsn⟩
 
 open CFSG.ClassicalInvolution in
@@ -976,7 +967,7 @@ private theorem P_cases [Finite G] {x : G} (hxP : x ∈ burnsideIb_P S R) (hxn :
   have hinv : ∀ e ∈ conjSubgroup y (burnsideIb_N S R),
       e ∈ burnsideIb_N S R ∨ e ∈ conjSubgroup x (burnsideIb_N S R) := fun e he =>
     h.invol_mem hxP hxn hM e (hEM he) (h.conj_N_exp y he)
-  rcases burnsideIb_le_or_le hinv with hEN | hEN'
+  rcases le_or_le_of_forall hinv with hEN | hEN'
   · left
     have hE : conjSubgroup y (burnsideIb_N S R) = burnsideIb_N S R :=
       Subgroup.eq_of_le_of_card_ge hEN (by rw [card_conjSubgroup])
@@ -996,7 +987,7 @@ private theorem S_le_normalizer_M [Finite G] {x : G} (hxP : x ∈ burnsideIb_P S
   by_contra hS
   have hPne : burnsideIb_P S R ≠ S := fun e => hS (e.symm.le.trans inf_le_right)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hzS, hzP, hzn⟩ := exists_mem_normalizer_not_mem h.two
+  obtain ⟨z, hzS, hzP, hzn⟩ := AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem h.two
     (inf_le_left : burnsideIb_P S R ≤ S) hPne
   have hMP : burnsideIb_M S R ≤ burnsideIb_P S R := le_inf inf_le_left Subgroup.le_normalizer
   have hEP : conjSubgroup z (burnsideIb_N S R) ≤ burnsideIb_P S R := by
@@ -1010,7 +1001,7 @@ private theorem S_le_normalizer_M [Finite G] {x : G} (hxP : x ∈ burnsideIb_P S
     by_cases hEM : conjSubgroup z (burnsideIb_N S R) ≤ burnsideIb_M S R
     · rw [inf_eq_left.mpr hEM]
       omega
-    · obtain ⟨w, hwE, hwM⟩ := IsConcreteLE.not_le_iff_exists.mp hEM
+    · obtain ⟨w, hwE, hwM⟩ := not_le_iff_exists_mem_notMem.mp hEM
       have hxw : x⁻¹ * w ∈ burnsideIb_M S R :=
         ((h.P_cases hxP hxn hM w (hEP hwE)).resolve_left hwM)
       refine burnsideIb_card_le_two_mul inf_le_left w (fun y hy => ?_) hwE
@@ -1034,14 +1025,14 @@ private theorem S_le_normalizer_M [Finite G] {x : G} (hxP : x ∈ burnsideIb_P S
   have hE_card : Nat.card (burnsideIb_N S R) ≤ Nat.card E := by rw [h.card_N' z, h.N_card]
   have hEN'_card : Nat.card (conjSubgroup x (burnsideIb_N S R)) ≤ Nat.card E := by
     rw [h.card_N' z, h.card_N' x]
-  rcases burnsideIb_le_or_le hinv with hJN | hJN'
+  rcases le_or_le_of_forall hinv with hJN | hJN'
   ·
     have hnot : ¬ (E ⊓ burnsideIb_M S R) ≤ S₀ ⊓ burnsideIb_N S R := by
       intro hle
       have := Subgroup.card_le_of_le hle
       rw [h.S₁_card] at this
       omega
-    obtain ⟨a, haJ, haS₁⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨a, haJ, haS₁⟩ := not_le_iff_exists_mem_notMem.mp hnot
     have hEN : E ≤ burnsideIb_N S R := fun g hg =>
       h.cent_N hM (hJN haJ) haS₁ (hES hg) (h.conj_N_comm z hg haJ.1)
     have hEeq : E = burnsideIb_N S R := Subgroup.eq_of_le_of_card_ge hEN hE_card
@@ -1052,7 +1043,7 @@ private theorem S_le_normalizer_M [Finite G] {x : G} (hxP : x ∈ burnsideIb_P S
       have := Subgroup.card_le_of_le hle
       rw [h.S₁_card] at this
       omega
-    obtain ⟨a, haJ, haS₁⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨a, haJ, haS₁⟩ := not_le_iff_exists_mem_notMem.mp hnot
     have hEN : E ≤ conjSubgroup x (burnsideIb_N S R) := fun g hg =>
       h.cent_N' hxP hxn hM (hJN' haJ) haS₁ (hES hg) (h.conj_N_comm z hg haJ.1)
     have hEeq : E = conjSubgroup x (burnsideIb_N S R) :=
@@ -1131,7 +1122,7 @@ private theorem case_II [Finite G] (hS : ¬ S ≤ Subgroup.normalizer (R : Set G
     (burnsideIb_M S R).relIndex S = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMS : burnsideIb_M S R ≠ S := fun e => hN (e.symm.le.trans inf_le_right)
-  obtain ⟨x, hxS, hxM, hxn⟩ := exists_mem_normalizer_not_mem h.two
+  obtain ⟨x, hxS, hxM, hxn⟩ := AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem h.two
     (inf_le_left : burnsideIb_M S R ≤ S) hMS
   have hxP : x ∈ burnsideIb_P S R := ⟨hxS, hxM⟩
   have hM := (h.card_M_eq hxP hxn).1
@@ -1183,7 +1174,7 @@ private theorem main [Finite G] (hS : ¬ S ≤ Subgroup.normalizer (R : Set G)) 
         x ∉ burnsideIb_M S R := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hMS : burnsideIb_M S R ≠ S := fun e => hN (e.symm.le.trans inf_le_right)
-      exact exists_mem_normalizer_not_mem h.two (inf_le_left : burnsideIb_M S R ≤ S) hMS
+      exact AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem h.two (inf_le_left : burnsideIb_M S R ≤ S) hMS
     have hxP : x ∈ burnsideIb_P S R := ⟨hxS, hxM⟩
     have hM := hII.2.2.1
     intro s hs u hu
@@ -1268,16 +1259,16 @@ private theorem burnsideIb_eaData_of_pairData {G : Type} [Group G] [Finite G] {K
   · intro s hs
     exact exists_mul_of_mem d.R_le_normalizer d.le d.S_le hs
   · intro r hr r' hr'
-    exact commute_of_mul_self_eq_one (hexp r hr) (hexp r' hr') (hexp _ (R.mul_mem hr hr'))
+    exact Monster.GMS.mul_comm_of_mul_self_eq_one (hexp r hr) (hexp r' hr') (hexp _ (R.mul_mem hr hr'))
   · intro a ha b hb
-    exact commute_of_mul_self_eq_one (hNexp a ha) (hNexp b hb) (hNexp _ ((S ⊓ Subgroup.normalizer (R : Set G)).mul_mem ha hb))
+    exact Monster.GMS.mul_comm_of_mul_self_eq_one (hNexp a ha) (hNexp b hb) (hNexp _ ((S ⊓ Subgroup.normalizer (R : Set G)).mul_mem ha hb))
   · rw [natCard_normalizer_eq d.R_le_normalizer d.inf_eq_bot d.le d.S_le, d.card_S₁ hR1]
   · rw [hS₁eq]
     exact d.card_S₁ hR1
   · intro r hr hr1 g' hg' hc
     refine (d.tightData hR1).normalizer_inf_le (X := Subgroup.zpowers r)
       (Subgroup.zpowers_le.mpr hr) (Subgroup.zpowers_eq_bot.not.mpr hr1) hg' ?_
-    refine mem_normalizer_of_commute fun v hv => ?_
+    refine mem_normalizer_of_commutes fun v hv => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     exact (Commute.zpow_right (show Commute g' r from hc) k).eq
 
@@ -1345,7 +1336,7 @@ private theorem burnsideIb_normal_S₁ {G : Type} [Group G] [Finite G] {K : Subg
   have hEA := burnsideIb_eaData_of_pairData d hR1 hΦ hR2
   have hmain := (hEA.main hS).1
   rw [← burnsideIb_S₁_eq]
-  exact le_normalizer_of_conj_mem fun t ht u hu => hmain t ht.1 u hu
+  exact HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun t ht u hu => hmain t ht.1 u hu
 
 open CFSG.ClassicalInvolution in
 private theorem burnsideIb_five {G : Type} [Group G] [Finite G] {K : Subgroup G} {g : G}

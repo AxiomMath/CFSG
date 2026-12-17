@@ -128,7 +128,7 @@ theorem exists_stab_of_mem_S (h : Hyp611Nat G T M L V n) {v : Fin 2 → h.data.K
     rw [← hEz, ← h.data.toAdd_E_conj]
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have hc := Subgroup.mem_centralizer_iff.mp hs.2 (z : G) hz
     show s * (z : G) * s⁻¹ = z
     calc s * (z : G) * s⁻¹ = (z : G) * s * s⁻¹ := by rw [← hc]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -8,25 +9,18 @@ namespace CFSG.HardMathSupport.Malle.E27Lie
 
 open CFSG.Open
 
-private lemma fact_three_prime' : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
-private lemma sq_sub_one_eq' {q : ℕ} (hq : 1 ≤ q) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  have h : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
-  rw [h, Nat.add_sub_cancel, Nat.add_sub_cancel]
-
 private lemma v3_sq_sub_one' {q : ℕ} (hq : 1 < q) (h3 : q % 3 = 2) :
     padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q + 1) := by
-  have := fact_three_prime'
+  have := Nat.fact_prime_three
   simp only [Nat.padicValNat_def]
-  rw [sq_sub_one_eq' (by omega : 1 ≤ q),
+  rw [sq_sub_one_eq_3a (by omega : 1 ≤ q),
     Nat.multiplicity_mul (by omega : q + 1 ≠ 0) (by omega : q - 1 ≠ 0),
     multiplicity_eq_zero_of_not_dvd (by omega : ¬ 3 ∣ q - 1), add_zero]
 
 private lemma v3_pow_sub_one' {q : ℕ} (hq : 1 < q) (h3 : q % 3 = 2) {d : ℕ}
     (hd : d ≠ 0) (he : 2 ∣ d) :
     padicValNat 3 (q ^ d - 1) = padicValNat 3 (q + 1) + padicValNat 3 (d / 2) := by
-  have := fact_three_prime'
+  have := Nat.fact_prime_three
   simp only [Nat.padicValNat_def]
   obtain ⟨m, rfl⟩ := he
   have hm : m ≠ 0 := by
@@ -35,7 +29,7 @@ private lemma v3_pow_sub_one' {q : ℕ} (hq : 1 < q) (h3 : q % 3 = 2) {d : ℕ}
   have hd2 : 2 * m / 2 = m := by omega
   have hyx : (1 : ℕ) < q ^ 2 := by nlinarith
   have hxy : 3 ∣ q ^ 2 - 1 := by
-    rw [sq_sub_one_eq' (by omega : 1 ≤ q)]
+    rw [sq_sub_one_eq_3a (by omega : 1 ≤ q)]
     exact Dvd.dvd.mul_right (by omega : 3 ∣ q + 1) _
   have hx : ¬ 3 ∣ q ^ 2 := by
     intro h
@@ -48,7 +42,7 @@ private lemma v3_pow_sub_one' {q : ℕ} (hq : 1 < q) (h3 : q % 3 = 2) {d : ℕ}
 
 private lemma v3_pow_add_one' {q : ℕ} (_hq : 1 < q) (h3 : q % 3 = 2) {d : ℕ} (hd : Odd d) :
     padicValNat 3 (q ^ d + 1) = padicValNat 3 (q + 1) + padicValNat 3 d := by
-  have := fact_three_prime'
+  have := Nat.fact_prime_three
   simp only [Nat.padicValNat_def]
   have hx : ¬ 3 ∣ q := by omega
   have key : q ^ d + 1 = q ^ d + 1 ^ d := by rw [one_pow]
@@ -56,7 +50,7 @@ private lemma v3_pow_add_one' {q : ℕ} (_hq : 1 < q) (h3 : q % 3 = 2) {d : ℕ}
 
 theorem padicValNat_three_ordTwistedE6_of_mod_two {q : ℕ} (hq : 1 < q) (hq3 : q % 3 = 2) :
     padicValNat 3 (ordTwistedE6 q) = 6 * padicValNat 3 (q + 1) + 3 := by
-  have := fact_three_prime'
+  have := Nat.fact_prime_three
   have hgcd : Nat.gcd 3 (q + 1) = 3 := Nat.gcd_eq_left (by omega)
   have hnz : ∀ n, n ≠ 0 → q ^ n - 1 ≠ 0 := fun n hn =>
     (Nat.sub_pos_of_lt (Nat.one_lt_pow hn hq)).ne'
@@ -85,7 +79,7 @@ theorem padicValNat_three_ordTwistedE6_of_mod_two {q : ℕ} (hq : 1 < q) (hq3 : 
   have hnum3 : 3 ∣ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1) := by
     refine Dvd.dvd.mul_left ?_ _
-    rw [sq_sub_one_eq' (by omega : 1 ≤ q)]
+    rw [sq_sub_one_eq_3a (by omega : 1 ≤ q)]
     exact Dvd.dvd.mul_right (by omega : 3 ∣ q + 1) _
   have w12 := v3_pow_sub_one' hq hq3 (by norm_num : 12 ≠ 0) (by norm_num)
   have w8 := v3_pow_sub_one' hq hq3 (by norm_num : 8 ≠ 0) (by norm_num)

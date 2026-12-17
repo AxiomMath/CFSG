@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoBound
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -75,7 +76,7 @@ theorem str86_q1_eq_of_card {L1 L2 S : Subgroup G} {k : ℕ}
   have hX₁Q₁ : u3X1 L1 L2 S ≤ Q1 L1 L2 S := u3X1_le_q1
   have hQ₁N : Q1 L1 L2 S ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
     hQ₁S.trans (le_normalizer_q2_of_sylow (L1 := L1) (L2 := L2) (S := S))
-  have hZQ : Z2 L1 L2 S ≤ Q2 L1 L2 S := omegaOneCenterOf_le (Q2 L1 L2 S)
+  have hZQ : Z2 L1 L2 S ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)
   set X₁ : Subgroup G := u3X1 L1 L2 S with hX₁
   set Q₁ : Subgroup G := Q1 L1 L2 S with hQ₁
   set Q₂ : Subgroup G := Q2 L1 L2 S with hQ₂
@@ -103,7 +104,7 @@ theorem str86_q1_eq_of_card {L1 L2 S : Subgroup G} {k : ℕ}
       exact ⟨hzZ, hzQ₁, hZQ hzZ⟩
   have hZrel : Z₂.relIndex A ≤ (2 ^ k) ^ 2 :=
     (Subgroup.relIndex_le_of_le_right (H := Z₂) (K := A)
-      (L := centralizerMod Z₂ Q₂ S) hQQ (D15Proof.relIndex_ne_zero _ _)).trans hC
+      (L := centralizerMod Z₂ Q₂ S) hQQ (relIndex_ne_zero_of_finite' _ _)).trans hC
   have hcardA : Nat.card ↥A ≤ (2 ^ k) ^ 5 := by
     calc Nat.card ↥A = Z₂.relIndex A * Nat.card ↥(Z₂ ⊓ A) :=
           (Subgroup.relIndex_mul_card Z₂ A).symm

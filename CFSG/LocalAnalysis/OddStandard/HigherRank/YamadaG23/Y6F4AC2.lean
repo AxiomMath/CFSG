@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup CFSG.OddStandard.HigherRank.G2Three CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {G : Type} [Group G]
-
-private lemma eq_one_of_mem_centralizer_of_mem {L : Subgroup G} (hZ : center ↥L = ⊥) {x : G}
-    (hxL : x ∈ L) (hxC : x ∈ centralizer (L : Set G)) : x = 1 := by
-  have hcenter : (⟨x, hxL⟩ : ↥L) ∈ center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxC) (y : G) y.2)
-  have hone : (⟨x, hxL⟩ : ↥L) = 1 := by
-    rw [hZ] at hcenter
-    exact Subgroup.mem_bot.mp hcenter
-  exact congrArg Subtype.val hone
-
-private lemma innerAut_normal_local (Q : Type) [Group Q] : (innerAut Q).Normal := by
-  change ((MulAut.conj : Q →* MulAut Q).range).Normal
-  refine ⟨?_⟩
-  rintro _ ⟨k, rfl⟩ φ
-  exact ⟨φ k, by ext y; simp [MulAut.conj_apply]⟩
-
-private lemma actsAs_zpow [Finite G] {L : Subgroup G} {g : G} {σ : MulAut (L ⧸ center L)}
-    (hg : ActsAs L g σ) (n : ℤ) : ActsAs L (g ^ n) (σ ^ n) := by
-  obtain ⟨hgN, hj⟩ := (actsAs_iff L).mp hg
-  refine (actsAs_iff L).mpr ⟨(normalizer (L : Set G)).zpow_mem hgN n, ?_⟩
-  have hsub : (⟨g ^ n, (normalizer (L : Set G)).zpow_mem hgN n⟩ :
-        ↥(normalizer (L : Set G))) = (⟨g, hgN⟩ : ↥(normalizer (L : Set G))) ^ n := by
-    ext; simp
-  rw [hsub, map_zpow, hj]
 
 private lemma jOn_comm_fwd [Finite G] (L : Subgroup G) {g : G} {σ : MulAut (L ⧸ center L)}
     (hg : ActsAs L g σ) (l : ↥L) (hcomm : (l : G) * g = g * (l : G)) :
@@ -98,7 +73,7 @@ theorem y6f4a_D_decomp [Finite G] {L : Subgroup G} [Group.IsPerfect ↥L] {g t :
     (hAut : innerAut (L ⧸ center L) ⊔ closure {σ} = ⊤) (_hσ2 : σ ^ 2 = 1) :
     centralizer ({g} : Set G) ⊓ centralizer ({t} : Set G) =
       centEl L g ⊔ closure ({g, t} : Set G) := by
-  have : (innerAut (L ⧸ center L)).Normal := innerAut_normal_local _
+  have : (innerAut (L ⧸ center L)).Normal := innerAut_normal _
   apply le_antisymm
   · intro h hh
     obtain ⟨hhg, hht⟩ := Subgroup.mem_inf.mp hh
@@ -186,7 +161,7 @@ theorem y6f4a_centEl_equiv [Finite G] {L : Subgroup G} [Group.IsPerfect ↥L]
       rwa [ker_jOn L hV] at hker_mem
     have hxC : ((a * b⁻¹ : ↥L) : G) ∈ centralizer (L : Set G) := Subgroup.mem_subgroupOf.mp hsub
     have hxL : ((a * b⁻¹ : ↥L) : G) ∈ L := (a * b⁻¹).2
-    have h1 : ((a * b⁻¹ : ↥L) : G) = 1 := eq_one_of_mem_centralizer_of_mem hZ hxL hxC
+    have h1 : ((a * b⁻¹ : ↥L) : G) = 1 := thc_eq_one hZ hxL hxC
     exact mul_inv_eq_one.mp (Subtype.ext h1)
   have hle : centEl L g ≤ L := fun x hx => (Subgroup.mem_inf.mp hx).1
   have hFmem : ∀ x : ↥(centEl L g),

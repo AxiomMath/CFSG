@@ -33,7 +33,7 @@ theorem sec7_Rt_eq_comm_mul_CN [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n :
   have hfs : Function.Surjective f := hπs.comp hg1s
   have hfker : ∀ r, f r = 1 → (r : G) ∈ hc.CN t := by
     intro r hr
-    exact (mk_mem_bar_iff_sec4 hQC (incl r)).mp ((hπk (g1 r)).mp hr)
+    exact (mk_mem_bar_iff hQC (incl r)).mp ((hπk (g1 r)).mp hr)
   have hSperf : commutator S = ⊤ := by
     rcases hSs.eq_bot_or_eq_top_of_normal (commutator S) with h | h
     · exfalso
@@ -123,7 +123,7 @@ theorem sec7Schur_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiStat
   have hφcomm : ∀ c : Mbar M Q, (QuotientGroup.mk wm : Mbar M Q) * c = c * QuotientGroup.mk wm →
       ∀ e, φ ((ρ c).toAdd e) = (ρ c).toAdd (φ e) := by
     intro c hcc e
-    rw [hφ, hφ, map_sub, ← act_mul_apply, ← act_mul_apply, hcc]
+    rw [hφ, hφ, map_sub, ← toAdd_mul_apply, ← toAdd_mul_apply, hcc]
   have hφN : ∀ k ∈ hc.CN t, ∀ (hkM : k ∈ M) (e : M₀.E),
       φ ((ρ (QuotientGroup.mk (⟨k, hkM⟩ : ↥M))).toAdd e) = φ e := by
     intro k hk hkM e
@@ -165,15 +165,15 @@ theorem sec7Schur_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiStat
         (ρ (QuotientGroup.mk (⟨k, hkM⟩ : ↥M))).toAdd v = v := by
       intro v hv
       refine hc.act_CN hS ht _ ?_ v hv
-      exact (mk_mem_bar_iff_sec4 (fun y hy => Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hy, fun v hv =>
+      exact (mk_mem_bar_iff (fun y hy => Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hy, fun v hv =>
         hc.hyp.toHyp79.comm_mem_V hy (hc.Vt_le_Q t hv)⟩) ⟨k, hkM⟩).mpr hk
     have hacomm := hφcomm (QuotientGroup.mk (⟨a, haM⟩ : ↥M))
-      ((mk_commute_iff wm ⟨a, haM⟩).mpr (hwR a ha)).eq
-    rw [hxeq, act_mul_apply, act_mul_apply, hacomm, hφN k hk hkM e,
+      ((caseA2_commute_iff wm ⟨a, haM⟩).mpr (hwR a ha)).eq
+    rw [hxeq, toAdd_mul_apply, toAdd_mul_apply, hacomm, hφN k hk hkM e,
       hkV _ (hφP (LinearMap.mem_range_self φ e))]
   obtain ⟨c, hc'⟩ := hSchur φ hker hφP hφS
   have hcardA : Nat.card (bar M Q Z0) = Nat.card K := by
-    have h1 := bar_card_mul_card_of_le (M := M) hQZ0 hZ0M
+    have h1 := Tim37.card_bar_mul_card_of_le (M := M) hQZ0 hZ0M
     rw [hzcard G M Q Z B hc n t hs Z0 hZ0] at h1
     have h2 : Nat.card (bar M Q Z0) * Nat.card Q = Nat.card Z * Nat.card Q := by
       rw [h1, mul_comm]
@@ -198,6 +198,6 @@ theorem sec7Schur_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiStat
   have hmem : (QuotientGroup.mk' (Q.subgroupOf M) wm : Mbar M Q) ∈ bar M Q Z0 := by
     have : (QuotientGroup.mk wm : Mbar M Q) ∈ bar M Q Z0 := hwa ▸ a.2
     exact this
-  exact (mk_mem_bar_iff_sec4 hQZ0 wm).mp hmem
+  exact (mk_mem_bar_iff hQZ0 wm).mp hmem
 
 end CFSG.RankThree.GF2n.Stroth80

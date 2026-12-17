@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7H4
 public import CFSG.ClassicalInvolution.Asc77.AscE186Main
 public import CFSG.ClassicalInvolution.Q3.Q3T7FUE4
 public import CFSG.ClassicalInvolution.Q3.Q3T7T2Main
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,10 +31,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic
             ⊔ R' ≤ Subgroup.centralizer (A : Set G) →
           Subgroup.centralizer (A : Set G) ≠ ⊤ → Subgroup.centralizer (A : Set G) ≤ H
 
-private theorem centralizer_zpowers_eq_singleton' {G : Type} [Group G] (u : G) :
-    Subgroup.centralizer (Subgroup.zpowers u : Set G) = Subgroup.centralizer ({u} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem e18_9 (h3 : E18_3) (h6 : E18_6) (h7 : E18_7)
     (h4 : E189E4) (hsect : E189Sect) : E18_9 := by
   intro G _ _ Ω K S R W H c z hz h _ htz hzt
@@ -54,7 +52,7 @@ theorem e18_9 (h3 : E18_3) (h6 : E18_6) (h7 : E18_7)
     have := hz.conj h⁻¹
     simpa [ht] using this
   have hzt' : z * t = t * z := hzt
-  have ha2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt'
+  have ha2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt'
   have ha1 : z * t ≠ 1 := by
     intro h1
     apply htz
@@ -96,7 +94,7 @@ theorem e18_9 (h3 : E18_3) (h6 : E18_6) (h7 : E18_7)
     have hJ't : IsUniqueInvolution (conjSub k K) t := by
       have := hz.conj k
       rwa [hkt] at this
-    have hHn : Nat.card H < Nat.card G := natCard_lt_of_ne_top c.proper
+    have hHn : Nat.card H < Nat.card G := card_lt_of_ne_top c.proper
     have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
       aEmpty_forall_of_transitive hΩ.conjInvariant (h3 G Ω K S R W H c) c.stand.aEmpty
     rcases e189_sect_apply hsect c.stand.below c.stand.ih hΩ hAΩ hHn hK hJ' hKH hJ'H hz hJ't hzt'
@@ -138,14 +136,14 @@ theorem e18_9 (h3 : E18_3) (h6 : E18_6) (h7 : E18_7)
         isPGroup_zpowers_of_involution ha1 ha2
       have hRA : R₁ ⊔ R₂ ≤ Subgroup.centralizer ((Subgroup.zpowers (z * t) : Subgroup G) :
           Set G) := by
-        rw [centralizer_zpowers_eq_singleton']
+        rw [centralizer_zpowers']
         exact fun r hr => Subgroup.mem_centralizer_singleton_iff.mpr (hcommM r hr)
       have hX : Subgroup.centralizer ((Subgroup.zpowers (z * t) : Subgroup G) : Set G) ≠ ⊤ := by
-        rw [centralizer_zpowers_eq_singleton']
+        rw [centralizer_zpowers']
         exact c.centralizer_ne_top h6 ha1
       have hC := h4 G Ω (conjSub x K) (conjSylow (k * x) S) R₁ (conjSub (k * x) W) H cx M' hM'tw
         hM'ne R₂ hR₂Ω hR₂M' hR₁₂2 _ ha2' ⟨z * t, ha1, ha2, rfl⟩ hRA hX
-      rw [centralizer_zpowers_eq_singleton'] at hC
+      rw [centralizer_zpowers'] at hC
       exact fixesUniqueCoset_of_centralizer_le hC (h7 G Ω K S R W H c _ ha1 ha2 hC)
 end Asc77
 
@@ -169,7 +167,7 @@ theorem exists_lift_kperp (c : CentQuot Ω N) {L : Subgroup G} (hL : L ∈ Ω)
     {Jb : Subgroup (G ⧸ N)}
     (hJb : Jb ∈ KPerp (quotFamily Ω N) (L.map (QuotientGroup.mk' N))) :
     ∃ J ∈ KPerp Ω L, J.map (QuotientGroup.mk' N) = Jb :=
-  T7FU.Asc77.AscE186.exists_lift_kperp c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hL hJb
+  T7FU.Asc77.AscE186.exists_lift_kperp c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hL hJb
 
 theorem exists_lift_sylow_pair (hN2 : IsPGroup 2 ↥N) (c : CentQuot Ω N) {L J : Subgroup G}
     (hL : L ∈ Ω) (hJ : J ∈ KPerp Ω L) {Rb₁ Rb₂ : Subgroup (G ⧸ N)}
@@ -179,7 +177,7 @@ theorem exists_lift_sylow_pair (hN2 : IsPGroup 2 ↥N) (c : CentQuot Ω N) {L J 
     ∃ R₁ R₂ : Subgroup G, R₁ ∈ RSet Ω ∧ R₁ ≤ L ∧ R₂ ∈ RSet Ω ∧ R₂ ≤ J ∧
       R₁.map (QuotientGroup.mk' N) = Rb₁ ∧ R₂.map (QuotientGroup.mk' N) = Rb₂ ∧
       (Commutes R₁ R₂ ∨ R₂ = R₁) :=
-  T7FU.Asc77.AscE186.exists_lift_sylow_pair hN2 c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hL hJ
+  T7FU.Asc77.AscE186.exists_lift_sylow_pair hN2 c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hL hJ
     hRb₁ hRb₁L hRb₂ hRb₂J hc
 
 theorem MinCex.mem_of_conj_mem (c : MinCex Ω K S R W H) (h182 : E18_2)
@@ -203,7 +201,7 @@ theorem E186Cent2.quot_cent (hH : H ≠ ⊤) (hN2 : IsPGroup 2 ↥N)
     (h18 : ∀ M ∈ dstarComp Ω K, ∀ u ∈ M, orderOf u = 4 → ∀ g : G, g * u * g⁻¹ ∈ H → g ∈ H) :
     E186Cent2 (quotFamily Ω N) (K.map (QuotientGroup.mk' N)) (H.map (QuotientGroup.mk' N)) :=
   CFSG.ClassicalInvolution.T7FU.Asc77.AscE186.E186Cent2.quot_cent (hH := hH) (hN2 := hN2)
-    (c := c.toU) (hodd := (fun _ hJ => perfect_of_mem c.hyp hJ)) (hK := hK) (hcent := hcent)
+    (c := c.toU) (hodd := (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ)) (hK := hK) (hcent := hcent)
     (h18 := h18)
 
 theorem MinCex.cent_quot_stand (c : MinCex Ω K S R W H) (hc : CentQuot Ω N) :
@@ -220,7 +218,7 @@ theorem MinCex.cent_quot_stand (c : MinCex Ω K S R W H) (hc : CentQuot Ω N) :
     Sylow.mapSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) S with hSbdef
   have hSb : (Sb : Subgroup (G ⧸ N)) = (S : Subgroup G).map (QuotientGroup.mk' N) :=
     Sylow.coe_mapSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) S
-  obtain ⟨Wb, hWb, hWbS, hWbn⟩ := exists_W_of_hypOmega hc.hyp' Sb
+  obtain ⟨Wb, hWb, hWbS, hWbn⟩ := WSet.exists_normalized_sylow hc.hyp' Sb
   have hRsyl : IsSylow2In R K := hΩ.isSylow2In_of_mem_RSet_of_le hK hRR hRK
   obtain ⟨hK'Ω, z, hzK, hzK'⟩ := hK'tw
   have hR'syl : IsSylow2In R' K' := hΩ.isSylow2In_of_mem_RSet_of_le hK'Ω hR' hR'K'
@@ -301,7 +299,7 @@ theorem e18_6 (hq1 : E186QuotOdd) (hq2 : E186QuotCent)
       apply hK'ne
       obtain ⟨g, hg⟩ := htrans K' hK'tw.1
       rw [← hg]
-      exact AscThmA.conjSub_eq_of_normal K g
+      exact AscQuot.conjSub_eq_of_normal K g
     obtain ⟨g, hg⟩ := htrans J hJ
     by_contra hne
     have hzJ : IsUniqueInvolution J (g * z * g⁻¹) := by
@@ -334,7 +332,7 @@ theorem e18_6 (hq1 : E186QuotOdd) (hq2 : E186QuotCent)
     have hg : g ∈ ⨆ J ∈ Ω, J := by rw [hgen]; exact Subgroup.mem_top g
     exact (Subgroup.mem_centralizer_iff.mp (hle hg) q hq').symm
   
-  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := center_isPGroup_two hO
+  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := Generic.isPGroup_center_of_corefree hO
   have hZH : Subgroup.center G ≤ H := by
     obtain ⟨z', hz', hcz'⟩ := c.exists_centralizer_le
     intro x hx

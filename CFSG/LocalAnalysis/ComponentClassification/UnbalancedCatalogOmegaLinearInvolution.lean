@@ -49,7 +49,7 @@ theorem exists_symmetry_of_rank_le_one [Finite K] [CharP K 2] {Q : QuadraticForm
   generalize hu : T x₁ - x₁ = u at hx₁ hu_mem
   have hle : K ∙ u ≤ LinearMap.range (((s : Matrix (Fin d) (Fin d) K) - 1).mulVecLin) :=
     (Submodule.span_singleton_le_iff_mem _ _).mpr hu_mem
-  have heq := Submodule.eq_of_le_of_finrank_le hle (by rw [finrank_span_singleton hx₁]; exact hr)
+  have heq := Submodule.eq_of_le_of_finrank_le hle (by rw [finrank_span_singleton hx₁]; rw [Matrix.finrank_range_mulVecLin]; exact hr)
   have hspan : ∀ x, ∃ c : K, c • u = T x - x := fun x => by
     have h := hmemR x
     rw [← heq, Submodule.mem_span_singleton] at h

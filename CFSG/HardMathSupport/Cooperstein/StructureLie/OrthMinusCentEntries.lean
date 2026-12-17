@@ -77,7 +77,7 @@ theorem shortMat_entry [CharP K 2] (a : Fin (n - 1)) (s : Bool) (u : Fin 2) (x y
             planeN c u * (if y = minusPos n a (!s) then 1 else 0)) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hpv : planeVec n (Pi.single u (1 : K)) = Pi.single (pl n u) 1 :=
-    (single_inr_inr_eq_planeVec u).symm
+    (StandardType.omk_single_plane u).symm
   have hpolar : ∀ y : SM n, polarVec b c n (Pi.single u (1 : K)) y =
       b * (if y = pl n (1 - u) then 1 else 0) := by
     intro y

@@ -7,6 +7,10 @@ public import CFSG.Sporadic.J4.QT2LocX0CentMain
 public import CFSG.Sporadic.J4.QT2LocOrder
 public import CFSG.Sporadic.J4.QT2LocX0Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,31 +22,11 @@ open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists le
 
 namespace J4Block
 
-theorem subsingleton_of_perfect {R : Type*} [Group R] [hs : Group.IsSolvable R]
-    (hR : ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ = ⊤) : Subsingleton R := by
-  obtain ⟨n, hn⟩ := hs.solvable
-  have h : ∀ k, Subgroup.derivedSeries R k = ⊤ := by
-    intro k
-    induction k with
-    | zero => exact Subgroup.derivedSeries_zero R
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, hR]
-  rw [h n] at hn
-  constructor
-  intro a b
-  have ha : a ∈ (⊥ : Subgroup R) := hn ▸ Subgroup.mem_top a
-  have hb : b ∈ (⊥ : Subgroup R) := hn ▸ Subgroup.mem_top b
-  rw [Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem card_dvd_of_normal {Y : Type} [Group Y] [Finite Y] {B : Subgroup Y} (hperf : ⁅B, B⁆ = B)
     (W : Subgroup ↥B) [W.Normal] (hW : Nat.card ↥W ∣ 16) (e : ↥B ⧸ W ≃* alternatingGroup (Fin 5))
     {N : Subgroup Y} (hNB : N ≤ B) (hBN : B ≤ Subgroup.normalizer (N : Set Y)) (hne : N ≠ B) :
     Nat.card ↥N ∣ 16 := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := Vol2Native.A312L.Seven.alt5_simple
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := isSimpleGroup_alt5
   have : IsSimpleGroup (↥B ⧸ W) := e.isSimpleGroup
   have hN' : (N.subgroupOf B).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNB).mpr hBN
   have hcN : Nat.card ↥(N.subgroupOf B) = Nat.card ↥N :=
@@ -112,7 +96,7 @@ theorem le_normalizer_of_lFamily {Y : Type} [Group Y] [Finite Y] (h25 : ¬ 25 �
   have hne : Bt ≠ B := fun h => hnt (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
   have hn₁ : Bt ≤ Subgroup.normalizer (B : Set Y) := H13.LocDbl.le_normalizer_of_mem_cComp hBX hBtX
   have hn₂ : B ≤ Subgroup.normalizer (Bt : Set Y) := H13.LocDbl.le_normalizer_of_mem_cComp hBtX hBX
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hn₁
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hn₁
   have hcBt : Nat.card ↥Bt = Nat.card ↥B := Subgroup.card_map_of_injective (MulAut.conj t).injective
   have hD : ¬ 5 ∣ Nat.card ↥(B ⊓ Bt) := by
     intro h5
@@ -174,7 +158,7 @@ theorem false_of_block {Y : Type} [Group Y] [Finite Y] (h25 : ¬ 25 ∣ Nat.card
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hperf : ⁅B, B⁆ = B := perfect_of_mem_cComp (show B ∈ cComp (B ⊔ T) from hB)
   have hcB : Nat.card ↥B = 60 * Nat.card ↥W := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup W, Nat.card_congr e.toEquiv, card_alt5]
+    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup W, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hB5 : 5 ∣ Nat.card ↥B := by
     rw [hcB]
     exact Dvd.dvd.mul_right (by norm_num) _
@@ -256,7 +240,7 @@ theorem kgJ4NoA5Block_holds :
       have h := hT.2.2
       rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right T] at h
     have hY21 : 2 ^ 21 ∣ Nat.card Y := by
-      rw [hcY, CFSG.Sporadic.J4.card_J CFSG.Sporadic.J4.j4Facts]
+      rw [hcY, Sporadic.J4.J4Facts.cardJ CFSG.Sporadic.J4.j4Facts]
       norm_num
     rw [← T.card_mul_index] at hY21
     exact (Nat.Coprime.pow_left 21 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr

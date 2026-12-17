@@ -10,16 +10,8 @@ open CFSG.Blueprint.Fischer CFSG.Fischer
 
 variable {X Y : Type} [Group X] [Group Y] {E : Set X} {F : Set Y}
 
-theorem mul_eq_of_mem_localGroup {d g : X} (hg : g ∈ LocalGroup E d) : g * d = d * g :=
-  commute_of_mem_localGroup (fun _ hf => hf.2.2) hg
-
 theorem conj_eq_of_mem_localGroup {d g : X} (hg : g ∈ LocalGroup E d) : g * d * g⁻¹ = d := by
   rw [mul_eq_of_mem_localGroup hg, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem Pair.conj_mem_localClass_of_mem_localGroup (hP : Pair X E) {d g p : X}
-    (hg : g ∈ LocalGroup E d) (hp : p ∈ LocalClass E d) : g * p * g⁻¹ ∈ LocalClass E d := by
-  have := (Pair.conj_mem_localClass_iff hP g).2 hp
-  rwa [conj_eq_of_mem_localGroup hg] at this
 
 theorem Pair.image_conj_muSet_of_mem_localGroup (hP : Pair X E) {d g : X}
     (hg : g ∈ LocalGroup E d) (c : X) :
@@ -50,7 +42,7 @@ theorem Pair.exists_conj_starEquiv (hE : Pair X E) (hF : Pair Y F) {d : X} {d' :
     obtain ⟨g₁', hg₁', h₁⟩ := ih₁
     obtain ⟨g₂', hg₂', h₂⟩ := ih₂
     refine ⟨g₁' * g₂', mul_mem hg₁' hg₂', fun p q hq => ?_⟩
-    have hr := Pair.conj_mem_localClass_of_mem_localGroup hE hg₂ p.2
+    have hr := Pair.conj_mem_localClass_of_mem hE hg₂ p.2
     rw [h₁ ⟨_, hr⟩ q (by rw [hq]; group), h₂ p ⟨_, hr⟩ rfl]
     group
   | inv g hg ih =>
@@ -69,7 +61,7 @@ theorem starMap_conj (hE : Pair X E) {d : X} {d' : Y} (φ : LocalClass E d ≃ L
   · rintro ⟨q, ⟨s, hs, hsq⟩, rfl⟩
     exact ⟨φ ⟨s, hO hs⟩, ⟨⟨s, hO hs⟩, hs, rfl⟩, (h ⟨s, hO hs⟩ q hsq.symm).symm⟩
   · rintro ⟨_, ⟨p, hp, rfl⟩, rfl⟩
-    exact ⟨⟨g * p * g⁻¹, Pair.conj_mem_localClass_of_mem_localGroup hE hg p.2⟩, ⟨p, hp, rfl⟩,
+    exact ⟨⟨g * p * g⁻¹, Pair.conj_mem_localClass_of_mem hE hg p.2⟩, ⟨p, hp, rfl⟩,
       h p _ rfl⟩
 
 theorem Pair.starMap_image_muFamily (hE : Pair X E) (hF : Pair Y F) {d : X} {d' : Y}
@@ -151,14 +143,14 @@ theorem Pair.exists_localGroup_of_mem_closure_insert (hP : Pair X E) {d g : X}
     obtain ⟨h₁, hh₁, e₁⟩ := ih₁
     obtain ⟨h₂, hh₂, e₂⟩ := ih₂
     refine ⟨h₁ * h₂, mul_mem hh₁ hh₂, fun s hs => ?_⟩
-    have hs' := Pair.conj_mem_localClass_of_mem_localGroup hP hh₂ hs
+    have hs' := Pair.conj_mem_localClass_of_mem hP hh₂ hs
     calc g₁ * g₂ * s * (g₁ * g₂)⁻¹ = g₁ * (g₂ * s * g₂⁻¹) * g₁⁻¹ := by group
       _ = h₁ * (h₂ * s * h₂⁻¹) * h₁⁻¹ := by rw [e₂ s hs, e₁ _ hs']
       _ = h₁ * h₂ * s * (h₁ * h₂)⁻¹ := by group
   | inv g _ ih =>
     obtain ⟨h, hh, e⟩ := ih
     refine ⟨h⁻¹, inv_mem hh, fun s hs => ?_⟩
-    have ht := Pair.conj_mem_localClass_of_mem_localGroup hP (inv_mem hh) hs
+    have ht := Pair.conj_mem_localClass_of_mem hP (inv_mem hh) hs
     have h1 : g * (h⁻¹ * s * h⁻¹⁻¹) * g⁻¹ = s := by
       rw [e _ ht]
       group

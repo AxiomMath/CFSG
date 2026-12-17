@@ -187,7 +187,7 @@ theorem hyp51At_s_of_leaves (hM11 : Q3CH.M11OddAutInner3) (hA : PspLayersSp4Leaf
     have hsz : z ≠ t₁ * t₂ * t₃ := fun e => hindep (e ▸ hzB)
     have hst : t ≠ t₁ * t₂ * t₃ := fun e => hindep (e ▸ htB)
     have hzts : z * t ≠ t₁ * t₂ * t₃ := fun e => hindep (e ▸ Subgroup.mul_mem _ hzB htB)
-    have helem := T8T.isElemAbelian_closure_three hz2 ht2 hs2 hzt hcz hct
+    have helem := ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs2 hzt hcz hct
     exact Q3CH.hyp51At_of_layers hM11 hbad.nonabelian hBelow helem
       (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp)) rfl hs1 hstd.hz.ne_one hstd.ht.ne_one hne hsz hst hzts
@@ -222,7 +222,7 @@ theorem pspClose_of_leaves (hM11 : Q3CH.M11OddAutInner3)
   have hct : t * (t₁ * t₂ * t₃) = (t₁ * t₂ * t₃) * t := hax.s_comm₂.eq
   have hindep : t₁ * t₂ * t₃ ∉ Subgroup.closure ({z, t} : Set G) := hax.s_not_mem_pair
   have hs1 : t₁ * t₂ * t₃ ≠ 1 := fun h1 => hindep (h1 ▸ Subgroup.one_mem _)
-  have helem := T8T.isElemAbelian_closure_three hz2 ht2 hs2 hzt hcz hct
+  have helem := ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs2 hzt hcz hct
   have hcard := T8T.natCard_closure_three hz2 ht2 hs2 hzt hcz hct hstd.hz.ne_one hstd.ht.ne_one
     hne hs1 hindep
   have hzB : z ∈ Subgroup.closure ({z, t} : Set G) := Subgroup.subset_closure (by simp)

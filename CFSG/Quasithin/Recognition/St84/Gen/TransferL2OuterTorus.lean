@@ -7,6 +7,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.TransferL2Torus
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 import CFSG.Quasithin.EmptyFaithful.R3c18P
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -41,22 +42,6 @@ private theorem sl2FieldAut_mul_conj {F : Type} [Field F] (σ : F ≃+* F) (x : 
   show sl2FieldAut σ ((MulAut.conj x) y) =
     (MulAut.conj (sl2FieldAut σ x)) (sl2FieldAut σ y)
   rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
-private theorem conj_injective_sl2 {F : Type} [Field F] [CharP F 2] :
-    Function.Injective (MulAut.conj : SL(2, F) → MulAut (SL(2, F))) := by
-  intro x y hxy
-  have hc : y⁻¹ * x ∈ Subgroup.center SL(2, F) := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h := congrArg (fun f : MulAut (SL(2, F)) => f z) hxy
-    rw [MulAut.conj_apply, MulAut.conj_apply] at h
-    calc z * (y⁻¹ * x) = y⁻¹ * (y * z * y⁻¹) * x := by group
-      _ = y⁻¹ * (x * z * x⁻¹) * x := by rw [← h]
-      _ = (y⁻¹ * x) * z := by group
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at hc
-  calc x = y * (y⁻¹ * x) := by group
-    _ = y * 1 := by rw [hc]
-    _ = y := mul_one y
 
 private noncomputable def torusAutHom (F : Type*) [Field F] :
     Fˣ →* MulAut (SL(2, F)) :=
@@ -475,7 +460,7 @@ private theorem eq_one_of_conj_torus_pow_two {F : Type} [Field F] [Finite F] [Ch
         (((torusElt b) ^ (2 ^ m)) * y * ((torusElt b) ^ (2 ^ m))⁻¹) *
           ((torusElt b) ^ (2 ^ m)) := by rw [hxy]
       _ = ((torusElt b) ^ (2 ^ m)) * y := by group
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at hcentral
+  rw [RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot, Subgroup.mem_bot] at hcentral
   have hbpow : b ^ (2 ^ m) = 1 := by
     have h1 : torusElt (b ^ (2 ^ m)) = (torusElt b) ^ (2 ^ m) := by
       simp [torusElt]
@@ -504,7 +489,7 @@ private theorem fieldAut_pow_r_eq_one {F : Type} [Field F] [Finite F] [CharP F 2
     (σ : F ≃+* F) (hfix : ∀ a ∈ A, σ (a : F) = a) : σ ^ r = 1 := by
   classical
   have : Fintype F := Fintype.ofFinite F
-  obtain ⟨j, hσ⟩ := CFSG.Quasithin.R3c18.exists_frob_pow σ
+  obtain ⟨j, hσ⟩ := exists_frob_pow σ
   have : IsCyclic ↥A := isCyclic_subgroup_units A
   obtain ⟨g, hgord⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥A)
   have horder : orderOf g = 2 ^ e - 1 := by rw [hgord, hAcard]

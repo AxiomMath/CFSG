@@ -305,7 +305,7 @@ theorem conj_mem_sup_of_normalizer (h : SzC1Stage G L f a t T d V U U₁ k)
     rw [e]
     exact mul_mem (inv_mem (hc.sq_mem_szA₁ h.ha hK' hy')) hz2
   rw [hyw]
-  exact mul_mem (mem_sup_left hy') (mem_sup_right (h.mem_V_of_sq_mem_szA₁ hK hc hμ hw hw2))
+  exact mul_mem (Subgroup.mem_sup_left hy') (Subgroup.mem_sup_right (h.mem_V_of_sq_mem_szA₁ hK hc hμ hw hw2))
 
 theorem map_conj_T₁_eq
     (h : SzC1Stage G L f a t T d V U U₁ k) (hK : Fintype.card K = 2 ^ f)

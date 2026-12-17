@@ -154,7 +154,7 @@ theorem kConcl_u38_three {Y : Type} [Group Y] [Finite Y] {K B : Subgroup Y} (hK 
     refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
     · obtain ⟨b1, hb1⟩ := MonoidHom.mem_range.1 x.2
       obtain ⟨b2, hb2⟩ := MonoidHom.mem_range.1 y.2
-      have hcomm : b1 * b2 = b2 * b1 := Subtype.ext (isElemAbelian_commute hBea b1.2 b2.2)
+      have hcomm : b1 * b2 = b2 * b1 := Subtype.ext (RankThreeUC.S15.tiPair_comm hBea b1.2 b2.2)
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hb1, ← hb2, ← map_mul, ← map_mul, hcomm]
     · obtain ⟨b1, rfl⟩ := MonoidHom.mem_range.1 hx
@@ -171,7 +171,7 @@ theorem kConcl_u38_three {Y : Type} [Group Y] [Finite Y] {K B : Subgroup Y} (hK 
     exact (eX (π t)).2
   have hT02 : IsPGroup 2 ((T.subgroupOf K).map ι) := hTK2.map ι
   have hZ3 : IsPGroup 3 (Subgroup.center ↥K) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot Nat.prime_three hK.core
+    HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center Nat.prime_three hK.core
   have hT0ne : (T.subgroupOf K).map ι ≠ ⊥ := by
     obtain ⟨⟨t, htT⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hTne
     intro hbot
@@ -222,9 +222,9 @@ theorem kConcl_u38_three {Y : Type} [Group Y] [Finite Y] {K B : Subgroup Y} (hK 
       group
     rwa [heq] at h
   obtain ⟨h9, hconj⟩ := u38_elemAb_normalizing_two hT0X hT02 hT0ne hAG hA hAN
-  have hCea : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set Y)) := isElemAbelian_mono hBea inf_le_left
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hCea
-  obtain ⟨n, hn⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hA
+  have hCea : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set Y)) := MovingAround.l1110_isElemAbelian_of_le hBea inf_le_left
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hCea
+  obtain ⟨n, hn⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hA
   have hB81 : 81 ≤ Nat.card B := by
     have h := hK.card
     norm_num at h
@@ -323,7 +323,7 @@ theorem kConcl_u38_three {Y : Type} [Group Y] [Finite Y] {K B : Subgroup Y} (hK 
     have h2 := u38_glaPLayer_fix_conj_D0 hg γ (hγf.trans hb)
     rw [hγρ] at h2
     exact (glaPLayer_fixSubgroup_congr_ne_bot_iff Nat.prime_three eX (ψ b)).1 h2 h1
-  refine ⟨EB.map B.subtype, Subgroup.map_subtype_le EB, isElemAbelian_mono hBea (Subgroup.map_subtype_le EB),
+  refine ⟨EB.map B.subtype, Subgroup.map_subtype_le EB, MovingAround.l1110_isElemAbelian_of_le hBea (Subgroup.map_subtype_le EB),
     hEcard.trans (by norm_num), ?_⟩
   rw [hKE]
   exact hlay

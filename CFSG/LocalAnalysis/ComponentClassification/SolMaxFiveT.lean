@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33E
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,24 +16,24 @@ theorem fixAlt_le_comap_centralizer {n : ℕ} (τ : Perm (Fin n)) :
   intro k hk
   rw [mem_comap, mem_centralizer_singleton_iff]
   have hd : (k : Perm (Fin n)).Disjoint τ := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
     exact Disjoint.mono_left (mem_fixAlt.mp hk) disjoint_compl_left
   exact hd.commute.eq
 
-theorem isComponent_fixAlt_comap {n : ℕ} {τ : Perm (Fin n)} (h5 : 5 ≤ n - τ.support.card) :
+theorem isComponent_fixAlt_comap {n : ℕ} {τ : Perm (Fin n)} (h5 : 5 ≤ n - τ.supportFinset.card) :
     IsComponent ((fixAlt τ).subgroupOf
       ((centralizer ({τ} : Set (Perm (Fin n)))).comap (alternatingGroup (Fin n)).subtype)) := by
   classical
   set C := (centralizer ({τ} : Set (Perm (Fin n)))).comap (alternatingGroup (Fin n)).subtype
     with hC
   have hle : fixAlt τ ≤ C := fixAlt_le_comap_centralizer τ
-  have hcard : 5 ≤ Nat.card ↥(τ.supportᶜ : Finset (Fin n)) := by
+  have hcard : 5 ≤ Nat.card ↥(τ.supportFinsetᶜ : Finset (Fin n)) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
     exact h5
-  have : IsSimpleGroup (alternatingGroup ↥(τ.supportᶜ : Finset (Fin n))) :=
+  have : IsSimpleGroup (alternatingGroup ↥(τ.supportFinsetᶜ : Finset (Fin n))) :=
     alternatingGroup.isSimpleGroup hcard
   have hq := (LocalCores.isQuasisimple_of_isSimpleGroup
-    (alt_nonabelian_of_card (Ω := ↥(τ.supportᶜ : Finset (Fin n))) (by omega))).1
+    (alt_nonabelian_of_card (Ω := ↥(τ.supportFinsetᶜ : Finset (Fin n))) (by omega))).1
   refine ⟨LocalCores.isQuasisimple_of_mulEquiv
     ((fixAltEquiv τ).trans (subgroupOfEquivOfLe hle).symm) hq, ?_⟩
   refine Normal.isSubnormal ((normal_subgroupOf_iff_le_normalizer hle).mpr fun c hc => ?_)
@@ -58,17 +60,17 @@ theorem exists_fixed_component_of_perm [Finite X] {C J : Subgroup X} {n : ℕ} (
     {θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)}
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin n)} (hρJ : IsPermAction θ ρJ) {b : X}
     (hbN : b ∈ normalizer (J : Set X)) (hb2 : b * b = 1)
-    (h5 : 5 ≤ n - (ρJ ⟨b, hbN⟩).support.card) :
+    (h5 : 5 ≤ n - (ρJ ⟨b, hbN⟩).supportFinset.card) :
     ∃ Jb : Subgroup X, Jb ≤ J ⊓ centralizer ({b} : Set X) ∧
       IsPComponent 2 (Jb.subgroupOf (C ⊓ centralizer ({b} : Set X))) ∧
       (∀ (x : X) (hx : x ∈ J), x * b = b * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-        (coreImage θ hx).support ⊆ (ρJ ⟨b, hbN⟩).supportᶜ → x ∈ Jb) ∧
-      (∀ x ∈ Jb, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (ρJ ⟨b, hbN⟩).supportᶜ) ∧
+        (coreImage θ hx).supportFinset ⊆ (ρJ ⟨b, hbN⟩).supportFinsetᶜ → x ∈ Jb) ∧
+      (∀ x ∈ Jb, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (ρJ ⟨b, hbN⟩).supportFinsetᶜ) ∧
       ∃ χ : ↥Jb ⧸ pPrimeCore 2 ↥Jb ≃*
-          alternatingGroup ↥((ρJ ⟨b, hbN⟩).supportᶜ : Finset (Fin n)),
+          alternatingGroup ↥((ρJ ⟨b, hbN⟩).supportFinsetᶜ : Finset (Fin n)),
         ∀ (x : ↥Jb) (hx : (x : X) ∈ J),
           Perm.ofSubtype ((χ (x : ↥Jb ⧸ pPrimeCore 2 ↥Jb) : alternatingGroup _) :
-            Perm ↥((ρJ ⟨b, hbN⟩).supportᶜ : Finset (Fin n))) = coreImage θ hx := by
+            Perm ↥((ρJ ⟨b, hbN⟩).supportFinsetᶜ : Finset (Fin n))) = coreImage θ hx := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Oj := pPrimeCore 2 ↥J with hOjdef
@@ -150,7 +152,7 @@ theorem exists_fixed_component_of_perm [Finite X] {C J : Subgroup X} {n : ℕ} (
   have hFsimple := isSimpleGroup_fixAlt h5
   have hFnab : ∃ a b : ↥(fixAlt τ), a * b ≠ b * a := by
     obtain ⟨φ, -⟩ := exists_fixAlt_equiv τ
-    obtain ⟨a, b, hab⟩ := alt_nonabelian_of_card (Ω := ↥(τ.supportᶜ : Finset (Fin n))) (by
+    obtain ⟨a, b, hab⟩ := alt_nonabelian_of_card (Ω := ↥(τ.supportFinsetᶜ : Finset (Fin n))) (by
       rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
       omega)
     exact ⟨φ a, φ b, fun h => hab (φ.injective (by rw [map_mul, map_mul, h]))⟩
@@ -192,7 +194,7 @@ theorem exists_fixed_component_of_perm [Finite X] {C J : Subgroup X} {n : ℕ} (
     rw [mem_comap, hLmap]
     exact hx
   have hinv : ∀ (x : X) (hx : x ∈ J), x * b = b * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ τ.supportᶜ → x ∈ Jb := by
+      (coreImage θ hx).supportFinset ⊆ τ.supportFinsetᶜ → x ∈ Jb := by
     intro x hx hxe hxx hxs
     set xG : ↥G := ⟨x, hx, mem_centralizer_singleton_iff.mpr hxe⟩ with hxGdef
     have hxQ : xG ∈ (L.map q).comap q := hmemQ xG (mem_fixAlt.mpr hxs)
@@ -202,9 +204,9 @@ theorem exists_fixed_component_of_perm [Finite X] {C J : Subgroup X} {n : ℕ} (
       obtain ⟨k, hk⟩ := hxx
       have hxx' : (⟨xG, hxQ⟩ : ↥((L.map q).comap q)) ^ 2 ^ k = 1 :=
         Subtype.ext (Subtype.ext (by simpa using hk))
-      exact TwoResidual.twoSubgroup_le _ (isPGroup_zpowers_of_pow_eq_one hxx') (mem_zpowers _)
+      exact TwoResidual.twoSubgroup_le _ (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxx') (mem_zpowers _)
     exact ⟨xG, hxL, rfl⟩
-  have hsubP : ∀ x ∈ Jb, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ τ.supportᶜ := by
+  have hsubP : ∀ x ∈ Jb, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ τ.supportFinsetᶜ := by
     rintro _ ⟨l, hl, rfl⟩
     refine ⟨hGJ l.2, ?_⟩
     have h1 : q l ∈ Q := by rw [← hLmap]; exact ⟨l, hl, rfl⟩
@@ -217,7 +219,7 @@ theorem exists_fixed_component_of_perm [Finite X] {C J : Subgroup X} {n : ℕ} (
     rintro ⟨_, ⟨l, hl, rfl⟩⟩
     have h1 : q l ∈ Q := by rw [← hLmap]; exact ⟨l, hl, rfl⟩
     exact h1
-  set r : ↥Jb →* alternatingGroup ↥(τ.supportᶜ : Finset (Fin n)) :=
+  set r : ↥Jb →* alternatingGroup ↥(τ.supportFinsetᶜ : Finset (Fin n)) :=
     φ.symm.toMonoidHom.comp (r₀.codRestrict (fixAlt τ) hr₀F) with hrdef
   have hrs : Function.Surjective r := by
     intro b'
@@ -250,12 +252,12 @@ theorem exists_fixed_component_of_perm [Finite X] {C J : Subgroup X} {n : ℕ} (
       exact Subtype.ext (Subtype.ext h')
     exact (Nat.coprime_two_left.mp pPrimeCore_coprime_card).of_dvd_nat
       (Subgroup.card_dvd_of_injective g hg)
-  have hcard5 : 5 ≤ Nat.card ↥(τ.supportᶜ : Finset (Fin n)) := by
+  have hcard5 : 5 ≤ Nat.card ↥(τ.supportFinsetᶜ : Finset (Fin n)) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
     omega
-  have : IsSimpleGroup (alternatingGroup ↥(τ.supportᶜ : Finset (Fin n))) :=
+  have : IsSimpleGroup (alternatingGroup ↥(τ.supportFinsetᶜ : Finset (Fin n))) :=
     alternatingGroup.isSimpleGroup hcard5
-  have hAeven : Even (Nat.card (alternatingGroup ↥(τ.supportᶜ : Finset (Fin n)))) :=
+  have hAeven : Even (Nat.card (alternatingGroup ↥(τ.supportFinsetᶜ : Finset (Fin n)))) :=
     even_card_alternatingGroup (by
       rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
       omega)

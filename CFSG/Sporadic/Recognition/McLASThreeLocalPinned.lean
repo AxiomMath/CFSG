@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.McLASThreeLocalMain
 public import CFSG.Sporadic.Recognition.McLASInvolutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -61,7 +62,7 @@ theorem threeLocal_of_equiv
       card_delta_inter := hcount
       card_normalizer_aut := ?_
       exists_inverting := ?_ }
-  · have hmap := map_normalizer_eq_inf_of_injective hι' (zpowers (MulAut.conj x : MulAut T))
+  · have hmap := map_normalizer_of_injective hι' (zpowers (MulAut.conj x : MulAut T))
     rw [MonoidHom.map_zpowers, hι'x, hrange'] at hmap
     rw [← Subgroup.card_map_of_injective hι', hmap]
     exact hcardgxh

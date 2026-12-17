@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCases
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesB
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesD
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseOddCoreB
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -22,14 +23,14 @@ theorem typPumpLeaf_spor_holds :
     TypPumpLeaf TypLeafSpor := by
   intro Y _ _ hq hO hZ ⟨s, ⟨e⟩⟩ β hβ T hTF hT hZT hC
   have h : Setting Y β T := ⟨hq, hO, hβ, hTF, hT, hZT, hC⟩
-  have hMcard := Open.Thm.monster_y443_derived_card
+  have hMcard := CFSG.Milestones.fam_m_finiteness
   by_cases hTtop : T = ⊤
   · exact false_of_top (AGLEmbedding.card_carrier_eq_sporOrd hMcard) h hTtop e
   have hdvd : Nat.card (center Y) ∣ sporadicMultiplierOrder s :=
     EvenSporadicStandard.Induction.card_center_dvd_of_sporadicMultipliers
       RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
-      (Sporadic.Bridge.nonempty_carrier_mulEquiv_group s) hq ⟨e⟩
-  obtain ⟨k, hk⟩ := (isPGroup_center_of_pPrimeCore_eq_bot hO).exists_card_eq
+      (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s) hq ⟨e⟩
+  obtain ⟨k, hk⟩ := (Sol78.center_isPGroup_two hO).exists_card_eq
   have hk0 : k ≠ 0 := by
     rintro rfl
     rw [pow_zero] at hk

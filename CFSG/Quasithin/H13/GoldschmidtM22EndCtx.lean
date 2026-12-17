@@ -24,21 +24,14 @@ abbrev CHU (T L V : Subgroup G) : Subgroup G :=
 variable [Finite G] {T M L V : Subgroup G}
 
 omit [Finite G] in
-theorem omegaOneCenter_le_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) := by
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨hx, -⟩
-  exact (Subgroup.mem_inf.mp hx).2
-
-omit [Finite G] in
 theorem T_le_HH (T : Subgroup G) : T ≤ HH T := by
   intro t ht
   refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-  exact ((Subgroup.mem_centralizer_iff.mp (omegaOneCenter_le_centralizer T hz)) t ht).symm
+  exact ((Subgroup.mem_centralizer_iff.mp (N1246.Z_le_CT T hz)) t ht).symm
 
 theorem Z_le_V (h : Hyp6Sec2 G T M L V) (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) :
     quasithinOmegaOneCenter T ≤ V := by
-  have hne := inf_omegaOneCenter_ne_bot h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
+  have hne := Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
     h.toHyp611.T_le_normalizer h.toHyp611.ne_bot
   set Z := quasithinOmegaOneCenter T with hZdef
   have hdvd : Nat.card ↥(V ⊓ Z) ∣ 2 := hZ ▸ Subgroup.card_dvd_of_le inf_le_right
@@ -49,14 +42,14 @@ theorem Z_le_V (h : Hyp6Sec2 G T M L V) (hZ : Nat.card (quasithinOmegaOneCenter 
 
 theorem Z_le_ZS (h : Hyp6Sec2 G T M L V) (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) :
     quasithinOmegaOneCenter T ≤ ch6ZS T L V :=
-  le_inf (Z_le_V h hZ) ((omegaOneCenter_le_centralizer T).trans
+  le_inf (Z_le_V h hZ) ((N1246.Z_le_CT T).trans
     (Subgroup.centralizer_le (by exact_mod_cast (inf_le_left : T ⊓ L ≤ T))))
 
 theorem V_le_HH (h : Hyp6Sec2 G T M L V) (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) :
     V ≤ HH T := by
   intro v hv
   refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-  exact (B2F.isElemAbelian_comm h.toHyp611.isElemAbelian (Z_le_V h hZ hz) hv)
+  exact (LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian (Z_le_V h hZ hz) hv)
 
 theorem ZS_le_HH (h : Hyp6Sec2 G T M L V) (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) :
     ch6ZS T L V ≤ HH T :=

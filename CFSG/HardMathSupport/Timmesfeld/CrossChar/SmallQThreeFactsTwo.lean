@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsFour
 public import CFSG.RankThree.PartOne.KGD.D4Twist
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,33 +17,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stei
 set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {L : Type} [Field L] [CharP L 2]
-
-theorem exists_eq_pow_of_pow_three {F : Type} [Field F] {ω : Fˣ} (hω : orderOf ω = 3) {v : Fˣ}
-    (hv : v ^ 3 = 1) : ∃ m : ℕ, v = ω ^ m := by
-  have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
-  have hω1 : (ω : F) ≠ 1 := by
-    intro h
-    have h1 : ω = 1 := Units.ext h
-    rw [h1, orderOf_one] at hω
-    norm_num at hω
-  have hw3 : (ω : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
-  have hsum : (ω : F) ^ 2 + ω + 1 = 0 := by
-    have h1 : ((ω : F) - 1) * ((ω : F) ^ 2 + ω + 1) = 0 := by
-      have : ((ω : F) - 1) * ((ω : F) ^ 2 + ω + 1) = (ω : F) ^ 3 - 1 := by ring
-      rw [this, hw3, sub_self]
-    exact (mul_eq_zero.1 h1).resolve_left (sub_ne_zero.2 hω1)
-  have hv3 : (v : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hv, Units.val_one]
-  have hprod : ((v : F) - 1) * ((v : F) - ω) * ((v : F) - (ω : F) ^ 2) = 0 := by
-    have : ((v : F) - 1) * ((v : F) - ω) * ((v : F) - (ω : F) ^ 2) =
-        (v : F) ^ 3 - ((ω : F) ^ 2 + ω + 1) * (v : F) ^ 2 +
-          ((ω : F) ^ 2 + ω + 1) * ω * (v : F) - (ω : F) ^ 3 := by ring
-    rw [this, hsum, hw3, hv3]
-    ring
-  rcases mul_eq_zero.1 hprod with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact ⟨0, Units.ext (by rw [pow_zero, Units.val_one]; exact sub_eq_zero.1 h)⟩
-    · exact ⟨1, Units.ext (by rw [pow_one]; exact sub_eq_zero.1 h)⟩
-  · exact ⟨2, Units.ext (by rw [Units.val_pow_eq_pow_val]; exact sub_eq_zero.1 h)⟩
 
 section WeylConjugation
 
@@ -69,7 +43,7 @@ theorem entrywise_two_rootDiagUnit (a : Fin τ.rank → Lˣ) :
     Units.map (entrywiseHom (iterateFrobenius L 2 1)) (rootDiagUnit τ a) =
       rootDiagUnit τ a ^ 2 := by
   change baseChangeGL (iterateFrobenius L 2 1) (rootDiagUnit τ a) = _
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have h : (fun i => Units.map (iterateFrobenius L 2 1).toMonoidHom (a i)) = a ^ 2 := by
     funext i
     apply Units.ext
@@ -193,7 +167,7 @@ theorem exists_conj_dV_twModel
       rw [map_pow, map_one]
       change (rootDiagUnit τ a) ^ 3 = 1
       rw [← hta, ht3]
-    have h2 := rootDiagUnit_injective (τ := τ) (K := L) h1
+    have h2 := C14W1.rootDiagUnit_injective' (τ := τ) (K := L) h1
     intro i
     have := congrFun h2 i
     simpa using this
@@ -427,7 +401,7 @@ theorem eq_bot_of_le_rootSpan_two (hw₀ : ∀ u : Fin τ.rank → ℤ, w₀ •
   have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
   obtain ⟨μ, hμ⟩ := exists_twFrob_rootSL2 (L := L) hw₀ hα
   have hspan : rootSpan τ L {α, -α} = (rootSL2 τ L α).range := by
-    rw [range_rootSL2_of_isRoot hα, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSpan, iSup_insert, iSup_singleton]
   have hinj := rootSL2_injective_of_field (τ := τ) (K := L) α
   have hρG : ∀ A : SL2 L, rootSL2 τ L α A ∈ adjointGroup τ L := fun A =>
     rootSpan_le_adjointGroup L {α, -α} (by rw [hspan]; exact ⟨A, rfl⟩)
@@ -487,7 +461,7 @@ theorem pow_three_mem_rootSpan_two (hw₀ : ∀ u : Fin τ.rank → ℤ, w₀ �
     (hgTL : g ∈ torusGroup τ L ⊔ rootSpan τ L {α, -α}) : g ^ 3 ∈ rootSpan τ L {α, -α} := by
   obtain ⟨μ, hμ⟩ := exists_twFrob_rootSL2 (L := L) hw₀ hα
   have hspan : rootSpan τ L {α, -α} = (rootSL2 τ L α).range := by
-    rw [range_rootSL2_of_isRoot hα, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSpan, iSup_insert, iSup_singleton]
   have hTN : torusGroup τ L ≤ Subgroup.normalizer (rootSpan τ L {α, -α} : Set (ModGL τ L)) :=
     CFSG.LieType.Chevalley.torusGroup_le_normalizer_rootSpan fun β hβ => by
       rcases hβ with rfl | rfl

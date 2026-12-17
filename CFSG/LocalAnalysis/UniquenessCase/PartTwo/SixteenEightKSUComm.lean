@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Out
 public import CFSG.Open.StatedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16CoverR119
+import CFSG.Mathlib.Algebra.Module.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -16,17 +19,6 @@ open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.LieType.Bo
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-omit [Finite K] in
-private theorem s16k_prod_update₂ {ι : Type} [Fintype ι] [DecidableEq ι] {i j : ι}
-    (hij : i ≠ j) (c d : K) :
-    ∏ k, Function.update (Function.update (1 : ι → K) i c) j d k = c * d := by
-  classical
-  rw [Finset.prod_update_of_mem (s := Finset.univ) (i := j)
-    (f := Function.update (1 : ι → K) i c) (b := d) (Finset.mem_univ j)]
-  rw [Finset.prod_update_of_mem (s := Finset.univ \ {j}) (i := i)
-    (f := (1 : ι → K)) (b := c) (by simpa using hij)]
-  simp [mul_comm]
-
 private noncomputable def s16k_diagGL (d : Fin n → K) (hd : ∀ i, d i ≠ 0) : GL (Fin n) K :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.diagonal d)
     (by rw [Matrix.det_diagonal]; exact Finset.prod_ne_zero_iff.mpr fun i _ => hd i)
@@ -35,21 +27,6 @@ omit [Finite K] in
 private theorem s16k_diagGL_val (d : Fin n → K) (hd : ∀ i, d i ≠ 0) :
     ((s16k_diagGL d hd : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = Matrix.diagonal d :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
-
-private theorem s16k_pow_three_eq_one (hK : Nat.card K = 4) (x : K) (hx : x ≠ 0) :
-    x ^ 3 = 1 := by
-  let : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  simpa using h
-
-omit [Finite K] in
-private theorem s16k_single_eq_smul (i : Fin n) (x : K) :
-    (Pi.single i x : Fin n → K) = x • (Pi.single i (1 : K) : Fin n → K) := by
-  ext j
-  by_cases hj : j = i
-  · subst hj; simp
-  · simp [Pi.single_eq_of_ne hj]
 
 omit [Finite K] in
 private theorem s16k_diagGL_mem_statedSU (_hK : Nat.card K = 4) (d : Fin n → K)
@@ -213,8 +190,8 @@ theorem s16k_addCommutantScalar_statedSU {K : Type} [Field K] [Finite K]
         dsimp only [d]
         rw [Function.update_apply, Function.update_apply]
         split_ifs with hmk hmi
-        · rw [inv_pow, s16k_pow_three_eq_one hK x hx, inv_one]
-        · exact s16k_pow_three_eq_one hK x hx
+        · rw [inv_pow, unit_pow_three_of_card_four hK x hx, inv_one]
+        · exact unit_pow_three_of_card_four hK x hx
         · simp
       have hprod : ∏ m, d m = 1 := by
         dsimp only [d]
@@ -224,7 +201,7 @@ theorem s16k_addCommutantScalar_statedSU {K : Type} [Field K] [Finite K]
       have hact : ((s16k_diagGL d hd0 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
           Pi.single i (1 : K) = x • Pi.single i (1 : K) := by
         rw [s16k_diagGL_val, Matrix.diagonal_mulVec_single, hdi, mul_one]
-        exact s16k_single_eq_smul i x
+        exact qTwoChartTwoThree_single_smul i x
       have h := hf _ hDmem (Pi.single i (1 : K))
       rw [hact] at h
       rw [h]
@@ -232,7 +209,7 @@ theorem s16k_addCommutantScalar_statedSU {K : Type} [Field K] [Finite K]
       have hci : f (Pi.single i (1 : K)) = ci • Pi.single i (1 : K) := hdiag i
       rw [s16k_diagGL_val, hci, Matrix.mulVec_smul, Matrix.diagonal_mulVec_single, hdi,
         mul_one]
-      rw [s16k_single_eq_smul i x]
+      rw [qTwoChartTwoThree_single_smul i x]
       rw [smul_smul, smul_smul, mul_comm]
   let i0 : Fin n := ⟨0, by omega⟩
   set c : K := (f (Pi.single i0 (1 : K))) i0 with hcdef

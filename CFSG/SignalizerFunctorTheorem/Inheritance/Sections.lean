@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Basic
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
 
 public section
 
@@ -86,17 +87,6 @@ theorem of_hom [IsSimpleGroup X] (h : IsSectionOf X Y) (ρ : Y →* Z) :
     have hk1 : ((k : K) : Y) = 1 := congrArg (fun y : ρ.ker => (y : Y)) hk
     have : k = 1 := Subtype.ext (Subtype.ext hk1)
     simp [this]
-
-theorem commutator_eq_top_of_simple [IsSimpleGroup X] (hnc : ∃ x y : X, x * y ≠ y * x) :
-    ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆) with h | h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnc
-    have hmem : ⁅x, y⁆ ∈ ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hxy hmem
-  · exact h
 
 theorem of_pi {ι : Type*} [Finite ι] {S : ι → Type*} [∀ i, Group (S i)] [IsSimpleGroup X]
     (hnc : ∃ x y : X, x * y ≠ y * x) (h : IsSectionOf X (∀ i, S i)) :

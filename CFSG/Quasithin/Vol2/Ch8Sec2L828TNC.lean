@@ -48,7 +48,7 @@ theorem s828_sylow3_noncyclic {T L I H : Subgroup G} {h : G} {k : ℕ}
     intro x w
     show (((eW.symm (conjAct (ch82U (fsuV T I) h) (Subgroup.inclusion hLUU x) (eW w)) :
       ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I)))) : ↥(fsuV T I)) : G) = _
-    rw [heWs, CFSG.QuasithinUnique.Setup.coe_conjAct_apply, heW]
+    rw [heWs, F95gens_conjAct_apply, heW]
     rfl
   have hXY : autSub (autOn (ch82LU L (ch82U (fsuV T I) h)) (fsuV T I))
       (fixV (autOn (ch82A (fsuV T I) h) (fsuV T I))) ≤ ψ.range := by
@@ -58,7 +58,7 @@ theorem s828_sylow3_noncyclic {T L I H : Subgroup G} {h : G} {k : ℕ}
     have hbLU : (b : G) ∈ ch82LU L (ch82U (fsuV T I) h) := Subgroup.mem_subgroupOf.mp hb
     refine ⟨⟨(b : G), hbLU⟩, ?_⟩
     ext w
-    rw [hψ, resHom_apply, ← hgb, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [hψ, resHom_apply, ← hgb, F95gens_conjAct_apply]
   have hW16 : Nat.card ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I))) = 16 := by
     rw [Nat.card_congr eW.toEquiv, hU16]
   have h9 : 9 ∣ Nat.card ↥ψ.range :=

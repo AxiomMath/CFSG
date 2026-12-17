@@ -30,7 +30,7 @@ theorem IsDecP.rot_free (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE
   have haH : (a : G) ∈ H := h.le (h.le₁ a.2)
   have hi₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₁.trans h.le)
   have hαinv : conjSub (a : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
   have hαW : ∀ w ∈ Wsub h91 (uHi T M H H₁),
       rhoH h91 ⟨(a : G), haH⟩ w ∈ Wsub h91 (uHi T M H H₁) :=
     fun w hw => rhoH_mem_Wsub h91 ⟨(a : G), haH⟩ hi₁ hαinv hw

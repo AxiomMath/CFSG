@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFactsNinetee
 public import CFSG.GroupTheory.InvertingLift
 public import CFSG.Monster.B.Recog.GenericGoldschmidtArith
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwentyTwoP
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -153,8 +154,8 @@ theorem nineteen_glue_four (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Sub
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP'leW').toEquiv
   have hoddA₁ : Odd (Nat.card ↥A₁) := by
     rw [card_eq_of_isZModSq hA₁sq]
-    exact (CFSG.Monster.B.Recog.GoldschmidtArith.odd_two_pow_sub_one (by omega)).mul
-      (CFSG.Monster.B.Recog.GoldschmidtArith.odd_two_pow_sub_one (by omega))
+    exact (osg_odd_two_pow_sub_one (by omega)).mul
+      (osg_odd_two_pow_sub_one (by omega))
   have hcop : Nat.Coprime (Nat.card ↥(P'.subgroupOf W')) (P'.subgroupOf W').index := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥I))
     rw [hcardP'sub, hkerindex, hk]

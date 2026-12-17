@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5Defs
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +132,7 @@ theorem sz5e1_fixbound_abelian {G : Type} [Group G] [Finite G] {p : ℕ} [hp : F
   exact (Nat.pow_le_pow_iff_right hp.out.one_lt).mp hfin
 
 open scoped commutatorElement in
-private theorem sz5e1_fc2_abel_card {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
+public theorem sz5e1_fc2_abel_card {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     {X C : Subgroup G} (hCX : C ≤ X) (hXp : IsPGroup p X) (hXexp : ∀ x ∈ X, x ^ p = 1)
     (hXcl : ⁅⁅X, X⁆, X⁆ = ⊥) (hrk : CFSG.pRank p ↥C ≤ 3) :
     Nat.card (↥C ⧸ commutator ↥C) ≤ p ^ 4 := by
@@ -154,30 +156,6 @@ private theorem sz5e1_fc2_abel_card {G : Type} [Group G] [Finite G] {p : ℕ} [h
   have := (CFSG.RankThree.PartTwo.quotient_commutator_rank hp.out hexp hk).2
   rw [hk]
   exact Nat.pow_le_pow_right hp.out.pos (this ▸ h4)
-
-private theorem sz5e1_fc2_not_two_dvd {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    (hp2 : p ≠ 2) {X : Subgroup G} (hXp : IsPGroup p X) (Y' : Subgroup ↥X) :
-    ¬ 2 ∣ Nat.card Y' := by
-  intro hdvd
-  obtain ⟨m, hm⟩ := hXp.exists_card_eq
-  have h1 : Nat.card Y' ∣ p ^ m := hm ▸ Subgroup.card_subgroup_dvd_card Y'
-  have h2' : 2 ∣ p := Nat.prime_two.dvd_of_dvd_pow (hdvd.trans h1)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp.out).mp h2').symm
-
-private theorem sz5e1_fc2_zpowers_fix {G M : Type} [Group G] [Group M] (t : G)
-    (ψ : ↥(Subgroup.zpowers t) →* MulAut M) {q : M}
-    (h : ψ ⟨t, Subgroup.mem_zpowers t⟩ q = q) (a : ↥(Subgroup.zpowers t)) : ψ a q = q := by
-  let S : Subgroup ↥(Subgroup.zpowers t) := (MulAction.stabilizer (MulAut M) q).comap ψ
-  have htS : (⟨t, Subgroup.mem_zpowers t⟩ : ↥(Subgroup.zpowers t)) ∈ S := by
-    rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have hzS : Subgroup.zpowers (⟨t, Subgroup.mem_zpowers t⟩ : ↥(Subgroup.zpowers t)) ≤ S :=
-    Subgroup.zpowers_le.mpr htS
-  have haz : a ∈ Subgroup.zpowers (⟨t, Subgroup.mem_zpowers t⟩ : ↥(Subgroup.zpowers t)) := by
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext (by simpa using hk)⟩
-  have := hzS haz
-  rwa [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
 
 private theorem sz5e1_fc2_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) {X Y K : Subgroup G} (hXp : IsPGroup p X) (hKX : K ≤ normalizer (X : Set G))
@@ -204,7 +182,7 @@ private theorem sz5e1_fc2_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp
     rw [hY', Subgroup.mem_subgroupOf] at hn ⊢
     rw [hα]
     exact (Subgroup.mem_normalizer_iff.mp (hTY a.2) n).mp hn
-  have hcop : ¬ 2 ∣ Nat.card Y' := sz5e1_fc2_not_two_dvd hp2 hXp Y'
+  have hcop : ¬ 2 ∣ Nat.card Y' := r90e1_not_two_dvd hp2 hXp Y'
   have hlift := CFSG.Semidihedral.Principal.coprime_fixed_point_lifting 2 hT2' α Y' hαY hcop
   intro v hv
   obtain ⟨w, rfl⟩ := CFSG.ABGLocalTools.exists_ofMul_mk v
@@ -224,7 +202,7 @@ private theorem sz5e1_fc2_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp
     rw [this]
     exact hfixw
   have hall : ∀ a : ↥T, CFSG.Semidihedral.Principal.CoprimeFixedPoint.quotientAction α Y' hαY
-      a q = q := sz5e1_fc2_zpowers_fix t _ ht0
+      a q = q := r90e1_zpowers_fix t _ ht0
   have hmem : q ∈ {q : ↥X ⧸ Y' | ∀ a : ↥T,
       CFSG.Semidihedral.Principal.CoprimeFixedPoint.quotientAction α Y' hαY a q = q} := hall
   rw [hlift] at hmem
@@ -238,7 +216,7 @@ private theorem sz5e1_fc2_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp
   calc s * (c : G) = (s * c * s⁻¹) * s := by group
     _ = c * s := by rw [h3]
 
-private theorem sz5e1_fc2_fix_count {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
+public theorem sz5e1_fc2_fix_count {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     {X Y T : Subgroup G} (hXp : IsPGroup p X) (hXexp : ∀ x ∈ X, x ^ p = 1)
     (hXcl : ⁅⁅X, X⁆, X⁆ = ⊥) [(Y.subgroupOf X).Normal]
     [CFSG.IsElementaryAbelian p (↥X ⧸ Y.subgroupOf X)]

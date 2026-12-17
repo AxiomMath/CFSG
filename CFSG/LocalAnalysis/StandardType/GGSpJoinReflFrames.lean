@@ -8,7 +8,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinOrbitBound
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinCoxeterCard
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,43 +20,6 @@ namespace CFSG.StandardType.SpJoinRefl
 open CFSG.Open CFSG.StandardType.SpJoin CFSG.StandardType.SpCoord Multiplicative
 
 section Helpers
-
-private lemma tf_exists_pow_eq_of_ne_one {p : ℕ} (hp : p.Prime)
-    {a b : Multiplicative (ZMod p)} (ha : a ≠ 1) : ∃ c : ℕ, a ^ c = b := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hA : a.toAdd ≠ 0 := fun h => ha (toAdd_eq_zero.mp h)
-  refine ⟨(b.toAdd / a.toAdd).val, ?_⟩
-  apply (Multiplicative.toAdd).injective
-  rw [toAdd_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
-  exact div_mul_cancel₀ b.toAdd hA
-
-private lemma tf_mem_zpowers_of_supported {p N : ℕ} (hp : p.Prime)
-    {u w : Fin N → Multiplicative (ZMod p)} (i0 : Fin N)
-    (hu : ∀ i, i ≠ i0 → u i = 1) (hw : ∀ i, i ≠ i0 → w i = 1)
-    (hui : u i0 ≠ 1) : w ∈ Subgroup.zpowers u := by
-  obtain ⟨c, hc⟩ := tf_exists_pow_eq_of_ne_one hp hui
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨(c : ℤ), ?_⟩
-  rw [zpow_natCast]
-  funext i
-  rw [Pi.pow_apply]
-  by_cases hi : i = i0
-  · subst hi; exact hc
-  · rw [hu i hi, hw i hi, one_pow]
-
-private lemma tf_exists_nontrivial_coord {p N : ℕ}
-    {v : Fin N → Multiplicative (ZMod p)}
-    (hv : ∀ i j, i ≠ j → v i = 1 ∨ v j = 1) (hv1 : v ≠ 1) :
-    ∃ i0, v i0 ≠ 1 ∧ ∀ i, i ≠ i0 → v i = 1 := by
-  obtain ⟨i0, hi0⟩ : ∃ i, v i ≠ 1 := by
-    by_contra h
-    push Not at h
-    exact hv1 (funext fun i => h i)
-  refine ⟨i0, hi0, fun i hi => ?_⟩
-  rcases hv i i0 hi with h | h
-  · exact h
-  · exact absurd h hi0
 
 private lemma tf_coordInv_apply_of_eq_one {N p : ℕ} (i : Fin N)
     {v : Fin N → Multiplicative (ZMod p)} (hv : v i = 1) :
@@ -93,13 +59,13 @@ private lemma tf_coords_zpowers_eq {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hZD : Z ∈ Subgroup.closure ({X, Y} : Set (Fin N → Multiplicative (ZMod p))))
     (hσX : σ X = X) (hσY : σ Y = W) (hσZ : σ Z = Z⁻¹) :
     Subgroup.zpowers Z = Subgroup.zpowers Y := by
-  obtain ⟨a, hXa, hXoff⟩ := tf_exists_nontrivial_coord hXax hX1
+  obtain ⟨a, hXa, hXoff⟩ := exists_nontrivial_coord hXax hX1
   have hY1 : Y ≠ 1 := fun h => hYX (by rw [h]; exact Subgroup.one_mem _)
-  obtain ⟨b, hYb, hYoff⟩ := tf_exists_nontrivial_coord hYax hY1
+  obtain ⟨b, hYb, hYoff⟩ := exists_nontrivial_coord hYax hY1
   have hab : a ≠ b := by
     intro hab'
     apply hYX
-    refine tf_mem_zpowers_of_supported hp a hXoff ?_ hXa
+    refine mem_zpowers_of_supported hp a hXoff ?_ hXa
     intro i hi
     exact hYoff i (fun hib => hi (hib.trans hab'.symm))
   have hrep : ∃ i j : ℤ, Z = X ^ i * Y ^ j := by
@@ -193,27 +159,13 @@ private lemma tf_coords_zpowers_eq {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       intro i hi; rw [Pi.pow_apply, hYoff i hi, one_zpow]
     have hYj_b : (Y ^ j) b ≠ 1 := by
       rw [Pi.pow_apply]; exact hβj
-    exact tf_mem_zpowers_of_supported hp b hYj_supp hYoff hYj_b
+    exact mem_zpowers_of_supported hp b hYj_supp hYoff hYj_b
 
 end Helpers
 
 section Frames
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma fr_inv_ne_self {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {a : Multiplicative (ZMod p)} (ha : a ≠ 1) : a⁻¹ ≠ a := by
-  intro h
-  have hpodd : Odd p := hp.odd_of_ne_two hp2
-  have hsq : a * a = 1 := by
-    nth_rewrite 2 [h.symm]
-    exact mul_inv_cancel a
-  have h2 : Multiplicative.toAdd (a ^ 2) = 0 := by
-    rw [show a ^ 2 = 1 by rw [sq]; exact hsq, toAdd_one]
-  rw [toAdd_pow, nsmul_eq_mul] at h2
-  have hsum : Multiplicative.toAdd a + Multiplicative.toAdd a = 0 := by
-    simpa [two_mul] using h2
-  exact ha (by rw [← toAdd_eq_zero]; exact (ZMod.add_self_eq_zero_iff_eq_zero hpodd).mp hsum)
 
 private lemma fr_axial_support {N p : ℕ} {v : Fin N → Multiplicative (ZMod p)}
     (hv : ∀ i j, i ≠ j → v i = 1 ∨ v j = 1) (hv1 : v ≠ 1) :
@@ -407,30 +359,6 @@ private lemma fr_inv_eq_self_iff {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   by_contra ha
   exact fr_inv_ne_self hp hp2 ha h
 
-private lemma fr_exists_pow_eq_of_ne_one {p : ℕ} (hp : p.Prime)
-    {a b : Multiplicative (ZMod p)} (ha : a ≠ 1) : ∃ c : ℕ, a ^ c = b := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hA : a.toAdd ≠ 0 := fun h => ha (toAdd_eq_zero.mp h)
-  refine ⟨(b.toAdd / a.toAdd).val, ?_⟩
-  apply (Multiplicative.toAdd).injective
-  rw [toAdd_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
-  exact div_mul_cancel₀ b.toAdd hA
-
-private lemma fr_supported_zpowers {p N : ℕ} (hp : p.Prime)
-    {u w : Fin N → Multiplicative (ZMod p)} (i0 : Fin N)
-    (hu : ∀ i, i ≠ i0 → u i = 1) (hw : ∀ i, i ≠ i0 → w i = 1) (hui : u i0 ≠ 1) :
-    w ∈ Subgroup.zpowers u := by
-  obtain ⟨c, hc⟩ := fr_exists_pow_eq_of_ne_one hp hui
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨(c : ℤ), ?_⟩
-  rw [zpow_natCast]
-  funext i
-  rw [Pi.pow_apply]
-  by_cases hi : i = i0
-  · subst hi; exact hc
-  · rw [hu i hi, hw i hi, one_pow]
-
 private lemma fr_zpowers_subtype {G : Type} [Group G] {Bs : Subgroup G} {a b : ↥Bs} :
     a ∈ Subgroup.zpowers b ↔ (a : G) ∈ Subgroup.zpowers (b : G) := by
   constructor
@@ -492,7 +420,7 @@ theorem eq_one_of_fixed_weylJoin {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn 
   have hbR : ∀ ψ ∈ R, ψ b = b := fun ψ hψ => hbfix ψ (Subgroup.mem_sup_right hψ)
   have hbY : b ∈ Subgroup.zpowers (⟨y', hy'⟩ : ↥Bs) :=
     fr_zpowers_subtype.mpr (hCR b hbR)
-  have hBz : B ∈ Subgroup.zpowers X := fr_supported_zpowers hp a hXoff hBoff hXa
+  have hBz : B ∈ Subgroup.zpowers X := mem_zpowers_of_supported hp a hXoff hBoff hXa
   have hbX : b ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hBz
     rw [Subgroup.mem_zpowers_iff]
@@ -807,7 +735,7 @@ theorem two_mul_le_card_orbit_of_frame {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     intro hba'
     apply hyx
     have hYz : Y ∈ Subgroup.zpowers X :=
-      fr_supported_zpowers hp a hXoff
+      mem_zpowers_of_supported hp a hXoff
         (fun i hi => hYoff i (fun hib => hi (hib.trans hba'))) hXa
     have : (⟨y, hy⟩ : ↥Bs) ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hYz
@@ -861,7 +789,7 @@ theorem two_mul_le_card_orbit_of_frame {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     intro hδ1
     apply hy'x
     have hZz : Z ∈ Subgroup.zpowers X :=
-      fr_supported_zpowers hp a hXoff (fun i hi => by
+      mem_zpowers_of_supported hp a hXoff (fun i hi => by
         by_cases hib : i = b
         · subst hib; exact hδ1
         · exact hZoff i hi hib) hXa
@@ -1012,8 +940,8 @@ theorem zpowers_eq_of_two_frames {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm 
     apply hz1
     have h2 : zb = 1 := by rw [← hΦ'Z', h, map_one]
     exact Subtype.ext_iff.mp h2
-  obtain ⟨a', hX'a', hX'off⟩ := tf_exists_nontrivial_coord hX'ax hX'1
-  obtain ⟨c', hZ'c', hZ'off⟩ := tf_exists_nontrivial_coord hZ'ax hZ'1
+  obtain ⟨a', hX'a', hX'off⟩ := exists_nontrivial_coord hX'ax hX'1
+  obtain ⟨c', hZ'c', hZ'off⟩ := exists_nontrivial_coord hZ'ax hZ'1
   have hc'a' : c' ≠ a' := by
     intro hca
     apply hzx
@@ -1022,7 +950,7 @@ theorem zpowers_eq_of_two_frames {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm 
       exact hX'off i (fun hia => hi (hia.trans hca.symm))
     have hX'c'_ne : X' c' ≠ 1 := by rw [hca]; exact hX'a'
     have hmem' : Z' ∈ Subgroup.zpowers X' :=
-      tf_mem_zpowers_of_supported hp c' hX'supp hZ'off hX'c'_ne
+      mem_zpowers_of_supported hp c' hX'supp hZ'off hX'c'_ne
     have hmem'' : zb ∈ Subgroup.zpowers xb := by
       have h := Subgroup.mem_map_of_mem Φ'.toMonoidHom hmem'
       simp only [MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, hΦ'Z', hΦ'X'] at h

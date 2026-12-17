@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.DWRtMain
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Timmesfeld.ARS.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,27 +19,10 @@ variable {X : Type} [Group X] {D : Set X}
 
 @[expose] def rootSet (D : Set X) : Set (Subgroup X) := {A | ∃ d ∈ D, A = Subgroup.zpowers d}
 
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {d x : X} (hd : d * d = 1)
-    (hx : x ∈ Subgroup.zpowers d) : x = 1 ∨ x = d := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : d ^ (2 : ℤ) = 1 := by rw [zpow_two, hd]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem conjSub_zpowers_eq (d g : X) :
     conjSub (Subgroup.zpowers d) g = Subgroup.zpowers (g * d * g⁻¹) := by
   rw [conjSub, MonoidHom.map_zpowers]
   rfl
-
-theorem commuting_zpowers_of_commute {d e : X} (h : Commute d e) :
-    Commuting (Subgroup.zpowers d) (Subgroup.zpowers e) := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact h.zpow_zpow i j
 
 theorem commutator_zpowers_eq {d e : X} (hdd : d * d = 1) (hee : e * e = 1) :
     ⁅Subgroup.zpowers d, Subgroup.zpowers e⁆ = Subgroup.zpowers ((d * e) ^ 2) := by
@@ -123,7 +107,7 @@ theorem special_of_orderOf_eq_four (hD : RootClass X D) {d e : X} (hd : d ∈ D)
   have hfD : (d * e) ^ 2 ∈ D := hD.1.2.2.2.2 d hd e he h4
   obtain ⟨hfd, hfe⟩ := commute_sq_of_mul_self hdd hee (hD.mul_self hfD)
   rw [Special, commutator_zpowers_eq hdd hee]
-  exact ⟨⟨_, hfD, rfl⟩, commuting_zpowers_of_commute hfd, commuting_zpowers_of_commute hfe⟩
+  exact ⟨⟨_, hfD, rfl⟩, FrF.commuting_zpowers hfd, FrF.commuting_zpowers hfe⟩
 
 theorem isRootClass [Finite X] (hD : RootClass X D) : IsRootClass (rootSet D) where
   conj_class := by
@@ -160,7 +144,7 @@ theorem isRootClass [Finite X] (hD : RootClass X D) : IsRootClass (rootSet D) wh
           _ = d := by rw [h1, mul_one]; exact inv_eq_of_mul_eq_one_right hdd
       rw [h2]
     · left
-      apply commuting_zpowers_of_commute
+      apply FrF.commuting_zpowers
       have h1 : (d * e) ^ 2 = 1 := by rw [← h]; exact pow_orderOf_eq_one _
       have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
       have hei : e⁻¹ = e := inv_eq_of_mul_eq_one_right hee

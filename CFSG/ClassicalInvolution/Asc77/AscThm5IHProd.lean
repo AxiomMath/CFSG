@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHFrame
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameAlpha
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,7 +25,7 @@ theorem thm5IH_odd_normal_eq_bot_of_quasisimple [Finite Y] {Q : Subgroup S}
     show π ((g : S) * (n : S) * (g : S)⁻¹) ∈ M
     rw [map_mul, map_mul, map_inv]
     exact hMn _ (Subgroup.mem_map_of_mem π g.2) _ hn⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ M' with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ M' with h | h
   · rw [Subgroup.eq_bot_iff_forall]
     intro m hm
     obtain ⟨q, hq, rfl⟩ := hMA hm
@@ -78,7 +79,7 @@ theorem thm5IH_center_sq_of_quasisimple {Q : Subgroup S} (hQ : CFSG.Open.IsQuasi
               simp only [commutatorElement_def]; group
           _ = ⁅q, (a : S)⁆ * ⁅q, (b : S)⁆ := by
               rw [mul_inv_eq_iff_eq_mul.mpr hb]) }
-  have hc : c = 1 := FrameVertex.eq_one_of_perfect_center c
+  have hc : c = 1 := eq_one_of_perfect_center c
   have hq2 : q * q = 1 := by
     refine hcz q hq fun q' hq' => ?_
     have h1 := congrArg (fun φ : ↥Q →* ↥(Subgroup.center S) =>

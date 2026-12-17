@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1432ClsRed
 import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownPerm
 import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 
 public section
 
@@ -12,7 +13,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S8.L84.ClsRed
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup LieOrderBridge sporOrd SporadicOrdersTable)
-open CFSG.LocalAnalysis.GLTheoremA.H1420.ClsRed (isPGroup_zpowers_three card_alt_ne)
+open CFSG.LocalAnalysis.GLTheoremA.H1420.ClsRed (card_alt_ne)
 open Equiv Equiv.Perm CFSG.LocalAnalysis.GLTheoremA.AltDown
 
 @[expose] def I1430SporS : Prop :=
@@ -45,27 +46,27 @@ theorem kdAltDown_mod (n p : ℕ) (hn : 5 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
   have hσp : (x : Perm (Fin n)) ^ p = 1 := by simpa using congrArg Subtype.val hxp
   have hσ1 : (x : Perm (Fin n)) ≠ 1 := fun h => hx1 (Subtype.ext h)
   have hIF := le_range_ofSubtype_of_glaPComponent hp hp2 hxp hI
-  obtain ⟨m, hm⟩ : ∃ m, ((x : Perm (Fin n)).support)ᶜ.card = m := ⟨_, rfl⟩
-  have hcompl : m = n - ((x : Perm (Fin n)).support).card := by
-    have h := Finset.card_compl ((x : Perm (Fin n)).support)
+  obtain ⟨m, hm⟩ : ∃ m, ((x : Perm (Fin n)).supportFinset)ᶜ.card = m := ⟨_, rfl⟩
+  have hcompl : m = n - ((x : Perm (Fin n)).supportFinset).card := by
+    have h := Finset.card_compl ((x : Perm (Fin n)).supportFinset)
     rw [Fintype.card_fin, hm] at h
     exact h
   have hmn : m + p ≤ n := by
     have h1 := le_card_support_of_pow_eq_one hp hσp hσ1
-    have h2 : ((x : Perm (Fin n)).support).card ≤ n := by
-      simpa using Finset.card_le_univ ((x : Perm (Fin n)).support)
+    have h2 : ((x : Perm (Fin n)).supportFinset).card ≤ n := by
+      simpa using Finset.card_le_univ ((x : Perm (Fin n)).supportFinset)
     omega
   have hdvd : p ∣ n - m := by
     have : Fact p.Prime := ⟨hp⟩
     have hct := Equiv.Perm.cycleType_of_pow_prime_eq_one hσp
     have hsum := Equiv.Perm.sum_cycleType (x : Perm (Fin n))
     rw [hct, Multiset.sum_replicate, smul_eq_mul] at hsum
-    have h2 : ((x : Perm (Fin n)).support).card ≤ n := by
-      simpa using Finset.card_le_univ ((x : Perm (Fin n)).support)
-    have : n - m = ((x : Perm (Fin n)).support).card := by omega
+    have h2 : ((x : Perm (Fin n)).supportFinset).card ≤ n := by
+      simpa using Finset.card_le_univ ((x : Perm (Fin n)).supportFinset)
+    have : n - m = ((x : Perm (Fin n)).supportFinset).card := by omega
     rw [this, ← hsum]
     exact Dvd.intro_left _ rfl
-  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv ((x : Perm (Fin n)).support)ᶜ m hm
+  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv ((x : Perm (Fin n)).supportFinset)ᶜ m hm
   have hIdvd : Nat.card I ∣ m.factorial := by
     have h1 := Subgroup.card_dvd_of_le hIF
     rw [Nat.card_congr e.toEquiv] at h1
@@ -83,9 +84,9 @@ theorem kdAltDown_mod (n p : ℕ) (hn : 5 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     exact ((Nat.Prime.coprime_iff_not_dvd hp).2 hpm).coprime_dvd_right hIdvd
   have hm5' : 5 ≤ Nat.card (Fin m) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm5
   have : IsSimpleGroup (alternatingGroup (Fin m)) := alternatingGroup.isSimpleGroup hm5'
-  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype ((x : Perm (Fin n)).support)ᶜ).range :=
+  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype ((x : Perm (Fin n)).supportFinset)ᶜ).range :=
     e.isSimpleGroup
-  have hFC : (alternatingGroup.ofSubtype ((x : Perm (Fin n)).support)ᶜ).range ≤
+  have hFC : (alternatingGroup.ofSubtype ((x : Perm (Fin n)).supportFinset)ᶜ).range ≤
       fixSubgroup (MulAut.conj x) := fun k hk =>
     mem_fixSubgroup_conj.2 (Subtype.ext (commute_of_mem_range_ofSubtype_compl hk).eq)
   have hIeq := eq_of_isSubnormal_of_isSimpleGroup (glaPComponent_of_le hp hI hIF hFC).2.1
@@ -138,7 +139,7 @@ theorem core_eq_bot {K I₀ : Subgroup Q} {y : Q} (hM : I1430Model K I₀ y) :
 
 theorem isQuasisimple_pQuot {K I₀ : Subgroup Q} {y : Q} (hM : I1430Model K I₀ y) :
     CFSG.Open.IsQuasisimple (PQuot 3 K) :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (pQuotEquiv hM).symm hM.2.1
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (pQuotEquiv hM).symm hM.2.1
 
 theorem not_centMod {K I₀ : Subgroup Q} {y : Q} (hM : I1430Model K I₀ y) : ¬ CentMod 3 K y := by
   intro hCM
@@ -162,7 +163,7 @@ theorem center_card_chevTransfer {K I₀ : Subgroup Q} {y : Q} (hM : I1430Model 
     Nat.card (Subgroup.center (PQuot 3 (chevTransfer 3 K I₀))) = 1 := by
   have hp : (3 : ℕ).Prime := Nat.prime_three
   obtain ⟨-, -, -, hyN, hy3, -, hI, -, -⟩ := hM
-  have hyp := isPGroup_zpowers_three hy3
+  have hyp := isPGroup_three_zpowers hy3
   have hJ := glaPComponent_chevTransfer hp hyN hyp hI
   obtain ⟨g⟩ := nonempty_pSimple_equiv_chevTransfer hp hyN hyp hI
   have hIK : I₀ ≤ K := hI.1.trans inf_le_left
@@ -228,26 +229,6 @@ theorem card_a6 (hB : LieOrderBridge) {T : Type} [Group T] [Finite T] (h : catal
       | _ => exact False.elim hi
     | _ => exact False.elim hi
 
-theorem card_sp48 (hB : LieOrderBridge) {T : Type} [Group T] [Finite T] (h : catalogIs T isSp48) :
-    Nat.card T = 1056706560 := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  cases i with
-  | lie d =>
-    obtain ⟨d, hv⟩ := d
-    cases d with
-    | B n q =>
-      rcases n with _ | _ | _ | n
-      · exact False.elim hi
-      · exact False.elim hi
-      · have hq : q.card = 8 := hi
-        rw [hB ⟨_, hv⟩ T ⟨f⟩]
-        show orderBC 2 q.card = 1056706560
-        rw [hq]
-        decide
-      · exact False.elim hi
-    | _ => exact False.elim hi
-  | _ => exact False.elim hi
-
 theorem card_on (hOrd : SporadicOrdersTable) {T : Type} [Group T] (h : catalogIs T (sporIs .ONan)) :
     Nat.card T = 460815505920 := by
   obtain ⟨i, hi, ⟨f⟩⟩ := h
@@ -288,7 +269,7 @@ theorem i1430Cls_of_parts (hB : LieOrderBridge) (hOrd : SporadicOrdersTable) (hS
     refine ⟨?_, fun h => absurd (card_on hOrd h) (hcAn' _ 14 (by decide) (by decide)),
       fun h => absurd (card_sp48 hB h) (hcAn' _ 12 (by decide) (by decide))⟩
     obtain ⟨-, -, -, hyN, hy3, -, hI, hIt, -⟩ := id hM
-    have hyp := isPGroup_zpowers_three hy3
+    have hyp := isPGroup_three_zpowers hy3
     have hα1 := chevAut_ne_one hM
     have e' : PSimple 3 K ≃* alternatingGroup (Fin n) := (pSimpleEquiv hM).trans e
     have hI' := glaPComponent_chevTransfer hp hyN hyp hI
@@ -322,7 +303,7 @@ theorem i1430Cls_of_parts (hB : LieOrderBridge) (hOrd : SporadicOrdersTable) (hS
     have hcS : Nat.card (↥K ⧸ Subgroup.center ↥K) = sporOrd s := by
       rw [Nat.card_congr e.toEquiv, hOrd]
     obtain ⟨-, -, -, hyN, hy3, -, hI, hIt, -⟩ := id hM
-    have hyp := isPGroup_zpowers_three hy3
+    have hyp := isPGroup_three_zpowers hy3
     have hα1 := chevAut_ne_one hM
     obtain ⟨g⟩ := nonempty_pSimple_equiv_chevTransfer hp hyN hyp hI
     have hJ := glaPComponent_chevTransfer hp hyN hyp hI

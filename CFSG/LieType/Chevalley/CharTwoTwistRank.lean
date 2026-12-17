@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.CharTwoRank
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,17 +13,12 @@ section CharTwo
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
 
-theorem eq_one_of_sign_charTwo {ε : K} (hε : ε = 1 ∨ ε = -1) : ε = 1 := by
-  rcases hε with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
-
 theorem nrep_conj_eltElement_charTwo
     (w : WeylGroup τ) (α : Root τ) (c : K) :
     nrep τ K w * (rootOperatorFamily τ).eltElement α c * (nrep τ K w)⁻¹ =
       (rootOperatorFamily τ).eltElement (w • α) c := by
   obtain ⟨ε, hε, h⟩ := exists_conj_nrep (K := K) w α
-  rw [h c, eq_one_of_sign_charTwo hε, one_mul]
+  rw [h c, sign_eq_one hε, one_mul]
 
 theorem RootWitness.elemA_eq_charTwo
     {n : ℕ} (W : RootWitness τ n) (i : Fin n) :
@@ -115,7 +111,7 @@ theorem four_le_pRank_three_commutator_center_E6
       (weylTwist_wordProd_eq (t := .E6) (ω := W.sepWord i) (witnessE6_sepWord_fixed i))
     have hn := nrep_mem_twistFixed .E6 K σ hσ hs
     have hflip : s • W.root i = -W.root i := Subtype.ext (by
-      rw [coe_smul_root, RootWitness.root_val, wordProd_smul, coe_neg_root,
+      rw [coe_smul_root, RootWitness.root_val, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', coe_neg_root,
         RootWitness.root_val]
       exact (hO i).1)
     have hconj : (nrep TwistTag.E6.tag K s)⁻¹ * W.elemA K i * (nrep TwistTag.E6.tag K s)⁻¹⁻¹ =

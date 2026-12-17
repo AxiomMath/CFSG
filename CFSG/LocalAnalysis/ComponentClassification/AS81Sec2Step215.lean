@@ -5,6 +5,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2NatModule
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Z
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -64,14 +71,6 @@ theorem le_upperCentralSeries_of_normal {H : Type*} [Group H] [Finite H] {p : �
     rw [Subgroup.mem_upperCentralSeries_succ_iff]
     intro y
     exact h1 (Subgroup.commutator_mem_commutator hx (mem_top y))
-
-theorem eq_one_of_pow_three_of_pow_two_pow {M : Type*} [Monoid M] {x : M} {m : ℕ}
-    (h3 : x ^ 3 = 1) (h2 : x ^ 2 ^ m = 1) : x = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h3) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · have h2' := orderOf_dvd_of_pow_eq_one h2
-    rw [h] at h2'
-    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2') (by norm_num)
 
 theorem mem_of_mul_zpow_of_pow_eq_one {T : Subgroup G} (hT : IsPGroup 2 T) {y : G}
     (hyT : y ∈ normalizer (T : Set G)) (hy3 : y ^ 3 = 1) {t : G} (ht : t ∈ T) (m : ℤ) {a : ℕ}
@@ -216,15 +215,6 @@ theorem exists_conj_layers [Finite G] {K T : Subgroup G} (hTK : T ≤ K) (hTsyl 
     (theta_mem_upperCentralSeries_iff hTK hadd hker hconj hθT _ hf hf' k hv).trans
       (Sec2Nat.mem_lay_conj Sec2Nat.d0 _ k v)⟩
 
-theorem vec_eq_of_add_eq_zero {a b : Fin 6 → ZMod 2} (h : a + b = 0) : a = b := by
-  funext j
-  have h1 := congrFun h j
-  simp only [Pi.add_apply, Pi.zero_apply] at h1
-  generalize a j = x at h1 ⊢
-  generalize b j = y at h1 ⊢
-  revert x y
-  decide
-
 theorem vec_eq_of_add_eq_one {a b : Fin 6 → ZMod 2} (h : a + b = fun _ => 1) : a = b + 1 := by
   funext j
   have h1 := congrFun h j
@@ -233,20 +223,6 @@ theorem vec_eq_of_add_eq_one {a b : Fin 6 → ZMod 2} (h : a + b = fun _ => 1) :
   generalize b j = y at h1 ⊢
   revert x y
   decide
-
-theorem eq_one_of_forall_commute_alternatingGroup_six {σ : alternatingGroup (Fin 6)}
-    (h : ∀ τ, σ * τ = τ * σ) : σ = 1 := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hσ : σ ∈ center (alternatingGroup (Fin 6)) := mem_center_iff.mpr fun τ => (h τ).symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (alternatingGroup (Fin 6))) with hc | hc
-  · rwa [hc, mem_bot] at hσ
-  · exfalso
-    let a : alternatingGroup (Fin 6) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    let b : alternatingGroup (Fin 6) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    have ha : a ∈ center (alternatingGroup (Fin 6)) := hc ▸ mem_top a
-    exact absurd (mem_center_iff.mp ha b) (by decide)
 
 theorem mem_normalizer_map_conj {Q : Subgroup G} {g n : G}
     (h : n⁻¹ * g * n ∈ normalizer (Q : Set G)) :
@@ -282,11 +258,11 @@ theorem exists_mem_sec2P_not_mem_sec2S (h26 : Step26) {A R : Subgroup G} {g : G}
   obtain ⟨h, hh⟩ := hφs a
   have hPS : sec2P E ≤ normalizer (sec2S A R E F : Set G) := le_sup_left.trans hHS
   have hHPS : sec2H E F ≤ sec2P E ⊔ sec2S A R E F :=
-    sup_le le_sup_left fun x hx => mem_sup_right (hall x hx)
+    sup_le le_sup_left fun x hx => Subgroup.mem_sup_right (hall x hx)
   have hhPS : (h : G) ∈ ((sec2P E ⊔ sec2S A R E F : Subgroup G) : Set G) := hHPS h.2
   rw [coe_mul_of_left_le_normalizer_right _ _ hPS] at hhPS
   obtain ⟨p, hp, s, hs, hps⟩ := hhPS
-  have hpH : p ∈ sec2H E F := mem_sup_left hp
+  have hpH : p ∈ sec2H E F := Subgroup.mem_sup_left hp
   have hsH : s ∈ sec2H E F := hSH hs
   have hφs1 : φ ⟨s, hsH⟩ = 1 := by
     rw [← MonoidHom.mem_ker, hφker]
@@ -377,7 +353,7 @@ theorem step215_of
   have hP2 : IsPGroup 2 (sec2P E) := isPGroup_sec2P E
   have hPK : sec2P E ≤ sec2K E := le_sup_left.trans hPOK
   have hKO := AS76b.le_normalizer_oddCoreIn (sec2K E)
-  have hKPO := NXKernel.le_normalizer_sup hKP hKO
+  have hKPO := H13.Ch4.CentK.le_normalizer_sup_centKU5 hKP hKO
   have hPO := sec2P_le_centralizer_oddCoreIn hPK
   have hPOC := sup_oddCoreIn_le_ker hPOK hφs hφker
   have hC3 := relIndex_sup_oddCoreIn hPOK hidx hφs hφker
@@ -422,9 +398,9 @@ theorem step215_of
     have hle : E ⊓ A ⊓ Q ≤ sec2T E T₀ := inf_le_left.trans hVT
     have : ((E ⊓ A ⊓ Q).subgroupOf (sec2T E T₀)).Normal :=
       (normal_subgroupOf_iff_le_normalizer hle).mpr
-        fun t ht => mem_normalizer_inf (hKV (hTK ht)) (hTQ ht)
+        fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKV (hTK ht)) (hTQ ht)
     have hcard : Nat.card ((E ⊓ A ⊓ Q).subgroupOf (sec2T E T₀)) ∣ 2 ^ 3 := by
-      rw [NXKernel.card_subgroupOf, inf_eq_left.mpr hle, hVQ8]
+      rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hle, hVQ8]
       norm_num
     have h1 := le_upperCentralSeries_of_normal hT2 3 _ hcard
     intro x hx
@@ -475,7 +451,7 @@ theorem step215_of
     exact le_inf (inf_le_left.trans inf_le_left) inf_le_right
   have hzV : z ∈ E ⊓ A := hZV (hQ.z_mem_Z h212)
   have hPV : sec2P E ≤ centralizer ((E ⊓ A : Subgroup G) : Set G) :=
-    fun p hp => (hPOC (mem_sup_left hp)).2
+    fun p hp => (hPOC (Subgroup.mem_sup_left hp)).2
   have hPZ : sec2P E ≤ normalizer (sec2Z A E F : Set G) := fun p hp =>
     centralizer_le_normalizer _
       (mem_centralizer_iff.mpr fun w hw => mem_centralizer_iff.mp (hPV hp) w (hZV hw))
@@ -490,12 +466,12 @@ theorem step215_of
   have hOodd := AS76b.odd_card_oddCoreIn (sec2K E)
   have hdec : ∀ k ∈ sec2K E, ∃ i ∈ I, ∃ o ∈ AS76b.oddCoreIn (sec2K E), k = i * o ∧
       i * o = o * i := fun k hk =>
-    NXKernel.exists_mul_of_mem_sup hIC (by rw [hIOK]; exact hk)
+    mem_sup_iff_of_le_centralizer hIC (by rw [hIOK]; exact hk)
   have hcommIO : ∀ i ∈ I, ∀ o ∈ AS76b.oddCoreIn (sec2K E), i * o = o * i :=
     fun i hi o ho => (mem_centralizer_iff.mp (hIC hi) o ho).symm
   have hPOI : ∀ x ∈ sec2P E ⊔ AS76b.oddCoreIn (sec2K E), x ∈ I → x ∈ sec2P E := by
     intro x hx hxI
-    obtain ⟨p, hp, o, ho, rfl, -⟩ := NXKernel.exists_mul_of_mem_sup hPO hx
+    obtain ⟨p, hp, o, ho, rfl, -⟩ := mem_sup_iff_of_le_centralizer hPO hx
     have hoI : o ∈ I := by
       have := I.mul_mem (I.inv_mem (hPI hp)) hxI
       rwa [inv_mul_cancel_left] at this
@@ -580,13 +556,13 @@ theorem step215_of
       _ = φ k * φ ⟨y, hyK⟩ := by rw [h2, mul_one]
   have hyC : y ∈ sec2K E ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G) :=
     (hφker' ⟨y, hyK⟩).mp hφy
-  have hyOC := hPOC (mem_sup_right hyO)
+  have hyOC := hPOC (Subgroup.mem_sup_right hyO)
   have hyIC : yI ∈ sec2K E ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G) := by
     rw [hyIy]
     exact mul_mem hyC (inv_mem hyOC)
   have hyPO' : y ∉ sec2P E ⊔ AS76b.oddCoreIn (sec2K E) := by
     intro h
-    obtain ⟨p, hp, o, ho, hpo, -⟩ := NXKernel.exists_mul_of_mem_sup hPO h
+    obtain ⟨p, hp, o, ho, hpo, -⟩ := mem_sup_iff_of_le_centralizer hPO h
     apply hyIP
     have e : yI = p * (o * yO⁻¹) := by rw [← mul_assoc, ← hpo, hyIy]
     have h2 : o * yO⁻¹ ∈ I ⊓ AS76b.oddCoreIn (sec2K E) := by
@@ -606,7 +582,7 @@ theorem step215_of
     have h2 : (sec2P E ⊔ AS76b.oddCoreIn (sec2K E)).relIndex
         (sec2P E ⊔ AS76b.oddCoreIn (sec2K E) ⊔ zpowers y) ≠ 1 := by
       rw [Ne, Subgroup.relIndex_eq_one]
-      exact fun h => hyPO' (h (mem_sup_right (mem_zpowers y)))
+      exact fun h => hyPO' (h (Subgroup.mem_sup_right (mem_zpowers y)))
     have h3 : (sec2P E ⊔ AS76b.oddCoreIn (sec2K E) ⊔ zpowers y).relIndex
         (sec2K E ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G)) = 1 := by
       rcases (Nat.dvd_prime Nat.prime_three).mp ⟨_, h1.symm⟩ with h | h
@@ -622,7 +598,7 @@ theorem step215_of
     rw [coe_mul_of_right_le_normalizer_left _ _ (zpowers_le.mpr (hKPO hyK))] at hk'
     obtain ⟨w, hw, x, hx, rfl⟩ := hk'
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
-    obtain ⟨p, hp, o, ho, rfl, -⟩ := NXKernel.exists_mul_of_mem_sup hPO hw
+    obtain ⟨p, hp, o, ho, rfl, -⟩ := mem_sup_iff_of_le_centralizer hPO hw
     have hco : o * yI ^ m = yI ^ m * o := (hcommIO _ (zpow_mem hyI m) o ho).symm
     have e : p * o * y ^ m = p * yI ^ m * (o * yO ^ m) := by
       rw [hyeq, Commute.mul_zpow hycomm m]
@@ -731,7 +707,7 @@ theorem step215_of
       have hev : ∑ j, (Sec2Nat.act τ zb + zb) j = 0 := by
         simp only [Pi.add_apply, Finset.sum_add_distrib, Sec2Nat.sum_act, hzb, add_zero]
       rcases (hθker _ hev).mp h2 with h | h
-      · exact Or.inl (vec_eq_of_add_eq_zero h)
+      · exact Or.inl (sec11_vec_eq_of_add_eq_zero h)
       · exact Or.inr (vec_eq_of_add_eq_one h)
     have key : Sec2Nat.act (g'⁻¹ * τ * g') (Sec2Nat.act g'⁻¹ zb) =
         Sec2Nat.act g'⁻¹ (Sec2Nat.act τ zb) := by
@@ -810,12 +786,12 @@ theorem step215_of
   have hy'L : cI * yI * cI⁻¹ ∈ sec2P E ⊔ zpowers yI := by
     have e : cI * yI * cI⁻¹ = (cI * yI * cI⁻¹ * yI⁻¹) * yI := by group
     rw [e]
-    exact mul_mem (mem_sup_left (hyIcomm cI hcI)) (mem_sup_right (mem_zpowers yI))
+    exact mul_mem (Subgroup.mem_sup_left (hyIcomm cI hcI)) (Subgroup.mem_sup_right (mem_zpowers yI))
   have hy'o : orderOf (cI * yI * cI⁻¹) = 3 := by
     refine orderOf_eq_prime (by rw [conj_pow, hyI3, mul_one, mul_inv_cancel]) fun h => hyI1 ?_
     have e : yI = cI⁻¹ * (cI * yI * cI⁻¹) * cI := by group
     rw [e, h, mul_one, inv_mul_cancel]
-  obtain ⟨l, hlL, hl⟩ := (hsyl3 yI (mem_sup_right (mem_zpowers yI)) hyIo).exists_mem_conj
+  obtain ⟨l, hlL, hl⟩ := (hsyl3 yI (Subgroup.mem_sup_right (mem_zpowers yI)) hyIo).exists_mem_conj
     (hsyl3 _ hy'L hy'o)
   obtain ⟨m, hm⟩ := mem_zpowers_iff.mp ((hl _).mp (mem_zpowers _))
   have hlI : l ∈ I := hLI hlL
@@ -833,7 +809,7 @@ theorem step215_of
     have hCz : ∀ x ∈ sec2K E ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G),
         x ∈ centralizer ({z} : Set G) := fun x hx =>
       mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hx.2 z hzV).symm
-    exact sup_le (fun p hp => hCz p (hPOC (mem_sup_left hp))) (zpowers_le.mpr (hCz yI hyIC))
+    exact sup_le (fun p hp => hCz p (hPOC (Subgroup.mem_sup_left hp))) (zpowers_le.mpr (hCz yI hyIC))
   have hLQ : sec2P E ⊔ zpowers yI ≤ normalizer (Q : Set G) :=
     sup_le (hPT.trans hTQ) (zpowers_le.mpr hyIQ)
   have hnI : l⁻¹ * cI ∈ I := mul_mem (inv_mem hlI) hcI

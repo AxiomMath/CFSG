@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSOutModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Sporadic.OddCore.Suz26680F
 
 public section
 
@@ -14,15 +16,10 @@ open Subgroup CFSG.Sporadic.SuzOddCore
 section Row
 
 
-theorem odd_orderOf_of_pow_three {X : Type*} [Group X] {a : X} (h : a ^ 3 = 1) :
-    Odd (orderOf a) := by
-  rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one h) with h1 | h1 <;>
-    rw [h1] <;> decide
-
 theorem suz_outModel : Nonempty (OutRowModel suzM (invE 0) rho0 suzD (suzInv 0)) := by
   obtain ⟨A, B, Z, l, hA, hB, hAM, hBM, hLM, hA3, hB3, hZmem, hZZ, hl0, hM, -, -, hcard, ht0M,
     hZ1, ⟨hZE, hZρ⟩, hnc⟩ := suz_row_facts
-  have hcls := suz_classCheck
+  have hcls := CertificateChecks.KernelSpor.S26680.clsC
   refine ⟨{
     quot := suz_quot2Data
     A := A

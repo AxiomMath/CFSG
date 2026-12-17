@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Full
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitGen4
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitTripleBranch
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,7 +34,7 @@ theorem harris_solomon_fritz_A7_of_parts
   have h : Config t L := ⟨ht, hLt, hL, e7.isSimpleGroup,
     GSLit.pRank_two_of_mulEquiv_alternating_seven e7,
     ⟨S, GSLit.card_sylow_two_of_card_eq_2520
-      (by rw [Nat.card_congr e7.toEquiv, GSLit.card_alternating_seven]) S⟩, hcyc⟩
+      (by rw [Nat.card_congr e7.toEquiv, card_alt7]) S⟩, hcyc⟩
   exact Or.inl (oddLieType_of_gen4 hGH hEven hSpor hnonab h
     (gen4_of_alternating_seven hH h48 hnonab h e7))
 

@@ -5,6 +5,10 @@ import CFSG.GF2Type.Smith1979.CaseIIExclL52
 import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -207,31 +211,13 @@ theorem m42_gl3_inv (w : GL (Fin 3) (ZMod 2)) (hw : orderOf w = 3) :
 @[expose] def M42GL3 {G : Type} [Group G] (M : Subgroup G) : Prop :=
   Nonempty (↥M ≃* GL (Fin 3) (ZMod 2))
 
-theorem m42_fact_alt5 : (Nat.card (alternatingGroup (Fin 5))) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem m42_fact_fact60 : (60 : ℕ).factorization 3 = 1 := by
-  have : (60 : ℕ) = 3 * 20 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num)]
-  have h20 : (20 : ℕ).factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h20, Nat.Prime.factorization_self Nat.prime_three]
-
-theorem m42_fact_fact168 : (168 : ℕ).factorization 3 = 1 := by
-  have : (168 : ℕ) = 3 * 56 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num)]
-  have h20 : (56 : ℕ).factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h20, Nat.Prime.factorization_self Nat.prime_three]
-
 section Sub
 
 variable {G : Type} [Group G] {M : Subgroup G}
 
 theorem M42A5.card (h : M42A5 M) : Nat.card M = 60 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, m42_fact_alt5]
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
 
 theorem M42GL3.card (h : M42GL3 M) : Nat.card M = 168 := by
   obtain ⟨e⟩ := h
@@ -245,7 +231,7 @@ theorem M42A5.simple (h : M42A5 M) : IsSimpleGroup ↥M := by
 theorem M42GL3.simple (h : M42GL3 M) : IsSimpleGroup ↥M := by
   obtain ⟨e⟩ := h
   have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-    CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact MulEquiv.isSimpleGroup e
 
 theorem m42_inv_transfer {A : Type} [Group A] (e : ↥M ≃* A)
@@ -296,16 +282,12 @@ theorem m42_conj3 (hM : (Nat.card M).factorization 3 = 1) {x y : G} (hx : x ∈ 
 
 
 
-omit [Finite G] in
-theorem m42_orderOf_conj (k x : G) : orderOf (k * x * k⁻¹) = orderOf x :=
-  MulEquiv.orderOf_eq (MulAut.conj k) x
-
 theorem m42_conj_exact (hM : (Nat.card M).factorization 3 = 1)
     (hinv : ∀ x ∈ M, orderOf x = 3 → ∃ g ∈ M, g * x * g⁻¹ = x⁻¹) {x y : G} (hx : x ∈ M)
     (hy : y ∈ M) (hox : orderOf x = 3) (hoy : orderOf y = 3) : ∃ k ∈ M, k * x * k⁻¹ = y := by
   obtain ⟨k, hk, hkx⟩ := m42_conj3 hM hx hy hox hoy
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hkx
-  have hz : orderOf (k * x * k⁻¹) = 3 := by rw [m42_orderOf_conj, hox]
+  have hz : orderOf (k * x * k⁻¹) = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hox]
   have hy3 : y ^ 3 = 1 := by
     have := pow_orderOf_eq_one y
     rwa [hoy] at this
@@ -388,3 +370,19 @@ theorem M42GL3.of_IsLnq {G : Type} [Group G] {L : Subgroup G} (h : IsLnq 3 2 1 L
   CFSG.GF2Type.Smith1979.Case2.nonempty_mulEquiv_gl_of_psl_two h
 
 end CFSG.RankThree.PartTwo.Sec21.FF79
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.H4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem v_K_ord3 {K : Subgroup G} (hK : IsLnq 2 2 2 K) : ∃ x ∈ K, orderOf x = 3 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have h60 := (M42A5.of_IsLnq hK).card
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 3 (by rw [h60]; norm_num)
+  exact ⟨x, x.2, by rw [← hx, Subgroup.orderOf_coe]⟩
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.H4

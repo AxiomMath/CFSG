@@ -1,12 +1,13 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.RankThreeA2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Timmesfeld.Transvection
 
-open CFSG.Timmesfeld.ARS RankThree
+open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.Transvection.RankThree
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {Δ : Set (Subgroup G)} {r : ℕ} {P Q : Fin r → Subgroup G}
@@ -23,7 +24,7 @@ theorem commutator_commutator_eq {x y p : G} (hx : x * x = 1) (hp : p * p = 1)
       _ = x * (x * p * x⁻¹ * p⁻¹) := by rw [hxinv]; group
   have h2 : p * y * p⁻¹ = y := by rw [hyp.symm.eq, mul_inv_cancel_right]
   have h3 : p * ⁅x, y⁆ * p⁻¹ = x * ⁅⁅x, p⁆, y⁆ * x⁻¹ * ⁅x, y⁆ := by
-    rw [conj_commutatorElement, h1, h2, commutatorElement_mul_left']
+    rw [conj_commutatorElement_eq, h1, h2, commutatorElement_mul_left_eq_conj_mul]
   calc ⁅⁅x, y⁆, p⁆ = ⁅x, y⁆ * (p * ⁅x, y⁆ * p⁻¹)⁻¹ := by
         rw [commutatorElement_def]
         group

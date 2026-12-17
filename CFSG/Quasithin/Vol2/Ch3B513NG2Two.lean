@@ -18,7 +18,6 @@ public import CFSG.CharacterTheory.Blocks.BrauerInduction
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
@@ -38,19 +37,15 @@ public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure38Part3
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B3Q
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Y13
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -65,15 +60,13 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -95,18 +88,13 @@ theorem hasGood_of_sub_small (hW : ∀ w : W, w ^ 2 = 1) {G D : Subgroup (MulAut
     exact this.1 d hd
   have hdvd : Nat.card ↥(fixV D ⊓ S) ∣ Nat.card S := Subgroup.card_dvd_of_le inf_le_right
   have hlt' : Nat.card ↥(fixV D ⊓ S) < Nat.card S := Subgroup.card_lt_of_lt hlt
-  obtain ⟨j, hj⟩ := card_subgroup_two_pow hW S
+  obtain ⟨j, hj⟩ := HardMathSupport.Cooperstein.Coordinator.EightFive.exists_card_subgroup_eq_two_pow hW S
   rw [hj] at hdvd hlt' hcard
   obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   rw [hi'] at hlt' ⊢
   have hij : i < j := (Nat.pow_lt_pow_iff_right (by norm_num)).1 hlt'
   have hj7 : j ≤ 7 := (Nat.pow_le_pow_iff_right (by norm_num)).1 hcard
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
-
-theorem comm_le_self {X : Type*} [Group X] (H : Subgroup X) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem hg hh) (H.inv_mem hg)) (H.inv_mem hh)
 
 omit [Finite W] in
 theorem mem_of_pow_three_eq_one {G L T : Subgroup (MulAut W)} (hLG : L ≤ G)
@@ -163,7 +151,7 @@ theorem commutator_le_of_g2Natural {G L : Subgroup (MulAut W)} {U Z : Subgroup W
   let φ : ↥⁅quasithinG2 K, quasithinG2 K⁆ ≃* ↥subG2 :=
     (H13.VolI.g2DerivedFieldEquiv e).trans H13.VolI.g2TwoEquiv
   let ψ : ↥subG2 →* MulAut W := (⁅G, G⁆.subtype.comp π).comp φ.symm.toMonoidHom
-  have hψG : ∀ s, ψ s ∈ G := fun s => comm_le_self G (π (φ.symm s)).2
+  have hψG : ∀ s, ψ s ∈ G := fun s => Subgroup.commutator_le_self G (π (φ.symm s)).2
   have hcube : ∀ y ∈ subG2, ∀ hy : y ∈ subG2, (⟨y, hy⟩ : ↥subG2) ^ 3 = 1 →
       ψ ⟨y, hy⟩ ∈ L := fun y _ hy hy3 =>
     hmem _ (hψG _) (by rw [← map_pow, hy3, map_one])
@@ -226,7 +214,7 @@ theorem card_of_g2Der {L : Subgroup (MulAut W)} {U Z : Subgroup W}
     (h : G2NaturalDerived L U Z 1) : Nat.card U = 2 ^ 6 * Nat.card Z := by
   obtain ⟨K, _, _, hK, π, hr⟩ := h
   have hK2 : Nat.card K = 2 := by simpa using hK
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [G64.RealizesVia.card_eq hr, B5.G2D.card_zornQMod, hK2]
 
 theorem c1g2Der_holds : C1G2Der := by
@@ -234,9 +222,9 @@ theorem c1g2Der_holds : C1G2Der := by
   have hC2 := card_le_two_of_g2Der hW hU hGD
   have hUc := card_of_g2Der hGD
   obtain ⟨K, _, _, hK, π, hr⟩ := hGD
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine hasGood_of_realizes_small hW hne hB53.2.1 le_rfl
-    (FFC.zornQ_faithful _ (comm_le_self _)) hr ?_
+    (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hr ?_
   rw [hUc]
   calc 2 ^ 6 * Nat.card ↥(fixV G ⊓ commV G) ≤ 2 ^ 6 * 2 := Nat.mul_le_mul_left _ hC2
     _ = 2 ^ 7 := by norm_num
@@ -262,8 +250,8 @@ theorem c1g2Two_holds : C1G2Two := by
   have hGcard : Nat.card G = 12096 := by
     obtain ⟨K, _, _, hK, π, hr⟩ := id hG2
     have hK2 : Nat.card K = 2 := by simpa using hK
-    have : CharP K 2 := FFC.charP_two_of_card_pow hK
-    have hinj := FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hr
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hr
     have hc : Nat.card ↥(quasithinG2 K) = Nat.card G :=
       Nat.card_congr (Equiv.ofBijective π ⟨hinj, hr.1⟩)
     rw [card_quasithinG2_1527d hK, hK2] at hc
@@ -276,7 +264,7 @@ theorem c1g2Two_holds : C1G2Two := by
     rcases h1.2.1.2.2.2.2.1 with hs | ⟨-, hlist, -⟩
     · exact hs
     · exact absurd hlist (SmithB57E.not_list5 (by rw [hUZ]; ring) hL8)
-  obtain ⟨D, hD⟩ := exists_isFFStarMin hne hB53.2.1
+  obtain ⟨D, hD⟩ := B56.exists_isFFStarMin hne hB53.2.1
   have hDG : D ≤ G := hD.1.1
   have hS : commV D ≤ commV (quasithinGenFitting G) := by
     refine (Subgroup.closure_le _).2 ?_
@@ -285,7 +273,7 @@ theorem c1g2Two_holds : C1G2Two := by
     obtain ⟨u, hu, c, hc, rfl⟩ := Subgroup.mem_sup.1 hw
     have hdc : d c = c := hc d (hDG hd)
     have hdu : d u ∈ commV (quasithinGenFitting G) :=
-      FFC.commV_invariant (hnorm d (hDG hd)) hu
+      CGT.PushingUpLit.CGT6.commV_invariant_norm (hnorm d (hDG hd)) hu
     show d (u * c) * (u * c)⁻¹ ∈ _
     rw [map_mul, hdc, mul_inv_rev, mul_assoc, ← mul_assoc c, mul_inv_cancel, one_mul]
     exact (commV _).mul_mem hdu ((commV _).inv_mem hu)

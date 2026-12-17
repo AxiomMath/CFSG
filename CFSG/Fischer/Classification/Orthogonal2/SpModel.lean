@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.Orthogonal2.Symplectic
 public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 
 public section
@@ -13,10 +15,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 open Module CFSG.LargeExtraspecial CFSG.Open Matrix CFSG.ClassicalGroups.Orthogonal
-
-private theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 section Pairing
 
@@ -60,8 +58,8 @@ theorem eq_zero_or_eq_of_forall_perp [Finite U] (hf : f.IsAlt) (hnd : f.Nondegen
   have hw : w ∉ Submodule.span (ZMod 2) {u} := fun hmem =>
     hne (eq_zero_or_eq_of_mem_span_singleton hmem)
   obtain ⟨z, hz0, hz1⟩ := exists_apply_eq_zero_eq_one hnd hw
-  have h1 : f z u = 0 := by rw [OrthoF2.isAlt_symm hf]; exact hz0
-  have h2 : f z w = 1 := by rw [OrthoF2.isAlt_symm hf]; exact hz1
+  have h1 : f z u = 0 := by rw [alt_comm hf]; exact hz0
+  have h2 : f z w = 1 := by rw [alt_comm hf]; exact hz1
   rw [h z h1] at h2
   exact zero_ne_one h2
 
@@ -73,8 +71,8 @@ theorem exists_apply_eq_one_eq_zero [Finite U] (hf : f.IsAlt) (hnd : f.Nondegene
     · exact hne h
   obtain ⟨z, hz0, hz1⟩ := exists_apply_eq_zero_eq_one hnd hw
   refine ⟨z, ?_, ?_⟩
-  · rw [OrthoF2.isAlt_symm hf]; exact hz1
-  · rw [OrthoF2.isAlt_symm hf]; exact hz0
+  · rw [alt_comm hf]; exact hz1
+  · rw [alt_comm hf]; exact hz0
 
 end Pairing
 
@@ -115,7 +113,7 @@ theorem spT_mul_comm_iff (hf : f.IsAlt) (hnd : f.Nondegenerate) {a b : U} (ha : 
       rw [add_assoc, hz, add_zero] at h2
       exact h2
   · intro h0
-    have hba : f b a = 0 := by rw [OrthoF2.isAlt_symm hf]; exact h0
+    have hba : f b a = 0 := by rw [alt_comm hf]; exact h0
     refine Subtype.ext (LinearEquiv.ext fun x => ?_)
     simp only [Subgroup.coe_mul, mul_apply_eq_comp, spT_apply, map_add, map_smul, h0, hba,
       zero_smul, add_zero]
@@ -131,20 +129,20 @@ theorem exists_mulEquiv_isometryGroup_of_fischerLinearModel {G : Type} [Group G]
     (halt : ∀ x, b x x = 0)
     (hsp : fischerLinearModel D (fischerMatrixGroup fun A => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y)
       (fischerTransvections (fun x y => b x y) fun v => v ≠ 0)) :
-    ∃ Φ : G ≃* LinearMap.BilinForm.isometryGroup b,
+    ∃ Φ : G ≃* LinearMap.isometryGroup b,
       ∀ g, g ∈ D ↔ ∃ v, v ≠ 0 ∧ Φ g = spT (f := b) halt v := by
   obtain ⟨φ, hφ⟩ := hsp
   have hmap : (fischerMatrixGroup fun A : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2) =>
       ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y).map (toLinEquiv (Fin (2 * m)) (ZMod 2)).toMonoidHom =
-        LinearMap.BilinForm.isometryGroup b := by
+        LinearMap.isometryGroup b := by
     ext L
     rw [Subgroup.mem_map_equiv, CFSG.Fischer.Classification.mem_fischerMatrixGroup_bilin_iff,
-      LinearMap.BilinForm.mem_isometryGroup_iff]
+      LinearMap.mem_isometryGroup_iff]
     refine forall₂_congr fun x y => ?_
     rw [← toLinEquiv_apply, ← toLinEquiv_apply, MulEquiv.apply_symm_apply]
   let Θ := ((toLinEquiv (Fin (2 * m)) (ZMod 2)).subgroupMap _).trans
     (MulEquiv.subgroupCongr hmap)
-  have hΘ : ∀ A x, ((Θ A : LinearMap.BilinForm.isometryGroup b) :
+  have hΘ : ∀ A x, ((Θ A : LinearMap.isometryGroup b) :
       (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x =
       ((A : GL (Fin (2 * m)) (ZMod 2)) : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2)) *ᵥ x :=
     fun _ _ => rfl
@@ -153,9 +151,9 @@ theorem exists_mulEquiv_isometryGroup_of_fischerLinearModel {G : Type} [Group G]
       CFSG.Fischer.Classification.eq_sympTransvectionGL_of_mem_fischerTransvections halt
         ((hφ g).mp hg)
     refine ⟨v, hv, Subtype.ext (LinearEquiv.ext fun x => ?_)⟩
-    change ((Θ (φ g) : LinearMap.BilinForm.isometryGroup b) :
+    change ((Θ (φ g) : LinearMap.isometryGroup b) :
       (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x = x + b x v • v
-    rw [hΘ, hgv, CFSG.Fischer.Classification.sympTransvectionGL_mulVec]
+    rw [hΘ, hgv, sympTransvectionGL_mulVec_aux]
   · rintro ⟨v, hv, hgv⟩
     refine (hφ g).mpr ?_
     have hmat : (φ g : GL (Fin (2 * m)) (ZMod 2)) =
@@ -163,28 +161,28 @@ theorem exists_mulEquiv_isometryGroup_of_fischerLinearModel {G : Type} [Group G]
       apply (toLinEquiv (Fin (2 * m)) (ZMod 2)).injective
       refine LinearEquiv.ext fun x => ?_
       rw [toLinEquiv_apply, toLinEquiv_apply,
-        CFSG.Fischer.Classification.sympTransvectionGL_mulVec, ← hΘ]
-      change ((φ.trans Θ g : LinearMap.BilinForm.isometryGroup b) :
+        sympTransvectionGL_mulVec_aux, ← hΘ]
+      change ((φ.trans Θ g : LinearMap.isometryGroup b) :
         (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x = _
       rw [hgv]
       rfl
     rw [hmat]
-    exact CFSG.Fischer.Classification.sympTransvectionGL_mem_fischerTransvections hv
+    exact sympTransvectionGL_mem_fischerTransvections_aux hv
 
 theorem nondegenerate_of_isAlt (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) :
     b.Nondegenerate := by
   refine ⟨fun x hx => hnd x hx, fun y hy => hnd y fun x => ?_⟩
-  rw [OrthoF2.isAlt_symm (f := b) halt]
+  rw [alt_comm (β := b) halt]
   exact hy x
 
 theorem commutator_eq_top_of_mulEquiv_isometryGroup {K : Type} [Group K] (hm : 3 ≤ m)
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
-    (Φ : K ≃* LinearMap.BilinForm.isometryGroup b) :
+    (Φ : K ≃* LinearMap.isometryGroup b) :
     commutator K = ⊤ := by
   have hb : b.IsAlt := halt
   have hbn := nondegenerate_of_isAlt halt hnd
   have hk : Module.finrank (ZMod 2) (Fin (2 * m) → ZMod 2) = 2 * m := Module.finrank_fin_fun _
-  have : IsSimpleGroup (LinearMap.BilinForm.isometryGroup b) :=
+  have : IsSimpleGroup (LinearMap.isometryGroup b) :=
     Recognition.SymO.isSimpleGroup_isometryGroup b hb hbn hk hm
   have : IsSimpleGroup K := Φ.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with hbot | htop

@@ -403,7 +403,7 @@ theorem commutator_blockSub_eq {B : Subgroup Γ} (hBE : B ≤ Subgroup.normalize
         simpa using hc1⟩ := rfl
     rw [h2, map_mul, h3, hs₀ (w⁻¹) (by simpa using hc1), map_inv]
     congr 2
-    exact coreMod_inv_eq _
+    exact SmithC27.coreMod_inv_eq _
   have h01 : p 0 ≠ p 1 := fun h => by simpa using hp h
   have h02 : p 0 ≠ p 2 := fun h => by simpa using hp h
   have h12 : p 1 ≠ p 2 := fun h => by simpa using hp h

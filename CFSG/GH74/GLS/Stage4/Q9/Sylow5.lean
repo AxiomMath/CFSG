@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,10 +16,6 @@ open Subgroup
 section General
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g
-    (show SemiconjBy g x (g * x * g⁻¹) by simp [SemiconjBy, mul_assoc])).symm
 
 theorem eq_one_of_cube_eq_one (v : ZMod 5) (h : v * v * v = 1) : v = 1 := by
   revert v h; decide
@@ -94,7 +92,7 @@ theorem exists_mem_normalizer {p : ℕ} [Fact p.Prime] [Finite G] {R T : Subgrou
       exact this
     exact absurd hRT (not_lt_of_ge this)
   have hnc := (Group.normalizerCondition_of_isNilpotent (G := T)) _ hlt
-  obtain ⟨n, hn, hn'⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨n, hn, hn'⟩ := exists_mem_notMem_of_lt hnc
   refine ⟨(n : G), n.2, hn', ?_⟩
   intro r hr
   exact (Subgroup.mem_normalizer_iff.1 hn ⟨r, hRT.le hr⟩).1 hr
@@ -221,7 +219,7 @@ theorem TI.conj {z : G} {K : Fin 2 → Subgroup G} (hT : TI z K) {i i' : Fin 2} 
     i = i' ∧ g ∈ centralizer {z} := by
   have huC : u ∈ centralizer {z} := hT.le i hu
   obtain ⟨hu1, -⟩ := hT.cent u ⟨i, hu⟩ h5
-  have hv5 : orderOf (g * u * g⁻¹) = 5 := by rw [orderOf_conj_eq]; exact h5
+  have hv5 : orderOf (g * u * g⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux]; exact h5
   obtain ⟨-, hv2⟩ := hT.cent (g * u * g⁻¹) ⟨i', hv⟩ hv5
   have hgz : g * z * g⁻¹ = z := by
     apply hv2
@@ -230,7 +228,7 @@ theorem TI.conj {z : G} {K : Fin 2 → Subgroup G} (hT : TI z K) {i i' : Fin 2} 
       calc g * z * g⁻¹ * (g * u * g⁻¹) = g * (z * u) * g⁻¹ := by group
         _ = g * (u * z) * g⁻¹ := by rw [this]
         _ = g * u * g⁻¹ * (g * z * g⁻¹) := by group
-    · rw [orderOf_conj_eq, hT.orderOf_z]
+    · rw [Monster.GMS.orderOf_conj_aux, hT.orderOf_z]
     · intro c hc
       rw [mem_centralizer_singleton_iff] at hc
       have hw : g⁻¹ * c * g ∈ centralizer {u} := by
@@ -613,7 +611,7 @@ theorem pElement5_order {G : Type*} [Group G] [Finite G] {z : G} (hz : orderOf z
     IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
   obtain ⟨h, s, hs, hsg⟩ := Sylow5.exists_conj_mem_sylow P hgp
   have hdvd : orderOf g ∣ 5 := by
-    rw [← hsg, Sylow5.orderOf_conj_eq]
+    rw [← hsg, Monster.GMS.orderOf_conj_aux]
     exact orderOf_dvd_of_pow_eq_one (hP5 s hs)
   exact (Nat.dvd_prime Nat.prime_five).1 hdvd
 

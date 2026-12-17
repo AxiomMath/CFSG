@@ -24,15 +24,10 @@ private theorem pCoreOf_projStabilizer_ne_bot {n : ℕ} {K : Type} [Field K] [Fi
       ((isPGroup_elationSubgroup 2 _).map _)
   intro hbot
   rw [hbot, le_bot_iff, Subgroup.map_eq_bot_iff, ker_proj] at hle
-  obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hWT
+  obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hWT
   refine hv (mem_of_forall_mem_elationSubgroup hW0.ne' fun A hA => ?_)
   obtain ⟨c, -, hc⟩ := mem_scalars.1 (hle hA)
   rw [hc, Subsingleton.elim c 1, Units.val_one, map_one, Matrix.one_mulVec]
-
-private theorem two_pow_mod_three {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, hm⟩ := hn
-  rw [hm, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem parityCoreLinA_holds : ParityCoreLinA := by
   intro n K _ _ hn h5 hK

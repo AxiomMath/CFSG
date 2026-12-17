@@ -49,7 +49,6 @@ theorem f69_rest : (vecMulN 24 (unpackR 24 R0) 10379264 < 2 ^ 24 ∧
         14276370, 3626442, 3092234, 14347584, 2590100, 2542531] := by
   exact of_decide_eq_true (by quickRfl)
 
-open Certificates in
 open CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module CFSG.Sporadic.SmallF2 in
 theorem c10069 :
     mulRows 24 (mulRows 24 (transposeRows 24 dat.rowsA) f0Rows) dat.rowsA = f0Rows ∧

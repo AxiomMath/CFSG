@@ -69,7 +69,7 @@ theorem exists_inner_normalForm_E6
   have hd : rootDiagUnit .E6 a ∈ torusGroup .E6 K := by
     rw [hb3]
     exact TableBExc.rootDiagUnit_cube_mem_torusGroup_E6 b
-  have hdC : rootDiagUnit .E6 a ∈ adjointGroup .E6 K := torusGroup_le_adjointGroup hd
+  have hdC : rootDiagUnit .E6 a ∈ adjointGroup .E6 K := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hd
   refine ⟨⟨(g : ModGL .E6 K) * rootDiagUnit .E6 a,
     Subgroup.mul_mem (H := adjointGroup .E6 K) g.2 hdC⟩, σ, hσp, ?_⟩
   intro h

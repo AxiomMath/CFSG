@@ -352,14 +352,6 @@ theorem nonempty_sup_mulEquiv (h : Conf684 A c L Y) (hK2 : KFacts.KS163U35KleinG
   exact ⟨((Subgroup.subgroupOfEquivOfLe (sup_le hV₁L hV₂L)).symm.trans
     (Subgroup.equivMapOfInjective _ _ ψ.injective)).trans (hsup'.symm ▸ e)⟩
 
-omit [Finite G] in
-private theorem card_sup_of_inf_eq_bot {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hbot : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have h := Sec6.card_sup_mul_card_inf hAB
-  rw [hbot, Subgroup.card_bot, mul_one] at h
-  exact h
-
 theorem eq_of_le_normalizer (h : Conf684 A c L Y) {J₁ J₂ : Subgroup G} (hJ₁L : J₁ ≤ L)
     (hJ₂L : J₂ ≤ L) (hJ₁ : Nonempty (↥J₁ ≃* alternatingGroup (Fin 7)))
     (hJ₂ : Nonempty (↥J₂ ≃* alternatingGroup (Fin 7)))

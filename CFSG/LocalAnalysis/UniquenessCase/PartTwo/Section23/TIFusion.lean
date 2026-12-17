@@ -14,16 +14,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem T_ne_bot (D : Data G) : D.T ≠ ⊥ := by
-  obtain ⟨P, hP1, hP2, hPM⟩ := D.maxLocal.1
-  have hPle : P ≤ D.M := hPM ▸ Subgroup.le_normalizer
-  intro hT
-  exact hP1 (D.sylowM.eq_of_le (hT ▸ bot_le) hPle hP2 |>.trans hT)
-
-private theorem Z_ne_bot (D : Data G) : D.Z ≠ ⊥ :=
-  CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot D.sylowM.isPGroup
-    (T_ne_bot D)
-
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Data
@@ -34,13 +24,9 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] (D : Data G)
 
-theorem Z_le_U : D.Z ≤ D.U := by
-  intro z hz
-  exact Subgroup.mem_iSup_of_mem (1 : D.M) ⟨z, hz, by simp⟩
-
 theorem U_ne_bot : D.U ≠ ⊥ := by
   intro hU
-  exact Z_ne_bot D (le_bot_iff.mp (hU ▸ Z_le_U D))
+  exact uc22main1_Z_ne_bot D (le_bot_iff.mp (hU ▸ Z_le_U D))
 
 theorem U_isPGroup : IsPGroup 2 D.U :=
   CFSG.Open.IsElemAbelian.isPGroup

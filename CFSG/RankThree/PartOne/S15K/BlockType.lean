@@ -66,7 +66,7 @@ theorem statedClassicalModel_psp_of_sp {J : Type} [Group J] {E : Type} [Field E]
       _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg
   have hadm : StatedLieAdmissible .PSp n 2 g :=
     ⟨Nat.prime_two, by omega, hn, fun hc => by have := (Prod.mk.inj hc).2; omega⟩
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv (centerQuotientCongr e).symm
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (centerQuotientCongr e).symm
     (CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient n E hadm hE)
 
 section Transport

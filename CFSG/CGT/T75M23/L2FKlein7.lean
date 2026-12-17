@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.T75M23.L2FTab7
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -133,7 +135,7 @@ theorem klein_class7_of_checks (ht : tCheck7 = true) (hb : bCheck7 = true)
     · exact hbcB
   have hB'eq : (B' : Set N7) = {1, bm0, c, bm0 * c} := by
     have h4 : ({1, bm0, c, bm0 * c} : Set N7).ncard = 4 :=
-      ncard_four7 hne0.symm hc1.symm hbc1.symm hcb.symm hbc_ne_b.symm hbc_ne_c.symm
+      ncard_four hne0.symm hc1.symm hbc1.symm hcb.symm hbc_ne_b.symm hbc_ne_c.symm
     have h5 : (B' : Set N7).ncard = 4 := by rw [← Nat.card_coe_set_eq]; exact hcard
     exact (Set.eq_of_subset_of_ncard_le hsub (by omega)).symm
   have hmemS : ∀ y : N7, y ∈ B' ↔ y ∈ ({1, bm0, c, bm0 * c} : Set N7) := by
@@ -160,7 +162,7 @@ theorem klein_class7_of_checks (ht : tCheck7 = true) (hb : bCheck7 = true)
       · exact hcent _ hb0 hne0 y h
       · exact hcent _ hcB hc1 y h
       · exact hcent _ hbcB hbc1 y h
-    obtain ⟨e1, e2, e3, e4⟩ := (mem_normalizer_klein7 hb0 hcB hB').1 hyN
+    obtain ⟨e1, e2, e3, e4⟩ := (mem_normalizer_four hb0 hcB hB').1 hyN
     exact ⟨(hmemS _).1 e1, (hmemS _).1 e2, (hmemS _).1 e3, (hmemS _).1 e4⟩
   have hcard0 : Nat.card n7B = 4 := card_n7B hb ht
   have hfin : ∀ (ι : N7 ≃* N7), n7B.map ι.toMonoidHom ≤ B' → n7B.map ι.toMonoidHom = B' := by

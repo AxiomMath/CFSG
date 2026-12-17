@@ -34,7 +34,7 @@ theorem certificate1019_proof : ∃ Γ : Subgroup (GL (Fin 781) (ZMod 3)),
     intro u
     simp [σE]
   have hσgen : ∀ k < 11, σ (presGen fi24PrimePresentation k) = x k := fun k hk =>
-    presHom_presGen _ _ _ (by rw [gcount]; exact hk)
+    presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact hk)
   have hst0 : ∀ (h : Fi24AutomorphismGroup), h ∈ H0 → ∀ hh : h ∈ E, σE ⟨h, hh⟩ ∈ stab V0 := by
     intro h hm
     induction hm using Subgroup.closure_induction with
@@ -82,7 +82,7 @@ theorem certificate1019_proof : ∃ Γ : Subgroup (GL (Fin 781) (ZMod 3)),
     intro q e
     rw [hFdef, subOf_mul q e⁻¹, map_inv, inv_inv]
   have hσp : σE pE = wordProd x pv := by
-    rw [hσE, presHom_wordProd _ _ _ _ (fun l hl => by rw [gcount]; exact pv_lt l hl)]
+    rw [hσE, presHom_wordProd _ _ _ _ (fun l hl => by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact pv_lt l hl)]
   have hFp : F pE = (CFSG.Sporadic.Fi24.pt 0).sp := by
     rw [hFdef, subOf_eq_of_mem _ pE.2]
     change act (σE pE)⁻¹ V0 = _

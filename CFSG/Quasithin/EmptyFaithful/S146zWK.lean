@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146zWJ
 public import CFSG.Quasithin.EmptyFaithful.SBc17Out5
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
 public import CFSG.LieType.SteinbergBRAutGL32
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,9 +23,9 @@ theorem out5Inner_of_card_sixty {L : Type*} [Group L] [Finite L]
   exact Out5Inner.of_mulEquiv e.symm (out5Inner_alternating (by norm_num))
 
 theorem out5Inner_GL32 : Out5Inner (CFSG.QuasithinUnique.Setup.Family.GL32) := by
-  apply out5Inner_of_card_mulAut_le CFSG.QuasithinUnique.Setup.Family.center_GL32
+  apply out5Inner_of_card_mulAut_le LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32
   rw [CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32,
-    CFSG.LieType.SteinbergBR.AutGL32.card_GL32]
+    LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
   norm_num
 
 noncomputable def statedSL_three_equiv_GL32 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
@@ -41,8 +44,8 @@ noncomputable def statedSL_three_equiv_GL32 {F : Type} [Field F] [Finite F] (hF 
   have hcardSL : Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) =
       Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
     rw [Nat.card_congr (specialLinearGroupEquivStatedSL 3 F).toEquiv,
-      Nat.card_congr (specialLinearGroupEquivStatedSL 3 (ZMod 2)).toEquiv, card_statedSL_three,
-      card_statedSL_three, hF, Nat.card_zmod]
+      Nat.card_congr (specialLinearGroupEquivStatedSL 3 (ZMod 2)).toEquiv, Open.StatedAPI.card_statedSL_three,
+      Open.StatedAPI.card_statedSL_three, hF, Nat.card_zmod]
   have hbij : Function.Bijective m :=
     hinj.bijective_of_nat_card_le hcardSL.le
   exact (specialLinearGroupEquivStatedSL 3 F).symm.trans
@@ -59,7 +62,7 @@ theorem out5Inner_of_swType {Ω : Type} [Group Ω] [Finite Ω]
   have : IsSimpleGroup ↥L := hs
   rcases h with ⟨F, _, _, n, hn, hF, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨F, _, _, m, hm, hmo, hF, ⟨e⟩⟩
   · have hcard : Nat.card ↥L = Nat.card F * (Nat.card F ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, S146zU.UC2.card_statedSL_two]
+      rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_two]
     have hn2 : n = 2 := by
       by_contra hne
       have h3 : 3 ≤ n := by omega
@@ -76,7 +79,7 @@ theorem out5Inner_of_swType {Ω : Type} [Group Ω] [Finite Ω]
   · exact Out5Inner.of_mulEquiv e.symm (out5Inner_alternating (n := 5) le_rfl)
   · have hcard : Nat.card ↥L =
         Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_three]
+      rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_three]
     have hm1 : m = 1 := by
       by_contra hne
       have h2 : 2 ≤ m := by omega
@@ -137,7 +140,7 @@ theorem out5Inner_of_center_quot (hperf : Group.IsPerfect Γ)
       simp only [MulAut.conj_apply]
       group
     rwa [e] at h5
-  have hα := CFSG.GorensteinWalter.perfect_central_automorphism_eq hperf φ (MulAut.conj s₀) hdelta
+  have hα := perfect_central_automorphism_eq hperf φ (MulAut.conj s₀) hdelta
   exact ⟨s₀, fun x => by rw [hα]; rfl⟩
 
 end Central
@@ -217,7 +220,7 @@ theorem out5Inner_of_small (h56 : AsB56) (hA21 : AsA21SQTKSection)
         rw [MonoidHom.mem_ker] at h1 h2
         rw [h1, h2]
       exact CFSG.ComponentClassification.Quasisimple.normal_le_center_of_ne_top
-        (B1Red.isQuasisimple_to_open d.cfg.quasi) g.ker hne
+        (LocalAnalysis.GLTheoremA.T263.DX.open_of_native d.cfg.quasi) g.ker hne
   let e : ((↥J ⧸ CFSG.pCore 2 ↥J) ⧸ Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J)) ≃* ↥Js :=
     (QuotientGroup.quotientMulEquivOfEq hkerg).trans
       (QuotientGroup.quotientKerEquivOfSurjective g hg)

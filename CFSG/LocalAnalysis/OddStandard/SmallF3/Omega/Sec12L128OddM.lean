@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -18,9 +20,6 @@ private def pi2 : Model →* Alt5 := MonoidHom.snd _ _
 
 private def Sodd : Set Model := {m : Model | Odd (orderOf m)}
 
-private lemma mul_self_zmod2 (x : Multiplicative (ZMod 2)) : x * x = 1 :=
-  CharTwo.add_self_eq_zero x.toAdd
-
 private lemma iota2_injective : Function.Injective iota2 := by
   intro a b h
   have := congrArg Prod.snd h
@@ -33,7 +32,7 @@ private lemma fst_eq_one_of_odd {m : Model} (hm : Odd (orderOf m)) : m.1 = 1 := 
   have hodd : Odd (orderOf m.1) := Odd.of_dvd_nat hm h1
   have h2 : orderOf m.1 ∣ 2 := by
     rw [orderOf_dvd_iff_pow_eq_one, pow_two]
-    exact mul_self_zmod2 m.1
+    exact z2_mul_self m.1
   have hone : orderOf m.1 = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
     · exact h
@@ -90,7 +89,7 @@ theorem sec128_model_oddNormal_bot
       simpa [pi2] using this
     have hnn : n * n = 1 := by
       refine Prod.ext ?_ ?_
-      · simpa using mul_self_zmod2 n.1
+      · simpa using z2_mul_self n.1
       · simp [hn2]
     have hdvd2 : orderOf n ∣ 2 := by
       rw [orderOf_dvd_iff_pow_eq_one, pow_two]

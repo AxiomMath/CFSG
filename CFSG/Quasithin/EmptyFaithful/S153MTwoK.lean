@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153MTwoData
 public import CFSG.Quasithin.EmptyFaithful.S153MMod
 public import CFSG.Quasithin.EmptyFaithful.S1565L12
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -23,7 +25,7 @@ variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K : Subgroup G}
 
 omit [Finite G] in
 theorem mem_pCore_of_mem_pCoreOf {H : Subgroup G} (x : ↥H) (hx : (x : G) ∈ pCoreOf 2 H) :
-    x ∈ CFSG.pCore 2 ↥H := (CFSG.mem_openPCoreOf_iff x).mp hx
+    x ∈ CFSG.pCore 2 ↥H := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mp hx
 
 omit [Finite G] in
 theorem map_conj_subgroupOf {H K : Subgroup G} (hKH : K ≤ H) {t : G} (htH : t ∈ H) :
@@ -83,7 +85,7 @@ theorem kActionTwo_data (hA21 : AsA21SQTKSection) (h56 : AsB56)
   have hqK := isQuasisimple_subgroupOf hKH hF.K_quasisimple
   have hKn : (K.subgroupOf H ⊔ (K.subgroupOf H).map (MulAut.conj t').toMonoidHom).Normal := by
     rw [hsup]
-    exact normal_subgroupOf_of_le (K := conjClosure K T) hF.K₀_le_H hF.K₀_normal
+    exact normal_subgroupOf_of_le (Z := conjClosure K T) hF.K₀_le_H hF.K₀_normal
   have hcomm' : ⁅K.subgroupOf H, (K.subgroupOf H).map (MulAut.conj t').toMonoidHom⁆ ≤
       CFSG.pCore 2 ↥H := by
     rw [hmapconj]
@@ -148,7 +150,7 @@ theorem kActionTwo_data (hA21 : AsA21SQTKSection) (h56 : AsB56)
     apply Subtype.ext
     exact hQ _ hk
   obtain ⟨e⟩ := nonempty_mulEquiv_star_of_surjective hKH ρ₁ hρ₁ hker'
-    (isSimpleGroup_of_psl2_or_sz hKs)
+    (E2.isSimpleGroup_of_psl_or_sz hKs)
   have hK : KsCoverTwo ↥((K.subgroupOf H).map φ) :=
     ⟨_, inferInstance, E2.star M' H K, n, e.symm.toMonoidHom, hn3, hnodd, hKs, e.symm.surjective,
       by
@@ -158,7 +160,7 @@ theorem kActionTwo_data (hA21 : AsA21SQTKSection) (h56 : AsB56)
         exact Subgroup.one_mem _⟩
   refine ⟨twoNat_of_action hA21 h56 hS hV φ (K.subgroupOf H) t' hqK hKn hcomm' hQ' h2' hperm' hnt'
     hFF hK, ?_⟩
-  obtain ⟨S, hS'⟩ := exists_sylow_borel_lift hKH ρ₁ hρ₁ hker' (isSimpleGroup_of_psl2_or_sz hKs) hB
+  obtain ⟨S, hS'⟩ := exists_sylow_borel_lift hKH ρ₁ hρ₁ hker' (E2.isSimpleGroup_of_psl_or_sz hKs) hB
   refine ⟨S, fun b hb => ?_⟩
   obtain ⟨k, hkM, hkb⟩ := hS' b hb
   exact ⟨k, hkM, by rw [← hkb]; rfl⟩

@@ -67,7 +67,7 @@ theorem y_labels (F : FanTree Γ G) (h71c : Fan71c F L) (h83a : Fan83a F L)
   have hu : (D.y δ' 2 * D.y δ' 1) • D.alpha 0 = D.alpha 0 := u_fix_alpha F h71c h83a h83b hY
   have hu' : (D.y δ' 2 * D.y δ' 1)⁻¹ • D.alpha 0 = D.alpha 0 := inv_smul_eq_iff.2 hu.symm
   have h0 := D.zd_mul_self F 0
-  have hy0 : D.y δ' 0 = L.z (D.delta 0) * L.z δ' := y_zero D δ'
+  have hy0 : D.y δ' 0 = L.z (D.delta 0) * L.z δ' := D10Set.y_zero D δ'
   have hd' : Γ.dist (D.alpha 0) δ' = 2 := hY.2.2.2.2.1
   have hd0 : Γ.dist (D.alpha 0) (D.delta 0) = 2 := D.dist_alpha_delta F 0
   have key : ∀ g : G, g • D.alpha 0 = D.alpha 0 →

@@ -8,6 +8,7 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.GroupTheory.PCoreSurjective
 import CFSG.Blueprint.LieModelAPI
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,31 +26,12 @@ private lemma w183b2_isPGroup_of_normal_isPGroup_quotient {G : Type*} [Group G] 
   rw [Subgroup.comap_top] at h
   exact h.of_equiv Subgroup.topEquiv
 
-private lemma w183b2_le_pCore_of_normal_isPGroup {G : Type*} [Group G] {p : ℕ}
-    {N : Subgroup G} (hN : N.Normal) (hp : IsPGroup p N) : N ≤ CFSG.pCore p G :=
-  le_sSup (show N ∈ {K : Subgroup G | K.Normal ∧ IsPGroup p K} from ⟨hN, hp⟩)
-
-private lemma w183b2_orderOf_eq_two_of_card_eq_two {Lb : Type*} [Group Lb] {P : Subgroup Lb}
-    (hP : Nat.card P = 2) {a : Lb} (ha : a ∈ P) (ha1 : a ≠ 1) : orderOf a = 2 := by
-  have hdvd : orderOf a ∣ 2 := by
-    have h := orderOf_dvd_natCard (⟨a, ha⟩ : P)
-    rw [Subgroup.orderOf_mk, hP] at h
-    exact h
-  have hne : orderOf a ≠ 1 := fun h => ha1 (orderOf_eq_one_iff.mp h)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact absurd h hne
-  · exact h
-
 private lemma w183b2_exists_ne_one_of_card_two {G : Type} [Group G] [Finite G]
     (h : Nat.card G = 2) : ∃ x : G, x ≠ 1 := by
   have : Fintype G := Fintype.ofFinite G
   have h2 : Fintype.card G = 2 := by rwa [← Nat.card_eq_fintype_card]
   have : Nontrivial G := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   exact exists_ne (1 : G)
-
-private lemma w183b2_four_le_pow_two {k : ℕ} (hk : 2 ≤ k) : 4 ≤ 2 ^ k := by
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
 
 private lemma w183b2_eight_le_pow_mul {k₁ k₂ : ℕ} (hk₁ : 1 ≤ k₁ ∧ k₁ ≤ 2)
     (hk₂ : 1 ≤ k₂ ∧ k₂ ≤ 2) (hne : ¬ (k₁ = 1 ∧ k₂ = 1)) : 8 ≤ 2 ^ k₁ * 2 ^ k₂ := by
@@ -82,20 +64,20 @@ private lemma w183b2_pairabs_odd_dihedral {Lb : Type} [Group Lb] [Finite Lb]
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
   have hza : Subgroup.zpowers a = P₁ :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ha)
-      (by rw [hP₁, Nat.card_zpowers, w183b2_orderOf_eq_two_of_card_eq_two hP₁ ha ha1])
+      (by rw [hP₁, Nat.card_zpowers, orderOf_eq_two_of_card_two hP₁ ha ha1])
   have hzb : Subgroup.zpowers b = P₂ :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hb)
-      (by rw [hP₂, Nat.card_zpowers, w183b2_orderOf_eq_two_of_card_eq_two hP₂ hb hb1])
+      (by rw [hP₂, Nat.card_zpowers, orderOf_eq_two_of_card_two hP₂ hb hb1])
   have hab : a ≠ b := by
     intro h
     exact hP (by rw [← hza, ← hzb, h])
   have ha2 : a * a = 1 := by
-    have h2 := w183b2_orderOf_eq_two_of_card_eq_two hP₁ ha ha1
+    have h2 := orderOf_eq_two_of_card_two hP₁ ha ha1
     have := pow_orderOf_eq_one a
     rw [h2] at this
     simpa [pow_two] using this
   have hb2 : b * b = 1 := by
-    have h2 := w183b2_orderOf_eq_two_of_card_eq_two hP₂ hb hb1
+    have h2 := orderOf_eq_two_of_card_two hP₂ hb hb1
     have := pow_orderOf_eq_one b
     rw [h2] at this
     simpa [pow_two] using this
@@ -129,7 +111,7 @@ private theorem w183b2_pCore_eq_of_simple_quotient {X : Type} [Group X] [Finite 
     {N : Subgroup X} [N.Normal] (hN2 : IsPGroup 2 N)
     {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q] (hQ2 : ¬ IsPGroup 2 Q)
     (e : X ⧸ N ≃* Q) : CFSG.pCore 2 X = N := by
-  refine le_antisymm ?_ (w183b2_le_pCore_of_normal_isPGroup (inferInstance : N.Normal) hN2)
+  refine le_antisymm ?_ (SteinbergCC.le_pCore_of_normal_of_isPGroup (inferInstance : N.Normal) hN2)
   have hQ : CFSG.pCore 2 Q = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 Q) with h | h
     · exact h
@@ -263,17 +245,17 @@ theorem w183b2_pair_abs
     obtain ⟨b₀, hb₀Bh, hb₀⟩ := Subgroup.mem_map.mp hbF
     have hEa : Ah.map π = Subgroup.zpowers a := by
       refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr haE) ?_).symm
-      rw [hEcard, Nat.card_zpowers, w183b2_orderOf_eq_two_of_card_eq_two hEcard haE ha1]
+      rw [hEcard, Nat.card_zpowers, orderOf_eq_two_of_card_two hEcard haE ha1]
     have hFb : Bh.map π = Subgroup.zpowers b := by
       refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hbF) ?_).symm
-      rw [hFcard, Nat.card_zpowers, w183b2_orderOf_eq_two_of_card_eq_two hFcard hbF hb1]
+      rw [hFcard, Nat.card_zpowers, orderOf_eq_two_of_card_two hFcard hbF hb1]
     have ha2 : a * a = 1 := by
-      have h2 := w183b2_orderOf_eq_two_of_card_eq_two hEcard haE ha1
+      have h2 := orderOf_eq_two_of_card_two hEcard haE ha1
       have := pow_orderOf_eq_one a
       rw [h2] at this
       simpa [pow_two] using this
     have hb2 : b * b = 1 := by
-      have h2 := w183b2_orderOf_eq_two_of_card_eq_two hFcard hbF hb1
+      have h2 := orderOf_eq_two_of_card_two hFcard hbF hb1
       have := pow_orderOf_eq_one b
       rw [h2] at this
       simpa [pow_two] using this
@@ -319,7 +301,7 @@ theorem w183b2_pair_abs
         obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp (Subgroup.mem_subgroupOf.mp hy)
         exact ⟨x, hx, Subtype.ext (by simpa using hxy)⟩
     have hNψ_le : ((π.ker).map ψ).subgroupOf X ≤ O := by
-      apply w183b2_le_pCore_of_normal_isPGroup
+      apply SteinbergCC.le_pCore_of_normal_of_isPGroup
       · have h1 : ((π.ker).map ψ.rangeRestrict).Normal :=
           (inferInstance : π.ker.Normal).map ψ.rangeRestrict ψ.rangeRestrict_surjective
         rwa [hmap_eq] at h1
@@ -447,16 +429,16 @@ theorem w183b2_pair_abs
           rw [hπrange]
           refine (hL28 Lb hL2 P₁ P₂ hP₁ hP₂ (by rw [hc₁]; norm_num)
             (by rw [hc₂]; norm_num) hP).1 (Ah.map π) (Bh.map π) hAP hBP ?_ ?_
-          · rw [hAc]; exact w183b2_four_le_pow_two (by omega)
-          · rw [hBc]; exact w183b2_four_le_pow_two (by omega)
+          · rw [hAc]; exact four_le_two_pow (by omega)
+          · rw [hBc]; exact four_le_two_pow (by omega)
       · have h3 := w183b2_isSz_three_le hSz
         have hd3' : d = 3 := by omega
         rw [hd3'] at hSz hc₁ hc₂
         rw [hπrange]
         refine (hSz8 Lb hSz P₁ P₂ hP₁ hP₂ (by rw [hc₁]; norm_num)
           (by rw [hc₂]; norm_num) hP).1 (Ah.map π) (Bh.map π) hAP hBP ?_ ?_
-        · rw [hAc]; exact w183b2_four_le_pow_two (by omega)
-        · rw [hBc]; exact w183b2_four_le_pow_two (by omega)
+        · rw [hAc]; exact four_le_two_pow (by omega)
+        · rw [hBc]; exact four_le_two_pow (by omega)
       · exfalso
         obtain ⟨e⟩ := e
         have hd1 : d = 1 := w183b2_dihedral_d_eq_one hm e P₁ (by omega) hc₁
@@ -504,7 +486,7 @@ theorem w183b2_pair_abs
           have := hP1n
           rcases Subgroup.Normal.eq_bot_or_eq_top P₁ with hbot | htop'
           · have h1 : Nat.card P₁ = 1 := by rw [hbot]; simp
-            have h4 : 4 ≤ Nat.card P₁ := by rw [hc₁]; exact w183b2_four_le_pow_two hd2
+            have h4 : 4 ≤ Nat.card P₁ := by rw [hc₁]; exact four_le_two_pow hd2
             omega
           · have hcard : Nat.card P₁ = Nat.card Lb := by
               rw [htop']

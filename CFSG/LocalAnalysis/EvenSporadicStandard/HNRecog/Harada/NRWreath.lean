@@ -1,43 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 
 open Subgroup
-
-private theorem coord_cases (x : Multiplicative (ZMod 2)) :
-    x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd x) with h | h
-  · left
-    rw [← ofAdd_toAdd x, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd x, h]
-
-private theorem ofAdd_one_ne_one :
-    (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) ≠ 1 := by decide
-
-private theorem inv_one_eq : (1 : Multiplicative (ZMod 2))⁻¹ = 1 := by
-  exact inv_one
-
-private theorem inv_one_mul (x : Multiplicative (ZMod 2)) :
-    (1 : Multiplicative (ZMod 2))⁻¹ * x = x := by
-  rw [show (1 : Multiplicative (ZMod 2))⁻¹ = 1 from inv_one, one_mul]
-
-private theorem natCard_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-private theorem natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [natCard_A5, h2]
-  norm_num
 
 @[expose] def wrBase : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →* A5WrTwo where
   toFun p := ⟨fun x => if x = 1 then p.1 else p.2, 1⟩
@@ -52,7 +25,7 @@ private theorem natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
       change (if x = 1 then (p * q).1 else (p * q).2) =
         (if x = 1 then p.1 else p.2) *
           (if (1 : Multiplicative (ZMod 2))⁻¹ * x = 1 then q.1 else q.2)
-      rcases coord_cases x with rfl | rfl <;>
+      rcases zmodTwo_cases x with rfl | rfl <;>
         simp
     · simp [RegularWreathProduct.mul_def]
 
@@ -81,8 +54,8 @@ theorem index_range_wrBase : wrBase.range.index = 2 := by
       Nat.card (alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :=
     (Nat.card_congr (MonoidHom.ofInjective wrBase_injective).toEquiv).symm
   have hprod : Nat.card (alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) = 3600 := by
-    rw [Nat.card_prod, natCard_A5]
-  rw [natCard_A5WrTwo, hrange, hprod] at hcard
+    rw [Nat.card_prod, card_alternatingGroup_fin_five]
+  rw [Section3.card_A5WrTwo_eq, hrange, hprod] at hcard
   omega
 
 theorem wrSwap_mul_wrBase_mul_inv (p : alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
@@ -93,7 +66,7 @@ theorem wrSwap_mul_wrBase_mul_inv (p : alternatingGroup (Fin 5) × alternatingGr
       Multiplicative.ofAdd 1 := inv_eq_of_mul_eq_one_right hσ2
   apply RegularWreathProduct.ext
   · funext x
-    rcases coord_cases x with rfl | rfl <;>
+    rcases zmodTwo_cases x with rfl | rfl <;>
       simp [wrSwap, wrBase, Prod.swap, RegularWreathProduct.mul_def]
   · simp [wrSwap, wrBase, RegularWreathProduct.mul_def]
 
@@ -104,7 +77,7 @@ theorem wrSwap_mul_self : wrSwap * wrSwap = wrBase 1 := by
       Multiplicative.ofAdd 1 := inv_eq_of_mul_eq_one_right hσ2
   apply RegularWreathProduct.ext
   · funext x
-    rcases coord_cases x with rfl | rfl <;>
+    rcases zmodTwo_cases x with rfl | rfl <;>
       simp [wrSwap, wrBase, RegularWreathProduct.mul_def, hσ2]
   · simp [wrSwap, wrBase, RegularWreathProduct.mul_def, hσ2]
 

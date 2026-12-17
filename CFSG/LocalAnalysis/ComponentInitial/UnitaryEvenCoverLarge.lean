@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCoverLargePairing
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -191,7 +192,7 @@ theorem ker_eq_bot_large [Finite E] [Group.IsPerfect E] (hf : 2 ≤ f) (hr : 2 �
     exact eq_one_of_conj_mul_inv_of_odd hC h2 hm hg₀m hx
   have hVtsurj : ∀ {B : Matrix (Fin r) (Fin r) K}, IsHerm h B → ∃ y ∈ Vt, IsN θ B y := by
     intro B hB
-    have hs2 : (s : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr (sq_ne_one_of_ne_one' hs1)
+    have hs2 : (s : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr (sq_ne_one_of_ne_one hs1)
     set c := ((s : K) ^ 2 - 1)⁻¹ with hc
     have hcF : h.bar c = c := by rw [hc, map_inv₀, map_sub, map_pow, hs, map_one]
     have hB' : IsHerm h (c • B) := by

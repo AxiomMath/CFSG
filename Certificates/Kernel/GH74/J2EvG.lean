@@ -4,6 +4,8 @@ public import Certificates.Kernel.GH74.J2EvF
 public import Certificates.Kernel.GH74.Derived
 public import Certificates.Kernel.GH74.EvSound
 public import Certificates.Kernel.GH74.J2Cent5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
 
 public section
 
@@ -31,7 +33,7 @@ theorem cb_gen {s : Equiv.Perm (Fin 315)} (hs : s ∈ tp 315 '' {x | x ∈ j2Row
 theorem cb_inv {j : Nat} (hj : j < 5) {s : Equiv.Perm (Fin 315)}
     (hr : Rep 315 (tabT (unpack 315 9 (J2CB.GI j))) s) :
     Rep 315 (tabT (unpack 315 9 (J2CentI (Nat.add 18 j)))) s⁻¹ := by
-  have := rep_invT_of_rep (by norm_num) hr
+  have := CFSG.Sporadic.Th.rep_invT_of_rep (by norm_num) hr
   rwa [invT_unpack (by norm_num) (cb_invs j hj).1] at this
 
 theorem kb_gen {k : Equiv.Perm (Fin 315)} (hk : k ∈ tp 315 '' {x | x ∈ j2KbGens.toArray}) :
@@ -56,7 +58,7 @@ theorem derived_ok : j2DerivedOK = true := by
       s * m * s⁻¹ ∈ closure (tp 315 '' {x | x ∈ j2KbGens.toArray}) := by
     intro s hs
     obtain ⟨j, hj, -, hrs⟩ := cb_gen hs
-    refine conj_mem_closure fun k hk => ?_
+    refine CFSG.EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens fun k hk => ?_
     obtain ⟨l, hl, hrk⟩ := kb_gen hk
     have hX := (xp (j := l) (by omega)).1
     have e : kbQ (2 * j + l) = pc (pc (J2CB.GI j) (J2XT l)) (J2CentI (Nat.add 18 j)) := by
@@ -98,12 +100,8 @@ theorem derived_ok : j2DerivedOK = true := by
       (compT 315 (invT 315 j2C2B[a]!) (invT 315 j2C2B[b]!))) ⁅gx, gy⁆ := by
     rw [commutatorElement_def, mul_assoc (gx * gy)]
     exact Rep.compT (Rep.compT hrx hry)
-      (Rep.compT (rep_invT_of_rep hn hrx) (rep_invT_of_rep hn hry))
+      (Rep.compT (CFSG.Sporadic.Th.rep_invT_of_rep hn hrx) (CFSG.Sporadic.Th.rep_invT_of_rep hn hry))
   exact (hEK.mem_iff hrep).2 (hBK gx hgx gy hgy)
-
-theorem bIf_true_right (c t : Bool) : bIf(c, t, true) = (!c || t) := by cases c <;> rfl
-
-theorem bIf_true_mid (c e : Bool) : bIf(c, true, e) = (c || e) := by cases c <;> rfl
 
 theorem c2c {k : Nat} (hk : k < J2C2.cnt) : canonK 315 9 (mask 9) (315 * 9) (J2C2.T k) = true :=
   penumPt_canon (J2Loc.c2_pe k hk)
@@ -135,7 +133,7 @@ theorem cent5_ok : j2Cent5OK = true := by
   obtain ⟨hA, hB⟩ := (bAnd_iff _ _).1 hb
   have hpw : ∀ e, pw (e + 1) (J2C2.T k) = pc (J2C2.T k) (pw e (J2C2.T k)) := (pows _).2
   have hpw0 : pw 0 (J2C2.T k) = pidn 315 9 := (pows _).1
-  have hpT := powT_unpack (pows (J2C2.T k)) hid hidc hz
+  have hpT := powT_unpack (pows (J2C2.T k)) CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc hz
   simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true]
   refine ⟨?_, ?_⟩
   · rw [all_hRec_iff]
@@ -155,14 +153,14 @@ theorem cent5_ok : j2Cent5OK = true := by
     rw [commF hT hz, show List.range 5 = [0, 1, 2, 3, 4] from rfl]
     simp only [hpT, hct, ht, ht2, List.any_cons, List.any_nil, Bool.or_false, hpw, hpw0]
     rw [pcommK_eq hT hz] at h1
-    simp only [bIf_true_right, bIf_true_mid] at h1
+    simp only [CFSG.KC.B3M.tmBImp, CFSG.KC.B3M.mmBOr] at h1
     simp only [Bool.or_assoc]
     exact h1
   · rw [all_hRec_iff]
     intro i hi
     have hT := c2c hi
     have h1 := allN_spec hB i hi
-    rw [pcomm2K_eq cV hT hz, bIf_not] at h1
+    rw [pcomm2K_eq cV hT hz, CFSG.KC.TitsDSound.bNotD] at h1
     rw [compT_unpack cV hT, commF (CFSG.KC.BfsPin.canonK_pcomp cV hT) hz]
     exact h1
 

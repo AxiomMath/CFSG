@@ -37,7 +37,7 @@ theorem s1614_row2_hrow (D : Data G) {V L : Subgroup G} (hV : IsElemAbelian 2 V)
           B ≤ Mbar D.M ⊥ V hV ∧ IsPGroup p ↥B ∧ ¬ IsCyclic ↥B ∧ z ∈ fixV B := by
   classical
   intro t htM ht2 hkt W hWC hW
-  have hW2 : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW2 : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hWsq : ∀ x : Vtil ⊥ V hV, x * x = 1 := fun x => by rw [← pow_two]; exact hW2 x
   have hD3 : (3 : ℕ) ∈ D.sig := by
     rw [hS2.2.2]

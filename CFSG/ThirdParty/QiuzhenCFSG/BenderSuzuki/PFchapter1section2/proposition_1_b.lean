@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_1_a
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.theorem_8_14
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_1_c
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -17,76 +18,15 @@ open PFchapter1section1 PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 2, Proposition 1(b)
 -/
 
-private theorem proposition_1_b_exists_rank_two_subgroup_le_Q
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t)
-    (h2rank : TwoRankAtLeastTwo G) :
-    ∃ A : Subgroup G, A ≤ Q ∧ Nat.card A = 4 ∧ ∀ x : A, x ^ 2 = 1 := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E₀, hE₀card, hE₀sq⟩ := TwoRankAtLeastTwo.exists_subgroup h2rank
-  have hE₀p : IsPGroup 2 E₀ := by
-    refine IsPGroup.of_card (p := 2) (G := E₀) (n := 2) ?_
-    norm_num [hE₀card]
-  obtain ⟨T, hE₀T⟩ := IsPGroup.exists_le_sylow (G := G) (p := 2) hE₀p
-  obtain ⟨S, hSQ⟩ := PFchapter1section1.proposition_1_c H D Q t hA1
-  obtain ⟨g, hgTS⟩ := MulAction.exists_smul_eq G T S
-  let A : Subgroup G := E₀.map (MulAut.conj g).toMonoidHom
-  have hA_le_S : A ≤ (S : Subgroup G) := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hyE, rfl⟩
-    have hyT : y ∈ (T : Subgroup G) := hE₀T hyE
-    rw [← hgTS, Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (T : Subgroup G) hyT
-  have hAcard : Nat.card A = 4 := by
-    have hcard_map :
-        Nat.card A = Nat.card E₀ := by
-      exact Subgroup.card_map_of_injective
-        (K := E₀) (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-    rw [hcard_map, hE₀card]
-  have hAsq : ∀ x : A, x ^ 2 = 1 := by
-    intro x
-    apply Subtype.ext
-    change (x : G) ^ 2 = 1
-    rcases Subgroup.mem_map.mp x.property with ⟨y, hyE, hyx⟩
-    have hy2 : y ^ 2 = (1 : G) := by
-      exact congrArg Subtype.val (hE₀sq ⟨y, hyE⟩)
-    rw [← hyx]
-    simpa [pow_two] using congrArg (fun z : G => (MulAut.conj g) z) hy2
-  exact ⟨A, hA_le_S.trans hSQ, hAcard, hAsq⟩
-
-public theorem proposition_1_b_exists_two_distinct_nontrivial_of_card_four
-    {A : Type*} [Group A] [Finite A] (hcard : Nat.card A = 4) :
-    ∃ a b : A, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  let : Fintype A := Fintype.ofFinite A
-  have hcardF : Fintype.card A = 4 := by
-    simpa [Nat.card_eq_fintype_card] using hcard
-  have htwo_lt : 2 < Fintype.card A := by
-    omega
-  rcases Fintype.two_lt_card_iff.mp htwo_lt with ⟨a, b, c, hab, hac, hbc⟩
-  by_cases ha : a = 1
-  · by_cases hb : b = 1
-    · exact False.elim (hab (ha.trans hb.symm))
-    · by_cases hc : c = 1
-      · exact False.elim (hac (ha.trans hc.symm))
-      · exact ⟨b, c, hb, hc, hbc⟩
-  · by_cases hb : b = 1
-    · by_cases hc : c = 1
-      · exact False.elim (hbc (hb.trans hc.symm))
-      · exact ⟨a, c, ha, hc, hac⟩
-    · exact ⟨a, b, ha, hb, hab⟩
-
 public theorem proposition_1_b_peterfalviKSet_nontrivial
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t : G) (hA : HypothesisA G Ω H D Q t) :
     ∃ x : G, x ∈ peterfalviKSet D t ∧ x ≠ 1 := by
   classical
   obtain ⟨A, hAQ, hAcard, hAsq⟩ :=
-    proposition_1_b_exists_rank_two_subgroup_le_Q H D Q t hA.A1 hA.A3
+    PFchapter1section1.exists_rank_two_subgroup_le_Q H D Q t hA.A1 hA.A3
   obtain ⟨a, b, ha_ne, hb_ne, hab⟩ :=
-    proposition_1_b_exists_two_distinct_nontrivial_of_card_four hAcard
+    exists_two_ne_one_of_card_eq_four hAcard
   let s : G := a
   let y : G := b
   have hsH : s ∈ H := hA.A1.Q_le_H (hAQ a.property)
@@ -186,7 +126,7 @@ public theorem proposition_1_b_of_hA
         _ = (x ^ n)⁻¹ := by simp
     exact proposition_1_a_of_mem_peterfalviKSet H D Q t hA.A1 y
       ⟨hX_le_D hyX, hyanti⟩ hyne
-  exact External.huppert_V_8_14_thompson_fixedPointFree_conjugation_nilpotent_subgroup
+  exact External.thompson_fixedPointFree_conjugation_nilpotent_subgroup
     Q X hX_norm_Q hX_nontrivial hfixed
 
 public theorem proposition_1_b

@@ -21,7 +21,7 @@ theorem gh23_covAt_sound {H : Subgroup (Perm (Fin 8))} {N nR k : ℕ} {EP EA RA 
     ∃ j < nR, ∀ ρ : Perm (Fin 8), gh23Code ρ = EA (RA j) →
       ∃ π ∈ H, ∃ κ ∈ H, π * ρ * κ = σ := by
   unfold covAt at h
-  simp only [P.letB_eq] at h
+  simp only [E6Std.letB_eq'] at h
   obtain ⟨hp, h⟩ := P.andB_iff.1 h
   obtain ⟨hq, h⟩ := P.andB_iff.1 h
   obtain ⟨hj, he⟩ := P.andB_iff.1 h
@@ -59,7 +59,7 @@ theorem gh23_joinAt_sound {N nG NA R : ℕ} {EP G EA NQ NGQ WX : ℕ → ℕ} {E
     fld R 0 15 < NA ∧ ∃ t < 41, ∀ ρ : Perm (Fin 8), gh23Code ρ = EA (fld R 0 15) →
       gh23Sub cs ⊔ Subgroup.zpowers ρ = gh23Sub (Qg t) := by
   unfold joinAt at h
-  simp only [P.letB_eq] at h
+  simp only [E6Std.letB_eq'] at h
   obtain ⟨ha, h⟩ := P.andB_iff.1 h
   obtain ⟨ht, h⟩ := P.andB_iff.1 h
   obtain ⟨hx, h⟩ := P.andB_iff.1 h
@@ -90,7 +90,7 @@ theorem gh23_joinAt_sound {N nG NA R : ℕ} {EP G EA NQ NGQ WX : ℕ → ℕ} {E
     obtain ⟨i, hi, hiσ⟩ := hσ
     have hwi := hw i (List.mem_range.mp hi)
     unfold wordOK at hwi
-    simp only [P.letB_eq] at hwi
+    simp only [E6Std.letB_eq'] at hwi
     obtain ⟨hc, hwi⟩ := P.andB_iff.1 hwi
     obtain ⟨hl, hv⟩ := P.andB_iff.1 hwi
     rw [P.allN_iff] at hl

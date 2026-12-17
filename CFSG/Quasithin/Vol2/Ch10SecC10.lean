@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecCBasic
 public import CFSG.Quasithin.Vol2.Ch10SecABasicL0
 public import CFSG.Quasithin.Vol2.Ch10StatementsC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,9 +20,6 @@ theorem subnormal_of_le_normalizer {T L X : Subgroup G} (hX : X ≤ fsuL0 T L)
   IsSubnormal.step hX ((Subgroup.normal_subgroupOf_iff_le_normalizer hX).mpr hn)
     (IsSubnormal.step Subgroup.le_normalizer Subgroup.normal_in_normalizer (IsSubnormal.refl _))
 
-theorem commutator_self_of_local {T L : Subgroup G} (h : quasithinIsLocal T L) : ⁅L, L⁆ = L :=
-  h.2.1.2.1
-
 theorem fsuL0_le_oPrimeResidualOf {T L : Subgroup G} {t : G} {p : ℕ}
     (hL0 : fsuL0 T L = L ⊔ CFSG.conjugate L t) (hLp : oPrimeResidualOf p L = L) :
     fsuL0 T L ≤ oPrimeResidualOf p (fsuL0 T L) := by
@@ -31,9 +31,6 @@ theorem fsuL0_le_oPrimeResidualOf {T L : Subgroup G} {t : G} {p : ℕ}
       _ ≤ _ := oPrimeResidualOf_mono p le_sup_left
   · calc CFSG.conjugate L t = oPrimeResidualOf p (CFSG.conjugate L t) := hLt.symm
       _ ≤ _ := oPrimeResidualOf_mono p le_sup_right
-
-theorem card_conjugate (X : Subgroup G) (g : G) : Nat.card (CFSG.conjugate X g) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
 
 variable [Finite G]
 
@@ -49,7 +46,7 @@ theorem inf_conjSubgroup_eq_bot {T L I : Subgroup G} (hyp : Hyp10 G T L I)
   set Lt := CFSG.conjugate L t with hLt
   obtain ⟨hVM, hR, hdec, -⟩ := h1011 G T L I hyp
   obtain ⟨-, -, hV2L, -⟩ := hdec t ht htn
-  have hLperf : ⁅L, L⁆ = L := commutator_self_of_local hyp.fsu.faithful.1
+  have hLperf : ⁅L, L⁆ = L := SecA.perfect_L hyp.fsu.faithful.1
   have hLi : IsLi T L Lt := Or.inr ⟨t, ht, htn, rfl⟩
   have hMV : fsuM T L ≤ Subgroup.normalizer (V : Set G) :=
     le_normalizer_conjClosure (fsuV T I) (fsuM T L)
@@ -94,7 +91,7 @@ theorem inf_conjSubgroup_eq_bot {T L I : Subgroup G} (hyp : Hyp10 G T L I)
     rw [this, hc]
     group
   obtain ⟨p, hp, hp2, hpd⟩ :=
-    exists_odd_prime_dvd_card hsimp (nonabelian_of_isQuasisimple hyp.fsu.quasisimple)
+    exists_odd_prime_dvd_card hsimp (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hyp.fsu.quasisimple)
   have hM : oPrimeResidualOf p (fsuM T L) = fsuL0 T L := h1013 G T L I hyp p hp hp2 hpd
   have hLp : oPrimeResidualOf p L = L := oPrimeResidualOf_eq_self hp hLperf hsimp hpd
   have hLgL0 : CFSG.conjugate L g ≤ fsuL0 T L := by
@@ -111,7 +108,7 @@ theorem inf_conjSubgroup_eq_bot {T L I : Subgroup G} (hyp : Hyp10 G T L I)
       exact (fsuL0_le_oPrimeResidualOf hL0 hLp).trans
         (oPrimeResidualOf_mono p ((mem_centralizer_iff_le.mp hxL0).trans hCxg))
     have hc : Nat.card (conjSubgroup (fsuL0 T L) g) = Nat.card (fsuL0 T L) :=
-      card_conjugate (fsuL0 T L) g
+      GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (fsuL0 T L) g
     have heq : CFSG.conjugate (fsuL0 T L) g = fsuL0 T L :=
       (Subgroup.eq_of_le_of_card_ge hL0g hc.le).symm
     exact hg (SecA.conjugate_eq_self_iff.mp heq)
@@ -124,32 +121,8 @@ theorem inf_conjSubgroup_eq_bot {T L I : Subgroup G} (hyp : Hyp10 G T L I)
       le_of_le_fsuL0_of_le_centralizer hLperf hsimp hL0 hn hnt ⟨t, rfl⟩ ⟨g, rfl⟩ hOA (hV2V hx2)
         hLx hxLt hLgL0 hLgx
     have heq : CFSG.conjugate L g = L :=
-      Subgroup.eq_of_le_of_card_ge hLgL (card_conjugate L g).ge
+      Subgroup.eq_of_le_of_card_ge hLgL (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card L g).ge
     exact hg ((h1026 G T L I hyp).2.2 (SecA.conjugate_eq_self_iff.mp heq))
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {V L : Subgroup G} {g : G}
-    (hV : g ∈ Subgroup.normalizer (V : Set G)) (hL : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  rw [← Subgroup.mem_normalizer_iff.mp hV y]
-  refine and_congr_right fun _ => ?_
-  constructor
-  · intro h l hl
-    have hl' : g⁻¹ * l * g ∈ L := by
-      simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hL) l).mp hl
-    have := h _ hl'
-    calc l * (g * y * g⁻¹) = g * ((g⁻¹ * l * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * l * g)) * g⁻¹ := by rw [this]
-      _ = g * y * g⁻¹ * l := by group
-  · intro h l hl
-    have hl' : g * l * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hL l).mp hl
-    have := h _ hl'
-    have e1 : l * y = g⁻¹ * ((g * l * g⁻¹) * (g * y * g⁻¹)) * g := by group
-    have e2 : y * l = g⁻¹ * ((g * y * g⁻¹) * (g * l * g⁻¹)) * g := by group
-    rw [e1, e2, this]
 
 omit [Finite G] in
 theorem inf_centralizer_eq_of_cvm_eq_bot {T L I A B : Subgroup G}

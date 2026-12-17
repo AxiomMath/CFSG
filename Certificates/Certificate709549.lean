@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameE78Defs
 import Certificates.Kernel.FrameE78.RootGlue
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -9,15 +10,11 @@ namespace Certificates
 
 open CFSG.StandardType.FrameRoute CFSG.KC.FrameE78 CFSG.KC.FrameE78.Refl CFSG.KD.FrameE78
 
-private theorem cm7r : ∀ p q : Fin 7,
-    ((cij C7 p q : ℕ) : ZMod 3) = ((CartanMatrix.E 7 p q : ℤ) : ZMod 3) := by
-  decide +kernel
-
 private theorem feS_eq7 (i : Fin 7) : feS 7 i = sS (Cm 7 C7) i := by
   ext p q
   rw [sS, rf, Matrix.of_apply, mulVec_ev]
   change _ = _ - ((cij C7 p i : ℕ) : ZMod 3) * ev i q
-  rw [cm7r p i]
+  rw [cm7 p i]
   by_cases hq : q = i
   · subst hq
     simp [feS]

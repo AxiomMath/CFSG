@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneKey
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -27,7 +29,7 @@ theorem sylow_quaternion {L : Subgroup (EscapingQuotient z)} (hL : CFSG.IsCompon
   rw [CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 2 (by decide)] at hrank
   have hnot := LocalCriterionClassFreeAffine.not_twoRankAtLeastTwo_of_twoRank_le_one hrank
   rcases CFSG.BenderSuzuki.sylowTwo_cyclic_or_quaternion_of_not_twoRank hnot T with hcyc | hquat
-  · exact absurd hcyc (not_isCyclic_sylow_two_of_commutator_eq_top
+  · exact absurd hcyc (not_isCyclic_sylow_two_of_perfect
       hL.1.1.commutator_eq_top (two_dvd_card_of_isComponent hL) T)
   · exact hquat
 

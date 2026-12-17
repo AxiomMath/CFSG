@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviSmall
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviRankArith
 public import CFSG.Adapters.LinearCatalogStated
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,9 +36,9 @@ theorem aBig_false {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : 
         (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
           (n + 1) (GaloisField q.p q.exponent)))
     have hZ : Subgroup.center ↥K = ⊥ :=
-      center_eq_bot_of_mulEquiv e0
-        (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := n + 1)
-          (k := GaloisField q.p q.exponent) (by omega))
+      GorensteinWalter.center_eq_bot_of_mulEquiv e0
+        (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := n + 1)
+          (K := GaloisField q.p q.exponent) (by omega))
     exact false_of_not_dvd_card_outer S hZ
       (CFSG.AGLEmbedding.not_dvd_card_outer_lie_two ⟨.A n q, hv⟩ (Or.inl hcard) e S.hp S.hp5)
   ·

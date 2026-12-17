@@ -104,7 +104,7 @@ theorem mul_self_eq_one_of_maxEA {U₀ U₀' : Subgroup X} (hU₀ : IsZCompl U�
   have hνmem : ν ∈ A := by
     rw [← hA.QG_inf_centralizer]
     exact ⟨hxℓ, mem_centralizer_iff.mpr hνA⟩
-  have hν2 : ν * ν = 1 := MaxEA.mul_self_of_mem hνmem
+  have hν2 : ν * ν = 1 := QuasithinUnique.Setup.X7Sec.sq_of_mem hνmem
   calc ℓ * ℓ = ((ℓ * ℓ)⁻¹)⁻¹ := (inv_inv _).symm
     _ = 1 := by rw [hνν, hν2, inv_one]
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNEModel
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -70,9 +71,9 @@ theorem w_pow_seven
     intro e he
     have he₂ : PresentedGroup.of 6 * e * (PresentedGroup.of 6)⁻¹ ∈ ruE0 :=
       (mem_normalizer_iff.1 hn₂ e).1 he
-    rw [conj_mul_conj (Φ u₁) (Ψ (PresentedGroup.of 6)) (Φ e), hag' e he,
+    rw [conj_frob_eq (Φ u₁) (Ψ (PresentedGroup.of 6)) (Φ e), hag' e he,
       ← hΨconj _ _ h6 (ruB0_le_ruM2 (ruE0_le_ruB0 he)), ← hag' _ he₂,
-      ← hΦconj _ _ hu₁ (hE1 he₂), conj_mul_conj u₁ (PresentedGroup.of 6) e]
+      ← hΦconj _ _ hu₁ (hE1 he₂), conj_frob_eq u₁ (PresentedGroup.of 6) e]
   have hK' : ∀ k : ℕ, ∀ e ∈ ruE0, (Φ u₁ * Ψ (PresentedGroup.of 6)) ^ k * Φ e *
       ((Φ u₁ * Ψ (PresentedGroup.of 6)) ^ k)⁻¹ =
       Φ ((u₁ * PresentedGroup.of 6) ^ k * e * ((u₁ * PresentedGroup.of 6) ^ k)⁻¹) := by
@@ -84,9 +85,9 @@ theorem w_pow_seven
       have he' : (u₁ * PresentedGroup.of 6) ^ k * e * ((u₁ * PresentedGroup.of 6) ^ k)⁻¹ ∈ ruE0 :=
         (mem_normalizer_iff.1 (pow_mem hn₀ k) e).1 he
       rw [pow_succ', pow_succ',
-        conj_mul_conj (Φ u₁ * Ψ (PresentedGroup.of 6)) ((Φ u₁ * Ψ (PresentedGroup.of 6)) ^ k),
+        conj_frob_eq (Φ u₁ * Ψ (PresentedGroup.of 6)) ((Φ u₁ * Ψ (PresentedGroup.of 6)) ^ k),
         ih e he, hK _ he',
-        conj_mul_conj (u₁ * PresentedGroup.of 6) ((u₁ * PresentedGroup.of 6) ^ k) e]
+        conj_frob_eq (u₁ * PresentedGroup.of 6) ((u₁ * PresentedGroup.of 6) ^ k) e]
   have h7 : ∀ e ∈ ruE0, (Φ u₁ * Ψ (PresentedGroup.of 6)) ^ 7 * Φ e =
       Φ e * (Φ u₁ * Ψ (PresentedGroup.of 6)) ^ 7 := by
     intro e he

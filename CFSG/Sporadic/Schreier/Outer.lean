@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingImagePairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSmallOrders
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -91,3 +93,53 @@ theorem outer_schreier_of_counts [Finite G] (hs : IsSimpleGroup G) {a b : G}
   exact ⟨h, commutative_of_card_le_four (h.trans hk4), solvable_of_card_le_four (h.trans hk4)⟩
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923
+open CFSG
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem card_outer_le_two_of_center_bot {G : Type*} [Group G] [Finite G]
+    (hz : Subgroup.center G = ⊥) (h : Nat.card (MulAut G) ≤ 2 * Nat.card G) :
+    Nat.card (Outer G) ≤ 2 := by
+  have hinj : Function.Injective (MulAut.conj : G →* MulAut G) := by
+    apply (MonoidHom.ker_eq_bot_iff _).mp
+    apply le_antisymm _ bot_le
+    intro g hg
+    have hc : g ∈ Subgroup.center G := by
+      apply Subgroup.mem_center_iff.mpr
+      intro k
+      have hk := congrArg (fun a : MulAut G => a k) hg
+      change g * k * g⁻¹ = k at hk
+      have heq := congrArg (fun a : G => a * g) hk
+      simpa only [mul_assoc, inv_mul_cancel, mul_one] using heq.symm
+    rwa [hz] at hc
+  have hinner : Nat.card (inner G) = Nat.card G := by
+    change Nat.card (MulAut.conj : G →* MulAut G).range = Nat.card G
+    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
+  have hq := (inner G).card_eq_card_quotient_mul_card_subgroup
+  rw [hinner] at hq
+  change Nat.card (MulAut G) = Nat.card (MulAut G ⧸ inner G) * Nat.card G at hq
+  change Nat.card (MulAut G ⧸ inner G) ≤ 2
+  have hG : 0 < Nat.card G := Nat.card_pos
+  nlinarith
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923
+
+namespace CFSG.Quasithin.H13.KGSpor726
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem card_outer_le_two_of_card_mulAut_le {Y : Type} [Group Y] [Finite Y]
+    (hc : Subgroup.center Y = ⊥) (h : Nat.card (MulAut Y) ≤ 2 * Nat.card Y) :
+    Nat.card (Outer Y) ≤ 2 := by
+  have hI := CFSG.Sporadic.Schreier.card_inner_of_center_eq_bot hc
+  have h1 := Subgroup.card_mul_index (inner Y)
+  rw [hI, Subgroup.index_eq_card] at h1
+  have hpos : 0 < Nat.card Y := Nat.card_pos
+  have h2 : Nat.card Y * Nat.card (Outer Y) ≤ Nat.card Y * 2 := by
+    rw [h1, mul_comm]
+    exact h
+  exact Nat.le_of_mul_le_mul_left h2 hpos
+
+end CFSG.Quasithin.H13.KGSpor726

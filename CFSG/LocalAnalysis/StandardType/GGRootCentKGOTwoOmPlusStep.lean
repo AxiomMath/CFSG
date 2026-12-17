@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthBasic
 import CFSG.ClassicalGroups.Orthogonal.Simple
 import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -50,11 +51,6 @@ theorem quadPlus_fieldMap (τ : K ≃+* K) (y : Fin n ⊕ Fin n → K) :
     quadPlus n K (fun m => τ (y m)) = τ (quadPlus n K y) := by
   rw [quadPlus_apply, quadPlus_apply, map_sum]
   exact Finset.sum_congr rfl fun i _ => by simp only [map_mul]
-
-theorem polar_fieldMap (τ : K ≃+* K) (y z : Fin n ⊕ Fin n → K) :
-    polar (quadPlus n K) (fun m => τ (y m)) (fun m => τ (z m)) = τ (polar (quadPlus n K) y z) := by
-  rw [polar_quadPlus, polar_quadPlus, map_sum]
-  exact Finset.sum_congr rfl fun i _ => by simp only [map_add, map_mul]
 
 theorem fieldMap_vPlusS (hn : 1 ≤ n) (τ : K ≃+* K) :
     (fun m => τ (vPlusS hn m)) = vPlusS hn := by
@@ -121,7 +117,7 @@ theorem plusSemi_polar [CharP K 2] (hn : 1 ≤ n) (ε : Bool) (τ : K ≃+* K)
     have hd' : polar (quadPlus n K) Lz (vPlusS hn) = d := by
       rw [polar_comm, hd]
     have hvv : polar (quadPlus n K) (vPlusS hn) (vPlusS hn) = 0 := by
-      rw [polar_self_eq_two_mul, h2, zero_mul]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
     have hAy : plusSemi hn true τ y = Ly + c • vPlusS hn := rfl
     have hAz : plusSemi hn true τ z = Lz + d • vPlusS hn := rfl
     rw [hAy, hAz, polar_add_left, polar_add_right, polar_add_right, polar_smul_right,
@@ -177,7 +173,7 @@ theorem plusSemi_inverse_left [CharP K 2] (hn : 1 ≤ n) (ε : Bool) (τ : K ≃
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, map_add, map_mul, hLym, hv]
     rw [hL]
     have hB : polar (quadPlus n K) (vPlusS hn) (y + τ⁻¹ c • vPlusS hn) = τ⁻¹ c := by
-      rw [polar_add_right, polar_smul_right_eq, polar_self_eq_two_mul, h2, zero_mul, mul_zero,
+      rw [polar_add_right, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, mul_zero,
         add_zero, hc_eq]
       exact (τ.symm_apply_apply (polar (quadPlus n K) (vPlusS hn) y)).symm
     rw [hB]

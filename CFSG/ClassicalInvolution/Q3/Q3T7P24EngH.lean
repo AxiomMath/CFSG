@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF04y
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF05
 public import CFSG.ClassicalInvolution.Asc77.AscS24BHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -285,7 +288,7 @@ theorem Js_ne : H.Js ≠ H.C.D.F.ρ₃.K := by
     have e : z * H.C.D.x₃⁻¹ * H.C.D.x₃ = z := by group
     rwa [e] at h3
   have h3 : z ∈ Subgroup.zpowers H.C.D.x₃ := H.C.J_inf_W ▸ ⟨h2, H.C.hd.hzW⟩
-  rcases eq_one_or_eq_sq_of_mem_zpowers H.C.orderOf_x₃ h3 H.C.hzK.sq with h4 | h4
+  rcases pt_eq_one_or_sq_of_mem_zpowers H.C.orderOf_x₃ h3 H.C.hzK.sq with h4 | h4
   · exact H.C.hzK.ne_one h4
   · exact H.C.z_ne_j (h4.trans H.C.x₃_sq)
 
@@ -328,16 +331,16 @@ theorem closure_le_B {x y w : G} (hx : x ∈ H.B) (hy : y ∈ H.B) (hw : w ∈ H
   exacts [hx, hy, hw]
 
 theorem B_eq_zja : H.B = Subgroup.closure ({z, H.C.D.F.j, H.a} : Set G) := by
-  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure₂ mem_closure₃) mem_closure₂
-    mem_closure₁) (H.closure_le_B H.z_mem_B H.j_mem_B H.a_mem_B)
+  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure_snd mem_closure_thd) mem_closure_snd
+    mem_closure_fst) (H.closure_le_B H.z_mem_B H.j_mem_B H.a_mem_B)
 
 theorem B_eq_zjza : H.B = Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G) := by
   have ha : H.a ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G) := by
     have h := Subgroup.mul_mem _
-      (Subgroup.inv_mem _ (mem_closure₁ : z ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G)))
-      (mem_closure₃ : z * H.a ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G))
+      (Subgroup.inv_mem _ (mem_closure_fst : z ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G)))
+      (mem_closure_thd : z * H.a ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G))
     rwa [inv_mul_cancel_left] at h
-  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure₂ ha) mem_closure₂ mem_closure₁)
+  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure_snd ha) mem_closure_snd mem_closure_fst)
     (H.closure_le_B H.z_mem_B H.j_mem_B (H.B.mul_mem H.z_mem_B H.a_mem_B))
 
 theorem za_ne_one : z * H.a ≠ 1 := fun h =>
@@ -357,7 +360,7 @@ theorem r_mem_normalizer_B : H.C.D.F.ρ.r ∈ Subgroup.normalizer (H.B : Set G) 
     rw [(e189_commute_of_mem H.C.hzK H.C.r_mem_K).symm]; group
   have hra : H.C.D.F.ρ.r * H.a * H.C.D.F.ρ.r⁻¹ = H.a := by rw [H.comm_r]; group
   have hrj := H.C.r_conj_j
-  refine mem_normalizer_closure fun x hx => ?_
+  refine mem_normalizer_of_maps_gens fun x hx => ?_
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with h | h | h <;> rw [h]
   · have e : H.C.D.F.ρ.r * (H.C.D.F.j * H.a) * H.C.D.F.ρ.r⁻¹ =

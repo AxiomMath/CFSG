@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitDiagonalRoots
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRootGen
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

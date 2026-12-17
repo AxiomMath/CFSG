@@ -17,27 +17,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem ggCorootPt_of_orth_left {p : ℕ} (hp : p.Prime) {Bs : Subgroup G}
-    {A : Subgroup (MulAut ↥Bs)} {a b : ↥Bs} (h : GGCorootOrth p A a b) : GGCorootPt p A a := by
-  obtain ⟨_, φ, hφA, _, _, hφrefl, hφc, _⟩ := h
-  refine ⟨?_, φ, hφA, hφrefl, hφc⟩
-  rintro rfl
-  have hfix : ∀ x : ↥Bs, φ x = x := by
-    intro x
-    have hx := hφc x
-    rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hx
-    exact mul_inv_eq_one.mp hx
-  have hcard : Nat.card {x : ↥Bs // φ x = x} = Nat.card ↥Bs :=
-    Nat.card_congr (Equiv.subtypeUnivEquiv (fun x : ↥Bs => hfix x))
-  have : Nonempty ↥Bs := ⟨1⟩
-  have hp1 : p = 1 := by
-    apply Nat.mul_left_cancel (Nat.card_pos (α := ↥Bs))
-    calc Nat.card ↥Bs * p = Nat.card {x : ↥Bs // φ x = x} * p := by rw [hcard]
-      _ = Nat.card ↥Bs := hφrefl.2
-      _ = Nat.card ↥Bs * 1 := by rw [mul_one]
-  have hp2 : 2 ≤ p := hp.two_le
-  omega
-
 omit [Finite G] in
 private theorem gg6C_centralizer_union (s t : Set G) :
     Subgroup.centralizer (s ∪ t) = Subgroup.centralizer s ⊓ Subgroup.centralizer t := by
@@ -51,24 +30,16 @@ private theorem gg6C_centralizer_union (s t : Set G) :
     · exact ht x hx
 
 omit [Finite G] in
-private theorem gg6C_centralizer_pair (a b : G) :
-    Subgroup.centralizer ({a, b} : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
-  rw [show ({a, b} : Set G) = {a} ∪ {b} from by
-      ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union],
-    gg6C_centralizer_union]
-
-omit [Finite G] in
 private theorem gg6C_centralizer_pair_eq (a b : G) :
     Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer ({a} : Set G) =
       Subgroup.centralizer ({a, b} : Set G) := by
-  rw [gg6C_centralizer_pair a b, inf_comm]
+  rw [l5_centralizer_pair a b, inf_comm]
 
 omit [Finite G] in
 private theorem gg6C_centralizer_triple₁ (a b c : G) :
     Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b, c} : Set G) =
       Subgroup.centralizer ({a, b, c} : Set G) := by
-  rw [gg6C_centralizer_pair b c,
+  rw [l5_centralizer_pair b c,
     show ({a, b, c} : Set G) = {a} ∪ ({b} ∪ {c}) from by
       ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union],
     gg6C_centralizer_union, gg6C_centralizer_union]
@@ -77,16 +48,16 @@ omit [Finite G] in
 private theorem gg6C_centralizer_triple₂ (a b c : G) :
     Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({a, b} : Set G) =
       Subgroup.centralizer ({a, b, c} : Set G) := by
-  rw [gg6C_centralizer_pair a b,
+  rw [l5_centralizer_pair a b,
     show ({a, b, c} : Set G) = ({a, b} : Set G) ∪ {c} from by
       ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]; tauto,
-    gg6C_centralizer_union, gg6C_centralizer_pair a b, inf_comm]
+    gg6C_centralizer_union, l5_centralizer_pair a b, inf_comm]
 
 omit [Finite G] in
 private theorem gg6C_map_conj_centralizer_pair (g a b : G) :
     (Subgroup.centralizer ({a, b} : Set G)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({g * a * g⁻¹, g * b * g⁻¹} : Set G) := by
-  rw [gg6C_centralizer_pair a b, gg6C_centralizer_pair (g * a * g⁻¹) (g * b * g⁻¹),
+  rw [l5_centralizer_pair a b, l5_centralizer_pair (g * a * g⁻¹) (g * b * g⁻¹),
     Subgroup.map_inf (Subgroup.centralizer ({a} : Set G))
       (Subgroup.centralizer ({b} : Set G)) (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective,
@@ -151,12 +122,6 @@ private theorem gg6C_noncentral_conj {z m : G} (g : G) (hm : m * z ≠ z * m) :
   have h2 : g⁻¹ * ((g * z * g⁻¹) * (g * m * g⁻¹)) * g = z * m := by group
   rw [h1, h2] at h
   exact h
-
-omit [Finite G] in
-private theorem gg6C_commutator_eq_self {N : Subgroup G} (hN : CFSG.Assembly.IsQuasisimple ↥N) :
-    ⁅N, N⁆ = N := by
-  have : Group.IsPerfect ↥N := ⟨hN.1⟩
-  exact Subgroup.commutator_eq_self
 
 private theorem gg6C_not_cyclic_of_exponent_three {H : Type*} [Group H] [Finite H]
     (hexp : ∀ x : H, x ^ 3 = 1) (hcard : 3 ^ 3 ≤ Nat.card H) : ¬ IsCyclic H := by
@@ -291,11 +256,11 @@ theorem ggE6DepBlockCfg_of_pairBlocks {Bs L J : Subgroup G} {x y : G}
   have hxy1_nc : ∃ m ∈ L, m * (x₁ * y₁) ≠ (x₁ * y₁) * m :=
     gg6C_noncentral Nat.prime_three hZ hx1y1L hxy1_ne hxy1_pow
   have hy_ne : y ≠ 1 := fun h =>
-    (ggCorootPt_of_orth_left Nat.prime_three horth2).1 (Subtype.ext h)
+    (ggTP_corootPt_of_orth_left Nat.prime_three horth2).1 (Subtype.ext h)
   have hy_nc : ∃ m ∈ L, m * y ≠ y * m :=
     gg6C_noncentral Nat.prime_three hZ hyL hy_ne (hBs.2 y hy)
   have hx1_ne : x₁ ≠ 1 := fun h =>
-    (ggCorootPt_of_orth_left Nat.prime_three horth1).1 (Subtype.ext h)
+    (ggTP_corootPt_of_orth_left Nat.prime_three horth1).1 (Subtype.ext h)
   have hx1_nc : ∃ m ∈ L, m * x₁ ≠ x₁ * m :=
     gg6C_noncentral Nat.prime_three hZ hx₁L hx1_ne (hBs.2 x₁ hx₁)
   have hnc_Dw : ∃ s ∈ ({x * y} : Set G), ∃ m ∈ L.map (MulAut.conj g).toMonoidHom,

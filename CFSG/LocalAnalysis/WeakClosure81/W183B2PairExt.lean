@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W183B2PairExtE
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.WeakClosure81.W18KernPack
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -118,7 +119,7 @@ theorem w183b2_pair_ext_abs_data
     mOfG (M.img (vInH V H (g * h)))
       (M.img (vInH V H (g * h)) ⊓ Subgroup.normalizer (M.img (vInH V H g) : Set _)),
     E3.mQuot (conjSubgroup V g) (conjSubgroup D.M (g * h)), P₁, P₂, hπker, hψsolv,
-    w183b2_subgroupOf_sup_eq_top _ _, ⟨by rw [hk₁eq]; exact hone1, hk1⟩,
+    subgroupOf_sup_eq_top _ _, ⟨by rw [hk₁eq]; exact hone1, hk1⟩,
     ⟨by rw [hk₂eq]; exact hone2, hk2⟩,
     ⟨by rw [hk₁eq]; exact hb1lo, by rw [hk₁eq]; omega⟩,
     ⟨by rw [hk₂eq, ← hmQ]; exact hb2lo, by rw [hk₂eq, ← hmQ]; omega⟩,

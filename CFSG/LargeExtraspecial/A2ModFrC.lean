@@ -129,7 +129,7 @@ theorem false_of_symplectic (hDc : ∀ g, ∀ e ∈ D, g * e * g⁻¹ ∈ D) (hA
     have := h2 hk5
     omega
   have hZ : Subgroup.center (StatedSp k F) = ⊥ := by
-    rw [center_eq, CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot]
+    rw [center_eq, SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot]
   have hinj : Function.Injective Ψ :=
     (MonoidHom.ker_eq_bot_iff Ψ).mp (eq_bot_iff.mpr (hZ ▸ hker))
   have hcard : Nat.card X = 2 ^ (k ^ 2) * ∏ j ∈ Finset.Icc 1 k, (2 ^ (2 * j) - 1) := by

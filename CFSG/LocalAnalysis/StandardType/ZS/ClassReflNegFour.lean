@@ -7,6 +7,8 @@ import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import CFSG.LocalAnalysis.StandardType.GGWitOrthPolar
 import CFSG.LocalAnalysis.StandardType.ZS.OrthReflect
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -45,7 +47,7 @@ private lemma negFourForm_polar_nondegenerate (c : ZMod 5) (hc : c ≠ 0) :
   have h2 : (2 : ZMod 5) ≠ 0 := ZMod.prime_ne_zero 5 2 (by norm_num)
   let : Invertible (2 : ZMod 5) := invertibleOfNonzero h2
   have hnd : (negFourForm c).Nondegenerate :=
-    QuadraticMap.nondegenerate_weightedSumSquares
+    QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr
       (fun _ : Fin 4 => isRegular_iff_ne_zero.mpr hc)
   exact QuadraticMap.nondegenerate_polar_iff.mpr hnd
 
@@ -153,7 +155,7 @@ theorem neg_mem_closure_classRefl_of_isPlusType_four {U : Type}
     by_cases hij : i = j
     · rw [ite_eq_left hij, ← hij]
       dsimp only [r]
-      rw [CFSG.StandardType.ZS.reflect_apply_self (by rw [hfQ i]; exact hc), neg_one_smul]
+      rw [ComponentClassification.HarrisLit.Hin.reflect_self_eq (by rw [hfQ i]; exact hc), neg_one_smul]
     · rw [ite_eq_right hij, CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero
         (hfpol i j hij), one_smul]
   have hPj : ∀ j, P (f j) = - f j := by

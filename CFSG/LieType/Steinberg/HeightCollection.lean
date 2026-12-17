@@ -200,3 +200,43 @@ theorem height_commutator_collection {G : Type u} [Group G] {ι : Type v} [Finty
   height_commutator_collection_aux _ rfl h A hab hgen hc L hnd hall g
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG
+
+public theorem nonempty_quotCenter_mulEquiv {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) :
+    Nonempty (G ⧸ Subgroup.center G ≃* G) :=
+  ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot⟩
+
+end CFSG
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item211Res2Proof
+
+public theorem conj_mem_sup {M : Type*} [Group M] {H₁ H₂ : Subgroup M} {g : M}
+    (h₁ : ∀ x ∈ H₁, g * x * g⁻¹ ∈ H₁) (h₂ : ∀ x ∈ H₂, g * x * g⁻¹ ∈ H₂) :
+    ∀ x ∈ H₁ ⊔ H₂, g * x * g⁻¹ ∈ H₁ ⊔ H₂ := by
+  have hle : H₁ ⊔ H₂ ≤ (H₁ ⊔ H₂).comap (MulAut.conj g).toMonoidHom := by
+    refine sup_le (fun x hx => ?_) (fun x hx => ?_)
+    · exact Subgroup.mem_sup_left (h₁ x hx)
+    · exact Subgroup.mem_sup_right (h₂ x hx)
+  exact fun x hx => hle hx
+
+end CFSG.RankThree.PartTwo.Sec21.Item211Res2Proof
+
+namespace CFSG.Quasithin.H13.Sec1214Orders
+
+public theorem odd_pow_sub_one {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) : Odd ((2 ^ n) ^ k - 1) := by
+  rw [← pow_mul]
+  exact Nat.Even.sub_odd Nat.one_le_two_pow
+    ((Nat.even_pow' (Nat.mul_ne_zero hn hk)).mpr even_two) odd_one
+
+end CFSG.Quasithin.H13.Sec1214Orders
+
+namespace CFSG.Quasithin.H13.Sec1214Orders
+
+public theorem odd_pow_add_one {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) : Odd ((2 ^ n) ^ k + 1) := by
+  rw [← pow_mul]
+  exact ((Nat.even_pow' (Nat.mul_ne_zero hn hk)).mpr even_two).add_one
+
+end CFSG.Quasithin.H13.Sec1214Orders

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.Realize
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.Pow3OmegaMinus
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.OmegaPlusFour
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 
 public section
 
@@ -71,7 +72,7 @@ theorem natOrderClass_of_natOmegaMinus_four (h : NatOmegaMinus H ⊤ ⊥ 4 n) :
   rw [show (4 / 2 : ℕ) = 2 from rfl] at hR
   let : Field K := hKfield
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hcard : Nat.card ↥H = Nat.card ↥(StatedOmega (StatedQuadMinus 2 K b c)) :=
     natRealizes_card_eq hR
   have hord : Nat.card ↥(StatedOmega (StatedQuadMinus 2 K b c)) =
@@ -106,7 +107,7 @@ theorem natOrderClass_of_natOmegaPlus_four (h : NatOmegaPlus H ⊤ ⊥ 4 n) :
   rw [show (4 / 2 : ℕ) = 2 from rfl] at hR
   let : Field K := hKfield
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨e⟩ := natRealizes_nonempty_mulEquiv hR
   have hcard : Nat.card ↥H = Nat.card ↥(StatedOmega (StatedQuadPlus 2 K)) :=
     natRealizes_card_eq hR

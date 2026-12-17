@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HF1607M22
 public import CFSG.Quasithin.Background.HFCode22
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -32,7 +33,7 @@ theorem code22_card_le_two
     [Finite V] (hLM : IsOver L M) (h : MathieuCode22 L ⊤ ⊥) {Y : Subgroup (MulAut V)}
     (hYM : Y ≤ M) (hY3 : Nat.card Y = 3) (hY6 : rkIdx (fixV Y) = 6) {A : Subgroup (MulAut V)}
     (hAC : A ≤ M ⊓ centSub (fixV Y)) (hAe : IsElemAbelian2 A) : Nat.card A ≤ 2 := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨y, hyY, hy1⟩ : ∃ y ∈ Y, y ≠ 1 := by
     by_contra hno
@@ -67,7 +68,7 @@ theorem code22_card_le_two
   have hX1 : ∀ m < 2 ^ 10, (MaskCoords.ofEquiv e1).vm m ∈ fixV (Subgroup.zpowers y) ↔
       actC10 (T22s3.arr s) m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e1 (y (e1.symm (toW 10 m))) = toW 10 (actC10 (T22s3.arr s) m) := by
       rw [hy1', MulEquiv.apply_symm_apply, hact m]
     have h2 : y (e1.symm (toW 10 m)) = e1.symm (toW 10 (actC10 (T22s3.arr s) m)) := by
@@ -136,7 +137,7 @@ theorem code22_card_le_two
         apply e1.injective
         rw [hy1', MulEquiv.apply_symm_apply, hsw]
       have hxv : x (e1.symm w') = e1.symm w' :=
-        mem_centSub.1 hxC _ (mem_fixV_zpowers_iff.2 hv)
+        mem_centSub.1 hxC _ (mem_fixV_zpowers_iff_apply.2 hv)
       have hkw : psiC22 k w' = w' := by
         have := hk (e1.symm w')
         rw [hxv, MulEquiv.apply_symm_apply] at this
@@ -258,7 +259,7 @@ theorem code22_h1607
       rw [hYeq]
       exact code22_odd_le hLM h (hYM hyY) (by norm_num) (by norm_num) hyo
     have hle : fixV (A ⊔ Y) ≤ fixV Y := fun v hv x hx => hv x (le_sup_right (b := Y) hx)
-    have hle' := rkIdx_le_rkIdx_of_le hle
+    have hle' := Quasithin.rkIdx_anti hle
     have hY6' : rkIdx (fixV Y) = 6 := by omega
     have heq : fixV (A ⊔ Y) = fixV Y := by
       apply Subgroup.eq_of_le_of_card_ge hle

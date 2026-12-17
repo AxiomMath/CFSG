@@ -35,7 +35,7 @@ theorem invDichotomyAt_root (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
   have : IsSimpleGroup (ProjectiveSpecialUnitaryMatrixGroup J) :=
     huppert_II_10_13 J (2 ^ f) (by omega) hKcard hfixed
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hconjU : ∀ (k : Kˣ) (z : hermitianUnipotentCoord J),
       hermitianTorusPSU J hJ k * U z * (hermitianTorusPSU J hJ k)⁻¹ =
         U (hermitianTorusAction J k z) := unitaryCoverTorus_conj_root J hJ

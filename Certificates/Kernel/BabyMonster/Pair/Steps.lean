@@ -22,12 +22,6 @@ open CFSG.KC.BM CFSG.KC.BM.NativePair24 CFSG.KC.BM.Fix
 
 set_option maxRecDepth 100000
 
-theorem foldl_mul_eq {M : Type*} [Monoid M] (a : M) (l : List M) :
-    l.foldl (· * ·) a = a * l.prod := by
-  induction l generalizing a with
-  | nil => rw [List.foldl_nil, List.prod_nil, mul_one]
-  | cons x l ih => rw [List.foldl_cons, ih, List.prod_cons, mul_assoc]
-
 theorem sq_step {M : Type*} [Monoid M] {a b c : M} {n m : ℕ} (h : a ^ n = b) (hb : b * b = c)
     (hm : n * 2 = m) : a ^ m = c := by
   rw [← hm, pow_mul, h, sq, hb]
@@ -44,11 +38,6 @@ theorem wf2 {W V : List Nat} (hW : wfMat W = true) (hV : wfMat V = true) :
   rcases List.mem_pair.1 hX with rfl | rfl
   · exact hW
   · exact hV
-
-theorem sm1 {A W C : List Nat} (hW : wfMat W = true) (hA : wfMat A = true)
-    (h : AllStrips [W] A C) : stripMat A * stripMat W = stripMat C := by
-  have e := stripMat_mul_of_allStrips (wf1 hW) hA h
-  rwa [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil] at e
 
 theorem sm1one {A W : List Nat} (hW : wfMat W = true) (hA : wfMat A = true)
     (h : AllStrips [W] A idStrips) : stripMat A * stripMat W = 1 := by
@@ -93,37 +82,34 @@ theorem tb : stripMat NativePair.Q25 * stripMat T = stripMat T * stripMat CFSG.K
 theorem tinv : stripMat T * stripMat Ti = 1 :=
   sm1one wf_Ti wf_T (by bm_strips CFSG.KC.BM.NativePair24.tinv 69)
 
-theorem bcube : stripMat NativePair.Q25 * stripMat NativePair.Q25 * stripMat NativePair.Q25 = 1 :=
-  sm2one wf_Q25 wf_Q25 wf_Q25 (by bm_strips CFSG.KC.BM.NativePair24.bcube 69)
-
 theorem bne : stripMat NativePair.Q25 ≠ 1 := notId_sound wf_Q25 ne_b
 
 theorem cAB : stripMat F * stripMat NativePair.Q25 = stripMat AB :=
-  sm1 wf_Q25 wf_F (by bm_strips CFSG.KC.BM.NativePair24.cAB 69)
+  brm1 wf_Q25 wf_F (by bm_strips CFSG.KC.BM.NativePair24.cAB 69)
 
 theorem ab_sq1 : stripMat AB * stripMat AB = stripMat AB_sq1 :=
-  sm1 wf_AB wf_AB (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq1 69)
+  brm1 wf_AB wf_AB (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq1 69)
 
 theorem ab_sq2 : stripMat AB_sq1 * stripMat AB_sq1 = stripMat AB_sq2 :=
-  sm1 wf_AB_sq1 wf_AB_sq1 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq2 69)
+  brm1 wf_AB_sq1 wf_AB_sq1 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq2 69)
 
 theorem ab_sq3 : stripMat AB_sq2 * stripMat AB_sq2 = stripMat AB_sq3 :=
-  sm1 wf_AB_sq2 wf_AB_sq2 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq3 69)
+  brm1 wf_AB_sq2 wf_AB_sq2 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq3 69)
 
 theorem ab_sq4 : stripMat AB_sq3 * stripMat AB_sq3 = stripMat AB_sq4 :=
-  sm1 wf_AB_sq3 wf_AB_sq3 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq4 69)
+  brm1 wf_AB_sq3 wf_AB_sq3 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq4 69)
 
 theorem ab_sq5 : stripMat AB_sq4 * stripMat AB_sq4 = stripMat AB_sq5 :=
-  sm1 wf_AB_sq4 wf_AB_sq4 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq5 69)
+  brm1 wf_AB_sq4 wf_AB_sq4 (by bm_strips CFSG.KC.BM.NativePair24.cAB_sq5 69)
 
 theorem ab_pp0 : stripMat AB_sq1 * stripMat AB_sq2 = stripMat oab_pp0 :=
-  sm1 wf_AB_sq2 wf_AB_sq1 (by bm_strips CFSG.KC.BM.NativePair24.coab_pp0 69)
+  brm1 wf_AB_sq2 wf_AB_sq1 (by bm_strips CFSG.KC.BM.NativePair24.coab_pp0 69)
 
 theorem ab_pp1 : stripMat oab_pp0 * stripMat AB_sq4 = stripMat oab_pp1 :=
-  sm1 wf_AB_sq4 wf_oab_pp0 (by bm_strips CFSG.KC.BM.NativePair24.coab_pp1 69)
+  brm1 wf_AB_sq4 wf_oab_pp0 (by bm_strips CFSG.KC.BM.NativePair24.coab_pp1 69)
 
 theorem ab_p : stripMat oab_pp1 * stripMat AB_sq5 = stripMat oab_p :=
-  sm1 wf_AB_sq5 wf_oab_pp1 (by bm_strips CFSG.KC.BM.NativePair24.coab_p 69)
+  brm1 wf_AB_sq5 wf_oab_pp1 (by bm_strips CFSG.KC.BM.NativePair24.coab_p 69)
 
 theorem ab_last : stripMat oab_p * stripMat AB = 1 :=
   sm1one wf_AB wf_oab_p (by bm_strips CFSG.KC.BM.NativePair24.oab_pow 69)
@@ -140,25 +126,26 @@ theorem ab_pow : stripMat AB ^ 55 = 1 := by
   rw [e, h2, h4, h16, h32, ab_pp0, ab_pp1, ab_p, ab_last]
 
 theorem ab_ne : ∀ t, 0 < t → t < 55 → stripMat AB ^ t ≠ 1 :=
-  orbOK_sound (m₁ := 54) rfl (by decide) wf_AB oab_orb
+  orbOK_sound (V := Voab) (A := AB) (m := nat_lit 55) (m₁ := nat_lit 54) rfl (by decide) wf_AB
+    (by unfold orbOK; exact oab_orb)
 
 theorem pr_sq1 : stripMat PR * stripMat PR = stripMat PR_sq1 :=
-  sm1 wf_PR wf_PR (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq1 69)
+  brm1 wf_PR wf_PR (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq1 69)
 
 theorem pr_sq2 : stripMat PR_sq1 * stripMat PR_sq1 = stripMat PR_sq2 :=
-  sm1 wf_PR_sq1 wf_PR_sq1 (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq2 69)
+  brm1 wf_PR_sq1 wf_PR_sq1 (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq2 69)
 
 theorem pr_sq3 : stripMat PR_sq2 * stripMat PR_sq2 = stripMat PR_sq3 :=
-  sm1 wf_PR_sq2 wf_PR_sq2 (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq3 69)
+  brm1 wf_PR_sq2 wf_PR_sq2 (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq3 69)
 
 theorem pr_sq4 : stripMat PR_sq3 * stripMat PR_sq3 = stripMat PR_sq4 :=
-  sm1 wf_PR_sq3 wf_PR_sq3 (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq4 69)
+  brm1 wf_PR_sq3 wf_PR_sq3 (by bm_strips CFSG.KC.BM.NativePair24.cPR_sq4 69)
 
 theorem pr_pp0 : stripMat PR_sq1 * stripMat PR_sq2 = stripMat opr_pp0 :=
-  sm1 wf_PR_sq2 wf_PR_sq1 (by bm_strips CFSG.KC.BM.NativePair24.copr_pp0 69)
+  brm1 wf_PR_sq2 wf_PR_sq1 (by bm_strips CFSG.KC.BM.NativePair24.copr_pp0 69)
 
 theorem pr_p : stripMat opr_pp0 * stripMat PR_sq4 = stripMat opr_p :=
-  sm1 wf_PR_sq4 wf_opr_pp0 (by bm_strips CFSG.KC.BM.NativePair24.copr_p 69)
+  brm1 wf_PR_sq4 wf_opr_pp0 (by bm_strips CFSG.KC.BM.NativePair24.copr_p 69)
 
 theorem pr_last : stripMat opr_p * stripMat PR = 1 :=
   sm1one wf_PR wf_opr_p (by bm_strips CFSG.KC.BM.NativePair24.opr_pow 69)
@@ -174,7 +161,8 @@ theorem pr_pow : stripMat PR ^ 23 = 1 := by
   rw [e, h2, h4, h16, pr_pp0, pr_p, pr_last]
 
 theorem pr_ne : stripMat PR ≠ 1 := by
-  have h := orbOK_sound (m₁ := 22) rfl (by decide) wf_PR opr_orb 1 (by norm_num) (by norm_num)
+  have h := orbOK_sound (V := Vopr) (A := PR) (m := nat_lit 23) (m₁ := nat_lit 22) rfl (by decide) wf_PR
+    (by unfold orbOK; exact opr_orb) 1 (by norm_num) (by norm_num)
   rwa [pow_one] at h
 
 end CertificateChecks.KernelBM.Pair

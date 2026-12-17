@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthL51Aux3
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthClassCrAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,7 +85,7 @@ theorem owL5_T_subset_orbit {K : Type*} [Field K] [CharP K 3] {U : Type}
   classical
   intro v hv
   obtain ⟨ε, y, z, hε, rfl⟩ := hv
-  have h2ne : (2 : K) ≠ 0 := owL5_two_ne_zero (K := K)
+  have h2ne : (2 : K) ≠ 0 := two_ne_zero_of_charP_three (K := K)
   have hg1 : ∀ x y z : K, (owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u) hbu)
       (x • a + y • u + z • u') = x • a + (y + 2 * x) • u + z • u' := by
     intro x y z
@@ -179,7 +182,7 @@ theorem owL5_T_card {K : Type*} [Field K] [CharP K 3] [Finite K] {U : Type}
     have h2 : (2 : K) = 0 := by
       rw [show (2 : K) = 1 - (-1) by ring]
       exact sub_eq_zero.mpr h
-    exact owL5_two_ne_zero (K := K) h2
+    exact two_ne_zero_of_charP_three (K := K) h2
   have h1ne' : (-1 : K) ≠ 1 := fun h => h1ne h.symm
   have hbool : Nat.card Bool = 2 := by rw [Nat.card_eq_fintype_card, Fintype.card_bool]
   have hsub2 : Nat.card {b : K // b = 1 ∨ b = -1} = 2 := by
@@ -270,18 +273,18 @@ theorem owL5_wit_orth_l51 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type}
   subst p
   intro r hrA hr
   obtain ⟨a, ha, rfl⟩ :=
-    owCr_refl_form Q hQ (owL5_two_ne_zero (K := ZMod 3)) hr.1 hr.2 ((hA r).mp hrA)
+    owCr_refl_form Q hQ (two_ne_zero_of_charP_three (K := ZMod 3)) hr.1 hr.2 ((hA r).mp hrA)
   intro r₂ hr₂A hr₂ hord
   obtain ⟨b, hb, rfl⟩ :=
-    owCr_refl_form Q hQ (owL5_two_ne_zero (K := ZMod 3)) hr₂.1 hr₂.2 ((hA r₂).mp hr₂A)
+    owCr_refl_form Q hQ (two_ne_zero_of_charP_three (K := ZMod 3)) hr₂.1 hr₂.2 ((hA r₂).mp hr₂A)
   have hra2 : owCr_orthRefl Q a ha * owCr_orthRefl Q a ha = 1 := hr.1
   have hrb2 : owCr_orthRefl Q b hb * owCr_orthRefl Q b hb = 1 := hr₂.1
   obtain ⟨u, b', hb', hu0, huQ, huB, hb'eq, hrb_eq⟩ :=
-    owL5_exists_u (fun x hx => owL5_zmod3_sq x hx) Q ha hb hra2 hrb2 hord
+    owL5_exists_u (fun x hx => zmod3_sq_eq_one x hx) Q ha hb hra2 hrb2 hord
   subst b'
   have hodd : Odd (Nat.card (ZMod 3)) := by rw [Nat.card_zmod]; decide
   obtain ⟨u', hu'0, hu'Q, hu'a, hu'u, hu'span⟩ :=
-    owL5_exists_second_isotropic hodd (owL5_two_ne_zero (K := ZMod 3)) Q hQ hd ha huQ huB hu0
+    owL5_exists_second_isotropic hodd (two_ne_zero_of_charP_three (K := ZMod 3)) Q hQ hd ha huQ huB hu0
   have hbu' : Q (a - u') ≠ 0 := by
     rw [sub_eq_add_neg, owCr_Q_add_eq Q a (-u') (owL5_Q_neg Q hu'Q)
       (by rw [polarBilin_apply_apply, polar_neg_left, ← polarBilin_apply_apply, hu'a]; ring)]

@@ -29,7 +29,7 @@ theorem w135c2_psl_outer_finish
   · exact w135c2_natural hctx htY ht2 hW hnat
   · exact w135c2_concl_of_item3 hitem
   · exfalso
-    have hcard : Nat.card W = 2 ^ (k * d) := by rw [w135_card_eq_two_pow_rk hW, hrk]
+    have hcard : Nat.card W = 2 ^ (k * d) := by rw [SmithD37.natCard_eq_two_pow_rk hW, hrk]
     have h4 := w135c2_rows_of_idx hRows hrow W hW Y L t hctx htY ht2 hlie hcard
     omega
 

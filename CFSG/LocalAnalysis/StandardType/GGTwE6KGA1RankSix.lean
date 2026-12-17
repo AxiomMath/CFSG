@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6KGA1Defs
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeToralCentHolds
 public import CFSG.HardMathSupport.Lang.E6Descent.RankTwistedE6
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBExcE6ThreeAd
 
 public section
 
@@ -14,21 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.HardMathSupport.Lang.E6Descent.TwistedDiag CFSG.StandardType.TableBExc.E6Three
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.Classical2
 
-private theorem rs_zetaVec_mem_cubeRootTuples {Ω : Type} [Field Ω] {ζ : Ωˣ} (hζ : ζ ^ 3 = 1)
-    (v : Fin Tag.E6.rank → ZMod 3) : zetaVec ζ hζ v ∈ cubeRootTuples Ω := by
-  rw [mem_cubeRootTuples]
-  intro i
-  rw [zetaVec_apply, ← pow_mul, mul_comm, pow_mul, hζ, one_pow]
-
-private theorem rs_rootDiagUnit_mem_thetaFixed_of_cube {Ω : Type} [Field Ω] [IsAlgClosed Ω]
-    (Fr : Ω →+* Ω) {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (h3 : 3 ∣ q + 1)
-    {b : Fin Tag.E6.rank → Ωˣ} (hb : ∀ i, b i ^ 3 = 1) :
-    rootDiagUnit Tag.E6 b ∈ thetaFixed Fr := by
-  rw [mem_thetaFixed]
-  refine ⟨torusGroup_le_adjointGroup_E6 (rootDiagUnit_mem_torusGroup b), ?_⟩
-  simpa [TwistedDiag.theta, TwistedDiag.n0] using
-    (conj_twistE6_rootDiagUnit_of_cube (Fr := Fr) hFr h3 b hb)
-
 private theorem rs_exists_three_six_thetaFixed {Ω : Type} [Field Ω] [IsAlgClosed Ω]
     {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (h3 : 3 ∣ q + 1)
     (h30 : (3 : Ω) ≠ 0) {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) (hζo : orderOf ζ = 3) :
@@ -37,7 +23,7 @@ private theorem rs_exists_three_six_thetaFixed {Ω : Type} [Field Ω] [IsAlgClos
       ∀ h, h ∈ H3 ↔ ∃ v, h = rootDiagUnit Tag.E6 (zetaVec ζ hζ v) := by
   refine ⟨(cubeRootTuples Ω).map (rootDiagUnitHom Tag.E6 Ω), ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨b, hb, rfl⟩
-    exact rs_rootDiagUnit_mem_thetaFixed_of_cube Fr hFr h3 (mem_cubeRootTuples.1 hb)
+    exact rootDiagUnit_mem_thetaFixed_of_cube Fr hFr h3 (mem_cubeRootTuples.1 hb)
   · exact CFSG.HardMathSupport.Lang.E6Descent.isElemAbelian_map (rootDiagUnitHom Tag.E6 Ω)
       (cubeRootTuples Ω) (fun a ha => funext fun i => mem_cubeRootTuples.1 ha i)
   · rw [Subgroup.card_map_of_injective (rootDiagUnit_injective (τ := Tag.E6) (K := Ω)),
@@ -52,7 +38,7 @@ private theorem rs_exists_three_six_thetaFixed {Ω : Type} [Field Ω] [IsAlgClos
       rfl
     · rintro ⟨v, rfl⟩
       exact (Subgroup.mem_map (f := rootDiagUnitHom Tag.E6 Ω)).2
-        ⟨zetaVec ζ hζ v, rs_zetaVec_mem_cubeRootTuples hζ v, rfl⟩
+        ⟨zetaVec ζ hζ v, zetaVec_mem_cubeRootTuples hζ v, rfl⟩
 
 theorem exists_overgroup_of_isToral (h84 : GGTwE6ThreeToralTypeMinusOneInput) {f : ℕ} (hf : 1 ≤ f)
     (h3 : 3 ∣ 2 ^ f + 1) (Ω : Type) [Field Ω] [Algebra (GaloisField 2 (2 * f)) Ω]

@@ -1,9 +1,13 @@
 module
 
 public import CFSG.Sporadic.Schreier.TitsCert
-public import CFSG.Sporadic.Schreier.TitsIsoCheck
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsOrder
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLargeReeTits
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.SporSch.Tits.Iso2267
+public meta import Certificates.Certificate2264
 
 public noncomputable section
 
@@ -29,19 +33,11 @@ theorem titsE_le_commutator : titsE ≤ ⁅titsD, titsD⁆ :=
     exact tcomm_mem_commutator (wordIn_mem (fun _ hi => titsDGen_mem_titsD hi) _)
       (wordIn_mem (fun _ hi => titsDGen_mem_titsD hi) _))
 
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {X Y : Subgroup G} (h : X ≤ Y) :
-    Nat.card (X.subgroupOf Y) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem titsD_index : (titsD.subgroupOf titsA).index = 2 := by
   have h := Subgroup.card_mul_index (titsD.subgroupOf titsA)
-  rw [card_subgroupOf_of_le titsD_le_titsA, card_titsD, card_titsA] at h
+  rw [natCard_subgroupOf titsD_le_titsA, card_titsD, card_titsA] at h
   have h' : 17971200 * (titsD.subgroupOf titsA).index = 17971200 * 2 := by rw [h]
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) h'
-
-theorem map_subtype_commutator' {G : Type*} [Group G] (H : Subgroup G) :
-    (commutator H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem titsA_commutator : ⁅titsA, titsA⁆ = titsD := by
   refine le_antisymm ?_ titsD_le_commutator
@@ -53,7 +49,7 @@ theorem titsA_commutator : ⁅titsA, titsA⁆ = titsD := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hcyc : IsCyclic (titsA ⧸ titsD.subgroupOf titsA) := isCyclic_of_prime_card hc2
     exact ⟨⟨fun a b => hcyc.commGroup.mul_comm a b⟩⟩
-  rw [← map_subtype_commutator']
+  rw [← Subgroup.map_subtype_commutator]
   refine (Subgroup.map_mono hcomm).trans ?_
   rw [Subgroup.subgroupOf_map_subtype]
   exact inf_le_left
@@ -104,7 +100,7 @@ theorem titsVecRep_injective
 @[expose] def titsSigma : Equiv.Perm (Fin 1755) := permOfArr 1755 titsSigmaArr
 
 theorem titsSigma_rep :
-    Rep 1755 titsSigmaArr titsSigma := (rep_permOfArr titsSigma_check.1).1
+    Rep 1755 titsSigmaArr titsSigma := (rep_permOfArr CertificateChecks.KernelSporSch.TitsIso.facts.1).1
 
 @[expose] def titsVecHom
     [Fact (Nat.card K = 2)] :
@@ -120,7 +116,7 @@ theorem titsSigma_conj
   have h2 : ((titsVecRep (genG K s) y : Fin 1755) : ℕ) =
       CFSG.Sporadic.Th.Native.ap CFSG.SectionRank.Native.Tits.genTables[s]! y :=
     titsVecRep_gen hs y
-  have h3 := titsSigma_check.2.2 s hs y y.2
+  have h3 := CertificateChecks.KernelSporSch.TitsIso.facts.2.2 s hs y y.2
   have h4 : (titsGen s (titsSigma y) : ℕ) = (titsGenArrs[s]!)[(titsSigma y : ℕ)]! :=
     (titsGen_rep hs _).symm
   have h5 : (titsSigma y : ℕ) = titsSigmaArr[(y : ℕ)]! := (titsSigma_rep y).symm
@@ -130,7 +126,7 @@ theorem titsVecHom_gen
     [Fact (Nat.card K = 2)] {s : ℕ} (hs : s < 4) :
     titsVecHom (genG K s) = titsGen s := by
   refine Equiv.ext fun x => ?_
-  have hx : x = titsSigma (titsSigma⁻¹ x) := (perm_apply_inv _ x).symm
+  have hx : x = titsSigma (titsSigma⁻¹ x) := (perm_apply_inv_self _ x).symm
   show (titsSigma * titsVecRep (genG K s) * titsSigma⁻¹) x = _
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, titsSigma_conj hs, ← hx]
 
@@ -182,15 +178,10 @@ theorem titsIso_gen
 
 end Vec
 
-theorem map_commutator_of_surjective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : (commutator G).map f = commutator H := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ hf]
-
 theorem commutator_titsA :
     commutator titsA = titsD.subgroupOf titsA := by
   apply Subgroup.map_injective titsA.subtype_injective
-  rw [map_subtype_commutator', titsA_commutator, Subgroup.subgroupOf_map_subtype,
+  rw [Subgroup.map_subtype_commutator, titsA_commutator, Subgroup.subgroupOf_map_subtype,
     inf_of_le_left titsD_le_titsA]
 
 section Derived
@@ -202,27 +193,8 @@ variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
     commutator (reeFixed ReeTag.F4 K 0) ≃* titsD :=
   ((titsIso (K := K)).subgroupMap (commutator _)).trans
     ((MulEquiv.subgroupCongr (by
-      rw [map_commutator_of_surjective _ (titsIso (K := K)).surjective, commutator_titsA])).trans
+      rw [map_commutator_top _ (titsIso (K := K)).surjective, commutator_titsA])).trans
       (Subgroup.subgroupOfEquivOfLe titsD_le_titsA))
-
-theorem commutator_reeFixed_simple
-    (hK : Nat.card K = 2) :
-    IsSimpleGroup (commutator (reeFixed ReeTag.F4 K 0)) := by
-  have hQ := (titsData K hK).isQuasisimple hK
-  have hZ := CFSG.LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK
-  have hs := hQ.2.1
-  have e : commutator (reeFixed ReeTag.F4 K 0) ⧸ Subgroup.center
-      (commutator (reeFixed ReeTag.F4 K 0)) ≃* commutator (reeFixed ReeTag.F4 K 0) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have : Nontrivial (commutator (reeFixed ReeTag.F4 K 0)) :=
-    ⟨⟨⟨(titsData K hK).g₀, (titsData K hK).g₀_mem⟩, 1,
-      fun h => (titsData K hK).g₀_ne_one (congrArg Subtype.val h)⟩⟩
-  exact IsSimpleGroup.isSimpleGroup_of_surjective e.toMonoidHom e.surjective
-
-theorem center_commutator_reeFixed
-    (hK : Nat.card K = 2) :
-    Subgroup.center (commutator (reeFixed ReeTag.F4 K 0)) = ⊥ :=
-  CFSG.LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK
 
 end Derived
 
@@ -244,7 +216,7 @@ theorem titsD_simple :
 theorem titsD_center :
     Subgroup.center titsD = ⊥ := by
   rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv
-    (titsDerivedIso (K := ZMod 2)), center_commutator_reeFixed (Nat.card_zmod 2),
+    (titsDerivedIso (K := ZMod 2)), LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot (Nat.card_zmod 2),
     Subgroup.map_bot]
 
 end CFSG.Sporadic.Schreier.Tits

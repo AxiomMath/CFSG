@@ -318,3 +318,113 @@ theorem longInv_ne_of_ne (h2 : (2 : K) ≠ 0) {k l : Fin n} (hkl : k ≠ l) :
 end Frame
 
 end CFSG.ClassicalInvolution.Models.SymplecticPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped Matrix MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem longBlock_comm (A B : SL(2, F)) :
+    longBlock F 2 0 A * longBlock F 2 1 B = longBlock F 2 1 B * longBlock F 2 0 A :=
+  (commute_longRootSp2 (show (0 : Fin 2) ≠ 1 by decide) (x := longBlock F 2 0 A)
+    (y := longBlock F 2 1 B) ⟨A, rfl⟩ ⟨B, rfl⟩).eq
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
+
+namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
+open Matrix hiding gram gram_apply
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+variable {K : Type} [Field K] {r : ℕ}
+
+public theorem form_similitude {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {μ : K}
+    (h : aᵀ * gram K r * a = μ • gram K r) (u v : Fin r ⊕ Fin r → K) :
+    form (a *ᵥ u) (a *ᵥ v) = μ * form u v := by
+  unfold form
+  rw [Matrix.mulVec_mulVec, ← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec,
+    Matrix.mulVec_mulVec, ← Matrix.mul_assoc, h, Matrix.smul_mulVec, dotProduct_smul,
+    smul_eq_mul]
+
+end CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item84KFacts4
+open Matrix hiding gram gram_apply
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem eq_zero_of_forall_form {u : Fin 2 ⊕ Fin 2 → F} (h : ∀ v, form u v = 0) : u = 0 := by
+  funext a
+  have h1 := h (Pi.single (par a) 1)
+  rw [form_single_right, par_par] at h1
+  exact (mul_eq_zero.1 h1).resolve_right (sgn_ne_zero _)
+
+end CFSG.RankThree.PartTwo.Sec8.Item84KFacts4
+
+namespace CFSG.StandardType.RCKFlag
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped Matrix
+variable {K : Type} [Field K] {n : ℕ}
+
+public lemma rckFlagSp_exists_form_ne {x : Fin n ⊕ Fin n → K} (hx : x ≠ 0) :
+    ∃ m : Fin n ⊕ Fin n → K, form (K := K) (n := n) x m ≠ 0 := by
+  obtain ⟨a, ha⟩ : ∃ a, x a ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hx (funext h)
+  refine ⟨Pi.single (par a) 1, ?_⟩
+  rw [form_single_right, par_par]
+  exact mul_ne_zero ha (sgn_ne_zero a)
+
+end CFSG.StandardType.RCKFlag
+
+namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
+open Matrix
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+variable {K : Type} [Field K] {r : ℕ}
+
+public theorem form_sub_left (u u' v : Fin r ⊕ Fin r → K) : form (u - u') v = form u v - form u' v := by
+  simp [form, sub_dotProduct]
+
+end CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
+
+namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
+open Matrix
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+variable {K : Type} [Field K] {r : ℕ}
+
+public theorem form_sub_right (u v v' : Fin r ⊕ Fin r → K) : form u (v - v') = form u v - form u v' := by
+  simp [form, Matrix.mulVec_sub, dotProduct_sub]
+
+end CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
+
+namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Sp
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem form_neg_right {n : ℕ} (v a : Fin n ⊕ Fin n → F) : form v (-a) = -form v a := by
+  simp [form, Matrix.mulVec_neg]
+
+end CFSG.ClassicalInvolution.Balance.StrongBalance.Sp
+
+namespace CFSG.ClassicalInvolution.Models.SymplecticPairs
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem _root_.CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right (v : Fin n ⊕ Fin n → K) : form v 0 = 0 := by
+  simp [form]
+
+end CFSG.ClassicalInvolution.Models.SymplecticPairs
+
+namespace CFSG.ClassicalInvolution.Models.SymplecticPairs
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem _root_.CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right (v a b : Fin n ⊕ Fin n → K) : form v (a + b) = form v a + form v b := by
+  simp [form, Matrix.mulVec_add, dotProduct_add]
+
+end CFSG.ClassicalInvolution.Models.SymplecticPairs

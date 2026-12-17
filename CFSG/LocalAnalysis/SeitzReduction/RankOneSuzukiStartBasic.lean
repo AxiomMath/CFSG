@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiCoordsBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,31 +31,10 @@ theorem exists_mul_eq_of_mem_sup_zpowers {T₁ : Subgroup G} {t : G}
   obtain ⟨y, hy, z, hz, rfl⟩ := hx'
   exact ⟨y, hy, z, hz, rfl⟩
 
-theorem mem_zpowers_involution_eq_one_or_eq {t z : G} (ht : t ^ 2 = 1)
-    (hz : z ∈ zpowers t) : z = 1 ∨ z = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-  have htt : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, ht]
-  rcases Int.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, htt, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, htt, one_zpow, one_mul, zpow_one]
-
 theorem commute_of_mem_zpowers {t z y : G} (hz : z ∈ zpowers t) (hy : y * t = t * y) :
     y * z = z * y := by
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
   exact (Commute.zpow_right hy k).eq
-
-theorem conj_mem_inf_centralizer_of_mem_normalizer {T : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (T : Set G)) {x : G} (hx : x ∈ T ⊓ centralizer (T : Set G)) :
-    n * x * n⁻¹ ∈ T ⊓ centralizer (T : Set G) := by
-  obtain ⟨hxT, hxC⟩ := mem_inf.mp hx
-  refine mem_inf.mpr ⟨(mem_normalizer_iff.mp hn x).mp hxT, mem_centralizer_iff.mpr fun y hy => ?_⟩
-  have hy' : n⁻¹ * y * n ∈ T := (mem_normalizer_iff''.mp hn y).mp hy
-  have e := mem_centralizer_iff.mp hxC _ hy'
-  calc y * (n * x * n⁻¹) = n * ((n⁻¹ * y * n) * x) * n⁻¹ := by group
-    _ = n * (x * (n⁻¹ * y * n)) * n⁻¹ := by rw [e]
-    _ = n * x * n⁻¹ * y := by group
 
 theorem normalizer_le_normalizer_inf_centralizer (T : Subgroup G) :
     normalizer (T : Set G) ≤
@@ -61,19 +44,6 @@ theorem normalizer_le_normalizer_inf_centralizer (T : Subgroup G) :
     ⟨fun hx => conj_mem_inf_centralizer_of_mem_normalizer hn hx, fun hx => ?_⟩
   have h := conj_mem_inf_centralizer_of_mem_normalizer (inv_mem hn) hx
   rwa [show n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x by group] at h
-
-theorem conj_mem_commutator_of_mem_normalizer {T : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (T : Set G)) {x : G} (hx : x ∈ ⁅T, T⁆) : n * x * n⁻¹ ∈ ⁅T, T⁆ := by
-  have hle : ⁅T, T⁆ ≤ ⁅T, T⁆.comap (MulAut.conj n).toMonoidHom := by
-    rw [commutator_le]
-    intro y hy z hz
-    rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      show n * ⁅y, z⁆ * n⁻¹ = ⁅n * y * n⁻¹, n * z * n⁻¹⁆ by
-        simp only [commutatorElement_def]; group]
-    exact commutator_mem_commutator ((mem_normalizer_iff.mp hn y).mp hy)
-      ((mem_normalizer_iff.mp hn z).mp hz)
-  have h := hle hx
-  rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
 
 theorem conj_mem_centralizer_conj_iff (t g x : G) :
     g⁻¹ * x * g ∈ centralizer ({g⁻¹ * t * g} : Set G) ↔ x ∈ centralizer ({t} : Set G) := by
@@ -88,20 +58,6 @@ theorem conj_mem_centralizer_conj_iff (t g x : G) :
     calc g⁻¹ * x * g * (g⁻¹ * t * g) = g⁻¹ * (x * t) * g := by group
       _ = g⁻¹ * (t * x) * g := by rw [h]
       _ = g⁻¹ * t * g * (g⁻¹ * x * g) := by group
-
-theorem card_centralizer_inv_mul_mul (t g : G) :
-    Nat.card (centralizer ({g⁻¹ * t * g} : Set G)) = Nat.card (centralizer ({t} : Set G)) := by
-  have h1 : ∀ x : centralizer ({g⁻¹ * t * g} : Set G), g * (x : G) * g⁻¹ ∈
-      centralizer ({t} : Set G) := fun x =>
-    (conj_mem_centralizer_conj_iff t g _).mp (by simpa [mul_assoc] using x.2)
-  have h2 : ∀ x : centralizer ({t} : Set G), g⁻¹ * (x : G) * g ∈
-      centralizer ({g⁻¹ * t * g} : Set G) := fun x =>
-    (conj_mem_centralizer_conj_iff t g _).mpr x.2
-  exact Nat.card_congr
-    { toFun := fun x => ⟨_, h1 x⟩
-      invFun := fun x => ⟨_, h2 x⟩
-      left_inv := fun x => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun x => Subtype.ext (by simp [mul_assoc]) }
 
 theorem mem_normalizer_of_forall_inv_mul_mul_mem {H : Subgroup G} [Finite H] {d : G}
     (h : ∀ x ∈ H, d⁻¹ * x * d ∈ H) : d ∈ normalizer (H : Set G) := by
@@ -230,7 +186,7 @@ theorem exists_pow_theta_succ_eq (hK : Fintype.card K = 2 ^ (2 * a + 1)) (z : K)
   · subst hz
     rw [zero_pow (by omega), zero_pow (by omega)]
   · have h1 : z ^ (2 ^ (a + 1) * 2 ^ (a + 1)) = z ^ 2 := by
-      rw [pow_mul, SzRadical.pow_theta_pow_theta hK z]
+      rw [pow_mul, pow_theta_pow_theta hK z]
     have e : (2 ^ (a + 1) - 1) * (2 ^ (a + 1) + 1) + 1 = 2 ^ (a + 1) * 2 ^ (a + 1) := by
       generalize 2 ^ (a + 1) = θ at hθ2 ⊢
       zify [show 1 ≤ θ by omega]
@@ -328,7 +284,7 @@ theorem inf_centralizer_sup_eq (ht : t ∈ centralizer (T₁ : Set G)) :
     have hzC : z ∈ centralizer (T₁ : Set G) := zpowers_le.mpr ht hz
     have hyA : y ∈ szA₁ T₁ := by
       refine mem_szA₁.mpr ⟨hy, mem_centralizer_iff.mpr fun w hw => ?_⟩
-      have h1 := mem_centralizer_iff.mp hxC w (mem_sup_left hw)
+      have h1 := mem_centralizer_iff.mp hxC w (Subgroup.mem_sup_left hw)
       have h2 := mem_centralizer_iff.mp hzC w hw
       have h3 : w * y * z = y * w * z := by
         rw [mul_assoc, h1, mul_assoc, mul_assoc, h2]
@@ -336,7 +292,7 @@ theorem inf_centralizer_sup_eq (ht : t ∈ centralizer (T₁ : Set G)) :
     exact mul_mem_sup hyA hz
   · refine sup_le (le_inf ((szA₁_le T₁).trans le_sup_left) (szA₁_le_centralizer_sup_zpowers ht)) ?_
     rw [zpowers_le]
-    exact mem_inf.mpr ⟨mem_sup_right (mem_zpowers t), mem_centralizer_sup_zpowers ht⟩
+    exact mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers t), mem_centralizer_sup_zpowers ht⟩
 
 variable [CharP K 2]
 
@@ -346,7 +302,7 @@ theorem mem_of_sq_eq_one (h : SzRootCoords T₁ a d u v κ) (ha : 1 ≤ a)
   obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers ht hx
   have hyz : Commute y z := commute_of_mem_zpowers hz (mem_centralizer_iff.mp ht y hy)
   have hz2 : z ^ 2 = 1 := by
-    rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+    rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
     · exact one_pow 2
     · exact ht2
   have hy2 : y ^ 2 = 1 := by
@@ -377,7 +333,7 @@ theorem szA₁_eq_commutator (h : SzRootCoords T₁ a d u v κ) (ha : 1 ≤ a)
       obtain ⟨x', hx', hux', -⟩ := h.surj c 0
       refine ⟨x * x' * x⁻¹ * x'⁻¹, h.comm_mem_szA₁ ha hK hx hx', ?_, ?_⟩
       · rw [← commutatorElement_def]
-        exact commutator_mem_commutator (mem_sup_left hx) (mem_sup_left hx')
+        exact commutator_mem_commutator (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_left hx')
       · rw [(h.comm hx hx').2, hux, hux']
     intro b hb
     have hvb : v b ∈ W := hW ▸ AddSubgroup.mem_top _
@@ -396,8 +352,8 @@ theorem szA₁_eq_commutator (h : SzRootCoords T₁ a d u v κ) (ha : 1 ≤ a)
     refine comm_mem_of_generators (R := T₁ ⊔ zpowers t) (A := szA₁ T₁)
       (P := fun g => g ∈ T₁ ∨ g = t)
       (fun S hS => sup_le (fun y hy => hS y (Or.inl hy)) (zpowers_le.mpr (hS t (Or.inr rfl))))
-      (fun g hg => hg.elim (fun hg => mem_sup_left hg)
-        (fun hg => by rw [hg]; exact mem_sup_right (mem_zpowers t)))
+      (fun g hg => hg.elim (fun hg => Subgroup.mem_sup_left hg)
+        (fun hg => by rw [hg]; exact Subgroup.mem_sup_right (mem_zpowers t)))
       (fun y hy b hb => mem_centralizer_iff.mp (szA₁_le_centralizer_sup_zpowers ht hb) y hy)
       ?_ x hx x' hx'
     rintro g (hg | rfl) g' (hg' | rfl)
@@ -413,7 +369,7 @@ theorem sq_eq_one_of_mem_szA₁_sup (h : SzRootCoords T₁ a d u v κ) (ha : 1 �
   obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers htA hx
   have hbz : Commute b z := commute_of_mem_zpowers hz (mem_centralizer_iff.mp htA b hb)
   have hz2 : z ^ 2 = 1 := by
-    rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+    rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
     · exact one_pow 2
     · exact ht2
   rw [hbz.mul_pow, h.sq_eq_one_of_mem_szA₁ ha hK hb, hz2, one_mul]

@@ -213,3 +213,23 @@ open CFSG.KC.Enum CFSG.KS
 end CFSG.KS.SporSch.LySyl
 
 end
+
+namespace CertificateChecks.KernelSporSch.LySyF
+open CFSG.KS
+open CFSG.KS.SporSch.LySyl
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KS.SporSch.LyGLQ.tmK_lt (MT : Nat → Nat) (i j : Nat) : tmK MT i j < 256 := by
+  unfold tmK b8
+  exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+
+end CertificateChecks.KernelSporSch.LySyF
+
+namespace CFSG.KS.SporSch.LySylP.Table
+
+public theorem _root_.CFSG.KS.SporSch.LyGLQ.ksGWlenL (L : List Nat) : LySyl.lenL L = L.length := by
+  induction L with
+  | nil => rfl
+  | cons x L ih => exact congrArg Nat.succ ih
+
+end CFSG.KS.SporSch.LySylP.Table

@@ -42,7 +42,7 @@ theorem exists_eq_of_isComponentOf_le_iSup {N : Subgroup T} {ι : Type*} (G : ι
   obtain ⟨j, hj⟩ := hex
   refine ⟨j, ?_⟩
   have hGsn : CFSG.Open.IsSubnormal (G j) I :=
-    CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le (hG j).2.1 hj hI.1
+    Quasithin.A3.subnormal_of_le_of_le (hG j).2.1 hj hI.1
   have hGq := (hG j).2.2
   have hGp : ⁅G j, G j⁆ = G j := Subgroup.isPerfect_iff.1 ⟨hGq.1⟩
   have hGne : G j ≠ ⊥ := by

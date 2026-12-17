@@ -1,21 +1,14 @@
 module
 
 public import CFSG.Timmesfeld.Closure.Reduction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Timmesfeld.Closure
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem braid_of_orderOf_eq_three {a y : G} (ha : a * a = 1) (hy : y * y = 1)
-    (h3 : orderOf (a * y) = 3) : a * y * a = y * a * y := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h : a * y * a * (y * a * y) = 1 := by
-    rw [← pow_orderOf_eq_one (a * y), h3]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  rw [eq_inv_of_mul_eq_one_left h, mul_inv_rev, mul_inv_rev, hainv, hyinv, mul_assoc]
 
 theorem not_orderOf_three_line {d z y : G} (hd : d * d = 1) (hz : z * z = 1) (hy : y * y = 1)
     (hdz : Commute d z) (h1 : orderOf (d * y) = 3) (h2 : orderOf (z * y) = 3)
@@ -55,7 +48,7 @@ theorem not_orderOf_three_line {d z y : G} (hd : d * d = 1) (hz : z * z = 1) (hy
     have : z * y * z * d = z * (y * d) * z⁻¹ := by
       rw [inv_eq_of_mul_eq_one_right hz, show z * (y * d) * z = z * y * (d * z) by group, hdz.eq]
       group
-    rw [this, orderOf_conj_eq, orderOf_mul_comm_eq, h1]
+    rw [this, Monster.GMS.orderOf_conj_aux, orderOf_mul_comm_eq, h1]
   have hoy : orderOf y = 3 := by
     rw [e2, orderOf_pow' _ two_ne_zero, ho]
     norm_num
@@ -75,7 +68,7 @@ theorem commConnected_of_three (h : Hyp G D)
   set e := g * e₀ * g⁻¹ with he
   have heD : e ∈ D := h.conj_mem g he₀
   have h4 : orderOf (g * d₀ * g⁻¹ * e) = 4 := by
-    rw [he, show g * d₀ * g⁻¹ * (g * e₀ * g⁻¹) = g * (d₀ * e₀) * g⁻¹ by group, orderOf_conj_eq,
+    rw [he, show g * d₀ * g⁻¹ * (g * e₀ * g⁻¹) = g * (d₀ * e₀) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux,
       h4₀]
   obtain ⟨hzD, hxz, hez, -⟩ := sq_mem_of_orderOf_eq_four hD hxD heD h4
   set x' := g * d₀ * g⁻¹

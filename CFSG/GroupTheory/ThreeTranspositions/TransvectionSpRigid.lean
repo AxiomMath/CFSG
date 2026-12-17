@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Classification.Orthogonal2.SpModel
 public import CFSG.GroupTheory.ThreeTranspositions.TransvectionSymplectic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,12 +18,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 section Tv
 
 variable {V : Type*} [Group V]
-
-theorem mul_comm_of_sq_eq_one (h2V : ∀ u : V, u * u = 1) (a b : V) : a * b = b * a := by
-  have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_left (h2V a)
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_left (h2V b)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_left (h2V (a * b))
-  rw [← hab, mul_inv_rev, ha, hb]
 
 theorem tv_apply_center (h2V : ∀ u : V, u * u = 1) {τ : MulAut V} {c : V}
     (hc : ∀ u, τ u = u ∨ τ u = u * c) : τ c = c := by
@@ -57,7 +53,7 @@ theorem tv_conj {τ σ : MulAut V} {c : V} (hc : ∀ u, τ u = u ∨ τ u = u * 
 theorem tv_commute_of_fix (h2V : ∀ u : V, u * u = 1) {τ τ' : MulAut V} {c c' : V}
     (hc : ∀ u, τ u = u ∨ τ u = u * c) (hc' : ∀ u, τ' u = u ∨ τ' u = u * c')
     (h1 : τ c' = c') (h2 : τ' c = c) : τ * τ' = τ' * τ := by
-  have hcomm := mul_comm_of_sq_eq_one h2V
+  have hcomm := Quasithin.SzN31.comm_of_sq_eq_one h2V
   refine MulEquiv.ext fun u => ?_
   change τ (τ' u) = τ' (τ u)
   rcases hc u with ha | ha <;> rcases hc' u with hb | hb
@@ -69,7 +65,7 @@ theorem tv_commute_of_fix (h2V : ∀ u : V, u * u = 1) {τ τ' : MulAut V} {c c'
 theorem tv_fix_of_commute (h2V : ∀ u : V, u * u = 1) {τ τ' : MulAut V} {c c' : V}
     (hc : ∀ u, τ u = u ∨ τ u = u * c) (hc' : ∀ u, τ' u = u ∨ τ' u = u * c')
     (hτ' : τ' ≠ 1) (hcomm : τ * τ' = τ' * τ) : τ c' = c' := by
-  have hVc := mul_comm_of_sq_eq_one h2V
+  have hVc := Quasithin.SzN31.comm_of_sq_eq_one h2V
   by_contra hne
   have hτc' : τ c' = c' * c := (hc c').resolve_left hne
   obtain ⟨u, hu⟩ : ∃ u, τ' u ≠ u := by
@@ -208,7 +204,7 @@ theorem center_injOn (h2V : ∀ u : V, u * u = 1) (ρ : W →* MulAut V) {D : Se
     (hinj : Set.InjOn ρ D)
     (hsep : ∀ e ∈ D, ∀ e' ∈ D, e ≠ e' → ∃ x ∈ D, x * e ≠ e * x ∧ x * e' = e' * x) :
     Set.InjOn C D := by
-  let _ : CommGroup V := CommGroup.mk (mul_comm_of_sq_eq_one h2V)
+  let _ : CommGroup V := CommGroup.mk (Quasithin.SzN31.comm_of_sq_eq_one h2V)
   intro e he e' he' hCe
   by_contra hne
   obtain ⟨x, hx, hxe, hxe'⟩ := hsep e he e' he' hne
@@ -249,7 +245,7 @@ theorem exists_separating_of_model {π : W →* K} (hker : π.ker ≤ Subgroup.c
     (hodd : Odd (Nat.card π.ker)) {D : Set W} (hself : ∀ x ∈ D, x * x = 1)
     (h3 : ∀ x ∈ D, ∀ y ∈ D, orderOf (x * y) ∈ ({1, 2, 3} : Set ℕ))
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
-    (Φ : K ≃* LinearMap.BilinForm.isometryGroup b)
+    (Φ : K ≃* LinearMap.isometryGroup b)
     (hΦ : ∀ g, g ∈ π '' D ↔ ∃ v, v ≠ 0 ∧ Φ g = spT (f := b) halt v) :
     ∀ e ∈ D, ∀ e' ∈ D, e ≠ e' → ∃ x ∈ D, x * e ≠ e * x ∧ x * e' = e' * x := by
   have hb : b.IsAlt := halt

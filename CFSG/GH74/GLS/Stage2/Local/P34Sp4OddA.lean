@@ -40,7 +40,7 @@ theorem Sp4Setting.exists_model {X : Type} [Group X] [Finite X] {K : Subgroup X}
   have hcardK : Nat.card F * (Nat.card F ^ 2 - 1) / 2 < Nat.card ↥(P'.subgroupOf K) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP'K).toEquiv, hFq]
     exact hcard
-  obtain ⟨g, hg⟩ := exists_conj_u1_of_big hodd e huK hPu (perfect_subgroupOf hP'K hperf) hcardK
+  obtain ⟨g, hg⟩ := exists_conj_u1_of_big hodd e huK hPu (commutator_subgroupOf_eq_of_commutator_eq hP'K hperf) hcardK
   refine ⟨F, iF, fF, hodd, h4, e.trans (MulAut.conj g⁻¹), ?_⟩
   change (MulAut.conj g⁻¹) (e uK) = u1 F
   rw [MulAut.conj_apply]
@@ -51,13 +51,13 @@ theorem sp4OddCore_of_aut (hM : OddAutFixTrivial) : Sp4OddCore := by
   classical
   have hKn : K.Normal := hset.normal
   obtain ⟨F, iF, fF, hodd, h4, ψ, hψ⟩ := hset.exists_model
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set Y : Subgroup X := centralizer ({u} : Set X) with hYdef
   have hΘn : (pPrimeCore 2 ↥Y).Normal := pPrimeCore_normal
   set Θ' : Subgroup X := (pPrimeCore 2 ↥Y).map Y.subtype with hΘ'
   have hΘ'odd : ∀ k ∈ Θ', Odd (orderOf k) := by
     rintro _ ⟨t, ht, rfl⟩
-    have := odd_orderOf_of_mem_pPrimeCore ht
+    have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' ht
     rwa [← Subgroup.orderOf_coe] at this
   have hΘ'Y : Θ' ≤ Y := by
     rintro _ ⟨t, -, rfl⟩
@@ -141,7 +141,7 @@ theorem sp4OddCore_of_aut (hM : OddAutFixTrivial) : Sp4OddCore := by
     rw [this, ψ.apply_symm_apply]
   have hodd'' : Odd (orderOf β) := by
     have h1 : Odd (orderOf x) := by
-      have := odd_orderOf_of_mem_pPrimeCore ht
+      have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' ht
       rwa [← Subgroup.orderOf_coe] at this
     have h2' : orderOf (MulAut.conjNormal x : MulAut ↥K) ∣ orderOf x :=
       orderOf_map_dvd (MulAut.conjNormal : X →* MulAut ↥K) x

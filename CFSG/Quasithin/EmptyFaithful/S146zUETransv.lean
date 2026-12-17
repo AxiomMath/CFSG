@@ -74,7 +74,7 @@ theorem exists_conj_pair_of_transvection (h : HypF98 T V L V₁ Vp H)
   have hBH : conjSub (g : G)⁻¹ W ≤ H :=
     hBL.trans ((pCoreOf_le 2 _).trans h.L₁T_le_H)
   have hBel := isElemAbelian_conjSub (g := (g : G)⁻¹) hW
-  have hcardV₁' : Nat.card (conjSub (g : G)⁻¹ V₁) = 2 := (card_conjSub _ _).trans h.card_V₁
+  have hcardV₁' : Nat.card (conjSub (g : G)⁻¹ V₁) = 2 := (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
   have hUconj : conjSub (g : G)⁻¹ (F8.Uγ Vp H (g : G)) = conjClosure Vp H := by
     rw [F8.Uγ, conjSub_conjSub_inv]
   have hBU : ⁅conjSub (g : G)⁻¹ W, conjClosure Vp H⁆ = conjSub (g : G)⁻¹ V₁ := by

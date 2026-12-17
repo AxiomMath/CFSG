@@ -4,6 +4,9 @@ public import Certificates.Kernel.Sporadic.OddCore.Suz2303
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue3
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -12,9 +15,6 @@ namespace CertificateChecks.KernelSpor.OddCore
 open CFSG.Sporadic.SuzOddCore CFSG.Monster.B.Co2.Native CFSG.PSL3Four.Native CFSG.KC.Enum
 open CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.Mathieu CFSG.KC.Misc.HexAt
 open CFSG.KC.BfsPin CertificateChecks.KernelSpor.Suz2306
-
-theorem szOK1782 : szOK 1782 11 = true := by
-  quickRfl
 
 theorem gens_all {ρ : Nat} (hρ : ρ < 11) : recGensK ρ = true := by
   interval_cases ρ
@@ -105,14 +105,6 @@ theorem lgetA_eq {α : Type} (d : α) (L : List α) (i : Nat) : lgetA d L i = L.
     | zero => rfl
     | succ i => exact ih i
 
-theorem nget_eq' (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
-
 theorem rec_shape {ρ : Nat} (hρ : ρ < 11) :
     oddShape (nget recEnt ρ) (nget recR ρ) =
       [nget recP ρ, nget recO ρ, nget recG ρ, nget recL ρ] ∧
@@ -141,11 +133,11 @@ theorem canon_of_perm {p q : Nat} (h : invEqK 1782 11 (mask 11) (1782 * 11) p q 
       bAnd(Nat.blt v 1782, Nat.beq (pg 11 (mask 11) q v) i))) = true)
   change bAnd(szOK 1782 11, bAnd(Nat.beq (Nat.shiftRight p (1782 * 11)) (nat_lit 0),
     allN 1782 (fun i => Nat.blt (pg 11 (mask 11) p i) 1782))) = true
-  rw [szOK1782, h1]
+  rw [KernelLC.CF23Suz.szOK1782, h1]
   apply allN_of
   intro i hi
   have := allN_spec h3 i hi
-  rw [strictB_app] at this
+  rw [CFSG.KS.PF.strictB_eqP] at this
   exact ((bAnd_iff _ _).1 this).1
 
 theorem canon_ppow {t : Nat} (ht : canonK 1782 11 (mask 11) (1782 * 11) t = true) :
@@ -154,7 +146,7 @@ theorem canon_ppow {t : Nat} (ht : canonK 1782 11 (mask 11) (1782 * 11) t = true
   | e + 1 => by
     change canonK 1782 11 (mask 11) (1782 * 11) (strictN (ppow 1782 11 (mask 11) (pidn 1782 11) t e)
       (fun q => pcomp 1782 11 (mask 11) t q)) = true
-    rw [strictN_app']
+    rw [QMdlK.strictN_q]
     exact canonK_pcomp ht (canon_ppow ht e)
 
 theorem powA_unpack {t : Nat} (ht : canonK 1782 11 (mask 11) (1782 * 11) t = true) (e : Nat) :
@@ -164,8 +156,6 @@ theorem powA_unpack {t : Nat} (ht : canonK 1782 11 (mask 11) (1782 * 11) t = tru
   change bAnd(canonK 1782 11 (mask 11) (1782 * 11) t,
     Nat.beq (ppow 1782 11 (mask 11) (pidn 1782 11) t e) (ppow 1782 11 (mask 11) (pidn 1782 11) t e)) = true
   rw [ht, Nat.beq_refl]
-
-theorem idA_eq : idA 1782 = unpack 1782 11 (pidn 1782 11) := (idK_sound hid.2).symm
 
 theorem gen_get {ρ k : Nat} (hρ : ρ < 11) (hk : k < nget recG ρ) :
     (invOddGenArrs (nget recEnt ρ) (nget recR ρ))[k]! = unpack 1782 11 (genP ρ k) := by
@@ -234,7 +224,7 @@ theorem innerWord_eq {i : Nat} (hi : i < 4) :
       unfold innerWordArr
       rw [List.foldr_nil]
     rw [e, e2]
-    exact ⟨idA_eq, hid.1⟩
+    exact ⟨S8147.idU, hid.1⟩
   | h :: rest, hw => by
     obtain ⟨ih1, ih2⟩ := innerWord_eq hi rest (fun h' hh => hw h' (List.mem_cons_of_mem h hh))
     obtain ⟨h1, h2⟩ := hw h List.mem_cons_self
@@ -243,7 +233,7 @@ theorem innerWord_eq {i : Nat} (hi : i < 4) :
         pcomp 1782 11 (mask 11) (innP i h) (wordTabK 1782 11 (mask 11) (pidn 1782 11) (innP i) rest) := by
       change strictN (wordTabK 1782 11 (mask 11) (pidn 1782 11) (innP i) rest)
         (fun acc => pcomp 1782 11 (mask 11) (innP i h) acc) = _
-      rw [strictN_app']
+      rw [QMdlK.strictN_q]
     have e2 : innerWordArr i (h :: rest) =
         compA 1782 (invInnerGenArrs i)[h - 1]! (innerWordArr i rest) := by
       unfold innerWordArr
@@ -271,7 +261,7 @@ theorem gens_facts {ρ k : Nat} (hρ : ρ < 11) (hk : k < nget recG ρ) :
   simp only [bAnd_iff] at h
   obtain ⟨-, -, h3⟩ := h
   have h4 := allN_spec h3 k hk
-  rw [strictB_app] at h4
+  rw [CFSG.KS.PF.strictB_eqP] at h4
   obtain ⟨a, b, c, d⟩ := (by simpa only [bAnd_iff] using h4 :
     Nat.beq (OEF.G (Nat.add (OEF.GO ρ) k)) (genP ρ k) = true ∧
     invEqK 1782 11 (mask 11) (1782 * 11) (genP ρ k) (pinvS 1782 11 (mask 11) (genP ρ k)) = true ∧
@@ -305,14 +295,9 @@ theorem line_facts {ρ l : Nat} (hρ : ρ < 11) (hl : l < nget recL ρ) :
       bIf(Nat.beq W (pidn 1782 11), false, true) = true) := by
   have h := line_all hρ hl
   unfold linePt at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨a, b, c, d, e, f⟩ := (by simpa only [bAnd_iff] using h)
   exact ⟨a, b, c, fun W hW => by subst hW; exact ⟨d, e, f⟩⟩
-
-theorem bIf_ne {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
 
 theorem rec_ok {ρ : Nat} (hρ : ρ < 11) :
     oddRecordOK (nget recEnt ρ) (nget recR ρ) (oddEnum (nget recEnt ρ) (nget recR ρ)) = true := by
@@ -351,7 +336,7 @@ theorem rec_ok {ρ : Nat} (hρ : ρ < 11) :
       (offF OEF.G (OEF.GO ρ)) (OEF.K ρ) (OEF.C ρ) (offF OEF.T (OEF.TO ρ)) (offF OEF.PL (OEF.PLO ρ))
       (offF OEF.POS (OEF.POSO ρ)) (offF OEF.SRT (OEF.SRTO ρ)) (offF OEF.SRI (OEF.SRIO ρ)) k = true :=
     fun k hk => penumSl_spec hsl k (Nat.zero_le _) (by omega) hk
-  have hE := penumK_left_sound (cap := nget recO ρ) szOK1782 hgok hhd hpt
+  have hE := penumK_left_sound (cap := nget recO ρ) KernelLC.CF23Suz.szOK1782 hgok hhd hpt
   have hoE : oddEnum (nget recEnt ρ) (nget recR ρ) =
       penumRec 1782 11 (OEF.C ρ) (offF OEF.T (OEF.TO ρ)) (offF OEF.PL (OEF.PLO ρ)) := by
     unfold oddEnum enumBFS
@@ -362,7 +347,7 @@ theorem rec_ok {ρ : Nat} (hρ : ρ < 11) :
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨?_, hE.2⟩, ?_⟩, ?_⟩, ?_⟩
   · unfold allBelow
-    rw [all_range_iff, hgsz]
+    rw [CFSG.range_all_iff, hgsz]
     intro k hk
     obtain ⟨-, b, c, d⟩ := gens_facts hρ hk
     rw [gen_get hρ hk]
@@ -376,21 +361,21 @@ theorem rec_ok {ρ : Nat} (hρ : ρ < 11) :
     simp only [penumRec, Array.size_ofFn]
     exact hC
   · unfold allBelow
-    rw [all_range_iff]
+    rw [CFSG.range_all_iff]
     intro k hk
     have hk' : k < OEF.C ρ := by simpa [penumRec] using hk
     have ht := penumPt_canon (hpt k hk')
-    rw [rec_get1782 hk', hp, powA_unpack ht, idA_eq, eqA_u (canon_ppow ht _) hid.1, eqA_u ht hid.1]
+    rw [rec_get1782 hk', hp, powA_unpack ht, S8147.idU, eqA_u (canon_ppow ht _) hid.1, eqA_u ht hid.1]
     have hel := elem_all hρ (by rw [← hC]; exact hk')
     unfold elemPt at hel
-    rw [strictB_app] at hel
+    rw [CFSG.KS.PF.strictB_eqP] at hel
     cases h1 : Nat.beq (ppow 1782 11 (mask 11) (pidn 1782 11) (offF OEF.T (OEF.TO ρ) k) (nget recP ρ))
         (pidn 1782 11)
     · simp
     · rw [h1] at hel
       cases h2 : Nat.beq (offF OEF.T (OEF.TO ρ) k) (pidn 1782 11)
       · rw [h2] at hel
-        simp only [strictB_app] at hel
+        simp only [CFSG.KS.PF.strictB_eqP] at hel
         obtain ⟨hj, hl, hw⟩ := (by simpa only [bAnd_iff] using hel :
           Nat.blt (Nat.shiftRight (OW (Nat.add (OWO ρ) k)) 8) (nget recP ρ) = true ∧
           Nat.blt (Nat.land (OW (Nat.add (OWO ρ) k)) 255) (nget recL ρ) = true ∧
@@ -410,7 +395,7 @@ theorem rec_ok {ρ : Nat} (hρ : ρ < 11) :
         exact hw
       · simp
   · unfold allBelow
-    rw [all_range_iff, hlsz]
+    rw [CFSG.range_all_iff, hlsz]
     intro l hl
     obtain ⟨w1, w2, w3⟩ := rec_words hρ l hl
     obtain ⟨fx, fg, fgi, fw⟩ := line_facts hρ hl
@@ -424,8 +409,8 @@ theorem rec_ok {ρ : Nat} (hρ : ρ < 11) :
     have hdiv : oddOrdK ρ l / 2 = Nat.div (oddOrdK ρ l) 2 := rfl
     rw [hdiv, compA_unpack hx fgi, compA_unpack g2 (canonK_pcomp hx fgi),
       compA_unpack hx (canonK_pcomp g2 (canonK_pcomp hx fgi)),
-      powA_unpack (canonK_pcomp hx (canonK_pcomp g2 (canonK_pcomp hx fgi))), compA_unpack wc wc, idA_eq,
-      eqA_u (canonK_pcomp wc wc) hid.1, eqA_u wc hid.1, bIf_ne wn]
+      powA_unpack (canonK_pcomp hx (canonK_pcomp g2 (canonK_pcomp hx fgi))), compA_unpack wc wc, S8147.idU,
+      eqA_u (canonK_pcomp wc wc) hid.1, eqA_u wc hid.1, MaxD2.bnot_e wn]
     refine ⟨⟨⟨⟨permOK_unpack fx, ?_⟩, (invEqK_sound fg).2⟩, ww⟩, rfl⟩
     rw [List.all_eq_true]
     intro h hh
@@ -433,7 +418,7 @@ theorem rec_ok {ρ : Nat} (hρ : ρ < 11) :
 
 theorem facts2303 : oddEntryOK 0 = true ∧ oddEntryOK 1 = true ∧ oddEntryOK 2 = true ∧
     oddEntryOK 3 = true := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> unfold oddEntryOK allBelow <;> rw [all_range_iff] <;> intro r hr
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> unfold oddEntryOK allBelow <;> rw [CFSG.range_all_iff] <;> intro r hr
   · have hr' : r < 3 := hr
     interval_cases r
     exacts [rec_ok (ρ := 0) (by omega), rec_ok (ρ := 1) (by omega), rec_ok (ρ := 2) (by omega)]

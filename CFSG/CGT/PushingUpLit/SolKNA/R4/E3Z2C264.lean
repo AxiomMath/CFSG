@@ -26,7 +26,7 @@ variable {Q : Type} [Group Q] [Finite Q] {Φ : Set (Subgroup Q)} {r n : ℕ}
 omit [Finite Q] in
 theorem card_of_isPGroup_typeR_of_two_le (hr : 2 ≤ r) (h : TypeRFam r Φ) {L : Subgroup Q}
     (hL : L ∈ Φ) (h2 : IsPGroup 2 ↥L) : Nat.card ↥L = 2 ^ r := by
-  obtain ⟨e⟩ := h.quat L hL L (AlphaFr.E2A.isSylow2In_self h2)
+  obtain ⟨e⟩ := h.quat L hL L (Sec13.e15b_isSylow2In_self h2)
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   obtain ⟨k, rfl⟩ : ∃ k, r = k + 2 := ⟨r - 2, by omega⟩
   rw [Nat.add_sub_cancel, pow_add]
@@ -171,7 +171,7 @@ theorem c264One_of_orbR (hr : 2 ≤ r) (h4 : Thm4RBelow r n) (hs : TightStd8R r 
       Subgroup.normalizer ((secImg Ω (z * t) (tightCore Rd) : Subgroup _) : Set _) := by
     obtain ⟨-, -, T', hT', hT'J, hT'N⟩ := hs.secImg_J_mem_omegaNbr
     have hT'syl : IsSylow2In T' (secImg Ω (z * t) J) :=
-      Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
+      Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
     have hTJ : T' = secImg Ω (z * t) J :=
       (hT'syl.2.2 _ le_rfl h2J hT'syl.1).symm
     rw [← hTJ]

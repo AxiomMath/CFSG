@@ -207,18 +207,6 @@ theorem not_three_dvd_gnC {M H L₁ L₂ T : Subgroup G}
   rw [hC1, orderOf_one] at hc3
   exact absurd hc3 (by norm_num)
 
-omit [Finite G] in
-theorem characteristic_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    {K : Subgroup A} [hK : K.Characteristic] : (K.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro φ
-  have hψ := (Subgroup.characteristic_iff_map_eq.mp hK) (e.trans (φ.trans e.symm))
-  rw [Subgroup.map_map]
-  have : φ.toMonoidHom.comp e.toMonoidHom =
-      e.toMonoidHom.comp (e.trans (φ.trans e.symm)).toMonoidHom := by
-    ext x; simp
-  rw [this, ← Subgroup.map_map, hψ]
-
 theorem gnBound_of_pair {P : Sylow 3 G} {M A H R : Subgroup G}
     (hctx : PairStrongCtx P M A H R) (hK : KFactStrongThreeSolv) {X₀ T : Subgroup G}
     (hT2 : IsPGroup 2 T) (hTX : T ≤ X₀) (hXM : X₀ ≤ M)
@@ -239,7 +227,7 @@ theorem gnBound_of_pair {P : Sylow 3 G} {M A H R : Subgroup G}
     let e := Subgroup.subgroupOfEquivOfLe hTX
     have h1 : ((T'.subgroupOf (T.subgroupOf X₀)).map e.toMonoidHom).Characteristic := by
       have := hchar
-      exact characteristic_map_mulEquiv e
+      exact Quasithin.H13.NQRigid.characteristic_map_mulEquiv e
     have h2 : (T'.subgroupOf (T.subgroupOf X₀)).map e.toMonoidHom = T''.subgroupOf T := by
       ext y
       constructor
@@ -252,7 +240,7 @@ theorem gnBound_of_pair {P : Sylow 3 G} {M A H R : Subgroup G}
           rw [this]; exact y.2)⟩, Subgroup.mem_subgroupOf.mpr hx, Subtype.ext hxy⟩
     rwa [h2] at h1
   have hNC : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (T'' : Set G) := by
-    have := @CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic G _ T
+    have := @Holt.General.NoRelevant.normalizer_le_normalizer_map G _ T
       (T''.subgroupOf T) hchar''
     rwa [Subgroup.map_subgroupOf_eq_of_le hT''T] at this
   obtain ⟨hr, hp⟩ := hctx.normalizer_char_facts hK hT2 hNT hT''b hT''T hNC

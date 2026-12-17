@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7NTightC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -223,7 +225,7 @@ theorem TightSettingN.strongly_closed (S : TightSettingN F K z) {T : Subgroup F}
     have hLu : memb K z x₀ ≤ Subgroup.centralizer ({e'} : Set F) := by
       have h1 := S₀.closure_Zset_le_centralizer S₀.self_mem_Zset hc1
       rw [memb_self S₀.tight] at h1
-      exact le_centralizer_singleton_of_mem_centralizer h1
+      exact le_centralizer_singleton_of_mem h1
     obtain ⟨hbZ, hbz, hzb, he0_clos, he01⟩ := S.swap_data hN hfix
     rcases S.swap_lemma hsq he'1 hE' hN hfix (S.tight.memb hx₀).classical
         (S.isConjSubgroup_memb hx₀) hLu with h | h

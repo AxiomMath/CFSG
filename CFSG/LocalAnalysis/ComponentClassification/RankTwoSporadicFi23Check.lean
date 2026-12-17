@@ -14,9 +14,6 @@ open Subgroup CFSG.Open CFSG.ComponentClassification.RankTwoSporadic
   CFSG.ComponentClassification.RankTwoSporadic.Cert
   CFSG.ComponentClassification.RankTwoSporadic.RootCensus
 
-theorem fi23_facts : Fi23CensusFacts :=
-  Certificates.certificate15011
-
 theorem fi23_yCensus17_of_facts
     (h : Fi23CensusFacts) :
     YCensus17 (fi23P.subgroupOf fi23P) (fun _ => False) := by
@@ -113,7 +110,7 @@ theorem sporadicCaseOdd_Fi23
     SporadicCaseOdd .Fi23 := by
   have hX : fi23P.subgroupOf fi23P = ⊤ := subgroupOf_self _
   refine sporadicCaseOdd_of_yCensus17 h32 h33 fi23AutModel (by rw [hX]; exact le_top) ?_
-    (fi23_yCensus17_of_facts fi23_facts)
+    (fi23_yCensus17_of_facts Certificates.certificate15011)
   rw [hX]
   exact yCensus_top_le_top
 

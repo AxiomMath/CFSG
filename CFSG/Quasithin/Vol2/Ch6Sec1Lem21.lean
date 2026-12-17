@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem21Hyp
 public import CFSG.Quasithin.Background.G13Wrap
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19W
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem20Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,9 +40,9 @@ theorem pCoreOf_L1_eq (h432 : Stmt4_3_2) (h : Hyp6116 G T M L V n) :
     · refine mem_normalizer_of_conjSub_le' ?_
       unfold conjSub
       rw [Subgroup.map_sup]
-      exact sup_le_sup (conjSub_eq_of_mem_normalizer'
+      exact sup_le_sup (zl_conjSub_eq
           (h.toHyp611Nat.T_le_normalizer_L ht)).le
-        (conjSub_eq_of_mem_normalizer' (h.T_le_normalizer_U ht)).le
+        (zl_conjSub_eq (h.T_le_normalizer_U ht)).le
   apply le_antisymm
   · refine le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 _) ?_
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -70,18 +71,18 @@ theorem exists_mem_L_conjSub_ZS (h : Hyp6116 G T M L V n) {m : G} (hm : m ∈ ch
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTL := h.toHyp611.isSylowIn_TL
   have hmL : m ∈ Subgroup.normalizer (L : Set G) := h.normal hm.1
-  have hmL' : conjSub m L = L := conjSub_eq_of_mem_normalizer' hmL
-  have hmV : conjSub m V = V := conjSub_eq_of_mem_normalizer' hm.2
+  have hmL' : conjSub m L = L := zl_conjSub_eq hmL
+  have hmV : conjSub m V = V := zl_conjSub_eq hm.2
   have hle : conjSub m (T ⊓ L) ≤ L := by
     have := conjSub_mono m (inf_le_right : T ⊓ L ≤ L)
     rwa [hmL'] at this
   have h2 : IsPGroup 2 (conjSub m (T ⊓ L)) := (h.sylow.1.to_le inf_le_left).map _
   obtain ⟨l', hl', hl'le⟩ := F7.isSylowTwoOf_exists_conj_le hTL hle h2
   have heq : conjSub m (T ⊓ L) = conjSub l' (T ⊓ L) :=
-    Subgroup.eq_of_le_of_card_ge hl'le (by rw [card_conjSub', card_conjSub'])
+    Subgroup.eq_of_le_of_card_ge hl'le (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub])
   refine ⟨l', hl', ?_⟩
   have hl'V : conjSub l' V = V :=
-    conjSub_eq_of_mem_normalizer' (h.toHyp611.L_le_normalizer hl')
+    zl_conjSub_eq (h.toHyp611.L_le_normalizer hl')
   show conjSub m (V ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G)) =
     conjSub l' (V ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G))
   rw [conjSub_inf, conjSub_inf, hmV, hl'V, conjSub_centralizer', conjSub_centralizer', heq]
@@ -111,8 +112,8 @@ theorem conjSub_U_eq (h : Hyp6116 G T M L V n) {m : G} (hm : m ∈ ch6MV M V) :
   obtain ⟨l', hl', hml⟩ := h.exists_mem_L_conjSub_ZS hm
   refine ⟨l', hl', ?_⟩
   rw [conjSub_conjClosure', conjSub_conjClosure', conjSub_centralizer', conjSub_centralizer', hml,
-    conjSub_eq_of_mem_normalizer' hm.2,
-    conjSub_eq_of_mem_normalizer' (h.toHyp611.L_le_normalizer hl')]
+    zl_conjSub_eq hm.2,
+    zl_conjSub_eq (h.toHyp611.L_le_normalizer hl')]
 
 theorem normalizer_le_normalizer_L1 (h : Hyp6116 G T M L V n) :
     ch6MV M V ≤ Subgroup.normalizer
@@ -124,12 +125,12 @@ theorem normalizer_le_normalizer_L1 (h : Hyp6116 G T M L V n) :
   unfold conjSub
   rw [Subgroup.map_sup]
   change conjSub m L ⊔ conjSub m (conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G))) ≤ _
-  rw [conjSub_eq_of_mem_normalizer' (h.normal hm.1), hml]
+  rw [zl_conjSub_eq (h.normal hm.1), hml]
   refine sup_le le_sup_left ?_
   have := conjSub_mono l' (le_sup_right :
     conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)) ≤
       L ⊔ conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)))
-  rwa [conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer (Subgroup.mem_sup_left hl'))] at this
+  rwa [zl_conjSub_eq (Subgroup.le_normalizer (Subgroup.mem_sup_left hl'))] at this
 
 theorem normalizer_ZS_le_normalizer_U (_h : Hyp6116 G T M L V n) :
     ch6MV M V ⊓ Subgroup.normalizer (ch6ZS T L V : Set G) ≤ Subgroup.normalizer
@@ -193,9 +194,9 @@ theorem isSylowTwoOf_sup_pCoreOf_L1 (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11)
       refine mem_normalizer_of_conjSub_le' ?_
       unfold conjSub
       rw [Subgroup.map_sup]
-      exact sup_le_sup (conjSub_eq_of_mem_normalizer'
+      exact sup_le_sup (zl_conjSub_eq
           (h.toHyp611Nat.T_le_normalizer_L ht)).le
-        (conjSub_eq_of_mem_normalizer' (h.T_le_normalizer_U ht)).le
+        (zl_conjSub_eq (h.T_le_normalizer_U ht)).le
     exact (sup_le hUA hOA).trans hN'
   have hS'' := F7.isSylowTwoOf_inf_normal hS' le_sup_left hN
   have heq : (U ⊔ O) ⊓ (L ⊔ U) = U ⊔ pCoreOf 2 (L ⊔ U) := by
@@ -295,7 +296,7 @@ theorem stmt6_1_21 (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_19) 
     rw [hW]
     show conjSub l⁻¹ (U ⊓ Subgroup.centralizer (V : Set G)) =
       conjSub l⁻¹ U ⊓ Subgroup.centralizer (V : Set G)
-    rw [conjSub_inf, conjSub_centralizer', conjSub_eq_of_mem_normalizer' hlV]
+    rw [conjSub_inf, conjSub_centralizer', zl_conjSub_eq hlV]
   have hMVL1 := h.normalizer_le_normalizer_L1
   have hlMV : l ∈ ch6MV M V := ⟨h.L_le hl, h.toHyp611.L_le_normalizer hl⟩
   have hUMV : U ≤ ch6MV M V :=
@@ -311,7 +312,7 @@ theorem stmt6_1_21 (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_19) 
     apply le_antisymm
     · rw [← hL1]
       refine sup_le (le_conjClosure U _) ?_
-      exact Hyp6116.conjSub_le_conjClosure (Subgroup.inv_mem _ hlMV)
+      exact Vol2.Ch11.SecG.conjSub_le_conjClosure (Subgroup.inv_mem _ hlMV)
     · refine CFSG.Quasithin.conjClosure_le fun m hm u hu => ?_
       exact (Subgroup.mem_normalizer_iff.mp (hMVL1 hm) u).mp (Subgroup.mem_sup_right hu)
   ·
@@ -319,7 +320,7 @@ theorem stmt6_1_21 (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_19) 
   ·
     rw [hE]
     intro m hm
-    refine mem_normalizer_of_forall_conj_mem_of_le fun x hx b hb => ?_
+    refine od_mem_normalizer_of_conj_subset fun x hx b hb => ?_
     have := hx (b * m) (Subgroup.mul_mem _ hb hm)
     have e : b * (m * x * m⁻¹) * b⁻¹ = b * m * x * (b * m)⁻¹ := by group
     rw [e]

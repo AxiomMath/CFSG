@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem l514vexp_map_inf_centralizer_two {K : Subgroup G} {g h : G} (hg : g ∈ 
       have h1 := (mem_GLAPPrimeCore_iff _).1 hy'
       have h2 : (l : G)⁻¹ * (h * l * h⁻¹) =
           ((((K.normalizerMonoidHom ⟨h, hh⟩ l)⁻¹ * l : ↥K) : G))⁻¹ := by
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_coe]
+        simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.nmh_coe]
         group
       rw [h2]
       exact (GLAPPrimeCoreOf 3 K).inv_mem h1

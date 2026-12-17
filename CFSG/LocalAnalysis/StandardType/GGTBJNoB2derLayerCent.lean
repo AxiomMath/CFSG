@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJNoB2derDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBJNoB2derFixOrth
 import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -11,16 +14,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l48gL_eq_zero_or_one {K : Type*} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K ≤ 2 := by rw [← Nat.card_eq_fintype_card]; omega
-  have hmem : a ∈ ({0, 1} : Finset K) := by
-    rw [← Finset.univ_of_card_le_two (R := K) hcard]
-    exact Finset.mem_univ a
-  simpa using hmem
 
 private lemma l48gL_poly {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
     {P : Type*} [AddCommGroup P] [Module K P] [FiniteDimensional K P]
@@ -79,7 +72,7 @@ private lemma l48gL_poly {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
       rw [h0, zero_smul] at hφa
       exact hv (by rw [← h3v, hφa]; simp)
     have ha1 : a = 1 := by
-      rcases l48gL_eq_zero_or_one hK a with h | h
+      rcases eq_zero_or_eq_one_of_natCard_two hK a with h | h
       · exact absurd h ha0
       · exact h
     exact hv (hfix v (by rw [hφa, ha1, one_smul]))
@@ -114,12 +107,6 @@ private lemma l48gL_poly_commute {K : Type*} [Field K] [Finite K] (hK : Nat.card
   simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
     map_add, map_smul]
   module
-
-private lemma l48gC_inv_comm {G : Type*} [Group G] {c g : G} (h : c * g = g * c) :
-    c⁻¹ * g = g * c⁻¹ := by
-  calc c⁻¹ * g = c⁻¹ * (g * c) * c⁻¹ := by group
-    _ = c⁻¹ * (c * g) * c⁻¹ := by rw [h]
-    _ = g * c⁻¹ := by group
 
 private lemma l48gC_rep_mul_comm {K : Type} [Field K] [Finite K] [CharP K 2]
     {a b : LargeEvenProj (LargeEvenSpGroup K 4)} (h : a * b = b * a) :
@@ -215,7 +202,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
       ∀ s ∈ SW, c * s * c⁻¹ ∈ SW := by
     intro c hc s hs v hv
     have hcg : c * g = g * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    have hcinv : c⁻¹ * g = g * c⁻¹ := l48gC_inv_comm hcg
+    have hcinv : c⁻¹ * g = g * c⁻¹ := inv_comm_of hcg
     have hPcinv : ∀ x ∈ P,
         (SmallRule.spRep c⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) x ∈ P :=
       hPinv c⁻¹ hcinv
@@ -327,10 +314,10 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
       simpa only [mul_apply_eq_comp, LinearMap.coe_restrict_apply] using this
     intro v hv
     have hdv : (SmallRule.spRep d⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) v ∈ P :=
-      hPinv d⁻¹ (l48gC_inv_comm hdg) v hv
+      hPinv d⁻¹ (inv_comm_of hdg) v hv
     have hcdv : (SmallRule.spRep c⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K))
         ((SmallRule.spRep d⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) v) ∈ P :=
-      hPinv c⁻¹ (l48gC_inv_comm hcg) _ hdv
+      hPinv c⁻¹ (inv_comm_of hcg) _ hdv
     have hcc : ∀ w : Fin 4 ⊕ Fin 4 → K,
         (SmallRule.spRep c : Module.End K (Fin 4 ⊕ Fin 4 → K))
           ((SmallRule.spRep c⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) w) = w := by

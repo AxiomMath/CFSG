@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenRee
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreTight
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.ReeTransport
 public import CFSG.HardMathSupport.Lang.E27.TwistedE6Field
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -92,7 +95,7 @@ private theorem outerIdxAt_suzukiGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     simp [MulAut.congr_apply, MulAut.mul_apply]
   have hfixmap : fixSubgroup δ = (fixSubgroup x).map (MulAut.conj h).toMonoidHom := by
     rw [← hconj']
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr (MulAut.conj h) x
+    exact GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k (MulAut.conj h) x
   obtain ⟨y, hy, hyord⟩ := exists_orderOf_eq_prime_mem_fixSubgroup hp x hxp hpdvd
   have hpfixx : p ∣ Nat.card (fixSubgroup x) := by
     have hord : p = orderOf (⟨y, hy⟩ : fixSubgroup x) := by
@@ -134,8 +137,8 @@ private theorem outerIdxAt_suzukiGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨eCat⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_suzukiGroup_equiv_cat hb1 hkc
   have hZ : Subgroup.center (fixSubgroup x) = ⊥ :=
-    CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv eX
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot hb1 hkc)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eX
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot hb1 hkc)
   refine ⟨fixSubgroup x, le_rfl, ?_, hq, hpfixx, ?_⟩
   · intro f hf t ht
     exact mul_mem (mul_mem hf ht) (inv_mem hf)
@@ -237,7 +240,7 @@ private theorem outerIdxAt_reeG2Model {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
       b (fixSubfield σ) hbcard
   have : IsSimpleGroup (commutator (ReeTag.G2.reeGamma (fixSubfield σ) b)) := hs
   have hqk : CFSG.IsQuasisimple (commutator (ReeTag.G2.reeGamma (fixSubfield σ) b)) :=
-    CFSG.ClassicalInvolution.Asc77.T3Core.isQuasisimple_of_simple_nonabelian hnc
+    EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hnc
   have hTq : CFSG.IsQuasisimple T :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eTT hqk
   have hTle : T ≤ fixSubgroup φ := by
@@ -373,7 +376,7 @@ private theorem outerIdxAt_reeF4Model {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         _ = p := hαord
     have hφpow : φ ^ p = 1 := by rw [← hφp]; exact pow_orderOf_eq_one φ
     obtain ⟨b, hbpow, hkcard, hfixed⟩ :=
-      CFSG.HardMathSupport.Lang.Coordinator.largeRee_fixed_data_of_odd hK hp hp2 σ hσ
+      SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 σ hσ
     let J : Subgroup (ReeTag.F4.reeGamma K a) := φ.toMonoidHom.eqLocus (MonoidHom.id _)
     have hJfix : J = fixSubgroup φ := rfl
     obtain ⟨y, hy, hyord⟩ := exists_orderOf_eq_prime_mem_fixSubgroup hp φ hφpow hpdvd
@@ -433,7 +436,7 @@ private theorem outerIdxAt_reeF4Model {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
                 (ReeTag.reeFixedEquivReeGamma (fixSubfield σ) 0).symm.surjective,
               Subgroup.index_top, mul_one]
           rw [← h1, hmap]
-          exact CFSG.ComponentClassification.ExcSelector.index_commutator_reeFixed_tits_le hk2
+          exact RankThree.PartTwo.Sec8.Item8KFacts2Proof.index_commutator_tits_le hk2
         have hdvdΓ : p ∣ Nat.card (ReeTag.F4.reeGamma (fixSubfield σ) 0) := by
           rw [hb0] at hJeq
           rw [← hJeq]; exact hdvdJ
@@ -484,7 +487,7 @@ private theorem outerIdxAt_reeF4Model {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
           refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ?_)))))
           exact ⟨rfl, ⟨a, rfl⟩, by rw [hp_eq]; rfl⟩
       · have hb1 : 1 ≤ b := Nat.one_le_iff_ne_zero.2 hb0
-        let hv' := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.reeF4_valid hb1
+        let hv' := reeF4_valid hb1
         obtain ⟨eCat⟩ :=
           CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.reeGamma_equiv_cat_of_card
             hb1 hv' hkcard
@@ -610,7 +613,7 @@ private theorem outerIdxAt_twistedE6Model {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   have hσ₀' : ∀ x : ↥(fixSubfield (Θ α)),
       (fixSubfieldRestrict σ (Θ α)).toRingHom x = x ^ (q.p ^ (q.exponent / p)) := by
     intro x
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, ← hq₀card]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, ← hq₀card]
     exact hσ₀ x
   have hk2 : Nat.card (fixSubfield (Θ α)) = (q.p ^ (q.exponent / p)) ^ 2 := by
     rw [hF, hq₀card]
@@ -657,7 +660,7 @@ private theorem outerIdxAt_twistedE6Model {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     have h27 : 27 ∣ 3 := by rwa [hcard3] at h27T
     norm_num at h27
   have hTq : CFSG.IsQuasisimple T :=
-    CFSG.ClassicalInvolution.Asc77.T3Core.isQuasisimple_of_simple_nonabelian hncT
+    EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hncT
   have hZT : Subgroup.center T = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
     · exact h

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S1FinalK1
 public import CFSG.GH74.Generic.BProg.B3.S1DiagAct
 public import CFSG.GH74.Generic.BProg.B3.FalseCtxS45Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -18,11 +20,6 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K A : Subgroup G} {a : G} {D J : Subgroup G}
   {J₁ J₂ : Subgroup G}
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
 
 theorem s1_K_side (hc : Ctx21 G x K A a D J)
     (h1 : B1.PilotS1.QShape1Big (↥K ⧸ pPrimeCore 2 ↥K)) (hax : a ≠ x)
@@ -82,9 +79,9 @@ theorem s1_K_side (hc : Ctx21 G x K A a D J)
       rcases hCY _ hā with h | h
       · exact hub1 h
       · exact hubx h
-  have hmapK : K.map (MulAut.conj d).toMonoidHom = K := map_conj_eq_of_mem_normalizer hdK
+  have hmapK : K.map (MulAut.conj d).toMonoidHom = K := map_conj_eq_self hdK
   have hmapC : (centralizer ({a} : Set G)).map (MulAut.conj d).toMonoidHom =
-      centralizer ({a} : Set G) := FalseCtxS45Comp.map_conj_self hdCa
+      centralizer ({a} : Set G) := ggRCS_map_conj_eq_of_mem hdCa
   have hmapHg : (K ⊓ centralizer ({a} : Set G)).map (MulAut.conj d).toMonoidHom =
       K ⊓ centralizer ({a} : Set G) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj d).injective, hmapK, hmapC]

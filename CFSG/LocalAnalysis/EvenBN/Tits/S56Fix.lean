@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,14 +28,6 @@ private theorem exists_fixedPoint_of_iterate_five {α : Type*} [Finite α] {f : 
   rw [Nat.card_eq_fintype_card] at hα
   exact Equiv.Perm.exists_fixed_point_of_prime (p := 5) (n := 1) hα hσ
 
-private theorem iterate_conj_apply (x g : G) (n : ℕ) :
-    (fun w : G => x * w * x⁻¹)^[n] g = x ^ n * g * (x ^ n)⁻¹ := by
-  induction n generalizing g with
-  | zero => simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply, ih]
-    group
-
 theorem exists_fixed_point_of_conj_stable [Finite G] {x : G}
     (hx : orderOf x = 5) {Ω : Set G} (hΩ : ∀ w ∈ Ω, x * w * x⁻¹ ∈ Ω) (_hne : Ω.Nonempty)
     (hcard : ¬ 5 ∣ Nat.card Ω) : ∃ w ∈ Ω, x * w * x⁻¹ = w := by
@@ -45,7 +38,7 @@ theorem exists_fixed_point_of_conj_stable [Finite G] {x : G}
   have hf5 : ∀ w, f^[5] w = w := by
     intro w
     apply Subtype.ext
-    rw [hsc.iterate_right 5 w, iterate_conj_apply, hx5]
+    rw [hsc.iterate_right 5 w, iterate_conj, hx5]
     simp
   obtain ⟨w, hw⟩ := exists_fixedPoint_of_iterate_five hf5 hcard
   exact ⟨w, w.2, congrArg Subtype.val hw⟩

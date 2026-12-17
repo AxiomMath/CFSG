@@ -29,8 +29,8 @@ theorem conjugate_J : conjugate c.s.h.J d.g ≤ centralizer ({d.a'} : Set X) ∧
     Nat.card (↥(conjugate c.s.h.J d.g) ⧸ pPrimeCore 2 ↥(conjugate c.s.h.J d.g)) = 360 ∧
     d.z' ∈ conjugate c.s.h.J d.g := by
   obtain ⟨h1, h2⟩ := Six.isPComponent_conjugate c.s.h.J_le c.s.h.isPComponent_J d.g
-  rw [conjugate_centralizer_singleton] at h1 h2
-  refine ⟨h1, h2, ?_, conj_mem_conjugate (mem_inf.mp c.Z.hzD).2 d.g⟩
+  rw [ASVolI.burnsideJ410_conj_centralizer] at h1 h2
+  refine ⟨h1, h2, ?_, LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_inf.mp c.Z.hzD).2 d.g⟩
   let e : ↥c.s.h.J ≃* ↥(conjugate c.s.h.J d.g) :=
     c.s.h.J.equivMapOfInjective (MulAut.conj d.g⁻¹).toMonoidHom (MulAut.conj d.g⁻¹).injective
   rw [← c.card_J]

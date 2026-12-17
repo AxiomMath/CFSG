@@ -43,7 +43,7 @@ theorem exists_solvTwoComp_of_subnormal_sl23 {X : Type} [Group X] [Finite X] {x 
     exact (Subgroup.map_eq_bot_iff_of_injective K e.injective).mp hKe
   have hW : J'.map π = φ.range := by
     ext w
-    simp [φ, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [φ, Subgroup.mem_map]
   have hWsub : (J'.map π).IsSubnormal :=
     Subgroup.IsSubnormal.map (QuotientGroup.mk'_surjective _) hsub
   have hWe : Nonempty (↥(J'.map π) ≃* SL(2, ZMod 3)) :=

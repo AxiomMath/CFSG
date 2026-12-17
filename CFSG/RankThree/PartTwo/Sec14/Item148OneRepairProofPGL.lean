@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148RankProofPGL
 import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofUni
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepKFacts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +41,7 @@ theorem kf148PGLPi_holds : KF148PGLPi := by
     have hcard : Nat.card (GaloisField p e) = p ^ e := GaloisField.card p e (by omega)
     let eX : ↥X ≃* projectiveSL 3 (GaloisField p e) := φ.trans ψ
     have hZP : Subgroup.center (projectiveSL 3 (GaloisField p e)) = ⊥ :=
-      center_eq_bot_of_mulEquiv148 eX.symm hZX
+      GorensteinWalter.center_eq_bot_of_mulEquiv eX.symm hZX
     obtain ⟨e1⟩ := Item148OneRepair.nonempty_mulEquiv_prod_of_autFacts148 eX
       (Item148OneRepair.autFacts148_linear hp' he hcard hq hZP) hEN hEc hE3 hE27 hcent hz1
       hzE haE ha'
@@ -56,12 +59,12 @@ theorem kf148PGLPi_holds : KF148PGLPi := by
       have h2' : p ^ e = 2 := by
         have := Nat.one_lt_pow (by omega : e ≠ 0) hp'.one_lt
         omega
-      obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp' h2'
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp' h2'
       have := isSolvable_projSU_two
       have hsol : Group.IsSolvable ↥X :=
         Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
       exact Group.IsPerfect.not_isSolvable ↥X hsol
-    have hZP : Subgroup.center (unitaryPSU h 3) = ⊥ := center_eq_bot_of_mulEquiv148 eX.symm hZX
+    have hZP : Subgroup.center (unitaryPSU h 3) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv eX.symm hZX
     obtain ⟨e1⟩ := Item148OneRepair.nonempty_mulEquiv_prod_of_autFacts148 eX
       (Item148OneRepair.autFacts148_unitary h hq hq2 hZP) hEN hEc hE3 hE27 hcent hz1 hzE haE
       ha'

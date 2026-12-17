@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.TwoA7Term
 public import CFSG.GH74.Generic.Sections
 public import CFSG.GH74.GLS.TwoThin.DPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -79,7 +80,7 @@ theorem pumpup_trivial (hK : PumpupTwoA7GH) (hkgh : KGH G) (hG : IsKProperSimple
     omega
   have hGH : GHList (↥L ⧸ center ↥L) := ghList_of_quasisimple hG.1 hG.2.1 hkgh hy2 hL.1
   have hIeqL : (Λ.subgroupOf Y').map (barMk ↥Y') = L :=
-    hK (barQ ↥Y') (pPrimeCore_quotient_eq_bot ↥Y') (isKGroupNative_barQ_centralizer hG hy1) L _
+    hK (barQ ↥Y') (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥Y') (isKGroupNative_barQ_centralizer hG hy1) L _
       (barMk ↥Y' ⟨u, huY⟩) _ hGH hL (orderOf_barMk hso) hsmem hvert.2 hIpc hcov ⟨φ, hφs, hφo⟩
   have hIpsub : ((Λ.subgroupOf Y').map (barMk ↥Y')).IsSubnormal := by
     rw [hIeqL]
@@ -88,7 +89,7 @@ theorem pumpup_trivial (hK : PumpupTwoA7GH) (hkgh : KGH G) (hG : IsKProperSimple
     rw [CatalogueBAlternating.primeCore_two_eq_oddCore
       (G := ↥((Λ.subgroupOf Y').map (barMk ↥Y')))]
     exact OddCore.subnormal_corefree oddCore_barQ _
-      (Components.chain_of_mathlib_subnormal hIpsub)
+      (Open.IsSubnormal.of_mathlib hIpsub)
   have hφinj : Function.Injective φ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     have hle : φ.ker ≤ pPrimeCore 2 ↥((Λ.subgroupOf Y').map (barMk ↥Y')) :=
@@ -98,7 +99,7 @@ theorem pumpup_trivial (hK : PumpupTwoA7GH) (hkgh : KGH G) (hG : IsKProperSimple
   have hφb : Function.Bijective φ := ⟨hφinj, hφs⟩
   obtain ⟨e1⟩ := hat_equiv_subgroupOf hK'Y
   obtain ⟨e2⟩ := hat_equiv_map
-    (Components.mathlib_subnormal_of_chain hK'2.1 Subgroup.IsSubnormal.top)
+    (Open.IsSubnormal.mathlib hK'2.1 Subgroup.IsSubnormal.top)
   let eφ : ↥((Λ.subgroupOf Y').map (barMk ↥Y')) ≃* (↥I ⧸ pPrimeCore 2 ↥I) :=
     MulEquiv.ofBijective φ hφb
   have hR2 : Nonempty ((↥K' ⧸ pPrimeCore 2 ↥K') ≃* (↥I ⧸ pPrimeCore 2 ↥I)) :=
@@ -114,7 +115,7 @@ theorem pumpup_trivial (hK : PumpupTwoA7GH) (hkgh : KGH G) (hG : IsKProperSimple
       rw [Set.mem_singleton_iff.mp hg]
       exact hyq
     have hqX : q ∈ normalizer ((I ⊓ Y' : Subgroup G) : Set G) :=
-      TwoThin.mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
     have hΛq : ∀ a ∈ Λ, q * a * q⁻¹ ∈ Λ := fun a ha =>
       conj_mem_of_unique_isPCompIn hΛpc hΛuniq hqX ha
     have hstar : ∀ (a : G) (ha : a ∈ Λ), barMk ↥Y' (⟨q, hqY⟩ * ⟨a, hΛY ha⟩ * ⟨q, hqY⟩⁻¹) =

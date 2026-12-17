@@ -53,14 +53,11 @@ namespace CFSG.Monster.B.TwoA.Sp8
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B CFSG.Monster.B.Short CFSG.Monster.B.TwoA
   CFSG.Monster.B.Co2 CFSG.Monster.B.TwoA.Co2Inv
 
-theorem altCheck : ∀ v : V8, ∑ i, ∑ j, v i * gram0 i j * v j = 0 :=
-  Certificates.certificate3077
-
 theorem b0_isAlt : b0.IsAlt := fun v => by
   rw [b0, Matrix.toBilin'_apply]
-  exact altCheck v
+  exact Certificates.certificate3077 v
 
-theorem natCard_Sp : Nat.card (LinearMap.BilinForm.isometryGroup b0) =
+theorem natCard_Sp : Nat.card (LinearMap.isometryGroup b0) =
     47377612800 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 4 b0 b0_isAlt
     b0_nondegenerate finrank_V8, Nat.card_zmod]
@@ -70,13 +67,13 @@ theorem aEquiv_e0 :
     (aEquiv (Multiplicative.ofAdd e0) : Dfull) = xhat := aEquiv_single 0
 
 theorem closure_xGenL_le_Sp :
-    Subgroup.closure (Set.range xGenL) ≤ LinearMap.BilinForm.isometryGroup b0 := by
+    Subgroup.closure (Set.range xGenL) ≤ LinearMap.isometryGroup b0 := by
   rw [Subgroup.closure_le]
   rintro _ ⟨k, rfl⟩
   exact xGenL_mem_isometryGroup k
 
 theorem orbit_Sp_e0 :
-    MulAction.orbit (LinearMap.BilinForm.isometryGroup b0) e0 = {v : V8 | v ≠ 0} := by
+    MulAction.orbit (LinearMap.isometryGroup b0) e0 = {v : V8 | v ≠ 0} := by
   ext v
   constructor
   · rintro ⟨g, rfl⟩
@@ -89,9 +86,9 @@ theorem orbit_Sp_e0 :
 
 theorem natCard_SpX :
     Nat.card SpX = 185794560 := by
-  have hi := MulAction.index_stabilizer (LinearMap.BilinForm.isometryGroup b0) e0
-  have hc := (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup b0) e0).card_mul_index
-  have hi' : (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup b0) e0).index = 255 :=
+  have hi := MulAction.index_stabilizer (LinearMap.isometryGroup b0) e0
+  have hc := (MulAction.stabilizer (LinearMap.isometryGroup b0) e0).card_mul_index
+  have hi' : (MulAction.stabilizer (LinearMap.isometryGroup b0) e0).index = 255 :=
     hi.trans ((congrArg Set.ncard orbit_Sp_e0).trans ncard_nonzero)
   refine (congrArg (fun H : Subgroup (V8 ≃ₗ[ZMod 2] V8) => Nat.card H) SpX_eq_map).trans ?_
   refine (Subgroup.card_map_of_injective (Subgroup.subtype_injective _)).trans ?_
@@ -99,10 +96,6 @@ theorem natCard_SpX :
 
 theorem H1_le_Xgrp :
     H1 ≤ Xgrp := fun _ h => Subgroup.subset_closure (Set.mem_insert_of_mem _ h)
-
-theorem conjImage_X_le_Sp :
-    (Xgrp.subgroupOf NA8).map conjHom ≤ LinearMap.BilinForm.isometryGroup b0 :=
-  conjImage_X_le
 
 theorem conjHom_e0_of_mem_Jhat
     {n : NA8} (hn : (n : Dfull) ∈ Jhat) : conjHom n e0 = e0 := by
@@ -113,7 +106,7 @@ theorem conjImage_H1_le :
     (H1.subgroupOf NA8).map conjHom ≤ SpX := by
   rintro _ ⟨n, hn, rfl⟩
   have hn' : (n : Dfull) ∈ H1 := Subgroup.mem_subgroupOf.1 hn
-  exact mem_SpX.2 ⟨conjImage_X_le_Sp ⟨n, Subgroup.mem_subgroupOf.2 (H1_le_Xgrp hn'), rfl⟩,
+  exact mem_SpX.2 ⟨CFSG.Monster.B.TwoA.Sp8.conjImage_X_le ⟨n, Subgroup.mem_subgroupOf.2 (H1_le_Xgrp hn'), rfl⟩,
     conjHom_e0_of_mem_Jhat (H1_le_Jhat hn')⟩
 
 @[expose] def piH1 : H1 →* Cr :=
@@ -132,7 +125,7 @@ theorem piH1_surjective :
   exact ⟨⟨j, hH⟩, Subtype.ext hj⟩
 
 @[expose] def sigH1 :
-    H1 →* LinearMap.BilinForm.isometryGroup bZ := resZ.comp piH1
+    H1 →* LinearMap.isometryGroup bZ := resZ.comp piH1
 
 theorem sigH1_surjective :
     Function.Surjective sigH1 :=
@@ -208,9 +201,9 @@ theorem Ehat_le_ker_sigH1
 
 theorem natCard_range_rhoH1 :
     Nat.card rhoH1.range = Nat.card (rhoH1.domRestrict sigH1.ker).range * 1451520 := by
-  have h1 := natCard_ker_mul_range rhoH1
-  have h2 := natCard_ker_mul_range sigH1
-  have h3 := natCard_ker_mul_range (rhoH1.domRestrict sigH1.ker)
+  have h1 := Subgroup.card_ker_mul_card_range rhoH1
+  have h2 := Subgroup.card_ker_mul_card_range sigH1
+  have h3 := Subgroup.card_ker_mul_card_range (rhoH1.domRestrict sigH1.ker)
   have hk : Nat.card (rhoH1.domRestrict sigH1.ker).ker = Nat.card rhoH1.ker :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe ker_rhoH1_le).toEquiv
   have h2' : Nat.card sigH1.ker * 1451520 = Nat.card H1 :=

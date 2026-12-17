@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.Extend
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.DualData
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
 
 public noncomputable section
 
@@ -24,20 +25,20 @@ theorem units_map_entrywiseHom_baseChangeGL (ι : R →+* S) (σ : R →+* R) (�
     Units.map (entrywiseHom σt) (baseChangeGL ι w) =
       baseChangeGL ι (Units.map (entrywiseHom σ) w) := by
   have e : σt.comp ι = ι.comp σ := RingHom.ext h
-  simp only [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, e]
+  simp only [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, e]
 
 theorem units_map_entrywiseHom_baseChangeGL_fix (ι : R →+* S) (F : S →+* S)
     (h : ∀ x, F (ι x) = ι x) (w : ModGL Tag.D4 R) :
     Units.map (entrywiseHom F) (baseChangeGL ι w) = baseChangeGL ι w := by
   have e : F.comp ι = ι := RingHom.ext h
-  simp only [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, e]
+  simp only [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, e]
 
 theorem units_map_entrywiseHom_comm (F G : S →+* S) (h : ∀ y, F (G y) = G (F y))
     (w : ModGL Tag.D4 S) :
     Units.map (entrywiseHom F) (Units.map (entrywiseHom G) w) =
       Units.map (entrywiseHom G) (Units.map (entrywiseHom F) w) := by
   have e : F.comp G = G.comp F := RingHom.ext h
-  simp only [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, e]
+  simp only [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, e]
 
 end Entrywise
 
@@ -58,7 +59,7 @@ theorem coe_ext_conjNormal (c : adjointGroup Tag.D4 K) (b : Fin Tag.D4.rank → 
         Units.map (entrywiseHom σt.toRingHom) (w : ModGL Tag.D4 K₃) *
           (baseChangeGL ι ((c : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 b))⁻¹ := by
   rw [coe_conjNormal]
-  simp only [map_mul, baseChangeGL_rootDiagUnit, coe_baseChangeAdj]
+  simp only [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, coe_baseChangeAdj]
 
 theorem coe_ext_graphNormal (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ)
     (Fr : K₃ ≃+* K₃) (w : adjointGroup Tag.D4 K₃) :
@@ -69,7 +70,7 @@ theorem coe_ext_graphNormal (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank →
         Units.map (entrywiseHom Fr.toRingHom) (w : ModGL Tag.D4 K₃) *
           (baseChangeGL ι ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a * d4P K))⁻¹ := by
   rw [coe_graphNormal]
-  simp only [map_mul, baseChangeGL_rootDiagUnit, coe_baseChangeAdj, graphType_baseChangeGL_d4P]
+  simp only [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, coe_baseChangeAdj, DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
 
 theorem ext_apply_baseChange (c : adjointGroup Tag.D4 K) (b : Fin Tag.D4.rank → Kˣ)
     (σ : K ≃+* K) (σt : K₃ ≃+* K₃) (hσt : ∀ x, σt (ι x) = ι (σ x)) (u : adjointGroup Tag.D4 K) :
@@ -79,7 +80,7 @@ theorem ext_apply_baseChange (c : adjointGroup Tag.D4 K) (b : Fin Tag.D4.rank �
       baseChangeAdj ι ((MulAut.conj c * exactNormalAut Tag.D4 K b σ 0) u) := by
   apply Subtype.ext
   rw [coe_ext_conjNormal, coe_baseChangeAdj, coe_baseChangeAdj, coe_conjNormal]
-  simp only [map_mul, map_inv, baseChangeGL_rootDiagUnit,
+  simp only [map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
     units_map_entrywiseHom_baseChangeGL ι σ.toRingHom σt.toRingHom hσt]
 
 theorem ext_commute_entrywise (c : adjointGroup Tag.D4 K) (b : Fin Tag.D4.rank → Kˣ)

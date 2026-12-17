@@ -88,7 +88,7 @@ private theorem l48nA_psl2 {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
   rw [hcard] at hbound
   nlinarith [hbound, hp.two_le]
 
-private theorem l48nA_general {R : Type} [Group R] {n : ℕ} (hn : 2 ≤ n)
+public theorem l48nA_general {R : Type} [Group R] {n : ℕ} (hn : 2 ≤ n)
     (hR : GGHasLabel (⟨.A, 1, n⟩ : LargeEvenLabel) R) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (E : Subgroup (MulAut R)) (hE : IsElemAbelian p E) :
     Nat.card E ≤ p ^ 2 ∧
@@ -124,13 +124,6 @@ private theorem l48nA_general {R : Type} [Group R] {n : ℕ} (hn : 2 ≤ n)
   apply hφout
   rw [← hψeq', ← CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e]
   exact ⟨ψ, hψin, rfl⟩
-
-theorem ggRankOne_aut_rank {R : Type} [Group R] {n : ℕ} (hn : 2 ≤ n)
-    (hR : GGHasLabel (⟨.A, 1, n⟩ : LargeEvenLabel) R) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (E : Subgroup (MulAut R)) (hE : IsElemAbelian p E) :
-    Nat.card E ≤ p ^ 2 ∧
-      (Nat.card E = p ^ 2 → ∃ φ ∈ E, ¬ ∃ y : R, ∀ r : R, φ r = y * r * y⁻¹) :=
-  l48nA_general hn hR hp hp2 E hE
 
 end CFSG.StandardType
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +50,7 @@ theorem element_coordinates (n : ℕ) (hn : 3 ≤ n) (g : SemidihedralGroup n) :
         Multiplicative.ofAdd (rotationReduction n hn
           (coordinateEquiv n hn (element n hn j f)).1)
     rw [coordinateEquiv_element, coordinateEquiv_element]
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [element_rotation_mul, coordinateEquiv_element, map_add]
       rfl
     · rw [element_reflection_mul, coordinateEquiv_element, map_add, map_mul,
@@ -180,9 +181,6 @@ theorem odd_reflection_mem (n : ℕ) (hn : 3 ≤ n)
   rw [← he]
   exact H.mul_mem (H.pow_mem hH _) hRS
 
-theorem mixedParity_zero_iff (a e : ZMod 2) : a + e = 0 ↔ a = e := by
-  exact (show ∀ a e : ZMod 2, a + e = 0 ↔ a = e by decide) a e
-
 theorem mixedParityHom_ker (n : ℕ) (hn : 3 ≤ n) :
     (mixedParityHom n hn).ker = quaternionSubgroup n := by
   apply le_antisymm
@@ -193,7 +191,7 @@ theorem mixedParityHom_ker (n : ℕ) (hn : 3 ≤ n) :
     have hp : rotationReduction n hn i = e := (mixedParity_zero_iff _ _).mp hg
     have hi : i.val % 2 = e.val := by
       simpa only [rotationReduction_val] using congrArg ZMod.val hp
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exact even_rotation_mem n hn (quaternionSubgroup n)
         (r_sq_mem_quaternionSubgroup n) i (by simpa using hi)
     · exact odd_reflection_mem n hn (quaternionSubgroup n)

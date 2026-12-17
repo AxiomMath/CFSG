@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.GL4Elt
 public import Certificates.Data.GL4Sub
 public import CFSG.Certificates.Kernel.Misc.GL4CodeSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
 
 public section
 
@@ -40,14 +41,14 @@ theorem pow4F_eq_id4 {g : GL4} {n : ℕ} : pow4F (enc4 g) n = id4 ↔ g ^ n = 1 
 
 theorem ordDiv_iff (g : GL4) (n : ℕ) : ordDiv (enc4 g) n = true ↔ g ≠ 1 ∧ g ^ n = 1 := by
   unfold ordDiv
-  rw [andB_iff, notB_iff, beq_iff, beq_iff, enc4_eq_id4, pow4F_eq_id4]
+  rw [andB_iff, notB_iff, beq_eq_true, beq_eq_true, enc4_eq_id4, pow4F_eq_id4]
 
 theorem exists_of_invOK {c : ℕ} (h : invOK c = true) : ∃ g : GL4, enc4 g = c := by
   unfold invOK at h
   obtain ⟨hc, hi⟩ := andB_iff.1 h
   have hc' := Nat.blt_eq.mp hc
   have hm : ofCode c * ofCode (inv4F c) = 1 := by
-    rw [← mul4F_ofCode, beq_iff.1 hi, ofCode_id4]
+    rw [← mul4F_ofCode, beq_eq_true.1 hi, ofCode_id4]
   refine ⟨⟨ofCode c, ofCode (inv4F c), hm, mul_eq_one_comm.mp hm⟩, ?_⟩
   exact code4_ofCode hc'
 
@@ -120,7 +121,7 @@ theorem sg_exact (l : List ℕ) (hl : ∀ c ∈ l, invOK c = true) {G E PA SG CT
 theorem inL_iff (E : ℕ → ℕ) (N c : ℕ) : inL E N c = true ↔ ∃ k < N, E k = c := by
   unfold inL
   rw [anyN_iff]
-  simp only [beq_iff]
+  simp only [beq_eq_true]
 
 theorem sorted_facts {N : ℕ} {E SG : ℕ → ℕ} (hs : ∀ i < N, sortAt N E SG i = true) :
     (∀ a b, a ≤ b → b < N → E (SG a) ≤ E (SG b)) ∧ ∀ k < N, ∃ a < N, SG a = k := by
@@ -154,7 +155,7 @@ theorem sorted_facts {N : ℕ} {E SG : ℕ → ℕ} (hs : ∀ i < N, sortAt N E 
 theorem outK_sound {N c : ℕ} {E SG : ℕ → ℕ} (hs : ∀ i < N, sortAt N E SG i = true)
     (h : outK E SG N c = true) : ∀ k < N, E k ≠ c := by
   unfold outK brK at h
-  rw [letB_eq] at h
+  rw [E6Std.letB_eq'] at h
   obtain ⟨hq, h⟩ := andB_iff.1 h
   obtain ⟨hlo, hhi⟩ := andB_iff.1 h
   generalize posK E SG N c = q at hq hlo hhi
@@ -164,13 +165,13 @@ theorem outK_sound {N c : ℕ} {E SG : ℕ → ℕ} (hs : ∀ i < N, sortAt N E 
   obtain ⟨a, ha, rfl⟩ := hsurj k hk
   rcases Nat.lt_or_ge a q with h1 | h1
   · rcases orB_iff.1 hlo with h0 | h0
-    · have h0' : q = 0 := beq_iff.1 h0
+    · have h0' : q = 0 := beq_eq_true.1 h0
       omega
     · have h2 : E (SG (q - 1)) < c := Nat.blt_eq.mp h0
       have := hmono a (q - 1) (by omega) (by omega)
       omega
   · rcases orB_iff.1 hhi with h0 | h0
-    · have h0' : q = N := beq_iff.1 h0
+    · have h0' : q = N := beq_eq_true.1 h0
       omega
     · have := hmono q a h1 ha
       have h2 : c < E (SG q) := Nat.blt_eq.mp h0
@@ -196,12 +197,12 @@ theorem mem_normalizer_of_conj {H : Subgroup GL4} (x : GL4) (hx : ∀ h ∈ H, x
 
 theorem memN_iff' (x : ℕ) (l : List ℕ) : CFSG.KC.Misc.memN x l = true ↔ x ∈ l := by
   unfold CFSG.KC.Misc.memN
-  rw [letB_eq]
+  rw [E6Std.letB_eq']
   induction l with
   | nil => simp
   | cons z t ih =>
     change orB (Nat.beq x z) _ = true ↔ _
-    rw [orB_iff, beq_iff, ih, List.mem_cons]
+    rw [orB_iff, beq_eq_true, ih, List.mem_cons]
 
 def colM (v : Vec4) : Mat4 := Matrix.of fun i j => if j = 0 then v i else 0
 
@@ -221,8 +222,6 @@ theorem colC_ofCode : ∀ u < 16, ofCode (colC u) = colM (vecOfCode u) := by
   decide +kernel
 
 theorem colC_lt : ∀ u < 16, colC u < 65536 := by decide +kernel
-
-theorem vec_surj : ∀ v : Vec4, ∃ u < 16, vecOfCode u = v := by decide +kernel
 
 theorem vec_inj : ∀ a < 16, ∀ b < 16, vecOfCode a = vecOfCode b → a = b := by decide +kernel
 

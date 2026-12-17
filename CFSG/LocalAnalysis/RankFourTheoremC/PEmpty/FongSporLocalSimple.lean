@@ -256,11 +256,6 @@ theorem simpleGroup_of_cert {G : Type*} [Group G] (h1 h2 : G) (n : ℕ) (hn : 0 
       hnc hnab,
     splCert_not_comm _ h1 h2 hK1 hK2 hnab, hmem⟩
 
-theorem three_dvd_card_of_orderOf_three {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ H) (h3 : orderOf g = 3) : 3 ∣ Nat.card H := by
-  have h := orderOf_dvd_natCard (⟨g, hg⟩ : H)
-  rwa [Subgroup.orderOf_mk, h3] at h
-
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 
 end

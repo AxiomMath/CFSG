@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbCbLab
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAw
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltEnd
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbApi
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -53,36 +56,6 @@ theorem CbtLift.nonempty [Finite V] (C : CbtY Y m) (hm : 7 ≤ m) (hodd : Odd m)
   obtain ⟨j, hinj, hab, hsurj, hjθ⟩ := cbtExists_label hm C.θ hX.Y_le D.θ D.hab D.hstab
   exact ⟨⟨D, hX.Y_le, j, hinj, fun r => (hab r).1, fun r => (hab r).2, hsurj, hjθ⟩⟩
 
-theorem cbtPow_odd {M : Type*} [Monoid M] {w : M} (hw : w * w = 1) {n : ℕ} (hn : Odd n) :
-    w ^ n = w := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, sq, hw, one_pow, one_mul]
-
-theorem cbtExists_alt_perm {n : ℕ} (hn : 7 ≤ n) {F : Finset (Fin n)} (hF : F.card ≤ 3)
-    {i j : Fin n} (hi : i ∉ F) (hj : j ∉ F) :
-    ∃ σ : alternatingGroup (Fin n), (∀ f ∈ F, (σ : Equiv.Perm (Fin n)) f = f) ∧
-      (σ : Equiv.Perm (Fin n)) i = j := by
-  classical
-  by_cases hij : i = j
-  · exact ⟨1, fun f _ => rfl, hij⟩
-  have hcard : 1 < (insert i (insert j F))ᶜ.card := by
-    rw [Finset.card_compl, Fintype.card_fin]
-    have h1 := Finset.card_insert_le i (insert j F)
-    have h2 := Finset.card_insert_le j F
-    omega
-  obtain ⟨l, hl, n', hn', hln⟩ := Finset.one_lt_card.mp hcard
-  simp only [Finset.mem_compl, Finset.mem_insert, not_or] at hl hn'
-  refine ⟨⟨Equiv.swap i j * Equiv.swap l n', ?_⟩, fun f hf => ?_, ?_⟩
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, hij, hln]
-  · have hfi : f ≠ i := fun h => hi (h ▸ hf)
-    have hfj : f ≠ j := fun h => hj (h ▸ hf)
-    have hfl : f ≠ l := fun h => hl.2.2 (h ▸ hf)
-    have hfn : f ≠ n' := fun h => hn'.2.2 (h ▸ hf)
-    show (Equiv.swap i j) ((Equiv.swap l n') f) = f
-    rw [Equiv.swap_apply_of_ne_of_ne hfl hfn, Equiv.swap_apply_of_ne_of_ne hfi hfj]
-  · show (Equiv.swap i j) ((Equiv.swap l n') i) = j
-    rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hl.1) (Ne.symm hn'.1), Equiv.swap_apply_left]
-
 namespace CbtLift
 
 variable {C : CbtY Y m} {t : MulAut V} {X : Subgroup (MulAut V)} (L : CbtLift C t X)
@@ -119,22 +92,9 @@ theorem prod_w [Finite V] (hm : 7 ≤ m) (hodd : Odd m) : ∏ p : Fin (m + 2), L
   rw [(L.D.split hm hodd).2] at h2
   exact h2
 
-theorem exists_third (hm : 3 ≤ m) (r r' : Fin m) : ∃ s : Fin m, s ≠ r ∧ s ≠ r' := by
-  by_contra hcon
-  push Not at hcon
-  have h1 : (Finset.univ : Finset (Fin m)) ⊆ {r, r'} := by
-    intro s _
-    by_cases hs : s = r
-    · simp [hs]
-    · simp [hcon s hs]
-  have h2 := Finset.card_le_card h1
-  rw [Finset.card_univ, Fintype.card_fin] at h2
-  have h3 := Finset.card_le_two (a := r) (b := r')
-  omega
-
 theorem pair_mem [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hm : 7 ≤ m) {r r' : Fin m} (hrr : r ≠ r') :
     L.D.w (L.j r') * L.D.w (L.j r) ∈ commV Y := by
-  obtain ⟨s, hsr, hsr'⟩ := exists_third (by omega) r r'
+  obtain ⟨s, hsr, hsr'⟩ := exists_ne_ne (by omega) r r'
   let σ : alternatingGroup (Fin m) := ⟨swap r r' * swap r' s, by
     rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap hrr,
       Equiv.Perm.sign_swap (Ne.symm hsr')]
@@ -232,7 +192,7 @@ theorem eps_ne_one [Finite V] (hm : 7 ≤ m) (r : Fin m) : L.eps r ≠ 1 := by
   have hjF : L.j r' ∉ ({L.j r, L.D.a} : Finset (Fin (m + 2))) := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun h' => hr' (L.hjinj h'), L.hja r'⟩
-  obtain ⟨σ, hσF, hσ⟩ := cbtExists_alt_perm (n := m + 2) (by omega) (F := {L.j r, L.D.a})
+  obtain ⟨σ, hσF, hσ⟩ := cbtExists_alt_perm (m := m + 2) (by omega) (F := {L.j r, L.D.a})
     (by
       have := Finset.card_le_two (a := L.j r) (b := L.D.a)
       omega) hbF hjF

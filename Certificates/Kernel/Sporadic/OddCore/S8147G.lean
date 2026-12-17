@@ -11,6 +11,8 @@ public import Certificates.Kernel.Sporadic.OddCore.S8147Rnd5
 public import Certificates.Kernel.Sporadic.OddCore.S2301Final
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Init.Core
 
 public section
 
@@ -40,8 +42,8 @@ theorem rnd_facts {T k : Nat} (h : rnd T k = true) :
     tabOK 1782 (K (k - 1)) (X (k - 1)) (Q (k - 1)) = true ∧ ordOK 1782 (Q (k - 1)) (O (k - 1)) = true ∧
       roundOK 1782 (X (k - 1)) (Q (k - 1)) (X k) (Q k) T (O (k - 1)) CFSG.KD.S2301.W = true := by
   unfold rnd at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h3⟩ := CFSG.KC.Pack.band_iff.1 h2
+  obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
+  obtain ⟨h2, h3⟩ := CFSG.band_true.1 h2
   exact ⟨h1, h2, h3⟩
 
 theorem round_eq {i k : Nat}
@@ -127,7 +129,7 @@ theorem stage_eq {i : Nat}
   | s + 1, hs => by
     have h := blocks hi hs
     rw [blkB, CFSG.KC.Pack.strictB_eq] at h
-    obtain ⟨hind, hr⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨hind, hr⟩ := CFSG.band_true.1 h
     rw [suzFiveStage, stage_eq hi s (by omega)]
     have e := ind_eq hind
     have e1 : Nat.add (stageIdx i s) (nat_lit 1) - 1 = stageIdx i s := by
@@ -141,7 +143,7 @@ theorem stage_eq {i : Nat}
 
 theorem classCount_col {k p : Nat} (htab : tabOK 1782 (K k) (X k) (Q k) = true) (hp : p < 1782) :
     classCount (col k) p = cellCntK 1782 (Q k) (rk (Q k) p) := by
-  rw [classCount, cellCntK_eq, ← CFSG.Sporadic.FischerOddCore.card_fin_subtype_eq_countP,
+  rw [classCount, cellCntK_eq, ← CFSG.card_fin_subtype_eq_countP',
     ← Nat.card_eq_finsetCard]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun w => ?_)
   rw [beq_iff_eq, ← colOf_eq_iff (X := X k) htab w.2 hp]
@@ -151,7 +153,7 @@ theorem classCount_col {k p : Nat} (htab : tabOK 1782 (K k) (X k) (Q k) = true) 
 theorem nodup_of_injOK {k : Nat} (h : injOK 1782 (X k) (Q k) (O k) = true) :
     ((col k).toList.take 1782).Nodup := by
   unfold injOK at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
   have hlt : ∀ i < 1782, rg (O k) i < 1782 := fun i hi =>
     Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h1 i hi)
   have hinj := inj_of_order (c := col k) hlt fun i hi => by
@@ -185,7 +187,7 @@ theorem graphCheck {i : Nat}
     rw [decide_eq_true_eq, stage_eq hi s (by rw [← hlen]; omega)]
     have h := CFSG.KC.Pack.allN_spec (Cell.all i hi) s (by rw [← hlen]; exact hs)
     rw [CFSG.KC.Pack.strictB_eq] at h
-    obtain ⟨htab, hle⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨htab, hle⟩ := CFSG.band_true.1 h
     have hp := point_lt i hi s (by rw [← hlen]; exact hs)
     change classCount (col (stageIdx i s)) (point i s) ≤ bound i s
     rw [classCount_col htab hp]

@@ -74,15 +74,6 @@ theorem spEnd_orbitEquiv (x : StatedSp r K) {O : Set K[X]} {h : K[X]}
     LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) : Module.End K _) v = _
   rw [this]
 
-theorem exists_finset_card_four_of_card {E : Type*} [Finite E] (h : 4 ≤ Nat.card E) :
-    ∃ s : Finset E, s.card = 4 := by
-  have := Fintype.ofFinite E
-  have h4 : 4 ≤ (Finset.univ : Finset E).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact h
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq h4
-  exact ⟨s, hs⟩
-
 theorem spBlockFacts_of_spPaired {ℓ f p : ℕ} (hp5 : 5 ≤ p) (hq : 2 ≤ ℓ ^ f) {x : StatedSp r K}
     {h : primaryFactors (spEnd x)} (hP : SpPairedBlock ℓ f p x h) :
     SpBlockFacts (spForm r K) (spLin r K x) h := by
@@ -97,7 +88,7 @@ theorem spBlockFacts_of_spPaired {ℓ f p : ℕ} (hp5 : 5 ≤ p) (hq : 2 ≤ ℓ
       rw [hP.card_field]
       omega
     have : Finite (AdjoinRoot (h : K[X])) := Nat.finite_of_card_ne_zero (by omega)
-    exact exists_finset_card_four_of_card hcard
+    exact exists_finset_card_four_of_le hcard
 
 theorem spBlockFacts_of_spSelfDual {ℓ f p : ℕ} (hp5 : 5 ≤ p) (hq : 2 ≤ ℓ ^ f) {x : StatedSp r K}
     {h : primaryFactors (spEnd x)} (hself : reciprocalPolynomial (h : K[X]) = h)

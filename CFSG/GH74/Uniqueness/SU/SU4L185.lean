@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU4L183
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -36,9 +37,9 @@ theorem normalizer_le_of_isFour {S : Sylow 2 G} {U M : Subgroup G} (h : Hyp184Co
     by_contra hcon
     push Not at hcon
     exact hb E (isIsolatedVertex_iff.mpr ⟨hE, hcon⟩)
-  have hFel : Open.IsElemAbelian 2 (E ⊔ E') := SU1.IsElemAbelian.sup hE.2.1 hE'4.2.1 hc
+  have hFel : Open.IsElemAbelian 2 (E ⊔ E') := Open.IsElemAbelian.sup_of_commute hE.2.1 hE'4.2.1 hc
   have hFM : E ⊔ E' ≤ M := sup_le hE.1 hE'4.1
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hFel
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hFel
   have hFp : IsPGroup 2 ↥(E ⊔ E') := IsPGroup.of_card hk
   have hFcard : 2 ^ 3 ≤ Nat.card ↥(E ⊔ E') :=
     (SU1.sup_isElemAbelian_card Nat.prime_two hE.2.1 hE.2.2 hE'4.2.1 hE'4.2.2 hne.symm hc).2
@@ -55,7 +56,7 @@ theorem normalizer_le_of_isFour {S : Sylow 2 G} {U M : Subgroup G} (h : Hyp184Co
   have hF''C : conjSub m⁻¹ (E ⊔ E') ≤ centralizer ((conjSub m⁻¹ E : Subgroup G) : Set G) := by
     have h1 : E ⊔ E' ≤ centralizer (E : Set G) := fun f hf =>
       Subgroup.mem_centralizer_iff.mpr (fun e he =>
-        (SU1.isElemAbelian_iff.mp hFel).1 e (Subgroup.mem_sup_left he) f hf)
+        (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hFel).1 e (Subgroup.mem_sup_left he) f hf)
     have := conjSub_mono (g := m⁻¹) h1
     rwa [conjSub_centralizer] at this
   have hC3 : 3 ≤ Open.pRank 2

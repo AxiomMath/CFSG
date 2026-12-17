@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B4Models
 public import CFSG.Quasithin.EmptyFaithful.S153EB6A
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -97,7 +99,7 @@ theorem exists_stated_of_cube {K : Type} [Field K] [Finite K] (hK : Nat.card K =
   have hdet : M.det = 1 := by
     have h1 := congrArg Matrix.det hMM
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_one] at h1
-    rcases card_two_cases hK M.det with h | h
+    rcases eq_zero_or_one_of_card_two hK M.det with h | h
     · rw [h] at h1; simp at h1
     · exact h
   refine ⟨⟨γ0, Subgroup.subset_closure hdet⟩, ?_, ?_⟩
@@ -113,13 +115,13 @@ theorem natSL_fix {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (n : ℕ
     (m : Multiplicative (Fin n → K)) :
     ∃ γ : ↥(StatedSL n K), γ ^ 3 = 1 ∧ natAct (StatedSL n K) γ m = m ∧
       ∃ m', natAct (StatedSL n K) γ m' ≠ m' := by
-  have h2 := two_eq_zero_of_card_two hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   obtain ⟨g, ginv, hgi, hig, j, k, hjk, hgj, hgk⟩ : ∃ (g ginv : (Fin n → K) →ₗ[K] (Fin n → K)),
       (∀ v, ginv (g v) = v) ∧ (∀ v, g (ginv v) = v) ∧
       ∃ j k : Fin n, j ≠ k ∧ g (Multiplicative.toAdd m) j = 0 ∧ g (Multiplicative.toAdd m) k = 0 := by
     by_cases hm : ∃ i, Multiplicative.toAdd m i ≠ 0
     · obtain ⟨i, hi⟩ := hm
-      have hi1 : Multiplicative.toAdd m i = 1 := (card_two_cases hK _).resolve_left hi
+      have hi1 : Multiplicative.toAdd m i = 1 := (eq_zero_or_one_of_card_two hK _).resolve_left hi
       obtain ⟨j, k, hjk, hji, hki⟩ : ∃ j k : Fin n, j ≠ k ∧ j ≠ i ∧ k ≠ i := by
         have hc : 1 < (Finset.univ.erase i).card := by
           rw [Finset.card_erase_of_mem (Finset.mem_univ i)]

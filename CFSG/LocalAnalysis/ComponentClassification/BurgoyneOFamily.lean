@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOCore
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -71,10 +72,6 @@ theorem famMat_gram (R : Matrix (Fin d) (Fin d) K) (hab : a + b = d)
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
   ring
 
-theorem dotProduct_transpose_mul_mul (H M : Matrix (Fin d) (Fin d) K) (x : Fin d → K) :
-    x ⬝ᵥ (Hᵀ * M * H) *ᵥ x = (H *ᵥ x) ⬝ᵥ M *ᵥ (H *ᵥ x) := by
-  rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
-
 theorem exists_transport_of_family (h2 : (2 : K) ≠ 0) {R : GL (Fin d) K}
     {A : GL (Fin d) K} (hA : A ∈ matrixIsometries (oQ R)) (hab : a + b = d)
     (c : Fin a ⊕ Fin b → Fin d → K)
@@ -106,7 +103,7 @@ theorem exists_transport_of_family (h2 : (2 : K) ≠ 0) {R : GL (Fin d) K}
   have hS : ∀ v, oQ (diagGL hw) (((Hg⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ v) =
       ((1 : Kˣ) : K) * oQ R v := by
     intro v
-    rw [oQ_apply, oQ_apply, coe_diagGL, ← hgram, dotProduct_transpose_mul_mul, mulVec_mulVec,
+    rw [oQ_apply, oQ_apply, coe_diagGL, ← hgram, quad_congr, mulVec_mulVec,
       hHHi, one_mulVec, Units.val_one, one_mul]
   refine ⟨hw, Hg⁻¹, hS, ?_⟩
   have hAH : (A : Matrix (Fin d) (Fin d) K) * H = H * signMat K (famJ hab) := by

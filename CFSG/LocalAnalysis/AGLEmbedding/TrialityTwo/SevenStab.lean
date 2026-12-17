@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenFixed
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,7 +22,7 @@ theorem apply_eq_of_map_span_eq (hK : Nat.card K = 2) (σ : V ≃ₗ[K] V) {w : 
   have hmem : σ w ∈ Submodule.span K {w} :=
     h ▸ Submodule.mem_map_of_mem (Submodule.mem_span_singleton_self w)
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
   · rw [zero_smul, eq_comm, LinearEquiv.map_eq_zero_iff] at hc
     exact absurd hc hw
   · rw [← hc, one_smul]
@@ -148,9 +150,9 @@ theorem forall_map_eq_iff (σ : V ≃ₗ[K] V) :
     · rw [← sup_inf_sup_spU₂ h7 h2 F, Submodule.map_inf _ hinj, h _ m₂₁, h _ m₂₂]
   · rintro ⟨e₁, e₂, hU₁, hU₂⟩ W ⟨hW, hWt⟩
     have hs₁ : (Submodule.span K {F.w₁}).map (σ : V →ₗ[K] V) = Submodule.span K {F.w₁} := by
-      rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, e₁]
+      rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, e₁]
     have hs₂ : (Submodule.span K {F.w₂}).map (σ : V →ₗ[K] V) = Submodule.span K {F.w₂} := by
-      rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, e₂]
+      rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, e₂]
     rcases hW with ⟨h1, hs⟩ | ⟨h4, hs⟩
     · rcases eq_span_of_fixed_point hK h7 ht hQt hB hV F h1 hs hWt with rfl | rfl
       · exact hs₁

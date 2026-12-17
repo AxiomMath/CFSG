@@ -92,18 +92,10 @@ theorem glMat_wordElt
   rw [CFSG.Monster.Existence.StdOdd.CertNative.wordMat, toMat_wordMat_foldl w hw, toMat_one,
     one_mul]
 
-theorem permLattice_cert_aux : ∀ j < 72,
-    List.ofFn (permLattice TwistTag.E6.perm (e6Certificate.root j)) =
-    List.ofFn (e6Certificate.root (gamTable.getD j 0)) :=
-  Certificates.certificate16038.1
-
 theorem permLattice_cert (j : ℕ) (hj : j < 72) :
     permLattice TwistTag.E6.perm (e6Certificate.root j) =
       e6Certificate.root (gamTable.getD j 0) :=
-  List.ofFn_injective (permLattice_cert_aux j hj)
-
-theorem gamTable_lt : ∀ j < 72, gamTable.getD j 0 < 72 :=
-  Certificates.certificate16038.2
+  List.ofFn_injective (CertificateChecks.Batch16038.permLattice_cert_aux_0 j hj)
 
 theorem barHom_ofBits (c0 c1 : Bool) : barHom (ofBits c0 c1) = ofBits (xor c0 c1) c1 := by
   rw [barHom_apply, bar, ofBits_sq]
@@ -151,7 +143,7 @@ theorem wordElt_mem_stdGroup
       l.1 < 72 := by
     intro l hl
     obtain ⟨l', hl', rfl⟩ := List.mem_map.1 hl
-    exact gamTable_lt l'.1 (hw l' hl')
+    exact CertificateChecks.Batch16038.gamTable_lt_1 l'.1 (hw l' hl')
   rw [twistF_wordElt w hw]
   refine glMat_injective ?_
   rw [glMat_wordElt _ hw', glMat_wordElt w hw]

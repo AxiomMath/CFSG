@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.FixBar
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.EvenCentre
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,26 +17,6 @@ open scoped commutatorElement
 section Levi
 
 variable {Y : Type*} [Group Y] {L J : Subgroup Y}
-
-theorem exists_mul_of_mem_sup_commute {A B : Subgroup Y}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup Y :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
 
 theorem mk_eq_one_iff_mem_centralizer {j : Y} (hj : j ∈ L) :
     (QuotientGroup.mk ⟨j, hj⟩ : ↥L ⧸ Subgroup.center ↥L) = 1 ↔
@@ -257,7 +239,7 @@ theorem perfect_cent_trivial_one {x : Y} {l : ↥L} {c : Y}
     intro h hh
     rw [Set.mem_singleton_iff] at hh
     subst hh
-    have h1 := commutator_commutator_eq_one_of_central (hcentral a ha) (hcentral b hb)
+    have h1 := comm_comm_eq_one_of_mem_center (hcentral a ha) (hcentral b hb)
     rw [commutatorElement_eq_one_iff_commute] at h1
     exact h1.symm
   have hbot : W'.map L.subtype = ⊥ := by
@@ -367,7 +349,7 @@ theorem CentCycBar.map_mulEquiv {X' : Type*} [Group X'] [Finite X'] (e : X ≃* 
         V.map e.symm.toMonoidHom := by
       rw [← Subgroup.map_commutator, hV]
     have := h.triv _ hVc hVp
-    rw [← map_map_symm e V, this, Subgroup.map_bot]
+    rw [← map_symm_map' e V, this, Subgroup.map_bot]
 
 end Bar
 

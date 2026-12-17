@@ -184,7 +184,7 @@ theorem reeOrbitWord_mem (i : Fin t.tag.rank) :
     (coxeterSystem t.tag).wordProd (reeOrbitWord t i) ∈ t.relWeylRee := by
   rw [mem_relWeylRee, weylPerm_wordProd]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i k
   cases t <;> decide +kernel
 

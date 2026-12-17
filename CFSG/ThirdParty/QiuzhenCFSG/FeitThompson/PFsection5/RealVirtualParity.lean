@@ -299,7 +299,7 @@ public theorem real_virtual_principal_orthogonal_scalarProduct_even
       by_cases htempty : t = ∅
       · subst htempty
         exact ⟨0, by simp⟩
-      · rcases Finset.nonempty_iff_ne_empty.mpr htempty with ⟨x, hx⟩
+      · rcases Finset.ne_empty_iff_nonempty.mp htempty with ⟨x, hx⟩
         let y := pair x
         have hy : y ∈ t := hmem x hx
         have hyx : y ≠ x := hne x hx

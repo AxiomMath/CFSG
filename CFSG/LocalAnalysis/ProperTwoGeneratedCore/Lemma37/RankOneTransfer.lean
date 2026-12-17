@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneRooting
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneIndex
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +64,7 @@ theorem transfer_cond_of_sq_eq
       show orderOf ((a⁻¹ * u * a) ^ 2) = 2
       rw [show (a⁻¹ * u * a) ^ 2 = a⁻¹ * ((u : G) ^ 2) * a by rw [pow_two, pow_two]; group, hu2]
       have := h.square.central.2.1
-      rwa [← orderOf_inv_mul_mul_eq z a] at this
+      rwa [← GF2Type.CenterFour.orderOf_conj_eq' z a] at this
     have hz' := h.eq_bar_of_mem_centralizer hsq.1 hsq.2 hinv
     rw [← map_pow, sylowBar_eq_bar_iff] at hz'
     rw [Subgroup.coe_pow] at hz'

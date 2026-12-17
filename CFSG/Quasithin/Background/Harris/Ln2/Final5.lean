@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.Harris.Ln2.NoForm
 public import CFSG.Quasithin.Background.Harris.Ln2.Wedge5
 public import CFSG.Quasithin.Background.SmithB42LnL5Curtis
 public import CFSG.Quasithin.Background.SmithB42LnL5Rank
+import CFSG.Adapters.StatedSLTwoField
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -55,7 +57,7 @@ theorem m_le_six_of_le {Γ A L : Subgroup (GLV V)} {m : ℕ} (hs : OneCompSettin
 theorem oneCompFor_famLn2_five :
     OneCompFor (FamLn2 5) := by
   rintro V _ _ _ Γ A L m hs ⟨-, hmod⟩
-  obtain ⟨e⟩ := nonempty_mulEquiv_sl_of_model hmod
+  obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hmod
   have hm7 := m_le_seven hs e
   have hd := hs.bound
   have hρ := isSimpleRep_repL e hs.L_irr

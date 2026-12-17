@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapNorm
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem lemmaB_core (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s) {H A
     le_antisymm le_top (hcov₀.ge.trans (sup_le_sup_right (Subgroup.subgroupOf_mono Aj hE₀E₁) _))
   set 𝒪 : Subgroup X := pPrimeCoreOf 2 (LPlusIn (centralizer ({r} : Set X))) with h𝒪
   have hCn : centralizer ({r} : Set X) ≤ normalizer (𝒪 : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hsC : s ∈ centralizer ({r} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hrs.symm
   have hE₁L : ∀ x ∈ E₁, x ∈ LPlusIn (centralizer ({r} : Set X)) := fun x hx => hx.2
   have hE₁𝒪 : E₁ ≤ normalizer (𝒪 : Set X) := fun x hx =>

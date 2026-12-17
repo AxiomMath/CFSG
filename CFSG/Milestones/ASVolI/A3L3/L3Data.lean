@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.A3Lie
 public import CFSG.Milestones.ASVolI.A3L3.Sylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,21 +52,16 @@ theorem burnsideA315y_l3_ker [Finite F] (g : ↥(⊤ : Subgroup (GL (Fin 3) F)))
     rw [det_blkMat, hA, mul_one]
     exact one_ne_zero)
 
-theorem burnsideA315y_l3_charP [Finite F] {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) :
-    CharP F p := by
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hF, pow_one])
-
 theorem burnsideA315y_l3_exists_xy [Finite F] {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) :
     ∃ x y : F, x ^ 2 + y ^ 2 = -1 := by
-  have := burnsideA315y_l3_charP hF
+  have := charP_of_card_prime hF
   obtain ⟨a, b, hab⟩ := ZMod.sq_add_sq p (-1)
   refine ⟨ZMod.castHom (dvd_refl p) F a, ZMod.castHom (dvd_refl p) F b, ?_⟩
   rw [← map_pow, ← map_pow, ← map_add, hab, map_neg, map_one]
 
 theorem burnsideA315y_l3_two_ne [Finite F] {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p)
     (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
-  have := burnsideA315y_l3_charP hF
+  have := charP_of_card_prime hF
   intro h
   have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
   rw [CharP.cast_eq_zero_iff F p] at h'

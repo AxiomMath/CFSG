@@ -7,6 +7,7 @@ public import CFSG.CGT.Timmesfeld75.Cfg214Gen
 public import CFSG.CGT.Timmesfeld75.L2Real
 public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -38,36 +39,10 @@ theorem inf_eq_bot_of_isPGroup {p : ℕ} {P Q : Subgroup G} (hp : p.Prime) (hodd
   exact Subgroup.eq_bot_of_card_eq _ ha
 
 omit [Finite G] in
-theorem coe_sup_eq_mul_of_perm {A B : Subgroup G} (hperm : (A : Set G) * B = B * A) :
-    ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) := by
-  rw [Subgroup.sup_eq_closure_mul]
-  refine Set.Subset.antisymm (fun x hx => ?_) Subgroup.subset_closure
-  induction hx using Subgroup.closure_induction'' with
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-  | mem _ hx => exact hx
-  | inv_mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have h1 : b⁻¹ * a⁻¹ ∈ (B : Set G) * (A : Set G) :=
-      Set.mul_mem_mul (B.inv_mem hb) (A.inv_mem ha)
-    rw [← hperm] at h1
-    simpa [mul_inv_rev] using h1
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    have h1 : b * a' ∈ (B : Set G) * (A : Set G) := Set.mul_mem_mul hb ha'
-    rw [← hperm] at h1
-    obtain ⟨c, hc, d, hd, hcd⟩ := h1
-    have hcd' : c * d = b * a' := hcd
-    refine ⟨a * c, A.mul_mem ha hc, d * b', B.mul_mem hd hb', ?_⟩
-    calc a * c * (d * b') = a * (c * d) * b' := by group
-      _ = a * (b * a') * b' := by rw [hcd']
-      _ = a * b * (a' * b') := by group
-
-omit [Finite G] in
 theorem card_sup_of_perm {A B : Subgroup G} (hAB : A ⊓ B = ⊥)
     (hperm : (A : Set G) * B = B * A) :
     Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hset := coe_sup_eq_mul_of_perm hperm
+  have hset := coe_sup_of_mul_comm hperm
   have hinj := Subgroup.mul_injective_of_disjoint (disjoint_iff.mpr hAB)
   let f : A × B → ↥(A ⊔ B) := fun q =>
     ⟨q.1 * q.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left q.1.2) (Subgroup.mem_sup_right q.2.2)⟩
@@ -93,50 +68,6 @@ theorem sup_eq_of_card {A C B : Subgroup G} (hAB : A ≤ B) (hCB : C ≤ B) (hAC
     exact Nat.card_le_card_of_injective f hfinj
   exact Subgroup.eq_of_le_of_card_ge (sup_le hAB hCB) (by rw [hcard]; exact h1)
 
-theorem exists_conj_of_isSylowIn' {p : ℕ} [Fact p.Prime] {S S' H : Subgroup G}
-    (hS : IsSylowIn p S H) (hS' : IsSylowIn p S' H) :
-    ∃ h ∈ H, ∀ x : G, x ∈ S' ↔ h⁻¹ * x * h ∈ S := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥H) hS.toSylow hS'.toSylow
-  have hg' : MulAut.conj g • (hS.toSylow : Subgroup H) = (hS'.toSylow : Subgroup H) := by
-    rw [← Sylow.coe_subgroup_smul (g := g), hg]
-  refine ⟨g, g.2, fun x => ?_⟩
-  constructor
-  · intro hx
-    have hxH : x ∈ H := hS'.le hx
-    have : (⟨x, hxH⟩ : H) ∈ (hS'.toSylow : Subgroup H) := hx
-    rw [← hg', Subgroup.mem_smul_pointwise_iff_exists] at this
-    obtain ⟨s, hs, hsx⟩ := this
-    have : (g : G)⁻¹ * x * g = (s : G) := by
-      have h2 : ((MulAut.conj g • s : H) : G) = x := congrArg Subtype.val hsx
-      simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at h2
-      rw [← h2]; group
-    rw [this]
-    exact hs
-  · intro hx
-    have hxH : (g : G)⁻¹ * x * g ∈ H := hS.le hx
-    have hxH' : x ∈ H := by
-      have := H.mul_mem (H.mul_mem g.2 hxH) (H.inv_mem g.2)
-      simpa [mul_assoc] using this
-    have : (⟨x, hxH'⟩ : H) ∈ (hS'.toSylow : Subgroup H) := by
-      rw [← hg', Subgroup.mem_smul_pointwise_iff_exists]
-      refine ⟨⟨(g : G)⁻¹ * x * g, hxH⟩, hx, ?_⟩
-      apply Subtype.ext
-      simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
-      group
-    exact this
-
-omit [Finite G] in
-theorem conjSubgroup_eq_self_of_mem {M : Subgroup G} {y : G} (hy : y ∈ M) :
-    conjSubgroup M y = M := by
-  ext x
-  rw [mem_conjSubgroup_iff]
-  constructor
-  · intro h
-    have := M.mul_mem (M.mul_mem (M.inv_mem hy) h) hy
-    simpa [mul_assoc] using this
-  · intro hx
-    exact M.mul_mem (M.mul_mem hy hx) (M.inv_mem hy)
-
 theorem coe_mul_eq_of_card {A B L : Subgroup G} (hAL : A ≤ L) (hBL : B ≤ L) (hAB : A ⊓ B = ⊥)
     (hcard : Nat.card ↥L = Nat.card ↥A * Nat.card ↥B) :
     (A : Set G) * (B : Set G) = (L : Set G) := by
@@ -153,11 +84,6 @@ theorem coe_mul_eq_of_card {A B L : Subgroup G} (hAL : A ≤ L) (hBL : B ≤ L) 
     obtain ⟨⟨a, b⟩, hab⟩ := hbij.2 ⟨z, hz⟩
     exact ⟨a, a.2, b, b.2, congrArg Subtype.val hab⟩
 
-omit [Finite G] in
-theorem isCyclic_of_le' {P S : Subgroup G} (hS : IsCyclic S) (hPS : P ≤ S) : IsCyclic P := by
-  have : IsCyclic (P.subgroupOf S) := Subgroup.isCyclic _
-  exact (Subgroup.subgroupOfEquivOfLe hPS).isCyclic.mp this
-
 end W19Aux
 
 open W19Aux
@@ -171,7 +97,7 @@ theorem inf_T_eq_bot (h : Hyp193 D V₀ p X) : X ⊓ D.T = ⊥ :=
 
 theorem coe_sup_eq_mul (h : Hyp193 D V₀ p X) :
     ((X ⊔ D.T : Subgroup G) : Set G) = (X : Set G) * (D.T : Set G) :=
-  coe_sup_eq_mul_of_perm h.perm
+  coe_sup_of_mul_comm h.perm
 
 theorem card_sup (h : Hyp193 D V₀ p X) :
     Nat.card ↥(X ⊔ D.T) = Nat.card ↥X * Nat.card ↥D.T :=

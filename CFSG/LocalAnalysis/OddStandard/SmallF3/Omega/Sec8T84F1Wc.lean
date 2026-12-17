@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F1Wr
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -10,44 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {T1 T2 : Subgroup G}
-
-omit [Finite G] in
-private lemma local_mem_sup_of_le_normalizer {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hconj : ∀ a ∈ H, ∀ b ∈ K, a * b * a⁻¹ ∈ K :=
-    Subgroup.le_normalizer_iff.mp hHK
-  constructor
-  · intro hx
-    let P : Subgroup G :=
-      { carrier := {x | ∃ a ∈ H, ∃ b ∈ K, a * b = x}
-        one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-        mul_mem' := by
-          rintro x y ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-          exact ⟨a * c, H.mul_mem ha hc, (c⁻¹ * b * c) * d,
-            K.mul_mem (by simpa using hconj c⁻¹ (H.inv_mem hc) b hb) hd, by group⟩
-        inv_mem' := by
-          rintro x ⟨a, ha, b, hb, rfl⟩
-          exact ⟨a⁻¹, H.inv_mem ha, a * b⁻¹ * a⁻¹, hconj a ha b⁻¹ (K.inv_mem hb),
-            by group⟩ }
-    have hHP : H ≤ P := fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩
-    have hKP : K ≤ P := fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩
-    exact _root_.IsConcreteLE.le_iff.mp (sup_le hHP hKP) hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-omit [Finite G] in
-private lemma local_zpowers_inf_eq_bot_of_notMem {C : Subgroup G}
-    (ht : t ∉ C) (hcard : Nat.card ↥(zpowers t) = 2) : zpowers t ⊓ C = ⊥ := by
-  have : Fact (Nat.card ↥(zpowers t)).Prime := ⟨by rw [hcard]; exact Nat.prime_two⟩
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card (C.subgroupOf (zpowers t)) with h | h
-  · have hd : Disjoint C (zpowers t) := Subgroup.subgroupOf_eq_bot.mp h
-    rw [Subgroup.disjoint_def] at hd
-    refine le_antisymm ?_ bot_le
-    intro x hx
-    rw [Subgroup.mem_bot]
-    exact hd hx.2 hx.1
-  · exact absurd ((Subgroup.subgroupOf_eq_top.mp h) (Subgroup.mem_zpowers t)) ht
 
 omit [Finite G] in
 private lemma local_mem_diag_map {d : ↥T1 →* G} {R : Subgroup G} {a : G} (ha : a ∈ T1) :
@@ -91,7 +56,7 @@ theorem sec8t84_wr_card_cent_T (W : Sec8T84Wr G t T1 T2) (ht : t ∉ T1 ⊔ T2) 
     refine le_antisymm ?_ (sup_le ?_ ?_)
     · intro x hx
       obtain ⟨hxK, hxY⟩ := Subgroup.mem_inf.mp hx
-      obtain ⟨a, ha, b, hb, hab⟩ := (local_mem_sup_of_le_normalizer hzpN).mp hxK
+      obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_mul_of_le_normalizer hzpN).mp hxK
       have ha_c : a ∈ centralizer ({t} : Set G) := hcent_t ha
       have hb_c : b ∈ centralizer ({t} : Set G) := by
         have hb_eq : b = a⁻¹ * x := by rw [← hab]; group
@@ -113,7 +78,7 @@ theorem sec8t84_wr_card_cent_T (W : Sec8T84Wr G t T1 T2) (ht : t ∉ T1 ⊔ T2) 
     intro x hx
     have hx' : x ∈ zpowers t ⊓ T0 := ⟨hx.1, hx.2.1⟩
     rwa [hbot] at hx'
-  rw [hEq, sec124_card_sup hc hd, h2, hT0, sec8t84_wr_card_cent W]
+  rw [hEq, card_sup_eq_mul hc hd, h2, hT0, sec8t84_wr_card_cent W]
 
 omit [Finite G] in
 theorem sec8t84_wr_elem_cent (W : Sec8T84Wr G t T1 T2) {R : Subgroup G}
@@ -250,7 +215,7 @@ theorem sec8t84_cent_E16_le_E0 (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) {B' 
       obtain ⟨a, haT1, hya⟩ := (sec8t84_wr_mem_cent D.wr).mp
         (Subgroup.mem_inf.mpr ⟨hyT0, hyC⟩)
       rw [D.E_eq] at hyE
-      obtain ⟨v1, hv1, v2, hv2, hprod⟩ := (local_mem_sup_of_le_normalizer hV1N).mp hyE
+      obtain ⟨v1, hv1, v2, hv2, hprod⟩ := (mem_sup_iff_mul_of_le_normalizer hV1N).mp hyE
       have htaT2 : t * a * t⁻¹ ∈ T2 := D.swap1 a haT1
       have heq : a * (t * a * t⁻¹) = v1 * v2 := hya.symm.trans hprod.symm
       obtain ⟨haeq, -⟩ := sec8t84_wr_unique D.wr haT1 (hV1T1 hv1) htaT2 (hV2T2 hv2) heq

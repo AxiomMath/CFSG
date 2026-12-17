@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57G2Two
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57G2Eq
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem case4_false {A : Subgroup (MulAut S)} (hA : IsFFStarOffender G A) (h : B
     False := by
   obtain ⟨⟨m, hm, -, -⟩, -⟩ := h
   obtain ⟨K, hK, hKfin, hcard, ⟨e⟩⟩ := TypeList.exists_equiv_of_g2Natural hm
-  have hchar : CharP K 2 := charP_two_of_card hcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hLJ := C.le_ffJ hA
   set J := ffJ G with hJ
   let c : ↥(cayleyGroup K) ≃* ↥(quasithinG2 K) :=
@@ -32,14 +33,14 @@ theorem case4_false {A : Subgroup (MulAut S)} (hA : IsFFStarOffender G A) (h : B
   let ψ : Matrix.SpecialLinearGroup (Fin 3) K →* ↥J :=
     (e.toMonoidHom.comp c.toMonoidHom).comp g2A
   have hψ : Function.Injective ψ :=
-    e.injective.comp (c.injective.comp Alt57Model.g2A_injective)
+    e.injective.comp (c.injective.comp H13.g2A_injective)
   let N : Subgroup ↥J := L.subgroupOf J
   have hNn : N.Normal := C.hnorm
   have hsq : ∀ q : ↥J ⧸ N, q * q = 1 := by
     intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-    have := C.hsq (y : MulAut S) (Alt57.ffJ_le G y.2)
+    have := C.hsq (y : MulAut S) (TypeList.ffJ_le_self G y.2)
     simpa [sq] using this
   have hcomm : ∀ a b : ↥J ⧸ N, a * b = b * a := by
     intro a b
@@ -49,7 +50,7 @@ theorem case4_false {A : Subgroup (MulAut S)} (hA : IsFFStarOffender G A) (h : B
     calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
       _ = b * a := by rw [mul_inv_rev, ha, hb]
   let φ : Matrix.SpecialLinearGroup (Fin 3) K →* ↥J ⧸ N := (QuotientGroup.mk' N).comp ψ
-  have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K)
+  have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K)
     (n := 3) le_rfl
   have hker : ∀ s : Matrix.SpecialLinearGroup (Fin 3) K, φ s = 1 := by
     have hle : commutator (Matrix.SpecialLinearGroup (Fin 3) K) ≤ φ.ker := by

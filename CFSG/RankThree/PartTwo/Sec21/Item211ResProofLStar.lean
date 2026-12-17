@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ResProofLStarAlg
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofList
-public import Certificates.Certificate3169
 import CFSG.RankThree.PartTwo.Sec13.Item133Mono
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.LieType.CurtisTits.Recognition
@@ -11,7 +10,6 @@ import CFSG.CharacterTheory.Semidihedral.NormalForm
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
@@ -32,6 +30,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import Certificates.Data.CFSGNative.J3.Data
 
 public section
 
@@ -100,15 +100,6 @@ end Item2130LStarProof
 
 open Item2130LStarProof
 
-theorem center_eq_bot_of_isSimpleGroup' {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hY : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative Y :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hY (Group.is_simple_iff_prime_card.mp inferInstance)
-
 theorem false_of_J3 {L : Subgroup G} (hL : CFSG.IsQuasisimple L)
     (hJ3 : IsEmpty (L ⧸ Subgroup.center L ≃* NativeSporadic.J3))
     (hJ : Nonempty (lBar L ≃* NativeSporadic.J3) ∨
@@ -136,7 +127,7 @@ theorem false_of_J3 {L : Subgroup G} (hL : CFSG.IsQuasisimple L)
   rcases hJ with e | ⟨-, e⟩
   · obtain ⟨e⟩ := e
     have := CFSG.Sporadic.J3.isSimpleGroup_J3
-    have hcenJ : Subgroup.center NativeSporadic.J3 = ⊥ := center_eq_bot_of_isSimpleGroup' (by
+    have hcenJ : Subgroup.center NativeSporadic.J3 = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by
       rw [CFSG.Sporadic.J3.card_J3]
       norm_num)
     have hcen : Subgroup.center (lBar L) = ⊥ := by
@@ -187,9 +178,6 @@ theorem case2130_of (h211 : Item211) (h213 : Item213)
 
 namespace Item2130LStarProof
 
-theorem elemAbelian_of_le {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    (hBA : B ≤ A) : CFSG.Assembly.IsElemAbelian 3 B := CFSG.Open.IsElemAbelian.mono hA hBA
-
 @[expose] def permS : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 2 3
 
 @[expose] def permT : Equiv.Perm (Fin 4) := Equiv.swap 0 2 * Equiv.swap 1 3
@@ -208,7 +196,7 @@ theorem eq_bot_or_eq_of_order_four [Finite G] {A B L X : Subgroup G} {c : G}
     {φ : MulAut A} (hφ : φ ∈ starOf A L) (h4 : φ ^ 4 = 1) (h2 : φ ^ 2 ≠ 1) (hXB : X ≤ B)
     (hKX : L ⊓ Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (X : Set G)) :
     X = ⊥ ∨ X = B := by
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := elemAbelian_of_le hA hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA hBA
   obtain ⟨ℓ', hℓL, hℓφ⟩ := exists_lift hφ
   have hℓK : (ℓ' : G) ∈ L ⊓ Subgroup.normalizer (A : Set G) := ⟨hℓL, ℓ'.2⟩
   have hpowK : ∀ n : ℕ, (ℓ' : G) ^ n ∈ L ⊓ Subgroup.normalizer (A : Set G) := fun n =>
@@ -276,7 +264,7 @@ theorem eq_bot_or_eq_of_perm [Finite G] {A B L X : Subgroup G} {c : G}
     (e : starOf A L ≃* Equiv.Perm (Fin 4)) (hXB : X ≤ B)
     (hKX : L ⊓ Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (X : Set G)) :
     X = ⊥ ∨ X = B := by
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := elemAbelian_of_le hA hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA hBA
   obtain ⟨r1, r2, r3, r4, r5, r6, r7, r8, r9⟩ := perm_relations
   set φ : Equiv.Perm (Fin 4) →* MulAut A := (starOf A L).subtype.comp e.symm.toMonoidHom
   have hφinj : Function.Injective φ := (starOf A L).subtype_injective.comp e.symm.injective

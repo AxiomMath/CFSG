@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BkA7Facts
 import CFSG.GroupTheory.LocalCores.ComponentOddCommutator
 import CFSG.GH74.GLS.C3.Layer1.Th2P88bY
 public import CFSG.GH74.GLS.C3.Layer1.Th2IV26
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -25,7 +26,7 @@ theorem cmk_le_cmbar [Finite G] {K L M : Subgroup G} (hLM : L ≤ M) (hsub : IsS
   unfold CMbar
   rw [hKO]
   obtain ⟨hcM, hcN1, -, hcomm⟩ := hc
-  refine ⟨hcM, mem_normalizer_sup hcN1 (hNO c hcM), hNO c hcM, ?_⟩
+  refine ⟨hcM, mem_normalizer_sup_of_mem hcN1 (hNO c hcM), hNO c hcM, ?_⟩
   refine comm_mem_sup (O := pPrimeCoreOf 2 M) (A := L) (B := pPrimeCoreOf 2 M) ?_ ?_ ?_ ?_
   · exact fun l hl => hNO l (hLM hl)
   · exact fun o ho => Subgroup.le_normalizer ho
@@ -214,11 +215,6 @@ theorem false_of_r3b [Finite G]
   have heq : S = T := hsyl.eq_of_le hstd.T_le_S hSC hS2
   exact (lt_irrefl _) (heq ▸ hTS)
 
-theorem oddCore_K_le_of_isPCompIn [Finite G] {M K : Subgroup G} (hK : IsPCompIn 2 M K) :
-    pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 M := by
-  obtain ⟨K', _hcomp, hsub, _hmap, _hmin⟩ := hK.2
-  exact CFSG.GH74.GLS.Th2.pPrimeCoreOf_le_of_subnormal ⟨hK.1, hsub⟩
-
 theorem odd_card_imgM [Finite G] {M B : Subgroup G} (hBM : B ≤ M) (hBodd : Odd (Nat.card ↥B)) :
     Odd (Nat.card ↥(imgM M B)) := by
   have h1 : Nat.card ↥(imgM M B) ∣ Nat.card ↥(B.subgroupOf M) :=
@@ -245,7 +241,7 @@ theorem mem_CMK_of_isPCompIn_cover [Finite G] {M I K K0 : Subgroup G} {r : G}
     r ∈ CMK M K := by
   have hKM : K ≤ M := hK.1
   have hK0M : K0 ≤ M := hK0K.trans hKM
-  have hOKM : pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 M := oddCore_K_le_of_isPCompIn hK
+  have hOKM : pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 M := Bal.pPrimeCoreOf_le_of_pCompIn hK
   have hS_eq : imgM M K = imgM M K0 := imgM_eq_of_cover hK hK0K hcover
   let S : Subgroup (Mb M) := imgM M K
   let U : Subgroup (Mb M) := imgM M (pPrimeCoreOf 2 I ⊓ M)
@@ -258,7 +254,7 @@ theorem mem_CMK_of_isPCompIn_cover [Finite G] {M I K K0 : Subgroup G} {r : G}
     rw [hmap0']
     exact hcomp0
   have hBodd : Odd (Nat.card ↥(pPrimeCoreOf 2 I ⊓ M)) :=
-    (TwoThin.card_pPrimeCoreOf_odd I).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+    (Stage2.Signalizer.L52Two.odd_card_O I).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hUodd : Odd (Nat.card ↥U) := by
     change Odd (Nat.card ↥(imgM M (pPrimeCoreOf 2 I ⊓ M)))
     exact odd_card_imgM inf_le_right hBodd
@@ -331,7 +327,7 @@ theorem mem_CMK_of_isPCompIn_cover [Finite G] {M I K K0 : Subgroup G} {r : G}
     obtain ⟨K', _hcomp', hsub', _hmap', _hmin'⟩ := hK.2
     exact ⟨hKM, hsub'⟩
   have hLeq : K = pPrimeCoreOf 2 K ⊔ K :=
-    (sup_eq_right.mpr (TwoThin.pPrimeCoreOf_le K)).symm
+    (sup_eq_right.mpr (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)).symm
   have hcm : CMbar M K = CMK M K :=
     CFSG.GH74.GLS.Th2.P812A7.cmbar_eq_cmk_of_isPCompIn hK hsub hLeq
   rwa [hcm] at hcmbar

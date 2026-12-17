@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Misc.G23F3
 public import CFSG.Certificates.Kernel.G2Three.Pack
 public import CFSG.Certificates.Kernel.Misc.Spec.ArrF2
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -21,7 +23,7 @@ open CFSG.KC.Misc.Spec CFSG.KC.Misc.G24
 theorem ofM3_entry (M : Matrix (Fin 14) (Fin 14) (ZMod 3)) (i j : Fin 14) :
     ((ofM3 M)[i.val]!)[j.val]! = (M i j).val := by
   unfold ofM3
-  rw [ofFn_getElem! _ i.isLt, ofFn_getElem! _ j.isLt]
+  rw [getElem!_ofFn_lt _ i.isLt, getElem!_ofFn_lt _ j.isLt]
 
 theorem toM3_ofM3 (M : Matrix (Fin 14) (Fin 14) (ZMod 3)) : toM3 (ofM3 M) = M := by
   ext i j
@@ -37,7 +39,7 @@ theorem mulM3_eq (X Y : Array (Array ℕ)) : mulM 3 14 X Y = ofM3 (toM3 X * toM3
   have e : ∀ j : ℕ, j < 14 → (col 14 Y k.val)[j]! = (Y[j]!)[k.val]! := by
     intro j hj
     unfold col
-    rw [ofFn_getElem! _ hj]
+    rw [getElem!_ofFn_lt _ hj]
   have h1 : Nat.fold 14 (fun j _ acc => acc + (X[i.val]!)[j]! * (col 14 Y k.val)[j]!) 0 =
       ∑ j ∈ Finset.range 14, (X[i.val]!)[j]! * (Y[j]!)[k.val]! := by
     rw [fold_sum (fun j => (X[i.val]!)[j]! * (col 14 Y k.val)[j]!) 14]

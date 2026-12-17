@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34TwoElements
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

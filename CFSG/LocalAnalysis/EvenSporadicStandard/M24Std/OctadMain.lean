@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.OctadElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,7 +17,7 @@ theorem exists_nData [Finite G] {L B : Subgroup G} {z : G} (hs : LocalSetting G 
   have hBL : B ≤ L := hB.1
   obtain ⟨Y, hY⟩ := exists_YStructB hs hBL hb hsp hcase
   have hsq := Y_mul_self hs hBL hb hl hcase hY
-  refine ⟨Y, ⟨hY.B_le, hY.le_lam, ⟨abelian_of_sq_eq_one hsq, hsq⟩, card_Y hs hBL hb hY hcase,
+  refine ⟨Y, ⟨hY.B_le, hY.le_lam, ⟨abelian_of_sq hsq, hsq⟩, card_Y hs hBL hb hY hcase,
     hY.z_not_mem, ?_, ?_, ?_, hY.cover⟩⟩
   · intro n hn d hd
     have hxΛ : n * d * n⁻¹ ∈ egLam B z :=

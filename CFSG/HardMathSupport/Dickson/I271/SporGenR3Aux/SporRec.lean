@@ -95,7 +95,7 @@ theorem strong_of_centShapeRk {name : TauCeti.SporadicName} {p : ℕ}
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hloc : IsLocallyOneBalancedAbs p (↥K ⧸ Subgroup.center ↥K) :=
     isLocallyOneBalancedAbs_of_pair hOut hBr hC.prime hC.odd hP _ hq.2
-      (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+      (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   let eK : ↥K ≃* NativeSporadic.Carrier name :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans
       (e.trans (hBr name).some.symm)
@@ -147,7 +147,7 @@ theorem sporStrong_of_centShape_cover {name : TauCeti.SporadicName} {p : ℕ}
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hloc : IsLocallyOneBalancedAbs p (↥K ⧸ Subgroup.center ↥K) :=
     isLocallyOneBalancedAbs_of_pair hOut hBr hC.prime hC.odd hP _ hq.2
-      (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+      (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   let eS : (↥K ⧸ Subgroup.center ↥K) ≃* NativeSporadic.Carrier name := e.trans (hBr name).some.symm
   have : Finite (NativeSporadic.Carrier name) := Finite.of_equiv _ eS.toEquiv
   have hOall : OPrimeCoreTrivialAt p (↥K ⧸ Subgroup.center ↥K) := hP.1 _ ⟨eS⟩

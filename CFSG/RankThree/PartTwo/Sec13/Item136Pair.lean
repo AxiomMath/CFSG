@@ -6,6 +6,11 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.Milestones.OO_odd_order_solvable
 import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,26 +21,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section Pair
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem lA_congr [Finite G] {A : Subgroup G} {c c' : G}
-    (h : Subgroup.zpowers c = Subgroup.zpowers c') : lA A c = lA A c' := by
-  have hC := centralizer_singleton_eq_of_zpowers_eq h
-  unfold lA thetaComponentsAt
-  rw [hC, h]
-
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro m
-    obtain ⟨y, rfl⟩ := e.surjective m
-    rw [← map_mul, ← map_mul, hx y]
-  rw [hY, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact e.injective (h1.trans e.map_one.symm)
 
 variable {A L : Subgroup G} {c : G}
 
@@ -266,14 +251,14 @@ theorem facts_of_not_mem (h131 : Item131) (hspor : SporadicModels131) (hSLC : SL
     · refine ⟨Or.inr (Or.inl hL3), ?_, Or.inl h9⟩
       obtain ⟨p, e, hp, he, hcase⟩ := hL3
       rcases hcase with ⟨hq3, ⟨φ⟩⟩ | ⟨hq3, ⟨φ⟩⟩
-      · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq3).2
+      · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq3).2
       · by_cases hq2 : 2 < p ^ e
-        · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq3 hq2).2
+        · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq3 hq2).2
         · exfalso
           have h2 : p ^ e = 2 := by
             have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
             omega
-          obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+          obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
           have := isSolvable_projSU_two
           have hsol : Group.IsSolvable (L ⧸ aschbacherSolvableCore 3 L) :=
             Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
@@ -288,18 +273,18 @@ theorem facts_of_not_mem (h131 : Item131) (hspor : SporadicModels131) (hSLC : SL
             exact Subsingleton.elim _ _
           have := hq.1
           exact Group.IsPerfect.not_isSolvable _ hsol
-    · exact ⟨Or.inr (Or.inr (Or.inl ⟨φ⟩)), center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2,
+    · exact ⟨Or.inr (Or.inr (Or.inl ⟨φ⟩)), GorensteinWalter.center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2,
         Or.inl h9⟩
-    · exact ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨φ⟩))), center_eq_bot_of_mulEquiv φ hM22z,
+    · exact ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨φ⟩))), GorensteinWalter.center_eq_bot_of_mulEquiv φ hM22z,
         Or.inl h9⟩
   · rcases hMJ with hM | hJ
     · obtain ⟨φ⟩ := hM
       obtain ⟨ψ⟩ := nonempty_thetaQuot_equiv h hM12p φ
-      exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨ψ⟩))), center_eq_bot_of_mulEquiv ψ hM12z,
+      exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨ψ⟩))), GorensteinWalter.center_eq_bot_of_mulEquiv ψ hM12z,
         Or.inl h9⟩
     · obtain ⟨φ⟩ := hJ
       obtain ⟨ψ⟩ := nonempty_thetaQuot_equiv h hJ2p φ
-      exact ⟨Or.inl ⟨ψ⟩, center_eq_bot_of_mulEquiv ψ hJ2z, Or.inl h9⟩
+      exact ⟨Or.inl ⟨ψ⟩, GorensteinWalter.center_eq_bot_of_mulEquiv ψ hJ2z, Or.inl h9⟩
   · obtain ⟨hL3, hZ, -⟩ := facts_of_isZ3PGLThreePi h hPGL
     exact ⟨Or.inr (Or.inl hL3), hZ, Or.inr hPGL⟩
   · exact absurd hcL' hcL
@@ -348,7 +333,7 @@ theorem moreover_of_not_mem (h131 : Item131) (hspor : SporadicModels131) (hSLC :
       exact (Commute.zpow_left (show Commute c y from hyc.symm) i).eq
     set E := Subgroup.zpowers c ⊔ D with hEdef
     have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-      isElemAbelian_sup (isElemAbelian_zpowers hc3) hD hcD
+      isElemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hc3) hD hcD
     have hinf : Subgroup.zpowers c ⊓ D = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -356,7 +341,7 @@ theorem moreover_of_not_mem (h131 : Item131) (hspor : SporadicModels131) (hSLC :
       by_contra hx1
       have hxo : orderOf x = 3 := by
         refine orderOf_eq_prime ?_ hx1
-        exact (isElemAbelian_zpowers hc3).2 x hx.1
+        exact (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hc3).2 x hx.1
       have hle : Subgroup.zpowers x ≤ Subgroup.zpowers c := Subgroup.zpowers_le.mpr hx.1
       have heq : Subgroup.zpowers x = Subgroup.zpowers c :=
         Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, Nat.card_zpowers, hxo,

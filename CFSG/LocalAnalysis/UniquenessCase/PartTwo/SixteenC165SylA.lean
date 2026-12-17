@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Model
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +40,7 @@ private theorem uTri_sq_eq_one [CharP K 2] {g : SL(2, K)} (hg : g ∈ uTri K) : 
     simp only [toAdd_pow, toAdd_one, CharTwo.two_nsmul]
   rw [← ha, ← map_pow, ha2, map_one]
 
-private theorem coe_uHom (a : Multiplicative K) :
+public theorem coe_uHom (a : Multiplicative K) :
     (uHom K a : Matrix (Fin 2) (Fin 2) K) = !![1, Multiplicative.toAdd a; 0, 1] :=
   rfl
 
@@ -54,22 +55,6 @@ theorem card_uTri : Nat.card (uTri K) = Nat.card K := by
   calc Nat.card (uTri K) = Nat.card ((uHom K).range) := rfl
     _ = Nat.card (Multiplicative K) := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
     _ = Nat.card K := Nat.card_congr Multiplicative.toAdd
-
-private theorem diag2_pow_seven {s : K} (hs : s ≠ 0) (hs7 : s ^ 7 = 1) :
-    (Matrix.SpecialLinearGroup.diag2 s hs) ^ 7 = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.SpecialLinearGroup.diag2_coe, Matrix.diagonal_pow]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Pi.pow_apply, hs7, inv_pow]
-
-private theorem diag2_ne_one {s : K} (hs : s ≠ 0) (hs1 : s ≠ 1) :
-    Matrix.SpecialLinearGroup.diag2 s hs ≠ 1 := by
-  intro h
-  have h00 := congrArg (fun x : SL(2, K) => (x : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  have hs_eq : s = 1 := by
-    simpa [Matrix.SpecialLinearGroup.diag2_coe'] using h00
-  exact hs1 hs_eq
 
 private theorem diag2_mul_uHom_mul_diag2_inv {s : K} (hs : s ≠ 0) (a : Multiplicative K) :
     Matrix.SpecialLinearGroup.diag2 s hs * uHom K a *
@@ -111,7 +96,7 @@ theorem exists_orderOf_eq_seven_mem_normalizer_uTri (hK : Nat.card K = 8) :
     simpa [hcard] using this
   let d : SL(2, K) := Matrix.SpecialLinearGroup.diag2 s hs0
   have hd7 : d ^ 7 = 1 := diag2_pow_seven hs0 hs7
-  have hd_ne : d ≠ 1 := diag2_ne_one hs0 hs1
+  have hd_ne : d ≠ 1 := OmegaModel.diag2_ne_one hs0 hs1
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   refine ⟨d, orderOf_eq_prime hd7 hd_ne, ?_⟩
   rw [Subgroup.mem_normalizer_iff]

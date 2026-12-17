@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.AS91K468.Common
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.HJ12KSound
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -22,14 +25,14 @@ theorem base_sound (P P2 Eb I : List ℕ) (EP : enumGrp (pQ.map unpackA) = P.map
   rw [pRows_eq, p2Rows_eq, ebRows_eq, iRows_eq, EP, E2, EE, EI]
   refine ⟨⟨⟨⟨⟨⟨?_, gensS iQ h2⟩, ?_⟩, ?_⟩, dedupS BI 4 h5 h6⟩, ?_⟩, ?_⟩
   · exact (all_map_congr fun x hx => ofListS BP (p2Q_lt x hx)).trans h1
-  · rw [idRS, containsS BI oneQ_lt]
+  · rw [idRS, Certificates.Kernel.HJ12K.contains_map BI oneQ_lt]
     exact h3
-  · rw [closedS _ _ BI]
+  · rw [AS91K45.closedCheck_A _ _ BI]
     exact h4
   · refine (all_map_congr fun x hx => ?_).trans h7
-    rw [containsS BE (iQ_lt x hx), containsS B2 (iQ_lt x hx)]
+    rw [Certificates.Kernel.HJ12K.contains_map BE (iQ_lt x hx), Certificates.Kernel.HJ12K.contains_map B2 (iQ_lt x hx)]
   · refine (all_map_congr fun x hx => ?_).trans h8
-    rw [containsS B2 (BE x hx), containsS BI (BE x hx)]
+    rw [Certificates.Kernel.HJ12K.contains_map B2 (BE x hx), Certificates.Kernel.HJ12K.contains_map BI (BE x hx)]
 
 theorem fGQ_getD_lt (i : ℕ) : fGQ.getD i oneQ < 2 ^ 144 := fRQ_lt i _ List.mem_cons_self
 
@@ -48,16 +51,16 @@ theorem f_sound (Eb : List ℕ) (FL : List (List ℕ))
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := hh
   rw [fRows_eq i, EF i hi3]
   refine ⟨⟨⟨⟨⟨gensS _ h1, ?_⟩, ?_⟩, dedupS (BF i hi3) 8 h4 h5⟩, ?_⟩, ?_⟩
-  · rw [idRS, containsS (BF i hi3) oneQ_lt]
+  · rw [idRS, Certificates.Kernel.HJ12K.contains_map (BF i hi3) oneQ_lt]
     exact h2
-  · rw [closedS _ _ (BF i hi3)]
+  · rw [AS91K45.closedCheck_A _ _ (BF i hi3)]
     exact h3
-  · exact (all_map_congr fun x hx => containsS BE (fRQ_lt i x hx)).trans h6
+  · exact (all_map_congr fun x hx => Certificates.Kernel.HJ12K.contains_map BE (fRQ_lt i x hx)).trans h6
   · rw [List.all_eq_true] at h7 ⊢
     intro j hj
     have hj3 := List.mem_range.1 hj
     rw [fRows_eq j, EF j hj3, fGen_eq, idRS, List.getD_map,
-      containsS (BF j hj3) (fGQ_getD_lt i)]
+      Certificates.Kernel.HJ12K.contains_map (BF j hj3) (fGQ_getD_lt i)]
     exact h7 j hj
 
 theorem conj_eq (x : ℕ) {F F' : List ℕ} (_hF : ∀ q ∈ F, q < 2 ^ 144)
@@ -65,12 +68,12 @@ theorem conj_eq (x : ℕ) {F F' : List ℕ} (_hF : ∀ q ∈ F, q < 2 ^ 144)
     conjInto (unpackA x) (F.map unpackA) (F'.map unpackA) = conjQ x F F' := by
   rw [conjInto, conjQ]
   refine all_map_congr fun f _ => any_map_congr fun f' _ => ?_
-  rw [mulRS, mulRS, beqS (mulQ_lt' _ _) (mulQ_lt' _ _)]
+  rw [mulRS, mulRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) (CFSG.KC.Mat12P.mulQ_lt _ _)]
 
 theorem presW1_eq (x : ℕ) :
     (w1List.all fun c => w1List.contains (appN (unpackA x) c)) = presW1 x := by
   rw [presW1]
-  exact allc fun c _ => by rw [appNS, w1_contains]
+  exact CFSG.all_eq_of fun c _ => by rw [appNS, w1_contains]
 
 theorem g_sound (G P2 Eb : List ℕ) (FL : List (List ℕ))
     (EG : enumGrp (gZQ.map unpackA) = G.map unpackA)
@@ -91,9 +94,9 @@ theorem g_sound (G P2 Eb : List ℕ) (FL : List (List ℕ))
   have hc : ∀ F ∈ FL, ∀ F' ∈ FL,
       conjInto (unpackA x) (F.map unpackA) (F'.map unpackA) = conjQ x F F' :=
     fun F hF F' hF' => conj_eq x (BF F hF) (BF F' hF')
-  exact congrArg₂ (fun a b => a && b) (all_mapL fun F hF => any_mapL fun F' hF' => hc F hF F' hF')
-    (congrArg₂ (fun a b => !a || b) (all_mapL fun F hF => hc F hF F hF)
-      (any_mapL fun e _ => any_mapL fun p _ => by rw [mulRS, beqS (mulQ_lt' _ _) bx]))
+  exact congrArg₂ (fun a b => a && b) (CFSG.all_mapL fun F hF => CFSG.any_mapL fun F' hF' => hc F hF F' hF')
+    (congrArg₂ (fun a b => !a || b) (CFSG.all_mapL fun F hF => hc F hF F hF)
+      (CFSG.any_mapL fun e _ => CFSG.any_mapL fun p _ => by rw [mulRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) bx]))
 
 theorem fLQ_enum : ∀ i < 3, enumGrp ((fRQ i).map unpackA) = (fLQ.getD i []).map unpackA
   | 0, _ => enumS _

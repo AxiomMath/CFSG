@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveSubgroup
 public import CFSG.Quasithin.Background.G11Defs
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,16 +20,6 @@ theorem rankOne_finite {Y : Type} [Group Y] {n : ℕ}
     exact Finite.of_equiv _ e.toEquiv.symm
   · obtain ⟨-, a, ha, K, _, _, hn, hcard, ⟨e⟩⟩ := h
     exact Finite.of_equiv _ e.toEquiv.symm
-
-theorem le_sylow_of_le_normalizer {G : Type} [Group G] [Finite G] {S : Sylow 2 G}
-    {X : Subgroup G} (hX : IsPGroup 2 X) (hXN : X ≤ normalizer (S : Set G)) :
-    X ≤ (S : Subgroup G) := by
-  have hsup : IsPGroup 2 (((S : Subgroup G) ⊔ X : Subgroup G)) :=
-    IsPGroup.to_sup_of_normal_left' S.isPGroup hX hXN
-  have htop : (((S : Subgroup G) ⊔ X : Subgroup G)) = (S : Subgroup G) :=
-    S.maximal_isPGroup.eq_of_ge hsup le_sup_left
-  rw [← htop]
-  exact le_sup_right
 
 section RankOne
 
@@ -140,7 +131,7 @@ theorem rankOne_exists_swap_in_dihedral
     have hVS : Subgroup.zpowers c ≤ (S : Subgroup G) := Subgroup.zpowers_le.mpr hcS
     have hVS' : Subgroup.zpowers c ≤ (S' : Subgroup G) := Subgroup.zpowers_le.mpr hcS'
     exact hne (rankOne_sylow_eq_of_ne_bot hG hV hVS hVS').symm
-  obtain ⟨k, hyy⟩ := exists_sq_eq_of_odd_orderOf hOdd
+  obtain ⟨k, hyy⟩ := exists_sq_eq_of_odd hOdd
   let y : G := r ^ k
   let w : G := a * y
   have hyy' : y * y = r := hyy

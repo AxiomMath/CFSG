@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4GraphAmbient
 public import CFSG.HardMathSupport.Lang.D4Three.NormalForm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
+import CFSG.Shared.LieType.AlgebraicGroups.FrobeniusDiagramRealized
 
 public noncomputable section
 
@@ -13,20 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Lang.D4Three
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem graphType_fixedSubgroup_inv {G : Type*} [Group G] (β : MulAut G) :
-    fixedSubgroup β⁻¹ = fixedSubgroup β := by
-  ext x
-  change β⁻¹ x = x ↔ β x = x
-  constructor
-  · intro h
-    have h1 : β (β⁻¹ x) = β x := congrArg (fun y => β y) h
-    rw [MulAut.apply_inv_self] at h1
-    exact h1.symm
-  · intro h
-    have h1 : β⁻¹ (β x) = β⁻¹ x := congrArg (fun y => β⁻¹ y) h
-    rw [MulAut.inv_apply_self] at h1
-    exact h1.symm
 
 
 theorem graphType_baseChange_normalForm {K : Type} [Field K] (L : Type) [Field L] (ι : K →+* L)
@@ -77,29 +66,8 @@ theorem graphType_exists_ext {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : 
     refine ⟨RingEquiv.ofBijective _ ⟨hinj, Finite.surjective_of_injective hinj⟩, fun c => ?_⟩
     exact iterateFrobenius_def ℓ f c
 
-theorem graphType_baseChangeGL_d4P {K L : Type} [Field K] [Field L] (ι : K →+* L) :
-    baseChangeGL ι (d4P K) = d4P L := baseChangeGL_diagramMap ι TwistTag.D4
-
 
 section Cube
-
-theorem graphType_cube_expand {G : Type*} [Group G] (x Q : G) :
-    (x * Q) ^ 3 = x * (Q * x * Q⁻¹) * (Q * (Q * x * Q⁻¹) * Q⁻¹) * Q ^ 3 := by
-  rw [pow_three']
-  group
-
-theorem graphType_cube_mem {F : Type} [Field F] (ε : ℕ) {x : ModGL Tag.D4 F}
-    (hx : x ∈ adjointGroup Tag.D4 F) :
-    (x * d4P F ^ ε) ^ 3 ∈ adjointGroup Tag.D4 F := by
-  have hconj : ∀ y ∈ adjointGroup Tag.D4 F, d4P F ^ ε * y *
-      (d4P F ^ ε)⁻¹ ∈ adjointGroup Tag.D4 F := fun y hy =>
-    conj_mem_adjointGroup_of_map_eq (map_conj_pow_of_map_conj (d4P F)
-      (map_conj_diagramMap TwistTag.D4 F (Or.inl rfl)) ε) y hy
-  have hP3 : (d4P F ^ ε) ^ 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, show d4P F ^ 3 = 1 from
-      diagramMap_pow_order TwistTag.D4 F, one_pow]
-  rw [graphType_cube_expand, hP3, mul_one]
-  exact mul_mem (mul_mem hx (hconj _ hx)) (hconj _ (hconj _ hx))
 
 theorem graphType_cube_eq_one {K L : Type} [Field K] [Finite K] [Field L] (ι : K →+* L)
     (α : MulAut (adjointGroup Tag.D4 K)) (hα3 : α ^ 3 = 1) (g : adjointGroup Tag.D4 K)
@@ -131,7 +99,7 @@ theorem graphType_cube_eq_one {K L : Type} [Field K] [Finite K] [Field L] (ι : 
         _ = baseChangeGL ι w' := e'
     rw [pow_three']
     exact mul_inv_eq_iff_eq_mul.mp e''
-  have hNad : M ^ 3 ∈ adjointGroup Tag.D4 L := graphType_cube_mem ε hx
+  have hNad : M ^ 3 ∈ adjointGroup Tag.D4 L := Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.cube_mem ε hx
   rcases lt_or_ge 2 (Nat.card K) with h2 | h2
   · obtain ⟨-, -, hfaith, -⟩ := Chevalley_large_finite_root_centralizer_faithfulness Tag.D4 K
       (by simpa using h2) L ι
@@ -150,8 +118,8 @@ theorem graphType_cube_eq_one {K L : Type} [Field K] [Finite K] [Field L] (ι : 
     rw [ha, rootDiagUnit_one, mul_one] at hMdef hx
     set n : ModGL Tag.D4 K := ((g : ModGL Tag.D4 K) * d4P K ^ ε) ^ 3 with hn
     have hMn : M ^ 3 = baseChangeGL ι n := by
-      rw [hMdef, hn, map_pow, map_mul, map_pow, graphType_baseChangeGL_d4P]
-    have hnad : n ∈ adjointGroup Tag.D4 K := graphType_cube_mem ε g.2
+      rw [hMdef, hn, map_pow, map_mul, map_pow, Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
+    have hnad : n ∈ adjointGroup Tag.D4 K := Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.cube_mem ε g.2
     have hcen : (⟨n, hnad⟩ : adjointGroup Tag.D4 K) ∈ Subgroup.center (adjointGroup Tag.D4 K) := by
       rw [Subgroup.mem_center_iff]
       intro u
@@ -190,7 +158,7 @@ theorem graphType_baseChange_normalForm_one {L : Type} [Field L] (ι : K →+* L
         baseChangeGL ι (u : ModGL Tag.D4 K) *
           (baseChangeGL ι ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) * d4P L ^ ε)⁻¹ := by
   rw [graphType_coe_normalForm]
-  simp only [map_mul, map_inv, map_pow, graphType_baseChangeGL_d4P]
+  simp only [map_mul, map_inv, map_pow, Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
 
 theorem graphType_inv_normalForm (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ) :
     ∃ (g' : adjointGroup Tag.D4 K) (a' : Fin Tag.D4.rank → Kˣ),
@@ -255,7 +223,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_graph_one {ℓ f : ℕ} [Fact ℓ.Pri
   set x : ModGL Tag.D4 L := baseChangeGL ιLK ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a)
     with hxdef
   have hx : x ∈ adjointGroup Tag.D4 L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
   have hFrc : (iterateFrobenius L ℓ f).comp ιLK = ιLK := by
@@ -263,7 +231,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_graph_one {ℓ f : ℕ} [Fact ℓ.Pri
     simp only [RingHom.comp_apply, iterateFrobenius_def, hιLK, ← map_pow]
     rw [← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hxF : Units.map (entrywiseHom (iterateFrobenius L ℓ f)) x = x := by
-    rw [hxdef, units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
+    rw [hxdef, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hM : ∀ u : adjointGroup Tag.D4 K, baseChangeGL ιLK (α u : ModGL Tag.D4 K) =
       (x * d4P L ^ 1) * baseChangeGL ιLK (u : ModGL Tag.D4 K) * (x * d4P L ^ 1)⁻¹ := by
     intro u
@@ -283,7 +251,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_graph_one {ℓ f : ℕ} [Fact ℓ.Pri
   set a₃ : Fin Tag.D4.rank → K₃ˣ := fun i => Units.map ιK.toMonoidHom (a i) with ha₃
   have hx3' : (g₃ : ModGL Tag.D4 K₃) * rootDiagUnit Tag.D4 a₃ =
       baseChangeGL ιK ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) := by
-    rw [map_mul, baseChangeGL_rootDiagUnit]
+    rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have hx3 : baseChangeGL ιL ((g₃ : ModGL Tag.D4 K₃) * rootDiagUnit Tag.D4 a₃) = x := by
     rw [hx3', hxdef, baseChangeGL_baseChangeGL]
   exact twentySeven_dvd_card_fixedSubgroup_graph_ambient hf K hK K₃ hK₃ Fr hFr L x hx hxF hxP
@@ -312,7 +280,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_graph {ℓ f : ℕ} [Fact ℓ.Prime]
   · obtain ⟨g', a', hinv⟩ := graphType_inv_normalForm g a
     rw [← hα] at hinv
     have h3' : α⁻¹ ^ 3 = 1 := by rw [inv_pow, hα3, inv_one]
-    rw [← graphType_fixedSubgroup_inv α]
+    rw [← fixedSubgroup_inv_eq α]
     exact twentySeven_dvd_card_fixedSubgroup_graph_one hf K hK α⁻¹ h3' g' a' hinv
 
 end Graph

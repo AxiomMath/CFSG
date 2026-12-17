@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S19BCSW
 public import CFSG.ClassicalInvolution.AschTight.S1911C8c
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,18 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem conj_eq_mul_of_conj_eq_mul {x t' z : G} (h : x * t' * x⁻¹ = t' * z)
-    (ht2 : t' * t' = 1) (hxz : x * z = z * x) : t' * x * t'⁻¹ = x * z := by
-  have ht' : t'⁻¹ = t' := inv_eq_of_mul_eq_one_right ht2
-  have h1 : x * t' = t' * z * x := by
-    calc x * t' = x * t' * x⁻¹ * x := by group
-      _ = t' * z * x := by rw [h]
-  calc t' * x * t'⁻¹ = t' * (x * t') := by rw [ht', mul_assoc]
-    _ = t' * (t' * z * x) := by rw [h1]
-    _ = (t' * t') * z * x := by group
-    _ = z * x := by rw [ht2, one_mul]
-    _ = x * z := hxz.symm
 
 variable [Finite G] {p f : ℕ} [Fact p.Prime] [IsSimpleGroup G] {K : Subgroup G} {z : G}
   {S : Sylow 2 G} {W L : Subgroup G} {t : G} {V : Subgroup G}
@@ -55,7 +44,7 @@ theorem conj_mem_sec19BPrime (hd : Sec19DataT p f K z S W L t V) {x d : G}
   have hzS : ∀ s ∈ (S : Subgroup G), s * z = z * s := fun s hs =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hd0.hSz hs))
   have hdN : d ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight hd.tight.toTightBranch]
+    rw [S19R.TightStdDelta.normEq hd.tight.toTightBranch]
     exact Subgroup.mem_centralizer_singleton_iff.mpr hdz
   have hxS : x ∈ (S : Subgroup G) := hx.1.1.1
   have hxK : x ∈ centralizerModOdd ⊤ K := ((S19B.mem_sec19BPrime_iff hd).mp hx).2.1

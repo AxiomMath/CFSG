@@ -13,12 +13,6 @@ private theorem mulAutConj_apply_apply {G : Type*} [Group G] (β : MulAut G) (a 
     (x : G) : (MulAut.conj β : MulAut (MulAut G)) a x = β (a (β⁻¹ x)) := by
   rw [MulAut.conj_apply, MulAut.mul_apply, MulAut.mul_apply]
 
-private theorem mulAutConj_conjAut {G : Type*} [Group G] (β : MulAut G) (m : G) :
-    (MulAut.conj β : MulAut (MulAut G)) (MulAut.conj m) = MulAut.conj (β m) := by
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-  simp
-
 private theorem apply_apply_inv {G : Type*} [Group G] (β : MulAut G) (a : MulAut G) (x : G) :
     a (β⁻¹ x) = β⁻¹ (((MulAut.conj β : MulAut (MulAut G)) a) x) := by
   rw [mulAutConj_apply_apply]
@@ -111,7 +105,7 @@ theorem triD4LineAlt_of_conj {n : ℕ} (K : Type) [Field K] (β : MulAut (GGTriD
     · intro J₁ hJ l hl
       have hJ' : IsComponentOf (J₁.map β.toMonoidHom) (ggFix ((MulAut.conj β) a₀)) := by
         rw [ggFix_conj]
-        exact isComponentOf_map_of_injective β.toMonoidHom β.injective hJ
+        exact E6ThreeModel.isComponentOf_map_of_injective β.toMonoidHom β.injective hJ
       have hl' : β l ∈ J₁.map β.toMonoidHom := Subgroup.mem_map_of_mem β.toMonoidHom hl
       have hfl := hfix (J₁.map β.toMonoidHom) hJ' (β l) hl'
       have h2 : β (((MulAut.conj β)⁻¹ f') l) = β l := by

@@ -15,12 +15,6 @@ open CFSG.Monster.B.TwoA.Fischer CFSG.Monster.B.TwoA.Fischer.Cert CFSG.Sporadic.
   CFSG.Monster.B.Co2.Native CFSG.KC.FischerK CFSG.KC.FischerE CFSG.KLie.CT
   CertificateChecks.KernelMonB.F3067
 
-theorem bit_testBit (X i : Nat) : bit X i = X.testBit i := by
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq, Nat.shiftRight_eq_div_pow]
-  apply Bool.eq_iff_iff.2
-  rw [Nat.beq_eq, decide_eq_true_eq]
-
 theorem ofBits_beq (d : Nat) (f : Nat → Bool) (N : Nat) :
     (ofBits d f == N) = (decide (N < 2 ^ d) && allN d fun q => f q == bit N q) := by
   apply Bool.eq_iff_iff.2
@@ -28,7 +22,7 @@ theorem ofBits_beq (d : Nat) (f : Nat → Bool) (N : Nat) :
   constructor
   · rintro rfl
     refine ⟨CFSG.Sporadic.SmallF2.ofBits_lt d f, allN_of fun q hq => ?_⟩
-    rw [bit_testBit, CFSG.Sporadic.SmallF2.ofBits_testBit, decide_eq_true hq, Bool.true_and,
+    rw [CFSG.KC.F2Mat.bit_eq_testBit, CFSG.Sporadic.SmallF2.ofBits_testBit, decide_eq_true hq, Bool.true_and,
       beq_self_eq_true]
   · rintro ⟨hN, hall⟩
     apply Nat.eq_of_testBit_eq
@@ -36,7 +30,7 @@ theorem ofBits_beq (d : Nat) (f : Nat → Bool) (N : Nat) :
     rw [CFSG.Sporadic.SmallF2.ofBits_testBit]
     by_cases hq : q < d
     · have := allN_true hall q hq
-      rw [beq_iff_eq, bit_testBit] at this
+      rw [beq_iff_eq, CFSG.KC.F2Mat.bit_eq_testBit] at this
       rw [decide_eq_true hq, Bool.true_and, this]
     · rw [decide_eq_false hq, Bool.false_and]
       exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hN

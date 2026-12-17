@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Background.Ordering
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,13 +16,6 @@ variable {G : Type*} [Group G]
 
 namespace A3
 
-theorem isSubnormal_of_subnormal {H K : Subgroup G} (h : IsSubnormal H K) (hK : K.IsSubnormal) :
-    H.IsSubnormal :=
-  h.mathlib hK
-
-theorem subnormal_top_iff {H : Subgroup G} : IsSubnormal H ⊤ ↔ H.IsSubnormal :=
-  CFSG.Open.IsSubnormal.top_iff
-
 theorem subnormal_top_map {Q : Type*} [Group Q] {f : G →* Q} (hf : Function.Surjective f)
     {H : Subgroup G} (h : IsSubnormal H ⊤) : IsSubnormal (H.map f) ⊤ := by
   have := subnormal_map f h
@@ -31,19 +25,6 @@ theorem subnormal_top_comap {Q : Type*} [Group Q] (f : G →* Q) {H : Subgroup Q
     (h : IsSubnormal H ⊤) : IsSubnormal (H.comap f) ⊤ := by
   have := subnormal_comap f h
   rwa [Subgroup.comap_top] at this
-
-theorem eq_top_or_le_center_of_subnormal {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {H : Subgroup Q} (hH : H.IsSubnormal) : H = ⊤ ∨ H ≤ Subgroup.center Q := by
-  induction hH with
-  | top => exact Or.inl rfl
-  | step H K hle _ hN ih =>
-    rcases ih with rfl | hKc
-    · have hHn : H.Normal := by
-        have := (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
-        rw [top_le_iff, Subgroup.normalizer_eq_top_iff] at this
-        exact this
-      exact CFSG.LocalCores.quasisimple_normal_subgroups hQ hHn
-    · exact Or.inr (hle.trans hKc)
 
 end A3
 
@@ -65,10 +46,6 @@ theorem A3.solvableRadical_isSolvable [Finite G] : Group.IsSolvable (CFSG.solvab
   have h := solvRad_isSolvable (⊤ : Subgroup G)
   rw [← A3.solvableRadical_eq_solvRad_top] at h
   exact h
-
-theorem A3.le_solvableRadical {N : Subgroup G} (hN : N.Normal) (hs : Group.IsSolvable N) :
-    N ≤ CFSG.solvableRadical G :=
-  le_sSup ⟨hN, hs⟩
 
 theorem A3.solvableRadical_quotient_eq_bot (G : Type*) [Group G] [Finite G] :
     CFSG.solvableRadical (G ⧸ CFSG.solvableRadical G) = ⊥ := by
@@ -92,7 +69,7 @@ theorem A3.solvableRadical_quotient_eq_bot (G : Type*) [Group G] [Finite G] :
       exact this
     have h2 : (p : G) ∈ R := (QuotientGroup.eq_one_iff (p : G)).mp h1
     exact ⟨⟨p, h2⟩, rfl⟩
-  have hPR : P ≤ R := A3.le_solvableRadical hPnormal hPs
+  have hPR : P ≤ R := Timmesfeld.Bridge.le_solvableRadical' hPnormal hPs
   have h3 : R'  = P.map Φ := (Subgroup.map_comap_eq_self_of_surjective
     (QuotientGroup.mk'_surjective R) R').symm
   have h4 : P.map Φ ≤ ⊥ := by
@@ -229,7 +206,7 @@ theorem image_cComp_quotient [Finite G] (N : Subgroup G) [N.Normal] (hN : Group.
 
 theorem isComponent_of_mem_cComp_top [Finite G] (hG : CFSG.solvableRadical G = ⊥)
     {K : Subgroup G} (hK : K ∈ cComp (⊤ : Subgroup G)) : CFSG.IsComponent K := by
-  have hsub : K.IsSubnormal := A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hK)
+  have hsub : K.IsSubnormal := IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hK)
   have hrad : solvRad K = ⊥ := by
     have h1 := solvRad_le_solvRad_of_subnormal (subnormal_of_mem_cComp hK)
     rw [← A3.solvableRadical_eq_solvRad_top, hG] at h1
@@ -253,15 +230,15 @@ theorem mem_cComp_top_of_isComponent [Finite G] {K : Subgroup G} (hK : CFSG.IsCo
   obtain ⟨hq, hsub⟩ := hK
   have hnt : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hq
   have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
-  refine ⟨(Subgroup.nontrivial_iff_ne_bot K).mp hnt, hperf, A3.subnormal_top_iff.mpr hsub,
+  refine ⟨(Subgroup.nontrivial_iff_ne_bot K).mp hnt, hperf, IsSubnormal.top_iff.mpr hsub,
     fun K' hK'lt hK'ne hK'perf hK'sub => ?_⟩
   have h1 : IsSubnormal K' K := A3.subnormal_of_le_of_le hK'sub hK'lt.le le_top
   have h2 : (K'.subgroupOf K).IsSubnormal := by
     have := A3.subnormal_comap K.subtype h1
     have h3 : K.comap K.subtype = ⊤ := Subgroup.subgroupOf_self K
     rw [h3] at this
-    exact A3.subnormal_top_iff.mp this
-  rcases A3.eq_top_or_le_center_of_subnormal hq h2 with htop | hcenter
+    exact IsSubnormal.top_iff.mp this
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq h2 with htop | hcenter
   · exact hK'lt.not_ge (Subgroup.subgroupOf_eq_top.mp htop)
   · apply hK'ne
     rw [← hK'perf]
@@ -300,19 +277,19 @@ theorem A3.isComponentOf_top_iff {K : Subgroup G} :
     CFSG.Open.IsComponentOf K ⊤ ↔ CFSG.IsComponent K := by
   constructor
   · rintro ⟨-, hsub, hq⟩
-    exact ⟨A3.isQuasisimple_iff_open.mpr hq, A3.subnormal_top_iff.mp hsub⟩
+    exact ⟨A3.isQuasisimple_iff_open.mpr hq, IsSubnormal.top_iff.mp hsub⟩
   · rintro ⟨hq, hsub⟩
-    exact ⟨le_top, A3.subnormal_top_iff.mpr hsub, A3.isQuasisimple_iff_open.mp hq⟩
+    exact ⟨le_top, IsSubnormal.top_iff.mpr hsub, A3.isQuasisimple_iff_open.mp hq⟩
 
 theorem mem_cComp_top_iff_isCComponent {L : Subgroup G} :
     L ∈ cComp (⊤ : Subgroup G) ↔ CFSG.IsCComponent L := by
   constructor
   · rintro ⟨h1, h2, h3, h4⟩
-    exact ⟨h1, h2, A3.subnormal_top_iff.mp h3, fun K hK hK' hK'' hsub =>
-      h4 K hK hK' hK'' (A3.subnormal_top_iff.mpr hsub)⟩
+    exact ⟨h1, h2, IsSubnormal.top_iff.mp h3, fun K hK hK' hK'' hsub =>
+      h4 K hK hK' hK'' (IsSubnormal.top_iff.mpr hsub)⟩
   · rintro ⟨h1, h2, h3, h4⟩
-    exact ⟨h1, h2, A3.subnormal_top_iff.mpr h3, fun K hK hK' hK'' hsub =>
-      h4 K hK hK' hK'' (A3.subnormal_top_iff.mp hsub)⟩
+    exact ⟨h1, h2, IsSubnormal.top_iff.mpr h3, fun K hK hK' hK'' hsub =>
+      h4 K hK hK' hK'' (IsSubnormal.top_iff.mp hsub)⟩
 
 theorem cComp_top_eq_isComponentOf [Finite G] (hG : CFSG.solvableRadical G = ⊥) :
     cComp (⊤ : Subgroup G) = {K | CFSG.Open.IsComponentOf K ⊤} := by
@@ -416,30 +393,6 @@ theorem cComp_normal_span [Finite G] {L : Subgroup G} (hL : L ∈ cComp (⊤ : S
       at this
   exact hL'core ⟨l, hl, rfl⟩
 
-theorem A3.le_normalizer_commutator_left (A B : Subgroup G) :
-    A ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ a ∈ A, ⁅A, B⁆ ≤ (⁅A, B⁆).comap (MulAut.conj a : G →* G) := by
-    intro a ha
-    refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
-    show a * ⁅x, y⁆ * a⁻¹ ∈ ⁅A, B⁆
-    have : a * ⁅x, y⁆ * a⁻¹ = ⁅a * x, y⁆ * ⁅a, y⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [this]
-    exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (A.mul_mem ha hx) hy)
-      (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator ha hy))
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨fun hz => key a ha hz, fun hz => ?_⟩
-  have := key a⁻¹ (A.inv_mem ha) hz
-  simpa [mul_assoc] using this
-
-theorem A3.sup_le_normalizer_commutator (A B : Subgroup G) :
-    A ⊔ B ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) :=
-  sup_le (A3.le_normalizer_commutator_left A B)
-    (by rw [Subgroup.commutator_comm]; exact A3.le_normalizer_commutator_left B A)
-
 theorem A3.map_conjClosure {G' : Type*} [Group G'] (f : G →* G') (Z H : Subgroup G) :
     (conjClosure Z H).map f = conjClosure (Z.map f) (H.map f) := by
   apply le_antisymm
@@ -463,18 +416,6 @@ theorem A3.conjClosure_le_sup (Z H : Subgroup G) : conjClosure Z H ≤ Z ⊔ H :
   conjClosure_le fun _ hh _ hz => Subgroup.mul_mem _
     (Subgroup.mul_mem _ (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left hz))
     (Subgroup.inv_mem _ (Subgroup.mem_sup_right hh))
-
-theorem A3.conjClosure_perfect {Z H : Subgroup G} (hZ : ⁅Z, Z⁆ = Z) :
-    ⁅conjClosure Z H, conjClosure Z H⁆ = conjClosure Z H := by
-  refine le_antisymm (A3.commutator_self_le _) (conjClosure_le fun h hh z hz => ?_)
-  have hz' : z ∈ ⁅conjClosure Z H, conjClosure Z H⁆ := by
-    have : z ∈ ⁅Z, Z⁆ := by rw [hZ]; exact hz
-    exact Subgroup.commutator_mono (le_conjClosure Z H) (le_conjClosure Z H) this
-  have hnorm : h ∈ Subgroup.normalizer
-      ((⁅conjClosure Z H, conjClosure Z H⁆ : Subgroup G) : Set G) := by
-    have h1 := map_conj_derivedSeriesOf (le_normalizer_conjClosure Z H hh) 1
-    exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h1
-  exact (Subgroup.mem_normalizer_iff.mp hnorm z).mp hz'
 
 theorem cComp_commutator_dichotomy [Finite G] {L : Subgroup G}
     (hL : L ∈ cComp (⊤ : Subgroup G)) (X : Subgroup G) :
@@ -503,7 +444,7 @@ theorem cComp_commutator_dichotomy [Finite G] {L : Subgroup G}
     have hKM : L.map (QuotientGroup.mk' (CFSG.solvableRadical G)) ≤
         L.map (QuotientGroup.mk' (CFSG.solvableRadical G)) ⊔
           X.map (QuotientGroup.mk' (CFSG.solvableRadical G)) := le_sup_left
-    have hYnorm := A3.sup_le_normalizer_commutator
+    have hYnorm := ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized
       (L.map (QuotientGroup.mk' (CFSG.solvableRadical G)))
       (X.map (QuotientGroup.mk' (CFSG.solvableRadical G)))
     have hYM : ⁅L.map (QuotientGroup.mk' (CFSG.solvableRadical G)),
@@ -549,7 +490,7 @@ theorem cComp_commutator_dichotomy [Finite G] {L : Subgroup G}
       A3.eq_sup_inf_of_le_sup Subgroup.le_normalizer_of_normal hcJ hJle
     have hnormJ : (⁅L, X⁆.subgroupOf (conjClosure L X)).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer
-        ((A3.conjClosure_le_sup L X).trans (A3.sup_le_normalizer_commutator L X))
+        ((A3.conjClosure_le_sup L X).trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized L X))
     have hRJ : Group.IsSolvable ↥(conjClosure L X ⊓ CFSG.solvableRadical G) :=
       Group.isSolvable_of_isSolvable_injective
         (f := Subgroup.inclusion (inf_le_right : conjClosure L X ⊓ CFSG.solvableRadical G ≤
@@ -560,3 +501,64 @@ theorem cComp_commutator_dichotomy [Finite G] {L : Subgroup G}
     exact le_antisymm hcJ h1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.T325
+open CFSG.Open
+open CFSG.Quasithin
+open scoped IsMulCommutative Pointwise
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.mem_cComp_of_isQuasisimple_of_isSubnormal {K X : Subgroup G} (hq : CFSG.IsQuasisimple ↥K)
+    (hK : IsSubnormal K X) : K ∈ cComp X := by
+  have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
+  refine ⟨?_, hperf, hK, ?_⟩
+  · intro hb
+    have := CFSG.LocalCores.isQuasisimple_nontrivial hq
+    exact (Subgroup.nontrivial_iff_ne_bot K).mp this hb
+  · intro K' hlt hne hperf' hsub
+    have hKX : K ≤ X := A3.subnormal_le hK
+    have hsubK : IsSubnormal K' K := A3.subnormal_of_le_of_le hsub hlt.le hKX
+    obtain ⟨P, hPK, hPn, hK'P⟩ := A3.subnormal_exists_normal_of_lt hsubK hlt
+    rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hPn with h1 | h1
+    · exact absurd (Subgroup.subgroupOf_eq_top.mp h1) (not_le_of_gt hPK)
+    · apply hne
+      rw [← hperf', Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
+      intro x hx
+      have hxP : x ∈ P := hK'P hx
+      have hxc := Subgroup.mem_center_iff.mp
+        (h1 (show (⟨x, hPK.le hxP⟩ : ↥K) ∈ P.subgroupOf K from hxP))
+      refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
+      exact congrArg Subtype.val (hxc ⟨y, hlt.le hy⟩)
+
+end CFSG.Quasithin.H13.T325
+
+namespace CFSG.Quasithin.H13.NQBlock
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isMaximalTwoLocal_iff_maxTwoLocal {M : Subgroup G} :
+    CFSG.IsMaximalTwoLocal M ↔ quasithinIsMaxTwoLocal M := by
+  constructor
+  · rintro ⟨hM, hmax⟩
+    refine ⟨hM, fun H hH hMH => ?_⟩
+    by_contra hne
+    exact hmax H (lt_of_le_of_ne hMH (Ne.symm hne)) hH
+  · rintro ⟨hM, hmax⟩
+    exact ⟨hM, fun H hMH hH => hMH.ne (hmax H hH hMH.le).symm⟩
+
+end CFSG.Quasithin.H13.NQBlock
+
+namespace CFSG.Quasithin.C22Pf
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem map_conj_mem_cComp {L : Subgroup X} (hL : L ∈ cComp (⊤ : Subgroup X)) (g : X) :
+    L.map (MulAut.conj g).toMonoidHom ∈ cComp (⊤ : Subgroup X) := by
+  have h := cComp_map_mulEquiv (MulAut.conj g) hL
+  rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at h
+
+end CFSG.Quasithin.C22Pf

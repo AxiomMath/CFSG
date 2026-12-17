@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Four1
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Four2
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneHat
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,26 +15,6 @@ open scoped IsMulCommutative
 namespace L128Four
 
 variable {G : Type} [Group G] [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem le_normalizer_conjClosure_of {Z H K : Subgroup G}
-    (hZ : K ≤ Subgroup.normalizer (Z : Set G)) (hH : K ≤ Subgroup.normalizer (H : Set G)) :
-    K ≤ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  have key : ∀ k ∈ K, ∀ x ∈ conjClosure Z H, k * x * k⁻¹ ∈ conjClosure Z H := by
-    intro k hk x hx
-    refine conjClosure_le (K := (conjClosure Z H).comap (MulAut.conj k).toMonoidHom)
-      (fun h hh z hz => ?_) hx
-    show k * (h * z * h⁻¹) * k⁻¹ ∈ conjClosure Z H
-    have e : k * (h * z * h⁻¹) * k⁻¹ = (k * h * k⁻¹) * (k * z * k⁻¹) * (k * h * k⁻¹)⁻¹ := by group
-    rw [e]
-    exact mem_conjClosure ((Subgroup.mem_normalizer_iff.mp (hH hk) h).mp hh)
-      ((Subgroup.mem_normalizer_iff.mp (hZ hk) z).mp hz)
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  refine fun x => ⟨key k hk x, fun hx => ?_⟩
-  have h := key k⁻¹ (K.inv_mem hk) _ hx
-  have e : k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x := by group
-  rwa [e] at h
 
 omit [Finite G] in
 theorem autOn_eq_of_normal [IsSimpleGroup ↥(autOn L V)] {X : Subgroup G}
@@ -79,7 +60,7 @@ theorem le_conjClosure_u128 (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
   have hLI : L ≤ Subgroup.normalizer (conjClosure (u128 V V₁) L : Set G) :=
     le_normalizer_conjClosure _ _
   have hTI : T ≤ Subgroup.normalizer (conjClosure (u128 V V₁) L : Set G) :=
-    le_normalizer_conjClosure_of (hA.T_le_normV₁.trans (le_normalizer_conjClosure V _))
+    le_normalizer_conjClosure_of_le15129 (hA.T_le_normV₁.trans (le_normalizer_conjClosure V _))
       hA.T_le_normL
   have hLT : autOn (L ⊔ T) V ≤ autOn L V := by
     rw [← (lemma12_8_3 h12213 G T L V 3 hs.hyp).1.2]
@@ -104,8 +85,8 @@ theorem le_conjClosure_u128 (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
       have e : x = y * (y⁻¹ * x) := by group
       rw [e]
       exact mul_mem (Subgroup.mem_sup_left hyI) (Subgroup.mem_sup_right hyxR)
-    exact L1286.exists_two_pow_mem_of_mem_sup (LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T))
-      ((pCoreOf_two_le_of_isSylowTwoOf hA.sylow_LT).trans hTI) hxIR
+    exact exists_two_pow_mem_of_mem_sup (LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T))
+      ((F53Push.pCoreOf_le_of_sylow hA.sylow_LT).trans hTI) hxIR
   calc L = oTwoUpper L := hA.oTwo_eq
     _ ≤ conjClosure (u128 V V₁) L := oTwoUpper_le_of_pow_mem hpow
 

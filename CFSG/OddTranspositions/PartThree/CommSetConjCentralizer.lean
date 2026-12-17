@@ -53,7 +53,7 @@ theorem closure_commSet_inf_centralizer_conj (hN : IsNormalSet D) (g : G) {u : G
     rw [hcomm_u, ← MonoidHom.map_closure]
   have hB : Subgroup.centralizer {s} = (Subgroup.centralizer {s'}).map φ := by
     have h : g * s' * g⁻¹ = s := by rw [hs'def]; simp [mul_assoc]
-    rw [hφ, ← h, Subgroup.map_conj_centralizer_singleton g s']
+    rw [hφ, ← h, LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g s']
   have hC : Subgroup.closure (commSet D (g * u * g⁻¹) ∩ commSet D s) =
       (Subgroup.closure (commSet D u ∩ commSet D s')).map φ := by
     have hinter : commSet D (g * u * g⁻¹) ∩ commSet D s =

@@ -5,6 +5,9 @@ public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.GH74.Uniqueness.SU.KInputs2
 public import CFSG.GH74.Uniqueness.SU.SU13TB1Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,12 +16,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU13
 open Subgroup CFSG.GH74.Uniqueness.SU.SU4 CFSG.GH74.Uniqueness.SU.SU13.TB
 
 variable {G : Type} [Group G] {z : G}
-
-theorem conj_inv_of_mem_zpowers {s u x : G} (hu : u * s * u⁻¹ = s⁻¹) (hx : x ∈ zpowers s) :
-    u * x * u⁻¹ = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := hx
-  beta_reduce
-  rw [← conj_zpow, hu, inv_zpow]
 
 variable [Finite G]
 
@@ -32,7 +29,7 @@ theorem zpowers_le_oc (e : Elts G z) : zpowers e.s₁ ≤ oc (centralizer ({e.s�
 
 theorem t_mem_normalizer_oc (e : Elts G z) :
     e.t ∈ normalizer ((oc (centralizer ({e.s₁} : Set G)) : Subgroup G) : Set G) :=
-  mem_normalizer_oc (mem_normalizer_centralizer_of_conj_inv e.t_s₁)
+  mem_normalizer_oc (mem_normalizer_centralizer_of_inv e.t_s₁)
 
 theorem card_W (hz : orderOf z = 2) (e : Elts G z) (f : FPart10 z e) :
     Nat.card (oc (centralizer ({e.s₁} : Set G))) =
@@ -44,8 +41,8 @@ theorem card_W (hz : orderOf z = 2) (e : Elts G z) (f : FPart10 z e) :
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
   have ht1 : e.t ≠ 1 := by
     intro h; have := e.t_ord; rw [h, orderOf_one] at this; exact absurd this (by norm_num)
-  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two e.t_ord
-  have hz_sq : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf e.t_ord
+  have hz_sq : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hcomm : Commute e.t z := e.t_comm
   let T : Subgroup G := CFSG.GorensteinWalter.kleinFourOfCommutingInvolutions e.t z ht_sq hz_sq hcomm
   have hTk : IsKleinFour T :=
@@ -193,7 +190,7 @@ theorem sylow_bound (hKI7d : K.KI7d) (hH : K.IsTwoAlt ↥(centralizer ({z} : Set
 omit [Finite G] in
 theorem tz_facts (hz : orderOf z = 2) (e : Elts G z) :
     (e.t * z) * e.s₁ * (e.t * z)⁻¹ = e.s₁⁻¹ ∧ (e.t * z) * z = z * (e.t * z) := by
-  have hz_sq : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz_sq : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   refine ⟨?_, ?_⟩
   · calc (e.t * z) * e.s₁ * (e.t * z)⁻¹ = e.t * (z * e.s₁ * z⁻¹) * e.t⁻¹ := by group
       _ = e.t * e.s₁ * e.t⁻¹ := by rw [show z * e.s₁ * z⁻¹ = e.s₁ by rw [← e.s₁_comm]; group]

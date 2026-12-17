@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterB.NatBfsSound
 public import Certificates.Data.Kernel.MonsterB.BfsReplay
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -59,8 +61,8 @@ theorem gF_replay (hkeyL : ∀ a < L.size, ∀ b < L.size, key L[a]! = key L[b]!
         refine ⟨Array.size_push _, by rw [Array.size_push]; omega, fun j hj => ?_⟩
         rw [Array.size_push] at hj
         rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-        · rw [push_get_lt _ _ hj, hp.2 j hj]
-        · rw [push_get_size, hy, he]
+        · rw [get!_push_lt _ _ hj, hp.2 j hj]
+        · rw [get!_push_eq, hy, he]
       · nomatch h
 
 theorem gFold_replay (hT : ∀ x ∈ T, ∀ k < ngen, act k x ∈ T)

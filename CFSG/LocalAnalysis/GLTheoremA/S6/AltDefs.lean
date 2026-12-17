@@ -58,7 +58,7 @@ structure AltSetup (p : ℕ) (B : Subgroup G) (x : G) (L : Subgroup G) (n : ℕ)
   card_D : Nat.card ↥(altDxy x y) = p ^ 2
   cycle : ∃ e : PQuot p L ≃* ↥(alternatingGroup (Fin n)), IsPCycleMod p L n e y ∧
     (imageMod p L J).map e.toMonoidHom =
-      fixingSubgroup (alternatingGroup (Fin n)) ((permOfMod p L n e y).support : Set (Fin n))
+      fixingSubgroup (alternatingGroup (Fin n)) ((permOfMod p L n e y).supportFinset : Set (Fin n))
   J_comp : GLAPComponent p (L ⊓ Subgroup.centralizer (altDxy x y : Set G)) J
   J_layer : GLAPLayer p (L ⊓ Subgroup.centralizer (altDxy x y : Set G)) = J
   J_alt : IsAltPType p J (n - p)

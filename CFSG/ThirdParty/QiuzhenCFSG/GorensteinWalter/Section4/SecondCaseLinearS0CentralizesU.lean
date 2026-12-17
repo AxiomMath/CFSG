@@ -51,7 +51,7 @@ public theorem secondCase_linear_S0_centralizes_U
     exact inf_le_right
   have hK0leE : od.K0 ≤ d.E := hK0leK.trans od.K_le_E
   have hK0mapT : (od.K0.subgroupOf d.E).map q ≤ torus.T :=
-    secondCase_equationNine_K0_quotient_le_torus c w d od.s od.K od.K0
+    eq7prime_K0_image_le_torus c w d od.s od.K od.K0
       od.K_inverted od.K0_eq hK0leE torus.T torus.T_odd_centralized_le
   have hsI : IsInvolution od.s := by
     constructor

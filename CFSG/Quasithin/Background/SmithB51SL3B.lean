@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB51SL3Coord
 public import CFSG.Quasithin.Background.B5NonId
 public import CFSG.Quasithin.Background.FFC4Zmod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.Quasithin
 namespace B5
 
 open CFSG.Assembly.LowTwoRank
-
-theorem charP_two_of_card_eq {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have hfin : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hp, hm⟩ := FiniteField.card K (ringChar K)
-  have h2 : ringChar K = 2 := by
-    have hdvd : ringChar K ∣ 2 ^ n := by
-      rw [← hK, Nat.card_eq_fintype_card, hm]
-      exact dvd_pow_self _ (PNat.ne_zero m)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  have := ringChar.charP K
-  rwa [h2] at this
 
 section NatSec
 
@@ -70,7 +59,7 @@ theorem NatSec.axis [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (c : NatSec L
     (hr : 2 * rkIdx (fixV (autSec A W U)) = rk A) :
     Module.finrank K (fixK (c.pre A)) = 2 ∧ c.pre A = axisSub (fixK (c.pre A)) ∧
       Nat.card A = Nat.card K ^ 2 := by
-  have : CharP K 2 := charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hsq : ∀ g ∈ c.pre A, g * g = 1 := by
     intro g hg
     apply c.hπ.1

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OuterData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,28 +13,6 @@ namespace OutInv
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
-theorem commutator_sup_center_le {G : Type*} [Group G] (X : Subgroup G) :
-    ⁅X ⊔ center G, X ⊔ center G⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨b, hb, d, hd, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  have e : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-        = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hc' b]
-      _ = a * b * (c * (d * c⁻¹)) * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (c * (c⁻¹ * d)) * a⁻¹ * d⁻¹ * b⁻¹ := by
-          rw [(Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hc) d).symm]
-      _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [hd' a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [e, commutatorElement_def]
-  exact X.mul_mem (X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)) (X.inv_mem hb)
-
 theorem nonempty_quotient_center_equiv' {X Q Y : Type*} [Group X] [Group Q] [Group Y]
     [Finite Q] (hQ : IsQuasisimple Q) (θ : X →* Q) (hθ : Function.Surjective θ)
     (O : Subgroup X) [O.Normal] (hO : Odd (Nat.card (O.map θ))) (e : X ⧸ O ≃* Y)
@@ -40,21 +20,21 @@ theorem nonempty_quotient_center_equiv' {X Q Y : Type*} [Group X] [Group Q] [Gro
   set M : Subgroup X := (center Q).comap θ with hM
   have hOM : O ≤ M := by
     have hn : (O.map θ).Normal := Subgroup.Normal.map inferInstance θ hθ
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ (O.map θ) with hc | ht
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (O.map θ) with hc | ht
     · intro x hx
       exact hc (mem_map_of_mem θ hx)
     · exfalso
       have hodd : Odd (Nat.card Q) := by
         rw [ht, Subgroup.card_top] at hO
         exact hO
-      exact false_of_isSolvable hQ (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hQ (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
   set ε : X →* Y := e.toMonoidHom.comp (QuotientGroup.mk' O) with hε
   have hεs : Function.Surjective ε := e.surjective.comp (QuotientGroup.mk'_surjective O)
   set M' : Subgroup X := (center Y).comap ε with hM'
   have hMM' : M ≤ M' := by
     have hMn : M.Normal := Subgroup.Normal.comap inferInstance θ
     have hMbn : (M.map ε).Normal := hMn.map _ hεs
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hY (M.map ε) with hc | ht
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hY (M.map ε) with hc | ht
     · intro x hx
       exact hc (mem_map_of_mem ε hx)
     · exfalso
@@ -131,7 +111,7 @@ theorem orderOf_phi_abar' : orderOf (phi hKa (abar h)) = 2 := by
       have := congrArg (fun g : ↥(GAut hKa) => (g : MulAut (LK h))) h1
       rw [← rhoBar_mk]
       exact this
-    exact oddBarConj_eq_one_of_mem_kernel ((rhoL_eq_one_iff hKa _).mp h2)
+    exact oddBarConj_eq_one_of_mem_coreActionKernel' ((rhoL_eq_one_iff hKa _).mp h2)
 
 theorem phi_abar_mem_NL (hin : h.a ∈ h.K ⊔ coreActionKernel h.K) : phi hKa (abar h) ∈ NL hKa := by
   obtain ⟨l, hl⟩ := exists_oddBarConj_a_eq_conj h hKa hin
@@ -246,7 +226,7 @@ theorem mem_normalizer_of_wbar {k : H} (hk : k ∈ h.K)
     have hcZ := mem_center_of_mem_oddTwoCore hcO
     have e : kK * j * kK⁻¹ = ⟨j', hj'K⟩ * c := by rw [hcdef, mul_inv_cancel_left]
     rw [e, map_mul]
-    refine mul_mem (mem_sup_left ⟨⟨j', hj'K⟩, ?_, rfl⟩) (mem_sup_right hcZ)
+    refine mul_mem (Subgroup.mem_sup_left ⟨⟨j', hj'K⟩, ?_, rfl⟩) (Subgroup.mem_sup_right hcZ)
     rw [SetLike.mem_coe, mem_subgroupOf]
     exact hj'
   have hconj : ∀ j : ↥h.K, MulAut.conj (πK kK) (πK j) = πK (kK * j * kK⁻¹) := by
@@ -278,8 +258,8 @@ theorem mem_normalizer_of_wbar {k : H} (hk : k ∈ h.K)
     have e : k * j * k⁻¹ = (j'' : H) * ((j''⁻¹ * (kK * ⟨j, hjK⟩ * kK⁻¹) : ↥h.K) : H) := by
       simp [hkK]
     rw [e]
-    exact mul_mem (mem_sup_left hj'') (mem_sup_right ⟨_, hOW, rfl⟩)
-  apply mem_normalizer_of_conj_mem
+    exact mul_mem (Subgroup.mem_sup_left hj'') (Subgroup.mem_sup_right ⟨_, hOW, rfl⟩)
+  apply mem_normalizer_of_forall
   have hle' : (JB ⊔ oddCoreIn h.W).map (MulAut.conj k).toMonoidHom ≤ JB ⊔ oddCoreIn h.W := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
@@ -289,7 +269,7 @@ theorem mem_normalizer_of_wbar {k : H} (hk : k ∈ h.K)
     · rintro _ ⟨o, ho, rfl⟩
       obtain ⟨o', ho', rfl⟩ := ho
       have hkW := K_le_W h hk
-      refine mem_sup_right ⟨⟨k, hkW⟩ * o' * (⟨k, hkW⟩ : h.W)⁻¹,
+      refine Subgroup.mem_sup_right ⟨⟨k, hkW⟩ * o' * (⟨k, hkW⟩ : h.W)⁻¹,
         (pPrimeCore_normal (p := 2) (G := h.W)).conj_mem _ ho' _, ?_⟩
       simp [MulAut.conj_apply]
   intro y hy
@@ -309,7 +289,7 @@ theorem psi9_surj (m : ↥(GAut hKa)) (hm : m ∈ M9 hKa) : ∃ x, psi9 hKa x = 
     rw [rhoBar_mk, rhoL_of_mem_K, hl]
   have hkn : kb ∈ normalizer ((wbarImage h.B (GSLit.fixedLayer h.J h.B) : Subgroup (Wbar h.B)) :
       Set (Wbar h.B)) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro u hu
     have hu' : phi hKa (kb * u * kb⁻¹) ∈ Jhat hKa := by
       rw [map_mul, map_mul, map_inv, hm']

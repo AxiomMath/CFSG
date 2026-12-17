@@ -4,11 +4,13 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TorusLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.BorelLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SeitzTitsThree
 public import CFSG.Sporadic.Schreier.TitsCert
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 import CFSG.Sporadic.Schreier.TitsAutD
 import CFSG.Sporadic.Schreier.TitsOuter
+import Certificates.Kernel.MaxD2.TitsA.Glue
+import Certificates.Kernel.MaxD2.TitsD.Glue
+public import Certificates.Data.TitsFiveLocal
+import CFSG.Shared.Sporadic.Schreier.TitsCert_2
 
 public section
 
@@ -19,11 +21,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.AGLEmbedding.MaxD2
 open Certificates.MaxD2Perm
 
 section Certified
-
-theorem tits_five_dArr_size (j : ℕ) : (titsDArr j).size = 1755 := by
-  unfold titsDArr CFSG.Sporadic.Schreier.Tits.commArr
-  unfold CFSG.Monster.B.Co2.Native.compA
-  exact Array.size_ofFn
 
 theorem tits_five_genArr_size {i : ℕ} (hi : i < 4) : (titsGenArrs[i]!).size = 1755 := by
   have : titsGenArrs[i]! = titsArr1755 i := by
@@ -69,10 +66,6 @@ theorem orderOf_two_zmod_five : orderOf ((2 : ℕ) : ZMod 5) = 5 - 1 := by
   rw [orderOf_eq_iff (by norm_num)]
   decide
 
-theorem tits_five_tab_d {j : ℕ} (hj : j < 2) :
-    TabRep (titsDArr j) (titsDGen j) :=
-  ⟨tits_five_dArr_size j, fun i => titsDArr_rep hj i⟩
-
 theorem tits_five_tab_a {i : ℕ} (hi : i < 4) :
     TabRep (titsGenArrs[i]!) (titsGen i) :=
   ⟨tits_five_genArr_size hi, fun x => titsGen_rep hi x⟩
@@ -105,20 +98,14 @@ theorem titsA_eq_closure_list : titsA = Subgroup.closure
 
 theorem titsD_hS : ∀ j,
     TabRep (titsDData.gT.getD j (idTab 1755)) ([titsDGen 0, titsDGen 1].getD j 1) :=
-  rep_array_two (tits_five_tab_d (by norm_num)) (tits_five_tab_d (by norm_num))
+  rep_array_two (StandardType.TitsGenerators.tab_titsDGen (by norm_num)) (StandardType.TitsGenerators.tab_titsDGen (by norm_num))
 
 theorem titsA_hS : ∀ j,
     TabRep (titsAData.gT.getD j (idTab 1755))
       ([titsDGen 0, titsDGen 1, titsGen 0, titsGen 1, titsGen 2, titsGen 3].getD j 1) :=
-  rep_array_six (tits_five_tab_d (by norm_num)) (tits_five_tab_d (by norm_num))
+  rep_array_six (StandardType.TitsGenerators.tab_titsDGen (by norm_num)) (StandardType.TitsGenerators.tab_titsDGen (by norm_num))
     (tits_five_tab_a (by norm_num)) (tits_five_tab_a (by norm_num))
     (tits_five_tab_a (by norm_num)) (tits_five_tab_a (by norm_num))
-
-theorem tits_five_local_check_d : check titsDData = true :=
-  Certificates.certificate19760
-
-theorem tits_five_local_check_a : check titsAData = true :=
-  Certificates.certificate19761
 
 theorem tits_five_localData_d :
     ∃ R : Subgroup (Equiv.Perm (Fin 1755)), LocalData 5 3 2 6 titsD R := by
@@ -129,7 +116,7 @@ theorem tits_five_localData_d :
       have h2 : titsDData.gT.size = 2 := rfl
       rw [h1, h2])
     (by rw [← titsD_eq_closure_list]; exact card_titsD)
-    ⟨4, 1, by show (1200 : ℕ) = 5 ^ 2 * (2 ^ 4 * 3 ^ 1); norm_num⟩ tits_five_local_check_d
+    ⟨4, 1, by show (1200 : ℕ) = 5 ^ 2 * (2 ^ 4 * 3 ^ 1); norm_num⟩ CertificateChecks.KernelMaxD2.TitsD.titsD_check
   rwa [← titsD_eq_closure_list] at h
 
 theorem tits_five_localData_a :
@@ -143,7 +130,7 @@ theorem tits_five_localData_a :
       have h2 : titsAData.gT.size = 6 := rfl
       rw [h1, h2])
     (by rw [← titsA_eq_closure_list]; exact card_titsA)
-    ⟨5, 1, by show (2400 : ℕ) = 5 ^ 2 * (2 ^ 5 * 3 ^ 1); norm_num⟩ tits_five_local_check_a
+    ⟨5, 1, by show (2400 : ℕ) = 5 ^ 2 * (2 ^ 5 * 3 ^ 1); norm_num⟩ CertificateChecks.KernelMaxD2.TitsA.titsA_check
   rwa [← titsA_eq_closure_list] at h
 
 end Certified

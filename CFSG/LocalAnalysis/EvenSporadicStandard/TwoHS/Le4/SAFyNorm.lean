@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S8Final
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Model
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem sq_mem_L : f ^ 2 ∈ L := hH.four.sq_mem
 theorem f_pow_four : f ^ 4 = 1 := hH.four.pow_four
 
 theorem conj_y_mem_f {a : G} (ha : a ∈ L ⊔ zpowers f) : y * a * y⁻¹ ∈ L ⊔ zpowers f := by
-  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup (fun l hl => hH.comm_f hl) ha
+  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers (fun l hl => hH.comm_f hl) ha
   have e : y * (l * f ^ i) * y⁻¹ = (y * l * y⁻¹) * (y * f * y⁻¹) ^ i := by
     rw [conj_zpow]; group
   rw [e, hH.yf]

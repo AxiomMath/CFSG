@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedParts
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B6Four
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem Hyp.sec38a1_mem_sup (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
     {x : G} (hx : x ∈ d.E ⊔ zpowers d.t) : x ∈ d.E ∨ ∃ e ∈ d.E, x = e * d.t := by
   have hN : zpowers d.t ≤ normalizer (d.E : Set G) :=
     zpowers_le.2 (hd.sec38a1_t_mem_normalizer_E hGMS)
-  obtain ⟨e, he, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hN hx
+  obtain ⟨e, he, y, hy, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hN hx
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
   rcases hd.zpow_t_eq k with h1 | h1 <;> rw [h1]
   · left
@@ -93,12 +94,12 @@ theorem Hyp.sec38a1_center_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
   have hzc' := mem_centralizer_iff.1 hzc
   rcases hd.sec38a1_mem_sup hGMS hzX with hzE | ⟨e₀, he₀, rfl⟩
   · rw [← hd.centerIn_E hGMS]
-    exact ⟨hzE, mem_centralizer_iff.2 fun y hy => hzc' y (mem_sup_left hy)⟩
+    exact ⟨hzE, mem_centralizer_iff.2 fun y hy => hzc' y (Subgroup.mem_sup_left hy)⟩
   · exfalso
     obtain ⟨e', he', hne⟩ := hd.sec38a1_exists_cr_not_mem_V hGMS
     refine hne (hd.sec38a1_cr_mem_V hGMS he₀ he' ?_)
     have : ⁅e₀ * d.t, e'⁆ = 1 :=
-      commutatorElement_eq_one_iff_mul_comm.2 (hzc' e' (mem_sup_left he')).symm
+      commutatorElement_eq_one_iff_mul_comm.2 (hzc' e' (Subgroup.mem_sup_left he')).symm
     rw [this]
     exact one_mem _
 
@@ -116,9 +117,9 @@ theorem Hyp.sec38a1_mem_Zp (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : 
   have haE : a ∈ d.E := hd.A₂_le_E hGMS ha
   have hat : a * d.t * a⁻¹ = d.t := by
     rw [← hd.t_comm_A₂ ha, mul_inv_cancel_right]
-  obtain ⟨e, he, hv⟩ := hd.exists_E_cr hGMS (mem_sup_right hw)
+  obtain ⟨e, he, hv⟩ := hd.exists_E_cr hGMS (Subgroup.mem_sup_right hw)
   have hκ : a * (e⁻¹ * d.t * e * d.t) = (e⁻¹ * d.t * e * d.t) * a := by
-    have hz := mem_centralizer_iff.1 (hc e he).2 d.t (mem_sup_right (mem_zpowers _))
+    have hz := mem_centralizer_iff.1 (hc e he).2 d.t (Subgroup.mem_sup_right (mem_zpowers _))
     set z := ⁅a, e⁆ with hzdef
     have hae : a * e * a⁻¹ = z * e := by rw [hzdef, commutatorElement_def]; group
     have hz' : z⁻¹ * d.t * z = d.t := by
@@ -148,9 +149,9 @@ theorem Hyp.sec38a1_Z₂_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
     · exfalso
       obtain ⟨e', he', hne⟩ := hd.sec38a1_exists_cr_not_mem_V hGMS
       exact hne (hd.sec38a1_cr_mem_V hGMS he₀ he'
-        (hd.sec38a1_center_le hGMS (hxc e' (mem_sup_left he'))))
+        (hd.sec38a1_center_le hGMS (hxc e' (Subgroup.mem_sup_left he'))))
   have hxVA : x ∈ d.V ⊔ d.A₂ := by
-    have h1 := hd.sec38a1_center_le hGMS (hxc d.t (mem_sup_right (mem_zpowers _)))
+    have h1 := hd.sec38a1_center_le hGMS (hxc d.t (Subgroup.mem_sup_right (mem_zpowers _)))
     have h2 : (x⁻¹)⁻¹ * d.t * x⁻¹ * d.t ∈ d.V := by
       have e1 : (x⁻¹)⁻¹ * d.t * x⁻¹ * d.t = ⁅x, d.t⁆ := by
         rw [commutatorElement_def, hd.sec38a1_inv_t]
@@ -171,7 +172,7 @@ theorem Hyp.sec38a1_Z₂_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
       calc v * a * e * (v * a)⁻¹ * e⁻¹ = (v * (a * e * a⁻¹) * v⁻¹) * e⁻¹ := by group
         _ = a * e * a⁻¹ * e⁻¹ := by rw [hc]; group
     rw [← e1]
-    exact hxc e (mem_sup_left he)
+    exact hxc e (Subgroup.mem_sup_left he)
   exact mul_mem hv (hd.Zp_le_V haZ)
 
 theorem Hyp.sec38a1_commutator_mem_V (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
@@ -209,7 +210,7 @@ theorem Hyp.sec38a1_V_le_Z₂ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
       (d.E ⊔ zpowers d.t).subtype := by
   intro v hv
   rw [mem_map_upperCentralSeries_two]
-  refine ⟨mem_sup_left (d.V_le_E hv), fun y hy => ?_⟩
+  refine ⟨Subgroup.mem_sup_left (d.V_le_E hv), fun y hy => ?_⟩
   have htV : d.t ∈ normalizer (d.V : Set G) :=
     hd.normalizer_ZtP_le_normalizer_V hGMS (le_normalizer hd.t_mem_ZtP)
   rcases hd.sec38a1_mem_sup hGMS hy with hyE | ⟨e, he, rfl⟩
@@ -226,7 +227,7 @@ theorem Hyp.sec38a1_V_le_Z₂ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
             simp only [commutatorElement_def]; group
         _ = ⁅v, d.t⁆ := by rw [hpe]; simp only [commutatorElement_def]; group
     rw [e1]
-    refine ⟨mem_sup_left (d.V_le_E hκV), mem_centralizer_iff.2 fun z hz => ?_⟩
+    refine ⟨Subgroup.mem_sup_left (d.V_le_E hκV), mem_centralizer_iff.2 fun z hz => ?_⟩
     rcases hd.sec38a1_mem_sup hGMS hz with hzE | ⟨e', he', rfl⟩
     · exact hd.sec38a1_V_comm hGMS hκV hzE
     · calc e' * d.t * ⁅v, d.t⁆ = e' * (d.t * ⁅v, d.t⁆) := by group
@@ -242,14 +243,14 @@ theorem Hyp.sec38a1_secondCenter (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) 
 
 theorem Hyp.sec38a1_t_not_mem_E (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     d.t ∉ d.E := fun ht => by
-  have : d.t ∈ d.E ⊓ d.B₂ := ⟨ht, mem_sup_left (mem_zpowers _)⟩
+  have : d.t ∈ d.E ⊓ d.B₂ := ⟨ht, Subgroup.mem_sup_left (mem_zpowers _)⟩
   rw [hd.E_inf_B₂ hGMS] at this
   exact hd.t_not_mem_L (d.P_le_L (d.A₂_le_P this))
 
 theorem Hyp.sec38a1_B₂_le_normalizer_V (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) : d.B₂ ≤ normalizer (d.V : Set G) := fun x hx =>
   hd.normalizer_B₄_le_normalizer_V hGMS
-    (le_normalizer (by rw [hd.B₄_eq_V_sup_B₂]; exact mem_sup_right hx))
+    (le_normalizer (by rw [hd.B₄_eq_V_sup_B₂]; exact Subgroup.mem_sup_right hx))
 
 theorem Hyp.sec38a1_elemAbMod_VB₂ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     ElemAbMod d.V (d.V ⊔ d.B₂) :=
@@ -268,7 +269,7 @@ theorem Hyp.sec38a1_le_or_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
   by_cases hYE : Y ≤ d.E
   · exact Or.inl hYE
   right
-  obtain ⟨y₀, hy₀Y, hy₀E⟩ := IsConcreteLE.not_le_iff_exists.mp hYE
+  obtain ⟨y₀, hy₀Y, hy₀E⟩ := not_le_iff_exists_mem_notMem.mp hYE
   obtain hy₀' | ⟨e₀, he₀, rfl⟩ := hd.sec38a1_mem_sup hGMS (hYX hy₀Y)
   · exact absurd hy₀' hy₀E
   have hVB : d.V ⊔ d.A₂ ≤ d.V ⊔ d.B₂ := sup_le_sup_left (le_sup_right : d.A₂ ≤ d.B₂) _
@@ -283,13 +284,13 @@ theorem Hyp.sec38a1_le_or_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
       rw [e1]
       exact mul_mem (inv_mem he2) hsq
     exact mul_mem (hVB (hd.sec38a1_mem_VA hGMS he hc))
-      (mem_sup_right (mem_sup_left (mem_zpowers _)))
+      (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)))
 
 theorem Hyp.sec38a1_maximal (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (X : Subgroup G) :
     Maximal (fun Y : Subgroup G => d.V ≤ Y ∧ Y ≤ d.E ⊔ zpowers d.t ∧ ElemAbMod d.V Y) X ↔
       X = d.E ∨ X = d.V ⊔ d.B₂ := by
-  have htB : d.t ∈ d.V ⊔ d.B₂ := mem_sup_right (mem_sup_left (mem_zpowers _))
+  have htB : d.t ∈ d.V ⊔ d.B₂ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
   have hB₂X : d.B₂ ≤ d.E ⊔ zpowers d.t :=
     sup_le (le_sup_right) ((hd.A₂_le_E hGMS).trans le_sup_left)
   have hE : d.V ≤ d.E ∧ d.E ≤ d.E ⊔ zpowers d.t ∧ ElemAbMod d.V d.E :=
@@ -319,14 +320,14 @@ theorem Hyp.sec38a1_E_inf_T (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
 
 theorem Hyp.sec38a1_card_ET (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     Nat.card ↥(d.E ⊔ d.T) * (2 ^ f) ^ 7 = (2 ^ f) ^ 14 * Nat.card d.T := by
-  have h := Common.card_sup_mul_card_inf_eq (hd.T_le_normalizer_E hGMS)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hd.T_le_normalizer_E hGMS)
   rw [hd.sec38a1_E_inf_T hGMS, d.card_A₂, hd.card_E hGMS] at h
   exact h
 
 theorem Hyp.sec38a1_T_le_normalizer_B₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) : d.T ≤ normalizer (d.B₆ : Set G) := fun _s hs =>
   d.normalizer_le_normalizer_B₆
-    (Common.mem_normalizer_sup (hd.T_le_normalizer_F hGMS hs) (hd.T_le_normalizer_B₃ hs))
+    (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hd.T_le_normalizer_F hGMS hs) (hd.T_le_normalizer_B₃ hs))
 
 theorem Hyp.sec38a1_B₆_inf_T_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     d.B₆ ⊓ d.T ≤ d.B₃ := by
@@ -356,12 +357,12 @@ theorem Hyp.sec38a1_B₆_inf_T_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
       exact ⟨hy, hyT⟩
     rw [hx]
     exact mul_mem (d.A₃_le_B₃ (d.A₁_le_A₃ hyA))
-      (mul_mem (mem_sup_left (mem_zpowers _)) (d.A₃_le_B₃ ha))
+      (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (d.A₃_le_B₃ ha))
 
 theorem Hyp.sec38a1_card_B₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     Nat.card d.B₆ = 2 * (2 ^ f) ^ 16 := by
   have h1 := hd.card_B₆ hGMS
-  have h2 := Common.card_sup_mul_card_inf_eq hd.B₃_le_normalizer_F
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hd.B₃_le_normalizer_F
   rw [hd.F_inf_B₃ hGMS, d.card_A₁, hd.card_F hGMS, hd.card_B₃] at h2
   have h3 : Nat.card ↥(d.F ⊔ d.B₃) = 2 * (2 ^ f) ^ 12 := by
     refine Nat.eq_of_mul_eq_mul_right (by positivity : 0 < (2 ^ f) ^ 4) ?_
@@ -372,7 +373,7 @@ theorem Hyp.sec38a1_card_B₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
 
 theorem Hyp.sec38a1_card_B₆T (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     (2 ^ f) ^ 8 * Nat.card d.T ≤ Nat.card ↥(d.B₆ ⊔ d.T) := by
-  have h1 := Common.card_sup_mul_card_inf_eq (hd.sec38a1_T_le_normalizer_B₆ hGMS)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hd.sec38a1_T_le_normalizer_B₆ hGMS)
   rw [hd.sec38a1_card_B₆ hGMS] at h1
   have h2 : Nat.card ↥(d.B₆ ⊓ d.T) ≤ 2 * (2 ^ f) ^ 8 := by
     rw [← hd.card_B₃]

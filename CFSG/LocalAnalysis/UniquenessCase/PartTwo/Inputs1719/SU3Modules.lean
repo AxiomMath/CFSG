@@ -110,7 +110,7 @@ theorem pRank_three_eq_one_of_isSU3_two (hZ : UCK.U3Center) (hC : K_U34ThreeCent
   have hX : Nat.card X = 62400 := card_eq_of_isSU3_two hZ hC h
   refine le_antisymm ?_ ?_
   · refine CFSG.SectionRank.pRank_le (by norm_num) fun E _ hE => ?_
-    obtain ⟨P, hP, hEP⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge
+    obtain ⟨P, hP, hEP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge
       (K := (⊤ : Subgroup X)) le_top hE.isPGroup
     have hPcard : Nat.card P = 3 ^ (Nat.card X).factorization 3 := by
       have h := hP.card_eq
@@ -129,7 +129,7 @@ theorem pRank_three_eq_one_of_isSU3_two (hZ : UCK.U3Center) (hC : K_U34ThreeCent
       exact Nat.prime_three.ne_one hx.symm
     have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
     have hel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) :=
-      CFSG.Open.isElemAbelian_zpowers hx3
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
     have hcard : Nat.card (Subgroup.zpowers x) = 3 ^ 1 := by
       rw [Nat.card_zpowers, hx, pow_one]
     exact CFSG.SectionRank.le_pRank (by norm_num) le_top hel hcard

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.G2A5Four
 public import CFSG.Quasithin.Background.G2A5Iso
 public import CFSG.Quasithin.Background.G2L2Six
 public import CFSG.Quasithin.Background.G2A5Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -120,7 +121,7 @@ theorem exists_mul_of_mem_VL {g : G} (hg : g ∈ L) (hgN : g ∉ Subgroup.normal
       (Subgroup.mem_normalizer_iff.1 (D.hnorm hg) (v₂ : G)).1 v₂.2
     refine (D.hV ⟨_, hn⟩).2 ?_
     have h1 : conjAct (conjClosure V₁ L) ⟨g, D.hnorm hg⟩ v₂ = ⟨g * (v₂ : G) * g⁻¹, hn⟩ :=
-      Subtype.ext (by rw [conjAct_coe_apply])
+      Subtype.ext (by rw [AutOn.coe_conjAct_apply])
     have h2 : D.ψ ⟨g * (v₂ : G) * g⁻¹, hn⟩ = pact σ (Multiplicative.ofAdd z) := by
       rw [← h1, ← hv₂]
       exact D.equiv ⟨g, hg⟩ v₂
@@ -160,7 +161,7 @@ theorem inf_le_V {x : G} (hxVL : x ∈ conjClosure V₁ L) (hxU : x ∈ conjClos
       pact ((S.betaU u : A5) : Equiv.Perm (Fin 5)) := (S.pactA_Phi ⟨u, huLU⟩).symm
   have hc : ((conjAct (conjClosure V₁ L) ⟨u, S.LU_le_normVL huLU⟩ ⟨x, hxVL⟩ *
       ⟨x, hxVL⟩⁻¹ : conjClosure V₁ L) : G) ∈ V₁ := by
-    rw [Subgroup.coe_mul, conjAct_coe_apply, Subgroup.coe_inv]
+    rw [Subgroup.coe_mul, AutOn.coe_conjAct_apply, Subgroup.coe_inv]
     have := S.hyp.G22_commutator_mem u.2 hxU
     simpa using this
   have h := (S.D.line _).1 hc

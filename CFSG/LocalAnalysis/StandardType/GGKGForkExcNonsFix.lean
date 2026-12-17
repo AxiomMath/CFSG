@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkExcNorm
 public import CFSG.LocalAnalysis.StandardType.GGKGForkWeylSeven
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtDatum
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,34 +16,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.RankThree.PartOne.KE
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
-
-private theorem ggKGNf_weylTuple_eq_mactC {τ : Tag} (w : WeylGroup τ) {L : Type} [Field L]
-    (a : Fin τ.rank → Lˣ) : weylTuple w a = mactC (Atw w) a := by
-  funext i
-  rw [weylTuple_eq_zpowMatrix, CFSG.Timmesfeld.ExceptionalOrders.zpowMatrix_apply]
-  simp [mactC, Atw]
-
-private theorem ggKGNf_mactC_subtype_coe {G : Type} [CommGroup G] {r : ℕ} (H : Subgroup G)
-    (M : Matrix (Fin r) (Fin r) ℤ) (a : Fin r → H) :
-    mactC M (fun i => (a i : G)) = fun i => ((mactC M a i : H) : G) := by
-  funext i
-  simp only [mactC]
-  rw [Subgroup.val_finsetProd]
-  exact Finset.prod_congr rfl fun j _ => by rw [Subgroup.coe_zpow]
-
-private theorem ggKGNf_canonicalRep_pow_charTwo
-    {τ : Tag} {L : Type} [Field L] [CharP L 2] (v : WeylGroup τ) (k : ℕ) :
-    canonicalRep (coxeterSystem τ) L (v ^ k) = (canonicalRep (coxeterSystem τ) L v) ^ k := by
-  induction k with
-  | zero => simp [canonicalRep_one]
-  | succ k ih =>
-    rw [pow_succ, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, ih, pow_succ]
-
-private theorem ggKGNf_conj_pow {G : Type} [Group G] (a b : G) (n : ℕ) :
-    (a * b * a⁻¹) ^ n = a * b ^ n * a⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ih, pow_succ]; group
 
 private theorem ggKGNf_pow_conj
     {τ : Tag} {K : Type} [Field K]
@@ -132,7 +105,7 @@ theorem card_fixed_le_pow_nons {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
     ggKGNf_pow_conj (τ := τ) (K := K) (ET := ET) (u := u) hu (g0 := g0) (c := c) hweyl
   have hcpow : c ^ p = canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (v ^ p) := by
     rw [hc]
-    exact (ggKGNf_canonicalRep_pow_charTwo (L := AlgebraicClosure K) v p).symm
+    exact (ExcE6Split.ggKGSf_canonicalRep_pow_charTwo (L := AlgebraicClosure K) v p).symm
   have hvp : v ^ p = 1 := by
     apply ggKGExc_normalizer_faithful (v := v ^ p) (τ := τ) (K := K) (p := p) hτ' hp (by omega)
       (fun _ => hp5) F hw'
@@ -198,7 +171,7 @@ theorem card_fixed_le_pow_nons {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
     have hYp : (g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (e.1 : ModGL τ K) * g0) ^ p
       = 1 := by
       have hconj :=
-        ggKGNf_conj_pow g0⁻¹ (baseChangeGL (algebraMap K (AlgebraicClosure K)) (e.1 : ModGL τ K)) p
+        conj_pow_W g0⁻¹ (baseChangeGL (algebraMap K (AlgebraicClosure K)) (e.1 : ModGL τ K)) p
       simpa [hBp] using hconj
     have hap : ∀ i, a i ^ p = 1 := by
       have h1 : rootDiagUnit τ (a ^ p) = 1 := by
@@ -222,7 +195,7 @@ theorem card_fixed_le_pow_nons {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
         rw [← canonicalRep_conj_rootDiagUnit v a, ← ha, ← hc]
         exact hEq
       have hwt : weylTuple v a = a := rootDiagUnit_injective hconj
-      calc mactC (Atw v) a = weylTuple v a := (ggKGNf_weylTuple_eq_mactC v a).symm
+      calc mactC (Atw v) a = weylTuple v a := (HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.weylTuple_eq_mactC v a).symm
         _ = a := hwt
     exact ⟨a, ha, hap, hfix⟩
   let f : {e : adjointGroup τ K // e ∈ ET ∧ u * e = e * u} →
@@ -231,7 +204,7 @@ theorem card_fixed_le_pow_nons {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
       let a := Classical.choose (hex e)
       have hspec := Classical.choose_spec (hex e)
       ⟨fun i => ⟨a i, (mem_rootsOfUnity p (a i)).2 (hspec.2.1 i)⟩, by
-        have hcoe := ggKGNf_mactC_subtype_coe (rootsOfUnity p (AlgebraicClosure K)) (Atw v)
+        have hcoe := ExcE6Split.ggKGSf_mactC_subtype_coe (rootsOfUnity p (AlgebraicClosure K)) (Atw v)
           (fun i => (⟨a i, (mem_rootsOfUnity p (a i)).2 (hspec.2.1 i)⟩ :
             rootsOfUnity p (AlgebraicClosure K)))
         funext i

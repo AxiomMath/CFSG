@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 public import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic11
 public import CFSG.RankThree.PartOne.Q1327T.Perm3
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 @[expose] public section
 
@@ -119,10 +121,6 @@ theorem card_nor_conjBy (k : G) (H : Subgroup G) :
     Subgroup.map_equiv_normalizer_eq H (MulAut.conj k)
   rw [← h, Subgroup.card_map_of_injective (MulAut.conj k).injective]
 
-theorem factorization_168 : (168 : ℕ).factorization 3 = 1 := by
-  rw [Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
-  decide +kernel
-
 theorem card_nor_of_card_three {P : Subgroup G3} (hP : Nat.card P = 3) :
     Nat.card ↥(Nor P) = 6 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -142,7 +140,7 @@ theorem le_nor_of_card_six {P A : Subgroup G} [Finite G] (hPA : P ≤ A) (hP : N
     omega
   have : (P.subgroupOf A).Normal := Subgroup.normal_of_index_eq_two hidx
   intro x hx
-  refine mem_nor_of_forall fun y hy => ?_
+  refine StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_
   have := (inferInstance : (P.subgroupOf A).Normal).conj_mem ⟨y, hPA hy⟩ hy ⟨x, hx⟩
   rw [Subgroup.mem_subgroupOf] at this
   simpa using this

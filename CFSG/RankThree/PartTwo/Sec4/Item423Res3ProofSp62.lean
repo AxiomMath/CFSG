@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofSeven
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -89,8 +90,8 @@ theorem mem_sup_of_comm_t (hf : WreathFacts z t) {y : H} (hyW : y ∈ wreathW z 
   have hwt := vecElt_comm_t_of_comm hyt
   obtain ⟨h01, h12⟩ := eq_of_commute hf (j := 1) (by decide)
     (by simpa only [Fin.val_one, pow_one] using hwt)
-  exact mul_mem (mem_sup_left (vecElt_mem_zpowers_of_const hf h01 h12))
-    (mem_sup_right (pow_mem (mem_zpowers t) _))
+  exact mul_mem (Subgroup.mem_sup_left (vecElt_mem_zpowers_of_const hf h01 h12))
+    (Subgroup.mem_sup_right (pow_mem (mem_zpowers t) _))
 
 theorem c_mul_t (hf : WreathFacts z t) :
     vecElt z ![1, 1, 1] * t = t * vecElt z ![1, 1, 1] := by
@@ -123,7 +124,7 @@ theorem isElemAbelian_cte [Finite H] (hf : WreathFacts z t) {e : H} (he3 : e ^ 3
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
     exact (Commute.zpow_left (c_mul_t hf) k).eq
   have hA1W : zpowers c ⊔ zpowers t ≤ wreathW z t :=
-    sup_le (zpowers_le.mpr (mem_sup_left hcA)) (zpowers_le.mpr t_mem_wreathW)
+    sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hcA)) (zpowers_le.mpr t_mem_wreathW)
   have hle : zpowers c ⊔ zpowers t ≤ centralizer {e} :=
     sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hec.symm))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr het.symm))
@@ -168,17 +169,17 @@ theorem exists_E27_of_le [Finite H] (hf : WreathFacts z t) {e : H} (he3 : e ^ 3 
   rw [← hbdef] at hb
   obtain ⟨hE0, hE0card⟩ := isElemAbelian_cte hf he3 hec het heW
   refine ⟨(zpowers (vecElt z ![1, 1, 1]) ⊔ zpowers t ⊔ zpowers e).map (MulAut.conj b).toMonoidHom,
-    Res423Two.isElemAbelian_map' _ hE0, fun y hy => ?_, ?_⟩
-  · have hbW : b ∈ wreathW z t := mem_sup_left (vecElt_mem_baseA hf _)
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE0, fun y hy => ?_, ?_⟩
+  · have hbW : b ∈ wreathW z t := Subgroup.mem_sup_left (vecElt_mem_baseA hf _)
     have hy'W : b⁻¹ * y * b ∈ wreathW z t := mul_mem (mul_mem (inv_mem hbW) (hDW hy)) hbW
     have hyx : y * (b * t * b⁻¹) = b * t * b⁻¹ * y := by
       rw [hb]
-      exact Res423Two.comm_of_isElemAbelian hD _ hy _ hv'D
+      exact HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD _ hy _ hv'D
     have hy't : b⁻¹ * y * b * t = t * (b⁻¹ * y * b) := by
       calc b⁻¹ * y * b * t = b⁻¹ * (y * (b * t * b⁻¹)) * b := by group
         _ = b⁻¹ * (b * t * b⁻¹ * y) * b := by rw [hyx]
         _ = t * (b⁻¹ * y * b) := by group
-    refine ⟨b⁻¹ * y * b, mem_sup_left (mem_sup_of_comm_t hf hy'W hy't), ?_⟩
+    refine ⟨b⁻¹ * y * b, Subgroup.mem_sup_left (mem_sup_of_comm_t hf hy'W hy't), ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   · rw [Subgroup.card_map_of_injective (MulAut.conj b).injective, hE0card]
@@ -190,10 +191,10 @@ theorem exists_E27 [Finite H] (hf : WreathFacts z t) {e : H} (he3 : e ^ 3 = 1)
     ∃ E : Subgroup H, CFSG.Assembly.IsElemAbelian 3 E ∧ D ≤ E ∧ Nat.card E = 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card hW
-    (Sec5.isPGroup_of_isElemAbelian hD)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD)
   obtain ⟨E, hE, hDE, hE27⟩ := exists_E27_of_le hf he3 hec het heW
-    (Item434AltPerm.map_conj_inv_le hg) (Res423Two.isElemAbelian_map' _ hD)
-  refine ⟨E.map (MulAut.conj g).toMonoidHom, Res423Two.isElemAbelian_map' _ hE, ?_, ?_⟩
+    (Item434AltPerm.map_conj_inv_le hg) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
+  refine ⟨E.map (MulAut.conj g).toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, ?_, ?_⟩
   · rw [← Item434AltPerm.map_conj_map_conj_inv D g]
     exact Subgroup.map_mono hDE
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hE27]
@@ -359,10 +360,10 @@ theorem k423SevenSp62 : K423SevenSp62 := by
   rintro X _ _ ⟨φ⟩ D hD hD9 Y hY hα
   exfalso
   set ψ : X ≃* Census.Carrier.Sp6Two.H6 := φ.trans Item434SmallTwoIII.sp62Equiv
-  obtain ⟨E, hE, hDE, hE27⟩ := exists_E27_sp62 (Res423Two.isElemAbelian_map' ψ.toMonoidHom hD.prop)
+  obtain ⟨E, hE, hDE, hE27⟩ := exists_E27_sp62 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom hD.prop)
   have hle : D ≤ E.map ψ.symm.toMonoidHom := fun x hx =>
     ⟨ψ x, hDE ⟨x, hx, rfl⟩, ψ.symm_apply_apply x⟩
-  have h1 := Subgroup.card_le_of_le (hD.2 (Res423Two.isElemAbelian_map' _ hE) hle)
+  have h1 := Subgroup.card_le_of_le (hD.2 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE) hle)
   rw [Subgroup.card_map_of_injective ψ.symm.injective, hE27, hD9] at h1
   omega
 

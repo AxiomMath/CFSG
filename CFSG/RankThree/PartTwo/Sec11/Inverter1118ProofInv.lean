@@ -2,9 +2,12 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.LaterSteps
 public import CFSG.RankThree.PartTwo.Sec11.Steps
-import CFSG.RankThree.PartTwo.Sec11.Final1128Item1129
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1116NoFifteen
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,7 +58,7 @@ theorem conj_eq_inv_of_two_element {j y : G} {V : Subgroup G} (hy : ∃ n : ℕ,
     (hj : ∃ e : ℕ, j ^ 2 ^ e = 1) (hjy : j ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G))
     (hyV : y ∉ V) (hinv : j * y * j⁻¹ * y ∈ V) : j * y * j⁻¹ = y⁻¹ := by
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
-    (Item1119Proof.conj_mem_zpowers_of_mem_normalizer hjy)
+    (conj_mem_zpowers_of_mem_normalizer hjy)
   have hk1 : y ^ (k + 1) ∈ V := by
     rw [zpow_add_one, hk]
     exact hinv
@@ -65,7 +68,7 @@ theorem conj_eq_inv_of_two_element {j y : G} {V : Subgroup G} (hy : ∃ n : ℕ,
   have hk2 : k % 3 = 2 := by omega
   obtain ⟨e, he⟩ := hj
   obtain ⟨m, hm⟩ := Item1119Proof.exists_orderOf_eq_three_pow' hy
-  have h1 := Item1119Proof.pow_conj_eq_zpow_pow hk.symm (2 ^ e)
+  have h1 := conj_pow_eq_zpow hk.symm (2 ^ e)
   rw [he, one_mul, inv_one, mul_one] at h1
   have h2 : y ^ (k ^ 2 ^ e - 1) = 1 := by
     rw [zpow_sub_one, ← h1, mul_inv_cancel]
@@ -87,7 +90,7 @@ theorem conj_inv_or_conj {n y : G} {V : Subgroup G}
     (hnV : n ∈ Subgroup.normalizer (V : Set G)) (hy3 : y ^ 3 ∈ V) (hyV : y ∉ V) :
     n * y * n⁻¹ * y⁻¹ ∈ V ∨ n * y * n⁻¹ * y ∈ V := by
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
-    (Item1119Proof.conj_mem_zpowers_of_mem_normalizer hny)
+    (conj_mem_zpowers_of_mem_normalizer hny)
   have hle : Subgroup.zpowers (y ^ 3) ≤ V := Subgroup.zpowers_le.mpr hy3
   have hmem : ∀ t : ℤ, (3 : ℤ) ∣ t → y ^ t ∈ V := by
     rintro t ⟨u, rfl⟩
@@ -328,7 +331,7 @@ theorem exists_inverter (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hNHV : NH ≤ Subgroup.normalizer (V : Set G) := by
     intro n hn
     obtain ⟨hnx, hns⟩ := normalizer_x_s h45 h113 h hn
-    refine Item1119Proof.mem_normalizer_sup (Item1129Proof.mem_normalizer_commutator hn.2) ?_
+    refine i183_mem_normalizer_sup (mem_normalizer_commutator_self hn.2) ?_
     refine Subgroup.mem_normalizer_fintype fun v hv => ?_
     have hle : Subgroup.closure ({x ^ 3, s ^ 3} : Set G) ≤
         (Subgroup.closure ({x ^ 3, s ^ 3} : Set G)).comap (MulAut.conj n).toMonoidHom := by
@@ -339,14 +342,14 @@ theorem exists_inverter (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
       rcases hy with hy | hy <;> rw [hy]
       · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
-          (Item1119Proof.conj_mem_zpowers_of_mem_normalizer hnx)
+          (conj_mem_zpowers_of_mem_normalizer hnx)
         have e : n * x ^ 3 * n⁻¹ = (x ^ 3) ^ k := by
           rw [← conj_pow, ← hk]
           group
         rw [e]
         exact Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) k
       · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
-          (Item1119Proof.conj_mem_zpowers_of_mem_normalizer hns)
+          (conj_mem_zpowers_of_mem_normalizer hns)
         have e : n * s ^ 3 * n⁻¹ = (s ^ 3) ^ k := by
           rw [← conj_pow, ← hk]
           group

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_2
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_1_c
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -99,40 +100,6 @@ private theorem corollary_S_involution_iff_H_involution
     exact ⟨corollary_H_involution_mem_S H D Q K V W Q0 S Q1 t x hsec hx.1 hx.2,
       hx.2⟩
 
-private theorem corollary_map_K_to_H_involutions_injective
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t s : G)
-    (hA1 : HypothesisA1 G Ω H D Q t)
-    (hsH : s ∈ H) (hsI : IsInvolution s) :
-    Function.Injective
-      (fun k : {x : G // x ∈ peterfalviKSet D t} =>
-        (⟨rightConjugateElem s (k : G),
-          ((PFchapter1section1.proposition_3 H D Q t hA1).2 s hsH hsI
-              (rightConjugateElem s (k : G))).2
-            ⟨k, k.property, rfl⟩⟩ :
-          {x : G // x ∈ H ∧ IsInvolution x})) := by
-  classical
-  let Sset : Set G := {x : G | x ∈ H ∧ IsInvolution x}
-  let phi : {x : G // x ∈ peterfalviKSet D t} → {x : G // x ∈ Sset} := fun k =>
-    ⟨rightConjugateElem s (k : G), by
-      simpa [Sset] using
-        ((PFchapter1section1.proposition_3 H D Q t hA1).2 s hsH hsI
-            (rightConjugateElem s (k : G))).2
-          ⟨k, k.property, rfl⟩⟩
-  have hphi_surj : Function.Surjective phi := by
-    rintro ⟨y, hyS⟩
-    rcases ((PFchapter1section1.proposition_3 H D Q t hA1).2 s hsH hsI y).1
-        (by simpa [Sset] using hyS) with
-      ⟨k, hkK, hk_eq⟩
-    refine ⟨⟨k, hkK⟩, ?_⟩
-    apply Subtype.ext
-    simpa [phi, Sset] using hk_eq
-  have hphi_inj : Function.Injective phi := by
-    exact
-      (hphi_surj.bijective_of_nat_card_le
-        (by simpa [Sset] using le_of_eq (PFchapter1section1.proposition_3 H D Q t hA1).1)).1
-  simpa [phi, Sset] using hphi_inj
-
 public theorem corollary_K_regular_on_S_involutions
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 : Subgroup G) (t : G)
@@ -183,7 +150,7 @@ public theorem corollary_K_regular_on_S_involutions
     let aSet : {z : G // z ∈ peterfalviKSet D t} :=
       ⟨a, (hsec.K_def a).mp haK⟩
     have hinj :=
-      corollary_map_K_to_H_involutions_injective H D Q t x
+      proposition_1_a_map_K_to_involutions_injective H D Q t x
         hsec.hA.A1 hxH.1 hxH.2
     have himage : (⟨rightConjugateElem x (aSet : G),
           ((PFchapter1section1.proposition_3 H D Q t hsec.hA.A1).2 x hxH.1 hxH.2
@@ -232,67 +199,6 @@ private theorem corollary_S_hasPrimePowerOrder
     Subgroup.card_map_of_injective
       (K := (P : Subgroup Q)) (f := Q.subtype) Q.subtype_injective
   rw [hS_eq, hcard_map, hn]
-
-private theorem corollary_exists_rank_two_subgroup_le_Q
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t)
-    (h2rank : TwoRankAtLeastTwo G) :
-    ∃ A : Subgroup G, A ≤ Q ∧ Nat.card A = 4 ∧ ∀ x : A, x ^ 2 = 1 := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E₀, hE₀card, hE₀sq⟩ := TwoRankAtLeastTwo.exists_subgroup h2rank
-  have hE₀p : IsPGroup 2 E₀ := by
-    refine IsPGroup.of_card (p := 2) (G := E₀) (n := 2) ?_
-    norm_num [hE₀card]
-  obtain ⟨T, hE₀T⟩ := IsPGroup.exists_le_sylow (G := G) (p := 2) hE₀p
-  obtain ⟨S, hSQ⟩ := PFchapter1section1.proposition_1_c H D Q t hA1
-  obtain ⟨g, hgTS⟩ := MulAction.exists_smul_eq G T S
-  let A : Subgroup G := E₀.map (MulAut.conj g).toMonoidHom
-  have hA_le_S : A ≤ (S : Subgroup G) := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hyE, rfl⟩
-    have hyT : y ∈ (T : Subgroup G) := hE₀T hyE
-    rw [← hgTS, Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (T : Subgroup G) hyT
-  have hAcard : Nat.card A = 4 := by
-    have hcard_map :
-        Nat.card A = Nat.card E₀ := by
-      exact Subgroup.card_map_of_injective
-        (K := E₀) (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-    rw [hcard_map, hE₀card]
-  have hAsq : ∀ x : A, x ^ 2 = 1 := by
-    intro x
-    apply Subtype.ext
-    change (x : G) ^ 2 = 1
-    rcases Subgroup.mem_map.mp x.property with ⟨y, hyE, hyx⟩
-    have hy2 : y ^ 2 = (1 : G) := by
-      exact congrArg Subtype.val (hE₀sq ⟨y, hyE⟩)
-    rw [← hyx]
-    simpa [pow_two] using congrArg (fun z : G => (MulAut.conj g) z) hy2
-  exact ⟨A, hA_le_S.trans hSQ, hAcard, hAsq⟩
-
-private theorem corollary_exists_two_distinct_nontrivial_of_card_four
-    {A : Type*} [Group A] [Finite A] (hcard : Nat.card A = 4) :
-    ∃ a b : A, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  let : Fintype A := Fintype.ofFinite A
-  have hcardF : Fintype.card A = 4 := by
-    simpa [Nat.card_eq_fintype_card] using hcard
-  have htwo_lt : 2 < Fintype.card A := by
-    omega
-  rcases Fintype.two_lt_card_iff.mp htwo_lt with ⟨a, b, c, hab, hac, hbc⟩
-  by_cases ha : a = 1
-  · by_cases hb : b = 1
-    · exact False.elim (hab (ha.trans hb.symm))
-    · by_cases hc : c = 1
-      · exact False.elim (hac (ha.trans hc.symm))
-      · exact ⟨b, c, hb, hc, hbc⟩
-  · by_cases hb : b = 1
-    · by_cases hc : c = 1
-      · exact False.elim (hbc (hb.trans hc.symm))
-      · exact ⟨a, c, ha, hc, hac⟩
-    · exact ⟨a, b, ha, hb, hab⟩
 
 private theorem corollary_Q_normalized_by_H
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -430,9 +336,9 @@ private theorem corollary_more_than_one_S_involution
   have h2rank : TwoRankAtLeastTwo G := by
     exact hsec.hA.A3
   obtain ⟨A, hAQ, hAcard, hAsq⟩ :=
-    corollary_exists_rank_two_subgroup_le_Q H D Q t hsec.hA.A1 h2rank
+    PFchapter1section1.exists_rank_two_subgroup_le_Q H D Q t hsec.hA.A1 h2rank
   obtain ⟨a, b, ha_ne, hb_ne, hab⟩ :=
-    corollary_exists_two_distinct_nontrivial_of_card_four hAcard
+    exists_two_ne_one_of_card_eq_four hAcard
   let x : G := a
   let y : G := b
   have hxI : IsInvolution x := by
@@ -571,3 +477,95 @@ public theorem corollary
 
 end PFchapter1section2
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.PFchapter3section3
+open CFSG
+open PFAppendixIII
+
+public theorem typeB_natCard_eq_cube
+    {G : Type*} [Group G] [Finite G]
+    (H Q Q0 S : Subgroup G)
+    (hB : IsSuzukiTwoTypeB S) (hSleQ : S ≤ Q) (hQleH : Q ≤ H)
+    (hQ0leQ : Q0 ≤ Q)
+    (hQ0def : ∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ IsInvolution x))
+    (hSQ : S = Q) :
+    Nat.card Q = Nat.card Q0 ^ 3 := by
+  classical
+  rcases hB with ⟨r, hr, theta, epsilon, tripleLift, cocycle, hepsilon,
+    hperiod, hnonzero, haddLeft, haddRight, hdiag, hmem, hone,
+    hsurj, hinj, hmul⟩
+  let R := BinaryGaloisField r
+  let liftS : R × R × R → S := fun p =>
+    ⟨tripleLift p.1 p.2.1 p.2.2, hmem p.1 p.2.1 p.2.2⟩
+  have hliftS_bijective : Function.Bijective liftS := by
+    constructor
+    · intro p q hpq
+      have hval := congrArg (fun z : S => (z : G)) hpq
+      have hcoords := hinj p.1 p.2.1 p.2.2 q.1 q.2.1 q.2.2 hval
+      exact Prod.ext hcoords.1 (Prod.ext hcoords.2.1 hcoords.2.2)
+    · intro x
+      obtain ⟨c, a, b, hx⟩ := hsurj (x : G) x.property
+      exact ⟨(c, a, b), Subtype.ext hx.symm⟩
+  let eS : R × R × R ≃ S := Equiv.ofBijective liftS hliftS_bijective
+  have hcardS : Nat.card S = Nat.card R ^ 3 := by
+    calc
+      Nat.card S = Nat.card (R × R × R) := (Nat.card_congr eS).symm
+      _ = Nat.card R ^ 3 := by
+        rw [Nat.card_prod, Nat.card_prod]
+        ring
+  have hcocycle_zero : cocycle 0 0 0 0 = 0 := by
+    simpa using hdiag 0 0
+  have hcentral_mem_Q0 : ∀ c : R, tripleLift c 0 0 ∈ Q0 := by
+    intro c
+    have hsq : tripleLift c 0 0 ^ 2 = 1 := by
+      rw [pow_two, hmul, hcocycle_zero]
+      simp only [CharTwo.add_self_eq_zero]
+      exact hone
+    by_cases hone' : tripleLift c 0 0 = 1
+    · exact hone' ▸ Q0.one_mem
+    · exact (hQ0def _).2 (Or.inr
+        ⟨hQleH (hSleQ (hmem c 0 0)), hone', hsq⟩)
+  let liftQ0 : R → Q0 := fun c => ⟨tripleLift c 0 0, hcentral_mem_Q0 c⟩
+  have hliftQ0_bijective : Function.Bijective liftQ0 := by
+    constructor
+    · intro c d hcd
+      have hval := congrArg (fun z : Q0 => (z : G)) hcd
+      exact (hinj c 0 0 d 0 0 hval).1
+    · intro q
+      have hqS : (q : G) ∈ S := by
+        rw [hSQ]
+        exact hQ0leQ q.property
+      obtain ⟨c, a, b, hq⟩ := hsurj (q : G) hqS
+      have hab : a = 0 ∧ b = 0 := by
+        rcases (hQ0def (q : G)).1 q.property with hq_one | ⟨_hqH, hqI⟩
+        · exact (hinj c a b 0 0 0 (by rw [← hq, hq_one, hone])).2
+        · have hsquare :
+              tripleLift c a b * tripleLift c a b = tripleLift 0 0 0 := by
+            rw [← pow_two, ← hq, hqI.sq_eq_one, hone]
+          have hcoords := hinj _ _ _ 0 0 0 (by
+            rw [← hmul]
+            simpa only [CharTwo.add_self_eq_zero, zero_add] using hsquare)
+          have hquad :
+              a * theta a + epsilon * a * theta b + b * theta b = 0 := by
+            rw [← hdiag]
+            simpa only [CharTwo.add_self_eq_zero, zero_add] using hcoords.1
+          by_cases ha : a = 0
+          · subst a
+            simp only [map_zero, zero_mul, mul_zero, add_zero, zero_add] at hquad
+            rcases mul_eq_zero.mp hquad with hb | hb
+            · exact ⟨rfl, hb⟩
+            · exact ⟨rfl, theta.injective (by simpa using hb)⟩
+          · by_cases hb : b = 0
+            · subst b
+              simp only [map_zero, mul_zero, add_zero] at hquad
+              rcases mul_eq_zero.mp hquad with ha' | ha'
+              · exact ⟨ha', rfl⟩
+              · exact ⟨theta.injective (by simpa using ha'), rfl⟩
+            · exact False.elim (hnonzero a b ha hb hquad)
+      refine ⟨c, Subtype.ext ?_⟩
+      simpa [liftQ0, hab.1, hab.2] using hq.symm
+  let eQ0 : R ≃ Q0 := Equiv.ofBijective liftQ0 hliftQ0_bijective
+  have hcardQ0 : Nat.card Q0 = Nat.card R := (Nat.card_congr eQ0).symm
+  rw [← hSQ, hcardS, hcardQ0]
+
+end CFSG.BenderSuzuki.PFchapter3section3

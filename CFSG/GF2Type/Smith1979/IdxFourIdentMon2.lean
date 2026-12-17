@@ -3,6 +3,10 @@ module
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMon
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -51,14 +55,14 @@ theorem sum_mon_inv (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) :
 theorem frobPow_mul_mon (ε : ZMod 2) (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) :
     ∃ d : Fin 6 → ZMod 3, (∑ i, c i = 0 → ∑ i, d i = 0) ∧
       frobE ^ ε.val * (diagE c * permE π) = diagE d * permE π * frobE ^ ε.val := by
-  rcases zmod2_cases ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   · exact ⟨c, id, by rw [frobPow_zero, one_mul, mul_one]⟩
   · refine ⟨-c, fun hc => by simp [Finset.sum_neg_distrib, hc], ?_⟩
     rw [frobPow_one, ← mul_assoc, frobE_mul_diagE, mul_assoc, frobE_mul_permE, ← mul_assoc]
 
 theorem frobPow_mul_frobPow (ε ε' : ZMod 2) :
     frobE ^ ε.val * frobE ^ ε'.val = frobE ^ (ε + ε').val := by
-  rcases zmod2_cases ε with rfl | rfl <;> rcases zmod2_cases ε' with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl <;> rcases CFSG.zmod2_cases ε' with rfl | rfl
   · rw [add_zero, frobPow_zero, mul_one]
   · rw [zero_add, frobPow_zero, one_mul]
   · rw [add_zero, frobPow_zero, mul_one]
@@ -163,10 +167,6 @@ theorem nat_card_sumZero : Nat.card {c : Fin 6 → ZMod 3 // ∑ i, c i = 0} = 3
   rw [Nat.card_congr sumZeroEquiv, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card,
     Fintype.card_fin]
 
-theorem nat_card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 end MonAux
 
 theorem card_R0 : Nat.card R0 = 87480 := by
@@ -177,7 +177,7 @@ theorem card_R0 : Nat.card R0 = 87480 := by
       ⟨(⟨c, hc⟩, ⟨π, hπ⟩), Subtype.ext hg.symm⟩⟩
     obtain ⟨h1, h2⟩ := mon_inj0 (congrArg Subtype.val hab)
     exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
-  rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_prod, nat_card_sumZero, nat_card_alt6]
+  rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_prod, nat_card_sumZero, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rfl
 
 theorem card_Nsub : Nat.card Nsub = 349920 := by
@@ -190,7 +190,7 @@ theorem card_Nsub : Nat.card Nsub = 349920 := by
     obtain ⟨h1, h2, h3⟩ := mon_inj (congrArg Subtype.val hab)
     exact Prod.ext (Subtype.ext h1) (Prod.ext h2 h3)
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_prod, Nat.card_prod, nat_card_sumZero,
-    nat_card_perm_fin6, Nat.card_zmod]
+    card_perm_six, Nat.card_zmod]
   rfl
 
 namespace MonAux
@@ -226,7 +226,7 @@ theorem mul_mem_R0_of_mem_monGamma {g r : G12} (hg : g ∈ monGamma) (hr : r ∈
     g * r * g⁻¹ ∈ R0 := by
   obtain ⟨c, π, ε, rfl⟩ := hg
   have hl : diagE c * permE π ∈ monLin := mem_monLin_iff.2 ⟨c, π, rfl⟩
-  rcases zmod2_cases ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   · rw [frobPow_zero, mul_one]
     exact conj_mem_R0_of_mem_monLin hl hr
   · rw [frobPow_one]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveU52Layer
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveU52Reduction
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvModel
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,19 +14,6 @@ namespace IOneU52
 
 open scoped commutatorElement
 open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly
-
-theorem commutator_mul_central {Y : Type*} [Group Y] {a b z w : Y} (hz : z ∈ Subgroup.center Y)
-    (hw : w ∈ Subgroup.center Y) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-      a * (z * (b * w) * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-  have h2 : z * (b * w) * z⁻¹ = b * w := by rw [← hz' (b * w)]; group
-  rw [h1, h2]
-  have h3 : a * (b * w) * a⁻¹ * w⁻¹ * b⁻¹ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-  have h4 : w * a⁻¹ * w⁻¹ = a⁻¹ := by rw [← hw' a⁻¹]; group
-  rw [h3, h4]
 
 theorem surjective_of_cover {K : Type} [Field K] [Finite K] {L' : Type} [Group L']
     {ψ : L' →* UnitaryR K 1 5} (_hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
@@ -46,7 +34,7 @@ theorem surjective_of_cover {K : Type} [Field K] [Finite K] {L' : Type} [Group L
     have e : ⁅x, y⁆ = ⁅φ₀ s, φ₀ t⁆ := by
       have hx : x = φ₀ s * ((φ₀ s)⁻¹ * x) := by group
       have hy : y = φ₀ t * ((φ₀ t)⁻¹ * y) := by group
-      rw [hx, hy, commutator_mul_central hz hw]
+      rw [hx, hy, CFSG.commutatorElement_mul_center hz hw]
     rw [e, ← map_commutatorElement]
     exact ⟨_, rfl⟩
   intro x
@@ -181,17 +169,17 @@ theorem ggIOneUnitaryFiveRootInput_holds : GGIOneUnitaryFiveRootInput := by
   have hL : (LargeEvenLayer (Subgroup.centralizer ({t₀} : Set (UnitaryR K 1 5)))).map
       e.symm.toMonoidHom = LargeEvenLayer (Subgroup.centralizer ({g₀} : Set L')) := by
     rw [← CFSG.StandardType.largeEvenLayer_map_of_injective e.symm.toMonoidHom e.symm.injective,
-      TableBSymp.map_centralizer_singleton e.symm t₀]
+      map_centralizer_singleton_eq e.symm t₀]
   have hLg : (LargeEvenLayer (Subgroup.centralizer ({g₀} : Set L'))).map e.toMonoidHom =
       LargeEvenLayer (Subgroup.centralizer ({t₀} : Set (UnitaryR K 1 5))) := by
     rw [← CFSG.StandardType.largeEvenLayer_map_of_injective e.toMonoidHom e.injective,
-      TableBSymp.map_centralizer_singleton e g₀, hg₀, e.apply_symm_apply]
+      map_centralizer_singleton_eq e g₀, hg₀, e.apply_symm_apply]
   have hcompA : IsComponentOf (LargeEvenLayer (ggFix (MulAut.conj g₀)))
       (ggFix (MulAut.conj g₀)) := by
     rw [hfix₀]
-    have h := CFSG.StandardType.isComponentOf_map_of_injective e.symm.toMonoidHom
+    have h := E6ThreeModel.isComponentOf_map_of_injective e.symm.toMonoidHom
       e.symm.injective hcomp₀
-    rw [hL, TableBSymp.map_centralizer_singleton e.symm t₀] at h
+    rw [hL, map_centralizer_singleton_eq e.symm t₀] at h
     exact h
   have hcompA₀ : IsComponentOf (LargeEvenLayer (ggFix (a₀ : MulAut L')))
       (ggFix (a₀ : MulAut L')) := by

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma517
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma57
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Prop
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB71Step2a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,7 +27,7 @@ theorem mem_normalizer_inf_conjugate {B : Subgroup X} {y : X}
     y ∈ normalizer ((B ⊓ conjugate B y : Subgroup X) : Set X) := by
   rw [mem_normalizer_iff]
   intro w
-  rw [mem_inf, mem_inf, mem_conjugate_iff, mem_conjugate_iff,
+  rw [mem_inf, mem_inf, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
     show y * (y * w * y⁻¹) * y⁻¹ = y ^ 2 * w * (y ^ 2)⁻¹ by rw [pow_two]; group]
   constructor
   · rintro ⟨h1, h2⟩
@@ -36,7 +40,7 @@ theorem normalizer_le_normalizer_layerIn_centralizer (B : Subgroup X) :
   have : (pLayer ↥(centralizer (B : Set X)) 2).Characteristic :=
     CatalogueBPrimeJoin.pLayer_characteristic
   intro g hg
-  refine UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ ?_
+  refine normalizer_le_normalizer_map_characteristic _ _ ?_
   rw [mem_normalizer_iff]
   intro c
   have key : ∀ g' ∈ normalizer (B : Set X), ∀ c' ∈ centralizer (B : Set X),
@@ -54,15 +58,6 @@ theorem normalizer_le_normalizer_layerIn_centralizer (B : Subgroup X) :
   refine ⟨key g hg c, fun hc => ?_⟩
   have := key g⁻¹ (inv_mem hg) _ hc
   rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
-
-omit [Finite X] in
-theorem eq_one_or_of_mem_zpowers {a w : X} (ha : orderOf a = 2) (hw : w ∈ zpowers a) :
-    w = 1 ∨ w = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  have ha2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, ← ha, pow_orderOf_eq_one]
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left; rw [show m + m = 2 * m by ring, zpow_mul, ha2, one_zpow]
-  · right; rw [zpow_add_one, zpow_mul, ha2, one_zpow, one_mul]
 
 namespace Data
 
@@ -112,7 +107,7 @@ theorem B_inf_zpowers_a : d.h.B ⊓ zpowers d.h.a = ⊥ := by
   rw [eq_bot_iff]
   intro w hw
   obtain ⟨hwB, hwa⟩ := mem_inf.mp hw
-  rcases eq_one_or_of_mem_zpowers d.h.orderOf_a hwa with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two d.h.orderOf_a hwa with h1 | h1
   · exact mem_bot.mpr h1
   · exact absurd (h1 ▸ hwB) d.h.a_not_mem_B
 
@@ -125,7 +120,7 @@ theorem y_mem_normalizer_T : d.y ∈ normalizer (d.h.T : Set X) := by
     · intro hw
       have := d.h.conj_mem_P (inv_mem d.y_mem_S) hw
       rwa [show d.y⁻¹ * (d.y * w * d.y⁻¹) * d.y⁻¹⁻¹ = w by group] at this
-  exact Six.mem_normalizer_inf d.hyQ hP
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf d.hyQ hP
 
 theorem relIndex_B0 : (B0 d.h d.y).relIndex d.h.B = 2 :=
   d.h.relIndex_inf_conjugate ⟨d.hT, d.B_inf_zpowers_a, fun _ hb => d.h.comm_a_B hb⟩
@@ -176,7 +171,7 @@ theorem commutator_ne_one {β : X} (hβ : β ∈ d.h.B) (hβ0 : β ∉ B0 d.h d.
     have hw' : d.y * w * d.y⁻¹ = γ := congrArg Subtype.val hw
     rw [← hw', show d.y⁻¹ * (d.y * w * d.y⁻¹) * d.y = w by group]
     exact w.2
-  exact mem_normalizer_of_conj_mem key key'
+  exact mem_normalizer_of_both key key'
 
 section Fusion
 
@@ -221,7 +216,7 @@ theorem step5 (hNS : normalizer (d.h.S : Set X) ≤ centralizer ({d.h.a} : Set X
   · exfalso
     obtain ⟨β, hβB, hβL, hβ0⟩ := d.hBL
     have hc : ⁅β, d.y⁆ ∈ zpowers d.h.a := h1 ▸ commutator_mem_commutator hβB (mem_zpowers d.y)
-    rcases eq_one_or_of_mem_zpowers d.h.orderOf_a hc with h3 | h3
+    rcases eq_one_or_eq_of_mem_zpowers_two d.h.orderOf_a hc with h3 | h3
     · exact d.commutator_ne_one hβB hβ0 h3
     · exact d.a_not_mem_L hNS (h3 ▸ d.commutator_mem_L hβL)
   · exact ⟨b, hb2, hbx, hU2, hbB0, hyb, hcomm, hidx⟩

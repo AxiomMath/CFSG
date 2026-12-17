@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3WAM11b5
 public import CFSG.ClassicalInvolution.Q3.Q3WAM11One
 public import CFSG.ClassicalInvolution.Q3.Q3TCP1
 public import CFSG.ClassicalInvolution.Q3.Q3WASTInner
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -92,7 +94,7 @@ theorem false_of_twin_nbhds3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y 
       intro g
       have hg : g ∈ M₁ := h ▸ Subgroup.mem_top g
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle j₀ hj₀M u hu.mem hg)
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hmem
     have := hu.orderOf_eq_two
     rw [hmem, orderOf_one] at this
     omega
@@ -128,24 +130,6 @@ theorem M11Pic.ne_of_cross {Ω : Set (Subgroup G)} {x : G} (c : LocOK Ω x) (P :
   rw [m11_center_eq_bot_gen P.k₁, Subgroup.mem_bot] at hwc
   rw [hwc, map_one]
 
-theorem le_centralizer_mul3 {N : Subgroup G} {a b : G} (h₁ : N ≤ Subgroup.centralizer ({a} : Set G))
-    (h₂ : N ≤ Subgroup.centralizer ({b} : Set G)) :
-    N ≤ Subgroup.centralizer ({a * b} : Set G) := by
-  intro n hn
-  have e1 := Subgroup.mem_centralizer_singleton_iff.mp (h₁ hn)
-  have e2 := Subgroup.mem_centralizer_singleton_iff.mp (h₂ hn)
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc n * (a * b) = (n * a) * b := (mul_assoc _ _ _).symm
-    _ = (a * n) * b := by rw [e1]
-    _ = a * (n * b) := mul_assoc _ _ _
-    _ = a * (b * n) := by rw [e2]
-    _ = a * b * n := (mul_assoc _ _ _).symm
-
-theorem classical3_mul_self {Y : Type} [Group Y] {L : Subgroup Y} {z : Y}
-    (h : IsClassicalMember3 L z) : z * z = 1 := by
-  have := pow_orderOf_eq_one z
-  rwa [h.orderOf_eq_two, pow_two] at this
-
 variable [IsSimpleGroup G] {K : Subgroup G} {z : G}
 
 theorem claimT (hA : M11AutInner) (hP : Q3TC.ProductP1Input3) (hnab : ∃ x y : G, x * y ≠ y * x)
@@ -164,7 +148,7 @@ theorem claimT (hA : M11AutInner) (hP : Q3TC.ProductP1Input3) (hnab : ∃ x y : 
     exact ⟨g, rfl⟩
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hKΩ, isSubnormal_le h.cls.subnormal⟩
+    ⟨hKΩ, Open.IsSubnormal.le h.cls.subnormal⟩
   have hKV : K ∈ compMembers3 (conjClass3 K) z P.D P.i₀ := P.vertex_mem hKz h.cls
   have hD1 : ∀ L ∈ centralizingMembers (conjClass3 K) {z}, L ≠ K → Commutes K L :=
     fun L hL hLK => P.vertex_universal hc hKV L hL hLK
@@ -195,13 +179,13 @@ theorem claimT (hA : M11AutInner) (hP : Q3TC.ProductP1Input3) (hnab : ∃ x y : 
     rw [htg]
     exact hc.conj g
   have hL₁t : L₁ ∈ centralizingMembers (conjClass3 K) {t} :=
-    ⟨hL₁Ω, isSubnormal_le ht.subnormal⟩
+    ⟨hL₁Ω, Open.IsSubnormal.le ht.subnormal⟩
   have hL₁V : L₁ ∈ compMembers3 (conjClass3 K) t Pt.D Pt.i₀ := Pt.vertex_mem hL₁t ht
   have hKt : K ∈ centralizingMembers (conjClass3 K) {t} := ⟨hKΩ, htK⟩
   have hKm : K ∈ compMembers3 (conjClass3 K) t Pt.D Pt.i₁ := Pt.mem_i₁ ct hL₁V hKt hKL₁ne
   have hs1 : s * t * s⁻¹ = t := mul_inv_eq_iff_eq_mul.mpr hts.symm
-  have hs2 : s * s = 1 := classical3_mul_self hs
-  have hz2 : z * z = 1 := classical3_mul_self h.cls
+  have hs2 : s * s = 1 := mul_self_of_isClassicalMember3 hs
+  have hz2 : z * z = 1 := mul_self_of_isClassicalMember3 h.cls
   rcases Pt.layer_dichotomy hA ct hL₁V hKm h.cls hs1 hs2 hsK with hI | hII
   ·
     have hn1 : commNbhd3 (conjClass3 K) L₁ = centralizingMembers (conjClass3 K) {t} \ {L₁} :=
@@ -242,7 +226,7 @@ theorem claimT (hA : M11AutInner) (hP : Q3TC.ProductP1Input3) (hnab : ∃ x y : 
     have hzY : z ∈ locLayer (conjClass3 K) t := le_centralizingLayer hKt h.cls.mem
     have hvY : v ∈ locLayer (conjClass3 K) t := le_centralizingLayer hβm.1 hv.mem
     have hzv : z * v = v * z := by
-      refine commute_of_locMk_commute ct.hP1 hzY hvY hz2 (classical3_mul_self hv) ?_
+      refine commute_of_locMk_commute ct.hP1 hzY hvY hz2 (mul_self_of_isClassicalMember3 hv) ?_
       have e1 := Pt.locMk_eq ct hKt h.cls hu₀
       have e2 := Pt.locMk_eq ct hβm.1 hv hβi
       rw [e1, e2, ← map_mul, ← map_mul, hu'c]
@@ -253,9 +237,9 @@ theorem claimT (hA : M11AutInner) (hP : Q3TC.ProductP1Input3) (hnab : ∃ x y : 
       rw [hzs]
       exact hII β hβm
     have hKx : K ∈ centralizingMembers (conjClass3 K) {z * s} :=
-      ⟨hKΩ, le_centralizer_mul3 hKz.2 hsK⟩
+      ⟨hKΩ, le_cent_mul hKz.2 hsK⟩
     have hL₂x : L₂ ∈ centralizingMembers (conjClass3 K) {z * s} :=
-      ⟨hL₂Ω, le_centralizer_mul3 hL₂.1.2 (isSubnormal_le hs.subnormal)⟩
+      ⟨hL₂Ω, le_cent_mul hL₂.1.2 (Open.IsSubnormal.le hs.subnormal)⟩
     have hzs1 : z * s ≠ 1 := by
       intro h1
       apply hzs_ne
@@ -294,7 +278,7 @@ theorem false_of_m11_one (hA : M11AutInner) (hP : Q3TC.ProductP1Input3)
     exact ⟨g, rfl⟩
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hKΩ, isSubnormal_le h.cls.subnormal⟩
+    ⟨hKΩ, Open.IsSubnormal.le h.cls.subnormal⟩
   have hKV : K ∈ compMembers3 (conjClass3 K) z P.D P.i₀ := P.vertex_mem hKz h.cls
   have hD1 : ∀ L ∈ centralizingMembers (conjClass3 K) {z}, L ≠ K → Commutes K L :=
     fun L hL hLK => P.vertex_universal hc hKV L hL hLK

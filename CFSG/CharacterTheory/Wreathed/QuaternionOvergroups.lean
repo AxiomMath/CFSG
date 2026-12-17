@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.QuaternionOvergroupsSupport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,9 +65,9 @@ theorem proper_overgroups_of_maximal_quaternion_have_no_odd_abelian_centric_auto
     · rw [← Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hZP, hZ,
         Nat.card_zpowers, orderOf_center_generator N k j hkj hj1]
     · intro u hu huU
-      obtain ⟨p, q, eu, rfl⟩ := exists_element u
+      obtain ⟨p, q, eu, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element u
       rw [U_eq, element_mem_base] at huU
-      have heu : eu = 1 := (swap_exponent_cases eu).resolve_left huU
+      have heu : eu = 1 := (zmod2_cases eu).resolve_left huU
       subst heu
       refine ⟨fun hk0 => ?_, fun hk1 => centralizer_swap_equiv N k j hkj hj1 hk1 p q hu⟩
       obtain rfl : j = N + 1 := by omega

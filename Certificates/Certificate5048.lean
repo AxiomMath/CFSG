@@ -58,17 +58,17 @@ private theorem mg1_cert_chkC : ((S0l.map PkCV.cOf).all fun Y => (S0l.map PkCV.c
         (Pml ++ Qml).any (fun p => !decide (p = 1) && decide (PkCV.cOf (emb 5 p) = PkCV.cOf vS0 * E)))) = true := by
   decide +kernel
 
-private theorem mg1_cert_chk_0 : S0l.all (fun Y => S0l.all fun E =>
+public theorem mg1_cert_chk_0 : S0l.all (fun Y => S0l.all fun E =>
     imp (decide (Y * Y = 1) && decide (E * E = 1) && decide ((Y * E) ^ 4 = 1) &&
       decide ((Y * E) ^ 2 ≠ 1) && decide ((Y * E) ^ 2 ≠ vS0))
       (X0b Y || X0b (vS0 * Y) || X0b E || X0b (vS0 * E))) = true := by
-  rw [← CFSG.Certificates.Kernel.PkCV.map_cOf_ev S0l, ← CFSG.Certificates.Kernel.PkCV.ev_cOf vS0]
+  rw [← Certificates.Kernel.PkCV.Gs03.map_ev_cOf S0l, ← CFSG.Certificates.Kernel.PkCV.ev_cOf vS0]
   simp only [List.all_map, Function.comp_def, CFSG.Certificates.Kernel.PkCV.ev_mul',
     CFSG.Certificates.Kernel.PkCV.ev_pow', CFSG.Certificates.Kernel.PkCV.one_eq_ev,
     CFSG.Certificates.Kernel.PkCV.decide_ev_eq, ne_eq, decide_not, X0b_ev]
   exact mg1_cert_chkC
 
-private theorem exists_yE_chk_1 : allT5.all (fun t₀ =>
+public theorem exists_yE_chk_1 : allT5.all (fun t₀ =>
     imp (decide ((emb 5 t₀ * a0perm 5) * (emb 5 t₀ * a0perm 5) = 1))
       (allT5.any fun mY => Rml.any fun mE =>
         decide (mY * mY = 1) && decide (mY ∉ Rml) && mixb mE &&
@@ -77,11 +77,11 @@ private theorem exists_yE_chk_1 : allT5.all (fun t₀ =>
         decide ((emb 5 mY * emb 5 mE) ^ 2 = vS0))) = true := by
   decide +kernel
 
-private theorem S0_invol_nm_chk_2 : S0l.all (fun p => imp (decide (p * p = 1)) (imp (decide (p ≠ 1))
+public theorem S0_invol_nm_chk_2 : S0l.all (fun p => imp (decide (p * p = 1)) (imp (decide (p ≠ 1))
     (decide (numMoved p = 4 ∨ numMoved p = 8)))) = true := by
   decide +kernel
 
-private theorem S0_invol_nT_nm8_chk_3 : S0l.all (fun p => imp (decide (p * p = 1)) (imp (decide (p ≠ 1))
+public theorem S0_invol_nT_nm8_chk_3 : S0l.all (fun p => imp (decide (p * p = 1)) (imp (decide (p ≠ 1))
     (imp (allT5.all fun m => decide (p ≠ emb 5 m)) (decide (numMoved p = 8))))) = true := by
   decide +kernel
 

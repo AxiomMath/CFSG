@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.Bruhat
 public import CFSG.LieType.Steinberg.CentralExt.Unipotent
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Sieg
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,22 +18,12 @@ section Datum
 variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {H : Fin D.rank → Subgroup K}
 
-theorem commute_of_mem_torus (hext : SteinbergExtras D n H) {x y : K}
-    (hx : x ∈ ⨆ i, H i) (hy : y ∈ ⨆ i, H i) : Commute x y := by
-  have h1 : ∀ i, ∀ h ∈ H i, ∀ y ∈ ⨆ i, H i, Commute h y := fun i h hh y hy => by
-    refine Subgroup.iSup_induction H (C := fun y => Commute h y) hy (fun j z hz => ?_)
-      (Commute.one_right h) (fun a b ha hb => ha.mul_right hb)
-    exact hext.torus_commute i j h hh z hz
-  refine Subgroup.iSup_induction H (C := fun x => Commute x y) hx (fun i h hh => ?_)
-    (Commute.one_left y) (fun a b ha hb => ha.mul_left hb)
-  exact (h1 i h hh y hy)
-
 theorem pow_eq_one_of_mem_torus (hext : SteinbergExtras D n H) {M : ℕ}
     (hM : ∀ i, ∀ g ∈ H i, g ^ M = 1) {t : K} (ht : t ∈ ⨆ i, H i) : t ^ M = 1 := by
   refine Subgroup.iSup_induction H (C := fun t => t ^ M = 1 ∧ t ∈ ⨆ i, H i) ht
     (fun i g hg => ⟨hM i g hg, Subgroup.mem_iSup_of_mem i hg⟩) ⟨one_pow M, Subgroup.one_mem _⟩
     (fun a b ha hb => ?_) |>.1
-  exact ⟨by rw [(commute_of_mem_torus hext ha.2 hb.2).mul_pow, ha.1, hb.1, mul_one],
+  exact ⟨by rw [(GH74.GLS.SP.commute_of_mem_iSup hext ha.2 hb.2).mul_pow, ha.1, hb.1, mul_one],
     Subgroup.mul_mem _ ha.2 hb.2⟩
 
 variable (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
@@ -54,10 +45,6 @@ theorem torus_le_normalizer_posUnipotent :
       exact Subgroup.mem_iSup_of_mem γ (Subgroup.mem_iSup_of_mem hγ h1))
   exact this htT
 
-theorem borel_le_normalizer_posUnipotent :
-    borel D H ≤ Subgroup.normalizer (posUnipotent D : Set K) :=
-  sup_le (torus_le_normalizer_posUnipotent hct) Subgroup.le_normalizer
-
 variable (hext : SteinbergExtras D n H)
 include hext
 
@@ -66,7 +53,7 @@ theorem normalizer_posUnipotent_le_borel :
   intro x hx
   obtain ⟨w, b₁, hb₁, b₂, hb₂, rfl⟩ := exists_mem_bruhatCell hct hext x
   have hw : nrep hct w ∈ Subgroup.normalizer (posUnipotent D : Set K) := by
-    have hB := borel_le_normalizer_posUnipotent hct
+    have hB := LieType.Steinberg.borel_le_normalizer_posUnipotent hct
     have h1 : b₁⁻¹ * (b₁ * nrep hct w * b₂) * b₂⁻¹ ∈
         Subgroup.normalizer (posUnipotent D : Set K) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ (hB hb₁)) hx)
@@ -153,7 +140,7 @@ theorem not_dvd_index_posUnipotent [Finite K] {p : ℕ} [Fact p.Prime]
     have hnil : Group.IsNilpotent ↥(S : Subgroup K) := (S.isPGroup).isNilpotent
     have hlt := Group.normalizerCondition_of_isNilpotent (G := ↥(S : Subgroup K))
       (U.subgroupOf (S : Subgroup K)) (lt_top_iff_ne_top.2 hne)
-    obtain ⟨y, hyN, hyU⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyN, hyU⟩ := exists_mem_notMem_of_lt hlt
     have hyN' : (y : K) ∈ Subgroup.normalizer (U : Set K) := by
       rw [Subgroup.mem_normalizer_iff]
       intro u

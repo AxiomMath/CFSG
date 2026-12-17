@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.GLW4TauB
 public import CFSG.LargeExtraspecial.GLW4Trans
 public import CFSG.LargeExtraspecial.GLW4Lift
 public import CFSG.LargeExtraspecial.GLW4TauA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

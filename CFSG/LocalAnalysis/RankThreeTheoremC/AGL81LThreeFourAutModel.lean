@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -25,7 +26,7 @@ private theorem exists_central_commutator_pairing {q : ℕ} [Fact q.Prime] {P : 
   let e : Subgroup.center P ≃* Multiplicative (ZMod q) :=
     mulEquivOfPrimeCardEq hZ ((Nat.card_congr Multiplicative.toAdd).trans (Nat.card_zmod q))
   let κ : P → P → Subgroup.center P := fun x y =>
-    ⟨⁅x, y⁆, CFSG.RankThreeEvenClassification.Helpers.classTwo_commutator_mem_center hclass x y⟩
+    ⟨⁅x, y⁆, central_of_class hclass x y⟩
   refine ⟨fun x y => (e (κ x y)).toAdd, fun x x' y => ?_, fun x y y' => ?_, fun x y => ?_,
     fun σ => ?_⟩
   · dsimp only

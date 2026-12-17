@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreStructBase
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreFive
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -11,14 +12,6 @@ variable {G : Type} [Group G] [Finite G]
 
 open scoped commutatorElement IsMulCommutative
 open CFSG.ABGLocalTools
-
-theorem centerless_range49_center_eq_bot {Γ : Type} [Group Γ] (h : IsAlt Γ 5) :
-    Subgroup.center Γ = ⊥ := by
-  obtain ⟨e⟩ := h
-  have h1 : (Subgroup.center Γ).map e.toMonoidHom =
-      Subgroup.center (alternatingGroup (Fin 5)) := Subgroup.map_center_eq e
-  rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num)] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
 omit [Finite G] in
 theorem centerless_range49_ker_le_pCore {L : Subgroup G} {K : Type*} [Monoid K]
@@ -289,10 +282,6 @@ theorem pairRep_injective_of_actions {M N P : Type*} [Group M] [Group N] [Group 
     hcommPow hb hfb hφ (powHom_injective hfb' hT')
   intro x y hxy
   exact hinj (by simpa [pairRep, mulHom_apply] using hxy)
-
-theorem zmod5_pow_five (n : Multiplicative (ZMod 5)) : n ^ 5 = 1 := by
-  have := pow_card_eq_one' (G := Multiplicative (ZMod 5)) (x := n)
-  simpa [Nat.card_zmod] using this
 
 abbrev TwoFive : Type := Multiplicative (ZMod 5) × Multiplicative (ZMod 5)
 

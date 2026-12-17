@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.CentralizerSylowFusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -158,7 +160,7 @@ theorem card_centralizer_eq_of_card_center_eq_two (P : Sylow 2 X)
     (hPu : Nat.card P ∣ Nat.card (centralizer ({u} : Set X))) :
     Nat.card (centralizer ({t} : Set X)) = Nat.card (centralizer ({u} : Set X)) := by
   obtain ⟨Q, huQ, huc⟩ := exists_sylow_mem_le_centralizer (p := 2) P hu hPu
-  exact card_centralizer_singleton_congr_of_isConj
+  exact natCard_centralizer_eq_of_isConj
     (isConj_of_card_center_eq_two P Q hZ htP htc ht huQ huc hu)
 
 end CFSG.GroupTheory

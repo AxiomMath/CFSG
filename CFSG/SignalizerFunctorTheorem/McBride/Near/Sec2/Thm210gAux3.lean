@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210gAux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,14 +18,14 @@ variable {Γ : Type*} [Group Γ] {p : ℕ} {A G J : Subgroup Γ}
 theorem Thm210g.admits_inf_centralizer {Q Y B : Subgroup Γ} (hQY : Admits Q Y)
     (hQB : Q ≤ Subgroup.centralizer (B : Set Γ)) :
     Admits Q (Y ⊓ Subgroup.centralizer (B : Set Γ)) := by
-  refine Thm210.le_normalizer_of_conj_mem fun c hc x hx => ?_
+  refine le_normalizer_of_forall_conj fun c hc x hx => ?_
   obtain ⟨hxY, hxB⟩ := Subgroup.mem_inf.1 hx
   exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hQY hc) x).1 hxY,
     mul_mem (mul_mem (hQB hc) hxB) (inv_mem (hQB hc))⟩
 
 theorem Thm210g.admits_inf {Q X Y : Subgroup Γ} (hQX : Admits Q X) (hQY : Admits Q Y) :
     Admits Q (X ⊓ Y) := by
-  refine Thm210.le_normalizer_of_conj_mem fun c hc x hx => ?_
+  refine le_normalizer_of_forall_conj fun c hc x hx => ?_
   obtain ⟨hxX, hxY⟩ := Subgroup.mem_inf.1 hx
   exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hQX hc) x).1 hxX,
     (Subgroup.mem_normalizer_iff.1 (hQY hc) x).1 hxY⟩
@@ -61,12 +63,6 @@ theorem Thm210g.p_le_card
   exact Nat.le_of_dvd Nat.card_pos (Subgroup.orderOf_dvd_natCard A ha₀A)
 
 omit [Finite Γ] in
-theorem Thm210g.coprime_card (h : SemisimpleAction p A G) {Y : Subgroup Γ} (hYG : Y ≤ G) :
-    Nat.Coprime p (Nat.card Y) :=
-  (signalizerNearPSolvable_iff.1 h.nearPSolvable).1.coprime_dvd_right
-    (Subgroup.card_dvd_of_le hYG)
-
-omit [Finite Γ] in
 theorem Thm210g.commute_of_mem (h : SemisimpleAction p A G) {x y : Γ} (hx : x ∈ A)
     (hy : y ∈ A) : Commute x y := by
   have := h.elemAbelian.1
@@ -90,9 +86,9 @@ theorem SemisimpleAction.inf_smear_ne_bot
     {Y : Subgroup Γ} (hYG₁ : Y ≤ orbitClosure J A) (hYA : Admits A Y)
     (hYD : Admits (cenIn G A) Y) (hYn : ¬ Y ≤ fProd A G) : Y ⊓ smear J A ≠ ⊥ := by
   have hp := h.prime
-  have hYG : Y ≤ G := hYG₁.trans (orbitClosure_le_group h hJ)
+  have hYG : Y ≤ G := hYG₁.trans (SemisimpleAction.orbitClosure_le_group h hJ)
   obtain ⟨B, hB, hBn⟩ := exists_hyperplane_not_le hp h.elemAbelian (p_le_card h hJ) hYA
-    (coprime_card h hYG) hYn
+    (SemisimpleAction.coprime_card_of_le h hYG) hYn
   have hAB := le_centralizer_of_le h hB.1
   have hDB := cenIn_le_centralizer_of_le G hB.1
   have hZA : Admits A (Y ⊓ Subgroup.centralizer (B : Set Γ)) := admits_inf_centralizer hYA hAB
@@ -123,12 +119,12 @@ theorem SemisimpleAction.eq_one_of_coord_eq_one (h : SemisimpleAction p A G) (hJ
     by_cases hKo : K ∈ orbSet A J
     · obtain ⟨a, haA, rfl⟩ := hKo
       rw [← hAeq] at haA
-      obtain ⟨b, hb, e, he, rfl⟩ := (mem_sup_iff_of_commute
+      obtain ⟨b, hb, e, he, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute
         fun x hx z hz => Thm210g.commute_of_mem h (hBA hx) (hEA hz)).1 haA
       have hJe : J.map (MulAut.conj e).toMonoidHom = J :=
         Subgroup.mem_normalizer_iff_map_conj_eq.1 (hEN he)
       have hKb : J.map (MulAut.conj (b * e)).toMonoidHom = J.map (MulAut.conj b).toMonoidHom := by
-        rw [← map_conj_map_conj J e b, hJe]
+        rw [← Subgroup.map_conj_map_conj J e b, hJe]
       have hperm : ∀ K ∈ lcal G, K.map (MulAut.conj b).toMonoidHom ∈ lcal G :=
         fun K hK => h.permutes_lcal b (hBA hb) K hK
       have hbyb : b * (y : Γ) * b⁻¹ = y := by
@@ -158,7 +154,7 @@ theorem SemisimpleAction.smear_le_of_projIn_eq
     (hYD : Admits (cenIn G A) Y) (hPJ : projIn (lcal G) J Y = J) : smear J A ≤ Y := by
   have hp := h.prime
   have hG := h.isDirectProduct_lcal
-  have hYG : Y ≤ G := hYG₁.trans (orbitClosure_le_group h hJ)
+  have hYG : Y ≤ G := hYG₁.trans (SemisimpleAction.orbitClosure_le_group h hJ)
   have hJs : IsSimpleGroup ↥J := (mem_lcal_iff.1 hJ).2.2.1
   obtain ⟨B, hB, hBJ⟩ : ∃ B ∈ Coprime.hyperplanes p A,
       projIn (lcal G) J (Y ⊓ Subgroup.centralizer (B : Set Γ)) = J := by
@@ -172,7 +168,7 @@ theorem SemisimpleAction.smear_le_of_projIn_eq
       have hCZ : cenIn J (norIn A J) ≤ Subgroup.normalizer
           (projIn (lcal G) J (Y ⊓ Subgroup.centralizer (B : Set Γ)) : Set Γ) := by
         rw [← h.projIn_cenIn hJ]
-        exact Thm210.le_normalizer_of_conj_mem (projIn_conj_mem hG hJ fun d hd z hz =>
+        exact le_normalizer_of_forall_conj (projIn_conj_mem hG hJ fun d hd z hz =>
           (Subgroup.mem_normalizer_iff.1 (hZD hd) z).1 hz)
       rcases h.le_kJ_or_le_normalizer hJ (projIn_le J _) hCZ Subgroup.le_normalizer with h1 | h1
       · exact h1
@@ -181,7 +177,7 @@ theorem SemisimpleAction.smear_le_of_projIn_eq
           exact bot_le
         · exact absurd h2 (hcon B hB)
     have hsup := iSup_centralizer_hyperplanes hp h.elemAbelian (p_le_card h hJ) hYA
-      (coprime_card h hYG)
+      (SemisimpleAction.coprime_card_of_le h hYG)
     have hall : projIn (lcal G) J (⨆ B ∈ Coprime.hyperplanes p A,
         Y ⊓ Subgroup.centralizer (B : Set Γ)) ≤ kJ A J := by
       refine projIn_iSup_le hG hJ _ (fun B => iSup_le fun _ => inf_le_left.trans hYG) fun B => ?_
@@ -222,7 +218,7 @@ theorem SemisimpleAction.smear_le_of_projIn_eq
   have hfull : orbitClosure J A ⊓ Subgroup.centralizer (B : Set Γ) ≤ Y := by
     intro z hz
     obtain ⟨hzG₁, hzB⟩ := Subgroup.mem_inf.1 hz
-    have hzG : z ∈ G := orbitClosure_le_group h hJ hzG₁
+    have hzG : z ∈ G := SemisimpleAction.orbitClosure_le_group h hJ hzG₁
     have hx : ((hG.coord hJ ⟨z, hzG⟩ : J) : Γ) ∈
         projIn (lcal G) J (Y ⊓ Subgroup.centralizer (B : Set Γ)) := by
       rw [hBJ]

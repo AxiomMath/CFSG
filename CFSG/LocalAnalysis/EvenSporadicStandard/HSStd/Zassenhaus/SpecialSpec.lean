@@ -3,9 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5CntSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ElemAbelianGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSTransport
-public import Certificates.Certificate117001
-public import Certificates.Certificate117002
-public import Certificates.Certificate117003
+import Certificates.Kernel.Misc.Perm.HS100.SpGlue
+import Certificates.Kernel.Misc.Perm.HS100.TGlue
+import Certificates.Kernel.Misc.Perm.HS100.TSyGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.SpecialData
 
 public section
 
@@ -24,7 +25,7 @@ theorem zas_sylow_spec :
     zasT0 ≤ hs100P ∧ Nat.card zasT0 = 512 ∧ zasZ0 ∈ zasT0 ∧ zasZ0 * zasZ0 = 1 ∧ zasZ0 ≠ 1 ∧
       ∀ x ∈ zasT0, zasZ0 * x = x * zasZ0 := by
   classical
-  have h : zasSylowOK = true := Certificates.certificate117001
+  have h : zasSylowOK = true := CertificateChecks.KernelMisc.HS100.T.zasSylowOK_true
   simp only [zasSylowOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨henum, hsize⟩, hsift⟩, hvz⟩, hinz⟩, hnez⟩, hz2⟩, hcen⟩, hany⟩ := h
   have hps : ∀ p ∈ zasTKeys, p < 100 := by
@@ -136,16 +137,12 @@ theorem zas_stab_card
   omega
 
 
-theorem zasPts_mem {c : ArrCert} {i : ℕ} (hi : i < c.pts.size) : c.pts[i]! ∈ c.pts.toList := by
-  rw [getElem!_pos _ i hi]
-  exact Array.mem_toList_iff.2 (Array.getElem_mem hi)
-
 theorem zas_special_spec_ext :
     ∃ E : Subgroup (Equiv.Perm (Fin 100)), E = Subgroup.closure (permsA 100 zasE0Gens) ∧
       Subgroup.closure (permsA 100 zasNGens) = normalizer (E : Set (Equiv.Perm (Fin 100))) ⊓ hs100P ∧
       IsSpecialIn hs100P zasZ0 E := by
   classical
-  have h : zasSpecialOK = true := Certificates.certificate117002
+  have h : zasSpecialOK = true := CertificateChecks.KernelMisc.HS100.Sp.zasSpecialOK_true
   simp only [zasSpecialOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨hvz, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18⟩ := h
   set E : Subgroup (Equiv.Perm (Fin 100)) := Subgroup.closure (permsA 100 zasE0Gens) with hEdef
@@ -451,7 +448,7 @@ theorem zas_uniq_spec :
       (∀ e ∈ F₂, e ≠ 1 → ∃ a : Equiv.Perm (Fin 100), a * zasZ0 * a⁻¹ = e) →
       ∃ t ∈ zasT0, F₁.map (MulAut.conj t).toMonoidHom = F₂ := by
   classical
-  have h : zasUniqOK = true := Certificates.certificate117003
+  have h : zasUniqOK = true := CertificateChecks.KernelMisc.HS100.T.zasUniqOK_true
   simp only [zasUniqOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨hvz, hz1, hT, hTsize, hE, hcomp, hnon, hconj⟩ := h
   have hpsT : ∀ p ∈ zasTKeys, p < 100 := by
@@ -515,18 +512,18 @@ theorem zas_uniq_spec :
       simp only [zasK2, List.mem_cons, List.not_mem_nil, or_false] at hu
       rcases hu with rfl | rfl | rfl | rfl
       · exact ⟨1, one_mem _, rep_idA⟩
-      · exact ⟨zasZ0, mem_sup_left (mem_zpowers _), hz⟩
-      · exact ⟨a, mem_sup_right (mem_zpowers _), hra⟩
-      · exact ⟨zasZ0 * a, mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)),
+      · exact ⟨zasZ0, Subgroup.mem_sup_left (mem_zpowers _), hz⟩
+      · exact ⟨a, Subgroup.mem_sup_right (mem_zpowers _), hra⟩
+      · exact ⟨zasZ0 * a, mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)),
           rep_compA hz hra⟩
     have hK3 : ∀ u ∈ zasK3 aa bb, ∃ g ∈ zpowers zasZ0 ⊔ zpowers a ⊔ zpowers b, Rep 100 u g := by
       intro u hu
       simp only [zasK3, List.mem_append, List.mem_map] at hu
       rcases hu with hu | ⟨u', hu', rfl⟩
       · obtain ⟨g, hg, hr⟩ := hK2 u hu
-        exact ⟨g, mem_sup_left hg, hr⟩
+        exact ⟨g, Subgroup.mem_sup_left hg, hr⟩
       · obtain ⟨g, hg, hr⟩ := hK2 u' hu'
-        exact ⟨b * g, mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hg), rep_compA hrb hr⟩
+        exact ⟨b * g, mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hg), rep_compA hrb hr⟩
     have hmemF : ∀ x ∈ F, ∀ y ∈ F, ∀ (u v : Array ℕ), Rep 100 u x → Rep 100 v y → True := by
       intros; trivial
     have h1 := List.all_eq_true.1 hcomp aa haaI

@@ -16,32 +16,11 @@ private theorem ulu_weyl_eq (K : Type*) [Field K] [CharP K 2] :
     upperElt K 1 * lowerElt K 1 * upperElt K 1 = ARS.NaturalModule.weylElt K := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    ARS.NaturalModule.coe_weylElt, ARS.NaturalModule.coe_upperElt,
-    ARS.NaturalModule.coe_lowerElt]
+    ARS.NaturalModule.coe_weylElt, ARS.CaseH.val_upperElt,
+    ARS.CaseH.val_lowerElt]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
-
-omit [Finite G] in
-private theorem ulu_coord_zero_of_mem_U {V Q₀ : Subgroup G} {g : G} {n : ℕ}
-    (N : Tim79.NatData V Q₀ g n)
-    (hUc : ∀ q ∈ conjSubgroup g Q₀, ∀ u ∈ conjSubgroup g V, q * u = u * q)
-    (w : ↥(V ⊔ conjSubgroup g V)) (hw : (w : G) ∈ conjSubgroup g V) :
-    Multiplicative.toAdd (N.ψ w) 0 = 0 := by
-  have hv : ∀ t : GaloisField 2 n, (lowerElt (GaloisField 2 n) t :
-      Matrix (Fin 2) (Fin 2) (GaloisField 2 n)) *ᵥ Multiplicative.toAdd (N.ψ w) =
-        Multiplicative.toAdd (N.ψ w) := by
-    intro t
-    have hl : lowerElt (GaloisField 2 n) t ∈ lowerUnipotent (GaloisField 2 n) :=
-      (mem_lowerUnipotent_iff _).mpr ⟨t, rfl⟩
-    rw [← N.lower] at hl
-    obtain ⟨z, hz, hzt⟩ := Subgroup.mem_map.mp hl
-    have hzQ : (z : G) ∈ conjSubgroup g Q₀ := Subgroup.mem_subgroupOf.mp hz
-    have hcomm := hUc z hzQ w hw
-    have h1 := N.compat z w w (by rw [hcomm, mul_inv_cancel_right])
-    rw [hzt] at h1
-    exact h1.symm
-  exact (ARS.NaturalModule.forall_lowerElt_mulVec_eq_iff _).mp hv
 
 omit [Finite G] in
 private theorem ulu_mem_U_iff {V Q₀ : Subgroup G} {g : G} {n : ℕ}
@@ -49,7 +28,7 @@ private theorem ulu_mem_U_iff {V Q₀ : Subgroup G} {g : G} {n : ℕ}
     (hUc : ∀ q ∈ conjSubgroup g Q₀, ∀ u ∈ conjSubgroup g V, q * u = u * q)
     (w : ↥(V ⊔ conjSubgroup g V)) :
     (w : G) ∈ conjSubgroup g V ↔ Multiplicative.toAdd (N.ψ w) 0 = 0 := by
-  refine ⟨ulu_coord_zero_of_mem_U N hUc w, fun hw0 => ?_⟩
+  refine ⟨Tim79.NatData.coord_zero_of_mem_U N hUc w, fun hw0 => ?_⟩
   have hUW : conjSubgroup g V ≤ V ⊔ conjSubgroup g V := le_sup_right
   let f : ↥(conjSubgroup g V) → GaloisField 2 n := fun u =>
     Multiplicative.toAdd (N.ψ ⟨u, hUW u.2⟩) 1
@@ -67,13 +46,13 @@ private theorem ulu_mem_U_iff {V Q₀ : Subgroup G} {g : G} {n : ℕ}
     intro a b hab
     apply Subtype.ext
     exact congrArg (fun x : ↥(V ⊔ conjSubgroup g V) => (x : G)) (hext ⟨a, hUW a.2⟩ ⟨b, hUW b.2⟩
-      (ulu_coord_zero_of_mem_U N hUc _ a.2) (ulu_coord_zero_of_mem_U N hUc _ b.2) hab)
+      (Tim79.NatData.coord_zero_of_mem_U N hUc _ a.2) (Tim79.NatData.coord_zero_of_mem_U N hUc _ b.2) hab)
   have hcard : Nat.card (conjSubgroup g V) = Nat.card (GaloisField 2 n) := by
-    rw [card_conjSubgroup, hVn, GaloisField.card 2 n hn]
+    rw [natCard_conjSubgroup, hVn, GaloisField.card 2 n hn]
   have hf_bij : Function.Bijective f := hf_inj.bijective_of_nat_card_le hcard.ge
   obtain ⟨u, hu⟩ := hf_bij.2 (Multiplicative.toAdd (N.ψ w) 1)
   have h1 : (⟨u, hUW u.2⟩ : ↥(V ⊔ conjSubgroup g V)) = w :=
-    hext _ _ (ulu_coord_zero_of_mem_U N hUc _ u.2) hw0 hu
+    hext _ _ (Tim79.NatData.coord_zero_of_mem_U N hUc _ u.2) hw0 hu
   rw [← h1]
   exact u.2
 
@@ -116,19 +95,19 @@ private theorem ulu_swap_of_weyl {V Q₀ : Subgroup G} {g : G} {n : ℕ}
         Multiplicative.toAdd (N.ψ ⟨u, huW⟩) 0 := by rw [hc]; rfl
     refine (N.hV ⟨_, hw'⟩).mpr ?_
     rw [h0]
-    exact ulu_coord_zero_of_mem_U N hUc ⟨u, huW⟩ hu
+    exact Tim79.NatData.coord_zero_of_mem_U N hUc ⟨u, huW⟩ hu
   refine ⟨?_, ?_⟩
   · refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) ?_
     · rw [mem_conjSubgroup] at hx
       have := h1 _ hx
       rwa [show (z : G) * ((z : G)⁻¹ * x * (z : G)) * (z : G)⁻¹ = x by group] at this
-    · rw [card_conjSubgroup, card_conjSubgroup]
+    · rw [natCard_conjSubgroup, natCard_conjSubgroup]
   · refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) ?_
     · rw [mem_conjSubgroup] at hx
       have := h2 _ hx
       rwa [show (z : G) * ((z : G)⁻¹ * x * (z : G)) * (z : G)⁻¹ = x by group] at this
-    · rw [card_conjSubgroup]
-      exact (card_conjSubgroup g V).ge
+    · rw [natCard_conjSubgroup]
+      exact (natCard_conjSubgroup g V).ge
 
 theorem Ctx.exists_weyl_ulu (hc : Ctx M Q Z B) :
     ∃ u ∈ Q, ∃ l ∈ QB B, u ∉ Subgroup.centralizer (B : Set G) ∧

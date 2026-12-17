@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -75,16 +78,6 @@ private theorem diagonal_transvection_conj {d : ℕ} {F : Type} [Field F]
       funext fun k => mul_inv_cancel₀ (hv k),
     Matrix.diagonal_one]
 
-private theorem diagonal_entries_ne_zero {d : ℕ} {F : Type} [Field F] {D : GL (Fin d) F}
-    {v : Fin d → F} (hD : (D : Matrix (Fin d) (Fin d) F) = Matrix.diagonal v) :
-    ∀ k, v k ≠ 0 := by
-  have hdet : Matrix.det (Matrix.diagonal v) ≠ 0 := by
-    rw [← hD, ← Matrix.GeneralLinearGroup.val_det_apply]
-    exact Units.ne_zero _
-  rw [Matrix.det_diagonal] at hdet
-  intro k
-  exact (Finset.prod_ne_zero_iff.mp hdet) k (Finset.mem_univ k)
-
 private theorem det_conj_eq_one {d : ℕ} {F : Type} [Field F] (A g : GL (Fin d) F)
     (hg : Matrix.GeneralLinearGroup.det g = 1) :
     Matrix.GeneralLinearGroup.det (A * g * A⁻¹) = 1 := by
@@ -152,9 +145,6 @@ private theorem diagonal_mul_diagonal_comm {d : ℕ} {F : Type} [Field F] (u v :
   funext i
   exact mul_comm _ _
 
-private theorem toMonoidHom_conj_apply {G : Type*} [Group G] (g x : G) :
-    (MulEquiv.toMonoidHom (MulAut.conj g)) x = g * x * g⁻¹ := rfl
-
 private theorem conj_mem_Root_of_diag {d : ℕ} {F : Type} [Field F] {i j : Fin d} (hij : i ≠ j)
     (P A : GL (Fin d) F) (v : Fin d → F)
     (hA : ((P * A * P⁻¹ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) = Matrix.diagonal v)
@@ -162,24 +152,15 @@ private theorem conj_mem_Root_of_diag {d : ℕ} {F : Type} [Field F] {i j : Fin 
     {y : GL (Fin d) F} (hy : y ∈ (linRoot i j hij).map (MulAut.conj P⁻¹).toMonoidHom) :
     A * y * A⁻¹ ∈ (linRoot i j hij).map (MulAut.conj P⁻¹).toMonoidHom := by
   obtain ⟨g, hg, hgy⟩ := Subgroup.mem_map.mp hy
-  rw [← hgy, toMonoidHom_conj_apply]
+  rw [← hgy, wsup_conj_apply]
   have hmem : (MulEquiv.toMonoidHom (MulAut.conj P⁻¹))
       ((P * A * P⁻¹) * g * (P * A * P⁻¹)⁻¹) ∈
       (linRoot i j hij).map (MulAut.conj P⁻¹).toMonoidHom :=
     Subgroup.mem_map_of_mem _
       (diagonal_conj_mem_linRoot hij (P * A * P⁻¹) v hA hv hg)
   convert hmem using 1
-  rw [toMonoidHom_conj_apply]
+  rw [wsup_conj_apply]
   group
-
-private theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h' : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => h x hx, fun hx => by
-    have := h' (g * x * g⁻¹) hx
-    rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this⟩
 
 theorem lin_ES_le {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : Subgroup Ω}
     {x : Ω} (hcfg : Cfg173 p S B N D K x) {F : Type} [Field F] [Finite F]
@@ -211,7 +192,7 @@ theorem lin_ES_le {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : 
   let Root : Subgroup (GL (Fin d) F) := (linRoot i j hij).map (MulAut.conj P⁻¹).toMonoidHom
   have hRootSL : Root ≤ LargeEvenSLGroup (Fin d) F := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [toMonoidHom_conj_apply]
+    rw [wsup_conj_apply]
     exact det_conj_eq_one P⁻¹ g (MonoidHom.mem_ker.mp (linRoot_le_SL hij hg))
   let RootU : Subgroup ↥(LargeEvenSLGroup (Fin d) F) := Root.subgroupOf _
   let RootS : Subgroup ↥S := RootU.map ψ
@@ -259,7 +240,7 @@ theorem lin_ES_le {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : 
       apply hg0ns
       have hconj : P * g1 * P⁻¹ = g0 := by
         dsimp only [g1]
-        rw [toMonoidHom_conj_apply]
+        rw [wsup_conj_apply]
         group
       rw [← hconj]
       exact (inferInstance : (LargeEvenScalars (Fin d) F).Normal).conj_mem g1 h P
@@ -308,13 +289,13 @@ theorem lin_ES_le {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : 
     rfl
   let E : Subgroup Ω := B ⊔ Subgroup.zpowers w
   have hEelem : IsElemAbelian p E := by
-    refine IsElemAbelian.sup_of_commute hBelem (isElemAbelian_zpowers hwp) ?_
+    refine IsElemAbelian.sup_of_commute hBelem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hwp) ?_
     intro b hb z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     have hbw : b * w = w * b := by
       obtain ⟨A, hActs, _hAp, hdiag⟩ := hB b hb
       obtain ⟨dvec, hdvec⟩ := hdiag
-      have hv : ∀ k, dvec k ≠ 0 := diagonal_entries_ne_zero hdvec
+      have hv : ∀ k, dvec k ≠ 0 := ne_zero_of_diagonal hdvec
       have hPuP : P * (u : GL (Fin d) F) * P⁻¹ = t := by rw [hu]; group
       have hDcomm : (P * A * P⁻¹) * t = t * (P * A * P⁻¹) := by
         apply Units.ext
@@ -339,13 +320,13 @@ theorem lin_ES_le {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : 
     exact (show Commute b w from hbw).zpow_right k |>.eq
   have hBnorm : B ≤ Subgroup.normalizer (RootΩ : Set Ω) := by
     intro b hb
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_both
     · intro x hx
       obtain ⟨s, hs, rfl⟩ := hx
       obtain ⟨y, hy, rfl⟩ := hs
       obtain ⟨A', hActs', _hAp', hdiag'⟩ := hB b⁻¹ (B.inv_mem hb)
       obtain ⟨evec, hevec⟩ := hdiag'
-      have hev : ∀ k, evec k ≠ 0 := diagonal_entries_ne_zero hevec
+      have hev : ∀ k, evec k ≠ 0 := ne_zero_of_diagonal hevec
       have hyR : (y : GL (Fin d) F) ∈ Root := Subgroup.mem_subgroupOf.mp hy
       have hy' : A' * (y : GL (Fin d) F) * A'⁻¹ ∈ Root :=
         conj_mem_Root_of_diag hij P A' evec hevec hev hyR
@@ -362,7 +343,7 @@ theorem lin_ES_le {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : 
       obtain ⟨y, hy, rfl⟩ := hs
       obtain ⟨A, hActs, _hAp, hdiag⟩ := hB b hb
       obtain ⟨dvec, hdvec⟩ := hdiag
-      have hv : ∀ k, dvec k ≠ 0 := diagonal_entries_ne_zero hdvec
+      have hv : ∀ k, dvec k ≠ 0 := ne_zero_of_diagonal hdvec
       have hyR : (y : GL (Fin d) F) ∈ Root := Subgroup.mem_subgroupOf.mp hy
       have hy' : A * (y : GL (Fin d) F) * A⁻¹ ∈ Root :=
         conj_mem_Root_of_diag hij P A dvec hdvec hv hyR
@@ -385,7 +366,7 @@ theorem lin_ES_le {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : 
           Matrix.diagonal (fun k => (t : Matrix (Fin d) (Fin d) F) k k) := by
         rw [hPuP]; exact ht_diag
       have htv : ∀ k, (t : Matrix (Fin d) (Fin d) F) k k ≠ 0 :=
-        diagonal_entries_ne_zero ht_diag
+        ne_zero_of_diagonal ht_diag
       have hy' : u * (y : GL (Fin d) F) * u⁻¹ ∈ Root :=
         conj_mem_Root_of_diag hij P u (fun k => (t : Matrix (Fin d) (Fin d) F) k k) hAw htv hyR
       let y' : ↥(LargeEvenSLGroup (Fin d) F) := ⟨u * (y : GL (Fin d) F) * u⁻¹, hRootSL hy'⟩
@@ -429,7 +410,7 @@ theorem lin_perm_mem_N {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D
     · rintro _ ⟨z, hz, rfl⟩
       obtain ⟨A, hActs, hAp, hdiag⟩ := hB z hz
       obtain ⟨dvec, hdvec⟩ := hdiag
-      have hv : ∀ k, dvec k ≠ 0 := diagonal_entries_ne_zero hdvec
+      have hv : ∀ k, dvec k ≠ 0 := ne_zero_of_diagonal hdvec
       let AuA : ↥(LargeEvenSLGroup (Fin d) F) :=
         ⟨A * (u : GL (Fin d) F) * A⁻¹, by
           show A * (u : GL (Fin d) F) * A⁻¹ ∈

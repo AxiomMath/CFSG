@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.BRANCH.RankTrace
 public import CFSG.RankThree.PartOne.S11c.CentralLift
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

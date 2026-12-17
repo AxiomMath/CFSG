@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChSyl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,22 +23,6 @@ open S35.Std S35.Fin
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem Wb_smul (g : ↥(H ⊔ M)) (β : Geo H M) : Wb (g • β) = conjSub (g : G) (Wb β) := by
-  unfold Wb
-  apply le_antisymm
-  · refine iSup₂_le fun ρ hρ => ?_
-    obtain ⟨ρ', rfl⟩ : ∃ ρ', ρ = g • ρ' := ⟨g⁻¹ • ρ, by simp⟩
-    have hρ' : dist ρ' β = 2 := by rwa [CosetGeom.dist_smul] at hρ
-    rw [Vn_smul]
-    exact conjSub_mono _ (le_iSup₂_of_le (f := fun (ρ : Geo H M) (_ : dist ρ β = 2) => Vn ρ)
-      ρ' hρ' le_rfl)
-  · rw [conjSub_le_iff]
-    refine iSup₂_le fun ρ hρ => ?_
-    rw [← conjSub_le_iff, ← Vn_smul]
-    exact le_iSup₂_of_le (f := fun (ρ : Geo H M) (_ : dist ρ (g • β) = 2) => Vn ρ) (g • ρ)
-      (by rwa [CosetGeom.dist_smul]) le_rfl
-
 variable {β l0 γ : Geo H M}
 
 theorem Wb_le_stab (hS : Sit H M S) (h0 : l0 ∈ nbrs β) (hγ : γ ∈ nbrs l0) : Wb γ ≤ stab β :=
@@ -46,7 +31,7 @@ theorem Wb_le_stab (hS : Sit H M S) (h0 : l0 ∈ nbrs β) (hγ : γ ∈ nbrs l0)
 theorem bar_Wb_le_Dl (hS : Sit H M S) (c : Ch.Chart β) (h0 : l0 ∈ nbrs β) (hγ : γ ∈ nbrs l0) :
     c.bar (Wb γ) ≤ c.Dl l0 :=
   c.bar_mono (le_inf (Wb_le_stab hS h0 hγ)
-    ((Wb_le_Ql hS (mem_nbrs_symm.mp hγ)).trans (Ch.Qv_le_stab' l0)))
+    ((Wb_le_Ql hS (mem_nbrs_symm.mp hγ)).trans (S29.S29Step5.Qv_le_stab_self l0)))
 
 theorem bar_Wb_normal (hS : Sit H M S) (hβ : vtype β = false) (c : Ch.Chart β)
     (h0 : l0 ∈ nbrs β) (hγ : γ ∈ nbrs l0) :
@@ -66,7 +51,7 @@ theorem bar_Wb_normal (hS : Sit H M S) (hβ : vtype β = false) (c : Ch.Chart β
   have hθa' : c.θ a = c.θ ⟨q2, hq2s⟩ := hθa.symm
   rw [hθa']
   have hmem : q2 * (w : G) * q2⁻¹ ∈ Wb γ :=
-    S43.conj_mem_of_normalizes (Wb_normal γ) hq2γ hw
+    conj_mem_of_normalizes (Wb_normal γ) hq2γ hw
   have hmems : q2 * (w : G) * q2⁻¹ ∈ stab β :=
     (stab β).mul_mem ((stab β).mul_mem hq2s w.2) ((stab β).inv_mem hq2s)
   have := c.mem_bar_of_mem hmem hmems

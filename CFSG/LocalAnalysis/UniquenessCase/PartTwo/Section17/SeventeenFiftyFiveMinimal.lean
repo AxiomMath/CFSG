@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.NormalizerInfCentralizer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ComponentCalV1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTen
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -125,7 +126,7 @@ theorem seventeen_fiftyfive_min_base {D : Data G} {K : Subgroup G}
     intro hKU
     apply hKZ
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hKU ⊢
-    exact hKU.trans (Subgroup.centralizer_le (uc22main1_Z_le_U D))
+    exact hKU.trans (Subgroup.centralizer_le (Data.Z_le_U D))
   obtain ⟨V', hV'mem, hmin⟩ := Set.exists_min_image
     {W : Subgroup G | W ≤ D.U ∧ D.M ≤ Subgroup.normalizer (W : Set G) ∧ ⁅K, W⁆ ≠ ⊥}
     (fun W => Nat.card W) (Set.toFinite _) ⟨D.U, hUmem⟩
@@ -169,7 +170,7 @@ theorem seventeen_fiftyfive_min_commutator_eq {D : Data G} {K V' : Subgroup G}
 theorem seventeen_fiftyfive_min_pCore_le_centralizer {D : Data G} {K V' : Subgroup G}
     (hK : K ∈ calC D.M) (hV'U : V' ≤ D.U) :
     pCoreOf 2 K ≤ Subgroup.centralizer (V' : Set G) := by
-  have hPK : pCoreOf 2 K ≤ pCoreOf 2 D.M := uc22p22r_pCoreOf_le_of_isSubnormal hK.1
+  have hPK : pCoreOf 2 K ≤ pCoreOf 2 D.M := H13.A5.pCoreOf_two_le_of_subnormal hK.1
   have hU : D.U ≤ pCoreOf 2 D.M ⊓
       Subgroup.centralizer (pCoreOf 2 D.M : Set G) :=
     (CFSG.LocalAnalysis.RankThreeUC.uCore_le_and_isElemAbelian
@@ -194,7 +195,7 @@ theorem seventeen_fiftyfive_min_centralizer_inf_eq_pCore {K V' : Subgroup G}
     hKVN.trans (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer V')
   have hLnormal : L.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
-      (TwelveFifteen.le_normalizer_inf Subgroup.le_normalizer hKleNC)
+      (le_normalizer_inf' Subgroup.le_normalizer hKleNC)
   have hLbar_normal : (L.map π).Normal := hLnormal.map π (QuotientGroup.mk'_surjective _)
   have hproper : L.map π ≠ ⊤ := by
     intro htop
@@ -288,7 +289,7 @@ theorem seventeen_fiftyfive_min_inf_le_pCore {M K R V' : Subgroup G}
     rw [heq] at hcomap
     exact hcomap.of_equiv (Subgroup.topEquiv (G := ↥(K ⊓ R)))
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (TwelveFifteen.le_normalizer_inf Subgroup.le_normalizer (hKM.trans hMR)) hDom
+    (le_normalizer_inf' Subgroup.le_normalizer (hKM.trans hMR)) hDom
 
 theorem seventeen_fiftyfive_min_o2Trivial_autI {K V' : Subgroup G} (hV' : IsElemAbelian 2 V')
     (hKVN : K ≤ Subgroup.normalizer (V' : Set G))
@@ -327,7 +328,7 @@ theorem seventeen_fiftyfive_min_o2Trivial_autI {K V' : Subgroup G} (hV' : IsElem
   obtain ⟨k, rfl⟩ := hPle hp
   have hkcore : k ∈ CFSG.pCore 2 ↥K := by
     have h := hHK hp
-    rwa [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq ↥K] at h
+    rwa [ASVolI.burnsideB2d_pCoreOf_top ↥K] at h
   have hkO : ((k : ↥K) : G) ∈ pCoreOf 2 K := by
     rw [CFSG.openPCoreOf_eq_map_pCore]
     exact Subgroup.mem_map_of_mem _ hkcore
@@ -384,7 +385,7 @@ theorem seventeen_fiftyfive_min_twoReduced {D : Data G} {K V' : Subgroup G}
   have hAB : ∀ a ∈ autI hV' R, ∀ b ∈ autI hV' K, a * b = b * a :=
     CFSG.Quasithin.H13.autOn_commute (by rwa [Subgroup.commutator_comm] at hcomm)
   have hW2 : IsPGroup 2 (IntMod V' hV') :=
-    CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV'
+    G92.isPGroup_two_of_elem hV'
   have hA2 : IsPGroup 2 (autI hV' R) := by
     obtain ⟨n, hn⟩ := hIdx
     apply IsPGroup.of_card (n := n)
@@ -579,13 +580,13 @@ theorem exists_inCalW_min_commutator {D : Data G} (h127 : R127 D)
   have hKM : K ≤ D.M := hK.1.le
   have hV'M : V' ≤ D.M := hV'U.trans (uc22p22e_uCore_le D.sylowM.le)
   have hV'el : IsElemAbelian 2 V' :=
-    uc22p22n_isElemAbelian_of_le hV'U (uc22p22e_inCalV_U D).2.2.2
+    RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hV'U (uc22p22e_inCalV_U D).2.2.2
   have hV'ne : V' ≠ ⊥ := by
     intro h
     exact hKV' (by rw [h, Subgroup.commutator_bot_right])
   have h8 : 8 ≤ Nat.card V' := by
     by_contra hlt
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV'el)
+    obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hV'el)
     have h4 : Nat.card V' ≤ 4 := by
       rw [hn] at hlt ⊢
       have h2 : n ≤ 2 := by

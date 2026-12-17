@@ -100,3 +100,19 @@ theorem sec5_of (h52 : Sec52) (h53 : Sec53) (h54 : Sec54) (h55 : Sec55) (h56 : S
     h56 G L hS hL c, h57 G L hS hL c⟩
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public lemma _root_.CFSG.OddStandard.HigherRank.YamadaG23.y6f4a_ctx_M_cent (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) :
+    ∀ m ∈ M3 c.s, c.g * m = m * c.g := by
+  intro m hm
+  have h := congrArg (· * c.g) (hF.2.2.2.1 hRT m hm)
+  simpa [mul_assoc] using h
+
+end CFSG.OddStandard.HigherRank.YamadaG23

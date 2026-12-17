@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34E9
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -61,43 +67,6 @@ theorem chiP_conjAut_diagGL (x : kˣ) (u : projUpperTriangular 3 k) :
   simp only [Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons,
     mul_one, one_mul]
   exact unit_conj_div x _ _
-
-theorem fieldAut_map_mem_upper (σ : k ≃+* k) {g : SpecialLinearGroup (Fin 3) k}
-    (hg : g ∈ upperTriangular 3 k) :
-    SpecialLinearGroup.map σ.toRingHom g ∈ upperTriangular 3 k := fun i j hij => by
-  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-    hg i j hij, map_zero]
-
-theorem fieldAut_mem_projUnitriangular (σ : k ≃+* k) {u : projectiveSL 3 k}
-    (hu : u ∈ projUnitriangular 3 k) : fieldAut 3 k σ u ∈ projUnitriangular 3 k := by
-  obtain ⟨g, hg, rfl⟩ := hu
-  rw [fieldAut_proj]
-  refine ⟨_, ⟨fieldAut_map_mem_upper σ hg.1, fun i => ?_⟩, rfl⟩
-  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hg.2 i,
-    map_one]
-
-theorem fieldAut_mem_projUpper (σ : k ≃+* k) {u : projectiveSL 3 k}
-    (hu : u ∈ projUpperTriangular 3 k) : fieldAut 3 k σ u ∈ projUpperTriangular 3 k := by
-  obtain ⟨g, hg, rfl⟩ := hu
-  rw [fieldAut_proj]
-  exact ⟨_, fieldAut_map_mem_upper σ hg, rfl⟩
-
-theorem chiP_fieldAut {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 2) (u : projUpperTriangular 3 k) :
-    chiP (⟨fieldAut 3 k σ u, fieldAut_mem_projUpper σ u.2⟩ : projUpperTriangular 3 k) =
-      chiP u ^ 2 := by
-  obtain ⟨g, rfl⟩ := projB_surjective u
-  have he : (⟨fieldAut 3 k σ (projB g), fieldAut_mem_projUpper σ (projB g).2⟩ :
-      projUpperTriangular 3 k) = projB ⟨_, fieldAut_map_mem_upper σ g.2⟩ := by
-    apply Subtype.ext
-    show fieldAut 3 k σ (proj 3 k (g : SpecialLinearGroup (Fin 3) k)) = _
-    rw [fieldAut_proj]
-    rfl
-  rw [he, chiP_projB, chiP_projB]
-  apply Units.ext
-  rw [val_chiB, Units.val_pow_eq_pow_val, val_chiB]
-  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-    RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
-  ring
 
 @[expose] noncomputable def gam : MulAut (projectiveSL 3 k) :=
   LinearFlag.conjAut 3 k w0GL * dualAut 3 k
@@ -200,21 +169,6 @@ theorem gam_cycSL : gam (proj 3 k cycSL) = (proj 3 k cycSL)⁻¹ := by
   rw [gam_matrix, cycSL_inv]
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab => Subtype.ext (by
-    have h1 : g * (a : G) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val hab
-    simpa using h1)
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hx⟩
-  have h1 : g * (y : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hy
-  have h2 : (y : G) = x := by simpa using h1
-  rw [← h2]
-  exact y.2
-
 theorem diagGL_inv (x : kˣ) : (diagGL x)⁻¹ = (diagGL x⁻¹ : GL (Fin 3) k) := by
   rw [inv_eq_iff_mul_eq_one, diagGL_mul, mul_inv_cancel, diagGL_one]
 
@@ -259,7 +213,7 @@ theorem exists_decomp {C : GL (Fin 3) k}
       LinearFlag.conjAut 3 k (diagGL x) * MulAut.conj (proj 3 k g₀) := by
     rw [← conjAut_toGL, hg₀, ← map_mul, mul_inv_cancel_left]
   have hN : proj 3 k g₀ ∈ Subgroup.normalizer (projUnitriangular 3 k : Set (projectiveSL 3 k)) := by
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun u hu => ?_
     have h1 : MulAut.conj (proj 3 k g₀) =
         LinearFlag.conjAut 3 k (diagGL x⁻¹) * LinearFlag.conjAut 3 k C := by
       rw [hCe, ← mul_assoc, ← map_mul, ← diagGL_inv, inv_mul_cancel, map_one, one_mul]
@@ -572,12 +526,6 @@ theorem congr_w0 {a b c d d₂ x z : k} (hd2 : d₂ ^ 2 * d = a) (hx : x ^ 2 * a
   · linear_combination x * hd2 + hz + (b * d₂ + x * a) * h2
   · linear_combination hd2
 
-omit [CharP k 2] in
-theorem pow_four_eq_self (hk : Nat.card k = 4) (x : k) : x ^ 4 = x := by
-  have := Fintype.ofFinite k
-  have h := FiniteField.pow_card x
-  rwa [Fintype.card_eq_nat_card, hk] at h
-
 theorem exists_inv_of_graph (hk : Nat.card k = 4) {T : GL (Fin 3) k}
     (hT : ∀ i j : Fin 3, j < i → (T : Matrix (Fin 3) (Fin 3) k) i j = 0)
     (h2 : (LinearFlag.conjAut 3 k T * gam) * (LinearFlag.conjAut 3 k T * gam) = 1) :
@@ -721,8 +669,8 @@ theorem exists_inv_three_proj (hk : Nat.card k = 4) {α : MulAut (projectiveSL 3
   obtain ⟨⟨A, a, b⟩, hnf⟩ := exists_nf hσ hk α
   have hb0 : proj 3 k (torusDiag ω hω3) ∈ projUpperTriangular 3 k :=
     ⟨_, torusDiag_mem_upper hω3, rfl⟩
-  rcases zmod_two_cases a with rfl | rfl
-  · rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
+  · rcases zmod2_cases b with rfl | rfl
     ·
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hα : α = LinearFlag.conjAut 3 k A := by rw [hnf, nf_zero_zero]
@@ -747,7 +695,7 @@ theorem exists_inv_three_proj (hk : Nat.card k = 4) {α : MulAut (projectiveSL 3
       have hαg : α = MulAut.conj (proj 3 k g₀) := by rw [hα, ← hg₀, conjAut_toGL]
       have hN : proj 3 k g₀ ∈ Subgroup.normalizer
           (projUnitriangular 3 k : Set (projectiveSL 3 k)) :=
-        mem_normalizer_of_conj_mem fun u hu => by
+        StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun u hu => by
           rw [← MulAut.conj_apply, ← hαg]
           exact hαU u hu
       rw [normalizer_projUnitriangular 2] at hN
@@ -803,7 +751,7 @@ theorem exists_inv_three_proj (hk : Nat.card k = 4) {α : MulAut (projectiveSL 3
   ·
     have hχ : ∀ u : projUpperTriangular 3 k, ∃ h : α u ∈ projUpperTriangular 3 k,
         chiP (⟨α u, h⟩ : projUpperTriangular 3 k) = chiP u ^ 2 := by
-      rcases zmod_two_cases b with rfl | rfl
+      rcases zmod2_cases b with rfl | rfl
       · have hα : α = LinearFlag.conjAut 3 k A * fieldAut 3 k (frobeniusEquiv k 2) := by
           rw [hnf]
           simp [nf, val_one_two]
@@ -817,7 +765,7 @@ theorem exists_inv_three_proj (hk : Nat.card k = 4) {α : MulAut (projectiveSL 3
               α (fieldAut 3 k (frobeniusEquiv k 2) u) := by
             rw [hα, MulAut.mul_apply, hff]
           rw [h1]
-          exact hαU _ (fieldAut_mem_projUnitriangular _ hu)
+          exact hαU _ (A6.Aut20.fieldAut_mem20 _ hu)
         obtain ⟨x, g, hg, hdec⟩ := exists_decomp hAU
         intro u
         have h1 : α u = (LinearFlag.conjAut 3 k (diagGL x) * MulAut.conj (proj 3 k g))

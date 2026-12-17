@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.Co
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Cover423.Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.RigidOuter
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res3ProofMcL
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Sporadic.ONOddCore.OuterEmbeds
 
 public section
 
@@ -23,19 +26,6 @@ theorem Alt6Index9.of_mulEquiv {C C' : Type} [Group C] [Group C'] (ψ : C ≃* C
     ⟨(E.equivMapOfInjective ψ.toMonoidHom ψ.injective).symm.trans eE⟩, ?_⟩
   rw [← hq]
   exact (Nat.card_congr (QuotientGroup.congr E (E.map ψ.toMonoidHom) ψ rfl).toEquiv).symm
-
-theorem center_eq_bot_of_equiv_alt6 {E : Type} [Group E] (eE : E ≃* alternatingGroup (Fin 6)) :
-    Subgroup.center E = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup E := eE.isSimpleGroup
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center E) with h | h
-  · exact h
-  · exfalso
-    have hc : ∀ a b : E, a * b = b * a := fun a b =>
-      ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a : a ∈ Subgroup.center E)) b).symm
-    have hs : Group.IsSolvable E := (IsSimpleGroup.comm_iff_isSolvable (G := E)).1 hc
-    exact not_isSolvable_alt_six
-      (Group.isSolvable_of_isSolvable_injective (f := eE.symm.toMonoidHom) eE.symm.injective)
 
 theorem Alt6Index9.theta_eq_bot {C : Type} [Group C] [Finite C] (h : Alt6Index9 C) :
     aschbacherSolvableCore 3 C = ⊥ := by
@@ -134,7 +124,7 @@ set_option linter.unusedSectionVars false
 theorem fourth_pow_inner_of_equiv_ON {S : Type} [Group S] (e : S ≃* CFSG.ONSchreier.Pv)
     (σ : MulAut S) : σ ^ (2 ^ 2) ∈ (MulAut.conj : S →* MulAut S).range := by
   set σ' : MulAut CFSG.ONSchreier.Pv := MulAut.congr e σ with hσ'
-  have hcard := CFSG.EvenSporadicStandard.Solomon78.card_outer_Pv_dvd_four
+  have hcard := Sporadic.SteinbergBI.card_outer_Pv_dvd_four
   have h1 : (QuotientGroup.mk σ' :
       CFSG.ComponentClassification.OuterAutomorphisms.Outer CFSG.ONSchreier.Pv) ^ 4 = 1 := by
     obtain ⟨m, hm⟩ := hcard
@@ -151,7 +141,7 @@ theorem alphaNine_ON : Coordinator.Cover423.AlphaNine (NativeSporadic.Carrier .O
   have : Finite (NativeSporadic.Carrier .ONan) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card NativeSporadic.ON ≠ 0
-      rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   have e : NativeSporadic.Carrier .ONan ≃* CFSG.ONSchreier.Pv := CFSG.ONSchreier.onEquivPv
   obtain ⟨φ, hφ, hker, hconj, hcard⟩ := on_cover_data
   refine alphaNine_of_data CFSG.EvenSporadicStandard.Solomon78.center_eq_bot_on

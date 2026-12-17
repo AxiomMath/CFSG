@@ -3,9 +3,12 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.ConjSylow
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Facts
-public import Certificates.Certificate12612
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.PreprimitiveSolvableBound
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.PreprimitiveSolvableSmall
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.HS100.HS3Facts
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HSThreeData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HSThreeData
 
 public section
 
@@ -18,7 +21,7 @@ section Stage1
 
 theorem hsThree_parts :
     hsCentOK () = true ∧ hsSylowOK () = true ∧ hsBlockOK () = true := by
-  have h := Certificates.certificate12612
+  have h := CertificateChecks.KernelHS100.hsThree
   simp only [hsThreeOK, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -118,7 +121,7 @@ theorem exists_conj_hsXp (b : hs100P) (hb : b ^ 3 = 1) (hb1 : b ≠ 1) :
     rw [e, card_hsSylowSub]
     norm_num
   have hfin : Finite hs100P := Nat.finite_of_card_ne_zero (by rw [card_hs100P]; norm_num)
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime_sylow 3 2 (hsSylowSub.subgroupOf hs100P) hQ
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime 3 2 (hsSylowSub.subgroupOf hs100P) hQ
     (by rw [card_hs100P]; norm_num) hord
   rw [Subgroup.mem_subgroupOf] at hh
   have hq1 : h⁻¹ * b * h ≠ 1 := by

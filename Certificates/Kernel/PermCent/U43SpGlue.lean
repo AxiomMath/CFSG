@@ -16,6 +16,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1UA
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Arr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CountBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Model
+import Certificates.Kernel.CU43Aut.ModelFacts
 
 set_option maxRecDepth 400000
 
@@ -133,7 +134,7 @@ theorem spW_iffK {w : List (Array ℕ)} {g : Equiv.Perm (Fin 820)} (hw : RepW 82
         have e1 : twW b b (t :: w) = decide (g * T * B = B * (g * T)) := by
           rw [Bool.eq_iff_iff, decide_eq_true_iff]
           exact twW_iff hy hbB hbB
-        rw [e1, eqA_eq hbB rep_idA, eqA_eq hbB rep_r0]
+        rw [e1, CFSG.GH74.KGroups.NativeChecks.eqA_eq_decide hbB rep_idA, CFSG.GH74.KGroups.NativeChecks.eqA_eq_decide hbB rep_r0]
         by_cases h1 : g * T * B = B * (g * T) <;> by_cases h2 : B = 1 <;>
           by_cases h3 : B = r0P <;> simp [h1, h2, h3]]
     simp only [List.all_eq_true, decide_eq_true_eq]
@@ -153,7 +154,7 @@ theorem spCountCheck_true :
   rw [spCountCheck, spCounts]
   refine all_range_map_beq fun k hk => ?_
   rw [← card_eq_countW_P (Pr := fun g => SpCoreK (g * tP k))
-    (fun w g hw _ => spW_iffK hw (rep_tArr k))]
+    (fun w g hw _ => spW_iffK hw (KernelCU43Aut.rep_tA k))]
   have : IsEmpty {x : P // SpCoreK ((x : Equiv.Perm (Fin 820)) * tP k)} :=
     ⟨fun x => sp_none_qE x.1.2 hk x.2⟩
   exact Nat.card_of_isEmpty

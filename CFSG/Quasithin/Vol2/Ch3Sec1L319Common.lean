@@ -68,7 +68,7 @@ theorem lemma319Common_of_inputs (hB69 : B69Struct) : Lemma319Common := by
   have hmp : MinParabolic H T (H ⊓ M) := hD.minParabolic hnff
   have hsq : IsSQTKSub H := isSQTKSub_of_inH hK hs hnab h.inH_H
   have hUe := hconcl.elemAbelian
-  have hUT : conjClosure V H ≤ T := conjClosure_le_T hD h.le_pCore
+  have hUT : conjClosure V H ≤ T := MS09.conjClosure_le_T hD h.le_pCore
   have hRT := h.pCoreOf_le hT
   have hTH : T ≤ H := h.hStar.1.1
   have hset : ∀ A : Subgroup G, IsMinOffender T H V A →

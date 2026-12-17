@@ -87,3 +87,41 @@ def GGTBTorE8 : Prop :=
 
 
 end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggTorEnn_eq_zero_of_dvd_pred {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (lab : LargeEvenLabel) (h : p ∣ 2 ^ lab.n - 1) : ggTorEnn p lab = 0 := by
+  have h1 : 1 ≤ 2 ^ lab.n := Nat.one_le_two_pow
+  unfold ggTorEnn
+  rw [ite_eq_right]
+  intro h2
+  have h3 : p ∣ (2 ^ lab.n + 1) - (2 ^ lab.n - 1) := Nat.dvd_sub h2 h
+  have h4 : (2 ^ lab.n + 1) - (2 ^ lab.n - 1) = 2 := by omega
+  rw [h4] at h3
+  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h3)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem n_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
+    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A') (k : Fin N) :
+    (h.symm ▸ w).n k = w.n k := by
+  cases h
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem holds_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
+    {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)}
+    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A')
+    (hw : w.Holds C M) : (h.symm ▸ w).Holds C M := by
+  cases h
+  exact hw
+
+end CFSG.StandardType

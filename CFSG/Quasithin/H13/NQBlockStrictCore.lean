@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldQuaternionConjugation
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.AlgebraicGroups.E6RationalGraphCosetPure
 public import CFSG.LieType.AlgebraicGroups.RationalInnerDiagonal
 public import CFSG.LieType.Chevalley.C2E6StandardFixedData
@@ -21,7 +20,6 @@ public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.CLSEvenE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.CLSEvenTrialityFourGroup
 public import CFSG.LieType.Chevalley.CLSOddTrialityAllInvolutionFourGroup
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenF4OuterInvolutionsCanonical
 public import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
@@ -74,14 +72,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathGate5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J2
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -108,17 +104,19 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.Sporadic.Schreier.TitsAutD
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
 
 public section
 
@@ -183,7 +181,7 @@ theorem differentMaxTwoLocalStrictCore_of
       rwa [CFSG.higherElemThompson_zero] at this
     have hJ1 : J ≠ ⊥ := CFSG.RankThree.Coprime.map_elemThompson_ne_bot hP2 hP1
     have hHJ : H ≤ normalizer (J : Set G) := hHP.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
     have hNJ : normalizer (J : Set G) = H :=
       hH.2 _ ⟨J, hJ1, hP2.to_le (map_subtype_le _), rfl⟩ hHJ
     have : (Z.subgroupOf P).Characteristic := omegaOneCenterOf_characteristic P
@@ -192,7 +190,7 @@ theorem differentMaxTwoLocalStrictCore_of
         inf_le_left)]
     have hHZ : H ≤ normalizer (Z : Set G) := by
       have := hHP.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (Z.subgroupOf P))
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map (Z.subgroupOf P))
       rwa [hZmap] at this
     have hZ1 : Z ≠ ⊥ := omegaOneCenterOf_two_ne_bot hP2 hP1
     have hNZ : normalizer (Z : Set G) = H :=

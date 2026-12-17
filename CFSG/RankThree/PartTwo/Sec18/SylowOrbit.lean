@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.SylowPlane
 import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,7 +31,7 @@ theorem item184_3_of (h1812 : Item181_2) (h184 : Item184_1) (h1842 : Item184_2) 
     · rw [h, Subgroup.card_bot] at hcard_c
       norm_num at hcard_c
     · refine ⟨1, Subgroup.one_mem _, ?_⟩
-      rw [map_conj_one, h]
+      rw [LieType.Steinberg.map_conj_one, h]
     · rw [h, hP'.card_plane] at hcard_c
       norm_num at hcard_c
     · rw [h, hP'.card_eq] at hcard_c

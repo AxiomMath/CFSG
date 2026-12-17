@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8Bridge
 public import CFSG.ClassicalInvolution.Q3.Q3T7EStmt
 public import CFSG.ClassicalInvolution.Q3.Q3T6LinEquiv
 public import CFSG.ClassicalInvolution.Q3.Q3T7T2Mem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -369,7 +371,7 @@ theorem omegaNbr_subset_kPerp_of_twin (hΩ : HypOmegaGen Ω) {K L : Subgroup G} 
     obtain ⟨J', -, hRJ'⟩ := exists_isSylow2In_of_mem_RSet hR
     exact Sec6Gen.le_normalizer_of_le_centralizer hΩ hL hJ (Ne.symm hJL) hzL hRJ hRJ'.2.1
       (by have := Sec6Gen.eight_le_of_mem_RSet hΩ hR; omega)
-      (le_centralizer_of_le_normalizer hzK hRN)
+      (T3.le_centralizer_of_le_normalizer' hzK hRN)
 
 theorem mem_kPerp_of_twin (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
     {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) : K ∈ KPerp Ω L := by
@@ -395,7 +397,7 @@ theorem omegaStarDiff_subset_of_twin (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (
   · have h4 := Sec6Gen.exists_data_of_mem_USet hΩ hU
     obtain ⟨R, -, J', -, hRJ', hUR, -, -, h4⟩ := h4
     exact Sec6Gen.le_normalizer_of_le_centralizer hΩ hL hJ (Ne.symm hJL) hzL hUJ
-      (hRJ'.2.1.to_le hUR) (by omega) (le_centralizer_of_le_normalizer hzK hUN)
+      (hRJ'.2.1.to_le hUR) (by omega) (T3.le_centralizer_of_le_normalizer' hzK hUN)
   · have := omegaNbr_subset_kPerp_of_twin hΩ hK hzL hzK h
     exact hJnot ((Set.mem_insert_iff.mp this).resolve_left hJK)
 
@@ -510,7 +512,7 @@ theorem normal_cases3 {P : Type} [Group P] (e : P ≃* SL(2, GaloisField 3 1)) (
   have hsc : s ∈ commutator SL(2, ZMod 3) :=
     CFSG.ClassicalInvolution.Q3.Q3T6.sl2Three_mem_commutator_iff.mpr hs4
   have hsmap : s ∈ (commutator P).map f.toMonoidHom := by
-    rw [CFSG.ClassicalInvolution.Q3.Q3T6.map_commutator_of_surjective f.toMonoidHom f.surjective]
+    rw [map_commutator_top f.toMonoidHom f.surjective]
     exact hsc
   obtain ⟨x, hx, hfx⟩ := Subgroup.mem_map.mp hsmap
   have hxo : orderOf x = 4 := by

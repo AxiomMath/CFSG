@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.Sp6SndLin
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat_3
+import CFSG.Shared.Mathlib.Data.Nat.Cast.Order.Ring
 
 public section
 
@@ -12,70 +16,25 @@ open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
 open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_lt)
 
 private theorem mul_bitK (a k x : ℕ) : Nat.mul (bitK a k) x = if a.testBit k then x else 0 := by
-  rw [bitK_eq]; split_ifs <;> simp
+  rw [O62.bitK_eq]; split_ifs <;> simp
 
 private theorem mul_bitK' (a k x : ℕ) : bitK a k * x = if a.testBit k then x else 0 :=
   mul_bitK a k x
 
 private theorem outerK_eq (a b : ℕ) : outerK a b = outer a b := by
   unfold outerK
-  rw [letN_eq]
+  rw [KS.PK.letN_val]
   show Nat.xor (Nat.xor (Nat.mul (bitK a 0) _) (Nat.mul (bitK a 1) _)) (Nat.mul (bitK a 2) _) = _
   rw [mul_bitK, mul_bitK, mul_bitK]
   rfl
 
-private theorem outer_lt (a b : ℕ) : outer a b < 512 := by
-  have h1 : (b &&& 7) < 8 := by
-    have := Nat.and_le_right (n := b) (m := 7); omega
-  unfold outer
-  have e1 : ∀ s : ℕ, (if a.testBit s then (b &&& 7) <<< (3 * s) else 0) < 512 ∨ s ≥ 3 := by
-    intro s
-    by_cases hs : s < 3
-    · left
-      split_ifs
-      · rw [Nat.shiftLeft_eq]
-        interval_cases s <;> simp <;> omega
-      · omega
-    · right; omega
-  have a0 := e1 0
-  have a1 := e1 1
-  have a2 := e1 2
-  simp only [Nat.mul_zero, Nat.shiftLeft_zero] at a0
-  simp only [Nat.mul_one] at a1
-  have h512 : (512 : ℕ) = 2 ^ 9 := by norm_num
-  rw [h512]
-  refine Nat.xor_lt_two_pow (Nat.xor_lt_two_pow ?_ ?_) ?_
-  · rcases a0 with h | h
-    · rw [h512] at h; exact h
-    · omega
-  · rcases a1 with h | h
-    · rw [h512] at h; exact h
-    · omega
-  · rcases a2 with h | h
-    · rw [h512] at h; exact h
-    · omega
-
 theorem qK_eq (u : Bool) (v : ℕ) : qK (if u then 1 else 0) v = qOf u v := by
   unfold qK
-  rw [letN_eq, letN_eq, letN_eq]
+  rw [KS.PK.letN_val, KS.PK.letN_val, KS.PK.letN_val]
   show Nat.xor (Nat.xor (outerK (wpart v) (wpart v)) (outerK (wpart v) (xpart v)))
     (Nat.mul _ (outerK (xpart v) (xpart v))) = _
   rw [outerK_eq, outerK_eq, outerK_eq]
   cases u <;> simp [qOf]
-
-private theorem qOf_zero (u : Bool) : qOf u 0 = 0 := by
-  cases u <;> simp [qOf, wpart, xpart, outer]
-
-private theorem qOf_lt (u : Bool) (v : ℕ) : qOf u v < 512 := by
-  have h512 : (512 : ℕ) = 2 ^ 9 := by norm_num
-  unfold qOf
-  rw [h512]
-  refine Nat.xor_lt_two_pow (Nat.xor_lt_two_pow ?_ ?_) ?_
-  · have := outer_lt (wpart v) (wpart v); omega
-  · have := outer_lt (wpart v) (xpart v); omega
-  · split_ifs
-    · have := outer_lt (xpart v) (xpart v); omega
-    · omega
 
 private theorem mkv_lt (w x : ℕ) : mkv w x < 64 := by
   have hw1 := Nat.and_le_right (n := w) (m := 1)
@@ -127,10 +86,6 @@ private theorem lane9_lor_shift (X y p k : ℕ) (hy : y < 512) :
       · simp
     rw [h1]; simp [hi]
 
-private theorem shl_one (i : ℕ) : Nat.shiftLeft 1 i = 2 ^ i := by
-  show 1 <<< i = 2 ^ i
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 private theorem qImg_eq (u : Bool) (A : ℕ) {v : ℕ} (hv : v < 64) :
     qImg (if u then 1 else 0) (tLo A) (tHi A) v = qOf u (evalV (dec A) v) := by
   unfold qImg
@@ -147,7 +102,7 @@ private theorem qImg_mkv (u : Bool) (A w x : ℕ) :
 
 private theorem qImg_lt (u : Bool) (A v : ℕ) : qImg (if u then 1 else 0) (tLo A) (tHi A) v < 512 := by
   unfold qImg
-  rw [qK_eq]; exact qOf_lt _ _
+  rw [qK_eq]; exact Oq.qOf_lt _ _
 
 private theorem bEntry_lt (u : Bool) (A i j : ℕ) :
     bEntry (if u then 1 else 0) (tLo A) (tHi A) i j < 512 := by
@@ -180,8 +135,8 @@ private theorem bEntry_eq (u : Bool) (A : ℕ) {i j : ℕ} (hi : i < 3) (hj : j 
     rw [List.getElem?_map, List.getElem?_map, List.getElem?_range h3]
     simp only [Option.map_some, Option.getD_some, h1, h2]
     by_cases hij : i = j
-    · simp [hij, qOf_zero, evalV_zero']
-    · cases u <;> simp [hij, qOf_zero, evalV_zero']
+    · simp [hij, Oq.qOf_zero, Oq.evalV_zero]
+    · cases u <;> simp [hij, Oq.qOf_zero, Oq.evalV_zero]
   rw [hget]
   unfold bEntry
   simp only [shl_one]
@@ -223,13 +178,6 @@ private theorem rec_xor_eq (F : ℕ → ℕ) (e n : ℕ) :
     show _ ^^^ (bitK e n * F n) = _
     rw [mul_bitK']
 
-private theorem xorBits_congr {n : ℕ} {f g : ℕ → ℕ} (h : ∀ j < n, f j = g j) (v : ℕ) :
-    xorBits n f v = xorBits n g v := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [xorBits_succ, xorBits_succ, ih (fun j hj => h j (by omega)), h n (by omega)]
-
 private theorem evalEK_xor (B e : ℕ) : evalEK B e = xorBits 9 (lane9 B) e :=
   rec_xor_eq _ _ 9
 
@@ -237,11 +185,11 @@ theorem evalEK_eq (u : Bool) (A e : ℕ) :
     evalEK (bTabK (if u then 1 else 0) (tLo A) (tHi A)) e = evalE (bOf u (dec A)) e := by
   rw [evalEK_xor]
   unfold evalE
-  exact xorBits_congr (fun j hj => lane9_bTabK u A hj) e
+  exact xorBits_congr_f (fun j hj => lane9_bTabK u A hj) e
 
 theorem validK_eq (u : Bool) (A : ℕ) : validK (if u then 1 else 0) A = validT u (dec A) := by
   unfold validK
-  simp only [letB_eq]
+  simp only [E6Std.letB_eq']
   apply Bool.eq_iff_iff.mpr
   rw [allN_eq_true]
   have hlen := (dec_tup A).1
@@ -260,7 +208,7 @@ theorem validK_eq (u : Bool) (A : ℕ) : validK (if u then 1 else 0) A = validT 
       ((i == 0 || evalV (dec A) i != 0) = true ∧
         qOf u (evalV (dec A) i) = evalE (bOf u (dec A)) (qOf u i)) := by
     intro i hi
-    rw [andB_eq_true, orB_eq_true, notB_eq_true, actT_eq A hi, qK_eq, qK_eq, evalEK_eq, hb, hb]
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_or, KS.SlpPc.slw_not, actT_eq A hi, qK_eq, qK_eq, evalEK_eq, hb, hb]
     have : Nat.beq (evalV (dec A) i) 0 = false ↔ evalV (dec A) i ≠ 0 := by
       cases h : Nat.beq (evalV (dec A) i) 0
       · simp only [true_iff]; intro h0; simp [(hb _ _).2 h0] at h
@@ -271,9 +219,6 @@ theorem validK_eq (u : Bool) (A : ℕ) : validK (if u then 1 else 0) A = validT 
   constructor
   · intro h; exact ⟨fun x hx => (h x hx).1, fun x hx => (h x hx).2⟩
   · rintro ⟨h1, h2⟩ x hx; exact ⟨h1 x hx, h2 x hx⟩
-
-private theorem nbeq_iff (a b : ℕ) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl _⟩
 
 private theorem rec_bitset (S : ℕ → ℕ → ℕ) (p : ℕ → Bool)
     (hS : ∀ e acc, S e acc = acc ||| (if p e then 1 <<< e else 0)) (n v : ℕ) :
@@ -311,9 +256,9 @@ theorem q0K_testBit (u : Bool) (v : ℕ) :
     (Nat.beq (qK (if u then 1 else 0) e) 0)) (fun e => qOf u e == 0) (fun e acc => ?_) (nat_lit 64) v
   rw [qK_eq]
   cases h : Nat.beq (qOf u e) 0
-  · have : ¬ qOf u e = 0 := fun h0 => by simp [(nbeq_iff _ _).2 h0] at h
+  · have : ¬ qOf u e = 0 := fun h0 => by simp [(nat_beq_iff _ _).2 h0] at h
     simp [this]
-  · have := (nbeq_iff _ _).1 h
+  · have := (nat_beq_iff _ _).1 h
     simp [this]
 
 private theorem mul_bitK_testBit (a k x i : ℕ) :
@@ -373,7 +318,7 @@ private theorem fixRec_testBit (N S : ℕ) (hS : S = 2 ^ N) (X F : ℕ → ℕ)
     have ih := ih (by omega)
     have hrec : ∀ (z : ℕ) (s : ℕ → ℕ → ℕ) (n : ℕ),
         (Nat.rec (motive := fun _ => ℕ) z s (n + 1) : ℕ) = s n (Nat.rec z s n) := fun _ _ _ => rfl
-    simp only [letN_eq] at ih ⊢
+    simp only [KS.PK.letN_val] at ih ⊢
     have hW : ∀ w : ℕ, Nat.sub (Nat.sub (Nat.shiftLeft 1 S) 1) w = 2 ^ S - (w + 1) := by
       intro w
       show Nat.shiftLeft 1 S - 1 - w = _
@@ -451,7 +396,7 @@ theorem fixV_testBit {XV : ℕ → ℕ} (hXV : ∀ j < 6, XV j = xvK j) (A v : �
     (fun j hj e => by rw [hXV j hj, xvK_testBit]) v 6 le_rfl
   have hR : (Nat.rec (motive := fun _ => ℕ) 0
       (fun k acc => Nat.xor acc (Nat.mul (bitK v k) (imgK A k))) 6 : ℕ) = evalV (dec A) v :=
-    (rec_xor_eq (imgK A) v 6).trans (xorBits_congr (fun j hj => (getD_dec A hj).symm) v)
+    (rec_xor_eq (imgK A) v 6).trans (xorBits_congr_f (fun j hj => (getD_dec A hj).symm) v)
   rw [Bool.eq_iff_iff, fix_final 6 64 (by norm_num) (evalV (dec A) v) v
     (evalV_lt' (dec_tup A).2 v)]
   refine key.trans ?_

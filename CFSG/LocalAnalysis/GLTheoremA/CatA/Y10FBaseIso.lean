@@ -23,7 +23,7 @@ theorem isElemAbelian_map_iff_of_injective {p : ℕ} {ι : X →* Y} (hι : Func
   constructor
   · intro h
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-    · have h1 := isElemAbelian_commute h (Subgroup.mem_map_of_mem ι a.2)
+    · have h1 := RankThreeUC.S15.tiPair_comm h (Subgroup.mem_map_of_mem ι a.2)
         (Subgroup.mem_map_of_mem ι b.2)
       exact hι (by rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]; exact h1)
     · exact hι (by rw [map_pow, map_one]; exact h.2 (ι x) (Subgroup.mem_map_of_mem ι hx))
@@ -32,7 +32,7 @@ theorem isElemAbelian_map_iff_of_injective {p : ℕ} {ι : X →* Y} (hι : Func
     · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.1 a.2
       obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.1 b.2
       show (a : Y) * b = b * a
-      rw [← ha, ← hb, ← map_mul, ← map_mul, isElemAbelian_commute h ha' hb']
+      rw [← ha, ← hb, ← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm h ha' hb']
     · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
       rw [← map_pow, h.2 x hx, map_one]
 
@@ -65,11 +65,6 @@ theorem pRank_top_congr [Finite X] [Finite Y] {p : ℕ} (e : X ≃* Y) :
 theorem twoRank_congr [Finite X] [Finite Y] (e : X ≃* Y) :
     CFSG.Open.twoRank Y = CFSG.Open.twoRank X :=
   pRank_top_congr e
-
-theorem card_center_congr (e : X ≃* Y) :
-    Nat.card (Subgroup.center Y) = Nat.card (Subgroup.center X) := by
-  rw [← Subgroup.map_center_eq e]
-  exact Subgroup.card_map_of_injective e.injective
 
 theorem card_quot_center_congr (e : X ≃* Y) :
     Nat.card (Y ⧸ Subgroup.center Y) = Nat.card (X ⧸ Subgroup.center X) :=

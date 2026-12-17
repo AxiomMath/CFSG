@@ -29,14 +29,14 @@ theorem exists_mem_normalizer_sq_mem {G : Type*} [Group G] [Finite G] {S Q : Sub
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSQle : S ≤ Q := le_of_lt hSQ
-  obtain ⟨q, hqQ, hqS⟩ := IsConcreteLE.exists_of_lt hSQ
+  obtain ⟨q, hqQ, hqS⟩ := exists_mem_notMem_of_lt hSQ
   have hS'proper : S.subgroupOf Q < (⊤ : Subgroup ↥Q) := by
-    rw [IsConcreteLE.lt_iff_le_and_exists]
+    rw [lt_iff_le_and_exists_mem_notMem]
     exact ⟨le_top, ⟨⟨q, hqQ⟩, by trivial, fun h => hqS (Subgroup.mem_subgroupOf.mp h)⟩⟩
   have : Group.IsNilpotent (↥Q) := IsPGroup.isNilpotent hQ
   have hnc : NormalizerCondition (↥Q) := Group.normalizerCondition_of_isNilpotent (G := ↥Q)
   obtain ⟨-, x, hxnorm, hxS'⟩ :=
-    IsConcreteLE.lt_iff_le_and_exists.mp (hnc (S.subgroupOf Q) hS'proper)
+    lt_iff_le_and_exists_mem_notMem.mp (hnc (S.subgroupOf Q) hS'proper)
   have hxQ : (x : G) ∈ Q := x.2
   have hxnormG : (x : G) ∈ normalizer (S : Set G) := by
     rw [← subgroupOf_normalizer_eq hSQle] at hxnorm

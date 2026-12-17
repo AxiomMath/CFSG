@@ -106,7 +106,7 @@ theorem smul_basisRankOne_mem_of_ne_bot [Nontrivial ι] [Nontrivial κ] (bU : Ba
   obtain ⟨i₀, hi₀⟩ : ∃ i₀, bU.coord i₀ (D (bV j₀)) ≠ 0 := by
     by_contra h
     push Not at h
-    exact hj₀ (bU.ext_elem fun i => by rw [← Basis.coord_apply, h i, map_zero, Finsupp.zero_apply])
+    exact hj₀ (bU.ext_elem fun i => by rw [← Basis.coord_apply, h i, map_zero, zero_apply])
   set β := bU.coord i₀ (D (bV j₀)) with hβ
   obtain ⟨i, hi⟩ := exists_ne i₀
   obtain ⟨j', hj'⟩ := exists_ne j₀
@@ -276,7 +276,7 @@ theorem special_linear_two_block_mixing_unipotents_generate [FiniteDimensional K
         (LinearEquiv.transvection hf : U →ₗ[K] U) ∘ₗ D + -D := by
       ext y
       simp only [LinearMap.add_apply, LinearMap.neg_apply, LinearMap.comp_apply,
-        LinearEquiv.coe_coe, LinearEquiv.transvection.apply, basisRankOne_apply]
+        LinearEquiv.coe_toLinearMap, LinearEquiv.transvection.apply, basisRankOne_apply]
       abel
     rw [h2]
     exact Mup.add_mem h1 (Mup.neg_mem hD)
@@ -293,7 +293,7 @@ theorem special_linear_two_block_mixing_unipotents_generate [FiniteDimensional K
         D ∘ₗ (LinearEquiv.transvection hf : V →ₗ[K] V) + -D := by
       ext y
       simp only [LinearMap.add_apply, LinearMap.neg_apply, LinearMap.comp_apply,
-        LinearMap.smul_apply, LinearEquiv.coe_coe, LinearEquiv.transvection.apply,
+        LinearMap.smul_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.transvection.apply,
         basisRankOne_apply,
         map_add, map_smul, smul_smul]
       abel
@@ -311,7 +311,7 @@ theorem special_linear_two_block_mixing_unipotents_generate [FiniteDimensional K
         (LinearEquiv.transvection hf : V →ₗ[K] V) ∘ₗ D + -D := by
       ext y
       simp only [LinearMap.add_apply, LinearMap.neg_apply, LinearMap.comp_apply,
-        LinearEquiv.coe_coe, LinearEquiv.transvection.apply, basisRankOne_apply]
+        LinearEquiv.coe_toLinearMap, LinearEquiv.transvection.apply, basisRankOne_apply]
       abel
     rw [h2]
     exact Mlow.add_mem h1 (Mlow.neg_mem hD)
@@ -328,7 +328,7 @@ theorem special_linear_two_block_mixing_unipotents_generate [FiniteDimensional K
         D ∘ₗ (LinearEquiv.transvection hf : U →ₗ[K] U) + -D := by
       ext y
       simp only [LinearMap.add_apply, LinearMap.neg_apply, LinearMap.comp_apply,
-        LinearMap.smul_apply, LinearEquiv.coe_coe, LinearEquiv.transvection.apply,
+        LinearMap.smul_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.transvection.apply,
         basisRankOne_apply,
         map_add, map_smul, smul_smul]
       abel

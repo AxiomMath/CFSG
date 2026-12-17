@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item233ComponentsOf
 import CFSG.RankThree.PartTwo.Sec21.Item233Skeleton
 import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 public import CFSG.RankThree.PartTwo.Sec21.Item233Pieces
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -20,16 +22,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 variable {G : Type} [Group G]
 
 namespace Item233One
-
-theorem centralizer_sup_zpowers (B : Subgroup G) (x : G) :
-    Subgroup.centralizer ((B ⊔ Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer (B : Set G) ⊓ Subgroup.centralizer ({x} : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
-      (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers x))))
-  · have h := centralizer_inf_le_centralizer_sup B (Subgroup.zpowers x)
-    rwa [Sec6.centralizer_zpowers_eq] at h
 
 theorem centralizer_ne_top [Finite G] (hG : TheoremFourHyp G) {B : Subgroup G} (hB : B ≠ ⊥) :
     Subgroup.centralizer (B : Set G) ≠ ⊤ := by
@@ -83,7 +75,7 @@ theorem exists_le_mem_thetaComponentsIn_of_le [Finite G] (h48 : Sec4.Item4_8)
       have hM : SectionFourHyp (Subgroup.centralizer (B : Set G)) :=
         hG.sectionFourHyp (centralizer_ne_top hG hB1)
       have hAM : A ≤ Subgroup.centralizer (B : Set G) :=
-        le_centralizer_of_isElemAbelian hAe (hBB'.trans hB'A)
+        LocalAnalysis.GLTheoremB.MovingAround.le_centralizer_of_comm' hAe (hBB'.trans hB'A)
       have hY₁' : Y₁ ∈ thetaComponentsIn
           (Subgroup.centralizer (B : Set G) ⊓ Subgroup.centralizer ({x} : Set G)) := by
         rw [← centralizer_sup_zpowers]
@@ -141,7 +133,7 @@ theorem isSimpleGroup_kZero [Finite G] (h222 : Item222) {A E U L : Subgroup G} {
 theorem centralizer_le_normalizer_kZero [Finite G] (A : Subgroup G) (φ : MulAut A) :
     Subgroup.centralizer (fixedInG A φ : Set G) ≤ Subgroup.normalizer (kZero A φ : Set G) := by
   intro h hh
-  apply mem_normalizer_of_map_conj_eq_self'
+  apply mem_normalizer_of_map_conj_eq_self
   have hC : (Subgroup.centralizer (fixedInG A φ : Set G)).map (MulAut.conj h).toMonoidHom =
       Subgroup.centralizer (fixedInG A φ : Set G) := map_conj_eq_self (Subgroup.le_normalizer hh)
   rw [kZero, map_oPrimeResidualOf, map_inSubgroup_layer, hC]

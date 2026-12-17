@@ -22,7 +22,7 @@ theorem one_lt_pRank_of_isPGroup {D : Type} [Group D] [Finite D] {p : Nat} (hp :
       rw [htop, Subgroup.card_top]
     rw [Nat.card_zpowers, hcord] at hcard'
     omega
-  obtain ⟨y, -, hyc⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨y, -, hyc⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hy_ne : y ≠ 1 := by
     intro h
     exact hyc (h ▸ Subgroup.one_mem (Subgroup.zpowers c))

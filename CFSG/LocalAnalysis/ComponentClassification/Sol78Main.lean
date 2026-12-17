@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Intrinsic
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Stable
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Swap
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Pump
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_sylow_centralizing (hSchur : SolAltLit.SchurAlternatingMultiplier
   set O := pPrimeCore 2 L with hO
   set π := QuotientGroup.mk' O with hπ
   set Z := Open.fusionZStar L with hZ
-  have hZcomap : Z = (center (L ⧸ O)).comap π := fusionZStar_eq_comap L
+  have hZcomap : Z = (center (L ⧸ O)).comap π := GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore L
   have hZcomm : ∀ z ∈ Z, ∀ l : L, l⁻¹ * z⁻¹ * l * z ∈ O := by
     intro z hz l
     rw [hZcomap, mem_comap, mem_center_iff] at hz

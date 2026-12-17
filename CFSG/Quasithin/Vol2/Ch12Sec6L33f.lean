@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L33e
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33Claim
 public import CFSG.Quasithin.Vol2.Ch12Sec6L24b
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33b
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,13 +19,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits S126 S
 variable {G : Type} [Group G] [Finite G]
 
 section Count
-
-theorem factorization_two_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 2 ^ k ∣ n) (h2 : ¬ 2 ^ (k + 1) ∣ n) :
-    n.factorization 2 = k := by
-  have a := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn).1 h1
-  have b : ¬ k + 1 ≤ n.factorization 2 := fun hb =>
-    h2 ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn).2 hb)
-  omega
 
 theorem card_star_of_sylow {T H : Subgroup G} (hT : IsSylowTwoOf T H) :
     Nat.card (S126.star H T) = 2 ^ (Nat.card (S126.HStar H)).factorization 2 := by
@@ -80,16 +76,6 @@ section Fix
 
 variable {T L V H K : Subgroup G} [IsMulCommutative ↥V]
 
-omit [Finite G] in
-theorem le_normalizer_of_conj {Q : Type*} [Group Q] {Y S : Subgroup Q}
-    (h : ∀ y ∈ Y, ∀ z ∈ S, y * z * y⁻¹ ∈ S) : Y ≤ Subgroup.normalizer (S : Set Q) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨h y hy z, fun hz => ?_⟩
-  have := h y⁻¹ (Y.inv_mem hy) _ hz
-  simpa [mul_assoc] using this
-
 theorem mem_E16_of_conj (F : Frame126 T L V) (hTV : T ≤ Subgroup.normalizer (V : Set G))
     {r : G} (hrT : r ∈ T)
     (hc : ∀ l ∈ Li L F.V1, l ∈ Subgroup.normalizer (V : Set G) → l * r * l⁻¹ * r⁻¹ ∈ T)
@@ -128,7 +114,7 @@ theorem fix5_of_mem (F : Frame126 T L V) (h918 : HypF918 T V L F.V1 F.V5 H K)
   have hMN : S126.star H (Subgroup.normalizer (L : Set G) ⊓ H) ≤
       Subgroup.normalizer (Ss : Set (S126.HStar H)) := by
     rw [h2.2.2.2.2.2]
-    refine sup_le (le_normalizer_of_conj fun y hy z hz => ⟨?_, hK₀n.conj_mem z hz.2 y⟩)
+    refine sup_le (le_normalizer_of_forall_conj fun y hy z hz => ⟨?_, hK₀n.conj_mem z hz.2 y⟩)
       inf_le_right
     exact (S126.star H T).mul_mem ((S126.star H T).mul_mem hy hz.1) ((S126.star H T).inv_mem hy)
   have hconjT : ∀ l ∈ Li L F.V1, ∀ x : ↥H, (x : G) ∈ T →
@@ -162,7 +148,7 @@ theorem fix5_of_mem (F : Frame126 T L V) (h918 : HypF918 T V L F.V1 F.V5 H K)
   have key : ∀ a ∈ V, a * v⁻¹ ∈ F.V1 → a⁻¹ * v ∈ F.V1 := fun a haV ha => by
     have e : a⁻¹ * v = (a * v⁻¹)⁻¹ := by
       rw [mul_inv_rev, inv_inv]
-      exact S126L1b.comm_of_mem (V.inv_mem haV) hvV
+      exact comm_of_mem_M₁ (V.inv_mem haV) hvV
     rw [e]
     exact F.V1.inv_mem ha
   exact key _ (conj_mem (hTV hxT') ⟨v, hvV⟩) (hc.2.2 v hv)
@@ -187,7 +173,7 @@ theorem false_of_omega (F : Frame126 T L V) (hZ : V ⊓ Subgroup.centralizer (L 
     exact e ▸ le_sup_left
   obtain ⟨-, -, ⟨e₀⟩, -, hcardH, -⟩ := id h2
   have hc3600 : Nat.card ↥(S126.star H (conjClosure K T)) = 3600 := by
-    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, S126.card_alternatingGroup_five]
+    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
   have hK₀n : (S126.star H (conjClosure K T)).Normal := by
     have : ((conjClosure K T).subgroupOf H).Normal := ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -245,7 +231,7 @@ theorem not_case1 (e : Nonempty (↥(S126.star H K) ≃* alternatingGroup (Fin 5
     (h1 : Case1 T L H K) : False := by
   obtain ⟨e⟩ := e
   have h60 : Nat.card ↥(S126.star H K) = 60 := by
-    rw [Nat.card_congr e.toEquiv, S126.card_alternatingGroup_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   rcases h1.2.1 with ⟨F, _, _, hF, ⟨e₁⟩, -⟩ | ⟨F, _, _, hF, ⟨e₁⟩, -⟩
   · have hc : Nat.card (S126.PSL3Model F) = 20160 := by
       have := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := F) (n := 3)

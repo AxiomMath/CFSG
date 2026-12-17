@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.BlueprintB2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,16 +31,12 @@ theorem map_mem_elemThompsonFamily (φ : R ≃* R) {A : Subgroup R}
 
 theorem isElementaryAbelian_subgroupOf {Y A : Subgroup R} (hA : IsElementaryAbelian p A) :
     IsElementaryAbelian p (A.subgroupOf Y) := by
-  obtain ⟨hc, hp⟩ := isElementaryAbelian_iff.mp hA
-  refine isElementaryAbelian_iff.mpr ⟨?_, ?_⟩
+  obtain ⟨hc, hp⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hA
+  refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr ⟨?_, ?_⟩
   · intro a ha b hb
     exact Subtype.ext (hc a (Subgroup.mem_subgroupOf.mp ha) b (Subgroup.mem_subgroupOf.mp hb))
   · intro a ha
     exact Subtype.ext (by simpa using hp a (Subgroup.mem_subgroupOf.mp ha))
-
-theorem card_subgroupOf_eq {Y A : Subgroup R} (hAY : A ≤ Y) :
-    Nat.card (A.subgroupOf Y) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY).toEquiv
 
 end Generic
 
@@ -129,14 +128,14 @@ theorem mem_elemThompsonCenterTorsion_iff_forall {x : R} :
       (Subgroup.centralizer_le (fun _ ha => le_elemThompson hA ha) hc) hp
   · intro h
     obtain ⟨A₀, hA₀⟩ := elemThompsonFamily_nonempty R p
-    have hp : x ^ p = 1 := (isElementaryAbelian_iff.mp hA₀.1).2 x (h A₀ hA₀)
+    have hp : x ^ p = 1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hA₀.1).2 x (h A₀ hA₀)
     have hJ : elemThompson R p ≤ Subgroup.centralizer ({x} : Set R) := by
       refine sSup_le fun A hA a ha => ?_
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       rw [Set.mem_singleton_iff] at hy
       rw [hy]
-      exact (isElementaryAbelian_iff.mp hA.1).1 x (h A hA) a ha
+      exact (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hA.1).1 x (h A hA) a ha
     refine mem_elemThompsonCenterTorsion_iff_centralizer.mpr ⟨?_, hp⟩
     rw [Subgroup.mem_centralizer_iff]
     intro j hj
@@ -191,7 +190,7 @@ theorem pRank_eq_of_elemThompson_le {Y : Subgroup R} (hY : elemThompson R p ≤ 
   · obtain ⟨A, hA, hc⟩ := exists_card_eq_pow_pRank R p
     have hAY : A ≤ Y := (le_elemThompson ⟨hA, hc⟩).trans hY
     have hle := card_le_pow_pRank (R := Y) (isElementaryAbelian_subgroupOf (Y := Y) hA)
-    rw [card_subgroupOf_eq hAY, hc] at hle
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAY, hc] at hle
     exact (Nat.pow_le_pow_iff_right hp1).mp hle
 
 theorem elemThompson_map_subtype {Y : Subgroup R} (hY : elemThompson R p ≤ Y) :
@@ -207,7 +206,7 @@ theorem elemThompson_map_subtype {Y : Subgroup R} (hY : elemThompson R p ≤ Y) 
     have hAY : A ≤ Y := (le_elemThompson hA).trans hY
     rw [← Subgroup.map_subgroupOf_eq_of_le hAY]
     refine Subgroup.map_mono (le_sSup ⟨isElementaryAbelian_subgroupOf hA.1, ?_⟩)
-    rw [card_subgroupOf_eq hAY, hA.2, hrk]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAY, hA.2, hrk]
 
 theorem elemThompsonCenterTorsion_map_subtype {Y : Subgroup R} (hY : elemThompson R p ≤ Y) :
     (elemThompsonCenterTorsion Y p).map Y.subtype = elemThompsonCenterTorsion R p := by
@@ -270,10 +269,10 @@ theorem inf_centralizer_eq_inf_of_max {V A : Subgroup S} (hV : IsElementaryAbeli
   apply le_antisymm
   · rintro c ⟨hcV, hcA⟩
     exact ⟨mem_of_mem_centralizer_of_pow_eq_one hA hmax hcA
-      ((isElementaryAbelian_iff.mp hV).2 c hcV), hcV⟩
+      ((RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV).2 c hcV), hcV⟩
   · rintro c ⟨hcA, hcV⟩
     exact ⟨hcV, Subgroup.mem_centralizer_iff.mpr fun a ha =>
-      (isElementaryAbelian_iff.mp hA).1 a ha c hcA⟩
+      (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hA).1 a ha c hcA⟩
 
 omit [Fact p.Prime] in
 theorem relIndex_inf_centralizer_le {V A : Subgroup S} [V.Normal] (hV : IsElementaryAbelian p V)
@@ -300,7 +299,7 @@ theorem relIndex_inf_centralizer_le {V A : Subgroup S} [V.Normal] (hV : IsElemen
       exact ⟨hxA, hxV⟩
     · rintro x ⟨hxA, hxV⟩
       exact ⟨hxV, hxA, Subgroup.mem_centralizer_iff.mpr fun v hv =>
-        (isElementaryAbelian_iff.mp hV).1 v hv x hxV⟩
+        (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV).1 v hv x hxV⟩
   have h3 := Subgroup.relIndex_mul_card V C
   rw [h5] at h3
   have h4 := Subgroup.relIndex_mul_card C A
@@ -358,3 +357,31 @@ theorem qt_A7_maximal_elementary_action_inequality {S : Type*} [Group S] [Finite
     BlueprintB2.exists_rank_le_of_max hV hA hmax⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.CGT.PushingUp
+open CFSG
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem elemThompson_ne_bot_two {R : Type*} [Group R] [Finite R] [Nontrivial R]
+    (hR : IsPGroup 2 R) : elemThompson R 2 ≠ ⊥ := by
+  intro hJ
+  obtain ⟨A, hA, hAc⟩ := BlueprintB2.exists_card_eq_pow_pRank R 2
+  have hAJ : A ≤ elemThompson R 2 := le_sSup ⟨hA, hAc⟩
+  rw [hJ, le_bot_iff] at hAJ
+  rw [hAJ, Subgroup.card_bot] at hAc
+  have hdvd : 2 ∣ Nat.card R := by
+    obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hR
+    have h1 : 1 < Nat.card R := Finite.one_lt_card
+    rw [hn] at h1 ⊢
+    exact dvd_pow_self 2 (by rintro rfl; simp at h1)
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
+  have hE : IsElementaryAbelian 2 (Subgroup.zpowers x) :=
+    IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [← hx]; exact pow_orderOf_eq_one x)
+  have hle := BlueprintB2.card_le_pow_pRank (R := R) hE
+  rw [Nat.card_zpowers, hx, ← hAc] at hle
+  exact absurd hle (by norm_num)
+
+end CFSG.CGT.PushingUp

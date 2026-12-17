@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4AmbientDescent
 public import CFSG.HardMathSupport.Lang.D4Three.Outer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LieType.Chevalley.OddTrialityAutomorphismNormalForm
 
 public noncomputable section
 
@@ -46,20 +48,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem graphType_commute_of_conj_eq (A B W : G) (h : A * W * A⁻¹ = B * W * B⁻¹) :
-    A⁻¹ * B * W = W * (A⁻¹ * B) := by
-  calc A⁻¹ * B * W = A⁻¹ * (B * W * B⁻¹) * B := by group
-    _ = A⁻¹ * (A * W * A⁻¹) * B := by rw [h]
-    _ = W * (A⁻¹ * B) := by group
-
-theorem graphType_twisted_fixed (P a b c x : G) (hx : x = a⁻¹ * (P * b * P⁻¹))
-    (hF : b⁻¹ * (P * c * P⁻¹) = x) : P * (b * c⁻¹) * P⁻¹ = a * b⁻¹ := by
-  have h1 : P * c * P⁻¹ = b * (a⁻¹ * (P * b * P⁻¹)) := by
-    rw [← hx, ← hF]; group
-  calc P * (b * c⁻¹) * P⁻¹ = (P * b * P⁻¹) * (P * c * P⁻¹)⁻¹ := by group
-    _ = (P * b * P⁻¹) * (b * (a⁻¹ * (P * b * P⁻¹)))⁻¹ := by rw [h1]
-    _ = a * b⁻¹ := by group
-
 end Group
 
 section Core
@@ -103,7 +91,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_graph_ambient {ℓ f : ℕ} [Fact ℓ
   have hFι : ∀ w : ModGL TwistTag.D4.tag K₃,
       Units.map (entrywiseHom FrL) (baseChangeGL (algebraMap K₃ L) w) =
         baseChangeGL (algebraMap K₃ L) (Units.map (entrywiseHom Fr.toRingHom) w) := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hFP : Units.map (entrywiseHom FrL) (diagramMap TwistTag.D4 L) = diagramMap TwistTag.D4 L :=
     units_map_entrywiseHom_diagramMap (t := TwistTag.D4) FrL
@@ -241,7 +229,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_graph_ambient {ℓ f : ℕ} [Fact ℓ
       ((δ₀ g : ↥(graphFixedRootGroup TwistTag.D4 K₃ Fr.toRingHom)) : ModGL TwistTag.D4.tag K₃) =
         Units.map (entrywiseHom Fr.toRingHom) (g : ModGL TwistTag.D4.tag K₃) :=
     fun g => coe_fieldActor (t := TwistTag.D4) Fr Fr g
-  have hδ3 : δ₀ ^ 3 = 1 := D4Three.fieldActor_cube (D4Three.sigma_cube hK₃ Fr hFr)
+  have hδ3 : δ₀ ^ 3 = 1 := Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.fieldActor_cube (Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.sigma_cube hK₃ Fr hFr)
   have hδ3' : ∀ y, δ₀ (δ₀ (δ₀ y)) = y := fun y => by
     have h3 : (δ₀ ^ 3) y = δ₀ (δ₀ (δ₀ y)) := by
       rw [pow_three, MulAut.mul_apply, MulAut.mul_apply]
@@ -307,7 +295,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_graph_ambient {ℓ f : ℕ} [Fact ℓ
     Subtype.ext (baseChangeGL_injective (algebraMap K K₃) (by rw [← hι₃G, ← hι₃G, hab]))
   have hFK : ∀ w : ModGL TwistTag.D4.tag K, Units.map (entrywiseHom Fr.toRingHom)
       (baseChangeGL (algebraMap K K₃) w) = baseChangeGL (algebraMap K K₃) w := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL]
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL]
     have : Fr.toRingHom.comp (algebraMap K K₃) = algebraMap K K₃ :=
       RingHom.ext (graphType_frobenius_algebraMap hK Fr hFr)
     rw [this]

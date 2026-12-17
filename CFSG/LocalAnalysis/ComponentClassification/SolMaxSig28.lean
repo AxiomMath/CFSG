@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoprime
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigH
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_le_sup_zpowers_of_klein [Finite X] {E : Subgroup X}
   have hBE : B ≤ E := sup_le (zpowers_le.mpr heE) (zpowers_le.mpr huE)
   have hdvd : Nat.card B ∣ 4 := hE4 ▸ Subgroup.card_dvd_of_le hBE
   have hzB : zpowers e ≤ B := le_sup_left
-  have hne : zpowers e ≠ B := fun h => hue (h ▸ mem_sup_right (mem_zpowers u))
+  have hne : zpowers e ≠ B := fun h => hue (h ▸ Subgroup.mem_sup_right (mem_zpowers u))
   have hlt : Nat.card (zpowers e) < Nat.card B := by
     refine lt_of_le_of_ne (Subgroup.card_le_of_le hzB) fun h => hne ?_
     exact Subgroup.eq_of_le_of_card_ge hzB h.ge
@@ -52,7 +53,7 @@ theorem goldschmidtGeneration_klein [Finite X] {E Y : Subgroup X}
   classical
   have hK4 : IsKleinFour ↥E := by
     obtain ⟨hE4, hE2⟩ := card_sq_of_klein hE
-    exact isKleinFour_of_card hE4 fun g => Subtype.ext (by rw [← sq]; exact hE2 g g.2)
+    exact isKleinFour_of_card_four' hE4 fun g => Subtype.ext (by rw [← sq]; exact hE2 g g.2)
   have hF := FooteLit.inf_centralizer_eq_iSup_of_isKleinFour hK4 hEY hY hYE
   refine le_antisymm (hF.le.trans ?_) ?_
   · refine iSup₂_le fun w hw => iSup_le fun hw1 => ?_

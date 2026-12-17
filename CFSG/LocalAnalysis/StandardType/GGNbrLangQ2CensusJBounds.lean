@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2CensusDefs
 import CFSG.LocalAnalysis.StandardType.GGResLeaf
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPSL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem q2c_Jbounds {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G
   have hp2 : p ≠ 2 := hcfg.1.2.2.2.2.2.1.2.1
   have hμ4 : 4 ≤ LargeEvenTwoLocalRank p G := hcfg.1.2.2.2.2.2.1.2.2.2
   have : CharP K 2 :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.charP_two_of_card_pow hK
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpm
   constructor
   · by_cases hd4 : d ≤ 4

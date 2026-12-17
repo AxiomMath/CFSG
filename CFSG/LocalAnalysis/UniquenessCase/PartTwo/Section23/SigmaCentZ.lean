@@ -106,7 +106,7 @@ private theorem mem_centralizer_of_mem_C (D : Data G) (Ch : Choice2011 G) (h1930
   have hMNZ : D.M ≤ Subgroup.normalizer (D.Z : Set G) := hUZ ▸ hMN
   have hMNCZ : D.M ≤ Subgroup.normalizer
       (Subgroup.centralizer (D.Z : Set G) : Set G) :=
-    hMNZ.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup D.Z)
+    hMNZ.trans (normalizer_le_centralizer_normalizer D.Z)
   have hM_le_NM : D.M ≤ Subgroup.normalizer (D.M : Set G) := Subgroup.le_normalizer
   have hM_le_NCMZ : D.M ≤ Subgroup.normalizer
       ((D.M ⊓ Subgroup.centralizer (D.Z : Set G) : Subgroup G) : Set G) :=
@@ -208,7 +208,7 @@ theorem le_centralizer_Z_of_perfect (D : Data G) (Ch : Choice2011 G) (h4 : S23_4
         (CFSG.LocalAnalysis.RankThreeUC.omegaOneCenterIn_le_inf_centralizer D.T hz)).2
   have hMNCZ : D.M ≤ Subgroup.normalizer
       (Subgroup.centralizer (D.Z : Set G) : Set G) :=
-    hMNZ.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup D.Z)
+    hMNZ.trans (normalizer_le_centralizer_normalizer D.Z)
   have hM_le_NCMZ : D.M ≤ Subgroup.normalizer
       ((D.M ⊓ Subgroup.centralizer (D.Z : Set G) : Subgroup G) : Set G) :=
     (le_inf (Subgroup.le_normalizer : D.M ≤ Subgroup.normalizer (D.M : Set G)) hMNCZ).trans

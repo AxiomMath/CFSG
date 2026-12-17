@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5TwoNtwo
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreShape
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Goldschmidt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -19,18 +23,6 @@ open scoped commutatorElement
 section OddCore
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem odd_card_sup_of_le_normalizer' {H N : Subgroup G}
-    (hHN : H ≤ normalizer (N : Set G)) (hH : Odd (Nat.card H)) (hN : Odd (Nat.card N)) :
-    Odd (Nat.card (H ⊔ N : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
 
 theorem inf_oddCoreOf_cen_le_oddCoreOf {b : G} (hb2 : b * b = 1) {R N₀ : Subgroup G}
     (hN₀R : N₀ ≤ R) (hRN : R ≤ normalizer (N₀ : Set G)) (hodd : Odd (Nat.card N₀))
@@ -57,9 +49,9 @@ theorem inf_oddCoreOf_cen_le_oddCoreOf {b : G} (hb2 : b * b = 1) {R N₀ : Subgr
     have hkR : r * p ∈ R := R.mul_mem hr (hN₀R hp)
     have hkQ : r * p ∈ normalizer (Q : Set G) := le_normalizer_oddCoreOf _ hcen
     have hkP : r * p ∈ normalizer (P : Set G) :=
-      mem_normalizer_inf hkQ (Subgroup.le_normalizer hkR)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hkQ (Subgroup.le_normalizer hkR)
     have hk : r * p ∈ normalizer ((P ⊔ N₀ : Subgroup G) : Set G) :=
-      mem_normalizer_sup hkP (hRN hkR)
+      mem_normalizer_sup_of_mem hkP (hRN hkR)
     have hpN : p ∈ normalizer ((P ⊔ N₀ : Subgroup G) : Set G) :=
       Subgroup.le_normalizer (Subgroup.mem_sup_right hp)
     have e : r = (r * p) * p⁻¹ := by group
@@ -79,7 +71,7 @@ theorem le_oddCoreOf_cen_of_decomp {c : G} {H N : Subgroup G}
   have hle : (N ⊔ Oc : Subgroup G) ≤ centralizer ({c} : Set G) := sup_le hNc (oddCoreOf_le _)
   have hnorm : centralizer ({c} : Set G) ≤ normalizer ((N ⊔ Oc : Subgroup G) : Set G) := by
     rw [hcen]
-    exact sup_le (fun w hw => mem_normalizer_sup (hHN hw) (hOcn (hHc hw)))
+    exact sup_le (fun w hw => mem_normalizer_sup_of_mem (hHN hw) (hOcn (hHc hw)))
       (fun o ho => Subgroup.le_normalizer (Subgroup.mem_sup_right ho))
   exact le_sup_left.trans (le_oddCoreOf_of_normalized hle hnorm hoddsup)
 
@@ -105,7 +97,7 @@ theorem commutator_le_oddCoreOf_cen_of_decomp {b c : G} (hb2 : b * b = 1) (hbc :
   have hbN : b ∈ normalizer (Oc : Set G) := hOcn hbc'
   have hbR : ∀ r ∈ R, ⁅b, r⁆ ∈ Oc := by
     intro r hr
-    obtain ⟨l, hl, o, ho, rfl⟩ := Sec5Two.exists_mul_of_mem_sup hLcn hr
+    obtain ⟨l, hl, o, ho, rfl⟩ := mem_sup_decomp hLcn hr
     have e : ⁅b, l * o⁆ = ⁅b, l⁆ * (l * ⁅b, o⁆ * l⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -117,7 +109,7 @@ theorem commutator_le_oddCoreOf_cen_of_decomp {b c : G} (hb2 : b * b = 1) (hbc :
     exact (Subgroup.mem_normalizer_iff.1 (hLcn hl) _).1 hbo
   have hRnorm : centralizer ({c} : Set G) ≤ normalizer (R : Set G) := by
     have hH : H ≤ normalizer (R : Set G) := fun w hw =>
-      mem_normalizer_sup (mem_normalizer_inf (hHL hw) (Subgroup.le_normalizer (hHc hw)))
+      mem_normalizer_sup_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHL hw) (Subgroup.le_normalizer (hHc hw)))
         (hOcn (hHc hw))
     have hO : Oc ≤ normalizer (R : Set G) := fun o ho => Subgroup.le_normalizer (hOcR ho)
     rw [hcen]
@@ -130,7 +122,7 @@ theorem commutator_le_oddCoreOf_cen_of_decomp {b c : G} (hb2 : b * b = 1) (hbc :
     intro t ht u hu
     have htc : t ∈ centralizer ({c} : Set G) := (hT ht).2
     have htHO : t ∈ H ⊔ Oc := by rw [← hcen]; exact htc
-    obtain ⟨w, hw, o, ho, rfl⟩ := Sec5Two.exists_mul_of_mem_sup (hHc.trans hOcn) htHO
+    obtain ⟨w, hw, o, ho, rfl⟩ := mem_sup_decomp (hHc.trans hOcn) htHO
     have hu' : u ∈ centralizer ({c} : Set G) := hVc hu
     have e : ⁅w * o, u⁆ = (w * ⁅o, u⁆ * w⁻¹) * ⁅w, u⁆ := by
       simp only [commutatorElement_def]; group
@@ -154,7 +146,7 @@ theorem commutator_le_oddCoreOf_cen_of_decomp {b c : G} (hb2 : b * b = 1) (hbc :
           (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hHc hw) hu') (Subgroup.inv_mem _ (hHc hw)))
           (Subgroup.inv_mem _ hu')
   have hTb : ⁅T, V⁆ ≤ oddCoreOf (centralizer ({b} : Set G)) :=
-    (commutator_le_of_normalizing T V hTV).trans (hT.trans inf_le_left)
+    (commutator_le_of_normalized T V hTV).trans (hT.trans inf_le_left)
   have hAL := inf_oddCoreOf_cen_le_oddCoreOf hb2 hOcR hRn (odd_card_oddCoreOf _) hbN hbR
   exact fun x hx => hOR (hAL ⟨hTb hx, hTV1 hx⟩)
 
@@ -168,18 +160,18 @@ omit [Finite G] in
 theorem theta_le_cen_of_le {b : G} (hVb : V ≤ centralizer ({b} : Set G)) :
     theta V b ≤ cen b := by
   have hS : ⁅oddCoreOf (cen b), V⁆ ≤ oddCoreOf (cen b) :=
-    commutator_le_of_normalizing _ _ (fun x hx => le_normalizer_oddCoreOf (cen b) (hVb hx))
+    commutator_le_of_normalized _ _ (fun x hx => le_normalizer_oddCoreOf (cen b) (hVb hx))
   exact sup_le (hS.trans (oddCoreOf_le _)) inf_le_right
 
 omit [Finite G] in
 theorem normalizer_theta_of_le {E : Subgroup G} {b : G} (hEb : E ≤ cen b)
     (hEV : E ≤ centralizer (V : Set G)) : E ≤ normalizer ((theta V b : Subgroup G) : Set G) := by
   intro x hx
-  apply mem_normalizer_sup
-  · apply mem_normalizer_commutator
+  apply mem_normalizer_sup_of_mem
+  · apply mem_normalizer_commutator_of_mem
     · exact le_normalizer_oddCoreOf (cen b) (hEb hx)
     · exact centralizer_le_normalizer _ (hEV hx)
-  · apply mem_normalizer_inf
+  · apply LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
     · exact le_normalizer_oddCoreOf _ (hEV hx)
     · exact Subgroup.le_normalizer (hEb hx)
 
@@ -187,7 +179,7 @@ theorem odd_card_theta_of_le {b : G} (hVb : V ≤ cen b) : Odd (Nat.card (theta 
   set S := ⁅oddCoreOf (cen b), V⁆ with hSdef
   set N := oddCoreOf (centralizer (V : Set G)) ⊓ cen b with hNdef
   have hSX : S ≤ oddCoreOf (cen b) :=
-    commutator_le_of_normalizing _ _ (fun x hx => le_normalizer_oddCoreOf (cen b) (hVb hx))
+    commutator_le_of_normalized _ _ (fun x hx => le_normalizer_oddCoreOf (cen b) (hVb hx))
   have hodS : Odd (Nat.card S) :=
     (odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le hSX)
   have hodN : Odd (Nat.card N) :=
@@ -219,7 +211,7 @@ theorem comm_theta_le_of_le {b : G} (hVb : V ≤ cen b) :
       _ = s * a * s⁻¹ * a⁻¹ := by rw [hna]
   rw [key]
   have hle : ⁅⁅oddCoreOf (cen b), V⁆, V⁆ ≤ ⁅oddCoreOf (cen b), V⁆ :=
-    commutator_le_of_normalizing _ _ hAS
+    commutator_le_of_normalized _ _ hAS
   exact hle (Subgroup.commutator_mem_commutator hs ha)
 
 theorem inf_theta_le_of_key (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hV4 : 4 ≤ Nat.card V) {b : G}
@@ -236,14 +228,14 @@ theorem inf_theta_le_of_key (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hV4 : 4 ≤ Nat.card
     coprime_normalized_commutator_idempotent 2 Nat.prime_two V X hpA hAX
       (Nat.coprime_two_left.mpr hXodd)
   have hAS : V ≤ normalizer (S : Set G) := normalized_commutator_normalized V X hAX
-  have hSX : S ≤ X := commutator_le_of_normalizing X V hAX
+  have hSX : S ≤ X := commutator_le_of_normalized X V hAX
   have hSodd : Odd (Nat.card S) := hXodd.of_dvd_nat (Subgroup.card_dvd_of_le hSX)
   have hSO : S ⊓ centralizer (V : Set G) ≤ oddCoreOf (centralizer (V : Set G)) := by
     rw [goldschmidt72_thm23 G V S hV2 hV4 hAS hSodd hSS]
     refine iSup_le fun a => iSup_le fun ha => iSup_le fun ha1 => ?_
     set T := S ⊓ cen a with hTdef
     have hAT : V ≤ normalizer (T : Set G) := fun x hx =>
-      mem_normalizer_inf (hAS hx) (Subgroup.le_normalizer (mem_cen_of_mem hV2 ha hx))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAS hx) (Subgroup.le_normalizer (mem_cen_of_mem hV2 ha hx))
     have hYa : ⁅T, V⁆ ≤ oddCoreOf (cen a) :=
       hkey a ha ha1 T (le_inf (inf_le_left.trans hSX) inf_le_right) hAT
     intro g hg
@@ -267,17 +259,17 @@ theorem theta_balance_of_key (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hV4 : 4 ≤ Nat.car
   have hpV : IsPGroup 2 V := isPGroup_two_of_sq hV2
   set J := theta V b ⊓ cen b' with hJ
   have hVJ : V ≤ normalizer (J : Set G) := fun x hx =>
-    mem_normalizer_inf (normalizer_theta_of_le hVb (fun y hy => by
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_theta_of_le hVb (fun y hy => by
       rw [mem_centralizer_iff]
       intro v hv
-      exact comm_of_sq_eq_one hV2 hv hy) hx) (Subgroup.le_normalizer (hVb' hx))
+      exact ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hV2 hv hy) hx) (Subgroup.le_normalizer (hVb' hx))
   have hJodd : Odd (Nat.card J) :=
     (odd_card_theta_of_le hVb).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hfact := coprime_normalized_commutator_factorization 2 Nat.prime_two V J hpV hVJ
     (Nat.coprime_two_left.mpr hJodd)
   have hcomm : ⁅J, V⁆ ≤ theta V b' := by
     set Y := ⁅J, V⁆ with hYdef
-    have hYJ : Y ≤ J := commutator_le_of_normalizing J V hVJ
+    have hYJ : Y ≤ J := commutator_le_of_normalized J V hVJ
     have hYY : ⁅Y, V⁆ = Y :=
       coprime_normalized_commutator_idempotent 2 Nat.prime_two V J hpV hVJ
         (Nat.coprime_two_left.mpr hJodd)
@@ -285,7 +277,7 @@ theorem theta_balance_of_key (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hV4 : 4 ≤ Nat.car
       le_normalizer_oddCoreOf (cen b) (hVb hx)
     have hYS : Y ≤ ⁅oddCoreOf (cen b), V⁆ :=
       (Subgroup.commutator_mono_left inf_le_left).trans (comm_theta_le_of_le hVb)
-    have hYX : Y ≤ oddCoreOf (cen b) := hYS.trans (commutator_le_of_normalizing _ _ hVX)
+    have hYX : Y ≤ oddCoreOf (cen b) := hYS.trans (commutator_le_of_normalized _ _ hVX)
     have hYn : V ≤ normalizer (Y : Set G) := normalized_commutator_normalized V J hVJ
     have hY1 : Y ≤ oddCoreOf (cen b') :=
       calc Y = ⁅Y, V⁆ := hYY.symm
@@ -310,7 +302,7 @@ theorem W1V_odd_and_cen_le_of_balance {B : Subgroup G} (hB2 : ∀ b ∈ B, b ^ 2
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (hBV ha) v hv)
   let _ : CommGroup B :=
     { (inferInstance : Group B) with
-      mul_comm := fun x y => Subtype.ext (comm_of_sq_eq_one hB2 x.2 y.2) }
+      mul_comm := fun x y => Subtype.ext (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hB2 x.2 y.2) }
   have hexp : ∀ a : B, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using hB2 a a.2)
   have hodd : ∀ a : B, a ≠ 1 → Odd (Nat.card (theta V (a : G))) := fun a _ =>
     odd_card_theta_of_le (hVa a a.2)
@@ -365,8 +357,8 @@ theorem eq_z_of_mem_comp_inf (h : Sec5Data X n z (zpowers z) S) {A A' : Subgroup
     (hA : Sec5Comp X n (centralizer ({z} : Set X)) A)
     (hA' : Sec5Comp X n (centralizer ({z} : Set X)) A') (hne : A ≠ A') {c : X} (hcA : c ∈ A)
     (hcA' : c ∈ A') (hc2 : orderOf c = 2) : c = z := by
-  refine eq_z_of_mem_zStar h (comp_le_K0 hA) hA.2 ?_ hc2 (comp_le hA hcA)
-  refine ⟨hcA, Subgroup.le_normalizer hcA, mem_normalizer_pPrimeCoreOf_of_mem hcA, fun k hk => ?_⟩
+  refine eq_z_of_mem_zStar h (sca_le_K0 hA) hA.2 ?_ hc2 (comp_le hA hcA)
+  refine ⟨hcA, Subgroup.le_normalizer hcA, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hcA, fun k hk => ?_⟩
   rw [← inf_core_eq hA]
   refine ⟨?_, comm_mem_of_ne hA hA' hne k hk c hcA'⟩
   have e : ⁅k, c⁆ = k * c * k⁻¹ * c⁻¹ := by simp only [commutatorElement_def]
@@ -379,7 +371,7 @@ theorem mem_normalizer_comp_of_mem_cen (h : Sec5Data X n z (zpowers z) S) {A : S
     (hyc : y ∈ centralizer ({c} : Set X)) : y ∈ normalizer (A : Set X) := by
   have hA' := Sec5Comp.map_conj hA (Subgroup.le_normalizer hyC)
   by_cases heq : A.map (MulAut.conj y).toMonoidHom = A
-  · exact mem_normalizer_of_map_conj_eq heq
+  · exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq
   · exfalso
     refine hcz (eq_z_of_mem_comp_inf h hA hA' (Ne.symm heq) hcA ?_ hc2)
     refine ⟨c, hcA, ?_⟩
@@ -452,7 +444,7 @@ theorem commutator_le_oddCoreOf_cen_of_decomp_K0 {b c : X} (hb2 : b * b = 1) (hb
     refine le_oddCoreOf_cen_of_decomp hcen' hHc ?_ ?_ ?_
     · exact le_inf ((inf_le_left.trans (oddCoreOf_le D)).trans (K0_le n C)) inf_le_right
     · intro w hw
-      exact mem_normalizer_inf
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (mem_normalizer_oddCoreOf_of_mem_normalizer (Sec5Data.le_normalizer_K0 X n C hw.1))
         (Subgroup.le_normalizer hw.2)
     · exact (odd_card_oddCoreOf D).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
@@ -492,19 +484,19 @@ theorem keyBal (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ V T : Subgroup X}
     rwa [hb2, pow_two] at this
   have hbC : b ∈ C := comp_le hA₁ hb
   have hVN₁ : V ≤ NA D A₁ := hVA.trans (comp_le_NA hA₁ hA₂ (Ne.symm h12))
-  have hVcomm := (CoreAux.isElemAbelian_iff.mp hV).1
+  have hVcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hV).1
   by_cases hcz : c = z
   ·
     rw [hcz] at hT ⊢
     by_cases hbz : b = z
     · rw [hbz] at hT
-      exact (commutator_le_of_normalizing T V hTV).trans (hT.trans inf_le_left)
+      exact (commutator_le_of_normalized T V hTV).trans (hT.trans inf_le_left)
     · set N₁ := NA D A₁ with hN₁
-      have hbD : b ∈ D := comp_le_K0 hA₁ hb
+      have hbD : b ∈ D := sca_le_K0 hA₁ hb
       have hAL : oddCoreOf (centralizer ({b} : Set X)) ⊓ N₁ ≤ oddCoreOf N₁ :=
         inf_oddCoreOf_cen_le_oddCoreOf hb2' (core_le_NA hA₁)
-          (fun x hx => mem_normalizer_pPrimeCoreOf_of_mem (NA_le hx))
-          (odd_card_oddCoreOf D) (mem_normalizer_pPrimeCoreOf_of_mem hbD)
+          (fun x hx => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (NA_le hx))
+          (odd_card_oddCoreOf D) (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hbD)
           (fun r hr => (mem_NA.1 hr).1.2.2 b hb)
       have hTV1 : ⁅T, V⁆ ≤ N₁ := by
         rw [Subgroup.commutator_le]
@@ -525,7 +517,7 @@ theorem keyBal (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ V T : Subgroup X}
           (odd_card_oddCoreOf N₁)
       have hODC : pPrimeCoreOf 2 D ≤ oddCoreOf C := (core_K0_eq (n := n) C).le.trans inf_le_right
       have hTb : ⁅T, V⁆ ≤ oddCoreOf (centralizer ({b} : Set X)) :=
-        (commutator_le_of_normalizing T V hTV).trans (hT.trans inf_le_left)
+        (commutator_le_of_normalized T V hTV).trans (hT.trans inf_le_left)
       exact fun x hx => hODC (hOND (hAL ⟨hTb hx, hTV1 hx⟩))
   ·
     rcases hc with ⟨hcA₁, hcV⟩ | hcV
@@ -565,13 +557,13 @@ theorem thetaV_balance (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ V : Subgrou
     (hb' : b' ∈ A₁) (hb'2 : orderOf b' = 2) (hb'V : b' ∈ centralizer (V : Set X))
     (hbb' : b * b' = b' * b) :
     theta V b ⊓ centralizer ({b'} : Set X) ≤ theta V b' := by
-  obtain ⟨-, hV2⟩ := CoreAux.isElemAbelian_iff.mp hV
+  obtain ⟨-, hV2⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hV
   have hVa : ∀ {d : X}, d ∈ centralizer (V : Set X) → V ≤ centralizer ({d} : Set X) :=
     fun hd v hv => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hd v hv)
   refine theta_balance_of_key hV2 hV4.ge (hVa hbV) (hVa hb'V) ?_ ?_
   · intro a ha ha1 T hT hTV
     exact keyBal h hA₁ hA₂ h12 hV hVA hb hb2 hbV
-      (CoreAux.orderOf_eq_two_of_isElemAbelian hV ha ha1) (Or.inr ha)
+      (Sec6SigOdd.orderOf_eq_two_of_mem hV ha ha1) (Or.inr ha)
       (mem_centralizer_iff.1 hbV a ha).symm hT hTV
   · intro T hT hTV
     exact keyBal h hA₁ hA₂ h12 hV hVA hb hb2 hbV hb'2 (Or.inl ⟨hb', hb'V⟩) hbb' hT hTV
@@ -584,12 +576,12 @@ theorem thetaV_complete (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ V B : Subg
     (hBV : B ≤ centralizer (V : Set X)) :
     Odd (Nat.card (W1V V B)) ∧
       ∀ b ∈ B, b ≠ 1 → W1V V B ⊓ centralizer ({b} : Set X) ≤ theta V b := by
-  obtain ⟨hBcomm, hB2⟩ := CoreAux.isElemAbelian_iff.mp hB
+  obtain ⟨hBcomm, hB2⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hB
   refine W1V_odd_and_cen_le_of_balance hB2 hB8 hBV ?_
   intro a ha ha1 b hb hb1
   exact thetaV_balance h hA₁ hA₂ h12 hV hV4 hVA (hBA ha)
-    (CoreAux.orderOf_eq_two_of_isElemAbelian hB ha ha1) (hBV ha) (hBA hb)
-    (CoreAux.orderOf_eq_two_of_isElemAbelian hB hb hb1) (hBV hb) (hBcomm a ha b hb)
+    (Sec6SigOdd.orderOf_eq_two_of_mem hB ha ha1) (hBV ha) (hBA hb)
+    (Sec6SigOdd.orderOf_eq_two_of_mem hB hb hb1) (hBV hb) (hBcomm a ha b hb)
 
 end Sec5
 

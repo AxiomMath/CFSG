@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLStages
 public import CFSG.GH74.GLS.SP.Local.SPLCor
 public import CFSG.GH74.GLS.SP.Local.Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -64,21 +67,8 @@ theorem conjBy_inv_eq (hA : Normalizes H A) {w : G} (hw : w ∈ normalizer (H : 
   rw [← e]
   exact conjBy_mul_of_mem hA hw (H.inv_mem hww)
 
-theorem card_conjBy (g : G) (A : Subgroup G) : Nat.card ↥(conjBy g A) = Nat.card ↥A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem conjBy_conjBy (g h : G) (A : Subgroup G) : conjBy g (conjBy h A) = conjBy (h * g) A :=
   (BNPair.conjBy_mul h g A).symm
-
-theorem normalizer_of_both {m : G} {H : Subgroup G} (h1 : ∀ h ∈ H, m * h * m⁻¹ ∈ H)
-    (h2 : ∀ h ∈ H, m⁻¹ * h * m ∈ H) : m ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · exact h1 h
-  · intro hh
-    have := h2 _ hh
-    simpa [mul_assoc] using this
 
 end Conj
 
@@ -150,8 +140,8 @@ theorem H₂_comm : ∀ a ∈ D.H₂, ∀ b ∈ D.H₂, a * b = b * a := by
 theorem H_comm [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) :
     ∀ a ∈ D.H, ∀ b ∈ D.H, a * b = b * a := by
   intro a ha b hb
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) ha
-  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) hb
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) ha
+  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) hb
   have c11 : Commute a₁ b₁ := H₁_comm D a₁ ha₁ b₁ hb₁
   have c22 : Commute a₂ b₂ := H₂_comm D a₂ ha₂ b₂ hb₂
   have c12 : Commute a₁ b₂ := H₁_H₂_comm D hs h1 a₁ ha₁ b₂ hb₂
@@ -186,7 +176,7 @@ theorem H_pPrime [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot
   intro h hh hp
   apply hq2
   refine hp.trans ?_
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) hh
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) hh
   have e1 : a₁ ^ (D.q - 1) = 1 := by
     have := orderOf_dvd_of_mem_zpowers ha₁
     rw [h1.h₁_ord] at this
@@ -222,7 +212,7 @@ theorem mem_H₂_conj (hs : SPLSetup D.toSPLNot0) : ∀ a ∈ D.H₂, D.t * a * 
 theorem t_norm_H [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) :
     ∀ h ∈ D.H, D.t * h * D.t⁻¹ ∈ D.H := by
   intro h hh
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) hh
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) hh
   have : D.t * (a₁ * a₂) * D.t⁻¹ = (D.t * a₁ * D.t⁻¹) * (D.t * a₂ * D.t⁻¹) := by group
   rw [this]
   exact Subgroup.mul_mem _ (H₂_le_H D (mem_H₁_conj D a₁ ha₁))
@@ -238,7 +228,7 @@ theorem t_mem_normalizer [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.
 theorem w₁_norm_H [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) :
     ∀ h ∈ D.H, D.w₁ * h * D.w₁⁻¹ ∈ D.H := by
   intro h hh
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) hh
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) hh
   have e1 : D.w₁ * a₁ * D.w₁⁻¹ = a₁⁻¹ := h1.w₁_inv a₁ ha₁
   have e2 : D.w₁ * a₂ * D.w₁⁻¹ = a₂ := by
     have := hs.comps.comm D.w₁ h1.w₁_mem a₂ (H₂_le_K₂ D hs h1 ha₂)
@@ -251,7 +241,7 @@ theorem w₁_norm_H [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPL
 theorem w₁_inv_norm_H [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) :
     ∀ h ∈ D.H, D.w₁⁻¹ * h * D.w₁ ∈ D.H := by
   intro h hh
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) hh
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) hh
   have e1 : D.w₁⁻¹ * a₁ * D.w₁ = a₁⁻¹ := by
     have := h1.w₁_inv a₁⁻¹ (Subgroup.inv_mem _ ha₁)
     rw [inv_inv] at this
@@ -409,17 +399,17 @@ theorem root_normalizes [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.t
 
 theorem root_card (h3 : SPL3M2 D) {i : ℤ} (hi : IsRoot 4 i) : Nat.card ↥(D.root i) = D.q := by
   have hX₃ : Nat.card ↥D.X₃ = D.q := by
-    rw [SPLNot3.X₃, card_conjBy]; exact h3.Y₁_card
+    rw [SPLNot3.X₃, Stage4.Rest.card_conjBy']; exact h3.Y₁_card
   have hX₄ : Nat.card ↥D.X₄ = D.q := by
-    rw [SPLNot3.X₄, card_conjBy]; exact hX₃
+    rw [SPLNot3.X₄, Stage4.Rest.card_conjBy']; exact hX₃
   rcases root_cases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · rw [root_p1]; exact hX₄
-  · rw [root_p2, SPLNot3.X₂, card_conjBy]; exact h3.X₁_card
+  · rw [root_p2, SPLNot3.X₂, Stage4.Rest.card_conjBy']; exact h3.X₁_card
   · rw [root_p3]; exact hX₃
   · rw [root_p4]; exact h3.X₁_card
-  · rw [root_m1, card_conjBy]; exact hX₄
-  · rw [root_m2, SPLNot3.X₂', card_conjBy]; exact h3.X₁'_card
-  · rw [root_m3, card_conjBy]; exact hX₃
+  · rw [root_m1, Stage4.Rest.card_conjBy']; exact hX₄
+  · rw [root_m2, SPLNot3.X₂', Stage4.Rest.card_conjBy']; exact h3.X₁'_card
+  · rw [root_m3, Stage4.Rest.card_conjBy']; exact hX₃
   · rw [root_m4]; exact h3.X₁'_card
 
 theorem root_ne_bot (hs : SPLSetup D.toSPLNot0) (h3 : SPL3M2 D) {i : ℤ} (hi : IsRoot 4 i) :
@@ -624,5 +614,22 @@ theorem toCor41 [Finite G] (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1
   bruhat₂ := bruhat₂_aux D hs h1 h3
 
 end Instance
+
+end CFSG.GH74.GLS.SP.Local
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.BNPair
+open CFSG.GH74.GLS.SP
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem r2c_X₂_card (D : SPLNot3 G) (h3 : SPL3X D) : Nat.card ↥D.X₂ = D.q := by
+  show Nat.card ↥(conjBy D.t D.X₁) = D.q
+  rw [Stage4.Rest.card_conjBy']; exact h3.X₁_card
 
 end CFSG.GH74.GLS.SP.Local

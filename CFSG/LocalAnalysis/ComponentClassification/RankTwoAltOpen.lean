@@ -56,7 +56,7 @@ theorem odd_card_commutator_outer_of_quot {L : Type*} [Group L] (hL : commutator
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center L) q'
     have h2 : MulAut.conj x = a :=
       PerfectAutomorphisms.centerQuotientHom_injective L
-        ((OuterAutomorphisms.centerQuotient_conj x).trans hq')
+        ((PerfectAutomorphisms.centerQuotientHom_conj x).trans hq')
     rw [mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← h2]
     exact ⟨x, rfl⟩
   have hL' : IsMulCommutative (OuterAutomorphisms.Outer L) :=

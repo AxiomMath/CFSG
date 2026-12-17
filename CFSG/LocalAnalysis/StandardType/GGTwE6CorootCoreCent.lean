@@ -34,7 +34,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -43,9 +42,8 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib
 
 public section
 
@@ -69,7 +67,7 @@ theorem coe_not_mem_range_scalar {B : SL2 k} (hB : B ≠ 1) :
     have h := B.2
     rw [← hc, Matrix.det_fin_two] at h
     simpa [Matrix.scalar_apply] using h
-  have hc1 : c = 1 := F4Pilot.eq_one_of_sq_eq_one_of_charTwo (by rw [sq]; exact hdet)
+  have hc1 : c = 1 := gmb_eq_one_of_sq_eq_one (by rw [sq]; exact hdet)
   refine Subtype.ext ?_
   rw [← hc, hc1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
@@ -134,9 +132,9 @@ theorem centralizer_pow_inf_eq (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     have e : (P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k K) A * P⁻¹⁻¹) ^ m =
         P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k K) A ^ m * P⁻¹⁻¹ := conj_pow
     rw [inv_inv] at e
-    rw [← F4Pilot.HSL_pow, ← hP, map_pow, e]
+    rw [← RankThree.PartOne.KEXC.HSL_pow_eq, ← hP, map_pow, e]
   have hlm1 : l ^ m ≠ 1 := fun h => hAm1 (hρinj (by
-    have e1 : (HSL (1 : Kˣ) : SL2 K) = 1 := by rw [← pow_zero l, ← F4Pilot.HSL_pow, pow_zero]
+    have e1 : (HSL (1 : Kˣ) : SL2 K) = 1 := by rw [← pow_zero l, ← RankThree.PartOne.KEXC.HSL_pow_eq, pow_zero]
     rw [h, e1] at hPm
     have e2 : Matrix.SpecialLinearGroup.map (algebraMap k K) (A ^ m) = 1 := by
       calc _ = P * (P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k K) (A ^ m) * P) * P⁻¹ := by
@@ -301,8 +299,8 @@ theorem map_component_eq_su6Levi_of_conj_thetaSL2_pow
       simpa only [hφx, commute_iff_eq] using h
   have hcomp : CFSG.Open.IsComponentOf (L.map φ.toMonoidHom)
       (Subgroup.centralizer ({φ x} : Set (twistedE6RootGroup K σ))) := by
-    have h := CFSG.isComponentOf_map_mulEquiv φ hL
-    rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton] at h
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map φ hL
+    rwa [Walter.map_centralizer_singleton_mulEquiv] at h
   have hcenD : Subgroup.centralizer ({φ x} : Set (twistedE6RootGroup K σ)) =
       (zpowers (ρ B)).subgroupOf (twistedE6RootGroup K σ) ⊔
         (su6Levi σ.toRingHom).subgroupOf (twistedE6RootGroup K σ) := by
@@ -314,7 +312,7 @@ theorem map_component_eq_su6Levi_of_conj_thetaSL2_pow
   have hXD : (zpowers (ρ B)).subgroupOf (twistedE6RootGroup K σ) ≤
       Subgroup.centralizer ((su6Levi σ.toRingHom).subgroupOf
         (twistedE6RootGroup K σ) : Set (twistedE6RootGroup K σ)) :=
-    subgroupOf_le_centralizer_subgroupOf hXcentral
+    FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hXcentral
   have hXcyc : IsCyclic ((zpowers (ρ B)).subgroupOf (twistedE6RootGroup K σ)) := by
     have := Subgroup.isCyclic_zpowers (ρ B)
     exact isCyclic_of_surjective (subgroupOfEquivOfLe hXC).symm (MulEquiv.surjective _)

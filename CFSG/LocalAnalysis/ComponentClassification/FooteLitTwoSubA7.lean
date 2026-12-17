@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5A7
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,7 +21,7 @@ theorem twoSub_a7 {Y : Type} [Group Y] [Finite Y] (e : Y ≃* A7)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Φ : MulAut Y ≃* Perm (Fin 7) := (MulAut.congr e).trans autPerm with hΦ
   have hΦconj : ∀ y : Y, Φ (MulAut.conj y) = ((e y : A7) : Perm (Fin 7)) := fun y => by
-    rw [hΦ, MulEquiv.trans_apply, Aut5.congr_conj, autPerm_conj]
+    rw [hΦ, MulEquiv.trans_apply, congr_conj', autPerm_conj]
   set R₇ : Sylow 2 A7 := Sylow.mapSurjective (f := e.toMonoidHom) e.surjective R with hR₇def
   have hR₇ : (R₇ : Subgroup A7) = (R : Subgroup Y).map e.toMonoidHom :=
     Sylow.coe_mapSurjective _ _
@@ -137,7 +138,7 @@ theorem twoSub_a7 {Y : Type} [Group Y] [Finite Y] (e : Y ≃* A7)
         rw [coe_apply]
         have h2 : autPerm (MulAut.congr e β) = t := hβt
         rw [h2, ← htR _ hr₇, mul_inv_cancel_right]
-      rw [Aut5.congr_apply_apply, MulEquiv.symm_apply_apply] at h1
+      rw [szT_congr_apply, MulEquiv.symm_apply_apply] at h1
       exact h1
 
 end CFSG.ComponentClassification.FooteLit.TwoSub

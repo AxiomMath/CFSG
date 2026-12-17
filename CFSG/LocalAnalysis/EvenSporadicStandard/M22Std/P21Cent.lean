@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21A6
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

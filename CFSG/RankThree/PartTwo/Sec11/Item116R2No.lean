@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116H3R2
 public import CFSG.RankThree.PartTwo.Sec11.DataExistsR
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2NoGroup
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2NoSylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem false_of_R2 (h45 : Sec4.Item4_5) (h113 : Item113)
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       exact h.isSylowOf_top.of_le hRW le_top
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    obtain ⟨g, hgW, hgR⟩ := exists_conj_mem_of_isSylowOf hSyl
+    obtain ⟨g, hgW, hgR⟩ := LocalAnalysis.RankThreeUC.S15.kSecLift_exists_conj_mem hSyl
       (Subgroup.pow_mem _ hwW j) ⟨k, hk⟩
     by_contra hcon
     push Not at hcon
@@ -136,7 +137,7 @@ theorem false_of_R2 (h45 : Sec4.Item4_5) (h113 : Item113)
   obtain ⟨k, hkK, hkn⟩ := exists_mem_normalizer_of_isSylowOf hSylK
     (normalizer_le_normalizer_K0 hWB hζ.mem)
   have hkB : ∀ b ∈ Subgroup.closure ({c, d} : Set G), k⁻¹ * b * k = b := fun b hb =>
-    conj_inv_eq_of_conj_eq (hkK.2.1 b hb)
+    conj_inv_of_cent (hkK.2.1 b hb)
   have hnb : ∀ b ∈ Subgroup.closure ({c, d} : Set G),
       (k⁻¹ * ζ) * b * (k⁻¹ * ζ)⁻¹ = ζ * b * ζ⁻¹ := by
     intro b hb

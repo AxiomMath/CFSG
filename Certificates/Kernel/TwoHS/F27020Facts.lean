@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.TwoHS.F27020Q
 public import Certificates.Kernel.TwoHS.HarGlue
 public import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -34,28 +35,23 @@ theorem sel16_eq (f : Fin 16 → Nat) : sel16 (f 0) (f 1) (f 2) (f 3) (f 4) (f 5
 
 theorem bind2_eq (f : Fin 2 → Nat) (k : (Fin 2 → Nat) → Bool) : bind2 f k = k f := by
   unfold bind2
-  simp only [CFSG.KS.PEnum.strictB_app']
+  simp only [KC.C690.gcSB]
   rw [sel2_eq]
 
 theorem bind6_eq (f : Fin 6 → Nat) (k : (Fin 6 → Nat) → Bool) : bind6 f k = k f := by
   unfold bind6
-  simp only [CFSG.KS.PEnum.strictB_app']
+  simp only [KC.C690.gcSB]
   rw [sel6_eq]
 
 theorem bind4_eq (f : Fin 4 → Nat) (k : (Fin 4 → Nat) → Bool) : bind4 f k = k f := by
   unfold bind4
-  simp only [CFSG.KS.PEnum.strictB_app']
+  simp only [KC.C690.gcSB]
   rw [sel4_eq]
 
 theorem bind16_eq (f : Fin 16 → Nat) (k : (Fin 16 → Nat) → Bool) : bind16 f k = k f := by
   unfold bind16
-  simp only [CFSG.KS.PEnum.strictB_app']
+  simp only [KC.C690.gcSB]
   rw [sel16_eq]
-
-theorem ofFn_get {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) (j : Fin n) :
-    (Array.ofFn f)[j.val]! = f j := by
-  rw [getElem!_pos (Array.ofFn f) j.val (by simp)]
-  simp
 
 theorem prod_foldG {n w : Nat} {E : Fin 4 → Nat} {Et : Fin 4 → Table}
     (hE : ∀ l, Et l = tabT (unpack n w (E l)) ∧ canonK n w (mask w) (n * w) (E l) = true)
@@ -86,7 +82,7 @@ theorem rho_lt (i : Fin 4) : [5, 12, 21, 34].getD i.val 0 < 43 := by
   fin_cases i <;> decide
 
 theorem rho_parts (i : Fin 4) : hfxRho i = tabT (unpack 3850 12 (fxR i)) ∧ C3 (fxR i) :=
-  ⟨CFSG.KD.HS3850.cent_tab (rho_lt i), CFSG.KD.HS3850.cent_cn (rho_lt i)⟩
+  ⟨LQT.TB.cent_tab (rho_lt i), CFSG.KD.HS3850.cent_cn (rho_lt i)⟩
 
 @[expose] noncomputable def Tk (i : Fin 4) (j : Fin 6) : Nat := EVK HYF HYF (hfxW i j)
 
@@ -99,7 +95,7 @@ theorem rho_parts (i : Fin 4) : hfxRho i = tabT (unpack 3850 12 (fxR i)) ∧ C3 
 theorem ck_eq (i : Fin 4) :
     ck27020Q i = ckBodyQ idK (Tk i) (Ak i) (Ek i) (Fk i) (fun m => prodK (Ek i) m.val) := by
   unfold ck27020Q
-  rw [CFSG.KS.PEnum.strictB_app', bind6_eq, bind6_eq, bind4_eq, bind4_eq, bind16_eq]
+  rw [KC.C690.gcSB, bind6_eq, bind6_eq, bind4_eq, bind4_eq, bind16_eq]
   rfl
 
 theorem inv_of_sq_gen {n w nw p : Nat} (hp : CFSG.KS.Prim.canonK n w (CFSG.KS.mask w) nw p = true)
@@ -109,7 +105,7 @@ theorem inv_of_sq_gen {n w nw p : Nat} (hp : CFSG.KS.Prim.canonK n w (CFSG.KS.ma
   unfold CFSG.KS.Prim.invEqK CFSG.KC.Enum.permOK
   simp only [bAnd_iff]
   refine ⟨by simpa using h0, by simpa using h0, CFSG.KS.PackFld.allN_of_forall fun i hi => ?_⟩
-  rw [CFSG.KS.PEnum.strictB_app']
+  rw [KC.C690.gcSB]
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq]
   refine ⟨hlt i hi, ?_⟩
   rw [← CFSG.KS.PF.pg_pcomp (by omega) hi, h]
@@ -123,7 +119,7 @@ theorem ckR_of (h : ck27020R = true) :
     (∀ j, inv3 (XK j) (XK j) = true) ∧ ∀ i, ck3Body i XK (fxR i) = true := by
   unfold ck27020R at h
   rw [bind2_eq, bind2_eq, bind6_eq] at h
-  simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff, List.all_eq_true] at h
+  simp only [KC.C690.gcSB, bAnd_iff, List.all_eq_true] at h
   exact ⟨fun j => h.1 j (List.mem_finRange j), fun i => h.2 i (List.mem_finRange i)⟩
 
 theorem comm_of {E : Fin 4 → Nat}

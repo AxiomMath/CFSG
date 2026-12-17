@@ -25,7 +25,7 @@ theorem exists_conj_le_sylow (T T' : Sylow p G) {S : Subgroup G} (hST : S ≤ T)
     have h1 := hS _ ha _ hg'
     rw [SetLike.mem_coe, mem_conjSub]
     simpa [mul_assoc] using h1
-  refine ⟨y, hy ▸ conjSub_mono hST, hcl, fun u hu g hgu => ?_⟩
+  refine ⟨y, hy ▸ G310.conjSub_mono hST, hcl, fun u hu g hgu => ?_⟩
   have h1 : ((g * y)⁻¹)⁻¹ * (y⁻¹ * (g⁻¹ * u * g) * y) * (g * y)⁻¹ ∈ (T' : Subgroup G) := by
     simpa [mul_assoc] using hu
   have h2 := hcl _ (conj_mem_conjSub hgu) _ h1

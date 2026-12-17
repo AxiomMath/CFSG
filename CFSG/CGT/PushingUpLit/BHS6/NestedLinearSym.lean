@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.NestedSym
 public import CFSG.CGT.PushingUpLit.BHS6.NestedSix
 public import CFSG.CGT.PushingUpLit.BHS6.NestedTransvection
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -32,7 +34,7 @@ theorem exists_psi_conj [Group Γ] {E B W : Subgroup Γ} {S : Type*} [Group S]
   have hbW : b ∈ Subgroup.normalizer (W : Set Γ) := hBW hb
   have hcb : conjAct W ⟨b, hbW⟩ ∈ autOn B W := mem_autOn_iff.mpr ⟨⟨b, hbW⟩, hb, rfl⟩
   have hbN : conjAct W ⟨b, hbW⟩ ∈ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hBW hBE hcb
+    H13.Ch9.autOn_le_normalizer hBW hBE hcb
   have hgNE : g ∈ Subgroup.normalizer (E : Set Γ) := Subgroup.le_normalizer hgE
   have hyE : g * b * g⁻¹ ∈ Subgroup.normalizer (E : Set Γ) :=
     (Subgroup.normalizer _).mul_mem ((Subgroup.normalizer _).mul_mem hgNE (hBE hb))
@@ -68,12 +70,12 @@ theorem false_of_linear_le_symm (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : Is
   obtain ⟨s, hs, hFs⟩ := hF'
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hS' : IsSylowTwoOf (A1b.conjSub s T) G := isSylowTwoOf_conjSub_of_mem hT' hs
-  have hS : IsSylowOf 2 (A1b.conjSub s T) G := isSylowOf_of_isSylowTwoOf hS'
+  have hS : IsSylowOf 2 (A1b.conjSub s T) G := AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hS'
   have hcharF : CharTwo F := charTwo_of_isBTBlock hG hS hFs
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hFW : F ≤ Subgroup.normalizer (W : Set Γ) := hFE.trans hEW
   obtain ⟨D, ψ, hψβ, hβbij, hψbij, -, -, k₀, hk₀1, -, hswap, -, -⟩ :=
     block_structure_symm hG hT hE hm hn hWdef hWe
@@ -164,7 +166,7 @@ theorem false_of_linear_le_symm (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : Is
     rw [← hψ' ⟨conjAct W ⟨z, hzW⟩, hzN⟩ ⟨w, hwW⟩] at h2
     have h3 := (memP _).1 h2
     have e : (((conjAct W ⟨z, hzW⟩ : MulAut ↥W) ⟨w, hwW⟩ : ↥W) : Γ) = z * w * z⁻¹ :=
-      conjAct_apply' W ⟨z, hzW⟩ ⟨w, hwW⟩
+      AutOn.coe_conjAct_apply W ⟨z, hzW⟩ ⟨w, hwW⟩
     rwa [e] at h3
   have hnormW'' : baum (A1b.conjSub g T) ≤ Subgroup.normalizer (pCoreOf 2 F : Set Γ) :=
     fun z hz => by
@@ -204,7 +206,7 @@ theorem false_of_linear_le_symm (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : Is
   have hbf : ∀ w ∈ pCoreOf 2 F, bS * w * bS⁻¹ = (f' : Γ) * w * (f' : Γ)⁻¹ := by
     intro w hw
     have h1 := congrArg (fun φ : MulAut ↥(pCoreOf 2 F) => ((φ ⟨w, hw⟩ : ↥(pCoreOf 2 F)) : Γ)) hf'
-    simp only [conjAct_apply'] at h1
+    simp only [AutOn.coe_conjAct_apply] at h1
     exact h1.symm
   have hβz : ∀ v : ↥W, βe ((conjAct W ⟨y₀, hyW⟩ : MulAut ↥W) v) =
       coreAct (2 * m + 1) (Equiv.swap a b) (βe v) := fun v => by
@@ -257,7 +259,7 @@ theorem false_of_linear_le_symm (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : Is
   have hcoe : ∀ v : ↥W, (((conjAct W ⟨y₀, hyW⟩ : MulAut ↥W) v * v⁻¹ : ↥W) : Γ) =
       ⁅y₀, (v : Γ)⁆ := fun v => by
     show (((conjAct W ⟨y₀, hyW⟩ : MulAut ↥W) v : ↥W) : Γ) * (v : Γ)⁻¹ = _
-    rw [conjAct_apply', commutatorElement_def]
+    rw [AutOn.coe_conjAct_apply, commutatorElement_def]
   have hy₀comm : ∀ w ∈ W, ⁅y₀, w⁆ = 1 ∨ ⁅y₀, w⁆ = (κ₀ : Γ) := by
     intro w hw
     rcases hκall ⟨w, hw⟩ with h | h
@@ -280,7 +282,7 @@ theorem false_of_linear_le_symm (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : Is
   have hw₁ : n⁻¹ * (w₀ : Γ) * n ∈ pCoreOf 2 F := by
     have := (Subgroup.mem_normalizer_iff.mp hninv (w₀ : Γ)).mp hw₀W'
     simpa using this
-  refine false_of_transvection hk2 hnatF (le_normalizer_pCoreOf_self F) hf'F
+  refine false_of_transvection hk2 hnatF (AGLEmbeddingD2.le_normalizer_twoCore F) hf'F
     (c := n⁻¹ * (κ₀ : Γ) * n) ?_ ?_ ?_ ?_
   · have := (Subgroup.mem_normalizer_iff.mp hninv (κ₀ : Γ)).mp hκW'
     simpa using this

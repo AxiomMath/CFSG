@@ -66,6 +66,9 @@ public import CFSG.Timmesfeld.ARS.Sec12Center
 public import CFSG.Timmesfeld.ARS.Sec13Closed
 public import CFSG.Timmesfeld.ARS.Sec13Maximal
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -154,7 +157,7 @@ theorem exists_mul_of_not_mem {z₁ z₂ t₁ t₂ t₃ : G}
     rw [hsup]
     exact le_sup_right
   rw [hsup] at hc
-  obtain ⟨a, ha, b, hb, rfl⟩ := ModelFacts.Orth15.InnerL4.mem_sup_of_comm
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm
     (fun a ha b hb => comm_of_mem_elemAbelian hA (hle₁ ha) (hle₂ hb)) hc
   have hs2 : t₁ * t₂ * t₃ * (t₁ * t₂ * t₃) = 1 := by
     rw [← pow_two]
@@ -195,9 +198,9 @@ theorem hyp51At_sOn {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have hΩ : HypOmegaMod p f (𝒞 K) :=
     Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f) G hS.nonabelian
       hS.odd hS.five K z hS.member hS.below
-  have hz₁c := isCentralInvolution_of_isClassicalMember hA.cls₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hA.cls₂
-  have hz₃c := isCentralInvolution_of_isClassicalMember hA.cls₃
+  have hz₁c := IsClassicalMember.isCentralInvolution hA.cls₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hA.cls₂
+  have hz₃c := IsClassicalMember.isCentralInvolution hA.cls₃
   have hct : Commute t₁ t₂ := hA.ct₁₂
   have hcomm12 : z₁ * z₂ = z₂ * z₁ := by
     rw [← hA.sq₁, ← hA.sq₂]
@@ -230,7 +233,7 @@ theorem hyp51At_sOn {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have hsec₂ : IsSectionMember p f (Subgroup.centralizer ({t₁ * t₂ * t₃} : Set G)) L₂ z₂ :=
     hst ▸ hV₂.sec
   have hs := S.secData_sFamily hV₁.sec hsec₂
-  obtain ⟨D⟩ := hs.nonempty_lieSystem hS.below (Vertex.not_subset_center hS.nonabelian hs1)
+  obtain ⟨D⟩ := hs.nonempty_lieSystem hS.below (not_subset_center_of_ne_one hS.nonabelian hs1)
   have key : ∀ L : Subgroup (OddQuot (t₁ * t₂ * t₃)), CFSG.IsComponent L →
       MovedByAll (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) (t₁ * t₂ * t₃) L →
       ∃ (j₀ : Fin D.card) (R₁ R₂ : Subgroup (compModel D j₀).K),
@@ -256,8 +259,8 @@ theorem axisHyp51S_on {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     Hyp51At (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) c := by
   have h0 := hyp51At_sOn p f hS hpsp hα hA
   obtain ⟨d, hd, rfl⟩ := S5.exists_mul_of_not_mem hA.elem hc hcZ
-  have hz₁c := isCentralInvolution_of_isClassicalMember hA.cls₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hA.cls₂
+  have hz₁c := IsClassicalMember.isCentralInvolution hA.cls₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hA.cls₂
   have hct : Commute t₁ t₂ := hA.ct₁₂
   have hcomm12 : z₁ * z₂ = z₂ * z₁ := by
     rw [← hA.sq₁, ← hA.sq₂]

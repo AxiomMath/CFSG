@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelClassGroups
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelFunctional
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem opposite_mem_class_of_three_le {n : ℕ} (hn : 3 ≤ n)
   have hτV : τ ∈ Subgroup.normalizer (V : Set G) := hh.M_le_normalizer hτM
   have hτQ : τ ∈ Subgroup.normalizer (Q : Set G) := hh.M_le_normalizer_Q hτM
   have hτ : ∀ y ∈ Q, τ⁻¹ * y * τ ∈ Q := fun y hy => (mem_iff_conj_inv_of_normalizer hτQ y).mp hy
-  have hτ' : ∀ y ∈ Q, τ * y * τ⁻¹ ∈ Q := fun y hy => (mem_iff_conj_of_normalizer hτQ y).mp hy
+  have hτ' : ∀ y ∈ Q, τ * y * τ⁻¹ ∈ Q := fun y hy => (conclC_conj_mem hτQ y).mp hy
   have hKcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn0
   have hpow3 : 2 ^ 3 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have ha0 : a ≠ 0 := by
@@ -147,7 +148,7 @@ theorem opposite_mem_class_of_three_le {n : ℕ} (hn : 3 ≤ n)
   have hW : Wsp D.γ Q (Q₀ : Set G) ≠ ⊥ := by
     have hU₂ne : conjSubgroup g₂ V ≠ ⊥ := by
       intro h
-      have h1 := card_conjSubgroup g₂ V
+      have h1 := natCard_conjSubgroup g₂ V
       rw [h] at h1
       have h4 := H.q4
       simp at h1

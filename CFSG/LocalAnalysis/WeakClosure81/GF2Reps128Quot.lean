@@ -12,16 +12,6 @@ open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.PartTwo Subgroup
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem iSup_conjSet_eq_biSup_conj (L Y : Subgroup (MulAut W)) :
-    (⨆ X ∈ conjSet L Y, X) = ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom := by
-  apply le_antisymm
-  · refine iSup₂_le fun X hX => ?_
-    obtain ⟨n, hn, rfl⟩ := hX
-    exact le_iSup₂_of_le n hn le_rfl
-  · refine iSup₂_le fun φ hφ => ?_
-    exact le_iSup₂_of_le (L.map (MulAut.conj φ).toMonoidHom) ⟨φ, hφ, rfl⟩ le_rfl
-
-omit [Finite W] in
 theorem conj_mem_biSup_conj {Y L : Subgroup (MulAut W)} {y : MulAut W} (hy : y ∈ Y)
     {h : MulAut W} (hh : h ∈ ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom) :
     y * h * y⁻¹ ∈ ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom := by
@@ -45,7 +35,7 @@ theorem h_facts {Y L H : Subgroup (MulAut W)} (hL : IsComponentOf L Y)
     H = ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom ∧ L ≤ H ∧ H ≤ Y ∧
       (∀ y ∈ Y, ∀ h ∈ H, y * h * y⁻¹ ∈ H) ∧ (H.subgroupOf Y).Normal ∧ H ≠ ⊥ := by
   have h1 : H = ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom := by
-    rw [hH, iSup_conjSet_eq_biSup_conj]
+    rw [hH, Inputs1719.Thm14_5.iSup_conjSet_eq]
   have hLH : L ≤ H := le_of_eq_biSup_conj h1
   have hHY : H ≤ Y :=
     biSup_conj_le_of_normal h1 (fun y hy m hm => Y.mul_mem (Y.mul_mem hy hm) (Y.inv_mem hy)) hL.1
@@ -75,14 +65,6 @@ theorem commV_eq_top (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (MulAut W)}
   have hI' : commSub I H = I := hI.1
   rw [← hI', commV_eq_commSub]
   exact commSub_mono le_top le_rfl
-
-omit [Finite W] in
-theorem le_stabSub_fixV {Y H : Subgroup (MulAut W)} (hn : ∀ y ∈ Y, ∀ h ∈ H, y * h * y⁻¹ ∈ H) :
-    Y ≤ stabSub (fixV H) := by
-  intro y hy u
-  refine ⟨fun hu => ?_, fun hu => stableUnder_fixV hn y hy u hu⟩
-  have h := stableUnder_fixV hn y⁻¹ (Y.inv_mem hy) (y u) hu
-  simpa using h
 
 omit [Finite W] in
 theorem conj_mem_centQuot {C : Subgroup W} {g k : MulAut W} (hg : ∀ c ∈ C, g c ∈ C)
@@ -168,19 +150,5 @@ theorem eq_one_of_mem_fixV_quot (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (M
   refine MulEquiv.ext fun w => ?_
   have := hfix w (by rw [htop]; trivial)
   simpa using this
-
-theorem zpow_apply_eq_self {M : Type*} [Group M] {f : MulAut M} {x : M} (h : f x = x) :
-    ∀ k : ℤ, (f ^ k) x = x := by
-  have hpos : ∀ n : ℕ, (f ^ n) x = x := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-  intro k
-  rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
-  · simpa using hpos n
-  · rw [zpow_neg, zpow_natCast]
-    calc (f ^ n)⁻¹ x = (f ^ n)⁻¹ ((f ^ n) x) := by rw [hpos n]
-      _ = x := by simp
 
 end CFSG.LocalAnalysis.WeakClosure81

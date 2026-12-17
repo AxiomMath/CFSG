@@ -11,17 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem elemAbelian_comm {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have : IsMulCommutative E := hE.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) (⟨b, hb⟩ : E))
-
-omit [Finite G] in
-private theorem elemAbelian_inv {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) {a : G}
-    (ha : a ∈ E) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hE.2 a ha)
-
 private theorem four_le_card_inf_centralizer_of_card_eight {E : Subgroup G}
     (hE : CFSG.Open.IsElemAbelian 2 E) (hcard : Nat.card E = 8) {v : G}
     (hnorm : ∀ e ∈ E, v * e * v⁻¹ ∈ E) (hv2 : v * v = 1) :
@@ -38,7 +27,7 @@ private theorem four_le_card_inf_centralizer_of_card_eight {E : Subgroup G}
       map_mul' := fun s t => Subtype.ext (by
         change (s : G) * t * (v * ((s : G) * t) * v) =
           (s : G) * (v * s * v) * (t * (v * t * v))
-        have hc := elemAbelian_comm hE t.2 (hvE s s.2)
+        have hc := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE t.2 (hvE s s.2)
         have h1 : v * ((s : G) * t) * v = (v * s * v) * (v * t * v) := by
           calc v * ((s : G) * t) * v = v * s * (v * v) * t * v := by rw [hvv]; group
             _ = (v * s * v) * (v * t * v) := by group
@@ -57,13 +46,13 @@ private theorem four_le_card_inf_centralizer_of_card_eight {E : Subgroup G}
     have h1 : (e : G) * (v * e * v) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp he)
     rw [Subgroup.mem_subgroupOf]
     apply hmemF
-    rw [eq_inv_of_mul_eq_one_right h1, elemAbelian_inv hE e.2]
+    rw [eq_inv_of_mul_eq_one_right h1, Omega.local_u_inv hE e.2]
   have hrange : φ.range ≤ F.subgroupOf E := by
     rintro _ ⟨e, rfl⟩
     rw [Subgroup.mem_subgroupOf]
     apply hmemF
     change v * ((e : G) * (v * e * v)) * v = (e : G) * (v * e * v)
-    have hc := elemAbelian_comm hE e.2 (hvE e e.2)
+    have hc := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE e.2 (hvE e e.2)
     calc v * ((e : G) * (v * e * v)) * v = v * ((v * e * v) * e) * v := by rw [hc]
       _ = (v * v) * e * v * e * v := by group
       _ = e * v * e * v := by rw [hvv, one_mul]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.O62Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -84,11 +85,6 @@ theorem vec_act (m v : ℕ) : vec (act m v) = (mat m).mulVec (vec v) := by
   norm_num
   ring
 
-theorem testBit_pack_step {c r : ℕ} (hc : c < 64) (k : ℕ) :
-    (c + 64 * r).testBit k = if k < 6 then c.testBit k else r.testBit (k - 6) := by
-  rw [show c + 64 * r = 2 ^ 6 * r + c by ring]
-  exact Nat.testBit_two_pow_mul_add r (by simpa using hc) k
-
 theorem pack_lt {c₀ c₁ c₂ c₃ c₄ c₅ : ℕ} (h₀ : c₀ < 64) (h₁ : c₁ < 64) (h₂ : c₂ < 64)
     (h₃ : c₃ < 64) (h₄ : c₄ < 64) (h₅ : c₅ < 64) : pack c₀ c₁ c₂ c₃ c₄ c₅ < 2 ^ 36 := by
   unfold pack
@@ -99,10 +95,6 @@ theorem mul_lt (a b : ℕ) : mul a b < 2 ^ 36 :=
   mul_eq a b ▸ pack_lt (act_lt _ _) (act_lt _ _) (act_lt _ _) (act_lt _ _) (act_lt _ _) (act_lt _ _)
 
 theorem one_lt : one < 2 ^ 36 := by decide
-
-theorem testBit_step_lt {c r : ℕ} (hc : c < 64) {k : ℕ} (hk : k < 6) :
-    (c + 64 * r).testBit k = c.testBit k := by
-  rw [testBit_pack_step hc, ite_eq_left hk]
 
 theorem testBit_step_ge {c r : ℕ} (hc : c < 64) (k : ℕ) :
     (c + 64 * r).testBit (k + 6) = r.testBit k := by
@@ -207,3 +199,99 @@ theorem HasCode.eq_of_equiv {g h : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hg : Has
 end Code
 
 end CFSG.LargeExtraspecial.O62
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LargeExtraspecial.O62
+open CFSG.LargeExtraspecial.O62.Code
+
+public theorem s16c1cE_vec_inj {n m : ℕ} (hn : n < 64) (hm : m < 64) (h : vec n = vec m) :
+    n = m := by
+  have hall : ∀ a b : Fin 64, vec (a : ℕ) = vec (b : ℕ) → a = b := by decide +kernel
+  have := hall ⟨n, hn⟩ ⟨m, hm⟩ h
+  simpa using congrArg Fin.val this
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.KC.Misc.O62
+open CFSG.LargeExtraspecial.O62
+
+public theorem cmul_assoc (a b c : ℕ) :
+    Code.mul (Code.mul a b) c = Code.mul a (Code.mul b c) :=
+  Code.eq_of_mat_eq (Code.mul_lt _ _) (Code.mul_lt _ _)
+    (by simp only [Code.mat_mul, Matrix.mul_assoc])
+
+end CFSG.KC.Misc.O62
+
+namespace CFSG.KC.Misc.O62
+open CFSG.LargeExtraspecial.O62
+
+public theorem one_cmul {a : ℕ} (ha : a < 2 ^ 36) : Code.mul Code.one a = a :=
+  Code.eq_of_mat_eq (Code.mul_lt _ _) ha
+    (by rw [Code.mat_mul, Code.mat_one, Matrix.one_mul])
+
+end CFSG.KC.Misc.O62
+
+namespace CFSG.KC.Misc.O62
+open CFSG.LargeExtraspecial.O62
+
+public theorem cmul_one {a : ℕ} (ha : a < 2 ^ 36) : Code.mul a Code.one = a :=
+  Code.eq_of_mat_eq (Code.mul_lt _ _) ha
+    (by rw [Code.mat_mul, Code.mat_one, Matrix.mul_one])
+
+end CFSG.KC.Misc.O62
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem exists_code (g : V₀ ≃ₗ[ZMod 2] V₀) :
+    ∃ m < 2 ^ 36, Code.HasCode (g : V₀ →ₗ[ZMod 2] V₀) m := by
+  have hcard : Fintype.card (Fin (2 ^ 36)) =
+      Fintype.card (Matrix (Fin 6) (Fin 6) (ZMod 2)) := by
+    rw [Fintype.card_fin, ← Nat.card_eq_fintype_card, Matrix.card_matrix]
+    simp
+  have hinj : Function.Injective (fun m : Fin (2 ^ 36) => Code.mat (m : ℕ)) := by
+    intro a b hab
+    exact Fin.ext (Code.eq_of_mat_eq a.isLt b.isLt hab)
+  obtain ⟨m, hm⟩ := Function.Injective.surjective_of_finite (Fintype.equivOfCardEq hcard) hinj
+    (LinearMap.toMatrix' (g : V₀ →ₗ[ZMod 2] V₀))
+  exact ⟨m, m.isLt, hm.symm⟩
+
+end CFSG.GF2Type.Smith1979W3.Cert690
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem apply_vec_of_hasCode {g : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ}
+    (hg : Code.HasCode (g : V₀ →ₗ[ZMod 2] V₀) m) (n : ℕ) :
+    g (Code.vec n) = Code.vec (Code.act m n) := by
+  calc g (Code.vec n) =
+        (LinearMap.toMatrix' (g : V₀ →ₗ[ZMod 2] V₀)).mulVec (Code.vec n) :=
+        (LinearMap.toMatrix'_mulVec _ _).symm
+    _ = (Code.mat m).mulVec (Code.vec n) := by rw [hg]
+    _ = Code.vec (Code.act m n) := (Code.vec_act m n).symm
+
+end CFSG.GF2Type.Smith1979W3.Cert690
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem vec_xor (a b : ℕ) : Code.vec (a ^^^ b) = Code.vec a + Code.vec b := by
+  funext i
+  simp only [Code.vec, Pi.add_apply, Code.bitZ_xor]
+
+end CFSG.GF2Type.Smith1979W3.Cert690
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero : Code.vec 0 = 0 := by
+  funext i
+  simp [Code.vec, Code.bitZ]
+
+end CFSG.GF2Type.Smith1979W3.Cert690

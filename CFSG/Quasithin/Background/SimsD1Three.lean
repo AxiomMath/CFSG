@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3yChain
 public import CFSG.Quasithin.Vol2.Ch3xD15
 public import CFSG.Quasithin.Background.SimsD1Two
 public import CFSG.Quasithin.Background.SimsD1Bridge
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -53,14 +55,6 @@ theorem secFix_eq_centralizerMod (A N L : Subgroup G) : secFix A N L = centraliz
 
 variable [Finite G] {G₁ G₂ T V M₂ : Subgroup G}
 
-theorem twoPrimeResidual_eq_of_normal_sylow {Y S : Subgroup G} (hS : IsSylowTwoOf S Y)
-    (hn : Y ≤ Subgroup.normalizer (S : Set G)) : S = twoPrimeResidual Y := by
-  obtain ⟨hSY, hS2, hSodd⟩ := hS
-  apply le_antisymm
-  · exact le_iInf fun N => le_iInf fun hN =>
-      B6.le_of_isPGroup_of_odd_relIndex hSY hS2 hN.1 hN.2.1 hN.2.2
-  · exact iInf₂_le S ⟨hSY, hn, hSodd⟩
-
 theorem pCoreOf_inf_centralizer_eq (h : D11Hyp G₁ G₂ T V M₂)
     (hnff : ¬ IsFFInt G₁ V h.reduced.2.2.1) :
     pCoreOf 2 G₂ ⊓ Subgroup.centralizer (conjClosure V G₂ : Set G) =
@@ -75,7 +69,7 @@ theorem pCoreOf_inf_centralizer_eq (h : D11Hyp G₁ G₂ T V M₂)
   have hK : ¬ twoResidual G₂ ≤ C := by
     intro hle
     apply D15Proof.commutator_ne_bot h
-    rw [← F6.twoResidual_eq_oTwoUpper, eq_bot_iff]
+    rw [← H13.twoResidual_eq_oTwoUpper_bridge, eq_bot_iff]
     rw [Subgroup.commutator_le]
     intro u hu p hp
     have hpC := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (hle hp)).2
@@ -86,7 +80,7 @@ theorem pCoreOf_inf_centralizer_eq (h : D11Hyp G₁ G₂ T V M₂)
   have hR₂C : pCoreOf 2 G₂ ⊓ C = pCoreOf 2 G₂ ⊓ Subgroup.centralizer (U : Set G) := by
     rw [hCdef, ← inf_assoc, inf_eq_left.mpr (pCoreOf_le 2 G₂)]
   rw [← hR₂C]
-  refine twoPrimeResidual_eq_of_normal_sylow hSyl ?_
+  refine RonanE211.twoPrimeResidual_eq_of_normal_sylow hSyl ?_
   intro c hc
   exact Subgroup.inf_normalizer_le_normalizer_inf
     ⟨le_normalizer_pCoreOf 2 G₂ hc.1, Subgroup.le_normalizer hc⟩
@@ -141,7 +135,7 @@ theorem three_eq (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.red
   have hG₂R₂ : G₂ ≤ Subgroup.normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 G₂
   have hUR₂ : U ≤ R₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hUT : U ≤ T := hUR₂.trans hR₂T
   have hAT' : IsMaxElemAbelian T A :=
     (SimsD1.isMaxElemAbelian_iff_of_thompsonJ_le (h.thompsonJ_le hnff) h.pCoreOf_le_T A).mp hA

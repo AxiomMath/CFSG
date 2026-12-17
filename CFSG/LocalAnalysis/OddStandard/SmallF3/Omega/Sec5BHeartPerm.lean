@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4CombSpan
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,17 +25,9 @@ theorem sec5b_permVec_mul (σ τ : Equiv.Perm (Fin 8)) (v : Fin 8 → ZMod 2) :
 theorem sec5b_permVec_one (σ : Equiv.Perm (Fin 8)) : permVec σ (1 : Fin 8 → ZMod 2) = 1 := by
   rfl
 
-theorem sec5b_isEvenVec_zero : IsEvenVec (0 : Fin 8 → ZMod 2) := by
-  unfold IsEvenVec
-  simp
-
 theorem sec5b_isEvenVec_one : IsEvenVec (1 : Fin 8 → ZMod 2) := by
   unfold IsEvenVec
   decide +kernel
-
-theorem sec5b_isEvenVec_add {v w : Fin 8 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) :=
-  isEvenVec_add hv hw
 
 theorem sec5b_vecWeight_add_one (v : Fin 8 → ZMod 2) :
     vecWeight (v + 1) = 8 - vecWeight v := by
@@ -78,7 +72,7 @@ private lemma sec5b_exists_perm_permVec {v w : Fin 8 → ZMod 2} (h : vecWeight 
         rw [Equiv.trans_apply, Equiv.trans_apply,
           Equiv.Set.sumCompl_symm_apply_of_mem hj, Equiv.sumCongr_apply, Sum.map_inl,
           Equiv.Set.sumCompl_apply_inl]
-      rw [h1, zmod2_eq_one_of_ne_zero (e ⟨j, hj⟩).2, zmod2_eq_one_of_ne_zero hj]
+      rw [h1, zmod_two_eq_one (e ⟨j, hj⟩).2, zmod_two_eq_one hj]
     · have h1 : σ j = (e' ⟨j, hj⟩ : Fin 8) := by
         dsimp only [σ]
         rw [Equiv.trans_apply, Equiv.trans_apply,
@@ -145,10 +139,10 @@ theorem sec5b_ncard_weight_four {G : Type} (φ : (Fin 8 → ZMod 2) → G)
       by_cases hv0 : v 0 = 0
       · refine ⟨v + 1, ?_, h1 v hv.1⟩
         rw [hmemW' (v + 1)]
-        refine ⟨sec5b_isEvenVec_add hv.1 sec5b_isEvenVec_one, ?_, ?_⟩
+        refine ⟨sec5cn_isEvenVec_add hv.1 sec5b_isEvenVec_one, ?_, ?_⟩
         · rw [sec5b_vecWeight_add_one, hv.2]
         · simp [Pi.add_apply, hv0]
-      · exact ⟨v, by rw [hmemW' v]; exact ⟨hv.1, hv.2, zmod2_eq_one_of_ne_zero hv0⟩, rfl⟩
+      · exact ⟨v, by rw [hmemW' v]; exact ⟨hv.1, hv.2, zmod_two_eq_one hv0⟩, rfl⟩
     · rintro x ⟨v, hv, rfl⟩
       rw [hmemW' v] at hv
       exact ⟨v, by rw [hmemW v]; exact ⟨hv.1, hv.2.1⟩, rfl⟩

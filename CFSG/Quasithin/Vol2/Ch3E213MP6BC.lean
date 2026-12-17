@@ -13,36 +13,17 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp uElt uElt_mu
 
 variable {k : Type} [Field k]
 
-theorem natAct_inv_natAct (g : antiSp k) (x : Fin 4 → k) : natAct g⁻¹ (natAct g x) = x := by
-  rw [← natAct_mul, inv_mul_cancel, natAct_one]
-
-theorem natAct_natAct_inv (g : antiSp k) (x : Fin 4 → k) : natAct g (natAct g⁻¹ x) = x := by
-  rw [← natAct_mul, mul_inv_cancel, natAct_one]
-
 theorem spBil_natAct_conj (g w : antiSp k) (x : Fin 4 → k) :
     spBil x (natAct (g * w * g⁻¹) x) = spBil (natAct g⁻¹ x) (natAct w (natAct g⁻¹ x)) := by
-  conv_lhs => rw [← natAct_natAct_inv g x]
-  rw [natAct_mul, natAct_mul, natAct_inv_natAct, spBil_natAct]
+  conv_lhs => rw [← G41.act_act_inv g x]
+  rw [natAct_mul, natAct_mul, G41.act_inv_act, G41.bil_act]
 
 variable [CharP k 2]
-
-theorem uElt_center_mul_self (b c : k) : (uElt 0 b c 0 : antiSp k) * uElt 0 b c 0 = 1 := by
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  rw [uElt_mul]
-  refine antiSp_ext ?_
-  rw [CFSG.ComponentClassification.UnbalancedCatalog.SpChain.glMat_uElt]
-  change _ = (1 : Matrix (Fin 4) (Fin 4) k)
-  rw [← uMat_zero]
-  congr 1
-  · ring
-  · linear_combination b * h2
-  · linear_combination c * h2
-  · ring
 
 theorem spBil_natAct_uElt_center (b c : k) (x : Fin 4 → k) :
     spBil x (natAct (uElt 0 b c 0 : antiSp k) x) = c * x 3 ^ 2 := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  rw [natAct_uElt_center, spBil_apply]
+  rw [natAct_uElt_center, G41.bil_apply]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.head_cons, Matrix.tail_cons]
   linear_combination (x 0 * x 3 + x 1 * x 2 + b * x 2 * x 3) * h2
@@ -60,14 +41,14 @@ theorem spBil_eq_zero_of_swap {g : antiSp k} (hg : g * g = 1)
   have hgg : natAct g (natAct g x₁) = x₁ := by rw [← natAct_mul, hg, natAct_one]
   have e1 : spBil x₁ (natAct g x₁) = 0 := (hV₂ _).mp (h12 x₁ hx₁) x₁ hx₁
   have e2 : spBil x₂ (natAct g x₂) = 0 := by
-    rw [spBil_comm]
+    rw [G41.bil_symm]
     exact (hV₂ _).mp hx₂ _ (h21 x₂ hx₂)
   have e3 : spBil x₂ (natAct g x₁) = spBil x₁ (natAct g x₂) := by
-    rw [← spBil_natAct g x₂ (natAct g x₁), hgg, spBil_comm]
+    rw [← G41.bil_act g x₂ (natAct g x₁), hgg, G41.bil_symm]
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
   have e : spBil (x₁ + x₂) (natAct g (x₁ + x₂)) = spBil x₁ (natAct g x₁) +
       spBil x₁ (natAct g x₂) + spBil x₂ (natAct g x₁) + spBil x₂ (natAct g x₂) := by
-    rw [natAct_add]
+    rw [G41.act_add]
     simp only [map_add, LinearMap.add_apply]
     ring
   rw [e, e1, e2, e3]
@@ -110,7 +91,7 @@ theorem not_g41Dec_of_nonAlt {W W' : Subgroup (antiSp k)}
   have hmem₂ : ∀ v, v ∈ V₂ ↔ ∀ w ∈ V₁, spBil w v = 0 := fun v => by
     rw [hV₂]
     rfl
-  have hfin := LinearMap.BilinForm.finrank_add_finrank_orthogonal spBil_isRefl V₁
+  have hfin := LinearMap.BilinForm.finrank_add_finrank_orthogonal G41.bil_isRefl V₁
   rw [← hV₂, hdim, Module.finrank_fin_fun] at hfin
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq V₁ V₂
   rw [hdisj, finrank_bot, add_zero, hdim] at hsup

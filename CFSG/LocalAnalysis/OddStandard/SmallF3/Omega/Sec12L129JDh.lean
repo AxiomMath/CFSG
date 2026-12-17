@@ -61,7 +61,7 @@ theorem sec12D_elemAb (hbd : Sec10BData t L S) {P : Subgroup ↥(secM t S L ⊓ 
       have hφeq : φ (permVec (ρ y' : Equiv.Perm (Fin 5)) (vOf y)) = φ (vOf y) := by
         rw [← hact y' (vOf y) (hspec y).1, hfixy']
       have hvec : permVec (ρ y' : Equiv.Perm (Fin 5)) (vOf y) = vOf y :=
-        hinj _ _ (isEvenVec_permVec (ρ y' : Equiv.Perm (Fin 5)) (hspec y).1)
+        hinj _ _ (permVec_even (ρ y' : Equiv.Perm (Fin 5)) (hspec y).1)
           (hspec y).1 hφeq
       have hσeq : (ρ y' : Equiv.Perm (Fin 5)) = (σ : Equiv.Perm (Fin 5)) :=
         congrArg (fun z : ↥(alternatingGroup (Fin 5)) => (z : Equiv.Perm (Fin 5))) hy'σ

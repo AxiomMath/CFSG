@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25E
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25F
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -58,7 +60,7 @@ theorem lem12225N5_of
     congrArg Subtype.val (hVe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hUe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hU2 : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian hUe
+  have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem hUe
   have hUT : U ≤ (S : Subgroup G) :=
     hUO.trans (A7.pCoreOf_le_of_le_normalizer S (hTH.trans Subgroup.le_normalizer))
   obtain ⟨-, -, -, htop, -, -⟩ := h1220 G S L V hH hNE
@@ -117,7 +119,7 @@ theorem lem12225N5_of
     exact h1.1⟩
   have hVhK : CFSG.conjugate V h ≤ K := fun x hx => by
     refine ⟨hIN (hVhI hx), fun y hy => ?_⟩
-    have hxv : h * x * h⁻¹ ∈ V := BlueprintB2.mem_conjugate_iff.mp hx
+    have hxv : h * x * h⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx
     have hy' : h * y * h⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp hhY y).mp hy
     have h1 := (hVK hxv).2 _ hy'
     have h2 := (Subgroup.mem_normalizer_iff.mp (N.inv_mem hhN) _).mp h1
@@ -257,11 +259,11 @@ theorem lem12225N5_of
     · rw [Subgroup.zpowers_le]
       exact ⟨(hmemF _).mpr ⟨haA.1, hx₁a, hx₂a⟩, haA⟩
   have hBA : ∀ g ∈ B, h * g * h⁻¹ ∈ U ⊓ V := fun g hg =>
-    ⟨(Subgroup.mem_normalizer_iff.mp hhN g).mp hg.1, BlueprintB2.mem_conjugate_iff.mp hg.2⟩
+    ⟨(Subgroup.mem_normalizer_iff.mp hhN g).mp hg.1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hg.2⟩
   have hxB : ∀ x ∈ Y, ∀ g ∈ B, x * g * x⁻¹ ∈ B := by
     intro x hx g hg
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hYU hx) g).mp hg.1,
-      BlueprintB2.mem_conjugate_iff.mpr ?_⟩
+      GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     rw [hcomm x hx g hg.1]
     exact (Subgroup.mem_normalizer_iff.mp (hLV (hYLA hx).1) _).mp (hBA g hg).2
   set b : G := h⁻¹ * a * h with hbdef
@@ -274,7 +276,7 @@ theorem lem12225N5_of
       _ = 1 := by rw [h1, mul_one, mul_inv_cancel]
   have hhb : h * b * h⁻¹ = a := by rw [hbdef]; group
   have hbF : b ∈ F := hhF' b (by rw [hhb]; exact (hmemF _).mpr ⟨haA.1, hx₁a, hx₂a⟩)
-  have hbB : b ∈ B := ⟨((hmemF b).mp hbF).1, BlueprintB2.mem_conjugate_iff.mpr (by
+  have hbB : b ∈ B := ⟨((hmemF b).mp hbF).1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr (by
     rw [hhb]; exact a.2)⟩
   have hFB : F ⊓ B = Subgroup.zpowers b := by
     apply le_antisymm
@@ -506,7 +508,7 @@ theorem lem12225N5_of
     refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
     have := congrArg Subtype.val hk
     simpa using this
-  rw [CFSG.SectionRank.pRank_quotient_two_group U' hU'2 Nat.prime_three (by norm_num)] at hle
+  rw [Ch4.CentK.pRank_quotient_two_top U' hU'2 Nat.prime_three (by norm_num)] at hle
   have hle2 := (CFSG.SectionRank.pRank_le_map (p := 3) (by norm_num) N.subtype
     N.subtype_injective ⊤)
   rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at hle2

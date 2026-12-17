@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.LayerThompso
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.LayerAutImageQuot
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.PSolvableSub
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -23,21 +24,9 @@ open scoped commutatorElement
       IsRankTwoLayerType ↥(L.map (QuotientGroup.mk' E)) →
       L ≤ ⁅L, thompsonJ T⁆ ⊔ E → AutInOK (L.map (QuotientGroup.mk' E))
 
-theorem statedPSL_of_equiv' {G G' : Type} [Group G] [Group G'] {n p f : ℕ} (e : G ≃* G')
-    (h : StatedClassicalModel G .PSL n p f) : StatedClassicalModel G' .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
 theorem statedPSU_of_equiv' {G G' : Type} [Group G] [Group G'] {n p f : ℕ} (e : G ≃* G')
     (h : StatedClassicalModel G .PSU n p f) : StatedClassicalModel G' .PSU n p f :=
   CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
-theorem isRankTwoLayerType_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsRankTwoLayerType A) : IsRankTwoLayerType B := by
-  rcases h with h | h | h
-  · obtain ⟨i⟩ := h
-    exact Or.inl ⟨e.symm.trans i⟩
-  · exact Or.inr (Or.inl (statedPSL_of_equiv' e h))
-  · exact Or.inr (Or.inr (statedPSU_of_equiv' e h))
 
 
 theorem map_gnC_le {G : Type} [Group G] {M T : Subgroup G} (hTM : T ≤ M) :
@@ -88,7 +77,7 @@ theorem d2L34BetaLayerAutImage_of_I542Three (hI : AGL81I542Three)
     intro h
     apply CFSG.PreuniquenessRankFour.Helpers.twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hNZ := hN d G P M A H R Rbar K hc hstr hAll hKmax T hT (omegaOneCenterOf T)
     (Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1) (Setup.omegaOneCenterOf_le T)
     (Setup.characteristic_omegaOneCenterOf T)
@@ -144,7 +133,7 @@ theorem d2L34BetaLayerAutImage_of_I542Three (hI : AGL81I542Three)
     exact φ.injective (by rw [map_mul, map_mul]; exact this)
   have hty' : IsRankTwoLayerType ↥(LE.map (QuotientGroup.mk' E)) := by
     rw [hmapE]
-    exact isRankTwoLayerType_of_equiv φ hty
+    exact MsideParabolicEscape.isRankTwoLayerType_of_mulEquiv φ hty
   have hD3 : ¬ 3 ∣ Nat.card D' := by
     have hDM : D ≤ M := glbPrimeCore_le 3 M
     rw [hD', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDM).toEquiv]

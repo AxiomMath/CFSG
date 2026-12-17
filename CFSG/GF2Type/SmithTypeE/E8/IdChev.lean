@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotCentralizerHigh
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.E7Rep
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -15,10 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev
 open CFSG.SeitzReduction.EPilot (torusGroup_eq_bot_of_forall_units_eq_one)
 
-
-theorem chv_units_zmod_two (u : (ZMod 2)ˣ) : u = 1 := by
-  revert u
-  decide
 
 theorem chv_e7Chi56_one : e7Chi56 (1 : ↥(adjointGroup .E7 (ZMod 2))) = 1 := by
   unfold e7Chi56
@@ -38,19 +35,6 @@ theorem chv_heckeT {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   rw [heckeT_chevDatum, chv_sum_zmod_two]
   have h0 : xC .E7 (ZMod 2) i 0 = 1 := Subtype.ext (xUnit_zero i)
   rw [h0, one_mul]
-
-theorem chv_add_eq_zero_iff_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {w w' : V} :
-    w + w' = 0 ↔ w' = w := by
-  have h2 : ∀ v : V, v + v = 0 := fun v => by
-    rw [← two_smul (ZMod 2) v]
-    have : (2 : ZMod 2) = 0 := by decide
-    rw [this, zero_smul]
-  constructor
-  · intro h
-    have := eq_neg_of_add_eq_zero_right h
-    rw [this, neg_eq_iff_add_eq_zero.mpr (h2 w)]
-  · intro h
-    rw [h, h2]
 
 theorem chv_borel_le_parabolic (J : Set (Fin (Tag.rank .E7))) :
     borelGroup .E7 (ZMod 2) ≤ parabolicSubgroup .E7 (ZMod 2) J := le_sup_left
@@ -131,13 +115,13 @@ theorem isChevType_of_stab {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     exact (hstab u).mpr (chv_borel_le_parabolic _ (chv_posUnipotent_le_borel hu'))
   · intro h hh
     have hh' : (h : ModGL .E7 (ZMod 2)) ∈ torusGroup .E7 (ZMod 2) := hh
-    rw [torusGroup_eq_bot_of_forall_units_eq_one chv_units_zmod_two, Subgroup.mem_bot] at hh'
+    rw [torusGroup_eq_bot_of_forall_units_eq_one units_zmod_two_eq_one, Subgroup.mem_bot] at hh'
     have : h = 1 := Subtype.ext hh'
     subst this
     rw [map_one, chv_e7Chi56_one, one_smul]
     rfl
   · have hone : ∀ t : (ZMod 2)ˣ, e7Chi56 (dC .E7 (ZMod 2) i t) = 1 := fun t => by
-      rw [chv_units_zmod_two t, dC_one, chv_e7Chi56_one]
+      rw [units_zmod_two_eq_one t, dC_one, chv_e7Chi56_one]
     rw [chv_heckeT]
     have hkey : ρ (nC .E7 (ZMod 2) i) y + ρ (xC .E7 (ZMod 2) i 1 * nC .E7 (ZMod 2) i) y = 0 ↔
         ρ (yC .E7 (ZMod 2) i 1) y = y := by

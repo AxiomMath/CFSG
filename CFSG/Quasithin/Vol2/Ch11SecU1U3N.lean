@@ -102,7 +102,7 @@ theorem outer_sigma (hp5 : 5 ≤ p) (hF : Nat.card F = p ^ 2)
   · rw [hLb]
     exact Subgroup.map_mono hMle
   · rw [hL₀]
-    exact CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ _ _
+    exact normalizes_commutator_pair _ _ _
       (centralizer_le_normalizer_inf hLn b) (centralizer_le_normalizer_inf hLn b)
   · rw [inf_centralizer_map_embU ψh.symm, hcen, Subgroup.map_bot]
 

@@ -29,7 +29,7 @@ theorem oddCore_eq_bot (S : STSetting G K) : CFSG.oddCore ↥K = ⊥ := by
   have hNK : (CFSG.oddCore ↥K).map K.subtype ≤ K := Subgroup.map_subtype_le _
   have hMN : Subgroup.normalizer (K : Set G) ≤
       Subgroup.normalizer (((CFSG.oddCore ↥K).map K.subtype : Subgroup G) : Set G) :=
-    fun m hm => CFSG.RankThree.GF2n.mem_normalizer_map_subtype_of_characteristic hm
+    fun m hm => Monster.Existence.StdOdd.mem_normalizer_map_characteristic hm
       (CFSG.oddCore ↥K)
   have hNn : (((CFSG.oddCore ↥K).map K.subtype).subgroupOf
       (Subgroup.normalizer (K : Set G))).Normal :=
@@ -85,7 +85,7 @@ theorem oddLie_or_sporadic_of_quaternion (hCIT : ClassicalInvolutionTheoremModel
   have htK : t ∈ K := (Subgroup.map_subtype_le _) htR
   have hCN := centralizer_eq_normalizer_of_quaternion S R hq htK ht2
   have hsub : IsSubnormal K (Subgroup.centralizer ({t} : Set G)) :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hKt
+    Quasithin.A3.subnormal_of_normal hKt
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hKt).mpr hCN.le)
   have hTE : classicalInvolutionTightlyEmbedded K :=
     ((tightlyEmbedded_iff_classical K).mp S.tight).2

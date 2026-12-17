@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3FusionLevi
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.BangOrbit
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3FusionModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -116,7 +118,7 @@ theorem Hyp.A₃_le_centralizer_zpowers (hd : d.Hyp) :
 
 theorem Hyp.exists_of_mem_B₃ (hd : d.Hyp) {z : G} (hz : z ∈ d.B₃) :
     ∃ a ∈ d.A₃, z = a ∨ z = d.t * a := by
-  obtain ⟨x, hx, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨x, hx, a, ha, rfl⟩ := y_mem_sup_of_commute
     (fun x hx y hy => mem_centralizer_iff.1 (hd.A₃_le_centralizer_zpowers hy) x hx) hz
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hx
   refine ⟨a, ha, ?_⟩
@@ -126,7 +128,7 @@ theorem Hyp.exists_of_mem_B₃ (hd : d.Hyp) {z : G} (hz : z ∈ d.B₃) :
 
 theorem Hyp.exists_of_mem_B₁ (hd : d.Hyp) {z : G} (hz : z ∈ d.B₁) :
     ∃ a ∈ d.A₁, z = a ∨ z = d.t * a := by
-  obtain ⟨x, hx, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨x, hx, a, ha, rfl⟩ := y_mem_sup_of_commute
     (fun x hx y hy => mem_centralizer_iff.1 (hd.A₁_le_centralizer_zpowers hy) x hx) hz
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hx
   refine ⟨a, ha, ?_⟩
@@ -175,7 +177,7 @@ theorem Hyp.B₃_le_centralizer (hd : d.Hyp) : d.B₃ ≤ centralizer ({d.t} : S
 
 theorem Hyp.B₁_commute_B₃ (hd : d.Hyp) : ∀ b ∈ d.B₁, ∀ z ∈ d.B₃, b * z = z * b := by
   intro b hb z hz
-  have htB : d.t ∈ d.B₁ := mem_sup_left (mem_zpowers _)
+  have htB : d.t ∈ d.B₁ := Subgroup.mem_sup_left (mem_zpowers _)
   have hle : d.B₃ ≤ centralizer ({b} : Set G) := by
     refine sup_le ?_ ?_
     · rw [zpowers_le]
@@ -188,7 +190,7 @@ theorem Hyp.B₁_commute_B₃ (hd : d.Hyp) : ∀ b ∈ d.B₁, ∀ z ∈ d.B₃,
 theorem Hyp.mem_B₁_of_central (hd : d.Hyp) {z : G} (hz : z ∈ d.B₃)
     (hc : ∀ b ∈ d.B₃, b * z = z * b) : z ∈ d.B₁ := by
   obtain ⟨a, ha, rfl | rfl⟩ := hd.exists_of_mem_B₃ hz
-  · exact mem_sup_right (d.mem_A₁_of_commute ha fun b hb => hc b (d.A₃_le_B₃ hb))
+  · exact Subgroup.mem_sup_right (d.mem_A₁_of_commute ha fun b hb => hc b (d.A₃_le_B₃ hb))
   · have ha1 : a ∈ d.A₁ := d.mem_A₁_of_commute ha fun b hb => by
       have h1 := hc b (d.A₃_le_B₃ hb)
       have htb : b * d.t = d.t * b :=
@@ -199,7 +201,7 @@ theorem Hyp.mem_B₁_of_central (hd : d.Hyp) {z : G} (hz : z ∈ d.B₃)
           _ = d.t * a * b := h1
           _ = d.t * (a * b) := by group
       exact mul_left_cancel h2
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right ha1)
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right ha1)
 
 theorem Hyp.normalizer_B₃_le (hd : d.Hyp) :
     normalizer (d.B₃ : Set G) ≤ normalizer (d.B₁ : Set G) := by
@@ -228,11 +230,11 @@ theorem Hyp.R_eq_B₃ (hd : d.Hyp) (hI : InvolutionsConjIntoV h) (hO : OuterInvo
   · have h1 := hd.R_le hC
     rw [hd.sec3_1_two hI hO hP hC, sup_comm] at h1
     exact h1
-  · exact sup_le (zpowers_le.2 (hd.B₁_le_R (mem_sup_left (mem_zpowers _)))) hd.A₃_le_R
+  · exact sup_le (zpowers_le.2 (hd.B₁_le_R (Subgroup.mem_sup_left (mem_zpowers _)))) hd.A₃_le_R
 
 theorem Hyp.conj_mem_tA₁ (hd : d.Hyp) {n : G} (hn : n ∈ normalizer (d.B₃ : Set G)) :
     ∃ a ∈ d.A₁, n⁻¹ * d.t * n = d.t * a := by
-  have htB₁ : d.t ∈ d.B₁ := mem_sup_left (mem_zpowers _)
+  have htB₁ : d.t ∈ d.B₁ := Subgroup.mem_sup_left (mem_zpowers _)
   have hB₁ : n⁻¹ * d.t * n ∈ d.B₁ := by
     have := (mem_normalizer_iff.1 (hd.normalizer_B₃_le (inv_mem hn)) d.t).1 htB₁
     rwa [inv_inv] at this
@@ -265,7 +267,7 @@ theorem Hyp.sec3_1_three (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
     exact hd.conj_mem_tA₁ hn
   have htA_B₁ : tA ⊆ (d.B₁ : Set G) := by
     rintro _ ⟨a, ha, rfl⟩
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right ha)
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right ha)
   have hfin : ∀ s : Set G, s.Finite := fun s => s.toFinite
   have hcard_tA : tA.ncard = (2 ^ f) ^ 4 := by
     have : tA = (fun a => d.t * a) '' (d.A₁ : Set G) := by
@@ -288,7 +290,7 @@ theorem Hyp.sec3_1_three (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
       have hℓt : d.η ℓ * d.t = d.t * d.η ℓ :=
         (mem_centralizer_iff.1 hd.t_mem _ (d.η_mem ℓ))
       have hℓN : d.η ℓ ∈ normalizer (d.B₃ : Set G) := by
-        refine mem_normalizer_of_conj_le fun z hz => ?_
+        refine mem_normalizer_of_forall fun z hz => ?_
         obtain ⟨a, ha, rfl | rfl⟩ := hd.exists_of_mem_B₃ hz
         · obtain ⟨s₀, hs₀, rfl⟩ := ha
           refine d.A₃_le_B₃ ⟨ℓ * s₀ * ℓ⁻¹, lev_conj_mem_Ssub A hA hs₀, ?_⟩
@@ -301,8 +303,8 @@ theorem Hyp.sec3_1_three (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
               _ = (d.t * d.η ℓ) * d.η s₀ * (d.η ℓ)⁻¹ := by rw [hℓt]
               _ = d.t * (d.η ℓ * d.η s₀ * (d.η ℓ)⁻¹) := by group
           rw [h3]
-          exact mul_mem (mem_sup_left (mem_zpowers _))
-            (mem_sup_right ⟨ℓ * s₀ * ℓ⁻¹, lev_conj_mem_Ssub A hA hs₀, rfl⟩)
+          exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _))
+            (Subgroup.mem_sup_right ⟨ℓ * s₀ * ℓ⁻¹, lev_conj_mem_Ssub A hA hs₀, rfl⟩)
       refine ⟨n * (d.η ℓ)⁻¹, mul_mem hn (inv_mem hℓN), ?_⟩
       have h4 : d.t * d.η (ℓ * v * ℓ⁻¹) = d.η ℓ * (d.t * d.η v) * (d.η ℓ)⁻¹ := by
         rw [map_mul, map_mul, map_inv]
@@ -361,7 +363,7 @@ theorem Hyp.sec3_1_three (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
     rw [hd.card_B₁, ← pow_mul, pow_succ, mul_comm 4 f]
     ring
   have hBang := U4.card_conj_set_eq_of_bang hd.two_le hB₁card hd.normalizer_B₃_le
-    (mem_sup_left (mem_zpowers _) : d.t ∈ d.B₁) (by rw [Nat.card_coe_set_eq]; exact hΩ3)
+    (Subgroup.mem_sup_left (mem_zpowers _) : d.t ∈ d.B₁) (by rw [Nat.card_coe_set_eq]; exact hΩ3)
   rw [Nat.card_coe_set_eq] at hBang
   have hΩeq : Ω = tA :=
     Set.eq_of_subset_of_ncard_le hΩtA (by rw [hcard_tA, ← hBang]) (hfin tA)
@@ -383,7 +385,7 @@ theorem Hyp.sec3_1_three (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
   have hmB : (g * m)⁻¹ * d.t * (g * m) ∈ {x | ∃ g : G, x = g⁻¹ * d.t * g} ∩ (d.B₁ : Set G) := by
     refine ⟨⟨g * m, rfl⟩, ?_⟩
     rw [show (g * m)⁻¹ * d.t * (g * m) = m⁻¹ * (g⁻¹ * d.t * g) * m by group]
-    exact mem_sup_right hmA
+    exact Subgroup.mem_sup_right hmA
   rw [hGB] at hmB
   obtain ⟨a, ha, hEq⟩ := hmB
   rw [show (g * m)⁻¹ * d.t * (g * m) = m⁻¹ * (g⁻¹ * d.t * g) * m by group] at hEq

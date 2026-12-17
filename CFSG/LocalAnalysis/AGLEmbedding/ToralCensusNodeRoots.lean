@@ -109,11 +109,6 @@ theorem openCone_neg_neg {γ δ : Fin D.rank → ℤ} (hc : openCone D.roots γ 
   rw [hc] at this
   exact this
 
-theorem linIndepPair_neg_snd {γ δ : Fin D.rank → ℤ} (h : LinIndepPair γ δ) :
-    LinIndepPair γ (-δ) := fun a b hab => by
-  have := h a (-b) (by simpa [neg_smul, smul_neg] using hab)
-  exact ⟨this.1, neg_eq_zero.1 this.2⟩
-
 theorem linIndepPair_neg_fst {γ δ : Fin D.rank → ℤ} (h : LinIndepPair γ δ) :
     LinIndepPair (-γ) δ := fun a b hab => by
   have := h (-a) b (by simpa [neg_smul, smul_neg] using hab)

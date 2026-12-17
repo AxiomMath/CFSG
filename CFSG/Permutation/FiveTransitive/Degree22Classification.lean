@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree22Nineteen
 public import CFSG.Permutation.FiveTransitive.CyclicThreePointObstruction
 public import Mathlib.RingTheory.ZMod.UnitsCyclic
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -364,7 +365,7 @@ private theorem alternatingGroup_le_of_five_transitive_of_card_eq_twentyTwo
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 19 := by
+  have hgsupport : g.supportFinset.card = 19 := by
     rw [← hgcycle.orderOf, hgorder]
   let F : Set X := MulAction.fixedBy X ((u : J) : P)
   have hFcard : Fintype.card F = 3 := by

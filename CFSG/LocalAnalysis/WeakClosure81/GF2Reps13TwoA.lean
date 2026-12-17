@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoDefs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
 public import CFSG.GF2Type.Smith1979.W4AsSurvNine
 public import CFSG.GroupTheory.InvertingInvolutionRank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -37,13 +39,6 @@ private theorem w16g_isElemAbelianOfRank_of_card {p : ℕ} [Fact p.Prime] {V : T
   let e : Additive V ≃ₗ[ZMod p] (Fin n → ZMod p) :=
     b.equivFun.trans (LinearEquiv.funCongrLeft (ZMod p) (ZMod p) (finCongr hd.symm))
   exact ⟨AddEquiv.toMultiplicativeRight e.toAddEquiv⟩
-
-private theorem w16g_conj_self_of_sq {G : Type*} [Group G] {t : G} (htt : t * t = 1) (y : G) :
-    t * (t * y * t⁻¹) * t⁻¹ = y := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  calc t * (t * y * t⁻¹) * t⁻¹
-      = (t * t) * y * (t⁻¹ * t⁻¹) := by group
-    _ = y := by rw [htt, one_mul, show t⁻¹ * t⁻¹ = 1 by rw [htinv, htt], mul_one]
 
 theorem w16h_inverts_of_abelian (h : Cfg132 t P) (hab : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) :
     ∀ x ∈ P, t * x * t⁻¹ = x⁻¹ := by
@@ -79,7 +74,7 @@ theorem w16h_inverts_of_abelian (h : Cfg132 t P) (hab : ∀ x ∈ P, ∀ y ∈ P
       intro y
       refine ⟨fun hy => h.hn y hy, fun hy => ?_⟩
       have hmem := h.hn (t * y * t⁻¹) hy
-      rwa [w16g_conj_self_of_sq htt y] at hmem
+      rwa [conj_conj_of_sq htt y] at hmem
     have hb_norm : b ∈ Subgroup.normalizer P := Subgroup.zpowers_le.mpr ht_norm hb
     have hconj : b * a⁻¹ * b⁻¹ ∈ P :=
       (Subgroup.mem_normalizer_iff.mp hb_norm a⁻¹).mp (P.inv_mem haP)
@@ -167,18 +162,12 @@ private theorem w16g_eq_one_of_fixed_commSub (hW : ∀ w : W, w ^ 2 = 1) {x : Mu
   calc y (a * b) = y a * y b := map_mul y a b
     _ = a * b := by rw [hy1 a ha, hy2 b hb.2]
 
-private theorem w16g_zpow_apply_eq_self {G : Type*} [Group G] {σ : MulAut G} {y : G}
-    (h : σ y = y) (k : ℤ) : (σ ^ k) y = y :=
-  MulAction.mem_stabilizer_iff.mp
-    (Subgroup.zpow_mem (MulAction.stabilizer (MulAut G) y)
-      (MulAction.mem_stabilizer_iff.mpr h) k)
-
 private theorem w16g_faithful_commSub (hW : ∀ w : W, w ^ 2 = 1) {x : MulAut W}
     (hx : Odd (orderOf x)) {k : ℤ}
     (hk : ∀ u ∈ commSub ⊤ (Subgroup.zpowers x), (x ^ k) u = u) : x ^ k = 1 := by
   refine w16g_eq_one_of_fixed_commSub hW hx hk ?_
   intro u hu
-  exact w16g_zpow_apply_eq_self (mem_fixV.mp hu x (Subgroup.mem_zpowers x)) k
+  exact zpow_apply_eq_self (mem_fixV.mp hu x (Subgroup.mem_zpowers x)) k
 
 private theorem w16g_fixSub_eq_fixV {G : Type*} [CommGroup G] (c : MulAut G) :
     SimsE2.Dih.fixSub c = fixV (Subgroup.zpowers c) := by
@@ -186,7 +175,7 @@ private theorem w16g_fixSub_eq_fixV {G : Type*} [CommGroup G] (c : MulAut G) :
   rw [SimsE2.Dih.mem_fixSub, mem_fixV]
   exact ⟨fun h g hg => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      exact w16g_zpow_apply_eq_self h k,
+      exact zpow_apply_eq_self h k,
     fun h => h c (Subgroup.mem_zpowers c)⟩
 
 omit [Finite W] in
@@ -225,7 +214,7 @@ private theorem w16g_rk_commSub_le_six (h : Cfg132 t P) {x : MulAut W}
     intro a
     exact ⟨fun ha => hnorm a ha, fun ha => by
       have h1 := hnorm (t * a * t⁻¹) ha
-      rwa [w16g_conj_self_of_sq htt a] at h1⟩
+      rwa [conj_conj_of_sq htt a] at h1⟩
   have hn : ∀ h' ∈ Subgroup.zpowers t, ∀ a ∈ Subgroup.zpowers x,
       h' * a * h'⁻¹ ∈ Subgroup.zpowers x := by
     intro h' hh' a ha
@@ -370,7 +359,7 @@ private theorem w16g_rk_commSub_eq_six (h : Cfg132 t P)
         Subgroup W) := Subgroup.mem_inf.mpr ⟨hu, (CFSG.Quasithin.mem_fixV).mpr (by
       intro g hg
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      exact w16g_zpow_apply_eq_self hxu k)⟩
+      exact zpow_apply_eq_self hxu k)⟩
     rw [w16g_inf_fixV_commSub_eq_bot h.hW hodd] at hmem
     exact Subgroup.mem_bot.mp hmem
   have hle := w16g_rk_commSub_le_six h hinv hodd hfix
@@ -398,7 +387,7 @@ private theorem w16g_commSub_commSub_zpowers_t_eq (h : Cfg132 t P)
         Subgroup W) := Subgroup.mem_inf.mpr ⟨hu, (CFSG.Quasithin.mem_fixV).mpr (by
       intro g hg
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      exact w16g_zpow_apply_eq_self hxu k)⟩
+      exact zpow_apply_eq_self hxu k)⟩
     rw [w16g_inf_fixV_commSub_eq_bot h.hW hodd] at hmem
     exact Subgroup.mem_bot.mp hmem
   have hnorm : ∀ a ∈ Subgroup.zpowers x, t * a * t⁻¹ ∈ Subgroup.zpowers x :=
@@ -409,7 +398,7 @@ private theorem w16g_commSub_commSub_zpowers_t_eq (h : Cfg132 t P)
     intro a
     exact ⟨fun ha => hnorm a ha, fun ha => by
       have h1 := hnorm (t * a * t⁻¹) ha
-      rwa [w16g_conj_self_of_sq htt a] at h1⟩
+      rwa [conj_conj_of_sq htt a] at h1⟩
   have hn : ∀ h' ∈ Subgroup.zpowers t, ∀ a ∈ Subgroup.zpowers x,
       h' * a * h'⁻¹ ∈ Subgroup.zpowers x := by
     intro h' hh' a ha
@@ -610,7 +599,7 @@ private theorem w16g_irreducible_nine (h : Cfg132 t P)
         (CFSG.Quasithin.mem_fixV).mpr (by
           intro g hg
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-          exact w16g_zpow_apply_eq_self hu3 k)⟩⟩
+          exact zpow_apply_eq_self hu3 k)⟩⟩
     rw [hcompl.2] at hmem
     exact Subgroup.mem_bot.mp hmem
   have hUne : commSub W₁ (Subgroup.zpowers (x ^ 3)) ≠ ⊥ := by
@@ -637,7 +626,7 @@ private theorem w16g_irreducible_nine (h : Cfg132 t P)
       Subgroup.mem_inf.mpr ⟨hu, (CFSG.Quasithin.mem_fixV).mpr (by
         intro g hg
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-        exact w16g_zpow_apply_eq_self hu3 k)⟩
+        exact zpow_apply_eq_self hu3 k)⟩
     have hmem' : u ∈ (commSub W₁ (Subgroup.zpowers (x ^ 3)) ⊓
         (W₁ ⊓ fixV (Subgroup.zpowers (x ^ 3))) : Subgroup W) :=
       ⟨hUeq.symm ▸ hu, hmem⟩
@@ -734,7 +723,7 @@ private theorem w16g_acts_as_power (h : Cfg132 t P)
         hab (h₀ : MulAut W) hhP x hxP
       have hxh : (h₀ : MulAut W) (x u) = x u := by
         rw [← MulAut.mul_apply, hcomm, MulAut.mul_apply, hhu]
-      exact w16g_zpow_apply_eq_self hxh k
+      exact zpow_apply_eq_self hxh k
     have hS : W₁ ⊓ fixV (Subgroup.zpowers (h₀ : MulAut W)) = ⊥ := by
       by_contra hSne
       have heq : W₁ ⊓ fixV (Subgroup.zpowers (h₀ : MulAut W)) = W₁ :=
@@ -757,7 +746,7 @@ private theorem w16g_acts_as_power (h : Cfg132 t P)
       rw [mem_fixV]
       intro g' hg'
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg'
-      exact w16g_zpow_apply_eq_self hvW k
+      exact zpow_apply_eq_self hvW k
     rw [hS] at hvfix
     exact Subtype.ext (Subgroup.mem_bot.mp hvfix)
   have hW₁card : Nat.card W₁ = 2 ^ 6 := by
@@ -857,7 +846,7 @@ private theorem w16g_kernel_trivial (h : Cfg132 t P)
     intro a
     exact ⟨fun ha => hnorm a ha, fun ha => by
       have h1 := hnorm (t * a * t⁻¹) ha
-      rwa [w16g_conj_self_of_sq htt a] at h1⟩
+      rwa [conj_conj_of_sq htt a] at h1⟩
   have hn : ∀ h' ∈ Subgroup.zpowers t, ∀ a ∈ Subgroup.zpowers x,
       h' * a * h'⁻¹ ∈ Subgroup.zpowers x := by
     intro h' hh' a ha
@@ -893,7 +882,7 @@ private theorem w16g_kernel_trivial (h : Cfg132 t P)
       have htu' : x (u⁻¹) = u⁻¹ := by
         rw [map_inv, (mem_fixV.mp hu) x (Subgroup.mem_zpowers x)]
       have hbase : x (t u * u⁻¹) = t u * u⁻¹ := by rw [map_mul, htu, htu']
-      exact w16g_zpow_apply_eq_self hbase k
+      exact zpow_apply_eq_self hbase k
     have h3 : t u * u⁻¹ ∈ W₁ ⊓ fixV (Subgroup.zpowers x) := Subgroup.mem_inf.mpr ⟨h1, h2⟩
     rw [hbot] at h3
     exact (mul_inv_eq_one).mp (Subgroup.mem_bot.mp h3)
@@ -906,7 +895,7 @@ private theorem w16g_kernel_trivial (h : Cfg132 t P)
       have hxc : x * c = c * x := hab x hxP c hcP
       rw [← MulAut.mul_apply, hxc, MulAut.mul_apply,
         (mem_fixV.mp hu) x (Subgroup.mem_zpowers x)]
-    exact w16g_zpow_apply_eq_self hxcu k
+    exact zpow_apply_eq_self hxcu k
   have hcinv : t * c * t⁻¹ = c⁻¹ := w16h_inverts_of_abelian h hab c hcP
   have hc2fix : ∀ u ∈ fixV (Subgroup.zpowers x), (c ^ 2) u = u := by
     intro u hu

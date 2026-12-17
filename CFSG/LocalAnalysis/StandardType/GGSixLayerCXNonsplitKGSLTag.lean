@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGSLNbr
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +40,7 @@ theorem not_ggNbrClauseFiveMarking_of_sl {G : Type} [Group G] [Finite G] [Finite
   have hιinj : Function.Injective ι := SpecialLinearGroup.toGL_injective
   obtain ⟨r, D, d, _, _, _, Φ, θ, hd, hΦinj, hΦrange, hθinj, hθrange, hθΦ⟩ :=
     exists_piMat_commutant (LinTorus.inducedMatrices ψ (Subgroup.zpowers x))
-      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (ggIsPGroup_zpowers_of_pow_eq_one hx))
+      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (isPGroup_zpowers_four hx))
   have : ∀ i, CharP (D i) 2 := fun i =>
     charP_of_injective_algebraMap (algebraMap F (D i)).injective 2
   have hC₀θ : ggCentSL ψ (Subgroup.zpowers x) = θ.range.comap ι := by rw [hθrange]; rfl
@@ -75,11 +76,11 @@ theorem not_ggNbrClauseFiveMarking_of_sl {G : Type} [Group G] [Finite G] [Finite
     exact (Nat.card_congr (MonoidHom.ofInjective (blockEmbed_injective (E := D) (m := d)
       b.1)).toEquiv).symm
   have hpS : ¬ p ∣ Nat.card (SpecialLinearGroup (Fin (d b.1)) (D b.1)) := fun h =>
-    hpK (LayerPDiv.dvd_card_map_of_perfect ψ hker (ggCommutator_eq_of_isQuasisimple (hSq b)) hp
+    hpK (LayerPDiv.dvd_card_map_of_perfect ψ hker (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hSq b)) hp
       (hcardS ▸ h))
   obtain ⟨r', D', d', _, _, _, Φ', θ', hd', hΦ'inj, hΦ'range, hθ'inj, hθ'range, hθ'Φ'⟩ :=
     exists_piMat_commutant (LinTorus.inducedMatrices ψ (Subgroup.zpowers y))
-      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (ggIsPGroup_zpowers_of_pow_eq_one hy))
+      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (isPGroup_zpowers_four hy))
   have : ∀ i, CharP (D' i) 2 := fun i =>
     charP_of_injective_algebraMap (algebraMap F (D' i)).injective 2
   have hBmem : B ∈ LinTorus.inducedMatrices ψ (Subgroup.zpowers y) :=
@@ -116,7 +117,7 @@ theorem not_ggNbrClauseFiveMarking_of_sl {G : Type} [Group G] [Finite G] [Finite
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
       have hKc : (S b).map ψ ≤ Subgroup.centralizer (((S b).map ψ : Subgroup G) : Set G) :=
         (hKK'.trans hc).trans (Subgroup.centralizer_le (Subgroup.map_mono hle))
-      obtain ⟨a₁, b₁, hab₁⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple
+      obtain ⟨a₁, b₁, hab₁⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK.2.2)
       exact hab₁ (Subtype.ext (Subgroup.mem_centralizer_iff.mp (hKc b₁.2) a₁ a₁.2))
   obtain ⟨a, ha⟩ : A ∈ θ.range := by

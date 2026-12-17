@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseBField
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -20,7 +21,7 @@ variable [CharP F 2] (h : Hyp G R) (hS : Skel R Ψ)
 include h hS
 
 omit h hS in
-theorem pm13_eq : Ψ (pm (Equiv.swap 1 3)) = xs Ψ ne13 1 * xs Ψ ne31 1 * xs Ψ ne13 1 := by
+theorem pm13_eq : Ψ (pm (Equiv.swap 1 3)) = xs Ψ ne13 1 * xs Ψ zsna_three_ne_one 1 * xs Ψ ne13 1 := by
   rw [pm_swap_eq ne13, map_mul, map_mul]
 
 omit h hS in
@@ -37,7 +38,7 @@ theorem pm13_mul_self : Ψ (pm (Equiv.swap 1 3)) * Ψ (pm (Equiv.swap 1 3)) = (1
       exact Matrix.diagonal_one), map_one]
 
 theorem conjSub_hU_pm13 : conjSub (hU R Ψ) (Ψ (pm (Equiv.swap 1 3))) = hid R Ψ := by
-  rw [conjSub_hidAt h.root _ ne03 ne12 ne02 ne31, hid_eq_0132 h hS]
+  rw [conjSub_hidAt h.root _ zsna_zero_ne_three zsna_one_ne_two ne02 zsna_three_ne_one, hid_eq_0132 h hS]
   congr 1
 
 theorem conjSub_hid_pm13 : conjSub (hid R Ψ) (Ψ (pm (Equiv.swap 1 3))) = hU R Ψ := by
@@ -46,12 +47,12 @@ theorem conjSub_hid_pm13 : conjSub (hid R Ψ) (Ψ (pm (Equiv.swap 1 3))) = hU R 
 theorem hU_inf_M_03 : hU R Ψ ⊓ M R (xg Ψ 0 3) = ⊥ := by
   refine eq_bot_iff.2 fun u hu => ?_
   rw [Subgroup.mem_bot]
-  refine eq_one_of_mem_M_of_conjSub_eq h (hS.mem 0 3 ne03) (mem_omegaSet_30 hS) hu.2 ?_
-  exact conjSub_of_forall_commute fun x hx => commuting_hU h hS ne30 (by decide) u hu.1 x hx
+  refine eq_one_of_mem_M_of_conjSub_eq h (hS.mem 0 3 zsna_zero_ne_three) (mem_omegaSet_30 hS) hu.2 ?_
+  exact conjSub_of_forall_commute fun x hx => commuting_hU h hS zsna_three_ne_zero (by decide) u hu.1 x hx
 
 omit [CharP F 2] in
 theorem mul_self_of_mem_hid {n : G} (hn : n ∈ hid R Ψ) : n * n = 1 := by
-  have h1 := sq_mem_of_mem_M h (hS.mem 0 3 ne03) hn.1.1
+  have h1 := sq_mem_of_mem_M h (hS.mem 0 3 zsna_zero_ne_three) hn.1.1
   have h2 : n * n ∈ M R (xg Ψ 1 2) := Subgroup.mul_mem _ hn.1.2 hn.1.2
   have : n * n ∈ xg Ψ 0 3 ⊓ M R (xg Ψ 1 2) := ⟨h1, h2⟩
   rwa [inf_M_12_eq_bot h hS, Subgroup.mem_bot] at this
@@ -80,7 +81,7 @@ theorem Lc_eq_conj_pm13 {u : G} (hu : u ∈ hU R Ψ) :
     rw [← commutator_eq_xs_mul_Lc (R := R) v, commutatorElement_def]
     group
   have hC₁ : ∀ {n : G}, n ∈ hid R Ψ →
-      xs Ψ ne31 1 * n * (xs Ψ ne31 1)⁻¹ =
+      xs Ψ zsna_three_ne_one 1 * n * (xs Ψ zsna_three_ne_one 1)⁻¹ =
         xs Ψ ne02 (Qc R Ψ (π * n * π⁻¹)) * (π * Lc R Ψ (π * n * π⁻¹) * π⁻¹) * n := by
     intro n hn
     have e := commutator_eq_xs_mul_Lc (R := R) (Ψ := Ψ) (π * n * π⁻¹)
@@ -92,12 +93,12 @@ theorem Lc_eq_conj_pm13 {u : G} (hu : u ∈ hU R Ψ) :
     rw [show π * (xs Ψ ne02 (Qc R Ψ (π * n * π⁻¹)) * Lc R Ψ (π * n * π⁻¹)) * π⁻¹ =
         (π * xs Ψ ne02 (Qc R Ψ (π * n * π⁻¹)) * π⁻¹) * (π * Lc R Ψ (π * n * π⁻¹) * π⁻¹) by
           group, hπ, pm13_conj_xs, ← hπ] at e2
-    have e3 : xs Ψ ((Equiv.swap (1 : Fin 4) 3).injective.ne ne13) (1 : F) = xs Ψ ne31 1 := rfl
+    have e3 : xs Ψ ((Equiv.swap (1 : Fin 4) 3).injective.ne ne13) (1 : F) = xs Ψ zsna_three_ne_one 1 := rfl
     have e4 : xs Ψ ((Equiv.swap (1 : Fin 4) 3).injective.ne ne02) (Qc R Ψ (π * n * π⁻¹)) =
         xs Ψ ne02 (Qc R Ψ (π * n * π⁻¹)) := rfl
     rw [e3, e4, commutatorElement_def] at e2
-    calc xs Ψ ne31 1 * n * (xs Ψ ne31 1)⁻¹ =
-        (xs Ψ ne31 1 * n * (xs Ψ ne31 1)⁻¹ * n⁻¹) * n := by group
+    calc xs Ψ zsna_three_ne_one 1 * n * (xs Ψ zsna_three_ne_one 1)⁻¹ =
+        (xs Ψ zsna_three_ne_one 1 * n * (xs Ψ zsna_three_ne_one 1)⁻¹ * n⁻¹) * n := by group
       _ = _ := by rw [e2]
   have hL₁ := Lc_mem h hS hu
   set L₁ := Lc R Ψ u with hL₁_def
@@ -105,12 +106,12 @@ theorem Lc_eq_conj_pm13 {u : G} (hu : u ∈ hU R Ψ) :
   have hu₁ : u₁ ∈ hU R Ψ := hπN hL₁
   set v := π * Lc R Ψ u₁ * π⁻¹ with hv_def
   have hv : v ∈ hU R Ψ := hπN (Lc_mem h hS hu₁)
-  have hyC : ∀ t : F, xs Ψ ne31 1 * xs Ψ ne02 t * (xs Ψ ne31 1)⁻¹ = xs Ψ ne02 t := fun t => by
-    rw [(commuting_xg (Ψ := Ψ) ne31 ne02 (by decide) (by decide) _ (xs_mem _ _) _
+  have hyC : ∀ t : F, xs Ψ zsna_three_ne_one 1 * xs Ψ ne02 t * (xs Ψ zsna_three_ne_one 1)⁻¹ = xs Ψ ne02 t := fun t => by
+    rw [(commuting_xg (Ψ := Ψ) zsna_three_ne_one ne02 (by decide) (by decide) _ (xs_mem _ _) _
       (xs_mem _ _)).eq]
     group
-  have hyu : xs Ψ ne31 1 * u * (xs Ψ ne31 1)⁻¹ = u := by
-    rw [(commuting_hU h hS ne31 (by decide) u hu _ (xs_mem _ _)).symm.eq]
+  have hyu : xs Ψ zsna_three_ne_one 1 * u * (xs Ψ zsna_three_ne_one 1)⁻¹ = u := by
+    rw [(commuting_hU h hS zsna_three_ne_one (by decide) u hu _ (xs_mem _ _)).symm.eq]
     group
   have hx'C : ∀ t : F, xs Ψ ne13 1 * xs Ψ ne02 t * (xs Ψ ne13 1)⁻¹ = xs Ψ ne02 t := fun t => by
     rw [(commuting_xg (Ψ := Ψ) ne13 ne02 (by decide) (by decide) _ (xs_mem _ _) _
@@ -126,10 +127,10 @@ theorem Lc_eq_conj_pm13 {u : G} (hu : u ∈ hU R Ψ) :
   have hsum : Qc R Ψ u + Qc R Ψ u₁ + Qc R Ψ v + Qc R Ψ u = Qc R Ψ u₁ + Qc R Ψ v := by
     linear_combination CharTwo.add_self_eq_zero (Qc R Ψ u)
   have e_pi : π * u * π⁻¹ = xs Ψ ne02 (Qc R Ψ u₁ + Qc R Ψ v) * Lc R Ψ v * (v * u) := by
-    calc π * u * π⁻¹ = xs Ψ ne13 1 * (xs Ψ ne31 1 * (xs Ψ ne13 1 * u * (xs Ψ ne13 1)⁻¹) *
-          (xs Ψ ne31 1)⁻¹) * (xs Ψ ne13 1)⁻¹ := by rw [hπ, pm13_eq]; group
-      _ = xs Ψ ne13 1 * ((xs Ψ ne31 1 * xs Ψ ne02 (Qc R Ψ u) * (xs Ψ ne31 1)⁻¹) *
-          (xs Ψ ne31 1 * L₁ * (xs Ψ ne31 1)⁻¹) * (xs Ψ ne31 1 * u * (xs Ψ ne31 1)⁻¹)) *
+    calc π * u * π⁻¹ = xs Ψ ne13 1 * (xs Ψ zsna_three_ne_one 1 * (xs Ψ ne13 1 * u * (xs Ψ ne13 1)⁻¹) *
+          (xs Ψ zsna_three_ne_one 1)⁻¹) * (xs Ψ ne13 1)⁻¹ := by rw [hπ, pm13_eq]; group
+      _ = xs Ψ ne13 1 * ((xs Ψ zsna_three_ne_one 1 * xs Ψ ne02 (Qc R Ψ u) * (xs Ψ zsna_three_ne_one 1)⁻¹) *
+          (xs Ψ zsna_three_ne_one 1 * L₁ * (xs Ψ zsna_three_ne_one 1)⁻¹) * (xs Ψ zsna_three_ne_one 1 * u * (xs Ψ zsna_three_ne_one 1)⁻¹)) *
           (xs Ψ ne13 1)⁻¹ := by rw [hC' hu, ← hL₁_def]; group
       _ = xs Ψ ne13 1 * (xs Ψ ne02 (Qc R Ψ u) * (xs Ψ ne02 (Qc R Ψ u₁) * v * L₁) * u) *
           (xs Ψ ne13 1)⁻¹ := by rw [hyC, hC₁ hL₁, hyu]
@@ -150,7 +151,7 @@ theorem Lc_eq_conj_pm13 {u : G} (hu : u ∈ hU R Ψ) :
         rw [← xs_add, ← xs_add, ← xs_add, hsum, hLL]
         group
   have hCA : xg Ψ 0 2 ≤ M R (xg Ψ 0 3) :=
-    QD.le_M (hS.mem_lambdaSet_row hR ne02 ne23 ne03)
+    QD.le_M (hS.mem_lambdaSet_row hR ne02 fin4_two_ne_three zsna_zero_ne_three)
   have hvu : v * u = 1 := by
     have hmem : v * u ∈ hU R Ψ ⊓ M R (xg Ψ 0 3) := by
       refine ⟨Subgroup.mul_mem _ hv hu, ?_⟩

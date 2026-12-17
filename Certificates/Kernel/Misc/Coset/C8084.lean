@@ -13,7 +13,7 @@ open CFSG.CosetTable CFSG.KC.MiscCoset CFSG.Quasithin
 theorem rels_eq : ascHRels.map encW = CFSG.KBRoute.XAscH.rels := by decide +kernel
 
 theorem card_le : Finite (PG 4 ascHRels) ∧ Nat.card (PG 4 ascHRels) ≤ 192 := by
-  have h1 := XAscH.t1
+  have h1 := CFSG.KBRoute.XAscH.t1
   unfold CFSG.KBRoute.XAscH.T1.ok at h1
   exact card_le_of_tableOk ascHRels rels_eq h1 (by norm_num) CFSG.KBRoute.XAscH.top rfl
 

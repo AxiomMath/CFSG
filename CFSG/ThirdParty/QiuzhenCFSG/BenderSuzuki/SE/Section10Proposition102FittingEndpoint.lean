@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Proposition102ExponentData
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.CentralizerControl
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_a
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.Linear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 namespace CFSG
 end CFSG
@@ -25,22 +27,6 @@ universe u
 
 open PFAppendixIII PFchapter1section1
 open scoped Pointwise
-
-private lemma proposition102_subgroupOf_le_pPrimeCore_map
-    {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {K H : Subgroup G} (hKH : K ≤ H)
-    [hKN : (K.subgroupOf H).Normal]
-    (hcop : Nat.Coprime p (Nat.card K)) :
-    K ≤ (pPrimeCore p (↥H)).map H.subtype := by
-  have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    natCard_subgroupOf_eq K H hKH
-  have hcop' : Nat.Coprime p (Nat.card (K.subgroupOf H)) := by
-    rw [hcard]
-    exact hcop
-  have hsub : K.subgroupOf H ≤ pPrimeCore p (↥H) :=
-    le_sSup ⟨hKN, hcop'⟩
-  simpa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hKH] using
-    (Subgroup.map_mono (f := H.subtype) hsub)
 
 /-- An anti-fixed element in an internal direct product has anti-fixed
 components.  This is the set-level companion to the inverted-cardinality
@@ -80,68 +66,6 @@ public theorem proposition102_inverted_mem_factor_of_internalDirectProduct
   refine ⟨a, ha, b, hb, hab, ?_, ?_⟩
   · exact congrArg (fun z : A × B => (z.1 : X)) hpair
   · exact congrArg (fun z : A × B => (z.2 : X)) hpair
-
-/-- A normal subgroup disjoint from a Sylow subgroup has order prime to the
-Sylow prime. -/
-public theorem proposition102_coprime_card_of_normal_disjoint_sylow
-    {X : Type u} [Group X] [Finite X]
-    {p : ℕ} {M C P : Subgroup X}
-    (hp : p.Prime)
-    (hCM : C ≤ M)
-    (hPM : P ≤ M)
-    (hPsyl : theorem4bIsSylowSubgroupOf p P M)
-    (hCnormal : (C.subgroupOf M).Normal)
-    (hinf : C ⊓ P = ⊥) :
-    Nat.Coprime p (Nat.card C) := by
-  let : Fact p.Prime := ⟨hp⟩
-  rcases hPsyl with ⟨S, hSP⟩
-  let PM : Subgroup M := P.subgroupOf M
-  have hPM_eq : PM = (S : Subgroup M) := by
-    apply Subgroup.map_injective M.subtype_injective
-    simpa [PM, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPM] using hSP
-  let CM : Subgroup M := C.subgroupOf M
-  let T : Sylow p CM := default
-  obtain ⟨U, hUT⟩ := T.exists_comap_subtype_eq
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq M U S
-  have hTbot : (T : Subgroup CM) = ⊥ := by
-    apply le_antisymm
-    · intro x hxT
-      have hxU : ((x : CM) : M) ∈ (U : Subgroup M) := by
-        have hxComap : (x : CM) ∈ U.comap CM.subtype := by
-          rw [hUT]
-          exact hxT
-        exact hxComap
-      let y : M := m * ((x : CM) : M) * m⁻¹
-      have hyS : y ∈ (S : Subgroup M) := by
-        have hyConj : y ∈ (MulAut.conj m) • (U : Subgroup M) := by
-          exact Subgroup.smul_mem_pointwise_smul
-            ((x : CM) : M) (MulAut.conj m) (U : Subgroup M) hxU
-        have heq : (MulAut.conj m) • (U : Subgroup M) =
-            (S : Subgroup M) := by
-          rw [← Sylow.coe_subgroup_smul, hm]
-        rw [heq] at hyConj
-        exact hyConj
-      have hxCM : ((x : CM) : M) ∈ CM := x.property
-      have hyCM : y ∈ CM := by
-        simpa [y] using hCnormal.conj_mem ((x : CM) : M) hxCM m
-      have hyPM : y ∈ PM := by
-        rw [hPM_eq]
-        exact hyS
-      have hyInf : ((y : M) : X) ∈ C ⊓ P := ⟨hyCM, hyPM⟩
-      have hyOneX : ((y : M) : X) = 1 := by
-        simpa [hinf] using hyInf
-      have hyOneM : y = 1 := Subtype.ext hyOneX
-      have hxOneM : ((x : CM) : M) = 1 := by
-        calc
-          ((x : CM) : M) = m⁻¹ * y * m := by simp [y, mul_assoc]
-          _ = 1 := by rw [hyOneM]; simp
-      exact Subtype.ext hxOneM
-    · exact bot_le
-  apply hp.coprime_iff_not_dvd.mpr
-  intro hpdvdC
-  have hpdvdCM : p ∣ Nat.card CM := by
-    simpa [CM, natCard_subgroupOf_eq C M hCM] using hpdvdC
-  exact (T.ne_bot_of_dvd_card hpdvdCM) hTbot
 
 /-- The complementary `r'`-factor in the Fitting subgroup is trivial. -/
 public theorem proposition102_fitting_complement_eq_bot
@@ -242,7 +166,7 @@ public theorem proposition102_fitting_complement_eq_bot
     have hVnormQ : V ≤ Subgroup.normalizer (Q : Set X) := by
       rw [hQeq]
       exact hVnormF.trans
-        (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+        (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
           F (pPrimeCore e.r F))
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hQleV).mpr hVnormQ
   have hPsylV : theorem4bIsSylowSubgroupOf d.choice.p P V := by
@@ -250,45 +174,45 @@ public theorem proposition102_fitting_complement_eq_bot
       (by simpa [P] using d.P_sylow_D)
       (by simpa [P, V] using d.choice.P_le_V) hVleD
   have hQcopP : Nat.Coprime d.choice.p (Nat.card Q) := by
-    exact proposition102_coprime_card_of_normal_disjoint_sylow
+    exact lemma113_coprime_card_of_normal_disjoint_sylow
       d.choice.p_prime hQleV (by simpa [P, V] using d.choice.P_le_V)
       hPsylV hQnormalV (by simpa [P, inf_comm] using hPQbot)
   have hQleA1 : Q ≤ A1 := by
     let : (Q.subgroupOf V).Normal := hQnormalV
     rw [show A1 = (pPrimeCore d.choice.p V).map V.subtype by
       simpa [A1, V] using d.A1_eq_pPrimeCore]
-    exact proposition102_subgroupOf_le_pPrimeCore_map
+    exact subgroupOf_le_pPrimeCore_map_local
       (p := d.choice.p) hQleV hQcopP
   have hHnil : Group.IsNilpotent H := by
     simpa [H] using proposition102_derived_nilpotent hA
   have hprodH : Section2.IsInternalDirectProduct H S S2 := by
-    simpa [S, S2] using proposition102_internalDirectProduct_map_subtype_top
-      (proposition102_nilpotent_internalDirectProduct_pCore_pPrimeCore
+    simpa [S, S2] using Section9.internalDirectProduct_map_subtype_top_sec9
+      (External.nilpotent_internalDirectProduct_pCore_pPrimeCore
         e.r e.r_prime hHnil)
   have htNormH : t ∈ Subgroup.normalizer (H : Set X) := by
     have : (derivedSubgroup E).Characteristic :=
       Subgroup.derivedSeries_characteristic E 1
     simpa [H] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         E (derivedSubgroup E)) htnormE
   have htNormS : t ∈ Subgroup.normalizer (S : Set X) := by
     simpa [S] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         H (pCore e.r H)) htNormH
   have htNormS2 : t ∈ Subgroup.normalizer (S2 : Set X) := by
     simpa [S2] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         H (pPrimeCore e.r H)) htNormH
   have htNormV : t ∈ Subgroup.normalizer (V : Set X) := by
     have htNormC := proposition102_involution_mem_normalizer_centralizer_singleton ht
-    exact (Subgroup.le_normalizer_inf
+    exact (section13_le_normalizer_inf
       (A := Subgroup.zpowers t)
       (H := D) (K := Subgroup.centralizer ({t} : Set X))
       (Subgroup.zpowers_le.mpr htnormD)
       (Subgroup.zpowers_le.mpr htNormC)) (Subgroup.mem_zpowers t)
   have htNormR : t ∈ Subgroup.normalizer (R : Set X) := by
     rw [hR_eq]
-    exact (Subgroup.le_normalizer_inf
+    exact (section13_le_normalizer_inf
       (A := Subgroup.zpowers t)
       (Subgroup.zpowers_le.mpr htNormS)
       (Subgroup.zpowers_le.mpr htNormV)) (Subgroup.mem_zpowers t)
@@ -298,7 +222,7 @@ public theorem proposition102_fitting_complement_eq_bot
       (Subgroup.zpowers_le.mpr htNormR)) (Subgroup.mem_zpowers t)
   have htNormC1 : t ∈ Subgroup.normalizer (C1 : Set X) := by
     simpa [C1, subgroupCentralizerIn] using
-      (Subgroup.le_normalizer_inf
+      (section13_le_normalizer_inf
         (A := Subgroup.zpowers t)
         (Subgroup.zpowers_le.mpr htNormS)
         (Subgroup.zpowers_le.mpr htNormCentR)) (Subgroup.mem_zpowers t)
@@ -307,7 +231,7 @@ public theorem proposition102_fitting_complement_eq_bot
       simpa [H] using hHnormalD)
   have hDnormS : D ≤ Subgroup.normalizer (S : Set X) :=
     hDnormH.trans
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         H (pCore e.r H))
   have hQnormS : Q ≤ Subgroup.normalizer (S : Set X) :=
     hQleD.trans hDnormS
@@ -319,7 +243,7 @@ public theorem proposition102_fitting_complement_eq_bot
     hPleV.trans (Subgroup.le_normalizer (H := V))
   have hPnormR : P ≤ Subgroup.normalizer (R : Set X) := by
     rw [hR_eq]
-    exact Subgroup.le_normalizer_inf hPnormS hPnormV
+    exact section13_le_normalizer_inf hPnormS hPnormV
   have hsetUniform := d.centralizer_uniform R hRleA1 hRne hPnormR
   have hSleH : S ≤ H := by
     simpa [S] using Subgroup.map_subtype_le (pCore e.r H)

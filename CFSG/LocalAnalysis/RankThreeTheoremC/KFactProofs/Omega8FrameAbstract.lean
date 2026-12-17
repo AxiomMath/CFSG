@@ -12,7 +12,7 @@ open CFSG.Open CFSG.EvenSmallLie.OmegaEightMinus
 
 theorem omega8_frameProps (hM : Omega8FrameModel) {J' : Subgroup omegaT}
     (hab : IsElemAbelian 3 J') (hcard : Nat.card J' = 27) :
-    FrameProps (fun x : omegaT => (x : Equiv.Perm (Fin 136)).support.card) 108 ⊤ J' := by
+    FrameProps (fun x : omegaT => (x : Equiv.Perm (Fin 136)).supportFinset.card) 108 ⊤ J' := by
   obtain ⟨J₀, T₀, hJT, hTΩ, hT81, -, -, huniq, hF⟩ := hM.frame
   have hJΩ : J₀ ≤ omegaT := hJT.trans hTΩ
   have hT1 : Nat.card (T₀.subgroupOf omegaT) = 81 := by
@@ -39,11 +39,11 @@ theorem kFactOmega8Frame_of_model (hM : Omega8FrameModel) : KFactOmega8Frame := 
   classical
   obtain ⟨φ⟩ := hM.bridge L d hd hne
   let ν : Y → ℕ := fun y =>
-    if hy : y ∈ L then ((φ ⟨y, hy⟩ : omegaT) : Equiv.Perm (Fin 136)).support.card else 0
+    if hy : y ∈ L then ((φ ⟨y, hy⟩ : omegaT) : Equiv.Perm (Fin 136)).supportFinset.card else 0
   let θ : omegaT →* Y := L.subtype.comp φ.symm.toMonoidHom
   have hθ : Function.Injective θ := L.subtype_injective.comp φ.symm.injective
   have hθL : ∀ x, θ x ∈ L := fun x => (φ.symm x).2
-  have hνθ : ∀ x : omegaT, ν (θ x) = ((x : omegaT) : Equiv.Perm (Fin 136)).support.card := by
+  have hνθ : ∀ x : omegaT, ν (θ x) = ((x : omegaT) : Equiv.Perm (Fin 136)).supportFinset.card := by
     intro x
     have h1 : (⟨θ x, hθL x⟩ : L) = φ.symm x := rfl
     simp only [ν, dite_eq_left (hθL x), h1, MulEquiv.apply_symm_apply]
@@ -61,7 +61,7 @@ theorem kFactOmega8Frame_of_model (hM : Omega8FrameModel) : KFactOmega8Frame := 
     intro x hx
     have h1 : (⟨x⁻¹, L.inv_mem hx⟩ : L) = (⟨x, hx⟩ : L)⁻¹ := rfl
     simp only [ν, dite_eq_left hx, dite_eq_left (L.inv_mem hx), h1, map_inv, Subgroup.coe_inv,
-      Equiv.Perm.support_inv]
+      Equiv.Perm.supportFinset_inv]
   have hJ'ab : IsElemAbelian 3 ((J.subgroupOf L).map φ.toMonoidHom) :=
     (hJab.subgroupOf L).map _
   have hJ'card : Nat.card ((J.subgroupOf L).map φ.toMonoidHom) = 27 := by

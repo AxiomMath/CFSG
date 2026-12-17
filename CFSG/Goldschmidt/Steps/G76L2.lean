@@ -4,6 +4,9 @@ public import CFSG.Goldschmidt.Steps.G36Basic
 import CFSG.Goldschmidt.Steps.G3b35Setup
 import CFSG.Walter.Bender1970.S38.Types
 public import CFSG.LocalAnalysis.ComponentClassification.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,7 +40,7 @@ theorem eq_sylow_of_typeII
   have hTZ : ∀ t ∈ Vg, t ∈ Z → t = 1 := by
     intro t ht htZ
     obtain ⟨k, hk⟩ := h.exists_pow_eq_one ht
-    exact eq_one_of_pow_two_pow_eq_one hZodd htZ hk
+    exact eq_one_of_two_elem hZodd htZ hk
   have hinj : ∀ s ∈ Vg, ∀ t ∈ Vg, π s = π t → s = t := by
     intro s hs t ht hst
     have hz : s⁻¹ * t ∈ Z := by
@@ -81,7 +84,7 @@ theorem eq_sylow_of_typeII
         _ = (w⁻¹ * (w⁻¹ * v)) * v := by rw [← hzc w⁻¹]
         _ = (w * w)⁻¹ * (v * v) := by group
         _ = 1 := by rw [hw2, hv2, inv_one, one_mul]
-    have h1 := eq_one_of_pow_two_pow_eq_one hZodd hz hz2
+    have h1 := eq_one_of_two_elem hZodd hz hz2
     rw [inv_mul_eq_one] at h1
     exact h1
   obtain ⟨a₀, ha₀A, ha₀Z⟩ : ∃ a ∈ A₀, a ∉ Z := by
@@ -119,7 +122,7 @@ theorem mem_sup_centralizer_of_isPGroup_two {L A : Subgroup G}
   set A' := A.subgroupOf M with hA'
   have : L'.Normal := Subgroup.normal_in_normalizer
   have hLq' : CFSG.Open.IsQuasisimple L' :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hLM) hLq
   have hA'L' : A' ≤ L' := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hAL (Subgroup.mem_subgroupOf.mp hx))
@@ -157,12 +160,6 @@ theorem mem_sup_centralizer_of_isPGroup_two {L A : Subgroup G}
     exact congrArg Subtype.val
       (Subgroup.mem_centralizer_iff.mp hc ⟨l, hLM hl⟩ (Subgroup.mem_subgroupOf.mpr hl))
   exact sup_le_sup hle1 hle2 h2
-
-theorem isPGroup_zpowers_of_pow_eq_one {X : Type*} [Group X] {x : X} {e : ℕ}
-    (hx : x ^ 2 ^ e = 1) : IsPGroup 2 (Subgroup.zpowers x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 theorem exists_acts_of_sylow {K : Subgroup G} (hKq : CFSG.Open.IsQuasisimple K)
     (P : Sylow 2 K) (hPab : IsMulCommutative (P : Subgroup K)) {w : G}
@@ -230,7 +227,7 @@ theorem exists_acts_of_sylow {K : Subgroup G} (hKq : CFSG.Open.IsQuasisimple K)
   have hπk2 : π k' ^ 2 ^ e = 1 := by
     rw [← map_pow, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact hk2
-  have hzp : IsPGroup 2 (Subgroup.zpowers (π k')) := isPGroup_zpowers_of_pow_eq_one hπk2
+  have hzp : IsPGroup 2 (Subgroup.zpowers (π k')) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hπk2
   have hzN : Subgroup.zpowers (π k') ≤
       Subgroup.normalizer ((Pb : Subgroup (K ⧸ Subgroup.center K)) : Set _) := by
     rw [Subgroup.zpowers_le]

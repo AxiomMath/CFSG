@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBNonSwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -55,19 +62,19 @@ theorem WData.eq_sup_of_lift (w : WData d Vi q) {R : Subgroup G}
       calc r * (d.t * r * d.t) * y = r * y * (d.t * r * d.t) := by rw [mul_assoc, ← h2, ← mul_assoc]
         _ = y * (r * (d.t * r * d.t)) := by rw [h1, mul_assoc]
   set E := Vi ⊔ zpowers d.t with hE
-  have htE : d.t ∈ normalizer (E : Set G) := le_normalizer (mem_sup_right (mem_zpowers d.t))
+  have htE : d.t ∈ normalizer (E : Set G) := le_normalizer (Subgroup.mem_sup_right (mem_zpowers d.t))
   have hRE : R ≤ normalizer (E : Set G) := by
     intro r hr
-    refine CaseBModule.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hE, Subgroup.map_sup, MonoidHom.map_zpowers]
     refine sup_le (fun _ ⟨v, hv, hvr⟩ => ?_) (zpowers_le.2 ?_)
     · rw [← hvr, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        ← (mem_centralizer_iff.1 (hC (mem_sup_left hr)) v hv), mul_inv_cancel_right]
-      exact mem_sup_left hv
+        ← (mem_centralizer_iff.1 (hC (Subgroup.mem_sup_left hr)) v hv), mul_inv_cancel_right]
+      exact Subgroup.mem_sup_left hv
     · have hrr : r⁻¹ = r := inv_eq_of_mul_eq_one_right (hR2 r hr)
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hrr,
         show r * d.t * r = r * (d.t * r * d.t) * d.t by simp only [mul_assoc, htt, mul_one]]
-      exact mul_mem (mem_sup_left (hδ r hr)) (mem_sup_right (mem_zpowers d.t))
+      exact mul_mem (Subgroup.mem_sup_left (hδ r hr)) (Subgroup.mem_sup_right (mem_zpowers d.t))
   have hN : R ⊔ Rt ≤ normalizer (E : Set G) := by
     refine sup_le hRE fun x hx => ?_
     rw [← tt x]
@@ -90,7 +97,7 @@ theorem WData.eq_sup_of_lift (w : WData d Vi q) {R : Subgroup G}
       fun y hy => Subgroup.mem_normalizer_fintype fun x hx => ?_) (le_inf hN hC)
     rw [← hc x hx y hy, mul_inv_cancel_right]
     exact hx
-  · rw [card_sup_of_commute hc hinf, hRtdef,
+  · rw [card_sup_of_comm hc hinf, hRtdef,
       Subgroup.card_map_of_injective (MulAut.conj d.t).injective, hcard]
 
 end W
@@ -147,7 +154,7 @@ theorem Hyp.eq_one_of_mem_inf (h : Hyp G A f) (d : Datum A) {G₁ : Subgroup G}
   have hHC : H ≤ centralizer (A : Set G) := sup_le (zpowers_le.2 hzA) (zpowers_le.2 htA)
   have hH2 : ∀ x ∈ H, x * x = 1 := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
     calc a * b * (a * b) = a * (b * a) * b := by group
       _ = a * (a * b) * b := by rw [hc a ha b hb]
       _ = (a * a) * (b * b) := by group
@@ -155,7 +162,7 @@ theorem Hyp.eq_one_of_mem_inf (h : Hyp G A f) (d : Datum A) {G₁ : Subgroup G}
   have hcard := h.card_le_two_of_le_centralizer hHC hH2
   have hzH : zpowers z = H := Subgroup.eq_of_le_of_card_ge le_sup_left
     (by rw [Nat.card_zpowers, hzz]; exact hcard)
-  have htz : d.t ∈ zpowers z := hzH ▸ mem_sup_right (mem_zpowers d.t)
+  have htz : d.t ∈ zpowers z := hzH ▸ Subgroup.mem_sup_right (mem_zpowers d.t)
   have htG₁ : d.t ∈ G₁ := by
     obtain ⟨i, hi⟩ := htz
     change z ^ i = d.t at hi
@@ -173,7 +180,7 @@ theorem Hyp.eq_one_of_mem_inf (h : Hyp G A f) (d : Datum A) {G₁ : Subgroup G}
       exact hz1
   obtain ⟨hperf, hbot, -⟩ := SeitzReduction.F4Pilot.perfect_ne_bot_dichotomy_of_isQuasisimple hq
   have hG₂ : G₁.map (MulAut.conj d.t).toMonoidHom = G₁ :=
-    SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 (le_normalizer htG₁)
+    mem_normalizer_iff_map.1 (le_normalizer htG₁)
   rw [hG₂] at h₁₂
   exact hbot (by rw [← hperf, commutator_eq_bot_iff_le_centralizer.2 h₁₂])
 
@@ -256,9 +263,9 @@ theorem Hyp.eq_one_of_mem_conjugate_inf (h : Hyp G A f) (d : Datum A) {G₁ : Su
     (hz : z ∈ CFSG.conjugate G₁ g ⊓ CFSG.conjugate (G₁.map (MulAut.conj d.t).toMonoidHom) g)
     (hz2 : z * z = 1) : z = 1 := by
   obtain ⟨hzA, hzB⟩ := hz
-  have h1 : g * z * g⁻¹ ∈ G₁ := SeitzReduction.F4Pilot.mem_conjugate_iff_of_mul.1 hzA
+  have h1 : g * z * g⁻¹ ∈ G₁ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hzA
   have h2 : g * z * g⁻¹ ∈ G₁.map (MulAut.conj d.t).toMonoidHom :=
-    SeitzReduction.F4Pilot.mem_conjugate_iff_of_mul.1 hzB
+    GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hzB
   have h3 := h.eq_one_of_mem_inf d hq h₁₂ hδ hsurj ⟨h1, h2⟩ (by
     rw [show g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, hz2, mul_one,
       mul_inv_cancel])
@@ -339,7 +346,7 @@ theorem Hyp.lift_le_M_sup (h : Hyp G A f) (hKc : Nat.card K = 2 ^ f) {i : Fin 2}
   have hW := w.eq_sup_of_lift hR'c hR'2 hR't hR'δ hR'onto hR'inf hR'card
   have hXN : X.map A'.subtype ≤ w.N := by
     rintro _ ⟨x, hx, rfl⟩
-    refine CaseBModule.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hW, Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨_, ⟨r, hr, rfl⟩, rfl⟩
@@ -351,14 +358,14 @@ theorem Hyp.lift_le_M_sup (h : Hyp G A f) (hKc : Nat.card K = 2 ^ f) {i : Fin 2}
           exact (mem_normalizer_iff.1 hxN _).1 ((hRmem r).1 hr).1
         · rw [show x * r * x⁻¹ * (x * r * x⁻¹) = x * (r * r) * x⁻¹ by group, ((hRmem r).1 hr).2,
             mul_one, mul_inv_cancel]
-      exact mem_sup_left ⟨_, hmem, rfl⟩
+      exact Subgroup.mem_sup_left ⟨_, hmem, rfl⟩
     · rintro _ ⟨y, hy, rfl⟩
       have hyA : y ∈ A'.map (MulAut.conj d.t).toMonoidHom := map_mono hR'A hy
       have hxy : (x : G) * y * (x : G)⁻¹ = y := by
         rw [mem_centralizer_iff.1 (hA' hyA) x x.2, mul_inv_cancel_right]
       change (x : G) * y * (x : G)⁻¹ ∈ R' ⊔ R'.map (MulAut.conj d.t).toMonoidHom
       rw [hxy]
-      exact mem_sup_right hy
+      exact Subgroup.mem_sup_right hy
   have hXp' : ⁅X.map A'.subtype, X.map A'.subtype⁆ = X.map A'.subtype := by
     rw [← map_commutator, hXp]
   exact N.perfect_le_M_sup hB (by omega) hKc hXN hXp'
@@ -459,7 +466,7 @@ theorem Hyp.conjugate_eq_of_swap (h : Hyp G A f) (hKc : Nat.card K = 2 ^ f)
     have hk : x⁻¹ * y ∈ δ'.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
     rw [show y = x * (x⁻¹ * y) by group]
-    exact mul_mem (mem_sup_left hx) (mem_sup_right (hker hk))
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (hker hk))
   have hA'le : A' ≤ G₁ ⊔ G₂ := by
     intro x hx
     have hmem : (⟨x, hx⟩ : A') ∈ X₀ ⊔ X₁ := htop ▸ mem_top _
@@ -472,7 +479,7 @@ theorem Hyp.conjugate_eq_of_swap (h : Hyp G A f) (hKc : Nat.card K = 2 ^ f)
     rw [← hswap]
     calc A'.map (MulAut.conj d.t).toMonoidHom ≤
           (G₁ ⊔ G₂).map (MulAut.conj d.t).toMonoidHom := map_mono hA'le
-      _ = G₁ ⊔ G₂ := SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 htG₀
+      _ = G₁ ⊔ G₂ := mem_normalizer_iff_map.1 htG₀
   have hle : CFSG.conjugate (G₁ ⊔ G₂) g ≤ G₁ ⊔ G₂ := by
     rw [CFSG.conjugate, Subgroup.map_sup]
     exact sup_le hA'le hB'le
@@ -510,11 +517,11 @@ theorem Hyp.unique_of_caseB (h : Hyp G A f) (hKc : Nat.card K = 2 ^ f)
     · obtain ⟨πA, hπA, hkA, hoA⟩ := exists_cover_map g⁻¹ hcov
       obtain ⟨πB, hπB, hkB, hoB⟩ := exists_cover_map g⁻¹ (exists_cover_map d.t hcov)
       exact h.false_of_nonswap d hKc πA hπA hkA hoA πB hπB hkB hoB
-        (SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hAA)
-        (SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hBB) hAB
+        (mem_normalizer_iff_map.2 hAA)
+        (mem_normalizer_iff_map.2 hBB) hAB
         fun z hz hz2 => h.eq_one_of_mem_conjugate_inf d hq h₁₂ hδ hsurj g hz hz2
     · have hAB' : CFSG.conjugate G₂ g = CFSG.conjugate G₁ g :=
-        SeitzReduction.F4Pilot.map_conj_toMonoidHom_inj.1 (hBA'.trans hAA.symm)
+        Timmesfeld.RankOne.map_conj_inj.1 (hBA'.trans hAA.symm)
       rw [hAB'] at hAB
       exact hbA (by rw [← hpA, commutator_eq_bot_iff_le_centralizer.2 hAB])
   · exact h.conjugate_eq_of_swap hKc N₀ N₁ hB₀ hB₁ hq h₁₂ hδ hsurj hM₀ hM₁ g hswap

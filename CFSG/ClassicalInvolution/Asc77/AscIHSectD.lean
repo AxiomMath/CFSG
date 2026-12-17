@@ -69,7 +69,7 @@ theorem Ih8Model.commutes_of_omegaNbr_sect (hΩ : HypOmegaMod p f Ω) (hp2 : p �
   rcases hdich.map_of_commute hp2 hq' M.ψ M.ker_le_center hRl hSl (sl2Inv_mem eR)
     (sl2Inv_mem eS) (orderOf_sl2Inv hodd eR) (orderOf_sl2Inv hodd eS) hzcomm.symm
     with h | h | ⟨W, hW⟩ | ⟨W, hW⟩
-  · exact absurd (ih8_eq_of_map_eq M.ψ M.ker_le_center hpR hpS h) hRS
+  · exact absurd (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center hpR hpS h) hRS
   · exact ih8_commutes_of_commutes_map M.ψ M.ker_le_center hpR h
   · obtain ⟨x, hx, y, hy, hxy⟩ := hAnc
     exact absurd (LinearBlockStandardPair.comm_of_normalizes

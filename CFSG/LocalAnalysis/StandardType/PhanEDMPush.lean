@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEDMRel
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -25,11 +26,6 @@ structure PushData (X : ChamberSystem I C) (J : Set I) (Q P : Set C) (i : I) (π
 
 variable {X : ChamberSystem I C} {J : Set I} {Q P : Set C} {i : I} {π : C → C}
   {ε : I → C → C → List (I × C)} {x : C} {γ γ' : List (I × C)}
-
-private theorem q2cDMp_pair_encard_le_two (i j : I) : ({i, j} : Set I).encard ≤ 2 := by
-  calc ({i, j} : Set I).encard = (insert i ({j} : Set I)).encard := rfl
-    _ ≤ ({j} : Set I).encard + 1 := Set.encard_insert_le {j} i
-    _ = 2 := by norm_num
 
 private theorem q2cDMp_insert_encard_le_three {K : Set I} (hK : K.encard ≤ 2) (i : I) :
     (insert i K).encard ≤ 3 :=
@@ -144,7 +140,7 @@ theorem homIn_push (hD : PushData X J Q P i π ε) (hi : i ∈ J) (hPQ : P ⊆ Q
         ([] : List (I × C)) ([(p.1, p.2), (i, π p.2)])
         ([(i, π x)] ++ ε p.1 x p.2)
         (push ε p.2 γ ++ [(i, galleryEnd p.2 γ)])
-        (q2cDMp_pair_encard_le_two i p.1) hleft hright ?_ ?_ ?_
+        (pair_encard_le_two i p.1) hleft hright ?_ ?_ ?_
       · intro q hq
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
         rcases hq with rfl | rfl

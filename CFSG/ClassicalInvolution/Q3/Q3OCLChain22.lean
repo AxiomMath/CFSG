@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Fin4
 public import CFSG.ClassicalInvolution.Q3.Q3OCLExact
+import CFSG.Shared.ClassicalInvolution.Q3.Q3PsuSup3
 
 public section
 

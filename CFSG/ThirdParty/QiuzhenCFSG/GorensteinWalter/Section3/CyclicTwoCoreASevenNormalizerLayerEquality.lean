@@ -15,6 +15,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Center
 import Mathlib.GroupTheory.Coset.Card
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -248,17 +252,7 @@ private theorem isSolvable_of_le_of_isSolvable {G : Type u} [Group G]
     Group.IsSolvable A := by
   let : Group.IsSolvable B := hB
   let : Group.IsSolvable (A.subgroupOf B) := inferInstance
-  exact isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAB)
-
-/-- The two-core of `N` is normal in `N`. -/
-private theorem twoCoreOf_isNormalIn {G : Type u} [Group G] (N : Subgroup G) :
-    IsNormalIn (twoCoreOf N) N := by
-  refine ⟨Subgroup.map_subtype_le (H := N) (pCore 2 N), ?_⟩
-  intro n hn k hk
-  rcases Subgroup.mem_map.mp hk with ⟨k0, hk0, rfl⟩
-  refine Subgroup.mem_map.mpr
-    ⟨(⟨n, hn⟩ : N) * k0 * (⟨n, hn⟩ : N)⁻¹, ?_, rfl⟩
-  exact (pCore_normal (p := 2) (G := N)).conj_mem k0 hk0 ⟨n, hn⟩
+  exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAB)
 
 /-- The two-core of `N` is a `2`-group. -/
 private theorem twoCoreOf_isPGroup {G : Type u} [Group G] [Finite G]
@@ -275,56 +269,6 @@ private theorem involution_of_kleinFour {G : Type u} [Group G]
   simpa [pow_two] using h
 
 /-! ## Odd `PSL₂` has no `A₇` quotient -/
-
-/-- Odd `PSL₂(K)` is never isomorphic to `A₇`. -/
-public theorem psl2_ne_a7
-    {K : Type u} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K))
-    (e : Nonempty (PSL2 K ≃* alternatingGroup (Fin 7))) : False := by
-  classical
-  rcases e with ⟨e⟩
-  let q : ℕ := Nat.card K
-  have hqpos : 0 < q := Nat.card_pos
-  have hKodd : Odd q := by
-    dsimp [q]
-    rcases hK with ⟨p, n, _hp, hpodd, _hn, hcard⟩
-    rw [hcard]
-    exact hpodd.pow
-  have hdvd2 : 2 ∣ q * (q ^ 2 - 1) := by
-    have hEven : Even (q ^ 2 - 1) := Nat.Odd.sub_odd hKodd.pow odd_one
-    exact dvd_mul_of_dvd_right hEven.two_dvd _
-  have hcardPSL : Nat.card (PSL2 K) = q * (q ^ 2 - 1) / 2 :=
-    by simpa [q] using psl2_card_formula K hK
-  have hcardA : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [nat_card_alternatingGroup]
-    norm_num
-  have hEq : q * (q ^ 2 - 1) / 2 = 2520 := by
-    rw [← hcardPSL]
-    rw [Nat.card_congr e.toEquiv, hcardA]
-  have hEq' : q * (q ^ 2 - 1) = 2 * 2520 := by
-    rw [← Nat.div_eq_iff_eq_mul_right (by norm_num) hdvd2]
-    exact hEq
-  have hEq'' : q * (q ^ 2 - 1) = 5040 := by
-    norm_num at hEq'
-    exact hEq'
-  have hqle : q ≤ 17 := by
-    by_contra hnot
-    have hge : 18 ≤ q := by omega
-    have hqsq_pos : 0 < q ^ 2 := pow_pos hqpos 2
-    have h1 : 1 ≤ q ^ 2 := Nat.succ_le_of_lt hqsq_pos
-    have hz : (q : ℤ) * ((q : ℤ) ^ 2 - 1) = 5040 := by
-      have hsq : (q : ℤ) ^ 2 = (q ^ 2 : ℕ) := by norm_num
-      rw [hsq]
-      have hcast : ((q ^ 2 : ℕ) : ℤ) - 1 = ((q ^ 2 - 1 : ℕ) : ℤ) :=
-        (Int.ofNat_sub h1).symm
-      rw [hcast]
-      exact_mod_cast hEq''
-    have hprod : (18 : ℤ) * (18 ^ 2 - 1) ≤
-        (q : ℤ) * ((q : ℤ) ^ 2 - 1) := by
-      nlinarith [sq_nonneg (q : ℤ)]
-    norm_num at hprod
-    omega
-  interval_cases q <;> norm_num at hEq''
 
 /-- Odd `PGL₂(K)` is never isomorphic to `A₇`. -/
 public theorem pgl2_ne_a7
@@ -402,36 +346,6 @@ private instance dihedralRotation_normal (z : ℕ) [NeZero z] :
       simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr]
     exact hconj.symm
 
-/-- A finite dihedral group is solvable. -/
-private theorem isSolvable_of_dihedralGroup (z : ℕ) [NeZero z] :
-    Group.IsSolvable (DihedralGroup z) := by
-  classical
-  let R : Subgroup (DihedralGroup z) :=
-    Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup z)
-  have : R.Normal := dihedralRotation_normal z
-  let : Group.IsSolvable R := by
-    have : IsCyclic R := Subgroup.isCyclic_zpowers (DihedralGroup.r 1 : DihedralGroup z)
-    let : CommGroup R := IsCyclic.commGroup
-    infer_instance
-  have hRcard : Nat.card R = z := by
-    rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hDcard : Nat.card (DihedralGroup z) = 2 * z := DihedralGroup.nat_card
-  have hindex : R.index = 2 := by
-    have hmul : Nat.card R * R.index = Nat.card (DihedralGroup z) :=
-      Subgroup.card_mul_index R
-    rw [hRcard, hDcard] at hmul
-    have hz_pos : 0 < z := Nat.pos_of_ne_zero (‹NeZero z›.out)
-    nlinarith
-  have hQcard : Nat.card (DihedralGroup z ⧸ R) = 2 := by
-    rw [← Subgroup.index_eq_card R]
-    exact hindex
-  let : Group.IsSolvable (DihedralGroup z ⧸ R) := by
-    let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hQcyc : IsCyclic (DihedralGroup z ⧸ R) := isCyclic_of_prime_card hQcard
-    let : CommGroup (DihedralGroup z ⧸ R) := IsCyclic.commGroup
-    infer_instance
-  exact isSolvable_of_normal_solvable_quotient_solvable R inferInstance inferInstance
-
 /-- A semidirect product of a normal solvable subgroup and a cyclic quotient
 is solvable. -/
 private theorem isSolvable_of_semidirect {G : Type u} [Group G] [Finite G]
@@ -474,86 +388,6 @@ public theorem a7_quotient_absurd_of_solvable {G : Type u} [Group G] [Finite G]
   have : Nontrivial (alternatingGroup (Fin 7)) := inferInstance
   exact Group.IsPerfect.not_isSolvable (alternatingGroup (Fin 7)) hA7solv
 
-/-- The image of the center under a group equivalence is the center. -/
-private lemma map_center_eq_center_of_mulEquiv
-    {A B : Type u} [Group A] [Group B]
-    (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  apply le_antisymm
-  · intro x hx
-    rcases hx with ⟨y, hy, rfl⟩
-    exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-  · intro x hx
-    refine ⟨e.symm x, ?_, ?_⟩
-    · exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-    · exact e.apply_symm_apply x
-
-/-- If the image of a quasisimple subgroup modulo an odd normal kernel is
-isomorphic to a centerless group, then the central quotient is that group. -/
-private theorem quasisimple_center_quotient_of_simple_image
-    {H : Type u} [Group H] [Finite H]
-    (E : Subgroup H) (hEq : IsQuasisimple E)
-    (O : Subgroup H) [O.Normal] (hOodd : Odd (Nat.card O))
-    (S : Type v) [Group S] [Finite S]
-    (hScenter : Subgroup.center S = ⊥)
-    (e : E.map (QuotientGroup.mk' O) ≃* S) :
-    pPrimeCore 2 E = Subgroup.center E ∧
-      Nonempty (E ⧸ Subgroup.center E ≃* S) := by
-  classical
-  let g : E →* E.map (QuotientGroup.mk' O) :=
-    ((QuotientGroup.mk' O).comp E.subtype).codRestrict
-      (E.map (QuotientGroup.mk' O)) (fun x =>
-      Subgroup.mem_map.mpr ⟨x, x.2, rfl⟩)
-  have hgsurj : Function.Surjective g := by
-    intro y
-    rcases Subgroup.mem_map.mp y.2 with ⟨x, hx, hyq⟩
-    refine ⟨⟨x, hx⟩, ?_⟩
-    apply Subtype.ext
-    simpa [g] using hyq
-  let f : E →* S := e.toMonoidHom.comp g
-  have hfsurj : Function.Surjective f := e.surjective.comp hgsurj
-  let N : Subgroup E := f.ker
-  have hNleO : N ≤ O.comap E.subtype := by
-    intro x hx
-    rw [Subgroup.mem_comap]
-    have hf1 : (QuotientGroup.mk' O) (E.subtype x) = 1 := by
-      have hcomp : e.toMonoidHom (g x) = 1 := MonoidHom.mem_ker.mp hx
-      exact congrArg Subtype.val (e.injective (by simpa using hcomp))
-    exact (QuotientGroup.eq_one_iff (N := O) (E.subtype x)).mp hf1
-  have hNodd : Odd (Nat.card N) := by
-    have hNleOcard : Nat.card N ∣ Nat.card (O.comap E.subtype) :=
-      Subgroup.card_dvd_of_le hNleO
-    have hOcomap_dvd : Nat.card (O.comap E.subtype) ∣ Nat.card O :=
-      Subgroup.card_comap_dvd_of_injective O E.subtype E.subtype_injective
-    exact Odd.of_dvd_nat hOodd (hNleOcard.trans hOcomap_dvd)
-  have hNcop : Nat.Coprime 2 (Nat.card N) := Nat.coprime_two_left.mpr hNodd
-  have hNleCore : N ≤ pPrimeCore 2 E := le_sSup ⟨inferInstance, hNcop⟩
-  have hZleN : Subgroup.center E ≤ N := by
-    intro x hx
-    apply MonoidHom.mem_ker.mpr
-    have hxcentS : e.toMonoidHom (g x) ∈ Subgroup.center S := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      rcases hfsurj y with ⟨z, rfl⟩
-      have hcommE : z * x = x * z := (Subgroup.mem_center_iff.mp hx z)
-      have hf : f (z * x) = f (x * z) := congrArg f hcommE
-      simpa [f, g, map_mul] using hf
-    have hxbot : e.toMonoidHom (g x) ∈ (⊥ : Subgroup S) := by
-      simpa [hScenter] using hxcentS
-    exact Subgroup.mem_bot.mp hxbot
-  have hP_le_N : pPrimeCore 2 E ≤ N :=
-    (pPrimeCore_le_center_of_isQuasisimple hEq).trans hZleN
-  have hN_eq_core : N = pPrimeCore 2 E := le_antisymm hNleCore hP_le_N
-  have hcore_eq : pPrimeCore 2 E = Subgroup.center E :=
-    le_antisymm (pPrimeCore_le_center_of_isQuasisimple hEq)
-      (hZleN.trans hNleCore)
-  have hker : N = Subgroup.center E := hN_eq_core.trans hcore_eq
-  let eQuot : E ⧸ f.ker ≃* S :=
-    QuotientGroup.quotientKerEquivOfSurjective f hfsurj
-  exact ⟨hcore_eq,
-    ⟨(QuotientGroup.quotientMulEquivOfEq (M := Subgroup.center E) (N := f.ker) hker.symm).trans
-      eQuot⟩⟩
-
 /-- An `A₇` quotient forces order at least `2520`. -/
 public theorem a7_quotient_absurd_of_card_lt {G : Type u} [Group G] [Finite G]
     (N : Subgroup G) [N.Normal]
@@ -595,7 +429,7 @@ public theorem no_a7_quotient_subgroup_of_psl2_odd
         simp [hcardH, hz]
       exact Nat.card_pos.ne' hcard0
     let : NeZero z := ⟨hz_ne⟩
-    have hDsolv : Group.IsSolvable (DihedralGroup z) := isSolvable_of_dihedralGroup z
+    have hDsolv : Group.IsSolvable (DihedralGroup z) := isSolvable_dihedralGroup z
     have hHsolv : Group.IsSolvable H :=
       Group.isSolvable_of_surjective (f := hdiso.some.symm.toMonoidHom)
         hdiso.some.symm.surjective
@@ -744,7 +578,7 @@ private theorem firstCase_cyclic_componentLayer_le_centralizer
     exact (pPrimeCore_normal (p := 2) (G := ↥M)).conj_mem
       o0 ho0 ⟨m, hm⟩
   have hE_norm_O : E ≤ Subgroup.normalizer (O : Set G) :=
-    (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn hOnorm)
+    (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn_local hOnorm)
   have hcomm : ⁅E, O⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       M O hOleM hOsolv hE_norm_O
@@ -950,7 +784,7 @@ private theorem perfect_image_ne_bot_of_solvable_kernel
     let : Group.IsSolvable O := hOsolv
     let : Group.IsSolvable (E.subgroupOf O) := inferInstance
     have hEsolv : Group.IsSolvable E :=
-      isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
+      BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
     let : Nontrivial E := (Subgroup.nontrivial_iff_ne_bot E).2 hEne
     let : Group.IsPerfect E := hEperf
     exact Group.IsPerfect.not_isSolvable E hEsolv
@@ -1058,7 +892,7 @@ public theorem a7_central_quotient_of_image_of_central_kernel
     let : Group.IsSolvable O := hOsolv
     let : Group.IsSolvable (E.subgroupOf O) := inferInstance
     have hEsolv : Group.IsSolvable E :=
-      isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
+      BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
     let : Nontrivial E := hEq.1
     let : Group.IsPerfect E := hEperf
     exact Group.IsPerfect.not_isSolvable E hEsolv
@@ -1109,71 +943,6 @@ public theorem a7_central_quotient_of_image_of_central_kernel
         _ = ⊥ := hcomm_bot
     exact False.elim (hEbarne hEbar_bot)
 
-/-- Commutators of central-decomposed elements reduce to the `E`-part. -/
-private lemma commutator_central_decomposition
-    {G : Type u} [Group G]
-    {z₁ z₂ e₁ e₂ x y : G}
-    (hx : x = z₁ * e₁) (hy : y = z₂ * e₂)
-    (hz₁e₁ : z₁ * e₁ = e₁ * z₁) (hz₁e₂ : z₁ * e₂ = e₂ * z₁)
-    (hz₂e₁ : z₂ * e₁ = e₁ * z₂) (hz₂e₂ : z₂ * e₂ = e₂ * z₂)
-    (hz₁y : z₁ * y = y * z₁) (hz₂x : z₂ * x = x * z₂) :
-    ⁅x, y⁆ = ⁅e₁, e₂⁆ := by
-  have hz₁z₂ : z₁ * z₂ = z₂ * z₁ := by
-    have h1 : z₁ * z₂ * e₂ = z₂ * z₁ * e₂ := by
-      calc
-        z₁ * z₂ * e₂ = z₁ * (z₂ * e₂) := by rw [mul_assoc]
-        _ = (z₂ * e₂) * z₁ := by
-          rw [hy] at hz₁y
-          exact hz₁y
-        _ = z₂ * (e₂ * z₁) := by rw [mul_assoc]
-        _ = z₂ * (z₁ * e₂) := by rw [hz₁e₂]
-        _ = z₂ * z₁ * e₂ := by rw [mul_assoc]
-    exact mul_right_cancel h1
-  have hz₂z₁ : z₂ * z₁ = z₁ * z₂ := by
-    have h2 : z₂ * z₁ * e₁ = z₁ * z₂ * e₁ := by
-      calc
-        z₂ * z₁ * e₁ = z₂ * (z₁ * e₁) := by rw [mul_assoc]
-        _ = (z₁ * e₁) * z₂ := by
-          rw [hx] at hz₂x
-          exact hz₂x
-        _ = z₁ * (e₁ * z₂) := by rw [mul_assoc]
-        _ = z₁ * (z₂ * e₁) := by rw [hz₂e₁]
-        _ = z₁ * z₂ * e₁ := by rw [mul_assoc]
-    exact mul_right_cancel h2
-  have hz1_y : ⁅z₁, z₂ * e₂⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    calc
-      z₁ * (z₂ * e₂) = (z₁ * z₂) * e₂ := by rw [mul_assoc]
-      _ = (z₂ * z₁) * e₂ := by rw [hz₁z₂]
-      _ = z₂ * (z₁ * e₂) := by rw [mul_assoc]
-      _ = z₂ * (e₂ * z₁) := by rw [hz₁e₂]
-      _ = (z₂ * e₂) * z₁ := by rw [mul_assoc]
-  have hz2_e1 : ⁅e₁, z₂⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact hz₂e₁.symm
-  have hc₂e₁ : Commute z₂ e₁ := hz₂e₁
-  have hc₂e₂ : Commute z₂ e₂ := hz₂e₂
-  have hc₂c : Commute z₂ (e₁ * e₂ * e₁⁻¹ * e₂⁻¹) :=
-    (((hc₂e₁.mul_right hc₂e₂).mul_right hc₂e₁.inv_right).mul_right hc₂e₂.inv_right)
-  have hcomm1 : ⁅e₁, z₂ * e₂⁆ = ⁅e₁, e₂⁆ := by
-    rw [commutatorElement_mul_right_eq_mul_conj]
-    rw [hz2_e1, one_mul]
-    rw [commutatorElement_def]
-    rw [hc₂c.eq, mul_assoc, mul_inv_cancel, mul_one]
-  have hc₁e₁ : Commute z₁ e₁ := hz₁e₁
-  have hc₁e₂ : Commute z₁ e₂ := hz₁e₂
-  have hc₁c : Commute z₁ (e₁ * e₂ * e₁⁻¹ * e₂⁻¹) :=
-    (((hc₁e₁.mul_right hc₁e₂).mul_right hc₁e₁.inv_right).mul_right hc₁e₂.inv_right)
-  calc
-    ⁅x, y⁆ = ⁅z₁ * e₁, z₂ * e₂⁆ := by rw [hx, hy]
-    _ = z₁ * ⁅e₁, z₂ * e₂⁆ * z₁⁻¹ * ⁅z₁, z₂ * e₂⁆ :=
-      commutatorElement_mul_left_eq_conj_mul z₁ e₁ (z₂ * e₂)
-    _ = z₁ * ⁅e₁, e₂⁆ * z₁⁻¹ * 1 := by rw [hcomm1, hz1_y]
-    _ = ⁅e₁, e₂⁆ := by
-      rw [mul_one]
-      rw [commutatorElement_def]
-      rw [hc₁c.eq, mul_assoc, mul_inv_cancel, mul_one]
-
 /-- Reverse layer containment in the `A₇` normalizer model. -/
 public theorem firstCase_cyclic_componentLayer_normalizer_eq_of_a7
     {G : Type u} [Group G] [Finite G]
@@ -1220,7 +989,7 @@ public theorem firstCase_cyclic_componentLayer_normalizer_eq_of_a7
   let q : N →* N ⧸ O := QuotientGroup.mk' O
   let Ebar : Subgroup (N ⧸ O) := EN.map q
   let eEN : EN ≃* E := Subgroup.subgroupOfEquivOfLe hEleN
-  have hEN_q : IsQuasisimple EN := isQuasisimple_mulEquiv_local eEN.symm hEqE
+  have hEN_q : IsQuasisimple EN := isQuasisimple_mulEquiv eEN.symm hEqE
   have hEN_centerA7 :
       Nonempty (EN ⧸ Subgroup.center EN ≃* alternatingGroup (Fin 7)) :=
     central_quotient_of_mulEquiv eEN.symm hEcenterA7
@@ -1239,7 +1008,7 @@ public theorem firstCase_cyclic_componentLayer_normalizer_eq_of_a7
   let Oamb : Subgroup G := O.map N.subtype
   have hOamb_le_N : Oamb ≤ N := Subgroup.map_subtype_le (H := N) O
   have hOamb_solv : Group.IsSolvable Oamb :=
-    isSolvable_of_mulEquiv (Subgroup.equivMapOfInjective O N.subtype N.subtype_injective)
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.equivMapOfInjective O N.subtype N.subtype_injective)
   have hOamb_norm : IsNormalIn Oamb N := by
     refine ⟨hOamb_le_N, ?_⟩
     intro n _hn o ho
@@ -1248,7 +1017,7 @@ public theorem firstCase_cyclic_componentLayer_normalizer_eq_of_a7
       ⟨(⟨n, _hn⟩ : N) * o0 * (⟨n, _hn⟩ : N)⁻¹, ?_, rfl⟩
     exact (pPrimeCore_normal (p := 2) (G := N)).conj_mem o0 ho0 ⟨n, _hn⟩
   have hL_norm_Oamb : L ≤ Subgroup.normalizer (Oamb : Set G) :=
-    (componentLayerOf_isNormalIn N).1.trans (le_normalizer_of_isNormalIn hOamb_norm)
+    (componentLayerOf_isNormalIn N).1.trans (le_normalizer_of_isNormalIn_local hOamb_norm)
   have hcomm_LO : ⁅L, Oamb⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       N Oamb hOamb_le_N hOamb_solv hL_norm_Oamb
@@ -1274,7 +1043,7 @@ public theorem firstCase_cyclic_componentLayer_normalizer_eq_of_a7
     let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hQsolv : Group.IsSolvable (N ⧸ O) := isSolvable_of_isPGroup hQtwo
     have hTopSolv : Group.IsSolvable (⊤ : Subgroup (N ⧸ O)) :=
-      isSolvable_of_mulEquiv (Subgroup.topEquiv (G := N ⧸ O)).symm
+      BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.topEquiv (G := N ⧸ O)).symm
     have hEbar_solv : Group.IsSolvable Ebar :=
       isSolvable_of_le_of_isSolvable Ebar (⊤ : Subgroup (N ⧸ O)) le_top hTopSolv
     let : Group.IsPerfect Ebar := hEbar_ne_perf.2
@@ -1341,7 +1110,7 @@ public theorem firstCase_cyclic_componentLayer_normalizer_eq_of_a7
         have hx_cent : x ∈ Subgroup.centralizer (Oamb : Set G) := hLcentOamb hx
         exact Subgroup.mem_centralizer_iff.mp hx_cent (h := (z₂ : G)) hz₂Oamb
       have hcomm_eq : ⁅x, y⁆ = ⁅(e₁ : G), (e₂ : G)⁆ :=
-        commutator_central_decomposition hxG hyG hz₁e₁ hz₁e₂ hz₂e₁ hz₂e₂ hz₁y hz₂x
+        commutator_eq_of_central_decomposition hxG hyG hz₁e₁ hz₁e₂ hz₂e₁ hz₂e₂ hz₁y hz₂x
       rw [hcomm_eq]
       exact Subgroup.commutator_le_self E (E.commutator_mem_commutator he₁E he₂E)
     have hLleE : L ≤ E := by

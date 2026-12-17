@@ -40,7 +40,7 @@ theorem gz9_forall_sylow_of_exists {C : Type} [Group C] [Finite C] (Q : Subgroup
   have hconjc : t * ⁅c, x₀⁆ * t⁻¹ ∈ centerOf Q := by
     have hcx : ⁅c, x₀⁆ = ⁅x₀, c⁆⁻¹ := (commutatorElement_inv (g₁ := x₀) (g₂ := c)).symm
     rw [hcx]
-    exact conj_mem_centerOf ((centerOf Q).inv_mem hx₀c) t
+    exact fiberLe_conj_mem_centerOf ((centerOf Q).inv_mem hx₀c) t
   have ht'x₀ : ⁅t', x₀⁆ ∉ centerOf Q := by
     intro hbad
     have htx₀ : ⁅t, x₀⁆ ∈ centerOf Q := by
@@ -59,12 +59,12 @@ theorem gz9_forall_sylow_of_exists {C : Type} [Group C] [Finite C] (Q : Subgroup
     have hconj : ⁅g * x₀ * g⁻¹, s⁆ = g * ⁅x₀, g⁻¹ * s * g⁆ * g⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [hconj]
-    exact conj_mem_centerOf hr g
+    exact fiberLe_conj_mem_centerOf hr g
   · intro hbad
     have hconj : ⁅t, g * x₀ * g⁻¹⁆ = g * ⁅t', x₀⁆ * g⁻¹ := by
       simp only [commutatorElement_def]; rw [ht'def]; group
     rw [hconj] at hbad
     have heq : g⁻¹ * (g * ⁅t', x₀⁆ * g⁻¹) * (g⁻¹)⁻¹ = ⁅t', x₀⁆ := by group
-    exact ht'x₀ (heq ▸ conj_mem_centerOf hbad g⁻¹)
+    exact ht'x₀ (heq ▸ fiberLe_conj_mem_centerOf hbad g⁻¹)
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zGlue
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -129,7 +130,7 @@ theorem sr62w_evasion_of_nice (hS : Setting G) (hU0 : FullCoreLocal G)
     by_contra hEM
     have hlt : E ⊓ M < E :=
       lt_of_le_of_ne inf_le_left fun heq => hEM (heq.symm.le.trans inf_le_right)
-    obtain ⟨y, hyE, hyN, hyX⟩ := sr628_exists_mem_normalizer_not_mem hE.2.1 hlt
+    obtain ⟨y, hyE, hyN, hyX⟩ := kx_exists_mem_normalizer_not_mem_of_lt hE.2.1 hlt
     exact hyX ⟨hyE, hN hyN⟩
   refine hFne (eq_bot_iff.mpr ?_)
   calc smallRankF 3 f x ≤ smallRankF 3 f x ⊓ M := le_inf le_rfl (hFE.trans hEM)

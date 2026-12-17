@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPEPlusPlace
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPEMinus
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -26,7 +27,7 @@ theorem peRhoM_peShortWord (hr : 2 ≤ r) :
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   apply Subtype.ext
   apply Units.ext
-  refine pd_matrix_ext_mulVec fun x => ?_
+  refine gl_ext fun x => ?_
   rw [peRhoM_mulVec, spinAction_peShortWord, coe_pdPRot, pdRotMat_mulVec, pdP_polar_a,
     pdP_polar_b]
   funext c
@@ -113,7 +114,7 @@ theorem peRhoM_minusWeyl_mul_pdPRot (hr : 2 ≤ r) :
               (Fin (r + 1 + 1 - 1) ⊕ Fin (r + 1 + 1 - 1) ⊕ Fin 2) K) *ᵥ z) =
       quadMinus (r + 1 + 1) K 1 1 z := fun z => by
     rw [coe_quadMinus]
-    exact pd_isometry_of_mem_statedOmega (peRhoM hn (q2Omega_irreducible_one_one hK) _).2 z
+    exact LieType.Steinberg.preserves_of_mem_statedOmega (peRhoM hn (q2Omega_irreducible_one_one hK) _).2 z
   rw [pe_mul_pdRotMat hiso, peRhoM_minusWeyl_mulVec_pdPA hK hn hk,
     peRhoM_minusWeyl_mulVec_pdPB hK hn hk]
 

@@ -1,10 +1,10 @@
 
 module
 
-public import CFSG.Sporadic.Co2Schreier.ChainCheckBase
 public import CFSG.Sporadic.Schreier.RuEnum
-public meta import CFSG.Sporadic.Co2Schreier.ChainCheckBase
 public meta import CFSG.Sporadic.Schreier.RuEnum
+public import CFSG.Sporadic.Co2Schreier.ChainCheckInputs
+public meta import CFSG.Sporadic.Co2Schreier.ChainCheckInputs
 
 public section
 

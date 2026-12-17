@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S45.LAltDefs
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

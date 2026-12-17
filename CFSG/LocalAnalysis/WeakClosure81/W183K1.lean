@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.RankThree.PartTwo.Sec21.Item221ProofCover
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,23 +31,13 @@ open scoped commutatorElement
 private theorem w183_shape186_isSimpleGroup {S : Type} [Group S] (h : Shape186OddTriv S) :
     IsSimpleGroup S := by
   rcases h with hS | hS | hS | hS | hS | hS | hS
-  · exact CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hS
+  · exact OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hS
   · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hS
   · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hS
   · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hS
-  · exact CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hS
+  · exact OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hS
   · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hS
   · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hS
-
-private theorem w183_center_eq_bot_of_simple_perfect {S : Type} [Group S]
-    (hS : IsSimpleGroup S) (hperf : Group.IsPerfect S) : Subgroup.center S = ⊥ := by
-  rcases hS.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative S := Subgroup.center_eq_top_iff.mp h
-    have : Group.IsPerfect S := hperf
-    have : Subsingleton S := Group.IsPerfect.subsingleton_of_isMulCommutative
-    exact (not_subsingleton S) inferInstance
 
 theorem Shape186OddTriv.exists_lieModel_table_dvd_two {S : Type} [Group S]
     (h : Shape186OddTriv S) :

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParN1
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Hyp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -77,20 +81,8 @@ theorem D₁_le_nTwo : D₁ ≤ nTwo D₂ K₂ D₁ := le_sup_right
 theorem Y14Hyp.nTwo_le_normalizer : nTwo D₂ K₂ D₁ ≤ normalizer (D₂ : Set G) :=
   sup_le (sup_le le_normalizer h.K₂_norm) h.D₁_norm
 
-omit h in
-theorem le_normalizer_bot (N : Subgroup G) : N ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
-  intro x _
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_bot]
-  constructor
-  · rintro rfl; group
-  · intro hy
-    have : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-    rw [this, hy]; group
-
 theorem Y14Hyp.t_mem_normalizer : t ∈ normalizer ((nTwo D₂ K₂ D₁ : Subgroup G) : Set G) :=
-  mem_normalizer_sup' (mem_normalizer_sup' h.t_D₂ (mem_normalizer_of_conj_eq fun k hk => by
+  mem_normalizer_sup' (mem_normalizer_sup' h.t_D₂ (mem_normalizer_of_forall_conj_eq fun k hk => by
     rw [h.K₂_t k hk, mul_inv_cancel_right])) h.t_D₁
 
 theorem Y14Hyp.t_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t_sq

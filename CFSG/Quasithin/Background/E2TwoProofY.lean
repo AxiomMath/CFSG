@@ -74,32 +74,6 @@ theorem isSylowTwoOf_inf_of_subnormal [Finite Γ] {H T K : Subgroup Γ} (hT : Is
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp hn)
     rwa [inf_assoc, inf_eq_right.mpr hKM] at h1
 
-theorem isSylowTwoOf_map_hom {Q : Type*} [Group Q] {K S : Subgroup Γ}
-    (hS : IsSylowTwoOf S K) (ρ : ↥K →* Q) : IsSylowTwoOf ((S.subgroupOf K).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf K) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf K).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf K).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
-
-theorem eq_of_isSylowTwoOf_le [Finite Γ] {K S P : Subgroup Γ} (hS : IsSylowTwoOf S K)
-    (hP : IsPGroup 2 P) (hSP : S ≤ P) (hPK : P ≤ K) : P = S := by
-  have hS' := toSylow2_coe hS
-  have hP' : IsPGroup 2 (P.subgroupOf K) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPK).symm
-  have hle : ((toSylow2 hS : Sylow 2 ↥K) : Subgroup ↥K) ≤ P.subgroupOf K := by
-    rw [hS']
-    exact Subgroup.subgroupOf_mono K hSP
-  have heq := (toSylow2 hS).maximal_isPGroup.eq_of_ge hP' hle
-  rw [hS'] at heq
-  have := congrArg (Subgroup.map K.subtype) heq
-  rwa [Subgroup.map_subgroupOf_eq_of_le hPK, Subgroup.map_subgroupOf_eq_of_le hS.1] at this
-
 end Sylow
 
 section Inter
@@ -144,7 +118,7 @@ theorem star_inf_T [Finite Γ] {K : Subgroup Γ} (hT : IsSylowTwoOf T H)
       exact hy
     · intro hx
       exact ⟨⟨x, hx.2⟩, hx, rfl⟩
-  have hSyl := isSylowTwoOf_map_hom hS ρ
+  have hSyl := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hS ρ
   rw [himage, hrange] at hSyl
   have hle : E2.star M H (T ⊓ K) ≤ E2.star M H T ⊓ E2.star M H K :=
     le_inf (Subgroup.map_mono (Subgroup.subgroupOf_mono H inf_le_left))
@@ -154,7 +128,7 @@ theorem star_inf_T [Finite Γ] {K : Subgroup Γ} (hT : IsSylowTwoOf T H)
     have hT2' : IsPGroup 2 (T.subgroupOf H) :=
       hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm
     exact hT2'.map _
-  exact (eq_of_isSylowTwoOf_le hSyl (hT2.to_le inf_le_left) hle inf_le_right).symm
+  exact (H13.eq_of_sylow_le_kz2 hSyl (hT2.to_le inf_le_left) hle inf_le_right).symm
 
 end Inter
 

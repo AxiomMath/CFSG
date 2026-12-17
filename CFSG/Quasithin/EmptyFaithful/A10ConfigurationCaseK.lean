@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationFusion
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationCaseModel
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationCounting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -304,13 +306,6 @@ theorem exists_c [Finite G] (hzK : ∀ y : G, y ∈ E.zK ↔ ∃ w ∈ Zset true
     (G := ↥(E.K ⊓ Subgroup.centralizer ({E.t} : Set G))) 3 h3
   exact ⟨c, c.2.1, c.2.2, by rw [← Subgroup.orderOf_coe] at hc; exact hc⟩
 
-theorem c_pow_three {c : G} (hc3 : orderOf c = 3) : c ^ 3 = 1 := hc3 ▸ pow_orderOf_eq_one c
-
-theorem c_ne_one {c : G} (hc3 : orderOf c = 3) : c ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hc3
-  omega
-
 theorem c_odd {c : G} (hc3 : orderOf c = 3) : Odd (orderOf c) := by
   rw [hc3]; decide
 
@@ -329,10 +324,10 @@ theorem c_not_comm_zK (hT : quasithinIsSylowTwo T) (hGz : Subgroup.centralizer (
       subst hh
       exact hcomm.symm
   rw [hGz] at hmem'
-  have h3 : (k * c * k⁻¹) ^ 3 = 1 := by rw [conj_pow, c_pow_three hc3]; group
+  have h3 : (k * c * k⁻¹) ^ 3 = 1 := by rw [conj_pow, cube_eq_one_of_orderOf hc3]; group
   have h1 : k * c * k⁻¹ ≠ 1 := by
     intro h
-    apply c_ne_one hc3
+    apply r1f2_ne_one hc3
     have : c = k⁻¹ * (k * c * k⁻¹) * k := by group
     rw [this, h]
     group
@@ -444,10 +439,6 @@ theorem c_comm_V'_one [Finite G] (hT : quasithinIsSylowTwo T)
     exact ⟨Finset.mem_univ _, hw, hwb⟩
   exact (Subgroup.mem_centralizer_iff.mp hmem.2 c rfl)
 
-theorem comm_of_conj_eq {c y : G} (h : c⁻¹ * y * c = y) : c * y = y * c := by
-  calc c * y = c * (c⁻¹ * y * c) := by rw [h]
-    _ = y * c := by group
-
 theorem c_conj_one_V' [Finite G] (hT : quasithinIsSylowTwo T)
     (hGz : Subgroup.centralizer ({E.z} : Set G) = T)
     (hzK : ∀ y : G, y ∈ E.zK ↔ ∃ w ∈ Zset true true, E.ι w = y) {c : G} (hcK : c ∈ E.K)
@@ -493,14 +484,14 @@ theorem c_conj_one_V' [Finite G] (hT : quasithinIsSylowTwo T)
     rw [hw₂y] at h1
     have h2 : y * c = (c⁻¹ * y * c) * c := by rw [← h1]; group
     have h3 : y = c⁻¹ * y * c := mul_right_cancel h2
-    exact comm_of_conj_eq h3.symm
+    exact iii_comm_of_conj h3.symm
   obtain ⟨ha, hb', he⟩ := P_fact w₂ hw₂A hD₂ hw₂b
   have hw₂eq : w₂ = ⟨1, w₂.b, false⟩ := Wc.ext ha rfl he
   refine ⟨w₂.b, hb', hw₂b, ?_, hw₂y.symm.trans (congrArg E.ι hw₂eq)⟩
   intro hbb
   have : w₂ = w₀ := by rw [hw₂eq, hbb]
   apply hnc
-  apply comm_of_conj_eq
+  apply iii_comm_of_conj
   rw [← hw₂y, this]
 
 theorem ι_one_mem_Y (a : S4) : E.ι ⟨1, a, false⟩ ∈ E.Y := by

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBWeights
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBU33
 import CFSG.RankThree.PartOne.S15K.CommonEigen
 import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofOneTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,8 +39,6 @@ private theorem ne_one_of_cube' {K : Type*} [Field K] {u : K} (hu1 : u ≠ 1) (h
 private theorem isPGroup_four : IsPGroup 2 (Multiplicative (ZMod 2 × ZMod 2)) :=
   fun g => ⟨1, by revert g; decide⟩
 
-private theorem sq_four : ∀ a : Multiplicative (ZMod 2 × ZMod 2), a ^ 2 = 1 := by decide
-
 private theorem ne_one_four : Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2) ≠ 1 := by decide
 
 theorem exists_fixed_of_four {L J : Type} [Group L] [Finite L] [Group J] [Finite J] {K W : Type*}
@@ -69,7 +68,7 @@ theorem exists_fixed_of_four {L J : Type} [Group L] [Finite L] [Group J] [Finite
     fun v => (apply_of_conj τ (conj_lift hf hf' hy₁N (by rw [hφy₁]; exact hy₂)) v).trans (by
       rw [show (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) = .ofAdd (1, 0) * .ofAdd (0, 1)
         from rfl, map_mul, map_mul, mul_apply_eq_comp]; rfl)
-  have hsq : ∀ a, ρ a ^ 2 = 1 := fun a => by rw [← map_pow, sq_four, map_one]
+  have hsq : ∀ a, ρ a ^ 2 = 1 := fun a => by rw [← map_pow, q8Frattini_sq, map_one]
   have hP₁1 : ρ (.ofAdd (1, 0)) ≠ 1 := fun h => ne_one_four (hf (((hf' _).symm.trans
     (hτ _ h)).trans (map_one f).symm))
   obtain ⟨v, hv0, c, d, hc1, hc2, hP₁v, hP₂v⟩ :=
@@ -143,8 +142,6 @@ private def e4b : Multiplicative (ZMod 2 × ZMod 2) →* alternatingGroup (Fin 6
 
 private theorem isPGroup_nine : IsPGroup 3 (Multiplicative (ZMod 3 × ZMod 3)) :=
   fun g => ⟨1, by revert g; decide⟩
-
-private theorem cube_nine : ∀ a : Multiplicative (ZMod 3 × ZMod 3), a ^ 3 = 1 := by decide
 
 private theorem e9_facts : (∀ a, a6t * e9 a * a6t⁻¹ ∈ e9.range) ∧ (∀ a, e9 a = 1 → a = 1) ∧
     a6t * e9 (.ofAdd (1, 0)) * a6t⁻¹ = e9 (.ofAdd (0, 1)) ∧

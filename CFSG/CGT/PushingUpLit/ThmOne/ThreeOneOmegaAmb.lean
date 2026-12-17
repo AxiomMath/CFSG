@@ -42,14 +42,14 @@ theorem exists_embedding_of_isSylowOf (hA : AschbacherEmbeddingAmbK') (hK : CFSG
   have hsubC := isSubnormal_normalizer_sup hYR hsub hCY
   have hRC : ¬ R ≤ Subgroup.centralizer (V : Set L) := by
     intro hRC
-    have hRC' : IsSylowOf 2 R (Subgroup.centralizer (V : Set L)) := isSylowOf_of_le hR hRC hCC
+    have hRC' : IsSylowOf 2 R (Subgroup.centralizer (V : Set L)) := CGT6.isSylowOf_mono hR hRC hCC
     have hfr : Subgroup.normalizer (R : Set L) ⊔ Subgroup.centralizer (V : Set L) = ⊤ :=
       eq_top_iff.mpr fun g _ => le_normalizer_sup_of_isSylowOf hRC'
         (by rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top g)
     rw [hfr] at hsubC
     exact hns (isSubnormal_of_subgroupOf_top hsubC)
   have hRRC : IsSylowOf 2 R (R ⊔ Subgroup.centralizer (V : Set L)) :=
-    isSylowOf_of_le hR le_sup_left (sup_le hR.1 hCC)
+    CGT6.isSylowOf_mono hR le_sup_left (sup_le hR.1 hCC)
   have hN : Subgroup.normalizer ((R ⊔ Subgroup.centralizer (V : Set L) : Subgroup L) : Set L) =
       Subgroup.normalizer (R : Set L) ⊔ Subgroup.centralizer (V : Set L) := by
     refine le_antisymm (fun g hg => ?_) (sup_le ?_ ?_)
@@ -90,8 +90,8 @@ theorem exists_embedding_of_isSylowOf_inf {G : Type} [Group G] [Finite G]
   have hRH : R ≤ H := hR.1.trans inf_le_right
   have hQY' : pCore 2 ↥H ≤ centralizerModCore (Y.subgroupOf H) := by
     rw [← Subgroup.map_le_map_iff_of_injective H.subtype_injective,
-      map_centralizerModCore_subgroupOf hYH, ← oTwoIn_eq_map]
-    exact le_inf hQY (oTwoIn_le H)
+      map_centralizerModCore_subgroupOf hYH, ← ThreeFromEight.oTwoIn_eq_map]
+    exact le_inf hQY (SixThree.oTwoIn_le H)
   obtain ⟨hYR', hsub'⟩ := (EightOneRel.sylowClause_subgroupOf_iff hYH hRH).mpr ⟨hYR, hsub⟩
   exact exists_embedding_of_isSylowOf hA hK hchar ((inClassX_subgroupOf_iff hYH).mpr hY) hQY'
     ((EightOneRel.isSylowOf_subgroupOf_iff hYH hRH).mpr hR) hYR' hsub' hns

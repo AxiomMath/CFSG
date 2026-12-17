@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecB6Lt
 public import CFSG.Quasithin.Vol2.Ch10SecB6Rank
 public import CFSG.Quasithin.Vol2.Ch10SecB6S21
 public import CFSG.Quasithin.Vol2.Ch10SecB6Syl
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -53,9 +54,9 @@ theorem false_of_lt
     omega
   have hQ := Vol2Native.sqtkHypCat_quotient_of_pCoreOf_ne_bot hK hH2
   obtain ⟨L', hL'c, -, huniq, hcases⟩ := a312Refined_of_facts hList hSL2 h36 h37 h39 hQ _
-    (isSylowTwoOf_modO2Image hS) _ (modO2Image_mem_lFamily hS hXH hXfam)
+    (P134.sylow_bar hS) _ (modO2Image_mem_lFamily hS hXH hXfam)
   obtain rfl : modO2Image H K = L' :=
-    huniq _ (modO2Image_mem_cComp hKc) (modO2Image_mono' hXK.le)
+    huniq _ (modO2Image_mem_cComp hKc) (L32A.modO2Image_mono hXK.le)
   rcases hcases with heq | ⟨hq, hcase⟩ | ⟨hnq, hnonq⟩
   · exact modO2Image_ne hS hXfam hKc hXK heq
   ·
@@ -96,7 +97,7 @@ theorem unique_L0T1
   refine ⟨⟨fsuM_isMaxTwoLocal h331 hyp,
     sup_le (SecA.fsuL0_le_fsuM T L) (inf_le_left.trans (le_fsuM T L))⟩, fun H hH => ?_⟩
   by_contra hHM
-  obtain ⟨t, ht, htn⟩ := IsConcreteLE.not_le_iff_exists.mp hyp.not_normal
+  obtain ⟨t, ht, htn⟩ := not_le_iff_exists_mem_notMem.mp hyp.not_normal
   have hS := isSylowTwoOf_T1_of_inM h331 h37 h38 h1025 hyp hH hHM
   have hL0H : fsuL0 T L ≤ H := le_sup_left.trans hH.2
   obtain ⟨hc₁, hn₁, hle₁, -⟩ := li_data h37 h38 hyp ht (X := L) (Or.inl rfl)

@@ -40,7 +40,7 @@ theorem exists_conj_eq_of_mem_innAutDerived_D4 {p : ℕ} (hp : p.Prime) (hp2 : p
     have h1 := fieldPart_eq_one_of_mem_innAutDerived hβ
     have hN : fieldPart (exactNormalAut Tag.D4 K a σ 0) = σ := by
       have h := fieldPart_normalForm a σ 0
-      rw [d4Graph_zero, mul_one] at h
+      rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at h
       exact h
     have hmul : fieldPart (MulAut.conj g * exactNormalAut Tag.D4 K a σ 0) =
         fieldPart (MulAut.conj g) * fieldPart (exactNormalAut Tag.D4 K a σ 0) :=
@@ -84,10 +84,10 @@ theorem innAutDerived_D4_three_cases {β : MulAut (adjointGroup Tag.D4 K)}
   · left
     have hα : (MulAut.conj g * exactNormalAut Tag.D4 K a 1 0) ^ 3 = 1 := by
       have h := hβ3
-      rw [hβeq, d4Graph_zero, mul_one] at h
+      rw [hβeq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at h
       exact h
     obtain ⟨h, hh⟩ := d4_inner_of_diag_char_free g a hα
-    exact ⟨h, by rw [hβeq, d4Graph_zero, mul_one, hh]⟩
+    exact ⟨h, by rw [hβeq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one, hh]⟩
   · exact Or.inr ⟨g, a, 1, Or.inl rfl, hβeq⟩
   · exact Or.inr ⟨g, a, 2, Or.inr rfl, hβeq⟩
 

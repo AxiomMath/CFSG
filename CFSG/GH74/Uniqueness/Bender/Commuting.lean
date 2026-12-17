@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Bender.UnitaryFixed
 public import CFSG.GH74.Uniqueness.Bender.OuterFinal
 public import CFSG.GH74.Uniqueness.Bender.Unitary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,7 +87,7 @@ theorem BenderType.fixed_of_commute_unitary
     rintro _ ⟨s, -, rfl⟩
     exact s.2
   have hzU : z ∈ U := ⟨z', hSA (Subgroup.mem_zpowers z'), rfl⟩
-  obtain ⟨Q, hQ⟩ := (isPGroup_two_of_mul_self_eq_one hUsq).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (isPGroup_of_mul_self hUsq).exists_le_sylow
   obtain ⟨t, hcQ⟩ := h.exists_benderCore Q
   have hUle : U ≤ rootCenter (Q : Subgroup K) := hcQ.elemAbelian_le_rootCenter hQ hUsq
   have hUeq : U = rootCenter (Q : Subgroup K) :=

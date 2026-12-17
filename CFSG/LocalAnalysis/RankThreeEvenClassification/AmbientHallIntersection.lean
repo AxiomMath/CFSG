@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedSylowConjugacy
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantHallIntersection
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -85,7 +86,7 @@ theorem exists_greatest_fixed_normalized_primeSetSubgroup {G : Type u} [Group G]
     have heq : intersection.map (MulAut.conj internal).toMonoidHom = intersection :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hnormal
     have hmapped := congrArg (fun candidate : Subgroup overgroup => candidate.map overgroup.subtype) heq
-    rw [map_conjugate_subgroup_eq] at hmapped
+    rw [Timmesfeld.RankOne.map_map_conj] at hmapped
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     exact hmapped
   · intro subgroup hle hnormalized horder hfixedNormalized

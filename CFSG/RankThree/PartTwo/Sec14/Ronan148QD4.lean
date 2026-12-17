@@ -13,6 +13,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148BD4Sig
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 import CFSG.RankThree.PartTwo.Sec14.Concrete
 import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -105,7 +107,7 @@ theorem step148D4Q_of_kf (hKF : KF148D4Comm) (h422 : Sec4.Item4_22) (h45 : Sec4.
   have hD9 : Nat.card D = 9 := by have := hD.2; rw [hA.2] at this; omega
   obtain ⟨d, hdD, hde⟩ := Sec12.exists_mem_not_mem_zpowers hD9 heo
   have hdA : d ∈ A := hD.1 hdD
-  obtain ⟨k, b, hbAJ, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ J)
+  obtain ⟨k, b, hbAJ, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ J)
     (fun x hx => hAc x (Subgroup.mem_inf.mp hx).1 e he) (hAeq ▸ hdA)
   have hbA : b ∈ A := hbAJ.1
   have hbJ : b ∈ J := hbAJ.2
@@ -178,7 +180,7 @@ theorem step148D4Q_of_kf (hKF : KF148D4Comm) (h422 : Sec4.Item4_22) (h45 : Sec4.
   have hbo : orderOf (alpha148 A Y b hbA) = 3 := by
     refine orderOf_eq_prime (alpha148_pow_three hA3 hbA) fun h1 => hb1 ?_
     rw [alpha148_eq_mk', mk'_ker148_eq_one_iff] at h1
-    exact eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h1 (k := 1)
+    exact eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h1 (k := 1)
       (by rw [pow_one]; exact hA3 b hbA)
   have hVO : img148 A Y W ≤ pPrimeCoreOf 3 (img148 A Y J ⊓
       Subgroup.centralizer {alpha148 A Y e he} ⊓ Subgroup.centralizer {alpha148 A Y b hbA}) :=
@@ -187,7 +189,7 @@ theorem step148D4Q_of_kf (hKF : KF148D4Comm) (h422 : Sec4.Item4_22) (h45 : Sec4.
       (img148 A Y W : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     img148_le_normalizer hAW (alpha148_mem_img148 haA)
   have hVa : img148 A Y W = ⁅img148 A Y W, Subgroup.zpowers (alpha148 A Y a haA)⁆ := by
-    rw [← img148_zpowers_eq haA, ← img148_commutator_eq hWM
+    rw [← img148_zpowers_eq haA, ← Item148PtRes.img148_commutator hWM
       ((Subgroup.zpowers_le.mpr haA).trans le_sup_right), ← hWa]
   have hV1 : img148 A Y W ≠ ⊥ := by
     intro hbot

@@ -7,6 +7,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,28 +19,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_normalized_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) :
-    g ∈ normalizer (centralizer (X : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (X : Set G), ∀ h ∈ centralizer (X : Set G),
-      g * h * g⁻¹ ∈ centralizer (X : Set G) := by
-    intro g hg h hh
-    rw [mem_centralizer_iff]
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-      rwa [inv_inv] at this
-    have h1 := mem_centralizer_iff.mp hh _ hx'
-    calc x * (g * h * g⁻¹) = g * ((g⁻¹ * x * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * h * g⁻¹ * x := by group
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg h, fun hh => ?_⟩
-  have h1 := key g⁻¹ (inv_mem hg) _ hh
-  rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at h1
 
 omit [Finite G] in
 theorem commute_zpow_mul_iff {x t a : G} (hxt : x * t = t * x) (i : ℤ) :
@@ -126,13 +106,13 @@ theorem false_of_oddIn_inf_le_component
     have ha1 : a ≠ 1 := by
       rintro rfl
       rw [mul_one] at hba
-      rcases eq_one_or_eq_of_mem_zpowers' ht2 (hba ▸ zpow_mem (mem_zpowers t) i) with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 (hba ▸ zpow_mem (mem_zpowers t) i) with h | h
       · exact hb1 h
       · exact htK (h ▸ hbK)
     have haS₀ := hA₀S₀ haA
     have hao : orderOf a = 2 := orderOf_eq_prime (by rw [pow_two]; exact hA₀el.2 a haA) ha1
     obtain ⟨-, a', ha', ha'n⟩ := l34Lemma53_of_inputs hS hU hheld hSol hGW G L t S T hset a
-      (mem_inf.mp haS₀).1 hao (hA₀K a haA ha1) (mem_sup_left (mem_inf.mp haS₀).2)
+      (mem_inf.mp haS₀).1 hao (hA₀K a haA ha1) (Subgroup.mem_sup_left (mem_inf.mp haS₀).2)
     have hCa : ∀ j : ℤ, oddIn L ⊓ centralizer ({t ^ j * a} : Set G) =
         oddIn L ⊓ centralizer ({a} : Set G) := fun j => by
       ext x
@@ -146,8 +126,8 @@ theorem false_of_oddIn_inf_le_component
     have ha'U : a' ∈ L34UnbalancingSet L t S := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha'
       rcases ha' with rfl | rfl
-      · exact ⟨mem_sup_left haS₀, hao, ha'n⟩
-      · refine ⟨mul_mem (mem_sup_left haS₀) (mem_sup_right (mem_zpowers t)), ?_, ha'n⟩
+      · exact ⟨Subgroup.mem_sup_left haS₀, hao, ha'n⟩
+      · refine ⟨mul_mem (Subgroup.mem_sup_left haS₀) (Subgroup.mem_sup_right (mem_zpowers t)), ?_, ha'n⟩
         refine orderOf_eq_prime ?_ ?_
         · rw [pow_two, show a * t * (a * t) = (a * a) * (t * t) by
             rw [mul_assoc, ← mul_assoc t a t, ← hat']; group,
@@ -186,7 +166,7 @@ theorem false_of_oddIn_inf_le_component
     have hbot : B ⊓ A₀ = ⊥ := eq_bot_iff.mpr fun x hx =>
       mem_bot.mpr (h x (mem_inf.mp hx).1 (mem_inf.mp hx).2)
     obtain ⟨hprod, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute B A₀
-      fun x hx y hy => hEel.1 x (mem_inf.mp hx).1 y (mem_sup_right hy)
+      fun x hx y hy => hEel.1 x (mem_inf.mp hx).1 y (Subgroup.mem_sup_right hy)
     rw [hbot, card_bot, mul_one, hA₀c] at hprod
     have h1 : Nat.card ↥(B ⊔ A₀) ≤ Nat.card E := card_le_of_le (sup_le inf_le_left le_sup_right)
     rw [hEc, hA₀c] at h1
@@ -204,7 +184,7 @@ theorem false_of_oddIn_inf_le_component
     intro l hl
     have h1 := mem_normalizer_iff.mp (le_normalizer hl)
     have h2 := mem_normalizer_iff.mp
-      (centralizer_normalized_of_mem_normalizer
+      (mem_normalizer_centralizer_of_mem_normalizer
         (normalizer_le_normalizer_oddIn L (le_normalizer hl)))
     rw [mem_normalizer_iff]
     intro h

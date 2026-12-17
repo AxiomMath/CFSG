@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3Lem139Inner
 public import CFSG.Quasithin.Vol2.Ch1Sec3Lem139A5
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -87,37 +89,16 @@ theorem img_injOn {X₁ X₂ : Subgroup G} (h₁ : X₁ ∈ cComp H) (h₂ : X�
       (X₂.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))) : X₁ = X₂ := by
   have hsolv : Group.IsSolvable (QuotientGroup.mk' (CFSG.pCore 2 ↥H)).ker := by
     rw [QuotientGroup.ker_mk']
-    exact A320.isSolvable_pCore_two ↥H
+    exact isSolvable_pCore_two_group ↥H
   have h3 := map_injOn_cComp_top _ hsolv (subgroupOf_mem_cComp h₁) (subgroupOf_mem_cComp h₂) h
   have h4 := Subgroup.subgroupOf_inj.mp h3
   rwa [inf_eq_left.mpr (le_of_mem_cComp h₁), inf_eq_left.mpr (le_of_mem_cComp h₂)] at h4
 
 end Quot
 
-theorem conjByElt_mul (a b : G) (X : Subgroup G) :
-    conjByElt (a * b) X = conjByElt a (conjByElt b X) := by
-  unfold conjByElt
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem conjByElt_one (X : Subgroup G) : conjByElt 1 X = X := by
-  unfold conjByElt
-  rw [map_one]
-  exact Subgroup.map_id X
-
 theorem mem_normalizer_iff_conjByElt {a : G} {X : Subgroup G} :
     a ∈ Subgroup.normalizer (X : Set G) ↔ conjByElt a X = X :=
   Subgroup.mem_normalizer_iff_map_conj_eq
-
-theorem mem_normalizer_of_conj_le {Q : Type*} [Group Q] [Finite Q] {E : Subgroup Q} {g : Q}
-    (h : ∀ e ∈ E, g * e * g⁻¹ ∈ E) : g ∈ Subgroup.normalizer (E : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨e, he, rfl⟩
-    exact h e he
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem card_eq_four {k m : ℕ} (h : 2 ^ k * m = 60) (hm : ¬ 2 ∣ m) : 2 ^ k = 4 := by
   have hk : k ≤ 6 := by
@@ -152,22 +133,6 @@ theorem a5_false_sub {Q : Type} [Group Q] {A : Subgroup Q}
   · exact Subtype.ext hℓc
 
 variable [Finite G]
-
-theorem eq_one_of_mem_pCoreOf_two {H : Subgroup G} {x : G} (hx : x ∈ pCoreOf 2 H)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H ⟨x, hx⟩
-  have hm' : x ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  have := pow_gcd_eq_one.mpr ⟨hm', h3⟩
-  rwa [show Nat.gcd (2 ^ m) 3 = 1 from Nat.Coprime.pow_left m (by norm_num), pow_one] at this
-
-theorem le_normalizer_of_comm {P U : Subgroup G} (hPab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a)
-    (hUP : U ≤ P) : P ≤ Subgroup.normalizer (U : Set G) := by
-  intro a ha
-  apply mem_normalizer_of_conj_le
-  intro u hu
-  rw [hPab a ha u (hUP hu), mul_inv_cancel_right]
-  exact hu
 
 theorem a5_case_false (h38 : A38ForSQTKCat) (hQ : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) {T X P K : Subgroup G} (hT : quasithinIsSylowTwo T)
@@ -326,7 +291,7 @@ theorem a5_case_false (h38 : A38ForSQTKCat) (hQ : quasithinIsQTKECat G) (hs : Is
       · exact Or.inl (hcen w hwT hwP (mem_normalizer_iff_conjByElt.mpr h))
       · right
         have h1 : conjByElt (t⁻¹ * w) K = K := by
-          rw [conjByElt_mul, h, ← conjByElt_mul, inv_mul_cancel, conjByElt_one]
+          rw [GoldMLA.conjByElt_mul', h, ← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
         have h2 := hcen (t⁻¹ * w) (T.mul_mem (T.inv_mem htT) hwT)
           (Subgroup.mul_mem _ (Subgroup.inv_mem _ htP) hwP) (mem_normalizer_iff_conjByElt.mpr h1)
         calc w * c * w⁻¹ = t * ((t⁻¹ * w) * c * (t⁻¹ * w)⁻¹) * t⁻¹ := by group
@@ -386,7 +351,7 @@ theorem a5_case_false (h38 : A38ForSQTKCat) (hQ : quasithinIsQTKECat G) (hs : Is
   have hlqK : ρ ⟨ℓ, hℓH⟩ ∈ Kh := ⟨⟨ℓ, hℓH⟩, hℓK, rfl⟩
   have hsqT : ρ ⟨s, hsH⟩ ∈ Th := ⟨⟨s, hsH⟩, hsT, rfl⟩
   have hcq1 : ρ ⟨c, hcH⟩ ≠ 1 := fun h =>
-    hc1' (eq_one_of_mem_pCoreOf_two ((mem_pCoreOf_iff (K := H) ⟨c, hcH⟩).mpr h) hc3)
+    hc1' (A6.A6Id.eq_one_of_pow_three ((mem_pCoreOf_iff (K := H) ⟨c, hcH⟩).mpr h) hc3)
   have hcq3 : ρ ⟨c, hcH⟩ ^ 3 = 1 := by
     have : (⟨c, hcH⟩ : ↥H) ^ 3 = 1 := Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hc3)
     rw [← map_pow, this, map_one]
@@ -421,9 +386,9 @@ theorem a5_case_false (h38 : A38ForSQTKCat) (hQ : quasithinIsQTKECat G) (hs : Is
       exact congrArg Subtype.val h1
   set φ : ↥Kh ≃* ↥(alternatingGroup (Fin 5)) :=
     (MulEquiv.ofBijective f ⟨hfinj, hfsurj⟩).symm.trans eA with hφ
-  have hKh60 : Nat.card Kh = 60 := by rw [Nat.card_congr φ.toEquiv, A5F.card_A5]
+  have hKh60 : Nat.card Kh = 60 := by rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
   have hKhsub : (Kh.subgroupOf ⊤).IsSubnormal :=
-    Id2519.subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp hKhc)
+    ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary (subnormal_of_mem_cComp hKhc)
   have hEsyl : IsSylowTwoOf (Th ⊓ Kh) Kh := E6.isSylowTwoOf_inf_of_subnormal' hThS le_top hKhsub
   have hE4 : Nat.card ↥(Th ⊓ Kh) = 4 := by
     obtain ⟨k, hk⟩ := hEsyl.2.1.exists_card_eq
@@ -458,7 +423,7 @@ theorem a5_case_false (h38 : A38ForSQTKCat) (hQ : quasithinIsQTKECat G) (hs : Is
     obtain ⟨y, hyP, s₁, hs₁T, hxy⟩ := hmul (x : G) hxT c hcP
     have hy : y ∈ (PK : Set G) * (conjByElt t PK : Set G) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right PK (conjByElt t PK)
-        ((inf_le_left : PK ≤ P).trans (le_normalizer_of_comm hPab hPKtP)), ← hPdec]
+        ((inf_le_left : PK ≤ P).trans (ABGTheoremB.TotallyInverted.DataConstruction.le_normalizer_of_mul_comm hPab hPKtP)), ← hPdec]
       exact hyP
     obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := Set.mem_mul.mp hy
     obtain ⟨i, -, rfl⟩ := hpow y₁ hy₁
@@ -492,7 +457,7 @@ theorem a5_case_false (h38 : A38ForSQTKCat) (hQ : quasithinIsQTKECat G) (hs : Is
     rw [ha]
     group
   have hlqN : ρ ⟨ℓ, hℓH⟩ ∈ Subgroup.normalizer ((Th ⊓ Kh : Subgroup _) : Set _) := by
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     rintro e ⟨heT, ⟨k, hk, rfl⟩⟩
     rw [hconjQ k hk]
     refine ⟨Th.mul_mem (Th.mul_mem hsqT heT) (Th.inv_mem hsqT), ?_⟩

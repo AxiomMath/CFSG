@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.FiniteSpan
+import Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -44,12 +46,12 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KTabA
 
 open scoped Matrix Pointwise
 
-private lemma coe_mulAut_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+public lemma coe_mulAut_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {Γ : Subgroup (GL ι K)} (g t : ↥Γ) :
     (((MulAut.conj g) t : ↥Γ) : GL ι K) = MulAut.conj (g : GL ι K) (t : GL ι K) :=
   rfl
 
-private lemma conj_mulVec_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+public lemma conj_mulVec_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {γ τ : GL ι K} {v : ι → K}
     (hv : ((τ : GL ι K) : Matrix ι ι K) *ᵥ v = v) :
     ((((MulAut.conj γ τ : GL ι K)) : Matrix ι ι K)) *ᵥ
@@ -73,7 +75,7 @@ private lemma conj_mulVec_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
           (Matrix.mulVec_mulVec v _ _).symm
     _ = ((γ : GL ι K) : Matrix ι ι K) *ᵥ v := by rw [hv]
 
-private lemma mulVec_inv_mulVec {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+public lemma mulVec_inv_mulVec {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (g : GL ι K) (v : ι → K) :
     (((g : GL ι K) : Matrix ι ι K) * (((g⁻¹ : GL ι K) : Matrix ι ι K))) *ᵥ v = v := by
   have h : ((g : GL ι K) : Matrix ι ι K) * (((g⁻¹ : GL ι K) : Matrix ι ι K)) = 1 := by
@@ -81,7 +83,7 @@ private lemma mulVec_inv_mulVec {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
     rfl
   rw [h, Matrix.one_mulVec]
 
-private lemma smul_mem_fixed_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+public lemma smul_mem_fixed_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {Γ : Subgroup (GL ι K)} (g : ↥Γ) (T : Subgroup ↥Γ) {v : ι → K}
     (hv : ∀ t ∈ T, ((t : GL ι K) : Matrix ι ι K) *ᵥ v = v) :
     ∀ s ∈ (MulAut.conj g • T : Subgroup ↥Γ),
@@ -138,7 +140,7 @@ private lemma exists_ne_zero_fixed_sylow {ι K : Type} [Fintype ι] [DecidableEq
   show ((s : GL ι K) : Matrix ι ι K) *ᵥ b = b
   exact hsb
 
-private lemma mem_span_conj_of_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+public lemma mem_span_conj_of_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {Γ : Subgroup (GL ι K)} (U P S : Subgroup ↥Γ) (hUP : U ≤ P) (e : ι → K)
     (hfix : ∀ v : ι → K,
       (∀ u ∈ U, ((u : GL ι K) : Matrix ι ι K) *ᵥ v = v) → v ∈ Submodule.span K {e})
@@ -162,31 +164,6 @@ private lemma mem_span_conj_of_fixed {ι K : Type} [Fintype ι] [DecidableEq ι]
     _ = v := by
         rw [show ((g⁻¹ : ↥Γ) : GL ι K) = (g : GL ι K)⁻¹ by rfl]
         exact mulVec_inv_mulVec (g : GL ι K) v
-
-private lemma eq_span_singleton_of_ne_zero_mem {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] {F : Submodule K V} {x b : V} (hb : b ∈ F) (hb0 : b ≠ 0)
-    (hle : F ≤ Submodule.span K {x}) : F = Submodule.span K {x} ∧ Nat.card ↥F = Nat.card K := by
-  have hx : x ∈ F := by
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hle hb)
-    have hc0 : c ≠ 0 := by
-      rintro rfl
-      rw [zero_smul] at hc
-      exact hb0 hc.symm
-    have hxb : x ∈ Submodule.span K ({b} : Set V) := by
-      rw [Submodule.mem_span_singleton]
-      exact ⟨c⁻¹, by rw [← hc, inv_smul_smul₀ hc0]⟩
-    exact (Submodule.span_le.mpr (by simpa using hb)) hxb
-  have hx0 : x ≠ 0 := by
-    intro h0
-    have : b ∈ Submodule.span K ({x} : Set V) := hle hb
-    rw [h0] at this
-    exact hb0 (by simpa using this)
-  have hF : F = Submodule.span K {x} :=
-    le_antisymm hle (Submodule.span_le.mpr (by simpa using hx))
-  refine ⟨hF, ?_⟩
-  rw [hF]
-  have : Module.Finite K ↥(Submodule.span K {x}) := FiniteDimensional.span_singleton K x
-  rw [Module.natCard_eq_pow_finrank (K := K), finrank_span_singleton hx0, pow_one]
 
 theorem card_fixed_sylow_eq_card {ι K : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     [Field K] [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] {Γ : Subgroup (GL ι K)}

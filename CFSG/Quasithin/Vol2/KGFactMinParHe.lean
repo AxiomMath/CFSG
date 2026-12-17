@@ -32,7 +32,7 @@ theorem he_key
   have hle : ∀ i < 11, ∀ j < 11, Z i ≤ Z j ↔ j ∈ heIncl[i]! := fun i hi j hj =>
     (Subgroup.map_le_map_iff_of_injective hφ).trans (he_Y_le_iff hHe hi hj)
   have hL : Nat.card L = 2 ^ 10 * 3935925 := by
-    rw [Nat.card_congr e.toEquiv, he_card]
+    rw [Nat.card_congr e.toEquiv, KD.HeDc.he_card]
   have hlt : ∀ m < 11, heOrd m < 2 ^ 10 * 3935925 := by decide
   have hnotL : ∀ m < 11, ¬ L ≤ Z m := fun m hm hLm => by
     have h1 := Subgroup.card_le_of_le hLm

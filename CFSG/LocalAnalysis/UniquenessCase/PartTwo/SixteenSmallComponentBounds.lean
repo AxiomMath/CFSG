@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SteinbergConjugateBounds
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 
 public section
@@ -23,7 +24,7 @@ theorem pRank_le_one_of_card_eq_sixty {X : Type} [Group X] [Finite X]
     · exact Nat.prime_five
   have hnd : ([3, 5] : List ℕ).Nodup := by decide
   have hcop : Nat.Coprime q (2 ^ 2) :=
-    CFSG.SectionRank.coprime_pow_of_ne hq Nat.prime_two hq2 2
+    coprime_pow_of_ne hq Nat.prime_two hq2 2
   have hnot : ¬ q ^ 2 ∣ 2 ^ 2 * ([3, 5] : List ℕ).prod :=
     CFSG.SectionRank.not_sq_dvd_of_factorization hq hcop [3, 5] hl hnd
   rw [h60] at hnot
@@ -40,7 +41,7 @@ theorem s168e3_s_le_three_of_alt_five {D : Data G} {V₀ V L : Subgroup G}
     s15 D.M V₀ V hV L ≤ 3 := by
   classical
   have hHcard : Nat.card ↥(lBar V₀ V hV L) = 60 :=
-    Om8Excl.card_isAlt_five hA5
+    s15_Three_card_alt_five hA5
   have hthin : ∀ q : ℕ, q.Prime → q ≠ 2 →
       CFSG.Open.pRank q (lBar V₀ V hV L) ≤ 1 :=
     fun q hq hq2 => pRank_le_one_of_card_eq_sixty hHcard hq hq2

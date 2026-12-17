@@ -10,21 +10,13 @@ namespace CFSG.HardMathSupport.Malle.Coordinator.SeitzA2Three
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.Open
 open CFSG.HardMathSupport.Foote.ModuleExclusions (fixF mem_fixF SplitData)
-open CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
-  (mem_of_zpow_mem_of_pow_three card_sup_of_commute_disjoint sc scal mem_sc_iff scal_mem_sc
-    torusThree heisenbergThree monomGL)
+open CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner (mem_of_zpow_mem_of_pow_three sc scal
+  mem_sc_iff scal_mem_sc torusThree heisenbergThree monomGL)
 open CFSG.HardMathSupport.Foote.ModuleExclusions (natCard_eq_pow_three three_dvd_sub_one_of_pow_three)
 
 set_option linter.unusedSectionVars false
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem three_ne_zero_of_dvd (h3 : 3 ∣ Nat.card F - 1) : (3 : F) ≠ 0 := by
-  intro h
-  have hd : ringChar F ∣ 3 := ringChar.dvd (by exact_mod_cast h)
-  rcases (Nat.dvd_prime Nat.prime_three).1 hd with h1 | h1
-  · exact CharP.ringChar_ne_one h1
-  · exact CFSG.HardMathSupport.Foote.ModuleExclusions.ringChar_ne_three h3 h1
 
 noncomputable abbrev ιU (σ : F ≃+* F) : (fixF σ)ˣ →* Fˣ := Units.map (fixF σ).subtype.toMonoidHom
 
@@ -74,7 +66,7 @@ theorem a2Three_cube_normal_form (h3 : 3 ∣ Nat.card F - 1)
           B.map (MulAut.conj α).toMonoidHom = heisCube σ lam ω)) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h30 : (3 : F) ≠ 0 := three_ne_zero_of_dvd h3
+  have h30 : (3 : F) ≠ 0 := RankThree.PartTwo.Sec21.Item223CensusProof.three_ne_zero_of_dvd_card_sub_one h3
   have hout : ¬ B ≤ linearAutGroup 3 F := by
     intro hle
     have := CFSG.RankThree.PartTwo.Sec4.card_inf_linearAutGroup_three_le h30 hB
@@ -114,7 +106,7 @@ theorem a2Three_cube_normal_form (h3 : 3 ∣ Nat.card F - 1)
       intro h hh k hk
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
       exact ((hfA k hk).symm).zpow_left i
-    have := card_sup_of_commute_disjoint _ _ hcomm hdisj
+    have := card_join_of_commuting_disjoint _ _ hcomm hdisj
     rw [← hB'eq, hB'c, Nat.card_zpowers, hof] at this
     omega
   set φ0 : GL (Fin 3) (fixF σ) →* MulAut (projectiveSL 3 F) :=

@@ -48,8 +48,8 @@ theorem ch17575_pinnedX_apply {a : Fin 78} (ha : 6 ≤ (a : ℕ)) (d : K) (w : R
       w (lab c) + d * (∑ k : Fin 78, if (brMask a k).testBit c then w (lab k) else 0) +
         if a = c then d ^ 2 * form K (eLab K a) w else 0 := by
   rw [labRoot, pinnedX_eq (isRoot_certRoot (by omega)), rootOp_apply, rootVec_lab ha,
-    ch17575_single_eq_eLab, Finsupp.add_apply, Finsupp.add_apply, Finsupp.smul_apply,
-    Finsupp.smul_apply, Finsupp.smul_apply, ch17575_bracket_apply, ch17575_eLab_apply, smul_eq_mul,
+    ch17575_single_eq_eLab, add_apply, add_apply, smul_apply,
+    smul_apply, smul_apply, ch17575_bracket_apply, ch17575_eLab_apply, smul_eq_mul,
     smul_eq_mul, smul_eq_mul]
   split_ifs <;> ring
 
@@ -153,10 +153,10 @@ theorem ch17575_prod_ofFn_last {G : Type*} [Monoid G] :
 
 theorem ch17575_proj1_apply (y : RootModule Tag.E6 K) (k : Fin 78) :
     ch17575Proj1 y (lab k) = if lev k = 1 then y (lab k) else 0 := by
-  rw [ch17575Proj1, Finsupp.finsetSum_apply, Finset.sum_eq_single k]
-  · rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
+  rw [ch17575Proj1, sum_apply, Finset.sum_eq_single k]
+  · rw [smul_apply, ch17575_eLab_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
   · intro j _ hj
-    rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_right hj, smul_zero]
+    rw [smul_apply, ch17575_eLab_apply, ite_eq_right hj, smul_zero]
   · simp
 
 theorem ch17575_lev1_eq_zero
@@ -178,7 +178,7 @@ theorem ch17575_lev1_eq_zero
     intro β hβB
     have hlβ : lev β = 2 := (ch17575_testB_facts β hβB).2.1
     refine ch17575_ext fun k => ?_
-    rw [ch17575_bracket_apply, Finsupp.smul_apply, smul_eq_mul]
+    rw [ch17575_bracket_apply, smul_apply, smul_eq_mul]
     by_cases hk : lev k = 1
     · have hs : (∑ m : Fin 78, if (brMask β m).testBit k then y (lab m) else 0) =
           bracket K (eLab K β) e (lab k) := by
@@ -218,7 +218,7 @@ theorem ch17575_lev1_eq_zero
     exact hne (hker y hy fun β hβB => (hor β hβB).resolve_left hne)
   intro k hk
   have := congrArg (fun v => v (lab k)) hy0
-  simp only [Finsupp.zero_apply] at this
+  simp only [zero_apply] at this
   rw [hydef, ch17575_proj1_apply, ite_eq_left hk] at this
   exact this
 
@@ -313,7 +313,7 @@ theorem ch17575_eq_of_mem_conjOrbit_of_inverts
     have hne : β ≠ k := fun h => by
       rw [h] at hlβ
       omega
-    rw [hxβ, Finsupp.add_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
+    rw [hxβ, add_apply, add_apply, smul_apply, smul_eq_mul,
       ch17575_eLab_apply, ite_eq_right hne, zero_add, bracket_comm, form_comm] at h0
     exact h0
   have he1 := ch17575_lev1_eq_zero hgr hsq hker e hβ

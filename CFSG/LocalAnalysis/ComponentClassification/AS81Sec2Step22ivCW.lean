@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -145,7 +147,7 @@ theorem isSylowOf_sec2P_sup :
   obtain ⟨-, -, -, -, -, hPW, -⟩ := sec2W_facts h11 hE16 hF hL hodd hyA hyE hyU hy3
   set C := centralizer (sec2W A E y : Set G) with hC
   have hPC : sec2P E ≤ normalizer (C : Set G) := fun p hp =>
-    normalizer_le_normalizer_centralizer _ (hPW hp)
+    normalizer_le_normalizer_CE _ (hPW hp)
   have hP2 := Sec2.isPGroup_sec2P E
   obtain ⟨S₁, hS₁, hPS₁⟩ := AschbacherTheorem3.exists_isSylowOf_le hP2
     (le_sup_right : sec2P E ≤ C ⊔ sec2P E)
@@ -157,7 +159,7 @@ theorem isSylowOf_sec2P_sup :
     exact fun h => hne (le_antisymm h hPS₁)
   have h1 := Group.normalizerCondition_of_isNilpotent _ hlt
   rw [← subgroupOf_normalizer_eq hPS₁] at h1
-  obtain ⟨x, hxN, hxP⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨x, hxN, hxP⟩ := exists_mem_notMem_of_lt h1
   have hxN' : (x : G) ∈ normalizer (sec2P E : Set G) := hxN
   have hxP' : (x : G) ∉ sec2P E := fun h => hxP (mem_subgroupOf.mpr h)
   have hxX : (x : G) ∈ ((C ⊔ sec2P E : Subgroup G) : Set G) := hS₁.le x.2
@@ -184,11 +186,11 @@ theorem mem_sec2W_of_mem_centralizer {c : G} (hc : c ∈ centralizer (sec2W A E 
   obtain ⟨-, -, -, -, -, hPW, -⟩ := sec2W_facts h11 hE16 hF hL hodd hyA hyE hyU hy3
   set C := centralizer (sec2W A E y : Set G) with hC
   have hPC : sec2P E ≤ normalizer (C : Set G) := fun p hp =>
-    normalizer_le_normalizer_centralizer _ (hPW hp)
+    normalizer_le_normalizer_CE _ (hPW hp)
   have hsyl := isSylowOf_sec2P_sup h11 hE16 hF hL hodd hyA hyE hyU hy3 hW
   obtain ⟨n, hn⟩ := hc2
   obtain ⟨g', hg', hle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hsyl
-    (AS76b.isPGroup_zpowers_of_pow_eq_one hn) (zpowers_le.mpr (mem_sup_left hc))
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hn) (zpowers_le.mpr (Subgroup.mem_sup_left hc))
   have hg'' : g' ∈ ((C ⊔ sec2P E : Subgroup G) : Set G) := hg'
   rw [coe_mul_of_right_le_normalizer_left C _ hPC] at hg''
   obtain ⟨c₁, hc₁, p₁, hp₁, hg₁⟩ := hg''

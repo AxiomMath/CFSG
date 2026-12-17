@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKType
 public import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofSub
 public import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 public import CFSG.Quasithin.H13.A7SectionRank
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -92,26 +94,6 @@ structure LemmaEData (A : Subgroup G) (c : G) (L Y₀ Y : Subgroup G) : Prop whe
   lY : ¬ 3 ∣ Nat.card ↥(L ⊓ Y)
   solv : SolvMod3' (Y ⊓ nH c)
 
-theorem E3two_transfer {Γ M : Type} [Group Γ] [Group M] (e : Γ ≃* M)
-    (hna : ∃ a b : M, a * b ≠ b * a) : ∃ a b : Γ, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hna
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have h2 := congrArg e h
-  simpa using h2
-
-theorem E3two_dvd_of_equiv {Γ M : Type} [Group Γ] [Group M] (e : Γ ≃* M)
-    (h3 : 3 ∣ Nat.card M) : 3 ∣ Nat.card Γ := by
-  rw [Nat.card_congr e.toEquiv]
-  exact h3
-
-theorem E3two_three_dvd_of_pRank_two {X : Type} [Group X] [Finite X]
-    (h : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X)) : 3 ∣ Nat.card X := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank h
-  have hd : Nat.card E ∣ Nat.card X := Subgroup.card_subgroup_dvd_card E
-  rw [hE] at hd
-  exact dvd_trans (dvd_pow_self 3 two_ne_zero) hd
-
 theorem E3two_nonabelian_of_not_solvable {Γ : Type} [Group Γ]
     (h : ¬ Group.IsSolvable Γ) : ∃ a b : Γ, a * b ≠ b * a := by
   by_contra hc
@@ -182,9 +164,9 @@ theorem img148_simple_of_case148Two
     · rw [hL] at hi
       obtain ⟨e⟩ := hi
       have hs := (lBar_simple_and_pRank hd.std.toSec14Std).1
-      have h3 := E3two_three_dvd_of_pRank_two (lBar_simple_and_pRank hd.std.toSec14Std).2
-      exact ⟨e.isSimpleGroup, E3two_transfer e (lBar_nonabelian hd.std.toSec14Std),
-        E3two_dvd_of_equiv e h3⟩
+      have h3 := three_dvd_card_of_two_le_pRank (lBar_simple_and_pRank hd.std.toSec14Std).2
+      exact ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e (lBar_nonabelian hd.std.toSec14Std),
+        three_dvd_card_of_equiv e h3⟩
     · obtain ⟨e⟩ := hA7
       exact E3two_a7 e
     · have hS' := CFSG.RankThree.PartTwo.Sec15.KSL3Two.isSimpleGroup_and_not_isSolvable hS

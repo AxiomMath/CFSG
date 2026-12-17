@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -35,22 +38,6 @@ theorem fix_of_perfect (α : MulAut Y) (P : Subgroup Y) (hP : ⁅P, P⁆ = P)
   exact (hP ▸ key) hy
 
 end Fix
-
-theorem eq_of_card_two {Y : Type*} [Group Y] {Z : Subgroup Y} (hZ : Nat.card Z = 2) {a b : Y}
-    (ha : a ∈ Z) (hb : b ∈ Z) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  by_contra hne
-  have : Finite Z := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype Z := Fintype.ofFinite Z
-  have h3 : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair]
-    · intro h
-      exact hne (congrArg Subtype.val h)
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => ha1 (congrArg Subtype.val h).symm, fun h => hb1 (congrArg Subtype.val h).symm⟩
-  have := Finset.card_le_univ ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z)
-  rw [← Nat.card_eq_fintype_card, hZ] at this
-  omega
 
 section Lift
 
@@ -93,13 +80,6 @@ theorem liftN_perfect (hker : π.ker ≤ center Y) {M : Subgroup L} (hM : ⁅M, 
   rw [this]
   exact Subgroup.commutator_mem_commutator hn₁ hn₂
 
-theorem sq_eq_one_of_mem_center (hZ : Nat.card (center Y) = 2) {k : Y} (hk : k ∈ center Y) :
-    k * k = 1 := by
-  have : Finite (center Y) := Nat.finite_of_card_ne_zero (by omega)
-  have h := pow_card_eq_one' (G := center Y) (x := ⟨k, hk⟩)
-  rw [hZ, pow_two] at h
-  exact congrArg Subtype.val h
-
 theorem center_le_of_sq (hZ : Nat.card (center Y) = 2) {M : Subgroup L} (hM : ⁅M, M⁆ = M)
     (hMr : M ≤ π.range) (hker : π.ker ≤ center Y) {y : Y} (hy : π y ∈ M) (hy2 : y * y ≠ 1)
     (hyZ : y * y ∈ center Y) : center Y ≤ liftN π M := by
@@ -109,7 +89,7 @@ theorem center_le_of_sq (hZ : Nat.card (center Y) = 2) {M : Subgroup L} (hM : �
     rw [MonoidHom.mem_ker, map_mul, map_inv, hny, inv_mul_cancel])
   have hnn : n * n = y * y := by
     obtain ⟨k, hk', rfl⟩ : ∃ k ∈ center Y, n = y * k := ⟨_, hk, by group⟩
-    have hkk := sq_eq_one_of_mem_center hZ hk'
+    have hkk := ProperTwoGeneratedCore.Lemma37.CoverExclusion.mul_self_eq_one_of_mem_center hZ hk'
     calc y * k * (y * k) = y * y * (k * k) := by
           rw [mul_assoc y k, ← mul_assoc k y k, (mem_center_iff.mp hk' y).symm]; group
       _ = y * y := by rw [hkk, mul_one]
@@ -118,7 +98,7 @@ theorem center_le_of_sq (hZ : Nat.card (center Y) = 2) {M : Subgroup L} (hM : �
   intro z hz
   by_cases hz1 : z = 1
   · rw [hz1]; exact one_mem _
-  rw [eq_of_card_two hZ hz hyZ hz1 hy2]
+  rw [LieType.Multipliers.L34Upper.eq_of_card_two hZ hz hyZ hz1 hy2]
   exact hmem
 
 end Lift

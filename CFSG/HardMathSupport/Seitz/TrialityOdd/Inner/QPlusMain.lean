@@ -20,6 +20,7 @@ public import CFSG.HardMathSupport.Lang.Triality.G2ClassOrder
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.G2Subgroup
 public import CFSG.RankThree.PartOne.RF4.Basic
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenAPI
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -68,21 +69,6 @@ theorem slShort_coe_mem_outer (σ : K →+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
   · exact rankOne_one_le_outer (twistC_mem_rankOne_zero σ y.2)
   · exact rankOne_three_le_outer (twistC_twistC_mem_rankOne_zero σ y.2)
 
-theorem sl_map_injective {F K : Type} [Field F] [Field K] (f : F →+* K) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) :=
-  CFSG.GH74.Filter.Lie.sl2_map_injective f
-
-theorem sq_eq_one_of_mem_center {K : Type} [Field K]
-    {L : Matrix.SpecialLinearGroup (Fin 2) K}
-    (hL : L ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) : L ^ 2 = 1 := by
-  obtain ⟨r, hr, hrL⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hL
-  simp only [Fintype.card_fin] at hr
-  refine Subtype.ext ?_
-  rw [pow_two, Matrix.SpecialLinearGroup.coe_mul, ← hrL, Matrix.scalar_apply,
-    Matrix.diagonal_mul_diagonal]
-  have : r * r = 1 := by rw [← pow_two]; exact hr
-  simp [this]
-
 open Subgroup CFSG.GH74.GLS.Stage4.Hex in
 theorem closure_cenGen_twistedGroup_qplus [Finite K] (σ : K ≃+* K)
     (hσ3 : ∀ c, σ (σ (σ c)) = c) (hK2 : ringChar K ≠ 2) {q : ℕ} (hq : 2 ≤ q)
@@ -123,7 +109,7 @@ theorem closure_cenGen_twistedGroup_qplus [Finite K] (σ : K ≃+* K)
     exact this
   have hoL : orderOf L = p := by
     rw [orderOf_injective (Matrix.SpecialLinearGroup.map (n := Fin 2)
-      (fixedField σ.toRingHom).subtype) (sl_map_injective _) M, hM]
+      (fixedField σ.toRingHom).subtype) (sl2_map_injective _) M, hM]
   have hov : orderOf v = p := by
     rw [orderOf_injective (slShort σ.toRingHom hσ3') (slShort_injective hσ3') L, hoL]
   have hb₀theta : ((b₀ : twistedGroup σ.toRingHom) : adjointGroup d4 K) ∈

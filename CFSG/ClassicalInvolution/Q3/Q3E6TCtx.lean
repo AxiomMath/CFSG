@@ -46,7 +46,7 @@ theorem te6_context3 (hP : Q3TC.ProductP1Input3) {G : Type} [Group G] [Finite G]
   have hβx : β ∈ centralizingMembers (conjClass3 K) {z * nd.w 0} :=
     ⟨hβ.mem, partner_le_centralizer_mul3 c nd hβ⟩
   have hlinkV := linked_of_visible3 c nd hβx hβ.nK hβ.n0 hn3
-  obtain ⟨i₁, hKi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K, hKx, rfl⟩)
+  obtain ⟨i₁, hKi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K, hKx, rfl⟩)
   have hall : ∀ N' ∈ centralizingMembers (conjClass3 K) {z * nd.w 0, z},
       locImg (conjClass3 K) (z * nd.w 0) N' ≤ (D.hom i₁).range := fun N' hN' =>
     linked_le_range3 hΩ hex hP1x hO3x D (hlinkV N' hN') hKi
@@ -73,8 +73,8 @@ theorem te6_context3 (hP : Q3TC.ProductP1Input3) {G : Type} [Group G] [Finite G]
     have key : (t' = .G2 ∨ t' = .trialityD4) → False := fun ht' =>
       hzne (eq_involution_of_commuting_in_g2d43 hΩ hex hP1x hO3x D ht' hadm hk hj2c hKc hj0c
         (nd.isCl 2 (by norm_num)) c.hz (nd.isCl 0 h0)
-        (Gaps.commutes_symm (nd.commK 2 (by norm_num)))
-        (Gaps.commutes_symm (nd.far 0 h0 2 (by norm_num) (by norm_num))))
+        (Commutes.symm (nd.commK 2 (by norm_num)))
+        (Commutes.symm (nd.far 0 h0 2 (by norm_num) (by norm_num))))
     exact ⟨fun h => key (Or.inl h), fun h => key (Or.inr h)⟩
   obtain ⟨X, hXr⟩ := exists_xctx3_of_comp hΩ hex hP1x hO3x D hk hft hadm hexc.1 hexc.2
   have hvisX : ∀ N' ∈ centralizingMembers (conjClass3 K) {z * nd.w 0, z},
@@ -87,7 +87,7 @@ theorem te6_context3 (hP : Q3TC.ProductP1Input3) {G : Type} [Group G] [Finite G]
     hvisX φP hφP hKP
   subst ht1 hn1
   refine ⟨X, fun N hN hnc => ?_, fun N hN => ?_⟩
-  · obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
+  · obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
     have hij : i₁ = j := eq_of_not_commutes3 hΩ hex hP1x hO3x D hKc ⟨hN, hj⟩ hnc
     subst hij
     exact X.fam_range N hN (by rw [hXr]; exact hj)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.Replacement
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -27,17 +28,13 @@ theorem offender_iff {G A : Subgroup (MulAut V)} :
   A ≤ G ∧ IsOff A ∧ wt A = offMax G ∧
     ∀ B : Subgroup (MulAut V), B ≤ A → IsOff B → wt B = offMax G → B = A
 
-theorem isElemAbelian2_mono' {A B : Subgroup (MulAut V)} (h : IsElemAbelian2 A) (hBA : B ≤ A) :
-    IsElemAbelian2 B :=
-  ⟨fun a ha b hb => h.1 a (hBA ha) b (hBA hb), fun a ha => h.2 a (hBA ha)⟩
-
 section Lemma28
 
 variable [Finite V]
 
 theorem card_sup_eq_relIndex_mul (W Y : Subgroup V) :
     Nat.card ↥(W ⊔ Y) = Y.relIndex W * Nat.card Y := by
-  have h1 := card_sup_mul_card_inf' (X := W) (Y := Y) (fun x _ y _ => mul_comm x y)
+  have h1 := card_sup_mul_card_inf_of_forall_commute (H := W) (K := Y) (fun x _ y _ => mul_comm x y)
   have h2 := Subgroup.relIndex_mul_card Y W
   rw [inf_comm] at h2
   have hpos : 0 < Nat.card ↥(W ⊓ Y) := Nat.card_pos
@@ -94,7 +91,7 @@ theorem offender_card_lt_or {A : Subgroup (MulAut V)} (hA : IsOffStar A) (W : Su
   · intro hbot
     have : wt (cenIn A W) = Nat.card V := by
       unfold wt
-      rw [hbot, Subgroup.card_bot, one_mul, B1.fixV_bot, Subgroup.card_top]
+      rw [hbot, Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top]
     rw [hw] at this
     exact absurd hA.2 (by omega)
   · have := hA.1.card_le (hB.trans hA₀)

@@ -3,8 +3,8 @@ module
 public import CFSG.YGroups.Y433.Bound
 public import CFSG.Sporadic.Bridge.BPresentation
 public import CFSG.Sporadic.Bridge.BSurj
-public import CFSG.Sporadic.B
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.B433Alt.Bound
 
 public section
 
@@ -14,7 +14,7 @@ open CFSG.YGroups
 
 theorem nonempty_B433_mulEquiv_nativeB
     : Nonempty (B433 ≃* CFSG.Blueprint.NativeSporadic.B) := by
-  obtain ⟨hfin, hcard⟩ := B433_finite_card_le
+  obtain ⟨hfin, hcard⟩ := CertificateChecks.KernelB433.B433_finite_card_le
   obtain ⟨hfinB, hcardB⟩ := CFSG.Sporadic.Bridge.B.finite_card_le_of_B433 hfin hcard
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv_of_card_le hfinB hcardB
   have hsurj : Function.Surjective CFSG.Sporadic.Bridge.B.b433Hom :=
@@ -31,12 +31,12 @@ theorem nonempty_B433_mulEquiv_nativeB
   exact ⟨(MulEquiv.ofBijective _ hbij).trans e.symm⟩
 
 theorem finite_B433 :
-    Finite B433 := B433_finite_card_le.1
+    Finite B433 := CertificateChecks.KernelB433.B433_finite_card_le.1
 
 theorem isSimpleGroup_B433
     : IsSimpleGroup B433 := by
   obtain ⟨e⟩ := nonempty_B433_mulEquiv_nativeB
-  exact @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.B.fam_b_simplicity e
+  exact @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Monster.B.isSimpleGroup_B e
 
 theorem natCard_B433_eq
     : Nat.card B433 = Nat.card CFSG.Blueprint.NativeSporadic.B := by

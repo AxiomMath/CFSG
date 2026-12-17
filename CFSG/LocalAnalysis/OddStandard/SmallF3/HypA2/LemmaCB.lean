@@ -37,11 +37,6 @@ private theorem ordD_four_three : CFSG.Open.ordD 4 (3 ^ 1) = 4952179814400 := by
 private theorem ordTwistedD_four_three : CFSG.Open.ordTwistedD 4 (3 ^ 1) = 10151968619520 := by
   decide
 
-private theorem card_lieModel_psl_two_two_three {G : Type} [Group G]
-    (h : LieModel G .PSL 2 2 3) : Nat.card G = 504 := by
-  rw [GH74.card_of_lieModel_PSL (G := G) (n := 2) (p := 2) (f := 3) (by norm_num) h]
-  decide
-
 theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Finite S]
     [IsSimpleGroup S] (hS : Catalog S) {σ : MulAut S} {P : Subgroup S} (hP : ProperFixedComp σ P)
     (h : InSB (P ⧸ center P)) :
@@ -68,7 +63,7 @@ theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Fini
   ·
     have hnoPSL : ¬ LieModel S .PSL 3 2 2 := by
       intro hpsl
-      have hcardS : Nat.card S = 20160 := card_lieModel_psl_three_two_two hpsl
+      have hcardS : Nat.card S = 20160 := GSThmB.card_of_lieModel_L34 hpsl
       have hge : classSBound ≤ Nat.card S := hbS
       rw [hcardS] at hge
       norm_num [classSBound] at hge
@@ -79,7 +74,7 @@ theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Fini
         norm_num [classSBound] at hbQ
         omega
       · have hcardQ : Nat.card (P ⧸ center P) = 20160 :=
-          card_lieModel_psl_three_two_two hmodel
+          GSThmB.card_of_lieModel_L34 hmodel
         have hbQ : classSBound ≤ Nat.card (P ⧸ center P) := hb
         rw [hcardQ] at hbQ
         norm_num [classSBound] at hbQ
@@ -90,7 +85,7 @@ theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Fini
         norm_num [classSBound] at hbQ
         omega
       · have hcardQ : Nat.card (P ⧸ center P) = 20160 :=
-          card_lieModel_psl_three_two_two hmodel
+          GSThmB.card_of_lieModel_L34 hmodel
         have hbQ : classSBound ≤ Nat.card (P ⧸ center P) := hb
         rw [hcardQ] at hbQ
         norm_num [classSBound] at hbQ
@@ -101,7 +96,7 @@ theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Fini
         norm_num [classSBound] at hbQ
         omega
       · have hcardQ : Nat.card (P ⧸ center P) = 20160 :=
-          card_lieModel_psl_three_two_two hmodel
+          GSThmB.card_of_lieModel_L34 hmodel
         have hbQ : classSBound ≤ Nat.card (P ⧸ center P) := hb
         rw [hcardQ] at hbQ
         norm_num [classSBound] at hbQ
@@ -140,7 +135,7 @@ theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Fini
         have hcardS : Nat.card S = CFSG.Open.ordD 4 (3 ^ 1) :=
           (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S)
             (t := .POmegaPlus) (n := 4) (p := 3) (f := 1) (by norm_num)
-            (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaPlus) (n := 4)
+            (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaPlus) (n := 4)
               (p := 3) (f := 1) (by norm_num) hp)).2.2.2.2.1 rfl
         have hidx : 36 ≤ P.index := (hC.cl4 S P hPne).1 hp
         have hmul : Nat.card P * P.index = Nat.card S := P.card_mul_index
@@ -159,7 +154,7 @@ theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Fini
         have hcardS : Nat.card S = CFSG.Open.ordTwistedD 4 (3 ^ 1) :=
           (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S)
             (t := .POmegaMinus) (n := 4) (p := 3) (f := 1) (by norm_num)
-            (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaMinus) (n := 4)
+            (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaMinus) (n := 4)
               (p := 3) (f := 1) (by norm_num) hp)).2.2.2.2.2 rfl
         have hidx : 72 ≤ P.index := (hC.cl4 S P hPne).2 hp
         have hmul : Nat.card P * P.index = Nat.card S := P.card_mul_index
@@ -178,7 +173,7 @@ theorem inS_of_properFixedComp_B (hC : ClosureLeaves) {S : Type} [Group S] [Fini
         exact ⟨⟨τ, n, c, hmS⟩, hbS, hmodelS, hpowS, hnplusS, hnminusS⟩
       exact ⟨Or.inr hSB, hlt⟩
     ·
-      have hcardQ : Nat.card (P ⧸ center P) = 504 := card_lieModel_psl_two_two_three h504
+      have hcardQ : Nat.card (P ⧸ center P) = 504 := SeitzReduction.F4Pilot.card_of_lieModel_PSL_two_two_three h504
       have hbQ : classSBound ≤ Nat.card (P ⧸ center P) := hb
       rw [hcardQ] at hbQ
       norm_num [classSBound] at hbQ

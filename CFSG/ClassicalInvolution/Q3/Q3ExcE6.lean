@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Q3.Q3ExcAdj
 public import CFSG.ClassicalInvolution.Q3.Q3ExcLift
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.Q3.Q3PlanTags
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,7 +23,7 @@ theorem exc3_closure_pow_three_of_equiv {G : Type*} [Group G] {L : Subgroup G}
     (e : SL(2, ZMod 3) ≃* L) : Subgroup.closure {y : L | y ^ 3 = 1} = ⊤ := by
   rw [eq_top_iff]
   intro y _
-  obtain ⟨a, b, c, ha, hb, hc, hy⟩ := sl2Three_exists_cubes (e.symm y)
+  obtain ⟨a, b, c, ha, hb, hc, hy⟩ := sl3_three_factors (e.symm y)
   have hy' : y = e a * e b * e c := by
     rw [← map_mul, ← map_mul, ← hy]
     simp
@@ -34,7 +38,7 @@ theorem exc3_minGroup_rootGroup_pow_three {τ : Tag} {D : MinData τ} (hV : D.Va
   intro a ha
   obtain ⟨c, rfl⟩ := (hV.mem_rootGroup k).1 ha
   have h3 : c + c + c = 0 := by
-    have h := CFSG.LieType.HighestRoot.three_eq_zero hk
+    have h := three_eq_zero_of_card hk
     linear_combination c * h
   have e : hV.xm k γ c ^ 3 = hV.xm k γ (c + c + c) := by
     rw [hV.xm_add, hV.xm_add, show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two]
@@ -53,14 +57,14 @@ theorem exc3_e6_mem_fundamentalSubgroups (hadm : StatedLieAdmissible .E6 0 3 1)
     (hO : classicalInvolutionOddCore L = ⊥) :
     L ∈ Generic.fundamentalSubgroups .E6 (e6Datum (GaloisField 3 1)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 := exc3_natCard_galoisField_three
+  have hK3 := Q3Z.natCard_galoisField_three
   have hqs := isQuasisimple_e6 (GaloisField 3 1)
   have hθ := e6Isogeny_surjective (GaloisField 3 1)
   have hker : (e6Isogeny (GaloisField 3 1)).ker ≤ Subgroup.center _ :=
     ker_le_center_of_isQuasisimple hqs (e6Isogeny_ne_one (GaloisField 3 1))
   have h2 : IsPGroup 2 (e6Isogeny (GaloisField 3 1)).ker := hZ2.to_le hker
   have hz : e6Isogeny (GaloisField 3 1) z ≠ 1 := fun h1 =>
-    exc3_false_of_central_involution (open_isQuasisimple hqs) hL hO
+    exc3_false_of_central_involution (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hL hO
       (hker (MonoidHom.mem_ker.2 h1))
   obtain ⟨hL', hO'⟩ := exc3_isClassicalMember3_map _ hθ hker hL hO hz
   obtain ⟨g, b, γ, hγ, hLeq, -⟩ := exc3_exists_conj_rootGroup_of_member

@@ -71,47 +71,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 
 open scoped MatrixGroups Matrix
 
-theorem rootsOf_eq_parabolicRoots_narrow
-    {τ : Tag} (K : KacData τ) (hK : K.Facts)
-    {C : Finset (Option (Fin τ.rank))} {J : Set (Fin τ.rank)} (hnone : none ∉ C)
-    (hCJ : ∀ j, some j ∈ C ↔ j ∈ J) :
-    K.rootsOf (C : Set (Option (Fin τ.rank))) = parabolicRoots τ J := by
-  ext γ
-  rw [mem_rootsOf_iff K hK ⟨none, hnone⟩]
-  constructor
-  · rintro ⟨hγ, htest⟩
-    refine ⟨hγ, fun i hi => ?_⟩
-    rcases htest with h | ⟨h, -⟩
-    · exact h i (fun hc => hi ((hCJ i).1 hc))
-    · exact absurd h hnone
-  · rintro ⟨hγ, hJ⟩
-    exact ⟨hγ, Or.inl fun j hj => hJ j (fun hj' => hj ((hCJ j).2 hj'))⟩
-
-theorem eq_one_of_simple_mem_class_narrow {τ : Tag} {L : Type} [Field L]
-    {a : Fin τ.rank → Lˣ} (i : KernelComponent (rootCharHom a))
-    (h : ∀ j, (Pi.single j 1 : Fin τ.rank → ℤ) ∈ componentRoots (rootCharHom a) i) :
-    rootDiagUnit τ a = 1 := by
-  have ha : a = 1 := by
-    funext j
-    obtain ⟨hker, -⟩ := h j
-    have h1 : rootChar a (Pi.single j 1) = 1 := hker.2
-    rw [CFSG.RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
-    exact h1
-  rw [ha]
-  exact rootDiagUnit_one
-
-theorem mem_f4LeviB3_narrow (j : Fin (Tag.rank .F4)) : j ∈ f4LeviB3 ↔ j.val ≤ 2 := by
-  unfold f4LeviB3
-  rw [Set.mem_range]
-  revert j
-  decide
-
-theorem mem_f4LeviC3_narrow (j : Fin (Tag.rank .F4)) : j ∈ f4LeviC3 ↔ 1 ≤ j.val := by
-  unfold f4LeviC3
-  rw [Set.mem_range]
-  revert j
-  decide
-
 theorem f4_rank_ge_three_component_is_levi
     {Ω : Type} [Field Ω] [IsAlgClosed Ω]
     {p : ℕ} (hp : p.Prime) (hp2 : p % 2 = 1) (hpΩ : (p : Ω) ≠ 0)
@@ -180,19 +139,19 @@ theorem f4_rank_ge_three_component_is_levi
     omega
   · refine ⟨v, f4LeviB3, Or.inl rfl, ?_,
       by rw [hrank]; rfl, by rw [hncard]; exact kacCount_F4_B3⟩
-    rw [hi', rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LeviB3)
+    rw [hi', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4LeviB3)
       (by rw [hCdef]; decide)
-      (fun j => by rw [hCdef, mem_f4LeviB3_narrow]; revert j; decide)]
+      (fun j => by rw [hCdef, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviB3]; revert j; decide)]
   · refine ⟨v, f4LeviC3, Or.inr rfl, ?_,
       by rw [hrank]; rfl, by rw [hncard]; exact kacCount_F4_C3⟩
-    rw [hi', rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LeviC3)
+    rw [hi', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4LeviC3)
       (by rw [hCdef]; decide)
-      (fun j => by rw [hCdef, mem_f4LeviC3_narrow]; revert j; decide)]
+      (fun j => by rw [hCdef, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviC3]; revert j; decide)]
   · exact (not_comp_eq_B4_F4_odd hp2 hμ hcomp).elim
   · exfalso
     apply ha1
-    refine eq_one_of_simple_mem_class_narrow i (fun j => ?_)
-    rw [hi', rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := Set.univ) (by rw [hCdef]; decide)
+    refine Solomon.Coordinator.LieComp.eq_one_of_simple_mem_class i (fun j => ?_)
+    rw [hi', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := Set.univ) (by rw [hCdef]; decide)
       (fun j => by simp only [Set.mem_univ, iff_true]; rw [hCdef]; revert j; decide)]
     exact ⟨v⁻¹ • Pi.single j 1, ⟨IsRoot.smul (isRoot_single _ j) v⁻¹, fun i hi =>
       (hi (Set.mem_univ i)).elim⟩, smul_inv_smul v _⟩
@@ -221,18 +180,6 @@ theorem isRoot_of_mem_c3RootSet
   exact isRoot_c3ToF4 hγ
 
 omit [CharP K 2] [Finite K] in
-theorem f4Par_coe_eq_pinnedX
-    {α : Fin (Tag.rank .F4) → ℤ}
-    (hα : CFSG.Blueprint.Chevalley.IsRoot .F4 α) (c : K) :
-    ((Adjoint.f4Par K α c : ↥(adjointGroup .F4 K)) : ModGL .F4 K)
-      = pinnedX .F4 K α (((rootOperatorFamily .F4).pinnedFamilySign α : K) * c) := by
-  rw [show Adjoint.f4Par K α c = xPar (rootOperatorFamily .F4) α c from rfl,
-    xPar, dite_eq_left hα, RootOperatorFamily.coe_eltElement]
-  symm
-  rw [(rootOperatorFamily .F4).pinnedX_eq_eltUnit K hα, ← mul_assoc,
-    (rootOperatorFamily .F4).pinnedFamilySign_mul_self K α, one_mul]
-
-omit [CharP K 2] [Finite K] in
 theorem iota_x_eq_pinnedX
     (ι : ↥(StatedSp 3 K) →* ↥(adjointGroup .F4 K))
     (hι : ∀ γ c, ι (Sp.x 3 K γ c) = Adjoint.f4Par K (c3ToF4 γ) c)
@@ -240,7 +187,7 @@ theorem iota_x_eq_pinnedX
     ((ι (Sp.x 3 K γ c) : ↥(adjointGroup .F4 K)) : ModGL .F4 K)
       = pinnedX .F4 K (c3ToF4 γ) (((rootOperatorFamily .F4).pinnedFamilySign (c3ToF4 γ) : K) *
           c) := by
-  rw [hι, f4Par_coe_eq_pinnedX (isRoot_c3ToF4 hγ)]
+  rw [hι, SeitzReduction.F4Pilot.coe_f4Par_eq_pinnedX (isRoot_c3ToF4 hγ)]
 
 def c3RootSubgroup (γ : Fin 3 → ℤ) : Subgroup (StatedSp 3 K) :=
   Subgroup.closure (Set.range (Sp.x 3 K γ))

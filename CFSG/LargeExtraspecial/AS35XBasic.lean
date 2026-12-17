@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QDefs
 public import CFSG.LargeExtraspecial.AS35LMain
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -27,17 +28,8 @@ theorem conj_mem_LbarAsc_X {m x : S.O} (hm : m ∈ S.Mbar) (hx : x ∈ S.LbarAsc
     m * x * m⁻¹ ∈ S.LbarAsc :=
   conj_mem_closure_of_conj_mem (fun _ hy => S.conj_mem_DbarAsc_L hm hy) x hx
 
-theorem mul_self_of_mem_DbarAsc_X {d : S.O} (hd : d ∈ S.DbarAsc) : d * d = 1 := by
-  obtain ⟨t, ht, htM, rfl⟩ := hd
-  exact S.ρ_mul_self_eq_one htM (S.mul_self_of_isConj (S.isConj_of_mem_ESet ht.1))
-
-theorem isTypeA_of_mem_DbarAsc_X (hS : S.SixHyp) {d : S.O} (hd : d ∈ S.DbarAsc) :
-    IsTypeA S.q (d : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 := by
-  obtain ⟨t, ht, htM, rfl⟩ := hd
-  exact (S.fiveOne_two hS.sixFour hS.weak ht htM).1
-
 theorem DbarAsc_subset_Dbar12_X (hS : S.SixHyp) : S.DbarAsc ⊆ S.Dbar12 :=
-  fun _ hd => ⟨DbarAsc_subset_Mbar_X hd, isTypeA_of_mem_DbarAsc_X hS hd⟩
+  fun _ hd => ⟨DbarAsc_subset_Mbar_X hd, AS35V.isTypeA_of_mem_DbarAsc hS hd⟩
 
 theorem comp12_subset_DbarAsc_X (hS : S.SixHyp) {τ : S.O} (hτ : τ ∈ S.DbarAsc) :
     S.comp12 τ ⊆ S.DbarAsc := by

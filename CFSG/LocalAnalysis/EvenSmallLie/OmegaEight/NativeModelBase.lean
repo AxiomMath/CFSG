@@ -26,10 +26,6 @@ theorem permOfArr_eq_of_rep {t : Array ℕ} {g : Equiv.Perm (Fin n)} (h : Rep n 
   change t[(x : ℕ)]! = _
   exact h x
 
-theorem getElem!_rawInvs' {S : Array (Array ℕ)} {j : ℕ} (hj : j < S.size) :
-    (rawInvs n S)[j]! = invCand n S[j]! := by
-  rw [rawInvs, getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos S j hj]
-
 theorem size_pushWords (S : Array (Array ℕ)) (ws : List (List ℤ)) :
     (pushWords n S ws).size = S.size + ws.length := by
   induction ws generalizing S with
@@ -158,13 +154,9 @@ theorem omegaS_getElem! {i : ℕ} (hi : i < 8) : omegaS[i]! = genArrs[i]! := by
 theorem autS_getElem! {i : ℕ} (hi : i < 10) : autS[i]! = genArrs[i]! := by
   rw [autS, pushWords_getElem! _ _ (by rw [genArrs_size]; omega)]
 
-theorem map_getElem! {S : Array (Array ℕ)} {f : Array ℕ → Array ℕ} {i : ℕ} (hi : i < S.size) :
-    (S.map f)[i]! = f S[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos S i hi]
-
 theorem omega1S_getElem! {i : ℕ} (hi : i < 8) : omega1S[i]! = copy0Arr genArrs[i]! := by
   rw [omega1S, pushWords_getElem! _ _ (by simp [genArrs_size]; omega),
-    map_getElem! (by simp [genArrs_size]; omega),
+    CertificateChecks.KernelOm2.get_map (by simp [genArrs_size]; omega),
     extract_getElem! hi (by rw [genArrs_size]; norm_num)]
 
 theorem sylowGens_getElem! {i : ℕ} (hi : i < 5) : sylowGens[i]! = genArrs[sylowIdx.getD i 0]! := by
@@ -234,25 +226,6 @@ theorem rhoPerm_lt {i : ℕ} (hi : i < 8) : rhoPerm.getD i 0 < 8 := by
 
 theorem tauPerm_lt {i : ℕ} (hi : i < 8) : tauPerm.getD i 0 < 8 := by
   interval_cases i <;> decide
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {a : G}
-    (h : ∀ g ∈ H, a * g * a⁻¹ ∈ H) : a ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj a).toMonoidHom ≤ H := by
-    rintro _ ⟨g, hg, rfl⟩
-    exact h g hg
-  have heq : H.map (MulAut.conj a).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj a).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · exact h g
-  · intro hg
-    rw [← heq] at hg
-    obtain ⟨g', hg', hgg'⟩ := hg
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hgg'
-    have : g' = g := mul_left_cancel (mul_right_cancel hgg')
-    rwa [← this]
 
 def stab0 : Subgroup (Equiv.Perm (Fin 360)) where
   carrier := {g | ∀ p : Fin 360, (p : ℕ) < 120 ↔ ((g p : Fin 360) : ℕ) < 120}

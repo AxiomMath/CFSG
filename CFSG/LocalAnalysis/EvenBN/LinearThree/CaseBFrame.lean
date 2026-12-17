@@ -140,7 +140,7 @@ theorem inf_centralizer_V₀ [Finite K] [CharP K 2] (F : Frame A V K) :
     exact ⟨u, hu, rfl⟩
   · intro x hx
     exact ⟨F.radicals.le₁ hx, mem_centralizer_iff.2 fun y hy =>
-      comm_of_isElemAbelian F.radicals.elem₁ hy hx⟩
+      RankThreeTheoremC.parity_comm F.radicals.elem₁ hy hx⟩
 
 theorem inf_centralizer_V₁ [Finite K] [CharP K 2] (F : Frame A V K) :
     V ⊓ centralizer (((projRad K 1).map F.φ : Subgroup G) : Set G) = (projRad K 1).map F.φ := by
@@ -161,7 +161,7 @@ theorem inf_centralizer_V₁ [Finite K] [CharP K 2] (F : Frame A V K) :
     exact ⟨u, hu, rfl⟩
   · intro x hx
     exact ⟨F.radicals.le₂ hx, mem_centralizer_iff.2 fun y hy =>
-      comm_of_isElemAbelian F.radicals.elem₂ hy hx⟩
+      RankThreeTheoremC.parity_comm F.radicals.elem₂ hy hx⟩
 
 theorem eq_bot_or_eq_bot (F : Frame A V K) {P Q : Subgroup G}
     (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) (hinf : P ⊓ Q = ⊥) (hsup : P ⊔ Q = V) :
@@ -189,14 +189,6 @@ theorem eq_bot_or_eq_bot (F : Frame A V K) {P Q : Subgroup G}
     rw [hQ, h, Subgroup.map_bot]
 
 section Levi
-
-theorem leviOne_uSL (s : K) : leviOne K (uSL s) = unipU K 0 s 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_leviOne, coe_unipU, CFSG.LieType.Chevalley.coe_uSL]
-
-theorem leviTwo_uSL (s : K) : leviTwo K (uSL s) = unipU K s 0 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_leviTwo, coe_unipU, CFSG.LieType.Chevalley.coe_uSL]
 
 theorem leviOne_HSL_mul_unipU (l : Kˣ) (a b c : K) :
     leviOne K (HSL l) * unipU K a b c =
@@ -237,12 +229,12 @@ variable [Finite K] [CharP K 2]
 
 theorem lev_zero_uSL (F : Frame A V K) (s : K) :
     (F.leviData 0).lev (uSL s) = F.ψ (uelt 0 s 0) := by
-  rw [Frame.leviData_lev, MonoidHom.comp_apply, leviProj_zero_apply, leviOne_uSL]
+  rw [Frame.leviData_lev, MonoidHom.comp_apply, leviProj_zero_apply, FieldFourCover.leviOne_uSL]
   rfl
 
 theorem lev_one_uSL (F : Frame A V K) (s : K) :
     (F.leviData 1).lev (uSL s) = F.ψ (uelt s 0 0) := by
-  rw [Frame.leviData_lev, MonoidHom.comp_apply, leviProj_one_apply, leviTwo_uSL]
+  rw [Frame.leviData_lev, MonoidHom.comp_apply, leviProj_one_apply, FieldFourCover.leviTwo_uSL]
   rfl
 
 theorem ι_zero_apply (F : Frame A V K) (w : Multiplicative (Fin 2 → K)) :

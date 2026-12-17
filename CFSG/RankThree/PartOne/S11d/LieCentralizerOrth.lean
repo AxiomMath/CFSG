@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalLocalComponents
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarElementary
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

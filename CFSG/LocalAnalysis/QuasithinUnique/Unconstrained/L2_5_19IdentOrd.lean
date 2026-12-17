@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentFam
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Ord
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +41,7 @@ theorem isKType_simple
     have hp := IsSimpleGroup.prime_card (α := ↥K)
     have h360 : Nat.card ↥K = 360 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_alternatingGroup_six
+      exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     rw [h360] at hp
     exact absurd hp (by norm_num)
 
@@ -46,9 +51,9 @@ theorem isKType_card {K : Subgroup G} (hK : IsKType K) :
       ∃ p : ℕ, IsFermatOrMersenne p ∧ 7 < p ∧ p * (p * p - 1) = 2 * Nat.card ↥K := by
   rcases hK with ⟨p, hp, h7, hm⟩ | hK | ⟨e⟩
   · exact Or.inr (Or.inr ⟨p, hp, h7, card_of_l2p hp.1 (by omega) hm⟩)
-  · exact Or.inl (card_of_psl_three_two hK)
+  · exact Or.inl (StatedAPI.card_of_statedClassicalModel_psl_three_two hK)
   · obtain ⟨e⟩ := e
-    exact Or.inr (Or.inl (by rw [Nat.card_congr e.toEquiv]; exact card_alternatingGroup_six))
+    exact Or.inr (Or.inl (by rw [Nat.card_congr e.toEquiv]; exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six))
 
 end KType
 
@@ -81,15 +86,6 @@ theorem IdentSetting.center_eq_bot_of_simple (hs : IdentSetting X K t) (hsimple 
       exact QuotientGroup.subsingleton_quotient_top
     exact hab (Subsingleton.elim _ _)
 
-theorem center_eq_bot_of_simple_nonab {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ a b : H, a * b ≠ b * a) : Subgroup.center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : a ∈ Subgroup.center H := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
-
 theorem IdentSetting.inf_center
     (hs : IdentSetting X K t) (hK : IsKType K) :
     K.subgroupOf X ⊓ Subgroup.center ↥X = ⊥ := by
@@ -98,7 +94,7 @@ theorem IdentSetting.inf_center
   have : IsSimpleGroup ↥(K.subgroupOf X) := e.isSimpleGroup
   have hnc : ∃ a b : ↥(K.subgroupOf X), a * b ≠ b * a :=
     ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul]; exact h))⟩
-  have hc := center_eq_bot_of_simple_nonab hnc
+  have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   rw [eq_bot_iff]
   intro k hk
   have hkc : (⟨k, hk.1⟩ : ↥(K.subgroupOf X)) ∈ Subgroup.center ↥(K.subgroupOf X) := by
@@ -311,10 +307,10 @@ theorem isKType_card_ge {G : Type} [Group G] {K : Subgroup G} (hK : IsKType K) :
 theorem IsA6.card_eq {G : Type} [Group G] {K : Subgroup G} (hK : IsA6 K) : Nat.card ↥K = 360 := by
   obtain ⟨e⟩ := hK
   rw [Nat.card_congr e.toEquiv]
-  exact card_alternatingGroup_six
+  exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
 
 theorem IsL32.card_eq {G : Type} [Group G] {K : Subgroup G} (hK : IsL32 K) : Nat.card ↥K = 168 :=
-  card_of_psl_three_two hK
+  StatedAPI.card_of_statedClassicalModel_psl_three_two hK
 
 theorem IsL2pBig.card_ge {G : Type} [Group G] {K : Subgroup G} (hK : IsL2pBig K) :
     2448 ≤ Nat.card ↥K := by
@@ -330,7 +326,7 @@ theorem tabIdentFor_alt6
   obtain ⟨⟨φ⟩, -⟩ := hX
   have hcard : Nat.card (↥X ⧸ Subgroup.center ↥X) = 360 := by
     rw [Nat.card_congr φ.toEquiv]
-    exact card_alternatingGroup_six
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   refine hs.false_of_dvd hs.ktype (N := 360) (by norm_num) (by rw [hcard]) (by norm_num)
     (by norm_num) ?_
   rintro p hp ⟨-, hlt⟩
@@ -351,7 +347,7 @@ theorem tabIdentFor_l3Two
     : TabIdentFor @FamL3Two := by
   intro G _ _ X K t hs hX
   exfalso
-  have hcard : Nat.card ↥X = 168 := card_of_psl_three_two hX.2
+  have hcard : Nat.card ↥X = 168 := StatedAPI.card_of_statedClassicalModel_psl_three_two hX.2
   have hdvd : Nat.card (↥X ⧸ Subgroup.center ↥X) ∣ 168 := by
     rw [← hcard]
     exact Subgroup.card_quotient_dvd_card _
@@ -364,7 +360,7 @@ theorem tabIdentFor_l33
     : TabIdentFor @FamL33 := by
   intro G _ _ X K t hs hX
   exfalso
-  have hcard : Nat.card ↥X = 5616 := Unc25G2.A312Sub.card_psl_three_three hX
+  have hcard : Nat.card ↥X = 5616 := StatedAPI.card_of_statedClassicalModel_psl_three_three hX
   have hdvd : Nat.card (↥X ⧸ Subgroup.center ↥X) ∣ 5616 := by
     rw [← hcard]
     exact Subgroup.card_quotient_dvd_card _

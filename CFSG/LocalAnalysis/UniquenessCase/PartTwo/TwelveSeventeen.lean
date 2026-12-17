@@ -18,23 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace TwelveSeventeen
 
 omit [Finite G] in
-theorem preTil_sup (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (S₁ S₂ : Subgroup (Vtil V₀ V hV)) :
-    preTil V₀ V hV (S₁ ⊔ S₂) = preTil V₀ V hV S₁ ⊔ preTil V₀ V hV S₂ := by
-  unfold preTil
-  rw [← Subgroup.comap_sup_eq (mkTil V₀ V hV) S₁ S₂ (mkTil_surjective V₀ V hV), Subgroup.map_sup]
-
-omit [Finite G] in
-theorem imgTil_bot (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) :
-    imgTil V₀ V hV ⊥ = ⊥ := by
-  rw [eq_bot_iff]
-  intro q hq
-  obtain ⟨x, hx, rfl⟩ := (mem_imgTil V₀ V hV ⊥ q).1 hq
-  have h1 : x = 1 := IntMod.val_injective (by rw [IntMod.val_one]; exact mem_bot.1 hx)
-  rw [h1, map_one]
-  exact one_mem _
-
-omit [Finite G] in
 theorem mem_preTil_conj {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hMs : M ≤ stabTil V₀ V) {S : Subgroup (Vtil V₀ V hV)}
     (hS : StableUnder (Mbar M V₀ V hV) S) {m g : G} (hm : m ∈ M)
@@ -96,7 +79,7 @@ theorem isIndivisible (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R
         InCalV D.M (preTil V₀ V h.isElemAbelian U) := fun U hU hne =>
     ⟨hne, (preTil_le V₀ V h.isElemAbelian U).trans hVc.2.1,
       le_normalizer_preTil h.isElemAbelian hMs hU,
-      uc22p22n_isElemAbelian_of_le (preTil_le V₀ V h.isElemAbelian U) hVc.2.2.2⟩
+      RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono (preTil_le V₀ V h.isElemAbelian U) hVc.2.2.2⟩
   have htop : ∀ U : Subgroup (Vtil V₀ V h.isElemAbelian),
       V = preTil V₀ V h.isElemAbelian U → U = ⊤ := fun U hUV => by
     rw [← imgTil_preTil V₀ V h.isElemAbelian U, ← hUV, s15_Infra_imgTil_top]
@@ -160,7 +143,7 @@ theorem twelve_seventeen (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 
     IrrSpanTrans (Mbar D.M V₀ V h.isElemAbelian) X := by
   have hM1 : Mbar D.M V₀ V h.isElemAbelian ≠ ⊥ := fun hb => hX1 (le_bot_iff.1 (hXM.trans hb.le))
   have key := WeakClosure81.w4Lem12_5_holds (Vtil V₀ V h.isElemAbelian)
-    (s15_Infra_vtil_sq_eq_one V₀ V h.isElemAbelian)
+    (s15_LP_vtil_sq_eq_one V₀ V h.isElemAbelian)
     (Mbar D.M V₀ V h.isElemAbelian)
     (fun _ hP hN h2 => s15_Kbar_eq_bot_of_normal_isPGroup D h hP hN h2)
     (TwelveSeventeen.isBasicModule D hx h61 h127 h1214 h hM1) X hX1 hXM hXn

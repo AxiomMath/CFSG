@@ -65,52 +65,6 @@ theorem ggQ2LD_dim_heart {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     rw [← finrank_top (ZMod p) M.V, ← htop]
     exact finrank_span_eq_card hLI
 
-theorem ggQ2LD_card_lie {lab : LargeEvenLabel} {ι : Type} [Fintype ι]
-    {M : CoxeterMatrix ι} (h : GGQ2LabelWeyl lab M) (hlab : GGQ2TBLabel lab) :
-    Fintype.card ι = GGQ2LieRank lab := by
-  unfold GGQ2TBLabel at hlab
-  rcases hlab with hA | hBC | hD | htwD | hF4 | htwE6 | hE7 | hE8
-  · obtain ⟨htag, -⟩ := hA
-    simp only [GGQ2LabelWeyl, htag] at h
-    obtain ⟨e, -⟩ := h
-    rw [Fintype.card_congr e.symm, Fintype.card_fin]
-    simp [GGQ2LieRank, htag]
-  · obtain ⟨htag | htag, -⟩ := hBC
-    · simp only [GGQ2LabelWeyl, htag] at h
-      obtain ⟨e, -⟩ := h
-      rw [Fintype.card_congr e.symm, Fintype.card_fin]
-      simp [GGQ2LieRank, htag]
-    · simp only [GGQ2LabelWeyl, htag] at h
-      obtain ⟨e, -⟩ := h
-      rw [Fintype.card_congr e.symm, Fintype.card_fin]
-      simp [GGQ2LieRank, htag]
-  · obtain ⟨htag, -⟩ := hD
-    simp only [GGQ2LabelWeyl, htag] at h
-    obtain ⟨e, -⟩ := h
-    rw [Fintype.card_congr e.symm, Fintype.card_fin]
-    simp [GGQ2LieRank, htag]
-  · obtain ⟨htag, -⟩ := htwD
-    simp only [GGQ2LabelWeyl, htag] at h
-    obtain ⟨e, -⟩ := h
-    rw [Fintype.card_congr e.symm, Fintype.card_fin]
-    simp [GGQ2LieRank, htag]
-  · simp only [GGQ2LabelWeyl, hF4] at h
-    obtain ⟨e, -⟩ := h
-    rw [Fintype.card_congr e.symm, Fintype.card_fin]
-    simp [GGQ2LieRank, hF4]
-  · simp only [GGQ2LabelWeyl, htwE6] at h
-    obtain ⟨e, -⟩ := h
-    rw [Fintype.card_congr e.symm, Fintype.card_fin]
-    simp [GGQ2LieRank, htwE6]
-  · simp only [GGQ2LabelWeyl, hE7] at h
-    obtain ⟨e, -⟩ := h
-    rw [Fintype.card_congr e.symm, Fintype.card_fin]
-    simp [GGQ2LieRank, hE7]
-  · simp only [GGQ2LabelWeyl, hE8] at h
-    obtain ⟨e, -⟩ := h
-    rw [Fintype.card_congr e.symm, Fintype.card_fin]
-    simp [GGQ2LieRank, hE8]
-
 theorem ggQ2LD_finrank_le_card_succ {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {Bs L : Subgroup G} {x : G} (M : GGQ2LDatum p Bs L x) (hsh : M.Shape) :
     Module.finrank (ZMod p) M.V ≤ Fintype.card M.Λ + 1 := by

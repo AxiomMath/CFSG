@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux4
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.PrimeTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,15 +16,6 @@ open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma27
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem isDirectProduct_of_subset {S T : Set (Subgroup Γ)} {K : Subgroup Γ}
-    (hK : IsDirectProduct S K) (hTS : T ⊆ S) : IsDirectProduct T (sSup T) where
-  commute J hJ L hL hne x hx y hy := hK.commute J (hTS hJ) L (hTS hL) hne x hx y hy
-  indep J hJ := by
-    have h1 := hK.indep (hTS hJ)
-    exact h1.mono_right (sSup_le_sSup (Set.sdiff_subset_sdiff_left hTS))
-  sSup_eq := rfl
 
 omit [Finite Γ] in
 theorem simple_of_mem_lcal {K J : Subgroup Γ} (hJ : J ∈ lcal K) :
@@ -41,7 +34,7 @@ theorem subset_mul_of_split {R L M W Z : Subgroup Γ} (hdp : IsDirectPair L M R)
   have hR : ∀ r ∈ R, ∃ l ∈ L, ∃ m ∈ M, r = l * m := by
     intro r hr
     have : r ∈ L ⊔ M := hdp.sup_eq ▸ hr
-    obtain ⟨l, hl, m, hm, rfl⟩ := (mem_sup_iff_of_commute hdp.commute).mp this
+    obtain ⟨l, hl, m, hm, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hdp.commute).mp this
     exact ⟨l, hl, m, hm, rfl⟩
   have hcm : ∀ l ∈ L, ∀ m ∈ M, l * m = m * l := fun l hl m hm => (hdp.commute l hl m hm).eq
   constructor
@@ -116,7 +109,7 @@ theorem mul_of_semisimple {p : ℕ} (hp : p.Prime) {A B R₀ : Subgroup Γ} (hA 
     intro J' hJ' a ha
     refine ⟨hTst J' hJ'.1 a ha, fun hmem => hJ'.2 ?_⟩
     have := L514.map_conj_mem_conjOrbit hmem (inv_mem ha)
-    rwa [L514.map_conj_map_conj_inv] at this
+    rwa [conj_conj_inv] at this
   have hdp := isDirectPair_orbitClosure_outsideOrbit' hR₀ hAR₀ hJR
   have hM : sSup T' ≤ L514.outsideOrbit R₀ A J := sSup_le_sSup hT'S
   have hsup : sSup T = orbitClosure J A ⊔ sSup T' := by

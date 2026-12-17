@@ -37,39 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 open scoped commutatorElement
 
 namespace CFSG.Quasithin
-
-theorem mem_normalizer_of_involution {G : Type*} [Group G] {T : Set G} {s : G} (hs : s * s = 1)
-    (h : ∀ t ∈ T, s * t * s⁻¹ ∈ Subgroup.closure T) :
-    s ∈ Subgroup.normalizer (Subgroup.closure T : Set G) := by
-  have hmap : ∀ x ∈ Subgroup.closure T, s * x * s⁻¹ ∈ Subgroup.closure T := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact h x hx
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have : s * (x * y) * s⁻¹ = (s * x * s⁻¹) * (s * y * s⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx =>
-      have : s * x⁻¹ * s⁻¹ = (s * x * s⁻¹)⁻¹ := by group
-      rw [this]
-      exact Subgroup.inv_mem _ hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hmap x hx, fun hx => ?_⟩
-  have h2 := hmap _ hx
-  have hs' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have e : s * (s * x * s⁻¹) * s⁻¹ = x := by
-    rw [hs']
-    calc s * (s * x * s) * s = (s * s) * x * (s * s) := by group
-      _ = x := by rw [hs]; group
-  rwa [e] at h2
 
 theorem commutator_closure_le_of_involutions {G : Type*} [Group G] {S T : Set G}
     (hS : ∀ s ∈ S, s * s = 1) (hconj : ∀ s ∈ S, ∀ t ∈ T, s * t * s⁻¹ ∈ Subgroup.closure T)
@@ -78,7 +52,7 @@ theorem commutator_closure_le_of_involutions {G : Type*} [Group G] {S T : Set G}
   set U := Subgroup.closure T with hU
   have hnorm : Subgroup.closure S ≤ Subgroup.normalizer (U : Set G) := by
     refine (Subgroup.closure_le _).2 fun s hs => ?_
-    exact mem_normalizer_of_involution (hS s hs) (hconj s hs)
+    exact mem_normalizer_closure_of_involution (hS s hs) (hconj s hs)
   have hconjU : ∀ x ∈ Subgroup.closure S, ∀ u ∈ U, x * u * x⁻¹ ∈ U := fun x hx u hu =>
     (Subgroup.mem_normalizer_iff.1 (hnorm hx) u).1 hu
   rw [Subgroup.commutator_le]

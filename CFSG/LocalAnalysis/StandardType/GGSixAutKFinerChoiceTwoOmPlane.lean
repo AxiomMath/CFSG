@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerOrth
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -22,14 +25,7 @@ section Polar
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem polar_map_of_isom {g : V ≃ₗ[K] V} (hg : ∀ v, Q (g v) = Q v) (x y : V) :
-    polar Q (g x) (g y) = polar Q x y := by
-  simp only [QuadraticMap.polar, ← map_add, hg]
-
 variable [CharP K 2]
-
-theorem polar_self_eq_zero (x : V) : polar Q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
 
 theorem eq_add_of_add_add_eq_zero (K : Type) [Field K] [CharP K 2] [Module K V] {a b c : V}
     (h : a + b + c = 0) : a = b + c := by
@@ -141,6 +137,7 @@ variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K 
 omit [CharP K 2] in
 theorem proj_apply (u w v : V) : proj Q u w v = polar Q v w • u + polar Q v u • w := by
   simp [proj, LinearMap.smulRight_apply]
+  rw [polar_comm Q w v, polar_comm Q u v]
 
 variable {u w : V}
 
@@ -202,10 +199,10 @@ theorem proj_y (hy : ∀ v, Q (y v) = Q v) (hyu : y u = w) (hyw : y w = u + w) (
   rw [proj_apply, proj_apply, y_comb hyu hyw]
   have e1 : polar Q (y v) w = polar Q v u := by
     rw [← hyu]
-    exact polar_map_of_isom hy v u
+    exact polar_map hy v u
   have e2 : polar Q (y v) u = polar Q v u + polar Q v w := by
     conv_lhs => rw [← y_u_add_w hyu hyw]
-    rw [polar_map_of_isom hy, polar_add_right]
+    rw [polar_map hy, polar_add_right]
   rw [e1, e2, add_comm (polar Q v u)]
 
 @[expose] noncomputable def rotL (Q : QuadraticForm K V) (u w : V) (y : V ≃ₗ[K] V) :
@@ -296,7 +293,7 @@ theorem exists_plane (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
       (CFSG.RankThree.PartOne.KCOrthogonal.orthDerived_le_orthogonalGroup (hAΩ ha))
   obtain ⟨u, hu, hQu0⟩ := exists_Q_ne_zero F i
-  have hQu : Q u = 1 := (ChoiceTwo.eq_zero_or_eq_one hK (Q u)).resolve_left hQu0
+  have hQu : Q u = 1 := (eq_zero_or_one_of_card_two hK (Q u)).resolve_left hQu0
   set y := gen F i with hydef
   set w := y u with hwdef
   have hyu : y u = w := rfl
@@ -316,7 +313,7 @@ theorem exists_plane (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
   have hz3 : z ^ 3 = 1 := LinearEquiv.ext fun v => by
     simpa [pow_succ, mul_apply_eq_comp, hzv] using h3 v
   have hzΩ : z ∈ CFSG.RankThree.Classical2.orthDerived Q :=
-    CFSG.RankThree.PartOne.mem_orthDerived_of_pow_eq_one hQ hT (by decide) hzO hz3
+    SeitzReduction.SymplecticPilot.nm_mem_orthDerived_of_pow_eq_one hQ hT (by decide) hzO hz3
   have hprojU : ∀ v, proj Q u w v ∈ F.U i := fun v => by
     rw [proj_apply]
     exact add_mem (Submodule.smul_mem _ _ hu) (Submodule.smul_mem _ _ hwU)
@@ -332,8 +329,8 @@ theorem exists_plane (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
       have hgQ : ∀ v, Q (gen F j v) = Q v := hAQ _ (gen_mem_A F j)
       have hpe : ∀ v, proj Q u w (gen F j v) = proj Q u w v := by
         intro v
-        have e1 := polar_map_of_isom hgQ v w
-        have e2 := polar_map_of_isom hgQ v u
+        have e1 := polar_map hgQ v w
+        have e2 := polar_map hgQ v u
         rw [hge w hwU] at e1
         rw [hge u hu] at e2
         rw [proj_apply, proj_apply, e1, e2]

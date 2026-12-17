@@ -23,18 +23,14 @@ private theorem s4b_gl3_sq : ∀ a b : GL (Fin 2) (ZMod 3), (b * b = a * a ∨ b
 
 end Lift
 
-theorem conjAut3_eq_one_iff (g : GL (Fin 2) (ZMod 3)) :
-    (conjAut g : MulAut SL(2, ZMod 3)) = 1 ↔ g = 1 ∨ g = -1 := by
-  rw [← Aut.mem_center_gl3_iff, ← conjAut3_ker, MonoidHom.mem_ker]
-
 theorem conjAut3_eq_iff (g h : GL (Fin 2) (ZMod 3)) :
     (conjAut g : MulAut SL(2, ZMod 3)) = conjAut h ↔ h = g ∨ h = -g := by
-  rw [← inv_mul_eq_one, ← map_inv, ← map_mul, conjAut3_eq_one_iff, inv_mul_eq_iff_eq_mul,
+  rw [← inv_mul_eq_one, ← map_inv, ← map_mul, Q3T6B.gl_center_iff, inv_mul_eq_iff_eq_mul,
     inv_mul_eq_iff_eq_mul, mul_one, mul_neg_one]
 
 theorem aut_sl23_pow (α : MulAut SL(2, ZMod 3)) : α ^ 4 = 1 ∨ α ^ 3 = 1 := by
   obtain ⟨g, rfl⟩ := conjAut3_surjective α
-  rw [← map_pow, ← map_pow, conjAut3_eq_one_iff, conjAut3_eq_one_iff]
+  rw [← map_pow, ← map_pow, Q3T6B.gl_center_iff, Q3T6B.gl_center_iff]
   rcases s4b_gl3_pow g with h | h | h | h
   · exact Or.inl (Or.inl h)
   · exact Or.inl (Or.inr h)
@@ -47,7 +43,7 @@ theorem aut_sl23_comm (A B : MulAut SL(2, ZMod 3)) (h : A * A = B * B) (h1 : A *
   obtain ⟨b, rfl⟩ := conjAut3_surjective B
   rw [← map_mul, ← map_mul, conjAut3_eq_iff] at h
   rw [← map_mul] at h1
-  have h1' : ¬ (a * a = 1 ∨ a * a = -1) := fun hh => h1 ((conjAut3_eq_one_iff (a * a)).mpr hh)
+  have h1' : ¬ (a * a = 1 ∨ a * a = -1) := fun hh => h1 ((Q3T6B.gl_center_iff (a * a)).mpr hh)
   rw [← map_mul, ← map_mul, conjAut3_eq_iff]
   rcases s4b_gl3_sq a b h h1' with h2 | h2
   · exact Or.inl h2.symm

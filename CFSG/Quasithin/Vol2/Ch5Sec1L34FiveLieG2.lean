@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveLieGen
 public import CFSG.Quasithin.H13.NQCatBNG2
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +24,7 @@ theorem powOver_g2
     (NQCat.BN.rankOne_not_solvable_g2 hK4) hUH hH hx
   have hB' := NQCat.BN.borel_adjDatum_le .G2 hB
   rw [NQCat.BN.posUnipotent_adjDatum]
-  exact pow_mem_of_mem_sup RootGroupData.H_le_normalizer_U
+  exact ggStdPosLevi_pow_mem RootGroupData.H_le_normalizer_U
     (fun t ht => (nativeRootSubgroups .G2 K).pow_card_sub_one_eq_one ht) hB'
 
 theorem fiveRigid_g2
@@ -39,12 +40,12 @@ theorem fiveRigid_g2
       rw [hker] at hmem
       obtain ⟨x, hx⟩ := hmem
       exact ⟨x, hx.symm⟩
-    · have h2 := ringEquiv_pow_eq_one (by norm_num) hK σ
+    · have h2 := F431.L3.P3.autField_pow_eq_one (by norm_num) hK σ
       exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (by norm_num : Nat.Coprime 2 5)
         (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one hσ))
-  have hK4 := NQCat.exists_finset_card_four_of_card (k := 2) le_rfl hK
+  have hK4 := NQCat.exists_finset_card_four_of_card (n := 2) le_rfl hK
   obtain ⟨Q, hQ⟩ := NQCat.BN.exists_sylow_posUnipotent_g2 hK4
-  have hU : IsSylowTwoOf (posUnipotent (g2Datum K)) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU : IsSylowTwoOf (posUnipotent (g2Datum K)) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   exact ⟨center_adjointGroup_eq_bot, hinn,
     noFiveOver_of_powOver hU (by rw [hK]; norm_num) (powOver_g2 hK4)⟩
 

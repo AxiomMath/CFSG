@@ -42,11 +42,6 @@ structure Om4Frame (Q Z V W R N L L' A A' : Subgroup G) (q : ℕ) : Prop where
   q2 : 2 ≤ q
   WV : Nat.card W = Nat.card V * q ^ 4
 
-theorem isOppDecomp_swap {P I L₁ L₂ A₁ A₂ : Subgroup G} (h : IsOppDecomp P I L₁ L₂ A₁ A₂) :
-    IsOppDecomp P I L₂ L₁ A₂ A₁ := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := h
-  exact ⟨h3, h4, h1, h2, by rw [sup_comm]; exact h5, by rw [inf_comm]; exact h6, h7, h8, h10, h9⟩
-
 theorem Om4Frame.swap {Q Z V W R N L L' A A' : Subgroup G} {q : ℕ}
     (F : Om4Frame Q Z V W R N L L' A A' q) : Om4Frame Q Z V W R N L' L A' A q where
   ZV := F.ZV
@@ -63,7 +58,7 @@ theorem Om4Frame.swap {Q Z V W R N L L' A A' : Subgroup G} {q : ℕ}
   LR := F.L'R
   L'R := F.LR
   N3 := F.N3
-  opp := isOppDecomp_swap F.opp
+  opp := Om10.isOppDecomp_symm F.opp
   Lsq := F.L'sq
   L'sq := F.Lsq
   LZ := F.L'Z

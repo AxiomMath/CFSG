@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Orbit
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaMinusSchur
 public import CFSG.LargeExtraspecial.S11MbEichler
 public import CFSG.LargeExtraspecial.S14Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,7 +40,7 @@ theorem mem_Kt {t σ : S.O} : σ ∈ Kt S g t ↔
 theorem self_mem_Kt (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) : t ∈ Kt S g t := by
   have htC : t ∈ S14.Ct S t :=
     Subgroup.mem_inf.mpr ⟨(S.Lbar_le_Mbar g) ht, mem_centralizer_singleton_iff.mpr rfl⟩
-  have htN := (mem_Nbar.mp (S6.self_mem_Nbar H ht)).2
+  have htN := (mem_Nbar.mp (S5.mem_Nbar_self H ht)).2
   exact mem_Kt.mpr ⟨htC, htN⟩
 
 theorem sub_mem_Vt_of_mem_Kt (hw : S.width = 4) (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
@@ -219,7 +221,7 @@ theorem commute_of_mem_Kt (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : Hy
   have hN := W4As.Nbar_eq_zpowers_omega4 hCE hw H hNo C ht ht1 hVQ hΩ h4
   rw [hN] at hcommN
   have ht2 : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
-  rcases eq_one_or_eq_of_mem_zpowers ht2 hcommN with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hcommN with h1 | h1
   · have hxσ : x * σ = σ * x := by
       calc x * σ = (x * σ * x⁻¹ * σ⁻¹) * (σ * x) := by group
         _ = 1 * (σ * x) := by rw [h1]
@@ -313,7 +315,7 @@ theorem mul_self_of_mem_Kt (hw : S.width = 4) (H : Hyp4 S g) (C : Cons311 S g) {
     rw [LinearMap.add_apply]
     change ((endKt hw H C ht ht1 hVQ h4 σK v : Vt S g t) : S.Qt) +
       ((endKt hw H C ht ht1 hVQ h4 σK v : Vt S g t) : S.Qt) = 0
-    exact CFSG.LargeExtraspecial.OrthoF2.vec_add_self _
+    exact f2_add_self _
   have h0 : endKt hw H C ht ht1 hVQ h4 (1 : Kt S g t) = 0 := by
     apply LinearMap.ext
     intro v

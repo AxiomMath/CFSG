@@ -5,6 +5,9 @@ import all CFSG.LieType.Universal.SymplecticRoots
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylQuotient
 import CFSG.RankThree.CentralLiftSO.CanonicalLift
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWeylLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -131,7 +134,7 @@ theorem sLift_conj_mem {x : E} (hx : x ∈ liftTorus T π) (i : Fin r) :
 
 theorem sLift_mem_normalizer (i : Fin r) :
     sLift T π i ∈ Subgroup.normalizer (liftTorus T π : Set E) := by
-  refine Lift.mem_normalizer_of_conj (fun x hx => sLift_conj_mem hS hx i) fun x hx => ?_
+  refine mem_normalizer_of_both (fun x hx => sLift_conj_mem hS hx i) fun x hx => ?_
   have h2 := sLift_mul_self (π := π) i
   have hy : (sLift T π i * sLift T π i)⁻¹ * x * (sLift T π i * sLift T π i) ∈ liftTorus T π :=
     mul_mem (mul_mem (inv_mem h2) hx) h2
@@ -282,7 +285,7 @@ theorem commute_vLift_etaLift {a b c d : Fin r} (hab : a ≠ b) (hcd : c ≠ d) 
       (by simp))
     (u := 1) (by rw [SplitO.wSign_of_ne (by simpa using hcb) (by simp),
       SplitO.wSign_of_ne (by simpa using hdb) (by simp)]; simp) g
-  rw [SplitO.sl2ConjDiag_one] at h1
+  rw [LinearRoots.sl2ConjDiag_one] at h1
   exact mul_inv_eq_iff_eq_mul.1 h1
 
 theorem commute_vLift_rhoLift {i a b : Fin r} (hab : a ≠ b) (hia : i ≠ a) (hib : i ≠ b)
@@ -420,7 +423,7 @@ private theorem isLiftable_sClass :
         exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.pow_four_eq_one
           (sClass_mul_self j) (sClass_long hS hadj hj).1 (sClass_long hS hadj hj).2
     · rw [CFSG.LieType.Universal.Symplectic.coxeterMatrix_of_far r hij.ne hadj (by omega)]
-      exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.pow_two_eq_one_of_commute
+      exact sq_of_comm
         (sClass_mul_self i) (sClass_mul_self j) (sClass_comm hS (by omega))
   intro i j
   rcases lt_trichotomy i j with h | rfl | h
@@ -428,7 +431,7 @@ private theorem isLiftable_sClass :
   · rw [CoxeterMatrix.diagonal, pow_one]
     exact sClass_mul_self i
   · rw [CoxeterMatrix.symmetric]
-    exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.pow_eq_one_comm (key j i h)
+    exact cox_symm (key j i h)
 
 end Coxeter
 

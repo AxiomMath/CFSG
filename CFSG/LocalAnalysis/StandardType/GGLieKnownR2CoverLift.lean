@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Transport
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveKnownForms
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -10,41 +13,6 @@ namespace CFSG.StandardType.LieKnownR2.Cover
 
 open CFSG.Open CFSG.StandardType CFSG.StandardType.LieKnownR2
 open scoped commutatorElement
-
-private theorem l10scov_eq_one_of_mem_inf_of_isPGroup_two_of_odd_card {G : Type*} [Group G]
-    {K R : Subgroup G} (hKodd : Odd (Nat.card K)) (hR : IsPGroup 2 R)
-    {x : G} (hxR : x ∈ R) (hxK : x ∈ K) : x = 1 := by
-  obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp hR) ⟨x, hxR⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf x ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hxK
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (hKodd.coprime_two_left.pow_left k) hk hdvd)
-
-private theorem l10scov_le_of_isPGroup_le_sup_of_odd_central {G : Type*} [Group G]
-    {K R S : Subgroup G} [K.Normal] (hKc : K ≤ Subgroup.center G) (hKodd : Odd (Nat.card K))
-    (hR : IsPGroup 2 R) (hS : IsPGroup 2 S) (hSR : S ≤ R ⊔ K) : S ≤ R := by
-  intro g hgS
-  obtain ⟨j, hj⟩ := hS ⟨g, hgS⟩
-  have hgj : g ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  obtain ⟨r, hrR, z, hzK, hrz⟩ :=
-    (Subgroup.mem_sup_of_normal_right (s := R) (t := K)).mp (hSR hgS)
-  have hcomm : Commute r z := Subgroup.mem_center_iff.mp (hKc hzK) r
-  have hpow : (r * z) ^ 2 ^ j = r ^ 2 ^ j * z ^ 2 ^ j := hcomm.mul_pow _
-  have hrp : r ^ 2 ^ j * z ^ 2 ^ j = 1 := by rw [← hpow, hrz, hgj]
-  have hzpowR : z ^ 2 ^ j ∈ R := by
-    have hz : z ^ 2 ^ j = (r ^ 2 ^ j)⁻¹ := eq_inv_of_mul_eq_one_right hrp
-    rw [hz]
-    exact R.inv_mem (R.pow_mem hrR _)
-  have hzpowK : z ^ 2 ^ j ∈ K := K.pow_mem hzK _
-  have hzpow1 : z ^ 2 ^ j = 1 :=
-    l10scov_eq_one_of_mem_inf_of_isPGroup_two_of_odd_card hKodd hR hzpowR hzpowK
-  have hz1 : z = 1 := by
-    have hdvd1 : orderOf z ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hzpow1
-    have hdvd2 : orderOf z ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hzK
-    exact orderOf_eq_one_iff.mp
-      (Nat.eq_one_of_dvd_coprimes (hKodd.coprime_two_left.pow_left j) hdvd1 hdvd2)
-  rw [← hrz, hz1, mul_one]
-  exact hrR
 
 private noncomputable def l10scov_inducedMulAut {U X : Type} [Group U] [Group X]
     (π : U →* X) (hπ : Function.Surjective π) (hZ : π.ker = Subgroup.center U)
@@ -79,46 +47,6 @@ private theorem l10scov_inducedMulAut_pow_apply {U X : Type} [Group U] [Group X]
               rw [l10scov_inducedMulAut_apply]
         _ = π ((y ^ n) (y u)) := ih (y u)
         _ = π ((y ^ (n + 1)) u) := by rw [pow_succ, MulAut.mul_apply]
-
-private theorem l10scov_eq_one_of_forall_mul_inv_mem_center {S : Type*} [Group S]
-    [Group.IsPerfect S] {τ : MulAut S} (h : ∀ s : S, s⁻¹ * τ s ∈ Subgroup.center S) :
-    τ = 1 := by
-  let z : S →* S :=
-    { toFun := fun s => s⁻¹ * τ s
-      map_one' := by simp
-      map_mul' := fun s t => by
-        have ht := Subgroup.mem_center_iff.mp (h s)
-        calc (s * t)⁻¹ * τ (s * t) = t⁻¹ * (s⁻¹ * τ s) * τ t := by
-              rw [map_mul]
-              group
-          _ = s⁻¹ * τ s * (t⁻¹ * τ t) := by
-              rw [ht t⁻¹]
-              group }
-  have hzc : ∀ s, z s ∈ Subgroup.center S := h
-  have hcomm : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ ≤ z.ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    have hab := Subgroup.mem_center_iff.mp (hzc a) (z b)
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact hab.symm
-  have htop : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ = ⊤ := Group.IsPerfect.commutator_eq_top
-  rw [htop] at hcomm
-  refine MulEquiv.ext fun s => ?_
-  have hs : z s = 1 := hcomm (Subgroup.mem_top s)
-  change s⁻¹ * τ s = 1 at hs
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.mp hs).symm
-
-private theorem l10scov_mulAut_eq_of_inv_mul_mem_center {S : Type*} [Group S]
-    [Group.IsPerfect S] {τ σ : MulAut S}
-    (h : ∀ s : S, (τ s)⁻¹ * σ s ∈ Subgroup.center S) : τ = σ := by
-  have hω : σ * τ⁻¹ = 1 := by
-    apply l10scov_eq_one_of_forall_mul_inv_mem_center
-    intro u
-    have := h (τ⁻¹ u)
-    simpa using this
-  exact (mul_inv_eq_one.mp hω).symm
 
 theorem ggRootNormInner_of_map_surjective {U X : Type} [Group U] [Group X] [Finite U]
     [Group.IsPerfect U] (π : U →* X) (hπ : Function.Surjective π)
@@ -189,7 +117,7 @@ theorem ggRootNormInner_of_map_surjective {U X : Type} [Group U] [Group X] [Fini
     rw [MonoidHom.mem_ker]
     simp only [map_mul, map_inv, MulAut.conj_apply, hu₀, ← hybar_apply g, hc]
     group
-  exact ⟨u₀, (l10scov_mulAut_eq_of_inv_mul_mem_center key).symm⟩
+  exact ⟨u₀, (eq_of_forall_inv_mul_mem_center key).symm⟩
 
 theorem ggRootNoCentralAt_top_of_map_surjective {U X : Type} [Group U] [Group X] [Finite U]
     (π : U →* X) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center U)
@@ -212,9 +140,9 @@ theorem ggRootNoCentralAt_top_of_map_surjective {U X : Type} [Group U] [Group X]
     rw [hN] at h1
     exact h1
   have hA2 : IsPGroup 2 A :=
-    (GGRootNorm.isPGroup_pCoreOf (Subgroup.normalizer (R : Set U))).to_le (hAB.trans hBp)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Subgroup.normalizer (R : Set U))).to_le (hAB.trans hBp)
   have hB2 : IsPGroup 2 B :=
-    (GGRootNorm.isPGroup_pCoreOf (Subgroup.normalizer (R : Set U))).to_le hBp
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Subgroup.normalizer (R : Set U))).to_le hBp
   have hNAmap : Subgroup.normalizer ((R.map π : Subgroup X) : Set X) ≤
       Subgroup.normalizer ((A.map π : Subgroup X) : Set X) := by
     rw [← hN]
@@ -242,7 +170,7 @@ theorem ggRootNoCentralAt_top_of_map_surjective {U X : Type} [Group U] [Group X]
     refine ⟨a, ha, a⁻¹ * b, ?_, by group⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hax, inv_mul_cancel]
   exact fun b hb =>
-    (l10scov_le_of_isPGroup_le_sup_of_odd_central hker hodd hA2 hB2 hBS) hb
+    (PSL.lr2h2_le_of_isPGroup_le_sup_of_odd_central hker hodd hA2 hB2 hBS) hb
 
 theorem pCoreOf_normalizer_le_of_map_surjective {U X : Type} [Group U] [Group X] [Finite U]
     (π : U →* X) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center U)
@@ -270,7 +198,7 @@ theorem pCoreOf_normalizer_le_of_map_surjective {U X : Type} [Group U] [Group X]
     refine ⟨q, hq, q⁻¹ * x, ?_, by group⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hqx, inv_mul_cancel]
   exact fun x hx =>
-    (l10scov_le_of_isPGroup_le_sup_of_odd_central hker hodd hQ
-      (GGRootNorm.isPGroup_pCoreOf (Subgroup.normalizer (R : Set U))) hle) hx
+    (PSL.lr2h2_le_of_isPGroup_le_sup_of_odd_central hker hodd hQ
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (Subgroup.normalizer (R : Set U))) hle) hx
 
 end CFSG.StandardType.LieKnownR2.Cover

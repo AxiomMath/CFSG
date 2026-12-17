@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactM22Hex
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
 public import CFSG.Quasithin.Vol2.KGFact1262
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_conj_eq_l6 (B : Subgroup ↥Mgrp)
     rw [Subgroup.card_map_of_injective B.subtype_injective, hP₀]
   have hPs : CFSG.QuasithinUnique.IsSylowTwoOf (P₀.map B.subtype) ⊤ :=
     isSylowTwoOf_top_of_card hPc (m := 3465) (by rw [hMc]; norm_num) (by decide)
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hPs hU
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hPs hU
   refine ⟨g, ?_⟩
   have hcgi : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   have hUB : Ugrp ≤ B.map (MulAut.conj g).toMonoidHom := by
@@ -255,7 +256,7 @@ theorem factM22HexadAut_holds :
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
   have hcov : ∀ u, m22Delta⁻¹ * u ∈ NativeSporadic.M22 → orderOf u = 2 →
       ∃ r ∈ [m22OutRep1, m22OutRep2], ∃ c ∈ NativeSporadic.M22, u = c * r * c⁻¹ := by
-    obtain ⟨hok, -, -⟩ := m22_outer_cover
+    obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
     rw [m22OutReps_eq] at hok
     obtain ⟨hr1, hro1, -⟩ := m22_out_rep_data1
     obtain ⟨hr2, hro2, -⟩ := m22_out_rep_data2
@@ -294,7 +295,7 @@ theorem factM22HexadAut_holds :
     · exact fix_outRep1
     · exact fix_outRep2
   have key := core NativeSporadic.M22 mGens_closure m22Delta m22_delta_normalizes m22_delta_sq
-    m22_center_eq_bot' m22_delta_outer m22_mulAut_card _ hcov hreps hbase m22a.2
+    J4.center_M22 m22_delta_outer m22_mulAut_card _ hcov hreps hbase m22a.2
   set α' : MulAut ↥NativeSporadic.M22 := (eX.symm.trans α).trans eX with hα'
   have hinj : Function.Injective eX.toMonoidHom := eX.injective
   obtain ⟨e', he', hαe⟩ := key (B.map eX.toMonoidHom) (E.map eX.toMonoidHom)

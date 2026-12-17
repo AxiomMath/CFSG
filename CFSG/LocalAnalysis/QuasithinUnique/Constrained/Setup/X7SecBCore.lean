@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecP3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bTop
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -76,9 +77,9 @@ theorem data_core (ρ : N →* (W ≃ₗ[ZMod 2] W)) (hρ : Function.Injective �
     show bN a * bN (l : N) * (bN a)⁻¹ = bN (a * (l : N) * a⁻¹)
     rw [map_mul, map_mul, map_inv]
   ·
-    refine isElementaryAbelian_two_of_forall' _ ?_ ?_
+    refine GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq _ ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨c, hc, rfl⟩
-      rw [← map_mul, ← map_mul, comm_of_mem ha hc]
+      rw [← map_mul, ← map_mul, LargeExtraspecial.DW.MaxEA.comm_of_mem ha hc]
     · rintro _ ⟨a, ha, rfl⟩
       rw [← map_mul, hA2 a ha, map_one]
   ·
@@ -143,7 +144,7 @@ theorem data_core (ρ : N →* (W ≃ₗ[ZMod 2] W)) (hρ : Function.Injective �
         have hmem : (⟨u, hile hu⟩ : ↥Mv) ∈ (i.1).comap Mv.subtype := hu
         rw [hbot', Submodule.mem_bot] at hmem
         exact (Submodule.mem_bot _).2 (congrArg Subtype.val hmem)
-      · obtain ⟨u, hu, hnu⟩ := IsConcreteLE.not_le_iff_exists.1 hUi.2
+      · obtain ⟨u, hu, hnu⟩ := not_le_iff_exists_mem_notMem.1 hUi.2
         have hnu' : ¬ ∀ l ∈ L, cvAct ρ L l u = u := hnu
         push Not at hnu'
         obtain ⟨l, hl, hlu⟩ := hnu'

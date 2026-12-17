@@ -35,7 +35,7 @@ theorem bBar_le_of_delta (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V₀ 
     D.sylowM.le.trans (le_stabTil hV.pairFacts.le_normalizer hV.pairFacts.le_normalizer₀)
   have hMN : D.M ≤ Subgroup.normalizer (L : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).1 hN
-  have hpow : ∀ w : Vtil V₀ V hV', w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV'
+  have hpow : ∀ w : Vtil V₀ V hV', w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV'
   have hcompM : IsComponentOf (barSub V₀ V hV' L) (Mbar D.M V₀ V hV') :=
     barSub_mem_compBar_of_ne_bot hV hL hL1
   have hLbarM : barSub V₀ V hV' L ≤ Mbar D.M V₀ V hV' := barSub_mono V₀ V hV' hLM
@@ -51,7 +51,7 @@ theorem bBar_le_of_delta (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V₀ 
   have hsyl : CFSG.Quasithin.IsSylowIn 2 (barSub V₀ V hV' D.T)
       (barSub V₀ V hV' L ⊔ barSub V₀ V hV' D.T) := by
     have h := S17.isSylowIn_barSub_T_sup hV hLM
-    rwa [s16c7_barSub_sup V₀ V hV' hLstab hTstab] at h
+    rwa [s16h_uelem_barSub_sup V₀ V hV' hLstab hTstab] at h
   have hfixne : fixV (barSub V₀ V hV' D.T) ≠
       fixV (barSub V₀ V hV' L ⊔ barSub V₀ V hV' D.T) :=
     fixV_ne_fixV_sup hpow hL1 hfix hsyl.isPGroup

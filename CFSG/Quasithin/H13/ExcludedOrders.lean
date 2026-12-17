@@ -41,9 +41,4 @@ theorem card_eq_ordTwistedF4_of_reeTitsModel
   zify [h1, h2, h3, h4]
   ring
 
-theorem card_native_M23_eq
-    : Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
-
 end CFSG.Quasithin.H13

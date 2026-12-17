@@ -96,18 +96,6 @@ variable {G : Type} [Group G] {Bs K : Subgroup G} {n m d : ℕ}
   {ε : Fin m ≃ (Fin (CoordSL.rootPB g).dim × Fin 3) ⊕ Fin d}
   {hC : (CoordSL.rootMat g).det = 1} {hCp : CoordSL.rootMat g ^ 3 = 1} {κ : SL(m, ZMod 2) →* G}
 
-private theorem le_centralizer_of_map_conj {H N : Subgroup G} (w : G)
-    (h : H.map (MulAut.conj w).toMonoidHom ≤
-      Subgroup.centralizer (N.map (MulAut.conj w).toMonoidHom : Set G)) :
-    H ≤ Subgroup.centralizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have hxz := Subgroup.mem_centralizer_iff.mp (h (Subgroup.mem_map_of_mem _ hx)) _
-    (Subgroup.mem_map_of_mem _ hz)
-  apply (MulAut.conj w).injective
-  simpa only [map_mul, MulEquiv.coe_toMonoidHom] using hxz
-
 private theorem swap_apply_ne {i j k : Fin 4} (hki : k ≠ i) (hkj : k ≠ j) :
     Equiv.swap (π i) (π j) (π k) = π k :=
   Equiv.swap_apply_of_ne_of_ne (π.injective.ne hki) (π.injective.ne hkj)

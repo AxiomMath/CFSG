@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.FOC.SpOuter
 import CFSG.RankThree.PartOne.S11c.MatrixModelLift
 import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
 public import CFSG.RankThree.PartOne.FOC.CompEquiv
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -114,7 +115,7 @@ theorem outerComp_classical {t : StatedLieTag} {n p f : ℕ} {T : Type} [Group T
   · have hnab : ∃ a b : T, a * b ≠ b * a := by
       by_contra h
       exact hcomm fun a b => by_contra fun h' => h ⟨a, b, h'⟩
-    have hZ := center_eq_bot_of_nonab hs hnab
+    have hZ := center_eq_bot_of_simple' hs hnab
     have hf : 1 ≤ f := hmod.1.2.1
     rcases ht with rfl | rfl | rfl | ht
     · rcases Nat.lt_or_ge n 3 with h | h

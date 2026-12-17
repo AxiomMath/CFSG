@@ -112,14 +112,6 @@ theorem mem_O2Of_conj {C : Subgroup G} {c y : G} (hc : c ∈ C) (hy : y ∈ O2Of
   have hn := (Stage1.Thm6.Prod.oResidual_normal 2 ↥C).conj_mem o ho ⟨c, hc⟩
   exact Subgroup.mem_map.mpr ⟨⟨c, hc⟩ * o * ⟨c, hc⟩⁻¹, hn, by simp⟩
 
-omit [Finite G] in
-theorem mem_O2Of_of_odd {C : Subgroup G} {x : G} (hxC : x ∈ C) (hx : Nat.Coprime (orderOf x) 2) :
-    x ∈ O2Of C := by
-  refine Subgroup.mem_map.mpr ⟨⟨x, hxC⟩, Subgroup.subset_closure ?_, rfl⟩
-  show Nat.Coprime (orderOf (⟨x, hxC⟩ : ↥C)) 2
-  rw [Subgroup.orderOf_mk]
-  exact hx
-
 
 theorem isCentralInvolution_of_lift (hFull : ∀ x : G, IsNonCentralInvolution x → P27.FullG x)
     (H₀ : Subgroup G) (H₁ : Subgroup ↥H₀) [H₁.Normal] (hodd : Odd (Nat.card H₁)) {p : ℕ} (hp : p.Prime)
@@ -147,7 +139,7 @@ theorem isCentralInvolution_of_lift (hFull : ∀ x : G, IsNonCentralInvolution x
     simpa using congrArg Subtype.val ha
   have hXO : ∀ x ∈ X', (x : G) ∈ O2Of C := by
     intro x hx
-    refine mem_O2Of_of_odd (hmemC x (hs'X x hx)) ?_
+    refine Final.L26.mem_O2Of_of_odd (hmemC x (hs'X x hx)) ?_
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hX'p) ⟨x, hx⟩
     have h1 : orderOf (x : G) = p ^ k := by
       rw [Subgroup.orderOf_coe, ← Subgroup.orderOf_mk x hx]

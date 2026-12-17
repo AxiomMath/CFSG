@@ -103,7 +103,7 @@ theorem toPermD_injective :
 theorem titsKappa_near (z : Pt titsSetting.ι) :
     Near 8 titsSetting.ι z ↔ octGraph.dist (Sum.inl 0) (Sum.inl (titsKappa h z)) ≤ 6 := by
   let iso : titsSetting.ι.graph ≃g octGraph := ⟨titsE h, fun {a b} => (titsE_adj h a b).symm⟩
-  have hd := iso_dist iso titsSetting.ι.xv (Sum.inl z)
+  have hd := SimpleGraph.Iso.dist_eq iso titsSetting.ι.xv (Sum.inl z)
   have hd' : titsSetting.ι.graph.dist titsSetting.ι.xv (Sum.inl z) =
       octGraph.dist (Sum.inl 0) (Sum.inl (titsKappa h z)) := by
     rw [← hd]

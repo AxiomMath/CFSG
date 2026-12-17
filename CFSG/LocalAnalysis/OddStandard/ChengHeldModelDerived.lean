@@ -286,10 +286,6 @@ section Commutators
 
 variable {H : Type*} [Group H]
 
-theorem commutatorElement_mul_left' (a b c : H) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]; group
-
 end Commutators
 
 section Charts

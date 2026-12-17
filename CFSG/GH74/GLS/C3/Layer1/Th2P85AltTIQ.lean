@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkL114TI
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -159,7 +161,7 @@ theorem ti_data_MQ {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) (hAM : AModel (n +
     exact hΨinj.eq_iff
   have hxv_ord : orderOf (x * v) = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hxz
-    rw [← hc, orderOf_conj_eq, hx]
+    rw [← hc, Monster.GMS.orderOf_conj_aux, hx]
   have hΨxv : numMoved (Ψ (x₀ * v₀) : Equiv.Perm (Fin (n + 4))) = 4 :=
     (hcls4 (x₀ * v₀) hxv_ord).1 hxz
   have hxE : x ∈ E := by
@@ -218,7 +220,7 @@ theorem ti_data_MQ {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) (hAM : AModel (n +
       have hyv : y ≠ v := fun h => hxv (h ▸ hxy)
       have hyvord : orderOf (y * v) = 2 := by
         obtain ⟨c, hc⟩ := isConj_iff.1 hxyv
-        rw [← hc, orderOf_conj_eq, hx]
+        rw [← hc, Monster.GMS.orderOf_conj_aux, hx]
       have hy4 : numMoved (Ψ y₀ : Equiv.Perm (Fin (n + 4))) = 4 := (hcls4 y₀ hyord).1 hxy
       have hyv4 : numMoved (Ψ (y₀ * v₀) : Equiv.Perm (Fin (n + 4))) = 4 :=
         (hcls4 (y₀ * v₀) hyvord).1 hxyv
@@ -280,7 +282,7 @@ theorem ti_data_MQ {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) (hAM : AModel (n +
       exact h2
     have hyord : orderOf y = 2 := by
       refine orderOf_eq_prime (by rw [sq]; exact hEsq y hyE) hy1
-    have hcxord : orderOf (c₁ * x * c₁⁻¹) = 2 := by rw [orderOf_conj_eq, hx]
+    have hcxord : orderOf (c₁ * x * c₁⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hx]
     have hcxv : (c₁ * x * c₁⁻¹) * v = v * (c₁ * x * c₁⁻¹) := by
       have hxvc : x * v = v * x := hvc x (hQS hxQ)
       have hc₁v' : c₁⁻¹ * v = v * c₁⁻¹ := by

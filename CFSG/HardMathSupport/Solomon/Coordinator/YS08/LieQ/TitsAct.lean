@@ -42,7 +42,7 @@ theorem titsAct_conj_43 :
         sylowX K 43 1 *
       (canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement ⟨0, by decide⟩))⁻¹ =
       sylowX K 44 1 := by
-  have h := canonicalRep_mul_pinnedX_mul_inv_of_two (F4_two_eq_zero (K := K))
+  have h := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two (F4_two_eq_zero (K := K))
     (F4.fixedOrbitElement ⟨0, by decide⟩) titsAct_isRoot_43 (1 : K)
   rw [titsAct_zOne_smul_43] at h
   exact h
@@ -52,7 +52,7 @@ theorem titsAct_conj_46 :
         sylowX K 46 1 *
       (canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement ⟨0, by decide⟩))⁻¹ =
       sylowX K 47 1 := by
-  have h := canonicalRep_mul_pinnedX_mul_inv_of_two (F4_two_eq_zero (K := K))
+  have h := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two (F4_two_eq_zero (K := K))
     (F4.fixedOrbitElement ⟨0, by decide⟩) titsAct_isRoot_46 (1 : K)
   rw [titsAct_zOne_smul_46] at h
   exact h

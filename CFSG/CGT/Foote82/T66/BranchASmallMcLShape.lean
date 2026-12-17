@@ -19,28 +19,10 @@ open scoped Matrix
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-theorem isComponentOf_map_inj {Γ Δ : Type*} [Group Γ] [Group Δ] (f : Γ →* Δ)
-    (hf : Function.Injective f) {H K : Subgroup Γ} (h : IsComponentOf H K) :
-    IsComponentOf (H.map f) (K.map f) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map f,
-    Open.IsQuasisimple.of_mulEquiv (H.equivMapOfInjective f hf).symm h.2.2⟩
-
-theorem ne_bot_of_isQuasisimple {Γ : Type*} [Group Γ] {K : Subgroup Γ}
-    (h : Open.IsQuasisimple ↥K) : K ≠ ⊥ := by
-  intro hK
-  have : Nontrivial (↥K ⧸ Subgroup.center ↥K) := h.2.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥K ⧸ Subgroup.center ↥K)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have ha : a = 1 := Subtype.ext (by simpa [hK] using a.2)
-  have hb : b = 1 := Subtype.ext (by simpa [hK] using b.2)
-  rw [ha, hb]
-
 theorem eq_top_of_isComponentOf_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
     {K : Subgroup Y} (hK : IsComponentOf K ⊤) : K = ⊤ := by
   rcases Open.IsSubnormal.eq_bot_or_top hK.2.1 with h | h
-  · exact absurd h (ne_bot_of_isQuasisimple hK.2.2)
+  · exact absurd h (SeitzReduction.ne_bot_of_isQuasisimple hK.2.2)
   · exact h
 
 theorem eq_alt_of_isComponentOf_perm {N : ℕ} {K : Subgroup (Equiv.Perm (Fin N))}
@@ -68,7 +50,7 @@ theorem isComponentOf_transfer {Γ Y : Type*} [Group Γ] [Group Y] {K C : Subgro
     IsComponentOf ((K.subgroupOf C).map Φ.toMonoidHom) ⊤ ∧
       Nat.card ↥((K.subgroupOf C).map Φ.toMonoidHom) = Nat.card K := by
   have h1 := (CFSG.LargeExtraspecial.S5.isComponentOf_iff_subgroupOf hK.1).1 hK
-  have h2 := isComponentOf_map_inj Φ.toMonoidHom Φ.injective h1
+  have h2 := StandardType.TableCRes.isComponentOf_map_injective Φ.toMonoidHom Φ.injective h1
   rw [Subgroup.map_top_of_surjective _ Φ.surjective] at h2
   refine ⟨h2, ?_⟩
   rw [Nat.card_congr ((K.subgroupOf C).equivMapOfInjective _ Φ.injective).toEquiv.symm,
@@ -121,28 +103,6 @@ theorem mulEquiv_of_omegaMinus {L : Subgroup (GLV V)} {m : ℕ} (h : IsOmegaMinu
       rw [hab]
       simp) hfaith hker hrel
   exact ⟨MulEquiv.ofBijective α ⟨hinj, hα⟩⟩
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm, Nat.card_fin] at this
-  have h : Nat.factorial 6 = 720 := rfl
-  omega
-
-theorem two_mul_card_alt (N : ℕ) (hN : 2 ≤ N) :
-    2 * Nat.card (alternatingGroup (Fin N)) = Nat.factorial N := by
-  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
-  rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]
-
-theorem card_omegaMinusTwo_two : Nat.card ↥(omegaMinusTwo 2) = 25920 := by
-  have h := CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.card_omegaMinusTwo (k := 2) le_rfl
-  rw [show (2 * 3 : ℕ) = 6 from rfl] at h
-  simp [Finset.prod_Icc_succ_top] at h
-  omega
-
-theorem card_omegaMinusTwo_three : Nat.card ↥(omegaMinusTwo 3) = 197406720 := by
-  have h := CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.card_omegaMinusTwo (k := 3) (by norm_num)
-  simp [Finset.prod_Icc_succ_top] at h
-  omega
 
 theorem factorial_ne_51840 (N : ℕ) : Nat.factorial N ≠ 51840 := by
   intro h
@@ -203,7 +163,7 @@ include hc
 theorem isComponentOf_mapGL :
     IsComponentOf (mapGL L) (mapGL (layerIn G) ⊓
       Subgroup.centralizer ({toGL z} : Set (LinearMap.GeneralLinearGroup (ZMod 2) V))) := by
-  have h := isComponentOf_map_inj (toGL : GLV V ≃* _).toMonoidHom toGL.injective hc.component
+  have h := StandardType.TableCRes.isComponentOf_map_injective (toGL : GLV V ≃* _).toMonoidHom toGL.injective hc.component
   rw [Subgroup.map_inf_eq _ _ _ toGL.injective,
     show Subgroup.map (toGL : GLV V ≃* _).toMonoidHom
       (Subgroup.centralizer ({z} : Set (GLV V))) = mapGL (Subgroup.centralizer ({z} : Set (GLV V)))

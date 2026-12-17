@@ -97,10 +97,6 @@ theorem fi_normalizer_R (hNc : N ≤ Subgroup.center Y) (PS : Sylow 3 Y)
   rw [show y⁻¹ * (y * h * y⁻¹) * y⁻¹⁻¹ = h by group] at this
   exact this
 
-theorem fi_elemAbelian_map {G G' : Type*} [Group G] [Group G'] {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) (f : G →* G') : IsElemAbelian 3 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 theorem fi_le_pRank {Q E : Subgroup Y} (hE : E ≤ Q) (he : IsElemAbelian 3 E)
     (hc : Nat.card E = 3 ^ 3) : 3 ≤ CFSG.Open.pRank 3 Q :=
   CFSG.SectionRank.le_pRank (by norm_num) hE he hc
@@ -139,7 +135,7 @@ theorem fi_exists_rank_three (hNc : N ≤ Subgroup.center Y) (PS : Sylow 3 Y)
     · apply (QuotientGroup.eq_one_iff _).1
       change QuotientGroup.mk' N ((x : Y) * y * (x : Y)⁻¹ * (y : Y)⁻¹) = 1
       simp only [map_mul, map_inv]
-      have := fi_comm_of_elemAbelian hĒe (hπ1 x) (hπ1 y)
+      have := LocalAnalysis.GLTheoremA.d3f_commute hĒe (hπ1 x) (hπ1 y)
       rw [this]
       group
     · exact (PS : Subgroup Y).mul_mem ((PS : Subgroup Y).mul_mem ((PS : Subgroup Y).mul_mem x.2.1

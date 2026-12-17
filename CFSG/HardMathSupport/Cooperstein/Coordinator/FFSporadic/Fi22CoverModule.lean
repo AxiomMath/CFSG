@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22CoverGroup
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HyperplaneOrbit
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,12 +21,6 @@ theorem mul_eq_of_comm_eq {p q c : G} (hc : ⁅p, q⁆ = c) (hcp : Commute c p) 
   have h1 : p * q = c * (q * p) := by rw [← hc]; group
   rw [h1, ← mul_assoc, hcq.eq, mul_assoc, hcp.eq]
 
-private theorem orderOf_two_zmod_three' : orderOf (2 : ZMod 3) = 2 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m
-  decide
-
 end Exact
 
 theorem card_ge_of_exact {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)
@@ -43,7 +38,7 @@ theorem card_ge_of_exact {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
       h.p₀p₁.eq h.p₀p₂.eq h.p₁p₂.eq h.q₀q₁.eq h.q₀q₂.eq h.q₁q₂.eq
       h.p₀q₁.eq h.p₀q₂.eq h.p₁q₀.eq h.p₁q₂.eq h.p₂q₀.eq h.p₂q₁.eq (by simpa using h.c_ne 0)
   have hb := two_pow_le_card_imgT_of_heisCfg hW (p := 3) (by norm_num) hheis
-  rw [orderOf_two_zmod_three'] at hb
+  rw [orderOf_two_zmod_three] at hb
   exact (by norm_num : 2 ^ 54 = 2 ^ (3 ^ 3 * 2)) ▸ hb.trans (Subgroup.card_le_card_group _)
 
 section Piece
@@ -61,7 +56,7 @@ theorem piece_bound [Finite W] (hW : ∀ w : W, w * w = 1) {d ν : MulAut W}
     2 ^ 18 ≤ Nat.card (fixV (Subgroup.zpowers d)) := by
   obtain ⟨K, hKdef⟩ : ∃ K : Subgroup W, K = fixV (Subgroup.zpowers d) := ⟨_, rfl⟩
   rw [← hKdef] at hK ⊢
-  have hKmem : ∀ v : W, v ∈ K ↔ d v = v := fun v => by rw [hKdef]; exact mem_fixV_zpowers
+  have hKmem : ∀ v : W, v ∈ K ↔ d v = v := fun v => by rw [hKdef]; exact Vol2.Ch10.SecB.KL7.mem_fixV_zp
   let A : Subgroup (MulAut W) := Subgroup.centralizer ({d} : Set (MulAut W))
   have hmemA : ∀ g : MulAut W, Commute g d → g ∈ A := fun g hg => by
     rw [Subgroup.mem_centralizer_iff]
@@ -129,7 +124,7 @@ theorem piece_bound [Finite W] (hW : ∀ w : W, w * w = 1) {d ν : MulAut W}
       exact hfix _ h2.symm
   have hWK : ∀ w : ↥K, w * w = 1 := fun w => Subtype.ext (hW w)
   have hb := two_pow_le_card_imgT_of_heisCfg (W := ↥K) hWK (p := 3) (by norm_num) hheis
-  rw [orderOf_two_zmod_three'] at hb
+  rw [orderOf_two_zmod_three] at hb
   exact (by norm_num : 2 ^ 18 = 2 ^ (3 ^ 2 * 2)) ▸ hb.trans (Subgroup.card_le_card_group _)
 
 end Piece
@@ -294,11 +289,11 @@ theorem card_ge_of_ne {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w
       one_mul]
   have hc1ν : Commute (c * ν) ν := hcν.mul_left (Commute.refl ν)
   have hc2ν : Commute (c * ν ^ 2) ν := hcν.mul_left ((Commute.refl ν).pow_left 2)
-  have hm0 : ∀ w : W, w ∈ fixV (Subgroup.zpowers c) ↔ c w = w := fun w => mem_fixV_zpowers
+  have hm0 : ∀ w : W, w ∈ fixV (Subgroup.zpowers c) ↔ c w = w := fun w => Vol2.Ch10.SecB.KL7.mem_fixV_zp
   have hm1 : ∀ w : W, w ∈ fixV (Subgroup.zpowers (c * ν)) ↔ (c * ν) w = w :=
-    fun w => mem_fixV_zpowers
+    fun w => Vol2.Ch10.SecB.KL7.mem_fixV_zp
   have hm2 : ∀ w : W, w ∈ fixV (Subgroup.zpowers (c * ν ^ 2)) ↔ (c * ν ^ 2) w = w :=
-    fun w => mem_fixV_zpowers
+    fun w => Vol2.Ch10.SecB.KL7.mem_fixV_zp
   have hnν : ∀ w : W, nrm ν w = 1 := fun w => hfix _ (apply_nrm hν3 w)
   have o10 : ∀ w : W, c w = w → nrm (c * ν) w = 1 := fun w hw => by
     have := nrm_mul_pow_of_fixed (a := c) hcν' hν3 hw (m := 1) (Or.inl rfl)
@@ -397,8 +392,8 @@ theorem card_ge_of_ne {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w
       fixV (Subgroup.zpowers b) ≠ ⊥ → fixV (Subgroup.zpowers a) ≠ ⊥ := by
     intro a b hab hne
     obtain ⟨w, hw1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
-    refine (Subgroup.ne_bot_iff_exists_ne_one).2 ⟨⟨n w, mem_fixV_zpowers.2 (hmap hab w
-      (mem_fixV_zpowers.1 w.2))⟩, fun h1 => hnne w (fun h2 => hw1 (Subtype.ext h2))
+    refine (Subgroup.ne_bot_iff_exists_ne_one).2 ⟨⟨n w, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 (hmap hab w
+      (Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 w.2))⟩, fun h1 => hnne w (fun h2 => hw1 (Subtype.ext h2))
       (congrArg Subtype.val h1)⟩
   have t01 : fixV (Subgroup.zpowers c) ≠ ⊥ → fixV (Subgroup.zpowers (c * ν)) ≠ ⊥ :=
     hnonbot (by rw [h.nc, hν])

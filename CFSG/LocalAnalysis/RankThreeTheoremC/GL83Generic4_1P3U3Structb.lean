@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Basics
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct4
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

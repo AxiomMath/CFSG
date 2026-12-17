@@ -25,7 +25,7 @@ public theorem firstCase_global_commuting_involution_card
     Nat.card {x : G // IsInvolution x ∧ Commute s x} =
       Nat.card {x : G // IsInvolution x ∧ x ∈ c.H} := by
   classical
-  obtain ⟨g, hgs⟩ := fact_2_preamble_involutions_conjugate hmin s c.t hs c.t_involution
+  obtain ⟨g, hgs⟩ := fact_2_preamble_involutions_conjugate_proved hmin s c.t hs c.t_involution
   let A : Type u := {x : G // IsInvolution x ∧ Commute s x}
   let B : Type u := {x : G // IsInvolution x ∧ x ∈ c.H}
   let f : A → B := fun x =>

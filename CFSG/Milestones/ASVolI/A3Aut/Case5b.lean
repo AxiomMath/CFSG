@@ -2,6 +2,12 @@ module
 
 public import CFSG.Milestones.ASVolI.A3Aut.Core2
 public import CFSG.Milestones.ASVolI.A3Aut.Case5
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,20 +46,6 @@ theorem burnsideAut_oddPart_odd [Finite A] (Φ : Subgroup A)
   rw [h1] at h2'
   exact (Nat.not_even_iff_odd.2 h2') even_two
 
-theorem burnsideAut_pow_mul_mem {I : Subgroup A} {φ : A}
-    (hφ : φ ∈ Subgroup.normalizer (I : Set A)) {i : A} (hi : i ∈ I) (k : ℕ) :
-    (i * φ) ^ k * (φ ^ k)⁻¹ ∈ I := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hφk : φ ^ k ∈ Subgroup.normalizer (I : Set A) := Subgroup.pow_mem _ hφ k
-    have h1 : (i * φ) ^ (k + 1) * (φ ^ (k + 1))⁻¹ =
-        ((i * φ) ^ k * (φ ^ k)⁻¹) * (φ ^ k * i * (φ ^ k)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [h1]
-    exact I.mul_mem ih ((Subgroup.mem_normalizer_iff.1 hφk i).1 hi)
-
 theorem burnsideAut_mem_sup_oddPart {I Φ : Subgroup A} (hΦ : ∀ x ∈ Φ, ∀ y ∈ Φ, x * y = y * x)
     (hΦI : Φ ≤ Subgroup.normalizer (I : Set A)) (hIΦ : I ⊓ Φ = ⊥) {b : A} (hb : b ∈ I ⊔ Φ)
     (hbo : Odd (orderOf b)) : b ∈ I ⊔ burnsideAut_oddPart Φ hΦ := by
@@ -65,37 +57,9 @@ theorem burnsideAut_mem_sup_oddPart {I Φ : Subgroup A} (hΦ : ∀ x ∈ Φ, ∀
   have h3 : Odd (orderOf φ) := Odd.of_dvd_nat hbo (orderOf_dvd_of_pow_eq_one h2)
   exact Subgroup.mul_mem_sup hi ⟨hφ, h3⟩
 
-theorem burnsideAut_map_conj_map_conj' {S : Type*} [Group S] (U : Subgroup S) (φ : MulAut S) :
-    (U.map (MulAut.conj : S →* MulAut S)).map (MulAut.conj φ).toMonoidHom =
-      (U.map φ.toMonoidHom).map (MulAut.conj : S →* MulAut S) := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext y : 1
-  exact burnsideAut_mul_conj_mul_inv φ y
-
 end OddPart
 
 section Case5b
-
-theorem burnsideAut_conj_injective_of_center {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro y hy
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h1 := congrArg (fun φ : MulAut S => φ x) (MonoidHom.mem_ker.1 hy)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc x * y = y * x * y⁻¹ * y := by rw [h1]
-    _ = y * x := by group
-
-theorem burnsideAut_center_eq_bot {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnc : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hb : b ∈ Subgroup.center S := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.1 hb a)
 
 variable {G : Type} [Group G]
 
@@ -182,7 +146,7 @@ theorem burnsideAut_case5_of_model2 {L T B : Subgroup G}
     exact burnsideAut_oddPart_odd ΦM hΦc
   have hSb2 : IsPGroup 2 Sb := (h.sylow.2.1.to_le inf_le_left).map α
   have hcM : Function.Injective (MulAut.conj : M →* MulAut M) :=
-    burnsideAut_conj_injective_of_center hMZ
+    conj_injective_of_center_bot hMZ
   have hSbLbI : ¬ 2 ∣ Sb.relIndex Lb := by
     rw [hSbψ, ← hInnψ, Subgroup.relIndex_map_map_of_injective _ _ ψ.injective, hUbM,
       MonoidHom.range_eq_map, Subgroup.relIndex_map_map_of_injective _ _ hcM]
@@ -211,7 +175,7 @@ theorem burnsideAut_case5_of_model2 {L T B : Subgroup G}
       rw [← Subgroup.orderOf_mk b hb]
       exact Odd.of_dvd_nat h.odd (orderOf_dvd_natCard _)
     have h2 := burnsideAut_mem_sup_oddPart hΦc hΦI hIΦ h1 hbo
-    have h3 : ψ (MulAut.congr e (α b)) = α b := burnsideAut_congr_symm_congr e (α b)
+    have h3 : ψ (MulAut.congr e (α b)) = α b := congr_symm_congr e (α b)
     rw [← h3, hI, hΦ₁, ← Subgroup.map_sup]
     exact ⟨_, h2, rfl⟩
   have hsbL : burnsideAut_SolvBorel ↥L S := by
@@ -228,15 +192,15 @@ theorem burnsideAut_case5_of_model2 {L T B : Subgroup G}
   obtain ⟨χ, ⟨hχIΦ, hχN⟩, F, H, hFΦ, hFdvd, hFS, hFH, hcart, heq, hle, hFI⟩ :=
     burnsideAut_case5_core2 hSbLb hLbI hIJ' hΦ₁I hIΦ₁ hΦ₁J hΦ₁S hΦ₁odd hSb2 hSbI hBΦ hBS hBodd
   have : IsSimpleGroup ↥L := h.simple
-  have hLZ : Subgroup.center ↥L = ⊥ := burnsideAut_center_eq_bot h.nonabelian
+  have hLZ : Subgroup.center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian
   have hcL : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) :=
-    burnsideAut_conj_injective_of_center hLZ
+    conj_injective_of_center_bot hLZ
   set ε : ↥L ≃* M := χ.symm.trans e with hε
   have hχS : S.map χ.toMonoidHom = S := by
     have h1 : Sb.map (MulAut.conj χ).toMonoidHom = Sb :=
       Subgroup.mem_normalizer_iff_map_conj_eq.1 hχN
     rw [hSbeq] at h1
-    have h2 := burnsideAut_map_conj_map_conj' S χ
+    have h2 := burnsideAut_map_conj_map_conj S χ
     rw [h2] at h1
     exact Subgroup.map_injective hcL h1
   have hεU : S.map ε.toMonoidHom = UM := by

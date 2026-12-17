@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveSzFiveFactors
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveSzFiveNormC31
 public import CFSG.GroupTheory.SylowIntersectionControl.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -37,7 +38,7 @@ private theorem action_on_line_of_mem_sup_centOverO2
   have hNleM : X ⊔ F08.CentOverO2 D.M X ≤ D.M := by
     refine sup_le hXM ?_
     intro c hc
-    exact (mem_centOverO2_iff.mp hc).1
+    exact (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).1
   have hnM : n ∈ D.M := hNleM hnN
   have hnK : n ∈ Subgroup.normalizer (K : Set G) := hNleK hnN
   obtain ⟨u, hu⟩ :=
@@ -53,7 +54,7 @@ private theorem action_on_line_of_mem_sup_centOverO2
     have hmemK : (⟨(a : G), hA₂K a.2⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
       (QuotientGroup.eq_one_iff _).mp haK
     have hmemG : (a : G) ∈ CFSG.Open.pCoreOf 2 K :=
-      (CFSG.Quasithin.C1Pack.coe_mem_pCoreOf_iff K ⟨(a : G), hA₂K a.2⟩).mpr hmemK
+      (H13.U3.GC137.mem_pCoreOf_iff_gc K ⟨(a : G), hA₂K a.2⟩).mpr hmemK
     have hmem : (a : G) ∈ A₂ ⊓ CFSG.Open.pCoreOf 2 K := ⟨a.2, hmemG⟩
     rw [hA₂disj] at hmem
     exact Subgroup.mem_bot.mp hmem
@@ -601,7 +602,7 @@ theorem lines_of_case8100Four (D : Data G)
   have hNleM : X ⊔ F08.CentOverO2 D.M X ≤ D.M := by
     refine sup_le hXM ?_
     intro c hc
-    exact (mem_centOverO2_iff.mp hc).1
+    exact (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).1
   have hMLrel : (D.M ⊓ Subgroup.normalizer (L : Set G)).relIndex D.M = 2 :=
     s17_45_relIndex_inf_normalizer_eq_two (by rw [← hset]; simp [hLKne])
   have hφg_not_rot : φ ⟨g, hgM⟩ ∉ TauCeti.dihedralRotations 5 :=
@@ -663,7 +664,7 @@ theorem lines_of_case8100Four (D : Data G)
   obtain ⟨c₂, hc₂⟩ := Subgroup.mem_zpowers_iff.mp hya₂'
   have hc₂y : y * (a₂ : G) * y⁻¹ = (a₂ : G) ^ c₂ := hc₂.symm
   have hc1pow : c₁ ^ 5 ≡ 1 [ZMOD 31] := by
-    have h := CFSG.RankThree.PartOne.pow_conj_eq_zpow hc₁y 5
+    have h := pow_conj hc₁y 5
     have hy5 : y ^ 5 = 1 := by
       rw [← hyord]
       exact pow_orderOf_eq_one y
@@ -675,7 +676,7 @@ theorem lines_of_case8100Four (D : Data G)
     have hmod := (zpow_eq_zpow_iff_modEq).mp h2
     rwa [ha1ord] at hmod
   have hc2pow : c₂ ^ 5 ≡ 1 [ZMOD 31] := by
-    have h := CFSG.RankThree.PartOne.pow_conj_eq_zpow hc₂y 5
+    have h := pow_conj hc₂y 5
     have hy5 : y ^ 5 = 1 := by
       rw [← hyord]
       exact pow_orderOf_eq_one y

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXJ1
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXQS
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -18,7 +20,7 @@ theorem center_centralizes_of_card {Γ : Type} [Group Γ] [Finite Γ] {KX J J' :
     ∀ g ∈ Subgroup.center ↥KX, ∀ j ∈ J, (g : Γ) * j = j * (g : Γ) := by
   classical
   have hdec : ∀ k ∈ KX, ∃ j ∈ J, ∃ j' ∈ J', k = j * j' := fun k hk =>
-    mem_sup_decomp hcomm (hKXJ hk)
+    CFSG.exists_mul_of_mem_sup_of_comm hcomm (hKXJ hk)
   have hconjJ : ∀ k ∈ KX, ∀ j ∈ J, k * j * k⁻¹ ∈ J := by
     intro k hk j hj
     obtain ⟨a, ha, b, hb, rfl⟩ := hdec k hk
@@ -61,7 +63,7 @@ theorem center_centralizes_of_card {Γ : Type} [Group Γ] [Finite Γ] {KX J J' :
       _ = (g : Γ) * ((g : Γ)⁻¹ * j * (g : Γ)) * (n : Γ) * (g : Γ)⁻¹ := by rw [hk2]
       _ = j * ((g : Γ) * (n : Γ) * (g : Γ)⁻¹) := by group
   have hNle : N ≤ Subgroup.center ↥KX := by
-    rcases normal_le_center_or_top hKX N with h | htop
+    rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hKX N with h | htop
     · exact h
     · exfalso
       have hKXJ' : ∀ k ∈ KX, ∀ j ∈ J, k * j = j * k := fun k hk j hj => by

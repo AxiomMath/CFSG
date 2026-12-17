@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Ten
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteenC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteenD
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteenE
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -72,7 +73,7 @@ theorem s16c34_thirteen_k_of_large_s (D : Data G) (hSg : UC6S846.SigmaStd D)
   have h4 : 4 ≤ CFSG.Open.pRank 3 D.M := by
     have h3 : 3 ≤ n / 2 := (Nat.le_div_iff_mul_le (by norm_num : 0 < 2)).2 (by omega)
     exact le_trans (by omega : 4 ≤ n / 2 + 1) (le_trans hkey hle)
-  exact s15_Thirteen_k_eq_one_of_three_mem D hSg h1219
+  exact s16c13beta_main_k_eq_one D hSg h1219
     (hSg.four_mem 3 Nat.prime_three (by norm_num) h4)
 
 theorem s16c34_thirteen_gamma_two (D : Data G) (hSg : UC6S846.SigmaStd D)
@@ -83,7 +84,7 @@ theorem s16c34_thirteen_gamma_two (D : Data G) (hSg : UC6S846.SigmaStd D)
   by_cases h7 : 7 ≤ s15 D.M V₀ V hV L
   · exact Or.inl (s16c34_thirteen_k_of_large_s D hSg h1219 h1217 h1110 h127 h hV hL hγ h7)
   · by_cases h3 : 3 ∈ D.sig
-    · exact Or.inl (s15_Thirteen_k_eq_one_of_three_mem D hSg h1219 h3)
+    · exact Or.inl (s16c13beta_main_k_eq_one D hSg h1219 h3)
     · right
       obtain ⟨p, hp⟩ := hSg.nonempty
       have hpp := D.sig_prime p hp
@@ -112,7 +113,7 @@ theorem s16c34_fifteen_thirteen (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 :
   have hW : E3.wClos V 0 D.T ≤ centralizer (V : Set G) :=
     (E3.wClos_mono D.sylowM.le).trans (h159 V₀ V L h hV₀ hL)
   have hrk : ∀ p ∈ D.sig, 3 ≤ CFSG.pRank p D.M := fun p hp => by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hSg.three_le p hp
   have hN := fifteen_thirteen_a D h129 h61 hSg.nonempty hrk hpos hW
   have h2' : gamma15 D.M V₀ V hV L = 2 →

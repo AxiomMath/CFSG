@@ -43,7 +43,7 @@ theorem e6SplitCoreMarked_holds : E6SplitCoreMarked := by
     simp only [rationalComponentM, rationalSpanM, rationalRootsM]
     exact (Subgroup.commutator_le_self _).trans inf_le_left
   have hchar : CharP L 2 :=
-    CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by
+    LangRat.orbitTwo_charP_two S (f := 1) (by
       rw [hS.1]
       norm_num)
   obtain ⟨n, hn, hlab⟩ :=

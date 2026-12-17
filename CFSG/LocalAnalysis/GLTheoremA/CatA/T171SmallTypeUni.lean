@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeUniTorus
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.RankThree.PartOne.FOC.PSUModel
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBadCover
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -60,7 +61,7 @@ theorem uniHighWit_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : UniHig
   let := hGY
   let := hFinY
   obtain ⟨e⟩ := he
-  obtain ⟨hp, hf⟩ := CFSG.LocalAnalysis.GLTheoremA.I1431C2.cl_primePower_card_two hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hC := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA n q hv e
   rw [hp, hf] at hC
   obtain ⟨K, _, _, h, -, -, ⟨e0⟩⟩ := CFSG.RankThree.PartOne.FOC.exists_psu_model hC
@@ -113,7 +114,7 @@ theorem uniHighWit_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : UniHig
     obtain ⟨c, -, -, hc⟩ := (QuotientGroup.eq_one_iff _).1 h3
     exact swapGL_not_scalar (by simp [Fin.ext_iff]) c hc
   exact wit5_of_cover ρ hE hcard hρZ
-    (isElemAbelian_zpowers (swapSU_sq h hn7)).isPGroup hU
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (swapSU_sq h hn7)).isPGroup hU
     (by
       rintro _ ⟨w, rfl⟩ _ ⟨k, rfl⟩
       have hc := suTorus5_commute_swapSU h hdvd hn7 w

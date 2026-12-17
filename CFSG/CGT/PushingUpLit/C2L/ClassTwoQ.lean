@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.ClassThreeWC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -51,8 +55,8 @@ theorem mem_M_of_map_conj_le {k : G} (hk : T.map (MulAut.conj k).toMonoidHom ≤
     simp [MulAut.conj_apply, mul_assoc]
   rw [e] at hmT
   have hmk : m * k ∈ Subgroup.normalizer (T : Set G) :=
-    T2K.mem_normalizer_of_map_conj_eq
-      (Subgroup.eq_of_le_of_card_ge hmT (by rw [T2K.card_map_conj]))
+    mem_normalizer_of_map_conj_eq_self
+      (Subgroup.eq_of_le_of_card_ge hmT (by rw [card_map_mulAutConj]))
   have := M.mul_mem (M.inv_mem hm) (hc.sec4.N_T hmk)
   simpa using this
 
@@ -62,7 +66,7 @@ theorem conj_Ec_inf_ZT {g : G} (hg : g ∉ M) :
   rintro y ⟨hyE, hyZ⟩
   rw [Subgroup.mem_bot]
   by_contra hy1
-  replace hyE : g⁻¹ * y * g ∈ Ec L T := (T2K.mem_map_conj_iff g _ y).1 hyE
+  replace hyE : g⁻¹ * y * g ∈ Ec L T := (mem_conj_map_iff g _ y).1 hyE
   have hx1 : g⁻¹ * y * g ≠ 1 := fun h => hy1 (by
     have e : y = g * (g⁻¹ * y * g) * g⁻¹ := by group
     rw [e, h]
@@ -70,7 +74,7 @@ theorem conj_Ec_inf_ZT {g : G} (hg : g ∉ M) :
   have hcent := hc.centralizer_le_M hyE hx1
   refine hg ?_
   have hginv : g⁻¹ ∈ M := hc.mem_M_of_map_conj_le (k := g⁻¹) fun w hw => by
-    rw [T2K.mem_map_conj_iff, inv_inv] at hw
+    rw [mem_conj_map_iff, inv_inv] at hw
     apply hcent
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : w * (g⁻¹ * y * g) = g⁻¹ * ((g * w * g⁻¹) * y) * g := by group
@@ -139,7 +143,7 @@ theorem false_of_Rl_le_Q {Q : Subgroup G} (hQT : Q ≤ T) (hZQ : ZT T ≤ Q)
     have haC : a ∈ T ⊓ Subgroup.centralizer (Rl L T : Set G) :=
       ⟨hQT ha.1, Subgroup.mem_centralizer_iff.2 fun r hr =>
         Subgroup.mem_centralizer_iff.1 ha.2 r (hRQ hr)⟩
-    obtain ⟨z, hz, e, he, rfl⟩ := (mem_sup_iff_mul hZRE).1 (hc.facts.cent_R_le haC)
+    obtain ⟨z, hz, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hZRE).1 (hc.facts.cent_R_le haC)
     have hzZ : z ∈ Z := hc.facts.ZR_le hz
     have heA : e ∈ A := by
       have := A.mul_mem (A.inv_mem (hZA hzZ)) ha
@@ -169,11 +173,11 @@ theorem false_of_Rl_le_Q {Q : Subgroup G} (hQT : Q ≤ T) (hZQ : ZT T ≤ Q)
   have hcentZ : ∀ f ∈ A, f ∈ Subgroup.normalizer (Z : Set G) := fun f hf =>
     Subgroup.centralizer_le_normalizer (Z : Set G) (Subgroup.mem_centralizer_iff.2 fun z hz =>
       Subgroup.mem_centralizer_iff.1 hf.2 z (hZQ hz))
-  have c1 := card_sup_mul_card_inf_of_le_normalizer (fun f hf => hcentZ f (hFA hf))
-  have c2 := card_sup_mul_card_inf_of_le_normalizer
+  have c1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (fun f hf => hcentZ f (hFA hf))
+  have c2 := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (A := Z) (B := E₁) (fun f hf => hcentZ f hf.2)
   rw [hFZ, Subgroup.card_bot, mul_one] at c1
-  have hF_card : Nat.card F = Nat.card E₁ := T2K.card_map_conj E₁ m
+  have hF_card : Nat.card F = Nat.card E₁ := card_map_mulAutConj E₁ m
   have hle : Nat.card (Z ⊔ F : Subgroup G) ≤ Nat.card (Z ⊔ E₁ : Subgroup G) :=
     Subgroup.card_le_of_le ((sup_le hZA hFA).trans hAZE)
   have hpos : 0 < Nat.card (Z ⊔ E₁ : Subgroup G) := Nat.card_pos
@@ -224,7 +228,7 @@ theorem classTwo_Q_facts (hc : TIRDSetup G L M T n)
   obtain ⟨Q, hQT, hEQ, hZQ, hmove, hTQ, hTR⟩ := hc.exists_Q_of_not_weaklyClosed hnwc
   have hRQ : ¬ Rl L T ≤ Q := fun h => hc.false_of_Rl_le_Q hQT hZQ hmove h
   have hTN : T ≤ Subgroup.normalizer (Q : Set G) :=
-    ClassThree.le_normalizer_of_comm_mem hQT fun x hx y hy => (hTQ x hx y hy).2
+    a5_N₀_le_normalizer_N₁ hQT fun x hx y hy => (hTQ x hx y hy).2
   have hNR : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (Rl L T : Set G) :=
     fun m hm => mem_normalizer_Rl hc.MN (hc.sec4.N_T hm) hm
   have hRQT : Rl L T ⊔ Q = T := (hTR _ Rl_le_T hNR).resolve_left hRQ
@@ -267,7 +271,7 @@ theorem classTwo_Q_facts (hc : TIRDSetup G L M T n)
     have e2 : e * q = a⁻¹ * ((a * e * a⁻¹) * (a * q * a⁻¹)) * a := by group
     rw [e1, e2, h1]
   refine mem_ZT.2 ⟨Ec_le_T he, fun t ht => ?_⟩
-  obtain ⟨r, hr, q, hq, rfl⟩ := (mem_sup_iff_mul (Rl_le_T.trans hTN)).1 (hRQT.ge ht)
+  obtain ⟨r, hr, q, hq, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (Rl_le_T.trans hTN)).1 (hRQT.ge ht)
   have h1 : r * e = e * r := Subgroup.mem_centralizer_iff.1 he.2 r (Rl_le_L hr)
   calc (r * q) * e = r * (q * e) := by group
     _ = r * (e * q) := by rw [hQe q hq]

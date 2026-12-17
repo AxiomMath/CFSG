@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 
@@ -15,15 +16,9 @@ theorem oddCore_eq_native (G : Type*) [Group G] :
 theorem oddCore_characteristic (G : Type*) [Group G] :
     (aschbacherThm5OddCore G).Characteristic := OddCore.characteristic G
 
-theorem oddCore_odd (G : Type*) [Group G] [Finite G] :
-    Odd (Nat.card (aschbacherThm5OddCore G)) := OddCore.odd_card G
-
 theorem quotient_oddCore_eq_bot (G : Type*) [Group G] [Finite G] :
     aschbacherThm5OddCore (G ⧸ aschbacherThm5OddCore G) = ⊥ :=
   OddCore.quotient_corefree G
-
-theorem core_le {G : Type*} [Group G] (D : Subgroup G) :
-    aschbacherThm5Core D ≤ D := Subgroup.map_subtype_le _
 
 theorem core_odd {G : Type*} [Group G] [Finite G] (D : Subgroup G) :
     Odd (Nat.card (aschbacherThm5Core D)) := by

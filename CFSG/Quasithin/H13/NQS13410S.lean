@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQS13410L
 public import CFSG.Quasithin.Background.L3CodeK
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -120,7 +122,7 @@ theorem card_l3P2 : Nat.card ↥l3P2 = 24 := by
   rw [← l3P2_card', ← Nat.card_eq_finsetCard]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => by simp [mem_l3P2])
 
-theorem card_l3Γ : Nat.card L3.Γ = 168 := HSType.card_SL_three_two
+theorem card_l3Γ : Nat.card L3.Γ = 168 := E9P2.FinL3.card_sl3
 
 theorem l3Stab_max {p : L3.Vec} (hp : p ≠ 0) {Y : Subgroup L3.Γ} (hY : l3Stab p ≤ Y) :
     Y = l3Stab p ∨ Y = ⊤ := by
@@ -140,7 +142,7 @@ theorem l3Stab_max {p : L3.Vec} (hp : p ≠ 0) {Y : Subgroup L3.Γ} (hY : l3Stab
 
 theorem l3P2_le_of {Y : Subgroup L3.Γ} (hB : l3B ≤ Y) (hY : ¬ Y ≤ l3Stab l3e1) : l3P2 ≤ Y := by
   have hw : ∃ w ∈ Y, w ∈ l3P2 ∧ w ∉ l3B := by
-    obtain ⟨g, hgY, hgP⟩ := IsConcreteLE.not_le_iff_exists.1 hY
+    obtain ⟨g, hgY, hgP⟩ := not_le_iff_exists_mem_notMem.1 hY
     by_cases hg2 : InL3P2 g
     · exact ⟨g, hgY, hg2, fun h => hgP (l3B_le_P1 g h)⟩
     · obtain ⟨b, hb, b', hb', h2, hB'⟩ := l3_word g hgP hg2

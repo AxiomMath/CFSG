@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item135SimpleTwoRank
 public import CFSG.RankThree.PartTwo.Census.TransitiveLift
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverRanks
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -234,7 +236,7 @@ theorem three_le_pRank_of_projSU_cover {J : Type*} [Group J] [Finite J] {f : ℕ
   have hKpi : Sec4.PiField false 2 f K := piField_galoisField_two 2 f hf1
   have hq3 : Sec4.ModThree false (2 ^ f) := h3
   obtain ⟨τ, hτ3, hτ1⟩ := Sec4.exists_tau hKpi hq3
-  have hsum : 1 + τ + τ ^ 2 = 0 := Sec4.one_add_tau_add_sq hτ3 hτ1
+  have hsum : 1 + τ + τ ^ 2 = 0 := one_add_tau_add_sq hτ3 hτ1
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hττ : τ + τ ^ 2 = 1 := by linear_combination hsum - h2
   have hτq : τ ^ 2 ^ f = τ ^ 2 := by

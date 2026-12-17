@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Kernel.GH74.J2CentI
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.OfFn
 
 public section
 
@@ -45,7 +48,7 @@ theorem orbit_ok : j2OrbitOK = true := by
   rw [all_hRec_iff]
   intro i hi
   have h := allN_spec cover_ok i (by rw [e_cnt] at hi; exact hi)
-  rw [hid, tA_tab, tblEq_unpack (eT hi) hidc, tblEq_unpack (eT hi) tK_canon,
+  rw [CertificateChecks.KernelSpor.J2Loc.hid, tA_tab, tblEq_unpack (eT hi) CertificateChecks.KernelSpor.J2Loc.hidc, tblEq_unpack (eT hi) tK_canon,
     memT_list c1 (eT hi), memT_list c2 (eT hi)]
   simp only [bOr_eq] at h
   simp only [Bool.or_assoc]
@@ -61,25 +64,21 @@ theorem sylow_ok : j2SylowOK = true := by
   intro i hi
   have h := allN_spec syl_ok i hi
   rw [memT_hRec (fun j hj => s2T hj) (s1T hi), memT_hRec (fun j hj => eT hj) (s1T hi)]
-  rw [bIf_true_right'] at h
+  rw [CFSG.KC.B3M.tmBImp] at h
   exact h
-
-theorem band_eq' (a b : Bool) : (a && b) = bAnd(a, b) := by cases a <;> rfl
-
-theorem bAnd_eq_and (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
 
 theorem nc_list : j2NCInvs.toList = J2NCI.map fun i => tabT (unpack 315 9 (J2E.T i)) := by
   unfold j2NCInvs
   rw [e_arr, Array.toList_filter]
   simp only [hRec, Array.toList_ofFn]
-  rw [CFSG.KS.PEnum.ofFn_range J2E.cnt (fun i => tabT (unpack 315 9 (J2E.T i))), List.filter_map,
+  rw [CFSG.ofFn_range J2E.cnt (fun i => tabT (unpack 315 9 (J2E.T i))), List.filter_map,
     e_cnt, ← nc_ok.1]
   congr 1
   apply List.filter_congr
   intro i hi
   have hi' : i < 32 := List.mem_range.1 hi
   simp only [Function.comp]
-  rw [involF (eT32 hi'), tA_tab, tblEq_unpack (eT32 hi') tK_canon, bIf_not', band_eq']
+  rw [involF (eT32 hi'), tA_tab, tblEq_unpack (eT32 hi') tK_canon, CFSG.KC.TitsDSound.bNotD, CFSG.and_bAnd]
 
 theorem nci_len : J2NCI.length = 10 := rfl
 
@@ -131,7 +130,7 @@ theorem autPat_eq {t : Nat × Nat × Nat × Nat} (ht : t ∈ quadIdx 10) :
     gp_bN (a := 0) (b := 2) (by norm_num) (by norm_num), gp_bN (a := 0) (b := 3) (by norm_num) (by norm_num),
     gp_bN (a := 1) (b := 2) (by norm_num) (by norm_num), gp_bN (a := 1) (b := 3) (by norm_num) (by norm_num),
     gp_bN (a := 2) (b := 3) (by norm_num) (by norm_num)]
-  simp only [bAnd_eq_and, Bool.and_assoc]
+  simp only [Orb.bAnd_eq, Bool.and_assoc]
 
 theorem autCount_le : j2AutCount ≤ 1920 := by
   unfold j2AutCount

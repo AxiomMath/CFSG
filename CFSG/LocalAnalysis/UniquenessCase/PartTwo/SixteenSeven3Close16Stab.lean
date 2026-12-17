@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Kit3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbSyl
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Seventeen
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 

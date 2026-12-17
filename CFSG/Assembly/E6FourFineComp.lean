@@ -191,7 +191,7 @@ theorem fine_rationalComponent_of_d4_outer
         fine_rootSpan_inf_model_d4_swap hR2 S hFr hΦ hn v hu h24 hv2 hv4 hact hf hq⟩
     · exact absurd (not_involution_of_leaf_threeCycle h12 h24 h14 hv1 hv2 hv4 hu hact hsq) id
     · exact absurd (not_involution_of_leaf_threeCycle h14 h24.symm h12 hv1 hv4 hv2 hu hact hsq) id
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end Component

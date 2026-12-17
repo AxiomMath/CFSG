@@ -59,3 +59,18 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.VisQuot
 @[expose] def sqPauli (i : ℕ) : Model.Pauli := if i = 2 then (true, 63, 0) else (false, 0, 0)
 
 end CFSG.Monster.B.TwoA.Census
+
+end
+
+namespace CFSG.Monster.Existence
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.B
+open CFSG.Monster.B.Rep4371
+
+public theorem _root_.CFSG.ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ' (y : Model.Pauli) : coordOf (pauliQ y) = (toC y.2.1, toD y.2.2) :=
+  Griess.coordOf_spinEquiv _
+
+end CFSG.Monster.Existence

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3RAct
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,11 +16,6 @@ open scoped MatrixGroups commutatorElement
 
 theorem z2_cases (g : Multiplicative (ZMod 2)) : g = 1 ∨ g ≠ 1 ∧ g * g = 1 := by
   revert g
-  decide
-
-theorem z2_mul_of_ne_one {g h : Multiplicative (ZMod 2)} (hg : g ≠ 1) (hh : h ≠ 1) :
-    g * h = 1 := by
-  revert g h
   decide
 
 theorem z2_mul_ne_one {g h : Multiplicative (ZMod 2)} (hg : g ≠ 1) (hh : h = 1) :
@@ -207,7 +204,7 @@ theorem psi_mul_eq_one {v : G} (hv : rhoG L e v * rhoG L e v = 1) {x y : G}
     (hx2 : psi hK L e v x * psi hK L e v x = 1) (hy2 : psi hK L e v y * psi hK L e v y = 1) :
     psi hK L e v (x * y) = 1 := by
   have hcyc : IsCyclic (F ≃+* F) := CFSG.LieType.Chevalley.ringAut_isCyclic
-  have hfin : Finite (F ≃+* F) := finite_ringAut F
+  have hfin : Finite (F ≃+* F) := instFiniteRingEquiv F
   have := eq_of_sq_eq_one_of_isCyclic hx2 hy2 hx1 hy1
   rw [psi_mul hv hx hy, ← this, hx2]
 

@@ -47,6 +47,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -121,11 +122,6 @@ theorem g_mul_jointProj (hg : g * g = 1) (hfg : f * g = g * f) (s : Bool × Bool
     rw [mul_add, mul_one, mul_smul_comm, ← hfg, add_mul, one_mul, smul_mul_assoc]
   unfold jointProj
   rw [mul_smul_comm, ← mul_assoc, hc, mul_assoc, hB, mul_smul_comm, smul_comm]
-
-theorem four_ne_zero_of_two_ne_zero (h2 : (2 : K) ≠ 0) : (4 : K) ≠ 0 := by
-  have : (4 : K) = 2 * 2 := by norm_num
-  rw [this]
-  exact mul_ne_zero h2 h2
 
 theorem sum_jointProj (h2 : (2 : K) ≠ 0) : ∑ s, jointProj f g s = 1 := by
   have h4 := four_ne_zero_of_two_ne_zero h2
@@ -330,12 +326,13 @@ theorem mem_jointEig {i₁ i₂ : Matrix (Fin n) (Fin n) K} {s : Bool × Bool} {
 
 theorem toLin'_mul_self {i : Matrix (Fin n) (Fin n) K} (h : i * i = 1) :
     Matrix.toLin' i * Matrix.toLin' i = 1 := by
-  rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, h, Matrix.toLin'_one]
+  rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, h, Matrix.mulVecLin_one]
   rfl
 
 theorem toLin'_mul_comm {i₁ i₂ : Matrix (Fin n) (Fin n) K} (h : i₁ * i₂ = i₂ * i₁) :
     Matrix.toLin' i₁ * Matrix.toLin' i₂ = Matrix.toLin' i₂ * Matrix.toLin' i₁ := by
-  rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, h]
+  rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+    ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, h]
 
 theorem exists_sl_adapted {S : Type*} [DecidableEq S] (hn : 0 < n)
     (E : S → Submodule K (Fin n → K)) (hE : DirectSum.IsInternal E) (ε : Fin n → S)

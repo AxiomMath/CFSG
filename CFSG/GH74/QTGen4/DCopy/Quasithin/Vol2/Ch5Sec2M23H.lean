@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem528
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23K
 import CFSG.Quasithin.Vol2.Ch5Sec2M23Alt7
 import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -44,7 +46,7 @@ theorem isLin2Type_oTwoUpper_of_F4 [CFSG.GH74.QTGen4.Finite4 G] (h526 : Stmt5_2_
     have hSU : IsSU3 (2 ^ 2) (ModO2 (oTwoUpper H)) := by
       refine ⟨F, hFf, hFfin, by rw [hF]; norm_num, ⟨?_⟩⟩
       exact ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥(oTwoUpper H))).trans e).trans
+        (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥(oTwoUpper H))).trans e).trans
         (MulEquiv.subgroupCongr hEq)
     have hlist : A128FourList (ModO2 (oTwoUpper H)) :=
       Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
@@ -69,7 +71,7 @@ theorem not_le_m23Gx_F4 (h516 : Stmt5_2_16_F4) {T M L V H B D L₂ M2 : Subgroup
   have hsimple : IsSimpleGroup ↥G0 :=
     (CFSG.LieType.Simplicity.fam_classical_converse _
       ((CFSG.Milestones.fam_classical_model_membership_alltags _).2
-        ⟨_, _, _, _, CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hG0⟩)).2.2
+        ⟨_, _, _, _, LieModel.statedClassicalModel_of_ne_zero (by norm_num) hG0⟩)).2.2
   have hcardGx : Nat.card (m23Gx T M L H B D) = 40320 := by
     have h := Subgroup.relIndex_mul_card (H := G0) (K := G0 ⊔ T)
     rw [hidx, inf_of_le_left le_sup_left, hcardG0] at h
@@ -87,7 +89,7 @@ theorem not_le_m23Gx_F4 (h516 : Stmt5_2_16_F4) {T M L V H B D L₂ M2 : Subgroup
       rintro _ ⟨x, rfl⟩
       exact ⟨_, rfl⟩
     have h3 := Subgroup.card_le_of_le h2
-    rw [← h1, hrange, card_alternatingGroup_seven, hcardG0] at h3
+    rw [← h1, hrange, card_alt7, hcardG0] at h3
     norm_num at h3
   ·
     have hG0U : G0 ≤ pCoreOf 2 M2 := fun x hx => by
@@ -129,7 +131,7 @@ theorem eq_setStabIn_of_card_map_F4 (hQ : Stmt5_2_8_Q_F4)
 
   have hcardM2 : Nat.card M2 = 40320 := by
     have h1 := card_map_mul_card_inf hker (le_refl M2)
-    rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hrange, card_alternatingGroup_seven,
+    rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hrange, card_alt7,
       inf_of_le_right hUM2, hU16] at h1
     exact h1.symm
   have hcardT : Nat.card T = 128 := by
@@ -181,7 +183,7 @@ theorem eq_setStabIn_of_card_map_F4 (hQ : Stmt5_2_8_Q_F4)
     have h3 : 8 ∣ Nat.card Y := hcardP ▸ Subgroup.card_dvd_of_le hPY
     have h4 : Nat.card Y ∣ 2520 := by
       have := Subgroup.card_dvd_of_le (hmapA H)
-      rwa [card_alternatingGroup_seven] at this
+      rwa [card_alt7] at this
     have h5 : A.relIndex P ≤ 8 := Nat.le_of_dvd (by norm_num) h2
     rw [← h1] at h3 h4 ⊢
     interval_cases (A.relIndex P) <;> omega
@@ -234,7 +236,7 @@ theorem stmt5_2_19_of_F4
 
   have hcardM2 : Nat.card M2 = 40320 := by
     have h1 := card_map_mul_card_inf hker (le_refl M2)
-    rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hrange, card_alternatingGroup_seven,
+    rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hrange, card_alt7,
       inf_of_le_right hUM2, hU16] at h1
     exact h1.symm
 
@@ -276,7 +278,7 @@ theorem stmt5_2_19_of_F4
     exact Nat.eq_of_mul_eq_mul_right hb0 h3
   have hAdvd : Nat.card A ∣ 2520 := by
     have := Subgroup.card_dvd_of_le (hmapA K)
-    rwa [card_alternatingGroup_seven] at this
+    rwa [card_alt7] at this
   have hK60 : Nat.card A = 60 ∧ Q ≤ U := by
     rcases card_cases_of_dvd_card_A7 h.two_le haA hAdvd with ⟨rfl, hi01⟩ | h504
     · rcases hi01 with rfl | rfl

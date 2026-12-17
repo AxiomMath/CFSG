@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Defs
 public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -38,25 +43,13 @@ theorem mem_of_pow_pow_mem {p : ℕ} [hp : Fact p.Prime] {S : Subgroup Y} {z : Y
   rw [key]
   exact S.mul_mem (S.zpow_mem hk u) (by simp [hz])
 
-theorem conj_pow_mem {M : Subgroup Y} {b : Y} (hb : ∀ x ∈ M, b * x * b⁻¹ ∈ M) (n : ℕ) :
-    ∀ x ∈ M, b ^ n * x * (b ^ n)⁻¹ ∈ M := by
-  induction n with
-  | zero => intro x hx; simpa using hx
-  | succ n ih =>
-    intro x hx
-    have h1 := hb _ (ih x hx)
-    have e : b ^ (n + 1) * x * (b ^ (n + 1))⁻¹ = b * (b ^ n * x * (b ^ n)⁻¹) * b⁻¹ := by
-      group
-    rw [e]
-    exact h1
-
 theorem exists_mul_pow_eq {M : Subgroup Y} {b : Y} (hb : ∀ x ∈ M, b * x * b⁻¹ ∈ M)
     {l : Y} (hl : l ∈ M) (n : ℕ) : ∃ l' ∈ M, (l * b) ^ n = l' * b ^ n := by
   induction n with
   | zero => exact ⟨1, M.one_mem, by simp⟩
   | succ n ih =>
     obtain ⟨l', hl', he⟩ := ih
-    refine ⟨l' * (b ^ n * l * (b ^ n)⁻¹), M.mul_mem hl' (conj_pow_mem hb n l hl), ?_⟩
+    refine ⟨l' * (b ^ n * l * (b ^ n)⁻¹), M.mul_mem hl' (WeakClosure81.OddCentral.pow_conj_mem' hb n l hl), ?_⟩
     rw [pow_succ, he]
     group
 
@@ -173,14 +166,6 @@ theorem pPrime_mem_core_of_central_sylow {p : ℕ} [hp : Fact p.Prime] [Finite Y
   have hnY : (n : Y) = c := congrArg (fun z : ↥C => (z : Y)) hcn
   show c ∈ (CFSG.pPrimeCore p ↥C).map C.subtype
   exact Subgroup.mem_map.2 ⟨n, hNle hn, by rw [Subgroup.coe_subtype]; exact hnY⟩
-
-theorem isPGroup_subgroupOf_of_le {p : ℕ} {A B : Subgroup Y} (hA : IsPGroup p ↥A) (_hAB : A ≤ B) :
-    IsPGroup p ↥(A.subgroupOf B) := by
-  intro g
-  obtain ⟨k, hk⟩ := hA ⟨(g : ↥(A.subgroupOf B)).1.1, (g : ↥(A.subgroupOf B)).2⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg (fun z : ↥A => (z : Y)) hk
-  simpa using this
 
 theorem cz_centralizer {p : ℕ} [hp : Fact p.Prime] [Finite Y] {O Q : Subgroup Y} [hON : O.Normal]
     (hO : ∀ x ∈ O, ¬ p ∣ orderOf x) (hQ : IsPGroup p ↥Q) {h : Y}
@@ -313,26 +298,17 @@ theorem mem_of_pow_eq_one_of_pow_mem {p : ℕ} [hp : Fact p.Prime] {S : Subgroup
 @[expose] def layerOf (Y : Type) [Group Y] : Subgroup Y :=
   sSup {K : Subgroup Y | CFSG.Open.IsComponentOf K ⊤}
 
-theorem isComponent_conj_top {K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤) (g : Y) :
-    CFSG.Open.IsComponentOf (K.map (MulAut.conj g).toMonoidHom) ⊤ :=
-  CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (Subgroup.mem_top g)
-
 theorem layerOf_normal : (layerOf Y).Normal := by
   constructor
   intro n hn g
   have key : layerOf Y ≤ (layerOf Y).comap (MulAut.conj g).toMonoidHom := by
     apply sSup_le
     intro K hK k hk
-    have hK' := isComponent_conj_top hK g
+    have hK' := RankThreeUC.S15.isComponentOf_conj_aux hK g
     have hmem : (MulAut.conj g).toMonoidHom k ∈ K.map (MulAut.conj g).toMonoidHom :=
       ⟨k, hk, rfl⟩
     exact le_sSup (s := {K : Subgroup Y | CFSG.Open.IsComponentOf K ⊤}) hK' hmem
   exact key hn
-
-theorem comm_of_components [Finite Y] {K K' : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤)
-    (hK' : CFSG.Open.IsComponentOf K' ⊤) (hne : K ≠ K') {x y : Y} (hx : x ∈ K) (hy : y ∈ K') :
-    x * y = y * x :=
-  CFSG.LargeExtraspecial.S5.mul_comm_of_isComponentOf_ne hK hK' hne hx hy
 
 theorem le_glaPPrimeCoreOf_of_normal' {p : ℕ} [Fact p.Prime] {N K : Subgroup Y} (hNK : N ≤ K)
     (hKN : K ≤ Subgroup.normalizer (N : Set Y)) (hcop : Nat.Coprime p (Nat.card N)) :
@@ -348,17 +324,6 @@ theorem le_glaPPrimeCoreOf_of_normal' {p : ℕ} [Fact p.Prime] {N K : Subgroup Y
   have hmem : (⟨x, hxK⟩ : ↥K) ∈ N.subgroupOf K := Subgroup.mem_subgroupOf.2 hx
   exact Subgroup.mem_map.2 ⟨⟨x, hxK⟩, hle hmem, rfl⟩
 
-theorem isPGroup_of_le' {p : ℕ} {A B : Subgroup Y} (hB : IsPGroup p ↥B) (hAB : A ≤ B) :
-    IsPGroup p ↥A := by
-  intro g
-  obtain ⟨k, hk⟩ := hB ⟨g.1, hAB g.2⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have := congrArg (fun z : ↥B => (z : Y)) hk
-  simpa using this
-
-theorem glaPPrimeCoreOf_le_self (p : ℕ) (W : Subgroup Y) : GLAPPrimeCoreOf p W ≤ W :=
-  Subgroup.map_subtype_le _
-
 theorem coprime_card_glaPPrimeCoreOf {p : ℕ} [Fact p.Prime] [Finite Y] (W : Subgroup Y) :
     Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p W)) := by
   have h := CFSG.pPrimeCore_coprime_card (p := p) (G := ↥W)
@@ -368,43 +333,25 @@ theorem coprime_card_glaPPrimeCoreOf {p : ℕ} [Fact p.Prime] [Finite Y] (W : Su
   rw [e]
   exact h
 
-theorem le_normalizer_of_conj {S T : Subgroup Y} (h : ∀ w ∈ T, ∀ y ∈ S, w * y * w⁻¹ ∈ S) :
-    T ≤ Subgroup.normalizer (S : Set Y) := by
-  intro w hw
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy; exact h w hw y hy
-  · intro hy
-    have := h w⁻¹ (T.inv_mem hw) _ hy
-    have e : w⁻¹ * (w * y * w⁻¹) * w⁻¹⁻¹ = y := by group
-    rw [e] at this
-    exact this
-
-theorem le_normalizer_glaPPrimeCoreOf (p : ℕ) (W : Subgroup Y) :
-    W ≤ Subgroup.normalizer (GLAPPrimeCoreOf p W : Set Y) :=
-  fun _w hw => CFSG.LocalAnalysis.GLTheoremA.normalizer_le_normalizer_glaPPrimeCoreOf p W
-    (Subgroup.le_normalizer hw)
-
 theorem core_inf_sup_le {p : ℕ} [hp : Fact p.Prime] [Finite Y] {L : Subgroup Y} [hL : L.Normal]
     (W : Subgroup Y) :
     GLAPPrimeCoreOf p (W ⊓ (L ⊔ GLAPPrimeCoreOf p W)) ≤ GLAPPrimeCoreOf p W := by
   set Z := GLAPPrimeCoreOf p W with hZ
   set C := W ⊓ (L ⊔ Z) with hC
   set N := GLAPPrimeCoreOf p C with hN
-  have hZW : Z ≤ W := glaPPrimeCoreOf_le_self p W
+  have hZW : Z ≤ W := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p W
   have hZC : Z ≤ C := le_inf hZW le_sup_right
   have hCW : C ≤ W := inf_le_left
-  have hWZ : W ≤ Subgroup.normalizer (Z : Set Y) := le_normalizer_glaPPrimeCoreOf p W
+  have hWZ : W ≤ Subgroup.normalizer (Z : Set Y) := GLTheoremA.S3.le_normalizer_glaPPrimeCoreOf' p W
   have hZN : Z ≤ N := le_glaPPrimeCoreOf_of_normal' hZC (hCW.trans hWZ)
     (coprime_card_glaPPrimeCoreOf W)
-  have hNC : N ≤ C := glaPPrimeCoreOf_le_self p C
-  have hCN : C ≤ Subgroup.normalizer (N : Set Y) := le_normalizer_glaPPrimeCoreOf p C
+  have hNC : N ≤ C := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p C
+  have hCN : C ≤ Subgroup.normalizer (N : Set Y) := GLTheoremA.S3.le_normalizer_glaPPrimeCoreOf' p C
   set A := L ⊓ W with hA
   have hAW : A ≤ W := inf_le_right
   have hAC : A ≤ C := le_inf hAW ((inf_le_left : L ⊓ W ≤ L).trans le_sup_left)
   have hWA : W ≤ Subgroup.normalizer (A : Set Y) := by
-    apply le_normalizer_of_conj
+    apply W_le_normalizer_of
     intro w hw y hy
     exact ⟨hL.conj_mem y hy.1 w, W.mul_mem (W.mul_mem hw hy.2) (W.inv_mem hw)⟩
   have hNA_card : Nat.Coprime p (Nat.card ↥(N ⊓ A)) := by
@@ -414,12 +361,12 @@ theorem core_inf_sup_le {p : ℕ} [hp : Fact p.Prime] [Finite Y] {L : Subgroup Y
       rw [e1]; exact Subgroup.card_subgroup_dvd_card _
     exact Nat.Coprime.coprime_dvd_right hdvd (coprime_card_glaPPrimeCoreOf C)
   have hOA : GLAPPrimeCoreOf p A ≤ Z := by
-    apply le_glaPPrimeCoreOf_of_normal' ((glaPPrimeCoreOf_le_self p A).trans hAW)
+    apply le_glaPPrimeCoreOf_of_normal' ((HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p A).trans hAW)
     · exact hWA.trans (CFSG.LocalAnalysis.GLTheoremA.normalizer_le_normalizer_glaPPrimeCoreOf p A)
     · exact coprime_card_glaPPrimeCoreOf A
   have hNAO : N ⊓ A ≤ GLAPPrimeCoreOf p A := by
     apply le_glaPPrimeCoreOf_of_normal' (inf_le_right : N ⊓ A ≤ A)
-    · apply le_normalizer_of_conj
+    · apply W_le_normalizer_of
       intro w hw y hy
       exact ⟨(Subgroup.mem_normalizer_iff.1 (hCN (hAC hw)) y).1 hy.1,
         (Subgroup.mem_normalizer_iff.1 (hWA (hAW hw)) y).1 hy.2⟩
@@ -443,7 +390,7 @@ theorem isPGroup_sup_of_commute {p : ℕ} {A B : Subgroup Y} (hA : IsPGroup p �
     (hB : IsPGroup p ↥B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     IsPGroup p ↥(A ⊔ B) := by
   have hLE : A ≤ Subgroup.normalizer (B : Set Y) := by
-    apply le_normalizer_of_conj
+    apply W_le_normalizer_of
     intro w hw y hy
     have e : w * y * w⁻¹ = y := by rw [hc w hw y hy]; group
     rw [e]; exact hy
@@ -473,78 +420,6 @@ theorem isPGroup_sup_of_commute {p : ℕ} {A B : Subgroup Y} (hA : IsPGroup p �
     rw [this, one_pow]
   simp only [Subgroup.coe_pow, Subgroup.coe_one]
   rw [hab', hcomm.mul_pow, hai, hbj, one_mul]
-
-theorem card_sup_mul_card_inf [Finite Y] {A B : Subgroup Y}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  classical
-  let φ : ↥A × ↥B →* Y :=
-    { toFun := fun x => (x.1 : Y) * (x.2 : Y)
-      map_one' := by simp
-      map_mul' := by
-        intro x y
-        have hyx : (y.1 : Y) * (x.2 : Y) = (x.2 : Y) * (y.1 : Y) :=
-          hAB (y.1 : Y) y.1.2 (x.2 : Y) x.2.2
-        simp only [Prod.fst_mul, Prod.snd_mul, Subgroup.coe_mul]
-        calc (x.1 : Y) * (y.1 : Y) * ((x.2 : Y) * (y.2 : Y))
-            = (x.1 : Y) * ((y.1 : Y) * (x.2 : Y)) * (y.2 : Y) := by group
-          _ = (x.1 : Y) * ((x.2 : Y) * (y.1 : Y)) * (y.2 : Y) := by rw [hyx]
-          _ = (x.1 : Y) * (x.2 : Y) * ((y.1 : Y) * (y.2 : Y)) := by group }
-  have hLE : A ≤ Subgroup.normalizer (B : Set Y) := by
-    apply le_normalizer_of_conj
-    intro w hw y hy
-    have e : w * y * w⁻¹ = y := by rw [hAB w hw y hy]; group
-    rw [e]; exact hy
-  have hset : (↑(A ⊔ B) : Set Y) = (A : Set Y) * (B : Set Y) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A B hLE
-  have hrange : φ.range = A ⊔ B := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      have hmem : (x.1 : Y) * (x.2 : Y) ∈ (↑(A ⊔ B) : Set Y) := by
-        rw [hset]; exact Set.mul_mem_mul x.1.2 x.2.2
-      exact hmem
-    · intro hy
-      have hy' : y ∈ (↑(A ⊔ B) : Set Y) := hy
-      rw [hset] at hy'
-      obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.1 hy'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), by simpa [φ] using hab⟩
-  have hfst : ∀ x : ↥φ.ker, ((x : ↥A × ↥B).1 : Y) ∈ A ⊓ B := by
-    intro x
-    obtain ⟨⟨a, b⟩, hx⟩ := x
-    have hx' : (a : Y) * (b : Y) = 1 := hx
-    have hinv : (a : Y) = (b : Y)⁻¹ := eq_inv_of_mul_eq_one_left hx'
-    refine ⟨a.2, ?_⟩
-    rw [hinv]; exact B.inv_mem b.2
-  have hker : Nat.card ↥φ.ker = Nat.card ↥(A ⊓ B) := by
-    apply Nat.card_congr
-    refine
-      { toFun := fun x => ⟨((x : ↥A × ↥B).1 : Y), hfst x⟩
-        invFun := fun c => ⟨((⟨(c : Y), (Subgroup.mem_inf.1 c.2).1⟩ : ↥A),
-            (⟨(c : Y)⁻¹, B.inv_mem (Subgroup.mem_inf.1 c.2).2⟩ : ↥B)), by
-              rw [MonoidHom.mem_ker]
-              show (c : Y) * (c : Y)⁻¹ = 1
-              group⟩
-        left_inv := ?_
-        right_inv := ?_ }
-    · intro x
-      obtain ⟨⟨a, b⟩, hx⟩ := x
-      have hx' : (a : Y) * (b : Y) = 1 := hx
-      apply Subtype.ext
-      apply Prod.ext
-      · apply Subtype.ext; rfl
-      · apply Subtype.ext
-        exact (eq_inv_of_mul_eq_one_right hx').symm
-    · intro c
-      apply Subtype.ext
-      rfl
-  calc Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B)
-      = Nat.card ↥φ.range * Nat.card ↥φ.ker := by
-        rw [hrange, hker]
-    _ = Nat.card ((↥A × ↥B) ⧸ φ.ker) * Nat.card ↥φ.ker := by
-        rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
-    _ = Nat.card (↥A × ↥B) := (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm
-    _ = Nat.card ↥A * Nat.card ↥B := Nat.card_prod _ _
 
 theorem sylow_inter_normal {p : ℕ} [hp : Fact p.Prime] [Finite Y] {L N Q : Subgroup Y}
     (hQ : IsSylowIn p L Q) (hNL : N ≤ L) (hNn : ∀ g ∈ L, ∀ x ∈ N, g * x * g⁻¹ ∈ N)
@@ -666,9 +541,9 @@ theorem sylow_factor {p : ℕ} [hp : Fact p.Prime] [Finite Y] {L L0 L1 Q : Subgr
   have hKn : ∀ g ∈ L, ∀ x ∈ L0 ⊓ L1, g * x * g⁻¹ ∈ L0 ⊓ L1 := fun g hg x hx =>
     ⟨hL0 g hg x hx.1, hL1 g hg x hx.2⟩
   have hQp := hQ.2.1
-  have hP0p : IsPGroup p ↥(Q ⊓ L0) := isPGroup_of_le' hQp inf_le_left
-  have hP1p : IsPGroup p ↥(Q ⊓ L1) := isPGroup_of_le' hQp inf_le_left
-  have hPKp : IsPGroup p ↥(Q ⊓ (L0 ⊓ L1)) := isPGroup_of_le' hQp inf_le_left
+  have hP0p : IsPGroup p ↥(Q ⊓ L0) := isPGroup_of_le_of hQp inf_le_left
+  have hP1p : IsPGroup p ↥(Q ⊓ L1) := isPGroup_of_le_of hQp inf_le_left
+  have hPKp : IsPGroup p ↥(Q ⊓ (L0 ⊓ L1)) := isPGroup_of_le_of hQp inf_le_left
   obtain ⟨mL, hmL, hLcard⟩ := exists_card_eq_mul_of_maximal hQ.1 hQp hQ.2.2
   obtain ⟨m0, hm0, hL0card⟩ := exists_card_eq_mul_of_maximal (inf_le_right : Q ⊓ L0 ≤ L0) hP0p
     (fun T hT hTp hle => sylow_inter_normal hQ hL0L hL0 T hT hTp hle)
@@ -678,14 +553,14 @@ theorem sylow_factor {p : ℕ} [hp : Fact p.Prime] [Finite Y] {L L0 L1 Q : Subgr
     (inf_le_right : Q ⊓ (L0 ⊓ L1) ≤ L0 ⊓ L1) hPKp
     (fun T hT hTp hle => sylow_inter_normal hQ hKL hKn T hT hTp hle)
   have hprodL : Nat.card ↥L * Nat.card ↥(L0 ⊓ L1) = Nat.card ↥L0 * Nat.card ↥L1 := by
-    have := card_sup_mul_card_inf (Y := Y) (A := L0) (B := L1) hcomm'
+    have := card_sup_mul_inf_of_comm (G := Y) (A := L0) (B := L1) hcomm'
     rw [hsup] at this
     exact this
   have hinter : (Q ⊓ L0) ⊓ (Q ⊓ L1) = Q ⊓ (L0 ⊓ L1) := by
     ext x; simp only [Subgroup.mem_inf]; tauto
   have hprodR : Nat.card ↥((Q ⊓ L0) ⊔ (Q ⊓ L1)) * Nat.card ↥(Q ⊓ (L0 ⊓ L1)) =
       Nat.card ↥(Q ⊓ L0) * Nat.card ↥(Q ⊓ L1) := by
-    have := card_sup_mul_card_inf (Y := Y) (A := Q ⊓ L0) (B := Q ⊓ L1)
+    have := card_sup_mul_inf_of_comm (G := Y) (A := Q ⊓ L0) (B := Q ⊓ L1)
       (fun a ha b hb => hcomm' a ha.2 b hb.2)
     rw [hinter] at this
     exact this
@@ -745,7 +620,7 @@ theorem sylow_factor {p : ℕ} [hp : Fact p.Prime] [Finite Y] {L L0 L1 Q : Subgr
   intro q hq
   have hqR : q ∈ (↑R : Set Y) := by rw [hRQeq]; exact hq
   have hLE : Q ⊓ L0 ≤ Subgroup.normalizer ((Q ⊓ L1 : Subgroup Y) : Set Y) := by
-    apply le_normalizer_of_conj
+    apply W_le_normalizer_of
     intro w hw y hy
     have e' : w * y * w⁻¹ = y := by rw [hcomm' w hw.2 y hy.2]; group
     rw [e']; exact hy
@@ -806,7 +681,7 @@ theorem X_le_of_layer {p : ℕ} [hp : Fact p.Prime] [Finite Y] {C0 X Q : Subgrou
       have hne : K ≠ K' := by
         rintro rfl
         exact hK'.2 hK.2
-      exact comm_of_components hK.1 hK'.1 hne hk' hy'
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute hK.1 hK'.1 hne hk' hy'
     exact (Subgroup.mem_centralizer_iff.1 (hcent hy)) k hk
   have hcentL0 : L0 ≤ Subgroup.centralizer (L1 : Set Y) := by
     apply sSup_le
@@ -824,7 +699,7 @@ theorem X_le_of_layer {p : ℕ} [hp : Fact p.Prime] [Finite Y] {C0 X Q : Subgrou
       intro K hK k hk
       rw [Subgroup.mem_comap]
       have hcomp : CFSG.Open.IsComponentOf (K.map (MulAut.conj j).toMonoidHom) ⊤ :=
-        isComponent_conj_top hK.1 j
+        RankThreeUC.S15.isComponentOf_conj_aux hK.1 j
       have hmem : (MulAut.conj j).toMonoidHom k ∈ K.map (MulAut.conj j).toMonoidHom :=
         ⟨k, hk, rfl⟩
       by_cases hK' : K.map (MulAut.conj j).toMonoidHom ≤ C0
@@ -852,7 +727,7 @@ theorem X_le_of_layer {p : ℕ} [hp : Fact p.Prime] [Finite Y] {C0 X Q : Subgrou
     intro K hK
     by_cases hKC : K ≤ C0
     · exact (hL0le K hK hKC).trans Subgroup.le_normalizer
-    · apply le_normalizer_of_conj
+    · apply W_le_normalizer_of
       intro k hk x hx
       have hk1 : k ∈ L1 := hL1le K hK hKC hk
       have e : k * x * k⁻¹ = x := by
@@ -862,7 +737,7 @@ theorem X_le_of_layer {p : ℕ} [hp : Fact p.Prime] [Finite Y] {C0 X Q : Subgrou
       K ≤ Subgroup.normalizer (L1 : Set Y) := by
     intro K hK
     by_cases hKC : K ≤ C0
-    · apply le_normalizer_of_conj
+    · apply W_le_normalizer_of
       intro k hk y hy
       have e : k * y * k⁻¹ = y := by
         rw [hK1 K ⟨hK, hKC⟩ k hk y hy]; group
@@ -899,10 +774,10 @@ theorem X_le_of_layer {p : ℕ} [hp : Fact p.Prime] [Finite Y] {C0 X Q : Subgrou
   set W : Subgroup Y := Subgroup.centralizer (Q : Set Y) with hWdef
   set Z : Subgroup Y := GLAPPrimeCoreOf p W with hZdef
   have hQL : Q ≤ layerOf Y := hQ.1
-  have hZW : Z ≤ W := glaPPrimeCoreOf_le_self p W
+  have hZW : Z ≤ W := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p W
   have hWnorm : ∀ w ∈ W, w ∈ Subgroup.normalizer (Z : Set Y) := fun w hw =>
-    le_normalizer_glaPPrimeCoreOf p W hw
-  have hSp : IsPGroup p ↥(Q ⊓ W) := isPGroup_of_le' hQ.2.1 inf_le_left
+    GLTheoremA.S3.le_normalizer_glaPPrimeCoreOf' p W hw
+  have hSp : IsPGroup p ↥(Q ⊓ W) := isPGroup_of_le_of hQ.2.1 inf_le_left
   have hSC : Q ⊓ W ≤ W ⊓ (layerOf Y ⊔ Z) :=
     le_inf inf_le_right ((inf_le_left.trans hQL).trans le_sup_left)
   have hcentS : ∀ s ∈ Q ⊓ W, ∀ c ∈ W ⊓ (layerOf Y ⊔ Z), s * c = c * s := by
@@ -935,7 +810,7 @@ theorem X_le_of_layer {p : ℕ} [hp : Fact p.Prime] [Finite Y] {C0 X Q : Subgrou
   obtain ⟨l, hl, z, hz, hlz⟩ :=
     (Subgroup.mem_sup_of_normal_left (s := layerOf Y) (t := Z)).1 (hXL hx)
   have hLE0 : L0 ≤ Subgroup.normalizer (L1 : Set Y) := by
-    apply le_normalizer_of_conj
+    apply W_le_normalizer_of
     intro w hw y hy
     have e : w * y * w⁻¹ = y := by rw [hcomm01 w hw y hy]; group
     rw [e]; exact hy

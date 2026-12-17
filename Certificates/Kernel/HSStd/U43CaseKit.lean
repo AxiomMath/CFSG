@@ -49,10 +49,6 @@ theorem powT_tb (hs : szOK n w = true) {x : Nat} (hx : Cn n w x) : ∀ e,
     rw [h1, compT_tb hx h2]
     exact ⟨rfl, cn_pp hx h2⟩
 
-theorem ap_compT' (P Q : Table) {i : Nat} (hi : i < n) : ap (compT n P Q) i = ap P (ap Q i) := by
-  unfold compT ap
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem ap_idT' (hn : n < 2 ^ 32) {i : Nat} (hi : i < n) : ap (idT n) i = i := by
   unfold idT ap
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn, UInt32.toNat_ofNat',
@@ -63,7 +59,7 @@ theorem apPowW_eq (T : Table) {i : Nat} (hn : n < 2 ^ 32) (hi : i < n) :
   | 0 => by
     rw [powT, apPowW, ap_idT' hn hi]
   | e + 1 => by
-    rw [apPowW, apPowW_eq T hn hi e, powT, ap_compT' _ _ hi]
+    rw [apPowW, apPowW_eq T hn hi e, powT, Fi23Tr.ap_compT_lt _ _ hi]
     unfold apW
     simp only [List.foldr_cons, List.foldr_nil]
 
@@ -95,7 +91,7 @@ theorem invoOK_tb (hs : szOK n w = true) {x : Nat} (hx : Cn n w x) :
     unfold CFSG.Sporadic.Th.Native.invoOK tblEq
     rw [Bool.eq_iff_iff, CFSG.KS.TW.allIn_iff, CFSG.KS.TW.allIn_iff]
     refine forall_congr' fun i => imp_congr_right fun hi => ?_
-    rw [ap_compT' _ _ hi, ap_idT' (n32 hx) hi]
+    rw [Fi23Tr.ap_compT_lt _ _ hi, ap_idT' (n32 hx) hi]
   rw [e, compT_tb hx hx, idT_tb hs, tblEq_tb (cn_pp hx hx) (cn_id hs)]
 
 theorem involOK_tb (hs : szOK n w = true) {x : Nat} (hx : Cn n w x) :

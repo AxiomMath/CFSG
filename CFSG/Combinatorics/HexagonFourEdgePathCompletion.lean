@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Combinatorics.HexagonFourEdgePathSupport
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -10,13 +11,6 @@ open Finset CFSG.Combinatorics.CubicBipartiteMoore CFSG.Combinatorics.HexagonLay
 namespace CFSG.Combinatorics.HexagonFourEdgePath
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
-
-omit [Fintype V] [DecidableEq V] in
-theorem nodup_six {a b c d e f : V} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hae : a ≠ e)
-    (haf : a ≠ f) (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e) (hbf : b ≠ f) (hcd : c ≠ d)
-    (hce : c ≠ e) (hcf : c ≠ f) (hde : d ≠ e) (hdf : d ≠ f) (hef : e ≠ f) :
-    [a, b, c, d, e, f].Nodup := by
-  simp [hab, hac, had, hae, haf, hbc, hbd, hbe, hbf, hcd, hce, hcf, hde, hdf, hef]
 
 theorem four_path_completion (H : MooreHyp G) (col : G.Coloring Bool)
     {w : {v : V // col v = false}} {ℓ : Fin 3 → V} (hℓ : Function.Injective ℓ)

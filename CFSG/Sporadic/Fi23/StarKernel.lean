@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Uniq.Graph
 public import CFSG.Fischer.Aut.Generate
 public import CFSG.Sporadic.Fi23.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -79,7 +80,7 @@ theorem isCoatom_centralizer_of_mem {s : J} (hs : s ∈ D23) :
 theorem card_centralizer_of_mem {s : J} (hs : s ∈ D23) :
     Nat.card (Subgroup.centralizer ({s} : Set J)) = 129123503308800 := by
   obtain ⟨c, rfl⟩ := isConj_iff.1 hs
-  rw [card_centralizer_conj c d]
+  rw [natCard_centralizer_conj c d]
   exact card_centralizer_d
 
 theorem commutator_centralizer_of_mem

@@ -24,7 +24,7 @@ theorem exists_elemAbelian_le_selfCentralizing {G : Type*} [Group G] [Finite G] 
   have hEE' : E ≤ E' := le_sup_left
   have hE' : IsElemAbelian p E' := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute hE
-      (CFSG.Open.isElemAbelian_zpowers hZp) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hZp) ?_
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact Commute.zpow_right (hZ a ha).symm k

@@ -15,11 +15,6 @@ section BarM
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_barM {M X : Subgroup G} {p : ℕ} (hX : IsElemAbelian p X) :
-    IsElemAbelian p (barM M X) :=
-  isElemAbelian_barM_of_isElemAbelian hX
-
 end BarM
 
 end CFSG.AGLEmbedding

@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.ScalarAxisWeightsMinimumDegreeCount
 import CFSG.FeitThompson.Representations.DisjointSupportCoherentFamiliesOrthogonal
 import CFSG.FeitThompson.Representations.ConjugatePairsDisjointBlocksCoherence
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -39,7 +40,7 @@ structure AxisSystem (p q : ℕ) [Fact p.Prime] (V U B : Type u) [AddCommGroup V
   mem_zpowers_gen : ∀ x : B, x ∈ Subgroup.zpowers gen
   perm : Equiv.Perm (Fin q)
   isCycle_perm : perm.IsCycle
-  support_perm : perm.support = Finset.univ
+  support_perm : perm.supportFinset = Finset.univ
   map_line_gen : ∀ i, Submodule.map (actB gen : V →ₗ[ZMod p] V) (scalar.line i)
     = scalar.line (perm i)
 
@@ -114,7 +115,7 @@ noncomputable instance fintypeBase : Fintype S.scalar.base := Fintype.ofFinite _
 
 def core : Subgroup S.amb := (SemidirectProduct.inl : S.scalar.grp →* S.amb).range
 
-instance core_normal : (S.core).Normal := range_inl_normal
+instance core_normal : (S.core).Normal := CFSG.instNormalRangeInl
 
 omit [Finite U] in
 theorem inl_mem_core (x : S.scalar.grp) : (inl x : S.amb) ∈ S.core := ⟨x, rfl⟩
@@ -326,7 +327,7 @@ theorem pow_gen_eq_one_of_perm_pow_apply_eq {k : ℕ} {i : Fin q}
     (h : (S.perm ^ k) i = i) : S.gen ^ k = 1 := by
   have hperm : S.perm ^ k = 1 := by
     refine (S.isCycle_perm.pow_eq_one_iff).2 ⟨i, ?_, h⟩
-    exact Equiv.Perm.mem_support.1 (by rw [S.support_perm]; exact Finset.mem_univ i)
+    exact Equiv.Perm.mem_supportFinset_iff.1 (by rw [S.support_perm]; exact Finset.mem_univ i)
   have hdvd : q ∣ k := by
     rw [← S.orderOf_perm]
     exact orderOf_dvd_of_pow_eq_one hperm

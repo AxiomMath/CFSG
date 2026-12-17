@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCCoordEmbed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -137,7 +138,7 @@ private theorem movWit914_comap {G L₀ T₀ : Subgroup Y} {L D : Subgroup X}
     exact hm.le
   · rw [hc, inf_bot_eq]
   · intro e he
-    refine mem_normalizer_of_map hι ?_
+    refine mem_normalizer_of_map_inj hι ?_
     rw [hmc hK'G]
     exact hm.normalizes (Subgroup.mem_map_of_mem ι he)
   · exact twoPTwoIrred_comap hι hrange hD hK'G hm.two hm.card
@@ -148,7 +149,7 @@ private theorem movWit914_comap {G L₀ T₀ : Subgroup Y} {L D : Subgroup X}
       rw [← hD] at hy'T
       exact (Subgroup.mem_map_iff_mem hι).mp hy'T
     have hyn : y ∈ normalizer (X'.comap ι) := by
-      refine mem_normalizer_of_map hι ?_
+      refine mem_normalizer_of_map_inj hι ?_
       rw [hmc hX'G]
       exact hy'n
     rw [← hmc hX'G] at hx'X
@@ -201,7 +202,7 @@ private theorem movStar914_comap {G L₀ T₀ Es₀ : Subgroup Y} {L D Es : Subg
     Subgroup.map_comap_eq_self (hrange ▸ hK)
   refine ⟨H'.comap ι, Xh'.comap ι, movWit914_comap hι hrange hL hD hL₀G hc hm, ?_, ?_⟩
   · intro e he
-    refine mem_normalizer_of_map hι ?_
+    refine mem_normalizer_of_map_inj hι ?_
     rw [hmc hK'G]
     exact hnorm (hEsmap ▸ Subgroup.mem_map_of_mem ι he)
   · intro e he x hx
@@ -268,7 +269,7 @@ private theorem star914_comap {G L₀ T₀ Es₀ : Subgroup Y} {L D : Subgroup X
   · intro x hx
     exact (hmemT x).mp (hEs₀T hx)
   · intro d hd
-    refine mem_normalizer_of_map hι ?_
+    refine mem_normalizer_of_map_inj hι ?_
     rw [hEsmap]
     exact hEs₀norm (hD ▸ Subgroup.mem_map_of_mem ι hd)
   · exact hEs₀e.comap hι

@@ -64,35 +64,6 @@ theorem zGen_comm (h40 : Fan40 F) {ℓ : Line Γ} {j : ℤ} (D : LineData L ℓ 
   have hfix := mem_ballStab.1 (ballStab_four F h40 H D hδ) δ' hdd
   exact z_comm hδ' (MulAction.mem_stabilizer_iff.2 hfix)
 
-omit F H in
-theorem conj_mem_closure {S : Set G} {x : G} (h : ∀ s ∈ S, x * s * x⁻¹ ∈ S) :
-    ∀ v ∈ Subgroup.closure S, x * v * x⁻¹ ∈ Subgroup.closure S := by
-  intro v hv
-  induction hv using Subgroup.closure_induction with
-  | mem s hs => exact Subgroup.subset_closure (h s hs)
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-    rw [this]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    have : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem ha
-
-omit F H in
-theorem closure_comm {S : Set G} (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ u ∈ Subgroup.closure S, ∀ v ∈ Subgroup.closure S, u * v = v * u := by
-  have h1 : ∀ a ∈ S, ∀ v ∈ Subgroup.closure S, a * v = v * a := by
-    intro a ha v hv
-    have := closure_le_centralizer (S := S) (z := a) (fun s hs => h s hs a ha) hv
-    rw [Subgroup.mem_centralizer_iff] at this
-    exact this a rfl
-  intro u hu v hv
-  have := closure_le_centralizer (S := S) (z := v) (fun s hs => h1 s hs v hv) hu
-  rw [Subgroup.mem_centralizer_iff] at this
-  exact (this v rfl).symm
-
 omit H in
 theorem closure_zGen_eq (H : LabHyp L) {α : V} (hα : valence Γ α = 5) {x : G}
     (hx : x ∈ MulAction.stabilizer G α) (hxo : orderOf x = 5) {ν₀ l₀ : V}

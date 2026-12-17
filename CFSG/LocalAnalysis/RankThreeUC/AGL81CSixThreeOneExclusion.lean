@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GL83PartI.I_24_3.InnerPGroup
 import CFSG.Quasithin.Background.A1cRank
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Lift
 import CFSG.LocalAnalysis.GLTheoremA.Lemma48
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -194,7 +195,7 @@ theorem four_le_pRank_of_inverting {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {X :
   have hEA' : E ≤ Subgroup.centralizer (A : Set X) :=
     le_centralizer_of_inverting hp2 hZ hZA hA hzZ hzA hE hEz hEA
   obtain ⟨F, hFE, hF, hFcard⟩ :=
-    GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 hE hEc
+    Quasithin.A1c.exists_isElemAbelian_card_sq hp2 hE hEc
   have hFZ : ¬ F ≤ Z := by
     intro h
     have hle : Nat.card F ≤ Nat.card Z := Subgroup.card_le_of_le h

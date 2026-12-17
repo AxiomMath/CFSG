@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S4CEToolTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,45 +39,6 @@ theorem mem_commutator_of_perfect {G : Type*} [Group G] [Finite G] {p : ℕ} [hp
   obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
   rw [← hm]
   exact pow_mem hzi m
-
-theorem card_sup_le_of_le_normalizer {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) : Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have hcoe : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    coe_mul_of_right_le_normalizer_left A B hB
-  calc Nat.card ↥(A ⊔ B) = Nat.card ↑((A : Set G) * (B : Set G)) := by rw [← hcoe]; rfl
-    _ ≤ Nat.card (A : Set G) * Nat.card (B : Set G) := Set.natCard_mul_le
-    _ = Nat.card A * Nat.card B := rfl
-
-theorem commutator_eq_bot_of_isMulCommutative {G : Type*} [Group G] {S : Subgroup G}
-    (hS : IsMulCommutative S) : ⁅S, S⁆ = ⊥ := by
-  rw [eq_bot_iff, commutator_le]
-  intro x hx y hy
-  rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
-  exact congrArg Subtype.val (hS.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem commutatorElement_mul_left_of_mem_center {G : Type*} [Group G] {u u' v : G}
-    (h : ⁅u', v⁆ ∈ center G) : ⁅u * u', v⁆ = ⁅u, v⁆ * ⁅u', v⁆ := by
-  have hc := mem_center_iff.mp h
-  calc ⁅u * u', v⁆ = u * ⁅u', v⁆ * (v * u⁻¹ * v⁻¹) := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅u', v⁆ * u * (v * u⁻¹ * v⁻¹) := by rw [hc u]
-    _ = ⁅u', v⁆ * ⁅u, v⁆ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅u, v⁆ * ⁅u', v⁆ := (hc _).symm
-
-theorem commutatorElement_mul_right_of_mem_center {G : Type*} [Group G] {u v v' : G}
-    (h : ⁅u, v'⁆ ∈ center G) : ⁅u, v * v'⁆ = ⁅u, v⁆ * ⁅u, v'⁆ := by
-  have hc := mem_center_iff.mp h
-  calc ⁅u, v * v'⁆ = u * v * u⁻¹ * ⁅u, v'⁆ * v⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅u, v'⁆ * (u * v * u⁻¹) * v⁻¹ := by rw [hc (u * v * u⁻¹)]
-    _ = ⁅u, v'⁆ * ⁅u, v⁆ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅u, v⁆ * ⁅u, v'⁆ := (hc _).symm
 
 namespace CEHyp
 

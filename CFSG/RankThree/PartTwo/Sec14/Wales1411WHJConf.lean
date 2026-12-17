@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKType
 import CFSG.RankThree.PartTwo.Sec15.Wales154Stage
 public import CFSG.RankThree.PartTwo.Sec14.Concl143HJ
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -117,7 +118,7 @@ theorem isConjIn_of_trivial_off
     have hlt : S' ⊔ T' < Y := lt_of_le_of_ne hY'Y hY'
     have hY'𝓨 : S' ⊔ T' ∈ scriptY A :=
       ⟨fun htop => hY.1 (top_le_iff.mp (htop ▸ hY'Y)),
-        le_normalizer_sup_of_le hS'.prop.1.1.1.2.2 hT'.prop.1.1.1.2.2⟩
+        CFSG.le_normalizer_sup hS'.prop.1.1.1.2.2 hT'.prop.1.1.1.2.2⟩
     exact hIH _ hY'𝓨 (Subgroup.card_lt_of_lt hlt) S' hS' T' hT'
 
 end Wales1411W

@@ -1,20 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75F1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Rank
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open CFSG.Open
-
-theorem rank_le_one_of_isCyclic {G : Type} [Group G] [Finite G] (h : IsCyclic G) :
-    Group.rank G ≤ 1 := by
-  obtain ⟨g, hg⟩ := h.exists_generator
-  have hcl : Subgroup.closure (({g} : Finset G) : Set G) = ⊤ := by
-    rw [Finset.coe_singleton, ← Subgroup.zpowers_eq_closure]
-    exact (Subgroup.eq_top_iff' _).mpr hg
-  simpa using Group.rank_le hcl
 
 theorem exists_comm_subgroup {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S)
     (K : Subgroup S) (hKn : K.Normal) (hKab : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x)
@@ -43,7 +37,7 @@ theorem exists_comm_subgroup {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S)
     · exact K.mul_mem (hKn.conj_mem _ (y.2).2 g) (K.inv_mem (y.2).2)
   · rintro _ ⟨y, rfl⟩
     exact comm_mem_phi hS hg (y.2).1
-  · have hcard : Nat.card N = Nat.card ψ.ker * Nat.card ψ.range := card_eq_ker_mul_range ψ
+  · have hcard : Nat.card N = Nat.card ψ.ker * Nat.card ψ.range := u42_card_eq_ker_mul_range ψ
     have hker : Nat.card ψ.ker ≤
         Nat.card (Subgroup.centralizer ({g} : Set S) ⊓ K : Subgroup S) := by
       refine Nat.card_le_card_of_injective

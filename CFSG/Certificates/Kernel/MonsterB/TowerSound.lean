@@ -6,6 +6,11 @@ public import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import CFSG.Certificates.Kernel.Co1BMulSound
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
 
 public section
 
@@ -13,12 +18,6 @@ namespace CFSG.KC.Tower
 
 open CFSG.Monster.B.Max2.Native CFSG.KC.M1F2 CFSG.KC.F2W CFSG.KC.Co1F2
   CFSG.Sporadic.SmallF2.Native
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq' (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c then t else e := by
-  cases c <;> rfl
 
 theorem hexAt_eq (b : ByteArray) (o : Nat) : ∀ w,
     CFSG.Monster.B.Max2.Native.hexAt b o w = CFSG.Monster.B.Co2.Native.hexAt b o w
@@ -92,7 +91,7 @@ theorem nodeK_spec {DA DB T : Nat → Nat} {j : Nat} (h : nodeK DA DB T j = true
       (DA j = 3 → DB j < j ∧ mulW 22 (T (DB j)) (T j) = idF 22) ∧
       (4 ≤ DA j → DA j - 4 < j ∧ DB j < j ∧ T j = mulW 22 (T (DA j - 4)) (T (DB j))) := by
   unfold nodeK at h
-  simp only [bIf_eq', Nat.beq_eq, Nat.blt_eq] at h
+  simp only [KS.ON.bIfE, Nat.beq_eq, Nat.blt_eq] at h
   refine ⟨fun e => ?_, fun e => ?_, fun e => ?_, fun e => ?_, fun e => ?_⟩
   · rw [ite_eq_left e] at h
     exact Nat.eq_of_beq_eq_true h
@@ -118,13 +117,6 @@ theorem towerDag_size : (towerDag ()).size = 5282 := by
   unfold towerDag
   rw [Array.size_ofFn]
   rfl
-
-theorem push_get {A : Array (Array Nat)} {x : Array Nat} {j : Nat} (hj : j < A.size) :
-    (A.push x)[j]! = A[j]! := by
-  rw [getElem!_pos _ j (by simp; omega), getElem!_pos _ j hj, Array.getElem_push_lt]
-
-theorem push_last {A : Array (Array Nat)} {x : Array Nat} : (A.push x)[A.size]! = x := by
-  rw [getElem!_pos _ _ (by simp), Array.getElem_push_eq]
 
 theorem nodeStep_val {DA DB T : Nat → Nat} (hb : NodeBind DA DB T) {i : Nat} (hi : i < 5282)
     {acc : Array (Array Nat)} (hg : ∀ j < i, acc[j]! = unpackR 22 (T j)) :
@@ -164,9 +156,9 @@ theorem foldl_nodeStep {DA DB T : Nat → Nat} (hb : NodeBind DA DB T) (D : Arra
       rw [e, nodeStep_val hb hi hg]
       refine ⟨by simp [hs], fun j hj => ?_⟩
       rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
-      · rw [push_get (by omega), hg j hj]
+      · rw [SuzOut.push_get_lt (by omega), hg j hj]
       · subst hj
-        rw [← hs, push_last, hs])
+        rw [← hs, onSeven_getElem!_push_eq, hs])
   obtain ⟨h1, h2⟩ := h
   exact ⟨h1.trans hD, fun j hj => h2 j (hD ▸ hj)⟩
 
@@ -217,61 +209,23 @@ theorem allL_spec {bs : List Nat} {f : Nat → Bool} (h : allL bs f = true) : �
   | nil => simp
   | cons c bs ih =>
     have e : allL (c :: bs) f = bAnd(f c, allL bs f) := rfl
-    rw [e, bAnd_eq, Bool.and_eq_true] at h
+    rw [e, C690.gcBA, Bool.and_eq_true] at h
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h.1
     · exact ih h.2 x hx
-
-theorem strict_of_succ {f S : Nat → Nat} {len : Nat}
-    (h : ∀ m, m + 1 < len → f (S m) < f (S (m + 1))) :
-    ∀ a b, a < b → b < len → f (S a) < f (S b) := by
-  intro a b hab hb
-  induction b with
-  | zero => omega
-  | succ b ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hab with h' | rfl
-    · exact lt_trans (ih h' (by omega)) (h b hb)
-    · exact h a hb
-
-theorem inj_of_sorted {f S : Nat → Nat} {len : Nat} (hS : ∀ m < len, S m < len)
-    (h : ∀ m, m + 1 < len → f (S m) < f (S (m + 1))) :
-    ∀ a < len, ∀ b < len, f a = f b → a = b := by
-  have hst := strict_of_succ h
-  have hinj : Function.Injective (fun m : Fin len => (⟨S m, hS m m.2⟩ : Fin len)) := by
-    intro x y e
-    have e' : S x = S y := congrArg Fin.val e
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with hl | hl
-    · have := hst _ _ hl y.2
-      rw [e'] at this
-      exact lt_irrefl _ this
-    · have := hst _ _ hl x.2
-      rw [e'] at this
-      exact lt_irrefl _ this
-  have hsurj := (Finite.injective_iff_surjective.1 hinj)
-  intro a ha b hb e
-  obtain ⟨x, hx⟩ := hsurj ⟨a, ha⟩
-  obtain ⟨y, hy⟩ := hsurj ⟨b, hb⟩
-  have hx' : S x = a := congrArg Fin.val hx
-  have hy' : S y = b := congrArg Fin.val hy
-  rw [← hx', ← hy'] at e ⊢
-  by_contra hne
-  rcases Nat.lt_or_gt_of_ne (fun h => hne (congrArg S h)) with hl | hl
-  · exact absurd e (ne_of_lt (hst _ _ hl y.2))
-  · exact absurd e.symm (ne_of_lt (hst _ _ hl x.2))
 
 theorem srtK_spec {V S : Nat → Nat} {off len : Nat} (h : ∀ m < len, srtK V S off len m = true) :
     (∀ m < len, S m < len) ∧ ∀ m, m + 1 < len → V (off + S m) < V (off + S (m + 1)) := by
   refine ⟨fun m hm => ?_, fun m hm => ?_⟩
   · have := h m hm
     unfold srtK at this
-    rw [bAnd_eq, Bool.and_eq_true] at this
+    rw [C690.gcBA, Bool.and_eq_true] at this
     exact Nat.le_of_ble_eq_true this.1
   · have := h m (by omega)
     have hb : Nat.blt (Nat.succ m) len = true := Nat.ble_eq_true_of_le hm
     unfold srtK at this
-    rw [bAnd_eq, Bool.and_eq_true, bIf_eq', ite_eq_left hb] at this
+    rw [C690.gcBA, Bool.and_eq_true, KS.ON.bIfE, ite_eq_left hb] at this
     exact Nat.le_of_ble_eq_true this.2
 
 theorem ptK_spec {V W T : Nat → Nat} {off b k : Nat} {bs : List Nat}
@@ -279,7 +233,7 @@ theorem ptK_spec {V W T : Nat → Nat} {off b k : Nat} {bs : List Nat}
     V (off + k) < 2 ^ 22 ∧ W (off + k) < 5282 ∧ vmF 22 (T (W (off + k))) b = V (off + k) ∧
       ∀ c ∈ bs, vmF 22 (T (W (off + k))) c = c := by
   unfold ptK at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3,
     fun c hc => Nat.eq_of_beq_eq_true (allL_spec h4 c hc)⟩
@@ -304,7 +258,7 @@ theorem levelOK_of {DA DB T V W S : Nat → Nat} (hb : NodeBind DA DB T) {i : Na
   dsimp only
   rw [hpts]
   obtain ⟨hS1, hS2⟩ := srtK_spec hsrt
-  have hinj := inj_of_sorted (f := fun x => V (levelOffsets[i]! + x)) hS1 hS2
+  have hinj := Co2SmithS.inj_of_sort (T := fun x => V (levelOffsets[i]! + x)) hS1 hS2
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨⟨?_, decide_eq_true hbase⟩, ?_⟩, ?_⟩
   · simp

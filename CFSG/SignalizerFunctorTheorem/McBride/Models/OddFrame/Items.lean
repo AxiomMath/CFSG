@@ -4,6 +4,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.Frame
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.AutItems
 import CFSG.SignalizerFunctorTheorem.McBride.Models.FrameItems
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,32 +17,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride
 namespace OddFrame
 
 variable {X : Type*} [Group X]
-
-theorem mem_normalizer_of_forall_conj_mem [Finite X] {M : Subgroup X} {x : X}
-    (hx : ∀ m ∈ M, x * m * x⁻¹ ∈ M) : x ∈ Subgroup.normalizer (M : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hx h hh, fun hh => ?_⟩
-  let φ : M → M := fun m => ⟨x * m * x⁻¹, hx m m.2⟩
-  have hinj : Function.Injective φ := fun a b hab => by
-    apply Subtype.ext
-    have : x * (a : X) * x⁻¹ = x * (b : X) * x⁻¹ := congrArg Subtype.val hab
-    simpa using this
-  obtain ⟨m, hm⟩ := (Finite.injective_iff_surjective.mp hinj) ⟨x * h * x⁻¹, hh⟩
-  have hmh : (m : X) = h := by
-    have : x * (m : X) * x⁻¹ = x * h * x⁻¹ := congrArg Subtype.val hm
-    simpa using this
-  exact hmh ▸ m.2
-
-theorem normalizer_eq_of_isCoatom (hs : IsSimpleGroup X) {M : Subgroup X} (hM : IsCoatom M)
-    (hbot : M ≠ ⊥) : Subgroup.normalizer (M : Set X) = M := by
-  by_contra hne
-  have hlt : M < Subgroup.normalizer (M : Set X) :=
-    lt_of_le_of_ne Subgroup.le_normalizer (Ne.symm hne)
-  have hnorm : M.Normal := Subgroup.normalizer_eq_top_iff.mp (hM.2 _ hlt)
-  rcases hs.eq_bot_or_eq_top_of_normal M with h | h
-  · exact hbot h
-  · exact hM.1 h
 
 end OddFrame
 
@@ -63,7 +39,7 @@ theorem ItemG.of_inner [Finite X] {f : MulAut X} (h : Frame p ℓ f)
   obtain ⟨x, rfl⟩ := hin g hg
   refine ⟨x, ?_, rfl⟩
   have hxN : x ∈ Subgroup.normalizer (fixedNormalizer f : Set X) :=
-    OddFrame.mem_normalizer_of_forall_conj_mem fun m hm => by
+    mem_normalizer_of_forall fun m hm => by
       simpa [MulAut.conj_apply] using hM m hm
   rwa [OddFrame.normalizer_eq_of_isCoatom h.simple h.isCoatom_fixedNormalizer
     h.fixedNormalizer_ne_bot] at hxN
@@ -72,7 +48,7 @@ theorem ItemC.of_inner [Finite X] {f : MulAut X} (hp : p.Prime)
     (hin : ∀ g : MulAut X, Nat.Coprime p (orderOf g) → ∃ x : X, g = MulAut.conj x)
     (hcent : ∀ x : X, (∀ y ∈ signalizerFixedSubgroup f, x * y = y * x) → x = 1) :
     ItemC p f := by
-  refine isPGroup_of_forall_coprime_orderOf_eq_one hp fun g hgcop => ?_
+  refine isPGroup_of_coprime_eq_one hp fun g hgcop => ?_
   have hgcop' : Nat.Coprime p (orderOf (g : MulAut X)) := by rwa [Subgroup.orderOf_coe]
   obtain ⟨x, hx⟩ := hin _ hgcop'
   have hx1 : x = 1 := by

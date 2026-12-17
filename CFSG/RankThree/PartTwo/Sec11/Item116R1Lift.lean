@@ -3,20 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Quot
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 open CFSG Subgroup
 
 namespace CFSG.RankThree.PartTwo.Sec11
-
-theorem mem_sup_decomp_of_le_normalizer {G : Type*} [Group G] {K θ : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (θ : Set G)) {x : G} (hx : x ∈ K ⊔ θ) :
-    ∃ k ∈ K, ∃ t ∈ θ, k * t = x := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right K θ hK
-  have hx' : x ∈ ((K ⊔ θ : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  exact Set.mem_mul.mp hx'
 
 theorem exists_perfect_lift_normalizer_sylow {G : Type*} [Group G] [Finite G]
     {θ H K S : Subgroup G} {p : ℕ} [Fact p.Prime]
@@ -58,7 +51,7 @@ theorem exists_perfect_lift_normalizer_sylow {G : Type*} [Group G] [Finite G]
       (Subgroup.inclusion (le_sup_left : K ≤ K ⊔ θ))) ?_
     intro q
     obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective (θ.subgroupOf (K ⊔ θ)) q
-    obtain ⟨k, hk, t, ht, hkt⟩ := mem_sup_decomp_of_le_normalizer hKθ m.2
+    obtain ⟨k, hk, t, ht, hkt⟩ := gmh_exists_mul_of_mem_sup hKθ m.2
     refine ⟨⟨k, hk⟩, ?_⟩
     rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -134,7 +127,7 @@ theorem not_centralizes_of_mem_sup {G : Type*} [Group G] [Finite G] {θ K₁ S :
   by_contra hcon
   have hcon' : ∀ k ∈ K₁, ∀ s ∈ S, k * s * k⁻¹ = s := fun k hk s hs =>
     not_not.mp (fun h => hcon ⟨k, hk, s, hs, h⟩)
-  obtain ⟨k, hk, t, ht, hkt⟩ := mem_sup_decomp_of_le_normalizer hK₁θ hd
+  obtain ⟨k, hk, t, ht, hkt⟩ := gmh_exists_mul_of_mem_sup hK₁θ hd
   have htS : t ∈ Subgroup.normalizer (S : Set G) := by
     have h1 : k⁻¹ * d ∈ Subgroup.normalizer (S : Set G) := mul_mem (inv_mem (hK₁S hk)) hdS
     have h2 : k⁻¹ * d = t := by rw [← hkt, inv_mul_cancel_left]
@@ -283,7 +276,7 @@ theorem map_mem_thetaQuot_of_mem_sup {a : G} {K : Subgroup G}
       (inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({a} : Set G)) : Set G) :=
     (hK.trans Subgroup.le_normalizer).trans
       (CFSG.RankThree.PartTwo.Sec6.normalizer_le_normalizer_theta _)
-  obtain ⟨k, hk, t, ht, hkt⟩ := mem_sup_decomp_of_le_normalizer hKn hg
+  obtain ⟨k, hk, t, ht, hkt⟩ := gmh_exists_mul_of_mem_sup hKn hg
   have hkC : k ∈ Subgroup.centralizer ({a} : Set G) := hK hk
   have htC : t ∈ Subgroup.centralizer ({a} : Set G) := theta_centralizer_le_centralizer ht
   have hxeq : (⟨g, hgC⟩ : CAt a) = (⟨k, hkC⟩ : CAt a) * (⟨t, htC⟩ : CAt a) :=

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitSwap
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCoreBasics
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitStepFour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -38,7 +40,7 @@ theorem conj_mem_gsFixedLayer {L : Subgroup X} {e g : X} (hgL : g ∈ normalizer
           _ = e * x := by group
     rw [hC, mem_inf, mem_inf, (mem_normalizer_iff.mp hgL x), he]
   have hchar : (pLayer C 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-  have hmap := map_mulAut_eq_of_characteristic (pLayer C 2) (C.normalizerMonoidHom ⟨g, hgC⟩)
+  have hmap := characteristic_map_equiv_eq (pLayer C 2) (C.normalizerMonoidHom ⟨g, hgC⟩)
   obtain ⟨y, hy, rfl⟩ := hx
   have hy' : C.normalizerMonoidHom ⟨g, hgC⟩ y ∈ pLayer C 2 := by
     rw [← hmap]
@@ -102,7 +104,7 @@ omit [Finite X] in
 theorem conjugate_le_oddCentralizerCore {a ρ : X} (hρ : ρ ∈ centralizer ({a} : Set X))
     {E : Subgroup X} (hE : E ≤ oddCentralizerCore a) : conjugate E ρ ≤ oddCentralizerCore a := by
   intro x hx
-  rw [UnbalancedLayer.mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 := conj_mem_oddCentralizerCore (inv_mem hρ) (hE hx)
   rwa [show ρ⁻¹ * (ρ * x * ρ⁻¹) * ρ⁻¹⁻¹ = x by group] at h1
 
@@ -112,7 +114,7 @@ theorem mem_normalizer_conjugate_of_commute {M : Subgroup X} {b g : X}
     g ∈ normalizer ((conjugate M b : Subgroup X) : Set X) := by
   rw [mem_normalizer_iff]
   intro x
-  rw [UnbalancedLayer.mem_conjugate_iff, UnbalancedLayer.mem_conjugate_iff,
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
     (mem_normalizer_iff.mp hgM (b * x * b⁻¹))]
   have hgb' : b * g = g * b := hgb.symm
   have hgbi : g⁻¹ * b⁻¹ = b⁻¹ * g⁻¹ := (Commute.inv_inv (show Commute g b from hgb)).eq
@@ -129,7 +131,7 @@ theorem forall_mem_oddCoreIn_of_conjugate {C M : Subgroup X} (hMC : M ≤ C)
     ∀ m ∈ M, ⁅m, g⁆ ∈ oddCoreIn M := by
   intro m hm
   have hx : b⁻¹ * m * b ∈ conjugate M b := by
-    rw [UnbalancedLayer.mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     rwa [show b * (b⁻¹ * m * b) * b⁻¹ = m by group]
   have h1 := UGSChain.map_pPrimeCore_le_of_isPComponent hMbC hMbc (h _ hx)
   have hCn : C ≤ normalizer ((oddCoreIn C : Subgroup X) : Set X) :=
@@ -146,7 +148,7 @@ theorem forall_mem_oddCoreIn_of_conjugate {C M : Subgroup X} (hMC : M ≤ C)
       _ = ⁅m, g⁆ := by rw [hconj, hconj', commutatorElement_def]
   rw [heq] at h2
   refine inf_le_oddCoreIn (odd_card_oddCoreIn C) (hMC.trans hCn) (mem_inf.mpr ⟨?_, h2⟩)
-  exact commutator_le_of_le_normalizer (zpowers_le.mpr hgM)
+  exact comm_le_of_le_normalizer (zpowers_le.mpr hgM)
     (commutator_mem_commutator hm (mem_zpowers g))
 
 omit [Finite X] in
@@ -250,7 +252,7 @@ theorem caseB_star (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgro
   have hL₂ : (conjugate M b).subgroupOf Cγ = (M.subgroupOf Cγ).map (MulAut.conj t).toMonoidHom := by
     ext x
     rw [mem_map_equiv, mem_subgroupOf, mem_subgroupOf, MulAut.conj_symm_apply,
-      UnbalancedLayer.mem_conjugate_iff]
+      SolAltLit.mem_conjugate_iff_conj]
     change b * (x : X) * b⁻¹ ∈ M ↔ b⁻¹ * (x : X) * b ∈ M
     rw [hbinv]
   have hT : S.subgroupOf Cγ =
@@ -343,7 +345,7 @@ theorem caseB_star (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgro
   have hzt : π t * z * (π t)⁻¹ ∈ ((conjugate M b).subgroupOf Cγ).map π := by
     refine ⟨t * z' * t⁻¹, ?_, ?_⟩
     · change b * (z' : X) * b⁻¹ ∈ conjugate M b
-      rw [UnbalancedLayer.mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       rwa [show b * (b * (z' : X) * b⁻¹) * b⁻¹ = (b * b) * z' * (b * b)⁻¹ by group, hb2,
         one_mul, inv_one, mul_one]
     · rw [map_mul, map_mul, map_inv, hz'z]
@@ -442,7 +444,7 @@ theorem caseB_star (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgro
     intro N hEN hρN
     refine sup_le hEN ?_
     intro x hx
-    rw [UnbalancedLayer.mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := mul_mem (mul_mem (inv_mem hρN) (hEN hx)) hρN
     rwa [show ρ⁻¹ * (ρ * x * ρ⁻¹) * ρ = x by group] at h1
   have hEb : ∀ e ∈ E, e * b = b * e := fun e he => mem_centralizer_singleton_iff.mp (hC.hE he).1
@@ -463,9 +465,9 @@ theorem caseB_star (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgro
       (∀ l ∈ N, l⁻¹ * ρ⁻¹ * l * ρ ∈ oddCoreIn N) → ∀ l ∈ N, ⁅l, ρ⁆ ∈ oddCoreIn N :=
     fun hρN h => (forall_commutator_mem_iff hρN).mpr h
   have hprop₁ := actsProperly_fixedLayer hC.ha hρsq hρa.symm hFa hρF haM (hconjN hEM hρMn) hρMn
-    (hρtriv' hρMn hρtM) hN₁cov hN₁core hanM ⟨e₀, mem_sup_left he₀, hne₀⟩
+    (hρtriv' hρMn hρtM) hN₁cov hN₁core hanM ⟨e₀, Subgroup.mem_sup_left he₀, hne₀⟩
   have hprop₂ := actsProperly_fixedLayer hC.ha hρsq hρa.symm hFa hρF haM₂ (hconjN hEM₂ hρM₂n)
-    hρM₂n (hρtriv' hρM₂n hρtM₂) hN₂cov hN₂core hanM₂ ⟨e₀, mem_sup_left he₀, hne₀₂⟩
+    hρM₂n (hρtriv' hρM₂n hρtM₂) hN₂cov hN₂core hanM₂ ⟨e₀, Subgroup.mem_sup_left he₀, hne₀₂⟩
   refine ⟨ρ, γ * ρ, UnbalancedGS.gsFixedLayer M ρ, UnbalancedGS.gsFixedLayer (conjugate M b) ρ,
     F ⊓ centralizer ({ρ} : Set X), ⟨hC.ha, hρ2, hγρ2, ?_, hρa.symm, ?_, ?_, ?_, ?_, ?_, hρN₁, hγρN₂,
     ⟨p, n, hpf, hp2, hn, ⟨φ₁.trans eM⟩, ⟨φ₂.trans eM₂⟩⟩, inf_le_left.trans hFa, ?_, hprop₁,
@@ -488,7 +490,7 @@ theorem caseB_star (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgro
   · rw [hCC]
     refine le_inf (inf_le_left.trans (sup_le (hC.hE.trans inf_le_right) ?_)) inf_le_right
     intro x hx
-    rw [UnbalancedLayer.mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := mul_mem (mul_mem (inv_mem hρC) ((hC.hE hx).2)) hρC
     rwa [show ρ⁻¹ * (ρ * x * ρ⁻¹) * ρ = x by group] at h1
 

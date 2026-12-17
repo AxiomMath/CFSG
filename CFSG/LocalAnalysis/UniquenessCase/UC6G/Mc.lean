@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6G.Hooks
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S17
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R3
 public import CFSG.LocalAnalysis.UniquenessCase.UC6P16Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,14 +76,14 @@ theorem IsZ.not_le_E {Z : Subgroup G} (hZ : c.IsZ Z) : ¬ Z ≤ c.E := by
   have hZp : IsPGroup c.r Z := (IsElemAbelian.isPGroup c.d.E_el).to_le hZE
   have hN : normalizer (Z : Set G) ≤ rankThreeGamma 1 c.r c.E :=
     CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 c.r c.E Z hZE
-      (one_le_pRank_of_ne_bot c.d.prime hZp hZ1)
+      (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot c.d.prime hZp hZ1)
   exact hZ.not_normalizer_le (hN.trans c.d.E_gamma)
 
 theorem IsZ.R_sylow {Z : Subgroup G} (_hZ : c.IsZ Z) (hRC : c.R ≤ centralizer (Z : Set G)) :
     IsSylowOf c.r c.R (centralizer (Z : Set G)) := by
   have : Fact c.r.Prime := ⟨c.d.prime⟩
   have hRp : IsPGroup c.r c.R := c.d.sylow.isPGroup
-  obtain ⟨S, hS, hRS⟩ := exists_isSylowOf_ge hRC hRp
+  obtain ⟨S, hS, hRS⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hRC hRp
   have hE1 : c.E ≠ ⊥ := by
     intro h
     have : c.r ^ 2 = 1 := by rw [← c.d.E_card, h]; exact Subgroup.card_bot
@@ -97,7 +98,7 @@ theorem IsZ.R_sylow {Z : Subgroup G} (_hZ : c.IsZ Z) (hRC : c.R ≤ centralizer 
   · exfalso
     have hlt : c.R < S := lt_of_le_of_ne hRS hSR
     have hN : c.R < S ⊓ normalizer (c.R : Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.pGroup_proper_subgroup_lt_internal_normalizer c.r
+      pgroup_normalizer_strict_growth c.r
         c.d.prime S c.R hS.isPGroup hlt
     have hNM : S ⊓ normalizer (c.R : Set G) ≤ c.M := fun x hx => hNR hx.2
     have hNp : IsPGroup c.r (S ⊓ normalizer (c.R : Set G) : Subgroup G) :=
@@ -146,7 +147,7 @@ theorem IsZ.R_le_centralizer {Z : Subgroup G} (hZ : c.IsZ Z)
   intro x hx
   rw [mem_centralizer_iff]
   intro z hz
-  exact (hZ.sixteen h69).1 z (mem_sup_left hz) x hx
+  exact (hZ.sixteen h69).1 z (Subgroup.mem_sup_left hz) x hx
 
 end Mc614
 

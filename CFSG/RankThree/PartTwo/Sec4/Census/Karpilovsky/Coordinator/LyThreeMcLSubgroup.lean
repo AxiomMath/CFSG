@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsFinalCert
+import Certificates.Kernel.Ly6117.Facts
+import Certificates.Kernel.LyModel.Tab
 
 public section
 
@@ -113,7 +115,7 @@ theorem exists_injective_borel_ly_of_relators {R : List (List (Fin 6 × Bool))}
     norm_num at h1
   obtain ⟨hfin5, hcard5⟩ := hbc
   have : Finite PB := hfin5
-  have htab := Ly0.tabCheck_eq_true
+  have htab := CertificateChecks.KernelLyModel.tabCheck_true
   have hcov := Ly0.coverCheck_eq_true
   have hstr := Ly0.structCheck_eq_true
   have hRB : ∀ r ∈ RB, FreeGroup.lift gBs (FreeGroup.mk r) = 1 := lift_gBs_of_mem_RB
@@ -167,13 +169,13 @@ theorem exists_injective_borel_ly_of_relators {R : List (List (Fin 6 × Bool))}
 theorem exists_injective_borel_ly :
     ∃ ι : Ly0.B0 →* NativeSporadic.Ly, Function.Injective ι :=
   exists_injective_borel_ly_of_relators rb_mem_modularR
-    rb5Bound_holds index_cd_modularR lyRelCheck_modularR_eq_true
+    rb5Bound_holds Certificates.certificate6118 CertificateChecks.KernelLy6117.lyRelCheck_true
 
 theorem exists_subgroup_ly_mclCover :
     ∃ H : Subgroup NativeSporadic.Ly, ¬ 3 ∣ H.index ∧
       Nonempty (H ≃* McLMultiplier.MclCover) := by
   obtain ⟨ι, hι⟩ := exists_injective_borel_ly
-  have htab := Ly0.tabCheck_eq_true
+  have htab := CertificateChecks.KernelLyModel.tabCheck_true
   have hcov := Ly0.coverCheck_eq_true
   have hstr := Ly0.structCheck_eq_true
   let eH : Ly0.K0 ≃* (Ly0.K0.map ι) := Subgroup.equivMapOfInjective Ly0.K0 ι hι

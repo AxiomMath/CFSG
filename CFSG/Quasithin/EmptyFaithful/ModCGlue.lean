@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.ModCOutX
 public import CFSG.Quasithin.EmptyFaithful.ModCCosets
 public import CFSG.Quasithin.EmptyFaithful.ModCPhi
 public import CFSG.Quasithin.EmptyFaithful.ModBR4G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -42,7 +46,7 @@ theorem out_of_module {n : ℕ} (hn : 3 ≤ n) (hmodel : ModelOut n) {o : ℕ} (
     (huW : u ∉ blockU K) : False := by
   classical
   have S : Setting146 G T M := c.setting
-  have hVW : VZ T M ≤ blockU K := (ModB.wOf1469_eq_blockU_of_short hshort) ▸ hK.v_le_w
+  have hVW : VZ T M ≤ blockU K := (Gold14610.wOf1469_eq_blockU hshort) ▸ hK.v_le_w
   have hI₂I : I₂ ≤ I := c.gen ▸ le_sup_right
   have hTI₂ : T ⊓ I ≤ I₂ := c.le_I₂
   have hcommW := isMulCommutative_blockU hshort
@@ -244,7 +248,7 @@ theorem out_of_module {n : ℕ} (hn : 3 ≤ n) (hmodel : ModelOut n) {o : ℕ} (
         · rw [h]
           exact V'.mul_mem hz'V (V'.mul_mem hz'V hv'V)
     have hnormg : g ∈ Subgroup.normalizer (VZ T M : Set G) := by
-      refine mem_normalizer_of_conj_le hg3 fun a ha => ?_
+      refine normalizer_of_conj_mem hg3 fun a ha => ?_
       have := hmapsV ⟨a, hVW ha⟩ ha
       exact this
     rw [S.hyp1281.normalizer_VZ] at hnormg

@@ -58,9 +58,6 @@ theorem endHom_eltElementN
     (F : RootOperatorFamily τ) (α : Root τ) (c : K) :
     endHom K (F.eltElement α c) = F.elt K α c := rfl
 
-theorem endHom_eq_oneN {g : adjointGroup τ K} (h : endHom K g = 1) : g = 1 :=
-  endHom_injective (h.trans (map_one _).symm)
-
 theorem xPar_injectiveN
     (F : RootOperatorFamily τ) {γ : Fin τ.rank → ℤ} (h : IsRoot τ γ) :
     Function.Injective (xPar F γ : K → adjointGroup τ K) := by
@@ -155,9 +152,9 @@ noncomputable def unipN (φ : (Fin τ.rank → ℤ) →+ ℤ) : Subgroup (adjoin
   mul_mem' {_ _} hg hh := by
     refine ⟨?_, ?_⟩
     · rw [map_mul, RootOperatorFamily'.mul_sub_one]
-      exact (Raises.add hg.1 hh.1).add ((raises_mul hg.1 hh.1).mono (by omega))
+      exact (Raises.add hg.1 hh.1).add ((Raises.mul hg.1 hh.1).mono (by omega))
     · rw [mul_inv_rev, map_mul, RootOperatorFamily'.mul_sub_one]
-      exact (Raises.add hh.2 hg.2).add ((raises_mul hh.2 hg.2).mono (by omega))
+      exact (Raises.add hh.2 hg.2).add ((Raises.mul hh.2 hg.2).mono (by omega))
   one_mem' := ⟨by simpa using Raises.zero (R := K) (τ := τ) (φ := φ) 1,
     by simpa using Raises.zero (R := K) (τ := τ) (φ := φ) 1⟩
   inv_mem' {_} hg := ⟨hg.2, by rw [inv_inv]; exact hg.1⟩
@@ -165,36 +162,26 @@ noncomputable def unipN (φ : (Fin τ.rank → ℤ) →+ ℤ) : Subgroup (adjoin
 noncomputable def triN (φ : (Fin τ.rank → ℤ) →+ ℤ) : Subgroup (adjointGroup τ K) where
   carrier := {g | Raises φ 0 (endHom K g) ∧ Raises φ 0 (endHom K g⁻¹)}
   mul_mem' {_ _} hg hh :=
-    ⟨by rw [map_mul]; exact (raises_mul hg.1 hh.1).mono (by omega),
-      by rw [mul_inv_rev, map_mul]; exact (raises_mul hh.2 hg.2).mono (by omega)⟩
+    ⟨by rw [map_mul]; exact (Raises.mul hg.1 hh.1).mono (by omega),
+      by rw [mul_inv_rev, map_mul]; exact (Raises.mul hh.2 hg.2).mono (by omega)⟩
   one_mem' := ⟨by rw [map_one]; exact (IsDiag.raises φ fun b => ⟨1, by simp⟩),
     by rw [inv_one, map_one]; exact (IsDiag.raises φ fun b => ⟨1, by simp⟩)⟩
   inv_mem' {_} hg := ⟨hg.2, by rw [inv_inv]; exact hg.1⟩
 
-theorem IsDiag_mulN {A B : Module.End K (RootModule τ K)} (hA : IsDiag A) (hB : IsDiag B) :
-    IsDiag (A * B) := fun b => by
-  obtain ⟨μ, hμ⟩ := hB b
-  obtain ⟨ν, hν⟩ := hA b
-  exact ⟨μ * ν, by rw [mul_apply_eq_comp, hμ, map_smul, hν, smul_smul]⟩
-
 noncomputable def diagN (K : Type) [Field K] : Subgroup (adjointGroup τ K) where
   carrier := {g | IsDiag (endHom K g) ∧ IsDiag (endHom K g⁻¹)}
   mul_mem' {_ _} hg hh :=
-    ⟨by rw [map_mul]; exact IsDiag_mulN hg.1 hh.1,
-      by rw [mul_inv_rev, map_mul]; exact IsDiag_mulN hh.2 hg.2⟩
+    ⟨by rw [map_mul]; exact IsDiag.mul hg.1 hh.1,
+      by rw [mul_inv_rev, map_mul]; exact IsDiag.mul hh.2 hg.2⟩
   one_mem' := ⟨fun _ => ⟨1, by simp⟩, fun _ => ⟨1, by simp⟩⟩
   inv_mem' {_} hg := ⟨hg.2, by rw [inv_inv]; exact hg.1⟩
-
-theorem one_raises_zeroN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
-    Raises φ 0 (1 : Module.End K (RootModule τ K)) :=
-  IsDiag.raises φ fun b => ⟨1, by simp⟩
 
 theorem unip_le_triN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
     unipN (K := K) φ ≤ triN (K := K) φ := fun g hg => by
   have h1 : endHom K g = 1 + (endHom K g - 1) := by abel
   have h2 : endHom K g⁻¹ = 1 + (endHom K g⁻¹ - 1) := by abel
-  exact ⟨by rw [h1]; exact (one_raises_zeroN φ).add (hg.1.mono (by omega)),
-    by rw [h2]; exact (one_raises_zeroN φ).add (hg.2.mono (by omega))⟩
+  exact ⟨by rw [h1]; exact (Adjoint.one_raises_zero φ).add (hg.1.mono (by omega)),
+    by rw [h2]; exact (Adjoint.one_raises_zero φ).add (hg.2.mono (by omega))⟩
 
 theorem diag_le_triN (φ : (Fin τ.rank → ℤ) →+ ℤ) : diagN (τ := τ) K ≤ triN (K := K) φ :=
   fun _ hg => ⟨hg.1.raises φ, hg.2.raises φ⟩
@@ -228,10 +215,10 @@ theorem tri_inf_unip_negN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
     triN (K := K) φ ⊓ unipN (K := K) (-φ) = ⊥ := by
   refine eq_bot_iff.2 fun g hg => ?_
   obtain ⟨⟨h1, -⟩, h2, -⟩ := hg
-  refine Subgroup.mem_bot.2 (endHom_eq_oneN ?_)
+  refine Subgroup.mem_bot.2 (Adjoint.endHom_eq_one ?_)
   refine sub_eq_zero.1 (Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_))
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.zero_apply,
-    Finsupp.zero_apply]
+    zero_apply]
   by_contra hne
   have h3 := h2 a b hne
   simp only [AddMonoidHom.neg_apply] at h3
@@ -239,7 +226,7 @@ theorem tri_inf_unip_negN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
   · subst hab
     omega
   · have hne' : endHom K g (Finsupp.single b 1) a ≠ 0 := by
-      rwa [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero] at hne
     have := h1 a b hne'
     omega
@@ -252,7 +239,7 @@ theorem diag_inf_unipN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
     diagN (τ := τ) K ⊓ unipN (K := K) φ = ⊥ := by
   refine eq_bot_iff.2 fun g hg => ?_
   obtain ⟨⟨h1, -⟩, h2, -⟩ := hg
-  refine Subgroup.mem_bot.2 (endHom_eq_oneN ?_)
+  refine Subgroup.mem_bot.2 (Adjoint.endHom_eq_one ?_)
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   obtain ⟨μ, hμ⟩ := h1 b
@@ -261,7 +248,7 @@ theorem diag_inf_unipN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
   · rw [hμ1, one_smul]
   · exfalso
     have h3 := h2 b b (by
-      rw [LinearMap.sub_apply, hμ, one_apply_eq_self, Finsupp.sub_apply, Finsupp.smul_apply,
+      rw [LinearMap.sub_apply, hμ, one_apply_eq_self, sub_apply, smul_apply,
         Finsupp.single_eq_same, smul_eq_mul, mul_one]
       exact sub_ne_zero.2 hμ1)
     omega
@@ -304,19 +291,19 @@ theorem f4_commutator_memN
     · rw [xPar_of_not_isRoot_without117 (rootOperatorFamily Tag.F4) hr]
       exact one_mem _
   rw [commutator_xPar_without117 (F := rootOperatorFamily Tag.F4) (K := K)
-    CFSG.StandardType.F4ExplicitPos.DataValid.f4Data_valid_without117 noG2_F4 hγ' hδ' hne hne']
+    CFSG.LieType.Steinberg.Adjoint.f4Data_valid noG2_F4 hγ' hδ' hne hne']
   refine mul_mem (mul_mem ?_ ?_) ?_
   · have := key 1 1 one_pos one_pos
       ((RootOperatorFamily'.coeff11_without117 (rootOperatorFamily Tag.F4)
-        DataValid.f4Data_valid_without117 ⟨γ, hγ'⟩ ⟨δ, hδ'⟩ : K) * c * d)
+        CFSG.LieType.Steinberg.Adjoint.f4Data_valid ⟨γ, hγ'⟩ ⟨δ, hδ'⟩ : K) * c * d)
     rwa [one_smul, one_smul] at this
   · have := key 1 2 one_pos two_pos
       ((RootOperatorFamily'.coeff12_without117 (rootOperatorFamily Tag.F4)
-        DataValid.f4Data_valid_without117 ⟨γ, hγ'⟩ ⟨δ, hδ'⟩ : K) * c * d ^ 2)
+        CFSG.LieType.Steinberg.Adjoint.f4Data_valid ⟨γ, hγ'⟩ ⟨δ, hδ'⟩ : K) * c * d ^ 2)
     rwa [one_smul] at this
   · have := key 2 1 two_pos one_pos
       ((RootOperatorFamily'.coeff21_without117 (rootOperatorFamily Tag.F4)
-        DataValid.f4Data_valid_without117 ⟨γ, hγ'⟩ ⟨δ, hδ'⟩ : K) * c ^ 2 * d)
+        CFSG.LieType.Steinberg.Adjoint.f4Data_valid ⟨γ, hγ'⟩ ⟨δ, hδ'⟩ : K) * c ^ 2 * d)
     rwa [one_smul] at this
 
 end F4

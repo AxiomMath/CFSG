@@ -77,15 +77,10 @@ theorem toC_injective {U V : Subgroup X} (hU : U ≤ Y) (hV : V ≤ Y) (h : toC 
     U = V := by
   rw [← map_toC e hU, ← map_toC e hV, h]
 
-theorem mem_conjBy_iff {G : Type} [Group G] {g x : G} {H : Subgroup G} :
-    x ∈ conjBy g H ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
 theorem toC_conjBy (U : Subgroup X) (c : C) :
     toC e (conjBy (ιY e c) U) = conjBy c (toC e U) := by
   ext d
-  rw [mem_toC, mem_conjBy_iff, mem_conjBy_iff, mem_toC, map_mul, map_mul, map_inv]
+  rw [mem_toC, StandardType.GGFF.mem_conjBy, StandardType.GGFF.mem_conjBy, mem_toC, map_mul, map_mul, map_inv]
 
 theorem exists_conj_iff {x z : X} (hx : x ∈ Y) (hz : z ∈ Y) :
     (∃ y ∈ Y, y * x * y⁻¹ = z) ↔ ∃ c : C, c * e ⟨x, hx⟩ * c⁻¹ = e ⟨z, hz⟩ := by

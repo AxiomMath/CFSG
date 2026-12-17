@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S12TriD2
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.LargeExtraspecial.S12TriB
 public import CFSG.LargeExtraspecial.S12TriD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,12 +25,12 @@ variable (Q) in
 theorem mem_DO_iff {g : OG Q} : g ∈ DO Q ↔ ∃ v, ∃ hv : Q v = 1, g = tvO Q hv := by
   constructor
   · intro hg
-    obtain ⟨v, hv, hgv⟩ := eq_tv_of_mem hg
+    obtain ⟨v, hv, hgv⟩ := Classification.eq_orthTransvectionGL_of_mem_aux hg
     exact ⟨v, hv, Subtype.ext hgv⟩
   · rintro ⟨v, hv, rfl⟩
-    exact tv_mem hv
+    exact Classification.orthTransvectionGL_mem_fischerTransvections_aux hv
 
-theorem tvO_mem_DO {v : ι → ZMod 2} (hv : Q v = 1) : tvO Q hv ∈ DO Q := tv_mem hv
+theorem tvO_mem_DO {v : ι → ZMod 2} (hv : Q v = 1) : tvO Q hv ∈ DO Q := Classification.orthTransvectionGL_mem_fischerTransvections_aux hv
 
 theorem mem_localClass_DO (hnd : ∀ x, (∀ y, polar Q x y = 0) → x = 0) {v : ι → ZMod 2}
     (hv : Q v = 1) {g : OG Q} :
@@ -134,7 +135,7 @@ theorem triResult_orth {G : Type} [Group G] {D : Set G} (hH : Hyp G D)
     rw [hvt]
     refine triGood_OG hnd (by simp only [Fintype.card_fin]; omega) hH' (nonabelian_map φ hna)
       hv ?_
-    rw [← hvt, apply_mem_commutator_iff]
+    rw [← hvt, mem_commutator_congr]
     exact htG
 
 end CFSG.LargeExtraspecial.S12Tri

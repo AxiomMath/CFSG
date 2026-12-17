@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -15,15 +17,8 @@ private theorem dihedral4_sq_ne_one_iff (g : DihedralGroup 4) :
     g ^ 2 ≠ 1 ↔ (g = r 1 ∨ g = r 3) := by
   revert g; decide
 
-private theorem dihedral4_pow_four (g : DihedralGroup 4) : g ^ 4 = 1 := by
-  revert g; decide
-
 private theorem dihedral4_sr_mul_sr (i j : ZMod 4) : ∃ k, sr i * sr j = r k :=
   ⟨j - i, sr_mul_sr i j⟩
-
-private theorem dihedral4_involution (g : DihedralGroup 4) (h2 : g ^ 2 = 1) (h1 : g ≠ 1)
-    (hz : g ≠ r 2) : ∃ j, g = sr j := by
-  revert g; decide
 
 theorem mulAut_eq_one_of_dihedralFour {Q : Type*} [Group Q] (ι : Q →* DihedralGroup 4)
     (hι : Function.Injective ι) {zq : Q} (hzq : ι zq = r 2) (α : MulAut Q) (hαz : α zq = zq)
@@ -132,7 +127,7 @@ theorem mulAut_eq_one_of_dihedralFour {Q : Type*} [Group Q] (ι : Q →* Dihedra
         have := hm' q
         rw [hit m] at this
         exact mul_eq_left.mp this
-      have hw4 : w ^ 4 = 1 := hι (by rw [map_pow, dihedral4_pow_four, map_one])
+      have hw4 : w ^ 4 = 1 := hι (by rw [map_pow, dihedral_four_pow_four, map_one])
       have hgcd : Nat.gcd m 4 = 1 := by
         obtain ⟨k, rfl⟩ := hm
         rw [show (4 : ℕ) = 2 ^ 2 by norm_num]

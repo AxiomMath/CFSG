@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddLocalRootCore
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -109,7 +110,7 @@ theorem conj_eq_of_isBender {K : Type} [Group K] [Finite K]
   have hPc : ∀ u ∈ π '' S, ∀ v ∈ π '' S, Commute u v := by
     rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
     exact (hSc u hu v hv).map π
-  have hP2 : IsPGroup 2 P := OddLocal.isPGroup_two_of_mul_self fun g hg =>
+  have hP2 : IsPGroup 2 P := isPGroup_of_mul_self fun g hg =>
     OddLocal.mul_self_eq_one_of_mem_closure hPc
       (by rintro _ ⟨u, hu, rfl⟩; rw [← map_mul, hS2 u hu, map_one]) hg
   obtain ⟨Q, hPQ⟩ := hP2.exists_le_sylow
@@ -202,13 +203,6 @@ theorem splitTorus_conj_mem_lowerUnipotent (a : Fˣ)
     rwa [show (splitTorusSLHom F a * a' * (splitTorusSLHom F a)⁻¹)⁻¹ =
         splitTorusSLHom F a * a'⁻¹ * (splitTorusSLHom F a)⁻¹ by group] at this
 
-theorem splitTorusSLHom_injective : Function.Injective (splitTorusSLHom F) := by
-  intro a b hab
-  have h := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) F =>
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0) hab
-  simp only [splitTorusSLHom_coe] at h
-  exact Units.ext (by simpa using h)
-
 variable [CharP F 2]
 
 theorem standardSplitWeylSL_eq_conj :
@@ -259,7 +253,7 @@ theorem exists_torus_weyl [Finite F] (hF : 4 ≤ Nat.card F) :
   have : Fact p.Prime := ⟨hpp⟩
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) p (by rw [hcardU]; exact hpdvd)
   refine ⟨p, hpp, hp2, splitTorusSLHom F a, ?_, fun u hu => ?_, fun u hu => ?_, ?_⟩
-  · rw [orderOf_injective _ splitTorusSLHom_injective a, ha]
+  · rw [orderOf_injective _ SeitzReduction.RankOne.gmb_splitTorus_injective a, ha]
   · exact splitTorus_conj_mem_lowerUnipotent a hu
   · have := splitTorus_conj_mem_lowerUnipotent a⁻¹ hu
     rwa [map_inv, inv_inv] at this

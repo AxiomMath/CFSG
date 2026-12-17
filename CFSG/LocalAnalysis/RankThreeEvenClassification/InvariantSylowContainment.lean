@@ -2,16 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u
-
-theorem normalizer_normalizes_normalizer {G : Type u} [Group G] (subgroup : Subgroup G) :
-    Subgroup.normalizer (subgroup : Set G) ≤
-      Subgroup.normalizer (Subgroup.normalizer (subgroup : Set G) : Set G) := Subgroup.le_normalizer
 
 theorem pSubgroup_sylow_of_sylow_in_normalizer {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (subgroup : Subgroup G) (hpgroup : IsPGroup prime subgroup)
@@ -71,8 +69,8 @@ theorem exists_normalized_sylow_containing_normalized_pSubgroup
   let normalizer := overgroup ⊓ Subgroup.normalizer (maximal : Set G)
   have hmaximalNormalizer : maximal ≤ normalizer := le_inf hmaximal.1.1 Subgroup.le_normalizer
   have hnormalizerNormalized : actor ≤ Subgroup.normalizer (normalizer : Set G) :=
-    normalizes_inf_of_normalizes_both actor overgroup _ hovergroupNormalized
-      (hmaximal.1.2.2.trans (normalizer_normalizes_normalizer maximal))
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actor overgroup _ hovergroupNormalized
+      (hmaximal.1.2.2.trans (normalizer_le_normalizer_normalizer maximal))
   have hnormalizerComplement : ¬prime ∣ Nat.card normalizer :=
     fun hdiv => hcomplement (hdiv.trans (Subgroup.card_dvd_of_le inf_le_left))
   obtain ⟨normalizerSylow, hnormalizerSylowNormalized⟩ :=

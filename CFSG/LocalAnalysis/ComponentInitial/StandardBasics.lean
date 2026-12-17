@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 import CFSG.GroupTheory.OddOverlap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open CFSG.Assembly CFSG.Assembly.ComponentType Polynomial
 open scoped commutatorElement
-
-theorem finite_odd_field_two_squares {k : Type*} [Field k] [Finite k] (hk : ringChar k ≠ 2)
-    (c : k) : ∃ a b : k, a ^ 2 + b ^ 2 = c := by
-  have := Fintype.ofFinite k
-  have hodd : Fintype.card k % 2 = 1 :=
-    Nat.mod_two_ne_zero.1 fun h => hk (FiniteField.even_card_iff_char_two.2 h)
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (f := (X ^ 2 : k[X]))
-    (g := X ^ 2 - C c) (degree_X_pow 2) (degree_X_pow_sub_C (by decide) _) hodd
-  refine ⟨a, b, ?_⟩
-  rw [← sub_eq_zero]
-  simpa only [eval_C, eval_X, eval_pow, eval_sub, ← add_sub_assoc] using hab
 
 section FusedLift
 
@@ -37,13 +27,6 @@ theorem mul_sq_of_commutator_mem_center {x y : E} (hc : ⁅x, y⁆ ∈ Subgroup.
     _ = (x * c) * (x * y) * y := by simp only [mul_assoc]
     _ = c * x * (x * y) * y := by rw [hz x]
     _ = c * x ^ 2 * y ^ 2 := by simp only [sq, mul_assoc]
-
-theorem commutatorElement_mul_right_of_mem_center {x y z : E}
-    (hz : ⁅x, z⁆ ∈ Subgroup.center E) : ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  have h := Subgroup.mem_center_iff.1 hz
-  have : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [this, h y, mul_assoc ⁅x, z⁆, mul_inv_cancel, mul_one]
 
 theorem exists_mem_ne_of_four_lt_card {V : Subgroup J} (h : 4 < Nat.card V) (a b c d : J) :
     ∃ x ∈ V, x ≠ a ∧ x ≠ b ∧ x ≠ c ∧ x ≠ d := by

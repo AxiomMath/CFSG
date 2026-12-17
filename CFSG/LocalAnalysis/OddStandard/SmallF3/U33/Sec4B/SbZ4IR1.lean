@@ -13,13 +13,6 @@ private lemma z4i_pow_two_eq_one_of_odd {k : ℕ} (h : Odd (2 ^ k)) : 2 ^ k = 1 
   have hk : k ≠ 0 := fun hk0 => hne (by rw [hk0, pow_zero])
   exact (Nat.not_even_iff_odd.mpr h) (Nat.even_pow.mpr ⟨even_two, hk⟩)
 
-private lemma z4i_map_subtype_le {G : Type*} [Group G] {C : Subgroup G} (N' : Subgroup C) :
-    N'.map C.subtype ≤ C := by
-  intro x hx
-  rw [Subgroup.mem_map] at hx
-  obtain ⟨y, _, rfl⟩ := hx
-  exact y.property
-
 theorem z4i_odd_core {G : Type*} [Group G] [Finite G] {Q C : Subgroup G} (hQC : Q ≤ C)
     (hQ2 : IsPGroup 2 Q) (hQi : ¬ 2 ∣ Q.relIndex C)
     (hcent : ∀ c ∈ C, ∀ q ∈ Q, c * q = q * c) :
@@ -51,7 +44,7 @@ theorem z4i_odd_core {G : Type*} [Group G] [Finite G] {Q C : Subgroup G} (hQC : 
     have h := MonoidHom.not_dvd_card_ker_transferSylow P hPcent
     exact Nat.not_even_iff_odd.mp fun he => h (even_iff_two_dvd.mp he)
   let N : Subgroup G := ψ.ker.map C.subtype
-  have hNle : N ≤ C := z4i_map_subtype_le ψ.ker
+  have hNle : N ≤ C := Subgroup.map_subtype_le ψ.ker
   have hodd : Odd (Nat.card N) := by
     change Odd (Nat.card (ψ.ker.map C.subtype))
     rw [Subgroup.card_map_of_injective C.subtype_injective]

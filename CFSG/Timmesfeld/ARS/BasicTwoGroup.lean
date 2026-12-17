@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -291,17 +295,6 @@ theorem isPGroup_sup_of_special_special [Finite G] (hR : IsRootClass R) (hiso : 
   have := IsPGroup.to_sup_of_normal_right' (hR.isPGroup hB) hXY hBN
   rwa [sup_comm, sup_conjSub_sup_eq hb] at this
 
-theorem eq_one_of_odd_orderOf_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) {x : G}
-    (hx : x ∈ P) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hdvd := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)).symm
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-
 theorem commutator_conjSub_eq [Finite G] (hR : IsRootClass R) (hiso : NoIsolated R)
     (hA : A ∈ R) (hB : B ∈ R) (hC : C ∈ R) (hAB : Special R A B) (hBC : Special R B C)
     (hAC : Commuting A C) {a c : G} (ha : a ∈ A) (ha1 : a ≠ 1) (hc : c ∈ C) (hc1 : c ≠ 1)
@@ -328,7 +321,7 @@ theorem commutator_conjSub_eq [Finite G] (hR : IsRootClass R) (hiso : NoIsolated
       have hmem : a * c * b ∈ A ⊔ B ⊔ C := Subgroup.mul_mem _ (Subgroup.mul_mem _
         (Subgroup.mem_sup_left (Subgroup.mem_sup_left ha)) (Subgroup.mem_sup_right hc))
         (Subgroup.mem_sup_left (Subgroup.mem_sup_right hb))
-      have h1 := eq_one_of_odd_orderOf_of_isPGroup hP hmem hodd
+      have h1 := eq_one_of_odd_of_mem hP hmem hodd
       have hbE : b ∈ E := by
         rw [← inv_eq_of_mul_eq_one_right h1]
         exact E.inv_mem hacE
@@ -391,5 +384,17 @@ theorem commutator_conjSub_eq [Finite G] (hR : IsRootClass R) (hiso : NoIsolated
       huv ▸ Subgroup.commutator_mem_commutator hα'm hc⟩
   rw [inf_eq_bot hR hiso hX.1 hY.1 hne, Subgroup.mem_bot] at hmem
   exact hu1 hmem
+
+end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.Timmesfeld.ARS
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Timmesfeld.ARS.ExclNS.le_normalizer_of_commuting' {E U : Subgroup G} (h : Commuting E U) :
+    U ≤ Subgroup.normalizer (E : Set G) := fun u hu =>
+  conjSub_eq_self_iff.1 (conjSub_of_forall_commute fun e he => (h e he u hu).symm)
 
 end CFSG.Timmesfeld.ARS

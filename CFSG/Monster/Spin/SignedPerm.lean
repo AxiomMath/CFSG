@@ -2,16 +2,14 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Monster.Spin
 
 open Matrix
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem zmod2_add_self : ∀ c : ZMod 2, c + c = 0 := by decide
 
 variable (R : Type*) [CommRing R]
 
@@ -24,7 +22,7 @@ variable {R}
 @[simp] theorem sgnR_one : sgnR R 1 = -1 := rfl
 
 theorem sgnR_add (s t : ZMod 2) : sgnR R (s + t) = sgnR R s * sgnR R t := by
-  rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
   · simp
   · simp
   · simp
@@ -47,7 +45,7 @@ theorem sgnR_injective (h2 : (2 : R) ≠ 0) : Function.Injective (sgnR R) := by
       _ = -1 + 1 := by rw [← h]
       _ = 0 := neg_add_cancel 1
   intro s t hst
-  rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
   · rfl
   · exact absurd hst h
   · exact absurd hst.symm h
@@ -58,7 +56,7 @@ theorem sgnR_eq_one_iff (h2 : (2 : R) ≠ 0) (t : ZMod 2) : sgnR R t = 1 ↔ t =
 
 theorem map_sgnR {S : Type*} [CommRing S] (f : R →+* S) (t : ZMod 2) :
     f (sgnR R t) = sgnR S t := by
-  rcases zmod2_cases t with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
   · simp
   · simp
 
@@ -82,7 +80,7 @@ theorem spm_apply_mem (σ : ι → ι) (ε : ι → ZMod 2) (i j : ι) :
     spm R σ ε i j = 0 ∨ spm R σ ε i j = 1 ∨ spm R σ ε i j = -1 := by
   rw [spm_apply]
   split_ifs
-  · rcases zmod2_cases (ε i) with h | h <;> rw [h] <;> simp
+  · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ε i) with h | h <;> rw [h] <;> simp
   · exact Or.inl rfl
 
 theorem map_spm {S : Type*} [CommRing S] (f : R →+* S) (σ : ι → ι) (ε : ι → ZMod 2) :

@@ -29,7 +29,7 @@ theorem exists_lift_tH_commute_sigma1Nine_mul_inv {σ₂ : ↥(H z)} (hσ₂ : o
     rw [map_mul, map_inv, qH_sigma1Nine, hq₂]
     apply Subtype.ext
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact (Commute.mul_right t_commute_sigma1 (Commute.inv_right t_commute_sigma2)).eq
+    exact (Commute.mul_right CertificateChecks.Parrott946.Alg.t_commute_sigma1 (Commute.inv_right CertificateChecks.Parrott946.Alg.t_commute_sigma2)).eq
   obtain ⟨s, hs, hsσ⟩ := exists_lift_centralizer D hσ3 hg
   refine ⟨s, ?_, hsσ⟩
   rw [J_mem_iff D, map_mul, map_inv, qH_tH, hs, inv_mul_cancel]
@@ -136,13 +136,13 @@ theorem exists_lift_tH_commute_sigma_centralizes_J0 (h : Tim79a.ParrottHyp z)
     rw [map_mul, hqi]
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
-    exact alpha2_sq
+    exact CertificateChecks.Parrott946.Alg.alpha2_sq
   have hg : qH D (i * i) * qH D (sigma1Nine (z := z) D * σ₂⁻¹) =
       qH D (sigma1Nine (z := z) D * σ₂⁻¹) * qH D (i * i) := by
     rw [hqi2, map_mul, map_inv, qH_sigma1Nine, hq₂]
     apply Subtype.ext
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact (Commute.mul_right t_commute_sigma1 (Commute.inv_right t_commute_sigma2)).eq
+    exact (Commute.mul_right CertificateChecks.Parrott946.Alg.t_commute_sigma1 (Commute.inv_right CertificateChecks.Parrott946.Alg.t_commute_sigma2)).eq
   obtain ⟨s, hsK, hsq, hsσ⟩ := exists_lift_centralizer_of_le D hσ3 hrK hKJ hi2K hg
   refine ⟨s, ?_, hsσ, ?_⟩
   · rw [J_mem_iff D, map_mul, map_inv, qH_tH, hsq, hqi2, inv_mul_cancel]

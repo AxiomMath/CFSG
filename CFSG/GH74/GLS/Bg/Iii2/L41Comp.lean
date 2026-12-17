@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1RigDiag3
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,27 +13,6 @@ open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin CFSG.ComponentClassificat
 open scoped commutatorElement
 
 section Commutator
-
-theorem commutator_sup_right_eq_bot {H : Type*} [Group H] {A B₁ B₂ : Subgroup H}
-    (h1 : ⁅A, B₁⁆ = ⊥) (h2 : ⁅A, B₂⁆ = ⊥) : ⁅A, B₁ ⊔ B₂⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h1 h2 ⊢
-  intro a ha
-  have hB1 : B₁ ≤ Subgroup.centralizer ({a} : Set H) := fun b hb =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp (h1 ha) b hb)
-  have hB2 : B₂ ≤ Subgroup.centralizer ({a} : Set H) := fun b hb =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp (h2 ha) b hb)
-  have hsup := sup_le hB1 hB2
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hsup hb)
-
-theorem commutator_sup_sup_eq_bot {H : Type*} [Group H] {A₁ A₂ B₁ B₂ : Subgroup H}
-    (h11 : ⁅A₁, B₁⁆ = ⊥) (h12 : ⁅A₁, B₂⁆ = ⊥) (h21 : ⁅A₂, B₁⁆ = ⊥) (h22 : ⁅A₂, B₂⁆ = ⊥) :
-    ⁅A₁ ⊔ A₂, B₁ ⊔ B₂⁆ = ⊥ := by
-  have e1 := commutator_sup_right_eq_bot h11 h12
-  have e2 := commutator_sup_right_eq_bot h21 h22
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at e1 e2 ⊢
-  exact sup_le e1 e2
 
 end Commutator
 
@@ -175,7 +155,7 @@ theorem isPCompIn_pumpUp_of_common {s a b : G} {A B Θ : Subgroup G}
   have hΛB2 := isTwoComponent_centralizer_mk hΛB.pcW hbs
   obtain ⟨hΛAE, -⟩ := pumpupY_structure haA hΛAC hΛA2 |> fun h => (⟨h.1, h.2⟩ : _ ∧ _)
   obtain ⟨hΛBE, -⟩ := pumpupY_structure hbB hΛBC hΛB2 |> fun h => (⟨h.1, h.2⟩ : _ ∧ _)
-  have hΘY : Θ ≤ Y' := (hΘA.trans (pLayerOf_le 2 _)).trans inf_le_right
+  have hΘY : Θ ≤ Y' := (hΘA.trans (Stage2.Local.P27.pLayerOf_le_P27 2 _)).trans inf_le_right
   have hbN : b ∈ normalizer (ΛA : Set G) := mem_normalizer_lam hΛA hbs hbA
   have hbΛA : ∀ x ∈ ΛA.subgroupOf Y', (⟨b, hbs⟩ : ↥Y') * x * (⟨b, hbs⟩ : ↥Y')⁻¹ ∈ ΛA.subgroupOf Y' := by
     intro x hx
@@ -218,24 +198,6 @@ section Main
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_cmap_iff' {c y : G} {K : Subgroup G} :
-    c * y * c⁻¹ ∈ normalizer (cmap c K : Set G) ↔ y ∈ normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h k
-    have := h (c * k * c⁻¹)
-    rw [mem_cmap, mem_cmap] at this
-    rwa [show c⁻¹ * (c * k * c⁻¹) * c = k by group,
-      show c⁻¹ * (c * y * c⁻¹ * (c * k * c⁻¹) * (c * y * c⁻¹)⁻¹) * c = y * k * y⁻¹ by group] at this
-  · intro h g
-    rw [mem_cmap, mem_cmap]
-    have := h (c⁻¹ * g * c)
-    rwa [show c⁻¹ * (c * y * c⁻¹ * g * (c * y * c⁻¹)⁻¹) * c = y * (c⁻¹ * g * c) * y⁻¹ by group]
-
-theorem cmap_one' (K : Subgroup G) : cmap (1 : G) K = K := by
-  ext x
-  simp
-
 @[expose] def T1 (z : G) (L : Subgroup G) : Prop :=
   ∀ (t : G) (J : Subgroup G), PumpUpLT 2 z L t J →
     z ∈ normalizer (J : Set G) ∧ Nonempty (kBar J ≃* kBar L)
@@ -251,7 +213,7 @@ theorem T1_cmap {z : G} {L : Subgroup G} (h : T1 z L) (c : G) : T1 (c * z * c⁻
   rw [show c⁻¹ * (c * z * c⁻¹) * c⁻¹⁻¹ = z by group, cmap_inv_cancel] at hlt'
   obtain ⟨hN, ⟨e⟩⟩ := h _ _ hlt'
   refine ⟨?_, ?_⟩
-  · have := (mem_normalizer_cmap_iff' (c := c) (y := z) (K := cmap c⁻¹ J)).mpr hN
+  · have := (mem_normalizer_cmap_iff (c := c) (y := z) (K := cmap c⁻¹ J)).mpr hN
     rwa [cmap_cancel] at this
   · obtain ⟨e1⟩ := nonempty_quot_cmap c⁻¹ J
     obtain ⟨e2⟩ := nonempty_quot_cmap c L
@@ -353,16 +315,6 @@ theorem eq_of_bar_eq {t : G} {X A B : Subgroup G} (hXt : X ≤ centralizer ({t} 
     intro a ha
     exact Subgroup.mem_subgroupOf.mp (this (Subgroup.mem_subgroupOf.mpr ha : (⟨a, hA.1 ha⟩ : ↥X) ∈ A.subgroupOf X))
   exact le_antisymm (key hA hB h.le) (key hB hA h.ge)
-
-theorem pPrimeCoreOf_le_of_cover {Λ K : Subgroup G} (hΛK : Λ ≤ K)
-    (hcov : ∀ k ∈ K, ∃ l ∈ Λ, ∃ o ∈ pPrimeCoreOf 2 K, k = l * o) :
-    pPrimeCoreOf 2 Λ ≤ pPrimeCoreOf 2 K := by
-  rintro _ ⟨o, ho, rfl⟩
-  have hker := ker_hatMap_eq_pPrimeCore hΛK hcov
-  have h1 : hatMap hΛK o = 1 := by
-    rw [← MonoidHom.mem_ker, hker]
-    exact ho
-  exact (hatMap_eq_one_iff hΛK o).mp h1
 
 theorem mem_cSec_of_cover {Λ K : Subgroup G} (hΛK : Λ ≤ K)
     (hcov : ∀ k ∈ K, ∃ l ∈ Λ, ∃ o ∈ pPrimeCoreOf 2 K, k = l * o) {q : G}

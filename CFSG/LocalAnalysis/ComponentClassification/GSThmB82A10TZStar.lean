@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TLayer
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpERed
 import CFSG.HardMathSupport.Dickson.ElementCaseBp.LayerMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -85,7 +87,7 @@ theorem zStarAct_eq_one_iff {H M : Subgroup X} (hMH : M ≤ H)
         rfl
       rw [zStarAct_mk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h1
       have h2 := inv_mem h1
-      rw [mul_inv_rev, inv_inv, Sol78.fusionZStar_eq_comap, mem_comap] at h2
+      rw [mul_inv_rev, inv_inv, GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at h2
       exact h2
     have hO : ∀ m : ↥M, ((m : X)⁻¹ * ((g : X) * m * (g : X)⁻¹)) ∈
         (pPrimeCore 2 ↥M).map M.subtype := by
@@ -112,46 +114,6 @@ theorem zStarAct_eq_one_iff {H M : Subgroup X} (hMH : M ≤ H)
     rw [show (o : X) = _ from hoe]
     simp only [coe_mul, coe_inv]
     group
-
-private theorem exists_mem_centralizer_mk_eq {M E : Subgroup X} (hE : IsPGroup 2 E)
-    (hEN : E ≤ normalizer (M : Set X)) (w : ↥M)
-    (hw : ∀ (e : X) (he : e ∈ E), QuotientGroup.mk' (pPrimeCore 2 ↥M)
-      (M.normalizerMonoidHom ⟨e, hEN he⟩ w) = QuotientGroup.mk' (pPrimeCore 2 ↥M) w) :
-    ∃ c : ↥M, (c : X) ∈ centralizer (E : Set X) ∧
-      QuotientGroup.mk' (pPrimeCore 2 ↥M) c = QuotientGroup.mk' (pPrimeCore 2 ↥M) w := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥M) with hρ
-  let _ := SignalizerFunctor.Helpers.conjugationAction E M hEN
-  have hsmul : ∀ (e : ↥E) (v : ↥M), e • v = M.normalizerMonoidHom ⟨e, hEN e.2⟩ v :=
-    fun _ _ => rfl
-  have hO : ∀ (e : ↥E) (o : ↥M), o ∈ pPrimeCore 2 ↥M →
-      M.normalizerMonoidHom ⟨e, hEN e.2⟩ o ∈ pPrimeCore 2 ↥M := by
-    intro e o ho
-    rw [← pPrimeCore_map_iso 2 (M.normalizerMonoidHom ⟨e, hEN e.2⟩)]
-    exact mem_map_of_mem _ ho
-  let fibre : SubMulAction E ↥M := ⟨{v | ρ v = ρ w}, by
-    intro e v hv
-    change ρ (e • v) = ρ w
-    rw [hsmul, ← hw e e.2]
-    change ρ v = ρ w at hv
-    rw [hρ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hv ⊢
-    rw [← map_inv, ← map_mul]
-    exact hO e _ hv⟩
-  have hfibre : Nat.card fibre = Nat.card (pPrimeCore 2 ↥M) := by
-    have heq : {v : ↥M | ρ v = ρ w} = ρ ⁻¹' {ρ w} := by
-      ext v
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
-    rw [← QuotientGroup.ker_mk' (pPrimeCore 2 ↥M)]
-    exact (Nat.card_congr (Set.equivOfEq heq)).trans (Nat.card_congr (ρ.fiberEquivKer w))
-  have hnd : ¬ 2 ∣ Nat.card fibre := by
-    rw [hfibre]
-    exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
-  obtain ⟨c, hc⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card fibre hnd
-  refine ⟨c.val, mem_centralizer_iff.mpr fun e he => ?_, c.2⟩
-  have h1 := congrArg (fun v : fibre => ((v.val : ↥M) : X)) (hc ⟨e, he⟩)
-  change e * c.val * e⁻¹ = c.val at h1
-  exact mul_inv_eq_iff_eq_mul.mp h1
 
 theorem isPComponent_imgZ {H M E T : Subgroup X} (hMH : M ≤ H)
     (_hM : IsPComponent 2 (M.subgroupOf H)) (_hEH : E ≤ H) (hEN : E ≤ normalizer (M : Set X))
@@ -191,7 +153,7 @@ theorem isPComponent_imgZ {H M E T : Subgroup X} (hMH : M ≤ H)
     rw [mem_subgroupOf] at hy ⊢
     obtain ⟨c, hc, rfl⟩ := hy
     obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective (Open.fusionZStar ↥M) x
-    obtain ⟨c', hc', hc'w⟩ := exists_mem_centralizer_mk_eq hE hEN (m * c * m⁻¹) (by
+    obtain ⟨c', hc', hc'w⟩ := Q3Psi.psi_exists_centralizer_mk hE hEN (m * c * m⁻¹) (by
       intro e he
       rw [← hρ]
       set α := M.normalizerMonoidHom ⟨e, hEN he⟩
@@ -204,7 +166,7 @@ theorem isPComponent_imgZ {H M E T : Subgroup X} (hMH : M ≤ H)
         rw [zStarAct_mk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
           QuotientGroup.eq] at h1
         have h2 := inv_mem h1
-        rw [mul_inv_rev, inv_inv, Sol78.fusionZStar_eq_comap, mem_comap] at h2
+        rw [mul_inv_rev, inv_inv, GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at h2
         exact h2
       obtain ⟨z, hz, hαm⟩ : ∃ z, ρ z ∈ center (↥M ⧸ pPrimeCore 2 ↥M) ∧ α m = m * z :=
         ⟨m⁻¹ * α m, hz, by group⟩
@@ -232,16 +194,16 @@ theorem isPComponent_imgZ {H M E T : Subgroup X} (hMH : M ≤ H)
   have hT'img : IsPComponent 2 ((T'.map π).subgroupOf (C.map π)) := by
     have h := HardMathSupport.Dickson.ElementCaseBp.isPComponent_map_of_surjective
       (π.subgroupMap_surjective C) hT'c ?_
-    · rwa [GSThmB.OddQuot.map_subgroupOf_subgroupMap π hT'C] at h
+    · rwa [map_subgroupMap_subgroupOf π hT'C] at h
     · intro hle
-      apply not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hTCH hT)
+      apply GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hTCH hT)
       have hZ : ∀ t : ↥T, inclusion hTM t ∈ Open.fusionZStar ↥M := by
         intro t
         have h1 : (⟨inclusion hTM t, hT'C t.2⟩ : ↥C) ∈ T'.subgroupOf C := t.2
         have h2 := congrArg Subtype.val (MonoidHom.mem_ker.mp (hle h1))
         change π (inclusion hTM t) = 1 at h2
         rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-      have : Group.IsSolvable ↥(Open.fusionZStar ↥M) := isSolvable_fusionZStar ↥M
+      have : Group.IsSolvable ↥(Open.fusionZStar ↥M) := LocalAnalysis.WeakClosure81.w183b5_isSolvable_fusionZStar ↥M
       exact Group.isSolvable_of_isSolvable_injective
         (f := (inclusion hTM).codRestrict (Open.fusionZStar ↥M) hZ) fun a b hab =>
           inclusion_injective hTM (congrArg Subtype.val hab)
@@ -296,8 +258,8 @@ theorem card_imgZ_eq {H M E T : Subgroup X} (hMH : M ≤ H)
       obtain ⟨a, rfl⟩ := hφs a
       obtain ⟨b, rfl⟩ := hφs b
       rw [MonoidHom.mem_ker.mp (h ▸ mem_top a), MonoidHom.mem_ker.mp (h ▸ mem_top b)]
-    apply not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hTF hTc)
-    have h1 := isSolvable_fusionZStar ↥(imgZ M T)
+    apply GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hTF hTc)
+    have h1 := LocalAnalysis.WeakClosure81.w183b5_isSolvable_fusionZStar ↥(imgZ M T)
     rw [hZ] at h1
     exact Group.isSolvable_of_surjective
       (f := (topEquiv : ↥(⊤ : Subgroup ↥(imgZ M T)) ≃* _).toMonoidHom) topEquiv.surjective

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item152Proof
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.RankThree.Native.DerivedGenerators
 import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -71,7 +72,7 @@ theorem oTwoOddIn_le_theta {X : Subgroup G}
   set F := CFSG.oddCore (↥X ⧸ CFSG.pCore 2 ↥X) with hF
   have hFn : (F.map φ).Normal := (CFSG.oddCore_normal _).map φ hφs
   have hFodd : Odd (Nat.card (F.map φ)) :=
-    Odd.of_dvd_nat Sec10.odd_card_oddCore (Subgroup.card_map_dvd _ _)
+    Odd.of_dvd_nat SP.Local.zstar_odd_card_oddCore (Subgroup.card_map_dvd _ _)
   have hbot : F.map φ = ⊥ := by
     rcases hFn.eq_bot_or_eq_top with h | h
     · exact h
@@ -115,20 +116,6 @@ theorem inf_eq_bot_of_isPGroup {T P : Subgroup G} {p : ℕ} [Fact p.Prime] (hp2 
     orderOf_eq_one_iff] at h1
   exact h1
 
-omit [Finite G] in
-theorem card_coe_mul_eq {T P : Subgroup G} (hTP : T ⊓ P = ⊥) :
-    Nat.card ((T : Set G) * (P : Set G)) = Nat.card T * Nat.card P := by
-  rw [Subgroup.card_mul_eq_card_subgroup_mul_card_quotient P (T : Set G), mul_comm]
-  congr 1
-  rw [Nat.card_image_of_injOn]
-  · rfl
-  · intro a ha b hb hab
-    have h1 : a⁻¹ * b ∈ P := QuotientGroup.eq.mp hab
-    have h2 : a⁻¹ * b ∈ T := T.mul_mem (T.inv_mem ha) hb
-    have h3 : a⁻¹ * b ∈ T ⊓ P := ⟨h2, h1⟩
-    rw [hTP, Subgroup.mem_bot] at h3
-    exact (eq_of_inv_mul_eq_one h3)
-
 theorem exists_mem_normalizer_not_mem_theta {X T P : Subgroup G} {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hTX : T ≤ X) (hT2 : IsPGroup 2 T) (hPp : IsPGroup p P)
     (hPθ : P ≤ inSubgroup (aschbacherSolvableCore 3) X)
@@ -165,7 +152,7 @@ theorem exists_mem_normalizer_not_mem_theta {X T P : Subgroup G} {p : ℕ} [Fact
     have h3 := (Nat.factorization_le_iff_dvd hM0 hne).mpr h2 p
     have hfac2 : (2 ^ m * p ^ n).factorization p = n := by
       rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hp.ne_zero),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two,
         Nat.Prime.factorization_pow hp]
       simp [Ne.symm hp2]
     rw [hfac2] at h3

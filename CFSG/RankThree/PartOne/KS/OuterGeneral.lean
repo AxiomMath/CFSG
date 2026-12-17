@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KS.Lines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -134,7 +135,7 @@ theorem mem_of_central_of_abelian_sq {G : Type*} [Group G] [Finite G] {p : ℕ} 
   have hED : E ≤ D := fun a ha => Subgroup.subset_closure (Or.inl ha)
   have hzD : z ∈ D := Subgroup.subset_closure (Or.inr rfl)
   have hDcomm : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
-    have h := closure_le_centralizer_closure_of_forall_comm (S := (E : Set G) ∪ {z}) (by
+    have h := closure_le_centralizer_closure_of_forall_comm (s := (E : Set G) ∪ {z}) (by
       rintro a (ha | ha) b (hb | hb)
       · exact hEcomm a ha b hb
       · rw [Set.mem_singleton_iff] at hb

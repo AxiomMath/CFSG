@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rj
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight72Pair
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -208,7 +209,7 @@ theorem eight72_sp_of_pair_fixed {D : Data G} (hSg : UC6S846.SigmaStd D) (h614 :
   set O : Subgroup G := pCoreOf 2 D.M with hOdef
   have hMO : D.M ≤ normalizer (O : Set G) := by
     rw [hOdef]
-    exact Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    exact Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   set R' : Subgroup G := R₀.map (MulAut.conj c).toMonoidHom with hR'def
   have hR'M : R' ≤ D.M := by
     rw [hR'def]
@@ -303,13 +304,13 @@ theorem eight72_sp_of_pair_fixed {D : Data G} (hSg : UC6S846.SigmaStd D) (h614 :
     intro b hb
     have hfix : UC6S846.rhoL K₁ ⟨b, hBN₁ hb⟩ (QuotientGroup.mk (⟨a'₁, ha'₁K⟩ : ↥K₁)) =
         QuotientGroup.mk (⟨a'₁, ha'₁K⟩ : ↥K₁) := hBV₁ b hb _ himgV₁
-    exact UC22.uc22p22r_pCoreOf_le_of_isSubnormal h₁.1
+    exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal h₁.1
       ((UC6S846.rhoL_fix_iff K₁ ⟨b, hBN₁ hb⟩ ⟨a'₁, ha'₁K⟩).1 hfix)
   have hBA₂ : ∀ b ∈ B, b * a'₂ * b⁻¹ * a'₂⁻¹ ∈ O := by
     intro b hb
     have hfix : UC6S846.rhoL K₂ ⟨b, hBN₂ hb⟩ (QuotientGroup.mk (⟨a'₂, ha'₂K⟩ : ↥K₂)) =
         QuotientGroup.mk (⟨a'₂, ha'₂K⟩ : ↥K₂) := hBV₂ b hb _ himgV₂
-    exact UC22.uc22p22r_pCoreOf_le_of_isSubnormal h₂.1
+    exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal h₂.1
       ((UC6S846.rhoL_fix_iff K₂ ⟨b, hBN₂ hb⟩ ⟨a'₂, ha'₂K⟩).1 hfix)
   have hcommE : ∀ e ∈ E', ∀ b ∈ B, e * b * e⁻¹ * b⁻¹ ∈ O := by
     intro e he b hb
@@ -349,8 +350,8 @@ theorem eight72_sp_of_pair_fixed {D : Data G} (hSg : UC6S846.SigmaStd D) (h614 :
   have hB'el : IsElemAbelian p B' := UC6S846.isElemAbelian_of_mulEquiv eB hBel
   have hB'c : Nat.card B' = p ^ 2 := by rw [Nat.card_congr eB.toEquiv, hBc]
   have hΓ := h76p r hr E' hE'M hE'el hE'card
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hp (le_inf hB'M hB'C) hB'el hB'c))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hp (le_inf hB'M hB'C) hB'el hB'c))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hp
       (le_inf hB'M (hB'C.trans ((Subgroup.centralizer_le hXE).trans
         (Subgroup.centralizer_le_normalizer _)))) hB'el hB'c))
   exact h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R' hR'syl E' hE'Z hE'el hE'card hΓ

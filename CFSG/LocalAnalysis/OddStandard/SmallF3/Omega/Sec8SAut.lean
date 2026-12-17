@@ -14,9 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem autIn_mono_left {H K Y : Subgroup G} (h : H ≤ K) : autIn H Y ≤ autIn K Y :=
-  Subgroup.map_mono (Subgroup.subgroupOf_mono (normalizer (Y : Set G)) h)
-
 private theorem sec1011_conjAut_inv {Y : Subgroup G} {m : G}
     (hm : m ∈ normalizer (Y : Set G)) :
     sec1011_conjAut Y m⁻¹ ((normalizer (Y : Set G)).inv_mem hm) =

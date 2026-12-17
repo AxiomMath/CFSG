@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res4ProofDefs
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,25 +32,11 @@ theorem Conf1515HJ.A_le_normalizer_pCoreOf (h : Conf1515HJ A c L Y) :
 namespace Proof15Res4
 
 omit [Finite G] in
-theorem exists_mul_of_mem_sup {M O : Subgroup G} (hMO : M ≤ Subgroup.normalizer (O : Set G))
-    {y : G} (hy : y ∈ M ⊔ O) : ∃ m ∈ M, ∃ o ∈ O, y = m * o := by
-  have hy' : y ∈ ((M ⊔ O : Subgroup G) : Set G) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right M O hMO] at hy'
-  obtain ⟨m, hm, o, ho, rfl⟩ := hy'
-  exact ⟨m, hm, o, ho, rfl⟩
-
-omit [Finite G] in
 theorem conj_mul_eq {a m o : G} (ham : a * m = m * a) :
     a * (m * o) * a⁻¹ * (m * o)⁻¹ = m * (a * o * a⁻¹ * o⁻¹) * m⁻¹ := by
   have : a * m * a⁻¹ = m := by rw [ham, mul_inv_cancel_right]
   calc a * (m * o) * a⁻¹ * (m * o)⁻¹ = (a * m * a⁻¹) * (a * o * a⁻¹ * o⁻¹) * m⁻¹ := by group
     _ = m * (a * o * a⁻¹ * o⁻¹) * m⁻¹ := by rw [this]
-
-omit [Finite G] in
-theorem conj_mul_eq' (a m o : G) :
-    a * (m * o) * a⁻¹ * (m * o)⁻¹ =
-      (a * m * a⁻¹ * m⁻¹) * (m * (a * o * a⁻¹ * o⁻¹) * m⁻¹) := by
-  group
 
 theorem inf_le_pCoreOf_of_eq (hL : L = (L ⊓ Y) ⊔ CFSG.Open.pCoreOf 2 L) :
     CFSG.Open.pCoreOf 2 Y ⊓ L ≤ CFSG.Open.pCoreOf 2 L := by
@@ -119,7 +107,7 @@ theorem Conf1515HJ.c_mem_sectionCentralizer (h : Conf1515HJ A c L Y) :
   have hYLO : Y ⊓ L ≤ Subgroup.normalizer (O : Set G) :=
     inf_le_left.trans h.le_normalizer_pCoreOf
   have hy' : y ∈ (Y ⊓ L) ⊔ O := by rw [← h.eq_Y]; exact hy
-  obtain ⟨m, hm, o, ho, rfl⟩ := exists_mul_of_mem_sup hYLO hy'
+  obtain ⟨m, hm, o, ho, rfl⟩ := mem_sup_decomp hYLO hy'
   have hcm : c * m = m * c :=
     (Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer hm.2)).symm
   rw [conj_mul_eq hcm]
@@ -147,8 +135,8 @@ theorem Conf1515HJ.mem_zpowers_of_mem_sectionCentralizer (h : Conf1515HJ A c L Y
     have hLYO : L ⊓ Y ≤ Subgroup.normalizer (O : Set G) :=
       inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
     have hl' : l ∈ (L ⊓ Y) ⊔ O := by rw [← h.eq_L]; exact hl
-    obtain ⟨m, hm, o, ho, rfl⟩ := exists_mul_of_mem_sup hLYO hl'
-    rw [conj_mul_eq']
+    obtain ⟨m, hm, o, ho, rfl⟩ := mem_sup_decomp hLYO hl'
+    rw [comm_mul_eq]
     refine O.mul_mem ?_ ?_
     ·
       refine inf_le_pCoreOf_of_eq h.eq_L ⟨haY m hm.2, ?_⟩

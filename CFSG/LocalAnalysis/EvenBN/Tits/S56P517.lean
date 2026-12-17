@@ -65,10 +65,6 @@ theorem Hyp.s56_eps_Pe11_surj_Y (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G}
   obtain ⟨hyNC, -, hy3, hy1, -, -, -⟩ := hd.s56_Y_facts
   exact hd.s56_eps_Pe11_surj h49 hz (mem_inf.1 hyNC).1 hy3 hy1
 
-theorem s56_P_le_P10 (d : Data G) : d.s56P ≤ d.s56P10 := by
-  rw [s56P_def, s56P10_def]
-  exact inf_le_inf_left _ (Subgroup.centralizer_le (s56_U10_le_F d))
-
 theorem Hyp.s56_comm_t_of_eps_eq_one (hd : d.Hyp) {c : G} (h : d.s56Eps c = 1) :
     c * d.t = d.t * c := by
   have h1 := hd.s56_conj_t c

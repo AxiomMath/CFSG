@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,23 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
   CFSG.RankThree.PartOne.KCUnitaryModel
 
 open scoped MatrixGroups
-
-private theorem ggNSPosPE3_ufd {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
-    {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G}
-    (h : GGNSLocalHyp p B Bs K f n ψ) : UnitaryFieldData 2 f K where
-  prime := Nat.prime_two
-  one_le := by
-    by_contra hf
-    have hf0 : f = 0 := by omega
-    subst hf0
-    have hdiv : p ∣ 2 := by simpa using h.dvd
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdiv
-    have hge : 2 ≤ p := h.prime.two_le
-    exact h.odd (by omega)
-  card := by
-    rw [h.card, ← pow_mul]
-    congr 1
-    ring
 
 private lemma ggNSPosPE3_bar_eq {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (h : UnitaryFieldData 2 f K) :
@@ -46,22 +31,6 @@ private lemma ggNSPosPE3_mem_primeFormUnitary {K : Type} [Field K] [Finite K] [C
   have h1 := hB
   unfold ggIsUnitaryMat conjTr at h1
   rwa [hσ] at h1
-
-private lemma ggNSPosPE3_closure_commute {H : Type} [Group H] {S : Set H}
-    (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S :=
-    (Subgroup.closure_le _).mpr (fun x hx =>
-      (Subgroup.mem_centralizer_iff).mpr (fun y hy => (hS x hx y hy).symm))
-  intro x hx y hy
-  have hy' := (Subgroup.mem_centralizer_iff).mp (h1 hy)
-  have h3 : Subgroup.closure S ≤ Subgroup.centralizer ({y} : Set H) :=
-    (Subgroup.closure_le _).mpr (fun w hw =>
-      (Subgroup.mem_centralizer_iff).mpr (fun v hv => by
-        rw [Set.mem_singleton_iff] at hv
-        subst hv
-        exact (hy' w hw).symm))
-  exact ((Subgroup.mem_centralizer_iff).mp (h3 hx) y (Set.mem_singleton y)).symm
 
 private lemma ggNSPosPE3_closure_pow {H : Type} [Group H] {S : Set H} {m : ℕ}
     (hcomm : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x)
@@ -122,7 +91,7 @@ theorem ggNSPosPE3_orthonormal_diag {G : Type} [Group G] [Finite G] {p : ℕ} {B
     simpa using hpow b
   let Gsub : Subgroup Q := Subgroup.closure S
   have hcommG : ∀ x ∈ Gsub, ∀ y ∈ Gsub, x * y = y * x :=
-    ggNSPosPE3_closure_commute hcommS
+    GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcommS
   have hpowG : ∀ x ∈ Gsub, x ^ p = 1 :=
     ggNSPosPE3_closure_pow hcommG hpowS
   obtain ⟨P, hPdiag⟩ :=

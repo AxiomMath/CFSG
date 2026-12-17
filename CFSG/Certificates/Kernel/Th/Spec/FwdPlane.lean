@@ -31,13 +31,10 @@ private theorem w1N_ne_zero : w1N ≠ 0 := by decide
 
 private theorem w2N_ne_zero : w2N ≠ 0 := by decide
 
-private theorem orB_eq_or (a b : Bool) : orB a b = (a || b) := by
-  cases a <;> rfl
-
 private theorem inW_iff (x w1 w2 : ℕ) :
     inW x w1 w2 = true ↔ x = w1 ∨ x = w2 ∨ x = w1 ^^^ w2 := by
   change orB (Nat.beq x w1) (orB (Nat.beq x w2) (Nat.beq x (w1 ^^^ w2))) = true ↔ _
-  rw [orB_eq_or, orB_eq_or, Bool.or_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq]
+  rw [orB_eq_th, orB_eq_th, Bool.or_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq]
 
 private theorem toRow_pkVec_ne_zero {x : ℕ} (hx : x < 2 ^ 248) (hx0 : x ≠ 0) :
     toRow (pkVec x) ≠ 0 := by

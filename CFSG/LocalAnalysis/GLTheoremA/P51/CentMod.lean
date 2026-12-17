@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma48
 public import CFSG.HardMathSupport.Solomon.Coordinator.AlphaFunctor
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -25,7 +26,7 @@ theorem commutator_le_centModSubgroup_of_coprime {p : ℕ} (hp : p.Prime) (hp2 :
     rw [hm, hn]
     exact Nat.Coprime.pow m n ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   have hR : ⁅⁅D, Q⁆, D⁆ = (⁅D, Q⁆ : Subgroup G) := by
-    have h1 := CFSG.HardMathSupport.Solomon.Coordinator.coprime_commutator_commutator_eq' hDQ hcop
+    have h1 := GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime hDQ hcop
     rw [Subgroup.commutator_comm Q D] at h1
     exact h1
   have hRD : ⁅⁅D, Q⁆, D⁆ ≤ centModSubgroup p J := by

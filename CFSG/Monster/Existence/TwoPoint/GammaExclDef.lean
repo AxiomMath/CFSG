@@ -6,6 +6,7 @@ public import CFSG.Monster.Existence.TwoPoint.GammaExclDefBase
 public import CFSG.Monster.Existence.TwoPoint.Fi23S4
 public import Certificates.Certificate16034
 public import CFSG.Monster.Existence.TwoPoint.Fi23
+import Certificates.Kernel.Fi23M.PsiBase
 
 public section
 
@@ -17,18 +18,6 @@ namespace CFSG.Monster.Existence
 open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess
 open CFSG.Sporadic.Bridge (wordProd)
 open CFSG.Sporadic.Bridge.Fi23GPL.Native (rels)
-
-theorem gx_square_mem_rels :
-    ∀ i < 10, [(i, true), (i, true)] ∈ rels :=
-  Certificates.certificate16034
-
-theorem gx_fiE_mul_self
-    {i : ℕ} (hi : i < 10) : fiE i * fiE i = 1 := by
-  have hv := gx_square_mem_rels i hi
-  have h : wordProd fiE [(i, true), (i, true)] = 1 := by
-    rw [wordProd_fiE (fiRels_lt _ hv) (fiRels_pos _ hv), fiMkW_eq_one_iff]
-    exact fiRelCheck_all _ hv
-  simpa [wordProd] using h
 
 theorem gxElem_mul_self
     (k : ℕ) : gxElem k * gxElem k = 1 := by

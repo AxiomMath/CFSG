@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.LocalQT.RankO
 public import CFSG.Certificates.Kernel.LocalQTRankQSound
+import CFSG.Init.Prelude
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -11,7 +16,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.RW CFSG.KC.LQT.RF
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BW.Cl CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2 CFSG.QuasithinUnique.Lin2.RankCert
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 @[expose] def dfsO (mul : Nat → Nat → Nat) (invs : List Nat) : Nat → Nat → List Nat → List Nat → Bool
   | 0, _, _, _ => true
@@ -26,10 +31,10 @@ theorem dfsWO_eq (mul : Nat → Nat → Nat) (invs : List Nat) :
       (allL L fun l => Nat.beq (mul c l) (mul l c))))
       (dfsWO mul invs d c (c :: L) (appK S (mapW (mul c) S)))) = _
     rw [anyL_eq, dfsO]
-    apply any_congr_mem
+    apply any_mem
     intro c _
-    have hb : Nat.blt h c = decide (h < c) := Bool.eq_iff_iff.2 (by rw [P.blt_iff, decide_eq_true_iff])
-    rw [andB_eq, andB_eq, andB_eq, hb, notB_eq, hasW_eq, allL_eq, appK_eq, mapW_eq,
+    have hb : Nat.blt h c = decide (h < c) := Bool.eq_iff_iff.2 (by rw [blt_eq_true, decide_eq_true_iff])
+    rw [Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', hb, Cov.Parse.notB_eq', hasW_eq, allL_eq, appK_eq, mapW_eq,
       dfsWO_eq mul invs d c]
     congr 3
 
@@ -221,11 +226,11 @@ theorem branchF_of_branchFO (H : MulLawsO N mul) {z d : Nat} (hz : z < N) (hz0 :
   by_contra hb
   have hb' : branchF mul invs z d c = false := Bool.eq_false_iff.2 hb
   unfold branchF at hb'
-  rw [notB_eq, Bool.not_eq_false', andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, notB_eq,
+  rw [Cov.Parse.notB_eq', Bool.not_eq_false', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true, Cov.Parse.notB_eq',
     hasW_eq, appK_eq, mapW_eq, dfsW_eq] at hb'
   obtain ⟨⟨h1, h2⟩, h3⟩ := hb'
   have hcS : c ∉ [0, z] := fun hm => by simp [hm] at h1
-  have hcz := P.beq_iff.1 h2
+  have hcz := beq_eq_true.1 h2
   have P2 := P1.ext H hcN hcS hcc (fun l hl => by rw [List.mem_singleton.1 hl]; exact hcz)
   obtain ⟨L', E, hE, hSE, hlen⟩ := SpanO.of_dfs H
     (fun c hc => ⟨((hinvs c).1 hc).1, ((hinvs c).1 hc).2.2⟩) d _ _ P2 h3
@@ -264,9 +269,9 @@ theorem branchF_of_branchFO (H : MulLawsO N mul) {z d : Nat} (hz : z < N) (hz0 :
     (by simpa using hlen)
   have hb2 := hO c' ((hinvs c').2 ⟨hc'N, hc'0, hc'c⟩)
   unfold branchFO at hb2
-  rw [appK_eq, mapW_eq, dfsWO_eq, hd, notB_eq, andB_eq, andB_eq, notB_eq, hasW_eq] at hb2
+  rw [appK_eq, mapW_eq, dfsWO_eq, hd, Cov.Parse.notB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Cov.Parse.notB_eq', hasW_eq] at hb2
   have e1 : ([0, z].contains c') = false := by simpa using hcS'
-  have e2 : Nat.beq (mul c' z) (mul z c') = true := P.beq_iff.2 hc'z
+  have e2 : Nat.beq (mul c' z) (mul z c') = true := beq_eq_true.2 hc'z
   rw [e1, e2] at hb2
   exact absurd hb2 (by decide)
 
@@ -287,7 +292,7 @@ theorem mulLawsO_of_rowRU {W g N : Nat} {PT CT QT UP UI : Nat → Nat} (hg : 0 <
     rw [genIdxT, findW_eq (fun _ _ => rfl)]
     exact find_getD_lt hg _
   have hand : ∀ a b : Bool, andB a b = true → a = true ∧ b = true := fun a b h => by
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at h
     exact h
   have hE : ∀ x < N, mulRQ W QT x 0 = x ∧
       (x ≠ 0 → fieldT W UP x < x ∧ fieldT W UI x < g ∧
@@ -300,23 +305,23 @@ theorem mulLawsO_of_rowRU {W g N : Nat} {PT CT QT UP UI : Nat → Nat} (hg : 0 <
     rw [eqvRU, letRQ_eq] at h
     obtain ⟨h0, h⟩ := hand _ _ h
     obtain ⟨ht, hs⟩ := hand _ _ h
-    refine ⟨P.beq_iff.1 h0, fun hx0 => ?_, fun j hj => ?_⟩
+    refine ⟨beq_eq_true.1 h0, fun hx0 => ?_, fun j hj => ?_⟩
     · have hb : Nat.beq x 0 = false := by
         cases h : Nat.beq x 0
         · rfl
-        · exact absurd (P.beq_iff.1 h) hx0
+        · exact absurd (beq_eq_true.1 h) hx0
       rw [hb] at ht
       obtain ⟨ht1, ht⟩ := hand _ _ ht
       obtain ⟨ht2, ht3⟩ := hand _ _ ht
-      exact ⟨P.blt_iff.1 ht1, P.blt_iff.1 ht2, P.beq_iff.1 ht3⟩
+      exact ⟨blt_eq_true.1 ht1, blt_eq_true.1 ht2, beq_eq_true.1 ht3⟩
     · have h2 := allR_true hs j hj
       simp only [Nat.zero_add] at h2
       rw [letRQ_eq] at h2
       obtain ⟨h2a, h2b⟩ := hand _ _ h2
-      refine ⟨P.blt_iff.1 h2a, fun i hi => ?_⟩
+      refine ⟨blt_eq_true.1 h2a, fun i hi => ?_⟩
       have h3 := allR_true h2b i hi
       simp only [Nat.zero_add] at h3
-      exact P.beq_iff.1 h3
+      exact beq_eq_true.1 h3
   have heN : ∀ i < g, fieldT W CT i < N := by
     intro i hi
     have h := ((hE 0 hN).2.2 i hi).1
@@ -373,7 +378,7 @@ theorem mulLawsO_of_rowRU {W g N : Nat} {PT CT QT UP UI : Nat → Nat} (hg : 0 <
 theorem mem_invsB_iff {N : Nat} {mul : Nat → Nat → Nat} (c : Nat) :
     c ∈ invsB N mul ↔ c < N ∧ c ≠ 0 ∧ mul c c = 0 := by
   unfold invsB
-  rw [filterN_eq, List.mem_filter, List.mem_range, andB_eq, notB_eq, nbeq_eq, nbeq_eq]
+  rw [filterN_eq, List.mem_filter, List.mem_range, Misc.E6Std.andB_eq', Cov.Parse.notB_eq', nbeq_eq, nbeq_eq]
   simp
 
 theorem rankBQ_of_rankBO {W g N : Nat} {PT CT QT UP UI : Nat → Nat} (hg : 0 < g)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d1c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,24 +54,6 @@ private theorem charIn_of_unique_normal_elemAb {H X : Subgroup G} (hXH : X ≤ H
   show ((φ x : ↥H) : G) ∈ X
   exact hmemF
 
-omit [Finite G] in
-private theorem subgroupOf_inf_centralizer {H K : Subgroup G} (hKH : K ≤ H) :
-    (H ⊓ centralizer (K : Set G)).subgroupOf H =
-      Subgroup.centralizer ((K.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨-, hx⟩ y hy
-    apply Subtype.ext
-    exact hx (y : G) (Subgroup.mem_subgroupOf.mp hy)
-  · intro hx
-    refine ⟨x.2, ?_⟩
-    intro n hn
-    have hy : (⟨n, hKH hn⟩ : ↥H) ∈ K.subgroupOf H := Subgroup.mem_subgroupOf.mpr hn
-    have h := hx ⟨n, hKH hn⟩ hy
-    have h' := congrArg (fun z : ↥H => (z : G)) h
-    simpa using h'
-
 theorem q13d_N_char_U (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hB : Q13Bs t x₁ x₂ lam tau) :
     CharIn (ctxN tau x₁ x₂) (ctxU t tau x₁ x₂ lam) := by
@@ -87,7 +70,7 @@ theorem q13d_cent_N_char_U (h : Q13Om t L S x₁ x₂ lam rho tau om)
   have : ((ctxN tau x₁ x₂).subgroupOf (ctxU t tau x₁ x₂ lam)).Characteristic :=
     (q13d_N_char_U h hB).2
   refine ⟨inf_le_left, ?_⟩
-  rw [subgroupOf_inf_centralizer (q13d_N_le_U h)]
+  rw [s16e_twoA_cent_subgroupOf (q13d_N_le_U h)]
   exact inferInstance
 
 theorem q13d_E0_char_U (h : Q13Om t L S x₁ x₂ lam rho tau om)

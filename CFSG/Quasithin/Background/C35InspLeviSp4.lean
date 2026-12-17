@@ -17,6 +17,8 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.Walter.Cited.PSL2Small
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -38,7 +40,7 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
 theorem exists_noncomm_Q2 (hK4 : ∃ s : Finset F, s.card = 4) (j : Fin 2) :
     ∃ r x : ↥(perfectCore (Q2 F j)), blkN j r = 1 ∧ x * r ≠ r * x := by
-  obtain ⟨s, hs⟩ := H13.NQCat.exists_unit_ne_one hK4
+  obtain ⟨s, hs⟩ := exists_unit_ne_one hK4
   rcases fin_two_cases j with rfl | rfl
   · refine ⟨⟨H13.NQCat.Sp4.xA 1, H13.NQCat.Sp4.unipotent_le_perfectCore hK4 0
       (H13.NQCat.Sp4.xA_mem 1)⟩, ⟨spLevi 0 (H13.NQCat.dg2 s), spLevi_mem_perfectCore hK4 0 _⟩,
@@ -123,7 +125,7 @@ theorem levi_sp4 {A : Type} [Group A] [Finite A] {K Y : Subgroup A}
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥K) x
     exact ⟨k, hx⟩
   obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := F) 2 2
-  have hU : IsSylowTwoOf (unipotent 2 F) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hU : IsSylowTwoOf (unipotent 2 F) ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨g, hNY, hne', hns⟩ := exists_conj_normalizer hZ hpar hne hX0 φ hφker.le hφs hU
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp φ with hθ
   have hθker : θ.ker = Subgroup.center ↥K := by rw [hθ, ker_conj_comp, hφker]

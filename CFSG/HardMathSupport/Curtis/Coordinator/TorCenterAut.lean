@@ -12,9 +12,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ComponentClassificat
 
 variable {K : Type} [Field K]
 
-theorem linearAutGroup_eq_range : linearAutGroup 3 K = (conjAut 3 K).range :=
-  CFSG.LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup_eq_range
-
 theorem mem_linearAutGroup_of_three_pow {f : ℕ} (hf : 1 ≤ f) (hk : Nat.card K = 2 ^ f)
     (h3 : ¬ 3 ∣ f) {α : MulAut (projectiveSL 3 K)} {k : ℕ} (hα : α ^ 3 ^ k = 1) :
     α ∈ linearAutGroup 3 K := by
@@ -67,7 +64,7 @@ theorem exists_slConjugation_of_three_pow {f : ℕ} (hf : 1 ≤ f) (hk : Nat.car
     ∃ A : GL (Fin 3) K, β = CatalogueBHigherLinearAction.slConjugation 3 K A := by
   have hα : descendAut 3 K β ^ 3 ^ k = 1 := by rw [← map_pow, hβ, map_one]
   have hD := mem_linearAutGroup_of_three_pow hf hk h3 hα
-  rw [linearAutGroup_eq_range] at hD
+  rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hD
   obtain ⟨A, hA⟩ := hD
   exact ⟨A, RankThree.PartOne.AUTSL.descendAut_injective (by norm_num) hA.symm⟩
 

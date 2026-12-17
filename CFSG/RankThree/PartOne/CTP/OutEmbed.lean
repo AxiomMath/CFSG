@@ -10,22 +10,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 variable {H : Type*} [Group H]
 
-theorem conjNormal_injective_of_centralizer (S : Subgroup H) [S.Normal]
-    (hSc : Subgroup.centralizer (S : Set H) = ⊥) :
-    Function.Injective (MulAut.conjNormal (H := S)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  have hc : g ∈ Subgroup.centralizer (S : Set H) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have h1 := congrArg (fun φ : MulAut S => ((φ ⟨x, hx⟩ : S) : H)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  rw [hSc] at hc
-  exact hc
-
 noncomputable def outerHom (S : Subgroup H) [S.Normal] : H →* Outer ↥S :=
   (QuotientGroup.mk' (inner ↥S)).comp (MulAut.conjNormal (H := S))
 

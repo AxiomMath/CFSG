@@ -89,7 +89,7 @@ theorem toSquareBlock_mul_of_isBlockDiag {w : ι → β} {M : Matrix ι ι K} (h
     (N : Matrix ι ι K) (b : β) :
     (M * N).toSquareBlock w b = M.toSquareBlock w b * N.toSquareBlock w b := by
   ext ⟨i, hi⟩ ⟨j, hj⟩
-  simp only [toSquareBlock_def, of_apply, Matrix.mul_apply]
+  simp only [toSquareBlock_def, toBlock_apply, Matrix.mul_apply]
   rw [← Fintype.sum_subtype_add_sum_subtype (fun k => w k = b) (fun k => M i k * N k j)]
   have h0 : ∑ k : {k // ¬ w k = b}, M i k * N k j = 0 :=
     Finset.sum_eq_zero fun k _ => by
@@ -100,12 +100,12 @@ omit [Fintype ι] [DecidableEq β] in
 theorem toSquareBlock_one (w : ι → β) (b : β) :
     (1 : Matrix ι ι K).toSquareBlock w b = 1 := by
   ext ⟨i, hi⟩ ⟨j, hj⟩
-  simp only [toSquareBlock_def, of_apply, Matrix.one_apply, Subtype.ext_iff]
+  simp only [toBlock_apply, Matrix.one_apply, Subtype.ext_iff]
 
 theorem toSquareBlock_scalar (w : ι → β) (b : β) (c : K) :
     (scalar ι c).toSquareBlock w b = scalar {i // w i = b} c := by
   ext ⟨i, hi⟩ ⟨j, hj⟩
-  simp only [toSquareBlock_def, of_apply, scalar_apply, diagonal_apply, Subtype.mk.injEq]
+  simp only [toBlock_apply, scalar_apply, diagonal_apply, Subtype.mk.injEq]
 
 theorem toSquareBlock_pow_of_isBlockDiag {w : ι → β} {M : Matrix ι ι K} (hM : IsBlockDiag w M)
     (b : β) (n : ℕ) : (M ^ n).toSquareBlock w b = (M.toSquareBlock w b) ^ n := by

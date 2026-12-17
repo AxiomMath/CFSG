@@ -81,7 +81,7 @@ theorem five_le_of_dvd_fitting (h36 : QuasithinUnique.Vol2Native.A36CoreForSQTKC
   have hcore := QuasithinUnique.Vol2Native.lemma_1_2_1_four_core hloc h36 hH hK
   have hFe : Nat.card (CFSG.fittingSubgroup (↥K ⧸ CFSG.pCore 2 ↥K)) =
       Nat.card (CFSG.fittingSubgroup ↥(modO2Image H K)) := by
-    rw [← CFSG.Walter.map_fittingSubgroup_of_mulEquiv' e,
+    rw [← GorensteinWalter.map_fittingSubgroup_of_mulEquiv e,
       Subgroup.card_map_of_injective e.injective]
   rw [hFe] at hpF
   have hp4 : p ≠ 4 := by

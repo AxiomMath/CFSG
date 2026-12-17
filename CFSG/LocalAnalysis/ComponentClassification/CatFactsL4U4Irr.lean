@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Order
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,7 +24,7 @@ theorem end_eq_one_of_pow_eq_one {W : Type*} [AddCommGroup W] [Module F W]
   have hcard : ¬ s ∣ Nat.card (Module.End F W)ˣ := by
     rw [Nat.card_congr φ.toEquiv]
     exact not_dvd_card_GL hs hs2 hsq hd
-  have h1 := eq_one_of_pow_eq_one_of_not_dvd hs hcard (Units.pow_ofPowEqOne hu hs.ne_zero)
+  have h1 := eq_one_of_pow_prime hs hcard (Units.pow_ofPowEqOne hu hs.ne_zero)
   have h2 := congrArg Units.val h1
   rwa [Units.val_ofPowEqOne, Units.val_one] at h2
 

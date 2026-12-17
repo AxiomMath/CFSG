@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdBMRows
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdersB
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdersM
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

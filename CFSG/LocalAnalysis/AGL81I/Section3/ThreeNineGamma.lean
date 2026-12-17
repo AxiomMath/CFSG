@@ -57,7 +57,7 @@ theorem threeNine_not_le_gammaOver {X : Type} [Group X] [Finite X]
     have hdvd : d ∣ Nat.card (D.subgroupOf (K ⊔ D)) :=
       hDsubp.card_eq_or_dvd.resolve_left fun h => hDsubne (Subgroup.card_eq_one.mp h)
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := d) (D.subgroupOf (K ⊔ D))]
-    exact CFSG.one_le_pRank_of_dvd_card hdp hdvd
+    exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd hdp hdvd
   have hDX1 : D ≤ X₁ := (le_gammaIn_self (le_sup_right : D ≤ K ⊔ D) hDrank).trans hΓD
   have hKX1 : K ≤ X₁ :=
     hK.trans ((gammaOver_mono_right (le_sup_left : K ≤ K ⊔ D)).trans hΓE)

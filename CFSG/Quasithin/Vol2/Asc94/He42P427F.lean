@@ -3,27 +3,12 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin.A94.He42
-
-theorem p427_mem_zpowers_involution {X : Type} [Group X] {x y : X} (hx : x * x = 1) (hx1 : x ≠ 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hord : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hx) hx1
-  rw [← zpow_mod_orderOf, hord]
-  push_cast
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    simp [h]
-  · right
-    simp [h]
-
-theorem p427_pow_odd_of_involution {X : Type} [Group X] {y : X} (hy : y * y = 1) {d : ℕ}
-    (hd : Odd d) : y ^ d = y := by
-  obtain ⟨j, rfl⟩ := hd
-  rw [pow_succ, pow_mul, sq, hy, one_pow, one_mul]
 
 theorem p427_odd_orderOf_of_mem {X : Type} [Group X] [Finite X] (K : Subgroup X)
     (hK : Odd (Nat.card K)) {x : X} (hx : x ∈ K) : Odd (orderOf x) := by
@@ -80,7 +65,7 @@ theorem p427_zstar_trivial {H : Type} [Group H] [Finite H] (t0 : H) (ht0 : t0 * 
       exact Subgroup.mem_top p
     obtain ⟨y, hy, z, hz, hyz⟩ := (Subgroup.mem_sup_of_normal_left).1 hpmem
     have hyQ : (y : H) ∈ Subgroup.zpowers t0 := Subgroup.mem_subgroupOf.1 hy
-    rcases p427_mem_zpowers_involution ht0 ht1 hyQ with h1 | h2
+    rcases stepA_mem_zpowers_cases ht0 ht1 hyQ with h1 | h2
     · have hy1 : y = 1 := Subtype.ext h1
       rw [← hyz, hy1, one_mul]
       exact hz
@@ -93,7 +78,7 @@ theorem p427_zstar_trivial {H : Type} [Group H] [Finite H] (t0 : H) (ht0 : t0 * 
       have hpd : (y * z) ^ orderOf p = 1 := by
         rw [← hyz]
         exact pow_orderOf_eq_one _
-      rw [hcomm.mul_pow, p427_pow_odd_of_involution hyy hp] at hpd
+      rw [hcomm.mul_pow, pow_odd_of_mul_self hyy hp] at hpd
       have hzd : z ^ orderOf p = y := by
         calc z ^ orderOf p = y⁻¹ * (y * z ^ orderOf p) := by group
           _ = y⁻¹ := by rw [hpd, mul_one]

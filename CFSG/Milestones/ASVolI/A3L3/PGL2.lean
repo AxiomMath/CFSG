@@ -4,6 +4,12 @@ public import CFSG.Milestones.ASVolI.A3L3.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Dickson
 public import CFSG.Dihedral.GorensteinWalter.PGL2SquareRange
 public import CFSG.Milestones.ASVolI.A3OddFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -34,7 +40,7 @@ theorem burnsideA315y_card_sup {X : Type*} [Group X] [Finite X] {S B : Subgroup 
     (Nat.coprime_two_left.2 hodd).symm.pow_right k
   have h1 : Nat.card ↥(B ⊓ S) ∣ 1 := hcop.gcd_eq_one ▸ Nat.dvd_gcd hdB hdS
   have hbot : B ⊓ S = ⊥ := Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.1 h1)
-  exact burnsideA315x_card_sup hperm hbot
+  exact Quasithin.H.Tri.card_sup_eq_mul hperm hbot
 
 theorem burnsideA315y_comap_permute {G' G : Type*} [Group G'] [Group G] (f : G' →* G)
     {H K : Subgroup G} (hH : H ≤ f.range) (h : (H : Set G) * K = K * H) :
@@ -64,11 +70,6 @@ theorem burnsideA315y_comap_permute {G' G : Type*} [Group G'] [Group G] (f : G' 
     rw [map_mul, map_mul, map_inv, ← hyk']
     simpa using hk
 
-theorem burnsideA315y_card_comap {G' G : Type} [Group G'] [Group G] {f : G' →* G}
-    (hf : Function.Injective f) {H : Subgroup G} (hH : H ≤ f.range) :
-    Nat.card ↥(H.comap f) = Nat.card ↥H := by
-  rw [← Subgroup.card_map_of_injective (K := H.comap f) hf, Subgroup.map_comap_eq_self hH]
-
 theorem burnsideA315y_cyclic_comap {G' G : Type} [Group G'] [Group G] {f : G' →* G}
     (hf : Function.Injective f) {H : Subgroup G} (hH : IsCyclic ↥H) : IsCyclic ↥(H.comap f) := by
   have h1 : IsCyclic ↥((H.comap f).map f) :=
@@ -82,7 +83,7 @@ theorem burnsideA315y_inv_of_conj {Y : Type*} [Group Y] {B D : Subgroup Y}
     (hyβ : y * β * y⁻¹ = β⁻¹) :
     ∃ d ∈ D, ∀ x ∈ B, d * x * d⁻¹ = x⁻¹ := by
   have hy' : y ∈ (B : Set Y) * D := by
-    rw [← burnsideA315x_coe_sup hperm]
+    rw [← coe_sup_eq_mul_of_mul_comm hperm]
     exact hy
   obtain ⟨b, hb, d, hd, rfl⟩ := hy'
   refine ⟨d, hd, fun x hx => ?_⟩
@@ -96,10 +97,6 @@ theorem burnsideA315y_inv_of_conj {Y : Type*} [Group Y] {B D : Subgroup Y}
       _ = β⁻¹ := by group
   obtain ⟨k, rfl⟩ := hgen x hx
   rw [← conj_zpow, hdβ, inv_zpow]
-
-theorem burnsideA315y_perm4_conj_inv : ∀ σ : Equiv.Perm (Fin 4), σ ^ 3 = 1 →
-    ∃ τ : Equiv.Perm (Fin 4), τ * σ * τ⁻¹ = σ⁻¹ := by
-  decide +kernel
 
 theorem burnsideA315y_perm4_not_normal : ∀ σ : Equiv.Perm (Fin 4), σ ^ 3 = 1 → σ ≠ 1 →
     ∃ τ : Equiv.Perm (Fin 4), τ * σ * τ⁻¹ ≠ σ ∧ τ * σ * τ⁻¹ ≠ σ⁻¹ := by
@@ -121,14 +118,6 @@ theorem burnsideA315y_not_normal_of_perm4 {W : Type*} [Group W] (e : W ≃* Equi
     rwa [map_mul, map_mul, map_inv, e.apply_symm_apply] at h'
   · have h' := congrArg e h
     rwa [map_mul, map_mul, map_inv, map_inv, e.apply_symm_apply] at h'
-
-theorem burnsideA315y_dihedral_rot {z : ℕ} {x : DihedralGroup z} (hx : Odd (orderOf x)) :
-    ∃ i : ZMod z, x = DihedralGroup.r i := by
-  rcases x with i | i
-  · exact ⟨i, rfl⟩
-  · exfalso
-    rw [DihedralGroup.orderOf_sr] at hx
-    exact absurd hx (by decide)
 
 theorem burnsideA315y_dihedral_conj_rot {z : ℕ} (i : ZMod z) :
     DihedralGroup.sr 0 * DihedralGroup.r i * (DihedralGroup.sr 0)⁻¹ = (DihedralGroup.r i)⁻¹ ∧
@@ -154,7 +143,7 @@ theorem burnsideA315y_conj_of_dihedral {W : Type*} [Group W] {z : ℕ} (e : W �
     {x : W} (hx : Odd (orderOf x)) :
     (∃ w : W, w * x * w⁻¹ = x⁻¹) ∧ ∀ w : W, w * x * w⁻¹ = x ∨ w * x * w⁻¹ = x⁻¹ := by
   have hx' : Odd (orderOf (e x)) := by rwa [MulEquiv.orderOf_eq]
-  obtain ⟨i, hi⟩ := burnsideA315y_dihedral_rot hx'
+  obtain ⟨i, hi⟩ := exists_r_of_odd hx'
   obtain ⟨h1, h2⟩ := burnsideA315y_dihedral_conj_rot i
   refine ⟨⟨e.symm (DihedralGroup.sr 0), e.injective ?_⟩, fun w => ?_⟩
   · rw [map_mul, map_mul, map_inv, map_inv, e.apply_symm_apply, hi, h1]
@@ -587,21 +576,6 @@ theorem burnsideA315y_cyclic_of_comap {L G : Type} [Group L] [Group G] {ψ : L �
       ((B.comap ψ).equivMapOfInjective ψ hψ).surjective
   rwa [Subgroup.map_comap_eq_self hB] at h1
 
-theorem burnsideA315y_mod_eight {p : ℕ} (hp : Odd p) (h : ¬ 2 ^ 4 ∣ p * (p ^ 2 - 1)) :
-    p % 8 = 3 ∨ p % 8 = 5 := by
-  have h16 : p % 8 = 1 ∨ p % 8 = 7 → 16 ∣ p ^ 2 - 1 := by
-    intro hp8
-    have hsq : p ^ 2 % 16 = 1 := by
-      have h' : p % 16 = 1 ∨ p % 16 = 7 ∨ p % 16 = 9 ∨ p % 16 = 15 := by omega
-      rw [Nat.pow_mod]
-      rcases h' with h' | h' | h' | h' <;> rw [h']
-    generalize p ^ 2 = X at hsq ⊢
-    omega
-  obtain ⟨t, ht⟩ := hp
-  by_contra hcon
-  have h17 : p % 8 = 1 ∨ p % 8 = 7 := by omega
-  exact h (Dvd.dvd.mul_left (by norm_num; exact h16 h17) p)
-
 theorem burnsideA315y_sq_conj {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {B D : Subgroup (PGL2 (ZMod p))} (hB3 : Nat.card ↥B = 3) (hD2 : IsPGroup 2 ↥D)
     (hDnc : ¬ IsCyclic ↥D) {k : ℕ} (hDk : Nat.card ↥D = 2 ^ k) (hk : k = 3 ∨ k = 4)
@@ -718,7 +692,7 @@ theorem burnsideA315y_pgl2 : burnsideA315y_PGL2Statement := by
     rw [← hψr]
     exact (Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv).symm
   have ha : (Nat.card (PGL2 (ZMod p))).factorization 2 = M.factorization 2 + 1 := by
-    rw [hGM, Nat.factorization_mul (by norm_num) hM0, Finsupp.add_apply,
+    rw [hGM, Nat.factorization_mul (by norm_num) hM0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two]
     ring
   have hDc : Nat.card ↥D = 2 * 2 ^ M.factorization 2 := by
@@ -747,7 +721,7 @@ theorem burnsideA315y_pgl2 : burnsideA315y_PGL2Statement := by
     rw [← Subgroup.card_map_of_injective (K := S₀) hψ, hS₀, Subgroup.map_comap_eq, hψr, hND]
   have hS₀syl : CFSG.QuasithinUnique.IsSylowTwoOf S₀ ⊤ :=
     burnsideA315y_isSylowTwoOf_of_card hS₀c
-  have hB₀c : Nat.card ↥B₀ = Nat.card ↥B := burnsideA315y_card_comap hψ hBψ
+  have hB₀c : Nat.card ↥B₀ = Nat.card ↥B := natCard_comap_eq hψ hBψ
   have hB₀odd : Odd (Nat.card ↥B₀) := by
     rw [hB₀c]
     exact hBodd
@@ -800,7 +774,7 @@ theorem burnsideA315y_pgl2 : burnsideA315y_PGL2Statement := by
       obtain ⟨y, hy, hyβ⟩ := h3' rfl
       obtain ⟨d, hd, hdinv⟩ := burnsideA315y_inv_of_conj hperm hBab g.2 hgen hy hyβ
       refine ⟨hBcyc, Or.inr ⟨?_, hB3, d, hd, hdinv⟩⟩
-      apply burnsideA315y_mod_eight hpodd
+      apply mod_eight_of_two_part hpodd
       intro h16
       have h4 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two
         (by rw [← hG]; exact Nat.card_pos.ne')).1 h16

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,23 +17,8 @@ variable {G : Type*} [Group G]
 theorem isPGroup_pCoreOf (p : ℕ) (X : Subgroup G) : IsPGroup p (pCoreOf p X) :=
   CFSG.pCore_isPGroup.map _
 
-theorem conj_mem_pCoreOf {p : ℕ} {X : Subgroup G} {g o : G} (hg : g ∈ X)
-    (ho : o ∈ pCoreOf p X) : g * o * g⁻¹ ∈ pCoreOf p X := by
-  unfold pCoreOf at ho ⊢
-  obtain ⟨o', ho', rfl⟩ := ho
-  exact ⟨⟨g, hg⟩ * o' * ⟨g, hg⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
-
 theorem pCoreOf_le (p : ℕ) (X : Subgroup G) : pCoreOf p X ≤ X :=
   Subgroup.map_subtype_le _
-
-theorem le_pCoreOf {p : ℕ} {X N : Subgroup G} (hNX : N ≤ X)
-    (hn : ∀ x ∈ X, ∀ y ∈ N, x * y * x⁻¹ ∈ N) (hp : IsPGroup p N) : N ≤ pCoreOf p X := by
-  have hnorm : (N.subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff hNX).2 fun h k hh hk => hn k hk h hh
-  have hp' : IsPGroup p (N.subgroupOf X) := hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNX).symm
-  have hle : N.subgroupOf X ≤ CFSG.pCore p ↥X := le_sSup ⟨hnorm, hp'⟩
-  intro x hx
-  exact ⟨⟨x, hNX hx⟩, hle (show (⟨x, hNX hx⟩ : ↥X) ∈ N.subgroupOf X from hx), rfl⟩
 
 end PCoreOf
 
@@ -110,7 +96,7 @@ theorem exists_fixed_mem_of_isPGroup (h : IsLinearAction K app) {T : Subgroup G}
     have hK : 2 ∣ Nat.card K := by
       have := Fintype.ofFinite K
       rw [Nat.card_eq_fintype_card]
-      exact (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+      exact (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
     exact dvd_pow hK (Module.finrank_pos (R := K) (M := P ⧸ L')).ne'
   have h0 : (0 : P ⧸ L') ∈ MulAction.fixedPoints T (P ⧸ L') := fun t =>
     map_zero (L'.mapQ L' (r t) (hr t))
@@ -170,7 +156,7 @@ theorem eq_pCoreOf_of_section (h : IsLinearAction K app) {S N : Subgroup G} {u :
       X = L ∨ X = P)
     (hmem : ∀ g ∈ S, app g u = u → (∀ x ∈ P, app g x - x ∈ L) → g ∈ N) :
     N = pCoreOf 2 S := by
-  refine le_antisymm (le_pCoreOf hNS hNn hN) fun t ht => ?_
+  refine le_antisymm (ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hNS hNn hN) fun t ht => ?_
   have htS : t ∈ S := pCoreOf_le 2 S ht
   obtain ⟨k, hk⟩ : ∃ k : ℕ, t ^ 2 ^ k = 1 := by
     obtain ⟨k, hk⟩ := isPGroup_pCoreOf 2 S ⟨t, ht⟩

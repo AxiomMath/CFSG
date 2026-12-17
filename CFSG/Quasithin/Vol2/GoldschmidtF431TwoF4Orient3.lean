@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Defs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TS3Std
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4Base
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -20,51 +23,16 @@ section Subtype
 
 variable {G : Type*} [Group G] (Γ : Subgroup G) (x : ↥Γ)
 
-theorem map_subtype_centralizer_singleton :
-    (Subgroup.centralizer ({x} : Set ↥Γ)).map Γ.subtype =
-      Γ ⊓ Subgroup.centralizer ({(x : G)} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨g.2, congrArg Subtype.val hg⟩
-  · rintro ⟨hy, hc⟩
-    exact ⟨⟨y, hy⟩, Subtype.ext hc, rfl⟩
-
-theorem card_centralizer_subtype :
-    Nat.card ↥(Subgroup.centralizer ({x} : Set ↥Γ)) =
-      Nat.card ↥(Γ ⊓ Subgroup.centralizer ({(x : G)} : Set G)) := by
-  rw [← map_subtype_centralizer_singleton, Subgroup.card_map_of_injective Γ.subtype_injective]
-
 theorem card_commutator_centralizer_subtype :
     Nat.card ↥⁅Subgroup.centralizer ({x} : Set ↥Γ), Subgroup.centralizer ({x} : Set ↥Γ)⁆ =
       Nat.card ↥⁅Γ ⊓ Subgroup.centralizer ({(x : G)} : Set G),
         Γ ⊓ Subgroup.centralizer ({(x : G)} : Set G)⁆ := by
-  rw [← map_subtype_centralizer_singleton, ← Subgroup.map_commutator,
+  rw [← map_subtype_centralizer, ← Subgroup.map_commutator,
     Subgroup.card_map_of_injective Γ.subtype_injective]
 
 end Subtype
 
 section Generic
-
-theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem not_three_dvd_order_centralizer_z (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 12 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq := two_pow_odd_mod_three a
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · have := Nat.prime_three.dvd_of_dvd_pow h
-      omega
-    · omega
-  · have h2 : (q ^ 2 + 1) % 3 = 2 := by
-      rw [Nat.add_mod, Nat.pow_mod, hq]
-    omega
 
 theorem three_dvd_order_SL2 (a : ℕ) : 3 ∣ 2 ^ (2 * a + 1) * ((2 ^ (2 * a + 1)) ^ 2 - 1) := by
   have hq := two_pow_odd_mod_three a
@@ -73,22 +41,6 @@ theorem three_dvd_order_SL2 (a : ℕ) : 3 ∣ 2 ^ (2 * a + 1) * ((2 ^ (2 * a + 1
   have h1 : 1 ≤ (2 ^ (2 * a + 1)) ^ 2 := Nat.one_le_pow _ _ (by positivity)
   generalize (2 ^ (2 * a + 1)) ^ 2 = s at h1 h2 ⊢
   omega
-
-theorem commutator_eq_self_of_simple {G : Type*} [Group G] (R : Subgroup G) [IsSimpleGroup ↥R]
-    (hn : ∃ x y : ↥R, x * y ≠ y * x) : ⁅R, R⁆ = R := by
-  have hW : ⁅(⊤ : Subgroup ↥R), (⊤ : Subgroup ↥R)⁆ = ⊤ := by
-    rcases (Subgroup.commutator_normal (⊤ : Subgroup ↥R) ⊤).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hn
-      apply hxy
-      have hmem : ⁅x, y⁆ ∈ ⁅(⊤ : Subgroup ↥R), (⊤ : Subgroup ↥R)⁆ :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    · exact h
-  have h2 : ⁅R, R⁆ = Subgroup.map R.subtype ⁅(⊤ : Subgroup ↥R), (⊤ : Subgroup ↥R)⁆ := by
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [h2, hW, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 end Generic
 
@@ -127,7 +79,7 @@ theorem not_centralizer_zg_le (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     CFSG.QuasithinUnique.Setup.X6.large_Ree_opposite_simple_blocks_generate_rank_one_model ha hK
   have hnR := h1eq ▸ hn1
   have hnΓ : canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement ⟨1, by decide⟩) ∈
-      F4.reeGamma K a := rankOneGroupTwo_le_reeGamma hK hnR
+      F4.reeGamma K a := RankThree.PartOne.SEITZ7.rankOneGroupTwo_le_reeGamma' hK hnR
   have hnc := rankOneGroupTwo_le_centralizer ha hK 1 hnR
   have hz : ((zg hK : Gm K a) : ModGL F4.tag K) = centralZ K a 1 :=
     (invE_eq_centralZ (K := K) (a := a)).1
@@ -147,7 +99,7 @@ theorem not_centralizer_tg_le (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     CFSG.QuasithinUnique.Setup.X6.large_Ree_opposite_simple_blocks_generate_rank_one_model ha hK
   have hnR := h0eq ▸ hn0
   have hnΓ : canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement ⟨0, by decide⟩) ∈
-      F4.reeGamma K a := rankOneGroupOne_le_reeGamma hK hnR
+      F4.reeGamma K a := RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' hK hnR
   have hnc := rankOneGroupOne_le_centralizer_sylowL 1 hnR
   have ht : ((tg hK : Gm K a) : ModGL F4.tag K) = sylowL a K 1 :=
     (invE_eq_centralZ (K := K) (a := a)).2
@@ -255,11 +207,11 @@ theorem three_not_dvd_card_centralizer_zg (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ 
     ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer ({zg hK} : Set (Gm K a))) := by
   have hz : ((zg hK : Gm K a) : ModGL F4.tag K) = centralZ K a 1 :=
     (invE_eq_centralZ (K := K) (a := a)).1
-  rw [card_centralizer_subtype (F4.reeGamma K a) (zg hK), hz]
+  rw [card_centralizer_subgroup (F4.reeGamma K a) (zg hK), hz]
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hcard, -, -⟩ :=
     large_Ree_two_involution_centralizers a ha K hK
   rw [hcard]
-  exact not_three_dvd_order_centralizer_z a
+  exact not_three_dvd_card_centralizer a
 
 theorem three_dvd_card_commutator_centralizer_tg (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -271,7 +223,7 @@ theorem three_dvd_card_commutator_centralizer_tg (ha : 1 ≤ a)
   have hsimple := isSimpleGroup_rankOneGroupOne ha hK
   have : IsSimpleGroup ↥(rankOneGroupOne K a) := hsimple.1
   have hle : rankOneGroupOne K a ≤ F4.reeGamma K a ⊓ Subgroup.centralizer {sylowL a K 1} :=
-    le_inf (rankOneGroupOne_le_reeGamma hK) (rankOneGroupOne_le_centralizer_sylowL 1)
+    le_inf (RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' hK) (rankOneGroupOne_le_centralizer_sylowL 1)
   have hdvd := Subgroup.card_dvd_of_le (Subgroup.commutator_mono hle hle)
   rw [commutator_eq_self_of_simple (rankOneGroupOne K a) hsimple.2, card_rankOneGroupOne hK] at hdvd
   exact dvd_trans (three_dvd_order_SL2 a) hdvd

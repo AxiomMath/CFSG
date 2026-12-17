@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.GH74Tab.Pos
 public import CFSG.Certificates.Kernel.GH74Tab.Transport
 public import CFSG.GH74.GLS.C3.Layer2.L4ModelGen
 public import CFSG.GH74.GLS.C3.Prop121.FinPosCheckInputs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

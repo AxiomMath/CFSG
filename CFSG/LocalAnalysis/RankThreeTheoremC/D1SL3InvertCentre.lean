@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1BlockCenterFacts
 import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitParab
 import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -170,24 +173,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 
 variable {K : Type*} [Field K]
 
-theorem eq_one_of_sq_eq_one [CharP K 2] {ω : K} (h : ω ^ 2 = 1) : ω = 1 := by
-  have h1 : (ω + 1) ^ 2 = 0 := by
-    rw [CharTwo.add_sq, h, one_pow]
-    exact CharTwo.add_self_eq_zero 1
-  have h2 : ω + 1 = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp h1
-  rw [← CharTwo.neg_eq 1]
-  exact eq_neg_of_add_eq_zero_left h2
-
-theorem center_sl2_eq_bot [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hAr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr1 : r = 1 := eq_one_of_sq_eq_one (by simpa using hr)
-  rw [Subgroup.mem_bot]
-  refine Subtype.ext ?_
-  rw [← hAr, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 theorem diag2_pow_three {ω : K} (hω0 : ω ≠ 0) (hω3 : ω ^ 3 = 1) :
     Matrix.SpecialLinearGroup.diag2 ω hω0 ^ 3 = 1 := by
   refine Subtype.ext ?_
@@ -220,14 +205,14 @@ theorem lowerBlock_eq_one_of_normal [CharP K 2] {ω : K} (hω0 : ω ≠ 0) (hω3
     rw [this, map_mul, map_mul, map_inv, blockProj_blockEmb]
   have hsimple : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple'
-      ⟨ω, hω0, fun h => hω1 (eq_one_of_sq_eq_one h)⟩
+      ⟨ω, hω0, fun h => hω1 (gmb_eq_one_of_sq_eq_one h)⟩
   set π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) with hπ
   have : (N₂.map π).Normal := hnormal.map π (QuotientGroup.mk'_surjective _)
   have hker : ∀ x y : Matrix.SpecialLinearGroup (Fin 2) K, π x = π y → x = y := by
     intro x y hxy
     have : x⁻¹ * y ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) :=
       QuotientGroup.eq.mp hxy
-    rw [center_sl2_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at this
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at this
     exact this
   rcases Subgroup.Normal.eq_bot_or_eq_top (N₂.map π) with h | h
   · have hx : blockProj ⟨n, hNP hn⟩ ∈ N₂ := Subgroup.mem_map.mpr ⟨⟨n, hNP hn⟩, hn, rfl⟩
@@ -509,7 +494,7 @@ theorem false_of_inverting_block [CharP K 2] [Finite K]
       blockEmb B * n * (blockEmb B)⁻¹ ∈ N)
     (hNc : ∀ B : Matrix.SpecialLinearGroup (Fin 2) K, blockEmb B * (α (blockEmb B))⁻¹ ∈ N) :
     False := by
-  have hω2 : ω ^ 2 ≠ 1 := fun h => hω1 (eq_one_of_sq_eq_one h)
+  have hω2 : ω ^ 2 ≠ 1 := fun h => hω1 (gmb_eq_one_of_sq_eq_one h)
   set S := (blockEmb : Matrix.SpecialLinearGroup (Fin 2) K →*
     Matrix.SpecialLinearGroup (Fin 3) K).range with hS
   have hSperf : ⁅S, S⁆ = S := commutator_blockEmb_range hω0 hω2
@@ -655,7 +640,7 @@ theorem no_normal_subgroup_one [Finite K] [CharP K 2] (J V : Subgroup Y)
     rintro _ ⟨B, rfl⟩
     exact pointFixer_le_stabilizer (blockEmb_mem_pointFixer B)
   have hSperf : ⁅S, S⁆ = S :=
-    commutator_blockEmb_range hω0 (fun h => hω1 (eq_one_of_sq_eq_one h))
+    commutator_blockEmb_range hω0 (fun h => hω1 (gmb_eq_one_of_sq_eq_one h))
   set W : Subgroup Y := (S.map ψ.symm.toMonoidHom).map L.subtype with hW
   have hWJ : W ≤ J := by
     rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩

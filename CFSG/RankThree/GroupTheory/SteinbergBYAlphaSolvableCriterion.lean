@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.GroupTheory.SteinbergCDCentralizerCoreIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -62,7 +63,7 @@ theorem alpha_solvable_normal_subgroup_criterion {H : Type*} [Group H] [Finite H
     rfl
   have hnormK : ∀ b : H, Subgroup.centralizer ({b} : Set H) ≤
       Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({b} : Set H) : Subgroup H) : Set H) :=
-    fun b _ hg => mem_normalizer_inf ((Subgroup.normalizer_eq_top (H := K)).ge (Subgroup.mem_top _))
+    fun b _ hg => mem_normalizer_inf_of_mem ((Subgroup.normalizer_eq_top (H := K)).ge (Subgroup.mem_top _))
       (Subgroup.le_normalizer hg)
   have hCD := coprime_solvable_centralizer_core_intersection (B := B) (K := K) Nat.prime_two
     hBcard hKs hKp

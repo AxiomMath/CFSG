@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7Q1B
 public import CFSG.ClassicalInvolution.SmallCases.A7Q1
+import CFSG.ClassicalInvolution.Q3.Q3T7M00
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -51,8 +53,8 @@ theorem exists_twinFrameData_of_sylows (hΩ : HypOmegaGen Ω) {K K' J R₁ R₂ 
   refine ⟨g, hgQ, hJ', ht', ⟨conjSub g T₀, hTsyl, hcRT, hcR'T⟩, fun x hx y hy hx4 hy4 => ?_⟩
   have hxK : x ∈ K := hR₁.1 hx
   have hyK' : y ∈ K' := hR₂.1 hy
-  have hsqx : x * x = z := T7A.sq_eq_of_orderOf_four hz hxK hx4
-  have hsqy : y * y = z := T7A.sq_eq_of_orderOf_four hzK' hyK' hy4
+  have hsqx : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hxK hx4
+  have hsqy : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hyK' hy4
   have hcxy : x * y = y * x := hc x hx y hy
   have hxK' : x ∉ K' := not_mem_of_orderOf_four hΩ hK hK'Ω hne hx4 hxK
   have hu2 : (x * y) * (x * y) = 1 := by
@@ -136,7 +138,7 @@ theorem exists_twinFrameData_at (hΩ : HypOmegaGen Ω) {K K' J' : Subgroup G} {z
     exists_sylow_pair_of_mem hΩ hK hK'.1 hne hz hzK' hu hu2 hu1
   obtain ⟨g, hgQ, -, -, -, hfr⟩ :=
     exists_twinFrameData_of_sylows hΩ hK hz hK' hne hJ' ht' hR₁ hR₂ hc
-  obtain ⟨x, hx, y, hy, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huR
+  obtain ⟨x, hx, y, hy, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huR
   obtain ⟨hx2, hy2⟩ := sq_eq_of_mul hΩ hK hK'.1 hne hz hzK' hR₁ hR₂ hc hx hy hu2 hu1 huz
   exact ⟨g, hgQ, hfr x hx y hy (T7A.orderOf_eq_four_of_sq hz hx2)
     (T7A.orderOf_eq_four_of_sq hz hy2)⟩
@@ -145,7 +147,7 @@ theorem exists_mem_omegaOfSet_twinSet (hΩ : HypOmegaGen Ω) {K : Subgroup G} {z
     (hK : K ∈ Ω) (hz : IsUniqueInvolution K z) (hne : KPerp Ω K ≠ twinSet Ω K) :
     ∃ J ∈ omegaOfSet Ω (twinSet Ω K), J ∉ twinSet Ω K := by
   have hsub : twinSet Ω K ⊆ KPerp Ω K := fun L hL =>
-    mem_kPerp_of_twin hΩ hL.1 hK (isUniqueInvolution_of_mem_twinSet hz hL) hz
+    Q3.Q3T7M.mem_kPerp_of_twin hΩ hL.1 hK (isUniqueInvolution_of_mem_twinSet hz hL) hz
   by_contra hcon
   push Not at hcon
   refine hne (Set.Subset.antisymm (fun J hJ => ?_) hsub)

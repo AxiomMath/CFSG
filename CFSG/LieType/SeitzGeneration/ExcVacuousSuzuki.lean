@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeSuzuki
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
 public import CFSG.LieType.Simplicity.Suzuki
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.Blueprint CFSG.Open CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem suzukiModel_cat {m : ℕ} (hv : (TauCeti.LieTypeIndex.suzuki m).Valid) :
     SuzukiModel (Cat ⟨.suzuki m, hv⟩) 2 (2 * m + 1) :=
-  CFSG.SectionRank.suzukiModel_of_mulEquiv (MulEquiv.refl _)
+  EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (MulEquiv.refl _)
     (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
 
 theorem not_innerPlane_suzuki {m : ℕ}
@@ -46,7 +47,7 @@ theorem not_innerPlane_suzuki {m : ℕ}
     exact (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hcyc := CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.odd_commutative_subgroup_cyclic
     _ hodd hE₀.1 hsyl
-  have := isElementaryAbelian_of_isElemAbelian hE₀
+  have := IsElemAbelian.isElementaryAbelian hE₀
   exact IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hcard₀ hcyc
 
 theorem seitzExcAnisotropicFor_suzuki :
@@ -89,7 +90,7 @@ theorem no_plane_suzuki_three {m : ℕ}
     (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} _ 2 (2 * m + 1)
       (suzukiModel_cat hv)).1.1
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  have := isElementaryAbelian_of_isElemAbelian hE
+  have := IsElemAbelian.isElementaryAbelian hE
   exact IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hc (isCyclic_of_injective f hf)
 
 theorem seitzExcOuterNarrowForAt_suzuki_three :

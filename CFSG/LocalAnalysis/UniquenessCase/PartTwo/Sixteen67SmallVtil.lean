@@ -39,7 +39,7 @@ theorem commutator_mem_of_fixed_mod {Hh : Type} [Group Hh] [Finite Hh] {W V₀ :
   have hNorm : (V₀.subgroupOf W).Normal := by
     refine ⟨fun n hn g => ?_⟩
     have h1 : (g : Hh) * n * (g : Hh)⁻¹ = n := by
-      have := comm_of_isElemAbelian hW g.2 n.2
+      have := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW g.2 n.2
       rw [this]
       group
     have h2 : g * n * g⁻¹ = n := Subtype.ext h1
@@ -49,7 +49,7 @@ theorem commutator_mem_of_fixed_mod {Hh : Type} [Group Hh] [Finite Hh] {W V₀ :
     intro x y hx hy
     have e : x * y⁻¹ = (x⁻¹ * y)⁻¹ := by
       rw [mul_inv_rev, inv_inv]
-      exact comm_of_isElemAbelian hW hx
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW hx
         (W.inv_mem hy)
     rw [e]
     exact (V₀.inv_mem_iff).symm
@@ -161,7 +161,7 @@ theorem commutator_mem_V₀ (h : Cfg1667Ne M V₀ V W₁ W₂) {z c : G} (hzV : 
   classical
   have hV := h.elemAbelian
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    Small.comm_of_isElemAbelian hV ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV ha hb
   have hW₁V : W₁ ≤ V := h.W₁_le
   have hW₂V : W₂ ≤ V := h.W₂_le
   have hV₀V : V₀ ≤ V := h.V₀_le
@@ -240,10 +240,10 @@ theorem commutator_mem_V₀ (h : Cfg1667Ne M V₀ V W₁ W₂) {z c : G} (hzV : 
     rw [h1]
     exact V₀.inv_mem heV₀
   have hW₁all : ∀ w ∈ W₁, c * w * c⁻¹ * w⁻¹ ∈ V₀ :=
-    Small.commutator_mem_of_fixed_mod (Small.isElemAbelian_of_le hV hW₁V) h.V₀_le₁ h.card₁ hc3
+    Small.commutator_mem_of_fixed_mod (RankThreeTheoremC.a7r_isElemAbelian_of_le hV hW₁V) h.V₀_le₁ h.card₁ hc3
       hcW₁ hcV₀ ha₁ ha₁V₀ hfix₁
   have hW₂all : ∀ w ∈ W₂, c * w * c⁻¹ * w⁻¹ ∈ V₀ :=
-    Small.commutator_mem_of_fixed_mod (Small.isElemAbelian_of_le hV hW₂V) h.V₀_le₂ h.card₂ hc3
+    Small.commutator_mem_of_fixed_mod (RankThreeTheoremC.a7r_isElemAbelian_of_le hV hW₂V) h.V₀_le₂ h.card₂ hc3
       hcW₂ hcV₀ ha₂ ha₂V₀ hfix₂
   intro v hv
   obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := hdecomp v hv

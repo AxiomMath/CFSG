@@ -2,7 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2Cent
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2U42
-public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.QuotientCentralizer
+public import CFSG.RankThree.PartTwo.KFacts.K426A6
 
 public section
 
@@ -12,12 +15,6 @@ open Subgroup CFSG.Open CFSG.Certificates CFSG.Certificates.Native CFSG.RankThre
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Co2Cert
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2T
   CFSG.HardMathSupport.Dickson.I271.Co2Cent CFSG.HardMathSupport.Dickson.I271.U42Presentation
-
-theorem normal_subgroupOf_of_forall_conj {S : Type*} [Group S] {R C : Subgroup S}
-    (h : ∀ g ∈ C, ∀ r ∈ R, g * r * g⁻¹ ∈ R) : (R.subgroupOf C).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact h g g.2 x hx⟩
 
 section Shapes
 
@@ -68,7 +65,7 @@ theorem co2_centShapeRk :
     · exact ⟨⟨co2XB, hXBm⟩, rfl, Subtype.ext (by simpa using hXB3), co2Shape_XB (XBm := hXBm)⟩
   obtain ⟨c', hc'val, hc'3, hshape⟩ := hrep
   have hshape' : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (c' ^ e) :=
-    ShapeRkAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc'3 he).symm hshape
+    ShapeRkAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc'3 he).symm hshape
   have hconj := ShapeRkAt.of_equiv Nat.prime_three hGood hRk
     (MulAut.conj (⟨h, hh⟩ : ↥co2P)) hshape'
   have hk : (MulAut.conj (⟨h, hh⟩ : ↥co2P)) (c' ^ e) = k := by

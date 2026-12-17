@@ -64,7 +64,7 @@ private theorem residueAdj_rankTwoResidueConj_iff (hΔ : IsTransvectionClass Δ)
     {g : H} (hg : g ∈ rankTwoResidueGroup Δ P Q j k) (x y : ↥(rankTwoResidue Δ P Q j k)) :
     residueAdj Δ P Q j k (rankTwoResidueConj hΔ hg x) (rankTwoResidueConj hΔ hg y) ↔
       residueAdj Δ P Q j k x y :=
-  Aux.commuting_conjSub_iff g
+  ARS.commuting_conjSub_iff' g
 
 private theorem coe_iterate_rankTwoResidueConj (hΔ : IsTransvectionClass Δ) {j k : Fin r}
     {g : H} (hg : g ∈ rankTwoResidueGroup Δ P Q j k) (m : ℕ)
@@ -129,12 +129,12 @@ theorem IsMaxFrame.commute_of_forall_conjSub_eq (hΔ : IsTransvectionClass Δ)
   have hXy : conjSub X y ∈ rankTwoResidue Δ P Q j k :=
     conjSub_mem_rankTwoResidue hΔ hX (le_rankTwoResidueGroup hY hy)
   have hXg : conjSub X g⁻¹ = X := by
-    have h := Aux.conjSub_conjSub_inv X g
+    have h := RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' X g
     rwa [hg X hX] at h
   have hfix : conjSub X (g * y * g⁻¹) = conjSub X y := by
     rw [mul_assoc, conjSub_mul, conjSub_mul, hXg, hg _ hXy]
   have hX1 : conjSub X (y⁻¹ * (g * y * g⁻¹)) = X := by
-    rw [conjSub_mul, hfix, Aux.conjSub_conjSub_inv]
+    rw [conjSub_mul, hfix, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
   have h1 : y⁻¹ * (g * y * g⁻¹) = 1 :=
     hYX.eq_one_of_conjSub_eq (Y.mul_mem (Y.inv_mem hy) hy') hX1
   have h2 : g * y * g⁻¹ = y := by
@@ -321,13 +321,13 @@ theorem IsMaxFrame.eq_of_not_commuting_of_conjSub_eq (h : TransvectionHyp H Δ)
   · rw [hXPk] at hXP
     exact absurd (h.cls.root.commuting_self (hF.memP k)) hXP
   · have hQg : conjSub (Q k) g⁻¹ = Q k := by
-      have h1 := Aux.conjSub_conjSub_inv (Q k) g
+      have h1 := RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' (Q k) g
       rwa [hgQ] at h1
     have ha' : g * a * g⁻¹ ∈ P k := hgP ▸ conj_mem_conjSub g ha
     have hQa' : conjSub (Q k) (g * a * g⁻¹) = X := by
       rw [mul_assoc, conjSub_mul, conjSub_mul, hQg, haX, hXg]
     have hXa : conjSub (Q k) (a⁻¹ * (g * a * g⁻¹)) = Q k := by
-      rw [conjSub_mul, hQa', ← haX, Aux.conjSub_conjSub_inv]
+      rw [conjSub_mul, hQa', ← haX, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
     have ha'a : g * a * g⁻¹ = a := by
       have h1 : a⁻¹ * (g * a * g⁻¹) = 1 :=
         (hF.opposite k).eq_one_of_conjSub_eq ((P k).mul_mem ((P k).inv_mem ha) ha') hXa

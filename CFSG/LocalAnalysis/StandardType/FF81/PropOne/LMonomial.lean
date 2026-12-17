@@ -8,20 +8,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.Group.Basic
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 @[expose] public section
 
@@ -276,13 +275,13 @@ theorem exists_tauC {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgr
     intro i
     have hτLi' : ∀ j, τL⁻¹ * z j * τL = (z j)⁻¹ := by
       intro j
-      have h := CFSG.RankThree.PartTwo.Sec21.FF81.Lift.inv_conj_of_conj (hτL_inv j)
+      have h := inv_conj_of_conj (hτL_inv j)
       have h2 := congrArg Inv.inv h
       rw [show (τL⁻¹ * (z j)⁻¹ * τL)⁻¹ = τL⁻¹ * z j * τL by group] at h2
       simpa using h2
     have hg₁inv : ∀ j, g₁⁻¹ * z j * g₁ = z ((finRotate 3).symm j) := by
       intro j
-      have h := CFSG.RankThree.PartTwo.Sec21.FF81.Lift.inv_conj_of_conj
+      have h := inv_conj_of_conj
         (hg₁_conj ((finRotate 3).symm j))
       rwa [Equiv.apply_symm_apply] at h
     have hτLinv_inv : τL * (z (finRotate 3 i))⁻¹ * τL⁻¹ = z (finRotate 3 i) := by

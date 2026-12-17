@@ -12,7 +12,7 @@ namespace CertificateChecks.Batch89015
 
 open CFSG.KC.M24G CFSG.Quasithin.H13.AS91.M24G
 
-private theorem check_holds : Native.stmt311Check () = true := by
+public theorem check_holds : Native.stmt311Check () = true := by
   have hLU : Native.sextTrios TS.toArray 0 = DualD.LU := by
     unfold Native.sextTrios
     exact filter_range_eq_of_allIdx (f := fun r => r.contains 0) C311C.ts_length C311C.lu_ts
@@ -33,8 +33,5 @@ end CertificateChecks.Batch89015
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate89015 : CFSG.Quasithin.H13.AS91.M24G.Native.stmt311Check () = true :=
-  CertificateChecks.Batch89015.check_holds
 
 end Certificates

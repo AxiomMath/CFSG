@@ -13,36 +13,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.GH74.GLS.Stage2.OddAut (normSeq normSeq_eq_one_of_pow_eq_one exists_conj_mul_eq_of_norm_eq_one_r)
 open CFSG.ComponentClassification.UnbalancedCatalog (even_G2_exact_automorphism_normal_form)
 
-theorem fixSubgroup_conj_map {S : Type*} [Group S] (β Φ : MulAut S) :
-    fixSubgroup (β * Φ * β⁻¹) = (fixSubgroup Φ).map β.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map, mem_fixSubgroup]
-  constructor
-  · intro hx
-    refine ⟨β⁻¹ x, mem_fixSubgroup.2 ?_, by simp⟩
-    have h1 : β (Φ (β⁻¹ x)) = x := hx
-    have h2 := congrArg (⇑β⁻¹) h1
-    simpa using h2
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : Φ y = y := hy
-    show β (Φ (β⁻¹ (β y))) = β y
-    simp [hy']
-
-theorem fixSubgroup_sq {S : Type*} [Group S] (α : MulAut S) (h : α ^ 3 = 1) :
-    fixSubgroup (α ^ 2) = fixSubgroup α := by
-  ext x
-  rw [mem_fixSubgroup, mem_fixSubgroup]
-  constructor
-  · intro hx
-    have h1 : (α ^ 2) x = x := hx
-    have h2 : α = (α ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_add, h, one_mul, pow_one]
-    rw [h2, pow_two, MulAut.mul_apply, h1, h1]
-  · intro hx
-    have h1 : α x = x := hx
-    show (α ^ 2) x = x
-    rw [pow_two, MulAut.mul_apply, h1, h1]
-
 
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]

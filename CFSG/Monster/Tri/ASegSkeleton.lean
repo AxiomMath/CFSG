@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Tri.ASegShorten
 public import CFSG.Monster.GMS.TwoAGraph
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -19,21 +20,15 @@ open CFSG.Monster.GMS
 
 variable {G : Type*} [Group G]
 
-private theorem mul_self_eq_one_of_isConj {a g : G} (ha : a * a = 1) (h : IsConj a g) :
-    g * g = 1 := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  calc c * a * c⁻¹ * (c * a * c⁻¹) = c * (a * a) * c⁻¹ := by group
-    _ = 1 := by rw [ha]; group
-
 private theorem ne_one_of_isConj {a g : G} (ha1 : a ≠ 1) (h : IsConj a g) : g ≠ 1 := by
   rintro rfl
   exact ha1 (isConj_one_left.1 h)
 
 private theorem commute_of_adj {a : G} (ha : a * a = 1) {x y : ConjVert a}
     (h : (twoAGraph a).Adj x y) : (x : G) * y = y * x := by
-  have hx : (x : G) * x = 1 := mul_self_eq_one_of_isConj ha x.2
-  have hy : (y : G) * y = 1 := mul_self_eq_one_of_isConj ha y.2
-  have hxy : (x : G) * y * ((x : G) * y) = 1 := mul_self_eq_one_of_isConj ha h.2
+  have hx : (x : G) * x = 1 := mul_self_of_isConj ha x.2
+  have hy : (y : G) * y = 1 := mul_self_of_isConj ha y.2
+  have hxy : (x : G) * y * ((x : G) * y) = 1 := mul_self_of_isConj ha h.2
   have h₁ : ((x : G) * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy] at h₁
   exact h₁.symm
@@ -42,7 +37,7 @@ open scoped Classical in
 noncomputable def commStructOfGroup (a : G) (ha : a * a = 1) (ha1 : a ≠ 1) (Z : Set G)
     (Q : G → Set G) (hinv : ∀ g : G, g ≠ 1 → g * g = 1 → IsConj a g ∨ g ∈ Z) :
     CommStruct (twoAGraph a) {g : G // g * g = 1 ∧ g ≠ 1} where
-  ι x := ⟨x, mul_self_eq_one_of_isConj ha x.2, ne_one_of_isConj ha1 x.2⟩
+  ι x := ⟨x, mul_self_of_isConj ha x.2, ne_one_of_isConj ha1 x.2⟩
   cen i x := (i : G) * x = x * i
   Z := {i | (i : G) ∈ Z}
   Qs i := {x | (x : G) ∈ Q i}
@@ -52,8 +47,8 @@ noncomputable def commStructOfGroup (a : G) (ha : a * a = 1) (ha1 : a ≠ 1) (Z 
   cen_refl _ := rfl
   cen_of_adj _ _ h := commute_of_adj ha h
   adj_mid x y h := by
-    have hx : (x : G) * x = 1 := mul_self_eq_one_of_isConj ha x.2
-    have hy : (y : G) * y = 1 := mul_self_eq_one_of_isConj ha y.2
+    have hx : (x : G) * x = 1 := mul_self_of_isConj ha x.2
+    have hy : (y : G) * y = 1 := mul_self_of_isConj ha y.2
     have hc := commute_of_adj ha h
     simp only [h, ↓reduceDIte]
     refine ⟨⟨fun he => ?_, ?_⟩, ⟨fun he => ?_, ?_⟩⟩

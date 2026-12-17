@@ -104,22 +104,5 @@ theorem RankOneTwist.of_mulEquiv {K : Type u} {K' : Type v} [Group K] [Group K']
   have h4 := h T D α hT hodd hTD hDodd hαT hαD hαodd hcomm x hx'
   rw [← hα, h4]
 
-theorem inf_eq_bot_of_odd {K : Type*} [Group K] {T D : Subgroup K} (hT : IsPGroup 2 T) (hDodd : Odd (Nat.card D)) :
-    T ⊓ D = ⊥ := by
-  have hfin : Finite ↥D :=
-    Nat.finite_of_card_ne_zero (fun h0 => by rw [h0] at hDodd; exact absurd hDodd (by decide))
-  have h1 : IsPGroup 2 ↥(T ⊓ D) := hT.to_le inf_le_left
-  have hfinI : Finite ↥(T ⊓ D) := Finite.of_injective (Subgroup.inclusion (inf_le_right : T ⊓ D ≤ D))
-    (Subgroup.inclusion_injective _)
-  obtain ⟨m, hm⟩ := h1.exists_card_eq
-  have hdvd : Nat.card ↥(T ⊓ D) ∣ Nat.card D :=
-    Subgroup.card_dvd_of_le (inf_le_right : T ⊓ D ≤ D)
-  rw [hm] at hdvd
-  rcases m with _ | m
-  · exact (Subgroup.card_eq_one).mp (by simpa using hm)
-  · exfalso
-    have h2 : 2 ∣ Nat.card D := (dvd_pow_self 2 (Nat.succ_ne_zero m)).trans hdvd
-    exact (Nat.not_even_iff_odd.mpr hDodd) (even_iff_two_dvd.mpr h2)
-
 
 end CFSG.Quasithin.RonanF13

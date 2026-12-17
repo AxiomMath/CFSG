@@ -12,32 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810
 section Quasi
 variable {X : Type} [Group X] {W K S : Subgroup X} [W.Normal]
 
-theorem s0_isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hperf : Group.IsPerfect Q := ⟨h.1⟩
-  refine ⟨hperf, h.2, ?_⟩
-  by_contra hab
-  have hcomm : ∀ x y : Q ⧸ Subgroup.center Q, x * y = y * x := by
-    intro x y
-    by_contra hne
-    exact hab ⟨x, y, hne⟩
-  have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2
-  have hperf' : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
-    Group.IsPerfect.ofSurjective (G := Q) (G' := Q ⧸ Subgroup.center Q)
-      (f := QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  have hbot : _root_.commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-    rw [_root_.commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hcomm y x
-  have htop : (⊤ : Subgroup (Q ⧸ Subgroup.center Q)) = ⊥ :=
-    (Group.IsPerfect.commutator_eq_top (G := Q ⧸ Subgroup.center Q)).symm.trans hbot
-  have := hsimple.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  have hxbot : x ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) := htop ▸ Subgroup.mem_top x
-  exact hx (Subgroup.mem_bot.mp hxbot)
-
 theorem s0_quasi_aux (h : Setup28 W K S) : IsQuasisimple ↥(bar W K) := by
   have hKt : CFSG.Open.IsQuasisimple ↥(K.map (QuotientGroup.mk' (CFSG.pCore 2 X))) :=
     h.hK.2.2.2.2
@@ -73,7 +47,7 @@ theorem s0_quasi_aux (h : Setup28 W K S) : IsQuasisimple ↥(bar W K) := by
   have hinj : Function.Injective g := (MonoidHom.ker_eq_bot_iff g).1 (le_bot_iff.1 hle)
   let e : ↥(bar W K) ≃* ↥(K.map (QuotientGroup.mk' (CFSG.pCore 2 X))) :=
     MulEquiv.ofBijective g ⟨hinj, hsurj⟩
-  exact s0_isQuasisimple_of_open (CFSG.Open.IsQuasisimple.of_mulEquiv e hKt)
+  exact Quasithin.B1Red.isQuasisimple_of_open (CFSG.Open.IsQuasisimple.of_mulEquiv e hKt)
 
 end Quasi
 

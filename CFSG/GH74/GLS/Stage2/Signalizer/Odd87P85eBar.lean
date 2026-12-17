@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eSL2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eLift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,7 +27,7 @@ theorem SL2Pair.central_mem {Y : Type} [Group Y] {L₁ L₂ : Subgroup Y} (h : S
   obtain ⟨t, ht₁, ht₂, ht2, hu₁, hu₂, -⟩ := h.exists_t
   obtain ⟨r₁, hr₁, h₁⟩ := h.sl₁
   obtain ⟨t₁, -, ht₁o, -, hc₁⟩ := CFSG.GH74.Generic.S1.sl2_involution_facts hr₁ h₁
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' h.comm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hx
   have haZ : ∀ w ∈ L₁, w * a = a * w := by
     intro w hw
     have h1 := hc w (Subgroup.mem_sup_left hw)
@@ -62,15 +65,6 @@ section Bar
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-omit [Finite G] in
-theorem mem_barOf_iff {P : Subgroup G} {x : CentralizerBar z} :
-    x ∈ barOf z P ↔ ∃ (y : G) (hy : y ∈ Cen z), y ∈ P ∧ toBar z ⟨y, hy⟩ = x := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨(a : G), a.2, Subgroup.mem_subgroupOf.mp ha, rfl⟩
-  · rintro ⟨y, hy, hyP, rfl⟩
-    exact ⟨⟨y, hy⟩, Subgroup.mem_subgroupOf.mpr hyP, rfl⟩
-
 theorem toBar_inj_of_pgroup {P : Subgroup G} (hP2 : IsPGroup 2 P) {x y : G} (hxP : x ∈ P) (hyP : y ∈ P)
     (hx : x ∈ Cen z) (hy : y ∈ Cen z) (h : toBar z ⟨x, hx⟩ = toBar z ⟨y, hy⟩) : x = y := by
   have hP' : IsPGroup 2 ↥(P.subgroupOf (Cen z)) := hP2.comap_subtype
@@ -99,8 +93,6 @@ theorem orderOf_zBar (hz2 : orderOf z = 2) : orderOf (toBar z ⟨z, mem_Cen_self
     rw [Subgroup.orderOf_mk, hzo] at h1
     exact (Nat.not_even_iff_odd.mpr (odd_card_ker_toBar z)) (even_iff_two_dvd.mpr h1)
 
-theorem LBar_normal (z : G) : (LBar z).Normal := Stage1.Thm6.Prod.LBar_isNormal z
-
 theorem exists_psi {P : Subgroup G} (hP2 : IsPGroup 2 P) (hPC : P ≤ Cen z) :
     ∃ ψ : ↥P →* CentralizerBar z, Function.Injective ψ ∧
       (∀ x : ↥P, ψ x = toBar z ⟨(x : G), hPC x.2⟩) ∧ ψ.range = barOf z P := by
@@ -110,9 +102,9 @@ theorem exists_psi {P : Subgroup G} (hP2 : IsPGroup 2 P) (hPC : P ≤ Cen z) :
   · ext y
     constructor
     · rintro ⟨x, rfl⟩
-      exact mem_barOf_iff.mpr ⟨(x : G), hPC x.2, x.2, rfl⟩
+      exact Final.Thm6.SL2Bound.bar_mem_barOf_iff.mpr ⟨(x : G), hPC x.2, x.2, rfl⟩
     · intro hy
-      obtain ⟨u, hu, huP, rfl⟩ := mem_barOf_iff.mp hy
+      obtain ⟨u, hu, huP, rfl⟩ := Final.Thm6.SL2Bound.bar_mem_barOf_iff.mp hy
       exact ⟨⟨u, huP⟩, rfl⟩
 
 theorem lpair_card_le {S : Subgroup G} (hLP : LPairCtx G z S) (hSC : S ≤ Cen z)
@@ -151,7 +143,7 @@ theorem lpair_card_le {S : Subgroup G} (hLP : LPairCtx G z S) (hSC : S ≤ Cen z
     have hxT : (x : G) ∈ T := hx
     refine ⟨?_, ?_⟩
     · rw [← hrange]; exact ⟨x, rfl⟩
-    · rw [hψ]; exact mem_barOf_iff.mpr ⟨(x : G), hPC x.2, hxT.2, rfl⟩
+    · rw [hψ]; exact Final.Thm6.SL2Bound.bar_mem_barOf_iff.mpr ⟨(x : G), hPC x.2, hxT.2, rfl⟩
   calc Nat.card P = T.relIndex P * Nat.card T := hcard
     _ ≤ 4 * Nat.card T := Nat.mul_le_mul_right _ hidx
     _ ≤ 4 * Nat.card ↥(barOf z P ⊓ LBar z) := Nat.mul_le_mul_left _ hTB
@@ -166,7 +158,7 @@ theorem lpair_z_mem (hz2 : orderOf z = 2) {S : Subgroup G} (hLP : LPairCtx G z S
   obtain ⟨ψ, hinj, hψ, hrange⟩ := exists_psi hP2 hPC
   have hzb : toBar z ⟨z, mem_Cen_self z⟩ ∉ barOf z P := by
     intro hmem
-    obtain ⟨y, hy, hyP, hyz⟩ := mem_barOf_iff.mp hmem
+    obtain ⟨y, hy, hyP, hyz⟩ := Final.Thm6.SL2Bound.bar_mem_barOf_iff.mp hmem
     exact hzP (z_mem_of_toBar_eq hz2 hyP hy hyz)
   have hPb2 : IsPGroup 2 ↥(barOf z P) := by
     rw [← hrange]
@@ -175,7 +167,7 @@ theorem lpair_z_mem (hz2 : orderOf z = 2) {S : Subgroup G} (hLP : LPairCtx G z S
   have hBL : barOf z P ⊓ LBar z ≤ L₁ ⊔ L₂ := hL ▸ inf_le_right
   have htB : toBar z ⟨z, mem_Cen_self z⟩ ∉ barOf z P ⊓ LBar z := fun h => hzb h.1
   obtain ⟨xb, hxB, hx⟩ := pair_cyc_index hpair hzL (orderOf_zBar hz2) hBL hB2 htB
-  obtain ⟨u, hu, huP, hux⟩ := mem_barOf_iff.mp hxB.1
+  obtain ⟨u, hu, huP, hux⟩ := Final.Thm6.SL2Bound.bar_mem_barOf_iff.mp hxB.1
   have hord_u : orderOf (toBar z ⟨u, hu⟩) = orderOf u := by
     have h1 : ψ ⟨u, huP⟩ = toBar z ⟨u, hu⟩ := by rw [hψ]
     rw [← h1, orderOf_injective ψ hinj]
@@ -189,8 +181,8 @@ omit [Finite G] in
 theorem conj_mem_barOf {P : Subgroup G} {g : G} (hg : g ∈ Cen z) (hgP : g ∈ normalizer (P : Set G))
     {h : CentralizerBar z} (hh : h ∈ barOf z P) :
     toBar z ⟨g, hg⟩ * h * (toBar z ⟨g, hg⟩)⁻¹ ∈ barOf z P := by
-  obtain ⟨y, hy, hyP, rfl⟩ := mem_barOf_iff.mp hh
-  refine mem_barOf_iff.mpr ⟨g * y * g⁻¹, ?_, ?_, ?_⟩
+  obtain ⟨y, hy, hyP, rfl⟩ := Final.Thm6.SL2Bound.bar_mem_barOf_iff.mp hh
+  refine Final.Thm6.SL2Bound.bar_mem_barOf_iff.mpr ⟨g * y * g⁻¹, ?_, ?_, ?_⟩
   · exact (Cen z).mul_mem ((Cen z).mul_mem hg hy) ((Cen z).inv_mem hg)
   · exact (mem_normalizer_iff.mp hgP y).mp hyP
   · rw [← map_inv, ← map_mul, ← map_mul]
@@ -242,7 +234,7 @@ theorem lpair_comm_trivial {S : Subgroup G} (hLP : LPairCtx G z S) (hSC : S ≤ 
       rwa [h4] at h2
   have hW₁ : W ≤ normalizer (L₁ : Set (CentralizerBar z)) := fun g hg => (hodd g (hWodd g hg)).1
   have hW₂ : W ≤ normalizer (L₂ : Set (CentralizerBar z)) := fun g hg => (hodd g (hWodd g hg)).2
-  have hLn : (L₁ ⊔ L₂).Normal := hL ▸ LBar_normal z
+  have hLn : (L₁ ⊔ L₂).Normal := hL ▸ Local.LBar_normal z
   have hidx : (barOf z P ⊓ (L₁ ⊔ L₂)).relIndex (barOf z P) ≤ 4 := by
     have h1 := Subgroup.relIndex_mul_card (H := barOf z P ⊓ (L₁ ⊔ L₂)) (K := barOf z P)
     have h2 := lpair_card_le hLP hSC hPS hP2
@@ -276,7 +268,7 @@ theorem lpair_comm_trivial {S : Subgroup G} (hLP : LPairCtx G z S) (hSC : S ≤ 
       have : toBar z ⟨⁅x, w⁆, hcC⟩ = ⁅toBar z ⟨x, hxC⟩, wb⁆ := by
         rw [hwb, ← map_commutatorElement]; rfl
       rw [this]
-      exact Subgroup.commutator_mem_commutator (mem_barOf_iff.mpr ⟨x, hxC, hx, rfl⟩)
+      exact Subgroup.commutator_mem_commutator (Final.Thm6.SL2Bound.bar_mem_barOf_iff.mpr ⟨x, hxC, hx, rfl⟩)
         (Subgroup.mem_zpowers wb)
     rw [hkl, Subgroup.mem_bot] at hmem
     have h1 : toBar z ⟨⁅x, w⁆, hcC⟩ = toBar z ⟨1, (Cen z).one_mem⟩ := by

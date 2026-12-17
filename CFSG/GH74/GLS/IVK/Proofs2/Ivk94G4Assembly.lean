@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Pos
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Class
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -79,24 +80,6 @@ theorem prime_pow_inj {p p₀ f f₀ : ℕ} (hp : p.Prime) (hp₀ : p₀.Prime) 
   obtain ⟨h1, h2⟩ := Nat.Prime.pow_inj hp hp₀ h
   exact ⟨h1, by omega⟩
 
-
-theorem eq_three_of_lt_five {p₀ f₀ : ℕ} (hp₀ : p₀.Prime) (hp₀2 : p₀ ≠ 2) (hf₀ : 1 ≤ f₀)
-    (h : p₀ ^ f₀ < 5) : p₀ = 3 ∧ f₀ = 1 := by
-  have h1 : p₀ ≤ p₀ ^ f₀ := Nat.le_self_pow (by omega) p₀
-  have h3 : 3 ≤ p₀ := by
-    have := hp₀.two_le
-    omega
-  have hp3 : p₀ = 3 := by
-    by_contra hne
-    have h4 : p₀ = 4 := by omega
-    subst h4
-    norm_num at hp₀
-  subst hp3
-  refine ⟨rfl, ?_⟩
-  by_contra hne
-  have h2 : 2 ≤ f₀ := by omega
-  have : 3 ^ 2 ≤ 3 ^ f₀ := Nat.pow_le_pow_right (by norm_num) h2
-  omega
 
 theorem k94Class_of_leaves (h47 : IVK_4_7ab) (hL : K94Leaves)
     (hfilter : GH74FilterStmt) : K94Class := by

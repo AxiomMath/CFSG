@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPSUGraphDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -9,29 +10,29 @@ namespace CFSG.StandardType
 open CFSG.StandardType.ClassicalPosition Matrix
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
-private lemma psuLayer0a_J_mul_J (n : ℕ) (K : Type) [Field K] :
+public lemma psuLayer0a_J_mul_J (n : ℕ) (K : Type) [Field K] :
     psuJ n K * psuJ n K = (1 : Matrix (Fin n) (Fin n) K) := by
   simpa [psuJ, AutPSU.coe_gramJ] using
     (CFSG.LieType.Universal.Unitary.antidiag_mul_self (F := K) n)
 
-private lemma psuLayer0a_J_inv (n : ℕ) (K : Type) [Field K] :
+public lemma psuLayer0a_J_inv (n : ℕ) (K : Type) [Field K] :
     (psuJ n K)⁻¹ = psuJ n K := by
   exact Matrix.inv_eq_right_inv (psuLayer0a_J_mul_J n K)
 
-private lemma psuLayer0a_J_transpose (n : ℕ) (K : Type) [Field K] :
+public lemma psuLayer0a_J_transpose (n : ℕ) (K : Type) [Field K] :
     (psuJ n K)ᵀ = psuJ n K := by
   simpa [psuJ] using (AutPSU.isPrimeFormGram_gramJ (K := K) (n := n)).symm
 
-private lemma psuLayer0a_J_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) :
+public lemma psuLayer0a_J_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) :
     (psuJ n K).map h.bar = psuJ n K := by
   simpa [psuJ] using (AutPSU.isPrimeFormGram_gramJ (K := K) (n := n)).map_eq h.bar
 
-private lemma psuLayer0a_map_map_bar {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+public lemma psuLayer0a_map_map_bar {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (a : Matrix (Fin n) (Fin n) K) : (a.map h.bar).map h.bar = a := by
   rw [Matrix.map_map]
   rw [show h.bar ∘ h.bar = id from funext h.bar_bar, Matrix.map_id]
 
-private lemma psuLayer0a_dag_apply {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+public lemma psuLayer0a_dag_apply {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (a : Matrix (Fin n) (Fin n) K) :
     psuDag h a = psuJ n K * (a.map h.bar)ᵀ * psuJ n K := by
   simp only [psuDag, formAdj, psuLayer0a_J_inv]
@@ -73,7 +74,7 @@ private lemma psuLayer0a_theta_inv_eq {f n : ℕ} {K : Type} [Field K] (h : Unit
   rw [psuLayer0a_unit_coe_inv n K X]
   exact Matrix.inv_eq_right_inv hXs
 
-private lemma psuLayer0a_theta_inv_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+public lemma psuLayer0a_theta_inv_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X : GL (Fin n) K)
     (hXs : (X : Matrix (Fin n) (Fin n) K) * (X : Matrix (Fin n) (Fin n) K).map h.bar = 1) :
     (((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)).map h.bar =
@@ -182,7 +183,7 @@ theorem psuTheta_theta {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 
             ((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by noncomm_ring
     _ = a := by rw [hXs, psuLayer0a_unit_mul_inv n K X]; simp
 
-private theorem psuLayer0b_J_mul_self {n : ℕ} {K : Type} [Field K] :
+public theorem psuLayer0b_J_mul_self {n : ℕ} {K : Type} [Field K] :
     psuJ n K * psuJ n K = (1 : Matrix (Fin n) (Fin n) K) := by
   rw [psuJ, AutPSU.coe_gramJ, CFSG.LieType.Universal.Unitary.antidiag_mul_self]
 
@@ -193,16 +194,6 @@ private theorem psuLayer0b_J_inv {n : ℕ} {K : Type} [Field K] :
 private theorem psuLayer0b_J_transpose {n : ℕ} {K : Type} [Field K] :
     (psuJ n K)ᵀ = psuJ n K := by
   simpa only [psuJ] using (AutPSU.isPrimeFormGram_gramJ (K := K) (n := n)).symm
-
-private theorem psuLayer0b_J_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) :
-    (psuJ n K).map h.bar = psuJ n K := by
-  simpa only [psuJ] using
-    IsPrimeFormGram.map_eq (AutPSU.isPrimeFormGram_gramJ (K := K) (n := n)) h.bar
-
-private theorem psuLayer0b_map_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (a : Matrix (Fin n) (Fin n) K) : (a.map h.bar).map h.bar = a := by
-  ext i j
-  simp only [Matrix.map_apply, h.bar_bar]
 
 private theorem psuLayer0b_map_id {n : ℕ} {K : Type} [Field K]
     (a : Matrix (Fin n) (Fin n) K) : a.map (RingHom.id K) = a := by
@@ -227,31 +218,12 @@ private theorem psuLayer0b_X_mul_Xinv {n : ℕ} {K : Type} [Field K] (X : GL (Fi
       ((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
   rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
 
-private theorem psuLayer0b_Xinv_mul_X {n : ℕ} {K : Type} [Field K] (X : GL (Fin n) K) :
-    ((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-      (X : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-private theorem psuLayer0b_Xinv_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (X : GL (Fin n) K)
-    (hXs : (X : Matrix (Fin n) (Fin n) K) *
-      (X : Matrix (Fin n) (Fin n) K).map h.bar = 1) :
-    (((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)).map h.bar =
-      (X : Matrix (Fin n) (Fin n) K) := by
-  rw [← psuLayer0b_Xinv_eq h X hXs, psuLayer0b_map_map h]
-
-private theorem psuLayer0b_dag_eq {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (a : Matrix (Fin n) (Fin n) K) :
-    psuDag h a = psuJ n K * (a.map h.bar)ᵀ * psuJ n K := by
-  unfold psuDag formAdj
-  rw [psuLayer0b_J_inv]
-
 private theorem psuLayer0b_map_dag {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (a : Matrix (Fin n) (Fin n) K) :
     (psuDag h a).map h.bar = psuJ n K * aᵀ * psuJ n K := by
-  rw [psuLayer0b_dag_eq h a]
-  simp only [Matrix.map_mul, psuLayer0b_J_map h]
-  rw [psuLayer0b_map_transpose h.bar (a.map h.bar), psuLayer0b_map_map h]
+  rw [psuLayer0a_dag_apply h a]
+  simp only [Matrix.map_mul, psuLayer0a_J_map h]
+  rw [psuLayer0b_map_transpose h.bar (a.map h.bar), psuLayer0a_map_map_bar h]
 
 private theorem psuLayer0b_map_theta {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X : GL (Fin n) K)
@@ -260,8 +232,8 @@ private theorem psuLayer0b_map_theta {f n : ℕ} {K : Type} [Field K] (h : Unita
     (a : Matrix (Fin n) (Fin n) K) :
     (psuTheta h X a).map h.bar =
       (X : Matrix (Fin n) (Fin n) K).map h.bar * a * (X : Matrix (Fin n) (Fin n) K) := by
-  simp only [psuTheta, Matrix.map_mul, psuLayer0b_map_map h, psuLayer0b_Xinv_eq h X hXs,
-    psuLayer0b_Xinv_map h X hXs]
+  simp only [psuTheta, Matrix.map_mul, psuLayer0a_map_map_bar h, psuLayer0b_Xinv_eq h X hXs,
+    psuLayer0a_theta_inv_map h X hXs]
 
 private theorem psuLayer0b_rel {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X : GL (Fin n) K) (hX : X ∈ primeFormUnitary h (psuJ n K))
@@ -310,7 +282,7 @@ private theorem psuLayer0b_X_J {f n : ℕ} {K : Type} [Field K] (h : UnitaryFiel
           rw [Matrix.mul_assoc ((X : Matrix (Fin n) (Fin n) K)ᵀ * psuJ n K)
                 ((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
                 (X : Matrix (Fin n) (Fin n) K),
-              psuLayer0b_Xinv_mul_X X, Matrix.mul_one]
+              psuCDg2_inv_mul_self X, Matrix.mul_one]
       _ = psuJ n K * (X : Matrix (Fin n) (Fin n) K) := by rw [htrans]
   have hA : psuJ n K * (X : Matrix (Fin n) (Fin n) K)ᵀ * psuJ n K =
       (X : Matrix (Fin n) (Fin n) K) := by
@@ -343,7 +315,7 @@ theorem psuTheta_dag {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f 
   have hrhs : psuDag h (psuTheta h X a) =
       psuJ n K * ((X : Matrix (Fin n) (Fin n) K)ᵀ * aᵀ *
         (((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))ᵀ) * psuJ n K := by
-    rw [psuLayer0b_dag_eq h (psuTheta h X a), psuLayer0b_map_theta h X hXs a,
+    rw [psuLayer0a_dag_apply h (psuTheta h X a), psuLayer0b_map_theta h X hXs a,
       psuLayer0b_Xinv_eq h X hXs]
     simp only [Matrix.transpose_mul]
     noncomm_ring
@@ -411,7 +383,7 @@ theorem psuPsi_eq_adjoint {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData
           ((X : Matrix (Fin n) (Fin n) K) * psuJ n K)
         = psuJ n K * (((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
             (X : Matrix (Fin n) (Fin n) K)) * psuJ n K := by noncomm_ring
-      _ = psuJ n K * 1 * psuJ n K := by rw [psuLayer0b_Xinv_mul_X X]
+      _ = psuJ n K * 1 * psuJ n K := by rw [psuCDg2_inv_mul_self X]
       _ = 1 := by rw [Matrix.mul_one, psuLayer0b_J_mul_self]
   rw [formAdj, psuLayer0b_map_id a, hMinv]
   rw [psuLayer0b_psi_expand h X a]

@@ -57,7 +57,7 @@ theorem exists_minOver_of_node
   · intro heq
     have : ({s} : Set (WeylGroup B N)) = ∅ :=
       hBN.parabolic_injOn hJS hemptyS (heq.trans hP0.symm)
-    exact Set.singleton_ne_empty s this
+    exact (Set.singleton_nonempty s).ne_empty this
   · intro Q hBQ hQP
     obtain ⟨J, ⟨hJ, hQJ⟩, -⟩ := hBN.existsUnique_parabolic hBQ
     have hJs : J ⊆ {s} := (hBN.parabolic_le_iff hJ hJS).1 (hQJ ▸ hQP)

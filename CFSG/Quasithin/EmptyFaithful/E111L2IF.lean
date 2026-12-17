@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E111L2IE
 public import CFSG.Quasithin.EmptyFaithful.E111L2IA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.Quasithin.E2.E22N.E111L.KMI
 open CFSG.Open CFSG.Quasithin.Vol2.Ch11.SecB E111R
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_pCoreOf (K : Subgroup G) :
-    ∀ k ∈ K, ∀ n ∈ pCoreOf 2 K, k * n * k⁻¹ ∈ pCoreOf 2 K := by
-  intro k hk n hn
-  obtain ⟨n', hn', rfl⟩ := Subgroup.mem_map.1 hn
-  have hnorm := CFSG.LieType.BorelTits.pCore_normal (G := ↥K) 2
-  exact Subgroup.mem_map.2 ⟨⟨k, hk⟩ * n' * ⟨k, hk⟩⁻¹, hnorm.conj_mem n' hn' ⟨k, hk⟩, by simp⟩
 
 section Diag
 
@@ -68,7 +65,7 @@ theorem mul_self_of_mem_centralizer
     have hD'mem : D' ∈ diagFam T A S C h.diagComm := ⟨k, rfl⟩
     have hN : Subgroup.centralizer (D' : Set G) ≤ Subgroup.normalizer (D' : Set G) :=
       Subgroup.centralizer_le_normalizer _
-    obtain ⟨d, hd', c, hc, rfl⟩ := exists_mul_of_mem_sup hN (diagE_le_sup h hD'mem hyY)
+    obtain ⟨d, hd', c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hN (diagE_le_sup h hD'mem hyY)
     have hdV : d ∈ A1b.conjSub (k : G) V' := by
       rw [A1b.mem_conjSub_iff]
       have hdD : (k : G)⁻¹ * d * k ∈ diagSub S C h.diagComm := by
@@ -159,7 +156,7 @@ theorem inf_centralizer_le_pCoreOf
   have hN : K ≤
       Subgroup.normalizer ((K ⊓ Subgroup.centralizer (M : Set G) : Subgroup G) : Set G) := by
     intro k hk
-    have hkC := normalizer_le_normalizer_centralizer M (K_le_normalizer_M h hd hk)
+    have hkC := normalizer_le_normalizer_CE M (K_le_normalizer_M h hd hk)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp hkC x)]

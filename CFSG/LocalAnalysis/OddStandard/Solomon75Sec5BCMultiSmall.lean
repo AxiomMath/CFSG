@@ -18,14 +18,6 @@ section Small
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))}
 
-omit [Finite X] in
-private theorem bcdSmall_sec5Comp_map {H A : Subgroup X} (hA : Sec5Comp X n H A) (φ : X ≃* X) :
-    Sec5Comp X n (H.map φ.toMonoidHom) (A.map φ.toMonoidHom) := by
-  obtain ⟨⟨u, hu⟩, hcov⟩ := hA
-  refine ⟨⟨_, hu.map_mulEquiv φ⟩, ?_⟩
-  let ψ : ↥A ≃* ↥(A.map φ.toMonoidHom) := Subgroup.equivMapOfInjective A _ φ.injective
-  exact isDoubleCoverOfAlt_congr' (QuotientGroup.congr _ _ ψ (pPrimeCore_map_iso 2 ψ)) hcov
-
 theorem frac53_multi_le11 (h : Sec5Data X n z Z S) (hk : ¬ Sec5One X n Z) (hn : n ≤ 11) {s : X}
     (hs : IsSec5Inv X Z s) {A : Subgroup X} (hA : Sec5Comp X n (normalizer (Z : Set X)) A)
     (hsA : s ∈ normalizer (A : Set X)) (M : AhatModel X n A)
@@ -72,9 +64,9 @@ theorem frac53_multi_le11 (h : Sec5Data X n z Z S) (hk : ¬ Sec5One X n Z) (hn :
   have hφ : (normalizer ((Z.map (MulAut.conj g).toMonoidHom : Subgroup X) : Set X)) =
       (normalizer (Z : Set X)).map (MulAut.conj g).toMonoidHom := normalizer_map_mulEquiv _ Z
   have hA₁' : Sec5Comp X n (normalizer (Zs : Set X)) (A₁.map (MulAut.conj g).toMonoidHom) := by
-    rw [hZs, hφ]; exact bcdSmall_sec5Comp_map hA₁ _
+    rw [hZs, hφ]; exact sec5Comp_map hA₁ _
   have hA₂' : Sec5Comp X n (normalizer (Zs : Set X)) (A₂.map (MulAut.conj g).toMonoidHom) := by
-    rw [hZs, hφ]; exact bcdSmall_sec5Comp_map hA₂ _
+    rw [hZs, hφ]; exact sec5Comp_map hA₂ _
   have hne' : A₁.map (MulAut.conj g).toMonoidHom ≠ A₂.map (MulAut.conj g).toMonoidHom :=
     fun e => hne (Subgroup.map_injective (MulAut.conj g).injective e)
   have hk_m : ∃ B₁ B₂ : Subgroup X, Sec5Comp X n (normalizer (Zs : Set X)) B₁ ∧

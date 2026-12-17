@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalFlag
 public import CFSG.LocalAnalysis.StandardType.PhanEReduction
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -36,20 +37,6 @@ variable {K : Type} [Field K] {n : ℕ}
     intro i _
     exact absurd hj (by omega)
 
-private lemma q2cFP_finrank_span_image (b : Fin n → (Fin n → K))
-    (hb : LinearIndependent K b) (S : Finset (Fin n)) :
-    finrank K (Submodule.span K (b '' (S : Set (Fin n)))) = S.card := by
-  have hrange : Set.range (fun x : S => b x.1) = b '' (S : Set (Fin n)) := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x.1, x.2, rfl⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, rfl⟩
-  rw [← hrange, finrank_span_eq_card]
-  · exact Fintype.card_coe S
-  · exact hb.comp _ Subtype.val_injective
-
 lemma q2cFP_finrank_span_inter (b : Fin n → (Fin n → K))
     (hb : LinearIndependent K b) (S T : Finset (Fin n)) :
     finrank K ↥(Submodule.span K (b '' (S : Set (Fin n))) ⊓
@@ -61,8 +48,8 @@ lemma q2cFP_finrank_span_inter (b : Fin n → (Fin n → K))
   have hdim := Submodule.finrank_sup_add_finrank_inf_eq
     (Submodule.span K (b '' (S : Set (Fin n))))
     (Submodule.span K (b '' (T : Set (Fin n))))
-  rw [← hU, q2cFP_finrank_span_image b hb (S ∪ T),
-    q2cFP_finrank_span_image b hb S, q2cFP_finrank_span_image b hb T] at hdim
+  rw [← hU, q2cFG_finrank_span_image b hb (S ∪ T),
+    q2cFG_finrank_span_image b hb S, q2cFG_finrank_span_image b hb T] at hdim
   have hcard : (S ∪ T).card + (S ∩ T).card = S.card + T.card :=
     Finset.card_union_add_card_inter S T
   omega
@@ -439,7 +426,7 @@ private theorem q2cFP_F_eq (E F : FlagK K n) {j : ℕ} (hj : j ≤ n) :
         ↑(Finset.univ.filter fun k : Fin n => (q2cFP_sigma E F k).val < j) by
       ext k
       simp]
-    rw [q2cFP_finrank_span_image (q2cFP_b E F) (q2cFP_linIndep E F)]
+    rw [q2cFG_finrank_span_image (q2cFP_b E F) (q2cFP_linIndep E F)]
     rw [show (Finset.univ.filter fun k : Fin n => (q2cFP_sigma E F k).val < j) =
         (Finset.univ.filter fun k : Fin n => q2cFP_sigmaFun E F k < j) by
       apply Finset.filter_congr

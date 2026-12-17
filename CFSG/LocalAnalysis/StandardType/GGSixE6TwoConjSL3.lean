@@ -20,15 +20,6 @@ open CFSG.Blueprint CFSG.StandardType.GGHalf Matrix
 
 section Conj
 
-private theorem f2_eq_zero_or_one (a : F2) : a = 0 ∨ a = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    have := GaloisField.card 2 1 (by omega)
-    simpa using this
-  by_cases hz : a = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq a hz).trans (huniq 1 one_ne_zero).symm)
-
 theorem exists_conj_sl3four (J₀ : Subgroup (Matrix.SpecialLinearGroup (Fin 6) F2))
     (hq : CFSG.Assembly.IsQuasisimple ↥J₀)
     (hP : LieModel (↥J₀ ⧸ Subgroup.center ↥J₀) .PSL 3 2 2) :
@@ -90,7 +81,7 @@ theorem exists_conj_sl3four (J₀ : Subgroup (Matrix.SpecialLinearGroup (Fin 6) 
       map_add' := Φ.map_add'
       map_smul' := by
         intro a v
-        rcases f2_eq_zero_or_one a with h | h
+        rcases GGHalf.f2_eq_zero_or_one a with h | h
         · rw [h]; simp
         · rw [h]; simp }
   let c₀ : Matrix (Fin 6) (Fin 6) F2 := LinearMap.toMatrix' ΦF.toLinearMap
@@ -112,7 +103,7 @@ theorem exists_conj_sl3four (J₀ : Subgroup (Matrix.SpecialLinearGroup (Fin 6) 
       rw [← LinearMap.toMatrix'_mul, hcomp2, LinearMap.toMatrix'_one]
   have hc₀_mulVec : ∀ v : Fin 6 → F2, c₀ *ᵥ v = Φ v := by
     intro v
-    have h : Matrix.toLin' c₀ = ΦF.toLinearMap := Matrix.toLin'_toMatrix' ΦF.toLinearMap
+    have h : Matrix.toLin' c₀ = ΦF.toLinearMap := LinearMap.mulVecLin_toMatrix' ΦF.toLinearMap
     have h2 : (Matrix.toLin' c₀) v = Φ v := by
       rw [h]
       rfl
@@ -120,7 +111,7 @@ theorem exists_conj_sl3four (J₀ : Subgroup (Matrix.SpecialLinearGroup (Fin 6) 
   have hdet : c₀.det = 1 := by
     have hu : IsUnit c₀.det := (Matrix.isUnit_iff_isUnit_det c₀).mp hcunit
     have hne : c₀.det ≠ 0 := hu.ne_zero
-    rcases f2_eq_zero_or_one c₀.det with h | h
+    rcases GGHalf.f2_eq_zero_or_one c₀.det with h | h
     · exact absurd h hne
     · exact h
   let c : Matrix.SpecialLinearGroup (Fin 6) F2 := ⟨c₀, hdet⟩

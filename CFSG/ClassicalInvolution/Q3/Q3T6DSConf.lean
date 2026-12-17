@@ -42,7 +42,7 @@ theorem s_comm_t {a : G}
 theorem s_B_isElemAbelian {a : G}
     (ha : a ∈ centralizerModOdd (centralizerModOdd (S : Subgroup G) (K ⊔ K')) J)
     (ha2 : a * a = 1) : IsElemAbelian 2 (Subgroup.closure ({z, t, a} : Set G)) :=
-  isElemAbelian_closure_three d.viol.hzK.sq d.viol.hzJ.sq ha2 d.late_zt_comm
+  ConnectedA2.isElemAbelian_closure_triple d.viol.hzK.sq d.viol.hzJ.sq ha2 d.late_zt_comm
     (d.s_comm_z ha.1.1).symm (d.s_comm_t ha).symm
 
 theorem s_B_natCard (c4 : Concl20_4 S K K' J z) {a : G}

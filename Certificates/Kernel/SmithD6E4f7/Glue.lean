@@ -6,6 +6,8 @@ public import Certificates.Kernel.SmithD6Uw.Model
 public import CFSG.Certificates.Kernel.SmithD6E4f7Sound
 import all Certificates.Data.SmithD6Model
 import all Certificates.Data.SmithD6Facts
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -15,18 +17,6 @@ open CFSG.SmithD6 CFSG.KC.KeyTree CFSG.KD.SmithD6 CFSG.KD.SmithD6Stab CFSG.KD.Sm
   CFSG.KD.SmithD6E4 CFSG.GF2Type.SmithTypeE.DMod CertificateChecks.SmithD6Stab
   CertificateChecks.SmithD6Reps
 
-theorem e4_xor_cancel (x y w : Nat) : (x ^^^ w) ^^^ (y ^^^ w) = x ^^^ y := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases x.testBit i <;> cases y.testBit i <;> cases w.testBit i <;> rfl
-
-theorem e4_xor_swap (x y a b : Nat) : (x ^^^ y) ^^^ (a ^^^ b) = (x ^^^ a) ^^^ (y ^^^ b) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases x.testBit i <;> cases y.testBit i <;> cases a.testBit i <;> cases b.testBit i <;> rfl
-
 theorem e4_mf7ApAux_xor(cols : Array Nat) (a b : Nat) : ∀ n,
     mf7ApAux cols (a ^^^ b) n = mf7ApAux cols a n ^^^ mf7ApAux cols b n
   | 0 => by simp [mf7ApAux]
@@ -35,7 +25,7 @@ theorem e4_mf7ApAux_xor(cols : Array Nat) (a b : Nat) : ∀ n,
     generalize mf7ApAux cols a n = x
     generalize mf7ApAux cols b n = y
     generalize cols[n]! = w
-    cases a.testBit n <;> cases b.testBit n <;> simp [e4_xor_cancel] <;> ac_rfl
+    cases a.testBit n <;> cases b.testBit n <;> simp [CFSG.applyCols_aux_cancel] <;> ac_rfl
 
 theorem e4_applyCols_xor (cols : Array Nat) (a b : Nat) :
     applyCols cols (a ^^^ b) = applyCols cols a ^^^ applyCols cols b := by
@@ -92,7 +82,7 @@ theorem inE0_mask : ∀ c < 2 ^ 32, (applyCols (tvCols 0) c ^^^ c) &&& e4Out = 0
   intro c hc
   refine eq_of_xor_of_two_pow (F := fun c => (applyCols (tvCols 0) c ^^^ c) &&& e4Out)
     (G := fun _ => 0) (fun a b => ?_) (fun _ _ => by simp) (fun m hm => ?_) hc
-  · rw [← xor_and_distrib, e4_applyCols_xor, e4_xor_swap]
+  · rw [← CFSG.xor_and_distrib, e4_applyCols_xor, CFSG.xor_xor_xor]
   · unfold e4BasisOK at hb
     have h' := List.all_eq_true.1 hb m (List.mem_range.2 hm)
     rw [beq_iff_eq, mf7Ap_eq, ← tvCols_zero hK] at h'

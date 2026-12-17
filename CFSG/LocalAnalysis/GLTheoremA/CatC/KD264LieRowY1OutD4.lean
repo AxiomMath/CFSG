@@ -32,7 +32,7 @@ theorem kd264Y1OutD4_holds : KD264Y1OutD4 := by
     have hc : Nat.card (E.map eM.symm.toMonoidHom) = 3 ^ 4 := by
       rw [← hcard]
       exact Nat.card_congr (MulEquiv.subgroupMap eM.symm E).toEquiv.symm
-    have hrank := le_pRank_of_elemAbelian_card (by norm_num) le_top hE' hc
+    have hrank := HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (by norm_num) le_top hE' hc
     omega
   · omega
 

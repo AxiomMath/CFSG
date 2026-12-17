@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseBridge
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseFamily
 public import CFSG.CharacterTheory.Wreathed.ConditionalFirstFourierRowsCharacters
 public import CFSG.CharacterTheory.Wreathed.ConditionalFirstFourierRowsCore
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -35,10 +36,6 @@ theorem natCast_zmod_ne {m a b : ℕ} (ha : a < m) (hb : b < m) (h : a ≠ b) :
     (a : ZMod m) ≠ (b : ZMod m) := by
   rw [Ne, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
   exact h
-
-theorem natCast_zmod_ne_zero {m a : ℕ} (h0 : 0 < a) (ha : a < m) : (a : ZMod m) ≠ 0 := by
-  have h := natCast_zmod_ne ha (b := 0) (by omega) (by omega)
-  rwa [Nat.cast_zero] at h
 
 variable [DecidableEq ι]
 

@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81E7Sl2
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourCentralizer
 public import CFSG.RankThree.GF2n.Smith81.S81E7Cent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -96,7 +102,7 @@ theorem jHomAdj_slLower (e : K) :
   have hX : jHomMin (MinData.Valid.slLower K e) = e7Data_valid.xm K theta e :=
     Subtype.ext (xu_theta e).symm
   have hE : (e7Equiv (K := K)) (e7Data_valid.xm K theta e) = EPilot.pinnedElt .E7 theta e :=
-    ((e7Equiv (K := K)).symm_apply_eq.1 (e7Psi_pinnedElt' isRoot_theta e)).symm
+    ((e7Equiv (K := K)).symm_apply_eq.1 (GF2Type.SmithTypeE.E8.e7Psi_pinnedElt isRoot_theta e)).symm
   have hG : highRootSL2Hom (MinData.Valid.slLower K e) =
       CFSG.LieType.Chevalley.rootSL2 .E7 K theta (CFSG.LieType.Chevalley.uSL (-e)) := by
     unfold highRootSL2Hom
@@ -117,7 +123,7 @@ theorem jHomAdj_slUpper (a : K) :
     Subtype.ext (xu_neg_theta a).symm
   have hE : (e7Equiv (K := K)) (e7Data_valid.xm K (-theta) a) =
       EPilot.pinnedElt .E7 (-theta) a :=
-    ((e7Equiv (K := K)).symm_apply_eq.1 (e7Psi_pinnedElt' (isRoot_neg isRoot_theta) a)).symm
+    ((e7Equiv (K := K)).symm_apply_eq.1 (GF2Type.SmithTypeE.E8.e7Psi_pinnedElt (GF2Type.SmithTypeE.E8.F.isRoot_neg isRoot_theta) a)).symm
   have hG : highRootSL2Hom (MinData.Valid.slUpper K a) =
       CFSG.LieType.Chevalley.rootSL2 .E7 K theta (CFSG.LieType.Chevalley.vSL (-a)) := by
     unfold highRootSL2Hom
@@ -164,26 +170,6 @@ theorem jHomAdj_HSL (c : Kˣ) :
   rw [sl2W_mul_HSL c, mul_inv_cancel_right]
   exact CFSG.SeitzReduction.E6Pilot.rootSL2_highRoot_HSL (Or.inr (Or.inl rfl)) c⁻¹
 
-theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {H N : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ n ∈ N, Commute h n) {x : G} (hx : x ∈ H ⊔ N) :
-    ∃ h ∈ H, ∃ n ∈ N, h * n = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, N.one_mem, mul_one y⟩
-    · exact ⟨1, H.one_mem, y, hy, one_mul y⟩
-  · exact ⟨1, H.one_mem, 1, N.one_mem, mul_one 1⟩
-  · rintro _ _ _ _ ⟨h₁, hh₁, n₁, hn₁, rfl⟩ ⟨h₂, hh₂, n₂, hn₂, rfl⟩
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, n₁ * n₂, N.mul_mem hn₁ hn₂, ?_⟩
-    have hcomm : h₂ * n₁ = n₁ * h₂ := (hc h₂ hh₂ n₁ hn₁).eq
-    calc h₁ * h₂ * (n₁ * n₂) = h₁ * (h₂ * n₁) * n₂ := by simp only [mul_assoc]
-      _ = h₁ * (n₁ * h₂) * n₂ := by rw [hcomm]
-      _ = h₁ * n₁ * (h₂ * n₂) := by simp only [mul_assoc]
-  · rintro _ _ ⟨h, hh, n, hn, rfl⟩
-    refine ⟨h⁻¹, H.inv_mem hh, n⁻¹, N.inv_mem hn, ?_⟩
-    rw [mul_inv_rev]
-    exact (hc h hh n hn).inv_inv.eq
-
 omit [Finite K] [CharP K 2] in
 theorem commute_highTorusLine {s t : ModGL .E7 K} (hs : s ∈ EPilot.highTorusLine .E7 K)
     (ht : t ∈ EPilot.highTorusLine .E7 K) : Commute s t := by
@@ -210,21 +196,11 @@ theorem odd_orderOf_highTorusLine {f : ℕ} (hKc : Nat.card K = 2 ^ f)
   Odd.of_dvd_nat (CFSG.SeitzReduction.E7Pilot.odd_card_highTorusLine_E7 hKc)
     (Subgroup.orderOf_dvd_natCard _ ht)
 
-theorem exists_card_eq_two_pow : ∃ f : ℕ, Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card]; exact hn⟩
-
-theorem even_natCard_of_charP_two : Even (Nat.card K) := by
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.even_iff.2 ((FiniteField.even_card_iff_char_two (F := K)).1 (ringChar.eq K 2))
-
 theorem centralizer_nonsplit_J_Lam (hq : 4 ≤ Nat.card K) {v : (Module.End K (V K))ˣ} (hvJ : v ∈ Jgrp K)
     (hordv : orderOf v = Nat.card K + 1)
     {e : (Module.End K (V K))ˣ} (he : e ∈ EGrp K) (hcomm : e * v = v * e) :
     ∃ j ∈ Jgrp K, ∃ l ∈ Lam K, e = j * l ∧ j * v = v * j ∧ Odd (orderOf j) := by
-  have hev : Even (Nat.card K) := even_natCard_of_charP_two
+  have hev : Even (Nat.card K) := involCard_even
   have hvE : v ∈ e7Data_valid.minGroup K := Jgrp_le_E hvJ
   obtain ⟨v', hv'⟩ : ∃ x : ↥(adjointGroup .E7 K), x = (e7Equiv (K := K)) ⟨v, hvE⟩ := ⟨_, rfl⟩
   obtain ⟨e', he'⟩ : ∃ x : ↥(adjointGroup .E7 K), x = (e7Equiv (K := K)) ⟨e, he⟩ := ⟨_, rfl⟩
@@ -295,7 +271,7 @@ theorem centralizer_split_J_Lam (hq : 4 ≤ Nat.card K) {v : (Module.End K (V K)
     (hordv : orderOf v = Nat.card K - 1)
     {e : (Module.End K (V K))ˣ} (he : e ∈ EGrp K) (hcomm : e * v = v * e) :
     ∃ j ∈ Jgrp K, ∃ l ∈ Lam K, e = j * l ∧ j * v = v * j ∧ Odd (orderOf j) := by
-  obtain ⟨f, hKc⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hKc⟩ := orthMinus_card_eq_two_pow (F := K)
   rw [Jgrp_eq_range] at hvJ
   obtain ⟨m, hm⟩ := MonoidHom.mem_range.1 hvJ
   have hmord : orderOf m = Nat.card K - 1 := by
@@ -367,7 +343,7 @@ theorem centralizer_split_J_Lam (hq : 4 ≤ Nat.card K) {v : (Module.End K (V K)
       ∀ n ∈ EPilot.perpLevi .E7 K, Commute h n := fun h hh n hn =>
     (Subgroup.mem_centralizer_iff.1
       (CFSG.SeitzReduction.E7Pilot.highTorusLine_le_centralizer_perpLevi_E7 (K := K) hh) n hn).symm
-  obtain ⟨t, ht, d, hd, htd⟩ := exists_mul_of_mem_sup_of_commute hTD hcen_mem
+  obtain ⟨t, ht, d, hd, htd⟩ := exists_mul_eq_of_mem_sup_of_commute hTD hcen_mem
   have htH : (t : ModGL .E7 K) ∈ EPilot.highTorusLine .E7 K := Subgroup.mem_subgroupOf.1 ht
   have hsH : (s : ModGL .E7 K) ∈ EPilot.highTorusLine .E7 K := Subgroup.mem_subgroupOf.1 hsT
   have htJ : t ∈ (EPilot.highRootSL2 .E7 K).subgroupOf (adjointGroup .E7 K) :=
@@ -414,7 +390,7 @@ theorem centralizer_split_J_Lam (hq : 4 ≤ Nat.card K) {v : (Module.End K (V K)
         = (jHom g)⁻¹ * (J1 * jHom (sl2Diag c)) * jHom g := by rw [hv_eq]; group
       _ = (jHom g)⁻¹ * (jHom (sl2Diag c) * J1) * jHom g := by rw [hj1G]
       _ = v * ((jHom g)⁻¹ * J1 * jHom g) := by rw [hv_eq]; group
-  · have hconj := orderOf_conj_eq_orderOf ((jHom g)⁻¹) J1
+  · have hconj := Monster.GMS.orderOf_conj_aux ((jHom g)⁻¹) J1
     rw [inv_inv] at hconj
     rw [hconj, hJ1]
     have h2 := orderOf_injective (e7Equiv (K := K)).toMonoidHom (e7Equiv (K := K)).injective

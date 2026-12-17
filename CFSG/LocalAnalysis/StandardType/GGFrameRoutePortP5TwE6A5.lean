@@ -13,6 +13,8 @@ public import CFSG.GroupTheory.DiagonalTwentySeven
 public import CFSG.LieType.Chevalley.RootCharacterConjugation
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27DiagTorus
 public import TauCeti.GroupTheory.FixedSubgroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -88,7 +90,7 @@ private noncomputable def torusPowHom {K : Type} [Field K]
     have hfun : (fun i => ζ ^ ((w * w').toAdd i).val) =
         (fun i => ζ ^ (w.toAdd i).val) * (fun i => ζ ^ (w'.toAdd i).val) := by
       funext i
-      exact CFSG.GroupTheory.DiagonalTwentySeven.pow_add_zmod3 ζ hζ3 (w.toAdd i) (w'.toAdd i)
+      exact pow_add_zmod3 ζ hζ3 (w.toAdd i) (w'.toAdd i)
     rw [hfun, rootDiagUnit_mul]
     group
 
@@ -237,7 +239,7 @@ theorem eq_smul_of_mem_cyclic {G : Type*} [Group G] {X : Subgroup G} [Finite X] 
   have hy1 : (⟨_, hvX⟩ : X) ≠ 1 := fun h => hv (Multiplicative.ofAdd.injective (hτ (by
     rw [ofAdd_zero, map_one]; exact congrArg Subtype.val h)))
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
-    (CFSG.GroupTheory.mem_zpowers_of_pow_eq_one_of_prime Nat.prime_three (hpow v hvX) hy1
+    (mem_zpowers_of_pow_eq_one_of_prime Nat.prime_three (hpow v hvX) hy1
       (hpow w hwX))
   refine ⟨(k : ZMod 3), Multiplicative.ofAdd.injective (hτ ?_)⟩
   have hk' := congrArg Subtype.val hk

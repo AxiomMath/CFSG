@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Q8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinOddCent
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4TwinDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
 
-theorem conjNormal_injective {N : Subgroup G} [N.Normal]
-    (hC : Subgroup.centralizer (N : Set G) = ⊥) :
-    Function.Injective (MulAut.conjNormal : G →* MulAut ↥N) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hC]
-  intro g hg
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have h1 : g * x * g⁻¹ = x := by
-    simpa [MulAut.conjNormal_apply] using
-      congrArg Subtype.val (DFunLike.congr_fun (MonoidHom.mem_ker.mp hg) ⟨x, hx⟩)
-  calc x * g = g * x * g⁻¹ * g := by rw [h1]
-    _ = g * x := by group
-
 theorem innSubgroup_le_range {N : Subgroup G} [N.Normal] :
     Q3NM.innSubgroup ↥N ≤ (MulAut.conjNormal : G →* MulAut ↥N).range := by
   rintro _ ⟨n, rfl⟩
@@ -35,7 +23,7 @@ theorem oddCoreImg_centralizer_eq_bot [Finite G] {N : Subgroup G} [N.Normal]
     (hA : Q3NM.AutOddFree ↥N) (hC : Subgroup.centralizer (N : Set G) = ⊥) {z : G}
     (hz : orderOf z = 2) : oddCoreImg (Subgroup.centralizer ({z} : Set G)) = ⊥ := by
   let e : G ≃* ↥(MulAut.conjNormal : G →* MulAut ↥N).range :=
-    MonoidHom.ofInjective (conjNormal_injective hC)
+    MonoidHom.ofInjective (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC)
   have hf : orderOf (e z) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact hz
@@ -68,7 +56,7 @@ theorem ambientQuatDatum_of_mem [Finite G] {Δ : Set (Subgroup G)}
     obtain ⟨⟨zJ, hzJ⟩, -⟩ := h.hyp.omega1 J hJ
     exact PhilipHall.Frame.isPGroup_of_oddCent h.hyp hJ hzJ
       (hθ zJ (orderOf_eq_prime (by rw [sq]; exact hzJ.sq) hzJ.ne_one)) (h.twoGroup J hJ)
-  refine ⟨le_top, h.quat K hK K (Vtx.isSylow2In_self (h2 K hK)), hz, fun c _ hcz => ?_⟩
+  refine ⟨le_top, h.quat K hK K (Sec13.e15b_isSylow2In_self (h2 K hK)), hz, fun c _ hcz => ?_⟩
   by_cases hcK : conjSub c K = K
   · exact Or.inl hcK
   · right

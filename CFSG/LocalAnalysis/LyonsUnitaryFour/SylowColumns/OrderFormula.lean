@@ -114,7 +114,7 @@ theorem projection_basis_expansion {A : Type*} [Group A] [Fintype A]
     characterSubsetProjection basis support
         (fun g => ∑ l, c l * (basis.representation l).character g) x =
       ∑ l ∈ support, c l * (basis.representation l).character x := by
-  rw [characterSubsetProjection_apply']
+  rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
   apply Finset.sum_congr rfl
   intro m _
   rw [characterPairing_expansion_left]

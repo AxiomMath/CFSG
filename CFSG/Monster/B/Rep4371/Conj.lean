@@ -5,6 +5,7 @@ public import CFSG.Monster.Visible.PermCompat
 public import CFSG.Monster.Visible.XiPair
 public import CFSG.Monster.Visible.Action
 public import CFSG.Monster.Visible.SignCompat.Compat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,22 +16,6 @@ namespace CFSG.Monster.B.Rep4371
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice CFSG.Monster.Lifts
   CFSG.Monster.Visible CFSG.Monster.Xi CFSG.Monster.Griess Matrix
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-theorem conjQ_rhoPair (r t : Q) : conjQ (rhoPair r) t = r⁻¹ * t * r :=
-  Subtype.ext (by rw [coe_conjQ]; rfl)
-
-theorem spinCoord_conj (x y : SpinCoord) :
-    x⁻¹ * y * x = ⟨y.s + pair y.a x.δ + pair x.a y.δ, y.a, y.δ⟩ := by
-  refine SpinCoord.ext ?_ ?_ ?_
-  · simp only [SpinCoord.mul_s, SpinCoord.inv_s, SpinCoord.mul_δ, SpinCoord.inv_δ,
-      pair_add_right]
-    linear_combination (x.s + pair x.a x.δ) * two_eq_zero'
-  · simp only [SpinCoord.mul_a, SpinCoord.inv_a]
-    rw [add_comm x.a y.a, add_assoc, add_self_C, add_zero]
-  · simp only [SpinCoord.mul_δ, SpinCoord.inv_δ]
-    rw [add_comm x.δ y.δ, add_assoc, add_self_cocode, add_zero]
 
 theorem toSC_conjPauliN (q y : Model.Pauli) :
     toSC (Model.conjPauliN q y) = (toSC q)⁻¹ * toSC y * toSC q := by
@@ -44,7 +29,7 @@ theorem conjQ_rhoPair_toQ (q y : Model.Pauli) :
     conjQ (rhoPair (pauliQ q)) (pauliQ y) = pauliQ (Model.conjPauliN q y) := by
   have h : pauliQ (Model.conjPauliN q y) = (pauliQ q)⁻¹ * pauliQ y * pauliQ q := by
     simp only [pauliQ, toSC_conjPauliN, map_mul, map_inv]
-  rw [conjQ_rhoPair, h]
+  rw [CFSG.Monster.Visible.conjQ_rhoPair, h]
 
 theorem conjQ_sU_PO (p : AutPerm) (t : Q) :
     conjQ ⟨(sU p, PO p), sU_PO_mem_Pvis p⟩ t = conjSp p t := Subtype.ext rfl
@@ -134,15 +119,6 @@ theorem conjQ_sign_toQ (a : ℕ) (y : Model.Pauli) :
 
 theorem B_castAdd_eq_g : ∀ i : Fin 6, B (Fin.castAdd 6 i) = g i := by decide
 
-theorem B_natAdd_mem_H (k : Fin 6) : B (Fin.natAdd 6 k) ∈ H := by
-  fin_cases k
-  · exact ⟨v₁, v₁_mem, rfl⟩
-  · exact ⟨F4.α • v₁, H₆.smul_mem F4.α v₁_mem, rfl⟩
-  · exact ⟨v₂, v₂_mem, rfl⟩
-  · exact ⟨F4.α • v₂, H₆.smul_mem F4.α v₂_mem, rfl⟩
-  · exact ⟨v₃, v₃_mem, rfl⟩
-  · exact ⟨F4.α • v₃, H₆.smul_mem F4.α v₃_mem, rfl⟩
-
 theorem testBit_mod_64 (n : ℕ) (i : Fin 12) :
     (n % 64).testBit i = (decide ((i : ℕ) < 6) && n.testBit i) := by
   rw [show (64 : ℕ) = 2 ^ 6 from rfl, Nat.testBit_mod_two_pow]
@@ -193,7 +169,7 @@ theorem toC_and_4032_mem_H (a : ℕ) : (toC (a &&& 4032) : Fin 24 → ZMod 2) �
       boolZ_false, zero_smul]
     exact H.zero_mem
   · rw [Submodule.coe_smul, basisC_apply]
-    exact H.smul_mem _ (B_natAdd_mem_H i)
+    exact H.smul_mem _ (Visible.B_natAdd_mem_H i)
 
 theorem toD_and_4032_mem_Hstar (d : ℕ) : toD (d &&& 4032) ∈ Hstar := by
   rw [mem_Hstar_iff]

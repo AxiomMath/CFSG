@@ -65,11 +65,11 @@ theorem hasMask_map {P : Submodule (ZMod 2) W6} {m : ℕ} (hP : HasMask P m)
   · rintro ⟨x, hx, hxk⟩
     obtain ⟨c, hc, rfl⟩ := exists_vecOf x
     refine ⟨c, hc, (hP c hc).1 hx, ?_⟩
-    rw [LinearEquiv.coe_coe, glLin_apply, hg, colMat_mulVec_vecOf] at hxk
+    rw [LinearEquiv.coe_toLinearMap, glLin_apply, hg, colMat_mulVec_vecOf] at hxk
     exact vecOf_injective (hlt c) hk hxk
   · rintro ⟨c, hc, hmc, rfl⟩
     refine ⟨vecOf c, (hP c hc).2 hmc, ?_⟩
-    rw [LinearEquiv.coe_coe, glLin_apply, hg, colMat_mulVec_vecOf]
+    rw [LinearEquiv.coe_toLinearMap, glLin_apply, hg, colMat_mulVec_vecOf]
 
 theorem vapp_lt_of_getD {code : List ℕ} (h : ∀ j < 6, code.getD j 0 < 64) (c : ℕ) :
     vapp code c < 64 :=
@@ -238,7 +238,7 @@ theorem map_glLin_mul (P : Submodule (ZMod 2) W6) (x y : GL (Fin 6) (ZMod 2)) :
     P.map (glLin (x * y) : W6 →ₗ[ZMod 2] W6) =
       (P.map (glLin y : W6 →ₗ[ZMod 2] W6)).map (glLin x : W6 →ₗ[ZMod 2] W6) := by
   ext w
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe, map_mul, mul_apply_eq_comp]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, map_mul, mul_apply_eq_comp]
   constructor
   · rintro ⟨v, hv, rfl⟩
     exact ⟨_, ⟨v, hv, rfl⟩, rfl⟩
@@ -248,7 +248,7 @@ theorem map_glLin_mul (P : Submodule (ZMod 2) W6) (x y : GL (Fin 6) (ZMod 2)) :
 theorem map_glLin_one (P : Submodule (ZMod 2) W6) :
     P.map (glLin 1 : W6 →ₗ[ZMod 2] W6) = P := by
   ext w
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe, map_one]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, map_one]
   exact ⟨fun ⟨v, hv, h⟩ => h ▸ hv, fun h => ⟨w, h, rfl⟩⟩
 
 theorem coe_gen_N6 {g : GL (Fin 6) (ZMod 2)}
@@ -422,7 +422,7 @@ theorem eq_one_of_fixes_lagY
       · exact Submodule.subset_span (by simp)
       · exact Submodule.subset_span (by simp)
     obtain ⟨x, hx, hxc⟩ := Submodule.mem_map.1 hcQ
-    rw [LinearEquiv.coe_coe] at hxc
+    rw [LinearEquiv.coe_toLinearMap] at hxc
     have hkk : glLin k (glLin k⁻¹ x) = x := by
       rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
@@ -440,10 +440,10 @@ theorem eq_one_of_fixes_lagY
   · exfalso
     have hmem : s0m i ∈ s0c.tail := by
       obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-      have h2 : j < s0c.tail.length := by rw [List.length_tail, s0c_spec.1]; omega
+      have h2 : j < s0c.tail.length := by rw [List.length_tail, CertificateChecks.Batch17021.s0c_spec_0.1]; omega
       have h3 := List.getElem_mem h2
       rw [List.getElem_tail] at h3
-      rw [s0m, List.getD_eq_getElem _ _ (by rw [s0c_spec.1]; exact hi)]
+      rw [s0m, List.getD_eq_getElem _ _ (by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; exact hi)]
       exact h3
     exact lagY_free _ hmem t' ht' ⟨hvapp _ (by simp) ht1', hvapp _ (by simp) ht2',
       hvapp _ (by simp) ht3'⟩

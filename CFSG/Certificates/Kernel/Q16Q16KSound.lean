@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Q16Q16K
 public import CFSG.Certificates.Kernel.Census.E16Proof
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafBasic
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -24,16 +26,6 @@ theorem allL_spec {f : Rec → Bool} {L : List Rec} (h : allL f L = true) {r : R
   rw [allL_eq_all] at h
   exact List.all_eq_true.1 h r hr
 
-theorem then_of {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem else_of {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = false) : e = true := by
-  subst hc
-  exact h
-
 variable {n w : Nat}
 
 theorem recOK_spec {r : Rec} (h : recOK n w r = true) :
@@ -44,13 +36,13 @@ theorem recOK_spec {r : Rec} (h : recOK n w r = true) :
     · rw [hc] at h
       exact h
     · rfl
-  have h1 := then_of h hc1
+  have h1 := bIf_of h hc1
   have hc2 : Nat.beq r.2.1 (pc n w r.1 r.1) = true := by
     cases hc : Nat.beq r.2.1 (pc n w r.1 r.1)
     · rw [hc] at h1
       exact h1
     · rfl
-  have hc3 := then_of h1 hc2
+  have hc3 := bIf_of h1 hc2
   exact ⟨hc1, Nat.eq_of_beq_eq_true hc2, Nat.eq_of_beq_eq_true hc3⟩
 
 theorem recOK_mkRec {x : Nat} (hx : canon1 n w x = true) : recOK n w (mkRec n w x) = true := by
@@ -100,7 +92,7 @@ theorem q16K_sound (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w) {gs : Array Nat} {ps : L
       exact Array.getElem_mem_toList hi'
     obtain ⟨r, hr', he⟩ := List.mem_map.1 hmem
     refine ⟨r, hr', ?_⟩
-    have e : (c.toMain n w).pts[i]! = unpackP n w c.pts[i]! := map_get _ _ hi'
+    have e : (c.toMain n w).pts[i]! = unpackP n w c.pts[i]! := arr_map_get! _ _ hi'
     rw [he, ← e]
     exact hr
   have hcan : ∀ r ∈ R, canon1 n w r.1 = true ∧ canon1 n w r.2.1 = true ∧
@@ -159,24 +151,24 @@ theorem q16K_sound (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w) {gs : Array Nat} {ps : L
     rw [e', ← mul_assoc, mul_inv_cancel, one_mul]
   have hX := List.all_eq_true.1 hfree a ha
   unfold chkX at hX
-  have hX1 := else_of hX (Bool.eq_false_iff.2 fun h => hx4 (by
+  have hX1 := bIf_f hX (Bool.eq_false_iff.2 fun h => hx4 (by
     rw [p4]
     exact (eqA_iff (hsq a ha ra).2 hid).1 (by rw [eqA_unpack ca3 G.pid_canon]; exact h)))
-  have hY := then_of hX1 (hbeq (pc_canon G _ _) G.pid_canon
+  have hY := bIf_of hX1 (hbeq (pc_canon G _ _) G.pid_canon
     (hpc ca3 (hsq a ha ra).2 (hsq a ha ra).2) hid (by rw [← p8]; exact hx8))
   have hY' := allL_spec hY hb
   unfold chkY at hY'
-  have hK := then_of (then_of hY' (hbeq cb2 ca3 (hsq b hb rb).1 (hsq a ha ra).2
+  have hK := bIf_of (bIf_of hY' (hbeq cb2 ca3 (hsq b hb rb).1 (hsq a ha ra).2
     (by rw [← p4, ← hy2, pow_two])))
     (hbeq (pc_canon G _ _) cb1 (hpc ca1 ra (hpc cb1 rb ra)) rb (hinv hyx))
   have hK' := allL_spec hK hk
   unfold chkK at hK'
-  have hL := then_of (then_of (then_of hK' (hbeq ck3 ca3 (hsq k hk rk).2 (hsq a ha ra).2
+  have hL := bIf_of (bIf_of (bIf_of hK' (hbeq ck3 ca3 (hsq k hk rk).2 (hsq a ha ra).2
     (by rw [← p4, ← p4]; exact h44.symm)))
     (hcm ca1 ck1 ra rk hxx')) (hcm cb1 ck1 rb rk hyx')
   have hL' := allL_spec hL hl
   unfold chkL at hL'
-  have h0 := then_of (then_of (then_of (then_of hL' (hbeq cl2 ca3 (hsq l hl rl).1 (hsq a ha ra).2
+  have h0 := bIf_of (bIf_of (bIf_of (bIf_of hL' (hbeq cl2 ca3 (hsq l hl rl).1 (hsq a ha ra).2
     (by rw [← p4, h44, ← hy'2, pow_two])))
     (hbeq (pc_canon G _ _) cl1 (hpc ck1 rk (hpc cl1 rl rk)) rl (hinv hy'x')))
     (hcm ca1 cl1 ra rl hxy')) (hcm cb1 cl1 rb rl hyy')

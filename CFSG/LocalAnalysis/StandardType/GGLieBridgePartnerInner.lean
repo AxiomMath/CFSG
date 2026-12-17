@@ -57,3 +57,37 @@ theorem ggLiePartner_inner
   exact ⟨(θ ⟨g, hg⟩)⁻¹, inv_mem (hrange ⟨⟨g, hg⟩, rfl⟩), l10b4_partner_abs θ hg hdg⟩
 
 end CFSG.StandardType.LieCore
+
+end
+
+namespace CFSG.StandardType.F4ExplicitPos.Partner
+open CFSG.StandardType
+open CFSG.StandardType
+open scoped CFSG.ConvolutionPoints
+open scoped CFSG.ConvolutionPoints
+open scoped MatrixGroups
+open CFSG.StandardType
+open scoped MatrixGroups
+open scoped MatrixGroups
+open CFSG.StandardType
+open CFSG.StandardType
+open CFSG.StandardType.LieCore
+
+public theorem exists_partner_hom {G Y : Type} [Group G] [Group Y] {G₀ D : Subgroup G}
+    {Φ : Subgroup Y} {θ : ↥G₀ →* Y}
+    (hcent : ∀ z ∈ Φ, (∀ x : ↥G₀, z * θ x = θ x * z) → z = 1)
+    (hDN : D ≤ Subgroup.normalizer (G₀ : Set G))
+    (hpart : ∀ d ∈ D, ∃ a ∈ Φ, GGLiePartner G₀ θ d a) :
+    ∃ lam : ↥D →* Y, ∀ d : ↥D, lam d ∈ Φ ∧ GGLiePartner G₀ θ (d : G) (lam d) := by
+  classical
+  choose f hfΦ hfp using fun d : ↥D => hpart d d.2
+  have hmul : ∀ d d' : ↥D, f (d * d') = f d * f d' := by
+    intro d d'
+    refine GGLiePartner.unique hcent (hDN (d * d').2) (hfΦ (d * d'))
+      (mul_mem (hfΦ d) (hfΦ d')) ?_ ?_
+    · exact hfp (d * d')
+    · rw [Subgroup.coe_mul]
+      exact GGLiePartner.mul (hDN d.2) (hDN d'.2) (hfp d) (hfp d')
+  exact ⟨MonoidHom.mk' f hmul, fun d => ⟨hfΦ d, hfp d⟩⟩
+
+end CFSG.StandardType.F4ExplicitPos.Partner

@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Sporadic.Suz.Simple
 import CFSG.ThirdParty.BrauerInduction.Background.Group.Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
+import CFSG.Shared.Certificates.Certificate899102
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -155,9 +160,6 @@ private theorem labels_spec : ∀ k₁ k₂ k₃ : Fin 7,
       planeL k₂ ≠ planeL k₃ := by
   decide
 
-private theorem eta3 (v : Fin 3 → ZMod 3) : v = ![v 0, v 1, v 2] := by
-  ext i; fin_cases i <;> rfl
-
 private theorem iterate_mem {S : Finset (Fin 3 → ZMod 3)} {φ : (Fin 3 → ZMod 3) → Fin 3 → ZMod 3}
     (h : ∀ w ∈ S, φ w ∈ S) : ∀ n, ∀ w ∈ S, φ^[n] w ∈ S := by
   intro n
@@ -175,29 +177,26 @@ section Facts
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII CFSG.RankThree.PartTwo.Sec4.Item434Kit
 
-theorem cert899101_facts : Sp6TransvFacts :=
-  Certificates.certificate899101
-
 private noncomputable def s0H : H6 :=
-  Classical.choose cert899101_facts.1.1
+  Classical.choose Certificates.certificate899101.1.1
 
 private noncomputable def fl0H : H6 :=
-  Classical.choose cert899101_facts.1.2.1
+  Classical.choose Certificates.certificate899101.1.2.1
 
 private noncomputable def fl2H : H6 :=
-  Classical.choose cert899101_facts.1.2.2.1
+  Classical.choose Certificates.certificate899101.1.2.2.1
 
 private noncomputable def qH (i : Fin 5) : H6 :=
-  Classical.choose (cert899101_facts.1.2.2.2 i)
+  Classical.choose (Certificates.certificate899101.1.2.2.2 i)
 
 private noncomputable def qSub : Subgroup H6 :=
   Subgroup.closure (Set.range qH)
 
 private theorem at_spec : Sp6TransvAt zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH s0H fl0H fl2H qSub :=
-  cert899101_facts.2 zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH s0H fl0H fl2H qH mat6_zH mat6_tH
-    (Classical.choose_spec cert899101_facts.1.1) (Classical.choose_spec cert899101_facts.1.2.1)
-    (Classical.choose_spec cert899101_facts.1.2.2.1)
-    (fun i => Classical.choose_spec (cert899101_facts.1.2.2.2 i))
+  Certificates.certificate899101.2 zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH s0H fl0H fl2H qH mat6_zH mat6_tH
+    (Classical.choose_spec Certificates.certificate899101.1.1) (Classical.choose_spec Certificates.certificate899101.1.2.1)
+    (Classical.choose_spec Certificates.certificate899101.1.2.2.1)
+    (fun i => Classical.choose_spec (Certificates.certificate899101.1.2.2.2 i))
 
 private theorem s0H_mul_self : s0H * s0H = 1 := at_spec.1.1
 
@@ -269,20 +268,12 @@ private theorem s_cases {s : H6} (h0 : s * zH 0 = zH 0 * s) (h2 : s * zH 2 = zH 
     s = s0H ∨ s = zH 1 * s0H * (zH 1)⁻¹ ∨ s = (zH 1)⁻¹ * s0H * zH 1 :=
   at_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.1 s h0 h2 hss hne hinv
 
-private theorem vecElt_111 : vecElt zH ![1, 1, 1] = zH 0 * zH 1 * zH 2 := by
-  change zH 0 ^ 1 * zH 1 ^ 1 * zH 2 ^ 1 = _
-  rw [pow_one, pow_one, pow_one]
-
-private theorem aElt_three : aElt 3 = zH 0 * zH 1 := by
-  change zH 0 ^ 1 * zH 1 ^ 1 * zH 2 ^ 0 = _
-  rw [pow_zero, pow_one, pow_one, mul_one]
-
 theorem conj_rep_of_wreath {v : Fin 3 → ZMod 3} {j : Fin 3}
     (h3 : (vecElt zH v * Sec4.Item434SmallTwoIII.tH ^ (j : ℕ)) ^ 3 = 1) (h1 : vecElt zH v * Sec4.Item434SmallTwoIII.tH ^ (j : ℕ) ≠ 1) :
     (∃ g : H6, vecElt zH v * Sec4.Item434SmallTwoIII.tH ^ (j : ℕ) = g * zH 1 * g⁻¹) ∨
       (∃ g : H6, vecElt zH v * Sec4.Item434SmallTwoIII.tH ^ (j : ℕ) = g * (zH 0 * zH 1) * g⁻¹) ∨
       ∃ g : H6, vecElt zH v * Sec4.Item434SmallTwoIII.tH ^ (j : ℕ) = g * vecElt zH ![1, 1, 1] * g⁻¹ := by
-  rw [vecElt_111]
+  rw [Sp6Levi.vecElt_one_one_one]
   exact at_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ (ZMod.val_lt (v 0)) _ (ZMod.val_lt (v 1)) _
     (ZMod.val_lt (v 2)) _ j.2 h3 h1
 
@@ -295,52 +286,6 @@ private theorem order_three_wreath {v : Fin 3 → ZMod 3} {j : Fin 3}
   rw [e, orderOf_one] at h
   exact absurd h (by norm_num)
 
-private theorem aElt_zero : aElt 0 = zH 0 := by
-  simp only [aElt, aVec, CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
-    pow_zero, mul_one, mul_one]
-
-theorem card_cen_conj (g x : H6) :
-    Nat.card (Subgroup.centralizer {g * x * g⁻¹}) = Nat.card (Subgroup.centralizer {x}) := by
-  have e : Subgroup.centralizer {g * x * g⁻¹} =
-      (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom := by
-    ext y
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-    constructor
-    · intro h
-      calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
-        _ = x * (g⁻¹ * y * g) := by group
-    · intro h
-      calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-        _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-        _ = g * x * g⁻¹ * y := by group
-  rw [e, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-private theorem wreathW_le_cen :
-    wreathW zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ≤ Subgroup.centralizer {vecElt zH ![1, 1, 1]} := by
-  have hz : ∀ i, zH i ∈ Subgroup.centralizer {vecElt zH ![1, 1, 1]} := by
-    intro i
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := vecElt_add wreathFacts_zH (Pi.single i 1) ![1, 1, 1]
-    rw [add_comm, vecElt_add wreathFacts_zH, vecElt_single_one] at h
-    exact h.symm
-  refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
-  · exact (Subgroup.zpowers_le).mpr (hz 0)
-  · exact (Subgroup.zpowers_le).mpr (hz 1)
-  · exact (Subgroup.zpowers_le).mpr (hz 2)
-  · refine (Subgroup.zpowers_le).mpr ?_
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := conj_vecElt wreathFacts_zH ![1, 1, 1]
-    have e : (![(![1, 1, 1] : Fin 3 → ZMod 3) 2, (![1, 1, 1] : Fin 3 → ZMod 3) 0,
-        (![1, 1, 1] : Fin 3 → ZMod 3) 1] : Fin 3 → ZMod 3) = ![1, 1, 1] := by
-      ext i; fin_cases i <;> rfl
-    rw [e] at h
-    calc CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * vecElt zH ![1, 1, 1] = CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * vecElt zH ![1, 1, 1] * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹ * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH := by group
-      _ = vecElt zH ![1, 1, 1] * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH := by rw [h]
-
 theorem conj_z1_of_card {x : H6} (hx : orderOf x = 3)
     (hc : Nat.card (Subgroup.centralizer {x}) = 2160) : ∃ m : H6, m * x * m⁻¹ = zH 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -350,7 +295,7 @@ theorem conj_z1_of_card {x : H6} (hx : orderOf x = 3)
     (P₀ := wreathW zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH) (by rw [card_wreathW_zH, factorization_card_H6]; norm_num) hp
   obtain ⟨w, hw, hgw⟩ := hg (Subgroup.mem_zpowers x)
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hgw
-  have hcw : Nat.card (Subgroup.centralizer {w}) = 2160 := by rw [← card_cen_conj g w, hgw, hc]
+  have hcw : Nat.card (Subgroup.centralizer {w}) = 2160 := by rw [← Sp6Levi.card_cen_conj g w, hgw, hc]
   obtain ⟨v, j, rfl⟩ := mem_wreathW wreathFacts_zH hw
   have hw3 : orderOf (vecElt zH v * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ (j : ℕ)) = 3 := by
     have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
@@ -363,29 +308,20 @@ theorem conj_z1_of_card {x : H6} (hx : orderOf x = 3)
     rw [← hgw, hh]
     group
   · exfalso
-    rw [hh, card_cen_conj, ← aElt_three, ← centSub_eq, card_centSub] at hcw
+    rw [hh, Sp6Levi.card_cen_conj, ← aElt_three, ← centSub_eq, card_centSub] at hcw
     exact absurd hcw (by decide)
   · exfalso
-    rw [hh, card_cen_conj] at hcw
-    have hdvd := Subgroup.card_dvd_of_le wreathW_le_cen
+    rw [hh, Sp6Levi.card_cen_conj] at hcw
+    have hdvd := Subgroup.card_dvd_of_le Sp6Levi.wreathW_le_cen
     rw [card_wreathW_zH, hcw] at hdvd
     exact absurd hdvd (by decide)
 
-private theorem val_eq_one_or_two {a : ZMod 3} (ha : a ≠ 0) : a.val = 1 ∨ a.val = 2 := by
-  fin_cases a
-  · exact absurd rfl ha
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-private theorem inv_eq_sq_zH (i : Fin 3) : (zH i)⁻¹ = zH i ^ 2 :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact zH_pow_three i)
-
 private theorem conj_z1_of_single (p : Fin 3) {a : ZMod 3} (ha : a ≠ 0) :
     ∃ h : H6, zH p ^ a.val = h * zH 1 * h⁻¹ := by
-  rcases val_eq_one_or_two ha with h | h <;> rw [h]
+  rcases val_one_or_two ha with h | h <;> rw [h]
   · rw [pow_one]
     exact (at_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 p).1
-  · rw [← inv_eq_sq_zH]
+  · rw [← Sp6Levi.zH_inv_eq_sq]
     exact (at_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 p).2
 
 private theorem pow_val_mul_of {x : H6} (hx : x ^ 3 = 1) (a b : ZMod 3) :
@@ -409,7 +345,7 @@ private theorem fl0H_conj : ∀ i, fl0H * zH i * fl0H⁻¹ = zH i ^ ((![2, 1, 1]
   intro i
   fin_cases i
   · show fl0H * zH 0 * fl0H⁻¹ = zH 0 ^ 2
-    rw [fl0H_conj_z0, inv_eq_sq_zH]
+    rw [fl0H_conj_z0, Sp6Levi.zH_inv_eq_sq]
   · show fl0H * zH 1 * fl0H⁻¹ = zH 1 ^ 1
     rw [pow_one]
     exact conj_of_comm fl0H_comm_z1
@@ -427,7 +363,7 @@ private theorem fl2H_conj : ∀ i, fl2H * zH i * fl2H⁻¹ = zH i ^ ((![1, 1, 2]
     rw [pow_one]
     exact conj_of_comm fl2H_comm_z1
   · show fl2H * zH 2 * fl2H⁻¹ = zH 2 ^ 2
-    rw [fl2H_conj_z2, inv_eq_sq_zH]
+    rw [fl2H_conj_z2, Sp6Levi.zH_inv_eq_sq]
 
 private theorem s0H_conj : ∀ i, s0H * zH i * s0H⁻¹ = zH i ^ ((![1, 2, 1] : Fin 3 → ZMod 3) i).val := by
   intro i
@@ -534,7 +470,7 @@ private theorem shape {d₁ d₂ d₃ : H6} (hcl : Subgroup.closure {d₁, d₂,
       obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hw
       exact iterate_mem ht _ _ (iterate_mem h0 _ _ (iterate_mem h1 _ _ (iterate_mem h2 _ _ hv)))
     have hle := (Finset.card_le_card hsub).trans Finset.card_le_six
-    rw [eta3 v] at hle ⊢
+    rw [eq_vec_three v] at hle ⊢
     by_contra hne
     have hw : (v 0 ≠ 0 ∧ v 1 ≠ 0) ∨ (v 0 ≠ 0 ∧ v 2 ≠ 0) ∨ (v 1 ≠ 0 ∧ v 2 ≠ 0) := by
       by_contra hw
@@ -569,7 +505,7 @@ private theorem shape {d₁ d₂ d₃ : H6} (hcl : Subgroup.closure {d₁, d₂,
     coefL_ne_zero _ n₁, coefL_ne_zero _ n₂, coefL_ne_zero _ n₃, ?_, ?_, ?_⟩ <;>
     rw [wv_eq_single, vecElt_single]
 
-private theorem cen_sq {z : H6} (hz : z ^ 3 = 1) : Cen (z ^ 2) = Cen z := by
+public theorem cen_sq {z : H6} (hz : z ^ 3 = 1) : Cen (z ^ 2) = Cen z := by
   have h4 : (z ^ 2) ^ 2 = z := by
     rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, hz, one_mul]
   ext g
@@ -582,16 +518,16 @@ private theorem cen_sq {z : H6} (hz : z ^ 3 = 1) : Cen (z ^ 2) = Cen z := by
   · intro hg
     exact (show Commute g z from hg).pow_right 2
 
-private theorem cen_pow_val {z : H6} (hz : z ^ 3 = 1) {a : ZMod 3} (ha : a ≠ 0) :
+public theorem cen_pow_val {z : H6} (hz : z ^ 3 = 1) {a : ZMod 3} (ha : a ≠ 0) :
     Cen (z ^ a.val) = Cen z := by
-  rcases val_eq_one_or_two ha with h | h <;> rw [h]
+  rcases val_one_or_two ha with h | h <;> rw [h]
   · rw [pow_one]
   · exact cen_sq hz
 
 private theorem inv_pow_val {z : H6} (hz : z ^ 3 = 1) (a : ZMod 3) :
     (z ^ a.val)⁻¹ = z ^ (-a).val := by
   refine inv_eq_of_mul_eq_one_right ?_
-  rw [← pow_val_add hz, show a + -a = 0 from add_neg_cancel a, ZMod.val_zero, pow_zero]
+  rw [← pow_val_add_of_pow_three hz, show a + -a = 0 from add_neg_cancel a, ZMod.val_zero, pow_zero]
 
 private theorem comm_of_comm_pow {s z : H6} (hz : z ^ 3 = 1) {a : ZMod 3} (ha : a ≠ 0)
     (h : s * z ^ a.val = z ^ a.val * s) : s * z = z * s := by
@@ -602,7 +538,7 @@ private theorem comm_of_comm_pow {s z : H6} (hz : z ^ 3 = 1) {a : ZMod 3} (ha : 
 private theorem inv_of_inv_pow {s z : H6} (hz : z ^ 3 = 1) {a : ZMod 3} (ha : a ≠ 0)
     (h : s * z ^ a.val * s⁻¹ = (z ^ a.val)⁻¹) : s * z * s⁻¹ = z⁻¹ := by
   have hc : ∀ y : H6, s * y * s⁻¹ = MulAut.conj s y := fun y => rfl
-  rcases val_eq_one_or_two ha with h1 | h1 <;> rw [h1] at h
+  rcases val_one_or_two ha with h1 | h1 <;> rw [h1] at h
   · simpa only [pow_one] using h
   · rw [hc, map_pow, ← hc] at h
     have hy : (s * z * s⁻¹) ^ 3 = 1 := by
@@ -619,7 +555,7 @@ private theorem card_q_prod {a b : ZMod 3} (ha : a ≠ 0) (hb : b ≠ 0) :
     rw [show 2 * 2 = 3 + 1 from rfl, pow_succ, zH_pow_three, one_mul]
   have hcube : ∀ x y : H6, Commute x y → x ^ 3 = 1 → y ^ 3 = 1 → (x * y) ^ 3 = 1 :=
     fun x y hxy hx hy => by rw [hxy.mul_pow, hx, hy, one_mul]
-  rcases val_eq_one_or_two ha with h1 | h1 <;> rcases val_eq_one_or_two hb with h2 | h2 <;>
+  rcases val_one_or_two ha with h1 | h1 <;> rcases val_one_or_two hb with h2 | h2 <;>
     rw [h1, h2]
   · rw [pow_one, pow_one]
     exact card_q_z0mz2
@@ -665,32 +601,10 @@ private theorem transvS_s0 {q₁ q₃ : Fin 3} (hq : (q₁ = 0 ∧ q₃ = 2) ∨
       · rw [((show Commute (zH 2) (zH 0) from zH_comm 2 0).pow_pow _ _).eq]
         exact card_q_prod hn3 ha₁
 
-private theorem conj_tpow (μ p : Fin 3) : CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ μ.val * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ μ.val)⁻¹ = zH (p + μ) := by
-  fin_cases μ
-  · simp
-  · show CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 1 * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 1)⁻¹ = zH (p + 1)
-    rw [pow_one, tH_conj]
-  · show CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 2 * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ 2)⁻¹ = zH (p + 2)
-    rw [sq, mul_inv_rev, show CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * zH p * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹ * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹) = CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH * zH p * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹) * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH⁻¹ by
-      group, tH_conj, tH_conj, add_assoc]
-    rfl
-
-private theorem aElt_one : aElt 1 = zH 1 := by
-  simp only [aElt, aVec, CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
-    pow_zero, one_mul, mul_one]
-
-private theorem aElt_two : aElt 2 = zH 2 := by
-  simp only [aElt, aVec, CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
-    pow_zero, one_mul, one_mul]
-
 private theorem card_cen_zH (p : Fin 3) : Nat.card (Subgroup.centralizer {zH p}) = 2160 := by
   fin_cases p
   · show Nat.card (Subgroup.centralizer {zH 0}) = 2160
-    rw [← aElt_zero, ← centSub_eq, card_centSub]; rfl
+    rw [← KD.Sp62.T899102.aElt_zero, ← centSub_eq, card_centSub]; rfl
   · show Nat.card (Subgroup.centralizer {zH 1}) = 2160
     rw [← aElt_one, ← centSub_eq, card_centSub]; rfl
   · show Nat.card (Subgroup.centralizer {zH 2}) = 2160
@@ -1027,29 +941,17 @@ section Torus
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII CFSG.RankThree.PartTwo.Sec4.Item434Kit
 
-theorem cert899102_parts :
-    (∃ p : H6, p * zH 0 * p⁻¹ = zH 1 ∧ p * zH 1 * p⁻¹ = zH 0 ∧ p * zH 2 * p⁻¹ = zH 2) ∧
-    (∃ p : H6, p * zH 0 * p⁻¹ = zH 0 ∧ p * zH 1 * p⁻¹ = zH 2 ∧ p * zH 2 * p⁻¹ = zH 1) ∧
-    Subgroup.centralizer (baseA zH : Set H6) = baseA zH ∧
-    (∀ a < 3, ∀ b < 3, ∀ c < 3, ([a, b, c].filter (· != 0)).length = 2 →
-      ∃ g : H6, zH 0 ^ a * zH 1 ^ b * zH 2 ^ c = g * (zH 0 * zH 1) * g⁻¹) ∧
-    (∀ a < 3, ∀ b < 3, ∀ c < 3, ([a, b, c].filter (· != 0)).length = 3 →
-      ∃ g : H6, zH 0 ^ a * zH 1 ^ b * zH 2 ^ c = g * (zH 0 * zH 1 * zH 2) * g⁻¹) :=
-  Certificates.certificate899102
+private noncomputable def p01H : H6 := Certificates.certificate899102.1.choose
 
-private noncomputable def p01H : H6 := cert899102_parts.1.choose
+private noncomputable def p12H : H6 := Certificates.certificate899102.2.1.choose
 
-private noncomputable def p12H : H6 := cert899102_parts.2.1.choose
+private theorem p01_z0 : p01H * zH 0 * p01H⁻¹ = zH 1 := Certificates.certificate899102.1.choose_spec.1
+private theorem p01_z1 : p01H * zH 1 * p01H⁻¹ = zH 0 := Certificates.certificate899102.1.choose_spec.2.1
+private theorem p01_z2 : p01H * zH 2 * p01H⁻¹ = zH 2 := Certificates.certificate899102.1.choose_spec.2.2
+private theorem p12_z1 : p12H * zH 1 * p12H⁻¹ = zH 2 := Certificates.certificate899102.2.1.choose_spec.2.1
+private theorem p12_z2 : p12H * zH 2 * p12H⁻¹ = zH 1 := Certificates.certificate899102.2.1.choose_spec.2.2
+private theorem p12_z0 : p12H * zH 0 * p12H⁻¹ = zH 0 := Certificates.certificate899102.2.1.choose_spec.1
 
-private theorem p01_z0 : p01H * zH 0 * p01H⁻¹ = zH 1 := cert899102_parts.1.choose_spec.1
-private theorem p01_z1 : p01H * zH 1 * p01H⁻¹ = zH 0 := cert899102_parts.1.choose_spec.2.1
-private theorem p01_z2 : p01H * zH 2 * p01H⁻¹ = zH 2 := cert899102_parts.1.choose_spec.2.2
-private theorem p12_z1 : p12H * zH 1 * p12H⁻¹ = zH 2 := cert899102_parts.2.1.choose_spec.2.1
-private theorem p12_z2 : p12H * zH 2 * p12H⁻¹ = zH 1 := cert899102_parts.2.1.choose_spec.2.2
-private theorem p12_z0 : p12H * zH 0 * p12H⁻¹ = zH 0 := cert899102_parts.2.1.choose_spec.1
-
-private theorem fl0_z0 : fl0H * zH 0 * fl0H⁻¹ = (zH 0)⁻¹ := by
-  rw [fl0H_conj 0, inv_eq_sq_zH]; rfl
 private theorem fl0_z1 : fl0H * zH 1 * fl0H⁻¹ = zH 1 := by
   rw [fl0H_conj 1]; exact pow_one _
 private theorem fl0_z2 : fl0H * zH 2 * fl0H⁻¹ = zH 2 := by
@@ -1058,8 +960,6 @@ private theorem fl2_z0 : fl2H * zH 0 * fl2H⁻¹ = zH 0 := by
   rw [fl2H_conj 0]; exact pow_one _
 private theorem fl2_z1 : fl2H * zH 1 * fl2H⁻¹ = zH 1 := by
   rw [fl2H_conj 1]; exact pow_one _
-private theorem fl2_z2 : fl2H * zH 2 * fl2H⁻¹ = (zH 2)⁻¹ := by
-  rw [fl2H_conj 2, inv_eq_sq_zH]; rfl
 private theorem s0_z0 : s0H * zH 0 * s0H⁻¹ = zH 0 := conj_of_comm s0H_comm_z0
 private theorem s0_z2 : s0H * zH 2 * s0H⁻¹ = zH 2 := conj_of_comm s0H_comm_z2
 
@@ -1069,54 +969,7 @@ private theorem closure_zH : Subgroup.closure {zH 0, zH 1, zH 2} = baseA zH := b
     baseA, sup_assoc]
 
 private theorem cen_baseA : Subgroup.centralizer (baseA zH : Set H6) = baseA zH :=
-  cert899102_parts.2.2.1
-
-private theorem vecElt_one_one_one : vecElt zH ![1, 1, 1] = zH 0 * zH 1 * zH 2 := by
-  change zH 0 ^ 1 * zH 1 ^ 1 * zH 2 ^ 1 = _
-  rw [pow_one, pow_one, pow_one]
-
-private theorem single_of_card {y : H6} (hy : y ∈ baseA zH)
-    (hc : Nat.card (Subgroup.centralizer {y}) = 2160) :
-    ∃ (p : Fin 3) (k : ℕ), (k = 1 ∨ k = 2) ∧ y = zH p ^ k := by
-  obtain ⟨v, rfl⟩ := (mem_baseA_iff wreathFacts_zH).mp hy
-  have hv : vecElt zH v = zH 0 ^ (v 0).val * zH 1 ^ (v 1).val * zH 2 ^ (v 2).val := rfl
-  have hval : ∀ i, (v i).val < 3 := fun i => ZMod.val_lt _
-  set a := (v 0).val
-  set b := (v 1).val
-  set c := (v 2).val
-  have h2 : ([a, b, c].filter (· != 0)).length ≠ 2 := by
-    intro h2
-    obtain ⟨g, hg⟩ := cert899102_parts.2.2.2.1 a (hval 0) b (hval 1) c (hval 2) h2
-    rw [hv, hg, card_cen_conj, ← aElt_three, ← centSub_eq, card_centSub] at hc
-    exact absurd hc (by decide)
-  have h3 : ([a, b, c].filter (· != 0)).length ≠ 3 := by
-    intro h3
-    obtain ⟨g, hg⟩ := cert899102_parts.2.2.2.2 a (hval 0) b (hval 1) c (hval 2) h3
-    rw [hv, hg, card_cen_conj, ← vecElt_one_one_one] at hc
-    have hdvd := Subgroup.card_dvd_of_le wreathW_le_cen
-    rw [card_wreathW_zH, hc] at hdvd
-    exact absurd hdvd (by decide)
-  rw [hv] at hc ⊢
-  have h0 : ([a, b, c].filter (· != 0)).length ≠ 0 := by
-    intro h0
-    have ha : a = 0 ∧ b = 0 ∧ c = 0 := by
-      simp only [List.filter_cons, List.filter_nil] at h0
-      split_ifs at h0 with h1 h2 h3; simp_all
-    obtain ⟨ha, hb, hc'⟩ := ha
-    rw [ha, hb, hc', pow_zero, pow_zero, pow_zero, one_mul, one_mul,
-      Subgroup.centralizer_singleton_one, Subgroup.card_top, card_H6] at hc
-    exact absurd hc (by decide)
-  have key : ∀ a' < 3, ∀ b' < 3, ∀ c' < 3, ([a', b', c'].filter (· != 0)).length ≠ 0 →
-      ([a', b', c'].filter (· != 0)).length ≠ 2 → ([a', b', c'].filter (· != 0)).length ≠ 3 →
-      (b' = 0 ∧ c' = 0 ∧ (a' = 1 ∨ a' = 2)) ∨ (a' = 0 ∧ c' = 0 ∧ (b' = 1 ∨ b' = 2)) ∨
-        (a' = 0 ∧ b' = 0 ∧ (c' = 1 ∨ c' = 2)) := by
-    intro a' ha' b' hb' c' hc'
-    interval_cases a' <;> interval_cases b' <;> interval_cases c' <;> decide
-  rcases key a (hval 0) b (hval 1) c (hval 2) h0 h2 h3 with ⟨hb, hc', ha⟩ | ⟨ha, hc', hb⟩ |
-    ⟨ha, hb, hc'⟩
-  · exact ⟨0, a, ha, by rw [hb, hc', pow_zero, pow_zero, mul_one, mul_one]⟩
-  · exact ⟨1, b, hb, by rw [ha, hc', pow_zero, pow_zero, one_mul, mul_one]⟩
-  · exact ⟨2, c, hc', by rw [ha, hb, pow_zero, pow_zero, one_mul, one_mul]⟩
+  Certificates.certificate899102.2.2.1
 
 private theorem conj_into_baseA {x : H6} (hx : orderOf x = 3) :
     ∃ m : H6, m * x * m⁻¹ ∈ baseA zH := by
@@ -1267,11 +1120,11 @@ theorem kf_sp6Torus : KF_Sp6Torus := by
       have hy : n' * zH i * n'⁻¹ ∈ baseA zH :=
         (Subgroup.mem_normalizer_iff.mp hn' (zH i)).mp (z_mem_baseA i)
       have hc : Nat.card (Subgroup.centralizer {n' * zH i * n'⁻¹}) = 2160 := by
-        rw [card_cen_conj, card_cen_zH]
-      obtain ⟨p, k, hk, e⟩ := single_of_card hy hc
+        rw [Sp6Levi.card_cen_conj, card_cen_zH]
+      obtain ⟨p, k, hk, e⟩ := Sp6Transv.single_of_card hy hc
       rw [e]
       have hinv : f (zH p ^ 2) = (f (zH p))⁻¹ := by
-        rw [← inv_eq_sq_zH, map_inv]
+        rw [← Sp6Levi.zH_inv_eq_sq, map_inv]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       rcases hk with rfl | rfl
       · rw [pow_one]
@@ -1285,7 +1138,7 @@ theorem kf_sp6Torus : KF_Sp6Torus := by
     · exact key 2
   ·
     refine ⟨f fl0H, hfL' _, ?_, ?_, ?_⟩ <;> rw [hconj]
-    · rw [fl0_z0, map_inv]
+    · rw [Sp6Transv.fl0H_conj_z0, map_inv]
     · rw [fl0_z1]
     · rw [fl0_z2]
   ·
@@ -1303,13 +1156,13 @@ theorem kf_sp6Torus : KF_Sp6Torus := by
   ·
     refine ⟨f (fl0H * s0H * fl2H), hfL' _, ?_, ?_, ?_⟩ <;> rw [hconj, mul_inv_rev, mul_inv_rev]
     · rw [show fl0H * s0H * fl2H * zH 0 * (fl2H⁻¹ * (s0H⁻¹ * fl0H⁻¹)) =
-        fl0H * (s0H * (fl2H * zH 0 * fl2H⁻¹) * s0H⁻¹) * fl0H⁻¹ by group, fl2_z0, s0_z0, fl0_z0,
+        fl0H * (s0H * (fl2H * zH 0 * fl2H⁻¹) * s0H⁻¹) * fl0H⁻¹ by group, fl2_z0, s0_z0, Sp6Transv.fl0H_conj_z0,
         map_inv]
     · rw [show fl0H * s0H * fl2H * zH 1 * (fl2H⁻¹ * (s0H⁻¹ * fl0H⁻¹)) =
         fl0H * (s0H * (fl2H * zH 1 * fl2H⁻¹) * s0H⁻¹) * fl0H⁻¹ by group, fl2_z1, s0H_conj_z1,
         show fl0H * (zH 1)⁻¹ * fl0H⁻¹ = (fl0H * zH 1 * fl0H⁻¹)⁻¹ by group, fl0_z1, map_inv]
     · rw [show fl0H * s0H * fl2H * zH 2 * (fl2H⁻¹ * (s0H⁻¹ * fl0H⁻¹)) =
-        fl0H * (s0H * (fl2H * zH 2 * fl2H⁻¹) * s0H⁻¹) * fl0H⁻¹ by group, fl2_z2,
+        fl0H * (s0H * (fl2H * zH 2 * fl2H⁻¹) * s0H⁻¹) * fl0H⁻¹ by group, Sp6Transv.fl2H_conj_z2,
         show s0H * (zH 2)⁻¹ * s0H⁻¹ = (s0H * zH 2 * s0H⁻¹)⁻¹ by group, s0_z2,
         show fl0H * (zH 2)⁻¹ * fl0H⁻¹ = (fl0H * zH 2 * fl0H⁻¹)⁻¹ by group, fl0_z2, map_inv]
   ·

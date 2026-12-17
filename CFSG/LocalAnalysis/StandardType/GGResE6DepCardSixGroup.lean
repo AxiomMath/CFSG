@@ -55,7 +55,7 @@ private lemma cs6Img_injective (ι : Additive ↥Bs ≃+ V) (θ : V ≃ₗ[ZMod 
 private lemma cs6Img_apply_ofMul (ι : Additive ↥Bs ≃+ V) (θ : V ≃ₗ[ZMod 3] CS6E)
     (φ : MulAut ↥Bs) (b : ↥Bs) :
     cs6Img ι θ φ (θ (ι (Additive.ofMul b))) = θ (ι (Additive.ofMul (φ b))) := by
-  simp only [cs6Img, LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [cs6Img, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [LinearEquiv.symm_apply_apply]
   exact congrArg θ (ggLin_apply_ofMul ι φ b)
 
@@ -122,7 +122,7 @@ theorem cs6_outcome_group
   let A' : Subgroup (MulAut ↥Bs) := Subgroup.closure (Set.range φL ∪ {φa})
   let xB : ↥Bs := ⟨x, hxBs⟩
   have hfixL : ∀ s ∈ ggAutomizer L Bs, s xB = xB :=
-    ggResI_automizer_fix hxBs hH.1.tableB_facts.2.2.2.1
+    ggResII_automizer_fix hxBs hH.1.tableB_facts.2.2.2.1
   have hAL_le_A : AL ≤ A := le_sup_left
   have hAK_le_A : AK ≤ A := le_sup_right
   have hA'_le_A : A' ≤ A := by
@@ -199,7 +199,7 @@ theorem cs6_outcome_group
           simpa only [ggLin_apply_ofMul] using h2
         exact Additive.ofMul.injective (ι.injective h3)
     have hfixL : ∀ s ∈ ggAutomizer L Bs, s xB = xB :=
-      ggResI_automizer_fix hxBs hH.1.tableB_facts.2.2.2.1
+      ggResII_automizer_fix hxBs hH.1.tableB_facts.2.2.2.1
     let T : Subgroup (MulAut ↥Bs) := (ggAutomizer L Bs).map (MulAut.conj φ).toMonoidHom
     have hT_le : T ≤ A ⊓ MulAction.stabilizer (MulAut ↥Bs) yB := by
       refine le_inf ?_ ?_

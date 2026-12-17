@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35YSIrrXB
 public import CFSG.LargeExtraspecial.AS35YLSIrrA
 public import CFSG.LargeExtraspecial.AS35YSFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_frame_of_isTypeA [FiniteDimensional (ZMod 2) V] (hq : q.polarBili
     have h1 := finrank_span_singleton (K := ZMod 2) ha0
     rw [h, hA.2.2.2.1] at h1
     exact absurd h1 (by norm_num)
-  obtain ⟨b, hbℓ, hbn⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbℓ, hbn⟩ := exists_mem_notMem_of_lt hlt
   have hb0 : b ≠ 0 := fun h => hbn (h ▸ Submodule.zero_mem _)
   have hab : a ≠ b := fun h => hbn (h ▸ Submodule.mem_span_singleton_self a)
   have hspan := AS35YL.span_pair_eq_YL hA.2.2.2.1 haℓ hbℓ ha0 hb0 hab
@@ -193,7 +194,7 @@ theorem omega_bound_YS [FiniteDimensional (ZMod 2) V] [Finite V]
         have hy₀0' : (⟨y₀, hy₀⟩ : Y'') ≠ 0 := fun h0 => hy₀0 (congrArg Subtype.val h0)
         obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hy₀0').mp h1 ⟨z, hz⟩
         have hc' : c • y₀ = z := congrArg Subtype.val hc
-        rcases Frame.zmod2_cases_YR c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · left; rw [← hc', zero_smul]
         · right; rw [← hc', one_smul]
       have hY2 : 2 ≤ Nat.card Y'' := by

@@ -14,6 +14,7 @@ public import CFSG.FeitThompson.Representations.RegularRepresentationContainsIrr
 public import CFSG.FeitThompson.Definitions.CoreDetectingNormalInducedFamily
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -135,14 +136,6 @@ end Coherence
 section Configuration
 
 variable {G : Type*} [Group G] {L P E Z : Subgroup G}
-
-theorem commutator_subgroupOf_eq (hP : P ≤ L) :
-    ⁅P.subgroupOf L, P.subgroupOf L⁆ = (⁅P, P⁆ : Subgroup G).subgroupOf L := by
-  have hinj : Function.Injective (Subgroup.map L.subtype) :=
-    Subgroup.map_injective L.subtype_injective
-  apply hinj
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.2 hP, inf_eq_left.2 ((Subgroup.commutator_le_self P).trans hP)]
 
 namespace IsFreeCentralSection
 

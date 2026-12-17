@@ -7,6 +7,7 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerSymplecticOrth
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
 
 public section
 

@@ -18,6 +18,8 @@ public import CFSG.Certificates.Kernel.Spor.PEnumSound
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.LocalQT.SV.C4126TB
+import CFSG.Shared.Certificates.Kernel.Misc.RuInvCov
 
 public section
 
@@ -30,8 +32,7 @@ open CFSG.KD.LQT.HN hiding Cn cIdn
 open CFSG.KD.LQT.C4126 CFSG.KC.PkPow CFSG.EvenSporadicStandard.HSStd.Zassenhaus.InnerCert
 open CFSG.PSL3Four.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open CFSG.KD.LQT.HO (Cn cIdn)
-open CFSG.KD.HS3850 (comp_pc' cn_pc beq_pc' idTab_idn countP_nfix c1Enum_eq cnt_A canonA cperm
-  sift_true_of_word cent_parts)
+open CFSG.KD.HS3850 (comp_pc' cn_pc beq_pc' c1Enum_eq cnt_A canonA sift_true_of_word cent_parts)
 
 #kqb_all CertificateChecks.KernelHS3850.IK CertificateChecks.KernelHS3850.ckI 240
 
@@ -96,7 +97,7 @@ theorem code_eq {Y : Nat} (hY : Cn Y) (c : Nat) :
 
 theorem wT_eq {Y : Nat} (hY : Cn Y) :
     ∀ w : List Nat, wT (unpack 3850 12 Y) w = unpack 3850 12 (kW Y w) ∧ Cn (kW Y w)
-  | [] => ⟨idTab_idn, cIdn⟩
+  | [] => ⟨CFSG.KD.LQT.HN.idTab_eq, cIdn⟩
   | c :: w => by
     obtain ⟨h1, h2⟩ := wT_eq hY w
     obtain ⟨c1, c2⟩ := code_eq hY c
@@ -105,11 +106,11 @@ theorem wT_eq {Y : Nat} (hY : Cn Y) :
     rw [e, h1, c1, comp_pc' c2 h2]
     exact ⟨rfl, cn_pc c2 h2⟩
 
-theorem fixN_eq (p : Nat) : fixN (unpack 3850 12 p) = nfix 3850 12 p := countP_nfix 3850 12 p
+theorem fixN_eq (p : Nat) : fixN (unpack 3850 12 p) = nfix 3850 12 p := KernelSporSch.J3KT.countP_fix 3850 12 p
 
 theorem isInv_eq {p : Nat} (hp : Cn p) : isInv (unpack 3850 12 p) = Nat.beq (pc p p) idn := by
   unfold isInv
-  rw [comp_pc' hp hp, idTab_idn, beq_pc' (cn_pc hp hp) cIdn]
+  rw [comp_pc' hp hp, CFSG.KD.LQT.HN.idTab_eq, beq_pc' (cn_pc hp hp) cIdn]
 
 theorem comp_eq {p q : Nat} (hp : Cn p) (hq : Cn q) {r s : Nat} (hr : Cn r) (hs : Cn s) :
     (comp 3850 (unpack 3850 12 p) (unpack 3850 12 q) == comp 3850 (unpack 3850 12 r)
@@ -124,7 +125,7 @@ theorem pow5_eq {p : Nat} (hp : Cn p) : pow5 (unpack 3850 12 p) = unpack 3850 12
   exact ⟨rfl, cn_pc (cn_pc (cn_pc hp hp) (cn_pc hp hp)) hp⟩
 
 theorem hPow_eq : ∀ k, hPow k = unpack 3850 12 (hpK k) ∧ Cn (hpK k)
-  | 0 => ⟨idTab_idn, cIdn⟩
+  | 0 => ⟨CFSG.KD.LQT.HN.idTab_eq, cIdn⟩
   | k + 1 => by
     obtain ⟨h1, h2⟩ := hPow_eq k
     have c2 := cnI (k := 2) (by norm_num)
@@ -142,7 +143,7 @@ theorem patOK_eq {Y : Nat} (hY : Cn Y) : patOK (unpack 3850 12 Y) = patK Y := by
   rw [List.all_eq_true, List.all_eq_true]
   refine forall_congr' fun p => forall_congr' fun _ => ?_
   obtain ⟨h1, h2⟩ := wT_eq hY p.1
-  rw [h1, idTab_idn, beq_pc' h2 cIdn, bool_beq]
+  rw [h1, CFSG.KD.LQT.HN.idTab_eq, beq_pc' h2 cIdn, bool_beq]
 
 theorem c1Tabs_eq : c1Tabs = Array.ofFn (n := A.cnt) fun i => unpack 3850 12 (A.T i.val) := by
   rw [c1Tabs_def, c1Enum_eq]
@@ -217,10 +218,10 @@ theorem memOK_true :
   have g2 : (comp 3850 tGi tG == idTab 3850) = true := by
     unfold tG
     rw [tGi_eq, itab_eq (k := 0) (by norm_num), comp_pc' giParts.1 (cnI (k := 0) (by norm_num)),
-      giParts.2.2, idTab_idn, beq_pc' cIdn cIdn, Nat.beq_refl]
+      giParts.2.2, CFSG.KD.LQT.HN.idTab_eq, beq_pc' cIdn cIdn, Nat.beq_refl]
   unfold memOK
   rw [e1, e2, e3, e4, e5, e6, e7, permI (k := 9) (by norm_num), f9, permI (k := 10) (by norm_num),
-    f10, permI (k := 11) (by norm_num), f11, cperm (k := 5) (by norm_num), g1, g2]
+    f10, permI (k := 11) (by norm_num), f11, KernelSporSch.HS72.permOK_T (k := 5) (by norm_num), g1, g2]
   rfl
 
 theorem ptI_of {i : Nat} (hi : i < 7680) : ptI i = true := by
@@ -229,7 +230,7 @@ theorem ptI_of {i : Nat} (hi : i < 7680) : ptI i = true := by
   have e : Nat.add (Nat.mul (i / 32) 32) (i % 32) = i := by
     change i / 32 * 32 + i % 32 = i
     omega
-  rw [CFSG.KS.PEnum.strictB_app', e] at h
+  rw [CFSG.KC.C690.gcSB, e] at h
   have hb : Nat.blt i 7680 = true := Nat.blt_eq.mpr hi
   rw [hb] at h
   exact h
@@ -244,7 +245,7 @@ theorem ptI_parts {i : Nat} (hi : i < 7680) :
         true)) = true := by
   have h := ptI_of hi
   unfold ptI at h
-  rw [CFSG.KS.PEnum.strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   exact (bAnd_iff _ _).1 h
 
 theorem cnA {i : Nat} (hi : i < 7680) : Cn (A.T i) := canonA (by rw [cnt_A]; exact hi)
@@ -260,9 +261,9 @@ theorem orderOK_true : orderOK = true := by
   unfold orderOK
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
-  · rw [tG_eq, (pow5_eq c0).1, idTab_idn, beq_pc' (pow5_eq c0).2 cIdn]
+  · rw [tG_eq, (pow5_eq c0).1, CFSG.KD.LQT.HN.idTab_eq, beq_pc' (pow5_eq c0).2 cIdn]
     exact o1
-  · rw [tG_eq, idTab_idn, bne, beq_pc' c0 cIdn]
+  · rw [tG_eq, CFSG.KD.LQT.HN.idTab_eq, bne, beq_pc' c0 cIdn]
     exact o2
   · rw [tG_eq, tH_eq, comp_eq c2 c0 c0 c2]
     exact o3
@@ -270,7 +271,7 @@ theorem orderOK_true : orderOK = true := by
     intro i hi
     have hi' : i < 7680 := by rw [c1_size] at hi; exact hi
     have ca := cnA hi'
-    rw [← getElem!_pos c1Tabs i hi, c1_get (by rw [cnt_A]; exact hi'), (pow5_eq ca).1, idTab_idn,
+    rw [← getElem!_pos c1Tabs i hi, c1_get (by rw [cnt_A]; exact hi'), (pow5_eq ca).1, CFSG.KD.LQT.HN.idTab_eq,
       beq_pc' (pow5_eq ca).2 cIdn, bne, beq_pc' ca cIdn]
     obtain ⟨h1, -⟩ := ptI_parts hi'
     cases hp : Nat.beq (p5K (A.T i)) idn <;> cases hn : Nat.beq (A.T i) idn
@@ -396,7 +397,7 @@ theorem eOK_true : eOK = true := by
     exact Array.getElem_mem _
   · exact eAll fun a ha => by
       have h5 := allN_spec h4 a ha
-      rw [idTab_idn, beq_pc' (cnE ha) cIdn, fixN_eq, Bool.or_eq_true, beq_iff_eq]
+      rw [CFSG.KD.LQT.HN.idTab_eq, beq_pc' (cnE ha) cIdn, fixN_eq, Bool.or_eq_true, beq_iff_eq]
       rw [Bool.or_eq_true] at h5
       rcases h5 with e | e
       · exact Or.inl e
@@ -459,7 +460,7 @@ theorem classOK_true : CFSG.EvenSporadicStandard.HSStd.Zassenhaus.InnerCert.clas
   have tB_eq : tB = unpack 3850 12 (kW (IT.F 1) wbc) := by unfold tB; rw [tA_eq]; exact b1
   unfold CFSG.EvenSporadicStandard.HSStd.Zassenhaus.InnerCert.classOK
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range]
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨cperm (by norm_num), ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨KernelSporSch.HS72.permOK_T (by norm_num), ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [(cent_parts (k := 12) (by norm_num)).1, fixN_eq]; exact Nat.eq_of_beq_eq_true a1
   · rw [tT1, (cent_parts (k := 5) (by norm_num)).1, fixN_eq]; exact Nat.eq_of_beq_eq_true a2
   · rw [tA_eq, fixN_eq]; exact Nat.eq_of_beq_eq_true a3
@@ -499,7 +500,7 @@ theorem stabOK_true : stabOK = true := by
   · rw [tE8_eq, tE8_eq, tT1, c5.1, comp_pc' (e8_eq c1 e).2 c5.2,
       beq_pc' (cn_pc (e8_eq c1 e).2 c5.2) (e8_eq c1 _).2]
     exact allN_spec s1 e he
-  · rw [tE8_eq, idTab_idn, beq_pc' (e8_eq c1 0).2 cIdn]; exact s2
+  · rw [tE8_eq, CFSG.KD.LQT.HN.idTab_eq, beq_pc' (e8_eq c1 0).2 cIdn]; exact s2
   · rw [tE8_eq, tA_eq, beq_pc' (e8_eq c1 1).2 c1]; exact s3
   · have cg := cnI (k := 10 + j) (by omega)
     have tg : tGS j = unpack 3850 12 (IT.F (10 + j)) := by

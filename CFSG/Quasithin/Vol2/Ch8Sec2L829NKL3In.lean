@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -31,18 +33,6 @@ theorem charP_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (_hn : 0 < n
   have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 (hpp.dvd_of_dvd_pow hdvd)
   subst hp2
   exact hp
-
-theorem coprime_three_two_pow_sub_one {n : ℕ} (hn : Odd n) : Nat.Coprime 3 (2 ^ n - 1) := by
-  obtain ⟨m, rfl⟩ := hn
-  have h4 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul]
-    norm_num [mul_comm]
-  have hpos : 1 ≤ 4 ^ m := Nat.one_le_pow _ _ (by norm_num)
-  rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_three, h2]
-  omega
 
 theorem units_eq_one_of_pow_three {K : Type} [Field K] {n : ℕ} (hn : Odd n)
     (hK : Nat.card K = 2 ^ n) {c : Kˣ} (hc : c ^ 3 = 1) : c = 1 := by
@@ -99,19 +89,9 @@ theorem two_le_finrank_ker_of_sq_zero {N : Matrix (Fin 3) (Fin 3) K} (hsq : N * 
   rw [Module.finrank_fin_fun] at h1
   omega
 
-theorem exists_mulVec_ne_zero {N : Matrix (Fin 3) (Fin 3) K} (hN : N ≠ 0) :
-    ∃ x : Fin 3 → K, N *ᵥ x ≠ 0 := by
-  by_contra h
-  apply hN
-  have hall : ∀ x : Fin 3 → K, N *ᵥ x = 0 := fun x =>
-    Classical.byContradiction fun hx => h ⟨x, hx⟩
-  ext i j
-  have h' := congrFun (hall (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using h'
-
 theorem exists_unit_of_sq_zero {N : Matrix (Fin 3) (Fin 3) K} (hsq : N * N = 0) (hN : N ≠ 0) :
     ∃ P : Matrix (Fin 3) (Fin 3) K, IsUnit P.det ∧ N * P = P * nkE K := by
-  obtain ⟨e3, he3⟩ := exists_mulVec_ne_zero hN
+  obtain ⟨e3, he3⟩ := linConj_exists_mulVec_ne_zero hN
   have hdim := two_le_finrank_ker_of_sq_zero hsq
   have hkey : ∀ x : Fin 3 → K, x ∈ LinearMap.ker N.mulVecLin ↔ N *ᵥ x = 0 := fun x => by
     rw [LinearMap.mem_ker, Matrix.mulVecLin_apply]
@@ -127,7 +107,7 @@ theorem exists_unit_of_sq_zero {N : Matrix (Fin 3) (Fin 3) K} (hsq : N * N = 0) 
     have h1 := finrank_span_singleton (K := K) he3
     rw [heq] at h1
     omega
-  obtain ⟨e2, he2K, he2u⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨e2, he2K, he2u⟩ := _root_.exists_mem_notMem_of_lt hlt
   have he2 : N *ᵥ e2 = 0 := (hkey e2).1 he2K
   have hmv : ∀ v : Fin 3 → K, (Matrix.of fun i j => ![u, e2, e3] j i) *ᵥ v =
       v 0 • u + v 1 • e2 + v 2 • e3 := by

@@ -58,7 +58,7 @@ theorem sec7l771_centralB [Finite G] {N B P : Subgroup G} {φ : (Fin 5 → ZMod 
       have hy : ((Subgroup.inclusion hP.1 y : ↥N) : G) ∈ P := y.2
       rw [hcv _ hy]
       group
-    exact h.inj (sec7l77_even_permVec (ψ y) hv) hv (h1.symm.trans h2)
+    exact h.inj (permVec_even (ψ y) hv) hv (h1.symm.trans h2)
   have hcvw : ∀ x ∈ P, x * φ w₀ = φ w₀ * x := by
     intro x hx
     rw [hw₀z]

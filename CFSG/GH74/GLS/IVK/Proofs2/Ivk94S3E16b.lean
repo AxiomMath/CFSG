@@ -107,7 +107,7 @@ end L34
 
 theorem e16_psl3_four {K : Type} [Group K] [Finite K] (h : LieModel K .PSL 3 2 2) :
     ∃ E : Subgroup K, (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) h
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   have : CharP F 2 := s3_charP_two_of_card_four F hcard
   obtain ⟨ω, hω0, hω1⟩ := s3_exists_ne_zero_one F hcard
   refine exists_E16_of_equiv e

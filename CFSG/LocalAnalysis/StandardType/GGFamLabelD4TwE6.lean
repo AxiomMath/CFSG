@@ -205,7 +205,7 @@ theorem lieModel_rationalComponent_of_d4_twE6_triality
     rw [heq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e hqsQ
   refine ⟨f, by rw [ringChar.eq L ℓ, hq], ?_⟩
-  rw [rationalComponent_eq_of_layer S i hρ hqs, heq, ringChar.eq L ℓ]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs, heq, ringChar.eq L ℓ]
   exact CFSG.StandardType.TablePThreeKG.lieModel_triD4_map_conj (MulAut.conj g) hmodelQ
 
 

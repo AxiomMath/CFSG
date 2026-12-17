@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK7Q
 public import CFSG.Quasithin.Vol2.KGNatSL3Real
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecB
 open CFSG.Quasithin Matrix Matrix.SpecialLinearGroup
 open CFSG.Quasithin.Vol2.KGNat
 open CFSG.Assembly.LowTwoRank (StatedSL)
-open CFSG.Quasithin.JonesParshall (SL3 sl3Diag sl3Diag_coe sl3Diag_ne_zero)
+open CFSG.Quasithin.JonesParshall (SL3 sl3Diag sl3Diag_coe)
 
 namespace K7
 
@@ -68,7 +69,7 @@ theorem eq_bot_of_sl3 [Finite K] [CharP K 2] [Finite W] {c : K} (hc0 : c ≠ 0) 
   set D' := ρ (sl3Diag d' h') with hD'
   have hodd : Odd (Fintype.card K - 1) := by
     have h2 : 2 ∣ Fintype.card K :=
-      (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+      (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
     have h1 : 1 ≤ Fintype.card K := Fintype.card_pos
     obtain ⟨m, hm⟩ := h2
     exact ⟨m - 1, by omega⟩

@@ -80,7 +80,7 @@ theorem not_fix_sylow_of_not_semilinear (hK3 : 3 ∣ Nat.card K - 1) {α : MulAu
       group
     rw [e]
     exact hfix s hs
-  have hEl : CFSG.Assembly.IsElemAbelian 3 E := isElemAbelian_map _ isElemAbelian_eTorus
+  have hEl : CFSG.Assembly.IsElemAbelian 3 E := ExcFrames.isElemAbelian_map_frame _ isElemAbelian_eTorus
   have h9 := card_le_nine_of_classInput ggD4TrialityClassInput_holds α hα3 hns E hEl hES
   have hcard : Nat.card E = Nat.card (eTorus (K := K)) :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective

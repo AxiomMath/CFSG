@@ -3,7 +3,6 @@ module
 public import Certificates.Kernel.TitsF48.Checks
 public import Certificates.Kernel.TitsD.Checks
 public import Certificates.Kernel.TitsOct.Glue15080
-public import Certificates.Certificate2270
 public import CFSG.Certificates.Kernel.TitsF48Sound
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsGeoLocLn
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsGeoLocPtMain
@@ -51,11 +50,11 @@ theorem pr_field {L₀ m j : ℕ} (hj : j < m) (h96 : L₀ + j < 96) {I : ℕ}
   exact ⟨hg, hgi⟩
 
 theorem hHG {j : ℕ} (hj : j < 9) : PR (HG j) (gH j) ∧ PR (CFSG.KD.TitsD.HI j) (gH j)⁻¹ :=
-  pr_field (L₀ := 43) (m := 9) hj (by omega) (allN_iff'.1 CertificateChecks.KernelTitsD.invH j hj)
+  pr_field (L₀ := 43) (m := 9) hj (by omega) (Raw.Orb.allN_iff.1 CertificateChecks.KernelTitsD.invH j hj)
 
 theorem hQ0 : PR Q0 (genPerm titsNArrs 3) :=
   (pr_field (L₀ := 61) (m := 10) (j := 3) (by norm_num) (by norm_num)
-    (allN_iff'.1 CertificateChecks.KernelTitsD.invN 3 (by norm_num))).1
+    (Raw.Orb.allN_iff.1 CertificateChecks.KernelTitsD.invN 3 (by norm_num))).1
 
 theorem gH_mem {j : ℕ} (hj : j < 9) : gH j ∈ titsH := genH_mem hj
 
@@ -68,7 +67,7 @@ theorem lett_eq' (F FI : ℕ → ℕ) (c : ℕ) :
     change c >>> 1 = c / 2
     rw [Nat.shiftRight_eq_div_pow, pow_one]
   unfold lett
-  rw [nIf_d, beq_d, h1, h2]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec, h1, h2]
   simp
 
 theorem lett_prep9 {c : ℕ} (hc : 2 ≤ c) (hc' : c < 20) :
@@ -86,7 +85,7 @@ theorem wPt9 : ∀ wd : List ℕ, (∀ c ∈ wd, 2 ≤ c ∧ c < 20) →
     have h1 := lett_prep9 (hw c List.mem_cons_self).1 (hw c List.mem_cons_self).2
     have h2 := wPt9 wd (fun c' hc' => hw c' (List.mem_cons_of_mem _ hc')) x
     have e : wPt HG CFSG.KD.TitsD.HI (c :: wd) x =
-        gp (lett HG CFSG.KD.TitsD.HI c) (wPt HG CFSG.KD.TitsD.HI wd x) := strictN_eq' _ _
+        gp (lett HG CFSG.KD.TitsD.HI c) (wPt HG CFSG.KD.TitsD.HI wd x) := CFSG.KS.PF.strictN_eqP _ _
     rw [e, h2, gp_eq h1 (wordP gH wd x)]
     simp [wordP, Equiv.Perm.mul_apply]
 
@@ -158,13 +157,13 @@ theorem itP_ev {N B : ℕ} {n β : Pm} (hN : PR N n) (hB : PR B β) {x : ℕ} (h
 
 theorem far2 : farK LY = true ∧ layAt LY 133 = 8 := by
   have := far
-  rw [bAnd_eq', Bool.and_eq_true] at this
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at this
   exact ⟨this.1, Nat.eq_of_beq_eq_true this.2⟩
 
 theorem rowsA : ∀ i < 1024, ∃ r, rowA FA FAI LY ORD PR LB PS (GG 0) Q0 (GG 2) (GG 3) S1 i r = true := by
   have hlen : WA.length = 1024 := by
     have := lens
-    rw [bAnd_eq', Bool.and_eq_true] at this
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at this
     exact Nat.eq_of_beq_eq_true this.1
   intro i hi
   by_cases h5 : i < 512
@@ -177,7 +176,7 @@ theorem rowsA : ∀ i < 1024, ∃ r, rowA FA FAI LY ORD PR LB PS (GG 0) Q0 (GG 2
 theorem rowsB : ∀ i < 1024, ∃ r, rowB FA FAI LY ORD PR LB PS (GG 0) Q0 (GG 2) (GG 3) S2 i r = true := by
   have hlen : WB.length = 1024 := by
     have := lens
-    rw [bAnd_eq', Bool.and_eq_true, bAnd_eq', Bool.and_eq_true] at this
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Raw.Orb.bAnd_eq, Bool.and_eq_true] at this
     exact Nat.eq_of_beq_eq_true this.2.1
   intro i hi
   by_cases h5 : i < 512
@@ -190,7 +189,7 @@ theorem rowsB : ∀ i < 1024, ∃ r, rowB FA FAI LY ORD PR LB PS (GG 0) Q0 (GG 2
 theorem rowsC : ∀ i < 256, ∃ r, rowC FA LY ORD PR LB PS (GG 0) Q0 (GG 2) (GG 3) S1 S2 i r = true := by
   have hlen : WC.length = 256 := by
     have := lens
-    rw [bAnd_eq', Bool.and_eq_true, bAnd_eq', Bool.and_eq_true] at this
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Raw.Orb.bAnd_eq, Bool.and_eq_true] at this
     exact Nat.eq_of_beq_eq_true this.2.2
   intro i hi
   have := rowsK_sound rowC0 i (by omega)

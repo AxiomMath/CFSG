@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvPair3
 public import CFSG.Quasithin.Vol2.Ch10SecB6Bar
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -27,7 +29,7 @@ theorem not_five_dvd_card_sup (h : MaxCtx T L I t Ψ c) (hD : ParData A K E) {R 
   have hxr : x * r = (y : G) := hxr'
   obtain ⟨j, hj⟩ := (h.hyp.fsu.sylow.1.to_le hRT) ⟨r, hr⟩
   have hj' : r ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨x', hx', hpow⟩ := A4.exists_pow_mul_eq hx (hRN hr) (2 ^ j)
+  obtain ⟨x', hx', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hx (hRN hr) (2 ^ j)
   rw [hj', mul_one] at hpow
   have hcop : Nat.Coprime (2 ^ j) (orderOf (x * r)) := by
     rw [hxr, hy5]
@@ -88,7 +90,7 @@ theorem normalizer_T1_le_XOf_L2q
   have hK₂ : CFSG.conjugate K₁ s ∈
       cComp (Subgroup.normalizer (T1 T L : Set G) ⊔ (preIn Ψ (A.prod A) ⊔ T)) := by
     have h1 := cComp_map_mulEquiv (MulAut.conj s⁻¹) hK₁
-    rwa [A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hsG₀))] at h1
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hsG₀))] at h1
   have hne : K₁ ≠ CFSG.conjugate K₁ s := SecA.ne_conjugate hsn
   obtain ⟨e₂⟩ := nonempty_modO2_conjugate K₁ s
   have hm2 : 2 ≤ m := by

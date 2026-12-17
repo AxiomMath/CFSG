@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KF.LayerTransfer
 public import CFSG.RankThree.PartOne.KF.R7Levi
 public import CFSG.RankThree.PartOne.KF.LayerFrame
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,8 +54,8 @@ theorem layerCore_of_sl2_cover {G : Type} [Group G] [Finite G] {p : ℕ} {A L : 
     rw [hKM]
     exact isQuasisimple_of_mulEquiv (MonoidHom.ofInjective hι) hqSL
   have hc1 : Nat.card (Subgroup.center ↥ι.range) = 1 := by
-    rw [← card_center_mulEquiv (MonoidHom.ofInjective hι)]
-    exact card_center_SL_two
+    rw [← card_center_congr (MonoidHom.ofInjective hι)]
+    exact LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two
   have hbp : b ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) b hbA
   obtain ⟨KL, hKLeq, hKLq, hKLz, hAK, htwo, ⟨eqv⟩⟩ := exists_layerCore_of_cover hp hp2 hAp hAel hLc
     hA ε q hε hq hbA hbL hmp hbb hT₀ hAT hKq
@@ -68,8 +71,8 @@ theorem layerCore_of_sl2_cover {G : Type} [Group G] [Finite G] {p : ℕ} {A L : 
       have := congrArg Prod.snd h2
       simp only at this
       omega
-    · obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hKM)
-      obtain ⟨e₄⟩ := exists_centerQuotient_mulEquiv (MonoidHom.ofInjective hι).symm
+    · obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hKM)
+      obtain ⟨e₄⟩ := nonempty_center_quot_mulEquiv (MonoidHom.ofInjective hι).symm
       exact ⟨eqv.trans (e₃.trans (e₄.trans (projectiveSpecialLinearGroupEquivStatedProj 2 k)))⟩
   · rw [map_kLayer_eq_of_cover ε q hε hq hbL hbp hmp hbb hKq, hKM]
 

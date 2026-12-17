@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.TitsMulti
 public import CFSG.Sporadic.SuzRecog.ModelBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -43,37 +45,6 @@ theorem mem_of_mem_subgroupOf {S Y X : Subgroup P} {Y' : Subgroup ↥S} (hY : Y'
     (hYX : Y ≤ X) {a : ↥S} (ha : a ∈ Y') : (a : P) ∈ X :=
   hYX (by rw [hY] at ha; exact ha)
 
-theorem mem_or_mul_mem_of_mem_sup {K : Subgroup P} {ι : P} (hιι : ι * ι = 1)
-    (hιK : ∀ c ∈ K, ι * c * ι⁻¹ ∈ K) {x : P} (hx : x ∈ K ⊔ zpowers ι) : x ∈ K ∨ x * ι ∈ K := by
-  have hinv : ι⁻¹ = ι := inv_eq_of_mul_eq_one_right hιι
-  let L : Subgroup P :=
-    { carrier := {x | x ∈ K ∨ x * ι ∈ K}
-      one_mem' := Or.inl K.one_mem
-      mul_mem' := by
-        rintro a b (ha | ha) (hb | hb)
-        · exact Or.inl (K.mul_mem ha hb)
-        · exact Or.inr (by simpa [mul_assoc] using K.mul_mem ha hb)
-        · refine Or.inr ?_
-          have h := K.mul_mem ha (hιK _ hb)
-          rw [hinv] at h
-          have e : a * ι * (ι * b * ι) = a * (ι * ι) * b * ι := by group
-          rwa [e, hιι, mul_one] at h
-        · refine Or.inl ?_
-          have h := K.mul_mem ha (hιK _ hb)
-          rw [hinv] at h
-          have e : a * ι * (ι * (b * ι) * ι) = a * (ι * ι) * b * (ι * ι) := by group
-          rwa [e, hιι, mul_one, mul_one] at h
-      inv_mem' := by
-        rintro a (ha | ha)
-        · exact Or.inl (K.inv_mem ha)
-        · refine Or.inr ?_
-          have h := K.inv_mem (hιK _ ha)
-          have e : (ι * (a * ι) * ι⁻¹)⁻¹ = a⁻¹ * ι⁻¹ := by group
-          rwa [e, hinv] at h }
-  have hle : K ⊔ zpowers ι ≤ L := sup_le (fun c hc => Or.inl hc)
-    ((zpowers_le (H := L)).2 (Or.inr (by rw [hιι]; exact K.one_mem)))
-  exact hle hx
-
 theorem conj_mem_centralizer_inf {S : Subgroup P} {ρ ι : P} (hι : ι ∈ S)
     (hρ : ι * ρ * ι⁻¹ = ρ⁻¹) {c : P} (hc : c ∈ centralizer {ρ} ⊓ S) :
     ι * c * ι⁻¹ ∈ centralizer {ρ} ⊓ S := by
@@ -101,9 +72,6 @@ variable {C1 NR Cr Nv : Subgroup P} {M : Subgroup G} (σ : ↥M ≃* ↥C1) (ψ 
   (hC : ∀ x (hx : x ∈ C1) (hxN : x ∈ NR), ψ ⟨x, hxN⟩ = (σ.symm ⟨x, hx⟩ : G))
   (hA : ∀ x (hx : x ∈ C1) (hxC : x ∈ Cr), Φ₂ ⟨x, hxC⟩ = (σ.symm ⟨x, hx⟩ : G))
   (hB : ∀ x (hxN : x ∈ NR) (hxC : x ∈ Cr), Φ₂ ⟨x, hxC⟩ = ψ ⟨x, hxN⟩)
-
-include hιι in
-theorem inv_iota : ι⁻¹ = ι := inv_eq_of_mul_eq_one_right hιι
 
 include hιι hιN in
 theorem psi_iota_mul_self : ψ ⟨ι, hιN⟩ * ψ ⟨ι, hιN⟩ = 1 := by
@@ -157,7 +125,7 @@ include hι1 hιι hιCr hC hA hB in
 theorem vertexMap_mul (hCr : Cr ≤ (Cr ⊓ C1) ⊔ (Cr ⊓ NR))
     (hNv : ∀ x ∈ Nv, x ∈ Cr ∨ x * ι ∈ Cr) (x y : ↥Nv) :
     vertexMap ψ Φ₂ hιN hNv (x * y) = vertexMap ψ Φ₂ hιN hNv x * vertexMap ψ Φ₂ hιN hNv y := by
-  have hinv := inv_iota hιι
+  have hinv := inv_eq_of_sq hιι
   have htw := fun {c : P} (hc : c ∈ Cr) => map_conj_iota σ ψ Φ₂ hι1 hιN hιCr hC hA hB hCr hc
   obtain ⟨x, hx⟩ := x
   obtain ⟨y, hy⟩ := y
@@ -384,7 +352,7 @@ theorem exists_hom_of_gluing_model {V : Type*} {Γ : SimpleGraph V} {T : Set V �
   have hιCr : ∀ c ∈ Model.Crho1, ι * c * ι⁻¹ ∈ Model.Crho1 := fun c hc =>
     conj_mem_centralizer_inf hιS hιρ hc
   refine exists_hom_eq_sigma D hXv hXe hXt0 hXt1 hι1 hιN hιι hιCr
-    (hNv ▸ le_sup_left) (fun x hx => mem_or_mul_mem_of_mem_sup hιι hιCr (hNv ▸ hx)) hCr.le hPS
+    (hNv ▸ le_sup_left) (fun x hx => g119_mem_or_mul_mem_of_sup_zpowers hιι hιCr (hNv ▸ hx)) hCr.le hPS
     hTS hT1 hE hgen.le σ ψ Φ₂ hC hA hB
 
 end Extension

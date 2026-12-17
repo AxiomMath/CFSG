@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOPSL.Top.GraphEven
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOPSL.Top.Select.Borel
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RepNontriv
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -55,14 +57,14 @@ theorem psl_linear_core {m f r : ℕ} (hm : 5 ≤ m) (hr : r.Prime) (hr2 : r ≠
     group
   have hirr' : ρ'.IsIrreducible := by
     have hnt : Nontrivial W :=
-      ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+      ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).1
+    rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     refine ⟨hnt, fun U hU => ?_⟩
     have hUρ : ∀ g, ∀ u ∈ U, ρ g u ∈ U := by
       intro g u hu
       rw [← hρback g]
       exact hU (x⁻¹ * g * x) u hu
-    exact ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 U hUρ
+    exact ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 U hUρ
   have hker' : ∀ g, ρ' g = 1 → g ∈ LinearFlag.scalars m K := by
     intro g hg
     rw [LinearFlag.scalars_eq_center]
@@ -138,7 +140,7 @@ theorem psl_linear_core {m f r : ℕ} (hm : 5 ≤ m) (hr : r.Prime) (hr2 : r ≠
           have hav0 : a v = 0 := E.injective (by rw [h0, map_zero])
           exact hv (a.injective (by simpa using hav0))
         have h01 : E (a v) = 0 ∨ E (a v) = 1 :=
-          CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one _
+          LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one _
         rcases h01 with h0 | h1
         · exact absurd h0 hne
         · apply E.injective

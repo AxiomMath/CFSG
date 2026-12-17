@@ -5,6 +5,7 @@ public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeLin
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -53,26 +54,26 @@ theorem not_dvd_card_sesqUnitaryGroup_small {f : ℕ} {E : Type} [Field E]
           rw [hcard]; decide
         exact_mod_cast h1
       rw [h3]
-      exact not_dvd_two_pow_mul_three_pow hp hp5 0 1
+      exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 0 1
     · have h3 : Nat.card (sesqUnitaryGroup Hf) = 2 ^ 1 * 3 ^ 2 := by
         have h1 : (Nat.card (sesqUnitaryGroup Hf) : ℤ) = ((2 ^ 1 * 3 ^ 2 : ℕ) : ℤ) := by
           rw [hcard]; decide
         exact_mod_cast h1
       rw [h3]
-      exact not_dvd_two_pow_mul_three_pow hp hp5 1 2
+      exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 1 2
     · have h3 : Nat.card (sesqUnitaryGroup Hf) = 2 ^ 3 * 3 ^ 4 := by
         have h1 : (Nat.card (sesqUnitaryGroup Hf) : ℤ) = ((2 ^ 3 * 3 ^ 4 : ℕ) : ℤ) := by
           rw [hcard]; decide
         exact_mod_cast h1
       rw [h3]
-      exact not_dvd_two_pow_mul_three_pow hp hp5 3 4
+      exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 3 4
   · have h3 : Nat.card (sesqUnitaryGroup Hf) = 2 ^ 0 * 3 ^ 2 := by
       rw [hm] at hcard
       have h1 : (Nat.card (sesqUnitaryGroup Hf) : ℤ) = ((2 ^ 0 * 3 ^ 2 : ℕ) : ℤ) := by
         rw [hcard]; decide
       exact_mod_cast h1
     rw [h3]
-    exact not_dvd_two_pow_mul_three_pow hp hp5 0 2
+    exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 0 2
 
 theorem isQuasisimple_sesqSU_of_prime_order {f : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData 2 f E) (hf : f = 1 ∨ f = 3) {W : Type*} [AddCommGroup W]
@@ -119,8 +120,8 @@ theorem exists_perfect_of_prime_order_alt {K : Type} [Field K] [Finite K] (hK : 
     have hdvd : p ∣ Nat.card (StatedSp s K) := hord ▸ orderOf_dvd_natCard (e g)
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK] at hdvd
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hs1 with rfl | rfl
-    · exact not_dvd_two_pow_mul_three_pow hp hp5 0 0 (by simpa using hdvd)
-    · exact not_dvd_two_pow_mul_three_pow hp hp5 1 1 (by simpa using hdvd)
+    · exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 0 0 (by simpa using hdvd)
+    · exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 1 1 (by simpa using hdvd)
   · obtain ⟨e4⟩ := CFSG.RankThree.PartOne.nonempty_mulEquiv_sympFour hK hB hn (by omega)
     have hQ := (CFSG.RankThree.PartOne.derived_of_mulEquiv_sympFour e4).1
     refine ⟨commutator (sesqUnitaryGroup B), Subgroup.isPerfect_iff.mp hQ.1, fun h => ?_⟩

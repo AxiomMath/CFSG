@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ConjugacyNonsplit
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ConjugacyUnipotent
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -84,7 +85,7 @@ theorem exists_conj_mulGL (h2 : (2 : F) ≠ 0) {M : GL (Fin 2) F}
     exact hd0 ((map_eq_zero_iff _ (algebraMap F E).injective).mp h1)
   set su : Eˣ := Units.mk0 s hs0 with hsu
   set C := mulMatrix F E basis (su : E) with hC
-  have hCH := cayley_hamilton_two C
+  have hCH := fin_two_mul_self C
   have hCC : C * C = τ • C - d • (1 : Matrix (Fin 2) (Fin 2) F) := by
     have h1 : Algebra.leftMulMatrix basis (s * s) = Algebra.leftMulMatrix basis
         (algebraMap F E τ * s - algebraMap F E d) := by

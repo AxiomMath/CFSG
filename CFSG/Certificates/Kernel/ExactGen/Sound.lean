@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Misc.ArrEnumOps
 import CFSG.Certificates.Kernel.Misc.ArrBind
 import CFSG.Certificates.Kernel.Fi22Rk.Side
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem cb_inv {cd : ChainData} (hc : CB n w cd) :
       permB n w (SIC n w cd j) = true := by
   intro j hj
   obtain ⟨e, hp⟩ := hc j hj
-  refine ⟨?_, permB_pinvS hw hp⟩
+  refine ⟨?_, Wit3.permB_inv hw hp⟩
   unfold rawInvs
   rw [getElem!_map_inv n cd.S hj, e]
   exact invCand_PP (pp_of_permB hw hp)
@@ -49,36 +50,18 @@ theorem permB_wK {cd : ChainData} (hc : CB n w cd) {wd : List ℤ}
   permB_wordK hw (fun h hh => (hc h hh).2) (fun h hh => (cb_inv hw hc h hh).2) hl
 
 include hw in
-theorem eqA_pk {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
-    eqA n (unpack n w p) (unpack n w q) = Nat.beq p q := eqA_unpack' hw hp hq
-
-include hw in
 theorem compA_pk {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
     compA n (unpack n w p) (unpack n w q) = unpack n w (pc n w p q) := comp_unpack' hw hp hq
 
 include hw in
 theorem permB_pc {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
-    permB n w (pc n w p q) = true := permB_pcomp hw hp hq
+    permB n w (pc n w p q) = true := Wit3.permB_mul hw hp hq
 
 include hw in
 theorem idA_pk : idA n = unpack n w (pid n w) := idA_eq hw
 
 include hw in
 theorem permB_pid : permB n w (pid n w) = true := permB_of_pp (PP.id hw)
-
-theorem get_pk {P i : ℕ} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i :=
-  CFSG.KC.Fi22RkS.get_unpack hi
-
-theorem eqA_of_beq {p q : ℕ} (h : Nat.beq p q = true) :
-    eqA n (unpack n w p) (unpack n w q) = true := by
-  rw [Nat.eq_of_beq_eq_true h]
-  unfold eqA
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
-theorem beq_of_nbeq {a b : ℕ} (h : Nat.beq a b = true) : (a == b) = true :=
-  beq_iff_eq.2 (Nat.eq_of_beq_eq_true h)
 
 include hw in
 theorem origs_of {H amb : ChainData} {ws : List (List ℤ)} (hH : CB n w H) (hA : CB n w amb)
@@ -91,7 +74,7 @@ theorem origs_of {H amb : ChainData} {ws : List (List ℤ)} (hH : CB n w H) (hA 
   obtain ⟨hl, he⟩ := h2 i hi
   obtain ⟨e, hp⟩ := hH i (lt_of_lt_of_le hi hk)
   refine ⟨hl, ?_⟩
-  rw [e, wordArr_eq hw hA hl, eqA_pk hw hp (permB_wK hw hA hl)]
+  rw [e, wordArr_eq hw hA hl, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp (permB_wK hw hA hl)]
   exact he
 
 include hw in
@@ -116,15 +99,15 @@ theorem ctx_of {c : Ctx} (hP : c.chP.check n = true) (hN : c.chN.check n = true)
     obtain ⟨eP, pP⟩ := hcP p (by omega)
     unfold conjArr
     rw [eN, eNi, eP, compA_pk hw pN pP, compA_pk hw (permB_pc hw pN pP) pNi,
-      wordArr_eq hw hcP hl, eqA_pk hw (permB_pc hw (permB_pc hw pN pP) pNi) (permB_wK hw hcP hl)]
+      wordArr_eq hw hcP hl, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw (permB_pc hw pN pP) pNi) (permB_wK hw hcP hl)]
     exact he
   · obtain ⟨hl, he⟩ := h8 ω hω
     refine ⟨hl, ?_⟩
-    rw [wordArr_eq hw hcP hl, get_pk h11]
+    rw [wordArr_eq hw hcP hl, SporSch.unpack_getT h11]
     exact beq_of_nbeq he
   · obtain ⟨⟨hj0, hjs⟩, he⟩ := h9 j hj
     refine ⟨⟨hj0, hjs⟩, ?_⟩
-    rw [(hcP (j - 1) (by omega)).1, get_pk h11]
+    rw [(hcP (j - 1) (by omega)).1, SporSch.unpack_getT h11]
     exact beq_of_nbeq he
   · have h10' := h10 ω hω
     rw [Bool.or_eq_true] at h10' ⊢
@@ -134,7 +117,7 @@ theorem ctx_of {c : Ctx} (hP : c.chP.check n = true) (hN : c.chN.check n = true)
       obtain ⟨j, hj, hb⟩ := List.any_eq_true.1 e
       refine List.any_eq_true.2 ⟨j, hj, ?_⟩
       obtain ⟨⟨hj0, hjs⟩, -⟩ := h9 j hj
-      rw [(hcP (j - 1) (by omega)).1, get_pk hω, bne_iff_ne]
+      rw [(hcP (j - 1) (by omega)).1, SporSch.unpack_getT hω, bne_iff_ne]
       intro e'
       rw [e', Nat.beq_refl] at hb
       exact absurd hb (by decide)
@@ -143,14 +126,14 @@ theorem hash_pk (P : ℕ) : hashN n (unpack n w P) = hashK n w P := by
   unfold hashN hashK
   rw [Raw.Orb.foldUp_eq]
   refine List.foldl_ext _ _ _ fun acc i hi => ?_
-  rw [get_pk (List.mem_range.1 hi)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hi)]
   rfl
 
 theorem ptKey_pk (B : List ℕ) (P : ℕ) : ptKeyN n B (unpack n w P) = ptKeyK n w B P := by
   unfold ptKeyN ptKeyK
   refine List.foldl_ext _ _ _ fun acc b _ => ?_
   by_cases hb : b < n
-  · rw [ite_eq_left hb, ite_eq_left hb, get_pk hb]
+  · rw [ite_eq_left hb, ite_eq_left hb, SporSch.unpack_getT hb]
   · rw [ite_eq_right hb, ite_eq_right hb]
 
 theorem getElem!_mem {α : Type} [Inhabited α] {l : List α} {i : ℕ} (hi : i < l.length) :
@@ -177,8 +160,8 @@ theorem cover_of {T K : ChainData} {cc : CoverCert} {nrep : ℕ} {repA : ℕ →
   have eV := wordArr_eq hw hcT hwl
   have pV := permB_wK hw hcT hwl
   have hi' := hall i hi
-  rw [eV, compA_pk hw pV pV, idA_pk hw, eqA_pk hw (permB_pc hw pV pV) (permB_pid hw),
-    eqA_pk hw pV (permB_pid hw)]
+  rw [eV, compA_pk hw pV pV, idA_pk hw, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw pV pV) (permB_pid hw),
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw pV (permB_pid hw)]
   rw [Bool.or_eq_true, Bool.or_eq_true] at hi' ⊢
   rcases hi' with (a | a) | a
   · exact Or.inl (Or.inl a)
@@ -192,7 +175,7 @@ theorem cover_of {T K : ChainData} {cc : CoverCert} {nrep : ℕ} {repA : ℕ →
     have pKi := permB_wK hw hcK (lettersOK_winv hlc)
     refine ⟨⟨⟨hj, hlc⟩, ?_⟩, ?_⟩
     · unfold invPair
-      rw [eK, eKi, compA_pk hw pK pKi, idA_pk hw, eqA_pk hw (permB_pc hw pK pKi) (permB_pid hw)]
+      rw [eK, eKi, compA_pk hw pK pKi, idA_pk hw, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw pK pKi) (permB_pid hw)]
       exact hinv
     · unfold conjArr
       rw [hrep _ hj.1 hj.2, eK, eKi, compA_pk hw pK pV, compA_pk hw (permB_pc hw pK pV) pKi]
@@ -379,7 +362,7 @@ theorem fixAux_pk {cd : ChainData} (hcd : cd.check n = true) (hc : CB n w cd) {F
       intro x
       rw [Nat.eq_of_beq_eq_true hpar1, mem_fixPtP]
       have hgz : ∀ z : Fin n, pg w (mask w) (letK n w cd l) z = (g z : ℕ) := fun z => by
-        rw [← get_pk z.2, ← e1]
+        rw [← SporSch.unpack_getT z.2, ← e1]
         exact hg1 z
       constructor
       · rintro ⟨hx, e⟩
@@ -438,10 +421,10 @@ theorem fixSet_of {cd : ChainData} (hcd : cd.check n = true) (hc : CB n w cd) {s
     constructor
     · rintro ⟨hx, e⟩
       refine ⟨hx, ?_⟩
-      rw [← get_pk hx, hν ⟨x, hx⟩, e]
+      rw [← SporSch.unpack_getT hx, hν ⟨x, hx⟩, e]
     · rintro ⟨hx, e⟩
       refine ⟨hx, Fin.ext ?_⟩
-      rw [← hν ⟨x, hx⟩, get_pk hx, e]
+      rw [← hν ⟨x, hx⟩, SporSch.unpack_getT hx, e]
   have hF := fixAux_pk hw hcd hc hk' par 0 _ rfl hL hok hset
   unfold bfsCheckFix
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
@@ -486,12 +469,12 @@ theorem relInv_of {cd : ChainData} (hcd : cd.check n = true) (hc : CB n w cd) {k
     have hr := (cd.check_sound n hcd).1 i hiS
     have h1 : ∀ x : Fin n, pg w (mask w) (SC w cd i) x = CFSG.Monster.B.Co2.permOfArr n cd.S[i]! x :=
       fun x => by
-        rw [← get_pk x.2, ← e]
+        rw [← SporSch.unpack_getT x.2, ← e]
         exact hr.1 x
     have h2 : ∀ x : Fin n,
         pg w (mask w) (SIC n w cd i) x = (CFSG.Monster.B.Co2.permOfArr n cd.S[i]!)⁻¹ x :=
       fun x => by
-        rw [← get_pk x.2, ← e']
+        rw [← SporSch.unpack_getT x.2, ← e']
         exact hr.2 x
     have hi' := List.all_eq_true.1 h i (List.mem_range.2 hi)
     rw [Bool.and_eq_true] at hi'
@@ -584,7 +567,7 @@ theorem relAux_pk {cd : ChainData} (hcd : cd.check n = true) (hc : CB n w cd) {F
       intro x
       rw [Nat.eq_of_beq_eq_true hpar1]
       have hgz : ∀ z : Fin n, pg w (mask w) (letK n w cd l) z = (g z : ℕ) := fun z => by
-        rw [← get_pk z.2, ← e1]
+        rw [← SporSch.unpack_getT z.2, ← e1]
         exact hg1 z
       constructor
       · rintro ⟨hx, e⟩
@@ -651,11 +634,11 @@ theorem relSet_of {cd : ChainData} (hcd : cd.check n = true) (hc : CB n w cd) {s
     constructor
     · rintro ⟨hx, e⟩
       refine ⟨hx, ?_⟩
-      rw [← get_pk hx, hν ⟨x, hx⟩]
+      rw [← SporSch.unpack_getT hx, hν ⟨x, hx⟩]
       exact e
     · rintro ⟨hx, e⟩
       refine ⟨hx, ?_⟩
-      rw [← hν ⟨x, hx⟩, get_pk hx]
+      rw [← hν ⟨x, hx⟩, SporSch.unpack_getT hx]
       exact e
   have hF := relAux_pk hw hcd hc hk' (T := fun a b => (setKeyK w kr (RP a)).testBit b)
     (relInv_of hw hcd hc hmap) par 0 _ rfl hL hok hset
@@ -782,23 +765,23 @@ theorem gen_of {chP chC : ChainData} {g : GenCert} {nu enu : ℕ} (hP : chP.chec
       permB n w (pinvS n w (mask w) (abK n w chP chC g)[j]!) = true := fun j hj => by
     obtain ⟨e, p⟩ := hget j hj
     rw [getElem!_map_inv n _ hj, e]
-    exact ⟨invCand_PP (pp_of_permB hw p), permB_pinvS hw p⟩
+    exact ⟨invCand_PP (pp_of_permB hw p), Wit3.permB_inv hw p⟩
   refine ⟨⟨⟨⟨⟨⟨⟨⟨hAl, hBl⟩, hka⟩, hkb⟩, fun i hi => ?_⟩, fun i hi => ?_⟩, hpwl⟩, fun j hj => ?_⟩,
     fun i hi => ?_⟩
   · obtain ⟨⟨h1, h2⟩, h3⟩ := hA i hi
     have hl := hAl _ (getElem!_mem hi)
     have e := wordArr_eq hw hcC hl
     have p := permB_wK hw hcC hl
-    rw [e, compA_pk hw hnu p, compA_pk hw p hnu, eqA_pk hw (permB_pc hw hnu p) (permB_pc hw p hnu),
-      pow_pk hw p, idA_pk hw, eqA_pk hw (permB_ppw hw p _) (permB_pid hw)]
+    rw [e, compA_pk hw hnu p, compA_pk hw p hnu, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw hnu p) (permB_pc hw p hnu),
+      pow_pk hw p, idA_pk hw, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_ppw hw p _) (permB_pid hw)]
     exact ⟨⟨h1, h2⟩, h3⟩
   · obtain ⟨⟨h1, h2⟩, h3⟩ := hB i hi
     have hl := hBl _ (getElem!_mem hi)
     have e := wordArr_eq hw hcP hl
     have p := permB_wK hw hcP hl
     rw [e, compA_pk hw henu p, compA_pk hw p henu,
-      eqA_pk hw (permB_pc hw henu p) (permB_pc hw p henu), pow_pk hw p, idA_pk hw,
-      eqA_pk hw (permB_ppw hw p _) (permB_pid hw)]
+      CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw henu p) (permB_pc hw p henu), pow_pk hw p, idA_pk hw,
+      CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_ppw hw p _) (permB_pid hw)]
     exact ⟨⟨h1, h2⟩, h3⟩
   · rw [getElem!_map_inv n _ hj, (hget j hj).1]
     exact CFSG.KC.Fi22RkS.isInvA_PP (pp_of_permB hw (hget j hj).2)
@@ -807,7 +790,7 @@ theorem gen_of {chP chC : ChainData} {g : GenCert} {nu enu : ℕ} (hP : chP.chec
     refine ⟨hl, ?_⟩
     rw [(hcP i (by omega)).1, wordA_unpack hw (fun h hh => (hget h hh).1) (fun h hh => (hgeti h hh).1)
       (fun h hh => (hget h hh).2) (fun h hh => (hgeti h hh).2) hl,
-      eqA_pk hw (hcP i (by omega)).2 (permB_wordK hw (fun h hh => (hget h hh).2)
+      CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (hcP i (by omega)).2 (permB_wordK hw (fun h hh => (hget h hh).2)
         (fun h hh => (hgeti h hh).2) hl)]
     exact he
 
@@ -830,11 +813,11 @@ theorem rep_of {ctx : Ctx} {r : RepCert} {oP oC oX oT : ℕ} (hP : ctx.chP.check
   have hokC : r.okC n ctx = true := by
     unfold RepCert.okC
     simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range]
-    rw [eNu, compA_pk hw pNu pNu, idA_pk hw, eqA_pk hw (permB_pc hw pNu pNu) (permB_pid hw)]
+    rw [eNu, compA_pk hw pNu pNu, idA_pk hw, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw pNu pNu) (permB_pid hw)]
     refine ⟨⟨⟨⟨h1, h2⟩, hC⟩, origs_of hw hcC hcP hkC h3⟩, fun i hi => ?_⟩
     obtain ⟨e, p⟩ := hcC i (by omega)
     rw [e, compA_pk hw pNu p, compA_pk hw p pNu,
-      eqA_pk hw (permB_pc hw pNu p) (permB_pc hw p pNu)]
+      CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw pNu p) (permB_pc hw p pNu)]
     exact h4 i hi
   have hokE : r.okE n ctx = true := by
     unfold RepCert.okE
@@ -855,7 +838,7 @@ theorem rep_of {ctx : Ctx} {r : RepCert} {oP oC oX oT : ℕ} (hP : ctx.chP.check
       obtain ⟨eX, pX⟩ := hcX j (by omega)
       unfold conjArr
       rw [eC, eCi, eX, compA_pk hw pC pX, compA_pk hw (permB_pc hw pC pX) pCi, wordArr_eq hw hcX hl,
-        eqA_pk hw (permB_pc hw (permB_pc hw pC pX) pCi) (permB_wK hw hcX hl)]
+        CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw (permB_pc hw pC pX) pCi) (permB_wK hw hcX hl)]
       exact he
     · obtain ⟨hl, he⟩ := h9 i hi i' hi'
       refine ⟨hl, ?_⟩
@@ -866,7 +849,7 @@ theorem rep_of {ctx : Ctx} {r : RepCert} {oP oC oX oT : ℕ} (hP : ctx.chP.check
       unfold commArr
       rw [eC, eCi, eC', eCi', compA_pk hw pC pC', compA_pk hw pCi pCi',
         compA_pk hw (permB_pc hw pC pC') (permB_pc hw pCi pCi'), wordArr_eq hw hcX hl,
-        eqA_pk hw (permB_pc hw (permB_pc hw pC pC') (permB_pc hw pCi pCi')) (permB_wK hw hcX hl)]
+        CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_pc hw (permB_pc hw pC pC') (permB_pc hw pCi pCi')) (permB_wK hw hcX hl)]
       exact he
   have heps : ∀ k, 1 ≤ k → k ≤ r.epsW.length →
       r.epsA n k = unpack n w (wK n w r.chX (r.epsW[k - 1]!)) := fun k hk1 hk2 =>

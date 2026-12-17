@@ -20,10 +20,6 @@ theorem l114_core_le {p : ℕ} {M E : Subgroup G} (hE : inD p M E) {e : G} (he :
     (he1 : e ≠ 1) : GLAPPrimeCoreOf p (Subgroup.centralizer ({e} : Set G)) ≤ M :=
   le_sup_left.trans (hE.2.clause_a e he he1)
 
-theorem l114_normalizer_le_glbCore {p : ℕ} {P Q : Subgroup G} (hQ : Q ≤ P)
-    (hk : 2 ≤ CFSG.Open.pRank p Q) : Subgroup.normalizer (Q : Set G) ≤ GLBCore p 2 P :=
-  le_sSup ⟨Q, hQ, hk, rfl⟩
-
 theorem l114_glbCore_mono {p : ℕ} {P Q : Subgroup G} (h : P ≤ Q) :
     GLBCore p 2 P ≤ GLBCore p 2 Q := by
   unfold GLBCore
@@ -102,7 +98,7 @@ theorem l114_core_le_glbCore {p : ℕ} [hp : Fact p.Prime] {e a : G} {A₁ : Sub
         rw [h1] at h2
         rw [← h2]
         exact hh
-    have hB'ea : IsElemAbelian p B' := isElemAbelian_mono hA₁ hB'le
+    have hB'ea : IsElemAbelian p B' := RankFourTheoremC.crossRank_isElemAbelian_of_le hA₁ hB'le
     have hcardB' : Nat.card B' = p ^ (s - 1) := by
       rw [hB', Subgroup.card_map_of_injective A₁.subtype_injective]
       exact l114_card_hyperplane hcard (by omega) hB
@@ -138,8 +134,8 @@ theorem l114_rank_eq_two {p : ℕ} [hp : Fact p.Prime] {M E A : Subgroup G} {e a
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh
     rcases hh with rfl | rfl
-    · exact elemAbelian_comm hEel he.1 hxE
-    · exact elemAbelian_comm hAel ha hxA
+    · exact StandardType.a8nr_comm_of_mem hEel he.1 hxE
+    · exact StandardType.a8nr_comm_of_mem hAel ha hxA
   have hfin := l114_core_le_glbCore hE''ea hC hE''card h3
   exact hfin.trans ((l114_glbCore_mono (hE''le.trans inf_le_left)).trans hE.2.clause_d)
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB2Cover
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -10,32 +12,6 @@ namespace CFSG.EvenSporadicStandard.RuStd
 open Subgroup CFSG.Sporadic.RuSchreier
 
 namespace B2
-
-theorem card_centralizer_inf_eq {G : Type*} [Group G] (K : Subgroup G) (a b : K) :
-    Nat.card ↥(centralizer ({a} : Set K) ⊓ centralizer ({b} : Set K)) =
-      Nat.card ↥(K ⊓ centralizer {(a : G)} ⊓ centralizer {(b : G)}) := by
-  have h : (centralizer ({a} : Set K) ⊓ centralizer ({b} : Set K)).map K.subtype =
-      K ⊓ centralizer {(a : G)} ⊓ centralizer {(b : G)} := by
-    ext y
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, coe_subtype]
-    constructor
-    · rintro ⟨x, ⟨hxa, hxb⟩, rfl⟩
-      exact ⟨⟨x.2, congrArg Subtype.val hxa⟩, congrArg Subtype.val hxb⟩
-    · rintro ⟨⟨hyK, hya⟩, hyb⟩
-      exact ⟨⟨y, hyK⟩, ⟨Subtype.ext hya, Subtype.ext hyb⟩, rfl⟩
-  rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
-
-theorem card_centralizer_eq {G : Type*} [Group G] (K : Subgroup G) (a : K) :
-    Nat.card ↥(centralizer ({a} : Set K)) = Nat.card ↥(K ⊓ centralizer {(a : G)}) := by
-  have h : (centralizer ({a} : Set K)).map K.subtype = K ⊓ centralizer {(a : G)} := by
-    ext y
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, coe_subtype]
-    constructor
-    · rintro ⟨x, hxa, rfl⟩
-      exact ⟨x.2, congrArg Subtype.val hxa⟩
-    · rintro ⟨hyK, hya⟩
-      exact ⟨⟨y, hyK⟩, Subtype.ext hya, rfl⟩
-  rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
 
 theorem card_inf_centralizer_conj {G : Type*} [Group G] (K : Subgroup G) {g : G} (hg : g ∈ K)
     (a b : G) : Nat.card ↥(K ⊓ centralizer {a} ⊓ centralizer {b}) =
@@ -69,7 +45,7 @@ theorem mem_ruZP_of_card
     have e1 := ncard_conjSet_mul_card ruP (p : Equiv.Perm (Fin 4060))
     have e2 := ncard_conjSet_mul_card ruP ruA0
     rw [ruCentralizer_a, card_ruL, card_ruP] at e2
-    rw [conjSet_eq_of_mem h, card_ruP, ← card_centralizer_eq ruP p, hc] at e1
+    rw [conjSet_eq_of_mem h, card_ruP, ← card_centralizer_subgroup ruP p, hc] at e1
     have hN : 0 < (conjSet ruP ruA0).ncard := by
       rcases Nat.eq_zero_or_pos (conjSet ruP ruA0).ncard with h0 | h0
       · rw [h0] at e2
@@ -94,7 +70,7 @@ theorem ruP_no_256 :
   set q' : Equiv.Perm (Fin 4060) := g⁻¹ * (q : Equiv.Perm (Fin 4060)) * g with hq'
   have hcard : Nat.card ↥(centralizer ({p} : Set ruP) ⊓ centralizer ({q} : Set ruP)) =
       Nat.card ↥(ruC ⊓ Subgroup.centralizer {q'}) := by
-    rw [B2.card_centralizer_inf_eq ruP p q, B2.card_inf_centralizer_conj ruP hg, hp',
+    rw [card_centralizer_inf_subtype ruP p q, B2.card_inf_centralizer_conj ruP hg, hp',
       ← ruC_eq_centralizer]
   rw [hcard]
   have hx : q' ∈ ruC := by

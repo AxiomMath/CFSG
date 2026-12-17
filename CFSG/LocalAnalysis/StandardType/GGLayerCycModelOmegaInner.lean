@@ -29,7 +29,7 @@ theorem ggModelLayerCyclic_conj_of_orthEmbedding {K : Type} [Field K] [Finite K]
   have hfr : ∀ x : H, f x ∈ ⁅O, O⁆ := fun x => by
     rw [← hrange]
     exact ⟨x, rfl⟩
-  have hfO : ∀ x : H, f x ∈ O := fun x => LayerFacts.ggCommutator_self_le O (hfr x)
+  have hfO : ∀ x : H, f x ∈ O := fun x => Subgroup.commutator_le_self O (hfr x)
   have hcent : ∀ x : H, h ^ p * x = x * h ^ p := by
     intro x
     have h1 : MulAut.conj (h ^ p) x = x := by rw [map_pow, hαp, MulAut.one_apply]
@@ -73,7 +73,7 @@ open CFSG.Assembly CFSG.LieType.Universal LayerCyc
 
 theorem ggLayerOmegaPlusInnerModelInput_holds : GGLayerOmegaPlusInnerModelInput := by
   intro m n K _ _ hK hn hm p hp hp2 h
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   have hinj : Function.Injective (Spin.spinMatrix (Spin.quadPlus m K)) :=
     (MonoidHom.ker_eq_bot_iff _).mp
       (Spin.ker_spinMatrix_quadPlus_eq_bot (n := m) (K := K) CharTwo.two_eq_zero)
@@ -93,7 +93,7 @@ theorem ggLayerOmegaPlusInnerModelInput_holds : GGLayerOmegaPlusInnerModelInput 
 
 theorem ggLayerOmegaMinusInnerModelInput_holds : GGLayerOmegaMinusInnerModelInput := by
   intro m n K _ _ hK hn hm b c hbc p hp hp2 h
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   have hinj : Function.Injective (Spin.spinMatrix (Spin.quadMinus (m + 1) K b c)) :=
     (MonoidHom.ker_eq_bot_iff _).mp
       (Spin.ker_spinMatrix_quadMinus_eq_bot (n := m + 1) hbc CharTwo.two_eq_zero)

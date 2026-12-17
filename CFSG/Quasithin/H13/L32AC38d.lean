@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC38c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -171,7 +172,7 @@ theorem pCoreOf_l1_centralizes (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) {x :
     exact secMk_comm_of_commutator_mem (hzfix _ (Subgroup.mem_sup_left hp'))
   have hxX : xt * zt * xt⁻¹ ∈ X :=
     ⟨(Subgroup.mem_normalizer_iff.mp hxVt zt).mp hzX.1,
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer' hxP) zt).mp hzX.2⟩
+      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hxP) zt).mp hzX.2⟩
   have hz1 : zt ≠ 1 := fun h => hzV1 (secMk_eq_one_iff.mp h)
   have hxz1 : xt * zt * xt⁻¹ ≠ 1 := fun h => hz1 (by
     have : zt = xt⁻¹ * (xt * zt * xt⁻¹) * xt := by group
@@ -196,7 +197,7 @@ theorem exists_moved (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   set L1 := L₁Of L (fsuV1 T V) with hL1def
   set P := pCoreOf 2 L1 with hPdef

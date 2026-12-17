@@ -7,6 +7,8 @@ public import CFSG.LieType.SeitzGeneration.ExcPlanePair
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.ClassicalInvolution.Q3.TL4MF165ADefs
 public import CFSG.ClassicalInvolution.Q3.TL4MF165AInner
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -57,7 +59,7 @@ theorem autAlphaPairs_of_model165Aut (h : Model165Aut) {X : Type} [Group X] [Fin
         CFSG.Blueprint.NativeSporadic.IsSporadic (X ⧸ Subgroup.center X) .M12))
     (hZ : Subgroup.center X = ⊥) : AutAlphaPairs X := by
   intro 𝒳 hinn a a' ha2 ha1 ha'a hcomm hconj
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   obtain ⟨g, hg⟩ := hconj
   have ha'2 : a' * a' = 1 := by
     rw [← hg]
@@ -102,7 +104,7 @@ theorem autAlphaPairs_of_model165Aut (h : Model165Aut) {X : Type} [Group X] [Fin
       exact hvu hn.symm
   have hcard : Nat.card ↥(Subgroup.closure ({⟨MulAut.conj a, hinn a⟩,
       ⟨MulAut.conj a', hinn a'⟩} : Set ↥𝒳)) = 4 :=
-    (CFSG.LieType.SeitzGeneration.card_closure_pair_sq Nat.prime_two huv (hord _ hu2 hu1)
+    (card_closure_pair_sq Nat.prime_two huv (hord _ hu2 hu1)
       (hord _ hv2 hv1) hnot).trans (by norm_num)
   have hle : Subgroup.closure ({⟨MulAut.conj a, hinn a⟩, ⟨MulAut.conj a', hinn a'⟩} :
       Set ↥𝒳) ≤ (innSubgroup X).comap 𝒳.subtype := by

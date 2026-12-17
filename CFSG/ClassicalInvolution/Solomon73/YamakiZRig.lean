@@ -3,7 +3,12 @@ module
 public import CFSG.ClassicalInvolution.Solomon73.SqrtFusion
 public import CFSG.ClassicalInvolution.Solomon73.YamakiEnum
 public import CFSG.ClassicalInvolution.Solomon73.YamakiModel
-public import Certificates.Certificate550801
+import CFSG.Certificates.Kernel.Misc.YamakiS0Sound
+import Certificates.Kernel.Misc.YamakiS0.Final
+public import Certificates.Data.YamakiZRig
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ClassicalInvolution.Solomon73.YamakiEnum
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,13 +29,6 @@ theorem countLt_eq_nat_card (n : ℕ) (p : ℕ → Bool) :
       invFun := fun i => ⟨i.1.val, i.1.2, i.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-
-private theorem mulEquiv_mem_center {P Q : Type*} [Group P] [Group Q] (φ : P ≃* Q) {z : P}
-    (hz : z ∈ Subgroup.center P) : φ z ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro q
-  have h := congrArg φ (hz (φ.symm q))
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h
 
 section Enum
 
@@ -123,33 +121,30 @@ end Enum
 section Checks
 
 theorem enumS0_ok_holds : enumOK (enumS0 ()) (gS0 ()) = true :=
-  Certificates.certificate550801.1
+  KD.YamakiS0.cert550801_ok.1
 
 theorem sqCount_one_holds : sqCount (enumS0 ()) (idA ()) = 144 :=
-  Certificates.certificate550801.2.1
+  KD.YamakiS0.cert550801_ok.2.1
 
 theorem sqCount_alpha_holds : sqCount (enumS0 ()) (genA ())[5]! = 0 :=
-  Certificates.certificate550801.2.2.1
+  KD.YamakiS0.cert550801_ok.2.2.1
 
 theorem sqCount_pi12_holds : sqCount (enumS0 ()) (genA ())[4]! = 48 :=
-  Certificates.certificate550801.2.2.2.1
+  KD.YamakiS0.cert550801_ok.2.2.2.1
 
 theorem sqCount_pi3_holds : sqCount (enumS0 ()) (compA (genA ())[5]! (genA ())[4]!) = 32 :=
-  Certificates.certificate550801.2.2.2.2.1
+  KD.YamakiS0.cert550801_ok.2.2.2.2.1
 
 theorem commOK_alpha_holds : commOK (gS0 ()) (genA ())[5]! = true :=
-  Certificates.certificate550801.2.2.2.2.2.1
+  KD.YamakiS0.cert550801_ok.2.2.2.2.2.1
 
 theorem commOK_pi12_holds : commOK (gS0 ()) (genA ())[4]! = true :=
-  Certificates.certificate550801.2.2.2.2.2.2.1
+  KD.YamakiS0.cert550801_ok.2.2.2.2.2.2.1
 
 theorem centerOK_S0_holds : centerOK (enumS0 ()) (gS0 ()) (genA ())[5]! (genA ())[4]! = true :=
-  Certificates.certificate550801.2.2.2.2.2.2.2
+  KD.YamakiS0.cert550801_ok.2.2.2.2.2.2.2
 
 end Checks
-
-theorem size_gS0 : (gS0 ()).size = 9 := by
-  simp only [gS0, Array.size_ofFn]
 
 section Model
 
@@ -157,14 +152,14 @@ section Model
 
 theorem gS0_get : ∀ j < (gS0 ()).size, (gS0 ())[j]! = code (s0Gen j) := by
   intro j hj
-  rw [size_gS0] at hj
+  rw [KC.YamakiS0.size_gS0] at hj
   have h12 : j < 12 := by omega
   rw [s0Gen, dite_eq_left h12, code_yamakiSp]
   simp only [gS0]
   rw [getElem!_ofFn_nat _ hj]
 
 theorem S0_eq_closure : S0 = Subgroup.closure (s0Gen '' Set.Iio (gS0 ()).size) := by
-  rw [size_gS0, S0]
+  rw [KC.YamakiS0.size_gS0, S0]
   congr 1
   ext g
   simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_Iio]
@@ -173,10 +168,6 @@ theorem S0_eq_closure : S0 = Subgroup.closure (s0Gen '' Set.Iio (gS0 ()).size) :
     exact ⟨i.val, by omega, by rw [s0Gen, dite_eq_left i.2]⟩
   · rintro ⟨j, hj, rfl⟩
     exact ⟨⟨j, by omega⟩, show j ≤ 8 by omega, by rw [s0Gen, dite_eq_left (show j < 12 by omega)]⟩
-
-private theorem code_alpha : code alpha = (genA ())[5]! := code_yamakiSp 5
-
-private theorem code_pi12 : code pi12 = (genA ())[4]! := code_yamakiSp 4
 
 private theorem code_pi3 : code pi3 = compA (genA ())[5]! (genA ())[4]! := by
   rw [pi3, code_mul, code_alpha, code_pi12]
@@ -307,7 +298,7 @@ theorem pi12_ne_pi3 : (⟨pi12, pi12_mem_S0⟩ : ↥S0) ≠ ⟨pi3, pi3_mem_S0�
 
 theorem mulEquiv_S0_apply_of_mem_center (φ : ↥S0 ≃* ↥S0) {z : ↥S0}
     (hz : z ∈ Subgroup.center ↥S0) : φ z = z :=
-  (eq_of_nat_card_sqrt_eq hz (mulEquiv_mem_center φ hz) (nat_card_sq_congr φ z)).symm
+  (eq_of_nat_card_sqrt_eq hz (mem_center_map φ hz) (card_sq_eq_congr φ z)).symm
 
 theorem mulEquiv_S0_alpha (φ : ↥S0 ≃* ↥S0) : φ ⟨alpha, alpha_mem_S0⟩ = ⟨alpha, alpha_mem_S0⟩ :=
   mulEquiv_S0_apply_of_mem_center φ alpha_mem_center_S0
@@ -372,19 +363,19 @@ theorem eq_of_isConj_of_mem_center [Finite G] (T : Sylow 2 G) (φ : ↥(T : Subg
     Subgroup.mem_center_iff.mpr fun t => Subtype.ext (hy t t.2)
   have hcount : Nat.card {s : ↥S0 // s ^ 2 = φ ⟨x, hxT⟩} =
       Nat.card {s : ↥S0 // s ^ 2 = φ ⟨y, hyT⟩} :=
-    (nat_card_sq_congr φ ⟨x, hxT⟩).symm.trans <|
+    (card_sq_eq_congr φ ⟨x, hxT⟩).symm.trans <|
       (nat_card_sq_subtype (T : Subgroup G) ⟨x, hxT⟩).symm.trans <|
         (nat_card_sq_eq_of_isConj T hcx hcy hxy).trans <|
-          (nat_card_sq_subtype (T : Subgroup G) ⟨y, hyT⟩).trans (nat_card_sq_congr φ ⟨y, hyT⟩)
-  have e := eq_of_nat_card_sqrt_eq (mulEquiv_mem_center φ hzx) (mulEquiv_mem_center φ hzy) hcount
+          (nat_card_sq_subtype (T : Subgroup G) ⟨y, hyT⟩).trans (card_sq_eq_congr φ ⟨y, hyT⟩)
+  have e := eq_of_nat_card_sqrt_eq (mem_center_map φ hzx) (mem_center_map φ hzy) hcount
   exact congrArg Subtype.val (φ.injective e)
 
 theorem not_isConj_symm_of_mem_center [Finite G] (T : Sylow 2 G)
     (φ : ↥(T : Subgroup G) ≃* ↥S0) {a b : ↥S0} (ha : a ∈ Subgroup.center ↥S0)
     (hb : b ∈ Subgroup.center ↥S0) (hab : a ≠ b) : ¬ IsConj (φ.symm a : G) (φ.symm b : G) := by
   intro h
-  have hza := mulEquiv_mem_center φ.symm ha
-  have hzb := mulEquiv_mem_center φ.symm hb
+  have hza := mem_center_map φ.symm ha
+  have hzb := mem_center_map φ.symm hb
   rw [Subgroup.mem_center_iff] at hza hzb
   exact hab (φ.symm.injective (Subtype.ext (eq_of_isConj_of_mem_center T φ (φ.symm a).2
     (fun t ht => congrArg Subtype.val (hza ⟨t, ht⟩)) (φ.symm b).2

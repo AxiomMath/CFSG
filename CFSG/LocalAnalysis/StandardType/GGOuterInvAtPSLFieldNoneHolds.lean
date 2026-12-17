@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOuterInvAtPSL
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.ProjectiveLinear
 public import CFSG.RankThree.PartOne.KC.LinearCommutantBlocks
 public import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -23,7 +24,7 @@ theorem psl_odd_orderOf_of_odd_orderOf_conjAut {n : ℕ} {K : Type} [Field K] [F
   rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hcenter
   obtain ⟨u, hu⟩ := hcenter
   have hpow_odd : Odd (orderOf (B ^ orderOf (conjAut n K B))) := by
-    exact Odd.of_dvd_nat (CFSG.StandardType.AutPSL.odd_card_units (K := K))
+    exact Odd.of_dvd_nat (CGT.PushingUpLit.A78Sp4.odd_card_units (K := K))
       (orderOf_dvd_of_pow_eq_one (by
         rw [← hu, ← map_pow, pow_card_eq_one', map_one]))
   have hdvd : orderOf B ∣ orderOf (conjAut n K B) *

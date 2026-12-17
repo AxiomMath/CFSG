@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16E
 public import Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,17 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem c16_comm_mul_of_abelian {A : Subgroup G} {t : G}
-    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hAt : ∀ f ∈ A, ⁅f, t⁆ ∈ A) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) : ⁅a * b, t⁆ = ⁅a, t⁆ * ⁅b, t⁆ := by
-  have hbA : ⁅b, t⁆ ∈ A := hAt b hb
-  have haA : ⁅a, t⁆ ∈ A := hAt a ha
-  have hconj : a * ⁅b, t⁆ * a⁻¹ = ⁅b, t⁆ := by
-    rw [hA a ha (⁅b, t⁆) hbA]
-    group
-  rw [commutatorElement_mul_left_eq_conj_mul, hconj]
-  exact (hA (⁅a, t⁆) haA (⁅b, t⁆) hbA).symm
 
 structure C16Ab (K Y Q : Subgroup G) (t rho z u fz fu : G) : Prop where
   kb : C16KBasis K z u
@@ -46,17 +37,9 @@ structure C16Ab (K Y Q : Subgroup G) (t rho z u fz fu : G) : Prop where
 
 variable {K Y Q : Subgroup G} {t rho z u fz fu : G}
 
-private theorem c16_inv_conj_self {x c : G} (h : x * c = c * x) : x⁻¹ * c * x = c := by
-  rw [mul_assoc, ← h, ← mul_assoc, inv_mul_cancel, one_mul]
-
-private theorem c16_inv_comm {x c : G} (h : x * c = c * x) : x⁻¹ * c = c * x⁻¹ := by
-  have h' : x⁻¹ * c * x = c := c16_inv_conj_self h
-  calc x⁻¹ * c = x⁻¹ * c * x * x⁻¹ := by group
-    _ = c * x⁻¹ := by rw [h']
-
 private theorem c16_conj_comm (x y c : G) (h : x * c = c * x) :
     ⁅x * y * x⁻¹, c⁆ = x * ⁅y, c⁆ * x⁻¹ := by
-  have h' : x⁻¹ * c * x = c := c16_inv_conj_self h
+  have h' : x⁻¹ * c * x = c := conj_eq_of_commute h
   have key : ⁅x * y * x⁻¹, c⁆ = x * ⁅y, x⁻¹ * c * x⁆ * x⁻¹ := by
     simp only [commutatorElement_def]
     group
@@ -135,7 +118,7 @@ theorem c16_rho_inv_fz (H : C16Ab K Y Q t rho z u fz fu) :
   have hfzfuY : fz * fu ∈ Y := Y.mul_mem hfzY hfuY
   let w : G := rho⁻¹ * fz * rho
   have hwY : w ∈ Y := c16_rho_inv_mem H hfzY
-  have hrt : rho⁻¹ * t = t * rho⁻¹ := c16_inv_comm H.rho_t
+  have hrt : rho⁻¹ * t = t * rho⁻¹ := inv_comm_of_comm H.rho_t
   have hwt : ⁅w, t⁆ = rho⁻¹ * z * rho := by
     have h := c16_conj_comm rho⁻¹ fz t hrt
     rw [H.fz_t] at h

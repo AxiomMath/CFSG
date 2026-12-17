@@ -6,6 +6,8 @@ public import CFSG.RankThree.GF2n.Tim79aSec23Reductions
 import CFSG.StronglyEmbedded.BenderU3Commutator
 import CFSG.StronglyEmbedded.BenderU3Generation
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,24 +20,6 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylo
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem commutator_mul_central {K : Type*} [Group K] {z₁ z₂ s t : K}
-    (h1s : Commute z₁ s) (h1t : Commute z₁ t) (h12 : Commute z₁ z₂)
-    (h2s : Commute z₂ s) (h2t : Commute z₂ t) : ⁅z₁ * s, z₂ * t⁆ = ⁅s, t⁆ := by
-  have hX : Commute z₁ (z₂ * t) := h12.mul_right h1t
-  have hs : Commute z₁ (s * (z₂ * t) * s⁻¹) := (h1s.mul_right hX).mul_right h1s.inv_right
-  have step1 : (z₁ * s) * (z₂ * t) * (z₁ * s)⁻¹ = s * (z₂ * t) * s⁻¹ := by
-    calc (z₁ * s) * (z₂ * t) * (z₁ * s)⁻¹ = z₁ * (s * (z₂ * t) * s⁻¹) * z₁⁻¹ := by group
-      _ = s * (z₂ * t) * s⁻¹ := by rw [hs.eq]; group
-  have h2 : Commute z₂ (s * t * s⁻¹ * t⁻¹) :=
-    ((h2s.mul_right h2t).mul_right h2s.inv_right).mul_right h2t.inv_right
-  have step2 : s * (z₂ * t) = z₂ * (s * t) := by
-    rw [← mul_assoc, ← h2s.eq, mul_assoc]
-  simp only [commutatorElement_def]
-  rw [step1]
-  calc s * (z₂ * t) * s⁻¹ * (z₂ * t)⁻¹ = z₂ * (s * t * s⁻¹ * t⁻¹) * z₂⁻¹ := by
-        rw [step2]; group
-    _ = s * t * s⁻¹ * t⁻¹ := by rw [h2.eq]; group
 
 namespace MinCex
 
@@ -165,7 +149,7 @@ theorem normalizer_le_of_Rtilde_le (hc : MinCex M V Q P H) (hd : Sec23Data V H)
         rw [map_commutatorElement, hαs₁, hαt₁]
         have c1 : ∀ x ∈ (S : Subgroup (XbarZ V H)), ∀ z ∈ sylowCenter (S : Subgroup (XbarZ V H)),
             Commute z x := fun x hx z hz => ((mem_sylowCenter.mp hz).2 x hx).symm
-        exact commutator_mul_central (c1 s hs z₁ hz₁) (c1 t ht z₁ hz₁) (c1 z₂ (hZS hz₂) z₁ hz₁)
+        exact commutatorElement_central_mul (c1 s hs z₁ hz₁) (c1 t ht z₁ hz₁) (c1 z₂ (hZS hz₂) z₁ hz₁)
           (c1 s hs z₂ hz₂) (c1 t ht z₂ hz₂)
       intro z hz
       exact hle (hZc hz)
@@ -271,7 +255,7 @@ theorem normalizer_le_of_Rtilde_le (hc : MinCex M V Q P H) (hd : Sec23Data V H)
       · rintro _ ⟨y, hy, rfl⟩
         obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
         exact Subgroup.mem_sup_right (Subgroup.mem_map.mpr ⟨b * y' * b⁻¹, hbSb y' hy', rfl⟩)
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
   rw [← hxn]
   exact hc.xToZ_mem_normalizer_of_isPGroup hT2 hCV hbT
 
@@ -315,7 +299,7 @@ theorem normalizer_le_of_not_Rtilde_le (hc : MinCex M V Q P H) (hd : Sec23Data V
     mem_normalizer_VZ_of_le_sylowCenter hVS hs
   have hRS : Rtilde V H P ≤ (S : Subgroup (XbarZ V H)) :=
     hc.le_sylow_of_isPGroup hd hBG hVS hc.isPGroup_Rtilde hc.VZ_le_Rtilde
-  obtain ⟨r, hrR, hrZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnR
+  obtain ⟨r, hrR, hrZ⟩ := not_le_iff_exists_mem_notMem.mp hnR
   have hZR : sylowCenter (S : Subgroup (XbarZ V H)) ≤ Rtilde V H P := by
     intro z hz
     obtain ⟨s, hsS, hsz⟩ := hcomm r (hRS hrR) hrZ z hz

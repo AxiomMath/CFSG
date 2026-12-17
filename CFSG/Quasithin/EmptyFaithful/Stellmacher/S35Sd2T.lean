@@ -32,12 +32,12 @@ theorem claimT_II (hS : Sit H M S) (hII : CaseII H M) : ClaimT H M := by
   let g : ↥(H ⊔ M) := ⟨x, stab_le l hx⟩
   have hρ' : g • ρ ∈ nbrs l := Std.smul_mem_nbrs_of_stab (g := g) hx hρ
   have hne : g • ρ ≠ ρ := fun h => hxρ (mem_stab_of_smul_eq h)
-  have hvρ : vtype ρ = false := Std.vtype_nbr_S3 hl hρ
+  have hvρ : vtype ρ = false := Kleidman.F204.vtype_nbr_false hl hρ
   have hc4 : Vn ρ ⊓ Vn (g • ρ) = Zv l :=
     hII ρ l (g • ρ) hvρ (Std.mem_nbrs_symm.mp hρ) (Std.mem_nbrs_symm.mp hρ') hne
   have hcard4 : Nat.card ↥(Vn ρ ⊓ Vn (g • ρ)) = 4 := by rw [hc4]; exact hS.cardZ3 l hl
   have hc32 : 16 ≤ Nat.card ↥(Vn ρ) := sixteen_le_card_Vn hS hvρ
-  have hZA : Zv l ≤ Vn ρ := Std.Zv_le_Vn (Std.mem_nbrs_symm.mp hρ)
+  have hZA : Zv l ≤ Vn ρ := S34.Zv_le_Vn_nbr (Std.mem_nbrs_symm.mp hρ)
   have hAW : Vn ρ ≤ Wl l :=
     le_iSup₂ (f := fun (ρ : Geo H M) (_ : ρ ∈ nbrs l) => Vn ρ) ρ hρ
   have hZW : Zv l ≤ Wl l := hZA.trans hAW

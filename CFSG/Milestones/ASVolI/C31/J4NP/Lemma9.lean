@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.Prop12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,27 +20,8 @@ theorem burnsideJ4NP_exists_not_mem_Hj
   push Not at h
   apply burnsideJ4NP_not_le_Hj_conj hR 1
   intro x hx
-  rw [burnsideJ4NP_mem_map_conj]
+  rw [mem_map_conj_iff']
   simpa using h x hx
-
-theorem burnsideJ4NP_card_mul_le {G : Type*} [Group G] [Finite G] {A B Z : Subgroup G}
-    (hA : A ≤ Z) (hB : B ≤ Z) :
-    Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥Z * Nat.card ↥(A ⊓ B) := by
-  have h1 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := Z)
-  rw [inf_eq_left.mpr hB] at h2
-  rw [inf_comm] at h1
-  have hpos : 0 < Nat.card ↥Z := Nat.card_pos
-  have hne : B.relIndex Z ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h2
-    omega
-  have h3 : B.relIndex A ≤ B.relIndex Z := Subgroup.relIndex_le_of_le_right hA hne
-  calc Nat.card ↥A * Nat.card ↥B = B.relIndex A * Nat.card ↥(A ⊓ B) * Nat.card ↥B := by rw [h1]
-    _ ≤ B.relIndex Z * Nat.card ↥(A ⊓ B) * Nat.card ↥B := by
-        apply Nat.mul_le_mul_right
-        exact Nat.mul_le_mul_right _ h3
-    _ = Nat.card ↥Z * Nat.card ↥(A ⊓ B) := by rw [← h2]; ring
 
 theorem burnsideJ4NP_lemma9_sq
     (hR : burnsideJ4NP_Hyp R) :
@@ -59,13 +41,13 @@ theorem burnsideJ4NP_lemma9_sq
       intro x hx
       obtain ⟨hxA, hxB⟩ := Subgroup.mem_inf.mp hx
       refine ⟨(Subgroup.mem_inf.mp hxA).2, ?_⟩
-      rw [hB, burnsideJ4NP_mem_map_conj] at hxB
+      rw [hB, mem_map_conj_iff'] at hxB
       exact (Subgroup.mem_inf.mp hxB).2
     have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
     have h2 : Nat.card ↥(A ⊓ B) = ((A ⊓ B : Subgroup J) : Set J).ncard := Nat.card_coe_set_eq _
     rw [h2]
     exact h1.trans (card_inter_le hF hlH)
-  have hmul := burnsideJ4NP_card_mul_le hAZ hBZ
+  have hmul := gzNo_card_mul_le hAZ hBZ
   rw [hcardB] at hmul
   calc Nat.card ↥A ^ 2 = Nat.card ↥A * Nat.card ↥A := sq _
     _ ≤ Nat.card ↥(omegaZ R) * Nat.card ↥(A ⊓ B) := hmul

@@ -12,6 +12,8 @@ public meta import CFSG.GH74.GLS.C3.Layer2.L5Fin
 public meta import CFSG.GH74.GLS.C3.Layer2.L5A1
 public meta import CFSG.GH74.GLS.C3.Layer2.L5B2
 public meta import CFSG.GH74.GLS.C3.Layer2.L5C0
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +34,7 @@ theorem Coord5.class1_normalizer_R
       ((γ r : ↥Sh1) : Perm (Fin 16)) ∈ RsubP1)
     (Ψ : c.ModelIso hS Sh1 tr1 yHat1) {b : G} (hb : b ∈ normalizer (S₁ : Set G)) :
     b ∈ normalizer ((c.lift Rm : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_le fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   have hrS : r ∈ S₁ := Coord5.R_le_S1 hS hr
   have hbr : b * r * b⁻¹ ∈ S₁ := (mem_normalizer_iff.1 hb r).1 hrS
   obtain ⟨i, hi⟩ := (Ψ.mem_R hrS).1 hr
@@ -291,7 +293,7 @@ theorem Coord5.class0_false_of_sylow
     intro a ha b hb
     obtain ⟨haS, ha'⟩ := (hmemA a).1 ha
     obtain ⟨hbS, hb'⟩ := (hmemA b).1 hb
-    have hc := Glue.R1L_comm_chk
+    have hc := CertificateChecks.Batch5055.R1L_comm_chk_2
     simp only [List.all_eq_true, decide_eq_true_eq] at hc
     have h1 := hc _ ha' _ hb'
     have h2 : Ψ.ψ (⟨a, haS⟩ * ⟨b, hbS⟩) = Ψ.ψ (⟨b, hbS⟩ * ⟨a, haS⟩) := by
@@ -301,7 +303,7 @@ theorem Coord5.class0_false_of_sylow
     exact h3
   have hab : IsMulCommutative A := ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
   have hAne : A ≠ ⊥ := by
-    have hc := Glue.R1L_ne_one_chk
+    have hc := CertificateChecks.Batch5055.R1L_ne_one_chk_3
     simp only [List.any_eq_true, decide_eq_true_eq] at hc
     obtain ⟨r, hr, hr1⟩ := hc
     have hrSh : r ∈ Sh0 := Glue.R1subP_le_Sh0 hr
@@ -326,7 +328,7 @@ theorem Coord5.class0_false_of_sylow
       exact isConj_iff.2 ⟨g⁻¹, by simp [mul_assoc]⟩
     have haa : Ψ.ψ ⟨a, haS⟩ * Ψ.ψ ⟨a, haS⟩ = 1 := by
       apply Subtype.ext
-      have hsq := Glue.R1L_sq_chk
+      have hsq := CertificateChecks.Batch5055.R1L_sq_chk_4
       simp only [List.all_eq_true, decide_eq_true_eq] at hsq
       rw [Subgroup.coe_mul]
       exact hsq _ ha'

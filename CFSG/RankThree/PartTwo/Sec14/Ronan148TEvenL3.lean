@@ -25,14 +25,12 @@ import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentraliz
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-import CFSG.ClassicalGroups
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
 import CFSG.Combinatorics.AperiodicOppositeComponents
 import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 import CFSG.Combinatorics.OuterLayerPredecessors
 import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 import CFSG.GH74.GLS.IVK.L2.Lemma13
 import CFSG.GH74.GLS.IVK.Lifted.GroupAux
@@ -62,14 +60,18 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontri
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-import CFSG.Permutation.UnitaryThreeRecognition.Model
-import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 import CFSG.Walter.J1.Inv
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -93,51 +95,6 @@ open scoped MatrixGroups commutatorElement
         ∃ f : ℕ, 1 ≤ f ∧ f ∣ e ∧ (haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩;
           IsLThreeEpsAt (D ⧸ Subgroup.center D) 2 f)
 
-theorem eq_one_of_finrank_eq_one {F : Type*} [Field F] {E : Type*} [AddCommGroup E] [Module F E]
-    (hE : Module.finrank F E = 1) {Y : Type*} [Group Y] [Group.IsPerfect Y]
-    (χ : Y →* (Module.End F E)ˣ) (y : Y) : χ y = 1 := by
-  have hcomm : ∀ a b : (Module.End F E)ˣ, a * b = b * a := by
-    intro a b
-    apply Units.ext
-    obtain ⟨c, hc, -⟩ :=
-      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hE (a : Module.End F E)
-    obtain ⟨d, hd, -⟩ :=
-      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hE (b : Module.End F E)
-    rw [Units.val_mul, Units.val_mul, hc, hd]
-    ext v
-    simp [smul_smul, mul_comm]
-  have hle : commutator Y ≤ χ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm _ _
-  have hy : y ∈ commutator Y := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    exact Subgroup.mem_top y
-  exact (MonoidHom.mem_ker).mp (hle hy)
-
-theorem isPerfect_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hm : ⁅a, b⁆ ∈ commutator G := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-    exact hm
-  · exact h
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-
 theorem exists_sl2_of_reducible {F : Type} [Field F] [Finite F] [CharP F 2]
     {D : Subgroup (GL (Fin 3) F)} (hDq : IsQuasisimple D)
     (hZ3 : ∀ z ∈ Subgroup.center D, z ^ 3 = 1) (W : Submodule F (Fin 3 → F))
@@ -145,7 +102,7 @@ theorem exists_sl2_of_reducible {F : Type} [Field F] [Finite F] [CharP F 2]
     (hWt : W ≠ ⊤) : ∃ P : Subgroup SL(2, F), Nonempty (D ≃* P) := by
   have : Group.IsPerfect D := hDq.1
   have hinv : ∀ g ∈ D, ∀ v ∈ W, Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F) v ∈ W :=
-    fun g hg v hv => by rw [Matrix.toLin'_apply]; exact hW g hg v hv
+    fun g hg v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hW g hg v hv
   let baseW : D →* Module.End F W :=
     { toFun := fun g => (Matrix.toLin' ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)).restrict
         (hinv g g.2)
@@ -185,11 +142,11 @@ theorem exists_sl2_of_reducible {F : Type} [Field F] [Finite F] [CharP F 2]
       simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h3
       change W.mkQ (Matrix.toLin' gm v) = W.mkQ v at h3
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
-        Matrix.toLin'_apply] at h3
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h3
       exact h3
     apply Subtype.ext
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro v
     have h1 := hfixW _ (hfixQ v)
@@ -199,8 +156,8 @@ theorem exists_sl2_of_reducible {F : Type} [Field F] [Finite F] [CharP F 2]
       rw [sub_eq_iff_eq_add] at h1
       rw [h1, two_smul]
       abel
-    change Matrix.toLin' (gm * gm) v = Matrix.toLin' (1 : Matrix (Fin 3) (Fin 3) F) v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, h3, h2, zero_smul,
+    change (gm * gm).mulVecLin v = (1 : Matrix (Fin 3) (Fin 3) F).mulVecLin v
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, h3, h2, zero_smul,
       zero_sub, Matrix.one_mulVec]
     funext i
     exact CharTwo.neg_eq _
@@ -317,10 +274,6 @@ theorem statedClassicalModel_of_sl2_copy {F : Type} [Field F]
     obtain ⟨ε⟩ := CFSG.GH74.Uniqueness.Bender.nonempty_pgl2_mulEquiv_psl2 m hm1
     exact hcase m hm1 ⟨(ψ.trans χ).trans ε⟩
 
-theorem map_center_mulEquiv {A B : Type*} [Group A] [Group B] (χ : A ≃* B) :
-    (Subgroup.center A).map χ.toMonoidHom = Subgroup.center B :=
-  Subgroup.map_center_eq χ
-
 theorem evenSimpleListL3_of_irred (hIrr : EvenSL3Irred) :
     EvenSimpleListL3 := by
   intro X _ _ e he hq hφX K hKs hnab
@@ -334,17 +287,17 @@ theorem evenSimpleListL3_of_irred (hIrr : EvenSL3Irred) :
     omega
   | true =>
   have := hF.finite
-  have := charP_of_piField hF
+  have := PiField.charP hF
   have hFc : Nat.card F = 2 ^ e := hF.card
   set H := slPi true 3 (2 ^ e) F with hH
   set N := Subgroup.center H with hN
-  have : Group.IsPerfect K := isPerfect_of_simple hKs hnab
-  have hKZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple hKs hnab
+  have : Group.IsPerfect K := EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple hKs hnab
+  have hKZ : Subgroup.center K = ⊥ := sd_center_eq_bot_of_simple hKs hnab
   set K₁ : Subgroup (H ⧸ N) := K.map φ.toMonoidHom with hK₁
   let κ : K ≃* K₁ := Subgroup.equivMapOfInjective K φ.toMonoidHom φ.injective
   have : Group.IsPerfect K₁ := Group.IsPerfect.map φ.toMonoidHom
   have hK₁Z : Subgroup.center K₁ = ⊥ := by
-    rw [← map_center_mulEquiv κ, hKZ, Subgroup.map_bot]
+    rw [← center_map_mulEquiv κ, hKZ, Subgroup.map_bot]
   set M : Subgroup H := K₁.comap (QuotientGroup.mk' N) with hM
   set D : Subgroup H := ⁅M, M⁆ with hD
   have hDp : Group.IsPerfect D := SubgroupLists.isPerfect_commutator_comap le_rfl K₁
@@ -384,7 +337,7 @@ theorem evenSimpleListL3_of_irred (hIrr : EvenSL3Irred) :
   set D' : Subgroup (GL (Fin 3) F) := D.map H.subtype with hD'
   let χ : D ≃* D' := Subgroup.equivMapOfInjective D H.subtype H.subtype_injective
   have hcenter : (Subgroup.center D).map χ.toMonoidHom = Subgroup.center D' :=
-    map_center_mulEquiv χ
+    center_map_mulEquiv χ
   let ψ : D' ⧸ Subgroup.center D' ≃* K :=
     (QuotientGroup.congr (Subgroup.center D) (Subgroup.center D') χ hcenter).symm.trans ψ₀
   have : Group.IsPerfect D' := Group.IsPerfect.ofSurjective (f := χ.toMonoidHom) χ.surjective
@@ -406,7 +359,7 @@ theorem evenSimpleListL3_of_irred (hIrr : EvenSL3Irred) :
     have h1 : (d : H) ∈ N := by
       have h2 := congrArg Subtype.val hd
       exact (QuotientGroup.eq_one_iff (N := N) (d : H)).mp h2
-    have h3 := pow_three_eq_one_of_mem_center_slPi hF hqF h1
+    have h3 := Sec4.pow_three_eq_one_of_mem_center hF hqF h1
     apply Subtype.ext
     change ((d : H) : GL (Fin 3) F) ^ 3 = 1
     rw [← Subgroup.coe_pow, h3, Subgroup.coe_one]
@@ -434,7 +387,7 @@ theorem evenSimpleListL3_of_irred (hIrr : EvenSL3Irred) :
       SubgroupLists.not_isTransitiveMonomial_of_perfect
     rcases hIrr F e he hFc hq D' hD'det hD'q hD'Z3 hirr hcomm hprim with h | ⟨f', hf', hf'e, h⟩
     · exact Or.inr (Or.inl (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ψ h))
-    · exact Or.inr (Or.inr ⟨f', hf', hf'e, Ronan148K.isLThreeEpsAt_of_mulEquiv ψ h⟩)
+    · exact Or.inr (Or.inr ⟨f', hf', hf'e, Main148.isLThreeEpsAt_congr148 ψ h⟩)
   ·
     unfold SubgroupLists.IsIrreducibleOn at hirr
     push Not at hirr

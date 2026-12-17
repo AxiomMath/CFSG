@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.Steps.GoldTypeBender
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurReeJ1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,15 +17,6 @@ open scoped MatrixGroups
 namespace GoldType
 
 section Elementary
-
-theorem mul_comm_of_sq_eq_one {G : Type*} [Group G] {T : Subgroup G} (h : ∀ t ∈ T, t ^ 2 = 1)
-    {a b : G} (ha : a ∈ T) (hb : b ∈ T) : a * b = b * a := by
-  have hab := h _ (T.mul_mem ha hb)
-  have ha2 := h a ha
-  have hb2 := h b hb
-  rw [sq] at hab ha2 hb2
-  rw [mul_eq_one_iff_eq_inv.mp hab, mul_inv_rev, inv_eq_of_mul_eq_one_right ha2,
-    inv_eq_of_mul_eq_one_right hb2]
 
 variable {K : Type} [Group K] [Finite K]
 
@@ -69,7 +63,7 @@ theorem sylow_of_psl2_odd {p f : ℕ} [Fact p.Prime] (hp : Odd p) (hf : 0 < f)
     simpa using congrArg Subtype.val h
   refine ⟨hcard, hexp, fun x hx y hy hx1 hy1 => ?_⟩
   have : IsMulCommutative (T : Subgroup K) :=
-    ⟨⟨fun a b => Subtype.ext (mul_comm_of_sq_eq_one hexp a.2 b.2)⟩⟩
+    ⟨⟨fun a b => Subtype.ext (ComponentClassification.FooteLit.commute_of_sq_eq_one hexp a.2 b.2)⟩⟩
   have hord : ∀ z ∈ (T : Subgroup K), z ≠ 1 → orderOf (e z) = 2 := fun z hz hz1 =>
     orderOf_eq_prime (by rw [← map_pow, hexp z hz, map_one]) (by simpa using hz1)
   obtain ⟨c, hc⟩ := isConj_iff.mp
@@ -104,7 +98,7 @@ theorem sylow_of_ree_or_j1
   have hnonab := exists_mul_ne_mul_of_four_dvd (K := K) ⟨2 * u, by rw [hu8]; ring⟩
   have hT8 : Nat.card (T : Subgroup K) = 8 := by
     rw [T.card_eq_multiplicity, hu8,
-      CFSG.ComponentClassification.WalterSchur.factorization_two_eight_mul hu]
+      factorization_eight_mul_odd hu]
     norm_num
   have hTc :=
     CFSG.ComponentClassification.WalterSchur.isMulCommutative_of_card_eight hnonab T hT8 hA7 hL2
@@ -125,7 +119,7 @@ theorem elementary_of_clauses
         ∃ n ∈ Subgroup.normalizer ((T : Subgroup K) : Set K), n⁻¹ * x * n = y := by
   rcases hK with ⟨p, f, hp, hpo, hf, -, h8, ⟨e⟩⟩ | h
   · obtain ⟨hcard, hexp, htrans⟩ := sylow_of_psl2_odd hpo hf h8 e T
-    exact ⟨⟨⟨fun a b => Subtype.ext (mul_comm_of_sq_eq_one hexp a.2 b.2)⟩⟩, hexp,
+    exact ⟨⟨⟨fun a b => Subtype.ext (ComponentClassification.FooteLit.commute_of_sq_eq_one hexp a.2 b.2)⟩⟩, hexp,
       hcard.ge, htrans⟩
   · obtain ⟨hnonab, hT8, hTc, hexp⟩ := sylow_of_ree_or_j1 h T
     refine ⟨hTc, hexp, by omega, fun x hx y hy hx1 hy1 => ?_⟩

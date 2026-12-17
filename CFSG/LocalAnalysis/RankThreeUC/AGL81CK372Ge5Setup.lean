@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Central3BInnerQIff
 import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma102
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.RankThree.PartOne.HNB.InnerAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,7 +15,7 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C.K372Ge5
 
 open CFSG.Open
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3 (autIm)
-open CFSG.LocalAnalysis.RankThreeUC.S15.K37 (normalizerMonoidHom_of_mem mem_normalizer_autIm)
+open CFSG.LocalAnalysis.RankThreeUC.S15.K37 (mem_normalizer_autIm)
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -24,7 +26,7 @@ theorem centGenI_le_rankThreeGamma {p : ℕ} (hp : p.Prime) {E : Subgroup X}
   change GL83.CompFam.centGenI p E L ≤ CFSG.Open.GLBCore p 1 E
   refine iSup_le fun A => ?_
   obtain ⟨hAE, hAc⟩ := A.2
-  have hAel : IsElemAbelian p A.1 := GL83.CompFam.elem_mono hE hAE
+  have hAel : IsElemAbelian p A.1 := IsElemAbelian.mono hE hAE
   obtain ⟨j, hj⟩ := GL83.CompFam.exists_card_eq_pow hAel
   have hpA : p ^ 2 ≤ p * Nat.card A.1 := by
     rw [← hEc]
@@ -38,7 +40,7 @@ theorem centGenI_le_rankThreeGamma {p : ℕ} (hp : p.Prime) {E : Subgroup X}
   have hrk : 1 ≤ CFSG.Open.pRank p A.1 :=
     hj1.trans (CFSG.SectionRank.le_pRank hp.one_lt le_rfl hAel hj)
   exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer (A.1 : Set X)).trans
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hAE hrk))
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hAE hrk))
 
 namespace K372Setting
 
@@ -114,7 +116,7 @@ theorem conj_mem_normalizer_autIm (h : K372Setting X p K E S) {k : X} (hk : k �
     have := h.normal
     rw [Subgroup.normalizer_eq_top]
     trivial
-  rw [← normalizerMonoidHom_of_mem hk hkN]
+  rw [← normalizerMonoidHom_eq_conj_of_mem hk hkN]
   exact mem_normalizer_autIm hkN (h.le_normalizer hkΓ)
 
 omit [Finite X] in
@@ -125,7 +127,7 @@ theorem exists_of_conj_mem_autIm (hZ : Subgroup.center ↥K = ⊥) {k : ↥K}
   refine ⟨e, Subgroup.mem_subgroupOf.mp heE, ?_, fun y hy => ?_⟩
   · rintro rfl
     apply hk1
-    apply CFSG.RankThree.PartOne.HNB.conj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_one, ← he]
     exact map_one _
   · have h1 := congrArg (fun φ : MulAut ↥K => ((φ ⟨y, hy⟩ : ↥K) : X)) he
@@ -145,7 +147,7 @@ theorem mem_gamma_of_conj_mem_autIm (h : K372Setting X p K E S) (hZ : Subgroup.c
 theorem orderOf_of_conj_mem_autIm (h : K372Setting X p K E S) (hZ : Subgroup.center ↥K = ⊥)
     {k : ↥K} (hk : MulAut.conj k ∈ autIm E K) (hk1 : k ≠ 1) : orderOf k = p := by
   have : Fact p.Prime := ⟨h.prime⟩
-  refine orderOf_eq_prime (CFSG.RankThree.PartOne.HNB.conj_injective_of_center_eq_bot hZ ?_) hk1
+  refine orderOf_eq_prime (conj_injective_of_center_bot hZ ?_) hk1
   rw [map_pow, map_one]
   exact h.isElemAbelian_autIm.2 _ hk
 

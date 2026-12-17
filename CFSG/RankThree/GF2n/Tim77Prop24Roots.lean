@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim77Prop24Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 open CFSG.CGT.Timmesfeld75
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_mul_mul_inv (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa using this
 
 theorem orderOf_eq_two_or_odd {x : G} (hx : x ^ 2 = 1) : orderOf x = 2 ∨ Odd (orderOf x) := by
   rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx) with h | h
@@ -55,13 +53,13 @@ theorem sq_conj {k u : G} (hu : u ∈ conjSubgroup k A) : u * u = 1 := by
 theorem M_le_normalizer_conj {k : G} (hk : k ∈ A ⊔ Ab) :
     M ≤ Subgroup.normalizer (conjSubgroup k A : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have hn : k⁻¹ * m * k ∈ Subgroup.normalizer (A : Set G) := by
     apply S.M_le_normalizer_A
     have := (Subgroup.mem_normalizer_iff.mp (S.sup_le_normalizer_M ((A ⊔ Ab).inv_mem hk)) m).mp hm
     simpa using this
   rw [← conjSubgroup_mul, show m * k = k * (k⁻¹ * m * k) by group, conjSubgroup_mul,
-    conjSubgroup_eq_self_iff.mpr hn]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hn]
 
 theorem mul_mem_A_of_sq {t m : G} (ht : t ∈ A) (htL : t ∉ L) (hm : m ∈ M)
     (h2 : (t * m) * (t * m) = 1) : t * m ∈ A := by
@@ -94,7 +92,7 @@ theorem inf_normalizer_conj_eq {k : G} (hk : k ∈ A ⊔ Ab) (hne : conjSubgroup
     refine conjSubgroup_eq_of_isTI S.ti fun hbot => hy1 ?_
     have : y ∈ A ⊓ conjSubgroup k A := Subgroup.mem_inf.mpr ⟨hyA, hy⟩
     rwa [hbot, Subgroup.mem_bot] at this
-  obtain ⟨x₀, hx₀, hx₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨x₀, hx₀, hx₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
   obtain ⟨y₀, hy₀⟩ : ∃ y, y = k * x₀ * k⁻¹ := ⟨_, rfl⟩
   have hy₀V : y₀ ∈ conjSubgroup k A := by
     rw [mem_conjSubgroup, hy₀, show k⁻¹ * (k * x₀ * k⁻¹) * k = x₀ by group]
@@ -133,7 +131,7 @@ theorem setup_conj {k : G} (hk : k ∈ A ⊔ Ab) (hne : conjSubgroup k A ≠ A) 
   hL := (S.inf_normalizer_conj_eq hk hne).symm
   hLb := by
     have hne' : conjSubgroup k⁻¹ A ≠ A := fun h => hne (by
-      rw [conjSubgroup_eq_self_iff] at h ⊢
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff] at h ⊢
       simpa using (Subgroup.normalizer _).inv_mem h)
     rw [← S.inf_normalizer_conj_eq ((A ⊔ Ab).inv_mem hk) hne', conjSubgroup_inf]
     congr 1
@@ -171,7 +169,7 @@ theorem orderOf_mul_of_mem_Lb {a lb : G} (ha : a ∈ A) (haL : a ∉ L) (hlb : l
   have hsq : (a * lb) ^ 2 = (lb * a) ^ 2 := by
     rw [e, conj_pow, S.comm_A ha (S.L_le hL), mul_inv_cancel_right]
   refine ⟨?_, by rw [hsq]; exact hL⟩
-  rw [e, orderOf_mul_mul_inv]
+  rw [e, Monster.GMS.orderOf_conj_aux]
   exact h4
 
 theorem orderOf_mul_cases {a b : G} (ha : a ∈ A) (hb : b ∈ Ab) :

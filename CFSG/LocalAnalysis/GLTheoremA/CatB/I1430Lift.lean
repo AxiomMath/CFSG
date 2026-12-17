@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I106TGroup
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,43 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S8.L84
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
-
-theorem mul_comm_of_isMulCommutative {G : Type} [Group G] {H : Subgroup G} (h : IsMulCommutative ↥H)
-    {x y : G} (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (isMulCommutative_iff.1 h ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem exists_card_eq_pow_of_isElemAbelian {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {E : Subgroup G} (hE : IsElemAbelian p E) : ∃ k : ℕ, Nat.card E = p ^ k :=
-  (IsPGroup.iff_card).1 (isPGroup_of_isElemAbelian hE)
-
-theorem le_pRank_of_isElemAbelian {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {H E : Subgroup G}
-    (hEH : E ≤ H) (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H := by
-  unfold CFSG.Open.pRank
-  apply le_csSup
-  · refine ⟨Nat.card G, ?_⟩
-    intro m hm
-    obtain ⟨E', -, -, hm'⟩ := hm
-    have h1 : p ^ m ≤ Nat.card G := by
-      rw [← hm']
-      exact Subgroup.card_le_card_group E'
-    exact le_trans (Nat.le_of_lt (Nat.lt_pow_self hp.one_lt)) h1
-  · exact ⟨E, hEH, hE, hk⟩
-
-theorem pRank_le_card {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (H : Subgroup G) :
-    CFSG.Open.pRank p H ≤ Nat.card G := by
-  unfold CFSG.Open.pRank
-  apply csSup_le
-  · refine ⟨0, ⊥, bot_le, ?_, ?_⟩
-    · refine ⟨isMulCommutative_iff.2 (fun a b => Subtype.ext ?_), fun x hx => ?_⟩
-      · show (a : G) * b = b * a
-        rw [Subgroup.mem_bot.1 a.2, Subgroup.mem_bot.1 b.2]
-      · rw [Subgroup.mem_bot.1 hx, one_pow]
-    · simp
-  · rintro m ⟨E', -, -, hm⟩
-    have h1 : p ^ m ≤ Nat.card G := by
-      rw [← hm]
-      exact Subgroup.card_le_card_group E'
-    exact le_trans (Nat.le_of_lt (Nat.lt_pow_self hp.one_lt)) h1
 
 theorem pRank_normalizer_le_glaTwoLocalRank {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {P : Subgroup G} (hP : P ≠ ⊥) (hP2 : IsPGroup 2 P) :
@@ -56,73 +22,8 @@ theorem pRank_normalizer_le_glaTwoLocalRank {G : Type} [Group G] [Finite G] {p :
   apply le_csSup
   · refine ⟨Nat.card G, ?_⟩
     rintro k ⟨H, -, rfl⟩
-    exact pRank_le_card hp H
+    exact S11.y10xD_pRank_le_card hp H
   · exact ⟨Subgroup.normalizer (P : Set G), ⟨P, hP, hP2, rfl⟩, rfl⟩
-
-theorem isElemAbelian_sup_of_commute {G : Type} [Group G] {p : ℕ} {W D : Subgroup G}
-    (hW : IsElemAbelian p W) (hD : IsElemAbelian p D) (hWD : ∀ w ∈ W, ∀ d ∈ D, w * d = d * w) :
-    IsElemAbelian p (W ⊔ D) := by
-  have hcomm : ((W : Set G) ∪ (D : Set G)).Pairwise Commute := by
-    intro x hx y hy _
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact mul_comm_of_isMulCommutative hW.1 hx hy
-    · exact hWD x hx y hy
-    · exact (hWD y hy x hx).symm
-    · exact mul_comm_of_isMulCommutative hD.1 hx hy
-  rw [Subgroup.sup_eq_closure]
-  have hcl := Subgroup.isMulCommutative_closure hcomm
-  refine ⟨hcl, ?_⟩
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact hW.2 x hx
-    · exact hD.2 x hx
-  | one => rw [one_pow]
-  | mul x y hx hy ihx ihy =>
-    have hc : Commute x y := mul_comm_of_isMulCommutative hcl hx hy
-    rw [hc.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ih =>
-    rw [inv_pow, ih, inv_one]
-
-theorem card_map_of_injOn {K G' : Type} [Group K] [Group G'] (f : K →* G') {S : Subgroup K}
-    (hf : Set.InjOn f S) : Nat.card (S.map f) = Nat.card S := by
-  have hinj : Function.Injective (f.comp S.subtype) := by
-    intro a b hab
-    apply Subtype.ext
-    exact hf a.2 b.2 hab
-  have hrange : (⊤ : Subgroup S).map (f.comp S.subtype) = S.map f := by
-    ext x
-    constructor
-    · rintro ⟨s, -, rfl⟩
-      exact ⟨s.1, s.2, rfl⟩
-    · rintro ⟨s, hs, rfl⟩
-      exact ⟨⟨s, hs⟩, trivial, rfl⟩
-  rw [← hrange, Subgroup.card_map_of_injective hinj, Subgroup.card_top]
-
-theorem mem_normalizer_of_commute {G : Type} [Group G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x = x * g) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hy := h x hx
-    have hxx : g * x * g⁻¹ = x := by
-      calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [← hy]
-        _ = x := by group
-    rw [hxx]
-    exact hx
-  · intro hx
-    have hy := h _ hx
-    have e : g * x * g⁻¹ = g⁻¹ * (g * x * g⁻¹) * g := by
-      calc g * x * g⁻¹ = g⁻¹ * (g * (g * x * g⁻¹)) := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * g) := by rw [hy]
-        _ = g⁻¹ * (g * x * g⁻¹) * g := by group
-    have hx' : x = g * x * g⁻¹ := by
-      calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g * x * g⁻¹ := e.symm
-    rw [hx']
-    exact hx
 
 theorem two_local_lift {G : Type} [Group G] [Finite G] {J D : Subgroup G} (hD : IsElemAbelian 3 D)
     (hD9 : Nat.card D = 9) (hDJ : ∀ d ∈ D, ∀ j ∈ J, d * j = j * d) {r : ℕ}
@@ -141,7 +42,7 @@ theorem two_local_lift {G : Type} [Group G] [Finite G] {J D : Subgroup G} (hD : 
   have hrange : π.range = ⊤ := MonoidHom.range_eq_top.2 hπs
   obtain ⟨W, P, hW3, hWmap, hWinj, hP2, hPmap, hWP⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lift_normalizing π hk3
-      (isPGroup_of_isElemAbelian hE₀) hU2 (by rw [hrange]; exact le_top)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀) hU2 (by rw [hrange]; exact le_top)
       (by rw [hrange]; exact le_top) hEU
   have hWinj' : ∀ a ∈ W, ∀ b ∈ W, π a = π b → a = b := by
     intro a ha b hb hab
@@ -155,7 +56,7 @@ theorem two_local_lift {G : Type} [Group G] [Finite G] {J D : Subgroup G} (hD : 
     intro a ha b hb
     apply hWinj' _ (W.mul_mem ha hb) _ (W.mul_mem hb ha)
     rw [map_mul, map_mul]
-    exact mul_comm_of_isMulCommutative hE₀.1 (hWimg a ha) (hWimg b hb)
+    exact v_comm hE₀.1 (hWimg a ha) (hWimg b hb)
   have hWexp : ∀ a ∈ W, a ^ 3 = 1 := by
     intro a ha
     apply hWinj' _ (W.pow_mem ha 3) 1 W.one_mem
@@ -221,24 +122,24 @@ theorem two_local_lift {G : Type} [Group G] [Finite G] {J D : Subgroup G} (hD : 
       group
   have hDnormP : D ≤ Subgroup.normalizer (P' : Set G) := by
     intro d hd
-    apply mem_normalizer_of_commute
+    apply normalizer_of_commute
     intro x hx
     obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.1 hx
     exact hDJ _ hd _ p.2
   have hDnormW' : D ≤ Subgroup.normalizer (W' : Set G) := by
     intro d hd
-    apply mem_normalizer_of_commute
+    apply normalizer_of_commute
     intro x hx
     exact hDJ d hd x (hW'J hx)
   have hWD : ∀ w ∈ W', ∀ d ∈ D, w * d = d * w := fun w hw d hd => (hDJ d hd w (hW'J hw)).symm
-  have hA : IsElemAbelian 3 (W' ⊔ D) := isElemAbelian_sup_of_commute hW'ea hD hWD
+  have hA : IsElemAbelian 3 (W' ⊔ D) := RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hW'ea hD hWD
   have hAnorm : W' ⊔ D ≤ Subgroup.normalizer (P' : Set G) := sup_le hW'norm hDnormP
-  have hcardA := card_sup_mul_card_inf_of_le_normalizer (A := W') (B := D) hDnormW'
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hA
+  have hcardA := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := W') (B := D) hDnormW'
+  obtain ⟨m, hm⟩ := MovingAround.Lemma118R.card_eq_pow_of_elemAb hA
   have hmle : m ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (P' : Set G)) :=
-    le_pRank_of_isElemAbelian hp hAnorm hA hm
-  have hT : IsElemAbelian 3 (W' ⊓ D) := isElemAbelian_mono hD inf_le_right
-  obtain ⟨t, ht⟩ := exists_card_eq_pow_of_isElemAbelian hT
+    S11.y10xE_le_pRank hp hAnorm hA hm
+  have hT : IsElemAbelian 3 (W' ⊓ D) := MovingAround.l1110_isElemAbelian_of_le hD inf_le_right
+  obtain ⟨t, ht⟩ := MovingAround.Lemma118R.card_eq_pow_of_elemAb hT
   set S : Subgroup ↥J := (W' ⊓ D).subgroupOf J with hS
   have hSmap : S.map J.subtype = W' ⊓ D := by
     rw [hS, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (le_trans inf_le_left hW'J)]
@@ -262,7 +163,7 @@ theorem two_local_lift {G : Type} [Group G] [Finite G] {J D : Subgroup G} (hD : 
     rw [← hc, hSmap, ht]
   have hSea : IsElemAbelian 3 (S.map π) :=
     CFSG.LocalAnalysis.GLTheoremA.I106TGroup.isElemAbelian_map_of_hom (f := π)
-      (isElemAbelian_mono hWea hSW)
+      (MovingAround.l1110_isElemAbelian_of_le hWea hSW)
   have hSmapc : S.map π ≤ Subgroup.center (PQuot 3 J) := by
     rintro _ ⟨s, hs, rfl⟩
     rw [Subgroup.mem_center_iff]
@@ -272,7 +173,7 @@ theorem two_local_lift {G : Type} [Group G] [Finite G] {J D : Subgroup G} (hD : 
   have hcSπ : Nat.card (S.map π) = 3 ^ t := by
     rw [card_map_of_injOn π hSinj, hcS]
   have htle : t ≤ CFSG.Open.pRank 3 (Subgroup.center (PQuot 3 J)) :=
-    le_pRank_of_isElemAbelian hp hSmapc hSea hcSπ
+    S11.y10xE_le_pRank hp hSmapc hSea hcSπ
   have h1 : 3 ^ m * 3 ^ t = 3 ^ r * 9 := by
     rw [← hm, ← ht, ← hW'card, ← hD9]
     exact hcardA

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LU45
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -97,14 +98,14 @@ theorem conj_permMat_τ4 {n : GL (Fin 4) F} {σ : Equiv.Perm (Fin 4)}
     simp [h, h']
 
 theorem τ4_comm_neg (v : Multiplicative (Fin 3 → ZMod 3)) :
-    emb4G (TauCeti.diagGL ![-1, -1, 1]) * τ4 hω3 v =
-      τ4 hω3 v * emb4G (TauCeti.diagGL ![-1, -1, 1]) := by
-  change emb4G (TauCeti.diagGL ![-1, -1, 1]) * emb4G (tau3 hω3 v) =
-    emb4G (tau3 hω3 v) * emb4G (TauCeti.diagGL ![-1, -1, 1])
+    emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) * τ4 hω3 v =
+      τ4 hω3 v * emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) := by
+  change emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) * emb4G (tau3 hω3 v) =
+    emb4G (tau3 hω3 v) * emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1])
   rw [← map_mul, ← map_mul]
   congr 1
-  change TauCeti.diagGL ![-1, -1, 1] * TauCeti.diagGL (powVec ω hω3 v) =
-    TauCeti.diagGL (powVec ω hω3 v) * TauCeti.diagGL ![-1, -1, 1]
+  change Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1] * Matrix.GeneralLinearGroup.diagonal (powVec ω hω3 v) =
+    Matrix.GeneralLinearGroup.diagonal (powVec ω hω3 v) * Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]
   rw [← map_mul, ← map_mul, mul_comm (![-1, -1, 1] : Fin 3 → Fˣ)]
 
 end Omega
@@ -112,13 +113,13 @@ end Omega
 variable {N : ℕ} [NeZero N] {ζ : Fˣ} (hζ : ζ ^ N = 1)
 
 @[expose] noncomputable def τN : Multiplicative (Fin 3 → ZMod N) →* GL (Fin 4) F :=
-  emb4G.comp (TauCeti.diagGL.comp (powVec ζ hζ))
+  emb4G.comp (Matrix.GeneralLinearGroup.diagonal.comp (powVec ζ hζ))
 
 theorem τN_apply (v : Multiplicative (Fin 3 → ZMod N)) :
-    τN hζ v = emb4G (TauCeti.diagGL (powVec ζ hζ v)) := rfl
+    τN hζ v = emb4G (Matrix.GeneralLinearGroup.diagonal (powVec ζ hζ v)) := rfl
 
 theorem τN_injective (hζo : orderOf ζ = N) : Function.Injective (τN hζ) :=
-  emb4G_injective.comp (TauCeti.diagGL_injective.comp (powVec_injective hζ hζo))
+  emb4G_injective.comp (Matrix.GeneralLinearGroup.diagonal_injective.comp (powVec_injective hζ hζo))
 
 theorem permGL3_τN (v : Fin 3 → ZMod N) :
     emb4G permGL3 * τN hζ (.ofAdd v) = τN hζ (.ofAdd (rot3 v)) * emb4G permGL3 := by
@@ -132,7 +133,7 @@ theorem τN_eq_τ4 {a : ℕ} {ζ : Fˣ} (hζ : ζ ^ (3 ^ (a + 1)) = 1) (hω3 : (
     τN hζ (.ofAdd fun i => ((3 ^ a * (k i).val : ℕ) : ZMod (3 ^ (a + 1)))) =
       τ4 hω3 (.ofAdd k) := by
   rw [τN_apply]
-  change emb4G (TauCeti.diagGL (powVec ζ hζ _)) = emb4G (tau3 hω3 (.ofAdd k))
+  change emb4G (Matrix.GeneralLinearGroup.diagonal (powVec ζ hζ _)) = emb4G (tau3 hω3 (.ofAdd k))
   rw [tau3_apply]
   congr 2
   funext i
@@ -149,7 +150,7 @@ section Move
 variable {F : Type} [Field F] [Finite F] {G : Subgroup (GL (Fin 4) F)}
 
 theorem e27Move_of_torus4 {a k : ℕ} {ζ : Fˣ} (hζo : orderOf ζ = 3 ^ (a + 1))
-    (hT : ∀ t : Fin 3 → Fˣ, (∀ i, t i ^ (3 ^ (a + 1)) = 1) → emb4G (TauCeti.diagGL t) ∈ G)
+    (hT : ∀ t : Fin 3 → Fˣ, (∀ i, t i ^ (3 ^ (a + 1)) = 1) → emb4G (Matrix.GeneralLinearGroup.diagonal t) ∈ G)
     (hw : emb4G permGL3 ∈ G)
     (hP : ∀ σ : Equiv.Perm (Fin 4), Equiv.Perm.sign σ = 1 →
       ∃ n ∈ G, (n : Matrix (Fin 4) (Fin 4) F) = σ.toPEquiv.toMatrix)
@@ -224,7 +225,7 @@ theorem e27Move_of_torus4 {a k : ℕ} {ζ : Fˣ} (hζo : orderOf ζ = 3 ^ (a + 1
         ∃ s c, v = rot3 s - s + c ∧ rot3 c = c ∧ 3 • c = 0 :=
       fun v hv => ⟨![0, -v 1, v 0], 0, by rw [add_zero]; exact rot3_norm v hv, map_zero _,
         smul_zero _⟩
-    obtain ⟨-, heq⟩ := card_le_of_le_torusExt hτ hw3 hwτ hN hfix (isElemAbelian_map _ hE.1) hle
+    obtain ⟨-, heq⟩ := card_le_of_le_torusExt hτ hw3 hwτ hN hfix (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1) hle
     refine ⟨h⁻¹, ?_⟩
     rw [hE₀eq]
     apply heq
@@ -242,7 +243,7 @@ theorem e27Move_of_torus4 {a k : ℕ} {ζ : Fˣ} (hζo : orderOf ζ = 3 ^ (a + 1
       apply Subgroup.eq_of_le_of_card_ge
       · rintro _ ⟨_, ⟨b, -, rfl⟩, rfl⟩
         refine ⟨Sec21.TablesL44.res (Sec21.TablesL44.ext b ∘ σ),
-          KFacts.KS21.L44.three_smul_V3 _, ?_⟩
+          three_smul_V3 _, ?_⟩
         rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hconjτ b]
       · rw [Subgroup.card_map_of_injective (MulAut.conj _).injective]
     have hns : (⟨n, hnG⟩ : G) * τ₃ (.ofAdd u) * (⟨n, hnG⟩ : G)⁻¹ ∉
@@ -325,12 +326,12 @@ theorem exists_e27_projImage (hG : G ≤ CFSG.Open.StatedSL 4 F) (hω : orderOf 
   have hτ₃ : Function.Injective τ₃ := fun x y h =>
     τ4_injective hω3 hω (congrArg Subtype.val h)
   have hTe : CFSG.Assembly.IsElemAbelian 3 (torusOmega τ₃) := isElemAbelian_torusOmega _
-  refine ⟨(torusOmega τ₃).map (piG G), isElemAbelian_map _ hTe, ?_⟩
+  refine ⟨(torusOmega τ₃).map (piG G), LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hTe, ?_⟩
   rw [card_map_piG hG fun x hx => hTe.2 x hx, card_torusOmega hτ₃, card_V3_three]
   norm_num
 
 theorem invE9_projImage (hG : G ≤ CFSG.Open.StatedSL 4 F) (hω : orderOf ω = 3)
-    (hmem4 : ∀ v, τ4 hω3 v ∈ G) (ht : emb4G (TauCeti.diagGL ![-1, -1, 1]) ∈ G)
+    (hmem4 : ∀ v, τ4 hω3 v ∈ G) (ht : emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) ∈ G)
     (h2 : (2 : F) ≠ 0) :
     InvE9 (CFSG.Assembly.RankThreeEven.projImage G) := by
   let τ₃ : Multiplicative (Fin 3 → ZMod 3) →* G := (τ4 hω3).codRestrict G hmem4
@@ -340,10 +341,10 @@ theorem invE9_projImage (hG : G ≤ CFSG.Open.StatedSL 4 F) (hω : orderOf ω = 
   set F₀ : Subgroup G := (τ₃.comp incl2).range with hF₀
   have hF₀T : F₀ ≤ T := by
     rintro _ ⟨v, rfl⟩
-    exact ⟨Multiplicative.toAdd (incl2 v), KFacts.KS21.L44.three_smul_V3 _, rfl⟩
+    exact ⟨Multiplicative.toAdd (incl2 v), three_smul_V3 _, rfl⟩
   have hTe : CFSG.Assembly.IsElemAbelian 3 T := isElemAbelian_torusOmega _
   have hT3 : ∀ x ∈ T, x ^ 3 = 1 := fun x hx => hTe.2 x hx
-  have hF₀e : CFSG.Assembly.IsElemAbelian 3 F₀ := isElemAbelian_mono hF₀T hTe
+  have hF₀e : CFSG.Assembly.IsElemAbelian 3 F₀ := Sec19.SimsC198.isElemAbelian_of_le hF₀T hTe
   have hTc : Nat.card T = 27 := by
     rw [hT, card_torusOmega hτ₃, card_V3_three]
     norm_num
@@ -353,11 +354,11 @@ theorem invE9_projImage (hG : G ≤ CFSG.Open.StatedSL 4 F) (hω : orderOf ω = 
     rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_fun, ZMod.card,
       Fintype.card_fin]
     norm_num
-  let t : G := ⟨emb4G (TauCeti.diagGL ![-1, -1, 1]), ht⟩
+  let t : G := ⟨emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]), ht⟩
   have ht2 : t ^ 2 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow]
-    change emb4G (TauCeti.diagGL ![-1, -1, 1]) ^ 2 = 1
+    change emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) ^ 2 = 1
     rw [← map_pow, ← map_pow]
     have : (![-1, -1, 1] : Fin 3 → Fˣ) ^ 2 = 1 := by
       funext i
@@ -369,17 +370,17 @@ theorem invE9_projImage (hG : G ≤ CFSG.Open.StatedSL 4 F) (hω : orderOf ω = 
       (by rw [MonoidHom.mem_ker]; exact h)
     have h0 := congrArg (fun g : GL (Fin 4) F => (g : Matrix (Fin 4) (Fin 4) F) 0 0) hc
     have h3 := congrArg (fun g : GL (Fin 4) F => (g : Matrix (Fin 4) (Fin 4) F) 3 3) hc
-    change _ = blk4G (TauCeti.diagGL ![-1, -1, 1]) 0 0 at h0
-    change _ = blk4G (TauCeti.diagGL ![-1, -1, 1]) 3 3 at h3
+    change _ = blk4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) 0 0 at h0
+    change _ = blk4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) 3 3 at h3
     rw [blk4G_diagGL] at h0 h3
     simp [GeneralLinearGroup.scalar] at h0 h3
     have hm : ((-1 : Fˣ) : F) = 1 := by rw [← h0, h3, Units.val_one]
     apply h2
     simp only [Units.val_neg, Units.val_one] at hm
     linear_combination -hm
-  refine ⟨F₀.map (piG G), T.map (piG G), Subgroup.map_mono hF₀T, isElemAbelian_map _ hF₀e,
+  refine ⟨F₀.map (piG G), T.map (piG G), Subgroup.map_mono hF₀T, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF₀e,
     by rw [card_map_piG hG fun x hx => hT3 x (hF₀T hx), hF₀c],
-    ⟨isElemAbelian_map _ hTe, by rw [card_map_piG hG hT3, hTc]⟩, piG G t, ht1,
+    ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hTe, by rw [card_map_piG hG hT3, hTc]⟩, piG G t, ht1,
     by rw [← map_pow, ht2, map_one], ?_⟩
   rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
   rw [← map_mul, ← map_mul]

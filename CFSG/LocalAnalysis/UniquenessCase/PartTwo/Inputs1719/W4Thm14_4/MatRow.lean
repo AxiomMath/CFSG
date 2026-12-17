@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.Mat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.A5Irr
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeB
 public import TauCeti.FieldTheory.Finite.Four
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -80,7 +82,7 @@ theorem matModel_row_cases {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, 
   ·
     intro hF2
     have hscal2 : ∀ c : F, c = 0 ∨ c = 1 :=
-      CFSG.Quasithin.G64.eq_zero_or_eq_one_of_card_two hF2
+      eq_zero_or_eq_one_of_natCard_two hF2
     have hmvR : ∃ x ∈ X, ∃ u ∈ matRowSub β a, x u ≠ u :=
       exists_moves_matRowSub hM hXne a
     have hirrR : IsIrrOn X (matRowSub β a) ⊥ := by

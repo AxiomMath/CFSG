@@ -90,22 +90,6 @@ private theorem irgOF_map_map_conj {G H : Type*} [Group G] [Group H] (S : G ≃*
     simp only [map_mul, map_inv]
   rw [Subgroup.map_map, Subgroup.map_map, h]
 
-private theorem irgOF_map_conj_map {G : Type*} [Group G] (α : MulAut G) (v : G)
-    (Z : Subgroup G) :
-    (Z.map (MulAut.conj v).toMonoidHom).map α.toMonoidHom =
-      (Z.map α.toMonoidHom).map (MulAut.conj (α v)).toMonoidHom :=
-  irgOF_map_map_conj α v Z
-
-private theorem irgOF_map_conj_conj {G : Type*} [Group G] (Z : Subgroup G) (a w : G) :
-    (Z.map (MulAut.conj w).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      Z.map (MulAut.conj (a * w)).toMonoidHom := by
-  have h : (MulAut.conj a).toMonoidHom.comp (MulAut.conj w).toMonoidHom =
-      (MulAut.conj (a * w)).toMonoidHom := by
-    ext z
-    show a * (w * z * w⁻¹) * a⁻¹ = a * w * z * (a * w)⁻¹
-    group
-  rw [Subgroup.map_map, h]
-
 private theorem irgOF_quot_map {K Q P : Type*} [Group K] [Group Q] [Group P] (mk : K →* Q)
     (e : Q ≃* P) (S : K ≃* P) (hS : e.toMonoidHom.comp mk = S.toMonoidHom) (X : Subgroup K)
     (w : K) :
@@ -136,12 +120,12 @@ private theorem irgOF_transport {K Q P : Type*} [Group K] [Group Q] [Group P] (m
     _ = ((X.map S.toMonoidHom).map (MulAut.conj (S u')).toMonoidHom).map θ'.toMonoidHom := by
         rw [irgOF_quot_map mk e S hS X u']
     _ = ((X.map S.toMonoidHom).map θ'.toMonoidHom).map (MulAut.conj (θ' (S u'))).toMonoidHom :=
-        irgOF_map_conj_map θ' (S u') (X.map S.toMonoidHom)
+        map_map_conj_eq_mulAut θ' (S u') (X.map S.toMonoidHom)
     _ = ((Y.map S.toMonoidHom).map (MulAut.conj x).toMonoidHom).map
           (MulAut.conj (θ' (S u'))).toMonoidHom := by
         rw [hcore]
     _ = (Y.map S.toMonoidHom).map (MulAut.conj (θ' (S u') * x)).toMonoidHom :=
-        irgOF_map_conj_conj (Y.map S.toMonoidHom) (θ' (S u')) x
+        szz_map_conj_mul (Y.map S.toMonoidHom) (θ' (S u')) x
     _ = ((Y.map (MulAut.conj (S.symm (θ' (S u') * x))).toMonoidHom).map mk).map e.toMonoidHom := by
         rw [irgOF_quot_map mk e S hS Y (S.symm (θ' (S u') * x)), MulEquiv.apply_symm_apply]
 

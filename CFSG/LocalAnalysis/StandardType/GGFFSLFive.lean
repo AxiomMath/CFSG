@@ -12,7 +12,6 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -20,7 +19,6 @@ import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-import CFSG.Walter.J1Props
 import Certificates.Certificate8166
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -32,9 +30,6 @@ namespace CFSG.StandardType.GGFF
 open scoped MatrixGroups
 open CFSG.RankThree.PartTwo.Sec4.RonanK429F
 open Matrix
-
-private theorem pow_five_two : ∀ A : Matrix (Fin 2) (Fin 2) (ZMod 2), A ^ 5 = 1 → A = 1 := by
-  decide +kernel
 
 private theorem pow_five_three : ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A ^ 5 = 1 → A = 1 := by
   decide +kernel

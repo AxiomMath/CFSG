@@ -9,35 +9,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open Subgroup CFSG.RankThree.PartTwo.KFacts.K426 CFSG.RankThree.PartTwo.Sec21 CFSG.Blueprint
 open scoped commutatorElement
 
-theorem mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {z : G} :
-    z ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, x * y = z := by
-  constructor
-  · intro hz
-    rw [Subgroup.sup_eq_closure] at hz
-    induction hz using Subgroup.closure_induction with
-    | mem y hy =>
-      rcases hy with hy | hy
-      · exact ⟨y, hy, 1, K.one_mem, mul_one y⟩
-      · exact ⟨1, H.one_mem, y, hy, one_mul y⟩
-    | one => exact ⟨1, H.one_mem, 1, K.one_mem, mul_one 1⟩
-    | mul a b _ _ ha hb =>
-      obtain ⟨x1, hx1, y1, hy1, rfl⟩ := ha
-      obtain ⟨x2, hx2, y2, hy2, rfl⟩ := hb
-      refine ⟨x1 * x2, H.mul_mem hx1 hx2, y1 * y2, K.mul_mem hy1 hy2, ?_⟩
-      have := h x2 hx2 y1 hy1
-      calc x1 * x2 * (y1 * y2) = x1 * (x2 * y1) * y2 := by group
-        _ = x1 * (y1 * x2) * y2 := by rw [this]
-        _ = x1 * y1 * (x2 * y2) := by group
-    | inv a _ ha =>
-      obtain ⟨x, hx, y, hy, rfl⟩ := ha
-      refine ⟨x⁻¹, H.inv_mem hx, y⁻¹, K.inv_mem hy, ?_⟩
-      have := h x hx y hy
-      calc x⁻¹ * y⁻¹ = (y * x)⁻¹ := by group
-        _ = (x * y)⁻¹ := by rw [← this]
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
-
 theorem card_eq_mul_card_inf_of_le {G : Type*} [Group G] [Finite G] {D I F : Subgroup G}
     (hcomm : ∀ x ∈ D, ∀ y ∈ I, x * y = y * x) (hDI : Disjoint D I) (hDF : D ≤ F)
     (hFDI : F ≤ D ⊔ I) :
@@ -45,7 +16,7 @@ theorem card_eq_mul_card_inf_of_le {G : Type*} [Group G] [Finite G] {D I F : Sub
   have hFeq : F = D ⊔ (F ⊓ I) := by
     apply le_antisymm
     · intro f hf
-      obtain ⟨d, hd, i, hi, rfl⟩ := (mem_sup_of_commute hcomm).1 (hFDI hf)
+      obtain ⟨d, hd, i, hi, rfl⟩ := (GL83.CompFam.mem_sup_of_commute hcomm).1 (hFDI hf)
       have hiF : i ∈ F := by
         have := F.mul_mem (F.inv_mem (hDF hd)) hf
         simpa using this
@@ -61,7 +32,7 @@ theorem card_eq_mul_card_inf_of_le {G : Type*} [Group G] [Finite G] {D I F : Sub
         Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
     have hf : Function.Surjective f := by
       rintro ⟨x, hx⟩
-      obtain ⟨d, hd, i, hi, rfl⟩ := (mem_sup_of_commute (H := D) (K := F ⊓ I)
+      obtain ⟨d, hd, i, hi, rfl⟩ := (GL83.CompFam.mem_sup_of_commute (H := D) (K := F ⊓ I)
         (fun x hx y (hy : y ∈ F ⊓ I) => hcomm x hx y hy.2)).1 hx
       exact ⟨(⟨d, hd⟩, ⟨i, hi⟩), rfl⟩
     have := Nat.card_le_card_of_surjective f hf

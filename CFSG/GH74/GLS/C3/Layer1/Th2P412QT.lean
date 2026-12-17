@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer2.L4End
 public import CFSG.GH74.GLS.C3.Layer1.Th2P43fKRule
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,17 +17,10 @@ section Basic
 
 variable {C : Type} [Group C] [Finite C]
 
-theorem odd_card_pPrimeCore : Odd (Nat.card (pPrimeCore 2 C)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.1 pPrimeCore_coprime_card
-
-theorem odd_orderOf_of_mem_pPrimeCore {o : C} (ho : o ∈ pPrimeCore 2 C) : Odd (orderOf o) :=
-  Odd.of_dvd_nat odd_card_pPrimeCore (Subgroup.orderOf_dvd_natCard _ ho)
-
 theorem eq_one_of_mem_pPrimeCore_of_sq {o : C} (ho : o ∈ pPrimeCore 2 C) (h : o * o = 1) :
     o = 1 := by
   have h2 : orderOf o ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
-  have hodd := odd_orderOf_of_mem_pPrimeCore ho
+  have hodd := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' ho
   have h1 : orderOf o = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h' | h'
     · exact h'
@@ -34,25 +28,12 @@ theorem eq_one_of_mem_pPrimeCore_of_sq {o : C} (ho : o ∈ pPrimeCore 2 C) (h : 
       exact absurd hodd (by decide)
   exact orderOf_eq_one_iff.1 h1
 
-theorem inf_pPrimeCore_eq_bot {S : Subgroup C} (hS : IsPGroup 2 ↥S) : S ⊓ pPrimeCore 2 C = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine eq_bot_iff.2 fun g hg => ?_
-  obtain ⟨hgS, hgO⟩ := hg
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hS) ⟨g, hgS⟩
-  have h1 : orderOf g = 2 ^ k := by rwa [Subgroup.orderOf_mk] at hk
-  have h2 : Odd (orderOf g) := odd_orderOf_of_mem_pPrimeCore hgO
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.2 h2) (h1 ▸ Nat.even_pow.2 ⟨even_two, hk0⟩)
-  rw [hk0, pow_zero, orderOf_eq_one_iff] at h1
-  exact h1
-
 theorem mk_injOn {S : Subgroup C} (hS : IsPGroup 2 ↥S) {s s' : C} (hs : s ∈ S) (hs' : s' ∈ S)
     (h : (QuotientGroup.mk' (pPrimeCore 2 C)) s = (QuotientGroup.mk' (pPrimeCore 2 C)) s') :
     s = s' := by
   have h1 : s⁻¹ * s' ∈ pPrimeCore 2 C := QuotientGroup.eq.1 h
   have h2 : s⁻¹ * s' ∈ S ⊓ pPrimeCore 2 C := ⟨S.mul_mem (S.inv_mem hs) hs', h1⟩
-  rw [inf_pPrimeCore_eq_bot hS, Subgroup.mem_bot] at h2
+  rw [Semidihedral.FixedCoreNontrivial.inf_pPrimeCore_eq_bot_of_isPGroup hS, Subgroup.mem_bot] at h2
   exact (inv_mul_eq_one.1 h2)
 
 theorem exists_conj_of_inv_mul_mem {c c' : C} (hc : c * c = 1) (hc' : c' * c' = 1)
@@ -63,7 +44,7 @@ theorem exists_conj_of_inv_mul_mem {c c' : C} (hc : c * c = 1) (hc' : c' * c' = 
   rw [e] at hy
   have hc'c : c' = (c' * c⁻¹) * c := by group
   have hyc : ((c' * c⁻¹) * c) * ((c' * c⁻¹) * c) = 1 := by rw [← hc'c]; exact hc'
-  obtain ⟨w, hw, hwc⟩ := exists_zpow_conj_of_odd hc hyc (odd_orderOf_of_mem_pPrimeCore hy)
+  obtain ⟨w, hw, hwc⟩ := exists_zpow_conj_of_odd hc hyc (IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hy)
   refine ⟨w, ?_, by rw [hwc]; exact hc'c.symm⟩
   exact (Subgroup.zpowers_le.2 hy) hw
 
@@ -183,13 +164,13 @@ theorem tiData_quotient (h : TIDataQ v Zs S E x) :
     have hmul : Nat.card C = Nat.card (C ⧸ pPrimeCore 2 C) * Nat.card ↥(pPrimeCore 2 C) := by
       have := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 C)
       exact this
-    have hodd := odd_card_pPrimeCore (C := C)
+    have hodd := Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd (G := C)
     have hv2 : (Nat.card (C ⧸ pPrimeCore 2 C)).factorization 2 = (Nat.card C).factorization 2 := by
       have hne : ∀ n : ℕ, 0 < n → n ≠ 0 := fun n hn => hn.ne'
       have hpos1 : 0 < Nat.card (C ⧸ pPrimeCore 2 C) := Nat.card_pos
       have hpos2 : 0 < Nat.card ↥(pPrimeCore 2 C) := Nat.card_pos
       have h3 := congrArg (fun n => n.factorization 2) hmul
-      simp only [Nat.factorization_mul (hne _ hpos1) (hne _ hpos2), Finsupp.add_apply] at h3
+      simp only [Nat.factorization_mul (hne _ hpos1) (hne _ hpos2), add_apply] at h3
       have h4 : (Nat.card ↥(pPrimeCore 2 C)).factorization 2 = 0 :=
         Nat.factorization_eq_zero_of_not_dvd
           (fun hd => (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hd))
@@ -211,7 +192,7 @@ theorem tiData_quotient (h : TIDataQ v Zs S E x) :
           rw [← hker, map_mul, ← hzy, ← map_mul, h.Z_sq z hz, map_one]
         have h2 : y * y ∈ S := S.mul_mem hy hy
         have h3 : y * y ∈ S ⊓ pPrimeCore 2 C := ⟨h2, h1⟩
-        rw [inf_pPrimeCore_eq_bot hSp, Subgroup.mem_bot] at h3
+        rw [Semidihedral.FixedCoreNontrivial.inf_pPrimeCore_eq_bot_of_isPGroup hSp, Subgroup.mem_bot] at h3
         exact h3
       have hyz : y⁻¹ * z ∈ pPrimeCore 2 C := QuotientGroup.eq.1 hzy.symm
       obtain ⟨w, -, hw⟩ := exists_conj_of_inv_mul_mem hy2 (h.Z_sq z hz) hyz
@@ -352,7 +333,7 @@ theorem isSolvable_centralizer_of_card_eight {E S : Subgroup D}
       rw [show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_two]
       simp
     rw [hcardY, Nat.factorization_mul hpos.ne' (by norm_num)] at hf
-    simp only [Finsupp.add_apply, h8] at hf
+    simp only [add_apply, h8] at hf
     omega
   have : Group.IsSolvable (↥K₀ ⧸ N₀) := isSolvable_of_factorization_two_le_one hfY
   exact Group.isSolvable_of_subgroup_quotient N₀
@@ -386,21 +367,6 @@ theorem commutator_mem_centralizer {v : D} (hvc : ∀ c : D, c * v = v * c) {E :
   calc e * ((g * h)⁻¹ * (h * g)) = (g * h)⁻¹ * ((g * h) * e * (g * h)⁻¹) * (h * g) := by group
     _ = (g * h)⁻¹ * ((h * g) * e * (h * g)⁻¹) * (h * g) := by rw [hAB]
     _ = ((g * h)⁻¹ * (h * g)) * e := by group
-
-theorem exists_two_pow_mul_three_pow_of_dvd_24 {n : ℕ} (h : n ∣ 24) : ∃ a b : ℕ, n = 2 ^ a * 3 ^ b := by
-  have hn : n ∈ Nat.divisors 24 := Nat.mem_divisors.2 ⟨h, by norm_num⟩
-  have hd : Nat.divisors 24 = {1, 2, 3, 4, 6, 8, 12, 24} := by decide
-  rw [hd] at hn
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hn
-  rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨0, 0, by norm_num⟩
-  · exact ⟨1, 0, by norm_num⟩
-  · exact ⟨0, 1, by norm_num⟩
-  · exact ⟨2, 0, by norm_num⟩
-  · exact ⟨1, 1, by norm_num⟩
-  · exact ⟨3, 0, by norm_num⟩
-  · exact ⟨2, 1, by norm_num⟩
-  · exact ⟨3, 1, by norm_num⟩
 
 theorem isSolvable_of_normal_eight {v : D} {S E : Subgroup D}
     (hv2 : v * v = 1) (hv1 : v ≠ 1) (hvc : ∀ c : D, c * v = v * c)
@@ -474,7 +440,7 @@ theorem isSolvable_of_normal_eight {v : D} {S E : Subgroup D}
       rw [Nat.card_perm, hEbcard]; rfl
     rw [← h1]
     exact Subgroup.card_dvd_of_injective (QuotientGroup.kerLift ρ) (QuotientGroup.kerLift_injective ρ)
-  obtain ⟨a, b, hab⟩ := exists_two_pow_mul_three_pow_of_dvd_24 hdvd
+  obtain ⟨a, b, hab⟩ := exists_pow_two_pow_three_of_dvd_24 hdvd
   have hKq : Group.IsSolvable (D ⧸ K₁) := by
     have : Fintype (D ⧸ K₁) := Fintype.ofFinite _
     exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
@@ -556,7 +522,7 @@ theorem isSolvable_of_tiDataQ (hZD : S_ZD) (h : TIDataQ v Zs S E x)
   have hDsolv : Group.IsSolvable (C ⧸ pPrimeCore 2 C) :=
     isSolvable_of_normal_eight hT.v_sq hT.v_ne hT.v_comm hT.E_comm hT.E_card hT.v_mem hEn hT.sylow hCS'
   have hOsolv : Group.IsSolvable ↥(pPrimeCore 2 C) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ odd_card_pPrimeCore
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
   exact Group.isSolvable_of_subgroup_quotient (pPrimeCore 2 C)
 
 end Final

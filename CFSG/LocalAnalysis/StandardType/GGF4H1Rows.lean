@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAux
 public import CFSG.LocalAnalysis.StandardType.GGLargeRowCard
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -78,9 +80,9 @@ theorem ggF4H1_row_metadata
       have h3 : lab.rank = 3 := ggF4H1Rows_rank_eq_three_of_card_coxeterA hM
       exact absurd h3 (by omega)
   | e6Three _ _ _ =>
-      exact absurd hM (by rw [card_coxeterE6_group]; norm_num)
+      exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE6]; norm_num)
   | e8Three _ _ =>
-      exact absurd hM (by rw [card_coxeterE8_group]; norm_num)
+      exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE8]; norm_num)
   | aInd htag _ hpm =>
       have h3 : lab.rank = 3 := ggF4H1Rows_rank_eq_three_of_card_coxeterA hM
       rcases htag with htag | htag
@@ -118,13 +120,13 @@ theorem ggF4H1_row_metadata
           omega
       · exact Or.inr (Or.inr (Or.inr ⟨htwD, h3, hpd⟩))
   | e6Ind _ _ _ =>
-      exact absurd hM (by rw [card_coxeterE6_group]; norm_num)
+      exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE6]; norm_num)
   | e7 _ _ =>
-      exact absurd hM (by rw [card_coxeterE7_group]; norm_num)
+      exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE7]; norm_num)
   | e8Ind _ _ _ =>
-      exact absurd hM (by rw [card_coxeterE8_group]; norm_num)
+      exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE8]; norm_num)
   | f4 _ _ _ =>
-      exact absurd hM (by rw [l04fFRC_ord_card_coxeterF4]; norm_num)
+      exact absurd hM (by rw [OrthF3.ct_oj_card_coxeterF4]; norm_num)
   | g2 _ _ =>
       exact absurd hM (by rw [l04fFRC_card_coxeterG2]; norm_num)
   | relD hdisj =>
@@ -138,7 +140,7 @@ theorem ggF4H1_row_metadata
           omega
       exact absurd hM (ggF4H1Rows_card_coxeterB_ne (lab.rank - 1) hk)
   | relE6 _ _ =>
-      exact absurd hM (by rw [l04fFRC_ord_card_coxeterF4]; norm_num)
+      exact absurd hM (by rw [OrthF3.ct_oj_card_coxeterF4]; norm_num)
   | relA5 _ _ =>
       exact absurd hM (ggF4H1Rows_card_coxeterB_ne 3 (by norm_num))
 

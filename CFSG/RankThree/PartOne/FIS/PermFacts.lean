@@ -6,47 +6,16 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartOne.FIS.PermFacts
 
 open Equiv Equiv.Perm
-
-private theorem exists_notMem_of_card_lt {n : ℕ} (s : Finset (Fin n)) (h : s.card < n) :
-    ∃ c : Fin n, c ∉ s := by
-  by_contra hc
-  push Not at hc
-  rw [Finset.eq_univ_of_forall hc, Finset.card_univ, Fintype.card_fin] at h
-  exact lt_irrefl _ h
-
-theorem exists_third {n : ℕ} (h3 : 3 ≤ n) (a b : Fin n) : ∃ c : Fin n, c ≠ a ∧ c ≠ b := by
-  obtain ⟨c, hc⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin n))
-    (lt_of_le_of_lt Finset.card_le_two (by omega))
-  exact ⟨c, fun h => hc (by simp [h]), fun h => hc (by simp [h])⟩
-
-theorem exists_fourth {n : ℕ} (h4 : 4 ≤ n) (a b c : Fin n) :
-    ∃ d : Fin n, d ≠ a ∧ d ≠ b ∧ d ≠ c := by
-  obtain ⟨d, hd⟩ := exists_notMem_of_card_lt ({a, b, c} : Finset (Fin n))
-    (lt_of_le_of_lt Finset.card_le_three (by omega))
-  exact ⟨d, fun h => hd (by simp [h]), fun h => hd (by simp [h]), fun h => hd (by simp [h])⟩
-
-theorem swap_mul_comm_of_disjoint {α : Type*} [DecidableEq α] {x y z w : α} (h1 : x ≠ z)
-    (h2 : x ≠ w) (h3 : y ≠ z) (h4 : y ≠ w) :
-    swap x y * swap z w = swap z w * swap x y := by
-  ext a
-  simp only [Perm.mul_apply, swap_apply_def]
-  grind
-
-theorem disjoint_of_swap_commute {α : Type*} [DecidableEq α] {x y z w : α} (hxy : x ≠ y)
-    (hzw : z ≠ w) (hne : swap x y ≠ swap z w)
-    (h : swap x y * swap z w = swap z w * swap x y) : x ≠ z ∧ x ≠ w ∧ y ≠ z ∧ y ≠ w := by
-  have hx := congrArg (fun f : Perm α => f x) h
-  have hy := congrArg (fun f : Perm α => f y) h
-  have hz := congrArg (fun f : Perm α => f z) h
-  have hw := congrArg (fun f : Perm α => f w) h
-  simp only [Perm.mul_apply, swap_apply_def] at hx hy hz hw
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro hc <;> subst hc <;> grind
 
 theorem swap_mul_ne_of_adjacent {α : Type*} [DecidableEq α] {p q s : α} (hpq : p ≠ q)
     (hqs : q ≠ s) (hps : p ≠ s) : swap q s * swap p q ≠ swap p q * swap q s := by
@@ -61,35 +30,12 @@ private theorem exists_swap_of_apply_ne {α : Type*} [DecidableEq α] {u v a : �
   · exact ⟨v, huv.symm, rfl⟩
   · exact ⟨u, huv, swap_comm _ _⟩
 
-private theorem exists_common_point {α : Type*} [DecidableEq α] {x y z w : α} (hxy : x ≠ y)
-    (hzw : z ≠ w) (hne : swap x y ≠ swap z w) (hshare : ¬ (x ≠ z ∧ x ≠ w ∧ y ≠ z ∧ y ≠ w)) :
-    ∃ p q r : α, p ≠ q ∧ p ≠ r ∧ q ≠ r ∧ swap x y = swap p q ∧ swap z w = swap p r := by
-  by_cases hxz : x = z
-  · subst hxz
-    exact ⟨x, y, w, hxy, hzw, fun h => hne (by rw [h]), rfl, rfl⟩
-  by_cases hxw : x = w
-  · subst hxw
-    exact ⟨x, y, z, hxy, fun h => hzw h.symm, fun h => hne (by rw [h, swap_comm]),
-      rfl, swap_comm _ _⟩
-  by_cases hyz : y = z
-  · subst hyz
-    exact ⟨y, x, w, hxy.symm, hzw, hxw, swap_comm _ _, rfl⟩
-  by_cases hyw : y = w
-  · subst hyw
-    exact ⟨y, x, z, hxy.symm, hzw.symm, hxz, swap_comm _ _, swap_comm _ _⟩
-  exact absurd ⟨hxz, hxw, hyz, hyw⟩ hshare
-
-theorem isSwap_conj {α : Type*} [DecidableEq α] {s : Perm α} (hs : s.IsSwap) (g : Perm α) :
-    (g * s * g⁻¹).IsSwap := by
-  obtain ⟨x, y, hxy, rfl⟩ := hs
-  exact ⟨g x, g y, g.injective.ne hxy, (swap_apply_apply g x y).symm⟩
-
 theorem swap_noncomm_three {a b : Perm (Fin 3)} (ha : a.IsSwap) (hb : b.IsSwap) (hab : a ≠ b) :
     a * b ≠ b * a := by
   obtain ⟨x, y, hxy, rfl⟩ := ha
   obtain ⟨z, w, hzw, rfl⟩ := hb
   intro h
-  obtain ⟨h1, h2, h3, h4⟩ := disjoint_of_swap_commute hxy hzw hab h
+  obtain ⟨h1, h2, h3, h4⟩ := LocalAnalysis.WeakClosure81.nine3_disjoint_of_swap_commute hxy hzw hab h
   have hnd : [x, y, z, w].Nodup := by
     simp [List.nodup_cons, hxy, hzw, h1, h2, h3, h4]
   have := hnd.length_le_card
@@ -101,9 +47,9 @@ theorem no_three_commuting {n : ℕ} (h5 : n ≤ 5) {a b c : Perm (Fin n)} (ha :
   obtain ⟨x, y, hxy, rfl⟩ := ha
   obtain ⟨z, w, hzw, rfl⟩ := hb
   obtain ⟨u, v, huv, rfl⟩ := hc
-  obtain ⟨e1, e2, e3, e4⟩ := disjoint_of_swap_commute hxy hzw hab h1
-  obtain ⟨e5, e6, e7, e8⟩ := disjoint_of_swap_commute hxy huv hac h2
-  obtain ⟨e9, e10, e11, e12⟩ := disjoint_of_swap_commute hzw huv hbc h3
+  obtain ⟨e1, e2, e3, e4⟩ := LocalAnalysis.WeakClosure81.nine3_disjoint_of_swap_commute hxy hzw hab h1
+  obtain ⟨e5, e6, e7, e8⟩ := LocalAnalysis.WeakClosure81.nine3_disjoint_of_swap_commute hxy huv hac h2
+  obtain ⟨e9, e10, e11, e12⟩ := LocalAnalysis.WeakClosure81.nine3_disjoint_of_swap_commute hzw huv hbc h3
   have hnd : [x, y, z, w, u, v].Nodup := by
     simp [List.nodup_cons, hxy, hzw, huv, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12]
   have := hnd.length_le_card
@@ -118,25 +64,20 @@ theorem exists_distinguishing_swap {n : ℕ} (h4 : 4 ≤ n) (h5 : n ≤ 5) {a d 
   obtain ⟨x, y, hxy, rfl⟩ := ha
   obtain ⟨z, w, hzw, rfl⟩ := hd
   have hshare : ¬ (x ≠ z ∧ x ≠ w ∧ y ≠ z ∧ y ≠ w) := fun h =>
-    hnc (swap_mul_comm_of_disjoint h.1 h.2.1 h.2.2.1 h.2.2.2)
+    hnc (Permutation.SymmetricCoxeter.swap_mul_swap_comm h.1 h.2.1 h.2.2.1 h.2.2.2)
   have hne : swap x y ≠ swap z w := fun h => hnc (by rw [h])
-  obtain ⟨p, q, r, hpq, hpr, hqr, hap, hdp⟩ := exists_common_point hxy hzw hne hshare
+  obtain ⟨p, q, r, hpq, hpr, hqr, hap, hdp⟩ := swap_pair_cases hxy hzw hne hshare
   rw [hap, hdp]
-  obtain ⟨s, hsp, hsq, hsr⟩ := exists_fourth h4 p q r
+  obtain ⟨s, hsp, hsq, hsr⟩ := exists_ne_three h4 p q r
   refine ⟨swap q s, ⟨q, s, hsq.symm, rfl⟩, fun hiff => ?_⟩
   have hcomm : swap q s * swap p r = swap p r * swap q s :=
-    swap_mul_comm_of_disjoint hpq.symm hqr hsp hsr
+    Permutation.SymmetricCoxeter.swap_mul_swap_comm hpq.symm hqr hsp hsr
   have hne' : swap q s ≠ swap p r := by
     intro h
     have hq := congrArg (fun f : Perm (Fin n) => f q) h
     simp only [swap_apply_left, swap_apply_of_ne_of_ne hpq.symm hqr] at hq
     exact hsq hq
   exact swap_mul_ne_of_adjacent hpq hsq.symm hsp.symm (hiff.1 ⟨hne', hcomm⟩).2
-
-private theorem fin_three_cases (a b x c : Fin 3) (hab : a ≠ b) (hxa : x ≠ a) (hxb : x ≠ b) :
-    c = a ∨ c = b ∨ c = x := by
-  revert a b x c
-  decide
 
 private theorem star_eq_of_forall_notMem {n : ℕ} {B : Set (Perm (Fin n))} {a b : Fin n}
     (hab : a ≠ b) (hB : ∀ σ ∈ B, σ.IsSwap)
@@ -153,7 +94,7 @@ private theorem star_eq_of_forall_notMem {n : ℕ} {B : Set (Perm (Fin n))} {a b
     · rw [hσe, swap_apply_left]
       exact hab.symm
     have hshare : ¬ (u ≠ a ∧ u ≠ b ∧ v ≠ a ∧ v ≠ b) := fun hd =>
-      hnc _ hσ _ he hσe (swap_mul_comm_of_disjoint hd.1 hd.2.1 hd.2.2.1 hd.2.2.2)
+      hnc _ hσ _ he hσe (Permutation.SymmetricCoxeter.swap_mul_swap_comm hd.1 hd.2.1 hd.2.2.1 hd.2.2.2)
     refine swap_apply_ne_self_iff.2 ⟨huv, ?_⟩
     by_contra hcon
     have hu : u ≠ a := fun h => hcon (Or.inl h.symm)
@@ -199,7 +140,7 @@ theorem star_char {n : ℕ} (h3 : 3 ≤ n) {B : Set (Perm (Fin n))}
       have h' := congrArg (fun f : Perm (Fin n) => f a) h
       simp only [swap_apply_left, swap_apply_of_ne_of_ne hab hya.symm] at h'
       exact hxa h'
-    exact hnc _ hx _ hy hne (swap_mul_comm_of_disjoint hab hya.symm hxb hxy)
+    exact hnc _ hx _ hy hne (Permutation.SymmetricCoxeter.swap_mul_swap_comm hab hya.symm hxb hxy)
   by_cases hSb : ∀ c, c ≠ a → c ≠ b → swap b c ∉ B
   · exact Or.inl ⟨a, star_eq_of_forall_notMem hab hB hnc he hcover hSb⟩
   by_cases hSa : ∀ c, c ≠ a → c ≠ b → swap a c ∉ B
@@ -218,7 +159,7 @@ theorem star_char {n : ℕ} (h3 : 3 ≤ n) {B : Set (Perm (Fin n))}
   rw [← hxy] at hy
   have hn : n = 3 := by
     by_contra hn
-    obtain ⟨d, hda, hdb, hdx⟩ := exists_fourth (by omega) a b x
+    obtain ⟨d, hda, hdb, hdx⟩ := exists_ne_three (by omega) a b x
     rcases hcover d hda hdb with hd | hd
     · exact hmeet d x hda hdb hxa hxb hdx hd hy
     · exact hmeet x d hxa hxb hda hdb hdx.symm hx hd
@@ -236,7 +177,7 @@ theorem star_char {n : ℕ} (h3 : 3 ≤ n) {B : Set (Perm (Fin n))}
 theorem star_injective {n : ℕ} (h3 : 3 ≤ n) {p q : Fin n}
     (h : {σ : Perm (Fin n) | σ.IsSwap ∧ σ p ≠ p} = {σ | σ.IsSwap ∧ σ q ≠ q}) : p = q := by
   by_contra hpq
-  obtain ⟨r, hrp, hrq⟩ := exists_third h3 p q
+  obtain ⟨r, hrp, hrq⟩ := exists_ne_ne h3 p q
   have hmem : swap p r ∈ {σ : Perm (Fin n) | σ.IsSwap ∧ σ p ≠ p} :=
     ⟨⟨p, r, hrp.symm, rfl⟩, by rwa [swap_apply_left]⟩
   rw [h] at hmem
@@ -258,9 +199,9 @@ theorem mem_closure_swaps_fixing {n : ℕ} (p : Fin n) {σ : Perm (Fin n)} (h : 
       ⟨swap_isSwap_iff.2 hx, swap_apply_of_ne_of_ne hσp.symm hxp.symm⟩)
 
 theorem ncard_isSwap (n : ℕ) : {σ : Perm (Fin n) | σ.IsSwap}.ncard = n * (n - 1) / 2 := by
-  have hinj : Set.InjOn (fun σ : Perm (Fin n) => σ.support) {σ | σ.IsSwap} := by
+  have hinj : Set.InjOn (fun σ : Perm (Fin n) => σ.supportFinset) {σ | σ.IsSwap} := by
     rintro _ ⟨x, y, hxy, rfl⟩ _ ⟨z, w, hzw, rfl⟩ h
-    simp only [support_swap hxy, support_swap hzw] at h
+    simp only [supportFinset_swap hxy, supportFinset_swap hzw] at h
     have hx : x ∈ ({z, w} : Finset (Fin n)) := h ▸ Finset.mem_insert_self _ _
     have hy : y ∈ ({z, w} : Finset (Fin n)) :=
       h ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
@@ -270,17 +211,17 @@ theorem ncard_isSwap (n : ℕ) : {σ : Perm (Fin n) | σ.IsSwap}.ncard = n * (n 
     · rfl
     · exact swap_comm _ _
     · exact absurd rfl hxy
-  have himg : (fun σ : Perm (Fin n) => σ.support) '' {σ | σ.IsSwap} =
+  have himg : (fun σ : Perm (Fin n) => σ.supportFinset) '' {σ | σ.IsSwap} =
       ↑(Finset.powersetCard 2 (Finset.univ : Finset (Fin n))) := by
     ext s
     simp only [Set.mem_image, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_powersetCard,
       Finset.subset_univ, true_and]
     constructor
     · rintro ⟨σ, hσ, rfl⟩
-      exact card_support_eq_two.2 hσ
+      exact card_supportFinset_eq_two.2 hσ
     · intro hs
       obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.1 hs
-      exact ⟨swap x y, ⟨x, y, hxy, rfl⟩, support_swap hxy⟩
+      exact ⟨swap x y, ⟨x, y, hxy, rfl⟩, supportFinset_swap hxy⟩
   rw [← hinj.ncard_image, himg, Set.ncard_coe_finset, Finset.card_powersetCard,
     Finset.card_univ, Fintype.card_fin, Nat.choose_two_right]
 

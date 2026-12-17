@@ -2,22 +2,13 @@ module
 
 public import CFSG.Assembly.Defs
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.AGLEmbedding.O8pCent
 
 open CFSG.Assembly (IsElemAbelian)
-
-private theorem card_eq_card_inf_ker_mul_card_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (K : Subgroup G) : Nat.card K = Nat.card ↥(K ⊓ f.ker) * Nat.card ↥(K.map f) := by
-  have h1 := Subgroup.card_mul_index (f.comp K.subtype).ker
-  rw [Subgroup.index_ker, MonoidHom.range_comp, Subgroup.range_subtype] at h1
-  rw [← h1]
-  congr 1
-  have : (f.comp K.subtype).ker = (f.ker).subgroupOf K := (MonoidHom.comap_ker f K.subtype).symm
-  rw [this, ← Subgroup.card_map_of_injective K.subtype_injective,
-    Subgroup.subgroupOf_map_subtype, inf_comm]
 
 theorem card_le_card_fixed_pow_three {G : Type*} [CommGroup G] [Finite G]
     (hexp : ∀ x : G, x ^ 3 = 1) (φ : G →* G) (hφ3 : ∀ x, φ (φ (φ x)) = x) {F : Subgroup G}
@@ -199,9 +190,6 @@ theorem exists_sylow_map_eq {J : Type*} [Group J] [Finite J] {α : MulAut J} (h�
     simpa [Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def] using this
   exact h4
 
-theorem isElemAbelian_map_hom {G H : Type*} [Group G] [Group H] (f : G →* H) {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
 theorem exists_fixed_elemAbelian_nine_of_sylow {J : Type*} [Group J] [Finite J]
     {Q D : Subgroup J} {g : J} (hQ : Nat.card Q = 3 ^ (Nat.card J).factorization 3)
     (hQ243 : Nat.card Q = 243) (hDQ : D ≤ Q) (hD : IsElemAbelian 3 D) (hD81 : Nat.card D = 81)
@@ -240,12 +228,12 @@ theorem exists_fixed_elemAbelian_nine_of_sylow {J : Type*} [Group J] [Finite J]
   have hA81 : Nat.card A = 81 := by
     rw [hA, Subgroup.card_map_of_injective α'.injective, hD81]
   have hAD : A = D :=
-    eq_of_card_eq_81 hQ243 hDQ hD.1 hD81 hgQ hC hAQ (isElemAbelian_map_hom α'.toMonoidHom hD).1 hA81
+    eq_of_card_eq_81 hQ243 hDQ hD.1 hD81 hgQ hC hAQ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map α'.toMonoidHom hD).1 hA81
   have hα'D : ∀ y ∈ D, α' y ∈ D := fun y hy => by
     rw [← hAD]
     exact Subgroup.mem_map_of_mem α'.toMonoidHom hy
   obtain ⟨E', -, hE'e, hE'9, hE'fix⟩ := exists_fixed_elemAbelian_nine hD hD81 hα'3 hα'D
-  refine ⟨E'.map c.toMonoidHom, isElemAbelian_map_hom c.toMonoidHom hE'e, ?_, ?_⟩
+  refine ⟨E'.map c.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map c.toMonoidHom hE'e, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective c.injective, hE'9]
   · rintro _ ⟨e, he, rfl⟩
     have h1 := hE'fix e he

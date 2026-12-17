@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpModels
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelf
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerModels
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -145,7 +147,7 @@ theorem classFour_dichotomy (hO : LieOrderFormulasInput) {E W : Type} [Field E] 
       exact (three_le_tri (by omega)).trans (Nat.le_mul_of_pos_right _ hf)
     refine ⟨↥(specialIsometry h), inferInstance, inferInstance, (specialIsometry h).subtype,
       Subgroup.subtype_injective _, Group.isPerfect_def.mp hq.1, ?_⟩
-    exact (three_dvd_card_of_lieModel hO hadm hm h3').trans (Subgroup.card_quotient_dvd_card _)
+    exact (psu_dvd_27_of_lieModel hO hadm hm h3').trans (Subgroup.card_quotient_dvd_card _)
 
 end Unitary
 
@@ -176,7 +178,7 @@ theorem inner_dichotomy (hO : LieOrderFormulasInput) {f : ℕ} (hf : 1 ≤ f)
       have hAA' : (A : Module.End K V) * (A : Module.End K V) = (l ^ 2) • 1 := by
         rw [hAA, hl]
       have hc : IsCompl (eigenPlus l (A : Module.End K V)) (eigenMinus l (A : Module.End K V)) :=
-        isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA')
+        isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA')
       have hsum := Submodule.finrank_add_eq_of_isCompl hc
       obtain ⟨a, hda, -⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic _ haltP hndP
       obtain ⟨b, hdb, -⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic _ haltM hndM
@@ -208,7 +210,7 @@ theorem inner_dichotomy (hO : LieOrderFormulasInput) {f : ℕ} (hf : 1 ≤ f)
     have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
       rw [hcard]
       exact Odd.pow (Odd.pow (by decide))
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
     rcases hε with h1 | h1
@@ -275,8 +277,7 @@ section SpDichotomy
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude)
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self)
 open Matrix
 
 theorem inner_dichotomy_sp (hO : LieOrderFormulasInput) {r f : ℕ} (hr : 2 ≤ r) (hf : 1 ≤ f)
@@ -311,7 +312,7 @@ theorem inner_dichotomy_sp (hO : LieOrderFormulasInput) {r f : ℕ} (hr : 2 ≤ 
         Module.End K (Fin r ⊕ Fin r → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   have hdich := inner_dichotomy hO hf hK hr finrank_standard pairedSympForm_isAlt
     SymplecticFlag.pairedSympForm_nondegenerate
     (CatalogueBSymplecticB.matrixLinIso_ne_smul_one _ hAns) c.ne_zero (linA_mul_self hAA) hAμ

@@ -11,6 +11,9 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -23,16 +26,7 @@ open Module QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.
 
 section Abstract
 
-theorem mcltf_commutator_subgroupOf_self {G : Type*} [Group G] (H : Subgroup G) :
-    ⁅H, H⁆.subgroupOf H = commutator H := by
-  rw [← Subgroup.map_subtype_commutator]
-  exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem mcltf_finite_linearEquiv [Finite V] : Finite (V ≃ₗ[ZMod 2] V) :=
-  Finite.of_injective (fun e : V ≃ₗ[ZMod 2] V => (e : V → V))
-    fun _ _ h => LinearEquiv.ext (congrFun h)
 
 theorem mcltf_facts_orthogonalGroup [Finite V] (Q : QuadraticForm (ZMod 2) V)
     (hs : IsSimpleGroup ↥⁅TauCeti.QuadraticMap.orthogonalGroup Q,
@@ -44,27 +38,13 @@ theorem mcltf_facts_orthogonalGroup [Finite V] (Q : QuadraticForm (ZMod 2) V)
         (TauCeti.QuadraticMap.orthogonalGroup Q) = 2) :
     mcltf_Facts ↥(TauCeti.QuadraticMap.orthogonalGroup Q) := by
   set O := TauCeti.QuadraticMap.orthogonalGroup Q
-  have : Finite (V ≃ₗ[ZMod 2] V) := mcltf_finite_linearEquiv
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_gl
   have hle : ⁅O, O⁆ ≤ O := Subgroup.commutator_le_self O
   let e : ↥(⁅O, O⁆.subgroupOf O) ≃* ↥⁅O, O⁆ := Subgroup.subgroupOfEquivOfLe hle
   refine mcltf_facts_of_derived_index_two (⁅O, O⁆.subgroupOf O) 1 ?_ e.isSimpleGroup ?_ hidx
-  · rw [Subgroup.derivedSeries_one, mcltf_commutator_subgroupOf_self]
+  · rw [Subgroup.derivedSeries_one, CFSG.subgroupOf_commutator_self]
   · obtain ⟨a, b, hab⟩ := hna
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
-theorem mcltf_scalars_subgroupOf_eq_bot [Nontrivial V] (H : Subgroup (V ≃ₗ[ZMod 2] V)) :
-    (scalars (ZMod 2) V).subgroupOf H = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨c, hc⟩ := mem_scalars.mp (Subgroup.mem_subgroupOf.mp hg)
-  rw [Subgroup.mem_bot]
-  have h01 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  rcases h01 c with rfl | rfl
-  · obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    have h1 := hc ((g : V ≃ₗ[ZMod 2] V).symm v)
-    rw [LinearEquiv.apply_symm_apply, zero_smul] at h1
-    exact absurd h1 hv
-  · exact Subtype.ext (LinearEquiv.ext fun v => by rw [hc v, one_smul]; rfl)
 
 theorem mcltf_facts_orthogonalGroup_of_elementary [FiniteDimensional (ZMod 2) V]
     (Q : QuadraticForm (ZMod 2) V) (hQ : (polarBilin Q).Nondegenerate)
@@ -80,16 +60,13 @@ theorem mcltf_facts_orthogonalGroup_of_elementary [FiniteDimensional (ZMod 2) V]
       QuotientGroup.quotientBot).symm.isSimpleGroup
   refine mcltf_facts_orthogonalGroup Q (by rw [hE]; exact hsE) ?_ ?_
   · rw [hE]
-    exact mcltf_exists_ne_of_perfect hperf
+    exact exists_mul_ne_of_perfect hperf
   · rw [CFSG.RankThree.Literature.FSmith.commutator_orthogonalGroup_eq_omegaGroup hQ h6]
     exact CFSG.RankThree.OrthogonalInvolutions.relIndex_omegaGroup Q hQ
 
 end Abstract
 
 section Models
-
-theorem mcltf_irr : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by
-  decide
 
 theorem mcltf_facts_orthogonalGroup_quadPlus {n : ℕ} (hn : 3 ≤ n) :
     mcltf_Facts ↥(TauCeti.QuadraticMap.orthogonalGroup (quadPlus n (ZMod 2))) := by
@@ -102,10 +79,10 @@ theorem mcltf_facts_orthogonalGroup_quadPlus {n : ℕ} (hn : 3 ≤ n) :
 
 theorem mcltf_facts_orthogonalGroup_quadMinus_large {m : ℕ} (hm : 4 ≤ m) :
     mcltf_Facts ↥(TauCeti.QuadraticMap.orthogonalGroup (quadMinus m (ZMod 2) 1 1)) := by
-  obtain ⟨hQ, T, hT, hTQ⟩ := regular_quadMinus (K := ZMod 2) hm mcltf_irr
+  obtain ⟨hQ, T, hT, hTQ⟩ := regular_quadMinus (K := ZMod 2) hm omHirrZ
   refine mcltf_facts_orthogonalGroup_of_elementary _ hQ ?_
-    (commutator_orthogonalGroup_quadMinus hm mcltf_irr)
-    (isSimpleGroup_projElementary_quadMinus hm mcltf_irr)
+    (commutator_orthogonalGroup_quadMinus hm omHirrZ)
+    (isSimpleGroup_projElementary_quadMinus hm omHirrZ)
     (commutator_elementaryGroup_eq_top' hQ hT.ge hTQ)
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
     Fintype.card_fin]
@@ -120,7 +97,7 @@ theorem mcltf_finrank_quadMinus {m : ℕ} (hm : 1 ≤ m) :
 theorem mcltf_facts_orthogonalGroup_quadMinus_small {m : ℕ} (hm : m = 2 ∨ m = 3) :
     mcltf_Facts ↥(TauCeti.QuadraticMap.orthogonalGroup (quadMinus m (ZMod 2) 1 1)) := by
   have hm1 : 1 ≤ m := by omega
-  have hQ := nondegenerate_polarBilin_quadMinus_of_finite m (ZMod 2) mcltf_irr
+  have hQ := nondegenerate_polarBilin_quadMinus_of_finite m (ZMod 2) omHirrZ
   have hdim := mcltf_finrank_quadMinus hm1
   have hts : ∀ U : Submodule (ZMod 2) (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → ZMod 2),
       finrank (ZMod 2) U = finrank (ZMod 2) (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → ZMod 2) / 2 →
@@ -128,7 +105,7 @@ theorem mcltf_facts_orthogonalGroup_quadMinus_small {m : ℕ} (hm : m = 2 ∨ m 
     intro U hU
     by_contra h
     push Not at h
-    exact CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus hm1 mcltf_irr
+    exact CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus hm1 omHirrZ
       ⟨U, by rw [hU, hdim]; omega, h⟩
   obtain ⟨hs, -, hna, hidx, -⟩ :=
     CFSG.RankThree.PartOne.even_minus_four_six_actual_derived_extraction
@@ -188,7 +165,7 @@ theorem mcltf_facts_glaPlus {n : ℕ} (hn : 2 ≤ n) :
 theorem mcltf_coe_quadMinusGLA (n : ℕ) (b c : K) :
     ⇑(mcltf_quadMinusGLA n b c) = CFSG.Open.GLAQMinus n b c := by
   funext v
-  simp only [mcltf_quadMinusGLA, QuadraticMap.comp_apply, LinearEquiv.coe_coe, quadMinus_apply,
+  simp only [mcltf_quadMinusGLA, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, quadMinus_apply,
     mcltf_minusLin, LinearEquiv.funCongrLeft_apply, mcltf_minusIdx, CFSG.Open.GLAQMinus]
   rfl
 

@@ -54,43 +54,10 @@ theorem s15_Three_V0_large (hAut : RAutRank153) (hAbs : RAbsIrr153) (h127 : R127
     (D.sig_prime q hq).1 (D.sig_prime q hq).2
   omega
 
-private theorem s15_Three_pRank_le_add {M N : Subgroup G} (hNM : N ≤ M)
-    [(N.subgroupOf M).Normal] {p : ℕ} (hp : p.Prime) :
-    CFSG.Open.pRank p M ≤ CFSG.Open.pRank p N +
-      CFSG.Open.pRank p (⊤ : Subgroup (↥M ⧸ N.subgroupOf M)) := by
-  have hN : CFSG.Open.pRank p (N.subgroupOf M) = CFSG.Open.pRank p N := by
-    calc CFSG.Open.pRank p (N.subgroupOf M)
-        = CFSG.Open.pRank p (⊤ : Subgroup ↥(N.subgroupOf M)) :=
-          CFSG.SectionRank.pRank_eq_pRank_top_subgroup _
-      _ = CFSG.Open.pRank p (⊤ : Subgroup ↥N) :=
-          CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt
-            (Subgroup.subgroupOfEquivOfLe hNM)
-      _ = CFSG.Open.pRank p N := (CFSG.SectionRank.pRank_eq_pRank_top_subgroup N).symm
-  have h1 := GL83.I713.pRank_top_le_add_pRank_quotient (G := ↥M) hp (N.subgroupOf M)
-  rw [hN] at h1
-  rwa [CFSG.SectionRank.pRank_eq_pRank_top_subgroup M]
-
 private theorem s15_Three_cTilde_le {D : Data G} {V₀ V : Subgroup G} :
     F11.CTilde D.M V₀ V ≤ D.M := by
   intro x hx
   exact (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hx 1) V.one_mem).1
-
-private theorem s15_Three_cyclic_quotient {D : Data G} {V₀ V L : Subgroup G}
-    (h61 : UC6.R6_1 D) (h : Hyp151 D V₀ V L) (h127 : R127 D)
-    {p : ℕ} (hp : p ∈ D.sig) {X : Subgroup G} (hXM : X ≤ D.M) (hXp : IsPGroup p X)
-    [((X ⊓ centralizer (V₀ : Set G)).subgroupOf X).Normal] :
-    IsCyclic (↥X ⧸ (X ⊓ centralizer (V₀ : Set G)).subgroupOf X) :=
-  ElevenFourteen.eleven_four_one_of_sig D h61 (Hyp125.hyp11 h127 h.hyp125) hp hXM hXp
-
-private theorem s15_Three_not_isCyclic_card9 {A : Type*} [Group A] {E : Subgroup A}
-    (hE : CFSG.Open.IsElemAbelian 3 E) (hcard : Nat.card E = 9) : ¬ IsCyclic E := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have h1 : orderOf g ∣ 3 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hE.2 g g.2))
-  have h2 : orderOf g ≤ 3 := Nat.le_of_dvd (by norm_num) h1
-  rw [hg, hcard] at h2
-  omega
 
 private theorem s15_Three_rank_cTilde {D : Data G} {V₀ V L : Subgroup G}
     (h1111 : R1111_153 D) (hAut : RAutRank153) (hAbs : RAbsIrr153) (h127 : R127 D)
@@ -124,31 +91,6 @@ private theorem s15_Three_inf_centralizer_ne_bot {D : Data G} {V₀ V L : Subgro
   rw [hbot'] at hcyc
   exact s15_Three_not_isCyclic_card9 hE (by norm_num [hEcard])
     ((QuotientGroup.quotientBot (G := ↥E)).isCyclic.mp hcyc)
-
-private theorem s15_Three_inf_centralizer_le_centralizer {D : Data G} {V₀ V L : Subgroup G}
-    (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {E : Subgroup G}
-    (hEC : E ≤ F11.CTilde D.M V₀ V) (hE : CFSG.Open.IsElemAbelian 3 E) :
-    (E ⊓ centralizer (V₀ : Set G)) ≤ centralizer (V : Set G) := by
-  intro e he
-  have hpf := h.hyp125.pairFacts
-  have heE : e ∈ E := he.1
-  have he0 : e ∈ centralizer (V₀ : Set G) := he.2
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hvV
-  have hce : e ∈ F11.CElt D.M V₀ v :=
-    (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (hEC heE) v)) hvV
-  have hcomm : e * v * e⁻¹ * v⁻¹ ∈ V₀ := hce.2.2
-  have hq1 : ∀ w ∈ V₀, e * w * e⁻¹ = w := by
-    intro w hw
-    have h1 : w * e = e * w := (Subgroup.mem_centralizer_iff.1 he0) w hw
-    rw [← h1]
-    group
-  have hq3 : ∃ n : ℕ, e ^ (3 ^ n) = 1 := ⟨1, by simpa using hE.2 e heE⟩
-  have hfix := s15_Three_cocycle_fixes hV hpf.le hq1 hq3 hcomm
-  have hev : e * v = v * e := by
-    calc e * v = (e * v * e⁻¹) * e := by group
-      _ = v * e := by rw [hfix]
-  exact hev.symm
 
 private theorem s15_Three_O1a_of_E {D : Data G} {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {E : Subgroup G}

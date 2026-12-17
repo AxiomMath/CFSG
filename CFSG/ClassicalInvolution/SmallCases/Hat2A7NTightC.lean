@@ -126,7 +126,7 @@ theorem TightSettingN.swap_lemma (S : TightSettingN F K z) {u : F} (hu2 : u * u 
       _ = g * m * g⁻¹ * u := by group
   have hsubn : IsSubnormal Δ (Subgroup.centralizer ({u} : Set F) ⊓
       Subgroup.centralizer ({z * b} : Set F)) :=
-    IsSubnormal.step hΔM₁ hΔnormal (isSubnormal_of_normal_subgroupOf hM₁le hM₁normal)
+    IsSubnormal.step hΔM₁ hΔnormal (Quasithin.A3.subnormal_of_normal hM₁le hM₁normal)
   have hΔcl : IsClassical2A7 (Subgroup.centralizer ({u} : Set F)) Δ (z * b) := by
     have := hKz.perfect
     refine ⟨heord, hΔmem, Group.IsPerfect.range φ, hsubn, ?_⟩

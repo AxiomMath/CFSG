@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -203,10 +204,6 @@ theorem stabAll_le [Finite M] (hS : Setup p T A) : stabAll A ≤ T := by
 
 end Setup
 
-theorem inv_conj_conj (r x : M) : r⁻¹ * (r * x * r⁻¹) * r = x := by group
-
-theorem conj_inv_conj (r x : M) : r * (r⁻¹ * x * r) * r⁻¹ = x := by group
-
 theorem nconj {Y : Subgroup M} (hY : Y.Normal) {x : M} (hx : x ∈ Y) (r : M) :
     r * x * r⁻¹ ∈ Y := hY.conj_mem x hx r
 
@@ -217,11 +214,11 @@ theorem nconj_inv {Y : Subgroup M} (hY : Y.Normal) {x : M} (hx : x ∈ Y) (r : M
 
 theorem nconj_iff {Y : Subgroup M} (hY : Y.Normal) {x : M} (r : M) :
     r * x * r⁻¹ ∈ Y ↔ x ∈ Y :=
-  ⟨fun h => by have := nconj_inv hY h r; rwa [inv_conj_conj] at this, fun h => nconj hY h r⟩
+  ⟨fun h => by have := nconj_inv hY h r; rwa [conj_id_one] at this, fun h => nconj hY h r⟩
 
 theorem nconj_inv_iff {Y : Subgroup M} (hY : Y.Normal) {x : M} (r : M) :
     r⁻¹ * x * r ∈ Y ↔ x ∈ Y :=
-  ⟨fun h => by have := nconj hY h r; rwa [conj_inv_conj] at this, fun h => nconj_inv hY h r⟩
+  ⟨fun h => by have := nconj hY h r; rwa [mul_conj_inv_cancel] at this, fun h => nconj_inv hY h r⟩
 
 theorem comm_self_le {T X Y : Subgroup M} (hT : Group.IsNilpotent ↥T) (hTn : T.Normal)
     (hXT : X ≤ T) (hc : IsChiefPair X Y) : ⁅X, X⁆ ≤ Y := by
@@ -246,3 +243,30 @@ theorem comm_self_le {T X Y : Subgroup M} (hT : Group.IsNilpotent ↥T) (hTn : T
     exact hYX.not_ge (le_of_le_comm_sup hT hXT hTY hXle)
 
 end CFSG.GH74.GLS.Stage2.Signalizer.L53
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.GlaubermanB
+open Subgroup
+open CFSG.GH74.GLS.Stage2.Signalizer.L53 (IsChiefPair)
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem comm_le_of_chief {P X Y : Subgroup G} (hP : Group.IsNilpotent ↥P) (hPn : P.Normal)
+    (hXP : X ≤ P) (hc : IsChiefPair X Y) : ⁅X, P⁆ ≤ Y := by
+  have hXn := hc.1
+  have hYn := hc.2.1
+  have hYX : Y < X := hc.2.2.1
+  have hZn : (⁅X, P⁆ ⊔ Y).Normal := by infer_instance
+  have hZX : ⁅X, P⁆ ⊔ Y ≤ X := sup_le (Subgroup.commutator_le_left X P) hYX.le
+  have hPY : P ≤ normalizer (Y : Set G) := by
+    intro t _
+    rw [Subgroup.mem_normalizer_iff]
+    intro h
+    exact (CFSG.GH74.GLS.Stage2.Signalizer.L53.nconj_iff hYn t).symm
+  rcases hc.2.2.2 _ hZn le_sup_right hZX with h | h
+  · rw [← h]; exact le_sup_left
+  · exfalso
+    exact hYX.not_ge (CFSG.GH74.GLS.Stage2.Signalizer.L53.le_of_le_comm_sup hP hXP hPY h.ge)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.GlaubermanB

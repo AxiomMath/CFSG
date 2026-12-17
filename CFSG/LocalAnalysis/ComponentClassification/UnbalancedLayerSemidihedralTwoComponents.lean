@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQ
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBSharedCore
 public import CFSG.CharacterTheory.Semidihedral.StructureTransport
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,7 +22,7 @@ variable {H : Type*} [Group H]
   mul_mem' := by
     rintro g h ⟨hgN, hg⟩ ⟨hhN, hh⟩
     refine ⟨mul_mem hgN hhN, fun j hj => ?_⟩
-    have hO := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J)
+    have hO := normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J)
       (inv_mem hhN)
     have h1 := (mem_normalizer_iff.mp hO _).mp (hg j hj)
     rw [inv_inv] at h1
@@ -201,7 +202,7 @@ theorem semidihedral_action_kernel_exact_two_component_list {J L : Subgroup H} (
     have hqQ : q ∈ coreActionKernel J := g.2
     have hRP : conjugate R q ≤ P := by
       intro x hx
-      rw [mem_conjugate_iff] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj] at hx
       have h1 : (⟨q * x * q⁻¹, hKQ' (hRK hx)⟩ : coreActionKernel J) ∈ (S : Subgroup _) :=
         hRS (show _ ∈ R.subgroupOf (coreActionKernel J) from hx)
       rw [← hg, Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
@@ -285,3 +286,62 @@ theorem semidihedral_action_kernel_exact_two_component_list {J L : Subgroup H} (
     exact coe_mul_of_left_le_normalizer_right J L hJNL
 
 end CFSG.ComponentClassification.UnbalancedLayer
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.B5a
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem exists_mul_of_mem_sup_coreActionKernel {K : Subgroup G} {x : G}
+    (hx : x ∈ K ⊔ coreActionKernel K) : ∃ k ∈ K, ∃ c ∈ coreActionKernel K, k * c = x := by
+  have hKN : K ≤ normalizer (K : Set G) := le_normalizer
+  have hCN : coreActionKernel K ≤ normalizer (K : Set G) := fun c hc =>
+    (mem_coreActionKernel.mp hc).1
+  have hxN : x ∈ normalizer (K : Set G) := (sup_le hKN hCN) hx
+  have h1 : (K ⊔ coreActionKernel K).subgroupOf (normalizer (K : Set G)) =
+      K.subgroupOf (normalizer (K : Set G)) ⊔
+        (coreActionKernel K).subgroupOf (normalizer (K : Set G)) := by
+    apply map_injective (normalizer (K : Set G)).subtype_injective
+    rw [Subgroup.map_sup, map_subgroupOf_eq_of_le (sup_le hKN hCN), map_subgroupOf_eq_of_le hKN,
+      map_subgroupOf_eq_of_le hCN]
+  have h2 : (⟨x, hxN⟩ : ↥(normalizer (K : Set G))) ∈
+      ((K.subgroupOf (normalizer (K : Set G)) ⊔
+        (coreActionKernel K).subgroupOf (normalizer (K : Set G)) : Subgroup _) : Set _) := by
+    rw [SetLike.mem_coe, ← h1]
+    exact hx
+  have : (K.subgroupOf (normalizer (K : Set G))).Normal := normal_in_normalizer
+  rw [normal_mul] at h2
+  obtain ⟨k, hk, c, hc, hkc⟩ := h2
+  exact ⟨k, hk, c, hc, congrArg Subtype.val hkc⟩
+
+end CFSG.ComponentClassification.GSThmB.B5a
+
+namespace CFSG.ComponentClassification.FooteLit
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_coreActionKernel_subgroupOf_iff {H L : Subgroup G} (hLH : L ≤ H) (g : H) :
+    g ∈ coreActionKernel (L.subgroupOf H) ↔ (g : G) ∈ coreActionKernel L := by
+  have hO : ((pPrimeCore 2 (L.subgroupOf H)).map (L.subgroupOf H).subtype).map H.subtype =
+      (pPrimeCore 2 L).map L.subtype := pPrimeCore_map_subgroupOf 2 L H hLH
+  have hOmem : ∀ y : H, y ∈ (pPrimeCore 2 (L.subgroupOf H)).map (L.subgroupOf H).subtype ↔
+      (y : G) ∈ (pPrimeCore 2 L).map L.subtype := fun y => by
+    rw [← hO]
+    exact (Subgroup.mem_map_iff_mem H.subtype_injective).symm
+  rw [mem_coreActionKernel, mem_coreActionKernel, ← subgroupOf_normalizer_eq hLH, mem_subgroupOf]
+  refine and_congr_right fun _ => ⟨fun h j hj => ?_, fun h j hj => ?_⟩
+  · have h1 := h ⟨j, hLH hj⟩ (show (⟨j, hLH hj⟩ : H) ∈ L.subgroupOf H from hj)
+    rw [hOmem] at h1
+    simpa using h1
+  · have h1 := h (j : G) (mem_subgroupOf.mp hj)
+    rw [hOmem]
+    simpa using h1
+
+end CFSG.ComponentClassification.FooteLit

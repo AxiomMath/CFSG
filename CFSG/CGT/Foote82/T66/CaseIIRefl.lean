@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote82.T66.CaseIIBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,7 +15,9 @@ abbrev I6 : Type := Fin 2 ⊕ Fin 2 ⊕ Fin 2
 
 abbrev mat (g : GL I6 (ZMod 2)) : Matrix I6 I6 (ZMod 2) := (g : Matrix I6 I6 (ZMod 2))
 
-theorem cdim6_eq_rank (g : GL I6 (ZMod 2)) : cdim6 g = (mat g - 1).rank := rfl
+theorem cdim6_eq_rank (g : GL I6 (ZMod 2)) : cdim6 g = (mat g - 1).rank := by
+  rw [Matrix.rank_eq_finrank_range_toLin _ (Pi.basisFun (ZMod 2) I6) (Pi.basisFun (ZMod 2) I6)]
+  rfl
 
 theorem cdim6_conj (g a : GL I6 (ZMod 2)) : cdim6 (g * a * g⁻¹) = cdim6 a := by
   rw [cdim6_eq_rank, cdim6_eq_rank]
@@ -108,19 +111,17 @@ theorem refl₀_ne_refl₁ : refl₀ ≠ refl₁ := by
   revert this
   decide
 
-theorem orderOf_eq_two_of_mul_self {G : Type*} [Group G] {g : G} (h : g * g = 1) (h1 : g ≠ 1) :
-    orderOf g = 2 :=
-  orderOf_eq_prime (by rw [sq, h]) h1
+theorem orderOf_refl₀ : orderOf refl₀ = 2 := orderOf_eq_two' refl₀_mul_self refl₀_ne_one
 
-theorem orderOf_refl₀ : orderOf refl₀ = 2 := orderOf_eq_two_of_mul_self refl₀_mul_self refl₀_ne_one
-
-theorem orderOf_refl₁ : orderOf refl₁ = 2 := orderOf_eq_two_of_mul_self refl₁_mul_self refl₁_ne_one
+theorem orderOf_refl₁ : orderOf refl₁ = 2 := orderOf_eq_two' refl₁_mul_self refl₁_ne_one
 
 theorem refl_comm : refl₀ * refl₁ = refl₁ * refl₀ := Units.ext matR₀_comm
 
-theorem cdim6_refl₀ : cdim6 refl₀ = 1 := rank_matR₀
+theorem cdim6_refl₀ : cdim6 refl₀ = 1 := by
+  rw [cdim6_eq_rank]; exact rank_matR₀
 
-theorem cdim6_refl₁ : cdim6 refl₁ = 1 := rank_matR₁
+theorem cdim6_refl₁ : cdim6 refl₁ = 1 := by
+  rw [cdim6_eq_rank]; exact rank_matR₁
 
 theorem range_refl_inf :
     LinearMap.range (Matrix.mulVecLin (mat refl₀ - 1)) ⊓
@@ -199,7 +200,7 @@ theorem exists_g (hG1 : CaseIIG1) :
   have hr2 : orderOf r = 2 := hr ▸ c.orderOf_psi_z
   have hr1 : cdim6 r = 1 := hr ▸ c.data.ψ_z
   obtain ⟨g₁, hg₁, hg₁r⟩ := (hG1 refl₀ refl₀_mem orderOf_refl₀ cdim6_refl₀).1 r hrO hr2 hr1
-  have hg₁O : g₁ ∈ orthogonalMinus 2 (ZMod 2) 1 1 := omega_le_O hg₁
+  have hg₁O : g₁ ∈ orthogonalMinus 2 (ZMod 2) 1 1 := OmegaSix.omegaMinusTwo_le_orthogonalMinus hg₁
   obtain ⟨r', hr'⟩ : ∃ r' : GL I6 (ZMod 2), r' = g₁ * refl₁ * g₁⁻¹ := ⟨_, rfl⟩
   have hr'O : r' ∈ orthogonalMinus 2 (ZMod 2) 1 1 :=
     hr' ▸ Subgroup.mul_mem _ (Subgroup.mul_mem _ hg₁O refl₁_mem) (Subgroup.inv_mem _ hg₁O)
@@ -207,10 +208,10 @@ theorem exists_g (hG1 : CaseIIG1) :
     rw [hr', ← MulAut.conj_apply, MulEquiv.orderOf_eq, orderOf_refl₁]
   have hr'1 : cdim6 r' = 1 := by rw [hr', cdim6_conj, cdim6_refl₁]
   obtain ⟨g₂, hg₂, hg₂r⟩ := (hG1 r hrO hr2 hr1).1 r' hr'O hr'2 hr'1
-  obtain ⟨g, hg⟩ : ∃ g : GLV V, g = (ψ.symm ⟨g₂, omega_le_O hg₂⟩ : GLV V) := ⟨_, rfl⟩
-  have hgH₁ : g ∈ H₁ := hg ▸ (ψ.symm ⟨g₂, omega_le_O hg₂⟩).2
-  have hψg : ψ ⟨g, hgH₁⟩ = ⟨g₂, omega_le_O hg₂⟩ := by
-    have : (⟨g, hgH₁⟩ : ↥H₁) = ψ.symm ⟨g₂, omega_le_O hg₂⟩ := Subtype.ext hg
+  obtain ⟨g, hg⟩ : ∃ g : GLV V, g = (ψ.symm ⟨g₂, OmegaSix.omegaMinusTwo_le_orthogonalMinus hg₂⟩ : GLV V) := ⟨_, rfl⟩
+  have hgH₁ : g ∈ H₁ := hg ▸ (ψ.symm ⟨g₂, OmegaSix.omegaMinusTwo_le_orthogonalMinus hg₂⟩).2
+  have hψg : ψ ⟨g, hgH₁⟩ = ⟨g₂, OmegaSix.omegaMinusTwo_le_orthogonalMinus hg₂⟩ := by
+    have : (⟨g, hgH₁⟩ : ↥H₁) = ψ.symm ⟨g₂, OmegaSix.omegaMinusTwo_le_orthogonalMinus hg₂⟩ := Subtype.ext hg
     rw [this, MulEquiv.apply_symm_apply]
   have hgH : g ∈ HH G L v := by
     rw [c.mem_H_iff hgH₁, hψg]

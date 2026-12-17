@@ -5,6 +5,8 @@ public import Certificates.Certificate27030
 public import Certificates.Certificate27031
 public import Certificates.Certificate27032
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,9 +52,9 @@ theorem mat_nfSU (a₁ b₁ a₂ a₃ a₄ b₄ : F4) (h₁ : ValidPair a₁ b�
 
 theorem nfSU_mem (a₁ b₁ a₂ a₃ a₄ b₄ : F4) (h₁ : ValidPair a₁ b₁) (h₄ : ValidPair a₄ b₄) :
     nfSU a₁ b₁ a₂ a₃ a₄ b₄ h₁ h₄ ∈ Ssub :=
-  mul_mem (mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_sup_left (x₁SU_mem _ _ _))))
-    (mem_sup_left (mem_sup_left (mem_sup_right (x₂SU_mem _)))))
-    (mem_sup_left (mem_sup_right (x₃SU_mem _)))) (mem_sup_right (x₄SU_mem _ _ _))
+  mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (x₁SU_mem _ _ _))))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₂SU_mem _)))))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₃SU_mem _)))) (Subgroup.mem_sup_right (x₄SU_mem _ _ _))
 
 theorem exists_nfMat {s : SU52} (hs : s ∈ Ssub) :
     ∃ a₁ b₁ a₂ a₃ a₄ b₄ : F4, ValidPair a₁ b₁ ∧ ValidPair a₄ b₄ ∧
@@ -62,18 +64,9 @@ theorem exists_nfMat {s : SU52} (hs : s ∈ Ssub) :
   exact ⟨a₁, b₁, a₂, a₃, a₄, b₄, x₁_coord_rel e₁, x₄_coord_rel e₄,
     by rw [mat_mul, mat_mul, mat_mul, e₁, e₂, e₃, e₄]; rfl⟩
 
-theorem check3101_eq_true : check3101 () = true :=
-  Certificates.certificate27030
-
-theorem check39_eq_true : check39 () = true :=
-  Certificates.certificate27031
-
-theorem checkIdent_eq_true : checkIdent () = true :=
-  Certificates.certificate27032
-
 theorem exists_mul_eq_fld {s : SU52} (hs : s ∈ Ssub)
     (h : s * fld s = 1) : ∃ m ∈ Ssub, m * s = fld m := by
-  have hc : Check3101 := of_check3101 check3101_eq_true
+  have hc : Check3101 := of_check3101 CertificateChecks.Batch27030.check3101_true
   obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, h₁, h₄, hm⟩ := exists_nfMat hs
   have h1 : nfMat a₁ b₁ a₂ a₃ a₄ b₄ * (nfMat a₁ b₁ a₂ a₃ a₄ b₄).map bar = 1 := by
     rw [← hm, ← mat_fld, ← mat_mul, h, mat_one]
@@ -83,7 +76,7 @@ theorem exists_mul_eq_fld {s : SU52} (hs : s ∈ Ssub)
 
 theorem exists_conj_mem_Fsub_of_mem_Ssub {s : SU52}
     (hs : s ∈ Ssub) (h : s * s = 1) : ∃ g : SU52, g * s * g⁻¹ ∈ Fsub := by
-  have hc : Check39 := of_check39 check39_eq_true
+  have hc : Check39 := of_check39 CertificateChecks.Batch27031.check39_true
   obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, h₁, h₄, hm⟩ := exists_nfMat hs
   have h1 : nfMat a₁ b₁ a₂ a₃ a₄ b₄ * nfMat a₁ b₁ a₂ a₃ a₄ b₄ = 1 := by
     rw [← hm, ← mat_mul, h, mat_one]
@@ -97,7 +90,7 @@ theorem exists_conj_mem_Fsub_of_mem_Ssub {s : SU52}
 
 theorem exists_conj_mem_Fsub {x : SU52} (hx : x * x = 1) :
     ∃ g : SU52, g * x * g⁻¹ ∈ Fsub := by
-  have hz : IsPGroup 2 (zpowers x) := isPGroup_two_of_sq fun y hy => by
+  have hz : IsPGroup 2 (zpowers x) := isPGroup_of_mul_self fun y hy => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
     rw [← _root_.zpow_add, ← two_mul, _root_.zpow_mul, zpow_two, hx, _root_.one_zpow]
   obtain ⟨g, hg⟩ := exists_conj_le_Ssub hz
@@ -115,7 +108,7 @@ theorem mat_genFSU (j : Fin 4) : mat (genFSU j) = genF j := by
 
 theorem genFSU_mem (j : Fin 4) : genFSU j ∈ Fsub := by
   fin_cases j
-  · exact mem_sup_left (mem_sup_left ⟨0, 1, rfl, rfl⟩)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨0, 1, rfl, rfl⟩)
   · exact x₃SU_mem_Fsub 1
   · exact x₃SU_mem_Fsub F4.ω
   · exact x₄SU_zero_one_mem_Fsub zero_one_rel
@@ -124,8 +117,6 @@ theorem eq_zero_or_one_of_valid : ∀ b : F4, ValidPair 0 b → b = 0 ∨ b = 1 
   unfold ValidPair
   simp only [bar_apply]
   decide
-
-theorem F4_cases : ∀ a : F4, a = 0 ∨ a = 1 ∨ a = F4.ω ∨ a = F4.ω + 1 := by decide
 
 theorem closure_genFSU : closure (Set.range genFSU) = Fsub := by
   refine le_antisymm ((closure_le _).2 (by rintro _ ⟨j, rfl⟩; exact genFSU_mem j)) ?_
@@ -139,7 +130,7 @@ theorem closure_genFSU : closure (Set.range genFSU) = Fsub := by
     · rw [show g = genFSU 0 from ext_mat hg]
       exact hmem 0
   · obtain ⟨a, hg⟩ := mem_X₃sub.1 hg
-    rcases F4_cases a with rfl | rfl | rfl | rfl
+    rcases LargeExtraspecial.SMod20.Aut.F4_cases a with rfl | rfl | rfl | rfl
     · rw [show g = 1 from ext_mat (by rw [hg, x₃Mat_zero, mat_one])]
       exact one_mem _
     · rw [show g = genFSU 1 from ext_mat hg]
@@ -163,7 +154,7 @@ theorem closure_genFSU : closure (Set.range genFSU) = Fsub := by
 
 theorem genN0_conj_mem_Fsub (i : Fin 5) {y : SU52}
     (hy : y ∈ Fsub) : genSU (genN0 i) * y * (genSU (genN0 i))⁻¹ ∈ Fsub := by
-  have hc : CheckIdent := of_checkIdent checkIdent_eq_true
+  have hc : CheckIdent := of_checkIdent CertificateChecks.Batch27032.checkIdent_true
   have hle : closure (Set.range genFSU) ≤
       Fsub.comap (MulAut.conj (genSU (genN0 i))).toMonoidHom := by
     refine (closure_le _).2 ?_
@@ -308,7 +299,7 @@ theorem mem_orb5_or_mem_orb10 {y : SU52} (hy : y ∈ Fsub) (hy1 : y ≠ 1) :
 
 theorem exists_N0_conj_orb5 (k : Fin 5) :
     ∃ n ∈ N0sub, n * orb5SU 0 * n⁻¹ = orb5SU k := by
-  have hc : CheckIdent := of_checkIdent checkIdent_eq_true
+  have hc : CheckIdent := of_checkIdent CertificateChecks.Batch27032.checkIdent_true
   refine ⟨wordSU (orbWord5L k), wordSU_mem_N0sub ?_, ?_⟩
   · revert k
     decide
@@ -323,7 +314,7 @@ theorem exists_N0_conj_orb5 (k : Fin 5) :
 
 theorem exists_N0_conj_orb10 (k : Fin 10) :
     ∃ n ∈ N0sub, n * orb10SU 0 * n⁻¹ = orb10SU k := by
-  have hc : CheckIdent := of_checkIdent checkIdent_eq_true
+  have hc : CheckIdent := of_checkIdent CertificateChecks.Batch27032.checkIdent_true
   refine ⟨wordSU (orbWord10L k), wordSU_mem_N0sub ?_, ?_⟩
   · revert k
     decide
@@ -447,7 +438,7 @@ theorem cbSU_mem (w : List Bool) : cbSU w ∈ P0sub := by
   · simpa using hb
 
 theorem commutator_P0sub : ⁅P0sub, P0sub⁆ = P0sub := by
-  have hc : CheckIdent := of_checkIdent checkIdent_eq_true
+  have hc : CheckIdent := of_checkIdent CertificateChecks.Batch27032.checkIdent_true
   obtain ⟨-, -, -, h1, h2⟩ := hc
   have e1 : cSU = ⁅cbSU (a5Word 0), cbSU (a5Word 1)⁆ := by
     have e : cSU * cbSU (a5Word 1) * cbSU (a5Word 0) = cbSU (a5Word 0) * cbSU (a5Word 1) :=

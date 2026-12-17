@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ComponentCoveringLocalFullCenter
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public noncomputable section
 
@@ -94,7 +96,7 @@ theorem component_image_full_layer_simple
   let E := componentImageFullLayerEquiv hnonab n hn S e hfour K hcover
   obtain ⟨hMN, hM, _, _, hc⟩ := original_centralizer_layer_inputs hnonab n hn S e hfour
   let : (CFSG.layer (centralizerOddCoreQuotient n S e)).Normal := hMN
-  exact ⟨E.isSimpleGroup, CFSG.ComponentClassification.Helpers.nonabelian_of_equiv E hab,
+  exact ⟨E.isSimpleGroup, nonabelian_of_mulEquiv E hab,
     local_layer_centralizer _ _ hM hcover hc⟩
 
 @[expose] def componentImageCenterDenominatorLayerEquiv

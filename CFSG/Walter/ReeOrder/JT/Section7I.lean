@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Walter.ReeOrder.JT.Section7G
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +131,7 @@ theorem not_three_dvd_card_centralizer_of_commute
   have h74 := h.lemma_7_4 hp3 c.torus.le c.torus.cyclic c.card_C hg hg1
   have hcard : Nat.card (Subgroup.centralizer ({g * x * g⁻¹} : Set G)) =
       Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-    have := centralizer_singleton_map (MulAut.conj g) x
+    have := map_centralizer_singleton_eq (MulAut.conj g) x
     rw [MulAut.conj_apply] at this
     rw [← this, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   rwa [hcard] at h74

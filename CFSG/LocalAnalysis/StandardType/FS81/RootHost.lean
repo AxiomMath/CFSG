@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.StdLoc
 public import CFSG.LocalAnalysis.StandardType.FS81.RootHostAux
 public import CFSG.LocalAnalysis.StandardType.FS81.E7Row
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -83,11 +85,11 @@ theorem RootHost.conj {G : Type} [Group G] {x : G} {L : Subgroup G} (h : RootHos
       exact hmem
     have hmap := h.map_conj_eq k' hk'
     calc (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj k).toMonoidHom
-        = L.map (MulAut.conj (k * g)).toMonoidHom := map_conj_mul L g k
+        = L.map (MulAut.conj (k * g)).toMonoidHom := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj L g k
       _ = L.map (MulAut.conj (g * k')).toMonoidHom := by
           rw [show k * g = g * k' by simp only [k']; group]
       _ = (L.map (MulAut.conj k').toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-          (map_conj_mul L k' g).symm
+          (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj L k' g).symm
       _ = L.map (MulAut.conj g).toMonoidHom := by rw [hmap]
 
 theorem RootHost.le_of_perfect {G : Type} [Group G] {x : G} {L : Subgroup G} (h : RootHost x L)
@@ -105,7 +107,7 @@ private theorem pow_val_neg_one {G : Type} [Group G] {a : G} (ha : a ^ 3 = 1) :
 theorem rootHost_D6 {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgroup G}
     (hstd : StdLoc b₀ K E Row.D6) {B : Basis3 G 7} (hB : Adapted B b₀ K E)
     (hrec : RecOutD6 B b₀) : RootHost b₀ K := by
-  obtain ⟨R, -, -, -, -, -, h3elem, -⟩ := exists_cent_D6 hstd hB hrec
+  obtain ⟨R, -, -, -, -, -, h3elem, -⟩ := exists_cent_D6_aux hstd hB hrec
   have hb0ord : orderOf b₀ = 3 := hstd.2.1.1.1
   have hKC : K ≤ Subgroup.centralizer ({b₀} : Set G) := hstd.2.1.1.2.1
   have hKz : Subgroup.center ↥K = ⊥ := hstd.2.1.1.2.2.2.1

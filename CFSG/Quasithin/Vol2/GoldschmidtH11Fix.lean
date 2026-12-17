@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtH11Model
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -91,7 +93,7 @@ theorem actHom_injective : Function.Injective (actHom a h : SL(2, F) →* MulAut
   have h2 : (z : Matrix (Fin 2) (Fin 2) F) 0 0 = (z : Matrix (Fin 2) (Fin 2) F) 1 1 := by
     simpa [sg_sg a h] using congrArg (sg a) h1
   have hp : (z : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    apply eq_one_of_mul_self_eq_one
+    apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     nth_rewrite 2 [h2]
     exact hdet
   apply Subtype.ext

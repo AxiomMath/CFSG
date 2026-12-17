@@ -40,3 +40,24 @@ open Matrix
         (fun u => w • ggGraphLat .twistedE6 u) → False
 
 end CFSG.StandardType.LieCore
+
+end
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+
+public lemma ggLieE6A_kernelRoots_eq {τ : Tag} {L : Type} [Field L]
+    (a₁ a₂ : Fin τ.rank → Lˣ) (c₁ c₂ : Fin τ.rank → ZMod 3)
+    (hd1 : ∀ γ, rootChar a₁ γ = 1 ↔ ggLiePair γ c₁ = 0)
+    (hd2 : ∀ γ, rootChar a₂ γ = 1 ↔ ggLiePair γ c₂ = 0) :
+    kernelRoots (jointChar a₁ a₂) = a3Ker τ c₁ c₂ := by
+  ext γ
+  simp only [kernelRoots, Set.mem_ofPred_eq, a3Ker, ggLieE6A_jointChar_ofAdd,
+    Prod.mk_eq_one, hd1 γ, hd2 γ]
+
+end CFSG.StandardType.LieCore

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeS
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qm
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma218a
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -83,7 +84,7 @@ theorem even_card_mbar_of_hyp16 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     exact hmBar_le
   have hprank : ∀ p : ℕ, p.Prime →
       CFSG.Open.pRank p (⊤ : Subgroup ↥(Mbar D.M V₀ V hV)) ≤ 1 := fun p hp =>
-    pRank_le_one_of_odd_of_rk_le_three (s15_Infra_vtil_sq_eq_one V₀ V hV) hrk3 hoddOdd hp
+    pRank_le_one_of_odd_of_rk_le_three (s15_LP_vtil_sq_eq_one V₀ V hV) hrk3 hoddOdd hp
   obtain ⟨p, hp⟩ := hx.sig_nonempty
   have hpP : p.Prime := (D.sig_prime p hp).1
   have hcardV₀ : Nat.card V₀ ≤ 4 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLABender
 public import CFSG.Quasithin.Background.C2Six
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,27 +19,6 @@ structure IsCarrier (B P : Subgroup G) : Prop where
   norm : B ≤ Subgroup.normalizer (P : Set G)
   hall : ∀ x ∈ B, ∀ k : ℕ, x ^ 2 ^ k = 1 → x ∈ P
   cent : ∀ x ∈ B, (∀ p ∈ P, x * p = p * x) → x ∈ P
-
-theorem mem_normalizer_of_map_le {X : Subgroup G} {g : G}
-    (h1 : X.map (MulAut.conj g).toMonoidHom ≤ X) (h2 : X.map (MulAut.conj g⁻¹).toMonoidHom ≤ X) :
-    g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => h1 ⟨h, hh, rfl⟩, fun hh => ?_⟩
-  have h3 : (MulAut.conj g⁻¹).toMonoidHom (g * h * g⁻¹) ∈ X := h2 ⟨g * h * g⁻¹, hh, rfl⟩
-  have e : (MulAut.conj g⁻¹).toMonoidHom (g * h * g⁻¹) = h := by simp [mul_assoc]
-  rwa [e] at h3
-
-theorem mem_normalizer_of_commute {P : Subgroup G} {x : G} (h : ∀ p ∈ P, x * p = p * x) :
-    x ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro p
-  have e : ∀ q ∈ P, x * q * x⁻¹ = q := fun q hq => by rw [h q hq]; group
-  refine ⟨fun hp => by rw [e p hp]; exact hp, fun hp => ?_⟩
-  have h1 := e _ hp
-  have h3 : x * (x * p * x⁻¹) = x * p := mul_right_cancel (b := x⁻¹) (by simpa [mul_assoc] using h1)
-  have h4 : x * p * x⁻¹ = p := mul_left_cancel h3
-  rwa [h4] at hp
 
 theorem le_normalizer_sup_of_commute {B₁ P₁ P₂ : Subgroup G}
     (h1 : B₁ ≤ Subgroup.normalizer (P₁ : Set G)) (hc : ∀ a ∈ B₁, ∀ b ∈ P₂, a * b = b * a) :
@@ -55,7 +36,7 @@ theorem le_normalizer_sup_of_commute {B₁ P₁ P₂ : Subgroup G}
       have : g * x * g⁻¹ = x := by rw [hgc x hx]; group
       simpa [this] using hx
   have hainv : a⁻¹ ∈ B₁ := B₁.inv_mem ha
-  exact mem_normalizer_of_map_le (key a (h1 ha) (hc a ha)) (key a⁻¹ (h1 hainv) (hc a⁻¹ hainv))
+  exact LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le (key a (h1 ha) (hc a ha)) (key a⁻¹ (h1 hainv) (hc a⁻¹ hainv))
 
 section Finite
 
@@ -86,7 +67,7 @@ theorem IsCarrier.charTwo_odd {B P : Subgroup G} (h : IsCarrier B P) :
       exact h.hall r (hRB hr) k (by simpa using congrArg Subtype.val hk)
     have hcore : CFSG.pCore 2 ↥B = P.subgroupOf B := by
       ext y
-      rw [CFSG.Quasithin.C2Six.mem_pCore_two_iff, hpc, Subgroup.mem_subgroupOf]
+      rw [H13.KGFFZ.mem_pCore_iff', hpc, Subgroup.mem_subgroupOf]
     show Odd (CFSG.pCore 2 ↥B).index
     rw [hcore]
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hsyl.2.2)
@@ -125,9 +106,9 @@ theorem IsCarrier.sup {B₁ B₂ P₁ P₂ : Subgroup G} (h₁ : IsCarrier B₁ 
     (hcomm : ∀ a ∈ B₁, ∀ b ∈ B₂, a * b = b * a) (hint : B₁ ⊓ B₂ ≤ P₁) :
     IsCarrier (B₁ ⊔ B₂) (P₁ ⊔ P₂) := by
   have hN12 : B₂ ≤ Subgroup.normalizer (B₁ : Set G) := fun b hb =>
-    mem_normalizer_of_commute (fun a ha => (hcomm a ha b hb).symm)
+    normalizer_of_commute (fun a ha => (hcomm a ha b hb).symm)
   have hP₂N₁ : P₂ ≤ Subgroup.normalizer (P₁ : Set G) := fun b hb =>
-    mem_normalizer_of_commute (fun a ha => (hcomm a (h₁.le ha) b (h₂.le hb)).symm)
+    normalizer_of_commute (fun a ha => (hcomm a (h₁.le ha) b (h₂.le hb)).symm)
   refine ⟨sup_le_sup h₁.le h₂.le, ?_, ?_, ?_, ?_⟩
   · rw [sup_comm]
     exact h₂.pGroup.to_sup_of_normal_right' h₁.pGroup hP₂N₁

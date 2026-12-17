@@ -5,6 +5,8 @@ public import CFSG.Sporadic.SmallOddCore.TableFacts
 public import CFSG.Sporadic.SuzOddCore.OddCore
 public import CFSG.Sporadic.SuzOddCore.SmallAut
 public import Certificates.Certificate24432
+import Certificates.Kernel.Sporadic.OddCore.Suz2302
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -14,14 +16,13 @@ open CFSG.Blueprint CFSG.Blueprint.NativeSporadic Subgroup
 open CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
-open CFSG.Sporadic.SmallOddCore (AutModel tp rep_tp rep_invT commTT_iff co2Rep_natArr_iff
-  rep_arrayMap_ofNat)
+open CFSG.Sporadic.SmallOddCore (AutModel tp rep_tp rep_invT commTT_iff co2Rep_natArr_iff)
 open CFSG.Sporadic.SuzOddCore (suzM suzT suzV suzInv suzEquivM suzConjT suzConjT_apply
-  suzConjT_bijective suzConjT_injective suzT_conj_mem_suzM suzM_le_suzT suzM_centralizer
-  suzT_card suzM_card_chain suzT_semidirect suzV_sq suzV_conj_mem mem_suzT_iff suzInv_mem_suzT
-  rep_suzInv rep_v inM_iff invT_check suzT_involution_class suzM_involution_class invD invE
-  invD_not_le_M invD_eq_centT invE_eq_centM card_invD card_invE centT centM invFullOrders
-  invInnerOrders CTUC_Suz_all_involution_centralizers_odd_core_free)
+  suzConjT_bijective suzConjT_injective suzT_conj_mem_suzM suzM_le_suzT suzM_centralizer suzT_card
+  suzT_semidirect suzV_sq suzV_conj_mem mem_suzT_iff suzInv_mem_suzT rep_suzInv rep_v inM_iff
+  suzT_involution_class suzM_involution_class invD invE invD_not_le_M invD_eq_centT invE_eq_centM
+  card_invD card_invE centT centM invFullOrders invInnerOrders
+  CTUC_Suz_all_involution_centralizers_odd_core_free)
 
 theorem mem_suzM_of_siftM
     {T : Table} {g : Equiv.Perm (Fin 1782)} (hT : Rep 1782 T g) (h : siftM T = true) :
@@ -36,7 +37,7 @@ theorem suz_index_two :
 theorem exists_comm_not_mem
     {i : ℕ} (hi : i < 4) :
     ∃ z ∈ suzT, z ∉ suzM ∧ z * suzInv i = suzInv i * z := by
-  obtain ⟨z, hz, hzM⟩ := IsConcreteLE.not_le_iff_exists.1 (invD_not_le_M hi)
+  obtain ⟨z, hz, hzM⟩ := not_le_iff_exists_mem_notMem.1 (invD_not_le_M hi)
   rw [invD_eq_centT hi, centT, mem_inf, mem_centralizer_singleton_iff] at hz
   exact ⟨z, hz.2, hzM, hz.1⟩
 
@@ -103,25 +104,6 @@ theorem center_suzM :
   rw [suzM_centralizer, Subgroup.mem_bot] at this
   exact Subgroup.mem_bot.2 (Subtype.ext this)
 
-theorem autModel :
-    AutModel suzM suzT where
-  le := suzM_le_suzT
-  conj_mem := fun _ hx _ hp => suzT_conj_mem_suzM hx hp
-  surj := fun α => by
-    obtain ⟨t, ht⟩ := suzConjT_bijective.2 α
-    refine ⟨t, t.2, fun p => ?_⟩
-    have := congrArg (fun β : MulAut suzM => ((β p : suzM) : Equiv.Perm (Fin 1782))) ht
-    simpa [suzConjT_apply] using this.symm
-  inj := fun x hx hc => by
-    have h1 : suzConjT ⟨x, hx⟩ = suzConjT 1 := by
-      refine MulEquiv.ext fun m => Subtype.ext ?_
-      have h2 : x * (m : Equiv.Perm (Fin 1782)) * x⁻¹ = (m : Equiv.Perm (Fin 1782)) := by
-        rw [hc m m.2]
-        group
-      rw [suzConjT_apply, map_one, MulAut.one_apply]
-      exact h2
-    exact congrArg Subtype.val (suzConjT_injective h1)
-
 @[expose] noncomputable def autEquiv :
     suzT ≃* MulAut suzM :=
   MulEquiv.ofBijective suzConjT suzConjT_bijective
@@ -131,14 +113,10 @@ theorem autEquiv_apply
     ((autEquiv x p : suzM) : Equiv.Perm (Fin 1782)) = x * p * (x : Equiv.Perm (Fin 1782))⁻¹ :=
   suzConjT_apply x p
 
-theorem card_suzT_le :
-    Nat.card suzT ≤ 2 * Nat.card suzM := by
-  rw [suzT_card, suzM_card_chain]
-
 theorem hypothesisOne_native :
     HypothesisOne NativeSporadic.Suz := by
   obtain ⟨hP, hR⟩ := fourClassesLarge_rows
-  exact hypothesisOne_of_outTwo suzEquivM center_suzM autModel autEquiv card_suzT_le
+  exact hypothesisOne_of_outTwo suzEquivM center_suzM HardMathSupport.Dickson.LocalTwoBalance.suz_autModel autEquiv RankThree.PartOne.suz_card_le
     (fun τ hτ h2 => (CTUC_Suz_all_involution_centralizers_odd_core_free τ hτ h2).1) hP hR
 
 theorem hasElemAbelianEight_native :
@@ -152,8 +130,8 @@ theorem cover_outer
   have hiM : suzInv i ∉ suzM := fun h => hτM (e ▸ suzT_conj_mem_suzM hc h)
   obtain ⟨g, hg, e'⟩ := exists_suzM_conj hi hc
   refine ⟨i, ?_, g, hg, by rw [← e, e']⟩
-  have h0 : suzInv 0 ∈ suzM := (inM_iff (rep_suzInv (by norm_num))).1 invT_check.2.1
-  have h1 : suzInv 1 ∈ suzM := (inM_iff (rep_suzInv (by norm_num))).1 invT_check.2.2.1
+  have h0 : suzInv 0 ∈ suzM := (inM_iff (rep_suzInv (by norm_num))).1 CertificateChecks.KernelSpor.OddCore.facts2302.2.1
+  have h1 : suzInv 1 ∈ suzM := (inM_iff (rep_suzInv (by norm_num))).1 CertificateChecks.KernelSpor.OddCore.facts2302.2.2.1
   interval_cases i
   · exact absurd h0 hiM
   · exact absurd h1 hiM

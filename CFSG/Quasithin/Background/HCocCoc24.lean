@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HCocBase
 public import CFSG.Quasithin.Background.HZCoc24C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -58,7 +59,7 @@ theorem actsBy_rhoB : ActsBy rhoB cocB := by
 theorem img11_le_closure :
     img11 AutPerm ≤ Subgroup.closure {rhoA, rhoB} := by
   rw [← range_rho11_eq_img11 AutPerm le_rfl, MonoidHom.range_eq_map,
-    ← CFSG.Sporadic.Mathieu.closure_pair_eq_top AutPerm_eq_closure bridgePA_mem bridgePB_mem,
+    ← closure_pair_top AutPerm_eq_closure bridgePA_mem bridgePB_mem,
     MonoidHom.map_closure, Set.image_pair]
   rfl
 

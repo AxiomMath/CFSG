@@ -4,13 +4,14 @@ public import CFSG.Quasithin.EmptyFaithful.R3c2Excl
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Excl
 public import CFSG.Quasithin.Background.FFC4Rank
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.R3c2
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top)
 open CFSG.Quasithin.H13.L34 (ListOrd pslOrd psuOrd slOrd suOrd pslOrd_listOrd psuOrd_not_listOrd
   slOrd_not_listOrd suOrd_listOrd card_of_isPSLEps3q card_of_isSLEps3)
 
@@ -18,7 +19,7 @@ theorem card_of_isHat_alt6 {X : Type} [Group X] [Finite X]
     (h : IsHat X (alternatingGroup (Fin 6))) : Nat.card X = 1080 := by
   obtain ⟨-, hc, ⟨e⟩⟩ := h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hc,
-    Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+    Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem card_quotient_hat {X Q : Type} [Group X] [Finite X] [Group Q]
     (h : IsHat X (alternatingGroup (Fin 6))) (π : X →* Q) (hπ : Function.Surjective π)
@@ -30,7 +31,7 @@ theorem card_quotient_hat {X Q : Type} [Group X] [Finite X] [Group Q]
     obtain ⟨a', rfl⟩ := hπ a
     obtain ⟨b', rfl⟩ := hπ b
     rw [MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top a'), MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top b')]
-  have hle := le_center_of_normal_ne_top h.1 hne
+  have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' h.1 hne
   have hdvd : Nat.card π.ker ∣ 3 := by
     rw [← h.2.1]
     exact Subgroup.card_dvd_of_le hle
@@ -108,7 +109,7 @@ theorem eq_thetaOf_of_star_hat (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38
   have hgen : Subgroup.closure {y : ↥(Star153 T I L) | orderOf y = 3} = ⊤ := by
     by_contra hne
     have := normal_closure_orderOf_eq (X := ↥(Star153 T I L)) 3
-    have hle := le_center_of_normal_ne_top hXq hne
+    have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hXq hne
     obtain ⟨x, y, hx1, hx3, hy3, -, hyx⟩ := h3r
     have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
     have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)
@@ -131,3 +132,36 @@ theorem eq_thetaOf_of_star_hat (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38
   exact eq_thetaOf_of_a318_of_group hF318 h36 h38 hSQ hLc hQ hr hn2 (fun _ => hn3) hθ
 
 end CFSG.Quasithin.R3c2
+
+end
+
+namespace CFSG.Quasithin.ModB
+open CFSG.Open
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G]
+
+public theorem hat_card_quot {K : Subgroup G} (hK : IsHatA6Block K) :
+    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 1080 :=
+  R3c2.card_of_isHat_alt6 hK.2.1
+
+end CFSG.Quasithin.ModB
+
+namespace CFSG.Quasithin.ModB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem hat_not_seven_dvd {K : Subgroup G} (hK : IsHatA6Block K) : ¬ 7 ∣ Nat.card ↥K := by
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
+  rw [hat_card_quot hK] at h1
+  have hpc : IsPGroup 2 ↥(CFSG.pCore 2 ↥K) := by
+    exact CFSG.LieType.BorelTits.pCore_isPGroup 2
+  obtain ⟨a, ha⟩ := hpc.exists_card_eq
+  rw [ha] at h1
+  intro h7
+  rw [h1] at h7
+  have hp : Nat.Prime 7 := by norm_num
+  rcases (Nat.Prime.dvd_mul hp).mp h7 with h | h
+  · omega
+  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h)
+    omega
+
+end CFSG.Quasithin.ModB

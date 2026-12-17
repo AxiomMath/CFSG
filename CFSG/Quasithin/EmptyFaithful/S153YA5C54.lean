@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153YGSet
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCOffender
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Delta
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {H S L : Subgroup G}
-
-theorem sylow_card_perm_five (P : Sylow 2 (Equiv.Perm (Fin 5))) : Nat.card P = 8 := by
-  rw [Sylow.card_eq_multiplicity, Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 5)),
-    Fintype.card_perm]
-  have h120 : (Nat.factorial (Fintype.card (Fin 5))) = 2 ^ 3 * 15 := by
-    rw [Fintype.card_fin]; decide
-  rw [h120, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
-  have h15 : (15 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h15]
 
 theorem card_im_S (hcs : WGen H S L) (hj : conjJoin S L = L) (D : PiData L)
     (hsurj : Function.Surjective
@@ -50,14 +41,6 @@ theorem card_im_S (hcs : WGen H S L) (hj : conjJoin S L = L) (D : PiData L)
       exact ⟨⟨(y : G), hS.1 hy⟩, Subgroup.mem_subgroupOf.2 hy, rfl⟩
   rw [← h3, ← h2]
   exact h1
-
-omit [Finite G] in
-theorem thompsonJ_conj_mem {s y : G} (hs : s ∈ S) (hy : y ∈ thompsonJ S) :
-    s * y * s⁻¹ ∈ thompsonJ S := by
-  have h := cjSub_thompsonJ (S := S) (g := s⁻¹) (Subgroup.le_normalizer (inv_mem hs))
-  have h2 : y ∈ cjSub s⁻¹ (thompsonJ S) := by rw [h]; exact hy
-  rw [mem_cjSub] at h2
-  simpa using h2
 
 theorem exists_mem_thompsonJ_pi_ne_one (hcs : WGen H S L)
     (hj : conjJoin S L = L) (D : PiData L) (hLQ : ¬ L ≤ blockQ L) :
@@ -120,7 +103,7 @@ theorem swapGen_imJ (hcs : WGen H S L) (hj : conjJoin S L = L)
     have := D.swapGen_im hU hUS hSN hA _ hmem
     refine Subgroup.closure_mono ?_ this
     intro s hs
-    exact ⟨D.im_mono (GammaExtra.le_thompsonJ hA) hs.1, hs.2⟩
+    exact ⟨D.im_mono (B6.le_thompsonJ hA) hs.1, hs.2⟩
   intro g hg
   obtain ⟨y, hy, rfl⟩ := (D.mem_im).1 hg
   obtain ⟨y', hy', hyy⟩ := Subgroup.mem_map.1 (hW hy)
@@ -165,7 +148,7 @@ theorem a5_core {H S L : Subgroup G} (hcs : WGen H S L)
     obtain ⟨ℓ, rfl⟩ := hα a
     apply ha
     have h1 : ℓ ∈ P.α.ker := by
-      rw [hαk, mem_pCore_iff_mem_blockQ]
+      rw [hαk, ModA5.mem_pCore_iff_mem_blockQ']
       exact hle ℓ.2
     exact h1
   obtain ⟨y₀, hy₀J, hy₀⟩ := exists_mem_thompsonJ_pi_ne_one hcs hj D hLQ
@@ -237,11 +220,11 @@ theorem a5_core {H S L : Subgroup G} (hcs : WGen H S L)
       have h3 : y * (u : G) * y⁻¹ = u := congrArg Subtype.val h2
       calc (y : G) * u = (y * u * y⁻¹) * y := by group
         _ = u * y := by rw [h3]
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian S
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian S
     have huA : (u : G) ∈ A :=
       inf_centralizer_le_of_isMaxElemAbelian hU hUS hA
-        ⟨u.2, Subgroup.mem_centralizer_iff.2 fun a ha => hcJ a (GammaExtra.le_thompsonJ hA ha)⟩
-    have huJ : (u : G) ∈ thompsonJ S := GammaExtra.le_thompsonJ hA huA
+        ⟨u.2, Subgroup.mem_centralizer_iff.2 fun a ha => hcJ a (B6.le_thompsonJ hA ha)⟩
+    have huJ : (u : G) ∈ thompsonJ S := B6.le_thompsonJ hA huA
     have huΩ : (u : G) ∈ omegaOneCenterOf (thompsonJ S) :=
       Subgroup.subset_closure ⟨⟨huJ, Subgroup.mem_centralizer_iff.2 fun y hy => hcJ y hy⟩,
         C1.blockU_sq hL u u.2⟩

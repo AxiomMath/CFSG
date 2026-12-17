@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocF
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +90,7 @@ theorem Bw_relIndex_of_ctx (h : Ctx T M g A t d x) :
     omega
   have hu₀nc : u₀ * u₀ ≠ 1 := by rw [hu₀z]; exact hdd.2
   have hdet1 : detQ (cm (tclsE h.c.hUN hu₀U)) = 1 := by
-    apply zmod_two_ne_zero
+    apply zmod2_eq_one
     intro h0
     exact hu₀nc ((hdet u₀ hu₀U).mp h0)
   have hfix : h.c.actK ⟨ω, hωH⟩ (tclsE h.c.hUN hu₀U) = tclsE h.c.hUN hu₀U := by

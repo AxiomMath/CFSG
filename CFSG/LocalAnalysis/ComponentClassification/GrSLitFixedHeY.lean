@@ -143,7 +143,7 @@ theorem nonempty_heQY_equiv_alternatingGroup :
   have : IsSimpleGroup heQY.originalSubgroup := isSimpleGroup_heQY
   have hfac : (Nat.card heQY.originalSubgroup).factorization 2 = 3 := by
     rw [card_heQY, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨h4, hord, hyy, hrel, hnot⟩ := heY_relations

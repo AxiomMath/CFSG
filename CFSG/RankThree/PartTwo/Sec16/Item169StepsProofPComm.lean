@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec15.NoModNine
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,26 +26,6 @@ namespace ProofPComm
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_map {H : Type*} [Group H] {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Assembly.IsElemAbelian p E) (f : G →* H) :
-    CFSG.Assembly.IsElemAbelian p (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {A L : Subgroup G}
-    (hA : CFSG.Assembly.IsElemAbelian p A) : CFSG.Assembly.IsElemAbelian p (A.subgroupOf L) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hA L
-
-theorem eq_one_of_pow_eq_one_of_isPGroup {H : Type*} [Group H] {C : Subgroup H} (hC : IsPGroup 3 C)
-    {x : H} (hx : x ∈ C) {p : ℕ} (hp3 : Nat.Coprime 3 p) (hxp : x ^ p = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hC ⟨x, hx⟩
-  have hk' : x ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 := orderOf_dvd_of_pow_eq_one hk'
-  have h2 := orderOf_dvd_of_pow_eq_one hxp
-  have hcop : Nat.Coprime (3 ^ k) p := Nat.Coprime.pow_left k hp3
-  have : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  exact orderOf_eq_one_iff.mp this
-
 theorem inf_centralizer_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G}
     (hD13 : Sec13Data G A c L) {b : G} {n p : ℕ} {P : Subgroup G}
     (hD : Data1619 A c L b n p P) (hθ : aschbacherSolvableCore 3 ↥L = CFSG.pCore 2 ↥L)
@@ -62,7 +43,7 @@ theorem inf_centralizer_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G}
   set π := QuotientGroup.mk' θ with hπdef
   set E := (A.subgroupOf L).map π with hEdef
   have hE : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_map (isElemAbelian_subgroupOf hD13.isElemAbelian) π
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hD13.isElemAbelian) π
   have hE9 : Nat.card E = 9 := by
     rw [hEdef, hπdef, card_map_mk_subgroupOf hD13.isElemAbelian]
     exact card_inf_eq_nine hD13 (isPerfect_lBar hD13) φ

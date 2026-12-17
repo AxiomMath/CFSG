@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeBOddIndex
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FU9TwE6Rat
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -30,9 +31,9 @@ theorem ratComp_notExcThree_or_d4_E6
         (componentRoots (rootCharHom a) i).ncard = 24) := by
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -181,7 +182,7 @@ theorem ggCQ_notExcThree_of_d4_not_inner_E6
         have h := hy z hz
         rwa [KacData.Adj, extRoot_eq_extRootOf] at h)
       ⟨none, by decide⟩ (lt_of_eq_of_lt kacCount_far_E6 (by decide)) hT
-      (rootDiagUnit_pow_eq_one_of_forall hap) i hrank hcard
+      (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) i hrank hcard
     have hs := componentOrbitLength_eq_one hfin hρ'
     rw [hs, Function.iterate_one] at hinner
     have hsub : kernelRoots (rootCharHom a) ⊆ componentRoots (rootCharHom a) i :=

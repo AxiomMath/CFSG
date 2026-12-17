@@ -111,7 +111,7 @@ private theorem oddCoreIn_le_normalizer_aux :
         push Not at hge
         exact hX₁ne (Subgroup.eq_of_le_of_card_ge hX₁X hge)
       have hIH : oddCoreIn X₁ ≤ Subgroup.normalizer (K : Set G) := ih _ hlt K X₁ rfl hX₁sub hK
-      have hKX₁ : K ≤ X₁ := isSubnormal_le hX₁sub
+      have hKX₁ : K ≤ X₁ := IsSubnormal.le hX₁sub
       have hS : X₁ ⊓ oddCoreIn X ≤ oddCoreIn X₁ := by
         refine le_oddCoreIn_of_normalizes inf_le_left ?_
           ((odd_card_oddCoreIn X).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
@@ -177,7 +177,7 @@ variable {G : Type*} [Group G] [Finite G]
 theorem commutator_mem_oddCoreIn_of_perfect_of_isSubnormal {K X : Subgroup G}
     (hKX : IsSubnormal K X) (hK : commutator K = ⊤) {k o : G} (hk : k ∈ K)
     (ho : o ∈ oddCoreIn X) : k * o * k⁻¹ * o⁻¹ ∈ oddCoreIn K := by
-  have hKle : K ≤ X := isSubnormal_le hKX
+  have hKle : K ≤ X := IsSubnormal.le hKX
   have hnorm := oddCoreIn_le_normalizer_of_perfect_of_isSubnormal hKX hK ho
   have h1 : o * k⁻¹ * o⁻¹ ∈ K :=
     (Subgroup.mem_normalizer_iff.mp hnorm k⁻¹).mp (K.inv_mem hk)

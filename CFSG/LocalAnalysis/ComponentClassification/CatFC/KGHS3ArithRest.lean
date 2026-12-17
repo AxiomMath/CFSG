@@ -1,36 +1,14 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.ComponentClassification.CatFC.KGHS3
 
 open CFSG.Open
-
-theorem rest_three_dvd_sq_sub_one {q : ℕ} (hq3 : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have hr : q % 3 = 1 ∨ q % 3 = 2 := by omega
-  have h2 : q ^ 2 % 3 = 1 := by
-    rcases hr with h | h <;> rw [Nat.pow_mod, h]
-  omega
-
-theorem rest_sub_one_dvd_pow (q i : ℕ) : q - 1 ∣ q ^ i - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow q 1 i
-  rwa [one_pow] at h
-
-theorem rest_sq_sub_one_dvd (q j : ℕ) : q ^ 2 - 1 ∣ q ^ (2 * j) - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 j
-  rwa [one_pow, ← pow_mul] at h
-
-theorem rest_three_dvd_sq {q : ℕ} (hq3 : ¬ 3 ∣ q) (j : ℕ) : 3 ∣ q ^ (2 * j) - 1 :=
-  (rest_three_dvd_sq_sub_one hq3).trans (rest_sq_sub_one_dvd q j)
-
-theorem rest_nine_dvd_six {q : ℕ} (hq3 : ¬ 3 ∣ q) : 9 ∣ q ^ 6 - 1 := by
-  have hr : q % 9 = 1 ∨ q % 9 = 2 ∨ q % 9 = 4 ∨ q % 9 = 5 ∨ q % 9 = 7 ∨ q % 9 = 8 := by
-    omega
-  have h6 : q ^ 6 % 9 = 1 := by
-    rcases hr with h | h | h | h | h | h <;> rw [Nat.pow_mod, h]
-  omega
 
 theorem rest_three_pow_five_dvd_four {a b c d : ℕ} (ha : 3 ∣ a) (hb : 3 ∣ b) (hc : 9 ∣ c)
     (hd : 3 ∣ d) : 3 ^ 5 ∣ a * b * c * d := by
@@ -69,14 +47,14 @@ theorem rest_three_factors_dvd (f : ℕ → ℕ) {m : ℕ} (hm : 3 ≤ m) :
 theorem rest_pow_five_dvd_prod {q m : ℕ} (hm : 4 ≤ m) (hq3 : ¬ 3 ∣ q) :
     3 ^ 5 ∣ ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) :=
   (rest_three_pow_five_dvd_four (rest_three_dvd_sq hq3 1) (rest_three_dvd_sq hq3 2)
-    (rest_nine_dvd_six hq3) (rest_three_dvd_sq hq3 4)).trans
+    (nine_dvd_pow_six_sub_one hq3) (rest_three_dvd_sq hq3 4)).trans
     (rest_four_factors_dvd (fun i => q ^ (2 * i) - 1) hm)
 
 theorem rest_pow_four_dvd_prod {q m : ℕ} (hm : 3 ≤ m) (hq3 : ¬ 3 ∣ q) :
     3 ^ 4 ∣ ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) := by
   have h : (3 * 3 * 9 : ℕ) ∣ (q ^ (2 * 1) - 1) * (q ^ (2 * 2) - 1) * (q ^ (2 * 3) - 1) :=
     mul_dvd_mul (mul_dvd_mul (rest_three_dvd_sq hq3 1) (rest_three_dvd_sq hq3 2))
-      (rest_nine_dvd_six hq3)
+      (nine_dvd_pow_six_sub_one hq3)
   exact (by norm_num : (3 : ℕ) ^ 4 ∣ 3 * 3 * 9).trans
     (h.trans (rest_three_factors_dvd (fun i => q ^ (2 * i) - 1) hm))
 
@@ -103,7 +81,7 @@ theorem three_pow_five_dvd_ordBC {n q : ℕ} (hn : 4 ≤ n) (hq3 : ¬ 3 ∣ q) :
   have hg : Nat.gcd 2 (q - 1) ∣ ∏ i ∈ Finset.Icc 1 n, (q ^ (2 * i) - 1) := by
     have h1 : (1 : ℕ) ∈ Finset.Icc 1 n := Finset.mem_Icc.mpr ⟨le_refl 1, by omega⟩
     exact (Nat.gcd_dvd_right _ _).trans
-      ((rest_sub_one_dvd_pow q (2 * 1)).trans
+      ((Nat.sub_one_dvd_pow_sub_one q (2 * 1)).trans
         (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) h1))
   apply rest_dvd_div_of_coprime
   · exact Dvd.dvd.mul_left hg _
@@ -133,7 +111,7 @@ theorem three_pow_five_dvd_ordF4 {q : ℕ} (hq3 : ¬ 3 ∣ q) : 3 ^ 5 ∣ ordF4 
   unfold ordF4
   have h12 : 3 ∣ q ^ 12 - 1 := rest_three_dvd_sq hq3 6
   have h8 : 3 ∣ q ^ 8 - 1 := rest_three_dvd_sq hq3 4
-  have h6 : 9 ∣ q ^ 6 - 1 := rest_nine_dvd_six hq3
+  have h6 : 9 ∣ q ^ 6 - 1 := nine_dvd_pow_six_sub_one hq3
   have h2 : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one hq3
   have k1 := mul_dvd_mul (one_dvd (q ^ 24)) h12
   have k2 := mul_dvd_mul k1 h8
@@ -145,13 +123,13 @@ theorem three_pow_five_dvd_ordE6 {q : ℕ} (hq3 : ¬ 3 ∣ q) : 3 ^ 5 ∣ ordE6 
   unfold ordE6
   have h12 : 3 ∣ q ^ 12 - 1 := rest_three_dvd_sq hq3 6
   have h8 : 3 ∣ q ^ 8 - 1 := rest_three_dvd_sq hq3 4
-  have h6 : 9 ∣ q ^ 6 - 1 := rest_nine_dvd_six hq3
+  have h6 : 9 ∣ q ^ 6 - 1 := nine_dvd_pow_six_sub_one hq3
   have h2 : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one hq3
   by_cases h : 3 ∣ q - 1
   · rw [Nat.gcd_eq_left h]
     apply Nat.dvd_div_of_mul_dvd
-    have h9 : 3 ∣ q ^ 9 - 1 := h.trans (rest_sub_one_dvd_pow q 9)
-    have h5 : 3 ∣ q ^ 5 - 1 := h.trans (rest_sub_one_dvd_pow q 5)
+    have h9 : 3 ∣ q ^ 9 - 1 := h.trans (Nat.sub_one_dvd_pow_sub_one q 9)
+    have h5 : 3 ∣ q ^ 5 - 1 := h.trans (Nat.sub_one_dvd_pow_sub_one q 5)
     have k1 := mul_dvd_mul (one_dvd (q ^ 36)) h12
     have k2 := mul_dvd_mul k1 h9
     have k3 := mul_dvd_mul k2 h8
@@ -169,21 +147,17 @@ theorem three_pow_five_dvd_ordE6 {q : ℕ} (hq3 : ¬ 3 ∣ q) : 3 ^ 5 ∣ ordE6 
     have k6 := mul_dvd_mul k5 h2
     exact (by norm_num : (3 : ℕ) ^ 5 ∣ 1 * 3 * 1 * 3 * 9 * 1 * 3).trans k6
 
-theorem rest_add_one_dvd_odd_pow (q : ℕ) {k : ℕ} (hk : Odd k) : q + 1 ∣ q ^ k + 1 := by
-  have h := Odd.nat_add_dvd_pow_add_pow q 1 hk
-  rwa [one_pow] at h
-
 theorem three_pow_five_dvd_ordTwistedE6 {q : ℕ} (hq3 : ¬ 3 ∣ q) : 3 ^ 5 ∣ ordTwistedE6 q := by
   unfold ordTwistedE6
   have h12 : 3 ∣ q ^ 12 - 1 := rest_three_dvd_sq hq3 6
   have h8 : 3 ∣ q ^ 8 - 1 := rest_three_dvd_sq hq3 4
-  have h6 : 9 ∣ q ^ 6 - 1 := rest_nine_dvd_six hq3
+  have h6 : 9 ∣ q ^ 6 - 1 := nine_dvd_pow_six_sub_one hq3
   have h2 : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one hq3
   by_cases h : 3 ∣ q + 1
   · rw [Nat.gcd_eq_left h]
     apply Nat.dvd_div_of_mul_dvd
-    have h9 : 3 ∣ q ^ 9 + 1 := h.trans (rest_add_one_dvd_odd_pow q ⟨4, by norm_num⟩)
-    have h5 : 3 ∣ q ^ 5 + 1 := h.trans (rest_add_one_dvd_odd_pow q ⟨2, by norm_num⟩)
+    have h9 : 3 ∣ q ^ 9 + 1 := h.trans (add_one_dvd_pow_add_one q ⟨4, by norm_num⟩)
+    have h5 : 3 ∣ q ^ 5 + 1 := h.trans (add_one_dvd_pow_add_one q ⟨2, by norm_num⟩)
     have k1 := mul_dvd_mul (one_dvd (q ^ 36)) h12
     have k2 := mul_dvd_mul k1 h9
     have k3 := mul_dvd_mul k2 h8
@@ -205,10 +179,10 @@ theorem three_pow_five_dvd_ordE7 {q : ℕ} (hq3 : ¬ 3 ∣ q) : 3 ^ 5 ∣ ordE7 
   unfold ordE7
   have h12 : 3 ∣ q ^ 12 - 1 := rest_three_dvd_sq hq3 6
   have h8 : 3 ∣ q ^ 8 - 1 := rest_three_dvd_sq hq3 4
-  have h6 : 9 ∣ q ^ 6 - 1 := rest_nine_dvd_six hq3
+  have h6 : 9 ∣ q ^ 6 - 1 := nine_dvd_pow_six_sub_one hq3
   have h2 : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one hq3
   apply rest_dvd_div_of_coprime
-  · exact (Nat.gcd_dvd_right _ _).trans ((rest_sub_one_dvd_pow q 2).trans (dvd_mul_left _ _))
+  · exact (Nat.gcd_dvd_right _ _).trans ((Nat.sub_one_dvd_pow_sub_one q 2).trans (dvd_mul_left _ _))
   · exact Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left _ _) (by norm_num)
   · have k1 := mul_dvd_mul (one_dvd (q ^ 63)) (one_dvd (q ^ 18 - 1))
     have k2 := mul_dvd_mul k1 (one_dvd (q ^ 14 - 1))
@@ -251,18 +225,6 @@ theorem rest_ordTwistedF4_not_seven {q : ℕ} (hq : q % 7 = 2 ∨ q % 7 = 4) :
   intro h
   simp only [hp.dvd_mul] at h
   omega
-
-theorem rest_two_pow_mod_seven {m : ℕ} (h3 : ¬ 3 ∣ m) : 2 ^ m % 7 = 2 ∨ 2 ^ m % 7 = 4 := by
-  have hr : m % 3 = 1 ∨ m % 3 = 2 := by omega
-  have e : 2 ^ m = 8 ^ (m / 3) * 2 ^ (m % 3) := by
-    conv_lhs => rw [← Nat.div_add_mod m 3]
-    rw [pow_add, pow_mul]
-    norm_num
-  have h8 : 8 ^ (m / 3) % 7 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [e, Nat.mul_mod, h8, one_mul, Nat.mod_mod]
-  rcases hr with h | h <;> rw [h] <;> norm_num
 
 theorem rest_ordTwistedF4_three_pow_five {k : ℕ} (hk : Odd k) :
     3 ^ 5 ∣ ordTwistedF4 (2 ^ (3 * k)) := by

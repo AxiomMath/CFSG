@@ -21,10 +21,11 @@ theorem exists_fixedCoordinate_point_of_fixed (g : RationalGroup H)
       (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom x = g := by
   have hker : ∀ h : H.obj, h ∈ fixedHopfIdeal H σ → g.ofConv h = 0 := by
     intro h hh
-    have hle : (fixedHopfIdeal H σ).toIdeal ≤ RingHom.ker g.ofConv := by
+    have hle : (fixedHopfIdeal H σ).toIdeal ≤ RingHom.ker g.ofConv.toRingHom := by
       rw [fixedHopfIdeal, TauCeti.HopfIdeal.equalizer_toIdeal]
       refine TauCeti.HopfIdeal.equalizerIdeal_le_iff.2 fun a => ?_
-      rw [RingHom.mem_ker, map_sub, BialgHom.id_apply, sub_eq_zero]
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+        BialgHom.id_apply, sub_eq_zero]
       have h1 := congrArg (fun p : RationalGroup H => p.ofConv a) hg
       simpa only [BialgHom.mapDomain_apply_apply] using h1
     exact hle (TauCeti.HopfIdeal.mem_toIdeal.mpr hh)

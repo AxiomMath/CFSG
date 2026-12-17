@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3PlanDatumMeta
 public import CFSG.ClassicalInvolution.Q3.Q3EReduce
 public import CFSG.ClassicalInvolution.Q3.Q3ExcE6Conj
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -75,7 +77,7 @@ theorem tw6_derived (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) (h3 : 3 < p ^ e)
     rw [hid, Subgroup.map_id]
     set C := (D.withOrbit J').orbitGroup with hC
     have hCX : C ≤ Xh :=
-      CFSG.ClassicalInvolution.isSubnormal_le (orbitGroup_isSubnormal D J')
+      IsSubnormal.le (orbitGroup_isSubnormal D J')
     have hperf : ⁅C, C⁆ = C := by
       rcases orbitGroup_eq_bot_or_isQuasisimple D h3D J' with hbot | hqs
       · have hbot' : C = ⊥ := hbot
@@ -154,13 +156,13 @@ theorem false_of_isClassicalMember3_twE6 (hp2 : p ≠ 2) (he : 1 ≤ e) (h5 : 5 
     exact hkerΦ
   have hXq : CFSG.Open.IsQuasisimple X := by
     obtain ⟨k₀, hk₀⟩ := hψ z
-    exact CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hqs hψ ⟨k₀, by rw [hk₀]; exact h.ne_one⟩)
   have hRfin : Finite R := finite_fixedPointsIn_frobTwistGL p he (by decide)
     (units_map_entrywiseHom_diagramMap (t := TwistTag.E6) (iterateFrobenius k p e))
     (diagramMap_pow_order TwistTag.E6 k)
   have hkalg : letI := ZMod.algebra k p; Algebra.IsAlgebraic (ZMod p) k :=
-    isAlgebraic_zmod_of_isAlgClosure p K0 k
+    RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K0 k
   refine false_of_isClassicalMember3_of_central_cover Φ' hΦ'surj hker' ψ hψ hker ?_ h
     (h.not_mem_center_of_quasisimple hXq)
   intro w hw N hNC hNs hsolv hodd
@@ -184,7 +186,7 @@ theorem false_of_isClassicalMember3_twE6 (hp2 : p ≠ 2) (he : 1 ≤ e) (h5 : 5 
         (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hyc)), rfl⟩
   have hJs : IsSubnormal (N.map (⁅R, R⁆).subtype) (⁅R, R⁆ ⊓ Subgroup.centralizer
       {(w : ModGL TwistTag.E6.tag k)}) := by
-    have h1 := CFSG.ComponentClassification.Components.chain_map (⁅R, R⁆).subtype hNs
+    have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (⁅R, R⁆).subtype hNs
     rw [hcent] at h1
     exact h1
   have hJsolv : Group.IsSolvable ↥(N.map (⁅R, R⁆).subtype) :=

@@ -158,7 +158,7 @@ theorem mem_zpowers_of_pRank_le_one {p : ℕ} (hp : p.Prime) {G : Type*} [Group 
     rcases ha with rfl | ha
     · exact hy
     · rw [Set.mem_singleton_iff.1 ha]; exact hy'
-  obtain ⟨k, hk⟩ := i271_exists_card_eq hp hEel
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hEel
   have hkle : k ≤ 1 := (CFSG.SectionRank.le_pRank hp.one_lt hEle hEel hk).trans hrk
   have hz : Subgroup.zpowers y ≤ E :=
     (Subgroup.zpowers_le).2 (Subgroup.subset_closure (by simp))

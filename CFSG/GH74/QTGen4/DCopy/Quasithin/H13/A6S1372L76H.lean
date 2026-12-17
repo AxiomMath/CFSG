@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76H
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L24b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76G
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -64,7 +66,7 @@ theorem false_ge_nine_F4 {n : ℕ} (hn : 9 ≤ n)
     (C : S.Ctx76_F4 H K (FFModel.altDn n)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (FFModel.altDn n).Gam) :=
-    A6L76E.three_le_pRank_alt hn
+    CFSG.SectionRank.three_le_pRank_alternating hn
   have h2 : (⊤ : Subgroup ↥K).map C.α_F4 = ⊤ := Subgroup.map_top_of_surjective _ C.α_surj_F4
   have h3 := A6L76B.pRank_map_le C.α_F4 C.not_three_dvd_ker_F4 ⊤
   rw [h2] at h3
@@ -185,7 +187,7 @@ theorem isKl_of_conj_F4 (C : S.Ctx76_F4 H K (FFModel.altDn 5))
       A6L76C.permOf (C.α_F4 ⟨x, hOK x hx⟩) * A6L76C.permOf (C.α_F4 ⟨x, hOK x hx⟩) = 1 := by
     intro x hx
     obtain ⟨k, hk⟩ := hpow x hx
-    exact A6L19.sq_check _ (A6L19.pow_eight_of_pow hk) (A6L76C.permOf_sign _)
+    exact A6L19.sq_check _ (pow_eight_of_pow hk) (A6L76C.permOf_sign _)
   have ha1 := C.permOf_α_ne_one_F4 (hOK _ ho₁) ho₁Q
   have hb1 : A6L76C.permOf (C.α_F4 ⟨c * o₁ * c⁻¹, hOK _ ho₂⟩) ≠ 1 := by
     refine C.permOf_α_ne_one_F4 _ fun h => ho₁Q ?_
@@ -220,7 +222,7 @@ theorem isKl_of_conj_F4 (C : S.Ctx76_F4 H K (FFModel.altDn 5))
       rw [← A6L76C.permOf_mul, ← map_mul]
       rfl
     rw [e] at hk
-    exact A6L19.pow_eight_of_pow hk
+    exact pow_eight_of_pow hk
   exact ⟨hsq _ ho₁, hsq _ ho₂, A6L76E.comm5 _ _ (A6L76C.permOf_sign _) (A6L76C.permOf_sign _)
     (hsq _ ho₁) (hsq _ ho₂) hab8, ha1, hb1, hab, A6L76C.permOf_sign _, A6L76C.permOf_sign _⟩
 
@@ -257,7 +259,7 @@ theorem false_five_F4 (C : S.Ctx76_F4 H K (FFModel.altDn 5)) :
   have hy1 : G6.permAct 5 (A6L76C.permOf (C.α_F4 ⟨g, C.hL1K hgL⟩)) m ≠ 1 := fun h =>
     hm1 ((MulEquiv.map_eq_one_iff _).1 h)
   have hmy : m ≠ G6.permAct 5 (A6L76C.permOf (C.α_F4 ⟨g, C.hL1K hgL⟩)) m := fun h => by
-    rw [← h, G6.permMod_mul_self] at hmz
+    rw [← h, CGT.PushingUpLit.CGT6.fx_mul_self] at hmz
     exact hm1 ((MulEquiv.map_eq_one_iff _).1 hmz.symm)
   exact hmy (A6L76E.kl5_eq hKl (G6.mem_coreMod.1 hm) (G6.mem_coreMod.1 hym) hm1 hy1
     (C.fix_O2L1_F4 hodd h₁ S.v2_mem_V3 (S.v2_mem_UH H) hm hxm)

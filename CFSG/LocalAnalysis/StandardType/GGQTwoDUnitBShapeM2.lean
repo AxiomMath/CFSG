@@ -17,40 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
 
-private theorem qtwoDB3_m2_diag_conjTr_mul (hF0 : Nat.card F0 = 4) (c : Fin m → F0ˣ) :
-    CFSG.LieType.Universal.Unitary.conjTr
-        (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1)
-        ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) *
-      ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = 1 := by
-  classical
-  have : Fintype F0 := Fintype.ofFinite F0
-  have hcard : Fintype.card F0 = 4 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hF0
-  have h3 : ∀ i : Fin m, (c i : F0) ^ 3 = 1 := by
-    intro i
-    have h := FiniteField.pow_card_sub_one_eq_one (c i : F0) (c i).ne_zero
-    rw [hcard] at h
-    simpa using h
-  have hval : ((qTwoChartTwoThree_diag c : GL (Fin m) F0) :
-      Matrix (Fin m) (Fin m) F0) = Matrix.diagonal (fun i => (c i : F0)) := rfl
-  rw [hval, CFSG.LieType.Steinberg.conjTr_diagonal,
-    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  rw [CFSG.LieType.BorelTits.unitaryInvolution_apply, show (2 : ℕ) ^ 1 = 2 from rfl]
-  rw [show (c i : F0) ^ 2 * (c i : F0) = (c i : F0) ^ 3 by ring, h3 i]
-
-private theorem qtwoDB3_m2_diag_mem_uU (h : UnitaryFieldData 2 1 F0)
-    (hF0 : Nat.card F0 = 4) (c : Fin m → F0ˣ) : qTwoChartTwoThree_diag c ∈ uU h m := by
-  rw [mem_uU]
-  have hbar : (h.bar : F0 → F0) =
-      fun x => CFSG.LieType.BorelTits.unitaryInvolution F0 2 1 x := by
-    funext x
-    rw [UnitaryFieldData.bar_apply, CFSG.LieType.BorelTits.unitaryInvolution_apply]
-  rw [hbar]
-  simpa [CFSG.LieType.Universal.Unitary.conjTr] using qtwoDB3_m2_diag_conjTr_mul hF0 c
-
 omit [Finite G] in
 theorem qtwoDB3_core (hF0 : Nat.card F0 = 4) (hm : 5 ≤ m) {ψ : Su F0 2 1 m →* G}
     (hker : ψ.ker ≤ Subgroup.center (Su F0 2 1 m)) {B T : Subgroup G} (hT2 : IsPGroup 2 T)
@@ -159,9 +125,9 @@ theorem qtwoDB3_core (hF0 : Nat.card F0 = 4) (hm : 5 ≤ m) {ψ : Su F0 2 1 m �
     obtain ⟨c, hc⟩ := hind (x : G) hxB
     have hxeq : x = (⟨(x : G), hBLN hxB⟩ : ↥N) := Subtype.ext rfl
     rw [hxeq]
-    refine ⟨⟨qTwoChartTwoThree_diag c, qtwoDB3_m2_diag_mem_uU h hF0 c⟩, ?_⟩
+    refine ⟨⟨qTwoChartTwoThree_diag c, qtwoDB3_m2b_diag_mem_uU h hF0 c⟩, ?_⟩
     exact (hstep3 (x : G) hxB c hc
-      ⟨qTwoChartTwoThree_diag c, qtwoDB3_m2_diag_mem_uU h hF0 c⟩ rfl).symm
+      ⟨qTwoChartTwoThree_diag c, qtwoDB3_m2b_diag_mem_uU h hF0 c⟩ rfl).symm
   have hKb_le_R : Kb ≤ R := by
     change ⁅Tb, Bb⁆ ≤ R
     rw [Subgroup.commutator_le]

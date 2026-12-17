@@ -14,34 +14,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem ker_le_center {d n : ℕ} {K : Type} [Field K] {L' : Type} [Group L']
-    {φ : ↥(unitarySU 2 n K d) →* L'} (hφ : UnitTB.Model φ) :
-    φ.ker ≤ Subgroup.center ↥(unitarySU 2 n K d) := by
-  intro g hg
-  obtain ⟨c, hc⟩ := hφ.ker g hg
-  have hcomm : ∀ M : Matrix (Fin d) (Fin d) K,
-      diagonal (fun _ => c) * M = M * diagonal (fun _ => c) := by
-    intro M
-    show Matrix.scalar (Fin d) c * M = M * Matrix.scalar (Fin d) c
-    exact Matrix.scalar_comm c (fun r' => mul_comm c r') M
-  rw [Subgroup.mem_center_iff]
-  intro h
-  apply Subtype.ext
-  apply Units.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hc]
-  first
-    | exact (hcomm _).symm
-
-private theorem isSolvable_blockSU_small {K : Type} [Field K] [Finite K] {d : ℕ}
-    (h : UnitaryFieldData 2 1 K) {I : Finset (Fin d)} (h1 : 1 ≤ I.card)
-    (h3 : I.card ≤ 3) :
-    Group.IsSolvable ↥(TableBUE.blockSU (K := K) (n := 1) I) := by
-  have : Group.IsSolvable ↥(unitarySU 2 1 K I.card) :=
-    SmallU.isSolvable_unitarySU_small h h1 h3
-  let e := TableBUE.blockSUEquiv (K := K) (n := 1) I h
-  exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom)
-    (fun x y hxy => e.symm.injective hxy)
-
 theorem ggTorusCompGenSC_psuFourTwo {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
     GGTorusCompGenSC 3 (LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ 1))) := by
   intro E hE h3 hsc x hx hx1 J hJ

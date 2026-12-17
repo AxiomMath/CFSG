@@ -202,14 +202,6 @@ section Matrix
 
 open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary
 
-theorem herm_mulVec_left {F : Type*} [Field F] (σ : F ≃+* F) {n : ℕ}
-    (M : Matrix (Fin n) (Fin n) F) (a y : Fin n → F) :
-    herm σ (M.mulVec a) y = herm σ a ((conjTr σ M).mulVec y) := by
-  simp only [herm, Matrix.mulVec, dotProduct, conjTr, Matrix.transpose_apply, Matrix.map_apply,
-    map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
 end Matrix
 
 section Coordinates

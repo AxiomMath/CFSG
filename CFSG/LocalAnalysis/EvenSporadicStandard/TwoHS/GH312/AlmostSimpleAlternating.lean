@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.AlmostSimpleLocal
 public import CFSG.LargeExtraspecial.AS35WAlt
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,10 +18,10 @@ theorem card_centralizer_involution_alternatingGroup {n : ℕ} (h8 : 8 ≤ n) (h
         384 * (n - 8).factorial := by
   rcases CFSG.LargeExtraspecial.AS35W.alt_inv_cases h8 h11 w hw with hc | hc
   · left
-    rw [← card_centralizer_singleton_eq_of_isConj hc]
+    rw [← natCard_centralizer_eq_of_isConj hc]
     exact CFSG.GH74.GLS.Layer3.card_centralizer_altX h8
   · right
-    rw [← card_centralizer_singleton_eq_of_isConj hc]
+    rw [← natCard_centralizer_eq_of_isConj hc]
     exact CFSG.GH74.GLS.Layer3.card_centralizer_altY h8
 
 theorem AlmostSimpleLocal.false_of_mulEquiv_alternatingGroup {T : Type*} [Group T] {u : T}
@@ -28,7 +30,7 @@ theorem AlmostSimpleLocal.false_of_mulEquiv_alternatingGroup {T : Type*} [Group 
   have hw : orderOf (e u) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact h.orderOf_eq
-  have hc := card_centralizer_singleton_mulEquiv e u
+  have hc := card_centralizer_equiv e u
   have h60 := h.sixty_dvd
   have hle : Nat.card ↥(centralizer ({u} : Set T)) ≤ 960 :=
     Nat.le_of_dvd (by norm_num) h.card_dvd

@@ -11,14 +11,11 @@ namespace CertB
 
 open CFSG.ClassicalInvolution.Generic CFSG.EvenSmallLie.OmegaEight Certificates.AE6CertB
 
-theorem word_append' (a b : List (Fin 8)) : ae6Word (a ++ b) = ae6Word a * ae6Word b := by
-  simp [ae6Word, List.prod_append]
-
 theorem word_flatMap (F : Fin 8 → List (Fin 8)) :
     ∀ w : List (Fin 8), ae6Word (w.flatMap F) = (w.map fun c => ae6Word (F c)).prod
   | [] => by simp [ae6Word]
   | c :: w => by
-    rw [List.flatMap_cons, word_append', word_flatMap F w, List.map_cons, List.prod_cons]
+    rw [List.flatMap_cons, CertificateChecks.KernelAE6Tri.word_append, word_flatMap F w, List.map_cons, List.prod_cons]
 
 theorem rep_flat (e : Fin 3) (j : Fin 6) (w : List (Fin 8)) :
     ae6TriRep e j w = w.flatMap fun c => ae6TriRep e j [c] := by
@@ -37,10 +34,6 @@ theorem rep_flat (e : Fin 3) (j : Fin 6) (w : List (Fin 8)) :
   · change ae6DeltaW _ (ae6DeltaW _ (ae6DeltaW _ w)) =
       w.flatMap fun c => ae6DeltaW _ (ae6DeltaW _ (ae6DeltaW _ [c]))
     simp [ae6DeltaW, List.flatMap_assoc]
-
-theorem gen0_letters : ∀ i : Fin 6, ∀ c ∈ ae6TriGen₀ i, c ∈ ae6EdgeLetters 0 1 := by decide
-
-theorem gen_eq0 : ∀ i : Fin 6, ae6TriGen 0 i = ae6TriGen₀ i := by decide
 
 section TA
 
@@ -75,7 +68,7 @@ theorem stab_iff {a : AE6Om} (ha : a ∈ ae6LetterSub ↑(ae6EdgeLetters 0 1)) :
   exact ⟨fun h => ⟨ha, h⟩, fun h => h.2⟩
 
 theorem gen0_mem (i : Fin 6) : ae6Word (ae6TriGen₀ i) ∈ (ae6LetterSub ↑(ae6EdgeLetters 0 1)) :=
-  ae6Word_mem fun c hc => Finset.mem_coe.mpr (gen0_letters i c hc)
+  ae6Word_mem fun c hc => Finset.mem_coe.mpr (CertificateChecks.KernelAE6Tri.trigen0_letters i c hc)
 
 theorem ta_of (e : Fin 3) (φ : AE6Om ≃* AE6Om) (π : Fin 6 → Fin 6)
     (hQ : ∀ z, z ∈ Certificates.ae6TriQuat0 ↔ φ z ∈ ae6EdgeQuat (ae6EdgeK e) (ae6EdgeL e))
@@ -231,7 +224,7 @@ theorem ta_succ (e : Fin 3) (he : e ≠ 0) :
     refine List.map_congr_left fun c hc => ?_
     simp only [Function.comp_apply]
     rw [hw]
-    exact hrep e he j c (gen0_letters i c hc)
+    exact hrep e he j c (CertificateChecks.KernelAE6Tri.trigen0_letters i c hc)
   exact ta_of e φ Certificates.ae6RepSwap hQ hM hG hR
 
 end TA
@@ -255,13 +248,13 @@ theorem ae6TriFin_proved : AE6TriFin := by
     by_cases he : e = 0
     · subst he
       refine CertB.ta_of 0 (MulEquiv.refl _) id (fun z => by rw [CertB.quat0_eq]; rfl)
-        (fun a => Iff.rfl) (fun i => by rw [CertB.gen_eq0]; rfl) (fun j i => ?_)
-      rw [CertB.gen_eq0]
+        (fun a => Iff.rfl) (fun i => by rw [CertificateChecks.KernelAE6Tri.trigen0_eq]; rfl) (fun j i => ?_)
+      rw [CertificateChecks.KernelAE6Tri.trigen0_eq]
       rfl
     · exact CertB.ta_succ e he
   exact ⟨CertB.tri_TM_M, CertB.tri_TM_edges, CertB.tri_TZ, fun k => ⟨CertB.card_V k,
-    CertB.tri_TD_graph k, CertB.tri_TD_gen k, CertB.tri_TD_letters k, CertB.tri_TD_K0 k⟩,
-    CertB.tri_TQ_norm, CertB.tri_TQ_dist, CertB.tri_TQ_delta, fun e => ⟨CertB.tri_TA_gen e,
+    CertB.tri_TD_graph k, CertB.tri_TD_gen k, CertB.tri_TD_letters k, CertificateChecks.KernelAE6Tri.td_k0 k⟩,
+    CertB.tri_TQ_norm, CertificateChecks.KernelAE6Tri.q_dist, CertificateChecks.KernelAE6Tri.q_delta, fun e => ⟨CertB.tri_TA_gen e,
     (hta e).1, (hta e).2⟩⟩
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S

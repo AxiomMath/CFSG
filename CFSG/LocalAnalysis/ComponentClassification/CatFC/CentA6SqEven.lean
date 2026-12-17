@@ -32,9 +32,9 @@ theorem a6EvenArm_of_order (hO : LieOrderFormulasInput) : A6EvenArm := by
   · exact a6sq_even_E7_E8 hO (Or.inr rfl) hadm hm hσ hout hC hC'
   · exact a6sq_even_twistedE6 hO hadm hm hσ hout hC hC'
   · exact a6sq_even_trialityD4 hO hadm hm hσ hout hC hC'
-  · exact a6sq_even_twistedB2 hadm hm hσ hout
+  · exact EvenSporadicStandard.M24Std.KForm.Mod.z2s6_even_twistedB2 hadm hm hσ hout
   · exact absurd hadm.2.2.2.1 (by norm_num)
-  · exact a6sq_even_twistedF4 hadm hm hσ hout
-  · exact a6sq_even_Tits hadm hm hσ hout
+  · exact EvenSporadicStandard.M24Std.KForm.Mod.z2s6_even_twistedF4 hadm hm hσ hout
+  · exact EvenSporadicStandard.M24Std.KForm.Mod.z2s6_even_Tits hadm hm hσ hout
 
 end CFSG.ComponentClassification.CatFC

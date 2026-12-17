@@ -13,6 +13,7 @@ import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Presheaf
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.LocalAnalysis.OddStandard.SwapPartner.InputLShape
 
 public section
 
@@ -194,7 +195,7 @@ theorem trichotomy {X : Type} [Group X] [Finite X] (hO : CFSG.oddCore X = ⊥) {
     (∃ K : Subgroup X, K = CFSG.layer X ∧ CFSG.IsComponent K ∧ ⁅Sg, Sg⁆ ≤ K ∧ ⁅Sg, Sg⁆ ≠ K ∧
       K.map (MulAut.conj t).toMonoidHom = K) := by
   have hO2 : CFSG.pPrimeCore 2 X = ⊥ := by
-    rw [← CFSG.ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two X]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two X]
     exact hO
   obtain ⟨hAle_layer, K, hK, hAK, hAleKKt, hAKC, hiff, hKt_eq, hKt_ne⟩ :=
     CFSG.SeitzReduction.exists_isComponent_orbit_of_isComponent_centralizer

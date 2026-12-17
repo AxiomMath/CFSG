@@ -26,7 +26,7 @@ theorem stmt3_2_6LtA_of_C (h326 : Stmt3_2_6C) : Stmt3_2_6LtA := by
   rcases hcases with ⟨n, K, _, _, hcard, hlie, hV0, hVVM, hreal⟩ | ⟨-, hV0, hVVM, hreal⟩ |
     ⟨⟨ha, -, -⟩, -⟩
   ·
-    refine Or.inl ⟨hcV, hV0, hVVM, Or.inl ⟨n, hlt, two_le_of_lieModel_psl_two hlie, K,
+    refine Or.inl ⟨hcV, hV0, hVVM, Or.inl ⟨n, hlt, LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hlie, K,
       inferInstance, inferInstance, hcard, ?_⟩⟩
     rw [← tensorNatModel_eq]
     exact realizesMod_of_eq hVVM _ _ hreal

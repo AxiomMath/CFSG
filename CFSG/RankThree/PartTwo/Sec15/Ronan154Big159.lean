@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec15.Item1513ProofTools
 public import CFSG.RankThree.PartTwo.Sec15.Ronan154BigDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem false_of_ctx159_big (hY0 : Step159Y0) (hW : Step159W) (hclaim : Step159C
   have hw' : IsW159 A L (x * w * x⁻¹) := isW159_conj ctx.normalizer_le_inf hw hxW
   have hw'S : x * w * x⁻¹ ∈ Subgroup.normalizer (SY : Set G) := by
     rw [hxS]
-    exact mem_normalizer_map_conj hwS x
+    exact conj_mem_normalizer_map hwS x
   have hw'X : x * w * x⁻¹ ∈ Subgroup.normalizer (X : Set G) :=
     hSYN (Proof1513.mem_normalizer_sup hw'.1 hw'S)
   obtain ⟨hV3, hYV⟩ := delta_mem_scriptY3 h.toSec14Std h149 hY hM1
@@ -96,7 +97,7 @@ theorem rank3II_15_9_of_big (h131 : Item131) (h133 : Item133) (hY0 : Step159Y0)
     obtain ⟨-, ⟨hM12p, hM12z⟩, -⟩ := sporadicModels131
     obtain ⟨-, -, -, ⟨ψ⟩⟩ := facts_of_prod hD hM12p hM12z e12
     rcases htypes with ⟨p, e, hp, -, hL3⟩ | ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
-    · exact KFacts.KS14.not_isoLThreePi_M12 p e (Proof1511.isoLThreePi_of_mulEquiv ψ hL3)
+    · exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv' ψ hL3)
     · exact (Proof1514.isEmpty_mulEquiv_M12_of_A7 χ).false ψ
     · exact (Proof1514.isEmpty_mulEquiv_M12_of_M22 χ).false ψ
   ·
@@ -105,7 +106,7 @@ theorem rank3II_15_9_of_big (h131 : Item131) (h133 : Item133) (hY0 : Step159Y0)
     obtain ⟨-, -, -, ⟨ψ⟩⟩ := facts_of_prod hD hJ2p hJ2z eJ
     obtain ⟨hJL, hJA, hJM⟩ := KFacts.KS14.ks17J2NotList
     rcases htypes with ⟨p, e, hp, -, hL3⟩ | ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
-    · exact hJL p e (Proof1511.isoLThreePi_of_mulEquiv ψ hL3)
+    · exact hJL p e (isoLThreePi_of_mulEquiv' ψ hL3)
     · exact hJA.false (ψ.symm.trans χ)
     · exact hJM.false (ψ.symm.trans χ)
 

@@ -6,6 +6,7 @@ import CFSG.GF2Type.Aschbacher1977.ClassicalExclusions
 import CFSG.GF2Type.Aschbacher1977.LieExclusions
 import CFSG.GF2Type.Aschbacher1977.SmallExclusions
 import CFSG.GF2Type.Aschbacher1977.SymplecticExclusions
+import CFSG.Shared.Adapters.ClassicalCatalogReverse
 
 public section
 
@@ -34,7 +35,7 @@ theorem width_two_cases
     exact (not_lieModel_trialityD4 S hw hp hp2 hf h).elim
   ·
     by_cases h3 : p ^ f = 3
-    · exact Or.inl (lieModel_PSU_four_two_of_PSp_two_three (lieModel_PSp_two_three_one hp h h3))
+    · exact Or.inl (EvenSporadicStandard.M24Std.KForm.Mod.lieModel_PSU_four_two_of_PSp_two_three (lieModel_PSp_two_three_one hp h h3))
     · exact (not_lieModel_PSp_two_of_ne_three S hw hp hp2 hf h h3).elim
   ·
     exact (not_lieModel_twistedG2 S hw h).elim

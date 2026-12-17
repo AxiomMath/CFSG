@@ -15,7 +15,6 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -253,7 +252,7 @@ theorem CentConfig.false_of_field_block (hK : PiField false 2 3 K)
     exact h'
   · apply hnot ε⁻¹
     have h' := congrArg Subtype.val h
-    rw [hwdef, coe_projOf, Subgroup.coe_inv, he₀, ← map_inv, diagE, Sec12.KS128Move.diagUnits_inv,
+    rw [hwdef, coe_projOf, Subgroup.coe_inv, he₀, ← map_inv, diagE, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv,
       inv_one] at h'
     exact h'
 

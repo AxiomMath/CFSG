@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8L7E4Defs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf62E4Model
 public import Certificates.Certificate507401
+import Certificates.Kernel.LocalComp.Sp6J.Facts
 
 public section
 
@@ -44,7 +45,7 @@ theorem mem_enumeration_of_comm
     {x : Equiv.Perm (Fin 36)} (hx : x ∈ co3X36)
     (hxr : x * sp6Rep2 = sp6Rep2 * x) : x ∈ enumeration sp6CentQ2 := by
   have hQv := (E4Sp6.cover_of_centCheck (by rw [sp6CentQ2, certificate_originalSubgroup])
-    exists_word_of_mem_map sp6_cent_check₂).1
+    exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent2).1
   rw [mem_enumeration_iff _ hQv, ← sp6_cent_spec₂.1, sp6Q_originalSubgroup]
   exact mem_centralizerIn.2 ⟨hx, hxr⟩
 

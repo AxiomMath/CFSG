@@ -67,3 +67,12 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
     eqA 240 (compA 240 y y) negArr
 
 end CFSG.EvenSmallLie.OmegaEight.Weyl
+
+end
+
+namespace CertificateChecks.KernelOm2
+
+public theorem omWords_lt : ∀ i < 8, ∀ r ∈ CFSG.EvenSmallLie.OmegaEight.Weyl.omWords.getD i [], r < 240 := by
+  decide
+
+end CertificateChecks.KernelOm2

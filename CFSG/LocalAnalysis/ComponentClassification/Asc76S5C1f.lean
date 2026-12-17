@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1e
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -18,7 +22,7 @@ namespace Overlap
 variable {A R T : Subgroup G} {g : G}
 
 theorem inf_eq_bot_K (h : Overlap A R g T) : centralizer (A : Set G) ⊓ T = ⊥ :=
-  two_subgroup_of_odd_eq_bot _ _ h.sylow.isPGroup.to_inf_right (h.tight.2 g h.not_mem_K)
+  two_in_odd_eq_bot _ _ h.sylow.isPGroup.to_inf_right (h.tight.2 g h.not_mem_K)
     (inf_le_inf_left _ (h.sylow.le.trans inf_le_left))
 
 variable (h22 : Asc76Lemma22)
@@ -42,10 +46,10 @@ theorem le_normalizer_sup_oddCoreIn (h : Overlap A R g T)
   have hTc := h.isMulCommutative h22 hm hnot
   rcases h3 with hN | ⟨n, -, φ, -, hker⟩ | hcyc
   · rw [hW] at hN
-    have hXN := le_normalizer_of_normalIn hN
+    have hXN := Asc75T4.normalIn_le_normalizer hN
     have hTJ : T ≤ normalizer (J : Set G) := by
       intro t ht
-      refine mem_normalizer_sup ?_ ?_
+      refine mem_normalizer_sup_of ?_ ?_
       · refine centralizer_le_normalizer C ?_
         rw [mem_centralizer_iff]
         intro c hc
@@ -54,14 +58,14 @@ theorem le_normalizer_sup_oddCoreIn (h : Overlap A R g T)
     have hX : (T ⊔ C ⊔ oddCoreIn K : Subgroup G) = J ⊔ T := by
       rw [hJdef, sup_comm T C, sup_assoc, sup_comm T, ← sup_assoc]
     have hXK : (T ⊔ C ⊔ oddCoreIn K : Subgroup G) ⊓ K = J := by
-      refine le_antisymm ?_ (le_inf ?_ (sup_le (inf_le_left.trans h.sylowR.le) (oddCoreIn_le K)))
+      refine le_antisymm ?_ (le_inf ?_ (sup_le (inf_le_left.trans h.sylowR.le) (Asc76X.oddCoreIn_le K)))
       · rintro x ⟨hx, hxK⟩
         have hx' : x ∈ ((J : Set G) * (T : Set G)) := by
           rw [← coe_mul_of_right_le_normalizer_left J T hTJ, ← hX]
           exact hx
         obtain ⟨j, hj, t, ht, hjt⟩ := hx'
         have hjt' : j * t = x := hjt
-        have hjK : j ∈ K := (sup_le (inf_le_left.trans h.sylowR.le) (oddCoreIn_le K)) hj
+        have hjK : j ∈ K := (sup_le (inf_le_left.trans h.sylowR.le) (Asc76X.oddCoreIn_le K)) hj
         have htK : t ∈ K := by
           have : t = j⁻¹ * x := by rw [← hjt']; group
           rw [this]
@@ -74,7 +78,7 @@ theorem le_normalizer_sup_oddCoreIn (h : Overlap A R g T)
         exact le_sup_left
     intro k hk
     rw [← hXK]
-    exact mem_normalizer_inf (hXN (mem_sup_left hk)) (Subgroup.le_normalizer hk)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXN (Subgroup.mem_sup_left hk)) (Subgroup.le_normalizer hk)
   · exfalso
     apply hTe
     have hR2 := sq_eq_one_of_caseL2 h.sylowR φ hker
@@ -98,7 +102,7 @@ theorem normalizer_le_normalizer_sup_oddCoreIn (h : Overlap A R g T)
   have hKn : AschbacherTightEmbedding.rightConjugate K n = K :=
     (rightConjugate_eq_self_iff K n).mpr hn
   have hRn : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate R n) K := by
-    have := isSylowOf_rightConjugate h.sylowR n
+    have := RankTwoSporadic.J2End.isSylowOf_conj h.sylowR n
     rwa [hKn] at this
   obtain ⟨c, hc, hcR⟩ := exists_rightConjugate_eq_of_isSylowOf hRn h.sylowR
   have hcn : c * n⁻¹ ∈ normalizer (R : Set G) := by
@@ -108,7 +112,7 @@ theorem normalizer_le_normalizer_sup_oddCoreIn (h : Overlap A R g T)
     even_iff_two_dvd.mpr (two_dvd_card_of_isSylowOf h.sylowR h.tight.1)
   have hNRK : normalizer (R : Set G) ≤ normalizer (K : Set G) :=
     normalizer_le_normalizer_of_tightlyEmbedded h.tight h.sylowR.le hReven
-  have hmJ := mem_normalizer_sup (hC hcn) (normalizer_le_normalizer_oddCoreIn K (hNRK hcn))
+  have hmJ := mem_normalizer_sup_of (hC hcn) (normalizer_le_normalizer_oddCoreIn K (hNRK hcn))
   have hcJ := hJ hc
   have hn' : n = (c * n⁻¹)⁻¹ * c := by group
   rw [hn']
@@ -116,22 +120,14 @@ theorem normalizer_le_normalizer_sup_oddCoreIn (h : Overlap A R g T)
 
 end Overlap
 
-omit [Finite G] in
-theorem oUpperTwoPrime_oUpperTwoPrime (X : Subgroup G) :
-    oUpperTwoPrime (oUpperTwoPrime X) = oUpperTwoPrime X := by
-  refine le_antisymm (oUpperTwoPrime_le _) ?_
-  refine (closure_le _).mpr ?_
-  rintro x ⟨hx, k, hk⟩
-  exact mem_oUpperTwoPrime (mem_oUpperTwoPrime hx hk) hk
-
 theorem isSylowOf_oUpperTwoPrime_sup {C K : Subgroup G} (hCK : C ≤ K) (hC : IsPGroup 2 C) :
     IsSylowOf 2 C (oUpperTwoPrime (C ⊔ oddCoreIn K)) ∧ C ≤ oUpperTwoPrime (C ⊔ oddCoreIn K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCJ₀ : C ≤ oUpperTwoPrime (C ⊔ oddCoreIn K) := fun c hc => by
     obtain ⟨m, hm⟩ := hC ⟨c, hc⟩
-    exact mem_oUpperTwoPrime (mem_sup_left hc) (n := m) (by simpa using congrArg Subtype.val hm)
+    exact mem_oUpperTwoPrime (Subgroup.mem_sup_left hc) (n := m) (by simpa using congrArg Subtype.val hm)
   have hsyl := (isSylowOf_and_isTwoNilpotent_oddCoreIn_sup hCK hC).1
   rw [sup_comm] at hsyl
-  exact ⟨hsyl.of_le hCJ₀ (oUpperTwoPrime_le _), hCJ₀⟩
+  exact ⟨hsyl.of_le hCJ₀ (AS81.oUpper_le' _), hCJ₀⟩
 
 end CFSG.ComponentClassification.Asc76.Sec5

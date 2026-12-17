@@ -108,7 +108,7 @@ theorem exists_delta5_quot {M : Type} [CommGroup M] {G₁ : Subgroup (MulAut M)}
     (hW₂ : ∀ g ∈ G₁, ∀ w ∈ W₂, g w ∈ W₂) :
     ∃ Ψ : M →* W5, Function.Surjective Ψ ∧ (∀ m, Ψ m = 1 ↔ m ∈ W₂) ∧
       ∀ σ m, Ψ (((π σ : ↥G₁) : MulAut M) m) = pact σ (Ψ m) := by
-  obtain ⟨f₀, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap FFC.symDn_ker_five hπ
+  obtain ⟨f₀, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap B42L2.symDn_five_ker hπ
   let f : ↥W₁ →* ↥(G6.coreMod 5) := f₀
   have hW₁ : ∀ h : ↥G₁, ∀ u ∈ W₁, (h : MulAut M) u ∈ W₁ := hπ.2.2.2.1
   let g : ↥W₁ →* W5 := core5Hom.comp f

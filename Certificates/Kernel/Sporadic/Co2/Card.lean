@@ -2,8 +2,8 @@ module
 
 public import CFSG.Sporadic.Bridge.Co2Surj
 public import CFSG.Sporadic.Co2Cert.Faithful
-public import Certificates.Certificate9101
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Co2.Bridge
 
 public section
 
@@ -30,12 +30,12 @@ theorem card_le_of_closure {G : Type*} [Group G] (P : GroupPresentation)
 theorem card_JD_le :
     Nat.card Co2.JD ≤ 42305421312000 := by
   have e : SporadicName.Co2.presentation = Sporadic.co2Presentation := rfl
-  have hfin : Finite SporadicName.Co2.presentation.Group := Certificates.certificate9101.1
+  have hfin : Finite SporadicName.Co2.presentation.Group := KernelCo2.co2.1
   have hcard : Nat.card SporadicName.Co2.presentation.Group ≤ 42305421312000 :=
-    Certificates.certificate9101.2
+    KernelCo2.co2.2
   rw [e] at hfin hcard
-  exact (card_le_of_closure Sporadic.co2Presentation Co2.generatorCount_eq
-    (closure_ab CFSG.Sporadic.Co2.Native.co2Data) Co2.relators_eval).trans hcard
+  exact (card_le_of_closure Sporadic.co2Presentation TauCeti.Sporadic.co2Presentation_generatorCount
+    (closure_ab CFSG.Sporadic.Co2.Native.co2Data) Certificates.certificate9203).trans hcard
 
 theorem card_co2P_le :
     Nat.card CFSG.Sporadic.Co2Cert.co2P ≤ 42305421312000 := by

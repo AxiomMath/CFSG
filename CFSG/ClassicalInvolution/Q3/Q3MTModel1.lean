@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Uniform.U8Basic
 public import CFSG.ClassicalInvolution.Asc77.AscR10E24
 public import CFSG.ClassicalInvolution.Asc77.AscR10E20
 public import CFSG.ClassicalInvolution.Uniform.U3Thm8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -106,21 +108,10 @@ end NbrModel
 
 section Pairs
 
-open CFSG.ClassicalInvolution.Asc77.T3CII (center_sl3_eq_bot center_su3_eq_bot)
+open CFSG.ClassicalInvolution.Asc77.T3CII (center_su3_eq_bot)
 open CFSG.ClassicalInvolution.Models (suMat det_suMat)
 
 variable {X : Type} [Group X]
-
-theorem mem_normalizer_of_map_injective' {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {L : Subgroup G} {g : G}
-    (h : f g ∈ Subgroup.normalizer ((L.map f : Subgroup H) : Set H)) :
-    g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro y
-  have := h (f y)
-  rw [Subgroup.mem_map_iff_mem hf, show f g * f y * (f g)⁻¹ = f (g * y * g⁻¹) by simp,
-    Subgroup.mem_map_iff_mem hf] at this
-  exact this
 
 theorem LinearBlockStandardPair.comm_of_normalizes3 {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 3) {W U V : Subgroup X} (h : WeakCT.LinearBlockStandardPair F W U V)
@@ -228,7 +219,7 @@ theorem commutes_of_omegaNbr3 {t : StatedLieTag} {k e : ℕ}
   subst he
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have : Finite (modelUniv t k 3 1 Fact.out).K :=
-    ModelFacts.finite_modelUniv hp2 Nat.prime_three (ih8_isFundTag_mf M.isFundTag) M.admissible
+    ModelFacts.finite_modelUniv hp2 Nat.prime_three (Asc77.isFundTag_modelFacts M.isFundTag) M.admissible
   have hΩg : HypOmegaGen Ω := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hΩ
   obtain ⟨A, hA2, hAJ, hAN, hAnc⟩ := ih8_nbr_sylow3 hΩg hJ
   obtain ⟨eR⟩ := M.cls_equiv_sl2 hp2 hG2 hD4 hR
@@ -259,7 +250,7 @@ theorem commutes_of_omegaNbr3 {t : StatedLieTag} {k e : ℕ}
 
 theorem finite_K3 {t : StatedLieTag} {k e : ℕ} (M : Ih8Model 3 1 Ω t k e) :
     Finite (modelUniv t k 3 e Fact.out).K :=
-  ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three (ih8_isFundTag_mf M.isFundTag)
+  ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three (Asc77.isFundTag_modelFacts M.isFundTag)
     M.admissible
 
 theorem map_inj3 {t : StatedLieTag} {k e : ℕ} (M : Ih8Model 3 1 Ω t k e)
@@ -277,7 +268,7 @@ theorem omegaNbr_iff3 {t : StatedLieTag} {k e : ℕ} (M : Ih8Model 3 1 Ω t k e)
   · intro hJ
     exact ⟨fun h => hJ.2.1 (by rw [h]), commutes_of_omegaNbr3 M hΩ hG2 hD4 hR hS hJ⟩
   · rintro ⟨-, hc⟩
-    have hcomm := ih8_commutes_map M.ψ hc
+    have hcomm := RouteD.commutes_map M.ψ hc
     exact MuTab.mem_omegaNbr_of_commutes (M.map_mem hS)
       (fun h => ne_of_commutes_members hΩ (M.map_mem hR) hcomm h.symm) hcomm
 

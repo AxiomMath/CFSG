@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.SmallRanks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -10,18 +12,6 @@ open CFSG Subgroup
 
 variable {Y : Type*} [Group Y]
 
-theorem pow_val_add {x : Y} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have h01 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  have hv0 : (0 : ZMod 2).val = 0 := rfl
-  have hv1 : (1 : ZMod 2).val = 1 := rfl
-  have h11 : (1 : ZMod 2) + 1 = 0 := rfl
-  rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl
-  · rw [add_zero, hv0, pow_zero, one_mul]
-  · rw [zero_add, hv0, pow_zero, one_mul]
-  · rw [add_zero, hv0, pow_zero, mul_one]
-  · rw [h11, hv0, hv1, pow_zero, pow_one, hx]
-
 @[expose] def e8Hom (x₁ x₂ x₃ : Y) (h₁ : x₁ * x₁ = 1) (h₂ : x₂ * x₂ = 1) (h₃ : x₃ * x₃ = 1)
     (h₁₂ : Commute x₁ x₂) (h₁₃ : Commute x₁ x₃) (h₂₃ : Commute x₂ x₃) :
     Multiplicative (ZMod 2 × ZMod 2 × ZMod 2) →* Y where
@@ -29,8 +19,8 @@ theorem pow_val_add {x : Y} (hx : x * x = 1) (a b : ZMod 2) :
     (x₂ ^ (Multiplicative.toAdd v).2.1.val * x₃ ^ (Multiplicative.toAdd v).2.2.val)
   map_one' := by simp
   map_mul' v w := by
-    simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, pow_val_add h₁, pow_val_add h₂,
-      pow_val_add h₃, mul_assoc]
+    simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, zpow_val_add h₁, zpow_val_add h₂,
+      zpow_val_add h₃, mul_assoc]
     congr 1
     set A' := x₁ ^ (Multiplicative.toAdd w).1.val
     set B := x₂ ^ (Multiplicative.toAdd v).2.1.val

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Rk2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829Coc
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Cop
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,8 +57,8 @@ theorem step7_core_cs5 {H T M V L : Subgroup G} {h x : G}
     rw [e]
     exact Subgroup.mul_mem _ (hJ hj') hxV
   have hxI' : x ∈ Subgroup.normalizer (I : Set G) :=
-    Subgroup.zpowers_le.mp (le_normalizer_sup_829 (T := Subgroup.zpowers x) (A := V)
-      (B := B6.conjSub h V) (Subgroup.zpowers_le.mpr hxV) (Subgroup.zpowers_le.mpr hxVh))
+    Subgroup.zpowers_le.mp (Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.zpowers x) (L := V)
+      (K := B6.conjSub h V) (Subgroup.zpowers_le.mpr hxV) (Subgroup.zpowers_le.mpr hxVh))
   have hxP : ∀ i ∈ I, x * i * x⁻¹ * i⁻¹ ∈ P := by
     intro i hi
     have hI1 : x * i * x⁻¹ * i⁻¹ ∈ I := by
@@ -84,14 +86,14 @@ theorem step7_core_cs5 {H T M V L : Subgroup G} {h x : G}
     (fun w hw p hp => hOP _ (hxLU w hw) p hp)
     (fun w hw p hp => hPP _ (by simpa [commutatorElement_def] using hxP w hw) p hp)
   have hU2 : IsPGroup 2 U :=
-    isPGroup_of_sq_eq_one_cs5 fun u hu => hVe.2 u hu.1
+    OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => hVe.2 u hu.1
   have hPc : ∀ p ∈ P, x * p = p * x :=
     centralizes_of_quot_cs5 hU2 hxo hxU (fun p hp => by simpa [commutatorElement_def] using hPU p hp)
   have hVI : V ≤ I := le_sup_left
   have hVc : ∀ v ∈ V, x * v = v * x := by
     refine centralizes_of_quot_cs5 (P := V) (U := V ⊓ P) ?_ hxo
       (fun u hu => hPc u hu.2) ?_
-    · exact isPGroup_of_sq_eq_one_cs5 fun u hu => hVe.2 u hu.1
+    · exact OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => hVe.2 u hu.1
     · intro v hv
       refine ⟨?_, hxP v (hVI hv)⟩
       exact V.mul_mem ((Subgroup.mem_normalizer_iff.mp hxV v).mp hv) (V.inv_mem hv)

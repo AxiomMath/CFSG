@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubCenter
+import CFSG.Adapters.LinearCatalogStated
 
 public section
 
@@ -155,7 +156,7 @@ theorem card_center_dvd_six_of_small
     obtain ⟨hp, hf⟩ : q.p = 7 ∧ q.exponent = 1 := by
       rw [PrimePower.card_def] at hq7
       exact (Nat.Prime.pow_eq_iff (by norm_num)).1 hq7
-    have hc := statedClassicalModel_of_typeA hv (MulEquiv.refl _)
+    have hc := StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
     have hm : CFSG.Models.LieModel _ _ _ _ _ := ⟨hc.1, Or.inl hc⟩
     rw [hp, hf] at hm
     have h := ToralCensus.card_center_dvd_multiplierOrders hGA e hm

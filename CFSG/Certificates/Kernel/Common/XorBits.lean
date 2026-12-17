@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.Data.Nat.Notation
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -13,16 +16,6 @@ namespace CFSG.KC.XorBits
 theorem xorB_succ (f : ℕ → ℕ) (x k : ℕ) :
     xorB f x (k + 1) = xorB f x k ^^^ (if x.testBit k then f k else 0) := rfl
 
-theorem xor_xor_cancel (a b c : ℕ) : a ^^^ c ^^^ (b ^^^ c) = a ^^^ b := by
-  rw [Nat.xor_assoc, Nat.xor_comm b c, ← Nat.xor_assoc c c b, Nat.xor_self, Nat.zero_xor]
-
-theorem xor_right_comm (a b c : ℕ) : a ^^^ b ^^^ c = a ^^^ c ^^^ b := by
-  rw [Nat.xor_assoc, Nat.xor_comm b c, ← Nat.xor_assoc]
-
-theorem xor_xor_xor (a b c d : ℕ) : a ^^^ b ^^^ (c ^^^ d) = a ^^^ c ^^^ (b ^^^ d) := by
-  rw [Nat.xor_assoc, ← Nat.xor_assoc b c d, Nat.xor_comm b c, Nat.xor_assoc c b d,
-    ← Nat.xor_assoc a c]
-
 theorem xorB_zero (f : ℕ → ℕ) : ∀ k, xorB f 0 k = 0
   | 0 => rfl
   | k + 1 => by simp [xorB_succ, xorB_zero f k]
@@ -34,21 +27,17 @@ theorem xorB_xor (f : ℕ → ℕ) (x y : ℕ) : ∀ k, xorB f (x ^^^ y) k = xor
     cases x.testBit k <;> cases y.testBit k
     · simp
     · simp [Nat.xor_assoc]
-    · simpa using xor_right_comm (xorB f x k) (xorB f y k) (f k)
-    · simpa using (xor_xor_cancel (xorB f x k) (xorB f y k) (f k)).symm
-
-theorem map_zero_of_xor {P : ℕ → ℕ} (hP : ∀ a b, P (a ^^^ b) = P a ^^^ P b) : P 0 = 0 := by
-  have h := hP 0 0
-  rwa [Nat.xor_self, Nat.xor_self] at h
+    · simpa using Nat.xor_right_comm (xorB f x k) (xorB f y k) (f k)
+    · simpa using (applyCols_aux_cancel (xorB f x k) (xorB f y k) (f k)).symm
 
 theorem xorB_hom {P : ℕ → ℕ} (hP : ∀ a b, P (a ^^^ b) = P a ^^^ P b) (f : ℕ → ℕ) (x : ℕ) :
     ∀ k, P (xorB f x k) = xorB (fun i => P (f i)) x k
-  | 0 => map_zero_of_xor hP
+  | 0 => lin_zero hP
   | k + 1 => by
     rw [xorB_succ, xorB_succ, hP, xorB_hom hP f x k]
     by_cases h : x.testBit k = true
     · rw [ite_eq_left h, ite_eq_left h]
-    · rw [ite_eq_right h, ite_eq_right h, map_zero_of_xor hP]
+    · rw [ite_eq_right h, ite_eq_right h, lin_zero hP]
 
 theorem xorB_two_pow_mod (x : ℕ) : ∀ k, xorB (fun i => 2 ^ i) x k = x % 2 ^ k
   | 0 => by rw [Nat.pow_zero, Nat.mod_one]; rfl

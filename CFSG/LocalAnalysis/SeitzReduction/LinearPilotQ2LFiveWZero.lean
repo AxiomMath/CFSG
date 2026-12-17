@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWOne
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,10 +52,6 @@ section Basic
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_zpowers_eq (g : G) :
-    centralizer (zpowers g : Set G) = centralizer ({g} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
 theorem conj_mem_centralizer_singleton {g x : G} (hgx : g * x = x * g) {k : G}
     (hk : k ∈ centralizer ({x} : Set G)) : g * k * g⁻¹ ∈ centralizer ({x} : Set G) := by
   rw [mem_centralizer_singleton_iff] at hk ⊢
@@ -67,19 +64,6 @@ theorem conj_mem_centralizer_singleton {g x : G} (hgx : g * x = x * g) {k : G}
     _ = (g * x) * k * g⁻¹ := by group
     _ = (x * g) * k * g⁻¹ := by rw [hgx]
     _ = x * (g * k * g⁻¹) := by group
-
-theorem mem_normalizer_inf_centralizer {W : Subgroup G} {g x : G}
-    (hgW : g ∈ normalizer (W : Set G)) (hgx : g * x = x * g) :
-    g ∈ normalizer ((W ⊓ centralizer ({x} : Set G) : Subgroup G) : Set G) := by
-  have hgx' : g⁻¹ * x = x * g⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hgx, mul_inv_cancel_right]
-  rw [mem_normalizer_iff]
-  intro h
-  have hx : h ∈ centralizer ({x} : Set G) ↔ g * h * g⁻¹ ∈ centralizer ({x} : Set G) := by
-    refine ⟨conj_mem_centralizer_singleton hgx, fun hk => ?_⟩
-    have := conj_mem_centralizer_singleton hgx' hk
-    rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, ← (mem_normalizer_iff.1 hgW h), ← hx]
 
 theorem eq_zpowers_of_card_eq_prime {X : Subgroup G} {p : ℕ} [hp : Fact p.Prime]
     (hX : Nat.card X = p) {x : G} (hxX : x ∈ X) (hx1 : x ≠ 1) (hxp : x ^ p = 1) :
@@ -144,7 +128,7 @@ theorem exists_wZero_lFive (hW : LFiveWOneInput) (hset : SeitzSetting G L) {K : 
     rw [hX₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCX : centralizer (modelToG e X₀ : Set G) = centralizer ({xG} : Set G) := by
-    rw [hXz, centralizer_zpowers_eq]
+    rw [hXz, centralizer_zpowers_om]
   have hxB : x ∈ blockSL (K := K) ({c}ᶜ : Finset (Fin 5)) :=
     blockSL_mono hcsub (by rw [← rootSL2_eq]; exact hX₀ hxX)
   have hxN : xG ∈ normalizer (W₁ : Set G) := hLW₁ (symm_mem_modelToG e hxB)
@@ -188,7 +172,7 @@ theorem exists_wZero_lFive (hW : LFiveWOneInput) (hset : SeitzSetting G L) {K : 
     rw [hY₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCY : centralizer (modelToG e Y₀ : Set G) = centralizer ({yG} : Set G) := by
-    rw [hYz, centralizer_zpowers_eq]
+    rw [hYz, centralizer_zpowers_om]
   have hyS₀ : y ∈ blockSL (K := K) S₀ := by
     rw [hS₀dd', ← rootSL2_eq]
     exact hY₀ hyY
@@ -203,8 +187,8 @@ theorem exists_wZero_lFive (hW : LFiveWOneInput) (hset : SeitzSetting G L) {K : 
     have h' : e.symm y * e.symm x = e.symm x * e.symm y := by rw [← map_mul, h, map_mul]
     exact congrArg Subtype.val h'
   refine ⟨W₁ ⊓ centralizer ({xG} : Set G), ?_, fun w hw => hW₁2 w (Subgroup.mem_inf.1 hw).1,
-    hCX ▸ inf_le_right, mem_normalizer_inf_centralizer htW₁ hxt.symm, ?_, ?_, yG, hyD,
-    mem_normalizer_inf_centralizer hyN hyx, ?_⟩
+    hCX ▸ inf_le_right, h1b_mem_normalizer_inf_centralizer htW₁ hxt.symm, ?_, ?_, yG, hyD,
+    h1b_mem_normalizer_inf_centralizer hyN hyx, ?_⟩
   · rw [card_inf_centralizer_eq_sq hW₁2 ht2 htW₁ hsurj hxN hxt hx3G, hV₀, hV₀card]
     norm_num
   · rw [inf_right_comm, hV₀]

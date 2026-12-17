@@ -30,7 +30,7 @@ theorem KD264Y1KerB3Odd_holds : KD264Y1KerB3Odd := by
       show ValidLieTypeIndex.fieldExponent ⟨.B 3 q, hd1⟩ = q.exponent from
         LieTypeIndex.fieldExponent_B 3 q]
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hd1⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hchar : ringChar (ValidLieTypeIndex.fixedField ⟨.B 3 q, hd1⟩) = q.p :=
     CFSG.ClassicalGroups.Orthogonal.ringChar_eq_of_card_eq q.prime_p q.exponent_pos hq_card
   have hcp : CharP ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hd1⟩) q.p := by
@@ -46,7 +46,7 @@ theorem KD264Y1KerB3Odd_holds : KD264Y1KerB3Odd := by
     exact hp3 ((Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).mp h')
   let φ := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd 3 q hd1 hp
     (by norm_num)
-  have hE' : CFSG.Open.IsElemAbelian 3 (E.map φ.toMonoidHom) := isElemAbelian_map φ hE
+  have hE' : CFSG.Open.IsElemAbelian 3 (E.map φ.toMonoidHom) := isElemAbelian_three_map φ hE
   have hc' : Nat.card (E.map φ.toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective φ.injective, hc]
   have hK := KB3O.kerConcl_odd3 h2K h3K (E.map φ.toMonoidHom) hE' hc'

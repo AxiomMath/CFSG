@@ -357,15 +357,6 @@ theorem sqdvd_Th {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   · exfalso; norm_num at h
   · exfalso; norm_num at h
 
-theorem card_M23 :
-    Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
-
-theorem card_Th :
-    Nat.card NativeSporadic.Th = 90745943887872000 :=
-  CFSG.Sporadic.Th.card_nativeTh_kernel
-
 theorem sporadicPair_of_sq_dvd
     {s : SporadicName} (hs : s ∈ CFSG.RankThree.PartOne.Census3.sporadicsThm3) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ^ 2 ∣ Nat.card (NativeSporadic.Carrier s)) :
@@ -388,7 +379,7 @@ theorem sporadicPair_of_sq_dvd
       exact h')
   · exact sqdvd_M23 hp hp5 (by
       have h' := h
-      rw [show Nat.card (NativeSporadic.Carrier .M23) = _ from card_M23] at h'
+      rw [show Nat.card (NativeSporadic.Carrier .M23) = _ from Sporadic.Schreier.m23_card] at h'
       exact h')
   · exact sqdvd_M24 hp hp5 (by
       have h' := h
@@ -416,7 +407,7 @@ theorem sporadicPair_of_sq_dvd
       exact h')
   · exact sqdvd_Ly hp hp5 (by
       have h' := h
-      rw [show Nat.card (NativeSporadic.Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly] at h'
+      rw [show Nat.card (NativeSporadic.Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly'] at h'
       exact h')
   · exact sqdvd_HS hp hp5 (by
       have h' := h
@@ -452,7 +443,7 @@ theorem sporadicPair_of_sq_dvd
       exact h')
   · exact sqdvd_Th hp hp5 (by
       have h' := h
-      rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from card_Th] at h'
+      rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from CFSG.Sporadic.Th.card_nativeTh_kernel] at h'
       exact h')
 
 end CFSG.RankThree.PartOne.CTP

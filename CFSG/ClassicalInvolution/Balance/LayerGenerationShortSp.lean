@@ -24,15 +24,6 @@ variable {n : ℕ} {F : Type} [Field F]
   {z | ∃ ε : Fin n → Fˣ, (∀ j, ε j = 1 ∨ ε j = -1) ∧
     z = equivStatedSp n F (TauCeti.GLSymplecticFin.diagonal ε)}
 
-theorem diagonal_conj_elt (ε : Fin n → Fˣ) (r : RootSubgroupIndex n) (c : F) :
-    equivStatedSp n F (TauCeti.GLSymplecticFin.diagonal ε) * elt r c *
-        (equivStatedSp n F (TauCeti.GLSymplecticFin.diagonal ε))⁻¹ =
-      elt r (((RootSubgroupIndex.character r ε : Fˣ) : F) * c) := by
-  simp only [elt]
-  rw [← map_inv, ← map_mul, ← map_mul,
-    TauCeti.GLSymplecticFin.diagonal_mul_rootSubgroup_mul_inv]
-  rfl
-
 end SignDiag
 
 section Simple
@@ -161,9 +152,9 @@ theorem isComponentOf_longRootGroup_stdInv (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     rw [Subgroup.normal_subgroupOf_iff hle]
     intro x c hx hc
     exact conj_mem_longRootGroup (Subgroup.mem_centralizer_singleton_iff.mp hc) hx
-  refine ⟨hle, isSubnormal_of_normal_subgroupOf hle hnorm, ?_⟩
+  refine ⟨hle, Quasithin.A3.subnormal_of_normal hle hnorm, ?_⟩
   obtain ⟨e⟩ := nonempty_mulEquiv_longRootGroup_sp h2 (S := S) (g := 1) (z := z) (by simp [hz])
-  exact Components.quasisimple_of_equiv e.symm (open_isQuasisimple_statedSp hq hS)
+  exact Open.IsQuasisimple.of_mulEquiv e.symm (open_isQuasisimple_statedSp hq hS)
 
 theorem isComponentOf_complGroup_stdInv (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (S : Finset (Fin n)) (hS : 1 ≤ Sᶜ.card) :
@@ -181,9 +172,9 @@ theorem isComponentOf_complGroup_stdInv (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     rw [Subgroup.normal_subgroupOf_iff hle]
     intro x c hx hc
     exact conj_mem_complGroup' (Subgroup.mem_centralizer_singleton_iff.mp hc) hx
-  refine ⟨hle, isSubnormal_of_normal_subgroupOf hle hnorm, ?_⟩
+  refine ⟨hle, Quasithin.A3.subnormal_of_normal hle hnorm, ?_⟩
   obtain ⟨e⟩ := nonempty_mulEquiv_complGroup_sp h2 (S := S) (g := 1) (z := z) (by simp [hz])
-  exact Components.quasisimple_of_equiv e.symm (open_isQuasisimple_statedSp hq hS)
+  exact Open.IsQuasisimple.of_mulEquiv e.symm (open_isQuasisimple_statedSp hq hS)
 
 end Components
 
@@ -222,10 +213,10 @@ theorem actsDiagonallyOnSimple_signDiag {F : Type} [Field F] (ε : Fin n → Fˣ
   refine ⟨fun c => ?_, fun c => ?_⟩
   · simp only [MonoidHom.id_apply, inv_one, one_mul, mul_one]
     show _ * Sp.x n F (Pi.single i 1) c * _ = Sp.x n F (Pi.single i 1) _
-    rw [x_simple_fst, x_simple_fst, diagonal_conj_elt, character_simpleIdx_fst]
+    rw [x_simple_fst, x_simple_fst, StandardType.CompatSp.diag_conj_elt, character_simpleIdx_fst]
   · simp only [MonoidHom.id_apply, inv_one, one_mul, mul_one]
     show _ * Sp.x n F (-Pi.single i 1) c * _ = Sp.x n F (-Pi.single i 1) _
-    rw [x_simple_snd, x_simple_snd, diagonal_conj_elt, character_simpleIdx_snd]
+    rw [x_simple_snd, x_simple_snd, StandardType.CompatSp.diag_conj_elt, character_simpleIdx_snd]
 
 theorem eq_simpleChar_of_actsDiagonallyOnSimple {F : Type} [Field F] (ε : Fin n → Fˣ)
     {i : Fin n} {b : Fˣ}

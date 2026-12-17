@@ -1,20 +1,13 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Subgroup
-
-private lemma map_self_of_mapsTo {F : Type*} [Group F] [Finite F] (e : MulAut F)
-    (H : Subgroup F) (he : ∀ x ∈ H, e x ∈ H) : H.map (e : F →* F) = H := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    exact he y hy
-  · exact (Subgroup.card_map_of_injective (f := (e : F →* F)) e.injective).ge
 
 private noncomputable def restrictMulAut {F : Type*} [Group F] [Finite F] (e : MulAut F)
     (H : Subgroup F) (he : ∀ x ∈ H, e x ∈ H) : MulAut H :=

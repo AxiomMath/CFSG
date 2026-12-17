@@ -216,3 +216,20 @@ theorem exists_blockFamily_top [FiniteDimensional K V] (hQ : (polarBilin Q).Nond
 end Family
 
 end CFSG.LieType.SeitzGeneration.OrthBlk
+
+end
+
+namespace CFSG.LieType.SeitzGeneration
+open Module
+open QuadraticMap
+open OrthBlk
+variable {K : Type} {V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [Finite K] [FiniteDimensional K V] in
+public theorem manyBig_orthSep_sup_left {S S' T : Submodule K V} (h : OrthSep Q S T)
+    (h' : OrthSep Q S' T) : OrthSep Q (S ⊔ S') T := by
+  intro x hx t ht
+  obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hx
+  rw [polar_add_left, h a ha t ht, h' b hb t ht, add_zero]
+
+end CFSG.LieType.SeitzGeneration

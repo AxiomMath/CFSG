@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Interfaces
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Transport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,8 +40,8 @@ variable {X Y : Type} [Group X] [Group Y]
 theorem ThreeAt.map (e : X ≃* Y) {r : X} (h : ThreeAt r) : ThreeAt (e r) := by
   obtain ⟨hcard, hodd, ⟨φ, hφs, hφk⟩, v, hv, hv2, hvc⟩ := h
   have hC : centralizer ({e r} : Set Y) = (centralizer ({r} : Set X)).map e.toMonoidHom :=
-    centralizer_singleton_map e r
-  refine ⟨by rw [card_centralizer_equiv, hcard], ?_, ?_, ⟨e v, ?_, ?_, ?_⟩⟩
+    centralizer_map e r
+  refine ⟨by rw [OddTranspositions.PartThree.card_centralizer_mulEquiv, hcard], ?_, ?_, ⟨e v, ?_, ?_, ?_⟩⟩
   · intro N hN hnorm hNodd
     have hN' : N.comap e.toMonoidHom ≤ centralizer ({r} : Set X) := by
       intro x hx
@@ -93,7 +96,7 @@ theorem ThreeAt.map (e : X ≃* Y) {r : X} (h : ThreeAt r) : ThreeAt (e r) := by
     exact ⟨v, hv, rfl⟩
   · rw [MulEquiv.orderOf_eq]
     exact hv2
-  · rw [card_centralizer_equiv]
+  · rw [OddTranspositions.PartThree.card_centralizer_mulEquiv]
     exact hvc
 
 theorem RuThreeFacts.of_mulEquiv (e : X ≃* Y) (h : RuThreeFacts X) : RuThreeFacts Y :=
@@ -107,16 +110,6 @@ end Map
 section Zpowers
 
 variable {G : Type} [Group G]
-
-theorem centralizer_singleton_eq_of_zpowers_eq {r r' : G} (h : zpowers r = zpowers r') :
-    centralizer ({r} : Set G) = centralizer ({r'} : Set G) := by
-  have key : ∀ {a b : G}, b ∈ zpowers a →
-      centralizer ({a} : Set G) ≤ centralizer ({b} : Set G) := by
-    intro a b hb x hx
-    rw [mem_centralizer_singleton_iff] at hx ⊢
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
-    exact (Commute.zpow_right (show Commute x a from hx) k)
-  exact le_antisymm (key (h ▸ mem_zpowers r')) (key (h ▸ mem_zpowers r))
 
 theorem ThreeAt.of_zpowers_eq {r r' : G} (h : zpowers r = zpowers r') (hr : ThreeAt r) :
     ThreeAt r' := by

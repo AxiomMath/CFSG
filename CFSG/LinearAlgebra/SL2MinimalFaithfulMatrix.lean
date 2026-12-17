@@ -256,3 +256,95 @@ theorem exists_not_commute_of_orderOf {F : Type*} [Field F] [Finite F] {p f : �
   omega
 
 end CFSG.SL2MinimalFaithful
+
+end
+
+namespace CFSG.Quasithin.H13.L319
+open Matrix
+open CFSG.SL2MinimalFaithful
+
+public theorem _root_.CFSG.Quasithin.H13.L319.lower_left_eq_zero_G6 {K : Type} [Field K] (z : SpecialLinearGroup (Fin 2) K)
+    {r : K} (h : z * unipotent (1 : K) * z⁻¹ = unipotent r) :
+    (z : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
+  have key : ((z * unipotent (1 : K) * z⁻¹ : SpecialLinearGroup (Fin 2) K) :
+      Matrix (Fin 2) (Fin 2) K) 1 0 =
+      -((z : Matrix (Fin 2) (Fin 2) K) 1 0 * (z : Matrix (Fin 2) (Fin 2) K) 1 0) := by
+    simp [coe_unipotent, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two]; ring
+  have h10 : ((z * unipotent (1 : K) * z⁻¹ : SpecialLinearGroup (Fin 2) K) :
+      Matrix (Fin 2) (Fin 2) K) 1 0 =
+      ((unipotent r : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 0 := by
+    rw [h]
+  have hr : ((unipotent r : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
+    simp [coe_unipotent]
+  rw [key, hr] at h10
+  have hcc : (z : Matrix (Fin 2) (Fin 2) K) 1 0 * (z : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
+    linear_combination -h10
+  exact mul_self_eq_zero.mp hcc
+
+end CFSG.Quasithin.H13.L319
+
+namespace CFSG.Quasithin.GE23
+open CFSG.SL2MinimalFaithful
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.Quasithin.Ch3z.mulVec_unipotent (t : K) (w : Fin 2 → K) :
+    ((unipotent t : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).mulVec w =
+      ![w 0 + t * w 1, w 1] := by
+  ext i
+  fin_cases i <;> simp [coe_unipotent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+end CFSG.Quasithin.GE23
+
+namespace CFSG.GH74.GLS.IVK.GHInv
+open Matrix
+open CFSG
+open scoped MatrixGroups commutatorElement
+
+public theorem dvd_card_sl2_of_dvd_succ {F : Type} [Field F] [Finite F] {ℓ : ℕ}
+    (hdvd : ℓ ∣ Nat.card F + 1) : ℓ ∣ Nat.card (SpecialLinearGroup (Fin 2) F) := by
+  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
+  have h1 : Nat.card F ^ 2 - 1 = (Nat.card F + 1) * (Nat.card F - 1) := by
+    rw [← one_pow 2 (M := ℕ), Nat.sq_sub_sq]
+    simp
+  rw [h1]
+  exact Dvd.dvd.mul_left (Dvd.dvd.mul_right hdvd _) _
+
+end CFSG.GH74.GLS.IVK.GHInv
+
+namespace CFSG.ClassicalInvolution.Q3.Q3Z
+open scoped MatrixGroups
+
+public theorem card_sl2_three : Nat.card SL(2, GaloisField 3 1) = 24 := by
+  have hF : Nat.card (GaloisField 3 1) = 3 := by
+    rw [GaloisField.card 3 1 one_ne_zero]
+    norm_num
+  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
+  norm_num
+
+end CFSG.ClassicalInvolution.Q3.Q3Z
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open scoped MatrixGroups
+open CFSG.SL2MinimalFaithful
+
+public theorem sl2_unipotent_pow_nsmul {F : Type*} [Field F] (t : F) (n : ℕ) :
+    (unipotent t) ^ n = unipotent (n • t) := by
+  induction n with
+  | zero => simp [unipotent_zero]
+  | succ n ih => rw [pow_succ, ih, ← unipotent_add, succ_nsmul]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.ClassicalInvolution.Asc77.MuTab
+open scoped MatrixGroups
+
+public theorem card_sl2_mul (F : Type) [Field F] [Finite F] :
+    Nat.card SL(2, F) = Nat.card F * ((Nat.card F - 1) * (Nat.card F + 1)) := by
+  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
+  have hq : 1 ≤ Nat.card F := Nat.card_pos
+  congr 1
+  zify [hq, Nat.one_le_pow 2 (Nat.card F) hq]
+  ring
+
+end CFSG.ClassicalInvolution.Asc77.MuTab

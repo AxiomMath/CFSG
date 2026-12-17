@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ZBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1ThreeRows
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1Schreie
 
 theorem row_co1 (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) : I1431SporRow .Co1 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := CFSG.HardMathSupport.Dickson.I271.TabCo1.co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Timmesfeld.SporadicBalance.Co1S.co1_model hbr
   have hC := CFSG.HardMathSupport.Dickson.I271.TabCo1.tabCo1_centShapeRk_three_good
     (Good := fun T _ => Nat.card T ≠ 25920)
     (fun T T' _ _ e h hc => h ((Nat.card_congr e.toEquiv).trans hc))
@@ -29,7 +30,7 @@ theorem row_co1 (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOute
       norm_num at hc)
     (by
       show Nat.card ↥(alternatingGroup (Fin 9)) ≠ 25920
-      rw [CFSG.HardMathSupport.Dickson.I271.TabCo1.card_alt_nine]
+      rw [card_alt9]
       norm_num)
     (fun _ _ hc _ => by
       show _ ≠ 25920

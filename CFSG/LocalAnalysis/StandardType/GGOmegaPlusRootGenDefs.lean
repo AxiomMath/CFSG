@@ -23,19 +23,18 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -128,3 +127,32 @@ theorem omPlusBlock_le [Finite K] (hK : 4 ≤ Nat.card K) (x : OmPlusIdx m) :
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open Multiplicative
+variable {m : ℕ} {p : ℕ}
+
+public theorem omPlusRefl_true_apply {i j : Fin m} (hij : i < j)
+    (f : Fin m → Multiplicative (ZMod p)) (k : Fin m) :
+    omPlusRefl p (⟨(i, j), hij⟩, true) f k =
+      if k = i then (f j)⁻¹ else if k = j then (f i)⁻¹ else f k := by
+  have hne : i ≠ j := ne_of_lt hij
+  rw [omPlusRefl_true (p := p), MulAut.mul_apply, MulAut.mul_apply]
+  simp only [SpCoord.sgnAut_apply, SpCoord.permAut_apply, Equiv.swap_inv]
+  by_cases hki : k = i
+  · subst hki
+    rw [ite_eq_left rfl]
+    simp only [Function.update_self, Function.update_of_ne hne, Function.comp_apply,
+      Equiv.swap_apply_left]
+  · rw [ite_eq_right hki]
+    by_cases hkj : k = j
+    · subst hkj
+      rw [ite_eq_left rfl]
+      simp only [Function.update_self, Function.update_of_ne (Ne.symm hne),
+        Function.comp_apply, Equiv.swap_apply_right]
+    · rw [ite_eq_right hkj]
+      simp only [Function.update_of_ne hki, Function.update_of_ne hkj,
+        Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hki hkj]
+
+end CFSG.StandardType

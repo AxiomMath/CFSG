@@ -4,6 +4,9 @@ public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 import CFSG.Goldschmidt.Steps.GoldTypeBender
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -158,13 +161,6 @@ theorem commutator_sq_eq_one {a b : L} (hab : ⁅a, b⁆ ∈ Subgroup.center L)
   have h3 : c ^ 2 * b ^ 2 = 1 * b ^ 2 := by rw [← h2, h1, one_mul]
   exact mul_right_cancel h3
 
-theorem commutator_mul_left {x y z : L} (hyz : ⁅y, z⁆ ∈ Subgroup.center L) :
-    ⁅x * y, z⁆ = ⁅y, z⁆ * ⁅x, z⁆ := by
-  have hx : x * ⁅y, z⁆ = ⁅y, z⁆ * x := Subgroup.mem_center_iff.mp hyz x
-  calc ⁅x * y, z⁆ = (x * ⁅y, z⁆) * (z * x⁻¹ * z⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅y, z⁆ * ⁅x, z⁆ := by rw [hx]; simp only [commutatorElement_def]; group
-
 variable {Q : Type*} [Group Q] [Finite Q] (ψ : L →* Q) {ζ : Q}
 
 theorem map_commutator_eq (hker : ψ.ker ≤ Subgroup.center L)
@@ -306,7 +302,7 @@ theorem false_of_typeI
       (by rw [map_mul]; exact hsq _ ((T : Subgroup B).mul_mem hv₁ hv₂)) (hsq _ hv₃)
       (by rw [map_mul]; exact hcomm _ ((T : Subgroup B).mul_mem hv₁ hv₂) _ hv₃)
       (by rw [map_mul]; exact hne12) hv₃1.1 (by rw [map_mul]; exact hne123)
-    rw [commutator_mul_left hc23, map_mul, h23, h13] at h123
+    rw [LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central hc23, map_mul, h23, h13] at h123
     exact hζ1 (by simpa using h123)
   ·
     obtain ⟨t, ht, htZ⟩ : ∃ t ∈ (T : Subgroup B), t ∉ sylowCenter (T : Subgroup B) := by
@@ -318,7 +314,7 @@ theorem false_of_typeI
     have ht4 : (t ^ 2) ^ 2 = 1 := h.sq _ ht2Z
     obtain ⟨v, hvZ, hv1, hvt⟩ : ∃ v ∈ sylowCenter (T : Subgroup B), v ≠ 1 ∧ v ≠ t ^ 2 := by
       obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ :=
-        GoldType.exists_ne_one_of_two_lt (S := sylowCenter (T : Subgroup B))
+        exists_ne_one_of_two_lt (B := sylowCenter (T : Subgroup B))
           (by have := h.four; omega)
       by_cases hxt : x = t ^ 2
       · exact ⟨y, hy, hy1, fun h' => hxy (hxt.trans h'.symm)⟩
@@ -343,7 +339,7 @@ theorem false_of_typeI
     have hv'2 : v' ^ 2 ∈ Subgroup.center L := by rw [hmemZ, map_pow, hv2]
     have hsq1 := commutator_sq_eq_one hc hv'2
     have hone : ⁅t' ^ 2, v'⁆ = 1 := by
-      rw [pow_two, commutator_mul_left hc, ← pow_two, hsq1]
+      rw [pow_two, LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central hc, ← pow_two, hsq1]
     rw [hone, map_one] at hψ
     exact hζ1 hψ.symm
 
@@ -393,7 +389,7 @@ theorem range_eq_bot_of_unique_involution
       obtain ⟨l, hl⟩ := u.2
       exact ⟨l, hl.trans hζ⟩
     have hlZ : l ∈ Subgroup.center L := by
-      have hcomap := CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+      have hcomap := comap_center_eq_center
         ψ.rangeRestrict ψ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker)
       rw [← hcomap, Subgroup.mem_comap, Subgroup.mem_center_iff]
       intro y

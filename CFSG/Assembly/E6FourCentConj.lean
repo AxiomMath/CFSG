@@ -26,25 +26,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open scoped Matrix Pointwise
 
 
-private lemma map_conj_eq_self_of_mem {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (hg : g ∈ K) : K.map (MulAut.conj g).toMonoidHom = K := by
-  apply le_antisymm
-  · intro x hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨h, hh, hx⟩ := hx
-    rw [← hx]
-    change (MulAut.conj g) h ∈ K
-    rw [MulAut.conj_apply]
-    exact K.mul_mem (K.mul_mem hg hh) (K.inv_mem hg)
-  · intro h hh
-    rw [Subgroup.mem_map]
-    refine ⟨MulAut.conj g⁻¹ h, ?_, ?_⟩
-    · rw [MulAut.conj_apply]
-      exact K.mul_mem (K.mul_mem (K.inv_mem hg) hh) (by simpa using hg)
-    · change (MulAut.conj g) (MulAut.conj g⁻¹ h) = h
-      rw [MulAut.conj_apply, MulAut.conj_apply]
-      group
-
 private lemma sylow_conj_map {p : ℕ} {G : Type*} [Group G] {g : G} {P Q : Sylow p G}
     (h : g • P = Q) : (P : Subgroup G).map (MulAut.conj g).toMonoidHom = (Q : Subgroup G) := by
   have hsub : (Q : Subgroup G) = MulAut.conj g • (P : Subgroup G) := by
@@ -273,7 +254,7 @@ theorem e6FourCent_conj {J : Type} [Group J] [Finite J] (hJ : E6FourMark J)
         ι.range.map (MulAut.conj (g : ModGL Tag.E6 L)).toMonoidHom from
         (MonoidHom.map_range (MulAut.conj (g : ModGL Tag.E6 L)).toMonoidHom ι).symm]
     rw [hrange]
-    exact map_conj_eq_self_of_mem g.2
+    exact Quasithin.H13.L14411.map_conj_of_mem g.2
   · show A.map ((MulAut.conj (g : ModGL Tag.E6 L)).toMonoidHom.comp ι) = S.E
     rw [← Subgroup.map_map (K := A) (f := ι)
       (g := (MulAut.conj (g : ModGL Tag.E6 L)).toMonoidHom)]

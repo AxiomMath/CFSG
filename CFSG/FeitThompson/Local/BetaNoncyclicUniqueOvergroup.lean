@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Local.PlaneRankThreeCentralizerUniqueness
 import CFSG.FeitThompson.Local.MaximalPlaneDerivedNormalComplement
 import CFSG.FeitThompson.Local.MetacyclicOddGroupUniqueTorsionPlane
 import CFSG.FeitThompson.OddOrder.NontrivialPSubgroupProper
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 namespace CFSG.FeitThompson
 
@@ -18,10 +19,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup
 
 variable {G : Type*} [Group G] {p : ℕ} {R : Subgroup G}
-
-theorem ne_bot_of_not_isCyclic (hnc : ¬ IsCyclic ↥R) : R ≠ ⊥ := by
-  rintro rfl
-  exact hnc isCyclic_of_subsingleton
 
 theorem lt_top_of_not_isCyclic_of_mem_betaPrimes [Finite G] [IsSimpleGroup G]
     (hna : ¬ IsMulCommutative G) (hp : p ∈ betaPrimes G) (hRp : IsPGroup p ↥R)

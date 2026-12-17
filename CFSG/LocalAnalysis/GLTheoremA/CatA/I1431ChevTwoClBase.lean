@@ -15,40 +15,16 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (RkY)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem cl_fixSubgroup_conj_eq_centralizer {S : Type} [Group S] (x : S) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set S) := by
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem cl_primePower_card_two {q : TauCeti.PrimePower} (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  rw [TauCeti.PrimePower.card_def] at h
-  exact (Nat.Prime.pow_eq_iff Nat.prime_two).1 h
-
-theorem cl_center_eq_bot_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hn : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · obtain ⟨a, c, hac⟩ := hn
-    exact absurd ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top c)) a) hac
-
-theorem cl_card_psimple_dvd {S : Type} [Group S] [Finite S] (J : Subgroup S) :
-    Nat.card (PSimple 3 J) ∣ Nat.card J :=
-  (Subgroup.card_quotient_dvd_card (Subgroup.center (PQuot 3 J))).trans
-    (Subgroup.card_quotient_dvd_card (GLAPPrimeCore 3 ↥J))
-
 theorem three_pow_five_dvd_card_of_pumpup {S : Type} [Group S] [Finite S] {x : S} (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) (J : Subgroup S) (hJ : GLAPComponent 3 (fixSubgroup (MulAut.conj x)) J)
     (hT : catalogIs (PSimple 3 J) S9.isU4two) : 3 ^ 5 ∣ Nat.card S := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hJc : J ≤ Subgroup.centralizer ({x} : Set S) := by
-    rw [← cl_fixSubgroup_conj_eq_centralizer]
+    rw [← u42_fix_conj]
     exact hJ.1
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hcard : Nat.card (PSimple 3 J) = 25920 :=
-    CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two hT
+    CatB.U48.card_of_isU4two hT
   have hd1 : Nat.card (PQuot 3 J) ∣ Nat.card J := Subgroup.card_quotient_dvd_card _
   have hd2 : Nat.card (PSimple 3 J) ∣ Nat.card (PQuot 3 J) := Subgroup.card_quotient_dvd_card _
   have hJS : Nat.card J ∣ Nat.card S := Subgroup.card_subgroup_dvd_card J
@@ -130,7 +106,7 @@ theorem false_of_pumpup_of_inner {S : Type} [Group S] [Finite S] (hZ : Subgroup.
   obtain ⟨x, rfl⟩ := hinn
   have hx3 : x ^ 3 = 1 := by
     have h : MulAut.conj (x ^ 3) = 1 := by rw [map_pow]; exact hα3
-    exact CFSG.mulAutConj_injective_of_center_eq_bot hZ (h.trans (map_one _).symm)
+    exact conj_injective_of_center_bot hZ (h.trans (map_one _).symm)
   have hx1 : x ≠ 1 := fun h => hα1 (by rw [h, map_one])
   exact h5 (three_pow_five_dvd_card_of_pumpup hx3 hx1 J hJ hT)
 
@@ -138,7 +114,7 @@ theorem false_of_pumpup_of_card_le {S : Type} [Group S] [Finite S] {α : MulAut 
     (hP : U42Pumpup S α) (hS : Nat.card S ≤ 25920) : False := by
   obtain ⟨-, hα1, J, hJ, hT⟩ := hP
   have hcard : Nat.card (PSimple 3 J) = 25920 :=
-    CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two hT
+    CatB.U48.card_of_isU4two hT
   have hJ25 : 25920 ≤ Nat.card J := by
     rw [← hcard]
     exact Nat.le_of_dvd Nat.card_pos (cl_card_psimple_dvd J)
@@ -181,3 +157,12 @@ theorem false_of_local81 {Y : Type} [Group Y] [Finite Y] (hRk : RkY Y)
 end CFSG.LocalAnalysis.GLTheoremA.I1431C2
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1431c
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem lieSTwo_card_pSimple_dvd {S : Type} [Group S] [Finite S] (J : Subgroup S) :
+    Nat.card (PSimple 3 J) ∣ Nat.card S :=
+  (I1431C2.cl_card_psimple_dvd J).trans (Subgroup.card_subgroup_dvd_card J)
+
+end CFSG.LocalAnalysis.GLTheoremA.H1431c

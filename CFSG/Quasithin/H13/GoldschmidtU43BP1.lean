@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BA
 public import CFSG.Quasithin.H13.GoldschmidtU43BElemN
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,21 +12,6 @@ namespace CFSG.Quasithin.H13.U43
 open CFSG.Quasithin CFSG.Open CFSG.Quasithin.H13.A5.Orth CFSG.Quasithin.H13.A6
 
 variable {G : Type} [Group G]
-
-theorem conj_inv_mem_of_maps [Finite G] {S : Set G} {g : G} (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) :
-    ∀ x ∈ S, g⁻¹ * x * g ∈ S := by
-  classical
-  let φ : ↥S → ↥S := fun v => ⟨g * v * g⁻¹, h v v.2⟩
-  have hinj : Function.Injective φ := by
-    intro v v' hvv
-    have : g * (v : G) * g⁻¹ = g * (v' : G) * g⁻¹ := congrArg Subtype.val hvv
-    exact Subtype.ext (by simpa using this)
-  intro x hx
-  obtain ⟨v, hv⟩ := Finite.surjective_of_injective hinj ⟨x, hx⟩
-  have h1 : g * (v : G) * g⁻¹ = x := congrArg Subtype.val hv
-  have h2 : g⁻¹ * x * g = v := by rw [← h1]; group
-  rw [h2]
-  exact v.2
 
 namespace Swap
 
@@ -47,7 +34,7 @@ theorem mem_normalizer_Eg_of [Finite G] (s : Swap z t w) (ha : Good z t a) {g : 
     (hg : g ∈ Hz z) (hpres : ∀ x ∈ A0 s ha, g * x * g⁻¹ ∈ A0 s ha) :
     g ∈ Subgroup.normalizer (Eg z t w a : Set G) := by
   have hinv := conj_inv_mem_of_maps hpres
-  refine mem_normalizer_of_forward fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   rw [← s.centralizer_A0 ha] at hy ⊢
   refine ⟨mul_mem (mul_mem hg hy.1) ((Hz z).inv_mem hg), Subgroup.mem_centralizer_iff.mpr ?_⟩
   intro x hx

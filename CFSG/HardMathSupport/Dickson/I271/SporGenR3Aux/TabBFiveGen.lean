@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThShapeS
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ShapeWeak
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -112,16 +113,6 @@ section Invariance
 
 variable {Q : Type} [Group Q]
 
-theorem centralizer_zpowers_eq_singleton (c : Q) :
-    Subgroup.centralizer ((Subgroup.zpowers c : Subgroup Q) : Set Q) =
-      Subgroup.centralizer ({c} : Set Q) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-theorem centralizer_singleton_eq_of_zpowers_eq {c d : Q}
-    (h : Subgroup.zpowers c = Subgroup.zpowers d) :
-    Subgroup.centralizer ({c} : Set Q) = Subgroup.centralizer ({d} : Set Q) := by
-  rw [← centralizer_zpowers_eq_singleton, h, centralizer_zpowers_eq_singleton]
-
 theorem shapeRkAt'_of_zpowers_eq {p : ℕ} {Good Rk : ∀ (T : Type) [Group T], Prop} {k k' : Q}
     (hz : Subgroup.zpowers k = Subgroup.zpowers k') (h : ShapeRkAt' p Good Rk k) :
     ShapeRkAt' p Good Rk k' := by
@@ -153,7 +144,7 @@ theorem shapeRkAt'_of_simple_small_index_five {Good Rk : ∀ (T : Type) [Group T
     (hG : Good (PSimple 5 E)) (hR : Rk (PQuot 5 E)) : ShapeRkAt' 5 Good Rk t := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   set C := Subgroup.centralizer ({t} : Set Q) with hCdef
-  have hEZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hEZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_nonabelian hnab
   set E' : Subgroup ↥C := E.subgroupOf C with hE'def
   have eE : ↥E' ≃* ↥E := Subgroup.subgroupOfEquivOfLe hEC
   have : IsSimpleGroup ↥E' := eE.isSimpleGroup_congr.2 hs
@@ -186,7 +177,7 @@ theorem shapeRkAt'_of_simple_small_index_five {Good Rk : ∀ (T : Type) [Group T
     · exact h
   have hcore : GLAPPrimeCore 5 ↥E = ⊥ := by
     have := hs
-    exact glaPPrimeCore_eq_bot_of_simple Nat.prime_five h5
+    exact MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple Nat.prime_five h5
   have hcent : IsPGroup 5 ↥(C ⊓ Subgroup.centralizer (E : Set Q)) := by
     set Z : Subgroup Q := C ⊓ Subgroup.centralizer (E : Set Q) with hZdef
     have hZC : Z ≤ C := inf_le_left

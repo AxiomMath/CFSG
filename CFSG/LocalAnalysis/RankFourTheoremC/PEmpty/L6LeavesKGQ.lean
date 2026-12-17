@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGBasic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGAlt
 import CFSG.GH74.GLS.Balance.Bender.AuxSylow
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -40,18 +45,18 @@ theorem centralizer_inf_sup_eq_bot (c : KQCfg A p Kb Sb Bb Mb z) :
   set C : Subgroup A := centralizer (Kb : Set A) ⊓ X with hC
   have hXn : X ≤ normalizer (Kb : Set A) := sup_le_normalizer c
   have hXC : X ≤ normalizer (C : Set A) := fun x hx =>
-    mem_normalizer_inf' (mem_normalizer_centralizer' (hXn hx)) (Subgroup.le_normalizer hx)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_centralizer_of_mem_normalizer (hXn hx)) (Subgroup.le_normalizer hx)
   have hBX : Bb ≤ normalizer (X : Set A) := fun b hb =>
-    mem_normalizer_sup' (c.B_le_K hb) (c.B_le_S hb)
+    mem_normalizer_sup_of_mem (c.B_le_K hb) (c.B_le_S hb)
   have hBC : Bb ≤ normalizer (C : Set A) := fun b hb =>
-    mem_normalizer_inf' (mem_normalizer_centralizer' (c.B_le_K hb)) (hBX hb)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_centralizer_of_mem_normalizer (c.B_le_K hb)) (hBX hb)
   have hSC : Sb ≤ normalizer (C : Set A) := fun s hs => hXC (Subgroup.mem_sup_right hs)
   have hC2 : IsPGroup 2 C := by
     intro g
-    obtain ⟨s, hs, k, hk, hgsk⟩ := exists_mul_of_le_normalizer c.S_le_K g.2.2
+    obtain ⟨s, hs, k, hk, hgsk⟩ := chevTools_mem_sup_eq_mul c.S_le_K g.2.2
     obtain ⟨a, ha⟩ := c.S_two ⟨s, hs⟩
     have hsa : s ^ (2 ^ a) = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨k', hk', hm⟩ := pow_mul_mem (c.S_le_K hs) hk (2 ^ a)
+    obtain ⟨k', hk', hm⟩ := pow_mul_mem_of_normalizes (c.S_le_K hs) hk (2 ^ a)
     have hpowK : (g : A) ^ (2 ^ a) ∈ Kb := by
       rw [hgsk, hm, hsa, one_mul]
       exact hk'
@@ -61,9 +66,9 @@ theorem centralizer_inf_sup_eq_bot (c : KQCfg A p Kb Sb Bb Mb z) :
     exact ⟨a, Subtype.ext (by simpa using h1)⟩
   have hCS : C ≤ Sb := by
     have hT2 : IsPGroup 2 (Sb ⊔ C : Subgroup A) :=
-      CFSG.GH74.GLS.Balance.isPGroup_sup_of_le_normalizer c.S_two hC2 hSC
+      r889_isPGroup_sup c.S_two hC2 hSC
     have hBT : Bb ≤ normalizer ((Sb ⊔ C : Subgroup A) : Set A) := fun b hb =>
-      mem_normalizer_sup' (c.B_le_S hb) (hBC hb)
+      mem_normalizer_sup_of_mem (c.B_le_S hb) (hBC hb)
     have := c.max_S (Sb ⊔ C) hT2 hBT le_sup_left
     exact le_sup_right.trans this.le
   by_contra hne
@@ -131,7 +136,7 @@ theorem exists_B1 (c : KQCfg A p Kb Sb Bb Mb z) (hAut : KFactAutAltOrder) {n : �
 theorem centralizes_X (c : KQCfg A p Kb Sb Bb Mb z) {b : A} (hb : b ∈ Bb)
     (hbK : ∀ k ∈ Kb, b * k = k * b) : ∀ x ∈ Kb ⊔ Sb, b * x = x * b := by
   intro x hx
-  obtain ⟨s, hs, k, hk, rfl⟩ := exists_mul_of_le_normalizer c.S_le_K hx
+  obtain ⟨s, hs, k, hk, rfl⟩ := chevTools_mem_sup_eq_mul c.S_le_K hx
   have hbs : b * s = s * b := by
     set d : A := b * s * b⁻¹ * s⁻¹ with hd
     have hbsS : b * s * b⁻¹ ∈ Sb := (mem_normalizer_iff.mp (c.B_le_S hb) s).mp hs
@@ -165,7 +170,7 @@ theorem B_eq_sup (c : KQCfg A p Kb Sb Bb Mb z) {b : A} (hb : b ∈ Bb) (hb1 : b 
   have hzp : z ^ p = 1 := by
     have := pow_orderOf_eq_one z
     rwa [c.z_order] at this
-  have hbp : b ^ p = 1 := (SU1.isElemAbelian_iff.mp c.B_elem).2 b hb
+  have hbp : b ^ p = 1 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp c.B_elem).2 b hb
   have hnot : b ∉ zpowers z := by
     intro hmem
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hmem

@@ -119,7 +119,7 @@ theorem odd_omega_field_oddLieCentralQuotient {K : Type} [Field K] [Finite K] {d
   let eL := L.equivMapOfInjective Φ.toMonoidHom Φ.injective
   let eTot := ((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eZ).trans
     (QuotientGroup.congr _ _ (commutatorEquiv Θ) (Subgroup.map_center_eq (commutatorEquiv Θ)))
-  exact ⟨τ', n', f / 2, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hlie⟩
+  exact ⟨τ', n', f / 2, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm hlie⟩
 
 theorem oddOmegaOddFieldInput_holds : OddOmegaOddFieldInput := by
   intro n K _ _ p f hp hp2 hK hadm g hσ2 hσ hord L hL

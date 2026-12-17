@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Chev3Exc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Chev3Aut
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -91,7 +92,7 @@ theorem false_of_cover_setup {L : Subgroup X} {x : X} (h : T29Setup X L x)
   have hGA : CFSG.Open.GriessAllModelsStatement :=
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hcover : CFSG.RankThree.PartTwo.Sec4.Census.IsThreeCenterCover ↥L (CFSGIndex.lie d).Group :=
-    ⟨CFSG.HardMathSupport.Timmesfeld.Tables.T1b.isQuasisimple_of_open' h.comp.2.2, hdvd, ⟨e⟩⟩
+    ⟨Quasithin.B1Red.isQuasisimple_of_open h.comp.2.2, hdvd, ⟨e⟩⟩
   have hidx : TripleCoverLieIndex d.1 :=
     CFSG.RankThree.PartTwo.Sec4.Census.tripleCoverLie_of_griess
       CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds d ↥L hcover
@@ -117,20 +118,20 @@ theorem false_of_cover_setup {L : Subgroup X} {x : X} (h : T29Setup X L x)
       CFSG.Blueprint.LieModel (↥L ⧸ center ↥L) t n r f := by
     rcases char3_tripleCoverLieIndex hd hidx with ⟨q, hq, hqc⟩ | ⟨q, hq, hqc⟩ | ⟨q, hq, hqc⟩
     · subst hq
-      obtain ⟨hp, he⟩ := primePower_card_three hqc
+      obtain ⟨hp, he⟩ := primePower_eq_three hqc
       have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv e
       rw [hp, he] at hm
       exact ⟨.PSU, 4, 3, 1, Or.inr (Or.inr (Or.inr ⟨rfl, rfl, rfl, rfl⟩)),
         Or.inl ⟨by decide, hm⟩⟩
     · subst hq
-      obtain ⟨hp, he⟩ := primePower_card_three hqc
+      obtain ⟨hp, he⟩ := primePower_eq_three hqc
       have hm := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 q hv
         (by rw [hp]; norm_num) le_rfl e
       rw [hp, he] at hm
       exact ⟨.POmegaOdd, 3, 3, 1, Or.inr (Or.inl ⟨rfl, rfl, rfl, rfl⟩),
         Or.inl ⟨by decide, hm⟩⟩
     · subst hq
-      obtain ⟨hp, he⟩ := primePower_card_three hqc
+      obtain ⟨hp, he⟩ := primePower_eq_three hqc
       have hU := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.untwistedChevalleyModel_of_bridge
         CFSG.TauCetiBridge.Even.chevalleyBridgesAll.g2 e
       have hU' : CFSG.Blueprint.UntwistedChevalleyModel (↥L ⧸ center ↥L) .G2 (3 ^ 1) := by

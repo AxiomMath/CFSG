@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zMDec
 public import CFSG.Quasithin.EmptyFaithful.S146zMComp
 public import CFSG.Quasithin.EmptyFaithful.S146zMSolv
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -29,40 +31,6 @@ theorem zm_isElemAbelian_subgroupOf {p : ℕ} {X E : Subgroup G} (hEX : E ≤ X)
     exact this
   · apply Subtype.ext
     exact hE.2 _ (Subgroup.mem_subgroupOf.mp hx)
-
-theorem isSolvable_sup_of_normalizes {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G))
-    (hA : Group.IsSolvable ↥A) (hB : Group.IsSolvable ↥B) : Group.IsSolvable ↥(A ⊔ B) := by
-  set Y := A ⊔ B with hY
-  have hBY : B ≤ Y := le_sup_right
-  have hAY : A ≤ Y := le_sup_left
-  have hYn : Y ≤ Subgroup.normalizer (B : Set G) := sup_le hAB Subgroup.le_normalizer
-  have hBn : (B.subgroupOf Y).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hBY).mpr hYn
-  have hBs : Group.IsSolvable ↥(B.subgroupOf Y) :=
-    Group.isSolvable_of_surjective (f := (Subgroup.subgroupOfEquivOfLe hBY).symm.toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hBY).symm.surjective
-  have hmul : (↑(A ⊔ B) : Set G) = ↑A * ↑B := Subgroup.coe_mul_of_left_le_normalizer_right A B hAB
-  let ψ : ↥A →* ↥Y ⧸ B.subgroupOf Y :=
-    (QuotientGroup.mk' (B.subgroupOf Y)).comp (Subgroup.inclusion hAY)
-  have hψ : Function.Surjective ψ := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H y =>
-      have hy : (y : G) ∈ (↑(A ⊔ B) : Set G) := y.2
-      rw [hmul] at hy
-      obtain ⟨a, ha, b, hb, hab⟩ := hy
-      refine ⟨⟨a, ha⟩, ?_⟩
-      show (QuotientGroup.mk (Subgroup.inclusion hAY ⟨a, ha⟩) : ↥Y ⧸ B.subgroupOf Y) = QuotientGroup.mk y
-      rw [QuotientGroup.eq]
-      refine Subgroup.mem_subgroupOf.mpr ?_
-      show ((Subgroup.inclusion hAY ⟨a, ha⟩ : ↥Y) : G)⁻¹ * (y : G) ∈ B
-      have : ((Subgroup.inclusion hAY ⟨a, ha⟩ : ↥Y) : G)⁻¹ * (y : G) = b := by
-        show a⁻¹ * (y : G) = b
-        rw [← hab]; group
-      rw [this]
-      exact hb
-  have hqs : Group.IsSolvable (↥Y ⧸ B.subgroupOf Y) := Group.isSolvable_of_surjective hψ
-  exact Group.isSolvable_of_ker_le_range (B.subgroupOf Y).subtype (QuotientGroup.mk' (B.subgroupOf Y))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 end Aux
 
@@ -138,7 +106,7 @@ theorem input14614SolDec_of_list (h36 : A36ForSQTK)
   have hr3X : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) ≤ 2 :=
     (CFSG.SectionRank.isStronglyQuasithin_iff.mp hSQ) 3 Nat.prime_three (by norm_num)
   have hr3 : CFSG.Open.pRank 3 (⊤ : Subgroup (↥X ⧸ R)) ≤ 2 := by
-    rw [CFSG.SectionRank.pRank_quotient_two_group R hRp Nat.prime_three (by norm_num)]
+    rw [H13.Ch4.CentK.pRank_quotient_two_top R hRp Nat.prime_three (by norm_num)]
     exact hr3X
   set K : Subgroup G := oTwoUpper H with hKdef
   have hKH : K ≤ H := oTwoUpper_le H

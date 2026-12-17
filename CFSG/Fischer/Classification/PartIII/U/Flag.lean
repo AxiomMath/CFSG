@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.PartIII.R3.Chart
 public import CFSG.Fischer.Classification.Uniqueness.Cover
 public import CFSG.Fischer.Classification.Basic.Local
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -110,10 +111,6 @@ theorem localClass_localClass_comm (d f : X) :
   simp only [mem_localClass]
   tauto
 
-theorem mem_localClass_symm {d f : X} (hd : d ∈ E) (h : f ∈ LocalClass E d) :
-    d ∈ LocalClass E f :=
-  ⟨hd, h.2.1.symm, h.2.2.symm⟩
-
 theorem image_muSet_inter {ι : X → Y} {d x f : X} (hι : IsChart ι (LocalClass E d) F)
     (hf : f ∈ muSet E d x) :
     ι '' muSet E d x ∩ LocalClass F (ι f) =
@@ -143,8 +140,8 @@ theorem exists_chart_inter {x f : G} (hx : x ∈ D) (hxd : x * d ≠ d * x)
       c '' (LocalClass (LocalClass D d) f ∩ LocalClass D x) = muSet F p q := by
   have hfd : f ∈ LocalClass D d := hf.1
   have hfD : f ∈ D := hfd.1
-  have hdf : d ∈ LocalClass D f := mem_localClass_symm hd hfd
-  have hxf : x ∈ LocalClass D f := mem_localClass_symm hx hf.2
+  have hdf : d ∈ LocalClass D f := LocalR3.mem_localClass_symm hd hfd
+  have hxf : x ∈ LocalClass D f := LocalR3.mem_localClass_symm hx hf.2
   obtain ⟨φ₀, hφ₀⟩ := exists_localQuotientEquiv_of_mem hP hd hfD φ hφ
   have hι₀ := isChart_of_localQuotientEquiv hP (Pair.starImage_injective_of_simple hP hZ hS hfD)
     φ₀ hφ₀
@@ -207,7 +204,7 @@ theorem exists_image_conj {G : Type} [Group G] {D : Set G} (hP : Pair G D) {d : 
       (fun s => h * s * h⁻¹) '' ((φ ∘ lqMap D d) '' muSet D d x) =
         (φ ∘ lqMap D d) '' muSet D d x' := by
   obtain ⟨⟨g, hg⟩, hgh⟩ := QuotientGroup.mk_surjective (φ.symm h)
-  have hgd : g * d = d * g := commute_of_mem_localGroup' hg
+  have hgd : g * d = d * g := mul_eq_of_mem_localGroup hg
   have hd' : g * d * g⁻¹ = d := by rw [hgd, mul_inv_cancel_right]
   have hφg : φ (lqMap D d g) = h := by
     rw [lqMap_of_mem_localGroup hg, hgh, MulEquiv.apply_symm_apply]
@@ -244,9 +241,9 @@ theorem muSet_eq_of_inter_eq {x x' f : G} (hx : x ∈ D) (hxd : x * d ≠ d * x)
     φ hφ
   have hfd : f ∈ LocalClass D d := hf.1
   have hfD : f ∈ D := hfd.1
-  have hdf : d ∈ LocalClass D f := mem_localClass_symm hd hfd
-  have hxf : x ∈ LocalClass D f := mem_localClass_symm hx hf.2
-  have hx'f : x' ∈ LocalClass D f := mem_localClass_symm hx' hf'.2
+  have hdf : d ∈ LocalClass D f := LocalR3.mem_localClass_symm hd hfd
+  have hxf : x ∈ LocalClass D f := LocalR3.mem_localClass_symm hx hf.2
+  have hx'f : x' ∈ LocalClass D f := LocalR3.mem_localClass_symm hx' hf'.2
   have hsub : ∀ y, LocalClass (LocalClass D d) f ∩ LocalClass D y ⊆ LocalClass D d :=
     fun y => Set.inter_subset_left.trans (localClass_subset _ _)
   rw [image_muSet_inter hι hf, image_muSet_inter hι hf'] at h

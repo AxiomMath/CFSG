@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFiftyFiveStep
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.UC2TenNine
 public import CFSG.GH74.AS16.Notation1641
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -158,7 +160,7 @@ theorem seventeen_fiftyfive_stepA_core (D : Data G) (h109 : Inputs1719.UC2_10_9 
   have hT2 : IsPGroup 2 D.T := D.sylowM.isPGroup
   have hSyl : CFSG.QuasithinUnique.IsSylowTwoOf (L ⊓ D.T) L := by
     have hM' : CFSG.QuasithinUnique.IsSylowTwoOf D.T D.M :=
-      CFSG.GH74.AS16.isSylowTwoOf_iff.2 D.sylowM
+      GH74.GLS.Bg.Iii2.isSylowTwoOf_iff'.2 D.sylowM
     have := CFSG.Quasithin.A4.isSylowTwoOf_inf_normal hM' hLM hML
     rwa [inf_comm] at this
   obtain ⟨a, haL, hX'T⟩ : ∃ a ∈ L, X.map (MulAut.conj a).toMonoidHom ≤
@@ -175,7 +177,7 @@ theorem seventeen_fiftyfive_stepA_core (D : Data G) (h109 : Inputs1719.UC2_10_9 
       Subgroup.card_map_of_injective (MulAut.conj a).injective, hXcard]
   have hInU' : UC6.InU D.M X' :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.inU_iff_mem_uniqueSet.2
-      (CFSG.LocalAnalysis.UniquenessCase.PartTwo.conj_mem_uniqueSet
+      (UC22.uc22s13a_conj_mem_uniqueSet
         (CFSG.LocalAnalysis.UniquenessCase.PartTwo.inU_iff_mem_uniqueSet.1 hInU) (hLM haL))
   have hr2 : r ≠ 2 := by
     intro h2

@@ -73,7 +73,7 @@ theorem seitzFourOuter_psu_of_model (hM : SeitzFourUOuterModel) :
   have hA : IsElemAbelian 2 A := hE.map _
   have hA4 : Nat.card A = 4 := by
     rw [Subgroup.card_map_of_injective
-      (Subgroup.conjNormal_injective_of_centralizer_eq_bot hC), h4]
+      (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
   set A' := A.map (MulAut.congr ψ).toMonoidHom with hA'def
   have hA' : IsElemAbelian 2 A' := hA.map _
   have hA'4 : Nat.card A' = 4 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec717RepInputs
 public import CFSG.RankThree.GF2n.Stroth80.Sec717RepLinAlg
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -51,7 +53,7 @@ theorem opm_inv_of_sq {g : E ≃ₗ[K] E} (hg : ∀ v, opm g (opm g v) = 0) (v :
     rw [map_sub, e2, opm_apply]
     abel
   have h2 : g⁻¹ v = v - opm g v := by
-    rw [← h1, linearEquiv_inv_apply_apply]
+    rw [← h1, ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply']
     rw [h1]
   rw [opm_apply, h2]
   abel

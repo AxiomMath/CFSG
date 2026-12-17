@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf24RedAE5
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -73,7 +75,7 @@ theorem e18_9Q8_of' (h6 : E18_6Q8) (h7 : E18_7Q8) (h4 : E18_4CQ8) (hred : E189Re
     have := hz.conj h⁻¹
     simpa [ht] using this
   have hzt' : z * t = t * z := hzt
-  have ha2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt'
+  have ha2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt'
   have ha1 : z * t ≠ 1 := by
     intro h1
     apply htz
@@ -87,7 +89,7 @@ theorem e18_9Q8_of' (h6 : E18_6Q8) (h7 : E18_7Q8) (h4 : E18_4CQ8) (hred : E189Re
   have htH : t ∈ H := hzH (Subgroup.mem_centralizer_singleton_iff.mpr hzt'.symm)
   by_cases hnorm : conjSub t K = K
   ·
-    rcases e189_caseA hΩ hK hJ hz hJt htz hzt' hnorm with ⟨g, hg⟩ | hperp
+    rcases TwinThmE.e189_caseA hΩ hK hJ hz hJt htz hzt' hnorm with ⟨g, hg⟩ | hperp
     · have e : g * t * g⁻¹ = (g * h⁻¹) * z * (g * h⁻¹)⁻¹ := by rw [ht]; group
       rw [← hg, e]
       exact fixesUniqueCoset_conj hzfix _
@@ -108,7 +110,7 @@ theorem e18_9Q8_of' (h6 : E18_6Q8) (h7 : E18_7Q8) (h4 : E18_4CQ8) (hred : E189Re
     have hJ't : IsUniqueInvolution (conjSub k K) t := by
       have := hz.conj k
       rwa [hkt] at this
-    have hHn : Nat.card H < Nat.card G := natCard_lt_of_ne_top c.proper
+    have hHn : Nat.card H < Nat.card G := card_lt_of_ne_top c.proper
     have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
       aEmpty_forall_of_transitive hΩ.conjInvariant (e18_3Q8 G Ω K S R W H c) c.stand.aEmpty
     have hconclG : E189ConclG Ω K H z t ∨ FixesUniqueCoset (z * t) H := by

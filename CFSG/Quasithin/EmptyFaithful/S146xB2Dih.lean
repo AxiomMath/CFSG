@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B6Aut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinPGL
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -36,7 +37,7 @@ theorem card_le_two_of_normal_exp_two_of_injective_dihedral {Y : Type*} [Group Y
     have : 16 ≤ E.index * Nat.card E := hmul ▸ h16
     nlinarith
   have : NeZero (2 ^ k) := ⟨pow_ne_zero k two_ne_zero⟩
-  have h4 := CFSG.QuasithinUnique.Setup.Family.dihedral_elemAbelian_card_le_four (E.map e.toMonoidHom)
+  have h4 := card_le_four_of_dihedral (E.map e.toMonoidHom)
     (by
       rintro _ ⟨x, hx, rfl⟩
       rw [← map_mul, ← pow_two, hE x hx, map_one])
@@ -76,10 +77,10 @@ theorem relIndex_inf_centralizer_le_two {X : Type} [Group X] [Finite X] {J T₀ 
     (W ⊓ Subgroup.centralizer (J : Set X)).relIndex W ≤ 2 := by
   classical
   have hDcard : Nat.card (autOn T₀ J) = (T₀ ⊓ Subgroup.centralizer (J : Set X)).relIndex T₀ :=
-    card_autOn_eq_relIndex hJ
+    AutOn.card_autOn_eq_relIndex hJ
   have hEcard : Nat.card (autOn W J) = (W ⊓ Subgroup.centralizer (J : Set X)).relIndex W :=
-    card_autOn_eq_relIndex (hWT.trans hJ)
-  have hED : autOn W J ≤ autOn T₀ J := autOn_le_autOn_of_le hWT
+    AutOn.card_autOn_eq_relIndex (hWT.trans hJ)
+  have hED : autOn W J ≤ autOn T₀ J := AutOn.autOn_mono hWT
   have hcl : ∀ d ∈ autOn T₀ J, ∀ x ∈ autOn W J, d * x * d⁻¹ ∈ autOn W J := by
     intro d hd x hx
     obtain ⟨t, htT, htN, rfl⟩ := mem_autOn_iff_indAut.mp hd

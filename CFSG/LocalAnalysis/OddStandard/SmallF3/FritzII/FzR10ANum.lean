@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10AVee
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10AElt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10AMat
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -45,15 +46,12 @@ private theorem fzrAux_vAct_lt (Mt Ms Ml : Mat) {v q : ℕ} (hq : q < 64) :
   unfold vAct
   split_ifs <;> first | exact fzr_a_ap_lt _ _ | exact hq
 
-private theorem fzrAux_xor_lt_eight {v w : ℕ} (hv : v < 8) (hw : w < 8) : v ^^^ w < 8 := by
-  simpa using Nat.xor_lt_two_pow (n := 3) hv hw
-
 theorem fzr_a_emA_lt (Mt Ms Ml : Mat) {x y : ℕ} (_hx : x < 512) (_hy : y < 512) :
     emA Mt Ms Ml x y < 512 := by
-  have h1 : addP (x % 64) (vAct Mt Ms Ml (x / 64 % 8) (y % 64)) < 64 := fzr_a_addP_lt _ _
+  have h1 : addP (x % 64) (vAct Mt Ms Ml (x / 64 % 8) (y % 64)) < 64 := fzrAux_addP_lt _ _
   have h2 : x / 64 % 8 < 8 := Nat.mod_lt _ (by norm_num)
   have h3 : y / 64 % 8 < 8 := Nat.mod_lt _ (by norm_num)
-  have h4 : (x / 64 % 8) ^^^ (y / 64 % 8) < 8 := fzrAux_xor_lt_eight h2 h3
+  have h4 : (x / 64 % 8) ^^^ (y / 64 % 8) < 8 := xor_lt8 h2 h3
   rw [show emA Mt Ms Ml x y = addP (x % 64) (vAct Mt Ms Ml (x / 64 % 8) (y % 64))
       + 64 * ((x / 64 % 8) ^^^ (y / 64 % 8)) from rfl]
   omega
@@ -83,8 +81,8 @@ private theorem fzrAux_mu_mul (S : FzR10ASet t tau lam rho Z E W Q R T P a b)
   set A : ℕ := addP p c with hA
   set B : ℕ := v ^^^ w with hB
   have hc_lt : c < 64 := by rw [hc]; exact fzrAux_vAct_lt Mt Ms Ml hq
-  have hA_lt : A < 64 := by rw [hA]; exact fzr_a_addP_lt p c
-  have hB_lt : B < 8 := by rw [hB]; exact fzrAux_xor_lt_eight hv hw
+  have hA_lt : A < 64 := by rw [hA]; exact fzrAux_addP_lt p c
+  have hB_lt : B < 8 := by rw [hB]; exact xor_lt8 hv hw
   have hmod : (A + 64 * B) % 64 = A := by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hA_lt]
   have hdiv : (A + 64 * B) / 64 % 8 = B := by
@@ -150,7 +148,7 @@ theorem fzrAMu_inj (S : FzR10ASet t tau lam rho Z E W Q R T P a b) (htP : t ∉ 
     rw [← hVmm, ← hwinv]
     exact hVP
   have hxor0 : (n / 64 % 8) ^^^ (m / 64 % 8) = 0 :=
-    fzr_a_V_mem_P S htP (fzrAux_xor_lt_eight hv hw) hxorP
+    fzr_a_V_mem_P S htP (xor_lt8 hv hw) hxorP
   have hvw : n / 64 % 8 = m / 64 % 8 := xor_eq_zero_iff.mp hxor0
   have hE : fzrAElt a b (n % 64) = fzrAElt a b (m % 64) := by
     have h' : fzrAElt a b (n % 64) * fzrAV t tau lam (m / 64 % 8)

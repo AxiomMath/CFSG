@@ -22,8 +22,7 @@ import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
 import CFSG.LocalAnalysis.GLTheoremB.UniqInputs
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
 
 public section
 
@@ -34,11 +33,6 @@ open Matrix Subgroup CFSG.GH74.KGroups.L3Eps CFSG.LocalAnalysis.ComponentInitial
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem mul_conj_mul_inv_Y (α : MulAut (projectiveSL 3 F)) (y : projectiveSL 3 F) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem inn_normal_Y :
     (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).range.Normal :=
@@ -109,7 +103,7 @@ theorem mul_mem_of_not_mem_lin [Finite F] (hσ : ∀ σ : F ≃+* F, σ = 1)
 theorem eA_sq_ne_one (h2 : (2 : F) ≠ 0) : eA F ^ 2 ≠ 1 := by
   rw [eA, ← map_pow, ← map_pow]
   intro h1
-  have := conj_injective_Y (h1.trans (map_one _).symm)
+  have := ComponentClassification.RankTwoL3Even.conj_injective_projectiveSL (h1.trans (map_one _).symm)
   rw [eSL_sq] at this
   exact tInv_ne_one h2 (by rw [tInv, this])
 
@@ -176,7 +170,7 @@ theorem eA_sq_eq_conj_tInv : eA F ^ 2 = MulAut.conj (tInv : projectiveSL 3 F) :=
 
 theorem fix_tInv_of_comm {g : MulAut (projectiveSL 3 F)} (hg : g * eA F ^ 2 = eA F ^ 2 * g) :
     g (tInv : projectiveSL 3 F) = tInv := by
-  apply conj_injective_Y
+  apply ComponentClassification.RankTwoL3Even.conj_injective_projectiveSL
   rw [← mul_conj_mul_inv_Y, ← eA_sq_eq_conj_tInv, hg, mul_inv_cancel_right]
 
 theorem commutator_blockSub [Finite F] (h4 : 4 ≤ Nat.card F) :

@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.Walter.AStar.Components
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -20,18 +21,6 @@ universe u
 section Perfect
 
 variable {G : Type*} [Group G]
-
-private theorem commutatorElement_mul_left_of_commute {a c y : G} (h : Commute c y) :
-    ⁅a * c, y⁆ = ⁅a, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * c * y * (c⁻¹ * a⁻¹) * y⁻¹ = a * (c * y * c⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = a * y * a⁻¹ * y⁻¹ := by rw [h.eq, mul_inv_cancel_right]
-
-private theorem commutatorElement_mul_right_of_commute {x b d : G} (h : Commute d x) :
-    ⁅x, b * d⁆ = ⁅x, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc x * (b * d) * x⁻¹ * (d⁻¹ * b⁻¹) = x * b * (d * x⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = x * b * x⁻¹ * b⁻¹ := by rw [h.inv_right.eq, mul_inv_cancel_right]
 
 private theorem le_of_isPerfect_of_forall_eq_mul {P M : Subgroup G} (hP : Group.IsPerfect P)
     (h : ∀ x ∈ P, ∃ m ∈ M, ∃ z ∈ P ⊓ Subgroup.centralizer (P : Set G), x = m * z) :
@@ -74,9 +63,6 @@ private theorem eq_bot_of_isPerfect_of_le_of_isNilpotent {P Q : Subgroup G} (hP 
     exact Group.nilpotent_of_surjective (Subgroup.subgroupOfEquivOfLe hPQ).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hPQ).surjective
   exact Group.IsPerfect.not_isNilpotent P this
-
-private theorem normal_of_isNormalIn_top {K : Subgroup G} (h : IsNormalIn K ⊤) : K.Normal :=
-  ⟨fun k hk g => h.2 g trivial k hk⟩
 
 end Perfect
 
@@ -140,7 +126,7 @@ theorem le_componentLayerOf_top_of_odd_index {X : Type u} [Group X] [Finite X]
     have hnil : Group.IsNilpotent
         ((_root_.CFSG.fittingSubgroupOf (⊤ : Subgroup (X ⧸ O))).map ρ) := by
       have : Group.IsNilpotent (_root_.CFSG.fittingSubgroupOf (⊤ : Subgroup (X ⧸ O))) :=
-        fittingSubgroupOf_isNilpotent ⊤
+        OddStandard.HigherRank.YamadaG23.litFit_nilpotent ⊤
       exact Group.nilpotent_of_surjective (ρ.subgroupMap _) (ρ.subgroupMap_surjective _)
     have hperf : Group.IsPerfect ((N.map q).map ρ) := by
       have : Group.IsPerfect (N.map q) := hNqperf
@@ -174,7 +160,7 @@ theorem le_componentLayerOf_top_of_odd_index {X : Type u} [Group X] [Finite X]
       refine ⟨LocalCores.isQuasisimple_of_mulEquiv
         (Subgroup.equivMapOfInjective _ _ M.subtype_injective) hKq, ?_⟩
       have hMsub : M.IsSubnormal :=
-        hNn.isSubnormal.inf ((isSubnormal_of_isComponentOf hL).comap q)
+        hNn.isSubnormal.inf ((GorensteinWalter.isSubnormal_of_isComponentOf_top_local hL).comap q)
       have hc : (commutator M).Normal := inferInstance
       exact hc.isSubnormal.trans' hMsub
     have hKE : K ≤ componentLayerOf (⊤ : Subgroup X) :=
@@ -217,7 +203,7 @@ theorem le_componentLayerOf_of_isAStar {G : Type u} [Group G] [Finite G] {B P : 
     exact Subgroup.mem_centralizer_iff.mp (hPF (Subgroup.mem_subgroupOf.mp hx)) (y : G)
       (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
   have h := le_componentLayerOf_top_of_odd_index hB.2.1 hP' hP'F
-  rw [← componentLayerOf_subgroup_top_eq B]
+  rw [← GorensteinWalter.componentLayer_top_map_eq_componentLayerOf_early B]
   intro x hx
   exact Subgroup.mem_map.mpr ⟨⟨x, hPB hx⟩, h (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 

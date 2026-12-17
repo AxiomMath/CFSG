@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualStepA
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualFixed
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_twoPower_centralizer_moving (hK : Nat.card K = 2)
     have hwx : x w = w := by
       have e1 : x w = x (x w) := by
         have := eq_neg_of_add_eq_zero_left hy
-        rwa [neg_eq_of_add_eq_zero_right (res_add_self K (x (x w)))] at this
+        rwa [neg_eq_of_add_eq_zero_right (vec_add_self K (x (x w)))] at this
       have e2 : x (x w) = w := by
         have := congrArg x e1
         rw [res_x_cube hx] at this

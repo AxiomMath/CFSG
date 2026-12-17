@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84AuxQuot
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84AuxGroupB
 public import CFSG.LocalAnalysis.GLTheoremB.LayerTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,27 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 variable {Y : Type} [Group Y] [Finite Y] {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} [Fact p.Prime]
 
 section Helpers
-
-theorem normalizer_le_normalizer_centralizer' {Q : Type*} [Group Q] (A : Subgroup Q) :
-    Subgroup.normalizer (A : Set Q) ≤ Subgroup.normalizer (Subgroup.centralizer (A : Set Q) : Set Q) := by
-  intro g hg
-  have key : ∀ g ∈ Subgroup.normalizer (A : Set Q), ∀ x ∈ Subgroup.centralizer (A : Set Q),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (A : Set Q) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    have h1 : g⁻¹ * a * g ∈ A := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) a).1 ha
-      simpa using this
-    have h2 := (Subgroup.mem_centralizer_iff.1 hx) _ h1
-    calc a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [← h2]
-      _ = g * x * g⁻¹ * a := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 theorem map_eq_of_map_le {Q : Type*} [Group Q] {Γ : Type*} [Group Γ] (σ : Γ →* MulAut Q)
     (A : Subgroup Q) (h : ∀ γ, A.map (σ γ).toMonoidHom ≤ A) : ∀ γ, A.map (σ γ).toMonoidHom = A := by
@@ -122,7 +102,7 @@ theorem key_centralizer_eq_bot (hΓ : IsPGroup p Γ) (ρ : Γ →* MulAut Y) (hY
     have h1 : y ∈ Subgroup.normalizer (Ybar Y : Set (Qt Y)) := by
       rw [Subgroup.normalizer_eq_top_iff.2 hNY]; exact Subgroup.mem_top y
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨h1, normalizer_le_normalizer_centralizer' Lb (hYN hy)⟩
+      ⟨h1, normalizer_le_centralizer_normalizer Lb (hYN hy)⟩
   have hKn : (K.subgroupOf (preimQ (Ybar Y))).Normal := normal_subgroupOf_preimQ hKbY hKbn
   have hLbinv : ∀ γ, Lb.map (qAct ρ γ).toMonoidHom = Lb :=
     map_eq_of_map_le (qAct ρ) Lb (map_iSup_of_mem (qAct ρ) ℒ hst)

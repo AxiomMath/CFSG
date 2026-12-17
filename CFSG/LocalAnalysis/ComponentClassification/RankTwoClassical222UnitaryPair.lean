@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222UnitaryDelta
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUTypes
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUnitary
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -285,7 +286,7 @@ theorem adjM_one_add_zY [CharP K 2] (hσ : ∀ x, σ (σ x) = x) (j : Fin ℓ) (
   rw [e1]
   simp only [Matrix.add_mul, Matrix.mul_add, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.mul_assoc, hPP, hPD, hDP, hDD, smul_zero, Matrix.mul_zero, add_zero]
-  have h2 : unitGram K ℓ r * P + unitGram K ℓ r * P = 0 := matrix_add_self _
+  have h2 : unitGram K ℓ r * P + unitGram K ℓ r * P = 0 := matrix_add_self_wedge _
   have h3 : (c + σ c + σ t * t) • (unitGram K ℓ r * D) = 0 := by
     rw [htc, CharTwo.add_self_eq_zero, zero_smul]
   calc _ = unitGram K ℓ r + (unitGram K ℓ r * P + unitGram K ℓ r * P) +
@@ -343,7 +344,7 @@ theorem pairOrbitFree_unitary : PairOrbitFree .unitary := by
       · exact Subtype.ext h
     have h2two : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
     have hσz1 : σ z ≠ 1 := fun h => hz1 (by rw [← hσ z, h, map_one])
-    have hzσz : z ≠ σ z := fun h => mul_self_ne_one_of_ne_one hz1 (by
+    have hzσz : z ≠ σ z := fun h => mul_self_ne_one hz1 (by
       have h2 := hz'
       rw [← h] at h2
       exact h2)
@@ -518,7 +519,7 @@ theorem pairOrbitFree_unitary : PairOrbitFree .unitary := by
           have h := det_unipGL hD2 (1 : K)
           rwa [coe_unipGL, one_smul] at h
         rw [Matrix.det_mul] at hdsq
-        exact eq_one_of_sq_eq_one_of_charTwo (by rw [sq]; exact hdsq)
+        exact eq_one_of_sq_eq_one (by rw [sq]; exact hdsq)
       obtain ⟨c₁, hc₁⟩ := htr (σ 1 * 1) (by rw [map_mul, map_one, map_one])
       obtain ⟨h1J, h1d, h1S⟩ := hZd 1 c₁ hc₁
       have hD : Commute (φ (U : Matrix (Fin n) (Fin n) K))

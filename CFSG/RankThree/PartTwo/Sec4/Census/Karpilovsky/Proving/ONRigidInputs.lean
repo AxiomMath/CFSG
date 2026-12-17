@@ -18,7 +18,7 @@ theorem center_ON_eq_bot :
   have hs : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     CFSG.Sporadic.ON.isSimpleGroup_ON
   have hcard : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   have hnab : ∃ a b : CFSG.Blueprint.NativeSporadic.Carrier .ONan, a * b ≠ b * a := by
     by_contra hc
     push Not at hc

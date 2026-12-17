@@ -37,7 +37,7 @@ theorem exists_eq_rootDiagUnit_mul_mA {y : ModGL Tag.E8 K} (hy : y ∈ monomialS
     have e : (⟨y * (rhoA K coxSL5)⁻¹, hx⟩ : monomialSubgroup Tag.E8 K) =
         ⟨y, hy⟩ * ⟨rhoA K coxSL5, hm⟩⁻¹ := rfl
     rw [e, map_mul, map_inv, hyw, hρ, mul_inv_cancel]
-  obtain ⟨a, ha⟩ := CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup
+  obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
     ((Four.weylQuotientHom_eq_one_iff hx).1 h1)
   exact ⟨a, by rw [ha]; group⟩
 

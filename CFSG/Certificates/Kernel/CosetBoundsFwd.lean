@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Bounds.CoreE
 public import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.Group
 import Mathlib.Data.Nat.Bitwise
+import CFSG.Init.Prelude
 
 public section
 
@@ -114,7 +115,7 @@ theorem cover_closedE {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G)
   rw [hcov] at hgood
   intro x hx c hc hc2
   obtain ⟨rest, hrest⟩ := hgood x (Nat.zero_le _) hx
-  have he := natrec_all _ Lh hrest (c / 2) (by omega)
+  have he := recAnd _ Lh hrest (c / 2) (by omega)
   have hs : Nat.shiftLeft (c / 2) (nat_lit 1) = c := by
     change (c / 2) <<< 1 = c
     rw [Nat.shiftLeft_eq]

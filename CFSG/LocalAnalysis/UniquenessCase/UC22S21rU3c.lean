@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU3b
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,29 +46,6 @@ theorem uc22s21ru3c_isSolvable_centralizer {E : Subgroup Q} (hE : CFSG.perfectRe
   obtain ⟨n, hn⟩ := CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_eq_derivedSeries
     (G := ↥S)
   exact ⟨n, hn.symm.trans hbot⟩
-
-omit [Finite Q] in
-theorem uc22s21ru3c_isSolvable_sup {N T : Subgroup Q} [hN : N.Normal] (hNs : Group.IsSolvable ↥N)
-    (hTs : Group.IsSolvable ↥T) : Group.IsSolvable ↥(N ⊔ T) := by
-  let L : Subgroup Q := N ⊔ T
-  let M : Subgroup L := N.subgroupOf L
-  have hM : M.Normal := Subgroup.normal_subgroupOf
-  have hMsolv : Group.IsSolvable M :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe
-      (le_sup_left : N ≤ L)).toMonoidHom) (Subgroup.subgroupOfEquivOfLe le_sup_left).injective
-  let f : T →* L ⧸ M :=
-    (QuotientGroup.mk' M).comp (Subgroup.inclusion (le_sup_right : T ≤ L))
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective M y
-    obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
-    refine ⟨⟨b, hb⟩, ?_⟩
-    simp only [f, MonoidHom.comp_apply]
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    simpa [mul_assoc] using hN.conj_mem' a ha b
-  have : Group.IsSolvable (L ⧸ M) := Group.isSolvable_of_surjective hf
-  exact Group.isSolvable_of_subgroup_quotient M
 
 end Abstract
 
@@ -108,11 +87,11 @@ theorem uc22s21ru3c_exists_Y (D : Data G) (hS : Group.IsSolvable ↥(centE D.M))
     ∃ Y : Subgroup G, D.T ≤ Y ∧ Y ≤ D.M ∧ Group.IsSolvable ↥Y ∧
       barPreimage D.M (centE D.M) ≤ Y := by
   have hLn : (CFSG.layer (Bar2 D.M)).Characteristic := CFSG.LocalCores.layer_characteristic
-  have hSn : (centE D.M).Normal := uc22p21c_normal_centralizer (CFSG.layer (Bar2 D.M))
+  have hSn : (centE D.M).Normal := normal_centralizer_of_normal (CFSG.layer (Bar2 D.M))
   have hTs : Group.IsSolvable ↥(barImage D.M D.T) :=
     uc22s21ru3c_isSolvable_barImage D.sylowM.le D.sylowM.isPGroup
-  refine ⟨barPreimage D.M (centE D.M ⊔ barImage D.M D.T), ?_, uc22p21c_barPreimage_le _ _,
-    uc22s21ru3c_isSolvable_barPreimage (uc22s21ru3c_isSolvable_sup hS hTs), ?_⟩
+  refine ⟨barPreimage D.M (centE D.M ⊔ barImage D.M D.T), ?_, PartTwo.s13_barPreimage_le _ _,
+    uc22s21ru3c_isSolvable_barPreimage (isSolvable_sup_of_isSolvable_of_normal hS hTs), ?_⟩
   · intro t ht
     refine uc22p21c_mem_barPreimage.2 ⟨D.sylowM.le ht, Subgroup.mem_sup_right ?_⟩
     exact uc22p21c_mem_barImage.2 ⟨⟨t, D.sylowM.le ht⟩, ht, rfl⟩

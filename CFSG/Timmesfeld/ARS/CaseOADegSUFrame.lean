@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.CaseOADegMinus
 public import CFSG.Timmesfeld.ARS.CaseOADegSUDict
 public import CFSG.Timmesfeld.ARS.CaseOADegSUCent
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -467,7 +468,7 @@ theorem exists_sl2_long :
     · change SUExtras.mat σ 2 (rankOneLastEvenHom σ hσ he hk (Θ₀ (sl2Upper c))) =
         ((SpecialLinearGroup.map (sigmaFixedField σ).subtype (sl2Upper c) :
           SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
-      rw [mat_rankOneLastEvenHom, hΘ₀x, SpecialLinearGroup.map_apply_coe, coe_sl2Upper]
+      rw [mat_rankOneLastEvenHom, hΘ₀x, SpecialLinearGroup.map_apply_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
       change SUExtras.toBlock _ _ (SUExtras.mat σ 4 (suLong σ (Sum.inl j1) c)) = _
       rw [mat_suLong _ (add_map_eq_zero_iff.2 (mem_sigmaFixedField.1 c.2))]
       have e1 : crd (Sum.inl j1 : Fin (4 / 2) ⊕ Fin (4 / 2)) = (1 : Fin 4) := rfl
@@ -480,7 +481,7 @@ theorem exists_sl2_long :
     · change SUExtras.mat σ 2 (rankOneLastEvenHom σ hσ he hk (Θ₀ (sl2Lower c))) =
         ((SpecialLinearGroup.map (sigmaFixedField σ).subtype (sl2Lower c) :
           SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
-      rw [mat_rankOneLastEvenHom, hΘ₀y, SpecialLinearGroup.map_apply_coe, coe_sl2Lower]
+      rw [mat_rankOneLastEvenHom, hΘ₀y, SpecialLinearGroup.map_apply_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
       change SUExtras.toBlock _ _ (SUExtras.mat σ 4 (suLong σ (Sum.inr j1) c)) = _
       rw [mat_suLong _ (add_map_eq_zero_iff.2 (mem_sigmaFixedField.1 c.2))]
       have e1 : crd (Sum.inr j1 : Fin (4 / 2) ⊕ Fin (4 / 2)) = (2 : Fin 4) := rfl

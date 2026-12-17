@@ -30,33 +30,25 @@ public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
 public import Certificates.Certificate3076
 public import Certificates.Certificate3077
 public import Certificates.Certificate3078
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3175
 public import Certificates.Certificate16001
@@ -76,16 +68,13 @@ public import Certificates.Certificate3014
 public import Certificates.Certificate3083
 public import Certificates.Certificate117
 public import Certificates.Certificate16951
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
 public import Certificates.Certificate45
-public import Certificates.Certificate3025
 public import Certificates.Certificate46
 public import Certificates.Certificate3026
 public import Certificates.Certificate47
 public import Certificates.Certificate3028
 public import Certificates.Certificate48
-public import Certificates.Certificate3045
 public import Certificates.Certificate49
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
@@ -113,7 +102,7 @@ theorem exists_quasisimple_in_centralizer_labelS :
     ∃ K : Subgroup (Subgroup.centralizer ({labelS} : Set Sbp)), IsQuasisimple K ∧
       Nat.card (Subgroup.center K) = 2 ∧ Nonempty (K ⧸ Subgroup.center K ≃* stdGroup) := by
   obtain ⟨-, hperf, -, hcen, hc2, ⟨θ⟩, -, hcard⟩ := derivedCoverInput_holds
-  have hs' := @MulEquiv.isSimpleGroup _ _ _ _ stdGroup_simple θ
+  have hs' := @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Monster.B.E6.stdGroup_isSimpleGroup θ
   have hq := isQuasisimple_of_cover hperf hcen hc2 hs' (by rw [hcard]; norm_num)
   have hz := card_center_commutator hcen hc2
   obtain ⟨ι, hι⟩ := exists_embedding_into_centralizer Shat Eam Eam_le_Shat sEquiv labelS cS

@@ -40,7 +40,7 @@ theorem extract_getG {i : Nat} (hi : i < 7) : (SG.extract 0 7)[i]! = SG[i]! :=
   CFSG.EvenSmallLie.OmegaEight.extract_getElem! hi (by simp [SG])
 
 theorem permsG : allN 12 (fun j => permOK 720 10 (mask 10) (720 * 10) (GD.S j) (GD.SI j)) = true :=
-  CertificateChecks.KernelAE6F.perm_head GD.head
+  CFSG.KC.O8.perm_head GD.head
 
 theorem vl0_len : (vl.getD 0 []).length = 7 := by decide
 
@@ -58,7 +58,7 @@ theorem prodG : (rawOrbitSizes 720 SG baseGA).prod = 1290240 := by
   ring
 
 theorem cardG : Nat.card (Subgroup.closure {g | ∃ k < 7, sP k = g}) = 1290240 := by
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 720) (O := SG.extract 0 7)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 720) (O := SG.extract 0 7)
     (S := SG) (base := baseGL) (W := CFSG.Sporadic.Schreier.Co3.Native.wordsArr 7 12 gdDerive)
     (chunks := 1) (by norm_num) (by decide) (by norm_num) (by rw [extract_sizeG]; simp [SG])
     (fun i hi => (extract_getG (extract_sizeG ▸ hi)).symm) (by rw [extract_sizeG]; exact rawOKG)

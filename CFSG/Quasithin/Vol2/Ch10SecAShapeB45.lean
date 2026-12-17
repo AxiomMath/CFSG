@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,7 +18,7 @@ theorem table_of_isShapeGroup
     [hs : IsSimpleGroup ↥L] (hsh : IsShapeGroup ↥L) :
     (∃ m, 1 ≤ m ∧ BinaryOrthogonalFour L ⊤ ⊥ m) ∨ (∃ f, BinaryNaturalSz L ⊤ ⊥ f) := by
   have hcard := shapeCard_of_isShapeGroup hsh
-  have hnc := InternalSec.exists_noncomm_of_isQuasisimple hB.2.2.1
+  have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB.2.2.1
   have hnt : Nontrivial ↥L := hs.toNontrivial
   have card_false : ∀ {N : ℕ}, Nat.card ↥L = N → ¬ ShapeCard N → False :=
     fun hN hnot => hnot (hN ▸ hcard)
@@ -24,7 +27,7 @@ theorem table_of_isShapeGroup
       ⟨⟨eY, heY, hw, π, hR⟩, -⟩ | ⟨⟨K, _, _, Γ₀, -, hhat, -, π, hR⟩, -⟩ |
       ⟨⟨x, y, hxy, π, hR⟩, -⟩ | ⟨⟨x, y, hxy, π, hR⟩, -⟩ | ⟨h2324, -⟩
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (QuasithinUnique.Bridge.alt_isSimple (m := 7) (by norm_num)) π
       hR.1
     refine (card_false ?_ not_shapeCard_2520).elim
     rw [← Nat.card_congr e.toEquiv]
@@ -40,7 +43,7 @@ theorem table_of_isShapeGroup
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3

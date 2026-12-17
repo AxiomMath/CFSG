@@ -73,14 +73,6 @@ theorem eq_top_of_invariant_D5 (hV : ∀ v : W, v ^ 2 = 1) (hH : D217Hyp Y r)
   rw [h16, card_eq_two_pow_rk hV, hrk]
   norm_num
 
-omit [Finite W] in
-theorem le_stabSub_of_invariant' {F : Subgroup (MulAut W)} {D : Subgroup W}
-    (hD : ∀ g ∈ F, ∀ d ∈ D, g d ∈ D) : F ≤ stabSub D := by
-  intro g hg u
-  refine ⟨fun h => ?_, fun h => hD g hg u h⟩
-  have := hD g⁻¹ (F.inv_mem hg) _ h
-  simpa using this
-
 theorem not_dvd_card_mulAut_of_rk_le_four (hV : ∀ v : W, v ^ 2 = 1) (hrk : rk W ≤ 4) :
     ¬ 27 ∣ Nat.card (MulAut W) := by
   rw [card_mulAut_eq hV]
@@ -92,7 +84,7 @@ theorem eq_top_of_faithful (hV : ∀ v : W, v ^ 2 = 1) {F : Subgroup (MulAut W)}
     {D : Subgroup W} (hD : ∀ g ∈ F, ∀ d ∈ D, g d ∈ D) (hker : F ⊓ centSub D = ⊥) : D = ⊤ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hmod := card_invariant_modEq hF3 hfix hD
-  have hcard := card_autSub_mul (le_stabSub_of_invariant' hD)
+  have hcard := card_autSub_mul (le_stabSub_of_forall hD)
   rw [hker, Subgroup.card_bot, hF27, mul_one] at hcard
   have hdvd : 27 ∣ Nat.card (MulAut ↥D) := by
     rw [← hcard]
@@ -239,7 +231,7 @@ theorem eq_top_of_invariant_shape4 (hV : ∀ v : W, v ^ 2 = 1) {F : Subgroup (Mu
       | inv x _ hx => rw [map_inv]; exact D.inv_mem hx
     have hD0 : D ≠ ⊥ := by
       intro h
-      have := eq_bot_of_commV_eq_bot h
+      have := FixVLat.eq_bot_of_commV_eq_bot h
       exact hz1 (Subgroup.zpowers_eq_bot.mp this)
     have hker : F ⊓ centSub D = ⊥ := by
       by_contra hker

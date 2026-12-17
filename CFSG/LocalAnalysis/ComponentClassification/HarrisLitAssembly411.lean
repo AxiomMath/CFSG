@@ -33,7 +33,7 @@ theorem sectionFourAfter42_of_after411 (hKF : AutPSL2FusionInput)
     (hKC : AutPSL2CentralizerInput) (h411 : SectionFourAfter411) : SectionFourAfter42 := by
   intro X _ _ _ hnonab hK hcat t L p f h hmax S hS w z hσ
   classical
-  obtain ⟨V, hV, hSV⟩ := exists_isSylowOf_ge hS.isPGroup hσ.S_le_normalizer_T
+  obtain ⟨V, hV, hSV⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hS.isPGroup hσ.S_le_normalizer_T
   obtain ⟨β₀, hβ₀⟩ := hσ.exists_isBeta411 hKF hKC h.sect hV hSV
   obtain ⟨β₁, hβ₁, hmax₁⟩ := Set.exists_max_image {β : X | IsBeta411 t L S w z V β}
     (fun β => twoPart (centralizer ({β} : Set X))) (Set.toFinite _) ⟨β₀, hβ₀⟩

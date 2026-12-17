@@ -7,6 +7,8 @@ import CFSG.GH74.GLS.NT44.RigidFamily
 import CFSG.GH74.GLS.NT44.UnitaryCenter
 import CFSG.GH74.GLS.Stage1.Thm4.P92Basic
 public import CFSG.GH74.GLS.NT44.ActualCoverModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 set_option autoImplicit false
 
@@ -475,7 +477,7 @@ theorem inner_actor_conj_mul_of_not_isConj_r₄
     apply (mapQuotient_normalizerMonoidHom_eq_one_iff huL).mp
     rw [← hact_uv]
     exact (mapQuotient_normalizerMonoidHom_eq_one_iff huvLN).mpr h
-  have huv2 : orderOf (u * v) = 2 := (orderOf_eq_of_isConj hconj).symm.trans hv2
+  have huv2 : orderOf (u * v) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj).symm.trans hv2
   have hvuv : u * v * v = v * (u * v) :=
     calc u * v * v = v * u * v := by rw [huv]
       _ = v * (u * v) := mul_assoc v u v
@@ -514,7 +516,7 @@ theorem inner_actor_conj_mul_of_not_isConj_r₄
     rw [← hg]
     group
   refine ⟨ht₁N, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← orderOf_eq_of_isConj (isConj_iff.mpr ⟨g⁻¹, rfl⟩)]
+  · rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g⁻¹, rfl⟩)]
     exact huv2
   · exact (hxv.trans hconj).trans (isConj_iff.mpr ⟨g⁻¹, rfl⟩)
   · rw [← hx]

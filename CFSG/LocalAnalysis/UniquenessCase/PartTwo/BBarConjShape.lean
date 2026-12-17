@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22v
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10Sym
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.Timmesfeld.RankOne.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -36,7 +37,7 @@ theorem bParam_bot_left {W : Type*} [CommGroup W] (Y : Subgroup (MulAut W)) :
     ext k
     simp [Subgroup.commutator_bot_left]
   rw [h]
-  exact (csSup_empty : sSup (∅ : Set ℕ) = 0)
+  exact (sSup_empty : sSup (∅ : Set ℕ) = 0)
 
 theorem bBar_conjClosure_le_of_aCandLe {D : Data G} {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)
     (h77 : Inputs1719.W4Lem7_7) {L : Subgroup G} (hL : L ∈ calC D.M) {m : ℕ}
@@ -197,7 +198,7 @@ theorem barSub_conjClosure_le_sup_T_of_transitive {D : Data G} {V₀ V : Subgrou
         have hlK : l ∈ L ⊔ D.T := Subgroup.mem_sup_left hl
         exact (L ⊔ D.T).mul_mem ((L ⊔ D.T).mul_mem htK hlK) ((L ⊔ D.T).inv_mem htK)
     _ = barSub V₀ V hV.isElemAbelian L ⊔ barSub V₀ V hV.isElemAbelian D.T :=
-        s16c7_barSub_sup V₀ V hV.isElemAbelian hLstab hTstab
+        s16h_uelem_barSub_sup V₀ V hV.isElemAbelian hLstab hTstab
 
 theorem bParam_le_of_le_iSup_conj {W : Type} [CommGroup W] [Finite W]
     {L T X Y : Subgroup (MulAut W)}
@@ -276,7 +277,7 @@ theorem bBar_conjClosure_le_bParam_sup_of_transitive {D : Data G} {V₀ V : Subg
     refine le_antisymm ?_ ?_
     · exact sup_le (barSub_conjClosure_le_sup_T_of_transitive hV hLM htr) le_sup_right
     · exact sup_le_sup_right (barSub_mono V₀ V hbarV
-        (TwelveTwentyThree.le_conjClosure D.M L)) _
+        (InS3.Campbell340.le_conjClosure_self D.M L)) _
   have hbar : barSub V₀ V hbarV (UC22.conjClosure D.M L) =
       ⨆ g : ↥D.M, barSub V₀ V hbarV (L.map (MulAut.conj (g : G)).toMonoidHom) := by
     rw [UC22.uc22br4_conjClosure_eq]

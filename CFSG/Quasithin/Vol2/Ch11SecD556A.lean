@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Quasithin.Vol2.Ch11SecANat
 public import CFSG.Quasithin.Vol2.Ch11SecDGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -33,52 +34,12 @@ theorem exists_orderOf_eq_of_isPGroup_normalizer [Finite G] {p : ℕ} [Fact p.Pr
     calc e * ((y : ↥Y) : G) = e * ((y : ↥Y) : G) * e⁻¹ * e := by group
       _ = ((y : ↥Y) : G) * e := by rw [h1]
 
-theorem isElemAbelian_sup_zpowers {p : ℕ} {E : Subgroup G} {y : G} (hE : IsElemAbelian p E)
-    (hy : y ^ p = 1) (hyE : ∀ e ∈ E, e * y = y * e) :
-    IsElemAbelian p (E ⊔ Subgroup.zpowers y) := by
-  have hN : Subgroup.zpowers y ≤ Subgroup.normalizer (E : Set G) := by
-    rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj (fun e he => ?_) (fun e he => ?_)
-    · have : y * e * y⁻¹ = e := by rw [← hyE e he]; group
-      rwa [this]
-    · have : y⁻¹ * e * y = e := by
-        rw [mul_assoc, hyE e he]
-        group
-      rwa [this]
-  have hcomm : ∀ e ∈ E, ∀ z ∈ Subgroup.zpowers y, Commute e z := by
-    intro e he z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact Commute.zpow_right (hyE e he) k
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, Commute a b := fun a ha b hb => by
-    have := hE.1
-    exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : ↥E) ⟨b, hb⟩)
-  have hzz : ∀ z₁ ∈ Subgroup.zpowers y, ∀ z₂ ∈ Subgroup.zpowers y, Commute z₁ z₂ := by
-    intro z₁ h₁ z₂ h₂
-    obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.mp h₁
-    obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.mp h₂
-    exact Commute.zpow_zpow_self y a b
-  have hrep : ∀ x ∈ E ⊔ Subgroup.zpowers y, ∃ e ∈ E, ∃ z ∈ Subgroup.zpowers y, e * z = x := by
-    intro x hx
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left E _ hN] at hx
-    obtain ⟨e, he, z, hz, rfl⟩ := hx
-    exact ⟨e, he, z, hz, rfl⟩
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨e₁, he₁, z₁, hz₁, h₁⟩ := hrep a a.2
-    obtain ⟨e₂, he₂, z₂, hz₂, h₂⟩ := hrep b b.2
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← h₁, ← h₂]
-    exact ((hEc e₁ he₁ e₂ he₂).mul_right (hcomm e₁ he₁ z₂ hz₂)).mul_left
-      ((hcomm e₂ he₂ z₁ hz₁).symm.mul_right (hzz z₁ hz₁ z₂ hz₂))
-  · obtain ⟨e, he, z, hz, rfl⟩ := hrep x hx
-    rw [(hcomm e he z hz).mul_pow, hE.2 e he, one_mul]
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
-
 theorem card_sup_zpowers_of_not_mem [Finite G] {p : ℕ} [Fact p.Prime] {E : Subgroup G} {y : G}
     (hyp : orderOf y = p) (hyE : ∀ e ∈ E, e * y = y * e) (hy : y ∉ E) :
     Nat.card ↥(E ⊔ Subgroup.zpowers y) = Nat.card E * p := by
   have hN : Subgroup.zpowers y ≤ Subgroup.normalizer (E : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj (fun e he => ?_) (fun e he => ?_)
+    refine mem_normalizer_of_conj' (fun e he => ?_) (fun e he => ?_)
     · have : y * e * y⁻¹ = e := by rw [← hyE e he]; group
       rwa [this]
     · have : y⁻¹ * e * y = e := by

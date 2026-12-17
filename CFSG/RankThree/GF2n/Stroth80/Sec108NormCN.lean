@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec108PhiL8
 public import CFSG.RankThree.GF2n.Stroth80.Sec108Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,16 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {hc : Ctx M Q Z B} {t : G} {Y : Subgroup G}
-
-private theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : conjSubgroup g H ≤ H := by
-    intro x hx
-    rw [mem_conjSubgroup] at hx
-    have h1 := h _ hx
-    rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
-  exact conjSubgroup_eq_self_iff.mp
-    (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup]))
 
 theorem Sec108Data.mem_Vt_of_comm (D : Sec108Data hc t Y) {v : G} (hv : v ∈ Q)
     (h : ∀ n ∈ LB M Q B ⊓ hc.CN t, ⁅n, v⁆ ∈ Z) : v ∈ Vt M (LB M Q B) B Z t := by
@@ -41,7 +32,7 @@ theorem Sec108Data.mem_Vt_of_comm (D : Sec108Data hc t Y) {v : G} (hv : v ∈ Q)
 theorem Sec108Data.conj_Vt_of_mem_normalizer_CN (D : Sec108Data hc t Y) {g : G} (hg : g ∈ M)
     (hgN : g ∈ Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G)) :
     conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t := by
-  refine conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_conj_mem fun v hv => ?_)
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_forall_conj_mem fun v hv => ?_)
   have hvQ : v ∈ Q := hc.Vt_le_Q t hv
   refine D.mem_Vt_of_comm (conj_mem_Q hc.hyp hg hvQ) fun n hn => ?_
   have h1 := (Ctx.mem_CN.mp ((Subgroup.mem_normalizer_iff''.mp hgN n).mp hn.2)).2 v hv

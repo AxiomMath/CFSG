@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Fac
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf45M12Cfg
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,15 +41,6 @@ private theorem mem_m12facSub {H N : Subgroup T} {hHN : H ≤ Subgroup.normalize
     y ∈ m12facSub H N hHN X ↔ y ∈ H ∧ ∀ x ∈ X, x * y * x⁻¹ * y⁻¹ ∈ N :=
   Iff.rfl
 
-private theorem m12fac_hsN (K : Subgroup T) :
-    sigmaGen K ≤ Subgroup.normalizer (oddCoreOf (sigmaGen K) : Set T) := fun _ hg =>
-  mem_normalizer_iff_conjSub_eq.mpr
-    (Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer hg))
-
-private theorem m12fac_le_firstFactor {K L : Subgroup T}
-    (hL : L ∈ aStar (CoreAssembly.conjClass K) K) : L ≤ firstFactor K :=
-  (le_omegaGen hL).trans le_sup_left
-
 private theorem m12fac_conjSub_firstFactor_le {K X : Subgroup T} {m : T}
     (hA : ∀ L ∈ aStar (CoreAssembly.conjClass K) K, ∀ w ∈ L, m * w * m⁻¹ ∈ X)
     (hN : ∀ w ∈ oddCoreOf (sigmaGen K), m * w * m⁻¹ ∈ X) :
@@ -62,21 +54,6 @@ private theorem m12fac_conjSub_firstFactor_le {K X : Subgroup T} {m : T}
     show m * (m⁻¹ * y * m) * m⁻¹ = y
     group
   rwa [e] at h
-
-private theorem m12fac_mem_conjStab {Ω : Set (Subgroup T)} (hΩ : ConjInvariant Ω)
-    {K L : Subgroup T} (hK : K ∈ Ω) (hL : L ∈ aStar Ω K) {g : T}
-    (hgL : conjSub g L ∈ aStar Ω K) : g ∈ conjStab (aStar Ω K) := by
-  have hKg : conjSub g K ∈ aStar Ω K := hgL.trans (aStar_conj hΩ (mem_aStar_symm hK hL).2 g)
-  have hKg' : K ∈ aStar Ω (conjSub g K) := (mem_aStar_symm hK hKg).2
-  rw [mem_conjStab_iff]
-  intro M
-  constructor
-  · intro hM
-    have h1 : conjSub g M ∈ aStar Ω (conjSub g K) := hKg'.trans hM
-    have h2 := aStar_conj hΩ h1 g⁻¹
-    rwa [conjSub_inv_conjSub, conjSub_inv_conjSub] at h2
-  · intro hM
-    exact hKg.trans (aStar_conj hΩ hM g)
 
 private theorem m12fac_sq_comm {K : Subgroup T} {z : T} (hu : IsUniqueInvolution K z) {g : T}
     {L : Subgroup T} (hg : conjSub g K = L) {a : T} (ha : a ∈ L) (ha4 : orderOf a = 4) :
@@ -96,30 +73,7 @@ private theorem m12fac_sq_comm {K : Subgroup T} {z : T} (hu : IsUniqueInvolution
   calc g * z * g⁻¹ * x = x * (g * z * g⁻¹) * x⁻¹ * x := by rw [hx']
     _ = x * (g * z * g⁻¹) := by group
 
-private theorem m12fac_conj_eq_inv {G : Type*} [Group G]
-    (hnc : ∀ k d : G, orderOf k = 4 → orderOf d = 3 → k * d ≠ d * k) {d w : G}
-    (hd : orderOf d = 3) (hw : orderOf w = 4) (hwd : w * d * w⁻¹ ∈ Subgroup.zpowers d) :
-    w * d * w⁻¹ = d⁻¹ := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hwd
-  rw [← zpow_mod_orderOf, hd] at hk
-  have hd3 : d ^ 3 = 1 := by rw [← hd]; exact pow_orderOf_eq_one d
-  have hk3 : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk3 with h | h | h <;> rw [h] at hk
-  · exfalso
-    rw [zpow_zero] at hk
-    have hd1 : d = 1 := by
-      calc d = w⁻¹ * (w * d * w⁻¹) * w := by group
-        _ = 1 := by rw [← hk]; group
-    rw [hd1, orderOf_one] at hd
-    norm_num at hd
-  · exfalso
-    rw [zpow_one] at hk
-    refine hnc w d hw hd ?_
-    calc w * d = (w * d * w⁻¹) * w := by group
-      _ = d * w := by rw [← hk]
-  · rw [← hk, zpow_two, eq_inv_iff_mul_eq_one, ← pow_three', hd3]
-
-private theorem m12fac_eq_bot {G : Type*} [Group G]
+public theorem m12fac_eq_bot {G : Type*} [Group G]
     (hnc : ∀ k d : G, orderOf k = 4 → orderOf d = 3 → k * d ≠ d * k) {D : Subgroup G}
     (hD : Nat.card D ∣ 3) {α β : G} (hα : orderOf α = 4) (hβ : orderOf β = 4)
     (hαβ : orderOf (α * β) = 4) (hDα : ∀ d ∈ D, α * d * α⁻¹ ∈ D)
@@ -142,9 +96,9 @@ private theorem m12fac_eq_bot {G : Type*} [Group G]
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hdD)
         (by rw [Nat.card_zpowers, hd3, h3])
     have hαd : α * d * α⁻¹ = d⁻¹ :=
-      m12fac_conj_eq_inv hnc hd3 hα (by rw [hDz]; exact hDα d hdD)
+      w_conj_eq_inv hnc hd3 hα (by rw [hDz]; exact hDα d hdD)
     have hβd : β * d * β⁻¹ = d⁻¹ :=
-      m12fac_conj_eq_inv hnc hd3 hβ (by rw [hDz]; exact hDβ d hdD)
+      w_conj_eq_inv hnc hd3 hβ (by rw [hDz]; exact hDβ d hdD)
     apply hnc (α * β) d hαβ hd3
     calc α * β * d = α * (β * d * β⁻¹) * α⁻¹ * (α * β) := by group
       _ = (α * d * α⁻¹)⁻¹ * (α * β) := by rw [hβd]; group
@@ -152,7 +106,7 @@ private theorem m12fac_eq_bot {G : Type*} [Group G]
 
 variable [Finite T]
 
-private theorem m12fac_exists_four {K : Subgroup T} {z : T} (hd : FrameTightDatum K z) {g : T}
+public theorem m12fac_exists_four {K : Subgroup T} {z : T} (hd : FrameTightDatum K z) {g : T}
     {L : Subgroup T} (hg : conjSub g K = L) :
     ∃ a b : T, a ∈ L ∧ b ∈ L ∧ orderOf a = 4 ∧ orderOf b = 4 ∧ orderOf (a * b) = 4 := by
   obtain ⟨R₀, hR₀, -⟩ := IsSylow2In.exists_ge (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup T))
@@ -189,7 +143,7 @@ private theorem m12fac_comm_one (cfg : FrameCfg K z J zJ S)
     x * y * x⁻¹ * y⁻¹ ∈ oddCoreOf (sigmaGen K) := by
   have hΩ := cfg.datum.hyp
   have hKΩ : K ∈ CoreAssembly.conjClass K := CoreAssembly.mem_conjClass_self K
-  have hHsN := m12fac_hsN K
+  have hHsN := l3fac_hsN K
   have hmN : conjSub m (oddCoreOf (sigmaGen K)) = oddCoreOf (sigmaGen K) :=
     Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer hm
   have hconjHs : conjSub m (firstFactor K) ≤ sigmaGen K := cfg.conjSub_firstFactor_le hm
@@ -201,7 +155,7 @@ private theorem m12fac_comm_one (cfg : FrameCfg K z J zJ S)
         (aStar_subset_dstarComp_gen hΩ hKΩ hL₂).2
     have hL₂A : conjSub m L₂ ∉ aStar (CoreAssembly.conjClass K) K := fun h =>
       hne (mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_firstFactor
-        (m12fac_mem_conjStab hΩ.conjInvariant hKΩ hL₂ h) hm)).symm
+        (l3fac_mem_conjStab hΩ.conjInvariant hKΩ hL₂ h) hm)).symm
     have h1 : l₂ * l * l₂⁻¹ * l⁻¹ ∈ oddCoreOf (sigmaGen K) := by
       have h0 := (cfg.commutator_le_of_not_mem_aStar hL₂S hL₂A hL
         (Subgroup.commutator_mem_commutator hl₂ hl)).2
@@ -213,13 +167,13 @@ private theorem m12fac_comm_one (cfg : FrameCfg K z J zJ S)
   have step2 : ∀ L ∈ aStar (CoreAssembly.conjClass K) K, ∀ l ∈ L,
       ∀ y ∈ conjSub m (firstFactor K), l * y * l⁻¹ * y⁻¹ ∈ oddCoreOf (sigmaGen K) := by
     intro L hL l hl
-    have hlHs : l ∈ sigmaGen K := cfg.ht_le (m12fac_le_firstFactor hL hl)
+    have hlHs : l ∈ sigmaGen K := cfg.ht_le (l3fac_le_firstFactor hL hl)
     have hle : conjSub m (firstFactor K) ≤
         m12facSub (sigmaGen K) (oddCoreOf (sigmaGen K)) hHsN {l} := by
       refine m12fac_conjSub_firstFactor_le (fun L₂ hL₂ w hw => ?_) (fun w hw => ?_)
       · have hw' : m * w * m⁻¹ ∈ conjSub m L₂ := conj_mem_conjSub hw
         refine mem_m12facSub.mpr
-          ⟨hconjHs (conjSub_mono (m12fac_le_firstFactor hL₂) hw'), ?_⟩
+          ⟨hconjHs (conjSub_mono (l3fac_le_firstFactor hL₂) hw'), ?_⟩
         intro v hv
         rw [Set.mem_singleton_iff.mp hv]
         exact step1 L hL L₂ hL₂ l hl _ hw'
@@ -237,7 +191,7 @@ private theorem m12fac_comm_one (cfg : FrameCfg K z J zJ S)
   have hyHs : y ∈ sigmaGen K := hconjHs hy
   have hle2 : firstFactor K ≤ m12facSub (sigmaGen K) (oddCoreOf (sigmaGen K)) hHsN {y} := by
     refine sup_le (iSup₂_le fun L hL w hw => ?_) (fun w hw => ?_)
-    · refine mem_m12facSub.mpr ⟨cfg.ht_le (m12fac_le_firstFactor hL hw), ?_⟩
+    · refine mem_m12facSub.mpr ⟨cfg.ht_le (l3fac_le_firstFactor hL hw), ?_⟩
       intro v hv
       rw [Set.mem_singleton_iff.mp hv]
       have e : y * w * y⁻¹ * w⁻¹ = (w * y * w⁻¹ * y⁻¹)⁻¹ := by group
@@ -342,7 +296,7 @@ theorem oddCoreOf_le_of_mem_aStar
     (cfg : M12Cfg K z J zJ H S) {L : Subgroup T}
     (hL : L ∈ aStar (CoreAssembly.conjClass K) K) : oddCoreOf L ≤ oddCoreOf (sigmaGen K) := by
   have hKΩ : K ∈ CoreAssembly.conjClass K := CoreAssembly.mem_conjClass_self K
-  have hLHt : L ≤ firstFactor K := m12fac_le_firstFactor hL
+  have hLHt : L ≤ firstFactor K := l3fac_le_firstFactor hL
   obtain ⟨g, hg⟩ := (mem_aStar_symm hKΩ hL).1
   have hg' : conjSub g K = L := hg
   obtain ⟨a, b, haL, hbL, ha4, hb4, hab4⟩ := m12fac_exists_four cfg.datum hg'

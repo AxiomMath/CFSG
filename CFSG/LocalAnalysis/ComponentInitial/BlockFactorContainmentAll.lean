@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BlockTransporter
 public import CFSG.GroupTheory.InvolutionFixedCentralSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,15 +15,6 @@ open scoped commutatorElement
 variable {G : Type*} [Group G]
 
 namespace BlockFactorContainment
-
-theorem mem_center_iff_mem_centralizer {B : Subgroup G} (x : B) :
-    x ∈ center B ↔ (x : G) ∈ centralizer (B : Set G) := by
-  rw [mem_center_iff, mem_centralizer_iff]
-  constructor
-  · intro h b hb
-    exact congrArg Subtype.val (h ⟨b, hb⟩)
-  · intro h b
-    exact Subtype.ext (h b b.2)
 
 theorem conjSub_one_eq (K : Subgroup G) : conjSub 1 K = K := by
   rw [conjSub, show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G from by ext; simp,
@@ -97,7 +90,7 @@ theorem le_of_mem_of_le_normalizer (hq : CFSG.Assembly.IsQuasisimple J)
   obtain ⟨k, hkK, hky⟩ := Subgroup.mem_map.mp (hPB y.2)
   have hky' : (y : G) = g * k * g⁻¹ := hky.symm
   have hk2 : orderOf k = 2 := by
-    rw [show k = g⁻¹ * y * g by rw [hky']; group, orderOf_inv_mul_mul, hy2]
+    rw [show k = g⁻¹ * y * g by rw [hky']; group, orderOf_conj_inv, hy2]
   set c := g⁻¹ * a * g with hcdef
   have hcH : c ∈ normalizer (blockGroup J : Set G) := by
     apply centralizer_le_normalizer_blockGroup_of_mem hJ heven hΔ hK hkK hk2
@@ -129,7 +122,7 @@ theorem le_of_mem_of_le_normalizer (hq : CFSG.Assembly.IsQuasisimple J)
   have hanc : a ∉ centralizer (B : Set G) := by
     intro haC
     refine hg (mem_normalizer_of_inv_mul_mul_mem hJ heven ha ⟨?_, K, hK, ?_⟩)
-    · rw [orderOf_inv_mul_mul]
+    · rw [orderOf_conj_inv]
       exact ha.1
     · have : g⁻¹ * a * g⁻¹⁻¹ ∈ conjSub g⁻¹ (centralizer (B : Set G)) := ⟨a, haC, rfl⟩
       rwa [conjSub_centralizer, hBdef, conjSub_inv_conjSub, inv_inv] at this

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -24,9 +25,6 @@ theorem sum_additive_eq_zero (hK : 4 ≤ Fintype.card K) (B : K →+ k) : ∑ c 
 theorem natCast_card_eq_zero_charTwo : (Fintype.card K : k) = 0 := by
   obtain ⟨n, -, hn⟩ := FiniteField.card K 2
   rw [hn, Nat.cast_pow, Nat.cast_ofNat, CharTwo.two_eq_zero, zero_pow (PNat.ne_zero n)]
-
-theorem eq_one_of_sq_eq_one_charTwo {a : k} (ha : a ^ 2 = 1) : a = 1 :=
-  CharTwo.sq_inj.mp (ha.trans (one_pow 2).symm)
 
 theorem exists_units_sq_eq {b : K} (hb : b ≠ 0) : ∃ a : Kˣ, (a : K) ^ 2 = b := by
   obtain ⟨r, hr⟩ := isSquare_of_charTwo' b
@@ -56,7 +54,7 @@ theorem exists_apply_eq_add_smul {y w : V} (hli : LinearIndependent k ![y, w])
     rw [smul_add, add_smul, mul_smul, mul_smul]
     abel
   have hb : β' * β' = 1 := (eq_of_pair hli hcoef).2
-  have hb1 : β' = 1 := eq_one_of_sq_eq_one_charTwo (by rw [sq, hb])
+  have hb1 : β' = 1 := gmb_eq_one_of_sq_eq_one (by rw [sq, hb])
   exact ⟨α, by rw [← hαβ, hb1, one_smul, add_comm]⟩
 
 omit [CharP k 2] in
@@ -141,7 +139,7 @@ theorem hecke_eq_zero_and_char (hK : 4 ≤ Fintype.card K) (ρ : Representation 
         exact mul_left_cancel₀ hc0 h2
       have h5 := hlaminv a
       rw [← h4, ← sq] at h5
-      exact eq_one_of_sq_eq_one_charTwo h5
+      exact gmb_eq_one_of_sq_eq_one h5
   ·
     have hli : LinearIndependent k ![y₀, w₀] := by
       rw [LinearIndependent.pair_iff]

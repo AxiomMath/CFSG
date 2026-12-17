@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Si
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res11ProofZDefs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -163,7 +164,7 @@ theorem ks1523HJTwo_holds :
         omega
       rw [this]; norm_num
     have := Subgroup.card_dvd_of_le hP'C
-    rw [hP'card, ← KF148Sig.card_centralizer_singleton_mulEquiv ε zL] at this
+    rw [hP'card, ← card_centralizer_equiv ε zL] at this
     exact this
   have hCeq := centralizer_eq_of_three_central hz'E hz'1 h27
   intro g hg

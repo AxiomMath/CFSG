@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6F3
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -13,10 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.L3
 open scoped IsMulCommutative Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem comm_of_elem {P : Subgroup G} (hP : IsElemAbelian 3 P) {x y : G} (hx : x ∈ P)
-    (hy : y ∈ P) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hP hx hy
 
 omit [Finite G] in
 theorem sq_not_mem {D : Subgroup G} {x : G} (hx3 : x * x * x = 1) (hx : x ∉ D) : x * x ∉ D := by
@@ -48,14 +46,14 @@ theorem card_ge_27 {P D₀ D₁ D₂ : Subgroup G} (hP : IsElemAbelian 3 P) {a b
     (ha0 : a ∉ D₀) (hb1 : b ∉ D₁) (ha1 : a ∈ D₁) (hc2 : c ∉ D₂) (ha2 : a ∈ D₂)
     (hb2 : b ∈ D₂) : 27 ≤ Nat.card P := by
   have hcomm : ∀ X Y : Subgroup G, X ≤ P → Y ≤ P → ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x :=
-    fun X Y hX hY x hx y hy => comm_of_elem hP (hX hx) (hY hy)
+    fun X Y hX hY x hx y hy => LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hP (hX hx) (hY hy)
   have hzP : ∀ x ∈ P, Subgroup.zpowers x ≤ P := fun x hx => Subgroup.zpowers_le.2 hx
   have h1 : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
     exact eq_one_of_mem_zpowers hb3 hb1 hx.2 ((Subgroup.zpowers_le.2 ha1) hx.1)
-  have hab := B2F.card_sup_mul_card_inf_of_commute
+  have hab := card_sup_mul_card_inf_of_comm
     (hcomm (Subgroup.zpowers a) (Subgroup.zpowers b) (hzP a ha) (hzP b hb))
   rw [h1, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
     orderOf_eq_three ha3 ha0, orderOf_eq_three hb3 hb1] at hab
@@ -67,7 +65,7 @@ theorem card_ge_27 {P D₀ D₁ D₂ : Subgroup G} (hP : IsElemAbelian 3 P) {a b
     rw [Subgroup.mem_bot]
     exact eq_one_of_mem_zpowers hc3 hc2 hx.2 (hle hx.1)
   have habP : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ P := sup_le (hzP a ha) (hzP b hb)
-  have habc := B2F.card_sup_mul_card_inf_of_commute
+  have habc := card_sup_mul_card_inf_of_comm
     (hcomm _ (Subgroup.zpowers c) habP (hzP c hc))
   rw [h2, Subgroup.card_bot, mul_one, Nat.card_zpowers, orderOf_eq_three hc3 hc2, hab] at habc
   have := Subgroup.card_le_of_le (sup_le habP (hzP c hc))
@@ -118,7 +116,7 @@ theorem exists_elt {h : G} (hh : h ∈ Subgroup.normalizer (E : Set G))
         x ∉ Subgroup.centralizer (B6.conjSub h V : Set G) := by
   obtain ⟨a, haL1, ha3, haV⟩ := c.exists_a
   set x₀ := h * a * h⁻¹ with hx₀
-  have hx₀K : x₀ ∈ Subgroup.centralizer (E : Set G) := CFSG.Quasithin.H13.N1246.Ctx.Cyc.conj_mem_CE hh (c.L1_le haL1).2
+  have hx₀K : x₀ ∈ Subgroup.centralizer (E : Set G) := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hh (c.L1_le haL1).2
   have hx₀L : x₀ ∈ B6.conjSub h c.L1 := by rw [B6.mem_conjSub, hx₀]; simpa [mul_assoc] using haL1
   have hx₀3 : x₀ * x₀ * x₀ = 1 := by
     rw [hx₀, show h * a * h⁻¹ * (h * a * h⁻¹) * (h * a * h⁻¹) = h * (a * a * a) * h⁻¹ by group,
@@ -130,8 +128,8 @@ theorem exists_elt {h : G} (hh : h ∈ Subgroup.normalizer (E : Set G))
   obtain ⟨k, hk⟩ := exists_conj_mem_sylow P (x := ⟨x₀, hx₀K⟩) (Subtype.ext (by simpa using hx₀3))
   have hkK : (k : G) ∈ Subgroup.centralizer (E : Set G) := k.2
   obtain ⟨hkV, hkL⟩ := c.CE_conjSub hh hkK
-  have hkVN := mem_normalizer_of_conjSub_eq hkV
-  have hkLN := mem_normalizer_of_conjSub_eq hkL
+  have hkVN := s151t_mem_normalizer_of_conjSub hkV
+  have hkLN := s151t_mem_normalizer_of_conjSub hkL
   refine ⟨(k : G) * x₀ * (k : G)⁻¹, ⟨_, hk, rfl⟩, ?_, ?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.1 hkLN x₀).1 hx₀L
   · rw [show (k : G) * x₀ * (k : G)⁻¹ * ((k : G) * x₀ * (k : G)⁻¹) * ((k : G) * x₀ * (k : G)⁻¹) =
@@ -150,7 +148,7 @@ theorem le_of_mem_centralizer {h h' : G} (hh : h ∈ Subgroup.normalizer (E : Se
     B6.conjSub h c.L1 ≤ Subgroup.centralizer (B6.conjSub h' V : Set G) := by
   refine CFSG.Quasithin.H13.N1246.Ctx.Cyc.conjL1_le_of_mem hh (fun k hk => ?_) hx hxC hx3 hx1
   exact F7.normalizer_le_normalizer_centralizer _
-    (mem_normalizer_of_conjSub_eq (c.CE_conjSub hh' hk).1)
+    (s151t_mem_normalizer_of_conjSub (c.CE_conjSub hh' hk).1)
 
 theorem false_of_not_le_N_L1 (h12210 : Stmt12_2_10) (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V)
     (hL1 : ¬ Subgroup.normalizer (c.R1 : Set G) ≤ Subgroup.normalizer (c.L1 : Set G)) : False := by
@@ -203,7 +201,7 @@ theorem false_of_not_le_N_L1 (h12210 : Stmt12_2_10) (hcomm : ⁅pCoreOf 2 (L ⊔
     have hcard_eq : ∀ h : G, h ∈ Subgroup.normalizer (E : Set G) →
         B6.conjSub h c.L1 ≤ c.L1 → h ∈ Subgroup.normalizer (c.L1 : Set G) := by
       intro h hh hle
-      apply mem_normalizer_of_conjSub_eq
+      apply s151t_mem_normalizer_of_conjSub
       exact Subgroup.eq_of_le_of_card_ge hle (by rw [B6.card_conjSub])
     have hL1N : K ≤ Subgroup.normalizer (c.L1 : Set G) := c.CE_le_N_L1
     have hb_a : b ∉ Subgroup.zpowers a := by
@@ -215,25 +213,25 @@ theorem false_of_not_le_N_L1 (h12210 : Stmt12_2_10) (hcomm : ⁅pCoreOf 2 (L ⊔
       have hdL1 : d ∈ c.L1 := (Subgroup.zpowers_le.2 haL) hd
       have hggN := hcard_eq (g * g) hggE (CFSG.Quasithin.H13.N1246.Ctx.Cyc.conjL1_le_of_mem hggE hL1N hdL hdL1 hd3 hdV)
       apply hgL
-      have hg3 := mem_normalizer_of_conjSub_eq hg.cube_conjSub.2
+      have hg3 := s151t_mem_normalizer_of_conjSub hg.cube_conjSub.2
       have := Subgroup.mul_mem _ hg3 (Subgroup.inv_mem _ hggN)
       rwa [show g * g * g * (g * g)⁻¹ = g by group] at this
     have hd_b : d ∉ Subgroup.zpowers b := by
       intro hd
       have hdL1 : d ∈ B6.conjSub g c.L1 := (Subgroup.zpowers_le.2 hbL) hd
       have hN : K ≤ Subgroup.normalizer (B6.conjSub g c.L1 : Set G) := fun k hk =>
-        mem_normalizer_of_conjSub_eq (c.CE_conjSub hgE hk).2
+        s151t_mem_normalizer_of_conjSub (c.CE_conjSub hgE hk).2
       have hle := CFSG.Quasithin.H13.N1246.Ctx.Cyc.conjL1_le_of_mem hggE hN hdL hdL1 hd3 hdV
       have heq : B6.conjSub (g * g) c.L1 = B6.conjSub g c.L1 :=
         Subgroup.eq_of_le_of_card_ge hle (by rw [B6.card_conjSub, B6.card_conjSub])
       apply hgL
-      apply mem_normalizer_of_conjSub_eq
+      apply s151t_mem_normalizer_of_conjSub
       rw [B6.conjSub_mul] at heq
       exact (B6.conjSub g).injective heq
     have haP' := Subgroup.zpowers_le.2 haP
     have hbP' := Subgroup.zpowers_le.2 hbP
     have hcommab : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b, x * y = y * x :=
-      fun x hx y hy => comm_of_elem hPe (haP' hx) (hbP' hy)
+      fun x hx y hy => LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hPe (haP' hx) (hbP' hy)
     have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -248,7 +246,7 @@ theorem false_of_not_le_N_L1 (h12210 : Stmt12_2_10) (hcomm : ⁅pCoreOf 2 (L ⊔
             _ = (b * b) * (b * b) := by group
         rw [this, ← h]
         exact Subgroup.mul_mem _ hx.1 hx.1
-    have hcab := B2F.card_sup_mul_card_inf_of_commute hcommab
+    have hcab := card_sup_mul_card_inf_of_comm hcommab
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_three ha3 haV, orderOf_eq_three hb3 hbV] at hcab
     have hPeq : Subgroup.zpowers a ⊔ Subgroup.zpowers b = Pg :=
@@ -287,7 +285,7 @@ theorem false_of_not_le_N_L1 (h12210 : Stmt12_2_10) (hcomm : ⁅pCoreOf 2 (L ⊔
       · exfalso; apply hd_a; rw [hdαβ', h, mul_one]; exact hα'
       · exact Or.inl h
       · exact Or.inr h
-    have hc : a * b = b * a := comm_of_elem hPe haP hbP
+    have hc : a * b = b * a := LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hPe haP hbP
     have ha_inv : a⁻¹ = a * a := inv_eq_of_mul_eq_one_right (by rw [← mul_assoc]; exact ha3)
     have haa_inv : (a * a)⁻¹ = a := inv_eq_of_mul_eq_one_right ha3
     have hsq1 : ((a * a)⁻¹ * b) * ((a * a)⁻¹ * b) = a * a * (b * b) := by

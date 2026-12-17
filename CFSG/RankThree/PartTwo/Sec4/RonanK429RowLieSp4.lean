@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieRows
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieArithSp4
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp4
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +77,7 @@ theorem sp4Excl429
       · exact h
       · exfalso
         have hkN : (⟨k₀, hk₀J⟩ : J) ∈ CFSG.pCore 2 J := h ▸ Subgroup.mem_top _
-        exact hk₀1' (eq_one_of_isPGroup_two_of_pow_three CFSG.pCore_isPGroup hkN hk₀3')
+        exact hk₀1' (S4Free.eq_one_of_pow_three CFSG.pCore_isPGroup hkN hk₀3')
     have hcardQ : Nat.card (J ⧸ CFSG.pCore 2 J) =
         (2 ^ m) ^ 4 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1)) := by
       have e1 : (J ⧸ CFSG.pCore 2 J) ≃* J :=
@@ -98,12 +102,6 @@ theorem sp4Excl429
 section Sp4Row
 
 
-theorem charP_fixedField_two {F : Type} [Field F] [Finite F] (φ : F ≃+* F) {m : ℕ}
-    (hm : Nat.card (fixedField φ) = 2 ^ m) (_hm1 : 1 ≤ m) : CharP (fixedField φ) 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite (fixedField φ)
-  exact charP_of_card_eq_prime_pow (p := 2) (f := m) (by rw [← Nat.card_eq_fintype_card, hm])
-
 theorem noCfgS429_seven_Sp4 (n : ℕ) (hn : 1 ≤ n) :
     ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →
       Nonempty (S ≃* projSp 2 (GaloisField 2 n)) → NoCfgS429 S := by
@@ -120,7 +118,7 @@ theorem noCfgS429_seven_Sp4 (n : ℕ) (hn : 1 ≤ n) :
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨τ a, τ b, fun h => hab (τ.injective (by rw [map_mul, map_mul, h]))⟩
   have hsP : IsSimpleGroup (StatedProj (StatedSp 2 F)) := τ.symm.isSimpleGroup
-  have hZ := center_trivial_of_isSimpleGroup hsP hnaP
+  have hZ := centerless_of_simple hsP hnaP
   have h3F : ¬ 3 ∣ Nat.card F := by
     rw [hFcard]
     intro h
@@ -152,7 +150,7 @@ theorem noCfgS429_seven_Sp4 (n : ℕ) (hn : 1 ≤ n) :
       ext y
       rw [Sec4.mem_autFix, mem_range_proj_spIncl_iff φ y]
     have eSp : StatedSp 2 (fixedField φ) ≃* StatedProj (StatedSp 2 (fixedField φ)) :=
-      MulEquiv.ofBijective (proj 2 (fixedField φ)) ⟨proj_injective_of_charTwo, proj_surjective⟩
+      MulEquiv.ofBijective (proj 2 (fixedField φ)) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩
     have eα : Sec4.autFix α ≃* StatedProj (StatedSp 2 (fixedField φ)) := by
       rw [hαH]
       exact (((autFixConjEquiv (conjAut 2 F H) (fieldAut 2 F φ)).trans

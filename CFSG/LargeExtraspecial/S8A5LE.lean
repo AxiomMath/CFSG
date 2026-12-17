@@ -12,7 +12,6 @@ public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -94,7 +93,7 @@ theorem inf_conj_eq_bot_A5E (hP4 : S9.PGL25ConjResidual.{u})
     · exact not_linCase_of_good hCE hNo hΩ D hm2 hmin hA7 hyM hyc hbad hτ hL
   ·
     have hX := S9.timmesfeld_9_5 hCE H hNo C hτL hτ1 hVQτ hSp hAτ
-    have hτN := self_mem_Nbar H hτL
+    have hτN := S5.mem_Nbar_self H hτL
     have htN := (mem_A1.mp htA1).2.1
     set N := Nbar S g τ with hN
     have hct : (⟨t, htN⟩ : N) ∈ center N := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBLayer
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBModel
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -9,32 +11,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB
 
 open Matrix Subgroup CFSG.Open
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA
-
-theorem relIndex_map_range_dvd' {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (M : Subgroup G) : (M.map f).relIndex f.range ∣ M.index := by
-  have h : (M.map f).subgroupOf f.range = M.map f.rangeRestrict := by
-    ext ⟨y, hy⟩
-    constructor
-    · intro h1
-      obtain ⟨m, hm, hmy⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 h1)
-      exact ⟨m, hm, Subtype.ext hmy⟩
-    · rintro ⟨m, hm, h2⟩
-      rw [Subgroup.mem_subgroupOf]
-      exact ⟨m, hm, congrArg Subtype.val h2⟩
-  rw [Subgroup.relIndex, h]
-  exact Subgroup.index_map_dvd (H := M) f.rangeRestrict_surjective
-
-theorem exists_sylow_le_of_not_dvd_index' {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {T : Subgroup G} (hT : ¬ p ∣ T.index) :
-    ∃ S : Sylow p G, (S : Subgroup G) ≤ T := by
-  obtain ⟨S₀⟩ : Nonempty (Sylow p T) := inferInstance
-  have hS : IsPGroup p ((S₀ : Subgroup T).map T.subtype) := S₀.isPGroup.map T.subtype
-  have hSi : ¬ p ∣ ((S₀ : Subgroup T).map T.subtype).index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Fact.out : p.Prime).dvd_mul.1 h).elim S₀.not_dvd_index hT
-  exact ⟨hS.toSylow hSi, by
-    rw [IsPGroup.toSylow_coe]
-    exact Subgroup.map_subtype_le _⟩
 
 theorem exists_sylow_le_of_matrix {p : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Finite Y]
     {P' : Type} [Group P'] (θ : Y →* MulAut P') (_hker : IsPGroup p θ.ker)
@@ -54,11 +30,11 @@ theorem exists_sylow_le_of_matrix {p : ℕ} [Fact p.Prime] {Y : Type} [Group Y] 
     rw [hidx, hidx']
     intro h
     rcases (Fact.out : p.Prime).dvd_mul.1 h with h1 | h1
-    · exact hN (h1.trans (relIndex_map_range_dvd' c N))
+    · exact hN (h1.trans (relIndex_map_range_dvd c N))
     · exact hDidx h1
   have hle : (N.map c).comap θ ≤ X := fun y hy => hX y hy
   have hX' : ¬ p ∣ X.index := fun h => hnd (h.trans (Subgroup.index_dvd_of_le hle))
-  exact exists_sylow_le_of_not_dvd_index' hX'
+  exact exists_sylow_le_of_not_dvd_index hX'
 
 
 section Assembly

@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 import CFSG.LocalAnalysis.RankThreeUC.StronglyEmbedded
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -87,7 +88,7 @@ private theorem normalizer_le_of_le_sylow {s : ℕ} [Fact s.Prime] {M S : Subgro
         exact hNS
       · have hQlt : Q < S := lt_of_le_of_ne hQS hQS'
         have hTlt : Q < S ⊓ Subgroup.normalizer (Q : Set G) :=
-          pGroup_proper_subgroup_lt_internal_normalizer s (Fact.out : s.Prime) S Q
+          pgroup_normalizer_strict_growth s (Fact.out : s.Prime) S Q
             hS.isPGroup hQlt
         have hTp : IsPGroup s ↥(S ⊓ Subgroup.normalizer (Q : Set G)) :=
           hS.isPGroup.to_inf_left

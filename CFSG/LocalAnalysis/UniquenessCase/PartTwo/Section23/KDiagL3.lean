@@ -146,23 +146,6 @@ theorem finrank_map_mulVecLin_sl [Finite K] (g : SpecialLinearGroup (Fin 3) K)
   rw [e, Nat.card_image_of_injective hinj]
   rfl
 
-theorem finrank_coordImage [Finite K] (σ : K ≃+* K) (W : Submodule K (Fin 3 → K)) :
-    finrank K (coordImage σ W) = finrank K W := by
-  refine finrank_eq_of_natCard_eq (Nat.card_congr
-    { toFun := fun v => ⟨fun i => σ.symm ((v : Fin 3 → K) i), v.2⟩
-      invFun := fun w => ⟨fun i => σ ((w : Fin 3 → K) i), coord_mem_coordImage w.2⟩
-      left_inv := fun v => Subtype.ext (by funext i; simp)
-      right_inv := fun w => Subtype.ext (by funext i; simp) })
-
-theorem eq_of_projStabilizer_eq [Finite K] [CharP K 2] {W W' : Submodule K (Fin 3 → K)}
-    (hW : 1 ≤ finrank K W ∧ finrank K W < 3)
-    (hW' : 1 ≤ finrank K W' ∧ finrank K W' < 3)
-    (h : projStabilizer W = projStabilizer W') : W = W' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (maximal_parabolics (K := K) (n := 3) 2 (by norm_num)).2.1
-    (bot_lt_and_lt_top_of_finrank hW.1 hW.2)
-    (bot_lt_and_lt_top_of_finrank hW'.1 hW'.2) h
-
 theorem eq_flagSpace_of_le_projUpperTriangular [Finite K] [CharP K 2]
     {W : Submodule K (Fin 3 → K)} (h0 : ⊥ < W) (htop : W < ⊤)
     (h : projUpperTriangular 3 K ≤ projStabilizer W) :
@@ -327,7 +310,7 @@ theorem kDiag_projectiveSL [Finite K] [CharP K 2] :
         (mulVecLin (g : Matrix (Fin 3) (Fin 3) K)))).map
         (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) with hW'def
     have hdimW' : finrank K W' = 1 := by
-      rw [hW'def, finrank_map_mulVecLin_gl, finrank_coordImage, finrank_map_mulVecLin_sl,
+      rw [hW'def, finrank_map_mulVecLin_gl, Quasithin.B69.finrank_coordImage, finrank_map_mulVecLin_sl,
         finrank_flagSpace (by norm_num)]
     have hθP : Subgroup.map (θ : projectiveSL 3 K →* projectiveSL 3 K)
         (projStabilizer ((flagSpace 3 K 1).map
@@ -357,7 +340,7 @@ theorem kDiag_projectiveSL [Finite K] [CharP K 2] :
         (mulVecLin (g : Matrix (Fin 3) (Fin 3) K)))).map
         (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) with hW'def
     have hdimW' : finrank K W' = 2 := by
-      rw [hW'def, finrank_map_mulVecLin_gl, finrank_coordImage, finrank_map_mulVecLin_sl,
+      rw [hW'def, finrank_map_mulVecLin_gl, Quasithin.B69.finrank_coordImage, finrank_map_mulVecLin_sl,
         finrank_flagSpace (by norm_num)]
     have hθP : Subgroup.map (θ : projectiveSL 3 K →* projectiveSL 3 K)
         (projStabilizer ((flagSpace 3 K 2).map

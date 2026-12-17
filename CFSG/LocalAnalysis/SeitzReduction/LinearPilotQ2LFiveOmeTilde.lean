@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeInter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem perfect_le_oddCoreLift_of_fieldComponent {s : N} (hs : orderOf s = 2) {L
   obtain ⟨hcomp, -, hmap, hsNs, ⟨ι⟩, -⟩ :=
     exists_lift_field_of_le_sup hs hLs hLq hLZ hCs hschurF hKc hsN hsC hKm
   set Ks := oddCoreLift Kc with hKsdef
-  have hKsZ : center Ks = ⊥ := F4Pilot.center_eq_bot_congr ι.symm hKZ
+  have hKsZ : center Ks = ⊥ := center_eq_bot_congr ι.symm hKZ
   set C := centralizer (Ks : Set N) with hCdef
   have hsCN : s ∈ normalizer (C : Set N) := by
     rw [mem_normalizer_iff]
@@ -142,7 +144,7 @@ theorem perfect_le_oddCoreLift_of_fieldComponent {s : N} (hs : orderOf s = 2) {L
       have : Nontrivial J := CFSG.LocalCores.isQuasisimple_nontrivial
         (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj m) hcomp).1
       exact (Subgroup.nontrivial_iff_ne_bot _).1 this (hJp.symm.trans hJbot)
-  obtain ⟨F, _, _, -, ⟨ψ₀⟩⟩ := exists_projectiveSL_equiv_of_lieModel_PSL hKm
+  obtain ⟨F, _, _, -, ⟨ψ₀⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hKm
   have hOut : Group.IsSolvable (Outer Ks) := isSolvable_outer_of_mulEquiv (by norm_num) (ι.trans ψ₀)
   have hCsolv : Group.IsSolvable (C ⊓ ⊤ : Subgroup N) := by
     rw [inf_top_eq]
@@ -176,7 +178,7 @@ theorem lFiveLeviXTildeInput_holds :
   have hXN : X ≤ N := seitzLeviX_le_normalizer_left _ _
   have hXp : ⁅X, X⁆ = X := CFSG.Quasithin.perfectCore_perfect _
   have hXb : ⁅(X.subgroupOf N).map ν, (X.subgroupOf N).map ν⁆ = (X.subgroupOf N).map ν := by
-    rw [← Subgroup.map_commutator, CFSG.SeitzReduction.commutator_subgroupOf_eq_self hXN hXp]
+    rw [← Subgroup.map_commutator, commutator_subgroupOf_self hXN hXp]
   have hle := perfect_le_oddCoreLift_of_fieldComponent hs hLs hLq hLZ hCs
     (fun X _ hX => oddSchurTrivial_of_lieModel_PSL_four_four hX) hKc hKZ hsN hout hmodel hLK hXb
   intro x hx

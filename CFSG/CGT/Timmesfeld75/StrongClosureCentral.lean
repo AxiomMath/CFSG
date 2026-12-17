@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.NormalClosure
 public import CFSG.CGT.Timmesfeld75.StrongClosure
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -159,7 +160,7 @@ theorem mem_normalizer_conjSubgroup_of_isPGroup [Finite G] (hT : StrongWC T) {N 
   have hT'N := le_normalizer_of_le_normalClosure hTK hNn
   have hS : IsPGroup 2 (conjSubgroup g T ⊔ N : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right'
-      (isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hT.1 g)) hN2 hT'N
+      (Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hT.1 g)) hN2 hT'N
   refine mem_normalizer_iff_conjSubgroup_eq.2
     (eq_of_conj_le_pGroup (hT.isWC.conj g) hS le_sup_left fun x hx => ?_)
   have ht : n⁻¹ * x * n ∈ conjSubgroup g T := mem_conjSubgroup.1 hx
@@ -214,7 +215,7 @@ theorem twoCore_le_center [Finite G] (hT : StrongWC T)
     rw [mem_conjSubgroup]
     simpa [mul_assoc] using ht
   have hcT' : ⁅n, g * t * g⁻¹⁆ ∈ conjSubgroup g T :=
-    comm_mem_of_mem_normalizer (mem_normalizer_conjSubgroup_of_isPGroup hT hNn hN2 g hn) hdT'
+    commutator_mem_of_normalizes (mem_normalizer_conjSubgroup_of_isPGroup hT hNn hN2 g hn) hdT'
   have hcN : ⁅n, g * t * g⁻¹⁆ ∈ N := by
     have := N.mul_mem hn (hNn (g * t * g⁻¹) (conjSubgroup_le_normalClosure T g hdT') n⁻¹
       (N.inv_mem hn))
@@ -254,7 +255,7 @@ theorem mul_comm_of_mul_comm_of_odd_card [Finite G] (hT : IsWC T) {N : Subgroup 
       subst hh
       exact hug)
   intro t ht
-  have h1 : ⁅g, t⁆ ∈ T := comm_mem_of_mem_normalizer hgn ht
+  have h1 : ⁅g, t⁆ ∈ T := commutator_mem_of_normalizes hgn ht
   have h2 : ⁅g, t⁆ ∈ N := by
     have := N.mul_mem hgN (hNn t (Subgroup.le_normalClosure ht) g⁻¹ (N.inv_mem hgN))
     simpa [commutatorElement_def, mul_assoc] using this
@@ -269,7 +270,7 @@ theorem oddCore_le_center [Finite G] (hT : IsWC T) (h4 : 4 ≤ Nat.card T) (N : 
     le_normalizer_of_le_normalClosure Subgroup.le_normalClosure hNn
   let _ : MulDistribMulAction T N :=
     MulDistribMulAction.compHom N (N.normalizerMonoidHom.comp (Subgroup.inclusion hTN))
-  have : Fact (IsPGroup 2 T) := ⟨isPGroup_two_of_isElemAbelian hT.1⟩
+  have : Fact (IsPGroup 2 T) := ⟨Quasithin.G92.isPGroup_two_of_elem hT.1⟩
   let _ : CommGroup T :=
     { (inferInstance : Group T) with mul_comm := fun a b => hT.1.1.is_comm.comm a b }
   have hncyc : ¬ IsCyclic T := by
@@ -318,3 +319,28 @@ theorem oddCore_le_center [Finite G] (hT : IsWC T) (h4 : 4 ≤ Nat.card T) (N : 
 end OddCore
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.Tim37
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Open
+
+public theorem card_map_mk_of_odd {K : Type*} [Group K] [Finite K] {T : Subgroup K}
+    (hT : IsElemAbelian 2 T) (Z : Subgroup K) [Z.Normal] (hZodd : Odd (Nat.card Z)) :
+    Nat.card (T.map (QuotientGroup.mk' Z)) = Nat.card T := by
+  symm
+  refine Nat.card_congr (Equiv.ofBijective
+    (fun t : T => (⟨QuotientGroup.mk' Z t, Subgroup.mem_map_of_mem _ t.2⟩ :
+      T.map (QuotientGroup.mk' Z))) ⟨?_, ?_⟩)
+  · intro a b hab
+    have h1 : QuotientGroup.mk' Z (a : K) = QuotientGroup.mk' Z (b : K) :=
+      congrArg Subtype.val hab
+    have h2 : (a : K)⁻¹ * b ∈ Z := QuotientGroup.eq.mp h1
+    have h3 : (a : K)⁻¹ * b ∈ T := T.mul_mem (T.inv_mem a.2) b.2
+    exact Subtype.ext (inv_mul_eq_one.mp (eq_one_of_mem_of_odd_card hT hZodd h3 h2))
+  · rintro ⟨_, t, ht, rfl⟩
+    exact ⟨⟨t, ht⟩, rfl⟩
+
+end CFSG.RankThree.GF2n.Stroth80.Tim37

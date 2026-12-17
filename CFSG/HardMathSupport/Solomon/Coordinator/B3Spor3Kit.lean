@@ -3,6 +3,7 @@ module
 public import Certificates.Data.B3Spor3Checks
 public import CFSG.RankThree.PartTwo.KFacts.K426Kit
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Phi
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -180,7 +181,7 @@ theorem check_sound (D : Data) {A B : Equiv.Perm (Fin D.n)} (hA : Rep D.n D.A A)
     rw [card_closure_two_of_chainOK hn1 hk2 hbs hA hB hchain', hbase, hprod]
   have hfac : (Nat.card (closure {A, B})).factorization 3 = D.k3 := by
     rw [hcardP, hord]
-    exact factorization_pow_mulG Nat.prime_three (fun hd => hm3 (Nat.mod_eq_zero_of_dvd hd))
+    exact factorization_pow_mul Nat.prime_three (fun hd => hm3 (Nat.mod_eq_zero_of_dvd hd))
   have hQcard : Nat.card (closure (permsA D.n D.QGens)) = D.N3 := linesOK3_card hlt hlines
   have hQP : closure (permsA D.n D.QGens) ≤ closure {A, B} := by
     rw [closure_le]
@@ -215,5 +216,39 @@ theorem check_valid {D : Data} (h : check D = true) :
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hc0
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hA, hB⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := hc0
   exact ⟨hA, hB⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.B3S3
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.B3S3
+open Subgroup
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.Monster.B.Mathieu
+open CFSG.Monster.B.Fischer
+open CFSG.RankThree.Native
+open CFSG.RankThree.PartOne
+set_option linter.unusedSectionVars false
+
+public theorem caseOK_card {D : Data} {k : Case} {x : Array ℕ} {A B : Equiv.Perm (Fin D.n)}
+    (hA : Rep D.n D.A A) (hB : Rep D.n D.B B) (h : caseOK D k x = true) :
+    permOfArr D.n x ^ 3 = 1 ∧
+      Nat.card ↥(centralizer {permOfArr D.n x} ⊓ closure {A, B}) = k.card := by
+  have hx : Rep D.n x (permOfArr D.n x) := rep_of_validA (caseOK_valid h)
+  unfold caseOK at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, hchain⟩, hnd⟩, hlt⟩, hn1⟩, hk2⟩, hcent⟩, hcube⟩, hcrit⟩ := h
+  obtain ⟨bs, hbs, hbsm⟩ := exists_fin_list (n := D.n) k.base.toList hlt hnd
+  have hbase : (bs.map Fin.val).toArray = k.base := by rw [hbsm]
+  have hchain' : caseChainOK2P D.n k.S (bs.map Fin.val).toArray k.W D.A D.B = true := by
+    rw [hbase]; exact hchain
+  have hcent' : centOKP 3 D.n k.S (bs.map Fin.val).toArray x k.rels k.gens k.base.toList
+      (enumBfs D.n k.gens k.base.toList (k.card + 1)) k.card = true := by
+    rw [hbase]; exact hcent
+  obtain ⟨hC, hCcard⟩ := case_centralizer2P (p := 3) hn1 hk2 hbs hA hB hchain' hx hlt hcent'
+  refine ⟨(eqA_iff (rep_powArr hx 3) rep_idA).1 hcube, ?_⟩
+  rw [← hC]
+  exact hCcard
 
 end CFSG.HardMathSupport.Solomon.Coordinator.B3S3

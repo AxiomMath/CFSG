@@ -32,7 +32,7 @@ private lemma y7aK_F_le_I (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (_hF : c.toCtx5.F
 private lemma y7aK_W_cent_M (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
     ∀ x ∈ M2 c.s, ∀ w ∈ cen c.s.fr.B, x * w = w * x := by
   intro x hx w hw
-  have h := y54_C2_cent_V (s := c.s) (e := c.e) hH x
+  have h := y56_C2_cent_V (s := c.s) (e := c.e) hH x
     (y54_M2_le_C2 c.toCtx5 hH hx) w hw
   calc x * w = (x * w * x⁻¹) * x := by group
     _ = w * x := by rw [h]
@@ -75,7 +75,7 @@ private lemma y7aK_fpf_I (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Fac
     (Subgroup.mem_inf.mp (hH.hLF.fact18.2.1.2.1 hkB)).2
   have hkM : ∀ x ∈ M2 c.s, k * x * k⁻¹ ∈ M2 c.s := y54_M2_inv hH k ⟨hkH, hkNormB⟩
   refine y7a_fpf_I (I := centIn (M2 c.s) c.s.fr.F) (F := c.s.fr.F) (W := cen c.s.fr.B)
-    (t := c.s.t) (k := k) (y7aK_I_comm c hH hF) (y7aK_F_le_I c hH hF) (y54_V_le_F hH)
+    (t := c.s.t) (k := k) (y7aK_I_comm c hH hF) (y7aK_F_le_I c hH hF) (y5_V_le_F hH)
     (s3_comm_t_of_mem_L c.s hkL) (fun f hf => y54_t_comm_F c.s f hf) ?_ ?_ ?_ ?_ hkfix
   · intro x hx
     exact y54_C2_comm_V c.toCtx5 hH x
@@ -111,7 +111,7 @@ private lemma y7aK_fpf_B (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (_hF : c.toCtx5.Fa
     have h1 : Nat.card ↥c.s.fr.F = Nat.card ↥(cen c.s.fr.B) := by rw [hFW]
     have hcF : Nat.card ↥c.s.fr.F = 8 := by
       rw [show (8 : ℕ) = 2 ^ 3 by norm_num]; exact (y54_F_isE3 hH).2
-    rw [y54_V_card hH, hcF] at h1
+    rw [y4_card_V hH, hcF] at h1
     norm_num at h1
   have hWB : ∀ w ∈ cen c.s.fr.B, ∀ b ∈ c.s.fr.B, b * w = w * b :=
     fun w hw b hb => Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hw).2 b hb
@@ -124,7 +124,7 @@ private lemma y7aK_fpf_B (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (_hF : c.toCtx5.Fa
         Subgroup.mem_centralizer_iff.mpr (fun f hf => (hcomm f hf).symm)⟩
     simpa [hH.hLF.fact18.2.2.2.1, f3_zL_eq_bot hH] using hbcent
   exact y7a_fpf_B (B := c.s.fr.B) (F := c.s.fr.F) (W := cen c.s.fr.B) (k := k)
-    (f₀ := c.s.fr.a₁ * c.s.fr.a₂) (y54_F_le_B hH) (y54_V_le_F hH) (y7aK_F_eq c hH)
+    (f₀ := c.s.fr.a₁ * c.s.fr.a₂) (y54_F_le_B hH) (y5_V_le_F hH) (y7aK_F_eq c hH)
     (y54_F_comm hH) (fun f hf => by simpa [pow_two] using y54_F_sq hH f hf)
     hf0F hf0W hWB hBB hcentF hkB' hkF hkW hk3 hkfix
 
@@ -148,7 +148,7 @@ private lemma y7aK_B_gen (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (_hF : c.toCtx5.Fa
       rw [← hEFeq, inf_eq_left.mpr h]
     have hcE : Nat.card ↥c.s.fr.E = 8 := by
       rw [show (8 : ℕ) = 2 ^ 3 by norm_num]; exact (y56_E_isE3 hH).2
-    rw [y54_V_card hH, hcE] at h1
+    rw [y4_card_V hH, hcE] at h1
     norm_num at h1
   have hFn : ∀ b ∈ c.s.fr.B, ∀ f ∈ c.s.fr.F, b * f * b⁻¹ ∈ c.s.fr.F :=
     fun b hb f hf => (Subgroup.mem_normalizer_iff.mp (y54_S_le_N hH (s3_B_le_S c.s hb)).2 f).mp hf
@@ -178,8 +178,8 @@ theorem y7a_B_V2_comm (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5
     (B := c.s.fr.B) (V := V2 c.e) (E := c.s.fr.E) (F := c.s.fr.F) (W := cen c.s.fr.B) (k := k)
     (hMIB := le_of_eq hF.2.2.1.2.2.2.1) (hIM := inf_le_left) (_hBM := y54_B_le_M2 c.s)
     (hVI := y7a_V2_le_I c hH hF h71) (hI := y7aK_I_comm c hH hF) (hFI := y7aK_F_le_I c hH hF)
-    (hWF := y54_V_le_F hH) (_hWV := y7a_cenB_le_V2 c hH hF h71) (hWM := y7aK_W_cent_M c hH)
-    (hcI := y7a_card_I c hH hF) (hcV := hcV) (hcW := y54_V_card hH)
+    (hWF := y5_V_le_F hH) (_hWV := y7a_cenB_le_V2 c hH hF h71) (hWM := y7aK_W_cent_M c hH)
+    (hcI := y7a_card_I c hH hF) (hcV := hcV) (hcW := y4_card_V hH)
     (hVF := y7aK_VF c hH hF h71) (hVE := hVE) (hVF' := hVF') (hZV := y7aK_cent_le_V2 c hH hF h71)
     (hkM := hkM) (hkI := fun x hx => y7a_conj_mem_centIn hkM hkF_norm hx) (hkW := hkW)
     (hk3 := hk3) (hfpf := y7aK_fpf_I c hH hF hkB hkfix)

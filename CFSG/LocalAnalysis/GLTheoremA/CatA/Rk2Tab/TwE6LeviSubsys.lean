@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.E6.NativeTwoA2
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -32,7 +33,7 @@ theorem card_le_pow_two_subsystemGroup_e6pair
     {E : Subgroup (ModGL TwistTag.E6.tag F)}
     (hE : E ≤ subsystemGroup TwistTag.E6.tag F ({i, j} : Set (Fin TwistTag.E6.tag.rank)))
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 2 := by
-  have hpK : (p : F) ≠ 0 := CFSG.StandardType.F4Rest.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : F) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo hp hp2
   obtain ⟨O, C, hEx⟩ :=
     CFSG.ComponentClassification.CatLeafProof.exists_e6_chevalleyExtras F
   let D := CFSG.LieType.Steinberg.Adjoint.adjDatum
@@ -151,7 +152,7 @@ theorem card_le_pow_two_subsystemGroup_e6pair
       · exact hyUnitj c
   have hRankSL3 : CFSG.Open.pRank p (⊤ : Subgroup (SL(3, F))) ≤ 2 := by
     have : Fact p.Prime := ⟨hp⟩
-    have hpF : (p : F) ≠ 0 := CFSG.StandardType.F4Rest.natCast_ne_zero_of_charTwo hp hp2
+    have hpF : (p : F) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo hp hp2
     have hstated : CFSG.Open.pRank p (StatedSL 3 F) ≤ 2 :=
       CFSG.LocalAnalysis.RankThreeUC.S15.pRank_statedSL_le (F := F) (r := p) (m := 3)
         (by norm_num) hpF
@@ -174,7 +175,7 @@ theorem card_le_pow_two_subsystemGroup_e6pair
         ≤ CFSG.Open.pRank p emb'.range := CFSG.SectionRank.pRank_mono hp.one_lt hSle
       _ = CFSG.Open.pRank p (⊤ : Subgroup (SL(3, F))) := hRankEmb
       _ ≤ 2 := hRankSL3
-  have hcard := CFSG.RankThree.OddKernel.card_le_pow_pRank_of_le (p := p) hp hEel hE
+  have hcard := RankThreeUC.S15.out1517_of_data421_aux_card_le (p := p) hp hEel hE
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup
     (subsystemGroup TwistTag.E6.tag F ({i, j} : Set (Fin TwistTag.E6.tag.rank)))] at hcard
   exact hcard.trans (Nat.pow_le_pow_right hp.pos hRank)
@@ -369,20 +370,6 @@ theorem eq_one_of_mem_subsystemGroup_singleton_of_centralizes
   rw [hycenter, map_one]
 
 variable {F : Type} [Field F]
-
-private theorem transfer_bound {τ : Tag} {K : Type} [Field K] {p k : ℕ}
-    {J : Set (Fin τ.rank)}
-    (h : ∀ E : Subgroup (ModGL τ K), E ≤ subsystemGroup τ K J → IsElemAbelian p E →
-      Nat.card E ≤ p ^ k) :
-    ∀ F : Subgroup (subsystemGroup τ K J), IsElemAbelian p F → Nat.card F ≤ p ^ k := by
-  intro F hF
-  have hF' : IsElemAbelian p (F.map (subsystemGroup τ K J).subtype) := hF.map _
-  have hcard : Nat.card (F.map (subsystemGroup τ K J).subtype) = Nat.card F :=
-    Subgroup.card_map_of_injective (subsystemGroup τ K J).subtype_injective
-  have hle : F.map (subsystemGroup τ K J).subtype ≤ subsystemGroup τ K J := by
-    simpa [Subgroup.range_subtype] using Subgroup.map_le_range (subsystemGroup τ K J).subtype F
-  rw [← hcard]
-  exact h _ hle hF'
 
 private theorem memA (k : Fin 6) (h2 : k ≠ 2) (h4 : k ≠ 4) :
     e6Index k ∈ ({i : Fin Tag.E6.rank | i.val ≠ 2 ∧ i.val ≠ 4} : Set (Fin Tag.E6.rank)) := by
@@ -581,7 +568,7 @@ private lemma toLin'_eq_scalar {A : Matrix.SpecialLinearGroup (Fin 3) F} {l : F}
     (hA : (A : Matrix (Fin 3) (Fin 3) F) = Matrix.scalar (Fin 3) l) (v : Fin 3 → F) :
     (Matrix.SpecialLinearGroup.toLin' A : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) v = l • v := by
   change (Matrix.toLin' (A : Matrix (Fin 3) (Fin 3) F)) v = l • v
-  rw [Matrix.toLin'_apply, hA]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hA]
   simp [Matrix.scalar_apply]
 
 omit [Finite F] [CharP F 2] in

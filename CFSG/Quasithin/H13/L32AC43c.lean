@@ -9,13 +9,6 @@ namespace CFSG.Quasithin.H13.L32A.C
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 open scoped IsMulCommutative Pointwise
 
-theorem mem_stabSub_of_inv' {X : Type*} [CommGroup X] {U : Subgroup X} {g : MulAut X}
-    (h1 : ∀ u ∈ U, g u ∈ U) (h2 : ∀ u ∈ U, g⁻¹ u ∈ U) : g ∈ stabSub U := by
-  intro u
-  refine ⟨fun hu => ?_, fun hu => h1 u hu⟩
-  have := h2 _ hu
-  simpa using this
-
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
 namespace Top43
@@ -65,7 +58,7 @@ theorem orbSup_eq_top {Vs : Subgroup (Hat V H W)} (hVs : Vs ∈ IrrPlus C.autK �
           simp [MulAut.mul_apply]
       exact hle ⟨y, hy, rfl⟩
     intro l hl
-    exact mem_stabSub_of_inv' (key l hl) (key l⁻¹ (C.autK.inv_mem hl))
+    exact mem_stabSub_of_invariant (key l hl) (key l⁻¹ (C.autK.inv_mem hl))
   have hR : C.act.range ≤ stabSub J := by
     rw [C.range_eq_sup]
     exact sup_le hKs hT
@@ -108,7 +101,7 @@ theorem irr_or_d310Two (h310 : D310) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     have hVs1 : Vs ∈ IrrPlus C.autK ⊤ := ⟨le_top, hVs.1.2⟩
     obtain ⟨hinv, -, hlt, hirr⟩ := mem_irrPlus_top_iff.mp hVs1
     have hKs : C.autK ≤ stabSub Vs := fun l hl =>
-      mem_stabSub_of_inv' (hinv l hl) (hinv l⁻¹ (C.autK.inv_mem hl))
+      mem_stabSub_of_invariant (hinv l hl) (hinv l⁻¹ (C.autK.inv_mem hl))
     have hR : C.act.range ≤ stabSub Vs := by
       rw [C.range_eq_sup]
       exact sup_le hKs hst

@@ -151,7 +151,7 @@ theorem ofGen_perm (arr : Array ℕ) :
   show (⟨0, Native.permG arr, Native.tabTPerm arr (Native.betaTab arr) (Native.mkCtx ()).th,
     Native.tabDPerm arr (Native.mkCtx ()).th, 0,
     Native.monoRows (Native.ePermT arr (Native.betaTab arr))⟩ : Native.GD) = _
-  rw [mkCtx_th, tabTPerm_eq, tabDPerm_eq, ePermT_eq]
+  rw [KC.KStep.mkCtx_th, tabTPerm_eq, tabDPerm_eq, ePermT_eq]
 
 @[expose] noncomputable def permPairOf (p : AutPerm) : Pvis := ⟨(sU p, PO p), sU_PO_mem_Pvis p⟩
 

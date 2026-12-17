@@ -33,20 +33,6 @@ theorem rck_iform_eq_zero_of_not_mem {i : KernelComponent χ} {α β : Fin τ.ra
 
 end Components
 
-theorem rck_orbitLength_eq_one {τ : Tag} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
-    {Ψ : Set (Fin τ.rank → ℤ)} (hfin : Ψ.Finite) (hstab : ∀ α ∈ Ψ, ρ α ∈ Ψ) :
-    componentOrbitLength ρ Ψ = 1 := by
-  have hsub : ρ '' Ψ ⊆ Ψ := by
-    rintro _ ⟨α, hα, rfl⟩
-    exact hstab α hα
-  have himg : ρ '' Ψ = Ψ := by
-    refine Set.eq_of_subset_of_ncard_le hsub ?_ hfin
-    rw [Set.ncard_image_of_injective _ ρ.injective]
-  have h1 : 1 ∈ {s : ℕ | 0 < s ∧ (ρ : (Fin τ.rank → ℤ) → _)^[s] '' Ψ = Ψ} :=
-    ⟨Nat.one_pos, by simpa using himg⟩
-  unfold componentOrbitLength
-  exact le_antisymm (Nat.sInf_le h1) (Nat.sInf_mem ⟨1, h1⟩).1
-
 section Torus
 
 variable {τ : Tag} {L : Type} [Field L]
@@ -262,11 +248,11 @@ theorem rckExcOrbit_of_ne_four
       componentOrbitLength ρ
         (componentRoots (rckFamChar Dl.g0 (fun x : S₂ => (x : ModGL (langTag t) GGL))) iK) := by
   have hSp : ∀ x ∈ S₁, x ^ p = 1 := hel.2
-  have hJ := rck_orbitLength_eq_one
+  have hJ := HardMathSupport.Timmesfeld.LangTorus.componentOrbitLength_eq_one
     ((finite_setOf_isRoot (langTag t)).subset fun α hα =>
       (isRootComponent_componentRoots iJ).isRoot α hα)
     (rck_comp_stable hp hp2 hq hρ hcl hd4 htor hSp iJ)
-  have hK := rck_orbitLength_eq_one
+  have hK := HardMathSupport.Timmesfeld.LangTorus.componentOrbitLength_eq_one
     ((finite_setOf_isRoot (langTag t)).subset fun α hα =>
       (isRootComponent_componentRoots iK).isRoot α hα)
     (rck_comp_stable hp hp2 hq hρ hcl hd4 (fun x hx => htor x (hS hx))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section12Stmts
 public import CFSG.GH74.Uniqueness.Theorem1Final
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,10 +31,6 @@ theorem sec126_exists_mem_ne_of_two_lt_card (A : Subgroup X) (a b : X) (h : 2 < 
   have h3 : Nat.card A = Set.ncard (A : Set X) := Nat.card_coe_set_eq (A : Set X)
   omega
 
-theorem sec126_involution_mul_self {u : X} (hu : orderOf u = 2) : u * u = 1 := by
-  have := pow_orderOf_eq_one u
-  rwa [hu, pow_two] at this
-
 theorem sec126_orderOf_mul_eq_two_of_commute {u z : X} (hu : u * u = 1) (hz : z * z = 1)
     (hcomm : u * z = z * u) (hne : u ≠ z) : orderOf (u * z) = 2 := by
   refine orderOf_eq_prime ?_ ?_
@@ -48,75 +45,11 @@ theorem sec126_orderOf_mul_eq_two_of_commute {u z : X} (hu : u * u = 1) (hz : z 
     calc u = u * z * z⁻¹ := by group
       _ = z := by rw [h1, hzi, one_mul]
 
-theorem sec126_orderOf_conj_inv_eq (a g : X) : orderOf (g⁻¹ * a * g) = orderOf a := by
-  have h := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective a
-  simpa [MulAut.conj_apply] using h
-
-theorem sec126_orderOf_conj_eq_two {u : X} (hu : orderOf u = 2) (g : X) :
-    orderOf (g⁻¹ * u * g) = 2 := by
-  rw [sec126_orderOf_conj_inv_eq, hu]
-
-theorem sec126_mem_zpowers_conj {a w : X} (g : X) (hw : w ∈ zpowers a) :
-    g⁻¹ * w * g ∈ zpowers (g⁻¹ * a * g) := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-  have := conj_zpow (a := g⁻¹) (b := a) (i := k)
-  simpa [mul_assoc] using this
-
-theorem sec126_isPGroup_zpowers_of_orderOf_eq_two {u : X} (hu : orderOf u = 2) :
-    IsPGroup 2 (zpowers u) := by
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, hu, pow_one]
-
 end Basic
 
 section Setup
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
-
-theorem ZDSetup.sec126_centralizer_singleton_ne_top
-    (S : ZDSetup X Z M) {v : X} (hv : v ≠ 1) :
-    centralizer ({v} : Set X) ≠ ⊤ := by
-  intro htop
-  have hsimple : IsSimpleGroup X := S.theorem1_unconditional.1
-  have hvc : v ∈ center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ centralizer ({v} : Set X) := htop ▸ mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp this
-  rcases hsimple.eq_bot_or_eq_top_of_normal (center X) with hb | ht
-  · exact hv (by simpa [hb] using hvc)
-  · obtain ⟨z, hz, hzM⟩ := S.exists_mem_inter
-    have hzc : z ∈ center X := ht ▸ mem_top z
-    have hcz : centralizer ({z} : Set X) = ⊤ := by
-      refine eq_top_iff.mpr fun g _ => ?_
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_center_iff.mp hzc g
-    have hle := S.prodDisc.centralizer_le_of_mem hz hzM
-    rw [hcz] at hle
-    exact S.prodDisc.ne_top (top_le_iff.mp hle)
-
-theorem ZDSetup.sec126_not_mem_of_mem_dGrp (S : ZDSetup X Z M) {t : X} (htM : t ∉ M) {u : X}
-    (hu : u ∈ M ⊓ conjugate M t) : u ∉ Z := by
-  intro huZ
-  obtain ⟨β, -, huniq⟩ := S.prodDisc.existsUnique_fixed_point S.invariant huZ
-  have hMω : M ∈ omega M := self_mem_omega M
-  have hCω : conjugate M t ∈ omega M := ⟨t, rfl⟩
-  have h1 := huniq M ⟨hMω, (S.prodDisc.conjugate_eq_iff_mem hMω).mpr (Subgroup.mem_inf.mp hu).1⟩
-  have h2 := huniq (conjugate M t)
-    ⟨hCω, (S.prodDisc.conjugate_eq_iff_mem hCω).mpr (Subgroup.mem_inf.mp hu).2⟩
-  have h3 : conjugate M t = M := h2.trans h1.symm
-  apply htM
-  rw [← S.prodDisc.normalizer_eq_self]
-  exact conjugate_eq_iff_mem_normalizer.mp h3
-
-theorem ZDSetup.sec126_exists_conj_of_isConj (S : ZDSetup X Z M) {u u' : X} (huM : u ∈ M)
-    (hu2 : orderOf u = 2) (hu'M : u' ∈ M) (h : IsConj u u') : ∃ m ∈ M, m⁻¹ * u * m = u' := by
-  obtain ⟨g, hg⟩ := isConj_iff.mp h
-  have hg' : g⁻¹⁻¹ * u * g⁻¹ ∈ M := by rw [inv_inv, hg]; exact hu'M
-  obtain ⟨m, hm, hmu⟩ := S.exists_mem_conj_of_isPGroup huM
-    (sec126_isPGroup_zpowers_of_orderOf_eq_two hu2) hg'
-  exact ⟨m, hm, by rw [hmu, inv_inv, hg]⟩
 
 end Setup
 
@@ -125,10 +58,6 @@ section LDataFacts
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {c : Ctx12 Z M} {n i : ℕ}
 
 namespace LData
-
-theorem sec126_zHull_comm (h : LData c n i) {x y : X} (hx : x ∈ zHull Z M) (hy : y ∈ zHull Z M) :
-    x * y = y * x :=
-  congrArg Subtype.val (h.m_abelian.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem sec126_zHull_sq (h : LData c n i) {x : X} (hx : x ∈ zHull Z M) : x * x = 1 := by
   have := h.m_abelian.2 x hx

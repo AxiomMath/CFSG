@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.TwoAC.Check
 public import CFSG.Certificates.Kernel.BabyMonster.VStripSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -31,7 +32,7 @@ private theorem natRec_andB_spec (f : Nat → Bool) : ∀ N : Nat,
 
 private theorem beq_land_one (J j : Nat) :
     Nat.beq (Nat.land (Nat.shiftRight J j) 1) 1 = J.testBit j := by
-  rw [nland, nshr, Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq, Nat.shiftRight_eq_div_pow]
+  rw [CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq, Nat.shiftRight_eq_div_pow]
   rcases Nat.mod_two_eq_zero_or_one (J / 2 ^ j) with h | h <;> rw [h] <;> rfl
 
 private def maskOf (b : Nat → Bool) : Nat → Nat
@@ -110,7 +111,7 @@ private def Spread (x : Nat) : Prop := ∀ q, x.testBit q = true → q % 64 = 0 
 private theorem spread_rowOf (X t : Nat) : Spread (rowOf X t) := by
   intro q hq
   unfold rowOf at hq
-  rw [nland, Nat.testBit_and, SM_eq, testBit_SMn, Bool.and_eq_true, Bool.and_eq_true,
+  rw [CFSG.KC.Benes.nland, Nat.testBit_and, SM_eq, testBit_SMn, Bool.and_eq_true, Bool.and_eq_true,
     decide_eq_true_eq, decide_eq_true_eq] at hq
   exact ⟨hq.2.2, hq.2.1⟩
 
@@ -255,7 +256,7 @@ private theorem combRows_succ (V J m : Nat) :
     combRows V J (m + 1) = combRows V J m ^^^ (if J.testBit m then rowOf V m else 0) := by
   show Nat.xor (combRows V J m) (Bool.rec (motive := fun _ => Nat) 0 (rowOf V m)
     (Nat.beq (Nat.land (Nat.shiftRight J m) 1) 1)) = _
-  rw [beq_land_one, nxor]
+  rw [beq_land_one, CFSG.KC.Benes.nxor]
   cases J.testBit m <;> rfl
 
 private theorem spread_combRows (V J : Nat) : ∀ m, Spread (combRows V J m)
@@ -300,7 +301,7 @@ theorem rowsNZ_sound {V0 V1 m : Nat} (h : rowsNZ V0 V1 m = true) :
   by_contra hne
   obtain ⟨J, hJ0, hJlt, hJbit⟩ := exists_mask c hne
   have hN : J - 1 < Nat.sub (Nat.shiftLeft 1 m) 1 := by
-    rw [nsub, nshl, Nat.one_shiftLeft]
+    rw [CFSG.KC.Benes.nsub, CFSG.KC.Benes.nshl, Nat.one_shiftLeft]
     omega
   have hchk := natRec_andB_spec (fun i => notB (Nat.beq (Nat.lor (combRows V0 (Nat.succ i) m)
       (combRows V1 (Nat.succ i) m)) 0)) _ h (J - 1) hN
@@ -315,12 +316,10 @@ theorem rowsNZ_sound {V0 V1 m : Nat} (h : rowsNZ V0 V1 m = true) :
   rw [hrow V0 hg0, hrow V1 hg1] at hchk
   exact absurd hchk (by decide)
 
-private theorem testBit_shl_one_sub_one (n q : Nat) :
-    (Nat.sub (Nat.shiftLeft 1 n) 1).testBit q = decide (q < n) := by
-  rw [nsub, nshl, Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
-
 private theorem testBit_LMall (q : Nat) : LMall.testBit q = decide (q < 279680) :=
-  testBit_shl_one_sub_one 279680 q
+  by
+  unfold LMall
+  rw [testBit_onesY]
 
 private theorem testBit_testN (S Da Db : List Nat) (Al Ba Bb q : Nat) :
     (testN S Da Db Al Ba Bb).testBit q =
@@ -330,7 +329,7 @@ private theorem testBit_testN (S Da Db : List Nat) (Al Ba Bb q : Nat) :
   show (Nat.xor (Nat.land (Nat.xor (mulS S Ba) (mulS Da (mulS S Al))) LMall)
     (Nat.shiftLeft (Nat.land (Nat.xor (mulS S Bb) (mulS Db (mulS S Al))) LMall) 279680)).testBit q
     = _
-  simp only [nxor, nland, nshl, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftLeft,
+  simp only [CFSG.KC.Benes.nxor, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshl, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftLeft,
     testBit_LMall]
   by_cases hq : q < 279680
   · have h1 : ¬ 279680 ≤ q := by omega
@@ -342,7 +341,7 @@ private theorem vrow_rowOf_part {S D : List Nat} (hS : wfMat S = true) (hD : wfM
     (Al B : Nat) {t : Nat} (ht : t < 64) :
     vrow (rowOf (Nat.xor (mulS S B) (mulS D (mulS S Al))) t) =
       vrow (rowOf B t) ᵥ* stripMat S + (vrow (rowOf Al t) ᵥ* stripMat S) ᵥ* stripMat D := by
-  rw [nxor, vrow_rowOf_xor, mulS_rows hS B ht, mulS_rows hD _ ht, mulS_rows hS Al ht]
+  rw [CFSG.KC.Benes.nxor, vrow_rowOf_xor, mulS_rows hS B ht, mulS_rows hD _ ht, mulS_rows hS Al ht]
 
 private theorem bz_testBit_eq_vrow (x q : Nat) (hq : q < 279680) :
     bz (x.testBit q) = vrow (rowOf x (q % 64)) ⟨q / 64, by omega⟩ := by
@@ -360,11 +359,11 @@ private theorem bz_combL_testBit : ∀ (Ts : List Nat) (J q : Nat),
     have e : combL (T :: Ts) J = Nat.xor (Bool.rec (motive := fun _ => Nat) 0 T
         (Nat.beq (Nat.land J 1) 1)) (combL Ts (Nat.shiftRight J 1)) := rfl
     have hb : Nat.beq (Nat.land J 1) 1 = J.testBit 0 := beq_land_one J 0
-    rw [e, hb, nxor, Nat.testBit_xor, bz_xor, bz_combL_testBit Ts, List.length_cons,
+    rw [e, hb, CFSG.KC.Benes.nxor, Nat.testBit_xor, bz_xor, bz_combL_testBit Ts, List.length_cons,
       Finset.sum_range_succ', add_comm (bz _)]
     congr 1
     · refine Finset.sum_congr rfl fun i _ => ?_
-      rw [nshr, Nat.testBit_shiftRight, List.getD_cons_succ, Nat.add_comm 1 i]
+      rw [CFSG.KC.Benes.nshr, Nat.testBit_shiftRight, List.getD_cons_succ, Nat.add_comm 1 i]
     · rw [List.getD_cons_zero]
       cases J.testBit 0 <;> simp
 
@@ -465,7 +464,7 @@ theorem xorAt_bit (As : List (List Nat)) (s q : Nat) :
     simp
   | cons A As ih =>
     change bz ((Nat.xor (lget A s) (xorAt As s)).testBit q) = _
-    rw [nxor, Nat.testBit_xor, bz_xor, ih, List.map_cons, List.sum_cons]
+    rw [CFSG.KC.Benes.nxor, Nat.testBit_xor, bz_xor, ih, List.map_cons, List.sum_cons]
 
 theorem xorRowL_sound {T : List Nat} {As : List (List Nat)}
     (h : ∀ s < 69, xorRowL T As s = true) : stripMat T = (As.map stripMat).sum := by

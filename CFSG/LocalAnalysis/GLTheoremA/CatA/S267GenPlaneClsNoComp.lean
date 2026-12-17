@@ -25,7 +25,7 @@ theorem PlaneNoComp.of_mulEquiv {p : ℕ} (hp : p.Prime) {G H : Type} [Group G] 
   · rintro _ ⟨x, hxP, rfl⟩ hx1
     have hx1' : x ≠ 1 := fun h1 => hx1 (by rw [h1]; exact map_one _)
     have hc := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_map_mulEquiv hp e (hJ x hxP hx1')
-    have hfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e x
+    have hfix := GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e x
     change GLAPComponent p (fixSubgroup (MulAut.congr e x)) (J.map e.toMonoidHom)
     rw [hfix]
     exact hc

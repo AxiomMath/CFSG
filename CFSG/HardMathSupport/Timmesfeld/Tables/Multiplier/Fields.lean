@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Identify
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Aut
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SylowU43
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,25 +12,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
 open CFSG.Open (GriessAllModelsStatement)
 open CFSG.LieType.Multipliers.U43 (X₀)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem conj_injective_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hn : ∃ a b : X, a * b ≠ b * a) : Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxz : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut X => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * x = x * g * x⁻¹ * x := by rw [this]
-      _ = x * g := by group
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · rw [h] at hxz
-    exact Subgroup.mem_bot.mp hxz
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have : a ∈ Subgroup.center X := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
 
 theorem card_mulAut_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (hn : ∃ a b : X, a * b ≠ b * a) :
@@ -50,7 +32,7 @@ theorem tables112_T11_ge (hGA : GriessAllModelsStatement) (hSpM : SporadicMultip
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
   refine ⟨rfl, ?_, ?_, ?_⟩
   · refine le_antisymm (CFSG.SectionRank.pRank_le hp.one_lt fun E hE hEab => ?_) h2
-    exact (card_le_torsion_center hEab hE).trans hcube.le
+    exact (Solomon.Coordinator.ChevQ.card_le_center_torsion hEab hE).trans hcube.le
   · obtain ⟨E, hEZ, hEab, hEcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (Subgroup.center L)
     let φ : L →* X₀ := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
     have hφ : Function.Surjective φ :=

@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalGeneralBaseRowOrthogonali
 public import CFSG.CharacterTheory.Wreathed.ConditionalSquareRoot
 public import CFSG.CharacterTheory.Wreathed.TwoPartArithmetic
 public import CFSG.CharacterTheory.Wreathed.ConditionalGeneralBaseGenericColumns
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem dvd_eps_mul_sub_one {q n : ℕ} (hq3 : 3 ≤ q) (hqodd : q % 2 = 1)
     have hfac : (q ^ 2 - 1).factorization 2 = (q + 1).factorization 2 + 1 := by
       rw [show q ^ 2 - 1 = (q + 1) * (q - 1) by simpa using Nat.sq_sub_sq q 1,
         Nat.factorization_mul hqp hqm]
-      simp only [Finsupp.add_apply, hlow]
+      simp only [add_apply, hlow]
     have hexp : (q ^ 2 - 1).factorization 2 = n + 1 := by
       have h2 := hpart
       rw [show 2 * 2 ^ n = 2 ^ (n + 1) by ring] at h2

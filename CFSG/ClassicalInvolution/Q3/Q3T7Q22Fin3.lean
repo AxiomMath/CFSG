@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7Q22H51z
 public import CFSG.ClassicalInvolution.Q3.Q3T7ExitD4Phan
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25Bridge
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22M11Proof
+import CFSG.Shared.ClassicalInvolution.Q3.Q3PsuSup3
 
 public section
 

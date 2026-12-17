@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterTransfer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,30 +31,6 @@ theorem isSolvable_of_cyclic_sylow_two {X : Type*} [Group X] [Finite X]
     have : Group.IsSolvable ↥(P : Subgroup X) := inferInstance
     have : Group.IsSolvable f.range := inferInstance
     exact Group.isSolvable_of_ker_le_range f.ker.subtype f (by rw [Subgroup.range_subtype])
-
-private theorem isCyclic_of_isPGroup_of_injective {X Y : Type*} [Group X] [Group Y] [Finite Y]
-    (hcyc : ∀ Q : Sylow 2 Y, IsCyclic Q) {f : X →* Y} (hf : Function.Injective f)
-    (hX : IsPGroup 2 X) : IsCyclic X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hX.of_surjective f.rangeRestrict f.rangeRestrict_surjective).exists_le_sylow
-  have := hcyc Q
-  exact isCyclic_of_injective ((Subgroup.inclusion hQ).comp (MonoidHom.ofInjective hf).toMonoidHom)
-    ((Subgroup.inclusion_injective hQ).comp (MonoidHom.ofInjective hf).injective)
-
-private theorem isSolvable_of_card_le_four {A : Type*} [Group A] [Finite A] (h : Nat.card A ≤ 4) :
-    Group.IsSolvable A := by
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  have key : ∃ p n : ℕ, p.Prime ∧ Nat.card A = p ^ n := by
-    obtain h1 | h2 | h3 | h4 : Nat.card A = 1 ∨ Nat.card A = 2 ∨ Nat.card A = 3 ∨ Nat.card A = 4 :=
-      by omega
-    · exact ⟨2, 0, Nat.prime_two, by simpa using h1⟩
-    · exact ⟨2, 1, Nat.prime_two, by simpa using h2⟩
-    · exact ⟨3, 1, Nat.prime_three, by simpa using h3⟩
-    · exact ⟨2, 2, Nat.prime_two, by simpa using h4⟩
-  obtain ⟨p, n, hp, hn⟩ := key
-  have : Fact p.Prime := ⟨hp⟩
-  have := (IsPGroup.of_card hn).isNilpotent
-  infer_instance
 
 theorem card_autCentralizer_le {L K : Subgroup G} (hout : OutTwo ↥L)
     (hC : Nat.card (centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)) ≤ 2) :
@@ -124,7 +102,7 @@ theorem card_autCentralizer_le {L K : Subgroup G} (hout : OutTwo ↥L)
 
 theorem isSolvable_autCentralizer_of_card_le {L K : Subgroup G}
     (h : Nat.card (autCentralizer L K) ≤ 4) : Group.IsSolvable (autCentralizer L K) :=
-  isSolvable_of_card_le_four h
+  solvable_of_card_le_four h
 
 @[expose] def lam (L K : Subgroup G) : Subgroup G :=
   normalizer (L : Set G) ⊓ centralizer (K : Set G)

@@ -123,7 +123,7 @@ theorem s15_Eleven_axis_hyperplane {X F : Subgroup G} (hX : IsElemAbelian 2 X)
           _ = y := by group)
     rw [hFbot, rk_bot, hmq]
     exact Nat.zero_le _
-  · obtain ⟨u, huX, huC⟩ := IsConcreteLE.not_le_iff_exists.1 hXle
+  · obtain ⟨u, huX, huC⟩ := not_le_iff_exists_mem_notMem.1 hXle
     let c : G → G := fun f => f * u * f⁻¹ * u⁻¹
     have hc_def : ∀ f, c f = f * u * f⁻¹ * u⁻¹ := fun f => rfl
     have hcX : ∀ f ∈ F, c f ∈ X := by
@@ -201,12 +201,12 @@ theorem s15_Eleven_axis_hyperplane {X F : Subgroup G} (hX : IsElemAbelian 2 X)
     have hcardF : Nat.card ↥F = 2 ^ rk ↥F := by
       have h := E3.card_eq_two_pow_mul (V := F) (U := ⊥)
         (CFSG.Open.IsElemAbelian.isPGroup hF) bot_le
-      rw [Subgroup.card_bot, mul_one, s15_FiveTen_mQuot_bot_eq_rk] at h
+      rw [Subgroup.card_bot, mul_one, WeakClosure81.nineStep6b_mQuot_bot] at h
       exact h
     have hcardX : Nat.card ↥X = 2 ^ rk ↥X := by
       have h := E3.card_eq_two_pow_mul (V := X) (U := ⊥)
         (CFSG.Open.IsElemAbelian.isPGroup hX) bot_le
-      rw [Subgroup.card_bot, mul_one, s15_FiveTen_mQuot_bot_eq_rk] at h
+      rw [Subgroup.card_bot, mul_one, WeakClosure81.nineStep6b_mQuot_bot] at h
       exact h
     have hcardK : Nat.card ↥X = 2 ^ E3.mQuot X K * Nat.card ↥K := by
       refine E3.card_eq_two_pow_mul (CFSG.Open.IsElemAbelian.isPGroup hX) ?_
@@ -263,7 +263,7 @@ theorem s15_Eleven_exists_normalized_transvection_of_wClos
   have hspan := s15_Glue3_wConjG_sSup D h1217 h.hyp151 hV hL g
   have hγΔ : ∀ E ∈ wConjG D.M V₀ V hV L g, rk ↥E = gamma15 D.M V₀ V hV L :=
     fun E hE => s15_Glue3_wConjG_rk D h.hyp151 hV hV1 g hE
-  have ht : v * v = 1 := s15_Eleven_sq hV hcfg.v_mem
+  have ht : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hV hcfg.v_mem
   have hperm : ∀ E ∈ wConjG D.M V₀ V hV L g, conjSubgroup E v ∈ wConjG D.M V₀ V hV L g :=
     fun E hE => s15_Glue3_wConjG_perm D hV hvg hE
   have hΔcard : (wConjG D.M V₀ V hV L g).ncard = 2 := by
@@ -332,7 +332,7 @@ theorem s15_Eleven_s_two (D : Data G) (h1217 : R1217 D) (h159 : R15_9 D) (hT7 : 
     have hD := hγΔ (conjSubgroup X₀ g) ⟨X₀, hX₀, rfl⟩
     have h1 := E3.mQuot_add (V := conjSubgroup X₀ g) (U := ⊥)
       (U' := conjSubgroup X₀ g ⊓ centralizer ({v} : Set G)) bot_le inf_le_left
-    rw [s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk] at h1
+    rw [WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot] at h1
     omega
   have hF1 : conjSubgroup X₀ g ⊓ centralizer ({v} : Set G) ≠ ⊥ := by
     intro hbot
@@ -446,7 +446,7 @@ theorem s15_Eleven_s_two (D : Data G) (h1217 : R1217 D) (h159 : R15_9 D) (hT7 : 
       calc x * k * x⁻¹ * k⁻¹ = k * x * x⁻¹ * k⁻¹ := by rw [hxk]
         _ = 1 := by group)
     (by
-      rw [s15_FiveTen_mQuot_bot_eq_rk]
+      rw [WeakClosure81.nineStep6b_mQuot_bot]
       omega)
   omega
 

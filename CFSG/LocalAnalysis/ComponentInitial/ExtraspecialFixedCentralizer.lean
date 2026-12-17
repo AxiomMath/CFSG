@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearSymplecticInvolution
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public noncomputable section
 
@@ -19,27 +24,6 @@ section Commutators
 
 variable {Q : Type*} [Group Q]
 
-theorem commutatorElement_mem_commutator (x y : Q) : ⁅x, y⁆ ∈ commutator Q := by
-  rw [_root_.commutator_def]
-  exact commutator_mem_commutator (mem_top x) (mem_top y)
-
-theorem commutatorElement_mul_right_of_mem_center {x y y' : Q} (h : ⁅x, y'⁆ ∈ center Q) :
-    ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
-  have hc : ⁅x, y'⁆ * y⁻¹ = y⁻¹ * ⁅x, y'⁆ := (mem_center_iff.1 h y⁻¹).symm
-  calc ⁅x, y * y'⁆ = x * y * x⁻¹ * (⁅x, y'⁆ * y⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = x * y * x⁻¹ * (y⁻¹ * ⁅x, y'⁆) := by rw [hc]
-    _ = ⁅x, y⁆ * ⁅x, y'⁆ := by simp only [commutatorElement_def]; group
-
-theorem commutatorElement_mul_left_of_mem_center {x x' y : Q} (h : ⁅x', y⁆ ∈ center Q) :
-    ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
-  have hc : x * ⁅x', y⁆ = ⁅x', y⁆ * x := mem_center_iff.1 h x
-  have hc' : ⁅x', y⁆ * ⁅x, y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := (mem_center_iff.1 h ⁅x, y⁆).symm
-  calc ⁅x * x', y⁆ = x * ⁅x', y⁆ * y * x⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅x', y⁆ * ⁅x, y⁆ := by rw [hc]; simp only [commutatorElement_def]; group
-    _ = ⁅x, y⁆ * ⁅x', y⁆ := hc'
-
 theorem sq_mem_center (hc : commutator Q ≤ center Q) (h2 : ∀ z ∈ center Q, z ^ 2 = 1)
     (x : Q) : x ^ 2 ∈ center Q := by
   rw [mem_center_iff]
@@ -55,23 +39,6 @@ theorem sq_mem_center (hc : commutator Q ≤ center Q) (h2 : ∀ z ∈ center Q,
     _ = c * (x * y) * x := by rw [hcx]; simp only [mul_assoc]
     _ = c * c * y * (x * x) := by rw [hxy']; simp only [mul_assoc]
     _ = y * x ^ 2 := by rw [hsq, one_mul, sq]
-
-theorem eq_of_ne_one_of_card_eq_two (h : Nat.card Q = 2) {a b : Q} (ha : a ≠ 1) (hb : b ≠ 1) :
-    a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : Q)).1 h
-  exact (hy a ha).trans (hy b hb).symm
-
-theorem pow_two_eq_one_of_card_eq_two (h : Nat.card Q = 2) (a : Q) : a ^ 2 = 1 := by
-  rw [← h]
-  exact pow_card_eq_one'
-
-theorem exists_ofMul_of (v : Additive (Group.Abelianization Q)) :
-    ∃ q : Q, Additive.ofMul (Group.Abelianization.of q) = v := by
-  obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective v.toMul
-  refine ⟨q, ?_⟩
-  change Additive.ofMul (QuotientGroup.mk q : Group.Abelianization Q) = v
-  rw [hq]
-  rfl
 
 end Commutators
 
@@ -97,7 +64,7 @@ theorem commRight_apply (x y : Q) : (commRight hc x y : Q) = ⁅x, y⁆ := rfl
       map_mul' := fun x x' => Group.Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
         change χ (commRight hc (x * x') y) = χ (commRight hc x y) * χ (commRight hc x' y)
         rw [← map_mul]
-        exact congrArg χ (Subtype.ext (commutatorElement_mul_left_of_mem_center
+        exact congrArg χ (Subtype.ext (CFSG.commutatorElement_mul_left_of_mem_center
           (hc (commutatorElement_mem_commutator x' y))))) }
 
 theorem commPairing_of (χ : center Q →* Multiplicative (ZMod 2)) (x y : Q) :
@@ -134,7 +101,7 @@ theorem commForm_nondegenerate [Finite Q] (hcz : center Q ≤ commutator Q)
     {χ : center Q →* Multiplicative (ZMod 2)} (hχ : Function.Injective χ) :
     (commForm hc χ).Nondegenerate := by
   refine LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft fun v hv => ?_
-  obtain ⟨x, rfl⟩ := exists_ofMul_of v
+  obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
   have hx : x ∈ center Q := mem_center_iff.2 fun y => by
     have h := hv (Additive.ofMul (Group.Abelianization.of y))
     rw [commForm_apply, toAdd_eq_zero] at h
@@ -158,13 +125,13 @@ variable {H : Type*} [Group H] {Q : Subgroup H} [Q.Normal]
     (Group.Abelianization.map (MulAut.conjNormal g).toMonoidHom)).toZModLinearMap 2
   map_one' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     change Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal (1 : H) q)) = _
     rw [map_one]
     rfl
   map_mul' g g' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     change Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal (g * g') q)) =
       Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal g (MulAut.conjNormal g' q)))
     rw [map_mul]
@@ -184,8 +151,8 @@ theorem conjGL_mem_bilinIsometryGroup (hc : commutator Q ≤ center Q)
     (χ : center Q →* Multiplicative (ZMod 2)) (g : H) :
     conjGL g ∈ bilinIsometryGroup (commForm hc χ) := by
   intro v w
-  obtain ⟨x, rfl⟩ := exists_ofMul_of v
-  obtain ⟨y, rfl⟩ := exists_ofMul_of w
+  obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
+  obtain ⟨y, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of w
   rw [conjGL_apply, conjGL_apply, commForm_apply, commForm_apply]
   congr 2
   apply Subtype.ext
@@ -217,7 +184,7 @@ theorem conj_eq_of_mem_center {H : Type*} [Group H] {Q : Subgroup H} (hQn : Q.No
       have h' : g * (z : H) * g⁻¹ = 1 := congrArg (fun x : center Q => ((x : Q) : H)) h
       exact Subtype.ext (by simpa using h')
     have hne' : (⟨z, hz⟩ : center Q) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
-    exact congrArg (fun x : center Q => ((x : Q) : H)) (eq_of_ne_one_of_card_eq_two h2 hne hne')
+    exact congrArg (fun x : center Q => ((x : Q) : H)) (eq_of_ne_one_of_card_two h2 hne hne')
 
 theorem mul_inv_mem_of_inv_mul_mem_center {H : Type*} [Group H] {Q : Subgroup H} {a b : Q}
     (h : a⁻¹ * b ∈ center Q) : (a : H) * (b : H)⁻¹ ∈ (center Q).map Q.subtype := by
@@ -252,11 +219,11 @@ theorem sq_mem_of_mem_centralizer (hQn : Q.Normal) (hQ : CFSG.IsExtraspecialPGro
   have hZ : ∀ z ∈ center Q, ∀ x : H, x * (z : H) * x⁻¹ = z :=
     fun z hz x => conj_eq_of_mem_center hQn hcard hz x
   let _ : Module (ZMod 2) (Additive (Group.Abelianization Q)) := AddCommGroup.zmodModule fun v => by
-    obtain ⟨x, rfl⟩ := exists_ofMul_of v
+    obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     rw [← ofMul_pow, ← map_pow]
     have hx : x ^ 2 ∈ commutator Q :=
       hcomm ▸ sq_mem_center hc (fun z _ => by
-        have := pow_two_eq_one_of_card_eq_two hcard ⟨z, ‹_›⟩
+        have := sq_eq_one_of_card_two hcard ⟨z, ‹_›⟩
         exact congrArg Subtype.val this) x
     rw [← Group.Abelianization.ker_of] at hx
     rw [MonoidHom.mem_ker.1 hx]
@@ -289,7 +256,7 @@ theorem sq_mem_of_mem_centralizer (hQn : Q.Normal) (hQ : CFSG.IsExtraspecialPGro
           Additive (Group.Abelianization Q)) - 1)) := by
     rw [mem_pointwiseStabilizer]
     intro w hw
-    obtain ⟨q, rfl⟩ := exists_ofMul_of w
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of w
     rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
     have hqUZ := hfix q q.2 (hfixed h q hw)
     have hgq : g * (q : H) = q * g := by

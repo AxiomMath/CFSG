@@ -6,6 +6,7 @@ import CFSG.GH74.Generic.AltCerts
 import CFSG.GH74.E2.CompCerts
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.CharacterTheory.TwoRankLowerBound.Helpers
+import CFSG.GH74.E2.CompCertsMathieu
 
 public section
 
@@ -88,7 +89,7 @@ theorem rankCertified_two_of_L34Cover {K : Type} [Group K] [Finite K] (hL : IsL3
 
 theorem rankCertified_two_of_2M12 {K : Type} [Group K] [Finite K] (h : CFSG.GH74.E2.Shape2M12 K) :
     RankCertified K 2 :=
-  ((CFSG.GH74.E2.rank3_M12 h.2.2).mono (by norm_num)).of_quotient (center K)
+  ((E2.rankCertified_of_isSporadic_M12 h.2.2).mono (by norm_num)).of_quotient (center K)
 
 theorem rankCertified_two_of_2Sz8 {K : Type} [Group K] [Finite K]
     (h : CFSG.GH74.E2.Shape2Sz8 K) : RankCertified K 2 :=

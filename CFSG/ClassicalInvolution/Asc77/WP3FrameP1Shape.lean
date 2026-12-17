@@ -128,7 +128,7 @@ theorem exists_fund_i₁ (hex : ExactMembers Ω) (hp1 : LocalOddCentral Ω {z}) 
   · exfalso
     have heq := C.oddQuotMk_eq_of_comp₀ hM hw hR hmod
     have hwY : w ∈ exactLayer Ω z := exactCore_le_exactLayer hM (C.involution_mem_exactCore hM hw)
-    have hwsq := (isCentralInvolution_of_isClassicalMember hw).sq
+    have hwsq := (IsClassicalMember.isCentralInvolution hw).sq
     obtain ⟨o, ho, hwo⟩ := C.exists_conj_of_oddQuotMk_eq hwY C.z_mem_exactLayer hwsq C.hKz.sq heq
     have hc := oddCoreIn_exactLayer_central hex C.hΩ.classical hp1 o ho z C.z_mem_exactLayer
     apply hzw

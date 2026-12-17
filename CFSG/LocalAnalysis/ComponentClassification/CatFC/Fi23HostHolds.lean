@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.MultSporadi
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableComplete
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableFi
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableMonster
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

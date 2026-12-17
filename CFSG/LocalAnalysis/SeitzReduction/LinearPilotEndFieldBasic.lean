@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR4LangPSL
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFieldComponentBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalSubfield
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,36 +40,6 @@ theorem exists_conj_eq_mul_of_odd {t k : G} (ht : t * t = 1) (hk : t * k * t⁻�
     _ = t * (k ^ (2 * s + 1) * k) := by rw [mul_assoc, ← pow_add, ← pow_succ]; ring_nf
     _ = t * k := by rw [hk1, one_mul]
 
-theorem exists_orderOf_eq_of_odd_ker [Finite G] {B : Type*} [Group B] (φ : G →* B)
-    (hker : Odd (Nat.card φ.ker)) {ξ : B} (hξ : ξ ∈ φ.range) {c : ℕ}
-    (hξo : orderOf ξ = 2 ^ c) : ∃ x : G, φ x = ξ ∧ orderOf x = 2 ^ c := by
-  obtain ⟨x₀, rfl⟩ := hξ
-  rcases Nat.eq_zero_or_pos c with rfl | hc
-  · refine ⟨1, ?_, by rw [orderOf_one, pow_zero]⟩
-    rw [pow_zero, orderOf_eq_one_iff] at hξo
-    rw [map_one, hξo]
-  set y := x₀ ^ (2 ^ c) with hy
-  have hyker : y ∈ φ.ker := by
-    rw [MonoidHom.mem_ker, hy, map_pow, ← hξo, pow_orderOf_eq_one]
-  have hr : Odd (orderOf y) := by
-    have h1 : orderOf (⟨y, hyker⟩ : φ.ker) ∣ Nat.card φ.ker := orderOf_dvd_natCard _
-    rw [Subgroup.orderOf_mk] at h1
-    exact Odd.of_dvd_nat hker h1
-  have hcop : Nat.Coprime (orderOf y) (2 ^ c) :=
-    Nat.Coprime.pow_right c (Nat.coprime_two_right.2 hr)
-  have h2c : 1 < 2 ^ c := Nat.one_lt_two_pow (by omega)
-  obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h2c
-  refine ⟨x₀ ^ (orderOf y * u), ?_, ?_⟩
-  · rw [map_pow, ← pow_mod_orderOf, hξo, hu, pow_one]
-  · have hx1 : (x₀ ^ (orderOf y * u)) ^ 2 ^ c = 1 := by
-      rw [← pow_mul, mul_comm (orderOf y * u), pow_mul, ← hy, pow_mul, pow_orderOf_eq_one,
-        one_pow]
-    have hdvd1 : orderOf (x₀ ^ (orderOf y * u)) ∣ 2 ^ c := orderOf_dvd_of_pow_eq_one hx1
-    have hdvd2 : 2 ^ c ∣ orderOf (x₀ ^ (orderOf y * u)) := by
-      have h := orderOf_map_dvd φ (x₀ ^ (orderOf y * u))
-      rwa [map_pow, ← pow_mod_orderOf, hξo, hu, pow_one, hξo] at h
-    exact Nat.dvd_antisymm hdvd1 hdvd2
-
 theorem odd_card_of_inf_centralizer_eq_bot [Finite G] {H : Subgroup G} {t : G} (ht : t * t = 1)
     (htH : t ∈ normalizer (H : Set G)) (hfix : H ⊓ centralizer ({t} : Set G) = ⊥) :
     Odd (Nat.card H) := by
@@ -95,14 +68,14 @@ theorem odd_card_of_inf_centralizer_eq_bot [Finite G] {H : Subgroup G} {t : G} (
         _ = t * x := by group
     rw [hfix, mem_bot] at hxt
     exact Subtype.ext hxt
-  have hsupp : σ.supportᶜ = {1} := by
+  have hsupp : σ.supportFinsetᶜ = {1} := by
     ext x
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · exact hfixpt x
     · rintro rfl
       exact map_one τ
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ2
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ2
   rw [hsupp, Finset.card_singleton] at hmod
   rw [Nat.card_eq_fintype_card, Nat.odd_iff]
   exact hmod.symm
@@ -115,7 +88,7 @@ variable {n : ℕ} {F : Type*} [Field F]
 
 theorem mulAut_mul_conj_eq (β : MulAut (projectiveSL n F)) (y : projectiveSL n F) :
     β * MulAut.conj y = MulAut.conj (β y) * β := by
-  rw [← mulAut_mul_conj_mul_inv_eq_conj β y, inv_mul_cancel_right]
+  rw [← Fischer.mul_conj_mul_inv β y, inv_mul_cancel_right]
 
 theorem dualAut_pow_eq_pow_mod (ε : ℕ) : dualAut n F ^ ε = dualAut n F ^ (ε % 2) := by
   have hδδ : dualAut n F * dualAut n F = 1 :=
@@ -242,7 +215,7 @@ theorem two_not_dvd_index_innerStd [CharP F 2] (hn : 3 ≤ n) : ¬ 2 ∣ (innerS
   have h6 : K₁.index = Nat.card F - 1 := by
     rw [hK₁, Subgroup.index_ker, MonoidHom.range_eq_top.mpr
       Matrix.GeneralLinearGroup.det_surjective, Subgroup.card_top, Nat.card_units]
-  obtain ⟨e, he, hF⟩ := exists_natCard_eq_two_pow_of_charP F
+  obtain ⟨e, he, hF⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have hodd : Odd (Nat.card F - 1) := by
     rw [hF]
     have h2e : Even (2 ^ e) := (Nat.even_pow' (by omega)).2 even_two
@@ -350,7 +323,7 @@ theorem exists_conj_eq_of_isLangSurjective
   have hαα : ∀ v : X, α (α v) = v := fun v => by
     rw [← MulAut.mul_apply, hα, MulAut.one_apply]
   have hαc : ∀ v : X, α * MulAut.conj v = MulAut.conj (α v) * α := fun v => by
-    rw [← mulAut_mul_conj_mul_inv_eq_conj α v, inv_mul_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv α v, inv_mul_cancel_right]
   have hz' : α z = z⁻¹ := by
     have h1 : MulAut.conj (z * α z) = 1 := by
       calc MulAut.conj (z * α z) = MulAut.conj z * MulAut.conj (α z) * (α * α) := by
@@ -398,7 +371,7 @@ theorem exists_exact_lift (hn : 3 ≤ n) {σ : F ≃+* F} (hσ1 : σ ≠ 1) (hσ
     have hw : w = g * (MulAut.conj s * γ) * g⁻¹ := by
       calc w = g * (g⁻¹ * w * g) * g⁻¹ := by group
         _ = g * (MulAut.conj s * γ) * g⁻¹ := by rw [hgw, hγ, mul_assoc (MulAut.conj s)]
-    rw [hw, hξ, ← mulAut_mul_conj_mul_inv_eq_conj g s⁻¹, map_inv]
+    rw [hw, hξ, ← Fischer.mul_conj_mul_inv g s⁻¹, map_inv]
     group
   have hξA : ξ ∈ 𝒜 := by
     rw [hξw]
@@ -418,7 +391,7 @@ theorem exists_exact_lift (hn : 3 ≤ n) {σ : F ≃+* F} (hσ1 : σ ≠ 1) (hσ
       rw [← pow_succ]
       congr 1
       omega
-    refine CFSG.SeitzReduction.RankOne.Endings.eq_of_sq_eq_one_of_isCyclic ?_ (by rw [sq, hσσ]) ?_ hσ1
+    refine eq_of_sq_eq_one_of_isCyclic ?_ (by rw [sq, hσσ]) ?_ hσ1
     · rw [← pow_mul, ← h2c, ← hρo, pow_orderOf_eq_one]
     · refine pow_ne_one_of_lt_orderOf (by positivity) ?_
       rw [hρo]
@@ -462,11 +435,11 @@ theorem exists_exact_lift (hn : 3 ≤ n) {σ : F ≃+* F} (hσ1 : σ ≠ 1) (hσ
         = (g * MulAut.conj s' * g⁻¹)⁻¹ * (g * (MulAut.conj s' * fieldAut n F σ) * g⁻¹) := by
           group
       _ = (MulAut.conj (g s'))⁻¹ * fieldAut n F σ := by
-          rw [mulAut_mul_conj_mul_inv_eq_conj, ← h1]
+          rw [Fischer.mul_conj_mul_inv, ← h1]
       _ = MulAut.conj z * fieldAut n F σ := by rw [hz, map_inv]
   have hξpow : ξ ^ 2 ^ (c - 1) = MulAut.conj z * fieldAut n F σ := by
     rw [hξ, conj_pow, hγpow, hgfσ]
-  obtain ⟨e, he, hF⟩ := exists_natCard_eq_two_pow_of_charP F
+  obtain ⟨e, he, hF⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have hσ2 : fieldAut n F σ ^ 2 = 1 := by rw [← map_pow, sq, hσσ, map_one]
   have hL := isLangSurjective_fieldAut he hF hn σ hσ1 hσ2
   have hinv : (MulAut.conj z * fieldAut n F σ) * (MulAut.conj z * fieldAut n F σ) = 1 := by

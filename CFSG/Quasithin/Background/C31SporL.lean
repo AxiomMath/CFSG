@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C31SporPull
 public import CFSG.Foundations.SteinbergCADefinitionNodes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -63,7 +66,7 @@ theorem quasiNoTwo_of_isPSL {n e : ℕ} {Y : Type} [Group Y] [Finite Y] (h : IsP
   exact quasiNoTwo_of_isSimpleGroup hp
 
 theorem quasiNoTwo_L24 {Y : Type} [Group Y] [Finite Y] (h : IsPSL 2 2 2 Y) : QuasiNoTwo Y :=
-  quasiNoTwo_of_isPSL h (by rw [card_of_isPSL_two_two_two h]; norm_num)
+  quasiNoTwo_of_isPSL h (by rw [H13.L34Br.card_of_isPSL_two h]; norm_num)
 
 theorem quasiNoTwo_L32 {Y : Type} [Group Y] [Finite Y] (h : IsPSL 3 2 1 Y) : QuasiNoTwo Y :=
   quasiNoTwo_of_isPSL h (by rw [GoldS146R.card_of_isPSL_three_two h]; norm_num)
@@ -76,7 +79,7 @@ theorem quasiNoTwo_L52 {Y : Type} [Group Y] [Finite Y] (h : IsPSL 5 2 1 Y) : Qua
 
 theorem quasiNoTwo_U33 {Y : Type} [Group Y] [Finite Y] (h : IsPSU 3 3 1 Y) : QuasiNoTwo Y := by
   have := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity Y 3 3 1 h).2
-  exact quasiNoTwo_of_isSimpleGroup (by rw [card_of_isPSU_three_three h]; norm_num)
+  exact quasiNoTwo_of_isSimpleGroup (by rw [Vol2.Ch11.SecA.card_of_isPSU_three h]; norm_num)
 
 theorem quasiNoTwo_alt {n : ℕ} (hn : 5 ≤ n) (hcard : ¬ (Nat.card (alternatingGroup (Fin n))).Prime)
     {Y : Type} [Group Y] (h : IsAlt n Y) : QuasiNoTwo Y := by
@@ -109,7 +112,7 @@ theorem quasiNoTwo_hatA6 {Y : Type} [Group Y] [Finite Y] (h : IsHat Y ↥(altern
   have hq' : CFSG.Open.IsQuasisimple Y :=
     (CFSG.Foundations.SteinbergCA.quasisimple_iff Y).2.2.1.1 hq
   refine ⟨hq', fun N hN h2 => ?_⟩
-  rcases le_center_or_eq_top_of_normal hq' hN with hZ | hT
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq' hN with hZ | hT
   ·
     obtain ⟨k, hk⟩ := h2.exists_card_eq
     have hdvd : Nat.card ↥N ∣ 3 := hc ▸ Subgroup.card_dvd_of_le hZ
@@ -130,17 +133,6 @@ theorem quasiNoTwo_hatA6 {Y : Type} [Group Y] [Finite Y] (h : IsHat Y ↥(altern
 
 variable {G : Type} [Group G] [Finite G] {H R M L V K : Subgroup G}
 
-theorem not_isPGroup_of_perfect {L₀ : Subgroup G} (hne : L₀ ≠ ⊥) (hperf : ⁅L₀, L₀⁆ = L₀) :
-    ¬ IsPGroup 2 ↥L₀ := by
-  intro hp
-  have : Group.IsNilpotent ↥L₀ := hp.isNilpotent
-  have : Nontrivial ↥L₀ := (Subgroup.nontrivial_iff_ne_bot L₀).mpr hne
-  have : Group.IsPerfect ↥L₀ := by
-    rw [Group.isPerfect_def, _root_.commutator_def]
-    apply Subgroup.map_injective L₀.subtype_injective
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hperf]
-  exact Group.IsPerfect.not_isNilpotent ↥L₀ inferInstance
-
 omit [Finite G] in
 theorem isPGroup_of_map_eq_bot {M₀ L₀ : Subgroup G} (hL₀ : L₀ ≤ M₀) {Y : Type} [Group Y]
     {ψ : ↥M₀ →* Y} (hker : IsPGroup 2 ↥ψ.ker) (h : (L₀.subgroupOf M₀).map ψ = ⊥) :
@@ -152,7 +144,7 @@ theorem isPGroup_of_map_eq_bot {M₀ L₀ : Subgroup G} (hL₀ : L₀ ≤ M₀) 
 theorem eq_conjClosure_of_quotient (hA3 : A3Orbits G) (h : HypC28 H R M L V) {Y : Type}
     [Group Y] (ψ : ↥(conjClosure L M) →* Y) (hψ : Function.Surjective ψ)
     (hker : IsPGroup 2 ↥ψ.ker) (hY : QuasiNoTwo Y) : L = conjClosure L M := by
-  obtain ⟨T, hT, -⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge
     (bot_le : (⊥ : Subgroup G) ≤ M) IsPGroup.of_bot
   obtain ⟨-, hcase, -⟩ := c2_9_one hA3 h hT
   rcases hcase with hL | ⟨L₂, -, -, heq, hLc, hL2c, hcomm, hint⟩
@@ -182,7 +174,7 @@ theorem eq_conjClosure_of_quotient (hA3 : A3Orbits G) (h : HypC28 H R M L V) {Y 
       (L₂.subgroupOf (conjClosure L M)).map ψ⁆ = ⊥ := by
     rw [← Subgroup.map_commutator, eq_bot_iff, ← hO]
     apply Subgroup.map_mono
-    rw [← commutator_subgroupOf_of_le hLM hL2M]
+    rw [← commutator_subgroupOf_insp hLM hL2M]
     exact fun x hx => hcomm hx
   have hinf : (L.subgroupOf (conjClosure L M)).map ψ ⊓ (L₂.subgroupOf (conjClosure L M)).map ψ =
       ⊥ := by
@@ -234,8 +226,8 @@ theorem eq_conjClosure_of_quotient (hA3 : A3Orbits G) (h : HypC28 H R M L V) {Y 
     fun b hb a ha => (hAB a ha b hb).symm
   have hLp : ¬ IsPGroup 2 ↥L := not_isPGroup_of_perfect hLc.1 hLc.2.1
   have hL2p : ¬ IsPGroup 2 ↥L₂ := not_isPGroup_of_perfect hL2c.1 hL2c.2.1
-  rcases le_center_or_eq_top_of_normal hq hAn with hAc | hAt
-  · rcases le_center_or_eq_top_of_normal hq hBn with hBc | hBt
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq hAn with hAc | hAt
+  · rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq hBn with hBc | hBt
     ·
       have hZ : Subgroup.center Y = ⊤ := top_le_iff.mp (hsup ▸ sup_le hAc hBc)
       obtain ⟨-, hsimp⟩ := hq

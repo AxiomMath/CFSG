@@ -641,16 +641,4 @@ theorem diagAut_x1T (hn : 1 ≤ n) : diagAut n (x1T (n := n) hn) = x1T hn :=
 theorem diagAut_y1T (hn : 1 ≤ n) : diagAut n (y1T (n := n) hn) = y1T hn :=
   diagAut_of_mem_A (y1T_mem_A hn)
 
-theorem centralizer_mulEquiv_apply {G : Type*} [Group G] (θ : G ≃* G) (μ : G) :
-    centralizer {θ μ} = (centralizer {μ}).map θ.toMonoidHom := by
-  ext x
-  simp only [mem_centralizer_singleton_iff, mem_map, MulEquiv.coe_toMonoidHom]
-  constructor
-  · intro hx
-    refine ⟨θ.symm x, ?_, θ.apply_symm_apply x⟩
-    apply θ.injective
-    rw [map_mul, map_mul, θ.apply_symm_apply, hx]
-  · rintro ⟨y, hy, rfl⟩
-    exact Commute.map hy θ
-
 end CFSG.LocalAnalysis.Mason73

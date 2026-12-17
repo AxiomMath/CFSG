@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGTCJDatum
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -88,7 +90,7 @@ theorem ggPumpCLabelKnown_of_kgSimple
   have : Finite R := hqP.2.1
   have : IsSimpleGroup R := (hqP.2.2 hna).1
   have hRinn : InnDiagKind R lab φ := (hqP.2.2 hna).2 φ hφI
-  have hRcenter : Subgroup.center R = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hRcenter : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hpow : ∀ n : ℕ, ∀ l : L', (φ ^ n) (ψ l) = ψ ((e ^ n) l) := by
     intro n
     induction n with
@@ -105,7 +107,7 @@ theorem ggPumpCLabelKnown_of_kgSimple
   have hφne : φ ≠ 1 := kgg_ne_one ψ hker hperf e he1 φ hφind
   have hdescent := ggTCJ_descent ψ hψ hker e φ hφind J hJ
   have hlabJ' : GGHasLabel ⟨.C, k, f⟩ ((J.map ψ) ⧸ Subgroup.center (J.map ψ)) :=
-    ggHasLabel_of_mulEquiv hdescent.2.some hlabJ
+    ggTP_hasLabel_of_mulEquiv hdescent.2.some hlabJ
   show KGLabConcl lab k f
   exact h p hp hp2 R lab φ (J.map ψ) trivial hlab hRcenter hRinn hφp hφne hdescent.1
     k f hk3 hlabJ'

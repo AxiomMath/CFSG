@@ -46,9 +46,9 @@ theorem commutator_mem_blockQ_of_alt3 [Finite G] {X : Subgroup G} (halt : IsAltT
     (hzN : z ∈ Subgroup.normalizer (X : Set G)) {k : G} (hk : k ∈ X) (hkQ : k ∉ blockQ X)
     (hkz : k * z = z * k) : ∀ l ∈ X, z * l * z⁻¹ * l⁻¹ ∈ blockQ X := by
   obtain ⟨α, hαs, hαk, -⟩ := halt
-  have hk' : (⟨k, hk⟩ : ↥X) ∉ CFSG.pCore 2 ↥X := fun h => hkQ ((mem_blockQ_iff_pCore ⟨k, hk⟩).mpr h)
+  have hk' : (⟨k, hk⟩ : ↥X) ∉ CFSG.pCore 2 ↥X := fun h => hkQ ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff ⟨k, hk⟩).mpr h)
   have hα1 : α ⟨k, hk⟩ ≠ 1 := fun h => hk' (hαk ▸ h)
-  have hcard3 : Nat.card (alternatingGroup (Fin 3)) = 3 := S15221.card_alternatingGroup_three
+  have hcard3 : Nat.card (alternatingGroup (Fin 3)) = 3 := CFSG.QuasithinUnique.L246.card_alt3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro l hl
   obtain ⟨i, hi⟩ : α ⟨l, hl⟩ ∈ Subgroup.zpowers (α ⟨k, hk⟩) :=
@@ -56,7 +56,7 @@ theorem commutator_mem_blockQ_of_alt3 [Finite G] {X : Subgroup G} (halt : IsAltT
   have hq : (⟨l, hl⟩ : ↥X) * ⟨k, hk⟩ ^ (-i) ∈ CFSG.pCore 2 ↥X := by
     rw [← hαk, MonoidHom.mem_ker, map_mul, map_zpow, zpow_neg, ← hi]
     simp
-  have hqQ : l * k ^ (-i) ∈ blockQ X := (mem_blockQ_iff_pCore _).mpr hq
+  have hqQ : l * k ^ (-i) ∈ blockQ X := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).mpr hq
   have hzQ : z ∈ Subgroup.normalizer (blockQ X : Set G) := C1.mem_normalizer_blockQ hzN
   have hzq : z * (l * k ^ (-i)) * z⁻¹ ∈ blockQ X := (Subgroup.mem_normalizer_iff.mp hzQ _).mp hqQ
   have hzk : ∀ j : ℤ, z * k ^ j = k ^ j * z := fun j => ((Commute.zpow_left

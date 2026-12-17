@@ -106,7 +106,7 @@ theorem exists_pairN (hS : SchreierFor InCatalog) (hSLB : N143.SectionListBound)
   have haE : a ∈ E := v.2
   set P : Subgroup G := (autMoved E s ⊔ autMoved E t).map E.subtype with hP
   have hPE : P ≤ E := Subgroup.map_subtype_le _
-  have hPel : IsElementaryAbelian p ↥P := isElementaryAbelian_of_le' h.E_elem hPE
+  have hPel : IsElementaryAbelian p ↥P := AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem hPE
   have hPcard : Nat.card P = p ^ 2 := by
     rw [hP, Subgroup.card_map_of_injective E.subtype_injective, hcardP]
   have hPeq : P = autMovedInG E s ⊔ autMovedInG E t := by

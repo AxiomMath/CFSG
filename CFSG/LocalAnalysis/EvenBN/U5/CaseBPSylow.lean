@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBParts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -19,15 +24,6 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
 
 namespace CaseBData
 
-omit [Finite G] in
-theorem sec52_sylow_le_normalizer_of_commute {A B : Subgroup G}
-    (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : B ≤ normalizer (A : Set G) := by
-  refine Subgroup.le_normalizer_iff.2 ?_
-  intro b hb a ha
-  have e : b * a = a * b := (hc a ha b hb).symm
-  rw [e, mul_inv_cancel_right]
-  exact ha
-
 theorem sec52_sylow_centerIn_sup {A B : Subgroup G}
     (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
     CFSG.centerIn (A ⊔ B) = CFSG.centerIn A ⊔ CFSG.centerIn B := by
@@ -36,7 +32,7 @@ theorem sec52_sylow_centerIn_sup {A B : Subgroup G}
     unfold CFSG.centerIn at hz
     rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff] at hz
     obtain ⟨hzS, hzC⟩ := hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hzS
+    obtain ⟨a, ha, b, hb, rfl⟩ := y_mem_sup_of_commute hc hzS
     have hA : a ∈ CFSG.centerIn A := by
       unfold CFSG.centerIn
       rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
@@ -73,7 +69,7 @@ theorem sec52_sylow_centerIn_sup {A B : Subgroup G}
       rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
       obtain ⟨hxA, hxC⟩ := hx
       refine ⟨Subgroup.mem_sup_left (T := B) hxA, fun y hy => ?_⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hy
+      obtain ⟨a, ha, b, hb, rfl⟩ := y_mem_sup_of_commute hc hy
       calc a * b * x = a * (b * x) := by rw [mul_assoc]
         _ = a * (x * b) := by rw [← hc x hxA b hb]
         _ = a * x * b := by rw [mul_assoc]
@@ -85,7 +81,7 @@ theorem sec52_sylow_centerIn_sup {A B : Subgroup G}
       rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
       obtain ⟨hxB, hxC⟩ := hx
       refine ⟨Subgroup.mem_sup_right (S := A) hxB, fun y hy => ?_⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hy
+      obtain ⟨a, ha, b, hb, rfl⟩ := y_mem_sup_of_commute hc hy
       calc a * b * x = a * (b * x) := by rw [mul_assoc]
         _ = a * (x * b) := by rw [hxC b hb]
         _ = a * x * b := by rw [mul_assoc]
@@ -122,7 +118,7 @@ theorem sec52_sylow_isSylowOf_S_inf_Kt (hB : d.CaseBHyp) (c : d.CaseBData) :
 theorem sec52_sylow_Qt_eq (hB : d.CaseBHyp) (c : d.CaseBData) : c.Qt = c.S ⊓ c.Kt := by
   unfold CaseBData.Qt CaseBData.Qc CaseBData.Kt
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj d.t).injective,
-    map_conj_eq_of_mem_normalizer (c.t_mem_normalizer_S hB)]
+    map_conj_eq_of_mem_normalizer' (c.t_mem_normalizer_S hB)]
 
 theorem sec52_sylow_Qt_le_S (hB : d.CaseBHyp) (c : d.CaseBData) : c.Qt ≤ c.S := by
   rw [sec52_sylow_Qt_eq hB c]
@@ -134,9 +130,9 @@ theorem sec52_sylow_S_eq (hB : d.CaseBHyp) (c : d.CaseBData) : c.S = c.Qc ⊔ c.
   have hQK := sec52_sylow_Qc_le_Kc c
   have hQtK := sec52_sylow_Qt_le_Kt c
   have hKKt : c.Kt ≤ normalizer (c.Kc : Set G) :=
-    sec52_sylow_le_normalizer_of_commute (sec52_sylow_comm_K hB c)
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (sec52_sylow_comm_K hB c)
   have hL : Nat.card d.L₁ = Nat.card c.Kc * Nat.card c.Kt := by
-    have h := Common.card_sup_mul_card_inf_eq hKKt
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKKt
     rwa [c.Kc_sup_Kt hB, c.Kc_inf_Kt hB, Subgroup.card_bot, mul_one] at h
   have hS := (c.isSylowOf_S_L₁ hB).card_eq
   have hQ := (sec52_sylow_isSylowOf_Qc hB c).card_eq
@@ -145,13 +141,13 @@ theorem sec52_sylow_S_eq (hB : d.CaseBHyp) (c : d.CaseBData) : c.S = c.Qc ⊔ c.
     exact (sec52_sylow_isSylowOf_S_inf_Kt hB c).card_eq
   have hcard : Nat.card c.S = Nat.card c.Qc * Nat.card c.Qt := by
     rw [hS, hQ, hQt, hL, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, pow_add]
+      add_apply, pow_add]
   have hinf : c.Qc ⊓ c.Qt = ⊥ := by
     rw [eq_bot_iff, ← c.Kc_inf_Kt hB]
     exact inf_le_inf hQK hQtK
   have hsup : Nat.card (c.Qc ⊔ c.Qt : Subgroup G) = Nat.card c.S := by
-    have h := Common.card_sup_mul_card_inf_eq (A := c.Qc) (B := c.Qt)
-      (sec52_sylow_le_normalizer_of_commute hc)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := c.Qc) (B := c.Qt)
+      (WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc)
     rw [hinf, Subgroup.card_bot, mul_one] at h
     rw [h, hcard]
   exact (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left (sec52_sylow_Qt_le_S hB c))
@@ -170,8 +166,8 @@ theorem sec52_sylow_map_δ (hB : d.CaseBHyp) (c : d.CaseBData) :
       exact Subgroup.mem_inf.2 ⟨c.S_le_L₁ hB (c.P_le_S hp),
         hB.hyp.L_le_centralizer (d.P_le_L hp)⟩
     obtain ⟨x, rfl⟩ := hpR
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hc hpS
-    have hxa : (x : G) = a := (eq_of_mul_eq_mul_of_inf_eq_bot (c.Kc_inf_Kt hB) x.2
+    obtain ⟨a, ha, b, hb, hab⟩ := y_mem_sup_of_commute hc hpS
+    have hxa : (x : G) = a := (eq_of_mul_eq_mul (c.Kc_inf_Kt hB) x.2
       (sec52_sylow_Qc_le_Kc c ha) (c.conj_mem_Kt hB x.2) (sec52_sylow_Qt_le_Kt c hb)
       ((c.δ_apply hB x).symm.trans hab)).1
     refine Subgroup.mem_map.2 ⟨x, Subgroup.mem_subgroupOf.2 ?_, rfl⟩

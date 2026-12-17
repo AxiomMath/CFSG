@@ -19,6 +19,7 @@ public import CFSG.Monster.B.TwoA.Base.WCls
 public import CFSG.Monster.B.TwoA.Census.PermBFS
 public import CFSG.Monster.B.TwoA.Co2Inv.Data
 public import CFSG.Monster.B.TwoA.Co2Inv.RowsInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -111,7 +112,7 @@ theorem B7_eq_range :
 
 theorem conjQ_slPair_PhiQ (v : Fin 8 → ZMod 2) : conjQ slPair
     (PhiQ v) = PhiQ v := by
-  rw [PhiQ, conjQ_slPair_pauliQ, foldP_checks.2.2.2.2.2 v]
+  rw [PhiQ, conjQ_slPair_pauliQ, Certificates.certificate3057.2.2.2.2.2 v]
 
 theorem thetaEquiv_slPair_mem_Cgen : thetaEquiv slPair ∈ Cgen := by
   rw [thetaEquiv_slPair]
@@ -154,11 +155,8 @@ theorem ghat8_mem_Jhat :
   rw [ghat8_eq, Jhat_eq_map]
   exact ⟨kappa slC, kappa_mem_Jbar thetaEquiv_slPair_mem_Jstar, rfl⟩
 
-theorem ySqRowCheck_eq_true : ySqRowCheck Model.eYN = true :=
-  Certificates.certificate3058
-
 theorem Ymat_sq : Ymat ⟨toC 3, 0⟩ * Ymat ⟨toC 3, 0⟩ = 1 := by
-  have h := ySqRowCheck_eq_true
+  have h := Certificates.certificate3058
   simp only [ySqRowCheck, List.all_eq_true, List.mem_range, List.mem_cons, List.not_mem_nil,
     or_false, beq_iff_eq] at h
   refine matrix_eq_of_Evec fun η c hc => ?_
@@ -414,5 +412,13 @@ theorem map_A8 :
     exact ⟨((v.toAdd 7).val : ℤ), zpow_natCast _ _⟩
   · rw [Subgroup.zpowers_le]
     exact ⟨⟨ghat8, ghat8_mem_Jhat⟩, ghat8_mem_A8, jhatToKv0_ghat8⟩
+
+end CFSG.Monster.B.TwoA.Sp8
+
+end
+
+namespace CFSG.Monster.B.TwoA.Sp8
+
+public theorem xhat_mem_A8 : xhat ∈ A8 := B7_le_A8 (gen_mem_B7 (by simp))
 
 end CFSG.Monster.B.TwoA.Sp8

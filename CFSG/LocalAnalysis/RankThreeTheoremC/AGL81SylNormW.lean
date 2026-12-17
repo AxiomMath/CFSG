@@ -55,14 +55,4 @@ theorem le_wSup_of_normal_of_isQuasisimple {Q : Type} [Group Q] {N : Subgroup Q}
         (IsComponentOf T ⊤ ∨ IsSymThreeOrSUThreeTwo ↥T)}) => T)
     N ⟨hsub, Or.inl ⟨le_top, hsub, hq'⟩⟩
 
-theorem le_wSup_of_normal_of_mulEquiv {Q : Type} [Group Q] {N : Subgroup Q} (hN : N.Normal)
-    (e : N ≃* Perm (Fin 3)) : N ≤ wSup Q := by
-  have : N.Normal := hN
-  have hsub : IsSubnormal N ⊤ :=
-    IsSubnormal.step le_top Subgroup.normal_subgroupOf (IsSubnormal.refl ⊤)
-  refine le_iSup₂ (f := fun (T : Subgroup Q)
-      (_ : T ∈ {T : Subgroup Q | IsSubnormal T ⊤ ∧
-        (IsComponentOf T ⊤ ∨ IsSymThreeOrSUThreeTwo ↥T)}) => T)
-    N ⟨hsub, Or.inr (Or.inl ⟨e⟩)⟩
-
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree

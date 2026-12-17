@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22WylThmE
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22WylFratt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +65,7 @@ theorem false_of_frame (hr : 4 ≤ r) (hE : TwinThmER r n) (h4 : Thm4RTwinBelow 
     intro i j hij cc hcc
     obtain ⟨hsq, hc1, hct, hccW⟩ := F.pair_facts h c hc hij hcc
     have hcomm : cc * t = t * cc := hc _ hccW _ (F.z_mem_W c)
-    refine ⟨Perp24.isPGroup_two_of_sq (Perp24.closure_pair_sq hsq F.z_sq hcomm),
+    refine ⟨isPGroup_two_of_sq (mul_self_eq_one_of_mem_closure_pair hsq F.z_sq hcomm),
       Subgroup.subset_closure (Set.mem_insert _ _),
       Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl), hc1, ?_,
       F.alpha_pair h c hc h4 hT hij hcc⟩

@@ -58,7 +58,7 @@ theorem s16c167_cfg4_abstract {X L : Subgroup (MulAut W)} {Z : Subgroup W}
     · intro t htX ht htne
       by_cases hcase : ∃ Y ∈ conjSubs X Z, Y.map t.toMonoidHom ≠ Y
       · obtain ⟨Y, hY, hYt⟩ := hcase
-        have hYtmem : Y.map t.toMonoidHom ∈ conjSubs X Z := s16c167_cfg4_map_mem htX hY
+        have hYtmem : Y.map t.toMonoidHom ∈ conjSubs X Z := SevenCfg.map_mem htX hY
         have hinf : Y ⊓ Y.map t.toMonoidHom = ⊥ :=
           s16c167_cfg4_inf_eq_bot F.indep hY hYtmem hYt.symm
         have h := s16c167_rk_le_rkIdx_of_inf_map_eq_bot t (I := Y) hinf
@@ -82,7 +82,7 @@ theorem s16c167_cfg4_abstract {X L : Subgroup (MulAut W)} {Z : Subgroup W}
           have ht1 : t = 1 := by
             ext w
             have hw : w ∈ fixV (Subgroup.zpowers t) := by rw [hCtop]; trivial
-            simpa using (mem_fixV_zpowers t w).mp hw
+            simpa using (ASVolI.ChH.mem_fixV_zpowers t w).mp hw
           exact htne ht1
         obtain ⟨Y₁, hY₁, hY₁C⟩ := hex
         obtain ⟨Y₂, hY₂, hne⟩ := Set.exists_ne_of_one_lt_ncard (s := conjSubs X Z)
@@ -108,8 +108,8 @@ theorem s16c167_cfg4_abstract {X L : Subgroup (MulAut W)} {Z : Subgroup W}
     rw [hdisj, rk_bot] at hsup
     omega
   · intro t htX ht Y₁ hY₁ Y₂ hY₂ hne hI
-    have hY₁t : Y₁.map t.toMonoidHom ∈ conjSubs X Z := s16c167_cfg4_map_mem htX hY₁
-    have hY₂t : Y₂.map t.toMonoidHom ∈ conjSubs X Z := s16c167_cfg4_map_mem htX hY₂
+    have hY₁t : Y₁.map t.toMonoidHom ∈ conjSubs X Z := SevenCfg.map_mem htX hY₁
+    have hY₂t : Y₂.map t.toMonoidHom ∈ conjSubs X Z := SevenCfg.map_mem htX hY₂
     have hle₁ : Y₁.map t.toMonoidHom ≤ Y₁ ⊔ Y₂ := by
       have h := Subgroup.map_mono (f := t.toMonoidHom) (le_sup_left : Y₁ ≤ Y₁ ⊔ Y₂)
       rwa [hI] at h

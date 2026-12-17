@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtTwE6
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtDatum
 public import CFSG.LieType.SeitzGeneration.ExcTorusTw
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -86,7 +87,7 @@ theorem exists_lang_twE6_data (hF : FrobeniusOnRoots) {ℓ f : ℕ} (hℓ : ℓ.
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨hℓ.isPrimePow.pow (by omega), (CharP.cast_eq_zero_iff L ℓ _).2 (dvd_pow_self ℓ (by omega))⟩
   obtain ⟨S, hSD, hsyl, hequiv⟩ := exists_langSetup_of_descent hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd hord
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd hord
   exact ⟨L, inferInstance, inferInstance, Fr, hFr, S.D, by rw [hSD]; exact hD, by rw [hSD]; rfl,
     hsyl, hequiv⟩
 
@@ -109,7 +110,7 @@ theorem exists_lang_twE6_data_of_blocks (hF : FrobeniusOnRoots) {ℓ f : ℕ} (h
       (∃ S₀ : Sylow p D.Γ, (S₀ : Subgroup D.Γ) ≤ D.torus.subgroupOf D.Γ) ∧
       Nonempty (twistedE6RootGroup K σ ≃* D.Γ) := by
   have he0 : e ≠ 0 := he ▸ orderOf_natCast_ne_zero hp hpq
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hn : ¬ p ∣ n := by
     rcases hnd with rfl | hn
     · exact not_dvd_of_orderOf hp hpq he

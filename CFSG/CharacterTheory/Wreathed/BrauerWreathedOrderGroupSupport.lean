@@ -75,13 +75,6 @@ theorem order_formula_arith (g cJ cJ1 cD o oJ oJ1 oJ2 oD : ℕ) (hoJ : 0 < oJ) (
     _ = cJ * (cJ1 * oD) ^ 2 * oJ := by rw [h2]
     _ = cJ * cJ1 ^ 2 * (oJ * oD ^ 2) := by ring
 
-theorem centralizer_pair_eq (a b : G) :
-    Subgroup.centralizer ({a, b} : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
-
 theorem centralizer_mem_mul_of_central_mod [Finite G] (O : Subgroup G) [O.Normal]
     (hO : Odd (Nat.card O)) {J J₁ : G} (hJ : J * J = 1)
     (hcen : ∀ g : G, g * J * g⁻¹ * J⁻¹ ∈ O) (hJJ₁ : J * J₁ = J₁ * J)

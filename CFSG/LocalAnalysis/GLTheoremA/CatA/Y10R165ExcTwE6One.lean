@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ToralNonsplit
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -56,19 +57,12 @@ theorem centralizer_eq_sup_of_mem_thetaTorus (hf : 1 ≤ f) (hk : Nat.card k = 2
   rw [← hcz, ← hYeq]
   exact (TwE6Toral.centralizer_subgroupOf_highSplit hf hk hYT hY1).1
 
-private theorem card_galoisField_two_mul {f : ℕ} (hf : 1 ≤ f) :
-    Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
-  rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
-
-private theorem frobQ_two_pow {f : ℕ} (c : GaloisField 2 (2 * f)) :
-    frobQ 2 f c = c ^ 2 ^ f := frobQ_apply 2 f c
-
 theorem su6Levi_subgroupOf_centralizer_normal (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     {x : C0 f} (hx : x ∈ (W0 f k).subgroupOf (C0 f)) (hx1 : x ≠ 1) :
     (((DLevi f).subgroupOf (C0 f)).subgroupOf
       (Subgroup.centralizer ({x} : Set (C0 f)))).Normal := by
   have hC := centralizer_eq_sup_of_mem_thetaTorus hf hk hx hx1
-  have hK := card_galoisField_two_mul hf
+  have hK := card_galoisField_two_mul' hf
   have hσ : ∀ c, frobQ 2 f c = c ^ 2 ^ f := fun c => frobQ_two_pow c
   have hcomm := (TwistedE6Pilot.su6Levi_facts hf hk hK hσ).2.2.2.1
   refine Subgroup.normal_subgroupOf_of_le_normalizer ?_
@@ -119,7 +113,7 @@ theorem dvd_card_su6Levi_subgroupOf_centralizer (hf : 1 ≤ f) (hk : Nat.card k 
 theorem commute_thetaTorus_su6Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     {a b : C0 f} (ha : a ∈ (W0 f k).subgroupOf (C0 f))
     (hb : b ∈ (DLevi f).subgroupOf (C0 f)) : a * b = b * a := by
-  have hK := card_galoisField_two_mul hf
+  have hK := card_galoisField_two_mul' hf
   have hσ : ∀ c, frobQ 2 f c = c ^ 2 ^ f := fun c => frobQ_two_pow c
   have hcomm := (TwistedE6Pilot.su6Levi_facts hf hk hK hσ).2.2.2.1
   refine Subtype.ext ?_

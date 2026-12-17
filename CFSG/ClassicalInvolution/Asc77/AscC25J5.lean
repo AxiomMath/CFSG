@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25J4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -26,7 +27,7 @@ variable {p f : ℕ} [Fact p.Prime]
 
 theorem nstar9_of_typed9 (h11 : C25_11 p f) (hT : Typed9 p f) (h9 : p ^ f = 9) : NStar p f := by
   intro G _ _ _ Ω K K' W S R R' z t u₁ u₂ hyp a haS ha2 hFa hFa' hZ t' h hg hnf hat
-  obtain ⟨hp3, hf2⟩ := eq_three_two_of_pow_eq_nine (Fact.out : p.Prime) h9
+  obtain ⟨hp3, hf2⟩ := eq_of_pow_eq_nine (Fact.out : p.Prime) h9
   have h3 : 3 ≤ p ^ (f / 2) := by
     rw [hp3, hf2]
     norm_num

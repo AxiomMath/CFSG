@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6Setting134
 public import CFSG.Quasithin.H13.A6Realize
 public import CFSG.Quasithin.H13.A5Setting
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -49,7 +50,7 @@ theorem card_D6sub : Nat.card D6sub = 16 := by
     have h : Nat.factorial 6 = 2 ^ 4 * 45 := by decide
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num),
       Nat.Prime.factorization_pow Nat.prime_two]
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same]
+    simp only [add_apply, Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]; rfl)
 
 theorem card_DA :
@@ -358,7 +359,7 @@ theorem exists_setting134 (h1332 : Stmt13_3_2) [Finite G] {T L V : Subgroup G}
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 5) hc.1
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le

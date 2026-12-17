@@ -37,7 +37,7 @@ theorem case3 (h₁ : B56FactorList ↥G₁ ∧ B56Piece G₁ (commV G₁ ⊔ fi
   obtain ⟨hF₁, hP₁⟩ := h₁
   obtain ⟨hF₂, hP₂⟩ := h₂
   have hfixle : fixV G ≤ fixV G₁ := B1.fixV_le_fixV h.G₁_le
-  have hfixG : fixV G = fixV G₁ ⊓ fixV G₂ := by rw [← h.sup, fixV_sup]
+  have hfixG : fixV G = fixV G₁ ⊓ fixV G₂ := by rw [← h.sup, LocalAnalysis.RankThreeUC.fixV_sup_RT]
   have hV₁V₂ : commV G₁ ⊓ fixV G₁ ≤ fixV G := by
     intro x hx
     rw [hfixG]
@@ -49,11 +49,11 @@ theorem case3 (h₁ : B56FactorList ↥G₁ ∧ B56Piece G₁ (commV G₁ ⊔ fi
     show (a : MulAut V) (y * z) ∈ commV G₁ ⊔ fixV G
     rw [map_mul]
     refine Subgroup.mul_mem_sup ?_ ?_
-    · exact commV_invariant (fun x hx => h.conj_mem_G₁ _ a.2 x hx) hy
+    · exact CGT.PushingUpLit.CGT6.commV_invariant_norm (fun x hx => h.conj_mem_G₁ _ a.2 x hx) hy
     · rw [hz a a.2]; exact hz
   · intro a l hl
     show (a : MulAut V) l ∈ fixV G₁
-    refine fixV_invariant (fun x hx => ?_) hl
+    refine Setup.X1.Tight.fixV_stable (fun x hx => ?_) hl
     have := h.conj_mem_G₁ (a : MulAut V)⁻¹ (G.inv_mem a.2) x hx
     simpa using this
   · rw [sup_assoc, sup_eq_right.2 hfixle]

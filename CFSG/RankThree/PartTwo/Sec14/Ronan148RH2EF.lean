@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,19 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148R
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem r148r_comm {H : Subgroup G} (h : CFSG.Assembly.IsElemAbelian 3 H)
-    {x y : G} (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x := by
-  have := h.1
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : H) ⟨y, hy⟩)
-
-omit [Finite G] in
-private theorem r148r_isElemAbelian_of_le {H K : Subgroup G}
-    (h : CFSG.Assembly.IsElemAbelian 3 H) (hK : K ≤ H) :
-    CFSG.Assembly.IsElemAbelian 3 K := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => h.2 x (hK hx)⟩
-  exact r148r_comm h (hK a.2) (hK b.2)
 
 private theorem r148r_exists_nine {W : Subgroup G} (hWe : CFSG.Assembly.IsElemAbelian 3 W)
     (hgt : 3 < Nat.card W) :
@@ -48,7 +36,7 @@ private theorem r148r_exists_nine {W : Subgroup G} (hWe : CFSG.Assembly.IsElemAb
     exact pow_dvd_pow 3 hk2
   obtain ⟨W₀, hW₀⟩ := Sylow.exists_subgroup_card_pow_prime 3 hdvd
   refine ⟨W₀.map W.subtype, Subgroup.map_subtype_le W₀,
-    r148r_isElemAbelian_of_le hWe (Subgroup.map_subtype_le W₀), ?_⟩
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le hWe (Subgroup.map_subtype_le W₀), ?_⟩
   rw [Subgroup.card_map_of_injective W.subtype_injective, hW₀]; norm_num
 
 private theorem r148r_inf_zpowers_bot {x y : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
@@ -72,13 +60,6 @@ private theorem r148r_inf_zpowers_bot {x y : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1
     have heq : Subgroup.zpowers x = Subgroup.zpowers y :=
       Subgroup.eq_of_le_of_card_ge hsub (le_of_eq (by rw [hZc, hDc]))
     exact hyx (by rw [heq]; exact Subgroup.mem_zpowers y)
-
-private theorem r148r_card_sup {H K : Subgroup G}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute H K hc).1
-  rw [hinf, Subgroup.card_bot, mul_one] at h
-  exact h
 
 omit [Finite G] in
 private theorem r148r_mem_normalizer {g t : G} (h : t * g = g * t) :
@@ -129,18 +110,18 @@ theorem card_le_three_of_partTwo (hEF : partTwoE G = partTwoF G) {L W : Subgroup
     exact ((show Commute dL f from hfd.symm).zpow_zpow i j).eq
   have hDFe : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers dL ⊔ Subgroup.zpowers f) :=
     CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup
-      (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hdL3)
-      (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hf3) hcommDF
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hdL3)
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hf3) hcommDF
   have hDFc : Nat.card ↥(Subgroup.zpowers dL ⊔ Subgroup.zpowers f) = 9 := by
-    rw [r148r_card_sup hcommDF (r148r_inf_zpowers_bot hdL3 hdL1 hf3 hf1 hfn), hDc, hFc]
+    rw [reduce_card_sup hcommDF (r148r_inf_zpowers_bot hdL3 hdL1 hf3 hf1 hfn), hDc, hFc]
 
   have hDW : ∀ x ∈ Subgroup.zpowers dL, ∀ y ∈ W', x * y = y * x := fun x hx y hy =>
     hLW x (hDL hx) y (hW'W hy)
   have hDWe : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers dL ⊔ W') :=
     CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup
-      (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hdL3) hW'e hDW
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hdL3) hW'e hDW
   have hDWc : Nat.card ↥(Subgroup.zpowers dL ⊔ W') = 27 := by
-    rw [r148r_card_sup hDW (hbot hDL hW'W), hDc, hW'card]
+    rw [reduce_card_sup hDW (hbot hDL hW'W), hDc, hW'card]
   have ht1 : t ≠ 1 := by
     intro h
     rw [h, orderOf_one] at ht2
@@ -159,7 +140,7 @@ theorem card_le_three_of_partTwo (hEF : partTwoE G = partTwoF G) {L W : Subgroup
       ((Subgroup.zpowers dL ⊔ Subgroup.zpowers f) ⊔ W') :=
     CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup hDFe hW'e hcommB
   have hBc : Nat.card ↥((Subgroup.zpowers dL ⊔ Subgroup.zpowers f) ⊔ W') = 81 := by
-    rw [r148r_card_sup hcommB (hbot hHL hW'W), hDFc, hW'card]
+    rw [reduce_card_sup hcommB (hbot hHL hW'W), hDFc, hW'card]
   have hEB : Subgroup.zpowers dL ⊔ W' ≤ (Subgroup.zpowers dL ⊔ Subgroup.zpowers f) ⊔ W' :=
     sup_le (le_trans le_sup_left le_sup_left) le_sup_right
   obtain ⟨M, hBM, hmax⟩ := Finite.exists_le_maximal

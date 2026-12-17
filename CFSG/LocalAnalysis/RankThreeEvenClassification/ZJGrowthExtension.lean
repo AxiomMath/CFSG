@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.StableNormalActions
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.AmbientReplacement
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ActionCoreFrattini
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.AmbientThompsonComparison
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -62,7 +63,7 @@ theorem zj_growth_extension {G : Type u} [Group G] [Finite G]
     have hcomparison : thompsonCenterOf (sylow : Subgroup G) ≤ thompsonCenterOf intersection :=
       thompsonCenterOf_le_of_common_maximum abelian intersection (sylow : Subgroup G) habIntersection inf_le_left hmaximum
     have hkernelFixed : action.ker ≤ Subgroup.centralizer (fixed : Set G) := by
-      have heq : action.ker = Subgroup.centralizer (closure : Set G) := conjugation_kernel_eq_centralizer closure
+      have heq : action.ker = Subgroup.centralizer (closure : Set G) := ker_conjNormal closure
       rw [heq]
       exact Subgroup.centralizer_le (le_conjugateJoin fixed)
     have hfactor : action.ker ⊔ Subgroup.normalizer (intersection : Set G) = ⊤ :=

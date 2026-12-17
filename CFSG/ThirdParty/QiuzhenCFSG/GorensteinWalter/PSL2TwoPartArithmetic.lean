@@ -49,7 +49,7 @@ public theorem psl2_order_two_factorization_split {q : ℕ} (hq : Odd q) (hq1 : 
     calc
       (q - 1).factorization 2 = (2 * ((q - 1) / 2)).factorization 2 := by rw [hmul]
       _ = (2).factorization 2 + ((q - 1) / 2).factorization 2 := by
-        simpa only [Finsupp.add_apply] using
+        simpa only [add_apply] using
           congrArg (fun f : Finsupp ℕ ℕ => f 2) hmulFac
       _ = ((q - 1) / 2).factorization 2 + 1 := by omega
   have hoddhalf : Odd ((q + 1) / 2) := by
@@ -70,7 +70,7 @@ public theorem psl2_order_two_factorization_split {q : ℕ} (hq : Odd q) (hq1 : 
     calc
       (q + 1).factorization 2 = (2 * ((q + 1) / 2)).factorization 2 := by rw [hmul]
       _ = (2).factorization 2 + ((q + 1) / 2).factorization 2 := by
-        simpa only [Finsupp.add_apply] using
+        simpa only [add_apply] using
           congrArg (fun f : Finsupp ℕ ℕ => f 2) hmulFac
       _ = 1 := by omega
   have hdiv : 2 ∣ q * ((q + 1) * (q - 1)) := by
@@ -126,7 +126,7 @@ public theorem psl2_order_two_factorization_nonsplit {q : ℕ} (hq : Odd q) (hq1
     calc
       (q - 1).factorization 2 = (2 * ((q - 1) / 2)).factorization 2 := by rw [hmulm]
       _ = (2).factorization 2 + ((q - 1) / 2).factorization 2 := by
-        simpa only [Finsupp.add_apply] using
+        simpa only [add_apply] using
           congrArg (fun f : Finsupp ℕ ℕ => f 2) hmulFac
       _ = 1 := by omega
   have hfacp1 : (q + 1).factorization 2 =
@@ -138,7 +138,7 @@ public theorem psl2_order_two_factorization_nonsplit {q : ℕ} (hq : Odd q) (hq1
     calc
       (q + 1).factorization 2 = (2 * ((q + 1) / 2)).factorization 2 := by rw [hmulp]
       _ = (2).factorization 2 + ((q + 1) / 2).factorization 2 := by
-        simpa only [Finsupp.add_apply] using
+        simpa only [add_apply] using
           congrArg (fun f : Finsupp ℕ ℕ => f 2) hmulFac
       _ = ((q + 1) / 2).factorization 2 + 1 := by omega
   have hdiv : 2 ∣ q * ((q + 1) * (q - 1)) := by
@@ -150,5 +150,18 @@ public theorem psl2_order_two_factorization_nonsplit {q : ℕ} (hq : Odd q) (hq1
       (2 : ℕ).factorization 2 = ((q + 1) / 2).factorization 2 + 1
   rw [hqfac, hfacp1, hfacm1, h2fac]
   omega
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+
+public lemma _root_.CFSG.GorensteinWalter.gcd_sub_one_two_of_odd_fixed (q : ℕ) (hq : Odd q) :
+    Nat.gcd (q - 1) 2 = 2 := by
+  have h2 : 2 ∣ q - 1 := by
+    rcases hq with ⟨k, hk⟩
+    use k
+    omega
+  exact Nat.dvd_antisymm (Nat.gcd_dvd_right _ _)
+    (Nat.dvd_gcd h2 (dvd_refl 2))
 
 end CFSG.GorensteinWalter

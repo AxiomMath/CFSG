@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCTFieldFamily
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCTFieldTwist
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -62,7 +63,7 @@ theorem commute_pieceCore_a1_a4_of_cover (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ 
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     have : Group.IsPerfect P₂ := Subgroup.isPerfect_iff.2 hP₂
     have hc := E6Pilot.commute_of_comp_commute_of_ker_le_center
-      (ker_realize_le_center (E6GraphLevi.two_eq_zero_of_card_sq hf hK)) P₂.subtype P₄.subtype
+      (ker_realize_le_center_ovl (E6GraphLevi.two_eq_zero_of_card_sq hf hK)) P₂.subtype P₄.subtype
       (fun a' b' => by
         have ha' : realize (E6GraphLevi.two_eq_zero_of_card_sq hf hK) a' ∈ relLevi K {1} :=
           hP₂r ▸ ⟨a', a'.2, rfl⟩
@@ -106,7 +107,7 @@ theorem exists_fieldFamily_inputs_2E6 (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
           xFam (E6GraphLevi.two_eq_zero_of_card_sq (by omega) hK) hX.Φ {3} not_one_mem_three
             (by simp) x := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have := finite_of_card hK
   have : CharP K 2 := charP_two_of_card hf hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL

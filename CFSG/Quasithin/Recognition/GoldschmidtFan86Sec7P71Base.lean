@@ -18,12 +18,6 @@ variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 
 theorem arc_vert (ℓ : Line Γ) (a : ℤ) (n k : ℕ) : (ℓ.arc a n).vert k = ℓ.vert (a + k) := rfl
 
-theorem exists_valence_five (F : FanTree Γ G) (T : Track Γ G) :
-    ∃ c : ℤ, Fan86.valence Γ (T.line.vert c) = 5 := by
-  rcases F.valence (T.line.vert 0) with h | h
-  · exact ⟨1, valence_three_five F (T.line.adj 0) h⟩
-  · exact ⟨0, h⟩
-
 theorem exists_x0 (F : FanTree Γ G) (L : ZLab Γ G) (h40 : Fan40 F) (h62 : Fan62 F)
     (h63 : Fan63 F) (T : Track Γ G) (hT : InXi T) {c : ℤ}
     (h5 : Fan86.valence Γ (T.line.vert c) = 5) :

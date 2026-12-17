@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSix610
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -48,7 +50,7 @@ theorem mem_centralizer_of_comm {b : G} (hbR : b ∈ R) (hbU : b ∉ U) {e : G}
   intro r hr
   by_cases hrU : r ∈ U
   · exact (heU r hrU).symm
-  · have hu : b⁻¹ * r ∈ U := inv_mul_mem_of_not_mem_of_card_two_mul hUR hcard hbR hr hbU hrU
+  · have hu : b⁻¹ * r ∈ U := OddStandard.Harada75.inv_mul_mem_of_card hUR hcard hbR hr hbU hrU
     have e1 : r = b * (b⁻¹ * r) := by group
     rw [e1]
     have h := heU _ hu
@@ -210,51 +212,5 @@ theorem exists_defect_eq {C : Subgroup G} (hCR : C ≤ Subgroup.normalizer (R : 
   exact ⟨c, c.2, congrArg Subtype.val hc⟩
 
 end Index2
-
-theorem card_sup_of_comm {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hdisj : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  apply le_antisymm
-  · have hle : B ≤ Subgroup.normalizer (A : Set G) := by
-      intro b hb
-      rw [Subgroup.mem_normalizer_iff]
-      intro a
-      constructor
-      · intro ha
-        have e : b * a * b⁻¹ = a := by rw [← hAB a ha b hb]; group
-        rw [e]
-        exact ha
-      · intro ha
-        have h1 := hAB _ ha b hb
-        have e : a = b * a * b⁻¹ := by
-          calc a = b⁻¹ * (b * a * b⁻¹ * b) := by group
-            _ = b⁻¹ * (b * (b * a * b⁻¹)) := by rw [h1]
-            _ = b * a * b⁻¹ := by group
-        rw [e]
-        exact ha
-    have e : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-      Subgroup.coe_mul_of_right_le_normalizer_left A B hle
-    have e' : Nat.card ↥(A ⊔ B) = Nat.card ↥((A : Set G) * (B : Set G)) := by rw [← e]; rfl
-    rw [e']
-    exact Set.natCard_mul_le
-  · rw [← Nat.card_prod]
-    refine Nat.card_le_card_of_injective
-      (fun x => (⟨(x.1 : G) * x.2, Subgroup.mul_mem_sup x.1.2 x.2.2⟩ : ↥(A ⊔ B))) ?_
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-    have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * ((a : G) * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * ((a' : G) * b') * (b : G)⁻¹ := by rw [h1]
-        _ = b' * (b : G)⁻¹ := by group
-    have h3 : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem a'.2) a.2, h2 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-    rw [hdisj, Subgroup.mem_bot] at h3
-    have ha : (a : G) = a' := by
-      calc (a : G) = (a' : G) * ((a' : G)⁻¹ * a) := by group
-        _ = a' := by rw [h3, mul_one]
-    have hb : (b : G) = b' := by
-      have := h1
-      rw [ha] at this
-      exact mul_left_cancel this
-    exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.S1911

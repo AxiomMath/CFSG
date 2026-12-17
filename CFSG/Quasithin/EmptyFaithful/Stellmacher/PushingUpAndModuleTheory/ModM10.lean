@@ -36,7 +36,7 @@ theorem Model.projA5_mem_fixW_iff (M : Model 5) (B : Subgroup (Perm (Fin 5))) (w
 
 theorem Model.fixW_modA5_top (M : Model 5) : fixW M.modA5 ⊤ = ⊥ := by
   have h := fixW_quot_alt5_eq_bot M (isInvSub_fixW_of_normal M alternatingGroup.normal)
-  exact eq_bot_iff.mpr ((fixW_antitone M.modA5 (le_top : alternatingGroup (Fin 5) ≤ ⊤)).trans h.le)
+  exact eq_bot_iff.mpr ((F53Push.fixW_anti M.modA5 (le_top : alternatingGroup (Fin 5) ≤ ⊤)).trans h.le)
 
 theorem Model.index_fixW_modA5 (M : Model 5) (B : Subgroup (Perm (Fin 5))) :
     (fixW M.modA5 B).index = (fixQ M B (fixW M (alternatingGroup (Fin 5)))).index :=
@@ -119,7 +119,7 @@ theorem exp_two_of_offender (M : Model 5) (hf : M.Faithful) {B R : Subgroup (Per
     · simpa using hbB
   have hBcard : Nat.card B ≤ 2 := hdcard ▸ Subgroup.card_le_of_le hBle
   have hfix : fixW M B ≤ fixW M (Subgroup.zpowers d) :=
-    fixW_antitone M (Subgroup.zpowers_le.mpr hdB)
+    F53Push.fixW_anti M (Subgroup.zpowers_le.mpr hdB)
   have hidx : idx M d ≤ (fixW M B).index := by
     have h1 := Subgroup.index_dvd_of_le hfix
     exact Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero) h1
@@ -137,7 +137,7 @@ theorem exists_fixed_of_lift (M : Model 5) {B' : Subgroup (Perm (Fin 5))} {ρ : 
     (hE : ∀ x : M.W, M.projA5 x ∈ fixW M.modA5 B' → x ∈ fixW M B')
     (hy : ¬ fixW M.modA5 B' ≤ fixW M.modA5 S5Syl) :
     ∃ v ∈ fixW M S5Syl, v ∉ fixW M ⊤ := by
-  obtain ⟨y, hyB, hyS⟩ := IsConcreteLE.not_le_iff_exists.mp hy
+  obtain ⟨y, hyB, hyS⟩ := not_le_iff_exists_mem_notMem.mp hy
   obtain ⟨x, rfl⟩ := M.projA5_surjective y
   have hxB : x ∈ fixW M B' := hE x hyB
   have hρρ : ∀ w : M.W, M.act ρ (M.act ρ w) = w := fun w => by
@@ -153,9 +153,9 @@ theorem exists_fixed_of_lift (M : Model 5) {B' : Subgroup (Perm (Fin 5))} {ρ : 
       rw [mem_fixW_zpowers_iff, map_mul, hρρ, mul_comm]
     have h3 : x * M.act ρ x ∈ fixW M (B' ⊔ Subgroup.zpowers ρ) := by
       rw [fixW_sup]; exact ⟨h1, h2⟩
-    exact fixW_antitone M hS h3
+    exact F53Push.fixW_anti M hS h3
   · intro hv
-    have hv' : x * M.act ρ x ∈ fixW M (alternatingGroup (Fin 5)) := fixW_antitone M le_top hv
+    have hv' : x * M.act ρ x ∈ fixW M (alternatingGroup (Fin 5)) := F53Push.fixW_anti M le_top hv
     rw [← M.projA5_eq_one_iff, map_mul, ← M.projA5_act] at hv'
     have hyρ : M.modA5.act ρ (M.projA5 x) = M.projA5 x := by
       have h1 : M.projA5 x * M.modA5.act ρ (M.projA5 x) = 1 := hv'
@@ -167,20 +167,12 @@ theorem exists_fixed_of_lift (M : Model 5) {B' : Subgroup (Perm (Fin 5))} {ρ : 
     apply hyS
     have h3 : M.projA5 x ∈ fixW M.modA5 (B' ⊔ Subgroup.zpowers ρ) := by
       rw [fixW_sup]; exact ⟨hyB, (mem_fixW_zpowers_iff _ _ _).mpr hyρ⟩
-    exact fixW_antitone M.modA5 hS h3
+    exact F53Push.fixW_anti M.modA5 hS h3
 
 theorem card_fixW_of_iso {n : ℕ} {M N : Model n} (e : M.Iso N) (B : Subgroup (Perm (Fin n))) :
     Nat.card (fixW N B) = Nat.card (fixW M B) := by
   rw [e.fixW_eq B]
   exact Subgroup.card_map_of_injective e.toMulEquiv.injective
-
-theorem S5That_le_S5Syl : S5That ≤ S5Syl := by
-  unfold S5That
-  rw [Subgroup.closure_le]
-  rintro _ (rfl | rfl)
-  · exact Subgroup.subset_closure (by simp)
-  · show swap (1 : Fin 5) 3 ∈ S5Syl
-    rw [mem_S5Syl_iff]; unfold S5SylF; decide +kernel
 
 theorem S5Syl_le_sup_that : S5Syl ≤ S5That ⊔ Subgroup.zpowers (swap (0 : Fin 5) 1 * swap 2 3) := by
   unfold S5Syl
@@ -238,7 +230,7 @@ theorem lift_orth (M : Model 5) (e : M.modA5.Iso orth)
     have := congrArg (fun p => p.2.1) profile_orth.2.2.2.2.2
     simpa [profile] using this
   have heq : fixW M.modA5 S5That = fixW M.modA5 S5Syl :=
-    le_antisymm hle (fixW_antitone _ S5That_le_S5Syl)
+    le_antisymm hle (F53Push.fixW_anti _ F53.Stellmacher.S43.S5That_le_S5Syl)
   have h3 := card_fixW_of_iso e S5That
   have h4 := card_fixW_of_iso e S5Syl
   rw [heq] at h3
@@ -257,7 +249,7 @@ theorem lift_nat (M : Model 5) (e : M.modA5.Iso nat)
     have := congrArg (fun p => p.2.1) profile_nat.2.2.2.2.2
     simpa [profile] using this
   have heq : fixW M.modA5 S5T = fixW M.modA5 S5Syl :=
-    le_antisymm hle (fixW_antitone _ inf_le_left)
+    le_antisymm hle (F53Push.fixW_anti _ inf_le_left)
   have h3 := card_fixW_of_iso e S5T
   have h4 := card_fixW_of_iso e S5Syl
   rw [heq] at h3
@@ -302,8 +294,8 @@ theorem S5That_eq_fix {M : Model 5}
   have hle2 : Subgroup.zpowers (swap (1 : Fin 5) 3) ≤ S5That :=
     Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp))
   rintro s (rfl | rfl)
-  · exact (mem_fixW_zpowers_iff M _ _).mp (h1 x (fixW_antitone _ hle1 hx))
-  · exact (mem_fixW_zpowers_iff M _ _).mp (h2 x (fixW_antitone _ hle2 hx))
+  · exact (mem_fixW_zpowers_iff M _ _).mp (h1 x (F53Push.fixW_anti _ hle1 hx))
+  · exact (mem_fixW_zpowers_iff M _ _).mp (h2 x (F53Push.fixW_anti _ hle2 hx))
 
 theorem m10 (M : Model 5) (hf : M.Faithful) {B : Subgroup (Perm (Fin 5))} (hB : B ≤ S5Syl)
     (hexp : ∀ x ∈ B, x * x = 1) (hne : B ≠ ⊥) (hoff : (fixW M B).index ≤ Nat.card B) :

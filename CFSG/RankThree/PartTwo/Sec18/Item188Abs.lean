@@ -3,53 +3,17 @@ module
 public import Mathlib.GroupTheory.PGroup
 import CFSG.GroupTheory.ThompsonAxB
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeOmega
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec18.Item188Proof
 
 open scoped commutatorElement
-
-open Subgroup in
-theorem commutator_commutator_le_of_rotate {G : Type*} [Group G] {A B C N : Subgroup G}
-    (hA : A ≤ normalizer (N : Set G)) (hB : B ≤ normalizer (N : Set G))
-    (hC : C ≤ normalizer (N : Set G))
-    (h1 : ⁅⁅A, B⁆, C⁆ ≤ N) (h2 : ⁅⁅B, C⁆, A⁆ ≤ N) : ⁅⁅C, A⁆, B⁆ ≤ N := by
-  set Y := normalizer (N : Set G) with hY
-  have hN : (N.subgroupOf Y).Normal :=
-    (normal_subgroupOf_iff_le_normalizer (le_normalizer)).mpr le_rfl
-  let q := QuotientGroup.mk' (N.subgroupOf Y)
-  have hcomm : ∀ {P R : Subgroup G}, P ≤ Y → R ≤ Y →
-      ⁅P, R⁆.subgroupOf Y = ⁅P.subgroupOf Y, R.subgroupOf Y⁆ := by
-    intro P R hP hR
-    apply Subgroup.map_injective Y.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hP hR),
-      Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hP,
-      Subgroup.map_subgroupOf_eq_of_le hR]
-  have hAB : ⁅A, B⁆ ≤ Y := Subgroup.commutator_le_of_le hA hB
-  have hBC : ⁅B, C⁆ ≤ Y := Subgroup.commutator_le_of_le hB hC
-  have hCA : ⁅C, A⁆ ≤ Y := Subgroup.commutator_le_of_le hC hA
-  have e1 : ⁅⁅A.subgroupOf Y, B.subgroupOf Y⁆, C.subgroupOf Y⁆ ≤ N.subgroupOf Y := by
-    rw [← hcomm hA hB, ← hcomm hAB hC]
-    exact (Subgroup.comap_mono h1)
-  have e2 : ⁅⁅B.subgroupOf Y, C.subgroupOf Y⁆, A.subgroupOf Y⁆ ≤ N.subgroupOf Y := by
-    rw [← hcomm hB hC, ← hcomm hBC hA]
-    exact (Subgroup.comap_mono h2)
-  have f1 : ⁅⁅(A.subgroupOf Y).map q, (B.subgroupOf Y).map q⁆, (C.subgroupOf Y).map q⁆ = ⊥ := by
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff]
-    simpa [q] using e1
-  have f2 : ⁅⁅(B.subgroupOf Y).map q, (C.subgroupOf Y).map q⁆, (A.subgroupOf Y).map q⁆ = ⊥ := by
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff]
-    simpa [q] using e2
-  have f3 := Subgroup.commutator_commutator_eq_bot_of_rotate f1 f2
-  rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff] at f3
-  have f4 : ⁅⁅C, A⁆, B⁆.subgroupOf Y ≤ N.subgroupOf Y := by
-    rw [hcomm hCA hB, hcomm hC hA]
-    simpa [q] using f3
-  intro x hx
-  have := f4 (show (⟨x, Subgroup.commutator_le_of_le hCA hB hx⟩ : Y) ∈
-    ⁅⁅C, A⁆, B⁆.subgroupOf Y from hx)
-  exact this
 
 theorem pow_conj_eq_inv_pow_mul {G : Type*} [Group G] {q x c : G}
     (hc : c = q * x * q⁻¹ * x⁻¹) (hcx : Commute c x) (n : ℕ) :
@@ -72,32 +36,14 @@ theorem pow_conj_eq_inv_pow_mul {G : Type*} [Group G] {q x c : G}
       _ = c⁻¹ ^ n * (c⁻¹ * q) := by rw [e2, e1]
       _ = c⁻¹ ^ (n + 1) * q := by rw [pow_succ, mul_assoc]
 
-theorem eq_one_of_pow_two_pow_three_pow {G : Type*} [Group G] {g : G} {k m : ℕ}
-    (h2 : g ^ 2 ^ k = 1) (h3 : g ^ 3 ^ m = 1) : g = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) (3 ^ m) :=
-    (Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)).pow_right m
-  have hord : orderOf g ∣ Nat.gcd (2 ^ k) (3 ^ m) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [Nat.Coprime.gcd_eq_one hcop] at hord
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hord)
-
-theorem exists_pow_eq_one_of_mem {G : Type*} [Group G] {p : ℕ} {P : Subgroup G}
-    (hP : IsPGroup p P) {g : G} (hg : g ∈ P) : ∃ k : ℕ, g ^ p ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem conj_eq_of_commute {G : Type*} [Group G] {g k : G} (h : Commute g k) :
-    g * k * g⁻¹ = k := by
-  rw [h.eq, mul_inv_cancel_right]
-
 theorem mem_normalizer_of_forall_commute {G : Type*} [Group G] {K : Subgroup G} {g : G}
     (hg : ∀ k ∈ K, Commute g k) : g ∈ Subgroup.normalizer (K : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro k
   refine ⟨fun hk => ?_, fun hk => ?_⟩
-  · rw [conj_eq_of_commute (hg k hk)]
+  · rw [twDec_conj_eq_of_commute (hg k hk)]
     exact hk
-  · have h1 := conj_eq_of_commute (hg (g * k * g⁻¹) hk).inv_left
+  · have h1 := twDec_conj_eq_of_commute (hg (g * k * g⁻¹) hk).inv_left
     have h2 : g⁻¹ * (g * k * g⁻¹) * g⁻¹⁻¹ = k := by group
     rw [h2] at h1
     rw [h1]
@@ -121,14 +67,6 @@ theorem mem_normalizer_centralizer_of_forall {G : Type*} [Group G] {S : Set G} {
   have h2 : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
   rw [h2] at h1
   exact h1
-
-theorem mem_normalizer_inf {G : Type*} [Group G] {K L : Subgroup G} {g : G}
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) (hL : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((K ⊓ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hK hL ⊢
-  intro y
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hK y) (hL y)
 
 theorem centralizes_of_thompson_AxB {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
     {P R B : Subgroup H} (hP : IsPGroup p P) (hR : Nat.Coprime (Nat.card R) p)
@@ -217,9 +155,9 @@ theorem eq_bot_of_isPGroup_two {X : Type*} [Group X] [Finite X] {Q A T : Subgrou
     rw [Subgroup.normalizer_eq_top_iff.mpr hQn]
     exact Subgroup.mem_top g
   have hTQ : ∀ g ∈ T, g ∈ Q → g = 1 := fun g hgT hgQ => by
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem hT hgT
-    obtain ⟨m, hm⟩ := exists_pow_eq_one_of_mem hQ hgQ
-    exact eq_one_of_pow_two_pow_three_pow hk hm
+    obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hT hgT
+    obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hQ hgQ
+    exact Quasithin.He9.WrH.eq_one_of_pow_two_three hk hm
   have hTB : ∀ t ∈ T, ∀ b ∈ A ⊓ Q, t * b = b * t := by
     intro t ht b hb
     obtain ⟨hbA, hbQ⟩ := Subgroup.mem_inf.mp hb
@@ -253,16 +191,16 @@ theorem eq_bot_of_isPGroup_two {X : Type*} [Group X] [Finite X] {Q A T : Subgrou
     exact mem_normalizer_of_forall_commute (fun b hb => hTB t ht b hb)
   have hN_Q : Q ≤ Subgroup.normalizer ((A ⊓ Q : Subgroup X) : Set X) := by
     intro q hq
-    exact mem_normalizer_inf (hQA hq) (hNQ q)
+    exact mem_normalizer_inf_of_mem (hQA hq) (hNQ q)
   have hN_A : A ≤ Subgroup.normalizer ((A ⊓ Q : Subgroup X) : Set X) := by
     intro a ha
-    exact mem_normalizer_inf (Subgroup.le_normalizer ha) (hNQ a)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer ha) (hNQ a)
   have hT1 : ⁅⁅T, Q⁆, A⁆ ≤ A ⊓ Q :=
     le_trans (Subgroup.commutator_mono (Subgroup.commutator_le_right T Q) le_rfl) hQA'
   have hT2 : ⁅⁅Q, A⁆, T⁆ ≤ A ⊓ Q :=
     le_trans (Subgroup.commutator_mono hQA' le_rfl) (by rw [hBT]; exact bot_le)
   have hrot : ⁅⁅A, T⁆, Q⁆ ≤ A ⊓ Q :=
-    commutator_commutator_le_of_rotate hN_T hN_Q hN_A hT1 hT2
+    Sec6.three_subgroups_mod hN_T hN_Q hN_A hT1 hT2
   have hATle : ⁅A, T⁆ ≤ T := by
     rw [Subgroup.commutator_le]
     intro a ha t ht
@@ -280,8 +218,8 @@ theorem eq_bot_of_isPGroup_two {X : Type*} [Group X] [Finite X] {Q A T : Subgrou
       rw [Subgroup.commutator_comm Q ⁅A, T⁆] at hm
       have hcB : ⁅q, x⁆ ∈ A ⊓ Q := hrot hm
       have hcx : Commute ⁅q, x⁆ x := (hTB x hxT _ hcB).symm
-      obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem hT hxT
-      obtain ⟨m, hm3⟩ := exists_pow_eq_one_of_mem hQ (Subgroup.mem_inf.mp hcB).2
+      obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hT hxT
+      obtain ⟨m, hm3⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hQ (Subgroup.mem_inf.mp hcB).2
       have hd2 : ⁅q, x⁆⁻¹ ^ 2 ^ k = 1 := by
         have h := pow_conj_eq_inv_pow_mul (commutatorElement_def q x) hcx (2 ^ k)
         rw [hk, inv_one, mul_one, one_mul] at h
@@ -289,7 +227,7 @@ theorem eq_bot_of_isPGroup_two {X : Type*} [Group X] [Finite X] {Q A T : Subgrou
       have hd3 : ⁅q, x⁆⁻¹ ^ 3 ^ m = 1 := by
         rw [inv_pow, hm3, inv_one]
       exact commutatorElement_eq_one_iff_mul_comm.mp
-        (inv_eq_one.mp (eq_one_of_pow_two_pow_three_pow hd2 hd3))
+        (inv_eq_one.mp (Quasithin.He9.WrH.eq_one_of_pow_two_three hd2 hd3))
     exact Subgroup.mem_bot.mpr (hTQ x hxT hxQ)
   have hTA : ∀ t ∈ T, ∀ a ∈ A, t * a = a * t := by
     intro t ht a ha
@@ -303,7 +241,7 @@ theorem eq_bot_of_isPGroup_two {X : Type*} [Group X] [Finite X] {Q A T : Subgrou
   have hTU : T ≤ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer (A : Set X) : Subgroup X) : Set X) := by
     intro t ht
-    exact mem_normalizer_inf (hNQ t) (hTC t ht)
+    exact mem_normalizer_inf_of_mem (hNQ t) (hTC t ht)
   have hUp : IsPGroup 3 (Q ⊓ Subgroup.centralizer (A : Set X) : Subgroup X) := by
     intro g
     obtain ⟨k, hk⟩ := hQ ⟨(g : X), (Subgroup.mem_inf.mp g.2).1⟩

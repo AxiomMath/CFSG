@@ -22,7 +22,7 @@ theorem Good101.exists_root_group_ne (h34 : Stroth34Statement)
   obtain ⟨m, hm2, hm⟩ := SLlike.exists_SLMNat (H.slLike ht)
   have hcardB : Nat.card ↥B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hnotle : ¬ A₀ ≤ B := by
     intro hle
     have hcardle : Nat.card ↥A₀ ≤ Nat.card ↥B :=

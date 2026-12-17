@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item138N
 import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -72,40 +73,14 @@ namespace Proof158Steps
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_conj_of_isSylowOf {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) (h' : CFSG.ABGLocalTools.IsSylowOf p P' K) :
-    ∃ k ∈ K, P' = P.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨S, rfl⟩ := h
-  obtain ⟨S', rfl⟩ := h'
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K S S'
-  refine ⟨k, k.2, ?_⟩
-  rw [← hk]
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy
-    refine ⟨K.subtype ((MulAut.conj k)⁻¹ • y), ⟨_, hy, rfl⟩, ?_⟩
-    simp [MulAut.smul_def, MulAut.conj_apply, mul_assoc]
-  · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-    refine ⟨MulAut.conj k s, ?_, ?_⟩
-    · rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ hs
-    · simp [MulAut.conj_apply]
-
-omit [Finite G] in
-theorem map_conj_inv_map_conj (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = X := by
-  rw [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
-
 theorem omegaA_map_conj (g : G) (F : Subgroup G) :
     omegaA (F.map (MulAut.conj g).toMonoidHom) =
       (fun X : Subgroup G => X.map (MulAut.conj g).toMonoidHom) '' omegaA F := by
   ext X
   constructor
   · intro hX
-    refine ⟨X.map (MulAut.conj g⁻¹).toMonoidHom, ?_, map_conj_inv_map_conj X g⟩
-    rw [← mem_omegaA_map_conj_iff g, map_conj_inv_map_conj X g]
+    refine ⟨X.map (MulAut.conj g⁻¹).toMonoidHom, ?_, map_conj_cancel X g⟩
+    rw [← mem_omegaA_map_conj_iff g, map_conj_cancel X g]
     exact hX
   · rintro ⟨X', hX', rfl⟩
     exact (mem_omegaA_map_conj_iff g).mpr hX'
@@ -233,7 +208,7 @@ theorem rank3II_15_8_Y0_of (h131 : Item131) (h138 : Item138N) (hinner : Step158I
     obtain ⟨hRPGL, hR4, hRY4, hFsyl⟩ := hR G A c L h p e he hL3 Y hY hmeet P hAP hP hΩ E F hC
       hPGL (hmod9 p e he hL3) hSyl
     refine ⟨hRPGL, hR4, hRY4, fun F' hF' => ?_⟩
-    obtain ⟨g, hg, rfl⟩ := exists_conj_of_isSylowOf hFsyl hF'
+    obtain ⟨g, hg, rfl⟩ := ComponentClassification.GMS78.IsSylowOf.exists_map_conj hFsyl hF'
     have hgc : g * c = c * g :=
       Subgroup.mem_centralizer_singleton_iff.mp (sup_le_centralizer hD.le_centralizer hg)
     obtain ⟨hΩg, hng⟩ := omegaA_map_conj_of_commute hgc hΩF'

@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -43,7 +44,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_not_mem_linearAutGroup
     group
   have : (innerAut (projectiveSL 3 K)).Normal := ys03_innerAut_normal _
   have hZ : Subgroup.center (projectiveSL 3 K) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := K) (by norm_num)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := K) (by norm_num)
   have hcoreF : GLAPPrimeCoreOf 3 (innerAut (projectiveSL 3 K) ⊓
       Subgroup.centralizer ({f} : Set (MulAut (projectiveSL 3 K)))) = ⊥ := by
     have hdata : L3BFixData f := by rw [hf]; exact l3bf_fixData_psl (F := K) σ
@@ -73,7 +74,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_not_mem_linearAutGroup
       rw [CFSG.innerAut_inf_centralizer_eq_map_eqLocus hZ, hfixEq]
     have hcard := CFSG.card_gLAPPrimeCoreOf_map_of_injective 3
       (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K))
-      (CFSG.mulAutConj_injective_of_center_eq_bot hZ) (l3bFix f)
+      (conj_injective_of_center_bot hZ) (l3bFix f)
     rw [← hbridge, hfix, Subgroup.card_bot] at hcard
     exact Subgroup.eq_bot_of_card_eq _ hcard
   obtain ⟨e⟩ := CFSG.gLAPPrimeCoreOf_inf_centralizer_conj 3
@@ -154,7 +155,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_not_mem_psuConj_range
       rw [CFSG.innerAut_inf_centralizer_eq_map_eqLocus hZ, hfixEq]
     have hcard' := CFSG.card_gLAPPrimeCoreOf_map_of_injective 3
       (MulAut.conj : unitaryPSU h 3 →* MulAut (unitaryPSU h 3))
-      (CFSG.mulAutConj_injective_of_center_eq_bot hZ) (l3bFix f)
+      (conj_injective_of_center_bot hZ) (l3bFix f)
     rw [← hbridge, hfix, Subgroup.card_bot] at hcard'
     exact Subgroup.eq_bot_of_card_eq _ hcard'
   obtain ⟨e⟩ := CFSG.gLAPPrimeCoreOf_inf_centralizer_conj 3

@@ -148,7 +148,7 @@ theorem tw_cocycle_mem_toralRootGroup_threeA2 {p f : ℕ} (hp : p.Prime) (hf : 1
     simp only [RingHom.comp_apply, Subfield.coe_subtype, hφq, hFr, map_pow]
   have hφι : φ.comp ι₃ = ι₃.comp σ.toRingHom := by
     ext c
-    simp only [RingHom.comp_apply, hφq, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ,
+    simp only [RingHom.comp_apply, hφq, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ,
       map_pow]
   have hbcinj : Function.Injective (baseChangeGL (τ := Tag.E6) K₃.subtype) :=
     baseChangeGL_injective K₃.subtype
@@ -185,13 +185,13 @@ theorem tw_cocycle_mem_toralRootGroup_threeA2 {p f : ℕ} (hp : p.Prime) (hf : 1
   obtain ⟨s, hsσ, hsπ⟩ := tw_exists_sigma_fixed_lift hp hf hK σ hσ hz
   set x := minBC e6Data_valid ι₃ s with hxdef
   have hxF : TwistedE6.sigma K₃ φ x = x := by
-    rw [hxdef, twl_sigma_minBC ι₃ σ.toRingHom φ hφι, hsσ]
+    rw [hxdef, SmallQ3.sigma_minBC ι₃ σ.toRingHom φ hφι, hsσ]
   have hxπ : ((e6Isogeny K₃ x : adjointGroup Tag.E6 K₃) : ModGL Tag.E6 K₃) =
       baseChangeGL ι₃ z := by
     rw [hxdef, e6Isogeny_minBC, hsπ]
   have hd : baseChangeGL K₃.subtype (rootDiagUnit Tag.E6 (e6RootParams u₃)) =
       baseChangeGL ι (rootDiagUnit Tag.E6 (e6LineChar ω)) := by
-    rw [baseChangeGL_rootDiagUnit, baseChangeGL_rootDiagUnit, htup]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, htup]
   have hπ : ((e6Isogeny K₃ x : adjointGroup Tag.E6 K₃) : ModGL Tag.E6 K₃) =
       g3 * (y3 * rootDiagUnit Tag.E6 (e6RootParams u₃) * y3⁻¹) * g3⁻¹ := by
     apply hbcinj

@@ -3,8 +3,8 @@ module
 
 public import CFSG.RankThree.PartOne.HNB.UnitaryBridgeBase
 
-public import Certificates.Certificate14969
 import CFSG.Monster.B.Mathieu.Order
+import Certificates.Kernel.HN14969.Final
 
 public section
 
@@ -24,7 +24,7 @@ theorem nonempty_mulEquiv_psu3 {I : Type*} [Group I]
       CFSG.Monster.B.Co2.permOfArr 50 smallPerms[(k : ℕ)]!) := by
     rw [MonoidHom.range_eq_map, ← hgen, MonoidHom.map_closure, ← Set.range_comp]
     exact congrArg (fun f => Subgroup.closure (Set.range f)) (funext hg)
-  obtain ⟨e⟩ := Certificates.certificate14969
+  obtain ⟨e⟩ := CertificateChecks.KernelHN14969.nonempty_mulEquiv
   exact ⟨((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).trans e⟩
 
 end CFSG.RankThree.PartOne.HNB

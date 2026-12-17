@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,40 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen
 
 open Matrix Module CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
-
-theorem commutatorElement_mul_center {H : Type*} [Group H] {z w : H} (hz : z ∈ Subgroup.center H)
-    (hw : w ∈ Subgroup.center H) (a b : H) : ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g, z * g = g * z := fun g => (Subgroup.mem_center_iff.mp hz g).symm
-  have hw' : ∀ g, w * g = g * w := fun g => (Subgroup.mem_center_iff.mp hw g).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹
-      = z * (a * w * b * a⁻¹) * z⁻¹ * (b⁻¹ * w⁻¹) := by group
-    _ = a * w * b * a⁻¹ * (b⁻¹ * w⁻¹) := by rw [hz']; group
-    _ = a * (w * (b * a⁻¹ * b⁻¹)) * w⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hw']; group
-
-theorem mulAut_eq_one_of_mul_inv_mem_center {H : Type*} [Group H] (hH : commutator H = ⊤)
-    (γ : MulAut H) (h : ∀ g, γ g * g⁻¹ ∈ Subgroup.center H) : γ = 1 := by
-  let F : Subgroup H :=
-    { carrier := {g | γ g = g}
-      mul_mem' := fun {a b} ha hb => by
-        change γ (a * b) = a * b
-        rw [map_mul, ha, hb]
-      one_mem' := map_one γ
-      inv_mem' := fun {a} ha => by
-        change γ a⁻¹ = a⁻¹
-        rw [map_inv, ha] }
-  have hle : commutator H ≤ F := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    change γ ⁅a, b⁆ = ⁅a, b⁆
-    have hγa : γ a = (γ a * a⁻¹) * a := by group
-    have hγb : γ b = (γ b * b⁻¹) * b := by group
-    rw [map_commutatorElement, hγa, hγb]
-    exact commutatorElement_mul_center (h a) (h b) a b
-  ext g
-  have hg : g ∈ F := hle (hH ▸ Subgroup.mem_top g)
-  exact hg
 
 variable {K : Type} [Field K]
 
@@ -148,7 +115,7 @@ theorem exists_conj_of_slThree [Finite K] (hK : Nat.card K = 4) {i : ℕ} (hi : 
       (Or.inl le_rfl)).commutator_eq_top
   have hαα₀ : α = α₀ := by
     have h1 : α₀⁻¹ * α = 1 := by
-      refine mulAut_eq_one_of_mul_inv_mem_center hperf _ fun g => ?_
+      refine eq_one_of_mul_inv_mem_center hperf _ fun g => ?_
       rw [← LinearFlag.scalars_eq_center, ← LinearFlag.ker_proj, MonoidHom.mem_ker, map_mul,
         map_inv, ← LinearFlag.descendAut_proj, map_mul, map_inv, hdesc, hβ]
       change (β⁻¹ * β) (LinearFlag.proj 3 K g) * _ = 1

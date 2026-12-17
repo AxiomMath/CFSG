@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c7
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c8b
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -11,17 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private lemma q13c_commute_of_mul_right {a c f : G} (h : Commute (a * c) f)
-    (hc : Commute c f) : Commute a f := by
-  have h1 : a * f * c = f * a * c := by
-    calc a * f * c = a * (f * c) := by group
-      _ = a * (c * f) := by rw [hc.eq]
-      _ = (a * c) * f := by group
-      _ = f * (a * c) := h.eq
-      _ = f * a * c := by group
-  exact mul_right_cancel h1
 
 omit [Finite G] in
 private lemma q13c_commute_of_mul_left {a b f : G} (h : Commute (b * a) f)
@@ -34,29 +24,13 @@ private lemma q13c_commute_of_mul_left {a b f : G} (h : Commute (b * a) f)
       _ = b * (f * a) := by group
   exact mul_left_cancel h1
 
-private lemma q13c_om_mul_t (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    om * t = t * tau * om := by
-  calc om * t = (om * t * om⁻¹) * om := by group
-    _ = (t * tau) * om := by rw [h.t_om]
-
-private lemma q13c_om_not_comm_t (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    om * t ≠ t * om := by
-  intro hc
-  have h2 : tau * om = 1 * om := by
-    apply mul_left_cancel (a := t)
-    calc t * (tau * om) = t * tau * om := by group
-      _ = om * t := (q13c_om_mul_t h).symm
-      _ = t * om := hc
-      _ = t * (1 * om) := by group
-  exact q13b_tau_ne_one h (mul_right_cancel h2)
-
 private lemma q13c_om_not_cent (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hl : lam * om * lam⁻¹ = om) : om * (t * lam) ≠ (t * lam) * om := by
   intro hc
   have hlam_om : lam * om = om * lam := by
     calc lam * om = lam * om * lam⁻¹ * lam := by group
       _ = om * lam := by rw [hl]
-  apply q13c_om_not_comm_t h
+  apply q13b_om_not_comm_t h
   have h1 : om * t * lam = t * om * lam := by
     calc om * t * lam = om * (t * lam) := by group
       _ = (t * lam) * om := hc
@@ -121,7 +95,7 @@ theorem q13c_C_dih (h : Q13Om t L S x₁ x₂ lam rho tau om) (hB : Q13Bs t x₁
   · intro g hg
     obtain ⟨hg1, hg2⟩ := Subgroup.mem_inf.mp hg
     have hg2' : Commute g (t * lam) := Subgroup.mem_centralizer_singleton_iff.mp hg2
-    rcases q13a_D8_cases h hg1 with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
+    rcases q13a_D8_aux h hg1 with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
     · rw [h1]; exact one_mem _
     · rw [h1]; exact Subgroup.subset_closure (by simp)
     · rw [h1]; exact Subgroup.subset_closure (by simp)

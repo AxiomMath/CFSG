@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S13TwoD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -23,7 +25,7 @@ theorem sq_add_self_add_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have hw := hfpf (k (k v) + k v + v) (by rw [map_add, map_add, h3]; abel)
   have e : k (k v) = -(k v + v) := by
     rw [eq_neg_iff_add_eq_zero, ← add_assoc]; exact hw
-  rw [e, zmod2_neg_eq]
+  rw [e, neg_eq_self']
 
 namespace Hyp13
 

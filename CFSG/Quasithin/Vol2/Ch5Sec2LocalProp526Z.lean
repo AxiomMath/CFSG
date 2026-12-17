@@ -108,7 +108,7 @@ theorem omega_le_centerOf (hyp : Hyp5_1_8 G T M L H n) :
       (pCoreOf_isPGroup 2 M)
   have hST : sec52S M H ≤ T := h.pCoreOf_inf_le hyp.hStar.1.1
   intro z hz
-  have hz' := quasithinOmegaOneCenter_le_inf T hz
+  have hz' := SzF53B2.B2Base.zb_le_S T hz
   have hzC : z ∈ Subgroup.centralizer (pCoreOf 2 M : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx

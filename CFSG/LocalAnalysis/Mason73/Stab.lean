@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.Mason73.Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem centralizer_omegaEl (hn : 3 ≤ n) (p : Fin 2 × Fin 2 × Fin 2) :
 
 theorem card_centralizer_omegaEl (hn : 3 ≤ n) (p : Fin 2 × Fin 2 × Fin 2) :
     Nat.card (centralizer {omegaEl hn p}) = 2 ^ (3 * n - 2) * Nat.card (stabP p) := by
-  rw [centralizer_omegaEl hn, card_comap_of_surjective' piT_surjective]
+  rw [centralizer_omegaEl hn, natCard_comap_of_surjective piT_surjective]
   change Nat.card (A n) * _ = _
   rw [card_A (by omega)]
 

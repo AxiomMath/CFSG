@@ -139,7 +139,7 @@ theorem exists_normalizer_not_mem_of_cubic [Finite G] {h : G} {a b c d k l m : �
   set P := closure ({x, y} : Set G)
   have hfac : (3 ^ 3 * m).factorization 3 = 3 := by
     rw [Nat.factorization_mul (by positivity) (by rintro rfl; exact hm (dvd_zero 3)),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm]
   have hP : IsSylowOf 3 P ⊤ := isSylowOf_of_card le_top (by rw [hcard, card_top, hG, hfac])
   have hxP : x ∈ P := subset_closure (by simp)

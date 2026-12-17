@@ -37,20 +37,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 public section
 
 namespace CFSG.KC.B4A
-
-theorem ar_sB (v : ℕ) (k : ℕ → Bool) : sB v k = k v := by cases v <;> rfl
-
-theorem ar_sN (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
-
-theorem ar_andB (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem ar_orB (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem ar_notB (a : Bool) : notB a = !a := by cases a <;> rfl
 
 theorem ar_mem_divsOf (F : List (ℕ × ℕ)) (hF : ∀ pe ∈ F, Nat.Prime pe.1) :
     ∀ d, d ∣ (F.map fun pe => pe.1 ^ pe.2).prod → d ∈ divsOf F := by
@@ -109,7 +100,7 @@ theorem ar_loop_inv (w : ℕ → ℕ) {m : ℕ} (hm : 0 < m) (idx : List ℕ) :
   | cons j l ih =>
     intro S R hR hbits U hU
     have e : arLoop w m (j :: l) R = arLoop w m l (Nat.lor R (ssRot m (Nat.mod (w j) m) R)) :=
-      ar_sN _ _
+      sN_eq _ _
     rw [e]
     refine ih (insert j S) _ ?_ ?_ U ?_
     · exact Nat.or_lt_two_pow hR (ar_rot_lt _ _ _)
@@ -215,7 +206,7 @@ theorem arith_sound (w : ℕ → ℕ) (idx : List ℕ) (F : List (ℕ × ℕ)) (
   rcases hd with hd | hd | hd
   · left
     by_contra hne
-    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hne
     have := Finset.single_le_sum (fun x _ => Nat.zero_le (w x)) hj
     have := hpos j (List.mem_toFinset.mp (hU hj))
     omega

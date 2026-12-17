@@ -87,11 +87,11 @@ theorem not_conj_E_le_F {g : G} (hg : g ∈ D.M)
     rw [show (g⁻¹ * s⁻¹ * g)⁻¹ = g⁻¹ * s * g by group] at this
     rw [show (g⁻¹ * s * g)⁻¹ = g⁻¹ * s⁻¹ * g by group]
     exact this
-  have hSyl : IsSylowOf 2 (D.S : Subgroup G) K := (isSylowOf_top D.S).of_le hSK le_top
+  have hSyl : IsSylowOf 2 (D.S : Subgroup G) K := (CGT.Higman76.isSylowOf_coe_sylow D.S).of_le hSK le_top
   have hSylg : IsSylowOf 2 Sg K := by
     have hP : IsSylowOf 2 Sg ⊤ := isSylowOf_of_card le_top (by
       rw [hSg, card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
-        (MulAut.conj g⁻¹).injective, (isSylowOf_top D.S).card_eq])
+        (MulAut.conj g⁻¹).injective, (CGT.Higman76.isSylowOf_coe_sylow D.S).card_eq])
     exact hP.of_le hSgK le_top
   obtain ⟨c, hcK, hc⟩ := exists_conj_eq_of_isSylowOf hSyl hSylg
   obtain ⟨hcM, hcF⟩ := mem_inf.mp hcK

@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -15,50 +17,12 @@ variable {G : Type} [Group G]
 
 section Products
 
-theorem coe_sup_of_mul_comm {A B : Subgroup G} (h : (A : Set G) * B = B * A) :
-    ((A ⊔ B : Subgroup G) : Set G) = A * B := by
-  let S : Subgroup G :=
-    { carrier := (A : Set G) * B
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        have hba : b * a' ∈ (B : Set G) * A := ⟨b, hb, a', ha', rfl⟩
-        rw [← h] at hba
-        obtain ⟨a'', ha'', b'', hb'', he⟩ := hba
-        refine ⟨a * a'', A.mul_mem ha ha'', b'' * b', B.mul_mem hb'' hb', ?_⟩
-        change a * a'' * (b'' * b') = a * b * (a' * b')
-        rw [show a * b * (a' * b') = a * (b * a') * b' by group, ← he]
-        group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        have hba : b⁻¹ * a⁻¹ ∈ (B : Set G) * A := ⟨b⁻¹, B.inv_mem hb, a⁻¹, A.inv_mem ha, rfl⟩
-        rw [← h] at hba
-        change (a * b)⁻¹ ∈ (A : Set G) * B
-        rwa [mul_inv_rev] }
-  have hAS : A ≤ S := fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩
-  have hBS : B ≤ S := fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩
-  apply Set.Subset.antisymm
-  · exact sup_le hAS hBS
-  · rintro _ ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-theorem mem_sup_of_mul_comm {A B : Subgroup G} (h : (A : Set G) * B = B * A) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  have hg' : g ∈ ((A ⊔ B : Subgroup G) : Set G) := hg
-  rw [coe_sup_of_mul_comm h] at hg'
-  obtain ⟨a, ha, b, hb, he⟩ := hg'
-  exact ⟨a, ha, b, hb, he⟩
-
 theorem mem_sup_of_mul_comm' {A B : Subgroup G} (h : (A : Set G) * B = B * A) {g : G}
     (hg : g ∈ A ⊔ B) : ∃ b ∈ B, ∃ a ∈ A, b * a = g := by
   have hg' : g ∈ ((A ⊔ B : Subgroup G) : Set G) := hg
   rw [coe_sup_of_mul_comm h, h] at hg'
   obtain ⟨b, hb, a, ha, he⟩ := hg'
   exact ⟨b, hb, a, ha, he⟩
-
-theorem mul_comm_of_le_normalizer {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    (A : Set G) * B = B * A :=
-  Subgroup.set_mul_normalizer_comm _ _ h
 
 theorem relIndex_sup_of_mul_comm {A B : Subgroup G} (h : (A : Set G) * B = B * A) :
     B.relIndex (A ⊔ B) = B.relIndex A := by
@@ -127,17 +91,6 @@ end Products
 
 section ConjSub
 
-theorem mem_conjSub {g x : G} {X : Subgroup G} : x ∈ conjSub g X ↔ g⁻¹ * x * g ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-theorem conj_mem_conjSub {g x : G} {X : Subgroup G} (hx : x ∈ X) : g * x * g⁻¹ ∈ conjSub g X :=
-  ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
 theorem conjSub_mul (g h : G) (X : Subgroup G) :
     conjSub (g * h) X = conjSub g (conjSub h X) := by
   ext x
@@ -154,24 +107,8 @@ theorem conjSub_inv_conjSub (g : G) (X : Subgroup G) : conjSub g⁻¹ (conjSub g
 theorem conjSub_conjSub_inv (g : G) (X : Subgroup G) : conjSub g (conjSub g⁻¹ X) = X := by
   rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
 
-theorem conjSub_mono {g : G} {X Y : Subgroup G} (h : X ≤ Y) : conjSub g X ≤ conjSub g Y :=
-  Subgroup.map_mono h
-
-theorem conjSub_le_conjSub_iff {g : G} {X Y : Subgroup G} : conjSub g X ≤ conjSub g Y ↔ X ≤ Y := by
-  refine ⟨fun h => ?_, conjSub_mono⟩
-  have := conjSub_mono (g := g⁻¹) h
-  rwa [conjSub_inv_conjSub, conjSub_inv_conjSub] at this
-
 theorem conjSub_le_iff {g : G} {X Y : Subgroup G} : conjSub g X ≤ Y ↔ X ≤ conjSub g⁻¹ Y := by
-  rw [← conjSub_le_conjSub_iff (g := g⁻¹), conjSub_inv_conjSub]
-
-theorem conjSub_inf (g : G) (X Y : Subgroup G) :
-    conjSub g (X ⊓ Y) = conjSub g X ⊓ conjSub g Y :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective
-
-theorem conjSub_sup (g : G) (X Y : Subgroup G) :
-    conjSub g (X ⊔ Y) = conjSub g X ⊔ conjSub g Y :=
-  Subgroup.map_sup _ _ _
+  rw [← Sec10.conjSub_le_conjSub_iff (g := g⁻¹), conjSub_inv_conjSub]
 
 @[simp] theorem conjSub_bot (g : G) : conjSub g (⊥ : Subgroup G) = ⊥ :=
   Subgroup.map_bot _
@@ -180,17 +117,9 @@ theorem conjSub_eq_bot_iff {g : G} {X : Subgroup G} : conjSub g X = ⊥ ↔ X = 
   refine ⟨fun h => ?_, fun h => by rw [h, conjSub_bot]⟩
   rw [← conjSub_inv_conjSub g X, h, conjSub_bot]
 
-theorem card_conjSub (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem isPGroup_conjSub {p : ℕ} {g : G} {X : Subgroup G} (h : IsPGroup p X) :
     IsPGroup p (conjSub g X) :=
   h.map _
-
-theorem conjSub_eq_self {g : G} {X : Subgroup G} (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    conjSub g X = X := by
-  ext x
-  rw [mem_conjSub, Subgroup.mem_normalizer_iff''.mp hg x]
 
 theorem mem_normalizer_of_conjSub_eq {g : G} {X : Subgroup G} (h : conjSub g X = X) :
     g ∈ Subgroup.normalizer (X : Set G) := by
@@ -203,14 +132,6 @@ theorem mem_normalizer_of_conjSub_eq {g : G} {X : Subgroup G} (h : conjSub g X =
   · intro hx
     rw [← h, mem_conjSub] at hx
     rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at hx
-
-theorem mem_normalizer_sup {g : G} {A B : Subgroup G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  mem_normalizer_of_conjSub_eq (by rw [conjSub_sup, conjSub_eq_self hA, conjSub_eq_self hB])
-
-theorem conjSub_eq_self_of_mem {g : G} {X : Subgroup G} (hg : g ∈ X) : conjSub g X = X :=
-  conjSub_eq_self (Subgroup.le_normalizer hg)
 
 theorem conjSub_centralizer (g x : G) :
     conjSub g (Subgroup.centralizer ({x} : Set G)) =
@@ -280,48 +201,24 @@ theorem isSylowOf_conjSub [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
     (h : IsSylowOf p P K) : IsSylowOf p (conjSub g P) (conjSub g K) := by
   rw [isSylowOf_iff] at h ⊢
   obtain ⟨hle, hP, hdvd⟩ := h
-  refine ⟨conjSub_mono hle, isPGroup_conjSub hP, ?_⟩
+  refine ⟨Conjugacy.conjSub_mono hle, isPGroup_conjSub hP, ?_⟩
   have hker : (MulAut.conj g).toMonoidHom.ker = ⊥ :=
     (MonoidHom.ker_eq_bot_iff _).mpr (MulAut.conj g).injective
   rwa [TotallyInverted.conjSub, TotallyInverted.conjSub, Subgroup.relIndex_map_map, hker,
     sup_bot_eq, sup_bot_eq]
 
-theorem exists_le_conjSub_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {P K Q : Subgroup G}
-    (hP : IsSylowOf p P K) (hQK : Q ≤ K) (hQ : IsPGroup p Q) :
-    ∃ k ∈ K, Q ≤ conjSub k P := by
-  obtain ⟨S, rfl⟩ := hP
-  obtain ⟨S', hS'⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K S S'
-  refine ⟨k, k.2, fun q hq => ?_⟩
-  have hq' : (⟨q, hQK hq⟩ : K) ∈ (S' : Subgroup K) := hS' hq
-  rw [← hk, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hq'
-  rw [mem_conjSub]
-  refine ⟨_, hq', ?_⟩
-  simp [MulAut.inv_apply]
-
 theorem exists_conjSub_eq_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {P Q K : Subgroup G}
     (hP : IsSylowOf p P K) (hQ : IsSylowOf p Q K) : ∃ k ∈ K, conjSub k P = Q := by
-  obtain ⟨k, hk, hle⟩ := exists_le_conjSub_of_isSylowOf hP hQ.le hQ.isPGroup
+  obtain ⟨k, hk, hle⟩ := DataConstruction.exists_le_conjSub_of_isSylowOf hP hQ.le hQ.isPGroup
   refine ⟨k, hk, ?_⟩
   have hsyl : IsSylowOf p (conjSub k P) K := by
     have := isSylowOf_conjSub k hP
-    rwa [conjSub_eq_self_of_mem hk] at this
+    rwa [Conjugacy.conjSub_eq_self_of_mem hk] at this
   exact (hQ.eq_of_le hle hsyl.le hsyl.isPGroup)
 
 end ConjSub
 
 section Cores
-
-theorem oddCore_map_mulEquiv' {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) : (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.oddCore_normal X).map _ e.surjective,
-      by rw [Subgroup.card_map_of_injective e.injective]; exact odd_card_oddCore X⟩
-  · have hle : (CFSG.oddCore Y).map e.symm.toMonoidHom ≤ CFSG.oddCore X :=
-      le_sSup ⟨(CFSG.oddCore_normal Y).map _ e.symm.surjective,
-        by rw [Subgroup.card_map_of_injective e.symm.injective]; exact odd_card_oddCore Y⟩
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
 
 noncomputable def conjSubEquiv (g : G) (H : Subgroup G) : H ≃* conjSub g H :=
   H.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
@@ -334,29 +231,13 @@ theorem subtype_comp_conjSubEquiv (g : G) (H : Subgroup G) :
 
 theorem oddCoreIn_conjSub [Finite G] (g : G) (H : Subgroup G) :
     oddCoreIn (conjSub g H) = conjSub g (oddCoreIn H) := by
-  rw [oddCoreIn, oddCoreIn, ← oddCore_map_mulEquiv' (conjSubEquiv g H), Subgroup.map_map,
+  rw [oddCoreIn, oddCoreIn, ← Setting.oddCore_map_mulEquiv_aux (conjSubEquiv g H), Subgroup.map_map,
     subtype_comp_conjSubEquiv, conjSub, Subgroup.map_map]
 
 theorem pCoreIn_conjSub (p : ℕ) (g : G) (H : Subgroup G) :
     pCoreIn p (conjSub g H) = conjSub g (pCoreIn p H) := by
   rw [pCoreIn, pCoreIn, ← CFSG.pCore_map_iso p (conjSubEquiv g H), Subgroup.map_map,
     subtype_comp_conjSubEquiv, conjSub, Subgroup.map_map]
-
-theorem le_pCoreIn {p : ℕ} {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hK : IsPGroup p K) : K ≤ pCoreIn p H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hp : IsPGroup p (K.subgroupOf H) := hK.comap_subtype
-  have hle : K.subgroupOf H ≤ CFSG.pCore p H := le_sSup ⟨hnormal, hp⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
-
-theorem isPGroup_pCoreIn (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreIn p H) :=
-  CFSG.pCore_isPGroup.map _
-
-theorem le_normalizer_pCoreIn (p : ℕ) (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((pCoreIn p H : Subgroup G) : Set G) :=
-  le_normalizer_map_subtype H (CFSG.pCore p H)
 
 theorem pCoreIn_le_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {H P : Subgroup G}
     (hP : IsSylowOf p P H) : pCoreIn p H ≤ P := by
@@ -366,10 +247,6 @@ theorem pCoreIn_le_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {H P : Subgr
 end Cores
 
 section OddOrder
-
-theorem odd_orderOf_of_mem {K : Subgroup G} (hK : Odd (Nat.card K)) {u : G} (hu : u ∈ K) :
-    Odd (orderOf u) :=
-  hK.of_dvd_nat (Subgroup.orderOf_dvd_natCard K hu)
 
 theorem mem_of_sq_mem {u : G} (hu : Odd (orderOf u)) {K : Subgroup G} (h : u ^ 2 ∈ K) :
     u ∈ K := by
@@ -383,13 +260,6 @@ theorem mem_of_sq_mem {u : G} (hu : Odd (orderOf u)) {K : Subgroup G} (h : u ^ 2
 theorem eq_one_of_sq_eq_one {u : G} (hu : Odd (orderOf u)) (h : u ^ 2 = 1) : u = 1 := by
   have := mem_of_sq_mem hu (K := ⊥) (by rw [h]; exact Subgroup.one_mem _)
   exact Subgroup.mem_bot.mp this
-
-theorem odd_card_of_isPGroup [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G}
-    (hK : IsPGroup p K) : Odd (Nat.card K) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
 
 theorem inf_eq_bot_of_two_odd [Finite G] {T K : Subgroup G} (hT : IsPGroup 2 T)
     (hK : Odd (Nat.card K)) : T ⊓ K = ⊥ := by
@@ -420,30 +290,6 @@ end OddOrder
 section Complement
 
 variable [Finite G]
-
-theorem le_oddCoreIn_of_hasNormalPComplement {X K : Subgroup G}
-    (hX : CFSG.HasNormalPComplement 2 X) (hKX : K ≤ X) (hK : Odd (Nat.card K)) :
-    K ≤ oddCoreIn X := by
-  obtain ⟨N, hN, hcop, h2⟩ := hX
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNO : N ≤ CFSG.oddCore X := le_sSup ⟨hN, Nat.coprime_two_left.mp hcop⟩
-  set K' : Subgroup X := K.subgroupOf X
-  have hK' : Odd (Nat.card K') := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv]
-  have himg2 : IsPGroup 2 (K'.map (QuotientGroup.mk' N)) := h2.to_subgroup _
-  have himgodd : Odd (Nat.card (K'.map (QuotientGroup.mk' N))) :=
-    hK'.of_dvd_nat (Subgroup.card_map_dvd _ _)
-  have hbot : K'.map (QuotientGroup.mk' N) = ⊥ := by
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp himg2
-    rw [hn] at himgodd
-    rcases n with _ | n
-    · rw [pow_zero] at hn
-      exact Subgroup.card_eq_one.mp hn
-    · exact absurd himgodd (by rw [Nat.not_odd_iff_even]; exact (even_two.pow_of_ne_zero
-        (Nat.succ_ne_zero n)))
-  rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-  intro k hk
-  exact ⟨⟨k, hKX hk⟩, hNO (hbot hk), rfl⟩
 
 theorem exists_relIndex_oddCoreIn_eq_two_pow {X : Subgroup G}
     (hX : CFSG.HasNormalPComplement 2 X) : ∃ k : ℕ, (oddCoreIn X).relIndex X = 2 ^ k := by
@@ -523,22 +369,6 @@ theorem exists_isSylowOf_le_normalizer (hT : IsPGroup 2 T) (hK : Odd (Nat.card K
     rw [heq]
     exact hz
 
-theorem mem_normalizer_of_conj_le {s : G} {V : Subgroup G}
-    (h : ∀ v ∈ V, s * v * s⁻¹ ∈ V) : s ∈ Subgroup.normalizer (V : Set G) := by
-  have hle : conjSub s V ≤ V := by
-    intro x hx
-    rw [mem_conjSub] at hx
-    have := h _ hx
-    rwa [show s * (s⁻¹ * x * s) * s⁻¹ = x by group] at this
-  have heq : conjSub s V = V := Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  constructor
-  · exact h v
-  · intro hv
-    rw [← heq, mem_conjSub] at hv
-    rwa [show s⁻¹ * (s * v * s⁻¹) * s = v by group] at hv
-
 theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {V S : Subgroup G}
     (hS : IsPGroup p S) (hVS : V ≤ S) (hne : V ≠ S) :
     ∃ s ∈ S, s ∈ Subgroup.normalizer (V : Set G) ∧ s ∉ V := by
@@ -552,9 +382,9 @@ theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {V S : Subgroup G
     have : (⟨x, hx⟩ : S) ∈ V.subgroupOf S := htop ▸ Subgroup.mem_top _
     exact this
   have hnorm := Group.normalizerCondition_of_isNilpotent (G := S) _ hlt
-  obtain ⟨s, hsN, hsV⟩ := IsConcreteLE.exists_of_lt hnorm
+  obtain ⟨s, hsN, hsV⟩ := exists_mem_notMem_of_lt hnorm
   refine ⟨s, s.2, ?_, hsV⟩
-  apply mem_normalizer_of_conj_le
+  apply od_mem_normalizer_of_conj_subset
   intro v hv
   exact (Subgroup.mem_normalizer_iff.mp hsN ⟨v, hVS hv⟩).mp hv
 
@@ -598,7 +428,7 @@ theorem exists_isSylowOf_le_normalizer_of_le (hT : IsPGroup 2 T) (hK : Odd (Nat.
   refine ⟨V, ?_, hUV, hTV⟩
   set N : Subgroup G := K ⊓ Subgroup.normalizer (V : Set G) with hNdef
   have hTN : T ≤ Subgroup.normalizer (N : Set G) := fun t ht =>
-    mem_normalizer_inf (hTK ht) (mem_normalizer_normalizer (hTV ht))
+    mem_normalizer_inf (hTK ht) (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux.mem_normalizer_normalizer' (hTV ht))
   have hNodd : Odd (Nat.card N) := hK.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   obtain ⟨W, hWsyl, hTW⟩ := exists_isSylowOf_le_normalizer hT hNodd hTN r
   have hVN : V ≤ N := le_inf hVK Subgroup.le_normalizer

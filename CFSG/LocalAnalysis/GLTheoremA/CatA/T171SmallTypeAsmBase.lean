@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Defs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133Small
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -80,7 +81,7 @@ theorem inf_centModSubgroup_eq_zpowers {Ω : Type} [Group Ω] [Finite Ω] {B : S
     exact (hcfg.cent b hb.1).1 (hle hb).2
   · intro b hb
     have hbB : b ∈ B := (Subgroup.zpowers_le.2 hcfg.mem) hb
-    exact ⟨hbB, centMod_iff.1 (centMod_of_mem_centralizer ((Subgroup.zpowers_le.2 hxCL) hb))⟩
+    exact ⟨hbB, centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ((Subgroup.zpowers_le.2 hxCL) hb))⟩
 
 theorem exists_elemAbelian_aut_pquot {Ω : Type} [Group Ω] [Finite Ω] {B : Subgroup Ω} {x : Ω}
     {L : Subgroup Ω} (hcfg : CFSG.LocalAnalysis.GLTheoremA.S171.Cfg Ω 3 B x L)
@@ -174,7 +175,7 @@ theorem pRank_mulAut_alt_six_le_two :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (alternatingGroup (Fin 6)))) ≤ 2 := by
   have h := CFSG.HardMathSupport.Solomon.Coordinator.i112f_pRank_mulAut_alt
     (K := alternatingGroup (Fin 6)) (n := 6) (Or.inl rfl)
-    CFSG.HardMathSupport.Solomon.Coordinator.center_alt_six (MulEquiv.refl _)
+    center_alternatingGroup_six (MulEquiv.refl _)
   simpa using h
 
 theorem pRank_mulAut_alt_eight_le_two :

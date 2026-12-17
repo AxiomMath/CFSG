@@ -18,21 +18,6 @@ theorem card_outer_le_of_perfect (J : Type*) [Group J] [Finite J] [Group.IsPerfe
   exact Nat.card_le_card_of_injective _
     (LocalAnalysis.ComponentInitial.OuterDerived.outer_comp_injective J e)
 
-theorem isMulCommutative_of_card_le_four {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ≤ 4) : IsMulCommutative G := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  interval_cases hc : Nat.card G
-  · have : Subsingleton G := Finite.card_le_one_iff_subsingleton.1 hc.le
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic G := isCyclic_of_prime_card hc
-    exact IsCyclic.isMulCommutative
-  · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have : IsCyclic G := isCyclic_of_prime_card hc
-    exact IsCyclic.isMulCommutative
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) hc
-
 theorem sylow_eq_bot_of_not_dvd {X : Type*} [Group X] [Finite X] {ℓ : ℕ} (hℓ : ℓ.Prime)
     (h : ¬ ℓ ∣ Nat.card X) (P : Sylow ℓ X) : (P : Subgroup X) = ⊥ := by
   have : Fact ℓ.Prime := ⟨hℓ⟩

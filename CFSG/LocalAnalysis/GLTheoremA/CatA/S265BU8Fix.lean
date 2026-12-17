@@ -18,10 +18,6 @@ open CFSG.HardMathSupport.Dickson.Bal207.FirstClaim (exists_unitary_isDiag_conj)
 
 variable {K : Type} [Field K]
 
-private theorem card_fixSubfield (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
-    (hσ : orderOf σ = 3) : Nat.card (fixSubfield σ) = 4 :=
-  (dvd_and_card_fixSubfield_unitary h Nat.prime_three (by norm_num) hσ).2.trans (by norm_num)
-
 private theorem map_eq_of_pow_three (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
     (hσ : orderOf σ = 3) {x : K} (hx : x ^ 3 = 1) : σ x = x := by
   have := h.finite
@@ -58,18 +54,6 @@ private theorem subfieldGL_mem_unitary {g₀ : GL (Fin n) k}
     Matrix.map_one _ (map_zero _) (map_one _)]
 
 end Subfield
-
-private theorem glAut_subfieldGL {σ : K ≃+* K} {n : ℕ} (g₀ : GL (Fin n) (fixSubfield σ)) :
-    glAut σ (subfieldGL (fixSubfield σ) n g₀) = subfieldGL (fixSubfield σ) n g₀ := by
-  apply Units.ext
-  rw [coe_glAut, coe_subfieldGL]
-  ext i j
-  exact (mem_fixSubfield σ).1 ((g₀ : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
-
-private theorem congr_self {G : Type} [Group G] (ψ α : MulAut G) :
-    MulAut.congr ψ α = ψ * α * ψ⁻¹ := by
-  ext x
-  rfl
 
 theorem glaPLayer_ne_bot_of_four_eigen (h : UnitaryFieldData 2 3 K) {n : ℕ} (hn : n = 5 ∨ n = 6)
     {σ : K ≃+* K} (hσ : orderOf σ = 3) {X : primeFormUnitary h (idGram K n)} (hX3 : X ^ 3 = 1)
@@ -157,7 +141,7 @@ theorem glaPLayer_ne_bot_of_four_eigen (h : UnitaryFieldData 2 3 K) {n : ℕ} (h
   have hPU : P ∈ primeFormUnitary h (idGram K n) := by
     rw [hP]
     exact subfieldGL_mem_unitary h h₀ hbar hP₀U
-  have hσP : glAut σ P = P := by rw [hP, glAut_subfieldGL]
+  have hσP : glAut σ P = P := by rw [hP, RankThree.PartOne.CTP.glAut_subfieldGL_fix]
   set e : Fin n → K := fun l =>
     (((P₀⁻¹ * X₀ * P₀ : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) l l :
       K)
@@ -192,7 +176,7 @@ theorem glaPLayer_ne_bot_of_four_eigen (h : UnitaryFieldData 2 3 K) {n : ℕ} (h
     exact hXe) h4e
   refine S265F3.glaPLayer_ne_bot_of_congr Nat.prime_three
     ((primeFormConjHom h (idGram K n) Pu)⁻¹ : MulAut _) _ _ ?_
-  rw [congr_self, congr_self, inv_inv, hfσ, ← map_inv, ← map_mul, ← map_mul]
+  rw [congr_self_eq, congr_self_eq, inv_inv, hfσ, ← map_inv, ← map_mul, ← map_mul]
   exact hL
 
 end CFSG.LocalAnalysis.GLTheoremA.S265BU8

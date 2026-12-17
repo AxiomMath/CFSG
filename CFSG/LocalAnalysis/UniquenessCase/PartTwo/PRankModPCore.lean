@@ -9,7 +9,6 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -42,7 +41,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -56,6 +54,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -77,7 +76,7 @@ theorem two_le_pRank_of_centralizing_mod_pCore {L H : Subgroup G} {p : ℕ} (hp 
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hconj : Function.Injective (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) :=
-    CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hrhz : rhoL L ⟨z, hHN hzH⟩ = 1 := by
     ext w
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective w
@@ -123,7 +122,7 @@ theorem two_le_pRank_of_centralizing_mod_pCore {L H : Subgroup G} {p : ℕ} (hp 
   have hNleK : N ≤ K := inf_le_left
   have hNnorm : K ≤ Subgroup.normalizer (N : Set G) := by
     have hKp : K ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-      hKH.trans (hHN.trans (normalizer_le_normalizer_pCoreOf L))
+      hKH.trans (hHN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L))
     exact (le_inf (Subgroup.le_normalizer) hKp).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have : N'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNleK).mpr hNnorm

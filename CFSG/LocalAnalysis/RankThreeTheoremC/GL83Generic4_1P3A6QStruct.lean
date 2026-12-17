@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3FusionLines
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -14,19 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem a6qs_mk_inj {C : Type*} [Group C] [Finite C] {T : Subgroup C}
-    (hT : IsPGroup 3 T) {a b : C} (ha : a ∈ T) (hb : b ∈ T)
-    (h : QuotientGroup.mk' (primeComplementCore (G := C) 3) a =
-      QuotientGroup.mk' (primeComplementCore (G := C) 3) b) : a = b := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hO : a⁻¹ * b ∈ primeComplementCore (G := C) 3 := QuotientGroup.eq.mp h
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hT ⟨a⁻¹ * b, T.mul_mem (T.inv_mem ha) hb⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h1 : orderOf (a⁻¹ * b) = 1 := Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_left k (primeComplementCore_coprime 3)) (dvd_of_eq hk)
-    (Subgroup.orderOf_dvd_natCard _ hO)
-  rwa [orderOf_eq_one_iff, inv_mul_eq_one] at h1
 
 private theorem a6qs_key (hK2 : A6AutData) {P : Sylow 3 G} {M : Subgroup G} {x : G}
     {J : Subgroup G} (hJ : IsA6Normal M x J)
@@ -63,7 +51,7 @@ private theorem a6qs_key (hK2 : A6AutData) {P : Sylow 3 G} {M : Subgroup G} {x :
       have h4 : ρ t ∈ r1sBar x J ⊓ reducedCentralizerOfJ x J := ⟨h2, h1⟩
       rw [hbot, mem_bot] at h4
       rw [h4, map_one]
-    exact Subtype.ext (a6qs_mk_inj hP'p (hTP t.2) (one_mem _) h3)
+    exact Subtype.ext (u3q_mk_inj hP'p (hTP t.2) (one_mem _) h3)
   have hcardT : Nat.card ↥((((P : Subgroup G) ⊓ J).subgroupOf C).map χ) = 3 ^ 2 := by
     have e1 : (χ.comp (((P : Subgroup G) ⊓ J).subgroupOf C).subtype).range =
         (((P : Subgroup G) ⊓ J).subgroupOf C).map χ := by
@@ -113,7 +101,7 @@ theorem a6_qstruct (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : A6SylowData)
     let f : W →* reducedCentralizerOfJ x J :=
       (ρ.comp W.subtype).codRestrict _ fun w => ((hWm w).mp w.2).2
     have hfi : Function.Injective f := fun a b hab => Subtype.ext
-      (a6qs_mk_inj hP'p (mem_subgroupOf.mpr ((hWm a).mp a.2).1)
+      (u3q_mk_inj hP'p (mem_subgroupOf.mpr ((hWm a).mp a.2).1)
         (mem_subgroupOf.mpr ((hWm b).mp b.2).1) (congrArg Subtype.val hab))
     have : IsCyclic W := isCyclic_of_injective f hfi
     exact isCyclic_of_surjective (W.equivMapOfInjective C.subtype C.subtype_injective)
@@ -130,7 +118,7 @@ theorem a6_qstruct (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : A6SylowData)
     rw [r1s_reducedCentralizerOfJ_eq, mem_centralizer_iff] at hwD
     have h1 : ρ ⟨t, htC⟩ * ρ w = ρ w * ρ ⟨t, htC⟩ := hwD _ htJ
     have h2 : (⟨t, htC⟩ : C) * w = w * ⟨t, htC⟩ :=
-      a6qs_mk_inj hP'p (mul_mem htP hwP') (mul_mem hwP' htP) (by rw [map_mul, map_mul, h1])
+      u3q_mk_inj hP'p (mul_mem htP hwP') (mul_mem hwP' htP) (by rw [map_mul, map_mul, h1])
     exact congrArg Subtype.val h2
   ·
     refine eq_bot_iff.mpr ?_
@@ -141,7 +129,7 @@ theorem a6_qstruct (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : A6SylowData)
       have h2 : ρ w ∈ r1sBar x J ⊓ reducedCentralizerOfJ x J := ⟨hwJ, hwD⟩
       rw [hbot, mem_bot] at h2
       rw [h2, map_one]
-    have h3 : w = 1 := a6qs_mk_inj hP'p (mem_subgroupOf.mpr hwP) (one_mem _) h1
+    have h3 : w = 1 := u3q_mk_inj hP'p (mem_subgroupOf.mpr hwP) (one_mem _) h1
     rw [mem_bot, h3]
     rfl
   ·
@@ -190,6 +178,6 @@ theorem a6_prop34_abel (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : A6SylowDa
     have hz3 : z ^ 3 = 1 := by
       have h := (Commute.mul_pow (show Commute t z from hZcomm t ht z hz) 3).symm.trans hy3
       rwa [ht3, one_mul] at h
-    exact mul_mem_sup ht (mem_zpowers_of_isCyclic_of_pow_three hZc hxZ hz hx1 hx3 hz3)
+    exact mul_mem_sup ht (mem_zpowers_of_isCyclic hZc hxZ hz hx1 hx3 hz3)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

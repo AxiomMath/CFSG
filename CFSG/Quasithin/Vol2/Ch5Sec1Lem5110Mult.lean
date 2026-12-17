@@ -6,6 +6,11 @@ public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.PartTwo.Sec13.Item136Transfer
 public import CFSG.RankThree.ThinCatalog.FiveModels
 public import CFSG.Quasithin.Vol2.Ch5Statements
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
@@ -25,35 +30,19 @@ theorem card_center_dvd {X J : Type} [Group X] [Finite X] [Group J] (hX : CFSG.I
     (hopfMultiplierToKer_surjective (centralQuotientMap e) hq hk.le)
   rwa [hk] at h
 
-theorem card_hopfMultiplier_eq
-    (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
-    {J : Type} [Group J] {t : StatedLieTag} {n p f : ℕ} (hm : CFSG.Models.LieModel J t n p f) :
-    Nat.card (hopfMultiplier J) =
-      (Multiplier.genericOrders t n p f).1 * (Multiplier.genericOrders t n p f).2 *
-        ((Multiplier.exceptionalOrders t n p f).1 * (Multiplier.exceptionalOrders t n p f).2) := by
-  rw [← Nat.card_congr (hopfMultiplierEquivGriess J).toEquiv]
-  exact CFSG.ComponentClassification.HarrisLit.card_griessHopfMultiplier_eq hGA hm
-
-private theorem dvd_of_odd_dvd_mul_two_pow {z g a : ℕ} (hz : Odd z) (h : z ∣ g * 2 ^ a) : z ∣ g :=
-  (Nat.Coprime.pow_right a (Nat.coprime_two_right.2 hz)).dvd_of_dvd_mul_right h
-
-private theorem gcd_two_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Nat.gcd 2 (2 ^ k - 1) = 1 := by
-  have h2 : Even (2 ^ k) := (Nat.even_pow' (by omega)).mpr even_two
-  exact Nat.coprime_two_left.mpr (Nat.Even.sub_odd Nat.one_le_two_pow h2 odd_one)
-
 theorem center_eq_bot_psl2
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels) {X : Type} [Group X]
     [Finite X] (hX : CFSG.IsQuasisimple X) (hodd : Odd (Nat.card (center X))) {k : ℕ}
     (h : IsPSL 2 2 k (X ⧸ center X)) : center X = ⊥ := by
   have hd := card_center_dvd hX (MulEquiv.refl _)
-  rw [card_hopfMultiplier_eq hGA ⟨h.1, Or.inl h⟩,
+  rw [GH74.Generic.card_hopfMultiplier_of_griess hGA ⟨h.1, Or.inl h⟩,
     show Multiplier.genericOrders .PSL 2 2 k = (Nat.gcd 2 (2 ^ k - 1), 1) from rfl, mul_one,
     gcd_two_two_pow_sub_one h.1.2.1, one_mul] at hd
   have hexc : (Multiplier.exceptionalOrders .PSL 2 2 k).1 *
       (Multiplier.exceptionalOrders .PSL 2 2 k).2 ∣ 1 * 2 ^ 1 := by
     unfold Multiplier.exceptionalOrders
     split <;> simp_all
-  exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.mp (dvd_of_odd_dvd_mul_two_pow hodd
+  exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.mp (ksm_odd_dvd hodd
     (hd.trans hexc)))
 
 theorem center_eq_bot_psp4
@@ -61,14 +50,14 @@ theorem center_eq_bot_psp4
     [Finite X] (hX : CFSG.IsQuasisimple X) (hodd : Odd (Nat.card (center X))) {k : ℕ}
     (h : IsPSp4 2 k (X ⧸ center X)) : center X = ⊥ := by
   have hd := card_center_dvd hX (MulEquiv.refl _)
-  rw [card_hopfMultiplier_eq hGA ⟨h.1, Or.inl h⟩,
+  rw [GH74.Generic.card_hopfMultiplier_of_griess hGA ⟨h.1, Or.inl h⟩,
     show Multiplier.genericOrders .PSp 2 2 k = (Nat.gcd 2 (2 ^ k - 1), 1) from rfl, mul_one,
     gcd_two_two_pow_sub_one h.1.2.1, one_mul] at hd
   have hexc : (Multiplier.exceptionalOrders .PSp 2 2 k).1 *
       (Multiplier.exceptionalOrders .PSp 2 2 k).2 ∣ 1 * 2 ^ 0 := by
     unfold Multiplier.exceptionalOrders
     split <;> simp_all
-  exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.mp (dvd_of_odd_dvd_mul_two_pow hodd
+  exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.mp (ksm_odd_dvd hodd
     (hd.trans hexc)))
 
 theorem exists_lift_of_coprime_index
@@ -165,12 +154,12 @@ theorem isSL3Ch5_of_odd_center
     unfold Multiplier.exceptionalOrders
     split <;> first | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | exact ⟨4, rfl⟩ | simp_all
   have hM : Nat.card (hopfMultiplier (X ⧸ center X)) = Nat.gcd 3 (2 ^ k - 1) * 2 ^ a := by
-    rw [card_hopfMultiplier_eq hGA ⟨h.1, Or.inl h⟩, ha,
+    rw [GH74.Generic.card_hopfMultiplier_of_griess hGA ⟨h.1, Or.inl h⟩, ha,
       show Multiplier.genericOrders .PSL 3 2 k = (Nat.gcd 3 (2 ^ k - 1), 1) from rfl, mul_one]
   have hd := card_center_dvd hX (MulEquiv.refl _)
   rw [hM] at hd
   have hz3 : Nat.card (center X) ∣ 3 :=
-    (dvd_of_odd_dvd_mul_two_pow hodd hd).trans (Nat.gcd_dvd_left _ _)
+    (ksm_odd_dvd hodd hd).trans (Nat.gcd_dvd_left _ _)
   obtain ⟨hadm, F, _, _, hF, ⟨eJ⟩⟩ := h
   rcases (Nat.dvd_prime Nat.prime_three).1 hz3 with hz | hz
   ·
@@ -181,7 +170,7 @@ theorem isSL3Ch5_of_odd_center
       ⟨hadm, F, inferInstance, inferInstance, hF, ⟨e₁.trans eJ⟩⟩⟩)
   ·
     have hg : Nat.gcd 3 (2 ^ k - 1) = 3 := by
-      have h1 := dvd_of_odd_dvd_mul_two_pow hodd hd
+      have h1 := ksm_odd_dvd hodd hd
       rw [hz] at h1
       exact Nat.dvd_antisymm (Nat.gcd_dvd_left _ _) h1
     let p₀ : Matrix.SpecialLinearGroup (Fin 3) F →* X ⧸ center X :=
@@ -209,7 +198,7 @@ theorem isSL3Ch5_of_odd_center
       (by rw [QuotientGroup.ker_mk', hz]; exact Nat.Coprime.pow_left _ (by norm_num))
       (by rw [hM, hcard0, hg])
     have hcS : Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) = Nat.card (X ⧸ center X) * 3 := by
-      rw [card_eq_card_mul_card_ker p₀ hp₀, hcard0]
+      rw [card_eq_mul_card_ker p₀ hp₀, hcard0]
     have hcX : Nat.card X = Nat.card (X ⧸ center X) * 3 := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center X), hz]
     have hbij := hαs.bijective_of_nat_card_le (hcS.trans hcX.symm).le
@@ -221,7 +210,7 @@ theorem center_eq_bot_sz {X : Type} [Group X] [Finite X]
   rcases hZ with hZ | hZ
   · exact Subgroup.eq_bot_of_card_eq _ hZ
   · exfalso
-    have h3 := CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel h
+    have h3 := RankThree.PartTwo.KFacts.KP7.three_not_dvd_card h
     refine CFSG.RankThree.PartTwo.Sec13.not_three_dvd_card_of_forall_pow_three_mem hX.1
       (center X) le_rfl hZ.le (fun x hx ↦ ?_) (hZ ▸ Subgroup.card_subgroup_dvd_card _)
     have h1 : orderOf (x : X ⧸ center X) ∣ 3 :=

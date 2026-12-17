@@ -15,6 +15,8 @@ import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 import CFSG.ClassicalInvolution.RouteD.GapsPerfect
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22t
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Shared.Open.Defs_8
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -104,7 +106,7 @@ private theorem action_eq_one_of_quasisimple_of_inner_of_fixed_sylow_perfect
     refine ⟨π x, ?_⟩
     change MulAut.conj (π x) = β (ρ a)
     rw [← hx]
-    exact (centerQuotient_conj x).symm
+    exact (ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj x).symm
   have hfixed : ∀ a : A, ∀ x ∈ (P' : Subgroup (K ⧸ Subgroup.center K)), (β.comp ρ) a x = x := by
     intro a x hx
     rw [Sylow.coe_mapSurjective] at hx
@@ -384,7 +386,7 @@ private theorem not_le_of_component_of_uniqueSet_subgroup
     exact Subgroup.map_mono hEP
   have hSU := CFSG.LocalAnalysis.RankThreeUC.mem_uniqueSet_of_le hE hES (hS.le.trans hFM)
   have hNS := CFSG.LocalAnalysis.RankThreeUC.normalizer_le_of_mem_uniqueSet hM hSU
-  exact hHM ((uc22p22t_frattini_sup hFH hFN hS).trans
+  exact hHM ((RankThreeUC.AGL81C.frattini_le_sup_normalizer hFH hFN hS).trans
     (sup_le hFM (inf_le_right.trans hNS)))
 
 private theorem perfect_centralizer_has_unique_e9
@@ -483,7 +485,7 @@ private theorem exists_component_not_le_of_perfect_centralizer_of_schreier
   have hEPG : E ≤ (P : Subgroup H).map H.subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le (hEX.trans hXH)]
     exact Subgroup.map_mono hEP
-  have hPM := PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup S.maxLocal hEU hEPG
+  have hPM := PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup S.maxLocal hEU hEPG
     (P.isPGroup.map H.subtype)
   have hPA : (P : Subgroup H) ≤ A := fun x hx => ⟨x.2, hPM (Subgroup.mem_map_of_mem H.subtype hx)⟩
   obtain ⟨K, hK, hXK⟩ := exists_component_containing_of_sylow_le hX' h3X' hHr' hSch hXF' hXO' P hPA

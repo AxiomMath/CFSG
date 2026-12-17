@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalD1Defs
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZeroLayerSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -30,7 +37,7 @@ theorem le_normalizer_yamadaC₅ (d : TrialityD4Data L q) (t : G) :
 
 theorem t_mem_normalizer_yamadaC₁ (d : TrialityD4Data L q) (t : G) :
     t ∈ normalizer (yamadaC₁ d t : Set G) :=
-  le_normalizer_yamadaC₁ d t (le_normalizer (mem_sup_right (mem_zpowers t)))
+  le_normalizer_yamadaC₁ d t (le_normalizer (Subgroup.mem_sup_right (mem_zpowers t)))
 
 end Defs
 
@@ -38,65 +45,7 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_mul_card_inf_eq_D4 {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have hnorm : ∀ (X : Subgroup N) (Y : Subgroup N) [Y.Normal],
-      Nat.card (X ⊔ Y : Subgroup N) * Nat.card (X ⊓ Y : Subgroup N) = Nat.card X * Nat.card Y := by
-    intro X Y _
-    have h1 := Subgroup.relIndex_mul_card (H := Y) (K := X ⊔ Y)
-    have h2 := Subgroup.relIndex_mul_card (H := Y) (K := X)
-    rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : Y ≤ X ⊔ Y)] at h1
-    rw [inf_comm] at h2
-    rw [← h1, ← h2]
-    ring
-  have h := hnorm (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ Y : Subgroup G, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-theorem le_thompsonSubgroup_D4 {S A : Subgroup G} (hA : A ≤ S) (hc : IsMulCommutative A)
-    (hmax : ∀ B : Subgroup G, B ≤ S → IsMulCommutative B → Nat.card B ≤ Nat.card A) :
-    A ≤ CFSG.Open.thompsonSubgroup S := by
-  rw [CFSG.Open.thompsonSubgroup_eq_iSup]
-  exact le_iSup_of_le A (le_iSup_of_le hA (le_iSup_of_le hc (le_iSup_of_le hmax le_rfl)))
-
-theorem thompsonSubgroup_le_D4 {S D : Subgroup G}
-    (h : ∀ A : Subgroup G, A ≤ S → IsMulCommutative A →
-      (∀ B : Subgroup G, B ≤ S → IsMulCommutative B → Nat.card B ≤ Nat.card A) → A ≤ D) :
-    CFSG.Open.thompsonSubgroup S ≤ D := by
-  rw [CFSG.Open.thompsonSubgroup_eq_iSup]
-  exact iSup_le fun A => iSup_le fun hA => iSup_le fun hAc => iSup_le fun hAmax => h A hA hAc hAmax
-
 variable {A : Subgroup G} {t : G}
-
-theorem mem_sup_zpowers_iff_of_D4 (htt : t * t = 1) (htA : t ∈ normalizer (A : Set G)) {x : G} :
-    x ∈ A ⊔ zpowers t ↔ x ∈ A ∨ ∃ a ∈ A, x = a * t := by
-  constructor
-  · intro hx
-    rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left A (zpowers t) ((zpowers_le).2 htA),
-      Set.mem_mul] at hx
-    obtain ⟨a, ha, τ, hτ, rfl⟩ := hx
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hτ
-    rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-    · left
-      rw [show m + m = 2 * m by ring, zpow_mul, zpow_two, htt, one_zpow, mul_one]
-      exact ha
-    · right
-      refine ⟨a, ha, ?_⟩
-      rw [zpow_add_one, zpow_mul, zpow_two, htt, one_zpow, one_mul]
-  · rintro (hx | ⟨a, ha, rfl⟩)
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers t))
 
 theorem le_of_mul_comm_of_le_sup_zpowers_D4 [Finite G] (htt : t * t = 1)
     (htA : t ∈ normalizer (A : Set G)) (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
@@ -105,7 +54,7 @@ theorem le_of_mul_comm_of_le_sup_zpowers_D4 [Finite G] (htt : t * t = 1)
     (hXc : Nat.card A ≤ Nat.card X) : X ≤ A := by
   by_contra hn
   obtain ⟨x, hxX, hxA⟩ := Set.not_subset.1 hn
-  obtain hx | ⟨a, ha, rfl⟩ := (mem_sup_zpowers_iff_of_D4 htt htA).1 (hX hxX)
+  obtain hx | ⟨a, ha, rfl⟩ := (mem_sup_zpowers_iff_of htt htA).1 (hX hxX)
   · exact hxA hx
   have hXA : X ⊓ A ≤ A ⊓ centralizer ({t} : Set G) := by
     intro y hy
@@ -118,10 +67,10 @@ theorem le_of_mul_comm_of_le_sup_zpowers_D4 [Finite G] (htt : t * t = 1)
         _ = a * t * y := h1
         _ = a * (t * y) := by rw [mul_assoc]
     exact mul_left_cancel h3
-  have h1 := card_sup_mul_card_inf_eq_D4 (A := A) (B := X)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A) (B := X)
     (hX.trans (sup_le le_normalizer ((zpowers_le).2 htA)))
   have h2 : Nat.card (A ⊔ X : Subgroup G) ≤ 2 * Nat.card A := by
-    have h3 := card_sup_mul_card_inf_eq_D4 (A := A) (B := zpowers t) ((zpowers_le).2 htA)
+    have h3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A) (B := zpowers t) ((zpowers_le).2 htA)
     have h4 : Nat.card (zpowers t) ≤ 2 :=
       Nat.card_zpowers t ▸ Nat.le_of_dvd (by norm_num)
         (orderOf_dvd_of_pow_eq_one (by rw [sq, htt]))
@@ -152,7 +101,7 @@ theorem normalizer_sup_zpowers_le_D4 [Finite G] (htt : t * t = 1)
   have hle : A.map (MulAut.conj g).toMonoidHom ≤ A := by
     refine le_of_mul_comm_of_le_sup_zpowers_D4 htt htA hAab hcard ?_ ?_ ?_
     · rintro _ ⟨u, hu, rfl⟩
-      exact (mem_normalizer_iff.1 hg u).1 (mem_sup_left hu)
+      exact (mem_normalizer_iff.1 hg u).1 (Subgroup.mem_sup_left hu)
     · rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [show g * u * g⁻¹ * (g * v * g⁻¹) = g * (u * v) * g⁻¹ by group, hAab u hu v hv]
@@ -169,9 +118,9 @@ theorem normalizer_sup_zpowers_le_inf_D4 [Finite G] (htt : t * t = 1)
   intro g hg
   have hgA := normalizer_sup_zpowers_le_D4 htt htA hAab hcard hg
   have hgt : g * t * g⁻¹ ∈ A ⊔ zpowers t :=
-    (mem_normalizer_iff.1 hg t).1 (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨a, ha, hga⟩ : ∃ a ∈ A, g * t * g⁻¹ = a * t := by
-    rcases (mem_sup_zpowers_iff_of_D4 htt htA).1 hgt with h1 | h1
+    rcases (mem_sup_zpowers_iff_of htt htA).1 hgt with h1 | h1
     · exfalso
       refine htA' ?_
       have := (mem_normalizer_iff.1 (inv_mem hgA) _).1 h1
@@ -206,14 +155,14 @@ theorem normalizer_sup_zpowers_le_inf_D4 [Finite G] (htt : t * t = 1)
         _ = a * (t * (g * w * g⁻¹)) := by rw [mul_assoc]
     exact mul_left_cancel h3
   have htC : t ∈ normalizer ((A ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) :=
-    Common.mem_normalizer_inf htA (le_normalizer (mem_centralizer_singleton_iff.2 rfl))
+    mem_normalizer_inf_of_mem htA (le_normalizer (mem_centralizer_singleton_iff.2 rfl))
   refine mem_normalizer_fintype fun x hx => ?_
-  rcases (mem_sup_zpowers_iff_of_D4 htt htC).1 hx with hx | ⟨w, hw, rfl⟩
-  · exact mem_sup_left ((mem_normalizer_iff.1 hgC x).1 hx)
+  rcases (mem_sup_zpowers_iff_of htt htC).1 hx with hx | ⟨w, hw, rfl⟩
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgC x).1 hx)
   · rw [show g * (w * t) * g⁻¹ = g * w * g⁻¹ * (g * t * g⁻¹) by group, hga]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hgC w).1 hw))
-      (mul_mem (mem_sup_left ⟨ha, mem_centralizer_singleton_iff.2 hat⟩)
-        (mem_sup_right (mem_zpowers t)))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgC w).1 hw))
+      (mul_mem (Subgroup.mem_sup_left ⟨ha, mem_centralizer_singleton_iff.2 hat⟩)
+        (Subgroup.mem_sup_right (mem_zpowers t)))
 
 end Generic
 
@@ -244,18 +193,6 @@ theorem D_le_W_sup_conj_u : d.D ≤ d.W ⊔ d.W.map (MulAut.conj d.u).toMonoidHo
       _ = d.x₃ a := by rw [huu, one_mul, mul_one]
   show d.U₂ ⊔ (d.U₃ ⊔ d.W) ≤ _
   exact sup_le (hU₂.trans le_sup_right) (sup_le (hU₃.trans le_sup_right) le_sup_left)
-
-theorem center_SL_two_eq_bot_D4 {K : Type*} [Field K] [CharP K 2] :
-    center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h1 : (r - 1) ^ 2 = 0 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination hr - r * h2 + h2
-  have h3 : r = 1 := sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h1)
-  rw [mem_bot]
-  exact Subtype.ext (by rw [← hA, h3, map_one, Matrix.SpecialLinearGroup.coe_one])
 
 theorem eq_one_of_mem_leviShort_of_trivial_D_mod_V {s : X} (hs : s ∈ d.leviShort)
     (htriv : ∀ z ∈ d.D, s * z * s⁻¹ * z⁻¹ ∈ d.V) : s = 1 := by
@@ -304,7 +241,7 @@ theorem eq_one_of_mem_leviShort_of_trivial_D_mod_V {s : X} (hs : s ∈ d.leviSho
       rw [MulEquiv.symm_apply_apply, mem_subgroupOf]
       exact ⟨hs, htriv⟩
     have h2 := hcen h1
-    rw [center_SL_two_eq_bot_D4, mem_bot] at h2
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot] at h2
     have h3 : (⟨s, hs⟩ : d.leviShort) = 1 := φ.injective (h2.trans (map_one φ).symm)
     exact congrArg Subtype.val h3
 
@@ -342,7 +279,7 @@ theorem eq_conj_of_trivial_D_mod_V {α : MulAut X} (hV : ∀ y ∈ d.V, α y ∈
     intro s hs
     have hsC : α s ∈ centralizer (d.V : Set X) := hC s (d.leviShort_le_centralizer_V hs)
     have hs' : α s ∈ d.D ⊔ d.leviShort := by rw [← d.centralizer_V_eq]; exact hsC
-    have hg : s⁻¹ * α s ∈ d.D ⊔ d.leviShort := mul_mem (inv_mem (mem_sup_right hs)) hs'
+    have hg : s⁻¹ * α s ∈ d.D ⊔ d.leviShort := mul_mem (inv_mem (Subgroup.mem_sup_right hs)) hs'
     have hgD : s⁻¹ * α s ∈ d.D := by
       refine d.mem_D_of_trivial_D_mod_V hg fun z hz => ?_
       have hw : s * z * s⁻¹ ∈ d.D := (mem_normalizer_iff.1 (d.leviShort_le_normalizer_D hs) z).1 hz
@@ -400,27 +337,6 @@ section Comm
 
 variable {G : Type*} [Group G]
 
-theorem mul_comm_of_mem_sup_D4 {A B : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have : IsMulCommutative A := ⟨⟨fun a b => Subtype.ext (hA a a.2 b b.2)⟩⟩
-  have : IsMulCommutative B := ⟨⟨fun a b => Subtype.ext (hB a a.2 b b.2)⟩⟩
-  have := isMulCommutative_sup' hAB
-  intro x hx y hy
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : (A ⊔ B : Subgroup G)) ⟨y, hy⟩)
-
-theorem mul_comm_of_isMulCommutative_D4 {A : Subgroup G} (hA : IsMulCommutative A) :
-    ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A) ⟨y, hy⟩)
-
-theorem mul_comm_of_mem_map_conj_D4 {A : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (g : G) : ∀ x ∈ A.map (MulAut.conj g).toMonoidHom, ∀ y ∈ A.map (MulAut.conj g).toMonoidHom,
-      x * y = y * x := by
-  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  rw [show g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ by group, hA x hx y hy]
-  group
-
 end Comm
 
 section D₁Basic
@@ -467,7 +383,7 @@ theorem t_mem_normalizer_yamadaD₁ (h : Setup G L f t) {q : ℕ} (d : TrialityD
     t ∈ normalizer (yamadaD₁ d t : Set G) := by
   have htJ : t ∈ centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) :=
     centralizer_le (map_subtype_le _) h.htL
-  refine Common.mem_normalizer_sup (Common.mem_normalizer_inf (t_mem_normalizer_yamadaC₁ d t)
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_inf_of_mem (t_mem_normalizer_yamadaC₁ d t)
     (le_normalizer_jZeroLayer d htJ)) ?_
   refine mem_normalizer_fintype fun n hn => ?_
   have hnL : n ∈ L := map_subtype_le _ hn
@@ -517,7 +433,7 @@ theorem card_yamadaD₁ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (h561 : yamadaC₁ d t = yamadaD₁ d t ⊔ zpowers t ∧ t ∉ yamadaD₁ d t ∧
       (normalizer (d.V : Set L)).map L.subtype ≤ normalizer (yamadaD₁ d t : Set G)) :
     Nat.card (yamadaD₁ d t) = (2 ^ f) ^ 10 := by
-  have h1 := card_sup_mul_card_inf_eq_D4 (A := yamadaD₁ d t) (B := zpowers t)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := yamadaD₁ d t) (B := zpowers t)
     ((zpowers_le).2 (h.t_mem_normalizer_yamadaD₁ d))
   rw [← h561.1, h.yamadaD₁_inf_zpowers d h561.2.1, Subgroup.card_bot, mul_one, h.card_yamadaC₁ d,
     h.card_zpowers_t] at h1
@@ -581,7 +497,7 @@ theorem yamadaW₁_spec (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     commute_of_mem_yamadaV₁ d t hy (yamadaV₁_le_yamadaD₁ d t hx)
   have hcomm : ∀ x ∈ d.W.map L.subtype, ∀ y ∈ yamadaV₁ d t, x * y = y * x := fun x hx y hy =>
     commute_of_mem_yamadaV₁ d t hy (hWD hx)
-  refine ⟨sup_le hWD (yamadaV₁_le_yamadaD₁ d t), mul_comm_of_mem_sup_D4 hWc hV₁c hcomm, ?_⟩
+  refine ⟨sup_le hWD (yamadaV₁_le_yamadaD₁ d t), comm_sup_of_comm hWc hV₁c hcomm, ?_⟩
   have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm).1
   have hinf : d.W.map L.subtype ⊓ yamadaV₁ d t = d.V.map L.subtype := by
     refine le_antisymm (fun x hx => ?_)

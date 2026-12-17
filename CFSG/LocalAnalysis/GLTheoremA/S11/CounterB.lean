@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S11.Cor112
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.SectionRank.QTK.CentreFact.LayerT
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,58 +48,6 @@ structure RedB (G : Type) [Group G] [Finite G] (p q : ℕ) (B : Subgroup G) (x :
 namespace S11
 
 variable {G : Type} [Group G] [Finite G] {m p q : ℕ} {B : Subgroup G} {x : G} {L : Subgroup G}
-
-omit [Finite G] in
-private theorem counterb_isPGroup_subgroupOf {q : ℕ} {Q L : Subgroup G} (hQ : IsPGroup q Q) :
-    IsPGroup q (Q.subgroupOf L) := by
-  intro g
-  obtain ⟨k, hk⟩ := hQ ⟨((g : L) : G), Subgroup.mem_subgroupOf.1 g.2⟩
-  refine ⟨k, ?_⟩
-  apply Subtype.ext
-  apply Subtype.ext
-  have h := congrArg (fun y : ↥Q => (y : G)) hk
-  simpa using h
-
-private theorem counterb_twoLocalRank_le {q : ℕ} (hq : q.Prime) (L : Subgroup G) :
-    GLATwoLocalRank q ↥L ≤ GLATwoLocalRank q G := by
-  refine csSup_le' ?_
-  rintro k ⟨H, hH, rfl⟩
-  obtain ⟨P, hP, hPq, rfl⟩ := hH
-  obtain ⟨E, hEH, hE, hEc⟩ :=
-    CFSG.SectionRank.exists_pRank hq.one_lt (Subgroup.normalizer (P : Set ↥L))
-  have hSne : P.map L.subtype ≠ ⊥ := by
-    intro h
-    apply hP
-    rw [Subgroup.eq_bot_iff_forall]
-    intro y hy
-    have h1 : L.subtype y ∈ P.map L.subtype := Subgroup.mem_map_of_mem _ hy
-    rw [h, Subgroup.mem_bot] at h1
-    exact Subtype.ext h1
-  have hEc' : Nat.card (E.map L.subtype) =
-      q ^ CFSG.Open.pRank q (Subgroup.normalizer (P : Set ↥L)) := by
-    rw [Subgroup.card_map_of_injective L.subtype_injective, hEc]
-  exact CFSG.HardMathSupport.Solomon.Coordinator.i1020_le_glaTwoLocalRank hq (hPq.map L.subtype) hSne
-    ((Subgroup.map_mono hEH).trans (Subgroup.le_normalizer_map L.subtype))
-    (CFSG.SectionRank.isElemAbelian_map hE L.subtype) hEc'
-
-private theorem counterb_card_le_of_twoLocal {p : ℕ} (hp : p.Prime) {M E : Subgroup G}
-    (hM : IsTwoLocal M) (hEM : E ≤ M) (hE : IsElemAbelian p E) :
-    Nat.card E ≤ p ^ GLATwoLocalRank p G := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hp1 : 1 < p := hp.one_lt
-  have hEp : IsPGroup p ↥E := fun g => ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (by simpa using hE.2 g g.2)⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hEp
-  have h1 : n ≤ CFSG.Open.pRank p E := CFSG.SectionRank.le_pRank hp1 (le_refl E) hE hn
-  have h2 : CFSG.Open.pRank p E ≤ CFSG.Open.pRank p M := CFSG.SectionRank.pRank_mono hp1 hEM
-  have hbdd : BddAbove {k | ∃ H : Subgroup G, IsTwoLocal H ∧ CFSG.Open.pRank p H = k} :=
-    ⟨CFSG.Open.pRank p (⊤ : Subgroup G), by
-      rintro k ⟨H, -, rfl⟩
-      exact CFSG.SectionRank.pRank_mono hp1 le_top⟩
-  have h3 : CFSG.Open.pRank p M ≤ GLATwoLocalRank p G := le_csSup hbdd ⟨M, hM, rfl⟩
-  rw [hn]
-  exact Nat.pow_le_pow_right hp.pos (h1.trans (h2.trans h3))
 
 omit [Finite G] in
 private theorem counterb_sup_zpowers {p : ℕ} (hp : p.Prime) {B L T : Subgroup G} {x : G}
@@ -151,7 +100,7 @@ theorem ce_weakCore (hctx : ThmACtx G m) (hce : CE G m p B x L q) : q ≠ p ∧ 
       CFSG.HardMathSupport.Solomon.Coordinator.i1020_exists_twoLocal hce.prime
         (show 1 ≤ GLATwoLocalRank q ↥L by omega)
     exact hS₀.trans ((Subgroup.card_subgroup_dvd_card _).trans (Subgroup.card_subgroup_dvd_card L))
-  have hGq : m ≤ GLATwoLocalRank q G := hmL.trans (counterb_twoLocalRank_le hce.prime L)
+  have hGq : m ≤ GLATwoLocalRank q G := hmL.trans (twoLocalRank_le_top hce.prime L)
   have hqp : q ≠ p := by
     rintro rfl
     exact hce.bad hce.hyp.mu
@@ -182,7 +131,7 @@ theorem exists_closed_M (h2315 : I2315aAt G) {q : ℕ} (hq : q.Prime) (hq2 : q �
     exact y.2
   have hmax : ∀ Q : Subgroup G, IsPGroup q Q → Q ≤ L → Qo ≤ Q → Q = Qo := by
     intro Q hQ hQL hQoQ
-    have hQ' : IsPGroup q (Q.subgroupOf L) := counterb_isPGroup_subgroupOf hQ
+    have hQ' : IsPGroup q (Q.subgroupOf L) := stepC_isPGroup_subgroupOf hQ
     have hSQ : S.toSubgroup ≤ Q.subgroupOf L := by
       intro y hy
       rw [Subgroup.mem_subgroupOf]
@@ -228,7 +177,7 @@ theorem sc_of_cx_le_M (hH : Hyp111 G m p B x L) {M : Subgroup G} (hM : IsTwoLoca
   · intro b hb
     refine hcx ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (commute_iff_eq b x).2 (isElemAbelian_commute hH.elem hb hH.mem)
+    exact (commute_iff_eq b x).2 (RankThreeUC.S15.tiPair_comm hH.elem hb hH.mem)
   · intro g hg
     refine hcx ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -246,7 +195,7 @@ theorem pRank_L_le (hH : Hyp111 G m p B x L) {M : Subgroup G} (hM : IsTwoLocal M
   have hE'M : E ⊔ Subgroup.zpowers x ≤ M :=
     sup_le (hEL.trans (hH.comp.1.trans hcx))
       (Subgroup.zpowers_le.2 (hcx (Subgroup.mem_centralizer_singleton_iff.2 rfl)))
-  have hle := counterb_card_le_of_twoLocal hp hM hE'M hE'el
+  have hle := elemAbelian_le_of_twoLocal hp hM hE'M hE'el
   rw [hE'card, hm] at hle
   have hm1 : 1 ≤ m := by
     rcases Nat.eq_zero_or_pos m with h0 | h0
@@ -264,7 +213,7 @@ theorem pRank_L_le (hH : Hyp111 G m p B x L) {M : Subgroup G} (hM : IsTwoLocal M
 
 theorem isSCIn_of_isSC (hH : Hyp111 G m p B x L) (hsc : IsSC p B) (hd : IsDirectZpowersInf B x L) :
     IsSCIn p L (B ⊓ L) := by
-  refine ⟨inf_le_right, isElemAbelian_mono hH.elem inf_le_left, ?_⟩
+  refine ⟨inf_le_right, MovingAround.l1110_isElemAbelian_of_le hH.elem inf_le_left, ?_⟩
   intro g hg hord
   have hgL : g ∈ L := hg.1
   have hgC : g ∈ Subgroup.centralizer ((B ⊓ L : Subgroup G) : Set G) := hg.2
@@ -299,9 +248,9 @@ theorem transfer_DEJ (hH : Hyp111 G m p B x L) (hd : IsDirectZpowersInf B x L) {
   have hJL : J ≤ L := hJ.1.trans inf_le_left
   have hJx : ∀ l ∈ J, l * x = x * l := fun l hl => hxL l (hJL hl)
   obtain ⟨-, hD'card⟩ :=
-    counterb_sup_zpowers hp hH.elem hH.mem hH.ne_one hxL hd (isElemAbelian_mono hH.elem hDB) hDL
+    counterb_sup_zpowers hp hH.elem hH.mem hH.ne_one hxL hd (MovingAround.l1110_isElemAbelian_of_le hH.elem hDB) hDL
   obtain ⟨-, hE'card⟩ :=
-    counterb_sup_zpowers hp hH.elem hH.mem hH.ne_one hxL hd (isElemAbelian_mono hH.elem hEB) hEL
+    counterb_sup_zpowers hp hH.elem hH.mem hH.ne_one hxL hd (MovingAround.l1110_isElemAbelian_of_le hH.elem hEB) hEL
   have hxnorm : x ∈ Subgroup.normalizer (J : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun j hj => hJx j hj)
   refine ⟨D ⊔ Subgroup.zpowers x, E ⊔ Subgroup.zpowers x, sup_le_sup_right hDE _,
@@ -337,7 +286,7 @@ theorem redB (hctx : ThmACtx G m) (hsf : StageFacts G m) (h161 : I161aAt G) (h16
     bdecomp_of_sc hp hp2 hH.comp hH.qs hnoZ hsc hH.mem hH.ne_one hH.comp.1 hH.norm hH.cent hin
   have hcard : Nat.card ↥(B ⊓ L) = p ^ (m - 1) := card_inf_eq hH hd
   have hscL : IsSCIn p L (B ⊓ L) := isSCIn_of_isSC hH hsc hd
-  have hrk : CFSG.Open.pRank p (B ⊓ L) = m - 1 := pRank_eq_of_card hp (isElemAbelian_mono hH.elem inf_le_left) hcard
+  have hrk : CFSG.Open.pRank p (B ⊓ L) = m - 1 := KD264Lie.X2E6.pRank_eq_of_card_eq hp (MovingAround.l1110_isElemAbelian_of_le hH.elem inf_le_left) hcard
   have ha : GLATwoLocalRank p ↥L ≤ CFSG.Open.pRank p (B ⊓ L) := by
     rw [hrk]
     exact (twoLocalRank_le_pRank hp L).trans (pRank_L_le hH hM hcx hd)

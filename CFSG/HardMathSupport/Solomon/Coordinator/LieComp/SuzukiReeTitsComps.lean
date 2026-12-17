@@ -32,7 +32,7 @@ theorem reeG2Char3Export_of_lieQ (hb : LieOrderBridge) (hQ : YS08.LieQ.LieQConst
         CFSG.HardMathSupport.Dickson.SuzukiReeB.exists_eq_conj_of_mem_range
           (b3Lie_center_eq_bot hna) ⟨t, rfl⟩ hβ hβ1
       have hS : IsChevOfChar 3 S :=
-        ⟨⟨.reeG2 m, hv⟩, YS08.isChevIndexOfChar_of_lieIndexChar_eq rfl, he⟩
+        ⟨⟨.reeG2 m, hv⟩, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' rfl, he⟩
       rw [hx]
       exact Or.inr (noThreeComponents_of_conj hQ hs hna hS hx1 hx3)
     · exact Or.inl ((srtOut_reeG2_outer m hv he Nat.prime_three (by norm_num) hβ

@@ -14,7 +14,7 @@ open CFSG.ComponentClassification.UnbalancedLayer Subgroup
 theorem exists_sq_of_mem_center
     {z : Equiv.Perm (Fin 42)} (hz : z ∈ T0) (hzc : ∀ t ∈ T0, z * t = t * z) :
     ∃ d ∈ T0, d * d = z := by
-  have h := Certificates.certificate22804
+  have h := CertificateChecks.Batch22804.sqCenterOK_0
   rw [sqCenterOK, List.all_eq_true] at h
   have h1 := h _ ((mem_T0_iff z).1 hz)
   rw [(inZB_iff z).2 ⟨hz, hzc⟩, Bool.not_true, Bool.false_or, List.any_eq_true] at h1

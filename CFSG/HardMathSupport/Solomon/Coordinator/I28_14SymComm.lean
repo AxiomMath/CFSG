@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14SymModel
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -35,14 +37,9 @@ theorem i28_14_symModel_fix_center (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j)
     have := congrArg (fun v => ((c⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) H) :
       H →ₗ[ZMod 2] H) v) h0
     simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
-  rcases zmod2_eq_zero_or_one (φ ((c : H →ₗ[ZMod 2] H) x)) with h0 | h1
+  rcases zmod2_cases (φ ((c : H →ₗ[ZMod 2] H) x)) with h0 | h1
   · exact absurd (by rw [e', h0, zero_smul]) hca
   · rw [e', h1, one_smul]
-
-theorem i28_14_sym_pairVec_self (i : Fin m) : pairVec i i = 0 :=
-  Subtype.ext (funext fun z => by
-    simp only [coe_pairVec, Pi.add_apply]
-    exact add_self_zmod2 _)
 
 theorem i28_14_sym_eq_sum_pairVec (i₀ : Fin m) (y : sumZero m) :
     y = ∑ j, (y : Fin m → ZMod 2) j • pairVec i₀ j := by
@@ -62,9 +59,9 @@ theorem i28_14_symModel_eq_one_of_comm (hm : 3 ≤ m) (c : LinearMap.GeneralLine
   have hfix : ∀ j : Fin m, (c : H →ₗ[ZMod 2] H) (M.γ (pairVec i₀ j)) = M.γ (pairVec i₀ j) := by
     intro j
     by_cases hj : i₀ = j
-    · rw [← hj, i28_14_sym_pairVec_self, map_zero, map_zero]
+    · rw [← hj, Cooperstein.StructureLie.BotCaseKeySym.SymHeartData.pairVec_self, map_zero, map_zero]
     · exact i28_14_symModel_fix_center M hm hj c (hc _)
-  apply tv_ext
+  apply i285_ext
   intro v
   obtain ⟨y, rfl⟩ := M.surj v
   conv_lhs => rw [i28_14_sym_eq_sum_pairVec i₀ y]

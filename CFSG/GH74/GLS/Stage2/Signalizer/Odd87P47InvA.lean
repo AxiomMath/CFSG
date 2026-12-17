@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47Graph
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4CGlue
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,17 +80,6 @@ theorem odd_orderOf_of_no_involution [Finite Y] {K : Subgroup Y}
     rw [orderOf_pow_of_dvd hm0 (by rw [hm]; exact ⟨2, by ring⟩), hm, ← two_mul,
       Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hm0)]
   exact hno (c ^ m) h1 (pow_mem hc m)
-
-theorem mem_of_sq_mem_of_odd_orderOf {K : Subgroup Y} {c : Y} (hodd : Odd (orderOf c))
-    (hc2 : c ^ 2 ∈ K) : c ∈ K := by
-  obtain ⟨m, hm⟩ := hodd
-  have h1 : c ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one c
-  have h2 : c = (c ^ 2) ^ (m + 1) := by
-    calc c = c * c ^ (2 * m + 1) := by rw [h1, mul_one]
-      _ = c ^ (2 * (m + 1)) := by rw [← pow_succ']; ring_nf
-      _ = (c ^ 2) ^ (m + 1) := by rw [pow_mul]
-  rw [h2]
-  exact pow_mem hc2 _
 
 theorem p47_mem_K_of_conj [Finite Y] {K : Subgroup Y} [K.Normal] (hK : IsComponent K)
     (hno : ∀ c : Y, orderOf c = 2 → c ∈ centralizer (K : Set Y) → False) {e : Y}

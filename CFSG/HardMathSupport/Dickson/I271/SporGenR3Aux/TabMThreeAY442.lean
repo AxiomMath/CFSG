@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate10105
 public import CFSG.YGroups.Y433.Relabel
 public import CFSG.YGroups.Y443.OddInvolutionDiagram
+import Certificates.Kernel.Y442.Bound
+public import Mathlib
 
 public section
 
@@ -22,8 +23,8 @@ theorem y442Iota_yGen {c : ℕ} (hc : c < 11) : y442Iota (yGen 4 4 2 c) = yGen 4
 
 theorem y442_card_le :
     Finite (YGroup 4 4 2) ∧ Nat.card (YGroup 4 4 2) ≤ 6 * 1255205709190661721292800 :=
-  ⟨Certificates.certificate10105.1,
-    Certificates.certificate10105.2.trans (by norm_num)⟩
+  ⟨CertificateChecks.KernelY442.y442_bound.1,
+    CertificateChecks.KernelY442.y442_bound.2.trans (by norm_num)⟩
 
 @[expose] def y442Adj (i j : Fin 11) : Prop :=
   ((i : ℕ), (j : ℕ)) ∈ yEdges 4 4 2 ∨ ((j : ℕ), (i : ℕ)) ∈ yEdges 4 4 2

@@ -20,7 +20,7 @@ theorem invOC_conj (g x : CV n) : invOC (g * x * g⁻¹) = invOC x := by
   have h : ∀ y : CV n, g * y * g⁻¹ = 1 ↔ y = 1 := fun y =>
     ⟨fun h => by simpa [mul_assoc] using congrArg (fun z => g⁻¹ * z * g) h, fun h => by simp [h]⟩
   unfold invOC
-  simp only [← powOneC_eq', conj_pow, h]
+  simp only [← pow_fast, conj_pow, h]
 
 theorem one_memC (Q : RawSchreierDatum n) (hQ : ValidSchreier Q) : (1 : CV n) ∈ elemsC Q := by
   rw [mem_elemsC Q hQ, ev_one]

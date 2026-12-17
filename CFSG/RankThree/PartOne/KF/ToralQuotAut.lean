@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.ToralQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

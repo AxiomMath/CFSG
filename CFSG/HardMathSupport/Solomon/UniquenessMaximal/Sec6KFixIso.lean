@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Arith
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KFixModel
 import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 import CFSG.Timmesfeld.Orders.ClassicalLinearThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -91,11 +93,11 @@ theorem kfix_LL_inj {p ℓ a b : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (ha : 1 
     omega
   have hg1 : Nat.Coprime p (Nat.gcd 3 (p ^ a - 1)) :=
     coprime_of_not_dvd hp fun hh =>
-      not_dvd_sub_one hp (by omega) (dvd_pow_self p (by omega))
+      burnsideI2BN_not_dvd_sub_one hp (by omega) (dvd_pow_self p (by omega))
         (hh.trans (Nat.gcd_dvd_right 3 _))
   have hg2 : Nat.Coprime ℓ (Nat.gcd 3 (ℓ ^ b - 1)) :=
     coprime_of_not_dvd hℓ fun hh =>
-      not_dvd_sub_one hℓ (by omega) (dvd_pow_self ℓ (by omega))
+      burnsideI2BN_not_dvd_sub_one hℓ (by omega) (dvd_pow_self ℓ (by omega))
         (hh.trans (Nat.gcd_dvd_right 3 _))
   by_cases hpl : p = ℓ
   · subst hpl
@@ -214,17 +216,6 @@ theorem kfix_UU_inj {p ℓ a b : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (ha : 1 
     exact kfix_finite_check_u _ _ hpa h6.1 hlb h6.2 h
 
 
-theorem kfix_card_psl3_mul {K : Type} [Field K] [Finite K] :
-    Nat.card (StatedProj (StatedSL 3 K)) * Nat.gcd 3 (Nat.card K - 1) =
-      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) :=
-  CFSG.Timmesfeld.ClassicalOrders.card_psl_three_mul_gcd
-
-theorem kfix_card_psu3_mul {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (hK : Nat.card K = (p ^ f) ^ 2) :
-    Nat.card (StatedProj (StatedSU 3 (p ^ f) K)) * Nat.gcd 3 (p ^ f + 1) =
-      (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) :=
-  CFSG.Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK
-
 
 theorem kfix_psl_data {Y : Type*} [Group Y] {r : ℕ} (h : IsPSLn 3 r Y) :
     ∃ p a : ℕ, p.Prime ∧ 1 ≤ a ∧ r = p ^ a ∧
@@ -234,7 +225,7 @@ theorem kfix_psl_data {Y : Type*} [Group Y] {r : ℕ} (h : IsPSLn 3 r Y) :
   obtain ⟨p, -, n, hp, hcard⟩ := FiniteField.card' F
   have hF : r = p ^ (n : ℕ) := by rw [← hc, Nat.card_eq_fintype_card]; exact hcard
   refine ⟨p, n, hp, n.pos, hF, ?_⟩
-  have := kfix_card_psl3_mul (K := F)
+  have := Timmesfeld.ClassicalOrders.card_psl_three_mul_gcd (K := F)
   rw [hc] at this
   rw [Nat.card_congr e.toEquiv]
   exact this
@@ -250,7 +241,7 @@ theorem kfix_psu_data {Y : Type*} [Group Y] {r : ℕ} (h : IsPSUn 3 r Y) :
     simp at this
   obtain ⟨p, f, rfl, hK⟩ := kfix_exists_unitaryFieldData hc hr1
   exact ⟨p, f, hK.prime, hK.one_le, rfl, by
-    rw [Nat.card_congr e.toEquiv]; exact kfix_card_psu3_mul hK.prime hK.one_le hc⟩
+    rw [Nat.card_congr e.toEquiv]; exact Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hK.prime hK.one_le hc⟩
 
 
 theorem inputL3iso_holds : InputL3iso := by

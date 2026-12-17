@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm4.L193Basic
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Basic
 public import CFSG.Foundations.SteinbergCAGeneratedCoreNodes
 public import CFSG.GH74.Uniqueness.SU.SU1Graph
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -19,7 +20,7 @@ variable {G : Type} [Group G] {p : ℕ}
 
 theorem three_le_pRank_of_elem [Finite G] (hp : p.Prime) {K A : Subgroup G} (hAK : A ≤ K)
     (hA : Open.IsElemAbelian p A) (hc : p ^ 3 ≤ Nat.card ↥A) : 3 ≤ CFSG.pRank p ↥K := by
-  obtain ⟨j, hj⟩ := IsElemAbelian.exists_card hp hA
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hA
   have h1 : j ≤ Open.pRank p K := le_pRank hp.one_lt hAK hA hj
   have h2 : 3 ≤ j := (Nat.pow_le_pow_iff_right hp.one_lt).mp (hj ▸ hc)
   rw [CFSG.Foundations.SteinbergCA.pRank_coe_eq_open_pRank hp]
@@ -43,7 +44,7 @@ theorem rank_centralizer_of_elem [Finite G] (hp : p.Prime) {P V : Subgroup G} (h
   intro v hv
   refine three_le_pRank_of_elem hp (A := V) (fun a ha => Subgroup.mem_inf.2 ⟨hVP ha, ?_⟩) hV hc
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (isElemAbelian_iff.1 hV).1 a ha v hv
+  exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hV).1 a ha v hv
 
 theorem Op_commute [Finite G] {K : Subgroup G} {r q : ℕ} (hr : r.Prime) (hq : q.Prime)
     (hrq : r ≠ q) {x y : G} (hx : x ∈ Op r K) (hy : y ∈ Op q K) : x * y = y * x := by
@@ -76,7 +77,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem Op_le_Op_Fm {p : ℕ} (hp : p.Prime) (M : Subgroup G) : Op p M ≤ Op p (Fm M) :=
   CFSG.GH74.GLS.Stage2.Final.Thm6.L20.le_Op_of_normalized p
     (CFSG.GH74.GLS.Stage2.Bender.Thm1.Op_le_Fm p hp M)
-    (fun _ hb _ hw => L193.Op_norm p M (CFSG.GH74.GLS.Stage2.Bender.Thm1.Fm_le M hb) hw)
+    (fun _ hb _ hw => Final.Thm4.Op_normalized p M (CFSG.GH74.GLS.Stage2.Bender.Thm1.Fm_le M hb) hw)
     (CFSG.GH74.GLS.Stage2.Final.Thm6.L20.isPGroup_Op p M)
 
 theorem Op_Fm_le_Op (r : ℕ) (M : Subgroup G) : Op r (Fm M) ≤ Op r M :=
@@ -94,7 +95,7 @@ theorem le_Op_Fm_of_pow {r : ℕ} (hr : r.Prime) {X : Subgroup G} {M : Subgroup 
     exact one_mem _
   · have : Fact r.Prime := ⟨hr⟩
     exact CFSG.GH74.GLS.Stage2.Final.Thm6.L20.mem_Op_of_orderOf_prime
-      (CFSG.GH74.GLS.Stage2.Final.Thm6.L20.Fm_isNilpotent M) (hXF hx)
+      (Bender.Thm1.Fm_nilpotent M) (hXF hx)
       (orderOf_eq_prime (hX x hx) hx1)
 
 theorem Fof_le_Fm {p : ℕ} (hp : p.Prime) (M U : Subgroup G) : Fof p M U ≤ Fm M := by
@@ -140,9 +141,9 @@ theorem exists_V_b (h : CtxP G z k S M p) {U : Subgroup G} (hUP : U ≤ Op p M)
   have hV' := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p V).mp hVe
   have hcomm : ∀ u ∈ U, ∀ w ∈ V, u * w = w * u := fun u hu w hw =>
     mem_centralizer_iff.1 (hVQ hw).2 u hu
-  have hA := IsElemAbelian.sup hU' hV' hcomm
+  have hA := Open.IsElemAbelian.sup_of_commute hU' hV' hcomm
   have hAP : U ⊔ V ≤ Op p M := sup_le hUP (hVQ.trans inf_le_left)
-  obtain ⟨j, hj⟩ := IsElemAbelian.exists_card h.prime hA
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow h.prime hA
   have hUA : U ≤ U ⊔ V := le_sup_left
   have h2j : 2 ≤ j := by
     have := Subgroup.card_le_of_le hUA
@@ -150,11 +151,11 @@ theorem exists_V_b (h : CtxP G z k S M p) {U : Subgroup G} (hUP : U ≤ Op p M)
     exact (Nat.pow_le_pow_iff_right h.prime.one_lt).mp this
   by_cases hj3 : 3 ≤ j
   · exact rank_centralizer_of_elem h.prime hAP hA
-      (by rw [hj]; exact Nat.pow_le_pow_right h.prime.pos hj3) v (mem_sup_right hv)
+      (by rw [hj]; exact Nat.pow_le_pow_right h.prime.pos hj3) v (Subgroup.mem_sup_right hv)
   · have hj2 : j = 2 := by omega
     have hUeqA : U ⊔ V = U := (Subgroup.eq_of_le_of_card_ge hUA
       (by rw [hUc, hj, hj2])).symm
-    have hvU : v ∈ U := hUeqA ▸ mem_sup_right hv
+    have hvU : v ∈ U := hUeqA ▸ Subgroup.mem_sup_right hv
     have hQc : Qof p M U ≤ Op p M ⊓ centralizer ({v} : Set G) := fun q hq =>
       Subgroup.mem_inf.2 ⟨hq.1, Subgroup.mem_centralizer_singleton_iff.2
         (mem_centralizer_iff.1 hq.2 v hvU).symm⟩
@@ -183,7 +184,7 @@ theorem exists_V_a (h : CtxP G z k S M p) (hMC : M = Cen z) {U : Subgroup G} (hU
     exact this
   refine ⟨hz, ?_⟩
   have hXE := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian r X).mp hXe
-  have hXpow : ∀ x ∈ X, x ^ r = 1 := (isElemAbelian_iff.1 hXE).2
+  have hXpow : ∀ x ∈ X, x ^ r = 1 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hXE).2
   have hXOp : X ≤ Op r (Fm M) := le_Op_Fm_of_pow hr hXFm hXpow
   obtain ⟨E₃, hE₃Q, hE₃e, hE₃c⟩ :=
     exists_isElemAbelian_of_le_pRank hp (rank_Q h hUP hUn hUe hUc)
@@ -206,10 +207,10 @@ theorem exists_V_a (h : CtxP G z k S M p) (hMC : M = Cen z) {U : Subgroup G} (hU
       exact Subgroup.centralizer_le (show (X : Set G) ⊆ (U : Set G) from hXU) (hE₃Q ha).2
     · have hcomm : ∀ u ∈ U, ∀ x ∈ X, u * x = x * u := fun u hu x hx =>
         mem_centralizer_iff.1 (hXQ hx).2 u hu
-      have hA := IsElemAbelian.sup hU' hXE hcomm
+      have hA := Open.IsElemAbelian.sup_of_commute hU' hXE hcomm
       refine ⟨U ⊔ X, sup_le hUP (hXQ.trans inf_le_left),
         (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian r _).mpr hA, ?_, ?_⟩
-      · obtain ⟨j, hj⟩ := IsElemAbelian.exists_card hp hA
+      · obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hA
         have hlt : U < U ⊔ X := lt_of_le_of_ne le_sup_left (fun heq => hXU (heq ▸ le_sup_right))
         have h1 := Subgroup.card_lt_of_lt hlt
         rw [hUc, hj] at h1
@@ -227,7 +228,7 @@ theorem exists_V_a (h : CtxP G z k S M p) (hMC : M = Cen z) {U : Subgroup G} (hU
             exact (hcomm u hu y hy).symm
           · rw [Subgroup.mem_centralizer_iff]
             intro y hy
-            exact (isElemAbelian_iff.1 hXE).1 y hy x hx
+            exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hXE).1 y hy x hx
         exact hle ha
   · have hQX : Qof p M U ≤ centralizer (X : Set G) := by
       intro q hq

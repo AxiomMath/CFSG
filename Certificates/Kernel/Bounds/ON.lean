@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.Bounds.Data.ON
 import Certificates.Kernel.Bounds.Assemble
-import CFSG.Certificates.Kernel.Bounds.ON.All
 import CFSG.Certificates.Kernel.Bounds.ON.Binding
 import CFSG.Certificates.Kernel.Bounds.ON.T1vK000
 import CFSG.Certificates.Kernel.Bounds.ON.T1vK001

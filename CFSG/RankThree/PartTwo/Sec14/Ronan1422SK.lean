@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan1422S
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isPerfect_alternatingGroup_six : Group.IsPerfect (alternatingGroup (Fin 6)) :=
-  (Sec13.isPerfect_center_of_isSimpleGroup
-    (alternatingGroup.isSimpleGroup (by simp)) (by
-      rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-      norm_num [Nat.factorial])).1
 
 omit [Finite G] in
 theorem isPerfect_of_quot {K R : Subgroup G} (_hRK : R ≤ K)
@@ -112,7 +107,7 @@ theorem isPerfect_of_quot {K R : Subgroup G} (_hRK : R ≤ K)
   have hfD : (D.map f) = ⊤ := by
     rw [hD, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       MonoidHom.range_eq_top.mpr hf]
-    exact (Group.isPerfect_def.mp isPerfect_alternatingGroup_six)
+    exact (Group.isPerfect_def.mp CFSG.alternatingGroup_six_isPerfect)
   obtain ⟨δ, hδ, hδk⟩ : f k ∈ D.map f := hfD ▸ Subgroup.mem_top (f k)
   have hker' : δ⁻¹ * k ∈ f.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hδk, inv_mul_cancel]

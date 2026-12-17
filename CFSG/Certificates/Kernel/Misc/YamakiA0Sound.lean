@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.YamakiA0
 public import CFSG.Certificates.Kernel.Misc.YamakiS0Sound
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
 
 public section
 

@@ -1,9 +1,10 @@
 module
 
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.AlgebraicGroups.E6RationalGraphCoset
 public import CFSG.LieType.Chevalley.OddDiagramFixedAmbientCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6C4Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
 
 public noncomputable section
 
@@ -75,7 +76,7 @@ theorem twE6_outer_involution_conj
     hHG hgH
   have hbG := (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k := mul_mem hgG hbG
-  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := baseChangeGL_rootDiagUnit ι _
+  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι _
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 K) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : graphFixedRootGroup TwistTag.E6 K σ.toRingHom,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag K) * (x * P)⁻¹ =
@@ -133,7 +134,7 @@ theorem twE6_outer_involution_conj
     E6_rational_graph_coset_fixed_components p hp2 hf k halg 1 (Or.inr rfl)
   obtain ⟨⟨y, hyR, hyA⟩, -⟩ := hnode x (hRF ▸ hxR) hx2
   rw [hRF] at hyR
-  have hyN := OddTwistedE6AllInvolution.mem_normalizer_of_subgroupOf_normal hHR hHN hyR
+  have hyN := mem_normalizer_of_normal_subgroupOf hHR hHN hyR
   set e := (graphFixedRootGroup TwistTag.E6 K σ.toRingHom).equivMapOfInjective
     (baseChangeGL ι) hinj with he
   set ψ : MulAut (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) :=
@@ -171,7 +172,7 @@ theorem twE6_outer_involution_conj
   · right
     have hιA : baseChangeGL ι (twistA K) =
         rootDiagUnit TwistTag.E6.tag ![1, -1, 1, 1, 1, 1] * P := by
-      rw [twistA, map_mul, baseChangeGL_rootDiagUnit, hPι]
+      rw [twistA, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hPι]
       congr 2
       funext i
       change Fin 6 at i

@@ -53,7 +53,7 @@ theorem conj_mul_inv_mem_of_commutator_eq (h : Sec11Data G A c L a R Y d x s r g
   have hdA := Item1117Proof.d_mem_A h
   have hxR := (Item1116Proof.mem_R h).2.1
   have hxP : x ∈ sec11P R g := Item1119Proof.R_le_P R g hxR
-  have heP : e ∈ sec11P R g := Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 heA)
+  have heP : e ∈ sec11P R g := Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 heA)
   have hc : ⁅x, e⁆ ∈ Subgroup.closure ({e, d} : Set G) :=
     hPP ▸ Subgroup.commutator_mem_commutator hxP heP
   have hz : x * e * x⁻¹ ∈ Subgroup.closure ({d, e} : Set G) := by
@@ -99,7 +99,7 @@ theorem false_of_elemAbelian_le (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R 
   have hQY : Q ≤ Subgroup.normalizer (Y' : Set G) :=
     Item1117Res4Proof.le_normalizer_of_isPGroup h45 h.toTheoremFourHyp he1 he3 hQ3 hQ.le Y' hY'
   have hAQ : A ≤ Q := fun z hz =>
-    hTQ ⟨Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 hz), hAC hz⟩
+    hTQ ⟨Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 hz), hAC hz⟩
   have hdY : d ∈ Y' := hKY' (hstdE.d_mem_sec11K h.inf_eq)
   have hdQ : d ∈ Q := hAQ hdA
   have hpow : ∀ z ∈ Q, ∃ k : ℕ, z ^ 3 ^ k = 1 := fun z hz => by
@@ -113,7 +113,7 @@ theorem false_of_elemAbelian_le (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R 
   have hN : ∀ t ∈ Subgroup.centralizer ({e} : Set G), (∃ k : ℕ, t ^ 3 ^ k = 1) →
       t ∈ Subgroup.normalizer (Y' : Set G) := fun t ht ⟨k, hk⟩ =>
     Item1117Res4Proof.le_normalizer_of_isPGroup h45 h.toTheoremFourHyp he1 he3
-      (isPGroup_zpowers_of_pow hk) (Subgroup.zpowers_le.mpr ht) Y' hY' (Subgroup.mem_zpowers t)
+      (a6vi_isPGroup_zpowers hk) (Subgroup.zpowers_le.mpr ht) Y' hY' (Subgroup.mem_zpowers t)
   have hAE : A ∈ partTwoE G := by
     rw [h.partTwoE_eq h.card_eq]
     exact h.mem_partTwoF
@@ -221,7 +221,7 @@ theorem le_centralizer_of_notZ9 (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R 
   have hAC : A ≤ Subgroup.centralizer ({e} : Set G) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc y hy e heA)
   have hAQ : A ≤ Q := fun z hz =>
-    hTQ ⟨Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 hz), hAC hz⟩
+    hTQ ⟨Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 hz), hAC hz⟩
   have hdY : d ∈ Y' := hKY' (hstdE.d_mem_sec11K h.inf_eq)
   have heT : e ∈ Sec4.thetaQuotCentralizer Y' :=
     Item1119StepsProof.a_mem_thetaQuotCentralizer_Y hstdE
@@ -289,7 +289,7 @@ theorem gap1117NotActXPGL_of_res7 (h45 : Sec4.Item4_5) (hZ9 : Step1129PGLNotZ9) 
   intro G _ _ A c L a R Y d x s r g e Y' h hsc hrs hx9 hgx hPP heA hecd hcan hY' hKY' hnf hP Q hQ
     hTQ
   have hxP : x ∈ sec11P R g := Item1119Proof.R_le_P R g (Item1116Proof.mem_R h).2.1
-  have heP : e ∈ sec11P R g := Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 heA)
+  have heP : e ∈ sec11P R g := Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 heA)
   have hxe : x * e * x⁻¹ * e⁻¹ ∈ Subgroup.zpowers d := by
     have hc : ⁅x, e⁆ ∈ Subgroup.zpowers d := hPP ▸ Subgroup.commutator_mem_commutator hxP heP
     rwa [commutatorElement_def] at hc

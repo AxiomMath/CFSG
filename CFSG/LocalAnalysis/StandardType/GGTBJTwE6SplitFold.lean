@@ -27,14 +27,6 @@ private theorem tf_permLattice_mul (g h : Equiv.Perm (Fin TwistTag.E6.tag.rank))
     (v : Fin TwistTag.E6.tag.rank → ℤ) :
     permLattice (g * h) v = permLattice g (permLattice h v) := rfl
 
-private theorem tf_permLattice_perm (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm v) = v := by
-  rw [← tf_permLattice_mul]
-  have h2 : TwistTag.E6.perm * TwistTag.E6.perm = 1 := by
-    rw [← pow_two, show (2 : ℕ) = TwistTag.E6.order from rfl]
-    exact TwistTag.perm_pow_order (t := TwistTag.E6)
-  rw [h2, tf_permLattice_one]
-
 private theorem tf_diagramOrbit_eq (β : Fin TwistTag.E6.tag.rank → ℤ) :
     TwistTag.E6.diagramOrbit β = {β, permLattice TwistTag.E6.perm β} := by
   simp only [TwistTag.diagramOrbit]
@@ -61,27 +53,10 @@ private theorem tf_orbSum_perm (β : Fin TwistTag.E6.tag.rank → ℤ) :
   · rw [h]
   · have h' : permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm β) ≠
         permLattice TwistTag.E6.perm β := by
-      rw [tf_permLattice_perm]
+      rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
       exact fun hh => h hh.symm
     rw [tf_orbSum_ne (β := permLattice TwistTag.E6.perm β) h', tf_orbSum_ne h,
-      tf_permLattice_perm, add_comm]
-
-private theorem tf_symmetrizedCartan_perm (i j : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.tag.symmetrizedCartan (TwistTag.E6.perm i) (TwistTag.E6.perm j) =
-      TwistTag.E6.tag.symmetrizedCartan i j := by
-  have h : TwistTag.E6.tag.symmetrizer = 1 := rfl
-  simp only [Tag.symmetrizedCartan, h, Matrix.one_mul]
-  exact TwistTag.cartan_perm TwistTag.E6 i j
-
-private theorem tf_iform_permLattice (x y : Fin TwistTag.E6.tag.rank → ℤ) :
-    iform (permLattice TwistTag.E6.perm x) (permLattice TwistTag.E6.perm y) = iform x y := by
-  simp only [iform, permLattice, Function.comp_apply]
-  rw [← Equiv.sum_comp TwistTag.E6.perm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Equiv.sum_comp TwistTag.E6.perm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [Equiv.symm_apply_apply]
-  rw [tf_symmetrizedCartan_perm]
+      HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, add_comm]
 
 private theorem tf_isRoot_permLattice_iff (v : Fin TwistTag.E6.tag.rank → ℤ) :
     IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm v) ↔ IsRoot TwistTag.E6.tag v := by
@@ -332,7 +307,7 @@ private theorem tf_exists_of_iform_orbSum_ne_zero {δ ε : Fin TwistTag.E6.tag.r
   rw [tf_iform_sum_right]
   exact Finset.sum_eq_zero fun y hy => hc x hx y hy
 
-private theorem tf_component_fold {M₄ M : Type*} [CommGroup M₄] [CommGroup M]
+public theorem tf_component_fold {M₄ M : Type*} [CommGroup M₄] [CommGroup M]
     (χ₆ : Multiplicative (Fin TwistTag.E6.tag.rank → ℤ) →* M)
     (hρ : ∀ x, χ₆ (Multiplicative.ofAdd (permLattice TwistTag.E6.perm x)) =
       χ₆ (Multiplicative.ofAdd x))
@@ -477,14 +452,14 @@ private theorem tf_component_fold {M₄ M : Type*} [CommGroup M₄] [CommGroup M
           have hshift : iform (permLattice TwistTag.E6.perm δ) b ≠ 0 := by
             rw [← ha]
             exact hab
-          have hiso := tf_iform_permLattice δ (permLattice TwistTag.E6.perm b)
-          rw [tf_permLattice_perm] at hiso
+          have hiso := LieType.Chevalley.iform_permLattice_E6 δ (permLattice TwistTag.E6.perm b)
+          rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm] at hiso
           rw [iform_comm, ← hiso]
           exact hshift
         · rw [hεfold]
           rcases hb' with hbε | hbε
           · rw [hbε, tf_orbSum_perm]
-          · rw [hbε, tf_permLattice_perm]
+          · rw [hbε, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
     have horth : ∀ α ∈ T4, ∀ β ∈ Ψ4, β ∉ T4 → iform α β = 0 := by
       intro α hα β hβ hβT
       by_contra hif
@@ -497,24 +472,6 @@ private theorem tf_component_fold {M₄ M : Type*} [CommGroup M₄] [CommGroup M
   exact ⟨i4, hA, hB⟩
 
 end Helpers
-
-theorem fold_class
-    {M₄ M : Type*} [CommGroup M₄] [CommGroup M]
-    (χ₆ : Multiplicative (Fin TwistTag.E6.tag.rank → ℤ) →* M)
-    (hρ : ∀ x, χ₆ (Multiplicative.ofAdd (permLattice TwistTag.E6.perm x)) =
-      χ₆ (Multiplicative.ofAdd x))
-    (h2 : ∀ m : M, m ^ 2 = 1 → m = 1)
-    (χ₄ : Multiplicative (Fin TwistTag.E6.foldedTag.rank → ℤ) →* M₄)
-    (j : M₄ →* M) (hj : Function.Injective j)
-    (hχ : ∀ γ, j (χ₄ (Multiplicative.ofAdd γ)) =
-      χ₆ (Multiplicative.ofAdd (TwistTag.E6.foldMap γ)))
-    (i₆ : KernelComponent χ₆) :
-    ∃ i₄ : KernelComponent χ₄,
-      (∀ δ ∈ componentRoots χ₆ i₆,
-        ∃ γ ∈ componentRoots χ₄ i₄, TwistTag.E6.foldMap γ = twE6OrbSum δ) ∧
-      (∀ γ ∈ componentRoots χ₄ i₄,
-        ∃ δ ∈ componentRoots χ₆ i₆, TwistTag.E6.foldMap γ = twE6OrbSum δ) := by
-  exact tf_component_fold χ₆ hρ h2 χ₄ j hj hχ i₆
 
 end CFSG.StandardType.TwE6SplitFold
 

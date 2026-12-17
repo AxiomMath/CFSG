@@ -95,8 +95,6 @@ theorem card_sylowT
     ← List.coe_toFinset, Set.ncard_coe_finset,
     List.toFinset_card_of_nodup hnd, (checkSylow_spec minus).2.2.2.2.2.1]
 
-theorem finrank_V₀ : finrank (ZMod 2) V₀ = 6 := Module.finrank_fin_fun _
-
 theorem exists_conj_mem_sylowT
     {minus : Bool} {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
     (hP : P ≤ O₀ minus) (h2 : IsPGroup 2 P) :
@@ -106,6 +104,6 @@ theorem exists_conj_mem_sylowT
   refine exists_conj_mem_of_isPGroup (sylowT_le_orthogonalGroup minus) hP
     (IsPGroup.of_card (n := 7) (card_sylowT minus)) h2 fun B hB hB2 => ?_
   rw [card_sylowT]
-  exact card_le_of_isPGroup finrank_V₀ (qModel_nondegenerate minus) hB hB2
+  exact card_le_of_isPGroup LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀ (qModel_nondegenerate minus) hB hB2
 
 end CFSG.LargeExtraspecial.O62

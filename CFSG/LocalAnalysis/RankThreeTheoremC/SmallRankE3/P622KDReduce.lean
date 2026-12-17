@@ -173,7 +173,7 @@ theorem p622_abstract_reduction {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : 
   have hEnorm : (layer ↥Xs).Normal := layer_normal_of_group ↥Xs
   have hEtop : (⊤ : Subgroup ↥Xs) ≤ normalizer ((layer ↥Xs : Subgroup ↥Xs) : Set ↥Xs) :=
     le_of_eq (Subgroup.normalizer_eq_top_iff.mpr hEnorm).symm
-  have hVs := isSylowOf_subgroupOf_top hV
+  have hVs := GH74.GLS.Stage2.Final.Thm6.L2012.isSylowOf_subgroupOf hV
   have hWs : CFSG.ABGLocalTools.IsSylowOf 2 (Vb.subgroupOf Xs ⊓ layer ↥Xs) (layer ↥Xs) :=
     hVs.inf_of_le_normalizer le_top hEtop
   have hKE : K₀ ≤ layer ↥Xs := by

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.LocalQT.LatT
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
 public import CFSG.Certificates.Kernel.LocalQTChainGSound
+import CFSG.Init.Core
 
 public section
 
@@ -34,7 +35,7 @@ theorem tab_sound (hn : n ≤ 32) (G : List (Perm (Fin n))) {D : List Lvl}
     (h : tabOK n D (G.map P.code) T L = true) (σ : Perm (Fin n)) (hσ : InC n D σ) :
     ∃ w ∈ T, w.length ≤ L ∧ evalW G w = σ := by
   unfold tabOK at h
-  rw [P.andB_iff, allA_eq_true, P.beq_iff] at h
+  rw [P.andB_iff, allA_eq_true, beq_eq_true] at h
   obtain ⟨hlen, hmask⟩ := h
   obtain ⟨i, hi⟩ := Option.isSome_iff_exists.1 hσ
   have hilt : i < chainF D := sift_lt hn D hD (fc_code hn σ) hi
@@ -48,7 +49,7 @@ theorem tab_sound (hn : n ≤ 32) (G : List (Perm (Fin n))) {D : List Lvl}
   rw [LK.evalWK_code hn, idxM_sift] at e
   refine ⟨w, hw, ?_, ?_⟩
   · have := hlen w hw
-    rw [Nat.ble_eq, LK.lenA_eq] at this
+    rw [Nat.ble_eq, BW.Pf.lenA_eq] at this
     exact this
   · cases hs : sift n D (P.code (evalW G w)) with
     | none =>
@@ -109,18 +110,18 @@ theorem words_of_inCT (hn : n ≤ 32) (G : List (Perm (Fin n))) (T : List (List 
         (Nat.beq (CFSG.KC.LQT.W.evalWK n (G.map P.code) (CFSG.KC.LQT.M.getW ws j)) (getK lv.2.1 j)))
       (P.letB (maxLen n ws) fun len => CFSG.KC.Ord.andB (Nat.ble len budget)
         (wordsTGo n (G.map P.code) T L C W (Nat.sub budget len) (Nat.sub (k + 1) 1))) = true at h
-    rw [P.andB_iff, P.letB_eq, P.andB_iff, P.allN_iff, Nat.ble_eq] at h
+    rw [P.andB_iff, Misc.E6Std.letB_eq', P.andB_iff, P.allN_iff, Nat.ble_eq] at h
     obtain ⟨hw, hle, hrest⟩ := h
     obtain ⟨k0, hk⟩ := Option.isSome_iff_exists.1 hσ
     obtain ⟨j, hj, τ, hτ, e, -, k', h', -⟩ :=
       sift_cons_code hn (hC lv (List.mem_cons_self ..)) σ hk
     have hwj := hw j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.beq_iff, LK.evalWK_code hn, ← hτ] at hwj
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, beq_eq_true, LK.evalWK_code hn, ← hτ] at hwj
     have hτ' : evalW G (CFSG.KC.LQT.M.getW ws j) = τ := P.code_inj hn (hwj (by rwa [hτ]))
     obtain ⟨l', hl'G, hl'len, hl'⟩ := words_of_inCT hn G T L C W _ _ hrest
       (fun l hl => hC l (List.mem_cons_of_mem _ hl)) (τ⁻¹ * σ) (by rw [InC, h']; rfl)
     have hlen := maxLen_ge ws n j hj
-    rw [LK.lenA_eq] at hlen
+    rw [BW.Pf.lenA_eq] at hlen
     refine ⟨(CFSG.KC.LQT.M.getW ws j).filterMap (fun i => G[i]?) ++ l', fun g hg => ?_, ?_, ?_⟩
     · rcases List.mem_append.1 hg with hg | hg
       · obtain ⟨i, -, hi⟩ := List.mem_filterMap.1 hg

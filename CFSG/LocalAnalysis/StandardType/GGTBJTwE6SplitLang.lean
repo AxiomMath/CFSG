@@ -6,7 +6,6 @@ public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 public import CFSG.LieType.Chevalley.Canonical
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
@@ -24,13 +23,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -48,10 +45,13 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -79,7 +79,7 @@ theorem twE6SplitDatum_step_pinnedX_one {L : Type} [Field L] [CharP L 2] (Fr : L
     (twE6SplitDatum Fr q hFr).step (pinnedX TwistTag.E6.tag L γ 1) =
       pinnedX TwistTag.E6.tag L (permLattice TwistTag.E6.perm γ) 1 := by
   obtain ⟨ε, hε, h⟩ := diagramMap_conj_pinnedX (K := L) TwistTag.E6 hγ
-  have e1 := CFSG.RankThree.Chevalley.eq_one_of_mul_self_eq_one_of_charTwo hε
+  have e1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε
   have hn : (twE6SplitDatum Fr q hFr).n = 1 := canonicalRep_one _ _
   have h1 : (twE6SplitDatum Fr q hFr).step (pinnedX TwistTag.E6.tag L γ 1) =
       diagramMap TwistTag.E6 L * Units.map (entrywiseHom Fr) (pinnedX TwistTag.E6.tag L γ 1) *

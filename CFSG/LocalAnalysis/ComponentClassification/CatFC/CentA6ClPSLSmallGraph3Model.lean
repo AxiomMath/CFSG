@@ -59,10 +59,6 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearAction
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem exists_cube_root [Finite K] (hK : Nat.card K = 9) (u : Kˣ) : ∃ c : Kˣ, c ^ 3 = u := by
-  have hc : (Nat.card Kˣ).Coprime 3 := by rw [Nat.card_units, hK]; norm_num
-  exact ⟨(powCoprime hc).symm u, by simpa using (powCoprime hc).apply_symm_apply u⟩
-
 theorem pslRange_three_eq_top [Finite K] (hK : Nat.card K = 9) : pslRange 3 K = ⊤ := by
   rw [eq_top_iff]
   intro x _

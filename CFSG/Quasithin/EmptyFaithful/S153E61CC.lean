@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E61CB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -103,7 +104,7 @@ theorem inv_mem_P₁_or_P₂ (pd : S153E55.PDecomp I P V N₁ N₂ P₁ P₂)
       _ = (p₁ * p₁) * p₂ * p₁ * (p₂ * p₂) := by group
       _ = p₂ * p₁ := by rw [e1, e2]; group
   have hcross := cross_comm pd hT₁ hT₂ hp₁ h1 hp₂ h2 hcomm
-  have hP₁ := fun {a b : G} (ha : a ∈ P₁) (hb : b ∈ P₁) => comm_of_sq_eq_one (A := P₁) h₁sq ha hb
+  have hP₁ := fun {a b : G} (ha : a ∈ P₁) (hb : b ∈ P₁) => comm_of_sq (A := P₁) h₁sq ha hb
   obtain ⟨a, ha, haV⟩ := hne
   apply haV
   refine hZ a (pd.P₁_le_P ha) fun q hq => ?_

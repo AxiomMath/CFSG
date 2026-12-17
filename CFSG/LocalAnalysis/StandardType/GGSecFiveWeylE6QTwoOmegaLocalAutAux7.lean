@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaLocalAutAux6
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

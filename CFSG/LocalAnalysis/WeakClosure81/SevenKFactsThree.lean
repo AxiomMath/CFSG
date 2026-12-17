@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThirteen
 public import CFSG.LargeExtraspecial.S97RZStar
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -192,11 +194,11 @@ theorem isTI_barSub (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub V H E
         h.pcore_le h.jnormal h.iSub_le (h := (k : G)⁻¹) (hKleH (K.inv_mem k.2))
         haV haJ ha' haJ'
     have hbar1 : barSub K φ (conjSubgroup V (k : G)⁻¹) = conjSubgroup T (φ k)⁻¹ := by
-      have hh := barSub_conjSubgroup (K := K) φ V k⁻¹
+      have hh := DichCfg.w16q_barSub_conjSubgroup (K := K) φ V k⁻¹
       simpa [hT] using hh
     have hbar2 : barSub K φ (conjSubgroup V y) = T := by
       have hphi_y : φ (⟨y, hJleK hyJ⟩ : ↥K) = 1 := (hφ.ker_iff _).mpr hyJ
-      have hh := barSub_conjSubgroup (K := K) φ V ⟨y, hJleK hyJ⟩
+      have hh := DichCfg.w16q_barSub_conjSubgroup (K := K) φ V ⟨y, hJleK hyJ⟩
       simpa [hT, hphi_y, CFSG.Quasithin.conjSubgroup_one] using hh
     have hconj : conjSubgroup T (φ k)⁻¹ = T :=
       calc conjSubgroup T (φ k)⁻¹ = barSub K φ (conjSubgroup V (k : G)⁻¹) := hbar1.symm
@@ -229,7 +231,7 @@ theorem normalClosure_barSub_eq_top (h : Hyp711 V H E) {X : Type} [Group X]
     obtain ⟨k, hk, hUk⟩ := h.transitive U hU
     have hbarU : barSub K φ U = conjSubgroup T (φ ⟨k, hk⟩) := by
       rw [hUk]
-      simpa [hT] using barSub_conjSubgroup (K := K) φ V ⟨k, hk⟩
+      simpa [hT] using DichCfg.w16q_barSub_conjSubgroup (K := K) φ V ⟨k, hk⟩
     have hleN : barSub K φ U ≤ N := by
       rw [hbarU]
       calc conjSubgroup T (φ ⟨k, hk⟩) ≤ conjSubgroup N (φ ⟨k, hk⟩) :=
@@ -290,7 +292,7 @@ theorem isPGroup_barSub_sup_conj_iff (h : Hyp711 V H E) {X : Type} [Group X]
     rwa [show (k : G)⁻¹ * ((k : G) * x * (k : G)⁻¹) * (k : G) = x by group] at hx'
   have hbarVk : barSub K φ (conjSubgroup V (k : G)) =
       conjSubgroup (barSub K φ V) (φ k) := by
-    simpa using barSub_conjSubgroup (K := K) φ V k
+    simpa using DichCfg.w16q_barSub_conjSubgroup (K := K) φ V k
   constructor
   · intro hP
     let P : Subgroup G := V ⊔ conjSubgroup V (k : G) ⊔ J
@@ -326,10 +328,10 @@ theorem isPGroup_barSub_sup_conj_iff (h : Hyp711 V H E) {X : Type} [Group X]
     exact (hcomm u hu v hv).symm
   · intro hcomm
     have hVp : IsPGroup 2 V :=
-      CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian h.elemAbelian
+      G92.isPGroup_two_of_elem h.elemAbelian
     have hVkp : IsPGroup 2 (conjSubgroup V (k : G)) :=
-      CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
-        (isElemAbelian_conjSubgroup' h.elemAbelian (k : G))
+      G92.isPGroup_two_of_elem
+        (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian (k : G))
     have hle_cent : V ≤ Subgroup.centralizer (conjSubgroup V (k : G) : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
     have hnorm : V ≤ Subgroup.normalizer (conjSubgroup V (k : G) : Set G) :=

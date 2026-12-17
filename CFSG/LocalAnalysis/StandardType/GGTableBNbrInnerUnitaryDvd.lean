@@ -17,7 +17,7 @@ theorem ggTorusNbrSCr_PSU (hU : UnitaryUniversalCover) {n d p : ℕ} {K : Type} 
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   intro L' _ _ ψ hψ hker hperf A hA hAI hr h3 hsc
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hrank : ggUnitaryTorusRank p d = d - 3 := by
     simp [ggUnitaryTorusRank, hpd]
   rw [hrank] at hr
@@ -46,7 +46,7 @@ theorem largeEvenLabelAll_unitDvd_nbr (hU : UnitaryUniversalCover)
   dsimp only at ht hl hpn hpd hno
   subst ht
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   intro Q hQ
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   obtain ⟨K, i1, i2, hK, hQ'⟩ := hQ

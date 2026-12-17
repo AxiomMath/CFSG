@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.GroupTheory.SubnormalCores
 public import CFSG.RankThree.LocalRank.ThetaPlaneAlpha
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,18 +45,6 @@ theorem twoPrimeResidual_map_le_of_injective {X Y : Type*} [Group X] [Group Y]
   have : y' = y := hf hy'f
   rwa [← this]
 
-theorem evenRank_subgroup_le {G : Type*} [Group G] [Finite G] (K : Subgroup G) :
-    evenRank K ≤ evenRank G := by
-  apply csSup_le'
-  rintro _ ⟨p, X, hp, hp2, ⟨P, hP, hP2, rfl⟩, rfl⟩
-  refine ((CFSG.RankThreeEvenClassification.Helpers.pRank_le_map_of_injective p hp K.subtype
-    K.subtype_injective (Subgroup.normalizer (P : Set K))).trans
-      (CFSG.RankThreeEvenClassification.Helpers.pRank_mono p hp
-        (Subgroup.le_normalizer_map K.subtype))).trans
-    (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hp hp2 _
-      ⟨P.map K.subtype, fun h => hP ((Subgroup.map_eq_bot_iff_of_injective P
-        K.subtype_injective).mp h), hP2.map _, rfl⟩)
-
 theorem map_thetaT_subgroupOf {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {K D : Subgroup G} (hDK : D ≤ K) {t : G} (htD : t ∈ D) (ht1 : t ≠ 1) :
     (thetaT p (D.subgroupOf K)).map K.subtype =
@@ -69,7 +58,7 @@ theorem map_thetaT_subgroupOf {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p
     have hy' := hy ⟨d, hdK⟩ hd (fun h => hd1 (congrArg Subtype.val h))
     have := Subgroup.mem_map_of_mem K.subtype hy'
     rwa [map_inSubgroup_theta_of_injective hp K.subtype K.subtype_injective,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton] at this
+      map_subtype_centralizer] at this
   · intro hx
     have hxt := hx t htD ht1
     have hxK : x ∈ K := (inf_le_left : K ⊓ _ ≤ K) (Subgroup.map_subtype_le _ hxt)
@@ -77,7 +66,7 @@ theorem map_thetaT_subgroupOf {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p
     intro b' hb' hb'1
     have hb1 : (b' : G) ≠ 1 := fun h => hb'1 (Subtype.ext h)
     have hxb := hx b' hb' hb1
-    rw [← CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton,
+    rw [← map_subtype_centralizer,
       ← map_inSubgroup_theta_of_injective hp K.subtype K.subtype_injective] at hxb
     obtain ⟨z, hz, hzx⟩ := hxb
     have : z = ⟨x, hxK⟩ := Subtype.ext hzx
@@ -92,7 +81,7 @@ theorem residualGroup_eq_map {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.
   unfold residualGroup
   rw [Subgroup.map_sup, Subgroup.map_commutator,
     map_inSubgroup_theta_of_injective hp K.subtype K.subtype_injective,
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton,
+    map_subtype_centralizer,
     Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hDK,
     map_thetaT_subgroupOf hp hDK htD ht1]
 

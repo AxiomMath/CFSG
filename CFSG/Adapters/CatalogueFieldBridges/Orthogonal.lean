@@ -31,7 +31,7 @@ theorem exists_mulEquiv_catalogue_pomegaOdd {n ℓ s : ℕ} {k : Type} [Field k]
   let := hfield
   let := hfinite
   let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.B n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩)
-  have hFd : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have hFd : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   let := hFd
   have hK₁' : Nat.card K₁ = ValidLieTypeIndex.fieldOrder ⟨.B n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩ := by
     have hc : ValidLieTypeIndex.characteristic ⟨.B n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩ =
@@ -60,7 +60,7 @@ theorem exists_mulEquiv_catalogue_pomegaPlus {n ℓ s : ℕ} {k : Type} [Field k
   let := hfield
   let := hfinite
   let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.D n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩)
-  have hFd : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have hFd : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   let := hFd
   have hK₁' : Nat.card K₁ = ValidLieTypeIndex.fieldOrder ⟨.D n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩ := by
     have hc : ValidLieTypeIndex.characteristic ⟨.D n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩ =
@@ -90,7 +90,7 @@ theorem exists_mulEquiv_catalogue_pomegaMinus {n ℓ s : ℕ} {k : Type} [Field 
   let := hfield
   let := hfinite
   let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩)
-  have hFd : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have hFd : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   let := hFd
   have hK₁' : Nat.card K₁ = ValidLieTypeIndex.fieldOrder ⟨.twistedD n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩ := by
     have hc : ValidLieTypeIndex.characteristic ⟨.twistedD n ⟨ℓ, s, hℓ, hpos⟩, hv₀⟩ =

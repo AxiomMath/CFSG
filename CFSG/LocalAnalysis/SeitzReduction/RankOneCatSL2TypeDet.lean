@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Sp4
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatCovers
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -32,21 +33,14 @@ theorem card_of_lieModel_PSL_two_two {X : Type} [Group X] {f : ℕ} (h : LieMode
     Nat.card X = Open.ordA 1 (2 ^ f) :=
   LinearPilot.card_of_lieModel_PSL_two h
 
-theorem two_le_of_lieModel_PSL_two_two {X : Type} [Group X] {f : ℕ}
-    (h : LieModel X .PSL 2 2 f) : 2 ≤ f := by
-  obtain ⟨-, hf, -, h22, -⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
-  by_contra hlt
-  obtain rfl : f = 1 := by omega
-  exact h22 rfl
-
 theorem lieModel_PSL_two_two_unique_classicalOrSuzuki_of_card_eq
     {X Y : Type} [Group X] [Group Y] {f : ℕ} (hX : LieModel X .PSL 2 2 f) {t : StatedLieTag}
     {n f' : ℕ} (ht : t ∈ classicalTags ∨ t = .twistedB2) (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .PSL ∧ n = 2 ∧ f' = f := by
   have he := F4Pilot.card_eq_evenLieOrder_of_classicalOrSuzuki ht h
   rw [hcard, card_of_lieModel_PSL_two_two hX] at he
-  exact evenLieOrder_eq_ordA_one (F4Pilot.statedLieAdmissible_of_lieModel h)
-    (F4Pilot.statedLieAdmissible_of_lieModel hX).2.1 he.symm
+  exact evenLieOrder_eq_ordA_one (LieModel.admissible h)
+    (LieModel.admissible hX).2.1 he.symm
 
 section Orders
 
@@ -56,8 +50,8 @@ theorem lieModel_PSL_two_two_unique_of_card_eq {X Y : Type} [Group X] [Group Y] 
     (hcard : Nat.card Y = Nat.card X) : t = .PSL ∧ n = 2 ∧ f' = f := by
   have he := F4Pilot.card_eq_evenLieOrder h
   rw [hcard, card_of_lieModel_PSL_two_two hX] at he
-  exact evenLieOrder_eq_ordA_one (F4Pilot.statedLieAdmissible_of_lieModel h)
-    (F4Pilot.statedLieAdmissible_of_lieModel hX).2.1 he.symm
+  exact evenLieOrder_eq_ordA_one (LieModel.admissible h)
+    (LieModel.admissible hX).2.1 he.symm
 
 theorem sl2EvenTypeDet : SL2EvenTypeDet :=
   fun _ _ _ _ _ _ hX _ h => lieModel_PSL_two_two_unique_of_card_eq hX h rfl
@@ -71,7 +65,7 @@ theorem sl2TypeDet_of_simple (hdet : SL2EvenTypeDet) {D : Type} [Group D]
     t = .PSL ∧ n = 2 ∧ f' = f :=
   hdet (D ⧸ center D) f t n f' hDm hadm
     (LinearPilot.lieModel_quotient_center_of_center_eq_bot
-      (F4Pilot.center_eq_bot_of_isQuasisimple hq hs) hD)
+      (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs) hD)
 
 theorem sixty_le_ordA_one {f : ℕ} (hf : 2 ≤ f) : 60 ≤ Open.ordA 1 (2 ^ f) := by
   rw [RankThree.PartOne.S12K.ordA_one_eq (by omega)]
@@ -85,7 +79,7 @@ theorem sixty_le_ordA_one {f : ℕ} (hf : 2 ≤ f) : 60 ≤ Open.ordA 1 (2 ^ f) 
 theorem ordA_one_ne_360 {f : ℕ} (hf : 1 ≤ f) : Open.ordA 1 (2 ^ f) ≠ 360 := by
   intro h
   rw [RankThree.PartOne.S12K.ordA_one_eq hf] at h
-  have h3 : f = 3 := Timmesfeld.Orders.eq_of_two_pow_mul_odd
+  have h3 : f = 3 := eq_of_pow_mul_odd
     (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by omega)) (by decide : Odd 45)
     (h.trans (by norm_num : (360 : ℕ) = 2 ^ 3 * 45))
   subst h3
@@ -145,7 +139,7 @@ theorem rank_eq_one_of_isComponent_statedSp (hdet : SL2EvenTypeDet) {X : Type} [
     by_contra h0
     have hk1 : Nat.card k = 1 := by rw [hk, show g = 0 by omega, pow_zero]
     exact absurd hk1 (ne_of_gt Finite.one_lt_card)
-  have hf : 2 ≤ f := two_le_of_lieModel_PSL_two_two hDm
+  have hf : 2 ≤ f := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   have : CharP k 2 :=
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hg hk
   have hcardX : Nat.card X = Nat.card k ^ (r ^ 2) *
@@ -165,7 +159,7 @@ theorem rank_eq_one_of_isComponent_statedSp (hdet : SL2EvenTypeDet) {X : Type} [
       omega
     · obtain ⟨hDs, hD360⟩ :=
         card_eq_of_isComponent_statedSp_two_two (by rw [hk, pow_one]) Φ hD
-      have hZ : center D = ⊥ := F4Pilot.center_eq_bot_of_isQuasisimple hD.1 hDs
+      have hZ : center D = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD.1 hDs
       have hcard : Nat.card (D ⧸ center D) = Nat.card D := by
         rw [hZ]
         exact Nat.card_congr QuotientGroup.quotientBot.toEquiv
@@ -212,7 +206,7 @@ theorem rank_eq_one_of_isComponent_statedSp (hdet : SL2EvenTypeDet) {X : Type} [
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   have hDs : IsSimpleGroup D := eD.isSimpleGroup
   obtain ⟨htt, -, hgf⟩ := sl2TypeDet_of_simple hdet hD.1 hDs hDm hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hmX)
+    (LieModel.of_mulEquiv eD.symm hmX)
   exact ⟨ht htt, hgf⟩
 
 end CFSG.SeitzReduction.RankOne

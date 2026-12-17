@@ -34,7 +34,7 @@ theorem isCoatom_stabilizer_heP
       exact mem_map.2 ⟨⟨heJToP g, hmem g⟩, hM.le ((hstP _).2 ((hst g).1 hg)), rfl⟩
     have hne : MulAction.stabilizer CFSG.Sporadic.He.J (heBridgePerm ω) ≠
         (M.map heP.subtype).comap heJToP := by
-      obtain ⟨p, hpM, hpS⟩ := IsConcreteLE.exists_of_lt hM
+      obtain ⟨p, hpM, hpS⟩ := exists_mem_notMem_of_lt hM
       obtain ⟨g, hg⟩ := hsurj p p.2
       intro h
       apply hpS
@@ -65,11 +65,11 @@ theorem heOuterD_sup_normalizer :
   have hstab : MulAction.stabilizer heP heGenOmega0 ≤ M.subgroupOf heP := by
     intro p hp
     rw [mem_subgroupOf]
-    exact mem_sup_right
+    exact Subgroup.mem_sup_right
       (mem_inf.2 ⟨p.2, stab_le_normalizer p.2 (MulAction.mem_stabilizer_iff.1 hp)⟩)
   have hd2 : heOuterDGen 2 ∈ heOuterD := heOuterDGen_mem_D 2 (by norm_num)
   have hd : (⟨heOuterDGen 2, heOuterD_le_heP hd2⟩ : heP) ∈ M.subgroupOf heP :=
-    mem_subgroupOf.2 (mem_sup_left hd2)
+    mem_subgroupOf.2 (Subgroup.mem_sup_left hd2)
   have hdn : (⟨heOuterDGen 2, heOuterD_le_heP hd2⟩ : heP) ∉
       MulAction.stabilizer heP heGenOmega0 := by
     rw [MulAction.mem_stabilizer_iff]
@@ -95,9 +95,9 @@ theorem heOuterD_sup_normalizer_conj
   have hmem : b * p * b⁻¹ ∈ heOuterD ⊔ (heP ⊓ normalizer ((heGenF0.map
       (MulAut.conj b).toMonoidHom : Subgroup (Equiv.Perm (Fin 8330))) :
         Set (Equiv.Perm (Fin 8330)))) :=
-    mem_sup_right (mem_inf.2 ⟨heP.mul_mem (heP.mul_mem hbP hpP) (heP.inv_mem hbP), hN⟩)
+    Subgroup.mem_sup_right (mem_inf.2 ⟨heP.mul_mem (heP.mul_mem hbP hpP) (heP.inv_mem hbP), hN⟩)
   have hb' : b ∈ heOuterD ⊔ (heP ⊓ normalizer ((heGenF0.map (MulAut.conj b).toMonoidHom :
-      Subgroup (Equiv.Perm (Fin 8330))) : Set (Equiv.Perm (Fin 8330)))) := mem_sup_left hb
+      Subgroup (Equiv.Perm (Fin 8330))) : Set (Equiv.Perm (Fin 8330)))) := Subgroup.mem_sup_left hb
   have := mul_mem (mul_mem (inv_mem hb') hmem) hb'
   simpa [mul_assoc] using this
 

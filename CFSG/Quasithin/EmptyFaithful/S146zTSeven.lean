@@ -62,7 +62,7 @@ theorem borOf_suzuki_seven {T L : Subgroup Q}
     Group.IsSolvable ↥(CFSG.Quasithin.borOf T L) ∧
       ∃ ℓ : ℕ, ℓ.Prime ∧ 7 ≤ ℓ ∧ ℓ ∣ Nat.card ↥(CFSG.Quasithin.borOf T L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSyl := CFSG.Quasithin.zm_isSylowTwoOf_inf_of_isSubnormal hsub hT
+  have hSyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub hT
   have hpg : IsPGroup 2 ↥((T ⊓ L).subgroupOf L) :=
     hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSyl.1).symm
   let S₁ : Sylow 2 ↥L := hpg.toSylow hSyl.2.2

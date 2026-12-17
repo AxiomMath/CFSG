@@ -82,7 +82,7 @@ theorem mem_of_cj_eq {D : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) {σ : P
   exact mem_cj_conj.mpr h5
 
 theorem Qv_le_inf' {δ l : Geo H M} (hS : Sit H M S) (hl : l ∈ nbrs δ) :
-    Qv δ ≤ stab δ ⊓ stab l := le_inf (Qv_le_stab' δ) (Qv_le_stab hS hl)
+    Qv δ ≤ stab δ ⊓ stab l := le_inf (S29.S29Step5.Qv_le_stab_self δ) (Qv_le_stab hS hl)
 
 namespace Chart
 
@@ -165,3 +165,25 @@ end S35.Ch
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.At
+open scoped commutatorElement
+open CosetGeom
+open F53
+open S35.Std
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem Kb_le_Qv_nbr (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false)
+    (hl : l ∈ nbrs β) : Kb β ≤ Qv l := by
+  intro k hk
+  have h1 : k ∈ stab l := Qv_le_stab hS hl hk.1
+  have h2 : k ∈ Subgroup.centralizer (Zv l : Set G) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro z hz
+    exact (Subgroup.mem_centralizer_iff.mp hk.2) z (S34.Zv_le_Vn_nbr hl hz)
+  rw [← centralizer_Zv_eq_Qv_of_bAt hS.glob.amalg (hS.glob.crit l (S34.cii_vtype_true hβ hl))]
+  exact ⟨h1, h2⟩
+
+end CFSG.Quasithin.F53.Stellmacher.S35.At

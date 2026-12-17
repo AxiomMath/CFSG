@@ -94,7 +94,7 @@ theorem uc22p22wj_decomp (hK148 : K148) (D : Data G)
   have hpcN : CFSG.pCore 2 ↥N = ⊥ := by
     apply Subgroup.map_injective N.subtype_injective
     rw [Subgroup.map_bot, eq_bot_iff, ← hpc]
-    exact uc22br4_map_pCore_le_pCore_of_isSubnormal 2 (Subgroup.Normal.isSubnormal hNn)
+    exact GH74.GLS.Balance.SolvComp.map_pCore_le_pCore_of_isSubnormal 2 (Subgroup.Normal.isSubnormal hNn)
   have hP' : hP ρ' = ⊤ := uc22p22w_hP_restrict D e ρ hρ
   have hPne : hP ρ' ≠ ⊥ := by
     rw [hP']

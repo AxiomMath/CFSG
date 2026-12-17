@@ -17,23 +17,6 @@ open CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 
-theorem le_closure_inv_of_not_isPGroup
-    (hK : Nat.card K = 4)
-    {Bs L : Subgroup G} {x : G}
-    (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
-    (hperf : commutator ↥L = ⊤) (hBs : IsElemAbelian 3 Bs) (hcard : Nat.card Bs = 3 ^ 5)
-    (hx : x ∈ Bs) (hx1 : x ≠ 1)
-    (hBL : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x)
-    (hstar : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs)
-    (hNL : Bs ≤ Subgroup.normalizer (L : Set G))
-    (hI : ∀ b ∈ Bs, ∃ ψ ∈ LargeEvenMatConjImage
-        (LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K (2 ^ 1))) (LargeEvenGUSet (Fin 6) K (2 ^ 1)),
-      LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) ψ)
-    (hZ : ¬ IsPGroup 2 (Subgroup.center L)) :
-    Bs ≤ Subgroup.closure
-      {b | b ∈ Bs ∧ ∃ l ∈ L, l ∈ Subgroup.normalizer (Bs : Set G) ∧ l * b * l⁻¹ = b⁻¹} := by
-  exact le_closure_inv_aux hK θ hperf hBs hcard hx hx1 hBL hstar hNL hI hZ
-
 theorem eq_one_of_le_closure_inv {Bs : Subgroup G} (hBs : IsElemAbelian 3 Bs)
     (hNT : GGNoTransvection 3 Bs) {L K' : Subgroup G} {x : G} (hx : x ∈ Bs)
     (hLx : L ≤ Subgroup.centralizer {x})
@@ -98,7 +81,7 @@ theorem eq_one_of_le_closure_inv {Bs : Subgroup G} (hBs : IsElemAbelian 3 Bs)
       have h4 : (2 : ZMod 3) * β vx (ι (Additive.ofMul (⟨y, hy⟩ : ↥Bs))) = 0 := by
         rw [two_mul]
         exact h3
-      have h2ne : (2 : ZMod 3) ≠ 0 := CFSG.StandardType.zmod_two_ne_zero (p := 3) (by norm_num)
+      have h2ne : (2 : ZMod 3) ≠ 0 := two_ne_zero_of_ne_two (p := 3) (by norm_num)
       exact (mul_eq_zero.mp h4).resolve_left h2ne
     simpa [F] using h2
   have hcl_le : Subgroup.closure {b | b ∈ Bs ∧ ∃ l ∈ L,
@@ -155,7 +138,7 @@ theorem isPGroup_two_center
     IsPGroup 2 (Subgroup.center L) := by
   by_contra hZ
   exact hx1 (eq_one_of_le_closure_inv (Bs := Bs) hBs hNT (L := L) (K' := K') hx hLx hW hcard
-    (le_closure_inv_of_not_isPGroup hK θ hperf hBs hcard hx hx1 hBL hstar hNL hI hZ))
+    (le_closure_inv_aux hK θ hperf hBs hcard hx hx1 hBL hstar hNL hI hZ))
 
 end CFSG.StandardType.E6QTwo
 

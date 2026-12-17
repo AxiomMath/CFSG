@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanL
 public import CFSG.Quasithin.Vol2.Ch11SecSSetup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecS
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_sup_eq' {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
 
 namespace StarHyp
 
@@ -35,7 +30,7 @@ theorem isSylowTwoOf_inf_sup (hN : NatFacts) (h1102 : Stmt11_0_2)
   refine ⟨inf_le_right.trans le_sup_left, hS.2.1, ?_⟩
   change ¬ 2 ∣ (T ⊓ K).relIndex (K ⊔ xOne X (LOf L V₁))
   rw [← Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_left, sup_comm,
-    relIndex_sup_eq' hXK]
+    relIndex_sup_right_of_le_normalizer hXK]
   have h3 : K.relIndex (xOne X (LOf L V₁)) ∣ 3 := hc.cardX₁ ▸ Subgroup.relIndex_dvd_card _ _
   have hodd : Odd (K.relIndex (xOne X (LOf L V₁))) := Odd.of_dvd_nat (by decide) h3
   have hodd' : Odd ((T ⊓ K).relIndex K) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hS.2.2)

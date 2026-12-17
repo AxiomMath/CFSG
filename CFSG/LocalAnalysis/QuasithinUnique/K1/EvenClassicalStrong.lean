@@ -32,9 +32,6 @@ theorem isSylowTwoOf_top_iff {Q : Subgroup X} :
   rw [show (Q.subgroupOf ⊤).index = Q.index from Subgroup.relIndex_top_right Q]
   exact ⟨fun h => ⟨h.2.1, h.2.2⟩, fun h => ⟨le_top, h.1, h.2⟩⟩
 
-theorem isElemAbelian_mono {A B : Subgroup X} (hAB : A ≤ B) (hB : IsElemAbelian 2 B) :
-    IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono hB hAB
-
 theorem StronglyClosedWitness.map {P A : Subgroup X} (h : StronglyClosedWitness X P A)
     (e : X ≃* Y) : StronglyClosedWitness Y (P.map e.toMonoidHom) (A.map e.toMonoidHom) := by
   refine ⟨?_, Subgroup.map_mono h.le, isElemAbelian_map h.elem e.toMonoidHom, ?_⟩

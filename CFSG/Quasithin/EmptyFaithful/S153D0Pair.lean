@@ -2,6 +2,9 @@ module
 
 public import Mathlib.Tactic.Group
 public import Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,88 +16,27 @@ section Pair
 
 variable {Q : Type*} [Group Q]
 
-theorem conj_commutator' (ρ X Y : Q) :
-    ρ * ⁅X, Y⁆ * ρ⁻¹ = ⁅ρ * X * ρ⁻¹, ρ * Y * ρ⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem comm_mul_central_left {X Y c : Q} (hcY : c * Y = Y * c) : ⁅X * c, Y⁆ = ⁅X, Y⁆ := by
-  simp only [commutatorElement_def]
-  have h1 : c * Y * c⁻¹ = Y := by rw [hcY]; group
-  calc X * c * Y * (X * c)⁻¹ * Y⁻¹ = X * (c * Y * c⁻¹) * X⁻¹ * Y⁻¹ := by group
-    _ = X * Y * X⁻¹ * Y⁻¹ := by rw [h1]
-
-theorem comm_mul_central_right {X Y c : Q} (hcX : c * X = X * c) : ⁅X, Y * c⁆ = ⁅X, Y⁆ := by
-  simp only [commutatorElement_def]
-  have h1 : c * X⁻¹ * c⁻¹ = X⁻¹ := by
-    have : c * X⁻¹ = X⁻¹ * c := by
-      calc c * X⁻¹ = X⁻¹ * (X * c) * X⁻¹ := by group
-        _ = X⁻¹ * (c * X) * X⁻¹ := by rw [hcX]
-        _ = X⁻¹ * c := by group
-    rw [this]; group
-  calc X * (Y * c) * X⁻¹ * (Y * c)⁻¹ = X * Y * (c * X⁻¹ * c⁻¹) * Y⁻¹ := by group
-    _ = X * Y * X⁻¹ * Y⁻¹ := by rw [h1]
-
-theorem comm_inv_left {A B : Q} (hzA : ⁅A, B⁆ * A = A * ⁅A, B⁆) : ⁅A⁻¹, B⁆ = ⁅A, B⁆⁻¹ := by
-  have e : ⁅A⁻¹, B⁆ = A⁻¹ * ⁅A, B⁆⁻¹ * A := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  have : ⁅A, B⁆⁻¹ * A = A * ⁅A, B⁆⁻¹ := by
-    calc ⁅A, B⁆⁻¹ * A = ⁅A, B⁆⁻¹ * (A * ⁅A, B⁆) * ⁅A, B⁆⁻¹ := by group
-      _ = ⁅A, B⁆⁻¹ * (⁅A, B⁆ * A) * ⁅A, B⁆⁻¹ := by rw [hzA]
-      _ = A * ⁅A, B⁆⁻¹ := by group
-  rw [mul_assoc, this]
-  group
-
-theorem comm_inv_right {A B : Q} (hzB : ⁅A, B⁆ * B = B * ⁅A, B⁆) : ⁅A, B⁻¹⁆ = ⁅A, B⁆⁻¹ := by
-  have e : ⁅A, B⁻¹⁆ = B⁻¹ * ⁅A, B⁆⁻¹ * B := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  have : ⁅A, B⁆⁻¹ * B = B * ⁅A, B⁆⁻¹ := by
-    calc ⁅A, B⁆⁻¹ * B = ⁅A, B⁆⁻¹ * (B * ⁅A, B⁆) * ⁅A, B⁆⁻¹ := by group
-      _ = ⁅A, B⁆⁻¹ * (⁅A, B⁆ * B) * ⁅A, B⁆⁻¹ := by rw [hzB]
-      _ = B * ⁅A, B⁆⁻¹ := by group
-  rw [mul_assoc, this]
-  group
-
 theorem conj_comm_of_inv_left {A B ρ cA cB : Q}
     (hzA : ⁅A, B⁆ * A = A * ⁅A, B⁆) (hcAB : cA * B = B * cA) (hcAcB : cA * cB = cB * cA)
     (hcBA : cB * A⁻¹ = A⁻¹ * cB)
     (hA : ρ * A * ρ⁻¹ = A⁻¹ * cA) (hB : ρ * B * ρ⁻¹ = B * cB) :
     ρ * ⁅A, B⁆ * ρ⁻¹ = ⁅A, B⁆⁻¹ := by
-  rw [conj_commutator', hA, hB]
+  rw [conj_commutatorElement_eq, hA, hB]
   have hcA' : cA * (B * cB) = (B * cB) * cA := by
     calc cA * (B * cB) = (cA * B) * cB := by group
       _ = (B * cA) * cB := by rw [hcAB]
       _ = B * (cA * cB) := by group
       _ = B * (cB * cA) := by rw [hcAcB]
       _ = (B * cB) * cA := by group
-  rw [comm_mul_central_left hcA', comm_mul_central_right hcBA]
-  exact comm_inv_left hzA
+  rw [commutator_mul_left_of_commute hcA', commutator_mul_right_of_commute hcBA]
+  exact commutatorElement_inv_left_eq hzA
 
 theorem conj_comm_of_inv_right {A B ρ cB : Q}
     (hzB : ⁅A, B⁆ * B = B * ⁅A, B⁆) (hcBA : cB * A = A * cB)
     (hA : ρ * A * ρ⁻¹ = A) (hB : ρ * B * ρ⁻¹ = B⁻¹ * cB) :
     ρ * ⁅A, B⁆ * ρ⁻¹ = ⁅A, B⁆⁻¹ := by
-  rw [conj_commutator', hA, hB, comm_mul_central_right hcBA]
+  rw [conj_commutatorElement_eq, hA, hB, commutator_mul_right_of_commute hcBA]
   exact comm_inv_right hzB
-
-theorem eq_one_of_eq_inv_of_cube {z : Q} (h3 : z ^ 3 = 1) (h : z = z⁻¹) : z = 1 := by
-  have h2 : z * z = 1 := by
-    calc z * z = z * z⁻¹ := by rw [← h]
-      _ = 1 := by group
-  calc z = z ^ 3 * (z * z)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
-
-theorem mem_of_sq_mem {N : Subgroup Q} {x : Q} (h3 : x ^ 3 = 1) (h : x * x ∈ N) : x ∈ N := by
-  have h4 : (x * x) * (x * x) = x ^ 3 * x := by
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  have : x = (x * x) * (x * x) := by
-    rw [h4, h3, one_mul]
-  rw [this]
-  exact N.mul_mem h h
 
 theorem mem_of_commutator_inv {N : Subgroup Q} {y ρ c : Q} (hy3 : y ^ 3 = 1)
     (hc : c * y = y * c) (hcN : c ∈ N)
@@ -140,7 +82,7 @@ theorem sign_eq_one {Zs : Subgroup Q} {A B ρ cA cB : Q} {e₁ e₂ : ℤ}
     rw [h, zpow_neg_one] at hρB
     have := conj_comm_of_inv_right hzB hcBA hρA' hρB
     rw [hρz] at this
-    exact hz1 (eq_one_of_eq_inv_of_cube hz3 this)
+    exact hz1 (eq_one_of_eq_inv_of_pow_three hz3 this)
 
 theorem commute_of_gen {Ys Zs : Subgroup Q} {A B : Q}
     (hZY : Zs ≤ Ys) (hAY : A ∈ Ys) (hBY : B ∈ Ys) (hAB : A * B = B * A)

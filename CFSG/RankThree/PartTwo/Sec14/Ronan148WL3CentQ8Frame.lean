@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -44,12 +45,6 @@ theorem diagOne_mem_glPi (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 2) {τ :
   · simp
   · simpa using hbar
 
-omit [Field K] in
-private theorem fin2_ext {x y z w x' y' z' w' : K} (h1 : x = x') (h2 : y = y') (h3 : z = z')
-    (h4 : w = w') : (!![x, y; z, w] : Matrix (Fin 2) (Fin 2) K) = !![x', y'; z', w'] := by
-  subst h1 h2 h3 h4
-  rfl
-
 private theorem diagOne_fin2 (τ : Kˣ) :
     ((diagOne τ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = !![1, 0; 0, (τ : K)] := by
   rw [coe_diagOne]
@@ -71,13 +66,13 @@ private theorem exists_glFin2 (a b B : K) (hdet : B * b - a ^ 2 = 1) :
     ∃ i : GL (Fin 2) K, (i : Matrix (Fin 2) (Fin 2) K) = !![a, b; -B, -a] := by
   refine ⟨⟨!![a, b; -B, -a], !![-a, -b; B, a], ?_, ?_⟩, rfl⟩
   · rw [Matrix.mul_fin_two, Matrix.one_fin_two]
-    apply fin2_ext
+    apply irrH_ext
     · linear_combination hdet
     · ring
     · ring
     · linear_combination hdet
   · rw [Matrix.mul_fin_two, Matrix.one_fin_two]
-    apply fin2_ext
+    apply irrH_ext
     · linear_combination hdet
     · ring
     · ring
@@ -155,21 +150,21 @@ theorem exists_quaternion_frame (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 2
   obtain ⟨i₀, hi⟩ := exists_glFin2 a b (h.bar b) hdet
   refine ⟨i₀, ?_, ?_, ?_, ?_⟩
   · rw [mem_glPi_false h, hi, hT, Matrix.mul_fin_two, Matrix.one_fin_two]
-    apply fin2_ext
+    apply irrH_ext
     · linear_combination hdet
     · ring
     · ring
     · linear_combination hdet
   · apply Units.ext
     rw [Units.val_mul, Units.val_neg, Units.val_one, hi, neg_one_fin2, Matrix.mul_fin_two]
-    apply fin2_ext
+    apply irrH_ext
     · linear_combination -hdet
     · ring
     · ring
     · linear_combination -hdet
   · apply Units.ext
     simp only [Units.val_mul, diagOne_fin2, diagOne_inv_fin2, hi, hsinv, Matrix.mul_fin_two]
-    apply fin2_ext
+    apply irrH_ext
     · apply mul_left_cancel₀ h3
       linear_combination ha2 - (τ : K) * hP3 - ha3
     · apply mul_left_cancel₀ h3
@@ -185,7 +180,7 @@ theorem exists_quaternion_frame (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 2
     have hJ : ((diagOne τ * i₀ * (diagOne τ)⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
         !![a, b * (τ : K) ^ 2; -(h.bar b * (τ : K)), -(a * (τ : K) ^ 3)] := by
       simp only [Units.val_mul, diagOne_fin2, diagOne_inv_fin2, hi, hsinv, Matrix.mul_fin_two]
-      apply fin2_ext <;> ring
+      apply irrH_ext <;> ring
     have h01 : (!![a, b * (τ : K) ^ 2; -(h.bar b * (τ : K)), -(a * (τ : K) ^ 3)] :
         Matrix (Fin 2) (Fin 2) K) 0 1 = (!![a, b; -h.bar b, -a] : Matrix (Fin 2) (Fin 2) K) 0 1 := by
       rw [← hJ, ← hi, heq]

@@ -2,7 +2,10 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.IndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -11,11 +14,6 @@ namespace CFSG.EvenSporadicStandard.HSStd
 open Subgroup
 
 variable {G : Type} [Group G] {L : Subgroup G}
-
-theorem mul_comm_of_mem_isCyclic {K : Subgroup G} (hK : IsCyclic K) {x y : G} (hx : x ∈ K)
-    (hy : y ∈ K) : x * y = y * x := by
-  have h := congrArg Subtype.val ((IsCyclic.commGroup (α := K)).mul_comm ⟨x, hx⟩ ⟨y, hy⟩)
-  exact h
 
 theorem commutator_mem_of_mem_sup {L S : Subgroup G} (hS : S ≤ centralizer (L : Set G))
     (hab : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {x y : G} (hx : x ∈ L ⊔ S) (hy : y ∈ L ⊔ S) :
@@ -73,7 +71,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.le_of_perfect_of_le_centralizer 
     isCyclic_of_surjective _ (MonoidHom.subgroupMap_surjective _ _)
   have hab : ∀ a ∈ C ⊓ M, ∀ b ∈ C ⊓ M, a * b = b * a := fun a ha b hb => by
     rw [hCM] at ha hb
-    exact mul_comm_of_mem_isCyclic hS'cyc' ha hb
+    exact mul_comm_of_isCyclic hS'cyc' ha hb
   have hcomm : ∀ p₁ ∈ M, ∀ p₂ ∈ M, p₁ * p₂ * p₁⁻¹ * p₂⁻¹ ∈ L ⊔ C := by
     intro p₁ hp₁ p₂ hp₂
     rcases (Nat.dvd_prime Nat.prime_two).mp hrel with h1 | h2
@@ -85,7 +83,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.le_of_perfect_of_le_centralizer 
         (((L ⊔ C).subgroupOf M).mul_mem hm hm₂) (((L ⊔ C).subgroupOf M).inv_mem hm))
         (((L ⊔ C).subgroupOf M).inv_mem hm₂)
     · have h2' : ((L ⊔ C).subgroupOf M).index = 2 := h2
-      have hle := commutator_le_of_index_eq_two h2'
+      have hle := Wreathed.BrauerWong.commutator_le_of_index_two h2'
       have hmem : (⟨p₁, hp₁⟩ * ⟨p₂, hp₂⟩ * (⟨p₁, hp₁⟩ : M)⁻¹ * (⟨p₂, hp₂⟩ : M)⁻¹ : M) ∈
           commutator M := commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
       exact hle hmem

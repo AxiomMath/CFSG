@@ -87,9 +87,9 @@ theorem commute_siegelBlock_diagSp {B : Finset (Fin n)} {t : Fin n → Fˣ}
   obtain ⟨C, hC, rfl⟩ := hx
   refine commute_diagSp_leviEmbedGL (A := Matrix.SpecialLinearGroup.toGL C) ?_
   refine Units.ext ?_
-  change (C : Matrix (Fin n) (Fin n) F) * (TauCeti.diagGL t : Matrix (Fin n) (Fin n) F) =
-    (TauCeti.diagGL t : Matrix (Fin n) (Fin n) F) * (C : Matrix (Fin n) (Fin n) F)
-  rw [TauCeti.diagGL_coe]
+  change (C : Matrix (Fin n) (Fin n) F) * (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin n) (Fin n) F) =
+    (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin n) (Fin n) F) * (C : Matrix (Fin n) (Fin n) F)
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   refine (matrix_mul_diagonal_comm_iff _ _).2 fun i j hij => ?_
   have hij' : i ≠ j := fun h => hij (h ▸ rfl)
   rw [hC i j (not_and_or.1 fun h => hij (by rw [ht i h.1 j h.2])), Matrix.one_apply_ne hij']

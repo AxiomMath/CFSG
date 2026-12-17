@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate22210
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCover
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import Certificates.Kernel.LocalComp.L34Graph.Final
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsGraphCertInputs
 
 public section
 
@@ -18,7 +19,7 @@ structure GraphParts : Prop where
     ∀ t ∈ (orbitBFS 42 gTabs (gTabs.map (invTab 42)) ρ 1963).tabs.toList, invertOK xAll t = true
 
 theorem graphParts : GraphParts := by
-  have h := Certificates.certificate22210
+  have h := CertificateChecks.KernelLC.L34Graph.graphOK_true
   unfold graphOK at h
   rw [Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true] at h
   exact ⟨h.1.1, h.1.2, fun ρ hρ => List.all_eq_true.mp (h.2 ρ hρ)⟩
@@ -38,7 +39,7 @@ theorem exists_decomp
     ∃ k < 16, ∃ m < 16, wordPerm (tg k) * wordPerm (tg (4 * m)) = t := by
   obtain ⟨n, hn, rfl⟩ := exists_tg ht
   have h := graphParts.decomp
-  simp only [decompOK, allBelow_eq_true, anyBelow_eq_true] at h
+  simp only [decompOK, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff] at h
   obtain ⟨k, hk, m, hm, he⟩ := h n hn
   exact ⟨k, hk, m, hm, ((tabRep_xTab k m).beq_iff (tabRep_wordTab _)).1 he⟩
 

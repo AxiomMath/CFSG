@@ -72,14 +72,6 @@ theorem chevIDImage_subset_inn {H : Subgroup (LargeEvenChevGL A K)}
       exact ⟨_, rfl⟩
   exact hle hφ
 
-theorem chevIDImage_subset_inn_of_subsingleton [Subsingleton Kˣ]
-    (H : Subgroup (LargeEvenChevGL A K)) :
-    LargeEvenChevIDImage A K H ⊆
-      (MulAut.conj : LargeEvenCenterQuot H →* MulAut (LargeEvenCenterQuot H)).range :=
-  chevIDImage_subset_inn fun a _ => by
-    rw [Subsingleton.elim a 1, map_one]
-    exact H.one_mem
-
 theorem chevIDImage_subset_inn_of_top
     {τ : CFSG.Blueprint.Chevalley.Tag} (hT : TableB.torusSubgroup τ.cartan K = ⊤) :
     LargeEvenChevIDImage τ.cartan K (LargeEvenChevH τ.cartan K false) ⊆
@@ -144,14 +136,14 @@ theorem largeEvenLabelAll_inndiag_exc {lab : LargeEvenLabel} (hlab : LargeEvenIn
       (fun K _ _ hK _ _ => (ggOutCyclic_twF4 (by omega) K hK).ggInndiagNormal _) hQ
   · exact recipeChevalley_inndiag (fun K _ _ hK => by
       have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-      exact ggInndiagNormal_of_subset_inn (chevIDImage_subset_inn_of_subsingleton _)) hQ
+      exact ggInndiagNormal_of_subset_inn (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two _)) hQ
   · obtain ⟨-, hn1⟩ := hl
     subst hn1
     exact recipeTwF4_and (P := LargeEvenSimpleGuard fun R _ I _ => GGInndiagNormal R I)
       (fun K _ _ hK _ _ => by
         have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two
           (K := K) (by simpa using hK)
-        exact ggInndiagNormal_of_subset_inn (chevIDImage_subset_inn_of_subsingleton _)) hQ
+        exact ggInndiagNormal_of_subset_inn (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two _)) hQ
   · exact recipeB2der_inndiag hQ
 
 end Labels

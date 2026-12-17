@@ -61,7 +61,7 @@ theorem L34Squeeze.le_of_isSylowTwoOf {U V X : Subgroup G} (hsyl : IsSylowTwoOf 
 theorem L34Squeeze.isSylowTwoOf_of_normalizer_le {U C X : Subgroup G} (hUC : U ≤ C)
     (hU : IsPGroup 2 U) (hNX : C ⊓ Subgroup.normalizer (U : Set G) ≤ X)
     (hsyl : IsSylowTwoOf U X) : IsSylowTwoOf U C := by
-  obtain ⟨S₀, hS₀, hUS₀⟩ := EscapingLocal.exists_isSylowTwoOf_ge hUC hU
+  obtain ⟨S₀, hS₀, hUS₀⟩ := Loc442Q.exists_sylowTwo_ge hUC hU
   have hS₀U : S₀ ≤ U := by
     refine L34Squeeze.le_of_normalizer_le hUS₀ hS₀.2.1 fun x hx => ?_
     obtain ⟨hxS, hxN⟩ := Subgroup.mem_inf.mp hx

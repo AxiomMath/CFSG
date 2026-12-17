@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.Timmesfeld.Final.Simple
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -50,73 +51,6 @@ structure EvenSel {G : Type} [Group G] [Finite G] (x : G) (K T Q : Subgroup G) :
     ∀ (x : G) (K T Q : Subgroup G), EvenSel x K T Q → IsStandardSubgroup K →
       gammaK 2 Q 1 ≤ normalizer (K : Set G) → IsCoatom (normalizer (K : Set G))
 
-theorem isPComponent_two_of_normal' {X : Type*} [Group X] [Finite X] {L : Subgroup X}
-    (hLn : L.Normal) (hL : IsQuasisimple L) (hZ : center L = ⊥) (h2 : 2 ∣ Nat.card L) :
-    IsPComponent 2 L := by
-  have hcore : L ⊓ pPrimeCore 2 X = ⊥ := by
-    have hN : ((pPrimeCore 2 X).subgroupOf L).Normal := Subgroup.Normal.subgroupOf inferInstance L
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups hL hN with htop | hcen
-    · exfalso
-      have hle : L ≤ pPrimeCore 2 X := fun l hl => by
-        have : (⟨l, hl⟩ : L) ∈ (pPrimeCore 2 X).subgroupOf L := htop ▸ Subgroup.mem_top _
-        exact this
-      have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := pPrimeCore_coprime_card
-      exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 hcop
-        (h2.trans (Subgroup.card_dvd_of_le hle))
-    · rw [hZ] at hcen
-      rw [eq_bot_iff]
-      rintro y ⟨hyL, hyO⟩
-      have hy : (⟨y, hyL⟩ : L) ∈ (pPrimeCore 2 X).subgroupOf L := hyO
-      have hy1 := hcen hy
-      rw [Subgroup.mem_bot] at hy1 ⊢
-      exact congrArg Subtype.val hy1
-  set π := QuotientGroup.mk' (pPrimeCore 2 X) with hπ
-  have hinj : ∀ a ∈ L, ∀ b ∈ L, π a = π b → a = b := by
-    intro a ha b hb hab
-    have h1 : a⁻¹ * b ∈ pPrimeCore 2 X := QuotientGroup.eq.mp hab
-    have h2 : a⁻¹ * b ∈ L ⊓ pPrimeCore 2 X := Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha) hb, h1⟩
-    rw [hcore, Subgroup.mem_bot, inv_mul_eq_one] at h2
-    exact h2
-  refine ⟨L.map π, ⟨?_, ?_⟩, hLn.isSubnormal, rfl, ?_⟩
-  · have hφ : Function.Injective (π.comp L.subtype) := fun a b hab =>
-      Subtype.ext (hinj a a.2 b b.2 hab)
-    have hr : (π.comp L.subtype).range = L.map π := by
-      rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      ((MonoidHom.ofInjective hφ).trans (MulEquiv.subgroupCongr hr)) hL
-  · exact (hLn.map π (QuotientGroup.mk'_surjective _)).isSubnormal
-  · intro J hJL _ hJmap
-    apply (lt_iff_le_not_ge.1 hJL).2
-    intro l hl
-    have hl' : π l ∈ J.map π := hJmap ▸ ⟨l, hl, rfl⟩
-    obtain ⟨j, hj, hjl⟩ := hl'
-    rw [← hinj j (hJL.le hj) l hl hjl]
-    exact hj
-
-theorem mem_centralizerSection_bot_iff' {G : Type*} [Group G] {K : Subgroup G} {c : G} :
-    c ∈ centralizerSection K ⊥ ↔ ∀ k ∈ K, k * c = c * k := by
-  refine ⟨fun ⟨_, _, hk⟩ k hk' => ?_, fun hc' => ?_⟩
-  · have := hk k hk'
-    rw [Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_mul_comm.1 this
-  · have hfix : ∀ k' ∈ K, c * k' * c⁻¹ = k' := fun k' hk' => by
-      rw [← hc' k' hk']; group
-    have hfix' : ∀ k' ∈ K, c⁻¹ * k' * c = k' := fun k' hk' => by
-      rw [mul_assoc, hc' k' hk', ← mul_assoc]; simp
-    refine ⟨?_, ?_, fun k hk => ?_⟩
-    · rw [mem_normalizer_iff]
-      intro k
-      refine ⟨fun hk => by rw [hfix k hk]; exact hk, fun hk' => ?_⟩
-      have h1 := hfix' _ hk'
-      have h2 : c⁻¹ * (c * k * c⁻¹) * c = k := by group
-      rw [h2] at h1
-      rw [h1]; exact hk'
-    · rw [mem_normalizer_iff]
-      intro k
-      simp [Subgroup.mem_bot]
-    · rw [Subgroup.mem_bot]
-      exact commutatorElement_eq_one_iff_mul_comm.2 (hc' k hk)
-
 section Sel
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K T Q : Subgroup G}
@@ -126,7 +60,7 @@ namespace EvenSel
 theorem K_simple
     (h : EvenSel x K T Q) : IsSimpleGroup ↥K := by
   obtain ⟨p, f, -, -, -, hL⟩ := h.isL2
-  exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL
+  exact Evidence.isSimpleGroup_of_lieModel hL
 
 theorem K_le_C (h : EvenSel x K T Q) : K ≤ centralizer ({x} : Set G) := h.terminal.2.1.1
 
@@ -158,10 +92,10 @@ theorem CMK_eq
   · rintro ⟨-, hc⟩
     rw [mem_centralizer_iff]
     intro k hk
-    exact mem_centralizerSection_bot_iff'.1 hc k hk
+    exact mem_centralizerSection_bot_iff.1 hc k hk
   · intro hc
     have hc' : ∀ k ∈ K, k * c = c * k := fun k hk => mem_centralizer_iff.1 hc k hk
-    exact ⟨Subgroup.centralizer_le_normalizer _ hc, mem_centralizerSection_bot_iff'.2 hc'⟩
+    exact ⟨Subgroup.centralizer_le_normalizer _ hc, mem_centralizerSection_bot_iff.2 hc'⟩
 
 theorem isPCompIn_normalizer
     (h : EvenSel x K T Q) : IsPCompIn 2 (normalizer (K : Set G)) K := by
@@ -189,7 +123,7 @@ theorem isPCompIn_normalizer
   have h2 : 2 ∣ Nat.card ↥(K.subgroupOf (normalizer (K : Set G))) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKM).toEquiv]
     exact h.two_dvd_K
-  exact isPComponent_two_of_normal'
+  exact isPComponent_two_of_normal
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mpr le_rfl) hq hZ h2
 
 end EvenSel

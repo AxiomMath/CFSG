@@ -6,6 +6,11 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassical
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.Sporadic.Schreier.J1QT
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,14 +20,6 @@ namespace P1469Two
 
 open CFSG.Blueprint CFSG.Sporadic.Schreier
 
-theorem center_eq_bot_of_simple_of_noncomm {K : Type*} [Group K] [IsSimpleGroup K] {x y : K}
-    (hxy : x * y ≠ y * x) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    have hx : x ∈ Subgroup.center K := by rw [h]; trivial
-    exact hxy (Subgroup.mem_center_iff.mp hx y).symm
-
 theorem sq_eq_one_of_index_two_simple {M : Type*} [Group M] {K : Subgroup M} [K.Normal]
     [IsSimpleGroup K] {x y : K} (hxy : x * y ≠ y * x) (hidx : K.index = 2) {c : M}
     (hc : ∀ m : M, m * c ^ 2 = c ^ 2 * m) : c ^ 2 = 1 := by
@@ -31,7 +28,7 @@ theorem sq_eq_one_of_index_two_simple {M : Type*} [Group M] {K : Subgroup M} [K.
   have h2 := pow_card_eq_one' (G := M ⧸ K) (x := (c : M ⧸ K))
   rw [h1] at h2
   have hτ : c ^ 2 ∈ K := (QuotientGroup.eq_one_iff _).mp (by rw [QuotientGroup.mk_pow]; exact h2)
-  have hcenter : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_of_noncomm hxy
+  have hcenter : Subgroup.center ↥K = ⊥ := center_eq_bot_of_ne hxy
   have hτc : (⟨c ^ 2, hτ⟩ : ↥K) ∈ Subgroup.center ↥K := by
     rw [Subgroup.mem_center_iff]
     intro k
@@ -101,23 +98,6 @@ theorem not_isSolvable_range {B X : Type*} [Group B] [Finite B] [Group X] (hns :
   exact hns (Group.isSolvable_of_ker_le_range ψ.ker.subtype ψ.rangeRestrict
     (by rw [MonoidHom.ker_rangeRestrict, Subgroup.range_subtype]))
 
-theorem isSolvable_of_isCyclic'' {H : Type*} [Group H] (h : IsCyclic H) : Group.IsSolvable H := by
-  let _ : CommGroup H := IsCyclic.commGroup
-  exact Group.isSolvable_of_comm fun a b => mul_comm a b
-
-theorem mem_center_of_mulEquiv' {H Q : Type*} [Group H] [Group Q] (f : H ≃* Q) {x : H}
-    (hx : ∀ h : H, h * x = x * h) : f x ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro q
-  obtain ⟨h, rfl⟩ := f.surjective q
-  rw [← map_mul, ← map_mul, hx h]
-
-theorem perm_four_eq_one' : ∀ x : Equiv.Perm (Fin 4),
-    x * Equiv.swap 0 1 = Equiv.swap 0 1 * x →
-    x * (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3) =
-      (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3) * x → x = 1 := by
-  decide
-
 theorem noSL25_psl2_odd {X : Type} [Group X] [Finite X] {p : ℕ}
     (hp : p.Prime) (hp3 : 3 < p) (hX : IsPSL 2 p 1 X) {B : Type} [Group B] [Finite B]
     (_hper : Group.IsPerfect B) (hns : ¬ Group.IsSolvable B) (ψ : B →* X)
@@ -155,21 +135,21 @@ theorem noSL25_psl2_odd {X : Type} [Group X] [Finite X] {p : ℕ}
   ·
     exact hnsH (Group.isSolvable_of_comm fun a b => hel.toIsMulCommutative.is_comm.comm a b)
   ·
-    exact hnsH (isSolvable_of_isCyclic'' hcyc)
+    exact hnsH (isSolvable_of_isCyclic' hcyc)
   ·
     have : NeZero z := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact hnsH (Group.isSolvable_of_isSolvable_injective (f := eD.toMonoidHom) eD.injective)
   ·
-    have h := mem_center_of_mulEquiv' eA hxc
+    have h := mem_center_of_mulEquiv eA hxc
     rw [alternatingGroup.center_eq_bot (le_of_eq (Nat.card_fin 4).symm), Subgroup.mem_bot] at h
     exact hx1 (eA.injective (by rw [h, map_one]))
   ·
-    have h := Subgroup.mem_center_iff.mp (mem_center_of_mulEquiv' eS hxc)
-    have h1 := perm_four_eq_one' (eS x) (h _).symm (h _).symm
+    have h := Subgroup.mem_center_iff.mp (mem_center_of_mulEquiv eS hxc)
+    have h1 := perm_four_eq_one (eS x) (h _).symm (h _).symm
     exact hx1 (eS.injective (by rw [h1, map_one]))
   ·
-    have h := mem_center_of_mulEquiv' eA5 hxc
+    have h := mem_center_of_mulEquiv eA5 hxc
     rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num), Subgroup.mem_bot] at h
     exact hx1 (eA5.injective (by rw [h, map_one]))
   ·
@@ -193,7 +173,7 @@ theorem noSL25_psl2_odd {X : Type} [Group X] [Finite X] {p : ℕ}
   ·
     have hm1 : m = 1 := Nat.eq_one_of_dvd_one hm
     subst hm1
-    have h := mem_center_of_mulEquiv' eL hxc
+    have h := mem_center_of_mulEquiv eL hxc
     rw [CFSG.GorensteinWalter.psl2_center_eq_bot (GaloisField p 1), Subgroup.mem_bot] at h
     exact hx1 (eL.injective (by rw [h, map_one]))
   ·

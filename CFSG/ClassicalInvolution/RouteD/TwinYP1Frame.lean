@@ -83,12 +83,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -98,6 +95,8 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +129,7 @@ theorem twinFrameData_of (S : RouteDSetup p f K z) (hΩ : HypOmegaMod p f (𝒞 
     ConnectedA2.isUniqueInvolution_of_isClassicalMember S.odd S.five clsT
   have hUt : IsUniqueInvolution J t :=
     ConnectedA2.isUniqueInvolution_of_isClassicalMember S.odd S.five hJt
-  have hodd := odd_natCard_galoisField S.odd S.five
+  have hodd := odd_card_galoisField S.odd S.five
   have hKex := S.exact K (CoreAssembly.mem_conjClass_self K)
   refine
     { mem := CoreAssembly.mem_conjClass_self K
@@ -206,18 +205,6 @@ section Side
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {K T J : Subgroup G} {z t : G}
 
-omit [Finite G] in
-theorem le_centralizer_pair {N : Subgroup G} {x y : G}
-    (hx : N ≤ Subgroup.centralizer ({x} : Set G)) (hy : N ≤ Subgroup.centralizer ({y} : Set G)) :
-    N ≤ Subgroup.centralizer ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  intro n hn
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  rcases hh with rfl | rfl
-  · exact (Subgroup.mem_centralizer_singleton_iff.mp (hx hn)).symm
-  · exact (Subgroup.mem_centralizer_singleton_iff.mp (hy hn)).symm
-
 theorem closure_pair_mem_signalizer {B : Subgroup G} {x y : G} (hxB : x ∈ B) (hyB : y ∈ B)
     (hx : x * x = 1) (hy : y * y = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy : x ≠ y)
     (hc : x * y = y * x) : Subgroup.closure ({x, y} : Set G) ∈ signalizerFunctorEk 2 2 B := by
@@ -262,12 +249,12 @@ theorem gen_z (S : RouteDSetup p f K z) (hΩ : HypOmegaMod p f (𝒞 K)) (e : Tw
       rcases hNKT with rfl | rfl
       · exact (hJK t fd.ht.mem n hn).symm
       · exact (hJT t fd.ht.mem n hn).symm
-    exact le_iSup₂_of_le _ hF₂ (le_inf (le_centralizer_pair hNz hNt) hNY)
+    exact le_iSup₂_of_le _ hF₂ (le_inf (le_centralizer_closure_pair hNz hNt) hNY)
   · push Not at hNKT
     have hNu : N ≤ Subgroup.centralizer ({e.u} : Set G) :=
       (e.mem_centralizingMembers_u hN.1 (hKiso N hN hNKT.1).symm
         (hTiso N hN hNKT.2).symm).2
-    exact le_iSup₂_of_le _ hF₁ (le_inf (le_centralizer_pair hNz hNu) hNY)
+    exact le_iSup₂_of_le _ hF₁ (le_inf (le_centralizer_closure_pair hNz hNu) hNY)
 
 end Side
 

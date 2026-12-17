@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.SetLike.Fintype
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,19 +14,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P47Fld
 open Subgroup
 
 section Fixed
-
-theorem exists_fixed_of_involutive {S : Type} [Finite S] (T : S → S) (hT : Function.Involutive T)
-    (hodd : Odd (Nat.card S)) : ∃ s, T s = s := by
-  classical
-  have : Fintype S := Fintype.ofFinite S
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnd : ¬ 2 ∣ Fintype.card S := by
-    rw [← Nat.card_eq_fintype_card]
-    exact (Nat.not_even_iff_odd.mpr hodd) ∘ even_iff_two_dvd.mpr
-  have hσ : (hT.toPerm T) ^ 2 ^ 1 = 1 := by
-    ext x
-    simp [pow_two, hT x]
-  exact Equiv.Perm.exists_fixed_point_of_prime hnd hσ
 
 theorem exists_lift_fixed {K P : Type} [Group K] [Finite K] [Group P] (φ : K →* P)
     (hφ : Function.Surjective φ) (hodd : Odd (Nat.card φ.ker)) (T : K → K)
@@ -38,7 +27,7 @@ theorem exists_lift_fixed {K P : Type} [Group K] [Finite K] [Group P] (φ : K �
   have hf : Function.Involutive f := fun k => Subtype.ext (hT k.1)
   have hcard : Nat.card ↥(φ ⁻¹' {x}) = Nat.card φ.ker :=
     Nat.card_congr (MonoidHom.fiberEquivKerOfSurjective hφ x)
-  obtain ⟨k, hk⟩ := exists_fixed_of_involutive f hf (by rw [hcard]; exact hodd)
+  obtain ⟨k, hk⟩ := exists_fixed_of_involutive_odd f hf (by rw [hcard]; exact hodd)
   exact ⟨k.1, congrArg Subtype.val hk, k.2⟩
 
 end Fixed
@@ -46,12 +35,6 @@ end Fixed
 section PerfCore
 
 variable {K : Type} [Group K]
-
-theorem commutator_self_le (J : Subgroup K) : ⁅J, J⁆ ≤ J := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact J.mul_mem (J.mul_mem (J.mul_mem ha hb) (J.inv_mem ha)) (J.inv_mem hb)
 
 @[expose] def perfCore (M : Subgroup K) : Subgroup K :=
   sSup {H : Subgroup K | H ≤ M ∧ ⁅H, H⁆ = H}
@@ -63,7 +46,7 @@ theorem perfCore_le (M : Subgroup K) : perfCore M ≤ M :=
   sSup_le fun _ hH => hH.1
 
 theorem perfCore_perfect (M : Subgroup K) : ⁅perfCore M, perfCore M⁆ = perfCore M := by
-  refine le_antisymm (commutator_self_le _) (sSup_le fun H hH => ?_)
+  refine le_antisymm (sd_commutator_self_le _) (sSup_le fun H hH => ?_)
   calc H = ⁅H, H⁆ := hH.2.symm
     _ ≤ ⁅perfCore M, perfCore M⁆ :=
         Subgroup.commutator_mono (le_perfCore hH.1 hH.2) (le_perfCore hH.1 hH.2)
@@ -96,7 +79,7 @@ theorem exists_perfect_cover {K P : Type} [Group K] [Finite K] [Group P] (φ : K
   obtain ⟨H, ⟨hHM, hHQ⟩, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup K))
     {H : Subgroup K | H ≤ M ∧ H.map φ = Q} ⟨M, le_rfl, hM⟩
   refine ⟨H, hHM, ?_, hHQ⟩
-  have hle : ⁅H, H⁆ ≤ H := commutator_self_le H
+  have hle : ⁅H, H⁆ ≤ H := sd_commutator_self_le H
   by_contra hne
   refine hmin ⁅H, H⁆ ⟨hle.trans hHM, ?_⟩ (lt_of_le_of_ne hle hne)
   rw [Subgroup.map_commutator, hHQ, hQ]

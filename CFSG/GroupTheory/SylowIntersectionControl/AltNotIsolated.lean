@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.SylowIntersectionControl.IsolatedEmbedded
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
 import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPerm
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -123,7 +124,7 @@ theorem not_isPIsolatedOver_alternatingGroup {n : ℕ} (hn : 7 ≤ n) :
     (hne (by decide : (2 : Fin 7) ≠ 3))
   set u : alternatingGroup (Fin (m + 2)) := ⟨_, huA⟩
   obtain ⟨S, hS⟩ :=
-    (isPGroup_zpowers_of_pow_eq_one (p := 2) (x := u) (Subtype.ext hu2)).exists_le_sylow
+    (isPGroup_zpowers_four (p := 2) (a := u) (Subtype.ext hu2)).exists_le_sylow
   obtain ⟨g, hg⟩ := hM.exists_conj_ge (P := S)
     ⟨le_top, S.isPGroup, by rw [relIndex_top_right]; exact S.not_dvd_index⟩
   have hM' := hM.conj g

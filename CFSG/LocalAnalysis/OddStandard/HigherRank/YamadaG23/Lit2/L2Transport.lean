@@ -14,7 +14,7 @@ theorem l2z4_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S') (h :
   unfold L2Z4Type at h ⊢
   rcases h with h | h | ⟨n, p, f, hn, hq, hm⟩ | ⟨n, p, f, hn, hq, hm⟩ |
     ⟨n, p, f, hn, hq, hm⟩ | ⟨n, p, f, hn, hq, hm⟩
-  · exact Or.inl (lit_isSporadic_of_mulEquiv e h)
+  · exact Or.inl (ComponentClassification.RankTwoStandard.isSporadic_of_mulEquiv e h)
   · exact Or.inr (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e.symm h))
   · exact Or.inr (Or.inr (Or.inl
       ⟨n, p, f, hn, hq, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hm⟩))
@@ -104,7 +104,7 @@ theorem l2_catalog_sub {Γ : Type} [Group Γ] {Gh : Subgroup Γ}
   let H' : Subgroup Γ := H.map Gh.subtype
   have hH'le : H' ≤ Gh := Subgroup.map_subtype_le H
   let e : ↥H ≃* ↥H' := Subgroup.equivMapOfInjective H Gh.subtype Gh.subtype_injective
-  have hq' : CFSG.IsQuasisimple ↥H' := lit_isQuasisimple_of_mulEquiv e hq
+  have hq' : CFSG.IsQuasisimple ↥H' := LocalCores.isQuasisimple_of_mulEquiv e hq
   have hcat : CFSG.Blueprint.Catalog (↥H' ⧸ center ↥H') := h H' hH'le hq'
   have e' : (↥H ⧸ center ↥H) ≃* (↥H' ⧸ center ↥H') :=
     QuotientGroup.congr (Subgroup.center ↥H) (Subgroup.center ↥H') e (Subgroup.map_center_eq e)

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCover
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Two
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineL2Cover
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -188,7 +189,7 @@ theorem exists_redCover (hcov : Line63.UnitaryCoverOddAt 1 6 K) (hL : commutator
         rw [MonoidHom.mem_ker, map_mul, map_inv, hφ₀, ← hs', mul_inv_cancel]
       have hx : x = (x * (φ₀ s)⁻¹) * φ₀ s := by group
       have hy : y = (y * (φ₀ s')⁻¹) * φ₀ s' := by group
-      rw [hx, hy, comm_mul_central hz hz']
+      rw [hx, hy, commutator_central_mul hz hz']
       exact ⟨⁅s, s'⁆, by rw [map_commutatorElement]⟩
     rw [show (⁅(⊤ : Subgroup ↥(redMkL L).range), (⊤ : Subgroup ↥(redMkL L).range)⁆ :
       Subgroup ↥(redMkL L).range) = ⊤ from hperf₁] at hcomm

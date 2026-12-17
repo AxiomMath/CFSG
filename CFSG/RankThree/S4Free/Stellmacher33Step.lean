@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.S4Free.Stellmacher33Module
 import CFSG.RankThree.S4Free.StellmacherL24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -30,7 +35,7 @@ theorem relIndex_sup_le_mul [Finite G] {A B N : Subgroup G}
       ← MonoidHom.range_eq_map, hf, QuotientGroup.range_mk']
   have hnorm : (A.subgroupOf (A ⊔ B)).map f ≤
       normalizer (((B.subgroupOf (A ⊔ B)).map f : Subgroup _) : Set _) := by
-    refine le_normalizer_of_forall_conj_mem (fun g hg x hx => ?_)
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun g hg x hx => ?_)
     obtain ⟨a, ha, rfl⟩ := hg
     obtain ⟨b, hb, rfl⟩ := hx
     refine ⟨a * b * a⁻¹, ?_, by simp only [map_mul, map_inv]⟩
@@ -152,7 +157,7 @@ theorem false_of_step_of_thmA [Finite H] (h3 : ¬ 3 ∣ Nat.card L) {𝒦 : Host
     rintro _ ⟨y, hy, rfl⟩
     exact mem_of_mem_img θ hθ (hVKW hy)
   have hXVh : X W P u ≤ normalizer (pre θ VK : Set H) :=
-    le_normalizer_of_forall_conj_mem (fun g hg x hx => conj_mem_pre θ (hXY hg) hx)
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun g hg x hx => conj_mem_pre θ (hXY hg) hx)
   have hVhX : ¬ pre θ VK ≤ X W P u := by
     intro hle
     apply hV₀X
@@ -163,10 +168,10 @@ theorem false_of_step_of_thmA [Finite H] (h3 : ¬ 3 ∣ Nat.card L) {𝒦 : Host
   have hA1 := h.A_le_sup_of_not_le hVhW hXVh hVhX
   have hidxA : (A W P).relIndex (pre θ VK) ≤ 2 := by
     calc (A W P).relIndex (pre θ VK) ≤ (A W P).relIndex W :=
-          relIndex_le_of_le_right hVhW (Stell.relIndex_ne_zero_of_finite _ _)
+          relIndex_le_of_le_right hVhW (relIndex_ne_zero_of_finite' _ _)
       _ = 2 := h.relIndex_eq
   have hDn : D W P u ≤ normalizer ((pre θ VK ⊓ A W P : Subgroup H) : Set H) := by
-    refine le_normalizer_of_forall_conj_mem (fun d hd z hz => ?_)
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun d hd z hz => ?_)
     have hzL : z ∈ L := h.X_le_L (CFSG.RankThree.S4Free.Stell33.LCfgCore.A_le_X hz.2)
     rw [← h.comm_D hd hzL, mul_inv_cancel_right]
     exact hz
@@ -208,7 +213,7 @@ theorem false_of_step_of_thmA [Finite H] (h3 : ¬ 3 ∣ Nat.card L) {𝒦 : Host
     fun _ => Iff.rfl
   have hX₁X : X₁ ≤ X W P u := fun y hy => ((hmemX₁ y).mp hy).1
   have hX₁L : L ≤ normalizer (X₁ : Set H) := by
-    refine le_normalizer_of_forall_conj_mem (fun g hg y hy => ?_)
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun g hg y hy => ?_)
     rw [hmemX₁] at hy ⊢
     refine ⟨(mem_normalizer_iff.mp (h.L_le_normalizer_X hg) y).mp hy.1, fun x hx => ?_⟩
     have hx' : g⁻¹ * x * g ∈ X W P u := by
@@ -254,7 +259,7 @@ theorem false_of_step_of_thmA [Finite H] (h3 : ¬ 3 ∣ Nat.card L) {𝒦 : Host
     exact hθT y
   have hVKimg : img θ (pre θ VK) = VK := img_pre θ (hVKW.trans hrange)
   have hne : ∀ C : Subgroup K, C.relIndex VK ≠ 0 := fun C =>
-    Stell.relIndex_ne_zero_of_finite C VK
+    relIndex_ne_zero_of_finite' C VK
   have hX₁O : X₁ ≤ pre θ (oTwo K) := by
     have hE2 : ∀ e ∈ img θ X₁, e * e ∈ oTwo K := by
       rintro _ ⟨y, hy, rfl⟩
@@ -290,7 +295,7 @@ theorem false_of_step_of_thmA [Finite H] (h3 : ¬ 3 ∣ Nat.card L) {𝒦 : Host
         _ ≤ 2 := hidxA
     have h4 : (oTwo K).relIndex (img θ X₁) ≤ 1 := by nlinarith
     have h5 : img θ X₁ ≤ oTwo K := by
-      have h6 := Stell.relIndex_ne_zero_of_finite (oTwo K) (img θ X₁)
+      have h6 := relIndex_ne_zero_of_finite' (oTwo K) (img θ X₁)
       exact relIndex_eq_one.mp (by omega)
     intro y hy
     exact (mem_pre θ (hXY (hX₁X hy))).mpr (h5 ⟨⟨y, hXY (hX₁X hy)⟩, hy, rfl⟩)
@@ -305,7 +310,7 @@ theorem false_of_step_of_thmA [Finite H] (h3 : ¬ 3 ∣ Nat.card L) {𝒦 : Host
         = (X₁.map (MulAut.conj u).toMonoidHom).relIndex
             ((A W P).map (MulAut.conj u).toMonoidHom) :=
           (relIndex_map_map_of_injective _ _ (MulAut.conj u).injective).symm
-      _ = X₁.relIndex (B W P u) := by rw [map_conj_eq_of_mem_normalizer hu, h.map_conj_A]
+      _ = X₁.relIndex (B W P u) := by rw [map_conj_eq_of_mem_normalizer' hu, h.map_conj_A]
   have hb2 : X₁.relIndex (B W P u) ≤ 2 := by
     have hE2 : ∀ e ∈ img θ (B W P u), e * e ∈ oTwo K := by
       rintro _ ⟨y, hy, rfl⟩
@@ -345,7 +350,7 @@ theorem false_of_step_of_thmA [Finite H] (h3 : ¬ 3 ∣ Nat.card L) {𝒦 : Host
           (le_inf (le_inf inf_le_left hinf) inf_le_right)
       rw [← inf_relIndex_right (H := X₁ ⊓ A W P), e4, inf_relIndex_right]
     have e3 : X₁.relIndex (A W P ⊓ pre θ VK) ≤ X₁.relIndex (A W P) :=
-      relIndex_le_of_le_right inf_le_left (Stell.relIndex_ne_zero_of_finite _ _)
+      relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_of_finite' _ _)
     have h2 : (centMod VK V₁K (img θ (B W P u))).relIndex VK ≤
         2 * X₁.relIndex (B W P u) := by
       have h3 := relIndex_img_img θ hθ (Z₁ := pre θ VK ⊓ X₁) (pre_le θ VK)

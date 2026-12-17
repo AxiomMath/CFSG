@@ -43,8 +43,8 @@ omit [Finite V] in
 theorem commV_X (h : E9Z4Str X Tb P) : commV X = ⊤ := by
   obtain ⟨P₁, P₂, hP₁, hP₂, -, -, -, -, hcsup, -⟩ := h.planes
   rw [eq_top_iff, ← hcsup]
-  exact sup_le (commV_mono216 (hP₁.trans h.le_X_14612))
-    (commV_mono216 (hP₂.trans h.le_X_14612))
+  exact sup_le (H13.Mat.commV_mono_mat (hP₁.trans h.le_X_14612))
+    (H13.Mat.commV_mono_mat (hP₂.trans h.le_X_14612))
 
 private theorem commV_le_of_mul_mem_14612 (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgroup (MulAut V)}
     (hQX : Q ≤ X) (hQ : Nat.card Q = 3) (hrk : rk (commV Q) = 2) {W : Subgroup V}
@@ -72,13 +72,13 @@ private theorem commV_le_of_mul_mem_14612 (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgr
     have hga : g a = a := mul_inv_eq_one.mp h1
     have hafix : a ∈ fixV Q := by
       rw [← hgz]
-      exact mem_fixV_zpowers_iff.mpr hga
+      exact mem_fixV_zpowers_iff_apply.mpr hga
     have : a ∈ commV Q ⊓ fixV Q := ⟨ha, hafix⟩
     rw [hinf, Subgroup.mem_bot] at this
     exact ha1 this
   have hF := Xk_irreducible hV (X := Q) (Or.inl rfl) hQmem (F := W ⊓ commV Q)
     (fun x hx f hf => ⟨hW x (hQX hx) f hf.1,
-      commV_smul_mem (fun q hq => Q.mul_mem (Q.mul_mem hx hq) (Q.inv_mem hx)) hf.2⟩)
+      commV_apply_mem_of_normalizes (fun q hq => Q.mul_mem (Q.mul_mem hx hq) (Q.inv_mem hx)) hf.2⟩)
     inf_le_right
     (fun hbot => by
       have hmem : g a * a⁻¹ ∈ W ⊓ commV Q := ⟨hu, hu'⟩
@@ -194,15 +194,15 @@ theorem exists_fixV_eq_bot (h : E9Z4Str X Tb P) : ∃ y ∈ P, fixV (Subgroup.zp
   obtain ⟨-, hinf₂, -, -⟩ := commV_card_three h.sq hc₂
   refine ⟨g₁ * g₂, P.mul_mem (hP₁P hg₁) (hP₂P hg₂), ?_⟩
   refine (Subgroup.eq_bot_iff_forall _).2 fun v hv => ?_
-  have hyv : g₁ (g₂ v) = v := mem_fixV_zpowers_iff.mp hv
+  have hyv : g₁ (g₂ v) = v := mem_fixV_zpowers_iff_apply.mp hv
   have hv' : v ∈ commV P₁ ⊔ commV P₂ := by
     rw [hcsup]
     exact Subgroup.mem_top v
   obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hv'
   have hinvA : g₁ a ∈ commV P₁ :=
-    commV_smul_mem (fun q hq => P₁.mul_mem (P₁.mul_mem hg₁ hq) (P₁.inv_mem hg₁)) ha
+    commV_apply_mem_of_normalizes (fun q hq => P₁.mul_mem (P₁.mul_mem hg₁ hq) (P₁.inv_mem hg₁)) ha
   have hinvB : g₂ b ∈ commV P₂ :=
-    commV_smul_mem (fun q hq => P₂.mul_mem (P₂.mul_mem hg₂ hq) (P₂.inv_mem hg₂)) hb
+    commV_apply_mem_of_normalizes (fun q hq => P₂.mul_mem (P₂.mul_mem hg₂ hq) (P₂.inv_mem hg₂)) hb
   have h2a : g₂ a = a := hf₁ ha g₂ hg₂
   have h1b : g₁ (g₂ b) = g₂ b := hf₂ hinvB g₁ hg₁
   have e : g₁ a * g₂ b = a * b := by
@@ -214,11 +214,11 @@ theorem exists_fixV_eq_bot (h : E9Z4Str X Tb P) : ∃ y ∈ P, fixV (Subgroup.zp
   have hga : g₁ a = a := congrArg (fun p => (p.1 : V)) hpair
   have hgb : g₂ b = b := congrArg (fun p => (p.2 : V)) hpair
   have ha1 : a = 1 := by
-    have : a ∈ commV P₁ ⊓ fixV P₁ := ⟨ha, by rw [← hgz₁]; exact mem_fixV_zpowers_iff.mpr hga⟩
+    have : a ∈ commV P₁ ⊓ fixV P₁ := ⟨ha, by rw [← hgz₁]; exact mem_fixV_zpowers_iff_apply.mpr hga⟩
     rw [hinf₁, Subgroup.mem_bot] at this
     exact this
   have hb1 : b = 1 := by
-    have : b ∈ commV P₂ ⊓ fixV P₂ := ⟨hb, by rw [← hgz₂]; exact mem_fixV_zpowers_iff.mpr hgb⟩
+    have : b ∈ commV P₂ ⊓ fixV P₂ := ⟨hb, by rw [← hgz₂]; exact mem_fixV_zpowers_iff_apply.mpr hgb⟩
     rw [hinf₂, Subgroup.mem_bot] at this
     exact this
   rw [ha1, hb1, mul_one]

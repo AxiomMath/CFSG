@@ -4,6 +4,7 @@ public import CFSG.Blueprint.SourceClassicalTransportSymplectic
 public import CFSG.Blueprint.SourceClassicalTransportUnitary
 public import CFSG.Blueprint.SourceClassicalTransportOrthogonal
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCoverFiveModel
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public noncomputable section
 
@@ -32,21 +33,6 @@ theorem glCongr_matrixIsometry {ι : Type} [Fintype ι] [DecidableEq ι] (G : Ma
     have := congrArg (fun M : Matrix ι ι L => M.map φ.symm) h
     simp only [Matrix.map_mul, transpose_map, Matrix.map_map] at this
     rwa [show (⇑φ.symm ∘ ⇑φ) = id from funext φ.symm_apply_apply, Matrix.map_id] at this
-
-theorem statedQuadPlus_map (n : ℕ) (v : Fin n ⊕ Fin n → K) :
-    StatedQuadPlus n L (φ ∘ v) = φ (StatedQuadPlus n K v) := by
-  simp only [StatedQuadPlus, Function.comp_apply, map_sum, map_mul]
-
-theorem statedQuadOdd_map (n : ℕ) (v : Fin n ⊕ Fin n ⊕ Unit → K) :
-    StatedQuadOdd n L (φ ∘ v) = φ (StatedQuadOdd n K v) := by
-  simp only [StatedQuadOdd, Function.comp_apply, map_add, map_sum, map_mul, map_pow]
-
-theorem irreducible_quadratic_map {b c : K} (h : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    ∀ s : L, s ^ 2 + φ b * s + φ c ≠ 0 := by
-  intro s hs
-  apply h (φ.symm s)
-  apply φ.injective
-  rw [map_add, map_add, map_mul, map_pow, RingEquiv.apply_symm_apply, hs, map_zero]
 
 end FieldChange
 
@@ -98,10 +84,10 @@ theorem nonempty_mulEquiv_of_statedClassicalModel {X Y : Type} [Group X] [Group 
     obtain ⟨-, K₂, _, _, hc₂, b₂, c₂, hirr₂, ⟨e₂⟩⟩ := hY
     have hn : 1 ≤ n := by have := hadm.2.2; omega
     let φ := ringEquivOfNatCard (hc₁.trans hc₂.symm)
-    obtain ⟨e₃⟩ := nonempty_statedOmegaMinus_equiv hn (irreducible_quadratic_map φ hirr₁) hirr₂
+    obtain ⟨e₃⟩ := nonempty_statedOmegaMinus_equiv hn (ClassicalInvolution.Upgrade.irreducible_map φ hirr₁) hirr₂
     exact ⟨e₁.trans ((statedProjCongr (glCongr φ)
       (CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCover.map_statedOmega φ
-        (CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCover.statedQuadMinus_comp φ rfl
+        (ClassicalInvolution.Upgrade.statedQuadMinus_comp φ rfl
           rfl)) (glCongr_statedScalars φ)).trans (e₃.trans e₂.symm))⟩
   all_goals exact hX.2.elim
 

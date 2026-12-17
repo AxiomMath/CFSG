@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5STwoSuzMod
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5STwoSuzConfig
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SSuzSteps
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCatalogueU
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -122,8 +123,8 @@ theorem l34TwoSuzCoreOfSignalizer_of_parts (hS : SchreierFor Blueprint.Catalog)
   have hBab : Open.IsElemAbelian 2 B :=
     ⟨isMulCommutative_iff_of_setLike.mpr hB2.1, fun x hx => by rw [pow_two]; exact hB2.2 x hx⟩
   have hWB : wGroup B = ⊥ := hvan B hBt hBab hB8
-  have htB : t ∈ B := mem_sup_left (mem_zpowers t)
-  have hvB : vG ∈ B := mem_sup_right ⟨v, hvA, rfl⟩
+  have htB : t ∈ B := Subgroup.mem_sup_left (mem_zpowers t)
+  have hvB : vG ∈ B := Subgroup.mem_sup_right ⟨v, hvA, rfl⟩
   set HG : Subgroup G := H.map P.subtype with hHG
   have hHGt : HG ≤ centralizer ({t} : Set G) := (map_subtype_le H).trans hPt
   have hHGv : HG ≤ centralizer ({vG} : Set G) := by

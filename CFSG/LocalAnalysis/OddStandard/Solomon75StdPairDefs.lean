@@ -70,7 +70,7 @@ section Involution
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem exists_card_support_eq_of_involution {σ : Perm α} (h2 : σ * σ = 1) :
-    ∃ k, σ.support.card = 2 * k := by
+    ∃ k, σ.supportFinset.card = 2 * k := by
   have hpow : σ ^ 2 = 1 := by rw [pow_two, h2]
   have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
   have hsum := Equiv.Perm.sum_cycleType σ
@@ -78,14 +78,14 @@ theorem exists_card_support_eq_of_involution {σ : Perm α} (h2 : σ * σ = 1) :
   exact ⟨_, by rw [← hsum, mul_comm]⟩
 
 theorem card_support_eq_two_mul_transCount {n : ℕ} {σ : Perm (Fin n)} (h2 : σ * σ = 1) :
-    σ.support.card = 2 * transCount σ := by
+    σ.supportFinset.card = 2 * transCount σ := by
   obtain ⟨k, hk⟩ := exists_card_support_eq_of_involution h2
   unfold transCount
   omega
 
 theorem card_eq_of_involution {n : ℕ} {σ : Perm (Fin n)} (h2 : σ * σ = 1) :
     n = 2 * transCount σ + fixCount σ := by
-  have h1 := fixCount_add_support σ
+  have h1 := KC.Sol5Q.fix_add_supp σ
   have h3 := card_support_eq_two_mul_transCount h2
   omega
 
@@ -99,13 +99,6 @@ end Involution
 section ModelInvolution
 
 variable {X : Type} [Group X] {n : ℕ} {A : Subgroup X}
-
-theorem AhatModel.perm_mul_self_eq_one (hn : 8 ≤ n) (M : AhatModel X n A) {c : X}
-    (hc : c ∈ normalizer (A : Set X)) (h : c * c = 1) : M.perm c hc * M.perm c hc = 1 := by
-  have h1 : (⟨c, hc⟩ : ↥(normalizer (A : Set X))) * ⟨c, hc⟩ = 1 := Subtype.ext h
-  have h2 := congrArg (M.permHom hn) h1
-  rw [map_mul, map_one] at h2
-  exact h2
 
 end ModelInvolution
 

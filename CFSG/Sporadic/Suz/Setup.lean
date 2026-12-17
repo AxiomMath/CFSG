@@ -6,9 +6,10 @@ import all CFSG.Sporadic.Suz.SetupBase
 
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
-public import CFSG.Sporadic.Suz.Certificate
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.SuzK.Final
+public meta import Certificates.Data.CFSGNative.Suz.Certificate
 
 public section
 
@@ -27,7 +28,7 @@ end Facts
 
 theorem certificate_parts : matrixChecks = true ∧ formChecks = true ∧
     conjOrbitOKW 64 wRoot wA wA wB wBi orb 3 = true ∧ actionChecks orb 3 = true := by
-  have h := suz_certificate
+  have h := CertificateChecks.KernelSpor.SuzK.suz_cert
   unfold suzCertificate at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h
@@ -59,7 +60,7 @@ theorem a_val : ((a : GL (Fin 64) (ZMod 3)) : Matrix (Fin 64) (Fin 64) (ZMod 3))
 theorem b_val : ((b : GL (Fin 64) (ZMod 3)) : Matrix (Fin 64) (Fin 64) (ZMod 3)) = mB := rfl
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 64) (ZMod 3)))
   convert h using 2
   ext x

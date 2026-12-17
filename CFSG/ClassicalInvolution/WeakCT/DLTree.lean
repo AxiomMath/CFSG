@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.Tree
 public import CFSG.ClassicalInvolution.WeakCT.SpAgree
 public import CFSG.ClassicalInvolution.WeakCT.SpPair
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -228,7 +229,7 @@ theorem exists_frame_of_tree_sp (hK : 4 ≤ Nat.card K) (hT : RootedTree adj par
           exact hθ'0.trans (hθ0 _ _ h')
         · rw [← map_Ds]
           exact hθ'D.trans (hT' _ (Or.inl ⟨par k, h', rfl⟩))
-  obtain ⟨ρ, -, hρN, hρE⟩ := exists_tree_family N E par dep k₀ hT.lt hf hρ₀
+  obtain ⟨ρ, -, hρN, hρE⟩ := exists_tree N E par dep k₀ hT.lt hf hρ₀
   refine ⟨ρ, fun k => ⟨(hρN k).1, (hρN k).2.1⟩, fun i j hij hne => ?_, ?_⟩
   · have h' : adj' i j := (hadj' _ _).2 ⟨hij, hne⟩
     rcases hT.par_of_adj i j hij with ⟨hj, hpj⟩ | ⟨hi, hpi⟩

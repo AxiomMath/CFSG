@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res4ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 
 public section
 
@@ -75,12 +77,12 @@ theorem fin812FusionV_of (hF : KF812E27Fuse) (hR : Fin812FuseR) : Fin812FusionV 
     have e : a ^ i = r * z * r⁻¹ * y⁻¹ := by rw [hw]; group
     rw [e]
     exact V.mul_mem hwV (V.inv_mem hyV)
-  rw [zpow_eq_one_of_mem ha3 (a_not_mem_v hc) haiV, one_mul] at hw
+  rw [zpow_mem_eq_one ha3 (a_not_mem_v hc) haiV, one_mul] at hw
   have hy3 : y ^ 3 = 1 := by
     rw [← hw, conj_pow, hz3]
     group
   obtain ⟨g, -, hg⟩ := exists_conj_mem_of_fuse hF h.item89_Y (b_le_y hp)
-    (isElemAbelian_of_le hAab b_le_a) (card_b hp hAab haA h.a_ne_one h.card_eq) hy.2 hy3
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab b_le_a) (card_b hp hAab haA h.a_ne_one h.card_eq) hy.2 hy3
   refine ⟨g * r, ?_⟩
   have e : g * r * z * (g * r)⁻¹ = g * (r * z * r⁻¹) * g⁻¹ := by group
   rw [e, hw]

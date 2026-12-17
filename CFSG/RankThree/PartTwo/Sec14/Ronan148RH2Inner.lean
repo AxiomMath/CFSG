@@ -35,19 +35,6 @@ private theorem rh2_conj_injective {H : Type*} [Group H] {L : Subgroup H}
   have h' : (x : H) * g * (x : H)⁻¹ = g := congrArg Subtype.val h
   exact (mul_inv_eq_iff_eq_mul.mp h').symm
 
-private theorem rh2_isElemAbelian_range {H K : Type*} [Group H] [Group K] {E : Subgroup H}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) (f : E →* K) :
-    CFSG.Assembly.IsElemAbelian 3 f.range := by
-  have hc : ∀ x ∈ f.range, ∀ y ∈ f.range, x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hx
-    obtain ⟨b, rfl⟩ := MonoidHom.mem_range.mp hy
-    rw [← map_mul, ← map_mul, hE.1.is_comm.comm a b]
-  refine ⟨⟨⟨fun p q => Subtype.ext (hc p.1 p.2 q.1 q.2)⟩⟩, fun x hx => ?_⟩
-  obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hx
-  have ha3 : a ^ 3 = 1 := Subtype.ext (by simpa using hE.2 a a.2)
-  rw [← map_pow, ha3, map_one]
-
 theorem exists_inner_rep {L : Subgroup G} (hZ : Subgroup.center L = ⊥) (hcube : CubeInner L)
     {d : G} (hdN : d ∈ Subgroup.normalizer (L : Set G)) (hd3 : d ^ 3 = 1) :
     ∃ dL ∈ L, dL ^ 3 = 1 ∧ ∀ l ∈ L, d * l * d⁻¹ = dL * l * dL⁻¹ := by
@@ -119,7 +106,7 @@ theorem card_le_nine_mul_of_inner [Finite G] {L E : Subgroup G} (hZ : Subgroup.c
       Nat.card phi.ker := by
     rw [← hmapK]
     exact Subgroup.card_map_of_injective E.subtype_injective
-  have hPle : Nat.card phi.range ≤ 9 := h9 _ (rh2_isElemAbelian_range hE phi)
+  have hPle : Nat.card phi.range ≤ 9 := h9 _ (LocalAnalysis.GLTheoremA.H1017.pureB_isElemAbelian_range hE phi)
   rw [hKcard, ← hidx]
   exact (Nat.mul_le_mul le_rfl hPle).trans_eq (Nat.mul_comm _ _)
 

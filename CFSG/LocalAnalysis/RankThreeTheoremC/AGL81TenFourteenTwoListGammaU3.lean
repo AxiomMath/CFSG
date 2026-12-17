@@ -64,7 +64,7 @@ theorem kFactTenFourteenTwoA5GammaUThreeJFour_of_jFour (hR : KFactTenFourteenTwo
     have : Group.IsSolvable J :=
       Group.isSolvable_of_isSolvable_injective (inclusion_injective hJs.le)
     have : Group.IsPerfect J :=
-      (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J).mpr hJp
+      (isPerfect_iff_commutator_eq J).mpr hJp
     have : Nontrivial J := (Subgroup.nontrivial_iff_ne_bot _).2 hJ1
     have hlt := Group.IsSolvable.commutator_lt_of_ne_bot (G := J) (H := ⊤) top_ne_bot
     rw [show ⁅(⊤ : Subgroup J), ⊤⁆ = ⊤ from

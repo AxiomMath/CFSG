@@ -268,7 +268,7 @@ theorem pCore_two_pI_image' (hK2 : K2ONanCentralizer) (c : Ctx82E3 D)
     have h' := congrArg e h
     simpa using h'
   have hQbot : CFSG.pCore 2 (↥J ⧸ ZJ) = ⊥ :=
-    CFSG.CGT.PushingUp.pCore_eq_bot_of_isSimpleGroup hnabQ
+    CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnabQ
   let r : ↥J →* (↥J ⧸ ZJ) := QuotientGroup.mk' ZJ
   have hmap_le : (CFSG.pCore 2 ↥J).map r ≤ CFSG.pCore 2 (↥J ⧸ ZJ) := by
     refine le_sSup ⟨?_, ?_⟩

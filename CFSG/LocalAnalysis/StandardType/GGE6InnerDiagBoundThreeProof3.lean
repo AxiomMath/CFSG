@@ -11,14 +11,6 @@ namespace CFSG.StandardType.E6IDB
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley TableBExc.E6Three RecipeExcLang
 
-theorem isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ} {E : Subgroup H}
-    (hE : IsElemAbelian p E) {f : G →* H} (hf : Function.Injective f) :
-    IsElemAbelian p (E.comap f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact TableB.IsElemAbelian.comm hE a.2 b.2
-  · rw [map_pow, hE.2 _ hx, map_one]
-
 section Hat
 
 variable {τ : Tag} {K : Type} [Field K]
@@ -50,7 +42,7 @@ variable (σ : K ≃+* K)
   ((baseChangeGL (fixSubfield σ).subtype).comp (hatGroup τ (fixSubfield σ)).subtype).codRestrict
     (hatGroup τ K) fun x => by
       obtain ⟨g, hg, a, hx⟩ := x.2
-      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, hx, map_mul, baseChangeGL_rootDiagUnit]
+      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, hx, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact ⟨_, baseChangeGL_mem_adjointGroup _ hg, _, rfl⟩
 
 theorem coe_subfieldAdj (g : adjointGroup τ (fixSubfield σ)) :
@@ -98,7 +90,7 @@ theorem entrywiseAdjointAut_subfieldAdj (σ : K ≃+* K) (h : adjointGroup τ (f
   have hσk : σ.toRingHom.comp (fixSubfield σ).subtype = (fixSubfield σ).subtype :=
     RingHom.ext fun c => (mem_fixSubfield σ).1 c.2
   refine Subtype.ext ?_
-  rw [coe_entrywiseAdjointAut, coe_subfieldAdj, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [coe_entrywiseAdjointAut, coe_subfieldAdj, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, hσk]
 
 theorem exists_subfieldHat_eq_of_commute [Finite K] {n e : ℕ} (hK : Nat.card K = 2 ^ n)

@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,29 +21,6 @@ open Subgroup CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.RankThree
   CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.GroupTheory.SteinbergBM CFSG.RankThree.GroupTheory.SteinbergBY
 open scoped commutatorElement
-
-theorem exists_prime_pCore_not_commuting {X : Type} [Group X] [Finite X] {L O : Subgroup X}
-    (hOL : O ≤ L) (hOs : Group.IsSolvable O) (h : ⁅L, O⁆ ≠ ⊥) :
-    ∃ q : ℕ, q.Prime ∧ ⁅L, inSubgroup (pCore q) O⁆ ≠ ⊥ := by
-  by_contra hcon
-  push Not at hcon
-  apply h
-  have hF : (fittingSubgroup O).map O.subtype ≤ Subgroup.centralizer (L : Set X) := by
-    rw [fitting_eq_sup_pCore O, Subgroup.map_iSup]
-    refine iSup_le fun p => ?_
-    have h1 := hcon p.1.1 (Nat.prime_of_mem_primeFactors p.1.2)
-    rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h1
-    exact h1
-  rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]
-  intro x hx
-  have hxO : (⟨x, hx⟩ : O) ∈ Subgroup.centralizer (fittingSubgroup O : Set O) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro f hf
-    have hfL := hF (Subgroup.mem_map_of_mem O.subtype hf)
-    have := Subgroup.mem_centralizer_iff.mp hfL x (hOL hx)
-    exact Subtype.ext this.symm
-  have hxF := CFSG.RankThree.PGroups.solvable_fitting_self_centralizing O hxO
-  exact hF (Subgroup.mem_map_of_mem O.subtype hxF)
 
 theorem eq_one_of_fixing_pGroup_of_two_power {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     {P : Type*} [Group P] {D : Set P} (hfix : IsPGroup q (fixingSubgroup (MulAut P) D))
@@ -220,7 +199,7 @@ theorem index_ker_toMulAut_eq_prime_of_relative_minimal {p : ℕ} [Fact p.Prime]
 theorem le_normalizer_of_characteristic_subgroupOf {G : Type*} [Group G] {A L D : Subgroup G}
     (hAL : A ≤ normalizer (L : Set G)) (hDL : D ≤ L)
     (hchar : (D.subgroupOf L).Characteristic) : A ≤ normalizer (D : Set G) := by
-  refine le_normalizer_of_conj_mem_forall fun a ha x hx => ?_
+  refine le_normalizer_of_forall_conj fun a ha x hx => ?_
   let _ : MulDistribMulAction A L := conjActionOn hAL
   have hsmul : ∀ (a : A) (l : L), ((a • l : L) : G) = (a : G) * l * (a : G)⁻¹ := fun _ _ => rfl
   have h := Subgroup.characteristic_iff_le_comap.mp hchar
@@ -254,7 +233,7 @@ theorem normalClosure_subgroupOf_eq_top_of_moving_two_subgroup {G : Type} [Group
         inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({c} : Set G)) :=
       (Subgroup.map_mono hUN).trans hNθ
     have hUA : A ≤ normalizer ((U.map L.subtype : Subgroup G) : Set G) := by
-      refine le_normalizer_of_conj_mem_forall fun a ha g hg => ?_
+      refine le_normalizer_of_forall_conj fun a ha g hg => ?_
       obtain ⟨u, hu, rfl⟩ := hg
       exact Subgroup.mem_map.mpr ⟨(⟨a, ha⟩ : A) • u, hUinv ⟨a, ha⟩ u hu, rfl⟩
     have hbot := vanishing_centralizes_invariant_two_subgroups hp hvan hAe hAcard hcA hc1 hUθ
@@ -322,7 +301,7 @@ theorem relative_minimal_hypotheses_of_ambient {G : Type*} [Group G] {A' R D : S
       have := (Subgroup.map_lt_map_iff_of_injective R.subtype_injective).mpr hUt
       rwa [hTopR] at this
     have hAU : A' ≤ normalizer (U' : Set G) := by
-      refine le_normalizer_of_conj_mem_forall fun a ha g hg => ?_
+      refine le_normalizer_of_forall_conj fun a ha g hg => ?_
       obtain ⟨u, hu, rfl⟩ := hg
       exact Subgroup.mem_map.mpr ⟨(⟨a, ha⟩ : A') • u, hUinv ⟨a, ha⟩ u hu, rfl⟩
     have hU'A : ⁅U', A'⁆ = U' := by
@@ -371,7 +350,7 @@ theorem pRank_le_three_of_le_centralizer_of_two_element {G : Type} [Group G] [Fi
     ⟨_, hP, hP2, rfl⟩
   have hEN : E ≤ Subgroup.normalizer ((Subgroup.zpowers r : Subgroup G) : Set G) := by
     refine hE.trans ?_
-    rw [CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   calc CFSG.pRank q ↥E = CFSG.Assembly.pRank q E := (assembly_pRank_eq hq E).symm
     _ ≤ CFSG.Assembly.pRank q (Subgroup.normalizer ((Subgroup.zpowers r : Subgroup G) : Set G)) :=

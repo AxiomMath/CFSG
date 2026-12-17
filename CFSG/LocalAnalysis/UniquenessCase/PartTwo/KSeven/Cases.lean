@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.KSeven.L3Final
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.KSeven.U3Final
 import CFSG.RankThree.PartOne.AUTSL.Interface
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.OutThree.Reduction
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -55,7 +56,7 @@ theorem sevenCore_of_isKGroup (J : Type) [Group J] [Finite J] (hK : IsKGroup J)
       ⟨p, f, hL⟩ | ⟨p, f, hq, hL⟩ | ⟨p, f, hq, hU⟩ | hJ1
     ·
       obtain ⟨K, hKfield, hKfin, hcard, ⟨e⟩⟩ :=
-        CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+        ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
       let : Field K := hKfield
       let : Finite K := hKfin
       have : Fintype K := Fintype.ofFinite K
@@ -79,7 +80,7 @@ theorem sevenCore_of_isKGroup (J : Type) [Group J] [Finite J] (hK : IsKGroup J)
           hcard, ⟨eψ⟩⟩
     ·
       obtain ⟨K, hKfield, hKfin, hcard, ⟨e⟩⟩ :=
-        CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+        ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
       let : Field K := hKfield
       let : Finite K := hKfin
       refine kscs_sevenCore_of_sevenFree (sevenFree_of_goodL3 ?_)

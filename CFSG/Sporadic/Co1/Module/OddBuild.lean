@@ -47,7 +47,7 @@ theorem fix4_rho3 :
 theorem S_card_eq
     (hC : Nat.card ↥(Subgroup.centralizer ({rho3} : Set NativeSporadic.Co1)) = 89181388800) :
     {t : NativeSporadic.Co1 | t ∈ Hst ∧ IsConj rho3 t}.ncard = 182919 := by
-  have := finite_co1
+  have := CFSG.Sporadic.Co1.Module.finite_co1
   have h := card_centralizer_mul_ncard_conj_inter (G := NativeSporadic.Co1) (Ω := Vec24) rho3
     omega0
   rw [hC, card_Hst, fix4_rho3] at h
@@ -83,25 +83,25 @@ theorem pair_fix_ncard
     (k : Fin 3) :
     ({ω : Vec24 | rho3 • ω = ω} ∩ {ω | sRep k • ω = ω}).ncard = ![1024, 256, 256] k := by
   fin_cases k
-  · exact (pair_fix_gen pairFixOK_0).1
-  · exact (pair_fix_gen pairFixOK_1).1
-  · exact (pair_fix_gen pairFixOK_2).1
+  · exact (pair_fix_gen CertificateChecks.KernelCo1M.c73_pair0).1
+  · exact (pair_fix_gen CertificateChecks.KernelCo1M.c73_pair1).1
+  · exact (pair_fix_gen CertificateChecks.KernelCo1M.c73_pair2).1
 
 theorem pair_fix4_ncard
     (k : Fin 3) :
     {ω ∈ MulAction.orbit NativeSporadic.Co1 omega0 | rho3 • ω = ω ∧ sRep k • ω = ω}.ncard =
       ![405, 135, 75] k := by
   fin_cases k
-  · exact (pair_fix_gen pairFixOK_0).2
-  · exact (pair_fix_gen pairFixOK_1).2
-  · exact (pair_fix_gen pairFixOK_2).2
+  · exact (pair_fix_gen CertificateChecks.KernelCo1M.c73_pair0).2
+  · exact (pair_fix_gen CertificateChecks.KernelCo1M.c73_pair1).2
+  · exact (pair_fix_gen CertificateChecks.KernelCo1M.c73_pair2).2
 
 theorem exists_cert
     (hC : Nat.card ↥(Subgroup.centralizer ({rho3} : Set NativeSporadic.Co1)) = 89181388800) :
     ∃ C : OddCert NativeSporadic.Co1 Vec24, C.ω₀ = omega0 ∧ C.ρ = rho3 ∧
       (∀ k, C.s k = sRep k) ∧ C.Zn = ![384, 1344, 96] ∧ C.o = ![3, 3, 5] ∧
       C.d = ![1024, 256, 256] := by
-  have := finite_co1
+  have := CFSG.Sporadic.Co1.Module.finite_co1
   obtain ⟨W, hW⟩ := lit_ok
   have hH := oddHyp73
   have hHc := card_Hst

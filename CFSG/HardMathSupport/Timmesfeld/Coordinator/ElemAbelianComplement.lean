@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,27 +11,10 @@ open CFSG.Open
 
 variable {G : Type*} [Group G] {p : ℕ}
 
-theorem le_normalizer_of_comm {E A B : Subgroup G} (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (hA : A ≤ E) (hB : B ≤ E) : A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [hcomm a (hA ha) b (hB hb), mul_inv_cancel_right]
-    exact hb
-  · intro hb
-    have hc : a * b * a⁻¹ * a = a * (a * b * a⁻¹) := hcomm _ (hB hb) a (hA ha)
-    have h1 : a⁻¹ * (a * b * a⁻¹) * a = a * b * a⁻¹ := by
-      rw [mul_assoc, hc, ← mul_assoc, inv_mul_cancel, one_mul]
-    have h2 : b = a⁻¹ * (a * b * a⁻¹) * a := by group
-    rw [h2, h1]
-    exact hb
-
 theorem exists_mul_of_mem_sup {E A B : Subgroup G} (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     (hA : A ≤ E) (hB : B ≤ E) {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
   rw [← SetLike.mem_coe,
-    Subgroup.coe_mul_of_left_le_normalizer_right A B (le_normalizer_of_comm hcomm hA hB)] at hx
+    Subgroup.coe_mul_of_left_le_normalizer_right A B (le_normalizer_of_le_of_commute hcomm hA hB)] at hx
   obtain ⟨a, ha, b, hb, rfl⟩ := hx
   exact ⟨a, ha, b, hb, rfl⟩
 

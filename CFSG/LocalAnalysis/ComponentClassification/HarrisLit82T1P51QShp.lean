@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QZ
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -28,7 +30,7 @@ theorem mem_zpowers_of_commute_shape {Y : Type} [Group Y] {F₁ F₂ : Type} [Fi
     calc a * b * x * (a * b)⁻¹ = a * (b * x) * b⁻¹ * a⁻¹ := by group
       _ = a * (x * b) * b⁻¹ * a⁻¹ := by rw [this]
       _ = a * x * a⁻¹ := by group
-  rcases mem_zpowers_of_sq S.t_sq hk with rfl | rfl
+  rcases zpowers_cases S.t_sq hk with rfl | rfl
   ·
     rw [one_mul] at hkm
     subst hkm

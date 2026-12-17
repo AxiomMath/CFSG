@@ -35,7 +35,7 @@ theorem barX_centralQuotient {p : ℕ} [Finite X] {C J : Subgroup X} (hJ : GLAPC
   have hq : CFSG.Open.IsQuasisimple ↥J := ⟨hperf, hT⟩
   have hq' : CFSG.Open.IsQuasisimple ↥(barX p C J) := hJ.2.2.1.2.2
   have hker : (barMap p hJC).ker ≤ Subgroup.center ↥J := by
-    rcases i253_normal_le_center_or_top hq (barMap p hJC).ker with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (barMap p hJC).ker with h | h
     · exact h
     · exfalso
       have : Nontrivial (↥(barX p C J) ⧸ Subgroup.center ↥(barX p C J)) := hq'.2.toNontrivial

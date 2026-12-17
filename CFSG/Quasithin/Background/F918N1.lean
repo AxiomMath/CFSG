@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F918M5
 public import CFSG.Quasithin.Background.F918P4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeSecHom
 public import CFSG.Quasithin.Background.B1More8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.Background.F918P1
 
 public section
 
@@ -13,48 +15,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 open scoped Matrix commutatorElement
 
 section General
-
-private theorem n1_isQuotientOfSQTK_of_le {G : Type*} [Group G] {M N : Subgroup G} (hNM : N ≤ M)
-    (hM : IsQuotientOfSQTKTC ↥M) : IsQuotientOfSQTKTC ↥N := by
-  obtain ⟨S, _, _, hSQT, hK, φ, hφ⟩ := hM
-  let N' : Subgroup ↥M := N.subgroupOf M
-  refine ⟨↥(N'.comap φ), inferInstance, inferInstance, ?_, hK.subgroup _, ?_⟩
-  · intro p hp hp2
-    exact (CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (N'.comap φ).subtype
-      (N'.comap φ).subtype_injective).trans (hSQT p hp hp2)
-  · refine ⟨(Subgroup.subgroupOfEquivOfLe hNM).toMonoidHom.comp (φ.subgroupComap N'), ?_⟩
-    exact (Subgroup.subgroupOfEquivOfLe hNM).surjective.comp
-      (MonoidHom.subgroupComap_surjective φ N' hφ)
-
-private theorem n1_isQuotientOfSQTK_range {N : Type*} [Group N] {Γ : Type*} [Group Γ] (ρ : N →* Γ)
-    (hN : IsQuotientOfSQTKTC N) : IsQuotientOfSQTKTC ↥ρ.range := by
-  obtain ⟨S, _, _, h1, h2, φ, hφ⟩ := hN
-  exact ⟨S, inferInstance, inferInstance, h1, h2, ρ.rangeRestrict.comp φ,
-    ρ.rangeRestrict_surjective.comp hφ⟩
-
-private theorem n1_isQuasisimple_map {G Γ : Type*} [Group G] [Group Γ] {L X : Subgroup G}
-    (hLX : L ≤ X) (hL : CFSG.IsQuasisimple ↥L) (φ : ↥X →* Γ)
-    (hne : (L.subgroupOf X).map φ ≠ ⊥) : CFSG.IsQuasisimple ↥((L.subgroupOf X).map φ) := by
-  let ψ : ↥L →* ↥((L.subgroupOf X).map φ) :=
-    (φ.comp (Subgroup.inclusion hLX)).codRestrict _
-      (fun l => ⟨⟨(l : G), hLX l.2⟩, Subgroup.mem_subgroupOf.mpr l.2, rfl⟩)
-  have hsurj : Function.Surjective ψ := by
-    intro y
-    obtain ⟨x, hx, hxy⟩ := y.2
-    exact ⟨⟨(x : G), Subgroup.mem_subgroupOf.mp hx⟩, Subtype.ext hxy⟩
-  obtain ⟨y, hy⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
-  obtain ⟨l, rfl⟩ := hsurj y
-  exact CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hL hsurj ⟨l, hy⟩
-
-private theorem n1_le_normalizer {G : Type*} [Group G] {H N : Subgroup G}
-    (h : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : H ≤ Subgroup.normalizer (N : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h g hg n, fun hn => ?_⟩
-  have h1 := h g⁻¹ (H.inv_mem hg) _ hn
-  have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
-  rwa [e] at h1
 
 private theorem n1_pow_card_mem {G : Type*} [Group G] {Mp T : Subgroup G} [Finite T]
     (hTn : T ≤ Subgroup.normalizer (Mp : Set G)) {g : G} (hg : g ∈ Mp ⊔ T) : g ^ Nat.card T ∈ Mp := by
@@ -127,22 +87,11 @@ private theorem n1_autSub_eq_map {G X : Subgroup (MulAut W)} {Y : Subgroup W} (h
   · rintro ⟨g, hg, rfl⟩
     exact mem_autSub.mpr ⟨⟨(g : MulAut W), hG g.2⟩, Subgroup.mem_subgroupOf.mp hg, rfl⟩
 
-private theorem n1_conj_mem_centSec {Y U : Subgroup W} {g k : MulAut W} (hgY : g ∈ stabSub Y)
-    (hgU : g ∈ stabSub U) (hk : k ∈ centSec Y U) : g * k * g⁻¹ ∈ centSec Y U :=
-  CFSG.Quasithin.StabLat.conj_mem_centSec hgY hgU hk
-
 end Maps
 
 section Setup
 
 variable {W : Type} [CommGroup W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
-
-private theorem n1_T_le_normalizer (hD : D31 M Mp T L V) :
-    T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-  rw [hD.Mp_eq]; exact le_normalizer_conjClosure L T
-
-private theorem n1_L_le_Mp (hD : D31 M Mp T L V) : L ≤ Mp := by
-  rw [hD.Mp_eq]; exact le_conjClosure L T
 
 private theorem n1_sup_le_M (hD : D31 M Mp T L V) : Mp ⊔ T ≤ M := by
   refine sup_le ?_ hD.sylow.1
@@ -150,24 +99,10 @@ private theorem n1_sup_le_M (hD : D31 M Mp T L V) : Mp ⊔ T ≤ M := by
   exact conjClosure_le fun s hs l hl =>
     M.mul_mem (M.mul_mem (hD.sylow.1 hs) (le_of_mem_cComp hD.comp hl)) (M.inv_mem (hD.sylow.1 hs))
 
-private theorem n1_Mp_le_stabSub_orbSup (hD : D31 M Mp T L V) : Mp ≤ stabSub (orbSup T V) := by
-  have hTn := n1_T_le_normalizer hD
-  have hinv : ∀ x ∈ Mp, ∀ v ∈ V, x v ∈ V := (mem_irrPlus_top_iff.mp hD.irr).1
-  refine B1.le_stabSub_of_invariant fun x hx u hu => ?_
-  have hle : orbSup T V ≤ (orbSup T V).comap x.toMonoidHom := by
-    refine orbSup_le fun s hs => ?_
-    rintro _ ⟨v, hv, rfl⟩
-    have hx' : s⁻¹ * x * s ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (hTn hs) x).mp hx
-    show x (s v) ∈ orbSup T V
-    have h1 : x (s v) = s ((s⁻¹ * x * s) v) := by simp [MulAut.mul_apply]
-    rw [h1]
-    exact map_le_orbSup hs ⟨_, hinv _ hx' v hv, rfl⟩
-  exact hle hu
-
 private theorem n1_sup_le_stabSub_fixV (hD : D31 M Mp T L V) : Mp ⊔ T ≤ stabSub (fixV Mp) := by
   have hTn := n1_T_le_normalizer hD
   refine sup_le (fun m hm => centSub_le_stabSub _ fun w hw => hw m hm) ?_
-  refine B1.le_stabSub_of_invariant fun t ht w hw m hm => ?_
+  refine le_stabSub_of_forall fun t ht w hw m hm => ?_
   have hm' : t⁻¹ * m * t ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (hTn ht) m).mp hm
   have h1 : m (t w) = t ((t⁻¹ * m * t) w) := by simp [MulAut.mul_apply]
   rw [h1, hw _ hm']
@@ -175,7 +110,7 @@ private theorem n1_sup_le_stabSub_fixV (hD : D31 M Mp T L V) : Mp ⊔ T ≤ stab
 theorem n1_sup_le_stabSub_sec (hD : D31 M Mp T L V) :
     Mp ⊔ T ≤ stabSub (orbSup T V) ⊓ stabSub (orbSup T V ⊓ fixV Mp) := by
   have h1 : Mp ⊔ T ≤ stabSub (orbSup T V) :=
-    sup_le (n1_Mp_le_stabSub_orbSup hD) (le_stabSub_orbSup T V)
+    sup_le (D31.Mp_le_stabSub_orbSup hD) (le_stabSub_orbSup T V)
   have h2 := n1_sup_le_stabSub_fixV hD
   refine le_inf h1 fun g hg u => ?_
   rw [Subgroup.mem_inf, Subgroup.mem_inf, h1 hg u, h2 hg u]
@@ -217,7 +152,7 @@ theorem n1_inf_centSec_le_centSub (hD : D3Std M Mp T L V) :
   have hPG : autSub K (orbSup T V) ≤ autSub (Mp ⊔ T) (orbSup T V) := autSub_mono inf_le_left _
   have hPn : autSub (Mp ⊔ T) (orbSup T V) ≤
       Subgroup.normalizer (autSub K (orbSup T V) : Set (MulAut ↥(orbSup T V))) := by
-    refine n1_le_normalizer fun φ hφ ψ hψ => ?_
+    refine le_normalizer_of_forall_conj fun φ hφ ψ hψ => ?_
     obtain ⟨g, hgG, rfl⟩ := mem_autSub.mp hφ
     obtain ⟨k, hkK, rfl⟩ := mem_autSub.mp hψ
     have hgk : (g : MulAut W) * k * (g : MulAut W)⁻¹ ∈ K :=
@@ -366,7 +301,7 @@ theorem z35g_qsqtk (hD : D3Std M Mp T L V) :
       autSec T (orbSup T V) (orbSup T V ⊓ fixV Mp)) := by
   have hG := n1_sup_le_stabSub_sec hD.hyp
   rw [n1_autSec_sup hD.hyp, n1_autSec_eq_map hG le_rfl, map_subgroupOf_self_eq_range]
-  exact n1_isQuotientOfSQTK_range _ (n1_isQuotientOfSQTK_of_le (n1_sup_le_M hD.hyp) hD.hyp.qsqtk)
+  exact n1_isQuotientOfSQTK_range _ (isQuotientOfSQTK_of_le_aux (n1_sup_le_M hD.hyp) hD.hyp.qsqtk)
 
 theorem z35g_sylow (hD : D3Std M Mp T L V) :
     IsSylowTwoOf (autSec T (orbSup T V) (orbSup T V ⊓ fixV Mp))
@@ -384,7 +319,7 @@ theorem z35g_quasi (hD : D3Std M Mp T L V) (hlt : V < orbSup T V)
   have hLMp := n1_L_le_Mp hD.hyp
   have hLG : L ≤ Mp ⊔ T := hLMp.trans le_sup_left
   rw [n1_autSec_eq_map hG hLG]
-  refine n1_isQuasisimple_map hLG hD.hyp.quasi _ ?_
+  refine isQuasisimple_map_subgroupOf_of_ne_bot hLG hD.hyp.quasi _ ?_
   rw [← n1_autSec_eq_map hG hLG]
   intro hbot
   have htriv : ∀ l ∈ L, ∀ v ∈ V, l v = v := by
@@ -428,7 +363,7 @@ theorem z35g_comm_conj (hD : D3Std M Mp T L V) :
   have hLc : L ∈ cComp (Mp ⊔ T) := cComp_mem_of_le hD.hyp.comp hLG (n1_sup_le_M hD.hyp)
   have hK : CFSG.IsComponent (L.subgroupOf (Mp ⊔ T)) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLG).symm hD.hyp.quasi,
-      A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hLc))⟩
+      IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hLc))⟩
   have hKt := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj t) hK
   have hconj : conjAutSub (n1Sec hG t) ((L.subgroupOf (Mp ⊔ T)).map (n1Sec hG)) =
       ((L.subgroupOf (Mp ⊔ T)).map (MulAut.conj t).toMonoidHom).map (n1Sec hG) := by
@@ -470,7 +405,7 @@ theorem z35g_o2 (hD : D3Std M Mp T L V) :
   have hPn : autSub (Mp ⊔ T) (orbSup T V) ≤
       Subgroup.normalizer (Yt.map (n1Res hGs) : Set (MulAut ↥(orbSup T V))) := by
     rw [n1_autSub_eq_map hGs le_rfl, map_subgroupOf_self_eq_range]
-    refine n1_le_normalizer ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨g, rfl⟩ _ ⟨y, hy, rfl⟩
     exact ⟨g * y * g⁻¹, hYtn.conj_mem y hy g, by rw [map_mul, map_mul, map_inv]⟩
   have hP2 : IsPGroup 2 (Yt.map (n1Res hGs)) := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Spor
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseBabySchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

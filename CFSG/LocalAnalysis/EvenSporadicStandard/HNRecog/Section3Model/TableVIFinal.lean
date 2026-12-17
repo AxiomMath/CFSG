@@ -22,7 +22,7 @@ theorem suborbitFacts_tableVI :
   intro H _ E h a z b z₁ hf hd y hy
   have hP : Nat.card ↥P1408 = 177408000 := card_P1408 (hsCtx_of_isHSCover h.toIsHSCover)
   obtain ⟨Ψ, hΨ, hΨy⟩ := exists_labelled_iso_at_az h hf hd hy
-  have h1 := TableVIData.congr pA_mem_center' hΨ.z_conj hΨ.b_conj hΨ.z₁_conj (tableVI_P hP)
+  have h1 := TableVIData.congr pA_mem_center hΨ.z_conj hΨ.b_conj hΨ.z₁_conj (tableVI_P hP)
   rw [← hΨy, ← hΨ.a_eq] at h1
   exact TableVIData.of_map Ψ h1
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.GammaLemmas
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2EndN1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -21,7 +22,7 @@ variable (E : Data T M H S L D n t M₀ x q W D₁ D₂)
 include E
 
 omit [Finite G] E in
-theorem U₂_eq : blockU (conjR L t) = conjR (blockU L) t := DoubleA3.blockU_conjR L t
+theorem U₂_eq : blockU (conjR L t) = conjR (blockU L) t := YG.DoubleA3.blockU_conjR L t
 
 theorem U₁_le_R₁ : blockU L ≤ thompsonJ S ⊓ L := le_inf E.B.U₁_le_R (blockU_le L)
 
@@ -32,7 +33,7 @@ theorem normalizer_L₂_le_U₂ : Subgroup.normalizer ((conjR L t : Subgroup G) 
 
 theorem L₂_le_normalizer_R₁ : conjR L t ≤
     Subgroup.normalizer ((thompsonJ S ⊓ L : Subgroup G) : Set G) :=
-  le_normalizer_of_commute fun a ha b hb => E.B.comm_elem a ha.2 b hb
+  le_normalizer_of_elementwise_commute fun a ha b hb => E.B.comm_elem a ha.2 b hb
 
 theorem not_L₂_le_M : ¬ conjR L t ≤ M := by
   intro h
@@ -60,10 +61,10 @@ theorem isSylowTwoOf_normalizer_R₁ {S₂ : Subgroup G} (hS₂T : S₂ ≤ T)
   have hT2 : IsPGroup 2 T := E.B.T_isPGroup
   have hS₂2 : IsPGroup 2 S₂ := hT2.to_le hS₂T
   have hS₂M : S₂ ≤ M := hS₂T.trans E.cs.setting.le
-  have hR₁S : thompsonJ S ⊓ L ≤ S := inf_le_left.trans (thompsonJ_le_self S)
+  have hR₁S : thompsonJ S ⊓ L ≤ S := inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S)
   have hU₂R : blockU (conjR L t) ≤ thompsonJ S := E.B.U₂_le_R
   have hXS : thompsonJ S ⊓ L ⊔ blockU (conjR L t) ≤ S :=
-    sup_le hR₁S (hU₂R.trans (thompsonJ_le_self S))
+    sup_le hR₁S (hU₂R.trans (Setup.Campbell.thompsonJ_le_self' S))
   set X : Subgroup G := thompsonJ S ⊓ L ⊔ blockU (conjR L t) with hX
   set N : Subgroup G := Subgroup.normalizer (X : Set G) with hN
   have hX2 : IsPGroup 2 X := hT2.to_le (hXS.trans E.B.S_le_T)
@@ -105,7 +106,7 @@ theorem isSylowTwoOf_normalizer_R₁ {S₂ : Subgroup G} (hS₂T : S₂ ≤ T)
     charTwo_normalizer_of_inf_center E.cs.setting.qtke.2.1 E.cs.setting.sylow hX2 hzDZ
   have hconf : IsConfining M S₂ := E.B.isConfining_R1.of_le hS₂2 hR1
   have hpcoreN : pCoreOf 2 N ≠ ⊥ := fun h => hXne (le_bot_iff.1 (h ▸
-    le_pCoreOf_of_normalizes (Subgroup.le_normalizer : X ≤ N) le_rfl hX2))
+    GroupTheory.le_pCoreOf_of_le_normalizer' (Subgroup.le_normalizer : X ≤ N) le_rfl hX2))
   have hNM : ¬ N ≤ M := fun h => E.not_L₂_le_M (hL₂N.trans h)
   have hpN : IsWitnessPair M S₂ N := ⟨hconf, hS₂N, hpcoreN, hCharN, hNM⟩
   have hH : IsGamma0 M H := E.cs.gamma0
@@ -129,7 +130,7 @@ theorem isSylowTwoOf_normalizer_R₁ {S₂ : Subgroup G} (hS₂T : S₂ ≤ T)
   have hXH₁ : X ≤ H₁ := sup_le (hR₁S₂.trans le_sup_left)
     ((blockU_le _).trans le_sup_right)
   have hpcoreH₁ : pCoreOf 2 H₁ ≠ ⊥ := fun h => hXne (le_bot_iff.1 (h ▸
-    le_pCoreOf_of_normalizes hXH₁ hH₁N hX2))
+    GroupTheory.le_pCoreOf_of_le_normalizer' hXH₁ hH₁N hX2))
   have hpH₁ : IsWitnessPair M S₂ H₁ :=
     ⟨hconf, le_sup_left, hpcoreH₁, hCharH₁, fun h => E.not_L₂_le_M (le_sup_right.trans h)⟩
   have hleH₁ : twoPart H ≤ twoPart H₁ := by
@@ -143,7 +144,7 @@ theorem isSylowTwoOf_normalizer_R₁ {S₂ : Subgroup G} (hS₂T : S₂ ≤ T)
   have hR₁2 : IsPGroup 2 (thompsonJ S ⊓ L : Subgroup G) := hT2.to_le (hR₁S.trans E.B.S_le_T)
   have hpcoreK : pCoreOf 2 (Subgroup.normalizer ((thompsonJ S ⊓ L : Subgroup G) : Set G)) ≠ ⊥ :=
     fun h => E.B.R₁_ne_bot (le_bot_iff.1 (h ▸
-      le_pCoreOf_of_normalizes (Subgroup.le_normalizer : thompsonJ S ⊓ L ≤ _) le_rfl hR₁2))
+      GroupTheory.le_pCoreOf_of_le_normalizer' (Subgroup.le_normalizer : thompsonJ S ⊓ L ≤ _) le_rfl hR₁2))
   have hΓK := hpH₁.isGamma_of_le hH₁K hpcoreK
   exact (IsGamma0.overgroup_of_le E.cs.setting hH₁0 hSylH₁.2 hΓK hH₁K).2.1
 

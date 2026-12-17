@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.AlphaFunctor
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -81,7 +82,7 @@ theorem commutator_eq_bot_of_coprime {Q B I : Subgroup G}
       (Subgroup.mem_normalizer_iff.mp (hBQ hb) x⁻¹).mp (Q.inv_mem hx)
     have h3 := Q.mul_mem hx h2
     simpa [mul_assoc] using h3
-  rw [← CFSG.HardMathSupport.Solomon.Coordinator.coprime_commutator_commutator_eq' hBQ hcop,
+  rw [← GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime hBQ hcop,
     eq_bot_iff]
   calc ⁅⁅Q, B⁆, B⁆ ≤ ⁅Q ⊓ I, B⁆ := Subgroup.commutator_mono h1 le_rfl
     _ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hQI
@@ -109,7 +110,7 @@ theorem theta_le_centralizer_of_typeTwoAt {I B S : Subgroup G} {b : G} (hI : I.N
   obtain ⟨hSq, hSI, hSb, hnorm, -⟩ := hS
   set C := Subgroup.centralizer ({b} : Set G) with hC
   set U := inSubgroup (aschbacherSolvableCore 3) C with hU
-  have hUC : U ≤ C := Res423Two.inSubgroup_theta_le C
+  have hUC : U ≤ C := Sec6.theta_le C
   have hCU : C ≤ Subgroup.normalizer (U : Set G) := fun c hc => by
     rw [Subgroup.mem_normalizer_iff]
     intro u
@@ -165,7 +166,7 @@ theorem commutator_theta_eq_bot_of_typeTwoAt {I B S : Subgroup G} {b : G} (hI : 
   obtain ⟨-, -, -, -, hBle⟩ := hS
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro u hu
-  have hub : u ∈ Subgroup.centralizer ({b} : Set G) := Res423Two.inSubgroup_theta_le _ hu
+  have hub : u ∈ Subgroup.centralizer ({b} : Set G) := Sec6.theta_le _ hu
   have hcen : Subgroup.zpowers b ⊔ S ≤ Subgroup.centralizer ({u} : Set G) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (fun s hs => ?_)
     · rw [Subgroup.mem_centralizer_singleton_iff]
@@ -204,7 +205,7 @@ theorem commutator_theta_eq_bot_of_typeOneAt {Δ B : Subgroup G} {b : G} (hΔ : 
     exact Δ.mul_mem (hΔ.conj_mem x (hBΔ hx) u) (Δ.inv_mem (hBΔ hx))
   · rintro d ⟨hdU, hdΔ⟩
     have hdb : d * b = b * d := Subgroup.mem_centralizer_singleton_iff.mp
-      (Res423Two.inSubgroup_theta_le C hdU)
+      (Sec6.theta_le C hdU)
     have hcop : Nat.Coprime 3 (orderOf d) := by
       rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
       intro h3
@@ -262,12 +263,6 @@ theorem thetaAlpha_subgroupOf_eq_bot_of_map {M M' : Type} [Group M] [Group M'] [
 section Fix
 
 variable {X : Type} [Group X]
-
-theorem fix_of_mul_conj_eq (hZ : Subgroup.center X = ⊥) {t : MulAut X} {x : X}
-    (h : t * MulAut.conj x = MulAut.conj x * t) : t x = x := by
-  apply Res423Two.conj_injective_of_center hZ
-  rw [← Res423Two.mulAut_mul_conj_mul_inv, h]
-  group
 
 end Fix
 

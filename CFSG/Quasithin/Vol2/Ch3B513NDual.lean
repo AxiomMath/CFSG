@@ -145,11 +145,6 @@ end Hyp
   ∀ (W : Type) [CommGroup W] [Finite W], (∀ w : W, w ^ 2 = 1) →
     ∀ G : Subgroup (MulAut W), ¬ Group.IsSolvable ↥G → G ≠ ⊥ → B53Hyp G → HasGood G
 
-theorem dualGrp_sq_eq_one {V : Type*} [CommGroup V] (φ : DualGrp V) : φ ^ 2 = 1 := by
-  refine DualGrp.ext fun v => ?_
-  have h : ∀ x : Multiplicative (ZMod 2), x ^ 2 = 1 := by decide
-  exact h (φ v)
-
 theorem b513Nonsolvable_of_core (h : Core) : B513Nonsolvable := by
   intro V _ _ hV X hsolv hne hO2 hJ hsqtk
   have hinj : Function.Injective (dualAct V) := dualAct_injective hV
@@ -160,7 +155,7 @@ theorem b513Nonsolvable_of_core (h : Core) : B513Nonsolvable := by
     have : Group.IsSolvable ↥(X.map (dualAct V)) := hs
     exact hsolv (Group.isSolvable_of_isSolvable_injective (f := (dualAct V).subgroupMap X)
       (fun a b hab => Subtype.ext (hinj (congrArg Subtype.val hab))))
-  exact qOf_le_two_of_hasGood hV (h (DualGrp V) dualGrp_sq_eq_one _ hsolv' hne'
+  exact qOf_le_two_of_hasGood hV (h (DualGrp V) EmptyFaithfulMultiple.dualGrp_sq_eq_one _ hsolv' hne'
     (b53Hyp_of hO2 hJ hsqtk))
 
 end CFSG.Quasithin.B513N

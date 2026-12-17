@@ -22,6 +22,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -109,7 +112,7 @@ theorem FTS_beta_prime_centralizing_sylow
         hHallG.notMem_of_mem_primeFactors_index p
           (Nat.mem_primeFactors.2 ⟨hp, hdvd, Subgroup.index_ne_zero_of_finite⟩) hpσ
       have hfS : (Nat.card ↥(sigmaCore M)).factorization p = (Nat.card G).factorization p :=
-        factorization_natCard_eq_of_not_dvd_index hidx
+        factorization_natCard_of_not_dvd_index hidx
       have hfY : (Nat.card ↥Y).factorization p = (Nat.card G).factorization p := by
         refine le_antisymm (Nat.factorization_le_factorization_of_dvd_right
           (Subgroup.card_subgroup_dvd_card Y) Nat.card_pos.ne' Nat.card_pos.ne') ?_

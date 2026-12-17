@@ -62,19 +62,14 @@ import CFSG.Holt.Centralizer
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsLie
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutFieldG2
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutModels
-import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieExc
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusLin
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusUni
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeFiveThirteen
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -158,13 +153,13 @@ theorem tmOut_F4
         CFSG.LieType.Chevalley.odd_F4_and_nonexceptional_G2_automorphism_normal_form
           q.prime_p h2 q.exponent_pos K hK' .F4 (Or.inl rfl)
       calc Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.F4 q, hv⟩).Group)
-          = Nat.card (Outer (adjointGroup .F4 K)) := gl12kE_card_outer_congr eK
+          = Nat.card (Outer (adjointGroup .F4 K)) := ggCard_outer_congr eK
         _ ∣ Nat.card (K ≃+* K) := gl12kE_card_outer_dvd Θ hker
         _ = q.exponent :=
             (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic
               q.prime_p K hK').1
   have houtJ : Nat.card (Outer J) ∣ tmLieOut (.F4 q) := by
-    rw [gl12kE_card_outer_congr e]
+    rw [ggCard_outer_congr e]
     exact hout
   exact CFSG.StandardType.SporadicShape.bmOut_card_aut_dvd houtJ
 
@@ -204,7 +199,7 @@ theorem tmOut_G2
             CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form
               hf2 K hK2
           calc Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group)
-              = Nat.card (Outer (adjointGroup .G2 K)) := gl12kE_card_outer_congr eK
+              = Nat.card (Outer (adjointGroup .G2 K)) := ggCard_outer_congr eK
             _ ∣ Nat.card (K ≃+* K) := gl12kE_card_outer_dvd Θ hker
             _ = q.exponent :=
                 (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic
@@ -213,14 +208,14 @@ theorem tmOut_G2
             CFSG.LieType.Chevalley.odd_F4_and_nonexceptional_G2_automorphism_normal_form
               q.prime_p h2 q.exponent_pos K hK' .G2 (Or.inr ⟨rfl, h3⟩)
           calc Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group)
-              = Nat.card (Outer (adjointGroup .G2 K)) := gl12kE_card_outer_congr eK
+              = Nat.card (Outer (adjointGroup .G2 K)) := ggCard_outer_congr eK
             _ ∣ Nat.card (K ≃+* K) := gl12kE_card_outer_dvd Θ hker
             _ = q.exponent :=
                 (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic
                   q.prime_p K hK').1
       exact hdvd
   have houtJ : Nat.card (Outer J) ∣ tmLieOut (.G2 q) := by
-    rw [gl12kE_card_outer_congr e]
+    rw [ggCard_outer_congr e]
     exact hout
   exact CFSG.StandardType.SporadicShape.bmOut_card_aut_dvd houtJ
 

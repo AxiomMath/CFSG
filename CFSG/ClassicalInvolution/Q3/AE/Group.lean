@@ -249,3 +249,63 @@ theorem not_comm_mkQ_zOf_memKStar {ι κ : Fin 4 ↪ Fin n}
     exact absurd (add_left_cancel h6) (by decide)
 
 end CFSG.ClassicalInvolution.Q3.AE
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.AE
+variable {k : ℕ}
+
+public theorem map_univ_emb (α : Finset (Fin k)) (h : α.card = 4) : Finset.univ.map (emb α h) = α := by
+  apply Finset.coe_injective
+  rw [Finset.coe_map, Finset.coe_univ, Set.image_univ, range_emb]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Mdl117
+open CFSG.ClassicalInvolution.Q3.AE
+variable {n : ℕ}
+
+public theorem sort_eq (α : Finset (Fin n)) (h : α.card = 4) :
+    α.sort (· ≤ ·) = [emb α h 0, emb α h 1, emb α h 2, emb α h 3] := by
+  have hl : (α.sort (· ≤ ·)).length = 4 := by rw [Finset.length_sort, h]
+  apply List.ext_getElem (by rw [hl]; rfl)
+  intro i h1 h2
+  have hi : i < 4 := by rw [hl] at h1; exact h1
+  interval_cases i <;> simp [emb, Finset.orderEmbOfFin_apply]
+
+end CFSG.ClassicalInvolution.Q3.TL4.Mdl117
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+
+public theorem e16k_zOf_sq {n : ℕ} (ι : Fin 4 ↪ Fin n) : AE.zOf ι * AE.zOf ι = 1 := by
+  have h := mul_inv_cancel (AE.zOf ι)
+  rwa [AE.zOf_inv] at h
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.AeM
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Sec13.AE8End.ae8b1_ofPerm_mem {m : ℕ} {σ : Equiv.Perm (Fin m)} (h : Equiv.Perm.sign σ = 1) :
+    AE.Wr.ofPerm σ ∈ AE.aeSub m := by
+  refine ⟨?_, h⟩
+  unfold AE.Wr.wsum
+  simp [AE.Wr.ofPerm]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.AeM
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.AE
+variable {k : ℕ}
+
+public theorem perm_comm_of_mkQ_comm {w m : Wr k} (hc : mkQ k w * mkQ k m = mkQ k m * mkQ k w) :
+    w.perm * m.perm = m.perm * w.perm := by
+  rcases comm_or_of_mkQ_comm hc with h1 | h1
+  · have := congrArg Wr.perm h1
+    rwa [Wr.mul_perm, Wr.mul_perm] at this
+  · have := congrArg Wr.perm h1
+    rwa [Wr.mul_perm, Wr.mul_perm, Wr.mul_perm, show (Wr.allOnes k).perm = 1 from rfl, mul_one] at this
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL

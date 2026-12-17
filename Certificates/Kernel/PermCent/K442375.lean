@@ -103,11 +103,11 @@ theorem conj_ne_one (g y : CV 26) : g * y * g⁻¹ = 1 ↔ y = 1 :=
 
 theorem q3C_conj (g x : CV 26) : q3C (g * x * g⁻¹) = q3C x := by
   unfold q3C
-  simp only [← powOneC_eq', conj_pow, conj_ne_one]
+  simp only [← pow_fast, conj_pow, conj_ne_one]
 
 theorem pwC_conj (g x : CV 26) : pwC (g * x * g⁻¹) = pwC x := by
   unfold pwC
-  simp only [← powOneC_eq', conj_pow, conj_ne_one]
+  simp only [← pow_fast, conj_pow, conj_ne_one]
 
 @[expose] noncomputable def invsP : List (CV 26) := (elemsC QP).filter invOC
 

@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.Misc.RuInvCov
 public import Certificates.Certificate12624Base
+import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Shared.Certificates.Kernel.Misc.RuInvCov
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -12,9 +15,6 @@ namespace CertificateChecks.KernelSporSch.J3KT
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.PkPow
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Mathieu CFSG.RankThree.PartTwo.KFacts.K426
-
-theorem strictN_id (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem arr {k : Nat} (hk : k < 40) : j3tArr k = unpack 6156 13 (F k) := by
   rw [j3tArr, CertificateChecks.KernelSporSch.J3KT.eq]
@@ -68,7 +68,7 @@ theorem pow_eq {p : Nat} (hp : PP 6156 13 p) : ∀ e : Nat,
   | e + 1 => by
     obtain ⟨h1, h2⟩ := pow_eq hp e
     have e1 : ppw 6156 13 p (e + 1) = pcomp 6156 13 (mask 13) p (ppw 6156 13 p e) :=
-      strictN_id (ppw 6156 13 p e) (fun q => pcomp 6156 13 (mask 13) p q)
+      CFSG.KS.PF.strictN_eqP (ppw 6156 13 p e) (fun q => pcomp 6156 13 (mask 13) p q)
     rw [e1]
     exact ⟨by rw [powArr, h1, compA_PP hp h2], PP.mul hp h2⟩
 
@@ -85,7 +85,7 @@ theorem wv_eq {Gs : Nat → Nat} {gs : Array (Array Nat)}
         pcomp 6156 13 (mask 13) (Bool.rec (motive := fun _ => Nat)
           (pinvS 6156 13 (mask 13) (Gs x.1.val)) (Gs x.1.val) x.2)
           (wv 6156 13 Gs (fun i => pinvS 6156 13 (mask 13) (Gs i)) W) :=
-      strictN_id _ _
+      CFSG.KS.PF.strictN_eqP _ _
     rw [evalWA, e1, ih1]
     rcases x with ⟨i, b⟩
     cases b
@@ -96,27 +96,8 @@ theorem wv_eq {Gs : Nat → Nat} {gs : Array (Array Nat)}
       rw [hgx, compA_PP hpx ih2]
       exact ⟨rfl, hpx.mul ih2⟩
 
-theorem countP_fix (n w p : Nat) :
-    ((List.range n).countP fun x => (unpack n w p)[x]! == x) = nfix n w p := by
-  unfold nfix
-  rw [CFSG.KC.Misc.RuInv.P.foldN_count, List.countP_eq_length_filter]
-  congr 1
-  apply List.filter_congr
-  intro x hx
-  rw [unpack_getElem!, ite_eq_left (List.mem_range.1 hx), Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
 theorem fix_eq (p : Nat) : Certificates.j3fix (unpack 6156 13 p) = nfix 6156 13 p :=
   countP_fix 6156 13 p
-
-theorem not_of_bIf {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
-theorem or_of_bIf {c d : Bool} (h : bIf(c, true, d) = true) : c = true ∨ d = true := by
-  cases c
-  · exact Or.inr h
-  · exact Or.inl rfl
 
 open CFSG.RankThree.PartTwo.KFacts.K426 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CFSG.Monster.B.Mathieu CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Sporadic.Schreier in
@@ -179,11 +160,11 @@ theorem facts12624 :
     have hm9 := List.mem_range.1 hm
     have hmm := List.mem_range.1 hm'
     rw [(uv_eq m).1, (uv_eq m').1, eqA_PP (uv_eq m).2 (uv_eq m').2,
-      not_of_bIf (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 uvDist m hm9) m' hmm)]
+      MaxD2.bnot_e (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 uvDist m hm9) m' hmm)]
     rfl
   · rw [List.all_eq_true]
     intro m hm
-    rcases or_of_bIf (CFSG.KS.Raw.Orb.allN_iff.1 uvFix m (List.mem_range.1 hm)) with h | h
+    rcases MaxD2.bor_e (CFSG.KS.Raw.Orb.allN_iff.1 uvFix m (List.mem_range.1 hm)) with h | h
     · rw [Nat.eq_of_beq_eq_true h]
       rfl
     · rw [(uv_eq m).1, fix_eq, Nat.eq_of_beq_eq_true h]
@@ -235,7 +216,7 @@ theorem facts12623a :
     lines_comm (by norm_num) (by norm_num) lc3, ?_, ?_, ?_, ?_⟩
   · rw [List.all_eq_true]
     intro m hm
-    rcases or_of_bIf (CFSG.KS.Raw.Orb.allN_iff.1 eFix m (List.mem_range.1 hm)) with h | h
+    rcases MaxD2.bor_e (CFSG.KS.Raw.Orb.allN_iff.1 eFix m (List.mem_range.1 hm)) with h | h
     · rw [Nat.eq_of_beq_eq_true h]
       rfl
     · rw [(e27_eq m).1, fix_eq, fw_eq (List.mem_range.1 hm), Nat.eq_of_beq_eq_true h]
@@ -255,7 +236,7 @@ theorem facts12623a :
     intro m' hm'
     have h27 : m' < 27 := (List.mem_range.1 hm').trans (List.mem_range.1 hm)
     rw [(e27_eq m).1, (e27_eq m').1, eqA_PP (e27_eq m).2 (e27_eq m').2,
-      fw_eq (List.mem_range.1 hm), fw_eq h27, not_of_bIf (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 eDist m
+      fw_eq (List.mem_range.1 hm), fw_eq h27, MaxD2.bnot_e (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 eDist m
         (List.mem_range.1 hm)) m' (List.mem_range.1 hm'))]
     rfl
   · rw [hX0, fix_eq, Nat.eq_of_beq_eq_true r0]

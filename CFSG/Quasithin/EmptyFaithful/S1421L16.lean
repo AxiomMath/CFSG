@@ -54,7 +54,7 @@ theorem vz_le_pCoreOf_l2 (h : Hyp1421 G T M) (F : Facts1422 T M) :
     VZ T M ≤ pCoreOf 2 (l2Of T H (yOfL22 T M)) := by
   obtain ⟨hVred, -⟩ := isTwoReducedIn_VZ_of_hyp h
   refine le_pCoreOf_of_le_normalizer 2 ((vz_le_y h F).trans le_sup_left) ?_
-    (isPGroup_of_isElemAbelian hVred.2.2.1)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVred.2.2.1)
   exact sup_le ((yOfL22_le T M).trans hVred.2.1) ((s2_le_T h).trans ((T_le_M h).trans hVred.2.1))
 
 theorem Z_le_pCoreOf_l2 (h : Hyp1421 G T M) (F : Facts1422 T M) :
@@ -65,8 +65,8 @@ theorem Z_le_centralizer_pCoreOf_l2 (h : Hyp1421 G T M) (F : Facts1422 T M) :
     quasithinOmegaOneCenter T ≤
       Subgroup.centralizer (pCoreOf 2 (l2Of T H (yOfL22 T M)) : Set G) := by
   have h1 : pCoreOf 2 (l2Of T H (yOfL22 T M)) ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_s2_l2 h F)).trans (s2_le_T h)
-  exact (quasithinOmegaOneCenter_le_center T).trans
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_s2_l2 h F)).trans (s2_le_T h)
+  exact (SzF53B2.B2Base.zb_le_S T).trans
     (inf_le_right.trans (Subgroup.centralizer_le h1))
 
 theorem not_l2_le_normalizer_Z (h : Hyp1421 G T M) (F : Facts1422 T M) :
@@ -121,9 +121,9 @@ theorem Z_le_centralizer_pCoreOf_vertex (hF111 : Hyp111 K1 (l2Of T H (yOfL22 T M
         Set G) := by
   have h1 : pCoreOf 2 (l2Of T H (yOfL22 T M) ⊔
       bigB K1 (l2Of T H (yOfL22 T M)) (sOf T K1)) ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_vertex_of_borelOf_le hF111 hB2)).trans
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_vertex_of_borelOf_le hF111 hB2)).trans
       sOf_le_T
-  exact (quasithinOmegaOneCenter_le_center T).trans
+  exact (SzF53B2.B2Base.zb_le_S T).trans
     (inf_le_right.trans (Subgroup.centralizer_le h1))
 
 theorem lemma_14_2_16_survivor_legacyBare (hF112 : F112LegacyPrintedError) (hLF : ListedGroupFacts)

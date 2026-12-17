@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvThree
 import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.Perm
 import CFSG.GroupTheory.ABGLocalTools.RelativeStability
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -223,7 +224,7 @@ theorem agl81TenThreeThreeCasesNCfg_of_three (h85 : Asc81bEightFive) (h93 : Asc8
           (hKT _ _ _ hPY hrk (Or.inr (Or.inr ⟨⟨e⟩, tr (hA5 ⟨e⟩)⟩)) _ hbbo hbLbar hbP hW))
       ·
         obtain ⟨e4⟩ := tr (hA6 ⟨e⟩)
-        have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+        have hcen := center_eq_bot_of_mulEquiv_alt
           (by norm_num : 4 ≤ 6) e
         refine Or.inr ⟨TenThreeThree.isClassicalTwoOrG2_of_altSix
           (((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans e),

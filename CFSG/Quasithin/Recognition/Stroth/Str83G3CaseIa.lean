@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G3St8
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Small
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -104,13 +105,13 @@ theorem str83_natural_bottom_of_not_le_q1
   have hErel : (E ⊓ Q2 L1 L2 S).relIndex E ≤ q := by
     rw [Subgroup.inf_relIndex_left]
     calc (Q2 L1 L2 S).relIndex E ≤ (Q2 L1 L2 S).relIndex S :=
-          Subgroup.relIndex_le_of_le_right hES (D15Proof.relIndex_ne_zero _ _)
+          Subgroup.relIndex_le_of_le_right hES (relIndex_ne_zero_of_finite' _ _)
       _ = q := by
           have h := str86_relIndex_q2_s (n := 2 * a + 1) hF hB (by omega) hL2
           simpa [q] using h
   have hCV' : (E ⊓ Subgroup.centralizer (Z2 L1 L2 S : Set G)).relIndex E ≤
       (E ⊓ Q2 L1 L2 S).relIndex E := by
-    refine Subgroup.relIndex_le_of_le_left ?_ (D15Proof.relIndex_ne_zero _ _)
+    refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero_of_finite' _ _)
     refine le_inf inf_le_left ?_
     intro x hx
     exact SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S) hx.2
@@ -122,7 +123,7 @@ theorem str83_natural_bottom_of_not_le_q1
     hR.trans (Nat.mul_le_mul_left q hCV)
   have hdispY : (Subgroup.centralizer (E : Set G)).relIndex Y ≤
       q * (E ⊓ Q2 L1 L2 S).relIndex E :=
-    (Subgroup.relIndex_le_of_le_right hYZ (D15Proof.relIndex_ne_zero _ _)).trans hdispZ
+    (Subgroup.relIndex_le_of_le_right hYZ (relIndex_ne_zero_of_finite' _ _)).trans hdispZ
   let P : Subgroup ↥H := E.subgroupOf H
   let Ē : Subgroup (SL(2, F)) :=
     (P.map (QuotientGroup.mk' (pCore 2 ↥H))).map e.toMonoidHom
@@ -136,7 +137,7 @@ theorem str83_natural_bottom_of_not_le_q1
       ← Subgroup.inf_relIndex_right (pCoreOf 2 H) E, inf_comm, hpCore2]
   have hcard_mk : Nat.card (P.map (QuotientGroup.mk' (pCore 2 ↥H))) =
       (pCore 2 ↥H).relIndex (E.subgroupOf H) := by
-    have h := CFSG.Quasithin.Ch3E215M.card_map_eq_relIndex_ker
+    have h := relIndex_ker_eq
       (QuotientGroup.mk' (pCore 2 ↥H)) (E.subgroupOf H)
     rw [QuotientGroup.ker_mk'] at h
     exact h.symm
@@ -144,8 +145,8 @@ theorem str83_natural_bottom_of_not_le_q1
     rw [show Ē = (P.map (QuotientGroup.mk' (pCore 2 ↥H))).map e.toMonoidHom from rfl,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hcard_mk, hrelQ]
   have hĒea : IsElemAbelian 2 Ē :=
-    CFSG.Quasithin.Ch3E215M.isElemAbelian_map e.toMonoidHom
-      (CFSG.Quasithin.Ch3E215M.isElemAbelian_map
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map e.toMonoidHom
+      (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map
         (QuotientGroup.mk' (pCore 2 ↥H))
         (CFSG.Open.IsElemAbelian.subgroupOf hEe H))
   have hĒ2 : ∀ x ∈ Ē, x * x = 1 := fun x hx => by

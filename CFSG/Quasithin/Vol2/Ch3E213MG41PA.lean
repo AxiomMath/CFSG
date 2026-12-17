@@ -6,6 +6,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 public import Mathlib.Algebra.Field.Defs
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -127,18 +128,13 @@ theorem isCocycle2_lin (A B : K) :
     map_mul]
   ring
 
-theorem eq_of_sq_eq_char2 {a c : F} (h : a ^ 2 = c ^ 2) : a = c := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - c) ^ 2 = 0 := by linear_combination h + (c ^ 2 - a * c) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
-
 theorem isCocycle2_h {r : F → F} (hr : ∀ a, r a ^ 2 = a) :
     IsCocycle2 (fun x : F × F => 1 + algebraMap F K (r (x.1 * x.2))) := by
   intro x y _
   set c := bil2 x y with hc
   have hc' : c = x.1 * y.2 + x.2 * y.1 := hc
   have key : r ((x + c • y).1 * (x + c • y).2) = r (x.1 * x.2) + c * r (y.1 * y.2) + c := by
-    apply eq_of_sq_eq_char2
+    apply sq_eq_sq_char_two
     rw [hr]
     have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
     have hx := hr (x.1 * x.2)

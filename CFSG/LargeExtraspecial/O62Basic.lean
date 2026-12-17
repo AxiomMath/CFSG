@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S12DWCount
 public import CFSG.Fischer.Classification.PartIII.Arf.Gamma
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -84,16 +86,12 @@ theorem natCard_eq_sixtyFour [FiniteDimensional (ZMod 2) V] (hV : finrank (ZMod 
   rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card, hV]
   rfl
 
-theorem forall_polar_of_nondegenerate {Q : QuadraticForm (ZMod 2) V}
-    (hQ : Q.polarBilin.Nondegenerate) : ∀ x, (∀ y, polar Q x y = 0) → x = 0 :=
-  fun x hx => hQ.1 x fun y => by rw [polarBilin_apply_apply]; exact hx y
-
 theorem exists_linearEquiv_model [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
     (hV : finrank (ZMod 2) V = 6) (hQ : Q.polarBilin.Nondegenerate) :
     ∃ L : V ≃ₗ[ZMod 2] V₀, (∀ v, qPlus (L v) = Q v) ∨ (∀ v, qMinus (L v) = Q v) := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have hcard := natCard_eq_sixtyFour hV
-  have hnd := forall_polar_of_nondegenerate hQ
+  have hnd := polar_eq_zero_imp hQ
   have hV₀ : Nat.card V = Nat.card V₀ := by
     rw [hcard, Nat.card_eq_fintype_card]
     rfl
@@ -122,7 +120,7 @@ theorem isPlus_of_qPlus [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 
     have h1 : u 1 = 0 := congrFun hu 0
     have h3 : u 3 = 0 := congrFun hu 1
     have h5 : u 5 = 0 := congrFun hu 2
-    rw [LinearEquiv.coe_coe, ← hL, LinearEquiv.apply_symm_apply, qPlus_apply]
+    rw [LinearEquiv.coe_toLinearMap, ← hL, LinearEquiv.apply_symm_apply, qPlus_apply]
     simp [h1, h3, h5]
 
 theorem exists_linearEquiv_qMinus [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
@@ -132,8 +130,6 @@ theorem exists_linearEquiv_qMinus [FiniteDimensional (ZMod 2) V] {Q : QuadraticF
   · exact absurd (isPlus_of_qPlus L hL) hm
   · exact ⟨L, hL⟩
 
-theorem zmod2_eq_zero_or_eq_one : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
 theorem ncard_map_eq_zero [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
     (hV : finrank (ZMod 2) V = 6) (hQ : Q.polarBilin.Nondegenerate) :
     {v | Q v = 0}.ncard = 36 ∨ {v | Q v = 0}.ncard = 28 := by
@@ -142,11 +138,11 @@ theorem ncard_map_eq_zero [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMo
   have hc : {v | Q v = 0} = {v | Q v = 1}ᶜ := by
     ext v
     simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-    rcases zmod2_eq_zero_or_eq_one (Q v) with h | h <;> simp [h]
+    rcases zmod2_cases (Q v) with h | h <;> simp [h]
   have hsum := Set.ncard_add_ncard_compl {v | Q v = 1}
   rw [← hc, hcard] at hsum
   rcases CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic (Q := Q)
-    (forall_polar_of_nondegenerate hQ) (m := 3) (by rw [hcard]; norm_num) with h | h
+    (polar_eq_zero_imp hQ) (m := 3) (by rw [hcard]; norm_num) with h | h
   · norm_num at h
     left
     omega
@@ -215,3 +211,53 @@ theorem card_le_of_isPGroup_omega [FiniteDimensional (ZMod 2) V] {Q : QuadraticF
   rcases card_omegaGroup hV hQ with h | h <;> rw [h] <;> decide
 
 end CFSG.LargeExtraspecial.O62
+
+end
+
+namespace CFSG.ASVolI.H16.OmegaPlus6
+open Module
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀ : finrank (ZMod 2) V₀ = 6 := Module.finrank_fin_fun (ZMod 2)
+
+end CFSG.ASVolI.H16.OmegaPlus6
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LargeExtraspecial.O62
+
+public theorem s16c1_card_V₀ : Nat.card V₀ = 64 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_fun]
+  norm_num [ZMod.card]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem ncard_zero_qPlus : {v : V₀ | qPlus v = 0}.ncard = 36 := by
+  have hc : {v : V₀ | qPlus v = 0} = {v : V₀ | qPlus v = 1}ᶜ := by
+    ext v
+    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
+    rcases zmod2_cases (qPlus v) with h | h <;> simp [h]
+  have h1 := Set.ncard_add_ncard_compl {v : V₀ | qPlus v = 1}
+  rw [ncard_qPlus, ← hc, LocalAnalysis.UniquenessCase.PartTwo.s16c1_card_V₀] at h1
+  omega
+
+end CFSG.GF2Type.Smith1979W3.Cert690
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem ncard_zero_qMinus : {v : V₀ | qMinus v = 0}.ncard = 28 := by
+  have hc : {v : V₀ | qMinus v = 0} = {v : V₀ | qMinus v = 1}ᶜ := by
+    ext v
+    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
+    rcases zmod2_cases (qMinus v) with h | h <;> simp [h]
+  have h1 := Set.ncard_add_ncard_compl {v : V₀ | qMinus v = 1}
+  rw [ncard_qMinus, ← hc, LocalAnalysis.UniquenessCase.PartTwo.s16c1_card_V₀] at h1
+  omega
+
+end CFSG.GF2Type.Smith1979W3.Cert690

@@ -3,16 +3,11 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.B1NCore
 public import CFSG.RankThree.PartTwo.Sec21.CarterFF81aY2Fix
 public import CFSG.RankThree.PartTwo.Sec21.CarterFF81aTauT1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 @[expose] public section
 
 namespace CFSG.StandardType.FF81.PropOne.B1Normal
-
-private theorem commute_of_mem_zpowers {M : Type*} [Group M] {a u z : M}
-    (hu : a * u = u * a) (hz : z ∈ Subgroup.zpowers a) : z * u = u * z := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← hk]
-  exact (show Commute a u from hu).zpow_left k
 
 private theorem coprime_six_of_dvd_of_odd {m N : ℕ} (hdvd : m ∣ N) (hodd : Odd N)
     (h3 : ¬ 3 ∣ N) : Nat.Coprime m 6 := by
@@ -57,8 +52,8 @@ theorem y_fixes_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgro
         Subgroup.map z E = E := by
       intro z hz
       rcases hker_E with hker | hker
-      · exact map_kernel_inv_mul (commute_of_mem_zpowers hacomm hz) hker
-      · exact map_kernel_mul (commute_of_mem_zpowers hacomm hz) hker
+      · exact map_kernel_inv_mul (commute_of_mem_zpowers189 hacomm hz) hker
+      · exact map_kernel_mul (commute_of_mem_zpowers189 hacomm hz) hker
     have hres := CFSG.MulAut.act_trivial_of_preserves_card_nine
       (Y := Subgroup.zpowers a) hcop hE hpres
     exact fun v hv => hres a (Subgroup.mem_zpowers a) v hv
@@ -67,7 +62,7 @@ theorem y_fixes_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgro
       Subgroup.card_dvd_of_le (Subgroup.zpowers_le.mpr hcY)
     have hodd_c : Odd (Nat.card (Subgroup.zpowers c)) := Odd.of_dvd_nat hodd hdvd
     have hcomm_c : ∀ z : MulAut ↥(GGFF.Bt b z), z ∈ Subgroup.zpowers c →
-        z * tX = tX * z := fun z hz => commute_of_mem_zpowers hccomm hz
+        z * tX = tX * z := fun z hz => commute_of_mem_zpowers189 hccomm hz
     have hB : GGFF.Bt b z = (Subgroup.zpowers b ⊔
         (Subgroup.zpowers (GGFF.zs z 1) ⊔ Subgroup.zpowers (GGFF.zs z 2))) ⊔
         Subgroup.zpowers (GGFF.zs z 0) := by

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporOrder
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Rank
 import CFSG.LocalAnalysis.WeakClosure81.W18ASNineCF
 import CFSG.Quasithin.Vol2.Ch8Sec2L829LN1
+import Certificates.Kernel.LocalQT.SR.Th
 
 public section
 
@@ -168,12 +169,12 @@ theorem exists_isSylowIn_le_xJ :
   · rw [Subgroup.relIndex_top_right]
     have h := (K.map xJ.subtype).index_mul_card
     rw [Subgroup.card_map_of_injective xJ.subtype_injective, hK,
-      CFSG.Sporadic.Bridge.Th.card_J] at h
+      Max3.natCard_J] at h
     omega
 
 theorem card_xJ_lt :
     Nat.card xJ < Nat.card J := by
-  rw [card_xJ, CFSG.Sporadic.Bridge.Th.card_J]
+  rw [card_xJ, Max3.natCard_J]
   norm_num
 
 theorem x_mul_y_ne : x * y ≠ y * x := by
@@ -190,7 +191,7 @@ abbrev GrpEquiv (G H : Type*) [Group G] [Group H] : Type _ := G ≃* H
 
 theorem four_le_pRank_J :
     4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup J) := by
-  obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Th_elementary_three_rank_four
+  obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.th_elem
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Blueprint.NativeSporadic.Th) :=
     CFSG.SectionRank.le_pRank Nat.prime_three.one_lt le_top hE hcard
   have f : GrpEquiv Blueprint.NativeSporadic.Th J := thEquivJ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Ree.LargeReeInvolutionTCentralizerBruhat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -45,15 +46,11 @@ section Conj
 
 variable {m : ℕ} {K : Type} [Field K] [CharP K F4.prime]
 
-theorem weyl_conj_mul {G : Type*} [Group G] (n x y : G) :
-    n * (x * y) * n⁻¹ = (n * x * n⁻¹) * (n * y * n⁻¹) := by
-  group
-
 theorem weylOne_conj_sylowX
     {r r' : ℕ} (h : (r, r') ∈ weylOnePairs) (c : K) :
     weylOne K * sylowX K r c * (weylOne K)⁻¹ = sylowX K r' c := by
   obtain ⟨⟨h1, h2⟩, hw⟩ := weylOnePairs_check _ h
-  rw [sylowX, sylowX, canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _
+  rw [sylowX, sylowX, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _
     (sylowRoot_pos h1 h2).1, fixedOrbitElement_smul]
   exact congrArg (fun α => pinnedX F4.tag K α c) hw
 
@@ -61,7 +58,7 @@ theorem weylTwo_conj_sylowX
     {r r' : ℕ} (h : (r, r') ∈ weylTwoPairs) (c : K) :
     weylTwo K * sylowX K r c * (weylTwo K)⁻¹ = sylowX K r' c := by
   obtain ⟨⟨h1, h2⟩, hw⟩ := weylTwoPairs_check _ h
-  rw [sylowX, sylowX, canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _
+  rw [sylowX, sylowX, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _
     (sylowRoot_pos h1 h2).1, fixedOrbitElement_smul]
   exact congrArg (fun α => pinnedX F4.tag K α c) hw
 
@@ -70,14 +67,14 @@ theorem weylOne_conj_pair
     (h₂ : (r₂, r₂') ∈ weylOnePairs) (c d : K) :
     weylOne K * (sylowX K r₁ c * sylowX K r₂ d) * (weylOne K)⁻¹ =
       sylowX K r₁' c * sylowX K r₂' d := by
-  rw [weyl_conj_mul, weylOne_conj_sylowX h₁, weylOne_conj_sylowX h₂]
+  rw [aux_conj_mul, weylOne_conj_sylowX h₁, weylOne_conj_sylowX h₂]
 
 theorem weylTwo_conj_pair
     {r₁ r₁' r₂ r₂' : ℕ} (h₁ : (r₁, r₁') ∈ weylTwoPairs)
     (h₂ : (r₂, r₂') ∈ weylTwoPairs) (c d : K) :
     weylTwo K * (sylowX K r₁ c * sylowX K r₂ d) * (weylTwo K)⁻¹ =
       sylowX K r₁' c * sylowX K r₂' d := by
-  rw [weyl_conj_mul, weylTwo_conj_sylowX h₁, weylTwo_conj_sylowX h₂]
+  rw [aux_conj_mul, weylTwo_conj_sylowX h₁, weylTwo_conj_sylowX h₂]
 
 omit [CharP K F4.prime] in
 theorem sylowB_zero_left (c : K) :
@@ -165,7 +162,7 @@ theorem fusion_word :
     rw [sylowB_zero_left, sylowH_zero_left, largeReeSigma_one]
   have hy1 : weylOne K * (sylowX K 28 1 * sylowX K 30 1 * (sylowX K 44 1 * sylowX K 47 1)) *
       (weylOne K)⁻¹ = sylowX K 36 1 * sylowX K 39 1 * (sylowX K 43 1 * sylowX K 46 1) := by
-    rw [weyl_conj_mul, weylOne_conj_pair (r₁ := 28) (r₁' := 36) (r₂ := 30) (r₂' := 39)
+    rw [aux_conj_mul, weylOne_conj_pair (r₁ := 28) (r₁' := 36) (r₂ := 30) (r₂' := 39)
       (by decide) (by decide),
       weylOne_conj_pair (r₁ := 44) (r₁' := 43) (r₂ := 47) (r₂' := 46) (by decide) (by decide)]
   have hA : sylowA m K (1 : K) = sylowX K 24 1 * sylowX K 33 1 := by
@@ -188,7 +185,7 @@ theorem fusion_word :
     exact h
   have hy4 : weylTwo K * (sylowX K 36 1 * sylowX K 38 1 * sylowX K 39 1 * sylowX K 42 1) *
       (weylTwo K)⁻¹ = sylowX K 43 1 * sylowX K 41 1 * sylowX K 46 1 * sylowX K 45 1 := by
-    rw [weyl_conj_mul, weyl_conj_mul, weyl_conj_mul,
+    rw [aux_conj_mul, aux_conj_mul, aux_conj_mul,
       weylTwo_conj_sylowX (r := 36) (r' := 43) (by decide),
       weylTwo_conj_sylowX (r := 38) (r' := 41) (by decide),
       weylTwo_conj_sylowX (r := 39) (r' := 46) (by decide),
@@ -217,3 +214,56 @@ theorem fusion_word :
 end Fusion
 
 end CFSG.LieType.Ree.LargeReeInvolution
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZRF.LeviRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+omit [Finite K] in
+public theorem largeReeA1Hom_WSL_eq : largeReeA1Hom K a WSL = weylOne K := by
+  change largeReeA1Hom K a WSL =
+    canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement ⟨0, by decide⟩)
+  rw [largeReeA1Hom_WSL, canonicalRep_F4_fixedOrbitElement_zero]
+
+end CFSG.RankThree.PartOne.SEITZRF.LeviRat
+
+namespace CFSG.RankThree.PartOne.SEITZ12
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime]
+
+public theorem _root_.CFSG.RankThree.PartOne.SEITZ12.phi4gen_weylTwo_mem : weylTwo K ∈ rankOneGroupTwo K m :=
+  Subgroup.subset_closure (Or.inr rfl)
+
+end CFSG.RankThree.PartOne.SEITZ12
+
+namespace CFSG.RankThree.PartOne.SEITZRF.FusTwo
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Chevalley.RootOps (orbitCertRoot)
+variable {K : Type} [Field K] [CharP K F4.prime] {a : ℕ}
+
+omit [CharP K F4.prime] in
+public theorem centralZ_one_eq_sylowVec : centralZ K a 1 = sylowVec a K (Pi.single 8 1) := by
+  rw [← sylowH_zero_eq_centralZ]
+  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowJ, sylowK, sylowL, sylowX,
+    largeReeSigma_zero, pinnedX_zero]
+
+end CFSG.RankThree.PartOne.SEITZRF.FusTwo

@@ -40,13 +40,6 @@ public section
 
 namespace CFSG.StandardType.FrameRoute.FS81
 
-private theorem q2cN7fr_normalizer_inf_sylow_sup_eq_top {H : Type*} [Group H] [Finite H]
-    (S : Sylow 2 H) (K : Subgroup H) [K.Normal] :
-    Subgroup.normalizer (((S : Subgroup H) ⊓ K : Subgroup H) : Set H) ⊔ K = ⊤ := by
-  have h := Sylow.normalizer_sup_eq_top
-    (CFSG.QuasiDihedralFusion.sylowInfNormal S K)
-  rwa [CFSG.QuasiDihedralFusion.sylowInfNormal_coe, Subgroup.subgroupOf_map_subtype] at h
-
 theorem exists_mul_normalizer_inf_sylow {X : Type} [Group X] [Finite X] {N C S₀ : Subgroup X}
     (hCN : C ≤ N) (hC : ∀ n ∈ N, ∀ c ∈ C, n * c * n⁻¹ ∈ C) (hSN : S₀ ≤ N) (hS : IsPGroup 2 S₀)
     (hidx : Nat.Coprime 2 (S₀.subgroupOf N).index) :
@@ -65,7 +58,7 @@ theorem exists_mul_normalizer_inf_sylow {X : Type} [Group X] [Finite X] {N C S�
     rw [hScoe]
     ext x
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-  have hFr := q2cN7fr_normalizer_inf_sylow_sup_eq_top S (C.subgroupOf N)
+  have hFr := Assembly.Dichotomy.CentralizerContainment.normalizer_sylow_inf_sup_eq_top S (C.subgroupOf N)
   rw [hSK, sup_comm] at hFr
   intro n hn
   have hx : (⟨n, hn⟩ : ↥N) ∈ C.subgroupOf N ⊔

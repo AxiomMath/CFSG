@@ -13,7 +13,7 @@ open scoped Pointwise
 
 theorem card_M23g (a : Fin 24) : Nat.card ↥(M23g a) = 10200960 := by
   obtain ⟨b, hb⟩ := exists_ne a
-  obtain ⟨τ, hτ, hτ0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hb.symm
+  obtain ⟨τ, hτ, hτ0, -⟩ := Monster.Schur.autPerm_maps_two' a b hb.symm
   have hmap : mog23.map (MulAut.conj τ).toMonoidHom = M23g a := by
     refine map_conj_eq_of_iff τ hτ mog23 (M23g a) (fun x => x a = a) (fun h => h 0 = 0)
       (fun x => mem_M23g_iff a x) (fun h => ?_) (fun h => ?_)

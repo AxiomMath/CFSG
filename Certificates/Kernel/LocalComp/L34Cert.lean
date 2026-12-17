@@ -9,7 +9,6 @@ public import Certificates.Kernel.LocalComp.L34SChk
 public import CFSG.Certificates.Kernel.PermToolSound
 public import CFSG.Certificates.Kernel.L34KSound
 import Certificates.Kernel.Sporadic.ON.Gen
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeAutKSound
 public import CFSG.Certificates.Kernel.L34KBSound
 import Certificates.Kernel.LocalComp.L34RBase
@@ -67,7 +66,7 @@ theorem rbGen {k : Nat} (hk : k < 6) :
   have h := kHeadR
   unfold CFSG.KC.L34K.headK at h
   exact (CFSG.KS.Raw.BaseEq.groupN (NS := 1) (CH := 42) rbBinds L34RB.C.head L34RB.C.hl
-    (by norm_num) L34RB.C.hs).2.1 _ (CFSG.KS.Raw.Orb.allN_iff.1 (andT (andT h).2).1 k hk)
+    (by norm_num) L34RB.C.hs).2.1 _ (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KC.Co1LeafP.lp_andB (CFSG.KC.Co1LeafP.lp_andB h).2).1 k hk)
     (allN_spec rbSiftK k hk)
 
 theorem rbBase_mem {t : Nat} (ht : t < 5) : pg 6 (mask 6) L34RB.C.BP t ∈ L34R.B := by
@@ -113,9 +112,9 @@ theorem cnRP {j : Nat} (hj : j < 4) : canonK 42 6 (mask 6) (42 * 6) (RP j) = tru
 theorem kRs : RP 0 = pcomp 42 6 (mask 6) (pcomp 42 6 (mask 6) (pcomp 42 6 (mask 6) (L34R.G 0)
       (L34R.G 0)) (L34R.G 1)) (L34R.G 0) ∧ RP 1 = L34R.G 4 ∧ RP 2 = L34R.G 5 ∧
     RP 3 = pcomp 42 6 (mask 6) (L34R.G 4) (L34R.G 5) := by
-  obtain ⟨h0, h⟩ := andT kR
-  obtain ⟨h1, h⟩ := andT h
-  obtain ⟨h2, h3⟩ := andT h
+  obtain ⟨h0, h⟩ := CFSG.KC.Co1LeafP.lp_andB kR
+  obtain ⟨h1, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h2, h3⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2,
     Nat.eq_of_beq_eq_true h3⟩
 
@@ -127,7 +126,7 @@ theorem e6 : g₆T = unpack 42 6 (L34R.G 5) := g_eq (k := 5) (by decide)
 theorem r1_eq : r₁T () = unpack 42 6 (RP 0) := by
   rw [kRs.1]
   unfold r₁T
-  rw [e1, e2, comp_eq, comp_eq, comp_eq, compA_unpack (cnG (by decide)) (cnG (by decide)),
+  rw [e1, e2, CFSG.KC.SuzCentreK.comp_eq_compA, CFSG.KC.SuzCentreK.comp_eq_compA, CFSG.KC.SuzCentreK.comp_eq_compA, compA_unpack (cnG (by decide)) (cnG (by decide)),
     compA_unpack (canonK_pcomp (cnG (by decide)) (cnG (by decide))) (cnG (by decide)),
     compA_unpack (canonK_pcomp (canonK_pcomp (cnG (by decide)) (cnG (by decide)))
       (cnG (by decide))) (cnG (by decide))]
@@ -139,7 +138,7 @@ theorem r3_eq : r₃T = unpack 42 6 (RP 2) := by rw [kRs.2.2.1, r₃T, e6]
 theorem r4_eq : r₄T () = unpack 42 6 (RP 3) := by
   rw [kRs.2.2.2]
   unfold r₄T
-  rw [e5, e6, comp_eq, compA_unpack (cnG (by decide)) (cnG (by decide))]
+  rw [e5, e6, CFSG.KC.SuzCentreK.comp_eq_compA, compA_unpack (cnG (by decide)) (cnG (by decide))]
 
 theorem hrs : (rTabs ()).size = 4 ∧ ∀ j < 4, (rTabs ())[j]! = unpack 42 6 (RP j) ∧
     canonK 42 6 (mask 6) (42 * 6) (RP j) = true := by
@@ -241,8 +240,8 @@ theorem der3 : derivedOK 42 DD2.1 (DD2.1.map (invTab 42))
 
 theorem notIns : notInK 20160 L34S.T (RP 1) = true ∧ notInK 20160 L34S.T (RP 2) = true ∧
     notInK 20160 L34S.T (RP 3) = true := by
-  obtain ⟨h1, h⟩ := andT kNotIn
-  exact ⟨h1, andT h⟩
+  obtain ⟨h1, h⟩ := CFSG.KC.Co1LeafP.lp_andB kNotIn
+  exact ⟨h1, CFSG.KC.Co1LeafP.lp_andB h⟩
 
 theorem certificate_true : certificate 20160 241920 1963 = true := by
   simp only [certificate, Bool.and_eq_true, beq_iff_eq, and_assoc]
@@ -292,3 +291,16 @@ theorem certificate_true : certificate 20160 241920 1963 = true := by
 end CertificateChecks.KernelLC.L34Cert
 
 end
+
+namespace CertificateChecks.KernelLC.L34F946
+open CFSG.KS
+open CFSG.KS.Prim
+open CFSG.KC.L34K
+open CertificateChecks.KernelLC.L34Cert
+open CFSG.PSL3Four.Native
+set_option maxRecDepth 400000
+
+public theorem canonS {j : ℕ} (hj : j < 20160) : canonK 42 6 (mask 6) (42 * 6) (L34S.T j) = true :=
+  pinS.canon j hj
+
+end CertificateChecks.KernelLC.L34F946

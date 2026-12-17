@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.SamePrime
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -203,7 +204,7 @@ public theorem hkt_thompsonSubgroup_invariant_of_invariant_sylow
     section8_thompsonSubgroup_subgroupOf_characteristic (S : Subgroup Q)
   exact hkt_ambient_invariant_of_subgroupOf_characteristic φ (S : Subgroup Q)
     (thompsonSubgroup (G := Q) (S : Subgroup Q))
-    (section8_thompsonSubgroup_le (S : Subgroup Q)) hSφ
+    (thompsonSubgroup_le (S : Subgroup Q)) hSφ
 
 /-- `Z(S)`, viewed inside the ambient group, is invariant when `S` is invariant. -/
 public theorem hkt_centerIn_sylow_invariant_of_invariant_sylow
@@ -216,7 +217,7 @@ public theorem hkt_centerIn_sylow_invariant_of_invariant_sylow
   have hcenter_subgroupOf :
       (centerIn (G := Q) (S : Subgroup Q)).subgroupOf (S : Subgroup Q) =
         Subgroup.center (S : Subgroup Q) := by
-    rw [centerIn_eq_map_center_local]
+    rw [centerIn_eq_map_center]
     change ((Subgroup.center (S : Subgroup Q)).map (S : Subgroup Q).subtype).comap
         (S : Subgroup Q).subtype = Subgroup.center (S : Subgroup Q)
     exact Subgroup.comap_map_eq_self_of_injective
@@ -396,16 +397,6 @@ public theorem hkt_exists_invariant_sylow_of_same_prime_period
   exact hkt_exists_invariant_sylow_of_prime_period_not_dvd_sylow_card
     φ hprime hφpow (not_dvd_card_sylow (p := p) (G := Q))
 
-public theorem hkt_exists_prime_dvd_ne_of_not_prime_power {m p : ℕ}
-    (hm0 : m ≠ 0) (hm_not : ∀ n, m ≠ p ^ n) :
-    ∃ q, Nat.Prime q ∧ q ∣ m ∧ q ≠ p := by
-  by_contra! h
-  have h' : ∀ {d}, Nat.Prime d → d ∣ m → d = p := by
-    intro d hprime hdvd
-    exact h d hprime hdvd
-  apply hm_not (Nat.primeFactorsList m).length
-  exact Nat.eq_prime_pow_of_unique_prime_dvd hm0 h'
-
 /--
 The first choice in Huppert V.8.13 step 4: if the counterexample is not already
 a 2-group, then an odd prime divisor can be chosen, and the Sylow subgroup for
@@ -562,7 +553,7 @@ public theorem hkt_normalizer_thompsonSubgroup_ne_top_of_characteristically_simp
     IsPGroup.to_le
       (K := (S : Subgroup Q))
       S.isPGroup
-      (section8_thompsonSubgroup_le (S : Subgroup Q))
+      (thompsonSubgroup_le (S : Subgroup Q))
   have hJ_le_pCore :
       thompsonSubgroup (G := Q) (S : Subgroup Q) ≤ pCore q Q :=
     le_sSup ⟨hJ_normal, hJ_p⟩

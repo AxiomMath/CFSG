@@ -50,12 +50,12 @@ public theorem firstCase_klein_restrictionSeven_normalizer_intersection
       (MulAut.conj g).bijective
   have hVne : twoCoreOf c.Hhat ≠ ⊥ := by
     intro hbot
-    have hfour := (firstCase_klein_V_klein c hklein).card_four
+    have hfour := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     rw [hbot] at hfour
     simp at hfour
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
   have hnormMap :
       conjugateSubgroup (Subgroup.normalizer (X : Set G)) g = c.Hhat := by
     rw [hmapN, hXgU, hNormU]

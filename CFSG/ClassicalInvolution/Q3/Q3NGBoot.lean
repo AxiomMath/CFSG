@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3PStage
 public import CFSG.ClassicalInvolution.Q3.Stage2
 import CFSG.ClassicalInvolution.Q3.Q3TSetup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -82,7 +84,7 @@ theorem stage2_of_classTriple3 (hKG1 : LieLocallyTwoBalanced3) (hM11 : M11Locall
     localOddCentralizer3_of_lieSystem lieSystemOddCentralizer3_proved hIH
   have hnc : ∀ b : G, b ≠ 1 → b ∉ Subgroup.center G := fun b hb1 hbc =>
     not_subset_center_of_ne_one hS.nonabelian hb1 (Set.singleton_subset_iff.mpr hbc)
-  exact stage2_of_exactTriple3_of_model ModelFacts.modelClauseZero m11Facts hKG1 hM11
+  exact stage2_of_exactTriple3_of_model ModelFacts.modelClauseZero MilestoneAssembly.m11Facts hKG1 hM11
     (componentClassificationOddCore_eq_bot_of_simple hS.nonabelian) hΩ hIH hO T.exact T.ind
     T.mem₁ T.mem₂ T.mem₃ T.cls₁ T.cls₂ T.cls₃ (fun b _ hb1 => hnc b hb1)
     (hMF1 G K z hS K₁ K₂ K₃ z₁ z₂ z₃ T) (omegaConnected_range_conjSub hS.delta)

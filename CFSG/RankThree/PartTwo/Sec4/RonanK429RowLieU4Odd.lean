@@ -5,6 +5,14 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieU4OddDiag
 import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofU4Inner
 import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofE27
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,7 +35,7 @@ theorem u4OddInner429 : U4OddInner429 := by
   have hn1 : 1 ≤ n := hn.pos
   obtain ⟨x, rfl⟩ := hin
   have hZ : Subgroup.center S = ⊥ :=
-    center_eq_bot_of_mulEquiv eS (Sec4.RonanK432.center_projSU_four_two_eq_bot hn1)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eS (Sec4.RonanK432.center_projSU_four_two_eq_bot hn1)
   have hx3 : x ^ 3 = 1 := by
     have h1 : MulAut.conj (x ^ 3) = 1 := by rw [map_pow]; exact hσ3
     have hc : x ^ 3 ∈ Subgroup.center S := by
@@ -56,7 +64,7 @@ theorem u4OddInner429 : U4OddInner429 := by
     have : Nontrivial (K ⧸ CFSG.pCore 2 K) := by
       refine ⟨⟨QuotientGroup.mk (⟨k₀, hEK hk₀E⟩ : K), 1, fun h => ?_⟩⟩
       rw [QuotientGroup.eq_one_iff] at h
-      exact hk₀1 (congrArg Subtype.val (eq_one_of_isPGroup_two_of_pow_three CFSG.pCore_isPGroup h
+      exact hk₀1 (congrArg Subtype.val (S4Free.eq_one_of_pow_three CFSG.pCore_isPGroup h
         (Subtype.ext (by simpa using hk₀3))))
     exact noCommNormalPair3_of_simple (isSimpleGroup_of_isType429 htype)
   have hxE : ∀ a ∈ E, ∀ i : ℤ, a * x ^ i = x ^ i * a := fun a ha i =>
@@ -100,7 +108,7 @@ theorem u4OddInner429 : U4OddInner429 := by
   set Lf := GaloisField 2 (2 * n) with hLf
   have hU : UnitaryFieldData 2 n Lf := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have := hU.finite
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   obtain ⟨ψ, hψ⟩ := exists_diag_iso_le_of_iso hU Nat.prime_three h3
     ((Res417Six.unitarySUEquivProjSU hn1).trans eS.symm) F hFexp hFcomm
   have hFT : ∀ y ∈ F, ((ψ.symm y : unitarySU 2 n Lf 4) : GL (Fin 4) Lf) ∈ torusSU 3 4 Lf :=
@@ -113,9 +121,9 @@ theorem u4OddInner429 : U4OddInner429 := by
     rw [← ψ.apply_symm_apply x, h1, map_one]
   have hdvd : 3 ∣ Nat.card Lf - 1 := by
     rw [hU.card]
-    have h4 := Res419Two.three_dvd_two_pow_sq_sub_one n
+    have h4 := three_dvd_sq_sub_one n
     rwa [← pow_mul, mul_comm] at h4
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   obtain ⟨π, ω, hω3, hω1, hnf⟩ := Item419Res3.exists_perm_normal_form hζ hv3 hvp hv1
   have hω2 : ω ≠ ω⁻¹ := by
     intro hh

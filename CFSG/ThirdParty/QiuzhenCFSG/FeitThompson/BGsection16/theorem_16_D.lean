@@ -28,7 +28,7 @@ public theorem CFSG.theorem_16_D
     section16_mf_to_section15 (G := G) hMF
   refine ⟨section16_fusion_in_msigma (G := G) hM hMF15, ?_, ?_⟩
   · intro g hg
-    exact ⟨section16_msigma_inf_conjBy_eq (G := G) hM g,
+    exact ⟨CFSG.section11_msigma_inf_conjBy_eq (G := G) hM g,
       section16_msigma_inf_conjBy_cyclic (G := G) hM g hg⟩
   · intro x hx hxne
     refine ⟨section14R x, section16_theoremDComplement (G := G) hM hx hxne, ?_⟩

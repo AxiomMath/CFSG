@@ -32,14 +32,10 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.WreathQuotient
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.A3Structure312Iso
 import CFSG.Quasithin.Background.A3Structure313SL2
@@ -47,12 +43,13 @@ import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M24
 import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 import CFSG.Sporadic.Th.Max3.Data
 import CFSG.Timmesfeld.Transvection.Statement
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

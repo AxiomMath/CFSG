@@ -88,7 +88,7 @@ theorem false_of_invariant_six [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hcard : N
     refine eq_bot_of_card_le hcard hirr (closure_invariant L hT₂) ?_
     calc Nat.card (Subgroup.closure T₂) ≤ Nat.card (Subgroup.closure (U : Set V)) :=
           Subgroup.card_le_of_le hE_le
-      _ ≤ 2 ^ U.card := card_closure_le hV U
+      _ ≤ 2 ^ U.card := AppendixH.H11.card_closure_finset_le hV U
       _ ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) hUcard
       _ = 16 := by norm_num
   have hmem : w₀ * w₁ ∈ Subgroup.closure T₂ := Subgroup.subset_closure ⟨w₀, hw₀, w₁, hw₁T, rfl⟩

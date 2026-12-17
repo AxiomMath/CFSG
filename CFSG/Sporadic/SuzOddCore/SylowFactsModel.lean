@@ -1,9 +1,11 @@
 module
 
-public import Certificates.Certificate1379101
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SZGammaThree
 public import CFSG.Sporadic.Schreier.TitsBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzFacts
+import Certificates.Kernel.Sporadic.OddCore.Suz1379101F
+import Certificates.Kernel.Sporadic.OddCore.Suz1379101L
+public import Certificates.Data.SuzSylowFacts
 
 public noncomputable section
 
@@ -78,29 +80,27 @@ theorem rep_commA {u v : Array ℕ} {x y : Equiv.Perm (Fin 1782)}
 
 theorem rWordOK_spec (h : rWordOK () = true) :
     ∀ i < 4, lettersOK 3 (rWords[i]!) = true ∧ lettersOK 2 (rWords[i]!) = true := by
-  simpa only [rWordOK, allBelow_eq_true, Bool.and_eq_true] using h
+  simpa only [rWordOK, KS.BfsReplay.allBelow_iff, Bool.and_eq_true] using h
 
 theorem g2WordOK_spec (h : g2WordOK () = true) :
     ∀ j < 7, lettersOK 3 (g2uWords[j]!) = true ∧ lettersOK 3 (g2vWords[j]!) = true := by
-  simpa only [g2WordOK, allBelow_eq_true, Bool.and_eq_true] using h
+  simpa only [g2WordOK, KS.BfsReplay.allBelow_iff, Bool.and_eq_true] using h
 
 theorem g3WordOK_spec (h : g3WordOK () = true) :
     ∀ k < 5, lettersOK 3 (g3uWords[k]!) = true ∧ lettersOK 3 (g3vWords[k]!) = true := by
-  simpa only [g3WordOK, allBelow_eq_true, Bool.and_eq_true] using h
+  simpa only [g3WordOK, KS.BfsReplay.allBelow_iff, Bool.and_eq_true] using h
 
 theorem qWordOK_spec (h : qWordOK () = true) :
     ∀ i < 3, lettersOK 3 (suzQWords[i]!) = true := by
-  simpa only [qWordOK, allBelow_eq_true] using h
+  simpa only [qWordOK, KS.BfsReplay.allBelow_iff] using h
 
 theorem cWordOK_spec (h : cWordOK () = true) :
     ∀ i < 6, lettersOK 3 (cWords[i]!) = true ∧ lettersOK 2 (cWords[i]!) = true := by
-  simpa only [cWordOK, allBelow_eq_true, Bool.and_eq_true] using h
+  simpa only [cWordOK, KS.BfsReplay.allBelow_iff, Bool.and_eq_true] using h
 
 theorem wWordOK_spec (h : wWordOK () = true) :
     lettersOK 10 waWord = true ∧ lettersOK 10 wbWord = true := by
   simpa only [wWordOK, Bool.and_eq_true] using h
-
-theorem rArrs_size : (rArrs ()).size = 4 := by simp only [rArrs, Array.size_ofFn]
 
 theorem qArrs_size : (qArrs ()).size = 3 := by simp only [qArrs, Array.size_ofFn]
 
@@ -211,7 +211,7 @@ theorem rep_n3Arrs (k : ℕ) (hk : k < 5)
 theorem rCheck_spec {rA : Array (Array Nat)} {eR : Enum} (h : rCheck rA eR = true) :
     (∀ i < 4, permOK 1782 rA[i]! = true) ∧ enumOK 1782 rA eR = true ∧
       eR.tabs.size = 8192 := by
-  simp only [rCheck, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  simp only [rCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   exact h
 
 theorem n2Check_spec {rA rI g2u g2v g2 : Array (Array Nat)} {eR : Enum}
@@ -224,7 +224,7 @@ theorem n2Check_spec {rA rI g2u g2v g2 : Array (Array Nat)} {eR : Enum}
       normalOK 1782 e2.tabs rA rI g2 = true ∧
       (∀ i < 4, ∀ j < 4,
         found (indexOf e2.tabs) e2.tabs (commA rA[i]! rA[j]!) = true) := by
-  simp only [n2Check, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  simp only [n2Check, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   exact h
 
 theorem n3Check_spec {rA rI g2 g3u g3v g3 : Array (Array Nat)} {eR e2 : Enum}
@@ -237,12 +237,12 @@ theorem n3Check_spec {rA rI g2 g3u g3v g3 : Array (Array Nat)} {eR e2 : Enum}
       normalOK 1782 e3.tabs rA rI g3 = true ∧
       (∀ i < 7, ∀ j < 4,
         found (indexOf e3.tabs) e3.tabs (commA g2[i]! rA[j]!) = true) := by
-  simp only [n3Check, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  simp only [n3Check, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   exact h
 
 theorem zCheck_spec {zT : Array (Array Nat)} (h : zCheck zT = true) :
     zT.size = 16 ∧ ∀ k < zT.size, comp 1782 zT[k]! zT[k]! = idTab 1782 := by
-  simp only [zCheck, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  simp only [zCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   exact h
 
 theorem qCheck_spec {rA qA cA : Array (Array Nat)} {eR : Enum}
@@ -257,7 +257,7 @@ theorem qCheck_spec {rA qA cA : Array (Array Nat)} {eR : Enum}
       (∀ k < eQ.tabs.size, comp 1782 eQ.tabs[k]! eQ.tabs[k]! = idTab 1782) ∧
       (∀ i < 6, permOK 1782 cA[i]! = true) ∧
       (∀ i < 6, ∀ j < 3, comp 1782 qA[j]! cA[i]! = comp 1782 cA[i]! qA[j]!) := by
-  simp only [qCheck, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  simp only [qCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   exact h
 
 theorem genCheck_spec {rA cA : Array (Array Nat)} {wA wB : List Int}
@@ -316,7 +316,7 @@ structure SuzModelFacts : Prop where
       ((tenArrs (rArrs ()) (cArrs ())).map (invCand 1782)) wbWord) b1Arr = true
 
 theorem suzModelFacts : SuzModelFacts := by
-  have h := Certificates.certificate1379101
+  have h := CertificateChecks.KernelSpor.S1379101.check1379101
   unfold sylowFactsCheck at h
   dsimp only at h
   simp only [Bool.and_eq_true] at h
@@ -399,7 +399,7 @@ theorem rEnumerates : Enumerates R0 (rEnum ()).tabs.toList := by
   refine enumerates_closure (A := rSet) (gens := rArrs ()) (E := rEnum ()) ?_ ?_
     suzModelFacts.rEnumOK
   · rintro g ⟨i, hi, rfl⟩
-    exact ⟨i, by simpa [rArrs_size] using hi, tabRep_rArrs i hi⟩
+    exact ⟨i, by simpa [CertificateChecks.KernelSpor.S1379101.rA_size] using hi, tabRep_rArrs i hi⟩
   · intro j hj
     exact ⟨rGen j, ⟨j, hj, rfl⟩, tabRep_rArrs j hj⟩
 
@@ -631,7 +631,7 @@ theorem zEnumerates : Enumerates Z (zTabs ()).toList := by
   have hp : ∀ (t : Tab) (g : Equiv.Perm (Fin 1782)), TabRep t g →
       (n3Commutes (n3Arrs ()) t = true ↔ g ∈ Subgroup.centralizer (n3Set : Set _)) := by
     intro t g ht
-    rw [n3Commutes, allBelow_eq_true]
+    rw [n3Commutes, KS.BfsReplay.allBelow_iff]
     constructor
     · intro h
       rw [Subgroup.mem_centralizer_iff]

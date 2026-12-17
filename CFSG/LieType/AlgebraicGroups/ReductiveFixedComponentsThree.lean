@@ -45,7 +45,6 @@ public import CFSG.ThirdParty.TauCeti.DiagonalizableCentralizerTangent
 public import TauCeti.Algebra.AlgebraicGroup.Tangent.FiniteType
 public import CFSG.Mathlib.LinearAlgebra.RootSystem.FoldedPairing
 public import CFSG.Mathlib.LinearAlgebra.RootSystem.AutOfRootPerm
-public import CFSG.LieType.AlgebraicGroups.AdjointWeightTransport
 public import CFSG.LieType.AlgebraicGroups.CentralTorusSolvable
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import TauCeti.Algebra.AlgebraicGroup.Connected.Generated
@@ -132,7 +131,7 @@ public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Basic
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.EssentialImage
 public import TauCeti.Algebra.AlgebraicGroup.FiniteType.CommHopfAlgCat
 public import TauCeti.Algebra.AlgebraicGroup.FiniteType.Product
-public import TauCeti.Algebra.AlgebraicGroup.Hopf.Conjugation
+public import TauCeti.Algebra.AlgebraicGroup.Hopf.Conjugation.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Hopf.Map
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Central.Basic
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Cotangent
@@ -272,7 +271,7 @@ theorem isCocomm_connectedCenter (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) 
         (TauCeti.HopfIdeal.reduction k
           (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj)))
   have hf' : Function.Surjective
-      (f : TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj →ₗc[k] connectedCenter M) :=
+      (f.toCoalgHom : TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj →ₗc[k] connectedCenter M) :=
     fun y => hf y
   exact TauCeti.Coalgebra.IsCocomm.of_surjective f hf'
 
@@ -408,7 +407,7 @@ theorem faithfullyFlat_multiplication
       (connectedCenter M) (derivedCoordinate M)).obj :=
     TauCeti.FiniteTypeCommHopfAlgCat.finiteType
       (TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct (connectedCenter M) (derivedCoordinate M))
-  exact CFSG.ThirdParty.TauCeti.CommHopfAlgCat.faithfullyFlat_of_dominant (multiplication M hM)
+  exact TauCeti.CommHopfAlgCat.faithfullyFlat_of_dominant (multiplication M hM)
     ((RingHom.denseRange_comap_iff_injective _).mpr (injective_multiplication M hM))
 
 theorem isIsogeny_multiplication

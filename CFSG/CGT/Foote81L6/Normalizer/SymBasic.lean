@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -65,13 +66,11 @@ theorem perm_mul_self_of_commute {n : ℕ} [NeZero n] (hn : n = 4 ∨ n = 5) :
   · exact perm_mul_self_of_commute_four
   · exact perm_mul_self_of_commute_five
 
-private theorem fin_zero_ne_one_four : (0 : Fin 4) ≠ 1 := by decide
-
 private theorem fin_zero_ne_one_five : (0 : Fin 5) ≠ 1 := by decide
 
 theorem fin_zero_ne_one_of {n : ℕ} [NeZero n] (hn : n = 4 ∨ n = 5) : (0 : Fin n) ≠ 1 := by
   rcases hn with rfl | rfl
-  · exact fin_zero_ne_one_four
+  · exact fin4_zero_ne_one
   · exact fin_zero_ne_one_five
 
 private theorem perm_swap_pair_four :

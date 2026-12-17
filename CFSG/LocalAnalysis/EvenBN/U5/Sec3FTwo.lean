@@ -178,8 +178,8 @@ theorem Yof_add_of_η_mul (d : Data G h) {m₁ m₂ m₃ : hypSU h 2 1} (h₁ : 
 theorem Hyp.comm_V_conj_r (hd : d.Hyp) {v v' : G} (hv : v ∈ d.V) (hv' : v' ∈ d.V) :
     v * (d.r * v' * d.r⁻¹) = (d.r * v' * d.r⁻¹) * v := by
   have := h.charP
-  have := finite_fixedField h
-  have := charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   set w := d.r * v' * d.r⁻¹ with hw
   have hvF : v ∈ d.F := d.V_le_F hv
   have hwF : w ∈ d.F := conj_mem_F d.r_mem_N₁ hv'
@@ -407,7 +407,7 @@ theorem Hyp.F_comm_of (hd : d.Hyp) (hVc : ∀ x ∈ d.V, ∀ y ∈ d.V, x * y = 
 theorem Hyp.isElementaryAbelian_F_of (hd : d.Hyp) (hVc : ∀ x ∈ d.V, ∀ y ∈ d.V, x * y = y * x)
     (hVsq : ∀ x ∈ d.V, x * x = 1) : CFSG.IsElementaryAbelian 2 d.F := by
   have hFc := hd.F_comm_of hVc
-  refine isElementaryAbelian_of_forall hFc fun x hx => ?_
+  refine GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hFc fun x hx => ?_
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨n, -, v, hv, rfl⟩ := hx

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart2
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupDescent
 public import CFSG.LieType.Chevalley.RootOps.RingComm
+import CFSG.Mathlib.Data.Int.Init
 
 @[expose] public section
 
@@ -19,12 +20,6 @@ def BC (f : R →+* S) (A : Module.End R (RootModule τ R))
   ∀ b : Label τ,
     Finsupp.mapRange f f.map_zero (A (Finsupp.single b 1)) = B (Finsupp.single b 1)
 
-theorem mapRange_smul_BC {τ : Tag} {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (r : R) (x : RootModule τ R) :
-    Finsupp.mapRange f f.map_zero (r • x) = f r • Finsupp.mapRange f f.map_zero x := by
-  ext a
-  simp
-
 namespace BC
 
 variable {f : R →+* S}
@@ -38,7 +33,7 @@ theorem apply {A : Module.End R (RootModule τ R)} {B : Module.End S (RootModule
     rw [map_add, Finsupp.mapRange_add (map_add f), hx, hy, Finsupp.mapRange_add (map_add f),
       map_add]
   | single b r =>
-    rw [← Finsupp.smul_single_one, map_smul, mapRange_smul_BC, h b, mapRange_smul_BC, map_smul]
+    rw [← Finsupp.smul_single_one, map_smul, LieType.Steinberg.Adjoint.mapRange_smul', h b, LieType.Steinberg.Adjoint.mapRange_smul', map_smul]
     simp
 
 theorem unique {A : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
@@ -67,7 +62,7 @@ theorem add {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootMo
 
 theorem smul {A : Module.End R (RootModule τ R)} {B : Module.End S (RootModule τ S)}
     (h : BC f A B) (r : R) : BC f (r • A) (f r • B) := fun b => by
-  rw [LinearMap.smul_apply, mapRange_smul_BC, h b, LinearMap.smul_apply]
+  rw [LinearMap.smul_apply, LieType.Steinberg.Adjoint.mapRange_smul', h b, LinearMap.smul_apply]
 
 theorem sum {ι : Type*} (s : Finset ι) {A : ι → Module.End R (RootModule τ R)}
     {B : ι → Module.End S (RootModule τ S)} (h : ∀ i ∈ s, BC f (A i) (B i)) :
@@ -276,34 +271,6 @@ open CFSG.StandardType.F4ExplicitPos.BaseChange
 namespace CFSG.StandardType.F4ExplicitPos.RootBaseChange
 variable {τ : Tag} {R S : Type} [Field R] [Field S]
 
-theorem sign_mul_sign_eq_local {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
-
-theorem exists_D_eq_word_no117
-    (F : RootOperatorFamily τ) (α : Root τ) :
-    ∃ (j : Fin τ.rank) (ε : ℤ) (w : List (Fin τ.rank)), (ε = 1 ∨ ε = -1) ∧
-      ∀ (R : Type) [CommRing R] (k : ℕ), F.D R α k = ((ε ^ k : ℤ) : R) •
-        ((((w.map fun i => weylElt τ R i 1).prod : (Module.End R (RootModule τ R))ˣ) :
-            Module.End R (RootModule τ R)) * xCoeff τ R j k *
-          (((w.map fun i => weylElt τ R i 1).prod⁻¹ : (Module.End R (RootModule τ R))ˣ) :
-            Module.End R (RootModule τ R))) := by
-  obtain ⟨v, hv⟩ := α
-  induction hv with
-  | basis j =>
-    refine ⟨j, 1, [], Or.inl rfl, fun R _ k => ?_⟩
-    rw [show (⟨Pi.single j 1, IsRoot.basis j⟩ : Root τ) = simpleRoot τ j from rfl, F.D_simple]
-    simp
-  | @reflect i v hv ih =>
-    obtain ⟨j, ε, w, hε, h⟩ := ih
-    refine ⟨j, F.sign i ⟨v, hv⟩ * ε, i :: w, sign_mul_sign_eq_local (F.sign_eq i _) hε,
-      fun R _ k => ?_⟩
-    have hs : (⟨reflect τ i v, IsRoot.reflect i hv⟩ : Root τ) = simple τ i • ⟨v, hv⟩ :=
-      Subtype.ext (simple_smul i v).symm
-    rw [hs, F.D_simple_smul, h R k, mul_smul_comm, smul_mul_assoc, smul_smul, ← weylElt_inv,
-      List.map_cons, List.prod_cons, mul_inv_rev, mul_pow, Int.cast_mul]
-    simp only [Units.val_mul, mul_assoc]
-
 theorem BC_weylElt
     (f : R →+* S) (i : Fin τ.rank) (t : Rˣ) :
     BC f (weylElt τ R i t : Module.End R (RootModule τ R))
@@ -361,7 +328,7 @@ theorem BC_units_inv (f : R →+* S)
 theorem BC_D
     (f : R →+* S) (F : RootOperatorFamily τ) (α : Root τ) (k : ℕ) :
     BC f (F.D R α k) (F.D S α k) := by
-  obtain ⟨j, ε, w, hε, hD⟩ := exists_D_eq_word_no117 F α
+  obtain ⟨j, ε, w, hε, hD⟩ := RootOperatorFamily'.exists_D_eq_word F α
   have hWord : BC f
       ((((w.map fun i => weylElt τ R i 1).prod : (Module.End R (RootModule τ R))ˣ) :
           Module.End R (RootModule τ R)) * xCoeff τ R j k *
@@ -440,29 +407,15 @@ theorem map_j_xPar
   · rw [show xPar F γ c = 1 by classical exact dite_eq_right h,
         show xPar F γ (f c) = 1 by classical exact dite_eq_right h, map_one]
 
-theorem rootGroup_of_isRoot_no117
-    {F : RootOperatorFamily τ} {K : Type} [Field K]
-    {γ : Fin τ.rank → ℤ} (h : IsRoot τ γ) :
-    rootGroup F K γ = F.rootSubgroup K ⟨γ, h⟩ := by
-  classical
-  exact dite_eq_left h
-
-theorem rootGroup_of_not_isRoot_no117
-    {F : RootOperatorFamily τ} {K : Type} [Field K]
-    {γ : Fin τ.rank → ℤ} (h : ¬IsRoot τ γ) :
-    rootGroup F K γ = ⊥ := by
-  classical
-  exact dite_eq_right h
-
 theorem map_j_rootGroup_le
     (f : R →+* S) (F : RootOperatorFamily τ) (γ : Fin τ.rank → ℤ) :
     (rootGroup F R γ).map (j f) ≤ rootGroup F S γ := by
   by_cases h : IsRoot τ γ
-  · rw [rootGroup_of_isRoot_no117 (F := F) (K := R) h,
-        rootGroup_of_isRoot_no117 (F := F) (K := S) h]
+  · rw [LieType.Steinberg.Adjoint.rootGroup_of_isRoot (F := F) (K := R) h,
+        LieType.Steinberg.Adjoint.rootGroup_of_isRoot (F := F) (K := S) h]
     exact map_j_rootSubgroup_le f F ⟨γ, h⟩
-  · rw [rootGroup_of_not_isRoot_no117 (F := F) (K := R) h,
-        rootGroup_of_not_isRoot_no117 (F := F) (K := S) h]
+  · rw [LieType.Steinberg.Adjoint.rootGroup_of_not_isRoot (F := F) (K := R) h,
+        LieType.Steinberg.Adjoint.rootGroup_of_not_isRoot (F := F) (K := S) h]
     simp
 
 theorem map_j_rootGroup_eq_of_surjective
@@ -470,11 +423,11 @@ theorem map_j_rootGroup_eq_of_surjective
     (F : RootOperatorFamily τ) (γ : Fin τ.rank → ℤ) :
     (rootGroup F R γ).map (j f) = rootGroup F S γ := by
   by_cases h : IsRoot τ γ
-  · rw [rootGroup_of_isRoot_no117 (F := F) (K := R) h,
-        rootGroup_of_isRoot_no117 (F := F) (K := S) h]
+  · rw [LieType.Steinberg.Adjoint.rootGroup_of_isRoot (F := F) (K := R) h,
+        LieType.Steinberg.Adjoint.rootGroup_of_isRoot (F := F) (K := S) h]
     exact map_j_rootSubgroup_eq_of_surjective f hf F ⟨γ, h⟩
-  · rw [rootGroup_of_not_isRoot_no117 (F := F) (K := R) h,
-        rootGroup_of_not_isRoot_no117 (F := F) (K := S) h]
+  · rw [LieType.Steinberg.Adjoint.rootGroup_of_not_isRoot (F := F) (K := R) h,
+        LieType.Steinberg.Adjoint.rootGroup_of_not_isRoot (F := F) (K := S) h]
     simp
 
 section F4
@@ -522,19 +475,13 @@ namespace CFSG.StandardType.F4ExplicitPos.Check68
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.RootOps
 
-theorem f4_repsCheck_without68 : repsCheck .F4 f4Reps = true := by
-  decide +kernel
-
-theorem f4_coverCheck_without68 : coverCheck .F4 f4Reps f4Cover = true := by
-  decide +kernel
-
 theorem f4_commContained_without68
     (K : Type) [Field K]
     (i : Fin Tag.F4.rank) (β : Root Tag.F4) (hβ : 0 < height β.1)
     (hne : β ≠ simpleRoot Tag.F4 i) :
     (rootOperatorFamily Tag.F4).CommContained K (simpleRoot Tag.F4 i) β :=
   commContained_of_checks K dataChecks_F4.valid dataChecks_F4.tab
-    f4_repsCheck_without68 f4_coverCheck_without68 i β hβ hne
+    CertificateChecks.Batch68.f4_repsCheck CertificateChecks.Batch68.f4_coverCheck i β hβ hne
 
 noncomputable def f4RootSubgroups
     (K : Type) [Field K] :

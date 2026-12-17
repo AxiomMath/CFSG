@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Coprime
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityPair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,7 +69,7 @@ theorem IsOptimalRelPair.not_dvd_card_invariantTwoJoinIn_normalizer (hS : Settin
       hdvd.trans (Subgroup.card_dvd_of_le (invariantTwoJoinIn_mono inf_le_right))⟩
   have hNA2 : IsPGroup 2 (A ⊓ normalizer (V : Set G) : Subgroup G) := hA.2.1.to_inf_left
   have hDNA : D ≤ normalizer ((A ⊓ normalizer (V : Set G) : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf D A _ hA.2.2.1 (hDV.trans le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le D A _ hA.2.2.1 (hDV.trans le_normalizer)
   have hNAle : (A ⊓ normalizer (V : Set G) : Subgroup G) ≤ H' ⊓ M :=
     le_inf (inf_le_right.trans hY) (inf_le_left.trans hA.1)
   obtain ⟨V', hNAV', hV'⟩ := exists_invariantTwoMaximalWithin_containing D (H' ⊓ M)
@@ -80,7 +83,7 @@ theorem IsOptimalRelPair.not_dvd_card_invariantTwoJoinIn_normalizer (hS : Settin
     exact (Subgroup.card_le_of_le hNAV').trans hcard
   have hVAeq : V = A := by
     by_contra hne
-    exact (pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two A V hA.2.1
+    exact (pgroup_normalizer_strict_growth 2 Nat.prime_two A V hA.2.1
       (lt_of_le_of_ne hVA hne)).ne' hNAeq
   have hP'H : P' ≤ H' ⊓ M := le_inf (by rw [← hVAeq] at hP'A; exact hP'A.trans hY) hP'M
   have hH'M : H' ≤ M := le_of_three_le_pRank_inf hD1 hp hM hcand.twoLocal (by

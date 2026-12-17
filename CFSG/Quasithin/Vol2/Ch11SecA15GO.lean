@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecANat
 public import CFSG.GH74.Uniqueness.SU.SU2Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -92,19 +93,6 @@ theorem dstar_pow_apply_coe (D : OnanData Z Y T V₁ C d) (k : ℕ) (v : ↥Z) :
     simp only [dstar, onanRho_apply_coe]
     group
 
-omit [Group G] in
-theorem exists_pow_of_mem_zpowers {H : Type*} [Group H] [Finite H] {x y : H}
-    (h : y ∈ Subgroup.zpowers x) : ∃ n : ℕ, x ^ n = y :=
-  (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr h)
-
-theorem pow_conj_eq_of_conj_eq {a : G} (h : d * a * d⁻¹ = a) (k : ℕ) :
-    d ^ k * a * (d ^ k)⁻¹ = a := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc d ^ (k + 1) * a * (d ^ (k + 1))⁻¹ = d ^ k * (d * a * d⁻¹) * (d ^ k)⁻¹ := by group
-      _ = a := by rw [h, ih]
-
 theorem conj_eq_iff (D : OnanData Z Y T V₁ C d) {z : G} (hz : z ∈ Z) :
     d * z * d⁻¹ = z ↔ z ∈ C := by
   constructor
@@ -120,7 +108,7 @@ theorem conj_eq_iff (D : OnanData Z Y T V₁ C d) {z : G} (hz : z ∈ Z) :
     obtain ⟨v, hv, w, hw, hvC, hwC, hvw⟩ := D.three
     obtain ⟨k, hk⟩ := D.trans a ha v hv haC' hvC
     obtain ⟨k', hk'⟩ := D.trans a ha w hw haC' hwC
-    rw [pow_conj_eq_of_conj_eq hda] at hk hk'
+    rw [conj_pow_eq_of_conj_eq hda] at hk hk'
     apply hvw
     have : v * w⁻¹ = (a * v⁻¹)⁻¹ * (a * w⁻¹) := by group
     rw [this]

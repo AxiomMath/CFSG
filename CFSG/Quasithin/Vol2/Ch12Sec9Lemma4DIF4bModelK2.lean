@@ -9,10 +9,6 @@ namespace CFSG.Quasithin.H13.C1294.Model
 
 open CFSG.Quasithin
 
-theorem le_pCore_of_normal {G : Type*} [Group G] {p : ℕ} {N : Subgroup G} (hN : N.Normal)
-    (hp : IsPGroup p N) : N ≤ CFSG.pCore p G :=
-  le_sSup (show N ∈ {K : Subgroup G | K.Normal ∧ IsPGroup p K} from ⟨hN, hp⟩)
-
 theorem pCoreOf_conj_mem {G : Type*} [Group G] (p : ℕ) (P : Subgroup G) (g : G)
     (hg : ∀ x ∈ P, g * x * g⁻¹ ∈ P) (hg' : ∀ x ∈ P, g⁻¹ * x * g ∈ P) :
     ∀ n ∈ CFSG.Open.pCoreOf p P, g * n * g⁻¹ ∈ CFSG.Open.pCoreOf p P := by
@@ -45,7 +41,7 @@ theorem pCoreOf_conj_mem {G : Type*} [Group G] (p : ℕ) (P : Subgroup G) (g : G
     exact Subgroup.mem_map_of_mem φ (hN.conj_mem n' hn' (ψ y))
   have hMp : IsPGroup p ((CFSG.pCore p P).map φ) :=
     (CFSG.pCore_isPGroup (p := p) (G := P)).of_equiv ((CFSG.pCore p P).equivMapOfInjective φ hφinj)
-  have hsub : (CFSG.pCore p P).map φ ≤ CFSG.pCore p P := le_pCore_of_normal hMnorm hMp
+  have hsub : (CFSG.pCore p P).map φ ≤ CFSG.pCore p P := SteinbergCC.le_pCore_of_normal_of_isPGroup hMnorm hMp
   rw [CFSG.Open.pCoreOf, Subgroup.mem_map]
   exact ⟨φ x, hsub (Subgroup.mem_map_of_mem φ hx), rfl⟩
 
@@ -186,7 +182,7 @@ theorem Kw_le_pCoreOf {Ω : Subgroup (VM ≃ₗ[ZMod 2] VM)} (hΩG : Ω ≤ GM)
   have hcard : Nat.card (Kw.subgroupOf (Hm ⊓ Ω)) = 2 ^ 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKP).toEquiv, Kw_card]; norm_num
   have hMp : IsPGroup 2 (Kw.subgroupOf (Hm ⊓ Ω)) := IsPGroup.of_card hcard
-  have hle : Kw.subgroupOf (Hm ⊓ Ω) ≤ CFSG.pCore 2 ↥(Hm ⊓ Ω) := le_pCore_of_normal hMnorm hMp
+  have hle : Kw.subgroupOf (Hm ⊓ Ω) ≤ CFSG.pCore 2 ↥(Hm ⊓ Ω) := SteinbergCC.le_pCore_of_normal_of_isPGroup hMnorm hMp
   intro γ hγ
   rw [CFSG.Open.pCoreOf, Subgroup.mem_map]
   exact ⟨⟨γ, hKP hγ⟩, hle (Subgroup.mem_subgroupOf.2 hγ), rfl⟩

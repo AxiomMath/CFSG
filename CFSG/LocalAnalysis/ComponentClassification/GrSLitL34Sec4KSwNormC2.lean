@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwNormC1
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNFour
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwNormB2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
 
 public section
 
@@ -37,20 +38,20 @@ theorem false_of_outer_conj [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b *
   have htM := hTM htT
   have haM := hTM haT
   have hKne : ∀ {y : G}, y ∈ M → y ∉ N → conjugate K y = conjugate K t :=
-    fun {y} hy hyK => (hr2 y hy).resolve_left fun e => hyK (mem_normalizer_of_conjugate_eq e)
+    fun {y} hy hyK => (hr2 y hy).resolve_left fun e => hyK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hsqN : ∀ y ∈ M, y * y ∈ N := by
     intro y hy
     by_cases hyK : y ∈ N
     · exact mul_mem hyK hyK
     · rcases hr2 (y * y) (mul_mem hy hy) with h1 | h1
-      · exact mem_normalizer_of_conjugate_eq h1
+      · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
       · exfalso
         apply hyK
-        apply mem_normalizer_of_conjugate_eq
+        apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         have h3 : conjugate (conjugate K y) y = conjugate K y := by
-          rw [conjugate_conjugate, h1, hKne hy hyK]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, hKne hy hyK]
         have h4 := congrArg (fun H => conjugate H y⁻¹) h3
-        simpa only [conjugate_conjugate, mul_inv_cancel_right, mul_inv_cancel, conjugate_one]
+        simpa only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_right, mul_inv_cancel, LiteratureLocal.conjugate_one']
           using h4
   have htt : t * t ∈ N := hsqN t htM
   have httM : t * t ∈ M := mul_mem htM htM
@@ -244,6 +245,6 @@ theorem false_of_outer_conj [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b *
     have h4 : χ ⟨a, haT⟩ = Fc a * Fc (a * t⁻¹) := hχ ⟨a, haT⟩
     rw [hFat, mul_one, h3] at h4
     exact hχa h4
-  · exact hres (HeSN.mem_twoResidualOf_top' hnab a)
+  · exact hres (TBLit.L34FU.mem_twoResidualOf_top hnab a)
 
 end CFSG.ComponentClassification.GrSLit.KSw

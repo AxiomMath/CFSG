@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -39,16 +43,11 @@ private theorem splitTorusTwo_injective : Function.Injective (splitTorusTwo K) :
   have h'' := diagHom_injective 2 h'
   simpa using congrFun h'' 0
 
-theorem card_statedSL_two_pow [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    Nat.card ↥(StatedSL 2 K) = 2 ^ n * (4 ^ n - 1) := by
-  rw [CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-    CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_two_pow hK]
-
 theorem isCyclic_isPGroup_three_statedSL_two_even [Finite K] {n : ℕ} (hn : Even n)
     (hK : Nat.card K = 2 ^ n) {R : Subgroup ↥(StatedSL 2 K)} (hR : IsPGroup 3 R) :
     IsCyclic R := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_of_even hn
+  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_even hn
   set ψ := splitTorusTwo K
   set Z : Subgroup ↥(StatedSL 2 K) := ψ.range with hZdef
   have hZc : IsCyclic Z := isCyclic_of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
@@ -56,7 +55,7 @@ theorem isCyclic_isPGroup_three_statedSL_two_even [Finite K] {n : ℕ} (hn : Eve
     rw [hZdef, ← Nat.card_congr (MonoidHom.ofInjective splitTorusTwo_injective).toEquiv,
       card_units_eq, hK]
   have hG : Nat.card ↥(StatedSL 2 K) = Nat.card Z * (2 ^ n * (2 ^ n + 1)) := by
-    rw [card_statedSL_two_pow hK, hZ]
+    rw [SmithD321.card_statedSL_two hK, hZ]
     have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     have h4 : 4 ^ n = (2 ^ n) ^ 2 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
     rw [h4]
@@ -67,17 +66,11 @@ theorem isCyclic_isPGroup_three_statedSL_two_even [Finite K] {n : ℕ} (hn : Eve
     rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h3 with h | h <;> omega
   exact isCyclic_of_isPGroup_of_card_eq_mul hG hm hR
 
-theorem card_GL_two [Finite K] :
-    Nat.card (GL (Fin 2) K) = (Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K) := by
-  have := Fintype.ofFinite K
-  rw [Matrix.card_GL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-
 theorem isCyclic_isPGroup_three_statedSL_two_odd [Finite K] {n : ℕ} (hn : Odd n)
     (hK : Nat.card K = 2 ^ n) {R : Subgroup ↥(StatedSL 2 K)} (hR : IsPGroup 3 R) :
     IsCyclic R := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hq : 2 ^ n % 3 = 2 := two_pow_mod_three_of_odd hn
+  have hq : 2 ^ n % 3 = 2 := two_pow_mod_three_odd hn
   obtain ⟨Z, hZc, hZ⟩ := exists_isCyclic_card_GL K 2
   have hG : Nat.card (GL (Fin 2) K) = Nat.card Z * (Nat.card K ^ 2 - Nat.card K) := by
     rw [card_GL_two, hZ]
@@ -112,7 +105,7 @@ theorem noElemNine_statedProj_statedSL_two [Finite K] {n : ℕ} (hK : Nat.card K
     CFSG.Quasithin.F134.NoElemNine (StatedProj (StatedSL 2 K)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine CFSG.Quasithin.F134.noElemNine_of_isCyclic fun Q hQ => ?_
-  exact CFSG.Quasithin.F134.isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
+  exact isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
     (fun S => isCyclic_isPGroup_three_statedSL_two hK S.isPGroup) Q hQ
 
 end SLTwo

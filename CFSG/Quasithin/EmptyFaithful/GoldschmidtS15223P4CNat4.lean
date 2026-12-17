@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CNat4B
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtN204QCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,13 +34,13 @@ theorem pCore_sl_four : CFSG.Open.pCore 2 (SLt 4) = ⊥ := by
       exact ⟨k, congrArg Subtype.val hk⟩
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hnt : Nontrivial ↥(Subgroup.center (SLt 4)) := h2.center_nontrivial
-    rw [CFSG.QuasithinUnique.Bridge.center_sl_zmod2 4] at hnt
+    rw [center_sl_zmodTwo_eq_bot 4] at hnt
     exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt rfl
 
 theorem nonempty_oTwoQuot_sl_four :
     Nonempty (oTwoQuot (SLt 4) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 4) (ZMod 2)) :=
   ⟨((QuotientGroup.quotientMulEquivOfEq pCore_sl_four).trans QuotientGroup.quotientBot).trans
-    ((QuotientGroup.quotientMulEquivOfEq (CFSG.QuasithinUnique.Bridge.center_sl_zmod2 4)).trans
+    ((QuotientGroup.quotientMulEquivOfEq (center_sl_zmodTwo_eq_bot 4)).trans
       QuotientGroup.quotientBot).symm⟩
 
 end Nat4

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem atlasClauses_J2 :
   have : Finite NativeSporadic.J2 := Finite.of_equiv _ nativeEquivP.symm.toEquiv
   refine atlasClauses_of_data AT_J2_Schreier.1 [240, 1920] ?_ (hbad_of_not_dvd _ (by decide))
   intro t ht
-  rw [card_centralizer_equiv nativeEquivP t, card_centralizer_subtype]
+  rw [card_centralizer_congr nativeEquivP t, card_centralizer_subgroup]
   have := j2_class_card (nativeEquivP t : Equiv.Perm (Fin 315)) (nativeEquivP t).2
     (by rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]; exact ht)
   simp only [List.mem_cons, List.not_mem_nil, or_false]

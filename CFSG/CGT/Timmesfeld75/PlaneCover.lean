@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.PlaneCount
 public import CFSG.CGT.Timmesfeld75.L2Sylow
 public import CFSG.CGT.Timmesfeld75.Sec3Conj
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -83,14 +84,14 @@ theorem PlaneData.of_two_trans {J U V : Subgroup G} {q : ℕ} (hUJ : U ≤ J)
   · intro R hR S hS hne
     obtain ⟨r, h1, h2⟩ := key hR hS hne
     have h3 : Nat.card ↥(normIn R S) = Nat.card ↥(normIn U V) := by
-      rw [← h1, ← h2, normIn_conj, card_conjSubgroup]
+      rw [← h1, ← h2, normIn_conj, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     have h4 : Nat.card ↥R = Nat.card ↥U := by
-      rw [← h1, card_conjSubgroup]
+      rw [← h1, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     rw [h4, h3]
     exact hq
   · intro R hR S hS hne
     obtain ⟨r, h1, h2⟩ := key hR hS hne
-    rw [← h1, ← h2, ← conjSubgroup_sup_eq_sup, card_conjSubgroup]
+    rw [← h1, ← h2, ← conjSubgroup_sup_eq_sup, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
 
 end Plane
 

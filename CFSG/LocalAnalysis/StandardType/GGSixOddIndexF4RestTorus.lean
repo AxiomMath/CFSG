@@ -305,64 +305,11 @@ end Count
 
 section Main
 
-theorem map_conj_centralizer_singleton {G : Type*} [Group G] (g b : G) :
-    (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * b * g⁻¹} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * y * g⁻¹ * (g * b * g⁻¹) = g * (y * b) * g⁻¹ := by group
-      _ = g * (b * y) * g⁻¹ := by rw [hy]
-      _ = g * b * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      calc g⁻¹ * x * g * b = g⁻¹ * (x * (g * b * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * b * g⁻¹) * x) * g := by rw [hx]
-        _ = b * (g⁻¹ * x * g) := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-theorem map_conj_centralizer {G : Type*} [Group G] (g : G) (L : Subgroup G) :
-    (Subgroup.centralizer (L : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨l, hl, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.1 hy l hl
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * l * g⁻¹ * (g * y * g⁻¹) = g * (l * y) * g⁻¹ := by group
-      _ = g * (y * l) * g⁻¹ := by rw [h]
-      _ = g * y * g⁻¹ * (g * l * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro l hl
-      have h := Subgroup.mem_centralizer_iff.1 hx (g * l * g⁻¹) ⟨l, hl, rfl⟩
-      calc l * (g⁻¹ * x * g) = g⁻¹ * ((g * l * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * l * g⁻¹)) * g := by rw [h]
-        _ = g⁻¹ * x * g * l := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
 theorem wu_pow_eq_one {G : Type*} [CommGroup G] {w u : G} {p : ℕ} (hw : w ^ p = 1)
     (hu : u ^ p = 1) (a b : ℤ) : (w ^ a * u ^ b) ^ p = 1 := by
   rw [mul_pow, ← zpow_natCast, ← zpow_natCast (u ^ b), ← zpow_mul, ← zpow_mul, mul_comm a,
     mul_comm b, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, hw, hu, one_zpow, one_zpow,
     one_mul]
-
-theorem not_three_dvd (m : ℕ) : ¬ 3 ∣ 2 ^ (2 * m + 1) - 1 := by
-  have h : 2 ^ (2 * m + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * m + 1) = N at h ⊢
-  omega
 
 end Main
 

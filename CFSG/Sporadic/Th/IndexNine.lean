@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ThAutModel
 public import CFSG.GH74.KGroups.Generic3
 public import CFSG.Sporadic.Th.Recog.Core
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,12 +14,6 @@ namespace CFSG.Sporadic.Th
 
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.QuasithinUnique
-
-theorem orderOf_max3_z :
-    orderOf Max3.z = 2 := by
-  apply orderOf_eq_prime
-  · simpa [pow_two] using Max3.z_mul_self
-  · exact Max3.z_ne_one
 
 noncomputable def thPi :
     ↥Max3.M →* IndexNineA9.Alt :=
@@ -57,7 +53,7 @@ theorem thU_le_M :
 theorem card_thU :
     Nat.card thU = 32768 := by
   rw [thU, Subgroup.card_map_of_injective (f := Max3.M.subtype) Subtype.val_injective,
-    CFSG.GH74.KGroups.card_comap_of_surjective thPi thPi_surjective,
+    card_comap_surj thPi thPi_surjective,
     IndexNineA9.card_Ubar, card_thPi_ker]
 
 theorem isPGroup_thU :
@@ -107,7 +103,7 @@ theorem centralizer_thU :
     exact (hxc q (Q_le_thU hq)).symm
   have hxcen : x ∈ Subgroup.centralizer (Max3.Q : Set ↥J) ⊓ Max3.M := ⟨hxQ, hxM⟩
   rw [Max3.centralizer_Q_inf_M] at hxcen
-  exact CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.eq_one_or_eq_of_mem_zpowers
+  exact eq_one_or_eq_of_mem_zpowers_two
     orderOf_max3_z hxcen
 
 theorem normalizer_thU_le_M :

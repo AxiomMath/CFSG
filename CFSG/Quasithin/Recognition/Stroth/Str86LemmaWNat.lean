@@ -10,6 +10,7 @@ import CFSG.Quasithin.Background.F7TwoInvAutWrap
 import CFSG.Quasithin.Recognition.Stroth.Str86Q1EqDisp
 import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2F5
 import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -31,7 +32,7 @@ private theorem pCore_le_chiefHom_ker {H U L N : Subgroup G} (hstep : IsChiefSte
   have hE : IsElemAbelian 2 (Ch3z.chiefMod L N) := isElemAbelian_chiefMod hstep hUH hU2
   intro g hg
   rw [MonoidHom.mem_ker]
-  have hgH : ((g : ↥H) : G) ∈ pCoreOf 2 H := (F1.mem_pCore_iff_coe (H := H) g).mp hg
+  have hgH : ((g : ↥H) : G) ∈ pCoreOf 2 H := (A38c8.mem_pCore_iff_coe' (N := H) g).mp hg
   exact (Ch3z.chiefHom_eq_one_iff hHL hHN hNL g).mpr
     (Ch3z.pCoreOf_le_centralizerMod hUH hstep hE hgH)
 
@@ -80,13 +81,6 @@ private theorem chiefAut_perfect {H U L N : Subgroup G} (hstep : IsChiefStep H U
   have : Group.IsPerfect (oTwoQuot ↥H) := hqH.1
   have h := Group.IsPerfect.range (chiefLift hstep hUH hU2)
   rwa [chiefLift_range hstep hUH hU2] at h
-
-omit [Finite G] in
-private theorem chiefAut_irreducible {H U L N : Subgroup G} (hstep : IsChiefStep H U L N)
-    (hUH : U ≤ H) :
-    ∀ W : Subgroup ↥(Ch3z.chiefMod L N),
-      (∀ g ∈ Ch3z.chiefAut H L N, ∀ w ∈ W, g w ∈ W) → W = ⊥ ∨ W = ⊤ :=
-  fun W hW => Ch3z.chiefMod_irr hstep hUH W hW
 
 omit [Finite G] in
 private theorem le_normalizer_centralizerMod {H U L N : Subgroup G}
@@ -250,7 +244,7 @@ private theorem quotient_center_statedProj {X : Type} [Group X] [Finite X] {k : 
     CFSG.Quasithin.F6.InspRest.exists_noncomm_statedProj
       (StatedSU 3 (2 ^ k) F) hSUq.1 hsimple
   have hZbot : Subgroup.center (StatedProj (StatedSU 3 (2 ^ k) F)) = ⊥ :=
-    CFSG.Quasithin.F7Two.center_eq_bot_of_isSimpleGroup hsimple hnc
+    sd_center_eq_bot_of_simple hsimple hnc
   let e2 : X ⧸ Subgroup.center X ≃* StatedProj (StatedSU 3 (2 ^ k) F) :=
     (QuotientGroup.congr (Subgroup.center X)
       (Subgroup.center (StatedProj (StatedSU 3 (2 ^ k) F))) e
@@ -287,18 +281,6 @@ private theorem chiefAut_center_quotient {H U L N : Subgroup G} {k : ℕ} {F : T
   · obtain ⟨e⟩ := hPSU
     obtain ⟨e2⟩ := quotient_center_statedProj hk hFc e
     exact ⟨eC.symm.trans e2⟩
-
-private theorem mem_sup_of_mem_p1_not_mem_q1
-    {L1 L2 S : Subgroup G} {k m : ℕ} {F : Type} [Field F] [Finite F]
-    (hI : Str86AbHyp L1 L2 S k m F) {t : G} (htP : t ∈ P1 L1 L2 S)
-    (htQ : t ∉ Q1 L1 L2 S) (ht2 : t * t = 1) :
-    t ∈ L1 ⊔ S := by
-  have ht1 : t ≠ 1 := fun h => htQ (h ▸ (Q1 L1 L2 S).one_mem)
-  have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
-  have hX2 : IsPGroup 2 (Subgroup.zpowers t) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
-  exact (str86_le_lhat_of_isPGroup hI hX2).1 (Subgroup.zpowers_le.mpr htP)
-    (Subgroup.mem_zpowers t)
 
 omit [Finite G] in
 private theorem chiefPsi_mem_and_sq {H L N : Subgroup G} {t : G}
@@ -353,7 +335,7 @@ theorem Str86AbHyp.chiefFactor_natural
   have hqHq : IsSzU3Quot (oTwoQuot ↥H) (2 ^ k) :=
     IsSzU3Quot.of_mulEquiv (u3QEquiv hI.hF hI.hSB h1)
       (Or.inr ⟨k, hI.hk, rfl, F, inferInstance, inferInstance, hI.hFc, hI.hU3⟩)
-  have htH : t ∈ H := mem_sup_of_mem_p1_not_mem_q1 hI htP htQ ht2
+  have htH : t ∈ H := str86_mem_lhat_of_involution hI htP htQ ht2
   have htO : t ∉ pCoreOf 2 H := by simpa [hpCoreH] using htQ
   let tW : MulAut ↥(Ch3z.chiefMod L N) := Ch3z.chiefPsi hHL hHN ⟨t, htH⟩
   obtain ⟨htWmem, htW2⟩ := chiefPsi_mem_and_sq hHL hHN htH ht2
@@ -364,7 +346,7 @@ theorem Str86AbHyp.chiefFactor_natural
     chiefAut_perfect hstep hVH hV2 hqH
   have hirr : ∀ W : Subgroup ↥(Ch3z.chiefMod L N),
       (∀ g ∈ Ch3z.chiefAut H L N, ∀ w ∈ W, g w ∈ W) → W = ⊥ ∨ W = ⊤ :=
-    chiefAut_irreducible hstep hVH
+    Ch3z.chiefMod_irr hstep hVH
   have hU3H : Nonempty (oTwoQuot ↥H ≃* StatedSU 3 (2 ^ k) F) ∨
       Nonempty (oTwoQuot ↥H ≃* StatedProj (StatedSU 3 (2 ^ k) F)) :=
     u3HQU3 hI.hF hI.hSB hI.hU3 h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnGenLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnClause
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -144,7 +145,7 @@ theorem twE6_fixedPoints_le_of_fixed {N : Set ℕ} (hN : ∀ n ∈ N, TwE6ConnFi
     rw [map_mul, map_mul, hh, hh']
     exact congrArg Subtype.val (hcube.elemAbelian.1.is_comm.comm ⟨f, hfE⟩ ⟨e, heE⟩)
   have : Fintype K := Fintype.ofFinite K
-  obtain ⟨hp, ff, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hcube.card_field hq2
+  obtain ⟨hp, ff, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hcube.card_field hq2
   have hK' : Nat.card K = (ringChar K ^ ff) ^ 2 := by rw [← hqf]; exact hcube.card_field
   have hσ' : ∀ c, σ c = c ^ (ringChar K ^ ff) := by intro c; rw [← hqf]; exact hcube.frob c
   have hpℓ : 3 ≠ ringChar K := fun h' => hcube.char_ne_three h'.symm
@@ -168,7 +169,7 @@ theorem twE6_fixedPoints_le_of_fixed {N : Set ℕ} (hN : ∀ n ∈ N, TwE6ConnFi
   have hcore := langGen_of_fixed hN hNsub S Fr hFr' hΦ hL3 h3q' hq2' haT hap hk (b := b)
   have hcompfix : (fixedPoints (Subgroup.zpowers f)).map ι =
       S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a} := by
-    rw [← hh, ← fixSubgroup_eq_fixedPoints, map_fixSubgroup_eq_of_conj ι hinjι _ _ hca, hrange]
+    rw [← hh, ← fixSubgroup_eq_fixedPoints, LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hinjι _ _ hca, hrange]
   have hcomp : ∀ i : KernelComponent (rootCharHom a),
       CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) →
       CFSG.Open.IsComponentOf ((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι)
@@ -184,7 +185,7 @@ theorem twE6_fixedPoints_le_of_fixed {N : Set ℕ} (hN : ∀ n ∈ N, TwE6ConnFi
     have hcompR : CFSG.Open.IsComponentOf (rationalComponent S.ρ S.Γ (rootCharHom a) i)
         (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a}) := by
       obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S haT i
-      exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hq⟩
+      exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
     have := isComponentOf_comap_of_injective ι hinjι (hcompR.1.trans hCd) hCd hcompR
     rwa [hcomapfix] at this
   set comps : Subgroup (twistedE6RootGroup K σ) :=

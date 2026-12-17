@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLM1a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -48,7 +49,7 @@ theorem M₁_le_normalizer_R₁ (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSP
   refine sup_le (sup_le ?_ ?_) ?_
   · exact le_normalizer_of_normalizes (H_R₁ D hs h1 h3)
   · intro x hx
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro r hr
     exact R₁_normal_P D hs h1 h3 x hx r hr
   · rw [zpowers_le]

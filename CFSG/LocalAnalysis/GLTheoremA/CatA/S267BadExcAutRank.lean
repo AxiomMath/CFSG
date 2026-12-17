@@ -4,6 +4,11 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.CubePlanes
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Rank4
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointSignalizer
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,8 +41,8 @@ theorem pRank_mulAut_le_of_hom {S N C : Type*} [Group S] [Finite S] [Group N] [G
     have hFE : ((E ⊓ Ψ.ker).comap (MulAut.conj : S →* MulAut S)).map
         (MulAut.conj : S →* MulAut S) = E ⊓ Ψ.ker := Subgroup.map_comap_eq_self hin
     rw [← hFE, Subgroup.card_map_of_injective hinj]
-    exact hS _ (isElemAbelian_comap_of_injective _ hinj (CFSG.Open.IsElemAbelian.mono hE inf_le_left))
-  have h3 := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Ψ E
+    exact hS _ (StandardType.ExcFrames.isElemAbelian_comap_frame _ hinj (CFSG.Open.IsElemAbelian.mono hE inf_le_left))
+  have h3 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Ψ E
   split_ifs with hpf
   ·
     have h1 : Nat.card (E.map Ψ) ≤ p := by
@@ -46,7 +51,7 @@ theorem pRank_mulAut_le_of_hom {S N C : Type*} [Group S] [Finite S] [Group N] [G
         (fun y => by
           obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 y.2
           exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩)
-      refine CFSG.LocalAnalysis.RankFourTheoremC.card_le_of_isCyclic_of_pow_eq_one hp.pos
+      refine card_le_of_isCyclic hp.pos
         fun y => ?_
       obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 y.2
       apply Subtype.ext
@@ -156,7 +161,7 @@ theorem card_le_cat_E6 {Q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.E6 Q
     · omega
     · omega
     · rw [show max 1 (degCount Tag.E6 3) = 3 by decide]
-      exact (ExcHigh.sylowTorus_cat_E6_three hv hp (ExcHigh.seven_le_of_orderOf_three hp hp5 he') hpq
+      exact (ExcHigh.sylowTorus_cat_E6_three hv hp (seven_le_of_orderOf_three hp hp5 he') hpq
         he').rank_le hp hF
 
 theorem card_le_cat_twistedE6 {Q : TauCeti.PrimePower}
@@ -198,7 +203,7 @@ theorem card_le_cat_E7 {Q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.E7 Q
     · omega
     · omega
     · rw [show max 1 (degCount Tag.E7 3) = 3 by decide]
-      exact (sylowTorus_cat_E7_three hv hp (ExcHigh.seven_le_of_orderOf_three hp hp5 he') hpq
+      exact (sylowTorus_cat_E7_three hv hp (seven_le_of_orderOf_three hp hp5 he') hpq
         he').rank_le hp hF
     · rw [show max 1 (degCount Tag.E7 6) = 3 by decide]
       exact (ExcHigh.sylowTorus_cat_E7_six hv hp (ExcHigh.seven_le_of_orderOf_six hp he') hpq
@@ -223,7 +228,7 @@ theorem card_le_cat_E8 {Q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.E8 Q
     · omega
     · omega
     · rw [show max 1 (degCount Tag.E8 3) = 4 by decide]
-      exact (ExcHigh.sylowTorus_cat_E8_three hv hp (ExcHigh.seven_le_of_orderOf_three hp hp5 he')
+      exact (ExcHigh.sylowTorus_cat_E8_three hv hp (seven_le_of_orderOf_three hp hp5 he')
         hpq he').rank_le hp hF
     ·
       have h7 : 7 ≤ p := by
@@ -271,7 +276,7 @@ theorem pRank_mulAut_le_E6 (Q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e6 Q hv
   obtain ⟨Θ, hΘ⟩ := exists_hom_ringAut_E (Or.inl rfl) K hp hp5
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   exact pRank_mulAut_le_of_hom (eX.trans e) Θ hp hΘ
     (conj_injective_of_mulEquiv eX (conj_injective_cat_E6 Q hv))
     (card_le_of_mulEquiv eX fun F hF => card_le_cat_E6 hv hp hpq he hF)
@@ -291,7 +296,7 @@ theorem pRank_mulAut_le_twistedE6 (Q : TauCeti.PrimePower)
   obtain ⟨Θ, hΘ⟩ := exists_hom_ringAut_twistedE6 Q.prime_p Q.exponent_pos K hK σ hσ hp
     (by omega)
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   refine pRank_mulAut_le_of_hom (eX.trans e) Θ hp hΘ
     (conj_injective_of_mulEquiv eX (conj_injective_cat_twistedE6 Q hv))
     (card_le_of_mulEquiv eX fun F hF => card_le_cat_twistedE6 hv hp hpq he hF) fun hf => ?_
@@ -313,7 +318,7 @@ theorem pRank_mulAut_le_E7 (Q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e7 Q hv
   obtain ⟨Θ, hΘ⟩ := exists_hom_ringAut_E (Or.inr (Or.inl rfl)) K hp hp5
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   exact pRank_mulAut_le_of_hom (eX.trans e) Θ hp hΘ
     (conj_injective_of_mulEquiv eX (conj_injective_cat_E7 Q hv))
     (card_le_of_mulEquiv eX fun F hF => card_le_cat_E7 hv hp hpq he hF)
@@ -330,7 +335,7 @@ theorem pRank_mulAut_le_E8 (Q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e8 Q hv
   obtain ⟨Θ, hΘ⟩ := exists_hom_ringAut_E (Or.inr (Or.inr rfl)) K hp hp5
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   exact pRank_mulAut_le_of_hom (eX.trans e) Θ hp hΘ
     (conj_injective_of_mulEquiv eX (conj_injective_cat_E8 Q hv))
     (card_le_of_mulEquiv eX fun F hF => card_le_cat_E8 hv hp hpq he h54 hF)

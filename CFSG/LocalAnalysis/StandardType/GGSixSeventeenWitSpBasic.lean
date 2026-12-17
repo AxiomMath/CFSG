@@ -7,9 +7,8 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.CurtisTits.SpecialLinear
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -133,15 +132,6 @@ theorem swapSp_conj_diagSp [CharP K 2] (S : Finset (Fin n)) (t : Fin n → Kˣ) 
   · rw [ite_eq_right (fun h' => h (by rw [← swapCoord_swapCoord S a, h', swapCoord_swapCoord])),
       ite_eq_right h]
 
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {u : Kˣ} (h : u * u = 1) : u = 1 := by
-  have h' : ((u : K) + 1) * ((u : K) + 1) = 0 := by
-    rw [CharTwo.add_mul_self, ← Units.val_mul, h, Units.val_one, one_mul,
-      CharTwo.add_self_eq_zero]
-  have h0 : (u : K) + 1 = 0 := mul_self_eq_zero.mp h'
-  apply Units.ext
-  rw [Units.val_one, ← CharTwo.neg_eq (1 : K)]
-  exact eq_neg_of_add_eq_zero_left h0
-
 @[expose] def Aligned (t : Fin n → Kˣ) : Prop := ∀ i j, t i * t j = 1 → t i = 1
 
 theorem exists_aligned [Finite K] [CharP K 2] (t : Fin n → Kˣ) :
@@ -167,7 +157,7 @@ theorem exists_aligned [Finite K] [CharP K 2] (t : Fin n → Kˣ) :
   have h2 := hle j
   rw [hj, inv_inv] at h2
   have heq : flipU S t i = (flipU S t i)⁻¹ := hcode (by omega)
-  exact eq_one_of_mul_self_eq_one (by
+  exact unit_sq_eq_one (by
     calc flipU S t i * flipU S t i = flipU S t i * (flipU S t i)⁻¹ := by rw [← heq]
       _ = 1 := mul_inv_cancel _)
 

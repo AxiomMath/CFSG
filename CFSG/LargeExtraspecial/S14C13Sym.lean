@@ -1,17 +1,14 @@
 module
 
 public import CFSG.LargeExtraspecial.S14C10Sym3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LargeExtraspecial.S14
 
 open Subgroup
-
-theorem perm_three_involution :
-    ∀ a : Equiv.Perm (Fin 3), a * a = 1 → a ≠ 1 →
-      a = Equiv.swap 0 1 ∨ a = Equiv.swap 0 2 ∨ a = Equiv.swap 1 2 := by
-  decide
 
 theorem exists_conj_swap_pair (a b : Equiv.Perm (Fin 3)) (ha : a * a = 1) (ha1 : a ≠ 1)
     (hb : b * b = 1) (hb1 : b ≠ 1) (hab : a ≠ b) :

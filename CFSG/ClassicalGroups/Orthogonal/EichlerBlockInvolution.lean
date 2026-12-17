@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem eq_eichler_of_sub_mem_span (hF : ∀ a : F, a = 0 ∨ a = 1)
   have hzz : polar Q z z = 0 := polar_self_eq_zero hz
   have hzy' : polar Q y z = 0 := by rw [polar_comm, hzy]
   have hyy : polar Q y y = 0 := by
-    rw [polar_self_eq_two_mul, two_mul, CharTwo.add_self_eq_zero]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, two_mul, CharTwo.add_self_eq_zero]
   choose a b hab using fun v => Submodule.mem_span_pair.mp (hspan v)
   have hgv : ∀ v, g v = v + a v • z + b v • y := by
     intro v

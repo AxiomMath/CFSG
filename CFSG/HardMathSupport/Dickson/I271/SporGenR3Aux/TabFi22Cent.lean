@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate17336
 public import CFSG.Monster.B.Fischer.Fi22Order
+import Certificates.Kernel.Sporadic.Fi22.Cent17336G
+public import Certificates.Data.TabFi22Cent
 
 public section
 
@@ -23,7 +24,7 @@ theorem cent_facts : Rep 3510 (dArr ()) dPerm ∧ Rep 3510 (xArr ()) xPerm ∧
     (∀ g ∈ fi22P, g 0 = 0 → g * dPerm = dPerm * g) ∧
     (∀ g ∈ fi22P, g 0 = 0 → g 1 = 1 → g * xPerm = xPerm * g) ∧
     (∀ g ∈ fi22P, g * xPerm = xPerm * g → g 0 = 0 ∨ g 0 = 1 ∨ g 0 = xPerm 1) := by
-  obtain ⟨d, x, hd, hx, rest⟩ := Certificates.certificate17336
+  obtain ⟨d, x, hd, hx, rest⟩ := CertificateChecks.KernelSpor.Cent17336.facts
   have e1 : dPerm = d := CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep hd
   have e2 : xPerm = x := CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep hx
   rw [e1, e2]
@@ -42,15 +43,11 @@ end Basic
 
 section Chain
 
-theorem fi22_hQ : ValidSchreier fi22Chain := fi22Chain_valid.1
-
 theorem xPerm_mem : xPerm ∈ fi22P := cent_facts.2.2.2.1
-
-theorem base_take_two : fi22Chain.base.toList.take 2 = [(0 : Fin 3510), 1] := by rfl
 
 theorem lev2_comm_x : ∀ h ∈ fi22Chain.levelSubgroup 2, h * xPerm = xPerm * h := by
   intro h hh
-  rw [RawSchreierDatum.mem_levelSubgroup_iff _ fi22_hQ 2 (by decide), base_take_two] at hh
+  rw [RawSchreierDatum.mem_levelSubgroup_iff _ CertificateChecks.KernelSpor.Cent17336.fi22_hQ 2 (by decide), CertificateChecks.KernelSpor.Cent17336.base_take_two] at hh
   exact cent_facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h hh.1 (hh.2 0 (by simp)) (hh.2 1 (by simp))
 
 theorem xPerm_zero : xPerm 0 = 1 := cent_facts.2.2.2.2.2.2.2.2.1
@@ -61,7 +58,7 @@ theorem xPerm_one_ne_one : xPerm 1 ≠ 1 := cent_facts.2.2.2.2.2.2.2.2.2.2.1
 
 theorem mem_lev2_iff (g : Equiv.Perm (Fin 3510)) :
     g ∈ fi22Chain.levelSubgroup 2 ↔ g ∈ fi22P ∧ g 0 = 0 ∧ g 1 = 1 := by
-  rw [RawSchreierDatum.mem_levelSubgroup_iff _ fi22_hQ 2 (by decide), base_take_two]
+  rw [RawSchreierDatum.mem_levelSubgroup_iff _ CertificateChecks.KernelSpor.Cent17336.fi22_hQ 2 (by decide), CertificateChecks.KernelSpor.Cent17336.base_take_two]
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
     forall_eq]
   rfl
@@ -109,7 +106,7 @@ theorem cent_decomp {g : Equiv.Perm (Fin 3510)} (hgP : g ∈ fi22P)
     exact h2
 
 theorem card_lev2 : Nat.card ↥(fi22Chain.levelSubgroup 2) = 6531840 := by
-  rw [RawSchreierDatum.level_card_eq_orbit_product _ fi22_hQ 2 (by decide)]
+  rw [RawSchreierDatum.level_card_eq_orbit_product _ CertificateChecks.KernelSpor.Cent17336.fi22_hQ 2 (by decide)]
   simp only [← RawSchreierDatum.orbitSize_eq_card, fi22Chain_orbitSize]
   rfl
 

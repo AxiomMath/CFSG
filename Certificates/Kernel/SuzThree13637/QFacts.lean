@@ -7,6 +7,8 @@ public import Certificates.Kernel.SuzThree13637.CFacts
 public import CFSG.Certificates.Kernel.Spor.QMdlKSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -28,10 +30,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (suzE81)
   permOfArr 1782 (unpack 1782 11 (qG l))
 
 theorem prep_q {l : ℕ} (hl : l < 3) : PRep 1782 11 (qG l) (qP l) := prep_of_permB13637 (q_gen hl).2
-
-theorem prep_one13637 : PRep 1782 11 (pidn 1782 11) 1 := prep_pidn (by norm_num) (by norm_num)
-
-theorem strictB_q (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem vec_add5 (a b : ℕ) : vec (add5 a b) = vec a + vec b := by
   have hc : ∀ t, (dg3 a t + dg3 b t) % 3 < 3 := fun t => Nat.mod_lt _ (by norm_num)
@@ -103,7 +101,7 @@ theorem n_q {i : ℕ} (hi : i < 2) : inPK 1782 11 SuzC.LR SuzC.TRI SuzC.BP (qG (
   change strictB g (fun g => bAnd(ok, bAnd(inPK 1782 11 SuzC.LR SuzC.TRI SuzC.BP g,
     allN 5 fun l => Nat.beq (pcomp 1782 11 (mask 11) g (nthN F.D l))
       (ePg 1782 11 F.D (nthN (nthL F.M i) l) g)))) = true at h
-  rw [Orb.strictB_eq, bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.strictB_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   change g = qG (i + 1) at hr
   subst hr
   exact ⟨h.2.1, fun l hl => Nat.eq_of_beq_eq_true (allN_iff.1 h.2.2 l hl)⟩
@@ -132,7 +130,7 @@ theorem qrel_parts : qG 0 = ePg 1782 11 F.D 163 (pidn 1782 11) ∧
       ePg 1782 11 F.D 51 (pcomp 1782 11 (mask 11) (qG 1) (qG 2)) := by
   have h := qrel_ok
   unfold CFSG.KS.QMdlK.relOK at h
-  rw [bAnd_eqS, bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2.1,
     Nat.eq_of_beq_eq_true h.2.2.2⟩
 
@@ -242,7 +240,7 @@ theorem posWordK_mem : ∀ (wd : List ℕ), (∀ l ∈ wd, l < 3) → ∀ (A : �
 theorem dPerm_memQ (i : Fin 5) : dPerm i ∈ Qg := by
   have hi' : i.val < (suzE81.dW[0]!).size := by rw [bind_letters.2.2.2]; exact i.2
   have e := map_nthN13637 bind_d hi'
-  obtain ⟨Y, hY, hp⟩ := posWordK_mem _ (letters13637 bind_letters.2.1 i hi') (pidn 1782 11) 1
+  obtain ⟨Y, hY, hp⟩ := posWordK_mem _ (letters_of_toList bind_letters.2.1 i hi') (pidn 1782 11) 1
     prep_one13637 Qg.one_mem
   have hp' : PRep 1782 11 (nthN F.D i) Y := by
     rw [← e]
@@ -376,7 +374,7 @@ theorem allIx_spec {f : ℕ → ℕ → Bool} : ∀ (l : List ℕ) (s : ℕ), al
   | [], _, _, i, hi => absurd hi (by simp)
   | e :: l, s, h, i, hi => by
     have h' : bAnd(f s e, strictB (Nat.succ s) (allIx f l)) = true := h
-    rw [bAnd_eqS, Bool.and_eq_true, strictB_q] at h'
+    rw [Orb.bAnd_eq, Bool.and_eq_true, CFSG.KS.PF.strictB_eqP] at h'
     cases i with
     | zero => exact h'.1
     | succ i =>
@@ -389,7 +387,7 @@ theorem fus_parts : (∀ j < 12, nthN QM.lc j < 2187) ∧ ∀ c < 2187,
     fusAt (nthL F.M 0) (nthL F.M 1) (nthN QM.qr 1) (nthN QM.qr 2) QM.lc c (nthN QM.fb c) = true := by
   have h := qfus_ok
   unfold fusOK at h
-  rw [bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hl : QM.fb.length = 2187 := Nat.eq_of_beq_eq_true h2
   refine ⟨fun j hj => ?_, fun c hc => ?_⟩
@@ -411,7 +409,7 @@ theorem fusAt_spec {M1 M2 : List ℕ} {r1 r2 c e : ℕ} {lc : List ℕ}
       omega
   have hb2 : Nat.beq (cubeC M1 M2 r1 r2 c) 0 = true := by rw [h3]; rfl
   simp only [hb, hb2] at h
-  rw [bAnd_eqS, Bool.and_eq_true, Nat.blt_eq] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
   exact ⟨h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem repC_lt {M1 M2 : List ℕ} {r1 r2 r : ℕ} {lc : List ℕ} (hr : r < 12) :
@@ -457,7 +455,7 @@ theorem tr_parts {j : ℕ} (hj : j < 12) :
   have h0 := qtr_ok
   unfold trOK at h0
   have h := allN_iff.1 h0 j hj
-  rw [strictB_q, bAnd_eqS, Bool.and_eq_true, strictB_q] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true, CFSG.KS.PF.strictB_eqP] at h
   refine ⟨h.1, fun hz => ?_, fun hz => ?_⟩
   · have hb : Nat.beq (nthN QM.z j) 0 = true := by rw [hz]; rfl
     have h2 := h.2
@@ -527,7 +525,7 @@ theorem fusion_suzK
     {x : Equiv.Perm (Fin 1782)} (hx : x ∈ suzM) (hxo : orderOf x = 3) :
     ∃ h ∈ suzM, h * x * h⁻¹ ∈ DK ∨ h * x * h⁻¹ = yP ∨ h * x * h⁻¹ = yP ^ 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full QgK_le
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card QgK_le
     (by rw [card_QgK, factorization_card_suzM_three]; norm_num) hx hxo
   set t := g⁻¹ * x * g with htdef
   have hto : orderOf t = 3 := by

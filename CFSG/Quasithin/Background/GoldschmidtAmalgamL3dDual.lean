@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3dFix
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2DMain
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem isNaturalAt_dual (cr : Crit A B z V) (g : Gens A B z V) (h : GoldHyp3 A 
   have hcU : g.c₂₃ ∈ conjClosure V B := g.c₂₃_mem_U
   have hcT : g.c₂₃ ∈ A ⊓ B := h.gold.pCoreOf_left_le (h.conjClosure_le_pCoreOf_left hcU)
   have hZ : g.c₂₃ ∈ centerOf (A ⊓ B) :=
-    ⟨hcT, Subgroup.mem_centralizer_iff.mpr fun t ht => mul_eq_of_conj_eq
+    ⟨hcT, Subgroup.mem_centralizer_iff.mpr fun t ht => CFSG.commute_of_conj_eq
       (cr.T_fixed_c₂₃ g h hU t ht)⟩
   have hsq : g.c₂₃ ^ 2 = 1 := by rw [pow_two]; exact g.c₂₃_sq h
   have hne : ∃ b ∈ B, b * g.c₂₃ * b⁻¹ ≠ g.c₂₃ := by
@@ -217,7 +218,7 @@ theorem card_conjClosure_eq_eight_of_not_four_le (hb : ¬ 4 ≤ critDist (A ⊔ 
     have hz : z ∈ centerOf (B ⊓ A) := by
       rw [inf_comm]; exact h.natural.z_mem
     have := GoldAmL2D.a1_trivial_of_critDist_two h.gold.symm h32 hnat hcrit z hz
-      (h.z_mul_z) (fun y hy => mul_eq_of_conj_eq (h.central y hy))
+      (h.z_mul_z) (fun y hy => CFSG.commute_of_conj_eq (h.central y hy))
     exact h.natural.z_ne this
 
 theorem card_conjClosure_eq_eight_of_critDist_eq_three

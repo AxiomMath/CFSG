@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.M15Lift
 public import CFSG.Quasithin.MS93.S4L5Flat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -39,7 +43,7 @@ theorem exists_pi_of_le (hsurj : Function.Surjective φ) :
     hAM.trans (le_normalizer_Uq h.le_normalizer)
   let χ : ↥A →* ↥(autOn A (Uq M T L)) :=
     ((conjAct (Uq M T L)).comp (Subgroup.inclusion hAU)).codRestrict (autOn A (Uq M T L))
-      (fun x => Setup.mem_autOn_iff.2 ⟨Subgroup.inclusion hAU x, x.2, rfl⟩)
+      (fun x => CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨Subgroup.inclusion hAU x, x.2, rfl⟩)
   have hker : φ.ker ≤ χ.ker := by
     intro x hx
     rw [MonoidHom.mem_ker]
@@ -59,7 +63,7 @@ theorem exists_pi_of_le (hsurj : Function.Surjective φ) :
       ((QuotientGroup.quotientKerEquivOfSurjective φ hsurj).symm (φ x)) = χ x
     rw [e, QuotientGroup.lift_mk]
   refine ⟨π, fun y => ?_, fun x => by rw [hπa]; rfl⟩
-  obtain ⟨g, hgA, hgy⟩ := Setup.mem_autOn_iff.1 y.2
+  obtain ⟨g, hgA, hgy⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 y.2
   refine ⟨φ ⟨g, hgA⟩, ?_⟩
   rw [hπa]
   apply Subtype.ext
@@ -106,8 +110,8 @@ theorem realizesVia_of_le (hsurj : Function.Surjective φ) [IsMulCommutative ↥
     simp [moduleAct]
   have hY : A ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    hAM.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
-      (le_normalizer_centralizer h.le_normalizer))
+    hAM.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
+      (le_normalizer_centralizer_of_le_normalizer h.le_normalizer))
   have hstab := InternalSec.autOn_le_stabSub hY
   refine ⟨hπs, le_top, bot_le, fun _ _ _ => Subgroup.mem_top _, fun x z hz => (hstab x.2 z).2 hz,
     (FFModel.nat_isActionModel _).sec_inv, (FFModel.nat_isActionModel _).ker_inv, ?_⟩
@@ -135,7 +139,7 @@ theorem realizesVia_of_le (hsurj : Function.Surjective φ) [IsMulCommutative ↥
         (u : ↥(Uq M T L)) : ↥(Uq M T L)) : G) =
         (x₀ : G) * ((u : ↥(Uq M T L)) : G) * (x₀ : G)⁻¹ := by
       rw [hπa]
-      exact InternalSec.coe_conjAct_apply _ _
+      exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
     exact hβ₁e x₀ (u : ↥(Uq M T L)) _ hval
 
 theorem lift_of_le (hLA : L ≤ A)
@@ -164,7 +168,7 @@ theorem lift_of_le (hLA : L ≤ A)
   have hmem : conjAct (Uq M T L) ⟨x, hAU hx⟩ ∈ autOn A (Uq M T L) :=
     InternalSec.conjAct_mem_autOn hAU hx
   have hval : ((conjAct (Uq M T L) ⟨x, hAU hx⟩ ⟨u, hu⟩ : ↥(Uq M T L)) : G) = x * u * x⁻¹ :=
-    InternalSec.coe_conjAct_apply _ _
+    H13.Ch4.G2Ru.conjAct_apply_coe _ _
   have hz : conjAct (Uq M T L) ⟨x, hAU hx⟩ ⟨u, hu⟩ * (⟨u, hu⟩ : ↥(Uq M T L))⁻¹ ∈
       (Subgroup.centralizer (L : Set G)).subgroupOf (Uq M T L) := by
     rw [Subgroup.mem_subgroupOf]
@@ -189,7 +193,7 @@ theorem uq_inf_centralizer_le_centralizer_flat (h : PUHyp M T L) :
     · rw [Subgroup.mem_centralizer_iff]
       intro y hy
       rw [Set.mem_singleton_iff.mp hy]
-      exact Subgroup.mem_centralizer_iff.mp (S34F.pCoreOf_le_centralizer_Uq h hq) c hc.1
+      exact Subgroup.mem_centralizer_iff.mp (S38H.pCoreOf_le_centralizer_Uq h hq) c hc.1
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   exact (Subgroup.mem_centralizer_iff.mp (hle hx) c (Set.mem_singleton c)).symm
@@ -201,14 +205,14 @@ theorem lift_flat_sp (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
     {k : ℕ} (hk : 1 ≤ k) (hcard : Fintype.card F = 2 ^ k) {x : G} (hx : x ∈ L ⊔ pCoreOf 2 M)
     {u : G} (hu : u ∈ Uq M T L) (hxu : x * u * x⁻¹ * u⁻¹ ∈ Subgroup.centralizer (L : Set G)) :
     x * u * x⁻¹ = u :=
-  lift_of_le h (sup_le h.L_le (pCoreOf_le' M)) hnat le_sup_left
+  lift_of_le h (sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)) hnat le_sup_left
     (uq_inf_centralizer_le_centralizer_flat h) hsurj hk hcard hx hu hxu
 
 theorem IsSp4UEven.lift_flat (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L) {x : G}
     (hx : x ∈ L ⊔ pCoreOf 2 M) {u : G} (hu : u ∈ Uq M T L)
     (hxu : x * u * x⁻¹ * u⁻¹ ∈ Subgroup.centralizer (L : Set G)) : x * u * x⁻¹ = u := by
   obtain ⟨m, F, _, _, φ, hm, hcard, hφs, hφ⟩ := IsSp4UEven.exists_natural_flat h hU
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   exact lift_flat_sp h hφs hφ (by omega) hcard' hx hu hxu
 
 end CFSG.Quasithin.MS93.S4L

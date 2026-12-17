@@ -15,7 +15,7 @@ theorem rowFN_eq (mul : ℕ → ℕ → ℕ) (NR : ℕ → ℕ) (W L : ℕ) :
   unfold rowFN rowF nfEG nfAG
   cases Nat.blt x 65536
   · rfl
-  · simp only [cen_strictN]
+  · simp only [KS.QMdlK.strictN_q]
 
 end CFSG.KC.SBCenF
 

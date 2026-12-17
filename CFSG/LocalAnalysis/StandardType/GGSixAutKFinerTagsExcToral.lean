@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcPilotRest
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmega
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -92,7 +93,7 @@ theorem odd_card_center_componentRootSpan [Finite K] [CharP K 2] :
   have hT := componentTorus_le_torusGroup K χ i
     (CFSG.LieType.HighestRoot.coe_mem_componentTorus_of_mem_center hzZ)
   have hm := pow_eq_one_of_mem_torusGroup hT
-  obtain ⟨k, hk⟩ := odd_card_units (K := K)
+  obtain ⟨k, hk⟩ := odd_card_units (F := K)
   rw [hk, pow_succ, pow_mul, hz2, one_pow, one_mul] at hm
   exact hm
 
@@ -148,7 +149,7 @@ theorem ggNotExcThree_componentRootSpan [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.
         Nat.card K = 8 ∧ (posRoots (componentRoots χ i)).ncard ≤ 4) →
       GGNotExcThreeOrder (ggCQ (componentRootSpan K χ i))) :
     GGNotExcThreeOrder (ggCQ (componentRootSpan K χ i)) := by
-  obtain ⟨a, -, ha⟩ := LayerExcThree.exists_card_eq_two_pow K
+  obtain ⟨a, -, ha⟩ := spHomTriv_card K
   have ha2 : 2 ≤ a := by
     by_contra h
     push Not at h
@@ -267,7 +268,7 @@ theorem TagsExc.ggNotExcThree_of_isComponentOf_toral [Finite K] [CharP K 2]
   rw [← Subgroup.map_id (Subgroup.centralizer (A : Set ↥(adjointGroup τ K)))] at hC
   obtain ⟨c, rfl⟩ := LayerPDiv.exists_eq_map_of_isComponentOf_sub (MonoidHom.id _)
     (by rw [MonoidHom.ker_id]; exact bot_le) le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (LayerFacts.ggCommutator_self_le _) hfam hC
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) hfam hC
   change GGNotExcThreeOrder (ggCQ (((componentRootSpan K (famChar (torusTuples A)) c).comap
     (adjointGroup τ K).subtype).map (MonoidHom.id _)))
   rw [Subgroup.map_id, ggCQ_comap_of_injective _ (adjointGroup τ K).subtype_injective (by

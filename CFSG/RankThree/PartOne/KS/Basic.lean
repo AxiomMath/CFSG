@@ -46,23 +46,13 @@ theorem planeLocalCoreOdd_of_not_sq_dvd {T : Type*} [Group T] {p : ℕ}
   rw [hAcard] at hdvd
   exact absurd hdvd h
 
-theorem center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T]
-    (hnab : ∃ a b : T, a * b ≠ b * a) : center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have ha : a ∈ center T := by rw [h]; exact Subgroup.mem_top a
-    exact ((Subgroup.mem_center_iff.mp ha) b).symm
-
 theorem card_mulAut_eq_mul_card_outer {T : Type*} [Group T] [Finite T] (hc : center T = ⊥) :
     Nat.card (MulAut T) =
       Nat.card T * Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer T) := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (CFSG.ComponentClassification.OuterAutomorphisms.inner T)
   have h2 : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner T) = Nat.card T :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hc)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hc)).toEquiv).symm
   rw [h1, h2, mul_comm]
 
 @[expose] def AlmostSimplePlaneOdd (p : ℕ) (A : Type) [Group A] : Prop :=
@@ -106,8 +96,8 @@ theorem autPlaneProduct_eq_map_localCoreProduct {M : Type*} [Group M] [Finite M]
 theorem planeLocalCoreOdd_of_almostSimple {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (hnab : ∃ a b : T, a * b ≠ b * a) {A : Type} [Group A] (e : T ≃* A) {p : ℕ}
     (hp : p.Prime) (h : AlmostSimplePlaneOdd p A) : PlaneLocalCoreOdd p T := by
-  have hc : center T = ⊥ := center_eq_bot_of_simple hnab
-  have hinj := conj_injective_of_center_eq_bot hc
+  have hc : center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hc
   intro B hB A' hA'B hA' hA'card t htA' ht1
   have : Fact p.Prime := ⟨hp⟩
   have := hA'

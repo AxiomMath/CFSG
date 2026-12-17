@@ -8,6 +8,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6bCover
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf7Distinct
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf25Bridge
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf22AE5Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,7 +92,7 @@ theorem section_gen (hc : P23Cfg n Y R S t K' W u e g) (hAE : SecAE R u 5) :
   have hmap := TwinPerpV3.coreHull_map_eq_rLayer hΩ hc2 h2
   have hLC : rLayer (Om R) u ≤ Subgroup.centralizer ({u} : Set Y) := rLayer_le_centralizer _ _
   have hnL : Subgroup.centralizer ({u} : Set Y) ≤ Subgroup.normalizer (rLayer (Om R) u : Set Y) :=
-    fun c hcc => mem_normalizer_iff_conjSub_eq.mpr (conjSub_rLayer_eq hΩ hcc)
+    fun c hcc => mem_normalizer_iff_conjSub_eq.mpr (TwinMu.Pf3.conjSub_rLayer hΩ hcc)
   set e₀ : ↥(coreHull (Om R) u) ≃* ↥(rLayer (Om R) u) := TwinPerpV3.hullEquiv hmap with he₀
   let ψL : ↥(rLayer (Om R) u) →* AEQ 5 :=
     ψ.comp ((QuotientGroup.mk' N).comp e₀.symm.toMonoidHom)
@@ -162,8 +163,8 @@ theorem section_gen (hc : P23Cfg n Y R S t K' W u e g) (hAE : SecAE R u 5) :
   have hvN : QuotientGroup.mk' N vH ≠ 1 := by
     intro h
     have hmem : vH ∈ N := (QuotientGroup.eq_one_iff vH).mp h
-    exact hvH1 (Sec13.L94T.eq_one_of_isPGroup_of_odd
-      (Sec13.L94T.isPGroup_zpowers_of_mul_self hvH2) hNodd (Subgroup.mem_zpowers vH) hmem)
+    exact hvH1 (eq_one_of_two_odd
+      (isPGroup_zpowers_of_mul_self hvH2) hNodd (Subgroup.mem_zpowers vH) hmem)
   have h0 : a ≠ 1 := fun h => hvN (hψinj (by rw [hψvH, h, map_one, map_one]))
   have hz : a ≠ zOf ι₀ := by
     intro h
@@ -180,8 +181,8 @@ theorem section_gen (hc : P23Cfg n Y R S t K' W u e g) (hAE : SecAE R u 5) :
         _ = vH * (vH * x) * x := by rw [hvHx]
         _ = (vH * vH) * (x * x) := by group
         _ = 1 := by rw [hvH2, hxx, one_mul]
-    have h1 : vH * x = 1 := Sec13.L94T.eq_one_of_isPGroup_of_odd
-      (Sec13.L94T.isPGroup_zpowers_of_mul_self hsq) hNodd (Subgroup.mem_zpowers _) hmem
+    have h1 : vH * x = 1 := eq_one_of_two_odd
+      (isPGroup_zpowers_of_mul_self hsq) hNodd (Subgroup.mem_zpowers _) hmem
     apply hvHx1
     calc vH = vH * x * x := by rw [mul_assoc, hxx, mul_one]
       _ = 1 * x := by rw [h1]

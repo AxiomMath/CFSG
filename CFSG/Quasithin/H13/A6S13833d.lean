@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13833c
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -39,7 +43,7 @@ theorem mem_normalizer_V3_of_le {x : G} (h : ∀ v ∈ S.V3, x * v * x⁻¹ ∈ 
     have := h _ (mem_conjSub.mp hy)
     simpa [mul_assoc] using this
   have e : conjSub x S.V3 = S.V3 := Subgroup.eq_of_le_of_card_ge h1
-    (by rw [CosetGeom.card_conjSub])
+    (by rw [Loc442Q.card_conjSub_eq])
   refine F7.mem_normalizer_of_conj_le e.le ?_
   rw [← e, conjSub_conjSub_inv, e]
 
@@ -120,7 +124,7 @@ theorem normalizes_V2_of {k : G} (hk : k ∈ S.G1) (hku : S.u1⁻¹ * (k * S.u1 
     have := hle _ (mem_conjSub.mp hy)
     simpa [mul_assoc] using this
   have e : conjSub k S.V2 = S.V2 := Subgroup.eq_of_le_of_card_ge h1
-    (by rw [CosetGeom.card_conjSub])
+    (by rw [Loc442Q.card_conjSub_eq])
   refine F7.mem_normalizer_of_conj_le e.le ?_
   rw [← e, conjSub_conjSub_inv, e]
 
@@ -416,17 +420,17 @@ theorem card_U2_le_nat (hab : IsMulCommutative ↥(conjClosure V S.G1)) : Nat.ca
     have h2 := S.U2_le_VH (hxU hb)
     have := mul_comm' (⟨b, h2⟩ : ↥(conjClosure V S.G1)) ⟨a, h1⟩
     exact congrArg Subtype.val this
-  have hprod := card_sup_mul_card_inf' hcomm
+  have hprod := card_sup_mul_card_inf_of_normalizes hcomm
   have hV2 : S.V2 ≤ S.U21 ⊓ conjSub x S.U21 := by
     refine le_inf (S.V2_le_V3.trans S.V3_le_U21) ?_
     have e : conjSub x S.V2 = S.V2 :=
-      F7.conjSub_eq_of_mem_normalizer (S.L2_le_NV2 hxL2)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (S.L2_le_NV2 hxL2)
     rw [← e]
     exact conjSub_mono x (S.V2_le_V3.trans S.V3_le_U21)
   have h4 : 4 ≤ Nat.card ↥(S.U21 ⊓ conjSub x S.U21) := by
     rw [← S.card_V2]; exact Subgroup.card_le_of_le hV2
   have h16 := S.card_U21_nat hβs hβk hβe hρ' hN' honto'
-  rw [h16, CosetGeom.card_conjSub, h16] at hprod
+  rw [h16, Loc442Q.card_conjSub_eq, h16] at hprod
   have hsup : Nat.card ↥(S.U21 ⊔ conjSub x S.U21) ≤ 64 := by nlinarith
   exact (Subgroup.card_le_of_le hU).trans hsup
 
@@ -448,7 +452,7 @@ theorem card_U2_nat : Nat.card S.U2 = 64 := by
       exact congrArg Subtype.val (mul_comm' (⟨b, h1⟩ : ↥(conjClosure V S.G1)) ⟨v, h2⟩))
   have hinf21 : V ⊓ S.U21 = S.V3 := le_antisymm
     (fun y hy => hVinf ▸ ⟨hy.1, S.U21_le_UH hy.2⟩) (le_inf S.V3_le_V S.V3_le_U21)
-  have hc1 := card_sup_mul_card_inf' hVU21
+  have hc1 := card_sup_mul_card_inf_of_normalizes hVU21
   rw [hinf21, S.card_V, h16, S.card_V3] at hc1
   have hcVU21 : Nat.card ↥(V ⊔ S.U21) = 32 := by omega
   have hsub : V ⊔ S.U21 ≤ S.U2 := sup_le S.V_le_U2 S.U21_le_U2
@@ -476,10 +480,10 @@ theorem card_U2_nat : Nat.card S.U2 = 64 := by
         exact (sup_le le_sup_left (S.U21_le_UH.trans le_sup_right)) this
       · intro y hy
         have hy' : y ∈ conjSub k U := hy
-        rw [F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 S.G1 hkH)] at hy'
+        rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 S.G1 hkH)] at hy'
         exact Subgroup.mem_sup_right hy'
     have e : conjSub k (V ⊔ U) = V ⊔ U :=
-      Subgroup.eq_of_le_of_card_ge h1 (by rw [CosetGeom.card_conjSub])
+      Subgroup.eq_of_le_of_card_ge h1 (by rw [Loc442Q.card_conjSub_eq])
     refine F7.mem_normalizer_of_conj_le e.le ?_
     rw [← e, conjSub_conjSub_inv, e]
   have hN3 : ∀ h ∈ S.G1, h ∈ Subgroup.normalizer (S.V3 : Set G) →
@@ -489,8 +493,8 @@ theorem card_U2_nat : Nat.card S.U2 = 64 := by
     have e : conjSub h (V ⊔ U) = V ⊔ U := by
       rw [conjSub, Subgroup.map_sup]
       change conjSub h V ⊔ conjSub h U = V ⊔ U
-      rw [F7.conjSub_eq_of_mem_normalizer hV,
-        F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 S.G1 hh)]
+      rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hV,
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 S.G1 hh)]
     refine F7.mem_normalizer_of_conj_le e.le ?_
     rw [← e, conjSub_conjSub_inv, e]
   set N : Subgroup G := S.G1 ⊓ Subgroup.normalizer ((V ⊔ U : Subgroup G) : Set G) with hNdef
@@ -519,7 +523,7 @@ theorem card_U2_nat : Nat.card S.U2 = 64 := by
     have e : conjSub q (V ⊔ U) = V ⊔ U := by
       rw [conjSub, Subgroup.map_sup]
       change conjSub q V ⊔ conjSub q U = V ⊔ U
-      rw [F7.conjSub_eq_of_mem_normalizer hqN, F7.conjSub_eq_of_mem_normalizer
+      rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hqN, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         (le_normalizer_conjClosure S.V3 S.G1 (pCoreOf_le 2 S.G1 hq))]
     refine F7.mem_normalizer_of_conj_le e.le ?_
     rw [← e, conjSub_conjSub_inv, e]
@@ -539,7 +543,7 @@ theorem card_U2_nat : Nat.card S.U2 = 64 := by
   have hVH : conjClosure V S.G1 ≤ V ⊔ U := conjClosure_le fun h hh v hv => by
     have hN := (hHN hh).2
     exact (Subgroup.mem_normalizer_iff.mp hN v).mp (Subgroup.mem_sup_left hv)
-  have hc2 := card_sup_mul_card_inf' hVU
+  have hc2 := card_sup_mul_card_inf_of_normalizes hVU
   rw [hVinf, S.card_V, S.card_V3, S.card_UH_nat hβs hβk] at hc2
   have hcVU : Nat.card ↥(V ⊔ U) = 64 := by omega
   have hrel : U.relIndex (V ⊔ U) = 2 := by

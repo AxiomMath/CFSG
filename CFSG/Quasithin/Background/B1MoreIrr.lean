@@ -63,11 +63,6 @@ theorem isInv_inf {H : Subgroup (MulAut V)} {X Y : Subgroup V}
     ∀ x ∈ H, ∀ w ∈ X ⊓ Y, x w ∈ X ⊓ Y :=
   fun x hx w hw => ⟨hX x hx w hw.1, hY x hx w hw.2⟩
 
-theorem isInv_fixV (H : Subgroup (MulAut V)) : ∀ x ∈ H, ∀ w ∈ fixV H, x w ∈ fixV H := by
-  intro x hx w hw
-  rw [hw x hx]
-  exact hw
-
 theorem commSub_sup_fixV {H : Subgroup (MulAut V)} {J Z : Subgroup V} (hZ : Z ≤ fixV H) :
     commSub (J ⊔ Z) H = commSub J H := by
   refine le_antisymm ?_ (commSub_mono le_sup_left le_rfl)
@@ -246,3 +241,20 @@ theorem irrPlus_map {H : Subgroup (MulAut V)} {g : MulAut V} (hg : ∀ x ∈ H, 
       rw [hJJ, h]
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.B42Ln
+variable {V : Type} [CommGroup V]
+
+public theorem irr_of_isIrrSec {L : Subgroup (MulAut V)} (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) :
+    ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤ := by
+  intro J hJ
+  have hinv : XMod.IsInv ↥L J := by
+    intro l v hv
+    have h2 : l • v = (l : MulAut V) v := by simp [Subgroup.smul_def, MulAut.smul_def]
+    rw [h2]
+    exact hJ l l.2 v hv
+  exact hirr.2 J hinv bot_le le_top
+
+end CFSG.Quasithin.B42Ln

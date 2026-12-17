@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146xU1Norm
 public import CFSG.Quasithin.EmptyFaithful.S146xU1Case2
 public import CFSG.Quasithin.EmptyFaithful.S146F22
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -65,11 +68,11 @@ theorem input14624U1_of_A6 (hA6 : U1A6Res) : Input14624U1 := by
       · rcases hnat with ⟨-, hirr, -⟩ | ⟨-, hcomm⟩
         · exact hirr.2.1
         · rw [← hcomm]
-          exact le_normalizer_sup_of_le (Subgroup.normalizer_commutator_ge_right U₁ K) hKZ
+          exact H13.Ch4.CentK.le_normalizer_sup_centKU5 (Subgroup.normalizer_commutator_ge_right U₁ K) hKZ
     have hU₁U : U₁ ≤ uOfL22 T M := by
       have hKU : K ≤ Subgroup.normalizer (uOfL22 T M : Set G) :=
         hKG.trans (le_normalizer_conjClosure _ _)
-      have h1 : ⁅uOfL22 T M, K⁆ ≤ uOfL22 T M := S145.commutator_le_of_le_normalizer hKU
+      have h1 : ⁅uOfL22 T M, K⁆ ≤ uOfL22 T M := commutator_le_left_of_le_normalizer hKU
       have hZU : quasithinOmegaOneCenter T ≤ uOfL22 T M := Z_le_conjClosure_VZ T M (mcOf T)
       have h2 : U₁ ⊔ U₂ ≤ uOfL22 T M := by
         rw [← hdec.sup]

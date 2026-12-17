@@ -7,11 +7,6 @@ public section
 
 namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
 
-theorem card_subgroupOf_eq_card_inf {G : Type*} [Group G] (N L : Subgroup G) :
-    Nat.card ↥(L.subgroupOf N) = Nat.card ↥(N ⊓ L) := by
-  rw [← Subgroup.inf_subgroupOf_left L N]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-
 theorem eq_of_le_of_card_eq_two_mul {G : Type*} [Group G] [Finite G] {A B H : Subgroup G}
     (hAB : A ≤ B) (hBH : B ≤ H) (hne : ∃ x ∈ H, x ∉ B)
     (hcard : Nat.card ↥H = 2 * Nat.card ↥A) : A = B := by

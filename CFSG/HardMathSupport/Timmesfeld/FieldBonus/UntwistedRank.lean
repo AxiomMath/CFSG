@@ -17,8 +17,8 @@ variable {K : Type} [Field K]
 theorem coe_sl2_c :
     ((sl2Upper (-1 : K) * sl2Lower (1 : K) * sl2Upper (-2 : K) :
       Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = !![0, -1; 1, -1] := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper,
-    coe_sl2Lower, coe_sl2Upper]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Dickson.Sec6.I923.TriD4A2.sl2U_coe,
+    Dickson.Sec6.I923.TriD4A2.sl2L_coe, Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   simp only [Matrix.mul_fin_two]
   congr 1; ring_nf
 
@@ -175,7 +175,7 @@ theorem facts_of_rankOne
     simp [height] at this
   set s : Fin n → WeylGroup τ := fun i => (coxeterSystem τ).wordProd (W.sepWord i)
   have hact : ∀ i j, (s i) • (W.root j).1 = (W.sepWord i).foldr (reflect τ) (W.vec j) :=
-    fun i j => by rw [RootWitness.root_val, wordProd_smul]
+    fun i j => by rw [RootWitness.root_val, Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   have hfix : ∀ i j, i ≠ j → s i • W.root j = W.root j := fun i j hij => Subtype.ext (by
     rw [coe_smul_root, hact, RootWitness.root_val]
     rcases (hO i).2 j with h | h

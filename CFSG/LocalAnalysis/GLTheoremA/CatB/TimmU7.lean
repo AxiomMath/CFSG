@@ -21,10 +21,10 @@ theorem timmesfeldUnitaryAt_of_identification (hI : UnitaryPointIdentification) 
   have hM' : IsMaxTwoLocalSubgroup (M.map φ.toMonoidHom) :=
     (isMaxTwoLocal_map_iff φ M).2 hM
   have hext' : IsExtraSpec2 (pCoreOf 2 (M.map φ.toMonoidHom)) := by
-    rw [pCoreOf_map_equiv]
+    rw [Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv]
     exact timmesfeldIsExtraspecial_of_equiv (MulEquiv.subgroupMap φ (pCoreOf 2 M)) hext
   have hcard' : Nat.card ↥(pCoreOf 2 (M.map φ.toMonoidHom)) = 2 ^ (1 + 2 * w) := by
-    rw [pCoreOf_map_equiv, Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective]
+    rw [Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv, Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective]
     exact hcard
   obtain ⟨e2⟩ := hI w hw (M.map φ.toMonoidHom) hM' hext' hcard'
   let e : ↥M ≃* ↥(Cbar w) := (MulEquiv.subgroupMap φ M).trans e2

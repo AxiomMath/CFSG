@@ -70,7 +70,7 @@ theorem exists_injective_mulAut_of_genFittingFStar_le {Q : Type} [Group Q] [Fini
   obtain ⟨hFY, hC⟩ := genFittingFStar_eq_and_centralizer_eq_bot hY hnab
   have hYn : Y.Normal := hFY ▸ CFSG.ComponentClassification.GeneralizedFitting.normal Q
   exact ⟨@MulAut.conjNormal Q _ Y hYn,
-    @Subgroup.conjNormal_injective_of_centralizer_eq_bot Q _ Y hYn hC⟩
+    @CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective Q _ Y hYn hC⟩
 
 theorem not_seven_dvd_card_of_lieModel_tits (hK : UCK.KTits) (hT : PartTwo.S19.K_TitsOddPrimes)
     {Q : Type} [Group Q] [Finite Q] {Y : Subgroup Q} (hY : genFittingFStar Q ≤ Y)

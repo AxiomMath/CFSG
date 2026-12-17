@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixRCK1416Spin
 public import CFSG.ClassicalGroups.Orthogonal.EichlerNonsingularTwo
 import TauCeti.RepresentationTheory.Unipotent.PowerOrder
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -65,7 +67,7 @@ theorem rck_pCore_le_rootGroup {F V : Type*} [Field F] [Finite F] [CharP F 2] [A
           by rw [QuadraticMap.polar_comm]; exact hzx⟩
     · rw [hvx]
       have hxx : QuadraticMap.polar Q x x = 0 := by
-        rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hx, mul_one,
+        rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx, mul_one,
           CharTwo.two_eq_zero]
       exact (hM_iff x).mpr ⟨hzx, hxx⟩
   have hnegV : ∀ v : V, -v = v := fun v => by
@@ -276,7 +278,7 @@ theorem rck_pCore_le_rootGroup {F V : Type*} [Field F] [Finite F] [CharP F 2] [A
       rw [hh, CFSG.ClassicalGroups.Orthogonal.eichler_apply ha hax]
       simp [haz, hzx]
     have hxx : QuadraticMap.polar Q x x = 0 := by
-      rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hx, mul_one]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx, mul_one]
       exact CharTwo.two_eq_zero
     have hax' : QuadraticMap.polar Q x a = 0 := by
       rw [QuadraticMap.polar_comm]
@@ -366,7 +368,7 @@ theorem rck_pCore_le_rootGroup {F V : Type*} [Field F] [Finite F] [CharP F 2] [A
       have hmxx : QuadraticMap.polar Q (m + x) x = 0 := by
         rw [QuadraticMap.polar_add_left, hmx]
         have hxx0 : QuadraticMap.polar Q x x = 0 := by
-          rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hx, mul_one,
+          rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx, mul_one,
             CharTwo.two_eq_zero]
         rw [hxx0, add_zero]
       have hhm : CFSG.ClassicalGroups.Orthogonal.eichler Q (m + x) x (M.subtype m₀) ∈ M₀ :=
@@ -520,7 +522,7 @@ private theorem rckOrthPointK2_via {ι : Type} [Fintype ι] [DecidableEq ι]
   have hpcmap : CFSG.Open.pCoreOf 2 (K ⊓ Subgroup.centralizer ({r} : Set X)) =
       P'.map φ := by
     rw [hK]
-    exact CFSG.GroupTheory.pCoreOf_map_of_injective 2 φ hφinj C
+    exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 φ hφinj C
   have hP'2 : IsPGroup 2 P' :=
     (CFSG.pCore_isPGroup (p := 2) (G := C)).map C.subtype
   have hP2 : IsPGroup 2 P := hP'2.map (Spin.spinAction Q)
@@ -551,7 +553,7 @@ private theorem rckOrthPointK2_via {ι : Type} [Fintype ι] [DecidableEq ι]
     intro a ha haz hax g hg
     obtain ⟨s, hsP', rfl⟩ := Subgroup.mem_map.mp hg
     have hxx : QuadraticMap.polar Q x x = 0 := by
-      rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hx, mul_one]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx, mul_one]
       exact CharTwo.two_eq_zero
     have hax' : QuadraticMap.polar Q a x = 0 := by
       rw [QuadraticMap.polar_comm]
@@ -601,7 +603,7 @@ private theorem rckOrthPointK2_via {ι : Type} [Fintype ι] [DecidableEq ι]
     have htsP' : t * s * t⁻¹ ∈ P' := by
       have hnorm : t ∈
           Subgroup.normalizer (CFSG.Open.pCoreOf 2 C : Set (spinGroup Q)) :=
-        CFSG.StandardType.mem_normalizer_pCoreOf (p := 2) (H := C) htC
+        ggMem_normalizer_pCoreOf (p := 2) (H := C) htC
       exact (Subgroup.mem_normalizer_iff.mp hnorm s).mp hsP'
     have hfinal : CFSG.ClassicalGroups.Orthogonal.eichler Q a x *
         Spin.spinAction Q s *
@@ -613,7 +615,7 @@ private theorem rckOrthPointK2_via {ι : Type} [Fintype ι] [DecidableEq ι]
   have hProot : P ≤ CFSG.ClassicalGroups.Orthogonal.rootGroup Q z :=
     rck_pCore_le_rootGroup (F := GaloisField 2 1)
       (V := ι → GaloisField 2 1) (Q := Q) (z := z) (x := x)
-      rck1416_gf2_eq_zero_or_one hQ h6 hz0 hz hzx hx P hP2 hPE hPc hPn
+      gf2_eq_zero_or_one hQ h6 hz0 hz hzx hx P hP2 hPE hPc hPn
   have hψP' : ∀ s ∈ P', Spin.spinAction Q s ∈
       CFSG.ClassicalGroups.Orthogonal.rootGroup Q z := fun s hs =>
     hProot (Subgroup.mem_map.mpr ⟨s, hs, rfl⟩)

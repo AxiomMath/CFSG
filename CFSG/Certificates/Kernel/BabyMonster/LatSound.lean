@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.LatCheck
 public import Certificates.Data.Kernel.BabyMonster.LatDecode
+import CFSG.Init.Data.ByteArray.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -35,11 +37,6 @@ theorem iteT {α : Sort _} {c : Prop} [Decidable c] {a b : α} (h : c) : (if c t
 
 theorem iteF {α : Sort _} {c : Prop} [Decidable c] {a b : α} (h : ¬c) : (if c then a else b) = b := by
   simp [h]
-
-theorem latAndB_true {b c : Bool} (h : andB b c = true) : b = true ∧ c = true := by
-  cases b
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
 
 theorem latRecAnd_true {X : Nat → Bool} : ∀ {n : Nat},
     Nat.rec (motive := fun _ => Bool) true (fun i ih => andB ih (X i)) n = true →
@@ -77,9 +74,6 @@ theorem testBit_ones (k i : Nat) : (ones k).testBit i = decide (i < k) := by
 
 theorem testBit_255 (i : Nat) : (255 : Nat).testBit i = decide (i < 8) :=
   Nat.testBit_two_pow_sub_one 8 i
-
-theorem testBit_127 (i : Nat) : (127 : Nat).testBit i = decide (i < 7) :=
-  Nat.testBit_two_pow_sub_one 7 i
 
 theorem spread_zero_succ (x n : Nat) :
     spread 0 x (n + 1) = spread 0 x n ||| ((x >>> (7 * n)) &&& 127) <<< (16 * n) := rfl
@@ -177,10 +171,6 @@ theorem rowOK_field {Bs : List (List Nat)} {W b0 i : Nat} (h : rowOK Bs W b0 i =
     · simp [ht]
   · rfl
 
-theorem forceB_eq (v : Nat) (k : Nat → Nat) : forceB v k = k v := by
-  unfold forceB
-  cases Nat.beq v 0 <;> rfl
-
 theorem testBit_tripleOf (v s : Nat) (hs : s < 24) :
     (tripleOf v).testBit s = v.testBit (16 - 8 * (s / 8) + s % 8) := by
   change ((v >>> 16) &&& 255 ||| ((((v >>> 8) &&& 255) <<< 8) ||| ((v &&& 255) <<< 16))).testBit s = _
@@ -213,19 +203,12 @@ theorem tripleOf_lt (v : Nat) : tripleOf v < 2 ^ 24 := by
   have h3 : ¬ i - 16 < 8 := by omega
   simp [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, testBit_255, h1, h2, h3]
 
-theorem segDec_succ (N q : Nat) :
-    segDec N (q + 1) = segDec N q ||| tripleOf (quadV N q) <<< (24 * q) := by
-  have e : segDec N (q + 1) = forceB (segDec N q)
-      (fun a => Nat.lor a (Nat.shiftLeft (tripleOf (quadV N q)) (Nat.mul 24 q))) := rfl
-  rw [e, forceB_eq]
-  rfl
-
 theorem segDec_lt (N : Nat) : ∀ q, segDec N q < 2 ^ (24 * q)
   | 0 => by
     change 0 < _
     exact Nat.two_pow_pos _
   | q + 1 => by
-    rw [segDec_succ]
+    rw [B64.segDec_succ]
     apply Nat.or_lt_two_pow
     · exact Nat.lt_of_lt_of_le (segDec_lt N q) (Nat.pow_le_pow_right (by decide) (by omega))
     · rw [Nat.shiftLeft_eq, show 24 * (q + 1) = 24 + 24 * q by omega, Nat.pow_add]
@@ -238,7 +221,7 @@ theorem testBit_segDec (N : Nat) : ∀ q k s, k < q → s < 24 →
     (segDec N q).testBit (24 * k + s) = (tripleOf (quadV N k)).testBit s
   | 0, _, _, hk, _ => absurd hk (Nat.not_lt_zero _)
   | q + 1, k, s, hk, hs => by
-    rw [segDec_succ, Nat.testBit_or, Nat.testBit_shiftLeft]
+    rw [B64.segDec_succ, Nat.testBit_or, Nat.testBit_shiftLeft]
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · rw [testBit_segDec N q k s hk hs]
       have : ¬ 24 * k + s ≥ 24 * q := by omega
@@ -278,7 +261,7 @@ theorem winGo_eq (H : Nat) : ∀ (L : List (Nat × Nat)) (c m acc : Nat),
       (Bool.rec (motive := fun _ => Nat) H
         (forceB (acc ||| segDec p.1 64 <<< (1536 * m)) (fun a => winGo H t (c - 1) (m + 1) a))
         (pieceOK (isNilP t) p)) (Nat.blt 0 c) := rfl
-    rw [e, forceB_eq]
+    rw [e, BenesW.forceB_eq]
     by_cases hc : 0 < c
     · have hb : Nat.blt 0 c = true := by
         cases c with
@@ -386,16 +369,6 @@ theorem pieceOK_spec {last : Bool} {p : Nat × Nat} (h : pieceOK last p = true) 
       exact Or.inr ⟨Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, h6⟩
     · exact Or.inl rfl
 
-theorem chAt_succ (N k : Nat) : chAt (Nat.shiftRight N 8) k = chAt N (k + 1) := by
-  change (N >>> 8 >>> (8 * k)) &&& 255 = (N >>> (8 * (k + 1))) &&& 255
-  rw [← Nat.shiftRight_add]
-  congr 2
-  omega
-
-theorem chAt_lt (N k : Nat) : chAt N k < 256 := by
-  change (N >>> (8 * k)) &&& 255 < 256
-  exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-
 theorem decChunkC_eq : ∀ (len N : Nat) (t : List Char),
     CFSG.KC.YModel.decChunkC len N t = (List.range len).map (fun k => Char.ofNat (chAt N k)) ++ t
   | 0, _, _ => rfl
@@ -404,7 +377,7 @@ theorem decChunkC_eq : ∀ (len N : Nat) (t : List Char),
         Char.ofNat (Nat.land N 255) :: CFSG.KC.YModel.decChunkC len (Nat.shiftRight N 8) t := rfl
     rw [e, decChunkC_eq len, List.range_succ_eq_map, List.map_cons, List.map_map, List.cons_append]
     refine List.cons_eq_cons.2 ⟨rfl, congrArg (· ++ t) (List.map_congr_left fun k _ => ?_)⟩
-    rw [Function.comp_apply, chAt_succ]
+    rw [Function.comp_apply, Pkt.chAt_shr8]
 
 theorem utf8_ascii : ∀ n < 128, String.utf8EncodeChar (Char.ofNat n) = [UInt8.ofNat n] := by
   decide +kernel
@@ -418,10 +391,6 @@ theorem flatMap_ascii (g : Nat → Nat) : ∀ (L : List Nat),
     rw [List.map_cons, List.flatMap_cons, utf8_ascii _ (h k List.mem_cons_self),
       flatMap_ascii g L (fun k' hk => h k' (List.mem_cons_of_mem _ hk)), List.map_cons]
     rfl
-
-theorem byteArray_get! (b : ByteArray) (i : Nat) : b.get! i = b.data[i]! := by
-  cases b
-  rfl
 
 noncomputable def codes : List (Nat × Nat) → List Nat
   | [] => []
@@ -439,7 +408,9 @@ theorem toUTF8_eq (L : List (Nat × Nat)) (h : ∀ c ∈ codes L, c < 128) :
   rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, charsOf_eq]
   unfold List.utf8Encode
   have := flatMap_ascii (fun k => k) (codes L) h
-  exact congrArg List.toByteArray this
+  apply ByteArray.ext
+  rw [List.data_toByteArray]
+  exact congrArg List.toArray this
 
 theorem codes_get : ∀ (ps : List (Nat × Nat)) (m c : Nat),
     (∀ m' < m, (ps.getD m' (0, 0)).2 = 256) → m < ps.length → c < (ps.getD m (0, 0)).2 →
@@ -647,10 +618,6 @@ theorem get!_set! (row : ByteArray) (j j' : Nat) (v : UInt8) :
     · simp [h2]
   · simp [h1]
 
-theorem size_set! (row : ByteArray) (j : Nat) (v : UInt8) : (row.set! j v).size = row.size := by
-  cases row
-  simp [ByteArray.set!, ByteArray.size]
-
 theorem get!_replicate (n j : Nat) : (ByteArray.mk (Array.replicate n 0)).get! j = 0 := by
   rw [bget]
   simp only [Array.getElem?_replicate]
@@ -670,7 +637,7 @@ theorem col_step {bits : ByteArray} {i J : Nat} {dg : UInt8} {row : ByteArray}
     RowInv bits i (J + 1) dg (row.set! J (UInt8.ofNat (acc &&& 127))) ∧
       StInv bits (7 * (entBefore i + (J + 1 - i - 1))) (acc >>> 7) (nb - 7) pos := by
   obtain ⟨hs1, hs2⟩ := hs.emit h7
-  refine ⟨⟨by rw [size_set!, hr.1], fun j hj => ?_⟩, ?_⟩
+  refine ⟨⟨by rw [ByteArray.size_set!, hr.1], fun j hj => ?_⟩, ?_⟩
   · obtain ⟨h1, h2, h3, h4⟩ := hr.2 j hj
     simp only [get!_set!, hr.1, hJ', and_true]
     by_cases hjJ : J = j
@@ -1087,7 +1054,7 @@ theorem row0_spec (bits : ByteArray) (i : Nat) (hi : i < 4371) (dg : UInt8) :
     RowInv bits i (i + 1) dg ((ByteArray.mk (Array.replicate 4371 0)).set! i dg) := by
   have hsz : (ByteArray.mk (Array.replicate 4371 0)).size = 4371 := by
     simp [ByteArray.size]
-  refine ⟨by rw [size_set!, hsz], fun j hj => ?_⟩
+  refine ⟨by rw [ByteArray.size_set!, hsz], fun j hj => ?_⟩
   simp only [get!_set!, hsz, hi, and_true, get!_replicate]
   refine ⟨fun h => ?_, fun h => by simp [h], fun h h' => absurd h' (by omega), fun _ h => ?_⟩
   · rw [iteF (by omega)]
@@ -1197,16 +1164,18 @@ theorem diagExpOf_eq {CH : List (Nat × Nat)} {Bs : List (List Nat)}
     rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, hc, decChunkC_eq]
     unfold List.utf8Encode
     rw [List.flatMap_append, flatMap_ascii _ _ hasc]
+    apply ByteArray.ext
+    rw [List.data_toByteArray]
   have hi' : i < ((List.range 4372).map (fun k => UInt8.ofNat (chAt N k))).length := by
     rw [List.length_map, List.length_range]
     omega
   unfold diagExpOf
   rw [getElem!_pos (Array.ofFn _) i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
   simp only
-  rw [hb, byteArray_get!, List.data_toByteArray, List.getElem!_toArray,
+  rw [hb, get!_data, List.data_toByteArray, List.getElem!_toArray,
     getElem!_pos _ i (by rw [List.length_append]; omega), List.getElem_append_left hi',
     List.getElem_map, List.getElem_range,
-    UInt8.toNat_ofNat_of_lt' (Nat.lt_of_lt_of_le (chAt_lt N i) (by decide))]
+    UInt8.toNat_ofNat_of_lt' (Nat.lt_of_lt_of_le (B64.chAt_lt N i) (by decide))]
 
 theorem basisRowsOf_eq {CH : List (Nat × Nat)} {Bs : List (List Nat)}
     (hlen : Nat.beq (lenP CH) (nat_lit 43527) = true) (hd : diagOK (getP CH 0) Bs = true)

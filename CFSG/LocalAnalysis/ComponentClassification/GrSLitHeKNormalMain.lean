@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKNormalClaim
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKNormalCore
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514G
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -18,31 +19,11 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedGS
   Group.IsPerfect G ∧ Nat.card (center G) = 4 ∧ (∀ z ∈ center G, z * z = 1) ∧
     IsL34Type (G ⧸ center G)
 
-theorem isQuasisimple_of_perfect_of_simple_quot {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : IsQuasisimple Q := by
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hno
-  push Not at hno
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [commutatorElement_def, ← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm]
-    exact hno _ _
-  rw [hperf.commutator_eq_top, top_le_iff] at hle
-  have := hs
-  obtain ⟨y, hy⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  obtain ⟨y0, rfl⟩ := QuotientGroup.mk_surjective y
-  apply hy
-  rw [QuotientGroup.eq_one_iff, hle]
-  exact Subgroup.mem_top y0
-
 theorem IsHeldKType.isQuasisimple {G : Type} [Group G] (h : IsHeldKType G) : IsQuasisimple G := by
   obtain ⟨hp, -, -, hq⟩ := h
   have hs : IsSimpleGroup (G ⧸ center G) :=
     (LieType.Simplicity.fam_PSL_simplicity _ 3 2 2
-      (GSThmB.statedClassicalModel_of_lieModel_ne_zero (by norm_num) hq)).2
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hq)).2
   exact isQuasisimple_of_perfect_of_simple_quot hp hs
 
 theorem IsHeldKType.of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
@@ -58,7 +39,7 @@ theorem IsHeldKType.of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
     rw [← hcen] at hz'
     obtain ⟨z', hz'c, rfl⟩ := hz'
     rw [← map_mul, hz z' hz'c, map_one]
-  · exact LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.congr _ _ e hcen) hq
+  · exact Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e hcen) hq
 
 theorem IsHeldKType.fusionZStar_eq_center {G : Type} [Group G] [Finite G] (h : IsHeldKType G) :
     Open.fusionZStar G = center G := by
@@ -110,7 +91,7 @@ theorem IsHeldKType.fusionZStar_eq_center {G : Type} [Group G] [Finite G] (h : I
 
 theorem IsHeldKType.isL34_fusionZStar {G : Type} [Group G] [Finite G] (h : IsHeldKType G) :
     IsL34Type (G ⧸ Open.fusionZStar G) :=
-  LieType.CurtisTits.lieModel_of_mulEquiv
+  Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq h.fusionZStar_eq_center).symm h.2.2.2
 
 theorem exists_involution_of_fact (hFact : L34InvolutionCentralizerFact) {X : Type} [Group X]

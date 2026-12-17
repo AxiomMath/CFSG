@@ -10,17 +10,6 @@ public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
-private theorem uniqueFourConj_conj {G : Type} [Group G] (k g : G) (X : Subgroup G) :
-    CFSG.Open.uniqueFourConj k (CFSG.Open.uniqueFourConj g X) =
-      CFSG.Open.uniqueFourConj (g * k) X := by
-  unfold CFSG.Open.uniqueFourConj
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
 private theorem ne_bot_of_two_le_pRank {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
     (hQ : CFSG.ABGLocalTools.IsSylowOf 3 Q L) (hLrank : 2 ≤ CFSG.Open.pRank 3 L) :
     Q ≠ ⊥ := by
@@ -36,7 +25,7 @@ private theorem ne_bot_of_two_le_pRank {G : Type} [Group G] [Finite G] {L Q : Su
     norm_num
   omega
 
-private theorem mem_uniqueSet_of_inU {G : Type} [Group G] {M X : Subgroup G}
+public theorem mem_uniqueSet_of_inU {G : Type} [Group G] {M X : Subgroup G}
     (h : CFSG.LocalAnalysis.UniquenessCase.UC6.InU M X) :
     X ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet M := by
   refine ⟨h.1, ?_⟩
@@ -146,7 +135,7 @@ theorem inU_of_normalizer_le_of_centralizer_transport
   have hXg3 : IsPGroup 3 (CFSG.Open.uniqueFourConj g X) :=
     (hP.isPGroup.to_le hXP).map (MulAut.conj g⁻¹).toMonoidHom
   obtain ⟨k, hkM, hkP⟩ :=
-    CFSG.GH74.GLS.C3.Layer2.exists_mem_conj_le_of_isSylowOf hP hg hXg3
+    EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP hg hXg3
   have hkP' : CFSG.Open.uniqueFourConj k (CFSG.Open.uniqueFourConj g X) ≤ P := by
     intro y hy
     rw [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_uniqueFourConj_iff] at hy

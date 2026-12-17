@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16SettingConj
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Unitary
 public import CFSG.Yardstones.M9cbf837c48cf.Definitions
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Setup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -25,24 +27,6 @@ theorem le_of_isPGroup_of_le_normalizer {T M N : Subgroup G}
   have h := hT.eq_of_le le_sup_left (sup_le hT.le hNM) hsup
   exact (le_sup_right : N ≤ T ⊔ N).trans h.le
 
-omit [Finite G] in
-theorem le_normalizer_commutator {M V L : Subgroup G} (hV : M ≤ normalizer (V : Set G))
-    (hL : M ≤ normalizer (L : Set G)) : M ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := by
-  intro m hm
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    mem_normalizer_iff_map_conj_eq.mp (hV hm), mem_normalizer_iff_map_conj_eq.mp (hL hm)]
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {V L : Subgroup G} (hL : L ≤ normalizer (V : Set G)) :
-    ⁅V, L⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv l hl
-  have h1 : l * v * l⁻¹ ∈ V := (mem_normalizer_iff.mp (hL hl) v).mp hv
-  have h2 : l * v * l⁻¹ * v⁻¹ ∈ V := V.mul_mem h1 (V.inv_mem hv)
-  have : ⁅v, l⁆ = (l * v * l⁻¹ * v⁻¹)⁻¹ := by rw [commutatorElement_def]; group
-  rw [this]
-  exact V.inv_mem h2
-
 theorem matrix_eq_one_of_forall_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι] {F : Type*}
     [Field F] (A : Matrix ι ι F) (h : ∀ v : ι → F, A.mulVec v = v) : A = 1 := by
   ext i j
@@ -52,10 +36,10 @@ theorem matrix_eq_one_of_forall_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι
 theorem LocalSetting.of_normal {p : ℕ} {M V U : Subgroup G} (hS : LocalSetting p M V)
     (hmax : rankThreeIsMaxTwoLocal M) (hUV : U ≤ V) (hU1 : U ≠ ⊥)
     (hMU : M ≤ normalizer (U : Set G)) : LocalSetting p M U where
-  elemAbelian := isElemAbelian_two_of_le hS.elemAbelian hUV
+  elemAbelian := RankThreeTheoremC.a7r_isElemAbelian_of_le hS.elemAbelian hUV
   ne_bot := hU1
   normalizer_eq := normalizer_eq_of_isMaxTwoLocal hmax hU1
-    (elementary_isPGroup 2 U (isElemAbelian_two_of_le hS.elemAbelian hUV)) hMU
+    (elementary_isPGroup 2 U (RankThreeTheoremC.a7r_isElemAbelian_of_le hS.elemAbelian hUV)) hMU
   self_normalizing := hS.self_normalizing
   spe := hS.spe
   u2 := hS.u2
@@ -118,7 +102,7 @@ theorem unitary_branch {p n : ℕ} {P : Sylow p G} {M T V L : Subgroup G}
   have hMV : M ≤ normalizer (V : Set G) := le_of_eq hSetV.normalizer_eq.symm
   have hVM : V ≤ M := le_trans Subgroup.le_normalizer (le_of_eq hSetV.normalizer_eq)
   have hVT : V ≤ T := le_of_isPGroup_of_le_normalizer hT hVM hMV (elementary_isPGroup 2 V hVab)
-  have hLM : L ≤ M := hLdef ▸ pElementSubgroup_le p M
+  have hLM : L ≤ M := hLdef ▸ UniquenessCase.PartTwo.s13_Thirteen2_pElementSubgroup_le p M
   have hML : M ≤ normalizer (L : Set G) := hLdef ▸ le_normalizer_pElementSubgroup p M
   have hL2 : 2 ≤ CFSG.Open.pRank p L := by
     have h3 := (hw.pRank_eq_three hS hp).2
@@ -128,14 +112,14 @@ theorem unitary_branch {p n : ℕ} {P : Sylow p G} {M T V L : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS' : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ L) L := hT.inf_of_le_normalizer hLM hML
   obtain ⟨Q, hQS, x, hxQ', hx1, hxp, hP⟩ := hUc G p n L ⁅V, L⁆ dC hprime hpq hn
-    (hLM.trans (le_normalizer_commutator hMV hML)) (T ⊓ L) hS'
+    (hLM.trans (le_normalizer_commutator_of hMV hML)) (T ⊓ L) hS'
   have hQT : Q ≤ T := hQS.trans inf_le_left
   have hZV : CFSG.RankThree.PartOne.omegaOneCenterIn T ≤ V :=
     hVdef ▸ omegaOneCenterIn_le_uCore M T
   have hxL : x ∈ L := (Subgroup.mem_inf.mp hxQ').1
   have hV0 := inf_centralizer_V_eq_bot_of_chief hprime hp2 hSetV hT2 hTM hVT hZV hN hLM hML hL2
     hQT hxL (Subgroup.mem_inf.mp hxQ').2 hx1 hxp hP
-  have hUV : ⁅V, L⁆ ≤ V := commutator_le_of_le_normalizer (hLM.trans hMV)
+  have hUV : ⁅V, L⁆ ≤ V := commutator_le_left_of_le_normalizer (hLM.trans hMV)
   have hCU : ⁅V, L⁆ ⊓ centralizer (L : Set G) = ⊥ := by
     refine eq_bot_iff.mpr fun y hy => ?_
     have h : y ∈ V ⊓ centralizer (L : Set G) := ⟨hUV hy.1, hy.2⟩
@@ -146,7 +130,7 @@ theorem unitary_branch {p n : ℕ} {P : Sylow p G} {M T V L : Subgroup G}
     apply hnc
     exact Subgroup.le_centralizer_iff.mpr (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot)
   let dN : U4NatData G n L ⁅V, L⁆ := dC.toNat hCU
-  have hMU : M ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := le_normalizer_commutator hMV hML
+  have hMU : M ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := le_normalizer_commutator_of hMV hML
   have hSetU : LocalSetting p M ⁅V, L⁆ := hSetV.of_normal hw.maxLocal hUV hU1 hMU
   have hUM : ⁅V, L⁆ ≤ M := hUV.trans hVM
   have hFU := hUf G p n M L ⁅V, L⁆ dN hprime hpq hn hLM hUM hML hMU
@@ -164,7 +148,7 @@ theorem unitary_branch {p n : ℕ} {P : Sylow p G} {M T V L : Subgroup G}
     · have h : cj g ⁅V, L⁆ = ⁅V, L⁆ := mem_normalizer_iff_map_conj_eq.mp (hMU hg)
       rw [h]
       exact Subgroup.le_centralizer_iff_isMulCommutative.mpr
-        (isElemAbelian_two_of_le hVab hUV).1
+        (RankThreeTheoremC.a7r_isElemAbelian_of_le hVab hUV).1
     · exact unitary_commute hprime hn hSetU hFU (hSetU.conj g) (hFg g) hg hgU
   have hCL : L ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) ≤ T := by
     refine le_of_isPGroup_of_le_normalizer hT (inf_le_left.trans hLM) ?_ ?_
@@ -206,7 +190,7 @@ theorem orth_branch {p n : ℕ} {P : Sylow p G} {M T V L : Subgroup G}
   have hMV : M ≤ normalizer (V : Set G) := le_of_eq hSetV.normalizer_eq.symm
   have hVM : V ≤ M := le_trans Subgroup.le_normalizer (le_of_eq hSetV.normalizer_eq)
   have hVT : V ≤ T := le_of_isPGroup_of_le_normalizer hT hVM hMV (elementary_isPGroup 2 V hVab)
-  have hLM : L ≤ M := hLdef ▸ pElementSubgroup_le p M
+  have hLM : L ≤ M := hLdef ▸ UniquenessCase.PartTwo.s13_Thirteen2_pElementSubgroup_le p M
   have hML : M ≤ normalizer (L : Set G) := hLdef ▸ le_normalizer_pElementSubgroup p M
   have hL2 : 2 ≤ CFSG.Open.pRank p L := by
     have h3 := (hw.pRank_eq_three hS hp).2
@@ -216,14 +200,14 @@ theorem orth_branch {p n : ℕ} {P : Sylow p G} {M T V L : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS' : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ L) L := hT.inf_of_le_normalizer hLM hML
   obtain ⟨Q, hQS, x, hxQ', hx1, hxp, hP⟩ := hOc G p n L ⁅V, L⁆ dC hprime hpq hn
-    (hLM.trans (le_normalizer_commutator hMV hML)) (T ⊓ L) hS'
+    (hLM.trans (le_normalizer_commutator_of hMV hML)) (T ⊓ L) hS'
   have hQT : Q ≤ T := hQS.trans inf_le_left
   have hZV : CFSG.RankThree.PartOne.omegaOneCenterIn T ≤ V :=
     hVdef ▸ omegaOneCenterIn_le_uCore M T
   have hxL : x ∈ L := (Subgroup.mem_inf.mp hxQ').1
   have hV0 := inf_centralizer_V_eq_bot_of_chief hprime hp2 hSetV hT2 hTM hVT hZV hN hLM hML hL2
     hQT hxL (Subgroup.mem_inf.mp hxQ').2 hx1 hxp hP
-  have hUV : ⁅V, L⁆ ≤ V := commutator_le_of_le_normalizer (hLM.trans hMV)
+  have hUV : ⁅V, L⁆ ≤ V := commutator_le_left_of_le_normalizer (hLM.trans hMV)
   have hCU : ⁅V, L⁆ ⊓ centralizer (L : Set G) = ⊥ := by
     refine eq_bot_iff.mpr fun y hy => ?_
     have h : y ∈ V ⊓ centralizer (L : Set G) := ⟨hUV hy.1, hy.2⟩
@@ -234,7 +218,7 @@ theorem orth_branch {p n : ℕ} {P : Sylow p G} {M T V L : Subgroup G}
     apply hnc
     exact Subgroup.le_centralizer_iff.mpr (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot)
   let dN : O6NatData G n L ⁅V, L⁆ := dC.toNat hCU
-  have hMU : M ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := le_normalizer_commutator hMV hML
+  have hMU : M ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := le_normalizer_commutator_of hMV hML
   have hSetU : LocalSetting p M ⁅V, L⁆ := hSetV.of_normal hw.maxLocal hUV hU1 hMU
   have hUM : ⁅V, L⁆ ≤ M := hUV.trans hVM
   have hFU := hOf G p n M L ⁅V, L⁆ dN hprime hpq hn hLM hUM hML hMU

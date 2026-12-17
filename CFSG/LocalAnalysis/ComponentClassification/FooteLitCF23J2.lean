@@ -3,7 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Fus
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Model
 public import CFSG.Sporadic.SmallOddCore.J2Local
-public import Certificates.Certificate23202
+import Certificates.Kernel.Sporadic.OddCore.J2Fus
+import Certificates.Kernel.Sporadic.OddCore.J2LocF
+public import Certificates.Data.FooteLitCF23J2Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,14 +46,14 @@ theorem genOf_j2C12_le : genOf 315 (j2C1Gens ++ j2C2Gens) ≤ j2P := by
 theorem j2_fusion_witness : ∃ d ∈ genOf 315 j2DGens, orderOf d = 2 ∧
     ∃ c ∈ j2P, c⁻¹ * tp 315 (j2CentTbl 17) * c = tp 315 (j2CentTbl 17) * d := by
   have hn : 315 < 2 ^ 32 := by norm_num
-  have h := Certificates.certificate23202
+  have h := CertificateChecks.KernelSpor.J2Fus.j2FusOK_of
   simp only [J2.j2FusOK, J2.d0Tbl, J2.c0Tbl, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨hcp, hdp⟩, ht1⟩, hd0⟩, hcinv⟩, heq⟩ := h
   obtain ⟨d, hdD, hdRep⟩ := rep_wordTbl hn hdp [1, 2, 2] (by decide)
   obtain ⟨c, hcG, hcRep⟩ := rep_wordTbl hn hcp [9, 5, 6, 9] (by decide)
   have hT := rep_tp (n := 315) ht1
   have hcI := rep_invT hcRep hcinv
-  have he := (tblEq_iff_eq (Rep.compT (Rep.compT hcI hT) hcRep) (Rep.compT hT hdRep)).1 heq
+  have he := (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT hcI hT) hcRep) (Rep.compT hT hdRep)).1 heq
   exact ⟨d, hdD, orderOf_eq_two_of_involOK hn hdRep hd0, c, genOf_j2C12_le hcG, he⟩
 
 theorem j2_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* Blueprint.NativeSporadic.J2)
@@ -69,7 +72,7 @@ theorem j2_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* Blueprin
     rw [orderOf_injective f hf, Subgroup.orderOf_mk, hα]
   obtain ⟨-, -, -, hrows, hcover, -, -, -⟩ :=
     ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, g, hg, hτg⟩ := hcover (f α') (j2P_le_j2R hτP) hτ2
+  obtain ⟨r, hr, g, hg, hτg⟩ := hcover (f α') (GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hτP) hτ2
   set B := (J.subgroupOf N).map f with hBdef
   change Assembly.IsComponentOf B (j2P ⊓ centralizer ({f α'} : Set _)) at hB
   rw [hτg] at hB
@@ -98,9 +101,9 @@ theorem j2_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* Blueprin
     obtain ⟨-, hDC1, hC1D, hDsimple, hC1cent⟩ := j2_D_facts
     rw [← hC1] at hBr
     have hBD : B.map fc = genOf 315 j2DGens := by
-      rcases isComponentOf_le_or_commute hBr hDC1 hC1D with hle | hcomm
+      rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr hDC1 hC1D with hle | hcomm
       · set D := genOf 315 j2DGens
-        have hBDc := isComponentOf_of_le hBr hle hDC1
+        have hBDc := Assembly.IsComponentOf.of_le_of_le hBr hle hDC1
         have hc := (isComponentOf_iff_isComponent_subgroupOf hle).1 hBDc
         have hn : 315 < 2 ^ 32 := by norm_num
         have hm1 : wordTbl 315 j2C1Gens [3, 2] ∈ j2DGens := by simp [j2DGens]
@@ -109,11 +112,11 @@ theorem j2_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* Blueprin
           refine ⟨⟨_, tp_mem_genOf hm1⟩, ⟨_, tp_mem_genOf hm2⟩, fun h => ?_⟩
           have h' := congrArg Subtype.val h
           have := (commTT_iff (rep_tp (j2_DGens_perm _ hm1)) (rep_tp (j2_DGens_perm _ hm2))).2 h'
-          rw [j2_D_noncomm] at this
+          rw [CertificateChecks.KernelSpor.J2Loc.notcomm] at this
           exact Bool.noConfusion this
         have : IsSimpleGroup ↥D := hDsimple
         obtain ⟨hDq, hDZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
-        rcases quasisimple_subnormal_subgroups hDq hc.2 with htop | hcen
+        rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hDq hc.2 with htop | hcen
         · apply le_antisymm hle
           intro x hx
           have : (⟨x, hx⟩ : ↥D) ∈ (B.map fc).subgroupOf D := by rw [htop]; trivial
@@ -182,7 +185,7 @@ theorem j2_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* Blueprin
     rw [hrep] at hBr
     obtain ⟨hQcard, hQC2, hC2Q, hC2cent⟩ := j2_Q_facts
     rw [← hC2] at hBr
-    rcases isComponentOf_le_or_commute hBr hQC2 hC2Q with hle | hcomm
+    rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr hQC2 hC2Q with hle | hcomm
     · exact not_le_of_isPGroup hBq (isPGroup_two_of_card (k := 5) (by rw [hQcard]; norm_num)) hle
     · have hle : B.map fc ≤ genOf 315 j2C2Gens ⊓
           centralizer (genOf 315 j2QGens : Set (Equiv.Perm (Fin 315))) := by
@@ -215,7 +218,7 @@ theorem j2 : CF23InnerFusionFor fun Y _ => Blueprint.NativeSporadic.IsSporadic Y
       intro t ht htP ht2
       obtain ⟨r, hr, g, hg, rfl⟩ := hcover t ht ht2
       have hrow := (hrows r hr).2.2.1
-      have hnP : tp 315 r.rep ∉ j2P := fun h => htP ((conj_mem_iff hg _).2 h)
+      have hnP : tp 315 r.rep ∉ j2P := fun h => htP ((conj_mem_iff_u4 hg _).2 h)
       have hr' := hr
       simp only [j2Rows, List.mem_cons, List.not_mem_nil, or_false] at hr'
       rcases hr' with h0 | h0 | h0
@@ -225,6 +228,6 @@ theorem j2 : CF23InnerFusionFor fun Y _ => Blueprint.NativeSporadic.IsSporadic Y
       all_goals have hout : r.outer = false := by rw [h0]
       all_goals exact Bool.false_ne_true (hout.symm.trans (hrow.2 hnP))
     exact concl_of_coset hα hJN hJα hZ (coset_of_autModel hM hC θ
-      (coset_of_rep_outer j2P_le_j2R _ hcls _ hmem hnP hord))
+      (coset_of_rep_outer GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R _ hcls _ hmem hnP hord))
 
 end CFSG.ComponentClassification.GSThmB.CF23I

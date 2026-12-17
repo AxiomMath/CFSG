@@ -54,11 +54,6 @@ open CFSG.KC.ThRk10508
 @[expose] noncomputable def rkD0 (Cl : List ℕ) (Ds : List (List ℕ)) (i : Fin 12) : List (Fin 512) :=
   (rkC0 Cl).filter fun k => memL (getL Ds i.val) k.val
 
-theorem andB_true {a b : Bool} (h : CFSG.KC.Th.andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem eqBB_eq {a b : Bool} (h : eqBB a b = true) : a = b := by
   cases a <;> cases b
   · rfl
@@ -86,7 +81,7 @@ theorem memL_iff (Ls : List ℕ) (k : ℕ) : memL Ls k = true ↔ k ∈ Ls := by
 theorem allL_sound {f : ℕ → Bool} : ∀ {Ls : List ℕ}, allL f Ls = true → ∀ a ∈ Ls, f a = true
   | [], _, _, ha => absurd ha List.not_mem_nil
   | b :: t, h, a, ha => by
-    have h' := andB_true (b := allL f t) h
+    have h' := Spec.andB_split (b := allL f t) h
     rcases List.mem_cons.1 ha with rfl | ha
     · exact h'.1
     · exact allL_sound h'.2 a ha
@@ -95,7 +90,7 @@ theorem allN_sound {f : ℕ → Bool} {lo : ℕ} : ∀ {n : ℕ}, allN f lo n = 
     ∀ j < n, f (lo + j) = true
   | 0, _, _, hj => absurd hj (Nat.not_lt_zero _)
   | n + 1, h, j, hj => by
-    have h' := andB_true (a := f (Nat.add lo n)) (b := allN f lo n) h
+    have h' := Spec.andB_split (a := f (Nat.add lo n)) (b := allN f lo n) h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
     · exact allN_sound h'.2 j hj
     · exact h'.1
@@ -127,11 +122,6 @@ theorem cqK_of_chunks {RB : ℕ → ℕ} {c rm : ℕ} {Cl : List ℕ}
   have := allN_sound (h (k / 64) (by omega)) (k % 64) (Nat.mod_lt _ (by norm_num))
   have e : Nat.mul 64 (k / 64) + k % 64 = k := Nat.div_add_mod k 64
   rwa [e] at this
-
-theorem ofFn_getElem! {α : Type} [Inhabited α] {n : ℕ} (f : Fin n → α) (i : Fin n) :
-    (Array.ofFn f)[i.val]! = f i := by
-  rw [getElem!_pos (Array.ofFn f) i.val (by simp)]
-  simp
 
 theorem map_ofFn_getElem! {α β : Type} [Inhabited β] {n : ℕ} (g : α → β) (f : Fin n → α)
     (i : Fin n) : ((Array.ofFn f).map g)[i.val]! = g (f i) := by
@@ -192,13 +182,13 @@ theorem rkFacts_of (D : CFSG.KC.Th.Gen.Max3Data) (h : CFSG.KC.Th.Gen.max3Chk D =
     rwa [comB_eq hk (wf_nfAt hA hB k) hX (hnf k) hR.x] at e
   have memC : ∀ k : Fin 512, k ∈ rkC0 Cl → k.val ∈ Cl := fun k hk' =>
     (memL_iff Cl k.val).1 (by simpa using (List.mem_filter.1 hk').2)
-  have hrow' : ∀ i : Fin 12, _ := fun i => andB_true (hrow i)
+  have hrow' : ∀ i : Fin 12, _ := fun i => Spec.andB_split (hrow i)
   have hL : ∀ i : Fin 12, pkMat (L i.val) = rowsMatrix (rkRowsS A B i) := by
     intro i
     have e := Nat.eq_of_beq_eq_true (hrow' i).1
     rw [e, hKs, hEs, hWs, pkMat_mulB hk, hnf, pkMat_wordAB_encGen hk hR.x hR.y,
       rkRowsS, rowsMatrix_mulRows]
-  have hR' : ∀ i : Fin 12, (rkDataS A B).R[i.val]! = rkRowsS A B i := fun i => ofFn_getElem! _ i
+  have hR' : ∀ i : Fin 12, (rkDataS A B).R[i.val]! = rkRowsS A B i := fun i => KD.TwoHS.ofFn_get _ i
   have hD : ∀ i : Fin 12, (rkDataS A B).D[i.val]! = rkD0 Cl Ds i := by
     intro i
     have e : (rkDataS A B).D[i.val]! = commListS A B (cqxListS A B) (rkRowsS A B i) :=
@@ -206,7 +196,7 @@ theorem rkFacts_of (D : CFSG.KC.Th.Gen.Max3Data) (h : CFSG.KC.Th.Gen.max3Chk D =
     rw [e, hC]
     unfold commListS rkD0
     refine List.filter_congr fun k hkC => ?_
-    have h3 := (andB_true (andB_true (hrow' i).2).2).1
+    have h3 := (Spec.andB_split (Spec.andB_split (hrow' i).2).2).1
     have e2 := eqBB_eq (allL_sound h3 k.val (memC k hkC))
     rwa [comB_eq hk (wf_nfAt hA hB k) (wf_rkRowsS hA hB i) (hnf k) (hL i)] at e2
   have hdC : (rkDataS A B).C = rkC0 Cl := by
@@ -222,7 +212,7 @@ theorem rkFacts_of (D : CFSG.KC.Th.Gen.Max3Data) (h : CFSG.KC.Th.Gen.max3Chk D =
     rwa [comB_eq hk (wf_nfAt hA hB k) (wf_nfAt hA hB l) (hnf k) (hnf l)] at e
   · intro i
     rw [hR' i]
-    have e := (andB_true (hrow' i).2).1
+    have e := (Spec.andB_split (hrow' i).2).1
     rwa [comB_eq hk (wf_rkRowsS hA hB i) hX (hL i) hR.x] at e
   · intro i
     rw [hD i]
@@ -230,7 +220,7 @@ theorem rkFacts_of (D : CFSG.KC.Th.Gen.Max3Data) (h : CFSG.KC.Th.Gen.max3Chk D =
   · intro i hi k hkC
     rw [hdC] at hkC
     rw [hR' i]
-    have h4' := (andB_true (andB_true (hrow' i).2).2).2
+    have h4' := (Spec.andB_split (Spec.andB_split (hrow' i).2).2).2
     rw [hTs i hi] at h4'
     have e := ne_of_notB (allL_sound h4' k.val (memC k hkC))
     refine eqRows_false_of_pk (inLayout_powB hk _ _ _) (inLayout_one hk) ?_ ?_ e

@@ -27,11 +27,11 @@ variable {K : Type} [Field K]
   toFun v := Finsupp.equivFunOnFinite.symm (jFun m ⇑v)
   map_add' v w := by
     ext b
-    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.coe_add, Pi.add_apply, jFun]
+    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, FunLike.coe_add, Pi.add_apply, jFun]
     split_ifs <;> ring
   map_smul' c v := by
     ext b
-    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.coe_smul, Pi.smul_apply,
+    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, FunLike.coe_smul, Pi.smul_apply,
       smul_eq_mul, RingHom.id_apply, jFun]
     split_ifs <;> ring
 
@@ -118,7 +118,7 @@ theorem xu_neg_theta [CharP K 2] (c : K) : e7Data_valid.xu K (-theta) c = jHom (
   intro v
   apply Finsupp.ext
   intro b
-  rw [xu_apply_coord (isRoot_neg isRoot_theta), jHom_val, jOp_apply, MinData.Valid.slUpper_val,
+  rw [xu_apply_coord (GF2Type.SmithTypeE.E8.F.isRoot_neg isRoot_theta), jHom_val, jOp_apply, MinData.Valid.slUpper_val,
     neg_neg, pr_neg]
   unfold jFun
   rcases pr_mem isRoot_theta b with h | h | h <;> simp [h]

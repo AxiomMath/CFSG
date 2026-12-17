@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,17 +11,13 @@ namespace CFSG.Quasithin.Fan86
 
 open SimpleGraph
 
-theorem pow_mod_three {H : Type*} [Group H] {xb : H} (h3 : xb ^ 3 = 1) (n : ℕ) :
-    xb ^ (n % 3) = xb ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, h3, one_pow, mul_one]
-
 theorem conj_shift {H : Type*} [Group H] {xb : H} (h3 : xb ^ 3 = 1) (a : H) (i : Fin 3) :
     xb⁻¹ * ((xb ^ (i : ℕ))⁻¹ * a * xb ^ (i : ℕ)) * xb =
       (xb ^ ((i + 1 : Fin 3) : ℕ))⁻¹ * a * xb ^ ((i + 1 : Fin 3) : ℕ) := by
   have e : ((i + 1 : Fin 3) : ℕ) = ((i : ℕ) + 1) % 3 := by
     rw [Fin.val_add]
     simp
-  rw [e, pow_mod_three h3, pow_succ]
+  rw [e, pow_mod3 h3, pow_succ]
   group
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V} {L : ZLab Γ G}

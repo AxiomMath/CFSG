@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin412
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem le_of_le_comap_map {G H : Type*} [Group G] [Group H] (θ : G →* H)
     hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hax, mul_inv_cancel])
   have hd : y * b⁻¹ ∈ center G :=
     hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hby, mul_inv_cancel])
-  have h := LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hc hd a b
+  have h := commutatorElement_mul_central' hc hd a b
   rw [inv_mul_cancel_right, inv_mul_cancel_right] at h
   rw [h, commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
@@ -74,9 +75,6 @@ section LongRoot
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
   {m : ℕ} (F : HypFrame Q m) {i j : Fin m} (hij : i ≠ j)
 
-theorem toFrame_not (s t : Bool) : F.toFrame hij s (!t) = (F.toFrame hij s t).swap := by
-  cases t <;> rfl
-
 theorem normal_range_longSL2 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K)
     (hQ : Q ≠ 0) (s t : Bool) :
     ((F.longSL2 hij s t).range.subgroupOf (centralizer {F.longSL2 hij s t (-1)})).Normal := by
@@ -87,10 +85,10 @@ theorem normal_range_longSL2 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Na
   set fr := F.toFrame hij s t with hfr
   have hθ : ∀ A, spinAction Q (ρ A) = fr.La A := spinAction_longSL2 F hij s t
   have hθ' : ∀ A, spinAction Q (ρ' A) = fr.swap.La A := fun A => by
-    rw [hρ', spinAction_longSL2, toFrame_not]
+    rw [hρ', spinAction_longSL2, LieType.SeitzGeneration.ExcHigh.toFrame_not']
   have hmapJ : ρ.range.map (spinAction Q) = fr.La.range := map_longSL2_range F hij s t
   have hmapJ' : ρ'.range.map (spinAction Q) = fr.swap.La.range := by
-    rw [hρ', map_longSL2_range, toFrame_not]
+    rw [hρ', map_longSL2_range, LieType.SeitzGeneration.ExcHigh.toFrame_not']
   have hperf : ⁅ρ.range, ρ.range⁆ = ρ.range :=
     Subgroup.isPerfect_iff.mp (CFSG.ClassicalInvolution.isPerfect_of_equiv_sl2 h4
       (MonoidHom.ofInjective (longSL2_injective F hij s t)).symm)
@@ -106,7 +104,7 @@ theorem normal_range_longSL2 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Na
   have hfundP : IsFundamental Q (P.map (spinAction Q)) (fr.La (-1)) := by
     have h := (IsFundamental.of_frame fr).conj hgO
     rw [hconj] at h
-    rwa [hP, map_conj_map, hmapJ]
+    rwa [hP, k330c_map_conj_map, hmapJ]
   obtain ⟨L', -, -, -, huniq⟩ := (IsFundamental.of_frame fr).exists_twin hodd
   have hmem : g * a * g⁻¹ ∈ P := ⟨a, ha, rfl⟩
   rcases huniq _ hfundP with h | h

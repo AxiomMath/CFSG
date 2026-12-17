@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB1Setup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -49,20 +51,6 @@ theorem exists_mem_normalizer_conj_eq_of_le (P : Sylow p K) {H : Subgroup K}
   calc ((c : K) * g⁻¹)⁻¹⁻¹ * a * ((c : K) * g⁻¹)⁻¹ = c * (g⁻¹ * a * g) * (c : K)⁻¹ := by group
     _ = b := by rw [hg, hcb, mul_inv_cancel_right]
 
-theorem exists_pow_mem_of_mem_normalizer (P : Sylow p K) {n : K}
-    (hn : n ∈ Subgroup.normalizer (P : Set K)) :
-    ∃ m : ℕ, ¬ p ∣ m ∧ n ^ m ∈ (P : Subgroup K) := by
-  refine ⟨(P : Subgroup K).relIndex (Subgroup.normalizer (P : Set K)), fun hdvd => ?_, ?_⟩
-  · refine P.not_dvd_index ?_
-    rw [← Subgroup.relIndex_mul_index Subgroup.le_normalizer]
-    exact dvd_mul_of_dvd_left hdvd _
-  · have : ((P : Subgroup K).subgroupOf (Subgroup.normalizer (P : Set K))).Normal :=
-      Subgroup.normal_in_normalizer
-    have h := Subgroup.pow_index_mem
-      ((P : Subgroup K).subgroupOf (Subgroup.normalizer (P : Set K))) ⟨n, hn⟩
-    rw [Subgroup.mem_subgroupOf, Subgroup.coe_pow] at h
-    exact h
-
 end Burnside
 
 theorem dihedralGroup_two_eq_or_eq_mul : ∀ a b c : DihedralGroup 2, a ≠ 1 → b ≠ 1 → b ≠ a →
@@ -93,7 +81,7 @@ theorem inv_mul_mul_mem_X (hb : CaseB1 Q B T L M) {x g : J ⧸ Subgroup.center J
   · rw [hx1, mul_one, inv_mul_cancel]
     exact one_mem _
   have hy2 : orderOf (g⁻¹ * x * g) = 2 :=
-    (orderOf_inv_mul_mul g x).trans (hb.orderOf_of_mem_X hx hx1)
+    (orderOf_conj_inv g x).trans (hb.orderOf_of_mem_X hx hx1)
   have hym : ¬ IsMixedInv (g⁻¹ * x * g) := by
     rw [isMixedInv_inv_mul_mul_iff]
     exact hb.not_isMixedInv_of_mem_X hx
@@ -106,7 +94,7 @@ theorem inv_mul_mul_mem_X (hb : CaseB1 Q B T L M) {x g : J ⧸ Subgroup.center J
       _ = g * (g⁻¹ * x * g * (u : J ⧸ Subgroup.center J)) * g⁻¹ := by rw [← hyu]
       _ = x * (g * (u : J ⧸ Subgroup.center J) * g⁻¹) := by group
   have hw2 : orderOf (g * (u : J ⧸ Subgroup.center J) * g⁻¹) = 2 := by
-    have h := orderOf_inv_mul_mul g⁻¹ (u : J ⧸ Subgroup.center J)
+    have h := orderOf_conj_inv g⁻¹ (u : J ⧸ Subgroup.center J)
     rw [inv_inv] at h
     rw [h]
     exact hb.orderOf_mk
@@ -120,7 +108,7 @@ theorem inv_mul_mul_mem_X (hb : CaseB1 Q B T L M) {x g : J ⧸ Subgroup.center J
       (g⁻¹ * c)⁻¹ * (u : J ⧸ Subgroup.center J) * (g⁻¹ * c) := by
     group
   rw [hkv] at hcS
-  have hv2 := (orderOf_inv_mul_mul (g⁻¹ * c) (u : J ⧸ Subgroup.center J)).trans hb.orderOf_mk
+  have hv2 := (orderOf_conj_inv (g⁻¹ * c) (u : J ⧸ Subgroup.center J)).trans hb.orderOf_mk
   have hvm : ¬ IsMixedInv ((g⁻¹ * c)⁻¹ * (u : J ⧸ Subgroup.center J) * (g⁻¹ * c)) := by
     rw [isMixedInv_inv_mul_mul_iff]
     exact hb.not_isMixedInv_of_mem_D hb.mk_mem_D
@@ -160,7 +148,7 @@ theorem inv_mul_mk_mul_mem_D (hb : CaseB1 Q B T L M) {g : J ⧸ Subgroup.center 
     rw [isMixedInv_inv_mul_mul_iff]
     exact hb.not_isMixedInv_of_mem_D hb.mk_mem_D
   refine (hb.mem_X_or_mem_D_of_not_isMixedInv hg
-    ((orderOf_inv_mul_mul _ _).trans hb.orderOf_mk) hm).resolve_left fun hX => ?_
+    ((orderOf_conj_inv _ _).trans hb.orderOf_mk) hm).resolve_left fun hX => ?_
   have h := hb.mul_mul_inv_mem_X hX (g := g)
     (by rw [show g * (g⁻¹ * (u : J ⧸ Subgroup.center J) * g) * g⁻¹ = u by group]; exact hb.mk_mem_S)
   rw [show g * (g⁻¹ * (u : J ⧸ Subgroup.center J) * g) * g⁻¹ = u by group] at h

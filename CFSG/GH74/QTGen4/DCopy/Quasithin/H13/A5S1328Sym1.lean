@@ -102,7 +102,7 @@ theorem Z_decomp_F4 (h512 : Stmt5_1_2_F4)
     obtain ⟨-, hsup⟩ := h3
     have hcard : Nat.card ↥⁅W, L⁆ = 16 := by
       obtain ⟨-, hc, π, hπ⟩ := h3'
-      have h1 := FFC.card_eq_of_realizes FFC.symDn_ker_five hπ
+      have h1 := FFC.card_eq_of_realizes B42L2.symDn_five_ker hπ
       rw [Subgroup.card_top, Subgroup.card_bot, one_mul] at h1
       rw [h1]
       exact FFC.card_coreMod_five
@@ -119,7 +119,7 @@ theorem Z_decomp_F4 (h512 : Stmt5_1_2_F4)
       refine Subgroup.centralizer_le_normalizer (s := ((W ⊓ Subgroup.centralizer
         ((L ⊔ T : Subgroup G) : Set G) : Subgroup G) : Set G))
         (Subgroup.mem_centralizer_iff.mpr fun c hc => ?_)
-      exact B2F.isElemAbelian_comm hWel hc.1 (hVW hv)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hWel hc.1 (hVW hv)
     have hz'' : z' ∈ ((V ⊔ (W ⊓ Subgroup.centralizer ((L ⊔ T : Subgroup G) : Set G)) :
         Subgroup G) : Set G) := by rw [hsup]; exact hz'W
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hVC] at hz''

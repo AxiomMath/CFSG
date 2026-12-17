@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.P4InspOrthA8
 public import CFSG.Quasithin.EmptyFaithful.SBd2Two
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,8 +64,6 @@ section Bridge
 
 variable {V : Type} [CommGroup V]
 
-private theorem zmod_cases2 (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
-
 private theorem q_mul' {q : V → ZMod 2} (x y : V) :
     q (x * y) = q x + q y + quadPolar q x y := by
   unfold quadPolar
@@ -90,14 +89,6 @@ private theorem polar_one_right' {q : V → ZMod 2} (hq : IsQuadraticFormOn q) (
   revert a
   decide
 
-private theorem polar_self' {q : V → ZMod 2} (hq : IsQuadraticFormOn q) (hsq : ∀ v : V, v * v = 1)
-    (x : V) : quadPolar q x x = 0 := by
-  unfold quadPolar
-  rw [hsq x, hq.1]
-  generalize q x = a
-  revert a
-  decide
-
 private theorem two_nsmul_eq_zero' (hsq : ∀ x : V, x * x = 1) (u : Additive V) :
     (2 : ℕ) • u = 0 := by
   obtain ⟨x, rfl⟩ := Additive.ofMul.surjective u
@@ -115,12 +106,12 @@ theorem exists_eight_cycle_isometry [Finite V] (hsq : ∀ x : V, x * x = 1) {q :
     LinearMap.mk₂ (ZMod 2) (fun u v => quadPolar q (Additive.toMul u) (Additive.toMul v))
       (fun a b c => hq.2.1 _ _ _)
       (fun c u v => by
-        rcases zmod_cases2 c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp [polar_one_left' hq]
         · simp)
       (fun a b c => hq.2.2 _ _ _)
       (fun c u v => by
-        rcases zmod_cases2 c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp [polar_one_right' hq]
         · simp)
   have hfq : ∀ x y : Additive V, (fun u : Additive V => q (Additive.toMul u)) (x + y) =
@@ -146,7 +137,7 @@ theorem exists_eight_cycle_isometry [Finite V] (hsq : ∀ x : V, x * x = 1) {q :
       add_mem' := fun {a b} ha hb => E.mul_mem ha hb
       zero_mem' := E.one_mem
       smul_mem' := fun c u hu => by
-        rcases zmod_cases2 c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp
         · simpa using hu }
   have hWc : Nat.card W = 2 ^ 3 := by
@@ -263,7 +254,7 @@ theorem sylowFixedOrder32_holds : SylowFixedOrder32 := by
   have hUL : IsElemAbelian 2 (UL153 T I L) := SBc.isElemAbelian_UL c
   have hIN : I ≤ Subgroup.normalizer (UL153 T I L : Set G) := S153H.I_le_normalizer_UL c
   have hsyl : IsSylowTwoOf (autOn (Sgp153 T V₁) (UL153 T I L)) (autOn I (UL153 T I L)) :=
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hF.sylow hIN
+    AutOn.isSylowTwoOf_autOn hF.sylow hIN
   rw [hautq] at hsyl
   let _ : CommGroup ↥(UL153 T I L) := commGroupOfElemAbelian hUL
   have hsq : ∀ x : ↥(UL153 T I L), x * x = 1 := fun x =>
@@ -272,9 +263,9 @@ theorem sylowFixedOrder32_holds : SylowFixedOrder32 := by
   have hfix : ∀ x : ↥(UL153 T I L ⊓ Subgroup.centralizer (Sgp153 T V₁ : Set G)),
       ∀ g ∈ autOn (Sgp153 T V₁) (UL153 T I L), g ⟨x.1, x.2.1⟩ = ⟨x.1, x.2.1⟩ := by
     intro x g hg
-    obtain ⟨s, hsN, hsS, rfl⟩ := mem_autOn_iff_exists.mp hg
+    obtain ⟨s, hsN, hsS, rfl⟩ := FLc.mem_autOn_iff.mp hg
     apply Subtype.ext
-    rw [conjAct_apply_coe''']
+    rw [AutOn.coe_conjAct_apply]
     have := Subgroup.mem_centralizer_iff.mp x.2.2 s hsS
     rw [this]
     group

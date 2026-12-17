@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.RankTwo.LevisExtras
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -67,21 +68,13 @@ theorem wEl_eq_weylElement (i : Fin D.rank) (T : Fˣ) :
     wEl (x (Pi.single i 1)) (x (-Pi.single i 1)) (T : F) = weylElement x i T := by
   rw [wEl, weylElement, Units.val_inv_eq_inv_val]
 
-theorem intCast_eq_one_of_sign {ε : ℤ} (h : ε = 1 ∨ ε = -1) : (ε : F) = 1 := by
-  rcases h with rfl | rfl
-  · simp
-  · simp [CharTwo.neg_eq]
-
-theorem neg_one_units_eq_one : (-1 : Fˣ) = 1 :=
-  Units.ext (by simp [CharTwo.neg_eq])
-
 theorem hEl_conj (hE : ChevalleyExtras D F x C O) (i : Fin D.rank) {β : Fin D.rank → ℤ}
     (hβ : β ∈ D.roots) (T : Fˣ) (u : F) :
     hEl (x (Pi.single i 1)) (x (-Pi.single i 1)) (T : F) * x β u *
         (hEl (x (Pi.single i 1)) (x (-Pi.single i 1)) (T : F))⁻¹ =
       x β (((T ^ (∑ j, D.cartan i j * β j) : Fˣ) : F) * u) := by
-  have hii := D.isFiniteType.apply_self i
-  have hs : reflection D.cartan i β ∈ D.roots := LevisExtras.reflection_mem_roots i hβ
+  have hii := D.isFiniteType.isGeneralizedCartan.diag i
+  have hs : reflection D.cartan i β ∈ D.roots := StandardType.PsiDiag.reflection_mem_roots i hβ
   obtain ⟨ε, hε, h1⟩ := hE.weyl i β hβ
   obtain ⟨ε', hε', h2⟩ := hE.weyl i _ hs
   have hss : reflection D.cartan i (reflection D.cartan i β) = β := by
@@ -95,8 +88,8 @@ theorem hEl_conj (hE : ChevalleyExtras D F x C O) (i : Fin D.rank) {β : Fin D.r
   rw [hEl, hw1, wEl_eq_weylElement, _root_.mul_inv_rev,
     show ∀ a b c d : K, a * b * c * (d * a⁻¹) = a * (b * c * d) * a⁻¹ from fun _ _ _ _ => by
       group,
-    h1, neg_one_units_eq_one, one_zpow, Units.val_one, mul_one, intCast_eq_one_of_sign hε,
-    one_mul, h2, hss, hm, neg_neg, intCast_eq_one_of_sign hε', one_mul]
+    h1, neg_one_unit, one_zpow, Units.val_one, mul_one, intCast_eq_one_of_charTwo hε,
+    one_mul, h2, hss, hm, neg_neg, intCast_eq_one_of_charTwo hε', one_mul]
 
 theorem hEl_conj' (hE : ChevalleyExtras D F x C O) (i : Fin D.rank) {β : Fin D.rank → ℤ}
     (hβ : β ∈ D.roots) {t : F} (ht : t ≠ 0) (u : F) :
@@ -158,7 +151,7 @@ theorem exists_sl3ToF4 : ∃ l : Matrix.SpecialLinearGroup (Fin 3) K →* ↥(ad
   have hnt : ∃ g, l g ≠ 1 := ⟨tv 0 1 1, by
     rw [(hl 1).1]
     intro h
-    have h0 := LevisExtras.x_zero hE (LevisExtras.single_mem_roots (f4n 0))
+    have h0 := ChevalleyExtras.x_zero hE (LevisExtras.single_mem_roots (f4n 0))
     exact one_ne_zero ((hE.param _ (LevisExtras.single_mem_roots (f4n 0))).2.2 (h.trans h0.symm))⟩
   have hker : g ∈ Subgroup.center _ := CurtisTits.ker_le_center_of_isQuasisimple
     (SpecialLinear.isQuasisimple 2 K le_rfl) hnt hg

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Schreier.TitsGraphAut
 public import CFSG.Sporadic.Schreier.TitsInv
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -114,7 +117,7 @@ theorem image_orbit_titsDStab {π : Equiv.Perm (Fin 1755)}
       rw [hπ]
       simpa [mul_assoc] using hhD
     refine ⟨(π⁻¹ * h * π) y, ⟨⟨π⁻¹ * h * π, mem_titsDStab.2 ⟨hg, ?_⟩⟩, rfl⟩, ?_⟩
-    · simp only [Equiv.Perm.mul_apply, hhx, perm_inv_apply]
+    · simp only [Equiv.Perm.mul_apply, hhx, pinv_apply_self]
     · show π ((π⁻¹ * h * π) y) = h (π y)
       simp [Equiv.Perm.mul_apply]
 
@@ -212,9 +215,9 @@ theorem adj_iff_ncard_orbit
     rw [titsGraphAut_eq]
     exact titsD_le_titsA g.2
   have e1 : titsPointGraph.Adj x y ↔ titsPointGraph.Adj 0 ((g : Equiv.Perm (Fin 1755))⁻¹ y) := by
-    rw [← hgA 0, hg0, perm_apply_inv]
+    rw [← hgA 0, hg0, perm_apply_inv_self]
   have e2 := ncard_orbit_titsDStab (titsD_normalizes g.2) 0 ((g : Equiv.Perm (Fin 1755))⁻¹ y)
-  rw [hg0, perm_apply_inv, titsDStab_zero] at e2
+  rw [hg0, perm_apply_inv_self, titsDStab_zero] at e2
   rw [e1, adj_zero_iff_ncard, e2]
 
 theorem mem_titsGraphAut_of_normalizes
@@ -225,7 +228,7 @@ theorem mem_titsGraphAut_of_normalizes
 
 theorem centralizer_titsZD :
     Subgroup.centralizer {titsZD} = titsH.subgroupOf titsD := by
-  have h := map_subtype_centralizer titsZD
+  have h := map_subtype_centralizer_eq titsZD
   rw [show ((titsZD : titsD) : Equiv.Perm (Fin 1755)) = titsZ from rfl,
     titsD_centralizer_z] at h
   rw [← h, map_subgroupOf_titsD]
@@ -289,10 +292,10 @@ theorem apply_zero_eq_iff
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply]
     constructor
     · intro e
-      rw [← e, perm_inv_apply]
+      rw [← e, pinv_apply_self]
     · intro e
       have := congrArg (u : Equiv.Perm (Fin 1755)) e
-      rwa [perm_apply_inv, eq_comm] at this
+      rwa [perm_apply_inv_self, eq_comm] at this
   rw [key, key, ← map_inv, ← map_mul]
   constructor
   · intro hm
@@ -380,3 +383,58 @@ theorem CTUC_Tits_derived_full_automorphism_realization :
     card_outer_titsD⟩
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Sporadic.Schreier.Tits
+set_option linter.unusedSectionVars false
+
+public theorem burnsideF4m_titsA_centralizer (g : ↥titsA)
+    (hg : ∀ n ∈ commutator ↥titsA, g * n = n * g) : g = 1 := by
+  rw [CFSG.Sporadic.Schreier.Tits.commutator_titsA] at hg
+  apply titsConj_injective
+  rw [map_one]
+  refine MulEquiv.ext fun d => Subtype.ext ?_
+  rw [coe_titsConj_apply, MulAut.one_apply]
+  have h := congrArg Subtype.val (hg ⟨d, titsD_le_titsA d.2⟩ d.2)
+  simp only [Subgroup.coe_mul] at h
+  rw [h, mul_inv_cancel_right]
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Sporadic.Schreier.Tits
+set_option linter.unusedSectionVars false
+
+public theorem burnsideF4m_titsA_card_mulAut :
+    Nat.card (MulAut ↥(commutator ↥titsA)) ≤ Nat.card ↥titsA := by
+  have e1 : ↥(commutator ↥titsA) ≃* ↥titsD :=
+    (MulEquiv.subgroupCongr CFSG.Sporadic.Schreier.Tits.commutator_titsA).trans
+      (Subgroup.subgroupOfEquivOfLe titsD_le_titsA)
+  rw [Nat.card_congr (MulAut.congr e1).toEquiv, ← Nat.card_congr titsConjEquiv.toEquiv]
+
+end CFSG.ASVolI
+
+namespace CFSG.QuasithinUnique.Id2519
+open CFSG.Sporadic.Schreier.Tits
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem _root_.CFSG.GH74.Generic.S45.titsD_involutory_aut_inner'
+    (α : MulAut titsD) (hα : α * α = 1) :
+    α ∈ inner titsD := by
+  obtain ⟨hbij, -, hmap, -⟩ := CTUC_Tits_derived_full_automorphism_realization
+  obtain ⟨a, rfl⟩ := hbij.2 α
+  have haa : a * a = 1 := hbij.1 (by rw [map_mul, hα, map_one])
+  by_cases ha1 : a = 1
+  · rw [ha1, map_one]
+    exact Subgroup.one_mem _
+  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hord : orderOf (a : Equiv.Perm (Fin 1755)) = 2 := by
+      rw [Subgroup.orderOf_coe]
+      exact orderOf_eq_prime (by rw [pow_two]; exact haa) ha1
+    have hD := titsA_involution_mem_D a.2 hord
+    rw [← hmap]
+    exact ⟨a, Subgroup.mem_subgroupOf.mpr hD, rfl⟩
+
+end CFSG.QuasithinUnique.Id2519

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.U42.ModelCoordsB
 public import CFSG.GH74.QTGen4.U42.CoordsB
 public import CFSG.GH74.QTGen4.U42.CoordsC
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_model_coords_relabelled :
     have hcardR : Nat.card permHom4.range = 60 := by
       rw [hmap, Subgroup.card_map_of_injective (f := (MulAut.conj sigma0).toMonoidHom)
         (MulAut.conj sigma0).injective, card_range_permHom]
-    exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [card_alt5, hcardR]))
+    exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [card_alternatingGroup_fin_five, hcardR]))
   have h1 : Mof permHom4.range = Mof (alternatingGroup (Fin 5)) := by rw [hrange]
   let e : ↥P2 ≃* Mof (alternatingGroup (Fin 5)) := e4.trans (MulEquiv.subgroupCongr h1)
   refine ⟨e, ?_, ?_⟩

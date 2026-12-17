@@ -4,6 +4,8 @@ import CFSG.ClassicalInvolution.Q3.Q3T7P24EngB
 public import CFSG.ClassicalInvolution.Asc77.AscS24BQ
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF04x
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF05
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,7 +36,7 @@ theorem conjSub_eq_of_commute (hΩ : HypOmegaMod Ω) {J : Subgroup G} (hJ : J �
         _ = w⁻¹ * (w * x) := by rw [hw]
         _ = x := by group
     rw [this]; exact hx
-  have h2 : IsPGroup 2 ↥(Subgroup.zpowers x) := T7A.isPGroup_zpowers_of_orderOf_four o
+  have h2 : IsPGroup 2 ↥(Subgroup.zpowers x) := isPGroup_zpowers_of_orderOf_four o
   have h4 : 4 ≤ Nat.card ↥(Subgroup.zpowers x) := by rw [Nat.card_zpowers, o]
   exact hΩ.eq_of_le_of_le hJw hJ h2 h4 (Subgroup.zpowers_le.mpr hxw) (Subgroup.zpowers_le.mpr hx)
 
@@ -112,7 +114,7 @@ theorem W_le_P : W ≤ (S : Subgroup G) ⊓ MGrp Ω W := by
 
 theorem conj_x₃_zpow_r (n : ℤ) :
     C.D.x₃ ^ n * C.D.F.ρ.r * (C.D.x₃ ^ n)⁻¹ = C.D.x₁ ^ (-n) * C.D.F.ρ.r := by
-  exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.conj_x₃_zpow_r_of C.D.r₃ C.D.comm13 n
+  exact conj_t_zpow_of C.D.r₃ C.D.comm13 n
 
 theorem r_mul_x₁_zpow (k : ℤ) : C.D.F.ρ.r * C.D.x₁ ^ k = C.D.x₁ ^ (-k) * C.D.F.ρ.r := by
   have h : C.D.F.ρ.r * C.D.x₁ ^ k * C.D.F.ρ.r⁻¹ = C.D.x₁ ^ (-k) := by

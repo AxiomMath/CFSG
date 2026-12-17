@@ -12,18 +12,12 @@ namespace CFSG.KC.VecK
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.Sporadic.Th CFSG.Perm
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ n ih =>
     change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
@@ -40,28 +34,6 @@ private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L
     change getL x L i = _
     rw [getL_eq x L i]
     rfl
-
-private theorem getL_array (A : Array Nat) {i : Nat} (hi : i < A.size) : getL 0 A.toList i = A[i]! := by
-  rw [getL_eq, List.getElem?_eq_getElem (by simpa using hi), Option.getD_some, Array.getElem_toList,
-    getElem!_pos A i hi]
-
-private theorem parAll_of {n chunks : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    parAll n chunks p = true := by
-  unfold parAll
-  rw [List.all_eq_true]
-  intro t ht
-  simp only [List.mem_map, List.mem_range] at ht
-  obtain ⟨j, -, rfl⟩ := ht
-  change allStep j (chunks + 1) n p = true
-  unfold allStep
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  intro ⟨k, hk⟩ _
-  apply h
-  have h1 : (k + 1) * (chunks + 1) ≤ n + (chunks + 1) - 1 - j :=
-    (Nat.le_div_iff_mul_le (by omega)).1 hk
-  rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm] at h1
-  generalize (chunks + 1) * k = t at h1 ⊢
-  omega
 
 private theorem prod_map_list {f : Tree → Nat} :
     ∀ l : List Tree, (l.map f).prod = ∏ i ∈ Finset.range l.length, f l[i]!
@@ -299,10 +271,10 @@ theorem chain_sound {letters : Array Table} {base Q qb : Array Nat} {trees : Arr
     refine ⟨rfl, fun t ht => ?_⟩
     rw [apT_get _ _ ht, hlvRep _ l hl _ (hQ t ht), h1, idx_one]
   simp only [chainOK, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true]
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨h2, allIn_eq_true.2 fun j _ hj => hinv j hj⟩, htrees⟩, hqb⟩,
-    allIn_eq_true.2 fun t _ ht => by simpa using hQ t ht⟩,
-    allIn_eq_true.2 fun i _ hi => by simpa using hqbQ i hi⟩,
-    allIn_eq_true.2 fun i _ hi => hok i hi⟩, allIn_eq_true.2 fun i _ hi => ?_⟩,
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨h2, KS.PK.mth_allIn_iff.2 fun j _ hj => hinv j hj⟩, htrees⟩, hqb⟩,
+    KS.PK.mth_allIn_iff.2 fun t _ ht => by simpa using hQ t ht⟩,
+    KS.PK.mth_allIn_iff.2 fun i _ hi => by simpa using hqbQ i hi⟩,
+    KS.PK.mth_allIn_iff.2 fun i _ hi => hok i hi⟩, KS.PK.mth_allIn_iff.2 fun i _ hi => ?_⟩,
     fun j hj => hterm _ (Array.getElem_mem hj)⟩
   simp only [Array.all_eq_true]
   intro j hj
@@ -436,7 +408,7 @@ theorem vecCert_of_kernel (D : VecData) (c : Nat) {csA csB : List Char}
     rw [getElem!_pos D.sel j hj]
     simpa using hsel j hj
   have hch := hchain
-  simp only [andB_eq, Bool.and_eq_true] at hch
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hch
   obtain ⟨-, hqbs, -, hbl, hqbl⟩ := hch
   have hqbs := Nat.eq_of_beq_eq_true hqbs
   rw [allN_iff] at hbl hqbl
@@ -447,7 +419,7 @@ theorem vecCert_of_kernel (D : VecData) (c : Nat) {csA csB : List Char}
   have hqbQ : ∀ i < D.base.size, D.qb[i]! < D.basis.size ∧ D.basis[D.qb[i]!]! = D.base[i]! := by
     intro i hi
     have := hqbl i hi
-    simp only [strictB_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    simp only [SurjK.Pf.strictB_m, Bool.and_eq_true, Nat.blt_eq] at this
     rw [getL_array _ (by omega : i < D.qb.size)] at this
     obtain ⟨h1, h2⟩ := this
     rw [getL_array _ h1, getL_array _ hi] at h2

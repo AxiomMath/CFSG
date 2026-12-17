@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableCrit2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableBound
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,7 +31,7 @@ theorem k32_noDatum_of_quot2 {K N : Type} [Group K] [Finite K] [Group N] [Finite
   have hΦconj : ∀ k : K, Φ (MulAut.conj k) = MulAut.conj (e (k : K ⧸ Subgroup.center K)) := by
     intro k
     show MulAut.congr e (k32AutQuot K (MulAut.conj k)) = _
-    rw [k32AutQuot_conj, k32_congr_conj]
+    rw [k32AutQuot_conj, congr_conj']
   have hWΦJ : W.map Φ ≤ innAut N := by
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨k, rfl⟩ := hWJ hw

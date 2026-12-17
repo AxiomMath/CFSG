@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S38Crit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,44 +16,6 @@ section GroupTheory
 
 variable {G : Type*} [Group G]
 
-theorem commutator_closure_le {s t : Set G} {N : Subgroup G}
-    (hs : Subgroup.closure s ≤ Subgroup.normalizer (N : Set G))
-    (ht : Subgroup.closure t ≤ Subgroup.normalizer (N : Set G))
-    (h : ∀ x ∈ s, ∀ y ∈ t, ⁅x, y⁆ ∈ N) :
-    ⁅Subgroup.closure s, Subgroup.closure t⁆ ≤ N := by
-  have conj : ∀ g ∈ Subgroup.normalizer (N : Set G), ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.1 hg n).1 hn
-  have step1 : ∀ x ∈ s, ∀ y ∈ Subgroup.closure t, ⁅x, y⁆ ∈ N := by
-    intro x hx y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy => exact h x hx y hy
-    | one => rw [commutatorElement_one_right]; exact N.one_mem
-    | mul y₁ y₂ hy₁ _ ih₁ ih₂ =>
-      have e : ⁅x, y₁ * y₂⁆ = ⁅x, y₁⁆ * (y₁ * ⁅x, y₂⁆ * y₁⁻¹) := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact N.mul_mem ih₁ (conj _ (ht hy₁) _ ih₂)
-    | inv y hy ih =>
-      have e : ⁅x, y⁻¹⁆ = y⁻¹ * ⁅x, y⁆⁻¹ * y⁻¹⁻¹ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact conj _ (inv_mem (ht hy)) _ (inv_mem ih)
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  induction hx using Subgroup.closure_induction generalizing y with
-  | mem x hx => exact step1 x hx y hy
-  | one => rw [commutatorElement_one_left]; exact N.one_mem
-  | mul x₁ x₂ hx₁ _ ih₁ ih₂ =>
-    have e : ⁅x₁ * x₂, y⁆ = (x₁ * ⁅x₂, y⁆ * x₁⁻¹) * ⁅x₁, y⁆ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact N.mul_mem (conj _ (hs hx₁) _ (ih₂ y hy)) (ih₁ y hy)
-  | inv x hx ih =>
-    have e : ⁅x⁻¹, y⁆ = x⁻¹ * ⁅x, y⁆⁻¹ * x⁻¹⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact conj _ (inv_mem (hs hx)) _ (inv_mem (ih y hy))
-
 theorem commutator_iSup_le {ι : Type*} (K : ι → Subgroup G) {N : Subgroup G}
     (hN : ∀ i, K i ≤ Subgroup.normalizer (N : Set G)) (hK : ∀ i j, ⁅K i, K j⁆ ≤ N) :
     ⁅⨆ i, K i, ⨆ i, K i⁆ ≤ N := by
@@ -60,24 +25,10 @@ theorem commutator_iSup_le {ι : Type*} (K : ι → Subgroup G) {N : Subgroup G}
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
     exact hN i hi
   rw [Subgroup.iSup_eq_closure]
-  refine commutator_closure_le hle hle fun x hx y hy => ?_
+  refine TauCeti.commutator_closure_closure_le hle hle fun x hx y hy => ?_
   obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
   obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hy
   exact hK i j (Subgroup.commutator_mem_commutator hi hj)
-
-theorem le_normalizer_commutator' {Z A B : Subgroup G}
-    (hA : Z ≤ Subgroup.normalizer (A : Set G)) (hB : Z ≤ Subgroup.normalizer (B : Set G)) :
-    Z ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hA hz),
-    map_conj_eq_of_mem_normalizer (hB hz)]
-
-theorem le_normalizer_iSup {ι : Sort*} {Z : Subgroup G} {K : ι → Subgroup G}
-    (h : ∀ i, Z ≤ Subgroup.normalizer (K i : Set G)) :
-    Z ≤ Subgroup.normalizer ((⨆ i, K i : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_iSup]
-  exact iSup_mono fun i => (map_conj_eq_of_mem_normalizer (h i hz)).le
 
 end GroupTheory
 
@@ -102,7 +53,7 @@ theorem commutator_xm_le_nA {δ δ' : Vtx X} (hc : IsCritical X δ δ') :
 
 theorem stab_le_normalizer_nA (hN : StarNorm X) (α : Vtx X) :
     stab X α ≤ Subgroup.normalizer (nA X α : Set X.Universal) := by
-  refine le_normalizer_iSup fun δ => le_normalizer_iSup fun δ' => le_normalizer_iSup fun hδ => ?_
+  refine le_normalizer_iSup_of_le fun δ => le_normalizer_iSup_of_le fun δ' => le_normalizer_iSup_of_le fun hδ => ?_
   rw [← hδ.2]
   exact hN δ δ' hδ.1
 
@@ -170,7 +121,7 @@ theorem commutator_xm_le_left (h : Hyp20 X) (hb : 0 < critDist X) (hC : CentHyp 
 theorem commutator_xm_le_xm_smul (h : Hyp20 X) (hb : 0 < critDist X) (hC : CentHyp X)
     (hN : StarNorm X) {δ δ' : Vtx X} (hc : IsCritical X δ δ') {g : X.Universal}
     (hg : g ∈ stab X (geo X δ δ' 2)) : ⁅XM X δ, XM X δ'⁆ ≤ XM X (g • δ) := by
-  rw [← map_conj_eq_of_mem_normalizer (hN δ δ' hc hg), xm_smul]
+  rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN δ δ' hc hg), xm_smul]
   exact Subgroup.map_mono (commutator_xm_le_left X h hb hC hc)
 
 theorem exists_stab_dist_le_two (hb : critDist X = 4) {δ δ' γ : Vtx X} (hc : IsCritical X δ δ')
@@ -205,7 +156,7 @@ theorem exists_stab_dist_le_two (hb : critDist X = 4) {δ δ' γ : Vtx X} (hc : 
   refine ⟨g, hg, ?_⟩
   have htri := dist_triangle X (g • δ) σ' γ
   have h1 : X.treeGraph.dist (g • δ) σ' = 1 := by
-    rw [← hgσ, dist_smul, tdist_comm, hσδ]
+    rw [← hgσ, PU.dist_smul, tdist_comm, hσδ]
   omega
 
 theorem zm_le_centralizer_nA (h : Hyp20 X) (hb : critDist X = 4) (hC : CentHyp X)
@@ -333,7 +284,7 @@ theorem vv_le_of_vi_le {α β : Vtx X} (hαβ : X.treeGraph.Adj α β) {K : Subg
   have hσ : ∀ σ, X.treeGraph.Adj α σ → Vi X σ 1 ≤ K := by
     intro σ hσ
     obtain ⟨g, hg, rfl⟩ := exists_mem_stab_smul X hαβ hσ
-    rw [vi_smul, ← map_conj_eq_of_mem_normalizer (hK hg)]
+    rw [vi_smul, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hK hg)]
     exact Subgroup.map_mono hβ
   refine iSup₂_le fun ρ hρ => ?_
   have hex : ∃ σ, X.treeGraph.Adj α σ ∧ X.treeGraph.dist σ ρ ≤ 1 := by
@@ -374,7 +325,7 @@ theorem commutator_vv_eq_bot_of_le (h : Hyp20 X) (hb : critDist X = 4) (hC : Cen
   have hVs : stab X α ≤ Subgroup.normalizer (V : Set X.Universal) :=
     stab_le_normalizer_of_smul X (F := fun ρ => Vi X ρ 2) (fun g ρ => vi_smul X g ρ 2) α
   have hCs : stab X α ≤ Subgroup.normalizer (C : Set X.Universal) :=
-    le_normalizer_commutator' hVs hVs
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hVs
   have hTα : Qv X β ≤ stab X α := qv_le_stab_of_adj X hαβ.symm
   have hCZ : C ≤ Subgroup.centralizer (V : Set X.Universal) :=
     commutator_vv_le_centralizer X h hb hC hN hα
@@ -385,7 +336,7 @@ theorem commutator_vv_eq_bot_of_le (h : Hyp20 X) (hb : critDist X = 4) (hC : Cen
     exact fun x hx => Subgroup.le_centralizer_iff.mp hLC hx
   have hC₁s : stab X α ≤ Subgroup.normalizer (C₁ : Set X.Universal) := by
     rw [hC₁eq]
-    exact le_normalizer_commutator' hCs Subgroup.le_normalizer
+    exact LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hCs Subgroup.le_normalizer
   have hcen : ∀ c ∈ C₁, ∀ v ∈ V, v * c * v⁻¹ = c := by
     intro c hc v hv
     have := Subgroup.mem_centralizer_iff.mp (hCZ (hC₁C hc)) v hv
@@ -411,7 +362,7 @@ theorem commutator_vv_eq_bot_of_le (h : Hyp20 X) (hb : critDist X = 4) (hC : Cen
         exact C₁.inv_mem (h₁ w hw) }
   have hZhV : Zh ≤ V := fun v hv => hv.1
   have hZhs : stab X α ≤ Subgroup.normalizer (Zh : Set X.Universal) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rintro _ ⟨v, ⟨hv, hv'⟩, rfl⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hVs hg) v).mp hv, fun w hw => ?_⟩
     have hw' : g⁻¹ * w * g⁻¹⁻¹ ∈ V :=
@@ -429,8 +380,8 @@ theorem commutator_vv_eq_bot_of_le (h : Hyp20 X) (hb : critDist X = 4) (hC : Cen
   have hKs : stab X α ≤ Subgroup.normalizer (K : Set X.Universal) := by
     rw [hLt]
     refine sup_le ?_ ?_
-    · refine le_normalizer_of_map_conj_le fun l hl => ?_
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hZhs (hLs hl))]
+    · refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => ?_
+      rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZhs (hLs hl))]
       refine sup_le ?_ le_sup_right
       rintro _ ⟨v, hv, rfl⟩
       have hlv : ⁅l, v⁆ ∈ Zh := by
@@ -447,7 +398,7 @@ theorem commutator_vv_eq_bot_of_le (h : Hyp20 X) (hb : critDist X = 4) (hC : Cen
         simp [commutatorElement_def]
       rw [e]
       exact K.mul_mem (Subgroup.mem_sup_right hlv) (Subgroup.mem_sup_left hv)
-    · refine le_normalizer_sup ?_ (hTα.trans hZhs)
+    · refine A1a.le_normalizer_sup ?_ (hTα.trans hZhs)
       exact (qv_le_stab X β).trans (stab_le_normalizer_of_smul X (F := fun ρ => Vi X ρ 1)
         (fun g ρ => vi_smul X g ρ 1) β)
   have hVK : V ≤ K := vv_le_of_vi_le X hαβ hKs le_sup_left
@@ -460,7 +411,7 @@ theorem commutator_vv_eq_bot_of_le (h : Hyp20 X) (hb : critDist X = 4) (hC : Cen
       exact (hKV.trans (hVα.trans (qv_le_stab X α))).trans hC₁s
     have hVβ := commutator_vi_one_eq_bot X h (by omega) β
     rw [hcl]
-    refine commutator_closure_le hKn hKn fun x hx y hy => ?_
+    refine TauCeti.commutator_closure_closure_le hKn hKn fun x hx y hy => ?_
     rcases hx with hx | hx
     · rcases hy with hy | hy
       · have : ⁅x, y⁆ ∈ ⁅Vi X β 1, Vi X β 1⁆ := Subgroup.commutator_mem_commutator hx hy

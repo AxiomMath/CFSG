@@ -138,7 +138,7 @@ theorem isFaithful_of_mem_searchOutput {A B : Type*} [Group A] [Group B] {P : Su
 theorem sylow_index_eq_three_of_card {G : Type*} [Group G] [Finite G] (S : Sylow 2 G) (k : ℕ)
     (hG : Nat.card G = 3 * 2 ^ k) : (S : Subgroup G).index = 3 := by
   have h3 : (3 * 2 ^ k).factorization 2 = k := by
-    rw [Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp

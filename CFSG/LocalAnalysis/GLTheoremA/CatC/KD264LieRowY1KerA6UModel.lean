@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6UBlk
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -418,7 +419,7 @@ theorem Mh_mem_of_bar (h : UnitaryFieldData p f K) (A : GL (Fin 3) K)
   · have hY : ((A : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ * lowBlk h A = 1 :=
       upper_mul_lowBlk h A
     have hZ : ((lowBlk h A).map h.bar)ᵀ * (A : Matrix (Fin 3) (Fin 3) K) = 1 := by
-      rw [lowBlk_map_bar h A, GL_inv_mul_mat A]
+      rw [lowBlk_map_bar h A, gl_inv_mul A]
     have hv : ((Mh h A : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
         blk (A : Matrix (Fin 3) (Fin 3) K) 0 0 (lowBlk h A) := rfl
     rw [hv, blk_map, blk_transpose, hypJ, blk_mul, blk_mul]
@@ -429,7 +430,7 @@ theorem Mh_mem_of_bar (h : UnitaryFieldData p f K) (A : GL (Fin 3) K)
     have hA0 : (A : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := det_ne_zero_of_GL A
     have hinv : ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
         ((A : Matrix (Fin 3) (Fin 3) K).det)⁻¹ := by
-      have h1 := congrArg Matrix.det (GL_inv_mul_mat A)
+      have h1 := congrArg Matrix.det (gl_inv_mul A)
       rw [Matrix.det_mul, Matrix.det_one] at h1
       exact eq_inv_of_mul_eq_one_left h1
     rw [hinv, map_inv₀, hA, mul_inv_cancel₀ hA0]

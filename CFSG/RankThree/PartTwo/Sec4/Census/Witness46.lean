@@ -14,8 +14,7 @@ open CFSG.Assembly.RankThreeEven (projSL projSU localRank)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartTwo.Census (torusSL torusSL_injective coe_torusSL torusEntries
   torusEntries_of_gt torusEntries_injective prod_torusEntries torusEntries_compLeft
-  rootsOfUnity_pow_eq_one card_fun_rootsOfUnity card_rootsOfUnity_of_dvd isElemAbelian_range
-  le_localRank_quotient_of_commute diagGL localRank_eq_of_mulEquiv)
+  card_fun_rootsOfUnity le_localRank_quotient_of_commute diagGL localRank_eq_of_mulEquiv)
 
 variable {K : Type} [Field K]
 

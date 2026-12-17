@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsLocalPreim
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem zpowers_eq_iff {a b : G} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) :
   · intro h
     have hb : b ∈ zpowers a := h ▸ mem_zpowers b
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
-    rcases zpow_cases ha3 k with hk | hk | hk
+    rcases zpow_eq_of_pow_three ha3 k with hk | hk | hk
     · exfalso
       rw [hk] at h
       apply ha1

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Points
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,23 +18,13 @@ section Action
 
 variable (R E : Subgroup G)
 
-omit [Finite G] in
-theorem rightConjugate_rightConjugate_inv (Q : Subgroup G) (n : G) :
-    rightConjugate (rightConjugate Q n⁻¹) n = Q := by
-  rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
-
-omit [Finite G] in
-theorem rightConjugate_inv_rightConjugate (Q : Subgroup G) (n : G) :
-    rightConjugate (rightConjugate Q n) n⁻¹ = Q := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
 @[expose] noncomputable def pointsPerm (n : ↥(normalizer (E : Set G))) :
     Equiv.Perm ↥(pointsIn R E) where
   toFun Q := ⟨rightConjugate (Q : Subgroup G) (n : G)⁻¹,
     rightConjugate_mem_pointsIn Q.2 ((normalizer (E : Set G)).inv_mem n.2)⟩
   invFun Q := ⟨rightConjugate (Q : Subgroup G) (n : G), rightConjugate_mem_pointsIn Q.2 n.2⟩
-  left_inv _ := Subtype.ext (rightConjugate_rightConjugate_inv _ _)
-  right_inv _ := Subtype.ext (rightConjugate_inv_rightConjugate _ _)
+  left_inv _ := Subtype.ext (Asc76.L28.rightConjugate_inv_cancel' _ _)
+  right_inv _ := Subtype.ext (Asc76.L26.rightConjugate_inv _ _)
 
 omit [Finite G] in
 theorem coe_pointsPerm_apply (n : ↥(normalizer (E : Set G))) (Q : ↥(pointsIn R E)) :
@@ -82,16 +75,6 @@ section Lines
 variable {A R E : Subgroup G}
 
 omit [Finite G] in
-theorem rightConjugate_sup' (A B : Subgroup G) (g : G) :
-    rightConjugate (A ⊔ B) g = rightConjugate A g ⊔ rightConjugate B g :=
-  Subgroup.map_sup _ _ _
-
-omit [Finite G] in
-theorem rightConjugate_le_iff {A B : Subgroup G} (g : G) :
-    rightConjugate A g ≤ rightConjugate B g ↔ A ≤ B :=
-  map_le_map_iff_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
 theorem image_pointLine (n : ↥(normalizer (E : Set G))) (Q₁ Q₂ : ↥(pointsIn R E)) :
     (pointsAction R E n) '' pointLine R E Q₁ Q₂ =
       pointLine R E (pointsAction R E n Q₁) (pointsAction R E n Q₂) := by
@@ -99,12 +82,12 @@ theorem image_pointLine (n : ↥(normalizer (E : Set G))) (Q₁ Q₂ : ↥(point
   simp only [Set.mem_image, pointLine, Set.mem_ofPred_eq, coe_pointsAction_apply]
   constructor
   · rintro ⟨Q', hQ', rfl⟩
-    rw [coe_pointsAction_apply, ← rightConjugate_sup', rightConjugate_le_iff]
+    rw [coe_pointsAction_apply, ← rightConjugate_sup, rightConjugate_le_iff]
     exact hQ'
   · intro hQ
     refine ⟨(pointsAction R E n).symm Q, ?_, Equiv.apply_symm_apply _ _⟩
     rw [coe_pointsAction_symm_apply, ← rightConjugate_le_iff (n : G)⁻¹, rightConjugate_mul,
-      mul_inv_cancel, rightConjugate_one, rightConjugate_sup']
+      mul_inv_cancel, rightConjugate_one, rightConjugate_sup]
     exact hQ
 
 theorem card_sup_of_mem_pointsIn (hKte : TightlyEmbedded (centralizer (A : Set G)))
@@ -143,7 +126,7 @@ theorem ncard_pointLine_le (hKte : TightlyEmbedded (centralizer (A : Set G)))
     have hN : E ⊓ A ≤ normalizer (M : Set G) := fun y hy =>
       Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>
         hcomm z (hME hz) y hy.1)
-    have h1 := card_sup_mul_card_inf (H := M) (R := E ⊓ A) hN
+    have h1 := card_sup_mul_card_inf_ch62 (A := M) (C := E ⊓ A) hN
     have h2 : Nat.card (M ⊔ (E ⊓ A) : Subgroup G) ≤ 64 :=
       hEcard ▸ Subgroup.card_le_of_le (sup_le hME inf_le_left)
     have h3 : Nat.card (M ⊓ (E ⊓ A) : Subgroup G) ≤ Nat.card (M ⊓ A : Subgroup G) :=
@@ -218,7 +201,7 @@ theorem rightConjugate_ne_of_fixedPointFree (h11 : Step11)
   have hstd := hB.hyp.standard
   have hR := hF.sylowR
   have hRA : R ≤ centralizer (A : Set G) := hR.le
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hRA1 : R ⊓ A = ⊥ := inf_eq_bot_of_odd_center hRA hR.isPGroup hodd
   have hRgEF : rightConjugate R g ≤ E ⊓ F := hF.inf_eq ▸ le_sup_right
@@ -308,7 +291,7 @@ theorem exists_torus_of_frame (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQ
     rw [hF.cardE, hF.cardR] at this
     omega
   obtain ⟨y, ⟨⟨hyA, hyH⟩, hyW⟩, hyfix⟩ := exists_torus_of_card_sixteen hF.base.hyp.standard.1 hL
-    hodd hDA (inf_le_inf_right A le_sup_left) (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
+    hodd hDA (inf_le_inf_right A le_sup_left) (IsElemAbelian.mono hF.elemE inf_le_left)
     hEA16
   have hW := centerIn_inf_eq hF
   have hyR : y ∈ normalizer (R : Set G) := Subgroup.centralizer_le_normalizer _
@@ -317,10 +300,10 @@ theorem exists_torus_of_frame (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQ
   have hEFAR : E ⊓ F ≤ A ⊔ R := inf_le_left.trans hF.E_le
   have hyE : y ∈ normalizer (E : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le]
-    exact mem_normalizer_sup hyH hyR
+    exact mem_normalizer_sup_of_mem hyH hyR
   have hyEF : y ∈ normalizer ((E ⊓ F : Subgroup G) : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hREF hEFAR, hW]
-    exact mem_normalizer_sup hyW hyR
+    exact mem_normalizer_sup_of_mem hyW hyR
   have hfix : ∀ w ∈ E ⊓ F ⊓ A, y * w * y⁻¹ = w → w = 1 := fun w hw h => hyfix w (hW ▸ hw) h
   refine ⟨y, hyA, hyE, hyEF, hfix, fun w hw h => ?_⟩
   by_contra hw1
@@ -354,7 +337,7 @@ theorem exists_four_points (h11 : Step11) {d : L34E16Cert}
   obtain ⟨y, hyA, hyE, hyEF, hfix, hfix2⟩ := exists_torus_of_frame hF hL hodd
   have hRgEF : rightConjugate R g ≤ E ⊓ F := hF.inf_eq ▸ le_sup_right
   have hRA : R ≤ centralizer (A : Set G) := hF.sylowR.le
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hR1 : R ≠ ⊥ := AS76b.isSylowOf_ne_bot_of_even hF.sylowR hKte.1
   have hRR : ∀ z ∈ A, rightConjugate R z = R := fun z hz =>
     (rightConjugate_eq_self_iff R z).mpr (Subgroup.centralizer_le_normalizer _
@@ -384,7 +367,7 @@ theorem exists_four_points (h11 : Step11) {d : L34E16Cert}
   have hneR : ∀ z ∈ A, rightConjugate (rightConjugate R g) z⁻¹ ≠ R := fun z hz h => by
     apply hRgR
     have h1 := congrArg (fun H => rightConjugate H z) h
-    simp only [rightConjugate_rightConjugate_inv] at h1
+    simp only [Asc76.L28.rightConjugate_inv_cancel'] at h1
     rw [h1, hRR z hz]
   refine ⟨_, hpt y hyE, _, hpt (y * y) hyyE, hle y hyEF, hle (y * y) hyyEF, hneR y hyA,
     hneR (y * y) hyyA, hne₁, hne₂, fun h => hne₁ ?_⟩

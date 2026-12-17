@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4R
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Open CFSG.Quasithin
 namespace Lay
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem exists_mul_of_mem_sup {S E : Subgroup Y} (hSE : S ≤ Subgroup.centralizer (E : Set Y))
-    {x : Y} (hx : x ∈ S ⊔ E) : ∃ s ∈ S, ∃ e ∈ E, s * e = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right S E
-    (hSE.trans (Subgroup.centralizer_le_normalizer _))] at hx
-  exact hx
 
 theorem exists_proj_hom (hY : CFSG.solvableRadical Y = ⊥) {S : Subgroup Y}
     (hS : CFSG.IsComponent S) :

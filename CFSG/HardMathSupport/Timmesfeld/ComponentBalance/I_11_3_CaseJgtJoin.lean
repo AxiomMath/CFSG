@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_Triple
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -39,8 +41,8 @@ theorem sup01_comm2 {P0 P1 P2 : Subgroup Q} (h0 : P0 ≤ C0) (h1 : P1 ≤ C1) (h
 
 theorem mem_join {P0 P1 P2 : Subgroup Q} (h0 : P0 ≤ C0) (h1 : P1 ≤ C1) (h2 : P2 ≤ C2) {z : Q}
     (hz : z ∈ P0 ⊔ P1 ⊔ P2) : ∃ u ∈ P0, ∃ v ∈ P1, ∃ w ∈ P2, u * v * w = z := by
-  obtain ⟨q, hq, w, hw, rfl⟩ := t113_mem_sup (T.sup01_comm2 h0 h1 h2) hz
-  obtain ⟨u, hu, v, hv, rfl⟩ := t113_mem_sup
+  obtain ⟨q, hq, w, hw, rfl⟩ := mem_sup_of_comm (T.sup01_comm2 h0 h1 h2) hz
+  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_comm
     (fun p hp r hr => T.comm01 p (h0 hp) r (h1 hr)) hq
   exact ⟨u, hu, v, hv, w, hw, rfl⟩
 

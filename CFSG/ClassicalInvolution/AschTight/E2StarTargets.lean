@@ -117,7 +117,7 @@ theorem cStarTwoRankOne_of_quaternion_of_le [IsSimpleGroup G] {K : Subgroup G} {
       centralizerModOdd (gammaGen (CoreAssembly.conjClass K) z) K))
     (hSX : (S : Subgroup G) ≤ gammaGen (CoreAssembly.conjClass K) z) : CStarTwoRankOne K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNC := normalizer_eq_centralizer_of_tight hd.tight.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq hd.tight.toTightBranch
   intro a ha b hb ha2 hb2 hab
   have haC : a ∈ Subgroup.centralizer ({z} : Set G) := hNC ▸ cStar_le_normalizer K ha
   have hbC : b ∈ Subgroup.centralizer ({z} : Set G) := hNC ▸ cStar_le_normalizer K hb

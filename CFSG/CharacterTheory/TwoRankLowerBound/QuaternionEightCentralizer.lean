@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.RootProjection
 public import CFSG.CharacterTheory.TwoRankLowerBound.QuaternionEightFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -103,7 +106,7 @@ theorem sylow_quaternion_eight_centralizer_unique_involution {G : Type*}
     simpa only [localSylow, Sylow.coe_subtype, Subgroup.mem_subgroupOf] using hmember
   have hmemberOrder : orderOf ((member : centralizer) : G) = 2 := by
     rw [Subgroup.orderOf_coe]
-    exact (orderOf_eq_of_isConj hconj).symm.trans hlocalOrder
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj).symm.trans hlocalOrder
   have hequal : (member : centralizer) = localInvolution :=
     Subtype.ext (hunique _ hmemberOriginal hmemberOrder)
   rw [hequal] at hconj
@@ -149,7 +152,7 @@ theorem sylow_quaternion_eight_root_support {G : Type*} [Group G] [Finite G]
     have hroot := (cyclicRootSet_iff_even_order_of_unique_involution localInvolution
       hlocalOrder hlocalUnique localElement).mpr
       (by rw [← Subgroup.orderOf_coe localElement]; exact heven)
-    exact (mem_zpowers_of_injective_iff centralizer.subtype centralizer.subtype_injective
+    exact (mem_zpowers_map_iff centralizer.subtype centralizer.subtype_injective
       localInvolution localElement).mpr hroot
 
 theorem sylow_quaternion_eight_centralizer_ne_top_of_simple {G : Type*}
@@ -204,7 +207,7 @@ theorem sylow_quaternion_eight_two_element_order {G : Type*} [Group G] [Finite G
     orderOf element = 1 ∨ orderOf element = 2 ∨ orderOf element = 4 := by
   obtain ⟨member, hconj⟩ := two_element_isConj_sylow sylow element horder
   have horderEqual : orderOf element = orderOf (isomorphism member) := by
-    exact (orderOf_eq_of_isConj hconj).trans
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj).trans
       ((Subgroup.orderOf_coe member).trans (isomorphism.orderOf_eq member).symm)
   rw [horderEqual]
   rcases quaternionEight_element_class (isomorphism member) with hone | hinvolution |
@@ -237,17 +240,17 @@ theorem sylow_quaternion_eight_global_two_classes {G : Type*}
     · right; left
       have hequal : (member : G) = involution :=
         (sylow_quaternion_eight_involution_data sylow isomorphism).2.1 _ member.property
-          ((orderOf_eq_of_isConj hconj).symm.trans htwo)
+          ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj).symm.trans htwo)
       rwa [hequal] at hconj
     · right; right
       exact hconj.trans (perfect_sylow_quaternion_eight_total_four_fusion sylow isomorphism
         member generator ((Subgroup.orderOf_coe member).symm.trans
-          ((orderOf_eq_of_isConj hconj).symm.trans hfour)) hgeneratorOrder)
+          ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj).symm.trans hfour)) hgeneratorOrder)
   · intro hclasses
     rcases hclasses with hone | htwo | hfour
     · exact ⟨0, by rw [hone, orderOf_one, pow_zero]⟩
-    · exact ⟨1, by rw [orderOf_eq_of_isConj htwo, hinvolutionOrder, pow_one]⟩
-    · exact ⟨2, by rw [orderOf_eq_of_isConj hfour, Subgroup.orderOf_coe, hgeneratorOrder]; norm_num⟩
+    · exact ⟨1, by rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five htwo, hinvolutionOrder, pow_one]⟩
+    · exact ⟨2, by rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hfour, Subgroup.orderOf_coe, hgeneratorOrder]; norm_num⟩
 
 theorem sylow_quaternion_eight_centralizer_two_classes {G : Type*}
     [Group G] [Finite G] [Group.IsPerfect G] (sylow : Sylow 2 G)
@@ -290,7 +293,7 @@ theorem sylow_quaternion_eight_centralizer_two_classes {G : Type*}
       have horiginalOrder : orderOf originalMember = 4 := by
         rw [← Subgroup.orderOf_coe originalMember]
         change orderOf ((member : centralizer) : G) = 4
-        rw [Subgroup.orderOf_coe, ← orderOf_eq_of_isConj hconj, ← Subgroup.orderOf_coe element]
+        rw [Subgroup.orderOf_coe, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj, ← Subgroup.orderOf_coe element]
         exact hfour
       exact hconj.trans (sylow_quaternion_eight_centralizer_four_fusion sylow isomorphism
         originalMember generator horiginalOrder hgeneratorOrder)
@@ -298,6 +301,6 @@ theorem sylow_quaternion_eight_centralizer_two_classes {G : Type*}
     rcases hclasses with hone | htwo | hfour
     · exact ⟨0, by rw [hone, orderOf_one, pow_zero]⟩
     · exact ⟨1, by rw [htwo, hinvolutionOrder, pow_one]⟩
-    · exact ⟨2, by rw [orderOf_eq_of_isConj hfour, hlocalGeneratorOrder]; norm_num⟩
+    · exact ⟨2, by rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hfour, hlocalGeneratorOrder]; norm_num⟩
 
 end CFSG.TwoRankLowerBound.Helpers

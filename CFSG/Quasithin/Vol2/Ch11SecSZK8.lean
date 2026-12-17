@@ -50,12 +50,6 @@ end TypeData
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem fsuL0_eq_self_of_le_normalizer {T L : Subgroup G}
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) : fsuL0 T L = L :=
-  le_antisymm (conjClosure_le fun _ ht l hl => (Subgroup.mem_normalizer_iff.1 (hTL ht) l).1 hl)
-    (le_conjClosure L T)
-
-omit [Finite G] in
 theorem TypeData.not_concl701J4 (hM24 : IsSimpleGroup ↥NativeSporadic.M24)
     (hM24c : Nat.card ↥NativeSporadic.M24 = 2 ^ 10 * 239085) {T L I : Subgroup G}
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) [IsMulCommutative ↥(fsuV T I)]

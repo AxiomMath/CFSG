@@ -124,3 +124,29 @@ theorem dstarComp_conj (hΩ : ConjInvariant Ω) {K J : Subgroup G} (h : J ∈ ds
   | tail _ hbc ih => exact ih.tail (dstarAdj_conj hΩ hbc g)
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem pc_mem_RSet (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) {R : Subgroup G} (hR : R ∈ Ω) :
+    R ∈ RSet Ω :=
+  mem_RSet_iff.mpr ⟨R, hR, le_rfl, h2 R hR, fun _R' hR'R _ hle => le_antisymm hR'R hle⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.T3.conjSub_normalizer' (h : G) (C : Subgroup G) :
+    conjSub h (Subgroup.normalizer (C : Set G)) = Subgroup.normalizer (conjSub h C : Set G) := by
+  ext x
+  rw [mem_conjSub_iff, mem_normalizer_conjSub_iff]
+
+end CFSG.ClassicalInvolution.Asc77

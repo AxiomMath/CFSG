@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517
 public import CFSG.Quasithin.Background.E2TwoLieQuotBlocks
 public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,15 +21,6 @@ theorem normal_subgroupOf_subgroupOf {X : Type} [Group X] {A B C : Subgroup X} (
   rw [Subgroup.normal_subgroupOf_iff hle]
   rw [Subgroup.normal_subgroupOf_iff hBC] at h
   exact fun x c hx hc => h _ _ hx hc
-
-theorem card_sup_le_of_commute {X : Type} [Group X] [Finite X] {A B : Subgroup X}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have hc : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) := fun a b => h a a.2 b b.2
-  set φ := MonoidHom.noncommCoprod A.subtype B.subtype hc with hφ
-  have hr : φ.range = A ⊔ B := by
-    rw [hφ, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hr, ← Nat.card_prod]
-  exact Nat.card_le_card_of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
 
 theorem card_le_thirtySix {X : Type} [Group X] [Finite X] {J : Subgroup X}
     {I : Finset (Subgroup X)} (hJ : J = ⨆ L ∈ I, L) (hcard : I.card = 1 ∨ I.card = 2)
@@ -46,7 +38,7 @@ theorem card_le_thirtySix {X : Type} [Group X] [Finite X] {J : Subgroup X}
       Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
     rw [Finset.iSup_insert, Finset.iSup_singleton]
     calc Nat.card ↥(L₁ ⊔ L₂) ≤ Nat.card L₁ * Nat.card L₂ :=
-          card_sup_le_of_commute (hcomm L₁ h1 L₂ h2' hne)
+          OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm (hcomm L₁ h1 L₂ h2' hne)
       _ = 36 := by rw [h6 L₁ h1, h6 L₂ h2']
 
 variable {G : Type} [Group G] [Finite G]
@@ -73,7 +65,7 @@ theorem false_of_simple_of_isSubnormal (he22 : E2.E22StatementNoN) {H T M U : Su
   have : Finite ↥(autI hU H) := Finite.of_surjective f hfs
   have eS : ↥(S.subgroupOf (autI hU H)) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hSA
   have hSc : CFSG.IsComponent (S.subgroupOf (autI hU H)) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv eS.symm (E2.isQuasisimple_of_isSimpleGroup hnc),
+    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv eS.symm (EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hnc),
       hSs⟩
   by_cases hsol : Group.IsSolvable ↥H
   · have hAs : Group.IsSolvable ↥(autI hU H) := Group.isSolvable_of_surjective hfs
@@ -92,7 +84,7 @@ theorem false_of_simple_of_isSubnormal (he22 : E2.E22StatementNoN) {H T M U : Su
       rw [← hMP.inf_centralizer_eq_pCoreOf hred hHU] at h2
       exact h2.2
     obtain ⟨g, hg⟩ := E2.exists_surjective_of_isComponent hMP.isSylow.1 hMP.isSylow.2.1 hKH
-      (E2.isSubnormal_subgroupOf_of_open (subnormal_of_mem_cComp hK)) hHK hq f hfs hO2 hSc
+      (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (subnormal_of_mem_cComp hK)) hHK hq f hfs hO2 hSc
     exact hno K hK ⟨↥S, inferInstance, eS.toMonoidHom.comp g, eS.surjective.comp hg, k, hk, htype⟩
 
 theorem isL2Natural_one_of_mem (he22 : E2.E22StatementNoN)

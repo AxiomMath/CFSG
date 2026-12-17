@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20n
 import CFSG.GroupTheory.WielandtProductBasic
 import CFSG.Quasithin.H13.NQBlockPRankProduct
 import CFSG.RankThree.OddKernel.CentralCoverComponentModels
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -23,7 +24,7 @@ private theorem uc22r3e5c_inf_permutes_mul_eq {C T Y : Subgroup G} (hperm : Perm
     (hTY : T ≤ Y) (hYCT : Y ≤ C ⊔ T) :
     (Y : Set G) = ((Y ⊓ C) : Set G) * (T : Set G) := by
   have hsup : ((C ⊔ T : Subgroup G) : Set G) = (C : Set G) * (T : Set G) :=
-    uc22p20n_coe_sup_of_perm hperm
+    coe_sup_of_mul_comm hperm
   ext y
   constructor
   · intro hy
@@ -145,7 +146,7 @@ theorem uc22r3e5c_card_le_sq_of_map_le_prod {H A B : Type} [Group H] [Group A] [
     exact le_trans (CFSG.SectionRank.pRank_mono hq.one_lt hEf) hprod
   calc Nat.card E = Nat.card (E.map f) := hcard
     _ ≤ q ^ CFSG.Open.pRank q (E.map f) :=
-      CFSG.RankThree.OddKernel.card_le_pow_pRank_of_le hq hmap_ea (le_refl _)
+      S15.out1517_of_data421_aux_card_le hq hmap_ea (le_refl _)
     _ ≤ q ^ 2 := Nat.pow_le_pow_right hq.pos hrank_le
 
 private theorem uc22r3e5c_isSylowOf_of_two_pow_index {Y A S : Subgroup G} {q : ℕ}

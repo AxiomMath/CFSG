@@ -43,7 +43,7 @@ theorem str83G4_s1_false
   have hZgX : CFSG.conjugate (Z2 L1 L2 S) g ≤ str83X L1 L2 S := by
     intro y hy
     have h := (Subgroup.mem_normalizer_iff.mp hgX (g * y * g⁻¹)).mp
-      (z2_le_str83X L1 L2 S ((CFSG.mem_conjugate_iff _ _ _).mp hy))
+      (z2_le_str83X L1 L2 S ((ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _).mp hy))
     have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e] at h
   have hXQ : str83X L1 L2 S ⊔ Q2 L1 L2 S = S :=
@@ -58,7 +58,7 @@ theorem str83G4_s1_false
   have hZ2R0 : Z2 L1 L2 S ≤ R₀ := by
     rw [hR₀]
     refine le_inf (le_inf hZ2Q1 hZ2Q2) fun z hz => ?_
-    rw [CFSG.mem_conjugate_iff]
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     have h := (Subgroup.mem_normalizer_iff.mp (hHZ2 d.hwH2) z).mp hz
     exact ⟨hZ2Q1 h, hZ2Q2 h⟩
   obtain ⟨x0, hx0, hx01⟩ :=
@@ -67,12 +67,12 @@ theorem str83G4_s1_false
     intro y hy h
     rw [hR₀] at h ⊢
     exact str83G4_s1_fpf_r0 hfr d hg hc hx0 hx01 hy (h x0 hx0)
-  obtain ⟨t, htZg, htQ2⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨t, htZg, htQ2⟩ := not_le_iff_exists_mem_notMem.mp
     fun h : CFSG.conjugate (Z2 L1 L2 S) g ≤ Q2 L1 L2 S =>
       hc (Subgroup.le_centralizer_iff.mpr (h.trans hQ2C))
   have ht2 : t * t = 1 := by
     have h1 := (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 _
-      ((CFSG.mem_conjugate_iff _ _ _).mp htZg)
+      ((ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _).mp htZg)
     rw [sq] at h1
     have e : t * t = g⁻¹ * ((g * t * g⁻¹) * (g * t * g⁻¹)) * g := by group
     rw [e, h1, mul_one, inv_mul_cancel]
@@ -112,7 +112,7 @@ theorem str83G4Z2Comm_holds :
   have hbZ := bigB_le_normalizer_z2 L1 L2 S hb
   have heq : CFSG.Quasithin.conjSub (l * b) (Z2 L1 L2 S) = CFSG.conjugate (Z2 L1 L2 S) l⁻¹ := by
     ext y
-    rw [CFSG.Quasithin.mem_conjSub, CFSG.mem_conjugate_iff]
+    rw [CFSG.Quasithin.mem_conjSub, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     have e : (l * b)⁻¹ * y * (l * b) = b⁻¹ * (l⁻¹ * y * l⁻¹⁻¹) * b⁻¹⁻¹ := by group
     rw [e, ← Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (Z2 L1 L2 S : Set G)).inv_mem hbZ)]
   rw [heq]

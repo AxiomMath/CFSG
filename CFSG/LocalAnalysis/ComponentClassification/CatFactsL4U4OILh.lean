@@ -98,11 +98,11 @@ theorem exists_isometry_g0 (δ : kˣ) (h2 : (2 : k) ≠ 0)
   set f : (Fin 4 → k) →ₗ[k] (Fin 4 → k) := e.conj (Matrix.toLin' (mD a b (2 : k)⁻¹)) with hf
   set D := LinearMap.toMatrix' f with hD
   have hDv : ∀ v, e.symm (D *ᵥ v) = mD a b (2 : k)⁻¹ *ᵥ e.symm v := fun v => by
-    rw [hD, LinearMap.toMatrix'_mulVec, hf, LinearEquiv.conj_apply_apply, Matrix.toLin'_apply,
+    rw [hD, LinearMap.toMatrix'_mulVec, hf, LinearEquiv.conj_apply_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       LinearEquiv.symm_apply_apply]
   have hdet : D.det = 1 := by
     rw [hD, LinearMap.det_toMatrix', hf, LinearEquiv.conj_apply, LinearMap.comp_assoc,
-      LinearMap.det_conj, LinearMap.det_toLin', det_mD hab hh]
+      LinearMap.det_conj, Matrix.toLin'_apply', Matrix.det_mulVecLin, det_mD hab hh]
   have hh0 : ∀ u, e.symm ((rowOHom δ ψ (g0 (δ : k)) : Matrix (Fin 4) (Fin 4) k) *ᵥ u) =
       ![e.symm u 1, e.symm u 0, -e.symm u 2, e.symm u 3] := fun u => by
     rw [show (rowOHom δ ψ (g0 (δ : k)) : Matrix (Fin 4) (Fin 4) k) *ᵥ u =

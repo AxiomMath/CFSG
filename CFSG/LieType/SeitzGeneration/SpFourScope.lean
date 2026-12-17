@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.SpFourThree
 public import CFSG.LieType.SeitzGeneration.InnerSymplectic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,21 +25,6 @@ theorem three_ne_zero_of_card {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (h�
   have hdvd : ℓ ∣ 3 ^ (n : ℕ) := hn ▸ dvd_pow_self ℓ hf
   exact h ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).1 (hℓ.dvd_of_dvd_pow hdvd))
 
-theorem exists_ne_zero_one {K : Type} [Field K] [Finite K] (h : 3 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  have := Fintype.ofFinite K
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hcon x hx]
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_le_two (a := (0 : K)) (b := 1)
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  omega
-
 theorem planeGen_inner_psp_four_three {d : TauCeti.ValidLieTypeIndex} {ℓ f : ℕ} {K : Type}
     [Field K] (e : Cat d ≃* StatedProj (StatedSp 2 K)) (hℓ : ℓ.Prime) (hℓ3 : ℓ ≠ 3)
     (hK : Nat.card K = ℓ ^ f) (h4 : 4 ≤ Nat.card K)
@@ -54,7 +40,7 @@ theorem planeGen_inner_psp_four_three {d : TauCeti.ValidLieTypeIndex} {ℓ f : �
     (range_conj_ne_bot_of_inner Nat.prime_three hc hinner)
   refine planeGen_of_inner_model hinj e ?_ hE hc hinner
   intro E₁ hE₁ hcard₁
-  refine closure_centralizers_psp_four_three h3 (exists_ne_zero_one (by omega)) E₁
+  refine closure_centralizers_psp_four_three h3 (exists_ne_zero_ne_one_of_three_le_card (by omega)) E₁
     (fun x hx y hy => congrArg Subtype.val (hE₁.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
     (fun x hx => hE₁.2 x hx) (by simpa using hcard₁)
 

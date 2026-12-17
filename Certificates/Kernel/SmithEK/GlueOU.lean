@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Kernel.SmithEK.GlueOStab
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -14,13 +17,9 @@ attribute [local irreducible] CFSG.F4.Native.uPts CFSG.F4.Native.uPos perpTab
 theorem ptsL_eq : pts.L = CFSG.KD.Misc.Unitary.UL :=
   List.toArray_inj (uPts_eq.symm.trans CFSG.KD.Misc.Unitary.hU)
 
-theorem getD_mem {l : List Nat} {k : Nat} (hk : k < l.length) : l.getD k 0 ∈ l := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem _
-
 theorem pl0_lt {k : Nat} (hk : k < 21) : (po.PL.getD 0 []).getD k 0 < 693 := by
   have h := plK_sound c21262pl_0 0 (by rw [pb_len]; omega)
-  exact h.2.1 _ (getD_mem (by rw [h.1]; exact hk))
+  exact h.2.1 _ (CFSG.getD_mem (by rw [h.1]; exact hk))
 
 theorem pl0_get {k : Nat} (hk : k < 21) : (po.PL.getD 0 []).getD k 0 = (uaPts[0]!)[k]! := by
   have H := CFSG.KC.Misc.Lines.Pts.of CFSG.KD.Misc.T46.pts CFSG.KD.Misc.Lines.pos
@@ -29,7 +28,7 @@ theorem pl0_get {k : Nat} (hk : k < 21) : (po.PL.getD 0 []).getD k 0 = (uaPts[0]
   have hq := pl0_lt hk
   have e : (uaPts[0]!)[k]! = uPos[normC (uaVec (wB 0) uaAl[k]!)]! := by
     unfold uaPts
-    rw [CFSG.SmithL6.Kernel.ofFn_get! _ (by omega : 0 < 891), CFSG.SmithL6.Kernel.ofFn_get! _ hk]
+    rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega : 0 < 891), CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
     rfl
   have hlen : pts.L.length = 693 := pts_length
   have hc : pts.L.getD ((po.PL.getD 0 []).getD k 0) 0 < 4096 := by
@@ -50,11 +49,11 @@ theorem stabSig_get {g : Nat} (hg : g < 34) {k : Nat} (hk : k < 21) :
     (stabSig tvTabs uaPts[0]! stabWords[g]!)[k]! = (po.SG.getD g []).getD k 0 := by
   obtain ⟨-, hlt, -⟩ := CFSG.LargeExtraspecial.SMod20.uaPlane_parts (i := 0) (by omega)
   have hs := sgK_sound c21262sg_0 g (by rw [← c21262sw, List.length_map]; simpa using sw_lt.1 ▸ hg)
-  have hsk : (po.SG.getD g []).getD k 0 < 21 := hs.2.1 _ (getD_mem (by rw [hs.1]; exact hk))
+  have hsk : (po.SG.getD g []).getD k 0 < 21 := hs.2.1 _ (CFSG.getD_mem (by rw [hs.1]; exact hk))
   have e1 := hs.2.2 k hk
   rw [sw_get hg, pl0_get hk, pl0_get hsk] at e1
   unfold stabSig
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hk]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   change uaPos uaPts[0]! (stabAp tvTabs stabWords[g]! (uaPts[0]!)[k]!) = _
   rw [(stabAp_TP (sw_mem hg) (hlt k hk)).1, ← e1,
     ← CFSG.LargeExtraspecial.SMod20.wPt_val (by omega) hsk,

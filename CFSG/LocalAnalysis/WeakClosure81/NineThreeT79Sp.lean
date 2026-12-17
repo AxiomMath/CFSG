@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Cfg
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelSpNormal
 public import CFSG.RankThree.PartOne.KC.SymplecticFullRankTwo
 public import CFSG.ClassicalGroups.Alternating.TransvectionGeneration
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.RankThree.Classical
 open CFSG.ClassicalGroups.Alternating
 
 variable {k : ℕ} {F : Type} [Field F]
-
-private theorem nine3_spTransvection_comm {p q : Fin k ⊕ Fin k → F}
-    (h : spForm k F p q = 0) (lam mu : F) :
-    spTransvection p lam * spTransvection q mu =
-      spTransvection q mu * spTransvection p lam := by
-  apply spLin_injective
-  simp only [map_mul, spLin_spTransvection]
-  exact symplecticTransvection_comm spForm_isAlt h lam mu
 
 private theorem nine3_commute_condition {y : ↥(StatedSp k F)} {a : Fin k ⊕ Fin k → F} {c : F}
     (hc : c ≠ 0) (h : y * spTransvection a c = spTransvection a c * y) :
@@ -60,15 +53,6 @@ private theorem nine3_spForm_eq_zero_of_commute {p q : Fin k ⊕ Fin k → F} {l
   have h3 : spForm k F p q * spForm k F p q = 0 := (mul_eq_zero.mp h2).resolve_left hmu
   exact hpq (mul_self_eq_zero.mp h3)
 
-private theorem nine3_spEnd_injective (g : ↥(StatedSp k F)) : Function.Injective (spEnd g) := by
-  intro x y hxy
-  have hx : spEnd g⁻¹ (spEnd g x) = x := by
-    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
-  have hy : spEnd g⁻¹ (spEnd g y) = y := by
-    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
-  rw [hxy] at hx
-  exact hx.symm.trans hy
-
 private theorem nine3_exists_transvection_repr {c g : ↥(StatedSp k F)} (hg : IsConj c g)
     {p : Fin k ⊕ Fin k → F} {lam : F} (hp : p ≠ 0) (hlam : lam ≠ 0)
     (hc_eq : c = spTransvection p lam) :
@@ -76,24 +60,24 @@ private theorem nine3_exists_transvection_repr {c g : ↥(StatedSp k F)} (hg : I
   obtain ⟨u, hu⟩ := hg
   refine ⟨spEnd (u : ↥(StatedSp k F)) p, ?_, lam, hlam, ?_⟩
   · intro h0
-    exact hp (nine3_spEnd_injective _ (by rw [h0, map_zero]))
+    exact hp (spUCited_spEnd_injective _ (by rw [h0, map_zero]))
   · have h1 : (u : ↥(StatedSp k F)) * c * (u : ↥(StatedSp k F))⁻¹ = g := by
       rw [hu.eq, mul_assoc, mul_inv_cancel, mul_one]
     rw [← h1, hc_eq]
-    exact spTransvection_conj _ _ _
+    exact RankThree.PartOne.CTP.spTransvection_conj _ _ _
 
 private theorem nine3_isConj_spTransvection [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     {p q : Fin k ⊕ Fin k → F} (hp : p ≠ 0) (hq : q ≠ 0) {lam mu : F}
     (hlam : lam ≠ 0) (hmu : mu ≠ 0) :
     IsConj (spTransvection p lam) (spTransvection q mu) := by
   rw [isConj_iff]
-  obtain ⟨g, hg⟩ := exists_spEnd_eq (K := F) hp hq
+  obtain ⟨g, hg⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' (K := F) hp hq
   obtain ⟨h', hh'⟩ := borel86_spn_exists_conj_spTransvection (k := k) hF hq hlam hmu
   refine ⟨h' * g, ?_⟩
   rw [mul_inv_rev,
     show h' * g * spTransvection p lam * (g⁻¹ * h'⁻¹) =
       h' * (g * spTransvection p lam * g⁻¹) * h'⁻¹ by group,
-    spTransvection_conj, hg, hh']
+    RankThree.PartOne.CTP.spTransvection_conj, hg, hh']
 
 theorem nine3_prop710_sp {k : ℕ} {F : Type} [Field F] [Finite F]
     (hF : ∃ n : ℕ, 1 ≤ n ∧ Nat.card F = 2 ^ n)
@@ -109,7 +93,7 @@ theorem nine3_prop710_sp {k : ℕ} {F : Type} [Field F] [Finite F]
     intro h0
     refine Nine3Config.not_comm_ae h ?_
     rw [ha_eq, he_eq]
-    exact nine3_spTransvection_comm h0 α β
+    exact LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero h0 α β
   have hsp : spForm k F ps pa = 0 :=
     nine3_spForm_eq_zero_of_commute hγ hα (by rw [← hv_eq, ← ha_eq]; exact h.comm_va)
   have hspb : spForm k F ps pb = 0 :=
@@ -154,8 +138,8 @@ theorem nine3_prop710_sp {k : ℕ} {F : Type} [Field F] [Finite F]
         hs'0 one_ne_zero hEq'
     exact hs'ps (by rw [hμs, map_smul, spForm_isAlt.self_eq_zero, smul_zero])
   · rw [ha_eq]
-    exact nine3_spTransvection_comm hs'pa 1 α
+    exact LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero hs'pa 1 α
   · rw [he_eq]
-    exact nine3_spTransvection_comm hs'pb 1 β
+    exact LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero hs'pb 1 β
 
 end CFSG.LocalAnalysis.WeakClosure81

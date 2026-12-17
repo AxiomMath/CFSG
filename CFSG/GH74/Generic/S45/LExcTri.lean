@@ -77,7 +77,7 @@ theorem even_triality_noSmallQ8 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^
     by_contra h
     push Not at h
     exact hnab h
-  exact not_smallType_of_card_ordTrialityD4 (center_eq_bot_of_isSimpleGroup' hnab') he1 hcardJ
+  exact not_smallType_of_card_ordTrialityD4 (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab') he1 hcardJ
 
 
 end CFSG.ComponentClassification.ExcSelector

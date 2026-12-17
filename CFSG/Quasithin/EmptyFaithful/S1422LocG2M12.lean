@@ -34,17 +34,6 @@ theorem index_H_eq_three (S : Setting1422 T M Y H) (hq : IsL2Quot 1 (oTwoQuot �
     exact this
   exact index_sylow_eq_of_card_quot S.isSylow_H (by decide) h6
 
-theorem eq_one_of_odd_of_mem_pCoreOf {X : Subgroup G} {x : G} (hx : x ∈ pCoreOf 2 X)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  have hp := CFSG.LieType.BorelTits.pCoreOf_isPGroup (G := G) 2 X
-  obtain ⟨k, hk⟩ := hp ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.pow_right _ ((Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
-      (by rcases hodd with ⟨j, hj⟩; omega))))
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (dvd_refl _) hdvd)
-
 theorem eq_Mc_of_Q8Sq (S : Setting1422 T M Y H) (hV : VZ T M ≤ pCoreOf 2 H)
     (hQ : IsQ8Sq ↥(pCoreOf 2 H)) (hq : IsL2Quot 1 (oTwoQuot ↥H))
     {E : Subgroup G} (hEQ : E ≤ pCoreOf 2 H) (hEa : IsElemAbelian 2 E) (hE8 : Nat.card E = 8)

@@ -260,30 +260,6 @@ theorem inducedFunction_one_apply (g : G) :
     field_simp
   · simp [hg]
 
-omit [Fintype G] [N.Normal] in
-private theorem bip_sum_left {K : Type} [Group K] [Fintype K] {ι : Type*} (s : Finset ι)
-    (f : ι → K → ℂ) (g : K → ℂ) :
-    BlocksInnerProduct (∑ i ∈ s, f i) g = ∑ i ∈ s, BlocksInnerProduct (f i) g := by
-  unfold BlocksInnerProduct
-  simp only [Finset.sum_apply, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-
-omit [Fintype G] [N.Normal] in
-private theorem bip_comm {K : Type} [Group K] [Fintype K] (f g : K → ℂ) :
-    BlocksInnerProduct f g = starRingEnd ℂ (BlocksInnerProduct g f) := by
-  unfold BlocksInnerProduct
-  rw [map_mul, map_sum, map_inv₀, Complex.conj_natCast]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [map_mul, Complex.conj_conj, mul_comm]
-
-omit [Fintype G] [N.Normal] in
-private theorem blocksIrr_classFunction {K : Type} [Group K] {χ : K → ℂ}
-    (hχ : χ ∈ BlocksIrr K) : BlocksIsClassFunction χ := by
-  obtain ⟨W, _, _, _, σ, _, rfl⟩ := hχ
-  intro g h
-  exact Representation.char_conj σ g h
-
 theorem irreducible_extension_abelian_quotient_character_twists [IsMulCommutative (G ⧸ N)]
     {V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] (ρ : Representation ℂ G V)
     (hρ : Representation.IsIrreducible (ρ.comp N.subtype)) :
@@ -306,7 +282,7 @@ theorem irreducible_extension_abelian_quotient_character_twists [IsMulCommutativ
   have hθirr : θ ∈ BlocksIrr N := ⟨V, inferInstance, inferInstance, inferInstance,
     ρ.comp N.subtype, hρ, rfl⟩
   have hθθ : BlocksInnerProduct θ θ = 1 := by
-    rw [blocksInnerProduct_of_mem_blocksIrr hθirr hθirr, ite_eq_left rfl]
+    rw [SmallDefect.blocksInnerProduct_irr hθirr hθirr, ite_eq_left rfl]
   have hres : ∀ lam, (fun n : N => quotientTwist N ρ.character lam n) = θ := by
     intro lam
     funext n
@@ -341,8 +317,8 @@ theorem irreducible_extension_abelian_quotient_character_twists [IsMulCommutativ
       ∑ ℓ, if quotientTwist N ρ.character (lamℓ ℓ) = η then 1 else 0 := by
     intro η hη
     rw [bip_comm, ← blocksInnerProduct_inducedFunction_left N θ η (blocksIrr_classFunction hη),
-      hInd, bip_sum_left]
-    simp_rw [blocksInnerProduct_of_mem_blocksIrr (hmem _) hη]
+      hInd, blocksInnerProduct_finset_sum_left]
+    simp_rw [SmallDefect.blocksInnerProduct_irr (hmem _) hη]
     rw [map_sum]
     refine Finset.sum_congr rfl fun ℓ _ => ?_
     split_ifs <;> simp

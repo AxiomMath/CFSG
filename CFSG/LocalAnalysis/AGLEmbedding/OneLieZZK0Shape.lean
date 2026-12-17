@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0Comp
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCaseBPhase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -82,7 +83,7 @@ theorem exists_hom_center_quotient (hc : D1OneLieKZeroData p P M H R Rbar K P' H
       simpa [ρ] using h1
     have hmem : ((a : L) : H₁ ⧸ primeComplementCore (G := H₁) p) ∈
         (Subgroup.center L).map L.subtype := ⟨a, haZ, rfl⟩
-    have h1 := hc.eq_one_of_mem_of_normal (normal_map_center hLn) (hZp.map _) hmem
+    have h1 := hc.eq_one_of_mem_of_normal (center_map_normal hLn) (hZp.map _) hmem
       (Subgroup.mem_subgroupOf.mp a.2)
     have ha1 : a = 1 := Subtype.ext (Subtype.ext h1)
     rw [ha1]
@@ -155,7 +156,7 @@ theorem exists_comp_of_shape (hc : D1OneLieKZeroData p P M H R Rbar K P' H₁ S)
   have hLX : ¬ L ≤ ((H₁ ⊓ M).subgroupOf H₁).map π₁ :=
     not_le_of_normalizer_inf_le Rb₁ hNT hred₁.ne_top
   obtain ⟨T₁, hT₁⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb₁
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   have hshape : Subgroup.center L = ⊥ ∧ GLBCore p 1 (T₁ : Subgroup L) ≠ ⊤ ∧
       ∀ L' : Subgroup (H₁ ⧸ primeComplementCore (G := H₁) p), IsComponentOf L' ⊤ → L' ≠ L →

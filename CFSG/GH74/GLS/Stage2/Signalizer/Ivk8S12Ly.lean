@@ -19,7 +19,7 @@ theorem AFrame.isSporadic_ly_of_comp (hA : LyAllInner)
   obtain ⟨e⟩ := h
   have hN : Nat.card (↥J ⧸ center ↥J) = 51765179004000000 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have hY : ¬ KindFactorAll Kind.ly (↥J ⧸ center ↥J) := fun hK =>
     (by decide : ¬ 51765179004000000 ∣ Nat.factorial 11) (hN ▸ hK.card_dvd (Or.inr rfl))
   obtain ⟨hZ, hu, -⟩ := hfr.reduce hJ hY
@@ -68,7 +68,7 @@ theorem AFrame.isSporadic_ly_of_comp (hA : LyAllInner)
   have hJ2 : (Nat.card ↥J).factorization 2 = 8 := by
     have hc : Nat.card ↥J = 51765179004000000 := by
       rw [Nat.card_congr eL.toEquiv]
-      exact CFSG.Sporadic.Ly.card_Ly
+      exact CFSG.Sporadic.Ly.card_Ly'
     rw [hc]
     exact factorization_two_eq (by norm_num) (by norm_num)
   have hquot : ¬ 2 ∣ Nat.card (A ⧸ J) := by
@@ -77,7 +77,7 @@ theorem AFrame.isSporadic_ly_of_comp (hA : LyAllInner)
     have hq0 : Nat.card (A ⧸ J) ≠ 0 := Nat.card_pos.ne'
     have hJ0 : Nat.card ↥J ≠ 0 := Nat.card_pos.ne'
     have h3 := congrArg (fun n => n.factorization 2) hm
-    simp only [Nat.factorization_mul hq0 hJ0, Finsupp.add_apply, hfin2, hJ2] at h3
+    simp only [Nat.factorization_mul hq0 hJ0, add_apply, hfin2, hJ2] at h3
     have h4 : 0 < (Nat.card (A ⧸ J)).factorization 2 :=
       Nat.Prime.factorization_pos_of_dvd Nat.prime_two hq0 h2
     omega

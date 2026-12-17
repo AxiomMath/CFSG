@@ -137,9 +137,9 @@ theorem permSL_mem_normalizer_Bs
 @[expose] noncomputable def permSLInvHom {n : ℕ} {K : Type} [Field K] [CharP K 2] :
     Equiv.Perm (Fin (n + 1)) →* Matrix.SpecialLinearGroup (Fin (n + 1)) K where
   toFun σ := TypeA.permSL σ⁻¹
-  map_one' := by rw [inv_one, NbrInnerWeylA.permSL_one]
+  map_one' := by rw [inv_one, LinIrred.permSL_one]
   map_mul' σ τ := by
-    rw [_root_.mul_inv_rev, NbrInnerWeylA.permSL_mul]
+    rw [_root_.mul_inv_rev, LinIrred.permSL_mul]
 
 theorem ggLinearModel_fix_mem_centralizer
     {G : Type} [Group G] {K : Type} [Field K] [CharP K 2] {d p : ℕ}
@@ -1007,14 +1007,14 @@ theorem three_cube_le_card_gamma_of_compatible_splitLinear_marking
       TypeA.ggTorusLift_coprime (p := 3) (d := 4) (K := K) (by norm_num) h3K
         (by norm_num) (by norm_num) hsec
     have hT : GGTorusLift 3 3 (LargeEvenProj (LargeEvenSLGroup (Fin 4) K)) := by
-      simpa using TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 4 K) hTproj
+      simpa using TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 4 K) hTproj
     simpa using GGResHyp.pow_le_card_range_gamma_J_of_torusLift hH θ hT
   · have hd5 : 5 ≤ d := by omega
     have hTproj : GGTorusLift 3 (d - 2) (projectiveSL d K) :=
       TypeA.ggTorusLift_sub_two (p := 3) (d := d) (K := K) (by norm_num) h3K
         (by omega) hsec
     have hT : GGTorusLift 3 (d - 2) (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
-      TypeA.ggTorusLift_of_mulEquiv e hTproj
+      TableBF4.ggTorusLift_of_mulEquiv e hTproj
     have h27 := GGResHyp.pow_le_card_range_gamma_J_of_torusLift hH θ hT
     exact (Nat.pow_le_pow_right (by norm_num) (by omega : 3 ≤ d - 2)).trans h27
 
@@ -1056,7 +1056,7 @@ theorem exists_actsDiag_model_of_splitLinear_marking_data
     TypeA.ggTorusLift_sub_two (p := 3) (d := rank + 1) (K := K) (by norm_num) h3K
       (by omega) hsec
   have hT : GGTorusLift 3 ((rank + 1) - 2) R :=
-    TypeA.ggTorusLift_of_mulEquiv e hTproj
+    TableBF4.ggTorusLift_of_mulEquiv e hTproj
   have hAI : ∀ a ∈ A, ∃ φ ∈ LargeEvenMatConjImage
       (LargeEvenProjMk (LargeEvenSLGroup (Fin (rank + 1)) K)) Set.univ,
       ∀ l : ↥J, φ (ggQuotHom θ l) = ggQuotHom θ (a l) := by
@@ -1419,7 +1419,7 @@ theorem commutatorElement_eq_inv_of_conj_eq_central_inv_mul
     have hsx : s * x⁻¹ = x⁻¹ * s := (Subgroup.mem_center_iff.mp hs x⁻¹).symm
     have htx : t * (x * y) = (x * y) * t := (Subgroup.mem_center_iff.mp ht (x * y)).symm
     rw [hsx, htx]
-    rw [CFSG.GroupTheory.commutatorElement_mul_center hs ht]
+    rw [CFSG.commutatorElement_mul_center hs ht]
     rw [commutatorElement_mul_right_eq_mul_conj]
     have hxx : ⁅x⁻¹, x⁆ = 1 :=
       commutatorElement_eq_one_iff_mul_comm.mpr (Commute.refl x).inv_left
@@ -1648,7 +1648,7 @@ theorem isMulCommutative_of_map_eq_range
   have hbeq : b = q * w := by dsimp [w]; group
   calc
     ⁅a, b⁆ = ⁅p * z, q * w⁆ := by rw [haeq, hbeq]
-    _ = ⁅p, q⁆ := CFSG.GroupTheory.commutatorElement_mul_center hzcent hwcent
+    _ = ⁅p, q⁆ := CFSG.commutatorElement_mul_center hzcent hwcent
     _ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (congrArg Subtype.val (hP.is_comm.comm ⟨p, hp⟩ ⟨q, hq⟩))
 
 theorem projConj_SL3_eq_of_graphAut {K : Type} [Field K] (A : GL (Fin 3) K)
@@ -1690,15 +1690,6 @@ theorem ker_projConj_comp_subtype_le_center {K : Type} [Field K]
   apply Subtype.ext
   apply Subtype.ext
   simpa using (Subgroup.mem_center_iff.mp hz_center (x : GL (Fin 3) K))
-
-omit [Finite G] in
-theorem isElemAbelian_three_ggGamma_range (hN : Bs ≤ Subgroup.normalizer (J : Set G))
-    (hBsElem : IsElemAbelian 3 Bs) : IsElemAbelian 3 (ggGamma J hN).range := by
-  have htop : IsElemAbelian 3 (⊤ : Subgroup ↥Bs) := by
-    refine ⟨IsMulCommutative.of_comm (fun a b => ?_), fun x hx => ?_⟩
-    · exact Subtype.ext (hBsElem.1.is_comm.comm a b)
-    · exact Subtype.ext (hBsElem.2 x x.2)
-  simpa [Subgroup.map_top] using htop.map (ggGamma J hN)
 
 theorem actual_B2_core
     (hH : GGResHyp 3 B Bs x L D J y Kc)
@@ -2112,7 +2103,7 @@ theorem actual_B2_core
     · change φ (θ (QuotientGroup.mk l)) = θ (QuotientGroup.mk (ggGamma J hN0 b l))
       simpa [ggGamma_coe] using h
     · simp [ggGamma_coe]
-  have hAe : IsElemAbelian 3 A := isElemAbelian_three_ggGamma_range hN0 hH.1.2.1.2.1
+  have hAe : IsElemAbelian 3 A := ResJPairedBlock.ActualA.isElemAbelian_gammaRange_of_bs hN0 hH.1.2.1.2.1
   have hAIrange : ∀ a ∈ A, ∃ φ ∈ Set.range (TableB.projConj U),
       ∀ l : ↥J, φ (ψ l) = ψ (a l) := by
     rintro a ha

@@ -31,12 +31,6 @@ theorem le_Tstar {ρ : Th2Row} {x : G} {K T S B : Subgroup G} (hB : B ∈ ρ.BT 
     B ≤ ρ.Tstar x K T S :=
   le_iSup₂ (f := fun (B : Subgroup G) (_ : B ∈ ρ.BT x K T S) => B) B hB
 
-theorem elemAbelian_of_le {A H : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 ↥A)
-    (hHA : H ≤ A) : CFSG.IsElementaryAbelian 2 ↥H := by
-  obtain ⟨hc, hs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hA
-  exact C3.Layer1.Back.isElementaryAbelian_of_forall (fun u hu v hv => hc u (hHA hu) v (hHA hv))
-    (fun u hu => hs u (hHA hu))
-
 theorem level_r_le_n (ℓ : Th2Level) : ℓ.r ≤ ℓ.n := by cases ℓ <;> decide
 
 theorem isE_mono_rank {m n : ℕ} {X A : Subgroup G} (h : IsE n X A) (hmn : m ≤ n) : IsE m X A :=
@@ -89,7 +83,7 @@ theorem b_thm2_l82_local [Finite G] {x y : G} {K T S M : Subgroup G} {ρ : Th2Ro
   · exact hgen ℓ.n fun A hA => hθ A (isE_mono_rank hA hrn) (hconn.2 A hA)
   · intro A hA
     refine iSup_le fun H => iSup₂_le fun hHA hrH g hg => ?_
-    have hHel := elemAbelian_of_le hA.2.1 hHA
+    have hHel := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hA.2.1 hHA
     have hHE : IsE ℓ.r X H := ⟨hHA.trans hA.1, hHel, hrH⟩
     have hAr : IsE ℓ.r X A := isE_mono_rank hA hrn
     have hstep : ConnStep ℓ.r ℓ.n X H A := by
@@ -110,7 +104,7 @@ theorem b_thm2_l82_local [Finite G] {x y : G} {K T S M : Subgroup G} {ρ : Th2Ro
     have hHB : RConnN ℓ.r ℓ.n X H B := Relation.ReflTransGen.head hstep hconnA
     exact hnorm H (hθ H hHE hHB) hg
   · refine iSup_le fun H => iSup₂_le fun hHB hrH g hg => ?_
-    have hHel := elemAbelian_of_le h2.isE.2.1 hHB
+    have hHel := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le h2.isE.2.1 hHB
     have hHE : IsE ℓ.r B H := ⟨hHB, hHel, hrH⟩
     exact hnorm H (theta_eq_of_le ℓ b_ig_21_8 h2110 hBE h2.bal hHE) hg
 

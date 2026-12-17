@@ -16,6 +16,12 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -48,20 +54,6 @@ theorem isSylowOf_of_card_nine {L Q : Subgroup G} (h27 : ¬ 27 ∣ Nat.card L) (
   rw [← h1]
   exact Dvd.dvd.trans (by norm_num : (27 : ℕ) ∣ 3 * 9) (Nat.mul_dvd_mul_right h3 9)
 
-omit [Finite G] in
-theorem eq_map_conj_of_forall {P P' : Subgroup G} {k : G}
-    (hk : ∀ x : G, x ∈ P' ↔ k⁻¹ * x * k ∈ P) : P' = P.map (MulAut.conj k).toMonoidHom := by
-  ext x
-  rw [hk x]
-  constructor
-  · intro hx
-    refine ⟨k⁻¹ * x * k, hx, ?_⟩
-    change k * (k⁻¹ * x * k) * k⁻¹ = x
-    group
-  · rintro ⟨y, hy, rfl⟩
-    change k⁻¹ * (k * y * k⁻¹) * k ∈ P
-    simpa [mul_assoc] using hy
-
 theorem claim164_of_sylow {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     (hcL : c ∉ L) (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) (h27 : ¬ 27 ∣ Nat.card L) :
     Claim164 A c L := by
@@ -70,10 +62,10 @@ theorem claim164_of_sylow {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R 
   have h3L : 3 ∣ Nat.card L := by
     have : 9 ∣ Nat.card L := h9 ▸ Subgroup.card_dvd_of_le inf_le_right
     exact (show 3 ∣ 9 by norm_num).trans this
-  have hgL : L.map (MulAut.conj g).toMonoidHom = L := Late.map_conj_eq_of_mem_normalizer
+  have hgL : L.map (MulAut.conj g).toMonoidHom = L := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
     (normalizer_zpowers_le_normalizer_L h h3L hg)
   have hgz : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers c :=
-    Late.map_conj_eq_of_mem_normalizer hg
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg
   have hP'L : (A ⊓ L).map (MulAut.conj g).toMonoidHom ≤ L := by
     calc (A ⊓ L).map (MulAut.conj g).toMonoidHom ≤ L.map (MulAut.conj g).toMonoidHom :=
           Subgroup.map_mono inf_le_right
@@ -102,10 +94,10 @@ theorem claim164_of_sylow {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R 
           rw [Subgroup.map_sup, hkz]
       _ = A.map (MulAut.conj k).toMonoidHom := by rw [← hA]
   have hw : k⁻¹ * g ∈ Subgroup.normalizer (A : Set G) := by
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [← Late.map_conj_map_conj, heq, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+    refine mem_normalizer_of_map_conj_eq_self ?_
+    rw [← Late.map_conj_map_conj, heq, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have hkH : k ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c hkC
+    ggCentralizer_le_normalizer_zpowers c hkC
   have hmem : k⁻¹ * g ∈
       Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓ Subgroup.normalizer (A : Set G) :=
     Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hkH) hg, hw⟩
@@ -167,26 +159,6 @@ theorem not_dvd_card_projSU {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e) (h3 : p ^ 
   rw [← hc]
   exact Dvd.dvd.trans (by norm_num : (81 : ℕ) ∣ 27 * 3) (Nat.mul_dvd_mul_right h27 3)
 
-omit [Finite G] in
-theorem not_dvd_card_alt7 : ¬ 27 ∣ Nat.card (alternatingGroup (Fin 7)) := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-omit [Finite G] in
-theorem not_dvd_card_M22 : ¬ 27 ∣ Nat.card CFSG.Blueprint.NativeSporadic.M22 := by
-  rw [KFacts.KS14.card_nativeM22]
-  decide
-
-theorem not_dvd_card_of_quot {L : Subgroup G}
-    (h : ¬ 27 ∣ Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L)) : ¬ 27 ∣ Nat.card L := by
-  intro h27
-  have hθ : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 ↥L) :=
-    (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.1
-  have hcop : Nat.Coprime (3 ^ 3) (Nat.card (aschbacherSolvableCore 3 ↥L)) :=
-    Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ)
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥L)] at h27
-  exact h (hcop.dvd_of_dvd_mul_right h27)
-
 theorem not_dvd_card_of_equiv {L : Subgroup G} {S : Type*} [Group S]
     (e : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* S) (hS : ¬ 27 ∣ Nat.card S) :
     ¬ 27 ∣ Nat.card L :=
@@ -198,17 +170,17 @@ theorem center_thetaQuot_eq_bot (hspor : SporadicModels131) {A : Subgroup G} {c 
   obtain ⟨⟨-, hM22z⟩, ⟨-, hM12z⟩, ⟨-, hJ2z⟩⟩ := hspor
   rcases (h.chosen136.2 c h.zpowers_mem_omegaA L h.mem_lA).1 with hJ | hL3 | hA7 | hM22 | hM12
   · obtain ⟨φ⟩ := hJ
-    exact center_eq_bot_of_mulEquiv φ hJ2z
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z
   · obtain ⟨p, e, hp, he, hcase⟩ := hL3
     rcases hcase with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq).2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq).2
     · by_cases hq2 : 2 < p ^ e
-      · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq hq2).2
+      · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq hq2).2
       · exfalso
         have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         have hQ := Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_lA.1
         have : Group.IsSolvable (↥L ⧸ aschbacherSolvableCore 3 ↥L) := by
           have := isSolvable_projSU_two
@@ -221,11 +193,11 @@ theorem center_thetaQuot_eq_bot (hspor : SporadicModels131) {A : Subgroup G} {c 
         have := hperf
         exact Group.IsPerfect.not_isSolvable (↥L ⧸ aschbacherSolvableCore 3 ↥L) inferInstance
   · obtain ⟨φ⟩ := hA7
-    exact center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2
   · obtain ⟨φ⟩ := hM22
-    exact center_eq_bot_of_mulEquiv φ hM22z
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM22z
   · obtain ⟨φ⟩ := hM12
-    exact center_eq_bot_of_mulEquiv φ hM12z
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
 
 theorem claim164_of_item131a (h131a : Item131a) (hspor : SporadicModels131) (h138 : Item138N)
     {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
@@ -260,7 +232,7 @@ theorem claim164_of_item131a (h131a : Item131a) (hspor : SporadicModels131) (h13
         have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact false_of_isSolvable hD isSolvable_projSU_two φ
   ·
     exact absurd hP hPGL
@@ -270,7 +242,7 @@ theorem claim164_of_item131a (h131a : Item131a) (hspor : SporadicModels131) (h13
     exact claim164_of_sylow h hcL h9 (not_dvd_card_of_equiv ψ not_dvd_card_alt7)
   ·
     obtain ⟨hcL, h9, -, ⟨ψ⟩⟩ := facts_of_prod hD hM22p hM22z φ
-    exact claim164_of_sylow h hcL h9 (not_dvd_card_of_equiv ψ not_dvd_card_M22)
+    exact claim164_of_sylow h hcL h9 (not_dvd_card_of_equiv ψ LocalAnalysis.RankThreeTheoremC.CentralOmega.not_dvd_card_m22)
   ·
     exact absurd hM hM12
   ·

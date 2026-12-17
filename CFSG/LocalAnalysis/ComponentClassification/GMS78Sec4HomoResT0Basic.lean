@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4HomoResU
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -265,7 +266,7 @@ theorem exists_second_sylow (h : Sec3 G L T) (hf : 3 ≤ f)
     have hc₂R := mem_sylow_of_commute hB R (hπa a ha) (hπ1 a ha ha1) hcomm hc₂c₂
     have hc₂R' : π (⟨(l : G) * b * ((l : G))⁻¹, hc₂L⟩ : L) ∈
         ((π l • R : Sylow 2 _) : Subgroup _) := by
-      rw [AschbacherToolkit.Bender.Omega.mem_conj_smul_iff, hc₂eq]
+      rw [CGT.T75B.mem_smul_sylow, hc₂eq]
       have : (π l)⁻¹ * (π l * π ⟨b, hb.2⟩ * (π l)⁻¹) * π l = π ⟨b, hb.2⟩ := by group
       rw [this]
       exact hπa b hb

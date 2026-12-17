@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourExistenceExtension
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -53,7 +54,7 @@ theorem cyclic_principal_action_normal_four {P : Type u} [Group P] [Finite P]
     (MonoidHom.ker_comp_of_injective (MulAut.conjNormal (H := H))
       (cyclicScalarAutEquiv (2 ^ (exponent + 3)) coordinates).toMonoidHom
         (cyclicScalarAutEquiv (2 ^ (exponent + 3)) coordinates).injective).trans
-          ((conjNormal_ker_eq_centralizer H).trans hcentralizer)
+          ((ker_conjNormal H).trans hcentralizer)
   obtain ⟨x, hx⟩ := hin
   change action x = binaryCongruenceInvolution exponent at hx
   let Z := Subgroup.zpowers (binaryCongruenceInvolution exponent)
@@ -130,7 +131,7 @@ theorem cyclic_abelian_normal_self_centralizing_index_two
     (H : Subgroup P) [H.Normal] [IsCyclic H]
     (hcentralizer : Subgroup.centralizer (H : Set P) = H) : H.index ≤ 2 := by
   have hconjugationKernel : (MulAut.conjNormal (H := H)).ker = H :=
-    (conjNormal_ker_eq_centralizer H).trans hcentralizer
+    (ker_conjNormal H).trans hcentralizer
   obtain ⟨normalRank, hnormalCard⟩ := (htwo.to_subgroup H).exists_card_eq
   by_cases hsmall : normalRank ≤ 2
   · have hautomorphismCard : Nat.card (MulAut H) ≤ 2 := by

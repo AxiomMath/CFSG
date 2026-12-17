@@ -36,27 +36,9 @@ theorem centralizer_le_normalizer_oddCent (S : Subgroup G) :
     rw [show (u : G) = c * w * c⁻¹ from hu']
     group
 
-theorem centralizer_map_equiv (φ : G ≃* G) (S : Subgroup G) :
-    centralizer ((S.map φ.toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (S : Set G)).map φ.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro s hs
-    have h := mem_centralizer_iff.mp hy (φ s) ⟨s, hs, rfl⟩
-    apply φ.injective
-    simpa using h
-  · rintro ⟨c, hc, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    change φ s * φ c = φ c * φ s
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.mp hc s hs]
-
 theorem oddCent_map (φ : G ≃* G) (S : Subgroup G) :
     oddCent (S.map φ.toMonoidHom) = (oddCent S).map φ.toMonoidHom := by
-  have hC := centralizer_map_equiv φ S
+  have hC := CGT.PushingUpLit.Nine.centralizer_map_equiv φ S
   let e : centralizer (S : Set G) ≃* centralizer ((S.map φ.toMonoidHom : Subgroup G) : Set G) :=
     (φ.subgroupMap _).trans (MulEquiv.subgroupCongr hC.symm)
   have he := pPrimeCore_map_iso 2 e

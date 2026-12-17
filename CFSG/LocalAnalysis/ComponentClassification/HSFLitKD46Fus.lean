@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46TE
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,10 +21,10 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t 
   {C : A.CaseKD} (S : KDBase A C)
 
 theorem normalizer_T_le : normalizer (A.T : Set X) ≤ normalizer (S.TE : Set X) := fun _ hw =>
-  mem_normalizer_TE_of_conj_le S fun a ha => (mem_normalizer_iff.mp hw a).mp (TE_le_T S ha)
+  mem_normalizer_TE_of_conj_le S fun a ha => (mem_normalizer_iff.mp hw a).mp (KD8ab.TE_le_T S ha)
 
 theorem T_le_normalizer_TE : A.T ≤ normalizer (S.TE : Set X) := fun _ hg =>
-  mem_normalizer_of_conj_mem fun _ ha => conj_mem_TE S hg ha
+  mem_normalizer_of_forall fun _ ha => conj_mem_TE S hg ha
 
 theorem x_mem_TE : S.x ∈ S.TE := by
   rw [mem_TE_iff]
@@ -70,7 +71,7 @@ theorem sq_of_mem_TE {g : X} (hg : g ∈ S.TE) : g ^ 2 = 1 ∨ g ^ 2 = S.z := by
   have hw : Commute r (t ^ a * C.k ^ e) := hrt.mul_right hrk
   have hw2 : (t ^ a * C.k ^ e) ^ 2 = 1 := by
     rw [htk.mul_pow, ← pow_mul, ← pow_mul, mul_comm a 2, mul_comm e 2, pow_mul, pow_mul,
-      t_sq' (A := A), show C.k ^ 2 = 1 from k_sq S, one_pow, one_pow, mul_one]
+      L2K.t_sq (A := A), show C.k ^ 2 = 1 from k_sq S, one_pow, one_pow, mul_one]
   have h1 : (r * t ^ a * C.k ^ e) ^ 2 = r ^ 2 := by rw [mul_assoc, hw.mul_pow, hw2, mul_one]
   rw [h1]
   rcases sq_mem_R8 (ψX_mem_R8 hr) with h | h
@@ -83,7 +84,7 @@ theorem conj_z_of_mem_normalizer {n : X} (hn : n ∈ normalizer (S.TE : Set X)) 
   have e : n * S.z * n⁻¹ = (n * S.x * n⁻¹) ^ 2 := by rw [conj_pow]; rfl
   rcases sq_of_mem_TE S hx with h | h
   · exfalso
-    apply z_ne_one S
+    apply KD7.z_ne_one S
     calc S.z = n⁻¹ * (n * S.z * n⁻¹) * n := by group
       _ = 1 := by rw [e, h]; group
   · rw [e, h]
@@ -92,7 +93,7 @@ theorem exists_normalizer_conj_eq {b : X} (hb : b ∈ S.B) (hconj : ConjTo t b) 
     ∃ n ∈ normalizer (S.TE : Set X), n * t * n⁻¹ = b := by
   obtain ⟨g, rfl⟩ := hconj
   set P : Subgroup X := S.TE.map (MulAut.conj g⁻¹).toMonoidHom with hP
-  have hPp : IsPGroup 2 P := (A.isPGroup_T.to_le (TE_le_T S)).map _
+  have hPp : IsPGroup 2 P := (A.isPGroup_T.to_le (KD8ab.TE_le_T S)).map _
   have hPC : P ≤ centralizer ({t} : Set X) := by
     rintro _ ⟨a, ha, rfl⟩
     rw [mem_centralizer_singleton_iff]
@@ -145,7 +146,7 @@ theorem exists_normalizer_E_conj_eq {yi : X} (hyi : yi = S.y ∨ yi = S.x * S.y)
     rintro _ ⟨a, ha, rfl⟩
     have : c * (g⁻¹ * a * g⁻¹⁻¹) * c⁻¹ ∈ A.T := hcT ⟨_, ⟨a, ha, rfl⟩, rfl⟩
     simpa [hm, mul_assoc] using this
-  have hcases := eq_E_of_card S hmap (elem_map (elem_E S hyiR hyi2) m)
+  have hcases := eq_E_of_card S hmap (ElemAbelianTwo.map_conj (elem_E S hyiR hyi2) m)
     (by rw [card_map_of_injective (MulAut.conj m).injective, card_E S hyiR hyi2 hyiB])
   have hmem : ∀ {E' : Subgroup X}, (S.E yi).map (MulAut.conj m).toMonoidHom = E' →
       ∀ a ∈ S.E yi, m * a * m⁻¹ ∈ E' := by
@@ -170,9 +171,9 @@ theorem exists_normalizer_E_conj_eq {yi : X} (hyi : yi = S.y ∨ yi = S.x * S.y)
     · exact Or.inr fun a ha => (hd).1 (hmem h a ha)
     · exact Or.inl (hmem h)
   rcases hfin with h | h
-  · refine ⟨m⁻¹, inv_mem (mem_normalizer_of_conj_mem h), ?_⟩
+  · refine ⟨m⁻¹, inv_mem (mem_normalizer_of_forall h), ?_⟩
     rw [inv_inv, hmt]
-  · have hN : S.d * m ∈ normalizer (S.E yi : Set X) := mem_normalizer_of_conj_mem fun a ha => by
+  · have hN : S.d * m ∈ normalizer (S.E yi : Set X) := mem_normalizer_of_forall fun a ha => by
       have := h a ha
       simpa [mul_assoc] using this
     refine ⟨(S.d * m)⁻¹, inv_mem hN, ?_⟩
@@ -190,7 +191,7 @@ theorem eq_TE_of_le {yi : X} (hyi : yi = S.y ∨ yi = S.x * S.y) {Q : Subgroup X
   have hmap : (S.E yi).map (MulAut.conj c).toMonoidHom ≤ A.T := fun a ha => by
     obtain ⟨b, hb, rfl⟩ := ha
     exact hcT ⟨b, hEQ hb, rfl⟩
-  have hcases := eq_E_of_card S hmap (elem_map (elem_E S hyiR hyi2) c)
+  have hcases := eq_E_of_card S hmap (ElemAbelianTwo.map_conj (elem_E S hyiR hyi2) c)
     (by rw [card_map_of_injective (MulAut.conj c).injective, card_E S hyiR hyi2 hyiB])
   have hle : Q.map (MulAut.conj c).toMonoidHom ≤ S.TE := by
     rintro _ ⟨q, hq, rfl⟩
@@ -199,7 +200,7 @@ theorem eq_TE_of_le {yi : X} (hyi : yi = S.y ∨ yi = S.x * S.y) {Q : Subgroup X
     have hN : ∀ {E' : Subgroup X}, (S.E yi).map (MulAut.conj c).toMonoidHom = E' →
         c * q * c⁻¹ ∈ normalizer (E' : Set X) := by
       intro E' hE'
-      refine mem_normalizer_of_conj_mem fun a ha => ?_
+      refine mem_normalizer_of_forall fun a ha => ?_
       rw [← hE'] at ha ⊢
       obtain ⟨b, hb, rfl⟩ := ha
       refine ⟨q * b * q⁻¹, (mem_normalizer_iff.mp hqN b).mp hb, ?_⟩
@@ -228,9 +229,9 @@ theorem card_TE_eq_two_pow {yi : X} (hyi : yi = S.y ∨ yi = S.x * S.y) :
         Subgroup X)).factorization 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := normalizer (S.E yi : Set X) ⊓ centralizer ({t} : Set X) with hN
-  have hTN : S.TE ≤ N := le_inf (TE_le_normalizer_E S hyi) ((TE_le_T S).trans A.T_le_centralizer)
+  have hTN : S.TE ≤ N := le_inf (TE_le_normalizer_E S hyi) ((KD8ab.TE_le_T S).trans A.T_le_centralizer)
   have hTp : IsPGroup 2 (S.TE.subgroupOf N) :=
-    (A.isPGroup_T.to_le (TE_le_T S)).comap_of_injective _ (subtype_injective _)
+    (A.isPGroup_T.to_le (KD8ab.TE_le_T S)).comap_of_injective _ (subtype_injective _)
   obtain ⟨P, hP⟩ := hTp.exists_le_sylow
   set Q : Subgroup X := (P : Subgroup N).map N.subtype with hQ
   have hQp : IsPGroup 2 Q := P.isPGroup.map _

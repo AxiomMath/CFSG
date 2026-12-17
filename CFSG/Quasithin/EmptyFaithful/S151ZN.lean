@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151ZM
 public import CFSG.Quasithin.EmptyFaithful.S151ZB
 public import CFSG.Quasithin.EmptyFaithful.S151ZK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,15 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin.FLc
 open scoped commutatorElement
 
 variable {A : Type} [Group A]
-
-theorem zn_le_normalizer {P K : Subgroup A} (h : ∀ p ∈ P, ∀ y ∈ K, p * y * p⁻¹ ∈ K) :
-    P ≤ Subgroup.normalizer (K : Set A) := by
-  intro p hp
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h p hp y hy, fun hy => ?_⟩
-  have := h p⁻¹ (P.inv_mem hp) _ hy
-  simpa [mul_assoc] using this
 
 theorem zn_mem_pCoreOf {L : Subgroup A} {z : A} :
     z ∈ pCoreOf 2 L ↔ ∃ hz : z ∈ L, (⟨z, hz⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by
@@ -89,7 +83,7 @@ theorem parBig_of_cut [Finite A] {L B P : Subgroup A} {n : ℕ} (D : SurjBorel n
     rw [h2, h1]
     rfl
   have hThatO : That ≤ pCoreOf 2 P :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hThatP (zn_le_normalizer hThat_conj)
+    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hThatP (CFSG.le_normalizer_of_conj hThat_conj)
       hThat_p
   intro x hxP hx3 hle
   have hxL : x ∈ L := hPL hxP
@@ -123,6 +117,6 @@ theorem parBig_of_cut [Finite A] {L B P : Subgroup A} {n : ℕ} (D : SurjBorel n
     calc D.e x₀ = (D.e x₀ * D.e x₀) * D.e x₀ := by rw [hsq, one_mul]
       _ = 1 := hx₀3
   have hxO : x ∈ pCoreOf 2 L := zn_mem_pCoreOf.mpr ⟨hxL, by rw [← hker]; exact hone⟩
-  exact zb_not_mem_of_orderOf_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hxO hx3
+  exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hxO hx3
 
 end CFSG.Quasithin

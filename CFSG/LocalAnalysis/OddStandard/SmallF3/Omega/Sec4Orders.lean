@@ -218,3 +218,60 @@ theorem ctrQ_cases_of_inFStar [Finite G] {Y : Subgroup G} (h : InFStar Y) :
     · right; right; right; right; right; right; right; right; right; exact ⟨h, ctrQ_of_u33 hY h⟩
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open CFSG.Blueprint
+variable {G : Type} [Group G]
+
+public theorem inF_of_ctrQ_dvd_of_inFStar [Finite G] {K : Subgroup G} (hK : InFStar K)
+    (hq : IsQuasisimple K) (hdvd : 25920 ∣ ctrQ K) : InF K := by
+  rcases ctrQ_cases_of_inFStar hK with
+    ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ |
+      ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩
+  · exact ⟨hq, Or.inl (Or.inl h)⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inl h))⟩
+  · rcases h with h | h
+    · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inl h)))⟩
+    · exact ⟨hq, Or.inr h⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inl h))))⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))⟩
+  · rw [hc] at hdvd
+    exact absurd hdvd (by decide +kernel)
+  · rw [hc] at hdvd
+    exact absurd hdvd (by decide +kernel)
+  · rw [hc] at hdvd
+    exact absurd hdvd (by decide +kernel)
+  · rw [hc] at hdvd
+    exact absurd hdvd (by decide +kernel)
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open CFSG.Blueprint
+variable {G : Type} [Group G]
+
+public theorem inF_of_inFStar_of_ctrQ_gt [Finite G] {Y : Subgroup G} (hY : InFStar Y)
+    (hgt : 265680 < ctrQ Y) : InF Y := by
+  have hq : IsQuasisimple Y := isQuasisimple_of_inFStar hY
+  rcases ctrQ_cases_of_inFStar hY with
+    ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ |
+      ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩
+  · exact ⟨hq, Or.inl (Or.inl h)⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inl h))⟩
+  · rcases h with h | h
+    · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inl h)))⟩
+    · exact ⟨hq, Or.inr h⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inl h))))⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))⟩
+  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))⟩
+  · rw [hc] at hgt; exact absurd hgt (by norm_num)
+  · rw [hc] at hgt; exact absurd hgt (by norm_num)
+  · rw [hc] at hgt; exact absurd hgt (by norm_num)
+  · rw [hc] at hgt; exact absurd hgt (by norm_num)
+
+end CFSG.OddStandard.SmallF3.Omega

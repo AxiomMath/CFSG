@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,36 +10,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.ComponentClassification CFSG.RankThreeCoreUniqueness
 
 variable {G : Type} [Group G]
-
-private theorem map_conj_eq_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    X.map (MulAut.conj g).toMonoidHom = X := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) y).mp hy
-      simpa using this
-    · simp [MulAut.conj_apply, mul_assoc]
-
-private theorem mem_normalizer_of_map_conj_le {S : Subgroup G} {g : G}
-    (h₁ : S.map (MulAut.conj g).toMonoidHom ≤ S)
-    (h₂ : S.map (MulAut.conj g⁻¹).toMonoidHom ≤ S) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h₁ (Subgroup.mem_map_of_mem _ hx)
-  · intro hx
-    have := h₂ (Subgroup.mem_map_of_mem _ hx)
-    simpa [MulAut.conj_apply, mul_assoc] using this
-
-theorem oUpperTwo_le_self (X : Subgroup G) : AS76b.oUpperTwo X ≤ X :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
 
 private theorem map_oUpperTwo_le {G' : Type*} [Group G'] (f : G →* G') (X : Subgroup G) :
     (AS76b.oUpperTwo X).map f ≤ AS76b.oUpperTwo (X.map f) := by
@@ -120,14 +91,10 @@ private theorem cube_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* 
   rw [map_pow, map_one]
   exact h _ h1
 
-private theorem barM_self_eq_top (M : Subgroup G) : barM M M = ⊤ := by
-  unfold barM
-  rw [Subgroup.subgroupOf_self, Subgroup.map_top, QuotientGroup.range_mk']
-
 private theorem isQuasisimple_of_isTwoPrimeComponent_self {M : Subgroup G}
     (h : IsTwoPrimeComponent M M) : Open.IsQuasisimple (↥M ⧸ CFSG.pCore 2 ↥M) := by
   have h1 := h.component.2.2
-  rw [barM_self_eq_top] at h1
+  rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top] at h1
   exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm h1
 
 private theorem isTwoPrimeComponent_self_of {M : Subgroup G} (hp : ⁅M, M⁆ = M)
@@ -136,7 +103,7 @@ private theorem isTwoPrimeComponent_self_of {M : Subgroup G} (hp : ⁅M, M⁆ = 
   subnormal := .refl M
   perfect := hp
   component := by
-    rw [barM_self_eq_top]
+    rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top]
     exact ⟨le_rfl, .refl _, Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hq⟩
 
 private theorem nonempty_quotEquiv_map_conj (g : G) (I : Subgroup G) :
@@ -145,15 +112,10 @@ private theorem nonempty_quotEquiv_map_conj (g : G) (I : Subgroup G) :
         CFSG.pCore 2 ↥(I.map (MulAut.conj g).toMonoidHom))) :=
   ⟨QuotientGroup.congr _ _ ((MulAut.conj g).subgroupMap I) (CFSG.pCore_map_iso 2 _)⟩
 
-private theorem pCoreOf_map_conj (p : ℕ) (Y : Subgroup G) (g : G) :
-    pCoreOf p (Y.map (MulAut.conj g).toMonoidHom) =
-      (pCoreOf p Y).map (MulAut.conj g).toMonoidHom :=
-  LieType.BorelTits.pCoreOf_map_mulEquiv p (MulAut.conj g) Y
-
 theorem IsCZeroMember.map_conj {X I : Subgroup G} (h : IsCZeroMember X I) {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     IsCZeroMember X (I.map (MulAut.conj g).toMonoidHom) := by
-  have hX : X.map (MulAut.conj g).toMonoidHom = X := map_conj_eq_of_mem_normalizer hg
+  have hX : X.map (MulAut.conj g).toMonoidHom = X := map_conj_eq_self hg
   refine ⟨?_, ?_, ?_⟩
   · calc I.map (MulAut.conj g).toMonoidHom ≤ X.map (MulAut.conj g).toMonoidHom :=
           Subgroup.map_mono h.le
@@ -168,9 +130,9 @@ theorem IsCZeroMember.map_conj {X I : Subgroup G} (h : IsCZeroMember X I) {g : G
           (isQuasisimple_of_isTwoPrimeComponent_self ha)
     · refine Or.inr ⟨?_, IsSymThreeOrSUThreeTwo.of_mulEquiv ε hq⟩
       calc pCoreOf 2 (I.map (MulAut.conj g).toMonoidHom)
-          = (pCoreOf 2 I).map (MulAut.conj g).toMonoidHom := pCoreOf_map_conj 2 I g
+          = (pCoreOf 2 I).map (MulAut.conj g).toMonoidHom := StandardType.pCoreOf_map_conj 2 I g
         _ = (pCoreOf 2 X).map (MulAut.conj g).toMonoidHom := by rw [hp]
-        _ = pCoreOf 2 (X.map (MulAut.conj g).toMonoidHom) := (pCoreOf_map_conj 2 X g).symm
+        _ = pCoreOf 2 (X.map (MulAut.conj g).toMonoidHom) := (StandardType.pCoreOf_map_conj 2 X g).symm
         _ = pCoreOf 2 X := by rw [hX]
 
 private theorem map_conj_iSup_cZero_le {Y : Subgroup G} (F : Subgroup G → Subgroup G)
@@ -189,7 +151,7 @@ private theorem normalizer_le_normalizer_iSup_cZero {Y : Subgroup G}
       (F I).map (MulAut.conj g).toMonoidHom = F (I.map (MulAut.conj g).toMonoidHom)) :
     Subgroup.normalizer (Y : Set G) ≤
       Subgroup.normalizer ((⨆ I ∈ cZero Y, F I : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_of_map_conj_le (map_conj_iSup_cZero_le F hF hg)
+  fun _ hg => LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le (map_conj_iSup_cZero_le F hF hg)
     (map_conj_iSup_cZero_le F hF (Subgroup.inv_mem _ hg))
 
 theorem le_normalizer_jZero (H L : Subgroup G) :

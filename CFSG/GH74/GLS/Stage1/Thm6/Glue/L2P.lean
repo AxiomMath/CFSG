@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Glue.Dihedral
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.IP
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Setting
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,14 +16,6 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.Sec12
 
 variable {G : Type} [Group G] {x : G} {Kb : Subgroup (CentralizerBar x)} [Kb.Normal]
   {F : Type} [Field F] [Finite F] {e : ↥Kb ≃* IVK.L2 F} {N : IVK.L2Notation e} {T : Subgroup G}
-
-theorem ip_P_closed (x : G) (Kb : Subgroup (CentralizerBar x)) [Kb.Normal] (T : Subgroup G) :
-    IP_P_closed x T (Pg x Kb T) := by
-  intro c hc v hv hcv
-  have hvC : v ∈ Cx x := ((mem_Kg x Kb).1 hv.2).1
-  refine ⟨hcv, (mem_Kg x Kb).2 ⟨mul_mem (mul_mem hc hvC) (inv_mem hc), ?_⟩⟩
-  rw [pr_mul x (mul_mem hc hvC) (inv_mem hc), pr_mul x hc hvC, pr_inv x hc]
-  exact (inferInstance : Kb.Normal).conj_mem _ ((mem_Kg x Kb).1 hv.2).2 _
 
 theorem isDihedralTwoGroup_equiv {Y : Type} [Group Y] {n : ℕ} (h : IVK.IsDihedralTwoGroup Y n) :
     ∃ m : ℕ, 1 ≤ m ∧ n = m + 1 ∧ Nonempty (Y ≃* DihedralGroup (2 ^ m)) := by
@@ -87,10 +80,6 @@ theorem isEA_subgroupOf {H V : Subgroup G} (hV : IsElemAb2 V) : Dihedral.IsEA (V
   have ha' : (a : G) ∈ V := ha
   refine ⟨Subtype.ext ((hV _ ha').1), fun b hb => Subtype.ext ((hV _ ha').2 _ hb)⟩
 
-omit [Finite G] in
-theorem card_subgroupOf {H V : Subgroup G} (hVH : V ≤ H) : Nat.card (V.subgroupOf H) = Nat.card V :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVH).toEquiv
-
 theorem ip_P_four (h : SitFacts x Kb e N T) (h12c : IVK.IVK_1_2c) : IP_P_four (Pg x Kb T) := by
   obtain ⟨m, hm, ⟨eP⟩⟩ := Pg_dihedral h h12c
   have hk : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
@@ -108,7 +97,7 @@ theorem ip_z_V (h : SitFacts x Kb e N T) (h12c : IVK.IVK_1_2c) {z : G} (hz : HZ 
   have hzP : z ∈ Pg x Kb T := hz.z_mem_P
   let z' : ↥(Pg x Kb T) := ⟨z, hzP⟩
   have hmem := Dihedral.central_mem_four_of_equiv eP hk
-    (isEA_subgroupOf (H := Pg x Kb T) hV.1) (by rw [card_subgroupOf hVP]; exact hV.2)
+    (isEA_subgroupOf (H := Pg x Kb T) hV.1) (by rw [toAConfig_aux_card hVP]; exact hV.2)
     (z := z') (Subtype.ext hz.z_sq) (fun h1 => hz.z_ne_one (congrArg Subtype.val h1))
     (fun y => Subtype.ext (hz.z_central _ y.2.1))
   exact hmem

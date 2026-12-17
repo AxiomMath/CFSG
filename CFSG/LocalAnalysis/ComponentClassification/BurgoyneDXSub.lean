@@ -45,7 +45,7 @@ theorem generalizedFitting_subgroupOf {X' : Subgroup X}
       intro y hy
       have := mem_centralizer_iff.mp hx ⟨y, hle hy⟩ (mem_subgroupOf.mpr hy)
       exact congrArg Subtype.val this
-    rw [centralizer_generalizedFitting_eq_bot hsimple hnab] at hx'
+    rw [GrSLit.GoldB1.centralizer_fStar_eq_bot hsimple hnab] at hx'
     exact (mem_bot).mp hx'
 
 @[expose] def socleSubEquiv {X' : Subgroup X} (hle : GeneralizedFitting.subgroup X ≤ X') :

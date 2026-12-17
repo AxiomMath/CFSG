@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IL32Parab
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IKFact
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank621Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,7 +25,7 @@ theorem L32Data.b_mem_H (h : L32Data M B H S K z b f) : b ∈ H := h.B_le h.b_me
 theorem L32Data.B_eq (h : L32Data M B H S K z b f) : B = zpowers z ⊔ zpowers b := by
   have hle : zpowers z ⊔ zpowers b ≤ B := sup_le (zpowers_le.2 h.z_mem_B) (zpowers_le.2 h.b_mem)
   have hlt : zpowers z < zpowers z ⊔ zpowers b :=
-    lt_of_le_of_ne le_sup_left fun he => h.b_not_mem (he ▸ mem_sup_right (mem_zpowers b))
+    lt_of_le_of_ne le_sup_left fun he => h.b_not_mem (he ▸ Subgroup.mem_sup_right (mem_zpowers b))
   have h3 : Nat.card (zpowers z) = 3 := by rw [Nat.card_zpowers, h.z_order]
   have hd : Nat.card ↥(zpowers z ⊔ zpowers b) ∣ 9 := h.B_card ▸ card_dvd_of_le hle
   have hd3 : 3 ∣ Nat.card ↥(zpowers z ⊔ zpowers b) := h3 ▸ card_dvd_of_le le_sup_left
@@ -42,7 +44,7 @@ theorem L32Data.exists_noncomm (h : L32Data M B H S K z b f) :
   by_contra hcon
   push Not at hcon
   have hbO : b ∈ pCoreOf 2 H := h.charTwo H h.twoLocal ⟨h.b_mem_H,
-    mem_centralizer_iff.2 fun o ho => (hcon o (mem_sup_right ho)).symm⟩
+    mem_centralizer_iff.2 fun o ho => (hcon o (Subgroup.mem_sup_right ho)).symm⟩
   obtain ⟨n, hn⟩ := h.isPGroup_core ⟨b, hbO⟩
   have h1 : b ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -54,7 +56,7 @@ theorem L32Data.exists_noncomm (h : L32Data M B H S K z b f) :
 theorem L32Data.B_le_Xb (h : L32Data M B H S K z b f) :
     B ≤ K ⊔ pCoreOf 2 H ⊔ zpowers b := by
   rw [h.B_eq]
-  exact sup_le (le_sup_of_le_left (zpowers_le.2 (mem_sup_left h.z_mem_K))) le_sup_right
+  exact sup_le (le_sup_of_le_left (zpowers_le.2 (Subgroup.mem_sup_left h.z_mem_K))) le_sup_right
 
 theorem L32Data.isPGroup_B (h : L32Data M B H S K z b f) : IsPGroup 3 B :=
   IsPGroup.of_card (n := 2) (by rw [h.B_card]; norm_num)
@@ -65,7 +67,7 @@ theorem L32Data.not_dvd_index_B (h : L32Data M B H S K z b f) :
   set Y := X ⊔ zpowers b
   have hYN : Y ≤ normalizer (X : Set G) := sup_le le_normalizer (zpowers_le.2 h.b_mem_normalizer_X)
   have hr : X.relIndex (zpowers b) = X.relIndex Y :=
-    relIndex_eq_of_sup le_sup_right le_rfl le_sup_left hYN (by rw [sup_comm])
+    ks_relIndex_eq le_sup_right le_rfl le_sup_left hYN (by rw [sup_comm])
   have hr3 : X.relIndex Y ∣ 3 := by
     have := relIndex_mul_card X (zpowers b)
     rw [Nat.card_zpowers, orderOf_eq_prime (hp := ⟨Nat.prime_three⟩) h.b_pow h.b_ne_one] at this
@@ -107,18 +109,7 @@ theorem L32Data.isPGroup_zpowers (h : L32Data M B H S K z b f) : IsPGroup 3 (zpo
 
 theorem L32Data.z_mem_P (h : L32Data M B H S K z b f) :
     z ∈ (K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G) :=
-  ⟨mem_sup_left h.z_mem_K, h.B_le_normalizer_S h.z_mem_B⟩
-
-theorem arith_three {a c i : ℕ} (h7 : a * 7 = 2 ^ c * 168) (h3 : 3 * i = a) : ¬ 3 ∣ i := by
-  have hi : i = 2 ^ c * 8 := by
-    generalize 2 ^ c = t at h7
-    omega
-  rw [hi]
-  intro hd
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 hd with hd | hd
-  · have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd
-    omega
-  · omega
+  ⟨Subgroup.mem_sup_left h.z_mem_K, h.B_le_normalizer_S h.z_mem_B⟩
 
 theorem L32Data.not_dvd_index_z (h : L32Data M B H S K z b f) :
     ¬ 3 ∣ ((zpowers z).subgroupOf ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G))).index := by
@@ -173,7 +164,7 @@ theorem L32Data.k2813 (hK : KFactLemma2813) (h : L32Data M B H S K z b f)
     have hCV : (K ⊔ pCoreOf 2 H) ⊓ centralizer ((omegaCenter S : Subgroup G) : Set G) ≤ M :=
       inf_le_right.trans ((centralizer_le_normalizer _).trans hV)
     have hNQ : (K ⊔ pCoreOf 2 H) ⊓ normalizer (Q₀ : Set G) ≤ M := inf_le_right.trans hQM
-    exact h.K_not_le fun k hk => sup_le hCV hNQ (hX (mem_sup_left hk))
+    exact h.K_not_le fun k hk => sup_le hCV hNQ (hX (Subgroup.mem_sup_left hk))
   have key := hK G (K ⊔ pCoreOf 2 H) K R ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G)) b
     h.charTwo_X le_sup_left (h.X_le_H.trans h.K_normal) h.K_perfect h2 h3 hRX hR2 hRi h5
     inf_le_left h.index_normalizer_eq_seven h7 (zpowers z) (zpowers_le.2 h.z_mem_P)

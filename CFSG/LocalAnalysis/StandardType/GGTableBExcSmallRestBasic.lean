@@ -18,7 +18,7 @@ theorem card_lt_of_nonabelian_isPGroup [Finite G] {p k : ℕ} (hp : p.Prime)
     (hx : x ∈ P) (hy : y ∈ P) (hxy : x * y ≠ y * x) {E : Subgroup G}
     (hE : IsElemAbelian p E) : Nat.card E < p ^ k := by
   have := Fact.mk hp
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hE)
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hdvd : p ^ n ∣ Nat.card G := hn ▸ Subgroup.card_subgroup_dvd_card E
   have hnk : n ≤ k := by
     by_contra h
@@ -56,19 +56,6 @@ theorem card_lt_of_mulEquiv {R : Type*} [Group R] {p k : ℕ}
     {A : Subgroup R} (hA : IsElemAbelian p A) : Nat.card A < p ^ k := by
   have h1 := h (A.map e.toMonoidHom) (TableB.isElemAbelian_map hA _)
   rwa [Subgroup.card_map_of_injective e.injective] at h1
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hz g']
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [hz', map_one])
 
 theorem card_lt_of_subset_inn {R : Type*} [Group R] [Finite R] (hR : Subgroup.center R = ⊥)
     {p k : ℕ} (h : ∀ A : Subgroup R, IsElemAbelian p A → Nat.card A < p ^ k)

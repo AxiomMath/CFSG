@@ -30,7 +30,7 @@ theorem exists_good {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0)
           mQuot (conjSubgroup (fsuVM T L I) g) (conjSubgroup (fsuVM T L I) g ⊓ fsuM T L) := by
   have hV := SecA.isElemAbelian_fsuVM h
   have hV2 : IsPGroup 2 (conjSubgroup (fsuVM T L I) g) :=
-    isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g
+    isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g
   obtain ⟨X, hX, hXC⟩ := exists_not_le_centralizer hD h37 h38 h1029 h ht htn hnc hk
   have hmX := mQuot_inf_le (M := fsuM T L) (conjSubgroup_mono_left g (le_V_of_eq ht hX)) hV2
   by_cases h1 : conjSubgroup X g ⊓ fsuM T L ≤ Subgroup.centralizer (fsuUL T L I : Set G)

@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Background.P3G2Iso
 public import CFSG.Quasithin.EmptyFaithful.Insp9Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -36,8 +37,8 @@ theorem le_ffJ_of_fitting {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v
     obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA.2.1
     have haA : (a : MulAut V) ∈ A := a.2
     have ha2 : (a : MulAut V) ^ 2 = 1 := hA.2.2.1.2 _ haA
-    exact ha1 (Subtype.ext (CFSG.QuasithinUnique.Bridge.TypeList.eq_one_of_commute_of_irr hV
-      (CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hirr) ha2 (hcomm _ haA)))
+    exact ha1 (Subtype.ext (eq_one_of_commute_of_irr hV
+      (B42Ln.irr_of_isIrrSec hirr) ha2 (hcomm _ haA)))
   exact B1Red.K_le_ffJ hLG hA (CFSG.QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hAN hne)
 
 theorem exists_odd_card_mul {L Q F : Type} [Group L] [Finite L] [Group Q] [Group F]

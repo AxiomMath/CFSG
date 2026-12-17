@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.TBfs
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -99,23 +100,6 @@ theorem pt_spec {n cnt r : Nat} {L : Nat → Nat → Nat} {LV : Nat → Nat}
       rw [Raw.Orb.bIf_eq, e, Raw.Orb.bIf_eq, lexLtK_iff.2 hl] at a3
       exact absurd a3 (by decide)
 
-theorem forIn_list_yield {α β : Type} (xs : List α) (init : β) (f : α → β → Id (ForInStep β))
-    (P : Nat → β → Prop)
-    (h : ∀ j (hj : j < xs.length), ∀ b, P j b →
-      ∃ b', f xs[j] b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P xs.length (Id.run (forIn xs init f)) := by
-  induction xs generalizing init P with
-  | nil => simpa using h0
-  | cons x xs ih =>
-    rw [List.forIn_cons]
-    obtain ⟨b', hb, hP⟩ := h 0 (by simp) init h0
-    simp only [List.getElem_cons_zero] at hb
-    rw [hb]
-    have := ih b' (fun j b => P (j + 1) b) (fun j hj b hbj => by
-      obtain ⟨b'', e, p⟩ := h (j + 1) (by simp; omega) b hbj
-      exact ⟨b'', by simpa using e, p⟩) hP
-    simpa using this
-
 theorem forIn_range'_done {β : Type} (n s : Nat) (init : β) (f : Nat → β → Id (ForInStep β))
     (P : Nat → β → Prop) (Q : β → Prop)
     (h : ∀ j < n, ∀ b, P j b → (∃ b', f (s + j) b = pure (ForInStep.yield b') ∧ P (j + 1) b') ∨
@@ -170,9 +154,6 @@ theorem push_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h 
     (a.push x)[i]! = a[i]! := by
   rw [getElem!_pos (a.push x) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
 
-theorem push_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
-
 theorem set!_get {a : Table} {i j : Nat} {v : UInt32} (_hi : i < a.size) (hj : j < a.size) :
     (a.set! i v)[j]! = if i = j then v else a[j]! := by
   rw [Array.set!_eq_setIfInBounds, getElem!_pos _ j (by simp; omega), getElem!_pos a j hj]
@@ -194,8 +175,6 @@ theorem allIn_iff {n : Nat} {p : Nat → Bool} : allIn 0 n p = true ↔ ∀ i < 
     simpa using h ⟨i, hi⟩ (List.mem_finRange _)
   · intro h ⟨i, hi⟩ _
     simpa using h i hi
-
-theorem none32_toNat :(none32 ()).toNat = 4294967295 := rfl
 
 theorem ofNat_ne_none {x : Nat} (hx : x < 4294967295) : UInt32.ofNat x ≠ none32 () := by
   intro e
@@ -348,11 +327,11 @@ theorem inner_step (R : Rep n root cnt r L LV PTS POS PAR LAB TI) {letters : Arr
       · have e : i = s.2.1.size := by omega
         subst e
         have e1 : (s.2.2.1.push (UInt32.ofNat h))[s.2.1.size]! = UInt32.ofNat h := by
-          rw [← hp]; exact push_eq
+          rw [← hp]; exact BfsReplay.push_eq
         have e2 : (s.2.2.2.push (UInt32.ofNat lv[t]!))[s.2.1.size]! = UInt32.ofNat lv[t]! := by
-          rw [← hl]; exact push_eq
+          rw [← hl]; exact BfsReplay.push_eq
         refine ⟨?_, ?_, ?_⟩
-        · rw [push_eq, ← hkm, hPk]
+        · rw [BfsReplay.push_eq, ← hkm, hPk]
         · rw [e1, ← hkm, hpk]
         · rw [e2, ← hkm, hlab, hlvt]
     · rw [set!_get hsn (by omega), Array.size_push]
@@ -561,3 +540,27 @@ theorem tbfsK_sound {n root cnt r : Nat} {L : Nat → Nat → Nat} {LV : Nat →
 end CFSG.KS.TBfs
 
 end
+
+namespace CFSG.KS.HeSub
+open CFSG.KS
+open CFSG.KS.PEnum
+open CFSG.KS.TBfs
+open CFSG.Perm.Native
+open CFSG.Sporadic.Th.Native
+
+public theorem _root_.CertificateChecks.KernelSpor.ONC.rec_pts_ap {n cnt : Nat} {PTS POS PAR LAB : Nat → Nat} {i : Nat} (hi : i < cnt) :
+    ap (tbfsRec n cnt PTS POS PAR LAB).pts i = r32 PTS i := ap_ofFn hi
+
+end CFSG.KS.HeSub
+
+namespace CFSG.KS.HeSub
+open CFSG.KS
+open CFSG.KS.PEnum
+open CFSG.KS.TBfs
+open CFSG.Perm.Native
+open CFSG.Sporadic.Th.Native
+
+public theorem _root_.CertificateChecks.KernelSpor.ONC.rec_pos_ap {n cnt : Nat} {PTS POS PAR LAB : Nat → Nat} {z : Nat} (hz : z < n) :
+    ap (tbfsRec n cnt PTS POS PAR LAB).pos z = r32 POS z := ap_ofFn hz
+
+end CFSG.KS.HeSub

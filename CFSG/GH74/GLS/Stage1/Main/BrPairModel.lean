@@ -91,7 +91,7 @@ theorem model_swap_data {q : ℕ} {z' t' : Gs} {S' E₁ E₂ : Subgroup Gs} (h5 
     have h2 := Nat.card_congr e.toEquiv
     have hcard : Nat.card ↥E₁ = 2 := by
       rw [hinter, Nat.card_zpowers, hz'o]
-    rw [hcard, CFSG.GH74.GLS.Stage1.Main.card_statedSL_two', hqF] at h2
+    rw [hcard, Open.StatedAPI.card_statedSL_two, hqF] at h2
     have h25 : 25 ≤ q ^ 2 := by nlinarith
     have h24 : 24 ≤ q ^ 2 - 1 := by omega
     have : 5 * 24 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul h5 h24

@@ -64,7 +64,7 @@ theorem permOK_invT {T : Table} {g : Perm (Fin Ly0.deg)} (hs : T.size = Ly0.deg)
   have hR := CFSG.KS.Tbl.invT_rep Ly0.deg_lt hT
   unfold Ly0.permOK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨⟨hs, CFSG.KS.Tbl.invT_size _ _⟩, allIn_eq_true.2 fun i _ hi => ?_⟩
+  refine ⟨⟨hs, CFSG.KS.Tbl.invT_size _ _⟩, CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_⟩
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   rw [hT i hi, hR i hi, hR _ (idx_lt g hi), hT _ (idx_lt g⁻¹ hi)]
   exact ⟨⟨⟨idx_lt g hi, idx_lt g⁻¹ hi⟩, idx_inv_idx g i⟩, idx_idx_inv g i⟩

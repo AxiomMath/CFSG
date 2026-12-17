@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TIYPOutGen
 public import CFSG.ClassicalInvolution.Q3.Q3URPat
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,7 +15,6 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models
   CFSG.LieType.BorelTits CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainU
   CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterU4 CFSG.ClassicalGroups.Unitary
 open CFSG.ClassicalInvolution.ModelFacts (modelClauseZero)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (mulEquiv_mem_center_iff)
 open CFSG.Assembly.LowTwoRank (StatedLieAdmissible)
 open CFSG.ClassicalInvolution.Q3 (CompData)
 open scoped commutatorElement
@@ -138,12 +138,12 @@ theorem sqDichotomyC_psu4 (hadm : StatedLieAdmissible .PSU 4 3 1) :
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (φ x) : Su (GaloisField 3 (2 * 1)) 3 1 4 ⧸ _) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
-    exact mulEquiv_mem_center_iff φ x
+    exact mem_center_mulEquiv_iff φ x
   · intro R R' hR hR' hne x x' hxR hx2 hx1 hx'R' hx'2 hx'1 hc σ hσ hσ' hσ4
     have hne' : R.map φ.toMonoidHom ≠ R'.map φ.toMonoidHom := fun h =>
       hne (Subgroup.map_injective φ.injective h)
     have hc' : φ x' * (φ x)⁻¹ ∈ Subgroup.center (Su (GaloisField 3 (2 * 1)) 3 1 4) := by
-      have := (mulEquiv_mem_center_iff φ (x' * x⁻¹)).mpr hc
+      have := (mem_center_mulEquiv_iff φ (x' * x⁻¹)).mpr hc
       rwa [map_mul, map_inv] at this
     exact psu4_autVac3 hK hp2 le_rfl hP3 hcen ((hφ R).mp hR) ((hφ R').mp hR') hne'
       ⟨x, hxR, rfl⟩ (by rw [← map_mul, hx2, map_one])

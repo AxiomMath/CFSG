@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
 import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFIn2
 import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveAmbient
 import CFSG.GroupTheory.InnerCentralizerProjection
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -70,24 +71,6 @@ theorem ggTorusSelfCent_map_descAut {L' R : Type} [Group L'] [Finite L'] [Group 
   obtain ⟨t, rfl⟩ := hψ s
   rw [BstarDesc.descAut_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv,
     hψl₃]
-
-private theorem twE6P_ker_rootMap_le_cent (m : Fin 6) (c : Finset (ExcRaw.Root m)) :
-    LinearMap.ker (ExcRaw.rootMap m c) ≤ ExcRaw.cent m c := by
-  intro v hv
-  simp only [ExcRaw.cent, Submodule.mem_iInf, LinearMap.mem_ker]
-  intro i hi
-  have h := congrFun (LinearMap.mem_ker.mp hv) i
-  simpa [ExcRaw.rootMap, hi] using h
-
-private theorem twE6P_mem_of_pow_three_mem {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    {g : G} (hg : g ∈ Subgroup.centralizer (H : Set G)) (hg3 : g ^ 3 ∈ H)
-    (hC : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G))) : g ∈ H := by
-  have hcop : Nat.Coprime 3 (orderOf g) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 =>
-      hC (h3.trans (Subgroup.orderOf_dvd_natCard _ hg))
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hm]
-  exact H.pow_mem hg3 m
 
 private theorem twE6P_frame
     (hMod : ExcTwE6ModelFrame) (hEq : ModelFrameOfEquivCover)
@@ -165,7 +148,7 @@ private theorem twE6P_frame
       rw [hcomm.mul_pow] at he3
       rw [eq_inv_of_mul_eq_one_right he3]
       exact H.inv_mem (H.pow_mem h.2 3)
-    have hg : (h : G)⁻¹ * e ∈ H := twE6P_mem_of_pow_three_mem hcent hcube hC3
+    have hg : (h : G)⁻¹ * e ∈ H := mem_of_pow_three_mem_of_centralizer hcent hcube hC3
     have : (e : G) = h * ((h : G)⁻¹ * e) := by group
     rw [this]
     exact H.mul_mem h.2 hg
@@ -304,8 +287,8 @@ theorem excTwE6Placement_of_pieces
   rcases twE6P_frame hMod hEq hEN hperf hEab hcfg.2.1.2.2.2 hC3 (not_three_dvd_card_center_ggG0 hS)
       (hRank hS hInn) hK hσ ψ hψ hker hφ with hmf | hmf
   · obtain ⟨mf⟩ := hmf
-    exact Or.inl ⟨Realization.ofModelFrame mf hInn fun c _ => twE6P_ker_rootMap_le_cent 2 c⟩
+    exact Or.inl ⟨Realization.ofModelFrame mf hInn fun c _ => ker_rootMap_le_cent 2 c⟩
   · obtain ⟨mf⟩ := hmf
-    exact Or.inr ⟨Realization.ofModelFrame mf hInn fun c _ => twE6P_ker_rootMap_le_cent 3 c⟩
+    exact Or.inr ⟨Realization.ofModelFrame mf hInn fun c _ => ker_rootMap_le_cent 3 c⟩
 
 end CFSG.StandardType.GGQ2Frame.ExcPlacement

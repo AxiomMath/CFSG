@@ -25,31 +25,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12
 open CFSG.ClassicalInvolution.Asc77.Thompson CFSG.ClassicalInvolution.Uniform
 open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 
-theorem isUniqueInvolution_conjSub {X : Type*} [Group X] {J : Subgroup X} {a : X}
-    (h : IsUniqueInvolution J a) (c : X) : IsUniqueInvolution (conjSub c J) (c * a * c⁻¹) where
-  mem := conj_mem_conjSub h.mem
-  ne_one := by
-    intro h1
-    apply h.ne_one
-    calc a = c⁻¹ * (c * a * c⁻¹) * c := by group
-      _ = 1 := by rw [h1]; group
-  sq := by
-    calc c * a * c⁻¹ * (c * a * c⁻¹) = c * (a * a) * c⁻¹ := by group
-      _ = 1 := by rw [h.sq]; group
-  unique := by
-    intro y hy hyy
-    rw [mem_conjSub_iff] at hy
-    have h2 : (c⁻¹ * y * c) * (c⁻¹ * y * c) = 1 := by
-      calc (c⁻¹ * y * c) * (c⁻¹ * y * c) = c⁻¹ * (y * y) * c := by group
-        _ = 1 := by rw [hyy]; group
-    rcases h.unique _ hy h2 with h1 | h1
-    · left
-      calc y = c * (c⁻¹ * y * c) * c⁻¹ := by group
-        _ = 1 := by rw [h1]; group
-    · right
-      calc y = c * (c⁻¹ * y * c) * c⁻¹ := by group
-        _ = c * a * c⁻¹ := by rw [h1]
-
 theorem map_conjSub {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') (c : X) (J : Subgroup X) :
     (conjSub c J).map e.toMonoidHom = conjSub (e c) (J.map e.toMonoidHom) := by
   ext x
@@ -223,7 +198,7 @@ theorem twinSet_ncard_le {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : S
     (twinSet Ω[R] J).ncard ≤ 4 := by
   have hStd := H.ex.1
   have hd := hStd.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨g₁, hg₁⟩ := hJ
   obtain ⟨g₂, hg₂⟩ := hd.mem
   have hg₁' : conjSub g₁ (tightCore R) = J := hg₁
@@ -233,9 +208,9 @@ theorem twinSet_ncard_le {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : S
   have hsub : twinSet Ω[R] (conjSub g K) ⊆ conjSub g '' ({K, K', K₃, K₄} : Set (Subgroup Y)) := by
     rintro X ⟨hXΩ, z, hzJ, hzX⟩
     refine ⟨conjSub g⁻¹ X, ?_, conjSub_conjSub_inv g X⟩
-    have h1 := isUniqueInvolution_conjSub hzJ g⁻¹
+    have h1 := IsUniqueInvolution.conj hzJ g⁻¹
     rw [conjSub_inv_conjSub] at h1
-    have h2 := isUniqueInvolution_conjSub hzX g⁻¹
+    have h2 := IsUniqueInvolution.conj hzX g⁻¹
     have hmem : conjSub g⁻¹ X ∈ twinSet Ω[R] K := ⟨hinv g⁻¹ X hXΩ, _, h1, h2⟩
     rcases twinSet_four hStd H.ex.2.1 _ hmem with h | h | h | h <;> simp [h]
   calc (twinSet Ω[R] (conjSub g K)).ncard
@@ -257,14 +232,14 @@ theorem smallQ8_of_member {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : 
   have hC := CoreData.of_S hStd.perp.core
   have hΩ : HypOmegaGen Ω[R] := hC.hyp
   have h2g : ∀ J ∈ Ω[R], IsPGroup 2 ↥J := H.ex.2.2.2.1
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   refine smallQ8_subgroupOf hJH (members_q8_of_isPGroup hStd.perp h2g J hJ) ha
     (TC.Thin.le_pCoreOf_centralizer hΩ h2g hJ ha) (T := twinSet Ω[R] J) ?_ (twinSet_ncard_le H hJ)
   intro c hc
   have hca : c * a * c⁻¹ = a := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hc
     rw [hc, mul_inv_cancel_right]
-  have h1 := isUniqueInvolution_conjSub ha c
+  have h1 := IsUniqueInvolution.conj ha c
   rw [hca] at h1
   exact ⟨hinv c J hJ, a, ha, h1⟩
 
@@ -274,7 +249,7 @@ theorem v3AE6OmegaHB_of (hQ8 : AE6ModelQ8) : V3AE6OmegaHB n := by
   have hd := hStd.datum
   have hC := CoreData.of_S hStd.perp.core
   have hΩ : HypOmegaGen Ω[R] := hC.hyp
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   set Hε := Subgroup.closure (Set.range ε) with hHε
   have hMH : MGrp Ω[R] W ≤ Hε := le_trans le_sup_left hI
   have hKM : K ≤ MGrp Ω[R] W := by
@@ -310,7 +285,7 @@ theorem v3AE6OmegaHB_of (hQ8 : AE6ModelQ8) : V3AE6OmegaHB n := by
     simp only [map_mul, map_inv, MulEquiv.symm_apply_apply] at this
     exact congrArg Subtype.val this
   have hJ₀ : conjSub (h₀ : Y)⁻¹ J ∈ twinSet Ω[R] K := by
-    have h1 := isUniqueInvolution_conjSub ha (h₀ : Y)⁻¹
+    have h1 := IsUniqueInvolution.conj ha (h₀ : Y)⁻¹
     have ht : (h₀ : Y)⁻¹ * a * (h₀ : Y)⁻¹⁻¹ = t := by
       rw [← hh₀a]; group
     rw [ht] at h1

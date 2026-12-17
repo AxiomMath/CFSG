@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G25Count
 public import CFSG.Quasithin.Background.G25Seven
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.SL2Mod
 open scoped MatrixGroups Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem card_eq_mul_relIndex_le {A B : Subgroup G} (h : A ≤ B) :
-    Nat.card ↥B = Nat.card ↥A * A.relIndex B := by
-  have h1 := Subgroup.card_mul_index (A.subgroupOf B)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h1
-  exact h1.symm
 
 @[expose] def IsSumOfSL3ModulesVia {F : Type*} [Field F] (r : ℕ) (M Sx N : Subgroup G)
     (θ : ↥M →* SL(3, F)) (φ : ↥Sx →* Multiplicative (Fin r → Fin 3 → F)) : Prop :=

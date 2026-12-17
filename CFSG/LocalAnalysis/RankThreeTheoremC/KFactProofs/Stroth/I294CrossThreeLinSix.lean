@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossT
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeLinBase
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeLinTorus
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,20 +17,6 @@ namespace LinThree
 section FieldFacts
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem three_ne_zero_of_not_dvd_card (h : ¬ 3 ∣ Nat.card K) : (3 : K) ≠ 0 := by
-  intro h0
-  apply h
-  have hfin := Fintype.ofFinite K
-  have hchar : ringChar K ∣ 3 := by
-    have : ((3 : ℕ) : K) = 0 := by exact_mod_cast h0
-    exact (CharP.cast_eq_zero_iff K (ringChar K) 3).1 this
-  have hprime : (ringChar K).Prime := CharP.char_is_prime K (ringChar K)
-  have h33 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_three).1 hchar
-  have hdvd : ringChar K ∣ Fintype.card K :=
-    (CharP.cast_eq_zero_iff K (ringChar K) (Fintype.card K)).1 (Nat.cast_card_eq_zero K)
-  rw [h33] at hdvd
-  rwa [Nat.card_eq_fintype_card]
 
 omit [Finite K] in
 theorem no_root_of_not_dvd_card_sub_one (h3 : (3 : K) ≠ 0) (h : ¬ 3 ∣ Nat.card K - 1) (x : K) :

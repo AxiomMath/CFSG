@@ -77,7 +77,7 @@ theorem exists_two_pow_five_orth_even [CharP K 2] (Φ : QuadForm K (ι → K)) (
     refine Units.ext ?_
     rw [coe_uniMat, Xsum_mulSingle]
     refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hAv, Φ.eichler_apply, hQ, hβ, hβ]
     simp only [oX, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq, zero_smul,
       sub_zero, one_mul]

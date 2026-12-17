@@ -17,12 +17,6 @@ section Matrices
 
 variable {F : Type} [Field F]
 
-theorem sl2c_cayley_hamilton (A : Matrix (Fin 2) (Fin 2) F) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.det_fin_two, Matrix.trace_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-
 theorem sl2c_eq_one_of_sq_eq {A : Matrix (Fin 2) (Fin 2) F}
     (hA : A * A = (2 : F) • A - (1 : Matrix (Fin 2) (Fin 2) F)) {m : ℕ} (hm : (m : F) ≠ 0)
     (h : A ^ m = 1) : A = 1 := by

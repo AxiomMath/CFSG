@@ -18,31 +18,6 @@ theorem map_perfectResidual_le {X Y : Type*} [Group X] [Group Y] (f : X →* Y) 
   refine le_iInf fun n => ?_
   exact (Subgroup.map_mono (iInf_le _ n)).trans (Subgroup.map_derivedSeries_le_derivedSeries f n)
 
-theorem exists_map_conj_eq_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {B B' N : Subgroup G} (hB : CFSG.ABGLocalTools.IsSylowOf p B N)
-    (hB' : CFSG.ABGLocalTools.IsSylowOf p B' N) :
-    ∃ n ∈ N, B' = B.map (MulAut.conj n).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := hB
-  obtain ⟨Q', rfl⟩ := hB'
-  obtain ⟨n, hn⟩ := MulAction.exists_smul_eq N Q Q'
-  refine ⟨n, n.2, ?_⟩
-  rw [← hn]
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    rw [Sylow.coe_subgroup_smul] at hy
-    obtain ⟨z, hz, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hy
-    refine ⟨(z : G), ⟨_, hz, rfl⟩, ?_⟩
-    change (n : G) * (z : G) * (n : G)⁻¹ = ((MulAut.conj n • z : N) : G)
-    rw [MulAut.smul_def, MulAut.conj_apply]
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  · rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    refine ⟨MulAut.conj n • y, ?_, ?_⟩
-    · rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ hy
-    · change ((MulAut.conj n • y : N) : G) = (n : G) * (y : G) * (n : G)⁻¹
-      rw [MulAut.smul_def, MulAut.conj_apply]
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-
 theorem exists_mul_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B N K : Subgroup G} (hB : CFSG.ABGLocalTools.IsSylowOf p B N)
     (hK : K ≤ Subgroup.normalizer (N : Set G)) {k : G} (hk : k ∈ K) :
@@ -55,7 +30,7 @@ theorem exists_mul_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact
     refine CFSG.ABGLocalTools.isSylowOf_of_card hle ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
     exact hB.card_eq
-  obtain ⟨n, hn, hnk⟩ := exists_map_conj_eq_of_isSylowOf hB hB'
+  obtain ⟨n, hn, hnk⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hB hB'
   refine ⟨n, hn, n⁻¹ * k, ?_, by group⟩
   rw [Subgroup.mem_normalizer_iff]
   have key : ∀ b, b ∈ B ↔ k * b * k⁻¹ ∈ B.map (MulAut.conj n).toMonoidHom := by

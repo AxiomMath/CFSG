@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sp6NoEmb.NK
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

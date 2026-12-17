@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerE
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutCard
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Conf
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -16,46 +19,25 @@ section Transport
 
 variable {K₀ K₁ : Type} [Group K₀] [Group K₁] (e : K₀ ≃* K₁)
 
-theorem congr_conj (k : K₀) : MulAut.congr e (MulAut.conj k) = MulAut.conj (e k) := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem map_inn : (Cat8.Inn K₀).map (MulAut.congr e).toMonoidHom = Cat8.Inn K₁ := by
   ext φ
   constructor
   · rintro ⟨_, ⟨k, rfl⟩, rfl⟩
-    exact ⟨e k, (congr_conj e k).symm⟩
+    exact ⟨e k, (congr_conj' e k).symm⟩
   · rintro ⟨k, rfl⟩
     refine ⟨MulAut.conj (e.symm k), ⟨e.symm k, rfl⟩, ?_⟩
     change MulAut.congr e (MulAut.conj (e.symm k)) = _
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj', MulEquiv.apply_symm_apply]
 
 theorem map_innA (α : MulAut K₀) :
     (Cat8.innA K₀ α).map (MulAut.congr e).toMonoidHom = Cat8.innA K₁ (MulAut.congr e α) := by
   rw [Cat8.innA, Subgroup.map_sup, map_inn, MonoidHom.map_zpowers]
   rfl
 
-theorem map_inf_equiv {G H : Type*} [Group G] [Group H] (Φ : G ≃* H) (A B : Subgroup G) :
-    (A ⊓ B).map Φ.toMonoidHom = A.map Φ.toMonoidHom ⊓ B.map Φ.toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map_equiv, Subgroup.mem_inf]
-
-theorem map_centralizer_single {G H : Type*} [Group G] [Group H] (Φ : G ≃* H) (w : G) :
-    (centralizer ({w} : Set G)).map Φ.toMonoidHom = centralizer ({Φ w} : Set H) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : Commute (Φ.symm x) w := h
-    simpa using (h1.map Φ)
-  · intro h
-    have h1 : Commute (Φ (Φ.symm x)) (Φ w) := by simpa using h
-    exact h1.of_map Φ.injective
-
 theorem map_innFix (α : MulAut K₀) :
     (Cat8.innFix K₀ α).map (MulAut.congr e).toMonoidHom =
       Cat8.innFix K₁ (MulAut.congr e α) := by
-  rw [Cat8.innFix, map_inf_equiv, map_inn, map_centralizer_single]
+  rw [Cat8.innFix, map_equiv_inf, map_inn, map_centralizer_singleton_eq]
 
 theorem map_L0 (α : MulAut K₀) :
     (Cat8.L0 K₀ α).map (MulAut.congr e).toMonoidHom = Cat8.L0 K₁ (MulAut.congr e α) := by
@@ -119,14 +101,14 @@ variable [Finite K₀] in
   z := MulAut.congr e c.z
   adm := isAdmQ_congr e c.adm
   Q_le := by
-    rw [← map_innA, ← map_centralizer_single, ← map_inf_equiv]
+    rw [← map_innA, ← map_centralizer_singleton_eq, ← map_equiv_inf]
     exact Subgroup.map_mono c.Q_le
   Q_sylow := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Finite (MulAut K₀) := Finite.of_injective (fun φ : MulAut K₀ => (φ : K₀ → K₀))
       (fun φ ψ h => MulEquiv.ext (congrFun h))
     exact exists_sylow_map (MulAut.congr e) c.Q_le c.Q_sylow
-      (by rw [map_inf_equiv, map_innA, map_centralizer_single])
+      (by rw [map_equiv_inf, map_innA, map_centralizer_singleton_eq])
   g_inn := (mem_inn_congr_iff e c.g).mpr c.g_inn
   g_norm := by
     rw [mem_normalizer_iff]
@@ -144,11 +126,11 @@ variable [Finite K₀] in
     rw [← map_inv, ← map_mul, ← map_mul, ← map_mul, mem_inn_congr_iff]
     exact c.tau_inn
   z_mem := by
-    rw [← map_L0, ← map_inf_equiv]
+    rw [← map_L0, ← map_equiv_inf]
     exact Subgroup.mem_map_of_mem _ c.z_mem
   z_comm := by
     intro w hw
-    rw [← map_L0, ← map_inf_equiv,
+    rw [← map_L0, ← map_equiv_inf,
       Subgroup.mem_map_equiv] at hw
     have h2 := congrArg (MulAut.congr e) (c.z_comm _ hw)
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
@@ -173,7 +155,7 @@ theorem qConfCongr_tau {q : ℕ} (c : Cat8.QConf K₀ q) :
 
 theorem qConfCongr_D {q : ℕ} (c : Cat8.QConf K₀ q) :
     (qConfCongr e c).D = c.D.map (MulAut.congr e).toMonoidHom := by
-  rw [Cat8.QConf.D, Cat8.QConf.D, map_inf_equiv, map_L0]
+  rw [Cat8.QConf.D, Cat8.QConf.D, map_equiv_inf, map_L0]
   rfl
 
 end
@@ -228,7 +210,7 @@ theorem range_conjAut_normal [Finite K] (hodd : ringChar K ≠ 2) :
 theorem ringChar_ne_two_of_card {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [Finite K]
     (hK : Nat.card K = p ^ f) : ringChar K ≠ 2 := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   intro h
   apply h2
   have := ringChar.Nat.cast_ringChar (R := K)
@@ -290,7 +272,7 @@ theorem exists_zpow_ringEquiv (K : Type) [Field K] [Finite K] :
       map_mul' := fun _ _ => rfl }
   have hsurj : Function.Surjective h := by
     intro σ
-    refine ⟨AlgEquiv.ofRingEquiv (f := σ) (fun x => ?_), ?_⟩
+    refine ⟨AlgEquiv.ofCommutes (e := σ) (fun x => ?_), ?_⟩
     · have := RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod p) K))
         (algebraMap (ZMod p) K)
       exact congrArg (fun φ : ZMod p →+* K => φ x) this

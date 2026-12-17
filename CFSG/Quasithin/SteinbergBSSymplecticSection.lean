@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.SteinbergBSSymplecticRoots
 public import CFSG.Quasithin.SteinbergBSFaithfulSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -154,7 +156,7 @@ qrc_original_single_even_symplectic_section_confines_the_whole_image_to_both_cen
       ext y
       simp [MulAut.conj_apply, hG (uElt 1 0 0 0) y]
     have h2 := (uElt_inj ((CFSG.QuasithinUnique.Setup.X7b.conj_injective h1).trans
-      CFSG.QuasithinUnique.Setup.X7b.uElt_zero_eq_one.symm)).1
+      LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm)).1
     exact one_ne_zero h2
   have hCK : centralizer (K : Set (H ⧸ J)) = ⊥ := by
     by_contra hne
@@ -230,7 +232,7 @@ qrc_original_single_even_symplectic_section_confines_the_whole_image_to_both_cen
     have hpos : 0 < Nat.card ↥(V ⊓ Q) := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos ((mul_comm _ _).trans (h1.trans h2.symm))
   have hRE : R ≤ normalizer (E : Set (H ⧸ J)) := by
-    refine le_normalizer_of_forall_conj_mem ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro _ ⟨t, ht, rfl⟩ _ ⟨v, hv, rfl⟩
     refine ⟨t * v * t⁻¹, (mem_normalizer_iff.mp (hTV ht) v).mp hv, ?_⟩
     rw [map_mul, map_mul, map_inv]
@@ -252,7 +254,7 @@ qrc_original_single_even_symplectic_section_confines_the_whole_image_to_both_cen
   have hUθ' : (R.subgroupOf K).map θ'.toMonoidHom = antiUnipotent F := by
     have h1 : θ'.toMonoidHom = (MulAut.conj x⁻¹).toMonoidHom.comp θ.toMonoidHom := rfl
     rw [h1, ← Subgroup.map_map, hx]
-    have h2 := map_conj_inv_map_conj (antiUnipotent F) x⁻¹
+    have h2 := conj_inv_conj (antiUnipotent F) x⁻¹
     rwa [inv_inv] at h2
   set Ψ : H ⧸ J →* MulAut (antiSp F) := (MulAut.congr θ').toMonoidHom.comp ι with hΨdef
   have hΨinj : Function.Injective Ψ := (MulAut.congr θ').injective.comp hιinj
@@ -287,7 +289,7 @@ qrc_original_single_even_symplectic_section_confines_the_whole_image_to_both_cen
     intro E₁ hE₁R hRE₁ hE₁
     have hE₁' : IsElementaryAbelian 2 ↥(E₁.map Ψ) := IsElementaryAbelian.map Ψ
     have hRE₁' : R.map Ψ ≤ normalizer (E₁.map Ψ : Set (MulAut (antiSp F))) := by
-      refine le_normalizer_of_forall_conj_mem ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
       rintro _ ⟨r, hr, rfl⟩ _ ⟨e, he, rfl⟩
       exact ⟨r * e * r⁻¹, (mem_normalizer_iff.1 (hRE₁ hr) e).1 he, by
         rw [map_mul, map_mul, map_inv]⟩
@@ -321,7 +323,7 @@ qrc_original_single_even_symplectic_section_confines_the_whole_image_to_both_cen
     intro s hs
     refine map_eq_of_mem_normalizer_conj CFSG.QuasithinUnique.Setup.X7b.conj_injective ?_
     rw [← hΨE]
-    refine le_normalizer_of_forall_conj_mem (S := R.map Ψ) ?_ (mem_map_of_mem Ψ hs)
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem (X := R.map Ψ) ?_ (mem_map_of_mem Ψ hs)
     rintro _ ⟨r, hr, rfl⟩ _ ⟨e, he, rfl⟩
     exact ⟨r * e * r⁻¹, (mem_normalizer_iff.1 (hRE hr) e).1 he, by
       rw [map_mul, map_mul, map_inv]⟩

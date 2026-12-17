@@ -73,7 +73,7 @@ theorem F10_normalizer_invariance (hPU : GGPumpupInput) {B Bs : Subgroup G} {x z
   let φ : ↥J₁ →* (↥C ⧸ O) := mk.comp (Subgroup.inclusion hJ1C)
   have hperf : commutator ↥J₁ = ⊤ := hJ1q.1
   have hker : φ.ker ≤ Subgroup.center ↥J₁ := by
-    rcases CFSG.HardMathSupport.Solomon.Coordinator.i253_normal_le_center_or_top hJ1q φ.ker
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJ1q φ.ker
       with hcent | htop
     · exact hcent
     · exfalso

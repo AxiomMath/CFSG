@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.H78.Sec4Prop46D
 public import CFSG.Holt.H78.Sec4Prop46A3
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,17 +22,6 @@ variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq �
 namespace KSec
 
 variable {V : Subgroup G} {α β : Ω} (K : KSec V α β)
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem ncard_range_eq_of_iff {T X Y : Type*} (f : T → X) (g : T → Y)
-    (h : ∀ t t', f t = f t' ↔ g t = g t') : (Set.range f).ncard = (Set.range g).ncard := by
-  classical
-  refine Set.ncard_congr (fun x hx => g (Classical.choose hx)) (fun x hx => ⟨_, rfl⟩)
-    (fun x x' hx hx' hxx' => ?_) (fun y ⟨t, ht⟩ => ⟨f t, ⟨t, rfl⟩, ?_⟩)
-  · rw [← Classical.choose_spec hx, ← Classical.choose_spec hx']
-    exact (h _ _).mpr hxx'
-  · rw [← ht]
-    exact (h _ _).mp (Classical.choose_spec (⟨t, rfl⟩ : f t ∈ Set.range f))
 
 theorem ncard_proj_add_two (hS : Sec4Setting G Ω) (hαβ : α ≠ β) (A : CaseAData G Ω α β)
     (hV : IsPGroup 2 V) (hVαβ : V ≤ stabilizer G α ⊓ stabilizer G β)
@@ -177,7 +168,7 @@ theorem ncard_proj_eq_of_mapsDir {α β : Ω} (A : CaseAData G Ω α β) {V : Su
       show A.D.coord (twoPointElt hg • twoPointElt hginv • δ) k = _
       congr 2
       exact Subtype.ext (smul_inv_smul g (δ : Ω))
-  have := KSec.ncard_range_eq_of_iff f f' hff
+  have := ncard_range_eq_of_iff f f' hff
   rw [hf, hf'] at this
   exact this.symm
 
@@ -307,7 +298,7 @@ variable {G : Type} [Group G] {Ω : Type} [MulAction G Ω] {α β : Ω} (A : Cas
 
 theorem coord_coordPerm (m : ∀ k, Equiv.Perm (A.D.Ψc k)) (δ : holtDelta G Ω α β) (k : A.D.ι) :
     A.D.coord (coordPerm A m δ) k = m k (A.D.coord δ k) := by
-  show coordEquiv A ((coordEquiv A).symm _) k = _
+  show coordEquiv A ((coordEquiv A).symm (Equiv.piCongrRight m (coordEquiv A δ))) k = _
   rw [Equiv.apply_symm_apply, Equiv.piCongrRight_apply]
   rfl
 
@@ -638,7 +629,7 @@ theorem eq_empty_of_eS {g : G} (hg : g ∈ H.V) {U : Finset H.A₁.D.ι}
       Equiv.Perm (holtDelta G Ω α H.β₁)) = H.eS U) : U = ∅ := by
   classical
   by_contra hne
-  obtain ⟨k, hk⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨k, hk⟩ := Finset.ne_empty_iff_nonempty.mp hne
   have hgk : MapsDir H.A₁ g k k := by
     intro δ₁ δ₂ δ₁' δ₂' e₁ e₂
     have h1 : δ₁' = H.eS U δ₁ := by rw [← hgU]; exact Subtype.ext e₁

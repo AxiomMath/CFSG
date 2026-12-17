@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S512NS0
 public import CFSG.Quasithin.MS93.S512NCoc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -17,11 +19,6 @@ namespace S512N
 section KerMod
 
 variable {Γ : Type*} [Group Γ] {S : Type} [CommGroup S]
-
-theorem map_mul_mul_inv (φ : MulAut S) (x y : S) :
-    φ (x * y) * (x * y)⁻¹ = φ x * x⁻¹ * (φ y * y⁻¹) := by
-  rw [map_mul, mul_inv_rev]
-  ac_rfl
 
 @[expose] def kerMod (ρ : Γ →* MulAut S) {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) : Subgroup Γ where
   carrier := {g | ∀ s, ρ g s * s⁻¹ ∈ S₀}
@@ -238,7 +235,7 @@ theorem le_kerMod_E (hk : 1 ≤ k) {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) (
     rw [hn.fixV_sup_eq_top hs hk hS₀ hne hmin hcard hθ hker]
     exact Subgroup.mem_top s
   obtain ⟨c, hc, t, ht, rfl⟩ := Subgroup.mem_sup.1 hs'
-  rw [map_mul_mul_inv, hc _ ⟨e, he, rfl⟩, mul_inv_cancel, one_mul]
+  rw [comm_mul, hc _ ⟨e, he, rfl⟩, mul_inv_cancel, one_mul]
   exact S₀.mul_mem (hS₀ e t ht) (S₀.inv_mem ht)
 
 include hn in
@@ -277,9 +274,9 @@ theorem mem_kerMod_of_puTrans (hk : 1 ≤ k) {S₀ : Subgroup S} (hS₀ : IsInv 
       rw [e]
       exact D.mul_mem hmD hlm
     apply heQ
-    rw [coe_eM, S5B.qv_baseA_eq h]
+    rw [coe_eM, S5.qv_baseA_eq h]
     exact (ofA_mem_imM_iff h.le m).2 hO
-  rw [S5B.puTrans_L_baseA h] at hg
+  rw [S5.puTrans_L_baseA h] at hg
   obtain ⟨l, hl, hgl⟩ := hg
   have hgl' : g = eM h.le l := Subtype.ext hgl.symm
   obtain ⟨l', hl', hll'⟩ := hLD (Subgroup.mem_subgroupOf.1 hl)
@@ -337,7 +334,7 @@ theorem rho_eq_one_of_restrict {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) (hne 
     (hmin : ∀ S₁ : Subgroup S, S₁ ≠ ⊥ → IsInv ρ S₁ → S₁ ≤ S₀ → S₁ = S₀)
     (hall : ∀ g, g ∈ kerMod ρ hS₀) {g : ↥(stab (puAmalgam h.le) (baseA _))}
     (hg : restrict ρ hS₀ g = 1) : ρ g = 1 := by
-  have := S310.finite_stab_of_isMVtx h (isMVtx_baseA (puAmalgam h.le))
+  have := S310.finite_stab_of_isMVtx h (PU.isMVtx_baseA (puAmalgam h.le))
   have hsq : ρ g * ρ g = 1 := by
     refine MulEquiv.ext fun s => ?_
     set d := ρ g s * s⁻¹ with hd
@@ -391,17 +388,17 @@ theorem eq_top_of_two_le (hd : S5.IsSp4Data M T L k F a) (hk2 : 2 ≤ k) {S₀ :
     have hLn : (L.subgroupOf M).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
     have hsup' : L.subgroupOf M ⊔ (pCoreOf 2 M).subgroupOf M = ⊤ := by
-      rw [← Subgroup.subgroupOf_sup h.L_le (pCoreOf_le' M), ← S5B.eq_sup_pCoreOf h hd hk2,
+      rw [← Subgroup.subgroupOf_sup h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), ← S5B.eq_sup_pCoreOf h hd hk2,
         Subgroup.subgroupOf_self]
     have hmem : m ∈ L.subgroupOf M ⊔ (pCoreOf 2 M).subgroupOf M := by
       rw [hsup']; exact Subgroup.mem_top _
     obtain ⟨l, hl, o, ho, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
     rw [map_mul]
     refine (kerMod ρ hS₀).mul_mem (hL _ ?_) (mem_kerMod_of_eq_one hS₀ ?_)
-    · rw [S5B.puTrans_L_baseA h]
+    · rw [S5.puTrans_L_baseA h]
       exact ⟨l, hl, rfl⟩
     · refine hn.rho_eq_one_of_mem_qv hs _ ?_
-      rw [coe_eM, S5B.qv_baseA_eq h]
+      rw [coe_eM, S5.qv_baseA_eq h]
       exact (ofA_mem_imM_iff h.le o).2 (Subgroup.mem_subgroupOf.1 ho)
   have hfix : ∀ s : S, (∀ g, ρ g s = s) → s = 1 := fun s hs' =>
     hn.toSecHyp.eq_one_of_fixed hs s fun l _ => hs' l

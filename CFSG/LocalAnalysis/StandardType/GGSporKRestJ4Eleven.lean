@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestOverP
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestFStarSylow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.J4Eleven
+import Certificates.Kernel.J4.Bridge
 
 public section
 
@@ -15,7 +16,7 @@ theorem sporKRestAsch86J4Eleven_holds :
   let θ : (TauCeti.CFSGIndex.sporadic .J4).Group ≃* ↥CFSG.Sporadic.J4.J :=
     f.symm.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat)
   have : Finite (TauCeti.CFSGIndex.sporadic .J4).Group :=
-    CFSG.Sporadic.Presentation.J4.finite_card_le.1
+    CertificateChecks.KernelBounds.j4.1
   have hfinJ : Finite ↥CFSG.Sporadic.J4.J := Finite.of_equiv _ θ.toEquiv
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have h0 : CFSG.AGLEmbeddingD2.HeisLocal 11

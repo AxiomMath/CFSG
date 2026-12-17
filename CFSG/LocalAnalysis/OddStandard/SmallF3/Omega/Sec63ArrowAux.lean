@@ -31,8 +31,8 @@ theorem sec63_exists_sylow_pair [Finite G] {X : Subgroup G} {x y : G} (hx : orde
     exact ((show Commute x y from hxy).zpow_zpow m n).eq
   have hElem : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers x ⊔ Subgroup.zpowers y) :=
     CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers (p := 2) hx2)
-      (CFSG.Open.isElemAbelian_zpowers (p := 2) hy2) hcomm
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hx2)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hy2) hcomm
   have hB : IsPGroup 2 ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) :=
     CFSG.Open.IsElemAbelian.isPGroup hElem
   have hBle : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ centralizer (X : Set G) :=

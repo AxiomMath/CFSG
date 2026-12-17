@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecOE2A
 public import CFSG.Quasithin.H13.NQBlockRadicalR2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem tmp1_3_3_holds
   have hXsub : X.subgroupOf L = Xq := comap_map_eq_self_of_injective L.subtype_injective Xq
   have hXchar : (X.subgroupOf L).Characteristic := hXsub ▸ hXc
   have hTX : T ≤ normalizer (X : Set G) :=
-    hTL.trans (H13.NQSetup.normalizer_le_normalizer_of_characteristic hXL hXchar)
+    hTL.trans (normalizer_le_normalizer_of_characteristic hXL hXchar)
   have hO2 : pCoreOf 2 (X ⊔ T) ≠ ⊥ := by
     have h1 : pCoreOf 2 (L ⊔ T) ≤ T :=
       pCoreOf_le_of_quasithinIsSylowTwo hT (le_sup_right.trans le_normalizer)

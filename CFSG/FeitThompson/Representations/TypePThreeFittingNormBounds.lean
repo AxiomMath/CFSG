@@ -7,6 +7,9 @@ public import CFSG.FeitThompson.Representations.SingleRowPunctureNormLowerBound
 public import CFSG.FeitThompson.Representations.DetectingInducedImagePuncturedNormBound
 public import CFSG.FeitThompson.Representations.SaturatedSignedArraySingleCharacter
 public import CFSG.FeitThompson.Representations.MixedValuesNormTwoArrayDifference
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -257,7 +260,7 @@ theorem index_fittingRaw_eq [Finite G] {M U W₁ W₂ : Subgroup G}
   have hC : coreCentralizer (hallCore ↥M) (U.subgroupOf M)
       = (cent U (Prep03.hallCoreIn M : Set G)).subgroupOf M := by
     rw [← OrientedCoreFamily.map_subtype_coreCentralizer M U hUM,
-      OrientedCoreFamily.subgroupOf_map_subtype_self]
+      map_subtype_subgroupOf_eq]
   rw [hC, Subgroup.relIndex_subgroupOf hUM]
 
 theorem two_mul_add_one_le_pow_of_le_div {p q u : ℕ} (hp : 3 ≤ p)
@@ -346,7 +349,7 @@ theorem threeFittingNormBounds_aux
   have hFnormal : (fittingRaw ↥M).Normal := fittingRaw_normal ↥M
   have hPnormal : (hallCore ↥M).Normal := hallCore_normal
   have hFab' : IsMulCommutative ↥(fittingRaw ↥M) :=
-    OrientedCoreFamily.isMulCommutative_of_map_subtype hFab
+    isMulCommutative_of_map_subtype hFab
   have hPH : hallCore ↥M ≤ fittingRaw ↥M := hallCore_le_fittingRaw
   have hmac : IsMinimalAbelianCore (commutator ↥M) (W₁.subgroupOf M) (W₂.subgroupOf M)
       (hallCore ↥M) (U.subgroupOf M) :=
@@ -525,11 +528,6 @@ open CFSG.FeitThompson.Prep03
 attribute [local instance] CFSG.FeitThompson.subgroupFintype
 
 universe u
-
-theorem FCH_type_p_three_fitting_norm_bounds
-    (h₁ : Statements.FNI_type_p_elementary_core_structure.{u}) :
-    Statements.FCH_type_p_three_fitting_norm_bounds.{u} :=
-  CFSG.FeitThompson.threeFittingNormBounds_aux h₁
 
 end CFSG.FeitThompson.Proofs
 

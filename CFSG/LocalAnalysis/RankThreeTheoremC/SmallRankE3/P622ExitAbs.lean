@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -35,7 +38,7 @@ theorem p622Exit_inf_centralizer {L : Subgroup C} (e : ↥L ≃* GL32) :
     intro h
     have hk := congrArg e (hcomm (e.symm h))
     simpa only [map_mul, MulEquiv.apply_symm_apply] using hk
-  rw [center_GL32, Subgroup.mem_bot] at hcen
+  rw [KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hcen
   have h1 : (⟨g, hgL⟩ : ↥L) = 1 := e.injective (by rw [hcen, map_one])
   rw [Subgroup.mem_bot]
   exact congrArg Subtype.val h1
@@ -114,19 +117,6 @@ private lemma card_le_card_p622Prod {G : Type*} [Group G] [Finite G] {A B : Subg
   have hb' : b₁ = b₂ := Subtype.ext hb
   subst hb'
   rfl
-
-private lemma p622_exists_elemAbelian_nine {R : Subgroup C} (hR : IsPGroup 3 R)
-    (hnc : ¬ IsCyclic R) : ∃ A : Subgroup C, A ≤ R ∧ IsElemAbelian 3 A ∧ Nat.card A = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (IsPGroup 3 R) := ⟨hR⟩
-  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a (p := 3) (by norm_num) hnc
-  refine ⟨S.map R.subtype, ?_, ?_, ?_⟩
-  · rintro _ ⟨y, -, rfl⟩
-    exact y.2
-  · exact (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1
-      CFSG.IsElementaryAbelian.map_subtype
-  · rw [← Nat.card_congr (S.equivMapOfInjective R.subtype R.subtype_injective).toEquiv]
-    exact hScard.trans (by norm_num)
 
 theorem p622Exit_cyclic {L : Subgroup C} (e : ↥L ≃* GL32)
     (hrk : ∀ E : Subgroup C, IsElemAbelian 3 E → Nat.card E ≤ 9) {R : Subgroup C}
@@ -350,22 +340,6 @@ theorem p622Exit_centralizer_eq {L : Subgroup C} [L.Normal] (e : ↥L ≃* GL32)
     rw [← hx', ← Subgroup.coe_zpow, hk, hpc]
   · exact Subgroup.zpowers_le.mpr hxQ
 
-omit [Finite C] in
-private theorem p622Exit_conjNormal_eq_one_iff {L : Subgroup C} [L.Normal] (g : C) :
-    (MulAut.conjNormal g : MulAut ↥L) = 1 ↔ g ∈ centralizer (L : Set C) := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg h hh
-    have h1 := congrArg Subtype.val (DFunLike.congr_fun hg ⟨h, hh⟩)
-    have h2 : g * h * g⁻¹ = h := h1
-    exact (mul_inv_eq_iff_eq_mul.1 h2).symm
-  · intro hg
-    apply MulEquiv.ext
-    rintro ⟨h, hh⟩
-    apply Subtype.ext
-    show g * h * g⁻¹ = h
-    rw [← hg h hh, mul_inv_cancel_right]
-
 private theorem p622Exit_dvd_cases {n : ℕ} (h1 : 168 ∣ n) (h2 : n ∣ 336) :
     n = 168 ∨ n = 336 := by
   obtain ⟨k, rfl⟩ := h1
@@ -382,7 +356,7 @@ theorem p622Exit_card {L : Subgroup C} [L.Normal] (e : ↥L ≃* GL32) {x : C} (
   have hker : (MulAut.conjNormal : C →* MulAut ↥L).ker = centralizer (L : Set C) := by
     ext g
     rw [MonoidHom.mem_ker]
-    exact p622Exit_conjNormal_eq_one_iff g
+    exact conjNormal_eq_one_iff g
   have hk3 : Nat.card (MulAut.conjNormal : C →* MulAut ↥L).ker = 3 := by
     rw [hker, hcent, Nat.card_zpowers, hx3]
   have hC : Nat.card C = Nat.card (MulAut.conjNormal : C →* MulAut ↥L).ker *

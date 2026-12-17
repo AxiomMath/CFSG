@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13SwapTensor
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FourClausesB
 public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs13Stmts4
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -19,119 +21,10 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w16f_commSub_sup (A B : Subgroup W) (X : Subgroup (MulAut W)) :
-    commSub (A ⊔ B) X = commSub A X ⊔ commSub B X := by
-  refine le_antisymm ?_ ?_
-  · rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨u, hu, v, hv, rfl⟩ := Subgroup.mem_sup.mp hw
-    have h1 : x (u * v) * (u * v)⁻¹ = (x u * u⁻¹) * (x v * v⁻¹) := by
-      rw [map_mul, mul_inv_rev]
-      calc x u * x v * (v⁻¹ * u⁻¹)
-          = x u * x v * (u⁻¹ * v⁻¹) := by rw [mul_comm (v⁻¹) (u⁻¹)]
-        _ = x u * (x v * (u⁻¹ * v⁻¹)) := by rw [mul_assoc]
-        _ = x u * (u⁻¹ * (x v * v⁻¹)) := by
-              rw [← mul_assoc (x v) (u⁻¹) (v⁻¹), mul_comm (x v) (u⁻¹), mul_assoc]
-        _ = (x u * u⁻¹) * (x v * v⁻¹) := by rw [← mul_assoc]
-    rw [h1]
-    exact (commSub A X ⊔ commSub B X).mul_mem
-      (Subgroup.mem_sup_left (Subgroup.subset_closure ⟨x, hx, u, hu, rfl⟩))
-      (Subgroup.mem_sup_right (Subgroup.subset_closure ⟨x, hx, v, hv, rfl⟩))
-  · exact sup_le (commSub_mono le_sup_left le_rfl) (commSub_mono le_sup_right le_rfl)
-
-omit [Finite W] in
-private theorem w16f_commSub_map_conj (g : MulAut W) (J : Subgroup W)
-    (A : Subgroup (MulAut W)) :
-    commSub (J.map g.toMonoidHom) (A.map (MulAut.conj g).toMonoidHom) =
-      (commSub J A).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x', ⟨x, hx, rfl⟩, w', ⟨w, hw, rfl⟩, rfl⟩
-    refine ⟨x w * w⁻¹, ⟨x, hx, w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨c₀, ⟨x, hx, w, hw, rfl⟩, rfl⟩
-    refine ⟨(MulAut.conj g).toMonoidHom x, ⟨x, hx, rfl⟩, g w, ⟨w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-
-omit [Finite W] in
-private theorem w16f_stableUnder_top (X : Subgroup (MulAut W)) : StableUnder X ⊤ :=
-  fun _ _ _ _ => Subgroup.mem_top _
-
-omit [Finite W] in
-private theorem w16f_stableUnder_bot (X : Subgroup (MulAut W)) : StableUnder X ⊥ :=
-  fun _ _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]
-
-omit [Finite W] in
-private theorem w16f_le_stabSub_of_stable {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : StableUnder X U) : X ≤ stabSub U := by
-  intro x hx
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hxu => by
-    have h1 := h x⁻¹ (X.inv_mem hx) (x u) hxu
-    rwa [MulAut.inv_apply_self] at h1, h x hx u⟩
-
-omit [Finite W] in
-private theorem w16f_stableUnder_sup {X Z : Subgroup (MulAut W)} {U : Subgroup W}
-    (hX : StableUnder X U) (hZ : StableUnder Z U) : StableUnder (X ⊔ Z) U := by
-  intro g hg u hu
-  exact (mem_stabSub.mp (sup_le (w16f_le_stabSub_of_stable hX)
-    (w16f_le_stabSub_of_stable hZ) hg) u).2 hu
-
-omit [Finite W] in
-private theorem w16f_mem_stabSub_of_maps {t : MulAut W} (ht2 : orderOf t = 2) {U : Subgroup W}
-    (h : ∀ u ∈ U, t u ∈ U) : t ∈ stabSub U := by
-  have ht : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun htu => by
-    have h1 := h (t u) htu
-    rwa [← MulAut.mul_apply, ht, MulAut.one_apply] at h1, h u⟩
-
-omit [Finite W] in
-private theorem w16f_map_eq_self_of_mem_stabSub {U : Subgroup W} {g : MulAut W}
-    (hg : g ∈ stabSub U) : U.map g.toMonoidHom = U := by
-  ext u
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact (mem_stabSub.mp hg v).mpr hv
-  · intro hu
-    exact ⟨g⁻¹ u, (mem_stabSub.mp hg (g⁻¹ u)).mp (by simpa using hu),
-      MulEquiv.apply_symm_apply g u⟩
-
-omit [Finite W] in
-private theorem w16f_commutator_sup_sup_self {A B : Subgroup (MulAut W)}
-    (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm (Subgroup.commutator_le_of_le le_rfl le_rfl) (sup_le ?_ ?_)
-  · calc A = ⁅A, A⁆ := hA.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc B = ⁅B, B⁆ := hB.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
-
-omit [Finite W] in
-private theorem w16f_sec_stab {K : Subgroup (MulAut W)} {t : MulAut W} {U₀ U : Subgroup W}
-    (hirr : IsIrrOn (K ⊔ K.map (MulAut.conj t).toMonoidHom) U U₀)
-    (htU : ∀ u ∈ U, t u ∈ U) (htU₀ : ∀ u ∈ U₀, t u ∈ U₀) (ht2 : orderOf t = 2) :
-    K ≤ secStabAll U U₀ ∧ K.map (MulAut.conj t).toMonoidHom ≤ secStabAll U U₀ ∧
-      t ∈ secStabAll U U₀ := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro g hg
-    exact ⟨(w16f_le_stabSub_of_stable hirr.2.1) (Subgroup.mem_sup_left hg),
-      (w16f_le_stabSub_of_stable hirr.2.2.1) (Subgroup.mem_sup_left hg)⟩
-  · intro g hg
-    exact ⟨(w16f_le_stabSub_of_stable hirr.2.1) (Subgroup.mem_sup_right hg),
-      (w16f_le_stabSub_of_stable hirr.2.2.1) (Subgroup.mem_sup_right hg)⟩
-  · exact ⟨w16f_mem_stabSub_of_maps ht2 htU, w16f_mem_stabSub_of_maps ht2 htU₀⟩
-
-omit [Finite W] in
 private theorem w16f_isIrrOn_of_le_sup {L : Subgroup (MulAut W)} {U U₀ R : Subgroup W}
     (hirr : IsIrrOn L U U₀) (hRleU : R ≤ U) (hinf : R ⊓ U₀ = ⊥) (hsup : R ⊔ U₀ = U)
     (hRstab : StableUnder L R) (hRne : R ≠ ⊥) : IsIrrOn L R ⊥ := by
-  refine ⟨lt_of_le_of_ne bot_le (Ne.symm hRne), hRstab, w16f_stableUnder_bot L, ?_⟩
+  refine ⟨lt_of_le_of_ne bot_le (Ne.symm hRne), hRstab, f4f_stableUnder_bot L, ?_⟩
   intro J hJstab _ hJle
   have hJsupstab : StableUnder L (J ⊔ U₀) := stableUnder_sup hJstab hirr.2.2.1
   have hcases :=
@@ -169,10 +62,10 @@ theorem w16f_case_one_swap (hW : ∀ w : W, w ^ 2 = 1)
   let H : Subgroup (MulAut W) := L ⊔ Subgroup.zpowers t
   have ht2' : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
   have hK'comp : IsComponentOf K' Y :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK ht
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK ht
   have hne : K ≠ K' := fun h => hmove h.symm
   have hcomm : ⁅K, K'⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hK hK'comp hne
+    PartTwo.s15_semiBot_commute_of_isComponentOf_ne hK hK'comp hne
   have hKperf : ⁅K, K⁆ = K := by
     have hq := hK.2.2.1
     have hmap := Subgroup.map_subtype_commutator K
@@ -200,7 +93,7 @@ theorem w16f_case_one_swap (hW : ∀ w : W, w ^ 2 = 1)
       simpa using (mem_centSub.mp (hfix (Subgroup.mem_sup_left hk)) w (Subgroup.mem_top w))
     exact hKne (le_bot_iff.mp hKle)
   obtain ⟨U₀, U, hU₀le, hUU₂, hirrH, hcommU₀le, hntU⟩ :=
-    exists_chief_nontrivial (L := L) (H := H) hLperf le_sup_left (w16f_stableUnder_bot H)
+    exists_chief_nontrivial (L := L) (H := H) hLperf le_sup_left (f4f_stableUnder_bot H)
       (w16f_stableUnder_top H) bot_le hLnt
   have hU₀U : U₀ ≤ U := hirrH.1.le
   have htH : t ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
@@ -227,7 +120,7 @@ theorem w16f_case_one_swap (hW : ∀ w : W, w ^ 2 = 1)
     swap_odd_pair_commSub hW hcomm hxK hyK' hxodd hyo hU₀U hirrL.2.1 hU₀bot hfx hfy
   let R : Subgroup W := commSub U (Subgroup.zpowers x)
   have hUmap : U.map t.toMonoidHom = U :=
-    w16f_map_eq_self_of_mem_stabSub (w16f_mem_stabSub_of_maps ht2 htU)
+    Quasithin.n7_map_eq_of_mem_stabSub (w16f_mem_stabSub_of_maps ht2 htU)
   have hzpows : (Subgroup.zpowers x).map (MulAut.conj t).toMonoidHom =
       Subgroup.zpowers y := by
     rw [MonoidHom.map_zpowers]
@@ -236,7 +129,7 @@ theorem w16f_case_one_swap (hW : ∀ w : W, w ^ 2 = 1)
     intro u hu
     have h1 : t u ∈ (commSub U (Subgroup.zpowers x)).map t.toMonoidHom :=
       Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    rw [← w16f_commSub_map_conj t U (Subgroup.zpowers x), hUmap, hzpows] at h1
+    rw [← PartTwo.s16e_two_commSub_map_conj t U (Subgroup.zpowers x), hUmap, hzpows] at h1
     rw [← hR_eq] at h1
     exact h1
   have htR : StableUnder (Subgroup.zpowers t) R := by
@@ -244,7 +137,7 @@ theorem w16f_case_one_swap (hW : ∀ w : W, w ^ 2 = 1)
     have hstab : a ∈ stabSub R :=
       Subgroup.zpowers_le.mpr (w16f_mem_stabSub_of_maps ht2 htRmaps) ha
     exact (mem_stabSub.mp hstab u).2 hu
-  have hRstabH : StableUnder H R := w16f_stableUnder_sup hRstabL htR
+  have hRstabH : StableUnder H R := f4f_stableUnder_sup hRstabL htR
   have hRnt : ¬ commSub R L ≤ ⊥ := by
     intro h
     have hRbot : commSub R L = ⊥ := le_bot_iff.mp h
@@ -259,7 +152,7 @@ theorem w16f_case_one_swap (hW : ∀ w : W, w ^ 2 = 1)
         htr hrk hRstabH (w16f_stableUnder_top H) le_top hnot
     have h2bot : 2 ≤ secCost t R ⊥ :=
       swap_section_cost_ge_two hW (A3.isQuasisimple_iff_open.mpr hK.2.2) ht2 hmove hcomm
-        htr hrk (w16f_stableUnder_bot H) hRstabH bot_le hRnt
+        htr hrk (f4f_stableUnder_bot H) hRstabH bot_le hRnt
     have hadd : secCost t R ⊥ + secCost t ⊤ R ≤ secCost t ⊤ ⊥ :=
       secCost_add_le (fun u hu => htR t (Subgroup.mem_zpowers t) u hu) bot_le le_top
     have htb : secCost t ⊤ ⊥ = rk ↥(commSub ⊤ (Subgroup.zpowers t)) := secCost_top_bot t

@@ -25,7 +25,7 @@ theorem l154RealTypeA_holds : L154RealTypeA := by
     obtain ⟨m, rfl⟩ : ∃ m, ν = m + 1 := ⟨ν - 1, by omega⟩
     obtain ⟨σQ, hσc, W, hRW, hker⟩ := split_exists_hom_W S hT i hν hψ hΨ π hπ hr hchar hq
     have : Fact (Nat.Prime 2) := ⟨hr⟩
-    obtain ⟨hfin, hcard⟩ := finite_card_fixSubfield (L := L) (r := 2)
+    obtain ⟨hfin, hcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := 2)
       (n := e * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i))
       (Nat.mul_pos he hs0) σQ hσc
     have := hfin

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -38,14 +39,14 @@ theorem inf_centralizer_mulEquiv_of_tightlyEmbedded {K R T : Subgroup G} (hK : T
     intro x hx
     have hxRT : x ∈ R ⊔ T := by
       rw [sylowImage, hT'] at hx
-      exact mem_sup_right hx
+      exact Subgroup.mem_sup_right hx
     exact ⟨⟨x, hRTle hxRT⟩, hS hxRT, rfl⟩
   have hne : sylowImage _ T' ≠ ⊥ := by rwa [sylowImage, hT']
   obtain ⟨hN, hTK1, -, -, factor, -, -, -⟩ := theorem_2_part_one K hK g hg T' S hTS hne
   set X := sylowImage (K ⊔ sylowImage _ T') S with hX
   have hTeq : sylowImage _ T' = T := hT'
   rw [hTeq] at hTK1
-  have hRX : R ≤ X := fun x hx => ⟨⟨x, hRTle (mem_sup_left hx)⟩, hS (mem_sup_left hx), rfl⟩
+  have hRX : R ≤ X := fun x hx => ⟨⟨x, hRTle (Subgroup.mem_sup_left hx)⟩, hS (Subgroup.mem_sup_left hx), rfl⟩
   have hXK : X ⊓ K = R := by
     refine hR.eq_of_le (le_inf hRX hR.le) inf_le_right ?_
     exact (S.isPGroup.map (K ⊔ sylowImage _ T').subtype).to_le inf_le_left
@@ -79,7 +80,7 @@ theorem lemma33Four :
   intro G _ _ A hA R hR g hg T hT hT1 hTR
   have hNK := normalizer_centralizer_eq hA.standard
   rw [← hNK] at hg hT
-  exact inf_centralizer_mulEquiv_of_tightlyEmbedded (tightlyEmbedded_centralizer hA.standard) hg
+  exact inf_centralizer_mulEquiv_of_tightlyEmbedded (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard) hg
     hT hT1 hR hTR
 
 end CFSG.ComponentClassification.AS76b

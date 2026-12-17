@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Embed
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -176,7 +177,7 @@ theorem normal_of_component_emb [Finite G] {L K X : Subgroup G} {t : G}
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hK.1]
   intro h hh
   have hKq := hK.isQuasisimple
-  rw [CFSG.EvenSporadicStandard.Solomon78.mem_normalizer_iff_map_conj_eq]
+  rw [sz32b_mem_normalizer_iff_map]
   by_contra hNK
   set N : Subgroup G := K.map (MulAut.conj h).toMonoidHom with hNdef
   have hNcomp : IsCompIn N X := hK.map_conj hh
@@ -193,7 +194,7 @@ theorem normal_of_component_emb [Finite G] {L K X : Subgroup G} {t : G}
     set N' : Subgroup G := N.map (MulAut.conj t).toMonoidHom with hN'def
     have hN'comp : IsCompIn N' X := hNcomp.map_conj htX
     have hN'N : N' ≠ N := fun heq =>
-      htN (CFSG.EvenSporadicStandard.Solomon78.mem_normalizer_iff_map_conj_eq.2 heq)
+      htN (sz32b_mem_normalizer_iff_map.2 heq)
     have hcardN' : Nat.card N' = Nat.card N :=
       Subgroup.card_map_of_injective (MulAut.conj t).injective
     have htcomm : ∀ k ∈ K, t * k * t⁻¹ = k := fun k hk => by

@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
+import CFSG.Shared.RankThree.PartTwo.Census.Criteria
 
 public section
 
@@ -47,7 +48,7 @@ private theorem isElemAbelian_sup_zpowers_card {Y : Type*} [Group Y] {p k : ℕ}
       exact congrArg Subtype.val (Subgroup.mem_bot.1 hg)
     · exact absurd (show (⟨z, Subgroup.mem_zpowers z⟩ : Subgroup.zpowers z) ∈
           E.subgroupOf (Subgroup.zpowers z) by rw [h]; trivial) hzE
-  refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hE (CFSG.Open.isElemAbelian_zpowers hz) ?_, ?_⟩
+  refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz) ?_, ?_⟩
   · intro a ha b hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (hc a ha) n).eq
@@ -93,7 +94,7 @@ theorem rank5_of_localRank {Q : Type} [Group Q] [Finite Q] {J K : Subgroup Q}
     rw [Subgroup.zpowers_le]
     exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun x hx =>
       hcommf x (hPJ hx))
-  have h3 := CFSG.SectionRank.QTK.le_localRank_of_le (H := CFSG.layer Q) Nat.prime_five
+  have h3 := Sec4.Census.RankOmegaF4.le_localRank_of_le (H := CFSG.layer Q) Nat.prime_five
     (hPJ.trans hJX)
     (sup_le ((Subgroup.map_subtype_le E).trans hJX) (Subgroup.zpowers_le.2 (hKX f.2)))
     (fun h => hR0 ((Subgroup.map_eq_bot_iff_of_injective R J.subtype_injective).1 h))

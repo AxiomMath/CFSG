@@ -22,11 +22,6 @@ theorem map_eq_of_forall_mem {α β : Finset (Fin n)} (σ : Equiv.Perm (Fin n)) 
     exact hσ x hx
   · rw [Finset.card_map, h, h']
 
-theorem zBar_congr {α β : Finset (Fin n)} (e : α = β) (h : α.card = 4) (h' : β.card = 4) :
-    zBar α h = zBar β h' := by
-  subst e
-  rfl
-
 theorem exists_conj_twin (hn : 5 ≤ n) {α β : Finset (Fin n)} (h : α.card = 4) (h' : β.card = 4) (b : Bool) :
     ∃ w ∈ aeSub n, (memBar α h true).map (MulAut.conj (mkQ n w)).toMonoidHom = memBar β h' b ∧
       (memBar α h false).map (MulAut.conj (mkQ n w)).toMonoidHom = memBar β h' (!b) ∧
@@ -83,7 +78,7 @@ theorem exists_conj_twin (hn : 5 ≤ n) {α β : Finset (Fin n)} (h : α.card = 
       cases e <;> rfl
     · have hv : TC.Thin.permQ n (mkQ n (twinVec (emb β h') j)) = 1 := rfl
       have hcz : mkQ n (twinVec (emb β h') j) * zBar β h' = zBar β h' * mkQ n (twinVec (emb β h') j) :=
-        V_comm hv (permQ_zBar β h')
+        CFSG.ClassicalInvolution.Q3.TC.Thin.comm_of_mem_ker_permQ hv (permQ_zBar β h')
       rw [map_mul, mul_inv_rev]
       calc mkQ n (twinVec (emb β h') j) * mkQ n (ofPerm σ) * zBar α h *
             ((mkQ n (ofPerm σ))⁻¹ * (mkQ n (twinVec (emb β h') j))⁻¹)

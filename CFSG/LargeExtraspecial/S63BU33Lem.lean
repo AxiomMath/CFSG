@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S63BBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,16 +62,6 @@ theorem comm_mul_left {x g v : X} (hx : x ∈ F) (hg : g ∈ F)
   calc x * g * v * (x * g)⁻¹ * v⁻¹ = x * (g * v * g⁻¹ * v⁻¹) * v * x⁻¹ * v⁻¹ := by group
     _ = (g * v * g⁻¹ * v⁻¹) * x * v * x⁻¹ * v⁻¹ := by rw [← hc]
     _ = (g * v * g⁻¹ * v⁻¹) * (x * v * x⁻¹ * v⁻¹) := by group
-
-omit hC in
-theorem comm_iff_commutator_eq_one {x v : X} : x * v = v * x ↔ x * v * x⁻¹ * v⁻¹ = 1 := by
-  constructor
-  · intro h
-    rw [h]
-    group
-  · intro h
-    calc x * v = x * v * x⁻¹ * v⁻¹ * (v * x) := by group
-      _ = v * x := by rw [h, one_mul]
 
 theorem eq_of_comm_centralizer {e u : X} (he : e ∈ F) (hu : u ∈ F)
     (h : ∀ x ∈ F, x * e = e * x → u * x = x * u) :

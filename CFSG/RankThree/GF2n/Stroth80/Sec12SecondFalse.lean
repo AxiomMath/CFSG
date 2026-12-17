@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Stroth80.Sec12SecondSL2
 import CFSG.RankThree.GF2n.Stroth80.Sec12SecondOrders
 import CFSG.RankThree.GF2n.Stroth80.Sec12SecondIneq
 import CFSG.RankThree.GF2n.Stroth80.Sec12SecondSimple
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,17 +18,6 @@ open scoped commutatorElement Matrix MatrixGroups
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem isPerfect_of_isSimpleGroup_of_noncomm {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (h : ∃ x y : Y, x * y ≠ y * x) : Group.IsPerfect Y := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h0 | h0
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    apply hxy
-    rw [← commutatorElement_eq_one_iff_mul_comm, ← Subgroup.mem_bot, ← h0, commutator_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-  · exact h0
 
 theorem false_of_fst_trivial {N R S : Subgroup X} (hS : ConfigSatz N) (_hNR : N ≤ R)
     (hRS : R ≤ S) (hSC : S ≤ Subgroup.centralizer ((cen N : Subgroup X) : Set X))
@@ -114,7 +104,7 @@ theorem secondCfgFalse_omegaMinus4 : SecondCfgFalse (IsOmegaMinus 4) 8 := by
   obtain ⟨hRs, hRn, -, hRcard⟩ := isOmegaMinus_four_facts hqa hP
   have := hRs
   have hperf : QuotSat R N (fun Y _ => Group.IsPerfect Y) :=
-    ⟨hnR, isPerfect_of_isSimpleGroup_of_noncomm hRn⟩
+    ⟨hnR, isPerfect_of_simple hRn⟩
   obtain ⟨S, hNS, hSC, hRS, hT⟩ := secondCfg_le (Or.inr rfl) hS hW (fun h => by omega)
     (fun h => by omega) hNR hRC hperf hirr
   rcases hT with ⟨h84, -⟩ | ⟨m, hm2, hm, hQ⟩
@@ -164,7 +154,7 @@ theorem width8_false_of_large {N R : Subgroup X} (hS : ConfigSatz N)
   obtain ⟨a, ha2, haq⟩ := hS.card_cen
   have hqa : ∃ a' : ℕ, 2 ≤ a' ∧ Nat.card (cen N) = 2 ^ a' := ⟨a, ha2, haq⟩
   have hperf : QuotSat R N (fun Y _ => Group.IsPerfect Y) :=
-    ⟨hnR, isPerfect_of_isSimpleGroup_of_noncomm hRn⟩
+    ⟨hnR, isPerfect_of_simple hRn⟩
   obtain ⟨S, hNS, hSC, hRS, hT⟩ := secondCfg_le (Or.inr rfl) hS hW (fun h => by omega)
     (fun h => by omega) hNR hRC hperf hirr
   rcases hT with ⟨h84, -⟩ | ⟨m, hm2, hm, hQ⟩
@@ -237,7 +227,7 @@ theorem width4_false_of_large {N R : Subgroup X} (hS : ConfigSatz N)
   obtain ⟨a, ha2, haq⟩ := hS.card_cen
   have hqa : ∃ a' : ℕ, 2 ≤ a' ∧ Nat.card (cen N) = 2 ^ a' := ⟨a, ha2, haq⟩
   have hperf : QuotSat R N (fun Y _ => Group.IsPerfect Y) :=
-    ⟨hnR, isPerfect_of_isSimpleGroup_of_noncomm hRn⟩
+    ⟨hnR, isPerfect_of_simple hRn⟩
   obtain ⟨S, hNS, hSC, hRS, hT⟩ := secondCfg_le (Or.inl rfl) hS hW (fun _ => hgen)
     (fun _ => hCi) hNR hRC hperf hirr
   have := hnR

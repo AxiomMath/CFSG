@@ -231,7 +231,4 @@ theorem labels_of_image {X : Type*} [DecidableEq X] {γ : Fin 4 → X} (hγ : Fu
 theorem fin_two_eq_one_sub {a b : Fin 2} (h : a ≠ b) : a = 1 - b := by
   fin_cases a <;> fin_cases b <;> simp_all
 
-theorem fin_two_one_sub_ne (b : Fin 2) : 1 - b ≠ b := by
-  fin_cases b <;> decide
-
 end CFSG.Wreathed.ConditionalGlobalDegrees

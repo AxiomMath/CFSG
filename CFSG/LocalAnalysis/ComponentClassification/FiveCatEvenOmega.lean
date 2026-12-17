@@ -166,7 +166,7 @@ theorem even_omega_field_evenFiveConc (hO : LieOrderFormulasInput) (τ : StatedL
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hM'
     ((MulEquiv.subgroupCongr hM'eq).trans ((eNY.trans eJ.symm).trans eY))
   exact EvenFiveConc.of_model_ne hO hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hlie) hne
+    (Blueprint.LieModel.of_mulEquiv eZ.symm hlie) hne
 
 theorem even_omega_outer_fixed_cases_five (hO : LieOrderFormulasInput) (τ : StatedLieTag)
     (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 4 ≤ n) {Q : QuadraticForm K (Fin (2 * n) → K)}
@@ -195,7 +195,7 @@ theorem even_omega_outer_fixed_cases_five (hO : LieOrderFormulasInput) (τ : Sta
     exact (orderOf_injective (MulAut.congr β⁻¹).toMonoidHom (MulAut.congr β⁻¹).injective
       α).trans hα
   have hγo : β⁻¹ * α * β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [← hc, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [← hc, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   let eβ : fixedSubgroup α ≃* fixedSubgroup (β⁻¹ * α * β) :=
     (fixedSubgroupCongrEquiv β⁻¹ α).trans (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))
@@ -231,7 +231,7 @@ theorem even_omega_outer_fixed_cases_five (hO : LieOrderFormulasInput) (τ : Sta
 theorem evenFiveOuter_of_orthogonal (hO : LieOrderFormulasInput) {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) : EvenFiveOuter t := by
   intro J _ n f hadm hm α hα hαo P hP
-  have hC : StatedClassicalModel J t n 2 f := EvenOrthSelector.statedModel_of_lieModel
+  have hC : StatedClassicalModel J t n 2 f := HarrisLit.T1.F3FG.lieModel_classical
     (by rcases ht with rfl | rfl <;> decide) hm
   have hf : 1 ≤ f := hadm.2.1
   have hn : 4 ≤ n := by rcases ht with rfl | rfl <;> exact hadm.2.2
@@ -241,11 +241,11 @@ theorem evenFiveOuter_of_orthogonal (hO : LieOrderFormulasInput) {t : StatedLieT
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hβo : MulAut.congr e α ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   let eα := fixedSubgroupCongrEquiv e α
   rcases even_omega_outer_fixed_cases_five hO t hf hK hn hQ hT hE hconj _ hβ hβo with hch | hall
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP
       (LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv eα.symm hch) P)
   · exact EvenFiveConc.of_mulEquiv eα hall hP
 

@@ -15,11 +15,6 @@ universe u
 variable {α : RankTwoAmalgam.{u}} {Y : Type} [Group Y] (c : α.Completion Y)
   (hc : c.IsFaithful)
 
-theorem Θ_vtype (v : α.Γhat) : CosetGeom.vtype (c.Θ hc v) = CosetGeom.vtype v := by
-  cases v <;> rfl
-
-theorem hat_connected : α.graphHat.Connected := CosetGeom.connected rfl
-
 theorem endpoint_eq {m : ℕ} (F : Facts46 c m) {n k : ℕ} (hn : n < m) (hk : k < m)
     {P : GPath α.graphHat n} {Q : GPath α.graphHat k}
     (hP : P ∈ GPath.nbPaths α.graphHat lhat n) (hQ : Q ∈ GPath.nbPaths α.graphHat lhat k)
@@ -48,8 +43,8 @@ theorem Θ_inj_ball {m : ℕ} (F : Facts46 c m) {u v : α.Γhat}
     (hu : α.graphHat.dist lhat u ≤ m - 1) (hv : α.graphHat.dist lhat v ≤ m - 1)
     (h : c.Θ hc u = c.Θ hc v) : u = v := by
   have hm := F.hm
-  obtain ⟨P, hP0, hPu, hPnb⟩ := GPath.exists_geodesic hat_connected lhat u
-  obtain ⟨Q, hQ0, hQv, hQnb⟩ := GPath.exists_geodesic hat_connected lhat v
+  obtain ⟨P, hP0, hPu, hPnb⟩ := GPath.exists_geodesic F431.U42.F48.hat_connected lhat u
+  obtain ⟨Q, hQ0, hQv, hQnb⟩ := GPath.exists_geodesic F431.U42.F48.hat_connected lhat v
   have := endpoint_eq c hc F (n := α.graphHat.dist lhat u) (k := α.graphHat.dist lhat v)
     (by omega) (by omega) ⟨hP0, hPnb⟩ ⟨hQ0, hQnb⟩ (by rw [hPu, hQv]; exact h)
   rw [← hPu, ← hQv]
@@ -63,7 +58,7 @@ theorem exists_lift_ball {n : ℕ} {z : c.Γ} (hz : c.graph.dist c.lv z ≤ n) :
   obtain ⟨Q, hQ, hQP⟩ := (hcov.bijOn_nbPaths lhat (c.graph.dist c.lv z)).surjOn
     (show P ∈ GPath.nbPaths c.graph (c.Θ hc lhat) _ from ⟨by rw [hl]; exact hP0, hPnb⟩)
   refine ⟨Q (c.graph.dist c.lv z), ?_, ?_⟩
-  · have := GPath.dist_le_length hat_connected Q
+  · have := GPath.dist_le_length F431.U42.F48.hat_connected Q
     rw [hQ.1] at this
     omega
   · have := congrArg (fun r : GPath c.graph _ => r (c.graph.dist c.lv z)) hQP
@@ -88,7 +83,7 @@ theorem exists_point_ball {m : ℕ} (hm : Even m) (hD : ∀ u v : c.Γ, c.graph.
     {z : c.Γ} (hz : CosetGeom.vtype z = false) :
     ∃ u : α.Γhat, CosetGeom.vtype u = false ∧ α.graphHat.dist lhat u ≤ m - 1 ∧ c.Θ hc u = z := by
   obtain ⟨u, hu, hΘ⟩ := exists_lift_ball c hc (dist_lv_le c hm hD hz)
-  exact ⟨u, by rw [← Θ_vtype c hc u, hΘ, hz], hu, hΘ⟩
+  exact ⟨u, by rw [← F431.U42.F48.Θ_vtype c hc u, hΘ, hz], hu, hΘ⟩
 
 end CFSG.Quasithin.H13.F48Gen
 
@@ -123,7 +118,7 @@ variable {Y : Type} [Group Y] (c : α.Completion Y) (hc : c.IsFaithful)
   Sum.elim id (fun _ => ((1 : c.G0) : Pt c)) (c.Θ hc (Sum.inl q))
 
 theorem Θ_inl (q : QH α) : c.Θ hc (Sum.inl q) = Sum.inl (Θp c hc q) := by
-  have hv := Θ_vtype c hc (Sum.inl q)
+  have hv := F431.U42.F48.Θ_vtype c hc (Sum.inl q)
   rcases h : c.Θ hc (Sum.inl q) with z | y
   · simp [Θp, h]
   · rw [h] at hv
@@ -155,7 +150,7 @@ theorem NearH_subset_Ball {m : ℕ} (hm : 2 ≤ m) : NearH m α ⊆ Ball m α :=
   have h1 : α.graphHat.dist lhat xhat = 1 := by
     rw [SimpleGraph.dist_comm]
     exact SimpleGraph.dist_eq_one_iff_adj.mpr hadj
-  have h2 := hat_connected.dist_triangle (u := lhat) (v := xhat) (w := Sum.inl q)
+  have h2 := F431.U42.F48.hat_connected.dist_triangle (u := lhat) (v := xhat) (w := Sum.inl q)
   show α.graphHat.dist lhat (Sum.inl q) ≤ m - 1
   have : α.graphHat.dist xhat (Sum.inl q) ≤ m - 2 := hq
   omega
@@ -182,15 +177,8 @@ section Cov2
 
 variable {Y : Type} [Group Y] (c : α.Completion Y) (hc : c.IsFaithful)
 
-theorem dist_Θ_le (u v : α.Γhat) : c.graph.dist (c.Θ hc u) (c.Θ hc v) ≤ α.graphHat.dist u v := by
-  obtain ⟨w, hw⟩ := hat_connected.exists_walk_length_eq_dist u v
-  let φ : α.graphHat →g c.graph := ⟨c.Θ hc, fun {a b} h => (c.graphCovering hc).adj a b h⟩
-  have := SimpleGraph.dist_le (w.map φ)
-  rw [SimpleGraph.Walk.length_map, hw] at this
-  exact this
-
 theorem Near_Θp {m : ℕ} {q : QH α} (hq : q ∈ NearH m α) : Near m c (Θp c hc q) := by
-  have h := dist_Θ_le c hc xhat (Sum.inl q)
+  have h := F431.U42.F48.dist_Θ_le c hc xhat (Sum.inl q)
   rw [Θ_xhat, Θ_inl] at h
   exact h.trans hq
 
@@ -201,7 +189,7 @@ theorem exists_lift_at (v : α.Γhat) {z : c.Γ} {n : ℕ} (hz : c.graph.dist (c
   obtain ⟨Q, hQ, hQP⟩ := (hcov.bijOn_nbPaths v (c.graph.dist (c.Θ hc v) z)).surjOn
     (show P ∈ GPath.nbPaths c.graph (c.Θ hc v) _ from ⟨hP0, hPnb⟩)
   refine ⟨Q (c.graph.dist (c.Θ hc v) z), ?_, ?_⟩
-  · have := GPath.dist_le_length hat_connected Q
+  · have := GPath.dist_le_length F431.U42.F48.hat_connected Q
     rw [hQ.1] at this
     omega
   · have := congrArg (fun r : GPath c.graph _ => r (c.graph.dist (c.Θ hc v) z)) hQP
@@ -212,7 +200,7 @@ theorem exists_Θp_near {m : ℕ} {z : Pt c} (hz : Near m c z) :
   obtain ⟨u, hu, hΘ⟩ := exists_lift_at c hc xhat (z := Sum.inl z) (n := m - 2)
     (by rw [Θ_xhat]; exact hz)
   have hv : CosetGeom.vtype u = false := by
-    rw [← Θ_vtype c hc u, hΘ]
+    rw [← F431.U42.F48.Θ_vtype c hc u, hΘ]
     rfl
   rcases u with q | y
   · refine ⟨q, hu, ?_⟩

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Certificates.Kernel.Asc82Syl.Codes
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -49,10 +55,10 @@ theorem conjL_sound {WP k j : Nat} : ∀ (C : List Nat) (i0 : Nat), conjL WP k j
         (MUL (wAt WP (2 ^ j)) (wAt WP (C.getD t 0))) = true
   | [], _, _, t, ht => absurd ht (Nat.not_lt_zero t)
   | c :: C, i0, h, t, ht => by
-    obtain ⟨h1, h⟩ := bAnd_a82 h
-    obtain ⟨h2, h⟩ := bAnd_a82 h
-    obtain ⟨h3, h⟩ := bAnd_a82 h
-    obtain ⟨h4, h5⟩ := bAnd_a82 h
+    obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h
     rcases t with _ | t
     · simp only [pw_eq] at h1 h2 h3 h4
       refine ⟨Nat.blt_eq.mp h1, fun hj => ?_, fun hi => ?_, h4⟩
@@ -71,10 +77,10 @@ theorem relL_sound {WP k : Nat} : ∀ (R : List (Nat × List Nat)) (j : Nat), re
       (R.getD i (0, [])).2.length = j + i ∧ conjL WP k (j + i) (R.getD i (0, [])).2 0 = true
   | [], _, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | r :: R, j, h, i, hi => by
-    obtain ⟨h1, h⟩ := bAnd_a82 h
-    obtain ⟨h2, h⟩ := bAnd_a82 h
-    obtain ⟨h3, h⟩ := bAnd_a82 h
-    obtain ⟨h4, h5⟩ := bAnd_a82 h
+    obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h
     rcases i with _ | i
     · simp only [pw_eq] at h1 h2
       exact ⟨Nat.blt_eq.mp h1, h2, Nat.eq_of_beq_eq_true h3, h4⟩
@@ -90,7 +96,7 @@ theorem relK_sound {WP k m : Nat} {R : List (Nat × List Nat)} (h : relK WP k m 
         (i < k → (R.getD j (0, [])).2.getD i 0 < 2 ^ k) ∧
         eqC (MUL (wAt WP (2 ^ i)) (wAt WP (2 ^ j)))
           (MUL (wAt WP (2 ^ j)) (wAt WP ((R.getD j (0, [])).2.getD i 0))) = true) := by
-  obtain ⟨hl, h⟩ := bAnd_a82 h
+  obtain ⟨hl, h⟩ := SporSch.Pf.band_t h
   have hl' : R.length = m := Nat.eq_of_beq_eq_true hl
   intro j hj
   obtain ⟨h1, h2, h3, h4⟩ := relL_sound R 0 h j (by omega)
@@ -99,8 +105,6 @@ theorem relK_sound {WP k m : Nat} {R : List (Nat × List Nat)} (h : relK WP k m 
   have := conjL_sound _ 0 h4 i (by omega)
   rw [Nat.zero_add] at this
   exact this
-
-theorem shl_eq (u k : Nat) : Nat.shiftLeft u k = u * 2 ^ k := Nat.shiftLeft_eq u k
 
 theorem qtK_sound {WP QM QF k q : Nat} (h : qtK WP QM QF k q = true) (hq : q ≤ 16) :
     ∀ u < q, ∀ v < q, fld(QF, 8 * (q * u + v), 255) < 2 ^ k ∧
@@ -119,10 +123,10 @@ theorem qtK_sound {WP QM QF k q : Nat} (h : qtK WP QM QF k q = true) (hq : q ≤
   have hmod : (q * u + v) % q = v := by
     rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hv]
   change Bool.rec (motive := fun _ => Bool) false _ (Nat.blt _ (pw k)) = true at hb
-  obtain ⟨h1, h2⟩ := bAnd_a82 hb
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t hb
   change Nat.div (q * u + v) q = u at hdiv
   change Nat.mod (q * u + v) q = v at hmod
-  rw [hdiv, hmod, shl_eq, shl_eq, shl_eq] at h2
+  rw [hdiv, hmod, k7_shl, k7_shl, k7_shl] at h2
   rw [pw_eq] at h1
   exact ⟨Nat.blt_eq.mp h1, h2⟩
 
@@ -144,7 +148,7 @@ theorem ctK_sound {WP CT k q : Nat} (h : ctK WP CT k q = true) (hq : q ≤ 16) (
     omega
   change Bool.rec (motive := fun _ => Bool) true _ (Nat.blt (Nat.mod (64 * u + f) 64) (pw k)) = true
     at hb
-  rw [hdiv, hmod, pw_eq, Nat.blt_eq.mpr hf, shl_eq] at hb
+  rw [hdiv, hmod, pw_eq, Nat.blt_eq.mpr hf, k7_shl] at hb
   exact Nat.eq_of_beq_eq_true hb
 
 theorem omK_sound {WP OM k : Nat} (h : omK WP OM k = true) (hk : k ≤ 6) :
@@ -174,35 +178,16 @@ theorem recs_sound (P : Nat → List Nat → Bool) : ∀ L : List (Nat × List N
     ∀ r ∈ L, P r.1 r.2 = true
   | [], _, r, hr => absurd hr List.not_mem_nil
   | s :: L, h, r, hr => by
-    obtain ⟨h1, h2⟩ := bAnd_a82 h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     rcases List.mem_cons.1 hr with rfl | hr
     · exact h1
     · exact recs_sound P L h2 r hr
-
-theorem recAnd_of (f : Nat → Bool) : ∀ n, (∀ i < n, f i = true) →
-    Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i)) n = true
-  | 0, _ => rfl
-  | n + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false _ (f n) = true
-    rw [h n (by omega)]
-    exact recAnd_of f n (fun i hi => h i (by omega))
-
-theorem allBelow_of {m hi : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) :
-    allBelow m hi f = true := by
-  unfold allBelow
-  refine recAnd_of _ hi fun b _ => recAnd_of (fun l => (fun i => bIf(Nat.blt i m, f i, true))
-    (Nat.add (Nat.shiftLeft b 6) l)) 64 fun l _ => ?_
-  change Bool.rec (motive := fun _ => Bool) true _ (Nat.blt (Nat.add (Nat.shiftLeft b 6) l) m) = true
-  cases hb : Nat.blt (Nat.add (Nat.shiftLeft b 6) l) m
-  · rfl
-  · exact h _ (Nat.blt_eq.mp hb)
 
 theorem popK_eq (X : Nat) : ∀ n, popK X n = ((Finset.range n).filter (fun i => X.testBit i)).card
   | 0 => rfl
   | n + 1 => by
     change Nat.add (popK X n) (Nat.land (Nat.shiftRight X n) 1) = _
-    rw [popK_eq X n, fld1_eq, Finset.range_add_one, Finset.filter_insert]
+    rw [popK_eq X n, fld_bit, Finset.range_add_one, Finset.filter_insert]
     cases h : X.testBit n
     · simp
     · rw [ite_eq_left rfl, Finset.card_insert_of_notMem (by simp)]
@@ -215,7 +200,7 @@ theorem extK_testBit (QM X x t : Nat) : ∀ q, (extK QM q X x).testBit t = true 
     change (Bool.rec (motive := fun _ => Nat) (extK QM q X x)
       (Nat.lor (extK QM q X x) (Nat.shiftLeft 1 (qm QM x q)))
       (Nat.beq (Nat.land (Nat.shiftRight X q) 1) 1)).testBit t = true ↔ _
-    rw [fld1_eq]
+    rw [fld_bit]
     cases hq : X.testBit q
     · change (extK QM q X x).testBit t = true ↔ _
       rw [extK_testBit QM X x t q]
@@ -230,7 +215,7 @@ theorem extK_testBit (QM X x t : Nat) : ∀ q, (extK QM q X x).testBit t = true 
           · rw [hq] at h1
             cases h1
     · change (Nat.lor (extK QM q X x) (Nat.shiftLeft 1 (qm QM x q))).testBit t = true ↔ _
-      rw [lor_eq3, shl_eq3, Nat.testBit_or, Bool.or_eq_true, extK_testBit QM X x t q,
+      rw [raw_lor, r_shl, Nat.testBit_or, Bool.or_eq_true, extK_testBit QM X x t q,
         Nat.one_shiftLeft, Nat.testBit_two_pow]
       constructor
       · rintro ((h | ⟨h, hh, h1, h2⟩) | h)
@@ -243,15 +228,6 @@ theorem extK_testBit (QM X x t : Nat) : ∀ q, (extK QM q X x).testBit t = true 
           · exact Or.inl (Or.inr ⟨h, hh, h1, h2⟩)
           · exact Or.inr (decide_eq_true h2)
 
-theorem bit1_of {X h : Nat} (e : Nat.beq (Nat.land (Nat.shiftRight X h) 1) 1 = true) :
-    X.testBit h = true := by
-  have := Nat.eq_of_beq_eq_true e
-  rw [fld1_eq] at this
-  cases hb : X.testBit h
-  · rw [hb] at this
-    cases this
-  · rfl
-
 theorem cents_testBit (CT k f : Nat) (hf : f < 2 ^ k) (hf64 : f < 64) : ∀ gens : List Nat,
     (cents CT k gens).testBit f = true ↔ ∀ g ∈ gens, CT.testBit (64 * g + f) = true
   | [] => by
@@ -263,8 +239,8 @@ theorem cents_testBit (CT k f : Nat) (hf : f < 2 ^ k) (hf64 : f < 64) : ∀ gens
   | g :: gens => by
     change (Nat.land (cents CT k gens)
       (Nat.land (Nat.shiftRight CT (Nat.mul 64 g)) (Nat.sub (Nat.shiftLeft 1 64) 1))).testBit f = true ↔ _
-    rw [land_eq3, Nat.testBit_and, Bool.and_eq_true, cents_testBit CT k f hf hf64 gens, land_eq3,
-      shr_eq3, mul_eq3, pow_sub_one_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.testBit_mod_two_pow,
+    rw [raw_land, Nat.testBit_and, Bool.and_eq_true, cents_testBit CT k f hf hf64 gens, raw_land,
+      Nat.shiftRight_eq, r_mul, KC.KDenseP.ListAux.M_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.testBit_mod_two_pow,
       Nat.testBit_shiftRight]
     simp only [hf64, decide_true, Bool.true_and, List.mem_cons, forall_eq_or_imp]
     exact And.comm
@@ -273,10 +249,10 @@ theorem subX_sound {q X : Nat} : ∀ {gens : List Nat}, subX q X gens = true →
     ∀ g ∈ gens, g < q ∧ X.testBit g = true
   | [], _, g, hg => absurd hg List.not_mem_nil
   | g :: gens, h, g', hg' => by
-    obtain ⟨a1, a⟩ := bAnd_a82 h
-    obtain ⟨a2, a3⟩ := bAnd_a82 a
+    obtain ⟨a1, a⟩ := SporSch.Pf.band_t h
+    obtain ⟨a2, a3⟩ := SporSch.Pf.band_t a
     rcases List.mem_cons.1 hg' with rfl | hg'
-    · exact ⟨Nat.blt_eq.mp a1, bit1_of a2⟩
+    · exact ⟨Nat.blt_eq.mp a1, bit_of a2⟩
     · exact subX_sound a3 g' hg'
 
 theorem recK_sound {F : List (Nat × List Nat)} {QM CT OM k q bound : Nat} {flag : Bool}
@@ -287,30 +263,30 @@ theorem recK_sound {F : List (Nat × List Nat)} {QM CT OM k q bound : Nat} {flag
     ∀ x < q, X.testBit x = false → X.testBit (qm QM x x) = true →
       (∀ h < q, X.testBit h = true → qm QM x h = qm QM h x) →
       ∃ r ∈ F, r.1 = extK QM q X x := by
-  obtain ⟨h1, h⟩ := bAnd_a82 h
-  obtain ⟨h2, h⟩ := bAnd_a82 h
-  obtain ⟨h3, h4⟩ := bAnd_a82 h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   refine ⟨by rw [← pw_eq]; exact Nat.blt_eq.mp h1, ?_, Nat.le_of_ble_eq_true h3, ?_⟩
   · exact subX_sound h2
   · intro x hx hnx hsq hcomm
     have hb := allBelow_a82 h4 (by omega) x hx
     have c1 : Nat.beq (Nat.land (Nat.shiftRight X x) 1) 0 = true := by
-      rw [fld1_eq, hnx]
+      rw [fld_bit, hnx]
       rfl
     have c2 : Nat.beq (Nat.land (Nat.shiftRight X (qm QM x x)) 1) 1 = true := by
-      rw [fld1_eq, hsq]
+      rw [fld_bit, hsq]
       rfl
     have c3 : commX QM q X x = true := by
       unfold commX
-      refine allBelow_of fun h hh => ?_
+      refine KC.BfsKW.allBelow_ofW fun h hh => ?_
       cases hX : X.testBit h
       · have e : Nat.beq (Nat.land (Nat.shiftRight X h) 1) 1 = false := by
-          rw [fld1_eq, hX]
+          rw [fld_bit, hX]
           rfl
         change Bool.rec (motive := fun _ => Bool) true _ (Nat.beq (Nat.land (Nat.shiftRight X h) 1) 1) = true
         rw [e]
       · have e : Nat.beq (Nat.land (Nat.shiftRight X h) 1) 1 = true := by
-          rw [fld1_eq, hX]
+          rw [fld_bit, hX]
           rfl
         change Bool.rec (motive := fun _ => Bool) true _ (Nat.beq (Nat.land (Nat.shiftRight X h) 1) 1) = true
         rw [e]
@@ -325,7 +301,7 @@ theorem recK_sound {F : List (Nat × List Nat)} {QM CT OM k q bound : Nat} {flag
 theorem famK_sound {F : List (Nat × List Nat)} {QM CT OM k q bound : Nat} {flag : Bool}
     (h : famK F QM CT OM k q bound flag = true) :
     (∃ r ∈ F, r.1 = 1) ∧ ∀ r ∈ F, recK F QM CT OM k q bound flag r.1 r.2 = true := by
-  obtain ⟨h1, h2⟩ := bAnd_a82 h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   exact ⟨memF_sound h1, recs_sound (recK F QM CT OM k q bound flag) F h2⟩
 
 end CFSG.KS.Asc82Syl

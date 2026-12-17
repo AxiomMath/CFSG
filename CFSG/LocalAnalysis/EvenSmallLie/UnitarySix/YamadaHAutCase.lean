@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAutL1
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5HAutTransfer
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQFSetting
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -127,7 +128,7 @@ theorem hypNF_or_hypF [Finite G] (hΘ : ThetaSpec t e Θ) (ht : orderOf t = 2)
       φ_u₂ := by
         have h := hconj [1] [0, 1] (by decide) (by decide) (by
           rw [wP_single, field_conj_u₂ a]
-          simp [wP])
+          simp -implicitDefEqProofs [wP])
         rw [show (sec3DData e t).u₂ = gw e [1] from rfl, show (sec3DData e t).u₁ = gw e [0] from rfl,
           h, ← gw_append]
         rfl
@@ -136,7 +137,7 @@ theorem hypNF_or_hypF [Finite G] (hΘ : ThetaSpec t e Θ) (ht : orderOf t = 2)
         have h1 : Θ (φC * φC) = 1 := by rw [map_mul, hΘφ, dP_pow_mul_sP_sq]
         have h2 := (hΘ.eq_one_iff (φC * φC)).1 h1
         have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-        rcases Yamada.eq_one_or_eq_of_mem_zpowers ht2 h2 with h3 | h3
+        rcases eq_one_or_eq_of_mem_zpowers_of_sq ht2 h2 with h3 | h3
         · exact Or.inl h3
         · exact Or.inr h3
       φ_not_mem := fun h => by
@@ -157,7 +158,7 @@ theorem hypNF_or_hypF [Finite G] (hΘ : ThetaSpec t e Θ) (ht : orderOf t = 2)
       rintro y ⟨x, hx, rfl⟩
       by_contra hyT
       obtain ⟨k, hk⟩ := (ThetaSpec.isPGroup_map (Θ := Θ) h2) ⟨Θ x, x, hx, rfl⟩
-      have hk' : (Θ x) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
+      have hk' : (Θ x) ^ 2 ^ k = 1 := by simpa -implicitDefEqProofs using congrArg Subtype.val hk
       obtain ⟨l, hl, a, ha, h⟩ := field_of_pow_two_pow (hΘ.mem_autT x) hk' hyT
       exact hfield ⟨x, l, hl, a, ha, h⟩
     rw [inf_eq_left.2 hle] at hb

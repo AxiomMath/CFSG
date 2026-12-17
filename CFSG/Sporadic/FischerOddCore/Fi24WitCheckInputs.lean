@@ -2,14 +2,12 @@ module
 
 public import CFSG.Sporadic.Fi24.OctadData
 public import CFSG.Sporadic.FischerOddCore.CommTerm
-public import CFSG.Sporadic.FischerOddCore.Fi23WitCheck
 public meta import CFSG.Sporadic.Fi24.OctadData
 public meta import CFSG.Sporadic.FischerOddCore.CommTerm
-public meta import CFSG.Sporadic.FischerOddCore.Fi23WitCheck
-public meta import CFSG.Sporadic.Fi24.ExtCert
-public import CFSG.Sporadic.Fi24.ExtCert
 public meta import Mathlib
 public import Mathlib
+public import Certificates.Certificate2075
+public meta import Certificates.Certificate2075
 
 public section
 

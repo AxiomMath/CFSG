@@ -25,9 +25,6 @@ Let $R$ be a $p$-group for some prime $p$.
 -- Lemma 1.7(b)
 
 -- Lemma 1.7(c)
-public theorem CFSG.lemma_1_7_c {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime] [Fact (IsPGroup p R)] :
-    frattini R = ⊥ ↔ IsElementaryAbelian p R := by
-  simpa using frattini_eq_bot_iff_isElementaryAbelian (R := R) (p := p)
 
 -- Lemma 1.7(d)
 public theorem CFSG.lemma_1_7_d {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime] [Fact (IsPGroup p R)] :

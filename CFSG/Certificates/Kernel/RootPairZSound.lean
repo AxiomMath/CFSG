@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.SporSch.RootPairZ
 public import CFSG.Certificates.Kernel.SporSch.RootPairSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -15,17 +17,17 @@ open CFSG.Sporadic.Schreier
 theorem q8Out_spec {A B : Nat → Nat} {x y : Nat} (h : q8Out A B x y = true) :
     ∀ k < 8, y ≠ q8W A B k x := by
   unfold q8Out at h
-  simp only [CIdx.strictB_eq] at h
-  obtain ⟨c0, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨c1, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨c2, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨c3, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨c4, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨c5, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨c6, c7⟩ := (CIdx.bAnd_iff' _ _).1 h
-  rw [bNot_iff, Bool.eq_false_iff] at c0 c1 c2 c3 c4 c5 c6 c7
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨c0, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨c1, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨c2, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨c3, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨c4, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨c5, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨c6, c7⟩ := (bAnd_iff _ _).1 h
+  rw [bNot_true, Bool.eq_false_iff] at c0 c1 c2 c3 c4 c5 c6 c7
   intro k hk e
-  have e' : Nat.beq y (q8W A B k x) = true := beq_iff.2 e
+  have e' : Nat.beq y (q8W A B k x) = true := beq_eq_true.2 e
   interval_cases k
   exacts [c0 e', c1 e', c2 e', c3 e', c4 e', c5 e', c6 e', c7 e']
 
@@ -41,7 +43,7 @@ theorem el_eq_of_eqAll {j : Nat} {f : Nat → Nat} {g : Equiv.Perm (Fin n)} (hf 
   unfold eqAllK at h
   refine Equiv.ext fun y => Fin.ext ?_
   rw [← acts_elF hQ j y, ← hf y]
-  exact beq_iff.1 ((allN_iff.1 h) y y.isLt)
+  exact beq_eq_true.1 ((allN_iff.1 h) y y.isLt)
 
 theorem twin_facts {N mm : Nat} {T QJ : Nat → Nat} {A B : Equiv.Perm (Fin n)}
     (hA : Acts n (pg w (mask w) (T (2 * mm))) A) (hB : Acts n (pg w (mask w) (T (2 * mm + 1))) B)
@@ -49,10 +51,10 @@ theorem twin_facts {N mm : Nat} {T QJ : Nat → Nat} {A B : Equiv.Perm (Fin n)}
     ∀ k < 8, QJ (8 * mm + k) < N → el n S base nb (QJ (8 * mm + k)) = q8G A B k := by
   intro k hk hj
   unfold twinQK at h
-  rw [CIdx.strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have h1 := (allN_iff.1 h) k hk
-  rw [CIdx.strictB_eq] at h1
-  simp only [show Nat.blt (QJ (Nat.add (Nat.mul 8 mm) k)) N = true from blt_iff.2 hj] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
+  simp only [show Nat.blt (QJ (Nat.add (Nat.mul 8 mm) k)) N = true from blt_eq_true.2 hj] at h1
   exact el_eq_of_eqAll hQ (acts_q8W hA hB hk) h1
 
 theorem subA_facts {N nx zj mm : Nat} {X XI QJ QA QW QP : Nat → Nat}
@@ -72,14 +74,14 @@ theorem subA_facts {N nx zj mm : Nat} {X XI QJ QA QW QP : Nat → Nat}
           (Xg (QA (5 * mm + a)))⁻¹ * Xg (QA (5 * mm + b)) ≠
             el n S base nb (QJ (8 * mm + k')) := by
   unfold subAK at h
-  simp only [CIdx.strictB_eq, Nat.add_eq, Nat.mul_eq] at h
-  obtain ⟨h2, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h3, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h4, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h5, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h6, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h7, h8⟩ := (CIdx.bAnd_iff' _ _).1 h
-  have hlt : ∀ k < 8, QJ (8 * mm + k) < N := fun k hk => blt_iff.1 ((allN_iff.1 h2) k hk)
+  simp only [CFSG.KS.PF.strictB_eqP, Nat.add_eq, Nat.mul_eq] at h
+  obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h5, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h6, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h7, h8⟩ := (bAnd_iff _ _).1 h
+  have hlt : ∀ k < 8, QJ (8 * mm + k) < N := fun k hk => blt_eq_true.1 ((allN_iff.1 h2) k hk)
   have hM : ∀ k < 8, el n S base nb (QJ (8 * mm + k)) ∈ Gen n S kO := fun k hk =>
     el_mem' hQ hN (hlt k hk)
   have hac := fun k => acts_elF hQ (QJ (8 * mm + k))
@@ -101,9 +103,9 @@ theorem subA_facts {N nx zj mm : Nat} {X XI QJ QA QW QP : Nat → Nat}
         | exact m _ _ (m _ _ (m _ _ hAM hAM) hAM) hBM
   have hQA : ∀ a < 5, 1 ≤ QA (5 * mm + a) ∧ QA (5 * mm + a) < nx := by
     intro a ha
-    obtain ⟨c1, c2⟩ := (CIdx.bAnd_iff' _ _).1 ((allN_iff.1 h7) a ha)
-    exact ⟨ble_iff.1 c1, blt_iff.1 c2⟩
-  refine ⟨hlt, beq_iff.1 h3, fun k hk => ?_, ?_, ?_, hQA, fun a ha b hb hab => ?_⟩
+    obtain ⟨c1, c2⟩ := (bAnd_iff _ _).1 ((allN_iff.1 h7) a ha)
+    exact ⟨ble_gl.1 c1, blt_eq_true.1 c2⟩
+  refine ⟨hlt, beq_eq_true.1 h3, fun k hk => ?_, ?_, ?_, hQA, fun a ha b hb hab => ?_⟩
   · exact (eqB_iff_eq hQ (hac k) (acts_q8W (hac 2) (hac 4) hk) (hM k hk) (hq8M k hk)).1
       ((allN_iff.1 h4) k hk)
   · refine (eqB_iff_eq hQ (fun y => ?_) (hac 1) (Subgroup.mul_mem _ hBM hBM)
@@ -113,21 +115,21 @@ theorem subA_facts {N nx zj mm : Nat} {X XI QJ QA QW QP : Nat → Nat}
       hAM) hBM).1 h6
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hac 2 y, hac 4, hac 2]
   · have g1 := (allN_iff.1 ((allN_iff.1 h8) a ha)) b hb
-    simp only [show Nat.blt a b = true from blt_iff.2 hab] at g1
-    obtain ⟨k1, k2⟩ := (CIdx.bAnd_iff' _ _).1 g1
-    obtain ⟨kx, k2⟩ := (CIdx.bAnd_iff' _ _).1 k2
+    simp only [show Nat.blt a b = true from blt_eq_true.2 hab] at g1
+    obtain ⟨k1, k2⟩ := (bAnd_iff _ _).1 g1
+    obtain ⟨kx, k2⟩ := (bAnd_iff _ _).1 k2
     have hta := (hQA a ha).2
     have htb := (hQA b hb).2
     generalize QA (5 * mm + a) = ta at k2 hta
     generalize QA (5 * mm + b) = tb at k2 htb
     obtain ⟨hXa, hXa'⟩ := hX ta hta
     obtain ⟨hXb, hXb'⟩ := hX tb htb
-    refine ⟨_, blt_iff.1 k1, fun k' hk' e => ?_⟩
+    refine ⟨_, blt_eq_true.1 k1, fun k' hk' e => ?_⟩
     have k3 := (allN_iff.1 k2) k' hk'
-    rw [bNot_iff, Bool.eq_false_iff] at k3
-    refine k3 (beq_iff.2 ?_)
+    rw [bNot_true, Bool.eq_false_iff] at k3
+    refine k3 (beq_eq_true.2 ?_)
     obtain ⟨y, hy⟩ : ∃ y : Fin n, (y : Nat) = QP (25 * mm + (5 * a + b)) :=
-      ⟨⟨_, blt_iff.1 kx⟩, rfl⟩
+      ⟨⟨_, blt_eq_true.1 kx⟩, rfl⟩
     rw [← hy]
     have e' := congrArg (fun g : Equiv.Perm (Fin n) => (g y : Nat)) e
     simp only [Equiv.Perm.mul_apply] at e'
@@ -144,10 +146,10 @@ theorem pairQ_sound {N nr nq : Nat} {RL CT PQ QJ : Nat → Nat} (hN : ordK LR nb
       ∃ k < 8, QJ (8 * PQ (d * nr + e) + k) = RL e := by
   have h := hpk d hd
   unfold pairQK at h
-  rw [show Nat.beq (CT d) 0 = true from beq_iff.2 hcd] at h
-  simp only [CIdx.strictB_eq] at h
+  rw [show Nat.beq (CT d) 0 = true from beq_eq_true.2 hcd] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have h1 := (allN_iff.1 h) e he
-  rw [show Nat.beq (CT e) 0 = true from beq_iff.2 hce] at h1
+  rw [show Nat.beq (CT e) 0 = true from beq_eq_true.2 hce] at h1
   have hA : Acts n (fun x => elF n w (mask w) (n * w) nb LR TR (RL d)
       (elF n w (mask w) (n * w) nb LR TR (RL e) (elF n w (mask w) (n * w) nb LR TR (RL d) x)))
       (el n S base nb (RL d) * el n S base nb (RL e) * el n S base nb (RL d)) := by
@@ -160,9 +162,9 @@ theorem pairQ_sound {N nr nq : Nat} {RL CT PQ QJ : Nat → Nat} (hN : ordK LR nb
   have hb := (eqB_iff_eq hQ hA (acts_elF hQ _) (Subgroup.mul_mem _ (Subgroup.mul_mem _ hdM heM)
     hdM) heM).2 hxy
   simp only [hb, Nat.add_eq] at h1
-  obtain ⟨b1, b⟩ := (CIdx.bAnd_iff' _ _).1 h1
-  obtain ⟨b2, b3⟩ := (CIdx.bAnd_iff' _ _).1 b
-  exact ⟨blt_iff.1 b1, inQ_iff.1 b2, inQ_iff.1 b3⟩
+  obtain ⟨b1, b⟩ := (bAnd_iff _ _).1 h1
+  obtain ⟨b2, b3⟩ := (bAnd_iff _ _).1 b
+  exact ⟨blt_eq_true.1 b1, inQ_iff.1 b2, inQ_iff.1 b3⟩
 
 theorem rootT_acts {N nr : Nat} {RL RT CT IV : Nat → Nat} (hN : ordK LR nb = N)
     (hRL : ∀ d < nr, RL d < N)
@@ -174,19 +176,19 @@ theorem rootT_acts {N nr : Nat} {RL RT CT IV : Nat → Nat} (hN : ordK LR nb = N
   intro hd hcd
   have h := hRT d hd
   unfold rootTK at h
-  rw [show Nat.beq (CT d) 0 = true from beq_iff.2 hcd, CIdx.strictB_eq] at h
+  rw [show Nat.beq (CT d) 0 = true from beq_eq_true.2 hcd, CFSG.KS.PF.strictB_eqP] at h
   cases hlt : Nat.blt (IV d) d
   · rw [hlt] at h
     unfold eqAllK at h
     intro y
     rw [← acts_elF hQ (RL d) y]
-    exact (beq_iff.1 ((allN_iff.1 h) y y.isLt)).symm
+    exact (beq_eq_true.1 ((allN_iff.1 h) y y.isLt)).symm
   · rw [hlt] at h
-    have hlt' := blt_iff.1 hlt
-    obtain ⟨c1, c⟩ := (CIdx.bAnd_iff' _ _).1 h
-    obtain ⟨c2, c3⟩ := (CIdx.bAnd_iff' _ _).1 c
+    have hlt' := blt_eq_true.1 hlt
+    obtain ⟨c1, c⟩ := (bAnd_iff _ _).1 h
+    obtain ⟨c2, c3⟩ := (bAnd_iff _ _).1 c
     have hd' : IV d < nr := by omega
-    have hg := ih (IV d) hlt' hd' (beq_iff.1 c1)
+    have hg := ih (IV d) hlt' hd' (beq_eq_true.1 c1)
     set g := el n S base nb (RL (IV d))
     have hdM := el_mem' hQ hN (hRL d hd)
     have hgM := el_mem' hQ hN (hRL (IV d) hd')
@@ -200,7 +202,7 @@ theorem rootT_acts {N nr : Nat} {RL RT CT IV : Nat → Nat} (hN : ordK LR nb = N
     have e' : el n S base nb (RL d) = g⁻¹ := eq_inv_of_mul_eq_one_left e
     unfold eqAllK at c2
     intro y
-    have hy := beq_iff.1 ((allN_iff.1 c2) (g⁻¹ y) (g⁻¹ y).isLt)
+    have hy := beq_eq_true.1 ((allN_iff.1 c2) (g⁻¹ y) (g⁻¹ y).isLt)
     dsimp only at hy
     rw [hg (g⁻¹ y), ← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply] at hy
     rw [hy, e']
@@ -217,13 +219,13 @@ theorem pairR_sound {N nr nq w2 : Nat} {RL RT CT IV PR QJ : Nat → Nat} (hN : o
   have hR := rootT_acts hQ hN hRL hRT
   have h := hpk d hd
   unfold pairRK at h
-  rw [show Nat.beq (CT d) 0 = true from beq_iff.2 hcd] at h
-  simp only [CIdx.strictB_eq] at h
+  rw [show Nat.beq (CT d) 0 = true from beq_eq_true.2 hcd] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have h1 := (allN_iff.1 h) (e - Nat.succ d) (by change e - (d + 1) < nr - (d + 1); omega)
   have ee : Nat.add (Nat.succ d) (e - Nat.succ d) = e := by
     change d + 1 + (e - (d + 1)) = e
     omega
-  rw [ee, show Nat.beq (CT e) 0 = true from beq_iff.2 hce] at h1
+  rw [ee, show Nat.beq (CT e) 0 = true from beq_eq_true.2 hce] at h1
   have key : ∀ {a b : Bool}, Bool.rec (motive := fun _ => Bool) b true a = true →
       a = true ∨ b = true := by
     intro a b h
@@ -231,14 +233,14 @@ theorem pairR_sound {N nr nq w2 : Nat} {RL RT CT IV PR QJ : Nat → Nat} (hN : o
     · exact Or.inr h
     · exact Or.inl rfl
   rcases key h1 with hc | hc
-  · obtain ⟨b1, b⟩ := (CIdx.bAnd_iff' _ _).1 hc
-    obtain ⟨b2, b3⟩ := (CIdx.bAnd_iff' _ _).1 b
+  · obtain ⟨b1, b⟩ := (bAnd_iff _ _).1 hc
+    obtain ⟨b2, b3⟩ := (bAnd_iff _ _).1 b
     generalize pg w2 (mask w2) (PR d) e = c at b1 b2 b3
-    refine ⟨c / 64, blt_iff.1 b1, ⟨c / 8 % 8, Nat.mod_lt _ (by norm_num), ?_⟩, c % 8,
-      Nat.mod_lt _ (by norm_num), beq_iff.1 b3⟩
+    refine ⟨c / 64, blt_eq_true.1 b1, ⟨c / 8 % 8, Nat.mod_lt _ (by norm_num), ?_⟩, c % 8,
+      Nat.mod_lt _ (by norm_num), beq_eq_true.1 b3⟩
     have e8 : 8 * (c / 64) + c / 8 % 8 = c / 8 := by omega
     rw [e8]
-    exact beq_iff.1 b2
+    exact beq_eq_true.1 b2
   · exfalso
     have hA : Acts n (fun x => pg w (mask w) (RT d) (pg w (mask w) (RT e)
         (pg w (mask w) (RT d) x)))
@@ -272,26 +274,26 @@ theorem subR_facts {N nr nx zj mm : Nat} {RL RT CT IV X XI QJ QR QA QW QP : Nat 
           (Xg (QA (5 * mm + a)))⁻¹ * Xg (QA (5 * mm + b)) ≠
             el n S base nb (QJ (8 * mm + k')) := by
   unfold subRK at h
-  simp only [CIdx.strictB_eq, Nat.add_eq, Nat.mul_eq] at h
-  obtain ⟨h2, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h3, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨hr, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h01, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h27, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h5, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h6, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h7, h8⟩ := (CIdx.bAnd_iff' _ _).1 h
-  have hlt : ∀ k < 8, QJ (8 * mm + k) < N := fun k hk => blt_iff.1 ((allN_iff.1 h2) k hk)
+  simp only [CFSG.KS.PF.strictB_eqP, Nat.add_eq, Nat.mul_eq] at h
+  obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨hr, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h01, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h27, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h5, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h6, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h7, h8⟩ := (bAnd_iff _ _).1 h
+  have hlt : ∀ k < 8, QJ (8 * mm + k) < N := fun k hk => blt_eq_true.1 ((allN_iff.1 h2) k hk)
   have hM : ∀ k < 8, el n S base nb (QJ (8 * mm + k)) ∈ Gen n S kO := fun k hk =>
     el_mem' hQ hN (hlt k hk)
   have hR := rootT_acts hQ hN hRL hRT
   have hroot : ∀ i < 6, Acts n (pg w (mask w) (RT (QR (8 * mm + (2 + i)))))
       (el n S base nb (QJ (8 * mm + (2 + i)))) := by
     intro i hi
-    obtain ⟨c1, c⟩ := (CIdx.bAnd_iff' _ _).1 ((allN_iff.1 hr) i hi)
-    obtain ⟨c2, c3⟩ := (CIdx.bAnd_iff' _ _).1 c
-    rw [← beq_iff.1 c3]
-    exact hR _ (blt_iff.1 c1) (beq_iff.1 c2)
+    obtain ⟨c1, c⟩ := (bAnd_iff _ _).1 ((allN_iff.1 hr) i hi)
+    obtain ⟨c2, c3⟩ := (bAnd_iff _ _).1 c
+    rw [← beq_eq_true.1 c3]
+    exact hR _ (blt_eq_true.1 c1) (beq_eq_true.1 c2)
   set A := el n S base nb (QJ (8 * mm + 2))
   set B := el n S base nb (QJ (8 * mm + 4))
   have hA : Acts n (pg w (mask w) (RT (QR (8 * mm + 2)))) A := hroot 0 (by norm_num)
@@ -323,9 +325,9 @@ theorem subR_facts {N nr nx zj mm : Nat} {RL RT CT IV X XI QJ QR QA QW QP : Nat 
     simp [q8G]
   have hQA : ∀ a < 5, 1 ≤ QA (5 * mm + a) ∧ QA (5 * mm + a) < nx := by
     intro a ha
-    obtain ⟨c1, c2⟩ := (CIdx.bAnd_iff' _ _).1 ((allN_iff.1 h7) a ha)
-    exact ⟨ble_iff.1 c1, blt_iff.1 c2⟩
-  refine ⟨hlt, beq_iff.1 h3, hq8, ?_, ?_, hQA, fun a ha b hb hab => ?_⟩
+    obtain ⟨c1, c2⟩ := (bAnd_iff _ _).1 ((allN_iff.1 h7) a ha)
+    exact ⟨ble_gl.1 c1, blt_eq_true.1 c2⟩
+  refine ⟨hlt, beq_eq_true.1 h3, hq8, ?_, ?_, hQA, fun a ha b hb hab => ?_⟩
   · rw [← hAA]
     refine (eqB_iff_eq hQ (fun y => ?_) (fun y => ?_) (Subgroup.mul_mem _ hBM hBM)
       (Subgroup.mul_mem _ hAM hAM)).1 h5
@@ -335,21 +337,21 @@ theorem subR_facts {N nr nx zj mm : Nat} {RL RT CT IV X XI QJ QR QA QW QP : Nat 
       hAM) hBM).1 h6
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hA y, hB, hA]
   · have g1 := (allN_iff.1 ((allN_iff.1 h8) a ha)) b hb
-    simp only [show Nat.blt a b = true from blt_iff.2 hab] at g1
-    obtain ⟨k1, k2⟩ := (CIdx.bAnd_iff' _ _).1 g1
-    obtain ⟨kx, k2⟩ := (CIdx.bAnd_iff' _ _).1 k2
+    simp only [show Nat.blt a b = true from blt_eq_true.2 hab] at g1
+    obtain ⟨k1, k2⟩ := (bAnd_iff _ _).1 g1
+    obtain ⟨kx, k2⟩ := (bAnd_iff _ _).1 k2
     have hta := (hQA a ha).2
     have htb := (hQA b hb).2
     generalize QA (5 * mm + a) = ta at k2 hta
     generalize QA (5 * mm + b) = tb at k2 htb
     obtain ⟨hXa, hXa'⟩ := hX ta hta
     obtain ⟨hXb, hXb'⟩ := hX tb htb
-    have hk := blt_iff.1 k1
+    have hk := blt_eq_true.1 k1
     refine ⟨_, hk, fun k' hk' e => ?_⟩
     rw [hq8 _ hk, hq8 k' hk'] at e
     refine q8Out_spec k2 k' hk' ?_
     obtain ⟨y, hy⟩ : ∃ y : Fin n, (y : Nat) = QP (25 * mm + (5 * a + b)) :=
-      ⟨⟨_, blt_iff.1 kx⟩, rfl⟩
+      ⟨⟨_, blt_eq_true.1 kx⟩, rfl⟩
     rw [← hy]
     have e' := congrArg (fun g : Equiv.Perm (Fin n) => (g y : Nat)) e
     simp only [Equiv.Perm.mul_apply] at e'
@@ -362,11 +364,11 @@ theorem cutZ_sound {p : Nat} {RL X XI CT CP : Nat → Nat} {x0 : Equiv.Perm (Fin
       X XI CT CP p = true)
     (hCT : CT p ≠ 0) : x0⁻¹ * el n S base nb (RL p) * x0 ∉ Gen n S kO := by
   unfold cutK at hct
-  rw [CIdx.strictB_eq, show Nat.beq (CT p) 0 = false from
-    Bool.eq_false_iff.2 fun e => hCT (beq_iff.1 e)] at hct
-  simp only [CIdx.strictB_eq] at hct
-  obtain ⟨-, a⟩ := (CIdx.bAnd_iff' _ _).1 hct
-  obtain ⟨a2, a3⟩ := (CIdx.bAnd_iff' _ _).1 a
+  rw [CFSG.KS.PF.strictB_eqP, show Nat.beq (CT p) 0 = false from
+    Bool.eq_false_iff.2 fun e => hCT (beq_eq_true.1 e)] at hct
+  simp only [CFSG.KS.PF.strictB_eqP] at hct
+  obtain ⟨-, a⟩ := (bAnd_iff _ _).1 hct
+  obtain ⟨a2, a3⟩ := (bAnd_iff _ _).1 a
   intro hm
   obtain ⟨g, hg, hgid⟩ := siftP_complete hQ (f := conjF w (mask w) (XI 0) (X 0)
     (elF n w (mask w) (n * w) nb LR TR (RL p))) (fun y => by
@@ -376,8 +378,8 @@ theorem cutZ_sound {p : Nat} {RL X XI CT CP : Nat → Nat} {x0 : Equiv.Perm (Fin
   rw [hg] at a3
   have e2 : Bool.rec (motive := fun _ => Bool) true false (Nat.beq (g (CP p)) (CP p)) = true :=
     a3
-  have hgq : g (CP p) = CP p := hgid ⟨CP p, blt_iff.1 a2⟩
-  rw [hgq, show Nat.beq (CP p) (CP p) = true from beq_iff.2 rfl] at e2
+  have hgq : g (CP p) = CP p := hgid ⟨CP p, blt_eq_true.1 a2⟩
+  rw [hgq, show Nat.beq (CP p) (CP p) = true from beq_eq_true.2 rfl] at e2
   exact Bool.false_ne_true e2
 
 end Chain

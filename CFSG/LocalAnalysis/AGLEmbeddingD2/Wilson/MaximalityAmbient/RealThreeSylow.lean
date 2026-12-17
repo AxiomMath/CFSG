@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.RealThreeBasic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.ConjSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,7 +52,7 @@ theorem real3_of_gen [Finite S] {ι : Type} [Fintype ι] {x y : S} (hx3 : x ^ 3 
   intro g hg
   by_cases h1 : g = 1
   · exact ⟨1, by simp [h1]⟩
-  · obtain ⟨h, hh⟩ := ThetaSpor.exists_conj_mem_of_orderOf_prime_sylow 3 n P hP hS
+  · obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime 3 n P hP hS
       (orderOf_eq_prime hg h1)
     obtain ⟨i, hi⟩ := hsurj _ hh
     obtain ⟨t, ht⟩ := htt i

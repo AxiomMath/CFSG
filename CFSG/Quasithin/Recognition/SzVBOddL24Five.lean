@@ -49,13 +49,13 @@ theorem critDist_ne_five (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacyBare
     simp
   have hNx : conjSub (g : G)⁻¹ (conjClosure (conjClosure Zs L2) (K1 ⊔ S)) =
       conjSub (x : G) (conjClosure (conjClosure Zs L2) (K1 ⊔ S)) := by
-    rw [hgx, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hP hpP)]
+    rw [hgx, conjSub_mul, OddAux.conjSub_eq_of_mem_normalizer' (hP hpP)]
   obtain ⟨t, htP, htV, hτ1, hτ3, hmem⟩ := exists_master hRO h hL hk hl₁ hl₂
   have htN : conjSub t (conjSub (g : G)⁻¹ (conjClosure (conjClosure Zs L2) (K1 ⊔ S))) =
       conjSub (g : G)⁻¹ (conjClosure (conjClosure Zs L2) (K1 ⊔ S)) := by
     rw [hNx, ← conjSub_mul]
     have e : t * (x : G) = x * ((x : G)⁻¹ * t * x) := by group
-    rw [e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hP (by rw [hx]; exact hmem))]
+    rw [e, conjSub_mul, OddAux.conjSub_eq_of_mem_normalizer' (hP (by rw [hx]; exact hmem))]
   have hWab : IsElemAbelian 2 (conjClosure (conjClosure Zs L2) (K1 ⊔ S)) := by
     have := isElemAbelian_Vv_γ₁ hyp hV (by omega : 2 < critDist (K1 ⊔ L2 ⊔ S) (L2 ⊔ S)
       (K1 ⊔ S) (conjClosure Zs L2))

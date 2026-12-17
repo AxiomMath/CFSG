@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidFrame
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidM
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -196,23 +197,6 @@ section Transfer
 variable {K : Type} [Field K] [CharP K 2] {ε f : ℕ} (h : UnitaryFieldData 2 f K)
   {R : Matrix (Fin (2 * 1 + ε)) (HypIndex 1 ε) K} (hR : IsHypTransport h R)
 
-omit [CharP K 2] in
-theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
-    (x : G) : (centralizer ({x} : Set G)).map φ.toMonoidHom = centralizer ({φ x} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hz
-    rw [mem_centralizer_singleton_iff]
-    change φ z * φ x = φ x * φ z
-    rw [← map_mul, ← map_mul, hz]
-  · intro hy
-    rw [mem_centralizer_singleton_iff] at hy
-    refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply, hy]
-
 theorem centralizer_uProj_eq {n : ℕ} (hn : 1 ≤ n) {x : StatedSU n (2 ^ f) K} (hx : x * x = 1) :
     centralizer ({uProj K n f x} : Set (StatedProj (StatedSU n (2 ^ f) K))) =
       (centralizer ({x} : Set (StatedSU n (2 ^ f) K))).map (uProj K n f) := by
@@ -243,7 +227,7 @@ theorem perfectCore_centralizer_psiU [Finite K] (hf : 2 ≤ f) (hε : 2 ≤ ε) 
   have hC : centralizer ({(hypTransport h hR (tz h hc) : StatedSU (2 + ε) (2 ^ f) K)} :
       Set (StatedSU (2 + ε) (2 ^ f) K)) =
         (centralizer ({tz h hc} : Set (hypSU h 1 ε))).map (hypTransport h hR).toMonoidHom :=
-    (map_centralizer_singleton_mulEquiv (hypTransport h hR) (tz h hc)).symm
+    (map_centralizer_singleton_eq (hypTransport h hR) (tz h hc)).symm
   rw [psiU_apply, centralizer_uProj_eq (by omega) hT, hC, ← CFSG.Quasithin.map_perfectCore,
     ← CFSG.Quasithin.map_perfectCore, perfectCore_centralizer_tz h hc hc0 hf hε, range_psiU]
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreRL2Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -141,7 +142,7 @@ theorem mul_not_mem_commutator_centralizer [Finite G] (hc : PartC T Q P₁ e u)
   have hP₁C : P₁ ≤ C := fun p hp => by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hpv := hc.commute v hvQ p hp
-    have hpu := comm_right_of_isCyclic hcyc hp hc.self_mem
+    have hpu := mul_comm_of_isCyclic hcyc hp hc.self_mem
     calc p * (v * u) = p * v * u := by group
       _ = v * p * u := by rw [hpv]
       _ = v * (p * u) := by group

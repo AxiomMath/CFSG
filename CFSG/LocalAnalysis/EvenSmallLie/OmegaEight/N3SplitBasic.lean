@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2End
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,40 +28,12 @@ structure SplitFacts (M : Model) : Prop where
 
 variable {G : Type*} [Group G]
 
-theorem mem_zpowers_of_sq {u z : G} (hu : u * u = 1) (hz : z ∈ zpowers u) : z = 1 ∨ z = u := by
-  obtain ⟨k, rfl⟩ := hz
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two, hu]
-  change u ^ k = 1 ∨ u ^ k = u
-  rw [hk, _root_.zpow_add, _root_.zpow_mul, hu2, _root_.one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero u)
-  · exact Or.inr (zpow_one u)
-
-theorem mem_sup_zpowers_iff {X : Subgroup G} {u : G} (hu : u * u = 1)
-    (hc : ∀ x ∈ X, x * u = u * x) {y : G} :
-    y ∈ X ⊔ zpowers u ↔ ∃ x ∈ X, y = x ∨ y = x * u := by
-  have hcomm : ∀ a ∈ X, ∀ b ∈ zpowers u, a * b = b * a := by
-    intro a ha b hb
-    rcases mem_zpowers_of_sq hu hb with rfl | rfl
-    · rw [mul_one, one_mul]
-    · exact hc a ha
-  constructor
-  · intro hy
-    obtain ⟨x, hx, z, hz, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm hy
-    rcases mem_zpowers_of_sq hu hz with rfl | rfl
-    · exact ⟨x, hx, Or.inl (mul_one x)⟩
-    · exact ⟨x, hx, Or.inr rfl⟩
-  · rintro ⟨x, hx, rfl | rfl⟩
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers u))
-
 theorem card_sup_zpowers [Finite G] {X : Subgroup G} {u : G} (hu : u * u = 1) (huX : u ∉ X)
     (hc : ∀ x ∈ X, x * u = u * x) : Nat.card (X ⊔ zpowers u : Subgroup G) = 2 * Nat.card X := by
   have hidx : X.relIndex (X ⊔ zpowers u) = 2 := by
     rw [relIndex_eq_two_iff]
-    refine ⟨u, mem_sup_right (mem_zpowers u), fun b hb => ?_⟩
-    obtain ⟨x, hx, rfl | rfl⟩ := (mem_sup_zpowers_iff hu hc).1 hb
+    refine ⟨u, Subgroup.mem_sup_right (mem_zpowers u), fun b hb => ?_⟩
+    obtain ⟨x, hx, rfl | rfl⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff hu hc).1 hb
     · exact Or.inr ⟨hx, fun h => huX (by simpa using X.mul_mem (X.inv_mem hx) h)⟩
     · rw [mul_assoc, hu, mul_one]
       exact Or.inl ⟨hx, fun h => huX (by simpa using X.mul_mem (X.inv_mem hx) h)⟩
@@ -88,12 +65,7 @@ variable {M : Model} {t : G} {TH W : Subgroup G} {φ : W ≃* Multiplicative (Fi
 
 theorem isPGroup_W_inf (φ : W ≃* Multiplicative (Fin 12 → ZMod 2)) (X : Subgroup G) :
     IsPGroup 2 (W ⊓ X : Subgroup G) :=
-  isPGroup_of_sq_eq_one fun _ hx => W_mem_sq φ hx.1
-
-theorem commute_inv_of_commute {x t : G} (h : x * t = t * x) : x⁻¹ * t = t * x⁻¹ := by
-  calc x⁻¹ * t = x⁻¹ * (t * x) * x⁻¹ := by group
-    _ = x⁻¹ * (x * t) * x⁻¹ := by rw [h]
-    _ = t * x⁻¹ := by group
+  isPGroup_of_mul_self fun _ hx => W_mem_sq φ hx.1
 
 theorem W_inf_le_TH [Finite G] (h : Stage2Hyp M t TH W φ) :
     W ⊓ centralizer ({t} : Set G) ≤ TH := by
@@ -101,7 +73,7 @@ theorem W_inf_le_TH [Finite G] (h : Stage2Hyp M t TH W φ) :
     intro x hx
     rw [mem_normalizer_iff]
     have hxt : x * t = t * x := mem_centralizer_singleton_iff.1 (h.TH_le hx)
-    have hx' := commute_inv_of_commute hxt
+    have hx' := inv_comm_of hxt
     have hxW := mem_normalizer_iff.1 (h.TH_le_normalizer hx)
     intro w
     constructor
@@ -175,7 +147,7 @@ theorem card_fixM_le' [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts M)
   set Y : Subgroup G := X ⊔ zpowers u with hY
   have hYsq : ∀ y ∈ Y, y * y = 1 := by
     intro y hy
-    obtain ⟨x, hx, e | e⟩ := (mem_sup_zpowers_iff hu2 hcX).1 hy <;> rw [e]
+    obtain ⟨x, hx, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff hu2 hcX).1 hy <;> rw [e]
     · exact W_mem_sq φ hx.1
     · calc x * u * (x * u) = x * (u * x) * u := by group
         _ = x * (x * u) * u := by rw [hcX x hx]
@@ -183,7 +155,7 @@ theorem card_fixM_le' [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts M)
   set E : Subgroup G := Y.map (MulAut.conj g⁻¹).toMonoidHom with hE
   have hYu : ∀ y ∈ Y, y * u = u * y := by
     intro y hy
-    obtain ⟨x, hx, e | e⟩ := (mem_sup_zpowers_iff hu2 hcX).1 hy <;> rw [e]
+    obtain ⟨x, hx, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff hu2 hcX).1 hy <;> rw [e]
     · exact hcX x hx
     · calc x * u * u = x * (u * u) := by group
         _ = u * (u * x) := by rw [hu2, mul_one, ← mul_assoc, hu2, one_mul]

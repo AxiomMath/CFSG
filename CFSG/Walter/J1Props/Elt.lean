@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.J1Recog.Inj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,25 +96,9 @@ theorem walterJ1_perfect : commutator walterJ1 = ⊤ := by
   rw [pres_perfect, MonoidHom.range_eq_top.mpr presEquiv.surjective] at h
   rw [commutator_def, ← h, Subgroup.map_top_of_surjective _ presEquiv.surjective]
 
-theorem index_ne_of_perfect {X : Type*} [Group X] (hX : commutator X = ⊤) (H : Subgroup X)
-    [hH : H.Normal] {p : ℕ} (hp : p.Prime) : H.index ≠ p := by
-  intro hidx
-  have : Fact p.Prime := ⟨hp⟩
-  have hcyc : IsCyclic (X ⧸ H) := isCyclic_of_prime_card (p := p) (by
-    rw [← Subgroup.index_eq_card, hidx])
-  have hle : commutator X ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_commute]
-    exact mul_comm' _ _
-  rw [hX, top_le_iff] at hle
-  rw [hle, Subgroup.index_top] at hidx
-  exact hp.one_lt.ne hidx
-
 theorem walterJ1_index_ne_two (H : Subgroup walterJ1) : H.index ≠ 2 := by
   intro h2
   have : H.Normal := Subgroup.normal_of_index_eq_two h2
-  exact index_ne_of_perfect walterJ1_perfect H Nat.prime_two h2
+  exact index_ne_prime_of_commutator_eq_top walterJ1_perfect H Nat.prime_two h2
 
 end CFSG.Walter.J1Props

@@ -38,7 +38,6 @@ public import CFSG.Quasithin.H13.A6S1372L76V
 public import CFSG.Quasithin.H13.A6S13827a
 public import CFSG.Quasithin.H13.A6S138Ia
 public import CFSG.Quasithin.H13.A7Nat1238QTabA7
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cL34Out
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UOver
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
@@ -49,6 +48,11 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.Sporadic.J4.QT2LocProof
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import Certificates.Certificate7014
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -107,16 +111,6 @@ theorem card_V3_filter : (Finset.univ.filter fun x : Fin 10 → ZMod 2 =>
     ∀ k ∉ ({0, 1, 4} : Finset (Fin 10)), x k = 0).card = 8 := by
   decide +kernel
 
-theorem eq_bot_of_perfect {R : Type*} [Group R] [hs : Group.IsSolvable R]
-    (h : ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ = ⊤) : (⊤ : Subgroup R) = ⊥ := by
-  obtain ⟨n, hn⟩ := hs.solvable
-  have hall : ∀ k, Subgroup.derivedSeries R k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact h
-  rw [← hall n, hn]
-
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
 open S125Fin in
@@ -147,11 +141,11 @@ theorem almostSpecial (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T
     (oTwoUpper_le _).trans (inf_le_inf_right _ le_sup_left)
   have hM₁le : mi T L F.V1 ≤ lOne L F.V1 ⊔ T := by
     have hTs : QuasithinUnique.IsSylowTwoOf T (mi T L F.V1) :=
-      isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTM₁
+      isSylowTwoOf_of_isSylowTwo hyp.sylow hTM₁
     rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hTs]
     refine sup_le_sup_right ((Subgroup.closure_le _).mpr ?_) T
     rintro x ⟨hxM, hxo⟩
-    obtain ⟨j, hj⟩ := E1.exists_pow_mem_of_mem_sup hT2 hyp.normalizes hxM.1
+    obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 hyp.normalizes hxM.1
     have hxL : x ∈ L :=
       mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hxo))
         (pow_orderOf_eq_one x) hj
@@ -167,10 +161,10 @@ theorem almostSpecial (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T
       T_le_normV₁ := hTG₁
       T_le_normV := hTV₇
       T_le_normL := hyp.normalizes
-      sylow_LT := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
+      sylow_LT := isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right
       H_le := le_rfl
       lOne_sup_le := sup_le (hlOne.trans inf_le_right) hTG₁
-      sylow_H := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTG₁
+      sylow_H := isSylowTwoOf_of_isSylowTwo hyp.sylow hTG₁
       charTwo := charTwo_of_inH' hyp.qtke hyp.sylow ⟨hTG₁, S125O2P.pCoreOf_G1_ne_bot F⟩
       irred := ⟨hirr.1, hX.trans hirr.2.2.1, hX.trans hirr.2.1,
         fun W h1 h2 h3 => hirr.2.2.2 W h1 h2 (hM₁le.trans h3)⟩ }
@@ -183,31 +177,8 @@ theorem conjClosure_le_pCoreOf (h1222 : Stmt12_2_2) (F : Frame125 T L V)
   intro u hu
   have hcc := h.conjClosure_le_N
   have hQ : tmk F.V1 ⟨u, hcc hu⟩ ∈ tildeOf F.V1 (pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G))) :=
-    omegaOneCenterOf_le _ ((secImg_le_iff.1 h.G22_one.2) ⟨u, hcc hu⟩ hu)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 h.G22_one.2) ⟨u, hcc hu⟩ hu)
   exact (secMk_mem_secImg_iff h.V₁_le_pCoreOf).1 hQ
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have hle : ∀ {X : Subgroup G} {x : G}, x ∈ Subgroup.normalizer (X : Set G) →
-      X.map (MulAut.conj x).toMonoidHom ≤ X := by
-    rintro X x hx _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hx y).mp hy
-  have hmap : ∀ {x : G}, x ∈ Subgroup.normalizer (H : Set G) →
-      x ∈ Subgroup.normalizer (K : Set G) →
-      (⁅H, K⁆ : Subgroup G).map (MulAut.conj x).toMonoidHom ≤ ⁅H, K⁆ := by
-    intro x h1 h2
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono (hle h1) (hle h2)
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact hmap hH hK ⟨y, hy, rfl⟩
-  · intro hy
-    have h := hmap (Subgroup.inv_mem _ hH) (Subgroup.inv_mem _ hK) ⟨_, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using h
 
 omit [Finite G] in
 theorem mem_normalizer_centralizerMod {N X U : Subgroup G} {g : G}
@@ -323,7 +294,7 @@ theorem comm_mem_of_irr {V₁ V₇ Q M : Subgroup G} (hQ2 : IsPGroup 2 ↥Q)
     exact V₁.mul_mem hv h⟩
   have hWeq : W = V₇ := by
     rcases hirr.2.2.2 W h1 (centralizerMod_le_left _ _ _) (fun m hm =>
-      S125St.mem_normalizer_of_conj_le (mem_normalizer_centralizerMod (hirr.2.2.1 hm)
+      mem_normalizer_of_forall_conj_mem (mem_normalizer_centralizerMod (hirr.2.2.1 hm)
         (hMQ hm) (hirr.2.1 hm))) with h | h
     · exfalso
       obtain ⟨z, hzV₇, hzV₁, hz⟩ := S125Beta.exists_fix_mod hQ2 hQV₁ hV₇Q hQV₇ hirr.1.not_ge
@@ -389,7 +360,7 @@ theorem mk_mem_img_of_mem_sup {X : Subgroup G} (hXK : X ≤ K₁)
   have e1 : (⟨v * o, sup_le hXK (CFSG.LieType.BorelTits.pCoreOf_le 2 K₁) hx⟩ : ↥K₁) =
       ⟨v, hXK hv⟩ * ⟨o, hoK⟩ := rfl
   have ho1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K₁) (⟨o, hoK⟩ : ↥K₁) = 1 := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← A6.A6L74.mem_pCoreOf_iff]
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     exact ho
   rw [e1, map_mul, ho1, mul_one]
   exact ⟨⟨v, hXK hv⟩, hv, rfl⟩
@@ -402,7 +373,7 @@ theorem mk_mem_normalizer_iff {X : Subgroup G} (hXK : X ≤ K₁)
   have hXOK : X ⊔ pCoreOf 2 K₁ ≤ K₁ := sup_le hXK (CFSG.LieType.BorelTits.pCoreOf_le 2 K₁)
   constructor
   · intro hk
-    refine S125St.mem_normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hk' : QuotientGroup.mk' (CFSG.pCore 2 ↥K₁) (k * ⟨x, hXOK hx⟩ * k⁻¹) ∈
         S125Cfg.img K₁ X := by
       rw [map_mul, map_mul, map_inv]
@@ -411,7 +382,7 @@ theorem mk_mem_normalizer_iff {X : Subgroup G} (hXK : X ≤ K₁)
       (k * ⟨x, hXOK hx⟩ * k⁻¹) (S125Cfg.img_mono le_sup_left hk')
     simpa using h1
   · intro hk
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨v, hv, rfl⟩
     have hv' : ((k : G) * v * (k : G)⁻¹) ∈ X ⊔ pCoreOf 2 K₁ :=
       (Subgroup.mem_normalizer_iff.mp hk _).mp (Subgroup.mem_sup_left hv)
@@ -432,7 +403,7 @@ theorem mem_pCoreOf_of_mk_mem {Nt : Subgroup G} {NE : Subgroup (↥K₁ ⧸ CFSG
     exact (hiff k').1 (CFSG.LieType.BorelTits.pCoreOf_le 2 NE hk')
   have hP₂n : Nt ≤ Subgroup.normalizer (P₂ : Set G) := by
     intro n hn
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨k', hk', rfl⟩
     have hnK := hNtK hn
     refine ⟨⟨n, hnK⟩ * k' * ⟨n, hnK⟩⁻¹, ?_, rfl⟩
@@ -612,7 +583,7 @@ theorem not_comm_le_V1 (hJs : IsSimpleGroup NativeSporadic.J4) (h1222 : Stmt12_2
     intro v hv
     have h1 : π ⟨v, hVK hv⟩ ∈ (C.subgroupOf K₁).map π := ⟨⟨v, hVK hv⟩, hVC hv, rfl⟩
     rw [hb, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← A6.A6L74.mem_pCoreOf_iff] at h1
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
     exact h1
   · obtain ⟨-, hphi⟩ := S125Pm.phi_li_iff h1222 F hH (S125L8.autOn_l1 h1222 F hH)
     obtain ⟨l₁, hl₁, hφ₁⟩ :=
@@ -659,7 +630,7 @@ theorem comm_sup_eq (hJs : IsSimpleGroup NativeSporadic.J4) (h1222 : Stmt12_2_2)
     inf_le_left.trans (sup_le hf.normalizes hf.T_le)
   have hMG₁ : M₁ ≤ G₁ := inf_le_right
   have hG₁O : G₁ ≤ Subgroup.normalizer (OK : Set G) :=
-    hK₁n.trans (S125Fin.normalizer_le_normalizer_pCoreOf K₁)
+    hK₁n.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁)
   have hOKO₁ : OK ≤ O₁ := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 K₁).trans hKG) hG₁O
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
@@ -706,9 +677,9 @@ theorem comm_sup_eq (hJs : IsSimpleGroup NativeSporadic.J4) (h1222 : Stmt12_2_2)
       rw [commutatorElement_def]
       exact hA u hu v hv) hV₁V₇
     have hMN : M₁ ≤ Subgroup.normalizer ((⁅U₁, V⁆ ⊔ F.V1 : Subgroup G) : Set G) := fun m hm =>
-      S125Fin.mem_normalizer_sup
+      mem_normalizer_sup_of'
         (fun x hx => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp
-          (mem_normalizer_commutator (hUn (hMG₁ hm)) (hMV hm)) x).mp hx))
+          (mem_normalizer_commutator_of_mem (hUn (hMG₁ hm)) (hMV hm)) x).mp hx))
         (fun x hx => Subgroup.mem_sup_right
           ((Subgroup.mem_normalizer_iff.mp (hMG₁ hm) x).mp hx))
     rcases hirr17.2.2.2 _ le_sup_right hle hMN with h | h
@@ -753,10 +724,10 @@ theorem card_img_eq (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L
         fun _ => rfl⟩
     · have hx : π (Subgroup.inclusion hVK (x : ↥V)) = 1 := MonoidHom.mem_ker.1 x.2
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-        ← A6.A6L74.mem_pCoreOf_iff] at hx
+        ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hx
       exact hx
     · show π (Subgroup.inclusion hVK ⟨y, y.2.1⟩) = 1
-      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← A6.A6L74.mem_pCoreOf_iff]
+      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       exact y.2.2
   have hcard := Subgroup.card_ker_mul_card_range ρ
   rw [hrange, hkerc, hf.card, hVOK, S125Beta.card_V7] at hcard
@@ -821,7 +792,7 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
   have hMV : M₁ ≤ Subgroup.normalizer (V : Set G) := inf_le_left.trans (sup_le hLV hTV)
   have hMG₁ : M₁ ≤ Subgroup.normalizer (F.V1 : Set G) := inf_le_right
   have hG₁O : Subgroup.normalizer (F.V1 : Set G) ≤ Subgroup.normalizer (OK : Set G) :=
-    hK₁n.trans (S125Fin.normalizer_le_normalizer_pCoreOf K₁)
+    hK₁n.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁)
   have hVOn : V ≤ Subgroup.normalizer (OK : Set G) :=
     hVK.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K₁)
   have hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => by
@@ -833,7 +804,7 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
   set N := S125Cfg.img K₁ M₁ with hN
   have hNE : N ≤ Subgroup.normalizer (E : Set (↥K₁ ⧸ CFSG.pCore 2 ↥K₁)) := by
     rintro _ ⟨m, hm, rfl⟩
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨v, hv, rfl⟩
     refine ⟨m * v * m⁻¹, ?_, by simp⟩
     show ((m : G) * v * (m : G)⁻¹) ∈ V
@@ -852,9 +823,9 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
   have hNtV₇ : Nt ≤ Subgroup.normalizer (F.V7 : Set G) := by
     intro k hk
     rw [← hC7']
-    exact S125Fin.mem_normalizer_sup
+    exact mem_normalizer_sup_of'
       (fun y hy => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp
-        (mem_normalizer_commutator (le_normalizer_conjClosure _ _ (hKG (hNtK hk))) hk.2) y).mp hy))
+        (mem_normalizer_commutator_of_mem (le_normalizer_conjClosure _ _ (hKG (hNtK hk))) hk.2) y).mp hy))
       (fun y hy => Subgroup.mem_sup_right
         ((Subgroup.mem_normalizer_iff.mp (hKG (hNtK hk)) y).mp hy))
   set Qt := pCoreOf 2 Nt with hQt
@@ -866,7 +837,7 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
   have hMNt : M₁ ≤ Subgroup.normalizer (Nt : Set G) := by
     intro m hm
     have hmVO : m ∈ Subgroup.normalizer ((V ⊔ OK : Subgroup G) : Set G) :=
-      S125Fin.mem_normalizer_sup
+      mem_normalizer_sup_of'
         (fun v hv => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hMV hm) v).mp hv))
         (fun o ho => Subgroup.mem_sup_right
           ((Subgroup.mem_normalizer_iff.mp (hG₁O (hMG₁ hm)) o).mp ho))
@@ -878,7 +849,7 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
   have hQtriv := comm_mem_of_irr (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Nt)
     (hQtNt.trans (hNtK.trans hKG)) (hV₇OK.trans hOKQt) (hQtNt.trans hNtV₇)
     (lemma12_5_2_of h1222 G T L V F hH).1.2.2.2.2.1
-    (fun m hm => S125Fin.normalizer_le_normalizer_pCoreOf Nt (hMNt hm))
+    (fun m hm => RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf Nt (hMNt hm))
     (fun v hv => hKG (hVK (hV₇V hv)))
   set Cs := CFSG.inSubgroup CFSG.perfectResidual
     (Subgroup.centralizer (E : Set (↥K₁ ⧸ CFSG.pCore 2 ↥K₁))) with hCs
@@ -919,7 +890,7 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
     rw [hφ₂]
     rfl
   have hCtN3 : Ct ≤ Subgroup.normalizer (F.V3 : Set G) := fun c hc =>
-    S125St.mem_normalizer_of_conj_le (conj_mem_V3 F hLV hTV hφ₁' hφ₂' hQtriv
+    mem_normalizer_of_forall_conj_mem (conj_mem_V3 F hLV hTV hφ₁' hφ₂' hQtriv
       (hNtV₇ (hCtNt hc)) (hKG (hCtK hc)) (by simpa using hCL c⁻¹ (Ct.inv_mem hc) l₁ hl₁)
       (by simpa using hCL c⁻¹ (Ct.inv_mem hc) l₂ hl₂))
   have hCtN1 : Ct ≤ Subgroup.normalizer (F.V1 : Set G) := hCtK.trans hKG
@@ -933,7 +904,7 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
     (fun c hc => (secAct_eq_one_iff hCtN3 hCtN1 c).2 fun a ha => by
       have hcO : (c : G) ∈ OK := by
         rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-          ← A6.A6L74.mem_pCoreOf_iff] at hc
+          ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hc
         exact hc
       have h := F.V1.inv_mem (hQtriv c (hOKQt hcO) a (hV₃V₇ ha))
       have hca : (c : G) * a * (c : G)⁻¹ ∈ V :=
@@ -972,7 +943,7 @@ theorem V_le_pCoreOf_of_j4 (hβ : KG125BetaJ4) (hJs : IsSimpleGroup NativeSporad
     exact QuotientGroup.eq.1 h1
   set r : G := (q : G) * (((c * q)⁻¹ * ⟨y, hyK⟩ : ↥K₁) : G) with hr
   have hrQt : r ∈ Qt :=
-    Qt.mul_mem (hQEQt q hqs) (hOKQt ((A6.A6L74.mem_pCoreOf_iff _).2 ho))
+    Qt.mul_mem (hQEQt q hqs) (hOKQt ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 ho))
   have hyeq : (y : G) = c * r := by
     rw [hr]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]

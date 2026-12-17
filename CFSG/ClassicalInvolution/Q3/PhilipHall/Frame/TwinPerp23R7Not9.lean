@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemO
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -176,17 +177,6 @@ theorem P23ZData.relIndex_aSub (hZ : P23ZData t u e Z) {f : Y} (hf : f ∈ p23Or
   rw [h2] at h1
   exact h1
 
-theorem index_centralizer_eq_ncard' {G : Type*} [Group G] (x : G) :
-    (Subgroup.centralizer {x}).index = {y | IsConj x y}.ncard := by
-  have h1 : (Subgroup.centralizer {x}).index = (MulAction.stabilizer (ConjAct G) x).index := by
-    rw [Subgroup.centralizer_eq_comap_stabilizer]
-    exact Subgroup.index_comap_of_surjective _ ConjAct.toConjAct.surjective
-  rw [h1, MulAction.index_stabilizer]
-  congr 1
-  ext y
-  simp only [ConjAct.mem_orbit_conjAct, Set.mem_ofPred_eq]
-  exact isConj_comm
-
 theorem P23ZData.orb_ncard (hZ : P23ZData t u e Z) {C : Subgroup Y}
     (hCdef : C = Subgroup.centralizer ({t} : Set Y)) (xe : ↥C) (hxe : (xe : Y) = e) :
     (p23Orb Z t e).ncard = (Subgroup.centralizer {F7I.piC C xe}).index := by
@@ -228,17 +218,6 @@ theorem P23ZData.orb_ncard (hZ : P23ZData t u e Z) {C : Subgroup Y}
       simp [hxe]
     refine hconj.trans ?_
     rw [hq']
-
-theorem relIndex_ne_zero' (H K : Subgroup Y) : H.relIndex K ≠ 0 := by
-  intro h
-  have h1 := Subgroup.relIndex_mul_card H K
-  rw [h, zero_mul] at h1
-  exact (Nat.card_pos (α := ↥K)).ne' h1.symm
-
-theorem relIndex_mul_card_of_le {H K : Subgroup Y} (hHK : H ≤ K) :
-    H.relIndex K * Nat.card H = Nat.card K := by
-  have h1 := Subgroup.relIndex_mul_card H K
-  rwa [inf_of_le_left hHK] at h1
 
 theorem P23ZData.card_ge_32 (hZ : P23ZData t u e Z) (ht1 : t ≠ 1)
     (h9 : (p23Orb Z t e).ncard = 9) : 32 ≤ Nat.card Z := by
@@ -369,7 +348,7 @@ theorem p23E7Not9C_of_steps (h0 : P23E7ZEx n) (h7 : P23E7N7 n) (h1 : P23E7LL1 n)
   have hAZ : A ≤ Z := aSub_le R Z e
   have ha4 : A.relIndex Z ≤ 4 := h7 hcit hP Y R S t K' W u e g hc hno hE hZ Z hZd
   have hA8 : 8 ≤ Nat.card A := by
-    have := relIndex_mul_card_of_le hAZ
+    have := relIndex_mul_card_of_le_sylowIndep hAZ
     nlinarith
   have hb : ∀ f ∈ p23Orb Z t e, (aSub R Z f).relIndex A ≤ 2 := by
     intro f hf
@@ -390,15 +369,15 @@ theorem p23E7Not9C_of_steps (h0 : P23E7ZEx n) (h7 : P23E7N7 n) (h1 : P23E7LL1 n)
     have hmul := Subgroup.relIndex_mul_relIndex (A ⊓ aSub R Z f) A Z inf_le_left hAZ
     have hle : (aSub R Z f).relIndex A ≤ A.relIndex Z := by
       rw [← haf]
-      exact Subgroup.relIndex_le_of_le_right hAZ (relIndex_ne_zero' _ _)
+      exact Subgroup.relIndex_le_of_le_right hAZ (Quasithin.Stroth.s1_relIndex_ne_zero _ _)
     rw [Subgroup.inf_relIndex_left] at hmul
-    have hpos : 0 < (aSub R Z f).relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+    have hpos : 0 < (aSub R Z f).relIndex A := Nat.pos_of_ne_zero (Quasithin.Stroth.s1_relIndex_ne_zero _ _)
     nlinarith
   obtain ⟨f₁, hf₁, hf₁e⟩ := Set.exists_ne_of_one_lt_ncard (by omega : 1 < (p23Orb Z t e).ncard) e
   set U := A ⊓ aSub R Z f₁ with hUdef
   have hUA : U ≤ A := inf_le_left
   have hUcard : 4 ≤ Nat.card U := by
-    have := relIndex_mul_card_of_le hUA
+    have := relIndex_mul_card_of_le_sylowIndep hUA
     rw [hUdef, Subgroup.inf_relIndex_left] at this
     have := hb f₁ hf₁
     nlinarith

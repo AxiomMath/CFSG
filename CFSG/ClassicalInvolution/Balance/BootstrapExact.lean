@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapDelta
 public import CFSG.ClassicalInvolution.Balance.BootstrapMember
 public import CFSG.ClassicalInvolution.Balance.PassTwoConj
 import CFSG.ClassicalInvolution.LBalance.Main
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -26,7 +27,7 @@ theorem isQuasisimple_of_deltaCore_eq_bot_layer {C K F : Subgroup G} (hKC : IsSu
     CFSG.Open.IsQuasisimple K :=
   isQuasisimple_of_deltaCore_eq_bot hKC hKperf hKq hKF hΔ fun f hf hf1 =>
     commutator_oddCoreIn_normalClosureIn_le_of_l2PrimeBalance l2PrimeBalance hF hf hFC
-      (le_inf (isSubnormal_le hKC) hKF) hsub hKperf hKq (hB f hf hf1)
+      (le_inf (IsSubnormal.le hKC) hKF) hsub hKperf hKq (hB f hf hf1)
 
 theorem exactMembers_of_deltaCore_eq_bot [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h9 : p ^ f ≠ 9) (h0 : ModelClauseZero)
@@ -51,8 +52,8 @@ theorem exactMembers_of_deltaCore_eq_bot [IsSimpleGroup G] (hnab : ∃ a b : G, 
   have hFC : F ≤ C := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hzF x hx).symm
   have hsub : IsSubnormal K (C ⊓ Subgroup.centralizer (F : Set G)) := by
-    have h := isSubnormal_inf hz.subnormal (C ⊓ Subgroup.centralizer (F : Set G))
-    rwa [inf_eq_left.mpr (le_inf (isSubnormal_le hz.subnormal) hKF),
+    have h := IsSubnormal.inf hz.subnormal (C ⊓ Subgroup.centralizer (F : Set G))
+    rwa [inf_eq_left.mpr (le_inf (IsSubnormal.le hz.subnormal) hKF),
       inf_eq_right.mpr inf_le_left] at h
   have hq' : CFSG.Open.IsQuasisimple K := by
     refine isQuasisimple_of_deltaCore_eq_bot_layer hz.subnormal hmem.perfect hmem.quasisimple hF

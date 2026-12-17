@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQBlockRadicalR2Inputs
 public import CFSG.Quasithin.H13.NQBlockThreeDivisible
 public import CFSG.Quasithin.H13.NQCoreT2Holds
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -28,16 +30,6 @@ theorem reducedAggregate_le_omegaOneCenterOf (H : Subgroup G) :
     exact congrArg Subtype.val (hvc q' hq').symm
   · change (v : G) ^ 2 = 1
     exact congrArg Subtype.val hv2
-
-theorem pCoreOf_le_centralizer_reducedAggregate (H : Subgroup G) :
-    pCoreOf 2 H ≤ centralizer (reducedAggregate H : Set G) := fun p hp =>
-  mem_centralizer_iff.mpr fun _ hu =>
-    (mem_omegaOneCenterOf_iff.mp (reducedAggregate_le_omegaOneCenterOf H hu)).2.1 p hp
-
-theorem isTwoReducedIn_reducedAggregate (H : Subgroup G) :
-    IsTwoReducedIn H (reducedAggregate H) := by
-  have h := A4.isTwoReducedIn_twoReducedJoin H
-  rwa [← primeReducedAggregate_map_subtype_eq_twoReducedJoin] at h
 
 omit [Finite G] in
 theorem le_centralizer_of_oTwoUpper_le [Finite G] {H D V : Subgroup G}
@@ -105,8 +97,8 @@ theorem exists_modO2_equiv [Finite G] {H D : Subgroup G} (hD : D ∈ cComp H) :
   have hψk : ψ.ker = CFSG.pCore 2 ↥D := by
     ext x
     rw [MonoidHom.mem_ker, hψdef, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf, mem_pCore_iff_mem_pCoreOf]
-    exact ⟨fun h => (mem_pCore_iff_mem_pCoreOf x).mp (mem_pCore_of_mem_pCoreOf hDH x h),
+      QuotientGroup.eq_one_iff, szN4_mem_pCore_iff, szN4_mem_pCore_iff]
+    exact ⟨fun h => (szN4_mem_pCore_iff x).mp (E1.ThinA5.mem_pCore_of_mem_pCoreOf hDH x h),
       fun h => CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hD) h⟩
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hψk.symm).trans
     (QuotientGroup.quotientKerEquivRange ψ)).trans (MulEquiv.subgroupCongr hψr), fun _ => rfl⟩
@@ -256,7 +248,7 @@ theorem radical_le_centralizer_of_maximalLocal
     obtain ⟨r, hr, rfl⟩ := hxR
     by_cases hr1 : (r : ↥D ⧸ CFSG.pCore 2 ↥D) = 1
     · have h1 := (QuotientGroup.eq_one_iff r).mp hr1
-      rw [mem_pCore_iff_mem_pCoreOf] at h1
+      rw [szN4_mem_pCore_iff] at h1
       exact hPV (hDP h1)
     have hxR' : e (r : ↥D ⧸ CFSG.pCore 2 ↥D) ∈ CFSG.solvableRadical ↥(modO2Image (D ⊔ T) D) := by
       rw [← CFSG.LieType.SteinbergBR.solvableRadical_map_equiv e]
@@ -273,7 +265,7 @@ theorem radical_le_centralizer_of_maximalLocal
         exact orderOf_map_dvd (QuotientGroup.mk' (CFSG.pCore 2 ↥D)) r
       exact (Nat.dvd_prime_pow hp).mp h1
     obtain ⟨hp5, hxP, hshape⟩ := a36_prime_element hA hDbq hp hp2 hxR' hx1 hj
-    have hPe := CFSG.LieType.SteinbergBR.pCore_map_equiv p e
+    have hPe := pCore_map_iso p e
     have hrP : (r : ↥D ⧸ CFSG.pCore 2 ↥D) ∈ CFSG.pCore p (↥D ⧸ CFSG.pCore 2 ↥D) := by
       rw [← hPe] at hxP
       obtain ⟨z, hz, hze⟩ := hxP
@@ -293,7 +285,7 @@ theorem radical_le_centralizer_of_maximalLocal
         exact subset_closure ⟨hrP, hrp⟩
       obtain ⟨y, hy, hyr⟩ := hmem
       have hz : y⁻¹ * r ∈ CFSG.pCore 2 ↥D := QuotientGroup.eq.mp hyr
-      rw [mem_pCore_iff_mem_pCoreOf] at hz
+      rw [szN4_mem_pCore_iff] at hz
       have hrr : (r : G) = (y : G) * ((y⁻¹ * r : ↥D) : G) := by
         rw [coe_mul, coe_inv, mul_inv_cancel_left]
       change ((r : ↥D) : G) ∈ _
@@ -330,6 +322,6 @@ theorem radical_le_centralizer_of_maximalLocal
     (closure_le _).mpr fun x hx => hodd x hx.1 hx.2
   exact le_centralizer_of_oTwoUpper_le (isTwoReducedIn_reducedAggregate (D ⊔ T))
     ((map_subtype_le _).trans hDH)
-    (hHD.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) hO
+    (hHD.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) hO
 
 end CFSG.Quasithin.H13.NQBlock

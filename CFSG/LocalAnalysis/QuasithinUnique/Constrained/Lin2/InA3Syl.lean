@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Lines
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Strong
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamilies
 
 public section
 
@@ -20,14 +22,14 @@ theorem exists_mem_normalizer_not_mem_of_lt {P K : Subgroup G} (hP : IsPGroup 2 
   let KP : Subgroup P := K.subgroupOf P
   have hne : KP ≠ ⊤ := by
     intro htop
-    obtain ⟨z, hzP, hzK⟩ := IsConcreteLE.exists_of_lt hKP
+    obtain ⟨z, hzP, hzK⟩ := exists_mem_notMem_of_lt hKP
     have : (⟨z, hzP⟩ : P) ∈ KP := by rw [htop]; trivial
     exact hzK (Subgroup.mem_subgroupOf.mp this)
   have hlt : KP < ⊤ := lt_top_iff_ne_top.2 hne
   have : Group.IsNilpotent P := hP.isNilpotent
   have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
   have hlt' : KP < Subgroup.normalizer (KP : Set P) := hnc KP hlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt hlt'
   refine ⟨x, x.2, ?_, fun h => hxnot (Subgroup.mem_subgroupOf.mpr h)⟩
   have hxsub : x ∈ (Subgroup.normalizer (K : Set G)).subgroupOf P := by
     rw [Subgroup.subgroupOf_normalizer_eq (show K ≤ P from hKP.le)]
@@ -113,7 +115,7 @@ theorem S_s_sylow {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 
     (hGQL ▸ (Subgroup.le_normalizer : L ≤ Subgroup.normalizer (L : Set G)))
   have htwo : twoPart (P ⊔ L : Subgroup G) = L.relIndex P * twoPart L := by
     unfold twoPart
-    rw [hcardX, hk, Nat.factorization_mul (by positivity) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcardX, hk, Nat.factorization_mul (by positivity) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, pow_add]
     simp
   have hbR : L.relIndex P * Nat.card R ≤ Nat.card S := by
@@ -123,12 +125,12 @@ theorem S_s_sylow {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 
   have hSRn : S ≤ Subgroup.normalizer (R : Set G) := hcfg.S_le_T.trans (E.TnR hcfg)
   have hS_eq : R ⊔ (S ⊓ C) = S := by
     obtain ⟨F, hcyc, hFS, hRF, hRFS, hfus⟩ := E.exists_F hcfg
-    exact (eq_sup_centralizer_involution (thompsonJ_le_self S) le_rfl
+    exact (eq_sup_centralizer_involution (Setup.Campbell.thompsonJ_le_self' S) le_rfl
       (Subgroup.le_normalizer) hSRn hFS hcyc hRF hRFS hfus hs hsR hs2).symm
   have hSC : Nat.card S * Nat.card (R ⊓ C : Subgroup G) =
       Nat.card R * Nat.card (S ⊓ C : Subgroup G) := by
-    have h1 := card_sup_mul_card_inf (A := S ⊓ C) (B := R) (inf_le_left.trans hSRn)
-    rw [sup_comm, hS_eq, inf_comm, ← inf_assoc, inf_eq_left.mpr (thompsonJ_le_self S)] at h1
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := S ⊓ C) (K := R) (inf_le_left.trans hSRn)
+    rw [sup_comm, hS_eq, inf_comm, ← inf_assoc, inf_eq_left.mpr (Setup.Campbell.thompsonJ_le_self' S)] at h1
     rw [mul_comm (Nat.card R)]
     exact h1
   have hRpos : 0 < Nat.card R := Nat.card_pos
@@ -169,7 +171,7 @@ theorem T_s_sylow {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 
     calc conjR Us y ≤ conjR (R ⊓ C) y := conjR_mono hUsR y
       _ = R ⊓ C := conjR_eq_of_mem_normalizer hyRs
   have hEl : IsElemAbelian 2 (conjR Us y) :=
-    (isElemAbelian_conjR_iff Us y).mpr (IsElemAbelian.mono inf_le_left hUe)
+    (isElemAbelian_conjR_iff Us y).mpr (Fan86.Sigma3.elem_mono inf_le_left hUe)
   have hVc : Nat.card (conjR U x ⊓ C : Subgroup G) = Nat.card Us :=
     E.card_conjR_U_inf_centralizer hcfg hs hsR hs2 hxT.1
   have hVeq : conjR U x ⊓ C = conjR Us x := by

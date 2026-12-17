@@ -55,7 +55,7 @@ theorem s2019ChevSpecialQ_holds : S2019ChevSpecialQ := by
     have hT := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r Q hv
     have hcl : StatedClassicalModel Y .PSL (r + 1) Q.p Q.exponent := by
       rcases hT.2 with h | ⟨h0, -⟩
-      · exact CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv e.symm h
+      · exact StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
       · omega
     rw [PrimePower.card_def]
     exact hasS2019SpecialQ_of_statedClassicalModel hcl hq2 fun _ => by omega

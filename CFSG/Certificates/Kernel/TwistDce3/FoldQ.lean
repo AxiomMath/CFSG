@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.TwistDce3.FoldQ
 public import CFSG.Certificates.Kernel.TwistDce3.Words
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Rat.Cast.Order
 
 public section
 
@@ -13,7 +16,7 @@ open CFSG.KC.YModel (fieldAt)
 open CFSG.KC.TwDce3 (isOne evP)
 open CFSG.KC.TwDce3Q (ev3Q ev3T isOneQ)
 open CFSG.Certificates.TwDce.Words (sB_eq lst)
-open CFSG.Certificates.TwDce3.Words (land15 shr4 digs_succ evP_eq lst_eq)
+open CFSG.Certificates.TwDce3.Words (evP_eq)
 
 @[expose] noncomputable def dg (n s : ℕ) : List ℕ := (List.range n).map (fun i => s / 16 ^ i % 16)
 
@@ -66,7 +69,7 @@ theorem ev3T_eq (k : ℕ → ℕ → ℕ → Bool) : ∀ n s x y z,
   | zero => intro s x y z; rfl
   | succ n ih =>
     intro s x y z
-    rw [ev3T_succ, ih, land15, shr4, dg_succ, mv_cons, mv_cons, mv_cons]
+    rw [ev3T_succ, ih, TwDce.Words.land15, TwDce.Words.shr4, dg_succ, mv_cons, mv_cons, mv_cons]
 
 theorem ev3Q_succ (k : ℕ → ℕ → ℕ → ℕ → Bool) (q s x y z : ℕ) :
     ev3Q PB F (q + 1) s x y z k = ev3Q PB F q (Nat.shiftRight s 16)
@@ -99,16 +102,12 @@ theorem ev3Q_eq (k : ℕ → ℕ → ℕ → ℕ → Bool) : ∀ q s x y z,
   | zero => intro s x y z; simp only [Nat.mul_zero, pow_zero, Nat.div_one]; rfl
   | succ q ih =>
     intro s x y z
-    rw [ev3Q_succ, ih, land15, land15, land15, land15, shr4, shr8, shr12, shr16, div16_four,
+    rw [ev3Q_succ, ih, TwDce.Words.land15, TwDce.Words.land15, TwDce.Words.land15, TwDce.Words.land15, TwDce.Words.shr4, shr8, shr12, shr16, div16_four,
       show 4 * (q + 1) = 4 * q + 4 by ring, dg_four]
     simp only [mv_cons]
 
 theorem shr2 (n : ℕ) : Nat.shiftRight n 2 = n / 4 := by
   rw [show Nat.shiftRight n 2 = n >>> 2 from rfl, Nat.shiftRight_eq_div_pow]
-
-theorem land3 (n : ℕ) : Nat.land n 3 = n % 4 := by
-  change n &&& (2 ^ 2 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod]
 
 theorem mv_split (n s x : ℕ) :
     mv PB F (dg n s) x = mv PB F (dg (n % 4) (s / 16 ^ (4 * (n / 4)))) (mv PB F (dg (4 * (n / 4)) s) x) := by
@@ -116,7 +115,7 @@ theorem mv_split (n s x : ℕ) :
   rw [dg_add, mv_append]
 
 theorem evP_mv (w x : ℕ) : evP PB F w x = mv PB F (dg (wLen w) (wStr w)) x := by
-  rw [evP_eq, lst_eq]
+  rw [evP_eq, TwDce.Words.lst_eq]
   rfl
 
 theorem andB3 (a b c : Bool) : CFSG.KC.andB a (CFSG.KC.andB b c) =
@@ -136,7 +135,7 @@ theorem isOneQ_eq (BS w : ℕ) : isOneQ PB F BS w = isOne PB F BS 3 w := by
   rw [isOne3_eq]
   unfold isOneQ
   simp only [sB_eq]
-  rw [ev3Q_eq, ev3T_eq, shr2, land3, ← mv_split, ← mv_split, ← mv_split, evP_mv, evP_mv, evP_mv]
+  rw [ev3Q_eq, ev3T_eq, shr2, land_three, ← mv_split, ← mv_split, ← mv_split, evP_mv, evP_mv, evP_mv]
   exact andB3 _ _ _
 
 end

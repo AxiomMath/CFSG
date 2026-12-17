@@ -43,10 +43,6 @@ private lemma tbjT_conj_diagAut_swap_apply_eq {s : Fin r → ZMod p} (hs : ∀ i
         show s l * (s l * toAdd (f l)) = toAdd (f l) from by
           rw [← mul_assoc, hs l, one_mul], ofAdd_toAdd]
 
-private lemma tbjT_dinv_apply_self {i k : Fin r} (hik : i ≠ k)
-    (f : Fin r → Multiplicative (ZMod p)) : dinv i k f i = (f i)⁻¹ := by
-  rw [dinv, Function.update_self, Function.update_of_ne hik]
-
 private lemma tbjT_dinv_apply_other {i k : Fin r} (hik : i ≠ k)
     (f : Fin r → Multiplicative (ZMod p)) : dinv i k f k = (f k)⁻¹ := by
   rw [dinv, Function.update_of_ne (Ne.symm hik), Function.update_self]
@@ -119,7 +115,7 @@ theorem TBJOmData.torusAut_twisted_of_blockData [Fact p.Prime] (_hp2 : p ≠ 2)
     simp only [hsdef]
     rw [ite_eq_left hiP, ← mul_div_assoc, mul_div_cancel_left₀ _ ha]
   have h3 : 3 ≤ S.card := by
-    have h := tbjA_three_le_card_class_of_ne_zero (Fact.out : p.Prime) (Δ.τΩ hA) f₀ J a P ha
+    have h := three_le_card_class_of_ne_zero (Fact.out : p.Prime) (Δ.τΩ hA) f₀ J a P ha
       hP hcent hcount
     rwa [Nat.card_eq_fintype_card, Fintype.card_subtype, ← hSdef] at h
   have hub : Δ.torusAut hA J ≤ twistedPermAut r p S s hs := by

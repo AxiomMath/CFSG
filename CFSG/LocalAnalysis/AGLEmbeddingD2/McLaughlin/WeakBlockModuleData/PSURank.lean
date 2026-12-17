@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.P
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.CensusRank
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.PSULift
+import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -93,7 +95,7 @@ theorem two_le_pRank_of_psu_cover (hGA : CFSG.Open.GriessAllModelsStatement)
         mul_comm, pow_mul, hg₀3, one_pow]
     have := hcube _ hw hw3
     exact hind m (mul_inv_eq_one.mp this)
-  have := two_le_pRank_of_gens hx3 hy3 hxy hx1 hxn
+  have := SectionRank.two_le_pRank_top_of_commute hx3 hy3 hxy hx1 hxn
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup PE]
   exact this
 
@@ -180,7 +182,7 @@ theorem two_le_pRank_of_psu_extension (hGA : CFSG.Open.GriessAllModelsStatement)
       have := P.mul_mem hu (hZP this)
       simpa using this
     exact ⟨x0, hx0, rfl⟩
-  obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT
   have hrank := two_le_pRank_of_psu_cover hGA hF hn h3n e hYc hEperf p hp hkcen hkc T'
     (P.map (QuotientGroup.mk' (Subgroup.center X))) (by rw [hT']; exact hNJ) PE hPEmem
   set f : ↥P →* ↥PE := (QuotientGroup.mk' Z2).subgroupMap P with hf

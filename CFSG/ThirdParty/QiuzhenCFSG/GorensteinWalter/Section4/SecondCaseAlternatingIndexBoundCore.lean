@@ -45,12 +45,6 @@ private theorem card_alternatingGroupSeven :
   rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
   decide
 
-/-- The distinguished double transposition has cycle type `{2,2}`. -/
-private theorem a7t_perm_cycleType :
-    (a7t : Equiv.Perm (Fin 7)).cycleType = {2, 2} := by
-  show (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3).cycleType = {2, 2}
-  exact Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide)
-
 /-- The centralizer of a double transposition in `S₇` has order `48`. -/
 private theorem a7t_perm_centralizer_card :
     Nat.card (Subgroup.centralizer
@@ -373,7 +367,9 @@ public theorem index_le_seven_of_countData
   have hbase : Nat.card {x : G // IsInvolution x ∧ π x = ω0} = 105 := by
     have h := base_fiber_card_eq (G := G) M
     -- unfold π/ω0 in h and replace by d.base_involutions_card
-    simpa [π, ω0] using h.trans d.base_involutions_card
+    have h2 := h.trans d.base_involutions_card
+    simp only [π, ω0, inv_one]
+    exact h2
   have hbound : ∀ ω : Ω, ω ≠ ω0 →
       Nat.card {x : G // IsInvolution x ∧ π x = ω} ≤ 21 := by
     intro ω hω

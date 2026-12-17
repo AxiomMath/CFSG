@@ -13,12 +13,10 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBlocks
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.Monster.B.Classical.PlaneAut
@@ -32,22 +30,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -57,6 +44,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_3
 
 public section
 
@@ -141,7 +135,7 @@ theorem not_isScalar_of_not_mem_zpowers {c e : V ≃ₗ[ZMod 2] V} (_hc3 : order
   refine Subgroup.mem_zpowers_iff.2 ⟨i, LinearEquiv.ext fun v => ?_⟩
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.1 (hsup ▸ Submodule.mem_top : v ∈ _)
   have hu' : c u = u := (OrderThreeSplitting.mem_fixedSpace_iff (c := c.toLinearMap)).1 hu
-  rw [map_add, map_add, hefix u hu, hi w hw, zpow_natCast, pow_apply_eq_of_apply_eq hu' i]
+  rw [map_add, map_add, hefix u hu, hi w hw, zpow_natCast, I269R.pow_apply_of_fixed hu' i]
 
 private theorem omega_pow_five_eq_one (μ : OmegaField) (hμ : μ ^ 5 = 1) : μ = 1 := by
   have h2 : (2 : OmegaField) = 0 := omegaField_two_eq_zero

@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CaseU
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.InnerPGroup
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma105More
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -63,7 +71,7 @@ theorem exists_a_gamma (hc : S10Ctx G p) (hin : Lemma105Inputs G p) {B : Subgrou
     exact h1
   have hLc : GLAPComponent p (cx x) L := hS.2.2
   have hIc : GLAPComponent p (L ⊓ cx b) (Ipart p L b) := (Icomp_of_cfg hc hin h).1
-  have hIL : Ipart p L b ≤ L := (layer_le p _).trans inf_le_left
+  have hIL : Ipart p L b ≤ L := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans inf_le_left
   have hJ : Jpart p (Ipart p L b) a = L := by
     show closureIn (Ipart p L b) (GLAPLayer p (cx a)) = L
     rw [hcx]
@@ -89,61 +97,6 @@ private theorem gamma_cs_zpowers_sup (u v : G) :
         (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 hv.symm))
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hk)
 
-omit [Finite G] in
-private theorem casegamma_eq_of_barX_top {p : ℕ} {K J : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥K)
-    (hOZ : GLAPPrimeCore p ↥K ≤ Subgroup.center ↥K) (hJK : J ≤ K) (hbar : barX p K J = ⊤) : J = K := by
-  classical
-  have hdec : ∀ g : ↥K, ∃ j : ↥K, j ∈ J.subgroupOf K ∧ ∃ u : ↥K, u ∈ Subgroup.center ↥K ∧ g = j * u := by
-    intro g
-    have hle : barX p K K ≤ barX p K J := by rw [barX_self, hbar]
-    obtain ⟨j, hjJ, hjz⟩ := exists_of_barX_le hle g.2 g.2
-    unfold GLAPPrimeCoreOf at hjz
-    obtain ⟨u, hu, hue⟩ := Subgroup.mem_map.1 hjz
-    refine ⟨⟨j, hJK hjJ⟩, Subgroup.mem_subgroupOf.2 hjJ, u, hOZ hu, ?_⟩
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [show (u : G) = j⁻¹ * g from hue, mul_inv_cancel_left]
-  have hcomm : commutator ↥K ≤ J.subgroupOf K := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g _ h _
-    obtain ⟨j₁, hj₁, u₁, hu₁, rfl⟩ := hdec g
-    obtain ⟨j₂, hj₂, u₂, hu₂, rfl⟩ := hdec h
-    rw [commutatorElement_mul_center_left hu₁, commutatorElement_mul_center_right hu₂,
-      commutatorElement_def]
-    exact (J.subgroupOf K).mul_mem ((J.subgroupOf K).mul_mem ((J.subgroupOf K).mul_mem hj₁ hj₂)
-      ((J.subgroupOf K).inv_mem hj₁)) ((J.subgroupOf K).inv_mem hj₂)
-  rw [hq.1, top_le_iff] at hcomm
-  apply le_antisymm hJK
-  intro x hx
-  have hmem : (⟨x, hx⟩ : ↥K) ∈ J.subgroupOf K := by
-    rw [hcomm]
-    exact Subgroup.mem_top _
-  exact Subgroup.mem_subgroupOf.1 hmem
-
-theorem glaPComponent_of_quasisimple {p : ℕ} (hp : p.Prime) {X K : Subgroup G} (hKX : IsSubnormal K X)
-    (hq : CFSG.Open.IsQuasisimple ↥K) (hdvd : p ∣ Nat.card (↥K ⧸ Subgroup.center ↥K)) :
-    GLAPComponent p X K := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hpK : p ∣ Nat.card ↥K := hdvd.trans (Subgroup.card_quotient_dvd_card _)
-  have hOp : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥K) := by
-    have h := not_dvd_card_glaPPrimeCoreOf hp K
-    unfold GLAPPrimeCoreOf at h
-    rwa [Subgroup.card_map_of_injective K.subtype_injective] at h
-  have hOne : GLAPPrimeCore p ↥K ≠ ⊤ := by
-    intro h
-    apply hOp
-    rw [h, Subgroup.card_top]
-    exact hpK
-  have hOZ : GLAPPrimeCore p ↥K ≤ Subgroup.center ↥K :=
-    le_center_of_normal_of_isQuasisimple hq (GLAPPrimeCore.normal p ↥K) hOne
-  have hQ : CFSG.Open.IsQuasisimple (↥K ⧸ GLAPPrimeCore p ↥K) :=
-    CFSG.ComponentClassification.Quasisimple.central_quotient hq _ hOZ
-  obtain ⟨I, hI, hIbar⟩ := exists_glaPComponent_of_isQuasisimple hQ
-  have hIK : I = K := casegamma_eq_of_barX_top hq hOZ hI.1 hIbar
-  have hKK : GLAPComponent p K K := hIK ▸ hI
-  exact glaPComponent_of_isSubnormal' hp hKX hKK
-
 theorem gamma_single (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} {x : G}
     {L : Subgroup G} {b : G} (h : Cfg 3 B x L b) (hU : CaseU G 3 B x L b) {a : G}
     (ha : a ∈ Dgrp b x) (ha1 : a ≠ 1) : GLAPComponent 3 (cx a) (Jpart 3 (Ipart 3 L b) a) := by
@@ -164,7 +117,7 @@ theorem gamma_single (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} 
     rw [← h2, h1, inf_comm]
   have hIcD : GLAPComponent 3 (cx a ⊓ cx x') (Ipart 3 L b) := by
     rw [hcsD]
-    exact glaPComponent_of_isSubnormal' hp (isSubnormal_inf hLc.2.1 (cx b)) hIc
+    exact glaPComponent_of_isSubnormal' hp (IsSubnormal.inf hLc.2.1 (cx b)) hIc
   have haB : a ∈ B := hDB ha
   have hx'B : x' ∈ B := hDB hx'D
   have hBa : B ≤ cx a := isElemAbelian_le_centralizer hBel haB
@@ -208,7 +161,7 @@ theorem gamma_cent_B (hc : S10Ctx G 3) (hin : Lemma105Inputs G 3) {B : Subgroup 
     have hBel : IsElemAbelian 3 B := B_el h
     have hcN : c ∈ Subgroup.normalizer ((Ipart 3 L b : Subgroup G) : Set G) :=
       (B_le_N_J hc h ha).1 hcB
-    have hIJ : Ipart 3 L b ≤ Jpart 3 (Ipart 3 L b) a := le_closureIn_self _ _
+    have hIJ : Ipart 3 L b ≤ Jpart 3 (Ipart 3 L b) a := T173S.le_closureIn_self _ _
     have hcentI : CentMod 3 (Ipart 3 L b) c := by
       refine centMod_iff.2 ⟨hcN, fun l hl => ?_⟩
       have h1 : ⁅l, c⁆ ∈ GLAPPrimeCoreOf 3 (Jpart 3 (Ipart 3 L b) a) :=
@@ -224,7 +177,7 @@ theorem gamma_cent_B (hc : S10Ctx G 3) (hin : Lemma105Inputs G 3) {B : Subgroup 
     have hcD : c ∈ Dgrp b x := (h.cent_I c hcB).1 hcentI
     by_contra hcz
     have hPc : IsPGroup 3 (Subgroup.zpowers c) :=
-      isPGroup_of_isElemAbelian (isElemAbelian_mono hBel (Subgroup.zpowers_le.2 hcB))
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hBel (Subgroup.zpowers_le.2 hcB))
     obtain ⟨-, huniq, -, -, hsup, -⟩ := glaPLayer_inf_centralizer hp hsingle hPc hCM
     have hIc := I_comp_in_J hc hin.l104 h ha ha1 hcD hcz hsingle
     have hIeq : Ipart 3 L b = GLAPLayer 3 (Jpart 3 (Ipart 3 L b) a ⊓ Subgroup.centralizer ({c} : Set G)) :=
@@ -246,7 +199,7 @@ theorem gamma_cent_S (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} 
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   obtain ⟨E, hES, hEel, hEc⟩ :=
-    GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 hS3 hncyc
+    Quasithin.A1c.exists_isElemAbelian_card_sq hp2 hS3 hncyc
   have hEJ : ∀ e ∈ E, e ∈ Subgroup.centralizer ((Jpart 3 (Ipart 3 L b) a : Subgroup G) : Set G) :=
     fun e he => hSC (hES he)
   obtain ⟨ePS⟩ := S9.nonempty_pSimple_equiv hc.ctx.prime (gamma_single hc hin h hU ha ha1) hq
@@ -262,9 +215,9 @@ theorem gamma_cent_S (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} 
   have hET : E ≤ Subgroup.normalizer (T : Set G) := fun e he =>
     Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.2 fun t ht => Subgroup.mem_centralizer_iff.1 (hEJ e he) t (hTJ ht))
-  have hFE : IsElemAbelian 3 (F ⊔ E) := CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hFel hEel hFc
+  have hFE : IsElemAbelian 3 (F ⊔ E) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hFel hEel hFc
   have hFEN : F ⊔ E ≤ Subgroup.normalizer (T : Set G) := sup_le hFN hET
-  have hcard := card_sup_mul_card_inf_of_le_normalizer (A := F) (B := E) hEN
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := F) (B := E) hEN
   have hinf : Nat.card (F ⊓ E : Subgroup G) ≤
       Nat.card (F ⊓ Subgroup.centralizer ((Jpart 3 (Ipart 3 L b) a : Subgroup G) : Set G) : Subgroup G) :=
     Subgroup.card_le_of_le (inf_le_inf_left _ fun e he => hEJ e he)
@@ -348,37 +301,6 @@ theorem claimK_not_A6 (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G}
     ⟨D₀, K, hstd.1⟩ hall
   exact hin.dist.u42_a6 ↥K (hi171.2 D₀ K hstd.1) hKA6
 
-omit [Finite G] in
-private theorem casegamma_yS_normalizer_inf {A C : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hC ⊢
-  intro k
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA k, hC k]
-
-omit [Finite G] in
-private theorem casegamma_isComponentOf_gLBConj {H K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) (hK : IsComponentOf K H) :
-    IsComponentOf (GLBConj g K) H := by
-  have hH : GLBConj g H = H := mem_normalizer_iff_gLBConj_eq.1 hg
-  refine ⟨?_, ?_, ?_⟩
-  · have := CFSG.LocalAnalysis.GLTheoremA.gLBConj_mono (g := g) hK.1
-    rwa [hH] at this
-  · have := isSubnormal_gLBConj hK.2.1 g
-    rwa [hH] at this
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-      (Subgroup.equivMapOfInjective K (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective)
-      hK.2.2
-
-omit [Finite G] in
-private theorem casegamma_layer_gLBConj_le {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : GLBConj g (GLALayer H) ≤ GLALayer H := by
-  show (sSup {K | IsComponentOf K H}).map (MulAut.conj g⁻¹).toMonoidHom ≤ sSup {K | IsComponentOf K H}
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun K hK => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (casegamma_isComponentOf_gLBConj hg hK)
-
 private theorem casegamma_three_dvd_quot (hin : StdSubFAt G) {K : Subgroup G}
     (hKq : CFSG.Open.IsQuasisimple ↥K)
     (hK : catalogIs (↥K ⧸ Subgroup.center ↥K) (fun i => S9.isU4two i ∨ S9.isU5two i ∨ S9.isSp6two i)) :
@@ -450,7 +372,7 @@ theorem std_single (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} {x
   have hKa0 : GLAPComponent 3 (Jpart 3 (Ipart 3 L b) a ⊓ Subgroup.centralizer (D₀ : Set G)) K :=
     glaPComponent_of_quasisimple hp hKcomp.2.1 hKq (casegamma_three_dvd_quot hin.stdf hKq (hclaim D₀ K hstd))
   have hKa : GLAPComponent 3 (cx y ⊓ cx a) K := by
-    have h1 := glaPComponent_of_isSubnormal' hp (isSubnormal_inf hJsub (cs D₀)) hKa0
+    have h1 := glaPComponent_of_isSubnormal' hp (IsSubnormal.inf hJsub (cs D₀)) hKa0
     rw [hcsA] at h1
     rw [inf_comm]
     exact h1
@@ -458,11 +380,11 @@ theorem std_single (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} {x
     intro β hβ
     have hβH : ∀ γ ∈ B, γ ∈ Subgroup.normalizer
         ((Jpart 3 (Ipart 3 L b) a ⊓ Subgroup.centralizer (D₀ : Set G) : Subgroup G) : Set G) :=
-      fun γ hγ => casegamma_yS_normalizer_inf ((B_le_N_J hc h ha).2 hγ)
+      fun γ hγ => WeakClosure81.seven_twelve_root_mem_normalizer_inf ((B_le_N_J hc h ha).2 hγ)
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_iff.2 fun d hd =>
-          isElemAbelian_commute hBel (hD₀B hd) hγ))
-    have h1 := casegamma_layer_gLBConj_le (hβH β hβ)
-    have h2 := casegamma_layer_gLBConj_le (hβH β⁻¹ (B.inv_mem hβ))
+          RankThreeUC.S15.tiPair_comm hBel (hD₀B hd) hγ))
+    have h1 := T263.t263_gLBConj_layer_le (hβH β hβ)
+    have h2 := T263.t263_gLBConj_layer_le (hβH β⁻¹ (B.inv_mem hβ))
     rw [mem_normalizer_iff_gLBConj_eq, hKdef]
     apply le_antisymm h1
     calc GLALayer (Jpart 3 (Ipart 3 L b) a ⊓ Subgroup.centralizer (D₀ : Set G))
@@ -486,49 +408,6 @@ theorem std_single (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} {x
   refine ⟨hK'c, hBK', ?_⟩
   exact glaPComponent_of_le hp hKa (le_inf hKK' hKa_le) (inf_le_inf_right _ hK'c.1)
 
-omit [Finite G] in
-private theorem casegamma_centralizes_of_perfect {K : Subgroup G} (hperf : commutator ↥K = ⊤) {t : G}
-    (htN : t ∈ Subgroup.normalizer (K : Set G))
-    (hcen : ∀ k ∈ K, ∀ k' ∈ K, (t * k * t⁻¹ * k⁻¹) * k' = k' * (t * k * t⁻¹ * k⁻¹)) :
-    t ∈ Subgroup.centralizer (K : Set G) := by
-  let tk : ↥K → ↥K := fun k => ⟨t * (k : G) * t⁻¹, (Subgroup.mem_normalizer_iff.1 htN k).1 k.2⟩
-  have htk_mul : ∀ k k' : ↥K, tk (k * k') = tk k * tk k' := fun k k' =>
-    Subtype.ext (by simp only [tk, Subgroup.coe_mul]; group)
-  let u : ↥K → ↥K := fun k => tk k * k⁻¹
-  have hucen : ∀ k k' : ↥K, u k * k' = k' * u k := fun k k' =>
-    Subtype.ext (hcen k k.2 k' k'.2)
-  have hu_mul : ∀ k k' : ↥K, u (k * k') = u k * u k' := by
-    intro k k'
-    calc u (k * k') = tk k * (tk k' * k'⁻¹) * k⁻¹ := by simp only [u, htk_mul]; group
-      _ = (tk k * k⁻¹) * (k * (tk k' * k'⁻¹) * k⁻¹) := by group
-      _ = (tk k * k⁻¹) * (tk k' * k'⁻¹) := by
-        congr 1
-        have := hucen k' k
-        calc k * (tk k' * k'⁻¹) * k⁻¹ = (k * u k') * k⁻¹ := rfl
-          _ = (u k' * k) * k⁻¹ := by rw [← this]
-          _ = u k' := mul_inv_cancel_right _ _
-          _ = tk k' * k'⁻¹ := rfl
-  let ψ : ↥K →* ↥K :=
-    { toFun := u
-      map_one' := by simp [u, tk]
-      map_mul' := hu_mul }
-  have hψ : ∀ k, ψ k = 1 := by
-    have hle : commutator ↥K ≤ ψ.ker := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact hucen a (ψ b)
-    intro k
-    have hk : k ∈ commutator ↥K := by rw [hperf]; exact Subgroup.mem_top k
-    exact MonoidHom.mem_ker.1 (hle hk)
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have h1 : tk ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹ = 1 := hψ ⟨k, hk⟩
-  have h2 : tk ⟨k, hk⟩ = ⟨k, hk⟩ := mul_inv_eq_one.1 h1
-  have h3 : t * k * t⁻¹ = k := congrArg Subtype.val h2
-  calc k * t = (t * k * t⁻¹) * t := by rw [h3]
-    _ = t * k := by group
-
 private theorem casegamma_centMod_centralizes {X J : Subgroup G} (hJ : GLAPComponent 3 X J)
     (hq : CFSG.Open.IsQuasisimple ↥J) {t : G} (ht : CentMod 3 J t) :
     t ∈ Subgroup.centralizer (J : Set G) := by
@@ -537,7 +416,7 @@ private theorem casegamma_centMod_centralizes {X J : Subgroup G} (hJ : GLAPCompo
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ
   have hOne : GLAPPrimeCore 3 ↥J ≠ ⊤ := by
     intro h
-    have hnt := isQuasisimple_nontrivial hPQ
+    have hnt := ComponentClassification.Quasisimple.nontrivial hPQ
     rw [h] at hnt
     exact not_nontrivial_iff_subsingleton.2 QuotientGroup.subsingleton_quotient_top hnt
   have hOZ : GLAPPrimeCore 3 ↥J ≤ Subgroup.center ↥J :=
@@ -559,17 +438,6 @@ private theorem casegamma_centMod_centralizes {X J : Subgroup G} (hJ : GLAPCompo
   apply casegamma_centralizes_of_perfect hq.1 htN
   intro k hk k' hk'
   exact (hcen _ (hcomm k hk) k' hk').symm
-
-omit [Finite G] in
-private theorem casegamma_card_le_three_of_cyclic {C : Subgroup G} (hC : IsCyclic C)
-    (hel : ∀ x ∈ C, x ^ 3 = 1) : Nat.card C ≤ 3 := by
-  have hexp : Monoid.exponent C ∣ 3 := by
-    apply Monoid.exponent_dvd_of_forall_pow_eq_one
-    intro g
-    apply Subtype.ext
-    simpa using hel g.1 g.2
-  rw [IsCyclic.exponent_eq_card] at hexp
-  exact Nat.le_of_dvd (by norm_num) hexp
 
 theorem claimK_not_L28 (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} {x : G} {L : Subgroup G}
     {b : G} (h : Cfg 3 B x L b) (hU : CaseU G 3 B x L b) {a : G} (ha : a ∈ Dgrp b x) (ha1 : a ≠ 1)
@@ -605,19 +473,19 @@ theorem claimK_not_L28 (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
     have hgb : g ∈ cx b :=
       Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 (hAB hg) b hbB).symm
     have hgL : g ∈ Subgroup.normalizer (L : Set G) := by
-      have := mem_normalizer_glaPLayer (p := 3) (Subgroup.le_normalizer hgx)
+      have := HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (p := 3) (Subgroup.le_normalizer hgx)
       rwa [sstar_layer hc h.star] at this
     have hgI : g ∈ Subgroup.normalizer ((L ⊓ cx b : Subgroup G) : Set G) :=
-      casegamma_yS_normalizer_inf hgL (Subgroup.le_normalizer hgb)
-    exact mem_normalizer_closureIn (mem_normalizer_glaPLayer hgI)
-      (mem_normalizer_glaPLayer (Subgroup.le_normalizer hga))
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf hgL (Subgroup.le_normalizer hgb)
+    exact mem_normalizer_closureIn (HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer hgI)
+      (HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hga))
   have hAC : A ≤ Subgroup.centralizer (D₀ : Set G) := fun g hg =>
     Subgroup.mem_centralizer_iff.2 fun d hd => Subgroup.mem_centralizer_iff.1 (hAB hg) d (hD₀B hd)
   have hbound' := hbound A hAN hAC hAel
   have hCcent : A ⊓ centModSubgroup 3 (Jpart 3 (Ipart 3 L b) a) ≤
       Subgroup.centralizer ((Jpart 3 (Ipart 3 L b) a : Subgroup G) : Set G) :=
     fun g hg => casegamma_centMod_centralizes hsingle hq (centMod_iff.2 (Subgroup.mem_inf.1 hg).2)
-  have hCyc := hSStar.2.2.2.2 _ hCcent (isPGroup_of_isElemAbelian (isElemAbelian_mono hAel inf_le_left))
+  have hCyc := hSStar.2.2.2.2 _ hCcent (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hAel inf_le_left))
   have hCcard : Nat.card ↥(A ⊓ centModSubgroup 3 (Jpart 3 (Ipart 3 L b) a)) ≤ 3 :=
     casegamma_card_le_three_of_cyclic hCyc (fun g hg => hAel.2 g (Subgroup.mem_inf.1 hg).1)
   rw [show (3 : ℕ) ^ 5 = 243 by norm_num] at hAcard
@@ -702,28 +570,28 @@ theorem gamma_yS (hc : S10Ctx G 3) {B : Subgroup G} {a : G} (hB : GLAIsBmax 3 B)
   have hDC : D₀ ≤ cx y := isElemAbelian_le_centralizer hD₀el hyD
   have hBC : B ≤ cx y := isElemAbelian_le_centralizer hBel (hD₀B hyD)
   have hDN : D₀ ≤ Subgroup.normalizer ((T ⊓ cx y : Subgroup G) : Set G) := fun d hd =>
-    casegamma_yS_normalizer_inf (hTN (hD₀B hd)) (Subgroup.le_normalizer (hDC hd))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTN (hD₀B hd)) (Subgroup.le_normalizer (hDC hd))
   have hX2 : IsPGroup 2 (T ⊓ cx y : Subgroup G) := hT2.to_le inf_le_left
-  have hDp : IsPGroup 3 D₀ := isPGroup_of_isElemAbelian hD₀el
+  have hDp : IsPGroup 3 D₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hD₀el
   have hXp : ¬ 3 ∣ Nat.card (T ⊓ cx y : Subgroup G) := by
     intro hdvd
     obtain ⟨k, hk⟩ := hX2.exists_card_eq
     rw [hk] at hdvd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd))
-  have hS_le : (⁅T ⊓ cx y, D₀⁆ : Subgroup G) ≤ T ⊓ cx y := comm_le_left_of_normalizes hDN
+  have hS_le : (⁅T ⊓ cx y, D₀⁆ : Subgroup G) ≤ T ⊓ cx y := commutator_le_left_of_le_normalizer hDN
   have hS_eq : (⁅⁅T ⊓ cx y, D₀⁆, D₀⁆ : Subgroup G) = ⁅T ⊓ cx y, D₀⁆ :=
     CFSG.HardMathSupport.Solomon.Coordinator.Generation228.comm_comm_eq hp hDp hDN hXp
   refine ⟨⁅T ⊓ cx y, D₀⁆, hT2.to_le (hS_le.trans inf_le_left), ?_, hS_eq,
-    commutator_le_of_le' inf_le_right hDC, ?_⟩
+    Subgroup.commutator_le_of_le inf_le_right hDC, ?_⟩
   · rw [Subgroup.commutator_comm]
     exact hcy
   · intro β hβ
     rw [mem_normalizer_iff_gLBConj_eq]
     have hβX : β ∈ Subgroup.normalizer ((T ⊓ cx y : Subgroup G) : Set G) :=
-      casegamma_yS_normalizer_inf (hTN hβ) (Subgroup.le_normalizer (hBC hβ))
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTN hβ) (Subgroup.le_normalizer (hBC hβ))
     have hβD : β ∈ Subgroup.normalizer ((D₀ : Subgroup G) : Set G) :=
       Subgroup.centralizer_le_normalizer _
-        (Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hBel (hD₀B hd) hβ)
+        (Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hBel (hD₀B hd) hβ)
     have e : GLBConj β ⁅T ⊓ cx y, D₀⁆ = ⁅GLBConj β (T ⊓ cx y), GLBConj β D₀⁆ :=
       Subgroup.map_commutator _ _ (MulAut.conj β⁻¹).toMonoidHom
     show GLBConj β ⁅T ⊓ cx y, D₀⁆ = ⁅T ⊓ cx y, D₀⁆
@@ -747,7 +615,7 @@ theorem gamma_S_norm (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} 
   obtain ⟨hMc, hBM, -⟩ := std_single hc hin h hU ha ha1 hSStar hclaim hstd hy hya
   obtain ⟨F, T', E, -, -, -, -, -, -, -, -, -, -, hEK, hEel, hEc, -⟩ :=
     hin.stdf K hKq (hclaim D₀ K hstd)
-  have hEM : E ≤ closureIn K (GLAPLayer 3 (cx y)) := hEK.trans (le_closureIn_self _ _)
+  have hEM : E ≤ closureIn K (GLAPLayer 3 (cx y)) := hEK.trans (T173S.le_closureIn_self _ _)
   have hBel : IsElemAbelian 3 B := B_el h
   have hBcy : B ≤ cx y := isElemAbelian_le_centralizer hBel (hD₀B hy)
   have hX : CFSG.Open.IsKGroup ↥(cx y) := S8.isKGroup_cx hc.ctx hy1
@@ -801,7 +669,7 @@ private theorem y9x_normal_central {K N : Subgroup G} (hq : CFSG.Open.IsQuasisim
     rw [hN'def, Subgroup.mem_subgroupOf] at hn ⊢
     have := hN (n : G) hn (g : G) g.2
     simpa [Subgroup.mem_subgroupOf] using this
-  rcases normal_le_center_or_eq_top' hq N' with hcen | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq N' with hcen | htop
   · intro n hn k hk
     have hmem : (⟨n, hNK hn⟩ : ↥K) ∈ N' := by
       rw [hN'def, Subgroup.mem_subgroupOf]
@@ -937,7 +805,7 @@ private theorem y9x_glaPComponent {p : ℕ} (hp : p.Prime) {X K : Subgroup G}
     GLAPComponent p X K := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hKle : K ≤ X := isSubnormal_le' hKX
+  have hKle : K ≤ X := I142N.isSubnormal_le hKX
   have h0 : ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = ⊤ := hq.1
   have htopK : (⊤ : Subgroup ↥K).map K.subtype = K := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -1041,7 +909,7 @@ private theorem y9x_glaPComponent {p : ℕ} (hp : p.Prime) {X K : Subgroup G}
       have hzN : j⁻¹ * x ∈ N := ⟨K.mul_mem (K.inv_mem (hJle hj)) hx, hjx⟩
       refine ⟨j, hj, j⁻¹ * x, hNK hzN, fun w hw => (hcomm _ hzN w hw).symm, ?_⟩
       group
-    have hJK' : IsSubnormal J K := isSubnormal_of_le_of_le hJX hJle hKle
+    have hJK' : IsSubnormal J K := Quasithin.A3.subnormal_of_le_of_le hJX hJle hKle
     exact hJK.ne (y9x_eq_of_subnormal_cover hperf hJK' hcov)
 
 
@@ -1052,30 +920,7 @@ private theorem y9x_isComponentOf_gLBConj {L H : Subgroup G} (h : IsComponentOf 
   refine ⟨gLBConj_mono (g := g) hLH, isSubnormal_gLBConj hsn g, ?_⟩
   have e : ↥L ≃* ↥(GLBConj g L) :=
     Subgroup.equivMapOfInjective L (MulAut.conj g⁻¹).toMonoidHom (MulEquiv.injective _)
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq
-
-omit [Finite G] in
-private theorem y9x_normalizer_layer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((GLALayer H : Subgroup G) : Set G) := by
-  have hle : ∀ h : G, h ∈ Subgroup.normalizer (H : Set G) → GLBConj h (GLALayer H) ≤ GLALayer H := by
-    intro h hh
-    have hHh : GLBConj h H = H := mem_normalizer_iff_gLBConj_eq.1 hh
-    unfold GLALayer
-    rw [sSup_eq_iSup, GLBConj, Subgroup.map_iSup]
-    refine iSup_le fun a => ?_
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun ha => ?_
-    have hc0 := y9x_isComponentOf_gLBConj ha h
-    rw [hHh] at hc0
-    exact le_iSup_of_le (GLBConj h a) (le_iSup_of_le hc0 le_rfl)
-  have hgi : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := Subgroup.inv_mem _ hg
-  have h1 : GLBConj g (GLALayer H) ≤ GLALayer H := hle g hg
-  have h2 : GLBConj g⁻¹ (GLALayer H) ≤ GLALayer H := hle g⁻¹ hgi
-  have h3 : GLALayer H ≤ GLBConj g (GLALayer H) := by
-    have := gLBConj_mono (g := g) h2
-    rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at this
-  exact mem_normalizer_iff_gLBConj_eq.2 (le_antisymm h1 h3)
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq
 
 private theorem y9x_three_dvd_of_stdf (hin : StdSubFAt G) {K : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple ↥K)
@@ -1141,10 +986,10 @@ private theorem y9x_std_core {B Ja D K : Subgroup G} {a y : G} (hc : S10Ctx G 3)
       (Subgroup.mem_centralizer_iff.1 hg a haD).symm
   have hsub1 : IsSubnormal (Ja ⊓ Subgroup.centralizer (D : Set G))
       (cx a ⊓ Subgroup.centralizer (D : Set G)) :=
-    isSubnormal_inf hJa.2.1 _
+    IsSubnormal.inf hJa.2.1 _
   rw [inf_eq_right.2 hcsa] at hsub1
   have hKsub : IsSubnormal K (Subgroup.centralizer (D : Set G)) :=
-    isSubnormal_trans' hKcomp.2.1 hsub1
+    I142N.isSubnormal_trans' hKcomp.2.1 hsub1
   have hKc0 : GLAPComponent 3 (Subgroup.centralizer (D : Set G)) K :=
     y9x_glaPComponent hp hKsub hKcomp.2.2 hK3
   have hKc : GLAPComponent 3 (cx y ⊓ cx a) K := by
@@ -1156,8 +1001,8 @@ private theorem y9x_std_core {B Ja D K : Subgroup G} {a y : G} (hc : S10Ctx G 3)
         g' * x * g'⁻¹ ∈ Subgroup.centralizer (D : Set G) := by
       intro g' hg' x hx
       refine Subgroup.mem_centralizer_iff.2 fun d hd => ?_
-      have h1 : d * g' = g' * d := isElemAbelian_commute hBel (hDB hd) hg'
-      have h2 : d * g'⁻¹ = g'⁻¹ * d := isElemAbelian_commute hBel (hDB hd) (B.inv_mem hg')
+      have h1 : d * g' = g' * d := RankThreeUC.S15.tiPair_comm hBel (hDB hd) hg'
+      have h2 : d * g'⁻¹ = g'⁻¹ * d := RankThreeUC.S15.tiPair_comm hBel (hDB hd) (B.inv_mem hg')
       have h3 : d * x = x * d := Subgroup.mem_centralizer_iff.1 hx d hd
       calc d * (g' * x * g'⁻¹) = (d * g') * x * g'⁻¹ := by group
         _ = g' * (x * d) * g'⁻¹ := by rw [h1, ← h3]; group
@@ -1179,7 +1024,7 @@ private theorem y9x_std_core {B Ja D K : Subgroup G} {a y : G} (hc : S10Ctx G 3)
       intro x
       rw [Subgroup.mem_inf, Subgroup.mem_inf, hgJ x, hgC x]
     rw [hKdef]
-    exact y9x_normalizer_layer hgN
+    exact S12.mem_normalizer_glaLayer' hgN
   have hKcy : CFSG.Open.IsKGroup ↥(cx y) := S8.isKGroup_cx hc.ctx hy1
   have hBcy : B ≤ cx y := isElemAbelian_le_centralizer hBel hyB
   have hrank : 3 ^ GLATwoLocalRank 3 ↥(cx y) ≤ Nat.card B := by
@@ -1282,8 +1127,8 @@ private theorem y9x_B_le_normalizer_K {B Ja D K : Subgroup G} (hBel : IsElemAbel
       g' * x * g'⁻¹ ∈ Subgroup.centralizer (D : Set G) := by
     intro g' hg' x hx
     refine Subgroup.mem_centralizer_iff.2 fun d hd => ?_
-    have h1 : d * g' = g' * d := isElemAbelian_commute hBel (hDB hd) hg'
-    have h2 : d * g'⁻¹ = g'⁻¹ * d := isElemAbelian_commute hBel (hDB hd) (B.inv_mem hg')
+    have h1 : d * g' = g' * d := RankThreeUC.S15.tiPair_comm hBel (hDB hd) hg'
+    have h2 : d * g'⁻¹ = g'⁻¹ * d := RankThreeUC.S15.tiPair_comm hBel (hDB hd) (B.inv_mem hg')
     have h3 : d * x = x * d := Subgroup.mem_centralizer_iff.1 hx d hd
     calc d * (g' * x * g'⁻¹) = (d * g') * x * g'⁻¹ := by group
       _ = g' * (x * d) * g'⁻¹ := by rw [h1, ← h3]; group
@@ -1305,34 +1150,8 @@ private theorem y9x_B_le_normalizer_K {B Ja D K : Subgroup G} (hBel : IsElemAbel
     intro x
     rw [Subgroup.mem_inf, Subgroup.mem_inf, hgJ x, hgC x]
   rw [hKdef]
-  exact y9x_normalizer_layer hgN
+  exact S12.mem_normalizer_glaLayer' hgN
 
-
-omit [Finite G] in
-private theorem y9x_mem_sup_of_comm {A C : Subgroup G} (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) :
-    ∀ x ∈ A ⊔ C, ∃ a ∈ A, ∃ c ∈ C, x = a * c := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ c ∈ C, x = a * c}
-      mul_mem' := fun {x y} hx hy => by
-        obtain ⟨a1, ha1, c1, hc1, rfl⟩ := hx
-        obtain ⟨a2, ha2, c2, hc2, rfl⟩ := hy
-        refine ⟨a1 * a2, A.mul_mem ha1 ha2, c1 * c2, C.mul_mem hc1 hc2, ?_⟩
-        have e : c1 * a2 = a2 * c1 := (hAC a2 ha2 c1 hc1).symm
-        calc a1 * c1 * (a2 * c2) = a1 * (c1 * a2) * c2 := by group
-          _ = a1 * (a2 * c1) * c2 := by rw [e]
-          _ = a1 * a2 * (c1 * c2) := by group
-      one_mem' := ⟨1, A.one_mem, 1, C.one_mem, by group⟩
-      inv_mem' := fun {x} hx => by
-        obtain ⟨a, ha, c, hc, rfl⟩ := hx
-        refine ⟨a⁻¹, A.inv_mem ha, c⁻¹, C.inv_mem hc, ?_⟩
-        have e := congrArg (fun t => t⁻¹) (hAC a ha c hc)
-        simp only [mul_inv_rev] at e
-        rw [mul_inv_rev]
-        exact e }
-  have hle : A ⊔ C ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, C.one_mem, by group⟩) (fun c hc => ⟨1, A.one_mem, c, hc, by group⟩)
-  intro x hx
-  exact hle hx
 
 omit [Finite G] in
 private theorem y9x_normalizes_of_comm {D K : Subgroup G}
@@ -1399,125 +1218,9 @@ private def y9x_basic_sylowOf {p : ℕ} {H R : Subgroup G} (hR : IsPGroup p R) (
     rw [Subgroup.mem_subgroupOf, ← hYmap]
     exact Subgroup.mem_map.2 ⟨z, hz, rfl⟩
 
-private theorem y9x_basic_maximal_of_card {p : ℕ} (hp : p.Prime) {H P : Subgroup G}
-    (hP : IsPGroup p P) (_hPH : P ≤ H) {m : ℕ} (hm : Nat.card H = Nat.card P * m)
-    (hpm : Nat.Coprime p m) : ∀ Y : Subgroup G, Y ≤ H → IsPGroup p Y → P ≤ Y → Y = P := by
-  intro Y hYH hY hPY
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨a, ha⟩ := hY.exists_card_eq
-  obtain ⟨b, hb⟩ := hP.exists_card_eq
-  have h1 : p ^ a ∣ p ^ b * m := by
-    have := Subgroup.card_dvd_of_le hYH
-    rwa [ha, hm, hb] at this
-  have h2 : p ^ a ∣ p ^ b := Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.pow_left a hpm) h1
-  have h3 : p ^ b ∣ p ^ a := by
-    have := Subgroup.card_dvd_of_le hPY
-    rwa [ha, hb] at this
-  have hab : a = b :=
-    le_antisymm ((Nat.pow_dvd_pow_iff_le_right hp.one_lt).1 h2)
-      ((Nat.pow_dvd_pow_iff_le_right hp.one_lt).1 h3)
-  exact (Subgroup.eq_of_le_of_card_ge hPY (le_of_eq (by rw [ha, hb, hab]))).symm
 
-private theorem y9x_basic_exists_conj_le {p : ℕ} (hp : p.Prime) {H P Q : Subgroup G}
-    (hP : IsPGroup p P) (hPH : P ≤ H) (hQ : IsPGroup p Q) (hQH : Q ≤ H) {m : ℕ}
-    (hm : Nat.card H = Nat.card P * m) (hQc : Nat.card Q = Nat.card P) (hpm : Nat.Coprime p m) :
-    ∃ h ∈ H, ∀ x ∈ P, h * x * h⁻¹ ∈ Q := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hmP := y9x_basic_maximal_of_card hp hP hPH hm hpm
-  have hmQ := y9x_basic_maximal_of_card hp hQ hQH (by rw [hQc]; exact hm) hpm
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥H (y9x_basic_sylowOf hP hPH hmP) (y9x_basic_sylowOf hQ hQH hmQ)
-  have hQ0 : ((y9x_basic_sylowOf hQ hQH hmQ : Sylow p ↥H) : Subgroup ↥H) =
-      MulAut.conj g • ((y9x_basic_sylowOf hP hPH hmP : Sylow p ↥H) : Subgroup ↥H) := by
-    rw [← hg]
-    rfl
-  refine ⟨(g : G), g.2, fun x hx => ?_⟩
-  have hx' : (⟨x, hPH hx⟩ : ↥H) ∈ ((y9x_basic_sylowOf hP hPH hmP : Sylow p ↥H) : Subgroup ↥H) :=
-    Subgroup.mem_subgroupOf.2 hx
-  have hmem : MulAut.conj g (⟨x, hPH hx⟩ : ↥H) ∈
-      ((y9x_basic_sylowOf hQ hQH hmQ : Sylow p ↥H) : Subgroup ↥H) := by
-    rw [hQ0]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hx'
-  have := Subgroup.mem_subgroupOf.1 hmem
-  simpa [MulAut.conj_apply, mul_assoc] using this
-
-private theorem y9x_basic_mem_normalizer_of_map_le {T : Subgroup G} {g : G}
-    (h : T.map (MulAut.conj g).toMonoidHom ≤ T) : g ∈ Subgroup.normalizer (T : Set G) := by
-  have hfin : T.map (MulAut.conj g).toMonoidHom = T :=
-    Subgroup.eq_of_le_of_card_ge h (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm)
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ ∈ T.map (MulAut.conj g).toMonoidHom := Subgroup.mem_map.2 ⟨y, hy, rfl⟩
-    rwa [hfin] at this
-  · intro hy
-    rw [← hfin] at hy
-    obtain ⟨z, hz, hzy⟩ := Subgroup.mem_map.1 hy
-    have : z = y := by simpa [MulAut.conj_apply] using hzy
-    rwa [← this]
-
-
-
-private theorem y9x_basic_covers_of_sylow {C O T : Subgroup G} (hOC : O ≤ C)
-    (hCO : C ≤ Subgroup.normalizer (O : Set G)) (hT2 : IsPGroup 2 T) (hTO : T ≤ O)
-    {m : ℕ} (hm : Nat.card O = Nat.card T * m) (hcop : Nat.Coprime 2 m) :
-    (Subgroup.normalizer (T : Set G) ⊓ C) ⊔ O = C := by
-  apply le_antisymm (sup_le inf_le_right hOC)
-  intro c hc
-  have hcO : c ∈ Subgroup.normalizer (O : Set G) := hCO hc
-  have hTc : T.map (MulAut.conj c).toMonoidHom ≤ O := by
-    rintro _ ⟨t, ht, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hcO t).1 (hTO ht)
-  have hTc2 : IsPGroup 2 (T.map (MulAut.conj c).toMonoidHom) := hT2.map _
-  have hTcc : Nat.card (T.map (MulAut.conj c).toMonoidHom) = Nat.card T :=
-    Subgroup.card_map_of_injective (MulAut.conj c).injective
-  obtain ⟨h, hhO, hconj⟩ := y9x_basic_exists_conj_le Nat.prime_two hT2 hTO hTc2 hTc hm hTcc hcop
-  have hgC : c⁻¹ * h ∈ C := C.mul_mem (C.inv_mem hc) (hOC hhO)
-  have hgT : T.map (MulAut.conj (c⁻¹ * h)).toMonoidHom ≤ T := by
-    rintro _ ⟨t, ht, rfl⟩
-    obtain ⟨s, hs, hs'⟩ := Subgroup.mem_map.1 (hconj t ht)
-    have e : (MulAut.conj (c⁻¹ * h)) t = s := by
-      have hs2 : c * s * c⁻¹ = h * t * h⁻¹ := hs'
-      calc (MulAut.conj (c⁻¹ * h)) t = c⁻¹ * (h * t * h⁻¹) * c := by
-            simp only [MulAut.conj_apply]; group
-        _ = c⁻¹ * (c * s * c⁻¹) * c := by rw [hs2]
-        _ = s := by group
-    show (MulAut.conj (c⁻¹ * h)) t ∈ T
-    rw [e]
-    exact hs
-  have hgN : c⁻¹ * h ∈ Subgroup.normalizer (T : Set G) := y9x_basic_mem_normalizer_of_map_le hgT
-  have hc' : c = h * (c⁻¹ * h)⁻¹ := by group
-  rw [hc']
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hhO)
-    (Subgroup.mem_sup_left ⟨Subgroup.inv_mem _ hgN, C.inv_mem hgC⟩)
 
 end SylowPointwise
-
-omit [Finite G] in
-private theorem y9x_mem_sup_of_normalizes {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    ∀ x ∈ H ⊔ K, ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      mul_mem' := fun {x y} hx hy => by
-        obtain ⟨h1, hh1, k1, hk1, rfl⟩ := hx
-        obtain ⟨h2, hh2, k2, hk2, rfl⟩ := hy
-        have hconj : h2⁻¹ * k1 * h2⁻¹⁻¹ ∈ K :=
-          (Subgroup.mem_normalizer_iff.1 (hHK (H.inv_mem hh2)) k1).1 hk1
-        refine ⟨h1 * h2, H.mul_mem hh1 hh2, (h2⁻¹ * k1 * h2⁻¹⁻¹) * k2, K.mul_mem hconj hk2, ?_⟩
-        group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by group⟩
-      inv_mem' := fun {x} hx => by
-        obtain ⟨h, hh, k, hk, rfl⟩ := hx
-        have hconjK : h * k⁻¹ * h⁻¹ ∈ K :=
-          (Subgroup.mem_normalizer_iff.1 (hHK hh) k⁻¹).1 (K.inv_mem hk)
-        refine ⟨h⁻¹, H.inv_mem hh, h * k⁻¹ * h⁻¹, hconjK, ?_⟩
-        group }
-  have hle : H ⊔ K ≤ T :=
-    sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by group⟩) (fun k hk => ⟨1, H.one_mem, k, hk, by group⟩)
-  intro x hx
-  exact hle hx
 
 omit [Finite G] in
 private theorem y9x_inf_eq_bot_of_pow {H O : Subgroup G} {p n : ℕ} (hp : p.Prime)
@@ -1540,7 +1243,7 @@ private theorem y9x_inf_eq_bot_of_pow {H O : Subgroup G} {p n : ℕ} (hp : p.Pri
 private theorem y9x_mem_normalizer_sup {S O : Subgroup G} {g : G}
     (hgO : g ∈ Subgroup.normalizer (O : Set G)) (hgS : ∀ s ∈ S, g * s * g⁻¹ ∈ S ⊔ O) :
     g ∈ Subgroup.normalizer ((S ⊔ O : Subgroup G) : Set G) := by
-  apply y9x_basic_mem_normalizer_of_map_le
+  apply mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨s, hs, rfl⟩
@@ -1591,7 +1294,7 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
     hKdef hKcomp hK3 hclK
   obtain ⟨F, T, E, -, -, -, -, -, -, -, -, -, -, hEK, hEel, hEc, hZ⟩ := hin.stdf K hq hclK
   set Ks := closureIn K (GLAPLayer 3 (cx y)) with hKs
-  have hKK : K ≤ Ks := le_closureIn_self K (GLAPLayer 3 (cx y))
+  have hKK : K ≤ Ks := T173S.le_closureIn_self K (GLAPLayer 3 (cx y))
   have hKsC : Ks ≤ cx y := hA.1
   have hKsSub : IsSubnormal Ks (cx y) := hA.2.1
   have hDK : ∀ d ∈ D₀, ∀ k ∈ K, k * d = d * k := by
@@ -1660,7 +1363,7 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
         rw [ee]
         exact hWconj d⁻¹ (M.inv_mem hd.1) _ (W.inv_mem (hd.2 s hs))⟩ }
   have hSM : ∀ s ∈ S, s ∈ M := fun s hs => ⟨hSN hs, hSy hs⟩
-  have haM : a ∈ M := ⟨hBN haB, Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel haB hyB)⟩
+  have haM : a ∈ M := ⟨hBN haB, Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel haB hyB)⟩
   have hyM : y ∈ M := ⟨hBN hyB, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
   have haW : a ∈ W := ⟨haM, fun k hk => hcc' k hk⟩
   have hyV : y ∈ V := ⟨hyM, fun s hs => by
@@ -1708,10 +1411,10 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
     rw [Subgroup.mem_bot]
     exact hZ x hxZ hx3
   have hAel : IsElemAbelian 3 (D₀ ⊔ E) :=
-    CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hD₀el hEel
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hD₀el hEel
       (fun d hd => Subgroup.mem_centralizer_iff.2 fun e he => (hDEcomm d hd e he).symm)
   have hAcard : Nat.card ↥(D₀ ⊔ E) = 3 ^ 5 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hEnorm
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hEnorm
     rw [hD₀E, Subgroup.card_bot, hD₀c, hEc] at h
     rw [mul_one] at h
     rw [h]
@@ -1722,7 +1425,7 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
   set X : Subgroup G := (D₀ ⊔ E) ⊔ O with hXdef
   have hXC : X ≤ cx y := sup_le hAC hOC
   have hX_card : Nat.card ↥X = Nat.card ↥O * 3 ^ 5 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := O) (B := D₀ ⊔ E) hAN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := O) (B := D₀ ⊔ E) hAN
     rw [inf_comm, hAO, Subgroup.card_bot, hAcard, mul_one, sup_comm] at h
     rw [hXdef]
     exact h
@@ -1733,7 +1436,7 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
       rw [inf_comm]
       obtain ⟨k, hk⟩ := hS2.exists_card_eq
       exact y9x_inf_eq_bot_of_pow Nat.prime_two hk hOodd.not_two_dvd_nat
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := O) (B := S) hSNO
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := O) (B := S) hSNO
     rw [hSOinf, Subgroup.card_bot, mul_one] at h
     rw [sup_comm, h]
     ring
@@ -1743,7 +1446,7 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
     sup_le (sup_le (fun d hd => hD₀SO d hd) (fun e he => hKsSO e (hKK (hEK he))))
       (Subgroup.le_normalizer)
   have hSOLam : S ⊔ O ≤ Lam := le_sup_right
-  have hcov := y9x_basic_covers_of_sylow hSOLam hLamN hS2 le_sup_left hSO_card hcop2
+  have hcov := S9.basic_covers_of_sylow hSOLam hLamN hS2 le_sup_left hSO_card hcop2
   have hXLam : X ≤ Lam := sup_le (le_sup_left) (le_sup_right.trans le_sup_right)
   have hXQ : X ≤ (X ⊓ Subgroup.normalizer (S : Set G)) ⊔ O := by
     intro x hx
@@ -1774,7 +1477,7 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
       rw [← sup_comm]
       exact hXQ hx
   have hQcard : Nat.card ↥Q = 3 ^ 5 * Nat.card ↥(O ⊓ Q) := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := O) (B := Q) hQN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := O) (B := Q) hQN
     rw [hQO, hX_card] at h
     have hOpos : 0 < Nat.card ↥O := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_left hOpos
@@ -1805,7 +1508,7 @@ theorem gamma_not_cent (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
     obtain ⟨a2, ha2, o2, ho2, rfl⟩ := hPdec p2 hp2
     obtain ⟨o', ho', hu⟩ := hdecomp a1 ha1 o1 ho1 a2 ha2 o2 ho2
     obtain ⟨o'', ho'', hv⟩ := hdecomp a2 ha2 o2 ho2 a1 ha1 o1 ho1
-    have hc12 : a1 * a2 = a2 * a1 := isElemAbelian_commute hAel ha1 ha2
+    have hc12 : a1 * a2 = a2 * a1 := RankThreeUC.S15.tiPair_comm hAel ha1 ha2
     have hinv : (a1 * o1 * (a2 * o2))⁻¹ * (a2 * o2 * (a1 * o1)) ∈ O := by
       rw [hu, hv, ← hc12]
       have e : (a1 * a2 * o')⁻¹ * (a1 * a2 * o'') = o'⁻¹ * o'' := by group
@@ -1865,7 +1568,7 @@ theorem gamma_cent_Kstar (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup
     (B_le_N_J hc h ha).2
   have hcN' : c ∈ Subgroup.normalizer (K : Set G) :=
     y9x_B_le_normalizer_K hBel hD₀B hBJ hKdef hcB
-  have hKK : K ≤ closureIn K (GLAPLayer 3 (cx y)) := le_closureIn_self K (GLAPLayer 3 (cx y))
+  have hKK : K ≤ closureIn K (GLAPLayer 3 (cx y)) := T173S.le_closureIn_self K (GLAPLayer 3 (cx y))
   have hcomm_mem : ∀ k ∈ K,
       ⁅k, c⁆ ∈ K ⊓ GLAPPrimeCoreOf 3 (closureIn K (GLAPLayer 3 (cx y))) := by
     intro k hk
@@ -1994,7 +1697,7 @@ theorem neighbor_data (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G}
     exact Subgroup.subset_closure (by simp)
   refine ⟨D, K, hstd', hyD, hya, hJeq, ?_, ?_, ?_⟩
   · rw [hJeq]
-    exact le_closureIn_self _ _
+    exact T173S.le_closureIn_self _ _
   · rw [hJeq]
     exact hC
   · rw [hJeq]
@@ -2037,7 +1740,7 @@ theorem neighbor_chev2 (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
   have hp3 : Nat.Prime 3 := by norm_num
   have : Fact (Nat.Prime 3) := ⟨hp3⟩
   have hcaty : a ∈ Subgroup.centralizer ({y} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel haB hyB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel haB hyB)
   have ha3 : a ^ 3 = 1 := hBel.2 a haB
   have hqK : CFSG.Open.IsQuasisimple ↥K₀ := hKcomp₀.2.2
   have hcatKP : catalogIs (PSimple 3 K₀) (fun i => S9.isU4two i ∨ S9.isU5two i ∨ S9.isSp6two i) := by
@@ -2093,13 +1796,13 @@ theorem neighbor_Bstar (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
   have hDNT : D₀ ≤ Subgroup.normalizer (T : Set G) :=
     y9x_normalizes_of_comm (fun d hd t ht => hDK d hd t (hTK ht))
   have hB'card : Nat.card ↥(D₀ ⊔ F) = 3 ^ 4 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hDNF
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDNF
     rw [inf_comm, hD₀F, Subgroup.card_bot, sup_comm, hFc, hD₀c] at h
     rw [mul_one] at h
     rw [h]
     norm_num
   have hel : IsElemAbelian 3 (D₀ ⊔ F) :=
-    CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hD₀el hFel
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hD₀el hFel
       (fun d hd => Subgroup.mem_centralizer_iff.2 fun f hf => (hDF d hd f hf).symm)
   have hTne : T ≠ ⊥ := by
     intro h0
@@ -2115,7 +1818,7 @@ theorem neighbor_Bstar (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
     intro c hc'
     constructor
     · intro hcCM
-      obtain ⟨d, hd, f, hf, rfl⟩ := y9x_mem_sup_of_comm hDF c hc'
+      obtain ⟨d, hd, f, hf, rfl⟩ := keyRR_mem_sup_of_comm hDF c hc'
       have hcN : d * f ∈ Subgroup.normalizer (K₀ : Set G) :=
         Subgroup.mul_mem _ (hDNK hd) (Subgroup.le_normalizer (hFK hf))
       have hcentK : ∀ k ∈ K₀, k * (d * f) = (d * f) * k :=
@@ -2138,7 +1841,7 @@ theorem neighbor_Bstar (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
     have hgC' : g ∈ Subgroup.centralizer ((D₀ ⊔ F : Subgroup G) : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
-      obtain ⟨d, hd, f, hf, rfl⟩ := y9x_mem_sup_of_comm hDF x hx
+      obtain ⟨d, hd, f, hf, rfl⟩ := keyRR_mem_sup_of_comm hDF x hx
       have key : g * (d * f) = d * f * g := by
         calc g * (d * f) = (g * d) * f := by group
           _ = (d * g) * f := by rw [hDK d hd g hgK]
@@ -2147,7 +1850,7 @@ theorem neighbor_Bstar (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G
           _ = (d * f) * g := by group
       exact key.symm
     have hg3' : orderOf g = 3 := orderOf_eq_prime hg3 hg1
-    obtain ⟨d, hd, f, hf, hgdf⟩ := y9x_mem_sup_of_comm hDF g (hcont g hgC' hg3')
+    obtain ⟨d, hd, f, hf, hgdf⟩ := keyRR_mem_sup_of_comm hDF g (hcont g hgC' hg3')
     have hdK : d ∈ K₀ := by
       have e : d = g * f⁻¹ := by
         rw [hgdf]; group
@@ -2208,7 +1911,7 @@ theorem neighbor_marking (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup
   have hp3 : Nat.Prime 3 := by norm_num
   have : Fact (Nat.Prime 3) := ⟨hp3⟩
   have hcaty : a ∈ Subgroup.centralizer ({y} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel haB hyB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel haB hyB)
   have ha3 : a ^ 3 = 1 := hBel.2 a haB
   have hcatKP : catalogIs (PSimple 3 K₀) (fun i => S9.isU4two i ∨ S9.isU5two i ∨ S9.isSp6two i) := by
     obtain ⟨eP⟩ := S9.nonempty_pSimple_equiv hp3 hKa hqK
@@ -2231,7 +1934,7 @@ theorem gamma_odd (hc : S10Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G} {b
     Subgroup.mem_centralizer_singleton_iff.2 ((Subgroup.mem_centralizer_iff.1 (hKle hg).2 d hd).symm)
   have hle : (⁅K, GLAPPrimeCoreOf p (cx d)⁆ : Subgroup G) ≤ GLAPPrimeCoreOf p (cx d) := by
     rw [Subgroup.commutator_comm]
-    exact comm_le_left_of_normalizes (hK.trans (le_normalizer_glaPPrimeCoreOf p (cx d)))
+    exact commutator_le_left_of_le_normalizer (hK.trans (le_normalizer_glaPPrimeCoreOf p (cx d)))
   exact Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le hle)
 
 theorem gamma_T (hc : S10Ctx G 3) (hin : GammaInputs G 3) {B : Subgroup G} {x : G} {L : Subgroup G} {b : G}
@@ -2274,7 +1977,7 @@ theorem caseGamma (hc : S10Ctx G p) (hin : GammaInputs G p) {B : Subgroup G} {x 
   obtain ⟨T, hTI, hT2, hTB, hTne, hTO, hTQ⟩ := gamma_T hc hin h hU
   have hess : ∀ d ∈ Dgrp b x, d ≠ 1 → IsEssential 3 B d := fun d hd hd1 =>
     ⟨hDB hd, hd1, T, hTI.trans (Ipart_le_cx h hd), hT2, hTB, hTne, fun _ => hTQ⟩
-  have hIJ : Ipart 3 L b ≤ Jpart 3 (Ipart 3 L b) a := le_closureIn_self _ _
+  have hIJ : Ipart 3 L b ≤ Jpart 3 (Ipart 3 L b) a := T173S.le_closureIn_self _ _
   have hlt : ¬ (Ipart 3 L b ⊔ GLAPPrimeCoreOf 3 (Jpart 3 (Ipart 3 L b) a) = Jpart 3 (Ipart 3 L b) a) := by
     intro hsup
     obtain ⟨e⟩ := psimple_equiv_of_sup Nat.prime_three hIJ hsup

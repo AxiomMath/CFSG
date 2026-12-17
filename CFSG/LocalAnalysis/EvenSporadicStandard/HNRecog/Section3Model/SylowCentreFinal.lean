@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Model.Unique
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.SylowCentre
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -78,9 +79,9 @@ theorem suborbitFacts_sylow_centre :
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with hx | hx | hx | hx <;> rw [hx]
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers a)
-    · exact mem_sup_right (mem_zpowers z)
-    · exact mul_mem (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers z))
+    · exact Subgroup.mem_sup_left (mem_zpowers a)
+    · exact Subgroup.mem_sup_right (mem_zpowers z)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right (mem_zpowers z))
   have hge : Nat.card ↥(centerOf T) ≤ Nat.card ↥(zpowers a ⊔ zpowers z) := by
     have e : Nat.card ↥(zpowers a ⊔ zpowers z) =
         ((zpowers a ⊔ zpowers z : Subgroup H) : Set H).ncard := Nat.card_coe_set_eq _

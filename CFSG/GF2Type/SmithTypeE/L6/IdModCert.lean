@@ -3,8 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SmithL6KGSound
 public import Certificates.Certificate38604
 public import Certificates.Certificate38654
-public import Certificates.Certificate38655
 public import CFSG.LargeExtraspecial.S14Defs
+import Certificates.Kernel.SmithL6K.GlueQ
 
 public section
 
@@ -20,50 +20,28 @@ open CFSG.LargeExtraspecial.SMod20 (V decode decode_two_pow eq_of_decode_eq line
 attribute [local irreducible] planeImg meetCard tvIdxTab tvTab tvImg tvList wtIdx planePtsArr
   flagArr
 
-theorem idWtCheck_holds : idChkWt = true :=
-  Certificates.certificate38654.1
-
-theorem idWtInjCheck_holds : idChkWtInj = true :=
-  Certificates.certificate38654.2.1
-
-theorem idQaCheck_holds :
-    ∃ v : Fin 10 → V, LinearIndependent (ZMod 2) v ∧
-      (∀ s, ∃ p : Fin 1953, p ∈ planeSet 0 ∧ ∃ k : Fin 1395, ¬ Opp 0 k ∧
-        v s = tvLin p.val (wtV k) + wtV k) ∧
-      ∀ j : Fin 1395, wtV j ∈ Submodule.span (ZMod 2) (Set.range v) ↔ adjW 0 j = true :=
-  Certificates.certificate38654.2.2
-
-theorem idCvCheck_holds :
-    ∀ v : V, (∀ p ∈ planeSet 0, tvLin p.val v = v) ↔ v = 0 ∨ v = wtV 0 :=
-  Certificates.certificate38655
-
 theorem wt_lt {i : ℕ} (hi : i < 1395) : wt i < 2 ^ 20 := by
-  have h := idWtCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.idChkWt_holds
   simp only [idChkWt, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq] at h
   have := (h i hi).1
-  rwa [wtArr_get hi] at this
+  rwa [CFSG.SmithL6.Kernel.wtArr_get hi] at this
 
 theorem idWt_ne_zero {i : ℕ} (hi : i < 1395) : wt i ≠ 0 := by
-  have h := idWtCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.idChkWt_holds
   simp only [idChkWt, List.all_eq_true, List.mem_range, Bool.and_eq_true, bne_iff_ne,
     ne_eq] at h
   have := (h i hi).2
-  rwa [wtArr_get hi] at this
+  rwa [CFSG.SmithL6.Kernel.wtArr_get hi] at this
 
 theorem idWt_injective {i j : ℕ} (hi : i < 1395)
     (hj : j < 1395) (h : wt i = wt j) : i = j := by
-  have hc := idWtInjCheck_holds
+  have hc := CertificateChecks.KernelSmithL6K.idChkWtInj_holds
   simp only [idChkWtInj, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     bne_iff_ne, ne_eq] at hc
   rcases hc i hi j hj with h1 | h1
   · exact h1
-  · rw [wtArr_get hi, wtArr_get hj] at h1
+  · rw [CFSG.SmithL6.Kernel.wtArr_get hi, CFSG.SmithL6.Kernel.wtArr_get hj] at h1
     exact absurd h h1
-
-theorem idAdjM_eq_adjW {i j : ℕ} (hi : i < 1395) (hj : j < 1395) : adjM i j = adjW i j := by
-  have hm : ∀ {k : ℕ}, k < 1395 → maskArr[k]! = wMask k := fun hk => by
-    simp [maskArr, getElem!_pos, hk]
-  simp only [adjM, adjW, hm hi, hm hj]
 
 section Transport
 
@@ -118,7 +96,7 @@ theorem adjW_planeImg {k u j : ℕ} (hk : k < 1953) (hu : u < 1395) (hj : j < 13
     adjW (planeImg k u) (planeImg k j) = adjW u j := by
   have hu' := (tw_parts hk hu).1
   have hj' := (tw_parts hk hj).1
-  rw [← idAdjM_eq_adjW hu' hj', ← idAdjM_eq_adjW hu hj, (pairs_parts hu' hj').2.2.2,
+  rw [← adjM_eq' hu' hj', ← adjM_eq' hu hj, (pairs_parts hu' hj').2.2.2,
     (pairs_parts hu hj).2.2.2, meetCard_planeImg hk hu hj]
 
 theorem opp_planeImg {k u j : ℕ} (hk : k < 1953) (hu : u < 1395) (hj : j < 1395) :
@@ -136,13 +114,13 @@ theorem opp_planeImg {k u j : ℕ} (hk : k < 1953) (hu : u < 1395) (hj : j < 139
   ∀ v : V, (∀ p ∈ planeSet i, tvEquiv p.val v = v) ↔ v = 0 ∨ v = wtV i
 
 theorem qaAt_zero : QaAt 0 := by
-  obtain ⟨v, hli, hgen, hspan⟩ := idQaCheck_holds
+  obtain ⟨v, hli, hgen, hspan⟩ := CertificateChecks.KernelSmithL6K.qa_zero
   refine ⟨v, hli, fun s => ?_, hspan⟩
   obtain ⟨p, hp, k, hk, he⟩ := hgen s
   exact ⟨p, hp, k, hk, by rw [he, tvEquiv_apply p.2]⟩
 
 theorem cvAt_zero : CvAt 0 := fun v => by
-  rw [← idCvCheck_holds v]
+  rw [← CertificateChecks.KernelSmithL6K.cv_zero v]
   exact forall₂_congr fun p _ => by rw [tvEquiv_apply p.2]
 
 theorem linearIndependent_tvEquiv {k : ℕ} {v : Fin 10 → V}

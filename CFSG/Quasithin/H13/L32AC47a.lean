@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AC30a
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverClassical
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,25 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 
 section Generic
 
-theorem odd_card_center_of_pCore_eq_bot {X : Type*} [Group X] [Finite X]
-    (h : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card (Subgroup.center X) := by
-    rw [Nat.not_odd_iff_even] at hne
-    exact even_iff_two_dvd.1 hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center X) 2 h2
-  have hzc : Subgroup.zpowers (z : X) ≤ Subgroup.center X :=
-    (Subgroup.zpowers_le (H := Subgroup.center X)).mpr z.2
-  have hN : (Subgroup.zpowers (z : X)).Normal := Subgroup.normal_of_le_center hzc
-  have hzo : orderOf (z : X) = 2 := by rw [Subgroup.orderOf_coe, hz]
-  have hP : IsPGroup 2 (Subgroup.zpowers (z : X)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzo, pow_one])
-  have hle : Subgroup.zpowers (z : X) ≤ CFSG.pCore 2 X := le_sSup ⟨hN, hP⟩
-  rw [h, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
-  rw [hle, orderOf_one] at hzo
-  exact absurd hzo (by norm_num)
-
 theorem center_eq_bot_of_psl_two
     {X : Type} [Group X] [Finite X] (hperf : Group.IsPerfect X) {n : ℕ}
     (h : IsPSL n 2 1 (X ⧸ Subgroup.center X)) (hodd : Odd (Nat.card (Subgroup.center X))) :
@@ -38,7 +22,7 @@ theorem center_eq_bot_of_psl_two
   have := hperf
   obtain ⟨⟨-, -, hn, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := h
   have hF2 : Nat.card F = 2 := by rw [hF, pow_one]
-  have : CharP F 2 := CFSG.SectionRank.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨φ, -, -, hD⟩ := CFSG.QuasithinUnique.Ch1.exists_cover_map_of_odd_splitting hodd e
     fun E _ _ π hπ hC hodd' => by
       obtain ⟨s, hs, -⟩ :=
@@ -83,7 +67,7 @@ theorem center_eq_bot_of_psu_three_three {X : Type} [Group X] [Finite X]
     exact ⟨s, fun g => DFunLike.congr_fun hs g⟩
   obtain ⟨φ, -, -, hD⟩ := CFSG.QuasithinUnique.Ch1.exists_cover_map_of_odd_splitting hodd e
     (hsplit (3 ^ 1) (pow_one 3))
-  have h3 := CFSG.QuasithinUnique.Ch1.card_scalars_dvd_three (F := F) (p := 3) (f := 1)
+  have h3 := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (F := F) (p := 3) (f := 1)
     (H := Assembly.LowTwoRank.StatedSU 3 (3 ^ 1) F) (Or.inr ⟨hF, rfl⟩)
   have h4 := CFSG.QuasithinUnique.Ch1.card_scalars_statedSU_dvd_succ (F := F) (p := 3) (f := 1)
     hF (by norm_num)
@@ -101,7 +85,7 @@ section Ambient
 variable {G : Type} [Group G]
 
 noncomputable def cStarEquiv (K : Subgroup G) : cStar K ≃* ↥K ⧸ CFSG.pCore 2 ↥K :=
-  QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq_pCore K)
+  QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)
 
 theorem pCore_cStar_eq_bot (K : Subgroup G) : CFSG.pCore 2 (cStar K) = ⊥ := by
   have h := CFSG.pCore_map_iso 2 (cStarEquiv K)
@@ -113,11 +97,7 @@ theorem pCore_cStar_eq_bot (K : Subgroup G) : CFSG.pCore 2 (cStar K) = ⊥ := by
 variable [Finite G]
 
 theorem odd_card_center_cStar (K : Subgroup G) : Odd (Nat.card (Subgroup.center (cStar K))) :=
-  odd_card_center_of_pCore_eq_bot (pCore_cStar_eq_bot K)
-
-theorem card_center_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center Y) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
+  SteinbergCD.odd_card_center_of_pCore_eq_bot (pCore_cStar_eq_bot K)
 
 variable {T L V H : Subgroup G}
 
@@ -127,11 +107,11 @@ theorem card_center_cStar_dvd_three (h28 : Lemma14_7_28) (S : Setting147 G T L V
   obtain ⟨e⟩ := CFSG.Quasithin.modO2_mulEquiv hK
   set Kb := modO2Image H K with hKb
   have hcard : Nat.card (Subgroup.center (cStar K)) = Nat.card (Subgroup.center ↥Kb) :=
-    card_center_eq_of_mulEquiv ((cStarEquiv K).trans e)
+    card_center_congr ((cStarEquiv K).trans e)
   set Z := Subgroup.center ↥Kb with hZ
-  have hKbs : Kb.IsSubnormal := A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+  have hKbs : Kb.IsSubnormal := IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
   have hZn : ((Z.map Kb.subtype).subgroupOf Kb).Normal := by
-    rw [map_subtype_subgroupOf']
+    rw [map_subtype_subgroupOf_eq]
     infer_instance
   have hZs : (Z.map Kb.subtype).IsSubnormal :=
     Subgroup.IsSubnormal.step _ _ (Subgroup.map_subtype_le Z) hKbs hZn
@@ -148,7 +128,7 @@ theorem card_center_cStar_dvd_three (h28 : Lemma14_7_28) (S : Setting147 G T L V
     exact one_dvd 3
   · rw [h1] at hle
     have hL1H : l1 T L V ≤ H := le_sup_left.trans S.hz.1.1
-    have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ odd_card_oddCore
+    have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
     exact (Subgroup.card_dvd_of_le hle).trans (card_modO2Image_dvd_three hL1H hL3 hoddL)
 
 end Ambient

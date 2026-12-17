@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieTransfer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieHPFive
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,7 +65,7 @@ theorem false_of_psu_odd {n : ℕ} (hc : StatedClassicalModel Y .PSU n 2 1) (hod
   have hinj : ∀ z ∈ L, π' z = 1 → z = 1 := fun z hzL hz1 =>
     center_inf_rankOne_last_eq_bot hcard hn5 hodd hk (hQ.ker_central z hz1) hzL
   have hLc : Nat.card (L.map π') = 216 := by
-    rw [card_map_eq_of_inj_on π' hinj, hL216]
+    rw [card_map_of_ker π' hinj, hL216]
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥(L.map π')) 3 (n := 3) (by
     have : Nat.card ↥(L.map π') = 216 := hLc
     rw [this]; norm_num)
@@ -173,7 +175,7 @@ theorem separated_pair_of_model {t : StatedLieTag} {n : ℕ} (hc : StatedClassic
         (fun _ _ h => h.elim) (fun i => hasOrderThree_su hcard i) (fun i => ?_) T J hNJ hJ hperf hEJ
         hE9 hsyl
       by_cases hk : i.val + 1 < n / 2
-      · exact Or.inl (commutator_eq_self_of_isPerfect (su_short_isPerfect hcard hk))
+      · exact Or.inl (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hcard hk))
       · exact Or.inr (dvd_of_eq (su_last_even_card hcard hev hk))
     · exact (false_of_psu_odd hc hev T J hNJ hJ hperf hEJ hE9 hsyl).elim
 

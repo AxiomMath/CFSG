@@ -63,10 +63,6 @@ theorem not_le_centralizer_of_mem_rSet (ht : S19R.TightStd p f K z) {J₁ J₂ :
   not_le_normalizer_of_mem_rSet ht.edgeless h₁ h₂ hne hR₁ hR₁J
     (hC.trans (centralizer_le_normalizer_member ht.toTightBranch h₂ hu))
 
-theorem mem_of_le_member {J A : Subgroup G} {u : G} (hu : IsUniqueInvolution J u) (hAJ : A ≤ J)
-    (hA : IsPGroup 2 A) (h2 : 2 ≤ Nat.card A) : u ∈ A :=
-  AscL62.mem_of_uniqueInvolution_of_pGroup hu hAJ hA h2
-
 omit [Finite G] in
 theorem eq_of_mem_member {J A : Subgroup G} {u : G} (hu : IsUniqueInvolution J u) (hAJ : A ≤ J)
     {x : G} (hx : x ∈ A) (hx2 : x * x = 1) (hx1 : x ≠ 1) : x = u :=

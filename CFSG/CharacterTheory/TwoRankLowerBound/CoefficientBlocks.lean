@@ -21,11 +21,11 @@ namespace CFSG.TwoRankLowerBound.Helpers
     · exact coefficientRing.zero_mem
   add_mem' := by
     intro left right hleft hright element
-    simp only [MonoidAlgebra.coeff_add, Finsupp.add_apply]
+    simp only [MonoidAlgebra.coeff_add, add_apply]
     exact coefficientRing.add_mem (hleft element) (hright element)
   neg_mem' := by
     intro algebraElement hmember element
-    simp only [MonoidAlgebra.coeff_neg, Finsupp.neg_apply]
+    simp only [MonoidAlgebra.coeff_neg, neg_apply]
     exact coefficientRing.neg_mem (hmember element)
   mul_mem' := by
     intro left right hleft hright element

@@ -2,22 +2,13 @@ module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
 namespace CFSG.GF2Type.Smith1980Orth.W4Sigma
 
 open CFSG.GroupTheory.GLnTwoSplitting
-
-theorem card_linearEquiv_eq_prod {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [FiniteDimensional (ZMod 2) V] {n : ℕ} (hn : Module.finrank (ZMod 2) V = n) :
-    Nat.card (V ≃ₗ[ZMod 2] V) = ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
-  classical
-  let b : Module.Basis (Fin n) (ZMod 2) V := Module.finBasisOfFinrankEq (ZMod 2) V hn
-  let e : GL (Fin n) (ZMod 2) ≃* (V ≃ₗ[ZMod 2] V) :=
-    (Matrix.GeneralLinearGroup.toLin' b).trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V)
-  rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field, ZMod.card]
 
 theorem card_linearEquiv_of_finrank_eq_six {A : Type*} [AddCommGroup A] [Module (ZMod 2) A]
     [FiniteDimensional (ZMod 2) A] (h6 : Module.finrank (ZMod 2) A = 6) :

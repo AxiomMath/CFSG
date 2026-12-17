@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtUntw
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcRoots
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwistedE6Base
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidDescent
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -124,7 +125,7 @@ theorem exists_stdSetup_of_inner_frobenius_conj_baseChange {F : Type} [Field F] 
       (canonicalRep_mem_adjointGroup _ _ _) (s := 2) (by norm_num)
       (canonicalRep_conj_rootDiagUnit_sq e7Neg_smul ha3) c hc
   obtain ⟨u, hu, x, hx⟩ := exists_conj_dV_twModel
-    (isAlgebraic_zmod_algebraicClosure_of_finite F 2)
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure F 2)
     (monomialToralAt_three_of_block a2BlockToral_E7) e7Neg_smul hLang hω
     (hd.Γ_le_model (eΓ s).2) hŝ3
   let ι : ↥(adjointGroup Tag.E7 F) →* ModGL Tag.E7 (AlgebraicClosure F) :=

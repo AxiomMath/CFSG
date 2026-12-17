@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxPerm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,14 +13,6 @@ open Equiv CFSG.ABGLocalTools
 section DeletedStabilizer
 
 variable {G : Type*} [Group G]
-
-theorem isSylowOf_map {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X} (h : IsSylowOf p P K) (f : X →* Y) :
-    IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
@@ -42,7 +35,7 @@ theorem deleted_stabilizer_facts [Finite G] (h5 : Fintype.card Ω = 5) {B L U Q 
     rw [Subgroup.map_subgroupOf_eq_of_le hUB, Subgroup.map_subgroupOf_eq_of_le hLB]
     exact hU
   have hψU : IsSylowOf 2 ((U.subgroupOf B).map ψ.toMonoidHom) (alternatingGroup Ω) := by
-    have := isSylowOf_map hU' ψ.toMonoidHom
+    have := Quasithin.H13.NQBlock.isSylowOf_map' hU' ψ.toMonoidHom
     rwa [hψL] at this
   have hcard : Nat.card ((U.subgroupOf B).map ψ.toMonoidHom) = 4 := card_sylow_alt_five h5 hψU
   have hsign : ∀ σ ∈ (U.subgroupOf B).map ψ.toMonoidHom, Perm.sign σ = 1 := fun σ hσ =>
@@ -74,7 +67,7 @@ theorem deleted_stabilizer_facts [Finite G] (h5 : Fintype.card Ω = 5) {B L U Q 
     apply huniq
     rintro σ ⟨u, hu, rfl⟩
     exact hω' u (show (u : G) ∈ Q from hUQ hu)
-  · rw [inf_subgroupOf', Subgroup.map_inf _ _ _ ψ.injective, hstab, hψL, inf_comm]
+  · rw [inf_subgroupOf, Subgroup.map_inf _ _ _ ψ.injective, hstab, hψL, inf_comm]
   · show (R.subgroupOf B).index = 5
     rw [← Subgroup.index_map_equiv (R.subgroupOf B) ψ]
     show ((R.subgroupOf B).map ψ.toMonoidHom).index = 5

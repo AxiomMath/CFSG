@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -11,30 +14,6 @@ open CFSG.Open CFSG.Quasithin
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_le_two_of_forall {H : Subgroup G} {a : G} (h : ∀ x ∈ H, x = 1 ∨ x = a) :
-    Nat.card H ≤ 2 := by
-  have hsub : (H : Set G) ⊆ {1, a} := fun x hx => by
-    rcases h x hx with h1 | h1
-    · exact Or.inl h1
-    · exact Or.inr h1
-  have h1 : Nat.card H = Set.ncard (H : Set G) := Nat.card_coe_set_eq (H : Set G)
-  rw [h1]
-  calc Set.ncard (H : Set G) ≤ Set.ncard ({1, a} : Set G) :=
-        Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ 2 := by
-      refine (Set.ncard_insert_le _ _).trans ?_
-      simp
-
-theorem exists_ne_of_card_four {E : Subgroup G} (hE : Nat.card E = 4) (a : G) :
-    ∃ e ∈ E, e ≠ 1 ∧ e ≠ a := by
-  by_contra hno
-  push Not at hno
-  have := card_le_two_of_forall (H := E) (a := a) fun x hx => by
-    by_cases h1 : x = 1
-    · exact Or.inl h1
-    · exact Or.inr (hno x hx h1)
-  omega
 
 theorem eight_le_card_of_nonabelian {Q : Subgroup G} (hQ2 : IsPGroup 2 ↥Q)
     (hQ : ∃ a ∈ Q, ∃ b ∈ Q, a * b ≠ b * a) : 8 ≤ Nat.card Q := by
@@ -67,13 +46,6 @@ theorem four_le_card_of_ne_two {Q : Subgroup G} (hQ2 : IsPGroup 2 ↥Q) (hQ : Q 
     have : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk3
     omega
   interval_cases k <;> simp_all
-
-omit [Finite G] in
-theorem commutator_le_self (X : Subgroup G) : ⁅X, X⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact X.mul_mem (X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)) (X.inv_mem hb)
 
 end Generic
 
@@ -156,7 +128,7 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedS
   N.S ⊓ Subgroup.centralizer (N.SC : Set G)
 
 theorem Notation25.mem_SCx {N : Notation25 hs} {b : G} : b ∈ N.SCx ↔ N.x * b * N.x⁻¹ ∈ N.SC :=
-  BenderBranch.mem_conjugate_iff
+  ComponentClassification.SolAltLit.mem_conjugate_iff_conj
 
 theorem Notation25.mem_S0 {N : Notation25 hs} {g : G} :
     g ∈ N.S0 ↔ g ∈ N.S ∧ ∀ a ∈ N.SC, a * g = g * a := by
@@ -167,7 +139,7 @@ theorem Notation25.mem_S0 {N : Notation25 hs} {g : G} :
 theorem Notation25.S0_le_S (N : Notation25 hs) : N.S0 ≤ N.S := inf_le_left
 
 theorem Notation25.card_SCx (N : Notation25 hs) : Nat.card ↥N.SCx = Nat.card ↥N.SC :=
-  BenderBranch.card_conjugate _ _
+  LocalAnalysis.GorensteinLyons.card_conjugate_wc _ _
 
 theorem Notation25.conj_mem_SCx {N : Notation25 hs} {a : G} (ha : a ∈ N.SC) :
     N.x⁻¹ * a * N.x ∈ N.SCx := by
@@ -196,9 +168,9 @@ theorem Lv2520.SCx_le_S0 (h : Lv2520 N t zK) : N.SCx ≤ N.S0 := fun b hb =>
 theorem Lv2520.S_inf_centralizer_SCx (_h : Lv2520 N t zK) :
     N.S ⊓ Subgroup.centralizer (N.SCx : Set G) = CFSG.conjugate N.S0 N.x := by
   have hSx : CFSG.conjugate N.S N.x = N.S :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr N.x_mem.2
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr N.x_mem.2
   unfold Notation25.S0 Notation25.SCx
-  rw [BenderBranch.conjugate_inf, BenderBranch.conjugate_centralizer, hSx]
+  rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.GSLit.conjugate_centralizer, hSx]
 
 theorem Lv2520.SCx_nonabelian (_h : Lv2520 N t zK) (hnab : ∃ a ∈ N.SC, ∃ b ∈ N.SC, a * b ≠ b * a) :
     ∃ a ∈ N.SCx, ∃ b ∈ N.SCx, a * b ≠ b * a := by
@@ -257,7 +229,7 @@ theorem Lv2520.caseC_center_SC (h : Lv2520 N t zK) (hR : DS.DSData R)
 
 theorem Lv2520.caseC_card_S0_inf_SC_le (h : Lv2520 N t zK) (hR : DS.DSData R)
     (hnab : ∃ a ∈ N.SC, ∃ b ∈ N.SC, a * b ≠ b * a) : Nat.card ↥(N.S0 ⊓ N.SC) ≤ 2 := by
-  refine card_le_two_of_forall (a := t) fun a ha => ?_
+  refine GF2Type.CenterFour.CaseB.card_le_two_of_subset (b := t) fun a ha => ?_
   refine h.caseC_center_SC hR hnab ha.2 fun a' ha' => ?_
   exact ((Notation25.mem_S0.mp ha.1).2 a' ha').symm
 
@@ -317,7 +289,7 @@ theorem Lv2520.caseC_tx (h : Lv2520 N t zK) (hR : DS.DSData R)
     (hnab : ∃ a ∈ N.SC, ∃ b ∈ N.SC, a * b ≠ b * a) : N.x⁻¹ * t * N.x = zK := by
   have hSB := h.sBar hR
   have hf := h.facts2511
-  have hzKB : zK ∈ N.SCx := commutator_le_self _ (h.caseC_zK_mem_commutator hR hidx hnab)
+  have hzKB : zK ∈ N.SCx := sd_commutator_self_le _ (h.caseC_zK_mem_commutator hR hidx hnab)
   refine hSB.central_unique h.SCx_le_S h.SCx_inf_SC (h.SCx_nonabelian hnab)
     (Notation25.conj_mem_SCx hf.t_mem) hzKB h.tx_commutes_SCx ?_ ?_ h.zK_ne_one
   · intro b hb
@@ -353,7 +325,7 @@ theorem Lv2520.caseC_card_centralizer_SCx_le (h : Lv2520 N t zK) (hR : DS.DSData
   have hcard := hSB.card_inf_mul_card_img
     (inf_le_left : N.S ⊓ Subgroup.centralizer (N.SCx : Set G) ≤ N.S)
   have himg : Nat.card ↥(hSB.img (N.S ⊓ Subgroup.centralizer (N.SCx : Set G))) ≤ 2 := by
-    refine card_le_two_of_forall (a := hSB.ds.z) fun p hp => ?_
+    refine GF2Type.CenterFour.CaseB.card_le_two_of_subset (b := hSB.ds.z) fun p hp => ?_
     obtain ⟨c, hcY, hcS, rfl⟩ := hSB.mem_img.mp hp
     exact hSB.pi_mem_of_centralizes_nonabelian h.SCx_le_S h.SCx_inf_SC (h.SCx_nonabelian hnab)
       hcS (fun b hb => Subgroup.mem_centralizer_iff.mp hcY.2 b hb)
@@ -369,7 +341,7 @@ theorem Lv2520.caseC_card_S0_le (h : Lv2520 N t zK) (hR : DS.DSData R)
     (hnab : ∃ a ∈ N.SC, ∃ b ∈ N.SC, a * b ≠ b * a) :
     Nat.card ↥N.S0 ≤ 2 * Nat.card ↥N.SC := by
   have hY := h.caseC_card_centralizer_SCx_le hR hnab
-  rw [h.S_inf_centralizer_SCx, BenderBranch.card_conjugate] at hY
+  rw [h.S_inf_centralizer_SCx, LocalAnalysis.GorensteinLyons.card_conjugate_wc] at hY
   exact hY
 
 theorem Lv2520.caseC_img_eq (h : Lv2520 N t zK) (hR : DS.DSData R)

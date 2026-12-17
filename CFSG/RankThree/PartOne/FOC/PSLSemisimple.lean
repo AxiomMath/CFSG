@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.FOC.PSLDecomp
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

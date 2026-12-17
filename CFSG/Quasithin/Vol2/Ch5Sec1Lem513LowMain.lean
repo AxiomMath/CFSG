@@ -16,10 +16,6 @@ section Helpers
 
 variable {V : Type} [CommGroup V]
 
-theorem le_stabSub_bot (X : Subgroup (MulAut V)) : X ≤ stabSub (⊥ : Subgroup V) := by
-  intro g _ u
-  simp [Subgroup.mem_bot]
-
 theorem commV_le_of_le_centSec {K : Subgroup (MulAut V)} {Y : Subgroup V}
     (h : K ≤ centSec ⊤ Y) : commV K ≤ Y := by
   rw [commV, Subgroup.closure_le]
@@ -41,7 +37,7 @@ theorem not_le_centSec_bot {K : Subgroup (MulAut V)} {U : Subgroup V} (hU : U �
 
 theorem fixV_autSec_bot {K : Subgroup (MulAut V)} {U : Subgroup V} (hKU : K ≤ stabSub U)
     (hfix : U ⊓ fixV K = ⊥) : fixV (autSec K U ⊥) = ⊥ := by
-  have hKs : K ≤ stabSub U ⊓ stabSub ⊥ := le_inf hKU (le_stabSub_bot K)
+  have hKs : K ≤ stabSub U ⊓ stabSub ⊥ := le_inf hKU (d321x_le_stabSub_bot K)
   rw [eq_bot_iff]
   intro q hq
   obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
@@ -57,10 +53,6 @@ theorem fixV_autSec_bot {K : Subgroup (MulAut V)} {U : Subgroup V} (hKU : K ≤ 
   have hw1 : w = 1 := Subtype.ext hw
   rw [hw1]
   rfl
-
-theorem card_sec_bot [Finite V] (U : Subgroup V) : Nat.card (Sec U ⊥) = Nat.card U := by
-  have h := card_sec_mul (bot_le : (⊥ : Subgroup V) ≤ U)
-  rwa [Subgroup.card_bot, mul_one] at h
 
 theorem card_mul_card_fixV_le_iff [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {A : Subgroup (MulAut V)} (hA : IsElemAbelian2 A) :
@@ -245,7 +237,7 @@ theorem nat_or_s5 (hF : L2FFModuleFact) (h42 : AsB42) (d : LowData V X K A I n) 
     by_contra hUY
     exact hne (Subgroup.eq_of_le_of_card_ge hV₁Y (hV₁max Y ⟨hXY, hIV₁.trans hV₁Y, hUY⟩)).symm
   have hXtop : X ≤ stabSub (⊤ : Subgroup V) := InternalSec.le_stabSub_top X
-  have hXbot : X ≤ stabSub (⊥ : Subgroup V) := le_stabSub_bot X
+  have hXbot : X ≤ stabSub (⊥ : Subgroup V) := d321x_le_stabSub_bot X
   have hfQ : X ⊓ centSec ⊤ V₁ = ⊥ :=
     h.inf_centSec_eq_bot hXtop hXV₁ fun hle => hUV₁ (commV_le_of_le_centSec hle)
   have hfixI : I ⊓ fixV K = ⊥ := by rw [d.fix, inf_bot_eq]
@@ -287,12 +279,12 @@ theorem nat_or_s5 (hF : L2FFModuleFact) (h42 : AsB42) (d : LowData V X K A I n) 
       (h.le.trans d.stabI) (h.le.trans hXbot)
   have hrI : rk A ≤ rkIdx (fixV (autSec A I ⊥)) := by
     have := hSI.card_mul_card_fixV_le h42 hirrI hAIX hAI1 hAI2
-    rwa [card_mul_card_fixV_le_iff (Bridge.sec_sq_eq_one hV I ⊥) hAI2, hrkI] at this
+    rwa [card_mul_card_fixV_le_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV I ⊥) hAI2, hrkI] at this
   have hμQ : rkIdx (fixV (autSec A ⊤ V₁)) ≤ rk (autSec A ⊤ V₁) := by
     rw [hrkQ]
     omega
   have hFFQ : IsFFModule (autSec X ⊤ V₁) := ⟨autSec A ⊤ V₁, hAQX, hAQ1, hAQ2,
-    (card_le_card_mul_card_fixV_iff (Bridge.sec_sq_eq_one hV ⊤ V₁) hAQ2).2 hμQ⟩
+    (card_le_card_mul_card_fixV_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV ⊤ V₁) hAQ2).2 hμQ⟩
   have hQtype := hQ.ff hF hFFQ
   rw [hfixQ] at hQtype
   have hc60 : ∀ {W : Type} [CommGroup W] [Finite W] {X' K' : Subgroup (MulAut W)},
@@ -310,16 +302,16 @@ theorem nat_or_s5 (hF : L2FFModuleFact) (h42 : AsB42) (d : LowData V X K A I n) 
         (alternatingNatural_of_symmetricNatural_five hs5 hQ.le (hc60 hQ hn2))
   have hrQ : rk A ≤ rkIdx (fixV (autSec A ⊤ V₁)) := by
     have := hQ.card_mul_card_fixV_le h42 hQirr hAQX hAQ1 hAQ2
-    rwa [card_mul_card_fixV_le_iff (Bridge.sec_sq_eq_one hV ⊤ V₁) hAQ2, hrkQ] at this
+    rwa [card_mul_card_fixV_le_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV ⊤ V₁) hAQ2, hrkQ] at this
   have hFFI : IsFFModule (autSec X I ⊥) := ⟨_, hAIX, hAI1, hAI2,
-    (card_le_card_mul_card_fixV_iff (Bridge.sec_sq_eq_one hV I ⊥) hAI2).2 (by rw [hrkI]; omega)⟩
+    (card_le_card_mul_card_fixV_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV I ⊥) hAI2).2 (by rw [hrkI]; omega)⟩
   have hFF₁ : IsFFModule (autSec X V₁ ⊥) := ⟨_, hA1X, hA11, hA12,
-    (card_le_card_mul_card_fixV_iff (Bridge.sec_sq_eq_one hV V₁ ⊥) hA12).2
+    (card_le_card_mul_card_fixV_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV V₁ ⊥) hA12).2
       (by rw [hrk₁]; omega)⟩
   have hcard : ∀ {U : Subgroup V}, L2Set (Sec U ⊥) (autSec X U ⊥) (autSec K U ⊥) n →
       fixV (autSec K U ⊥) = ⊥ → IsFFModule (autSec X U ⊥) → Nat.card U = (2 ^ n) ^ 2 := by
     intro U hS hfx hFF
-    rw [← card_sec_bot U]
+    rw [← MS93.S46.card_sec_bot U]
     rcases hS.ff hF hFF with hnat | ⟨hn2, hD, -, hs5⟩
     · rw [hfx] at hnat
       exact card_of_binaryNaturalSL hnat
@@ -332,7 +324,7 @@ theorem nat_or_s5 (hF : L2FFModuleFact) (h42 : AsB42) (d : LowData V X K A I n) 
   have hPI : IsFFStarOffender (autSec X I ⊥) (autSec A I ⊥) := by
     refine ⟨hAIX, hAI1, hAI2, fun B hB => ?_⟩
     have heq : Nat.card (Sec I ⊥) = Nat.card (autSec A I ⊥) * Nat.card (fixV (autSec A I ⊥)) :=
-      le_antisymm ((card_le_card_mul_card_fixV_iff (Bridge.sec_sq_eq_one hV I ⊥) hAI2).2
+      le_antisymm ((card_le_card_mul_card_fixV_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV I ⊥) hAI2).2
         (by rw [hrkI]; omega)) (hSI.card_mul_card_fixV_le h42 hirrI hAIX hAI1 hAI2)
     rw [← heq]
     by_cases hB1 : B = ⊥
@@ -343,7 +335,7 @@ theorem nat_or_s5 (hF : L2FFModuleFact) (h42 : AsB42) (d : LowData V X K A I n) 
   have hPQ : IsFFStarOffender (autSec X ⊤ I) (autSec A ⊤ I) := by
     refine ⟨hAQX, hAQ1, hAQ2, fun B hB => ?_⟩
     have heq : Nat.card (Sec ⊤ I) = Nat.card (autSec A ⊤ I) * Nat.card (fixV (autSec A ⊤ I)) :=
-      le_antisymm ((card_le_card_mul_card_fixV_iff (Bridge.sec_sq_eq_one hV ⊤ I) hAQ2).2
+      le_antisymm ((card_le_card_mul_card_fixV_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV ⊤ I) hAQ2).2
         (by rw [hrkQ]; omega)) (hQ.card_mul_card_fixV_le h42 hQirr hAQX hAQ1 hAQ2)
     rw [← heq]
     by_cases hB1 : B = ⊥
@@ -416,7 +408,7 @@ theorem nat_or_s5 (hF : L2FFModuleFact) (h42 : AsB42) (d : LowData V X K A I n) 
       have h2 := card_inf_fixV_le_autSec (A := A) (bot_le : (⊥ : Subgroup V) ≤ I)
         (hAX.trans d.stabI)
       rw [bot_inf_eq, Subgroup.card_bot, mul_one] at h2
-      rw [hcA, card_sec_bot] at h1
+      rw [hcA, MS93.S46.card_sec_bot] at h1
       calc Nat.card A * Nat.card ↥(I ⊓ fixV A) ≤
           Nat.card A * Nat.card (fixV (autSec A I ⊥)) := Nat.mul_le_mul_left _ h2
         _ ≤ Nat.card I := h1

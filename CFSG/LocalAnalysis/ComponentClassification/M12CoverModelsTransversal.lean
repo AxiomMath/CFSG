@@ -1,6 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsTransversalCheck
+import Certificates.Kernel.M12Cover.T25C
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsCocycle
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsDecompIH
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsDecompP
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsTransversalData
+public import Certificates.Certificate10025
 
 public section
 
@@ -10,14 +15,14 @@ open CFSG.Blueprint CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier
 
 theorem rCodeArr_get {i p : ℕ} (hi : i < 1485) (hp : p < 12) :
     rCodeArr[12 * i + p]! = rCode i p :=
-  Nat.eq_of_beq_eq_true (all_range (all_range rCodeCheck_eq hi) hp)
+  Nat.eq_of_beq_eq_true (all_range (all_range CertificateChecks.KernelM12T.rCodeC hi) hp)
 
 theorem cosetCheck_spec {i : ℕ} (hi : i < 1485) :
     (i = 0 ∨ (tpar i < i ∧ (tlet i = 1 ∨ tlet i = 2))) ∧
       ∀ l ∈ [1, 2], tact l i < 1485 ∧ twit l i < 64 ∧
         ∀ p < 12, r0CodeAux 1485 i (letterCode l p) =
           SylowTable.nth 0 (SylowTable.code (twit l i)) (r0CodeAux 1485 (tact l i) p) := by
-  have h := all_range cosetCheck_eq hi
+  have h := all_range CertificateChecks.KernelM12T.cosetC hi
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.all_eq_true, List.mem_range, and_assoc] at h
   exact h
@@ -299,7 +304,7 @@ theorem existsUnique_mul_r (x : NativeSporadic.M12) :
 theorem decompCheck_spec {i h : ℕ} (hi : i < 1485) (hh : h < 64) :
     tp i h < 64 ∧ tih i h < 1485 ∧ ∀ p < 12,
       rCodeArr[12 * i + dCode h p]! = dCode (tp i h) rCodeArr[12 * tih i h + p]! := by
-  have hc := all_range (all_range decompCheck_eq hi) hh
+  have hc := all_range (all_range CertificateChecks.KernelM12T.decompC hi) hh
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
     List.mem_range] at hc
   exact ⟨hc.1.1, hc.1.2, hc.2⟩
@@ -359,7 +364,7 @@ theorem pS_iS_unique (i : Fin 1485) (h : S) (s : S) (k : Fin 1485)
 theorem betaCheck_spec : ((List.range 1485).map tsig).Nodup ∧ ∀ i < 1485,
     taIdx i < 64 ∧ tsig i < 1485 ∧
       ∀ p < 12, rβCode i p = dCode (taIdx i) rCodeArr[12 * tsig i + p]! := by
-  have h := betaCheck_eq
+  have h := CertificateChecks.KernelM12T.betaC
   rw [betaCheck, Bool.and_eq_true] at h
   refine ⟨of_decide_eq_true h.1, fun i hi => ?_⟩
   have hc := all_range h.2 hi
@@ -418,7 +423,7 @@ theorem pair_mem_r (i : Fin 1485) :
 
 theorem quotCheck_spec {i h : ℕ} (hi : i < 1485) (hh : h < 64) :
     mIdx (mIdx (invIdx (taIdx i)) (bIdx (tp i h))) (taIdx (tih i h)) = tp (tsig i) (bIdx h) :=
-  Nat.eq_of_beq_eq_true (all_range (all_range quotCheck_eq hi) hh)
+  Nat.eq_of_beq_eq_true (all_range (all_range CertificateChecks.KernelM12T.quotC hi) hh)
 
 theorem idx_βS (s : S) : (idx (βS s) : ℕ) = bIdx (idx s) := by
   rw [← d_idx s, βS_d, idx_d, idx_d]

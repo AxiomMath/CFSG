@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Combinatorics.Matroid.Init
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -14,7 +15,7 @@ theorem exists_pow_card_of_fixes_subfield (F : Subfield K) (ε : K ≃+* K)
     ∃ j < Module.finrank F K, ∀ c, ε c = c ^ (Nat.card F ^ j) := by
   classical
   have : Fintype F := Fintype.ofFinite F
-  let ε' : K ≃ₐ[F] K := AlgEquiv.ofRingEquiv (f := ε) fun x => hε x x.2
+  let ε' : K ≃ₐ[F] K := AlgEquiv.ofCommutes (e := ε) fun x => hε x x.2
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow F K).2 ε'
   refine ⟨n, n.2, fun c => ?_⟩
   have h1 := congrArg (fun φ : K ≃ₐ[F] K => φ c) hn
@@ -45,11 +46,6 @@ theorem exists_pow_card_of_fixes_eqLocus (δ : K ≃+* K) {m n : ℕ}
   rw [hm] at hεj
   exact ⟨j, hj, hεj⟩
 
-theorem pow_natCard_eq_self (c : K) : c ^ Nat.card K = c := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card c
-
 theorem eq_one_or_eq_or_eq_inv_of_fixes_eqLocus {q : ℕ} (hK : Nat.card K = q ^ 3)
     (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ q)
     (hq : Nat.card (RingHom.eqLocusField σ.toRingHom (RingHom.id K)) = q)
@@ -63,7 +59,7 @@ theorem eq_one_or_eq_or_eq_inv_of_fixes_eqLocus {q : ℕ} (hK : Nat.card K = q ^
   · right; right
     refine eq_inv_of_mul_eq_one_left (RingEquiv.ext fun c => ?_)
     change ε (σ c) = c
-    rw [hεj, hσ, ← pow_mul, show q * q ^ 2 = q ^ 3 by ring, ← hK, pow_natCard_eq_self]
+    rw [hεj, hσ, ← pow_mul, show q * q ^ 2 = q ^ 3 by ring, ← hK, pow_natCard]
 
 theorem sq_eq_one_of_fixes_eqLocus {m : ℕ} (hK : Nat.card K = m ^ 2) (δ : K ≃+* K)
     (hm : Nat.card (RingHom.eqLocusField δ.toRingHom (RingHom.id K)) = m)
@@ -74,6 +70,6 @@ theorem sq_eq_one_of_fixes_eqLocus {m : ℕ} (hK : Nat.card K = m ^ 2) (δ : K �
   rw [hεj, hεj, ← pow_mul]
   interval_cases j
   · simp
-  · rw [pow_one, ← sq, ← hK, pow_natCard_eq_self]
+  · rw [pow_one, ← sq, ← hK, pow_natCard]
 
 end CFSG.ComponentClassification.CatLeafProof

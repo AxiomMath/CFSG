@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexRank
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieLambdaAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

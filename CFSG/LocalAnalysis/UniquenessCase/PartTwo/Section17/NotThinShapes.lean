@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c3Lie
 public import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGroupProofsB
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_3
 
 public section
 
@@ -69,11 +70,11 @@ theorem not_thin8_of_conjClosure_ne {M L X : Subgroup G} (hL : L ∈ calC M)
   obtain ⟨hXM, hMX, hC⟩ := conjSetOf_subset_calC_conjClosure hL
   have hKXcal : K ∈ calC X := hXeq ▸ hC K hKmem
   obtain ⟨g, hgM, hKeq⟩ := hKmem
-  have hLX : L ≤ X := by rw [hXeq]; exact TwelveTwentyThree.le_conjClosure M L
+  have hLX : L ≤ X := by rw [hXeq]; exact InS3.Campbell340.le_conjClosure_self M L
   have hKX : K ≤ X := by
     rw [hXeq]
     exact le_iSup₂_of_le K ⟨g, hgM, hKeq⟩ le_rfl
-  have hLXcal : L ∈ calC X := hXeq ▸ hC L (self_mem_conjSetOf M L)
+  have hLXcal : L ∈ calC X := hXeq ▸ hC L (PartOne.Section8.mem_conjSetOf_self M L)
   have hconj : ∃ y : G, K = CFSG.Open.uniqueFourConj y L := by
     refine ⟨g⁻¹, ?_⟩
     simpa [CFSG.Open.uniqueFourConj] using hKeq
@@ -82,7 +83,7 @@ theorem not_thin8_of_conjClosure_ne {M L X : Subgroup G} (hL : L ∈ calC M)
 
 theorem not_thin8_of_isU3 {X : Subgroup G} {n : ℕ} (h : IsU3 (Bar2 X) n) :
     ¬ F08.Thin8 X := by
-  have hn2 : 2 ≤ n := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 h
+  have hn2 : 2 ≤ n := InS3.two_le_of_lieModel_psu3 h
   obtain ⟨r, hr, hr2, hrank⟩ :=
     CFSG.QuasithinUnique.Vol2Native.EvenWit.exists_two_le_pRank_psu_three_even
       (S := Bar2 X) hn2 (LieModel.statedClassicalModel h (by decide))

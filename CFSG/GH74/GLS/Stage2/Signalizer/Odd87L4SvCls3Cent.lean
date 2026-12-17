@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls3Hom
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -92,7 +93,7 @@ theorem l4_cls3_cent_std (hodd : Odd (Nat.card F)) {D : GL (Fin 4) F} {d : Fin 4
     (h : ∀ ι : SL(2, F) →* SL(4, F), (∀ g, proj 4 F (ι g) ∈ fixSub (conjAut 4 F D * dualAut 4 F)) →
       ∀ g, x * ι g = ι g * x) :
     x ∈ scalars 4 F := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hdA : ∀ i, (![d 1, d 2, d 3] : Fin 3 → F) i ≠ 0 := fun i => by fin_cases i <;> simp [hd]
   have hdB : ∀ i, (![d 0, d 1, d 2] : Fin 3 → F) i ≠ 0 := fun i => by fin_cases i <;> simp [hd]
   obtain ⟨ρA, hA⟩ := exists_diagAd hodd _ hdA

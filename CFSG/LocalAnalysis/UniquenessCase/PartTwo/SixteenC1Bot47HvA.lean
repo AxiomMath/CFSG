@@ -104,18 +104,6 @@ theorem s16c1_card_ptCent_zTil (D : Data G) {V L : Subgroup G} {hV : IsElemAbeli
     exact hx1 (by rw [hx]; rfl)
   exact s16c1_card_of_isE16A5 ((hall Q hQ hQi).1 (mkTil ⊥ V hV x) hne (hsing Q hQ hQi))
 
-omit [Finite G] in
-theorem s16c1_card_imgTil_bot {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hU : U ≤ V) :
-    Nat.card ↥(imgTil ⊥ V hV U) = Nat.card ↥U := by
-  have hinj : Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-    intro a b h
-    exact (TwelveShort.mkTilEquiv V hV).injective (by
-      rw [TwelveShort.mkTilEquiv_apply, TwelveShort.mkTilEquiv_apply]; exact h)
-  unfold imgTil
-  rw [Subgroup.card_map_of_injective hinj]
-  change Nat.card ↥(U.subgroupOf V) = Nat.card ↥U
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hU).toEquiv
-
 theorem s16c1_stable_N (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hS : Sect16 D ⊥ V L hV) (x : IntMod V hV) :
     StableUnder (ptCent (lBar ⊥ V hV L) (mkTil ⊥ V hV x))
@@ -215,7 +203,7 @@ theorem s16c1_card_N_cases (D : Data G) (hkit : OmegaKit) {V L : Subgroup G}
     have hcard := Subgroup.card_le_of_le (le_sup_right : Subgroup.zpowers x.val ≤ N)
     rwa [hcardz] at hcard
   have hScard : Nat.card ↥(imgTil (⊥ : Subgroup G) V hV N) = Nat.card ↥N :=
-    s16c1_card_imgTil_bot hV (hNU.trans inf_le_left)
+    s16c167_card_imgTil_bot hV (hNU.trans inf_le_left)
   have hstable : StableUnder
       (ptCent (lBar (⊥ : Subgroup G) V hV L) (mkTil (⊥ : Subgroup G) V hV x))
       (imgTil (⊥ : Subgroup G) V hV N) := by

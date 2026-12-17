@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCGoldC
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,20 +18,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Closure
 
 variable {G : Type} [Group G]
-
-theorem mul_comm_of_mem_closure_pair {z u : G} (hzu : z * u = u * z) {a b : G}
-    (ha : a ∈ Subgroup.closure ({z, u} : Set G)) (hb : b ∈ Subgroup.closure ({z, u} : Set G)) :
-    a * b = b * a := by
-  have hcomm : ({z, u} : Set G).Pairwise Commute := by
-    intro x hx y hy _
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Commute.refl _
-    · exact hzu
-    · exact hzu.symm
-    · exact Commute.refl _
-  have := Subgroup.isMulCommutative_closure hcomm
-  exact setLike_mul_comm ha hb
 
 end Closure
 
@@ -51,7 +39,7 @@ theorem false_of_matching (GS : Hat2A7.GoldschmidtStronglyClosedExponent) (hs : 
   have hzC : z ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hzCsq : (⟨z, hzC⟩ : ↥C) * ⟨z, hzC⟩ = 1 := Subtype.ext hz.sq
   obtain ⟨S₀, hS₀⟩ : ∃ S : Sylow 2 ↥C, Subgroup.zpowers (⟨z, hzC⟩ : ↥C) ≤ (S : Subgroup ↥C) :=
-    IsPGroup.exists_le_sylow (T8.isPGroup_zpowers_of_sq hzCsq)
+    IsPGroup.exists_le_sylow (isPGroup_zpowers_of_mul_self hzCsq)
   set P : Subgroup G := (S₀ : Subgroup ↥C).map C.subtype with hPdef
   have hP2 : IsPGroup 2 P := S₀.isPGroup.map C.subtype
   have hPC : P ≤ C := Subgroup.map_subtype_le _
@@ -97,7 +85,7 @@ theorem false_of_matching (GS : Hat2A7.GoldschmidtStronglyClosedExponent) (hs : 
     · exact hzP
     · exact hu.1
   have hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_mem_closure_pair hcomm.symm ha hb
+    closure_pair_mul_comm hcomm.symm ha hb
   have hA1 : A ≠ ⊥ := fun h => hz1 (by
     have : z ∈ A := hzA
     rw [h] at this
@@ -113,7 +101,7 @@ theorem false_of_matching (GS : Hat2A7.GoldschmidtStronglyClosedExponent) (hs : 
       exact A.mul_mem hzA huA
   have hAcls : ∀ a ∈ A, a = 1 ∨ a ∈ invIn Ω P := by
     intro a ha
-    rcases T8.mem_closure_pair_involutions hz.sq hu2 hcomm.symm ha with h | h | h | h
+    rcases mem_closure_pair_of_comm hz.sq hu2 hcomm.symm ha with h | h | h | h
     · exact Or.inl h
     · exact Or.inr (h ▸ hzin)
     · exact Or.inr (h ▸ hu)

@@ -53,7 +53,7 @@ theorem d4A2Qv_inf_torusGroup
     d4A2Qv K v ⊓ torusGroup Tag.D4 K = d4A2Tv K v := by
   rw [d4A2Qv, d4A2Tv, ← subsystemGroup_inf_torusGroup,
     Subgroup.map_inf_eq _ _ _ (MulAut.conj (canonicalRep (coxeterSystem Tag.D4) K v)).injective,
-    map_conj_eq_of_mem_normalizer (canonicalRep_mem_normalizer v)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (canonicalRep_mem_normalizer v)]
 
 theorem torusGroup_mul_comm {h h' : ModGL Tag.D4 K} (hh : h ∈ torusGroup Tag.D4 K)
     (hh' : h' ∈ torusGroup Tag.D4 K) : h * h' = h' * h := by
@@ -163,7 +163,7 @@ theorem D4_odd_prime_A2_root_character_centralizer
       ((QuotientGroup.quotientInfEquivProdNormalizerQuotient H Q hLE).symm.trans
         (QuotientGroup.quotientMulEquivOfEq hTQ.symm))
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have : Group.IsPerfect Q :=
     Group.IsPerfect.ofSurjective (f := (d4A2QvEquiv v).symm.toMonoidHom)
       (d4A2QvEquiv v).symm.surjective
@@ -184,3 +184,22 @@ theorem D4_odd_prime_A2_root_character_centralizer
   rw [hstab, kernelReflectionGroup_eq_closure_rootReflection]
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K148Inner
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Chevalley
+open scoped Matrix Pointwise
+
+public theorem d4A2Qv_le_adjointGroup {L : Type} [Field L]
+    (v : WeylGroup Tag.D4) :
+    CFSG.RankThree.Chevalley.d4A2Qv L v ≤ adjointGroup Tag.D4 L := by
+  intro u hu
+  rw [CFSG.RankThree.Chevalley.d4A2Qv, Subgroup.mem_map] at hu
+  obtain ⟨s, hs, rfl⟩ := hu
+  have hn := canonicalRep_mem_adjointGroup (coxeterSystem Tag.D4) L v
+  exact mul_mem (mul_mem hn (subsystemGroup_le_adjointGroup_of_any _ hs)) (inv_mem hn)
+
+end CFSG.LocalAnalysis.GLTheoremA.K148Inner

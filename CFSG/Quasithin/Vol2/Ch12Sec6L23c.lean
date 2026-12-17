@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20a
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -39,9 +40,6 @@ theorem exists_two_ne : ∀ x y : Fin 8, ∃ w w' : Fin 8, w ≠ w' ∧ w ≠ x 
 
 theorem exists_two_ne3 : ∀ x y u : Fin 8, ∃ v v' : Fin 8, v ≠ v' ∧ v ≠ x ∧ v ≠ y ∧ v ≠ u ∧
     v' ≠ x ∧ v' ≠ y ∧ v' ≠ u := by
-  decide
-
-theorem exists_ne4 : ∀ a b c d : Fin 8, ∃ e : Fin 8, e ≠ a ∧ e ≠ b ∧ e ≠ c ∧ e ≠ d := by
   decide
 
 section Pairs

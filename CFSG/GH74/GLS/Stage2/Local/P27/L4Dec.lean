@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Local.P27.L4Rel
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Iface
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Dih1
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Dih
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Data.Set.Card
 
 public section
 
@@ -44,19 +48,6 @@ theorem commutator_dih {r s : G} {M : ℕ} (h : DihPair r s M) {g g' : G}
         _ = r ^ (2 * m) := by rw [← zpow_neg, ← zpow_add]; congr 1; ring
     rw [e]; exact hr2 m
 
-theorem comm_prod {D₁ D₂ : Subgroup G} (hc : ∀ x ∈ D₁, ∀ y ∈ D₂, x * y = y * x)
-    {a a' b b' : G} (ha : a ∈ D₁) (ha' : a' ∈ D₁) (hb : b ∈ D₂) (hb' : b' ∈ D₂) :
-    ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ * ⁅b, b'⁆ := by
-  let f : D₁ × D₂ →* G := D₁.subtype.noncommCoprod D₂.subtype (fun p q => hc _ p.2 _ q.2)
-  have h := map_commutatorElement f ((⟨a, ha⟩ : D₁), (⟨b, hb⟩ : D₂))
-    ((⟨a', ha'⟩ : D₁), (⟨b', hb'⟩ : D₂))
-  have e : f ⁅((⟨a, ha⟩ : D₁), (⟨b, hb⟩ : D₂)), ((⟨a', ha'⟩ : D₁), (⟨b', hb'⟩ : D₂))⁆ =
-      ⁅a, a'⁆ * ⁅b, b'⁆ := rfl
-  have e' : ⁅f ((⟨a, ha⟩ : D₁), (⟨b, hb⟩ : D₂)), f ((⟨a', ha'⟩ : D₁), (⟨b', hb'⟩ : D₂))⁆ =
-      ⁅a * b, a' * b'⁆ := rfl
-  rw [e, e'] at h
-  exact h.symm
-
 theorem sq_split {D₁ D₂ : Subgroup G} (hc : ∀ x ∈ D₁, ∀ y ∈ D₂, x * y = y * x) (hi : D₁ ⊓ D₂ = ⊥)
     {a b : G} (ha : a ∈ D₁) (hb : b ∈ D₂) (h : a * b * (a * b) = 1) : a * a = 1 ∧ b * b = 1 := by
   have h1 : a * b * (a * b) = (a * a) * (b * b) := by
@@ -72,21 +63,6 @@ theorem sq_split {D₁ D₂ : Subgroup G} (hc : ∀ x ∈ D₁, ∀ y ∈ D₂, 
   refine ⟨hmem, ?_⟩
   rw [hmem, one_mul] at h
   exact h
-
-theorem card_le_four [Finite G] {K : Subgroup G} {p q r s : G}
-    (h : ∀ g ∈ K, g = p ∨ g = q ∨ g = r ∨ g = s) : Nat.card ↥K ≤ 4 := by
-  have hsub : (K : Set G) ⊆ ({p, q, r, s} : Set G) := by
-    intro g hg
-    rcases h g hg with rfl | rfl | rfl | rfl <;> simp
-  have h1 : Nat.card ↥K = (K : Set G).ncard := by
-    rw [← Nat.card_coe_set_eq]; rfl
-  rw [h1]
-  calc (K : Set G).ncard ≤ ({p, q, r, s} : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ 4 := by
-      refine (Set.ncard_insert_le p _).trans ?_
-      refine Nat.succ_le_succ ((Set.ncard_insert_le q _).trans ?_)
-      refine Nat.succ_le_succ ((Set.ncard_insert_le r _).trans ?_)
-      rw [Set.ncard_singleton]
 
 theorem cent_split {D₁ D₂ : Subgroup G} (hc : ∀ x ∈ D₁, ∀ y ∈ D₂, x * y = y * x) (hi : D₁ ⊓ D₂ = ⊥)
     {a b d₁ d₂ : G} (ha : a ∈ D₁) (hb : b ∈ D₂) (hd₁ : d₁ ∈ D₁) (hd₂ : d₂ ∈ D₂)
@@ -167,9 +143,9 @@ theorem dih₂ [Finite G] : DihPair y e (n / 2) where
   s_sq := S.core.e_sq
   s_conj := S.core.e_y
 
-theorem τ_mem_T : τ ∈ T := S.D₁_le (mem_sup_left (mem_zpowers τ))
-theorem y_mem_T : y ∈ T := S.D₂_le (mem_sup_left (mem_zpowers y))
-theorem e_mem_T : e ∈ T := S.D₂_le (mem_sup_right (mem_zpowers e))
+theorem τ_mem_T : τ ∈ T := S.D₁_le (Subgroup.mem_sup_left (mem_zpowers τ))
+theorem y_mem_T : y ∈ T := S.D₂_le (Subgroup.mem_sup_left (mem_zpowers y))
+theorem e_mem_T : e ∈ T := S.D₂_le (Subgroup.mem_sup_right (mem_zpowers e))
 
 theorem u_mem_T : u ∈ T := by
   rw [S.core.u_eq]; exact pow_mem S.τ_mem_T _
@@ -271,8 +247,8 @@ theorem D₂_cls [Finite G] {d : G} (hd : d ∈ zpowers y ⊔ zpowers e) (hd2 : 
 theorem M_xor [Finite G] {m : G} (hm : m ∈ zpowers τ ⊔ (zpowers y ⊔ zpowers e)) (hm2 : m * m = 1)
     (hm1 : m ≠ 1) (hmu : m ≠ u) : ¬ ((m ∈ Z) ↔ (u * m ∈ Z)) := by
   have hcomm : ∀ g ∈ zpowers τ, ∀ g' ∈ zpowers y ⊔ zpowers e, g * g' = g' * g := fun g hg g' hg' =>
-    S.comm_D12 g (mem_sup_left hg) g' hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hcomm).1 hm
+    S.comm_D12 g (Subgroup.mem_sup_left hg) g' hg'
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hm
   have hab : a * a = 1 ∧ b * b = 1 := by
     have h1 : a * b * (a * b) = (a * a) * (b * b) := by
       calc a * b * (a * b) = a * (b * a) * b := by simp only [mul_assoc]
@@ -280,7 +256,7 @@ theorem M_xor [Finite G] {m : G} (hm : m ∈ zpowers τ ⊔ (zpowers y ⊔ zpowe
         _ = (a * a) * (b * b) := by simp only [mul_assoc]
     rw [h1] at hm2
     have hinv : a * a = (b * b)⁻¹ := eq_inv_of_mul_eq_one_left hm2
-    have hmemD₁ : a * a ∈ zpowers τ ⊔ zpowers x₀ := mul_mem (mem_sup_left ha) (mem_sup_left ha)
+    have hmemD₁ : a * a ∈ zpowers τ ⊔ zpowers x₀ := mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left ha)
     have hmemD₂ : a * a ∈ zpowers y ⊔ zpowers e := by rw [hinv]; exact inv_mem (mul_mem hb hb)
     have hmem : a * a ∈ (zpowers τ ⊔ zpowers x₀) ⊓ (zpowers y ⊔ zpowers e) := ⟨hmemD₁, hmemD₂⟩
     rw [S.core.inter, mem_bot] at hmem
@@ -311,7 +287,7 @@ theorem M_xor [Finite G] {m : G} (hm : m ∈ zpowers τ ⊔ (zpowers y ⊔ zpowe
 
 theorem T_decomp {g : G} (hg : g ∈ T) :
     ∃ a ∈ zpowers τ ⊔ zpowers x₀, ∃ b ∈ zpowers y ⊔ zpowers e, g = a * b :=
-  (mem_sup_iff_of_commute S.comm_D12).1 (S.T_le hg)
+  (mem_sup_iff_mul_of_commute S.comm_D12).1 (S.T_le hg)
 
 theorem zpowers_τ_invol [Finite G] {p : G} (hp : p ∈ zpowers τ) (hp2 : p * p = 1) : p = 1 ∨ p = u := by
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hp
@@ -333,22 +309,22 @@ theorem derived_inv [Finite G] {x : G} (hx : x ∈ ⁅T, T⁆) (hx2 : x * x = 1)
     obtain ⟨a, ha, b, hb, rfl⟩ := S.T_decomp hg₁
     obtain ⟨a', ha', b', hb', rfl⟩ := S.T_decomp hg₂
     rw [comm_prod S.comm_D12 ha ha' hb hb']
-    exact mul_mem (mem_sup_left (commutator_dih S.dih₁ ha ha'))
-      (mem_sup_right (commutator_dih S.dih₂ hb hb'))
+    exact mul_mem (Subgroup.mem_sup_left (commutator_dih S.dih₁ ha ha'))
+      (Subgroup.mem_sup_right (commutator_dih S.dih₂ hb hb'))
   have hcomm : ∀ g ∈ zpowers (τ ^ 2), ∀ g' ∈ zpowers (y ^ 2), g * g' = g' * g := by
     intro g hg g' hg'
     have hg1 : g ∈ zpowers τ ⊔ zpowers x₀ :=
-      mem_sup_left ((zpowers_le.2 (pow_mem (mem_zpowers τ) 2)) hg)
+      Subgroup.mem_sup_left ((zpowers_le.2 (pow_mem (mem_zpowers τ) 2)) hg)
     have hg2 : g' ∈ zpowers y ⊔ zpowers e :=
-      mem_sup_left ((zpowers_le.2 (pow_mem (mem_zpowers y) 2)) hg')
+      Subgroup.mem_sup_left ((zpowers_le.2 (pow_mem (mem_zpowers y) 2)) hg')
     exact S.comm_D12 g hg1 g' hg2
-  obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_commute hcomm).1 (hN hx)
+  obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).1 (hN hx)
   have hpτ : p ∈ zpowers τ := (zpowers_le.2 (pow_mem (mem_zpowers τ) 2)) hp
   have hqy : q ∈ zpowers y := (zpowers_le.2 (pow_mem (mem_zpowers y) 2)) hq
-  obtain ⟨hp2, hq2⟩ := sq_split S.comm_D12 S.core.inter (mem_sup_left hpτ) (mem_sup_left hqy) hx2
+  obtain ⟨hp2, hq2⟩ := sq_split S.comm_D12 S.core.inter (Subgroup.mem_sup_left hpτ) (Subgroup.mem_sup_left hqy) hx2
   have hzu : zpowers z ⊔ zpowers u ≥ zpowers z := le_sup_left
-  have huS : u ∈ zpowers z ⊔ zpowers u := mem_sup_right (mem_zpowers u)
-  have hzS : z ∈ zpowers z ⊔ zpowers u := mem_sup_left (mem_zpowers z)
+  have huS : u ∈ zpowers z ⊔ zpowers u := Subgroup.mem_sup_right (mem_zpowers u)
+  have hzS : z ∈ zpowers z ⊔ zpowers u := Subgroup.mem_sup_left (mem_zpowers z)
   have huz : u * z ∈ zpowers z ⊔ zpowers u := mul_mem huS hzS
   rcases S.zpowers_τ_invol hpτ hp2 with h1 | h1 <;> rcases S.zpowers_y_invol hqy hq2 with h2 | h2
   · rw [h1, h2, one_mul]; exact one_mem _
@@ -415,8 +391,8 @@ theorem card_cent_le_16 [Finite G] (i j : ℤ) :
     have hc : a' * b' * ((τ ^ i * x₀) * (y ^ j * e)) = ((τ ^ i * x₀) * (y ^ j * e)) * (a' * b') :=
       mem_centralizer_singleton_iff.1 hgc
     obtain ⟨e1, e2⟩ := cent_split S.comm_D12 S.core.inter ha' hb' hd₁ hd₂ hc
-    exact mul_mem (mem_sup_left ⟨ha', mem_centralizer_singleton_iff.2 e1⟩)
-      (mem_sup_right ⟨hb', mem_centralizer_singleton_iff.2 e2⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨ha', mem_centralizer_singleton_iff.2 e1⟩)
+      (Subgroup.mem_sup_right ⟨hb', mem_centralizer_singleton_iff.2 e2⟩)
   calc Nat.card ↥(T ⊓ centralizer ({(τ ^ i * x₀) * (y ^ j * e)} : Set G)) ≤ Nat.card ↥(C₁ ⊔ C₂) :=
         Subgroup.card_le_of_le hle
     _ = Nat.card ↥C₁ * Nat.card ↥C₂ := card_sup_of_commute hcomm hinf
@@ -465,7 +441,7 @@ theorem w0_good [Finite G] {a : ℕ} (ha : 3 ≤ a) {w0 : G} (hw0T : w0 ∈ T) (
 theorem c_mem_D₂ [Finite G] {c : G} (hc : c = 1 ∨ c = u * z) : c ∈ zpowers y ⊔ zpowers e := by
   rcases hc with rfl | rfl
   · exact one_mem _
-  · rw [S.core.uz_eq]; exact mem_sup_left (pow_mem (mem_zpowers y) _)
+  · rw [S.core.uz_eq]; exact Subgroup.mem_sup_left (pow_mem (mem_zpowers y) _)
 
 theorem c_cent {c g : G} (hc : c = 1 ∨ c = u * z) (hg : g ∈ T) : c * g = g * c := by
   rcases hc with rfl | rfl
@@ -488,9 +464,9 @@ theorem w0_not_mem [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (h
   have hcD₂ : c⁻¹ ∈ zpowers y ⊔ zpowers e := inv_mem (S.c_mem_D₂ hc)
   have e0 : x₀ = (τ ^ i)⁻¹ * τ ^ k * c⁻¹ := by rw [hk, hw0]; group
   have e1 : (τ ^ (k - i))⁻¹ * x₀ = c⁻¹ := by rw [e0]; group
-  have hτk : τ ^ (k - i) ∈ zpowers τ ⊔ zpowers x₀ := mem_sup_left (zpow_mem (mem_zpowers τ) _)
+  have hτk : τ ^ (k - i) ∈ zpowers τ ⊔ zpowers x₀ := Subgroup.mem_sup_left (zpow_mem (mem_zpowers τ) _)
   have hD₁ : (τ ^ (k - i))⁻¹ * x₀ ∈ zpowers τ ⊔ zpowers x₀ :=
-    mul_mem (inv_mem hτk) (mem_sup_right (mem_zpowers x₀))
+    mul_mem (inv_mem hτk) (Subgroup.mem_sup_right (mem_zpowers x₀))
   have hmem' : (τ ^ (k - i))⁻¹ * x₀ ∈ (zpowers τ ⊔ zpowers x₀) ⊓ (zpowers y ⊔ zpowers e) :=
     ⟨hD₁, by rw [e1]; exact hcD₂⟩
   rw [S.core.inter, mem_bot] at hmem'
@@ -527,14 +503,14 @@ theorem interW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 :
   have dW := S.dihW hc hw0 hw0sq
   obtain ⟨k, hk | hk⟩ := dW.mem_iff.1 hg1
   · have : g ∈ (zpowers τ ⊔ zpowers x₀) ⊓ (zpowers y ⊔ zpowers e) :=
-      ⟨mem_sup_left (hk ▸ zpow_mem (mem_zpowers τ) k), hg2⟩
+      ⟨Subgroup.mem_sup_left (hk ▸ zpow_mem (mem_zpowers τ) k), hg2⟩
     rw [S.core.inter, mem_bot] at this
     exact this
   · exfalso
     have hcD₂ : c ∈ zpowers y ⊔ zpowers e := S.c_mem_D₂ hc
     have e1 : τ ^ (k + i) * x₀ = g * c⁻¹ := by rw [hk, hw0]; group
     have hD₁ : τ ^ (k + i) * x₀ ∈ zpowers τ ⊔ zpowers x₀ :=
-      mul_mem (mem_sup_left (zpow_mem (mem_zpowers τ) _)) (mem_sup_right (mem_zpowers x₀))
+      mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers τ) _)) (Subgroup.mem_sup_right (mem_zpowers x₀))
     have hmem' : τ ^ (k + i) * x₀ ∈ (zpowers τ ⊔ zpowers x₀) ⊓ (zpowers y ⊔ zpowers e) :=
       ⟨hD₁, by rw [e1]; exact (zpowers y ⊔ zpowers e).mul_mem hg2 ((zpowers y ⊔ zpowers e).inv_mem hcD₂)⟩
     rw [S.core.inter, mem_bot] at hmem'
@@ -548,12 +524,12 @@ theorem interW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 :
 theorem T_leW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 : w0 = τ ^ i * x₀ * c) :
     T ≤ (zpowers τ ⊔ zpowers w0) ⊔ (zpowers y ⊔ zpowers e) := by
   have hτ : τ ∈ (zpowers τ ⊔ zpowers w0) ⊔ (zpowers y ⊔ zpowers e) :=
-    mem_sup_left (mem_sup_left (mem_zpowers τ))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers τ))
   have hw0' : w0 ∈ (zpowers τ ⊔ zpowers w0) ⊔ (zpowers y ⊔ zpowers e) :=
-    mem_sup_left (mem_sup_right (mem_zpowers w0))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers w0))
   have hτi : τ ^ i ∈ (zpowers τ ⊔ zpowers w0) ⊔ (zpowers y ⊔ zpowers e) := zpow_mem hτ i
   have hcm : c ∈ (zpowers τ ⊔ zpowers w0) ⊔ (zpowers y ⊔ zpowers e) :=
-    mem_sup_right (S.c_mem_D₂ hc)
+    Subgroup.mem_sup_right (S.c_mem_D₂ hc)
   have hx₀ : x₀ ∈ (zpowers τ ⊔ zpowers w0) ⊔ (zpowers y ⊔ zpowers e) := by
     have : x₀ = (τ ^ i)⁻¹ * w0 * c⁻¹ := by rw [hw0]; group
     rw [this]
@@ -563,7 +539,7 @@ theorem T_leW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 : 
   · rw [zpowers_le]; exact hx₀
 
 theorem u_memW [Finite G] {w0 : G} : u ∈ zpowers τ ⊔ zpowers w0 := by
-  rw [S.core.u_eq]; exact mem_sup_left (pow_mem (mem_zpowers τ) _)
+  rw [S.core.u_eq]; exact Subgroup.mem_sup_left (pow_mem (mem_zpowers τ) _)
 
 theorem centerW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 : w0 = τ ^ i * x₀ * c)
     (hw0sq : w0 * w0 = 1) :
@@ -577,7 +553,7 @@ theorem centerW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 
     · rw [h]; exact one_mem _
     · rw [h, ← S.core.u_eq]; exact mem_zpowers u
   · intro g hg d hd
-    rcases (mem_zpowers_of_sq S.u_sq).1 hg with h | h
+    rcases (mem_zpowers_iff_of_sq S.u_sq).1 hg with h | h
     · rw [h, one_mul, mul_one]
     · have h2 : g = τ ^ (n / 2) := by rw [h, S.core.u_eq]
       exact (dW.central_iff S.half_ge (h ▸ huD)).2 (Or.inr h2) d hd
@@ -587,7 +563,7 @@ theorem idxW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 : w
   have dW := S.dihW hc hw0 hw0sq
   have hnm := S.w0_not_mem hc hw0
   rw [Subgroup.relIndex_eq_two_iff]
-  refine ⟨w0, mem_sup_right (mem_zpowers w0), fun b hb => ?_⟩
+  refine ⟨w0, Subgroup.mem_sup_right (mem_zpowers w0), fun b hb => ?_⟩
   obtain ⟨k, hk | hk⟩ := dW.mem_iff.1 hb
   · refine Or.inr ⟨by rw [hk]; exact zpow_mem (mem_zpowers τ) k, fun h => hnm ?_⟩
     rw [hk] at h
@@ -612,8 +588,8 @@ theorem reflW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 : 
 theorem u_derivedW [Finite G] {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * z) (hw0 : w0 = τ ^ i * x₀ * c) :
     u ∈ ⁅zpowers τ ⊔ zpowers w0, zpowers τ ⊔ zpowers w0⁆ := by
   obtain ⟨q, hq⟩ := S.core.four_dvd
-  have hτq : τ ^ q ∈ zpowers τ ⊔ zpowers w0 := mem_sup_left (pow_mem (mem_zpowers τ) q)
-  have hw0m : w0 ∈ zpowers τ ⊔ zpowers w0 := mem_sup_right (mem_zpowers w0)
+  have hτq : τ ^ q ∈ zpowers τ ⊔ zpowers w0 := Subgroup.mem_sup_left (pow_mem (mem_zpowers τ) q)
+  have hw0m : w0 ∈ zpowers τ ⊔ zpowers w0 := Subgroup.mem_sup_right (mem_zpowers w0)
   have e1 : w0 * τ ^ q * w0⁻¹ = (τ⁻¹) ^ q := by
     rw [← S.w0_conj_τ hc hw0, conj_pow]
   have hn2 : n / 2 = 2 * q := by omega
@@ -682,7 +658,7 @@ theorem ub_ne_one [Finite G] {b : G} (hb : b ∈ zpowers y ⊔ zpowers e) : u * 
       _ = u⁻¹ := by rw [h, mul_one]
       _ = u := inv_eq_of_mul_eq_one_right S.u_sq
   have hu1 : u ∈ zpowers τ ⊔ zpowers x₀ := by
-    rw [S.core.u_eq]; exact mem_sup_left (pow_mem (mem_zpowers τ) _)
+    rw [S.core.u_eq]; exact Subgroup.mem_sup_left (pow_mem (mem_zpowers τ) _)
   have hmem : u ∈ (zpowers τ ⊔ zpowers x₀) ⊓ (zpowers y ⊔ zpowers e) := ⟨hu1, hbu ▸ hb⟩
   rw [S.core.inter, mem_bot] at hmem
   exact S.u_ne_one hmem
@@ -705,11 +681,11 @@ theorem rigid [Finite G] {a : ℕ} {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * 
   have hdT : d ∈ T := (Subgroup.mem_inf.1 (hU_le hdU)).1
   have hdc : d * w0 = w0 * d := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hU_le hdU)).2
   have dW := S.dihW hc hw0 hw0sq
-  have hw0D : w0 ∈ zpowers τ ⊔ zpowers w0 := mem_sup_right (mem_zpowers w0)
+  have hw0D : w0 ∈ zpowers τ ⊔ zpowers w0 := Subgroup.mem_sup_right (mem_zpowers w0)
   have hcomm := S.commW hc hw0
   have hinter := S.interW hc hw0 hw0sq
   have hu_w0 : u * w0 = w0 * u := S.u_cent w0 hw0T
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_commute hcomm).1 (S.T_leW hc hw0 hdT)
+  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).1 (S.T_leW hc hw0 hdT)
   obtain ⟨ha2, hb2⟩ := sq_split hcomm hinter ha' hb' hd2
   have hac : a' * w0 = w0 * a' := by
     have h1 : a' * b' * (w0 * 1) = w0 * 1 * (a' * b') := by rw [mul_one]; exact hdc
@@ -726,9 +702,9 @@ theorem rigid [Finite G] {a : ℕ} {i : ℤ} {c w0 : G} (hc : c = 1 ∨ c = u * 
       rw [hb1, mul_one]
       rcases hcases with h | h | h | h
       · rw [h]; exact one_mem _
-      · rw [h]; exact mem_sup_left (mem_zpowers u)
-      · rw [h]; exact mem_sup_right (mem_zpowers w0)
-      · rw [h]; exact mul_mem (mem_sup_left (mem_zpowers u)) (mem_sup_right (mem_zpowers w0))
+      · rw [h]; exact Subgroup.mem_sup_left (mem_zpowers u)
+      · rw [h]; exact Subgroup.mem_sup_right (mem_zpowers w0)
+      · rw [h]; exact mul_mem (Subgroup.mem_sup_left (mem_zpowers u)) (Subgroup.mem_sup_right (mem_zpowers w0))
     exact hd1 (hU_inf _ hdU hd)
   · obtain ⟨hbX, hbZ⟩ := S.D₂_cls hb' hb2 hb1
     have hbnZ : b' ∉ Z := S.notZ_of_X hbT hb2 hb1 hbX
@@ -778,7 +754,7 @@ theorem decomp [Finite G] {a : ℕ} (ha : 3 ≤ a) (hn : n = 2 ^ (a - 1)) {w0 : 
     rw [inf_eq_left.2 hUD, hD₂card, hU_card, ← hn] at h1
     exact Nat.eq_of_mul_eq_mul_right hnpos h1
   have hyyU : y * y ∈ U := by
-    have hyD : y ∈ zpowers y ⊔ zpowers e := mem_sup_left (mem_zpowers y)
+    have hyD : y ∈ zpowers y ⊔ zpowers e := Subgroup.mem_sup_left (mem_zpowers y)
     have hidx : (U.subgroupOf (zpowers y ⊔ zpowers e)).index = 2 := hrel
     have := (Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨y, hyD⟩ : ↥(zpowers y ⊔ zpowers e)))
       (b := ⟨y, hyD⟩)).2 Iff.rfl
@@ -798,8 +774,8 @@ theorem decomp [Finite G] {a : ℕ} (ha : 3 ≤ a) (hn : n = 2 ^ (a - 1)) {w0 : 
       T_le := S.T_leW hc hw0
       u_mem := S.u_memW
       center_D₁ := S.centerW hc hw0 hw0sq
-      w0_mem := mem_sup_right (mem_zpowers w0)
-      uz_mem := by rw [S.core.uz_eq]; exact mem_sup_left (pow_mem (mem_zpowers y) _)
+      w0_mem := Subgroup.mem_sup_right (mem_zpowers w0)
+      uz_mem := by rw [S.core.uz_eq]; exact Subgroup.mem_sup_left (pow_mem (mem_zpowers y) _)
       U_le := hUD
       D₂_card := by rw [hD₂card, hU_card, ← hn]
       uz_U := huzU

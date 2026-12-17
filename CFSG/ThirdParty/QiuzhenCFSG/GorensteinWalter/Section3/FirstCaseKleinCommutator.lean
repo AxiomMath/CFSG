@@ -20,7 +20,7 @@ universe u
 
 open scoped Pointwise commutatorElement
 
-private theorem piCore_nat_eq_root_piCore
+public theorem piCore_nat_eq_root_piCore
     {F : Type u} [Group F] [Finite F] (π : Set ℕ) :
     GorensteinWalter.piCore π F =
       _root_.CFSG.piCore {p : Nat.Primes | (p : ℕ) ∈ π} F := by
@@ -39,23 +39,6 @@ private theorem piCore_nat_eq_root_piCore
     have hqprime : q.Prime := Nat.prime_of_mem_primeFactors hq
     let p : Nat.Primes := ⟨q, hqprime⟩
     exact hK.2 p (by simpa using (Nat.dvd_of_mem_primeFactors hq))
-
-private theorem hallSubgroup_of_isHallIn_local
-    {G : Type u} [Group G] [Finite G]
-    {K H : Subgroup G} (hHall : IsHallIn K H) :
-    IsHallSubgroup (subgroupPrimeSet K) (K.subgroupOf H) := by
-  classical
-  rcases hHall with ⟨hKH, hcop⟩
-  have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv
-  refine isHallSubgroup_of (G := H) (subgroupPrimeSet K) (K.subgroupOf H) ?_ ?_
-  · intro q hq
-    simpa [subgroupPrimeSet, hcard] using hq
-  · intro q hqK hqIndex
-    have hqCard : q.1 ∣ Nat.card K := by
-      simpa [subgroupPrimeSet] using hqK
-    exact ((q.2.coprime_iff_not_dvd).1
-      (hcop.coprime_dvd_left hqCard)) hqIndex
 
 private theorem commutator_centralizes_subgroup_of_centralizes_inverts
     {G : Type u} [Group G] [Finite G]
@@ -78,9 +61,9 @@ private theorem commutator_centralizes_subgroup_of_centralizes_inverts
   have : A0.Normal := by dsimp [A0]; exact piCore_normal_local π
   have : B0.Normal := by dsimp [B0]; exact piCore_normal_local πᶜ
   have hM_normA : M ≤ Subgroup.normalizer (piCoreOf F π : Set G) :=
-    le_normalizer_of_isNormalIn hA_norm
+    le_normalizer_of_isNormalIn_local hA_norm
   have hM_normB : M ≤ Subgroup.normalizer (piCoreOf F πᶜ : Set G) :=
-    le_normalizer_of_isNormalIn hB_norm
+    le_normalizer_of_isNormalIn_local hB_norm
   have ht_sq : t * t = 1 := by simpa [pow_two] using ht.2
   have ht_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht_sq
   have hAcentElem : ∀ y : G, y ∈ piCoreOf F π → t * y * t = y := by
@@ -217,7 +200,7 @@ public theorem firstCase_klein_commutator_centralizes_fitting
       exact (pPrimeCore_normal (p := 2) (G := ↥c.Hhat)).conj_mem
         y hy (⟨h, hh⟩ : ↥c.Hhat)
   have hFUnorm : IsNormalIn c.FU c.Hhat := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := c.Hhat) (F := c.U) (K := fittingSubgroup (↥c.U))
       fittingSubgroup_characteristic hUnorm
     change IsNormalIn ((fittingSubgroup (↥c.U)).map c.U.subtype) c.Hhat at h
@@ -237,9 +220,9 @@ public theorem firstCase_klein_commutator_centralizes_fitting
   let F : Subgroup G := c.FU
   let A : Subgroup G := piCoreOf F π
   let B : Subgroup G := piCoreOf F πᶜ
-  have hFNil : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent c.U
+  have hFNil : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent_local c.U
   have hKFUHall : IsHallSubgroup πK (K.subgroupOf F) :=
-    hallSubgroup_of_isHallIn_local hKHall
+    hallSubgroup_subgroupPrimeSet_of_isHallIn hKHall
   have hKNormal : (K.subgroupOf F).Normal :=
     section15_hall_subgroup_normal_of_nilpotent hFNil hKFUHall
   have hKPi : (K.subgroupOf F) = _root_.CFSG.piCore πK (↥F) := by
@@ -264,12 +247,12 @@ public theorem firstCase_klein_commutator_centralizes_fitting
     rw [hpi, ← hKPi]
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hKHall.1]
   have hAnorm : IsNormalIn A c.Hhat := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := c.Hhat) (F := F) (K := GorensteinWalter.piCore π (↥F))
       (GorensteinWalter.piCore_characteristic π) hFUnorm
     simpa [A, F, piCoreOf] using h
   have hBnorm : IsNormalIn B c.Hhat := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := c.Hhat) (F := F) (K := GorensteinWalter.piCore πᶜ (↥F))
       (GorensteinWalter.piCore_characteristic πᶜ) hFUnorm
     simpa [B, F, piCoreOf] using h
@@ -326,7 +309,7 @@ public theorem firstCase_klein_commutator_centralizes_fitting
       c.Hhat F (by
         have hFleU : F ≤ c.U := fittingSubgroupOf_le c.U
         exact hFleU.trans hUnorm.1) hFUnorm
-      (fittingSubgroupOf_isNilpotent c.U)
+      (fittingSubgroupOf_isNilpotent_local c.U)
       s hsH hsInv π hAnorm hBnorm
       (GorensteinWalter.piCore_sup_piCore_compl_eq_top_of_isNilpotent hFNil π)
       hAcent hBinv

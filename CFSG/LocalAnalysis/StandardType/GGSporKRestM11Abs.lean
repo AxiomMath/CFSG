@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestFStarSylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -8,13 +9,7 @@ namespace CFSG.StandardType.SporadicShape
 
 private theorem factorization_three_7920 : (7920 : ℕ).factorization 3 = 2 := by
   rw [show (7920 : ℕ) = 3 ^ 2 * 880 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-private theorem factorization_three_144 : (144 : ℕ).factorization 3 = 2 := by
-  rw [show (144 : ℕ) = 3 ^ 2 * 16 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -44,7 +39,7 @@ theorem sporKRest_exists_sylow_of_normalizer {G : Type} [Group G] [Finite G] (S 
     have hSsub : Nat.card ↥(S.subgroupOf N) = 9 := by
       exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv).trans hS
     have hS'scard : Nat.card ↥(S.subgroupOf N) = 3 ^ (Nat.card ↥N).factorization 3 := by
-      rw [hSsub, hN, factorization_three_144]
+      rw [hSsub, hN, factorization_144]
       norm_num
     let S' : Sylow 3 ↥N := Sylow.ofCard (S.subgroupOf N) hS'scard
     have hS'coe : (S' : Subgroup ↥N) = S.subgroupOf N := Sylow.coe_ofCard _ hS'scard

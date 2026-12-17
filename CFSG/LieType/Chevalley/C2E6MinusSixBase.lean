@@ -4,6 +4,8 @@ public import CFSG.LieType.Chevalley.C2E6MinusSixTail
 public import CFSG.LieType.Chevalley.C2E6MinusSixRigidity
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public noncomputable section
 
@@ -237,7 +239,7 @@ theorem mem_baseStabilizer_iff {σ : Equiv.Perm QVertex} :
 theorem eq_of_span_singleton_eq {u v : X} (hu : u ≠ 0)
     (h : (ZMod 2) ∙ u = (ZMod 2) ∙ v) : u = v := by
   have : u ∈ (ZMod 2) ∙ v := h ▸ Submodule.mem_span_singleton_self u
-  rcases mem_span_singleton_zmod_two.mp this with h0 | h1
+  rcases mem_span_singleton_iff.mp this with h0 | h1
   · exact absurd h0 hu
   · exact h1
 
@@ -277,12 +279,8 @@ theorem inducedPerm_tailIso_injective :
   · exact congrFun h11 5
   · exact congrFun h17 5
 
-theorem card_GL_two_zmod_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_two]
-  rfl
-
 theorem card_baseStabilizer : Nat.card (vertexStabilizer baseFlagSpaces) = 6 := by
-  rw [← card_GL_two_zmod_two]
+  rw [← natCard_GL_two]
   refine (Nat.card_congr (Equiv.ofBijective
     (fun A : GL (Fin 2) (ZMod 2) => (⟨inducedPerm (tailIso A), inducedPerm_tailIso_mem A⟩ :
       vertexStabilizer baseFlagSpaces)) ⟨fun A B h => ?_, fun σ => ?_⟩)).symm

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Std
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154R1110Sec
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,43 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_e3_CycResChi_not_quasisimple_of_card_dvd_prime {X : Type*} [Group X]
-    {p : ℕ} (hp : p.Prime) (h : Nat.card X ∣ p) : ¬ CFSG.Open.IsQuasisimple X := by
-  intro hq
-  have : Fact p.Prime := ⟨hp⟩
-  have : IsCyclic X := isCyclic_of_card_dvd_prime h
-  have hsub : Subsingleton (X ⧸ Subgroup.center X) :=
-    QuotientGroup.subsingleton_iff.mpr Subgroup.center_eq_top
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2
-  exact not_nontrivial_iff_subsingleton.mpr hsub inferInstance
-
-private theorem s16h_e3_CycResChi_prime_card_not_quasisimple {X : Type*} [Group X] {p : ℕ}
-    (hp : p.Prime) (h : Nat.card X = p) : ¬ CFSG.Open.IsQuasisimple X :=
-  s16h_e3_CycResChi_not_quasisimple_of_card_dvd_prime hp (by rw [h])
-
-private theorem s16h_e3_CycResChi_conc4_133_of_prime_card {W : Type} [CommGroup W]
-    {A L : Subgroup (MulAut W)} {t : MulAut W} {p : ℕ} (hp : p.Prime)
-    (hL : Nat.card ↥L = p) (h : Conc4_136W A t L) : Conc4_133 A t L := by
-  obtain ⟨-, -, hcases⟩ := h
-  rcases hcases with h133 | ⟨K, hK, g, -, -, hKL, -⟩ | ⟨hcomp, -⟩ | ⟨-, -, hcomp, -⟩
-  · exact h133
-  · have hKle : K ≤ L := by rw [hKL]; exact le_sup_left
-    have hdK : Nat.card ↥K ∣ p := by
-      rw [← hL]
-      exact Subgroup.card_dvd_of_le hKle
-    exact absurd hK.2.2 (s16h_e3_CycResChi_not_quasisimple_of_card_dvd_prime hp hdK)
-  · exact absurd hcomp.2.2 (s16h_e3_CycResChi_prime_card_not_quasisimple hp hL)
-  · exact absurd hcomp.2.2 (s16h_e3_CycResChi_prime_card_not_quasisimple hp hL)
-
-private theorem s16h_e3_CycResChi_card_of_elemAbelianRank {X : Type*} [Group X] {p n : ℕ}
-    (h : CFSG.Quasithin.IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  calc Nat.card X = Nat.card (Multiplicative (Fin n → ZMod p)) := Nat.card_congr e.toEquiv
-    _ = Nat.card (Fin n → ZMod p) := Nat.card_congr Multiplicative.toAdd
-    _ = ∏ _i : Fin n, Nat.card (ZMod p) := Nat.card_pi
-    _ = p ^ n := by
-        rw [Finset.prod_const, Finset.card_univ, Nat.card_zmod, Fintype.card_fin]
 
 private theorem s16h_e3_CycResChi_prime_of_conc4_133 {W : Type} [CommGroup W]
     {A L : Subgroup (MulAut W)} {t : MulAut W} {p : ℕ} (hp : p.Prime)
@@ -65,34 +30,18 @@ private theorem s16h_e3_CycResChi_prime_of_conc4_133 {W : Type} [CommGroup W]
     rw [h27] at hp
     norm_num at hp
   · exfalso
-    have h9 : p = 9 := hL.symm.trans (s16h_e3_CycResChi_card_of_elemAbelianRank hE)
+    have h9 : p = 9 := hL.symm.trans (He16.card_isElemAbelianOfRank hE)
     rw [h9] at hp
     norm_num at hp
   · exact Or.inr (Or.inr (hL.symm.trans hcyc.2))
   · exfalso
-    have hqp : q ^ r = p := (s16h_e3_CycResChi_card_of_elemAbelianRank hE).symm.trans hL
+    have hqp : q ^ r = p := (He16.card_isElemAbelianOfRank hE).symm.trans hL
     have hr1 : r = 1 := (hp.pow_eq_iff.mp hqp).2
     omega
   · exfalso
-    have h9 : p = 9 := hL.symm.trans (s16h_e3_CycResChi_card_of_elemAbelianRank hE)
+    have h9 : p = 9 := hL.symm.trans (He16.card_isElemAbelianOfRank hE)
     rw [h9] at hp
     norm_num at hp
-
-private theorem s16h_e3_CycResChi_subgroupOf_commutator_self {X : Type*} [Group X]
-    (H : Subgroup X) : (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-private lemma s16h_e3_CycResChi_card_subgroupOf_of_le {A : Type*} [Group A] {E U : Subgroup A}
-    (hU : U ≤ E) : Nat.card ↥(U.subgroupOf E) = Nat.card U := by
-  rw [← Subgroup.card_subtype E (U.subgroupOf E), Subgroup.map_subgroupOf_eq_of_le hU]
 
 private theorem s16h_e3_CycResChi_xbar_abstract {A : Type*} [Group A] [Finite A]
     {Mb E : Subgroup A} {ι : Type*} [Fintype ι] [Nonempty ι] {p : ℕ} (hp : p.Prime)
@@ -217,8 +166,8 @@ private theorem s16h_e3_CycResChi_xbar_abstract {A : Type*} [Group A] [Finite A]
     have hsupE : (⁅E, Mb⁆).subgroupOf E ⊔ (Subgroup.zpowers b).subgroupOf E = ⊤ := by
       rw [← Subgroup.subgroupOf_sup hNleE hzle, hE_eq_sup.symm, Subgroup.subgroupOf_self]
     rw [hsupE, Subgroup.card_top,
-      s16h_e3_CycResChi_card_subgroupOf_of_le hNleE,
-      s16h_e3_CycResChi_card_subgroupOf_of_le hzle, Nat.card_zpowers] at hcard_sup
+      card_subgroupOf_of_le hNleE,
+      card_subgroupOf_of_le hzle, Nat.card_zpowers] at hcard_sup
     have hbp : orderOf b = p := by
       have hdvd : orderOf b ∣ p := by
         rw [← hcard i₀]
@@ -288,36 +237,6 @@ private noncomputable def s16h_e3_CycResChi_phiK (D : Data G) {V₀ V : Subgroup
   QuotientGroup.liftEquiv ((F11.CTilde D.M V₀ V).subgroupOf D.M)
     (s16h_e3_CycResChi_psiBarK_surjective D hV hMs)
     (s16h_e3_CycResChi_psiBarK_ker D hV hMs).symm
-
-private theorem s16h_e3_CycResChi_isElemAbelian_map {A B : Type*} [Group A] [Group B]
-    {p : ℕ} {N : Subgroup A} (hN : IsElemAbelian p N) (e : A ≃* B) :
-    IsElemAbelian p (N.map e.toMonoidHom) := by
-  constructor
-  · refine IsMulCommutative.of_comm fun x y => ?_
-    obtain ⟨a, ha, hax⟩ := x.2
-    obtain ⟨b, hb, hby⟩ := y.2
-    apply Subtype.ext
-    show (x : B) * y = y * x
-    rw [← hax, ← hby, ← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hN.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  · rintro x ⟨a, ha, hax⟩
-    rw [← hax, ← map_pow, hN.2 a ha, map_one]
-
-private theorem s16h_e3_CycResChi_isElemAbelian_comap {A B : Type*} [Group A] [Group B]
-    {p : ℕ} {K : Subgroup B} (hK : IsElemAbelian p K) (f : A →* B) (hf : Function.Injective f) :
-    IsElemAbelian p (K.comap f) := by
-  constructor
-  · refine IsMulCommutative.of_comm fun x y => Subtype.ext ?_
-    apply hf
-    show f ((x : A) * (y : A)) = f ((y : A) * (x : A))
-    rw [map_mul, map_mul]
-    exact congrArg Subtype.val (hK.1.is_comm.comm ⟨f x, x.2⟩ ⟨f y, y.2⟩)
-  · intro x hx
-    apply hf
-    show f ((x : A) ^ p) = f 1
-    rw [map_pow, map_one]
-    exact hK.2 (f x) hx
 
 private theorem s16h_e3_CycResChi_iSup_wTil_eq_top {D : Data G} {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) {t : MulAut (Vtil V₀ V h.isElemAbelian)}
@@ -439,12 +358,12 @@ private theorem s16h_e3_CycResChi_exists_xbar (D : Data G) {V₀ V L : Subgroup 
       by_cases hm : B m = B m₀
       · rw [hWtil_eq hm]
         intro w hw
-        rw [mem_fixV_zpowers]
+        rw [ASVolI.ChH.mem_fixV_zpowers]
         exact (mem_centSub.mp hcent₀) w hw
       · have hle : B m₀ ≤ centSub (Wtil m) := hWtil_triv m m₀ hm
         have hxcent : x ∈ centSub (Wtil m) := hle hxU
         intro w hw
-        rw [mem_fixV_zpowers]
+        rw [ASVolI.ChH.mem_fixV_zpowers]
         exact (mem_centSub.mp hxcent) w hw
     have htop : (⊤ : Subgroup (Vtil V₀ V hV)) ≤ fixV (Subgroup.zpowers x) := by
       rw [← hspan]
@@ -452,7 +371,7 @@ private theorem s16h_e3_CycResChi_exists_xbar (D : Data G) {V₀ V L : Subgroup 
     apply MulEquiv.ext
     intro v
     have hv : v ∈ fixV (Subgroup.zpowers x) := htop (Subgroup.mem_top v)
-    rwa [mem_fixV_zpowers] at hv
+    rwa [ASVolI.ChH.mem_fixV_zpowers] at hv
   let B' : ↥(Set.range B) → Subgroup (MulAut (Vtil V₀ V hV)) := fun i => (i : Subgroup _)
   have hEsSup : (⨆ m : D.M, B m) = sSup (Set.range B) := (sSup_range (f := B)).symm
   have hBle' : ∀ i : ↥(Set.range B), B' i ≤ (⨆ m : D.M, B m) := by
@@ -524,13 +443,13 @@ private theorem s16h_e3_CycResChi_exists_xbar (D : Data G) {V₀ V L : Subgroup 
   have hXnorm : Xbar.Normal := hNsub.map Φ.symm.toMonoidHom Φ.symm.surjective
   have hXcard : Nat.card Xbar = p ^ n := by
     rw [show Xbar = _ from rfl, Subgroup.card_map_of_injective Φ.symm.injective,
-      s16h_e3_CycResChi_card_subgroupOf_of_le hNle, hNcard]
+      card_subgroupOf_of_le hNle, hNcard]
   have hN_el' : IsElemAbelian p (N.subgroupOf (Mbar D.M V₀ V hV)) :=
-    s16h_e3_CycResChi_isElemAbelian_comap hN_el (Mbar D.M V₀ V hV).subtype
+    s16e_core_isElemAbelian_comap hN_el (Mbar D.M V₀ V hV).subtype
       (Subgroup.subtype_injective _)
   have hXel : IsElemAbelian p Xbar := by
     rw [show Xbar = _ from rfl]
-    exact s16h_e3_CycResChi_isElemAbelian_map hN_el' Φ.symm
+    exact s16e_core_isElemAbelian_map hN_el' Φ.symm
   have hmapc : (⁅(⊤ : Subgroup (F11.MBar11 D.M V₀ V)),
       (⊤ : Subgroup (F11.MBar11 D.M V₀ V))⁆).map Φ.toMonoidHom =
       ⁅(⊤ : Subgroup ↥(Mbar D.M V₀ V hV)), (⊤ : Subgroup ↥(Mbar D.M V₀ V hV))⁆ := by
@@ -545,7 +464,7 @@ private theorem s16h_e3_CycResChi_exists_xbar (D : Data G) {V₀ V L : Subgroup 
       rw [show Xbar = _ from rfl, Subgroup.map_map]
       have hcomp : Φ.toMonoidHom.comp Φ.symm.toMonoidHom = MonoidHom.id _ := by ext; simp
       rw [hcomp, Subgroup.map_id,
-        ← s16h_e3_CycResChi_subgroupOf_commutator_self (Mbar D.M V₀ V hV)]
+        ← s16e_core_subgroupOf_commutator_self (Mbar D.M V₀ V hV)]
       exact fun z hz => hNc (Subgroup.mem_subgroupOf.mp hz)
     intro x hx
     have hxmap : Φ x ∈ Xbar.map Φ.toMonoidHom := ⟨x, hx, rfl⟩
@@ -577,7 +496,7 @@ theorem s16h_e3_cyclic_chi_resid
   have hc0 := hc
   obtain ⟨t, -, -, -, -, hWconc⟩ := hc
   have h133 : Conc4_133 (Mbar D.M V₀ V hV) t (barSub V₀ V hV L) :=
-    s16h_e3_CycResChi_conc4_133_of_prime_card hp hLp.2 hWconc
+    s16h_conc4_133_of_prime_card hp hLp.2 hWconc
   have hp3 : p ≠ 3 := fun e => hpσ (e ▸ (h3 ▸ Set.mem_singleton 3))
   have hp5 : 5 ≤ p := by
     rcases s16h_e3_CycResChi_prime_of_conc4_133 hp hLp.2 h133 with h | h | h <;> omega

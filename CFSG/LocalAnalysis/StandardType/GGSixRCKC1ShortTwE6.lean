@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1ShortTwE6Sc
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Conj
 public import CFSG.LocalAnalysis.StandardType.GGRootDetectTwE6
 public import CFSG.LocalAnalysis.ComponentClassification.OddKernelInvolutions
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -18,30 +19,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
   CFSG.LieType.Steinberg.Exceptional CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed
   CFSG.SeitzReduction CFSG.SeitzReduction.TwistedE6Pilot CFSG.StandardType
   CFSG.StandardType.LieKnownR2.Short
-
-private theorem rckTwE6Main_exists_pow_two_eq_one_of_mem_pCoreOf {X : Type*} [Group X]
-    {H : Subgroup X} {k : X} (hk : k ∈ pCoreOf 2 H) :
-    ∃ b : ℕ, k ^ 2 ^ b = 1 := by
-  have hP : IsPGroup 2 (pCoreOf 2 H) := by
-    change IsPGroup 2 ((pCore 2 ↥H).map H.subtype)
-    exact (pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-  obtain ⟨b, hb⟩ := hP ⟨k, hk⟩
-  exact ⟨b, by simpa using congrArg (Subtype.val) hb⟩
-
-private theorem rckTwE6Main_conj_pow_apply {G : Type*} [Group G] {k y z : G}
-    (hz : z ∈ Subgroup.center G) (h : k * y * k⁻¹ = z * y) (n : ℕ) :
-    ((MulAut.conj k) ^ n) y = z ^ n * y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, map_mul]
-    have hzpow : (MulAut.conj k) (z ^ n) = z ^ n := by
-      rw [MulAut.conj_apply]
-      have hzc : z ^ n ∈ Subgroup.center G := pow_mem hz n
-      have hcomm := Subgroup.mem_center_iff.mp hzc k
-      rw [hcomm]; group
-    rw [hzpow, MulAut.conj_apply, h, pow_succ]
-    group
 
 section Core
 
@@ -133,8 +110,8 @@ theorem rckTwE6_core_xPair_one {f : ℕ} (hf : 1 ≤ f) :
   have hzcenter : z ∈ Subgroup.center (fixedGroup k θ) := hker ▸ hzker
   have hzy : t * rckTwE6X θ hθ c * t⁻¹ = z * rckTwE6X θ hθ c := by
     rw [hzdef]; group
-  obtain ⟨b, htb⟩ := rckTwE6Main_exists_pow_two_eq_one_of_mem_pCoreOf ht
-  have hconj := rckTwE6Main_conj_pow_apply hzcenter hzy (2 ^ b)
+  obtain ⟨b, htb⟩ := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_two ht
+  have hconj := rckXF_conj_pow_apply hzcenter hzy (2 ^ b)
   have htriv : ((MulAut.conj t) ^ 2 ^ b) (rckTwE6X θ hθ c) = rckTwE6X θ hθ c := by
     have hdvd : orderOf (MulAut.conj t) ∣ 2 ^ b :=
       (orderOf_map_dvd (MulAut.conj : fixedGroup k θ →* MulAut (fixedGroup k θ)) t).trans

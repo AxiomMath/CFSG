@@ -19,7 +19,7 @@ theorem qd32_facts {G : Type} [Group G] {R : Subgroup G} (h : Nonempty (R ≃* Q
   obtain ⟨hcard, hext, hgen, -⟩ :=
     SteinbergBY.quaternion_dihedral_extraspecial_involution_generation
   have hR32 : Nat.card R = 32 := by rw [Nat.card_congr e.toEquiv]; exact hcard
-  have hRext : IsExtraspecialPGroup 2 R := isExtraspecialPGroup_of_mulEquiv e.symm hext
+  have hRext : IsExtraspecialPGroup 2 R := FixedRank36.isExtraspecialPGroup_of_equiv e.symm hext
   refine ⟨hRext, hR32, ?_⟩
   by_contra hno
   have hctr : ∀ g : R, orderOf g = 2 → g ∈ Subgroup.center R := by

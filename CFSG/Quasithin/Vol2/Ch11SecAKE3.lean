@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKE2
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecA
 open CFSG.Open CFSG.QuasithinUnique
 
 namespace C10KH
-
-theorem mem_normalizer_of_conj_le {G : Type} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using h x hx
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]))
 
 variable {Q : Type} [Group Q] {S U : Subgroup Q}
 
@@ -28,7 +21,7 @@ theorem mem_normalizer_of_inner [Finite Q] (hS : S.Normal)
     n ∈ Subgroup.normalizer (U : Set Q) := by
   have hU0 : IsSylowTwoOf (U ⊓ S) S := CFSG.Quasithin.A4.isSylowTwoOf_inf_normal hU le_top
     (Subgroup.normalizer_eq_top_iff.mpr hS).ge
-  refine mem_normalizer_of_conj_le fun u hu => ?_
+  refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
   obtain ⟨s, hs, hsx⟩ := hinn u
   have hcx : ∀ x ∈ S, s⁻¹ * u * x = x * (s⁻¹ * u) := by
     intro x hx
@@ -49,7 +42,7 @@ theorem mem_normalizer_of_inner [Finite Q] (hS : S.Normal)
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm])
   have hsN : Subgroup.zpowers s ≤ Subgroup.normalizer ((U ⊓ S : Subgroup Q) : Set Q) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_le fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     rw [Subgroup.mem_inf] at hy ⊢
     refine ⟨?_, hS.conj_mem y hy.2 s⟩
     rw [← hsx y hy.2]

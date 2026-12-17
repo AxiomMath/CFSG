@@ -108,7 +108,7 @@ theorem mem_scriptQ_of_le_L {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15
     R ∈ scriptQ A (lB A) := by
   have hRH : R ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
-    ⟨hRL.trans (h.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)),
+    ⟨hRL.trans (h.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
   obtain ⟨R', hR', hRR'⟩ := exists_le_mem_maxInvariantPiSubgroups hRH
   exact mem_scriptQ_of_le (h142 R' hR').1.1 hRR' hAR
@@ -160,7 +160,7 @@ theorem step1612Y3_of
   obtain ⟨hL3, h3⟩ := isLThreePi_of_concl1611 hD hc1611
   have hLc : L ≤ Subgroup.centralizer {c} := hD.le_centralizer
   have hLtop : L ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   have hLp : Group.IsPerfect ↥L := Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt
   have hL4 : L ∈ Sec15.scriptY4 A (lB A) :=
     ⟨⟨hLtop, hD.le_normalizer⟩, eq_oPrimeResidualOf_of_simple hLp (isSimpleGroup_lBar hD hL3) h3,

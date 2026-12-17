@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -69,7 +68,7 @@ theorem map_pCoreOf_eq_of_odd_central_ker [Finite X] (hker : ψ.ker ≤ Subgroup
   have h2 : (pCoreOf 2 ((M.map ψ).subgroupOf ψ.range)).map ψ.range.subtype =
       pCoreOf 2 (M.map ψ) := by
     rw [GGRootNorm.pCoreOf_subgroupOf hle]
-    exact Subgroup.map_subgroupOf_eq_of_le ((GGRootNorm.pCoreOf_le _).trans hle)
+    exact Subgroup.map_subgroupOf_eq_of_le ((RCKC1.rckGL1_pCoreOf_le _).trans hle)
   rw [← h1, key, h2]
 
 end CFSG.StandardType.LieKnownR2

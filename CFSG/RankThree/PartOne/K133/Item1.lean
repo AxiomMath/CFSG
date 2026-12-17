@@ -21,7 +21,7 @@ theorem goodRes_psl2 {F : Type} [Field F] [Finite F] {r : ℕ} [Fact r.Prime] [C
   · subst hpr
     intro Ē hE hc ⟨C, hCĒ, hCc, Kb, hKs, hKn, hpK, hfix⟩
     exfalso
-    have hC : IsElementaryAbelian p C := isElementaryAbelian_of_le hE hCĒ
+    have hC : IsElementaryAbelian p C := AlphaTheory.isElementaryAbelian_of_le_alpha hE hCĒ
     obtain ⟨C₀, hC₀C, hC₀in, hC₀card⟩ := exists_inner_core_psl2 hp hp2 C hC
     have hp0 : 0 < p := hp.pos
     have hC₀gt : 1 < Nat.card C₀ := by

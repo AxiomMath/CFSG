@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -99,7 +102,7 @@ theorem card_slPi_three (hK : PiField π p f K) :
   have := hK.finite
   cases π
   · rw [Nat.card_congr (Sec4.slPiFalseEquiv p f K).toEquiv,
-      KFacts.card_unitarySU_three hK.unitary]
+      GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK.unitary]
     rfl
   · let _ := Fintype.ofFinite K
     have hc : Fintype.card K = p ^ f := by
@@ -139,22 +142,6 @@ theorem modNine_of_mulEquiv {X : Type*} [Group X] {K' : Type} [Field K'] {p' f' 
     ModNine π' (p' ^ f') := by
   rw [modNine_iff_dvd_card hK' hq', ← Nat.card_congr (e.symm.trans e').toEquiv]
   exact (modNine_iff_dvd_card hK hq).mp h9
-
-theorem exists_projImage_model {X : Type} [Group X] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
-    (h : Sec4.IsoLThreePi X p e) :
-    ∃ (π : Bool) (K : Type) (_ : Field K), PiField π p e K ∧ ModThree π (p ^ e) ∧
-      Nonempty (X ≃* projImage (slPi π 3 (p ^ e) K)) := by
-  have hp : p.Prime := Fact.out
-  rcases h with ⟨hq3, ⟨φ⟩⟩ | ⟨hq3, ⟨φ⟩⟩
-  · refine ⟨true, GaloisField p e, inferInstance, ⟨hp, he, ?_⟩, hq3,
-      ⟨φ.trans (MulEquiv.subgroupCongr (Sec4.projSL_eq_projImage _ _))⟩⟩
-    rw [GaloisField.card p e (by omega)]
-    rfl
-  · refine ⟨false, GaloisField p (2 * e), inferInstance, ⟨hp, he, ?_⟩, hq3,
-      ⟨φ.trans (MulEquiv.subgroupCongr (Sec4.projSU_eq_projImage _ _))⟩⟩
-    rw [GaloisField.card p (2 * e) (by omega)]
-    change p ^ (2 * e) = (p ^ e) ^ 2
-    rw [← pow_mul, mul_comm]
 
 end Orders
 
@@ -249,7 +236,7 @@ theorem exists_mk_not_mem_projImage_slPi (hK : PiField π p f K) (hq : ModThree 
   have hdet := congrArg GeneralLinearGroup.det hℓ
   rw [map_mul, map_inv, hdets, inv_one, one_mul, Sec4.det_diagE] at hdet
   have hdsc : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ℓ) = ℓ ^ 3 :=
-    Units.ext (by rw [GeneralLinearGroup.val_det_apply, Sec4.det_scalar, Units.val_pow_eq_pow_val])
+    Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val])
   rw [hdsc] at hdet
   simpa using hdet
 
@@ -480,7 +467,7 @@ theorem not_modNine_of_isTypeCOn (h : Sec13Data G A c L) (hcE : c ∈ E)
     centralizer_le_normalizer_zpowers c
       (Subgroup.mem_centralizer_singleton_iff.mpr (hEc x hx c hcE))
   obtain ⟨π, p', f, K, _, hK, hq, φ, D, hD, hτD, -⟩ := hC
-  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨φ₀⟩⟩ := exists_projImage_model he hiso
+  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨φ₀⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have h9' : ModNine π (p' ^ f) :=
     modNine_of_mulEquiv hK₀ hq₀ hK hq φ₀ φ (modNine_of_mod_nine hq₀ h9)
   have hinn : ∀ e' ∈ E, ∀ hN : e' ∈ Subgroup.normalizer (L : Set G),

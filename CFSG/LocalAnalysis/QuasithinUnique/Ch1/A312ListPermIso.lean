@@ -114,31 +114,6 @@ theorem nonempty_mulEquiv_of_diagOK [Finite G] [Finite H] {e₁ : G → R} {e₂
 
 end DiagOK
 
-theorem commutator_le_of_card_eq_two_mul {G : Type*} [Group G] [Finite G] {A L : Subgroup G}
-    (hAL : A ≤ L) (hcard : Nat.card L = 2 * Nat.card A) : ⁅L, L⁆ ≤ A := by
-  have hidx : (A.subgroupOf L).index = 2 := by
-    have h := Subgroup.card_mul_index (A.subgroupOf L)
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, hcard] at h
-    have hpos : 0 < Nat.card A := Nat.card_pos
-    have : Nat.card A * (A.subgroupOf L).index = Nat.card A * 2 := by rw [h]; ring
-    exact Nat.eq_of_mul_eq_mul_left hpos this
-  have : (A.subgroupOf L).Normal := Subgroup.normal_of_index_eq_two hidx
-  have hQ : Nat.card (↥L ⧸ A.subgroupOf L) = 2 := hidx
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (↥L ⧸ A.subgroupOf L) := isCyclic_of_prime_card hQ
-  have hcomm : ∀ x y : ↥L ⧸ A.subgroupOf L, x * y = y * x := fun x y => by
-    let := IsCyclic.commGroup (α := ↥L ⧸ A.subgroupOf L)
-    exact mul_comm x y
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have h1 : (⁅(⟨x, hx⟩ : ↥L), ⟨y, hy⟩⁆ : ↥L) ∈ A.subgroupOf L := by
-    rw [← QuotientGroup.eq_one_iff]
-    rw [commutatorElement_def]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [hcomm (QuotientGroup.mk ⟨x, hx⟩) (QuotientGroup.mk ⟨y, hy⟩)]
-    group
-  exact Subgroup.mem_subgroupOf.mp h1
-
 open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
 

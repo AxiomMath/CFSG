@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S12Fifteen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.LargeExtraspecial
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Open
 
 universe u
-
-theorem s12_mul_mem_of_relIndex_two {Y : Type*} [Group Y] {H K : Subgroup Y}
-    (h : H.relIndex K = 2) {a b : Y} (ha : a ∈ K) (hb : b ∈ K) (haH : a ∉ H) (hbH : b ∉ H) :
-    a * b ∈ H := by
-  have h2 : (H.subgroupOf K).index = 2 := h
-  have := (Subgroup.mul_mem_iff_of_index_two h2 (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)).mpr
-    ⟨fun h' => absurd (mem_subgroupOf.mp h') haH, fun h' => absurd (mem_subgroupOf.mp h') hbH⟩
-  exact mem_subgroupOf.mp this
 
 namespace Setting
 
@@ -169,7 +162,7 @@ theorem case1_gammaL_structure {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     · by_cases hm' : S.ρ m' ∈ S.Xbar12 g
       · exact apply_mem_spanOrbitX12 hm' hv
       · have hmσ : S.ρ m' * σ ∈ S.Xbar12 g :=
-          s12_mul_mem_of_relIndex_two hind ⟨m', rfl⟩ hσ hm' hσX
+          mul_mem_of_relIndex_two hind ⟨m', rfl⟩ hσ hm' hσX
         have hvB : v ∈ B := hBA ▸ hv
         obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.mp hvB
         have := apply_mem_spanOrbitX12 hmσ hw

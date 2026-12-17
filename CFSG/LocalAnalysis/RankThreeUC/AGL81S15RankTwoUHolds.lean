@@ -17,8 +17,6 @@ import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Inputs
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 

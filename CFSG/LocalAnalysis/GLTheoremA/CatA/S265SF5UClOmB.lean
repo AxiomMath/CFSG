@@ -25,7 +25,7 @@ theorem false_of_component_orthDerived_five {K : Type} [Field K] [Finite K] {f e
     (hZ : Subgroup.center ↥J = ⊥) (h5 : 5 ∣ 2 ^ e + 1)
     (hcard : Nat.card J = ordTwistedA 4 (2 ^ e)) : False := by
   classical
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hchar : ringChar K = 2 := ringChar.eq K 2
   have hf : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with rfl | hf
@@ -83,7 +83,7 @@ theorem false_of_component_orthDerived_five {K : Type} [Field K] [Finite K] {f e
       have h1 : primaryMultiplicity xe.toLinearMap h = 1 := by
         have := hx'.primaryMultiplicity_pos hh
         omega
-      exact ne_bot_of_isQuasisimple hq (hx'.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+      exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx'.specialBlock_eq_bot_of_finrank_eq_one hh h1)
     rcases eq_or_ne h (reciprocalPolynomial h) with hself | hne
     ·
       obtain ⟨ℓ, k, hU, B, hBs, hBl, hrange⟩ :=

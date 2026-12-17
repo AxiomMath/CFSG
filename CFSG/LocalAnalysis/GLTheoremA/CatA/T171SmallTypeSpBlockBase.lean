@@ -146,6 +146,7 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 
 public section
@@ -527,7 +528,7 @@ theorem exists_plane_block_of_smallModel {n : ℕ} (hn4 : 4 ≤ n) (hn5 : n ≤ 
     rw [Subgroup.card_map_of_injective (linHom_injective n), hcardBb]
   have hdim : 2 * n = c + ∑ D : SpNonzeroBlock A, d D := by
     have h := finrank_eq_fixed_add_nonzeroBlock A hAe
-    rw [CFSG.LocalAnalysis.GLTheoremA.CatB.finrank_sp] at h
+    rw [finrank_sp] at h
     simpa [c, d] using h
   have hd_even : ∀ D : SpNonzeroBlock A, Even (d D) := by
     intro D
@@ -546,7 +547,7 @@ theorem exists_plane_block_of_smallModel {n : ℕ} (hn4 : 4 ≤ n) (hn5 : n ≤ 
     change 2 * Nat.card (SpNonzeroBlock A) ≤ ∑ D : SpNonzeroBlock A, d D
     rw [Nat.card_eq_fintype_card, Nat.mul_comm]
     have h : (∑ _ : SpNonzeroBlock A, (2 : ℕ)) = Fintype.card (SpNonzeroBlock A) * 2 := by
-      simp [Finset.sum_const, smul_eq_mul]
+      simp [Finset.sum_const]
     rw [← h]
     exact Finset.sum_le_sum fun D _ => hd_ge D
   have hsum_even : Even (∑ D : SpNonzeroBlock A, d D) :=

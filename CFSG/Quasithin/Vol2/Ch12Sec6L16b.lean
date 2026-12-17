@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L16a
 public import CFSG.Quasithin.Vol2.Ch12Sec6L69
 public import CFSG.Quasithin.Vol2.Ch12Sec6L3
 public import CFSG.Quasithin.Vol2.Ch12Sec6L1d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_g1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8)
   obtain ⟨hJT, -⟩ := (hD3 G T L V F v Kv S hC).2.2.2.2 (hD8 G T L V F v Kv S hC)
   have hLZ := S126L1d.part6 h51 h1222 hH (L_eq_comm h1222 F hH hJT) hZ
   have hTsyl : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤ :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_top
+    isSylowTwoOf_of_isSylowTwo hyp.sylow le_top
   obtain ⟨g, -, hg⟩ := A4.exists_conj_of_isSylowTwoOf hS hTsyl
   set c := (MulAut.conj g).toMonoidHom with hc
   have hST : S.map c = T := by
@@ -117,7 +118,7 @@ theorem exists_g1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8)
   have hXV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hCLV : L ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left)
-      (B2F.le_normalizer_inf hXL (B2F.le_normalizer_centralizer hXV)) (isPGroup_CL h1222 hH)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXL (B6.le_normalizer_centralizer hXV)) (isPGroup_CL h1222 hH)
   have hAn : L ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (A : Set G) :=
     hCLV.trans hO2A
   obtain ⟨τ, hτ, hAτ⟩ : ∃ τ ∈ alternatingGroup (Fin 8),
@@ -220,7 +221,7 @@ theorem exists_g1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8)
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
       MonoidHom.id_apply]
     group
-  have hKv1 : Kv.map c₁ = L := by rw [hconj, hKvg, map_conj_self (L.inv_mem l.2)]
+  have hKv1 : Kv.map c₁ = L := by rw [hconj, hKvg, ggRCS_map_conj_eq_of_mem (L.inv_mem l.2)]
   have hS1 : S.map c₁ ≤ L ⊔ T := by
     rw [hconj, hST]
     rintro _ ⟨t, ht, rfl⟩

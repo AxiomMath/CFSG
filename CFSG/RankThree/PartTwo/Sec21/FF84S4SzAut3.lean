@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre43d
 public import CFSG.RankThree.PartOne.TCB.SchreierFinal
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeOrFiveDvd
 import CFSG.LocalAnalysis.SteinbergCFCComponentSolvableActions
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -72,7 +73,7 @@ theorem lemmaSzAut3_of_schreier (hSch : SchreierFor InCatalog) : LemmaSzAut3 := 
         (π.comp φ).rangeRestrict_surjective
     have hsolR : Group.IsSolvable (π.comp φ).range := inferInstance
     have hbot : (π.comp φ).range = ⊥ :=
-      CFSG.LocalAnalysis.eq_bot_of_isPerfect_of_isSolvable hperf hsolR
+      GroupTheory.eq_bot_of_isPerfect_of_isSolvable hperf hsolR
     intro q
     have : (π.comp φ) q ∈ (π.comp φ).range := ⟨q, rfl⟩
     rw [hbot, Subgroup.mem_bot] at this

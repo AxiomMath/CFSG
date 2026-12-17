@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeNormalCore
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenNineLP
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -251,22 +252,6 @@ private theorem mem_normalizer_preBarSub {V A L : Subgroup G} (hV : IsElemAbelia
       fun hx => absurd (hXL hx) (mul_conj_not_mem_of_not_mem hgL ha)⟩
 
 omit [Finite G] in
-private theorem le_normalizer_inf_centralizer {L A : Subgroup G}
-    (hLA : L ≤ Subgroup.normalizer (A : Set G)) :
-    L ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-  (le_inf Subgroup.le_normalizer
-    (hLA.trans (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer A))).trans
-    Subgroup.inf_normalizer_le_normalizer_inf
-
-omit [Finite G] in
-private theorem le_normalizer_inf_centralizer_of {T L A : Subgroup G}
-    (hTL : T ≤ Subgroup.normalizer (L : Set G))
-    (hTA : T ≤ Subgroup.normalizer (A : Set G)) :
-    T ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-  (le_inf hTL (hTA.trans (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer A))).trans
-    Subgroup.inf_normalizer_le_normalizer_inf
-
-omit [Finite G] in
 private theorem false_of_le_centralizer {V L A : Subgroup G} (hAV : A ≤ V) (hAne : A ≠ ⊥)
     (hfix : V ⊓ Subgroup.centralizer (L : Set G) = ⊥)
     (hLle : L ≤ Subgroup.centralizer (A : Set G)) : False := by
@@ -296,10 +281,10 @@ theorem Ctx23L.centSub_le_center {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D 
     le_inf ((le_sup_left : c.L ≤ c.L ⊔ D.T).trans (Ctx23L.sup_le_normalizer_V D Ch c))
       (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   have hLA : c.L ≤ Subgroup.normalizer (A : Set G) := (Ctx23L.L_le_N c).trans hAN
-  have hLX : c.L ≤ Subgroup.normalizer (X : Set G) := le_normalizer_inf_centralizer hLA
+  have hLX : c.L ≤ Subgroup.normalizer (X : Set G) := normalizer_inf_centralizer hLA
   have hTA : D.T ≤ Subgroup.normalizer (A : Set G) := (Ctx23L.T_le_N c).trans hAN
   have hTX : D.T ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_inf_centralizer_of c.hL.1.1 hTA
+    Quasithin.le_normalizer_inf_centralizer_of_le c.hL.1.1 hTA
   have hXn : (X.subgroupOf c.L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXL).mpr hLX
   obtain ⟨g, hgL, hgeq⟩ := (mem_barSub ⊥ c.V hV c.L (h : MulAut _)).1 h.2

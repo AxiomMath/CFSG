@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2dAuxClass
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2bAux
+import CFSG.Mathlib.Data.NNRat.BigOperators
 
 public section
 
@@ -31,13 +32,6 @@ theorem levTwoS2d_ofCoord_isRt (n : ℕ) (i j : Fin n) (s t : ℤ)
   · simp
   · intro c _ hc; simp [Pi.single_eq_of_ne hc]
   · intro hp; exact absurd (Finset.mem_univ p) hp
-
-theorem levTwoS2d_dot_add_self (n : ℕ) {a b : Fin n} (hab : a ≠ b) (s t : ℤ) :
-    ∑ c, (((Pi.single a s + Pi.single b t : Fin n → ℤ) c : ℚ) *
-      ((Pi.single a s + Pi.single b t : Fin n → ℤ) c : ℚ)) =
-      (s : ℚ) * (s : ℚ) + (t : ℚ) * (t : ℚ) := by
-  simp only [Pi.add_apply, Int.cast_add, add_mul, mul_add, Finset.sum_add_distrib]
-  simp [Pi.single_apply, hab, Ne.symm hab]
 
 theorem levTwoS2d_dot_add_coord (n : ℕ) {a b : Fin n} (_hab : a ≠ b) (s t : ℤ)
     (v : Fin n → ℤ) :
@@ -92,7 +86,7 @@ theorem levTwoS2d_toStdD_rRefl_gen (n : ℕ) (hn : 4 ≤ n) {a b : Fin n} (hab :
     obtain ⟨κ, hκpos, hκ⟩ := levTwoS2d_form_coord n hn
     rw [hκ, hκ, hβc]
     push_cast
-    rw [levTwoS2d_dot_add_self n hab s t, levTwoS2d_dot_add_coord n hab s t v]
+    rw [levTwoS2b_dot_add_self n hab s t, levTwoS2d_dot_add_coord n hab s t v]
     rcases hs with rfl | rfl <;> rcases ht with rfl | rfl <;> push_cast <;> ring
   rw [levTwoS2d_rRefl_apply n hn hβ hk, toStdD_sub, toStdD_smul, hβc]
 

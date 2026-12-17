@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 public import CFSG.Quasithin.Vol2.Ch1Eleven
 public import CFSG.Quasithin.Vol2.Ch1Lem125
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,8 +74,8 @@ theorem exists_component_Ld
   have hidx := relIndex_sdOf_le c (δ := δ) hrq
   have hL := isLocal_kd_sd c hS htT htRQ hM hδD hδ hδA hcoc hy₅ hy₅o hC1 hNAK
   obtain ⟨Ld, hLd, hKdLd⟩ := lemma_1_2_5_exists hQ hsimple hnonab h37 h39 hH hSyl hRS hidx hL hkdG
-  have hzT : z ∈ T := (quasithinOmegaOneCenter_le_center T hz).1
-  have hzcT : z ∈ Subgroup.centralizer (T : Set G) := (quasithinOmegaOneCenter_le_center T hz).2
+  have hzT : z ∈ T := (SzF53B2.B2Base.zb_le_S T hz).1
+  have hzcT : z ∈ Subgroup.centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hz).2
   have hzGd : z ∈ Subgroup.centralizer ({δ} : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun h' hh' => by
       rw [Set.mem_singleton_iff] at hh'
@@ -129,7 +130,7 @@ theorem exists_component_Ld
       (sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr fun h' hh' => by
           rw [Set.mem_singleton_iff] at hh'; subst hh'; rfl))
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers δ))))
-      (centralizer_singleton_le_normalizer_zpowers δ) hSyl
+      (ggCentralizer_le_normalizer_zpowers δ) hSyl
       (isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.sylow le_top) inf_le_left hzT hzcT hz1
       (by have := sq_eq_one_of_mem_omegaOneCenter T hz; exact this) c.hyp.mc_max
       (fun w hw => Subgroup.mem_centralizer_iff.mpr fun u hu => by

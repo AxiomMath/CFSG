@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.TrialityD4.NotCentralEven
 public import CFSG.LocalAnalysis.EvenBN.Common.Endgames
 public import CFSG.LocalAnalysis.SteinbergBNPerfectFirstTransferExclusion
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.NotCentralFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -57,7 +60,7 @@ theorem not_twoCentral_of_odd (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hSR : S ≤ R := le_sup_left
   have hcomm := S_commute_kernel d t
   have hRN : R ≤ normalizer (S : Set G) := by
-    refine sup_le le_normalizer fun c hc => mem_normalizer_of_conj_mem_D4 fun s hs => ?_
+    refine sup_le le_normalizer fun c hc => StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun s hs => ?_
     rw [← hcomm s hs c hc, mul_inv_cancel_right]
     exact hs
   have : (S.subgroupOf R).Normal := (normal_subgroupOf_iff_le_normalizer hSR).2 hRN
@@ -77,7 +80,7 @@ theorem not_twoCentral_of_odd (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     rw [hcomm s hs c hc, inv_mul_cancel_left]
     exact hs
   have hFT := CFSG.LocalAnalysis.EvenBN.Common.firstTransferData_of_isCyclic ⟨T, hT⟩ hSR hcyc
-    (mem_sup_right h.t_mem_kernel) (fun hS' => h.t_not_mem_L (map_subtype_le _ hS')) h.ht
+    (Subgroup.mem_sup_right h.t_mem_kernel) (fun hS' => h.t_not_mem_L (map_subtype_le _ hS')) h.ht
     fun g hg => h.conj_not_mem_L d g⁻¹ (by rw [inv_inv]; exact map_subtype_le _ hg)
   have := h.isPerfect
   exact CFSG.LocalAnalysis.perfect_first_transfer_exclusion ⟨_, _, _, hFT⟩
@@ -223,7 +226,7 @@ theorem centralizer_L_inf_of_data (h : Setup G L f t) (d : TrialityD4Data L (2 ^
         Set G) := ⟨_, ⟨_, d.x₆_mem_V 1, rfl⟩, rfl⟩
     rw [← h.conj_set_normalizer_yamadaR_eq d] at hmem
     obtain ⟨n, hn, hnt⟩ := hmem
-    have hcR : c ∈ yamadaR d t := mem_sup_right hc
+    have hcR : c ∈ yamadaR d t := Subgroup.mem_sup_right hc
     have hcc : ∀ r ∈ yamadaR d t, c * r = r * c := by
       intro r hr
       have hr' : r ∈ ((yamadaR d t : Subgroup G) : Set G) := hr
@@ -233,7 +236,7 @@ theorem centralizer_L_inf_of_data (h : Setup G L f t) (d : TrialityD4Data L (2 ^
       have hc'' : c' ∈ T := hc'
       rw [← mul_assoc, (S_commute_kernel d t s hs c hc).symm, mul_assoc, h.kernel_comm hc hc'',
         mul_assoc]
-    obtain ⟨hnR, hnc⟩ := conj_mem_center_of_mem_normalizer_D4 hn hcR hcc
+    obtain ⟨hnR, hnc⟩ := conj_mem_center_of_mem_normalizer hn hcR hcc
     obtain ⟨v, hv, c', hc', hnvc⟩ := h.exists_mul_of_mem_center_yamadaR d hnR hnc
     have hvc : (v : G) * c' = c' * v := mem_centralizer_iff.1 (Subgroup.mem_inf.1 hc').1 v v.2
     have hv2 : (v : G) * v = 1 :=
@@ -293,12 +296,12 @@ theorem center_yamadaR_of_eq (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L
     obtain ⟨v, hv, c, hc, rfl⟩ := h.exists_mul_of_mem_center_yamadaR d hzR
       fun r hr => (mem_centralizer_iff.1 hzc r hr).symm
     rw [hT] at hc
-    exact mul_mem (mem_sup_left ⟨v, hv, rfl⟩) (mem_sup_right hc)
-  · refine sup_le ?_ ((zpowers_le).2 (Subgroup.mem_inf.2 ⟨mem_sup_right h.t_mem_kernel,
+    exact mul_mem (Subgroup.mem_sup_left ⟨v, hv, rfl⟩) (Subgroup.mem_sup_right hc)
+  · refine sup_le ?_ ((zpowers_le).2 (Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right h.t_mem_kernel,
       mem_centralizer_iff.2 fun r hr =>
         mem_centralizer_singleton_iff.1 (h.yamadaR_le_centralizer d hr)⟩))
     rintro _ ⟨v, hv, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨mem_sup_left ⟨v, d.V_le_S hv, rfl⟩,
+    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_left ⟨v, d.V_le_S hv, rfl⟩,
       mem_centralizer_iff.2 fun r hr => ?_⟩
     have hr' : r ∈ ((yamadaR d t : Subgroup G) : Set G) := hr
     rw [h.coe_yamadaR d] at hr'
@@ -325,17 +328,17 @@ theorem conj_t_eq_tV (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
   have hNR : normalizer (yamadaR d t : Set G) ≤
       normalizer ((d.V.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) := by
     intro n hn
-    refine mem_normalizer_of_conj_mem_D4 fun x hx => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
     have hxZ := (h.center_yamadaR_of_eq d hT).ge hx
     obtain ⟨hxR, hxc⟩ := Subgroup.mem_inf.1 hxZ
-    obtain ⟨hnR, hnc⟩ := conj_mem_center_of_mem_normalizer_D4 hn hxR
+    obtain ⟨hnR, hnc⟩ := conj_mem_center_of_mem_normalizer hn hxR
       fun r hr => (mem_centralizer_iff.1 hxc r hr).symm
     rw [← h.center_yamadaR_of_eq d hT]
     exact Subgroup.mem_inf.2 ⟨hnR, mem_centralizer_iff.2 fun r hr => (hnc r hr).symm⟩
   ext x
   constructor
   · rintro ⟨n, hn, rfl⟩
-    have htV : t ∈ d.V.map L.subtype ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have htV : t ∈ d.V.map L.subtype ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     rcases (h.mem_sup_zpowers_iff hVL).1 ((mem_normalizer_iff.1 hn t).1 htV) with hV | hV
     · exact absurd (hVL hV) (h.conj_not_mem_L d n)
     · exact ⟨_, hV, by beta_reduce; rw [← mul_assoc, h.t_mul_t, one_mul]⟩

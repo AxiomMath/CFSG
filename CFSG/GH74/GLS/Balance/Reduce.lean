@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Balance.OResidual
 public import CFSG.GH74.GLS.Balance.Defs
 public import CFSG.GH74.GLS.TwoThin.Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -12,19 +16,6 @@ open Subgroup CFSG CFSG.GH74.GLS
 open scoped commutatorElement MatrixGroups
 
 
-theorem odd_card_of_forall_odd_orderOf {G : Type*} [Group G] [Finite G] (H : Subgroup G)
-    (h : ∀ g ∈ H, Odd (orderOf g)) : Odd (Nat.card H) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hnot
-  have h2 : 2 ∣ Nat.card H := by
-    rcases Nat.even_or_odd (Nat.card H) with h' | h'
-    · exact even_iff_two_dvd.mp h'
-    · exact absurd h' hnot
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  have := h g g.2
-  rw [Subgroup.orderOf_coe, hg] at this
-  exact absurd this (by decide)
-
 theorem map_pPrimeCore_eq {Y Y' : Type*} [Group Y] [Group Y'] [Finite Y] [Finite Y']
     (f : Y →* Y') (hf : Function.Surjective f) (hodd : Odd (Nat.card f.ker)) :
     (pPrimeCore 2 Y).map f = pPrimeCore 2 Y' ∧ f.ker ≤ pPrimeCore 2 Y := by
@@ -33,16 +24,16 @@ theorem map_pPrimeCore_eq {Y Y' : Type*} [Group Y] [Group Y'] [Finite Y] [Finite
   refine ⟨le_antisymm ?_ ?_, hkerle⟩
   ·
     have hn : ((pPrimeCore 2 Y).map f).Normal := Subgroup.Normal.map inferInstance f hf
-    have hodd1 : Odd (Nat.card (pPrimeCore 2 Y)) := TwoThin.odd_card_pPrimeCore Y
+    have hodd1 : Odd (Nat.card (pPrimeCore 2 Y)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y
     have hodd2 : Odd (Nat.card ((pPrimeCore 2 Y).map f)) :=
       Odd.of_dvd_nat hodd1 (Subgroup.card_map_dvd _ _)
     exact le_sSup ⟨hn, Nat.coprime_two_left.mpr hodd2⟩
   ·
-    have hodd' : Odd (Nat.card (pPrimeCore 2 Y')) := TwoThin.odd_card_pPrimeCore Y'
+    have hodd' : Odd (Nat.card (pPrimeCore 2 Y')) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y'
     have hpre : (pPrimeCore 2 Y').comap f ≤ pPrimeCore 2 Y := by
       have hn : ((pPrimeCore 2 Y').comap f).Normal := Subgroup.Normal.comap inferInstance f
       have hoddpre : Odd (Nat.card ((pPrimeCore 2 Y').comap f)) := by
-        apply odd_card_of_forall_odd_orderOf
+        apply odd_natCard_of_forall_odd_orderOf
         intro g hg
         have hg' : f g ∈ pPrimeCore 2 Y' := hg
         have h1 : Odd (orderOf (f g)) := by
@@ -110,10 +101,6 @@ theorem isSolvTwoCompSL23_map {Y Y' : Type*} [Group Y] [Group Y'] [Finite Y] [Fi
       exact (show (QuotientGroup.mk' (pPrimeCore 2 Y)) y ∈ W by rw [this]; exact hw)
     exact ⟨y, hyV, rfl⟩
 
-theorem centralizer_zpowers_eq {X : Type*} [Group X] (x : X) :
-    centralizer ((zpowers x : Subgroup X) : Set X) = centralizer ({x} : Set X) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem centralizer_quotient_eq {X : Type} [Group X] [Finite X] {x : X} (hx : orderOf x = 2) :
     centralizer ({QuotientGroup.mk' (pPrimeCore 2 X) x} : Set (X ⧸ pPrimeCore 2 X)) =
       (centralizer ({x} : Set X)).map (QuotientGroup.mk' (pPrimeCore 2 X)) := by
@@ -122,11 +109,11 @@ theorem centralizer_quotient_eq {X : Type} [Group X] [Finite X] {x : X} (hx : or
     rw [IsPGroup.iff_card, Nat.card_zpowers, hx]; exact ⟨1, by norm_num⟩
   have : Fact (IsPGroup 2 ↥(zpowers x)) := ⟨hA⟩
   have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) :=
-    Nat.coprime_two_left.mpr (TwoThin.odd_card_pPrimeCore X)
+    Nat.coprime_two_left.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore X)
   have h := CFSG.centralizer_map_quotient_eq_map_centralizer 2 (zpowers x) (pPrimeCore 2 X)
     inferInstance hcop
   simp only at h
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at h
+  rw [MonoidHom.map_zpowers, centralizer_zpowers_om, centralizer_zpowers_om] at h
   simpa using h
 
 theorem pPrimeCore_le_of_isSolvTwoCompSL23 {Y : Type*} [Group Y] {V' : Subgroup Y}
@@ -150,7 +137,7 @@ theorem isSolvTwoCompSL23In_quotient {X : Type} [Group X] [Finite X] {x : X} (hx
   set C' : Subgroup (X ⧸ N) := centralizer ({q x} : Set (X ⧸ N)) with hC'
   have hC'eq : C' = C.map q := centralizer_quotient_eq hx
   obtain ⟨hVC, hsolv⟩ := hV
-  have hNodd : Odd (Nat.card N) := TwoThin.odd_card_pPrimeCore X
+  have hNodd : Odd (Nat.card N) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore X
   have hVq : V.map q ≤ C' := by rw [hC'eq]; exact Subgroup.map_mono hVC
   refine ⟨hVq, ?_⟩
   let f : ↥C →* ↥C' := (q.comp C.subtype).codRestrict C' (fun c => by
@@ -222,7 +209,7 @@ theorem solvableL2PrimeBalance_of_core
   set N : Subgroup X := pPrimeCore 2 X with hN
   set q : X →* X ⧸ N := QuotientGroup.mk' N with hq
   have hqs : Function.Surjective q := QuotientGroup.mk'_surjective N
-  have hNodd : Odd (Nat.card N) := TwoThin.odd_card_pPrimeCore X
+  have hNodd : Odd (Nat.card N) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore X
   have hqodd : Odd (Nat.card q.ker) := by rw [hq, QuotientGroup.ker_mk']; exact hNodd
   have hxq : orderOf (q x) = 2 := by
     have hx1 : q x ≠ 1 := by
@@ -278,7 +265,7 @@ theorem solvableL2PrimeBalance_of_core
         ext k
         simp [MulAut.conj_apply]
       rw [Subgroup.map_map, hcomm, ← Subgroup.map_map, hKq, hxK'm]
-    refine ⟨K, hKp, mem_normalizer_of_map_conj_eq hKconj, ?_⟩
+    refine ⟨K, hKp, mem_normalizer_of_map_conj_eq' hKconj, ?_⟩
     apply oPrimeResidualOf_le_of_two_elements
     intro r hr hr2
     have hqr : q r ∈ oPrimeResidualOf 2 (V.map q) :=

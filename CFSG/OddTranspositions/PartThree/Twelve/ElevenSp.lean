@@ -9,7 +9,6 @@ import CFSG.RankThree.PartOne.KC.SymplecticFullRankTwo
 import CFSG.OddTranspositions.PartThree.Nine.NineFiveGraph
 import CFSG.OddTranspositions.PartFour.Fourteen.ShapeTransport
 import CFSG.OddTranspositions.PartThree.Twelve.NineSp
-import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpRegGraph
 import CFSG.OddTranspositions.PartThree.Twelve.ElevenFivePatch
 
 public section
@@ -22,7 +21,6 @@ open CFSG.LocalAnalysis.WeakClosure81 CFSG.LocalAnalysis.WeakClosure81.SevenK CF
   CFSG.RankThree.PartOne.KCSpFull
 open CFSG.OddTranspositions.QZ CFSG.GroupTheory.WeirSylow CFSG.Fischer
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal
-open CFSG.EvenSporadicStandard.HNRecog.Section4
 
 variable {G : Type} [Group G] [Finite G] {D : Set G} {hC : HypothesisC D} {B : SpBranch hC}
   {k : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
@@ -213,7 +211,7 @@ omit [Finite G] [Fintype F] [DecidableEq F] in
 private lemma exists_conj_of_mem_commSet (c : SpChart hC B.hα k F)
     {u v : G} (hu : u ∈ commSet D hC.d) (hv : v ∈ commSet D hC.d) :
     ∃ h : ↥(Halpha D hC.alpha), h * u * h⁻¹ = v := by
-  obtain ⟨s, hs⟩ := exists_spEnd_eq (c.vec_ne_zero u hu) (c.vec_ne_zero v hv)
+  obtain ⟨s, hs⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' (c.vec_ne_zero u hu) (c.vec_ne_zero v hv)
   obtain ⟨h, hh⟩ := c.surjective s
   refine ⟨h, ?_⟩
   have h1 := SpChart.vec_conj c h hu

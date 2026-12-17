@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPairNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEAlg
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFamily
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneORes
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -117,7 +118,7 @@ theorem exists_transport_of_gram {R R' H : GL (Fin d) K}
   have hS : ∀ v, oQ R' (((H⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ v) =
       ((1 : Kˣ) : K) * oQ R v := by
     intro v
-    rw [oQ_apply, oQ_apply, ← hgram, dotProduct_transpose_mul_mul, mulVec_mulVec, hHHi,
+    rw [oQ_apply, oQ_apply, ← hgram, quad_congr, mulVec_mulVec, hHHi,
       one_mulVec, Units.val_one, one_mul]
   refine ⟨hS, ?_, ?_⟩
   · rw [transPair_left, hg1, map_one, MulAut.one_apply, inv_inv]

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.S11c.Sec66TModelsTw
 public import CFSG.RankThree.PartOne.S11c.Sec66TFamily
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,16 +19,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 
 set_option linter.unusedSectionVars false
-
-theorem fixSub_le_of_mem_zpowers' {G : Type} [Group G] {α β : MulAut G}
-    (h : α ∈ Subgroup.zpowers β) : fixSub β ≤ fixSub α := by
-  intro x hx
-  have hs : β ∈ MulAction.stabilizer (MulAut G) x := by
-    rw [MulAction.mem_stabilizer_iff]
-    exact hx
-  have := Subgroup.zpowers_le.2 hs h
-  rw [MulAction.mem_stabilizer_iff] at this
-  exact this
 
 theorem oddRadConcl_D4_outer {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f))
@@ -69,8 +61,8 @@ theorem oddRadConcl_D4_outer {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Fini
   set η : K ≃+* K := Θ β with hη
   have hηp : η ^ 5 = 1 := hηord ▸ pow_orderOf_eq_one η
   have hδp : δ ^ 5 = 1 := hδord ▸ pow_orderOf_eq_one δ
-  have hηδ : η ∈ Subgroup.zpowers δ := mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hδord hηp
-  have hδη : δ ∈ Subgroup.zpowers η := mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hηord hδp
+  have hηδ : η ∈ Subgroup.zpowers δ := mem_zpowers_of_pow_eq_one hp.pos hδord hηp
+  have hδη : δ ∈ Subgroup.zpowers η := mem_zpowers_of_pow_eq_one hp.pos hηord hδp
   have hact : ∀ {a b : K ≃+* K}, a ∈ Subgroup.zpowers b →
       fieldActor (t := TwistTag.D4) σ a ∈ Subgroup.zpowers (fieldActor (t := TwistTag.D4) σ b) := by
     intro a b hab
@@ -130,7 +122,7 @@ theorem oddRadConcl_D4 {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
   by_cases hinn : β ∈ innerAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)
   · obtain ⟨t, rfl⟩ := hinn
     obtain ⟨-, -, -, -, -, -, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ
-    have htord : orderOf t = 5 := by rw [← orderOf_conj_eq hZ t]; exact hβ
+    have htord : orderOf t = 5 := by rw [← LocalAnalysis.UniquenessCase.UC22.orderOf_conj_eq_of_center_eq_bot hZ t]; exact hβ
     have h5 : 5 ∣ Nat.card ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
       htord ▸ orderOf_dvd_natCard t
     have hσ1 : ∀ c, σ.toRingHom c = c ^ ((2 ^ f) ^ 1) := fun c => by
@@ -143,7 +135,7 @@ theorem oddRadConcl_D4 {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
       have := Nat.Prime.dvd_of_dvd_pow Nat.prime_five h
       omega
     unfold OddRadConcl
-    rw [eqLocus_conj_eq_centralizer t]
+    rw [eqLocus_mulAut_conj t]
     rcases five_dvd_sub_or_add_of_dvd_ordD4 (Nat.one_le_two_pow) h5q h5 with h | h
     · exact oddRad_D4_split hf K hK σ hσ h t htord
     · exact oddRad_D4_qplus hf K hK σ hσ h t htord

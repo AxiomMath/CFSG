@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.F153L3
 import CFSG.Models.PGLOrders
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeTheta
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -80,13 +81,13 @@ theorem step153PushU33R_of_inputs
   rcases type153Fine_of_item148R h148 h134 h48 hR hY with hA5 | h6 | hA7 | hJ |
     ⟨p, f, hp, hf, hp3, hε⟩ | hM22 | hM12 | hA10 | hON
   · obtain ⟨φ⟩ := hA5
-    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five] at hdvd
+    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five] at hdvd
     exact absurd (Nat.le_of_dvd (by norm_num) hdvd) (by norm_num)
   · obtain ⟨-, ⟨φ⟩⟩ := h6
     rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_six] at hc
     omega
   · obtain ⟨φ⟩ := hA7
-    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_seven] at hdvd
+    rw [Nat.card_congr φ.toEquiv, card_alt7] at hdvd
     exact absurd (Nat.le_of_dvd (by norm_num) hdvd) (by norm_num)
   · have h := hsimple CFSG.Sporadic.J2.isSimpleGroup_J2 hJ
     rw [KFacts.KS14.card_nativeJ2] at h
@@ -102,10 +103,10 @@ theorem step153PushU33R_of_inputs
     exact absurd hdvd (by norm_num)
   · have : IsSimpleGroup (alternatingGroup (Fin 10)) := alternatingGroup.isSimpleGroup (by simp)
     have h := hsimple this hA10
-    rw [card_alternatingGroup_ten] at h
+    rw [card_alt_ten] at h
     omega
   · obtain ⟨-, ⟨φ⟩⟩ := hON
-    rw [Nat.card_congr φ.toEquiv, CFSG.Sporadic.ON.card_ON] at hc
+    rw [Nat.card_congr φ.toEquiv, CFSG.Sporadic.ON.card_ON_eq] at hc
     omega
 
 end CFSG.RankThree.PartTwo.Sec15.F153

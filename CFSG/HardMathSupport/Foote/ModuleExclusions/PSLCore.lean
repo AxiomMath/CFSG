@@ -236,11 +236,6 @@ section Main
 
 variable {K : Type} [Field K] [CharP K 5]
 
-omit [CharP K 5] in
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {g : GL (Fin n) K} (hg : g ∈ StatedSL n K) :
-    (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
 theorem psl_ge4_inverts {n : ℕ} (hn : 4 ≤ n) (z : StatedProj (StatedSL n K)) (hz1 : z ≠ 1)
     (hz2 : z * z = 1) :
     ∃ Φ : C55 →* StatedProj (StatedSL n K), Function.Injective Φ ∧
@@ -318,7 +313,7 @@ theorem psl_small_inverts {n : ℕ} (hn2 : 2 ≤ n) (hn3 : n ≤ 3) (hK : 5 < Na
     subst hn
     set M : Matrix (Fin 2) (Fin 2) K := ((h : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) with hMdef
     have hc1 : c = -1 :=
-      sq_eq_neg_one_of_fin_two hM (det_eq_one_of_mem_statedSL h.2) hnon
+      sq_eq_neg_one_of_fin_two hM (Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 h.2) hnon
     subst hc1
     obtain ⟨X, hXX, hX0, hMX⟩ := exists_anticomm_nilp_of_sq_neg_one hM hnon
     exact inverted_c55_proj_single (StatedSL 2 K) (h : GL (Fin 2) K) h.2 hXX hX0 hMX hζ

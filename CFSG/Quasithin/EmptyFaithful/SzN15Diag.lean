@@ -30,7 +30,7 @@ theorem input15320M_of_named_inputs3 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hLI : L ∈ cComp I := mem_cComp_of_mem_cComp_thompsonJ hLc
     have hLle : L ≤ I := le_of_mem_cComp hLI
     have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-      isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLI) hF.sylow
+      L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hF.sylow
     have hYL : Yp ≤ Subgroup.normalizer (L : Set G) := Yp_le_normalizer h37 h38 hh hI hLI
     have hSQL : SQTKGroup ↥L := by
       have hq := hh.hyp.qtfe
@@ -47,17 +47,17 @@ theorem input15320M_of_named_inputs3 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hAR : Sgp153 T V₁ ≤ Subgroup.normalizer (R153 T V₁ Yp : Set G) :=
       le_sup_right.trans (le_normalizer_pCoreOf 2 _)
     have hAS : Sgp153 T V₁ ≤ Subgroup.normalizer ((Sgp153 T V₁ ⊓ L : Subgroup G) : Set G) :=
-      F7.le_normalizer_inf Subgroup.le_normalizer hSIL
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hSIL
     obtain ⟨hC1, hC2, -⟩ := c.c16.desc
     have hR2 : IsPGroup 2 ↥(R153 T V₁ Yp) := pCoreOf_isPGroup 2 _
     have hAP := kA G L (R153 T V₁ Yp) (Sgp153 T V₁) (Sgp153 T V₁ ⊓ L) hlie hSQL hSL hR2
       c.c16.R_norm hSIL hAR hAS ⟨hC1, hC2⟩
     obtain ⟨P₁, P₂, hP₁, hP₂, hne, hB₁, hB₂, huniq⟩ := kC G L (Sgp153 T V₁ ⊓ L) hlie hSL
-    have hSLsolv : Group.IsSolvable ↥(Sgp153 T V₁ ⊓ L) := F1.isSolvable_of_isPGroup_two hSL.2.1
+    have hSLsolv : Group.IsSolvable ↥(Sgp153 T V₁ ⊓ L) := H13.S126T2.isSolvable_of_isPGroup hSL.2.1
     have hSLn : Sgp153 T V₁ ⊓ L ≤ Subgroup.normalizer (Yp : Set G) :=
       inf_le_left.trans (Sgp153_le_normalizer_Yp hh)
     have hXsolv : Group.IsSolvable ↥(Yp ⊔ (Sgp153 T V₁ ⊓ L)) :=
-      F1.isSolvable_sup_of_le_normalizer (isSolvable_Yp hF) hSLsolv hSLn
+      AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (isSolvable_Yp hF) hSLsolv hSLn
     have hXN : Yp ⊔ (Sgp153 T V₁ ⊓ L) ≤ Subgroup.normalizer (L : Set G) :=
       sup_le hYL (inf_le_right.trans Subgroup.le_normalizer)
     have hXLsolv : Group.IsSolvable ↥((Yp ⊔ (Sgp153 T V₁ ⊓ L)) ⊓ L) :=
@@ -92,7 +92,7 @@ theorem input15320M_of_named_inputs3 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
         rw [e]
         exact hx
       intro y hy
-      refine B6.mem_normalizer_of_forall_mem (key1 y hy) (fun x hx => ?_)
+      refine r5e_mem_normalizer_of_conj (key1 y hy) (fun x hx => ?_)
       have := key1 y⁻¹ (inv_mem hy) x hx
       rwa [inv_inv] at this
     have hyB : ∀ y ∈ Yp, B6.conjSub y

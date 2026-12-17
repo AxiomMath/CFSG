@@ -14,29 +14,6 @@ section Transport
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem pRank_map_subtype (hp : 1 < p) (K : Subgroup G) (H : Subgroup K) :
-    CFSG.Open.pRank p (H.map K.subtype) = CFSG.Open.pRank p H := by
-  apply le_antisymm
-  · obtain ⟨E, hEH, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp (H.map K.subtype)
-    have hEK : E ≤ K := hEH.trans (Subgroup.map_subtype_le H)
-    refine CFSG.SectionRank.le_pRank hp (E := E.subgroupOf K) ?_ ?_ ?_
-    · intro x hx
-      obtain ⟨y, hy, hyx⟩ := hEH hx
-      have hxy : y = x := Subtype.ext hyx
-      exact hxy ▸ hy
-    · have hc := hE.1
-      refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-      · have := congrArg Subtype.val
-          (mul_comm' (⟨((a : K) : G), a.2⟩ : E) ⟨((b : K) : G), b.2⟩)
-        apply Subtype.ext
-        apply Subtype.ext
-        simpa using this
-      · apply Subtype.ext
-        simpa using hE.2 _ hx
-    · rw [← hcard]
-      exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv
-  · exact CFSG.SectionRank.pRank_le_map hp K.subtype K.subtype_injective H
-
 omit [Finite G] in
 theorem card_map_of_injOn {G' : Type} [Group G'] (f : G →* G') {H : Subgroup G}
     (hf : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card (H.map f) = Nat.card H := by
@@ -67,20 +44,14 @@ omit [Finite G] in
 theorem map_conjugate {G' : Type} [Group G'] (f : G →* G') (H : Subgroup G) (g : G) :
     (CFSG.conjugate H g).map f = CFSG.conjugate (H.map f) (f g) := by
   ext x
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨g * y * g⁻¹, mem_conjugate_iff.mp hy, by simp [map_mul, map_inv]⟩
+    exact ⟨g * y * g⁻¹, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy, by simp [map_mul, map_inv]⟩
   · rintro ⟨y, hy, hyx⟩
-    refine ⟨g⁻¹ * y * g, mem_conjugate_iff.mpr (by simpa [mul_assoc] using hy), ?_⟩
+    refine ⟨g⁻¹ * y * g, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using hy), ?_⟩
     rw [map_mul, map_mul, map_inv, hyx]
     group
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge_of_le [Fact p.Prime] {Q K : Subgroup G} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ P : Subgroup G, IsSylowOf p P K ∧ Q ≤ P := by
-  obtain ⟨P, hP⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(P : Subgroup K).map K.subtype, ⟨P, rfl⟩, fun x hx => ⟨⟨x, hQK hx⟩, hP hx, rfl⟩⟩
 
 end Transport
 
@@ -90,7 +61,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {S Z : Subgroup G}
 
 theorem conjugate_eq_of_mem (h : Hyp G p S Z) {s : G} (hs : s ∈ S) : CFSG.conjugate Z s = Z := by
   ext x
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hx
     have hc := h.comm hx hs
@@ -109,8 +80,8 @@ theorem subgroup (h : Hyp G p S Z) (Y : Subgroup G) (hZY : Z ≤ Y) :
   have hQp : IsPGroup p ((P : Subgroup Y).map Y.subtype) := P.isPGroup.map _
   obtain ⟨g, hg⟩ := exists_le_conjugate h.sylow hQp
   have hPS : ∀ x : Y, x ∈ (P : Subgroup Y) → g * (x : G) * g⁻¹ ∈ S := fun x hx =>
-    mem_conjugate_iff.mp (hg ⟨x, hx, rfl⟩)
-  refine ⟨P, ⟨h.isKGroup.subgroup Y, h.prime, h.five_le, isSylowOf_top_of_sylow P, ?_, ?_, hP,
+    ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hg ⟨x, hx, rfl⟩)
+  refine ⟨P, ⟨h.isKGroup.subgroup Y, h.prime, h.five_le, PartOne.Section8.k335exs_isSylowOf_top P, ?_, ?_, hP,
     ?_, ?_⟩⟩
   · intro x hx hxp y hy
     have hxp1 : (x : G) ^ p = 1 := by simpa using congrArg Subtype.val hxp
@@ -123,7 +94,7 @@ theorem subgroup (h : Hyp G p S Z) (Y : Subgroup G) (hZY : Z ≤ Y) :
         _ = (g * y * g⁻¹) * (g * x * g⁻¹) := hc
         _ = g * ((y : G) * x) * g⁻¹ := by group
     simpa using mul_left_cancel (mul_right_cancel e)
-  · rw [← pRank_map_subtype h.prime.one_lt Y]
+  · rw [← RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype h.prime.one_lt Y]
     exact h.pRank_le_three _
   · rw [← h.card]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZY).toEquiv
@@ -131,19 +102,19 @@ theorem subgroup (h : Hyp G p S Z) (Y : Subgroup G) (hZY : Z ≤ Y) :
     have hZQ : Z ≤ (P : Subgroup Y).map Y.subtype := fun z hz => ⟨⟨z, hZY hz⟩, hP hz, rfl⟩
     have hyQ : CFSG.conjugate Z (y : G) ≤ (P : Subgroup Y).map Y.subtype := by
       intro x hx
-      have hxZ : (y : G) * x * (y : G)⁻¹ ∈ Z := mem_conjugate_iff.mp hx
+      have hxZ : (y : G) * x * (y : G)⁻¹ ∈ Z := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       have hxY : x ∈ Y := by
         have e : x = (y : G)⁻¹ * ((y : G) * x * (y : G)⁻¹) * y := by group
         rw [e]
         exact Y.mul_mem (Y.mul_mem (Y.inv_mem y.2) (hZY hxZ)) y.2
-      refine ⟨⟨x, hxY⟩, hy (mem_conjugate_iff.mpr ?_), rfl⟩
+      refine ⟨⟨x, hxY⟩, hy (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_), rfl⟩
       rw [Subgroup.mem_subgroupOf]
       simpa using hxZ
     have heq := h.conjugate_eq_of_le_isPGroup hQp hZQ hyQ
     have key : ∀ w : G, (y : G) * w * (y : G)⁻¹ ∈ Z ↔ w ∈ Z := fun w => by
-      rw [← mem_conjugate_iff, heq]
+      rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate, heq]
     ext x
-    rw [mem_conjugate_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     simpa using key x
 
 theorem pRank_normalClosure_subgroup (ih : IHBelow (Nat.card G)) (h : Hyp G p S Z)
@@ -154,14 +125,14 @@ theorem pRank_normalClosure_subgroup (ih : IHBelow (Nat.card G)) (h : Hyp G p S 
   have hcard : Nat.card Y < Nat.card G := by
     rw [← Subgroup.card_top (G := G)]
     exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hY)
-  rw [pRank_map_subtype h.prime.one_lt]
+  rw [RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype h.prime.one_lt]
   exact ih Y hcard p SY (Z.subgroupOf Y) hSY
 
 theorem quotient (h : Hyp G p S Z) (N : Subgroup G) [N.Normal]
     (hN : Nat.Coprime p (Nat.card N)) :
     Hyp (G ⧸ N) p (S.map (QuotientGroup.mk' N)) (Z.map (QuotientGroup.mk' N)) := by
   have := h.fact
-  obtain ⟨P, hPS⟩ := exists_sylow_of_isSylowOf_top h.sylow
+  obtain ⟨P, hPS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top h.sylow
   have hSp : IsPGroup p S := hPS ▸ P.isPGroup
   have hSN : S ⊓ N = ⊥ := inf_eq_bot_of_coprime hSp hN
   have hker : ∀ x ∈ S, QuotientGroup.mk' N x = 1 → x = 1 := fun x hx h1 => by
@@ -169,7 +140,7 @@ theorem quotient (h : Hyp G p S Z) (N : Subgroup G) [N.Normal]
     have hx' : x ∈ S ⊓ N := ⟨hx, hxN⟩
     rwa [hSN, Subgroup.mem_bot] at hx'
   refine ⟨h.isKGroup.quotient N, h.prime, h.five_le, ?_, ?_, ?_, Subgroup.map_mono h.le, ?_, ?_⟩
-  · have hs := isSylowOf_top_of_sylow (P.mapSurjective (QuotientGroup.mk'_surjective N))
+  · have hs := PartOne.Section8.k335exs_isSylowOf_top (P.mapSurjective (QuotientGroup.mk'_surjective N))
     rwa [Sylow.coe_mapSurjective, hPS] at hs
   · rintro _ ⟨x, hx, rfl⟩ hxp _ ⟨y, hy, rfl⟩
     have hxp' : x ^ p = 1 := hker _ (S.pow_mem hx p) (by rw [map_pow]; exact hxp)
@@ -187,25 +158,25 @@ theorem quotient (h : Hyp G p S Z) (N : Subgroup G) [N.Normal]
       intro x hx
       have hfx : QuotientGroup.mk' N x ∈ S.map (QuotientGroup.mk' N) := by
         apply hgbar
-        rw [mem_conjugate_iff, ← map_inv, ← map_mul, ← map_mul]
-        exact Subgroup.mem_map_of_mem _ (mem_conjugate_iff.mp hx)
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ← map_inv, ← map_mul, ← map_mul]
+        exact Subgroup.mem_map_of_mem _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
       have hx' : x ∈ (S.map (QuotientGroup.mk' N)).comap (QuotientGroup.mk' N) := hfx
       rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at hx'
     have hSSN : IsSylowOf p S (S ⊔ N) := h.sylow.of_le le_sup_left le_top
-    obtain ⟨Q, hQ, hZgQ⟩ := exists_isSylowOf_ge_of_le hle (h.isPGroup.map _)
+    obtain ⟨Q, hQ, hZgQ⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hle (h.isPGroup.map _)
     obtain ⟨k, hk, hkQ⟩ := hSSN.exists_mem_conj hQ
     have h1 : CFSG.conjugate Z (g * k) = Z := by
       apply h.wc
       intro x hx
-      rw [mem_conjugate_iff] at hx
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
       have hx' : k * x * k⁻¹ ∈ CFSG.conjugate Z g := by
-        rw [mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
       have hS := (hkQ _).mp (hZgQ hx')
       simpa [mul_assoc] using hS
     have h2 : CFSG.conjugate Z g = CFSG.conjugate Z k⁻¹ := by
       have e := congrArg (fun H => CFSG.conjugate H k⁻¹) h1
-      simpa only [conjugate_conjugate, mul_inv_cancel_right] using e
+      simpa only [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel_right] using e
     have hk' : k ∈ ((S ⊔ N : Subgroup G) : Set G) := hk
     rw [Subgroup.mul_normal] at hk'
     obtain ⟨s, hs, n, hn, rfl⟩ := hk'
@@ -231,7 +202,7 @@ theorem concl_of_pPrimeCore_ne_bot (ih : IHBelow (Nat.card G)) (h : Hyp G p S Z)
   rw [← hih]
   apply pRank_le_pRank_map h.prime.one_lt
   intro E _ hE x hx h1
-  have hEN := inf_eq_bot_of_coprime (isPGroup_of_isElemAbelian hE) hNc
+  have hEN := inf_eq_bot_of_coprime (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hNc
   have hx' : x ∈ E ⊓ CFSG.pPrimeCore p G := ⟨hx, (QuotientGroup.eq_one_iff x).mp h1⟩
   rwa [hEN, Subgroup.mem_bot] at hx'
 

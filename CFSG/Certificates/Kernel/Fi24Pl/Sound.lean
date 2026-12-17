@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.Fi24Pl.Defs
 public import Certificates.Data.Fi24Rank.PlanesCheck
 import CFSG.Certificates.Kernel.Spor.Fi24FixSound
 import CFSG.Certificates.Kernel.BfsPinBaseSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -13,8 +17,6 @@ open CFSG.KC.Enum CFSG.KC.Fi24Pl CFSG.KS CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.N
 open CFSG.LocalAnalysis.GLTheoremA.H1017.Fi24RankNative
 open CFSG.LocalAnalysis.GLTheoremA.H301B.Fi24PlanesNative
 open CFSG.LocalAnalysis.GLTheoremA.H1017.Fi22TwistNative (commAtN)
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem pg_eq (p x : Nat) : pg 9 511 p x = (p >>> (9 * x)) % 512 := by
   change Nat.land (Nat.shiftRight p (Nat.mul 9 x)) 511 = _
@@ -46,7 +48,7 @@ theorem powA_get (h : basisK F = true) {k : Nat} (hk : k < 5) :
   | 0, x, hx => idA_get hx
   | d + 1, x, hx => by
     change (compA 504 A[k]! (powA 504 A[k]! d))[x]! = aK F k (aPow F k d x)
-    rw [compA_get hx, powA_get h hk d hx, hA k hk _ (aPow_lt h hk d hx)]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, powA_get h hk d hx, hA k hk _ (aPow_lt h hk d hx)]
 
 theorem iotaA_get (h : basisK F = true) {i x : Nat} (hx : x < 504) :
     (iotaA 504 A i)[x]! = iotaPt F i x := by
@@ -55,7 +57,7 @@ theorem iotaA_get (h : basisK F = true) {i x : Nat} (hx : x < 504) :
   have l2 := aPow_lt h (k := 2) (by decide) (dig i 2) l3
   have l1 := aPow_lt h (k := 1) (by decide) (dig i 1) l2
   unfold iotaA
-  rw [compA_get hx, compA_get hx, compA_get hx, compA_get hx,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, CertificateChecks.KernelSpor.OddCore.compA_get hx, CertificateChecks.KernelSpor.OddCore.compA_get hx, CertificateChecks.KernelSpor.OddCore.compA_get hx,
     powA_get hA h (by decide) _ hx, powA_get hA h (by decide) _ l4,
     powA_get hA h (by decide) _ l3, powA_get hA h (by decide) _ l2,
     powA_get hA h (by decide) _ l1]
@@ -135,9 +137,9 @@ theorem bitK_iff (hinv : invK IK V = true) {i : Nat} (hi : i < 243) {q : Nat}
       X⁻¹ ⟨bp r, h⟩ = ⟨pg 9 511 (V i) r, hv⟩ := by
     intro r hr
     have h1 := allN_spec hinv i hi
-    rw [strictB_eq, strictB_eq] at h1
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
     have h2 := allN_spec h1 r hr
-    rw [strictB_eq] at h2
+    rw [CFSG.KS.PF.strictB_eqP] at h2
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
     have hlt := Nat.blt_eq.mp h3
     refine ⟨hlt, fun h => ?_⟩
@@ -145,7 +147,7 @@ theorem bitK_iff (hinv : invK IK V = true) {i : Nat} (hi : i < 243) {q : Nat}
     apply Fin.ext
     rw [← hX, Nat.eq_of_beq_eq_true h4]
   unfold bitK
-  rw [strictB_eq, strictB_eq]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
   constructor
   · intro hb r hr h
     obtain ⟨hvl, hvr⟩ := hv r hr
@@ -216,9 +218,9 @@ theorem nrm_basis {k : Nat} (hk : k < 5) : Nrm N (permOfArr 504 A[k]!) := by
   refine Nrm.of_gens hNgen ?_
   rintro _ ⟨j, hj, rfl⟩
   have h1 := allN_spec (allN_spec hnorm k hk) j hj
-  rw [strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   obtain ⟨hm, h2⟩ := (bAnd_iff _ _).1 h1
-  rw [strictB_eq, strictB_eq] at h2
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h2
   have hm' := Nat.blt_eq.mp hm
   have e : permOfArr 504 A[k]! * Gp j = Tp (mIdx MK k j) * permOfArr 504 A[k]! := by
     refine Equiv.ext fun x => Fin.ext ?_
@@ -243,7 +245,7 @@ theorem pg_iota {i : Nat} (hi : i < 243) (x : Fin 504) :
     pg 9 511 (IK i) x = (Xp (fun k => permOfArr 504 A[k]!) i x : Nat) := by
   have h1 := hiota i hi
   unfold iotaK at h1
-  rw [strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   rw [Nat.eq_of_beq_eq_true (allN_spec h1 x x.2), ← iotaA_get hA hbasis x.2]
   exact (rep_iotaA (fun k hk => rep_basis hA hbasis hk) i).apply x.2
 
@@ -270,14 +272,6 @@ theorem comm_iff {t i : Nat} (ht : t < 4096) (hi : i < 243) :
 theorem fld_one (b i : Nat) : fld(b, i, nat_lit 1) = b / 2 ^ i % 2 := by
   change (b >>> i) &&& 1 = _
   rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-
-theorem nbeq (a b : Nat) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, beq_iff_eq])
-
-theorem fld_one_eq (b i : Nat) :
-    fld(b, i, nat_lit 1) = if Nat.testBit b i = true then 1 else 0 := by
-  rw [fld_one, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (b / 2 ^ i) with h | h <;> simp [h]
 
 theorem countP_finRange (f : Nat → Bool) : ∀ m : Nat,
     (List.finRange m).countP (fun i => f i.val) = ∑ i ∈ Finset.range m, if f i = true then 1 else 0
@@ -310,23 +304,12 @@ theorem bits_eq {b c : Nat} (hb : b >>> 243 = 0) (hc : c >>> 243 = 0)
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (lt b hb) p),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le (lt c hc) p)]
 
-theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-theorem band_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem nblt (a b : Nat) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.blt_eq, decide_eq_true_eq])
-
-theorem nble (a b : Nat) : Nat.ble a b = decide (a ≤ b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.ble_eq, decide_eq_true_eq])
-
 include hrow in
 theorem row_bits {t : Nat} (ht : t < 4096) :
     BT t >>> 243 = 0 ∧ ∀ i < 243, Nat.testBit (BT t) i = bitK IK V (T t) i := by
   have h := hrow t ht
   unfold rowK at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   refine ⟨Nat.eq_of_beq_eq_true h1, fun i hi => ?_⟩
   have h3 := Nat.eq_of_beq_eq_true (allN_spec h2 i hi)
@@ -395,19 +378,19 @@ theorem planesCheck_of : fi24PlCheck P (fi24PlRows P (iotas 504 A)) (idA 504) = 
       funext s
       rw [hid s s.2, hbits s s.2 t ht]
     have e2 := countP_finRange (fun s => (s == 0) || (BT s == BT t)) 4096
-    rw [e, e2, sameK, CFSG.KC.Fi24FixS.sumBelow_eq _ _ _ (by decide)]
+    rw [e, e2, sameK, Co2HeavyK.sumBelow_eq_sum _ _ _ (by decide)]
     refine Finset.sum_congr rfl fun s _ => ?_
-    rw [orB_eq, nbeq, nbeq]
+    rw [HeAutK.oB_eq, nbeq_eq, nbeq_eq]
     cases (s == 0 || BT s == BT t) <;> rfl
   unfold fi24PlCheck
   rw [allLt_iff]
   intro t ht
   have hf := allN_spec hfin t ht
   unfold finalAt at hf
-  rw [strictB_eq, strictB_eq, orB_eq, orB_eq] at hf
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, HeAutK.oB_eq] at hf
   dsimp only
   rw [hcnt t ht, hsame t ht, hid t ht]
-  rw [band_eq, nbeq, nbeq, nblt, nble] at hf
+  rw [Raw.Orb.bAnd_eq, nbeq_eq, nbeq_eq, CFSG.KS.Raw.Orb.blt_dec, ble_dec] at hf
   rw [Bool.or_assoc]
   exact hf
 

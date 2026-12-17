@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXND
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrSetup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,65 +15,6 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 
 variable {A Q O : Subgroup (MulAut W)} {t : MulAut W}
-
-private theorem w16n_zpow_eq_one_or_self_of_sq_eq_one {G : Type*} [Group G] {t : G}
-    (ht : t * t = 1) (k : ℤ) : t ^ k = 1 ∨ t ^ k = t := by
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_ofNat, pow_two, ht]
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-private theorem w16n_conj_commutatorElement_eq_inv' {G : Type*} [Group G] {t : G}
-    (ht : orderOf t = 2) (e : G) : t * ⁅e, t⁆ * t⁻¹ = ⁅e, t⁆⁻¹ := by
-  have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_left htt
-  have key : (e * t * e⁻¹ * t) * (t * e * t * e⁻¹) = 1 := by
-    calc (e * t * e⁻¹ * t) * (t * e * t * e⁻¹)
-        = e * t * e⁻¹ * (t * t) * e * t * e⁻¹ := by group
-      _ = e * t * e⁻¹ * e * t * e⁻¹ := by rw [htt, mul_one]
-      _ = e * (t * t) * e⁻¹ := by group
-      _ = 1 := by rw [htt, mul_one, mul_inv_cancel]
-  rw [commutatorElement_def, hti]
-  calc t * (e * t * e⁻¹ * t) * t = t * e * t * e⁻¹ * (t * t) := by group
-    _ = t * e * t * e⁻¹ := by rw [htt, mul_one]
-    _ = (e * t * e⁻¹ * t)⁻¹ := (inv_eq_of_mul_eq_one_right key).symm
-
-private theorem w16n_abelian_conj_eq_inv_of_commutator_eq_self {G : Type*} [Group G]
-    {P : Subgroup G} {t : G} (hcomm : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x)
-    (ht2 : orderOf t = 2) (hn : ∀ x ∈ P, t * x * t⁻¹ ∈ P)
-    (hc : ⁅P, Subgroup.zpowers t⁆ = P) :
-    ∀ x ∈ P, t * x * t⁻¹ = x⁻¹ := by
-  have htt : t * t = 1 := by rw [← pow_two, ← ht2, pow_orderOf_eq_one]
-  let J : Subgroup G :=
-    { carrier := {x | x ∈ P ∧ t * x * t⁻¹ = x⁻¹}
-      one_mem' := ⟨P.one_mem, by rw [mul_one, inv_one, mul_inv_cancel]⟩
-      mul_mem' := by
-        rintro x y ⟨hxP, hx⟩ ⟨hyP, hy⟩
-        refine ⟨P.mul_mem hxP hyP, ?_⟩
-        have hxy : x⁻¹ * y⁻¹ = y⁻¹ * x⁻¹ :=
-          hcomm x⁻¹ (P.inv_mem hxP) y⁻¹ (P.inv_mem hyP)
-        calc t * (x * y) * t⁻¹ = (t * x * t⁻¹) * (t * y * t⁻¹) := by group
-          _ = x⁻¹ * y⁻¹ := by rw [hx, hy]
-          _ = (x * y)⁻¹ := by rw [mul_inv_rev, hxy]
-      inv_mem' := by
-        rintro x ⟨hxP, hx⟩
-        refine ⟨P.inv_mem hxP, ?_⟩
-        calc t * x⁻¹ * t⁻¹ = (t * x * t⁻¹)⁻¹ := by group
-          _ = (x⁻¹)⁻¹ := by rw [hx] }
-  have hPleJ : P ≤ J := by
-    rw [← hc]
-    refine Subgroup.commutator_le.mpr ?_
-    intro x hx s hs
-    rcases Subgroup.mem_zpowers_iff.mp hs with ⟨k, rfl⟩
-    rcases w16n_zpow_eq_one_or_self_of_sq_eq_one htt k with hk | hk
-    · rw [hk, commutatorElement_one_right]
-      exact J.one_mem
-    · rw [hk]
-      refine ⟨?_, w16n_conj_commutatorElement_eq_inv' ht2 x⟩
-      rw [commutatorElement_def]
-      simpa only [mul_assoc] using P.mul_mem hx (hn x⁻¹ (P.inv_mem hx))
-  intro x hx
-  exact (hPleJ hx).2
 
 omit [Finite W] in
 private theorem w16n_isElemAbelian_omegaOne_of_commute {p : ℕ} {P : Subgroup (MulAut W)}

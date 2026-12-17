@@ -60,7 +60,7 @@ theorem fixed_finset_sup {G : Type*} [Group G] {Index : Type*}
   by_cases hempty : collection = ∅
   · rw [hempty]
     simp only [Finset.sup_empty, bot_inf_eq]
-  obtain ⟨index, hindex⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
+  obtain ⟨index, hindex⟩ := Finset.ne_empty_iff_nonempty.mp hempty
   let pair : Finset Index := {index, permutation index}
   let remainder := collection \ pair
   have hpairMem : ∀ other, other ∈ pair ↔ other = index ∨ other = permutation index := by

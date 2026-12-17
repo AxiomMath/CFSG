@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.ClassPkg
 public import Certificates.Certificate197003
+import CFSG.Shared.Certificates.Kernel.Om2K.BGlue
 
 public section
 
@@ -59,7 +60,7 @@ theorem card_le_of_avoid1 {N : Subgroup HY} (hN : N ≤ T0Y) (hNn : (N.subgroupO
     (hR : R0Y ≤ N) (hD : ∀ x : HY, x * t0Y * x⁻¹ ∈ N → x * t0Y * x⁻¹ = t0Y) :
     Nat.card N ≤ 8 := by
   obtain ⟨-, -, hT, h2, h3, hS2, hS3, -, -⟩ := classPkg0Y
-  obtain ⟨hs2, hs3, -, -⟩ := Certificates.certificate197003.2.2.2.2.1
+  obtain ⟨hs2, hs3, -, -⟩ := CertificateChecks.KernelOm2.certB.2.2.2.2.1
   have p2 : IsPGroup 2 (closureY wS0) := IsPGroup.of_card (n := 12) (h2.trans (by norm_num))
   have p3 : IsPGroup 3 (closureY wP3) := IsPGroup.of_card (n := 3) (h3.trans (by norm_num))
   rw [OmGen.card_eq_mul_of_sylow hN hNn hS2 hS3 p2 p3 (by rw [hT, h2, h3])]
@@ -78,7 +79,7 @@ theorem card_le_of_avoid4 {N : Subgroup HY} (hN : N ≤ T0Y) (hNn : (N.subgroupO
     (hD : ∀ x : HY, x * t0Y * x⁻¹ ∈ N → x * t0Y * x⁻¹ = t0Y ∨ ∃ k < 3, x * t0Y * x⁻¹ = t0Y * cK k) :
     Nat.card N ≤ 9216 := by
   obtain ⟨-, -, hT, h2, h3, hS2, hS3, -, -⟩ := classPkg0Y
-  obtain ⟨-, -, hs2, hs3⟩ := Certificates.certificate197003.2.2.2.2.1
+  obtain ⟨-, -, hs2, hs3⟩ := CertificateChecks.KernelOm2.certB.2.2.2.2.1
   have p2 : IsPGroup 2 (closureY wS0) := IsPGroup.of_card (n := 12) (h2.trans (by norm_num))
   have p3 : IsPGroup 3 (closureY wP3) := IsPGroup.of_card (n := 3) (h3.trans (by norm_num))
   rw [OmGen.card_eq_mul_of_sylow hN hNn hS2 hS3 p2 p3 (by rw [hT, h2, h3])]

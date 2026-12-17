@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Asc94.He42P427F
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.Quasithin.Vol2.Asc94.He42P427E
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem p427_open427 (T : HeSetup G) (hB : T.BaseFacts) {z : G} (P : P427 T z) :
     intro h
     have h' : (⟨b, hbM⟩ : ↥(centralizer ({T.a} : Set G))) ∈ Subgroup.zpowers t0 :=
       (QuotientGroup.eq_one_iff _).1 h
-    rcases p427_mem_zpowers_involution ht0 ht1 h' with h1 | h2
+    rcases stepA_mem_zpowers_cases ht0 ht1 h' with h1 | h2
     · exact hb1 (congrArg Subtype.val h1)
     · exact hba (congrArg Subtype.val h2)
   have hβ2 : β * β = 1 := by
@@ -63,7 +64,7 @@ theorem p427_open427 (T : HeSetup G) (hB : T.BaseFacts) {z : G} (P : P427 T z) :
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul]
       exact hcomm
     have hmem := (QuotientGroup.eq).1 h1
-    rcases p427_mem_zpowers_involution ht0 ht1 hmem with h2 | h2
+    rcases stepA_mem_zpowers_cases ht0 ht1 hmem with h2 | h2
     · have e1 : (x * b)⁻¹ * (b * x) = 1 := by
         have := congrArg Subtype.val h2
         simpa using this

@@ -7,6 +7,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Cast.Order.Ring
 
 public section
 
@@ -14,29 +16,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
 
 open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_zero eq_xorBits xorBits_lt
   xorBits_two_pow_of_lt)
-
-theorem xorBits_xor (n : ℕ) (f : ℕ → ℕ) (v w : ℕ) :
-    xorBits n f (v ^^^ w) = xorBits n f v ^^^ xorBits n f w := by
-  induction n with
-  | zero => simp [xorBits_zero]
-  | succ n ih =>
-    rw [xorBits_succ, xorBits_succ, xorBits_succ, ih, Nat.testBit_xor]
-    cases v.testBit n <;> cases w.testBit n <;>
-      simp [Nat.xor_assoc, Nat.xor_comm, Nat.xor_left_comm]
-
-theorem evalV_xor (l : List ℕ) (v w : ℕ) : evalV l (v ^^^ w) = evalV l v ^^^ evalV l w :=
-  xorBits_xor 6 _ v w
-
-theorem evalE_xor (l : List ℕ) (x y : ℕ) : evalE l (x ^^^ y) = evalE l x ^^^ evalE l y :=
-  xorBits_xor 9 _ x y
-
-theorem evalV_lt {l : List ℕ} (hl : ∀ a ∈ l, a < 64) (v : ℕ) : evalV l v < 64 := by
-  have h := xorBits_lt (n := 6) (f := fun j => l.getD j 0) (fun j _ => by
-    rw [List.getD_eq_getElem?_getD]
-    rcases h : l[j]? with _ | a
-    · simp
-    · exact hl a (List.mem_of_getElem? h)) v
-  exact h
 
 theorem evalE_lt {l : List ℕ} (hl : ∀ a ∈ l, a < 512) (x : ℕ) : evalE l x < 512 := by
   have h := xorBits_lt (n := 9) (f := fun j => l.getD j 0) (fun j _ => by
@@ -51,7 +30,7 @@ theorem evalE_lt {l : List ℕ} (hl : ∀ a ∈ l, a < 512) (x : ℕ) : evalE l 
 @[expose] def fx9 (x y : Fin 512) : Fin 512 :=
   ⟨x.val ^^^ y.val, Nat.xor_lt_two_pow (n := 9) x.2 y.2⟩
 
-@[expose] def qF (u : Bool) (v : Fin 64) : Fin 512 := ⟨qOf u v, qOf_lt u v⟩
+@[expose] def qF (u : Bool) (v : Fin 64) : Fin 512 := ⟨qOf u v, KC.Misc.Oq.qOf_lt u v⟩
 
 @[expose] def Gq (u : Bool) : Subgroup (Equiv.Perm (Fin 64)) where
   carrier := {σ | (∀ v w, σ (fx v w) = fx (σ v) (σ w)) ∧ ∃ τ : Equiv.Perm (Fin 512),
@@ -166,31 +145,8 @@ theorem tupleOf_mem_oqSearch {u : Bool} {σ : Equiv.Perm (Fin 64)} (hσ : σ ∈
     (fun v _ => fn_lt σ v) (fun v hv h0 => fn_eq_zero hadd hv h0)
     (fun x y hx hy => fn9_xor hτ hx hy) fun v hv => ?_
   have h := congrArg Fin.val (hq ⟨v, hv⟩)
-  rw [fn, dite_eq_left hv, fn9, dite_eq_left (qOf_lt u v)]
+  rw [fn, dite_eq_left hv, fn9, dite_eq_left (KC.Misc.Oq.qOf_lt u v)]
   exact h
-
-theorem xorBits_two_pow_single {n j : ℕ} (f : ℕ → ℕ) (hj : j < n) : xorBits n f (2 ^ j) = f j := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rw [xorBits_succ, Nat.testBit_two_pow]
-    by_cases hjn : j = n
-    · subst hjn
-      have h0 : xorBits j f (2 ^ j) = 0 := by
-        have key : ∀ m, m ≤ j → xorBits m f (2 ^ j) = 0 := by
-          intro m hm
-          induction m with
-          | zero => rfl
-          | succ m ihm =>
-            rw [xorBits_succ, ihm (by omega), Nat.testBit_two_pow]
-            simp [show j ≠ m by omega]
-        exact key j le_rfl
-      simp [h0]
-    · rw [ih (by omega)]
-      simp [hjn]
-
-theorem evalV_two_pow {l : List ℕ} {j : ℕ} (hj : j < 6) : evalV l (2 ^ j) = l.getD j 0 :=
-  xorBits_two_pow_single _ hj
 
 theorem spanW_spec : ∀ u : Bool, ∀ k, k < 9 →
     ((spanW u).getD k (0, 0, 0)).1 < 64 ∧ ((spanW u).getD k (0, 0, 0)).2.1 < 64 ∧
@@ -202,7 +158,7 @@ theorem spanW_spec : ∀ u : Bool, ∀ k, k < 9 →
 theorem bOf_lt (u : Bool) (l : List ℕ) : ∀ a ∈ bOf u l, a < 512 := by
   intro a ha
   obtain ⟨t, -, rfl⟩ := List.mem_map.1 ha
-  exact Nat.xor_lt_two_pow (n := 9) (Nat.xor_lt_two_pow (qOf_lt u _) (qOf_lt u _)) (qOf_lt u _)
+  exact Nat.xor_lt_two_pow (n := 9) (Nat.xor_lt_two_pow (KC.Misc.Oq.qOf_lt u _) (KC.Misc.Oq.qOf_lt u _)) (KC.Misc.Oq.qOf_lt u _)
 
 theorem evalE_surj {u : Bool} {B : List ℕ} (hq : ∀ w, w < 64 → ∃ x, x < 512 ∧ evalE B x = qOf u w)
     {y : ℕ} (hy : y < 512) : ∃ x, x < 512 ∧ evalE B x = y := by
@@ -234,7 +190,7 @@ theorem exists_of_validT {u : Bool} {l : List ℕ} (h : validT u l = true) :
   simp only [validT, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq,
     List.mem_range, Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨hlen, hlt⟩, hinj⟩, hqB⟩ := h
-  have hval : ∀ v, evalV l v < 64 := evalV_lt hlt
+  have hval : ∀ v, evalV l v < 64 := KC.Misc.Sp6.Snd.evalV_lt' hlt
   let σf : Fin 64 → Fin 64 := fun v => ⟨evalV l v, hval v⟩
   have hσf : Function.Injective σf := by
     intro v w hvw
@@ -257,7 +213,7 @@ theorem exists_of_validT {u : Bool} {l : List ℕ} (h : validT u l = true) :
     intro y
     obtain ⟨x, hx, he⟩ := evalE_surj (u := u) (B := B) (fun w hw => by
       obtain ⟨v, hv, rfl⟩ := hsurj w hw
-      exact ⟨qOf u v, qOf_lt u v, (hqB v hv).symm⟩) y.2
+      exact ⟨qOf u v, KC.Misc.Oq.qOf_lt u v, (hqB v hv).symm⟩) y.2
     exact ⟨⟨x, hx⟩, Fin.ext he⟩
   let τ : Equiv.Perm (Fin 512) := Equiv.ofBijective τf (Finite.surjective_iff_bijective.1 hτf)
   refine ⟨σ, ⟨fun v w => Fin.ext (evalV_xor l v w), τ, fun x y => Fin.ext (evalE_xor B x y),
@@ -333,17 +289,8 @@ theorem mem_oqFrom_fn {u : Bool} {σ : Equiv.Perm (Fin 64)} (hσ : σ ∈ Gq u) 
   rw [fn_of_tupleOf hr]
   exact ht
 
-theorem card_mem_list {α : Type} [DecidableEq α] {L : List α} (h : L.Nodup) :
-    Nat.card {x // x ∈ L} = L.length := by
-  rw [← List.toFinset_card_of_nodup h, ← Nat.card_eq_finsetCard]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun l => List.mem_toFinset.symm)
-
-theorem two_pow_lt_512 {k : ℕ} (hk : k < 9) : 2 ^ k < 512 :=
-  calc 2 ^ k < 2 ^ 9 := Nat.pow_lt_pow_right Nat.one_lt_two hk
-    _ = 512 := by norm_num
-
 theorem evalE_two_pow {l : List ℕ} {j : ℕ} (hj : j < 9) : evalE l (2 ^ j) = l.getD j 0 :=
-  xorBits_two_pow_single _ hj
+  KC.Misc.Oq.xorBits_two_pow_singleP _ hj
 
 theorem length_bOf (u : Bool) (l : List ℕ) : (bOf u l).length = 9 := by simp [bOf, spanW]
 
@@ -368,14 +315,14 @@ theorem evalE_bOf {u : Bool} {σ : Equiv.Perm (Fin 64)} {τ : Equiv.Perm (Fin 51
     evalE (bOf u (tupleOf σ)) x = fn9 τ x := by
   have hqn : ∀ v, v < 64 → qOf u (evalV (tupleOf σ) v) = fn9 τ (qOf u v) := fun v hv => by
     have h := congrArg Fin.val (hq ⟨v, hv⟩)
-    rw [evalV_tupleOf hσ hv, fn, dite_eq_left hv, fn9, dite_eq_left (qOf_lt u v)]
+    rw [evalV_tupleOf hσ hv, fn, dite_eq_left hv, fn9, dite_eq_left (KC.Misc.Oq.qOf_lt u v)]
     exact h
   have hb : ∀ k, k < 9 → evalE (bOf u (tupleOf σ)) (2 ^ k) = fn9 τ (2 ^ k) := by
     intro k hk
     obtain ⟨ha, hb, hc, he⟩ := spanW_spec u k hk
     rw [evalE_two_pow hk, bOf_getD u _ hk, hqn _ ha, hqn _ hb, hqn _ hc,
-      ← fn9_xor hτ (qOf_lt u _) (qOf_lt u _),
-      ← fn9_xor hτ (Nat.xor_lt_two_pow (n := 9) (qOf_lt u _) (qOf_lt u _)) (qOf_lt u _), he]
+      ← fn9_xor hτ (KC.Misc.Oq.qOf_lt u _) (KC.Misc.Oq.qOf_lt u _),
+      ← fn9_xor hτ (Nat.xor_lt_two_pow (n := 9) (KC.Misc.Oq.qOf_lt u _) (KC.Misc.Oq.qOf_lt u _)) (KC.Misc.Oq.qOf_lt u _), he]
   rw [eq_xorBits (n := 9) (F := evalE (bOf u (tupleOf σ))) (fun a b _ _ => evalE_xor _ a b) hx,
     eq_xorBits (n := 9) (F := fn9 τ) (fun a b ha hb => fn9_xor hτ ha hb) hx]
   exact xorBits_congr_bits fun k hk _ => hb k hk
@@ -392,9 +339,9 @@ theorem validT_of_mem {u : Bool} {σ : Equiv.Perm (Fin 64)} (hσ : σ ∈ Gq u) 
     · exact Or.inl h0
     · refine Or.inr fun h => h0 (fn_eq_zero hadd hv ?_)
       rwa [evalV_tupleOf hadd hv] at h
-  · rw [evalE_bOf hadd hτ hq (qOf_lt u v), evalV_tupleOf hadd hv]
+  · rw [evalE_bOf hadd hτ hq (KC.Misc.Oq.qOf_lt u v), evalV_tupleOf hadd hv]
     have h := congrArg Fin.val (hq ⟨v, hv⟩)
-    rw [fn, dite_eq_left hv, fn9, dite_eq_left (qOf_lt u v)]
+    rw [fn, dite_eq_left hv, fn9, dite_eq_left (KC.Misc.Oq.qOf_lt u v)]
     exact h
 
 theorem bOf_mul {u : Bool} {σ σ' : Equiv.Perm (Fin 64)} (hσ : σ ∈ Gq u) (hσ' : σ' ∈ Gq u) :

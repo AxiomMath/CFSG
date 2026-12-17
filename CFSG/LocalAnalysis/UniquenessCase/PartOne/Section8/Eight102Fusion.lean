@@ -18,26 +18,13 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private lemma isSylowOf_top_of_sylow {r : ℕ} [Fact r.Prime] (P : Sylow r G) :
-    IsSylowOf r (P : Subgroup G) ⊤ := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact P.not_dvd_index
-
-private lemma exists_sylow_coe_eq_of_isSylowOf_top {r : ℕ} [Fact r.Prime] {S : Subgroup G}
-    (hS : IsSylowOf r S ⊤) : ∃ P : Sylow r G, (P : Subgroup G) = S := by
-  obtain ⟨-, hpg, hdvd⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hS
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hpg.toSylow hdvd, IsPGroup.toSylow_coe hpg hdvd⟩
-
 private lemma isPGroup_le_of_mem_uniqueSet {r : ℕ} (hr : r.Prime) {M S X T : Subgroup G}
     (hS : IsSylowOf r S ⊤) (hSM : S ≤ M) (hX : X ∈ uniqueSet M) (hXT : X ≤ T)
     (hT : IsPGroup r T) : T ≤ M := by
   have := Fact.mk hr
   obtain ⟨R, hTR⟩ := hT.exists_le_sylow
   obtain ⟨k, -, hk⟩ :=
-    CFSG.RankThree.PartTwo.Sec12.isSylowOf_exists_conj hS (isSylowOf_top_of_sylow R)
+    Quasithin.SteinbergBS.isSylowOf_exists_map_conj hS (k335exs_isSylowOf_top R)
   have hXSk : X ≤ S.map (MulAut.conj k).toMonoidHom := hXT.trans (hTR.trans (le_of_eq hk))
   have hMk : M.map (MulAut.conj k).toMonoidHom = M :=
     hX.2 k (hXSk.trans (Subgroup.map_mono hSM))
@@ -120,7 +107,7 @@ private lemma exists_mem_centralizer_map_conj_le {r : ℕ} (hr : r.Prime) {M S X
       rw [Subgroup.mem_comap]
       exact hz
     exact Subgroup.mem_map.mpr ⟨⟨z, hXgcent hz⟩, hXgQ₂ hz', rfl⟩
-  obtain ⟨c, hcC, hc⟩ := CFSG.RankThree.PartTwo.Sec12.isSylowOf_exists_conj hR₁ hR₂
+  obtain ⟨c, hcC, hc⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hR₁ hR₂
   have hcR : R₂.map (MulAut.conj c⁻¹).toMonoidHom = R₁ := by
     rw [hc, Subgroup.map_map]
     have hcomp : (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj c).toMonoidHom =
@@ -160,7 +147,7 @@ theorem isSylowOf_top_of_mem_uniqueSet {M S X : Subgroup G} {r : ℕ} (hr : r.Pr
     refine CFSG.GorensteinWalter.sylow_intersection_not_le_of_inner_normalizer_le P S M hPnotS ?_
     rw [inf_eq_right.mpr hSP]
     exact inf_le_right.trans hN
-  obtain ⟨z, hzPM, hzS⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨z, hzPM, hzS⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hQle : S ⊔ ((P : Subgroup G) ⊓ M) ≤ M := sup_le hS.le inf_le_right
   have hQpg : IsPGroup r ↥(S ⊔ ((P : Subgroup G) ⊓ M)) :=
     (Sylow.isPGroup P).to_le (sup_le hSP inf_le_left)

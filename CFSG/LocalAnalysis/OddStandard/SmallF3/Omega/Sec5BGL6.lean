@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BWeights
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G] {φ : (Fin 6 → ZMod 2) → G} {A H : Subgroup G}
-
-private theorem card_GL_six :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 6) (ZMod 2)) = 20158709760 := by
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod 6]
-  simp [Fin.prod_univ_succ]
 
 theorem IsPerm6.card_mulAut (h : IsPerm6 φ A H) : Nat.card (MulAut A) = 20158709760 := by
   let f : Multiplicative (Fin 6 → ZMod 2) →* A :=
@@ -34,21 +31,6 @@ theorem IsPerm6.card_mulAut (h : IsPerm6 φ A H) : Nat.card (MulAut A) = 2015870
   have he : A ≃* Multiplicative (Fin 6 → ZMod 2) := (MulEquiv.ofBijective f hf).symm
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL (p := 2) he, card_GL_six]
 
-private lemma sec5b6_conjNormal_congr_apply_coe {G : Type*} [Group G] {M A : Subgroup G}
-    [(A.subgroupOf M).Normal] (hAM : A ≤ M) (m : ↥M) (a : ↥A) :
-    (((MulAut.congr (Subgroup.subgroupOfEquivOfLe hAM))
-        (MulAut.conjNormal (H := A.subgroupOf M) m)) a : G) =
-      (m : G) * (a : G) * (m : G)⁻¹ := by
-  rw [MulAut.congr_apply]
-  change ((Subgroup.subgroupOfEquivOfLe hAM)
-    (MulAut.conjNormal (H := A.subgroupOf M) m
-      ((Subgroup.subgroupOfEquivOfLe hAM).symm a)) : G) = _
-  have hcoe : ∀ x : A.subgroupOf M,
-      ((Subgroup.subgroupOfEquivOfLe hAM x : ↥A) : G) = ((x : ↥M) : G) := fun x => rfl
-  rw [hcoe]
-  rw [MulAut.conjNormal_apply]
-  rfl
-
 theorem IsPerm6.ncard_conjClass_dvd (h : IsPerm6 φ A H) {x : G} (hx : x ∈ A) :
     (conjClassIn (normalizer (A : Set G)) x).ncard ∣ 20158709760 := by
   classical
@@ -62,7 +44,7 @@ theorem IsPerm6.ncard_conjClass_dvd (h : IsPerm6 φ A H) {x : G} (hx : x ∈ A) 
     intro m a
     change (((MulAut.congr (Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer (H := A))))
       (MulAut.conjNormal m)) a : G) = _
-    exact sec5b6_conjNormal_congr_apply_coe (Subgroup.le_normalizer (H := A)) m a
+    exact conjNormal_congr_apply_coe (Subgroup.le_normalizer (H := A)) m a
   let P : Subgroup (MulAut A) := ρ.range
   let : MulAction P A := MulAction.compHom A P.subtype
   let a : A := ⟨x, hx⟩

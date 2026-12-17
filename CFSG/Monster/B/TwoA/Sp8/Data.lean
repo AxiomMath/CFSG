@@ -24,7 +24,7 @@ theorem XQ_dC_mem_centralizer :
   rw [mem_centralizer_iff_bL, coordOf_rStar, coordOf_XQ]
   refine (bL_phi0 0 dC (deltaPair 0 1) (thetaD dC)).trans ?_
   rw [pair_zero_left, zero_add, deltaPair, pair_mk]
-  exact Certificates.certificate16951
+  exact CertificateChecks.Batch16951.XQ_dC_mem_centralizer_0
 
 @[expose] def ubar : Cbar :=
   kappa ⟨rhoEquiv (XQ ⟨dC, 0⟩), rhoEquiv_mem_Cgen XQ_dC_mem_centralizer⟩

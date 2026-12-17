@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SolD3.Main1
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -299,7 +300,7 @@ theorem gen4_of_outcome_three {G : Type} [Group G] [Finite G] {M X : Subgroup G}
         intro heq
         rw [← heq, hSeq] at hT64'
         omega
-      obtain ⟨t, htT, htS, htN⟩ := exists_mem_normalizer_of_lt T.isPGroup hST hne
+      obtain ⟨t, htT, htS, htN⟩ := sec11_exists_normalizing_of_lt T.isPGroup hST hne
       have htM : t ∉ M := fun htM => htS (hTM ▸ Subgroup.mem_inf.2 ⟨htT, htM⟩)
       have hzC : (z : G) ∈ Subgroup.centralizer (X : Set G) := hRC z.2
       have hzord : orderOf (z : G) = 2 := by

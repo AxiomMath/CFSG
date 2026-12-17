@@ -32,29 +32,12 @@ private theorem normalizer_le_normalizer_oUpperTwo' {X : Subgroup Q} :
   refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hmap ?_)
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
-private theorem pCoreOf_eq_inf {P X : Subgroup Q} (hXP : X ≤ P)
-    (hX : P ≤ Subgroup.normalizer (X : Set Q)) :
-    CFSG.Open.pCoreOf 2 X = X ⊓ CFSG.Open.pCoreOf 2 P := by
-  refine le_antisymm (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 X) ?_) ?_
-  · refine CFSG.LieType.BorelTits.le_pCoreOf 2 ((CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXP)
-      ?_ (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXP)]
-    exact hX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)
-  · have hN : X ⊓ CFSG.Open.pCoreOf 2 P ≤ CFSG.Open.pCoreOf 2 P := inf_le_right
-    refine CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left ?_
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P).to_le hN)
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-    refine Subgroup.le_normalizer_inf ?_ ?_
-    · exact Subgroup.le_normalizer
-    · exact hXP.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P)
-
 private theorem pCoreOf_eq_of_isLeviFamily {P : Subgroup Q} {d : ℕ} {L : Fin d → Subgroup Q}
     (hL : IsLeviFamily P d L) (i : Fin d) :
     CFSG.Open.pCoreOf 2 (L i) = CFSG.Open.pCoreOf 2 P := by
   have hPN : P ≤ Subgroup.normalizer (L i : Set Q) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hL.le i)).mp (hL.normal i)
-  rw [pCoreOf_eq_inf (hL.le i) hPN, inf_eq_right.mpr (hL.pCoreOf_le i)]
+  rw [P22k2.s3_pCoreOf_eq_inf (hL.le i) hPN, inf_eq_right.mpr (hL.pCoreOf_le i)]
 
 private theorem subsingleton_of_isPGroup_two_of_commutator_eq_top {H : Type} [Group H] [Finite H]
     (hp : IsPGroup 2 H) (hperf : commutator H = ⊤) : Subsingleton H := by
@@ -86,8 +69,8 @@ private theorem bar2_equiv_bar2_sup_pCoreOf {P X : Subgroup Q} (hXP : X ≤ P)
   have hNnorm : (N.subgroupOf P).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNP).mpr hPN
   have hcoreN : CFSG.Open.pCoreOf 2 N = O := by
-    rw [pCoreOf_eq_inf hNP hPN, inf_eq_right.mpr hON]
-  have hcoreX : CFSG.Open.pCoreOf 2 X = X ⊓ O := pCoreOf_eq_inf hXP hX
+    rw [P22k2.s3_pCoreOf_eq_inf hNP hPN, inf_eq_right.mpr hON]
+  have hcoreX : CFSG.Open.pCoreOf 2 X = X ⊓ O := P22k2.s3_pCoreOf_eq_inf hXP hX
   have hcoreN_sub : CFSG.pCore 2 ↥N = O.subgroupOf N := by
     rw [← CFSG.openPCoreOf_subgroupOf 2 N, hcoreN]
   have hcoreX_sub : CFSG.pCore 2 ↥X = O.subgroupOf X := by
@@ -143,7 +126,7 @@ private theorem eq_pCoreOf_or_eq_of_normal_of_isSimple {P N X : Subgroup Q}
   have hPN : P ≤ Subgroup.normalizer (N : Set Q) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNP).mp hNnorm
   have hcoreN : CFSG.Open.pCoreOf 2 N = CFSG.Open.pCoreOf 2 P := by
-    rw [pCoreOf_eq_inf hNP hPN, inf_eq_right.mpr hON]
+    rw [P22k2.s3_pCoreOf_eq_inf hNP hPN, inf_eq_right.mpr hON]
   have hcoreN_sub : CFSG.pCore 2 ↥N = (CFSG.Open.pCoreOf 2 P).subgroupOf N := by
     rw [← CFSG.openPCoreOf_subgroupOf 2 N, hcoreN]
   let q : ↥N →* Bar2 N := QuotientGroup.mk' (CFSG.pCore 2 ↥N)
@@ -447,7 +430,7 @@ private theorem not_commutator_le_of_isL2 {P O N : Subgroup Q} {n : ℕ}
   have hPN : P ≤ Subgroup.normalizer (N : Set Q) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNP).mp hNnorm
   have hcoreN : CFSG.Open.pCoreOf 2 N = O := by
-    rw [pCoreOf_eq_inf hNP hPN, inf_eq_right.mpr (hO ▸ hON), hO]
+    rw [P22k2.s3_pCoreOf_eq_inf hNP hPN, inf_eq_right.mpr (hO ▸ hON), hO]
   have hcoreN_sub : CFSG.pCore 2 ↥N = O.subgroupOf N := by
     rw [← CFSG.openPCoreOf_subgroupOf 2 N, hcoreN]
   have hcommN : ¬ IsMulCommutative (Bar2 N) := not_isMulCommutative_of_isL2 hL2 hn
@@ -555,7 +538,7 @@ private theorem dynkin_member_perfect {P : Subgroup Q} {d d' : ℕ}
   refine ⟨?_, hqJ, hKk_sup⟩
   have hsupJ : ⁅J k, J k⁆ ⊔ (J k ⊓ O) = J k := by
     have h := commutator_sup_pCoreOf_eq_of_isQuasisimple hqJ
-    rwa [pCoreOf_eq_inf hJk_le_P hJk_norm] at h
+    rwa [P22k2.s3_pCoreOf_eq_inf hJk_le_P hJk_norm] at h
   have hO2 : IsPGroup 2 ↥O := by
     rw [show O = CFSG.Open.pCoreOf 2 P from rfl]
     exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Prop37
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -36,7 +38,7 @@ omit [Finite X] in
 theorem prop38a {β A : Subgroup X} {z : X} (hA : A ≤ M ⊓ β)
     (hzA : z ∈ normalizer (A : Set X)) : A ≤ M ⊓ β ⊓ conjugate β z := by
   intro x hx
-  refine Subgroup.mem_inf.mpr ⟨hA hx, mem_conjugate_iff.mpr ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨hA hx, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
   exact (Subgroup.mem_inf.mp (hA ((Subgroup.mem_normalizer_iff.mp hzA x).mp hx))).2
 
 theorem IsProductDisconnected.prop38b (hZ : IsInvariantInvolutionSet Z)
@@ -120,7 +122,7 @@ theorem IsProductDisconnected.exists_invariant_sylow_of_card_eq (hZ : IsInvarian
     mem_normalizer_inf_conjugate (M := conjugate M t) (hZ.mul_self_eq_one hz)
   have hzE : z ∈ normalizer (E : Set X) := by
     rw [hE, hD, inf_assoc]
-    exact mem_normalizer_inf (Subgroup.le_normalizer hzM) hF
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hzM) hF
   obtain ⟨Q, hQ, hPQ, hzQ⟩ := h.prop37a_omega hZ hz hβ hβz hp hp2 hEF hzE hPE hPp hzP
   obtain ⟨S, hSQ, hS⟩ := h.prop37b_omega hZ hz hβ hβz hp hp2 hEF hzE hQ hzQ
   have hQp := hQ.isPGroup
@@ -137,7 +139,7 @@ theorem IsProductDisconnected.exists_invariant_sylow_of_card_eq (hZ : IsInvarian
       exact ⟨hxC, hED hxE⟩
     · rintro ⟨hxC, hxD⟩
       have hcomm : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp hxC
-      refine ⟨Subgroup.mem_inf.mpr ⟨hxD, mem_conjugate_iff.mpr ?_⟩, hxC⟩
+      refine ⟨Subgroup.mem_inf.mpr ⟨hxD, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩, hxC⟩
       have e : z * x * z⁻¹ = x := by rw [← hcomm]; group
       rw [e]
       exact (Subgroup.mem_inf.mp hxD).2
@@ -278,17 +280,6 @@ theorem IsProductDisconnected.lemma39_card (hZ : IsInvariantInvolutionSet Z)
   exact h.prop37d_omega hZ hs hβ hβs hp hp2 (by rw [hsγ]; exact hP) hsP
 
 omit [Finite X] in
-theorem eq_one_or_eq_of_mem_zpowers {t g : X} (ht : t * t = 1) (hg : g ∈ zpowers t) :
-    g = 1 ∨ g = t := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' j
-  · left
-    rw [zpow_mul, ht2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, ht2, one_zpow, one_mul]
-
-omit [Finite X] in
 theorem zpowers_sup_commutator_eq_closure {K : Subgroup X} {t : X} (ht : t * t = 1) :
     zpowers t ⊔ ⁅zpowers t, K⁆ = Subgroup.closure {y : X | ∃ k ∈ K, y = k⁻¹ * t * k} := by
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
@@ -298,7 +289,7 @@ theorem zpowers_sup_commutator_eq_closure {K : Subgroup X} {t : X} (ht : t * t =
   · refine sup_le ((Subgroup.zpowers_le).mpr ht_mem) ?_
     rw [Subgroup.commutator_le]
     intro g hg k hk
-    rcases eq_one_or_eq_of_mem_zpowers ht hg with hg1 | hgt
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht hg with hg1 | hgt
     · rw [hg1]
       simp
     · rw [hgt, commutatorElement_def]

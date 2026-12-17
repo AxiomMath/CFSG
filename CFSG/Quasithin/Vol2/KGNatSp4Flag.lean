@@ -29,16 +29,16 @@ theorem mem_gmapSp {g : StatedSp 2 K} {S : Submodule K (Fin 2 ⊕ Fin 2 → K)}
     {x : Fin 2 ⊕ Fin 2 → K} : x ∈ gmapSp g S ↔ mat 2 K g⁻¹ *ᵥ x ∈ S := by
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [Matrix.toLin'_apply, mat_inv_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mat_inv_mulVec]
     exact hy
   · intro hx
-    exact ⟨_, hx, by rw [Matrix.toLin'_apply, mat_mulVec_inv]⟩
+    exact ⟨_, hx, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mat_mulVec_inv]⟩
 
 theorem card_gmapSp (g : StatedSp 2 K) (S : Submodule K (Fin 2 ⊕ Fin 2 → K)) :
     Nat.card (gmapSp g S) = Nat.card S := by
   have hinj : Function.Injective (Matrix.toLin' (mat 2 K g)) := fun x y h => by
     have := congrArg (fun v => mat 2 K g⁻¹ *ᵥ v) h
-    simp only [Matrix.toLin'_apply, mat_inv_mulVec] at this
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mat_inv_mulVec] at this
     exact this
   exact Nat.card_congr (Submodule.equivMapOfInjective _ hinj S).toEquiv.symm
 

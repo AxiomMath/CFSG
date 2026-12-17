@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SEITZ2.SzOuter
 public import CFSG.RankThree.PartOne.SEITZ9.SzTorus
 public import CFSG.RankThree.PartOne.SEITZ10.SzCase2
 public import CFSG.RankThree.PartOne.SEITZ9.SzModule
+import CFSG.Shared.LieType.Ree.SuzukiFrobeniusExponents
 
 public section
 
@@ -33,13 +34,6 @@ section Centralizer
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem suzukiWElt_mul_D (hK : Nat.card K = 2 ^ (2 * a + 1)) (l : Kˣ) :
-    suzukiWElt a K * suzukiDElt a K l = suzukiDElt a K l⁻¹ * suzukiWElt a K := by
-  calc suzukiWElt a K * suzukiDElt a K l
-      = (suzukiWElt a K * suzukiDElt a K l * suzukiWElt a K) * suzukiWElt a K := by
-        rw [mul_assoc (suzukiWElt a K * suzukiDElt a K l), suzukiWElt_mul_self, mul_one]
-    _ = suzukiDElt a K l⁻¹ * suzukiWElt a K := by rw [suzukiWElt_D_W hK]
-
 theorem suzukiDElt_conj_bigCell (hK : Nat.card K = 2 ^ (2 * a + 1)) (m l : Kˣ) (u v c d : K) :
     suzukiDElt a K m *
         (suzukiSElt a K u v * suzukiDElt a K l * suzukiWElt a K * suzukiSElt a K c d) *
@@ -55,7 +49,7 @@ theorem suzukiDElt_conj_bigCell (hK : Nat.card K = 2 ^ (2 * a + 1)) (m l : Kˣ) 
         = suzukiDElt a K m * suzukiDElt a K l * (suzukiWElt a K * suzukiDElt a K m⁻¹) := by
           rw [suzukiDElt_inv]; group
       _ = suzukiDElt a K m * suzukiDElt a K l * (suzukiDElt a K m * suzukiWElt a K) := by
-          rw [suzukiWElt_mul_D hK, inv_inv]
+          rw [LieType.Ree.suzukiWElt_mul_suzukiDElt hK, inv_inv]
       _ = (suzukiDElt a K m * suzukiDElt a K l * suzukiDElt a K m) * suzukiWElt a K := by group
       _ = suzukiDElt a K (m * m * l) * suzukiWElt a K := by
           rw [suzukiDElt_mul, suzukiDElt_mul, mul_right_comm m l m]

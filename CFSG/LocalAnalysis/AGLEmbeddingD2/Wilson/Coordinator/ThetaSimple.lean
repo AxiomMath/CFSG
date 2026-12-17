@@ -10,28 +10,6 @@ open CFSG.RankThree.LocalRank Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem exists_zpow_mul_of_mem_sup {x : G} {K : Subgroup G} (hK : ∀ k ∈ K, k * x = x * k)
-    {c : G} (hc : c ∈ zpowers x ⊔ K) : ∃ i : ℤ, ∃ k ∈ K, c = x ^ i * k := by
-  rw [sup_eq_closure] at hc
-  induction hc using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
-      exact ⟨i, 1, K.one_mem, by rw [mul_one]⟩
-    · exact ⟨0, y, hy, by rw [zpow_zero, one_mul]⟩
-  | one => exact ⟨0, 1, K.one_mem, by rw [zpow_zero, one_mul]⟩
-  | mul y z _ _ ihy ihz =>
-    obtain ⟨i, k, hk, rfl⟩ := ihy
-    obtain ⟨j, l, hl, rfl⟩ := ihz
-    refine ⟨i + j, k * l, K.mul_mem hk hl, ?_⟩
-    have hc : Commute k (x ^ j) := ((Commute.zpow_right (hK k hk) j))
-    rw [zpow_add, mul_assoc, ← mul_assoc k, hc.eq, mul_assoc, mul_assoc]
-  | inv y _ ihy =>
-    obtain ⟨i, k, hk, rfl⟩ := ihy
-    refine ⟨-i, k⁻¹, K.inv_mem hk, ?_⟩
-    have hc : Commute k⁻¹ (x ^ (-i)) := (Commute.zpow_right (hK k⁻¹ (K.inv_mem hk)) (-i))
-    rw [mul_inv_rev, ← zpow_neg, hc.eq]
-
 theorem aschbacherSolvableCore_eq_bot_of_simple_complement [Finite G] {x : G} (hx3 : x ^ 3 = 1)
     {K : Subgroup G} (hK : K ≤ centralizer ({x} : Set G))
     (hsup : zpowers x ⊔ K = centralizer ({x} : Set G)) [IsSimpleGroup K]

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TWWAutB
 public import CFSG.ClassicalInvolution.Q3.Q3TWWEvalB
 public import CFSG.ClassicalInvolution.Q3.Q3ZAdjChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

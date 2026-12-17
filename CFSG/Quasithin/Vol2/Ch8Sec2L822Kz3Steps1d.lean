@@ -2,32 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Steps1c
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzHeCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin
-
-theorem kzPCoreOfLe_kz3 {G : Type} [Group G] (H : Subgroup G) : CFSG.Open.pCoreOf 2 H ≤ H := by
-  intro n hn
-  obtain ⟨w, -, rfl⟩ := Subgroup.mem_map.mp hn
-  exact w.2
-
-theorem kzPCoreOfConj_kz3 {G : Type} [Group G] {Gz : Subgroup G} {g n : G} (hg : g ∈ Gz)
-    (hn : n ∈ pCoreOf 2 Gz) : g * n * g⁻¹ ∈ pCoreOf 2 Gz := by
-  have hpG : CFSG.Open.pCoreOf 2 Gz ≤ Gz := kzPCoreOfLe_kz3 Gz
-  have hnG : n ∈ Gz := hpG hn
-  have hmem : (⟨n, hnG⟩ : ↥Gz) ∈ CFSG.pCore 2 ↥Gz :=
-    (CFSG.Quasithin.P134.mem_pCoreOf_iff hnG).mp hn
-  have hc := (CFSG.pCore_normal (p := 2) (G := ↥Gz)).conj_mem _ hmem ⟨g, hg⟩
-  have hgG : g * n * g⁻¹ ∈ Gz := Gz.mul_mem (Gz.mul_mem hg hnG) (Gz.inv_mem hg)
-  have heq : (⟨g * n * g⁻¹, hgG⟩ : ↥Gz) = ⟨g, hg⟩ * ⟨n, hnG⟩ * ⟨g, hg⟩⁻¹ := by
-    apply Subtype.ext
-    simp [mul_assoc]
-  refine (CFSG.Quasithin.P134.mem_pCoreOf_iff hgG).mpr ?_
-  rw [heq]
-  exact hc
 
 theorem kzCase0Comm_kz3 {G : Type} [Group G] [Finite G] {Gz X K0 : Subgroup G}
     (hXGz : X ≤ Gz) (hX0 : Gz ≤ Subgroup.normalizer (X : Set G)) (hK0G : K0 ≤ Gz)
@@ -39,9 +20,9 @@ theorem kzCase0Comm_kz3 {G : Type} [Group G] [Finite G] {Gz X K0 : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOX : CFSG.Open.pCoreOf 2 X ≤ CFSG.Open.pCoreOf 2 Gz :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ((kzPCoreOfLe_kz3 X).trans hXGz)
+    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le X).trans hXGz)
       (fun g hg => CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X (hX0 hg))
-      (kzIsPGroupPCoreOf_kz3 X)
+      (I1277.pcore_isPGroup X)
   have hsub : (CFSG.Open.pCoreOf 2 X).subgroupOf X = CFSG.pCore 2 ↥X := by
     ext z
     rw [Subgroup.mem_subgroupOf]
@@ -61,7 +42,7 @@ theorem kzCase0Comm_kz3 {G : Type} [Group G] [Finite G] {Gz X K0 : Subgroup G}
     induction a using QuotientGroup.induction_on with
     | H x =>
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      have h1 := (CFSG.Quasithin.P134.mem_pCoreOf_iff (X.pow_mem x.2 3)).mp (hXexp x x.2)
+      have h1 := (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff (X.pow_mem x.2 3)).mp (hXexp x x.2)
       have h2 : x ^ 3 = ⟨(x : G) ^ 3, X.pow_mem x.2 3⟩ := Subtype.ext (by simp)
       rw [h2]
       exact h1
@@ -74,7 +55,7 @@ theorem kzCase0Comm_kz3 {G : Type} [Group G] [Finite G] {Gz X K0 : Subgroup G}
       ext q
       exact CFSG.Quasithin.H13.kzQmap_mul_kz2 (hk0 a) (hk0 b) (hk0 (a * b)) q)
   have hθ : ∀ k : ↥K0, θ k = 1 := fun k =>
-    kzHomTrivialOfPerfect_kz3 θ (kzTopCommutatorOfPerfect_kz3 hK0perf)
+    kzHomTrivialOfPerfect_kz3 θ (perfect_top_subgroup hK0perf)
       (hAut (↥X ⧸ CFSG.pCore 2 ↥X) hcardA hAexp) k
   intro p hp k hk
   set x : ↥X := ⟨p, hp⟩ with hx
@@ -93,7 +74,7 @@ theorem kzCase0Comm_kz3 {G : Type} [Group G] [Finite G] {Gz X K0 : Subgroup G}
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hx]
     rw [CFSG.Quasithin.H13.kzConjK_val_kz2]
     group
-  have hmemO : (y : G) ∈ CFSG.Open.pCoreOf 2 X := (CFSG.Quasithin.P134.mem_pCoreOf_iff y.2).mpr hyN
+  have hmemO : (y : G) ∈ CFSG.Open.pCoreOf 2 X := (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff y.2).mpr hyN
   rw [← hval]
   exact hOX hmemO
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt.Steps.G310Comp
 public import CFSG.Goldschmidt.Steps.G310Odd
 public import CFSG.Goldschmidt.Steps.G3b34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -100,7 +103,7 @@ theorem eq_one_of_centralizes [DecidableEq (Subgroup X)] (s : Finset (Subgroup X
     rw [hsup] at hx
     have hL₀N : L₀ ≤ Subgroup.normalizer (V : Set X) :=
       (Subgroup.le_centralizer_iff.mp hVc).trans (Subgroup.centralizer_le_normalizer _)
-    obtain ⟨l, hl, v, hv, rfl⟩ := exists_mul_of_mem_sup hL₀N hx
+    obtain ⟨l, hl, v, hv, rfl⟩ := gmh_exists_mul_of_mem_sup hL₀N hx
     have hl1 : l = 1 := by
       refine hZ L₀ (Finset.mem_insert_self _ _) l hl fun y hy => ?_
       have h1 := hxc L₀ (Finset.mem_insert_self _ _) y hy
@@ -146,7 +149,7 @@ theorem mem_normalizer_of_mem_centralizer
     (hO : goldschmidtOddCore M = ⊥) {A : Subgroup M}
     (hS : IsSStarIn ⊤ A) {L : Subgroup M} (hL : IsComponentOf L (normalClosureIn ⊤ A)) {c : M}
     (hc : c ∈ Subgroup.centralizer (A : Set M)) : c ∈ Subgroup.normalizer (L : Set M) := by
-  apply mem_normalizer_of_map_eq'
+  apply mem_normalizer_of_map_conj_eq'
   by_contra hne
   have hL' := isComponentOf_conj (normalClosureIn_top_normal A) hL c
   obtain ⟨x, hx, y, hy, hxy⟩ := (compFacts hO hS hL).noncentral
@@ -348,7 +351,7 @@ theorem exists_act_of_mem_A
     intro b
     have hcomm : ∀ b ∈ A, g * b * g⁻¹ = b := by
       intro b hb
-      rw [mul_comm_of_isMulCommutative hAc hg.1 hb, mul_inv_cancel_right]
+      rw [szb_comm_of_isMulComm hAc hg.1 hb, mul_inv_cancel_right]
     constructor
     · intro hb
       rw [hcomm b hb.1]
@@ -364,7 +367,7 @@ theorem exists_act_of_mem_A
   have hmem : a ∈ A ⊓ L ⊔ A ⊓ Subgroup.centralizer (L : Set M) := by
     rw [← hF.split]
     exact ha
-  obtain ⟨x, hx, c, hc, rfl⟩ := exists_mul_of_mem_sup hN hmem
+  obtain ⟨x, hx, c, hc, rfl⟩ := gmh_exists_mul_of_mem_sup hN hmem
   refine ⟨x, hx, fun y hy => ?_⟩
   have hxy : x⁻¹ * y * x ∈ L := L.mul_mem (L.mul_mem (L.inv_mem hx.2) hy) hx.2
   have h1 := Subgroup.mem_centralizer_iff.mp hc.2 _ hxy

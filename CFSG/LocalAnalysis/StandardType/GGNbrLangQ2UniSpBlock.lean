@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.StandardType.MarkingClassical
 import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
 import CFSG.GroupTheory.IsComponentOfMap
 import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -77,7 +79,7 @@ theorem q2UniSp_fixedBlock_false {H : Type} [Group H] {F C : Subgroup H}
         rw [Subgroup.map_subgroupOf_eq_of_le hC.1, ← MonoidHom.range_eq_map,
           Subgroup.range_subtype]
         exact hC)
-    have hmap := CFSG.isComponentOf_map_mulEquiv e
+    have hmap := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e
       (CFSG.Assembly.isComponentOf_iff_open.mp hCF0)
     have hFtop : (⊤ : Subgroup ↥F).map e.toMonoidHom = ⊤ :=
       Subgroup.map_top_of_surjective _ e.surjective
@@ -149,7 +151,7 @@ theorem q2UniSp_fixedBlock_false {H : Type} [Group H] {F C : Subgroup H}
           Nat.card (LargeEvenProj (LargeEvenSUGroup (Fin d) E (2 ^ m))) :=
         Nat.card_congr θK.toEquiv
       have hZ : Subgroup.center ↥(StatedSp n₁ K) = ⊥ :=
-        CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp.center_statedSp_eq_bot
+        LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot
           (K := K) n₁
       have hG : Nat.card (↥(StatedSp n₁ K) ⧸ Subgroup.center ↥(StatedSp n₁ K)) =
           CFSG.Open.ordBC n₁ (2 ^ (f : ℕ)) := by
@@ -263,7 +265,7 @@ theorem q2UniSpProj_lift {K : Type} [Field K] [Finite K] [CharP K 2] {l : ℕ} [
   have hconj : Function.Injective
       (MulAut.conj : LargeEvenProj (LargeEvenSpGroup K l) →*
         MulAut (LargeEvenProj (LargeEvenSpGroup K l))) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZ)
+    (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZ)
   let e := TableBSymp.spProjEquivSp (K := K) (m := l)
   refine q2UnitaryLift_of_innerActor hconj hA hAI hu ?_ hAJ M hM
   intro s hs
@@ -275,15 +277,15 @@ theorem q2UniSpProj_lift {K : Type} [Field K] [Finite K] [CharP K 2] {l : ℕ} [
     exact huodd
   have hJc : IsComponentOf J (Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenSpGroup K l)))) := by
     have h := hJ
-    rw [← hs, ggAutFixedSubgroup_mulAut_conj] at h
+    rw [← hs, D4Inner.four_ggAutFixed_conj] at h
     exact h
   have hmap : (Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenSpGroup K l)))).map
       e.toMonoidHom = Subgroup.centralizer ({e s} : Set ↥(LargeEvenSpGroup K l)) := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective e.toMonoidHom e.injective ⊤ s
+    have h := map_inf_centralizer_singleton e.toMonoidHom e.injective ⊤ s
     rwa [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at h
   have hJm : IsComponentOf (J.map e.toMonoidHom)
       (Subgroup.centralizer ({e s} : Set ↥(LargeEvenSpGroup K l))) := by
-    have h := CFSG.isComponentOf_map_mulEquiv e (CFSG.Assembly.isComponentOf_iff_open.mp hJc)
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e (CFSG.Assembly.isComponentOf_iff_open.mp hJc)
     rw [hmap] at h
     exact CFSG.Assembly.isComponentOf_iff_open.mpr h
   obtain ⟨θ⟩ := hJE

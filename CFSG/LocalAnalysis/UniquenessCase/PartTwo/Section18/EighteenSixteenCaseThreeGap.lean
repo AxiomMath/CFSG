@@ -32,7 +32,7 @@ theorem dvd_card_cTilde_of_case3 (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
   have hNat' : NatOmegaPlus H ⊤ ⊥ 4 f := hNat
   have hHY : H ≤ Y := barSub_mono V₀ V hV h.X_le_M
   have hnormY : Y ≤ Subgroup.normalizer (H : Set (MulAut W)) :=
-    mbar_le_normalizer_conjClosure h
+    Mbar_le_normalizer_barSub_conjClosure h
   have hOp : UC22.F10.OpRes p Y = Y := opRes_mbar_eq D h h638
   have h1 : CFSG.Open.pRank p D.M ≤ CFSG.Open.pRank p Y :=
     pRank_le_pRank_mbar_of_not_dvd hV hP h.p_prime hnd

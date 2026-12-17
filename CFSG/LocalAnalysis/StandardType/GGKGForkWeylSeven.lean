@@ -19,59 +19,11 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Curtis.UnitaryLevi (Smat wordW)
 open scoped Matrix
 
-private theorem ggKGW7_weylMat_apply {τ : Tag} (v : WeylGroup τ) (i j : Fin τ.rank) :
-    weylMat v i j = (v • (Pi.single j 1 : Fin τ.rank → ℤ)) i := rfl
-
-private theorem ggKGW7_weylMat_mul {τ : Tag} (v w : WeylGroup τ) :
-    weylMat (v * w) = weylMat v * weylMat w := by
-  ext i j
-  rw [ggKGW7_weylMat_apply, mul_smul, ← weylMat_mulVec w, ← weylMat_mulVec v,
-    Matrix.mulVec_mulVec, Matrix.mulVec_single_one]
-  rfl
-
-private theorem ggKGW7_weylMat_one {τ : Tag} : weylMat (1 : WeylGroup τ) = 1 := by
-  ext i j
-  rw [ggKGW7_weylMat_apply, one_smul, Matrix.one_apply, Pi.single_apply]
-
-private theorem ggKGW7_weylMat_injective {τ : Tag} :
-    Function.Injective (weylMat (τ := τ)) := by
-  intro v w h
-  refine ext_single fun i => ?_
-  rw [← weylMat_mulVec v, ← weylMat_mulVec w, h]
-
-private theorem ggKGW7_Atw_one {τ : Tag} : Atw (1 : WeylGroup τ) = 1 := by
-  rw [Atw, inv_one, ggKGW7_weylMat_one, Matrix.transpose_one]
-
-private theorem ggKGW7_Atw_mul {τ : Tag} (v w : WeylGroup τ) :
-    Atw (v * w) = Atw v * Atw w := by
-  rw [Atw, Atw, Atw, mul_inv_rev, ggKGW7_weylMat_mul, Matrix.transpose_mul]
-
-private theorem ggKGW7_Atw_injective {τ : Tag} :
-    Function.Injective (Atw (τ := τ)) := by
-  intro v w h
-  have h' : weylMat v⁻¹ = weylMat w⁻¹ := by
-    have := congrArg Matrix.transpose h
-    simpa only [Atw, Matrix.transpose_transpose] using this
-  exact inv_injective (ggKGW7_weylMat_injective h')
-
 private noncomputable def ggKGW7_AtwHom (τ : Tag) :
     WeylGroup τ →* Matrix (Fin τ.rank) (Fin τ.rank) ℤ where
   toFun := Atw
-  map_one' := ggKGW7_Atw_one
-  map_mul' := ggKGW7_Atw_mul
-
-private theorem ggKGW7_mactC_pow {C : Type} [CommGroup C] {r : ℕ}
-    (M : Matrix (Fin r) (Fin r) ℤ) (k : ℕ) (a : Fin r → C) :
-    mactC (M ^ k) a = (mactC M)^[k] a := by
-  induction k generalizing a with
-  | zero => rw [pow_zero, mactC_one, Function.iterate_zero_apply]
-  | succ k ih => rw [pow_succ, mactC_mul, ih, Function.iterate_succ_apply]
-
-private theorem ggKGW7_fix_pow {C : Type} [CommGroup C] {r : ℕ}
-    (M : Matrix (Fin r) (Fin r) ℤ) (k : ℕ) {a : Fin r → C}
-    (ha : mactC M a = a) : mactC (M ^ k) a = a := by
-  rw [ggKGW7_mactC_pow]
-  exact Function.iterate_fixed ha k
+  map_one' := ggKGW5_Atw_one
+  map_mul' := ggKGW5_Atw_mul
 
 private theorem ggKGW7_fix_iff_zpow {τ : Tag} {C : Type} [CommGroup C] {p : ℕ} (hp : p.Prime)
     {c : WeylGroup τ} (hc : orderOf c = p)
@@ -103,10 +55,10 @@ private theorem ggKGW7_fix_iff_zpow {τ : Tag} {C : Type} [CommGroup C] {p : ℕ
       _ = (Atw h) ^ j := by rw [hk]
   constructor
   · intro ha
-    have h' := ggKGW7_fix_pow (Atw h) j ha
+    have h' := ggKGW5_fix_pow (Atw h) j ha
     rwa [← hAtw_c] at h'
   · intro ha
-    have h' := ggKGW7_fix_pow (Atw c) k ha
+    have h' := ggKGW5_fix_pow (Atw c) k ha
     rwa [← hAtw_h] at h'
 
 private theorem ggKGW7_card_le_conj {τ : Tag} {C : Type} [CommGroup C] [Finite C]
@@ -114,11 +66,11 @@ private theorem ggKGW7_card_le_conj {τ : Tag} {C : Type} [CommGroup C] [Finite 
     Nat.card {a : Fin τ.rank → C // mactC (Atw (y * h * y⁻¹)) a = a} ≤
     Nat.card {a : Fin τ.rank → C // mactC (Atw h) a = a} := by
   have hAtw : Atw (y * h * y⁻¹) = Atw y * Atw h * Atw y⁻¹ := by
-    rw [ggKGW7_Atw_mul, ggKGW7_Atw_mul]
+    rw [ggKGW5_Atw_mul, ggKGW5_Atw_mul]
   have hAA' : Atw y * Atw y⁻¹ = 1 := by
-    rw [← ggKGW7_Atw_mul, mul_inv_cancel, ggKGW7_Atw_one]
+    rw [← ggKGW5_Atw_mul, mul_inv_cancel, ggKGW5_Atw_one]
   have hA'A : Atw y⁻¹ * Atw y = 1 := by
-    rw [← ggKGW7_Atw_mul, inv_mul_cancel, ggKGW7_Atw_one]
+    rw [← ggKGW5_Atw_mul, inv_mul_cancel, ggKGW5_Atw_one]
   have hleft : Function.LeftInverse (mactC (C := C) (Atw y))
       (mactC (C := C) (Atw y⁻¹)) := fun x => by
     rw [← mactC_mul, hAA', mactC_one]
@@ -205,12 +157,12 @@ private theorem ggKGW7_orderOf_c_E7_5 :
     orderOf ggKGW7_c_E7_5 = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   refine orderOf_eq_prime ?_ ?_
-  · apply ggKGW7_Atw_injective
+  · apply ggKGW5_Atw_injective
     have h : Atw (ggKGW7_c_E7_5 ^ 5) = (Atw ggKGW7_c_E7_5) ^ 5 :=
       map_pow (ggKGW7_AtwHom Tag.E7) ggKGW7_c_E7_5 5
-    rw [h, ggKGW7_Atw_c_E7_5, ggKGW7_M_E7_5_pow, ggKGW7_Atw_one]
+    rw [h, ggKGW7_Atw_c_E7_5, ggKGW7_M_E7_5_pow, ggKGW5_Atw_one]
   · intro h
-    have h1 : Atw ggKGW7_c_E7_5 = 1 := by rw [h, ggKGW7_Atw_one]
+    have h1 : Atw ggKGW7_c_E7_5 = 1 := by rw [h, ggKGW5_Atw_one]
     rw [ggKGW7_Atw_c_E7_5] at h1
     exact ggKGW7_M_E7_5_ne_one h1
 
@@ -279,12 +231,12 @@ private theorem ggKGW7_orderOf_c_E7_7 :
     orderOf ggKGW7_c_E7_7 = 7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   refine orderOf_eq_prime ?_ ?_
-  · apply ggKGW7_Atw_injective
+  · apply ggKGW5_Atw_injective
     have h : Atw (ggKGW7_c_E7_7 ^ 7) = (Atw ggKGW7_c_E7_7) ^ 7 :=
       map_pow (ggKGW7_AtwHom Tag.E7) ggKGW7_c_E7_7 7
-    rw [h, ggKGW7_Atw_c_E7_7, ggKGW7_M_E7_7_pow, ggKGW7_Atw_one]
+    rw [h, ggKGW7_Atw_c_E7_7, ggKGW7_M_E7_7_pow, ggKGW5_Atw_one]
   · intro h
-    have h1 : Atw ggKGW7_c_E7_7 = 1 := by rw [h, ggKGW7_Atw_one]
+    have h1 : Atw ggKGW7_c_E7_7 = 1 := by rw [h, ggKGW5_Atw_one]
     rw [ggKGW7_Atw_c_E7_7] at h1
     exact ggKGW7_M_E7_7_ne_one h1
 
@@ -375,12 +327,12 @@ private theorem ggKGW7_orderOf_c_E8_7 :
     orderOf ggKGW7_c_E8_7 = 7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   refine orderOf_eq_prime ?_ ?_
-  · apply ggKGW7_Atw_injective
+  · apply ggKGW5_Atw_injective
     have h : Atw (ggKGW7_c_E8_7 ^ 7) = (Atw ggKGW7_c_E8_7) ^ 7 :=
       map_pow (ggKGW7_AtwHom Tag.E8) ggKGW7_c_E8_7 7
-    rw [h, ggKGW7_Atw_c_E8_7, ggKGW7_M_E8_7_pow, ggKGW7_Atw_one]
+    rw [h, ggKGW7_Atw_c_E8_7, ggKGW7_M_E8_7_pow, ggKGW5_Atw_one]
   · intro h
-    have h1 : Atw ggKGW7_c_E8_7 = 1 := by rw [h, ggKGW7_Atw_one]
+    have h1 : Atw ggKGW7_c_E8_7 = 1 := by rw [h, ggKGW5_Atw_one]
     rw [ggKGW7_Atw_c_E8_7] at h1
     exact ggKGW7_M_E8_7_ne_one h1
 
@@ -456,7 +408,7 @@ theorem weylE7_five_fixed
   have hfinC : Finite C := Nat.finite_of_card_ne_zero (by rw [hC]; norm_num)
   have hp : Nat.Prime 5 := by norm_num
   have hfac : (Nat.card (WeylGroup Tag.E7)).factorization 5 = 1 := by
-    rw [card_weylGroup_E7']
+    rw [NoOffExc.card_weyl_E7]
     decide +kernel
   obtain ⟨y, hy⟩ := ggKGW7_exists_conj (τ := Tag.E7) hp ggKGW7_c_E7_5 ggKGW7_orderOf_c_E7_5
     hfac w hw
@@ -485,7 +437,7 @@ theorem weylE7_seven_fixed
   have hfinC : Finite C := Nat.finite_of_card_ne_zero (by rw [hC]; norm_num)
   have hp : Nat.Prime 7 := by norm_num
   have hfac : (Nat.card (WeylGroup Tag.E7)).factorization 7 = 1 := by
-    rw [card_weylGroup_E7']
+    rw [NoOffExc.card_weyl_E7]
     decide +kernel
   obtain ⟨y, hy⟩ := ggKGW7_exists_conj (τ := Tag.E7) hp ggKGW7_c_E7_7 ggKGW7_orderOf_c_E7_7
     hfac w hw
@@ -514,7 +466,7 @@ theorem weylE8_seven_fixed
   have hfinC : Finite C := Nat.finite_of_card_ne_zero (by rw [hC]; norm_num)
   have hp : Nat.Prime 7 := by norm_num
   have hfac : (Nat.card (WeylGroup Tag.E8)).factorization 7 = 1 := by
-    rw [card_weylGroup_E8']
+    rw [NoOffExc.card_weyl_E8]
     decide +kernel
   obtain ⟨y, hy⟩ := ggKGW7_exists_conj (τ := Tag.E8) hp ggKGW7_c_E8_7 ggKGW7_orderOf_c_E8_7
     hfac w hw

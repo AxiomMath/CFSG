@@ -25,7 +25,7 @@ theorem twoSub_linear (hodd : IsOddPrimePower (Nat.card F)) (D : Sylow 2 (PSL2 F
   have hmap : (linearPart Q).map SemidirectProduct.inl = Q := by
     apply le_antisymm (map_comap_le _ _)
     intro x hx
-    have hx' := Aut5L2.eq_inl_of_right_eq_one (hr x hx)
+    have hx' := HSDihedral.Model.eq_inl_of_right (hr x hx)
     refine ⟨x.left, ?_, hx'.symm⟩
     show SemidirectProduct.inl x.left ∈ Q
     rw [← hx']
@@ -38,7 +38,7 @@ theorem twoSub_linear (hodd : IsOddPrimePower (Nat.card F)) (D : Sylow 2 (PSL2 F
     have h1 := Sylow.card_eq_multiplicity D
     have h2 := Sylow.card_eq_multiplicity S
     rw [pgl2_card_eq_two_mul hodd, Nat.factorization_mul two_ne_zero Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one, ← h1]
+      add_apply, Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one, ← h1]
       at h2
     rw [h2, mul_comm]
   set D₀ := (D : Subgroup (PSL2 F)).map

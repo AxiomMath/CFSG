@@ -5,6 +5,11 @@ public import CFSG.LargeExtraspecial.S3Basic
 import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4Uni
 import CFSG.LargeExtraspecial.AS35WL4
 import CFSG.LargeExtraspecial.AS35WU4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -20,12 +25,12 @@ section Adapters
 
 theorem lieModel_PSL_four_three_one {G : Type} [Group G] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (h3 : p ^ f = 3) (h : LieModel G .PSL 4 p f) : LieModel G .PSL 4 3 1 := by
-  obtain ⟨rfl, rfl⟩ := GH74.Generic.eq_three_of_pow_eq_three hp hf h3
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
   exact h
 
 theorem lieModel_PSU_four_three_one {G : Type} [Group G] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (h3 : p ^ f = 3) (h : LieModel G .PSU 4 p f) : LieModel G .PSU 4 3 1 := by
-  obtain ⟨rfl, rfl⟩ := GH74.Generic.eq_three_of_pow_eq_three hp hf h3
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
   exact h
 
 end Adapters
@@ -35,7 +40,7 @@ variable {G : Type} [Group G] [Finite G]
 private theorem dvd_of_dvd_card_centralizer {X : Type} [Group X] (S : Setting G)
     (hw : S.width = 2) (e : G ≃* X) {n : ℕ}
     (hn : n ∣ Nat.card ↥(centralizer ({e S.z} : Set X))) : n ∣ 2 ^ 8 * 3 ^ 2 * 5 := by
-  rw [← GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv e S.z] at hn
+  rw [← card_centralizer_congr e S.z] at hn
   exact hn.trans (S.card_M_dvd_of_width_two hw)
 
 theorem not_lieModel_PSL_four_of_ne_three (S : Setting G) (hw : S.width = 2) {p f : ℕ}
@@ -94,7 +99,7 @@ theorem not_lieModel_PSU_four_of_ne_three (S : Setting G) (hw : S.width = 2) {p 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.GH74.GLS.Stage2.Signalizer in
 theorem not_lieModel_PSL_five (S : Setting G) (hw : S.width = 2) {p f : ℕ} (hp : p.Prime)
     (hf : 1 ≤ f) (hq : p ^ f % 4 = 3) (h : LieModel G .PSL 5 p f) : False := by
-  have hp2 : p ≠ 2 := AS35W.ne_two_of_mod_four hf (Or.inl hq)
+  have hp2 : p ≠ 2 := ne_two_of_pow_mod_four hf (Or.inl hq)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have hz2 : e S.z ^ 2 = 1 := by
     have := pow_orderOf_eq_one (e S.z)
@@ -130,7 +135,7 @@ theorem not_lieModel_PSL_five (S : Setting G) (hw : S.width = 2) {p f : ℕ} (hp
 open CFSG.GH74.GLS.Stage2.Signalizer in
 theorem not_lieModel_PSU_five (S : Setting G) (hw : S.width = 2) {p f : ℕ} (hp : p.Prime)
     (hf : 1 ≤ f) (hq : p ^ f % 4 = 1) (h : LieModel G .PSU 5 p f) : False := by
-  have hp2 : p ≠ 2 := AS35W.ne_two_of_mod_four hf (Or.inr hq)
+  have hp2 : p ≠ 2 := ne_two_of_pow_mod_four hf (Or.inr hq)
   obtain ⟨K, _, _, hdat, -, ⟨e⟩⟩ := Odd87.exists_unitaryData_equiv hp hf h
   have hz2 : e S.z ^ 2 = 1 := by
     have := pow_orderOf_eq_one (e S.z)

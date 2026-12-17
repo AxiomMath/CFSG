@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.SmithEK.SpanSound
 public import Certificates.Data.Kernel.SmithL6KS
 public import CFSG.Certificates.Kernel.SmithL6CollSound
 public import Certificates.Data.SmithL6Facts
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic
 
 public section
 
@@ -35,13 +37,11 @@ theorem mulK_apply (A B : List Nat) (c : Nat) :
   congr 1
   exact List.map_congr_left fun x _ => apK_eq_applyL A x
 
-theorem toArray_get_fun (l : List Nat) (m : Nat) : l.toArray[m]! = l.getD m 0 := toArray_get l m
-
 theorem mfCommuteB_of {A B : List Nat} (h : (mulK A B == mulK B A) = true) :
     mfCommuteB A.toArray B.toArray = true := by
   have e := beq_iff_eq.mp h
   unfold mfCommuteB
-  simp only [applyCols_toArray_fun, toArray_get_fun]
+  simp only [applyCols_toArray_fun, arr_get]
   refine List.all_eq_true.mpr fun m _ => beq_iff_eq.mpr ?_
   rw [← mulK_getD, ← mulK_getD, e]
 
@@ -50,7 +50,7 @@ theorem mfBraidB_of {A B : List Nat}
     mfBraidB A.toArray B.toArray = true := by
   have e := beq_iff_eq.mp h
   unfold mfBraidB
-  simp only [applyCols_toArray_fun, toArray_get_fun]
+  simp only [applyCols_toArray_fun, arr_get]
   refine List.all_eq_true.mpr fun m _ => beq_iff_eq.mpr ?_
   rw [← mulK_apply, ← mulK_apply, ← mulK_getD, ← mulK_getD, e]
 
@@ -59,7 +59,7 @@ theorem mfDihB_of {A B : List Nat}
     mfDihB A.toArray B.toArray = true := by
   have e := beq_iff_eq.mp h
   unfold mfDihB
-  simp only [applyCols_toArray_fun, toArray_get_fun]
+  simp only [applyCols_toArray_fun, arr_get]
   refine List.all_eq_true.mpr fun m _ => beq_iff_eq.mpr ?_
   rw [← mulK_getD B A, ← mulK_apply, ← mulK_getD A B, ← mulK_apply, ← mulK_getD, ← mulK_getD, e]
 

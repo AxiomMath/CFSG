@@ -152,16 +152,6 @@ theorem fA4_X2 {Y : Subgroup SL3.S} (hYX : Y ≤ X2) (hP : P0 ≤ Subgroup.norma
     have hgy : g * y * g⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp hgN y).mp hyY
     exact hg (hYX hgy)
 
-theorem center_S_eq_bot : Subgroup.center SL3.S = ⊥ := by
-  have : IsSimpleGroup SL3.S := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center SL3.S) with h | h
-  · exact h
-  · exfalso
-    have hnc : ∃ a b : SL3.S, a * b ≠ b * a := ⟨ex, ey, by decide +kernel⟩
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center SL3.S := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 end L32HatSL3
 
 end CFSG.Quasithin.H13.A6

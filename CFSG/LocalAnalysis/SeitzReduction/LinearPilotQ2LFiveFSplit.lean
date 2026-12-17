@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveFFactor
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveEEnd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -74,7 +76,7 @@ theorem forall_eq_mul_of_card_inf_centralizer [Finite G] {t : G} {W X D : Subgro
   have hsup : U₁ ⊔ U₂ = W := by
     have hle : U₁ ⊔ U₂ ≤ W := sup_le inf_le_left inf_le_left
     apply Subgroup.eq_of_le_of_card_ge hle
-    rw [card_sup_eq_mul_of_le_centralizer_of_inf_eq_bot hcomm hinf, ← hcard, sq]
+    rw [card_sup_of_commute hcomm hinf, ← hcard, sq]
     exact Nat.mul_le_mul_right _ hcU
   have hN : U₂ ≤ normalizer (U₁ : Set G) := by
     apply le_normalizer_of_mul_mul_inv_mem

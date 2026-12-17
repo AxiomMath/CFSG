@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCFrame
 public import CFSG.ClassicalInvolution.RouteD.GapsAut
 import CFSG.ClassicalInvolution.Q3.Q3TPSMatCore
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,21 +25,10 @@ variable {F : Type} [Field F]
 open CFSG.ClassicalInvolution.Q3.Q3TPS
   (Mat4 core_mat mat_conjSp_fieldSp form_mulVec_of_sim map_blockMat)
 
-private theorem sl2Upper_one_coe :
-    ((sl2Upper (1 : F) : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 0, 1] := rfl
-
 
 section Group
 
 variable [Finite F]
-
-private theorem range_le_commutator_aux {L H : Type*} [Group L] [Group H] [Group.IsPerfect L]
-    (f : L →* H) : f.range ≤ ⁅f.range, f.range⁆ := by
-  have htop : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤ := by
-    rw [← commutator_def]; exact Group.IsPerfect.commutator_eq_top
-  have h : ⁅f.range, f.range⁆ = f.range := by
-    rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, htop]
-  exact h.ge
 
 omit [Finite F] in
 private theorem eq_top_of_normal_of_not_le_center (h4 : 4 ≤ Nat.card F)
@@ -128,7 +118,7 @@ theorem exists_fixed_shortRoot (hodd : ringChar F ≠ 2) (h5 : 5 ≤ Nat.card F)
         (by simp [mem_coords])
       have h2' := longBlock_injective (K := F) (n := 2) (1 : Fin 2) (h1.trans (map_one _).symm)
       have := congrArg (fun s : SL(2, F) => (s : Matrix (Fin 2) (Fin 2) F) 0 1) h2'
-      simp [sl2Upper_one_coe] at this
+      simp [CFSG.ClassicalInvolution.Q3.Q3TPS.sl2Upper_one_coe] at this
     have hNtop := eq_top_of_normal_of_not_le_center h4 hN
     intro x
     have : x ∈ N := by rw [hNtop]; trivial
@@ -156,7 +146,7 @@ theorem exists_fixed_shortRoot (hodd : ringChar F ≠ 2) (h5 : 5 ≤ Nat.card F)
     have hAperf : (ρ.toMonoidHom.comp (longBlock F 2 1)).range ≤
         ⁅(ρ.toMonoidHom.comp (longBlock F 2 1)).range,
           (ρ.toMonoidHom.comp (longBlock F 2 1)).range⁆ :=
-      range_le_commutator_aux _
+      range_le_commutator_of_perfect _
     have hsup : (ρ.toMonoidHom.comp (longBlock F 2 1)).range ≤
         (longBlock F 2 1).range ⊔ ψ.ker := by
       rintro _ ⟨s, rfl⟩

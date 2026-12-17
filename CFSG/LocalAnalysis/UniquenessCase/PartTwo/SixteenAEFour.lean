@@ -28,9 +28,9 @@ theorem s16ae_aSet_eq_empty_of_symSum {T : Type} [CommGroup T] [Finite T]
     have h0 := hrk i
     rw [h, rk_bot] at h0
     rcases hp with rfl | rfl
-    · rw [s16c1610_dParam_three] at h0
+    · rw [s16n9b_dParam_three] at h0
       omega
-    · rw [s16c1610_dParam_seven] at h0
+    · rw [s16n9b_dParam_seven] at h0
       omega
   obtain ⟨-, -, -, -, -, hQ⟩ :=
     s16n9b_case4_kernel hT hp hr hL hLP hge hind hinj hsup hcard hrk hperm hsurj
@@ -43,12 +43,12 @@ theorem s16ae_aSet_eq_empty_of_symSum {T : Type} [CommGroup T] [Finite T]
   · have hstab : ∀ a ∈ A, ∀ i, (Y i).map a.toMonoidHom = Y i :=
       fun a ha i => by_contra fun h => hmove ⟨a, ha, i, h⟩
     rcases hp with rfl | rfl
-    · have hrk2 : ∀ i, rk ↥(Y i) = 2 := fun i => (hrk i).trans s16c1610_dParam_three
+    · have hrk2 : ∀ i, rk ↥(Y i) = 2 := fun i => (hrk i).trans s16n9b_dParam_three
       obtain ⟨B, hBA, hq, hne⟩ :=
         s16ae_exists_index_two_fix_ne_of_stab_three hT hsup hrk2 hAel hA1 hstab
       exact ⟨B, hBA, by omega, hne⟩
     · obtain ⟨Q, hQX, hQp, hQ1, hQn, hQY⟩ := hQ rfl
-      have hrk3 : ∀ i, rk ↥(Y i) = 3 := fun i => (hrk i).trans s16c1610_dParam_seven
+      have hrk3 : ∀ i, rk ↥(Y i) = 3 := fun i => (hrk i).trans s16n9b_dParam_seven
       have htrans : ∀ i j, ∃ g ∈ X, (Y i).map g.toMonoidHom = Y j := by
         intro i j
         obtain ⟨g, hg, hgY⟩ := hsurj (Equiv.swap i j)
@@ -63,7 +63,7 @@ theorem s16ae_calABar_eq_empty_of_case168_4With (D : Data G) (hx : DataExt D)
     calABar (mBar D.M ⊥ V hV) D.M ⊥ V hV = ∅ := by
   obtain ⟨p, hp, h4At⟩ := h
   have hpp : p.Prime := by rcases hp with rfl | rfl <;> norm_num
-  exact s16ae_aSet_eq_empty_of_symSum (s15_Infra_vtil_sq_eq_one ⊥ V hV) hp hr h4At.1
+  exact s16ae_aSet_eq_empty_of_symSum (s15_LP_vtil_sq_eq_one ⊥ V hV) hp hr h4At.1
     (s16n9b_case4_pcore D hV hc hpp hr h4At.1) h4At.2.1
     (s16c1610_three_le_pRank_mBar_of_four D hx h61 h127 hc.setting.hyp16 hV h4 h4At.2.2) hm
 

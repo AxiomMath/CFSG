@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.D4LocalK
 public import CFSG.Certificates.Kernel.B3S3KSound
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42Check
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Shared.Certificates.Kernel.B3S3KSound
 
 public section
 
@@ -115,7 +116,7 @@ private theorem periodGoK_eq {n : ℕ} {f f' : ℕ → ℕ} {i : ℕ} (hlt : ∀
     intro cur l hc
     have e : periodGoK f i (fuel + 1) cur l = strictN (f cur) (fun c => strictN (Nat.succ l)
         (fun l' => nIf(Nat.beq c i, l', periodGoK f i fuel c l'))) := rfl
-    rw [e, Orb.strictN_eq, Orb.strictN_eq, Orb.nIf_eq]
+    rw [e, QMdlK.strictN_q, QMdlK.strictN_q, SlpM.chk_nIf]
     simp only [periodGo]
     rw [← hag cur hc]
     by_cases h : f cur = i
@@ -138,11 +139,11 @@ private theorem upowK_eq {n w u : ℕ} (hw : szOK n w = true) (hu : permB n w u 
   have hlt : ∀ q < n, pg w (mask w) u q < n := (pp_of_permB hw hu).2.1
   rcases k with _ | _ | k
   · exact ⟨rfl, hp⟩
-  · exact ⟨(Orb.unpack_get hp).symm, hlt p hp⟩
+  · exact ⟨(SporSch.unpack_getT hp).symm, hlt p hp⟩
   · have h1 := hlt p hp
     refine ⟨?_, hlt _ h1⟩
     show pg w (mask w) u (pg w (mask w) u p) = (unpack n w u)[(unpack n w u)[p]!]!
-    rw [Orb.unpack_get hp, Orb.unpack_get h1]
+    rw [SporSch.unpack_getT hp, SporSch.unpack_getT h1]
 
 private theorem yconjK_eq {n w u y : ℕ} (hw : szOK n w = true) (hu : permB n w u = true)
     (hy : permB n w y = true) (k : ℕ) {p : ℕ} (hp : p < n) :
@@ -155,7 +156,7 @@ private theorem yconjK_eq {n w u y : ℕ} (hw : szOK n w = true) (hu : permB n w
   have e2 : (unpack n w y)[upow (unpack n w u) ((3 - k) % 3) p]! =
       pg w (mask w) y (upowK w (mask w) u ((3 - k) % 3) p) := by
     rw [← e1]
-    exact Orb.unpack_get l1
+    exact SporSch.unpack_getT l1
   refine ⟨?_, l3⟩
   show upowK w (mask w) u k (pg w (mask w) y (upowK w (mask w) u ((3 - k) % 3) p)) =
     upow (unpack n w u) k ((unpack n w y)[upow (unpack n w u) ((3 - k) % 3) p]!)
@@ -204,7 +205,7 @@ private theorem selfWit_eq {n w y : ℕ} (hw : szOK n w = true) (hy : permB n w 
   rw [Orb.bAnd_eq, witT_eq, Orb.blt_dec]
   by_cases hp : p < n
   · rw [periodK_eq hp (fun q hq => (pp_of_permB hw hy).2.1 q hq)
-      (fun q hq => (Orb.unpack_get hq).symm) fuel]
+      (fun q hq => (SporSch.unpack_getT hq).symm) fuel]
     rw [Bool.and_assoc]
   · simp [hp]
 
@@ -218,15 +219,6 @@ private theorem pairWit_eq {n w u y : ℕ} (hw : szOK n w = true) (hu : permB n 
       (fun q hq => (wordK_eq hw hu hy wc hq).1) fuel]
     rw [Bool.and_assoc]
   · simp [hp]
-
-private theorem uFlag_eq {n w X u : ℕ} (hw : szOK n w = true) (hX : permB n w X = true)
-    (hu : permB n w u = true) :
-    uFlag n (unpack n w X) (unpack n w u) = uFlagK n w X (pw n w X 2) u := by
-  unfold uFlag uFlagK
-  rw [eqA_id hw hu, powEq_id hw hu 3, eqA_unpack' hw hu hX, pow_unpack' hw hX 2,
-    eqA_unpack' hw hu (permB_ppow hw hX 2)]
-  simp only [Orb.bAnd_eq, Bool.and_assoc]
-  rfl
 
 private theorem yFlag_eq {n w y : ℕ} (hw : szOK n w = true) (hy : permB n w y = true)
     (fuel p : ℕ) : yFlag n fuel (unpack n w y) p = yFlagK n w fuel y p := by

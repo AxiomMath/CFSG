@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154R1110SecA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23Sylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD3Five
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -76,7 +77,7 @@ private theorem s16h_exists_conj_le {p : ℕ} (hp : p.Prime) {K H B : Subgroup G
 
 private theorem s16h_gamma_conj_le {p : ℕ} (hp : p.Prime) {B M : Subgroup G} {x : G}
     (hx : x ∈ M) (hΓ : rankThreeGamma 1 p B ≤ M) : rankThreeGamma 1 p (conjSubgroup B x) ≤ M := by
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall fun Q hQ hrank => ?_
+  refine UniqueFourCatalog.glbCore_le_of fun Q hQ hrank => ?_
   have hQB : conjSubgroup Q x⁻¹ ≤ B := by
     intro y hy
     rw [mem_conjSubgroup_iff] at hy
@@ -90,7 +91,7 @@ private theorem s16h_gamma_conj_le {p : ℕ} (hp : p.Prime) {B M : Subgroup G} {
       (MulAut.conj (x⁻¹)⁻¹).toMonoidHom (MulAut.conj (x⁻¹)⁻¹).injective Q
     exact hrank.trans h
   have hNQ' : Subgroup.normalizer (conjSubgroup Q x⁻¹ : Set G) ≤ M :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hQB hrank').trans hΓ
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQB hrank').trans hΓ
   have key : ∀ n : G, n ∈ Subgroup.normalizer (Q : Set G) →
       x * n * x⁻¹ ∈ Subgroup.normalizer (conjSubgroup Q x⁻¹ : Set G) := by
     intro n hn
@@ -174,7 +175,7 @@ theorem r1110Second_holds (D : Data G) (hx : DataExt D) (hSg : UC6S846.SigmaStd 
     have hq3 : 3 ≤ q := by have := hqpr.two_le; omega
     obtain ⟨E, hEM, hEea, hEcard⟩ :=
       c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hqpr (by
-        rw [UC6.groupPRank_eq_pRank]
+        rw [UniqueFourCatalog.groupPRank_eq_pRank]
         exact hx.three_le q hq)
     let S : Set G := {x | x ∈ V₀ ∧ x ≠ 1}
     have hSfin : S.Finite := Set.toFinite S

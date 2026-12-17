@@ -50,13 +50,13 @@ public theorem secondCase_a7_U_not_le_M
     exact hSMcent
   have hSleH : (c.S : Subgroup G) ≤ c.H :=
     centralizerSetup_S_le_H c
-  have hUnormH : IsNormalIn c.U c.H := centralizerSetup_U_isNormalIn_H c
+  have hUnormH : IsNormalIn c.U c.H := U_isNormalIn_H c
   have hUleH : c.U ≤ c.H := hUnormH.1
   have hTnormU : T ≤ Subgroup.normalizer (c.U : Set G) :=
-    hTleH.trans (le_normalizer_of_isNormalIn hUnormH)
+    hTleH.trans (le_normalizer_of_isNormalIn_local hUnormH)
   have hSnormU : (c.S : Subgroup G) ≤
       Subgroup.normalizer (c.U : Set G) :=
-    hSleH.trans (le_normalizer_of_isNormalIn hUnormH)
+    hSleH.trans (le_normalizer_of_isNormalIn_local hUnormH)
   have hUp : IsPGroup 3 c.U :=
     secondCase_a7_U_isPGroup_three hmin c w d hA7 hmodel
   have hTp : IsPGroup 2 T := SM.isPGroup.map w.M.subtype

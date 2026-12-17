@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146SwapB
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2aF
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case1B
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case1D
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -28,7 +30,7 @@ theorem case1_core_shape {T M H K : Subgroup G}
   have hT2 : IsPGroup 2 ↥T := hmin.isSylow.2.1
   have hTH : T ≤ H := hmin.isSylow.1
   have hTM : T ≤ H ⊓ M := hmin.le
-  have hK' : cjSub t K ∈ cComp H := cjSub_mem_cComp_of_mem hK (hTH ht)
+  have hK' : cjSub t K ∈ cComp H := E2.cjSub_mem_cComp hK (hTH ht)
   have hΩ := oTwoUpper_eq_sup hK hT2 hHK ht horb
   have hsyl := isSylowTwoOf_inf_cComp hmin.isSylow hK hHK
   have hsyl' : IsSylowTwoOf (T ⊓ cjSub t K) (cjSub t K) :=
@@ -37,7 +39,7 @@ theorem case1_core_shape {T M H K : Subgroup G}
   have hbor1 : ∀ x ∈ K, x ∈ H ⊓ M →
       x ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := fun x hx hxM =>
     (hbor.le ⟨hx, hxM⟩).2
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hC : K ⊓ cjSub t K ≤ T :=
     (inf_cjSub_le_pCoreOf hmin hK hHK hker ht hne horb).trans hQT
   have hKK' : K ≤ Subgroup.normalizer (cjSub t K : Set G) := le_normalizer_of_mem_cComp hK' hK

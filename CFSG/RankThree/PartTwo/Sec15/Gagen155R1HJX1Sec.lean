@@ -83,7 +83,7 @@ theorem noSimpleSec_of_eq_sup_theta {p : ℕ} {X Y : Subgroup G}
     (solvable_prime_complement_core_characterization Nat.prime_three).1
   have hYX : Y ≤ X := by rw [hXY]; exact le_sup_left
   have h := noSimpleSec_sup_of_le_normalizer
-    (hYX.trans (CFSG.ABGLocalTools.le_normalizer_map_subtype X θ))
+    (hYX.trans (le_normalizer_map_subtype' X θ))
     (NoSimpleSec.of_mulEquiv (θ.equivMapOfInjective _ X.subtype_injective).symm
       (NoSimpleSec.of_isSolvable p)) hY
   rw [hXY, sup_comm]

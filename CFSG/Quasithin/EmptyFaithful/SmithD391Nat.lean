@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Mult
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Q
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_mulEquiv_of_sumNatDual {n : ℕ} (hSND : SumNatDual Lb ⊤ n) :
     Nonempty (↥(StatedSL n (ZMod 2)) ≃* ↥Lb) := by
   obtain ⟨-, π, U₁, U₂, -, hR₁, -⟩ := hSND
   exact ⟨MulEquiv.ofBijective π
-    ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hR₁, hR₁.1⟩⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR₁, hR₁.1⟩⟩
 
 end Abstract
 
@@ -47,7 +48,7 @@ theorem eq_one_of_mem_center_of_equiv {G : Type} [Group G] {L : Subgroup G} {n :
     (hn : 0 < n) (e : ↥(StatedSL n (ZMod 2)) ≃* ↥L) {g : G} (hg : g ∈ L)
     (hc : ∀ l ∈ L, g * l = l * g) : g = 1 := by
   have hZ : Subgroup.center ↥L = ⊥ :=
-    AL2.center_eq_bot_of_mulEquiv e (center_statedSL_two_eq_bot hn)
+    center_eq_bot_congr e (center_statedSL_two_eq_bot hn)
   have hmem : (⟨g, hg⟩ : ↥L) ∈ Subgroup.center ↥L := by
     rw [Subgroup.mem_center_iff]
     intro l

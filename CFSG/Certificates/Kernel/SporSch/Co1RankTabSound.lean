@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.SporSch.Co1RankAsmSound
 public import CFSG.Certificates.Kernel.Co1Three.TermSound
 public import Certificates.Data.Kernel.SporSch.Co1RankBnd
 public import CFSG.Certificates.Kernel.SporSch.Co1RankRCSound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_8
+import CFSG.Shared.Mathlib.Data.Rat.Cast.Order
 
 public section
 
@@ -52,13 +56,13 @@ theorem matK_walkM (G : List ℕ) : ∀ n w acc, matK (Nat.rec (motive := fun _ 
   | 0, _, acc => by simp [wordP]
   | n + 1, w, acc => by
     change matK (strictN (Nat.land w 15) _) = _
-    rw [strictN_eq, land15, wordP]
+    rw [Ord.strictN_eqO, land15, wordP]
     by_cases hw : w % 16 = 0
     · rw [ite_eq_left hw, hw, mul_one]
       rfl
-    · rw [ite_eq_right hw, beq_false hw]
+    · rw [ite_eq_right hw, beq_ne hw]
       change matK (strictN _ _) = _
-      rw [strictN_eq, matK_walkM G n, matK_mulWK, shr4, mul_assoc]
+      rw [Ord.strictN_eqO, matK_walkM G n, matK_mulWK, Certificates.TwDce.Words.shr4, mul_assoc]
       rfl
 
 theorem matK_walkM' (G : List ℕ) (w acc : ℕ) :
@@ -76,7 +80,7 @@ theorem matK_qOf (D : Co1RankTab.Dat) (v : ℕ) : ∀ n, matK (Nat.rec (motive :
     cases bitB v n
     · exact matK_qOf D v n
     · change matK (strictN _ _) = _
-      rw [strictN_eq, matK_mulWK, matK_qOf D v n]
+      rw [Ord.strictN_eqO, matK_mulWK, matK_qOf D v n]
       rfl
 
 theorem matK_qOf' (D : Co1RankTab.Dat) (v : ℕ) :
@@ -117,7 +121,7 @@ theorem stepC_lo_lt (D : Co1RankTab.Dat) (x g : ℕ) :
 theorem stepC_eq (D : Co1RankTab.Dat) (x g : ℕ) : stepC D x g =
     Nat.land (relK D (x >>> D.d) g) 127 * 2 ^ D.d +
       Nat.xor (Nat.land x (mask D.d)) (Nat.shiftRight (relK D (x >>> D.d) g) 7) := by
-  rw [stepC, strictN_eq]
+  rw [stepC, Ord.strictN_eqO]
   change (Nat.land (relK D (x >>> D.d) g) 127 <<< D.d) |||
     Nat.xor (Nat.land x (mask D.d)) (Nat.shiftRight (relK D (x >>> D.d) g) 7) = _
   rw [← Nat.shiftLeft_add_eq_or_of_lt (stepC_lo_lt D x g), Nat.shiftLeft_eq]
@@ -162,18 +166,18 @@ theorem el_walkC {D : Co1RankTab.Dat} {b w gg : ℕ → G}
   | n + 1, wd, x, hx, hw => by
     rw [wordOKn] at hw
     change strictN (Nat.land wd 15) _ < _ ∧ el D.d b w (strictN (Nat.land wd 15) _) = _
-    rw [strictN_eq, land15, wordP]
+    rw [Ord.strictN_eqO, land15, wordP]
     by_cases h0 : wd % 16 = 0
     · rw [ite_eq_left h0, h0, mul_one]
       exact ⟨hx, rfl⟩
     · rw [ite_eq_right h0] at hw ⊢
-      rw [beq_false h0]
+      rw [beq_ne h0]
       obtain ⟨hl, hw⟩ := Bool.and_eq_true_iff.1 hw
       have := of_decide_eq_true hl
       obtain ⟨h1, h2⟩ := el_stepC hc hsq hrel (g := wd % 16 - 1) hx (by omega)
       change strictN (stepC D x (wd % 16 - 1)) _ < _ ∧
         el D.d b w (strictN (stepC D x (wd % 16 - 1)) _) = _
-      rw [strictN_eq, shr4]
+      rw [Ord.strictN_eqO, Certificates.TwDce.Words.shr4]
       obtain ⟨h3, h4⟩ := el_walkC hc hsq hrel n (wd / 16) _ h1 hw
       refine ⟨h3, ?_⟩
       rw [h4]
@@ -214,10 +218,6 @@ theorem cocycle_of_walks {D : Co1RankTab.Dat} {b w gg : ℕ → G}
 
 end Walk
 
-theorem bAnd_rk {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem recAnd_rk {f : ℕ → Bool → Bool} {p : ℕ → Prop} :
     ∀ {m}, Nat.rec (motive := fun _ => Bool) true f m = true →
       (∀ k b, f k b = true → p k ∧ b = true) → ∀ k < m, p k
@@ -235,7 +235,7 @@ theorem allBelow_rk {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true)
       ∀ l < n, Nat.add (Nat.shiftLeft hh 6) l < m → f (Nat.add (Nat.shiftLeft hh 6) l) = true := by
     intro hh n hn l hl hlm
     have e := recAnd_rk (p := fun l => (fun i => bIf(Nat.blt i m, f i, true))
-      (Nat.add (Nat.shiftLeft hh 6) l) = true) hn (fun _ _ hb => bAnd_rk hb) l hl
+      (Nat.add (Nat.shiftLeft hh 6) l) = true) hn (fun _ _ hb => Pf.band_t hb) l hl
     beta_reduce at e
     have hb : Nat.blt (Nat.add (Nat.shiftLeft hh 6) l) m = true := Nat.blt_eq.mpr hlm
     rw [hb] at e
@@ -247,7 +247,7 @@ theorem allBelow_rk {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true)
     omega
   have h1 := recAnd_rk (p := fun hh => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64 = true)
-    h (fun _ _ hb => bAnd_rk hb) (i / 64) (by omega)
+    h (fun _ _ hb => Pf.band_t hb) (i / 64) (by omega)
   have := inner _ 64 h1 (i % 64) (Nat.mod_lt _ (by norm_num)) (by rw [e]; exact him)
   rwa [e] at this
 
@@ -266,43 +266,43 @@ theorem chkM_sound {D : Co1RankTab.Dat} (h : chkM D = true) :
       rankRC 24 24 (Nat.xor (eltM D (Nat.lor (Nat.shiftLeft j D.d) v)) oneK) = 8) := by
   unfold chkM at h
   generalize hN : (128 : ℕ) = N at h
-  obtain ⟨h1, h⟩ := bAnd_rk h
-  obtain ⟨h2, h⟩ := bAnd_rk h
-  obtain ⟨h3, h⟩ := bAnd_rk h
-  obtain ⟨h4, h⟩ := bAnd_rk h
-  obtain ⟨h5, h6⟩ := bAnd_rk h
+  obtain ⟨h1, h⟩ := Pf.band_t h
+  obtain ⟨h2, h⟩ := Pf.band_t h
+  obtain ⟨h3, h⟩ := Pf.band_t h
+  obtain ⟨h4, h⟩ := Pf.band_t h
+  obtain ⟨h5, h6⟩ := Pf.band_t h
   have hL1 := recAnd_rk (p := fun s => (∀ t < D.d, mulWK (getM D.BS s) (getM D.BS t) =
       mulWK (getM D.BS t) (getM D.BS s)) ∧ mulWK (getM D.BS s) (getM D.BS s) = oneK) h1
     (fun s b hb => by
-      obtain ⟨a1, a2⟩ := bAnd_rk hb
-      obtain ⟨a3, a4⟩ := bAnd_rk a2
+      obtain ⟨a1, a2⟩ := Pf.band_t hb
+      obtain ⟨a3, a4⟩ := Pf.band_t a2
       refine ⟨⟨recAnd_rk (p := fun t => mulWK (getM D.BS s) (getM D.BS t) =
           mulWK (getM D.BS t) (getM D.BS s)) a1 (fun t b' hb' => by
-            rw [strictB_eq', strictB_eq'] at hb'
-            obtain ⟨c1, c2⟩ := bAnd_rk hb'
+            rw [strictB_ck, strictB_ck] at hb'
+            obtain ⟨c1, c2⟩ := Pf.band_t hb'
             exact ⟨Nat.eq_of_beq_eq_true c1, c2⟩), Nat.eq_of_beq_eq_true a3⟩, a4⟩)
   have hL2 := recAnd_rk (p := fun i => getM D.WL i = walkM D.G (getL D.CW i) oneK) h3
     (fun i b hb => by
-      obtain ⟨c1, c2⟩ := bAnd_rk hb
+      obtain ⟨c1, c2⟩ := Pf.band_t hb
       exact ⟨Nat.eq_of_beq_eq_true c1, c2⟩)
   have hL3 := recAnd_rk (p := fun j => (∀ g < D.nG, mulWK (getM D.WL j) (getM D.G g) =
       mulWK (qOf D (Nat.shiftRight (relK D j g) 7)) (getM D.WL (Nat.land (relK D j g) 127))) ∧
       (∀ s < D.d, mulWK (getM D.WL j) (getM D.BS s) =
         mulWK (qOf D (phi D.d D.PHt j (Nat.shiftLeft 1 s))) (getM D.WL j))) h4
     (fun j b hb => by
-      rw [strictB_eq'] at hb
-      obtain ⟨a1, a2⟩ := bAnd_rk hb
-      obtain ⟨a3, a4⟩ := bAnd_rk a2
+      rw [strictB_ck] at hb
+      obtain ⟨a1, a2⟩ := Pf.band_t hb
+      obtain ⟨a3, a4⟩ := Pf.band_t a2
       refine ⟨⟨recAnd_rk (p := fun g => mulWK (getM D.WL j) (getM D.G g) =
           mulWK (qOf D (Nat.shiftRight (relK D j g) 7)) (getM D.WL (Nat.land (relK D j g) 127)))
           a1 (fun g b' hb' => by
-            rw [strictB_eq'] at hb'
-            obtain ⟨c1, c2⟩ := bAnd_rk hb'
+            rw [strictB_ck] at hb'
+            obtain ⟨c1, c2⟩ := Pf.band_t hb'
             exact ⟨Nat.eq_of_beq_eq_true c1, c2⟩),
         recAnd_rk (p := fun s => mulWK (getM D.WL j) (getM D.BS s) =
           mulWK (qOf D (phi D.d D.PHt j (Nat.shiftLeft 1 s))) (getM D.WL j))
           a3 (fun s b' hb' => by
-            obtain ⟨c1, c2⟩ := bAnd_rk hb'
+            obtain ⟨c1, c2⟩ := Pf.band_t hb'
             exact ⟨Nat.eq_of_beq_eq_true c1, c2⟩)⟩, a4⟩)
   have hm : Nat.shiftLeft 1 D.d ≤ 64 * Nat.shiftLeft 1 (Nat.sub D.d 6) := by
     change 1 <<< D.d ≤ 64 * (1 <<< (D.d - 6))
@@ -314,8 +314,8 @@ theorem chkM_sound {D : Co1RankTab.Dat} (h : chkM D = true) :
       fld(getL (Co1RankCand.getLL D.T2A (Nat.shiftRight j 3)) (Nat.land j 7), v, 1) = 1 →
       rankRC 24 24 (Nat.xor (eltM D (Nat.lor (Nat.shiftLeft j D.d) v)) oneK) = 8) h6
     (fun j b hb => by
-      rw [strictB_eq'] at hb
-      obtain ⟨a1, a2⟩ := bAnd_rk hb
+      rw [strictB_ck] at hb
+      obtain ⟨a1, a2⟩ := Pf.band_t hb
       refine ⟨fun v hv hbit => ?_, a2⟩
       have hv' : v < Nat.shiftLeft 1 D.d := by
         change v < 1 <<< D.d
@@ -339,8 +339,8 @@ theorem chkT_sound {D : Co1RankTab.Dat} (h : chkT D = true) :
       Nat.lor (Nat.shiftLeft (kt D.Kt i j) D.d) (nc D.d D.NCt i j)) ∧
     (∀ i < 128, ∀ j < 128, i < j → phRow D i ≠ phRow D j) := by
   unfold chkT at h
-  obtain ⟨h0, h⟩ := bAnd_rk h
-  obtain ⟨h1, h2⟩ := bAnd_rk h
+  obtain ⟨h0, h⟩ := Pf.band_t h
+  obtain ⟨h1, h2⟩ := Pf.band_t h
   have hij : ∀ i < 128, ∀ j < 128, 128 * i + j < 16384 ∧
       Nat.shiftRight (128 * i + j) 7 = i ∧ Nat.land (128 * i + j) 127 = j := by
     intro i hi j hj
@@ -355,13 +355,13 @@ theorem chkT_sound {D : Co1RankTab.Dat} (h : chkT D = true) :
   · obtain ⟨hp, e1, e2⟩ := hij i hi j hj
     have e := allBelow_rk h1 (by norm_num) _ hp
     beta_reduce at e
-    rw [strictB_eq', strictB_eq', e1, e2] at e
+    rw [strictB_ck, strictB_ck, e1, e2] at e
     exact Nat.eq_of_beq_eq_true e
   · obtain ⟨hp, e1, e2⟩ := hij i hi j hj
     have e := allBelow_rk h2 (by norm_num) _ hp
     beta_reduce at e
     have hb : Nat.blt i j = true := Nat.blt_eq.mpr hlt
-    rw [strictB_eq', strictB_eq', e1, e2, hr, Nat.beq_refl, hb] at e
+    rw [strictB_ck, strictB_ck, e1, e2, hr, Nat.beq_refl, hb] at e
     exact absurd e Bool.false_ne_true
 
 @[expose] def vecRk (d x : ℕ) : Fin d → ZMod 2 := fun j => if x.testBit j then 1 else 0
@@ -399,7 +399,7 @@ theorem foldr_xor_append (g : ℕ × ℕ → ℕ) (L1 L2 : List (ℕ × ℕ)) :
 
 theorem nK_lt (D : Co1RankTab.Dat) (k : ℕ) : nK D k < 2 ^ D.d := by
   have hm : mask (Nat.add 7 D.d) < 2 ^ (7 + D.d) := by
-    rw [Co1RankRC.mask_eq]
+    rw [mask_eq]
     exact Nat.sub_lt (Nat.two_pow_pos _) Nat.one_pos
   have hf := Nat.and_lt_two_pow (Nat.shiftRight D.REL (Nat.mul (Nat.add 7 D.d) k)) hm
   change Nat.land _ _ >>> 7 < _
@@ -429,8 +429,6 @@ theorem relN_bit (D : Co1RankTab.Dat) (t j : ℕ) (hj : j < D.d) : ∀ m,
       have hb : (nK D m).testBit (D.d * t + j - D.d * m) = false := Nat.testBit_lt_two_pow
         (lt_of_lt_of_le (nK_lt D m) (Nat.pow_le_pow_right (by norm_num) (by omega)))
       simp [hb, show ¬ t < m by omega, show ¬ t < m + 1 by omega]
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem span_of_rk {D : Co1RankTab.Dat}
     (h : Co1RankRC.rk (Nat.mul 128 D.nG) D.d (relN D (Nat.mul 128 D.nG)) = D.d) :
@@ -498,15 +496,15 @@ theorem tabOK_sound {D : Co1RankTab.Dat} (h : tabOK D = true) :
     ∀ v < 2 ^ D.d, ∃ L : List (ℕ × ℕ), (∀ p ∈ L, p.1 < 128 ∧ p.2 < D.nG) ∧
       v = L.foldr (fun p acc => Nat.xor (Nat.shiftRight (relK D p.1 p.2) 7) acc) 0 := by
   unfold tabOK at h
-  obtain ⟨h1, h2⟩ := bAnd_rk h
+  obtain ⟨h1, h2⟩ := Pf.band_t h
   refine ⟨?_, ?_⟩
   · generalize hN : (128 : ℕ) = N at h1
     have := recAnd_rk (p := fun i => wordOKn D.nG 8 (getL D.CW i) = true) h1 (fun i b hb => by
-      obtain ⟨c1, c2⟩ := bAnd_rk hb
+      obtain ⟨c1, c2⟩ := Pf.band_t hb
       exact ⟨by rw [← wordOK_eq]; exact c1, c2⟩)
     subst hN
     exact this
-  rw [strictB_eq'] at h2
+  rw [strictB_ck] at h2
   have hrk := Nat.eq_of_beq_eq_true h2
   rw [Co1RankRC.rankRC_eq] at hrk
   exact span_of_rk hrk

@@ -97,7 +97,7 @@ theorem jstdModulo_lf [Finite G] {Lp Li : Subgroup (CQ M)} (hLp : ⁅Lp, Lp⁆ =
       θ.symm.toMonoidHom = (P.subgroupOf Y₁).map
         (QuotientGroup.mk' ((centralizer (L : Set G)).subgroupOf Y₁)) := by
     rw [← E]
-    exact CFSG.LocalCores.map_map_symm θ _
+    exact LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv θ _
   rwa [h3] at h2
 
 end CFSG.EvenSporadicStandard.Induction.Junction

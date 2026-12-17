@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA15Excl
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,10 +18,6 @@ variable {G : Type} [Group G]
 theorem injective_of_ker_eq_bot_subgroupOf {U : Subgroup G} {M : Type*} [Group M]
     {β : ↥U →* M} (h : β.ker = (⊥ : Subgroup G).subgroupOf U) : Function.Injective β := by
   rw [← MonoidHom.ker_eq_bot_iff, h, Subgroup.bot_subgroupOf]
-
-theorem le_normalizer_centerOf {L X : Subgroup G} (hX : L ≤ Subgroup.normalizer (X : Set G)) :
-    L ≤ Subgroup.normalizer (centerOf X : Set G) := fun _ hl =>
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hX hl, mem_normalizer_centralizer (hX hl)⟩
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G}
 

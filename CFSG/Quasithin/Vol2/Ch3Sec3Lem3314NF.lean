@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3314B
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFSite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem stmt3_3_14_of_b_on
     have hne : L ⊔ T ≠ ⊥ := fun hb => h.toSetup331.T_ne_bot (le_bot_iff.mp (hb ▸ le_sup_right))
     apply h.not_le_normalizer h38 h39 hne le_rfl Subgroup.le_normalizer
     rw [← hsup]
-    exact fun d hd => mem_normalizer_sup (hD₁ hd) (hD₂ hd)
+    exact fun d hd => mem_normalizer_sup_of_mem (hD₁ hd) (hD₂ hd)
   have hMp := Hyp331.mPlus_eq_of_le hTL
   refine ⟨hMp, ?_⟩
   rw [h.toSetup331.eq_normalizer h38 h39, hMp]

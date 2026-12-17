@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNotLongRootBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLongRoot
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvection
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointSchreier
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,17 +37,12 @@ theorem rootPairSub_le_orthDerived [Finite K] (hQ : (polarBilin Q).Nondegenerate
     Subgroup (matrixProjectiveDerived Q) :=
   ((rootPairSub Q u u').subgroupOf (orthDerived Q)).map (projHom Q)
 
-theorem commutator_subgroupOf_eq {G : Type*} [Group G] {A B : Subgroup G} (hAB : A ≤ B)
-    (hA : ⁅A, A⁆ = A) : ⁅A.subgroupOf B, A.subgroupOf B⁆ = A.subgroupOf B := by
-  apply Subgroup.map_injective B.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAB, hA]
-
 theorem commutator_rootPairBar [Finite K] (hQ : (polarBilin Q).Nondegenerate)
     {P₁ P₂ P₃ : HypPair Q} (h₁₂ : P₁.Orth P₂) (h₁₃ : P₁.Orth P₃) (h₂₃ : P₂.Orth P₃) {l : K}
     (hl0 : l ≠ 0) (hl1 : l * l ≠ 1) :
     ⁅rootPairBar Q P₁.e P₂.e, rootPairBar Q P₁.e P₂.e⁆ = rootPairBar Q P₁.e P₂.e := by
   have hT := exists_totallySingular_of_hypPairs h₁₂ h₁₃ h₂₃
-  rw [rootPairBar, ← Subgroup.map_commutator, commutator_subgroupOf_eq
+  rw [rootPairBar, ← Subgroup.map_commutator, perfect_subgroupOf
     (rootPairSub_le_orthDerived hQ hT _ _) (commutator_rootPairSub h₁₂ h₁₃ h₂₃ hl0 hl1)]
 
 @[expose] noncomputable def rootPairElt [Finite K] (hQ : (polarBilin Q).Nondegenerate)
@@ -93,7 +90,7 @@ variable {K : Type*} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticFo
 
 theorem exists_ne_zero_mul_self_ne_one (hq : 4 ≤ Nat.card K) : ∃ l : K, l ≠ 0 ∧ l * l ≠ 1 := by
   obtain ⟨c₀, hc₀⟩ := exists_units_ne_one (K := K) (by omega)
-  exact ⟨c₀, c₀.ne_zero, fun h => units_val_ne_one hc₀ (eq_one_of_mul_self_eq_one h)⟩
+  exact ⟨c₀, c₀.ne_zero, fun h => val_ne_one hc₀ (eq_one_of_mul_self_eq_one h)⟩
 
 theorem exists_perfect_le_centralizer_of_isLongRoot (hQ : (polarBilin Q).Nondegenerate)
     {P₁ P₂ P₃ : HypPair Q} (h₁₂ : P₁.Orth P₂) (h₁₃ : P₁.Orth P₃) (h₂₃ : P₂.Orth P₃)

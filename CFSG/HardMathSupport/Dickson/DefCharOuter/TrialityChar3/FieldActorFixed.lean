@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutG2
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -22,14 +23,6 @@ private theorem charP_of_card_eq_cube (ℓ f : ℕ) (hℓ : ℓ.Prime) (K : Type
     · exact h
   have hK3 : Nat.card K = ℓ ^ (3 * f) := by rw [hK, ← pow_mul, mul_comm]
   exact CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hℓ (by omega) hK3
-
-private theorem exists_noncomm_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hnc : ∃ a b : H, a * b ≠ b * a) : ∃ a b : G, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hnc
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have h' := congrArg e h
-  simp only [map_mul, MulEquiv.apply_symm_apply] at h'
-  exact h'
 
 section FieldActor
 
@@ -69,7 +62,7 @@ theorem nonabelian_fixSubgroup_fieldActor_D4 (ℓ f : ℕ) (hℓ : ℓ.Prime) (h
   have := charP_of_card_eq_cube ℓ f hℓ K hK
   obtain ⟨-, hnc⟩ := d4_trialityFieldImage_self_simple hℓ2 σ
   simp only [not_forall] at hnc
-  exact exists_noncomm_of_mulEquiv (fixSubgroupFieldActorEquiv K σ (ringEquiv_cube_apply_eq hK hσ))
+  exact nonabelian_of_mulEquiv (fixSubgroupFieldActorEquiv K σ (ringEquiv_cube_apply_eq hK hσ))
     hnc
 
 end FieldActor

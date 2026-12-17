@@ -11,10 +11,6 @@ open CFSG CFSG.Assembly
 
 variable {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
 
-private theorem commutator_top {G : Type} [Group G] {J : Subgroup G} (hJ : ⁅J, J⁆ = J) :
-    commutator ↥J = ⊤ :=
-  Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hJ)
-
 private theorem map_perfect {J : Subgroup L'} (hJ : ⁅J, J⁆ = J) :
     ⁅J.map ψ, J.map ψ⁆ = J.map ψ := by
   rw [← Subgroup.map_commutator, hJ]
@@ -69,9 +65,9 @@ theorem largeEvenMarking_map_iff (hker : ψ.ker ≤ Subgroup.center L') {J : Sub
     (hJ : ⁅J, J⁆ = J) (Q : LargeEvenLabel → Prop) :
     LargeEvenMarking ↥J (fun lab _ _ _ _ _ => Q lab) ↔
       LargeEvenMarking ↥(J.map ψ) (fun lab _ _ _ _ _ => Q lab) :=
-  ⟨largeEvenMarking_centerQuot (centerQuotMap hker hJ).symm (commutator_top (map_perfect hJ))
+  ⟨largeEvenMarking_centerQuot (centerQuotMap hker hJ).symm (commutator_top_of_perfect (map_perfect hJ))
       fun _ _ _ _ _ _ h => h,
-    largeEvenMarking_centerQuot (centerQuotMap hker hJ) (commutator_top hJ)
+    largeEvenMarking_centerQuot (centerQuotMap hker hJ) (commutator_top_of_perfect hJ)
       fun _ _ _ _ _ _ h => h⟩
 
 theorem largeEvenInduces_map_iff (hker : ψ.ker ≤ Subgroup.center L') {a : MulAut L'}
@@ -102,13 +98,13 @@ theorem ggOutsideInndiag_map_iff (hker : ψ.ker ≤ Subgroup.center L') {a : Mul
   have hN := mapsTo_map_iff hker hφ hJ
   constructor
   · rintro ⟨ha, hall⟩
-    refine ⟨hN.1 ha, ggMarkingAll_centerQuot (centerQuotMap hker hJ) (commutator_top hJ)
+    refine ⟨hN.1 ha, ggMarkingAll_centerQuot (centerQuotMap hker hJ) (commutator_top_of_perfect hJ)
       (fun _ _ _ _ _ θ hQ ⟨φ', hφ', hind⟩ => hQ ⟨φ', hφ', ?_⟩) hall⟩
     exact (largeEvenInduces_map_iff hker hφ hJ ha θ φ').2 hind
   · rintro ⟨hb, hall⟩
     have ha := hN.2 hb
     refine ⟨ha, ggMarkingAll_centerQuot (centerQuotMap hker hJ).symm
-      (commutator_top (map_perfect hJ))
+      (commutator_top_of_perfect (map_perfect hJ))
       (fun _ _ _ _ _ θ hQ ⟨φ', hφ', hind⟩ => hQ ⟨φ', hφ', ?_⟩) hall⟩
     refine (largeEvenInduces_map_iff hker hφ hJ ha _ φ').1 ?_
     rwa [show (centerQuotMap hker hJ).trans ((centerQuotMap hker hJ).symm.trans θ) = θ from

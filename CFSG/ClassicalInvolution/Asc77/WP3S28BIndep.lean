@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3S28BBoot
 public import CFSG.ClassicalInvolution.Asc77.WP3S28BComm
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 
 public section
@@ -29,7 +31,7 @@ theorem card_closure_pair_eq_four [Finite G] {a b : G} (ha : a * a = 1) (hb : b 
   · have hsub : (Subgroup.closure ({a, b} : Set G) : Set G) ⊆ ({1, a, b, a * b} : Finset G) := by
       intro x hx
       simpa only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-        Set.mem_singleton_iff] using ChainFrame.mem_closure_four ha hb hab hx
+        Set.mem_singleton_iff] using mem_closure_pair_of_comm ha hb hab hx
     calc Nat.card (Subgroup.closure ({a, b} : Set G))
         = Nat.card ((Subgroup.closure ({a, b} : Set G) : Set G)) := rfl
       _ ≤ Nat.card (({1, a, b, a * b} : Finset G) : Set G) :=
@@ -68,25 +70,10 @@ theorem card_closure_pair_eq_four [Finite G] {a b : G} (ha : a * a = 1) (hb : b 
       rcases key1 b hb' with h | h
       · exact hb1 h
       · exact hba h
-    have c1 := ChainFrame.two_mul_card_le_of_lt h1
-    have c2 := ChainFrame.two_mul_card_le_of_lt h2
+    have c1 := card_ge_of_lt h1
+    have c2 := card_ge_of_lt h2
     have hbot : Nat.card (⊥ : Subgroup G) = 1 := Subgroup.card_bot
     omega
-
-theorem isElemAbelian_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : IsElemAbelian 2 (Subgroup.closure ({a, b} : Set G)) := by
-  refine Theorem5.isElemAbelian_closure_of_commuting_involutions ?_ ?_
-  · rintro s (rfl | hs)
-    · exact ha
-    · rw [Set.mem_singleton_iff.mp hs]
-      exact hb
-  · rintro s (rfl | hs) t (rfl | ht)
-    · rfl
-    · rw [Set.mem_singleton_iff.mp ht]
-      exact hab
-    · rw [Set.mem_singleton_iff.mp hs]
-      exact hab.symm
-    · rw [Set.mem_singleton_iff.mp hs, Set.mem_singleton_iff.mp ht]
 
 end Pair
 

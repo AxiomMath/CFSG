@@ -130,7 +130,7 @@ theorem chainFrame_conj (hs : ChainFrameSetting p f Ω K J K' z t z') {n : ℕ}
       · exact ⟨t, Or.inr (Or.inl rfl), by simpa using hzt⟩
       · exact ⟨z', Or.inr (Or.inr rfl), rfl⟩
   exact ⟨C, g₀⁻¹, g₀⁻¹ * z * g₀⁻¹⁻¹, g₀⁻¹ * z' * g₀⁻¹⁻¹, conjSub g₀⁻¹ K, hr₁,
-    ⟨rfl, hzt, rfl, rfl, rfl, isElemAbelian_conjSub hB g₀⁻¹, hB8, hcl, ha1, haz, hb1, hbz, hba1,
+    ⟨rfl, hzt, rfl, rfl, rfl, BootRank3.isElemAbelian_two_conjSub hB g₀⁻¹, hB8, hcl, ha1, haz, hb1, hbz, hba1,
       hbaz, hmemM, hKcl.conj g₀⁻¹, haK, hbM⟩⟩
 
 end Conj

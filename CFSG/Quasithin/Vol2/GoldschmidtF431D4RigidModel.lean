@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4RigidComp
 public import CFSG.Quasithin.EmptyFaithful.S1421QA18Rig
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4F424
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public noncomputable section
 
@@ -15,9 +16,9 @@ open CFSG.LargeExtraspecial.S63 CFSG.Quasithin CFSG.D4Hex CFSG.Quasithin.RankTwo
 theorem amalgamRigid_d4 (hD : IsSimpleGroup D) : S1421QA18.AmalgamRigid d4H d4N := by
   refine ⟨d4H_sup_d4N, fun a₁ a₂ hag => ?_⟩
   obtain ⟨β, hβ1, hβ2, hβf⟩ := exists_d4_completion a₁ a₂ hag
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   have hle : Nat.card D ≤ Nat.card d4Setting.Yb := by
-    rw [card_d4Setting_Yb, card_trialityGroup8]
+    rw [card_d4Setting_Yb, CertificateChecks.KernelD4.card8078]
   have hs : β.IsSmall d4Setting.m :=
     isSmall_of_card_le d4Setting rfl d4_titsModel d4_hpoly β hβf hle
   obtain ⟨θ, hθ1, hθ2⟩ := f48_equiv_small d4Setting (k := 4) rfl d4_titsModel d4_hpoly

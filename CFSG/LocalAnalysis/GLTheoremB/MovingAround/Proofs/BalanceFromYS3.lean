@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltWeakBalance
 public import CFSG.HardMathSupport.Solomon.Coordinator.WeakHolds
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceFromYS2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Factors
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -80,7 +84,7 @@ theorem weakLpEps_holds {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Gro
       exact Nat.dvd_of_mod_eq_zero hQ
     by_cases h8 : m + 1 = 3 ∧ Q.p ^ Q.exponent = 8
     · obtain ⟨h3, h8'⟩ := h8
-      obtain ⟨hp2', he3⟩ := CFSG.HardMathSupport.Solomon.Coordinator.w3_pp_eq_eight Q.prime_p h8'
+      obtain ⟨hp2', he3⟩ := prime_pow_eq_eight Q.prime_p h8'
       obtain rfl : m = 2 := by omega
       exact CFSG.HardMathSupport.Solomon.Coordinator.isWeaklyLocallyBalancedAbs_of_mulEquiv e'
         (CFSG.HardMathSupport.Solomon.Coordinator.i1910_weakAbs_of_abs
@@ -123,29 +127,29 @@ theorem fix_of_fix {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {D : Set (Perm α)}
   by_contra hj'
   have hσ'1 : σ' ≠ 1 := fun h => hj' (by rw [h, Perm.one_apply])
   have hcyc : (σ'.cycleOf j).IsCycle := isCycle_cycleOf σ' hj'
-  have hccard : (σ'.cycleOf j).support.card = p := by
+  have hccard : (σ'.cycleOf j).supportFinset.card = p := by
     rw [← hcyc.orderOf]
-    exact AltWeakBalance.orderOf_cycleOf_eq hp (hexp σ' hσ') hj'
-  have hT : τ.support ⊆ Finset.univ.filter (fun i => σ i = i) := by
+    exact orderOf_cycleOf_eq hp (hexp σ' hσ') hj'
+  have hT : τ.supportFinset ⊆ Finset.univ.filter (fun i => σ i = i) := by
     intro y hy
     rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, hτfix σ hσ hσ1 y (Perm.mem_support.1 hy)⟩
-  have hC : (σ'.cycleOf j).support ⊆ Finset.univ.filter (fun i => σ i = i) := by
+    exact ⟨Finset.mem_univ _, hτfix σ hσ hσ1 y (Perm.mem_supportFinset_iff.1 hy)⟩
+  have hC : (σ'.cycleOf j).supportFinset ⊆ Finset.univ.filter (fun i => σ i = i) := by
     intro y hy
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
-    obtain ⟨⟨i, hi⟩, -⟩ := Perm.mem_support_cycleOf_iff.1 hy
+    obtain ⟨⟨i, hi⟩, -⟩ := Perm.mem_supportFinset_cycleOf_iff.1 hy
     rw [← hi]
     have hcm : σ * σ' ^ i = σ' ^ i * σ := (Commute.zpow_right (hcomm σ hσ σ' hσ') i).eq
     rw [← Perm.mul_apply, hcm, Perm.mul_apply, hj]
-  have hdisj : Disjoint τ.support (σ'.cycleOf j).support := by
+  have hdisj : Disjoint τ.supportFinset (σ'.cycleOf j).supportFinset := by
     rw [Finset.disjoint_left]
     intro y hyτ hyc
-    have h1 : σ' y ≠ y := Perm.mem_support.1 (Perm.support_cycleOf_le σ' j hyc)
-    exact h1 (hτfix σ' hσ' hσ'1 y (Perm.mem_support.1 hyτ))
-  have h2 : 2 ≤ τ.support.card := Perm.two_le_card_support_of_ne_one hτ
+    have h1 : σ' y ≠ y := Perm.mem_supportFinset_iff.1 (Perm.supportFinset_cycleOf_le σ' j hyc)
+    exact h1 (hτfix σ' hσ' hσ'1 y (Perm.mem_supportFinset_iff.1 hyτ))
+  have h2 : 2 ≤ τ.supportFinset.card := Perm.two_le_card_supportFinset_of_ne_one hτ
   have h3 : 3 ≤ p := by have := hp.two_le; omega
-  have hle : τ.support.card + (σ'.cycleOf j).support.card ≤
+  have hle : τ.supportFinset.card + (σ'.cycleOf j).supportFinset.card ≤
       (Finset.univ.filter (fun i => σ i = i)).card := by
     rw [← Finset.card_union_of_disjoint hdisj]
     exact Finset.card_le_card (Finset.union_subset hT hC)
@@ -213,7 +217,7 @@ theorem pCoreOf_eq_bot_of_fix (e : S ≃* alternatingGroup (Fin n)) (h5 : 5 ≤ 
       (AltWeakBalance.autPerm e h5 h6).toMonoidHom =
       H.map (AltWeakBalance.autPerm e h5 h6).toMonoidHom ⊓
         Subgroup.centralizer ({AltWeakBalance.autPerm e h5 h6 b} : Set (Perm (Fin n))) :=
-    Inputs123a.map_inf_centralizer _ (AltWeakBalance.autPerm e h5 h6).injective H b
+    map_inf_centralizer_singleton _ (AltWeakBalance.autPerm e h5 h6).injective H b
   rw [← hmap, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (AltWeakBalance.autPerm e h5 h6)] at h0
   exact (Subgroup.map_eq_bot_iff_of_injective _ (AltWeakBalance.autPerm e h5 h6).injective).1 h0
 
@@ -336,7 +340,7 @@ theorem alt_case {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 2 ≤ k) {K : 
   have h8 : 8 ≤ n := by rw [hnm]; nlinarith
   have hodd : Odd (Nat.card (Subgroup.center K)) := by
     have : Fact p.Prime := ⟨hp⟩
-    obtain ⟨a, ha⟩ := (AltFacts2.isPGroup_center_of_core_eq_bot hp hO).exists_card_eq
+    obtain ⟨a, ha⟩ := (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO).exists_card_eq
     rw [ha]
     exact (hp.odd_of_ne_two hp2).pow
   have : Group.IsPerfect K := ⟨hq.1⟩
@@ -364,7 +368,7 @@ theorem spor1916_fi22 (hout : SporadicOuterLeTwo) (hbr : SporadicBridges) (hord 
     have h := hFi K (K ⧸ Subgroup.center K) (QuotientGroup.mk' (Subgroup.center K))
       ⟨hs.some.trans (hbr .Fi22).some.symm⟩ (QuotientGroup.mk'_surjective _)
       (by rw [QuotientGroup.ker_mk'])
-      (by rw [QuotientGroup.ker_mk']; exact AltFacts2.isPGroup_center_of_core_eq_bot Nat.prime_five hO)
+      (by rw [QuotientGroup.ker_mk']; exact HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_five hO)
     rwa [QuotientGroup.ker_mk'] at h
   have eK : K ≃* K ⧸ Subgroup.center K := quotCenterEquiv hZ
   have hKs : IsSimpleGroup K := eK.isSimpleGroup
@@ -502,7 +506,7 @@ theorem input19_16Main_of_LpC
     (HardMathSupport.Timmesfeld.LocalTwo.localTwoBalanceDefCharGtFive_of_dFourImage
         HardMathSupport.Timmesfeld.DFour.dFourPrimeCentralizerInImage_holds)
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.sporadicKernelTrivial_fi22_five
     (input19_16Lp_of_C hC)

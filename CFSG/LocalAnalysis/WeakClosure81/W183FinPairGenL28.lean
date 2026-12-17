@@ -5,6 +5,7 @@ import CFSG.GH74.KGroups.PSL2
 import CFSG.LocalAnalysis.WeakClosure81.W183FinPairGenL28Aux1
 public import CFSG.CGT.Timmesfeld75.L2Basic
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,17 +58,6 @@ private theorem w183finEvalS_mem (g : Fin 4 → SL(2, GF8)) (H : Subgroup SL(2, 
   induction w with
   | nil => intro X hX; exact hX
   | cons i w ih => intro X hX; simp only [List.foldl_cons]; exact ih _ (H.mul_mem hX (hg i))
-
-private theorem w183finExistsTwoNeOne {G : Type*} [Group G] (E : Subgroup G)
-    (h : 3 ≤ Nat.card E) : ∃ x ∈ E, ∃ y ∈ E, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  classical
-  have hfin : Finite E := Nat.finite_of_card_ne_zero (by omega)
-  have h3 : Nat.card (E : Set G) = Nat.card E := rfl
-  have h2 : 1 < ((E : Set G) \ {1}).ncard := by
-    rw [Set.ncard_sdiff_singleton_of_mem E.one_mem, ← Nat.card_coe_set_eq]
-    omega
-  obtain ⟨x, y, hx, hy, hxy⟩ := (Set.one_lt_ncard_iff (Set.toFinite _)).1 h2
-  exact ⟨x, hx.1, y, hy.1, hx.2, hy.2, hxy⟩
 
 private theorem w183finCoeGens (a₁ a₂ b₁ b₂ : GF8) :
     (fun i => ((![utriElt a₁, utriElt a₂, ltriElt b₁, ltriElt b₂] i : SL(2, GF8)) :
@@ -144,16 +134,13 @@ private theorem w183finSupEqTop {E F : Subgroup SL(2, GF8)} (hE : E ≤ utri GF8
         (ltriElt b₁)⁻¹ ∈ H := H.mul_mem (H.mul_mem hl h1) (H.inv_mem hl)
     simpa [mul_assoc] using h2
 
-private theorem w183finCardGF8 : Nat.card GF8 = 8 := by
-  rw [Nat.card_eq_fintype_card]; decide
-
 private theorem w183finPairGenL28Gen : ∀ (Y : Type) [Group Y], IsL2 Y 3 → ∀ P₁ P₂ : Subgroup Y,
     IsElemAbelian 2 P₁ → IsElemAbelian 2 P₂ → Nat.card P₁ = 8 → Nat.card P₂ = 8 → P₁ ≠ P₂ →
     ∀ E F : Subgroup Y, E ≤ P₁ → F ≤ P₂ → 4 ≤ Nat.card E → 4 ≤ Nat.card F → E ⊔ F = ⊤ := by
   intro Y _ hY P₁ P₂ h₁ h₂ c₁ c₂ hne E F hE hF hE4 hF4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := CFSG.GH74.KGroups.PSL2.psl2_equiv_of_lieModel (F := GF8) 2 3 (by norm_num)
-    (by rw [w183finCardGF8]; norm_num) hY
+    (by rw [AGLEmbedding.KFactProofs.Sp48.card_gf8]; norm_num) hY
   let φ : Y ≃* SL(2, GF8) := e.trans pslMulEquivSL
   let P₁' : Subgroup SL(2, GF8) := P₁.map φ.toMonoidHom
   let P₂' : Subgroup SL(2, GF8) := P₂.map φ.toMonoidHom
@@ -168,7 +155,7 @@ private theorem w183finPairGenL28Gen : ∀ (Y : Type) [Group Y], IsL2 Y 3 → �
   have hF4' : 4 ≤ Nat.card F' := by rw [Subgroup.card_map_of_injective hinj]; exact hF4
   have hP₁2 : IsPGroup 2 P₁' := (CFSG.Open.IsElemAbelian.isPGroup h₁).map φ.toMonoidHom
   have hP₂2 : IsPGroup 2 P₂' := (CFSG.Open.IsElemAbelian.isPGroup h₂).map φ.toMonoidHom
-  have hL : Nat.card SL(2, GF8) = 504 := by rw [card_sl2, w183finCardGF8]; norm_num
+  have hL : Nat.card SL(2, GF8) = 504 := by rw [card_sl2, AGLEmbedding.KFactProofs.Sp48.card_gf8]; norm_num
   have hidx : ∀ P : Subgroup SL(2, GF8), Nat.card P = 8 → ¬ 2 ∣ P.index := by
     intro P hP hdvd
     have := Subgroup.card_mul_index P
@@ -272,7 +259,7 @@ private theorem w183finPairGenL28Odd : ∀ (Y : Type) [Group Y], IsL2 Y 3 → �
   intro Y _ hY P₁ P₂ h₁ h₂ c₁ c₂ hne a ha b hb ha1 hb1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := CFSG.GH74.KGroups.PSL2.psl2_equiv_of_lieModel (F := GF8) 2 3 (by norm_num)
-    (by rw [w183finCardGF8]; norm_num) hY
+    (by rw [AGLEmbedding.KFactProofs.Sp48.card_gf8]; norm_num) hY
   let φ : Y ≃* SL(2, GF8) := e.trans pslMulEquivSL
   let P₁' : Subgroup SL(2, GF8) := P₁.map φ.toMonoidHom
   let P₂' : Subgroup SL(2, GF8) := P₂.map φ.toMonoidHom
@@ -283,7 +270,7 @@ private theorem w183finPairGenL28Odd : ∀ (Y : Type) [Group Y], IsL2 Y 3 → �
     rw [Subgroup.card_map_of_injective hinj, c₂]
   have hP₁2 : IsPGroup 2 P₁' := (CFSG.Open.IsElemAbelian.isPGroup h₁).map φ.toMonoidHom
   have hP₂2 : IsPGroup 2 P₂' := (CFSG.Open.IsElemAbelian.isPGroup h₂).map φ.toMonoidHom
-  have hL : Nat.card SL(2, GF8) = 504 := by rw [card_sl2, w183finCardGF8]; norm_num
+  have hL : Nat.card SL(2, GF8) = 504 := by rw [card_sl2, AGLEmbedding.KFactProofs.Sp48.card_gf8]; norm_num
   have hidx : ∀ P : Subgroup SL(2, GF8), Nat.card P = 8 → ¬ 2 ∣ P.index := by
     intro P hP hdvd
     have := Subgroup.card_mul_index P

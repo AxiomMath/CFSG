@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 namespace X1512
 
 variable {K : Type*} [Group K]
-
-theorem eq_one_of_pow_two_pow_of_pow_odd {w : K} {k m : ℕ} (hm : Odd m) (h1 : w ^ 2 ^ k = 1)
-    (h2 : w ^ m = 1) : w = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm)
-  have h4 : orderOf w = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  exact orderOf_eq_one_iff.mp h4
 
 structure DihData (y : K) (A A₀ : Subgroup K) (a₁ : K) : Prop where
   odd : Odd (orderOf y)
@@ -83,12 +78,7 @@ theorem sq_eq_one {a : K} (ha : a ∈ A) : a * a = 1 := by
   simpa [pow_two] using h.elem.2 a ha
 
 theorem comm {a b : K} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a :=
-  B2F.isElemAbelian_comm h.elem ha hb
-
-omit h in
-theorem pow_orderOf_of_mem {t : K} (ht : t ∈ Subgroup.zpowers y) : t ^ orderOf y = 1 := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
+  LocalAnalysis.RankThreeTheoremC.parity_comm h.elem ha hb
 
 variable [Finite K]
 
@@ -96,12 +86,12 @@ theorem eq_one_of_mem_inf {w : K} (hw : w ∈ pCoreOf 2 (A ⊔ Subgroup.zpowers 
     (hwy : w ∈ Subgroup.zpowers y) : w = 1 := by
   obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 (A ⊔ Subgroup.zpowers y)) ⟨w, hw⟩
   have h1 : w ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact eq_one_of_pow_two_pow_of_pow_odd h.odd h1 (pow_orderOf_of_mem hwy)
+  exact QuasithinUnique.A5.eq_one_of_two_pow_of_odd h.odd h1 (pow_orderOf_of_mem hwy)
 
 omit [Finite K] in
 theorem le_pCoreOf : A₀ ≤ pCoreOf 2 (A ⊔ Subgroup.zpowers y) := by
   refine le_pCoreOf_of_le_normalizer 2 (h.le.trans le_sup_left) ?_
-    (B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono h.le h.elem))
+    (G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono h.le h.elem))
   have hA : A ≤ Subgroup.centralizer (A₀ : Set K) := fun a ha => by
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
@@ -140,7 +130,7 @@ theorem mem_of_mem_pCoreOf {a : K} (ha : a ∈ A) (haO : a ∈ pCoreOf 2 (A ⊔ 
       _ = y ^ 2 := (pow_two y).symm
   rw [hyy] at hc
   have hy2 : y ^ 2 = 1 := h.eq_one_of_mem_inf hc (Subgroup.pow_mem _ (Subgroup.mem_zpowers y) 2)
-  exact h.ne_one (eq_one_of_pow_two_pow_of_pow_odd (k := 1) h.odd (by simpa using hy2)
+  exact h.ne_one (QuasithinUnique.A5.eq_one_of_two_pow_of_odd (k := 1) h.odd (by simpa using hy2)
     (pow_orderOf_eq_one y))
 
 theorem pCoreOf_le_left {o : K} (ho : o ∈ pCoreOf 2 (A ⊔ Subgroup.zpowers y)) : o ∈ A := by
@@ -182,7 +172,7 @@ theorem pCoreOf_le_left {o : K} (ho : o ∈ pCoreOf 2 (A ⊔ Subgroup.zpowers y)
   have h2 : y ^ i * y ^ i = 1 :=
     h.eq_one_of_mem_inf hyiO (Subgroup.mul_mem _ hyiZ hyiZ)
   have h3 : y ^ i = 1 :=
-    eq_one_of_pow_two_pow_of_pow_odd (k := 1) h.odd (by simpa [pow_two] using h2)
+    QuasithinUnique.A5.eq_one_of_two_pow_of_odd (k := 1) h.odd (by simpa [pow_two] using h2)
       (pow_orderOf_of_mem hyiZ)
   rw [h3, mul_one]
   exact ha

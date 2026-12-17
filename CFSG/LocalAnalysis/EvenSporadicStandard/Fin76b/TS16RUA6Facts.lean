@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUA6Inn
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUA6Fix
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 

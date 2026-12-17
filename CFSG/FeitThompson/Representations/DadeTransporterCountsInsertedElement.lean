@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.CoprimeAutomorphismCosetPartition
 public import CFSG.FeitThompson.Representations.DadeInducedTransportFormula
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 public section
 
